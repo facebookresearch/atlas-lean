@@ -145,10 +145,7 @@ private theorem interval_starts_count [AddCommMonoid R] [LinearOrder R]
   simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
     List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure]
-  refine (fold_count _ (fun state :
-      Vector (Vector R (n + 1)) (n + 1) ×
-        Vector (Vector R (n + 1)) (n + 1) ×
-        Vector (Vector (Option (Fin n)) n) n × Nat => state.2.2.2)
+  refine (fold_count _ (fun state => state.2.2.2)
     (fun _ : {a : Nat // a ∈ List.range' 0 m} => length) ?_
     (List.range' 0 m).attach (e₀, w₀, roots₀, savedCount)).trans ?_
   · intro state item
@@ -211,10 +208,7 @@ private theorem interval_lengths_count [AddCommMonoid R] [LinearOrder R]
   simp only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
     List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure]
-  refine fold_count _ (fun state :
-      Vector (Vector R (n + 1)) (n + 1) ×
-        Vector (Vector R (n + 1)) (n + 1) ×
-        Vector (Vector (Option (Fin n)) n) n × Nat => state.2.2.2)
+  refine fold_count _ (fun state => state.2.2.2)
     (fun i : {i : Nat // i ∈ List.range' 0 k} => (i.val + 1) * (n - i.val))
     ?_ (List.range' 0 k).attach (e₀, w₀, roots₀, savedCount)
   intro state item
@@ -253,10 +247,7 @@ private theorem offset_sum_choose_two (n : Nat) :
   induction n with
   | zero => decide
   | succ n ih =>
-    rw [List.sum_range_succ, ih]
-    rw [show n + 1 + 1 = (n + 1).succ from rfl,
-      Nat.choose_succ_succ (n + 1) 1]
-    simp only [Nat.choose_one_right]
+    rw [List.sum_range_succ, ih, Nat.choose_succ_succ' (n + 1) 1, Nat.choose_one_right]
     exact Nat.add_comm _ _
 
 private theorem candidate_sum_choose_three (n : Nat) :
@@ -274,13 +265,9 @@ private theorem candidate_sum_choose_three (n : Nat) :
     rw [hMap, List.sum_map_add, ih, offset_sum_choose_two]
     simp only [Nat.add_sub_cancel_left, Nat.mul_one]
     have hTwo : (n + 1).choose 2 + (n + 1) = (n + 2).choose 2 := by
-      rw [show n + 2 = (n + 1).succ from by omega,
-        Nat.choose_succ_succ (n + 1) 1]
-      simp only [Nat.choose_one_right]
+      rw [Nat.choose_succ_succ' (n + 1) 1, Nat.choose_one_right]
       exact Nat.add_comm _ _
-    rw [Nat.add_assoc, hTwo]
-    rw [show n + 1 + 2 = (n + 2).succ from by omega,
-      Nat.choose_succ_succ (n + 2) 2]
+    rw [Nat.add_assoc, hTwo, Nat.choose_succ_succ' (n + 2) 2]
     exact Nat.add_comm _ _
 
 private theorem execute_count_choose [AddCommMonoid R] [LinearOrder R]

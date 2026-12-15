@@ -15,11 +15,13 @@ public import Mathlib.LinearAlgebra.TensorAlgebra.Basic
 public import Mathlib.Algebra.Algebra.NonUnitalSubalgebra
 
 /-!
-# Augmentation kernels of tensor algebras
+# The actual augmentation kernel of the tensor algebra
 
-The scalar retraction is the augmentation sending vector generators to
-zero. Its kernel inherits tensor multiplication and the degree-one linear
-inclusion.
+The existing scalar retraction is the augmentation sending vector generators
+to zero. Its genuine kernel inherits the original tensor multiplication and
+has the original degree-one linear inclusion. These are the strict carrier
+prerequisites for the positive tensor-power and universal nonunital maps.
+Those further identifications and maps are separate constructions.
 -/
 
 @[expose] public section

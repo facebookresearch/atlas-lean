@@ -10,15 +10,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitDegreeCoherence
+public import MathlibExt.Algebra.Homology.Functor
 
 /-!
-# Pointwise cycles and homology splitting maps through functors
+# Functorial cycles retractions and homology sections
 
-The actual native mapped cycles/homology isomorphisms identify the normalized
-cycle retraction, earned homology inclusion and homology cycle section. Only
-the original and mapped selected homology and local left-homology preservation
-are needed. Local left/right preservation earns mapped homology through the
-existing companion API. No global homology or abelian premise occurs.
+For an additive functor preserving the left homology construction of a
+selected degreewise short complex, the canonical cycles and homology
+comparison isomorphisms identify the normalized splitting retractions,
+inclusions and sections before and after applying the functor.
 -/
 
 @[expose] public section
@@ -38,34 +38,6 @@ private lemma mapCyclesIso_inv_iCycles (S : ShortComplex C) [S.HasHomology]
     (S.mapCyclesIso F).inv ≫ (S.map F).iCycles = F.map S.iCycles := by
   rw [← S.mapCyclesIso_hom_iCycles F, Iso.inv_hom_id_assoc]
 
-private lemma mapHomologyIso_homologyπ (S : ShortComplex C) [S.HasHomology]
-    (F : C ⥤ D) [F.Additive] [(S.map F).HasHomology] [F.PreservesLeftHomologyOf S] :
-    (S.map F).homologyπ ≫ (S.mapHomologyIso F).hom =
-      (S.mapCyclesIso F).hom ≫ F.map S.homologyπ := by
-  let h := S.leftHomologyData
-  have heH := h.mapHomologyIso_eq F
-  have heZ := h.mapCyclesIso_eq F
-  calc
-    _ = (S.map F).homologyπ ≫ ((h.map F).homologyIso.hom ≫ F.map h.homologyIso.inv) := by
-      rw [heH]
-      rfl
-    _ = ((S.map F).homologyπ ≫ (h.map F).homologyIso.hom) ≫ F.map h.homologyIso.inv := by
-      exact (Category.assoc _ _ _).symm
-    _ = ((h.map F).cyclesIso.hom ≫ F.map h.π) ≫ F.map h.homologyIso.inv := by
-      rw [(h.map F).homologyπ_comp_homologyIso_hom]
-      rfl
-    _ = (h.map F).cyclesIso.hom ≫ F.map (h.π ≫ h.homologyIso.inv) := by
-      rw [Functor.map_comp]
-      exact Category.assoc _ _ _
-    _ = (h.map F).cyclesIso.hom ≫ F.map (h.cyclesIso.inv ≫ S.homologyπ) := by
-      rw [h.π_comp_homologyIso_inv]
-    _ = ((h.map F).cyclesIso.hom ≫ F.map h.cyclesIso.inv) ≫ F.map S.homologyπ := by
-      rw [Functor.map_comp]
-      exact (Category.assoc _ _ _).symm
-    _ = (S.mapCyclesIso F).hom ≫ F.map S.homologyπ := by
-      rw [heZ]
-      rfl
-
 variable {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c}
 
 local instance (F : C ⥤ D) [F.Additive] (i : ι)
@@ -74,7 +46,12 @@ local instance (F : C ⥤ D) [F.Additive] (i : ι)
   change ((F.mapHomologicalComplex c).obj K).HasHomology i
   infer_instance
 
-/-- The actual native mapped cycle isomorphism identifies the normalized cycle retractions. -/
+/--
+Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D additive. Assume
+K and F(K) have homology at i and F preserves left homology of Sᵢ=(K_prev(i)→Kᵢ→K_next(i)).
+Let α_Z:Zᵢ(FK)≅F(ZᵢK) and α_H:Hᵢ(FK)≅F(HᵢK) be the canonical comparisons. For the normalized
+cycles retraction rᵢ:Kᵢ→ZᵢK, F(rᵢ)≫α_Z.inv equals the cycles retraction of s.map F.
+-/
 @[reassoc]
 lemma cyclesRetraction_map (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι)
     [K.HasHomology i] [((F.mapHomologicalComplex c).obj K).HasHomology i]
@@ -95,12 +72,24 @@ lemma cyclesRetraction_map (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι)
     _ = F.map (𝟙 (K.X i) - dNext i s.normalize.hom) :=
       congrArg F.map (s.cyclesRetraction_iCycles i)
     _ = 𝟙 (((F.mapHomologicalComplex c).obj K).X i) - dNext i (s.map F).normalize.hom := by
-      simp only [Functor.map_sub, F.map_id, map_normalize, map_dNext_hom]
-      rfl
+      simp only [Functor.map_sub, F.map_id, map_normalize]
+      change 𝟙 (F.obj (K.X i)) -
+          F.map (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i) =
+        𝟙 (((F.mapHomologicalComplex c).obj K).X i) -
+          (((F.mapHomologicalComplex c).obj K).d i (c.next i) ≫
+            (s.normalize.map F).hom (c.next i) i)
+      rw [map_dNext_hom]
+      simp only [Functor.mapHomologicalComplex_obj_X]
     _ = (s.map F).cyclesRetraction i ≫ ((F.mapHomologicalComplex c).obj K).iCycles i :=
       ((s.map F).cyclesRetraction_iCycles i).symm
 
-/-- The actual native mapped homology isomorphism identifies the earned homology inclusions. -/
+/--
+Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D additive. Assume
+K and F(K) have homology at i and F preserves left homology of Sᵢ=(K_prev(i)→Kᵢ→K_next(i)).
+Let α_Z:Zᵢ(FK)≅F(ZᵢK) and α_H:Hᵢ(FK)≅F(HᵢK) be the canonical comparisons. For the normalized
+homology inclusion ℓᵢ:HᵢK→Kᵢ, α_H.inv≫ℓᵢ(FK)=F(ℓᵢ), where the mapped inclusion is constructed
+from s.map F.
+-/
 @[reassoc]
 lemma homologyInclusionComponent_map (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι)
     [K.HasHomology i] [((F.mapHomologicalComplex c).obj K).HasHomology i]
@@ -131,8 +120,8 @@ lemma homologyInclusionComponent_map (s : Splitting K) (F : C ⥤ D) [F.Additive
     (K.sc i).mapCyclesIso_hom_iCycles F
   have hH : mπ ≫ ((K.sc i).mapHomologyIso F).hom =
       ((K.sc i).mapCyclesIso F).hom ≫ F.map π :=
-    mapHomologyIso_homologyπ (K.sc i) F
-  letI : Epi mπ := by
+    (K.sc i).homologyπ_comp_mapHomologyIso_hom F
+  let : Epi mπ := by
     change Epi (((F.mapHomologicalComplex c).obj K).homologyπ i)
     infer_instance
   change ((K.sc i).mapHomologyIso F).inv ≫ mI = F.map I
@@ -155,7 +144,12 @@ lemma homologyInclusionComponent_map (s : Splitting K) (F : C ⥤ D) [F.Additive
     _ = (mπ ≫ ((K.sc i).mapHomologyIso F).hom) ≫ F.map I :=
       congrArg (fun f => f ≫ F.map I) hH.symm
 
-/-- The earned homology cycle sections commute with the actual native comparison maps. -/
+/--
+Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D additive. Assume
+K and F(K) have homology at i and F preserves left homology of Sᵢ=(K_prev(i)→Kᵢ→K_next(i)).
+Let α_Z:Zᵢ(FK)≅F(ZᵢK) and α_H:Hᵢ(FK)≅F(HᵢK) be the canonical comparisons. For the
+homology-to-cycles section tᵢ:HᵢK→ZᵢK, F(tᵢ)≫α_Z.inv=α_H.inv≫tᵢ(FK).
+-/
 @[reassoc]
 lemma homologyCycleSection_map (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι)
     [K.HasHomology i] [((F.mapHomologicalComplex c).obj K).HasHomology i]

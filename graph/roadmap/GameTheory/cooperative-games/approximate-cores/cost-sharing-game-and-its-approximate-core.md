@@ -1,0 +1,11 @@
+# Cost-sharing game and its γ-approximate core
+
+A *cost-sharing game* on a finite agent set $A$ assigns a real cost $c(S)$ to every coalition $S \subseteq A$, with $c(\emptyset) = 0$. For $\gamma \in \mathbb{R}$, a vector $\alpha \in \mathbb{R}^A$ lies in the *$\gamma$-core* if $\sum_{j \in A} \alpha_j \ge \gamma\, c(A)$ (approximate budget balance) and $\sum_{j \in S} \alpha_j \le c(S)$ for every coalition $S$ (no coalition is overcharged).
+
+## Remarks
+
+The source's claims beyond the statement above. The $1$-core and the core of the transferable-utility game with worth $-c$ correspond through negation: see [The `1`-core is the ordinary core](is-gamma-core-one-iff-is-core-allocation.md).
+
+## Sources
+
+- Kamal Jain and Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007.

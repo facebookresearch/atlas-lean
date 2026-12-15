@@ -10,7 +10,14 @@ LICENSE file in the root directory of this source tree.
 -- Authors: @toskua, Avocado
 module
 public import Mathlib.Algebra.Homology.ShortComplex.Homology
-public import Mathlib.CategoryTheory.Abelian.Basic
+
+/-!
+# Naturality of the cycle-class projection
+
+In a category with zero morphisms, a map of short complexes with homology carries the class
+of a lifted cycle to the class of its image. The law uses the actual cycle lifts and homology
+projections and requires no abelian-category structure.
+-/
 
 @[expose] public section
 
@@ -19,10 +26,11 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CategoryTheory.ShortComplex
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
-/-- The actual homology map sends the literal lifted cycle projection to
-its same transported cycle, without dependent rewriting of its proof. -/
+/-- Let C have zero morphisms, S,T be short complexes with homology, g : S → T a map, and f : A →
+S₂ a morphism killed by S₂ → S₃. The class of the lifted cycle f is sent by H(g) to the class of
+the lifted cycle g₂ ∘ f in T. Thus liftCycles(f) ≫ π_S ≫ H(g) = liftCycles(g₂ ∘ f) ≫ π_T. -/
 theorem liftCycles_homologyMap {S T : ShortComplex C} (g : S ⟶ T) [S.HasHomology] [T.HasHomology]
     {A : C} (f : A ⟶ S.X₂) (hf : f ≫ S.g = 0) :
     S.liftCycles f hf ≫ S.homologyπ ≫ homologyMap g =

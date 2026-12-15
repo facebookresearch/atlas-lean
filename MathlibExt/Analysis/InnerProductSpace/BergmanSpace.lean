@@ -87,42 +87,13 @@ open scoped ComplexInnerProductSpace
 `∑' n, (n + 1) * qⁿ` sums to `(1 - q)⁻¹ ^ 2`. -/
 theorem hasSum_succ_mul_pow_complex {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ => ((n : ℂ) + 1) * q ^ n) ((1 - q)⁻¹ ^ 2) := by
-  have hgeo := hasSum_geometric_of_norm_lt_one (K := ℂ) hq
-  have hnorm : Summable (fun n : ℕ => ‖q ^ n‖) := hgeo.summable.norm
-  have hprod := hasSum_sum_range_mul_of_summable_norm hnorm hnorm
-  rw [hgeo.tsum_eq] at hprod
-  rw [← pow_two] at hprod
-  apply hprod.congr_fun
-  intro n
-  have hterm : ∀ k ∈ Finset.range (n + 1), q ^ k * q ^ (n - k) = q ^ n := by
-    intro k hk
-    rw [← pow_add]
-    congr 1
-    exact Nat.add_sub_cancel' (Finset.mem_range_succ_iff.mp hk)
-  rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  push_cast
-  ring
+  simpa [Nat.choose_one_right] using hasSum_choose_mul_geometric_of_norm_lt_one 1 hq
 
 /-- The real form of the Cauchy product above. -/
 theorem hasSum_succ_mul_pow_real {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) :
     HasSum (fun n : ℕ => ((n : ℝ) + 1) * r ^ n) ((1 - r)⁻¹ ^ 2) := by
-  have hgeo := hasSum_geometric_of_lt_one h0 h1
-  have hnorm : Summable (fun n : ℕ => ‖r ^ n‖) := by
-    simp only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg h0 _)]
-    exact hgeo.summable
-  have hprod := hasSum_sum_range_mul_of_summable_norm hnorm hnorm
-  rw [hgeo.tsum_eq] at hprod
-  rw [← pow_two] at hprod
-  apply hprod.congr_fun
-  intro n
-  have hterm : ∀ k ∈ Finset.range (n + 1), r ^ k * r ^ (n - k) = r ^ n := by
-    intro k hk
-    rw [← pow_add]
-    congr 1
-    exact Nat.add_sub_cancel' (Finset.mem_range_succ_iff.mp hk)
-  rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  push_cast
-  ring
+  have hr : ‖r‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_nonneg h0]
+  simpa [Nat.choose_one_right] using hasSum_choose_mul_geometric_of_norm_lt_one 1 hr
 
 /-- The squared norms of the Bergman kernel coefficients are
 `(n + 1) * ‖z‖ ^ (2 * n)`. -/

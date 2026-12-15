@@ -25,17 +25,13 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (`1|chains, p_j = 1|ΣU_j`; Garey an
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TardyTasksUnitChainsWanted
+public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingLateJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingLateJobs
-
-open MetaMathlibExt.Complexity.NPComplete.TardyTasksUnitChains
-  (TardyTasksUnitChainsInstance Task deadline Prec)
 
 /-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i` is NP-complete
@@ -58,7 +54,7 @@ start times, so integral start times lose no generality. The bounded case `b < n
 part of the instance class.
 
 The instance extends that of SEQUENCING TO MINIMIZE TARDY TASKS with unit lengths and chains
-(`TardyTasksUnitChainsWanted`, the case of a single job per time slot, `b = 1`) by the batch
+(`TardyTasksUnitChainsDefs`, the case of a single job per time slot, `b = 1`) by the batch
 capacity `b`; that module's due dates, precedence relation (the listed pairs `(t, t')` with `t`
 preceding `t'`) and well-formedness (positive due dates, `0 < K ≤ n` as in Garey and Johnson's
 [SS2], a strict partial order consisting of chains) are reused unchanged, and `WellFormed` adds
@@ -68,47 +64,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: an instance of SEQUENCING TO MINIMIZE TARDY TASKS with unit lengths and chains
-(due dates, the pairs `(t, t')` with `t` preceding `t'`, the bound `K`) and the batch capacity
-`b`. -/
-abbrev ChainsUnitParallelBatchingLateJobsInstance := TardyTasksUnitChainsInstance × ℕ
+/-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsUnitParallelBatchingLateJobs_mem_NP :
+    chainsUnitParallelBatchingLateJobsDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: it is well-formed for SEQUENCING TO MINIMIZE TARDY TASKS with
-unit lengths and chains (positive due dates, `0 < K ≤ n`, a strict partial order consisting of
-chains), and `0 < b < n`. -/
-def WellFormed (i : ChainsUnitParallelBatchingLateJobsInstance) : Prop :=
-  TardyTasksUnitChains.WellFormed i.1 ∧ 0 < i.2 ∧ i.2 < i.1.1.length
+/-- **SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some batch schedule `σ` (batch start time of each job) puts at most `b` jobs in each batch,
-obeys the precedence constraints and has at most `K` late jobs, those with `σ(t) + 1 > d(t)`. -/
-def ChainsUnitParallelBatchingLateJobsFeasible
-    (i : ChainsUnitParallelBatchingLateJobsInstance) : Prop :=
-  ∃ σ : Task i.1 → ℕ, (∀ u, (Finset.univ.filter fun t => σ t = u).card ≤ i.2) ∧
-    (∀ t t', Prec i.1 t t' → σ t + 1 ≤ σ t') ∧
-    (Finset.univ.filter fun t => deadline i.1 t < σ t + 1).card ≤ i.1.2.2
-
-open Classical in
-/-- `1|chains;p_i=1;p-batch;b<n|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def chainsUnitParallelBatchingLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChainsUnitParallelBatchingLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ ChainsUnitParallelBatchingLateJobsFeasible i)
-  | none => false
-
-/-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i` is NP-complete.** Source: Brucker and
-Knust's classification (reduction from `1|chains;p_i=1|ΣU_i`, Lenstra and Rinnooy Kan 1980). -/
-public theorem_wanted chainsUnitParallelBatchingLateJobs_npComplete :
-    chainsUnitParallelBatchingLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsUnitParallelBatchingLateJobsDec
+For the underlying NP-hardness result: per Brucker and Knust, *Complexity results for scheduling
+problems*, class "Parallel batching problems",
+$1|\mathrm{chains}; p_i = 1; \text{p-batch}; b \lt n|\sum U_i$ is NP-hard in the strong sense via
+the single machine problem $1|\mathrm{chains}; p_i = 1|\sum U_i$, which their single machine class
+lists as strongly NP-hard citing Lenstra and Rinnooy Kan (1980). -/
+public theorem_wanted satDec_polyManyOneRed_chainsUnitParallelBatchingLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsUnitParallelBatchingLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingLateJobs

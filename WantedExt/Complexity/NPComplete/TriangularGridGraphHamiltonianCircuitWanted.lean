@@ -22,11 +22,12 @@ ISGCI (Information System on Graph Classes and their Inclusions), class triangul
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ QUESTION: does `G` have a Hamiltonian circuit?
 Arkin et al., Definition 2.2: a triangular grid graph is a plane graph induced by a subset of the
 vertices of the tiling of the plane with unit-side equilateral triangles; their Theorem 3.1: "The
 HCP for triangular grid graphs is NP-complete". The question is HAMILTONIAN CIRCUIT
-(`HamiltonianCycleUndirectedWanted`, Garey and Johnson [GT37]) restricted to these graphs, given
+(`HamiltonianCycleUndirectedDefs`, Garey and Johnson [GT37]) restricted to these graphs, given
 by their vertices.
 
 Coordinates: the vertices of the tiling are the points `a • (1, 0) + b • (1/2, √3/2)` with
@@ -71,11 +72,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`triangularGridGraphHamiltonianCircuit_mem_NP`) and a polynomial-time
+many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_triangularGridGraphHamiltonianCircuit`.
+`Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
+`Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- Adjacency in the triangular lattice in the coordinates `(a, b)` of the point
@@ -111,13 +114,18 @@ noncomputable def triangularGridGraphHamiltonianCircuitDec :
       HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS is NP-complete.**
-Source: Garey and Johnson (1979), [GT37];
-Arkin et al. (2009), Theorem 3.1. -/
-public theorem_wanted triangularGridGraphHamiltonianCircuit_npComplete :
-    triangularGridGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L triangularGridGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted triangularGridGraphHamiltonianCircuit_mem_NP :
+    triangularGridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Arkin et al. (2009),
+Theorem 3.1. -/
+public theorem_wanted satDec_polyManyOneRed_triangularGridGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec triangularGridGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuit

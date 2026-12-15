@@ -16,12 +16,11 @@ public import MathlibExt.Algebra.Homology.ChainComplex.ModuleHomCochainComplex
 public meta import Mathlib.Tactic.DSimpPercent
 
 /-!
-# Additive Hom coordinates for the coefficient adjunction
+# Precomposition in additive Hom groups
 
-For the integer opposite acting ring, coefficient Hom uses the
-double-opposite integer action. Its integer-linear coordinates agree with
-the additive Hom group. Both right-R actions use domain precomposition,
-and the linear equivalence preserves these actions.
+For a ring `R`, a left `R`-module `N` and an additive group `I`, additive maps `N → I` carry
+the right `R`-action `(h r)(n) = h(r n)`. Precomposition with an `R`-linear map is right
+`R`-linear for this action. The ring universe is independent of the common carrier universe.
 -/
 
 @[expose] public section
@@ -147,7 +146,10 @@ theorem homCoordinates_symm_apply (N : ModuleCat.{v} R) (I : AddCommGrpCat.{v})
     @DFunLike.coe (N →ₗ[ℤᵐᵒᵖᵐᵒᵖ] I) N (fun _ => I) _
       ((homCoordinates R N I).symm f) x = f.hom x) := rfl
 
-/-- Original-domain precomposition is linear for the earned categorical Hom modules. -/
+/-- Right-linear precomposition on additive Hom groups.
+
+For an `R`-linear morphism `f : N' ⟶ N`, precomposition gives an `Rᵐᵒᵖ`-linear map `Hom_ℤ(N,
+I) → Hom_ℤ(N', I)` using their domain-action module structures. -/
 def homGroupPrecomp {N N' : ModuleCat.{v} R} (f : N' ⟶ N) (I : AddCommGrpCat.{v}) :
     letI := ChainComplex.homGroupModule R N I
     letI := ChainComplex.homGroupModule R N' I
@@ -177,6 +179,10 @@ def homGroupPrecomp {N N' : ModuleCat.{v} R} (f : N' ⟶ N) (I : AddCommGrpCat.{
   have hLinear := congrArg g.hom (f.hom.map_smul r.unop (show N' from x)).symm
   exact hLeft.trans (hLinear.trans hRight.symm)
 
+/-- Evaluation formula for additive Hom precomposition.
+
+For `g : N → I` and `x : N'`, the precomposed map satisfies `(homGroupPrecomp R f I g)(x) =
+g(f x)`. -/
 @[simp]
 theorem homGroupPrecomp_apply {N N' : ModuleCat.{v} R} (f : N' ⟶ N)
     (I : AddCommGrpCat.{v}) (g : (forget₂ (ModuleCat R) AddCommGrpCat).obj N ⟶ I) (x : N') :

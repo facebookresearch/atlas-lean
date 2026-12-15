@@ -16,20 +16,18 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 
 /-!
-# Exact filtered colimits with independent scalar and carrier universes
+# Exact module colimits from additive-group colimits
 
-The existing module forgetful functor preserves colimits and finite limits and
-reflects finite limits independently of the scalar world. Transfer exactness
-from native additive-group colimits; no module colimit object is reimplemented.
-The filtered specialization records both shape-universe bounds and actual
-additive-group colimit existence. These are named capabilities rather than a
-new global AB5 instance. No separator or injective-resolution conclusion is made.
+Let R be a ring with scalar universe independent of the module carrier
+universe v. For a category J, if additive groups in universe v have
+colimits of shape J and these colimits are exact, the corresponding
+R-module colimits are exact.
 
-The filtered capability generalizes the closed formalization of Weibel,
-*An Introduction to Homological Algebra*, Theorem 2.6.15, by @toskua and Avocado
-in `FormalizedTextbooks.WeibelHomologicalAlgebra.Chapter02.Section06.Colimits`.
-That original short-exact-sequence theorem now specializes this shared API,
-retaining its original modules, colimit functor and universe assumptions.
+For filtered J, it suffices that both its object and morphism universes
+are bounded by v, together with existence of the additive-group
+colimits of shape J. The module colimit functor then preserves finite
+limits, equivalently short exact sequences in the module category.
+
 -/
 
 @[expose] public section
@@ -44,7 +42,11 @@ namespace ModuleCat
 
 variable (R : Type uScalar) [Ring R]
 
-/-- Exact additive-group colimits transfer to the actual native module colimits. -/
+/-- For a ring R and a category J, assume additive groups
+in carrier universe v have colimits of shape J and that this
+colimit functor preserves finite limits.
+Then ModuleCat^v(R) has exact colimits of shape J.
+The scalar universe of R is independent of v. -/
 theorem hasExactColimitsOfShape_of_addCommGrp
     (J : Type uShape) [Category.{vShape} J]
     [HasColimitsOfShape J AddCommGrpCat.{vCarrier}]
@@ -53,7 +55,11 @@ theorem hasExactColimitsOfShape_of_addCommGrp
   HasExactColimitsOfShape.domain_of_functor J
     (forget₂ (ModuleCat.{vCarrier} R) AddCommGrpCat.{vCarrier})
 
-/-- Filtered colimits are exact when both shape universes fit the carrier world. -/
+/-- For a ring R and a filtered category J, suppose both
+the object and morphism universes of J are bounded by
+the module carrier universe v, and additive-group colimits
+of shape J exist in universe v.
+Then ModuleCat^v(R) has exact colimits of shape J. -/
 theorem hasExactFilteredColimitsOfShape
     (J : Type uShape) [Category.{vShape} J] [IsFiltered J]
     [UnivLE.{uShape, vCarrier}] [UnivLE.{vShape, vCarrier}]

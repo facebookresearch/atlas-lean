@@ -11,9 +11,15 @@ module
 public import MathlibExt.Algebra.Category.ModuleCat.TensorBifunctor.Exact
 
 /-!
-# Compatibility names for the exact tensor bifunctor
+# Fixed-factor tensor functors and flat homology preservation
 
-These names abbreviate the tensor bifunctor and its `Exact` results.
+Let k be a commutative ring in universe u and M a coefficient module in universe w. For varying
+modules X in an independent universe z, the right-factor functor is X↦X⊗_k M, with output
+carrier universe max(w,z). It is additive in every module map.
+
+If M is flat over k, both fixed-factor functors X↦M⊗_k X and X↦X⊗_k M preserve homology. The
+ring universe u is independent of w,z. The canonical additivity instance and
+homology-preservation results are supplied by the imported exact tensor-bifunctor owner.
 -/
 
 @[expose] public section
@@ -27,7 +33,10 @@ namespace ModuleCat
 
 variable (k : Type u) [CommRing k] (M : ModuleCat.{w} k)
 
-/-- Compatibility abbreviation for the canonical fixed-right tensor functor. -/
+/-- Let k be a commutative ring in universe u and M a k-module in universe w.
+This functor sends a k-module X in universe z to X⊗_k M in universe max(w,z), and a morphism f to
+f⊗id_M. The three universes
+are independent. -/
 abbrev tensorRightFunctorAt : ModuleCat.{z} k ⥤ ModuleCat.{max w z} k :=
   (tensorBifunctorAt.{u, z, w} k).flip.obj M
 

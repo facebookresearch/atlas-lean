@@ -19,7 +19,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `LT_LatticeTree_FullLattice_eq_of_forall_smul_mem_of_le_of_le`
 `CF_latticeMap_scalarGL_eq_self_of_hasDetIndex`
 `CF_HasDetIndex_even_sub_of_latticeMap_scalarGL`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -35,6 +35,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.FormalOmega.DrinfeldDatum
 public import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeStd
+import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeOrbital
 import Mathlib.RingTheory.DedekindDomain.Basic
 import Mathlib.Algebra.Module.Lattice.Full
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
@@ -265,159 +266,7 @@ namespace LT.LatticeTree
 
 variable {R : Type*} [CommRing R] {K : Type*} [Field K] [Algebra R K]
 
-variable (R K) in
-/-- The lattice of integral vectors `v` with `ϖ ∣ d * v 0 - c * v 1`. -/
-private def interLattice (ϖ c d : R) : Submodule R (Fin 2 → K) where
-  carrier := {v | (∀ i, IsLocalization.IsInteger R (v i)) ∧
-    ∃ w : K, IsLocalization.IsInteger R w ∧
-      algebraMap R K d * v 0 - algebraMap R K c * v 1 = algebraMap R K ϖ * w}
-  add_mem' := by
-    rintro v u ⟨hv, wv, hwv, hv'⟩ ⟨hu, wu, hwu, hu'⟩
-    refine ⟨fun i => IsLocalization.isInteger_add (hv i) (hu i),
-      wv + wu, IsLocalization.isInteger_add hwv hwu, ?_⟩
-    simp only [Pi.add_apply]
-    linear_combination hv' + hu'
-  zero_mem' := by
-    refine ⟨fun _ => IsLocalization.isInteger_zero, 0, IsLocalization.isInteger_zero, ?_⟩
-    simp
-  smul_mem' := by
-    rintro r v ⟨hv, w, hw, hv'⟩
-    refine ⟨fun i => by rw [Pi.smul_apply]; exact IsLocalization.isInteger_smul (hv i),
-      r • w, IsLocalization.isInteger_smul hw, ?_⟩
-    simp only [Pi.smul_apply, Algebra.smul_def]
-    linear_combination algebraMap R K r * hv'
-
-private theorem mem_interLattice {ϖ c d : R} {v : Fin 2 → K} :
-    v ∈ interLattice R K ϖ c d ↔
-      (∀ i, IsLocalization.IsInteger R (v i)) ∧
-        ∃ w : K, IsLocalization.IsInteger R w ∧
-          algebraMap R K d * v 0 - algebraMap R K c * v 1 = algebraMap R K ϖ * w :=
-  Iff.rfl
-
-private theorem interLattice_zero_zero (ϖ : R) :
-    interLattice R K ϖ 0 0 = stdLattice R K := by
-  refine le_antisymm (fun _ hv => hv.1) (fun v hv => ?_)
-  exact ⟨hv, 0, IsLocalization.isInteger_zero, by simp⟩
-
-/-- `M *ᵥ ![c, d]` for a matrix over `R`. -/
-private def mulVecPair (M : Matrix (Fin 2) (Fin 2) R) (c d : R) : Fin 2 → R :=
-  M *ᵥ ![c, d]
-
-@[simp] private theorem mulVecPair_zero (M : Matrix (Fin 2) (Fin 2) R) (c d : R) :
-    mulVecPair M c d 0 = M 0 0 * c + M 0 1 * d := by
-  simp [mulVecPair, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-@[simp] private theorem mulVecPair_one (M : Matrix (Fin 2) (Fin 2) R) (c d : R) :
-    mulVecPair M c d 1 = M 1 0 * c + M 1 1 * d := by
-  simp [mulVecPair, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-private theorem mulVecPair_mul (M N : Matrix (Fin 2) (Fin 2) R) (c d : R) (i : Fin 2) :
-    mulVecPair (M * N) c d i =
-      mulVecPair M (mulVecPair N c d 0) (mulVecPair N c d 1) i := by
-  fin_cases i <;>
-  · simp only [Fin.zero_eta, Fin.mk_one, mulVecPair_zero, mulVecPair_one, Matrix.mul_apply,
-      Fin.sum_univ_two]
-    ring
-
-private theorem latticeMap_map_interLattice_le (M : Matrix.GeneralLinearGroup (Fin 2) R)
-    (ϖ c d : R) :
-    latticeMap (Matrix.GeneralLinearGroup.map (algebraMap R K) M)
-        (interLattice R K ϖ c d) ≤
-      interLattice R K ϖ (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 0)
-        (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 1) := by
-  rintro _ ⟨w, hwmem, rfl⟩
-  obtain ⟨hwint, t, ht, hweq⟩ := hwmem
-  have hcoord : ∀ i : Fin 2,
-      (mulVecLinR (R := R) (Matrix.GeneralLinearGroup.map (algebraMap R K) M) w) i =
-        algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R) i 0) * w 0 +
-          algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R) i 1) * w 1 := by
-    intro i
-    rw [mulVecLinR_apply]
-    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    rw [Matrix.GeneralLinearGroup.map_apply, Matrix.GeneralLinearGroup.map_apply]
-  refine ⟨fun i => ?_, algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R).det) * t,
-    IsLocalization.isInteger_mul ⟨_, rfl⟩ ht, ?_⟩
-  · rw [hcoord i]
-    exact IsLocalization.isInteger_add
-      (IsLocalization.isInteger_mul ⟨_, rfl⟩ (hwint 0))
-      (IsLocalization.isInteger_mul ⟨_, rfl⟩ (hwint 1))
-  · rw [hcoord 0, hcoord 1, mulVecPair_zero, mulVecPair_one,
-      Matrix.det_fin_two, map_add, map_add, map_mul, map_mul, map_mul, map_mul, map_sub,
-      map_mul, map_mul]
-    linear_combination
-      (algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R) 0 0) *
-          algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R) 1 1) -
-        algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R) 0 1) *
-          algebraMap R K ((M : Matrix (Fin 2) (Fin 2) R) 1 0)) * hweq
-
-private theorem latticeMap_map_interLattice (M : Matrix.GeneralLinearGroup (Fin 2) R)
-    (ϖ c d : R) :
-    latticeMap (Matrix.GeneralLinearGroup.map (algebraMap R K) M)
-        (interLattice R K ϖ c d) =
-      interLattice R K ϖ (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 0)
-        (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 1) := by
-  refine le_antisymm (latticeMap_map_interLattice_le M ϖ c d) ?_
-  have hinv := latticeMap_map_interLattice_le (K := K) M⁻¹ ϖ
-    (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 0)
-    (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 1)
-  have hcomp : ∀ i : Fin 2, mulVecPair ((M⁻¹ : Matrix.GeneralLinearGroup (Fin 2) R) :
-        Matrix (Fin 2) (Fin 2) R)
-      (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 0)
-      (mulVecPair (M : Matrix (Fin 2) (Fin 2) R) c d 1) i = ![c, d] i := by
-    intro i
-    rw [← mulVecPair_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-    change ((1 : Matrix (Fin 2) (Fin 2) R) *ᵥ ![c, d]) i = ![c, d] i
-    rw [Matrix.one_mulVec]
-  rw [hcomp 0, hcomp 1] at hinv
-  have hmono := latticeMap_mono (R := R)
-    (Matrix.GeneralLinearGroup.map (algebraMap R K) M) hinv
-  rwa [← latticeMap_mul, ← map_mul, mul_inv_cancel, map_one, latticeMap_one] at hmono
-
 variable [IsFractionRing R K]
-
-private theorem exists_isInteger_eq_algebraMap_mul_iff_dvd {ϖ x : R} :
-    (∃ w : K, IsLocalization.IsInteger R w ∧ algebraMap R K x = algebraMap R K ϖ * w) ↔
-      ϖ ∣ x := by
-  constructor
-  · rintro ⟨w, ⟨w', rfl⟩, hw⟩
-    rw [← map_mul] at hw
-    exact ⟨w', IsFractionRing.injective R K hw⟩
-  · rintro ⟨y, rfl⟩
-    exact ⟨algebraMap R K y, ⟨y, rfl⟩, by rw [map_mul]⟩
-
-private theorem mem_latticeMap_scalarGL_stdLattice {ϖ : R} (hϖ : ϖ ≠ 0) {v : Fin 2 → K} :
-    v ∈ latticeMap (scalarGL (unitOfNeZero (K := K) hϖ)) (stdLattice R K) ↔
-      ∀ i, ∃ w : K, IsLocalization.IsInteger R w ∧ algebraMap R K ϖ * w = v i := by
-  rw [mem_latticeMap_scalarGL]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    intro i
-    exact ⟨w i, hw i, by rw [Pi.smul_apply, smul_eq_mul, unitOfNeZero_coe]⟩
-  · intro h
-    choose w hw hw' using h
-    refine ⟨w, hw, ?_⟩
-    funext i
-    rw [Pi.smul_apply, smul_eq_mul, unitOfNeZero_coe]
-    exact hw' i
-
-private theorem latticeMap_diagSnd_lt_stdLattice {ϖ : R} (hϖ : Irreducible ϖ) :
-    latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) <
-      stdLattice R K := by
-  refine lt_of_le_of_ne ?_ fun h => ?_
-  · intro v hv
-    rw [mem_latticeMap_diagSnd_stdLattice] at hv
-    obtain ⟨h0, w, hw, hw'⟩ := hv
-    intro i
-    fin_cases i
-    · exact h0
-    · change IsLocalization.IsInteger R (v 1)
-      rw [← hw', unitOfNeZero_coe]
-      exact IsLocalization.isInteger_mul ⟨ϖ, rfl⟩ hw
-  · have h1 := single_one_mem_stdLattice R K 1
-    rw [← h, mem_latticeMap_diagSnd_stdLattice] at h1
-    obtain ⟨-, w, hw, hweq⟩ := h1
-    rw [unitOfNeZero_coe, Pi.single_eq_same] at hweq
-    exact hϖ.not_isUnit (isUnit_of_algebraMap_mul_eq_one hw hweq)
 
 private theorem latticeMap_scalarGL_lt_latticeMap_diagSnd {ϖ : R} (hϖ : Irreducible ϖ) :
     latticeMap (scalarGL (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) <
@@ -891,15 +740,14 @@ private theorem zpow_exp_unique {π : 𝒪} (hπ : Irreducible π) (a b : ℤ) (
   have := zpow_eq_algebraMap_unit hπ _ _ key
   omega
 
-end CerednikDrinfeld.FormalOmega
-
-/-- A homothety that preserves a lattice's determinant index fixes the lattice. -/
-theorem CerednikDrinfeld.FormalOmega.latticeMap_scalarGL_eq_self_of_hasDetIndex
-    {𝒪 : Type} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] {K : Type} [Field K]
-    [Algebra 𝒪 K] [IsFractionRing 𝒪 K] {π : 𝒪} (hπ : Irreducible π)
-    (N : Submodule 𝒪 (Fin 2 → K)) (c : Kˣ) (e : ℤ)
-    (h : HasDetIndex π N e) (h' : HasDetIndex π (latticeMap (scalarGL c) N) e) :
-    latticeMap (scalarGL c) N = N := by
+/-- Let `𝒪` be a discrete valuation ring with fraction field `K`, let `π : 𝒪` be irreducible, and
+let `c : Kˣ`. If the `𝒪`-submodule `N` of `K²` has determinant index `e` with respect to `π` and
+its image under homothety by `c` has index `e'`, then in `K` the square of `c` is the image of a
+unit of `𝒪` times the image of `π` to the power `e' - e`. -/
+private theorem exists_unit_sq_eq_mul_zpow_of_hasDetIndex {π : 𝒪} (hπ : Irreducible π)
+    (N : Submodule 𝒪 (Fin 2 → K)) (c : Kˣ) (e e' : ℤ)
+    (h : HasDetIndex π N e) (h' : HasDetIndex π (latticeMap (scalarGL c) N) e') :
+    ∃ w : 𝒪ˣ, (c : K) ^ 2 = algebraMap 𝒪 K w * algebraMap 𝒪 K π ^ (e' - e) := by
   obtain ⟨g, hg, u, hu⟩ := h
   obtain ⟨g', hg', u', hu'⟩ := h'
   have hinj : Function.Injective (algebraMap 𝒪 K) := IsFractionRing.injective 𝒪 K
@@ -920,22 +768,28 @@ theorem CerednikDrinfeld.FormalOmega.latticeMap_scalarGL_eq_self_of_hasDetIndex
       val_det_scalarGL] at h2
     rw [mul_comm]
     exact h2
-  set w : 𝒪ˣ := Matrix.GeneralLinearGroup.det k * u' * u⁻¹ with hw
+  have huK : algebraMap 𝒪 K ((u : 𝒪ˣ) : 𝒪) ≠ 0 :=
+    fun h0 => u.ne_zero (hinj (by rw [h0, map_zero]))
+  refine ⟨Matrix.GeneralLinearGroup.det k * u' * u⁻¹, ?_⟩
+  rw [hu', hu] at hdet
+  rw [Units.val_mul, Units.val_mul, map_mul, map_mul, map_units_inv, zpow_sub₀ hπK]
+  field_simp
+  linear_combination hdet.symm
+
+end CerednikDrinfeld.FormalOmega
+
+/-- A homothety that preserves a lattice's determinant index fixes the lattice. -/
+theorem CerednikDrinfeld.FormalOmega.latticeMap_scalarGL_eq_self_of_hasDetIndex
+    {𝒪 : Type} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] {K : Type} [Field K]
+    [Algebra 𝒪 K] [IsFractionRing 𝒪 K] {π : 𝒪} (hπ : Irreducible π)
+    (N : Submodule 𝒪 (Fin 2 → K)) (c : Kˣ) (e : ℤ)
+    (h : HasDetIndex π N e) (h' : HasDetIndex π (latticeMap (scalarGL c) N) e) :
+    latticeMap (scalarGL c) N = N := by
+  obtain ⟨w, hw⟩ := exists_unit_sq_eq_mul_zpow_of_hasDetIndex hπ N c e e h h'
   have hc2 : (c : K) ^ 2 = algebraMap 𝒪 K ((w : 𝒪ˣ) : 𝒪) := by
-    have hπe : (algebraMap 𝒪 K π) ^ e ≠ 0 := zpow_ne_zero e hπK
-    rw [hu', hu] at hdet
-    have huK : algebraMap 𝒪 K ((u : 𝒪ˣ) : 𝒪) ≠ 0 := by
-      intro h0; exact (u.isUnit.map (algebraMap 𝒪 K)).ne_zero h0
-    have key : (c : K) ^ 2 * algebraMap 𝒪 K ((u : 𝒪ˣ) : 𝒪) =
-        algebraMap 𝒪 K ((Matrix.GeneralLinearGroup.det k : 𝒪ˣ) : 𝒪) *
-          algebraMap 𝒪 K ((u' : 𝒪ˣ) : 𝒪) := by
-      apply mul_right_cancel₀ hπe
-      rw [mul_assoc, mul_assoc]; exact hdet.symm
-    have hwval : ((w : 𝒪ˣ) : 𝒪) * ((u : 𝒪ˣ) : 𝒪) =
-        ((Matrix.GeneralLinearGroup.det k : 𝒪ˣ) : 𝒪) * ((u' : 𝒪ˣ) : 𝒪) := by
-      rw [hw, Units.val_mul, Units.val_mul, mul_assoc, Units.inv_mul, mul_one]
-    apply mul_right_cancel₀ huK
-    rw [key, ← map_mul, ← map_mul, hwval]
+    rw [hw, sub_self, zpow_zero, mul_one]
+  obtain ⟨g, hg, -⟩ := h
+  have hinj : Function.Injective (algebraMap 𝒪 K) := IsFractionRing.injective 𝒪 K
   obtain ⟨a, ha⟩ : ∃ a : 𝒪, algebraMap 𝒪 K a = (c : K) := by
     refine IsIntegrallyClosed.exists_algebraMap_eq_of_isIntegral_pow (n := 2) (by norm_num) ?_
     rw [hc2]; exact isIntegral_algebraMap
@@ -956,38 +810,15 @@ theorem CerednikDrinfeld.FormalOmega.HasDetIndex.even_sub_of_latticeMap_scalarGL
     (N : Submodule 𝒪 (Fin 2 → K)) (c : Kˣ) (e e' : ℤ)
     (h : HasDetIndex π N e) (h' : HasDetIndex π (latticeMap (scalarGL c) N) e') :
     Even (e - e') := by
-  obtain ⟨g, hg, u, hu⟩ := h
-  obtain ⟨g', hg', u', hu'⟩ := h'
-  have hfix : latticeMap ((scalarGL c * g)⁻¹ * g') (stdLattice 𝒪 K) = stdLattice 𝒪 K := by
-    rw [latticeMap_mul, hg', ← hg, ← latticeMap_mul, ← latticeMap_mul, mul_assoc,
-      inv_mul_cancel, latticeMap_one]
-  obtain ⟨M, hM⟩ := (latticeMap_stdLattice_eq_iff_mem_range _).mp hfix
-  have hdet : (Matrix.GeneralLinearGroup.det g' : Kˣ) =
-      Matrix.GeneralLinearGroup.det (scalarGL c) * Matrix.GeneralLinearGroup.det g *
-        Matrix.GeneralLinearGroup.det ((scalarGL c * g)⁻¹ * g') := by
-    conv_lhs => rw [← mul_inv_cancel_left (scalarGL c * g) g']
-    rw [map_mul, map_mul]
-  have hdetk : ((Matrix.GeneralLinearGroup.det ((scalarGL c * g)⁻¹ * g') : Kˣ) : K) =
-      algebraMap 𝒪 K (Matrix.GeneralLinearGroup.det M : 𝒪ˣ) := by
-    rw [← hM, Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.val_det_apply]
-    change ((M : Matrix (Fin 2) (Fin 2) 𝒪).map (algebraMap 𝒪 K)).det = _
-    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
-  have hc0 : (c : K) ≠ 0 := c.ne_zero
-  obtain ⟨n, v, hv⟩ := exists_unit_mul_zpow_of_ne_zero hπ hc0
+  obtain ⟨w, hw⟩ := exists_unit_sq_eq_mul_zpow_of_hasDetIndex hπ N c e e' h h'
+  obtain ⟨n, v, hv⟩ := exists_unit_mul_zpow_of_ne_zero hπ c.ne_zero
   have hπK : algebraMap 𝒪 K π ≠ 0 :=
     fun h0 => hπ.ne_zero (IsFractionRing.injective 𝒪 K (by rw [h0, map_zero]))
-  have heq : algebraMap 𝒪 K u' * algebraMap 𝒪 K π ^ e' =
-      (algebraMap 𝒪 K v * algebraMap 𝒪 K π ^ n) ^ 2 *
-        (algebraMap 𝒪 K u * algebraMap 𝒪 K π ^ e) *
-        algebraMap 𝒪 K (Matrix.GeneralLinearGroup.det M : 𝒪ˣ) := by
-    rw [← hu', ← hv, ← val_det_scalarGL, ← hu, ← hdetk, hdet, Units.val_mul, Units.val_mul]
-  have heq' : algebraMap 𝒪 K u' * algebraMap 𝒪 K π ^ e' =
-      algebraMap 𝒪 K ((v * v * u * Matrix.GeneralLinearGroup.det M : 𝒪ˣ)) *
-        algebraMap 𝒪 K π ^ (2 * n + e) := by
-    rw [heq, zpow_add₀ hπK, two_mul, zpow_add₀ hπK, Units.val_mul, Units.val_mul,
-      Units.val_mul, map_mul, map_mul, map_mul]
+  have heq : algebraMap 𝒪 K ((v * v : 𝒪ˣ)) * algebraMap 𝒪 K π ^ (2 * n) =
+      algebraMap 𝒪 K w * algebraMap 𝒪 K π ^ (e' - e) := by
+    rw [← hw, hv, Units.val_mul, map_mul, two_mul, zpow_add₀ hπK]
     ring
-  have := zpow_exp_unique hπ _ _ _ _ heq'
+  have hindex : 2 * n = e' - e := zpow_exp_unique hπ (2 * n) (e' - e) (v * v) w heq
   exact ⟨-n, by omega⟩
 
 end

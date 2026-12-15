@@ -19,7 +19,7 @@ namespace ComplexShape
 
 /-- Signs for `down ℤ` (Mathlib provides `down ℕ` and `up ℤ` only):
 enables `TotalComplexShape (down ℤ) (down ℤ) (down ℤ)`. -/
-instance : TensorSigns (down ℤ) where
+instance instTensorSignsDownInt : TensorSigns (down ℤ) where
   ε' := MonoidHom.mk' (fun n : Multiplicative ℤ => (n.toAdd).negOnePow)
     (fun x y => Int.negOnePow_add x.toAdd y.toAdd)
   rel_add p q r (hpq : q + 1 = p) := by

@@ -13,29 +13,14 @@ public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Monoidal
 
 /-!
-# Functoriality of `tensorHom`
+# Functoriality and additivity of tensor maps of complexes
 
-This module records the composition, identity, and zero laws for `tensorHom`
-on homological complexes, together with distributivity of `tensorHom` over
-finite sums in each tensor variable.
-
-## Declaration inventory
-
-* `tensorHom_comp_tensorHom`: composition of tensor product maps factors
-  through componentwise composition.
-* `tensorHom_id_id`: the tensor product of identity maps is the identity.
-* `tensorHom_zero` / `zero_tensorHom`: a zero tensor factor gives the zero map.
-* `tensorHom_sum`: a fixed first tensor morphism distributes over a finite sum
-  in the second variable.
-* `sum_tensorHom`: a finite sum in the first tensor variable distributes
-  against a fixed second morphism.
-
-## Import justification
-
-`Mathlib.Algebra.Homology.Monoidal` supplies `tensorHom` and the underlying
-tensor product of complexes; the direct `Mathlib.Algebra.Homology.Additive`
-import supplies the preadditive Hom structure and additive Hom maps used by the
-degreewise finite-sum proofs. Both direct imports are used below.
+Let C be preadditive and monoidal with tensor product additive in both variables, and let c be a
+complex shape on an additive monoid with tensor signs. When the relevant tensor complexes exist,
+tensoring complex maps distributes over finite sums in either factor.
+The tensor identity and composition laws use the canonical totalized bifunctor maps.
+The zero-factor laws follow from the additive maps in each tensor variable, with their
+simp attributes retained here.
 -/
 
 @[expose] public section
@@ -63,115 +48,90 @@ theorem tensorHom_comp_tensorHom
     (f₁ : K₁ ⟶ L₁) (f₂ : L₁ ⟶ M₁) (g₁ : K₂ ⟶ L₂) (g₂ : L₂ ⟶ M₂) :
     tensorHom f₁ g₁ ≫ tensorHom f₂ g₂ =
       tensorHom (f₁ ≫ f₂) (g₁ ≫ g₂) := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  simp only [comp_f, ι_mapBifunctorMap_assoc, ι_mapBifunctorMap]
-  rw [Functor.map_comp, Functor.map_comp]
-  simp only [NatTrans.comp_app, Category.assoc]
-  change
-    (f₁.f p ▷ _ ≫ _ ◁ g₁.f q ≫ f₂.f p ▷ _ ≫ _ ◁ g₂.f q ≫ _) =
-      (f₁.f p ▷ _ ≫ f₂.f p ▷ _ ≫ _ ◁ g₁.f q ≫ _ ◁ g₂.f q ≫ _)
-  rw [MonoidalCategory.whisker_exchange_assoc]
+  exact (mapBifunctorMap_comp (curriedTensor C) c f₁ f₂ g₁ g₂).symm
 
 theorem tensorHom_id_id (K L : HomologicalComplex C c) [HasTensor K L] :
     tensorHom (𝟙 K) (𝟙 L) = 𝟙 (tensorObj K L) := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  simp
+  exact mapBifunctorMap_id (curriedTensor C) c K L
 
-/-- `tensorHom` with a zero morphism in the second variable is zero. -/
-@[simp]
-theorem tensorHom_zero
+/-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
+additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
+Let K₁, L₁, K₂, L₂ be complexes of shape c in C such that the tensor complexes K₁ ⊗ K₂ and
+L₁ ⊗ L₂ exist (`HasTensor K₁ K₂` and `HasTensor L₁ L₂`). For a fixed complex map
+f : K₁ → L₁, the map g ↦ tensorHom(f,g) from complex maps K₂ → L₂ to maps K₁ ⊗ K₂ → L₁ ⊗ L₂,
+bundled as an additive group homomorphism. -/
+private def tensorHomRightAddHom
     {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
-    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
-    (f : K₁ ⟶ L₁) :
-    tensorHom f (0 : K₂ ⟶ L₂) = 0 := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  simp only [curriedTensor_obj_obj, ι_mapBifunctorMap, zero_f,
-    curriedTensor_map_app, curriedTensor_obj_map, comp_zero]
-  change _ ≫ (tensorLeft (L₁.X p)).map (0 : K₂.X q ⟶ L₂.X q) ≫ _ = 0
-  rw [Functor.map_zero, zero_comp, comp_zero]
+    [HasTensor K₁ K₂] [HasTensor L₁ L₂] (f : K₁ ⟶ L₁) :
+    (K₂ ⟶ L₂) →+ (tensorObj K₁ K₂ ⟶ tensorObj L₁ L₂) :=
+  AddMonoidHom.mk' (fun g => tensorHom f g) fun g g' => by
+    ext n : 1
+    apply mapBifunctor.hom_ext
+    intro p q h
+    simp only [Preadditive.comp_add, Preadditive.add_comp, ι_mapBifunctorMap, add_f_apply,
+      Functor.map_add]
 
-/-- `tensorHom` with a zero morphism in the first variable is zero. -/
-@[simp]
-theorem zero_tensorHom
-    {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
-    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
-    (g : K₂ ⟶ L₂) :
-    tensorHom (0 : K₁ ⟶ L₁) g = 0 := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  simp only [curriedTensor_obj_obj, ι_mapBifunctorMap, zero_f,
-    curriedTensor_map_app, curriedTensor_obj_map, comp_zero]
-  change (tensorRight (K₂.X q)).map (0 : K₁.X p ⟶ L₁.X p) ≫ _ ≫ _ = 0
-  rw [Functor.map_zero, zero_comp]
-
-/-- `tensorHom` distributes a fixed first tensor morphism over a finite sum in
-the second variable. -/
+/-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
+additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
+Let f : K₁ → L₁ and g_j : K₂ → L₂ be complex maps, with source and target tensor complexes
+defined, and let s be a finite subset of an arbitrary index type J. Then tensorHom(f,∑_{j∈s}g_j)
+= ∑_{j∈s}tensorHom(f,g_j). -/
 theorem tensorHom_sum
     {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
     [HasTensor K₁ K₂] [HasTensor L₁ L₂]
     (f : K₁ ⟶ L₁) {J : Type*} (s : Finset J)
     (g : J → (K₂ ⟶ L₂)) :
     tensorHom f (∑ j ∈ s, g j) =
-      ∑ j ∈ s, tensorHom f (g j) := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  have hsum : (∑ j ∈ s, g j).f q = ∑ j ∈ s, (g j).f q :=
-    map_sum (Hom.fAddMonoidHom q) _ _
-  have hsum' :
-      (∑ j ∈ s, tensorHom f (g j)).f n =
-        ∑ j ∈ s, (tensorHom f (g j)).f n :=
-    map_sum (Hom.fAddMonoidHom n) _ _
-  have hmap : ((curriedTensor C).obj (L₁.X p)).map (∑ j ∈ s, (g j).f q) =
-      ∑ j ∈ s, ((curriedTensor C).obj (L₁.X p)).map ((g j).f q) :=
-    map_sum (((curriedTensor C).obj (L₁.X p)).mapAddHom) _ _
-  rw [ι_mapBifunctorMap, hsum, hmap, hsum']
-  simp only [Preadditive.comp_sum, Preadditive.sum_comp]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [ι_mapBifunctorMap]
+      ∑ j ∈ s, tensorHom f (g j) :=
+  map_sum (tensorHomRightAddHom f) g s
 
-/-- `tensorHom` distributes a finite sum in the first tensor variable against a
-fixed second morphism. -/
+/-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
+additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
+Let K₁, L₁, K₂, L₂ be complexes of shape c in C such that the tensor complexes K₁ ⊗ K₂ and
+L₁ ⊗ L₂ exist (`HasTensor K₁ K₂` and `HasTensor L₁ L₂`). For a fixed complex map
+g : K₂ → L₂, the map f ↦ tensorHom(f,g) from complex maps K₁ → L₁ to maps K₁ ⊗ K₂ → L₁ ⊗ L₂,
+bundled as an additive group homomorphism. -/
+private def tensorHomLeftAddHom
+    {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
+    [HasTensor K₁ K₂] [HasTensor L₁ L₂] (g : K₂ ⟶ L₂) :
+    (K₁ ⟶ L₁) →+ (tensorObj K₁ K₂ ⟶ tensorObj L₁ L₂) :=
+  AddMonoidHom.mk' (fun f => tensorHom f g) fun f f' => by
+    ext n : 1
+    apply mapBifunctor.hom_ext
+    intro p q h
+    simp only [Preadditive.comp_add, Preadditive.add_comp, ι_mapBifunctorMap, add_f_apply,
+      Functor.map_add, NatTrans.app_add]
+
+/-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
+additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
+Let f_j : K₁ → L₁ and g : K₂ → L₂ be complex maps, with source and target tensor complexes
+defined, and s a finite subset of an arbitrary index type J. Then tensorHom(∑_{j∈s}f_j,g) =
+∑_{j∈s}tensorHom(f_j,g). -/
 theorem sum_tensorHom
     {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
     [HasTensor K₁ K₂] [HasTensor L₁ L₂]
     {J : Type*} (s : Finset J)
     (f : J → (K₁ ⟶ L₁)) (g : K₂ ⟶ L₂) :
     tensorHom (∑ j ∈ s, f j) g =
-      ∑ j ∈ s, tensorHom (f j) g := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  have hsum : (∑ j ∈ s, f j).f p = ∑ j ∈ s, (f j).f p :=
-    map_sum (Hom.fAddMonoidHom p) _ _
-  have hsum' :
-      (∑ j ∈ s, tensorHom (f j) g).f n =
-        ∑ j ∈ s, (tensorHom (f j) g).f n :=
-    map_sum (Hom.fAddMonoidHom n) _ _
-  have hmap : (curriedTensor C).map (∑ j ∈ s, (f j).f p) =
-      ∑ j ∈ s, (curriedTensor C).map ((f j).f p) :=
-    map_sum ((curriedTensor C).mapAddHom) _ _
-  have happ : ((∑ j ∈ s, (curriedTensor C).map ((f j).f p)).app (K₂.X q)) =
-      ∑ j ∈ s, (((curriedTensor C).map ((f j).f p)).app (K₂.X q)) :=
-    NatTrans.app_sum s (K₂.X q) fun i => (curriedTensor C).map ((f i).f p)
-  rw [ι_mapBifunctorMap, hsum, hmap, happ, hsum']
-  simp only [Preadditive.comp_sum, Preadditive.sum_comp]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [ι_mapBifunctorMap]
+      ∑ j ∈ s, tensorHom (f j) g :=
+  map_sum (tensorHomLeftAddHom g) f s
+
+/-- `tensorHom` with a zero morphism in the second variable is zero. -/
+theorem tensorHom_zero
+    {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
+    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
+    (f : K₁ ⟶ L₁) :
+    tensorHom f (0 : K₂ ⟶ L₂) = 0 := by
+  exact (tensorHomRightAddHom (K₂ := K₂) (L₂ := L₂) f).map_zero
+
+/-- `tensorHom` with a zero morphism in the first variable is zero. -/
+theorem zero_tensorHom
+    {K₁ L₁ K₂ L₂ : HomologicalComplex C c}
+    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
+    (g : K₂ ⟶ L₂) :
+    tensorHom (0 : K₁ ⟶ L₁) g = 0 := by
+  exact (tensorHomLeftAddHom (K₁ := K₁) (L₁ := L₁) g).map_zero
+
+attribute [simp] tensorHom_zero zero_tensorHom
 
 end HomologicalComplex

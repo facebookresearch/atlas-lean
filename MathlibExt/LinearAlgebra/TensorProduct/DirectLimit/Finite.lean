@@ -13,15 +13,28 @@ module
 
 public import MathlibExt.LinearAlgebra.TensorProduct.DirectLimit.Diagonal
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import MathlibExt.LinearAlgebra.PiTensorProduct.FinSnoc
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Data.Fintype.EquivFin
 
 /-!
-# Native finite-factor decompositions for diagonal module colimits
+# Finite tensor families and simultaneous directed limits
 
-The finite tensor coordinate is the existing PiTensorProduct, with the native
-sum-type decomposition and reindexing. No tensor model is defined here.
+Let R be a commutative semiring. For a coefficient system M_a and a
+family of module systems V_(j,a), all with additive commutative monoid
+structures, the simultaneous transition acts on M and on every V_j.
+The stage comparison maps a stage into
+(lim M) ⊗[R] (⨂_j lim V_j), retaining the coefficient M first.
+
+When the stage preorder is directed and all transition systems satisfy
+identity and composition, this comparison is an R-linear equivalence
+for every finite factor index β, including an empty family:
+(lim M) ⊗[R] (⨂_j lim_a V_(j,a)) ≅ lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
+The finite-family splittings preserve prefix order and split off the last
+factor. Scalar, stage-index, coefficient-carrier, factor-carrier and
+factor-index universes are independent. No finite-generation or flatness
+condition is placed on the modules.
 -/
 
 @[expose] public section
@@ -30,53 +43,7 @@ noncomputable section
 
 open scoped TensorProduct
 
-universe r v
-
-namespace PiTensorProduct
-
-variable (R : Type r) [CommSemiring R]
-
-/-- Split the last factor of the actual dependent finite pi tensor product. -/
-def finSnocEquiv (n : ℕ) (V : Fin (n + 1) → Type v)
-    [∀ j, AddCommMonoid (V j)] [∀ j, Module R (V j)] :
-    (⨂[R] j : Fin (n + 1), V j) ≃ₗ[R]
-      (⨂[R] j : Fin n, V j.castSucc) ⊗[R] V (Fin.last n) :=
-  (reindex R V (finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)).symm).trans
-    ((tmulEquivDep R
-        (fun j : Fin n ⊕ Fin 1 => V ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) j))).symm.trans
-      (TensorProduct.congr (LinearEquiv.refl R (⨂[R] j : Fin n, V j.castSucc))
-        (subsingletonEquiv (R := R)
-          (s := fun j : Fin 1 => V ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) (.inr j))) 0)))
-
-/-- The native split retains the original prefix order and actual last entry. -/
-@[simp]
-theorem finSnocEquiv_tprod (n : ℕ) (V : Fin (n + 1) → Type v)
-    [∀ j, AddCommMonoid (V j)] [∀ j, Module R (V j)] (x : ∀ j, V j) :
-    finSnocEquiv R n V (tprod R x) =
-      tprod R (fun j : Fin n => x j.castSucc) ⊗ₜ[R] x (Fin.last n) := by
-  rw [finSnocEquiv, LinearEquiv.trans_apply, reindex_tprod]
-  change TensorProduct.congr (LinearEquiv.refl R (⨂[R] j : Fin n, V j.castSucc))
-      (subsingletonEquiv (R := R)
-        (s := fun j : Fin 1 => V ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) (.inr j))) 0)
-      ((tmulEquivDep R
-        (fun j : Fin n ⊕ Fin 1 => V ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) j))).symm
-        (tprod R (fun j => x ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) j)))) = _
-  rw [tmulEquivDep_symm_apply]
-  change TensorProduct.congr (LinearEquiv.refl R (⨂[R] j : Fin n, V j.castSucc))
-      (subsingletonEquiv (R := R)
-        (s := fun j : Fin 1 =>
-          V ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) (.inr j))) 0)
-      (tprod R (fun j : Fin n => x j.castSucc) ⊗ₜ[R]
-        tprod R (fun j : Fin 1 =>
-          x ((finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) (.inr j)))) =
-    tprod R (fun j : Fin n => x j.castSucc) ⊗ₜ[R] x (Fin.last n)
-  rw [TensorProduct.congr_tmul, LinearEquiv.refl_apply,
-    subsingletonEquiv_apply_tprod]
-  rfl
-
-end PiTensorProduct
-
-universe i m n b
+universe r i m n b
 
 namespace TensorProduct
 
@@ -87,18 +54,36 @@ variable {R : Type r} [CommSemiring R] {ι : Type i} [Preorder ι] [DecidableEq 
   (f : ∀ a c, a ≤ c → M a →ₗ[R] M c)
   (g : ∀ j a c, a ≤ c → V j a →ₗ[R] V j c)
 
-/-- The simultaneous transition preserves the coefficient and every actual
-finite-factor tensor map; the factor family may be dependent. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+For a ≤ b, the simultaneous R-linear transition on
+M_a ⊗[R] (⨂_j V_(j,a)) is f_ab ⊗ (⨂_j g_j,ab).
+It sends x ⊗ tprod(y_j) to f_ab(x) ⊗ tprod(g_j,ab(y_j)).
+This map is defined for any factor index type β. -/
 def finiteDiagonalTransition (a c : ι) (h : a ≤ c) :
     M a ⊗[R] (⨂[R] j : β, V j a) →ₗ[R] M c ⊗[R] (⨂[R] j : β, V j c) :=
   TensorProduct.map (f a c h) (PiTensorProduct.map (fun j => g j a c h))
 
-/-- The actual simultaneous finite tensor stage module quotient. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+The simultaneous direct-limit module is
+D_β = Module.DirectLimit(M_a ⊗[R] (⨂_j V_(j,a)), f_ab ⊗ (⨂_j g_j,ab)),
+generated by its stage classes and transition relations. -/
 abbrev finiteDiagonalLimit :=
   Module.DirectLimit (fun a => M a ⊗[R] (⨂[R] j : β, V j a)) (finiteDiagonalTransition f g)
 
-/-- The canonical comparison uses native of maps in the coefficient and
-each dependent factor, rather than a caller-supplied comparison. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+The R-linear stage comparison from D_β to
+(lim M) ⊗[R] (⨂_j lim V_j) is induced at stage a by
+of_a^M ⊗ (⨂_j of_a^(V_j)).
+The map is defined before imposing finiteness on β or directed-system laws. -/
 def finiteDiagonalToTensor :
     finiteDiagonalLimit f g →ₗ[R]
       Module.DirectLimit M f ⊗[R] (⨂[R] j : β, Module.DirectLimit (V j) (g j)) :=
@@ -135,8 +120,13 @@ def finiteDiagonalToTensor :
         exact LinearMap.congr_fun hq q
       exact LinearMap.congr_fun he z)
 
-/-- The comparison's generator characteristic retains the original coefficient
-position and each actual factor-stage injection. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+For x ∈ M_a and y_j ∈ V_(j,a), the stage comparison from D_β has value
+[x ⊗ tprod(y)]_a ↦ [x]_a ⊗ tprod(j ↦ [y_j]_a).
+The coefficient remains in the first tensor position. -/
 @[simp]
 theorem finiteDiagonalToTensor_of_tprod (a : ι) (x : M a) (y : ∀ j : β, V j a) :
     finiteDiagonalToTensor f g
@@ -150,10 +140,13 @@ theorem finiteDiagonalToTensor_of_tprod (a : ι) (x : M a) (y : ∀ j : β, V j 
     TensorProduct.map_tmul, PiTensorProduct.map_tprod]
 
 omit [DecidableEq ι] in
-/-- Genuine coefficient and factor transition systems induce the simultaneous
-finite tensor transition system. This is a proved structural property of the
-existing tensor maps, with no injectivity assumption. -/
-theorem finiteDiagonalTransition_directedSystem
+/-- Let R be a commutative semiring, ι a preorder, M_a R-modules,
+and V_(j,a) a family of R-modules indexed by any β, all with additive
+commutative monoid structures. If f and every g_j satisfy identity and
+composition, then f_ab ⊗ (⨂_j g_j,ab) satisfies those laws on the
+simultaneous tensor modules. Neither finiteness of β nor directedness
+of ι is needed for this directed-system structure. -/
+instance finiteDiagonalTransition_directedSystem
     [DirectedSystem M (f · · ·)] [∀ j, DirectedSystem (V j) (g j · · ·)] :
     DirectedSystem (fun a => M a ⊗[R] (⨂[R] j : β, V j a))
       (finiteDiagonalTransition f g · · ·) where
@@ -193,7 +186,10 @@ namespace TensorProduct
 variable {R : Type r} [CommSemiring R] {ι : Type i} [Preorder ι] [DecidableEq ι]
   {M : ι → Type m} [∀ a, AddCommMonoid (M a)] [∀ a, Module R (M a)]
 
-/-- Native tensor unit identification for a zero-factor stage. -/
+/-- For a commutative semiring R and an R-module M_a, a tensor family
+with no factors has tensor product R. This R-linear stage equivalence
+M_a ⊗[R] (⨂_(j:Fin 0) V_(j,a)) ≅ M_a
+is the tensor right unitor; it sends x ⊗ tprod(empty) to x. -/
 def finiteEmptyStageEquiv (V : Fin 0 → ι → Type n)
     [∀ j a, AddCommMonoid (V j a)] [∀ j a, Module R (V j a)] (a : ι) :
     M a ⊗[R] (⨂[R] j : Fin 0, V j a) ≃ₗ[R] M a :=
@@ -212,9 +208,13 @@ theorem finiteEmptyStageEquiv_tprod (V : Fin 0 → ι → Type n)
     TensorProduct.congr_tmul, LinearEquiv.refl_apply,
     PiTensorProduct.isEmptyEquiv_apply_tprod, TensorProduct.rid_tmul, one_smul]
 
-/-- The actual last-factor decomposition with the original coefficient in
-the first position. Only native tensor associativity and finite reindexing
-are used. -/
+/-- For a commutative semiring R, an R-semimodule M_a and a dependent
+family of R-semimodules V_(j,a) indexed by Fin(t + 1), all with additive commutative
+monoid structures, this is the R-linear stage splitting
+M_a ⊗ (⨂_(j:Fin(t+1)) V_(j,a)) ≅
+(M_a ⊗ (⨂_(j:Fin t) V_(j.castSucc,a))) ⊗ V_(Fin.last t,a).
+It sends x ⊗ tprod(y) to
+(x ⊗ tprod(prefix(y))) ⊗ y_(Fin.last t), with all tensors over R. -/
 def finiteSnocStageEquiv (t : ℕ) (V : Fin (t + 1) → ι → Type n)
     [∀ j a, AddCommMonoid (V j a)] [∀ j a, Module R (V j a)] (a : ι) :
     M a ⊗[R] (⨂[R] j : Fin (t + 1), V j a) ≃ₗ[R]
@@ -246,9 +246,13 @@ variable {R : Type r} [CommSemiring R] {ι : Type i} [Preorder ι] [DecidableEq 
   (f : ∀ a c, a ≤ c → M a →ₗ[R] M c)
   [DirectedSystem M (f · · ·)] [IsDirectedOrder ι]
 
-/-- The finite induction constructs an actual equivalence with the prescribed
-stage characteristic. It is used only to prove bijectivity of the canonical
-forward map; no comparison is requested as caller data. -/
+/-- For a commutative semiring R and a directed system M_a over a
+directed preorder with decidable equality, let V_(j,a) be directed systems
+of R-modules indexed by Fin t. All modules have additive commutative monoid
+structures. There is an R-linear equivalence
+lim_a(M_a ⊗ (⨂_j V_(j,a))) ≅ (lim M) ⊗ (⨂_j lim V_j)
+sending [x ⊗ tprod(y)]_a to [x]_a ⊗ tprod(j ↦ [y_j]_a),
+with all tensors over R. -/
 private theorem exists_finiteDiagonalEquiv_fin (t : ℕ) :
     ∀ (V : Fin t → ι → Type n)
       [∀ j a, AddCommMonoid (V j a)] [∀ j a, Module R (V j a)]
@@ -362,7 +366,7 @@ private theorem exists_finiteDiagonalEquiv_fin (t : ℕ) :
           PiTensorProduct.map_tprod]
       exact LinearMap.congr_fun he z
     let eL := Module.DirectLimit.congr eS hS
-    let eB := directLimitDiagonal fP (g (Fin.last t))
+    let eB := (directLimitDiagonalTensorToLimit fP (g (Fin.last t))).symm
     let eT :
         ((Module.DirectLimit M f ⊗[R]
           (⨂[R] j : Fin t, Module.DirectLimit (VP j) (gP j))) ⊗[R]
@@ -391,7 +395,7 @@ private theorem exists_finiteDiagonalEquiv_fin (t : ℕ) :
     rw [Module.DirectLimit.congr_apply_of]
     simp only [eS, finiteSnocStageEquiv_tprod]
     dsimp only [eB]
-    rw [directLimitDiagonal_of_tmul]
+    rw [directLimitDiagonalTensorToLimit_symm_of_tmul]
     simp only [TensorProduct.congr_tmul, LinearEquiv.refl_apply]
     rw [hP]
     dsimp only [eT]
@@ -416,9 +420,14 @@ variable {R : Type r} [CommSemiring R] {ι : Type i} [Preorder ι] [DecidableEq 
   [DirectedSystem M (f · · ·)] [∀ j, DirectedSystem (V j) (g j · · ·)]
   [IsDirectedOrder ι]
 
-/-- Transport the earned finite induction by the native equivalence between
-a finite index and Fin(card β). Both the stage and target transports are
-the actual native pi-tensor reindexing. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+Assume ι is directed, f and every g_j satisfy identity and composition,
+and β is finite. Write D_β = lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
+There is an R-linear equivalence D_β ≅ (lim M) ⊗[R] (⨂_j lim V_j)
+with stage value [x ⊗ tprod(y)]_a ↦ [x]_a ⊗ tprod(j ↦ [y_j]_a). -/
 private theorem exists_finiteDiagonalEquiv :
     ∃ e : finiteDiagonalLimit f g ≃ₗ[R]
         Module.DirectLimit M f ⊗[R]
@@ -486,9 +495,15 @@ private theorem exists_finiteDiagonalEquiv :
   simp only [eT, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
     PiTensorProduct.reindex_tprod, VF, gF]
 
-/-- The canonical simultaneous-stage map is bijective for a genuinely finite
-factor family and directed transition systems. The proof constructs its inverse;
-no injective transitions or comparison is assumed. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+Assume ι is directed, f and every g_j satisfy identity and composition,
+and β is finite. Write D_β = lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
+The canonical stage comparison D_β → (lim M) ⊗[R] (⨂_j lim V_j)
+is bijective. It acts on each simultaneous stage by the canonical maps
+from that stage to the coefficient and factor direct limits. -/
 theorem finiteDiagonalToTensor_bijective :
     Function.Bijective (finiteDiagonalToTensor f g) := by
   obtain ⟨e, he⟩ := exists_finiteDiagonalEquiv f g
@@ -527,15 +542,70 @@ theorem finiteDiagonalToTensor_bijective :
   rw [hf]
   exact e.bijective
 
-/-- The finite tensor/direct-limit diagonal comparison has the exact canonical
-native lift as its forward map. Scalar, index, coefficient and factor worlds
-are independent, and an empty factor family is allowed. -/
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+Assume ι is directed, f and every g_j satisfy identity and composition,
+and β is finite. Write D_β = lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
+This is the R-linear equivalence
+(lim M) ⊗[R] (⨂_j lim V_j) ≅ D_β,
+whose inverse is the canonical simultaneous-stage comparison.
+The finite factor family may be empty. -/
+def directLimitFiniteTensorToLimit :
+    Module.DirectLimit M f ⊗[R]
+        (⨂[R] j : β, Module.DirectLimit (V j) (g j)) ≃ₗ[R]
+      finiteDiagonalLimit f g :=
+  (LinearEquiv.ofBijective (finiteDiagonalToTensor f g)
+    (finiteDiagonalToTensor_bijective f g)).symm
+
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+Assume ι is directed, f and every g_j satisfy identity and composition,
+and β is finite. Write D_β = lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
+For x ∈ M_a and y_j ∈ V_(j,a), the directed-limit equivalence
+has inverse value [x ⊗ tprod(y)]_a ↦ [x]_a ⊗ tprod(j ↦ [y_j]_a). -/
+@[simp]
+theorem directLimitFiniteTensorToLimit_symm_of_tprod (a : ι) (x : M a) (y : ∀ j, V j a) :
+    (directLimitFiniteTensorToLimit f g).symm
+        (Module.DirectLimit.of R ι
+          (fun a => M a ⊗[R] (⨂[R] j : β, V j a))
+          (finiteDiagonalTransition f g) a
+            (x ⊗ₜ[R] PiTensorProduct.tprod R y)) =
+      Module.DirectLimit.of R ι M f a x ⊗ₜ[R]
+        PiTensorProduct.tprod R
+          (fun j => Module.DirectLimit.of R ι (V j) (g j) a (y j)) :=
+  finiteDiagonalToTensor_of_tprod f g a x y
+
+/-- Let R be a commutative semiring, ι a preorder with decidable
+equality, M_a R-modules, and V_(j,a) a family of R-modules indexed by β.
+All modules have additive commutative monoid structures. Let f_ab and
+g_j,ab be their R-linear transitions for a ≤ b.
+Assume ι is directed, f and every g_j satisfy identity and composition,
+and β is finite. Write D_β = lim_a(M_a ⊗[R] (⨂_j V_(j,a))).
+On classes represented at a common stage a, the tensor-of-limits to limit-of-tensors equivalence
+sends [x]_a ⊗ tprod(j ↦ [y_j]_a) to [x ⊗ tprod(y)]_a. -/
+@[simp]
+theorem directLimitFiniteTensorToLimit_of_tprod (a : ι) (x : M a) (y : ∀ j, V j a) :
+    directLimitFiniteTensorToLimit f g
+        (Module.DirectLimit.of R ι M f a x ⊗ₜ[R]
+          PiTensorProduct.tprod R
+            (fun j => Module.DirectLimit.of R ι (V j) (g j) a (y j))) =
+      Module.DirectLimit.of R ι
+        (fun a => M a ⊗[R] (⨂[R] j : β, V j a))
+        (finiteDiagonalTransition f g) a
+          (x ⊗ₜ[R] PiTensorProduct.tprod R y) := by
+  rw [← directLimitFiniteTensorToLimit_symm_of_tprod f g a x y, LinearEquiv.apply_symm_apply]
+
+/-- The original finite-family limit-to-tensor direction is the inverse of the same native
+tensor-to-limit equivalence. -/
 def directLimitFinite :
     finiteDiagonalLimit f g ≃ₗ[R]
       Module.DirectLimit M f ⊗[R]
         (⨂[R] j : β, Module.DirectLimit (V j) (g j)) :=
-  LinearEquiv.ofBijective (finiteDiagonalToTensor f g)
-    (finiteDiagonalToTensor_bijective f g)
+  (directLimitFiniteTensorToLimit f g).symm
 
 /-- The forward generator formula retains the original coefficient position
 and every actual simultaneous factor-stage map. -/

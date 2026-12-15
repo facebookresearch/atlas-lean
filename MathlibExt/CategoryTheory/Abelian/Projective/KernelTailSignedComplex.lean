@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
+public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
 public import MathlibExt.CategoryTheory.Abelian.Projective.KernelTailResolution
 public import MathlibExt.CategoryTheory.Abelian.Projective.Horseshoe
 
@@ -27,14 +28,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 local instance : ChainComplex.kernelTailEmbedding.IsRelIff :=
   ComplexShape.instIsRelIffEmbeddingDown'Add 1 1
-
-/-- The cross coefficient of the kernel-tail horseshoe in differential degree n+1. -/
-def normalizationCrossSign (n : ℕ) : ℤ := (-1) ^ (n + 1)
-
-/-- Consecutive original cross coefficients have opposite signs. -/
-theorem normalizationCrossSign_succ (n : ℕ) :
-    normalizationCrossSign (n + 1) = -normalizationCrossSign n := by
-  simp only [normalizationCrossSign, pow_succ, mul_neg, mul_one]
 
 /-- The original tail differential is the next original resolution differential. -/
 theorem normalizationKernelTail_d {X : C} (P : ProjectiveResolution X) (n : ℕ) :

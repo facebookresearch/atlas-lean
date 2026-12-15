@@ -16,6 +16,42 @@ open MetaMathlibExt
 example : bishopsSquare 0 0 = 1 := by decide
 example : bishopsWhite 1 1 = 1 ∧ bishopsBlack 1 1 = 0 := by decide
 
+-- Evaluate the closed form on odd and even boards, with the integral Stirling indices.
+example : bishopsWhite 5 3 = 46 :=
+  (bishopsWhite_eq_sum 5 3).trans (by decide)
+
+example : bishopsWhite 4 3 = 4 :=
+  (bishopsWhite_eq_sum 4 3).trans (by decide)
+
+-- The closed form retains the empty placement and is zero above the board's capacity.
+example : bishopsWhite 0 0 = 1 :=
+  (bishopsWhite_eq_sum 0 0).trans (by decide)
+
+example : bishopsWhite 3 4 = 0 :=
+  (bishopsWhite_eq_sum 3 4).trans (by decide)
+
+-- The new diagonal has different parity contributions on the odd and even boards.
+example : (bishopsWhite 3 2 : ℤ) = 4 :=
+  (bishopsWhite_recurrence (m := 2) (k := 1)).1.trans (by decide)
+
+example : (bishopsWhite 4 2 : ℤ) = 14 :=
+  (bishopsWhite_recurrence (m := 3) (k := 1)).1.trans (by decide)
+
+example : bishopsWhite 3 2 = 4 ∧ bishopsWhite 4 2 = 14 := by decide
+
+example : bishopsWhite 0 0 = 1 ∧ bishopsWhite 0 1 = 0 :=
+  (bishopsWhite_recurrence (m := 0) (k := 0)).2
+
+example : bishopsWhite 4 0 = 1 := (bishopsWhite_recurrence (m := 4) (k := 0)).2.1
+
+-- With one column already occupied, the new even-board row adds no placements.
+example : (bishopsWhite 2 2 : ℤ) = 0 :=
+  (bishopsWhite_recurrence (m := 1) (k := 1)).1.trans (by decide)
+
+-- The predecessor count vanishes even though the coefficient is negative.
+example : (bishopsWhite 3 5 : ℤ) = 0 :=
+  (bishopsWhite_recurrence (m := 2) (k := 4)).1.trans (by decide)
+
 -- Direct enumeration: the four legal pairs occupy a common row or a common column.
 example : bishopsSquare 2 2 = 4 := by decide
 
@@ -30,6 +66,17 @@ example : bishopsSquare 3 5 = 0 := by
 
 -- The extension uses unsigned first-kind numbers for negative arguments.
 example : extStirlingSecond (-1) (-3) = 2 ∧ extStirlingSecond 0 (-1) = 0 := by decide
+
+-- Ward's identity on the diagonal, at the other endpoint, and with contributions from
+-- both a triple and two pairs: `S(5, 3) = 10 + 15`.
+example : (Nat.stirlingSecond 5 (5 - 0) : ℤ) = 1 :=
+  (stirlingSecond_sub_eq_sum_associated (m := 5) (k := 0) (hk := by decide)).trans (by decide)
+
+example : (Nat.stirlingSecond 5 (5 - 5) : ℤ) = 0 :=
+  (stirlingSecond_sub_eq_sum_associated (m := 5) (k := 5) (hk := by decide)).trans (by decide)
+
+example : (Nat.stirlingSecond 5 (5 - 2) : ℤ) = 10 + 15 :=
+  (stirlingSecond_sub_eq_sum_associated (m := 5) (k := 2) (hk := by decide)).trans (by decide)
 
 -- The boundary clauses include the empty board, no pieces, and both sides of the diagonal.
 example : anassasBelow 0 0 0 = 1 := by
