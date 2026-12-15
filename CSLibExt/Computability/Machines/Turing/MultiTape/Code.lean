@@ -169,12 +169,13 @@ def decode (n : ℕ) : Option (Code k) := Encodable.decode n
 /-- **Code round-trip.** For every code $c$ with $k$ work tapes, decoding the natural number
 $\operatorname{encode}(c)$ returns $c$: $\operatorname{decode}(\operatorname{encode}(c))$ is
 defined and equals $c$. -/
-@[simp]
+@[deprecated "Use `Encodable.encodek`." (since := "2026-12-15")]
 theorem decode_encode (c : Code k) : decode (encode c) = some c :=
   Encodable.encodek c
 
 /-- **Injectivity of the numeric coding of codes.** If two codes $c$ and $c'$ with the same
 number of work tapes have the same numeric code, then $c = c'$. -/
+@[deprecated "Use `Encodable.encode_injective`." (since := "2026-12-15")]
 theorem encode_injective : Function.Injective (encode (k := k)) :=
   Encodable.encode_injective
 

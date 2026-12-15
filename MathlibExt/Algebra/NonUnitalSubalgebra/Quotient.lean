@@ -157,6 +157,7 @@ projection is surjective.
 theorem mk_surjective [S.IsTwoSided] : Function.Surjective (mk S) :=
   mkL_surjective S
 
+@[deprecated "Use `Submodule.Quotient.mk_eq_zero`." (since := "2026-12-15")]
 theorem mk_eq_zero [S.IsTwoSided] (x : A) : mk S x = 0 ↔ x ∈ S :=
   Submodule.Quotient.mk_eq_zero (quotientSubmodule S)
 
