@@ -52,8 +52,7 @@ The rest of its proof is that of the sources below, as the Expansion describes.
   printed in that version: (2.15) and the paragraph around it, p. 18, which attaches to $\tau \in \mathfrak{H}/\Gamma_0(N)$ the
   point of $X_0(N)(\mathbb{C})$ given by the pair $(A_\tau, C_\tau) = (\mathbb{C}/\langle 1, \tau\rangle, \langle 1/N \rangle)$ and states,
   without proof, that this correspondence is well defined and a bijection onto the isomorphism classes of pairs $(A, C)$.
-- B. H. Gross and D. B. Zagier, *Heegner points and derivatives of $L$-series*, Invent. Math. 84 (1986), 225–320: Chapter I, §2, (2.1), and §3, p. 227 (points $x = (E \to E')$ of $X_0(N)$ as cyclic $N$-isogenies; (2.1): the canonical
-  involution $w_N$ of $X_0(N)$ takes such a point to the point of the dual isogeny $E' \to E$); Chapter II, §1, p. 234 (the
-  canonical involution $w_N$ is induced by the Fricke involution $W_N(z) = -1/Nz$), for the description of the complex points by lattices given there.
+- B. H. Gross and D. B. Zagier, *Heegner points and derivatives of $L$-series*, Invent. Math. 84 (1986), 225–320: Chapter I, §2, (2.1), and §3, p. 227 (points $x = (E \to E')$ of $X_0(N)$ as cyclic $N$-isogenies);
+  Chapter II, §1, p. 234, for the description of the complex points by lattices given there.
 - B. H. Gross, *Kolyvagin's work on modular elliptic curves*, in *L-functions and arithmetic* (Durham, 1989),
   London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256: §1, p. 235 (the point $x_1$).
