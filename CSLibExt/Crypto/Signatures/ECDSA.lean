@@ -8,11 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Games
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.Data.Nat.Log
 public import Mathlib.RingTheory.PowerBasis
+
+/-!
+# ECDSA
+
+The mathematical core of the Elliptic Curve Digital Signature Algorithm: the field-element
+conversion `IsNISTConversion`, the hash truncation `hashToInteger`, a signing attempt with a
+supplied nonce `signAttempt`, verification `verify`, and the signature scheme `ecdsa`.
+
+## Implementation notes
+
+* With random nonces, `ecdsa` signs by drawing a nonce from its law conditioned on the attempt
+  succeeding, an event of positive probability by `hSuccess`, and returning that attempt. The
+  retry equation of `ecdsa` then holds by `map_filter_eq_bind`: the attempt fails with the
+  probability `1 - c` of the failing nonces and otherwise yields the conditioned law, weighted by
+  `c`.
+-/
 
 @[expose] public section
 
@@ -70,6 +85,45 @@ noncomputable def verify {K M : Type*} [Field K] [DecidableEq K] (E : Weierstras
 def NonceGenerator (n : ℕ) (M : Type*) :=
   (Scalar n → M → PMF (Scalar n)) ⊕ (Scalar n → M → Scalar n)
 
+/-- Drawing `a` from `p` conditioned on `A a ≠ none` and returning `A a` solves the retry
+equation: draw `a` from `p`, return `A a` if it is not `none`, and draw afresh otherwise. -/
+private theorem map_filter_eq_bind {α β : Type*} (p : PMF α) (A : α → Option β)
+    (h : ∃ a ∈ {a | A a ≠ none}, a ∈ p.support) :
+    (p.filter {a | A a ≠ none} h).map A =
+      p.bind fun a => (A a).elim ((p.filter {a | A a ≠ none} h).map A)
+        fun b => PMF.pure (some b) := by
+  classical
+  set S : Set α := {a | A a ≠ none} with hS
+  set q := (p.filter S h).map A with hq
+  set c := ∑' a, S.indicator p a with hc
+  have hc0 : c ≠ 0 := by
+    obtain ⟨a, haS, hap⟩ := h
+    intro h0
+    have ha := tsum_eq_zero_iff.1 h0 a
+    rw [Set.indicator_of_mem haS] at ha
+    exact (PMF.mem_support_iff p a).1 hap ha
+  have hctop : c ≠ ⊤ := p.tsum_coe_indicator_ne_top S
+  have hsum : ∑' a, Sᶜ.indicator p a + c = 1 := by
+    rw [hc, ← tsum_add, ← p.tsum_coe]
+    exact tsum_congr fun a => by rw [add_comm, Set.indicator_self_add_compl_apply]
+  ext x
+  have hqx : q x = (∑' a, if x = A a then S.indicator p a else 0) * c⁻¹ := by
+    rw [hq, PMF.map_apply, ← ENNReal.tsum_mul_right]
+    exact tsum_congr fun a => by split_ifs <;> simp [hc]
+  have hT : (∑' a, if x = A a then S.indicator p a else 0) = c * q x := by
+    rw [hqx, mul_comm c, mul_assoc, ENNReal.inv_mul_cancel hc0 hctop, mul_one]
+  have hterm : ∀ a, p a * ((A a).elim q fun b => PMF.pure (some b)) x =
+      Sᶜ.indicator p a * q x + if x = A a then S.indicator p a else 0 := by
+    intro a
+    rcases hA : A a with _ | b
+    · have ha : a ∉ S := by simp [hS, hA]
+      simp [Set.indicator_of_mem (show a ∈ Sᶜ from ha), Set.indicator_of_notMem ha]
+    · have ha : a ∈ S := by simp [hS, hA]
+      simp [Set.indicator_of_mem ha, Set.indicator_of_notMem (show a ∉ Sᶜ from not_not.2 ha),
+        PMF.pure_apply]
+  rw [PMF.bind_apply, tsum_congr hterm, tsum_add, ENNReal.tsum_mul_right, hT, ← add_mul,
+    hsum, one_mul]
+
 /-- The mathematical core of ECDSA. The finite field is either of odd prime cardinality with
 least nonnegative representatives, or of cardinality `2 ^ m` with the polynomial-basis
 conversion. The curve is elliptic, `G` has prime order `n`, and the cofactor is the number of
@@ -95,7 +149,7 @@ Sources: NIST, FIPS 186-5 (2023), §§6.1–6.4, doi:10.6028/NIST.FIPS.186-5;
 NIST SP 800-186 (2023), Appendix F.1, doi:10.6028/NIST.SP.800-186;
 S. D. Galbraith, Mathematics of Public Key Cryptography, extended and corrected version 2.0,
 §22.2.2, doi:10.1017/CBO9781139012843. -/
-def_wanted ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : WeierstrassCurve K)
+noncomputable def ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : WeierstrassCurve K)
     [E.IsElliptic] (n : ℕ) (hn : n.Prime) (G : E.toAffine.Point)
     (hOrder : addOrderOf G = n) (cofactor : ℕ)
     (hCofactor : cofactor = Nat.card E.toAffine.Point / n)
@@ -117,6 +171,32 @@ def_wanted ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : Weiers
         | .inr nonce => ∀ d message,
             scheme.sign d message = PMF.pure
               (signAttempt E G n convert e d message (nonce d message))) ∧
-      scheme.verify = verify E G n convert e }
+      scheme.verify = verify E G n convert e } :=
+  match generator, hSuccess with
+  | .inl nonces, hSuccess =>
+    ⟨{ gen := keys.map (fun d => (d.val • G, d))
+       sign := fun d message => ((nonces d message).filter
+          {k | signAttempt E G n convert e d message k ≠ none} (hSuccess d message)).map
+            (signAttempt E G n convert e d message)
+       verify := verify E G n convert e }, by
+      have _ : E.IsElliptic := inferInstance
+      have _ := hn
+      have _ := hOrder
+      have _ := hCofactor
+      have _ := hConversion
+      have _ := hHash
+      exact ⟨rfl, fun d message => map_filter_eq_bind _ _ _, rfl⟩⟩
+  | .inr nonce, _ =>
+    ⟨{ gen := keys.map (fun d => (d.val • G, d))
+       sign := fun d message =>
+          PMF.pure (signAttempt E G n convert e d message (nonce d message))
+       verify := verify E G n convert e }, by
+      have _ : E.IsElliptic := inferInstance
+      have _ := hn
+      have _ := hOrder
+      have _ := hCofactor
+      have _ := hConversion
+      have _ := hHash
+      exact ⟨rfl, fun _ _ => rfl, rfl⟩⟩
 
 end Cslib.Crypto.Signatures.ECDSA
