@@ -222,7 +222,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
 
     MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/generate_wiki.py", "graph/graph_batch.py",
                "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py",
-               "website/check_blueprint_site.py", "landing/merged_list.py",
+               "graph/page_markup.py", "graph/site_markdown.yml", "landing/merged_list.py",
                "check_pages.py", "sync_wiki.py", "graph_batch.py")
 
     def setUp(self) -> None:
@@ -232,9 +232,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         for name in self.MODULES:
             (self.root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(scripts / name, self.root / "scripts" / name)
-        (self.root / "website").mkdir()
-        shutil.copyfile(scripts.parent / "website" / "mkdocs.yml", self.root / "website" / "mkdocs.yml")
-        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\nwebsite/\n")
+        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\n")
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:
@@ -872,6 +870,34 @@ class Lean(Fixture):
                                  .replace("theorem g : 1 = 1", "public theorem g\n    : 2 = 2")})
         self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.g, whose statement", "warning")
 
+    def test_a_docstring_only_edit_of_a_hand_linked_declaration_passes(self) -> None:
+        # A hand-linked page does not render the docstring: the shapes of #30530 and #30833, a credited declaration
+        # proved under its name with its credit lines reworded.
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
+        self.assertEqual(self.warnings(self.check(head), "lean"), [])
+
+    def test_a_docstring_only_edit_of_a_docstring_fed_declaration_is_a_warning(self) -> None:
+        lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
+        base = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
+        self.assertFound(self.check(head, base=base), "lean", "linked page not updated: it credits MathlibExt.Foo.g, "
+                                                              "whose docstring the change edits", "warning")
+
+    def test_a_docstring_only_edit_of_a_row_the_change_feeds_from_the_docstring_is_a_warning(self) -> None:
+        # Linked by hand at the base and fed from the docstring at the head, the page left as it was is what the
+        # docstring renders from now on.
+        lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
+                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
+                                                   "docstring the change edits", "warning")
+
+    def test_a_statement_and_docstring_edit_of_a_hand_linked_declaration_is_a_warning(self) -> None:
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")
+                                 .replace("1 = 1 := rfl", "2 = 2 := rfl")})
+        self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
+                                                   "statement and docstring the change edits", "warning")
+
     def test_a_restated_declaration_whose_page_the_change_fixes_passes(self) -> None:
         head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
                                  "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group again, see [B](../b.md).\n"})
@@ -1092,6 +1118,22 @@ class Folders(Fixture):
                                  "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
         self.assertFound(self.check(head), "listing", "does not list it", "warning")
 
+    def test_a_part_its_folder_page_links_by_a_heading_is_listed(self) -> None:
+        # A folder split into parts lists each part by the heading the sync writes for it (sync_wiki.PART_HEADING), not
+        # by an item; such a heading in a code block lists nothing.
+        def listing(readme: str) -> list[str]:
+            lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row("Algebra/part-01/README.md", af(8))]
+            return self.warnings(self.check(self.repo.commit({
+                "graph/roadmap/Algebra/part-01/README.md": "# Algebra, part 1 of 1\n",
+                "graph/roadmap/Algebra/README.md": readme,
+                "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})), "listing")
+
+        base = BASE["graph/roadmap/Algebra/README.md"]
+        self.assertEqual(listing(base + "\n## [Part 1 of 1](part-01/README.md)\n"), [])
+        unlisted = listing(base + "\n```\n## [Part 1 of 1](part-01/README.md)\n```\n")
+        self.assertEqual(len(unlisted), 1)
+        self.assertIn("graph/roadmap/Algebra/README.md does not list it", unlisted[0])
+
     def add_folder(self, name: str, title: str) -> list:
         lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row(f"Algebra/{name}/README.md", af(8))]
         head = self.repo.commit({
@@ -1127,6 +1169,36 @@ class Folders(Fixture):
         self.assertEqual(self.warnings(self.check(head), "cards"), [
             "warning: graph/roadmap/Algebra/groups/README.md: the card's `## Statements` does not list g.md "
             "[cards]"])
+
+    def test_a_card_statement_whose_label_holds_an_escaped_bracket_is_listed(self) -> None:
+        # As the sync reads a folder item (OWN_ITEM): an escaped "\\]" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On \\[a, b\\]](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+    def test_a_card_statement_whose_label_holds_matched_brackets_is_listed(self) -> None:
+        # As the sync reads a folder item (ITEM_LABEL): brackets written in matched pairs are the link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [The modulus on [-1, 1]](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+    def test_a_card_statement_whose_label_holds_a_bracket_in_a_formula_is_listed(self) -> None:
+        # The check reads each item as the sync does (sync_wiki.masked_item): "]" in "$(0,1]$" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On $(0,1]$ and `[1]`](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
 
 
 class CardsAgainstTheBase(Fixture):
