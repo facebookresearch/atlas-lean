@@ -6,6 +6,10 @@ Let $k$ be a [field](../../../../Algebra/rings-and-fields/field.md). A *curve ov
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define varieties over a field (Stacks, Tag 020D).

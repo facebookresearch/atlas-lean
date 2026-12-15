@@ -29,7 +29,7 @@ $f$. The following conditions are equivalent:
 
 - Prove that a nonconstant morphism $f\colon X\to Y$ of curves over $k$ is dominant, induces a finite extension $k(X)/k(Y)$, and is [flat](../../../schemes-and-morphisms/flat-morphism-of-schemes.md) (Stacks, Lemma 53.2.3, Tag 0CCK).
 - Prove that a flat morphism locally of finite presentation is étale at a point if and only if it is unramified at that point (Stacks, Tag 02GV).
-- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (used in the proof of Stacks, Lemma 53.12.1, through Tag 07ND).
+- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (used without proof in Stacks, proof of Lemma 53.12.1, citing Tag 07ND).
 - Define nonconstant morphisms of curves (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
 - Define dominant morphisms of schemes (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
 - Define the function field of an integral scheme (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
