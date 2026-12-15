@@ -8,7 +8,6 @@ B) \to Y \setminus B$ is unramified.
 
 ## Depends on
 
-- [Curve over a field](curve-over-a-field.md)
 - [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md)
 - [Smooth morphisms of schemes](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 
@@ -22,11 +21,16 @@ B) \to Y \setminus B$ is unramified.
 
 ## Expansion
 
-- Prove that a finite morphism $f\colon X\to Y$ of curves over $k$ is nonconstant and dominant and induces a finite field extension $k(X)/k(Y)$.
-- Prove that a proper closed subset of an irreducible one-dimensional Noetherian scheme is a finite set of closed points.
-- Prove that a morphism of schemes is finite if and only if it is affine and proper, and that proper morphisms are closed (Stacks, Tag 01WN).
-- Prove that if $U\subseteq X$ is a nonempty open subscheme on which $f$ is unramified and $B=f(X\setminus U)$, then $f^{-1}(Y\setminus B)\subseteq U$ and $f^{-1}(Y\setminus B)\to Y\setminus B$ is unramified.
-- Define finite, proper and unramified morphisms of schemes, relative dimension, geometric irreducibility and closed points.
+- Prove that a finite morphism $f\colon X\to Y$ of curves over $k$ is nonconstant and dominant and induces a finite field extension $k(X)/k(Y)$ (used in Vakil, §21.4, pp. 617–618).
+- Prove that a proper closed subset of an irreducible one-dimensional Noetherian scheme is a finite set of closed points (used in Vakil, §21.4, pp. 617–618).
+- Prove that a morphism of schemes is finite if and only if it is affine and proper (Stacks, Tag 01WN).
+- Prove that proper morphisms of schemes are closed (Stacks, Tag 01W1).
+- Prove that if $U\subseteq X$ is a nonempty open subscheme on which $f$ is unramified and $B=f(X\setminus U)$, then $f^{-1}(Y\setminus B)\subseteq U$ and $f^{-1}(Y\setminus B)\to Y\setminus B$ is unramified (used in Vakil, §21.4, pp. 617–618).
+- Define finite morphisms of schemes (used in Vakil, §21.4, pp. 617–618).
+- Define proper morphisms of schemes (used in Vakil, §21.4, pp. 617–618).
+- Define the relative dimension of a morphism of schemes (used in Vakil, §21.4, pp. 617–618).
+- Define geometrically irreducible schemes over a field (used in Vakil, §21.4, pp. 617–618).
+- Define closed points of a scheme (used in Vakil, §21.4, pp. 617–618).
 
 ## Sources
 

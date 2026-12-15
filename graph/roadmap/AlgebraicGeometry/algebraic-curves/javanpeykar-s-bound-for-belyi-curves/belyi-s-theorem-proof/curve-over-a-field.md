@@ -1,6 +1,6 @@
 # Curve over a field
 
-Let $k$ be a field. A *curve over $k$* is a variety of dimension $1$ over $k$.
+Let $k$ be a [field](../../../../Algebra/rings-and-fields/field.md). A *curve over $k$* is a variety of dimension $1$ over $k$.
 
 ## Depends on
 
@@ -8,7 +8,8 @@ Let $k$ be a field. A *curve over $k$* is a variety of dimension $1$ over $k$.
 
 ## Expansion
 
-- Define varieties over a field $k$ (integral schemes whose structure morphism to $\operatorname{Spec} k$ is separated and of finite type) and their dimension.
+- Define varieties over a field (Stacks, Tag 020D).
+- Define the dimension of a variety (used without definition in Stacks, Tag 0A23).
 
 ## Sources
 
