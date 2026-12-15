@@ -12,7 +12,6 @@ where $B(x,r)$ is the open Euclidean ball and $|B(x,r)|$ is its Lebesgue volume.
 
 - [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Spatial mean](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
