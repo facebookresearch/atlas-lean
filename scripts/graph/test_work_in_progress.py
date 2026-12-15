@@ -396,12 +396,27 @@ class Workflow(unittest.TestCase):
         self.assertIn("\npermissions: {}\n", self.text)
         writes = {name: sorted(re.findall(r"(?m)^      ([a-z-]+): write", body)) for name, body in self.jobs().items()}
         self.assertEqual(writes, {"tasks": [], "in-progress": [], "publish": ["contents"],
-                                  "labels": ["issues", "pull-requests"]})
+                                  "labels": ["pull-requests"]})
+        # Only the repository variable turns the labels on: no dispatch input can.
         self.assertIn("vars.WORK_DATA_LABELS == 'true'", self.jobs()["labels"])
+        self.assertNotIn("inputs.labels", self.text)
         for body in self.jobs().values():
             self.assertNotIn("id-token", body)
             if "actions/checkout@" in body:
                 self.assertEqual(body.count("persist-credentials: false"), body.count("actions/checkout@"))
+
+    def test_every_job_runs_main_s_scripts_one_at_a_time(self):
+        # Job-level concurrency groups, never a workflow-level one that the runs CI's pull requests start could
+        # take; every job runs on main only and checks out main, whatever triggered it.
+        self.assertIsNone(re.search(r"(?m)^concurrency:", self.text))
+        groups = []
+        for name, body in self.jobs().items():
+            with self.subTest(job=name):
+                groups += re.findall(r"(?m)^    concurrency:\n      group: (\S+)\n      cancel-in-progress: false$",
+                                     body)
+                self.assertIn("github.ref == 'refs/heads/main'", body.split("\n    runs-on:", 1)[0])
+                self.assertEqual(body.count("          ref: main\n"), body.count("actions/checkout@"))
+        self.assertEqual(len(set(groups)), len(self.jobs()))
 
     def test_actions_are_pinned_and_no_event_text_reaches_a_shell(self):
         for line in re.findall(r"(?m)^ +(?:- )?uses: (\S+)", self.text):
