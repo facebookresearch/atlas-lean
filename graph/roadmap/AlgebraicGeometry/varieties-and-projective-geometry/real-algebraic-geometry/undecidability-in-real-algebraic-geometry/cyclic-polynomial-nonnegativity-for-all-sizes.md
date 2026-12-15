@@ -23,13 +23,11 @@ The source notes that the bounded version of these questions, with $n$ fixed, is
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Polynomial family from cyclic products of local polynomials](cyclic-polynomial-family.md)
-- [Cyclic shifts preserve the polynomial family](cyclic-polynomial-invariance.md)
 
 ## Proof depends on
 
 - [Entrywise nonnegativity of cyclic tensors for all sizes is undecidable](cyclic-tensor-positivity-for-all-sizes-undecidable.md)
-- [Cyclic tensor families and their polynomial families correspond](cyclic-tensor-polynomial-correspondence.md)
-- Section 6, p. 38, proof of Theorem 51: reduction using $p_{\alpha,\beta}(\mathbf x)=\sum_j(T_{\alpha,\beta})_j x_j^2$.
+- [Tensor entrywise nonnegativity corresponds to polynomial positivity](tensor-polynomial-positivity-correspondence.md)
 
 ## Sources
 

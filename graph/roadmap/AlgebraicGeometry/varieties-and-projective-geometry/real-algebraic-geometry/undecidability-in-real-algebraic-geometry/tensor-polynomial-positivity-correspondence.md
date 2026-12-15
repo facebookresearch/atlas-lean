@@ -1,12 +1,16 @@
 # Tensor entrywise nonnegativity corresponds to polynomial positivity
 
-Let $m\ge1$ and $n\ge0$ be integers, let $T\in(\mathbb R^m)^{\otimes(n+1)}$, and let $p_T$ be its associated polynomial in the disjoint blocks $\mathbf x^{[0]},\ldots,\mathbf x^{[n]}$ of $m$ real variables. The following conditions are equivalent:
+Let $m\ge1$ and $n\ge0$ be integers, let $T\in(\mathbb R^m)^{\otimes(n+1)}$, and let $p_T$ be its [associated polynomial](tensor-associated-polynomial.md) in the disjoint blocks $\mathbf x^{[0]},\ldots,\mathbf x^{[n]}$ of $m$ real variables.
+
+(a) The map $(\mathbb R^m)^{\otimes(n+1)}\to\mathbb R[\mathbf x^{[0]},\ldots,\mathbf x^{[n]}]$, $T\mapsto p_T$, is $\mathbb R$-linear and injective.
+
+(b) The following conditions are equivalent:
 
 1. $T$ is entrywise nonnegative: $T_{j_0,\ldots,j_n}\ge0$ for every $1\le j_0,\ldots,j_n\le m$.
-2. $p_T$ is a finite sum of squares of real polynomials in those variables.
+2. $p_T$ is a [finite sum of squares](../../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md) of real polynomials in those variables.
 3. $p_T$ is globally nonnegative: $p_T(\mathbf a^{[0]},\ldots,\mathbf a^{[n]})\ge0$ for every $(\mathbf a^{[0]},\ldots,\mathbf a^{[n]})\in(\mathbb R^m)^{n+1}$.
 
-The equivalence includes $T=0$ and $n=0$.
+Both parts include $T=0$ and $n=0$.
 
 ## Depends on
 
@@ -16,7 +20,6 @@ The equivalence includes $T=0$ and $n=0$.
 ## Proof depends on
 
 - [Sums of squares in an ordered semiring are nonnegative](../../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/nonnegative.md)
-- Section 4.3, p. 31, proof of Lemma 41: nonnegative tensor coordinates give a sum of squares; sums of squares are globally nonnegative; evaluations on standard basis vectors recover tensor coordinates.
 
 ## Sources
 
