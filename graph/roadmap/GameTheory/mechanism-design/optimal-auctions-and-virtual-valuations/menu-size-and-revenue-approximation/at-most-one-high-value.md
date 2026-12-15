@@ -66,7 +66,6 @@ The hypotheses include $R=0$ and allow $H=0$ when $R=0$.
 ## Proof depends on
 
 - [Subdomain and finite-cover revenue bounds](subdomain-and-cover-revenue-bounds.md)
-- [Hart–Nisan, Theorem 1](../../revenue-maximization-with-multiple-items/optimal-revenue-prod-le-two-mul-add-opti.md)
 
 ## Sources
 
