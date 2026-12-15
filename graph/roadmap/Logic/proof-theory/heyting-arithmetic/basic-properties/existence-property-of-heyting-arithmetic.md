@@ -9,7 +9,7 @@ Let $\exists x\, \varphi(x)$ be a closed formula of the language of [Heyting ari
 
 ## Expansion
 
-This page becomes ready once a proof is checked against a settled source and its steps are stated, each as a proof prerequisite. The lecture notes below give no proof: for "a semantical proof using Kripke models" they refer to D. van Dalen, "Intuitionistic logic", in *Handbook of Philosophical Logic*, vol. III, Reidel, 1986, pp. 225–339, and for further properties of HA also to A. S. Troelstra and D. van Dalen, *Constructivism in Mathematics, An Introduction*, vol. I, Studies in Logic and the Foundations of Mathematics 121, North-Holland, 1988; neither was read for this page. The survey below credits the property to S. C. Kleene, "On the interpretation of intuitionistic number theory", *Journal of Symbolic Logic* 10 (1945), 109–124, and *Introduction to Metamathematics*, Van Nostrand, 1952.
+This page becomes ready once a proof is checked against a settled source and its steps are stated, each as a proof prerequisite. The lecture notes below give no proof: for a semantic proof by means of Kripke models they refer to D. van Dalen, "Intuitionistic logic", in *Handbook of Philosophical Logic*, vol. III, Reidel, 1986, pp. 225–339, and for further properties of HA also to A. S. Troelstra and D. van Dalen, *Constructivism in Mathematics, An Introduction*, vol. I, Studies in Logic and the Foundations of Mathematics 121, North-Holland, 1988; neither was read for this page. The survey below credits the property to S. C. Kleene, "On the interpretation of intuitionistic number theory", *Journal of Symbolic Logic* 10 (1945), 109–124, and *Introduction to Metamathematics*, Van Nostrand, 1952.
 
 ## Sources
 
