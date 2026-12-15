@@ -10,12 +10,13 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Bounds
 
 /-!
-# Edit-distance window lemmas (development module)
+# Edit-distance windows of corrupted reads
 
-Splitting an optimal edit script where its output reaches a given length, and the
-consequences used for corrupted reads: fixed-length prefixes and suffixes of two words are at
-edit distance at most twice the distance of the words, and dropping the same prefix length
-from both words does not increase their distance.
+Splitting an optimal edit script where its output reaches a given length gives the window lemmas
+used for corrupted reads: fixed-length prefixes and suffixes of two words are within twice the
+edit distance of the words, dropping a common prefix length does not increase it, and the keep
+steps of an optimal script form a common sublist of length at least `|x| - ed (x, y)` whose
+positions increase in both words. The lemmas are derived here.
 -/
 
 @[expose] public section

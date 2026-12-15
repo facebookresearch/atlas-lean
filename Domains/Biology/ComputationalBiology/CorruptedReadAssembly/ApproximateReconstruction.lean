@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly
+public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.FactorNearThree
 
 /-!
 # Approximate reconstruction from reads with bounded edit errors
@@ -23,18 +22,31 @@ is `coverageNumber n L δ`, and `IsApproxReconstruction α L N ε C δ A` says t
 `n`, with probability at least `1 - δ`, the output of `A n` on the multiset of corrupted reads
 is within edit distance `C ε n` of the sequence for every admissible corruption.
 
-* `approximateReconstruction` (Theorems 3.2 and 3.3): (1) there are constants `C` and `C̄`
-  depending only on the alphabet size such that for every `ε > 0`, every `L̄ > C̄ / ε`, every
-  `δ > 0` and all numbers of reads with `N > N_cov / ε` for all large `n`, an approximate
-  reconstruction algorithm for error rate `ε` with approximation factor `C` exists; (2) there is
-  `C̄` depending only on the alphabet size such that for every `C > 3` there are `ε₀ > 0` and `C'`
-  depending only on the alphabet size and `C` such that for every `ε ∈ (0, ε₀)`, every
-  `L̄ ≥ C̄ / ε`, every `δ > 0` and all numbers of reads with `N ≥ C' N_cov / ε` for all large `n`,
-  an approximate reconstruction algorithm for error rate `ε` with approximation factor `C`
-  exists.
+## Main results
+
+* `WantedExt.Biology.ComputationalBiology.CorruptedReadAssemblyWanted.approximateReconstruction`
+  (Theorems 3.2 and 3.3): (1) there are constants `C` and `C̄` depending only on the alphabet
+  size such that for every `ε > 0`, every `L̄ > C̄ / ε`, every `δ > 0` and all numbers of reads
+  with `N > N_cov / ε` for all large `n`, an approximate reconstruction algorithm for error rate
+  `ε` with approximation factor `C` exists; (2) there is `C̄` depending only on the alphabet size
+  such that for every `C > 3` there are `ε₀ > 0` and `C'` depending only on the alphabet size and
+  `C` such that for every `ε ∈ (0, ε₀)`, every `L̄ ≥ C̄ / ε`, every `δ > 0` and all numbers of
+  reads with `N ≥ C' N_cov / ε` for all large `n`, an approximate reconstruction algorithm for
+  error rate `ε` with approximation factor `C` exists.
 
 The constants are functions of `Fintype.card α`, and the alphabet `α` is a finite nonempty type
 with decidable equality.
+
+## Implementation notes
+
+The Lean proof derives the reconstruction bound here, using a separately proved
+overlapping-window estimate and an adaptive cut. Part (1) holds with `C = 4096` and `C̄ = 1`, and
+part (2) with `C̄ = 2`, `C' = 2` and `ε₀ = min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`. Both
+decoders start from a received read that no other read precedes and extend it to the right with
+reads whose first letters match the current read's last letters; the second cuts each accepted
+read where its prefix best matches. The analysis uses dense read starts, obtained from the
+coverage number by a second-moment bound, and estimates for separated and for overlapping
+windows of a uniform word, obtained by counting letter coincidences.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 3 (Theorems 3.2 and 3.3), proved in Section 4.
@@ -67,7 +79,7 @@ equality.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 3, Theorems 3.2 and 3.3, proved in Section 4. -/
-public theorem_wanted approximateReconstruction :
+public theorem approximateReconstruction :
     (∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α], ∀ ε : ℝ,
       0 < ε → ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
       (∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) →
@@ -78,6 +90,7 @@ public theorem_wanted approximateReconstruction :
       ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε ≤ Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
       (∀ᶠ n in atTop,
         C' (Fintype.card α) * (coverageNumber n (readLength Lbar n) δ : ℝ) / ε ≤ N n) →
-      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε C δ A)
+      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε C δ A) :=
+  ⟨approximateReconstruction_constantFactor, approximateReconstruction_nearThree⟩
 
 end WantedExt.Biology.ComputationalBiology.CorruptedReadAssemblyWanted

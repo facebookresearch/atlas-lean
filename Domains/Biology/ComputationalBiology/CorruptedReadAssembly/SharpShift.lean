@@ -10,9 +10,15 @@ module
 public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
 
 /-!
-# Sharp shifted windows (development module)
+# Overlapping windows of a uniform word
 
-Counting words satisfying chained letter equations, and the keep steps of edit scripts.
+For a uniform word over an alphabet of at least two letters, two windows whose lengths lie in
+`[ℓ, 2 ℓ]` and whose ends differ by at most `D` in total are at edit distance exactly the sum of
+the differences of their ends (`SharpWindows ℓ D`), except for at most
+`(n + 1)⁴ C(2 ℓ, J)² |α|ⁿ / 2^{ℓ + 1 - D}` words when `2 D ≤ J ≤ ℓ`. An edit script of smaller
+cost between two shifted windows has at least `|u| + 1 - D` keep steps, none matching a position
+with itself, and words satisfying such a family of chained letter equations are few. The
+estimate is derived here.
 -/
 
 @[expose] public section
@@ -374,7 +380,8 @@ theorem card_filter_not_sharpWindows_mul_le [Fintype α] [DecidableEq α]
     · simp only [F, hpq, hqP, hPQ, hQ, h1, h1', h3, h3', hk, and_self, ↓reduceIte, mem_filter,
         mem_univ, true_and]
       exact hlt
-  have hF : ∀ t ∈ T, (F t).card * 2 ^ (ℓ + 1 - D) ≤ ((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n := by
+  have hF : ∀ t ∈ T,
+      (F t).card * 2 ^ (ℓ + 1 - D) ≤ ((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n := by
     intro t _
     simp only [F]
     split_ifs with h

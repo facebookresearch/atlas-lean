@@ -11,16 +11,16 @@ public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
-# Dense read starts from the coverage number (development module)
+# Dense read starts from the coverage number
 
-With at least `m` times the coverage number of reads, where `m b ≥ 3 L`, every run of
-`2 b - 1` consecutive start positions contains a read start, except with probability at most
-`4 L² δ² / ((1 - δ)² b (n - L + 1))`.
+With at least `m` times the coverage number of reads, where `m b ≥ 3 L`, every block of `b`
+consecutive start positions contains a read start, except for a fraction of at most
+`4 L² δ² / ((1 - δ)² b (n - L + 1))` of the start tuples.
 
-The argument: `k = ⌊(n - L + 1) / L⌋` disjoint windows of `L` start positions each cover one
-position of the sequence, so a second-moment bound on the number of empty windows, together
-with `coverProb n L N_cov ≥ 1 - δ`, gives `k (1 - L/G)^{N_cov} (1 - δ) ≤ δ`; a union bound over
-the `⌊G / b⌋` blocks of `b` start positions and `(1 - b/G)^m ≤ (1 - L/G)²` finish it.
+The proof takes `⌊(n - L + 1) / L⌋` disjoint windows of `L` start positions, each of which must
+meet the starts for its last position to be covered, bounds the number of start tuples leaving
+some window empty from below by a second-moment estimate, and finishes with a union bound over
+the blocks and `(1 - b / G)^m ≤ (1 - L / G)²` for `G = n - L + 1`. The bounds are derived here.
 -/
 
 @[expose] public section

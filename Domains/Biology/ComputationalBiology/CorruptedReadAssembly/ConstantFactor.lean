@@ -10,12 +10,14 @@ module
 public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.Probability
 
 /-!
-# Approximate reconstruction with some constant factor (development module)
+# Approximate reconstruction with a constant factor
 
 For an alphabet of at least two letters, `ε ≤ 1/4096` and `δ ∈ (0, 1)`, the greedy decoder with
 window `m = 512 e + 368` and threshold `τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, succeeds with
-approximation factor `4096` with probability at least `1 - δ` whenever the explicit size
-conditions of `one_sub_le_prob_succeeds_greedy` hold.
+approximation factor `4096` with probability at least `1 - δ` for all large `n`; together with
+the empty output for `ε > 1/4096`, the trivial case `δ ≥ 1` and the unique word for a one-letter
+alphabet, this gives the first part of the approximate reconstruction theorem with `C = 4096`
+and `C̄ = 1`. The proof is derived here.
 -/
 
 @[expose] public section
@@ -155,7 +157,7 @@ theorem one_sub_le_prob_succeeds_greedy [Fintype α] [DecidableEq α] [Nonempty 
     have hdec : constantFactorDecoder ε L n (received R) =
         greedyDecoder (n + 1) (512 * e + 368) (28 * e + 22) (univ.val.map R) := by
       simp only [constantFactorDecoder, he, received]
-    show ((editDistance (sequenceOf ω) (constantFactorDecoder ε L n (received R))).ret.distance :
+    change ((editDistance (sequenceOf ω) (constantFactorDecoder ε L n (received R))).ret.distance :
       ℝ) ≤ 4096 * ε * n
     rw [hdec]
     exact ed_le_of_mul_le hε hε1 heL hεL h3 h4m hspec
@@ -419,7 +421,7 @@ theorem approximateReconstruction_constantFactor :
       have h1 : ω.1 = fun _ => a := funext fun _ => Subsingleton.elim _ _
       have h2 : sequenceOf ω = List.replicate n a := by
         simp [sequenceOf, h1, List.ofFn_const]
-      show ((editDistance (sequenceOf ω) (List.replicate n a)).ret.distance : ℝ) ≤
+      change ((editDistance (sequenceOf ω) (List.replicate n a)).ret.distance : ℝ) ≤
         4096 * ε * n
       rw [h2, editDistance_self]
       push_cast

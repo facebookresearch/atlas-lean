@@ -15,14 +15,12 @@ public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Separated windows of a uniform word (development module)
+# Separated windows of a uniform word
 
-For a uniform word `x` of length `n` over an alphabet of at least two letters, two disjoint
-windows of length `ℓ` share a common sublist of length `t` for at most
-`C(ℓ, t)² |α|^{n - t}` of the words, by a union bound over pairs of `t`-subsets of positions.
-Since an edit distance of at most `s` gives a common sublist of length `ℓ - s`, every pair of
-disjoint windows of length `m ≥ 16` is at edit distance more than `m / 16`, except for at most
-a `n² 2^{-m/16}` fraction of the words.
+For a uniform word over an alphabet of at least two letters, two disjoint windows of length `ℓ`
+share a common sublist of length `t` for at most `C(ℓ, t)² |α|^{n - t}` of the words. Hence all
+pairs of disjoint windows of length `m ≥ 16` are at edit distance more than `m / 16`, except for
+at most a `n² 2^{-m/16}` fraction of the words. The bounds are derived here.
 -/
 
 @[expose] public section

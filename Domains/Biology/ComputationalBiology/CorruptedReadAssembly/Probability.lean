@@ -10,11 +10,12 @@ module
 public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.GreedyDecoder
 
 /-!
-# Probability bookkeeping for corrupted read assembly (development module)
+# Coverage and union bounds for corrupted read assembly
 
-Coverage is achieved with probability at least `1 - δ` by some number of reads, so the
-coverage number attains it; events on the sequence or on the read starts alone have the
-probability of their projection; and a union bound for the complement of the good event.
+Some number of reads covers with probability at least `1 - δ`, so the coverage number attains
+it; and an outcome event that holds whenever the sequence and the read starts each satisfy a
+condition has probability at least one minus the two failure fractions. The bounds are derived
+here.
 -/
 
 @[expose] public section

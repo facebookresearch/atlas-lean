@@ -11,7 +11,7 @@ public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseSt
 public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
 
 /-!
-# A greedy decoder for corrupted reads (development module)
+# A greedy decoder for corrupted reads
 
 The decoder starts from a received read that no other read precedes and extends it to the
 right: from the current read `r` it takes any received read `r'` whose first `m` letters are
@@ -20,10 +20,9 @@ letters. On an outcome whose read starts are dense (`DenseStarts g`) and whose s
 separated windows (`Separated m s` with `τ + 4 e ≤ s` and `4 e + 2 g ≤ τ`), every accepted read
 starts within `m` of where the current read ends minus `m`, each step adds at most `e + m` to the
 edit distance and advances more than `L - 2 m` positions, and the decoder output `Y` satisfies
-`(L - 2 m) ed (X, Y) ≤ (L - 2 m) (2 (L + g) + e) + (e + m) n`.
-
-Each corrupted window is charged `2 e`: a corruption of edit distance `e` can shift a
-fixed-length window of a read by `e` positions as well as change `e` of its letters.
+`(L - 2 m) ed (X, Y) ≤ (L - 2 m) (2 (L + g) + e) + (e + m) n`. A window of fixed length of a
+corrupted read is compared with the true window through the bound of twice the corruption. The
+analysis is derived here.
 -/
 
 @[expose] public section

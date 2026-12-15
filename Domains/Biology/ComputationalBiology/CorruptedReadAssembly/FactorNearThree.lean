@@ -11,11 +11,14 @@ public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpDe
 public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.ConstantFactor
 
 /-!
-# Approximate reconstruction with factor near 3 (development module)
+# Approximate reconstruction with factor near 3
 
-For `C > 3`, the adaptive-cut decoder with window `m = 134941 e + 97046` and threshold
-`τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, is an approximate reconstruction algorithm with
-approximation factor `C` once `ε` is small enough.
+For `C > 3`, an alphabet of at least two letters, `ε < min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`
+and `δ ∈ (0, 1)`, the adaptive-cut decoder with window `m = 134941 e + 97046` and threshold
+`τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, succeeds with approximation factor `C` with probability at
+least `1 - δ` for all large `n`. With the trivial cases `δ ≥ 1` and a one-letter alphabet, this
+gives the second part of the approximate reconstruction theorem with `C̄ = 2` and `C' = 2`. The
+proof is derived here.
 -/
 
 @[expose] public section
@@ -125,7 +128,6 @@ theorem fail_term3_le {n e E₀ D : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ 
   rw [hsplit]
   nlinarith
 
-set_option maxRecDepth 100000 in
 -- **Success of the factor-near-3 decoder at one sequence length.**
 open scoped Classical in
 theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty α]
@@ -216,7 +218,7 @@ theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty �
     have hdec : sharpDecoder ε L n (received R) =
         cutDecoder (n + 1) (134941 * e + 97046) (28 * e + 22) (univ.val.map R) := by
       simp only [sharpDecoder, he, received]
-    show ((editDistance (sequenceOf ω) (sharpDecoder ε L n (received R))).ret.distance : ℝ) ≤
+    change ((editDistance (sequenceOf ω) (sharpDecoder ε L n (received R))).ret.distance : ℝ) ≤
       C * ε * n
     rw [hdec]
     exact ed_le_near_three hε hC heL hεη hLη hLn hm hspec
@@ -259,9 +261,11 @@ theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty �
     have := (Nat.cast_le (α := ℝ)).2 hsepc
     push_cast at this
     linarith
+  obtain ⟨K, hK⟩ : ∃ K, K = 91 * (1054 * e + 758) + 1 := ⟨_, rfl⟩
+  rw [← hK] at hf3 hexp
   have hnat : (univ.filter fun x : Fin n → α =>
         ¬ SharpWindows (134912 * e + 97024) (1054 * e + 758) (List.ofFn x)).card *
-        2 ^ (91 * (1054 * e + 758) + 1) ≤ (n + 1) ^ 4 * Fintype.card α ^ n := by
+        2 ^ K ≤ (n + 1) ^ 4 * Fintype.card α ^ n := by
     rw [hexp, pow_add] at hsharpc
     have hsq : ((2 * (134912 * e + 97024)).choose (2 * (1054 * e + 758))) ^ 2 ≤
         2 ^ (9 * (2 * (1054 * e + 758)) * 2) := by
@@ -269,12 +273,11 @@ theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty �
       exact Nat.pow_le_pow_left hbin 2
     have h1 : (univ.filter fun x : Fin n → α =>
         ¬ SharpWindows (134912 * e + 97024) (1054 * e + 758) (List.ofFn x)).card *
-        2 ^ (91 * (1054 * e + 758) + 1) * 2 ^ (9 * (2 * (1054 * e + 758)) * 2) ≤
+        2 ^ K * 2 ^ (9 * (2 * (1054 * e + 758)) * 2) ≤
         (n + 1) ^ 4 * Fintype.card α ^ n * 2 ^ (9 * (2 * (1054 * e + 758)) * 2) := by
       calc _ = (univ.filter fun x : Fin n → α =>
             ¬ SharpWindows (134912 * e + 97024) (1054 * e + 758) (List.ofFn x)).card *
-            (2 ^ (91 * (1054 * e + 758) + 1) * 2 ^ (9 * (2 * (1054 * e + 758)) * 2)) :=
-              mul_assoc _ _ _
+            (2 ^ K * 2 ^ (9 * (2 * (1054 * e + 758)) * 2)) := mul_assoc _ _ _
         _ ≤ (n + 1) ^ 4 * (((2 * (134912 * e + 97024)).choose (2 * (1054 * e + 758))) ^ 2 *
             Fintype.card α ^ n) := hsharpc
         _ ≤ (n + 1) ^ 4 * (2 ^ (9 * (2 * (1054 * e + 758)) * 2) * Fintype.card α ^ n) :=
@@ -287,8 +290,10 @@ theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty �
         (Fintype.card α : ℝ) ^ n ≤ δ / 4 := by
     refine le_trans ?_ hf3
     rw [div_le_div_iff₀ hk0 (by positivity)]
-    have := (Nat.cast_le (α := ℝ)).2 hnat
-    push_cast at this
+    have : ((univ.filter fun x : Fin n → α =>
+        ¬ SharpWindows (134912 * e + 97024) (1054 * e + 758) (List.ofFn x)).card : ℝ) *
+        (2 : ℝ) ^ K ≤ ((n : ℝ) + 1) ^ 4 * (Fintype.card α : ℝ) ^ n := by
+      exact_mod_cast hnat
     linarith
   have hcov := le_coverProb_coverageNumber hL1 hLn' hδ
   have hblk := card_exists_empty_block_div_le (N' := N) (b := 6 * e + 6) (m := ⌊1 / ε⌋₊)
@@ -442,7 +447,7 @@ theorem approximateReconstruction_nearThree :
       have h1 : ω.1 = fun _ => a := funext fun _ => Subsingleton.elim _ _
       have h2 : sequenceOf ω = List.replicate n a := by
         simp [sequenceOf, h1, List.ofFn_const]
-      show ((editDistance (sequenceOf ω) (List.replicate n a)).ret.distance : ℝ) ≤ C * ε * n
+      change ((editDistance (sequenceOf ω) (List.replicate n a)).ret.distance : ℝ) ≤ C * ε * n
       rw [h2, editDistance_self]
       push_cast
       have : (0 : ℝ) ≤ C := by linarith
@@ -450,20 +455,5 @@ theorem approximateReconstruction_nearThree :
     rw [hS, prob, Nat.card_univ, Nat.card_eq_fintype_card,
       div_self (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
     linarith
-
--- **The approximate reconstruction theorem**, both parts.
-theorem approximateReconstruction_both :
-    (∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α], ∀ ε : ℝ,
-      0 < ε → ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
-      (∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) →
-      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε (C (Fintype.card α)) δ A) ∧
-    (∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ,
-      ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α],
-      0 < ε₀ (Fintype.card α) ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ (Fintype.card α) →
-      ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε ≤ Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
-      (∀ᶠ n in atTop,
-        C' (Fintype.card α) * (coverageNumber n (readLength Lbar n) δ : ℝ) / ε ≤ N n) →
-      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε C δ A) :=
-  ⟨approximateReconstruction_constantFactor, approximateReconstruction_nearThree⟩
 
 end Domains.Biology.ComputationalBiology.CorruptedReadAssembly
