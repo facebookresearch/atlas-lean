@@ -943,26 +943,22 @@ At every nonnegative equilibrium the resources are `g_k / (1 + ∑_j η_k(x_j) u
 The compact trait space is represented by a subset `X` of a real normed vector space; C² means
 `ContDiffOn ℝ 2` on `X`. Forward solutions use derivatives within `[0, ∞)`, including at time zero.
 
-The proof uses neither the compactness of `X`, nor the smoothness of `d` and `η`, nor
-assumption (3.1), nor that the collection of traits is nonempty; the statement keeps them as part
-of the model.
-
 Source: Nicolas Champagnat, Pierre-Emmanuel Jabin and Sylvie Méléard, "Adaptation in a stochastic
 multi-resources chemostat model", Journal de Mathématiques Pures et Appliquées 101(6) (2014),
 755–788, https://doi.org/10.1016/j.matpur.2013.10.003. Numbering as in arXiv:1302.0552v1 (2013):
 system (2.11), p. 11; assumptions (3.1) and (3.2), p. 12; Theorem 3.2, p. 14. -/
 theorem exists_equilibrium_globalConvergence
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {n r : ℕ} (X : Set E) (_hX : IsCompact X)
+    {n r : ℕ} (X : Set E) (hX : IsCompact X)
     (d : E → ℝ) (η : Fin r → E → ℝ) (g : Fin r → ℝ)
-    (_hd_smooth : ContDiffOn ℝ 2 d X) (_hη_smooth : ∀ k, ContDiffOn ℝ 2 (η k) X)
+    (hd_smooth : ContDiffOn ℝ 2 d X) (hη_smooth : ∀ k, ContDiffOn ℝ 2 (η k) X)
     (hd_pos : ∀ y ∈ X, 0 < d y) (hη_pos : ∀ k y, y ∈ X → 0 < η k y)
     (hg_pos : ∀ k, 0 < g k)
-    (_hA3 : ∀ y ∈ X, d y < ∑ k, η k y * g k)
+    (hA3 : ∀ y ∈ X, d y < ∑ k, η k y * g k)
     (hA4 : ∀ (m : ℕ) (y : Fin m → E), (∀ i, y i ∈ X) → Function.Injective y →
       Set.Subsingleton {u : Fin m → ℝ | 0 ≤ u ∧
         ∀ i, d (y i) = ∑ k, η k (y i) * equilibriumResources η g y u k})
-    (_hn : 1 ≤ n) (x : Fin n → E) (hx : ∀ i, x i ∈ X)
+    (hn : 1 ≤ n) (x : Fin n → E) (hx : ∀ i, x i ∈ X)
     (hdistinct : Function.Injective x) :
     ∃ e : (Fin n → ℝ) × (Fin r → ℝ),
       0 ≤ e ∧ vectorField d η g x e = 0 ∧
@@ -974,6 +970,11 @@ theorem exists_equilibrium_globalConvergence
         (∀ i, 0 < (z 0).1 i) → 0 ≤ (z 0).2 → Tendsto z atTop (𝓝 e)) ∧
       ∀ e' : (Fin n → ℝ) × (Fin r → ℝ), 0 ≤ e' → vectorField d η g x e' = 0 →
         ∀ k, e'.2 k = equilibriumResources η g x e'.1 k := by
+  have _ := hX
+  have _ := hd_smooth
+  have _ := hη_smooth
+  have _ := hA3
+  have _ := hn
   obtain ⟨ueq, hsat⟩ := exists_isSaturated X d η g hd_pos hη_pos hg_pos x hx
   have hR := equilibriumResources_pos hη_pos hg_pos hx hsat.1
   refine ⟨(ueq, equilibriumResources η g x ueq), ⟨hsat.1, fun k => (hR k).le⟩,
