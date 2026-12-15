@@ -6,9 +6,7 @@ The page assumes that the propositional variables are $p_0, p_1, \ldots$, and th
 
 ## Remarks
 
-The source states: "**Theorem 5.** The global satisfiability problem and the finite global satisfiability problem for modal logic over $\mathcal K_\Gamma$ are undecidable." (Michaliszyn, Otop and Witkowski, p. 145), recalled from Michaliszyn and Otop, whose Section VIII states "First, we define a formula $\Gamma$ and we prove that global $\mathcal K_\Gamma$-SAT is undecidable." (authors' copy, p. 9). The page states the first part of Theorem 5; the second part is [finite global satisfiability over the frames satisfying Γ is undecidable](finite-global-satisfiability-over-gamma-is-undecidable.md). The proof in the second source, Michaliszyn, Otop and Witkowski, reads "The undecidability follows from the following fact" (p. 146), Fact 6, with Theorem 4(i): "For a given domino system $\mathcal D$ determine if $\mathcal D$ tiles $\mathbb N \times \mathbb N$." (p. 144).
-
-The source fixes neither the propositional variables nor a coding of formulas; the page adds the assumption on the variables and the coding.
+The source's claims beyond the statement above. Theorem 5 of Michaliszyn, Otop and Witkowski (p. 145) states that, over $\mathcal K_\Gamma$, modal logic has an undecidable global satisfiability problem and an undecidable finite global satisfiability problem; it recalls the result of Michaliszyn and Otop, whose Section VIII opens with the definition of $\Gamma$ and shows there that no algorithm decides global $\mathcal K_\Gamma$-SAT (authors' copy, p. 9). The page states the first part of Theorem 5; the second part is [finite global satisfiability over the frames satisfying Γ is undecidable](finite-global-satisfiability-over-gamma-is-undecidable.md). In the second source, Michaliszyn, Otop and Witkowski, the proof derives the undecidability from Fact 6 (p. 146), with Theorem 4(i), which states that it is undecidable whether a given domino system tiles $\mathbb N \times \mathbb N$ (p. 144). The source fixes neither the propositional variables nor a coding of formulas; the page adds the assumption on the variables and the coding.
 
 ## Depends on
 

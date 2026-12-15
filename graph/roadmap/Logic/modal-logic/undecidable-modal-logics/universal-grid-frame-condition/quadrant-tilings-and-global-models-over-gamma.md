@@ -5,11 +5,11 @@ Let $\mathcal D = (D, D_H, D_V)$ be a [domino system](../elementary-modal-logics
 - $\mathcal D$ tiles $\mathbb N \times \mathbb N$: there is a map $t : \mathbb N \times \mathbb N \to D$ with $(t(i, j), t(i + 1, j)) \in D_H$ and $(t(i, j), t(i, j + 1)) \in D_V$ for all $i, j \in \mathbb N$, that is, a solution of the [quadrant tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md) for the triple $(D, D_H, D_V)$;
 - $\tau \wedge \lambda^{\mathcal D}$ is [globally satisfiable](../global-satisfiability-over-elementary-frames.md) over $\mathcal K_\Gamma$: there is a [Kripke model](../../kripke-semantics/kripke-model.md) $(W, R, V)$ with $W$ nonempty and $(W, R)$ [satisfying](../../standard-translation-of-modal-logic/frame-models.md) $\Gamma$ in which $\tau \wedge \lambda^{\mathcal D}$ [holds at every world](../../kripke-semantics/valid.md).
 
-The page assumes, as the linked definition of global satisfiability does, that the set of worlds is nonempty; it reads "a $\mathcal K_\Gamma$-based model of $\tau \wedge \lambda^{\mathcal D}$" as a model in which $\tau \wedge \lambda^{\mathcal D}$ holds at every world.
+The page assumes, as the linked definition of global satisfiability does, that the set of worlds is nonempty; it reads the source's $\mathcal K_\Gamma$-based model of $\tau \wedge \lambda^{\mathcal D}$ as a model in which $\tau \wedge \lambda^{\mathcal D}$ holds at every world.
 
 ## Remarks
 
-The source states: "**Fact 6.** $\mathcal D$ tiles $\mathbb N \times \mathbb N$ if and only if there exists a $\mathcal K_\Gamma$-based model of $\tau \wedge \lambda^{\mathcal D}$." (Michaliszyn, Otop and Witkowski, p. 146), where "We say that a formula $\varphi$ is globally satisfied in $\mathfrak M$, denoted as $\mathfrak M \models \varphi$, if for all worlds $w$ of $\mathfrak M$, we have $\mathfrak M, w \models \varphi$." (p. 144), and its argument for the grid begins "Observe that each non-empty model of this formula contains a world satisfying $P_{00}$." (p. 146). The source does not say that the set of worlds is nonempty; the page adds it.
+The source's claims beyond the statement above. The statement is Fact 6 of Michaliszyn, Otop and Witkowski (p. 146). There they call a formula globally satisfied in a model when it holds at every world of the model (p. 144), and their grid argument begins by observing that every nonempty model of $\tau$ contains a world satisfying $P_{00}$ (p. 146). The source does not say that the set of worlds is nonempty; the page adds it.
 
 ## Depends on
 

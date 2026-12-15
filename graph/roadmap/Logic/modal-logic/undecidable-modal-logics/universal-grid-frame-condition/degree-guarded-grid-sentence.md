@@ -10,7 +10,7 @@ Unfolded, a [frame](../../standard-translation-of-modal-logic/frame-structure.md
 
 ## Remarks
 
-The source states: "We define Γ as $xRy \wedge xRu \wedge uRz \wedge deg_{\geq 2}(x) \wedge deg_{\geq 4}(u) \wedge deg_{\geq 2}(z) \Rightarrow yRz$" (Michaliszyn, Otop and Witkowski, p. 145), after "As we work only with universally quantified formulas, we often skip the quantifier prefix, e.g., write $xRx$ instead of $\forall x.xRx$." (p. 144).
+The source's claims beyond the statement above. Michaliszyn, Otop and Witkowski display $\Gamma$ without a quantifier prefix (p. 145), under their convention that a universal formula may be written without its quantifier prefix, as in $xRx$ for $\forall x.xRx$ (p. 144).
 
 ## Depends on
 
