@@ -126,119 +126,37 @@ private theorem unif_bound
     ∀ x, |φ x - G x| ≤ 1 / m + δ := by
   have hmR : (0 : ℝ) < m := by exact_mod_cast hm
   intro x
+  classical
+  let j := Nat.findGreatest (fun k => q k ≤ x) (m - 1)
+  obtain ⟨hjm, hlo, hhi⟩ :=
+    Nat.findGreatest_eq_iff.mp (show Nat.findGreatest (fun k => q k ≤ x) (m - 1) = j from rfl)
+  have hlow : (j : ℝ) / m - δ ≤ φ x ∧ (j : ℝ) / m ≤ G x := by
+    rcases Nat.eq_zero_or_pos j with hj0 | hj
+    · rw [hj0, Nat.cast_zero, zero_div]
+      exact ⟨by linarith [hφ0 x], hG0 x⟩
+    · have hqx : q j ≤ x := hlo hj.ne'
+      have h1 : G (q j) - δ ≤ φ (q j) := hdev1 j hj hjm
+      have h2 : (j : ℝ) / m ≤ G (q j) := hqG j hj hjm
+      exact ⟨by linarith [hφmono hqx], h2.trans (hGmono hqx)⟩
+  have hup : φ x ≤ ((j : ℝ) + 1) / m + δ ∧ G x ≤ ((j : ℝ) + 1) / m := by
+    by_cases hjtop : j = m - 1
+    · have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; norm_num
+      have h1 : ((j : ℝ) + 1) / m = 1 := by
+        rw [hjtop, hcast, sub_add_cancel, div_self (ne_of_gt hmR)]
+      rw [h1]
+      exact ⟨by linarith [hφ1 x], hG1 x⟩
+    · have hj1 : j + 1 ≤ m - 1 := by omega
+      have hxq : x < q (j + 1) := not_le.mp (hhi (Nat.lt_succ_self j) hj1)
+      have h1 : ψ (q (j + 1)) ≤ Gl (q (j + 1)) + δ := hdev2 (j + 1) (by omega) hj1
+      have h2 : Gl (q (j + 1)) ≤ ((j : ℝ) + 1) / m := by
+        have := hqGL (j + 1) (by omega) hj1
+        rw [Nat.cast_add, Nat.cast_one] at this
+        exact this
+      exact ⟨by linarith [hψφ x _ hxq], (hGGL x _ hxq).trans h2⟩
+  have hstep : ((j : ℝ) + 1) / m - (j : ℝ) / m = 1 / m := by
+    rw [div_sub_div_same]; ring_nf
   rw [abs_le]
-  constructor
-  · rw [neg_le, neg_sub]
-    classical
-    set L := (Finset.Icc 1 (m - 1)).filter (fun k => q k ≤ x) with hL
-    by_cases hLe : L.Nonempty
-    · set k1 := L.max' hLe with hk1
-      have hk1mem : k1 ∈ L := L.max'_mem hLe
-      have hk1L : q k1 ≤ x := (Finset.mem_filter.mp hk1mem).2
-      have hk1I : k1 ∈ Finset.Icc 1 (m - 1) := (Finset.mem_filter.mp hk1mem).1
-      have h1k1 : 1 ≤ k1 := (Finset.mem_Icc.mp hk1I).1
-      have hk1m : k1 ≤ m - 1 := (Finset.mem_Icc.mp hk1I).2
-      have hφge : (k1 : ℝ) / m - δ ≤ φ x := by
-        have h1 : G (q k1) - δ ≤ φ (q k1) := hdev1 k1 h1k1 hk1m
-        have h2 : (k1 : ℝ)/m ≤ G (q k1) := hqG k1 h1k1 hk1m
-        have h3 : φ (q k1) ≤ φ x := hφmono hk1L
-        linarith
-      by_cases hk1top : k1 = m - 1
-      · have hb : G x ≤ 1 := hG1 x
-        have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm]; norm_num
-        rw [hk1top, hcast] at hφge
-        have hh : ((m : ℝ) - 1)/m = 1 - 1/m := by
-          rw [sub_div, div_self (ne_of_gt hmR)]
-        rw [hh] at hφge
-        linarith
-      · have hk1' : k1 + 1 ≤ m - 1 := by omega
-        have hmemI : k1 + 1 ∈ Finset.Icc 1 (m - 1) := Finset.mem_Icc.mpr ⟨by omega, hk1'⟩
-        have hnotL : k1 + 1 ∉ L := fun hc => by
-          have := L.le_max' _ hc; omega
-        have hlt : x < q (k1 + 1) := by
-          by_contra hc
-          push Not at hc
-          exact hnotL (Finset.mem_filter.mpr ⟨hmemI, hc⟩)
-        have hGx : G x ≤ Gl (q (k1 + 1)) := hGGL x (q (k1+1)) hlt
-        have hGL : Gl (q (k1+1)) ≤ ((k1:ℝ)+1)/m := by
-          have := hqGL (k1+1) (by omega) hk1'
-          rw [Nat.cast_add, Nat.cast_one] at this
-          exact this
-        have hstep : ((k1:ℝ)+1)/m - (k1:ℝ)/m = 1/m := by
-          rw [div_sub_div_same]; ring_nf
-        linarith
-    · rw [Finset.not_nonempty_iff_eq_empty] at hLe
-      by_cases hm1 : m = 1
-      · have : (1:ℝ)/m = 1 := by rw [hm1]; norm_num
-        have hφ := hφ0 x; have hG := hG1 x
-        linarith
-      · have hm2 : 2 ≤ m := by omega
-        have hmemI : 1 ∈ Finset.Icc 1 (m-1) := Finset.mem_Icc.mpr ⟨le_refl 1, by omega⟩
-        have hnotL : (1:ℕ) ∉ L := by rw [hLe]; exact Finset.notMem_empty 1
-        have hlt : x < q 1 := by
-          by_contra hc; push Not at hc
-          exact hnotL (Finset.mem_filter.mpr ⟨hmemI, hc⟩)
-        have hGx : G x ≤ Gl (q 1) := hGGL x (q 1) hlt
-        have hGL : Gl (q 1) ≤ (1:ℝ)/m := by
-          have := hqGL 1 (le_refl 1) (by omega); rw [Nat.cast_one] at this; exact this
-        have := hφ0 x
-        linarith
-  · classical
-    set K := (Finset.Icc 1 (m - 1)).filter (fun k => x < q k) with hK
-    by_cases hKe : K.Nonempty
-    · set k0 := K.min' hKe with hk0
-      have hk0mem : k0 ∈ K := K.min'_mem hKe
-      have hk0K : x < q k0 := (Finset.mem_filter.mp hk0mem).2
-      have hk0I : k0 ∈ Finset.Icc 1 (m - 1) := (Finset.mem_filter.mp hk0mem).1
-      have h1k0 : 1 ≤ k0 := (Finset.mem_Icc.mp hk0I).1
-      have hk0m : k0 ≤ m - 1 := (Finset.mem_Icc.mp hk0I).2
-      have hφle : φ x ≤ (k0 : ℝ)/m + δ := by
-        have h1 : φ x ≤ ψ (q k0) := hψφ x (q k0) hk0K
-        have h2 : ψ (q k0) ≤ Gl (q k0) + δ := hdev2 k0 h1k0 hk0m
-        have h3 : Gl (q k0) ≤ (k0:ℝ)/m := hqGL k0 h1k0 hk0m
-        linarith
-      by_cases hk0bot : k0 = 1
-      · have := hG0 x
-        rw [hk0bot] at hφle
-        simp only [Nat.cast_one] at hφle
-        linarith
-      · have h2k0 : 2 ≤ k0 := by omega
-        have hk0'I : k0 - 1 ∈ Finset.Icc 1 (m - 1) := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-        have hnotK : k0 - 1 ∉ K := fun hc => by
-          have := K.min'_le _ hc; omega
-        have hle : q (k0 - 1) ≤ x := by
-          by_contra hc; push Not at hc
-          exact hnotK (Finset.mem_filter.mpr ⟨hk0'I, hc⟩)
-        have hGge : ((k0:ℝ) - 1)/m ≤ G x := by
-          have h1 := hqG (k0-1) (by omega) (by omega)
-          have hcast : ((k0 - 1 : ℕ) : ℝ) = (k0 : ℝ) - 1 := by
-            rw [Nat.cast_sub (by omega)]; norm_num
-          rw [hcast] at h1
-          have h2 : G (q (k0-1)) ≤ G x := hGmono hle
-          linarith
-        have hstep : (k0:ℝ)/m - ((k0:ℝ)-1)/m = 1/m := by
-          rw [div_sub_div_same]; ring_nf
-        linarith
-    · rw [Finset.not_nonempty_iff_eq_empty] at hKe
-      have hGxge : ((m:ℝ) - 1)/m ≤ G x := by
-        by_cases hm1 : m = 1
-        · rw [hm1]; simpa using hG0 x
-        · have hm2 : 2 ≤ m := by omega
-          have hmemI : m - 1 ∈ Finset.Icc 1 (m-1) := Finset.mem_Icc.mpr ⟨by omega, le_refl _⟩
-          have hnotK : m - 1 ∉ K := by rw [hKe]; exact Finset.notMem_empty _
-          have hle : q (m-1) ≤ x := by
-            by_contra hc; push Not at hc
-            exact hnotK (Finset.mem_filter.mpr ⟨hmemI, hc⟩)
-          have h1 := hqG (m-1) (by omega) (le_refl _)
-          have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
-            rw [Nat.cast_sub (by omega)]; norm_num
-          rw [hcast] at h1
-          have h2 : G (q (m-1)) ≤ G x := hGmono hle
-          linarith
-      have hmm : ((m:ℝ)-1)/m = 1 - 1/m := by
-        rw [sub_div, div_self (ne_of_gt hmR)]
-      have := hφ1 x
-      linarith
+  constructor <;> linarith [hlow.1, hlow.2, hup.1, hup.2]
 
 /-- Quantile properties of a CDF-like function `G`. -/
 private theorem quantile_props (G : ℝ → ℝ) (hmono : Monotone G)
@@ -413,17 +331,8 @@ theorem glivenko_cantelli
     exact ⟨hn1, hn2⟩
   obtain ⟨N, hN⟩ := eventually_atTop.mp hev
   refine ⟨N, fun n hn x => ?_⟩
-  have hqG : ∀ k, 1 ≤ k → k ≤ m - 1 →
-      (k:ℝ)/(m:ℝ) ≤ theoreticalCDF P (X 0) (theoreticalQuantile P (X 0) m k) := by
-    intro k hk1 hk2
-    have hkpos : 0 < k := hk1
-    have hmpos : 0 < m := hm1
-    have hc0 : 0 < (k:ℝ)/(m:ℝ) := div_pos (by exact_mod_cast hkpos) (by exact_mod_cast hmpos)
-    have hkm : k < m := by omega
-    have hc1 : (k:ℝ)/(m:ℝ) < 1 := by
-      rw [div_lt_one (by exact_mod_cast hmpos)]; exact_mod_cast hkm
-    exact (quantile_props (theoreticalCDF P (X 0)) hGmono hrc htop hbot _ hc0 hc1).1
-  have hqGL : ∀ k, 1 ≤ k → k ≤ m - 1 →
+  have hq : ∀ k, 1 ≤ k → k ≤ m - 1 →
+      (k:ℝ)/(m:ℝ) ≤ theoreticalCDF P (X 0) (theoreticalQuantile P (X 0) m k) ∧
       Function.leftLim (theoreticalCDF P (X 0)) (theoreticalQuantile P (X 0) m k)
         ≤ (k:ℝ)/(m:ℝ) := by
     intro k hk1 hk2
@@ -433,7 +342,7 @@ theorem glivenko_cantelli
     have hkm : k < m := by omega
     have hc1 : (k:ℝ)/(m:ℝ) < 1 := by
       rw [div_lt_one (by exact_mod_cast hmpos)]; exact_mod_cast hkm
-    exact (quantile_props (theoreticalCDF P (X 0)) hGmono hrc htop hbot _ hc0 hc1).2
+    exact quantile_props (theoreticalCDF P (X 0)) hGmono hrc htop hbot _ hc0 hc1
   have hdev1 : ∀ k, 1 ≤ k → k ≤ m - 1 →
       theoreticalCDF P (X 0) (theoreticalQuantile P (X 0) m k) - η
         ≤ eCDF X n ω (theoreticalQuantile P (X 0) m k) := by
@@ -454,7 +363,7 @@ theorem glivenko_cantelli
     (fun x => eCDF_nonneg X n ω x) (fun x => eCDF_le_one X n ω x) (eCDF_mono X n ω)
     (fun x y hxy => eCDF_le_eCDFlt X n ω hxy)
     (fun x y hxy => hGmono.le_leftLim hxy)
-    hqG hqGL hdev2 hdev1 x
+    (fun k hk1 hk2 => (hq k hk1 hk2).1) (fun k hk1 hk2 => (hq k hk1 hk2).2) hdev2 hdev1 x
   refine lt_of_le_of_lt hbound ?_
   rw [hη]; linarith [hmε]
 
