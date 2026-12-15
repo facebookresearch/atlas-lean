@@ -1,12 +1,12 @@
 # The thirteen-twenty-firsts nilpotency criterion
 
-Let $G$ be a finite group. If the [comparison ratio](cyclic-comparison-ratio.md) satisfies
+Let $G$ be a finite group. If
 
 $$
 \rho(G)>\frac{13}{21},
 $$
 
-then $G$ is [nilpotent](../../commutators-and-engel-conditions/nilpotent-group.md). The strict inequality cannot be weakened: [$\psi(S_3)=13$](sum-of-element-orders.md) and $\psi(C_6)=21$, but $S_3$ is not nilpotent.
+then $G$ is nilpotent (its upper central series reaches $G$). The strict inequality cannot be weakened: $\psi(S_3)=13$ and $\psi(C_6)=21$, but $S_3$ is not nilpotent.
 
 ## Depends on
 
