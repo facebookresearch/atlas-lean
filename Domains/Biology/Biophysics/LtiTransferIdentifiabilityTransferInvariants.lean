@@ -33,7 +33,7 @@ Zero and constant basis inputs recover the moments from the responses, by differ
 interior times and letting the time tend to `0`; the exponential series rebuilds the responses
 from the moments. A transfer entry `c (sI - A)⁻¹ w` is strictly proper and equals
 `s⁻¹ (c w + (c A) (sI - A)⁻¹ w)`, so it determines its moments and is determined by them.
-Strict properness and the denominator bounds of `transfer_degree_bounds` keep every numerator and
+Strict properness and the general denominator bounds proved below keep every numerator and
 denominator within the recorded degrees, so the coefficient blocks determine the transfer entries.
 
 ## References
@@ -486,6 +486,60 @@ private theorem transferW_eq_iff {n m k p : ℕ} (S : LTIStructure n m k p) (θ 
   · intro h i q j
     exact congrFun (congrFun (h j) i) q
 
+private def transferVFreeze {n m k p : ℕ} (S : LTIStructure n m k p) (θ : Fin p → ℝ) :
+    LTIStructure n 1 k 1 where
+  Theta := Set.univ
+  Theta_open := isOpen_univ
+  A := fun _ => S.A θ
+  B := fun _ => 0
+  C := fun _ => S.C θ
+  x0 := fun _ => S.x0 θ
+
+private def transferWFreeze {n m k p : ℕ} (S : LTIStructure n m k p) (θ : Fin p → ℝ) :
+    LTIStructure n m k 1 where
+  Theta := Set.univ
+  Theta_open := isOpen_univ
+  A := fun _ => S.A θ
+  B := fun _ => S.B θ
+  C := fun _ => S.C θ
+  x0 := fun _ => S.x0 θ
+
+/-- Every reduced denominator of the initial-condition transfer `V = C(sI - A)⁻¹x₀` has
+degree at most the state dimension `n`, for every parameter and output index.
+
+Source: derived here by applying the characteristic-polynomial degree bound to the fixed
+matrices at the given parameter. -/
+theorem transferV_denom_natDegree_le {n m k p : ℕ} (S : LTIStructure n m k p)
+    (θ : Fin p → ℝ) (i : Fin k) : (transferV S θ i).denom.natDegree ≤ n := by
+  by_cases hn : n = 0
+  · subst n
+    simp [transferV, Matrix.mulVec]
+  · have hn' : 0 < n := Nat.pos_of_ne_zero hn
+    have hk : 0 < k := Nat.zero_lt_of_lt i.isLt
+    let S' := transferVFreeze S θ
+    have hbound := (transfer_degree_bounds n 1 k 1 hn' hk one_pos S' Set.univ_nonempty 1
+      one_pos (by intro h; omega)).1 (0 : Fin 1 → ℝ) (Set.mem_univ _) i
+    simpa [S', transferVFreeze, transferV, resolvent] using hbound
+
+/-- Every reduced denominator of the input transfer `W = C(sI - A)⁻¹B` has degree at most the
+state dimension `n`, for every parameter, output index and input index.
+
+Source: derived here by applying the characteristic-polynomial degree bound to the fixed
+matrices at the given parameter. -/
+theorem transferW_denom_natDegree_le {n m k p : ℕ} (S : LTIStructure n m k p)
+    (θ : Fin p → ℝ) (i : Fin k) (j : Fin m) :
+    (transferW S θ i j).denom.natDegree ≤ n := by
+  by_cases hn : n = 0
+  · subst n
+    simp [transferW, Matrix.mul_apply]
+  · have hn' : 0 < n := Nat.pos_of_ne_zero hn
+    have hk : 0 < k := Nat.zero_lt_of_lt i.isLt
+    have hm : 0 < m := Nat.zero_lt_of_lt j.isLt
+    let S' := transferWFreeze S θ
+    have hbound := (transfer_degree_bounds n m k 1 hn' hk one_pos S' Set.univ_nonempty 1
+      one_pos (by intro h; omega)).2.1 (0 : Fin 1 → ℝ) (Set.mem_univ _) i j
+    simpa [S', transferWFreeze, transferW, resolvent] using hbound
+
 /-! ### Canonical coefficients -/
 
 private theorem length_flatten_ofFn {α : Type*} {N L : ℕ} (f : Fin N → List α)
@@ -566,6 +620,53 @@ private theorem transferInvariants_eq_iff {n m k p : ℕ} (S : LTIStructure n m 
     unfold transferInvariants
     simp only [hV', hW']
 
+/-- **Output equality is exactly equality of transfer invariants.** For every LTI structure, every
+positive observation horizon `τ` and all parameters `θ, θ'`, the outputs agree on `[0, τ]` for
+every admissible input if and only if the canonical transfer-invariant vectors agree. Positivity of
+the state, output and parameter dimensions, membership in the parameter domain, and the
+non-equilibrium hypothesis are not needed for this identity.
+
+Source: derived here from the time-domain moments and rational transfer entries. -/
+theorem sameOutput_iff_transferInvariants_eq {n m k p : ℕ} (S : LTIStructure n m k p)
+    {τ : ℝ} (hτ : 0 < τ) (θ θ' : Fin p → ℝ) :
+    SameOutput S τ θ θ' ↔ transferInvariants S θ' = transferInvariants S θ := by
+  have hVnum : ∀ θ i, (transferV S θ i).num.natDegree ≤ n := fun θ i =>
+    num_natDegree_le_of_degLE
+      (by rw [transferV_eq_resolventForm]; exact resolventForm_degLE _ _ _)
+      (transferV_denom_natDegree_le S θ i)
+  have hWnum : ∀ θ i j, (transferW S θ i j).num.natDegree ≤ n := fun θ i j =>
+    num_natDegree_le_of_degLE
+      (by rw [transferW_eq_resolventForm]; exact resolventForm_degLE _ _ _)
+      (transferW_denom_natDegree_le S θ i j)
+  rw [sameOutput_iff_moments S hτ, transferInvariants_eq_iff S θ θ'
+    (fun i => eq_of_canonicalCoefficients_eq (hVnum θ' i)
+      (transferV_denom_natDegree_le S θ' i) (hVnum θ i)
+      (transferV_denom_natDegree_le S θ i))
+    (fun i j => eq_of_canonicalCoefficients_eq (hWnum θ' i j)
+      (transferW_denom_natDegree_le S θ' i j) (hWnum θ i j)
+      (transferW_denom_natDegree_le S θ i j)),
+    transferV_eq_iff, transferW_eq_iff]
+
+/-- **The indistinguishable set is the invariant fiber.** For every LTI structure, positive
+observation horizon `τ` and parameter `θ`, its time-domain indistinguishable set equals its
+canonical transfer-invariant fiber. Positivity of the dimensions, membership of `θ` in the
+parameter domain, and the non-equilibrium hypothesis are not needed for this identity.
+
+Source: derived here from `sameOutput_iff_transferInvariants_eq`. -/
+theorem indistinguishableSet_eq_invariantFiber {n m k p : ℕ} (S : LTIStructure n m k p)
+    {τ : ℝ} (hτ : 0 < τ) (θ : Fin p → ℝ) :
+    indistinguishableSet S τ θ = invariantFiber S θ := by
+  ext θ'
+  simp only [indistinguishableSet, invariantFiber, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hθ', h⟩
+    exact ⟨hθ', (sameOutput_iff_transferInvariants_eq S hτ θ θ').1 h⟩
+  · rintro ⟨hθ', h⟩
+    exact ⟨hθ', (sameOutput_iff_transferInvariants_eq S hτ θ θ').2 h⟩
+
+-- The source-facing theorem keeps the dimension, domain and non-equilibrium hypotheses of the
+-- pinned statement; the general theorems above show that its conclusion does not need them.
+set_option linter.unusedVariables false in
 /-- **Transfer-function invariants are complete.** Let `n, k, p > 0`, let `Θ` be nonempty and
 `τ > 0`, and let the admissible inputs be all inputs continuous on `[0, τ]`. For `θ, θ' ∈ Θ`,
 the outputs agree on `[0, τ]` for every admissible input if and only if the invariant vectors
@@ -590,29 +691,10 @@ theorem transferInvariants_complete (n m k p : ℕ)
     (∀ θ ∈ S.Theta, ∀ θ' ∈ S.Theta,
       SameOutput S τ θ θ' ↔ transferInvariants S θ' = transferInvariants S θ) ∧
     (∀ θ ∈ S.Theta, indistinguishableSet S τ θ = invariantFiber S θ) := by
-  obtain ⟨hVden, hWden, -⟩ := transfer_degree_bounds n m k p hn hk hp S hΘ τ hτ heq
-  have hVnum : ∀ θ ∈ S.Theta, ∀ i, (transferV S θ i).num.natDegree ≤ n := fun θ hθ i =>
-    num_natDegree_le_of_degLE
-      (by rw [transferV_eq_resolventForm]; exact resolventForm_degLE _ _ _) (hVden θ hθ i)
-  have hWnum : ∀ θ ∈ S.Theta, ∀ i j, (transferW S θ i j).num.natDegree ≤ n := fun θ hθ i j =>
-    num_natDegree_le_of_degLE
-      (by rw [transferW_eq_resolventForm]; exact resolventForm_degLE _ _ _) (hWden θ hθ i j)
-  have key : ∀ θ ∈ S.Theta, ∀ θ' ∈ S.Theta,
-      SameOutput S τ θ θ' ↔ transferInvariants S θ' = transferInvariants S θ := by
-    intro θ hθ θ' hθ'
-    rw [sameOutput_iff_moments S hτ, transferInvariants_eq_iff S θ θ'
-      (fun i => eq_of_canonicalCoefficients_eq (hVnum θ' hθ' i) (hVden θ' hθ' i)
-        (hVnum θ hθ i) (hVden θ hθ i))
-      (fun i j => eq_of_canonicalCoefficients_eq (hWnum θ' hθ' i j) (hWden θ' hθ' i j)
-        (hWnum θ hθ i j) (hWden θ hθ i j)),
-      transferV_eq_iff, transferW_eq_iff]
-  refine ⟨key, fun θ hθ => ?_⟩
-  ext θ'
-  simp only [indistinguishableSet, invariantFiber, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hθ', h⟩
-    exact ⟨hθ', (key θ hθ θ' hθ').1 h⟩
-  · rintro ⟨hθ', h⟩
-    exact ⟨hθ', (key θ hθ θ' hθ').2 h⟩
+  refine ⟨?_, ?_⟩
+  · intro θ _ θ' _
+    exact sameOutput_iff_transferInvariants_eq S hτ θ θ'
+  · intro θ _
+    exact indistinguishableSet_eq_invariantFiber S hτ θ
 
 end WantedExt.Biology.LtiTransferIdentifiabilityWanted

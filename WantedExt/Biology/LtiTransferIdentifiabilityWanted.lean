@@ -9,12 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.FieldTheory.RatFunc.AsPolynomial
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Data.Set.Countable
-public import Mathlib.Data.List.OfFn
 public import Domains.Biology.Biophysics.LtiTransferIdentifiabilityTransferInvariants
 
 /-!
