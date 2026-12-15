@@ -36,8 +36,8 @@ quotient equivalence in `AmmoniaC3vSplit`, this gives two A1 and two E copies.
 
 ## iv. References
 
-Purdue University, *Vibrational Modes of Ammonia*,
-https://www.chem.purdue.edu/jmol/vibs/nh3.html, illustrates the two A1 modes and
+[Purdue University, *Vibrational Modes of Ammonia*][purdue-ammonia-vibrations]
+illustrates the two A1 modes and
 two doubly degenerate E pairs. The invariant-subspace proofs below are derived for
 the exact coordinate-permutation model; no character-table decomposition is assumed.
 -/
@@ -176,7 +176,11 @@ lemma standardSubrepresentation_basis (p : Subrepresentation standardRepresentat
 /-- For the coordinate-permutation realization of C3v, the real plane
 `v₀ + v₁ + v₂ = 0` is irreducible: it is nontrivial and its only invariant
 subspaces are zero and the whole plane. Together with its proved dimension two,
-this is the E representation in the ammonia internal-mode decomposition. -/
+this is the E representation in the ammonia internal-mode decomposition.
+
+Source: [Purdue University, *Vibrational Modes of Ammonia*][purdue-ammonia-vibrations]
+illustrates the E labels. The invariant-subspace proof for this exact Cartesian
+coordinate-permutation model is derived here. -/
 theorem standardRepresentation_irreducible : standardRepresentation.IsIrreducible := by
   classical
   have hbt : (⊥ : Subrepresentation standardRepresentation) ≠ ⊤ := by
@@ -225,7 +229,11 @@ theorem standardRepresentation_irreducible : standardRepresentation.IsIrreducibl
 /-! ## C. The trivial fixed-axis representation -/
 
 /-- The trivial real one-dimensional representation of the coordinate-permutation
-group C3v is irreducible. This is the fixed-axis representation A1. -/
+group C3v is irreducible. This is the fixed-axis representation A1.
+
+Source: [Purdue University, *Vibrational Modes of Ammonia*][purdue-ammonia-vibrations]
+illustrates the A1 labels. Irreducibility follows here from simplicity of the real
+one-dimensional module. -/
 theorem axisRepresentation_irreducible :
     (Representation.trivial ℝ (Equiv.Perm (Fin 3)) ℝ).IsIrreducible := by
   let e : Subrepresentation (Representation.trivial ℝ (Equiv.Perm (Fin 3)) ℝ) ≃o

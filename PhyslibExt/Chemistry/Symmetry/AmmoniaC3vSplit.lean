@@ -34,8 +34,8 @@ through its proved equivalence with two Cartesian permutation copies.
 
 ## iv. References
 
-Purdue University, *Vibrational Modes of Ammonia*,
-https://www.chem.purdue.edu/jmol/vibs/nh3.html, illustrates the two `A1` modes and
+[Purdue University, *Vibrational Modes of Ammonia*][purdue-ammonia-vibrations]
+illustrates the two `A1` modes and
 two doubly degenerate `E` pairs. The exact linear equivalences here are derived for
 the specified rational geometry. Irreducibility is a separate proof obligation.
 -/
@@ -189,7 +189,14 @@ def internalAxisStandardEquiv (mN mH : ℝ) :
 
 /-- For all real nitrogen and common hydrogen masses, every coordinate permutation
 intertwines the existing internal-mode quotient action with two copies of the product
-of a trivial real axis and the coordinate-sum-zero Cartesian subrepresentation. -/
+of a trivial real axis and the coordinate-sum-zero Cartesian subrepresentation.
+The molecule has nitrogen at the origin and hydrogens at `e₀,e₁,e₂`; the quotient
+removes rigid translations and infinitesimal rotations. The Cartesian action is
+`w ↦ w ∘ g.symm` and the nuclear action fixes nitrogen and permutes hydrogen labels.
+
+Source: [Purdue University, *Vibrational Modes of Ammonia*][purdue-ammonia-vibrations]
+illustrates the two A1 and two E pairs. The exact axis/plane splitting of this
+rational model's quotient representation is derived here. -/
 theorem internalAxisStandardEquiv_equivariant (mN mH : ℝ) (g : Equiv.Perm (Fin 3))
     (v : InternalModeSpace (masses mN mH) positions) :
     internalAxisStandardEquiv mN mH (internalRepresentation mN mH g v) =
