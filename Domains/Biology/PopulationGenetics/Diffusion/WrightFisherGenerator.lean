@@ -18,33 +18,40 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 For $K \ge 2$ alleles, the simplex $\Delta_{K-1} = \{x \in [0, 1]^K : \sum_i x_i = 1\}$ is
 represented by `StdSimplex ℝ (Fin K)`, and `C2SimplexFunction K` is the type of the functions on
-it that are restrictions of twice continuously differentiable functions $f$ on $\mathbb R^K$. For
-a rate matrix $Q$, with nonnegative off-diagonal entries $Q_{ij}$ and zero row sums, and real genic
-selection coefficients $\sigma_1, \dots, \sigma_K$, the drift at $x \in \Delta_{K-1}$ is
-$b_i(x) = \sum_j x_j Q_{ji} + x_i (\sigma_i - \sum_j \sigma_j x_j)$ (`wrightFisherDrift`).
+it that are restrictions $f|_\Delta$ of twice continuously differentiable functions $f$ on
+$\mathbb R^K$. For a rate matrix $Q$, with nonnegative off-diagonal entries $Q_{ij}$ and zero row
+sums, and real genic selection coefficients $\sigma_1, \dots, \sigma_K$, the drift at
+$x \in \Delta_{K-1}$ is $b_i(x) = \sum_j x_j Q_{ji} + x_i (\sigma_i - \sum_j \sigma_j x_j)$
+(`wrightFisherDrift`).
 
 `wrightFisherGenerator` gives an operator $L$ on these restrictions with
 $L(f|_\Delta)(x) = \frac12 \sum_{i, j} x_i (\delta_{ij} - x_j) \partial_i \partial_j f(x) +
 \sum_i b_i(x) \partial_i f(x)$ for every $C^2$ function $f$ on $\mathbb R^K$ and every
-$x \in \Delta_{K-1}$, where $\delta_{ij}$ is $1$ if $i = j$ and $0$ otherwise and the partial
-derivatives are those of $f$. The right side depends only on the restriction $f|_\Delta$, not on
-the extension $f$.
+$x \in \Delta_{K-1}$. Here $\delta_{ij}$ is $1$ if $i = j$ and $0$ otherwise, $\partial_i f$ is the
+partial derivative of $f$ along the $i$-th coordinate, and $\partial_i \partial_j f$ is the partial
+derivative of $\partial_j f$ along the $i$-th coordinate. The right side depends only on the
+restriction $f|_\Delta$, not on the extension $f$.
 
 ## Implementation notes
 
-The value of $L$ at a restriction is the right side for one chosen extension. If two $C^2$
-functions agree on the simplex, their difference $d$ vanishes there. At a point $x$ of the
-simplex the derivative of $d$ then vanishes in the direction of every segment from $x$ to another
-point of the simplex (`HasFDerivWithinAt.unique_on`, `mem_tangentConeAt_of_segment_subset`), and
-these directions span the vectors $v$ with $\sum_i v_i = 0$, since the simplex contains every
-point of the hyperplane $\sum_i y_i = 1$ near its barycenter. So $Dd(x) v = 0$ for every such
-$v$, and so are the derivatives of the first partial derivatives of $d$, which also vanish on the
-simplex. Hence $\partial_i d(x)$ is the same for every $i$, and
-$\partial_i \partial_j d(x) = \alpha_j + \beta_i - \gamma$ for some reals $\alpha_j$, $\beta_i$
-and $\gamma$. The drift sums to $0$ on the simplex, by the zero row sums of $Q$, and
-$\sum_j x_i (\delta_{ij} - x_j) = \sum_i x_i (\delta_{ij} - x_j) = 0$, so both terms of the
-formula vanish for $d$. The value of `wrightFisherGenerator` is not exposed: its condition
-specifies it.
+The value of $L$ at a restriction is the right side for one chosen extension. The right side is
+linear in $f$, so it is enough that it vanishes, at each $x$ in the simplex, for the difference
+$d$ of two $C^2$ functions that agree on the simplex. Such a $d$ vanishes on the simplex, so at
+each point $y$ of the simplex its derivative $Dd(y)$ vanishes on the direction of every segment
+from $y$ to another point of the simplex (`HasFDerivWithinAt.unique_on`,
+`mem_tangentConeAt_of_segment_subset`). These directions span the vectors $v$ with
+$\sum_i v_i = 0$, because the simplex contains every point of the hyperplane $\sum_i z_i = 1$ near
+its barycenter, so $Dd(y) v = 0$ for every such $v$. The same argument, applied to the function
+$y \mapsto Dd(y) v$, which thus vanishes on the simplex, gives $D(Dd(\cdot) v)(x) u = 0$ for all
+such $u$ and $v$. Fix an index $k$ and write $e_i$ for the $i$-th standard basis vector. Taking
+$v = e_i - e_k$, then $u = e_i - e_k$ and $v = e_j - e_k$, shows that $\partial_i d(x)$ is the same
+for every $i$ and that $\partial_i \partial_j d(x) = \alpha_j + \beta_i - \gamma$, where
+$\alpha_j = \partial_k \partial_j d(x)$, $\beta_i = \partial_i \partial_k d(x)$ and
+$\gamma = \partial_k \partial_k d(x)$. The drift sums to $0$ on the simplex, by the zero row sums
+of $Q$ and $\sum_i x_i = 1$, and
+$\sum_j x_i (\delta_{ij} - x_j) = \sum_i x_i (\delta_{ij} - x_j) = 0$, so both terms of the right
+side vanish for $d$. The value of `wrightFisherGenerator` is not exposed: its condition specifies
+it.
 -/
 
 @[expose] public section
@@ -127,10 +134,10 @@ private lemma fderiv_apply_eq_zero {K : ℕ} (hK : 1 ≤ K) {g : (Fin K → ℝ)
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, b]
       have hvi : |v i| ≤ T := Finset.single_le_sum (f := fun i => |v i|)
         (fun i _ => abs_nonneg _) (Finset.mem_univ i)
-      have h1 : ε * |v i| ≤ 1 / K := by
+      have hεv : ε * |v i| ≤ 1 / K := by
         rw [hε, div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) hKpos]
         nlinarith
-      have h2 : -(ε * |v i|) ≤ ε * v i := by
+      have hneg : -(ε * |v i|) ≤ ε * v i := by
         rw [← mul_neg]; exact mul_le_mul_of_nonneg_left (neg_abs_le _) hεpos.le
       linarith
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -164,7 +171,8 @@ private lemma sum_wrightFisherDrift {K : ℕ} {Q : Matrix (Fin K) (Fin K) ℝ} (
   rw [sub_eq_zero]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
--- The multinomial covariance annihilates every sum of a function of `i` and a function of `j`.
+-- The multinomial covariance annihilates every function of `i` plus a function of `j` plus a
+-- constant.
 private lemma sum_cov_mul_eq_zero {K : ℕ} (x : Fin K → ℝ) (hx : ∑ i, x i = 1)
     (α β : Fin K → ℝ) (γ : ℝ) :
     ∑ i, ∑ j, x i * ((if i = j then 1 else 0) - x j) * (α j + β i - γ) = 0 := by
@@ -195,7 +203,7 @@ private lemma formula_eq {K : ℕ} (hK : 2 ≤ K) {Q : Matrix (Fin K) (Fin K) �
           fderiv ℝ (fun y => fderiv ℝ f' y (Pi.single j 1)) x.weights (Pi.single i 1)) +
       ∑ i, wrightFisherDrift K Q σ x i * fderiv ℝ f' x.weights (Pi.single i 1) := by
   have hK1 : 1 ≤ K := by omega
-  set d : (Fin K → ℝ) → ℝ := fun y => f y - f' y with hd_def
+  set d : (Fin K → ℝ) → ℝ := fun y => f y - f' y
   have hd : ContDiff ℝ 2 d := hf.sub hf'
   have h0 : ∀ w : StdSimplex ℝ (Fin K), d w.weights = 0 := fun w => by simp [d, heq w]
   have hfd : Differentiable ℝ f := hf.differentiable (by norm_num)
