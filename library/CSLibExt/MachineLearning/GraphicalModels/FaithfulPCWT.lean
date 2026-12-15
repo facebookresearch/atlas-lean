@@ -49,9 +49,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {E : V → Type*}
 -- proof does not use it: composition and weak transitivity of d-separation hold in every digraph.
 -- The unused-variables linter is off for this reason.
 set_option linter.unusedVariables false in
-/-- A positive law faithful to a DAG is PCWT (Theorem 2). Faithfulness is the equivalence
+/-- For a positive law, faithfulness to some DAG implies PCWT. Faithfulness is the equivalence
 between conditional independence and d-separation for every disjoint triple, not just the
-one-way global Markov property. -/
+one-way global Markov property.
+
+Source: [R. Nilsson, J. M. Peña, J. Björkegren and J. Tegnér, *Detecting multivariate
+differentially expressed genes*, BMC Bioinformatics 8 (2007), 150
+(Theorem 2 in Results)][nilsson2007detecting]. -/
 theorem isPCWT_of_faithful (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (ν : ∀ i, Measure (E i)) [∀ i, SigmaFinite (ν i)] (h₁ : μ ≪ Measure.pi ν)
     (h₂ : Measure.pi ν ≪ μ) (G : Digraph V) (hG : G.IsAcyclic)
