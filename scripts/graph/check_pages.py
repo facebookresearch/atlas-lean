@@ -68,9 +68,9 @@ all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
-extensions (see blueprint-pages.yml).
+It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
+scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
+from autoform/ and those Markdown extensions (see blueprint-pages.yml).
 """
 
 from __future__ import annotations
