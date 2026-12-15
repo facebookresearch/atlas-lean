@@ -81,8 +81,8 @@ states it, which moves here from `WantedExt` with its statement: for `f = X ^ 25
    `x > |c|` a solution of `x ^ d - c = y ^ d - z ^ d` with `y, z > 0` has `z < y` and
    `y ^ (d - 1) ≤ x ^ d - c`, so the points lie in a box of side `B ≍ N ^ (256 / 255)`. The
    points of
-   `y ^ 256 = x ^ 256 + z ^ 256 - c` in `[-B, B] ^ 3` number `O(B ^ (2/3 + 3D/e))`, where
-   `D = 6417285120` and `e = 64772567328`:
+   `y ^ 256 = x ^ 256 + z ^ 256 - c` with `|x|, |z| ≤ B` and `0 < y ≤ B` number
+   `O(B ^ (2/3 + 3D/e))`, where `D = 6417285120` and `e = 64772567328`:
    * Fix a prime `p ≍ B ^ (D / e)`. The `256 ^ 3` values of the monomials `x ^ i y ^ j z ^ l`
      (`i, j, l < 256`) at `256 ^ 3` points of one residue class modulo `p` form a matrix whose
      determinant is divisible by `p ^ e` (a coordinate prime to `p` is a fixed Newton polynomial
@@ -396,11 +396,6 @@ private theorem shiftedPowerSparse_of_pos {d : ℕ} (hd : 2 ≤ d) (h : ShiftedP
 
 /-! ### The box of a solution -/
 
--- For `z < y`, `y ^ k ≤ y ^ (k + 1) - z ^ (k + 1)`.
-private theorem pow_le_pow_sub_pow' {y z : ℕ} (hzy : z < y) (k : ℕ) :
-    (y : ℤ) ^ k ≤ (y : ℤ) ^ (k + 1) - (z : ℤ) ^ (k + 1) :=
-  pow_le_pow_sub_pow hzy k
-
 /- **The box.** In a solution of `x ^ d - c = y ^ d - z ^ d` with `c` not a `d`-th power and
 `|c| < x`, the bases satisfy `z < y` and `y ^ (d - 1) ≤ x ^ d - c`, so `y` and `z` lie in a box
 of side `(x ^ d - c) ^ (1 / (d - 1))`. -/
@@ -425,9 +420,9 @@ private theorem lt_and_pow_le_of_solution {d : ℕ} (hd : 2 ≤ d) {c : ℤ}
     linarith
   refine ⟨hzy, ?_⟩
   rw [h, show k + 1 + 1 - 1 = k + 1 by omega]
-  exact pow_le_pow_sub_pow' hzy (k + 1)
+  exact pow_le_pow_sub_pow hzy (k + 1)
 
-/-! ### No line through two integer points of the surface -/
+/-! ### No integer line lies on the surface when `c` is not a `4 m`-th power -/
 
 open Polynomial in
 private theorem coeff_lin_pow (x a : ℤ) (n k : ℕ) :
@@ -442,125 +437,6 @@ private theorem coeff_lin_pow (x a : ℤ) (n k : ℕ) :
   rw [Finset.sum_congr rfl fun m hm => by rw [hterm m hm, coeff_C_mul_X_pow]]
   rw [Finset.sum_ite_eq (Finset.range (n + 1)) k]
   simp only [Finset.mem_range, Nat.lt_succ_iff]
-
-private theorem abs_eq_of_pow_eq {u v : ℤ} (h : u ^ 24 = v ^ 24) : |u| = |v| := by
-  have h' : |u| ^ 24 = |v| ^ 24 := by rw [Even.pow_abs ⟨12, rfl⟩, Even.pow_abs ⟨12, rfl⟩, h]
-  exact (pow_left_inj₀ (abs_nonneg u) (abs_nonneg v) (by norm_num)).mp h'
-
--- Fermat's Last Theorem for exponent `4`, applied to `24`-th powers.
-private theorem eq_zero_of_pow_add_pow {u v w : ℤ} (h : u ^ 24 + v ^ 24 = w ^ 24) :
-    u = 0 ∨ v = 0 := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨hu, hv⟩ := hne
-  have e1 : ∀ r : ℤ, ((r.natAbs : ℤ) ^ 6) ^ 4 = r ^ 24 := fun r => by
-    rw [Int.natCast_natAbs, ← pow_mul, Even.pow_abs ⟨12, rfl⟩]
-  have hw : w ≠ 0 := by
-    rintro rfl
-    have : 0 < u ^ 24 := by positivity
-    have : 0 ≤ v ^ 24 := by positivity
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at h
-    linarith
-  apply fermatLastTheoremFour (u.natAbs ^ 6) (v.natAbs ^ 6) (w.natAbs ^ 6)
-    (pow_ne_zero _ (Int.natAbs_ne_zero.mpr hu)) (pow_ne_zero _ (Int.natAbs_ne_zero.mpr hv))
-    (pow_ne_zero _ (Int.natAbs_ne_zero.mpr hw))
-  have : ((u.natAbs : ℤ) ^ 6) ^ 4 + ((v.natAbs : ℤ) ^ 6) ^ 4 = ((w.natAbs : ℤ) ^ 6) ^ 4 := by
-    rw [e1, e1, e1, h]
-  exact_mod_cast this
-
-/- **No line on the surface through two integer points.** If every point `(x, y, z) + t (a, b, e)`,
-`t ∈ ℤ`, of a line through an integer point with integer direction `(a, b, e) ≠ 0` satisfies
-`x ^ 24 + z ^ 24 - y ^ 24 = c`, then `c` is the `24`-th power of a natural number. The proof
-compares the coefficients of `t ^ 24` and `t ^ 23` and uses Fermat's Last Theorem for exponent
-`4`. -/
-private theorem exists_pow_eq_of_line {c x y z a b e : ℤ} (hv : a ≠ 0 ∨ b ≠ 0 ∨ e ≠ 0)
-    (h : ∀ t : ℤ, (x + t * a) ^ 24 + (z + t * e) ^ 24 - (y + t * b) ^ 24 = c) :
-    ∃ n : ℕ, (n : ℤ) ^ 24 = c := by
-  set P : Polynomial ℤ := (Polynomial.C x + Polynomial.C a * Polynomial.X) ^ 24 +
-    (Polynomial.C z + Polynomial.C e * Polynomial.X) ^ 24 -
-    (Polynomial.C y + Polynomial.C b * Polynomial.X) ^ 24 - Polynomial.C c with hPdef
-  have hP : P = 0 := by
-    refine Polynomial.funext fun t => ?_
-    have := h t
-    simp only [hPdef, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_pow,
-      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_zero]
-    rw [mul_comm a t, mul_comm e t, mul_comm b t]
-    linarith
-  have key : ∀ k, P.coeff k =
-      (if k ≤ 24 then a ^ k * x ^ (24 - k) * (Nat.choose 24 k : ℤ) else 0) +
-      (if k ≤ 24 then e ^ k * z ^ (24 - k) * (Nat.choose 24 k : ℤ) else 0) -
-      (if k ≤ 24 then b ^ k * y ^ (24 - k) * (Nat.choose 24 k : ℤ) else 0) -
-      (if k = 0 then c else 0) := by
-    intro k
-    simp only [hPdef, Polynomial.coeff_sub, Polynomial.coeff_add, coeff_lin_pow,
-      Polynomial.coeff_C]
-  have h24 : a ^ 24 + e ^ 24 = b ^ 24 := by
-    have := key 24
-    rw [hP, Polynomial.coeff_zero] at this
-    simp only [le_refl, ite_true, Nat.sub_self, pow_zero, mul_one, Nat.choose_self,
-      Nat.cast_one, OfNat.ofNat_ne_zero, ite_false, sub_zero] at this
-    linarith
-  have h23 : a ^ 23 * x + e ^ 23 * z = b ^ 23 * y := by
-    have := key 23
-    rw [hP, Polynomial.coeff_zero] at this
-    have hc : Nat.choose 24 23 = 24 := by decide
-    simp only [show (23 : ℕ) ≤ 24 by norm_num, ite_true, show 24 - 23 = 1 by norm_num, pow_one,
-      hc, show (23 : ℕ) ≠ 0 by norm_num, ite_false, sub_zero] at this
-    push_cast at this
-    linarith
-  have h0 := h 0
-  simp only [zero_mul, add_zero] at h0
-  rcases eq_zero_of_pow_add_pow h24 with ha | he
-  · subst ha
-    have he : e ≠ 0 := by
-      rintro rfl
-      have : b ^ 24 = 0 := by simpa using h24.symm
-      have hb : b = 0 := pow_eq_zero_iff (by norm_num) |>.mp this
-      simp [hb] at hv
-    have hab := abs_eq_of_pow_eq (show e ^ 24 = b ^ 24 by simpa using h24)
-    have hzy : z ^ 24 = y ^ 24 := by
-      rcases abs_eq_abs.mp hab with hb | hb
-      · subst hb
-        have : e ^ 23 * (z - y) = 0 := by linear_combination h23
-        rw [mul_eq_zero, sub_eq_zero] at this
-        rcases this with h1 | h1
-        · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h1) he
-        · rw [h1]
-      · have hb' : b = -e := by linarith
-        subst hb'
-        have : e ^ 23 * (z + y) = 0 := by linear_combination h23
-        rw [mul_eq_zero] at this
-        rcases this with h1 | h1
-        · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h1) he
-        · rw [show z = -y by linarith, Even.neg_pow ⟨12, rfl⟩]
-    refine ⟨x.natAbs, ?_⟩
-    rw [Int.natCast_natAbs, Even.pow_abs (by decide : Even 24)]
-    linarith
-  · subst he
-    have ha : a ≠ 0 := by
-      rintro rfl
-      have : b ^ 24 = 0 := by simpa using h24.symm
-      have hb : b = 0 := pow_eq_zero_iff (by norm_num) |>.mp this
-      simp [hb] at hv
-    have hab := abs_eq_of_pow_eq (show a ^ 24 = b ^ 24 by simpa using h24)
-    have hxy : x ^ 24 = y ^ 24 := by
-      rcases abs_eq_abs.mp hab with hb | hb
-      · subst hb
-        have : a ^ 23 * (x - y) = 0 := by linear_combination h23
-        rw [mul_eq_zero, sub_eq_zero] at this
-        rcases this with h1 | h1
-        · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h1) ha
-        · rw [h1]
-      · have hb' : b = -a := by linarith
-        subst hb'
-        have : a ^ 23 * (x + y) = 0 := by linear_combination h23
-        rw [mul_eq_zero] at this
-        rcases this with h1 | h1
-        · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h1) ha
-        · rw [show x = -y by linarith, Even.neg_pow ⟨12, rfl⟩]
-    refine ⟨z.natAbs, ?_⟩
-    rw [Int.natCast_natAbs, Even.pow_abs (by decide : Even 24)]
-    linarith
 
 /-! ### Lines on the surface, exponent `4 * m` -/
 
@@ -614,7 +490,7 @@ private theorem pow_eq_of_line_case {d : ℕ} (hd : Even d) (hd1 : Odd (d - 1))
     · exact absurd h1 hpow
     · rw [show z = -y by linarith, Even.neg_pow hd]
 
-/- **No line on the surface through two integer points, exponent `4 * m`.** If every point
+/- **No integer line lies on the surface when `c` is not a `4 m`-th power.** If every point
 `(x, y, z) + t (a, b, e)`, `t ∈ ℤ`, with `(a, b, e) ≠ 0` satisfies
 `x ^ (4 m) + z ^ (4 m) - y ^ (4 m) = c`, then `c` is the `4 m`-th power of a natural number. -/
 private theorem exists_pow_eq_of_line_four_mul {m : ℕ} (hm : 0 < m) {c x y z a b e : ℤ}
@@ -1780,18 +1656,6 @@ private theorem l1_det_le {n : ℕ} (M : Matrix (Fin n) (Fin n) (Polynomial ℤ)
               Finset.prod_le_prod₀ (fun i _ => l1_nonneg _) (fun i _ => h _ _)
           _ = b ^ n := by simp
     _ = n.factorial * b ^ n := by simp [Finset.card_univ, Fintype.card_perm]
-
-private theorem abs_eval_le (f : Polynomial ℤ) (x : ℤ) {N : ℕ} (hN : f.natDegree ≤ N) :
-    |f.eval x| ≤ l1 f * (max 1 |x|) ^ N := by
-  rw [Polynomial.eval_eq_sum, Polynomial.sum_def]
-  have hf : l1 f = ∑ n ∈ f.support, |f.coeff n| := rfl
-  rw [hf, Finset.sum_mul]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn => ?_)
-  rw [abs_mul, abs_pow]
-  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-  calc |x| ^ n ≤ (max 1 |x|) ^ n := pow_le_pow_left₀ (abs_nonneg _) (le_max_right _ _) n
-    _ ≤ (max 1 |x|) ^ N :=
-        pow_le_pow_right₀ (le_max_left _ _) ((Polynomial.le_natDegree_of_mem_supp n hn).trans hN)
 
 -- Each entry of the Sylvester matrix is a coefficient of `f`, a coefficient of `g`, or zero.
 private theorem sylvester_entry {A : Type*} [CommRing A] (f g : Polynomial A) (m n : ℕ)
