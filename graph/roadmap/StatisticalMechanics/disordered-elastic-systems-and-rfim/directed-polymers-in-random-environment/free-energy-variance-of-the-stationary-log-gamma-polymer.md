@@ -14,7 +14,7 @@ $$
 \operatorname{Var}(\log Z_{m,n}) \;\le\; C_2 N^{2/3} \quad\text{for } N \ge 1, \qquad \operatorname{Var}(\log Z_{m,n}) \;\ge\; C_1 N^{2/3} \quad\text{for } N \ge N_0 .
 $$
 
-The constants can be taken the same for all $(\theta, \mu, \gamma)$ in a compact set. The source states both bounds for $N \ge 1$; its proof gives the lower bound for large enough $N$ (its Corollary 5.6), and for $N \ge 1$ the lower bound can fail, since the window allows $(m, n) = (0, 0)$ when $\gamma \ge \max(\Psi_1(\theta), \Psi_1(\mu - \theta))$, where $\operatorname{Var}(\log Z_{0,0}) = 0$. The published proof of the lower bound has an error that the source's erratum corrects. In the source's terms, this proves the conjectured value $\chi = 1/3$ for the exponent of the fluctuations of $\log Z$ in the model with boundary, along the characteristic direction.
+The constants can be taken the same for all $(\theta, \mu, \gamma)$ in a compact set. The source states both bounds for $N \ge 1$; its proof (Corollary 5.6) gives the lower bound for large enough $N$. The published proof of the lower bound has an error that the source's erratum corrects. In the source's terms, this proves the conjectured value $\chi = 1/3$ for the exponent of the fluctuations of $\log Z$ in the model with boundary, along the characteristic direction.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ The constants can be taken the same for all $(\theta, \mu, \gamma)$ in a compact
 
 - [Burke property of the log-gamma polymer](burke-property-of-the-log-gamma-polymer.md): stationarity of the partition-function ratios
 - [Variance and exit-point identity for the log-gamma polymer](variance-and-exit-point-identity-for-the-log-gamma-polymer.md): reduces the variance bounds to bounds on the exit point from the axes
-- [Exit-point bounds for the stationary log-gamma polymer](exit-point-bounds-for-the-stationary-log-gamma-polymer.md): the upper bound on the mean exit point and the absence of short exits
+- [Exit-point bounds for the stationary log-gamma polymer](exit-point-bounds-for-the-stationary-log-gamma-polymer.md): the exit-point tails, which bound the mean exit point (the source's (4.32)), and the absence of short exits
 
 ## Background
 
