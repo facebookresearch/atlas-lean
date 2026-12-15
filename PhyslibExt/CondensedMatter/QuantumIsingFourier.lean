@@ -27,7 +27,7 @@ The factor `1 / sqrt(N)` fixes the normalization of the Fourier operators.
 Both boundary conditions use the same `ZMod N` momentum labels, with the
 antiperiodic twist shifting the physical momenta by `π / N`.
 
-## ii. Main results
+## ii. Key results
 
 * `inverse_fourier`: the normalized inverse recovers the site operators.
 * `fourier_annihilation_creation_car`, `fourier_annihilation_car`, `fourier_creation_car`:
@@ -47,7 +47,7 @@ energy diagonalization and physical parity state counting are further results.
 
 * A. Twisted Fourier operators on the finite-qubit Hilbert space.
 * B. Cyclic translation, hopping and pairing.
-* C. scalar-boundary and physical spin Hamiltonians.
+* C. Scalar-boundary and physical spin Hamiltonians.
 
 ## iv. References
 
@@ -84,7 +84,9 @@ its Nth power is +1 and −1 respectively, giving periodic and antiperiodic ferm
 conditions.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing]. -/
+(§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The odd-length boundary convention is derived here. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
   if odd then 1 else Circle.exp (Real.pi / N)
 
@@ -108,7 +110,10 @@ noncomputable def fourierCreation (q : Circle) (k : ZMod N) : Operator N :=
 ∑_k exp(2πi j k/N) Ψ_k, with j,k : ZMod N and the representative 0 ≤ j < N used in tʲ.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+(§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 noncomputable def inverseFourier (q : Circle) (Ψ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   (q : ℂ) ^ j.val • ((Real.sqrt N : ℂ) • (ZMod.dft.symm Ψ j))
@@ -187,7 +192,10 @@ lemma coefficient_orthogonality (q : Circle) (k l : ZMod N) :
 /-- The Fourier operator as a normalized finite sum of site operators.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 lemma fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
     fourierAnnihilation q k = ∑ j : ZMod N,
       fourierCoefficient q k j • siteAnnihilation j := by
@@ -201,7 +209,10 @@ lemma fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
 /-- Applying the normalized inverse transform recovers the site annihilation matrix.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem inverse_fourier (q : Circle) (j : ZMod N) :
     inverseFourier q (fourierAnnihilation q) j = siteAnnihilation j := by
   have hf : fourierAnnihilation q = (Real.sqrt N : ℂ)⁻¹ •
@@ -229,7 +240,10 @@ lemma site_annihilation_adjoint (j : ZMod N) :
 /-- The creation operator has the conjugate Fourier coefficients.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 lemma fourierCreation_apply (q : Circle) (k : ZMod N) :
     fourierCreation q k = ∑ j : ZMod N,
       starRingEnd ℂ (fourierCoefficient q k j) • siteCreation j := by
@@ -258,7 +272,10 @@ private lemma weighted_anticommutator (f g : ZMod N → ℂ)
 /-- The Fourier annihilation and creation matrices obey the canonical CAR.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem fourier_annihilation_creation_car (q : Circle) (k l : ZMod N) :
     fourierAnnihilation q k * fourierCreation q l +
       fourierCreation q l * fourierAnnihilation q k =
@@ -272,7 +289,10 @@ theorem fourier_annihilation_creation_car (q : Circle) (k l : ZMod N) :
 /-- The Fourier annihilation matrices anticommute.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem fourier_annihilation_car (q : Circle) (k l : ZMod N) :
     fourierAnnihilation q k * fourierAnnihilation q l +
       fourierAnnihilation q l * fourierAnnihilation q k = 0 := by
@@ -285,7 +305,10 @@ theorem fourier_annihilation_car (q : Circle) (k l : ZMod N) :
 /-- The Fourier creation matrices anticommute.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem fourier_creation_car (q : Circle) (k l : ZMod N) :
     fourierCreation q k * fourierCreation q l +
       fourierCreation q l * fourierCreation q k = 0 := by
@@ -296,7 +319,9 @@ theorem fourier_creation_car (q : Circle) (k l : ZMod N) :
 /-- The boundary phase accumulated around the chain is the physical parity boundary sign.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The identity for odd lengths is derived here. -/
 theorem boundaryTwist_pow (odd : Bool) :
     (boundaryTwist N odd : ℂ) ^ N = if odd then 1 else -1 := by
   cases odd
@@ -370,7 +395,10 @@ private lemma sum_fourier_pairing (q : Circle) (A B : ZMod N → Operator N) :
 /-- The total fermion occupation operator is unchanged by either boundary Fourier transform.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem total_occupation_fourier (q : Circle) :
     ∑ k : ZMod N, fourierCreation q k * fourierAnnihilation q k =
       ∑ j : ZMod N, siteCreation j * siteAnnihilation j := by
@@ -418,7 +446,10 @@ lemma modePhase_partner (odd : Bool) (k : ZMod N) :
 /-- The transverse-field term of the spin Hamiltonian in Fourier occupation form.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (34)–(41), pp. 12–13)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (34)–(41), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 theorem field_hamiltonian_fourier (q : Circle) (h : ℝ) :
     -(h : ℂ) • (∑ j : Fin N, spinZ j) =
       (2 * (h : ℂ)) • (∑ k : ZMod N, fourierCreation q k * fourierAnnihilation q k) -
@@ -465,7 +496,9 @@ noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
 /-- Site translation is ordinary in the interior and acquires the parity sign at the wrap bond.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The odd-length boundary convention is derived here. -/
 lemma translatedSite_boundary (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
     translatedSite (boundaryTwist N odd) Φ j =
       if j.val + 1 < N then Φ (j + 1) else (if odd then (1 : ℂ) else -1) • Φ 0 := by
@@ -506,7 +539,10 @@ lemma dft_shift (Φ : ZMod N → Operator N) (k : ZMod N) :
 /-- Fourier transformation diagonalizes the one-step scalar-boundary site translation.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing].
+
+The source assumes even length and the two physical momentum sectors.
+Odd lengths and an arbitrary unit-circle twist are derived here. -/
 lemma fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod N) :
     (∑ j : ZMod N, fourierCoefficient q k j • translatedSite q Φ j) =
       ((q : ℂ) * ZMod.stdAddChar k) •
@@ -542,7 +578,9 @@ lemma fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod N)
 /-- The hopping operator of the scalar-boundary chain is diagonal in Fourier modes.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The identity for odd lengths is derived here. -/
 theorem hopping_fourier (odd : Bool) :
     (∑ j : ZMod N, siteCreation j *
       translatedSite (boundaryTwist N odd) siteAnnihilation j) =
@@ -601,7 +639,9 @@ lemma creation_partner (odd : Bool) (k : ZMod N) :
 /-- The adjacent-pair creation operator couples opposite physical momenta.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing]. -/
+*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing].
+
+The source assumes an even number of sites. The identity for odd lengths is derived here. -/
 theorem pairing_fourier (odd : Bool) :
     (∑ j : ZMod N, siteCreation j * translatedSite (boundaryTwist N odd) siteCreation j) =
       ∑ k : ZMod N, modePhase odd k •
@@ -620,7 +660,7 @@ theorem pairing_fourier (odd : Bool) :
       rw [← fourierCreation_apply, fourier_translation, creation_partner, Matrix.mul_smul]
       rfl
 
-/-! ## C. scalar-boundary and physical spin Hamiltonians -/
+/-! ## C. Scalar-boundary and physical spin Hamiltonians -/
 
 /-- Splitting the cyclic scalar-boundary sum retains the last-to-first bond. -/
 lemma sum_translated (n : ℕ) (odd : Bool)
@@ -829,7 +869,10 @@ odd spin parity and exp(iπ/N) for even spin parity, and p = −k or −k−1 re
 fermions are c̃_k = N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j, with Jordan–Wigner site fermions c_j.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (41), p. 13)][mbeng2024quantumIsing]. -/
+(§3, (41), p. 13)][mbeng2024quantumIsing].
+
+The source uses even lengths and J > 0. The Fourier Hamiltonian for odd lengths
+and arbitrary real J,h is defined here; it does not require a Bogoliubov chart. -/
 noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
     fourierCreation (boundaryTwist (n + 1) odd) k *
