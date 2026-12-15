@@ -206,6 +206,18 @@ fields (number theory and ring theory), Galois cohomology beyond Hilbert's
 theorem 90, étale algebras (ring theory), differential fields and Liouville's theorem, and the computation of Galois
 groups of specific polynomials are not covered here.
 
+
+## Separating transcendence bases
+
+A single separating transcendence basis for a field extension is a stronger requirement than asking for one separately in every finitely generated subextension. The last three references compare these conditions in algebraic extensions and in positive characteristic.
+
+- [Separably generated field extensions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/TranscendentalSeparable.lean#L34 "Algebra.IsSeparablyGenerated")
+- [Separability tested on finitely generated subextensions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/TranscendentalSeparable.lean#L71 "Algebra.IsTranscendentalSeparable")
+- [A field isomorphism over the base preserves separable generation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/TranscendentalSeparable.lean#L39 "AlgEquiv.isSeparablyGenerated")
+- [Algebraic separability from separable generation and algebraicity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/TranscendentalSeparable.lean#L47 "Algebra.isSeparable_iff_isSeparablyGenerated_and_isAlgebraic")
+- [Algebraic separability from the finitely generated subextension test](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/TranscendentalSeparable.lean#L75 "Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic")
+- [Independent families of pth powers give a finite separating transcendence basis](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/SeparablyGenerated.lean#L287 "exists_isTranscendenceBasis_and_isSeparable_of_linearIndepOn_pow_of_essFiniteType")
+
 ## Sources
 
 - J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapters 1 to 7 and 9.
