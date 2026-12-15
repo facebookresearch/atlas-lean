@@ -21,20 +21,11 @@ $$
 
 - [Gersten boundary norm](gersten-boundary-norm.md)
 - [Stable commutator length of an element in the derived subgroup](commutator-length-and-stable-commutator-length.md)
-- The almost-subadditivity estimate following Calegari, Definition 2.67.
-- The triangulation and rational-approximation steps in Calegari, Lemma 2.69.
-- The surface construction referred to as Calegari, Example 1.4.
-- Calegari, Theorem 1.14 and Lemma 2.10.
 
 ## Expansion
 
-- Prove that the estimate $\|a^{r+s}\|_B\leq\|a^r\|_B+\|a^s\|_B+1$ for positive integers $r,s$ gives existence of the limit in Definition 2.67.
-- Prove the triangulation estimate used in Lemma 2.69 for a surface of positive genus constructed from a product of commutators.
-- Prove the zero-commutator case of the surface argument in Lemma 2.69.
-- Prove the rational approximation and integral scaling of chains used in Lemma 2.69, retaining its reference to Remark 1.5.
-- Prove the surface realization of the integral chain, including equality of the $L^1$ norms, referred to as Example 1.4 in Lemma 2.69.
-- Prove the Euler-characteristic comparison invoked from Theorem 1.14 in Lemma 2.69.
-- Prove the stable-commutator-length comparison invoked from Lemma 2.10 in Lemma 2.69.
+- Prove that an integral $2$-chain $A$ with $\partial A = na$ is realized by an orientable surface $S$ with a map $\pi_1(S) \to G$ sending boundary components to powers of conjugates of $a$, with $\|A_S\|_1 = \|A\|_1$ (Calegari, Example 1.4, cited in the proof of Lemma 2.69).
+- Prove the inequality $\|A_S\|_1 / n \ge -2\chi(S)/n \ge 4\,\mathrm{scl}(a)$ for such a surface (Calegari, Theorem 1.14 and Lemma 2.10, cited in the proof of Lemma 2.69).
 
 ## Sources
 
