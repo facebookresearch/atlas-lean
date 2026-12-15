@@ -4,7 +4,7 @@ Let $f:R\to S$ be a unital homomorphism of associative rings. Assume that every 
 
 $$ f(e)=b,\qquad ec=0,\qquad ce=0. $$
 
-The element $c$ is given in the source and is not replaced by another lift. Both orders of multiplication are part of the hypothesis and the conclusion.
+The required lift must work with the originally specified $c\in R$. Both orders of multiplication are part of the hypothesis and the conclusion.
 
 ## Sources
 
