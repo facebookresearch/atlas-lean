@@ -31,7 +31,7 @@ The systematic factor disappears from the limit because its loading vanishes, so
 ## Depends on
 
 - [Self-exciting default intensities in a large portfolio](self-exciting-default-intensities-in-a-large-portfolio.md): the intensity system, the default times and the default rate.
-- [Well-posedness of the finite-portfolio default intensity system](well-posedness-of-the-finite-portfolio-default-intensity-system.md): the system has a unique non-negative solution, so $L^N$ is well defined.
+- [Well-posedness of self-exciting default intensities](well-posedness-of-the-finite-portfolio-default-intensity-system.md): the system has a unique non-negative solution, so $L^N$ is well defined.
 
 ## Proof depends on
 
