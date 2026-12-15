@@ -102,8 +102,8 @@ and, for `a ≥ 0`, monotonicity and convexity of the real part of `J` on `(0, �
 the hypothesis as the integrability of `t ↦ t^σ`; the integrability of `t ↦ t^{-σ}` is what
 defines `μ̂_j` on `Re s = σ`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 2 (p. 315). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 2,
+p. 315)][oesterle1985nombres]. -/
 theorem mellinInv_prod_transform_inv_sub_pow {r m : ℕ} (hm : 2 ≤ m) {a σ : ℝ} (ha : a < σ)
     (μ : Fin r → Measure ℝ) (hμ : ∀ j, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ j)) :
     (∀ x : ℝ, 0 < x → Integrable (fun y : ℝ => (x : ℂ) ^ (-((σ : ℂ) + y * I)) •
