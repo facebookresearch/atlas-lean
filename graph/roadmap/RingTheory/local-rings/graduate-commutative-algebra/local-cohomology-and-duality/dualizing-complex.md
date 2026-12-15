@@ -14,12 +14,6 @@ $R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[0]$, where $\kappa
 *dualizing module* of a Noetherian local ring with a normalized dualizing complex
 $\omega_A^\bullet$ is $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 
-## Expansion
-
-Proof inputs:
-- Prove that a normalized dualizing complex is unique up to isomorphism and that every dualizing complex of a Noetherian local ring is a shift of a normalized one (Stacks Section 47.16).
-- Prove that every complete Noetherian local ring has a dualizing complex (Stacks Lemma 47.22.4).
-
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
