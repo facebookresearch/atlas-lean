@@ -31,7 +31,8 @@ variable {A X Y Z : Type*} [MeasurableSpace A] {μ : Measure A} {p : ℝ≥0∞}
   [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
   [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
-/-- Let $\mu$ be a measure, $1\le p\le\infty$, $i:X\to Y$, $j:X\to Z$ continuous linear maps of
+/-- **A pointwise norm comparison passes to Lebesgue spaces.**
+Let $\mu$ be a measure, $1\le p\le\infty$, $i:X\to Y$, $j:X\to Z$ continuous linear maps of
 real normed spaces, and $\varepsilon,C\ge0$. If $\Vert ix\Vert\le \varepsilon\Vert
 x\Vert+C\Vert jx\Vert$ for every $x\in X$, then $\Vert i\circ u\Vert_{L^p}\le\varepsilon\Vert
 u\Vert_{L^p}+C\Vert j\circ u\Vert_{L^p}$ for every $u\in L^p(\mu;X)$.
@@ -85,7 +86,8 @@ variable {X₀ X X₁ : Type*}
 local notation "μT" => volume.restrict (Ioo 0 T)
 
 omit [NormedSpace ℝ X₁] [CompleteSpace X₁] in
-/-- For $T>0$, $1\le q\le\infty$, a normed additive commutative group $X_1$ and
+/-- **Hölder bound on the whole time interval.**
+For $T>0$, $1\le q\le\infty$, a normed additive commutative group $X_1$ and
 $v\in L^q((0,T);X_1)$, $\int_{(0,T)}\Vert v(t)\Vert\,dt\le T^{1-1/q}\Vert v\Vert_{L^q}$,
 with $1/\infty=0$.
 
@@ -98,7 +100,8 @@ theorem integral_norm_le_duration_mul_norm_Lp {q : ℝ≥0∞} [Fact (1 ≤ q)]
   have h := integral_norm_timeCell_le (T := T) (s := 0) (t := T) le_rfl hT.le le_rfl v
   simpa only [sub_zero] using h
 
-/-- For real $T>0$, $a>0$, $\varepsilon>0$ and arbitrary $A\in\mathbb R$, there is $n\in\mathbb N$
+/-- **Fine grids make a power of the width small.**
+For real $T>0$, $a>0$, $\varepsilon>0$ and arbitrary $A\in\mathbb R$, there is $n\in\mathbb N$
 with $A(T/(n+1))^a<\varepsilon$.
 
 Derived here.

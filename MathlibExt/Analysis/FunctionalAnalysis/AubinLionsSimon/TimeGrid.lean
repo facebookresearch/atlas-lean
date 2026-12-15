@@ -136,7 +136,8 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
 
 omit [NormedSpace ℝ Y] [CompleteSpace Y] in
-/-- Let $T>0$, $n\in\mathbb N$, $j\in\{0,\dots,n\}$, $Y$ an additive normed group, and
+/-- **Oscillation on a grid cell.**
+Let $T>0$, $n\in\mathbb N$, $j\in\{0,\dots,n\}$, $Y$ an additive normed group, and
 $g,v:\mathbb R\to Y$ with $v$ integrable on $(0,T)$. If $\Vert
 g(t)-g(s)\Vert\le\int_{(s,t)}\Vert v(r)\Vert\,dr$ for $0\le s\le t\le T$, then for any $s,t$
 in the closed $j$th grid cell, $\Vert g(t)-g(s)\Vert\le\int_{C_j\cap(0,T)}\Vert
@@ -169,7 +170,8 @@ theorem norm_timeGrid_oscillation_le {T : ℝ} (hT : 0 < T) {v : ℝ → Y}
     exact (h t s ((timeGridPoint_left_nonneg hT n j).trans ht.1) hts
       (hs.2.trans (timeGridPoint_right_le hT n j))).trans (hlocal t s ht.1 hs.2)
 
-/-- Let $T>0$, $n\in\mathbb N$, $j\in\{0,\dots,n\}$, and $i:X\to Y$ a continuous linear map
+/-- **Distance to the cell mean is bounded by the variation.**
+Let $T>0$, $n\in\mathbb N$, $j\in\{0,\dots,n\}$, and $i:X\to Y$ a continuous linear map
 between real normed spaces, both complete. Let $f:\mathbb R\to X$ and $v:\mathbb R\to Y$ be
 integrable on $(0,T)$. Suppose $g=i\circ f$ almost everywhere on $(0,T)$ and $\Vert
 g(t)-g(s)\Vert\le\int_{(s,t)}\Vert v(r)\Vert\,dr$ for $0\le s\le t\le T$. For almost every $t$
@@ -218,7 +220,7 @@ local notation "μT" => volume.restrict (Ioo 0 T)
 a real normed space $X$ and $u\in L^p((0,T);X)$, the $L^p$ class of the sum of the indicator
 functions of the cells $C_j=(jT/(n+1),(j+1)T/(n+1)]$ multiplied by the means of $u$ with
 respect to Lebesgue measure restricted to $C_j\cap(0,T)$. The means use the conventions of
-`cellMean` (zero for zero mass or when the integral is zero by convention). For $T\le0$ all
+the mean above (zero for zero mass or when the integral is zero by convention). For $T\le0$ all
 cells are empty and the class is zero. For $T>0$ the sum equals the corresponding mean
 on each cell almost everywhere on $(0,T)$.
 
@@ -234,7 +236,8 @@ theorem ae_mem_timeGrid (hT : 0 < T) (n : ℕ) : ∀ᵐ t ∂μT, t ∈ ⋃ j, t
   exact (ae_restrict_mem measurableSet_Ioo).mono fun _ ht => Ioo_subset_Ioc_self ht
 
 omit [CompleteSpace X] in
-/-- Let $T>0$, $1\le p<\infty$, $n\in\mathbb N$, $X$ a real normed space, and $u\in L^p((0,T);X)$.
+/-- **Grid averaging does not increase the norm.**
+Let $T>0$, $1\le p<\infty$, $n\in\mathbb N$, $X$ a real normed space, and $u\in L^p((0,T);X)$.
 Then $\Vert A_nu\Vert_{L^p}\le\Vert u\Vert_{L^p}$, where $A_n$ averages on the $n+1$ uniform
 time cells.
 
@@ -248,7 +251,8 @@ theorem norm_gridAverage_le (hT : 0 < T) (hp : p ≠ ⊤) (n : ℕ) (u : Lp X p 
     (fun j => (real_measure_timeGridCell hT n j).symm ▸ timeGridWidth_pos hT n) u
 
 omit [CompleteSpace Y] in
-/-- Let $T>0$, $1\le p\le\infty$, $n\in\mathbb N$ and $i:X\to Y$ a compact continuous linear map
+/-- **Compactness of grid averages under a compact map.**
+Let $T>0$, $1\le p\le\infty$, $n\in\mathbb N$ and $i:X\to Y$ a compact continuous linear map
 of real normed spaces, with $X$ complete. For bounded $F\subset L^p((0,T);X)$, the set
 $\{i\circ A_nu:u\in F\}$ has compact closure in $L^p((0,T);Y)$, where $A_n$ averages on the
 $n+1$ uniform time cells.
@@ -274,7 +278,8 @@ theorem isCompact_closure_compLp_gridAverage (hT : 0 < T) (n : ℕ)
   simpa only [he] using
     isCompact_closure_cellAverages (measurableSet_timeGridCell T n) i hi hF
 
-/-- Let $T>0$, $1\le p<\infty$, $n\in\mathbb N$, $i:X\to Y$ a continuous linear map of real Banach
+/-- **Error of grid averaging under a weak time derivative.**
+Let $T>0$, $1\le p<\infty$, $n\in\mathbb N$, $i:X\to Y$ a continuous linear map of real Banach
 spaces and $u\in L^p((0,T);X)$. If $v$ is integrable on $(0,T)$ and
 $\int_{(0,T)}\varphi'(i\circ u)=-\int_{(0,T)}\varphi v$ for all smooth compactly supported
 $\varphi$ vanishing outside $(0,T)$, then $\Vert

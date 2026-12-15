@@ -31,7 +31,8 @@ open scoped ENNReal ContDiff
 
 variable {X : Type*} [NormedAddCommGroup X]
 
-/-- For $1<q\le\infty$, $1-1/q>0$, where $1/\infty=0$.
+/-- **Positivity of the time exponent.**
+For $1<q\le\infty$, $1-1/q>0$, where $1/\infty=0$.
 
 Derived here.
 -/
@@ -42,7 +43,8 @@ theorem timeExponent_pos {q : ℝ≥0∞} (hq : 1 < q) : 0 < 1 - 1 / q.toReal :=
     simpa using (ENNReal.toReal_strict_mono h hq)
   exact sub_pos.mpr ((div_lt_one (by linarith)).mpr hR)
 
-/-- Let $0\le s\le t\le T$, $1\le q\le\infty$ and $v\in L^q((0,T);X)$ with $X$ an additive normed
+/-- **Hölder bound on a time interval.**
+Let $0\le s\le t\le T$, $1\le q\le\infty$ and $v\in L^q((0,T);X)$ with $X$ an additive normed
 group. Then $\int_{(s,t)}\Vert v(r)\Vert\,dr\le(t-s)^{1-1/q}\Vert v\Vert_{L^q}$, where
 $1/\infty=0$ and $0^0=1$.
 
@@ -69,7 +71,8 @@ theorem integral_norm_timeCell_le {T s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (
 
 variable [NormedSpace ℝ X] [CompleteSpace X]
 
-/-- Let $T>0$, $1\le q\le\infty$, $f$ integrable on $(0,T)$ with values in a real Banach space
+/-- **Hölder continuous representative under a weak time derivative.**
+Let $T>0$, $1\le q\le\infty$, $f$ integrable on $(0,T)$ with values in a real Banach space
 $X$, and $v\in L^q((0,T);X)$. If $\int_{(0,T)}\varphi'f=-\int_{(0,T)}\varphi v$ for all smooth
 compactly supported $\varphi$ vanishing outside $(0,T)$, then some continuous $g:\mathbb R\to
 X$ equals $f$ almost everywhere on $(0,T)$ and satisfies $\Vert
@@ -103,7 +106,8 @@ open Set
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [T2Space Y]
 
-/-- For a compact subset $K$ of a topological space $X$ and a continuous injection $i:X\to Y$ into
+/-- **Continuous inverse of an injection on a compact set.**
+For a compact subset $K$ of a topological space $X$ and a continuous injection $i:X\to Y$ into
 a Hausdorff space, there is a continuous $r:i(K)\to K$ satisfying $i(r(y))=y$ for all $y\in
 i(K)$.
 
@@ -126,7 +130,8 @@ theorem exists_continuous_inverse_image {K : Set X} (hK : IsCompact K)
   rw [heq]
   exact continuous_subtype_val
 
-/-- For topological spaces $A,X$, a compact $K\subset X$, a Hausdorff space $Y$, and a continuous
+/-- **Continuous lift through an injection with compact range.**
+For topological spaces $A,X$, a compact $K\subset X$, a Hausdorff space $Y$, and a continuous
 injection $i:X\to Y$, every continuous $f:A\to Y$ taking values in $i(K)$ admits a continuous
 $g:A\to X$ taking values in $K$ with $i\circ g=f$.
 
@@ -148,7 +153,8 @@ section
 
 open Set MeasureTheory
 
-/-- Let $X$ be a topological space, $K\subset X$ closed, $T>0$, and $f:\mathbb R\to X$ continuous.
+/-- **A continuous map stays in a closed set it meets almost everywhere.**
+Let $X$ be a topological space, $K\subset X$ closed, $T>0$, and $f:\mathbb R\to X$ continuous.
 If $f(t)\in K$ for Lebesgue-almost every $t\in(0,T)$, then $f(t)\in K$ for all $t\in[0,T]$.
 
 Derived here.
@@ -174,7 +180,8 @@ theorem mapsTo_Icc_of_ae_restrict_Ioo {X : Type*} [TopologicalSpace X]
   have hcl : closure (Ioo 0 T) ⊆ f ⁻¹' K := closure_minimal hm hpre
   exact hcl (by rwa [closure_Ioo hT.ne])
 
-/-- Let $X,Y$ be topological spaces with $Y$ Hausdorff, $K\subset X$ compact, $i:X\to Y$ a
+/-- **Continuous lift of an almost everywhere compact-valued map.**
+Let $X,Y$ be topological spaces with $Y$ Hausdorff, $K\subset X$ compact, $i:X\to Y$ a
 continuous injection and $T>0$. If $f:\mathbb R\to X$ takes values in $K$ almost everywhere on
 $(0,T)$ and $g:\mathbb R\to Y$ is continuous with $g=i\circ f$ there almost everywhere, then
 there is continuous $G:[0,T]\to X$ taking values in $K$ with $i(G(t))=g(t)$ for all
@@ -202,7 +209,8 @@ section
 
 open Set
 
-/-- Let $A$ be compact, $X$ metric and $K\subset X$ compact. A set $S\subset C(A,X)$ of
+/-- **Arzelà–Ascoli for maps into a compact set.**
+Let $A$ be compact, $X$ metric and $K\subset X$ compact. A set $S\subset C(A,X)$ of
 equicontinuous maps all taking values in $K$ has compact closure in the compact-open topology.
 
 Derived here.
@@ -240,7 +248,8 @@ section
 
 open Set Filter
 
-/-- Let $A,Y$ be pseudometric spaces and $(f_i:A\to Y)_{i\in I}$ a family. If $a>0$, $M\in\mathbb
+/-- **A uniform Hölder bound gives uniform equicontinuity.**
+Let $A,Y$ be pseudometric spaces and $(f_i:A\to Y)_{i\in I}$ a family. If $a>0$, $M\in\mathbb
 R$ and $d_Y(f_i(s),f_i(t))\le M d_A(s,t)^a$ for all $i,s,t$, the family is uniformly
 equicontinuous.
 
@@ -262,7 +271,8 @@ theorem uniformEquicontinuous_of_rpow_bound {A Y I : Type*} [PseudoMetricSpace A
     abs_of_nonneg (le_trans dist_nonneg (hf i s t))] at hz
   exact hz
 
-/-- Let $A$ be pseudometric, $X,Y$ metric, $K\subset X$ compact, and $i:X\to Y$ a continuous
+/-- **Uniform equicontinuity through an injection on a compact set.**
+Let $A$ be pseudometric, $X,Y$ metric, $K\subset X$ compact, and $i:X\to Y$ a continuous
 injection. If every $f_j:A\to X$ takes values in $K$ and the family $(i\circ f_j)_j$ is
 uniformly equicontinuous, then $(f_j)_j$ is uniformly equicontinuous.
 
@@ -287,7 +297,8 @@ theorem uniformEquicontinuous_of_compact_range {A X Y I : Type*}
   change dist (r (v s) : X) (r (v t) : X) < ε at h
   rwa [hrew, hrew] at h
 
-/-- Let $A$ be a compact metric space, $X,Y$ metric spaces, $K\subset X$ compact, and $i:X\to Y$ a
+/-- **Compactness of a Hölder family with compact range.**
+Let $A$ be a compact metric space, $X,Y$ metric spaces, $K\subset X$ compact, and $i:X\to Y$ a
 continuous injection. Suppose $S\subset C(A,X)$ consists of maps with values in $K$ and there
 exist $a>0$ and $M\in\mathbb R$ with $d_Y(i(f(s)),i(f(t)))\le M d_A(s,t)^a$ for every $f\in S$
 and $s,t\in A$. Then $S$ has compact closure in $C(A,X)$.
@@ -313,7 +324,8 @@ section
 open Set MeasureTheory Filter
 open scoped ENNReal ContDiff
 
-/-- For a measure $\mu$ and an additive normed group $E$, any $u\in L^\infty(\mu;E)$ satisfies
+/-- **Pointwise bound by the essential supremum.**
+For a measure $\mu$ and an additive normed group $E$, any $u\in L^\infty(\mu;E)$ satisfies
 $\Vert u(t)\Vert\le\Vert u\Vert_{L^\infty(\mu)}$ for $\mu$-almost every $t$.
 
 Derived here.

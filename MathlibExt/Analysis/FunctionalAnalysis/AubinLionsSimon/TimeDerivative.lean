@@ -42,7 +42,8 @@ noncomputable def timePrimitive (v : ℝ → X) (t : ℝ) : X :=
   ∫ s in (0 : ℝ)..t, v s
 
 omit [CompleteSpace X] in
-/-- Let $v:\mathbb R\to X$ into a real normed space be Lebesgue integrable, and $s\le t$. Its
+/-- **Increments of the time primitive.**
+Let $v:\mathbb R\to X$ into a real normed space be Lebesgue integrable, and $s\le t$. Its
 oriented primitive $P_v(t)=\int_0^t v(r)\,dr$ satisfies $\Vert
 P_v(t)-P_v(s)\Vert\le\int_{(s,t)}\Vert v(r)\Vert\,dr$.
 
@@ -59,7 +60,8 @@ theorem norm_timePrimitive_sub_le {v : ℝ → X} (hv : Integrable v volume) {s 
     _ = ∫ r in Ioo s t, ‖v r‖ := by
       rw [intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo]
 
-/-- Let $v:\mathbb R\to X$ be continuous into a real Banach space, $T\ge0$, and let
+/-- **Integration by parts for the primitive of a continuous function.**
+Let $v:\mathbb R\to X$ be continuous into a real Banach space, $T\ge0$, and let
 $\varphi:\mathbb R\to\mathbb R$ be smooth with $\varphi(0)=\varphi(T)=0$. Then
 $\int_{(0,T)}\varphi'(t)P_v(t)\,dt=-\int_{(0,T)}\varphi(t)v(t)\,dt$, where $P_v(t)=\int_0^t
 v(s)\,ds$.
@@ -92,7 +94,8 @@ section
 open Set MeasureTheory
 open scoped ContDiff
 
-/-- For each real $T>0$ there is a smooth $\psi:\mathbb R\to\mathbb R$ with compact support, with
+/-- **A test function with integral one.**
+For each real $T>0$ there is a smooth $\psi:\mathbb R\to\mathbb R$ with compact support, with
 the closure of its nonzero set contained in $(0,T)$, and with $\int_{\mathbb R}\psi(t)\,dt=1$.
 
 Derived here.
@@ -109,7 +112,8 @@ theorem exists_normalized_scalar_test {T : ℝ} (hT : 0 < T) :
     simpa [Metric.mem_closedBall, Real.dist_eq, b] using ht
   exact ⟨by linarith [(abs_le.mp hd).1], by linarith [(abs_le.mp hd).2]⟩
 
-/-- For real $a,b$, let $\theta:\mathbb R\to\mathbb R$ be smooth, vanish outside $(a,b)$ and have
+/-- **Primitive of a test function with integral zero.**
+For real $a,b$, let $\theta:\mathbb R\to\mathbb R$ be smooth, vanish outside $(a,b)$ and have
 $\int_{\mathbb R}\theta(t)\,dt=0$. There is a smooth compactly supported $\Phi:\mathbb
 R\to\mathbb R$ vanishing outside $(a,b)$ with $\Phi'=\theta$.
 
@@ -155,7 +159,8 @@ section
 open MeasureTheory Set Filter
 open scoped ContDiff
 
-/-- Let $T>0$ and $f:\mathbb R\to X$ into a real Banach space be integrable on $(0,T)$. If
+/-- **A zero weak time derivative forces a constant.**
+Let $T>0$ and $f:\mathbb R\to X$ into a real Banach space be integrable on $(0,T)$. If
 $\int_{(0,T)}\varphi'(t)f(t)\,dt=0$ for every smooth compactly supported $\varphi$ vanishing
 outside $(0,T)$, then $f$ equals a constant almost everywhere on $(0,T)$.
 
@@ -243,7 +248,8 @@ open scoped ContDiff Interval
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Let $v,w:\mathbb R\to X$ into a real normed space be Lebesgue integrable. For every
+/-- **Time primitive of a difference.**
+Let $v,w:\mathbb R\to X$ into a real normed space be Lebesgue integrable. For every
 $t\in\mathbb R$, their oriented primitives satisfy $P_{v-w}(t)=P_v(t)-P_w(t)$, where
 $P_z(t)=\int_0^t z(r)\,dr$.
 
@@ -254,7 +260,8 @@ theorem timePrimitive_sub {v w : ℝ → X} (hv : Integrable v volume)
     timePrimitive (fun r => v r - w r) t = timePrimitive v t - timePrimitive w t :=
   intervalIntegral.integral_sub hv.intervalIntegrable hw.intervalIntegrable
 
-/-- For $v:\mathbb R\to X$ into a real normed space Lebesgue integrable on $\mathbb R$, the
+/-- **Continuity of the time primitive.**
+For $v:\mathbb R\to X$ into a real normed space Lebesgue integrable on $\mathbb R$, the
 oriented primitive $t\mapsto\int_0^t v(r)\,dr$ is continuous.
 
 Derived here.
@@ -263,7 +270,8 @@ theorem continuous_timePrimitive {v : ℝ → X} (hv : Integrable v volume) :
     Continuous (timePrimitive v) :=
   hv.continuous_primitive 0
 
-/-- For $v:\mathbb R\to X$ into a real normed space Lebesgue integrable on $\mathbb R$ and
+/-- **Norm bound for the time primitive.**
+For $v:\mathbb R\to X$ into a real normed space Lebesgue integrable on $\mathbb R$ and
 $t\ge0$, $\Vert\int_0^t v(r)\,dr\Vert\le\int_{\mathbb R}\Vert v(r)\Vert\,dr$.
 
 Derived here.
@@ -279,7 +287,8 @@ theorem norm_timePrimitive_le {v : ℝ → X} (hv : Integrable v volume) {t : �
 
 variable [CompleteSpace X]
 
-/-- Let $v:\mathbb R\to X$ be Lebesgue integrable into a real Banach space, $T\ge0$, and
+/-- **Integration by parts for the time primitive.**
+Let $v:\mathbb R\to X$ be Lebesgue integrable into a real Banach space, $T\ge0$, and
 $\varphi:\mathbb R\to\mathbb R$ be smooth with $\varphi(0)=\varphi(T)=0$. Then
 $\int_{(0,T)}\varphi'(t)P_v(t)\,dt=-\int_{(0,T)}\varphi(t)v(t)\,dt$, where $P_v(t)=\int_0^t
 v(s)\,ds$.
@@ -368,7 +377,8 @@ open scoped ContDiff Interval
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
 
-/-- Let $T>0$ and let $f,v:\mathbb R\to X$ into a real Banach space be integrable on $(0,T)$. If
+/-- **Continuous representative under an integrable weak time derivative.**
+Let $T>0$ and let $f,v:\mathbb R\to X$ into a real Banach space be integrable on $(0,T)$. If
 $\int_{(0,T)}\varphi' f=-\int_{(0,T)}\varphi v$ for every smooth compactly supported $\varphi$
 vanishing outside $(0,T)$, then there exists continuous $g:\mathbb R\to X$ agreeing with $f$
 almost everywhere on $(0,T)$ and satisfying $\Vert g(t)-g(s)\Vert\le\int_{(s,t)}\Vert
