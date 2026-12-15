@@ -11,4 +11,4 @@ The type $K$ may be empty and $T$ may be $0$; then every sum is $0$, and so is t
 
 ## Sources
 
-- A. Blum and Y. Mansour, "Learning, Regret Minimization, and Equilibria", Chapter 4 of N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge University Press, 2007, Section 4.2 (paraphrased: it defines this regret for a finite set of memoryless modification rules, probability distributions $p_t$ and losses in $[0, 1]$).
+- A. Blum and Y. Mansour, "Learning, Regret Minimization, and Equilibria", Chapter 4 of N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge University Press, 2007, Section 4.2, pp. 7–8 of the authors' copy (paraphrased: it defines this regret for a finite set of memoryless modification rules, probability distributions $p_t$ and losses in $[0, 1]$).

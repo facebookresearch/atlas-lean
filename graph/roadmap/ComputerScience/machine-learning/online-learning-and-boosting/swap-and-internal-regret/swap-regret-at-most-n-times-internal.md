@@ -19,6 +19,8 @@ Swap regret against $\delta$ decomposes as $\sum_{a} \sum_t p_t(a)(\ell_t(a) - \
 
 ## Proof depends on
 
+- [Regret against modification rules](modification-rule-regret-and-internal-regret.md)
+- [Regret against all maps is swap regret](modification-regret-id-eq-swap-regret.md)
 - [Internal regret as the best single switch](internal-regret-eq-sup.md)
 
 ## Sources
