@@ -554,9 +554,9 @@ section StrictPermutation
 `pn`, and a prefix length `R`, count only the first `R` minima with `p j < pn`. An exact tie
 is not more extreme. This is a deterministic count; no sampling or no-ties hypothesis is needed.
 
-Source: Ongen et al., *Bioinformatics* 32(10) (2016), 1479–1485, §2.3, Eq. (1),
-as verified from the open-access edition (PMC4866519) in the
-[independent maintainer review](https://github.com/facebookresearch/atlas-lean/pull/54569#pullrequestreview-6359012050). -/
+Source: H. Ongen, A. Buil, A. A. Brown et al., *Fast and efficient QTL mapper for thousands
+of molecular phenotypes*, *Bioinformatics* 32(10) (2016), 1479–1485,
+<https://doi.org/10.1093/bioinformatics/btv722>; §2.3, Eq. (1). -/
 noncomputable def strictExtremeCount (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : ℕ :=
   (Finset.univ.filter fun j : Fin R => p j < pn).card
 
@@ -564,9 +564,9 @@ noncomputable def strictExtremeCount (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : �
 `(r + 1) / (R + 1)`, where `r` counts only minima strictly below `pn`. The `+1` is the
 observed-draw correction, not an instruction to count ties. The rule is defined even at `R = 0`.
 
-Source: Ongen et al., *Bioinformatics* 32(10) (2016), 1479–1485, §2.3, Eq. (1),
-as verified from the open-access edition (PMC4866519) in the
-[independent maintainer review](https://github.com/facebookresearch/atlas-lean/pull/54569#pullrequestreview-6359012050). -/
+Source: H. Ongen, A. Buil, A. A. Brown et al., *Fast and efficient QTL mapper for thousands
+of molecular phenotypes*, *Bioinformatics* 32(10) (2016), 1479–1485,
+<https://doi.org/10.1093/bioinformatics/btv722>; §2.3, Eq. (1). -/
 noncomputable def strictDirectPValue (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : ℝ :=
   ((strictExtremeCount p pn R : ℝ) + 1) / ((R : ℝ) + 1)
 
@@ -575,9 +575,9 @@ minima strictly below `pn` reaches the target `B` or whose length is the budget 
 A tie does not advance the count.
 If either `B` or `M` is zero, the stop is at the empty prefix.
 
-Source: Ongen et al., *Bioinformatics* 32(10) (2016), 1479–1485, §2.4, Eq. (2),
-as verified from the open-access edition (PMC4866519) in the
-[independent maintainer review](https://github.com/facebookresearch/atlas-lean/pull/54569#pullrequestreview-6359012050). -/
+Source: H. Ongen, A. Buil, A. A. Brown et al., *Fast and efficient QTL mapper for thousands
+of molecular phenotypes*, *Bioinformatics* 32(10) (2016), 1479–1485,
+<https://doi.org/10.1093/bioinformatics/btv722>; §2.4, Eq. (2). -/
 noncomputable def strictAdaptiveStop (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : ℕ :=
   Nat.find (show ∃ t, B ≤ strictExtremeCount p pn t ∨ t = M from ⟨M, Or.inr rfl⟩)
 
@@ -585,9 +585,9 @@ noncomputable def strictAdaptiveStop (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : 
 `(min(r_t, B) + 1) / (min(t, M) + 1)`, where `r_t` counts strictly smaller minima in the first
 `t` draws. This statistic is defined without any assumption about ties or the sampling law.
 
-Source: Ongen et al., *Bioinformatics* 32(10) (2016), 1479–1485, §2.4, Eq. (2),
-as verified from the open-access edition (PMC4866519) in the
-[independent maintainer review](https://github.com/facebookresearch/atlas-lean/pull/54569#pullrequestreview-6359012050). -/
+Source: H. Ongen, A. Buil, A. A. Brown et al., *Fast and efficient QTL mapper for thousands
+of molecular phenotypes*, *Bioinformatics* 32(10) (2016), 1479–1485,
+<https://doi.org/10.1093/bioinformatics/btv722>; §2.4, Eq. (2). -/
 noncomputable def strictAdaptivePValue (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : ℝ :=
   let t := strictAdaptiveStop p pn B M
   ((min (strictExtremeCount p pn t) B : ℕ) + 1 : ℝ) / ((min t M : ℕ) + 1 : ℝ)
@@ -607,9 +607,9 @@ either `t = M` or `r_t = B`, every `s < t` has `s < M` and `r_s < B`, and the ad
 `(min(r_t, B) + 1) / (min(t, M) + 1)` equals `(r_t + 1) / (t + 1)`. No null-validity or no-ties
 claim is made.
 
-Source: Ongen et al., *Bioinformatics* 32(10) (2016), 1479–1485, §2.3, Eq. (1) and its floor,
-and §2.4, Eq. (2), as verified from the open-access edition (PMC4866519) in the
-[independent maintainer review](https://github.com/facebookresearch/atlas-lean/pull/54569#pullrequestreview-6359012050).
+Source: H. Ongen, A. Buil, A. A. Brown et al., *Fast and efficient QTL mapper for thousands
+of molecular phenotypes*, *Bioinformatics* 32(10) (2016), 1479–1485,
+<https://doi.org/10.1093/bioinformatics/btv722>; §2.3, Eq. (1) and its floor, and §2.4, Eq. (2).
 The bounds `t ≤ M` and `r_t ≤ B`, the stop equality `t = M ∨ r_t = B`, minimality, and the
 simplification of the `min` caps are derived here from the stopping rule. -/
 public theorem strictPermutationPValue_spec (p : ℕ → ℝ) (pn : ℝ) (R B M : ℕ) :
