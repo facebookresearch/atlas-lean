@@ -157,10 +157,11 @@ private theorem noFour {p₀ p₁ l₀ l₁ : K × K × K}
     rw [hd0, zero_mul, sub_eq_zero] at g0; exact g0
   exact Prod.ext h1 (Prod.ext h2 h3)
 
-/-- No three distinct points and three distinct lines form a 6-cycle in the
-Wenger graph: the Vandermonde system in the lines' first coordinates forces
-two of the points to coincide. The lines' first coordinates are distinct
-because any two lines of the cycle share a point. -/
+/-- In the Wenger graph, points `p₀ ≠ p₁` and `p₂` and lines `l₀`, `l₁`, `l₂` with
+`l₀ ≠ l₁` and `l₂ ≠ l₀` cannot have `p₀` and `p₁` adjacent to `l₀`, `p₁` and `p₂` adjacent
+to `l₁`, and `p₂` and `p₀` adjacent to `l₂`: the Vandermonde system in the lines' first
+coordinates forces `p₀ = p₁`. The first coordinate of `l₀` differs from those of `l₁` and
+`l₂` because `l₀` shares a point with each. -/
 private theorem noSix {p₀ p₁ p₂ l₀ l₁ l₂ : K × K × K}
     (hp01 : p₀ ≠ p₁)
     (hl01 : l₀ ≠ l₁) (hl20 : l₂ ≠ l₀)
