@@ -22,8 +22,8 @@ There is no standardness condition on these products. The weight here is exactly
 
 - [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md), for the standard products in the vector-space basis.
 - [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md), for reducing the generating collection by divisibility of its leading monomials.
-- [Dividing the KRS images gives a Gröbner basis](krs-groebner-basis-criterion.md), for Lemma 5.2(a).
-- [The function $\gamma_t$ is invariant under KRS](gamma-t-krs-invariant.md), for Theorem 4.11.
+- [Dividing the KRS images gives a Gröbner basis](krs-groebner-basis-criterion.md)
+- [The function $\gamma_t$ is invariant under KRS](gamma-t-krs-invariant.md)
 
 ## Expansion
 
