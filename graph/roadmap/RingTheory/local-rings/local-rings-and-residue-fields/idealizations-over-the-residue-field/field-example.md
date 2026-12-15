@@ -1,10 +1,10 @@
 # A field idealized by a vector space of dimension at least two
 
-Let $K$ be a field and let $E$ be a $K$-vector space with $\dim_K E\geq2$. Then $K\ltimes E$ is a Gaussian total ring of quotients and is not arithmetical. Here the field acts on $E$ directly; its maximal ideal is zero.
+Take the square-zero extension of a field $K$ by a vector space $E$ of dimension at least two over $K$. In $K\ltimes E$ every regular element is a unit. Gaussianity holds, but arithmeticality fails.
 
 ## Depends on
 
-- [Idealization by a residue-field vector space](construction.md)
+- [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
@@ -24,4 +24,4 @@ The input on the coefficient side is Gaussianity of a field; the dimension bound
 
 ## Sources
 
-- C. Bakkari, S. Kabbaj and N. Mahdou, [*Trivial extensions defined by Prüfer conditions*](https://arxiv.org/pdf/0808.0275v1), J. Pure Appl. Algebra 214 (2010), 53–60, [DOI](https://doi.org/10.1016/j.jpaa.2009.04.011); locators in arXiv:0808.0275v1: §3, Example 3.3, p. 8, for the field base and dimension at least two.
+- C. Bakkari, S. Kabbaj and N. Mahdou, [*Trivial extensions defined by Prüfer conditions*](https://arxiv.org/pdf/0808.0275v2), J. Pure Appl. Algebra 214 (2010), 53–60, [DOI](https://doi.org/10.1016/j.jpaa.2009.04.011); locators in arXiv:0808.0275v2: §3, Example 3.3, p. 7, for the field base and dimension at least two.

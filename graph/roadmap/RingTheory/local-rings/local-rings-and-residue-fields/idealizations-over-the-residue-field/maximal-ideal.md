@@ -8,14 +8,14 @@ Membership in this ideal imposes no restriction on the second coordinate.
 
 ## Depends on
 
-- [Idealization by a residue-field vector space](construction.md)
+- [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Local ring](../local-ring.md)
 - [Residue field of a local ring](../residue-field-local-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on
 
-- [Idealization by a residue-field vector space](construction.md)
+- [Trivial square-zero extension and residue-field idealization](construction.md)
 - [Local ring](../local-ring.md)
 
 ## Expansion
@@ -24,4 +24,4 @@ The required input is the correspondence between maximal ideals of the idealizat
 
 ## Sources
 
-- C. Bakkari, S. Kabbaj and N. Mahdou, [*Trivial extensions defined by Prüfer conditions*](https://arxiv.org/pdf/0808.0275v1), J. Pure Appl. Algebra 214 (2010), 53–60, [DOI](https://doi.org/10.1016/j.jpaa.2009.04.011); locators in arXiv:0808.0275v1: §1, p. 2, description of the maximal ideals of an idealization by an arbitrary module, specialized to a local base; §3, proof of Theorem 3.1(3), p. 7, uses locality of this extension.
+- C. Bakkari, S. Kabbaj and N. Mahdou, [*Trivial extensions defined by Prüfer conditions*](https://arxiv.org/pdf/0808.0275v2), J. Pure Appl. Algebra 214 (2010), 53–60, [DOI](https://doi.org/10.1016/j.jpaa.2009.04.011); locators in arXiv:0808.0275v2: §1, p. 2, description of the maximal ideals of an idealization by an arbitrary module, specialized to a local base; §3, proof of Theorem 3.1(3), p. 6, uses locality of this extension.
