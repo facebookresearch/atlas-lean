@@ -166,7 +166,7 @@ Suppose that `LadderSpec M (lv o) k (p o) (q o)` holds for every $o \in S$; that
 $o, o' \in S$, no vertex with a label under $\ell_o$ has one under $\ell_{o'}$; that for all
 $o, o' \in S$, $\ell_{o'}(p(o))$ and $\ell_{o'}(q(o))$ are `none`; and that
 $(p(o), q(o)) = (p(o'), q(o'))$ implies $o = o'$. Then
-$\operatorname{pm}(M) = \operatorname{pm}(N)$, where $N$ is `ladderFamilyResult M lv k p q S`:
+$\operatorname{per}(M) = \operatorname{per}(N)$, where $N$ is `ladderFamilyResult M lv k p q S`:
 equal to the identity in the rows and columns of the ladder vertices of $S$, with entry
 $(p(o), q(o))$ equal to $M_{p(o) q(o)} + 2^k - 1$ for each $o \in S$, and equal to $M$
 elsewhere. -/

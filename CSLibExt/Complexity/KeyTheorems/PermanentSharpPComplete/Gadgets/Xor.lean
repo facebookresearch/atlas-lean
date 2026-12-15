@@ -55,8 +55,8 @@ theorem pm_xorGadget_updateRow_0_0_3_3 :
   simp [pm_fin_expand, Fin.sum_univ_succ, pm_fin_zero, xorGadget, Fin.succ, Matrix.updateRow_apply]
 
 /-- **Splitting a row.** If row $r$ of a square matrix $A$ equals $x + y$, then
-$\operatorname{pm}(A) =
-\operatorname{pm}(A[r \leftarrow x]) + \operatorname{pm}(A[r \leftarrow y])$, where
+$\operatorname{per}(A) =
+\operatorname{per}(A[r \leftarrow x]) + \operatorname{per}(A[r \leftarrow y])$, where
 $A[r \leftarrow z]$ is $A$ with row $r$ replaced by $z$. -/
 theorem pm_split_row (A : Matrix ι ι R) (r : ι) (x y : ι → R) (h : A r = x + y) :
     pm A = pm (A.updateRow r x) + pm (A.updateRow r y) := by
@@ -529,8 +529,8 @@ $v \to g(3)$ and $g(0) \to v'$, all of weight one, with $u \ne v$, $u' \ne v'$ a
 $M_{uu'} = M_{vv'} = 0$. Let $R$ be `xorRest M g`, the matrix equal to the identity in the rows
 and columns of $g(0), \dots, g(3)$ and to $M$ elsewhere, and let $R[r \leftarrow e_t]$ be $R$
 with row $r$ replaced by the unit row at $t$. Then
-$\operatorname{pm}(M) = 2 \operatorname{pm}(R[u \leftarrow e_{u'}]) +
-2 \operatorname{pm}(R[v \leftarrow e_{v'}])$. -/
+$\operatorname{per}(M) = 2 \operatorname{per}(R[u \leftarrow e_{u'}]) +
+2 \operatorname{per}(R[v \leftarrow e_{v'}])$. -/
 theorem pm_xor (h : XorSpec M g u v u' v') :
     pm M = 2 * pm ((xorRest M g).updateRow u (Pi.single u' 1)) +
       2 * pm ((xorRest M g).updateRow v (Pi.single v' 1)) := by

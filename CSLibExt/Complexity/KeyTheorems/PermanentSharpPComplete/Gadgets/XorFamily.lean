@@ -323,7 +323,7 @@ end Lemmas
 $o, o' \in S$: $u(o) \ne v(o')$; and if $o \ne o'$, then $g(o)(a) \ne g(o')(b)$ for all $a, b$,
 no vertex $g(o)(a)$ is one of $u(o'), v(o'), u'(o'), v'(o')$, $u(o) \ne u(o')$ and
 $v(o) \ne v(o')$. Then
-$\operatorname{pm}(M) = 2^{|S|} \sum_{T \subseteq S} \operatorname{pm}(R_T)$, where $R_T$ is
+$\operatorname{per}(M) = 2^{|S|} \sum_{T \subseteq S} \operatorname{per}(R_T)$, where $R_T$ is
 `xorFamilyRest M g u v u' v' S T`: the matrix equal to the identity in the rows and columns of
 the gadget vertices of $S$, with row $u(o)$ the unit row at $u'(o)$ for $o \in T$, row $v(o)$
 the unit row at $v'(o)$ for $o \in S \setminus T$, and equal to $M$ elsewhere. -/

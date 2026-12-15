@@ -58,14 +58,31 @@ theorem div_mod_eq_of_mod_eq {a s X W : ℕ} (h : a % 2 ^ (2 * X + W) = (4 ^ X *
     Nat.mod_eq_of_lt hs] at key
   exact key
 
-/-- **`#P`-completeness from a parsimonious reduction and a one-query encoding.** Let $f$ be in
-$\#P$. Suppose that every $g \in \#P$ has a polynomial-time map sending $x$ to the encoding of a
-nonempty dense CNF formula $\varphi_x$ whose clauses all have one common length $V$ and with
-$\mathrm{satCount}\ V\ \varphi_x = g(x)$; that $E$ is a polynomial-time map with
-$f(E(\mathrm{enc}\,\varphi)) \equiv 4^{X} \cdot \mathrm{satCount}\ V\ \varphi \pmod{2^{2X + V + 1}}$
-for every such $\varphi$, where $X$ is its number of literal slots; and that there are
-polynomial-time maps `stats`, `ans` and `slice` with the stated behaviour. Then $f$ is
-$\#P$-complete. -/
+/-- **`#P`-completeness from a parsimonious reduction and a one-query encoding.** Let $f$ be a
+function from bitstrings to natural numbers in $\#P$. For a dense CNF formula $\varphi$ write
+$\mathrm{enc}\,\varphi$ for its dense encoding, $X_\varphi$ for its number of literal slots, and
+$1^n$ for $n$ copies of the bit true. Suppose that:
+* every $g \in \#P$ has a polynomial-time map sending each bitstring $x$ to
+  $\mathrm{enc}\,\varphi_x$ for a nonempty dense CNF formula $\varphi_x$ whose clauses all have
+  one common length $V$ and with $\mathrm{satCount}\ V\ \varphi_x = g(x)$;
+* $E$ is a polynomial-time map on bitstrings such that, for every nonempty dense CNF formula
+  $\varphi$ whose clauses all have length $V$,
+  $f(E(\mathrm{enc}\,\varphi)) \equiv 4^{X_\varphi} \cdot \mathrm{satCount}\ V\ \varphi
+  \pmod{2^{2 X_\varphi + V + 1}}$;
+* $\mathrm{stats}$ is a polynomial-time map on bitstrings with
+  $\mathrm{stats}(\mathrm{enc}\,\varphi) = 1^{2 X_\varphi}\, 0\, 1^{V + 1}$ for every such
+  $\varphi$;
+* $\mathrm{firstAns}$ sends lists of pairs of a bitstring and a natural number to natural
+  numbers, with $\mathrm{firstAns}([(q, a)]) = a$ for all $q, a$, and the map
+  $(x, h) \mapsto (x, \mathrm{bin}(\mathrm{firstAns}(h)))$ is polynomial-time, where
+  $\mathrm{bin}$ is the binary encoding of natural numbers;
+* the first projection from pairs of a bitstring and such a list to bitstrings is
+  polynomial-time;
+* $\mathrm{slice}$ is a polynomial-time map from pairs of bitstrings to natural numbers with
+  $\mathrm{slice}(1^{2X}\, 0\, 1^{W}, \mathrm{bin}(a)) = \lfloor a / 4^X \rfloor \bmod 2^W$ for all
+  $X, W, a \in \mathbb{N}$.
+
+Then $f$ is $\#P$-complete. -/
 theorem sharpPComplete_of_parts (f : List Bool → ℕ) (hf : f ∈ SharpP)
     (hred : ∀ g ∈ SharpP, ∃ red : List Bool → List Bool, IsPolyTime red ∧ ∀ x, ∃ (φ : CNF) (V : ℕ),
       red x = encodeCNF φ ∧ φ ≠ [] ∧ (∀ c ∈ φ, c.length = V) ∧ satCount V φ = g x)

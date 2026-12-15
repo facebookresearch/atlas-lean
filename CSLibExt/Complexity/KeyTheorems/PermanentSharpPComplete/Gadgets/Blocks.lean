@@ -37,7 +37,7 @@ theorem pm_submatrix_subtype_eq_of_injective {α : Type*} [Fintype α] [Decidabl
 /-- **Block-diagonal matrices, over a finite set of fibres.** Let $\beta : \iota \to B$ and let
 $M$ be a square matrix indexed by $\iota$ with $M_{xy} = 0$ whenever $\beta(x) \ne \beta(y)$.
 Then for every finite set $S \subseteq B$, the permanent of the principal submatrix of $M$ on
-$\{x \mid \beta(x) \in S\}$ is $\prod_{b \in S} \operatorname{pm}(M_b)$, where $M_b$ is the
+$\{x \mid \beta(x) \in S\}$ is $\prod_{b \in S} \operatorname{per}(M_b)$, where $M_b$ is the
 principal submatrix of $M$ on $\{x \mid \beta(x) = b\}$. -/
 theorem pm_submatrix_fibers_finset {B : Type*} [DecidableEq B] (β : ι → B)
     (M : Matrix ι ι R) (h : ∀ x y, β x ≠ β y → M x y = 0) (S : Finset B) :
@@ -74,7 +74,7 @@ theorem pm_submatrix_fibers_finset {B : Type*} [DecidableEq B] (β : ι → B)
 
 /-- **Block-diagonal matrices.** Let $B$ be a finite type, $\beta : \iota \to B$, and $M$ a square
 matrix indexed by $\iota$ with $M_{xy} = 0$ whenever $\beta(x) \ne \beta(y)$. Then
-$\operatorname{pm}(M) = \prod_{b \in B} \operatorname{pm}(M_b)$, where $M_b$ is the principal
+$\operatorname{per}(M) = \prod_{b \in B} \operatorname{per}(M_b)$, where $M_b$ is the principal
 submatrix of $M$ on $\{x \mid \beta(x) = b\}$. -/
 theorem pm_eq_prod_fibers {B : Type*} [Fintype B] [DecidableEq B] (β : ι → B)
     (M : Matrix ι ι R) (h : ∀ x y, β x ≠ β y → M x y = 0) :

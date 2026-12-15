@@ -303,7 +303,7 @@ theorem LadderSpec.finish (h : LadderSpec M lv k p q) :
     · rw [ite_eq_right hxp, ite_eq_right (fun e => hxp e.1)]
 
 /-- **The ladder lemma.** If the matrix $M$, the labelling $\ell$, the length $k$ and the vertices
-$p, q$ satisfy `LadderSpec`, then $\operatorname{pm}(M) = \operatorname{pm}(N)$, where $N$ is
+$p, q$ satisfy `LadderSpec`, then $\operatorname{per}(M) = \operatorname{per}(N)$, where $N$ is
 the matrix `ladderResult` of the same data: equal to the identity in the rows and columns of the
 labelled (ladder) vertices, with entry $(p, q)$ equal to $M_{pq} + 2^k - 1$, and equal to $M$
 elsewhere. -/

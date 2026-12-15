@@ -47,15 +47,26 @@ theorem pm_gridMat_zmod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ �
   rw [show (4 : ZMod (2 ^ k)) = 2 * 2 by norm_num, mul_pow]
   ring
 
-/-- **Valiant's reduction.** Let $\varphi$ be a nonempty dense CNF formula whose clauses all have
-length $V$, let $k$ be a natural number, and let $N$ = `valiantRule.size φ.length V k`
-$= (|\varphi| + 1)(V + 1)(9 + 4k)$. Let $A$ be the $N \times N$ zero-one matrix whose entry
-$(i, j)$ is $1$ when `valiantRule.entry φ φ.length V k i j` holds and $0$ otherwise. Then the
-permanent of $A$, the natural number $\sum_\sigma \prod_{i < N} A_{i, \sigma(i)}$ over the
-permutations $\sigma$ of $\{0, \dots, N - 1\}$, is congruent modulo $2^k$ to $4^n \cdot c$,
-where $n$ = `numLits φ` is the number of slots of $\varphi$ that hold a literal and
-$c$ = `satCount V φ` is the number of assignments of $x_0, \dots, x_{V - 1}$ that satisfy every
-clause of $\varphi$. -/
+/-- **The permanent of the gadget grid counts satisfying assignments.** Let $\varphi$ be a nonempty
+dense CNF formula whose clauses all have length $V$, let $k$ be a natural number, and let $N$ =
+`valiantRule.size φ.length V k` $= (|\varphi| + 1)(V + 1)(9 + 4k)$. Let $A$ be the $N \times N$
+zero-one matrix whose entry $(i, j)$ is $1$ when `valiantRule.entry φ φ.length V k i j` holds and
+$0$ otherwise. Then the permanent of $A$, the natural number
+$\sum_\sigma \prod_{i < N} A_{i, \sigma(i)}$ over the permutations $\sigma$ of
+$\{0, \dots, N - 1\}$, is congruent modulo $2^k$ to $4^n \cdot c$, where $n$ = `numLits φ` is
+the number of slots of $\varphi$ that hold a literal and $c$ = `satCount V φ` is the number of
+assignments of $x_0, \dots, x_{V - 1}$ that satisfy every clause of $\varphi$.
+
+The statement adapts Valiant's Lemma 3.1, which builds from a formula $F$ an integer matrix
+$f(F)$ with $\operatorname{per} f(F) = 4^{t(F)} s(F)$, $s(F)$ the number of satisfying
+assignments of $F$, from variable, clause and exclusive-or gadgets. Derived here: the grid layout
+of the gadgets; a four-vertex exclusive-or gadget, which contributes a factor $2$ per literal
+slot; an all-ones $2 \times 2$ block per literal slot, which contributes another factor $2$; and
+the replacement of every weight $-1$ by a chain of $0$-$1$ gadgets of weight $2^k - 1$, which
+makes the matrix a $0$-$1$ matrix and the identity one modulo $2^k$.
+
+Source: L. G. Valiant, "The complexity of computing the permanent", Theoretical Computer Science
+8 (1979), 189-201, Lemma 3.1. -/
 theorem valiantRule_entrySum_mod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ φ, c.length = V)
     (k : ℕ) :
     (∑ σ : Equiv.Perm (Fin (valiantRule.size φ.length V k)),
