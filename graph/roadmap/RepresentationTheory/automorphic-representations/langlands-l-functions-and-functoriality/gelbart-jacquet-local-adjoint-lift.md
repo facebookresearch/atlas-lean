@@ -1,6 +1,6 @@
 # Local adjoint lift and its defining factors
 
-Let $F$ be a local field, let $\psi:F\to\mathbb{C}^\times$ be a nontrivial additive character, and let $\sigma$ be an irreducible admissible representation of $\mathrm{GL}_2(F)$. For any representation $\rho$, write $\widetilde{\rho}$ for its contragredient. Let $\chi:F^\times\to\mathbb{C}^\times$ be a quasicharacter. Write $L(s,\rho)$ and $\varepsilon(s,\rho;\psi)$ for local standard factors, and $L(s,\rho_1\times\rho_2)$ and $\varepsilon(s,\rho_1\times\rho_2;\psi)$ for local Rankin–Selberg factors. Set
+Let $F$ be a local field, let $\psi:F\to\mathbb{C}^\times$ be a nontrivial additive character, and let $\sigma$ be an irreducible admissible representation of $\mathrm{GL}_2(F)$. For any representation $\rho$, write $\widetilde{\rho}$ for its contragredient. Let $\chi:F^\times\to\mathbb{C}^\times$ be a quasicharacter. Write $L(s,\rho)$ and $\varepsilon(s,\rho;\psi)$ for local standard factors, and $L(s,\rho_1\times\rho_2)$ and $\varepsilon(s,\rho_1\times\rho_2;\psi)$ for [local Rankin–Selberg factors](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md). Set
 
 $$
 L_2(s,\sigma,\chi)
@@ -23,7 +23,7 @@ $$
 
 ## Depends on
 
-None.
+- [L- and epsilon-factors of pairs](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md)
 
 ## Proof depends on
 
