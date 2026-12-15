@@ -10,7 +10,7 @@ Rigorous replica-to-proof machinery for mean-field spin glasses complementing th
 - [Convex derivative stability under pointwise errors](convex-derivative-stability-bound.md)
 - [Uniform self-averaging for Gaussian sphere tilts](uniform-self-averaging-for-gaussian-sphere-tilts.md)
 - [Uniform approximate Ghirlanda–Guerra identities for Gaussian sphere tilts](uniform-approximate-ghirlanda-guerra-identities-for-sphere-tilts.md)
-- [Negative-overlap star bound for product measures on a Hilbert ball](negative-overlap-star-bound-for-hilbert-ball-measures.md)
+- [Negative-overlap star bound for product measures on a Euclidean sphere](negative-overlap-star-bound-for-sphere-measures.md)
 - [Uniform random-perturbation positivity principle](uniform-random-perturbation-positivity-principle.md)
 - [Deterministic bounded perturbation positivity principle](deterministic-bounded-perturbation-positivity.md)
 - [Positivity of Ghirlanda–Guerra overlap arrays](positivity-of-ghirlanda-guerra-overlap-arrays.md)

@@ -16,7 +16,7 @@ g_v(z)=v\sum_{p\ge1}2^{-p}x_pg_p(z),
 d\nu_{g_v}(z)=\frac{e^{g_v(z)}\,d\nu(z)}{\int e^{g_v(w)}\,d\nu(w)}.
 $$
 
-Write $\langle\cdot\rangle$ for expectation over independent replicas $z^1,z^2,\ldots$ from $\nu_{g_v}$, and write $\mathbb E_g$ and $\mathbb E_x$ for expectation over the Gaussian coefficients and over $(x_p)$, respectively.
+Assume that the denominator is finite. Write $\langle\cdot\rangle$ for expectation over independent replicas $z^1,z^2,\ldots$ from $\nu_{g_v}$, and write $\mathbb E_g$ and $\mathbb E_x$ for expectation over the Gaussian coefficients and over $(x_p)$, respectively.
 
 ## Depends on
 

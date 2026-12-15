@@ -19,7 +19,7 @@ $$
 ## Proof depends on
 
 - [Uniform approximate Ghirlanda–Guerra identities for Gaussian sphere tilts](uniform-approximate-ghirlanda-guerra-identities-for-sphere-tilts.md): approximate replica-overlap identities with an error vanishing in $L^1(dx)$
-- [Negative-overlap star bound for product measures on a Hilbert ball](negative-overlap-star-bound-for-hilbert-ball-measures.md): universal upper bound on simultaneous negative overlaps
+- [Negative-overlap star bound for product measures on a Euclidean sphere](negative-overlap-star-bound-for-sphere-measures.md): universal upper bound on simultaneous negative overlaps
 
 ## Proof
 
@@ -38,6 +38,12 @@ $$
 
 The product-measure bound makes the left-hand side $O_\varepsilon((\log n)/n)$ uniformly in the tilted measure. Integrating over $x$, then sending $v\to\infty$ for fixed $n$, $n\to\infty$, and finally the source's truncation threshold $a_0\to0$, gives $\mathbb E_x a(x)\to0$ and hence the stated choice of $v$.
 
+## Remarks
+
+The source's claims beyond the statement above. For mixed $p$-spin models with a vanishing generic perturbation, negative overlaps become asymptotically negligible under the averaged Gibbs measure, restricting every limiting Parisi overlap distribution $\mu$ to $[0,1]$ (Talagrand, 2011, §12.3, Theorem 12.3.1).
+
 ## Sources
+
+- M. Talagrand, *Mean Field Models for Spin Glasses, Volume II: Advanced Replica-Symmetry and Low Temperature*, Springer, 2011, §12.3, Theorem 12.3.1, [doi:10.1007/978-3-642-22253-5](https://doi.org/10.1007/978-3-642-22253-5).
 
 - D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, Theorem 1 and proof, equations (9)–(11), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).

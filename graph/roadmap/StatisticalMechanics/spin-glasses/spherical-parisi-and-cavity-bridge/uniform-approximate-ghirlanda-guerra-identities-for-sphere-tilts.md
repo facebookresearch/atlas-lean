@@ -22,13 +22,16 @@ Gaussian integration by parts reduces the identity first to monomials $\psi(q)=q
 ## Depends on
 
 - [Generic Gaussian tilt of a sphere measure](generic-gaussian-tilt-of-sphere-measures.md): the Gaussian processes and tilted replica measure
-- [Ghirlanda–Guerra overlap identities](../interpolation-and-cavity-methods/ghirlanda-guerra-identities.md): the exact limiting identity approximated here
 
 ## Proof depends on
 
 - [Uniform self-averaging for Gaussian sphere tilts](uniform-self-averaging-for-gaussian-sphere-tilts.md): the dimension- and measure-uniform covariance error estimate
 - [Gaussian integration by parts and spin-glass interpolation derivative](../interpolation-and-cavity-methods/gaussian-integration-by-parts-and-sk-interpolation.md): Gaussian integration by parts for each $p$-spin process $g_p$
 - [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): uniform polynomial approximation of continuous functions on $[-1,1]$
+
+## Background
+
+- [Ghirlanda–Guerra overlap identities](../interpolation-and-cavity-methods/ghirlanda-guerra-identities.md): the exact limiting identity approximated here
 
 ## Sources
 

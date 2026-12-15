@@ -23,20 +23,7 @@ $$
 ## Proof depends on
 
 - [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](dovbysh-sudakov-overlap-representation.md): conditional i.i.d. Hilbert-ball representation of off-diagonal overlaps
-- [Negative-overlap star bound for product measures on a Hilbert ball](negative-overlap-star-bound-for-hilbert-ball-measures.md): dimension-free upper bound on a negative-overlap star
-
-## Proof
-
-Fix $\varepsilon>0$ and put $a=\mathbb P(R_{1,2}\le-\varepsilon)$. The exact Ghirlanda–Guerra identity applied inductively to the negative-overlap star event gives
-
-$$
-\mathbb P\bigl(R_{1,\ell}\le-\varepsilon\text{ for }2\le\ell\le n\bigr)
-=a\prod_{\ell=2}^{n-1}\frac{\ell-1+a}{\ell}.
-$$
-
-If $a>0$, this is asymptotic to a positive constant times $n^{a-1}$. On the other hand, conditionally on the Dovbysh–Sudakov directing measure, the replicas are independent points of a Hilbert unit ball. The negative-overlap star bound makes the same probability $O_\varepsilon((\log n)/n)$, contradicting $n^a/\log n\to\infty$. Thus $a=0$. Taking a countable union over positive rational $\varepsilon$ and replica pairs proves the theorem.
 
 ## Sources
 
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.16, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
-- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, proof of Theorem 1, equations (9)–(11), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).

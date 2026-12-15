@@ -2,7 +2,7 @@
 
 For any distribution over probability measures on a Euclidean unit sphere, one deterministic perturbation with size $O(\sqrt N)$ makes negative overlaps rare on average over that distribution.
 
-For a probability measure $\nu$ on $S^{N-1}$ and a measurable $g:S^{N-1}\to\mathbb R$, write
+For a probability measure $\nu$ on $S^{N-1}$ and a measurable $g:S^{N-1}\to\mathbb R$ for which the denominator below is finite, write
 
 $$
 d\nu_g(z)=\frac{e^{g(z)}\,d\nu(z)}{\int e^{g(w)}\,d\nu(w)}.

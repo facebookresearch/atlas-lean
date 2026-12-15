@@ -20,6 +20,7 @@ $$
 ## Proof depends on
 
 - [Convex derivative stability under pointwise errors](convex-derivative-stability-bound.md): comparison of derivatives of the random and averaged log-partition functions
+- [Gaussian integration by parts and spin-glass interpolation derivative](../interpolation-and-cavity-methods/gaussian-integration-by-parts-and-sk-interpolation.md): the derivative identity for the averaged log-partition function
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): uniform control of the random log-partition function around its expectation
 
 ## Sources
