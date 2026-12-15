@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The thermal fermion cylinder kernel
 
-The prescribed plane fermion kernel pulled back by the exponential coordinate map.
+The positive plane fermion kernel pulled back by the exponential coordinate map.
 
 ## i. Overview
 
@@ -31,7 +31,7 @@ The Euclidean cylinder has imaginary-time period `β > 0`, with velocity, ħ and
 equal to one. Its coordinate map is `f(z) = exp(2πz/β)`. The chosen half-Jacobian is
 `√(2π/β) exp(πz/β)`, rather than a pointwise principal square root of `f'(z)`.
 Pull back the positive plane fermion contraction by these two half-Jacobians.
-The results identify the actual coordinate derivative, hyperbolic kernel,
+The results identify the coordinate derivative, hyperbolic kernel,
 imaginary-time antiperiodicity and analytic limits.
 
 This is an explicit analytic-kernel model. A thermal trace, full KMS state and
@@ -42,17 +42,17 @@ vacuum model; this module's claim concerns the fermion kernel.
 
 ## ii. Key results
 
-* The half-Jacobian squares to the actual complex derivative of the coordinate map.
+* For `β > 0`, the half-Jacobian squares to the complex derivative of the coordinate map.
 * The pulled-back kernel is `a / (2 sinh(a(z-w)/2))`, where `a = 2π/β`, and changes
   sign after one imaginary-time period.
 * At fixed separated complex points, the kernel tends to `1/(z-w)` as `β → ∞`.
-* The actual equal-time kernel is positive at positive separation. Reweighting it
+* For `β > 0`, the equal-time kernel is positive at positive separation. Reweighting it
   by `exp(πx/β)` gives the long-distance limit `2π/β`.
 
 ## iii. Table of contents
 
-* A. The specified cylinder map and fermion kernel.
-* B. The actual Jacobian and fermion boundary condition.
+* A. The cylinder map and fermion kernel.
+* B. The Jacobian and fermion boundary condition.
 * C. The complex zero-temperature limit.
 * D. The equal-time kernel and its long-distance decay.
 
@@ -61,6 +61,9 @@ vacuum model; this module's claim concerns the fermion kernel.
 * [P. Ginsparg, *Applied Conformal Field Theory*
   (§3.2, p. 30; §7.1, (7.1)–(7.3), p. 81)][ginsparg1988appliedcft]. His negative
   plane kernel becomes the positive kernel used here under `χ = iψ`.
+  The source's cylinder has circumference `2π`. This module derives the rescaling
+  to circumference `β`, the exponential half-weight branch, the hyperbolic form
+  and both analytic limits from that contraction and transformation law.
 
 Related work credits the LeanVOA project of Fedor K. Popov and Leonardo Rastelli,
 including the free-fermion CAR/locality development in `VOA/Examples/FreeFermion.lean`
@@ -74,7 +77,7 @@ namespace ConformalFieldTheory.ThermalFermion
 open Filter
 open scoped Topology
 
-/-! ## A. The specified cylinder map and fermion kernel -/
+/-! ## A. The cylinder map and fermion kernel -/
 
 /-- The inverse length scale for a thermal cylinder of circumference `β`. -/
 noncomputable def thermalScale (β : ℝ) : ℝ := 2 * Real.pi / β
@@ -83,25 +86,28 @@ noncomputable def thermalScale (β : ℝ) : ℝ := 2 * Real.pi / β
 noncomputable def cylinderCoordinate (β : ℝ) (z : ℂ) : ℂ :=
   Complex.exp ((thermalScale β : ℂ) * z)
 
-/-- The continuous half-weight factor specified by the primary-field pullback. -/
+/-- The half-weight factor `√(2π/β) · exp(πz/β)`. For `β > 0`, it is a continuous
+square root of the derivative of `cylinderCoordinate β`. For `β ≤ 0`, it is zero. -/
 noncomputable def halfJacobian (β : ℝ) (z : ℂ) : ℂ :=
   (Real.sqrt (thermalScale β) : ℂ) * Complex.exp ((thermalScale β : ℂ) * z / 2)
 
-/-- The prescribed plane fermion contraction pulled back by the two half-Jacobians. -/
+/-- The positive plane contraction `1/(f(z) - f(w))`, multiplied by
+`halfJacobian β z * halfJacobian β w`, where `f = cylinderCoordinate β`.
+The sign convention is Ginsparg's `ψψ = -1/(z-w)` converted by `χ = iψ`. -/
 noncomputable def thermalContraction (β : ℝ) (z w : ℂ) : ℂ :=
   halfJacobian β z * halfJacobian β w *
     (cylinderCoordinate β z - cylinderCoordinate β w)⁻¹
 
-/-- The real part of the actual equal-time cylinder kernel at separation `x`. -/
+/-- The real part of the cylinder kernel `thermalContraction β x 0` at separation `x`. -/
 noncomputable def equalTimeContraction (β x : ℝ) : ℝ :=
   (thermalContraction β (x : ℂ) 0).re
 
-/-! ## B. The actual Jacobian and fermion boundary condition -/
+/-! ## B. The Jacobian and fermion boundary condition -/
 
 private lemma thermalScale_pos {β : ℝ} (hβ : 0 < β) : 0 < thermalScale β :=
   div_pos (mul_pos (by norm_num) Real.pi_pos) hβ
 
-/-- The actual complex derivative of the specified exponential coordinate map. -/
+/-- The exponential map has complex derivative `(2π/β) · cylinderCoordinate β z`. -/
 lemma hasDerivAt_cylinderCoordinate (β : ℝ) (z : ℂ) :
     HasDerivAt (cylinderCoordinate β) ((thermalScale β : ℂ) * cylinderCoordinate β z) z := by
   have h := ((hasDerivAt_id z).const_mul (thermalScale β : ℂ)).cexp
@@ -110,16 +116,19 @@ lemma hasDerivAt_cylinderCoordinate (β : ℝ) (z : ℂ) :
   dsimp [cylinderCoordinate, id]
   ring
 
-/-- The coordinate `deriv` is determined by the actual derivative theorem. -/
+/-- The derivative satisfies `deriv (cylinderCoordinate β) z = (2π/β) · cylinderCoordinate β z`.
+-/
 lemma deriv_cylinderCoordinate (β : ℝ) (z : ℂ) :
     deriv (cylinderCoordinate β) z = (thermalScale β : ℂ) * cylinderCoordinate β z :=
   (hasDerivAt_cylinderCoordinate β z).deriv
 
-/-- The prescribed half-weight factor squares to the actual coordinate derivative.
+/-- For `β > 0`, the half-weight factor squares to the complex coordinate derivative.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory*
-(§7.1, (7.1), p. 81)][ginsparg1988appliedcft]. -/
-theorem halfJacobian_sq {β : ℝ} (hβ : 0 < β) (z : ℂ) :
+Source: the primary-field transformation at circumference `2π` is given in
+[P. Ginsparg, *Applied Conformal Field Theory*
+(§7.1, (7.1), p. 81)][ginsparg1988appliedcft]. The rescaling to circumference `β`,
+the exponential half-weight branch and its square identity are derived here. -/
+lemma halfJacobian_sq {β : ℝ} (hβ : 0 < β) (z : ℂ) :
     halfJacobian β z ^ 2 = deriv (cylinderCoordinate β) z := by
   rw [deriv_cylinderCoordinate]
   dsimp [halfJacobian, cylinderCoordinate]
@@ -134,14 +143,14 @@ private lemma thermalScale_mul_period {β : ℝ} (hβ : β ≠ 0) :
   push_cast
   field_simp [hβ]
 
-/-- The coordinate map has the imaginary-time period of the cylinder. -/
+/-- For `β ≠ 0`, the coordinate map is unchanged by `z ↦ z + iβ`. -/
 lemma cylinderCoordinate_periodic {β : ℝ} (hβ : β ≠ 0) (z : ℂ) :
     cylinderCoordinate β (z + β * Complex.I) = cylinderCoordinate β z := by
   have hperiod := thermalScale_mul_period hβ
   dsimp [cylinderCoordinate]
   rw [mul_add, ← mul_assoc, hperiod, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
 
-/-- A fermion half-Jacobian changes sign after one imaginary-time period. -/
+/-- For `β ≠ 0`, the chosen half-Jacobian changes sign under `z ↦ z + iβ`. -/
 lemma halfJacobian_antiperiodic {β : ℝ} (hβ : β ≠ 0) (z : ℂ) :
     halfJacobian β (z + β * Complex.I) = -halfJacobian β z := by
   have hperiod := thermalScale_mul_period hβ
@@ -153,10 +162,13 @@ lemma halfJacobian_antiperiodic {β : ℝ} (hβ : β ≠ 0) (z : ℂ) :
   rw [hsplit, Complex.exp_add, Complex.exp_pi_mul_I]
   ring
 
-/-- The pulled-back fermion kernel is antiperiodic in the first imaginary-time coordinate.
+/-- For `β ≠ 0`, the pulled-back fermion kernel changes sign under `z ↦ z + iβ`
+in its first coordinate, with `w` fixed.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory*
-(§7.1, (7.1)–(7.3), p. 81)][ginsparg1988appliedcft]. -/
+Source: the primary-field transformation and half-integer-spin boundary condition
+at circumference `2π` are given in [P. Ginsparg, *Applied Conformal Field Theory*
+(§7.1, (7.1)–(7.3), p. 81)][ginsparg1988appliedcft]. The rescaling to circumference
+`β` and the antiperiodicity of this module's exponential half-weight branch are derived here. -/
 theorem thermalContraction_antiperiodic {β : ℝ} (hβ : β ≠ 0) (z w : ℂ) :
     thermalContraction β (z + β * Complex.I) w = -thermalContraction β z w := by
   rw [thermalContraction, cylinderCoordinate_periodic hβ, halfJacobian_antiperiodic hβ]
@@ -183,13 +195,17 @@ private lemma halfJacobian_mul {β : ℝ} (hβ : 0 < β) (z w : ℂ) :
         (Real.sqrt (thermalScale β) : ℂ) ^ 2 := by ring
     _ = _ := by rw [← Complex.ofReal_pow, Real.sq_sqrt (thermalScale_pos hβ).le]
 
-/-- The pulled-back plane kernel is the thermal hyperbolic fermion kernel.
+/-- For `β > 0`, the pulled-back positive plane kernel equals
+`a / (2 sinh(a(z - w)/2))`, where `a = 2π/β`. The positive sign is Ginsparg's
+`ψψ = -1/(z-w)` converted by `χ = iψ`.
 
 The identity also respects the totalized value at poles; physical separated-point
 correlators use noncoincident images.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory*
-(§3.2, p. 30; §7.1, (7.1), p. 81)][ginsparg1988appliedcft]. -/
+Source: the negative plane contraction and the primary-field transformation at
+circumference `2π` are given in [P. Ginsparg, *Applied Conformal Field Theory*
+(§3.2, p. 30; §7.1, (7.1), p. 81)][ginsparg1988appliedcft]. The conversion by
+`χ = iψ`, the rescaling to circumference `β` and the hyperbolic form are derived here. -/
 theorem thermalContraction_eq_sinh {β : ℝ} (hβ : 0 < β) (z w : ℂ) :
     thermalContraction β z w = (thermalScale β : ℂ) /
       (2 * Complex.sinh ((thermalScale β : ℂ) * (z - w) / 2)) := by
@@ -201,7 +217,8 @@ theorem thermalContraction_eq_sinh {β : ℝ} (hβ : 0 < β) (z w : ℂ) :
   rw [thermalContraction, hnum, coordinate_difference, ← div_eq_mul_inv]
   exact mul_div_mul_left _ _ hc
 
-/-- The actual pulled-back kernel in exponential form, useful for its analytic limits. -/
+/-- For `β > 0`, the pulled-back kernel equals
+`a · exp(a(z + w)/2) / (exp(az) - exp(aw))`, where `a = 2π/β`. -/
 lemma thermalContraction_eq_exp {β : ℝ} (hβ : 0 < β) (z w : ℂ) :
     thermalContraction β z w = (thermalScale β : ℂ) *
       Complex.exp ((thermalScale β : ℂ) * (z + w) / 2) /
@@ -231,13 +248,15 @@ private lemma hasDerivAt_exp_difference (z w : ℂ) :
   refine h.congr_deriv ?_
   simp only [id_eq, zero_mul, Complex.exp_zero, one_mul]
 
-/-- The actual thermal fermion kernel tends to the plane kernel as temperature vanishes.
+/-- At fixed complex points `z ≠ w`, the thermal kernel tends to the positive plane
+kernel `1/(z-w)` as `β → ∞`.
 
-The result holds at arbitrary fixed separated complex points. The normalized coordinate
-difference tends to `z-w` by its actual derivative at scale zero.
+The normalized coordinate difference tends to `z-w` by its derivative at scale zero.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory*
-(§3.2, p. 30; §7.1, (7.1), p. 81)][ginsparg1988appliedcft]. -/
+Source: the negative plane contraction and the primary-field transformation at
+circumference `2π` are given in [P. Ginsparg, *Applied Conformal Field Theory*
+(§3.2, p. 30; §7.1, (7.1), p. 81)][ginsparg1988appliedcft]. The conversion by
+`χ = iψ`, the rescaling to circumference `β` and this limit are derived here. -/
 theorem thermalContraction_zero_temperature {z w : ℂ} (hzw : z ≠ w) :
     Tendsto (fun β : ℝ => thermalContraction β z w) atTop (𝓝 ((z - w)⁻¹)) := by
   have ha : Tendsto (fun β : ℝ => (thermalScale β : ℂ)) atTop (𝓝 0) := by
@@ -273,7 +292,8 @@ theorem thermalContraction_zero_temperature {z w : ℂ} (hzw : z ≠ w) :
 
 /-! ## D. The equal-time kernel and its long-distance decay -/
 
-/-- The real equal-time kernel follows from the actual complex pullback. -/
+/-- For `β > 0`, the real equal-time kernel equals
+`a · exp(ax/2) / (exp(ax) - 1)`, where `a = 2π/β`. -/
 lemma equalTimeContraction_eq_exp {β : ℝ} (hβ : 0 < β) (x : ℝ) :
     equalTimeContraction β x = thermalScale β * Real.exp (thermalScale β * x / 2) /
       (Real.exp (thermalScale β * x) - 1) := by
@@ -287,7 +307,7 @@ lemma equalTimeContraction_eq_exp {β : ℝ} (hβ : 0 < β) (x : ℝ) :
   rw [hc]
   rfl
 
-/-- The prescribed equal-time fermion contraction is positive at positive separation. -/
+/-- For `β > 0` and real separation `x > 0`, the equal-time fermion kernel is positive. -/
 lemma equalTimeContraction_pos {β x : ℝ} (hβ : 0 < β) (hx : 0 < x) :
     0 < equalTimeContraction β x := by
   rw [equalTimeContraction_eq_exp hβ]
@@ -317,13 +337,15 @@ private lemma equalTimeContraction_reweighted {β x : ℝ} (hβ : 0 < β) (hx : 
       rw [hsq]
       field_simp [he, hd]
 
-/-- The actual equal-time kernel has decay exponent `π/β` and prefactor `2π/β`.
+/-- For `β > 0`, `exp(πx/β) · equalTimeContraction β x` tends to `2π/β` as `x → ∞`.
 
 Reweighting by `exp(πx/β)` gives a nonzero limit, fixing the leading normalization
 as well as the long-distance exponent.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory*
-(§3.2, p. 30; §7.1, (7.1), p. 81)][ginsparg1988appliedcft]. -/
+Source: the negative plane contraction and the primary-field transformation at
+circumference `2π` are given in [P. Ginsparg, *Applied Conformal Field Theory*
+(§3.2, p. 30; §7.1, (7.1), p. 81)][ginsparg1988appliedcft]. The conversion by
+`χ = iψ`, the rescaling to circumference `β` and this asymptotic limit are derived here. -/
 theorem equalTimeContraction_long_distance {β : ℝ} (hβ : 0 < β) :
     Tendsto (fun x : ℝ => Real.exp (thermalScale β * x / 2) *
       equalTimeContraction β x) atTop (𝓝 (thermalScale β)) := by
