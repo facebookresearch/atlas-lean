@@ -23,6 +23,10 @@ $$
 - [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
 - [Right Cosets](../../../characters-of-finite-groups/brauer-s-splitting-field-theorem/right-cosets.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the permutational wreath product $A\wr K=A^\Sigma\rtimes K$ for groups $A$, $K$ and an arbitrary right $K$-set $\Sigma$ (Ribes–Steinberg, §2.2).

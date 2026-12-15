@@ -40,6 +40,10 @@ where $\alpha\wr\rho(H^{t_i})$ sends $(f,\rho(r))$ to $(\alpha\circ f,\rho(r))$.
 - [The standard wreath-product embedding](standard-wreath-product-embedding.md)
 - [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the permutational wreath product $A\wr K=A^\Sigma\rtimes K$ for groups $A$, $K$ and an arbitrary right $K$-set $\Sigma$ (Ribes–Steinberg, §2.2).
