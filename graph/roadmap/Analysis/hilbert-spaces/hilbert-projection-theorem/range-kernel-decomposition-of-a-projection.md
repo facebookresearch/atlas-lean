@@ -13,6 +13,10 @@ $$
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the kernel of a linear map (Hunter and Nachtergaele, §5.3, Definition 5.24, p. 102).

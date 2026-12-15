@@ -9,6 +9,10 @@ Let $H$ be a [Hilbert space](../inner-product-spaces-and-their-completions/hilbe
 - [Closed submodule of a module equipped with a topology](../../../Topology/topological-modules/closed-linear-subspace.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that the inner product of $H$ is [continuous](../../../Topology/topological-spaces/continuous-map.md) on $H\times H$ (Hunter and Nachtergaele, §6.2, Theorem 6.10).
