@@ -9,15 +9,15 @@ The definition accepts any real `ε`.
 - *Setting.* `F` is a set of real-valued functions on a set of actions and `ε` a real number. A finite list of actions
   is admissible for `F` at `ε` when there is one `ε' ≥ ε` at which each of its elements is
   [`ε'`-independent](independent.md) of its predecessors, that is, not [`ε'`-dependent](dependent.md) on them.
-- **The source's claims beyond the statement above.** Russo and Van Roy state: "Definition 2. An action $a \in \mathcal{A}$ is $\epsilon$-dependent on actions
-  $\{a_1, ..., a_n\} \subseteq \mathcal{A}$ with respect to $\mathcal{F}$ if any pair of functions
-  $f, \tilde f \in \mathcal{F}$ satisfying $\sqrt{\sum_{i=1}^n (f(a_i) - \tilde f(a_i))^2} \le \epsilon$ also satisfies
-  $f(a) - \tilde f(a) \le \epsilon$. Further, $a$ is $\epsilon$-independent of $\{a_1, .., a_n\}$ with respect to
-  $\mathcal{F}$ if $a$ is not $\epsilon$-dependent on $\{a_1, .., a_n\}$." and "Definition 3. The $\epsilon$-eluder
-  dimension $\dim_E(\mathcal{F}, \epsilon)$ is the length $d$ of the longest sequence of elements in $\mathcal{A}$ such
-  that, for some $\epsilon' \ge \epsilon$, every element is $\epsilon'$-independent of its predecessors." (Section 7.2,
-  p. 18), for "a set of actions $\mathcal{A}$ and a set of real-valued functions
-  $\mathcal{F} = \{f_\rho : \mathcal{A} \mapsto \mathbb{R} \mid \rho \in \Theta\}$" (Section 3, p. 4).
+- **The source's claims beyond the statement above.** Russo and Van Roy's Definition 2 (Section 7.2, p. 18) calls an
+  action $a \in \mathcal{A}$ $\epsilon$-dependent on actions $\{a_1, ..., a_n\} \subseteq \mathcal{A}$, relative to
+  $\mathcal{F}$, when every two functions $f, \tilde f \in \mathcal{F}$ with $\sqrt{\sum_{i=1}^n (f(a_i) - \tilde
+  f(a_i))^2} \le \epsilon$ also have $f(a) - \tilde f(a) \le \epsilon$, and $\epsilon$-independent of $\{a_1, .., a_n\}$
+  when it fails to be $\epsilon$-dependent on them. Their Definition 3 (same page) makes the $\epsilon$-eluder dimension
+  $\dim_E(\mathcal{F}, \epsilon)$ the largest length $d$ of a sequence in $\mathcal{A}$ in which, for one $\epsilon' \ge
+  \epsilon$, each element is $\epsilon'$-independent of those before it. Their setting (Section 3, p. 4) is an action
+  set $\mathcal{A}$ together with real-valued functions $\mathcal{F} = \{f_\rho : \mathcal{A} \mapsto \mathbb{R} \mid
+  \rho \in \Theta\}$.
 - *How the page reads the source.* The page writes the actions $a_1, \dots, a_n$ of Definition 2 as a finite list,
   over which the source's sum runs, and the sequences of Definition 3 as finite lists of actions, in which the
   predecessors of an element are the elements before it. Where the source takes the length of the longest such
