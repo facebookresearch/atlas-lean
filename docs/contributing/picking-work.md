@@ -78,9 +78,10 @@ to the GitHub API.
   they close.
 - A claim reserves nothing else: anyone may still review, fix or improve
   merged code.
-- To update a branch someone else may also push to, push a fast-forward of the
-  tip you fetched; to rewrite it, use
+- To update your own branch when someone else may also have pushed to it,
+  push a fast-forward of the tip you fetched; to rewrite it, use
   `git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`.
+  Never push to someone else's branch.
 
 ## Graph tasks
 
