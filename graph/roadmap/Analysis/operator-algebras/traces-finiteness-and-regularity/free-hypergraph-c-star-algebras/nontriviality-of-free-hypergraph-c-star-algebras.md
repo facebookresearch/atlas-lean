@@ -21,9 +21,9 @@ The algebra $C^*(H)$ is nonzero exactly when $H$ has a quantum representation on
 
 ## Expansion
 
-- Prove that it is undecidable whether a finite binary linear constraint system over $\mathbb{Z}_2$ admits a perfect commuting-operator strategy on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, citing Slofstra 2016).
+- Prove that the halting problem reduces, through the word problem for finitely presented groups, to deciding whether a finite binary linear constraint system over $\mathbb{Z}_2$ admits a perfect commuting-operator strategy on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, paragraph after Theorem 3.1, citing Slofstra 2016).
 - Prove that there is a computable reduction sending each finite binary linear constraint system over $\mathbb{Z}_2$ to a finite hypergraph $H$ whose free hypergraph C*-algebra $C^*(H)$ is nonzero if and only if the system admits a quantum solution on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, Theorem 3.1, p. 13, citing Fritz 2021, Corollary 11).
-- Prove that the problem of determining whether $C^*(H) = 0$ for a finite hypergraph $H$ is semi-decidable via computable upper approximations to the C*-norm (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, citing Fritz, Netzer, and Thom 2014).
+- Prove that the problem of determining whether $C^*(H) = 0$ for a finite hypergraph $H$ is semi-decidable (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, citing Fritz, Netzer, and Thom 2014).
 - Prove that every free hypergraph C*-algebra $C^*(H)$ is computably isomorphic to $C^*(H')$ for a finite hypergraph $H'$ in which every edge has cardinality $3$ and any two distinct edges intersect in at most one vertex (Fritz 2020, arXiv:1808.09220v3, Section 2, Lemma 2.15, p. 9).
 
 ## Sources
