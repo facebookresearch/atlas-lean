@@ -4,7 +4,7 @@ Let a STRIPS task be in [positive normal form](positive-normal-form-of-a-strips-
 
 $$R_0 = s, \qquad R_{i+1} = R_i \cup \bigcup \{\mathrm{add}(o) : o \text{ an operator of the task with } \mathrm{pre}(o) \subseteq R_i\}$$
 
-becomes constant; it does so after finitely many steps.
+becomes constant. Since the $R_i$ increase and all lie in the finite set $s \cup \bigcup_o \mathrm{add}(o)$, the union over the operators of the task, the sequence becomes constant after finitely many steps.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ The source's claims beyond the statement above. Helmert describes relaxed planni
 
 ## Sources
 
-- M. Helmert, *Foundations of Artificial Intelligence*, Chapter F4, "Automated Planning: Delete Relaxation Heuristics" (May 4, 2026): relaxed planning graphs, whose variable layers $V^0, V^1, \dots$ start from the variables true in the initial state, add the add effects of the actions whose preconditions lie in the previous layer, and stabilize "after a bounded number of layers". <https://ai.dmi.unibas.ch/_files/teaching/fs26/ai/slides/ai-f04-handout4.pdf>
+- M. Helmert, *Foundations of Artificial Intelligence*, University of Basel, lecture slides of spring 2026, Chapter F4, "Automated Planning: Delete Relaxation Heuristics" (May 4, 2026): relaxed planning graphs, whose variable layers $V^0, V^1, \dots$ start from the variables true in the initial state, add the add effects of the actions whose preconditions lie in the previous layer, and stabilize "after a bounded number of layers". <https://ai.dmi.unibas.ch/_files/teaching/fs26/ai/slides/ai-f04-handout4.pdf>
