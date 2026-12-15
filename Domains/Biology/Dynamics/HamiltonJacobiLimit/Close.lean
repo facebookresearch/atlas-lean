@@ -140,6 +140,19 @@ theorem close1 (hK : 1 < K) {θ t y : ℝ} (x : Population m) {ω : Noise m}
   unfold logDrift
   linarith
 
+/-- On good states, the holding rate times the log-count drift is the generator. -/
+theorem hqD (hK : 1 < K) (i : Fin (m : ℕ)) (y : Population m)
+    (hy : Good.GoodState K m a M L' y) :
+    EventJumpHold.holdRate (eventRate K m b d p G) y * logDrift K m b d p G a i y =
+      LogCount.Lf K m b d p G y i := by
+  have hN := Good.rpow_le_of_le_exponent hK (by have := hy.1 i; omega) (hy.2.1 i)
+  have hN0 : (0 : ℝ) < (K : ℝ) ^ a := by positivity
+  have hκ : (0 : ℝ) ≤ 2 / (K : ℝ) ^ a := by positivity
+  exact Generator.holdRate_mul_drift (eventRate K m b d p G) (successor m)
+    (fun _ _ => le_max_left _ _) (fun n => Real.log (n i)) hκ y fun e =>
+      (LogCount.abs_log_successor_sub_le e (hy.1 i)).trans
+        (div_le_div_of_nonneg_left (by norm_num) hN0 hN)
+
 end Event
 
 end Close
