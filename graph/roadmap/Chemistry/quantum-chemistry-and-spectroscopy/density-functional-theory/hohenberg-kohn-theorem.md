@@ -8,14 +8,6 @@ Let $d\ge1$, $N\ge1$, $p>\max(2d/3,2)$, and let $w,v_1,v_2\in(L^p+L^\infty)(\mat
 
 Graduate/research. The theorem underlies density-functional theory; Lieb showed that a complete proof needs a strong unique continuation property, which Garrigue established for these $N$-independent assumptions. The kinetic coefficient $1$ instead of $\frac12$ is immaterial; Coulomb potentials fit by taking $2<p<3$ near the singularity and a bounded remainder.
 
-## Remarks
-
-The source's claims beyond the statement above.
-
-> In particular the theorem applies to bosons and fermions.
-
-Garrigue (2018), §1.3, remark following Theorem 1.3; author's revised arXiv:1804.07564v7, the same locator.
-
 ## Depends on
 
 - [Many-body Schrödinger Hamiltonian](many-body-schrodinger-hamiltonian.md)
