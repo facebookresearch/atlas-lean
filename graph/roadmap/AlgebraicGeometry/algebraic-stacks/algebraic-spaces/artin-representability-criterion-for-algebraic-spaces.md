@@ -18,7 +18,8 @@ Then $F$ is an algebraic space (`Tag 07Y1`), and since $F$ is limit-preserving i
 
 ## Expansion
 
-Decompose into: (1) formal predeformation functors $\mathcal{F}_{F, k, x_0}$ on Artinian local $S$-algebras and the Rim–Schlessinger condition (RS); (2) Schlessinger's criterion for existence of a versal formal object $\hat{\xi} \in \widehat{F}(R)$ over a complete Noetherian local ring $R$; (3) Artin's approximation theorem over G-rings (Néron–Popescu desingularization) algebraizing $\hat{\xi}$ to an element over an étale neighborhood $U \to S$ of finite type; (4) deduction of smoothness of $U \to F$ via openness of versality; and (5) slicing a smooth presentation of a sheaf with representable diagonal to produce a surjective étale presentation and applying the étale-local bootstrap.
+- Prove the set-theoretic justification that the coproduct of the chosen schemes is isomorphic to an object of $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, using axiom $[-1]$ and Tag 000R as in the proof of Tag 07Y1.
+- Prove that limit preservation implies local finite presentation for the resulting algebraic space (Tag 07XN).
 
 ## Depends on
 
@@ -30,6 +31,11 @@ Decompose into: (1) formal predeformation functors $\mathcal{F}_{F, k, x_0}$ on 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Étale-local representability bootstrap for algebraic spaces](etale-local-representability-bootstrap-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for sheaves on schemes](representable-diagonal-equivalences-for-sheaves.md)
+
+- [Finite-type points in locally closed subsets](finite-type-points-in-locally-closed-subsets.md)
+- [Smooth presentation through a finite-type point](smooth-presentation-through-a-finite-type-point.md)
+- [Surjectivity testing on finitely presented affine schemes](surjectivity-testing-on-finitely-presented-affine-schemes.md)
+- [Algebraic-space recognition from a smooth surjection](algebraic-space-recognition-from-a-smooth-surjection.md)
 
 ## Sources
 
