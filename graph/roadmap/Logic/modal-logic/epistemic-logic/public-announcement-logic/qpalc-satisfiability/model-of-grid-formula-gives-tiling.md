@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source states: "**Lemma 2.** Let T be an instance of the recurring tiling problem. If $\Psi_{\mathrm T}$ is satisfiable, then T can tile $\mathbb N \times \mathbb N$." (Section 3.1, p. 267), with tilings as in its Definition 3.1 (p. 263) and $0 \in \mathbb N$ (footnote 2, p. 263).
+The statement is Lemma 2 of the source (Section 3.1, p. 267), with tilings as the solutions of its Definition 3.1 (p. 263) and with $0 \in \mathbb N$, a convention that its footnote 2 (p. 263) fixes for the whole paper.
 
 ## Depends on
 

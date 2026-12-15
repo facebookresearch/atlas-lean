@@ -15,9 +15,9 @@ The page assumes, as the source does throughout its Section 3, that the designat
 
 ## Remarks
 
-The source states: "**Theorem 1.** Let T be an instance of the tiling problem with a special tile $\tau^* \in \mathrm T$. Set T can tile $\mathbb N \times \mathbb N$ with $\tau^*$ appearing infinitely often in the first column if and only if $\Psi_{\mathrm T} \wedge \blacksquare_{\{v,s\}}[\blacksquare_{\{h,s\}}\neg p^*]\neg\Psi_{\mathrm T}$ is satisfiable." (Section 3.2, p. 268). It defines: "**Definition 3.2.** Let T be a finite set of tiles with a designated tile $\tau^* \in \mathrm T$. The recurring tiling problem is the problem to determine whether there is a solution to instance T of the tiling problem such that $\tau^*$ appears infinitely often in the first column." and continues: "We assume without loss of generality that the designated tile $\tau^*$ occurs only in the first column." (p. 263). The page adds that assumption to the statement of the theorem.
+The statement is Theorem 1 of the source (Section 3.2, p. 268), for the recurring tiling problem of its Definition 3.2: given finitely many tiles and a designated one among them, $\tau^*$, whether some solution of the tiling problem places $\tau^*$ infinitely often in the first column (p. 263). Right after that definition the source assumes, and says that it loses no generality in doing so, that $\tau^*$ occurs in the first column only (p. 263). The page adds that assumption to the statement of the theorem.
 
-The source's claims beyond the statement above. "In the construction of $\Psi_{\mathrm T}$ and proofs of Lemmas 1 and 2, we used APALC quantifiers $[!]$. We can prove the similar results for GALC and CALC quantifers by substituting $[!]$ with $[\{h, v, s\}]$ and $[\langle\{h, v, s\}\rangle]$ correspondingly, and substituting PALC with $\mathrm{PALC}^{\{h,v,s\}}$." (Section 3.2, p. 269).
+The source's claims beyond the statement above. The source says that the construction of $\Psi_{\mathrm T}$ and the proofs of Lemmas 1 and 2, which use the APALC quantifier $[!]$, give the corresponding results for the GALC and CALC quantifiers once $[!]$ is replaced by $[\{h, v, s\}]$ and by $[\langle\{h, v, s\}\rangle]$ respectively, and PALC by $\mathrm{PALC}^{\{h,v,s\}}$ (Section 3.2, p. 269).
 
 ## Depends on
 
