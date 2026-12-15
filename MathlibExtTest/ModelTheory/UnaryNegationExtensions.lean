@@ -72,14 +72,4 @@ example (v : Fin 2 → Bool) (h : binaryFixpoint.Realize (fun j => Fin.elim0 j) 
   have := h {u | u 0 = u 1} (fun u hu => hu)
   simpa using this
 
-/-- A conservative reduction class contains the image of its own map. -/
-example (Fragment : L.Sentence → Prop) (h : IsConservativeReductionClass L Fragment)
-    (φ : L.Sentence) : ∃ ψ, Fragment ψ ∧ (HasModel φ ↔ HasModel ψ) := by
-  obtain ⟨f, hf, hsat, _⟩ := h
-  exact ⟨f φ, hf φ, hsat φ⟩
-
-/-- The class of all sentences is a conservative reduction class, by the identity. -/
-example : IsConservativeReductionClass L (fun _ => True) :=
-  ⟨id, fun _ => trivial, fun _ => Iff.rfl, fun _ => Iff.rfl⟩
-
 end UnaryNegationExtensionsTest

@@ -25,12 +25,11 @@ shows to be undecidable, and the notion under which it shows it.
   `UNFO`<sup>`¬`</sup>.
 * `UnaryNegation.NonMonadic` is the syntax of UNFP with fixed-point operators of arbitrary arity,
   with `NonMonadic.freeVars`, `NonMonadic.HasPolarity`, `NonMonadic.WellFormed` and
-  `NonMonadic.Realize`. Taking every arity to be one gives back the monadic case.
-* `IsConservativeReductionClass` is the property the source uses to state the undecidability of
-  the first two: a computable map from arbitrary first-order sentences into the fragment
-  preserving satisfiability and finite satisfiability.
-
-The undecidability theorems themselves (the source's Theorems 7.1 and 7.2) are not stated here.
+  `NonMonadic.Realize`. Arity one corresponds to the monadic case.
+The source states the undecidability of the first two through conservative reduction classes,
+which `CSLibExt.Logics.FirstOrder.ConservativeReduction` defines, since the computability of the
+reduction needs that library's fixed coding of sentences. The undecidability theorems themselves
+(the source's Theorems 7.1 and 7.2) are not stated here.
 
 ## References
 
@@ -52,7 +51,10 @@ namespace Formula
 /-- **UNFO with inequalities**, the source's `UNFO`<sup>`≠`</sup>. Like `WellFormed false`, except
 that a negation whose body is an equality is allowed however many free variables it has, so that
 `x ≠ y` is a formula. Negation elsewhere still sees at most one free variable, and the unary
-predicates and the fixed point of `WellFormed` are excluded, as they are from UNFO. -/
+predicates and the fixed point of `WellFormed` are excluded, as they are from UNFO.
+
+Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 43, with the grammar of UNFO in
+Section 2.1, p. 3. -/
 def WellFormedNeq : {p n : ℕ} → Formula L p n → Prop
   | _, _, .rel .. => True
   | _, _, .equal .. => True
@@ -66,7 +68,10 @@ def WellFormedNeq : {p n : ℕ} → Formula L p n → Prop
 
 /-- **UNFO with negated relational atoms**, the source's `UNFO`<sup>`¬`</sup>. Like
 `WellFormed false`, except that a negation whose body is a relational atom is allowed however
-many free variables it has, so that `¬R(x̄)` is a formula. -/
+many free variables it has, so that `¬R(x̄)` is a formula.
+
+Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 43, with the grammar of UNFO in
+Section 2.1, p. 3. -/
 def WellFormedNegAtom : {p n : ℕ} → Formula L p n → Prop
   | _, _, .rel .. => True
   | _, _, .equal .. => True
@@ -83,7 +88,10 @@ end Formula
 /-- Raw syntax for the **non-monadic fixed-point extension** of UNFP. The predicate variables now
 carry arities, given by `ar : Fin p → ℕ`, and the fixed-point operator
 `[LFP_{X,x̄} φ](ȳ)` binds a predicate of any arity `k` together with the `k` element variables of
-its body. Everything else is the syntax of `UnaryNegation.Formula`. -/
+its body. Everything else is the syntax of `UnaryNegation.Formula`.
+
+Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 44, the paragraph before
+Theorem 7.2, with the monadic syntax in Section 2.1, p. 3. -/
 inductive NonMonadic (L : Language) : {p : ℕ} → (Fin p → ℕ) → ℕ → Type _
   | rel {p : ℕ} {ar : Fin p → ℕ} {n k : ℕ} (r : L.Relations k) (xs : Fin k → Fin n) :
       NonMonadic L ar n
@@ -100,7 +108,8 @@ inductive NonMonadic (L : Language) : {p : ℕ} → (Fin p → ℕ) → ℕ → 
 
 namespace NonMonadic
 
-/-- The free element variables, omitting variables introduced by either binder. -/
+/-- The free element variables, omitting variables introduced by either binder. Introduced here,
+for the non-monadic syntax. -/
 def freeVars : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L ar n → Set (Fin n)
   | _, _, _, .rel _ xs => Set.range xs
   | _, _, _, .equal x y => {x, y}
@@ -111,7 +120,8 @@ def freeVars : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L
   | _, _, _, .neg φ => φ.freeVars
   | _, _, _, .lfp _ ys => Set.range ys
 
-/-- Every occurrence of predicate `j` has the given polarity (`true` for positive). -/
+/-- Every occurrence of predicate `j` has the given polarity (`true` for positive). Introduced
+here, for the non-monadic syntax. -/
 def HasPolarity : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} →
     NonMonadic L ar n → Fin p → Bool → Prop
   | _, _, _, .rel .., _, _ => True
@@ -125,7 +135,10 @@ def HasPolarity : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} →
 
 /-- The formulas of the non-monadic fixed-point extension of UNFP: every negation sees at most
 one free element variable, and every bound predicate occurs positively in its fixed-point body.
-Unlike `Formula.WellFormed`, the bound predicate may have any arity. -/
+Unlike `Formula.WellFormed`, the bound predicate may have any arity.
+
+Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 44, the paragraph before
+Theorem 7.2, with the monadic conditions in Section 2.1, p. 3. -/
 def WellFormed : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L ar n → Prop
   | _, _, _, .rel .. => True
   | _, _, _, .equal .. => True
@@ -140,7 +153,10 @@ variable {M : Type*} [L.Structure M]
 
 /-- Realization under assignments of a set of tuples to each predicate variable and of elements
 to the element variables. The fixed-point clause is the intersection of all pre-fixed sets of
-tuples, as in the monadic case. -/
+tuples, as in the monadic case.
+
+Source: ten Cate and Segoufin, Unary negation, Section 2.1, p. 4, for the least fixed point as
+the intersection of the pre-fixed sets; the arity is generalized here. -/
 def Realize : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L ar n →
     ((j : Fin p) → Set (Fin (ar j) → M)) → (Fin n → M) → Prop
   | _, _, _, .rel r xs, _, v => Language.Structure.RelMap r (v ∘ xs)
@@ -159,28 +175,5 @@ def Realize : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L 
         (v ∘ ys) ∈ S
 
 end NonMonadic
-
-/-- `φ` has a model: some nonempty structure satisfies it. -/
-def HasModel (φ : L.Sentence) : Prop :=
-  ∃ (M : Type) (_ : L.Structure M), Nonempty M ∧ @Language.Sentence.Realize L M _ φ
-
-/-- `φ` has a finite model: some nonempty finite structure satisfies it. -/
-def HasFiniteModel (φ : L.Sentence) : Prop :=
-  ∃ (M : Type) (_ : L.Structure M), Nonempty M ∧ Finite M ∧ @Language.Sentence.Realize L M _ φ
-
-/-- **A conservative reduction class.** A class `Fragment` of sentences of `L` is a conservative
-reduction class when some map sends every sentence to one in the class with the same
-satisfiability and the same finite satisfiability. The source asks the map to be computable;
-`L.Sentence` carries no encoding of its own, so a caller who needs that adds it as a hypothesis
-on `f` through `Primcodable` encodings of the two sentence types.
-
-The source states its undecidability results in this form: `UNFO`<sup>`≠`</sup> and
-`UNFO`<sup>`¬`</sup> are conservative reduction classes, hence undecidable for satisfiability on
-arbitrary and on finite structures. -/
-def IsConservativeReductionClass (L : Language) (Fragment : L.Sentence → Prop) : Prop :=
-  ∃ f : L.Sentence → L.Sentence,
-    (∀ φ, Fragment (f φ)) ∧
-    (∀ φ, HasModel φ ↔ HasModel (f φ)) ∧
-    (∀ φ, HasFiniteModel φ ↔ HasFiniteModel (f φ))
 
 end UnaryNegation
