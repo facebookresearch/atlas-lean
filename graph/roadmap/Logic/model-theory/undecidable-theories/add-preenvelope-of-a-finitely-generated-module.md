@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-- Define $\mathrm{add}(C)$ (Lemma 4.2).
+- Define $\mathrm{add}(C)$, the full subcategory of direct summands of finite direct sums of copies of $C$ (used without definition in Gregory and Prest, Lemma 4.2).
 
 ## Sources
 

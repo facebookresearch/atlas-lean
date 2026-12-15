@@ -26,8 +26,8 @@ None.
 
 ## Expansion
 
-- Define the radical of a Hom space (Section 4).
-- Define $\mathrm{add}(C)$ (Section 4).
+- Define the radical $\mathrm{rad}$ of a Hom space between finitely generated modules over a finite-dimensional algebra (used without definition in Gregory and Prest, Section 4).
+- Define $\mathrm{add}(C)$, the full subcategory of direct summands of finite direct sums of copies of $C$ (used without definition in Gregory and Prest, Section 4).
 
 ## Sources
 

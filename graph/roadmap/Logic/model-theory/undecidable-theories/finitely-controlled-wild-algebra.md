@@ -1,6 +1,6 @@
 # Finitely controlled wild algebra
 
-Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $R$ be a [finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) $k$-algebra. Write $k\langle X,Y\rangle$ for the free algebra on two generators. Write $\mathrm{fin}\text{-}k\langle X,Y\rangle$ for the category of finite-dimensional right $k\langle X,Y\rangle$-[modules](../../../Algebra/modules/module.md). Write $\mathrm{mod}\text{-}R$ for the category of [finitely generated](../../../RingTheory/modules/finitely-generated-module.md) right $R$-modules. Then $R$ is controlled wild if there is a [controlled representation embedding](controlled-representation-embedding.md) $F:\mathrm{fin}\text{-}k\langle X,Y\rangle\to\mathrm{mod}\text{-}R$, and finitely controlled wild if there is a finitely [controlled representation embedding](controlled-representation-embedding.md) $F:\mathrm{fin}\text{-}k\langle X,Y\rangle\to\mathrm{mod}\text{-}R$.
+Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $R$ be a [finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) $k$-algebra. Write $k\langle X,Y\rangle$ for the free algebra on two generators. Write $\mathrm{fin}\text{-}k\langle X,Y\rangle$ for the category of finite-dimensional right $k\langle X,Y\rangle$-[modules](../../../Algebra/modules/module.md). Write $\mathrm{mod}\text{-}R$ for the category of [finitely generated](../../../RingTheory/modules/finitely-generated-module.md) right $R$-modules. $R$ is controlled wild if there is a [controlled representation embedding](controlled-representation-embedding.md) $F:\mathrm{fin}\text{-}k\langle X,Y\rangle\to\mathrm{mod}\text{-}R$, and finitely controlled wild if there is a finitely [controlled representation embedding](controlled-representation-embedding.md) $F:\mathrm{fin}\text{-}k\langle X,Y\rangle\to\mathrm{mod}\text{-}R$.
 
 ## Depends on
 
@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-- Define the free algebra on two generators (Section 4).
+- Define the free algebra $k\langle X,Y\rangle$ on two generators (used without definition in Gregory and Prest, Section 4).
 
 ## Sources
 

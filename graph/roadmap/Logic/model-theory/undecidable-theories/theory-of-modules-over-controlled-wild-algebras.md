@@ -31,9 +31,13 @@ When $k$ is algebraically closed, every local wild $k$-algebra and every wild $k
 
 ## Expansion
 
-- Prove that the theory of modules over the path algebra $S$ on two vertices with three arrows is undecidable (used without proof in arXiv:1411.3221v2, proof of Corollary 4.7, citing Prest's book Section 17.3).
-- Prove that there is a finitely controlled representation embedding of $S$-modules into $R$-modules (proof of Corollary 4.7).
+- Define the path algebra $S$ over $k$ of the quiver with two vertices and three arrows from the first vertex to the second (used without definition in Gregory and Prest, proof of Corollary 4.7).
+- Prove that, for a countable recursively given field $k$, the theory of modules over the path algebra $S$ of the quiver with two vertices and three arrows from the first vertex to the second is undecidable (used without proof in Gregory and Prest, proof of Corollary 4.7, citing Prest, *Model Theory and Modules*, §17.3).
+- Prove that every finitely controlled wild finite-dimensional algebra $R$ has a finitely controlled representation embedding from the modules over the path algebra $S$ of the quiver with two vertices and three arrows from the first vertex to the second (used without proof in Gregory and Prest, Section 4, citing Han, Lemma 2.4).
+- Prove that an interpretation functor $I:\mathrm{Mod}\text{-}R\to\mathrm{Mod}\text{-}S$ induces an effective translation of each sentence $\sigma$ in the language of $S$-modules into a sentence $\sigma'$ in the language of $R$-modules such that an $R$-module $N$ satisfies $\sigma'$ if and only if $IN$ satisfies $\sigma$ (used without proof in Gregory and Prest, proof of Corollary 4.7).
 
 ## Sources
 
 - L. Gregory and M. Prest, "Representation embeddings, interpretation functors and controlled wild algebras", *Journal of the London Mathematical Society* 94(3), pp. 747–766, 2016, doi:[10.1112/jlms/jdw055](https://doi.org/10.1112/jlms/jdw055); read in arXiv:1411.3221v2 ([arXiv](https://arxiv.org/abs/1411.3221v2)), whose numbering is used: the definitions opening Section 4 (controlled representation embeddings and controlled wild algebras), Corollary 4.7 with its proof, and the remark after it on examples.
+- M. Prest, *Model Theory and Modules*, London Mathematical Society Lecture Note Series 130, Cambridge University Press, 1988, §17.3.
+- Y. Han, "Controlled wild algebras", *Proceedings of the London Mathematical Society* (3) 83(2), pp. 279–298, 2001, Lemma 2.4.
