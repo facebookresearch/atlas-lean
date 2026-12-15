@@ -6,10 +6,6 @@ $$
 \operatorname{disc}(f)=b^2c^2-4ac^3-4b^3d-27a^2d^2+18abcd.
 $$
 
-## Remarks
-
-Over a splitting field the coefficient formula is $a^4\prod_{i<j}(r_i-r_j)^2$, where the $r_i$ are the three roots counted with multiplicity; Conrad, *Galois Groups of Cubics and Quartics (Not in Characteristic 2)*, Definition 1.2, uses the root product without the leading-coefficient factor.
-
 ## Sources
 
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 4, p. 48, the displayed general monic cubic calculation after Corollary 4.2. This source gives the field case with leading coefficient one, not the formula for degree-three polynomials over arbitrary commutative rings.
