@@ -58,24 +58,28 @@ continuous on `[0, ∞)` with `‖u‖` bounded there, and every `x : ℝ → �
 derivative `A x t + B u t` within `[0, ∞)` at every `t ≥ 0`, the output satisfies
 `‖C x t + D u t‖ ≤ γ · sup_{s ≥ 0} ‖u s‖` for every `t ≥ 0`. Then, for all sizes `n`, `m`, `p`:
 
-1. `A` is asymptotically stable if and only if it is exponentially stable, and exponentially
-   stable if and only if it is Hurwitz.
-2. `A` is Lyapunov stable if and only if every `x : ℝ → ℝⁿ` with derivative `A x t` within
-   `[0, ∞)` at every `t ≥ 0` is bounded on `[0, ∞)`.
-3. Asymptotic stability implies Lyapunov stability. The `1 × 1` zero matrix is Lyapunov stable
-   and not asymptotically stable. The matrix `J = !![0, 1; 0, 0]` has only complex eigenvalues
-   with nonpositive real part, `exp (t J) = !![1, t; 0, 1]` for every real `t`, and `J` is not
-   Lyapunov stable.
-4. If `‖exp (t A)‖ ≤ M e^{-c t}` for every `t ≥ 0`, with `M > 0` and `c > 0`, the system is
-   bounded-input bounded-output stable with gain `‖C‖ ‖B‖ M / c + ‖D‖`, for every `B`, `C`, `D`.
-   For `A = !![1, 0; 0, -1]`, `B = !![0; 1]`, `C = !![0, 1]` and `D = 0`, the system is
-   bounded-input bounded-output stable with gain `1`, and `A` is not Hurwitz.
-5. For every `T > 0`, every `x₀ ∈ ℝⁿ`, every input `u` continuous on `[0, T]` and every
-   `x : ℝ → ℝⁿ` with `x 0 = x₀` and derivative `A x t + B u t` within `[0, T]` at every
-   `t ∈ [0, T]`, the output satisfies
-   `‖C x t + D u t‖ ≤ ‖C‖ K_T (‖x₀‖ + T ‖B‖ U) + ‖D‖ U` for every `t ∈ [0, T]`, where
-   `K_T = sup_{0 ≤ s ≤ T} ‖exp (s A)‖` and `U = sup_{0 ≤ s ≤ T} ‖u s‖`. The `1 × 1` identity
-   matrix is not Lyapunov stable.
+(1) `A` is asymptotically stable if and only if it is exponentially stable, and exponentially
+stable if and only if it is Hurwitz.
+
+(2) `A` is Lyapunov stable if and only if every `x : ℝ → ℝⁿ` with derivative `A x t` within
+`[0, ∞)` at every `t ≥ 0` is bounded on `[0, ∞)`.
+
+(3) Asymptotic stability implies Lyapunov stability. The `1 × 1` zero matrix is Lyapunov stable
+and not asymptotically stable. The matrix `J = !![0, 1; 0, 0]` has only complex eigenvalues
+with nonpositive real part, `exp (t J) = !![1, t; 0, 1]` for every real `t`, and `J` is not
+Lyapunov stable.
+
+(4) If `‖exp (t A)‖ ≤ M e^{-c t}` for every `t ≥ 0`, with `M > 0` and `c > 0`, the system is
+bounded-input bounded-output stable with gain `‖C‖ ‖B‖ M / c + ‖D‖`, for every `B`, `C`, `D`.
+For `A = !![1, 0; 0, -1]`, `B = !![0; 1]`, `C = !![0, 1]` and `D = 0`, the system is
+bounded-input bounded-output stable with gain `1`, and `A` is not Hurwitz.
+
+(5) For every `T > 0`, every `x₀ ∈ ℝⁿ`, every input `u` continuous on `[0, T]` and every
+`x : ℝ → ℝⁿ` with `x 0 = x₀` and derivative `A x t + B u t` within `[0, T]` at every
+`t ∈ [0, T]`, the output satisfies
+`‖C x t + D u t‖ ≤ ‖C‖ K_T (‖x₀‖ + T ‖B‖ U) + ‖D‖ U` for every `t ∈ [0, T]`, where
+`K_T = sup_{0 ≤ s ≤ T} ‖exp (s A)‖` and `U = sup_{0 ≤ s ≤ T} ‖u s‖`. The `1 × 1` identity
+matrix is not Lyapunov stable.
 
 In discrete time, `A` is called Lyapunov stable if some `K` bounds `‖A ^ k‖` for every
 `k ∈ ℕ`; asymptotically stable if `A ^ k x₀ → 0` for every `x₀`; geometrically stable if there
@@ -85,21 +89,25 @@ complex eigenvalue has modulus less than `1`. The system `x (k + 1) = A x k + B 
 `u : ℕ → ℝᵐ` with `‖u‖` bounded and every such `x` with `x 0 = 0`,
 `‖C x k + D u k‖ ≤ γ · sup_j ‖u j‖` for every `k`. Then:
 
-6. `A` is asymptotically stable if and only if it is geometrically stable, and geometrically
-   stable if and only if it is convergent.
-7. `A` is Lyapunov stable if and only if every solution of `x (k + 1) = A x k` is bounded.
-8. Asymptotic stability implies Lyapunov stability. The `1 × 1` identity matrix is Lyapunov
-   stable and not asymptotically stable. The matrix `J = !![1, 1; 0, 1]` has only complex
-   eigenvalues of modulus at most `1`, `J ^ k = !![1, k; 0, 1]` for every `k`, and `J` is not
-   Lyapunov stable.
-9. If `‖A ^ k‖ ≤ M r ^ k` for every `k`, with `M > 0` and `0 ≤ r < 1`, the system is
-   bounded-input bounded-output stable with gain `‖C‖ ‖B‖ M / (1 - r) + ‖D‖`, for every `B`,
-   `C`, `D`. For `A = !![2, 0; 0, 1/2]` with the same `B`, `C` and `D = 0` as in item 4, the
-   system is bounded-input bounded-output stable with some gain, and `A` is not convergent.
-10. For every `T ∈ ℕ`, every `x₀`, every input `u : ℕ → ℝᵐ` and every `x` with `x 0 = x₀` and
-    `x (k + 1) = A x k + B u k` for every `k < T`, the output satisfies
-    `‖C x k + D u k‖ ≤ ‖C‖ K_T (‖x₀‖ + T ‖B‖ U) + ‖D‖ U` for every `k ≤ T`, where
-    `K_T = max_{j ≤ T} ‖A ^ j‖` and `U = max_{j ≤ T} ‖u j‖`.
+(6) `A` is asymptotically stable if and only if it is geometrically stable, and geometrically
+stable if and only if it is convergent.
+
+(7) `A` is Lyapunov stable if and only if every solution of `x (k + 1) = A x k` is bounded.
+
+(8) Asymptotic stability implies Lyapunov stability. The `1 × 1` identity matrix is Lyapunov
+stable and not asymptotically stable. The matrix `J = !![1, 1; 0, 1]` has only complex
+eigenvalues of modulus at most `1`, `J ^ k = !![1, k; 0, 1]` for every `k`, and `J` is not
+Lyapunov stable.
+
+(9) If `‖A ^ k‖ ≤ M r ^ k` for every `k`, with `M > 0` and `0 ≤ r < 1`, the system is
+bounded-input bounded-output stable with gain `‖C‖ ‖B‖ M / (1 - r) + ‖D‖`, for every `B`,
+`C`, `D`. For `A = !![2, 0; 0, 1/2]` with the same `B`, `C` and `D = 0` as in item 4, the
+system is bounded-input bounded-output stable with some gain, and `A` is not convergent.
+
+(10) For every `T ∈ ℕ`, every `x₀`, every input `u : ℕ → ℝᵐ` and every `x` with `x 0 = x₀` and
+`x (k + 1) = A x k + B u k` for every `k < T`, the output satisfies
+`‖C x k + D u k‖ ≤ ‖C‖ K_T (‖x₀‖ + T ‖B‖ U) + ‖D‖ U` for every `k ≤ T`, where
+`K_T = max_{j ≤ T} ‖A ^ j‖` and `U = max_{j ≤ T} ‖u j‖`.
 
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*
 (Appendix C.5, Proposition C.5.1 and Definition C.5.2, pp. 491–492)][sontag1998mathematical]
@@ -110,12 +118,13 @@ for the uniform bound on `‖exp (t A)‖` and `‖A ^ k‖` behind items 3 and 
 p. 327, and Proposition 7.3.3, p. 328)][sontag1998mathematical] for the fact that a Hurwitz
 (convergent) `A` makes the system with `D = 0` and essentially bounded inputs uniformly
 bounded-input bounded-output stable, in items 4 and 9. The source does not prove the
-exponential and geometric bounds of items 1 and 6 (main states them for any norm, as
+exponential and geometric bounds of items 1 and 6 (stated for any norm by
 `isHurwitz_iff_exponential_stability` in `MathlibExt.Analysis.ExponentialStability` and
 `exponential_stability_linear_difference_equations` in
 `MathlibExt.Analysis.ExponentialStabilityLinearDifferenceEquations`), items 2 and 7, the
-witnesses of items 3, 4, 5, 8 and 9, the explicit gains with the `D` term of items 4 and 9,
-or the finite-horizon bounds of items 5 and 10. -/
+witnesses of items 3, 4, 5, 8 and 9, the explicit gains of items 4 and 9 (the source bounds
+the gain by the `L¹` norm of the impulse response, not in terms of `M`, `c` or `r`, and its
+system has no `D` term), or the finite-horizon bounds of items 5 and 10. -/
 theorem_wanted lyapunov_asymptotic_and_bibo_stability_of_linear_systems :
     let act : ∀ {k l : ℕ}, Matrix (Fin k) (Fin l) ℝ →
         EuclideanSpace ℝ (Fin l) →L[ℝ] EuclideanSpace ℝ (Fin k) :=
