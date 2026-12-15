@@ -1,6 +1,6 @@
 # Tiling with an eventually constant left column is $\Sigma^0_1$-hard
 
-The [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) is $\Sigma^0_1$-hard, where $\Sigma^0_1$ is as in [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md).
+The [tiling problem with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) is $\Sigma^0_1$-hard, where $\Sigma^0_1$ is as in [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md).
 
 ## Depends on
 
@@ -13,8 +13,9 @@ The [Tiling with a fixed origin and an eventually constant left column](tiling-w
 
 ## Expansion
 
-- Prove that halting on the blank tape is $\Sigma^0_1$-hard (Section 10).
+- Define $\Sigma^0_1$-hardness of a decision problem (used without definition in Rybakov, Corollary 10.3).
+- Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, Corollary 10.3).
 
 ## Sources
 
-- M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Section 10, Corollary of arXiv:2505.00531v2.
+- M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Corollary 10.3 of arXiv:2505.00531v2.

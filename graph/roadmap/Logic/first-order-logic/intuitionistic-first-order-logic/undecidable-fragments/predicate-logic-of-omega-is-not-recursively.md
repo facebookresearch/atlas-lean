@@ -25,14 +25,16 @@ is both $\Sigma^0_1$-hard and $\Pi^0_1$-hard (Theorem 7.3), and so is its positi
 - [Superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/logics-between-qlc-and-omega-are-sigma-1-hard.md)
 - [Positive fragments of superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/positive-logics-between-qlc-and-omega-are-hard.md)
 - [Tiling with an eventually constant left column is $\Sigma^0_1$-hard](tiling-with-an-eventually-constant-left-column-is-sigma-0-1-hard.md)
+- [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md)
 
 ## Expansion
 
-- Prove that a $T$-tiling satisfying (T1) to (T4) refutes $\psi_T$ at $0$ in $\langle \mathbb{N}, \leq \rangle \odot \mathbb{N}$ (Lemma 7.1).
-- Prove that refutation of $\psi_T$ in $\mathfrak{G}$ yields a $T$-tiling satisfying (T1) to (T4) (Lemma 7.2).
-- Define the formulas $\psi_T$ (Section 7).
-- Prove that the positive-fragment analogue of Lemma 7.1 holds (Section 8).
-- Prove that the positive-fragment analogue of Lemma 7.2 holds (Section 8).
+- Define the formulas $\psi_T$ for a finite set $T = \{t_0, \dots, t_n\}$ of tile types (Rybakov, Sections 5 and 7).
+- Prove that if there is a $T$-tiling satisfying (T1) to (T4) in the sense of [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) then $\psi_T$ is refuted at $0$ in some model over $\langle \mathbb{N}, \leq \rangle$ with constant domain $\mathbb{N}$ (Rybakov, Lemma 7.1).
+- Prove that if $\psi_T$ is refuted on the frame $\langle \mathbb{N}, \leq \rangle$ then there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, Lemma 7.2).
+- Define the positive formulas $\psi^+_T$ (Rybakov, Section 8).
+- Prove that if there is a $T$-tiling satisfying (T1) to (T4) then $\psi^+_T$ is refuted at $0$ in some model over $\langle \mathbb{N}, \leq \rangle$ with constant domain $\mathbb{N}$ (Rybakov, Lemma 8.6).
+- Prove that if $\psi^+_T$ is refuted on the frame $\langle \mathbb{N}, \leq \rangle$ then there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, Lemma 8.7).
 
 ## Sources
 

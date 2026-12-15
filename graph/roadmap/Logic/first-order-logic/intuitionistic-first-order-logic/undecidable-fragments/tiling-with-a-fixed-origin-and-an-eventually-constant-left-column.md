@@ -1,6 +1,6 @@
 # Tiling with a fixed origin and an eventually constant left column
 
-A tile is a $1 \times 1$ square with fixed orientation. Each edge of a tile carries a color from a countable palette; colors may be taken as natural numbers or words in a finite alphabet. A tile type specifies a color for each edge. For a tile type $t$, write $L(t)$, $R(t)$, $U(t)$ and $D(t)$ for the colors of the left, right, top and bottom edges.
+A tile is a $1 \times 1$ square with fixed orientation. Each edge of a tile carries a color from a countable palette. A tile type specifies a color for each edge. For a tile type $t$, write $L(t)$, $R(t)$, $U(t)$ and $D(t)$ for the colors of the left, right, top and bottom edges.
 
 Let $T$ be a non-empty set of tile types. A $T$-tiling is a function $f \colon \mathbb{N} \times \mathbb{N} \to T$, where $\mathbb{N} = \{0, 1, 2, \dots\}$. A $T$-tiling satisfies (T1) when edge colors of horizontally adjacent tiles match, that is for all $i, j \in \mathbb{N}$,
 
