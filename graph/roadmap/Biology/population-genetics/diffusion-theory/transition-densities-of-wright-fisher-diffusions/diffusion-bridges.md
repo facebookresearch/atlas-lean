@@ -30,12 +30,12 @@ form a probability mass function on $\mathbb N^4$ (equation (13)); here $B_{m,x}
 
 - [Beta-mixture expansion of the neutral Wright–Fisher bridge density](beta-mixture-expansion-of-the-neutral-wright-fisher-bridge-density.md)
 - [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md)
+- [Alternating-series bounds for the line-of-descent probabilities](alternating-series-bounds-for-q-n-t.md)
 
 ## Expansion
 
-1. Prove that the kernel formula gives the law of the bridge for interior endpoints and that the bridge is Markov (Section 3.1, equation (11), citing Fitzsimmons, Pitman and Yor (1992) and Schraiber, Griffiths and Evans (2013)).
-2. Prove that Algorithm 4 samples exactly from the four-index weights using finitely many evaluated terms, with the [alternating-series bounds for the line-of-descent probabilities](alternating-series-bounds-for-q-n-t.md) (Algorithm 4).
-3. Prove that the rejection simulation of nonneutral bridges with the neutral bridge as candidate is exact (Section 6).
+1. Prove that the kernel formula gives the law of the bridge for interior endpoints and that the bridge is Markov (stated without proof in Jenkins and Spanò, Section 3.1, equation (11)).
+2. Prove that the rejection simulation of nonneutral bridges with the neutral bridge as candidate is exact (stated without proof in Jenkins and Spanò, Section 6).
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Beta-mixture expansion of the neutral Wright–Fisher bridge density
 
-Let $\theta_1,\theta_2>0$ and put $\theta=\theta_1+\theta_2$. Write $q_m^\theta(r)$ for the entrance probabilities of the mutation line-count process, for $r>0$ and integers $m\ge0$.
+Let $\theta_1,\theta_2>0$ and put $\theta=\theta_1+\theta_2$. Write $q_m^\theta(r)$ for the [entrance probabilities of the mutation line-count process](transition-probabilities-q-theta-n-t-of-the-non.md), for $r>0$ and integers $m\ge0$.
 
 For positive real numbers $a,b$, write $B(a,b)=\int_0^1u^{a-1}(1-u)^{b-1}\,du$ for the beta function and, for $0<u<1$, write
 
@@ -71,10 +71,6 @@ Set $p_{m,k,l,j}=0$ for all other nonnegative integer quadruples. The indices $m
 ## Proof depends on
 
 - [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md)
-
-## Expansion
-
-- Define the entrance probabilities $q_m^\theta(r)$ of the mutation line-count process (Section 2).
 
 ## Sources
 
