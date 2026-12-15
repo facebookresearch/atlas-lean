@@ -59,6 +59,7 @@ open scoped Matrix ComplexOrder Kronecker
 variable {dIn dOut dM : Type*} [Fintype dIn] [DecidableEq dIn] [Fintype dOut]
   [DecidableEq dOut] [Fintype dM] [DecidableEq dM]
 
+omit [DecidableEq dOut] in
 /-- The Choi image of the channel space: positive semidefinite matrices
 with left partial trace `1`. -/
 lemma range_choi :
@@ -120,12 +121,14 @@ instance instCompactSpaceCPTPMap : CompactSpace (CPTPMap dIn dOut) := by
   rw [Set.image_univ] at hmem
   exact hmem.mpr isCompact_range_choi
 
+omit [DecidableEq dOut] in
 /-- The `(b, b')` entry of a channel applied to a matrix unit is a Choi
 entry, hence continuous in the channel. -/
 lemma continuous_map_single (a a' : dIn) (b b' : dOut) :
     Continuous fun Λ : CPTPMap dIn dOut => Λ.map (Matrix.single a a' 1) b b' := by
   exact CPTPMap.choi_IsEmbedding.continuous.matrix_elem (b, a) (b', a')
 
+omit [DecidableEq dOut] in
 /-- Applying a channel's underlying linear map is jointly continuous in
 the channel and the matrix. -/
 lemma continuous_map_apply :
