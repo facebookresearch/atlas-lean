@@ -34,9 +34,9 @@ the voltage axis:
   (`positiveCurrent_eq_zero_iff`);
 * the layer Jacobian on it, (3.11), and the quadratic (3.12) whose roots (3.13) are the
   non-hyperbolic points (`deriv_fastField_of_eq_zero`, `nonhyperbolicQuadratic_eq`);
-* the three branches for `I ≤ 4/9`, repelling exactly between the two non-hyperbolic voltages
-  (`deriv_fastField_signs`), and an attracting critical manifold for `4/9 < I < 4`
-  (`deriv_fastField_neg`);
+* the sign of the layer Jacobian for `I ≤ 4/9`, positive exactly between the two non-hyperbolic
+  voltages (three branches when `0 < I < 4/9`; `deriv_fastField_signs`), and an attracting
+  critical manifold for `4/9 < I < 4` (`deriv_fastField_neg`);
 * the equilibria of (3.1) on the axis `n = 0`: two for `0 ≤ I < I₀`, one at `I = I₀`, none for
   `I > I₀`, where `I₀ = (12 √3 - 20) / 9` is the exact value of the source's `I₀ ≈ 0.08718`
   (`axisEquilibria`).
@@ -75,6 +75,7 @@ equation (3.12), https://doi.org/10.1007/s11538-021-00898-0. -/
   2 * E ^ 2 - (4 + 3 * I) * E + 8 * I
 
 /-- **Lower non-hyperbolic voltage** `E₋(I) = ((4 + 3 I) - √((4 + 3 I)² - 64 I)) / 4` (3.13).
+It is meaningful when `(4 + 3 I)² ≥ 64 I`; otherwise `√` gives `0`.
 
 Source: M. E. Gonzalez Herrero, C. Kuehn and K. Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes
 Excitability: Comparing Karma and FitzHugh–Nagumo", Bulletin of Mathematical Biology 83 (2021) 88,
@@ -83,6 +84,7 @@ equation (3.13), https://doi.org/10.1007/s11538-021-00898-0. -/
   ((4 + 3 * I) - √((4 + 3 * I) ^ 2 - 64 * I)) / 4
 
 /-- **Upper non-hyperbolic voltage** `E₊(I) = ((4 + 3 I) + √((4 + 3 I)² - 64 I)) / 4` (3.13).
+It is meaningful when `(4 + 3 I)² ≥ 64 I`; otherwise `√` gives `0`.
 
 Source: M. E. Gonzalez Herrero, C. Kuehn and K. Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes
 Excitability: Comparing Karma and FitzHugh–Nagumo", Bulletin of Mathematical Biology 83 (2021) 88,
@@ -127,7 +129,7 @@ Source: introduced here, for the equilibria on the `E`-axis in Theorem 6 of M. E
 C. Kuehn and K. Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes Excitability: Comparing Karma
 and FitzHugh–Nagumo", Bulletin of Mathematical Biology 83 (2021) 88,
 https://doi.org/10.1007/s11538-021-00898-0. -/
-public def IsAxisEquilibrium (M : ℕ) (I ε nB E : ℝ) : Prop :=
+@[expose] public def IsAxisEquilibrium (M : ℕ) (I ε nB E : ℝ) : Prop :=
   0 ≤ E ∧ E < 4 ∧ fastField M I 0 E = 0 ∧ slowField ε nB E 0 = 0
 
 /-! ### The critical manifold and its branches -/
@@ -212,15 +214,15 @@ public theorem nonhyperbolicQuadratic_eq {I : ℝ} (hI : 0 ≤ (4 + 3 * I) ^ 2 -
       nlinarith [hc.1, hc.2]
     · rintro (h | h) <;> nlinarith
 
-/-- **Three branches for `I ≤ 4/9`**: at a point `0 < E < 4` of the critical manifold, the
-voltage derivative of the fast field is positive (a repelling point) exactly when
-`E₋(I) < E < E₊(I)`, zero exactly at `E₋(I)` and `E₊(I)`, and negative (attracting) exactly when
-`E < E₋(I)` or `E₊(I) < E`.
+/-- **Sign of the layer Jacobian on the critical manifold for `I ≤ 4/9`**: at a point
+`0 < E < 4` of the critical manifold, the voltage derivative of the fast field is positive (a
+repelling point) exactly when `E₋(I) < E < E₊(I)`, zero exactly at `E₋(I)` and `E₊(I)`, and
+negative (attracting) exactly when `E < E₋(I)` or `E₊(I) < E`.
 
 Source: M. E. Gonzalez Herrero, C. Kuehn and K. Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes
 Excitability: Comparing Karma and FitzHugh–Nagumo", Bulletin of Mathematical Biology 83 (2021) 88,
-Theorem 6 (the division of the critical manifold into three branches),
-https://doi.org/10.1007/s11538-021-00898-0. -/
+Theorem 6 and the sketch of its proof (three branches for `0 < I < I₁ = 4/9`),
+https://doi.org/10.1007/s11538-021-00898-0; the cases `I ≤ 0` and `I = 4/9` are derived here. -/
 public theorem deriv_fastField_signs {M : ℕ} {I n E : ℝ} (hI : I ≤ 4 / 9) (hE : 0 < E)
     (h4 : E < 4) (h : fastField M I n E = 0) :
     (0 < deriv (fastField M I n) E ↔ lowerFoldVoltage I < E ∧ E < upperFoldVoltage I) ∧
@@ -328,9 +330,8 @@ public theorem axisFold_spec :
   · unfold axisCurrent axisFoldVoltage axisFoldCurrent
     linear_combination (E + (4 * √3 - 12) / 9) * hs
 
-/-- **The threshold current lies on the lower non-hyperbolic curve**: `E₋(I₀) = E_c`, so the
-fold of the axis equilibria at `I₀` is the point where the curve `E₋(I)` of (3.13) meets the
-voltage axis.
+/-- **The fold voltage is the lower non-hyperbolic voltage at the threshold current**:
+`E₋(I₀) = E_c`.
 
 Source: derived here, for the Karma model (3.1) of M. E. Gonzalez Herrero, C. Kuehn and K.
 Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes Excitability: Comparing Karma and
@@ -456,7 +457,8 @@ public theorem hasDerivAt_slowField {E : ℝ} (ε nB : ℝ) (hE : E < 1) (n : �
 
 * For `0 ≤ I < I₀` there are exactly two equilibria of (3.1) on the axis `n = 0` in the strip,
   at voltages `0 ≤ E_l < E_c < E_u < 1`; the voltage derivative of the fast field is negative at
-  `E_l` and positive at `E_u` (the source's stable node and saddle on the `E`-axis).
+  `E_l` and positive at `E_u` (for `ε > 0`, with the gate row of `hasDerivAt_slowField`, the
+  source's stable node and saddle on the `E`-axis).
 * At `I = I₀` the only one is at `E_c`, where that derivative vanishes.
 * For `I > I₀` there is none.
 

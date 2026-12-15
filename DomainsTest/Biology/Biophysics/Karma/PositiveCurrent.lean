@@ -46,6 +46,17 @@ example : lowerFoldVoltage (4 / 9) = 4 / 3 ∧ upperFoldVoltage (4 / 9) = 4 / 3 
   rw [h]
   norm_num
 
+-- With the current `1/4`, the point `E = 1` of the critical manifold lies between
+-- `E₋(1/4) = (19 - √105)/16` and `E₊(1/4) = (19 + √105)/16`, so it is repelling.
+example (M : ℕ) (n : ℝ) (h : fastField M (1 / 4) n 1 = 0) :
+    0 < deriv (fastField M (1 / 4) n) 1 := by
+  rw [(deriv_fastField_signs (by norm_num) one_pos (by norm_num) h).1]
+  have hs : √((4 + 3 * (1 / 4 : ℝ)) ^ 2 - 64 * (1 / 4)) ^ 2 =
+      (4 + 3 * (1 / 4 : ℝ)) ^ 2 - 64 * (1 / 4) := Real.sq_sqrt (by norm_num)
+  have h0 := Real.sqrt_nonneg ((4 + 3 * (1 / 4 : ℝ)) ^ 2 - 64 * (1 / 4))
+  unfold lowerFoldVoltage upperFoldVoltage
+  constructor <;> nlinarith
+
 -- With the current `1/2`, between `4/9` and `4`, every point of the critical manifold in the
 -- open strip is attracting.
 example (M : ℕ) (n E : ℝ) (hE : 0 < E) (h4 : E < 4) (h : fastField M (1 / 2) n E = 0) :
@@ -57,6 +68,28 @@ example (M : ℕ) (hM : 0 < M) (ε nB : ℝ) (hε : ε ≠ 0) (hnB : 0 < nB) :
     IsAxisEquilibrium M 0 ε nB 0 := by
   rw [isAxisEquilibrium_iff hM hε hnB]
   norm_num [axisCurrent]
+
+-- At zero current the two equilibria on the voltage axis are the rest state `E = 0` and one
+-- voltage strictly between `E_c` and `1`.
+example (M : ℕ) (hM : 0 < M) (ε nB : ℝ) (hε : ε ≠ 0) (hnB : 0 < nB) :
+    ∃ Eu, axisFoldVoltage < Eu ∧ Eu < 1 ∧
+      ∀ E, IsAxisEquilibrium M 0 ε nB E ↔ E = 0 ∨ E = Eu := by
+  obtain ⟨El, Eu, -, -, hcEu, hEu1, hiff, -, -⟩ :=
+    (axisEquilibria hM hε hnB).1 le_rfl axisFold_spec.2.2.2.1
+  have h0 : IsAxisEquilibrium M 0 ε nB 0 := by
+    rw [isAxisEquilibrium_iff hM hε hnB]
+    norm_num [axisCurrent]
+  have hc := axisFold_spec.2.1
+  rcases (hiff 0).1 h0 with h | h
+  · subst h
+    exact ⟨Eu, hcEu, hEu1, hiff⟩
+  · linarith
+
+-- At the threshold current `I₀` the only equilibrium on the voltage axis is at `E₋(I₀)`.
+example (M : ℕ) (hM : 0 < M) (ε nB : ℝ) (hε : ε ≠ 0) (hnB : 0 < nB) (E : ℝ) :
+    IsAxisEquilibrium M axisFoldCurrent ε nB E ↔ E = lowerFoldVoltage axisFoldCurrent := by
+  rw [lowerFoldVoltage_axisFoldCurrent]
+  exact ((axisEquilibria hM hε hnB).2.1 rfl).1 E
 
 -- With the current `1/10`, above `I₀ = (12 √3 - 20) / 9 ≈ 0.0872`, there is no equilibrium on
 -- the voltage axis.
