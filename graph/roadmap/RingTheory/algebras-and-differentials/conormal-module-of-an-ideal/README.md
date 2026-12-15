@@ -1,23 +1,14 @@
 # Conormal module of an ideal
 
-For a quotient map $R\to R/I$, the module $I/I^2$ can also be read inside the ring $R/I^2$: it is the kernel of the projection to $R/I$. Distinguishing the quotient module from this image ideal clarifies which ring acts and where the square of the ideal vanishes.
+For an ideal $I$ the conormal module is $I/I^2$. An algebra map carrying $I$ into $J$ induces a map from $I/I^2$ to $J/J^2$.
 
-## Quotient and scalar action
+## Conormal module
 
 - [The conormal module as an ideal modulo its square](ideal-modulo-its-square.md)
-- [The conormal module vanishes exactly for an idempotent ideal](vanishing-of-the-conormal-module.md)
-- [Elements of the defining ideal annihilate the conormal module](action-of-the-defining-ideal.md)
-
-## The square-zero ideal
-
-- [The quotient module is isomorphic to the image ideal](conormal-as-an-image-ideal.md)
-- [The image of an ideal modulo its square is square-zero](square-of-the-image-ideal.md)
-- [Quotienting out the conormal ideal recovers the original quotient](recovering-the-quotient-ring.md)
 
 ## Maps of rings and ideals
 
 - [A map of algebras preserving ideals induces a map of conormal modules](map-induced-on-conormal-modules.md)
-- [The kernel after quotienting by the square of a kernel](kernel-after-quotient-by-its-square.md)
 
 ## Cotangent spaces and dual numbers
 
