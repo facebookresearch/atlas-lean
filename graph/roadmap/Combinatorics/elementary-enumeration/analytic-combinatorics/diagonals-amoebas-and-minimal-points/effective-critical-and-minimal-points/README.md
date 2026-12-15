@@ -19,3 +19,5 @@ Stratified critical equations, one-way certificates at the torus boundary, minim
 - [Real-polynomial test for power-series minimality](real-polynomial-minimality-test.md)
 - [Stationarity in implicit stratum coordinates](stationarity-in-implicit-stratum-coordinates.md)
 - [Explicit angular Hessian at a smooth critical point](explicit-hessian-at-a-smooth-critical-point.md)
+- [Order of a smooth bivariate height critical point](order-of-a-smooth-bivariate-height-critical-point.md)
+- [Height sectors at a smooth bivariate critical point](height-sectors-at-a-smooth-bivariate-critical-point.md)

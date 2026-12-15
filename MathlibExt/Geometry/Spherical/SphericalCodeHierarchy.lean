@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`ComparatorChallenges/B_SphericalCodes.lean`, lines 236–237 and 250 (OpenAI, `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
+Adapted portion: `interlacedRate`, which packages `closedHierarchyVariationalRate` (lines 236–237)
+and `levelRate` (line 250).
+-/
+
 module
 
 public import MathlibExt.Geometry.Spherical.SphericalCodeObjectives

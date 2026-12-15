@@ -1578,7 +1578,7 @@ class JudgeRulesTest(unittest.TestCase):
 
 
 AUTOFORM = importlib.util.find_spec("autoform_cli") is not None
-@unittest.skipUnless(AUTOFORM, "needs AutoformBot installed (docs/infra/website.md)")
+@unittest.skipUnless(AUTOFORM, "needs AutoformBot installed (scripts/README.md, Tests)")
 class MirrorTest(unittest.TestCase):
     """The row reader mirrors the repository's own (sync_wiki), so that the check needs only Python and Git; this test
     holds it to the original, and its link defaults to the graph's, where Autoform is installed. It is the only test

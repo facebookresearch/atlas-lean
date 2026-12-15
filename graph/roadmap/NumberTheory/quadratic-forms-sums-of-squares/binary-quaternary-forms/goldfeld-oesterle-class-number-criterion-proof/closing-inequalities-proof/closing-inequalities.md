@@ -34,7 +34,7 @@ Finally there are a real number $\lambda_0$ and, for $\lambda \ge \lambda_0$, a 
 $M$ but not on $G$, $K$, $h$ or $d$, and tending to $0$ as $\lambda \to +\infty$, such that
 $\alpha_6 > 0$ and $\alpha_5/\alpha_6 \le 1 + c_7(\lambda)$ whenever $\lambda \ge \lambda_0$ and $d \ge e^{\lambda h}$.
 
-Oesterlé prints the products and sums in (3.5.2)–(3.5.4) and $\alpha_6$ over $P(d)$ (pp. 318–319); this page takes the primes of $P(d)$ below $U$, as [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md) does, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
+Oesterlé prints the products and sums in (3.5.2)–(3.5.4) and $\alpha_6$ over $P(d)$ (pp. 318–319); this page takes the primes of $P(d)$ below $U$, as [Oesterlé's lower bound for the partial Euler product at 1](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md) does, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
 
 ## Proof
 
@@ -47,7 +47,7 @@ which contains $s = 1$, the path $\Delta$ and the line $\operatorname{Re} s = \s
 prime $p < U$, the parameters $(\alpha_p, \beta_p, \alpha'_p, \beta'_p)$ are replaced by $(0, 0, 0, 0)$, respectively by $(a, b, 0, 0)$
 with the $a$, $b$ of the local factors: the new parameters still satisfy (C2), and the partial products $G(U, s)$ agree on
 that half-plane. With these parameters the local factors below $U$ have exactly the shape assumed in (3.5.2)–(3.5.4). This gives (3.5.1)
-([the sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md)), (3.5.2) ([Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), applied with $P = P_U(d)$, the primes of $P(d)$ below $U$), (3.5.3)
+([the sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md)), (3.5.2) ([Oesterlé's lower bound for the partial Euler product at 1](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), applied with $P = P_U(d)$, the primes of $P(d)$ below $U$), (3.5.3)
 ([its logarithmic derivative at $1$](logarithmic-derivative-at-one.md)) and (3.5.4) ([the partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md)). Then (3.5.5)
 follows from [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md) and (3.5.1) ([the upper bound for $J(U^*)$](upper-bound-for-j-u-star.md)), and
 (3.5.6) from [(3.2.1)–(3.2.2)](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md) and (3.5.2)–(3.5.4)
@@ -72,7 +72,7 @@ $h$ once $d \ge e^{\lambda h}$ with $\lambda$ large ([uniform estimates](uniform
 - [The split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for the primes below $U$
 - [A split prime is at least `(|D|/4)^{1/h}`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md), for the split prime below $U$ being at least $V$
 - [The sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md), for (3.5.1)
-- [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), for (3.5.2), applied with $P = P_U(d)$
+- [Oesterlé's lower bound for the partial Euler product at 1](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), for (3.5.2), applied with $P = P_U(d)$
 - [The logarithmic derivative at $1$ of the partial Euler product](logarithmic-derivative-at-one.md), for (3.5.3)
 - [The partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md), for (3.5.4)
 - [The upper bound for $J(U^*)$](upper-bound-for-j-u-star.md), for (3.5.5)

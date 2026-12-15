@@ -172,8 +172,8 @@ fragment of the move ledger. A page that holds a declaration back gives it no pa
 statement may have other clauses than the page (an implication and its contrapositive, say), and a linked page states
 exactly what its declaration states (docs/graph/rules.md, Writing pages), so `equivalent` alone never links a page. The
 batch links a page that a `Graph:` line names when the pull request has exactly one fitting candidate in the page's
-module or topic and the page lists no prerequisites of its own, without comparing statements (docs/graph/maintaining.md,
-Linking planned pages), so name a page only if the declaration states it exactly. A `duplicates` entry is for
+module or topic and the page lists no prerequisites of its own, without comparing statements (scripts/graph/graph_batch.py,
+link_plan), so name a page only if the declaration states it exactly. A `duplicates` entry is for
 declarations that state the same result (One page per result). A declaration states a result only when, read in the
 pinned source with its section variables and instance arguments, its conclusion is the result's under hypotheses the
 result gives or implies (docs/contributing/reviewing.md, API and proof quality): apply that test, clause by clause,

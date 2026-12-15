@@ -53,9 +53,9 @@ namespace Siegel
 
 variable {g : ℕ}
 
-/-- **`log |F_τ|` is bounded above**: for `τ ∈ 𝔖_g` there is a real `C` with
-`log |F_τ(τ p + q)| ≤ C` for all `p, q ∈ ℝ^g`, the logarithm taking the value `-∞` at the zeros of
-`F_τ`. -/
+/-- **$\log |F_\tau|$ is bounded above**: for $\tau \in \mathfrak S_g$ there is a real $C$ with
+$\log |F_\tau(\tau p + q)| \le C$ for all $p, q \in \mathbb R^g$, the logarithm taking the value
+$-\infty$ at the zeros of $F_\tau$. -/
 public theorem exists_log_enorm_normalizedTheta_mulVec_add_le {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) :
     ∃ C : ℝ, ∀ p q : Fin g → ℝ,
@@ -122,12 +122,13 @@ private lemma ofReal_le_toENNReal_neg_log_ofReal (t : ℝ) (ht : 0 ≤ t) :
     push_cast at h
     linarith
 
-/-- **The integral of the logarithm of the normalized theta function is at most `0`.** Let
-`τ ∈ 𝔖_g` and `ℓ(p, q) = log |F_τ(τ p + q)|`, with values in `[-∞, +∞)` (`ENNReal.log`,
-`log 0 = -∞`). Then `ℓ` is bounded above on `ℝ^g × ℝ^g`; its positive part has finite integral
-over the cube `[0, 1)^g × [0, 1)^g`, which represents the torus `(ℝ^g / ℤ^g)²` with its Lebesgue
-probability measure, so that `∫ ℓ = ∫ ℓ⁺ - ∫ ℓ⁻` is defined in `[-∞, +∞)`; and `∫ ℓ⁺ ≤ ∫ ℓ⁻`,
-that is `∫ ℓ ≤ 0`.
+/-- **The integral of the logarithm of the normalized theta function is at most $0$.** Let
+$\tau \in \mathfrak S_g$ and $\ell(p, q) = \log |F_\tau(\tau p + q)|$, with values in
+$[-\infty, +\infty)$ (`ENNReal.log`, $\log 0 = -\infty$). Then $\ell$ is bounded above on
+$\mathbb R^g \times \mathbb R^g$; its positive part has finite integral over the cube
+$[0, 1)^g \times [0, 1)^g$, which represents the torus $(\mathbb R^g / \mathbb Z^g)^2$ with its
+Lebesgue probability measure, so that $\int \ell = \int \ell^+ - \int \ell^-$ is defined in
+$[-\infty, +\infty)$; and $\int \ell^+ \le \int \ell^-$, that is $\int \ell \le 0$.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, proof of Corollaire 8.4, p. 400, with Lemme 8.2 (1),

@@ -91,42 +91,34 @@ private theorem lowerBound_loop_spec (xs : Array α) (key : α)
     lo ≤ result.ret ∧ result.ret ≤ hi ∧
       (∀ j (_hj : j < result.ret) (_hjs : j < xs.size), xs[j] < key) ∧
       (∀ j (_hj : result.ret ≤ j) (_hjs : j < xs.size), key ≤ xs[j]) := by
-  induction hmeasure : hi - lo using Nat.strong_induction_on generalizing lo hi with
-  | ind d ih =>
-      rw [lowerBound.loop.eq_def]
+  fun_induction lowerBound.loop xs key lo hi hlohi hhi with
+  | case1 lo hi hlohi hhi hlt mid hmidhi hmid ihabove ihbelow =>
+      simp only [TimeM.ret_bind]
       split
-      next hlt =>
-        simp only [TimeM.ret_bind]
-        split
-        next hcmp =>
-          have hrec := ih (hi - (lo + (hi - lo) / 2 + 1)) (by omega)
-            (lo + (hi - lo) / 2 + 1) hi (by omega) hhi
-            (by
-              intro j hj hjs
-              by_cases hjlo : j < lo
-              · exact hlow j hjlo hjs
-              · exact (pairwise_getElem_le xs hs j (lo + (hi - lo) / 2) hjs (by omega)
-                  (by omega)).trans_lt hcmp)
-            hhigh rfl
-          rcases hrec with ⟨hl, hu, hbelow, habove⟩
-          exact ⟨by omega, hu, hbelow, habove⟩
-        next hcmp =>
-          have hrec := ih (lo + (hi - lo) / 2 - lo) (by omega)
-            lo (lo + (hi - lo) / 2) (by omega) (by omega) hlow
-            (by
-              intro j hj hjs
-              exact (le_of_not_gt hcmp).trans
-                (pairwise_getElem_le xs hs (lo + (hi - lo) / 2) j (by omega) hjs hj))
-            rfl
-          rcases hrec with ⟨hl, hu, hbelow, habove⟩
-          exact ⟨hl, by omega, hbelow, habove⟩
-      next hlt =>
-        simp only [TimeM.ret_pure]
-        constructor
-        · omega
-        constructor
-        · omega
-        exact ⟨hlow, fun j hj hjs => hhigh j (by omega) hjs⟩
+      next hcmp =>
+        have hrec := ihabove
+          (by
+            intro j hj hjs
+            by_cases hjlo : j < lo
+            · exact hlow j hjlo hjs
+            · exact (pairwise_getElem_le xs hs j mid hjs hmid (by omega)).trans_lt hcmp)
+          hhigh
+        rcases hrec with ⟨hl, hu, hbelow, habove⟩
+        exact ⟨by omega, hu, hbelow, habove⟩
+      next hcmp =>
+        have hrec := ihbelow hlow
+          (by
+            intro j hj hjs
+            exact (le_of_not_gt hcmp).trans (pairwise_getElem_le xs hs mid j hmid hjs hj))
+        rcases hrec with ⟨hl, hu, hbelow, habove⟩
+        exact ⟨hl, by omega, hbelow, habove⟩
+  | case2 lo hi hlohi hhi hlt =>
+      simp only [TimeM.ret_pure]
+      constructor
+      · omega
+      constructor
+      · omega
+      exact ⟨hlow, fun j hj hjs => hhigh j (by omega) hjs⟩
 
 /--
 **Correctness of lower-bound search.** Let $a = (a_0, \dots, a_{n-1})$ be an array over a linearly
@@ -153,39 +145,32 @@ private theorem clog_two_half (n : Nat) (hn : 0 < n) :
 private theorem lowerBound_loop_time_le (xs : Array α) (key : α) (lo hi : Nat)
     (hlohi : lo ≤ hi) (hhi : hi ≤ xs.size) :
     (lowerBound.loop xs key lo hi hlohi hhi).time ≤ Nat.clog 2 (hi - lo + 1) := by
-  induction hmeasure : hi - lo using Nat.strong_induction_on generalizing lo hi with
-  | ind d ih =>
-      rw [lowerBound.loop.eq_def]
+  fun_induction lowerBound.loop xs key lo hi hlohi hhi with
+  | case1 lo hi hlohi hhi hlt mid hmidhi hmid ihabove ihbelow =>
+      simp only [TimeM.time_bind, TimeM.time_tick]
+      have hhalf : 1 + Nat.clog 2 ((hi - lo) / 2 + 1) = Nat.clog 2 (hi - lo + 1) := by
+        rw [Nat.add_comm 1, clog_two_half (hi - lo) (by omega)]
       split
-      next hlt =>
-        simp only [TimeM.time_bind, TimeM.time_tick]
-        split
-        next hcmp =>
-          have hrec := ih (hi - (lo + (hi - lo) / 2 + 1)) (by omega)
-            (lo + (hi - lo) / 2 + 1) hi (by omega) hhi rfl
-          calc
-            1 + (lowerBound.loop xs key (lo + (hi - lo) / 2 + 1) hi _ hhi).time ≤
-                1 + Nat.clog 2 (hi - (lo + (hi - lo) / 2 + 1) + 1) :=
-              Nat.add_le_add_left hrec 1
-            _ ≤ 1 + Nat.clog 2 ((hi - lo) / 2 + 1) :=
-              Nat.add_le_add_left (Nat.clog_mono_right 2 (by omega)) 1
-            _ = Nat.clog 2 (d + 1) := by
-              rw [← hmeasure, Nat.add_comm 1, clog_two_half (hi - lo) (by omega)]
-        next hcmp =>
-          have hrec := ih (lo + (hi - lo) / 2 - lo) (by omega)
-            lo (lo + (hi - lo) / 2) (by omega) (by omega) rfl
-          calc
-            1 + (lowerBound.loop xs key lo (lo + (hi - lo) / 2) _ _).time ≤
-                1 + Nat.clog 2 (lo + (hi - lo) / 2 - lo + 1) :=
-              Nat.add_le_add_left hrec 1
-            _ = 1 + Nat.clog 2 ((hi - lo) / 2 + 1) := by
-              congr 3
-              omega
-            _ = Nat.clog 2 (d + 1) := by
-              rw [← hmeasure, Nat.add_comm 1, clog_two_half (hi - lo) (by omega)]
-      next hlt =>
-        simp only [TimeM.time_pure]
-        exact Nat.zero_le _
+      next hcmp =>
+        calc
+          1 + (lowerBound.loop xs key (mid + 1) hi _ hhi).time ≤
+              1 + Nat.clog 2 (hi - (mid + 1) + 1) :=
+            Nat.add_le_add_left ihabove 1
+          _ ≤ 1 + Nat.clog 2 ((hi - lo) / 2 + 1) :=
+            Nat.add_le_add_left (Nat.clog_mono_right 2 (by omega)) 1
+          _ = Nat.clog 2 (hi - lo + 1) := hhalf
+      next hcmp =>
+        calc
+          1 + (lowerBound.loop xs key lo mid _ _).time ≤
+              1 + Nat.clog 2 (mid - lo + 1) :=
+            Nat.add_le_add_left ihbelow 1
+          _ = 1 + Nat.clog 2 ((hi - lo) / 2 + 1) := by
+            congr 3
+            omega
+          _ = Nat.clog 2 (hi - lo + 1) := hhalf
+  | case2 lo hi hlohi hhi hlt =>
+      simp only [TimeM.time_pure]
+      exact Nat.zero_le _
 
 /-- **Comparison bound for lower-bound search.** For every array $a$ of length $n$ over a linearly
 ordered type and every key $k$, lower-bound search for $k$ in $a$ makes at most
@@ -217,6 +202,16 @@ def binarySearchFirst? (xs : Array α) (key : α) : TimeM Nat (Option Nat) := do
   else
     return none
 
+/-- If the array is sorted in nondecreasing order and the key occurs at an index `i < xs.size`,
+then lower-bound search returns an index at most `i`. -/
+private theorem lowerBound_ret_le_of_getElem_eq (xs : Array α) (key : α)
+    (hs : xs.Pairwise (fun x y => x ≤ y)) (i : Nat) (hi : i < xs.size)
+    (hkey : xs[i] = key) :
+    (lowerBound xs key).ret ≤ i := by
+  apply Nat.le_of_not_gt
+  intro hir
+  exact ((lowerBound_spec xs key hs).2.1 i hir hi).ne hkey
+
 private theorem lowerBound_eq_of_first (xs : Array α) (key : α)
     (hs : xs.Pairwise (fun x y => x ≤ y)) (i : Nat) (hi : i < xs.size)
     (hkey : xs[i] = key)
@@ -224,11 +219,7 @@ private theorem lowerBound_eq_of_first (xs : Array α) (key : α)
     (lowerBound xs key).ret = i := by
   have hspec := lowerBound_spec xs key hs
   apply Nat.le_antisymm
-  · by_contra hle
-    have hir : i < (lowerBound xs key).ret := Nat.lt_of_not_ge hle
-    have hlt := hspec.2.1 i hir hi
-    rw [hkey] at hlt
-    exact lt_irrefl key hlt
+  · exact lowerBound_ret_le_of_getElem_eq xs key hs i hi hkey
   · apply Nat.le_of_not_gt
     intro hri
     have hrsize : (lowerBound xs key).ret < xs.size := hri.trans hi
@@ -271,12 +262,7 @@ theorem binarySearchFirst?_eq_none_iff (xs : Array α) (key : α)
   constructor
   · intro hnone i hi hkey
     have hspec := lowerBound_spec xs key hs
-    have hri : (lowerBound xs key).ret ≤ i := by
-      apply Nat.le_of_not_gt
-      intro hir
-      have hlt := hspec.2.1 i hir hi
-      rw [hkey] at hlt
-      exact lt_irrefl key hlt
+    have hri := lowerBound_ret_le_of_getElem_eq xs key hs i hi hkey
     have hrsize : (lowerBound xs key).ret < xs.size := hri.trans_lt hi
     have hrkey : xs[(lowerBound xs key).ret] = key := by
       apply le_antisymm

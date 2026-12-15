@@ -30,7 +30,7 @@ branch's other new items, what the branch deletes, theorems the new proof (witho
 prerequisites and, for a restated theorem, the theorems whose proofs use it are left out; a target that changes an
 existing theorem or page is left out of its own query only. The row reader mirrors sync_wiki's, so that listing
 needs only Python and Git, and `MirrorTest` holds it to the original where Autoform is installed: run it, as
-docs/infra/website.md (Local environment and tests) says, after a change to `row_state`, `local`, `is_project`,
+scripts/README.md (Tests) says, after a change to `row_state`, `local`, `is_project`,
 `subject_page`, `legacy_name`, `field_names`, or to `sync_wiki.page_owner`, `sync_wiki.read_subject`,
 `sync_wiki.legacy_lean_name` or Autoform's index. A page's statement and prerequisites are read with a small reader of
 its own.

@@ -15,7 +15,7 @@ The sources' claims beyond the statement above.
 
 ## Sources
 
-- [Comparator statement: `OAI.LargeIndependentSets.mainTheoremReal`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/IndependentSets.lean#L76-L80)
+- [Claimed statement: `OAI.LargeIndependentSets.mainTheoremReal`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/IndependentSets.lean#L76-L80)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/106.md)
 - OpenAI, [Hardness of finding large independent sets in three-colorable graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026.pdf), OpenAI Math Release preprint OAI:Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026 (24 September 2026), Theorem 1.1. The source is a preprint; no published version is listed.
 - Irit Dinur, Elchanan Mossel and Oded Regev, [Conditional hardness for approximate coloring](https://eccc.weizmann.ac.il/eccc-reports/2005/TR05-039/index.html), ECCC TR05-039 (2005); [SIAM Journal on Computing 39(3):843–873 (2009)](https://doi.org/10.1137/07068062X). Cited for posing the colouring question AprxColoring$(q,Q)$: given a graph $G$, decide whether $\chi(G)\le q$ or $\chi(G)\ge Q$, and under Remarks for its conditional hardness results (abstract); not a source for the statement above.

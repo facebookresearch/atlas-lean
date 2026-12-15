@@ -20,7 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.Order.Filter.AtTopBot.Basic
-public import WantedExt.Probability.SymmetricGroupRandomWalkShared
+public import MathlibExt.Probability.SymmetricGroupRandomWalkShared
 
 @[expose] public section
 

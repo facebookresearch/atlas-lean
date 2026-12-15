@@ -40,6 +40,7 @@ reset_fixture() {
     "$REPO_ROOT/scripts/checks/audit_compiled_modules.py" \
     "$REPO_ROOT/scripts/checks/audit_rebuilt_modules.py" \
     "$REPO_ROOT/scripts/checks/check_health.sh" \
+    "$REPO_ROOT/scripts/checks/check_wanted_modules.py" \
     "$TMP_ROOT/repo/scripts/checks/"
   cp "$REPO_ROOT/scripts/check_lake_surface.py" "$TMP_ROOT/repo/scripts/"
   printf '%s\n' 'def archived : Nat := 1' >"$TMP_ROOT/repo/v1/Archived.lean"
@@ -64,6 +65,45 @@ expect_failure() {
   }
 }
 
+# A check that only reports passes with each of its findings, the patterns after the first argument, listed.
+expect_report() {
+  local description="$1" pattern
+  shift
+  if ! "$TMP_ROOT/repo/scripts/checks/check_health.sh" >"$TMP_ROOT/output.log" 2>&1; then
+    cat "$TMP_ROOT/output.log" >&2
+    fail "$description failed, though the check only reports"
+  fi
+  for pattern in "$@"; do
+    grep -q -- "$pattern" "$TMP_ROOT/output.log" || {
+      cat "$TMP_ROOT/output.log" >&2
+      fail "$description did not report: $pattern"
+    }
+  done
+}
+
+expect_clean() {
+  local description="$1"
+  expect_pass "$description"
+  grep -q -- 'ok \[wanted modules\]' "$TMP_ROOT/output.log" || {
+    cat "$TMP_ROOT/output.log" >&2
+    fail "$description reported a wanted-modules finding"
+  }
+}
+
+set_fail_closed() {
+  python3 - "$TMP_ROOT/repo/scripts/checks/check_wanted_modules.py" "$1" <<'PY'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+old, new = "FAIL_CLOSED = " + ("False" if sys.argv[2] == "True" else "True"), "FAIL_CLOSED = " + sys.argv[2]
+source = path.read_text()
+if source.count(old) != 1:
+    raise SystemExit(f"expected one occurrence of {old!r}")
+path.write_text(source.replace(old, new))
+PY
+}
+
 replace_once() {
   python3 - "$TMP_ROOT/repo/lakefile.toml" "$1" "$2" <<'PY'
 import sys
@@ -81,6 +121,118 @@ PY
 reset_fixture
 expect_pass "empty scaffold"
 
+# A WantedExt module that only imports others declares nothing: it is deleted instead.
+printf '%s\n' 'module' '' 'public import MathlibExt.Basic' '' 'export MathlibExt (one)' \
+  >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_report "WantedExt module that declares nothing" 'declare nothing'
+printf '%s\n' '/- theorem_wanted hidden : True -/' 'public import MathlibExt.Basic' \
+  '-- def hidden : Nat := 0' 'local notation "x" => 0' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_report "WantedExt module whose declarations are comments or local notation" 'declare nothing'
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted target : 1 = 1' \
+  >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_clean "WantedExt module with a wanted statement"
+rm "$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+
+# A WantedExt module with no wanted statement stays only if a module holding one imports it,
+# directly or through other WantedExt modules; otherwise it moves to a proved library.
+printf '%s\n' 'module' '' 'public section' '' 'def helper : Nat := 1' >"$TMP_ROOT/repo/WantedExt/Helper.lean"
+expect_report "WantedExt module that no wanted statement needs" 'no wanted statement needs them' \
+  'WantedExt/Helper.lean' 'report-only \[wanted modules\]: 1 finding'
+set_fail_closed True
+expect_failure "WantedExt module that no wanted statement needs, failing closed" \
+  'FAIL \[wanted modules\]: 1 WantedExt module(s) hold no wanted statement'
+set_fail_closed False
+printf '%s\n' 'module' '' 'public import WantedExt.Helper' '' 'public section' '' 'def chained : Nat := helper' \
+  >"$TMP_ROOT/repo/WantedExt/Chained.lean"
+expect_report "WantedExt module imported only by one that no wanted statement needs" 'WantedExt/Helper.lean' \
+  'WantedExt/Chained.lean'
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '-- public import WantedExt.Chained' '' \
+  'theorem_wanted target : 1 = 1' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_report "WantedExt module imported only in a comment" 'WantedExt/Chained.lean'
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' 'public import' '  «WantedExt».Chained' '' \
+  'theorem_wanted target : chained = 1' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_clean "WantedExt modules that a wanted statement needs through another one"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' 'public import WantedExt.Other WantedExt.Chained' '' \
+  'theorem_wanted target : chained = 1' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+expect_clean "WantedExt module named second on an import line"
+rm "$TMP_ROOT/repo/WantedExt/"{Forwarding,Chained,Helper}.lean
+
+# A theorem_wanted that a theorem outside WantedExt proves under the same full name is retired.
+wanted="$TMP_ROOT/repo/WantedExt/Target.lean"
+proved="$TMP_ROOT/repo/MathlibExt/Proved.lean"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted Foo.bar : 1 = 1' >"$wanted"
+printf '%s\n' 'module' '' '@[simp, aesop safe [constructors]] theorem Foo.bar : 1 = 1 := rfl' >"$proved"
+expect_report "theorem_wanted proved under its full name" \
+  'Foo.bar: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:3'
+printf '%s\n' 'module' '' 'theorem bar : 1 = 1 := rfl' 'namespace Baz' 'theorem Foo.bar : 1 = 1 := rfl' 'end Baz' \
+  '-- theorem Foo.bar : 1 = 1 := rfl' '/- lemma Foo.bar : 1 = 1 := rfl -/' >"$proved"
+expect_clean "theorems whose full names differ from the theorem_wanted's"
+printf '%s\n' 'module' '' 'namespace A.B' 'section' '' 'theorem_wanted c : 1 = 1' '' 'end' 'end A.B' >"$wanted"
+printf '%s\n' 'module' '' 'namespace A' 'noncomputable section' 'theorem B.c : 1 = 1 := rfl' 'end' 'end A' >"$proved"
+expect_report "theorem_wanted proved under its full name in nested namespaces" \
+  'A.B.c: wanted at WantedExt/Target.lean:6; proved at MathlibExt/Proved.lean:5'
+printf '%s\n' 'module' '' 'namespace A' 'theorem c : 1 = 1 := rfl' 'end A' 'namespace B' 'lemma c : 1 = 1 := rfl' 'end B' \
+  >"$proved"
+expect_clean "theorems with the wanted name in other namespaces"
+printf '%s\n' 'module' '' 'namespace A.B' 'private theorem c : 1 = 1 := rfl' 'end A.B' >"$proved"
+expect_clean "theorem_wanted whose name only a private theorem takes"
+printf '%s\n' 'module' '' 'namespace A.B' 'protected lemma c : 1 = 1 := rfl' 'end A.B' >"$proved"
+expect_report "theorem_wanted proved by a protected lemma" 'A.B.c: wanted at'
+printf '%s\n' 'module' '' 'namespace A.B' '' 'private theorem_wanted c : 1 = 1' '' 'end A.B' >"$wanted"
+printf '%s\n' 'module' '' 'namespace Other' 'theorem _root_.A.B.c : 1 = 1 := rfl' 'end Other' >"$proved"
+expect_report "private theorem_wanted proved under its full name with _root_" 'A.B.c: wanted at'
+printf '%s\n' 'module' '' 'theorem_wanted «a -- b» : 1 = 1' >"$wanted"
+printf '%s\n' 'module' '' 'theorem «a -- b» : 1 = 1 := rfl' >"$proved"
+expect_report "theorem_wanted with a «…» name proved under it" 'a -- b: wanted at WantedExt/Target.lean:3'
+rm "$wanted" "$proved"
+
+# Literals, names and comments that look like comment or quote marks hide no declaration.
+module="$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+# A module holding a wanted statement imports it, so that a wanted statement needs it.
+holder="$TMP_ROOT/repo/WantedExt/Holder.lean"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' 'public import WantedExt.Forwarding' '' \
+  'theorem_wanted target : 1 = 1' >"$holder"
+printf '%s\n' 'module' '' "#check '\"'" 'theorem_wanted after_quote : 1 = 1' >"$module"
+expect_clean "WantedExt module with a declaration after a quote char literal"
+printf '%s\n' 'module' '' '#eval r#"a "quoted" -- b"#' 'theorem_wanted after_raw : 1 = 1' >"$module"
+expect_clean "WantedExt module with a declaration after a raw string"
+printf '%s\n' 'module' '' '#eval s!"x {"}" ++ "y"} z"' '/- outer /- inner -/ still -/' 'meta def helper : Nat := 0' \
+  >"$module"
+expect_clean "WantedExt module with a meta definition after an interpolated string and a nested comment"
+printf '%s\n' 'module' '' '#eval "unterminated' >"$module"
+expect_report "WantedExt module with an unterminated string" 'could not be read'
+rm "$module" "$holder"
+
+# The findings fail the check once FAIL_CLOSED is set; until then each is listed and the check passes.
+printf '%s\n' 'module' '' 'public import MathlibExt.Basic' >"$module"
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted Foo.bar : 1 = 1' >"$wanted"
+printf '%s\n' 'module' '' 'theorem Foo.bar : 1 = 1 := rfl' >"$proved"
+expect_report "two findings at once" 'WantedExt/Forwarding.lean' \
+  'Foo.bar: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:3' \
+  'report-only \[wanted modules\]: 2 finding'
+set_fail_closed True
+expect_failure "WantedExt module that declares nothing, failing closed" 'FAIL \[wanted modules\]: 1 WantedExt module'
+rm "$module"
+expect_failure "theorem_wanted proved under its full name, failing closed" 'FAIL \[wanted modules\]: 1 theorem_wanted'
+printf '%s\n' 'module' '' '#eval "unterminated' >"$module"
+expect_failure "WantedExt module with an unterminated string, failing closed" 'could not be read'
+set_fail_closed False
+rm "$module" "$wanted" "$proved"
+
+# A declaration after `open … in` or `omit … in` on its line counts, and a file that is not UTF-8 is listed.
+printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'open Nat in theorem_wanted A.c : 1 = 1' >"$wanted"
+printf '%s\n' 'module' '' 'namespace A' 'omit x in theorem c : 1 = 1 := rfl' 'end A' >"$proved"
+expect_report "theorem_wanted proved by a theorem after omit … in" \
+  'A.c: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:4' 'report-only \[wanted modules\]: 1 finding'
+printf 'module\n\377\n' >"$proved"
+printf 'module\n\376\n' >"$module"
+expect_report "files that are not UTF-8" 'MathlibExt/Proved.lean: not UTF-8' 'WantedExt/Forwarding.lean: not UTF-8' \
+  '0 finding(s) and 2 unreadable file(s)'
+set_fail_closed True
+expect_failure "a file that is not UTF-8, failing closed" 'MathlibExt/Proved.lean: not UTF-8'
+set_fail_closed False
+rm "$module" "$wanted" "$proved"
+
 # An older PR may add a standalone model that imports nothing from the old tree.
 for roots in MathlibExt:Domains MathlibExtTest:DomainsTest; do
   old="${roots%:*}/Transport/NewArea"
@@ -94,7 +246,7 @@ done
 
 # The fixture runs preflight without recursively running this test suite.
 cp "$REPO_ROOT/scripts/check.sh" "$TMP_ROOT/repo/scripts/"
-cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
+cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,check_declaration_collisions_bounded.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/checks/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
@@ -509,6 +661,11 @@ for policy in audit_compiled_modules.py check_axioms.lean audit_rebuilt_modules.
   cp "$TMP_ROOT/$policy" "$TMP_ROOT/repo/scripts/checks/$policy"
 done
 
+# The cases below test the full import that pushes to main and local runs make: pin it,
+# since the script imports in parts when GITHUB_EVENT_NAME is a pull request or a merge
+# group, and a CI run's own event would otherwise reach it.
+export ATLAS_DECLARATION_COLLISIONS=full
+
 # Declaration collisions: every tracked module of the audited libraries, and nothing
 # else, is imported into one environment; a module without its .olean, or a failing
 # `git ls-files`, fails before Lean runs; and the module list is the one the wiki's
@@ -832,6 +989,8 @@ grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {'
 grep -qx '  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
 
+unset ATLAS_DECLARATION_COLLISIONS
+
 # Build checks run diagnostics, then collisions, then the compiled audit, which takes
 # longer than the collision check. By default every check runs and every failure is
 # reported; with ATLAS_CHECK_FAIL_FAST=1, which CI sets for merge groups only, check.sh
@@ -883,9 +1042,95 @@ for value in true ""; do
   [[ "$fail_fast_status" -eq 2 && ! -s "$TMP_ROOT/check-calls" ]] ||
     fail "build checks accepted ATLAS_CHECK_FAIL_FAST='$value'"
 done
-grep -A2 -x '      - name: Build extension libraries' "$REPO_ROOT/.github/workflows/ci.yml" |
-  grep -qxF "          ATLAS_CHECK_FAIL_FAST: \${{ github.event_name == 'merge_group' && '1' || '0' }}" ||
+# CI stops a merge group's build checks at the first failure: the step that runs them sets
+# ATLAS_CHECK_FAIL_FAST in its own env, to exactly this expression. The step is read by its
+# layout, from its `- name:` line to the next line at or left of its dash, so its other keys
+# (timeout-minutes, ...) may sit anywhere in it; the setting may not leave the step's env, be
+# given twice, or change.
+merge_group_fails_fast() {
+  python3 - "$1" <<'PY'
+import sys
+
+STEP = "Build extension libraries"
+SETTING = "ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}"
+lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+
+
+def indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" "))
+
+
+starts = [n for n, line in enumerate(lines) if line.strip() == f"- name: {STEP}"]
+if len(starts) != 1:
+    raise SystemExit(f"{len(starts)} steps are named {STEP!r}, not one")
+dash = indent(lines[starts[0]])
+in_env, found = False, []
+for line in lines[starts[0] + 1:]:
+    if not line.strip() or line.strip().startswith("#"):
+        continue
+    if indent(line) <= dash:
+        break
+    if indent(line) == dash + 2:
+        in_env = line.strip() == "env:"
+    elif in_env and indent(line) == dash + 4 and line.strip().split(":", 1)[0] == "ATLAS_CHECK_FAIL_FAST":
+        found.append(line.strip())
+if found != [SETTING]:
+    raise SystemExit(f"the env of the step {STEP!r} sets {found!r}, not [{SETTING!r}]")
+PY
+}
+merge_group_fails_fast "$REPO_ROOT/.github/workflows/ci.yml" >"$TMP_ROOT/output.log" 2>&1 || {
+  cat "$TMP_ROOT/output.log" >&2
   fail "CI does not stop a merge group's build checks at the first failure"
+}
+# The check passes the step as it is, as it was before timeout-minutes, and with other keys
+# anywhere in the step or its env; it fails the setting removed, given twice, changed, under
+# another key of the step, in the next step, or in the job's env.
+FAST="$TMP_ROOT/fail-fast"
+rm -rf "$FAST" && mkdir -p "$FAST"
+python3 - "$REPO_ROOT/.github/workflows/ci.yml" "$FAST" <<'PY' || fail "the fail-fast fixtures cannot be made"
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+step = "      - name: Build extension libraries\n"
+setting = "          ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}\n"
+run = "        run: scripts/check.sh build\n"
+start = text.index(step)
+end = text.index("\n      - ", start) + 1
+head, block, tail = text[:start], text[start:end], text[end:]
+job = head.rindex("\n", 0, head.rindex("\n    steps:\n")) + 1
+assert block.count(setting) == block.count(run) == 1 and head.count("\n    steps:\n")
+without = block.replace(setting, "")
+following = tail.split("\n", 1)[0] + "\n"
+cases = {
+    "pass-as-is": block,
+    "pass-before-timeout": re.sub(r"(?m)^        timeout-minutes:.*\n", "", block),
+    "pass-other-keys": block.replace(step, step + "        continue-on-error: false\n")
+    .replace("        env:\n", "        env:\n          OTHER: '1'\n")
+    .replace(setting, setting + "          LATER: '0'\n").replace(run, run + "        working-directory: .\n"),
+    "fail-removed": without,
+    "fail-twice": block.replace(setting, setting * 2),
+    "fail-changed": block.replace("&& '1' || '0'", "&& '1' || '1'"),
+    "fail-respaced": block.replace("== 'merge_group'", "==  'merge_group'"),
+    "fail-other-key": without.replace(run, run + "        with:\n" + setting),
+}
+for name, changed in cases.items():
+    Path(sys.argv[2], f"{name}.yml").write_text(head + changed + tail, encoding="utf-8")
+Path(sys.argv[2], "fail-next-step.yml").write_text(
+    head + without + tail.replace(following, following + "        env:\n" + setting, 1), encoding="utf-8")
+Path(sys.argv[2], "fail-job-env.yml").write_text(
+    head[:job] + "    env:\n  " + setting + head[job:] + without + tail, encoding="utf-8")
+PY
+for fixture in "$FAST"/*.yml; do
+  case="$(basename "$fixture" .yml)"
+  if merge_group_fails_fast "$fixture" >"$TMP_ROOT/output.log" 2>&1; then
+    [[ "$case" == pass-* ]] || fail "the fail-fast check passed a ci.yml it should refuse: $case"
+  elif [[ "$case" == pass-* ]]; then
+    cat "$TMP_ROOT/output.log" >&2
+    fail "the fail-fast check refused a ci.yml that sets it: $case"
+  fi
+done
 
 if grep -q 'github\.event\.pull_request\.draft' \
   "$REPO_ROOT/.github/workflows/ci.yml"; then
@@ -937,9 +1182,10 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_shims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_tasks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_in_progress.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
 
@@ -947,18 +1193,15 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.p
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_duplicate_check.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_pipeline_health.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/labels" -p test_apply_stage_labels.py -v
 else
   echo "skipped [scripts]: the tool tests (ATLAS_TOOL_TESTS=skip)."
 fi

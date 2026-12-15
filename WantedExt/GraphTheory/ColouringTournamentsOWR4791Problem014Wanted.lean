@@ -36,7 +36,7 @@ namespace MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014Wanted
 Source: P. Seymour (joint work with E. Berger, K. Choromanski, M. Chudnovsky, J. Fox, M. Loebl, A.
 Scott and S. Thomassé), Colouring tournaments, in Combinatorics, Oberwolfach Reports 8 (2011), no.
 1, pp. 25-28, statements 7 and 8, pp. 27-28, DOI 10.4171/OWR/2011/01. UnsolvedMath record
-UM-30001657 (`OWR-4791-014`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-30001657 (`OWR-4791-014`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 As in the source, a tournament is a finite digraph with exactly one edge between any two distinct
 vertices (`Digraph`, no loops); `X` is transitive if the subtournament on `X` has no directed cycle
