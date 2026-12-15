@@ -392,7 +392,7 @@ public theorem forced_linear_recurrence_periodic_orbit
         exact (norm_mul_le _ _).trans (mul_le_mul hA (hpowbound q) (norm_nonneg _) hM0)
       have hd : IsSolution η Υ 0 (fun u => x u - xstar u) := by
         intro u
-        show x (u + 1) - xstar (u + 1) = Υ u *ᵥ (x u - xstar u) + 0
+        change x (u + 1) - xstar (u + 1) = Υ u *ᵥ (x u - xstar u) + 0
         rw [add_zero, hx u, hxstar_sol u, Matrix.mulVec_sub]
         abel
       have hdt : x t - xstar t = transMat η Υ t 0 *ᵥ (x 0 - xstar 0) := by
