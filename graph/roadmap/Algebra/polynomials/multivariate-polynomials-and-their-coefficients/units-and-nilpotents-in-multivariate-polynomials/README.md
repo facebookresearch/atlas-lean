@@ -1,21 +1,19 @@
 # Constant units and reduced multivariate polynomial rings
 
-A reduced coefficient ring may have zero divisors, but it has no nonzero nilpotents. Its polynomial rings are again reduced, and their invertible elements are precisely the constant units. Two tests distinguish constant polynomials even over a commutative semiring: absence of variables and vanishing total degree.
+Let $R$ be a reduced commutative ring with identity and $I$ any set. A polynomial $f\in R[X_i\mid i\in I]$ is invertible if and only if there exists a unit $r\in R$ such that $f=C(r)$, where $C$ includes the coefficients as constant polynomials. This description also applies when $I$ is empty.
 
-## Constants, powers and units
+## Idea
 
-- [Recognizing constant polynomials by the absence of variables](empty-variable-support.md)
-- [Recognizing constant polynomials by total degree zero](total-degree-zero.md)
-- [Multivariate polynomial rings over reduced rings are reduced](reduced-polynomial-ring.md)
-- [The constant-polynomial map reflects units](constants-reflect-units.md)
-- [Testing polynomial units over a reduced ring by total degree](unit-test-over-a-reduced-ring.md)
+A nonconstant coefficient of an invertible polynomial must be nilpotent in the commutative setting. When the coefficient ring is reduced this forces such coefficients to vanish.
+
+## Statements
+
 - [The units over a reduced ring are exactly its constant units](constant-units.md)
-
-## General coefficient tests
-
-- [Nilpotence of a polynomial can be tested on its coefficients](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/nilpotence-by-coefficients.md)
-- [Invertibility of a polynomial from its constant and nonconstant coefficients](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/unit-test-by-coefficients.md)
-- [A scalar annihilator for a polynomial zero divisor in several variables](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/mccoy-in-several-variables.md)
+- [Recognizing constant polynomials by the absence of variables](empty-variable-support.md) — identifies constant polynomials by absence of variables.
+- [Recognizing constant polynomials by total degree zero](total-degree-zero.md) — recognizes the same constant condition by degree.
+- [Multivariate polynomial rings over reduced rings are reduced](reduced-polynomial-ring.md) — relates nilpotence in the polynomial ring to the coefficient ring.
+- [The constant-polynomial map reflects units](constants-reflect-units.md) — reduces the unit test for a constant to the coefficient ring.
+- [Testing polynomial units over a reduced ring by total degree](unit-test-over-a-reduced-ring.md) — eliminates nonconstant coefficients using reducedness.
 
 ## Sources
 

@@ -5,7 +5,6 @@ Suppose $R$ is a reduced commutative ring with identity and $f\in R[X_i\mid i\in
 ## Related results
 
 - [Recognizing constant polynomials by total degree zero](total-degree-zero.md)
-- [Invertibility of a polynomial from its constant and nonconstant coefficients](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/unit-test-by-coefficients.md)
 
 ## Sources
 
