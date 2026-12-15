@@ -1,6 +1,6 @@
 # Gaussian normalization for a complex matrix acting on real vectors
 
-Let $A=B+iC$ be an $n\times n$ complex matrix, with entrywise real and imaginary parts $B$ and $C$. Assume $B$ is positive definite and that
+Let $A=B+iC$ be an $n\times n$ complex matrix, with entrywise real and imaginary parts $B$ and $C$. Assume $x^{\mathsf T}Bx>0$ for each nonzero real vector $x$, without imposing symmetry on $B$, and that
 
 $$\|Cx\|_2<\|Bx\|_2\qquad\text{for every }x\in\mathbb R^n\setminus\{0\}.$$
 
@@ -12,6 +12,8 @@ The integral is absolutely convergent. Its factor is the complex determinant, no
 
 ## Depends on
 
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md): the integration variable and the vectors compared in the strict inequality lie in real Euclidean space.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): use the product of the ordinary one-dimensional Lebesgue measures, one for each real coordinate.
 
