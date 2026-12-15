@@ -46,7 +46,7 @@ private theorem transcendental_of_one_lt (W : WeierstrassCurve F)
   exact Valuation.transcendental_of_ne_one (v := W.valuationAtInfinity) F f hf0 (ne_of_gt h)
 
 /-- The generic `y` is integral over `F(x)`, by the Weierstrass equation. -/
-private theorem isIntegral_genericY (W : WeierstrassCurve F) [W.IsElliptic] :
+private theorem isIntegral_genericY (W : WeierstrassCurve F) :
     _root_.IsIntegral F⟮Affine.genericX W F⟯ (Affine.genericY W F) := by
   set x := Affine.genericX W F
   set y := Affine.genericY W F
