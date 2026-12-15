@@ -23,7 +23,7 @@ where $\nu$ is the outward unit normal. Then $u-v$ is a single real constant on 
 
 - [Green's first identity](first-green-identity.md)
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
-- [Is const of mfderiv eq zero](../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/is-const-of-mfderiv-eq-zero-2.md)
+- [Is const of mfderiv eq zero](../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/derivative-of-a-map-between-manifolds/is-const-of-mfderiv-eq-zero-2.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 
 ## Expansion

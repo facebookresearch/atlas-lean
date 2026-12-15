@@ -661,6 +661,11 @@ for policy in audit_compiled_modules.py check_axioms.lean audit_rebuilt_modules.
   cp "$TMP_ROOT/$policy" "$TMP_ROOT/repo/scripts/checks/$policy"
 done
 
+# The cases below test the full import that pushes to main and local runs make: pin it,
+# since the script imports in parts when GITHUB_EVENT_NAME is a pull request or a merge
+# group, and a CI run's own event would otherwise reach it.
+export ATLAS_DECLARATION_COLLISIONS=full
+
 # Declaration collisions: every tracked module of the audited libraries, and nothing
 # else, is imported into one environment; a module without its .olean, or a failing
 # `git ls-files`, fails before Lean runs; and the module list is the one the wiki's
@@ -984,6 +989,8 @@ grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {'
 grep -qx '  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
 
+unset ATLAS_DECLARATION_COLLISIONS
+
 # Build checks run diagnostics, then collisions, then the compiled audit, which takes
 # longer than the collision check. By default every check runs and every failure is
 # reported; with ATLAS_CHECK_FAIL_FAST=1, which CI sets for merge groups only, check.sh
@@ -1197,6 +1204,7 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/labels" -p test_apply_stage_labels.py -v
 else
   echo "skipped [scripts]: the tool tests (ATLAS_TOOL_TESTS=skip)."
 fi
