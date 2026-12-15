@@ -37,11 +37,6 @@ in $N_M$.
   functions
 - [Nonempty proper flats of a matroid](proper-flat.md), for the flats labelling the generators
 
-## Background
-
-- [The class $\ell(c)$](ell-class.md)
-- [Strictly submodular function](is-strictly-submodular.md)
-
 ## Sources
 
 - K. Adiprasito, J. Huh and E. Katz, *Hodge theory for combinatorial geometries*, Ann. of Math. 188
