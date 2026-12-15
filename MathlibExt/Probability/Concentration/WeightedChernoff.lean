@@ -208,14 +208,18 @@ private lemma centered_facts (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (h
   exact mul_le_mul_of_nonneg_right (hcC i)
     (mul_nonneg (hc i) (integral_nonneg_of_zero_or_one (hX01 i)))
 
-/-- **Weighted Chernoff inequality, upper tail.** Let `X i` (for `i` in a finite type `ι`) be
-independent measurable random variables with values in `{0, 1}` almost surely, let
-`0 ≤ c i ≤ C`, and let `X = ∑ i, c i * X i`. Then for every `t ≥ 0`,
-`P(X - E X ≥ t) ≤ exp (-t² / (2 C (E X + t / 3)))`.
+/-- **Weighted Chernoff inequality, upper tail.**
+Let $(\Omega, P)$ be a probability space, let $\iota$ be a finite index set, and let
+$(X_i)_{i \in \iota}$ be independent measurable real random variables, each taking values
+in $\{0, 1\}$ almost surely. Let $C \in \mathbb{R}$, let $c_i \in \mathbb{R}$ satisfy
+$0 \le c_i \le C$ for every $i \in \iota$, and put $X = \sum_{i \in \iota} c_i X_i$ and
+$\mu = \mathbb{E}X$. Then for every $t \ge 0$,
+$$P(X - \mu \ge t) \le \exp\left(-\frac{t^2}{2C(\mu + t/3)}\right),$$
+where a fraction with denominator $0$ is read as $0$.
 
-Derived here from Bernstein's inequality with variance proxy `C · E X`. The source (Theorem 4.1
+Derived here from Bernstein's inequality with variance proxy $C \mu$. The source (Theorem 4.1
 of Kang, Kelly, Kühn, Methuku and Osthus, Ann. of Math. 198 (2023), citing Chung and Lu, Ann.
-Comb. 6 (2002)) states only the two-sided bound `weighted_chernoff`. -/
+Comb. 6 (2002)) states only the two-sided bound. -/
 theorem weighted_chernoff_upper (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
@@ -237,14 +241,18 @@ theorem weighted_chernoff_upper (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C)
     rw [hE, measureReal_empty]
     exact (Real.exp_pos _).le
 
-/-- **Weighted Chernoff inequality, lower tail.** Let `X i` (for `i` in a finite type `ι`) be
-independent measurable random variables with values in `{0, 1}` almost surely, let
-`0 ≤ c i ≤ C`, and let `X = ∑ i, c i * X i`. Then for every `t ≥ 0`,
-`P(E X - X ≥ t) ≤ exp (-t² / (2 C (E X + t / 3)))`.
+/-- **Weighted Chernoff inequality, lower tail.**
+Let $(\Omega, P)$ be a probability space, let $\iota$ be a finite index set, and let
+$(X_i)_{i \in \iota}$ be independent measurable real random variables, each taking values
+in $\{0, 1\}$ almost surely. Let $C \in \mathbb{R}$, let $c_i \in \mathbb{R}$ satisfy
+$0 \le c_i \le C$ for every $i \in \iota$, and put $X = \sum_{i \in \iota} c_i X_i$ and
+$\mu = \mathbb{E}X$. Then for every $t \ge 0$,
+$$P(\mu - X \ge t) \le \exp\left(-\frac{t^2}{2C(\mu + t/3)}\right),$$
+where a fraction with denominator $0$ is read as $0$.
 
-Derived here from Bernstein's inequality with variance proxy `C · E X`. The source (Theorem 4.1
+Derived here from Bernstein's inequality with variance proxy $C \mu$. The source (Theorem 4.1
 of Kang, Kelly, Kühn, Methuku and Osthus, Ann. of Math. 198 (2023), citing Chung and Lu, Ann.
-Comb. 6 (2002)) states only the two-sided bound `weighted_chernoff`. -/
+Comb. 6 (2002)) states only the two-sided bound. -/
 theorem weighted_chernoff_lower (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
@@ -270,16 +278,21 @@ theorem weighted_chernoff_lower (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C)
     rw [hE, measureReal_empty]
     exact (Real.exp_pos _).le
 
-/-- **Weighted Chernoff inequality** (Chung and Lu). Let `X i` (for `i` in a finite type `ι`) be
-independent measurable random variables with values in `{0, 1}` almost surely, let
-`0 ≤ c i ≤ C`, and let `X = ∑ i, c i * X i`. Then for every `t ≥ 0`,
-`P(|X - E X| ≥ t) ≤ 2 exp (-t² / (2 C (E X + t / 3)))`.
+/-- **Weighted Chernoff inequality** (Chung and Lu).
+Let $(\Omega, P)$ be a probability space, let $\iota$ be a finite index set, and let
+$(X_i)_{i \in \iota}$ be independent measurable real random variables, each taking values
+in $\{0, 1\}$ almost surely. Let $C \in \mathbb{R}$, let $c_i \in \mathbb{R}$ satisfy
+$0 \le c_i \le C$ for every $i \in \iota$, and put $X = \sum_{i \in \iota} c_i X_i$ and
+$\mu = \mathbb{E}X$. Then for every $t \ge 0$,
+$$P(|X - \mu| \ge t) \le 2 \exp\left(-\frac{t^2}{2C(\mu + t/3)}\right),$$
+where a fraction with denominator $0$ is read as $0$.
+
+Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus assumes $c_i > 0$ and $C = \max_i c_i$;
+here $C$ is any upper bound of the weights and every $t \ge 0$ is allowed.
 
 Source: F. Chung and L. Lu, *Connected components in random graphs with given expected degree
 sequences*, Ann. Comb. 6 (2002), 125–145; Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus,
-*A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), which assumes
-`c i > 0` and `C = max c i`; here `C` is any upper bound of the weights and every `t ≥ 0` is
-allowed. -/
+*A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023). -/
 theorem weighted_chernoff (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
@@ -343,15 +356,19 @@ private lemma weighted_chernoff_pi_aux {a : ι → Prop} {p : ι → I} {κ : Ty
   rw [hint] at h
   exact h
 
-/-- **Weighted Chernoff inequality for a random set with independent elements.** Let `ι` be a
-finite type and let the random set `{i | ω i}` contain each `i` independently with probability
-`p i`, i.e. `ω` is drawn from the product law `Measure.pi fun i => Ber(True, False, p i)` on
-`ι → Prop`. For weights `0 ≤ c i ≤ C` the weighted size `X ω = ∑ i ∈ {i | ω i}, c i`, with mean
-`∑ i, c i * p i`, satisfies, for every `t ≥ 0`,
-`P(|X - ∑ i, c i * p i| ≥ t) ≤ 2 exp (-t² / (2 C (∑ i, c i * p i + t / 3)))`.
+/-- **Weighted Chernoff inequality for a random set with independent elements.** Let $\iota$ be
+a finite set, let $p_i \in [0, 1]$ for $i \in \iota$, and let $S \subseteq \iota$ be the random set
+that contains each $i$ independently with probability $p_i$: $S = \{i : \omega_i\}$, where
+$\omega = (\omega_i)_{i \in \iota}$ is drawn from the product of the laws on
+$\{\mathrm{true}, \mathrm{false}\}$ with $P(\omega_i = \mathrm{true}) = p_i$. Let
+$C \in \mathbb{R}$, let $c_i \in \mathbb{R}$ satisfy $0 \le c_i \le C$ for every $i \in \iota$, and
+put $X = \sum_{i \in S} c_i$ and $\mu = \sum_{i \in \iota} c_i p_i$ (the mean of $X$). Then for
+every $t \ge 0$,
+$$P(|X - \mu| \ge t) \le 2 \exp\left(-\frac{t^2}{2C(\mu + t/3)}\right),$$
+where a fraction with denominator $0$ is read as $0$.
 
-This is `weighted_chernoff` (Chung and Lu, Ann. Comb. 6 (2002); Theorem 4.1 of Kang, Kelly,
-Kühn, Methuku and Osthus, Ann. of Math. 198 (2023)) for indicator summands. -/
+This is the weighted Chernoff inequality (Chung and Lu, Ann. Comb. 6 (2002); Theorem 4.1 of
+Kang, Kelly, Kühn, Methuku and Osthus, Ann. of Math. 198 (2023)) for indicator summands. -/
 theorem weighted_chernoff_pi_bernoulli {p : ι → I} {c : ι → ℝ} {C t : ℝ}
     (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t) :
     (Measure.pi fun i => bernoulliMeasure True False (p i)).real
@@ -367,15 +384,17 @@ theorem weighted_chernoff_pi_bernoulli {p : ι → I} {c : ι → ℝ} {C t : �
   simp only [h1]
   exact h
 
-/-- **Weighted Chernoff inequality for a binomial random subset.** Let `u` be a finite set in a
-finite type `ι` and let `s` be drawn from `setBer(u, p)`: each element of `u` is kept
-independently with probability `p`, and no element outside `u` is kept. For weights
-`0 ≤ c i ≤ C` on `u`, the weighted size `X s = ∑ i ∈ u, s.indicator c i` of the kept elements,
-with mean `p * ∑ i ∈ u, c i`, satisfies, for every `t ≥ 0`,
-`P(|X - p ∑ i ∈ u, c i| ≥ t) ≤ 2 exp (-t² / (2 C (p ∑ i ∈ u, c i + t / 3)))`.
+/-- **Weighted Chernoff inequality for a binomial random subset.** Let $\iota$ be a finite set,
+let $u \subseteq \iota$, let $p \in [0, 1]$, and let $S$ be the random subset of $u$ that contains
+each element of $u$ independently with probability $p$ and no element outside $u$. Let
+$C \in \mathbb{R}$, let $c_i \in \mathbb{R}$ for $i \in \iota$ satisfy $0 \le c_i \le C$ for every
+$i \in u$, and put $X = \sum_{i \in u \cap S} c_i$ and $\mu = p \sum_{i \in u} c_i$ (the mean of
+$X$). Then for every $t \ge 0$,
+$$P(|X - \mu| \ge t) \le 2 \exp\left(-\frac{t^2}{2C(\mu + t/3)}\right),$$
+where a fraction with denominator $0$ is read as $0$.
 
-This is `weighted_chernoff` (Chung and Lu, Ann. Comb. 6 (2002); Theorem 4.1 of Kang, Kelly,
-Kühn, Methuku and Osthus, Ann. of Math. 198 (2023)) for indicator summands. -/
+This is the weighted Chernoff inequality (Chung and Lu, Ann. Comb. 6 (2002); Theorem 4.1 of
+Kang, Kelly, Kühn, Methuku and Osthus, Ann. of Math. 198 (2023)) for indicator summands. -/
 theorem weighted_chernoff_setBernoulli {ι : Type*} [Finite ι] {u : Finset ι} {p : I}
     {c : ι → ℝ} {C t : ℝ} (hc : ∀ i ∈ u, 0 ≤ c i) (hcC : ∀ i ∈ u, c i ≤ C) (ht : 0 ≤ t) :
     (setBer((u : Set ι), p)).real
