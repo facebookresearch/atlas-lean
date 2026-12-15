@@ -3190,6 +3190,15 @@ class Place(unittest.TestCase):
         self.assertIn(f"    {HOLDING}: its item on Algebra/README.md goes too\n", result.stdout)
         self.assertIn("    Algebra/polynomials: 6 entries once placed\n", result.stdout)
 
+    def test_a_title_keeps_its_en_dash_and_its_letters(self) -> None:
+        # Printable Unicode is no Markdown: the heading and the list item take the title as given; so is math that
+        # pairs, and an ampersand that names no character.
+        title = "Loose ones – Théorie des ensembles & level $N$ and $M$"
+        result = self.place([{**PLACED[0], "title": title}])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(self.fixture.read("graph/roadmap/Algebra/groups/loose-one/README.md").startswith(f"# {title}\n"))
+        self.assertIn(f"- [{title}](loose-one/README.md)\n", self.fixture.read("graph/roadmap/Algebra/groups/README.md"))
+
     def test_held_pages_move_only_where_the_line_says_so(self) -> None:
         held = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-b.md"]
         self.refused(PLACED[:1], f"it moves held pages ({held}); a line that moves a held page says", held=[held])
@@ -3304,6 +3313,18 @@ class Place(unittest.TestCase):
         self.refused([{key: value for key, value in line.items() if key != "title"}], "'title' must be a non-empty string")
         self.refused([{**line, "held_ok": "yes"}], "'held_ok' must be true or false")
         self.refused([{**line, "title": "Two\nlines"}], "the title must be one line")
+        # A title is written into a heading and a list item as given: nothing Markdown or HTML would read there.
+        for title in ("[Loose](x.md)", "`Loose`", "<b>Loose</b>", "Loose_ones", "Loose *ones*", "Loose\\ones",
+                      "#Loose", "Loose {ones}", "Loose | ones", "see https://example.test", "Loose\tones", "Loose ~~ones~~"):
+            self.refused([{**line, "title": title}], "the title must be printable, free of addresses and of the")
+        for title in ("Loose &lt;ones&gt;", "Loose &amp; ones", "Th&eacute;orie"):
+            self.refused([{**line, "title": title}], "the title holds an HTML character reference")
+        # A numeric reference holds `#`, refused with the other markup.
+        self.refused([{**line, "title": "Loose &#60;"}], "the title must be printable, free of addresses and of the")
+        for title, why in (("Level $N", "a math delimiter `$` that pairs with no other"), ("Level $$N$$", "`$$`"),
+                           ("Level $ N$", "a math span that opens or closes on a space"),
+                           ("Level $N$ and $M $", "a math span that opens or closes on a space")):
+            self.refused([{**line, "title": title}], f"the title's math would not show as written: it holds {why}")
         self.refused([], "no line to place")
 
     def test_a_topic_or_a_destination_out_of_bounds_is_refused(self) -> None:

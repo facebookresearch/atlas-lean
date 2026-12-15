@@ -1120,6 +1120,22 @@ class Folders(Fixture):
                                  "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
         self.assertFound(self.check(head), "listing", "does not list it", "warning")
 
+    def test_a_part_its_folder_page_links_by_a_heading_is_listed(self) -> None:
+        # A folder split into parts lists each part by the heading the sync writes for it (sync_wiki.PART_HEADING), not
+        # by an item; such a heading in a code block lists nothing.
+        def listing(readme: str) -> list[str]:
+            lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row("Algebra/part-01/README.md", af(8))]
+            return self.warnings(self.check(self.repo.commit({
+                "graph/roadmap/Algebra/part-01/README.md": "# Algebra, part 1 of 1\n",
+                "graph/roadmap/Algebra/README.md": readme,
+                "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})), "listing")
+
+        base = BASE["graph/roadmap/Algebra/README.md"]
+        self.assertEqual(listing(base + "\n## [Part 1 of 1](part-01/README.md)\n"), [])
+        unlisted = listing(base + "\n```\n## [Part 1 of 1](part-01/README.md)\n```\n")
+        self.assertEqual(len(unlisted), 1)
+        self.assertIn("graph/roadmap/Algebra/README.md does not list it", unlisted[0])
+
     def add_folder(self, name: str, title: str) -> list:
         lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row(f"Algebra/{name}/README.md", af(8))]
         head = self.repo.commit({
