@@ -11,7 +11,8 @@ $K \cong \omega_A^\bullet[n]$ in the [derived category](../../../../CategoryTheo
 
 - Define derived Hom over a ring.
 - Define invertible objects of the derived category (Stacks, Tag 0B8H).
-- Prove that $R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[n]$ for some $n$ (Stacks, Tag 0A7L), using that $R\operatorname{Hom}(B, \omega_A^\bullet)$ is dualizing for a quotient $B$ of $A$ (Stacks, Tag 0A7I).
+- Prove that for a Noetherian ring $A$ with dualizing complex $\omega_A^\bullet$ and a maximal ideal $\mathfrak m$ with $\kappa = A/\mathfrak m$, $R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[n]$ for some $n \in \mathbf Z$ (Stacks, Tag 0A7L).
+- Prove that for a surjective homomorphism $A \to B$ of Noetherian rings, $R\operatorname{Hom}(B, \omega_A^\bullet)$ is a dualizing complex for $B$ (Stacks, Tag 0A7I).
 - Prove the local-ring consequence of Stacks Tag 0FNT that an invertible object of $D(A)$ is isomorphic to a shift of $A[0]$.
 
 ## Depends on

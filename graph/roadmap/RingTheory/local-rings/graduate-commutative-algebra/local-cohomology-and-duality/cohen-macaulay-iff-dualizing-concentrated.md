@@ -15,7 +15,7 @@ The following are equivalent:
 
 ## Expansion
 
-- Prove the description of the cohomology of $R\operatorname{Hom}_A(M, \omega_A^\bullet)$ for a Cohen–Macaulay module $M$ over a Noetherian local ring with normalized dualizing complex (Stacks, Tag 0B5A), from which Tag 0AWS follows.
+- Prove that for a Cohen–Macaulay finite module $M$ over a Noetherian local ring $A$ with normalized dualizing complex $\omega_A^\bullet$, $\operatorname{Ext}^{-i}_A(M, \omega_A^\bullet) = 0$ for $i \neq \dim(\operatorname{Supp}(M))$ (Stacks, Tag 0B5A).
 
 ## Depends on
 
