@@ -32,7 +32,3 @@ The source's claims beyond the statement above.
 ## Sources
 
 - E. S. Allman, J. H. Degnan and J. A. Rhodes, Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent, J. Math. Biol. 62 (2011; online 2010), 833–862, Lemma 5. <https://doi.org/10.1007/s00285-010-0355-7>
-
-Section 1, on unrooted gene trees:
-
-> the event that a particular unrooted topological gene tree is observed can be regarded as the event that any of its rooted versions occurs at that locus. [...] The probability of an $n$-leaf unrooted gene tree is therefore the sum of $2n-3$ rooted gene tree probabilities, and the unrooted gene tree probabilities form a well-defined probability distribution.
