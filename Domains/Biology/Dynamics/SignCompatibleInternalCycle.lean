@@ -70,7 +70,7 @@ metabolic networks", BMC Systems Biology 6 (2012), 140, p. 2, "Formal definition
 Equation (2), doi:10.1186/1752-0509-6-140, which defines a loop of $v$ on the internal reactions
 alone: a nonzero $x$ with $S_{\mathrm{int}} x = 0$ and
 $\operatorname{sign} x_i \in \{\operatorname{sign} v_i, 0\}$ for every $i$; writing it over
-all reactions, with $k$ vanishing on the exchange reactions, is derived here. D. De Martino,
+all reactions, with $k$ vanishing on the exchange reactions, is introduced here. D. De Martino,
 F. Capuani, M. Mori, A. De Martino and E. Marinari, "Counting and correcting thermodynamically
 infeasible flux cycles in genome-scale metabolic networks", Metabolites 3 (2013), 946–966,
 Section 1, Equation (3), and Section 2.2.4, Figure 2 and Equations (8)–(11),
@@ -91,7 +91,7 @@ metabolic networks", BMC Systems Biology 6 (2012), 140, p. 2, "Formal definition
 Equation (2), doi:10.1186/1752-0509-6-140, where $v$ contains a loop when some nonzero $x$ on the
 internal reactions has $S_{\mathrm{int}} x = 0$ and
 $\operatorname{sign} x_i \in \{\operatorname{sign} v_i, 0\}$ for every $i$; writing the
-condition over all reactions is derived here.
+condition over all reactions is introduced here.
 D. De Martino, F. Capuani, M. Mori, A. De Martino and E. Marinari, "Counting and correcting
 thermodynamically infeasible flux cycles in genome-scale metabolic networks", Metabolites 3
 (2013), 946–966, Section 1, Equation (3), and Section 2.2.4, Figure 2 and Equations (8)–(11),
