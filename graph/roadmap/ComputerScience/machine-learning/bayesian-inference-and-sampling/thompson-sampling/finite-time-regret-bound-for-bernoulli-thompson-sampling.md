@@ -23,7 +23,10 @@ $$
 
 - [Bernoulli Thompson sampling](thompson-sampling.md)
 - [Bernoulli bandit](bernoulli-environment.md)
+- [Mean of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
+- [Largest mean of a bandit](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/max-mean.md)
 - [Regret of a bandit policy](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/regret.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
 
 ## Proof depends on

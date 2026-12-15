@@ -20,10 +20,11 @@ where $\Delta = \min_{i : \Delta_i > 0} \Delta_i$ is the smallest positive gap.
 ## Proof depends on
 
 - [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
+- [Pull count of an arm](../multi-armed-bandits/canonical-bandit-model/pull-count.md)
 - [Regret decomposition for stochastic bandits](../multi-armed-bandits/regret-decomposition-for-stochastic-bandits.md)
 
 The source's proof replaces the distributions of the best and the worst arms by the Dirac mass at $0$, compares the
-likelihoods of the histories under the two models, and bounds the resulting expectations by Jensen's inequality and by
+likelihoods of the histories under the two models through the pull counts, and bounds the resulting expectations by Jensen's inequality and by
 the cumulative regret, through the expected pull counts (pp. 7–9).
 
 ## Sources
