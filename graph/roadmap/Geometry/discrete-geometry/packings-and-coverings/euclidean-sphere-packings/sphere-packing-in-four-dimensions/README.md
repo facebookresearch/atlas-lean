@@ -1,0 +1,15 @@
+# Sphere packing in four dimensions
+
+- [Four-dimensional Euclidean space](space.md)
+- [Positive radii](positive-radius.md)
+- [Packings of congruent balls in $\mathbb{R}^4$](packing.md)
+- [Packed ball](packed-ball.md)
+- [Region covered by a packing](packing-region.md)
+- [Density of a packing in a ball](finite-radius-density.md)
+- [Density of a packing at a fixed radius](centered-radius-density.md)
+- [Upper density of a packing](upper-density.md)
+- [Sphere-packing density of $\mathbb{R}^4$](sphere-packing-density4.md)
+- [Observation balls and covered volume](observation-balls-and-covered-volume/README.md)
+- [Unit-ball volume and centre density](unit-ball-and-centre-density/README.md)
+- [Approximation by periodic packings](periodic-approximation/README.md)
+- [Bounds on the optimal density](bounds-on-the-optimal-density/README.md)

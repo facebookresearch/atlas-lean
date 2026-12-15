@@ -1,6 +1,6 @@
 # Origin normalization of the entire free radial solution
 
-Fix an integer $\ell\ge0$. For the reduced free radial equation $-u''+\ell(\ell+1)u/r^2=zu$ on $r>0$, let $F_\ell(z,r)=k^{-\ell}rj_\ell(kr)$ with $k^2=z$, using its entire extension at $z=0$. For fixed $z\in\mathbb C$, as $r\downarrow0$ this solution satisfies
+Fix an integer $\ell\ge0$. For the reduced free radial equation $-u''+\ell(\ell+1)u/r^2=zu$ on $r>0$, use the spherical Bessel function $j_\ell$ of the entire solution pair, and put $F_\ell(z,r)=k^{-\ell}rj_\ell(kr)$ with $k^2=z$, using its entire extension at $z=0$. For fixed $z\in\mathbb C$, as $r\downarrow0$ this solution satisfies
 
 $$F_\ell(z,r)=\frac{2^\ell\ell!}{(2\ell+1)!}\,r^{\ell+1}\bigl(1+O(r^2)\bigr).$$
 
@@ -8,6 +8,7 @@ It is square integrable near zero in the reduced radial measure $dr$ and satisfi
 
 ## Depends on
 
+- [An entire solution pair for the free radial equation](an-entire-solution-pair-for-the-free-radial-equation.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
