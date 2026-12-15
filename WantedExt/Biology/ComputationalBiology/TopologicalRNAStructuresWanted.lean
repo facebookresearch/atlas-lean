@@ -13,8 +13,6 @@ Li and Reidys (2016) count `r`-canonical topological RNA structures of genus `g`
 arc-length `λ` by their bivariate generating function `𝐃_g(x, y) = ∑ d_g(n, l) xⁿ yˡ`
 (`Domains.Biology.ComputationalBiology.TopologicalRNAStructures.genFun`). This file states:
 
-* the genus-`0` functional equation `(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` for `λ ≥ 1` and `r ≥ 1`
-  (Theorem 5, equation (3));
 * for `g ≥ 1`, the Huang–Reidys form of the shape series `𝐒_g` (Theorem 4);
 * for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the shape decomposition
   `𝐃_g = 𝐃_0 𝐒_g(w) = (𝐀 / 𝐁) 𝐂_g(z)` with `w = (x²y)^r 𝐃_0² / (1 - x²y - (x²y)^r (𝐃_0² - 1))`
@@ -32,8 +30,11 @@ uniformly for `y` in a complex neighbourhood of `1`. The speed of convergence in
 limit theorem is a bound `K / √n` on `|P(Y*_{g,n} < t) - Φ(t)|` that holds for all real `t` and
 all large `n`, where `Φ` is the distribution function of the standard Gaussian law.
 
-The Harer–Zagier form of `𝐂_g` and the integrality of the coefficients `κ_g(n)` (Theorems 2
-and 3) are stated in `WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
+The genus-`0` functional equation `(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` for `λ ≥ 1` and `r ≥ 1`
+(Theorem 5, equation (3)) is proved in
+`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero`. The Harer–Zagier form of
+`𝐂_g` and the integrality of the coefficients `κ_g(n)` (Theorems 2 and 3) are stated in
+`WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
 
 Sources: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
 arXiv:1606.06956 (2016), Sections 2–4 and 9, Theorems 4, 5 and 7–9, Corollary 2, equations
@@ -56,20 +57,6 @@ namespace WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted
 
 open Domains.Biology.ComputationalBiology.TopologicalRNAStructures MetaMathlibExt.HarerZagier
   Filter Topology
-
-/-- **Genus-0 functional equation** (Li–Reidys 2016, Theorem 5, equation (3)): for `λ ≥ 1` and
-`r ≥ 1`, the genus-`0` generating function `𝐃_0 = genFun 0 λ r` satisfies
-`(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` in `ℚ⟦x, y⟧`.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 5, equation (3), attributed there to C. Barrett,
-T. J. X. Li and C. M. Reidys, *RNA secondary structures having a compatible sequence of certain
-nucleotide ratios*, J. Comput. Biol. (2016). -/
-public theorem_wanted genFun_zero_functional_equation {lam r : ℕ} (hlam : 1 ≤ lam)
-    (hr : 1 ≤ r) :
-    ((arcMonomial ^ r : MvPolynomial (Fin 2) ℚ) : MvPowerSeries (Fin 2) ℚ) * genFun 0 lam r ^ 2 -
-        (polyB lam r : MvPowerSeries (Fin 2) ℚ) * genFun 0 lam r +
-          (polyA r : MvPowerSeries (Fin 2) ℚ) = 0
 
 /-- **Shapes are counted by the Huang–Reidys polynomial** (Li–Reidys 2016, Theorem 4): for
 `g ≥ 1`, the
