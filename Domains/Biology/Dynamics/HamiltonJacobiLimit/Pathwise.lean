@@ -281,6 +281,176 @@ theorem stays_good {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → �
       · rw [le_antisymm hj h]; exact step k hgood hT
   exact fun k hk => hall k hk k le_rfl
 
+/-- **Compensator bounds at all times**, once every state before the horizon is good. -/
+theorem bounds_of_good {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
+    (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
+    {bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit t : ℝ}
+    (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
+    (hpb : ∀ x, p x ≤ pbar) (hpmin : 0 < pmin) (hpm : ∀ x, pmin ≤ p x) (hLp : 0 ≤ Lp)
+    (hLbd : 0 ≤ Lbd) (hpLip : ∀ x y, |p x - p y| ≤ Lp * dist x y)
+    (hbdLip : ∀ x y, |(b x - d x) - (b y - d y)| ≤ Lbd * dist x y)
+    (hθ0 : 0 ≤ θ)
+    (hbdpos : ∀ x, (bbar + 2 * dbar) / (K : ℝ) ^ a ≤ b x - d x)
+    (hR : ∑ ℓ, Slopes.wt K m G ℓ * Real.exp (Real.log K * (L' * |Grid.rep (trait m ℓ)|)) ≤ CR)
+    (x : Population m) (hxa : ∀ i, a₁ ≤ exponent K (x i))
+    (hxB : ∀ i, exponent K (x i) ≤ Bmax)
+    (hxf : ∀ i, (exponent K (x (i + 1)) - exponent K (x i)) / spacing m ≤ Ainit)
+    (hxb : ∀ i, (exponent K (x (i - 1)) - exponent K (x i)) / spacing m ≤ Ainit)
+    (ω : Noise m) (hE : ∀ j, 0 ≤ (ω j).2) (D : Fin (m : ℕ) → Population m → ℝ) (N : ℕ)
+    (hqD : ∀ i y, Good.GoodState K m a M L' y →
+      EventJumpHold.holdRate (eventRate K m b d p G) y * D i y = LogCount.Lf K m b d p G y i)
+    (hN : ∀ k, JumpHold.jumpTime (EventJumpHold.holdRate (eventRate K m b d p G)) x ω k ≤ t →
+      k < N)
+    (hclose1 : ∀ i j s, (∀ j' ≤ j, Good.GoodState K m a M L' (ctmcJumpChain x ω j')) →
+      JumpHold.jumpTime (EventJumpHold.holdRate (eventRate K m b d p G)) x ω j ≤ s →
+      s < JumpHold.jumpTime (EventJumpHold.holdRate (eventRate K m b d p G)) x ω (j + 1) →
+      s ≤ t → |Real.log (ctmcJumpChain x ω j i) - Real.log (x i) -
+        CompTime.compN (EventJumpHold.holdRate (eventRate K m b d p G)) (D i) x ω N s| ≤
+          Real.log K * θ)
+    (hgoodall : ∀ k, JumpHold.jumpTime (EventJumpHold.holdRate (eventRate K m b d p G)) x ω k ≤ t →
+      Good.GoodState K m a M L' (ctmcJumpChain x ω k))
+    {τ : ℝ} (hτ0 : 0 ≤ τ) (hτt : τ ≤ t / Real.log K) :
+    let Â : Fin (m : ℕ) → ℝ → ℝ := fun i u => exponent K (x i) +
+      CompTime.compN (EventJumpHold.holdRate (eventRate K m b d p G)) (D i) x ω N
+        (u * Real.log K) / Real.log K
+    (∀ i, a₁ ≤ Â i τ) ∧
+    (∀ i, Â i τ ≤ Bmax + ((bbar + Real.exp (2 * Real.log K * θ) * pbar *
+        ∑ ℓ, Slopes.wt K m G ℓ) * (1 + 1 / (K : ℝ) ^ a) + 2 * dbar / (K : ℝ) ^ a) *
+        (t / Real.log K)) ∧
+    (∀ i, (Â (i + 1) τ - Â i τ) / spacing m ≤ Ainit + Lp / pmin * (Bmax - a₁) +
+        (Lbd + Lp / pmin * bbar + Lp / pmin * pbar * Real.exp 1 * ∑ ℓ, Slopes.wt K m G ℓ +
+          (Lp / pmin * Lp * spacing m + pbar * (2 * Real.log K * (Lp / pmin) * θ +
+            4 * Real.log K * θ / spacing m)) * CR +
+          (2 / spacing m + Lp / pmin) * ((bbar + 2 * dbar + pbar * CR) / (K : ℝ) ^ a)) *
+          (t / Real.log K)) ∧
+    (∀ i, (Â (i - 1) τ - Â i τ) / spacing m ≤ Ainit + Lp / pmin * (Bmax - a₁) +
+        (Lbd + Lp / pmin * bbar + Lp / pmin * pbar * Real.exp 1 * ∑ ℓ, Slopes.wt K m G ℓ +
+          (Lp / pmin * Lp * spacing m + pbar * (2 * Real.log K * (Lp / pmin) * θ +
+            4 * Real.log K * θ / spacing m)) * CR +
+          (2 / spacing m + Lp / pmin) * ((bbar + 2 * dbar + pbar * CR) / (K : ℝ) ^ a)) *
+          (t / Real.log K)) := by
+  intro Â
+  have hÂ : ∀ i u, Â i u = exponent K (x i) + CompTime.compN
+      (EventJumpHold.holdRate (eventRate K m b d p G)) (D i) x ω N (u * Real.log K) /
+        Real.log K := fun i u => rfl
+  set q := EventJumpHold.holdRate (eventRate K m b d p G) with hqdef
+  have hq0 : ∀ y, 0 < q y := EventJumpHold.holdRate_pos _ (fun e y => le_max_left _ _)
+  have hlogK : 0 < Real.log K := Real.log_pos (by exact_mod_cast hK)
+  have hmono := CadlagPath.jumpTime_mono hq0 hE (x := x)
+  have hN0 : (0 : ℝ) < (K : ℝ) ^ a := by positivity
+  have hδ : 0 < spacing m := by unfold spacing; positivity
+  have hbbar : 0 ≤ bbar := (hb 0).trans (hbb 0)
+  have hdbar : 0 ≤ dbar := (hd 0).trans (hdb 0)
+  have hpbar : 0 ≤ pbar := (hp 0).trans (hpb 0)
+  have hW : 0 ≤ ∑ ℓ, Slopes.wt K m G ℓ :=
+    Finset.sum_nonneg fun ℓ _ => Slopes.wt_nonneg hK.le hG0 ℓ
+  have hCR : 0 ≤ CR := (Finset.sum_nonneg fun ℓ _ => mul_nonneg (Slopes.wt_nonneg hK.le hG0 ℓ)
+    (Real.exp_pos _).le).trans hR
+  have hlam : 0 ≤ Lp / pmin := div_nonneg hLp hpmin.le
+  set C₁ := (bbar + Real.exp (2 * Real.log K * θ) * pbar * ∑ ℓ, Slopes.wt K m G ℓ) *
+    (1 + 1 / (K : ℝ) ^ a) + 2 * dbar / (K : ℝ) ^ a with hC₁
+  have hC₁0 : 0 ≤ C₁ := by positivity
+  set C₂ := Lbd + Lp / pmin * bbar + Lp / pmin * pbar * Real.exp 1 * ∑ ℓ, Slopes.wt K m G ℓ +
+    (Lp / pmin * Lp * spacing m + pbar * (2 * Real.log K * (Lp / pmin) * θ +
+      4 * Real.log K * θ / spacing m)) * CR +
+    (2 / spacing m + Lp / pmin) * ((bbar + 2 * dbar + pbar * CR) / (K : ℝ) ^ a) with hC₂
+  have hC₂0 : 0 ≤ C₂ := by positivity
+  have hgoodN : ∀ y, Good.GoodState K m a M L' y → ∀ j, (K : ℝ) ^ a ≤ y j := fun y hy j =>
+    Good.rpow_le_of_le_exponent hK (by have := hy.1 j; omega) (hy.2.1 j)
+  set Z : ℝ → Population m := fun u => JumpHold.path q x ω (u * Real.log K) with hZdef
+  have hZ : ∀ u ∈ Ico 0 τ, ∃ j, JumpHold.jumpTime q x ω j ≤ u * Real.log K ∧
+      u * Real.log K < JumpHold.jumpTime q x ω (j + 1) ∧ Z u = ctmcJumpChain x ω j := by
+    intro u hu
+    have hs0 : 0 ≤ u * Real.log K := mul_nonneg hu.1 hlogK.le
+    have hut : u * Real.log K < t := by
+      have := (lt_div_iff₀ hlogK).1 (lt_of_lt_of_le hu.2 hτt); linarith
+    have hTN : t < JumpHold.jumpTime q x ω N := by
+      by_contra hc; push Not at hc; exact lt_irrefl _ (hN N hc)
+    have hN1 : 1 ≤ N := by
+      rcases Nat.eq_zero_or_pos N with h0 | h0
+      · rw [h0] at hTN; simp [JumpHold.jumpTime] at hTN; linarith
+      · exact h0
+    have hsk : u * Real.log K < JumpHold.jumpTime q x ω (N - 1 + 1) := by
+      rw [Nat.sub_add_cancel hN1]; linarith
+    obtain ⟨j, -, h1, h2⟩ := exists_hold_le hs0 hsk
+    exact ⟨j, h1, h2, JumpHold.path_eq_ctmcJumpChain hq0 hE h1 h2⟩
+  have hjt : ∀ u ∈ Ico 0 τ, ∀ j, JumpHold.jumpTime q x ω j ≤ u * Real.log K →
+      JumpHold.jumpTime q x ω j ≤ t := fun u hu j h1 => by
+    have := (lt_div_iff₀ hlogK).1 (lt_of_lt_of_le hu.2 hτt); linarith
+  have hZg : ∀ u ∈ Ico 0 τ, Good.GoodState K m a M L' (Z u) := fun u hu => by
+    obtain ⟨j, h1, -, hj⟩ := hZ u hu
+    rw [hj]; exact hgoodall j (hjt u hu j h1)
+  have hcont : ∀ i, ContinuousOn (Â i) (Icc 0 τ) := fun i =>
+    (continuous_const.add (((CompTime.continuous_compN _ _ _ _ _).comp
+      (continuous_id.mul continuous_const)).div_const _)).continuousOn
+  have hder : ∀ i, ∀ u ∈ Ico 0 τ,
+      HasDerivWithinAt (Â i) (LogCount.Lf K m b d p G (Z u) i) (Ici u) u := by
+    intro i u hu
+    obtain ⟨j, h1, h2, hj⟩ := hZ u hu
+    have hjN : j < N := hN j (hjt u hu j h1)
+    have hd := CompTime.hasDerivWithinAt_compN hq0 (D i) x hE hjN h1 h2
+    have hr := hasDerivWithinAt_rescale hlogK hd
+    rw [hj, ← hqD i _ (hgoodall j (hjt u hu j h1))]
+    exact hr.const_add _
+  have hθu : ∀ u ∈ Ico 0 τ, ∀ i, |exponent K (Z u i) - Â i u| ≤ θ := by
+    intro u hu i
+    obtain ⟨j, h1, h2, hj⟩ := hZ u hu
+    have hut : u * Real.log K ≤ t := by
+      have := (lt_div_iff₀ hlogK).1 (lt_of_lt_of_le hu.2 hτt); linarith
+    have hcl := hclose1 i j (u * Real.log K) (fun j' hj' => hgoodall j'
+      ((hmono hj').trans (hjt u hu j h1))) h1 h2 hut
+    rw [hj]
+    simp only [hÂ]
+    rw [exponent_eq_log_div, exponent_eq_log_div]
+    have : Real.log (ctmcJumpChain x ω j i) / Real.log K - (Real.log (x i) / Real.log K +
+        CompTime.compN q (D i) x ω N (u * Real.log K) / Real.log K) =
+        (Real.log (ctmcJumpChain x ω j i) - Real.log (x i) -
+          CompTime.compN q (D i) x ω N (u * Real.log K)) / Real.log K := by ring
+    rw [this, abs_div, abs_of_pos hlogK, div_le_iff₀ hlogK]
+    linarith
+  have hZ2 : ∀ u ∈ Ico 0 τ, ∀ j, 2 ≤ Z u j := fun u hu j => (hZg u hu).1 j
+  have hZN : ∀ u ∈ Ico 0 τ, ∀ j, (K : ℝ) ^ a ≤ Z u j := fun u hu j => hgoodN _ (hZg u hu) j
+  have hZL : ∀ u ∈ Ico 0 τ, ∀ j ℓ, exponent K (Z u (j + ℓ)) - exponent K (Z u j) ≤
+      L' * |Grid.rep (trait m ℓ)| := fun u hu => (hZg u hu).2.2.2
+  have hÂ0 : ∀ i, Â i 0 = exponent K (x i) := fun i => by
+    simp only [hÂ, zero_mul, compN_zero hq0 (D i) x hE N, zero_div, add_zero]
+  -- (a) lower bound.
+  have hlow : ∀ i, a₁ ≤ Â i τ := fun i => by
+    have h := Deterministic.le_of_slope_nonneg (hcont i) (hder i) (fun u hu => by
+      have h1 := Slopes.Lf_ge hK hb hd hp hG0 hbb hdb (Z u) (hZ2 u hu) i (G := G)
+      have h3 : (bbar + 2 * dbar) / (Z u i : ℝ) ≤ (bbar + 2 * dbar) / (K : ℝ) ^ a :=
+        div_le_div_of_nonneg_left (by positivity) hN0 (hZN u hu i)
+      linarith [hbdpos (trait m i)]) τ ⟨hτ0, le_rfl⟩
+    rw [hÂ0] at h
+    linarith [hxa i]
+  -- (b) upper bound.
+  have hup : ∀ i, Â i τ ≤ Bmax + C₁ * (t / Real.log K) := fun i => by
+    have h := Deterministic.fmax_le_of_isMax hK hb hd hp hG0 hbb hdb hpb hN0 Â Z hcont hder
+      hZ2 hZN hθu τ ⟨hτ0, le_rfl⟩
+    have h0 : MaxSlope.fmax Â 0 ≤ Bmax := by
+      obtain ⟨j, hj⟩ := MaxSlope.exists_eq_fmax Â 0
+      rw [← hj, hÂ0]; exact hxB j
+    have := MaxSlope.le_fmax Â i τ
+    have : C₁ * (τ - 0) ≤ C₁ * (t / Real.log K) :=
+      mul_le_mul_of_nonneg_left (by linarith) hC₁0
+    linarith
+  -- (c) gradient bounds.
+  have hgrad : ∀ (s : Fin (m : ℕ)), |Grid.rep (trait m s)| ≤ spacing m →
+      (∀ i, (exponent K (x (i + s)) - exponent K (x i)) / spacing m ≤ Ainit) →
+      ∀ i, (Â (i + s) τ - Â i τ) / spacing m ≤
+        Ainit + Lp / pmin * (Bmax - a₁) + C₂ * (t / Real.log K) := by
+    intro s hs hxs i
+    have h := Deterministic.fmax_gfun_le hK hb hd hp hG0 hbb hdb hpb hpmin hpm hLp hLbd hpLip
+      hbdLip hN0 hR s hs Â Z hcont hder hZ2 hZN hZL hθu τ ⟨hτ0, le_rfl⟩
+    have h2' := Deterministic.grad_le_of_gfun hlam s Â h (fun j => by rw [hÂ0, hÂ0]; exact hxs j)
+      (fun j => by rw [hÂ0]; exact hxB j) hlow i
+    have : C₂ * τ ≤ C₂ * (t / Real.log K) := mul_le_mul_of_nonneg_left hτt hC₂0
+    linarith
+  refine ⟨hlow, hup, hgrad 1 Chain.abs_rep_trait_one_le hxf, fun i => ?_⟩
+  have := hgrad (-1) Chain.abs_rep_trait_neg_one_le (fun i => by
+    rw [← sub_eq_add_neg]; exact hxb i) i
+  rwa [← sub_eq_add_neg] at this
+
 end Main
 
 end Pathwise
