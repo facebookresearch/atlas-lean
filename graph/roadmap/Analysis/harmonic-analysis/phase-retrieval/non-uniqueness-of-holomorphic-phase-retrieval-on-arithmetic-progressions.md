@@ -1,10 +1,14 @@
 # Non-uniqueness of holomorphic phase retrieval on arithmetic progressions of parallel lines
 
-Let $\theta \in \mathbb{R}$, let $\Lambda \subseteq a\mathbb{Z} + b$ for some $a, b \in \mathbb{R}$, and let $\mathcal{F}$ be a complex vector space of [entire functions](../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md) on $\mathbb{C}$ containing every exponential function $z \mapsto e^{\xi z}$ with $\xi \in \mathbb{C} \setminus \{0\}$. Then $e^{i\theta}(\mathbb{R} + i\Lambda)$ is not a phase-retrieval uniqueness set for $\mathcal{F}$.
+Let $\theta \in \mathbb{R}$, let $\Lambda \subseteq a\mathbb{Z} + b$ for some $a, b \in \mathbb{R}$, and let $\mathcal{F}$ be a complex vector space of functions $\mathbb{C} \to \mathbb{C}$ [holomorphic](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md) on all of $\mathbb{C}$ containing every exponential function $z \mapsto e^{\xi z}$ with $\xi \in \mathbb{C} \setminus \{0\}$. Then $e^{i\theta}(\mathbb{R} + i\Lambda)$ is not a phase-retrieval uniqueness set for $\mathcal{F}$.
 
 ## Depends on
 
-- [Entire functions](../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
