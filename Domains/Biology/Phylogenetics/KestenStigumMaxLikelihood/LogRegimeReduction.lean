@@ -172,10 +172,14 @@ theorem fail_le_of_count_test {f g Δ : ℝ} (hf : 0 < f) (hΔ : 0 < Δ) {ΨML :
   rw [hsucc]
   linarith
 
-/-- **The logarithmic regime from a count and a test.** Let `ΨML` be a maximum-likelihood
-estimator over `𝕐_{f,g}[Δ]` with `0 < f`, `0 < Δ` and `0 < δ < 1`, and let `dist` satisfy the
-count, positivity and test hypotheses with constants `C`, `p`, `0 ≤ C₁` and `0 < C₂`. Then some `κ`
-has `⌈κ log n⌉₊` sites solve the reconstruction problem at every `n ≥ 2`. This is the source's
+/-- **The logarithmic regime from a count and a test.** Let `ΨML` be a maximum-likelihood estimator
+over `𝕐_{f,g}[Δ]` with `0 < f`, `0 < Δ` and `0 < δ < 1`, and let `dist n` take pairs of trees on `n`
+taxa to `ℕ` such that, for constants `C`, `p`, `0 ≤ C₁`, `0 < C₂`, every `n ≥ 2` and every regular
+phylogeny `T₀` on `n` taxa: for every `D` at most `(C n^p)^D` distinct leaf laws come from regular
+phylogenies `T` with `dist n T₀ T ≤ D`; `dist n T₀ T ≥ 1` when the split sets of a regular phylogeny
+`T` and of `T₀` differ; and for each such `T` and every `k` some event `A` has
+`P_{T₀}(A) + P_T(Aᶜ) ≤ C₁ e^{-C₂ k dist n T₀ T}` under `k` i.i.d. sites. Then some `κ` has
+`⌈κ log n⌉₊` sites solve the reconstruction problem at every `n ≥ 2`. This is the source's
 union-bound argument, here for a general distance.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based

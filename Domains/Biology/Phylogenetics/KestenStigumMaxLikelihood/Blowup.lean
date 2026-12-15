@@ -127,10 +127,17 @@ def BlowupTest (f g Δ C₁ C₂ : ℝ) : Prop :=
         (datasetLaw T₀ k).real A + (datasetLaw T k).real Aᶜ ≤
           C₁ * Real.exp (-C₂ * k * blowupDist T₀ T)
 
-/-- **The phase transition from the three inputs.** Let `ΨML` be a maximum-likelihood estimator
-over `𝕐_{f,g}[Δ]` with `0 < Δ < f ≤ g` and `0 < δ < 1`. The neighbourhood count, positivity,
-and (below the Kesten–Stigum threshold) the distance-dependent test give both conjuncts of the
-phase transition of `mlSeqLength_kestenStigum`; the polynomial regime is proved outright. -/
+/-- **The phase transition from the three inputs.** Let `ΨML` be a maximum-likelihood estimator over
+`𝕐_{f,g}[Δ]` with `0 < Δ < f ≤ g` and `0 < δ < 1`. If the neighbourhood count
+(`BlowupCount f g Δ C p` for some `C` and `p`) and positivity (`BlowupPos f g Δ`) hold, and the
+distance-dependent test (`BlowupTest f g Δ C₁ C₂` for some `C₁ ≥ 0` and `C₂ > 0`) holds whenever `g`
+is below the Kesten–Stigum threshold, then: when `g` is below the threshold, some `κ` has
+`⌈κ log n⌉₊` sites solve the reconstruction problem at every `n ≥ 2`; when `g` is at or above it,
+some `K` has `n^K` sites do so. The logarithmic part is the source's union-bound argument; the
+polynomial regime is derived here.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (proof of Theorem 3)][roch2017phase]. -/
 theorem mlSeqLength_kestenStigum_of_blowup
     (Δ f g δ : ℝ) (hΔ : 0 < Δ) (hf : Δ < f)
     (hfg : f ≤ g) (hδ : 0 < δ) (hδ1 : δ < 1)

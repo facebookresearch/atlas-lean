@@ -254,7 +254,8 @@ theorem card_prefixes_le {ι : Type*} (F : Finset ι) (φ : ι → List Bool) (h
 
 open scoped Classical in
 include hpos₀ hpos₁ hL₀ hL₁ hnd₀ hnd₁ hMM hMM' hf hfg₀ hfg₁ hΔ0 hΔ₀ hΔ₁ in
-/- **Case I**: the good red vertices give a battery of comparable size. -/
+/- **Case I** (the many-R case of the source's proof of Proposition 3, §5.5): the good red
+vertices give a battery of comparable size. -/
 theorem caseOne_battery (hℓ : 4 ≤ ℓ) {K₀ Γ γt D : ℕ} (hK₀ : (g + 2 * ℓ * g) / f < K₀ + 1)
     (hΓ : 2 * (K₀ + 3 * ℓ + 3) < Γ) (hD1 : 2 * γt + 4 * ℓ + 6 ≤ D)
     (hD2 : g * ℓ < f * (D - γt - 2 : ℕ)) (hD3 : f * (2 * (γt + 2) : ℕ) + 4 * ℓ * g < f * D) :

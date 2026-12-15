@@ -32,25 +32,28 @@ threshold, polynomial above it.
 
 ## Derived here
 
-The following arguments are derived here rather than taken from the source:
+The proof of Proposition 3 follows the outline of the source's Section 5: the colouring of §5.3
+with Claim 5.3, the blow-up bound of Claim 5.4, the split at the end of §5.4 into the many-R case
+(§5.5) and the large-overlap case (§5.6), and the sparsification of Claims 5.7 and 5.9. The
+following steps are derived here:
 * the polynomial regime, through metric-short quartets and an induction on cherries;
 * in the proof of Proposition 1, the bound on the peeled terms, which replaces the source's
   conditional independence;
-* the proof of Proposition 3:
-  * the blow-up distance is at most `2 K (1 + 2 r) + 2 o`, with `r` the number of red vertices,
-    `o` the number of overlap pairs and the explicit constant `K = 2^(2ℓ+1) + 2ℓ + 8`: kept edges
-    realize splits (by a pure-clade lemma and a transfer of quartets), medians of matched leaves
-    have isometric images and separate clusters, candidate edges outside the overlap embed with
-    disjoint single-edge image paths, and the other edges are charged to red, yellow or root
-    vertices within `2ℓ + 1` levels;
-  * a battery from the good red vertices, when they dominate;
-  * sparsification of panels whose roots are shared by few panels, by greedy selection of
-    far-apart roots and cleaving of the test subtrees;
-  * a battery from the overlap pairs otherwise: few full vertices, few realizing edges per pair,
-    at least half of the pairs useful, a cyclic pairing of the clusters crossing an edge, and
-    panels from crossing quartets of witnesses;
-  * with no red vertex and no overlap pair, the two trees have the same leaf distances and so the
-    same splits, by the four-point identity.
+* in the blow-up bound: the bound `2 K (1 + 2 r) + 2 o`, with `r` the number of red vertices,
+  `o` the number of overlap pairs and the explicit constant `K = 2^(2ℓ+1) + 2ℓ + 8`; counting
+  overlap pairs instead of overlap edges, which avoids the source's Claim 5.2; and the embedding
+  behind it: kept edges realize splits (by a pure-clade lemma and a transfer of quartets), medians
+  of matched leaves have isometric images and separate clusters, candidate edges outside the
+  overlap embed with disjoint single-edge image paths, and the other edges are charged to red,
+  yellow or root vertices within `2ℓ + 1` levels;
+* in the many-R case, the route to each panel;
+* in sparsification, local `(ℓ, 5)`-density and the pull-back of cut points through Gromov
+  products;
+* in the large-overlap case: the forest count of full vertices, the bound on realizing edges per
+  pair, the cyclic pairing of the clusters crossing an edge, and clean witnesses; restricting to
+  clean subclusters gives the disjointness of the test subtrees in `T#`;
+* with no red vertex and no overlap pair, the two trees have the same leaf distances and so the
+  same splits, by the four-point identity.
 
 ## References
 

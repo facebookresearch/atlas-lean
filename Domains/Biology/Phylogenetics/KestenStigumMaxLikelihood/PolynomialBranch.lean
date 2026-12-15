@@ -200,7 +200,7 @@ theorem exp_mul_log_le_pow {c : ℝ} {A : ℕ} (hA : Real.exp (4 * c) ≤ 2 ^ A)
 
 /-- **The polynomial regime from short distinguishing quartets.** Let `ΨML` be a
 maximum-likelihood estimator over `𝕐_{f,g}[Δ]` with `0 < f`, `0 < Δ` and `0 < δ`. If, for
-every `n ≥ 2`, short distinguishing quartets exist with `W = c₁ log₂ n + c₂` for constants
+every `n ≥ 2`, short distinguishing quartets exist with `W = c₁ ⌊log₂ n⌋ + c₂` for constants
 `c₁` and `c₂`, then some `K` has `n^K` sites solve the reconstruction problem at every
 `n ≥ 2`. Derived here, through quartet tests and a union bound over the regular phylogenies. -/
 theorem solvesWith_pow_of_shortDistinguishing {f g Δ δ : ℝ} (hf : 0 < f) (hΔ : 0 < Δ)

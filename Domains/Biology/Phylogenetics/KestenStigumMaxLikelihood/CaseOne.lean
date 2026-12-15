@@ -740,8 +740,8 @@ theorem deep_good_vertex (hℓ : 3 ≤ ℓ) (hnd₀ : T₀.labels.Nodup) {f g L 
       exact (leaf_good (T₁ := T₁) (S := C.labels.toFinset) (SZ := C'.labels.toFinset) hL₀).2.1
 
 include hpos₀ hpos₁ hL₀ hL₁ in
-/- **A raw panel from a mismatch between two clusters** (Case I of the source's proof of
-Proposition 3, by a route derived here). Two leaves of two clusters with split-disjoint
+/- **A raw panel from a mismatch between two clusters** (in the many-R case of the source's proof
+of Proposition 3, §5.5, by a route derived here). Two leaves of two clusters with split-disjoint
 leaf sets, at different distances in the two trees, give a raw panel within `K₀ + 2ℓ + 3` levels
 below the cluster roots, for `K₀ + 1 > (g + L) / f` with `L` the distance of the cluster
 roots. -/

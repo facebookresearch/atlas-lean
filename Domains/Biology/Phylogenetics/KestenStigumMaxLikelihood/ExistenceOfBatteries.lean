@@ -13,10 +13,13 @@ public import Domains.Biology.Phylogenetics.KestenStigumMaxLikelihood.Corner
 /-!
 # Large batteries exist
 
-Roch–Sly, Proposition 3: the blow-up distance is at most a constant times the number of red
-vertices plus the number of overlap pairs. When the red vertices dominate, most of them are good
-and Case I gives a battery; otherwise Case II gives one from the overlap pairs; with neither,
-the trees have the same splits.
+Roch–Sly's Proposition 3: batteries of size comparable to the blow-up distance exist. The proof
+here follows the outline of the source's Section 5. The blow-up distance is at most a constant
+times the number of red vertices plus the number of overlap pairs (the counterpart of the source's
+Claim 5.4, which counts overlap edges). When the red vertices dominate, most of them are good and
+Case I (the source's many-R case, §5.5) gives a battery; otherwise Case II (the source's
+large-overlap case, §5.6) gives one from the overlap pairs; with neither, the trees have the same
+splits.
 -/
 
 @[expose] public section
@@ -54,7 +57,12 @@ theorem exists_depth (ℓ A : ℕ) (hℓ : 2 ≤ ℓ) :
   omega
 
 /-- **Large batteries exist.** For `0 < Δ < f ≤ g`, `BatteriesExist f g Δ` holds: Roch–Sly,
-Proposition 3, for the batteries of this formalization. The proof is derived here.
+Proposition 3, for the batteries of this formalization. The proof follows the outline of the
+source's Section 5: the colouring, the blow-up bound of Claim 5.4, the split into the many-R and
+large-overlap cases, and sparsification. Derived here are the blow-up bound with an explicit
+constant and the embedding behind it, the route to each panel in the many-R case, local density in
+sparsification, the counting and the clean witnesses in the large-overlap case, and the case with no
+red vertex and no overlap pair.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
 phylogeny inference* (Proposition 3)][roch2017phase]. -/

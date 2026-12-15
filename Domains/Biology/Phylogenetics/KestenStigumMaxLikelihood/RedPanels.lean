@@ -16,7 +16,8 @@ public import Domains.Biology.Phylogenetics.KestenStigumMaxLikelihood.Clusters
 At an `ℓ`-vertex whose would-be cluster does not match, two leaves of the would-be cluster at
 different distances lie in different clusters rooted at most `ℓ` levels below. When those two
 clusters have split-disjoint images in `T#`, a raw panel lies within a bounded number of levels
-below the vertex (Case I of the source's proof of Proposition 3, by a route derived here).
+below the vertex (in the many-R case of the source's proof of Proposition 3, §5.5, by a route
+derived here).
 -/
 
 @[expose] public section

@@ -299,9 +299,14 @@ theorem blowupTest_of_batteries {f g Δ : ℝ} (h41 : BatteriesDistinguish f g �
   linarith
 
 /-- **The phase transition from batteries.** Let `ΨML` be a maximum-likelihood estimator over
-`𝕐_{f,g}[Δ]` with `0 < Δ < f ≤ g` and `0 < δ < 1`. If, below the Kesten–Stigum threshold,
-batteries are distinguishing and large batteries exist, then both conjuncts of the phase transition
-of `mlSeqLength_kestenStigum` hold. -/
+`𝕐_{f,g}[Δ]` with `0 < Δ < f ≤ g` and `0 < δ < 1`. If batteries are distinguishing and large
+batteries exist (`BatteriesDistinguish f g Δ` and `BatteriesExist f g Δ`) whenever `g` is below the
+Kesten–Stigum threshold, then: when `g` is below the threshold, some `κ` has `⌈κ log n⌉₊` sites
+solve the reconstruction problem at every `n ≥ 2`; when `g` is at or above it, some `K` has `n^K`
+sites do so. The polynomial regime is derived here.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (proof of Theorem 3, from Propositions 1 and 3)][roch2017phase]. -/
 theorem mlSeqLength_kestenStigum_of_batteries
     (Δ f g δ : ℝ) (hΔ : 0 < Δ) (hf : Δ < f)
     (hfg : f ≤ g) (hδ : 0 < δ) (hδ1 : δ < 1)

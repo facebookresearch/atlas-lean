@@ -14,11 +14,10 @@ public import Domains.Biology.Phylogenetics.KestenStigumMaxLikelihood.Independen
 # The ancestral-state estimate and the correlation of two estimates
 
 For a rooted tree `t`, the maximum-likelihood estimate of the root state from the leaf states is
-`ŝ(σ) = sign(P_t[σ | root +] - P_t[σ | root -])`, with ties sent to `0` (a symmetric tie rule;
-Roch–Sly send ties to `-1`, which breaks the symmetry `E[ŝ | root c] = spin(c) · const` used in
-their Claim 3.2). Flipping every state maps the law under root `c` to the law under root `!c`,
-so `E[ŝ | root c] = spin(c) · TV(t)`. For two such trees hanging at distances `d₁`, `d₂` from a
-uniform root, `E[ŝ_Y ŝ_Z] = TV(Y) TV(Z) e^{-(d₁ + d₂)}`.
+`ŝ(σ) = sign(P_t[σ | root +] - P_t[σ | root -])`, with ties sent to `0`, a symmetric tie rule (the
+source's estimator (12) sends ties to `-1`). Flipping every state maps the law under root `c` to the
+law under root `!c`, so `E[ŝ | root c] = spin(c) · TV(t)`. For two such trees hanging at distances
+`d₁`, `d₂` from a uniform root, `E[ŝ_Y ŝ_Z] = TV(Y) TV(Z) e^{-(d₁ + d₂)}`.
 -/
 
 @[expose] public section

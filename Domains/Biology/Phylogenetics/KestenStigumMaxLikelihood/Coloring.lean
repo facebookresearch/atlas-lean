@@ -13,7 +13,7 @@ public import Domains.Biology.Phylogenetics.KestenStigumMaxLikelihood.TreeGeom
 /-!
 # The colouring of `ℓ`-vertices
 
-Roch–Sly (§5.2) colour the vertices of `T⁰` on `ℓ`-levels from the bottom up: such a vertex is
+Roch–Sly (§5.3) colour the vertices of `T⁰` on `ℓ`-levels from the bottom up: such a vertex is
 *green* if at most one of its `ℓ`-children (leaves above the next level counted with
 multiplicity) is not green and the resulting cluster (the subtree below it with its non-green
 `ℓ`-children removed) has the same leaf metric in `T#`, *red* if at most one `ℓ`-child is not

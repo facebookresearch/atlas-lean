@@ -27,7 +27,7 @@ namespace WantedExt.Biology.KestenStigumMaxLikelihoodWanted
 open MathlibExt.Biology.Phylogenetics.BalancedMinimumEvolution
 
 /-- **Short distinguishing quartets exist** for regular phylogenies with `0 < f ≤ g`, with
-`W = 3 g log₂ n + 3 g`. Derived here. -/
+`W = 3 g ⌊log₂ n⌋ + 3 g`. Derived here. -/
 theorem shortDistinguishing_regPhylo {f g Δ : ℝ} (hf : 0 < f) (hfg : f ≤ g) (n : ℕ) :
     ShortDistinguishing f g Δ n (3 * g * Nat.log 2 n + 3 * g) := by
   intro T₀ h₀ T₁ h₁ hne

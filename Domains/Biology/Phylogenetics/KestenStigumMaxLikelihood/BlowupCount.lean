@@ -331,10 +331,15 @@ theorem blowupCount {f g Δ : ℝ} (hΔ : 0 < Δ) (hf : 0 < f) :
   exact_mod_cast hcard
 
 /-- **The phase transition from the distance-dependent test.** Let `ΨML` be a maximum-likelihood
-estimator over `𝕐_{f,g}[Δ]` with `0 < Δ < f ≤ g` and `0 < δ < 1`. The distance-dependent test
-below the Kesten–Stigum threshold gives both conjuncts of the phase transition of
-`mlSeqLength_kestenStigum`: the neighbourhood count and the positivity of the blow-up distance are
-proved here, and the polynomial regime outright. -/
+estimator over `𝕐_{f,g}[Δ]` with `0 < Δ < f ≤ g` and `0 < δ < 1`. If the distance-dependent test
+(`BlowupTest f g Δ C₁ C₂` for some `C₁ ≥ 0` and `C₂ > 0`) holds whenever `g` is below the
+Kesten–Stigum threshold, then: when `g` is below the threshold, some `κ` has `⌈κ log n⌉₊` sites
+solve the reconstruction problem at every `n ≥ 2`; when `g` is at or above it, some `K` has `n^K`
+sites do so. The neighbourhood count and the positivity of the blow-up distance, which the argument
+also needs, are proved here, and the polynomial regime is derived here.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (proof of Theorem 3)][roch2017phase]. -/
 theorem mlSeqLength_kestenStigum_of_test
     (Δ f g δ : ℝ) (hΔ : 0 < Δ) (hf : Δ < f)
     (hfg : f ≤ g) (hδ : 0 < δ) (hδ1 : δ < 1)
