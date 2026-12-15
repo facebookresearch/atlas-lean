@@ -26,8 +26,8 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 3. Let $\Phi(x,y)=\alpha$ for $(x,y)\in\mathcal P(\alpha)$, and let $\Phi_1,\Phi_2$ be the smooth functions that define $\Phi$ on the two sides of a fractional index curve. Prove that for every compact set $K\subset\mathbb R^2_{>0}$ there is $\zeta>0$ such that $\nabla\Phi_1(c(t))\cdot\dot c(t)>\zeta$ and $\nabla\Phi_2(c(t))\cdot\dot c(t)>\zeta$ whenever $c(t)\in K$ (§6.2, proof of Theorem 6.4).
 4. Define the subgradient (Rockafellar and Wets, Definition 8.3).
 5. Define strict continuity (Rockafellar and Wets, Definition 9.1).
-6. Prove the generalized mean value theorem for strictly continuous functions (Rockafellar and Wets, Theorem 10.48).
-7. Prove the chain rule for subgradients (Rockafellar and Wets, Theorem 10.6).
+6. Prove that if $\varphi:[0,t]\to\mathbb R$ is strictly continuous, then $\varphi(t)-\varphi(0)=s\,t$ for some $\tau\in[0,t]$ and some $s\in\partial\varphi(\tau)$ (Rockafellar and Wets, Theorem 10.48).
+7. Prove that if $\Phi$ is strictly continuous and $c$ is a smooth curve, then $\partial(\Phi\circ c)(t)\subseteq\{v\cdot\dot c(t)\mid v\in\partial\Phi(c(t))\}$ (Rockafellar and Wets, Theorem 10.6).
 
 ## Sources
 
