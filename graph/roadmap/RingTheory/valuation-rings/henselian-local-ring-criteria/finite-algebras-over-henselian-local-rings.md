@@ -1,6 +1,6 @@
 # Finite algebras over Henselian local rings
 
-Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [Henselian local ring](henselian-local-ring.md). Every commutative $R$-algebra $B$ that is [finitely generated as an $R$-module](../../modules/finitely-generated-module.md) is isomorphic as an $R$-algebra to a product of [local](../../local-rings/local-rings-and-residue-fields/local-ring.md) $R$-algebras indexed by a [finite set](../../../SetTheory/finite-sets/finite-set.md). The empty product is allowed for $B=0$.
+Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [Henselian local ring](henselian-local-ring.md). Every commutative $R$-algebra $B$ that is [finitely generated as an $R$-module](../../modules/finitely-generated-module.md) is isomorphic as an $R$-algebra to a product of [local](../../local-rings/local-rings-and-residue-fields/local-ring.md) $R$-algebras indexed by a [finite set](../../../SetTheory/finite-sets/finite-set.md).
 
 ## Depends on
 
@@ -17,7 +17,6 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 
 ## Expansion
 
-- Prove the finiteness of the factors after base change along the retraction and the conditions on their primes above the maximal ideal, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
 - Prove that the finite residual factor, which is not quasi-finite at any prime above the maximal ideal, vanishes, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
 - Prove that a finite algebra with exactly one prime above the maximal ideal is local, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
 
