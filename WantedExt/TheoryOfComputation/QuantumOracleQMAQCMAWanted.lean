@@ -17,16 +17,17 @@ public import CSLibExt.Computability.Complexity.QMA.QuantumOracle
 The three wanted statements are the three parts of the separation of QMA from QCMA by a quantum
 oracle, in the oracle-circuit model of `Cslib.Complexity.Classes.QMA.QMAPromiseWithOracle`:
 
-* `exists_markedStateOracle_qma_not_qcma`: for an oracle whose unitary on `n` qubits is either
-  the reflection about a unit vector `ψ_n` or the identity, the unary language of the lengths
-  with a reflection is in `QMA^U` and not in `QCMA^U`.
+* `exists_markedStateOracle_qma_not_qcma`: for some set `S` of lengths and some unit vectors
+  `ψ_n`, the oracle whose unitary on `n` qubits is the reflection about `ψ_n` when `n ∈ S` and the
+  identity otherwise puts the unary language of `S` in `QMA^U` and not in `QCMA^U`.
 * `classicalWitness_markedState_query_lower_bound`: telling the reflection about some unit vector
   from the identity with an `m`-bit classical witness and bounded error takes
   `Ω(√(2ⁿ / (m + 1)))` queries, for every query algorithm with controlled queries
   (`Cslib.QueryModel.QueryAlgorithm`, `controlledQueryOracle`).
 * `quantumWitness_markedState_one_query`: with the marked vector itself as a quantum witness, a
-  uniform family of oracle circuits making one controlled query accepts with probability `1`
-  under the reflection and with probability `0` under the identity.
+  uniform family of oracle circuits making one query (in the source's verifier, a controlled
+  query) accepts with probability `1` under the reflection and with probability `0` under the
+  identity.
 
 ## References
 
@@ -57,15 +58,16 @@ theorem_wanted exists_markedStateOracle_qma_not_qcma :
       QMAPromiseWithOracle (markedStateOracle S ψ) (unaryLanguage S) (unaryLanguage S)ᶜ ∧
         ¬ QCMAPromiseWithOracle (markedStateOracle S ψ) (unaryLanguage S) (unaryLanguage S)ᶜ
 
-/-- **Classical witnesses for a marked state need exponentially many queries.** There is a
-constant $c > 0$ such that the following holds for all natural numbers $n$, $m$ and $T$, every
-finite type $W$ of workspace values and every family $(A_w)$, indexed by the classical witnesses
+/-- **Classical-witness query lower bound for a marked state.** There is a constant $c > 0$ such
+that the following holds for all natural numbers $n$, $m$ and $T$, every finite type $W$ of
+workspace values and every family $(A_w)$, indexed by the classical witnesses
 $w \in \{0,1\}^m$, of $T$-query algorithms on the register of an $n$-qubit query register, a
 control bit and a workspace, whose queries are controlled queries of the oracle matrix: if for
 every unit vector $\psi \in \mathbb{C}^{2^n}$ some witness $w$ makes $A_w$ output true with
 probability at least $2/3$ with the reflection $I - 2\,\psi \psi^*$ as the oracle matrix, and
 every witness $w$ makes $A_w$ output true with probability at most $1/3$ with the identity as the
-oracle matrix, then $T \ge c \sqrt{2^n / (m + 1)}$.
+oracle matrix, then $T \ge c \sqrt{2^n / (m + 1)}$. When $m$ is at most a polynomial in $n$, this
+is exponentially many queries.
 
 Source: [S. Aaronson and G. Kuperberg, *Quantum versus classical proofs and advice*
 (Theorem 3.3 and its proof, pp. 135–136)][aaronson2007quantum], whose verifier takes the

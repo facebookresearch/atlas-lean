@@ -214,7 +214,8 @@ $x$, $\psi$ and the all-zero state on $a(|x|)$ qubits, at least $2/3$; and if
 $x \in \Pi_{\mathrm{no}}$, every state $\psi$ on $m(|x|)$ qubits with squared norm $1$ makes this
 acceptance probability at most $1/3$.
 
-The map computing the circuits does not depend on $U$, and each query or controlled query is one
+The map computing the circuits reads only the input $x$ and makes no oracle call; the circuit
+reaches $U_{|x|}$ only through its query and controlled-query instructions, each of which is one
 instruction. No condition is imposed on bitstrings outside
 $\Pi_{\mathrm{yes}} \cup \Pi_{\mathrm{no}}$.
 

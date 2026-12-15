@@ -17,14 +17,15 @@ public import CSLibExt.Computability.Complexity.QuantumGates.GateAction
 The main test is a one-query verifier on two qubits, run on the input `[false]` with a witness on
 qubit `1`: the exact square root of `X` (`vGate`) on qubit `0`, a query of the oracle on qubit `1`
 controlled by qubit `0`, and `V†` on qubit `0`. Its final state is computed for every oracle
-matrix and every witness (`oneQueryTest_state`), so it accepts with probability
-`‖ψ - V ψ‖² / 4` (`oneQueryTest_acceptProb`): probability `1` for the reflection about a unit
-witness `ψ` with `ψ` as the witness, and probability `0` for the identity oracle with any
-witness. The other tests check the encoding of instructions, well-formedness, the identity oracle,
-the reflection and the oracle of marked states. For the query model, a one-query algorithm on a
-zero-qubit oracle outputs true with probability `1` under the controlled query of the reflection
-about a unit vector and `0` under the controlled query of the identity, so the hypotheses of the
-classical-witness lower bound can hold together.
+matrix and every witness vector (`oneQueryTest_state`), so its acceptance weight `acceptProb` is
+`‖ψ - V ψ‖² / 4` (`oneQueryTest_acceptProb`), the acceptance probability when `V` is unitary and
+`ψ` is a unit vector: probability `1` for the reflection about a unit witness `ψ` with `ψ` as the
+witness, and probability `0` for the identity oracle with any witness. The other tests check the
+encoding of instructions, well-formedness, the identity oracle, the reflection and the oracle of
+marked states. For the query model, a one-query algorithm on a zero-qubit oracle outputs true
+with probability `1` under the controlled query of the reflection about a unit vector and `0`
+under the controlled query of the identity, so the hypotheses of the classical-witness lower
+bound can hold together.
 -/
 
 @[expose] public section
@@ -221,8 +222,9 @@ private theorem sqNorm_one (φ : Fin (2 ^ 1) → ℂ) :
     sqNorm φ = (starRingEnd ℂ (φ 0) * φ 0).re + (starRingEnd ℂ (φ 1) * φ 1).re := by
   simp [sqNorm, Fin.sum_univ_succ]
 
-/-- **Acceptance probability of the test.** Run with a one-qubit oracle matrix `V` on the input
-`[false]` and the witness `ψ`, the test accepts with probability `‖ψ - V ψ‖² / 4`. -/
+/-- **Acceptance weight of the test.** Run with a one-qubit oracle matrix `V` on the input
+`[false]` and a vector `ψ` as the witness, the test has acceptance weight `‖ψ - V ψ‖² / 4`; this
+is its acceptance probability when `V` is unitary and `ψ` is a unit vector. -/
 theorem oneQueryTest_acceptProb (V : Matrix (Fin (2 ^ 1)) (Fin (2 ^ 1)) ℂ)
     (ψ : Fin (2 ^ 1) → ℂ) :
     acceptProb (applyOracleCircuit 2 V oneQueryTest (initState [false] 1 0 ψ)) =
@@ -246,8 +248,9 @@ theorem oneQueryTest_acceptProb_markedReflection {ψ : Fin (2 ^ 1) → ℂ} (hψ
   rw [h, hψ]
   norm_num
 
-/-- **The identity oracle is never accepted.** With the identity as the oracle, the test accepts
-every witness with probability `0`. -/
+/-- **The identity oracle is never accepted.** With the identity as the oracle, the test has
+acceptance weight `0` for every witness vector, so it accepts every witness with probability
+`0`. -/
 theorem oneQueryTest_acceptProb_one (φ : Fin (2 ^ 1) → ℂ) :
     acceptProb (applyOracleCircuit 2 (1 : Matrix (Fin (2 ^ 1)) (Fin (2 ^ 1)) ℂ) oneQueryTest
       (initState [false] 1 0 φ)) = 0 := by
