@@ -45,9 +45,3 @@ The source's claims beyond the statement above.
 ## Sources
 
 - G. Craciun, F. Nazarov and C. Pantea, Persistence and permanence of mass-action and power-law dynamical systems, SIAM J. Appl. Math. 73 (2013), 305–329, Theorem 6.4. <https://arxiv.org/abs/1010.3050>
-
-G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355). Locators refer to the [arXiv copy](https://arxiv.org/abs/1010.3050).
-
-Section 6.2, Theorem 6.4 and its proof, PDF pp. 17–18; Section 2.3, Definitions 2.9–2.10, PDF p. 5:
-
-> Any two-species endotactic $\kappa$-variable reaction system is permanent.
