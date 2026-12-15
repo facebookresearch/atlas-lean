@@ -25,6 +25,8 @@ There is no standardness condition on these products. The weight here is exactly
 - [Dividing the KRS images gives a Gröbner basis](krs-groebner-basis-criterion.md)
 - [The function $\gamma_t$ is invariant under KRS](gamma-t-krs-invariant.md)
 
+Bruns–Conca first compare products of weight at least $k$ with the Knuth–Robinson–Schensted images, using Theorem 4.11, Remark 5.5 and Lemma 5.2. The pruning step in the proof of Theorem 5.8 drops small factors and shortens diagonals to reach weight $k$.
+
 ## Expansion
 
 - Prove that for a standard bitableau $\Sigma$ whose KRS image has bottom row $r$, every decomposition of the monomial $\mathrm{KRS}(\Sigma)$ into a product of main diagonals corresponds to a decomposition of $r$ into [increasing subsequences](../../../../Combinatorics/partially-ordered-sets/erd-s-szekeres-theorem/is-incr-subseq.md) (stated without proof in Bruns–Conca, Remark 5.5).
