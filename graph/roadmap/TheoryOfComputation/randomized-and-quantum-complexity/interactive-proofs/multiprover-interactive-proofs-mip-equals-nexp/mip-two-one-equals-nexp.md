@@ -8,7 +8,7 @@ $$
 
 ## Proof sketch
 
-For an input $x$, let $G'_x$ be the perfect-complete, constant-soundness two-prover one-round game obtained from three-query PCP oracularization. There is a constant $\delta>0$ such that $\operatorname{val}(G'_x)=1$ when $x\in L$, while $\operatorname{val}(G'_x)\le1-\delta$ when $x\notin L$. Its answer sets are $A=\{0,1\}^3$ and $B=\{0,1\}$, so $\log_2(|A||B|)=4$. The Raz–Holenstein parallel repetition bound gives
+For an input $x$, let $G'_x$ be the perfect-complete, constant-soundness two-prover one-round game obtained from three-query PCP oracularization. There is a constant $\delta>0$ such that $\operatorname{val}(G'_x)=1$ when $x\in L$, while $\operatorname{val}(G'_x)\le1-\delta$ when $x\notin L$. Its answer sets are $A=\{0,1\}^3$ and $B=\{0,1\}$, so $\log_2(|A||B|)=4$. The Raz–Holenstein parallel repetition bound gives, for $x\notin L$,
 
 $$
 \operatorname{val}\bigl((G'_x)^t\bigr)\le

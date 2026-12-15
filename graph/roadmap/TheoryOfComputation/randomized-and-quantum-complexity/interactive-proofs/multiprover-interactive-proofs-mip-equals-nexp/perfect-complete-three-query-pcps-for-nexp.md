@@ -15,12 +15,13 @@ For each question triple, $R_x$ accepts at most three of the eight possible bina
 
 ## Expansion
 
-Turn the succinct 1-in-3-SAT instances into nonadaptive three-query PCP games in Ito–Kobayashi–Matsumoto's model. Record polynomial-time sampling and predicate evaluation, ensure that each sampled clause has three distinct variables, and make the signed literals part of the query triple so that the fixed exact-one predicate is symmetric in their three evaluated values.
+Use the positive succinct 1-in-3-SAT instances supplied by the succinct-hardness prerequisite. Khanna–Sudan–Trevisan–Williamson apply constraints to ordered tuples of variables in Section 2, and their perfect-implementation reduction for the positive exact-one predicate preserves a constant gap at one by Section 3.2, Section 5.3, Corollary 5.13 and Theorem 5.14. Keep the questions as variables, use the fixed symmetric exact-one predicate on their three answer bits, and record polynomial-time sampling and predicate evaluation and three distinct variables per sampled clause.
 
 ## Depends on
 
 - [Nonadaptive three-query PCP game and its value](nonadaptive-three-query-pcp-game.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [POSITIVE ONE-IN-THREE 3SAT as a decision problem](../../../np-completeness/satisfiability/satisfiability-variants/positive-one-in-three-sat-dec.md)
 
 ## Proof depends on
 
@@ -29,3 +30,4 @@ Turn the succinct 1-in-3-SAT instances into nonadaptive three-query PCP games in
 ## Sources
 
 - T. Ito, H. Kobayashi, and K. Matsumoto, “Oracularization and Two-Prover One-Round Interactive Proofs against Nonlocal Strategies”, *Proceedings of the 24th Annual IEEE Conference on Computational Complexity*, pp. 217–228, 2009, Theorem 9(i) and its proof, [https://doi.org/10.1109/CCC.2009.22](https://doi.org/10.1109/CCC.2009.22).
+- S. Khanna, M. Sudan, L. Trevisan, and D. P. Williamson, “The approximability of constraint satisfaction problems”, *SIAM Journal on Computing* 30(6):1863–1920, 2001, Section 2, Definitions 3.1–3.2, Section 3.2, Section 5.3, Corollary 5.13 and Theorem 5.14, [https://people.csail.mit.edu/madhu/papers/2001/kstw.pdf](https://people.csail.mit.edu/madhu/papers/2001/kstw.pdf).

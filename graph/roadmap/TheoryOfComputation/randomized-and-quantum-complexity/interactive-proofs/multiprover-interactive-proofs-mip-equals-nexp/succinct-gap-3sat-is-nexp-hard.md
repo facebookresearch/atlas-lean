@@ -25,4 +25,4 @@ Add a planned proof prerequisite for the local PCP-to-3CNF transformation used h
 ## Sources
 
 - O. Meir, “Combinatorial PCPs with efficient verifiers”, *Proceedings of the 50th Annual IEEE Symposium on Foundations of Computer Science*, pp. 463–471, 2009; full version, ECCC TR11-104, Revision 3, Theorem 2.7, Corollary 2.13, Theorem 2.16 and its proof in Sections 4–8, [https://eccc.weizmann.ac.il/report/2011/104/revision/3](https://eccc.weizmann.ac.il/report/2011/104/revision/3).
-- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Chapter 11, Theorem 11.13 and the proof of the PCP-to-gap-3SAT direction.
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Section 11.3, Equivalence of the two views; web draft of 2007-01-08, Section 18.2, proof of Theorem 18.13 and proof of Lemma 18.15, [https://theory.cs.princeton.edu/complexity/pcpchap.pdf](https://theory.cs.princeton.edu/complexity/pcpchap.pdf).

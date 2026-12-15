@@ -11,7 +11,7 @@ Break this result down along Meir's efficient-verifier construction:
 - implement the tensor-product composition and Dinur amplification with universal circuits, reverse listers and controlled proof length;
 - combine Theorem 2.16 with Corollary 2.13, then specialize Theorem 2.7 to admissible exponential time bounds to obtain the stated NEXP verifier.
 
-Meir's Sections 1.2 and 3.3–3.5 give the overview of these steps, and Sections 4–8 carry out the construction and analysis.
+Meir's Sections 1.2 and 3.1–3.5 give the overview of these steps, and Sections 4–8 carry out the construction and analysis.
 
 ## Depends on
 
