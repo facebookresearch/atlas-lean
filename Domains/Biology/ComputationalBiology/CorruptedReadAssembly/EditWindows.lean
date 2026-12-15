@@ -81,6 +81,51 @@ private theorem transforms_substitute' {a b : α} {script : EditScript α}
       exact ⟨x, y, by rw [eq_of_beq hac], rfl, hy⟩
     · simp at h
 
+-- The kept letters of an edit script form a common sublist.
+private theorem exists_common_sublist_of_transforms (script : EditScript α) :
+    ∀ {u v : List α}, script.Transforms u v →
+      ∃ w : List α, w.Sublist u ∧ w.Sublist v ∧ u.length ≤ w.length + script.cost := by
+  induction script with
+  | nil =>
+    intro u v h
+    obtain ⟨rfl, rfl⟩ := transforms_nil' h
+    exact ⟨[], List.Sublist.slnil, List.Sublist.slnil, by simp⟩
+  | cons step script ih =>
+    intro u v h
+    cases step with
+    | keep a =>
+      obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_keep' h
+      obtain ⟨w, h1, h2, h3⟩ := ih hxy
+      refine ⟨a :: w, h1.cons_cons a, h2.cons_cons a, ?_⟩
+      simp only [List.length_cons, EditScript.cost, EditStep.cost]
+      omega
+    | delete a =>
+      obtain ⟨x, rfl, hxy⟩ := transforms_delete' h
+      obtain ⟨w, h1, h2, h3⟩ := ih hxy
+      refine ⟨w, h1.cons a, h2, ?_⟩
+      simp only [List.length_cons, EditScript.cost, EditStep.cost]
+      omega
+    | insert a =>
+      obtain ⟨y, rfl, hxy⟩ := transforms_insert' h
+      obtain ⟨w, h1, h2, h3⟩ := ih hxy
+      refine ⟨w, h1, h2.cons a, ?_⟩
+      simp only [EditScript.cost, EditStep.cost]
+      omega
+    | substitute a b =>
+      obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_substitute' h
+      obtain ⟨w, h1, h2, h3⟩ := ih hxy
+      refine ⟨w, h1.cons a, h2.cons b, ?_⟩
+      simp only [List.length_cons, EditScript.cost, EditStep.cost]
+      omega
+
+-- **Common sublist.** Two words have a common sublist of length at least
+-- `|u| - ed u v`.
+theorem exists_common_sublist (u v : List α) :
+    ∃ w : List α, w.Sublist u ∧ w.Sublist v ∧
+      u.length ≤ w.length + (editDistance u v).ret.distance := by
+  have h := exists_common_sublist_of_transforms _ (editDistance_script_applies u v)
+  rwa [editDistance_script_cost] at h
+
 -- `ed (a :: x) (b :: y) ≤ [a ≠ b] + ed x y`, and the one-sided versions.
 theorem ed_cons_cons_le (a b : α) (x y : List α) :
     (editDistance (a :: x) (b :: y)).ret.distance ≤
