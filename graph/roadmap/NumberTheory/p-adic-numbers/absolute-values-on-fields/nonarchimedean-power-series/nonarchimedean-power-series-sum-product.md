@@ -1,0 +1,24 @@
+# Sums and products of convergent non-archimedean power series at a point
+
+Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md) [complete](../../../../Topology/uniform-spaces/complete-space.md) for a nontrivial non-archimedean absolute value $|\cdot|$ (an absolute value satisfying $|x + y| \le \max(|x|, |y|)$ for all $x, y \in K$). If $\sum_{n \ge 0} a_n x^n$ and $\sum_{n \ge 0} b_n x^n$ both converge at a point $x \in K$, then
+
+$$
+\sum_{n \ge 0} a_n x^n + \sum_{n \ge 0} b_n x^n = \sum_{n \ge 0} (a_n + b_n) x^n, \qquad \left(\sum_{m \ge 0} a_m x^m\right)\left(\sum_{n \ge 0} b_n x^n\right) = \sum_{\ell \ge 0} \left(\sum_{m=0}^\ell a_m b_{\ell - m}\right) x^\ell.
+$$
+
+## Depends on
+
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+
+## Proof depends on
+
+- [Cauchy product of convergent non-archimedean series](nonarchimedean-cauchy-product.md)
+
+## Expansion
+
+- Prove that if $\sum_{n \ge 0} a_n$ and $\sum_{n \ge 0} b_n$ converge in $K$, then $\sum_{n \ge 0} (a_n + b_n)$ converges in $K$ to $\sum_{n \ge 0} a_n + \sum_{n \ge 0} b_n$ (Conrad, *Infinite series in $p$-adic fields*, Section 2, Theorem 2.2, p. 2).
+
+## Sources
+
+- Keith Conrad, *Infinite series in $p$-adic fields*, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 3, Theorem 3.1, p. 8.
