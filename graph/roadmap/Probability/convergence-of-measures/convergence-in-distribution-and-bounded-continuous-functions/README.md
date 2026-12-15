@@ -16,7 +16,6 @@ functions.
 ## Statements
 
 - [Convergence in distribution through bounded continuous functions](weak-convergence-bounded-continuous.md)
-- [Convergence to a continuous distribution function is uniform](convergence-to-a-continuous-distribution-function-is-uniform.md)
 
 ## Background
 
