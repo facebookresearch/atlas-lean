@@ -16,15 +16,24 @@ Since $\varphi$ is satisfiable exactly when $\neg\varphi \notin L$, each such lo
 
 ## Proof depends on
 
+- [Recurrent tiling problem](recurrent-tiling-problem.md)
 - [Recurrent tilings reduce to satisfiability over omega](recurrent-tilings-reduce-to-satisfiability-over-omega.md)
 
 ## Expansion
 
-- Prove that the recurrent $\mathbb N \times \mathbb N$ tiling problem is $\Sigma^1_1$-complete (used without proof in Rybakov-Shkatov, Section 3.1, citing Harel86 Theorem 6.4).
-- Prove that there exists a recurrent tiling of $\mathbb N \times \mathbb N$ satisfying ($T_1$) through ($T_3$) if and only if $\langle \mathbb N, \leq \rangle \not\models \neg A'$ (Rybakov-Shkatov, Lemma 3.2).
-- Prove that there exists a recurrent tiling of $\mathbb N \times \mathbb N$ satisfying ($T_1$) through ($T_3$) if and only if $\langle \mathbb N, \leq \rangle \not\models \neg A^*$ (Rybakov-Shkatov, Lemma 3.3).
-- Prove that, for $R$ between $<$ and $\leq$ on $\mathbb N$, a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $\langle \mathbb N, R \rangle \not\models \neg A^+$ (Rybakov-Shkatov, Lemma 4.1).
+- Prove that the [recurrent tiling problem](recurrent-tiling-problem.md) is $\Sigma^1_1$-complete (used without proof in Rybakov and Shkatov, Section 3.1, citing Harel, Theorem 6.4).
+- Define the formula $A'$ built from $T$ and $t_0$, with two individual variables, monadic predicate letters and one proposition letter, and no binary predicate letter (Rybakov and Shkatov, Section 3.2).
+- Prove that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A'$ is satisfiable in a model over $\langle \mathbb N, \leq \rangle$ (Rybakov and Shkatov, Lemma 3.2).
+- Define the formula $A^\ast$ built from $T$ and $t_0$, with two individual variables, one monadic predicate letter and one proposition letter (Rybakov and Shkatov, Section 3.3).
+- Prove that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A^\ast$ is satisfiable in a model over $\langle \mathbb N, \leq \rangle$ (Rybakov and Shkatov, Lemma 3.3).
+- Define, for a binary relation $R$ on $\mathbb N$ with $< \;\subseteq R \subseteq\; \leq$, the formula $A^+$ built from $T$ and $t_0$ (Rybakov and Shkatov, Section 4).
+- Prove that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A^+$ is satisfiable in a model over $\langle \mathbb N, R \rangle$ (Rybakov and Shkatov, Lemma 4.1).
+- Prove that if a recurrent tiling satisfying ($T_1$) through ($T_3$) exists then $A^+$ is satisfiable in a constant-domain model over $\langle \mathbb N, R \rangle$ (stated without proof in Rybakov and Shkatov, Section 4, before Theorem 4.2).
+- Define, for $\alpha = \omega \cdot m + k$ with $1 \leq m < \omega$ and $k < \omega$, the formula $A^\bullet$ built from $T$ and $t_0$ (Rybakov and Shkatov, proof of Theorem 4.4).
+- Prove that a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $A^\bullet$ is satisfiable in a model over $\langle \alpha, \leq \rangle$ (Rybakov and Shkatov, proof of Theorem 4.4).
+- Prove that $A^\bullet$ can be replaced by a formula with two individual variables, one monadic predicate letter and one proposition letter, and $\leq$ by any binary relation $R$ on $\alpha$ with $< \;\subseteq R \subseteq\; \leq$, keeping this equivalence (stated without proof in Rybakov and Shkatov, proof of Theorem 4.4).
 
 ## Sources
 
 - M. Rybakov and D. Shkatov, "Algorithmic properties of first-order modal logics of linear Kripke frames in restricted languages", *Journal of Logic and Computation* 31(5):1266–1288, 2021, doi:10.1093/logcom/exab030; read as arXiv:2105.11811v1, <https://arxiv.org/abs/2105.11811v1>, whose numbering is used here: Theorems 3.4, 4.2 and 4.4, Corollary 4.3, and Sections 3 and 4.
+- D. Harel, "Effective transformations on infinite trees, with applications to high undecidability, dominoes, and fairness", *Journal of the ACM* 33(1), pp. 224–248, 1986, Theorem 6.4.

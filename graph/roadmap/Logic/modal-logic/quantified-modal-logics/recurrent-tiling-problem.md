@@ -1,6 +1,6 @@
 # Recurrent tiling problem
 
-Fix a finite set $T = \{t_0, \dots, t_s\}$ of tile types with $s \geq 0$ and a designated type $t_0 \in T$. Each $t \in T$ is a quadruple $(\textit{left}(t), \textit{right}(t), \textit{up}(t), \textit{down}(t))$ of edge colours, with an unlimited supply of $1 \times 1$ tiles of each type in fixed orientation. Let $\mathbb N$ include $0$.
+Fix a finite set $T = \{t_0, \dots, t_s\}$ of tile types with $s \geq 0$ and a designated type $t_0 \in T$. Each $t \in T$ is a quadruple $(\textit{left}(t), \textit{right}(t), \textit{up}(t), \textit{down}(t))$ of edge colors, with an unlimited supply of $1 \times 1$ tiles of each type in fixed orientation. Let $\mathbb N$ include $0$.
 
 A tiling is a function $f: \mathbb N \times \mathbb N \to T$ such that for every $n, m \in \mathbb N$,
 
