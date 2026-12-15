@@ -14,8 +14,9 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 ## Proof depends on
 
-- [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
+- [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 - [Relative isometric ergodicity of the parabolic centralizer projection](parabolic-centralizer-projection-is-relatively-isometrically-ergodic.md)
 - [Relative isometric ergodicity restricts to lattices](relative-isometric-ergodicity-restricts-to-lattices.md)
 
