@@ -9,9 +9,15 @@ For every bounded complex sequence $a$, its distance in the supremum norm to the
 
 ## Proof depends on
 
-- [Elements of $c_0$ tend to zero along the cofinite filter](duals-of-p-and-c/c0-tendsto-zero.md): write $L=\lim_{N\to\infty}\sup_{j>N}|a_j|=\limsup_j |a_j|$. The decreasing bounded tail suprema have this limit, and $L>0$ precisely when $a$ is not null. For any null $b$, take tail suprema in $|a_j|\le\|a-b\|_\infty+|b_j|$ and let $N$ tend to infinity. This gives $L\le\|a-b\|_\infty$.
-- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): the bound can be read exactly: the truncation $b^{(N)}$ agreeing with $a$ through index $N$ and zero thereafter is null and satisfies $\|a-b^{(N)}\|_\infty=\sup_{j>N}|a_j|$. Thus the infimum of the distances is $L$. If $L>0$ the open ball of radius $L$ about $a$ misses the subspace; these balls show the complement is open.
+- [Elements of $c_0$ tend to zero along the cofinite filter](duals-of-p-and-c/c0-tendsto-zero.md): control the tail of any null sequence used for comparison.
+- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): use the definition of distance as the infimum over the null subspace.
+
+## Proof
+
+Put $t_N=\sup_{j>N}|a_j|$. These bounded, decreasing tail suprema tend to $L=\limsup_j|a_j|$. For any null sequence $b$, the triangle inequality gives $t_N\le\|a-b\|_\infty+\sup_{j>N}|b_j|$. The last term tends to zero, so $L\le\|a-b\|_\infty$. Taking the infimum over $b$ gives the lower bound.
+
+Conversely, let $b^{(N)}$ agree with $a$ through index $N$ and vanish thereafter. It is null, and $\|a-b^{(N)}\|_\infty=t_N$. Taking $N$ to infinity gives the opposite bound. Thus the distance equals $L$. Since $L=0$ exactly when $a$ is null, every non-null $a$ has a positive-radius open ball disjoint from the null subspace; this also proves closedness.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=28), AMS Graduate Studies in Mathematics 157 (2014), §0.2, printed p. 16, (0.28) and the example on closed subspaces immediately following the bounded-sequence example. The example states closedness and positive separation; the exact distance formula is deduced here by finite truncation.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=28), AMS Graduate Studies in Mathematics 157 (2014), §0.2, printed p. 16, (0.28) and the example on closed subspaces immediately following the bounded-sequence example. Teschl’s example states closedness and positive separation only. The exact distance formula is our deduction, proved above by finite truncation.
