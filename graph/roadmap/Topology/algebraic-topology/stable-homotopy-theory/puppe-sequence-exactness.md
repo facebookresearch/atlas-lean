@@ -1,6 +1,6 @@
 # Exactness of the Puppe sequence on based homotopy classes
 
-Let $(X,A)$ be a CW pair of [based spaces](based-space.md) with $A$ a subcomplex of $X$ containing the basepoint, where the basepoint is a 0-cell. Let $X/A$ be the quotient collapsing $A$ to a point, and $\Sigma$ the [reduced suspension](smash-product-of-based-spaces.md). Then there is a Puppe sequence
+Let $(X,A)$ be a CW pair of [based spaces](based-space.md) with $A$ a subcomplex of $X$ containing the basepoint, where the basepoint is a 0-cell. Let $X/A$ be the quotient collapsing $A$ to a point, and $\Sigma$ the reduced suspension, $\Sigma Y=S^1\wedge Y$ with $\wedge$ the [smash product](smash-product-of-based-spaces.md). Then there is a Puppe sequence
 
 $$
 A\hookrightarrow X\to X/A\to\Sigma A\hookrightarrow\Sigma X\to\Sigma(X/A)\to\Sigma^2A\hookrightarrow\Sigma^2X\to\cdots
