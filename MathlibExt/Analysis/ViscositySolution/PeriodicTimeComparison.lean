@@ -30,8 +30,11 @@ namespace MathlibExt.Analysis.ViscositySolution
 
 open Set Filter Topology
 
-/-- The operator `D ↦ D (1, 0) - H z.2 (D (0, 1))` of the time-dependent equation
-`∂ₜu - H(x, ∂ₓu) = 0` on `ℝ × ℝ` (time, space). -/
+/-- **The time-dependent Hamilton–Jacobi operator.** The operator
+`D ↦ D (1, 0) - H z.2 (D (0, 1))` of the time-dependent equation `∂ₜu - H(x, ∂ₓu) = 0` on
+`ℝ × ℝ` (time, space), at the point `z = (t, x)`; it does not depend on the value `u z`.
+
+Source: derived here. -/
 def timeOp (H : ℝ → ℝ → ℝ) : ℝ × ℝ → ℝ → ((ℝ × ℝ) →L[ℝ] ℝ) → ℝ :=
   fun z _ D => D (1, 0) - H z.2 (D (0, 1))
 
