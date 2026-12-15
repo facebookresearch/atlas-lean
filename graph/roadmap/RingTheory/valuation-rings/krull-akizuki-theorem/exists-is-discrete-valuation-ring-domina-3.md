@@ -9,5 +9,5 @@ finitely generated, by `IntermediateField.fg_top_iff`). Then there is a valuatio
 contains the image of `R`, and the image of the maximal ideal of `R` consists of nonunits of `V`.
 
 This is the Stacks project, Lemma 10.119.13 (Tag 00PH), which, for a Noetherian local domain `R`
-with fraction field `K` that is not a field, gives every finitely generated field extension `L/K`
+that is not a field, with fraction field `K`, gives every finitely generated field extension `L/K`
 a discrete valuation ring with fraction field `L` dominating `R`.
