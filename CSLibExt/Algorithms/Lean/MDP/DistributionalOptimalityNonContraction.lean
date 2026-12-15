@@ -116,8 +116,8 @@ p. 5)][bellemare2017distributional] calls both actions of its example at $x_2$ t
 def IsTerminal (M : TerminalMDP S A) (x : S) (a : A) : Prop :=
   (M.law x a : Measure (ℝ × (S ⊕ Unit))) (Set.univ ×ˢ {Sum.inr ()}) = 1
 
-instance (M : TerminalMDP S A) (x : S) (a : A) (o : S ⊕ Unit) :
-    IsFiniteMeasure (M.rewardMeasure x a o) := by
+instance instIsFiniteMeasureRewardMeasure (M : TerminalMDP S A) (x : S) (a : A)
+    (o : S ⊕ Unit) : IsFiniteMeasure (M.rewardMeasure x a o) := by
   unfold rewardMeasure
   infer_instance
 
@@ -140,7 +140,7 @@ theorem rewardMeasure_apply (M : TerminalMDP S A) (x : S) (a : A) (o : S ⊕ Uni
   simp [and_comm]
 
 -- The reward measures of all outcomes have total mass one.
-theorem rewardMeasure_inr_univ_add_sum [Fintype S] [MeasurableSingletonClass S]
+private theorem rewardMeasure_inr_univ_add_sum [Fintype S] [MeasurableSingletonClass S]
     (M : TerminalMDP S A) (x : S) (a : A) :
     M.rewardMeasure x a (Sum.inr ()) Set.univ +
       ∑ x', M.rewardMeasure x a (Sum.inl x') Set.univ = 1 := by
@@ -251,6 +251,8 @@ noncomputable def optimalityOperator [Fintype S] [MeasurableSingletonClass S] [F
     (η : ReturnDistribution S A) : ReturnDistribution S A :=
   M.bellmanOne (sel η) η
 
+-- When the law at `(x, a)` is a point mass at `(r, o₀)`, the reward measure of `o` is `δ_r` at
+-- `o₀` and `0` elsewhere.
 theorem rewardMeasure_of_law_eq_dirac [MeasurableSingletonClass S] [DecidableEq S]
     {M : TerminalMDP S A} {x : S} {a : A} {r : ℝ} {o₀ : S ⊕ Unit}
     (h : M.law x a = diracProba (r, o₀)) (o : S ⊕ Unit) :
@@ -265,6 +267,8 @@ theorem rewardMeasure_of_law_eq_dirac [MeasurableSingletonClass S] [DecidableEq 
       simp [Ne.symm ho]
     simp [ho, this]
 
+-- When the law at `(x, a)` is the image of `ν` under `r ↦ (r, o₀)`, the reward measure of `o`
+-- is `ν` at `o₀` and `0` elsewhere.
 theorem rewardMeasure_of_law_eq_map [MeasurableSingletonClass S] [DecidableEq S]
     {M : TerminalMDP S A} {x : S} {a : A} {ν : ProbabilityMeasure ℝ} {o₀ : S ⊕ Unit}
     (h : (M.law x a : Measure (ℝ × (S ⊕ Unit))) =
@@ -296,6 +300,7 @@ noncomputable def twoPointLaw (c : ℝ) : ProbabilityMeasure ℝ :=
     constructor
     simp [ENNReal.inv_two_add_inv_two]⟩
 
+-- The measure underlying `twoPointLaw c`.
 theorem coe_twoPointLaw (c : ℝ) : (twoPointLaw c : Measure ℝ) =
     (2⁻¹ : ℝ≥0∞) • Measure.dirac (c - 1) + (2⁻¹ : ℝ≥0∞) • Measure.dirac (c + 1) := rfl
 
@@ -314,7 +319,8 @@ In Lean $x_1, x_2$ and $a_1, a_2$ are `0, 1 : Fin 2`.
 Source: [M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning* (§3.4, the paragraph after Proposition 1, and Figure 2,
 p. 5)][bellemare2017distributional], which describes the transitions and rewards without the
-formal model. -/
+formal model, with a single transition from $x_1$; the two actions at $x_1$, which share it, are
+the page's modelling. -/
 noncomputable def twoStateExample (ε : ℝ) : TerminalMDP (Fin 2) (Fin 2) where
   law x a :=
     if x = 0 then diracProba (0, Sum.inl 1)
@@ -572,8 +578,9 @@ $\gamma$ ranges over $[0, \infty]$.
 
 Source: [M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning* (§3.4, Proposition 1 and the paragraph after it, and Figure 2,
-p. 5)][bellemare2017distributional], stated there for a sufficiently small $\varepsilon$; the
-value $1$ of the second distance and the threshold $\varepsilon < \frac12$ are derived here. -/
+p. 5)][bellemare2017distributional], stated there for a sufficiently small $\varepsilon$ and with
+a single transition from $x_1$; the two actions at $x_1$ are the page's modelling, and the value
+$1$ of the second distance and the threshold $\varepsilon < \frac12$ are derived here. -/
 theorem optimalityOperator_not_nonexpansive {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (sel : ReturnDistribution (Fin 2) (Fin 2) → StochasticPolicy (Fin 2) (Fin 2))
     (hsel : ∀ η : ReturnDistribution (Fin 2) (Fin 2), η.HasFiniteMoment 1 →
