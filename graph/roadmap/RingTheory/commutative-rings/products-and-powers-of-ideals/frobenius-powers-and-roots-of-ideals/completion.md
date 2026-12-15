@@ -12,7 +12,7 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 - [Ideal of a ring](../../ideal.md)
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
-- [The adic completion of a Noetherian ring is flat over the ring](../../../local-rings/adic-completion/completion-flat.md)
+- [The adic completion of a Noetherian ring is flat over the ring](../../../local-rings/adic-completion/completion-flat.md), for its description of the completed ring as compatible residues modulo powers of the ideal.
 - [The least ideal defining a Frobenius root](least-root.md)
 - [An $F$-finite ring](f-finite.md)
 
@@ -20,7 +20,7 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 
 - [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md)
+- [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
 - [A regular $F$-finite local ring is free over its $q$th powers](local-frobenius-free.md)
 - [A basis over $q$th powers persists under completion](completion-basis.md)
 
