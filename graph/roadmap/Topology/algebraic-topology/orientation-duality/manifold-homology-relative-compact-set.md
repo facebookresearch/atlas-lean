@@ -28,7 +28,7 @@ The proof is one induction on $A$. For $A$ compact and convex in a chart $\mathb
 
 - [Excision in relative singular homology](../homology-cohomology/excision.md)
 - [Homotopic maps induce the same maps on singular homology](../homology-cohomology/singular-homology/homology-homotopy-invariance.md)
-- [Relative Mayer–Vietoris sequence in singular homology](../homology-cohomology/relative-mayer-vietoris.md)
+- [Relative Mayer–Vietoris sequence in singular homology](../homology-cohomology/part-01/relative-mayer-vietoris.md)
 
 ## Sources
 

@@ -14,7 +14,6 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Small singular chains for a cover](small-singular-chains.md)
 - [Excision in relative singular homology](excision.md)
 - [The singular homology Mayer–Vietoris sequence](mayer-vietoris.md)
-- [Relative Mayer–Vietoris sequence in singular homology](relative-mayer-vietoris.md)
 - [The cellular chain complex of a CW complex](cellular-chain-complex.md)
 - [Cellular chains compute singular homology](cellular-homology.md)
 - [The cup product in singular cohomology](cup-product.md)
