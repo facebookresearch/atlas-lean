@@ -16,18 +16,10 @@ complexity of a protocol is the worst-case number of queries.
 - [Least cut point](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut.md)
 - [Is Proportional](cake-cutting-and-the-robertson-webb-model/is-proportional.md)
 - [Is Envy Free](cake-cutting-and-the-robertson-webb-model/is-envy-free.md)
-- [Piecewise Constant Density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md)
-- [Measure](cake-cutting-and-the-robertson-webb-model/measure.md)
-- [To RWValuation](cake-cutting-and-the-robertson-webb-model/to-rwvaluation.md)
-- [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
 
 ## Expansion
 
-- Define the query-counting cost model of a protocol.
-- Define the rational specialization of valuations with [piecewise constant densities](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md): rational breakpoints and rational nonnegative densities, with the [measure](cake-cutting-and-the-robertson-webb-model/measure.md) and the [valuation](cake-cutting-and-the-robertson-webb-model/to-rwvaluation.md) they determine.
-- Prove that for such a valuation an evaluation query with rational endpoints is a finite sum of products of rational lengths and densities, and that a cut query with rational start $x$ and rational target $\alpha$ returns a rational point: the [least cut point](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md), which for $\alpha = 0$ is $x$ and across a zero-density stretch is the left end of that stretch.
-- Define allocations assigning to each agent a finite union of intervals with disjoint interiors.
-- Define the query complexity of a protocol as its worst-case number of queries.
+- Define protocols in the Robertson–Webb query model and the number of queries a protocol makes (Procaccia, §13.4).
 
 ## Sources
 
