@@ -25,9 +25,9 @@ The remaining input is factorization of the linear map from the tensor product t
 
 ## Related results
 
-- [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Sources
 
-- A. Grothendieck, [*Éléments de géométrie algébrique IV, quatrième partie*](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Publications Mathématiques de l’IHÉS 32 (1967), §§16.8.2–5, pp. 40–41, especially the affine factorization in 16.8.2 and the isomorphism (16.8.3.1).
+- A. Grothendieck, [*Éléments de géométrie algébrique IV, quatrième partie*](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Publications Mathématiques de l’IHÉS 32 (1967), §§16.8.2–5, pp. 40–41, especially the affine factorization in 16.8.2 and the isomorphism (16.8.3.1). Proposition 16.8.8, pp. 42–43, identifies this factorization definition with the commutator criterion.
 - Y. Cid-Ruiz and B. Sturmfels, [*Primary Decomposition with Differential Operators*](https://arxiv.org/pdf/2101.03643v1), arXiv:2101.03643v1, Setup 2.1 and Proposition 2.5, p. 3, for the module isomorphism in the essentially finite type setting of that paper.

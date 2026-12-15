@@ -25,7 +25,7 @@ What replaces a linear map when multiplication by a scalar need not commute with
 
 ## Related results
 
-[Module of Kähler differentials](../module-of-kahler-differentials.md) identifies the differential module from the diagonal ideal. For derivations into a module see [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md); for the tensor-product construction see [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md).
+[Module of Kähler differentials](../module-of-kahler-differentials.md) identifies the differential module from the diagonal ideal.
 
 ## Sources
 
