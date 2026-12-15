@@ -54,12 +54,17 @@ open Cslib.Automata.DA.FinAcc
 
 variable {Symbol : Type} (L : Language Symbol)
 
-/-- The local Nerode classes of `L` are the classes of the upstream Nerode congruence
-`Language.NerodeQuotient`: both are the residual languages of `L`. -/
+/-- **Nerode classes and the Nerode quotient.**
+For a language $L$, the Nerode classes of $L$ correspond bijectively to the classes of the quotient
+of
+words by the Nerode right congruence of $L$, its Nerode quotient: both are identified with the left
+quotients $x^{-1}L$, and the bijection is the composite of these two identifications. -/
 noncomputable def nerodeClassEquivNerodeQuotient : NerodeClass L ≃ L.NerodeQuotient :=
   (nerodeClassEquivResidual L).trans (nerodeQuotientEquivResidual L).symm
 
-/-- `nerodeClassEquivNerodeQuotient` sends the local class of a word to its upstream class. -/
+/-- **The Nerode bijection respects word classes.**
+The bijection between the Nerode classes of a language $L$ and the Nerode quotient of $L$ sends the
+Nerode class of each word $x$ to the class of $x$ in the quotient. -/
 @[simp]
 theorem nerodeClassEquivNerodeQuotient_mk (x : List Symbol) :
     nerodeClassEquivNerodeQuotient L ⟦x⟧ = ⟦x⟧ := by
@@ -67,17 +72,17 @@ theorem nerodeClassEquivNerodeQuotient_mk (x : List Symbol) :
   simp only [nerodeClassEquivNerodeQuotient, Equiv.trans_apply, Equiv.apply_symm_apply]
   rfl
 
-/-- The local and upstream Nerode quotients are finite together, so the local quotient form of
-Myhill-Nerode (`isRegular_iff_finite_nerodeClass`) and upstream
-`Language.IsRegular.iff_finite_nerodeQuotient` are the same statement. -/
+/-- **Finitely many Nerode classes in either construction.**
+A language has finitely many Nerode classes if and only if its Nerode quotient is finite. -/
 theorem finite_nerodeClass_iff_finite_nerodeQuotient :
     Finite (NerodeClass L) ↔ Finite L.NerodeQuotient :=
   Equiv.finite_iff (nerodeClassEquivNerodeQuotient L)
 
 variable {L}
 
-/-- Upstream `Language.dfa_num_state_min` for a Mathlib `DFA`: a finite DFA accepting `L` has at
-least as many states as `L` has upstream Nerode classes. -/
+/-- **DFA state bound via the Nerode quotient.**
+A DFA with a finite set of states $Q$ that accepts a language $L$ has at least as many states as the
+Nerode quotient of $L$ has classes. -/
 theorem natCard_nerodeQuotient_le_natCard_state {State : Type} [Finite State]
     (M : DFA Symbol State) (hM : M.accepts = L) :
     Nat.card L.NerodeQuotient ≤ Nat.card State := by
@@ -92,15 +97,19 @@ open Cslib.Language
 
 variable {Symbol State : Type}
 
-/-- Running the upstream form of a Mathlib `DFA` from its start state is `DFA.eval`. -/
+/-- **Runs of a DFA viewed as a deterministic automaton.**
+Viewing a DFA $M$ as a deterministic automaton with final-state acceptance does not change its runs:
+from the start state, a word $x$ leads to the state that $M$ reaches on $x$. -/
 @[simp]
 theorem mtr_ofDFA_start (M : DFA Symbol State) (x : List Symbol) :
     (ofDFA M).mtr (ofDFA M).start x = M.eval x :=
   (toDFA_evalFrom (ofDFA M) M.start x).symm
 
-/-- Upstream minimality (`IsMinimalAutomaton`) of a Mathlib `DFA` is the local minimality
-criterion of `card_nerodeClass_eq_card_state_iff`: every state is reached by a chosen Nerode
-class representative. -/
+/-- **Minimality of a DFA through Nerode representatives.**
+A DFA $M$ with finitely many states is a minimal automaton for its language $L$, meaning that it
+accepts
+$L$ and has exactly as many states as $L$ has Nerode classes, if and only if every state of $M$ is
+reached from the start state by the chosen representative of some Nerode class of $L$. -/
 theorem isMinimalAutomaton_ofDFA_iff [Finite State] (M : DFA Symbol State) :
     IsMinimalAutomaton (ofDFA M) M.accepts ↔
       Function.Surjective (NerodeClass.toDFAState (L := M.accepts) M) := by
@@ -120,9 +129,11 @@ theorem isMinimalAutomaton_ofDFA_of_separated (M : DFA Symbol State)
   ⟨accepts_ofDFA M, Nat.card_congr ((stateEquivResidualsOfSeparated M hacc hsep).trans
     (nerodeQuotientEquivResidual M.accepts).symm)⟩
 
-/-- Upstream `unique_minimal` for an accessible, state-separated finite Mathlib `DFA`: there is
-exactly one isomorphism from its states to the upstream Nerode quotient sending the state reached
-by `x` to the class of `x`. -/
+/-- **The minimal DFA is unique up to unique isomorphism.**
+For an accessible DFA $M$ with finitely many states whose distinct states have distinct continuation
+languages, there is exactly one bijection from the states of $M$ to the Nerode quotient of its
+language
+that sends the state reached on each word $x$ to the class of $x$. -/
 theorem unique_minimal_ofDFA [Finite State] (M : DFA Symbol State) (hacc : Accessible M)
     (hsep : StateSeparated M) :
     ∃! φ : State ≃ M.accepts.NerodeQuotient, ∀ x, φ (M.eval x) = ⟦x⟧ := by
@@ -130,8 +141,15 @@ theorem unique_minimal_ofDFA [Finite State] (M : DFA Symbol State) (hacc : Acces
   simpa only [mtr_ofDFA_start] using
     unique_minimal (M := ofDFA M) M.accepts hr (isMinimalAutomaton_ofDFA_of_separated M hacc hsep)
 
-/-- The local uniqueness equivalence `stateEquivResidualsOfSeparated` is the isomorphism of
-upstream `unique_minimal`, followed by `nerodeQuotientEquivResidual`. -/
+/-- **Two identifications of the states with residuals agree.**
+Let $M$ be an accessible DFA whose distinct states have distinct continuation languages. The
+bijection
+from the states of $M$ onto the left quotients of its language, sending each state to the language
+accepted from it, equals the composite of any bijection $\varphi$ from the states to the Nerode
+quotient
+with $\varphi(\text{state reached on } x) = [x]$ for every word $x$, followed by the identification
+of
+the Nerode quotient with the left quotients. -/
 theorem stateEquivResidualsOfSeparated_eq_trans (M : DFA Symbol State) (hacc : Accessible M)
     (hsep : StateSeparated M) (φ : State ≃ M.accepts.NerodeQuotient)
     (hφ : ∀ x, φ (M.eval x) = ⟦x⟧) :
