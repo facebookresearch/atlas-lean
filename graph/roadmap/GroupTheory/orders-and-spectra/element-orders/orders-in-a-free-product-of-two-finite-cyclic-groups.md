@@ -17,7 +17,7 @@ For integers $m,n>1$, consider the presentation $\langle x,y\mid x^m=1,\ y^n=1\r
 
 ## Expansion
 
-- Prove that for a group homomorphism $\alpha$ and an element $x$ of finite order, the order of $\alpha(x)$ divides the order of $x$ (used without proof in Milne, *Group Theory*, version 4.01, Example 2.10(a), p. 36).
+- Prove that for a [group homomorphism](../../semigroups-and-monoids/group-homomorphism.md) $\alpha$ and an element $x$ of finite order, the order of $\alpha(x)$ divides the order of $x$ (used without proof in Milne, *Group Theory*, version 4.01, Example 2.10(a), p. 36).
 
 ## Sources
 
