@@ -12,7 +12,7 @@ Fix a functor $h$ as in [$n$-universal and $\pi_*$-universal pairs](universal-pa
 
 ## Expansion
 
-Prove that if the inclusion $K \hookrightarrow K'$ of connected CW complexes induces bijections on all homotopy groups, then $K'$ deformation-retracts onto $K$ (Hatcher, §4.E, proof of Lemma 4E.4, which cites it).
+- Prove that if the inclusion $K \hookrightarrow K'$ of connected CW complexes induces bijections on all homotopy groups, then $K'$ deformation-retracts onto $K$ (used without proof in Hatcher, §4.E, proof of Lemma 4E.4).
 
 ## Sources
 

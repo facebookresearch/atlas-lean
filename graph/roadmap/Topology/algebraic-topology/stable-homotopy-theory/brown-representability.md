@@ -35,7 +35,9 @@ maps of an $\Omega$-spectrum representing the graded theory.
 
 ## Expansion
 
-Prove that each $\widetilde h^n$ satisfies the Mayer–Vietoris axiom, from the Mayer–Vietoris exact sequences of the theory (Hatcher, §4.E, p. 449), and that for maps $f, g \colon \Sigma X \to K$ the induced maps satisfy $(f+g)^* = f^* + g^*$ (Hatcher, Lemma 4.60, cited in §4.E).
+- Prove that each $\widetilde h^n$ satisfies the Mayer–Vietoris axiom, from the Mayer–Vietoris exact sequences of the theory (Hatcher, §4.E, p. 449).
+- Prove that for maps $f, g \colon \Sigma X \to K$ the induced maps satisfy $(f+g)^* = f^* + g^*$ (used without proof in Hatcher, §4.E, citing Lemma 4.60).
+- Prove that for based CW complexes $X$ and $K$ the based suspension–loop adjunction gives a natural bijection $\langle\Sigma X,K\rangle\cong\langle X,\Omega K\rangle$ (used without proof in Hatcher, §4.3, pp. 396–397).
 
 ## Sources
 

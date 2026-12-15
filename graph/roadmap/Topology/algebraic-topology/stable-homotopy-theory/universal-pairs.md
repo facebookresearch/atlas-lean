@@ -12,6 +12,10 @@ Write $\langle X, K \rangle$ for the set of basepointed homotopy classes of base
 
 - [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../homotopy-theory/higher-homotopy-groups/homotopy-group.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.E, pp. 448–450.
