@@ -19,11 +19,12 @@ complexity of a protocol is the worst-case number of queries.
 
 ## Proof depends on
 
-None.
+- [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
 
 ## Expansion
 
-- Define protocols in the Robertson–Webb query model and the number of queries a protocol makes (Procaccia, §13.4).
+- Define protocols in the Robertson–Webb query model and the number of queries a protocol makes (Procaccia, 2016, Section 13.4).
+- Prove that for a [piecewise constant density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md) whose interval endpoints and heights are rational, an evaluation query with rational endpoints and a cut query with rational start and rational target have rational answers (not covered in Procaccia, 2016, Section 13.5.1).
 
 ## Sources
 
