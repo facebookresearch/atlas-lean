@@ -273,6 +273,108 @@ theorem integral_sup_sq_le (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y
             ∂Measure.infinitePi (fun _ : ℕ => ν)) := by ring
     _ ≤ 4 * (G₀ * (t + 1)) := by linarith [hocc]
 
+omit [Countable S] [MeasurableSingletonClass S] in
+/-- The truncated clock mean `c₀ = ∫ min(E⁺, 1)` is positive. -/
+theorem clockMean_pos : 0 < ∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P := by
+  have := isProbabilityMeasure_expMeasure (r := 1) one_pos
+  have hmap := map_snd_stepMeasure (P := P)
+  have h1 : ∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P =
+      ∫ x, min (max x 0) 1 ∂expMeasure 1 := by
+    rw [← hmap, integral_map measurable_snd.aemeasurable (by fun_prop)]
+  rw [h1]
+  have hnn : 0 ≤ᵐ[expMeasure 1] fun x : ℝ => min (max x 0) 1 :=
+    Eventually.of_forall fun x => le_min (le_max_right _ _) zero_le_one
+  have hint : Integrable (fun x : ℝ => min (max x 0) 1) (expMeasure 1) :=
+    (integrable_const (1 : ℝ)).mono' (by fun_prop) (Eventually.of_forall fun x => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (le_min (le_max_right _ _) zero_le_one)]
+      exact min_le_right _ _)
+  refine lt_of_le_of_ne (integral_nonneg fun x => le_min (le_max_right _ _) zero_le_one)
+    fun h0 => ?_
+  have hae := (integral_eq_zero_iff_of_nonneg_ae hnn hint).1 h0.symm
+  have hle : ∀ᵐ x ∂expMeasure 1, x ≤ 0 := hae.mono fun x hx => by
+    simp only [Pi.zero_apply] at hx
+    by_contra h
+    push Not at h
+    have : 0 < min (max x 0) 1 := lt_min (lt_max_of_lt_left h) one_pos
+    linarith
+  have hmean := integral_id_expMeasure (r := 1) one_pos
+  have : ∫ x, x ∂expMeasure 1 ≤ 0 := integral_nonpos_of_ae hle
+  rw [inv_one] at hmean
+  linarith
+
+/-- **Maximal inequality in probability for the compensated increments.** -/
+theorem measure_exists_ge (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y, 0 < q y)
+    (hq1 : ∀ y ∈ U, 1 ≤ q y) {G₀ : ℝ} (hG₀ : 0 ≤ G₀)
+    (hG : ∀ y ∈ U, q y * ∫ e, (test P f κ U y e) ^ 2 ∂JumpHold.stepMeasure P ≤ G₀)
+    {t : ℝ} (ht : 0 ≤ t) {η : ℝ} (hη : 0 < η) :
+    JumpHold.inputMeasure P {ω | ∃ k, η ≤ |StepMartingale.mart (alive q x U t)
+        (fun j ω => ctmcJumpChain x ω j) (test P f κ U) k ω|} ≤
+      ENNReal.ofReal (4 * (G₀ * (t + 1)) /
+        ((∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P) * η ^ 2)) := by
+  set μ := JumpHold.inputMeasure P
+  set M := StepMartingale.mart (alive q x U t) (fun j ω => ctmcJumpChain x ω j) (test P f κ U)
+  set c₀ := ∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P
+  have hc₀ : 0 < c₀ := clockMean_pos
+  set X : ℕ → (ℕ → (S → S) × ℝ) → ℝ := fun n ω =>
+    (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one fun k => |M k ω|
+  have hL2 : ∀ k, MemLp (M k) 2 μ := fun k => StepMartingale.memLp_mart
+    (JumpHold.stepMeasure P) (fun j => measurableSet_alive q x U t j)
+    (fun j => StepFiltration.measurable_jumpChain_past x le_rfl) measurable_test
+    (memLp_weight (P := P)) (fun y e => abs_test_le hκ y e) k
+  have hbound : ∀ n, μ {ω | η ≤ X n ω} ≤
+      ENNReal.ofReal (4 * (G₀ * (t + 1)) / (c₀ * η ^ 2)) := by
+    intro n
+    have hX2 : ∀ ω, (X n ω) ^ 2 ≤ ∑ k ∈ Finset.range (n + 1), (M k ω) ^ 2 := by
+      intro ω
+      obtain ⟨k, hk, hkX⟩ := Finset.exists_mem_eq_sup' Finset.nonempty_range_add_one
+        (fun k => |M k ω|)
+      change (Finset.range (n + 1)).sup' _ (fun k => |M k ω|) ^ 2 ≤ _
+      rw [hkX, sq_abs]
+      exact Finset.single_le_sum (f := fun k => (M k ω) ^ 2) (fun i _ => sq_nonneg _) hk
+    have hMm : ∀ k, Measurable (M k) := fun k => by
+      refine Finset.measurable_sum _ fun j hj => ?_
+      exact (StepMartingale.measurable_term (fun j => measurableSet_alive q x U t j)
+        (fun j => StepFiltration.measurable_jumpChain_past x le_rfl) measurable_test
+        (Nat.lt_succ_self j)).mono (StepFiltration.past_le _) le_rfl
+    have hint : Integrable (fun ω => (X n ω) ^ 2) μ := by
+      refine (integrable_finsetSum (Finset.range (n + 1))
+        fun k _ => (hL2 k).integrable_sq).mono' ?_ (Eventually.of_forall fun ω => ?_)
+      · have : Measurable fun ω => X n ω :=
+          Finset.measurable_range_sup'' (f := fun k ω => |M k ω|) fun k _ =>
+            continuous_abs.measurable.comp (hMm k)
+        exact (this.pow_const 2).aestronglyMeasurable
+      · rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hX2 ω
+    have hmk := mul_meas_ge_le_integral_of_nonneg (Eventually.of_forall fun ω => sq_nonneg (X n ω))
+      hint (η ^ 2)
+    have hDoob := integral_sup_sq_le hκ x q hq0 hq1 hG₀ hG ht n
+    have hsub : {ω | η ≤ X n ω} ⊆ {ω | η ^ 2 ≤ (X n ω) ^ 2} := fun ω hω =>
+      pow_le_pow_left₀ hη.le hω 2
+    calc μ {ω | η ≤ X n ω} ≤ μ {ω | η ^ 2 ≤ (X n ω) ^ 2} := measure_mono hsub
+      _ = ENNReal.ofReal (μ.real {ω | η ^ 2 ≤ (X n ω) ^ 2}) :=
+          (ofReal_measureReal (measure_ne_top _ _)).symm
+      _ ≤ ENNReal.ofReal (4 * (G₀ * (t + 1)) / (c₀ * η ^ 2)) := by
+        refine ENNReal.ofReal_le_ofReal ?_
+        rw [le_div_iff₀ (by positivity)]
+        nlinarith
+  have hU : {ω | ∃ k, η ≤ |M k ω|} = ⋃ n, {ω | η ≤ X n ω} := by
+    ext ω
+    simp only [mem_ofPred_eq, mem_iUnion]
+    constructor
+    · rintro ⟨k, hk⟩
+      exact ⟨k, hk.trans (Finset.le_sup' (fun k => |M k ω|) (Finset.self_mem_range_succ k))⟩
+    · rintro ⟨n, hn⟩
+      obtain ⟨k, -, hkX⟩ := Finset.exists_mem_eq_sup' Finset.nonempty_range_add_one
+        (fun k => |M k ω|)
+      exact ⟨k, hkX ▸ hn⟩
+  rw [hU]
+  have hmono : Monotone fun n => {ω | η ≤ X n ω} := by
+    intro a b hab ω hω
+    change η ≤ X a ω at hω
+    change η ≤ X b ω
+    exact hω.trans (Finset.sup'_mono _ (Finset.range_subset_range.2 (by omega)) _)
+  rw [hmono.measure_iUnion]
+  exact iSup_le hbound
+
 end Compensated
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
