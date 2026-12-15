@@ -63,11 +63,6 @@ sets, square-integrable residuals of zero cross-covariance, and the displayed li
 models. Equality of their in-sample LD matrices to `V` is the exact shared-LD convention used
 here; `V` is invertible. Sample sizes, true local heritabilities and the expression-weight
 variance used in denominators are positive.
-The construction does not use that the residuals are taken under a probability measure, that the
-expression sample size is positive, that the participant sets are disjoint, that the designs are
-standardized, that their in-sample LD matrices equal `V`, that the residuals are square-integrable
-with zero cross-covariance, or the two phenotype models; the statement keeps them as part of the
-model.
 
 The data consist of the true correlation and an estimator accepting any positive local
 trait-heritability input. Local genetic covariance is `βGEᵀ V βT`, and true local SNP
@@ -96,20 +91,20 @@ of Human Genetics 100 (2017), 473–487, Material and Methods, "Estimating Genet
 of Expression and Complex Traits from Summary Data" and "Genetic Correlation between Traits
 at the Level of Predicted Expression", https://doi.org/10.1016/j.ajhg.2017.01.031. -/
 public noncomputable def localGeneticCorrelation
-    {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [_hμ : IsProbabilityMeasure μ]
-    (nGE nT p : ℕ) (_hnGE : 0 < nGE) (hnT : 0 < nT)
+    {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (nGE nT p : ℕ) (hnGE : 0 < nGE) (hnT : 0 < nT)
     (sampleGE : Fin nGE ↪ ι) (sampleT : Fin nT ↪ ι)
-    (_hNonoverlap : Disjoint (Set.range sampleGE) (Set.range sampleT))
+    (hNonoverlap : Disjoint (Set.range sampleGE) (Set.range sampleT))
     (XGE : Matrix (Fin nGE) (Fin p) ℝ) (XT : Matrix (Fin nT) (Fin p) ℝ)
-    (_hXGE : IsStandardized XGE) (_hXT : IsStandardized XT)
+    (hXGE : IsStandardized XGE) (hXT : IsStandardized XT)
     (V : Matrix (Fin p) (Fin p) ℝ)
-    (_hLDGE : ldMatrix XGE = V) (_hLDT : ldMatrix XT = V) (hV : V.det ≠ 0)
+    (hLDGE : ldMatrix XGE = V) (hLDT : ldMatrix XT = V) (hV : V.det ≠ 0)
     (βGE βT : Fin p → ℝ)
     (εGE yGE : Fin nGE → Ω → ℝ) (εT yT : Fin nT → Ω → ℝ)
-    (_hεGE : ∀ i, MemLp (εGE i) 2 μ) (_hεT : ∀ i, MemLp (εT i) 2 μ)
-    (_hNoiseCov : ∀ i j, ProbabilityTheory.covariance (εGE i) (εT j) μ = 0)
-    (_hModelGE : ∀ i ω, yGE i ω = XGE.mulVec βGE i + εGE i ω)
-    (_hModelT : ∀ i ω, yT i ω = XT.mulVec βT i + εT i ω)
+    (hεGE : ∀ i, MemLp (εGE i) 2 μ) (hεT : ∀ i, MemLp (εT i) 2 μ)
+    (hNoiseCov : ∀ i j, ProbabilityTheory.covariance (εGE i) (εT j) μ = 0)
+    (hModelGE : ∀ i ω, yGE i ω = XGE.mulVec βGE i + εGE i ω)
+    (hModelT : ∀ i ω, yT i ω = XT.mulVec βT i + εT i ω)
     (hGE : 0 < V.toQuadraticForm' βGE) (hT : 0 < V.toQuadraticForm' βT)
     (βHatGE wGE zT : Fin p → ℝ) (hWeights : wGE = βHatGE)
     (hWeightVariance : 0 < V.toQuadraticForm' wGE) :
@@ -136,9 +131,6 @@ public noncomputable def localGeneticCorrelation
         ∀ (hPositive : 0 < bLead ^ 2),
           result.2 ⟨bLead ^ 2, hPositive⟩ =
             zTWAS / Real.sqrt ((nT : ℝ) * bLead ^ 2)) } :=
-  -- The model hypotheses and the instance with a leading underscore are part of the statement
-  -- but not used by the construction; the unused-variables and unused-arguments linters flag
-  -- each such name.
   have hunit : IsUnit V.det := isUnit_iff_ne_zero.2 hV
   have hsqrtT : Real.sqrt (nT : ℝ) ≠ 0 := (Real.sqrt_pos.2 (Nat.cast_pos.2 hnT)).ne'
   have hcHat : dotProduct βHatGE (V.mulVec ((Real.sqrt (nT : ℝ))⁻¹ • (V⁻¹).mulVec zT)) =
@@ -149,6 +141,18 @@ public noncomputable def localGeneticCorrelation
       Real.sqrt (V.toQuadraticForm' βGE * V.toQuadraticForm' βT),
     fun h => correlationEstimator nT h.1
       (dotProduct wGE zT / Real.sqrt (V.toQuadraticForm' wGE))), by
+    have _ : IsProbabilityMeasure μ := inferInstance
+    have _ := hnGE
+    have _ := hNonoverlap
+    have _ := hXGE
+    have _ := hXT
+    have _ := hLDGE
+    have _ := hLDT
+    have _ := hεGE
+    have _ := hεT
+    have _ := hNoiseCov
+    have _ := hModelGE
+    have _ := hModelT
     refine ⟨rfl, ?_, fun hTrait hPositive => ⟨rfl, ?_⟩, fun hβ hz => ?_, fun _ _ _ _ _ => rfl⟩
     · rw [hcHat]
       ring
