@@ -11,16 +11,16 @@ At position $0.1$ and time $0.6$ the two arguments are $-0.5$ and $0.7$. The ref
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Odd periodic extension of fixed-end string data](odd-periodic-extension-of-fixed-end-data.md)
 - [D'Alembert's formula for the wave equation on the line](../../../Analysis/partial-differential-equations/wave-equation-on-the-line/d-alembert-s-formula.md)
-- [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
 
 ## Proof depends on
 
 - [Odd periodic extension of fixed-end string data](odd-periodic-extension-of-fixed-end-data.md)
-- Lebl §4.8.2, equation (4.17), p. 253, with zero initial velocity, for the continuous piecewise linear $f$ of Example 4.8.1, p. 254; the check in §4.8.2 assumes $F$ differentiable.
+- [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
 
 ## Expansion
 
-Justify the reflected profile (4.17) with zero initial velocity for the continuous piecewise linear initial displacement of Example 4.8.1, Lebl §4.8.2, p. 254; the source's check assumes $F$ differentiable. Treat the corners of this example on the lines $x=\pm t+0.5$, Lebl §4.8.4, p. 256, where the source compares with smoothed data without a proof for the nonsmooth data.
+- Prove that the reflected profile (4.17) with zero initial velocity solves the fixed-end problem for the continuous piecewise linear initial displacement of Example 4.8.1, Lebl §4.8.2, p. 254; the source's check assumes $F$ differentiable.
+- Prove how the profile behaves on the corner lines $x=\pm t+0.5$, Lebl §4.8.4, p. 256, where the source compares with smoothed data without a proof for the nonsmooth data.
 
 ## Related topics
 
