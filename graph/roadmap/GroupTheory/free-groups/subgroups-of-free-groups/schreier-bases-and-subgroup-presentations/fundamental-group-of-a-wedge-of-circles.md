@@ -13,11 +13,11 @@ Then the [fundamental group](../../../../Topology/algebraic-topology/homotopy-th
 
 - [The fundamental group of the circle is infinite cyclic](../../../../Topology/algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Seifert van Kampen fundamental Groupoid universal Property](../../../../Topology/not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
+- [A free group is the free product of its infinite cyclic factors](../../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/free-products-and-amalgams/free-group-as-free-product-of-cyclic-groups.md)
 
 ## Expansion
 
 - Prove that if $X$ is the union of path-connected open sets $A_\alpha$ each containing the basepoint $x_0$, and each intersection $A_\alpha \cap A_\beta$ and $A_\alpha \cap A_\beta \cap A_\gamma$ is path-connected, then $\pi_1(X, x_0)$ is the free product of the groups $\pi_1(A_\alpha, x_0)$ modulo the relations identifying the images of $\pi_1(A_\alpha \cap A_\beta, x_0)$ (Hatcher, §1.2, Theorem 1.20).
-- Prove that the free product of a family of infinite cyclic groups is a free group with basis their generators (Hatcher, §1.2, Example 1.21).
 
 ## Sources
 
