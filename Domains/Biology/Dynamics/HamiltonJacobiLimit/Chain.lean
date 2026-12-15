@@ -98,6 +98,33 @@ theorem sub_le (v : Fin (m : ℕ) → ℝ) {D : ℝ} (hf : ∀ j, v (j + 1) - v 
     rw [hval]
     linarith [mul_comm D (((m : ℕ) - (ℓ : ℕ) : ℕ) : ℝ)]
 
+theorem abs_rep_trait_one_le : |Grid.rep (trait m 1)| ≤ spacing m := by
+  rw [abs_rep_trait]
+  refine (min_le_left _ _).trans ?_
+  have h1 : ((1 : Fin (m : ℕ)) : ℕ) ≤ 1 := by
+    rcases Nat.lt_or_ge 1 (m : ℕ) with h | h
+    · rw [Fin.val_one']; exact Nat.mod_le _ _
+    · have : (m : ℕ) = 1 := le_antisymm h m.pos
+      simp [this]
+  have hδ : 0 ≤ spacing m := by unfold spacing; positivity
+  calc (((1 : Fin (m : ℕ)) : ℕ) : ℝ) * spacing m ≤ 1 * spacing m :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast h1) hδ
+    _ = spacing m := one_mul _
+
+theorem abs_rep_trait_neg_one_le : |Grid.rep (trait m (-1))| ≤ spacing m := by
+  rw [abs_rep_trait]
+  have hδ : 0 < spacing m := by unfold spacing; positivity
+  rcases Nat.lt_or_ge 1 (m : ℕ) with h | h
+  · have hv : ((-1 : Fin (m : ℕ)) : ℕ) = (m : ℕ) - 1 := by
+      rw [Fin.val_neg', Fin.val_one', Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by omega)]
+    refine (min_le_right _ _).trans (le_of_eq ?_)
+    rw [hv, Nat.cast_sub (by omega)]; unfold spacing; push_cast; field_simp; ring
+  · have : (m : ℕ) = 1 := le_antisymm h m.pos
+    refine (min_le_left _ _).trans ?_
+    have hz : ((-1 : Fin (m : ℕ)) : ℕ) = 0 := by
+      have := ((-1 : Fin (m : ℕ))).prop; omega
+    rw [hz]; simp [hδ.le]
+
 end Chain
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
