@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.CanonicalLineInterlacing
 public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 public import MathlibExt.Combinatorics.CanonicalLineRealInterlacing
 public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
+public import MathlibExt.Combinatorics.LatticePolytopeEhrhartCounts
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
 public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
@@ -102,52 +103,6 @@ public def RealAlternates (f g : Polynomial ℝ) : Prop :=
         List.Pairwise (· ≤ ·) as ∧ List.Pairwise (· ≤ ·) bs ∧
         (ListAlternates (· ≤ ·) as bs ∨ ListAlternates (· ≤ ·) bs as)
 
-/-- **Lattice points as real points.** A lattice point $x = (x_1, \dots, x_d) \in \mathbb{Z}^d$
-is regarded as the point of $\mathbb{R}^d$ with the same coordinates $x_1, \dots, x_d$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, definition of a lattice polytope.
--/
-public def latticePointToReal {d : ℕ} (x : Fin d → ℤ) : Fin d → ℝ := fun i => x i
-
-/-- **Lattice polytopes.** The lattice polytope spanned by a finite set $V \subseteq \mathbb{Z}^d$
-is the convex hull in $\mathbb{R}^d$ of the points of $V$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, definition of a lattice polytope.
--/
-public def latticePolytope {d : ℕ} (vertices : Finset (Fin d → ℤ)) : Set (Fin d → ℝ) :=
-  convexHull ℝ (latticePointToReal '' (vertices : Set (Fin d → ℤ)))
-
-/-- **Full-dimensional sets.** A subset $P$ of $\mathbb{R}^d$ is full-dimensional when it is
-nonempty and the direction of its affine span is all of $\mathbb{R}^d$ (equivalently, the affine
-span of $P$ is $\mathbb{R}^d$).
-
-Nonemptiness matters only for $d = 0$: the empty subset of $\mathbb{R}^0$ has an affine span
-whose direction $\{0\}$ is all of $\mathbb{R}^0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, full-dimensional lattice-polytope convention.
--/
-public def IsFullDimensional {d : ℕ} (P : Set (Fin d → ℝ)) : Prop :=
-  P.Nonempty ∧ (affineSpan ℝ P).direction = ⊤
-
-/-- **Polynomial counting the lattice points of dilates.** Let $V \subseteq \mathbb{Z}^d$ be a
-finite set and let $P \subseteq \mathbb{R}^d$ be the lattice polytope spanned by $V$, its convex
-hull. A complex polynomial $E$ counts the lattice points of $P$ when, for every natural number
-$k$, $E(k)$ equals the ordinary Ehrhart count $|kP \cap \mathbb{Z}^d|$, the number of points of
-$\mathbb{Z}^d$ of the form $kx$ with $x$ a rational point of $P$.
-
-By Ehrhart's theorem such a polynomial exists, and it is unique.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, definition of the Ehrhart polynomial.
--/
-public def EhrhartCounts {d : ℕ} (vertices : Finset (Fin d → ℤ)) (E : Polynomial ℂ) : Prop :=
-  ∀ k : ℕ, E.eval (k : ℂ) =
-    (ordinaryEhrhartCount d
-      {x : Fin d → ℚ | (fun i => (x i : ℝ)) ∈ latticePolytope vertices} k : ℂ)
-
 /-- **Property (♢).** For a complex polynomial $f$ of degree $d$ and a natural number $i$, let
 $h^*_i(f)$ be the coefficient of $t^i$ in $(1 - t)^{d+1} \sum_{k \ge 0} f(k)\, t^k$. Then $f$ has
 property (♢) when $f \ne 0$ and its $h^*$-coefficients $h^*_0(f), \dots, h^*_d(f)$ are real,
@@ -222,24 +177,6 @@ public theorem_wanted ehrhart_root_classical_bounds {d : ℕ}
     (∀ α : ℂ, E.IsRoot α → ‖α‖ ≤ 1 + (d + 1).factorial) ∧
       ∀ α : ℂ, E.IsRoot α → α.im = 0 →
         -(d : ℝ) ≤ α.re ∧ α.re < (d / 2 : ℕ)
-
-/-- **Braun's disc for Ehrhart roots.** Let $P \subseteq \mathbb{R}^d$ be a full-dimensional
-lattice polytope, the convex hull of a finite set of points of $\mathbb{Z}^d$, and let $E$ be a
-complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$. Then every
-root $\alpha$ of $E$ lies in the closed disc centered at $-1/2$ with radius $d(d - 1/2)$, that
-is, $|\alpha + 1/2| \le d(d - 1/2)$.
-
-By Ehrhart's theorem, $E$ has degree $d$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 2 (quoting Braun, Theorem 1).
--/
-public theorem_wanted ehrhart_roots_in_braun_disc {d : ℕ}
-    (vertices : Finset (Fin d → ℤ)) (E : Polynomial ℂ)
-    (hfull : IsFullDimensional (latticePolytope vertices))
-    (hcount : EhrhartCounts vertices E)
-    (α : ℂ) (hroot : E.IsRoot α) :
-    ‖α + (1 / 2 : ℝ)‖ ≤ (d : ℝ) * ((d : ℝ) - 1 / 2)
 
 /-- **Hibi's lower bound.** Let $P \subseteq \mathbb{R}^d$ be the lattice polytope spanned by a
 finite set of points of $\mathbb{Z}^d$, and suppose that $P$ is full-dimensional. Let $E$ be a
