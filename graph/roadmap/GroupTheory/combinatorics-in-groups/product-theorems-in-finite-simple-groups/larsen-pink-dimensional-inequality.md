@@ -17,7 +17,6 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 - [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
 - [Has Variety Complexity](has-variety-complexity.md)
 - [Is Zariski Closed In](is-zariski-closed-in.md)
-- [Tao's non-commutative tripling-to-approximate-subgroup theorem](tao-noncommutative-tripling-approximate-subgroup.md)
 
 ## Proof depends on
 
@@ -26,16 +25,11 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 - [Product-conjugation phenomenon for varieties](product-conjugation-phenomenon-for-varieties.md)
 - [Larsen–Pink inductive step for symmetric subsets](larsen-pink-inductive-step.md)
 - Breuillard–Green–Tao (2011, Section 3), Weak Bezout and the slicing lemma, with their proofs in the ultrafilter appendix.
-- Breuillard–Green–Tao (2011, Section 4), the iteration of Lemma 4.2 in the proof of Theorem 4.1.
 - Breuillard–Green–Tao (2011, Corollary 4.3), for the approximate-subgroup conclusion.
 
 ## Expansion
 
-Prove the results that the proof of Breuillard–Green–Tao (2011, Theorem 4.1) uses through Lemmas 3.12 and 4.2. The steps to complete are:
-
-- Section 3's Weak Bezout lemma: a zero-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$, with its ultrafilter-appendix proof, used at the zero-dimensional endpoint.
-- The middle of Section 4's iteration argument, applying Lemma 4.2 to $A^{4^i}$ for nonnegative integers $i$, and its termination after $O_M(1)$ steps, including the endpoint bounds and the complexity control through the ultrafilter appendix.
-- The conventions for empty subsets, zero-dimensional subvarieties and product sets in these arguments.
+- Prove that a $0$-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Weak Bezout], used at the zero-dimensional endpoint of the proof of Theorem 4.1).
 
 ## Sources
 

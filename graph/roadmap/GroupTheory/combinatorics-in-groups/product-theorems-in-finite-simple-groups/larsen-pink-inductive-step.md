@@ -49,15 +49,11 @@ Here $A^4$ is the four-fold [product set](../product-growth-in-special-linear-gr
 - Breuillard–Green–Tao (2011, Section 3), the definitions and complexity properties of essential products and $O_M(1)$-generic points.
 - Breuillard–Green–Tao (2011, Section 3), the slicing lemma and its ultrafilter-appendix proof.
 - Breuillard–Green–Tao (2011, Section 4), the composition lemma invoked in Case 1 and the exceptional-subvariety and fibre-dimension bounds used there.
-- Breuillard–Green–Tao (2011, Section 4), the counting steps in Cases 1, 2a and 2b of the proof of Lemma 4.2.
 
 ## Expansion
 
-- State and prove the composition lemma invoked in Case 1 of the proof of Lemma 4.2.
-- Prove the slicing lemma (Breuillard–Green–Tao 2011, Section 3, ultrafilter appendix).
-- Prove the counting bound in Case 1 of the proof of Lemma 4.2.
-- Prove the counting bound in Case 2b of the proof of Lemma 4.2.
-- Prove the product-set inclusions used in the proof of Lemma 4.2.
+- Prove that the composition lemma invoked in Case 1 of the proof of Lemma 4.2 holds (Breuillard–Green–Tao 2011, Section 4).
+- Prove that for varieties $V, W$ of complexity at most $M$ and a subvariety $S$ of $V \times W$ of complexity at most $M$ with $\dim S < \dim V + \dim W$, for $O_M(1)$-generic $v \in V$ the fibre $\{w \in W : (v,w) \in S\}$ has complexity $O_M(1)$ and dimension $< \dim W$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Slicing lemma]).
 
 ## Sources
 
