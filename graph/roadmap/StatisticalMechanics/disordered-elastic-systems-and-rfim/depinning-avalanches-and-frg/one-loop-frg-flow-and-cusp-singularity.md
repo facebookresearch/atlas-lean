@@ -40,10 +40,13 @@ The nonzero right-derivative $|\Delta_\ell'(0^+)| > 0$ directly measures the ava
 
 - [Random-bond and random-field disorder correlators](../elastic-interfaces-and-imry-ma/random-bond-and-random-field-correlators.md): evenness and smoothness of the bare correlator $\Delta_0$ at $u = 0$
 - [Statistical tilt symmetry of the elastic free energy](../elastic-interfaces-and-imry-ma/statistical-tilt-symmetry-elastic-free-energy.md): non-renormalization of the elastic modulus $\kappa$ fixing the one-loop rescaling
+- [One-loop functional RG flow equation for the disorder correlator](one-loop-functional-rg-flow-equation.md): the flow equations of item 1
+- [Blow-up of the force-correlator curvature at the Larkin scale](force-correlator-curvature-blow-up-at-the-larkin-scale.md): the blow-up of item 2 along the flow without rescaling
+- [Random-field fixed point of the one-loop functional RG](random-field-fixed-point-of-the-one-loop-frg.md): the cusped random-field fixed point behind item 3
 
 ## Expansion
 
-Break into: (1) derivation of the exact Riccati ODE $y'(\ell) = \varepsilon y + 3 y^2$ from the one-loop PDE for smooth even initial data and proof of finite-time blow-up at $\ell_c$; (2) non-perturbative definition of the renormalized force correlator $\Delta_m(u - u') = m^4 L^d \operatorname{Cov}(u_m(w), u_m(w'))$ via the parabolic-well effective action; (3) proof of existence and uniqueness of the non-analytic cusped fixed point $\Delta^*(u)$ in $O(\varepsilon)$ for random-field ($\zeta = \varepsilon / 3$) and random-bond classes; (4) rigorous link between $-\Delta_m'(0^+)$ and shock/avalanche second moments.
+Break into what the pages above leave: (1) the closed Riccati equation $y' = \varepsilon y + 3y^2$ for $y(\ell) = -\Delta_\ell''(0)$ along the flow with rescaling, and its blow-up scale $\ell_c = \frac1\varepsilon \log\bigl(1 + \frac{\varepsilon}{3c_0}\bigr)$, of item 2, from the flow with rescaling as the blow-up page does for the flow without it; (2) the non-perturbative definition of the renormalized force correlator $\Delta_m(u - u') = m^4 L^d \operatorname{Cov}(u_m(w), u_m(w'))$ through the parabolic-well effective action (Wiese 2022, §2.11), and its cusp beyond the Larkin scale in item 3; (3) existence and uniqueness of the cusped fixed points, random-field ($\zeta = \varepsilon/3$) and random-bond ($\zeta_{\mathrm{RB}} = 0.208298\varepsilon$, found numerically in Wiese 2022, §2.7); (4) the link between $-\Delta_m'(0^+)$ and the second moments of shocks and avalanches (Wiese 2022, §2.10).
 
 ## Sources
 
