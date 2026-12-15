@@ -286,4 +286,110 @@ theorem sharpWindows_of_shift [DecidableEq α] {ℓ D : ℕ} {X : List α} (hD :
     rw [editDistance_comm] at this
     omega
 
+-- The per-tuple bound with an exponential factor.
+open scoped Classical in
+theorem card_filter_ed_lt_shift_mul_le [Fintype α] [DecidableEq α] (h2 : 2 ≤ Fintype.card α)
+    {n ℓ D J p q P Q : ℕ} (hpq : p ≤ q) (hqP : q ≤ P) (hPQ : P ≤ Q) (hQ : Q ≤ n)
+    (h1 : p + ℓ ≤ P) (h1' : P ≤ p + 2 * ℓ) (h3' : Q ≤ q + 2 * ℓ)
+    (hk : (q - p) + (Q - P) ≤ D) (hDJ : 2 * D ≤ J) (hJ : J ≤ ℓ) :
+    (univ.filter fun x : Fin n → α =>
+        (editDistance ((List.ofFn x).extract p P) ((List.ofFn x).extract q Q)).ret.distance <
+          (q - p) + (Q - P)).card * 2 ^ (ℓ + 1 - D) ≤
+      ((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n := by
+  by_cases hk0 : (q - p) + (Q - P) = 0
+  · have : (univ.filter fun x : Fin n → α =>
+        (editDistance ((List.ofFn x).extract p P) ((List.ofFn x).extract q Q)).ret.distance <
+          (q - p) + (Q - P)) = ∅ := by
+      rw [hk0]
+      simp
+    rw [this, card_empty, zero_mul]
+    exact Nat.zero_le _
+  have base := card_filter_ed_lt_shift_le (α := α) (n := n) hpq hqP hPQ hQ
+  set M := P - p + 1 - ((q - p) + (Q - P)) with hM
+  have hMu : M ≤ P - p := by omega
+  have hMn : M ≤ n := by omega
+  have hc1 : (P - p).choose M ≤ (2 * ℓ).choose J := by
+    rw [← Nat.choose_symm hMu]
+    calc (P - p).choose (P - p - M) ≤ (2 * ℓ).choose (P - p - M) :=
+          Nat.choose_le_choose _ (by omega)
+      _ ≤ (2 * ℓ).choose J := choose_le_choose_of_le_half (by omega) (by omega)
+  have hc2 : (Q - q).choose M ≤ (2 * ℓ).choose J := by
+    rcases le_or_gt M (Q - q) with hMv | hMv
+    · rw [← Nat.choose_symm hMv]
+      calc (Q - q).choose (Q - q - M) ≤ (2 * ℓ).choose (Q - q - M) :=
+            Nat.choose_le_choose _ (by omega)
+        _ ≤ (2 * ℓ).choose J := choose_le_choose_of_le_half (by omega) (by omega)
+    · rw [Nat.choose_eq_zero_of_lt hMv]
+      exact Nat.zero_le _
+  have hpow : Fintype.card α ^ (n - M) * 2 ^ (ℓ + 1 - D) ≤ Fintype.card α ^ n := by
+    calc Fintype.card α ^ (n - M) * 2 ^ (ℓ + 1 - D)
+        ≤ Fintype.card α ^ (n - M) * 2 ^ M :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) (by omega))
+      _ ≤ Fintype.card α ^ (n - M) * Fintype.card α ^ M :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h2 M)
+      _ = Fintype.card α ^ n := by rw [← pow_add]; congr 1; omega
+  calc _ ≤ (P - p).choose M * (Q - q).choose M * Fintype.card α ^ (n - M) *
+        2 ^ (ℓ + 1 - D) := Nat.mul_le_mul_right _ base
+    _ = (P - p).choose M * (Q - q).choose M *
+        (Fintype.card α ^ (n - M) * 2 ^ (ℓ + 1 - D)) := by ring
+    _ ≤ (2 * ℓ).choose J * (2 * ℓ).choose J * Fintype.card α ^ n :=
+        Nat.mul_le_mul (Nat.mul_le_mul hc1 hc2) hpow
+    _ = ((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n := by ring
+
+-- **Sharp windows.** Over an alphabet of at least two letters, the words of length `n` failing
+-- `SharpWindows ℓ D` number at most `(n + 1)^4 C(2ℓ, J)² |α|ⁿ / 2^{ℓ + 1 - D}` when `2 D ≤ J ≤ ℓ`.
+open scoped Classical in
+theorem card_filter_not_sharpWindows_mul_le [Fintype α] [DecidableEq α]
+    (h2 : 2 ≤ Fintype.card α) {n ℓ D J : ℕ} (hDJ : 2 * D ≤ J) (hJ : J ≤ ℓ) :
+    (univ.filter fun x : Fin n → α => ¬ SharpWindows ℓ D (List.ofFn x)).card *
+      2 ^ (ℓ + 1 - D) ≤ (n + 1) ^ 4 * (((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n) := by
+  let R := range (n + 1)
+  let T := R ×ˢ R ×ˢ R ×ˢ R
+  let F : ℕ × ℕ × ℕ × ℕ → Finset (Fin n → α) := fun t =>
+    if t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2.1 ∧ t.2.2.1 ≤ t.2.2.2 ∧ t.2.2.2 ≤ n ∧
+        t.1 + ℓ ≤ t.2.2.1 ∧ t.2.2.1 ≤ t.1 + 2 * ℓ ∧ t.2.1 + ℓ ≤ t.2.2.2 ∧
+        t.2.2.2 ≤ t.2.1 + 2 * ℓ ∧ (t.2.1 - t.1) + (t.2.2.2 - t.2.2.1) ≤ D then
+      univ.filter fun x : Fin n → α =>
+        (editDistance ((List.ofFn x).extract t.1 t.2.2.1)
+          ((List.ofFn x).extract t.2.1 t.2.2.2)).ret.distance <
+          (t.2.1 - t.1) + (t.2.2.2 - t.2.2.1)
+    else ∅
+  have hsub : (univ.filter fun x : Fin n → α => ¬ SharpWindows ℓ D (List.ofFn x)) ⊆
+      T.biUnion F := by
+    intro x hx
+    simp only [mem_filter, mem_univ, true_and] at hx
+    have hD : D ≤ ℓ := by omega
+    by_contra hnot
+    apply hx
+    apply sharpWindows_of_shift hD
+    intro p q P Q hpq hqP hPQ hQ h1 h1' h3 h3' hk
+    by_contra hlt
+    rw [not_le] at hlt
+    rw [List.length_ofFn] at hQ
+    apply hnot
+    simp only [mem_biUnion]
+    refine ⟨(p, q, P, Q), ?_, ?_⟩
+    · simp only [T, R, mem_product, mem_range]
+      omega
+    · simp only [F, hpq, hqP, hPQ, hQ, h1, h1', h3, h3', hk, and_self, ↓reduceIte, mem_filter,
+        mem_univ, true_and]
+      exact hlt
+  have hF : ∀ t ∈ T, (F t).card * 2 ^ (ℓ + 1 - D) ≤ ((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n := by
+    intro t _
+    simp only [F]
+    split_ifs with h
+    · obtain ⟨a1, a2, a3, a4, a5, a6, -, a8, a9⟩ := h
+      exact card_filter_ed_lt_shift_mul_le h2 a1 a2 a3 a4 a5 a6 a8 a9 hDJ hJ
+    · simp
+  calc (univ.filter fun x : Fin n → α => ¬ SharpWindows ℓ D (List.ofFn x)).card *
+        2 ^ (ℓ + 1 - D) ≤ (T.biUnion F).card * 2 ^ (ℓ + 1 - D) :=
+        Nat.mul_le_mul_right _ (card_le_card hsub)
+    _ ≤ (∑ t ∈ T, (F t).card) * 2 ^ (ℓ + 1 - D) := Nat.mul_le_mul_right _ card_biUnion_le
+    _ = ∑ t ∈ T, (F t).card * 2 ^ (ℓ + 1 - D) := by rw [sum_mul]
+    _ ≤ ∑ t ∈ T, ((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n := sum_le_sum hF
+    _ = (n + 1) ^ 4 * (((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n) := by
+        rw [sum_const, smul_eq_mul]
+        simp only [T, R, card_product, card_range]
+        ring
+
 end Domains.Biology.ComputationalBiology.CorruptedReadAssembly
