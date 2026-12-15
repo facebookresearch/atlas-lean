@@ -243,11 +243,6 @@ lemma heat_smul (c : ℝ) (f : V → E) (s : ℝ) (x : V) :
     heat s (fun z => c • f z) x = c • heat s f x :=
   integral_smul c _
 
-private lemma heat_sub {f g : V → E} {C D : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖f z‖ ≤ C)
-    (hgc : Continuous g) (hg : ∀ z, ‖g z‖ ≤ D) (s : ℝ) (x : V) :
-    heat s (fun z => f z - g z) x = heat s f x - heat s g x :=
-  integral_sub (integrable_heat_integrand hfc hf s x) (integrable_heat_integrand hgc hg s x)
-
 /-- Differentiation under Gaussian smoothing. -/
 private lemma hasFDerivAt_heat {f : V → E} {C₀ C : ℝ} (hfc : Continuous f) (hf₀ : ∀ z, ‖f z‖ ≤ C₀)
     (hd : Differentiable ℝ f) (hdc : Continuous (fderiv ℝ f)) (hb : ∀ z, ‖fderiv ℝ f z‖ ≤ C)
@@ -266,15 +261,6 @@ private lemma hasFDerivAt_heat {f : V → E} {C₀ C : ℝ} (hfc : Continuous f)
     have h2 := (hd (y + Real.sqrt s • w)).hasFDerivAt.comp y h1
     rw [ContinuousLinearMap.comp_id] at h2
     exact h2
-
-private lemma fderiv_heat_apply {f : V → ℝ} {C₀ C : ℝ} (hfc : Continuous f) (hf₀ : ∀ z, ‖f z‖ ≤ C₀)
-    (hd : Differentiable ℝ f) (hdc : Continuous (fderiv ℝ f)) (hb : ∀ z, ‖fderiv ℝ f z‖ ≤ C)
-    (s : ℝ) (x v : V) :
-    fderiv ℝ (heat s f) x v = heat s (fun z => fderiv ℝ f z v) x := by
-  rw [(hasFDerivAt_heat hfc hf₀ hd hdc hb s x).fderiv, heat,
-    ContinuousLinearMap.integral_apply]
-  · rfl
-  · exact integrable_heat_integrand hdc hb s x
 
 /-- **Joint continuity of Gaussian smoothing.** For continuous `f : V → E` with `‖f z‖ ≤ C` for
 every `z`, the map `(s, x) ↦ heat s f x` is continuous on `ℝ × V`.
@@ -521,7 +507,7 @@ lemma heat_heat {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖f z
   rw [Real.sq_sqrt hs, Real.sq_sqrt hs'] at h
   simp only [heat, ← h, add_assoc]
 
-section BddSmooth
+section BoundedSmoothFunctions
 
 open scoped ContDiff
 
@@ -618,7 +604,7 @@ lemma mul (hf : BddSmooth f) (hg : BddSmooth g) : BddSmooth fun z => f z * g z :
 
 end BddSmooth
 
-end BddSmooth
+end BoundedSmoothFunctions
 
 /-- A mean-value bound on `[0, s]` needing derivatives only on the interior. -/
 private lemma abs_sub_le_of_deriv_bound {g g' : ℝ → ℝ} {s B : ℝ} (hs : 0 ≤ s) (hgc : Continuous g)
@@ -814,13 +800,6 @@ lemma BddSmooth.hasFDerivAt_heat {f : V → ℝ} (hf : BddSmooth f) (s : ℝ) (x
   exact MathlibExt.Analysis.PDE.GaussianSmoothing.hasFDerivAt_heat hf.continuous hC₀
     hf.differentiable hf.continuous_fderiv hC₁ s x
 
-private lemma BddSmooth.fderiv_heat_apply {f : V → ℝ} (hf : BddSmooth f) (s : ℝ) (x v : V) :
-    fderiv ℝ (heat s f) x v = heat s (fun z => fderiv ℝ f z v) x := by
-  obtain ⟨C₀, hC₀⟩ := hf.bound
-  obtain ⟨C₁, hC₁⟩ := hf.fderiv_bound
-  exact MathlibExt.Analysis.PDE.GaussianSmoothing.fderiv_heat_apply hf.continuous hC₀
-    hf.differentiable hf.continuous_fderiv hC₁ s x v
-
 -- Gaussian smoothing is Lipschitz with the bound of the derivative.
 lemma BddSmooth.abs_heat_sub_heat_le {f : V → ℝ} (hf : BddSmooth f) {C : ℝ}
     (hC : ∀ z, ‖fderiv ℝ f z‖ ≤ C) (s : ℝ) (a c : V) :
@@ -980,7 +959,7 @@ private lemma BddSmooth.abs_heat_sub_heat_sub_le' {f : V → ℝ} (hf : BddSmoot
 
 end Laplacian
 
-section MathlibLaplacian
+section LaplacianAndTaylorBounds
 
 /-! ### Statements with Mathlib's Laplacian `Δ` -/
 
@@ -1090,9 +1069,9 @@ lemma BddSmooth.abs_heat_sub_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K :
   rw [hf.laplacian_eq]
   exact hf.abs_heat_sub_heat_sub_le' hK hc hca z
 
-end MathlibLaplacian
+end LaplacianAndTaylorBounds
 
-section Second
+section GaussianAverages
 
 lemma heat_apply_clm {G : V → V →L[ℝ] ℝ} {C : ℝ} (hG : Continuous G) (hb : ∀ z, ‖G z‖ ≤ C)
     (s : ℝ) (x v : V) : heat s G x v = heat s (fun z => G z v) x := by
@@ -1122,6 +1101,6 @@ lemma integral_heat_affine {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : �
   refine integral_congr_ae (ae_of_all _ fun w => ?_)
   simp only [add_assoc]
 
-end Second
+end GaussianAverages
 
 end MathlibExt.Analysis.PDE.GaussianSmoothing

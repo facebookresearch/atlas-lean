@@ -131,9 +131,6 @@ private lemma maxwellian_eq_heatKernel {δ : ℝ} (hδ : 0 < δ) :
   simp only [heatKernel, finrank_space]
   rw [show 4 * π * (δ / 2) = 2 * π * δ by ring, show 4 * (δ / 2) = 2 * δ by ring]
 
-private lemma maxwellian_nonneg {δ : ℝ} (hδ : 0 < δ) (z : Space n) : 0 ≤ maxwellian n δ z := by
-  rw [maxwellian_eq hδ]; positivity
-
 /-- Convolution with the Maxwellian is Gaussian smoothing. -/
 private lemma maxwellian_convolution {δ : ℝ} (hδ : 0 < δ) {g : Space n → ℝ} (hg : Continuous g)
     (x : Space n) : (maxwellian n δ ⋆ g) x = heat δ g x := by
@@ -205,17 +202,6 @@ private lemma abs_heat_sub_heat_sub_le_B {f : Space n → ℝ} (hf : BddSmooth f
   have h := hf.abs_heat_sub_heat_sub_le (K := K)
     (by rw [lapB_eq_lap hf, lapB_eq_lap (bddSmooth_lapB hf)]; exact hK) hc hca z
   rwa [lapB_eq_lap hf] at h
-
-private lemma lapB_eq_sum {w : Space n → ℝ} (hw : ContDiff ℝ 2 w) (x : Space n) :
-    lapB (sb n) w x = ∑ i, fderiv ℝ (fderiv ℝ w) x (sb n i) (sb n i) := by
-  unfold lapB
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hfd : Differentiable ℝ (fderiv ℝ w) :=
-    (hw.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
-  have h := (ContinuousLinearMap.apply ℝ ℝ (sb n i)).hasFDerivAt.comp x (hfd x).hasFDerivAt
-  rw [show (fun z => fderiv ℝ w z (sb n i)) =
-    (ContinuousLinearMap.apply ℝ ℝ (sb n i)) ∘ fderiv ℝ w from rfl, h.fderiv]
-  rfl
 
 /-- Trace of `h ↦ φ(h) v` is `φ v`. -/
 private lemma trace_smulRight (φ : Space n →L[ℝ] ℝ) (v : Space n) :
@@ -524,8 +510,6 @@ private lemma schwartz_decay (φ : SchwartzMap (Space n) ℝ) : ∃ C, ∀ x, (1
 /-- The real inner product as a continuous bilinear map. -/
 private noncomputable def innerR (n : ℕ) : Space n →L[ℝ] Space n →L[ℝ] ℝ := innerSL ℝ
 
-private lemma innerR_apply (v w : Space n) : innerR n v w = ⟪v, w⟫ := rfl
-
 private lemma norm_innerSL_le' : ‖innerR n‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     rw [show innerR n v = innerSL ℝ v from rfl, innerSL_apply_norm, one_mul]
@@ -767,7 +751,7 @@ private lemma eq_of_ou {δ : ℝ} (y : Space n) {a b : Space n → ℝ} (ha : Co
     refine le_trans ?_ (hdb x)
     gcongr
     linarith [norm_nonneg (fderiv ℝ b x), norm_nonneg (fderiv ℝ (fderiv ℝ b) x)]
-  have hzero := eq_zero_of_ou_real (sb n) (u := fun z => a z - b z) (δ := δ) y (ha.sub hb)
+  have hzero := eq_zero_of_ou_real (u := fun z => a z - b z) (δ := δ) y (ha.sub hb)
     (C := Ca + Cb) (fun x => ?_) (fun x => ?_) ?_
   · ext x; have := congrFun hzero x; simp only [Pi.zero_apply, sub_eq_zero] at this; exact this
   · rw [finrank_space, hD2 x, hD]
@@ -781,7 +765,7 @@ private lemma eq_of_ou {δ : ℝ} (y : Space n) {a b : Space n → ℝ} (ha : Co
           have := norm_sub_le (fderiv ℝ (fderiv ℝ a) x) (fderiv ℝ (fderiv ℝ b) x)
           linarith
       _ ≤ Ca + Cb := by rw [mul_add]; exact add_le_add (hda x) (hdb x)
-  · rw [Fintype.card_fin]
+  · rw [finrank_space, laplacian_eq_lapB (ha.sub hb) x]
     change (n : ℝ) * (a x - b x) + fderiv ℝ (fun z => a z - b z) x (x - y) +
       δ * lapB (sb n) (fun z => a z - b z) x = 0
     rw [lapB_sub ha hb, hD]
@@ -1047,9 +1031,6 @@ private lemma hasFDerivAt_mpt (y : Space n) (θ : ℝ) (x : Space n) :
     HasFDerivAt (fun x => mpt y x θ) (θ • ContinuousLinearMap.id ℝ (Space n)) x := by
   have := (((hasFDerivAt_id (𝕜 := ℝ) x).sub_const y).const_smul θ).const_add y
   exact this
-
-private lemma continuous_mpt (y : Space n) : Continuous fun p : ℝ × Space n => mpt y p.2 p.1 := by
-  unfold mpt; fun_prop
 
 private lemma mvar_nonneg (hδ : 0 < δ) {θ : ℝ} (hθ : θ ∈ Set.Ioc (0 : ℝ) 1) : 0 ≤ mvar δ θ := by
   unfold mvar
