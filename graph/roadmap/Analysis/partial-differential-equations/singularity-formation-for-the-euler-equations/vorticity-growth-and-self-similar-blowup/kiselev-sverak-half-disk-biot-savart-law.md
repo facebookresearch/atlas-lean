@@ -1,6 +1,6 @@
 # Odd-symmetric half-disk Biot–Savart law
 
-**Lemma.** Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). Here $D=\{x:|x-e_2|\le 1\}$, $e_2=(0,1)$, $D^+=D\cap\{x_1\ge 0\}$, and $\omega$ is odd in $x_1$. For $y\ne e_2$ and $x\in D^\circ$, put
+Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). For $y\ne e_2$ and $x\in D^\circ$, put
 
 $$
 \bar y=e_2+\frac{y-e_2}{|y-e_2|^2},\qquad
@@ -29,23 +29,15 @@ $$
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
-- [Vorticity](../vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
-- [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
-- [Green's function and Poisson kernel of a ball](../../../potential-theory/green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-ball.md)
 
 ## Proof depends on
 
-- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
-- [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
 - [Green's function and Poisson kernel of a ball](../../../potential-theory/green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-ball.md)
-- Kiselev–Šverák, Section 3, explicit Dirichlet Green function and odd-symmetry reduction to the half disk.
 
 ## Expansion
 
-Establish the Green-kernel representation, treatment of the inversion point $y=e_2$ and logarithmic singularities, and differentiation of the integral. Prove the preservation of odd symmetry under Euler evolution asserted in the opening of Section 3.
+- Prove that for a smooth solution of the two-dimensional incompressible Euler equations on $D$ with impermeable boundary condition $u \cdot n = 0$ on $\partial D$, the velocity is given by $u(x, t) = \nabla^\perp \int_D G_D(x, y)\omega(y, t)\,dy$ (stated without proof in Kiselev and Šverák 2014, Section 1).
+- Prove that the two-dimensional incompressible Euler evolution on $D$ preserves odd symmetry $\omega(-x_1, x_2, t) = -\omega(x_1, x_2, t)$ for all $t \ge 0$ (stated without proof in Kiselev and Šverák 2014, Section 3).
 
 ## Sources
 

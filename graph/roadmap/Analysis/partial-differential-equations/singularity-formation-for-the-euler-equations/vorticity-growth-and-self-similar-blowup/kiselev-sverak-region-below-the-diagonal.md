@@ -1,6 +1,6 @@
 # Kiselev–Šverák region below the diagonal
 
-**Definition.** In the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md), let $D^+=D\cap\{x_1\ge 0\}$. For parameters $0<p<q<1$ define
+In the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md) for parameters $0<p<q<1$ define
 
 $$
 \mathcal O(p,q)=
@@ -17,10 +17,6 @@ $$
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-
-## Proof depends on
-
-None; this is a definition.
 
 ## Sources
 

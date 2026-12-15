@@ -1,6 +1,6 @@
 # Logarithmic lower bound for the nonlocal vorticity integral
 
-**Lemma.** Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md), with $D^+=D\cap\{x_1\ge 0\}$. Suppose that, for sufficiently small $\delta>0$, the smooth initial data satisfy
+Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). Suppose that, for sufficiently small $\delta>0$, the smooth initial data satisfy
 
 $$
 0\le\omega_0(x)\le 1\quad(x\in D^+),\qquad
@@ -24,23 +24,15 @@ $$
 \ge C_1\log\delta^{-1}.
 $$
 
-Here $r$ and $\phi$ are polar coordinates about the origin; $\delta$ is chosen small enough that $c_2\sqrt{\delta}<1$.
+Here $r$ and $\phi$ are polar coordinates about the origin.
 
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
-- [Vorticity](../vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Proof depends on
 
 - [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- Kiselev–Šverák, Section 3, preservation of the vorticity distribution, the area bound $2\delta$ in $D^+$, and concentration of the subunit-vorticity region at small radii.
-
-## Expansion
-
-Prove preservation of sign and of the vorticity distribution by the incompressible flow. Expand the area bound for the complement of the set where $\omega=1$ and the minimizing radial-arrangement argument leading to the cutoff $c_2\sqrt{\delta}$. Establish the endpoint cases on the vertical axis, including the origin.
 
 ## Sources
 

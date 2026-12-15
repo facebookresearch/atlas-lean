@@ -1,6 +1,6 @@
 # Boundary squeezing and double-exponential decay
 
-**Lemma.** Fix the initial data, parameters $\delta,\epsilon$, and moving bounds $a,b$ of the [trapping result](kiselev-sverak-trapped-vorticity-region.md). Here $a(0)=\epsilon^{10}$, $b(0)=\epsilon$, and $0<\epsilon<\delta$ is sufficiently small. Let $\Omega$ be the nonlocal integral in the [near-boundary velocity asymptotics](kiselev-sverak-near-boundary-velocity-key-lemma.md). There is a constant $C>0$, independent of time, such that, on intervals where $0<a(t)<b(t)<1$,
+Fix the initial data, parameters $\delta,\epsilon$, and moving bounds $a,b$ of the [trapping result](kiselev-sverak-trapped-vorticity-region.md). Let $\Omega$ be the nonlocal integral in the [near-boundary velocity asymptotics](kiselev-sverak-near-boundary-velocity-key-lemma.md). There is a constant $C>0$, independent of time, such that, on intervals where $0<a(t)<b(t)<1$,
 
 $$
 \frac{d}{dt}\log b(t)\ge-\Omega(b(t),b(t),t)-C,
@@ -12,12 +12,6 @@ $$
 -\Omega(b(t),b(t),t)+C,
 $$
 
-and
-
-$$
-\frac{d}{dt}\bigl(\log a(t)-\log b(t)\bigr)
-\le\frac{1}{2\pi}\bigl(\log a(t)-\log b(t)\bigr)+2C.
-$$
 
 For a sufficiently large universal constant $C>0$,
 
@@ -36,12 +30,7 @@ $$
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
-- [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
-- [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
-- [Vorticity](../vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Proof depends on
 
@@ -49,11 +38,6 @@ $$
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Gronwall inequality in integral form](../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
-- Kiselev–Šverák, Section 4, bounded strip-integral comparisons, polar integration over $\mathcal O_t$, logarithmic differential inequalities, and Gronwall's lemma.
-
-## Expansion
-
-Prove the integral comparison for the lower envelope at $b$, its counterpart for the upper envelope at $a$, and the polar integral over the trapped region. Expand the Gronwall step with the constants used in the integrated estimate. Establish global continuation, positivity at finite times, and strict ordering of the moving bounds.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Odd-symmetric disk Euler setup
 
-**Definition.** Use coordinates in which the lowest point of the disk is the origin, its center is $e_2=(0,1)$, and
+Use coordinates in which the lowest point of the disk is the origin, its center is $e_2=(0,1)$, and
 
 $$
 D=\{x\in\mathbb R^2:|x-e_2|\le 1\},\qquad
@@ -14,17 +14,12 @@ $$
 \omega_0(x_1,x_2)\ge 0\quad\text{when }x_1>0.
 $$
 
-Fix a global smooth solution of the two-dimensional incompressible Euler equations with these initial data and the impermeable / no-flow condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$, where $n(x)$ is the unit outer normal vector to $\partial D$. Denote its velocity by $u=(u_1,u_2)$ and its vorticity by $\omega(x,t)$, where $t\ge 0$ and $\omega(x,0)=\omega_0(x)$. The odd-symmetric class requires $\omega(-x_1,x_2,t)=-\omega(x_1,x_2,t)$ at every time.
+Fix a global smooth solution of the two-dimensional incompressible Euler equations with these initial data and the impermeable / no-flow condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$, where $n(x)$ is the unit outer normal vector to $\partial D$. Denote its velocity by $u=(u_1,u_2)$ and its vorticity by $\omega(x,t)$, where $t\ge 0$ and $\omega(x,0)=\omega_0(x)$.
 
-## Depends on
+## Expansion
 
-- [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
-- [Vorticity](../vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-
-## Proof depends on
-
-None; this is a definition.
+- Define scalar two-dimensional vorticity $\omega = \partial_{x_1} u_2 - \partial_{x_2} u_1$ of a planar velocity field (Kiselev and Šverák 2014, Section 1).
+- Define global smooth solution of the two-dimensional incompressible Euler equations with impermeable boundary condition $u \cdot n = 0$ on $\partial D$ (Kiselev and Šverák 2014, Section 1 and Section 3).
 
 ## Sources
 
