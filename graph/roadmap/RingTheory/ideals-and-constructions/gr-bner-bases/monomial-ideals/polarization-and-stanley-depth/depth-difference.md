@@ -1,6 +1,6 @@
 # Polarization preserves the difference between Stanley depth and depth
 
-Let $K$ be a field, $R=K[x_1,\ldots,x_n]$ and $J\subsetneq I\subseteq R$ monomial ideals. Give each $x_i$ degree $e_i$, the $i$th standard basis vector of $\mathbb Z^n$. For each $i$ choose a nonnegative integer $g_i$ bounding the exponent of $x_i$ in every minimal monomial generator of either ideal. Form **one** polynomial ring $R^p=K[x_{i,j}:1\le i\le n,\ 1\le j\le g_i]$, with its own fine grading. For a generator $x^a$ of either ideal, use the square-free monomial
+Let $K$ be a field, $R=K[x_1,\ldots,x_n]$ and $J\subsetneq I\subseteq R$ monomial ideals. Give each $x_i$ degree $e_i$, the $i$th standard basis vector of $\mathbb Z^n$. For each $i$ choose a nonnegative integer $g_i$ bounding the exponent of $x_i$ in every minimal monomial generator of either ideal. Form **one** polynomial ring $R^p=K[x_{i,j}:1\le i\le n,\ 1\le j\le g_i]$, with its own fine grading. For a minimal monomial generator $x^a$ of either ideal, use the square-free monomial
 
 $$
 (x^a)^p=\prod_{i=1}^n\prod_{j=1}^{a_i}x_{i,j},
@@ -28,6 +28,7 @@ The subtraction is in $\mathbb Z$: polarization preserves the gap, not necessari
 
 ## Proof depends on
 
+- After iterating one-step polarization, block $i$ has $\max(a_i,1)$ variables, where $a_i$ is the largest exponent in that coordinate among the minimal generators (zero if none occurs). Passing to the chosen block sizes only adjoins or removes variables absent from every generator. One unused variable raises both depth and Stanley depth by one on extension, so their difference is unchanged (Herzog–Vladoiu–Zheng, Lemma 3.6).
 - In a single step, replace one factor $x_i$ by a fresh $y$ in each minimal generator of either ideal divisible by $x_i^2$ and leave the other generators unchanged; Proposition 4.1 recovers $I/J$ by quotienting the new module by its regular element $x_i-y$, so [Depth drops by one modulo a nonzerodivisor](../../../../local-rings/depth-and-regular-sequences/depth-quot-smul-top-add-one.md) gives the one-unit increase in ordinary depth (pp. 7–8).
 - Theorem 4.3 compares exponent-poset partitions in one direction and lifts Stanley spaces with one more free variable in the other, using the Hilbert series to show that the lifted spaces fill the new quotient; Stanley depth therefore gains one in that same step, and iteration gives the stated difference (pp. 8–10).
 
@@ -35,10 +36,8 @@ The subtraction is in $\mathbb Z$: polarization preserves the gap, not necessari
 
 Formalize the two quotients with their respective variable sets and fine gradings, then use the one-step equalities to prove the integer difference is invariant.
 
-## Related results
-
-- [Relabeling a minimal resolution along an lcm-lattice map](https://github.com/facebookresearch/atlas-lean/blob/a078dea14dfa419076f4cd54719985dac8c1ab72/graph/roadmap/RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/lcm-lattices-of-monomial-ideals/relabeling-a-free-resolution.md) concerns free resolutions, not Stanley decompositions: polarization keeps the lcm of a subset of generators by taking the longest initial segment in each block.
-
 ## Sources
+
+- J. Herzog, M. Vladoiu and X. Zheng, *How to compute the Stanley depth of a monomial ideal*, J. Algebra **322** (2009), 3151–3169; Lemma 3.6 in arXiv:0712.2308v1, p. 14, for extending the quotient by a variable absent from the generators.
 
 - Bogdan Ichim, Lukas Katthän and Julio José Moyano-Fernández, *The behavior of Stanley depth under polarization*, *Journal of Combinatorial Theory, Series A* **135** (2015), 332–347. DOI `10.1016/j.jcta.2015.05.005`; Zbl 1330.13038. Locators for [arXiv:1401.4309v3](https://arxiv.org/abs/1401.4309v3): abstract p. 1 and identification of Corollary 4.4 as the main result p. 2; fine grading and Stanley decompositions pp. 2–3; polarization p. 4; common generator bound, one-step polarization and Proposition 4.1 pp. 7–8; Theorem 4.3 pp. 8–10; Corollary 4.4 p. 10.
