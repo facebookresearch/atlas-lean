@@ -22,7 +22,7 @@ None.
 
 ## Expansion
 
-- Prove that an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$ (used in Blickle–Mustață–Smith, §2, notation, arXiv p. 3).
+- Prove that an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$ (used without proof in Blickle–Mustață–Smith, §2, notation, arXiv p. 3).
 
 ## Sources
 

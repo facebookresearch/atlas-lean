@@ -7,7 +7,7 @@ h=\sum_{j=1}^N a_j^qv_j=\sum_{\ell=1}^m b_\ell g_\ell^q,
 \qquad a_j,b_\ell\in R.
 $$
 
-For $1\leq j\leq N$, let $\varphi_j\in\operatorname{Hom}_{R^q}(R,R^q)$ be the $R^q$-linear functional with $\varphi_j(v_k)=1$ if $j=k$ and $\varphi_j(v_k)=0$ otherwise. Then, for every $1\leq j\leq N$,
+For $1\leq j\leq N$, let $\varphi_j\in\operatorname{Hom}_{R^q}(R,R^q)$ be the $R^q$-[linear](../../../../Algebra/modules/linear-map.md) functional with $\varphi_j(v_k)=1$ if $j=k$ and $\varphi_j(v_k)=0$ otherwise. Then, for every $1\leq j\leq N$,
 
 $$
 a_j^q=\varphi_j(h)=\sum_{\ell=1}^m g_\ell^q\varphi_j(b_\ell)\in J^{[q]},
@@ -23,6 +23,7 @@ The generating family of $J$ may be empty; in that case $J=(0)$ and the second e
 - [Ideal of a ring](../../ideal.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Linear map](../../../../Algebra/modules/linear-map.md)
 
 ## Proof depends on
 
