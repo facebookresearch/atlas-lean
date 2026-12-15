@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Idempotent Range](idempotent-range/README.md)
 - [Integer Coefficients](integer-coefficients/README.md)
@@ -353,3 +353,28 @@ Topics added since this subject's fields were last revised.
 - [Finite Extremal Limits](finite-extremal-limits/README.md)
 - [Frechet Banach Product](frechet-banach-product/README.md)
 - [Poisson Concentration](poisson-concentration/README.md)
+- [Variation of the argument on a Jordan contour](winding-number-image-eq-zeros-sub-poles.md)
+- [Geometric Triangular Series](geometric-triangular-series/README.md)
+- [Iterated Coordinate Partials](iterated-coordinate-partials/README.md)
+- [Linear Implicit Graph](linear-implicit-graph/README.md)
+- [Finite Schur multiplier factorization](hadamard-contractive-iff-exists-inner.md)
+- [Box Jordan Volume](box-jordan-volume/README.md)
+- [Directional Cluster Graph](directional-cluster-graph/README.md)
+- [Exponential Fiber Counts](exponential-fiber-counts/README.md)
+- [Extremal Limit Sums](extremal-limit-sums/README.md)
+- [Limsup Root Test](limsup-root-test/README.md)
+- [Periodic Range Sampling](periodic-range-sampling/README.md)
+- [Rational Fiber Degree](rational-fiber-degree/README.md)
+- [Uniform Convergence Criteria](uniform-convergence-criteria/README.md)
+- [The trace-class ideal and its cyclic trace](exists-trace-class-ideal-trace.md)
+- [Sharp coefficients for local tangent quadratic bounds](is-lub-is-glb-tangent-quadratic-coeffici.md)
+- [Irrational Rotation Averages](irrational-rotation-averages/README.md)
+- [Semicircle Modulus](semicircle-modulus/README.md)
+- [Picard criterion for a compact operator](picard-criterion.md)
+- [Convolution Coefficients](convolution-coefficients/README.md)
+- [Integrable Uniqueness](integrable-uniqueness/README.md)
+- [Jordan Images](jordan-images/README.md)
+- [Path Independence](path-independence/README.md)
+- [Poisson Kernel](poisson-kernel/README.md)
+- [Region Between Graphs](region-between-graphs/README.md)
+- [Uniform Norm Convergence](uniform-norm-convergence/README.md)
