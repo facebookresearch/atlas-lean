@@ -26,6 +26,7 @@ $O(p^2 d^2)$.
 - [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md)
 - [Régin's GAC filtering of ALLDIFFERENT](regin-filtering-of-alldifferent-from-a-covering-matching.md)
 - [Edges lying in some maximum matching](../../../../GraphTheory/matchings-and-flows/edges-in-maximum-matchings/edges-in-some-maximum-matching.md): vital edges
+- [Augmenting path](../../../../GraphTheory/matchings-and-flows/berge-s-lemma/is-augmenting-walk.md): the paths of step 2
 
 ## Proof depends on
 
