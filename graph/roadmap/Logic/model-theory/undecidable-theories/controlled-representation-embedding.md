@@ -1,6 +1,6 @@
 # Controlled representation embedding
 
-Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $S$ be a $k$-algebra, not necessarily finite-dimensional. Write $\mathrm{fin}\text{-}S$ for the category of [finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) right $S$-[modules](../../../Algebra/modules/module.md). Let $R$ be a finite-dimensional $k$-algebra. Write $\mathrm{mod}\text{-}R$ for the category of [finitely generated](../../../RingTheory/modules/finitely-generated-module.md) right $R$-modules. A faithful exact functor $F:\mathrm{fin}\text{-}S\to\mathrm{mod}\text{-}R$ is a controlled representation embedding if there is a full subcategory $\mathcal C$ of $\mathrm{mod}\text{-}R$, closed under direct sums and direct summands, such that for all $M,N\in\mathrm{fin}\text{-}S$
+Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $S$ be a $k$-algebra, not necessarily finite-dimensional. Write $\mathrm{fin}\text{-}S$ for the category of [finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) right $S$-[modules](../../../Algebra/modules/module.md). Let $R$ be a finite-dimensional $k$-algebra. Write $\mathrm{mod}\text{-}R$ for the category of [finitely generated](../../../RingTheory/modules/finitely-generated-module.md) right $R$-modules. A faithful exact [functor](../../../CategoryTheory/categories-and-functors/functor.md) $F:\mathrm{fin}\text{-}S\to\mathrm{mod}\text{-}R$ is a controlled representation embedding if there is a full subcategory $\mathcal C$ of $\mathrm{mod}\text{-}R$, closed under direct sums and direct summands, such that for all $M,N\in\mathrm{fin}\text{-}S$
 
 $$
 \mathrm{Hom}_R(FM,FN)=F\,\mathrm{Hom}_S(M,N)\oplus\mathrm{Hom}_R(FM,FN)_{\mathcal C},
@@ -19,6 +19,7 @@ where $\mathrm{Hom}_R(FM,FN)_{\mathcal C}$ is the set of morphisms from $FM$ to 
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../RingTheory/modules/finitely-generated-module.md)
+- [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 
 ## Proof depends on
 

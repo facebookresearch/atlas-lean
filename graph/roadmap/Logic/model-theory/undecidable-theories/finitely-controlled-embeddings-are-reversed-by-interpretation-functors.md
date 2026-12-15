@@ -1,6 +1,6 @@
 # Finitely controlled embeddings are reversed by interpretation functors
 
-Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $S$ and $R$ be [finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) $k$-algebras. Let $F:\mathrm{Mod}\text{-}S\to\mathrm{Mod}\text{-}R$ be such that its restriction to $\mathrm{mod}\text{-}S$ is a finitely [controlled representation embedding](controlled-representation-embedding.md), controlled by $\mathcal C\subseteq\mathrm{mod}\text{-}R$. Then there is an interpretation functor $I:\mathrm{Mod}\text{-}R\to\mathrm{Mod}\text{-}S$ such that $IFM\cong M$ for all $S$-[modules](../../../Algebra/modules/module.md) $M$. More generally, the same conclusion holds for a $\mathcal C$-[controlled representation embedding](controlled-representation-embedding.md) of the form $F=-\otimes_S B_R$ for a bimodule ${}_S B_R$, provided $B_R$ has a $\mathcal C$-preenvelope in $\mathrm{mod}\text{-}R$. Here $\mathrm{Mod}\text{-}S$ and $\mathrm{Mod}\text{-}R$ are the categories of all right $S$- and $R$-modules. The categories $\mathrm{mod}\text{-}S$ and $\mathrm{mod}\text{-}R$ are the subcategories of [finitely generated](../../../RingTheory/modules/finitely-generated-module.md) modules.
+Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $S$ and $R$ be [finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) $k$-algebras. Let $F:\mathrm{Mod}\text{-}S\to\mathrm{Mod}\text{-}R$ be such that its restriction to $\mathrm{mod}\text{-}S$ is a finitely [controlled representation embedding](controlled-representation-embedding.md), controlled by $\mathcal C\subseteq\mathrm{mod}\text{-}R$. Then there is an interpretation [functor](../../../CategoryTheory/categories-and-functors/functor.md) $I:\mathrm{Mod}\text{-}R\to\mathrm{Mod}\text{-}S$ such that $IFM\cong M$ for all $S$-[modules](../../../Algebra/modules/module.md) $M$. More generally, the same conclusion holds for a $\mathcal C$-[controlled representation embedding](controlled-representation-embedding.md) of the form $F=-\otimes_S B_R$ for a bimodule ${}_S B_R$, provided $B_R$ has a $\mathcal C$-preenvelope in $\mathrm{mod}\text{-}R$. Here $\mathrm{Mod}\text{-}S$ and $\mathrm{Mod}\text{-}R$ are the categories of all right $S$- and $R$-modules. The categories $\mathrm{mod}\text{-}S$ and $\mathrm{mod}\text{-}R$ are the subcategories of [finitely generated](../../../RingTheory/modules/finitely-generated-module.md) modules.
 
 ## Depends on
 
@@ -9,6 +9,7 @@ Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Let $S$ and $R
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../RingTheory/modules/finitely-generated-module.md)
 - [Controlled representation embedding](controlled-representation-embedding.md)
+- [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 
 ## Proof depends on
 
