@@ -30,7 +30,7 @@ leaves the jump chain unchanged, and the proof here needs no time change.
   * The analytic estimate `h_I < 0` on `(0, 1)` for `R₀ ≤ 1` (`hI_neg_of_R0_le_one`) rules out a
     stop with free infective half-edges.
 * `eventually_card_simple_ge` shows that under (G1) the multigraph is simple with probability
-  bounded away from `0`. This is Janson (2009), "The probability that a random multigraph is
+  bounded away from `0`. This is Janson (2006), "The probability that a random multigraph is
   simple"; the proof here applies the lopsided local lemma
   (`lovasz_local_lemma_lopsided_finite`) to loops and pairs of parallel edges instead of his
   method of moments.

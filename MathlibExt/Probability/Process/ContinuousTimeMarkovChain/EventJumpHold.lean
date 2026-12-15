@@ -192,7 +192,6 @@ theorem obs_path_eq_obs_chain_of_le_of_lt {E S β : Type*} [Fintype E]
   exact congrArg f
     (JumpHold.path_eq_ctmcJumpChain (holdRate_pos rate h_nn) h_clock h_lo h_hi)
 
-
 /-- **Events charged by the event distribution have positive rate.** For nonnegative event rates
 and a state `x` whose total rate is nonzero, every event `e` with positive probability under the
 event distribution at `x` (`eventPMF`) has `rate e x ≠ 0`.

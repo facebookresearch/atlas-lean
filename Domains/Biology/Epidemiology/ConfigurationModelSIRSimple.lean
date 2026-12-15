@@ -16,7 +16,7 @@ public import MathlibExt.Probability.Combinatorics.LovaszLocalLemmaGeneral
 
 Under (G1) (`SquareSumBound`) and `X₀ / n → μ > 0`, the uniform matching of the half-edges gives
 a simple multigraph with probability bounded away from `0` (`eventually_card_simple_ge`). This is
-the sufficiency half of Janson (2009), Corollary 1.2(i). The proof here is different from
+the sufficiency half of Janson (2006), Corollary 1.2(i). The proof here is different from
 Janson's method of moments: it applies the lopsided Lovász local lemma
 (`lovasz_local_lemma_lopsided_finite`) to the loops and pairs of parallel edges, with an explicit
 bound (`card_simple_ge`).
@@ -24,7 +24,7 @@ bound (`card_simple_ge`).
 The negative dependence the local lemma needs is proved here with a switching (`card_switch`):
 conjugating a matching that pairs `a` with `b` by the transposition of `b` and an outside
 half-edge `c` pairs `a` with `c`, and this map is injective and keeps every event that avoids `a`
-and `b`. The switching is the standard one; Janson (2009) uses the same switching in Section 5
+and `b`. The switching is the standard one; Janson (2006) uses the same switching in Section 5
 (arXiv:math/0609802v1, p. 11), after McKay. The counting bounds derived from it
 (`card_pair_avoid_le`, `card_two_pairs_avoid_le`) are derived here. Lu and Székely
 (arXiv:0905.3983v4) prove this negative dependence for random perfect matchings (Theorem 3, p. 7),

@@ -47,20 +47,18 @@ annealed chain is a pair `(x, F)` of vertex states `x : Fin n → Fin 3` (`0` su
 infective, `2` recovered) and a finite set `F` of half-edges, the free half-edges, which are not
 yet paired.
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: the vertex states and free half-edges of the epidemic with the edges revealed as it
+spreads in [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a
+random graph with given degrees* (Section 2, p. 5)][janson2014sir]. -/
 abbrev AnnState (d : Fin n → ℕ) : Type := (Fin n → Fin 3) × Finset (HalfEdge d)
 
 /-- **Events of the annealed chain.** An event of the annealed chain is either a pair `(h, h')` of
 half-edges, read as "`h` fires and is paired with `h'`", or a vertex `j`, read as "`j` recovers".
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: the two kinds of transition of the epidemic with the edges revealed as it spreads in
+[S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a random
+graph with given degrees* (Section 2, p. 5)][janson2014sir]. -/
 abbrev AnnEvent (d : Fin n → ℕ) : Type := (HalfEdge d × HalfEdge d) ⊕ Fin n
-
--- The discrete σ-algebra on annealed states, so that means under their laws are `PMF.expect`.
-scoped instance instMeasurableSpaceAnnState : MeasurableSpace (AnnState d) := ⊤
-
-scoped instance instMeasurableSingletonClassAnnState : MeasurableSingletonClass (AnnState d) :=
-  ⟨fun _ => MeasurableSpace.measurableSet_top⟩
 
 /-- **Rates of the annealed chain.** Let `β, ρ` be real numbers and `(x, F)` an annealed state.
 The event `(h, h')` has rate `β / (|F| - 1)` if `h ∈ F`, the vertex of `h` is infective and
@@ -68,7 +66,9 @@ The event `(h, h')` has rate `β / (|F| - 1)` if `h ∈ F`, the vertex of `h` is
 and `0` otherwise. So, when `|F| ≥ 2`, each free half-edge at an infective vertex fires at total
 rate `β` and picks its partner uniformly among the other free half-edges.
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a
+random graph with given degrees* (Section 2, p. 5)][janson2014sir], whose epidemic with the edges
+revealed as it spreads has these rates. -/
 noncomputable def annRate (β ρ : ℝ) : AnnEvent d → AnnState d → ℝ
   | Sum.inl p, s => if p.1 ∈ s.2 ∧ s.1 p.1.1 = 1 ∧ p.2 ∈ s.2.erase p.1 then
       β / ((s.2.card : ℝ) - 1) else 0
@@ -79,7 +79,9 @@ noncomputable def annRate (β ρ : ℝ) : AnnEvent d → AnnState d → ℝ
 made infective if it was susceptible; the event "`j` recovers" leads to `(x', F)`, where `x'` is
 `x` except that `x' j = 2`.
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a
+random graph with given degrees* (Section 2, p. 5)][janson2014sir], whose epidemic with the edges
+revealed as it spreads makes these moves. -/
 def annSucc : AnnEvent d → AnnState d → AnnState d
   | Sum.inl p, s => (infectAt s.1 p.2.1, erase₂ s.2 p.1 p.2)
   | Sum.inr j, s => (Function.update s.1 j 2, s.2)
@@ -104,7 +106,10 @@ theorem annRate_nonneg (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (e : AnnEvent d) (s : A
 successor (`annSucc`) of an event drawn with probability proportional to its rate; if it is zero,
 the chain stays at `s` (`jumpPMF`).
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: the jump chain of the continuous-time epidemic of [S. Janson, M. Luczak and
+P. Windridge, *Law of large numbers for the SIR epidemic on a random graph with given degrees*
+(Section 2, p. 5)][janson2014sir]; the jump chain is introduced here, for the proof of the
+small-outbreak theorem. -/
 noncomputable def annKernel (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) : AnnState d → PMF (AnnState d) :=
   jumpPMF (annRate β ρ) annSucc (annRate_nonneg hβ hρ)
 
@@ -429,7 +434,11 @@ equals the probability that the final vertex states of the annealed chain starte
 `(x₀, all half-edges)` (`annFinal`) have a number of susceptible vertices with `G`. (`hQ` records
 that each epidemic rate matrix is a rate matrix.)
 
-Source: derived here, by revealing the matching one pair at a time as half-edges fire. -/
+Source: derived here, by revealing the matching one pair at a time as half-edges fire.
+[S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a random
+graph with given degrees* (Section 2, p. 5)][janson2014sir] state without proof that revealing
+the edges as the epidemic spreads gives the vertex counts the same law as running the epidemic on
+a multigraph drawn first. -/
 theorem epidemicProb_false_eq_annFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ)
     (hQ : ∀ σ : Matching d, IsRateMatrix (sirRateMatrix (mult σ) β ρ)) (x₀ : Fin n → Fin 3)
     (G : ℕ → Prop) (hne : (matchingsOn (univ : Finset (HalfEdge d))).Nonempty) :

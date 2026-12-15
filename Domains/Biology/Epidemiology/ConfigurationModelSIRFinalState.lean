@@ -339,11 +339,12 @@ private theorem toReal_toOuterMeasure_dev_le {α : Type*} [Finite α] [Measurabl
   (toOuterMeasure_le_expect_sq q (fun s => g s - g₀) ha).trans
     (div_le_div_of_nonneg_right hB (by positivity))
 
-/-- **Bad final states of the stopped chain, at a fixed size.** Let `β > 0`, `ρ ≥ 0`, let `x₀`
-be initial vertex states, let `J, K ∈ ℕ`, `a > 0` and `c ∈ ℝ`. Write `X₀` for the number of
-half-edges, `π_k = survProd X₀ k J`, `n_S` for the number of susceptible vertices of `x₀`, `S_k`
-for the number of them of degree `k`, `R` for the number of half-edges at vertices `i` with
-`x₀ i = 2`, and `Σ = ∑_{i < J} 1 / survProd X₀ 1 i` (`sumInv`). Assume `2 K + 4 + 2 J ≤ X₀`,
+/-- **Bad final states of the stopped chain, at a fixed size.** Let `d` be a degree sequence,
+`β > 0` and `ρ ≥ 0`, let `x₀` be initial vertex states, let `J, K ∈ ℕ`, `a > 0` and `c ∈ ℝ`. Write
+`X₀` for the number of half-edges of `d`, `π_k = survProd X₀ k J`, `n_S` for the number of
+susceptible vertices of `x₀`, `S_k` for the number of them of degree `k`, `R` for the number of
+half-edges at vertices `i` with `x₀ i = 2`, and `Σ = ∑_{i < J} 1 / survProd X₀ 1 i` (`sumInv`).
+Assume `2 K + 4 + 2 J ≤ X₀`,
 `X₀ - 2 J - ∑_{k ≤ K} k π_k (S_k - a) - π_1 (R - a) - π_1 ((ρ / β) Σ - a) < 1` and
 `n_S - c ≤ ∑_{k ≤ K} π_k (S_k - a)`. Then the probability that the stopped chain with
 `Fmin = X₀ - 2 J` (`stopFinal`), started from `(x₀, all half-edges)`, ends with fewer than
