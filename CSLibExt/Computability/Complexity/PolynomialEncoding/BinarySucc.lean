@@ -31,7 +31,10 @@ set_option autoImplicit false
 /-- **Binary successor on little-endian words.**
 Successor on little-endian words, extending the word if the carry reaches its end.
 
-Source: From the repository's permutation-consensus binary successor. -/
+Adapted from
+`Cslib.Complexity.ClosestBinarySucc.incBits`.
+
+Source: introduced here. -/
 def incBits : List Bool → List Bool
   | [] => [true]
   | false :: p => true :: p
@@ -48,7 +51,10 @@ private theorem inc_num (p : Num) : incBits (encodeNum p) = encodeNum p.succ := 
 /-- **Binary successor agrees with natural-number successor.**
 The bit routine agrees with the standard Nat encoder.
 
-Source: From the repository's permutation-consensus binary successor. -/
+Adapted from
+`Cslib.Complexity.ClosestBinarySucc.incBits_encodeNat`.
+
+Source: derived here. -/
 theorem incBits_encodeNat (n : ℕ) : incBits (encodeNat n) = encodeNat (n + 1) := by
   unfold encodeNat
   rw [inc_num]
@@ -131,7 +137,10 @@ private theorem carry_run {a t : K} {self back : L} (hp : M self = carry a t sel
 In an arbitrary host, increment a complete binary word using only the target and a scratch
 stack. Both the time bound and temporary storage are governed by the input bit length.
 
-Source: Derived here from the repository's permutation-consensus binary successor. -/
+Adapted from
+`Cslib.Complexity.ClosestBinarySucc.run_bits`.
+
+Source: derived here. -/
 theorem run_bits {a t : K} {self back next : L} (hc : M self = carry a t self back)
     (hb : M back = moveB t a some id back next) (hat : a ≠ t)
     (S : K → List Bool) (v : Bool) (ht : S t = []) :
@@ -170,7 +179,10 @@ theorem run_bits {a t : K} {self back next : L} (hc : M self = carry a t self ba
 /-- **Increment a canonical binary natural in place.**
 Increment a canonical natural in place; the scratch is empty again at exit.
 
-Source: Derived here from the repository's permutation-consensus binary successor. -/
+Adapted from
+`Cslib.Complexity.ClosestBinarySucc.run_encodeNat`.
+
+Source: derived here. -/
 theorem run_encodeNat {a t : K} {self back next : L} (hc : M self = carry a t self back)
     (hb : M back = moveB t a some id back next) (hat : a ≠ t)
     (S : K → List Bool) (v : Bool) (ht : S t = []) (n : ℕ) (ha : S a = encodeNat n) :

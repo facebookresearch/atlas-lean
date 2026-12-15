@@ -32,7 +32,7 @@ variable {K : Type} [DecidableEq K]
 /-- **Read the first framed stack word.**
 Read the first delimiter frame from `a` and prepend its payload to `b`.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 def splitFrame (a b tmp : K) : Program K Unit where
   Lab := Bool
   start := false
@@ -43,7 +43,7 @@ def splitFrame (a b tmp : K) : Program K Unit where
 /-- **The stack frame reader implements canonical decoding.**
 The split implements the canonical frame decoder, including the failure exit.
 
-Source: Derived here. -/
+Source: derived here. -/
 theorem splitFrame_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b ≠ tmp)
     (S : Store K) (ht : S tmp = []) :
     Works (splitFrame a b tmp) ((S a).length + 2) S
@@ -87,7 +87,7 @@ theorem splitFrame_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b 
 /-- **Compare two stack words without consuming them.**
 Compare two whole words, restoring the input words and both scratch stacks before exit.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 def equalWord (a b ta tb : K) : Program K Bool where
   Lab := Option (Bool × Bool)
   start := none
@@ -101,7 +101,7 @@ def equalWord (a b ta tb : K) : Program K Bool where
 The comparison result agrees with equality of the complete words. Its cost is bounded by
 three times the first word's length plus three, even on distinct or noncanonical words.
 
-Source: Derived here. -/
+Source: derived here. -/
 theorem equalWord_run (a b ta tb : K) (hd : Distinct4 a b ta tb) (S : Store K)
     (hta : S ta = []) (htb : S tb = []) :
     Works (equalWord a b ta tb) (3 * (S a).length + 3) S (some (decide (S a = S b), S)) := by

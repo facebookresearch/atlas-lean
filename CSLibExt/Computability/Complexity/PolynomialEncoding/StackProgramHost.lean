@@ -37,7 +37,7 @@ def close (p : Code (fun _ : K => Bool) α) : p.Lab ⊕ Unit →
 /-- **Host a finite-control bit-stack program.**
 Close a bounded program's finite control and list its stacks for the canonical host.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 noncomputable def host [Fintype K] (p : Code (fun _ : K => Bool) α)
     (ks : List K) (hnd : ks.Nodup) (hk : ∀ k, k ∈ ks) : Host.Comp := by
   classical
@@ -54,7 +54,7 @@ noncomputable def host [Fintype K] (p : Code (fun _ : K => Bool) α)
 A polynomial bound on a verified finite-control run gives canonical bitstring polynomial
 runtime. The postcondition must specify the exact output for every input word.
 
-Source: Derived here. -/
+Source: derived here. -/
 theorem isPolyTime_of_runs [Finite K] (p : Code (fun _ : K => Bool) α)
     (ks : List K) (hnd : ks.Nodup) (hk : ∀ k, k ∈ ks) (input out : K)
     (B : Polynomial ℕ) (f : List Bool → List Bool)

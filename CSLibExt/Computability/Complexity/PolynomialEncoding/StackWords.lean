@@ -118,7 +118,7 @@ theorem clear_run (k : K) (S : Store K) :
 /-- **Move a stack word in reverse order.**
 Move a word onto another stack, reversing its bits as it is pushed.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 def move (a b : K) : Program K Unit where
   Lab := Unit
   start := ()
@@ -137,7 +137,7 @@ theorem move_run (a b : K) (hab : a ≠ b) (S : Store K) :
 /-- **Write a single canonical stack frame.**
 Use the canonical single-field frame, prepending its reverse onto the accumulator.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 def frame (a b : K) : Program K Unit where
   Lab := Unit
   start := ()
@@ -155,7 +155,7 @@ theorem frame_run (a b : K) (hab : a ≠ b) (S : Store K) :
 /-- **Copy a stack word without changing its order.**
 Prepend the source word to a destination without changing its order or consuming it.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 def copy (a b tmp : K) : Program K Unit where
   Lab := Bool
   start := false
@@ -190,7 +190,7 @@ theorem copy_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b ≠ tm
 /-- **Increment a binary word in a stack program.**
 Increment a little-endian binary word in place, using an initially empty scratch stack.
 
-Source: Derived here. -/
+Source: introduced here. -/
 def bump (a tmp : K) : Program K Unit where
   Lab := Bool
   start := false

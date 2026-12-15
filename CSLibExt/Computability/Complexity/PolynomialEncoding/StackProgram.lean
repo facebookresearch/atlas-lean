@@ -32,7 +32,10 @@ variable {K : Type} [DecidableEq K] {Γ : K → Type}
 /-- **Finite TM2 subprogram with typed exits.**
 A finite TM2 subprogram with a family of exits indexed by its result type.
 
-Source: Factored here from the repository's monotone 3SAT machine. -/
+Adapted from
+`MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat.Machine.Code`.
+
+Source: introduced here. -/
 structure Code (Γ : K → Type) (α : Type) where
   /-- Local instruction labels. -/
   Lab : Type
@@ -54,7 +57,10 @@ abbrev Stores (Γ : K → Type) := ∀ k, List (Γ k)
 /-- **Bounded subprogram runs under any host embedding.**
 A subprogram's verified run bound and postcondition under any embedding into a host.
 
-Source: Factored here from the repository's monotone 3SAT machine. -/
+Adapted from
+`MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat.Machine.Code.Runs`.
+
+Source: introduced here. -/
 def Runs (p : Code Γ α) (B : Nat) (S : Stores Γ) (post : α → Stores Γ → Prop) : Prop :=
   ∀ (L : Type) (prog : L → TM2.Stmt Γ L Bool) (pc : p.Lab → L) (ret : α → L),
     (∀ l, prog (pc l) = p.prog pc ret l) → ∀ v : Bool,
@@ -89,7 +95,10 @@ namespace Partial
 A successful subprogram returns its value and stacks; a failing subprogram need only
 reach its failure exit.
 
-Source: Factored here from the repository's monotone 3SAT machine. -/
+Adapted from
+`MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat.Machine.Code.Partial.Works`.
+
+Source: introduced here. -/
 def Works (p : Partial Γ α) (B : Nat) (S : Stores Γ) (out : Option (α × Stores Γ)) :=
   p.Runs B S fun a T => (a.map (·, T)) = out
 
@@ -112,7 +121,10 @@ theorem fail_run (S : Stores Γ) : Works (fail (α := α)) 1 S none :=
 /-- **Sequential composition of bounded stack programs.**
 Run one subprogram and continue according to its finite set of possible results.
 
-Source: Factored here from the repository's monotone 3SAT machine. -/
+Adapted from
+`MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat.Machine.Code.Partial.bind`.
+
+Source: introduced here. -/
 noncomputable def bind [Fintype α] (p : Partial Γ α) (q : α → Partial Γ β) : Partial Γ β where
   Lab := p.Lab ⊕ Σ a, (q a).Lab
   fin := by
@@ -150,7 +162,10 @@ theorem bind_none [Fintype α] {p : Partial Γ α} {q : α → Partial Γ β}
 /-- **Iteration of a bounded stack program.**
 Continue on `true`, quit normally on `false`, and propagate failure.
 
-Source: Factored here from the repository's monotone 3SAT machine. -/
+Adapted from
+`MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat.Machine.Code.Partial.iterate`.
+
+Source: introduced here. -/
 def iterate (p : Partial Γ Bool) : Partial Γ Unit where
   Lab := p.Lab
   start := p.start
@@ -200,7 +215,7 @@ theorem repeat_fail {p : Partial Γ Bool} {B : Nat} {S : Stores Γ}
 A finite trace of loop iterations, with a uniform bound on the cost of a single iteration.
 The counter includes the final iteration, even when it takes the failure exit.
 
-Source: Introduced here. -/
+Source: introduced here. -/
 inductive LoopTrace (p : Partial Γ Bool) (stepBound : Nat) :
     Nat → Stores Γ → Option (Unit × Stores Γ) → Prop
   | stop {S T} (h : Works p stepBound S (some (false, T))) :
@@ -212,7 +227,7 @@ inductive LoopTrace (p : Partial Γ Bool) (stepBound : Nat) :
 /-- **Bounded traces yield actual TM2 runs.**
 A bounded loop trace yields an actual machine run with the product step bound.
 
-Source: Derived here. -/
+Source: derived here. -/
 theorem LoopTrace.run {p : Partial Γ Bool} {stepBound n : Nat} {S : Stores Γ} {out}
     (h : LoopTrace p stepBound n S out) : Works (iterate p) (n * stepBound) S out := by
   induction h with
