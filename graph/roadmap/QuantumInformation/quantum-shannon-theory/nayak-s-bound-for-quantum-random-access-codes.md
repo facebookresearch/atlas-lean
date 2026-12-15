@@ -22,6 +22,7 @@ where $H$ is the binary entropy function.
 ## Proof depends on
 
 - [Holevo's theorem](holevo-s-theorem.md)
+- [Fano's inequality, general form](../../InformationTheory/information-inequalities/fano-s-inequality/fano-inequality-general.md)
 - [Binary Fano inequality with zero probabilities](binary-fano-inequality-with-zero-probabilities.md)
 - [Holevo information as classical-quantum mutual information and its bounds](classical-quantum-information/holevo-information-properties.md)
 
