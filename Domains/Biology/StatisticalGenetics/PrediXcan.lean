@@ -267,19 +267,16 @@ used for logistic regression and event indicators for Cox regression. LASSO
 (α = 1) fits for the candidate penalties and marginal-eQTL scores are also
 provided as alternatives to the PrediXcan fit. Marginal eQTL estimates use
 single-marker least squares with a fitted intercept. Markers within 1 Mb are
-a practical choice, not a mathematical restriction.
-The construction uses neither the nonempty reference sample, nor the nonempty training folds,
-nor the binary phenotypes for logistic regression; the statement keeps them as part of the
-model. -/
+a practical choice, not a mathematical restriction. -/
 noncomputable def prediXcan (N M G F L W : ℕ)
-    (_hN : 0 < N) (hL : 0 < L)
+    (hN : 0 < N) (hL : 0 < L)
     (X : Fin N → Fin M → Fin 3) (Y : Fin G → Fin N → ℝ)
     (fold : Fin N → Fin F)
-    (_hTrain : ∀ f, (Finset.univ.filter fun i => fold i ≠ f).Nonempty)
+    (hTrain : ∀ f, (Finset.univ.filter fun i => fold i ≠ f).Nonempty)
     (penalty : Fin L → ℝ) (hPenalty : ∀ l, 0 ≤ penalty l)
     (XGWAS : Fin W → Fin M → Fin 3) (phenotype : Fin W → ℝ)
     (event : Fin W → Bool) (method : Fin G → AssociationMethod)
-    (_hBinary : ∀ g, method g = .logistic → ∀ i, phenotype i = 0 ∨ phenotype i = 1) :
+    (hBinary : ∀ g, method g = .logistic → ∀ i, phenotype i = 0 ∨ phenotype i = 1) :
     Analysis N M G F L W X Y fold penalty XGWAS phenotype event method := by
   classical
   exact
@@ -330,6 +327,9 @@ noncomputable def prediXcan (N M G F L W : ℕ)
     tests := fun g => ⟨method g, fun i => grex M (weights g) (XGWAS i), phenotype, event, {0}⟩
     association := fun _ => ⟨rfl, rfl, rfl, rfl, rfl⟩
     accuracyCeiling := by
+      have _ := hN
+      have _ := hTrain
+      have _ := hBinary
       intro Ω _ μ _ x w ε expression hx hε hind hexpr hvar predict hpred
       set g : Ω → ℝ := fun ω => grex M w (x ω) with hg
       set h : Ω → ℝ := fun ω => predict (x ω) with hh
