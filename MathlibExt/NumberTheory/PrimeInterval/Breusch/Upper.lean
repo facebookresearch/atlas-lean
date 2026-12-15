@@ -673,10 +673,13 @@ lemma U9_bridge (n : ℕ) (hn : 1 ≤ n) :
   unfold nu9
   rw [Int.cast_sum, Finset.sum_mul]
 
-/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$. -/
+/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$.
+
+Primality is not needed (the bound holds for every natural number); the hypothesis is kept only to
+preserve the original signature. -/
 @[deprecated "Use `Real.log_natCast_nonneg`." (since := "2026-12-15")]
-lemma U9_logp_nonneg {p : ℕ} (hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) :=
-  let _ := hp; Real.log_natCast_nonneg p
+lemma U9_logp_nonneg {p : ℕ} (_hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) :=
+  Real.log_natCast_nonneg p
 
 /-- **$G$ is at most its positive part.** For real $y$ let
 $G(y) = \sum_{m \mid 210} \mu(m) (\lfloor 2100y/m \rfloor_+ - \lfloor 1890y/m \rfloor_+ -
