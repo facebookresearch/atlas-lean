@@ -10,7 +10,7 @@ The statement that there exist such a domain $\Omega$ and two such conductivitie
 
 The source leaves implicit that two conductivities are the same when they agree almost everywhere.
 
-OpenAI, "Nonuniqueness for Bounded Measurable Scalar Conductivities in Three Dimensions" (September 23, 2026), Theorem 1.1: "There exist real scalar functions $\gamma_0,\gamma_1\in L^\infty(B(0,3);\mathbb R)$ and constants $0<c<C<\infty$ such that" (italics not reproduced) (i) "$c\leq\gamma_j\leq C$ almost everywhere, for $j=0,1$;" (italics not reproduced) (ii) "both conductivities equal $1$ in a neighborhood of the boundary;" (italics not reproduced) (iii) "$\left\lvert\{x:\gamma_0(x)\ne\gamma_1(x)\}\right\rvert>0$;" (iv) "$\Lambda_{\gamma_0}=\Lambda_{\gamma_1}$ as bounded operators from $H^{1/2}(\partial B(0,3))$ to $H^{-1/2}(\partial B(0,3))$." (italics not reproduced) The source is an unrefereed preprint.
+OpenAI, "Nonuniqueness for Bounded Measurable Scalar Conductivities in Three Dimensions" (September 23, 2026), Theorem 1.1. The source is an unrefereed preprint.
 
 ## Expansion
 
