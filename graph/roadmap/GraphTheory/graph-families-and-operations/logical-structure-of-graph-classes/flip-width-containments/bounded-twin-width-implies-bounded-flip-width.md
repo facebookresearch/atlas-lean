@@ -24,8 +24,8 @@ The flipper follows an uncontraction sequence of red degree at most $d$. After t
 
 ## Expansion
 
-1. Prove that $\mathrm{fw}_r(G)\le k(r,d)$ when $r=0$ or $d\le 1$ (arXiv:2302.00352v3, Theorem 7.1).
-2. Define the twin-width of the empty graph.
+- Prove that $\mathrm{fw}_r(G)\le k(r,d)$ when $r=0$ or $d\le 1$ (arXiv:2302.00352v3, Theorem 7.1).
+- Define the twin-width of the empty graph.
 
 ## Sources
 

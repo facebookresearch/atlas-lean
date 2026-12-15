@@ -36,9 +36,9 @@ $$
 
 ## Expansion
 
-1. Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
-2. Define the partition $\mathcal R$ of $R$ into classes of equal neighbourhood in $W$ (Appendix G.1).
-3. Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (Appendix G.1).
+- Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
+- Define the partition $\mathcal R$ of $R$ into classes of equal neighbourhood in $W$ (Appendix G.1).
+- Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (Appendix G.1).
 
 ## Sources
 

@@ -35,9 +35,9 @@ $$
 
 ## Expansion
 
-1. Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
-2. Define the partition $\mathcal R$ of $R$ into classes of equal neighbourhood in $W$ (Appendix G.1).
-3. Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (Appendix G.1, display after Claim G.2).
+- Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
+- Define the partition $\mathcal R$ of $R$ into classes of equal neighbourhood in $W$ (Appendix G.1).
+- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (Appendix G.1, display after Claim G.2).
 
 ## Sources
 

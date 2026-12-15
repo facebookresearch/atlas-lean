@@ -20,8 +20,8 @@ $$
 
 ## Expansion
 
-1. Prove that $2(d+3)d^{2r}+\pi_G\bigl(2(d+3)d^{2r-1}\bigr)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is not constant (Appendix G.1).
-2. Prove that $\mathrm{fw}_r(G)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is constant (not covered in Appendix G.1).
+- Prove that $2(d+3)d^{2r}+\pi_G\bigl(2(d+3)d^{2r-1}\bigr)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is not constant (Appendix G.1).
+- Prove that $\mathrm{fw}_r(G)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is constant (not covered in Appendix G.1).
 
 ## Sources
 

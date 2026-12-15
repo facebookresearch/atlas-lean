@@ -36,8 +36,8 @@ None.
 
 ## Expansion
 
-1. Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
-2. Prove that $|B^i_{2r-1}(\mathcal F)|\le 2(d+3)d^{2r-1}$ (Appendix G.1).
+- Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
+- Prove that $|B^i_{2r-1}(\mathcal F)|\le 2(d+3)d^{2r-1}$ (Appendix G.1).
 
 ## Sources
 
