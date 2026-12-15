@@ -268,8 +268,10 @@ theorem strain_displacement_equivariant (g : Equiv.Perm (Fin 3)) (u : Fin 4 → 
   change _ = (cartesianRepresentation g (strainCoordinatesEquiv (strainMap u)).1,
     cartesianRepresentation g (strainCoordinatesEquiv (strainMap u)).2)
   apply Prod.ext <;> ext k <;> fin_cases k <;>
-    simp [strainCoordinatesEquiv, strainMap, relativeMatrix_displacement,
-      cartesianRepresentation_apply]
+    simp only [strainCoordinatesEquiv, Fin.isValue, strainMap, LinearMap.coe_mk,
+      AddHom.coe_mk, relativeMatrix_displacement, LinearEquiv.coe_mk, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      cartesianRepresentation_apply, Function.comp_apply]
   all_goals
     have h01 : g.symm 0 ≠ g.symm 1 := fun h => (by decide : (0 : Fin 3) ≠ 1)
       (g.symm.injective h)
@@ -280,7 +282,10 @@ theorem strain_displacement_equivariant (g : Equiv.Perm (Fin 3)) (u : Fin 4 → 
     generalize he0 : g.symm 0 = i0 at *
     generalize he1 : g.symm 1 = i1 at *
     generalize he2 : g.symm 2 = i2 at *
-    fin_cases i0 <;> fin_cases i1 <;> fin_cases i2 <;> simp_all [add_comm] <;>
+    fin_cases i0 <;> fin_cases i1 <;> fin_cases i2 <;>
+      simp_all only [Fin.isValue, Fin.mk_one, Fin.reduceFinMk, ne_eq, Fin.reduceEq,
+      not_false_eq_true, not_true_eq_false, Fin.zero_eta, one_ne_zero, zero_ne_one,
+      Matrix.cons_val, Matrix.cons_val_one, Matrix.cons_val_zero, add_comm] <;>
       exact add_comm _ _
 
 /-- The actual internal-mode representation is equivariantly two Cartesian copies. -/
