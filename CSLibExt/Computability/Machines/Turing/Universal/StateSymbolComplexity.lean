@@ -27,9 +27,11 @@ A configuration carries the state, the head position and a bi-infinite tape, `Co
 `Machine.step` writes and moves in a single step, `Machine.run` iterates it and
 `Machine.HaltsAt` says that a run reaches a configuration with no successor.
 
-`tapeOf b u w v` is the tape `u^ω w v^ω`: the finite word `w` from position `0`, the background
-`v` repeated to the right of it and the background `u` repeated to the left, the symbol `b`
-standing in where a background is empty.
+`tapeOf b u l r v` is the tape `u^ω l r v^ω`: the written part split at the head, `r` from
+position `0` and `l` ending at position `-1`, the background `v` repeated to the right and the
+background `u` to the left, the symbol `b` standing in where a background is empty. The head
+starts on the first letter of `r`, so an encoding places content on either side of it, as the
+sources' machines do.
 
 Universality is stratified by what the backgrounds may be. `SimulatesAll` says that one
 encoding, one decoding, one pair of backgrounds and one halting convention serve every machine
@@ -61,7 +63,8 @@ clause empty, since a decoding map could answer from the window's length alone.
   Annals of Mathematics Studies 34, Princeton University Press, 1956, pp. 157–165, Section 1:
   <https://doi.org/10.1515/9781400882618-007>
 * Y. Rogozhin, "Small universal Turing machines", *Theoretical Computer Science* 168(2):215–240,
-  1996, Section 1: <https://doi.org/10.1016/S0304-3975(96)00077-1>
+  1996, Section 1 (the class TM(m, n)) and Section 2, Definition 1 (p. 217, universality):
+  <https://doi.org/10.1016/S0304-3975(96)00077-1>
 * D. Woods and T. Neary, "The complexity of small universal Turing machines: a survey",
   *Theoretical Computer Science* 410(4–5):443–450, 2009, Sections 1 and 3.1:
   <https://doi.org/10.1016/j.tcs.2008.09.051>
@@ -153,9 +156,10 @@ def initialConfig {m n : ℕ} (U : Machine m n) (u l r v : List (Fin n)) : Confi
 
 /-- **A local halting convention.** The convention looks only at the state and at a window of
 fixed radius `r` around the head: it holds exactly at the pairs of a state and a window that
-belong to a fixed set `P`. Its domain is finite, so every such `P` is decidable, which is what
-the sources mean by signalling termination through a fixed computable tape pattern. The explicit
-halting transition is of this form, with radius `0`. -/
+belong to a fixed set `P`. Its domain is finite, so every such `P` is decidable. This is the
+reading adopted here of the page's fixed computable halting convention, not a form the sources
+state: a pattern they would allow could sit away from the head. The explicit halting transition
+is of this form, with radius `0`. -/
 def IsLocalConvention {m n : ℕ} (stop : Config m n → Prop) : Prop :=
   ∃ (r : ℕ) (P : Set (Fin m × (Fin (2 * r + 1) → Fin n))),
     ∀ D : Config m n,
@@ -206,8 +210,8 @@ def SimulatesAll {m n : ℕ} (U : Machine m n) (stop : Config m n → Prop)
           DecodesContent (e (c, x)).1 (e (c, x)).2
             (tapeOf U.blank u (e (c, x)).1 (e (c, x)).2 v) d D out
 
-/-- **The strong class's halting condition is the machine's own halting.** Reaching a
-configuration with no successor is exactly `Machine.Halts` at the initial configuration. -/
+/-- **Reaching a configuration with no successor is halting.** From a configuration `C`,
+reaching a configuration with no successor is exactly `Machine.Halts C`. -/
 theorem halts_iff_exists_run {m n : ℕ} (U : Machine m n) (C : Config m n) :
     (∃ k D, U.run C k = some D ∧ U.step D = none) ↔ U.Halts C := by
   constructor
@@ -229,8 +233,8 @@ theorem isLocalConvention_step_eq_none {m n : ℕ} (U : Machine m n) :
 /-- **Strong, or standard, universality.** A machine of `TM(m, n)` is strongly universal if one
 computable encoding and one computable decoding serve every machine and input on the finitely
 initialized blank-background tape `b^ω l r b^ω`, the head on the first letter of `r`, halting by
-an explicit halting transition exactly when the simulated machine halts, and decoding to its
-output.
+an explicit halting transition exactly when the simulated machine halts, and the content of the
+halting configuration decoding to its output, as `SimulatesAll` says.
 
 Source: D. Woods and T. Neary, "The complexity of small universal Turing machines: a survey",
 *Theoretical Computer Science* 410(4–5):443–450, 2009, Sections 1 and 3.1, and Y. Rogozhin,
