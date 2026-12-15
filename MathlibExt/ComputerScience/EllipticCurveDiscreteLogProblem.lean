@@ -92,10 +92,10 @@ theorem isInstance_iff_exists_isSolution (P Q : W.toAffine.Point) :
 
 omit [W.IsElliptic] in
 /-- **The instances at the point at infinity.** For `P = 0` the only `Q` forming an instance is
-`0`, and `0` solves that instance.
+`0`.
 
-Source: the clause "for $P = O$ the only instance is $Q = O$ with answer $0$" of the page this
-module states; derived here from the definitions. -/
+Source: the clause "for $P = O$ the only instance is $Q = O$ with answer $0$" of the planned
+page *Elliptic-curve discrete logarithm problem*; derived here from the definitions. -/
 theorem isInstance_zero_iff (Q : W.toAffine.Point) :
     IsInstance W 0 Q ↔ Q = 0 := by
   simp [IsInstance]
