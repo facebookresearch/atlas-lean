@@ -6,8 +6,8 @@ A deterministic, completely specified Mealy machine over finite input and output
 
 Statement prerequisites:
 
-- [Mealy machine](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
-- [Output word of a Mealy machine run](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/run-out-2.md)
+- [Mealy machine](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
+- [Output word of a Mealy machine run](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/run-out-2.md)
 
 ## Sources
 
