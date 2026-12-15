@@ -188,7 +188,12 @@ lemma majoranaYX_same {N : ℕ} (j : Fin N) :
     rw [add_comm (prefixMask j) (siteMask j), add_assoc, mask_add_self, add_zero]
   simp [prefixMask, siteMask, mask_add_self, hz, phase]
 
-/-- The first Majoranas satisfy the canonical real-fermion anticommutation relation. -/
+/-- On `N` qubits, for any sites `j,k`, `a_j a_k + a_k a_j = 2 δ_jk I`,
+where `a_j = (∏_{r<j} Z_r) X_j` and `δ_jk` is one for equal sites and zero otherwise.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§1, p. 6; (16), p. 8)][mbeng2024quantumIsing].
+The Majorana identity is derived here from the fermion CAR and Jordan–Wigner expressions. -/
 theorem majoranaX_car {N : ℕ} (j k : Fin N) :
     majoranaX j * majoranaX k + majoranaX k * majoranaX j =
       if j = k then (2 : ℂ) • (1 : Operator N) else 0 := by
@@ -216,7 +221,12 @@ theorem majoranaXY_car {N : ℕ} (j k : Fin N) :
     rw [core_swap j k false true hjk]
     simp
 
-/-- The second Majoranas satisfy the canonical real-fermion anticommutation relation. -/
+/-- On `N` qubits, for any sites `j,k`, `b_j b_k + b_k b_j = 2 δ_jk I`,
+where `b_j = (∏_{r<j} Z_r) Y_j` and `δ_jk` is one for equal sites and zero otherwise.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§1, p. 6; (16), p. 8)][mbeng2024quantumIsing].
+The Majorana identity is derived here from the fermion CAR and Jordan–Wigner expressions. -/
 theorem majoranaY_car {N : ℕ} (j k : Fin N) :
     majoranaY j * majoranaY k + majoranaY k * majoranaY j =
       if j = k then (2 : ℂ) • (1 : Operator N) else 0 := by
@@ -232,7 +242,9 @@ theorem majoranaY_car {N : ℕ} (j k : Fin N) :
     rw [core_swap j k true true hjk]
     simp
 
-/-- The annihilation and creation matrices satisfy the mixed fermion CAR.
+/-- On `N` qubits, for any sites `j,k`, `c_j c_k† + c_k† c_j = δ_jk I`,
+where `c_j = (a_j + i b_j)/2`, `a_j = (∏_{r<j} Z_r) X_j`,
+`b_j = (∏_{r<j} Z_r) Y_j` and `δ_jk` is one for equal sites and zero otherwise.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, p. 6)][mbeng2024quantumIsing]. -/
@@ -378,7 +390,9 @@ lemma spinX_square {N : ℕ} (j : Fin N) : spinX j * spinX j = 1 := by
   rw [pauliXZ_mul]
   simp [mask_add_self, pauli_zero]
 
-/-- The matrix entry of a pair spin flip, including coincident sites. -/
+/-- On `N` qubits, `(X_j X_k)_{y,x}` is one when `y = x + e_j + e_k` and zero
+otherwise, where `e_j` is one at site `j` and zero elsewhere and addition is in
+`(ZMod 2)^N`. This includes `j = k`, when both flips cancel. -/
 lemma spinXX_apply {N : ℕ} (j k : Fin N) (y x : Basis N) :
     (spinX j * spinX k) y x = if y = x + (siteMask j + siteMask k) then 1 else 0 := by
   unfold spinX
@@ -423,20 +437,29 @@ Here `a_j = (∏_{k<j} Z_k) X_j`, `b_j = (∏_{k<j} Z_k) Y_j` and `P = ∏_{k=0}
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, (16)–(20), pp. 8–9;
-§2, (24)–(27), pp. 9–10)][mbeng2024quantumIsing]. -/
+§2, (24)–(27), p. 10)][mbeng2024quantumIsing]. -/
 noncomputable def fermionHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   bulkHamiltonian n J h - (Complex.I * (J : ℂ)) •
     (parity (n + 1) * majoranaY (Fin.last n) * majoranaX 0)
 
-/-- The projector onto even (`odd = false`) or odd (`odd = true`) fermion parity.
+/-- On `N` qubits, `(I + P)/2` for `odd = false` (even parity) and
+`(I - P)/2` for `odd = true` (odd parity), where `P = ∏_{j=0}^{N-1} Z_j`.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§2, (28), p. 10)][mbeng2024quantumIsing]. -/
 noncomputable def parityProjector (N : ℕ) (odd : Bool) : Operator N :=
   (1 / 2 : ℂ) • (1 + (if odd then (-1 : ℂ) else 1) • parity N)
 
-/-- The quadratic Hamiltonian with a scalar boundary sign: antiperiodic for even
-parity, periodic for odd parity. It acts on the full space until projected. -/
+/-- On `n + 1` qubits, for real `J`, `h` and parity `q`, the quadratic operator
+`ℍ_q = i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1)) - (-1)^q i J b_n a₀`,
+where `a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`.
+Here `q = 0` (`odd = false`) gives the antiperiodic boundary sign and
+`q = 1` (`odd = true`) gives the periodic one. The operator acts on the full
+space before multiplication by a parity projector.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§2, (31), p. 11)][mbeng2024quantumIsing].
+The uniform Ising Majorana expression is derived here from the fermionic expression. -/
 noncomputable def sectorHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   bulkHamiltonian n J h +
     (if odd then Complex.I * (J : ℂ) else -(Complex.I * (J : ℂ))) •
@@ -501,8 +524,9 @@ theorem neighbor_product {n : ℕ} (j : Fin n) :
   rw [Matrix.smul_mul, pauliXZ_mul, pauliXZ_mul, dot_site, prefix_successor]
   simp [mask_add_self, prefixMask, siteMask, hne, hnot]
 
-/-- The last-to-first Majorana product includes total parity and the extra minus sign.
-This retains the self-bond of a one-site periodic chain.
+/-- For every natural `n`, on `n + 1` qubits, `b_n a₀ = -i P X_n X₀`, where
+`P = ∏_{j=0}^n Z_j`, `a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`.
+At `n = 0` this is `b₀ a₀ = -i P`, since `X₀ X₀ = I`.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, (18)–(20), pp. 8–9)][mbeng2024quantumIsing]. -/
@@ -531,7 +555,7 @@ private lemma parity_boundary_product (n : ℕ) :
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, (16)–(20), pp. 8–9;
-§2, (24)–(25), p. 9)][mbeng2024quantumIsing]. -/
+§2, (24)–(25), p. 10)][mbeng2024quantumIsing]. -/
 theorem bulk_eq_open (n : ℕ) (J h : ℝ) :
     bulkHamiltonian n J h = openSpinHamiltonian n J h := by
   unfold bulkHamiltonian openSpinHamiltonian
@@ -620,7 +644,8 @@ lemma parity_projector_square (N : ℕ) (odd : Bool) :
       Matrix.one_mul, Matrix.mul_one, parity_square]
   all_goals module
 
-/-- The even and odd parity subspaces are orthogonal. -/
+/-- For every natural `N`, on `N` qubits, `P₀ P₁ = 0`, where
+`P₀ = (I + P)/2`, `P₁ = (I - P)/2` and `P = ∏_{j=0}^{N-1} Z_j`. -/
 lemma parity_projectors_mul (N : ℕ) :
     parityProjector N false * parityProjector N true = 0 := by
   simp only [parityProjector, Bool.false_eq_true, ↓reduceIte, one_smul, neg_one_smul]
@@ -658,8 +683,11 @@ private lemma parity_boundary_comm (n : ℕ) :
 /-- For every natural `n`, real `J`, `h` and parity `q`, `H P_q = ℍ_q P_q` on `n + 1` qubits.
 Here `H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
 `P₀ = (I + ∏ Z_j)/2` and `P₁ = (I - ∏ Z_j)/2` project onto even and odd fermion parity.
-The quadratic Majorana operators `ℍ₀` and `ℍ₁` have antiperiodic and periodic boundary
-signs, respectively. The closing bond includes the one-site self-bond and both directed
+The quadratic operators are
+`ℍ_q = i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1)) - (-1)^q i J b_n a₀`,
+where `a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`.
+Their boundary signs are antiperiodic for `q = 0` and periodic for `q = 1`.
+The closing bond includes the one-site self-bond and both directed
 bonds of the two-site ring.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -693,8 +721,10 @@ lemma hamiltonian_projector_commute (n : ℕ) (J h : ℝ) (odd : Bool) :
 `n + 1` qubits satisfies `P_q H P_q = P_q ℍ_q P_q`. Here
 `H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
 `P₀ = (I + ∏ Z_j)/2` projects onto even fermion parity and
-`P₁ = (I - ∏ Z_j)/2` projects onto odd fermion parity. The quadratic Majorana Hamiltonians
-`ℍ₀` and `ℍ₁` have antiperiodic and periodic boundary signs, respectively.
+`P₁ = (I - ∏ Z_j)/2` projects onto odd fermion parity. The quadratic operators are
+`ℍ_q = i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1)) - (-1)^q i J b_n a₀`,
+where `a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`.
+Their boundary signs are antiperiodic for `q = 0` and periodic for `q = 1`.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§2, (28)–(33), pp. 10–11)][mbeng2024quantumIsing]. -/
@@ -709,8 +739,11 @@ theorem sector_sandwich (n : ℕ) (J h : ℝ) (odd : Bool) :
 is `H = P₀ ℍ₀ P₀ + P₁ ℍ₁ P₁`, where
 `H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
 `P₀ = (I + ∏ Z_j)/2` and `P₁ = (I - ∏ Z_j)/2` project onto even and odd fermion parity.
-The quadratic Majorana Hamiltonians `ℍ₀` and `ℍ₁` have antiperiodic and periodic boundary
-signs, respectively. The closing bond includes the one-site self-bond and both directed
+The quadratic operators are
+`ℍ_q = i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1)) - (-1)^q i J b_n a₀`,
+where `a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`.
+Their boundary signs are antiperiodic for `q = 0` and periodic for `q = 1`.
+The closing bond includes the one-site self-bond and both directed
 bonds of the two-site ring.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
