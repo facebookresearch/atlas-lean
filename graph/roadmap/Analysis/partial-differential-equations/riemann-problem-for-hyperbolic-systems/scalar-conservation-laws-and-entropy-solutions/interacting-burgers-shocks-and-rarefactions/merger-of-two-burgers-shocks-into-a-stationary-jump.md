@@ -2,6 +2,8 @@
 
 For $u_t+(u^2/2)_x=0$ on the line, take consecutive initial states $2,0,-2$ separated at $x=-1$ and $x=1$. For $0<t<1$, the states remain $2,0,-2$ on the open intervals cut out by $x=-1+t$ and $x=1-t$. The shocks collide at $x=0$ when $t=1$. For $t>1$ there is a single stationary shock, with state $2$ for $x<0$ and state $-2$ for $x>0$.
 
+Splicing these profiles at time one gives a bounded integral weak solution with the indicated initial data on $\mathbb R\times(0,T)$ for each $T>1$. Both incoming jumps and the stationary outgoing jump satisfy the Lax inequalities.
+
 ## Depends on
 
 - [Burgers flux](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the conserved flux is $F(u)=u^2/2$, while the characteristic speed is $F'(u)=u$.
