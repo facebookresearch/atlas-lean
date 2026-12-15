@@ -1,6 +1,6 @@
 # A regular $F$-finite local ring is free over its $q$th powers
 
-Let $(R,\mathfrak m)$ be a regular $F$-finite commutative local ring of prime characteristic $p$, and let $q=p^e$ with $e\geq1$. Write $R^q=\{r^q\mid r\in R\}$ for its $q$th-power subring. Then $R$ is free as a module over $R^q$.
+Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/regular-local-ring.md) [$F$-finite](f-finite.md) [commutative](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) of prime characteristic $p$, and let $q=p^e$ with $e\geq1$. Write $R^q=\{r^q\mid r\in R\}$ for its $q$th-power subring. Then $R$ is [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) as a module over $R^q$.
 
 ## Depends on
 
@@ -12,13 +12,13 @@ Let $(R,\mathfrak m)$ be a regular $F$-finite commutative local ring of prime ch
 
 ## Proof depends on
 
-- Frobenius flatness for a regular ring, cited to Kunz in §2, standing notation (arXiv p. 3).
-- The passage from finiteness and flatness of Frobenius to finite local freeness over $R^p$, stated in §2, standing notation (arXiv p. 3).
-- [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
+- [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md)
 
 ## Expansion
 
-Resolve the Frobenius-flatness result cited to Kunz and the passage to finite local freeness over $R^p$. Supply the prerequisites for applying Kaplansky's theorem and the passage from $p$ to $q=p^e$ in the freeness assertion of Lemma 2.7(2) (arXiv p. 6). Represent the finiteness needed to choose a finite $R^q$-basis.
+- Prove Kunz's theorem: the Frobenius map of a regular ring of prime characteristic is flat (cited in §2, standing notation, arXiv p. 3).
+- Prove that if the Frobenius map of $R$ is finite and flat then $R$ is a finitely generated projective module over $R^p$ (§2, standing notation, arXiv p. 3).
+- Prove the statement for $q=p^e$ from the case $q=p$ (Lemma 2.7(2), arXiv p. 6).
 
 ## Sources
 
