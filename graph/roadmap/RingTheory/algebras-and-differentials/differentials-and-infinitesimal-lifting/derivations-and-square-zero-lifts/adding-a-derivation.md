@@ -8,5 +8,5 @@ defines an $R$-algebra homomorphism $A\to B$. The addition is taken in $B$ using
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 17.28.11 (Tag 01UP), statement and proof](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/modules.tex#L5007-L5051), for the construction adding a derivation to an existing section and its multiplicativity, in the setting of sheaves of commutative rings. The pinned construction uses a fixed map of a tower with semiring coefficients.
+- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 17.28.11 (Tag 01UP), statement and proof](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/modules.tex#L5007-L5051), for the construction adding a derivation to an existing section and its multiplicativity, in the setting of sheaves of commutative rings.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [liftOfDerivationToSquareZero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Derivation/ToSquareZero.lean#L80 "liftOfDerivationToSquareZero").
