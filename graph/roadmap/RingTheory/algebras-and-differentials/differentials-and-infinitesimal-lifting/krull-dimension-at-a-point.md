@@ -15,6 +15,10 @@ the minimum of $\dim(U)$ where $U$ runs over the open neighbourhoods of $x$ in $
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define irreducible closed subsets of a topological space.

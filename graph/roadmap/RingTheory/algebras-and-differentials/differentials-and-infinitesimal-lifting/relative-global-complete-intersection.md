@@ -7,6 +7,10 @@ Let $R \to S$ be a ring map. Then $R \to S$ is a relative global complete inters
 - [Spectrum of a ring](spectrum-of-a-ring.md)
 - [Krull dimension at a point](krull-dimension-at-a-point.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define ring maps.

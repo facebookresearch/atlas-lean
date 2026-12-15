@@ -8,6 +8,10 @@ Let $S = R[x_1, \ldots, x_n]/(f_1, \ldots, f_c) = R[x_1, \ldots, x_n]/I$ be a [s
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.137, Lemma 10.137.6, <https://stacks.math.columbia.edu/tag/00T7>.
