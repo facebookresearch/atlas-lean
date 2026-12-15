@@ -1,0 +1,494 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Topology.Knot.RegularProjection
+
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Fintype.Sum
+import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+
+/-!
+# Crossing signs and writhe of oriented link diagrams
+
+The crossing set and the over/under preimages come from the regular projection of an actual
+parametrized smooth link. The signed local data also make sense on their own: switching over
+and under exchanges the tangents, and changing a strand's orientation negates its tangent.
+The finite-family results use these operations on crossing data, not an ambient-isotopy claim.
+
+## References
+
+- [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Fig. 3 and
+  Proposition 2.7)][kauffman1987statemodels].
+-/
+
+public section
+
+open scoped BigOperators
+open MathlibExt.Topology.Knot.Euclidean MathlibExt.Topology.Knot.RegularProjection
+
+namespace MathlibExt.Topology.Knot
+
+/-- **Oriented planar determinant.** For vectors $u,w$ in the standard Euclidean plane, the
+signed area of the ordered pair is $u_0 w_1 - u_1 w_0$.
+
+Source: derived here. -/
+@[expose] def crossingDet (u w : R2) : ℝ := u 0 * w 1 - u 1 * w 0
+
+private lemma crossingDet_swap (u w : R2) : crossingDet w u = -crossingDet u w := by
+  unfold crossingDet
+  ring
+
+private lemma crossingDet_neg_left (u w : R2) : crossingDet (-u) w = -crossingDet u w := by
+  simp only [crossingDet, PiLp.neg_apply]
+  ring
+
+private lemma crossingDet_neg_right (u w : R2) : crossingDet u (-w) = -crossingDet u w := by
+  simp only [crossingDet, PiLp.neg_apply]
+  ring
+
+private lemma crossingDet_ne_zero_of_independent {u w : R2}
+    (h : LinearIndependent ℝ ![u, w]) : crossingDet u w ≠ 0 := by
+  intro hd
+  have hz (i : Fin 2) : u i = 0 := by
+    have hz : w i • u + (-u i) • w = 0 := by
+      apply PiLp.ext
+      intro k
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply]
+      have he : u 0 * w 1 = u 1 * w 0 := sub_eq_zero.mp hd
+      fin_cases i <;> fin_cases k
+      · change w 0 * u 0 + -u 0 * w 0 = 0
+        ring
+      · change w 0 * u 1 + -u 0 * w 1 = 0
+        linear_combination -he
+      · change w 1 * u 0 + -u 1 * w 0 = 0
+        linear_combination he
+      · change w 1 * u 1 + -u 1 * w 1 = 0
+        ring
+    exact neg_eq_zero.mp (h.eq_zero_of_pair hz).2
+  have hu : u = 0 := PiLp.ext fun i => by simpa only [PiLp.zero_apply] using hz i
+  exact h.ne_zero 0 (by simp [hu])
+
+/-- **Oriented crossing data.** The projected tangent of the over-strand comes first and that
+of the under-strand second. Their determinant must be nonzero.
+
+Source: derived here from the sign convention of
+[L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Fig. 3)]
+[kauffman1987statemodels]. -/
+structure CrossingFrame where
+  /-- Projected oriented over-strand velocity. -/
+  over : R2
+  /-- Projected oriented under-strand velocity. -/
+  under : R2
+  /-- Transversality of the two velocities. -/
+  transverse : crossingDet over under ≠ 0
+
+namespace CrossingFrame
+
+variable {ι κ : Type*}
+
+/-- **Crossing sign.** The sign of the determinant of the over-strand tangent followed by the
+under-strand tangent: $+1$ for a positive determinant and $-1$ for a negative determinant.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Fig. 3)]
+[kauffman1987statemodels]. -/
+@[expose] noncomputable def sign (X : CrossingFrame) : ℤ :=
+  if 0 < crossingDet X.over X.under then 1 else -1
+
+/-- **Two crossing signs.** A transverse oriented crossing has sign $+1$ or $-1$.
+
+Source: derived here. -/
+theorem sign_cases (X : CrossingFrame) : X.sign = 1 ∨ X.sign = -1 := by
+  unfold sign
+  split <;> simp
+
+/-- **Switch a crossing.** Exchange the over-strand and under-strand without changing either
+projected tangent. This is the local effect of reflecting through the projection plane.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Proposition 2.7)]
+[kauffman1987statemodels]. -/
+def switch (X : CrossingFrame) : CrossingFrame :=
+  ⟨X.under, X.over, by rw [crossingDet_swap]; exact neg_ne_zero.mpr X.transverse⟩
+
+/-- **Reverse the over-strand.** Negate the projected over-strand tangent and leave the other
+one unchanged.
+
+Source: derived here. -/
+def reverseOver (X : CrossingFrame) : CrossingFrame :=
+  ⟨-X.over, X.under, by rw [crossingDet_neg_left]; exact neg_ne_zero.mpr X.transverse⟩
+
+/-- **Reverse the under-strand.** Negate the projected under-strand tangent and leave the other
+one unchanged.
+
+Source: derived here. -/
+def reverseUnder (X : CrossingFrame) : CrossingFrame :=
+  ⟨X.over, -X.under, by rw [crossingDet_neg_right]; exact neg_ne_zero.mpr X.transverse⟩
+
+private lemma sign_neg_of_det_neg (X Y : CrossingFrame)
+    (h : crossingDet Y.over Y.under = -crossingDet X.over X.under) : Y.sign = -X.sign := by
+  unfold sign
+  rw [h]
+  rcases lt_or_gt_of_ne X.transverse with hlt | hgt
+  · simp [hlt, not_lt_of_ge hlt.le]
+  · simp [hgt, not_lt_of_ge hgt.le]
+
+/-- **Sign of a switched crossing.** Switching over and under negates the crossing sign.
+
+Source: derived here. -/
+@[simp] theorem sign_switch (X : CrossingFrame) : X.switch.sign = -X.sign :=
+  sign_neg_of_det_neg X X.switch (crossingDet_swap _ _)
+
+/-- **Sign after reversing the over-strand.** Reversing the orientation of just the over-strand
+negates the crossing sign.
+
+Source: derived here. -/
+@[simp] theorem sign_reverseOver (X : CrossingFrame) : X.reverseOver.sign = -X.sign :=
+  sign_neg_of_det_neg X X.reverseOver (crossingDet_neg_left _ _)
+
+/-- **Sign after reversing the under-strand.** Reversing the orientation of just the under-strand
+negates the crossing sign.
+
+Source: derived here. -/
+@[simp] theorem sign_reverseUnder (X : CrossingFrame) : X.reverseUnder.sign = -X.sign :=
+  sign_neg_of_det_neg X X.reverseUnder (crossingDet_neg_right _ _)
+
+/-- **Sign after reversing both strands.** Reversing both orientations leaves the crossing sign
+unchanged.
+
+Source: derived here. -/
+theorem sign_reverseBoth (X : CrossingFrame) :
+    X.reverseOver.reverseUnder.sign = X.sign := by
+  simp
+
+/-- **Writhe of a finite crossing family.** Sum the signs of all its oriented crossing frames.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
+[kauffman1987statemodels]. -/
+@[expose] noncomputable def writhe [Fintype ι] (X : ι → CrossingFrame) : ℤ := ∑ i, (X i).sign
+
+/-- **Writhe after switching all crossings.** Exchanging the over-strand and the under-strand
+at every crossing negates the total writhe.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Proposition 2.7)]
+[kauffman1987statemodels]. -/
+theorem writhe_switch [Fintype ι] (X : ι → CrossingFrame) :
+    writhe (fun i => (X i).switch) = -writhe X := by
+  simp [writhe, Finset.sum_neg_distrib]
+
+/-- **Writhe after reversing all orientations.** Negating both tangents at every crossing
+preserves the total writhe.
+
+Source: derived here. -/
+theorem writhe_reverseBoth [Fintype ι] (X : ι → CrossingFrame) :
+    writhe (fun i => (X i).reverseOver.reverseUnder) = writhe X := by
+  simp [writhe]
+
+/-- **Writhe of a disjoint crossing sum.** When two finite crossing families are put together
+with no additional crossings, their combined writhe is the sum of the two writhes.
+
+Source: derived here. -/
+theorem writhe_sum [Fintype ι] [Fintype κ] (X : ι → CrossingFrame) (Y : κ → CrossingFrame) :
+    writhe (Sum.elim X Y) = writhe X + writhe Y := by
+  simp [writhe, Fintype.sum_sum_type]
+
+/-- **Count crossings of one sign in a finite family.** Count the crossing frames whose
+sign equals the specified integer.
+
+Source: derived here. -/
+noncomputable def countSign [Fintype ι] (X : ι → CrossingFrame) (s : ℤ) : ℕ := by
+  classical
+  exact (Finset.univ.filter fun i => (X i).sign = s).card
+
+/-- **Switching exchanges the two sign counts.** For a finite family of crossings, the number
+of crossings of sign $s$ after switching equals the number of crossings of sign $-s$ before
+switching. Taking $s=1$ and $s=-1$ gives the two mirror count identities.
+
+Source: derived here. -/
+theorem countSign_switch [Fintype ι] (X : ι → CrossingFrame) (s : ℤ) :
+    countSign (fun i => (X i).switch) s = countSign X (-s) := by
+  classical
+  unfold countSign
+  simp only [sign_switch, neg_eq_iff_eq_neg]
+
+end CrossingFrame
+
+/-- **Oriented link diagram.** An oriented labeled smooth link with $n$ components and regular
+standard projection to the plane. Its finite crossing set is the set of double points of this
+projection; at each crossing the projected derivatives inherit the component orientations, and
+height orders the two preimages as over and under.
+
+Source: derived here using the diagram convention of
+[L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 396)]
+[kauffman1987statemodels]. -/
+structure OrientedLinkDiagram (n : ℕ) where
+  /-- The parametrized smooth link. -/
+  link : ParametrizedLink n
+  /-- Regularity of its standard projection. -/
+  regular : link.IsRegularProjection
+
+namespace OrientedLinkDiagram
+
+variable {n : ℕ}
+
+/-- **Diagram crossing frame.** At a double point of the regular projection, take the actual
+projected derivatives of the over-strand and under-strand in that order.
+
+Source: derived here. -/
+noncomputable def frame (D : OrientedLinkDiagram n) (v : D.link.Crossing) : CrossingFrame where
+  over := D.link.tangent (D.link.overPoint D.regular v)
+  under := D.link.tangent (D.link.underPoint D.regular v)
+  transverse := crossingDet_ne_zero_of_independent (D.regular.transverse _ _
+    (D.link.underPoint_ne_overPoint D.regular v).symm
+    ((D.link.projPoint_overPoint D.regular v).trans
+      (D.link.projPoint_underPoint D.regular v).symm))
+
+/-- **Sign of a crossing of an oriented link diagram.** Take the sign of the determinant whose
+first vector is the actual projected tangent on the over-strand and second is the tangent on
+the under-strand, both oriented by their parametrizations.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Fig. 3)]
+[kauffman1987statemodels]. -/
+noncomputable def crossingSign (D : OrientedLinkDiagram n) (v : D.link.Crossing) : ℤ :=
+  (D.frame v).sign
+
+/-- **Crossing sign range for a regular projection.** Each crossing has sign $+1$ or $-1$.
+
+Source: derived here. -/
+theorem crossingSign_cases (D : OrientedLinkDiagram n) (v : D.link.Crossing) :
+    D.crossingSign v = 1 ∨ D.crossingSign v = -1 :=
+  (D.frame v).sign_cases
+
+private noncomputable def crossingFinset (D : OrientedLinkDiagram n) : Finset D.link.Crossing :=
+  @Finset.univ _ D.regular.finiteDouble.fintype
+
+private lemma card_crossingFinset (D : OrientedLinkDiagram n) :
+    (crossingFinset D).card = D.link.crossingCount D.regular := by
+  let _ := D.regular.finiteDouble.fintype
+  exact (Nat.card_eq_fintype_card (α := D.link.Crossing)).symm
+
+/-- **Positive crossing count.** Count the double points whose crossing sign is $+1$.
+
+Source: derived here. -/
+noncomputable def positiveCount (D : OrientedLinkDiagram n) : ℕ := by
+  classical
+  exact ((crossingFinset D).filter fun v => D.crossingSign v = 1).card
+
+/-- **Negative crossing count.** Count the double points whose crossing sign is $-1$.
+
+Source: derived here. -/
+noncomputable def negativeCount (D : OrientedLinkDiagram n) : ℕ := by
+  classical
+  exact ((crossingFinset D).filter fun v => D.crossingSign v = -1).card
+
+/-- **Writhe of an oriented link diagram.** Sum the crossing signs at the double points of its
+regular projection. This is a diagram quantity, not an ambient-isotopy invariant of links.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
+[kauffman1987statemodels]. -/
+noncomputable def writhe (D : OrientedLinkDiagram n) : ℤ :=
+  ∑ v ∈ crossingFinset D, D.crossingSign v
+
+/-- **Crossing signs partition the double points.** The number of positive crossings plus the
+number of negative crossings is the crossing count of the regular projection.
+
+Source: derived here. -/
+theorem positiveCount_add_negativeCount (D : OrientedLinkDiagram n) :
+    D.positiveCount + D.negativeCount = D.link.crossingCount D.regular := by
+  classical
+  have h (v : D.link.Crossing) : (¬ D.crossingSign v = 1) ↔ D.crossingSign v = -1 := by
+    rcases D.crossingSign_cases v with hp | hn
+    · simp [hp]
+    · simp [hn]
+  rw [positiveCount, negativeCount, ← card_crossingFinset]
+  simpa only [h] using
+    (Finset.card_filter_add_card_filter_not (s := crossingFinset D) (fun v => D.crossingSign v = 1))
+
+/-- **Writhe as a signed crossing count.** Writhe is the number of positive crossings minus
+the number of negative crossings, as an integer.
+
+Source: derived here. -/
+theorem writhe_eq_counts (D : OrientedLinkDiagram n) :
+    D.writhe = (D.positiveCount : ℤ) - (D.negativeCount : ℤ) := by
+  classical
+  let pos := fun v => D.crossingSign v = 1
+  have hn (v : D.link.Crossing) : ¬ pos v ↔ D.crossingSign v = -1 := by
+    change (¬ D.crossingSign v = 1) ↔ D.crossingSign v = -1
+    rcases D.crossingSign_cases v with hp | hn
+    · simp [hp]
+    · simp [hn]
+  have hpSum : (∑ v ∈ (crossingFinset D).filter pos, D.crossingSign v) = D.positiveCount := by
+    rw [positiveCount]
+    calc
+      _ = ∑ _v ∈ (crossingFinset D).filter pos, (1 : ℤ) :=
+        Finset.sum_congr rfl fun v hv => (Finset.mem_filter.mp hv).2
+      _ = _ := by simp [pos]
+  have hnSum : (∑ v ∈ (crossingFinset D).filter (fun v => ¬ pos v), D.crossingSign v) =
+      -(D.negativeCount : ℤ) := by
+    rw [negativeCount]
+    calc
+      _ = ∑ _v ∈ (crossingFinset D).filter (fun v => ¬ pos v), (-1 : ℤ) :=
+        Finset.sum_congr rfl fun v hv => (hn v).mp (Finset.mem_filter.mp hv).2
+      _ = _ := by simp [hn]
+  rw [writhe, ← Finset.sum_filter_add_sum_filter_not (s := crossingFinset D) pos,
+    hpSum, hnSum, sub_eq_add_neg]
+
+/-- **Crossingless link diagrams.** If a diagram has no projected double points, its positive
+and negative crossing counts and its writhe are all zero.
+
+Source: derived here. -/
+theorem counts_eq_zero_of_crossingless (D : OrientedLinkDiagram n)
+    (h : D.link.doublePointSet = ∅) : D.positiveCount = 0 ∧ D.negativeCount = 0 ∧ D.writhe = 0 := by
+  have hc := D.link.crossingCount_eq_zero_of_doublePointSet_eq_empty D.regular h
+  have hsum := D.positiveCount_add_negativeCount.trans hc
+  have hp : D.positiveCount = 0 := by omega
+  have hn : D.negativeCount = 0 := by omega
+  exact ⟨hp, hn, by simp [D.writhe_eq_counts, hp, hn]⟩
+
+end OrientedLinkDiagram
+
+/-- **Orientation of a dart diagram.** Mark each dart as outgoing or incoming. The marking
+changes across the paired ends of an edge and across the two ends of a strand at a crossing.
+Thus traversing the strand from an outgoing dart leads to an outgoing dart at the next crossing.
+Isolated components have no darts and do not affect signs. This adds orientation, not planarity.
+
+Source: derived here. -/
+structure DartOrientation (D : DartDiagram) where
+  /-- The darts pointing away from each crossing. -/
+  outgoing : D.Dart → Bool
+  /-- The two ends of an edge point in opposite senses. -/
+  oppositeAlongEdge : ∀ d, outgoing (D.pair d) = !(outgoing d)
+  /-- A strand has an incoming and an outgoing dart at a crossing. -/
+  oppositeAlongStrand : ∀ d, outgoing (D.opposite d) = !(outgoing d)
+
+namespace DartOrientation
+
+variable {D : DartDiagram}
+
+/-- **Dart crossing sign.** In the counterclockwise dart labelling, darts 0 and 1 lie on the
+first over and first under rays. The sign is positive when these two rays are both outgoing
+or both incoming, and negative otherwise.
+
+Source: derived here from
+[L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Fig. 3)]
+[kauffman1987statemodels]. -/
+@[expose] def crossingSign (O : DartOrientation D) (v : D.Vertex) : ℤ :=
+  if O.outgoing (v, 0) = O.outgoing (v, 1) then 1 else -1
+
+/-- **Agreement of dart and tangent signs.** If $X$ contains the outward tangents of darts 0
+and 1 and their determinant is positive, the dart sign equals the tangent sign obtained by
+negating each tangent whose dart is incoming.
+
+Source: derived here. -/
+theorem crossingSign_eq_frame_sign (O : DartOrientation D) (v : D.Vertex)
+    (X : CrossingFrame) (hX : 0 < crossingDet X.over X.under) :
+    O.crossingSign v = (if O.outgoing (v, 1) then
+      (if O.outgoing (v, 0) then X else X.reverseOver)
+      else (if O.outgoing (v, 0) then X else X.reverseOver).reverseUnder).sign := by
+  have h : X.sign = 1 := by simp [CrossingFrame.sign, hX]
+  cases ho : O.outgoing (v, 0) <;> cases hu : O.outgoing (v, 1) <;>
+    simp [crossingSign, ho, hu, h]
+
+/-- **Reverse an entire dart orientation.** Exchange incoming and outgoing at all darts. The
+underlying crossing and edge-pairing data do not change.
+
+Source: derived here. -/
+def reverse (O : DartOrientation D) : DartOrientation D where
+  outgoing d := !(O.outgoing d)
+  oppositeAlongEdge d := by rw [O.oppositeAlongEdge]
+  oppositeAlongStrand d := by rw [O.oppositeAlongStrand]
+
+/-- **Dart signs after reversing all orientations.** Exchanging incoming and outgoing at
+all darts preserves the sign at every crossing.
+
+Source: derived here. -/
+@[simp] theorem crossingSign_reverse (O : DartOrientation D) (v : D.Vertex) :
+    O.reverse.crossingSign v = O.crossingSign v := by
+  cases ho : O.outgoing (v, 0) <;> cases hu : O.outgoing (v, 1) <;>
+    simp [crossingSign, reverse, ho, hu]
+
+/-- **Writhe of an oriented dart diagram.** Sum the signs of the finitely many crossings.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
+[kauffman1987statemodels]. -/
+@[expose] def writhe (O : DartOrientation D) : ℤ :=
+  let := D.vertexFintype
+  ∑ v : D.Vertex, O.crossingSign v
+
+/-- **Dart writhe after reversing all orientations.** Reversing the orientation of all
+strands preserves the total writhe of the dart diagram.
+
+Source: derived here. -/
+@[simp] theorem writhe_reverse (O : DartOrientation D) : O.reverse.writhe = O.writhe := by
+  simp [writhe]
+
+/-- **Switch all crossings of a dart diagram.** Relabel each old dart $i$ by $i-1$ modulo
+four, transporting edge-pairing with the labels. This keeps the cyclic order and interchanges
+which strand is over. Crossings and isolated components are unchanged.
+
+Source: derived here from
+[L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Proposition 2.7)]
+[kauffman1987statemodels]. -/
+@[expose] def switchedDiagram (D : DartDiagram) : DartDiagram where
+  Vertex := D.Vertex
+  vertexFintype := D.vertexFintype
+  vertexDecidableEq := D.vertexDecidableEq
+  pair d := let e := D.pair (d.1, d.2 + 1); (e.1, e.2 - 1)
+  pair_involutive := by
+    rintro ⟨v, i⟩
+    simp only [sub_add_cancel, Prod.eta, D.pair_involutive, add_sub_cancel_right]
+  pair_ne_self := by
+    rintro ⟨v, i⟩ h
+    have he := congrArg (fun e : D.Dart => (e.1, e.2 + 1)) h
+    apply D.pair_ne_self (v, i + 1)
+    simpa only [sub_add_cancel, Prod.eta] using he
+  isolated := D.isolated
+
+/-- **Mirror of an oriented dart diagram.** Switch the over/under marking at each crossing;
+transport the strand orientations without reversing the oriented components.
+
+Source: derived here. -/
+@[expose] def switch (O : DartOrientation D) : DartOrientation (switchedDiagram D) where
+  outgoing d := O.outgoing (d.1, d.2 + 1)
+  oppositeAlongEdge := by
+    rintro ⟨v, i⟩
+    change O.outgoing ((D.pair (v, i + 1)).1, (D.pair (v, i + 1)).2 - 1 + 1) = _
+    simpa only [sub_add_cancel, Prod.eta] using O.oppositeAlongEdge (v, i + 1)
+  oppositeAlongStrand := by
+    rintro ⟨v, i⟩
+    rw [DartDiagram.opposite_eq]
+    change O.outgoing (v, i + 2 + 1) = !(O.outgoing (v, i + 1))
+    rw [add_right_comm]
+    simpa only [DartDiagram.opposite_eq] using O.oppositeAlongStrand (v, i + 1)
+
+/-- **Dart signs of the mirror.** Switching the over/under marking at each crossing negates
+its sign, without reversing the oriented components.
+
+Source: derived here. -/
+@[simp] theorem crossingSign_switch (O : DartOrientation D) (v : D.Vertex) :
+    O.switch.crossingSign v = -O.crossingSign v := by
+  have h : O.outgoing (v, 2) = !(O.outgoing (v, 0)) := by
+    simpa only [DartDiagram.opposite_eq, zero_add] using O.oppositeAlongStrand (v, 0)
+  unfold crossingSign
+  change (if O.outgoing (v, 1) = O.outgoing (v, 2) then (1 : ℤ) else -1) = _
+  rw [h]
+  cases O.outgoing (v, 0) <;> cases O.outgoing (v, 1) <;> decide
+
+/-- **Writhe of the mirror dart diagram.** Switching all crossings negates the writhe.
+
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399,
+proof of Proposition 2.7)][kauffman1987statemodels]. -/
+@[simp] theorem writhe_switch (O : DartOrientation D) : O.switch.writhe = -O.writhe := by
+  let _ := D.vertexFintype
+  change (∑ v : D.Vertex, O.switch.crossingSign v) = -∑ v : D.Vertex, O.crossingSign v
+  simp only [crossingSign_switch (D := D) O, Finset.sum_neg_distrib]
+
+end DartOrientation
+
+end MathlibExt.Topology.Knot
