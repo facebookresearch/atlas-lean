@@ -29,7 +29,7 @@ $$
 ## Depends on
 
 - [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): the matrix $J_N$ and its parameters
-- [Wigner's semicircle law](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/semicircle-law.md): the semicircle law $\sigma_{sc}$ on $[-2, 2]$
+- [Semicircle distribution](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/semicircle-law.md): the semicircle law $\sigma_{sc}$ on $[-2, 2]$
 - [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the potential $\Omega$ of the semicircle on $[-\sqrt{2}, \sqrt{2}]$, with $\Phi_\star(t) = \Omega(t/\sqrt{2}) + \tfrac{1}{2}\log 2$
 
 ## Proof depends on
