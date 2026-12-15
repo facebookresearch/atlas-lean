@@ -73,10 +73,7 @@ theorem lobachevsky_arg_inv (z : ℂ) :
 theorem lobachevsky_arg_conj (z : ℂ) :
     lobachevsky (Complex.arg (starRingEnd ℂ z)) =
       -lobachevsky (Complex.arg z) := by
-  rw [Complex.arg_conj]
-  split_ifs with h
-  · rw [h, lobachevsky_pi, neg_zero]
-  · rw [lobachevsky_neg]
+  rw [Complex.arg_conj, ← Complex.arg_inv, lobachevsky_arg_inv]
 
 /-- The signed Lobachevsky triangle function of three points `a, b, c` of `ℂ`: the sum of `Л` of the
 arguments of the three vertex ratios `(c - a)/(b - a)`, `(a - b)/(c - b)` and `(b - c)/(a - c)`
@@ -214,6 +211,19 @@ private theorem log_abs_two_mul_sin_arg_triangleShape {u v w : ℂ} (huv : v ≠
     (by positivity), Real.log_mul hpos1.ne' hpos2.ne']
   ring
 
+/-- If `g : ℝ → ℂ` has derivative `g'` at `t` and `(g t).im ≠ 0`, then `s ↦ Л(arg (g s))` has
+derivative `-log |2 sin (arg (g t))| * Im (g' / g t)` at `t`. -/
+private theorem hasDerivAt_lobachevsky_arg_of_hasDerivAt {g : ℝ → ℂ} {g' : ℂ} {t : ℝ}
+    (hg : HasDerivAt g g' t) (him : (g t).im ≠ 0) :
+    HasDerivAt (fun s => lobachevsky (Complex.arg (g s)))
+      ((-Real.log |2 * Real.sin (Complex.arg (g t))|) * (g' / g t).im) t := by
+  have hne : g t ≠ 0 := fun h => him (by rw [h, Complex.zero_im])
+  have hsin : Real.sin (Complex.arg (g t)) ≠ 0 := by
+    rw [Complex.sin_arg]
+    exact div_ne_zero him (norm_pos_iff.mpr hne).ne'
+  simpa only [Function.comp_def] using
+    (hasDerivAt_lobachevsky hsin).comp t (hasDerivAt_arg_of_hasDerivAt hg (Or.inr him))
+
 /-- The derivative of the signed Lobachevsky triangle function in its third vertex along a curve.
 Let `x : ℝ → ℂ` have derivative `v` at `t`, with `MathlibExt.Complex.signedArea2 p q (x t) ≠ 0`
 (`p`, `q` and `x t` not collinear). Then `s ↦ lobachevskyTriangle p q (x s)` has derivative
@@ -232,12 +242,6 @@ theorem hasDerivAt_lobachevskyTriangle {p q : ℂ} {x : ℝ → ℂ} {v : ℂ}
     signedArea2_cyclic p q (x t)
   have harea3 : signedArea2 (x t) p q = signedArea2 p q (x t) :=
     (signedArea2_cyclic (x t) p q).symm
-  have hn1 : triangleShape p q (x t) ≠ 0 :=
-    div_ne_zero (sub_ne_zero.mpr hxp) (sub_ne_zero.mpr hpq)
-  have hn2 : triangleShape q (x t) p ≠ 0 :=
-    div_ne_zero (sub_ne_zero.mpr hpq.symm) (sub_ne_zero.mpr hxq)
-  have hn3 : triangleShape (x t) p q ≠ 0 :=
-    div_ne_zero (sub_ne_zero.mpr hxq.symm) (sub_ne_zero.mpr hxp.symm)
   have him1 : (triangleShape p q (x t)).im ≠ 0 := by
     rw [im_triangleShape]
     exact div_ne_zero harea (Complex.normSq_pos.mpr (sub_ne_zero.mpr hpq)).ne'
@@ -258,9 +262,9 @@ theorem hasDerivAt_lobachevskyTriangle {p q : ℂ} {x : ℝ → ℂ} {v : ℂ}
       ((-v * (p - x t) - (q - x t) * -v) / (p - x t) ^ 2) t := by
     simpa only [triangleShape] using
       (hx.const_sub q).fun_div (hx.const_sub p) (sub_ne_zero.mpr hxp.symm)
-  have hα1 := hasDerivAt_arg_of_hasDerivAt hg1 (Or.inr him1)
-  have hα2 := hasDerivAt_arg_of_hasDerivAt hg2 (Or.inr him2)
-  have hα3 := hasDerivAt_arg_of_hasDerivAt hg3 (Or.inr him3)
+  have hd1 := hasDerivAt_lobachevsky_arg_of_hasDerivAt hg1 him1
+  have hd2 := hasDerivAt_lobachevsky_arg_of_hasDerivAt hg2 him2
+  have hd3 := hasDerivAt_lobachevsky_arg_of_hasDerivAt hg3 him3
   have e1 : (v / (q - p)) / triangleShape p q (x t) = v / (x t - p) := by
     rw [triangleShape]
     field_simp
@@ -275,38 +279,9 @@ theorem hasDerivAt_lobachevskyTriangle {p q : ℂ} {x : ℝ → ℂ} {v : ℂ}
     rw [triangleShape]
     field_simp
     ring
-  rw [e1] at hα1
-  rw [e2] at hα2
-  rw [e3] at hα3
-  have hsin1 : Real.sin (Complex.arg (triangleShape p q (x t))) ≠ 0 := by
-    rw [Complex.sin_arg]
-    exact div_ne_zero him1 (norm_pos_iff.mpr hn1).ne'
-  have hsin2 : Real.sin (Complex.arg (triangleShape q (x t) p)) ≠ 0 := by
-    rw [Complex.sin_arg]
-    exact div_ne_zero him2 (norm_pos_iff.mpr hn2).ne'
-  have hsin3 : Real.sin (Complex.arg (triangleShape (x t) p q)) ≠ 0 := by
-    rw [Complex.sin_arg]
-    exact div_ne_zero him3 (norm_pos_iff.mpr hn3).ne'
-  have hd1 : HasDerivAt
-      (fun s => lobachevsky (Complex.arg (triangleShape p q (x s))))
-      ((-Real.log |2 * Real.sin (Complex.arg (triangleShape p q (x t)))|) *
-        (v / (x t - p)).im) t := by
-    simpa only [Function.comp_def] using
-      (hasDerivAt_lobachevsky hsin1).comp t hα1
-  have hd2 : HasDerivAt
-      (fun s => lobachevsky (Complex.arg (triangleShape q (x s) p)))
-      ((-Real.log |2 * Real.sin (Complex.arg (triangleShape q (x t) p))|) *
-        (-(v / (x t - q)).im)) t := by
-    have h := (hasDerivAt_lobachevsky hsin2).comp t hα2
-    rw [Complex.neg_im] at h
-    simpa only [Function.comp_def] using h
-  have hd3 : HasDerivAt
-      (fun s => lobachevsky (Complex.arg (triangleShape (x s) p q)))
-      ((-Real.log |2 * Real.sin (Complex.arg (triangleShape (x t) p q))|) *
-        (-(v / (x t - p)).im + (v / (x t - q)).im)) t := by
-    have h := (hasDerivAt_lobachevsky hsin3).comp t hα3
-    rw [Complex.add_im, Complex.neg_im] at h
-    simpa only [Function.comp_def] using h
+  rw [e1] at hd1
+  rw [e2, Complex.neg_im] at hd2
+  rw [e3, Complex.add_im, Complex.neg_im] at hd3
   have hlog1 := log_abs_two_mul_sin_arg_triangleShape hpq hxp harea
   have hlog2 : Real.log |2 * Real.sin (Complex.arg
       (triangleShape q (x t) p))| =

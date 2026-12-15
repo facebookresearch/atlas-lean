@@ -494,76 +494,39 @@ lemma triangularOuterInner_subcritical_decay_of_threshold
           (Nat.one_le_iff_ne_zero.mpr hn0) q beta0 x hq (hinterval x hx)
     refine hnorm.congr_of_eventuallyEq ?_
     filter_upwards [Ioi_mem_nhds (hinterval x hx)] with z hz
-    have hz0 : 0 < z := hz
-    simp [f, triangularThresholdTheta, not_le.mpr hz0]
+    exact triangularThresholdTheta_of_pos n q beta0 z hz
   have hfnn : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      0 <= f n x := by
-    intro n x hx
-    rw [show f n x = triangularNormalizedTheta q beta0 n x by
-      simp [f, triangularThresholdTheta, not_le.mpr (hinterval x hx)]]
-    exact triangularNormalizedTheta_nonneg n q beta0 x hq (hinterval x hx)
+      0 <= f n x := fun n x _ =>
+    triangularThresholdTheta_nonneg n q beta0 x hq
   have hfM : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      f n x <= M := by
-    intro n x hx
-    rw [show f n x = triangularNormalizedTheta q beta0 n x by
-      simp [f, triangularThresholdTheta, not_le.mpr (hinterval x hx)]]
-    exact triangularNormalizedTheta_le_invConstant n q beta0 x hq
-      (hinterval x hx)
+      f n x <= M := fun n x _ =>
+    triangularThresholdTheta_le_invConstant n q beta0 x hq
   have hfmono : ∀ k : Nat, ∀ ⦃y x⦄,
       y ∈ Set.Icc (beta - 2 * delta) beta →
       x ∈ Set.Icc (beta - 2 * delta) beta → y <= x →
-      f k y <= f k x := by
-    intro k y x hy hx hyx
-    rw [show f k y = triangularNormalizedTheta q beta0 k y by
-      simp [f, triangularThresholdTheta, not_le.mpr (hinterval y hy)]]
-    rw [show f k x = triangularNormalizedTheta q beta0 k x by
-      simp [f, triangularThresholdTheta, not_le.mpr (hinterval x hx)]]
-    exact triangularNormalizedTheta_mono_beta k q beta0 y x hq
-      (hinterval y hy) hyx
+      f k y <= f k x := fun k y x _ _ hyx =>
+    triangularThresholdTheta_mono_beta k q beta0 y x hq hyx
   have hSpos : ∀ n : Nat, 1 <= n →
       ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-        0 < IntegrationSubcritical.Sig f n x := by
-    intro n hn x hx
-    rw [show IntegrationSubcritical.Sig f n x =
-        IntegrationSubcritical.Sig (triangularNormalizedTheta q beta0) n x by
-      simpa [f] using triangularThresholdSig_of_pos n q beta0 x
-        (hinterval x hx)]
-    exact triangularNormalizedSig_pos n hn q beta0 x hq (hinterval x hx)
+        0 < IntegrationSubcritical.Sig f n x := fun n hn x _ =>
+    triangularThresholdSig_pos n hn q beta0 x hq
   have hdiff : ∀ n : Nat, 1 <= n →
       ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
         ((n : Real) / IntegrationSubcritical.Sig f n x) * f n x <=
           f' n x := by
     intro n hn x hx
-    rw [show IntegrationSubcritical.Sig f n x =
-        IntegrationSubcritical.Sig (triangularNormalizedTheta q beta0) n x by
-      simpa [f] using triangularThresholdSig_of_pos n q beta0 x
-        (hinterval x hx)]
-    rw [show f n x = triangularNormalizedTheta q beta0 n x by
-      simp [f, triangularThresholdTheta, not_le.mpr (hinterval x hx)]]
+    dsimp only [f]
+    rw [triangularThresholdSig_of_pos n q beta0 x (hinterval x hx),
+      triangularThresholdTheta_of_pos n q beta0 x (hinterval x hx)]
     exact triangularNormalizedTheta_differential n hn q x beta0 hq
       (hinterval x hx) (hx.2.trans hbeta0)
-  have hbetapos : 0 < beta := hleft.trans (by linarith [hdelta])
   have hSbeta : ∀ n : Nat, 2 <= n →
-      0 < IntegrationSubcritical.Sig f n beta := by
-    intro n hn
-    rw [show IntegrationSubcritical.Sig f n beta =
-        IntegrationSubcritical.Sig
-          (triangularNormalizedTheta q beta0) n beta by
-      simpa [f] using triangularThresholdSig_of_pos n q beta0 beta hbetapos]
-    exact triangularNormalizedSig_pos n (by omega) q beta0 beta hq hbetapos
+      0 < IntegrationSubcritical.Sig f n beta := fun n hn =>
+    triangularThresholdSig_pos n (by omega) q beta0 beta hq
   have hlinear : ∀ n : Nat,
-      IntegrationSubcritical.Sig f n beta <= C * (n : Real) := by
-    intro n
-    unfold IntegrationSubcritical.Sig
-    calc
-      ∑ k ∈ Finset.range n, f k beta <=
-          ∑ _k ∈ Finset.range n, C := by
-        apply Finset.sum_le_sum
-        intro k hk
-        exact (hfM k beta ⟨by linarith [hdelta], le_rfl⟩).trans hMC
-      _ = C * (n : Real) := by
-        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        ring
+      IntegrationSubcritical.Sig f n beta <= C * (n : Real) := fun n =>
+    (triangularThresholdSig_le_linear n q beta0 beta hq).trans
+      (mul_le_mul_of_nonneg_right hMC (Nat.cast_nonneg n))
   have hbdd := BetaThresholdBound.btb_bddAbove_ratio_of_linear
     (fun n => IntegrationSubcritical.Sig f n beta) C hC hSbeta hlinear
   have hbddSet : BddBelow (BetaThresholdBound.thresholdSet
@@ -576,11 +539,12 @@ lemma triangularOuterInner_subcritical_decay_of_threshold
   refine ⟨Q, hQ, ?_⟩
   intro n hn
   have hnDecay := hdecay n hn
-  have hbeta2 : ¬ beta <= delta * 2 := by linarith [hleft]
+  dsimp only [f] at hnDecay
+  rw [triangularThresholdTheta_of_pos n q beta0 (beta - 2 * delta) hleft] at hnDecay
   have hdiv : triangularOuterInnerTheta q (beta - 2 * delta) n / c <=
       Real.exp (-(((n : Real) / Q) * delta)) / c := by
-    simpa [f, M, c, triangularThresholdTheta, triangularNormalizedTheta,
-      hbeta2, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hnDecay
+    simpa [M, c, triangularNormalizedTheta,
+      div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hnDecay
   exact (div_le_div_iff_of_pos_right hc).mp hdiv
 
 /-- If `δ > 0` and the threshold set is empty, then `β₁ = sInf ∅ = 0`, so the hypotheses
