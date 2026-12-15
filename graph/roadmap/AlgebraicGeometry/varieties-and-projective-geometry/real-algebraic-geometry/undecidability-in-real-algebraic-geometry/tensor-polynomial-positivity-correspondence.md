@@ -2,7 +2,7 @@
 
 Let $m\ge1$ and $n\ge0$ be integers, let $T\in(\mathbb R^m)^{\otimes(n+1)}$, and let $p_T$ be its [associated polynomial](tensor-associated-polynomial.md) in the disjoint blocks $\mathbf x^{[0]},\ldots,\mathbf x^{[n]}$ of $m$ real variables.
 
-(a) The map $(\mathbb R^m)^{\otimes(n+1)}\to\mathbb R[\mathbf x^{[0]},\ldots,\mathbf x^{[n]}]$, $T\mapsto p_T$, is $\mathbb R$-linear and injective.
+(a) The map $(\mathbb R^m)^{\otimes(n+1)}\to\mathbb R[\mathbf x^{[0]},\ldots,\mathbf x^{[n]}]$, $T\mapsto p_T$, is $\mathbb R$-[linear](../../../../Algebra/modules/linear-map.md) and injective.
 
 (b) The following conditions are equivalent:
 
@@ -14,6 +14,7 @@ Both parts include $T=0$ and $n=0$.
 
 ## Depends on
 
+- [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Polynomial associated with a tensor](tensor-associated-polynomial.md)
 - [Finite sums of squares](../../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md)
 

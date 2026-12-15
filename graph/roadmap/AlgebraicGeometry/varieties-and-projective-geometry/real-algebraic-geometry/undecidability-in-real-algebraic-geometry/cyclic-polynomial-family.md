@@ -9,6 +9,14 @@ $$
 
 Zero and constant local polynomials are allowed. The case $n=0$ is included: there is one variable block and $p_0=\sum_{\alpha=1}^{D}p_{\alpha,\alpha}(\mathbf x^{[0]})$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G. De las Cuevas, A. Klingler and T. Netzer, "Polynomial decompositions with invariance and positivity inspired by tensors", *Linear Algebra and its Applications* 698 (2024), 537–588, doi:[10.1016/j.laa.2024.05.025](https://doi.org/10.1016/j.laa.2024.05.025); numbering of [arXiv:2109.06680v2](https://arxiv.org/abs/2109.06680v2), Section 6, p. 37, Equation (11) and Problem 50.

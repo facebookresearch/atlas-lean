@@ -29,6 +29,10 @@ The source notes that the bounded version of these questions, with $n$ fixed, is
 - [Entrywise nonnegativity of cyclic tensors for all sizes is undecidable](cyclic-tensor-positivity-for-all-sizes-undecidable.md)
 - [Tensor entrywise nonnegativity corresponds to polynomial positivity](tensor-polynomial-positivity-correspondence.md)
 
+## Expansion
+
+- Prove that with $p_{\alpha,\beta} = \sum_j (T_{\alpha,\beta})_j x_j^2$, the cyclic polynomial $p_n$ is the polynomial associated with the cyclic tensor $T_n$ (De las Cuevas, Klingler, and Netzer 2024, Section 6, Theorem 52).
+
 ## Sources
 
 - G. De las Cuevas, A. Klingler and T. Netzer, "Polynomial decompositions with invariance and positivity inspired by tensors", *Linear Algebra and its Applications* 698:537–588, 2024, doi:[10.1016/j.laa.2024.05.025](https://doi.org/10.1016/j.laa.2024.05.025); read as arXiv:2109.06680v2 ([arXiv](https://arxiv.org/abs/2109.06680v2)), whose numbering is used: Problem 50, Theorem 51 with its proof and Theorem 52, in the section on an undecidable problem regarding unconstrained decompositions.
