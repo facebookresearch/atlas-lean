@@ -16,6 +16,7 @@ public import MathlibExt.Algebra.Homology.LinearHomCochainCrossEvaluation
 public import MathlibExt.Algebra.Homology.LinearHomCochainHomologyComparisonModuleCat
 public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
 public import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
+public import MathlibExt.Algebra.Homology.LinearYonedaCochainPairingNaturality
 import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Algebra.Field.Rat
 import Mathlib.Tactic.NormNum
@@ -527,6 +528,161 @@ example : ((((linearYonedaCochainGradedPairing ℤ (ModuleCat.{0} ℤ)
       (((K1.homologyπ 1).hom x1) ⊗ₜ[ℤ] ((K2.homologyπ 3).hom y2))) = 9 := by
   simpa only [HomologicalComplex.homologyMap_id, Category.comp_id] using
     tensorEvaluation_single_factor.trans tensorEvaluation_single_eval
+
+/-!
+## Two nonidentity input maps in the Yoneda square
+
+The same degree-(1,3) representatives are transported by twice the identity
+and three times the identity. Both routes evaluate to54 on the original pure
+tensor. Omitting the first transport gives27; omitting the second gives18.
+These computations use the actual diagonal and cochain maps, independently
+of the naturality equality. The preceding odd-sign and order controls and
+the following one-sided rational homotopy retain their original values.
+-/
+
+/- Author of the two-input importing client: @toskua and Codex. -/
+
+private abbrev twoInputMap₁ (a : ℤ) : K1 ⟶ K1 := a • 𝟙 K1
+private abbrev twoInputMap₂ (b : ℤ) : K2 ⟶ K2 := b • 𝟙 K2
+private abbrev twoInputMap₃ (a b : ℤ) : tensorObj K1 K2 ⟶ tensorObj K1 K2 :=
+  tensorHom (twoInputMap₁ a) (twoInputMap₂ b)
+
+private abbrev twoInputPair :=
+  (linearYonedaCochainGradedPairing ℤ (ModuleCat.{0} ℤ)
+    (𝟙 (tensorObj K1 K2)) muZ).pair 1 3
+
+private abbrev twoInputLeft (a b : ℤ) :=
+  twoInputPair ≫ ((LHFℤ Z1).map (twoInputMap₃ a b).op).f (1 + 3)
+
+private abbrev twoInputRight (a b : ℤ) :=
+  (((LHFℤ Z1).map (twoInputMap₁ a).op).f 1 ⊗ₘ
+    ((LHFℤ Z1).map (twoInputMap₂ b).op).f 3) ≫ twoInputPair
+
+private abbrev twoInputCochainPoint : D1.X 1 ⊗ D2.X 3 := phi1 ⊗ₜ[ℤ] psi2
+private abbrev twoInputChainTensor : K1.X 1 ⊗ K2.X 3 :=
+  (K1.iCycles 1).hom x1 ⊗ₜ[ℤ] (K2.iCycles 3).hom y2
+private abbrev twoInputChainPoint : (tensorObj K1 K2).X (1 + 3) :=
+  (ιTensorObj K1 K2 1 3 (1 + 3) rfl).hom twoInputChainTensor
+
+private lemma twoInputMap₁_eval (a : ℤ) :
+    ((twoInputMap₁ a).f 1 ≫ phi1).hom ((K1.iCycles 1).hom x1) = a * 3 := by
+  rw [twoInputMap₁, HomologicalComplex.smul_f_apply, HomologicalComplex.id_f,
+    ModuleCat.comp_apply]
+  change phi1.hom (a • (K1.iCycles 1).hom x1) = a * 3
+  simp only [map_smul, phi1_x1, smul_eq_mul]
+
+private lemma twoInputMap₂_eval (b : ℤ) :
+    ((twoInputMap₂ b).f 3 ≫ psi2).hom ((K2.iCycles 3).hom y2) = b * 3 := by
+  rw [twoInputMap₂, HomologicalComplex.smul_f_apply, HomologicalComplex.id_f,
+    ModuleCat.comp_apply]
+  change psi2.hom (b • (K2.iCycles 3).hom y2) = b * 3
+  simp only [map_smul, psi2_y2, smul_eq_mul]
+
+private lemma twoInputDesc_eval (phi : K1.X 1 ⟶ Z1) (psi : K2.X 3 ⟶ Z1) :
+    (linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3 phi psi).hom
+        twoInputChainPoint =
+      phi.hom ((K1.iCycles 1).hom x1) * psi.hom ((K2.iCycles 3).hom y2) := by
+  have h := ConcreteCategory.congr_hom
+    (ιTensorObj_comp_linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3 phi psi)
+    twoInputChainTensor
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul] at h
+  refine h.trans ?_
+  change TensorProduct.lid ℤ ℤ
+      (phi.hom ((K1.iCycles 1).hom x1) ⊗ₜ[ℤ]
+        psi.hom ((K2.iCycles 3).hom y2)) = _
+  simp only [TensorProduct.lid_tmul, smul_eq_mul]
+
+private lemma twoInputRight_eval (a b : ℤ) :
+    ((twoInputRight a b).hom twoInputCochainPoint).hom twoInputChainPoint =
+      (a * 3) * (b * 3) := by
+  change (((((LHFℤ Z1).map (twoInputMap₁ a).op).f 1 ⊗ₘ
+      ((LHFℤ Z1).map (twoInputMap₂ b).op).f 3) ≫ twoInputPair).hom
+    (phi1 ⊗ₜ[ℤ] psi2)).hom twoInputChainPoint = _
+  rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    twoInputPair, linearYonedaCochainGradedPairing_pair, linearYonedaCochainPair_tmul,
+    HomologicalComplex.id_f, Category.id_comp]
+  change (linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3
+      ((twoInputMap₁ a).f 1 ≫ phi1) ((twoInputMap₂ b).f 3 ≫ psi2)).hom
+    twoInputChainPoint = _
+  rw [twoInputDesc_eval, twoInputMap₁_eval, twoInputMap₂_eval]
+
+private lemma twoInputLeft_eval (a b : ℤ) :
+    ((twoInputLeft a b).hom twoInputCochainPoint).hom twoInputChainPoint =
+      (a * 3) * (b * 3) := by
+  change ((((LHFℤ Z1).map (twoInputMap₃ a b).op).f (1 + 3)).hom
+    (twoInputPair.hom (phi1 ⊗ₜ[ℤ] psi2))).hom twoInputChainPoint = _
+  rw [twoInputPair, linearYonedaCochainGradedPairing_pair, linearYonedaCochainPair_tmul,
+    HomologicalComplex.id_f, Category.id_comp]
+  change ((twoInputMap₃ a b).f (1 + 3) ≫
+      linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3 phi1 psi2).hom
+    twoInputChainPoint = _
+  have h : ιTensorObj K1 K2 1 3 (1 + 3) rfl ≫
+        ((twoInputMap₃ a b).f (1 + 3) ≫
+          linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3 phi1 psi2) =
+      (((twoInputMap₁ a).f 1 ≫ phi1) ⊗ₘ
+        ((twoInputMap₂ b).f 3 ≫ psi2)) ≫ muZ := by
+    rw [← Category.assoc, ι_mapBifunctorMap]
+    simp only [Category.assoc]
+    change ((twoInputMap₁ a).f 1 ▷ K2.X 3) ≫
+        (K1.X 1 ◁ (twoInputMap₂ b).f 3) ≫
+        ιTensorObj K1 K2 1 3 (1 + 3) rfl ≫
+        linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3 phi1 psi2 = _
+    rw [ιTensorObj_comp_linearYonedaPairingDesc,
+      ← MonoidalCategory.tensorHom_def_assoc,
+      MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+  have he : ((twoInputMap₃ a b).f (1 + 3) ≫
+        linearYonedaPairingDesc (ModuleCat.{0} ℤ) muZ 1 3 phi1 psi2).hom
+        twoInputChainPoint =
+      muZ.hom (((twoInputMap₁ a).f 1 ≫ phi1).hom ((K1.iCycles 1).hom x1) ⊗ₜ[ℤ]
+        ((twoInputMap₂ b).f 3 ≫ psi2).hom ((K2.iCycles 3).hom y2)) := by
+    simpa only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul]
+      using ConcreteCategory.congr_hom h twoInputChainTensor
+  refine he.trans ?_
+  rw [twoInputMap₁_eval, twoInputMap₂_eval]
+  change TensorProduct.lid ℤ ℤ ((a * 3) ⊗ₜ[ℤ] (b * 3)) = _
+  simp only [TensorProduct.lid_tmul, smul_eq_mul]
+
+/-- Both nonidentity input maps participate in the actual cochain square. -/
+example : twoInputLeft 2 3 = twoInputRight 2 3 := by
+  exact linearYonedaCochainGradedPairing_naturality ℤ (ModuleCat.{0} ℤ)
+    (𝟙 (tensorObj K1 K2)) (𝟙 (tensorObj K1 K2))
+    (twoInputMap₁ 2) (twoInputMap₂ 3) (twoInputMap₃ 2 3)
+    (by simp only [Category.comp_id, Category.id_comp]) muZ 1 3
+
+/-- The output-precomposition route independently reads54. -/
+example : ((twoInputLeft 2 3).hom twoInputCochainPoint).hom twoInputChainPoint = 54 := by
+  simpa using twoInputLeft_eval 2 3
+
+/-- The two input-precomposition route independently reads54. -/
+example : ((twoInputRight 2 3).hom twoInputCochainPoint).hom twoInputChainPoint = 54 := by
+  simpa using twoInputRight_eval 2 3
+
+/-- Omitting the first transport gives27, which differs from54. -/
+example : ((twoInputRight 1 3).hom twoInputCochainPoint).hom twoInputChainPoint = 27 ∧
+    ((twoInputRight 1 3).hom twoInputCochainPoint).hom twoInputChainPoint ≠ 54 := by
+  have h : ((twoInputRight 1 3).hom twoInputCochainPoint).hom twoInputChainPoint = 27 := by
+    simpa using twoInputRight_eval 1 3
+  exact ⟨h, by rw [h]; norm_num⟩
+
+/-- Omitting the second transport gives18, which differs from54. -/
+example : ((twoInputRight 2 1).hom twoInputCochainPoint).hom twoInputChainPoint = 18 ∧
+    ((twoInputRight 2 1).hom twoInputCochainPoint).hom twoInputChainPoint ≠ 54 := by
+  have h : ((twoInputRight 2 1).hom twoInputCochainPoint).hom twoInputChainPoint = 18 := by
+    simpa using twoInputRight_eval 2 1
+  exact ⟨h, by rw [h]; norm_num⟩
+
+/-- The cochain input is an actual nonzero pure tensor. -/
+example : twoInputCochainPoint ≠ 0 := by
+  intro h
+  have e := twoInputRight_eval 2 3
+  simp [h] at e
+
+/-- The included pure tensor of chain cycles is also nonzero. -/
+example : twoInputChainPoint ≠ 0 := by
+  intro h
+  have e := twoInputRight_eval 2 3
+  simp [h] at e
 
 /-!
 ## Evaluation through a genuinely one-sided homotopy

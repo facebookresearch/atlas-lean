@@ -993,8 +993,10 @@ public theorem allNodes_keyTree {κ : Type u} {ν : Type v} {p : κ → Prop}
   | node left key value priority right ihLeft ihRight =>
     exact and_congr ihLeft (and_congr Iff.rfl ihRight)
 
-/-- `AllNodes` of a predicate on priorities is `BinarySearchTree.All` of that
-predicate on the priority tree. -/
+/-- **A predicate on priorities holds at every treap node exactly when it holds on the priority
+tree.**
+For every predicate $P$ on natural numbers and every treap tree $t$, $P(p)$ holds for the priority
+$p$ of every node of $t$ if and only if $P$ holds at every key of the priority tree of $t$. -/
 public theorem allNodes_priorityTree {κ : Type u} {ν : Type v} {p : Nat → Prop}
     {tree : Tree κ ν} :
     AllNodes (fun _ _ priority => p priority) tree ↔

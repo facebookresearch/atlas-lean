@@ -2,8 +2,6 @@
 
 This is the statement that for every real $0<\delta<1/2$, the asymptotic binary code rate satisfies $R(\delta)<R_2(\delta)$. Equivalently, for each such $\delta$ there exists $e>0$ with $R(\delta)\le R_2(\delta)-e$. The comparison uses the second, not the first, MRRW objective. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, as Theorem 1.1, $R_2(\delta)\le\kappa_{\rm bin}(\delta)<M_2(\delta)$ (p. 30; version of 6 August 2026), where the second MRRW bound is written $M_2$ and the rate $R_2$; the two forms stated here are claimed statements of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), `binaryRate_lt_mrrw` and `exists_binaryRate_mrrw_improvement`. The source is a preprint; no published version is listed.
 
-Coregliano, Jeronimo and Jones describe determining the best asymptotic rate $R_2(\delta)$ of binary codes as "a longstanding open problem in coding theory" and state, of the Gilbert–Varshamov and McEliece–Rodemich–Rumsey–Welch bounds, "To date these results remain the best known lower and upper bounds on $R_2(\delta)$" (ITCS 2022, abstract).
-
 ## Depends on
 
 - [Asymptotic binary code rate and the classical first bound](asymptotic-binary-code-rate.md)

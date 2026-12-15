@@ -181,7 +181,12 @@ theorem finite_syntacticMonoid_union (L K : Language Symbol)
     {p | p.1 ∈ syntacticAccept L ∨ p.2 ∈ syntacticAccept K}
     ((recognizes_syntacticMorphism L).union (recognizes_syntacticMorphism K))
 
-/-- If both operand syntactic monoids are finite, the difference's syntactic monoid is finite. -/
+/-- **Difference preserves finiteness of the syntactic monoid.**
+Words over an alphabet $\Sigma$ form the free monoid under concatenation, and a language is a set of
+words. Two words $u, v$ are syntactically equivalent for a language $L$ when $xuy \in L \iff xvy \in
+L$ for all words $x, y$; this is a congruence, the syntactic congruence of $L$, and the quotient is
+the syntactic monoid of $L$. If the syntactic monoids of languages $L$ and $K$ are finite, then the
+syntactic monoid of $L \setminus K$ is finite. -/
 theorem finite_syntacticMonoid_diff (L K : Language Symbol)
     [Finite (SyntacticMonoid L)] [Finite (SyntacticMonoid K)] :
     Finite (SyntacticMonoid (L - K)) :=

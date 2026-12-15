@@ -54,13 +54,19 @@ namespace Cslib.Algorithms.Lean.AvlTree
 
 variable {α : Type u}
 
-/-- The number of keys, ignoring height caches. -/
+/-- **Number of keys of an AVL tree.**
+For a binary tree with cached heights (each node stores a natural number, its cached height, besides
+its left subtree, key and right subtree), the size of $t$ is the number of nodes of the binary tree
+obtained from $t$ by erasing its cached heights, that is, the number of nodes (keys) of $t$. The
+cached height values play no role. -/
 public def size (t : Tree α) : Nat := (toBinaryTree t).numNodes
 
 /-- The empty tree has no keys. -/
 @[simp] public theorem size_empty : size (.empty : Tree α) = 0 := rfl
 
-/-- Node count is independent of the cached height. -/
+/-- **Size node.**
+For every cached height $h$, the number of keys of the AVL node with cache $h$, left subtree $l$,
+key $x$ and right subtree $r$ is $\mathrm{size}(l) + \mathrm{size}(r) + 1$. -/
 @[simp] public theorem size_node (h : Nat) (l : Tree α) (x : α) (r : Tree α) :
     size (.node h l x r) = size l + size r + 1 := rfl
 
@@ -275,7 +281,15 @@ public def deleteT [LinearOrder α] (x : α) (t : Tree α) : TimeM Nat (Tree α)
             simp [balanceT, balance, mkNodeT, hl, hr, hs]
     · simp [balanceT, balance, mkNodeT, hl, hr]
 
-/-- Every local rebalancing run costs at most five units, including double rotations. -/
+/-- **AVL rebalancing costs at most five units.**
+For all binary trees $l$, $r$ with cached heights and every key $x$, with no balance, cache or order
+hypothesis, the cost of counted rebalancing of $l$, $x$, $r$ is at most $5$.
+
+In this operation-count model one unit is charged for each visit to a nonempty node in a recursive
+traversal, each executed key comparison ($<$), each inspection of a nonempty heavy child or inner
+grandchild during rebalancing, and each node rebuild; reading and comparing cached heights,
+arithmetic on them, pattern matching, recursive calls themselves and returning existing subtrees
+cost nothing. The count is not CPU time or Turing-machine time. -/
 public theorem time_balanceT_le (l : Tree α) (x : α) (r : Tree α) :
     (balanceT l x r).time ≤ 5 := by
   by_cases hl : height r + 1 < height l
@@ -447,7 +461,25 @@ public theorem time_containsT_le_log2 [LinearOrder α] (x : α) {t : Tree α}
   have := height_le_log2 hc hb
   omega
 
-/-- A counted insertion uses at most `16 * (log₂ (size + 1) + 1)` operations. -/
+/-- **Logarithmic operation count for AVL insertion.**
+Let the keys be linearly ordered and let $t$ be a binary tree with cached heights (each node stores
+a natural number, its cached height, besides its left subtree, key and right subtree). Write $h(t)$
+for the height cached at the root of $t$, with $h$ of the empty tree equal to $0$. Suppose its
+cached heights are correct (every node stores $\max(h(\ell), h(r)) + 1$ for its subtrees $\ell$ and
+$r$, recursively) and it is balanced (at every node the cached heights of the two subtrees differ by
+at most one), and let $n$ be the number of keys of $t$. Then for every key $x$ the cost of counted
+insertion of $x$ into $t$ is at most
+
+$$16 \left( \lfloor \log_2 (n + 1) \rfloor + 1 \right),$$
+
+where $\lfloor \log_2 \cdot \rfloor$ is the natural-number base-2 logarithm rounded down. No order
+hypothesis is needed.
+
+In this operation-count model one unit is charged for each visit to a nonempty node in a recursive
+traversal, each executed key comparison ($<$), each inspection of a nonempty heavy child or inner
+grandchild during rebalancing, and each node rebuild; reading and comparing cached heights,
+arithmetic on them, pattern matching, recursive calls themselves and returning existing subtrees
+cost nothing. The count is not CPU time or Turing-machine time. -/
 public theorem time_insertT_le_log2 [LinearOrder α] (x : α) {t : Tree α}
     (hc : CacheCorrect t) (hb : Balanced t) :
     (insertT x t).time ≤ 16 * (Nat.log2 (size t + 1) + 1) := by

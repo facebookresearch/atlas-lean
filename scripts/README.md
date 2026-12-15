@@ -39,7 +39,8 @@ takes longer than the collision check. Every check runs and every failure is rep
 `ATLAS_CHECK_FAIL_FAST=1`, which CI sets for merge groups: `scripts/check.sh` then stops at the first failing check.
 
 With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the tool test suites at its end, whose tests read
-only scripts, workflows and the pins. CI sets it only on a pull request whose every changed path is graph data,
+only scripts, workflows, the pins and AutoformBot's tree, `autoform/`, which `scripts/graph` imports. CI sets it only on
+a pull request whose every changed path is graph data,
 documentation or a Lean file of the nine libraries (`ci_scope.py`, at the root); every other run, merge groups and pushes
 included, runs them. The compiled audit runs its batches in parallel, as many as the available memory holds at 6 GiB
 each; on a shared machine, `ATLAS_AUDIT_WORKERS=N` sets the count (`1` runs them one after another). Preflight also
@@ -122,7 +123,8 @@ refused, 3 when there is no conflict and 4 when a check failed; see `scripts/lan
 
 For the pull-request pipeline health report (where pull requests wait, why throughput moved, the merge queue, review
 and queueing capacity, the ready tasks' runway and CI), see [`pipeline_health.md`](metrics/pipeline_health.md):
-`pipeline_health.py`, with `pipeline_health_html.py`, reads GitHub and the published task lists, or replays a saved
+`pipeline_health.py`, with `pipeline_health_html.py`, reads GitHub and the checkout's task snapshot (`work/`; a
+published copy of the task lists only with `--site`), or replays a saved
 snapshot offline; its tests need no network.
 
 For the regular quality review, which scores a sample of public statements on faithfulness, tactics, Mathlib

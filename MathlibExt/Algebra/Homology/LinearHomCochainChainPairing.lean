@@ -79,8 +79,17 @@ public lemma ιTensorObj_comp_linearHomCochainChainPairDesc
           subst j
           exact (φ ⊗ₘ 𝟙 _) ≫ ρ q
       else 0 := by
-  exact ιTensorObj_comp_linearYonedaPairingDescOfEq
-    (ModuleCat.{u} R) (ρ q) p q (p + q) i j rfl hij φ (𝟙 (K₂.X q))
+  classical
+  by_cases hi : i = p
+  · subst i
+    have hj : j = q := Nat.add_left_cancel hij
+    subst j
+    simpa only [linearHomCochainChainPairDesc, linearYonedaPairingDesc, dite_eq_left] using!
+      (ιTensorObj_comp_linearYonedaPairingDescOfEq
+        (ModuleCat.{u} R) (ρ q) p q (p + q) p q rfl rfl φ (𝟙 (K₂.X q)))
+  · simpa only [linearHomCochainChainPairDesc, linearYonedaPairingDesc, dite_eq_right hi] using!
+      (ιTensorObj_comp_linearYonedaPairingDescOfEq
+        (ModuleCat.{u} R) (ρ q) p q (p + q) i j rfl hij φ (𝟙 (K₂.X q)))
 
 
 private lemma linearHomCochainChainPairDesc_add
@@ -254,9 +263,11 @@ private lemma ιTensorObj_comp_linearHomCochainChainPairDescOfEq
           have hj : j = q := Nat.add_left_cancel (hij.trans hpq.symm)
           subst j
           exact (φ ⊗ₘ 𝟙 _) ≫ ρ q
-      else 0 :=
-  ιTensorObj_comp_linearYonedaPairingDescOfEq
-    (ModuleCat.{u} R) (ρ q) p q n i j hpq hij φ (𝟙 (K₂.X q))
+      else 0 := by
+  subst n
+  simpa only [linearHomCochainChainPairDescOfEq, linearHomCochainChainPairDesc,
+    linearYonedaPairingDesc] using!
+    (ιTensorObj_comp_linearHomCochainChainPairDesc R ρ p q i j hij φ)
 
 private lemma tensor_d_comp_linearHomCochainChainPairDesc
     (ρ : ∀ q, A ⊗ K₂.X q ⟶ L.X q)

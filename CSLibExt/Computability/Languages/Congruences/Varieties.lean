@@ -124,8 +124,14 @@ theorem IsAperiodic.submonoid {M : Type*} [Monoid M] (hM : IsAperiodic M)
   simp only [SubmonoidClass.coe_pow]
   exact hn
 
-/-- A product of aperiodic monoids is aperiodic.
-Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
+/-- **Products of aperiodic monoids are aperiodic.**
+If monoids $M$ and $N$ are aperiodic, then so is their direct product $M \times N$.
+
+Sources:
+- S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (for finite monoids: the aperiodic monoids form a variety, closed under finite direct
+products); the statement here also applies to infinite monoids.
+- Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem IsAperiodic.prod {M N : Type*} [Monoid M] [Monoid N]
     (hM : IsAperiodic M) (hN : IsAperiodic N) : IsAperiodic (M × N) := by
   rintro ⟨x, y⟩

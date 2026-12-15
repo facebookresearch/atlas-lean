@@ -27,7 +27,8 @@ Keys in `Fin n` label the source's keys `1, …, n` by `i ↦ i.val + 1`.
 
 namespace Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 
-/-- A strict binary search tree containing each of the `n > 0` keys, with `Fin n` relabeled
+/-- **Strict search trees on a fixed key set.**
+A strict binary search tree containing each of the `n > 0` keys, with `Fin n` relabeled
 by `i ↦ i.val + 1`. Strict ordering excludes duplicates. -/
 structure Tree (n : ℕ) where
   tree : BinaryTree (Fin n)
@@ -56,7 +57,8 @@ def Frame.plug {n : ℕ} (t : BinaryTree (Fin n)) : Frame n → BinaryTree (Fin 
 def Cursor.tree {n : ℕ} (s : Cursor n) : BinaryTree (Fin n) :=
   s.parents.foldl Frame.plug (.node s.key s.left s.right)
 
-/-- The four unit-cost operations: move to the left child, right child, or parent, or rotate
+/-- **BST access primitives.**
+The four unit-cost operations: move to the left child, right child, or parent, or rotate
 with the parent. Whether an operation is legal depends on the current pointer position. -/
 inductive Primitive where
   | left | right | parent | rotate

@@ -30,7 +30,8 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 
 namespace MetaMathlibExt
 
-/-- Green's L-relation on a semigroup `S`: `s` and `t` are L-related when
+/-- **Green's relation $\mathcal{L}$.**
+Green's L-relation on a semigroup `S`: `s` and `t` are L-related when
 each is a left multiple of the other over `S¹` (here `WithOne S`, which
 induces the same relations as the classical `S¹`).
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
@@ -40,7 +41,8 @@ public def greensL (S : Type*) [Semigroup S] (s t : S) : Prop :=
   ∃ x y : WithOne S, (s : WithOne S) = x * (t : WithOne S) ∧
     (t : WithOne S) = y * (s : WithOne S)
 
-/-- Green's R-relation on a semigroup `S`: `s` and `t` are R-related when
+/-- **Green's relation $\mathcal{R}$.**
+Green's R-relation on a semigroup `S`: `s` and `t` are R-related when
 each is a right multiple of the other over `S¹` (here `WithOne S`).
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
@@ -49,7 +51,8 @@ public def greensR (S : Type*) [Semigroup S] (s t : S) : Prop :=
   ∃ x y : WithOne S, (s : WithOne S) = (t : WithOne S) * x ∧
     (t : WithOne S) = (s : WithOne S) * y
 
-/-- Green's H-relation on a semigroup `S`: `s` and `t` are H-related when
+/-- **Green's relation $\mathcal{H}$.**
+Green's H-relation on a semigroup `S`: `s` and `t` are H-related when
 they are both R-related and L-related.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,

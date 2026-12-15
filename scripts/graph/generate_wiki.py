@@ -1789,8 +1789,10 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
 def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another, and a folder a
-    placement names keeps its name (Container.named)."""
+    name), so reordering siblings never hands its URL to another, a folder a
+    placement names keeps its name (Container.named), and a folder whose
+    declarations all have their pages in one folder of *directory* keeps that
+    folder's name when its title, and so its slug, changes."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1804,6 +1806,29 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
     for child in node.children:
         if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
+            staying.add(id(child))
+    # A folder keeps the name it has, as a declaration keeps its file name, when its heading or title gives it
+    # another slug: when every declaration below it that has a page now has it under one folder right in
+    # *directory*. Not when a sibling's own slug is that name (that sibling keeps it), when another sibling's pages
+    # are all there too (neither can tell it was that folder), nor for a pagination part, whose number follows the
+    # layout.
+    slugs = Counter(child.slug for child in node.children)
+    homes: dict[int, str] = {}
+    for child in node.children:
+        if not isinstance(child, Container) or id(child) in staying or re.fullmatch(r"part-\d+", child.slug):
+            continue
+        found = {under(before, directory).parts[0] for target in walk(child) if isinstance(target, Target)
+                 and (before := (kept or {}).get(page_key(target))) is not None and is_under(before, directory)
+                 and len(under(before, directory).parts) > 1}
+        if len(found) == 1:
+            homes[id(child)] = next(iter(found))
+    claimed = Counter(homes.values())
+    for child in node.children:
+        home = homes.get(id(child))
+        if (home is not None and home != child.slug and claimed[home] == 1 and home not in taken and not slugs[home]
+                and not re.fullmatch(r"part-\d+", home)):
+            child.slug = home
+            taken.add(home)
             staying.add(id(child))
     for child in node.children:
         if id(child) not in staying:

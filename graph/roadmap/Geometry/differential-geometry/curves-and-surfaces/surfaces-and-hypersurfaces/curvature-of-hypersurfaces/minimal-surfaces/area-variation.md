@@ -14,8 +14,8 @@ The cancellation works for densities, including on a nonorientable parameter sur
 
 ## Depends on
 
-- [Second form of a regular level set](../level-set-second-fundamental-form.md)
-- [Trace for the gradient normal](../level-set-mean-curvature.md)
+- [Second form of a regular level set](../curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
+- [Trace for the gradient normal](../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 - [The induced volume measure and its coordinate density](../../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Proof depends on

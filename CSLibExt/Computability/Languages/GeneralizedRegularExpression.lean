@@ -114,7 +114,8 @@ theorem starHeight_ofReg (e : RegularExpression α) :
     (ofReg e).starHeight = regularStarHeight e :=
   rfl
 
-/-- **Generalized regular expressions denote regular languages.** -/
+/-- **Generalized regular expressions denote regular languages.**
+Generalized regular expressions denote regular languages. -/
 theorem denote_isRegular : ∀ e : GenRegExp α, e.denote.IsRegular
   | .ofReg r => IsRegular.regex r
   | .compl e => IsRegular.compl (denote_isRegular e)
