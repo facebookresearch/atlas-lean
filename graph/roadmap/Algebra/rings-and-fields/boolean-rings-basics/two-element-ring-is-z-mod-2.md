@@ -13,7 +13,7 @@ Let $R$ be a [ring with identity](../ring-with-identity.md) whose only elements 
 
 ## Expansion
 
-Prove that the addition and multiplication tables of $R$ are forced, giving a ring isomorphism to $\mathbb Z/2\mathbb Z$.
+- Prove that every ring with identity having exactly two elements is isomorphic to $\mathbb Z/2\mathbb Z$ (stated without proof in Altman and Kleiman, 2013, (1.2)).
 
 ## Sources
 
