@@ -11,6 +11,7 @@ public import MathlibExt.Analysis.Complex.WindingNumber
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Group.Measure
+import MathlibExt.MeasureTheory.Function.NullImageOfDifferentiable
 
 /-!
 # Planar sets bounded by piecewise smooth paths
@@ -31,21 +32,16 @@ Let $s\subseteq\mathbb R$ and $\gamma:\mathbb R\to\mathbb R^2$. If $\gamma$ is d
 within $s$ at every point of $s$, then $\gamma(s)$ has two-dimensional Lebesgue outer measure
 zero. The parameter set need not be measurable, and the derivative may vanish.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, proof of
-Proposition 10.6.3, p. 129. The source proves that the image of a smooth planar arc is null; the
-statement for arbitrary parameter sets and relative derivatives is derived here. -/
+Source: the case $E=\mathbb R$, $F=\mathbb R\times\mathbb R$ of
+`DifferentiableOn.addHaar_image_eq_zero_of_finrank_lt_finrank`. Jiří Lebl, [*Basic Analysis II*,
+v6.3](https://www.jirka.org/ra/), §10.6, proof of Proposition 10.6.3, p. 129, proves that the image
+of a smooth planar arc is null. -/
 theorem volume_image_eq_zero_of_differentiableOn {s : Set ℝ} {γ : ℝ → ℝ × ℝ}
     (hγ : DifferentiableOn ℝ γ s) : volume (γ '' s) = 0 := by
   let : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]; infer_instance
-  let T := s ×ˢ ({0} : Set ℝ)
-  have hd : DifferentiableOn ℝ (γ ∘ Prod.fst) T :=
-    hγ.comp differentiableOn_fst (fun _ h => h.1)
-  have hnull : volume T = 0 := by simp [T, Measure.volume_eq_prod, Measure.prod_prod]
-  have h := addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume hd hnull
-  apply measure_mono_null (t := (γ ∘ Prod.fst) '' T) _ h
-  rintro y ⟨t, ht, rfl⟩
-  exact ⟨(t,0), ⟨ht, mem_singleton _⟩, rfl⟩
+  exact DifferentiableOn.addHaar_image_eq_zero_of_finrank_lt_finrank (volume : Measure (ℝ × ℝ)) hγ
+    (by simp [Module.finrank_prod])
 
 /-- **Planar area of a piecewise differentiable path.**
 Let $\gamma:[0,1]\to\mathbb R^2$ be a continuous path. Suppose a finite nondecreasing
