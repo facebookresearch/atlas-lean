@@ -93,14 +93,19 @@ noncomputable def ucbArm [NeZero k] (δ : ℝ) {t : ℕ} (h : History k t) : Fin
 theorem ucbArm_eq [NeZero k] (δ : ℝ) {t : ℕ} (h : History k t) :
     ucbArm δ h = ((List.finRange k).argmax (ucbIndex δ h)).getD 0 := rfl
 
-theorem ucbIndex_le_ucbArm [NeZero k] (δ : ℝ) {t : ℕ} (h : History k t) (i : Fin k) :
-    ucbIndex δ h i ≤ ucbIndex δ h (ucbArm δ h) := by
+/-- For `k ≥ 1`, a real number `δ` and a history `h` of `t` rounds, the `argmax` of the UCB
+index over the list `0, 1, …, k - 1` is `some (ucbArm δ h)`. -/
+private theorem argmax_ucbIndex_eq_some_ucbArm [NeZero k] (δ : ℝ) {t : ℕ} (h : History k t) :
+    (List.finRange k).argmax (ucbIndex δ h) = some (ucbArm δ h) := by
   obtain ⟨m, hm⟩ : ∃ m, (List.finRange k).argmax (ucbIndex δ h) = some m := by
     refine Option.ne_none_iff_exists'.mp fun h' ↦ ?_
     rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h'
     exact NeZero.ne k h'
   rw [ucbArm_eq, hm, Option.getD_some]
-  exact List.le_of_mem_argmax (List.mem_finRange i) hm
+
+theorem ucbIndex_le_ucbArm [NeZero k] (δ : ℝ) {t : ℕ} (h : History k t) (i : Fin k) :
+    ucbIndex δ h i ≤ ucbIndex δ h (ucbArm δ h) := by
+  exact List.le_of_mem_argmax (List.mem_finRange i) (argmax_ucbIndex_eq_some_ucbArm δ h)
 
 /-! ### Measurability -/
 
@@ -131,27 +136,14 @@ histories of the first `t` rounds, after which UCB(δ) chooses the arm of round 
 theorem measurable_ucbArm [NeZero k] (δ : ℝ) (t : ℕ) :
     Measurable (ucbArm δ : History k t → Fin k) := by
   refine measurable_to_countable' fun m ↦ ?_
-  have hne : ∀ h : History k t, ∃ m, (List.finRange k).argmax (ucbIndex δ h) = some m :=
-    fun h ↦ Option.ne_none_iff_exists'.mp fun h' ↦ by
-      rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h'
-      exact NeZero.ne k h'
   have hset : (ucbArm δ : History k t → Fin k) ⁻¹' {m} =
       {h | (∀ a : Fin k, ucbIndex δ h a ≤ ucbIndex δ h m) ∧
         ∀ a : Fin k, ucbIndex δ h m ≤ ucbIndex δ h a →
           (List.finRange k).idxOf m ≤ (List.finRange k).idxOf a} := by
     ext h
-    obtain ⟨m', hm'⟩ := hne h
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, ucbArm_eq, hm', Option.getD_some,
-      Set.mem_ofPred_eq]
-    constructor
-    · rintro rfl
-      obtain ⟨-, h1, h2⟩ := List.argmax_eq_some_iff.mp hm'
-      exact ⟨fun a ↦ h1 a (List.mem_finRange a), fun a ha ↦ h2 a (List.mem_finRange a) ha⟩
-    · rintro ⟨h1, h2⟩
-      have := List.argmax_eq_some_iff.mpr ⟨List.mem_finRange m, fun a _ ↦ h1 a,
-        fun a _ ha ↦ h2 a ha⟩
-      rw [hm'] at this
-      exact Option.some_injective _ this
+    rw [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred_eq, ← Option.some.injEq,
+      ← argmax_ucbIndex_eq_some_ucbArm, List.argmax_eq_some_iff]
+    simp only [List.mem_finRange, true_and, true_implies]
   rw [hset]
   refine measurableSet_setOfPred.mpr (Measurable.and (Measurable.forall fun a ↦ ?_)
     (Measurable.forall fun a ↦ Measurable.imp ?_ measurable_const))

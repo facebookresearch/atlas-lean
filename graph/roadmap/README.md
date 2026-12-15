@@ -1,4 +1,4 @@
-# ATLAS roadmap
+# The Graph of all Maths
 
 ## Foundations & Logic
 
@@ -29,6 +29,7 @@
 - [Measure Theory](MeasureTheory/README.md)
 - [Probability](Probability/README.md)
 - [Dynamical Systems](Dynamics/README.md)
+- [Statistical Mechanics](StatisticalMechanics/README.md)
 
 ## Discrete Mathematics & Computer Science
 
@@ -42,27 +43,19 @@
 - [Information Theory](InformationTheory/README.md)
 - [Quantum Information](QuantumInformation/README.md)
 - [Game Theory](GameTheory/README.md)
-- [Mathematical Economics](Economics/README.md)
-- [Mathematical Biology](Biology/README.md)
-- [Statistical Mechanics](StatisticalMechanics/README.md)
+
+## Science & Engineering
+
 - [Mathematical Physics](Physics/README.md)
 - [Mathematical Chemistry](Chemistry/README.md)
 - [Earth Science](EarthScience/README.md)
+- [Mathematical Biology](Biology/README.md)
+- [Mathematical Economics](Economics/README.md)
 
-## Domains
+## Lean libraries
 
-Application-specific models and their roadmaps.
+The same pages, by the Lean library that holds their declarations.
 
-- [Browse Domains](../coverage/README.md#domains)
-
-## CSLibExt
-
-Computer-science developments and their roadmaps.
-
-- [Browse CSLibExt](../coverage/README.md#cslibext)
-
-## PhyslibExt
-
-Physics developments and their roadmaps.
-
-- [Browse PhyslibExt](../coverage/README.md#physlibext)
+- [Domains](../coverage/README.md#domains): application-specific models.
+- [CSLibExt](../coverage/README.md#cslibext): computer-science developments.
+- [PhyslibExt](../coverage/README.md#physlibext): physics developments.
