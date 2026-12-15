@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Domains.Biology.Dynamics.TuringPatterns
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Convolution
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -1083,14 +1084,22 @@ def IsFearKernel (δ : ℝ) (φ : ℝ → ℝ) : Prop :=
   (∀ y, 0 ≤ φ y) ∧ (∀ y, δ < |y| → φ y = 0) ∧ ∫ y, φ y = 1
 
 -- The predator density `(φ ∗ w)(x) = ∫ φ(x - y) w(y) dy` that the prey at `x` responds to in the
--- nonlocal model.
-noncomputable def fearDensity (φ w : ℝ → ℝ) (x : ℝ) : ℝ :=
-  ∫ y, φ (x - y) * w y
+-- nonlocal model: Mathlib's convolution of `w` with `φ` (`fearDensity_apply`).
+noncomputable def fearDensity (φ w : ℝ → ℝ) : ℝ → ℝ :=
+  MeasureTheory.convolution w φ (ContinuousLinearMap.lsmul ℝ ℝ) MeasureTheory.volume
+
+-- The fear density is the source's integral `∫ φ(x - y) w(y) dy`.
+theorem fearDensity_apply (φ w : ℝ → ℝ) (x : ℝ) :
+    fearDensity φ w x = ∫ y, φ (x - y) * w y := by
+  rw [fearDensity, MeasureTheory.convolution_def]
+  congr 1
+  funext y
+  rw [ContinuousLinearMap.lsmul_apply, smul_eq_mul, mul_comm]
 
 -- With a kernel of integral `1`, a constant density is its own fear density.
 theorem fearDensity_const {φ : ℝ → ℝ} (hφ : ∫ y, φ y = 1) (c x : ℝ) :
     fearDensity φ (fun _ => c) x = c := by
-  rw [fearDensity, MeasureTheory.integral_mul_const,
+  rw [fearDensity_apply, MeasureTheory.integral_mul_const,
     MeasureTheory.integral_sub_left_eq_self φ MeasureTheory.volume x, hφ, one_mul]
 
 namespace Params
@@ -1120,8 +1129,10 @@ $$\begin{aligned}
 \frac{\partial v}{\partial t} &= d_2 \Delta v + \frac{ca\{(1-m)u + \eta A\}v}{s + (1-m)u + lv}
   - \mu_1 v - \mu_2 v^2,
 \end{aligned}$$
-with $s = b + \alpha\eta A$ and $\Delta$ the Laplacian in $x$, for times $t > 0$ and periodic
-with period $L_i$ in the $i$-th coordinate, when:
+with $s = b + \alpha\eta A$, the parameters
+$r, d, p, a, m, b, \alpha, \eta, A, c, \mu_1, \mu_2, \omega, l$ of the model (`Params`) and $\Delta$
+the Laplacian in $x$, for times $t > 0$ and periodic with period $L_i$ in the $i$-th coordinate,
+when:
 * for each $t > 0$, $u(t, \cdot)$ and $v(t, \cdot)$ are unchanged by adding $L_i$ to the $i$-th
   coordinate, for each $i$, and are twice continuously differentiable;
 * $u$ and $v$ are continuously differentiable in $(t, x)$ on $(0, \infty) \times \mathbb{R}^n$;
@@ -1161,7 +1172,9 @@ $$\begin{aligned}
 \frac{\partial v}{\partial t} &= d_2 \frac{\partial^2 v}{\partial x^2}
   + \frac{ca\{(1-m)u + \eta A\}v}{s + (1-m)u + lv} - \mu_1 v - \mu_2 v^2,
 \end{aligned}$$
-with $s = b + \alpha\eta A$, for times $t > 0$ and $L$-periodic in $x$, when:
+with $s = b + \alpha\eta A$ and the parameters
+$r, d, p, a, m, b, \alpha, \eta, A, c, \mu_1, \mu_2, \omega, l$ of the model (`Params`), for times
+$t > 0$ and $L$-periodic in $x$, when:
 * for each $t > 0$, $u(t, \cdot)$ and $v(t, \cdot)$ are $L$-periodic and twice continuously
   differentiable;
 * $u$ and $v$ are continuously differentiable in $(t, x)$ on $(0, \infty) \times \mathbb{R}$;
@@ -1197,13 +1210,13 @@ variable {P}
 
 /-- **Homogeneous steady states of the spatial and nonlocal predator–prey models.** Let
 $\phi : \mathbb{R} \to \mathbb{R}$ have integral $1$, as a kernel of nonlocal fear does, and let
-$u_0, v_0$ be real numbers. The constant densities $u \equiv u_0$, $v \equiv v_0$ solve the spatial
-model, in every dimension and for all diffusion coefficients and periods, exactly when
-$(u_0, v_0)$ is an equilibrium of the kinetics,
+$u_0, v_0$ be real numbers. For every dimension, all diffusion coefficients and all periods, the
+constant densities $u \equiv u_0$, $v \equiv v_0$ solve the spatial model exactly when $(u_0, v_0)$
+is an equilibrium of the kinetics,
 $$\frac{ru_0}{1 + \omega v_0} - du_0 - pu_0^2 - \frac{a(1-m)u_0v_0}{s + (1-m)u_0 + lv_0} = 0,
 \qquad \frac{ca\{(1-m)u_0 + \eta A\}v_0}{s + (1-m)u_0 + lv_0} - \mu_1 v_0 - \mu_2 v_0^2 = 0,$$
-with quotients by zero read as $0$; and they solve the nonlocal model with kernel $\phi$, for all
-diffusion coefficients and periods, exactly when $(u_0, v_0)$ is an equilibrium of the kinetics.
+with quotients by zero read as $0$; and for all diffusion coefficients and all periods, they solve
+the nonlocal model with kernel $\phi$ exactly when $(u_0, v_0)$ is an equilibrium of the kinetics.
 So the two models have the same spatially homogeneous steady states.
 
 Source: [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of

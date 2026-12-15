@@ -12,8 +12,8 @@ public import Domains.Biology.Ecology.FearRefugeAdditionalFood
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import MathlibExt.Analysis.Complex.LogNormHarmonicPlane
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! Tests for the predator–prey model with fear, prey refuge and additional food, at the
 source's Table 1 parameters (where `ū = 19` and `s = 11/20`) and at two variants, one with a small
@@ -28,8 +28,11 @@ condition are not; at parameters with fourteen distinct values, none of them `1`
 reaction terms put the fear density only in the fear term; explicit solutions pin the fear density
 in the nonlocal model (with the zero kernel, prey grow at the rate `r`, not `r / (1 + ω v)`) and
 each diffusion coefficient in both models (`e^{λ t} cos (2 x)` profiles with `d₁ = 1/3 ≠ d₂ = 5`);
-and at Table 1 the constant densities `E₁ = (19, 0)` solve both models while `(1, 1)` solves
-neither. -/
+at Table 1 the constant densities `E₁ = (19, 0)` solve both models while `(1, 1)` solves neither;
+the fear density reads the kernel at `x - y`; and the periodicity of each species is pinned in
+both models: with the period `1` in place of `π` the profiles solve neither model, and on `ℝ²` a
+profile in the second coordinate solves the spatial model with the periods `(3, π)` but not with
+`(π, 1)`. -/
 
 @[expose] public section
 
@@ -123,7 +126,8 @@ example : IsLocallyExponentiallyStable moreFood.field moreFood.e₂ := by
 /-! ### The spatial and nonlocal models -/
 
 /-- **Top-hat kernel of range `δ`**, the source's kernel: `1 / (2 δ)` on `[-δ, δ]`, `0` elsewhere.
-Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, §2.2. -/
+Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3: §2.2 (p. 6) names the top-hat kernel,
+and Appendix B (p. 25) uses its Fourier factor `sin (k δ) / (k δ)`, that of this form. -/
 noncomputable def topHat (δ : ℝ) : ℝ → ℝ :=
   (Set.Icc (-δ) δ).indicator fun _ => 1 / (2 * δ)
 
@@ -183,14 +187,15 @@ noncomputable def distinct : Params :=
   { r := 2, d := 1 / 10, p := 1 / 5, a := 3 / 10, m := 2 / 5, b := 1 / 2, α := 3 / 4,
     η := 1 / 20, A := 4, c := 9 / 10, μ₁ := 1 / 7, μ₂ := 1 / 9, ω := 3, l := 1 / 50 }
 
--- At the state `(3, 2)`, where `D = s + (1 - m) 3 + 2 l = 249/100`, a prey that responds to the
--- predator density `5` has the rate `6/16 - 3/10 - 9/5 - 36/83 = -7167/3320`, while the
--- predation term keeps the local density `2`; the predator's rate is `36/83 - 2/7 - 4/9`.
+-- At the state `(3, 2)`, where `D = s + (1 - m) 3 + 2 l = 249/100`, the prey's reaction term is
+-- `6/16 - 3/10 - 9/5 - 36/83 = -7167/3320` when the prey responds to the predator density `5`,
+-- while the predation term keeps the local density `2`; the predator's reaction term is
+-- `36/83 - 2/7 - 4/9`.
 example : distinct.nonlocalField ![3, 2] 5 = ![-7167 / 3320, -1550 / 5229] := by
   funext i
   fin_cases i <;> norm_num [Params.nonlocalField, Params.field, Params.den, Params.s, distinct]
 
--- With the local density `2` the prey's rate is the kinetics' `6/7 - 3/10 - 9/5 - 36/83`.
+-- With the local density `2` the prey's reaction term is the kinetics' `6/7 - 3/10 - 9/5 - 36/83`.
 example : distinct.nonlocalField ![3, 2] 2 0 = -9741 / 5810 ∧
     distinct.field ![3, 2] 0 = -9741 / 5810 := by
   constructor <;> norm_num [Params.nonlocalField, Params.field, Params.den, Params.s, distinct]
@@ -207,9 +212,9 @@ private theorem iteratedDeriv_two_cos (c k x : ℝ) :
     ring
   rw [iteratedDeriv_succ, iteratedDeriv_one, h1, h2]
 
--- The predator density `0` and constant densities have fear density `0` and themselves.
+-- The predator density `0` has fear density `0`.
 private theorem fearDensity_zero (φ : ℝ → ℝ) (x : ℝ) : fearDensity φ (fun _ => 0) x = 0 := by
-  simp [fearDensity]
+  simp [fearDensity_apply]
 
 /-- `distinct` without predation, prey deaths and competition, and predator deaths: `a = d = p =
 μ₁ = μ₂ = 0`. -/
@@ -223,7 +228,7 @@ example : growthOnly.IsNonlocalSolution (1 / 3) 5 1 0 (fun t _ => Real.exp (2 * 
   refine ⟨fun _ _ => ⟨fun _ => rfl, fun _ => rfl⟩,
     (Real.contDiff_exp.comp (contDiff_const.mul contDiff_fst)).contDiffOn, contDiffOn_const,
     fun _ _ => ⟨contDiff_const, contDiff_const⟩, fun t _ x => ⟨?_, ?_⟩⟩
-  · have hw : fearDensity 0 (fun _ => (2 : ℝ)) x = 0 := by simp [fearDensity]
+  · have hw : fearDensity 0 (fun _ => (2 : ℝ)) x = 0 := by simp [fearDensity_apply]
     convert ((hasDerivAt_id' t).const_mul 2).exp using 1
     simp only [iteratedDeriv_const, hw]
     norm_num [Params.nonlocalField, growthOnly, distinct]
@@ -279,25 +284,19 @@ example : noInterference.IsNonlocalSolution (1 / 3) 5 Real.pi (topHat 2) (fun _ 
     norm_num [Params.nonlocalField, Params.field, Params.den, Params.s, noInterference, distinct]
     ring
 
-open MathlibExt.Analysis.Complex.LogNormHarmonicPlaneWanted in
--- On the line `EuclideanSpace ℝ (Fin 1)`, the Laplacian of `x ↦ g (x 0)` is `g''` at `x 0`.
-private theorem laplacian_comp_coord (g : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 1)) :
-    Laplacian.laplacian (fun y : EuclideanSpace ℝ (Fin 1) => g (y 0)) x =
-      iteratedDeriv 2 g (x 0) := by
-  set e := (OrthonormalBasis.singleton (Fin 1) ℝ).repr
-  have he : ∀ y : EuclideanSpace ℝ (Fin 1), e.symm y = y 0 := fun y => by
-    apply e.injective
-    rw [LinearIsometryEquiv.apply_symm_apply]
-    ext i
-    fin_cases i
-    simp [e]
-  have hfun : (fun y : EuclideanSpace ℝ (Fin 1) => g (y 0)) = g ∘ e.symm := by
-    funext y
-    simp [he]
-  rw [hfun]
-  refine (congrFun (laplacian_comp_linearIsometryEquiv g e.symm) x).trans ?_
-  rw [Function.comp_apply, InnerProductSpace.laplacian_eq_iteratedDeriv_real]
-  exact congrArg (iteratedDeriv 2 g) (he x)
+-- On `EuclideanSpace ℝ (Fin n)`, the Laplacian of `x ↦ g (x j)` is `g''` at `x j`.
+private theorem laplacian_comp_apply {n : ℕ} (j : Fin n) {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g)
+    (x : EuclideanSpace ℝ (Fin n)) :
+    Laplacian.laplacian (fun y : EuclideanSpace ℝ (Fin n) => g (y j)) x =
+      iteratedDeriv 2 g (x j) := by
+  have hf : (fun y : EuclideanSpace ℝ (Fin n) => g (y j)) =
+      g ∘ (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := rfl
+  rw [hf, InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _
+    (EuclideanSpace.basisFun (Fin n) ℝ)]
+  simp only [(EuclideanSpace.proj j).iteratedFDeriv_comp_right hg x le_rfl,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod]
+  simp [PiLp.single_apply, Fin.prod_univ_two]
 
 private theorem cos_two_mul_add_pi (x : ℝ) : Real.cos (2 * (x + Real.pi)) = Real.cos (2 * x) := by
   rw [show 2 * (x + Real.pi) = 2 * x + 2 * Real.pi by ring, Real.cos_add_two_pi]
@@ -320,7 +319,8 @@ example : noCompetition.IsSpatialSolution (n := 1) (1 / 3) 5 ![Real.pi]
   · have hL : Laplacian.laplacian
         (fun y : EuclideanSpace ℝ (Fin 1) => Real.exp (17 / 30 * t) * Real.cos (2 * y 0)) x =
         -(2 ^ 2) * (Real.exp (17 / 30 * t) * Real.cos (2 * x 0)) := by
-      rw [laplacian_comp_coord (fun y => Real.exp (17 / 30 * t) * Real.cos (2 * y)),
+      rw [laplacian_comp_apply 0 (g := fun y => Real.exp (17 / 30 * t) * Real.cos (2 * y))
+        (contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id))),
         iteratedDeriv_two_cos]
     convert (((hasDerivAt_id' t).const_mul (17 / 30)).exp.mul_const (Real.cos (2 * x 0))) using 1
     simp only [hL]
@@ -351,7 +351,9 @@ example : noInterference.IsSpatialSolution (n := 1) (1 / 3) 5 ![Real.pi] (fun _ 
   · have hL : Laplacian.laplacian (fun y : EuclideanSpace ℝ (Fin 1) =>
           Real.exp ((-136 / 2275 - 20) * t) * Real.cos (2 * y 0)) x =
         -(2 ^ 2) * (Real.exp ((-136 / 2275 - 20) * t) * Real.cos (2 * x 0)) := by
-      rw [laplacian_comp_coord (fun y => Real.exp ((-136 / 2275 - 20) * t) * Real.cos (2 * y)),
+      rw [laplacian_comp_apply 0
+          (g := fun y => Real.exp ((-136 / 2275 - 20) * t) * Real.cos (2 * y))
+          (contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id))),
         iteratedDeriv_two_cos]
     convert (((hasDerivAt_id' t).const_mul (-136 / 2275 - 20)).exp.mul_const
       (Real.cos (2 * x 0))) using 1
@@ -374,8 +376,8 @@ example : table1.IsSpatialSolution (n := 2) (1 / 100) 1 ![10, 20] (fun _ _ => 19
 example : table1.IsNonlocalSolution (1 / 100) 1 10 (topHat 2) (fun _ _ => 19) (fun _ _ => 0) :=
   ((Params.homogeneous_steadyState_iff (integral_topHat two_pos) 19 0).2 _ _ _).2 table1_field_e₁
 
--- At `(1, 1)` the prey's rate is `1/11 - 1/20 - 1/20 - 0.2088/1.1450 = -24103/124850`, so the
--- constant densities `(1, 1)` solve neither model.
+-- At `(1, 1)` the prey's reaction term is `1/11 - 1/20 - 1/20 - 0.2088/1.1450 = -24103/124850`, so
+-- the constant densities `(1, 1)` solve neither model.
 private theorem table1_field_one : table1.field ![1, 1] 0 = -24103 / 124850 := by
   norm_num [Params.field, Params.den, Params.s, table1]
 
@@ -393,5 +395,93 @@ example : ¬ table1.IsNonlocalSolution (1 / 100) 1 10 (topHat 2) (fun _ _ => 1) 
   have h0 := congrFun h 0
   rw [table1_field_one] at h0
   norm_num at h0
+
+-- The fear density reads the kernel at `x - y`: with `φ` the indicator of `[0, 1]` and the
+-- predator density `w(y) = y`, the density at `0` is `∫_{-1}^{0} y dy = -1/2`, where reading
+-- `φ (y - x)` would give `∫_0^1 y dy = 1/2`.
+example : fearDensity ((Set.Icc 0 1).indicator 1) (fun y => y) 0 = -1 / 2 := by
+  have h : (fun y : ℝ => (Set.Icc (0 : ℝ) 1).indicator 1 (0 - y) * y) =
+      (Set.Icc (-1 : ℝ) 0).indicator fun y => y := by
+    funext y
+    by_cases hy : y ∈ Set.Icc (-1 : ℝ) 0
+    · have hy' : 0 - y ∈ Set.Icc (0 : ℝ) 1 := by
+        rw [Set.mem_Icc] at hy ⊢
+        constructor <;> linarith
+      rw [Set.indicator_of_mem hy, Set.indicator_of_mem hy', Pi.one_apply, one_mul]
+    · have hy' : 0 - y ∉ Set.Icc (0 : ℝ) 1 := fun h' => hy (by
+        rw [Set.mem_Icc] at h' ⊢
+        constructor <;> linarith)
+      rw [Set.indicator_of_notMem hy, Set.indicator_of_notMem hy', zero_mul]
+  rw [fearDensity_apply, h, MeasureTheory.integral_indicator measurableSet_Icc,
+    MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by norm_num),
+    integral_id]
+  norm_num
+
+-- `cos 2 ≠ 1`, so `1` is no period of `cos (2 x)`.
+private theorem cos_two_ne_one : Real.cos 2 ≠ 1 := by
+  rw [Ne, Real.cos_eq_one_iff_of_lt_of_lt (by linarith [Real.two_le_pi])
+    (by linarith [Real.two_le_pi])]
+  norm_num
+
+-- Periodicity: with the period `1` in place of `π`, the profiles above solve neither model.
+example : ¬ noCompetition.IsSpatialSolution (n := 1) (1 / 3) 5 ![1]
+    (fun t x => Real.exp (17 / 30 * t) * Real.cos (2 * x 0)) (fun _ _ => 0) := fun h => by
+  have h1 := (h.1 1 one_pos 0 0).1
+  simp at h1
+  exact cos_two_ne_one h1
+
+example : ¬ noInterference.IsSpatialSolution (n := 1) (1 / 3) 5 ![1] (fun _ _ => 0)
+    (fun t x => Real.exp ((-136 / 2275 - 20) * t) * Real.cos (2 * x 0)) := fun h => by
+  have h1 := (h.1 1 one_pos 0 0).2
+  simp at h1
+  exact cos_two_ne_one h1
+
+example : ¬ noCompetition.IsNonlocalSolution (1 / 3) 5 1 (topHat 2)
+    (fun t x => Real.exp (17 / 30 * t) * Real.cos (2 * x)) (fun _ _ => 0) := fun h => by
+  have h1 := (h.1 1 one_pos).1 0
+  simp at h1
+  exact cos_two_ne_one h1
+
+example : ¬ noInterference.IsNonlocalSolution (1 / 3) 5 1 (topHat 2) (fun _ _ => 0)
+    (fun t x => Real.exp ((-136 / 2275 - 20) * t) * Real.cos (2 * x)) := fun h => by
+  have h1 := (h.1 1 one_pos).2 0
+  simp at h1
+  exact cos_two_ne_one h1
+
+-- On `ℝ²`, the prey profile `e^{λ t} cos (2 x₁)`, which depends only on the second coordinate, is a
+-- solution with the periods `(3, π)`, but not with `(π, 1)`: the period of the `i`-th coordinate is
+-- `L i`.
+example : noCompetition.IsSpatialSolution (n := 2) (1 / 3) 5 ![3, Real.pi]
+    (fun t x => Real.exp (17 / 30 * t) * Real.cos (2 * x 1)) (fun _ _ => 0) := by
+  have hproj : ∀ {k : WithTop ℕ∞}, ContDiff ℝ k (fun y : EuclideanSpace ℝ (Fin 2) => y 1) :=
+    contDiff_piLp_apply 2
+  refine ⟨fun _ _ x i => ⟨?_, rfl⟩,
+    ((Real.contDiff_exp.comp (contDiff_const.mul contDiff_fst)).mul
+      (Real.contDiff_cos.comp (contDiff_const.mul (hproj.comp contDiff_snd)))).contDiffOn,
+    contDiffOn_const,
+    fun _ _ => ⟨contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul hproj)),
+      contDiff_const⟩, fun t _ x => ⟨?_, ?_⟩⟩
+  · fin_cases i
+    · simp
+    · simp [cos_two_mul_add_pi]
+  · have hL : Laplacian.laplacian
+        (fun y : EuclideanSpace ℝ (Fin 2) => Real.exp (17 / 30 * t) * Real.cos (2 * y 1)) x =
+        -(2 ^ 2) * (Real.exp (17 / 30 * t) * Real.cos (2 * x 1)) := by
+      rw [laplacian_comp_apply 1 (g := fun y => Real.exp (17 / 30 * t) * Real.cos (2 * y))
+        (contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id))),
+        iteratedDeriv_two_cos]
+    convert (((hasDerivAt_id' t).const_mul (17 / 30)).exp.mul_const (Real.cos (2 * x 1))) using 1
+    simp only [hL]
+    norm_num [Params.field, Params.den, Params.s, noCompetition, distinct]
+    ring
+  · convert hasDerivAt_const t (0 : ℝ) using 1
+    norm_num [InnerProductSpace.laplacian_const, Params.field, Params.den, Params.s, noCompetition,
+      distinct]
+
+example : ¬ noCompetition.IsSpatialSolution (n := 2) (1 / 3) 5 ![Real.pi, 1]
+    (fun t x => Real.exp (17 / 30 * t) * Real.cos (2 * x 1)) (fun _ _ => 0) := fun h => by
+  have h1 := (h.1 1 one_pos 0 1).1
+  simp at h1
+  exact cos_two_ne_one h1
 
 end DomainsTest.Biology.Ecology.FearRefugeAdditionalFood
