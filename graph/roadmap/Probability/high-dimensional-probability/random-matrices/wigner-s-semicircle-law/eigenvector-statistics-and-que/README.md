@@ -5,7 +5,7 @@ Isotropic eigenvector delocalization, the Dyson eigenvector flow and Bourgade–
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
 - [Dyson eigenvector flow and the Bourgade–Yau eigenvector moment flow](dyson-eigenvector-flow-and-moment-flow.md)
 - [Duality and reversibility of the eigenvector moment flow](eigenvector-moment-flow-duality-and-reversibility.md)
-- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
+- [Relaxation of the eigenvector moment flow](emf-relaxation/README.md)
 - [Asymptotic normality of Gaussian-divisible eigenvectors](gaussian-divisible-eigenvector-normality.md)
 - [Eigenvector comparison theorem](eigenvector-comparison-theorem.md)
 - [Asymptotic Gaussianity of eigenvector entries of generalized Wigner matrices](asymptotic-gaussianity-of-wigner-eigenvectors-statement.md)

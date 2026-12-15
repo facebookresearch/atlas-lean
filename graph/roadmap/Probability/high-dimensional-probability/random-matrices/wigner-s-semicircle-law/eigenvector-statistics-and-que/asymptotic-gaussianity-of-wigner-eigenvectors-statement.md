@@ -17,7 +17,10 @@ $$
 
 - [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
 - [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](../dyson-bm-bulk-and-edge-universality/gaussian-divisible-matrix-and-ou-flow.md)
-- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
+- [Global relaxation of the eigenvector moment flow by the maximum principle](emf-relaxation/global-relaxation-maximum-principle.md)
+- [Bulk relaxation of the eigenvector moment flow at the optimal time](emf-relaxation/bulk-relaxation-at-optimal-time.md)
+- [The resolvent control events are overwhelmingly likely](emf-relaxation/resolvent-control-events-are-likely.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](emf-relaxation/uniform-finite-speed-of-propagation.md)
 - [Asymptotic normality of Gaussian-divisible eigenvectors](gaussian-divisible-eigenvector-normality.md), the first stage, stated for the symmetric class.
 - [Eigenvector comparison theorem](eigenvector-comparison-theorem.md), the second stage, which removes the Gaussian component by matching moments, also stated for the symmetric class.
 - For $\beta=2$, both stages by the same arguments with only notational changes (Bourgade–Yau, §4, opening sentence), the comparison matching the mixed moments $\mathbb E\bar h_{ij}^l h_{ij}^u$ as in Knowles and Yin's Theorem 1.10.

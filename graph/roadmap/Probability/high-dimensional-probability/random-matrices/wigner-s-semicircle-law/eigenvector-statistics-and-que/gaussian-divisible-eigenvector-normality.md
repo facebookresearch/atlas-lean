@@ -18,7 +18,8 @@ The same estimate holds for the Ornstein–Uhlenbeck form $H_t=e^{-t/2}H_0+(1-e^
 
 ## Proof depends on
 
-- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md), from which the estimate follows through the identification of the moment flow with the eigenvector observables, the definition of $f_t$ in §3 together with Theorem 3.1; the good set's probability bound (4.8) is what makes the relaxation estimate applicable.
+- [Global relaxation of the eigenvector moment flow by the maximum principle](emf-relaxation/global-relaxation-maximum-principle.md), from which the estimate follows through the identification of the moment flow with the eigenvector observables, the definition of $f_t$ in §3 together with Theorem 3.1.
+- [The resolvent control events are overwhelmingly likely](emf-relaxation/resolvent-control-events-are-likely.md): the good set's probability bound (4.8) is what makes the relaxation estimate applicable.
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md), which supplies the good event with an arbitrarily small exponent.
 
 ## Remarks
