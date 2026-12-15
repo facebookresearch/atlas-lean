@@ -15,9 +15,13 @@ Let $G_1$ and $G_2$ be finite [groups](../../group-basics/group.md). Then the [f
 - [Kurosh subgroup theorem](kurosh-subgroup-theorem.md)
 - [Free groups are residually finite](../residual-properties-of-free-groups/free-groups-residually-finite.md)
 - [(Residually finite)-by-finite groups are residually finite](residually-finite-by-finite.md)
-- The proof (proof of Theorem 1.1 in Section 3) uses that the kernel of the canonical projection has trivial intersection with each factor and that a finite direct product of finite groups is finite (Introduction: finite groups form a root class).
+
+## Expansion
+
+- Prove that the kernel of the canonical projection $G_1 \ast G_2 \to G_1 \times G_2$ intersects each factor $G_i$ trivially.
+- Prove that a finite direct product of finite groups is finite.
 
 ## Sources
 
-- Federico Berlai, *Residual properties of free products*, Communications in Algebra 44(7) (2016), 2959-2980, DOI 10.1080/00927872.2015.1065858, proof of Theorem 1.1 in Section 3 (free product of two groups in the class).
+- Federico Berlai, *Residual properties of free products*, Communications in Algebra 44(7) (2016), 2959-2980, DOI 10.1080/00927872.2015.1065858, proof of Theorem 1.1 in Section 3.
 - Open copy: [arXiv:1405.0244v2](https://arxiv.org/abs/1405.0244v2).

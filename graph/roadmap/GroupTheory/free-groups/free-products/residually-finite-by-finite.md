@@ -12,11 +12,12 @@ If $\mathcal{A}$ and $\mathcal{B}$ are two properties of [groups](../../group-ba
 ## Proof depends on
 
 - [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
-- The proof (Lemma 3.3 in Section 3) uses that a finite direct product of finite groups is finite and that a subgroup of a finite group is finite (Introduction: finite groups form a root class); that an extension of a finite group by a finite group is finite (Lemma 3.1 in Section 3); and the Third Isomorphism Theorem for groups as used there.
 
 ## Expansion
 
-Prove the third isomorphism theorem for groups as used in the proof of Lemma 3.3.
+- Prove that a finite direct product of finite groups is finite and that a subgroup of a finite group is finite.
+- Prove that an extension of a finite group by a finite group is finite (Berlai, Lemma 3.1).
+- Prove the third isomorphism theorem for groups.
 
 ## Sources
 
