@@ -4,7 +4,12 @@ High-dimensional planted statistical inference via statistical-physics proof met
 
 - [Approximate Message Passing (AMP) and the Onsager reaction term](approximate-message-passing-and-onsager-term.md)
 - [Bolthausen's iterative Gaussian conditioning lemma](bolthausen-iterative-gaussian-conditioning.md)
-- [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md)
+- [A rectangular Gaussian matrix conditioned on two-sided linear observations](rectangular-gaussian-matrix-conditioning.md)
+- [Inductive empirical-convergence package for symmetric AMP](symmetric-amp-inductive-empirical-convergence.md)
+- [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md)
+- [Inductive state-evolution package for rectangular AMP](rectangular-amp-inductive-state-evolution.md)
+- [State evolution for the general rectangular AMP recursion](general-rectangular-amp-state-evolution.md)
+- [State evolution for compressed-sensing AMP](compressed-sensing-amp-state-evolution.md)
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md)
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md)
 - [Spiked Wigner model and the BBP spectral phase transition](spiked-wigner-model-and-bbp-spectral-transition.md)
