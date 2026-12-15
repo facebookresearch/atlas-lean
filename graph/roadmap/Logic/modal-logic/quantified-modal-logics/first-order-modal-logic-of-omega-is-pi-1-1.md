@@ -16,11 +16,14 @@ Since $\varphi$ is satisfiable exactly when $\neg\varphi \notin L$, each such lo
 
 ## Proof depends on
 
-None.
+- [Recurrent tilings reduce to satisfiability over omega](recurrent-tilings-reduce-to-satisfiability-over-omega.md)
 
 ## Expansion
 
-The proof encodes the recurrent $\mathbb{N} \times \mathbb{N}$ tiling problem, which is $\Sigma^1_1$-complete (Harel, Theorem 6.4, as quoted in the source): given a finite set of tile types and a designated type, is there a tiling of the quadrant in which the designated type occurs infinitely often in the leftmost column? For each tile set a formula in the restricted language is built that is satisfiable over $(\mathbb{N}, R)$ exactly when a recurrent tiling exists; the order type of $\mathbb{N}$ is what allows the recurrence condition to be expressed. A good expansion links a page for the $\Sigma^1_1$-completeness of the recurrent tiling problem.
+- Prove that the recurrent $\mathbb N \times \mathbb N$ tiling problem is $\Sigma^1_1$-complete (used without proof in Rybakov-Shkatov, Section 3.1, citing Harel86 Theorem 6.4).
+- Prove that there exists a recurrent tiling of $\mathbb N \times \mathbb N$ satisfying ($T_1$) through ($T_3$) if and only if $\langle \mathbb N, \leq \rangle \not\models \neg A'$ (Rybakov-Shkatov, Lemma 3.2).
+- Prove that there exists a recurrent tiling of $\mathbb N \times \mathbb N$ satisfying ($T_1$) through ($T_3$) if and only if $\langle \mathbb N, \leq \rangle \not\models \neg A^*$ (Rybakov-Shkatov, Lemma 3.3).
+- Prove that, for $R$ between $<$ and $\leq$ on $\mathbb N$, a recurrent tiling satisfying ($T_1$) through ($T_3$) exists if and only if $\langle \mathbb N, R \rangle \not\models \neg A^+$ (Rybakov-Shkatov, Lemma 4.1).
 
 ## Sources
 
