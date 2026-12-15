@@ -15,7 +15,7 @@ $$
 d_r \colon E_r^{s,t}(X) \longrightarrow E_r^{s+r, t+r-1}(X),
 $$
 
-. The case $r = 1$ is included.
+The case $r = 1$ is included.
 
 ## Depends on
 
