@@ -30,12 +30,14 @@
 /.github/                         @VivienCabannes @CharlesArnal @akiezun
 /AGENTS.md                        @VivienCabannes
 /CLAUDE.md                        @VivienCabannes
+/.agents/                         @VivienCabannes @CharlesArnal @akiezun
 /.claude/                         @VivienCabannes @CharlesArnal @akiezun
 /.codex/                          @VivienCabannes @CharlesArnal @akiezun
 
-# Agent skills: any maintainer can ship one in .agents/skills/, under the
-# general rule. The security skill, which AGENTS.md sends every agent to
-# first, stays with the core maintainers.
+# Agent skills: any maintainer can ship one in .agents/skills/. The rest of
+# .agents/ stays with the core maintainers, and so does the security skill,
+# which AGENTS.md sends every agent to first.
+/.agents/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @Deicyde @Logan-Cole-Luna @neelsomani @rammalahmad @rmunos @toskua @zibo-yang
 /.agents/skills/atlas-security/   @VivienCabannes @CharlesArnal @akiezun
 /.claude/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @Deicyde @Logan-Cole-Luna @neelsomani @rammalahmad @rmunos @toskua @zibo-yang
 /.claude/skills/atlas-security    @VivienCabannes @CharlesArnal @akiezun
