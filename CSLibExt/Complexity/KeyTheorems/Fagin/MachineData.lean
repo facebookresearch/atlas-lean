@@ -18,7 +18,7 @@ For a polynomial-time machine `V` deciding a relation on pairs of bit strings (r
 its Cook–Levin encoding that the tableau sentence uses. `tabOK_iff`: for a graph `(n, t)` with a
 canonical table, some certificate of length at most `p(|x|)` is accepted on the canonical
 encoding `x` of `(n, t)` iff there is an accepting tableau (`Sentence.Data.TabOK`) with a
-certificate of that length, provided the number of rows `T` covers the running time and the
+certificate of that length, provided the number of rows `T` covers the time bound and the
 stack cap `H` covers the input and `T + 1` steps.
 -/
 
@@ -164,12 +164,12 @@ private theorem cell_initList_graphInput (p : Polynomial ℕ) (k1 k2 n : ℕ) (t
   rfl
 
 /-- **Acceptance as an accepting tableau.** Let $V$ be a polynomial-time machine computing a
-relation on pairs of bit strings, $p$ a polynomial, $(n, t)$ a graph with $|t| = n^2$, and $X =
-2\,\mathrm{size}(n) + 1 + 3n^2$ the length of its canonical encoding $x$. Suppose $T$ is at least
-the running time of $V$ on inputs of length $X + 1 + p(X)$ and $H \ge X + 1 + p(X) + (T + 1) d + 1$,
-where $d$ is the window depth of $V$. Then some certificate $y$ with $|y| \le p(X)$ makes $V$ accept
-$(x, y)$ if and only if, for some certificate $y$ with $|y| \le p(X)$, the tableau data of $V$ has
-an accepting tableau with $T + 1$ rows and stack cap $H$ for $(n, t)$ and $y$. -/
+relation on pairs of bit strings, with time bound $q$, let $p$ be a polynomial, $(n, t)$ a graph
+with $|t| = n^2$, and $X = 2\,\mathrm{size}(n) + 1 + 3n^2$ the length of the canonical encoding $x$
+of $(n, t)$. Suppose $q(X + 1 + p(X)) \le T$ and $X + 1 + p(X) + (T + 1) d + 1 \le H$, where $d$ is
+the window depth of $V$. Then some certificate $y$ with $|y| \le p(X)$ makes $V$ accept $(x, y)$ if
+and only if, for some certificate $y$ with $|y| \le p(X)$, the tableau data of $V$ has an accepting
+tableau with $T + 1$ rows and stack cap $H$ for $(n, t)$ and $y$. -/
 theorem tabOK_iff (p : Polynomial ℕ) (k1 k2 : ℕ) (n : ℕ) (t : List Bool) (ht : t.length = n * n)
     (T H : ℕ)
     (hT : V.time.eval

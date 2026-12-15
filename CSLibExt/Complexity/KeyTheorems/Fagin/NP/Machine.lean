@@ -55,7 +55,7 @@ inductive K (D : ℕ)
 -- over the alphabet `Bool`, with labels `L` and one Boolean of internal state.
 abbrev Stmt (D : ℕ) (L : Type) := TM2.Stmt (fun _ : K D => Bool) L Bool
 
-/-- **Stack contents of the Fagin verifier.** -/
+-- **Stack contents of the Fagin verifier.**
 abbrev Stk (D : ℕ) := ∀ _ : K D, List Bool
 
 /-- **Stack of a de Bruijn variable.** At quantifier depth $\ell \le D$, variable $j$ is held on
@@ -146,7 +146,7 @@ def FL (R : ℕ) : FaginFO → Type
 instance (R : ℕ) (ψ : FaginFO) : Fintype (FL R ψ) := FL.fintype R ψ
 instance (R : ℕ) (ψ : FaginFO) : DecidableEq (FL R ψ) := FL.decEq R ψ
 
-/-- **Entry label of the code of a formula.** -/
+-- **Entry label of the code of a formula.**
 def entry (R : ℕ) : (ψ : FaginFO) → FL R ψ
   | .eq _ _ => (EqL.go : EqL)
   | .rel _ _ => (RelL.init : RelL R)

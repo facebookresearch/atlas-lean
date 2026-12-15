@@ -339,9 +339,10 @@ noncomputable def certPoly (k A : ℕ) : Polynomial ℕ :=
 
 /-- **The verifier decides the encodings.** Let $K$ be a class of graphs defined, on graphs $(n, t)$
 with $|t| = n^2$, by the existential second-order sentence $(k, \varphi)$ for $n > 0$ and by the
-boolean $e$ for $n = 0$. Then a bit string $x$ is the canonical encoding of a member of $K$ with
-$|t| = n^2$ if and only if some certificate $w$, of length at most the certificate bound for $k$ and
-the largest arity in $\varphi$ evaluated at $|x|$, makes the verifier's check of $(x, w)$ true. -/
+boolean $e$ for $n = 0$. Then a bit string $x$ decodes, under the canonical bitstring decoding of
+pairs, to a graph $(n, t) \in K$ with $|t| = n^2$ if and only if some certificate $w$, of length at
+most the certificate bound for $k$ and the largest arity in $\varphi$ evaluated at $|x|$, makes the
+verifier's check of $(x, w)$ true. -/
 theorem faginEncodings_iff_spec (K : Set FaginGraph) (k : ℕ) (φ : FaginFO) (e : Bool)
     (hK : ∀ G : FaginGraph, G.2.length = G.1 * G.1 →
       (G ∈ K ↔ (if h : 0 < G.1 then faginESOSat G h k φ else e = true)))

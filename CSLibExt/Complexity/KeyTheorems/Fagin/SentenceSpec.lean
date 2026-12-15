@@ -37,8 +37,9 @@ variable (D : Data)
 
 /-- **Table-driven row update.** For tableau data, a stack cap $H$, a situation $i$, an old row and
 a stack $s$, writing $p$ and $c$ for the numbers of symbols that $i$ pushes on and consumes from
-$s$: the new cell at depth $j$ is the pushed symbol $j$ if $j < p$; the old cell at depth $j - p +
-c$ if $j < (H - \max(p, c)) + p$, with truncated subtraction; and the empty code otherwise. -/
+$s$: the new cell at depth $j$ is the pushed symbol $j$ if $j < p$; the old cell at depth
+$j - p + c$ if $j < (H - \max(p, c)) + p$, with truncated subtraction; and the empty code otherwise.
+-/
 def tabRowD (H i : ℕ) (old : ℕ → ℕ → ℕ) (s j : ℕ) : ℕ :=
   if j < D.pl i s then D.pu i s j
   else if j < H - max (D.pl i s) (D.cn i s) + D.pl i s then old s (j - D.pl i s + D.cn i s)

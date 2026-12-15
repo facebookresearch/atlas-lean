@@ -29,15 +29,20 @@ open NFO Arith Data
 
 variable {n : ℕ} (D : Data) (S : ℕ → List (Fin n) → Prop)
 
-/-- **Size assumptions on the number of vertices.** For tableau data $D$ and $n$ vertices: $n \ge
-2$, $k_1 \ge 1$, $k_2 \ge 3$ and the window depth is below $n$. -/
+/-- **Size assumptions on the number of vertices.** For tableau data $D$ and $n$ vertices:
+$n \ge 2$, $k_1 \ge 1$, $k_2 \ge 3$ and the window depth is below $n$. -/
 structure Large : Prop where
   two_le : 2 ≤ n
   k1_pos : 1 ≤ D.k1
   k2_ge : 3 ≤ D.k2
   d_lt : D.d < n
 
-/-- **Well-formed data**: codes in range, certificate codes distinct and nonzero. -/
+/-- **Well-formed tableau data.** For every situation below $N$: its label/state and next
+label/state codes are below $A_0$, its window codes and pushed symbols below $g$, and its numbers of
+pushed symbols at most the window depth; moreover $g > 0$, the initial and accepting codes are below
+$A_0$, the codes of the accept symbol, of the bits, of the separator and of the certificate bits are
+below $g$, the two certificate-bit codes are nonzero and distinct, and the input and output stack
+numbers are below $K$. -/
 structure WF : Prop where
   la_lt : ∀ i < D.N, D.la i < D.A0
   wa_lt : ∀ i < D.N, ∀ s < D.KK, ∀ r < D.d, D.wa i s r < D.g
@@ -500,7 +505,10 @@ theorem rows_complete (hL : Large D (n := n)) (hW : WF D) (lab : ℕ → ℕ)
     refine ⟨(hlabS _ hW.uAcc_lt v hv).2 (by rw [hv']; exact hacc1), fun w hw hw0 => ?_⟩
     exact (hcellS _ hW.sOut_lt _ hW.cAcc_lt v w hv hw).2 (by rw [hv', hw0]; exact hacc2)
 
-/-- **The tableau sentence under the standard interpretation.** -/
+/-- **The tableau sentence under the standard interpretation.** Under the standard interpretation,
+the size assumptions and well-formed data, the tableau sentence holds under an assignment if and
+only if the tableau relations are functional, every row follows from the previous one, the last row
+accepts, and the first row with its constants holds under that assignment. -/
 theorem eval_tableau (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) (ρ : ℕ → Fin n) :
     Eval S D.tableau ρ ↔
       FunOK D S ∧ StepRowsS D S ∧ AccRowS D S ∧ Eval S D.constPart ρ := by

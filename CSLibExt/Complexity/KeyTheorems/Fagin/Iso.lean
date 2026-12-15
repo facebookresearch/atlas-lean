@@ -48,8 +48,9 @@ theorem relabel_length (G : FaginGraph) (σ : Equiv.Perm (Fin G.1)) :
     (relabel G σ).2.length = (relabel G σ).1 * (relabel G σ).1 := by
   simp [relabel]
 
-/-- **The vertex bijection of a relabelling**: $\sigma$, read into the vertices of the relabelled
-graph. -/
+/-- **Vertex bijection of a relabelling.** For a graph $G$ and a permutation $\sigma$ of its
+vertices, the bijection $\sigma$ from the vertices of $G$ to the vertices of the relabelled graph,
+which has the same number of vertices. -/
 def relabelEquiv (G : FaginGraph) (σ : Equiv.Perm (Fin G.1)) : Fin G.1 ≃ Fin (relabel G σ).1 :=
   σ.trans (finCongr (relabel_fst G σ).symm)
 
@@ -149,8 +150,8 @@ theorem exists_perm_of_strictTotal {n : ℕ} (r : Fin n → Fin n → Prop)
     · exact ne_of_gt ((hiff b a).1 h') h
   exact ⟨Equiv.ofBijective g (Finite.injective_iff_bijective.1 hinj), fun a b => hiff a b⟩
 
-/-- **Pairwise distinctness of the names $0, \dots, m-1$**: the formulas $x_j \ne x_i$ for
-$j < i < m$. -/
+/-- **Pairwise distinctness of the first $m$ names.** The list of the formulas $\lnot (x_j = x_i)$
+for $j < i < m$. -/
 def distinctPairs (m : ℕ) : List NFO :=
   (List.range m).flatMap fun i => (List.range i).map fun j => NFO.not (NFO.eq j i)
 
@@ -193,7 +194,8 @@ private theorem distinct_upds_range_iff {α : Type*} (ρ : ℕ → α) {m : ℕ}
     rw [upds_range ρ hv j (by omega), upds_range ρ hv i hi]
     exact h j i _ _ hji
 
-/-- **At least $m$ elements**: the sentence $\exists x_1 \dots x_m$, pairwise distinct. -/
+/-- **At least $m$ elements.** The sentence $\exists x_0 \dots \exists x_{m-1}$ saying that
+$x_0, \dots, x_{m-1}$ are pairwise distinct. -/
 def atLeast (m : ℕ) : NFO := NFO.exs (List.range m) (NFO.conj (distinctPairs m))
 
 @[simp] theorem free_atLeast (m : ℕ) : (atLeast m).free = ∅ := by

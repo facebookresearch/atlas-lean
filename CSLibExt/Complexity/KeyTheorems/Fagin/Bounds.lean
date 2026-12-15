@@ -15,9 +15,9 @@ import Mathlib.Algebra.Order.BigOperators.Group.List
 # Polynomial bounds for the tableau sentence
 
 The tableau sentence for graphs with `n` vertices uses `n ^ k₁` time steps and `n ^ k₂` stack
-depths. For fixed polynomials (the certificate bound `p` and the running time `q` of the
+depths. For fixed polynomials (the certificate bound `p` and the time bound `q` of the
 verifier) and a fixed window depth `d`, suitable exponents and a threshold `n₀` exist such that
-for every `n ≥ n₀` the time steps cover the running time on inputs of length `X + 1 + p(X)`,
+for every `n ≥ n₀` the time steps cover the time bound `q` evaluated at `X + 1 + p(X)`,
 where `X = 2 · size n + 1 + 3 n²` is the length of the canonical encoding of an `n`-vertex
 graph, and the stack depths cover the input and `d` cells per step.
 -/
@@ -49,7 +49,11 @@ private theorem eval_le_pow_add (p : Polynomial ℕ) :
     rw [Polynomial.eval_monomial, pow_succ']
     exact Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) n)
 
-/-- **Exponents and threshold for the tableau sentence.** -/
+/-- **Exponents and threshold for the tableau sentence.** For polynomials $p$ and $q$ with
+natural-number coefficients, a natural number $d$ and a list of natural numbers $c$, there are
+$k_1 \ge 1$, $k_2 \ge 3$ and $n_0$ such that every $n \ge n_0$ satisfies, with
+$X = 2\,\mathrm{size}(n) + 1 + 3n^2$: $n \ge 2$, $d < n$, every entry of $c$ is below $n$,
+$q(X + 1 + p(X)) \le n^{k_1} - 1$, and $X + 1 + p(X) + n^{k_1} d + 1 \le n^{k_2}$. -/
 theorem exists_params (p q : Polynomial ℕ) (d : ℕ) (cs : List ℕ) :
     ∃ k1 k2 n0 : ℕ, 1 ≤ k1 ∧ 3 ≤ k2 ∧ ∀ n, n0 ≤ n →
       2 ≤ n ∧ d < n ∧ (∀ c ∈ cs, c < n) ∧

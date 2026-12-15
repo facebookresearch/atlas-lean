@@ -78,14 +78,15 @@ def tt : NFO := not (ex 0 (not (eq 0 0)))
 /-- **Falsity.** The sentence $\exists x_0\, \lnot(x_0 = x_0)$. -/
 def ff : NFO := ex 0 (not (eq 0 0))
 
-/-- **Implication** $\varphi \to \psi$, as $\lnot \varphi \lor \psi$. -/
+/-- **Implication.** For formulas $\varphi$ and $\psi$, the formula $\lnot \varphi \lor \psi$. -/
 def imp (φ ψ : NFO) : NFO := or (not φ) ψ
 
-/-- **Equivalence** $\varphi \leftrightarrow \psi$, as
-$(\varphi \to \psi) \land (\psi \to \varphi)$. -/
+/-- **Equivalence.** For formulas $\varphi$ and $\psi$, the formula
+$(\lnot \varphi \lor \psi) \land (\lnot \psi \lor \varphi)$. -/
 def iff (φ ψ : NFO) : NFO := and (imp φ ψ) (imp ψ φ)
 
-/-- **Universal quantification** $\forall x\, \varphi$, as $\lnot \exists x\, \lnot \varphi$. -/
+/-- **Universal quantification.** For a name $x$ and a formula $\varphi$, the formula
+$\lnot \exists x\, \lnot \varphi$. -/
 def all (x : ℕ) (φ : NFO) : NFO := not (ex x (not φ))
 
 /-- **Conjunction of a list of formulas.** The conjunction $\varphi_1 \land (\varphi_2 \land \dots)$
@@ -100,12 +101,15 @@ def disj : List NFO → NFO
   | [] => ff
   | φ :: l => or φ (disj l)
 
-/-- **Existential quantification over a list of names**, the first name outermost. -/
+/-- **Existential quantification over a list of names.** For names $x_1, \dots, x_m$ and a formula
+$\varphi$, the formula $\exists x_1 \dots \exists x_m\, \varphi$, the first name outermost. -/
 def exs : List ℕ → NFO → NFO
   | [], φ => φ
   | x :: xs, φ => ex x (exs xs φ)
 
-/-- **Universal quantification over a list of names**, the first name outermost. -/
+/-- **Universal quantification over a list of names.** For names $x_1, \dots, x_m$ and a formula
+$\varphi$, the formula $\forall x_1 \dots \forall x_m\, \varphi$, each $\forall x$ written as
+$\lnot \exists x\, \lnot$, the first name outermost. -/
 def alls : List ℕ → NFO → NFO
   | [], φ => φ
   | x :: xs, φ => all x (alls xs φ)
@@ -276,7 +280,9 @@ theorem free_alls (xs : List ℕ) (φ : NFO) (x : ℕ) :
     simp only [alls, all, free, Finset.mem_erase, ih, List.mem_cons]
     tauto
 
-/-- **Truth depends only on the free variables.** -/
+/-- **Truth depends only on the free variables.** For an interpretation $S$ of the relation symbols,
+a named formula $\varphi$ and assignments $\rho$, $\rho'$ that agree on the free variables of
+$\varphi$, the formula $\varphi$ holds under $\rho$ if and only if it holds under $\rho'$. -/
 theorem eval_congr (φ : NFO) {ρ ρ' : ℕ → α} (h : ∀ x ∈ φ.free, ρ x = ρ' x) :
     Eval S φ ρ ↔ Eval S φ ρ' := by
   induction φ generalizing ρ ρ' with
@@ -306,7 +312,11 @@ theorem eval_congr (φ : NFO) {ρ ρ' : ℕ → α} (h : ∀ x ∈ φ.free, ρ x
     · simp only [Function.update_of_ne hxy]
       exact h x (Finset.mem_erase.2 ⟨hxy, hx⟩)
 
-/-- **Transport along a bijection of domains.** -/
+/-- **Transport along a bijection of domains.** For a bijection $e$ from a domain $\alpha$ to a
+domain $\beta$, an interpretation $S$ of the relation symbols on $\alpha$, a named formula $\varphi$
+and an assignment $\rho$ in $\alpha$, the formula $\varphi$ holds in $\alpha$ under $S$ and $\rho$
+if and only if it holds in $\beta$ under the relations of $S$ carried along $e$ and the assignment
+$e \circ \rho$. -/
 theorem eval_equiv (e : α ≃ β) (φ : NFO) (ρ : ℕ → α) :
     Eval S φ ρ ↔ Eval (fun i l => S i (l.map e.symm)) φ (e ∘ ρ) := by
   induction φ generalizing ρ with
@@ -347,9 +357,9 @@ private theorem varIdx_cons (x : ℕ) (ctx : List ℕ) (y : ℕ) :
 
 /-- **Compilation is correct.** Let $G$ be a graph, $S$ an interpretation of the relation symbols,
 $\varphi$ a named formula, a context of bound names, $\rho$ an assignment of named variables and
-$\rho'$ an assignment of de Bruijn indices that gives the index of each name in the context the
-value $\rho$ gives the name. Then the compiled formula holds under $\rho'$ if and only if $\varphi$
-holds under $\rho$. -/
+$\rho'$ an assignment of de Bruijn indices such that, for every name $x$, $\rho'$ gives the de
+Bruijn index of $x$ in the context the value $\rho(x)$. Then the compiled formula holds under
+$\rho'$ if and only if $\varphi$ holds under $\rho$. -/
 theorem faginEval_toFO (G : FaginGraph) (S : ℕ → List (Fin G.1) → Prop) (φ : NFO) :
     ∀ (ctx : List ℕ) (ρ' ρ : ℕ → Fin G.1), (∀ x, ρ' (varIdx ctx x) = ρ x) →
       (faginEval G ρ' S (toFO ctx φ) ↔ Eval S φ ρ) := by
@@ -380,7 +390,12 @@ theorem faginEval_toFO (G : FaginGraph) (S : ℕ → List (Fin G.1) → Prop) (�
       simp
     · simp [hyx, h y]
 
-/-- **Existential second-order satisfaction of a compiled sentence.** -/
+/-- **Existential second-order satisfaction of a compiled sentence.** For a graph $G$ with at least
+one vertex, a number $k$ and a named formula $\varphi$, $G$ satisfies the existential second-order
+sentence $k$ with the compiled formula of $\varphi$ (empty context) if and only if there are
+relations $R_0, \dots, R_{k-1}$ on lists of vertices such that $\varphi$ holds when relation symbol
+$0$ is the edge relation, symbol $j + 1$ is $R_j$ for $j < k$, higher symbols are empty, and every
+name denotes vertex $0$. -/
 theorem faginESOSat_toFO (G : FaginGraph) (h : 0 < G.1) (k : ℕ) (φ : NFO) :
     faginESOSat G h k (toFO [] φ) ↔ ∃ R : (j : Fin k) → List (Fin G.1) → Prop,
       Eval (faginBase G (fun j => if h' : j < k then R ⟨j, h'⟩ else fun _ => False)) φ

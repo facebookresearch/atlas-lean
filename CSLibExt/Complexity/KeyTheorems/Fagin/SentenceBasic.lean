@@ -146,8 +146,8 @@ theorem eval_mul3 (hS : Std D S) {xs ys zs : List ℕ} (hx : xs.length = D.k2)
 
 /-! ### Numbers as lists of vertices -/
 
-/-- **The tuple of a number.** For natural numbers $n$, $m$ and $c$, a list of $m$ vertices of $\{0,
-\dots, n - 1\}$ whose base-$n$ value is $c$ if $c < n^m$, and the empty list otherwise. -/
+/-- **The tuple of a number.** For natural numbers $n$, $m$ and $c$, a list of $m$ vertices of
+$\{0, \dots, n - 1\}$ whose base-$n$ value is $c$ if $c < n^m$, and the empty list otherwise. -/
 noncomputable def tup (n m c : ℕ) : List (Fin n) :=
   if h : c < n ^ m then Classical.choose (exists_tval h) else []
 
