@@ -28,11 +28,6 @@ $N_M \subseteq A^1(M)_\mathbb{R}$ is the set of classes of convex piecewise line
 $\Sigma_M$, a closed convex cone. A class is **ample** if it lies in $K_M$ and **nef** if it lies
 in $N_M$.
 
-## Remarks
-
-See also on main: [The class $\ell(c)$](ell-class.md) and
-[Strictly submodular function](is-strictly-submodular.md).
-
 ## Depends on
 
 - [Bergman fan of a matroid](bergman-fan.md), for the fan $\Sigma_M$
@@ -41,6 +36,11 @@ See also on main: [The class $\ell(c)$](ell-class.md) and
 - [The generator $x_F$ of the Chow ring](x.md), for the generators identified with Courant
   functions
 - [Nonempty proper flats of a matroid](proper-flat.md), for the flats labelling the generators
+
+## Background
+
+- [The class $\ell(c)$](ell-class.md)
+- [Strictly submodular function](is-strictly-submodular.md)
 
 ## Sources
 
