@@ -18,7 +18,7 @@ $$
 f_i(B^{2n}(r_i))\cap f_j(B^{2n}(r_j))=\varnothing\quad(i\ne j).
 $$
 
-The symplectic condition holds throughout each open neighborhood. The containment and disjointness conditions concern the closed-ball images. For $k=1$, disjointness is vacuous. Empty packings and zero capacities are excluded.
+For $k=1$, disjointness is vacuous. Empty packings and zero capacities are excluded.
 
 ## Depends on
 
