@@ -76,11 +76,14 @@ structure EffectiveReachabilityFamilyData {ι S AP : Type*} [Countable S] [Primc
   canReach_computable : Computable canReach
   canReach_iff : ∀ i s, canReach (i, s) = true ↔ Reaches (D i) s (A i)
 
-/-- **Uniform finite exploration approximates decisive reachability.** One partial computable
-procedure takes an index for an effective Markov chain, an initial state, and a positive rational
-precision. Whenever that chain is decisive for the indexed target, the procedure terminates with
-rational lower and upper bounds on the probability of eventually reaching the target, with gap at
-most the requested precision. It need not terminate at a non-decisive index.
+/-- **Uniform finite exploration approximates decisive reachability.** Take a family of countable
+Markov chains and target sets, indexed by a computably encoded type, with uniformly decidable
+target membership and reachability, computable finite successor lists, and exact computable
+rational transition probabilities. One partial computable procedure takes an index, an initial
+state and a positive rational precision. Whenever the indexed chain is decisive with respect to
+that initial state and the indexed target, the procedure halts with rational lower and upper
+bounds, at most the precision apart, on the probability of eventually reaching the target from
+that state. It need not halt on other inputs.
 
 Source: [A. Finkel, S. Haddad, and L. Ye, *About decisiveness of dynamic probabilistic models*
 (§2.2, Proposition 7 and Algorithm 1)][finkel2023decisiveness];
@@ -138,9 +141,10 @@ structure RationalPolynomialWeight (d : ℕ) where
 def weightArgument (d z o : ℕ) (t : Transition z o) (m : Counters d) : ℕ :=
   Encodable.encode (t, List.ofFn m)
 
-/-- Finite weight data; polynomial weights may use natural coefficients, or nonnegative rational
-coefficients with a positive constant term and positive integer values. The program certificate
-guarantees termination and positivity on every encoded transition/counter-vector input. -/
+/-- Finite weight data; polynomial weights have a positive constant term and either natural
+coefficients or nonnegative rational coefficients with positive integer values. The program
+certificate guarantees termination and positivity on every encoded transition/counter-vector
+input. -/
 inductive WeightData (d z o : ℕ) where
   | static (constants : Transition z o → ℕ+)
   | polynomial (coefficients : Transition z o → PolynomialWeight d)
