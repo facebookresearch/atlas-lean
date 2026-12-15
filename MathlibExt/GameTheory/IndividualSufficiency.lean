@@ -57,12 +57,12 @@ the state, depend on her own signal in $S$ alone.
   the published version, open access under CC BY-NC 3.0.
 * D. Bergemann and S. Morris, *The comparison of information structures in games: Bayes
   correlated equilibrium and individual sufficiency*, Cowles Foundation Discussion Paper 1909R,
-  Yale University (2014) (not read).
+  Yale University (2014) (not read; unverified).
 * D. Blackwell, *Comparison of experiments*, Proceedings of the Second Berkeley Symposium on
   Mathematical Statistics and Probability, University of California Press (1951) 93–102
-  (not read).
+  (not read; unverified).
 * D. Blackwell, *Equivalent comparisons of experiments*, Annals of Mathematical Statistics 24
-  (1953) 265–272 (not read).
+  (1953) 265–272 (not read; unverified).
 -/
 
 @[expose] public section
@@ -257,8 +257,9 @@ S. Morris, *Bayes correlated equilibrium and the comparison of information struc
 Theoretical Economics 11(2) (2016) 487–522, which says there, for a finite set of states, that
 with a single player individual sufficiency is the sufficiency order on experiments of
 D. Blackwell, *Comparison of experiments*, Proceedings of the Second Berkeley Symposium on
-Mathematical Statistics and Probability (1951) 93–102 (not read), and *Equivalent comparisons of
-experiments*, Annals of Mathematical Statistics 24 (1953) 265–272 (not read). -/
+Mathematical Statistics and Probability (1951) 93–102 (not read; unverified), and *Equivalent
+comparisons of experiments*, Annals of Mathematical Statistics 24 (1953) 265–272
+(not read; unverified). -/
 theorem isIndividuallySufficient_iff_blackwell {X Y : Type*} [Fintype X] [Fintype Y]
     [DecidableEq Y] [Nonempty Θ] (S : InformationStructure Unit (fun _ => X) Θ)
     (S' : InformationStructure Unit (fun _ => Y) Θ) :
