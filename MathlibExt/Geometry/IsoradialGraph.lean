@@ -12,6 +12,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Geometry.Euclidean.PerpBisector
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -31,7 +32,7 @@ rhombi of side `δ`.
 ## Main definitions
 
 * `MathlibExt.Geometry.IsoradialGraph.IsPlaneStraightGraph G z`: `z` draws the simple graph `G` in
-  `ℂ` with straight edges that meet only at common endpoints.
+  `ℂ` with straight edges that meet only at common endpoints, and the drawing is locally finite.
 * `MathlibExt.Geometry.IsoradialGraph.faces G z`: the faces, the connected components of the
   complement of the drawing; `dualFaces G z` are the faces that are vertices of the dual graph.
 * `MathlibExt.Geometry.IsoradialGraph.IsInscribedAt z δ c F`: the face `F` is a polygon inscribed
@@ -46,6 +47,8 @@ rhombi of side `δ`.
 
 ## Main results
 
+* `MathlibExt.Geometry.IsoradialGraph.IsPlaneStraightGraph.isPlanar`: a plane straight graph is
+  straight-line planar in the sense of `SimpleGraph.IsPlanar`.
 * `MathlibExt.Geometry.IsoradialGraph.IsInscribedAt.unique`: the circumcenter of a face is unique.
 * `MathlibExt.Geometry.IsoradialGraph.IsIsoradial.dist_diamondPoint`: adjacent vertices of the
   diamond graph are at distance `δ`.
@@ -59,23 +62,27 @@ rhombi of side `δ`.
 ## Conventions
 
 * A graph is a simple graph `G` on a type `V`, drawn by an injective `z : V → ℂ`. Two distinct
-  edges meet only at a common endpoint, and no vertex lies on an edge it does not end. Local
-  finiteness of the drawing is not assumed, as the page does not assume it.
+  edges meet only at a common endpoint, no vertex lies on an edge it does not end, and the drawing
+  is locally finite: a compact set holds finitely many vertices and meets finitely many edges. So
+  the vertices are discrete and have finite degree, as the sums over neighbours of the source
+  require.
 * A face is a connected component of the complement of the drawing. It is a dual vertex when it
-  is bounded, or when the graph is infinite, as the page says; the unbounded face of a finite graph
-  is not required to be inscribed.
-* A face is inscribed when the vertices on its boundary lie on the circle and the face is the
-  interior of their convex hull, that is, a convex polygon with these corners. The source says
-  only that each face is inscribed in a circle with its center inside; the second clause says that
-  the face is the polygon of its vertices, which excludes a face with an edge hanging into it or
-  with a vertex in the middle of a side.
-* The statement that the rhombi tile the plane, and the example of the square grid, are not
-  stated here.
+  is bounded, or when the graph is infinite; restricting a finite graph to its bounded faces is the
+  convention here, as its unbounded face cannot be inscribed.
+* A face is inscribed in the circle of radius `δ` about `c` when `c` is inside the face, the
+  vertices on its boundary lie on the circle, and the face is the interior of their convex hull, a
+  convex polygon with these corners. The source asks that each face be inscribed in a circle of
+  radius `δ`, and assumes separately that the centers are inside the faces, so that the dual graph
+  embeds. The last clause is added here: for a bounded face of a locally finite drawing it follows
+  from the others (not proved here), and it is kept so that the circumcenter is unique
+  (`IsInscribedAt.unique`).
+* That the rhombi form a tiling of the domain, and the example of the square grid, are not stated
+  here.
 
 ## References
 
-* [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs*, §1.2 and §2.1
-  (arXiv version 2)][chelkak2011discrete].
+* [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2 and
+  §2.1)][chelkak2011discrete]. Version 2 of 10 May 2011 is the version read.
 -/
 
 @[expose] public section
@@ -99,19 +106,77 @@ noncomputable def edgeSegment (z : V → ℂ) (e : Sym2 V) : Set ℂ :=
 @[simp] theorem edgeSegment_mk (z : V → ℂ) (a b : V) :
     edgeSegment z s(a, b) = segment ℝ (z a) (z b) := rfl
 
-/-- **A planar graph embedded in `ℂ` with straight edges and no crossings.** The map `z` draws
-the vertices of the simple graph `G` at distinct points; two distinct edges meet only at an
-endpoint they share; and no vertex lies on an edge it is not an end of. Local finiteness of the
-drawing is not assumed.
+/-- **A locally finite planar graph embedded in `ℂ` with straight edges.** The map `z` draws the
+vertices of the simple graph `G` at distinct points; two distinct edges meet only at an endpoint
+they share; no vertex lies on an edge it is not an end of; and the drawing is locally finite: every
+compact set contains only finitely many vertices and meets only finitely many edges. The vertices
+are then discrete and have finite degree.
 
 Source: [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2, p. 2 and
-§2.1, p. 5)][chelkak2011discrete] speak of a planar graph embedded in `ℂ` with its edges drawn as
-straight intervals; the three clauses are the precise reading of "no edge crossings" here. -/
+§2.1, p. 5)][chelkak2011discrete] speak of a planar graph embedded in `ℂ`, with its edges drawn as
+straight intervals, and sum over the finite lists of neighbours of a vertex ((1.1), p. 3;
+Definition 2.1, p. 7). The four clauses are the precise reading of that here. -/
 def IsPlaneStraightGraph (G : SimpleGraph V) (z : V → ℂ) : Prop :=
   Function.Injective z ∧
   (∀ e ∈ G.edgeSet, ∀ e' ∈ G.edgeSet, e ≠ e' →
     ∀ p ∈ edgeSegment z e ∩ edgeSegment z e', ∃ w ∈ e, w ∈ e' ∧ z w = p) ∧
-  (∀ e ∈ G.edgeSet, ∀ w, w ∉ e → z w ∉ edgeSegment z e)
+  (∀ e ∈ G.edgeSet, ∀ w, w ∉ e → z w ∉ edgeSegment z e) ∧
+  ∀ K : Set ℂ, IsCompact K → {v | z v ∈ K}.Finite ∧
+    {e | e ∈ G.edgeSet ∧ (edgeSegment z e ∩ K).Nonempty}.Finite
+
+private theorem mem_segment_iff_coords {p q w : ℂ} :
+    w ∈ segment ℝ p q ↔ ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧
+      w.re = p.re + t * (q.re - p.re) ∧ w.im = p.im + t * (q.im - p.im) := by
+  rw [segment_eq_image']
+  constructor
+  · rintro ⟨t, ⟨h0, h1⟩, rfl⟩
+    exact ⟨t, h0, h1, by simp, by simp⟩
+  · rintro ⟨t, h0, h1, hr, hi⟩
+    exact ⟨t, ⟨h0, h1⟩, Complex.ext (by simpa using hr.symm) (by simpa using hi.symm)⟩
+
+private theorem mem_segment_iff_segment {p q : ℂ} {x : ℝ × ℝ} :
+    x ∈ SimpleGraph.Segment (p.re, p.im) (q.re, q.im) ↔ (⟨x.1, x.2⟩ : ℂ) ∈ segment ℝ p q := by
+  rw [mem_segment_iff_coords]
+  rfl
+
+/-- **A plane straight graph is straight-line planar.** If `z` draws `G` in `ℂ` as in
+`IsPlaneStraightGraph`, then `G` is straight-line planar in the sense of `SimpleGraph.IsPlanar`,
+by the drawing `v ↦ ((z v).re, (z v).im)`.
+
+Source: derived here. -/
+theorem IsPlaneStraightGraph.isPlanar {G : SimpleGraph V} {z : V → ℂ}
+    (h : IsPlaneStraightGraph G z) : G.IsPlanar := by
+  right
+  refine ⟨fun v => ((z v).re, (z v).im), ?_, ?_, ?_⟩
+  · intro a b hab
+    apply h.1
+    exact Complex.ext (congrArg Prod.fst hab) (congrArg Prod.snd hab)
+  · intro v w hvw hf
+    apply hvw.ne
+    apply h.1
+    exact Complex.ext (congrArg Prod.fst hf) (congrArg Prod.snd hf)
+  · intro v w x y hvw hxy hne p ⟨hp1, hp2⟩
+    have hne' : s(v, w) ≠ s(x, y) := by
+      intro heq
+      apply hne
+      ext u
+      have := congrArg (fun e : Sym2 V => u ∈ e) heq
+      simpa [Sym2.mem_iff] using this
+    have h1 : (⟨p.1, p.2⟩ : ℂ) ∈ edgeSegment z s(v, w) := by
+      rw [edgeSegment_mk]; exact mem_segment_iff_segment.mp hp1
+    have h2 : (⟨p.1, p.2⟩ : ℂ) ∈ edgeSegment z s(x, y) := by
+      rw [edgeSegment_mk]; exact mem_segment_iff_segment.mp hp2
+    obtain ⟨u, hu1, hu2, hzu⟩ := h.2.1 s(v, w) hvw s(x, y) hxy hne' ⟨p.1, p.2⟩ ⟨h1, h2⟩
+    have hpu : p = ((z u).re, (z u).im) := by rw [hzu]
+    have hu1' : u = v ∨ u = w := by simpa [Sym2.mem_iff] using hu1
+    have hu2' : u = x ∨ u = y := by simpa [Sym2.mem_iff] using hu2
+    refine ⟨?_, ?_⟩
+    · rcases hu1' with rfl | rfl
+      · exact Or.inl hpu
+      · exact Or.inr hpu
+    · rcases hu2' with rfl | rfl
+      · exact Or.inl hpu
+      · exact Or.inr hpu
 
 /-- **The drawing of a graph.** The union of the points of the vertices and the segments of the
 edges. Its complement is the set of points that lie in a face.
@@ -132,9 +197,9 @@ noncomputable def faces (G : SimpleGraph V) (z : V → ℂ) : Set (Set ℂ) :=
 /-- **The faces that are vertices of the dual graph.** Every bounded face, and every face when
 the graph is infinite: a finite graph has an unbounded face that is not a dual vertex.
 
-Source: the page states this choice; [D. Chelkak and S. Smirnov, *Discrete complex analysis on
-isoradial graphs* (§1.2, p. 2)][chelkak2011discrete] ask each face of an isoradial graph to be
-inscribed. -/
+Source: [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2,
+p. 2)][chelkak2011discrete] ask each face of an isoradial graph to be inscribed; the restriction
+to the bounded faces of a finite graph is the convention here. -/
 noncomputable def dualFaces (G : SimpleGraph V) (z : V → ℂ) : Set (Set ℂ) :=
   {F ∈ faces G z | Bornology.IsBounded F ∨ Infinite V}
 
@@ -147,12 +212,13 @@ noncomputable def faceCorners (z : V → ℂ) (F : Set ℂ) : Set ℂ := range z
 /-- **A face inscribed in a circle.** The face `F` is inscribed in the circle of radius `δ` about
 `c` when `c` lies strictly inside `F`, every vertex on the boundary of `F` lies on the circle, and
 `F` is the interior of the convex hull of these vertices: a convex polygon whose corners are on
-the circle. The last clause makes precise that the face is the polygon of its vertices; it holds
-for every convex polygon inscribed in a circle.
+the circle. The last clause is the precise form of "polygon inscribed in a circle" used here.
 
 Source: [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2,
-p. 2)][chelkak2011discrete]: each face is inscribed into a circle of radius `δ`, with the circle
-centers inside the faces. The last clause is added here. -/
+p. 2)][chelkak2011discrete]: each face is inscribed into a circle of radius `δ`, and, if all circle
+centers are inside the corresponding faces, the dual graph embeds at the centers; the position of
+the center inside the face is that separate assumption of the source, part of the definition here.
+The last clause is added here. -/
 def IsInscribedAt (z : V → ℂ) (δ : ℝ) (c : ℂ) (F : Set ℂ) : Prop :=
   c ∈ F ∧ faceCorners z F ⊆ sphere c δ ∧ F = interior (convexHull ℝ (faceCorners z F))
 
@@ -162,7 +228,9 @@ face that is a vertex of the dual graph (`dualFaces`) is inscribed in a circle o
 a point strictly inside it.
 
 Source: [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2,
-p. 2)][chelkak2011discrete]. -/
+p. 2)][chelkak2011discrete]: an isoradial graph has every face inscribed in a circle of a common
+radius `δ`; the assumption that the circle centers are inside the faces is part of the definition
+here. -/
 def IsIsoradial (δ : ℝ) (G : SimpleGraph V) (z : V → ℂ) : Prop :=
   0 < δ ∧ IsPlaneStraightGraph G z ∧ ∀ F ∈ dualFaces G z, ∃ c, IsInscribedAt z δ c F
 
@@ -278,8 +346,10 @@ theorem IsIsoradial.dist_diamondPoint (h : IsIsoradial δ G z) {v : V} {F : ↥(
 end Diamond
 
 /-- **The half-angle of a rhombus.** For the diagonal from `p` to `q` of a rhombus of side `δ`, the
-angle `θ ∈ [0, π / 2]` at `p` and `q` between the diagonal and a side, so that
-`‖q - p‖ = 2 δ cos θ` (`IsIsoradial.rhombus`).
+angle at `p` and `q` between the diagonal and a side, defined as `arccos (‖q - p‖ / (2 δ))`, so that
+`‖q - p‖ = 2 δ cos θ` (`IsIsoradial.rhombus`). With Mathlib's conventions it is `0` when
+`‖q - p‖ ≥ 2 δ > 0` and `π / 2` when `δ = 0`, values that no rhombus of an isoradial graph has;
+there it lies in `(0, π / 2)`.
 
 Source: [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2,
 p. 2)][chelkak2011discrete] work with the half-angles of the rhombi; the formula for the angle is
@@ -453,9 +523,9 @@ end Rhombus
 /-- **An edge that has a rhombus.** The edge between `a` and `b` has a face of the dual graph on
 each side: two different dual faces both have the whole segment of the edge on their boundary.
 
-Source: derived here, as the condition for the rhombus `z_e` of the edge in
-[D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs* (§1.2,
-p. 2)][chelkak2011discrete] to exist. -/
+Source: derived here, as the condition for the edge to be a diagonal of a rhombus of the diamond
+graph, whose rhombi [D. Chelkak and S. Smirnov, *Discrete complex analysis on isoradial graphs*
+(Definition 2.12, p. 11)][chelkak2011discrete] name by their centers. -/
 def HasRhombus (G : SimpleGraph V) (z : V → ℂ) (a b : V) : Prop :=
   ∃ F₁ ∈ dualFaces G z, ∃ F₂ ∈ dualFaces G z, F₁ ≠ F₂ ∧
     segment ℝ (z a) (z b) ⊆ frontier F₁ ∧ segment ℝ (z a) (z b) ⊆ frontier F₂
@@ -480,8 +550,7 @@ variable {δ η : ℝ} {G : SimpleGraph V} {z : V → ℂ}
 with a face on each side, in an embedding with the bounded-angles condition with parameter `η`,
 both diagonals have length at least `2 δ sin η`, which is positive.
 
-Source: derived here, for the remark of the page that the condition gives
-`|v₂ - v₁|, |u₂ - u₁| ≥ 2 δ sin η > 0`. -/
+Source: derived here. -/
 theorem HasBoundedAngles.diagonals_ge (hB : HasBoundedAngles δ η G z) {a b : V} (hab : G.Adj a b)
     {F₁ F₂ : Set ℂ} (h₁ : F₁ ∈ dualFaces G z) (h₂ : F₂ ∈ dualFaces G z) (hne : F₁ ≠ F₂)
     (e₁ : segment ℝ (z a) (z b) ⊆ frontier F₁) (e₂ : segment ℝ (z a) (z b) ⊆ frontier F₂) :
