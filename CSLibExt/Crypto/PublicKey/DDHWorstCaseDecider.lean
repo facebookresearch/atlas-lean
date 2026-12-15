@@ -29,11 +29,10 @@ A copy shifts the first coordinate to `u g^t` and the third to `w v^t` for a uni
 which keeps the triple a Diffie–Hellman triple or not, and then rerandomizes the last two
 coordinates with the first fixed (`rerandomize`). As the shifted first coordinate is uniform, a
 run of `D` on a copy of a Diffie–Hellman triple is a run of the real DDH experiment, and a run on
-a copy of any other triple one of the random experiment (`bind_rerandomize_eq_ddhReal` and
-`bind_rerandomize_eq_ddhRand`). By Hoeffding's inequality
-(`BestCandidate.measureReal_lt_abs_card_div_sub_le`), each of the three fractions is within
-`ε / 5` of its mean except with probability at most `2 exp (-2 N ε² / 25)`; when all three are,
-the answer is correct, and a union bound gives the error bound.
+a copy of any other triple one of the random experiment (`rerandomize_spec`). By Hoeffding's
+inequality (`BestCandidate.measureReal_lt_abs_card_div_sub_le`), each of the three fractions is
+within `ε / 5` of its mean except with probability at most `2 exp (-2 N ε² / 25)`. When all three
+are, the answer is correct, so a union bound gives the error bound.
 
 ## Implementation notes
 
@@ -52,7 +51,7 @@ namespace Cslib.Crypto.PublicKey.DDHRerandomization
 
 open Cslib.Probability.PMF Finset
 
-variable {G : Type*} [CommGroup G] {S : Type*} [Fintype S] [Nonempty S]
+variable {G : Type*} [CommGroup G] {S : Type} [Fintype S] [Nonempty S]
 
 variable (q : ℕ) [NeZero q] in
 /-- **Worst-case DDH decider from a distinguisher.** Let $G$ be a commutative group, $g \in G$
@@ -197,10 +196,10 @@ private theorem map_copy_eq [Fintype G] [Fact q.Prime] (hgen : ∀ x : G, x ∈ 
     rwa [← he, Equiv.apply_symm_apply] at h
   rw [hcopy]
   split_ifs with h
-  · exact bind_rerandomize_eq_ddhReal hgen hcard D (V := fun _ => v)
-      (W := fun x => w * gpow v (e.symm x)) fun x => (hshift x).mpr h
-  · exact bind_rerandomize_eq_ddhRand hgen hcard D (V := fun _ => v)
-      (W := fun x => w * gpow v (e.symm x)) fun x hx => h ((hshift x).mp hx)
+  · exact (rerandomize_spec hgen hcard).2.2.1 D (fun _ => v) (fun x => w * gpow v (e.symm x))
+      fun x => (hshift x).mpr h
+  · exact (rerandomize_spec hgen hcard).2.2.2 D (fun _ => v) (fun x => w * gpow v (e.symm x))
+      fun x hx => h ((hshift x).mp hx)
 
 -- When the three fractions are within `ε / 5` of their means, and the copies' mean is that of
 -- the real experiment, the copies' fraction is closer to the real one.
