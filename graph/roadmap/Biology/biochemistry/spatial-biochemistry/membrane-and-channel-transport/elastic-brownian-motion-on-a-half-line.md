@@ -22,9 +22,8 @@ None.
 
 ## Expansion
 
-Define the reflected Brownian motion and its symmetric boundary local time used in Section 2, including the normalization of $L$ and the relation between $B$ and $R$.
-
-[Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md) concerns local time of real Brownian motion; it does not specify the boundary-local-time normalization of this definition.
+- Define reflected Brownian motion on $[0,\infty)$ built from a Brownian motion $B$ (Lejay, Section 2).
+- Define the symmetric local time at $0$ of a reflected Brownian motion (Lejay, Section 2).
 
 ## Sources
 

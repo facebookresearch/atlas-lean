@@ -29,13 +29,11 @@ The source also relates the SNOB to diffusions with a thin layer around the barr
 ## Proof depends on
 
 - [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
-- The piecing-out theorem for Markov processes: Lejay, Section 3, Theorem 1, attributed there to Ikeda, Nagasawa and Watanabe.
 
 ## Expansion
 
-Define the piecing-out procedure and state the complete hypotheses and notation of Section 3, Theorem 1. Establish its cited proof dependencies and its applicability to elastic Brownian motion with rebirth at the two boundary points. The quoted theorem begins with "Using the above defined notation"; that notation and the construction preceding it are needed for a complete statement.
-
-Resolve the reflected-Brownian-motion and boundary-local-time prerequisites of the elastic Brownian motion definition ([Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md) covers real Brownian motion only). Existence of the constructed strong Markov process belongs on a separate result page once the piecing-out theorem and its application are stated with all hypotheses.
+- Define the piecing-out procedure for a Markov process (Lejay, Section 3).
+- Prove that piecing out elastic Brownian motion with rebirth at $0^+$ and $0^-$ yields a strong Markov process on $G$ (Lejay, Section 3, Theorem 1).
 
 ## Sources
 

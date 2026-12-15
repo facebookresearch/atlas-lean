@@ -8,13 +8,9 @@ Fix $\kappa>0$ and an [elastic Brownian motion](elastic-brownian-motion-on-a-hal
 
 - [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 
-## Proof depends on
-
-- The properties of local time invoked in Lejay, Section 2, to establish the strong Markov property of elastic Brownian motion.
-
 ## Expansion
 
-State and justify the local-time properties used in Section 2 to establish the strong Markov property.
+- Prove that elastic Brownian motion is a strong Markov process on $[0,\infty)\cup\{\dagger\}$ (Lejay, Section 2).
 
 ## Sources
 
