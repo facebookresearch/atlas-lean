@@ -1,8 +1,18 @@
 # Hermite polynomials and Gaussian derivatives
 
-Start with the constant polynomial one. Multiplication by the variable and subtraction of the formal derivative generate the probabilists’ Hermite sequence over the integers. Coefficients recur separately at degree zero and at positive degrees. With this normalization the same sequence supplies the polynomial factors in the derivatives of the real Gaussian with exponent $-x^2/2$.
+The probabilists’ Hermite polynomials $\mathrm{He}_n\in\mathbb Z[X]$ are defined starting with $\mathrm{He}_0=1$. For each $n\ge 0$, take the formal derivative of the current polynomial and set
 
-## The integer polynomials
+$$\mathrm{He}_{n+1}=X\mathrm{He}_n-\mathrm{He}_n'.$$
+
+Here multiplication by $X$ and differentiation both act on $\mathrm{He}_n$; the derivative is not taken after multiplying by $X$.
+
+## Idea
+
+The derivative and the variable term enter the recurrence with different effects on degrees and parity. Their coefficient identities explain the relation to successive derivatives of a Gaussian.
+
+Related reading: [Derivative of the Gaussian](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-gaussian.md), [Hermite expansion of the Gaussian likelihood ratio](../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/hermite-expansion-of-likelihood-ratio.md).
+
+## Statements
 
 - [The probabilists’ Hermite polynomials](probabilists-hermite.md)
 - [Degree of the probabilists’ Hermite polynomial](degree.md)
@@ -10,16 +20,7 @@ Start with the constant polynomial one. Multiplication by the variable and subtr
 - [The constant coefficient in the next Hermite polynomial](constant-coefficient-step.md)
 - [The positive-degree coefficients in the next Hermite polynomial](positive-coefficient-step.md)
 - [All coefficients of the probabilists’ Hermite polynomials](coefficient-formula.md)
-
-## Gaussian differentiation
-
 - [Every derivative of the standard Gaussian has a Hermite polynomial factor](gaussian-derivative.md)
-
-## Related articles
-
-- [Derivative of the Gaussian](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-gaussian.md)
-- [Hermite expansion of the Gaussian likelihood ratio](../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/hermite-expansion-of-likelihood-ratio.md)
-- [Polynomial termination for Hermite’s equation](https://github.com/facebookresearch/atlas-lean/blob/8b1ffd5c38eb8a8df1e7f9caa0f53b70354621a9/graph/roadmap/Analysis/special-functions/hermite-equation-at-zero/polynomial-termination.md)
 
 ## Sources
 
