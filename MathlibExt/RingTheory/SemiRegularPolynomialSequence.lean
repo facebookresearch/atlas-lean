@@ -28,11 +28,14 @@ Degree of regularity and the field and characteristic-two definitions of semi-re
 
 ## Implementation notes
 
-Each predicate holds when the defining condition holds for every homogeneous ideal equal to the
-ideal of the sequence (for the characteristic-two predicate, to the preimage of that ideal in the
-polynomial ring) and for every witness that its Hilbert function eventually vanishes. A homogeneous
-ideal is determined by its underlying ideal, and the witness is a proof, so on the systems that the
-characterizations cover, the predicate is the condition at the one ideal they name.
+A sequence satisfies a predicate when its entries are nonzero and homogeneous of the given positive
+degrees, some homogeneous ideal equals the ideal of the sequence (for the characteristic-two
+predicate, the preimage of that ideal in the polynomial ring), its Hilbert function eventually
+vanishes, and the defining condition holds at that ideal. So a sequence whose degree of regularity
+is infinite, or whose ideal is not homogeneous, satisfies neither predicate. A homogeneous ideal is
+determined by its underlying ideal, and the witness that its Hilbert function vanishes is a proof,
+so on the systems that the characterizations cover, the predicate is the condition at the one ideal
+they name.
 
 ## References
 
@@ -145,29 +148,34 @@ def semiRegularPolynomialSequence (k : Type*) [Field k] (n m : ℕ)
                   g ∈ prefixIdeal f i ⊔ Ideal.span {f i})} :=
   have _ := hn
   have _ := hm
-  ⟨(fun f d => ∀ (I : HomogeneousIdeal (homogeneousSubmodule (Fin n) k))
-        (_hI : I.toIdeal = Ideal.span (Set.range f))
-        (hArtinian : ∃ N : ℕ, ∀ e : ℕ, N ≤ e → hilbertFunction I e = 0),
-        ∀ (i : Fin m) (e : ℕ) (g : MvPolynomial (Fin n) k),
-          g.IsHomogeneous e → e + d i < degreeOfRegularity (k := k) (n := n) I hArtinian →
-            g * f i ∈ prefixIdeal f i → g ∈ prefixIdeal f i,
-    fun f d => ∀ (J : HomogeneousIdeal (homogeneousSubmodule (Fin n) (ZMod 2)))
-        (_hJ : J.toIdeal = Ideal.comap
-          (Ideal.Quotient.mk (booleanTopDegreeIdeal n).toIdeal)
-          (Ideal.span (Set.range f)))
-        (hArtinian : ∃ N : ℕ, ∀ e : ℕ, N ≤ e → hilbertFunction J e = 0),
-        ∀ (i : Fin m) (e : ℕ) (g : BooleanTopDegreeQuotient n),
-          g ∈ quotientPiece (k := ZMod 2) (n := n) (booleanTopDegreeIdeal n) e →
-            e + d i < degreeOfRegularity (k := ZMod 2) (n := n) J hArtinian →
-              g * f i ∈ prefixIdeal f i →
-                g ∈ prefixIdeal f i ⊔ Ideal.span {f i}),
-    fun _ _ I hI _ _ _ hArtinian =>
-      ⟨fun h => h I hI hArtinian, fun h I' hI' _ => by
+  ⟨(fun f d => (∀ i, 1 ≤ d i) ∧ (∀ i, f i ≠ 0) ∧ (∀ i, (f i).IsHomogeneous (d i)) ∧
+        ∃ I : HomogeneousIdeal (homogeneousSubmodule (Fin n) k),
+          I.toIdeal = Ideal.span (Set.range f) ∧
+          ∃ hArtinian : ∃ N : ℕ, ∀ e : ℕ, N ≤ e → hilbertFunction I e = 0,
+            ∀ (i : Fin m) (e : ℕ) (g : MvPolynomial (Fin n) k),
+              g.IsHomogeneous e → e + d i < degreeOfRegularity (k := k) (n := n) I hArtinian →
+                g * f i ∈ prefixIdeal f i → g ∈ prefixIdeal f i,
+    fun f d => (∀ i, 1 ≤ d i) ∧ (∀ i, f i ≠ 0) ∧
+        (∀ i, f i ∈ quotientPiece (k := ZMod 2) (n := n) (booleanTopDegreeIdeal n) (d i)) ∧
+        ∃ J : HomogeneousIdeal (homogeneousSubmodule (Fin n) (ZMod 2)),
+          J.toIdeal = Ideal.comap
+            (Ideal.Quotient.mk (booleanTopDegreeIdeal n).toIdeal)
+            (Ideal.span (Set.range f)) ∧
+          ∃ hArtinian : ∃ N : ℕ, ∀ e : ℕ, N ≤ e → hilbertFunction J e = 0,
+            ∀ (i : Fin m) (e : ℕ) (g : BooleanTopDegreeQuotient n),
+              g ∈ quotientPiece (k := ZMod 2) (n := n) (booleanTopDegreeIdeal n) e →
+                e + d i < degreeOfRegularity (k := ZMod 2) (n := n) J hArtinian →
+                  g * f i ∈ prefixIdeal f i →
+                    g ∈ prefixIdeal f i ⊔ Ideal.span {f i}),
+    fun _ _ I hI hpositive hnonzero hhomogeneous hArtinian =>
+      ⟨fun ⟨_, _, _, I', hI', _, h⟩ => by
         obtain rfl : I' = I := HomogeneousIdeal.ext (hI'.trans hI.symm)
-        exact h⟩,
-    fun _ _ J hJ _ _ _ hArtinian =>
-      ⟨fun h => h J hJ hArtinian, fun h J' hJ' _ => by
+        exact h,
+      fun h => ⟨hpositive, hnonzero, hhomogeneous, I, hI, hArtinian, h⟩⟩,
+    fun _ _ J hJ hpositive hnonzero hhomogeneous hArtinian =>
+      ⟨fun ⟨_, _, _, J', hJ', _, h⟩ => by
         obtain rfl : J' = J := HomogeneousIdeal.ext (hJ'.trans hJ.symm)
-        exact h⟩⟩
+        exact h,
+      fun h => ⟨hpositive, hnonzero, hhomogeneous, J, hJ, hArtinian, h⟩⟩⟩
 
 end MathlibExt.RingTheory.SemiRegularPolynomialSequence
