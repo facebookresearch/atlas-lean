@@ -1,6 +1,6 @@
 # The norm detects units in a quadratic algebra
 
-Let $R$ be a commutative ring with identity, let $a,b\in R$, and write $S=R\oplus R\omega$ for the $R$-algebra with $\omega^2=a+b\omega$. Let $z\in S$ and let $N(z)$ be its quadratic norm in $R$. Then
+Let $R$ be a commutative ring with identity, let $a,b\in R$, and write $S=R\oplus R\omega$ for the $R$-algebra with $\omega^2=a+b\omega$. Write $z=x+y\omega$. Its quadratic norm is $N(z)=x^2+bxy-ay^2$ in $R$. Then
 
 $$
 z\in S^\times\quad\Longleftrightarrow\quad N(z)\in R^\times.
