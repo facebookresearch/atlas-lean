@@ -173,7 +173,7 @@ private theorem sigma_div_lt_of_tau_lt {x : ℝ} {n K : ℕ} {Y : ℝ}
 /-- For `√N < n ≤ N`, `log log x - log 4 ≤ log log n`. -/
 private theorem log_log_ge {x : ℝ} {N M n : ℕ}
     (hx2 : 2 < x) (hN : N = ⌊x⌋₊) (hM : M = Nat.sqrt N)
-    (hMn : M < n) (_hnN : n ≤ N)
+    (hMn : M < n)
     (hlog2 : 2 * Real.log 2 ≤ Real.log x) :
     Real.log (Real.log x) - Real.log 4 ≤ Real.log (Real.log (n : ℝ)) := by
   have hx0 : (0 : ℝ) < x := by linarith
@@ -238,7 +238,7 @@ private theorem robin_holds_of_tau_lt {x : ℝ} {N M n K : ℕ} {Y : ℝ}
         * Real.log (Real.log (n : ℝ)) := by
   have hx1 : (1 : ℝ) < x := by linarith
   have hdiv := sigma_div_lt_of_tau_lt hx1 hY hY1 hK hn0 htau
-  have hge := log_log_ge hx2 hN hM hMn hnN hlog2
+  have hge := log_log_ge hx2 hN hM hMn hlog2
   have hexp := exp_eulerMascheroniConstant_gt
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn0
   have hLppos : (0 : ℝ) < Real.log (Real.log (n : ℝ)) := by
