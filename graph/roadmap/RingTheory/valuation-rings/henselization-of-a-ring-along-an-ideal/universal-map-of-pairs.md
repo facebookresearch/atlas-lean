@@ -7,7 +7,6 @@ Fix a pair $(A,I)$. A **henselization** of this pair consists of a Henselian pai
 - [Maps of rings with chosen ideals](maps-of-pairs.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Adjunction between functors](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
 
 ## Proof depends on
 
