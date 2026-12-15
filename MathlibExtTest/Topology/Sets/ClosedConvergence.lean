@@ -16,6 +16,8 @@ public import MathlibExt.Topology.Sets.ClosedConvergence
 The subsets missing a fixed compact set form an open set of the topology of closed convergence.
 -/
 
+open Topology
+
 /-- For compact `K`, the subsets disjoint from `K` form an open set. -/
 private theorem isOpen_disjoint_of_isCompact {Y : Type*} [TopologicalSpace Y] {K : Set Y}
     (hK : IsCompact K) :
