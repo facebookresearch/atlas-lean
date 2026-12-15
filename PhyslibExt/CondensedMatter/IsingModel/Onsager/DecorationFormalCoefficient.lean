@@ -260,7 +260,7 @@ lemma ons_cycle_edges_eq_decomposition_piece
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (hdeg : ∀ x, G.degree x ≤ 3)
     (S : Finset (Sym2 V)) (hS : S ∈ evenSubgraphs G)
-    {I : Type*} [Fintype I] [DecidableEq I]
+    {I : Type*} [Fintype I]
     (base : I → V) (p : (i : I) → G.Walk (base i) (base i))
     (hp : ∀ i, (p i).IsCycle)
     (hcover : S = Finset.univ.biUnion
@@ -561,7 +561,7 @@ lemma ons_decFormalLog_pow_coeff_eq_componentSeries
 /-! ## D. Powers of the logarithm -/
 
 lemma ons_finsetExponent_biUnion_eq_sum
-    {E I : Type*} [DecidableEq E] [Fintype I] [DecidableEq I]
+    {E I : Type*} [DecidableEq E] [Fintype I]
     (S : Finset E) (piece : I → Finset E)
     (hcover : S = Finset.univ.biUnion piece)
     (hdisj : ((Finset.univ : Finset I) : Set I).PairwiseDisjoint piece) :

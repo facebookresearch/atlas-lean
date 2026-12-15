@@ -87,7 +87,7 @@ lemma ons_decChainPathIndices_two_mem_iff
     decide
 
 lemma ons_decChainCross_zero_iff
-    (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
+    (L : ℕ) {n : ℕ} [NeZero n]
     (loop : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (loop k).1 =
@@ -115,7 +115,7 @@ lemma ons_decChainCross_zero_iff
     exact neg_add_eq_iff_eq_add
 
 lemma ons_decChainCross_two_iff
-    (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
+    (L : ℕ) {n : ℕ} [NeZero n]
     (loop : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (loop k).1 =
@@ -162,8 +162,8 @@ lemma ons_decLoop_nonUturn_of_scalar_ne_zero
 /-! ## B. Counting uses by visits -/
 
 lemma ons_sum_indicator_eq_visitCount
-    {E : Type*} [Fintype E] [DecidableEq E]
-    {n : ℕ} [NeZero n]
+    {E : Type*} [DecidableEq E]
+    {n : ℕ}
     (e : E) (loop : Fin n → E) :
     (∑ k, if loop k = e then 1 else 0) =
       ons_visitCount e loop := by
@@ -289,8 +289,8 @@ lemma ons_finsuppProd_scaleDecEdgeWeight
         simp [hfe]
 
 lemma ons_prod_indicator_eq_pow_visitCount
-    {E : Type*} [Fintype E] [DecidableEq E]
-    {n : ℕ} [NeZero n] (e : E) (t : ℂ)
+    {E : Type*} [DecidableEq E]
+    {n : ℕ} (e : E) (t : ℂ)
     (loop : Fin n → E) :
     (∏ k, if loop k = e then t else 1) =
       t ^ ons_visitCount e loop := by
