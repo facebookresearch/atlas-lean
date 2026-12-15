@@ -26,10 +26,11 @@ In particular, three parallel lines with irrational spacing ratio $(\lambda_3 - 
 - [Periodicity of exponents and zero-multiplicity differences from two parallel lines](periodicity-of-exponent-and-zero-multiplicity-on-parallel-lines.md)
 - [Non-uniqueness of holomorphic phase retrieval on arithmetic progressions of parallel lines](non-uniqueness-of-holomorphic-phase-retrieval-on-arithmetic-progressions.md)
 - [Identity theorem for a sequence of zeros](../../complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/identity-theorem-for-a-sequence-of-zeros.md)
+- [Weierstrass theorem on prescribed simple zeros](../../complex-analysis/entire-functions/weierstrass-factorization.md)
 
 ## Expansion
 
-Establish the Weierstrass factorization $F(z) = z^m e^{f(z)} P(z)$ for entire functions, yielding $F/H = e^{f - h}$ whenever $F$ and $H$ have the same zeros with the same multiplicities.
+- Prove that every nonzero entire function $F \colon \mathbb{C} \to \mathbb{C}$ with a zero of order $m$ at $0$ factors as $F(z) = z^m e^{f(z)} P(z)$ where $f$ is entire and $P$ is a canonical product over the remaining zeros of $F$ (used without proof in Liehr 2024, Section 3, proof of Theorem 1.1).
 
 ## Sources
 

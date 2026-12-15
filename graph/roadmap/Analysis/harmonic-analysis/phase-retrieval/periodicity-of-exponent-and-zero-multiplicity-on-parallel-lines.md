@@ -18,3 +18,4 @@ For a nonzero [entire function](../../complex-analysis/entire-functions/growth-o
 ## Sources
 
 - L. Liehr, *Arithmetic progressions and holomorphic phase retrieval*, Bull. London Math. Soc. 56 (2024), 3316–3330, Section 2, Lemma 2.2, [doi:10.1112/blms.13134](https://doi.org/10.1112/blms.13134).
+- M. Wellershoff, *Sampling at Twice the Nyquist Rate in Two Frequency Bins Guarantees Uniqueness in Gabor Phase Retrieval*, J. Fourier Anal. Appl. 29(1) (2022), 7, Lemma 2.
