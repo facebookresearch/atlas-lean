@@ -1,6 +1,6 @@
 # The norm of a power-basis generator from the constant coefficient
 
-Let $R$ be a commutative ring with identity and $S$ a unital $R$-algebra. Suppose $\alpha\in S$ gives a power basis: the family $(\alpha^j)_{0\le j<d}$ is an $R$-basis of $S$. Put $m(X)=\operatorname{minpoly}_R(\alpha)$.
+Let $R$ be a commutative ring with identity and $S$ a unital $R$-algebra. Suppose $\alpha\in S$ gives a power basis: the family $(\alpha^j)_{0\le j<d}$ is an $R$-basis of $S$. Write $\alpha^d=\sum_{i<d}c_i\alpha^i$ in this basis. Its minimal polynomial is $m(X)=X^d-\sum_{i<d}c_iX^i$; for a nonzero coefficient ring this is the unique monic degree-$d$ polynomial vanishing at $\alpha$.
 
 The norm of $\alpha$, defined by the determinant of multiplication by $\alpha$ on $S$, is
 

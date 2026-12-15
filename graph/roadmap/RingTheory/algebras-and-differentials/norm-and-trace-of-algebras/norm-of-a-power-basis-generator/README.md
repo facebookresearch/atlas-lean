@@ -1,14 +1,21 @@
 # Computing the norm of a power-basis generator
 
-A power basis allows the norm of its generator to be read in the base ring from one coefficient. After mapping to a field in which the minimal polynomial splits, one can instead multiply its roots. Repeated roots matter in this calculation; the formula indexed by algebra maps has an additional separability hypothesis.
+Let $R$ be a commutative ring with identity and $S$ a unital $R$-algebra. Suppose $\alpha\in S$ gives a power basis: the family $(\alpha^j)_{0\le j<d}$ is an $R$-basis of $S$. Write $\alpha^d=\sum_{i<d}c_i\alpha^i$ in this basis. Its minimal polynomial is $m(X)=X^d-\sum_{i<d}c_iX^i$; for a nonzero coefficient ring this is the unique monic degree-$d$ polynomial vanishing at $\alpha$.
+
+The norm of $\alpha$, defined by the determinant of multiplication by $\alpha$ on $S$, is
+
+$$N_{S/R}(\alpha)=(-1)^d\,m(0)\quad\text{in } R.$$
+
+The sign uses the size of the power basis. Neither a field of coefficients nor a splitting hypothesis is required.
+
+## Idea
+
+The companion matrix of multiplication by the generator connects its norm with the constant term of its minimal polynomial. Complete splitting and Bézout separability give different hypotheses for expressing that norm as a product.
+
+Related reading: [Norm of an element of an algebra](../algebra-norm.md), [Norm as a product over the embeddings of a separable extension](../norm-product-of-embeddings.md).
+
+## Statements
 
 - [The norm of a power-basis generator from the constant coefficient](signed-constant-coefficient.md)
-- [The norm of a power-basis generator from roots counted with multiplicity](product-of-roots.md)
-- [The norm of a separable power-basis generator from algebra maps](product-over-algebra-maps.md)
-
-## Related results
-
-- [Norm of an element of an algebra](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-norm.md)
-- [Norm as a product over the embeddings of a separable extension](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/norm-product-of-embeddings.md)
-- [The discriminant of a power basis as a signed norm](https://github.com/facebookresearch/atlas-lean/blob/49b7f1874ec7f41e67cf7b1af9ed734d99a0ec5a/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/discriminants-of-power-bases/norm-of-the-derivative.md)
-- [The norm form of a quadratic algebra](https://github.com/facebookresearch/atlas-lean/blob/ffbd8bd7542f2165f84f09f96d4318cd2f5117ab/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-in-coordinates.md)
+- [The norm of a power-basis generator from roots counted with multiplicity](product-of-roots.md) — reads the constant term from the roots counted with multiplicity.
+- [The norm of a separable power-basis generator from algebra maps](product-over-algebra-maps.md) — uses separability to index the product by distinct algebra maps.
