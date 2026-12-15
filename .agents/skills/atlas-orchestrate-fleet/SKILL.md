@@ -54,6 +54,12 @@ pull request, kept until it merges, keeps each agent's memory small.
   use a sandbox with no secrets and no network). If a secret leaks, stop.
 - Keep machine names and private links out of public text
   ([public references](../../../docs/contributing/working.md#public-references)).
+- Never print or copy a token.
+- Contact nobody but the owner unless you are allowed to.
+- If the owner says stop, or a secret leaks, stop at once.
+- Agents read sources only through normal, legal routes: never past a
+  captcha, login, paywall or bot check, and never from pirated copies.
+- Security-owner controls stay until the security owner retires them.
 
 ## Managing one machine
 

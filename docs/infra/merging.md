@@ -93,6 +93,7 @@ after their last push. The wiki's paths fall under the `*` line of
 head and its approver is a code owner (`.github/CODEOWNERS` on `main`) of every
 changed path that file covers; for a pull request that changes no covered
 path, an approval by someone with write access counts.
+Run `main`'s copy, from a clean checkout of upstream `main` kept for this, never the copy on the branch you are checking: a PR may change the script, and it runs with your GitHub token.
 
 A change to this section or its pointers needs the same independent exact-head
 approval and gates, and nothing more.
