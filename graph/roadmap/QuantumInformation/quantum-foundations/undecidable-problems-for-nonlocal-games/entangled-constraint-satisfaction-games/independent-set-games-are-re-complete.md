@@ -23,11 +23,6 @@ According to the source, an exponential-time reduction then shows that for this 
 - [Constant-question synchronous games are RE-complete](constant-question-synchronous-games-are-re-complete.md)
 - [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
 - [MIP* is contained in RE](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
-- The source's check that the construction of Theorem A is a reduction between gap problems in the sense of its Definition 2.15 (Section 5), from which Corollary B follows.
-
-## Expansion
-
-1. State and source, as its own page, the source's check in Section 5 that the construction of Theorem A is a reduction between gap problems in the sense of its Definition 2.15, from which Corollary B follows.
 
 ## Sources
 
