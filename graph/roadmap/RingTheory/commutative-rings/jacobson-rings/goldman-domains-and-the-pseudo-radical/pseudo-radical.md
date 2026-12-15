@@ -8,20 +8,13 @@ Prime ideals here are proper, and the zero ideal is omitted even when it is prim
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-A local statement defining prime ideals is still needed; the intersection is taken inside the ambient ring.
-
-## Related results
-
-- [Prime ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Sources
 

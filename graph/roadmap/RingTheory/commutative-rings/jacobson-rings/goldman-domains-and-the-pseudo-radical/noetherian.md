@@ -4,6 +4,8 @@ Let $D$ be a commutative Noetherian integral domain that is not a field. Its pse
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
@@ -21,11 +23,6 @@ Let $D$ be a commutative Noetherian integral domain that is not a field. Its pse
 ## Expansion
 
 The forward implication uses the Noetherian criterion cited by Gilmer in the proof of Theorem 1. The converse needs the description of nonzero prime ideals in dimension one and the nonzero product of finitely many nonzero ideals in a domain.
-
-## Related results
-
-- [Prime ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Sources
 

@@ -16,16 +16,13 @@ In particular, $P^*(D)\ne(0)$ implies $P^*(E)\ne(0)$.
 
 ## Proof depends on
 
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 
 ## Expansion
 
-The proof uses contraction of a prime ideal and the hypothesis that its contraction is nonzero; prime contraction is still needed as a local statement.
-
-## Related results
-
-- [Prime ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+The remaining input is that the inverse image of a prime ideal under a unital ring map is prime; the hypothesis then ensures that the contracted ideal is nonzero.
 
 ## Sources
 

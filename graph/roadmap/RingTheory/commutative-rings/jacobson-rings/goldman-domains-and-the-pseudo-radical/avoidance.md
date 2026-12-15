@@ -2,13 +2,16 @@
 
 Let $R$ be a commutative ring with identity and let $S$ be a finite set of non-zero-divisors in $R$.
 
-- If $J(R)=(0)$, no nonzero non-zero-divisor belongs to every maximal ideal $M$ satisfying $M\cap S=\varnothing$.
-- If $P^*(R)=(0)$, no nonzero non-zero-divisor belongs to every nonzero prime ideal $P$ satisfying $P\cap S=\varnothing$.
+- If $J(R)=(0)$, each regular element $r\ne 0$ admits a maximal ideal disjoint from $S\cup\{r\}$.
+- If $P^*(R)=(0)$, for each regular $r\ne 0$ there is a nonzero prime ideal disjoint from $S\cup\{r\}$.
 
 Here $J(R)$ denotes the Jacobson radical.
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../prime-ideals-and-radicals/maximal-ideal.md)
+- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
@@ -22,13 +25,7 @@ Here $J(R)$ denotes the Jacobson radical.
 
 ## Expansion
 
-The proof uses regularity of finite products of regular elements and the defining multiplication test for prime ideals, including maximal ideals.
-
-## Related results
-
-- [Prime ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
-- [Jacobson radical of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/jacobson-radical.md)
+The finite product of the chosen regular elements must again be regular, so it can be used in the prime-ideal avoidance step.
 
 ## Sources
 
