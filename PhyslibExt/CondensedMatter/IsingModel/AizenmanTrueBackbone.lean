@@ -73,6 +73,7 @@ lemma atb_conn_iff_mem_backbone (ends : ι → Sym2 V) (m : Finset ι) (o z : V)
   unfold atb_backbone StatMech.Sharpness.RandomCurrent.compOf
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
+omit [DecidableEq ι] [DecidableEq V] [Fintype ι] in
 lemma atb_conn_xy_of_mem_backbone (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
     (hx : x ∈ atb_backbone ends m o) (hy : y ∈ atb_backbone ends m o) :
     connK ends m x y := by
