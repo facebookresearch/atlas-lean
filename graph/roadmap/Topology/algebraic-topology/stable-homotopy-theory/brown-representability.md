@@ -1,7 +1,7 @@
 # Brown representability for reduced cohomology theories
 
 Let $\widetilde h^*$ be a reduced generalized cohomology theory on
-based [CW complexes](../homotopy-theory/cw-complex.md) satisfying the wedge axiom for arbitrary wedges.
+based CW complexes satisfying the wedge axiom for arbitrary wedges.
 It has a representing sequential $\Omega$-spectrum of spaces $E_m$. For each
 integer $q$ and $m\geq \max(0,-q)$, there are natural isomorphisms
 
@@ -37,7 +37,7 @@ maps of an $\Omega$-spectrum representing the graded theory.
 ## Expansion
 
 - Prove that each $\widetilde h^n$ satisfies the Mayer–Vietoris axiom, from the Mayer–Vietoris exact sequences of the theory (Hatcher, §4.E, p. 449).
-- Prove that for maps $f, g \colon \Sigma X \to K$ the induced maps satisfy $(f+g)^* = f^* + g^*$ (used without proof in Hatcher, §4.E, citing Lemma 4.60).
+- Prove that for maps $f, g \colon \Sigma X \to K$ the induced maps satisfy $(f+g)^* = f^* + g^*$ (Hatcher, §4.E, Lemma 4.60).
 - Prove that for based CW complexes $X$ and $K$ the based suspension–loop adjunction gives a natural bijection $\langle\Sigma X,K\rangle\cong\langle X,\Omega K\rangle$ (used without proof in Hatcher, §4.3, pp. 396–397).
 
 ## Sources

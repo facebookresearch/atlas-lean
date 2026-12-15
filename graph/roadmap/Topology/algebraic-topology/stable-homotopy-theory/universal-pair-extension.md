@@ -13,7 +13,7 @@ Fix a [functor](../../../CategoryTheory/categories-and-functors/functor.md) $h$ 
 
 ## Expansion
 
-- Prove that if the inclusion $K \hookrightarrow K'$ of connected [CW complexes](../homotopy-theory/cw-complex.md) induces bijections on all homotopy groups, then $K'$ deformation-retracts onto $K$ (used without proof in Hatcher, §4.E, proof of Lemma 4E.4).
+- Prove that if the inclusion $K \hookrightarrow K'$ of connected [CW complexes](../homotopy-theory/cw-complex.md) induces bijections on all [homotopy groups](../homotopy-theory/higher-homotopy-groups/homotopy-group.md), then $K'$ deformation-retracts onto $K$ (used without proof in Hatcher, §4.E, proof of Lemma 4E.4).
 
 ## Sources
 
