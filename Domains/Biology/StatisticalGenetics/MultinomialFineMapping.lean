@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Real.Basic
@@ -63,15 +62,17 @@ The source's relation between the shared-control multinomial Bayes factor and th
 logistic Bayes factors is an unquantified large-sample approximation, supported there by Taylor
 truncation and simulation. Its later display for the component offset also prints an extra `exp`
 inconsistent with Eq. (11) and the immediately preceding `b' = b exp(η)`. This module does not
-silently choose a repair, assert an error bound, or turn that approximation into a theorem.
-The numerical calibration of `κ` from a target no-sharing probability is likewise not formalized.
+silently choose a repair, assert an error bound, or turn that approximation into a theorem. The
+separate no-shared-controls Bayes-factor relation is also outside scope: formalizing it would
+require a specified dataset, likelihood, and prior framework not introduced here. The numerical
+calibration of `κ` from a target no-sharing probability is likewise not formalized.
 
 ## References
 
 * [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint fine-mapping
   increases accuracy and identifies previously unreported associations in immune-mediated diseases*
-  (Results, “Proposed method for fine-mapping multiple diseases”; Supplementary Note 3,
-  §3.2, Eqs. (13)–(14))][asimit2019mfm].
+  (Results, “Proposed method for fine-mapping multiple diseases”; Supplementary Note 3, §3.1,
+  pp. 11–14; §3.2, Eqs. (13)–(14), pp. 17–18)][asimit2019mfm].
 -/
 
 open Finset
@@ -252,14 +253,24 @@ theorem total_mass (n : ℕ) {κ : ℝ} (hκ : 0 < κ) (f g : ℕ → ℝ) :
 abbrev Configuration (Disease Variant : Type*) := Disease → Finset Variant
 
 /-- The linear predictor for disease `d` and individual `i`, restricted to the variants selected by
-that disease's model in `C`. -/
+that disease's model in `C`.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.1, p. 11)][asimit2019mfm] (the baseline-category linear
+predictor). -/
 noncomputable def linearPredictor {Disease Variant Sample : Type*}
     (C : Configuration Disease Variant) (intercept : Disease → ℝ)
     (effect : Disease → Variant → ℝ) (genotype : Sample → Variant → ℝ)
     (i : Sample) (d : Disease) : ℝ :=
   intercept d + ∑ v ∈ C d, effect d v * genotype i v
 
-/-- The multinomial-logistic normalizer with the pooled control group as the baseline class. -/
+/-- The multinomial-logistic normalizer with the pooled control group as the baseline class.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.1, p. 11)][asimit2019mfm] (the denominator of the multinomial
+class probabilities). -/
 noncomputable def multinomialNormalizer {Disease Variant Sample : Type*}
     [Fintype Disease] (C : Configuration Disease Variant)
     (intercept : Disease → ℝ) (effect : Disease → Variant → ℝ)
@@ -314,7 +325,12 @@ theorem sum_multinomialProbability {Disease Variant Sample : Type*}
   exact div_self (multinomialNormalizer_pos C intercept effect genotype i).ne'
 
 /-- The case probability in the disease-`d` versus control logistic model, using the same
-linear predictor as the multinomial model. -/
+linear predictor as the multinomial model.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.1, p. 11)][asimit2019mfm] (the component logistic probability
+`φ`). -/
 noncomputable def conditionalDiseaseProbability {Disease Variant Sample : Type*}
     (C : Configuration Disease Variant) (intercept : Disease → ℝ)
     (effect : Disease → Variant → ℝ) (genotype : Sample → Variant → ℝ)
@@ -325,9 +341,13 @@ noncomputable def conditionalDiseaseProbability {Disease Variant Sample : Type*}
 /-- Conditioning the multinomial model on control or disease `d` gives the corresponding binary
 logistic probability with the same coefficient vector.
 
+Derived here from the source's definitions of the multinomial probability `θ` and component logistic
+probability `φ`. The separate Begg–Gray statement about fitted estimates from two fits is not
+formalized.
+
 Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
 fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
-diseases* (Supplementary Note 3, §3.1, pp. 11–12)][asimit2019mfm] (the Begg–Gray identity). -/
+diseases* (Supplementary Note 3, §3.1, p. 11)][asimit2019mfm] (definitions of `θ` and `φ`). -/
 theorem conditional_multinomialProbability {Disease Variant Sample : Type*}
     [Fintype Disease] (C : Configuration Disease Variant)
     (intercept : Disease → ℝ) (effect : Disease → Variant → ℝ)
@@ -342,31 +362,6 @@ theorem conditional_multinomialProbability {Disease Variant Sample : Type*}
     positivity
   field_simp
   ring
-
-/-- The exact joint Bayes factor for disease-specific datasets with no shared controls, represented
-as the ratio of the products of their alternative and null likelihoods. -/
-noncomputable def independentBayesFactor {Disease : Type*} [Fintype Disease]
-    (alternative null : Disease → ℝ) : ℝ :=
-  (∏ d, alternative d) / ∏ d, null d
-
-/-- For disease-specific datasets with no shared controls, the joint Bayes factor is the product of
-the component Bayes factors. -/
-theorem independentBayesFactor_eq_prod {Disease : Type*} [Fintype Disease]
-    (alternative null : Disease → ℝ) :
-    independentBayesFactor alternative null = ∏ d, alternative d / null d := by
-  simp [independentBayesFactor]
-
-/-- Consequently, positive component Bayes factors have additive log Bayes factors in the
-no-shared-control case.
-
-Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
-fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
-diseases* (Results, “Proposed method for fine-mapping multiple diseases”)][asimit2019mfm]. -/
-theorem log_independentBayesFactor {Disease : Type*} [Fintype Disease]
-    (alternative null : Disease → ℝ) (h : ∀ d, 0 < alternative d / null d) :
-    Real.log (independentBayesFactor alternative null) =
-      ∑ d, Real.log (alternative d / null d) := by
-  rw [independentBayesFactor_eq_prod, Real.log_prod fun d _ => (h d).ne']
 
 /-- The exact likelihood of mutually exclusive disease/control outcomes under the shared-control
 multinomial model.
@@ -451,25 +446,38 @@ theorem pairPriorWeight_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 < κ)
     (coupleWeight_pos hκ A B).le
 
 /-- Evidence from all models of the second disease before the overlap upweighting. The supplied
-component evidence may already include any chosen model-size offset. -/
+component evidence may already include any chosen model-size offset.
+
+Derived here as an algebraic helper for the source's memory-efficient marginal decomposition. -/
 noncomputable def partnerBaseEvidence (n : ℕ) (κ : ℝ) (g : ℕ → ℝ)
     (evidence : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ B ∈ allModels n, g B.card * evidence B * tau n A.card B.card κ
 
-/-- The part of `partnerBaseEvidence` carried by second-disease models that overlap `A`. -/
+/-- The part of `partnerBaseEvidence` carried by second-disease models that overlap `A`.
+
+Derived here as an algebraic helper for the source's memory-efficient marginal decomposition. -/
 noncomputable def partnerOverlapEvidence (n : ℕ) (κ : ℝ) (g : ℕ → ℝ)
     (evidence : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ B ∈ allModels n,
     if Disjoint A B then 0 else g B.card * evidence B * tau n A.card B.card κ
 
-/-- Evidence from the second disease after applying the overlap upweighting. -/
+/-- Evidence from the second disease after applying the overlap upweighting.
+
+Derived here as the finite weighted sum used by the source's marginal decomposition. -/
 noncomputable def partnerWeightedEvidence (n : ℕ) (κ : ℝ) (g : ℕ → ℝ)
     (evidence : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ B ∈ allModels n,
     g B.card * evidence B * tau n A.card B.card κ * coupleWeight κ A B
 
 /-- The overlap-weighted partner evidence is its baseline value plus `κ - 1` times the part
-supported on overlapping models. This is the bracketed memory-efficient decomposition on p. 18. -/
+supported on overlapping models.
+
+Derived here by splitting the source's overlap weight into its baseline and overlap correction.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.2, p. 18)][asimit2019mfm] (the bracketed memory-efficient
+marginal decomposition). -/
 theorem partnerWeightedEvidence_eq (n : ℕ) (κ : ℝ) (g : ℕ → ℝ)
     (evidence : Finset (Fin n) → ℝ) (A : Finset (Fin n)) :
     partnerWeightedEvidence n κ g evidence A =
@@ -499,7 +507,12 @@ theorem partnerWeightedEvidence_eq (n : ℕ) (κ : ℝ) (g : ℕ → ℝ)
 
 /-- The unnormalized posterior score of a two-disease configuration, using component evidence
 `evidence₁`, `evidence₂` and the coupled prior. The evidence inputs can be exact Bayes factors or a
-source-chosen approximation; this definition itself asserts no approximation theorem. -/
+source-chosen approximation; this definition itself asserts no approximation theorem.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.2, pp. 17–18)][asimit2019mfm] (the posterior numerator: coupled
+prior weight times the two component Bayes factors). -/
 noncomputable def pairScore (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
     (evidence₁ evidence₂ : Finset (Fin n) → ℝ) (A B : Finset (Fin n)) : ℝ :=
   pairPriorWeight n κ f g A B * evidence₁ A * evidence₂ B
@@ -514,7 +527,9 @@ theorem pairScore_nonneg {n : ℕ} {κ : ℝ} (hκ : 0 < κ)
   exact mul_nonneg (mul_nonneg (pairPriorWeight_nonneg hκ hf hg A B) (hevidence₁ A))
     (hevidence₂ B)
 
-/-- The unnormalized marginal score of first-disease model `A`. -/
+/-- The unnormalized marginal score of first-disease model `A`.
+
+Derived here by summing the two-disease configuration scores over partner models. -/
 noncomputable def marginalScoreFirst (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
     (evidence₁ evidence₂ : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ B ∈ allModels n, pairScore n κ f g evidence₁ evidence₂ A B
@@ -523,9 +538,13 @@ noncomputable def marginalScoreFirst (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
 component evidence, multiplied by the second disease's total evidence plus `κ - 1` times the
 second-disease evidence on models sharing a variant with it.
 
-This is the exact finite-sum algebra in Supplementary Note 3, Section 3.2, p. 18. It is conditional
-on the supplied component evidence and does not promote Section 3.1's unquantified Bayes-factor
-approximation to a theorem. -/
+Derived here as exact finite-sum algebra conditional on the supplied component evidence; it does not
+promote Section 3.1's unquantified Bayes-factor approximation to a theorem.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.2, p. 18)][asimit2019mfm] (the bracketed memory-efficient
+marginal decomposition). -/
 theorem marginalScoreFirst_eq (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
     (evidence₁ evidence₂ : Finset (Fin n) → ℝ) (A : Finset (Fin n)) :
     marginalScoreFirst n κ f g evidence₁ evidence₂ A =
@@ -546,7 +565,12 @@ theorem marginalScoreFirst_eq (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
           g B.card * evidence₂ B * tau n A.card B.card κ * coupleWeight κ A B := by
           rw [Finset.mul_sum]
 
-/-- The normalizing evidence summed over all two-disease configurations. -/
+/-- The normalizing evidence summed over all two-disease configurations.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.2, pp. 17–18)][asimit2019mfm] (the denominator obtained by
+summing the configuration posterior numerators). -/
 noncomputable def pairNormalizer (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
     (evidence₁ evidence₂ : Finset (Fin n) → ℝ) : ℝ :=
   ∑ A ∈ allModels n, marginalScoreFirst n κ f g evidence₁ evidence₂ A
@@ -581,13 +605,23 @@ theorem pairNormalizer_pos {n : ℕ} {κ : ℝ} (hκ : 0 < κ)
   exact ⟨∅, by simp [allModels], hempty⟩
 
 /-- The normalized posterior probability of a two-disease configuration, with Lean's totalized
-value `0` when the evidence denominator vanishes. -/
+value `0` when the evidence denominator vanishes.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.2, pp. 17–18)][asimit2019mfm] (the normalized two-disease
+configuration posterior). -/
 noncomputable def pairPosterior (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
     (evidence₁ evidence₂ : Finset (Fin n) → ℝ) (A B : Finset (Fin n)) : ℝ :=
   pairScore n κ f g evidence₁ evidence₂ A B /
     pairNormalizer n κ f g evidence₁ evidence₂
 
-/-- The normalized marginal posterior of first-disease model `A`. -/
+/-- The normalized marginal posterior of first-disease model `A`.
+
+Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
+fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
+diseases* (Supplementary Note 3, §3.2, p. 18)][asimit2019mfm] (the first-disease marginal
+obtained by summing over second-disease models). -/
 noncomputable def marginalPosteriorFirst (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
     (evidence₁ evidence₂ : Finset (Fin n) → ℝ) (A : Finset (Fin n)) : ℝ :=
   ∑ B ∈ allModels n, pairPosterior n κ f g evidence₁ evidence₂ A B
@@ -609,8 +643,19 @@ theorem sum_marginalPosteriorFirst (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
   simp only [marginalPosteriorFirst_eq, ← Finset.sum_div]
   exact div_self h
 
+/-- The joint posterior over all pairs of disease models sums to one whenever the configuration
+evidence is nonzero. -/
+theorem sum_pairPosterior (n : ℕ) (κ : ℝ) (f g : ℕ → ℝ)
+    (evidence₁ evidence₂ : Finset (Fin n) → ℝ)
+    (h : pairNormalizer n κ f g evidence₁ evidence₂ ≠ 0) :
+    ∑ A ∈ allModels n, ∑ B ∈ allModels n,
+      pairPosterior n κ f g evidence₁ evidence₂ A B = 1 := by
+  unfold pairPosterior pairNormalizer marginalScoreFirst
+  simp only [← Finset.sum_div]
+  exact div_self h
+
 /-- On nonnegative priors and evidence with positive null-model mass, the pair posterior is
-nonnegative and the first-disease marginal posterior is normalized. -/
+nonnegative and its joint mass is one. -/
 theorem pairPosterior_isProbability {n : ℕ} {κ : ℝ} (hκ : 0 < κ)
     {f g : ℕ → ℝ} (hf : ∀ m, 0 ≤ f m) (hg : ∀ l, 0 ≤ g l)
     {evidence₁ evidence₂ : Finset (Fin n) → ℝ}
@@ -618,10 +663,11 @@ theorem pairPosterior_isProbability {n : ℕ} {κ : ℝ} (hκ : 0 < κ)
     (hf0 : 0 < f 0) (hg0 : 0 < g 0)
     (hevidence₁0 : 0 < evidence₁ ∅) (hevidence₂0 : 0 < evidence₂ ∅) :
     (∀ A B, 0 ≤ pairPosterior n κ f g evidence₁ evidence₂ A B) ∧
-      ∑ A ∈ allModels n, marginalPosteriorFirst n κ f g evidence₁ evidence₂ A = 1 := by
+      ∑ A ∈ allModels n, ∑ B ∈ allModels n,
+        pairPosterior n κ f g evidence₁ evidence₂ A B = 1 := by
   have hZ := pairNormalizer_pos hκ hf hg hevidence₁ hevidence₂ hf0 hg0
     hevidence₁0 hevidence₂0
-  refine ⟨fun A B => ?_, sum_marginalPosteriorFirst n κ f g evidence₁ evidence₂ hZ.ne'⟩
+  refine ⟨fun A B => ?_, sum_pairPosterior n κ f g evidence₁ evidence₂ hZ.ne'⟩
   exact div_nonneg (pairScore_nonneg hκ hf hg hevidence₁ hevidence₂ A B) hZ.le
 
 end Domains.Biology.StatisticalGenetics.MultinomialFineMapping
