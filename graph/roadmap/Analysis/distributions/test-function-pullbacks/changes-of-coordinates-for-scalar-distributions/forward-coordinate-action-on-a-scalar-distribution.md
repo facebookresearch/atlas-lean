@@ -1,6 +1,6 @@
 # Forward coordinate action on a scalar distribution
 
-Write $\mathcal D(U)=C_c^\infty(U;\mathbb C)$ for the smooth compactly supported tests on an open set $U\subset\mathbb R^d$ with $d\ge1$. A scalar distribution acts complex-linearly and continuously on these tests. Let $U,V$ be open in $\mathbb R^d$, let $u$ be a distribution with support contained in $U$, and let $\Phi:U\to V$ be a smooth bijection with nowhere zero Jacobian determinant. In the scalar-function convention, its forward coordinate action $\Phi_*u$ on a test $\varphi\in\mathcal D(V)$ is defined by
+Write $\mathcal D(U)=C_c^\infty(U;\mathbb C)$ for the smooth compactly supported tests on an open set $U\subset\mathbb R^d$ with $d\ge1$. A scalar distribution acts complex-linearly and continuously on these tests. Let $U,V$ be open in $\mathbb R^d$, let $u\in\mathcal D^{\prime}(U)$, and let $\Phi:U\to V$ be a smooth bijection with nowhere zero Jacobian determinant. In the scalar-function convention, its forward coordinate action $\Phi_*u$ on a test $\varphi\in\mathcal D(V)$ is defined by
 
 $$\langle\Phi_*u,\varphi\rangle=\left\langle u,\;x\mapsto |\det D\Phi(x)|\,\varphi(\Phi(x))\right\rangle.$$
 
