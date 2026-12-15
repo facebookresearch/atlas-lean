@@ -4,12 +4,6 @@ Resolution of singularities and principalization of ideals in characteristic zer
 
 - [Simple normal crossing divisor](simple-normal-crossing-divisor.md)
 - [Resolution of singularities](resolution-of-singularities/README.md)
-- [Projection formula for finite locally free modules](projection-formula-for-finite-locally-free-modules.md)
-- [Degenerate cases of the Leray spectral sequence](degenerate-cases-of-the-leray-spectral-sequence.md)
-- [Serre vanishing for relatively ample invertible sheaves](serre-vanishing-for-relatively-ample-invertible-sheaves.md)
-- [Global generation of twists by an ample invertible sheaf](global-generation-of-twists-by-an-ample-invertible-sheaf.md)
-- [Coherence of higher direct images under proper morphisms](coherence-of-higher-direct-images-under-proper-morphisms.md)
-- [Flat base change for quasi-compact quasi-separated morphisms](flat-base-change-for-quasi-compact-quasi-separated-morphisms.md)
 - [Standard results of coherent cohomology on projective varieties](standard-results-of-coherent-cohomology.md)
 - [Nef and big line bundles](nef-and-big-line-bundles.md)
 - [Intersection numbers and Riemann–Roch for nef line bundles](intersection-numbers-of-nef-line-bundles.md)

@@ -118,49 +118,18 @@ Project, Tags 0E8S, 0BDC and 0BDG).
   for the construction of the Čech complex of a finite affine open covering in the separated case,
   where the intersections of the covering are affine; its comparison with the cohomology of a
   quasi-coherent sheaf (Stacks Project, Lemma 30.2.6) is a further step of flat base change in 2
-
-- [Projection formula for finite locally free modules](projection-formula-for-finite-locally-free-modules.md)
-- [Degenerate cases of the Leray spectral sequence](degenerate-cases-of-the-leray-spectral-sequence.md)
-- [Serre vanishing for relatively ample invertible sheaves](serre-vanishing-for-relatively-ample-invertible-sheaves.md)
-- [Global generation of twists by an ample invertible sheaf](global-generation-of-twists-by-an-ample-invertible-sheaf.md)
-- [Coherence of higher direct images under proper morphisms](coherence-of-higher-direct-images-under-proper-morphisms.md)
-- [Flat base change for quasi-compact quasi-separated morphisms](flat-base-change-for-quasi-compact-quasi-separated-morphisms.md)
+- [Projection formula for finite locally free modules](../schemes-and-morphisms/sheaves-of-modules-on-schemes/projection-formula-for-finite-locally-free-modules.md)
+- [Degenerate cases of the Leray spectral sequence](../schemes-and-morphisms/sheaves-of-modules-on-schemes/degenerate-cases-of-the-leray-spectral-sequence.md)
+- [Serre vanishing for relatively ample invertible sheaves](../schemes-and-morphisms/sheaves-of-modules-on-schemes/serre-vanishing-for-relatively-ample-invertible-sheaves.md)
+- [Global generation of twists by an ample invertible sheaf](../schemes-and-morphisms/sheaves-of-modules-on-schemes/global-generation-of-twists-by-an-ample-invertible-sheaf.md)
+- [Coherence of higher direct images under proper morphisms](../schemes-and-morphisms/sheaves-of-modules-on-schemes/coherence-of-higher-direct-images-under-proper-morphisms.md)
+- [Flat base change for quasi-compact quasi-separated morphisms](../schemes-and-morphisms/sheaves-of-modules-on-schemes/flat-base-change-for-quasi-compact-quasi-separated-morphisms.md)
 
 ## Expansion
 
-- State absolute Serre vanishing for a coherent sheaf twisted by an ample invertible sheaf on a scheme proper over a noetherian ring (Stacks Project, Tag 0B5U; Esnault–Viehweg, Theorem 1.1).
-- State finite generation of the cohomology modules of a coherent sheaf on a scheme proper over a noetherian ring (EGA III, Théorème (3.2.1)).
-- State Serre duality for finite locally free sheaves on smooth projective varieties of pure dimension (Stacks Project, Tag 0FVV).
-- State Serre duality for coherent sheaves using Ext on smooth projective varieties of pure dimension (Stacks Project, Tag 0FW0).
-- State the GAGA cohomology comparison for coherent sheaves on complex projective schemes (Serre, §12, Theorems 1–3).
-- State algebraization of coherent analytic sheaves on complex projective schemes (Serre, §12, Theorems 1–3).
-- State polynomiality of the Euler characteristic of twists of a nonzero coherent sheaf on a proper scheme over a field, with degree at most the dimension of its support (Stacks Project, Tags 0BEM, 0BEN and 0BEP).
-- State the formula for the leading coefficient of that Euler polynomial in terms of lengths and intersection numbers (Stacks Project, Tags 0BEM, 0BEN and 0BEP).
-- State Hirzebruch–Riemann–Roch on smooth projective varieties (Stacks Project, Tag 02UO; Esnault–Viehweg, proof of Lemma 5.8).
-- State smoothness of a general member of a base-point-free linear system on a smooth variety over an algebraically closed field of characteristic zero (Kleiman, Theorem 4.1).
-- State transversality of a general member of that linear system to each stratum of a [simple normal crossing divisor](simple-normal-crossing-divisor.md) (Kleiman, proof of Theorem 4.1).
-- Define ample line bundles (Stacks Project, Tag 01Q3).
-- Define nef line bundles by nonnegative degrees on curves (Keeler, Proposition 2.11).
-- State Seshadri's ampleness criterion with one positive constant for every integral curve and closed point (Esnault–Viehweg, Lemma 5.7).
-- State ampleness of $L^{\nu} \otimes A$ for a nef line bundle $L$, an ample line bundle $A$, and every $\nu > 0$ on a projective manifold (Esnault–Viehweg, Lemma 5.7).
-- State relative ampleness of $A \otimes N^{\otimes \nu}$ for a relatively ample invertible sheaf $A$ and an invertible sheaf $N$ of nonnegative degree on every contracted integral curve, for every $\nu \geq 0$ (Keeler, Propositions 2.13 and 2.14).
-- State equivalence of relative ampleness and ampleness over an affine base (Keeler, Propositions 2.13 and 2.14).
-- State the Nakai–Moishezon criterion with positivity on every positive-dimensional integral closed subscheme (Keeler, Proposition 2.10).
-- Define separation of points and tangent vectors by a complete linear system (Milne, Definition I.6.2).
-- State the closed immersion criterion for a base-point-free complete linear system separating points and tangent vectors on a complete variety over an algebraically closed field (Milne, Proposition I.6.3; Stacks Project, Tag 0E8S).
-- State descent of the existence of an ample divisor from an algebraic closure on a complete variety (Milne, Proposition I.6.6 (d); Stacks Project, Tags 0BDC and 0BDG).
-- Define Iitaka dimension by the dimensions of the images of the rational maps given by powers of a line bundle (Esnault–Viehweg, Properties 5.4).
-- State the two-sided growth estimate for sections of powers of a line bundle with a nonzero section on an integral projective variety (Esnault–Viehweg, Properties 5.4 b); Mori, §1).
-- State Kodaira's characterization of maximal Iitaka dimension by an ample twist by a negative effective Cartier divisor on an integral projective variety (Esnault–Viehweg, Properties 5.4 d)).
-- State the restriction sequence used in Kodaira's lemma (Esnault–Viehweg, Properties 5.4 d)).
-- State the growth bound on an ample divisor used in Kodaira's lemma (Esnault–Viehweg, Properties 5.4 d)).
-- State the dévissage of coherent sheaves used in the finiteness theorem (EGA III, proof of Théorème (3.2.1)).
-- State Chow's lemma used in the finiteness theorem (EGA III, proof of Théorème (3.2.1)).
-- State the comparison of the Čech complex of a finite affine open covering with quasi-coherent cohomology on a separated scheme (Stacks Project, Lemma 30.2.6).
-- State the base change of that Čech complex (Stacks Project, proof of Lemma 30.5.2, Tag 02KH).
-- State the reduction from quasi-separated schemes in flat base change (Stacks Project, proof of Lemma 30.5.2, Tag 02KH, with Lemma 30.5.1).
-- State Kleiman's criterion for nef line bundles (Keeler, Proposition 2.11).
-- State nonnegativity of $L^i \cdot N^{d-i} \cdot V$ for two nef classes on a $d$-dimensional integral $V$ contracted by $\pi$ (Keeler, Lemma 2.12).
+- Prove that for a proper morphism $\pi : X \to S$ with $S$ Noetherian, an invertible sheaf $L$ on $X$ is $\pi$-nef if and only if $(L^{\dim V} \cdot V) \geq 0$ for every closed $\pi$-contracted integral subscheme $V \subset X$ (stated without proof in Keeler, Proposition 2.11, citing Kollár–Mori, Theorem 1.43).
+- Prove that, in that setting, if $L$ and $N$ are $\pi$-nef then $(L^i \cdot N^{\dim V - i} \cdot V) \geq 0$ for every closed $\pi$-contracted integral subscheme $V$ and $i = 1, \ldots, \dim V$ (stated without proof in Keeler, Lemma 2.12, citing Kleiman, p. 320, Theorem 1).
+- Prove that for an invertible sheaf $L$ on a projective variety $X$ with $H^0(X, L^\nu) \neq 0$ for some $\nu > 0$ there are real $a, b > 0$ with $a \cdot \mu^{\kappa(L)} \leq \dim H^0(X, L^{\nu\mu}) \leq b \cdot \mu^{\kappa(L)}$ for all $\mu \geq 1$ (stated without proof in Esnault–Viehweg, Properties 5.4 b), citing Mori, §1).
 
 ## Sources
 
