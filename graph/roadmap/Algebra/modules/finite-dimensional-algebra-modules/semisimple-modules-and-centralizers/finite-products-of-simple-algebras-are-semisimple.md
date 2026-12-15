@@ -21,4 +21,4 @@ None.
 
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01, Chapter 7, conventions on p. 101, definitions of simple and semisimple algebras and the regular-module quotient assertion on p. 108, Proposition 7.26, p. 111, and Example 7.33, p. 112.
+Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01, Chapter 7, p. 101, p. 108, Proposition 7.26, p. 111, and Example 7.33, p. 112.
