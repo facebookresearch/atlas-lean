@@ -4,7 +4,7 @@ Let $c\ell(\theta; y) = \sum_{k=1}^{K} w_k\, \ell_k(\theta; y)$ be the [composit
 
 $$u(\theta; y) = \nabla_\theta\, c\ell(\theta; y) = \sum_{k=1}^{K} w_k\, \nabla_\theta \ell_k(\theta; y),$$
 
-a linear combination of the scores $\nabla_\theta \ell_k(\theta; y)$ of the component log-likelihoods.
+the weighted sum of the gradients $\nabla_\theta \ell_k(\theta; y)$ of the component log-likelihoods.
 
 ## Depends on
 
@@ -13,4 +13,4 @@ a linear combination of the scores $\nabla_\theta \ell_k(\theta; y)$ of the comp
 
 ## Sources
 
-- C. Varin, N. Reid and D. Firth, "An overview of composite likelihood methods", *Statistica Sinica* 21 (2011), 5–42, <https://www3.stat.sinica.edu.tw/sstest/oldpdf/A21n11.pdf>, Section 2.2 (p. 8).
+- C. Varin, N. Reid and D. Firth, *An overview of composite likelihood methods*, Statistica Sinica 21 (2011), 5–42, <https://www3.stat.sinica.edu.tw/sstest/oldpdf/A21n11.pdf>, Section 2.2 (p. 8).
