@@ -33,8 +33,7 @@ $$|(f*g)(x)|^p\le\|f\|_1^{p-1}\int_G |f(y)|\,|g(x-y)|^p\,dm(y).$$
 The bound is in the extended nonnegative reals, with $0^0=1$ and $0\cdot\infty=0$.
 The convolution integrates $f(y)g(x-y)$, with value zero if this is not integrable.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 private theorem eNorm_convolution_rpow_le {p : ℝ≥0} (hp : 1 ≤ p) (hf : Integrable f haarAddCircle)
     (hg : AEStronglyMeasurable g haarAddCircle) (x : AddCircle T) :
     ‖(f ⋆[mul ℂ ℂ, haarAddCircle] g) x‖ₑ ^ (p : ℝ) ≤
@@ -68,10 +67,10 @@ private theorem eNorm_convolution_rpow_le {p : ℝ≥0} (hp : 1 ≤ p) (hf : Int
 /-- **Young's circle convolution estimate, including the infinite exponent.** For the Haar
 probability $m$ on a circle of period $T>0$, let $f\in L^1(m)$ and $g\in L^p(m)$ be complex,
 where $1\le p\le\infty$. Then $\|f*g\|_p\le\|f\|_1\|g\|_p$, where $\|h\|_q\in[0,\infty]$
-denotes the extended $L^q(m)$ seminorm and $(f*g)(x)=\int f(y)g(x-y)\,dm(y)$ is taken as zero on nonintegrable fibers.
+denotes the extended $L^q(m)$ seminorm and $(f*g)(x)=\int f(y)g(x-y)\,dm(y)$ is taken as zero on
+nonintegrable fibers.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 R. S. Laugesen, [*Harmonic Analysis Lecture Notes*](https://arxiv.org/abs/0903.3845v2),
 Chapter 1, Notation (p. 9), Definition 1.10 and Theorem 1.11, (1.3) (p. 13), treats period
 $2\pi$ with normalized measure. The extended-seminorm formulation for any positive period and
@@ -130,8 +129,7 @@ $g\in L^p(m)$ gives $f*g\in L^p(m)$ and $\|f*g\|_p\le\|f\|_1\|g\|_p$ for every
 $1\le p\le\infty$. At each point $x$ the convolution is $(f*g)(x)=\int f(y)g(x-y)\,dm(y)$,
 with value zero on nonintegrable fibers.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 R. S. Laugesen, [*Harmonic Analysis Lecture Notes*](https://arxiv.org/abs/0903.3845v2),
 Chapter 1, Notation (p. 9), Definition 1.10 and Theorem 1.11, (1.3) (p. 13), treats period
 $2\pi$ with normalized measure. For arbitrary positive period and almost everywhere measurable

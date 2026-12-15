@@ -65,6 +65,7 @@ check_structure() {
     scripts/checks/check_axioms.sh scripts/checks/check_axioms.lean scripts/checks/audit_compiled_modules.py \
     scripts/checks/check_diagnostics.sh scripts/checks/check_health.sh \
     scripts/checks/check_declaration_collisions.sh scripts/checks/check_declaration_collisions.lean \
+    scripts/checks/check_declaration_collisions_bounded.lean \
     scripts/checks/list_v2_modules.sh \
     scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh; do
     if [[ ! -f "$path" ]]; then
