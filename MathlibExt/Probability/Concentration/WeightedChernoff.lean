@@ -23,10 +23,12 @@ values in `{0, 1}`. The weighted sum `X = ∑ i, c i * X i` concentrates around 
 The bound follows from Bernstein's inequality (`bernstein_inequality`): the centered summands
 `c i * X i - E[c i * X i]` are bounded by `C` and have variance at most `C * E[c i * X i]`.
 
-Source: F. Chung and L. Lu, *Connected components in random graphs with given expected degree
-sequences*, Ann. Comb. 6 (2002), 125–145; stated as the weighted Chernoff inequality, Theorem 4.1,
-in D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), 537–618, which states only the two-sided bound.
+Sources:
+- [F. Chung and L. Lu, *Connected components in random graphs with given expected degree sequences*
+  (Lemma 2.1)][chung2002connected].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 4.1)][kang2023efl], stated as the weighted Chernoff inequality with only the
+  two-sided bound.
 
 ## Main statements
 
@@ -290,9 +292,11 @@ where a fraction with denominator $0$ is read as $0$.
 Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus assumes $c_i > 0$ and $C = \max_i c_i$;
 here $C$ is any upper bound of the weights and every $t \ge 0$ is allowed.
 
-Source: F. Chung and L. Lu, *Connected components in random graphs with given expected degree
-sequences*, Ann. Comb. 6 (2002), 125–145; Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus,
-*A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023). -/
+Sources:
+- [F. Chung and L. Lu, *Connected components in random graphs with given expected degree sequences*
+  (Lemma 2.1)][chung2002connected].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 4.1)][kang2023efl]. -/
 theorem weighted_chernoff (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
