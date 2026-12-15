@@ -12,10 +12,6 @@ Then $L_\theta(\Lambda)$ is a phase-retrieval uniqueness set for $\mathcal{F}$ i
 
 In particular, three parallel lines with irrational spacing ratio $(\lambda_3 - \lambda_1) / (\lambda_2 - \lambda_1) \notin \mathbb{Q}$ suffice for holomorphic phase retrieval in $\mathcal{F}^2(\mathbb{C})$ and hence for Gaussian Gabor phase retrieval on $L^2(\mathbb{R})$, whereas infinitely many equally spaced parallel lines—and therefore every lattice—always fail.
 
-## Expansion
-
-Establish the Weierstrass factorization $F(z) = z^m e^{f(z)} P(z)$ for entire functions, yielding $F/H = e^{f - h}$ whenever $F$ and $H$ have the same zeros with the same multiplicities.
-
 ## Depends on
 
 - [Holomorphic phase retrieval in Bargmann–Fock space](holomorphic-phase-retrieval-on-bargmann-fock-space.md)
@@ -30,6 +26,10 @@ Establish the Weierstrass factorization $F(z) = z^m e^{f(z)} P(z)$ for entire fu
 - [Periodicity of exponents and zero-multiplicity differences from two parallel lines](periodicity-of-exponent-and-zero-multiplicity-on-parallel-lines.md)
 - [Non-uniqueness of holomorphic phase retrieval on arithmetic progressions of parallel lines](non-uniqueness-of-holomorphic-phase-retrieval-on-arithmetic-progressions.md)
 - [Identity theorem for a sequence of zeros](../../complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/identity-theorem-for-a-sequence-of-zeros.md)
+
+## Expansion
+
+Establish the Weierstrass factorization $F(z) = z^m e^{f(z)} P(z)$ for entire functions, yielding $F/H = e^{f - h}$ whenever $F$ and $H$ have the same zeros with the same multiplicities.
 
 ## Sources
 
