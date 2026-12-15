@@ -20,7 +20,7 @@ None.
 
 ## Expansion
 
-- Define polarizations of an abelian scheme over a base and their degree (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.1, p. 205).
+- Define polarizations of an abelian scheme over a base, and their degree (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.1, p. 205).
 - Define the abelian scheme $A \otimes M$ for an abelian scheme $A$ over $S$ and a free $\mathbb{Z}$-module $M$ of finite rank (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.2, p. 206).
 - Prove that for an abelian scheme $A$ over $S$ and a free $\mathbb{Z}$-module $M$ of finite rank there is a canonical isomorphism $(A \otimes M)^t \cong A^t \otimes M^*$ compatible with biduality (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.2, p. 206).
 
