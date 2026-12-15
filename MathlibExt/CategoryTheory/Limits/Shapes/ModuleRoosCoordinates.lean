@@ -71,6 +71,10 @@ theorem moduleRoos_difference_coordinates
   have h := congrArg
     (fun f : sequentialProduct A ⟶ A.obj (op m) => f.hom a)
     (sequentialDifference_π A m)
+  change (Pi.π (fun n : ℕ => A.obj (op n)) m).hom ((sequentialDifference A).hom a) =
+    (Pi.π (fun n : ℕ => A.obj (op n)) m).hom a -
+      (A.map (homOfLE (Nat.le_succ m)).op).hom
+        ((Pi.π (fun n : ℕ => A.obj (op n)) (m + 1)).hom a)
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub,
     LinearMap.sub_apply] using h
 

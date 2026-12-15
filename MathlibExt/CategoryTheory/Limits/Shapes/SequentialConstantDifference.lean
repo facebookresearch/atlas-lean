@@ -81,7 +81,9 @@ theorem sequentialDifference_const :
   apply Pi.hom_ext
   intro n
   rw [sequentialDifference_π]
-  change Pi.π (fun _ : ℕ => B) n - Pi.π (fun _ : ℕ => B) (n + 1) ≫ 𝟙 B = _
+  change Pi.π (fun _ : ℕ => B) n - Pi.π (fun _ : ℕ => B) (n + 1) ≫ 𝟙 B =
+    (𝟙 P - Pi.lift (fun k => Pi.π (fun _ : ℕ => B) (k + 1))) ≫
+      Pi.π (fun _ : ℕ => B) n
   simp only [Category.comp_id, Preadditive.sub_comp, Category.id_comp, Pi.lift_comp_π]
 
 /-- The actual public constant-tower sequential difference is epi by the computed section. -/

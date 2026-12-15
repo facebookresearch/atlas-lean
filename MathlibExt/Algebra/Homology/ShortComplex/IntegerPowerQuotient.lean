@@ -58,6 +58,7 @@ def row (d : ℕ) : ShortComplex (ModuleCat.{0} ℤ) :=
 theorem row_shortExact (d : ℕ) (hd : 0 < d) : (row d).ShortExact where
   mono_f := by
     apply (ModuleCat.mono_iff_injective _).mpr
+    change Function.Injective (fun z : ℤ => (scalar (d : ℤ)).hom z)
     intro a b h
     change (scalar (d : ℤ)).hom a = (scalar (d : ℤ)).hom b at h
     simp only [scalar_apply, smul_eq_mul] at h
@@ -68,6 +69,8 @@ theorem row_shortExact (d : ℕ) (hd : 0 < d) : (row d).ShortExact where
     exact ZMod.intCast_surjective
   exact := by
     rw [ShortComplex.moduleCat_exact_iff]
+    change ∀ z : ℤ, (quotient d).hom z = 0 →
+      ∃ k : ℤ, (scalar (d : ℤ)).hom k = z
     intro z hz
     change (z : ZMod d) = 0 at hz
     obtain ⟨k, hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd z d).mp hz

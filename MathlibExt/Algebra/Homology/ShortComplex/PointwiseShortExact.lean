@@ -47,8 +47,8 @@ theorem shortExact_of_evaluations (S : ShortComplex (J ⥤ C))
     apply exact_of_f_is_kernel
     apply evaluationJointlyReflectsLimits
     intro j
-    apply (KernelFork.isLimitMapConeEquiv (KernelFork.ofι S.f S.zero)
-      ((evaluation J C).obj j)).symm
+    refine (KernelFork.isLimitMapConeEquiv (KernelFork.ofι S.f S.zero)
+      ((evaluation J C).obj j)).symm ?_
     exact (hS j).fIsKernel
 
 end CategoryTheory.ShortComplex

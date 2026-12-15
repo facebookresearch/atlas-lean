@@ -104,7 +104,7 @@ theorem later_square (p q : ℤ) (r s : ℕ) (hpq : p ≤ q)
   change (inclusion F q (q + (s : ℤ)) (by omega) ≫ inclusion F p q hpq).f (n + 1) =
     (inclusion F (p + (r : ℤ)) (q + (s : ℤ)) hcut ≫
       inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)
-  rw [inclusion_comp, inclusion_comp]
+  simp only [inclusion, ← F.map_comp]
 
 /-- The original maps of filtration pieces and witnesses induce the map. -/
 def map (p q : ℤ) (r s : ℕ) (hpq : p ≤ q)
@@ -137,9 +137,9 @@ theorem map_witness (p q : ℤ) (r s : ℕ) (hpq : p ≤ q)
 theorem map_self (p : ℤ) (r : ℕ) (n : ℤ) :
     map F p p r r le_rfl le_rfl n = 𝟙 _ := by
   apply pullback.hom_ext
-  · simp only [map_ι, inclusion_self, HomologicalComplex.id_f,
+  · simp only [map_ι, inclusion, Functor.map_id, HomologicalComplex.id_f,
       Category.comp_id, Category.id_comp]
-  · simp only [map_witness, inclusion_self, HomologicalComplex.id_f,
+  · simp only [map_witness, inclusion, Functor.map_id, HomologicalComplex.id_f,
       Category.comp_id, Category.id_comp]
 
 @[reassoc]
@@ -152,14 +152,14 @@ theorem map_comp (p q t : ℤ) (r s u : ℕ) (hpq : p ≤ q) (hqt : q ≤ t)
   · simp only [Category.assoc, map_ι_assoc, map_ι]
     change ι F t u n ≫ (inclusion F q t hqt ≫ inclusion F p q hpq).f n =
       ι F t u n ≫ (inclusion F p t (hpq.trans hqt)).f n
-    rw [inclusion_comp]
+    simp only [inclusion, ← F.map_comp]
   · simp only [Category.assoc, map_witness_assoc, map_witness]
     change witness F t u n ≫
         (inclusion F (q + (s : ℤ)) (t + (u : ℤ)) hcut₂ ≫
           inclusion F (p + (r : ℤ)) (q + (s : ℤ)) hcut₁).f (n + 1) =
       witness F t u n ≫
         (inclusion F (p + (r : ℤ)) (t + (u : ℤ)) (hcut₁.trans hcut₂)).f (n + 1)
-    rw [inclusion_comp]
+    simp only [inclusion, ← F.map_comp]
 
 /-- The adjacent map keeps the same later-filtration witness cutoff. -/
 def adjacentStep (p : ℤ) (r : ℕ) (n : ℤ) : obj F (p + 1) r n ⟶ obj F p (r + 1) n :=
