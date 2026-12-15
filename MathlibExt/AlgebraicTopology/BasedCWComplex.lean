@@ -54,7 +54,8 @@ $T_1$ space, $A\subseteq X$ a closed set and $q:X\to Y$ a quotient map whose onl
 identifications collapse $A$, so that $q(x)=q(z)$ exactly when $x=z$ or $x,z\in A$. Then $Y$ is
 Hausdorff.
 
-Derived here: a point outside $A$ is separated from $A$ together with a second point. -/
+Source: derived here, by separating a point outside $A$ from $A$ together with a second point.
+-/
 theorem Topology.IsQuotientMap.t2Space_of_collapse {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [NormalSpace X] [T1Space X] {q : X → Y} (hq : IsQuotientMap q)
     {A : Set X} (hA : IsClosed A) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) :
@@ -143,18 +144,6 @@ end Topology.CWComplex
 
 open Topology.CWComplex
 open MathlibExt.Topology.SmashProductWanted (BasedSpace smashProduct)
-
-/-- The setoid collapsing a set `A` to one point: two points are related when they are equal or
-both lie in `A`. -/
-def collapseSetoid {α : Type*} (A : Set α) : Setoid α where
-  r x z := x = z ∨ x ∈ A ∧ z ∈ A
-  iseqv := ⟨fun _ => Or.inl rfl, fun h => h.elim (fun e => Or.inl e.symm) (fun p => Or.inr p.symm),
-    fun h k => by
-      rcases h with rfl | ⟨ha, _⟩
-      · exact k
-      · rcases k with rfl | ⟨_, hc⟩
-        · exact Or.inr ⟨ha, ‹_›⟩
-        · exact Or.inr ⟨ha, hc⟩⟩
 
 /-- **Based CW complex.** A pointed topological space whose underlying space is Hausdorff,
 with a classical CW structure on the whole space in which the basepoint is a $0$-cell.
@@ -262,6 +251,18 @@ def point : BasedCWComplex.{u} where
   isVertex := ⟨PUnit.unit, rfl⟩
 
 /-! ### Subcomplexes and quotients -/
+
+/-- The setoid collapsing a set `A` to one point: two points are related when they are equal or
+both lie in `A`. -/
+def collapseSetoid {α : Type*} (A : Set α) : Setoid α where
+  r x z := x = z ∨ x ∈ A ∧ z ∈ A
+  iseqv := ⟨fun _ => Or.inl rfl, fun h => h.elim (fun e => Or.inl e.symm) (fun p => Or.inr p.symm),
+    fun h k => by
+      rcases h with rfl | ⟨ha, _⟩
+      · exact k
+      · rcases k with rfl | ⟨_, hc⟩
+        · exact Or.inr ⟨ha, ‹_›⟩
+        · exact Or.inr ⟨ha, hc⟩⟩
 
 variable (X : BasedCWComplex.{u})
 
@@ -395,7 +396,8 @@ theorem wedgeBasepoint_mem : wedgeBasepoint X ∈ wedgeBase X := rfl
 
 /-- **The wedge of a family of based CW complexes.** The quotient of the disjoint union of the
 summands in which all basepoints are identified to one point, the basepoint of the wedge. The
-CW structure comes from collapsing the subcomplex of basepoints. The empty wedge is a point.
+disjoint union has an extra one-point summand, so that the empty wedge is a point. The CW
+structure comes from collapsing the subcomplex of basepoints.
 
 Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Wedge Sum”, p. 10)][hatcher2022online]. -/
 def wedge : BasedCWComplex.{u} :=
