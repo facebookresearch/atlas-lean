@@ -14,7 +14,7 @@ $$
 \rho_1 = \frac{N - 1}{L^3}, \qquad b = \Big(\frac{4\pi \rho_1}{3}\Big)^{-1/3}.
 $$
 
-**Theorem (Dyson, 1957; Lieb–Seiringer–Solovej–Yngvason, 2005).** There is a constant $C$, independent of $N$ and $L$, such that whenever $b > a$,
+**Theorem (Dyson, 1957; Lieb–Seiringer–Yngvason, 2000; Seiringer, 1999).** For every $c < 1$ there is a constant $C$, independent of $N$ and $L$, such that whenever $a/b \le c$,
 
 $$
 \frac{E_0(N, L)}{N} \;\le\; 4\pi \rho_1 a \Big(1 + C\, \frac{a}{b}\Big).
@@ -26,7 +26,7 @@ $$
 \frac{e_0(\rho)}{4\pi \rho a} \;\le\; 1 + C'\, Y^{1/3} \qquad\text{whenever } Y < 1 .
 $$
 
-The source writes the energies with $\mu = \hbar^2/(2m)$, so the bounds read $4\pi\mu\rho_1 a(\dots)$ and $e_0(\rho)/(4\pi\mu\rho a)$. Dyson proved the bound for hard spheres with the trial function $\prod_{i} f(t_i)$, where $t_i$ is the distance from $x_i$ to the nearest of $x_1, \dots, x_{i-1}$ and $f$ comes from the zero-energy scattering solution. The source states this theorem as the generalization of Dyson's bound to nonnegative potentials, attributing it to Lieb, Seiringer and Yngvason and to Seiringer.
+The source states the first bound for all $b > a$ with one constant; its proof gives a constant that is uniform only while $a/b$ stays away from $1$, as stated here. The source writes the energies with $\mu = \hbar^2/(2m)$, so the bounds read $4\pi\mu\rho_1 a(\dots)$ and $e_0(\rho)/(4\pi\mu\rho a)$. Dyson proved the bound for hard spheres with the trial function $\prod_{i} f(t_i)$, where $t_i$ is the distance from $x_i$ to the nearest of $x_1, \dots, x_{i-1}$ and $f$ comes from the zero-energy scattering solution. The source states this theorem as the generalization of Dyson's bound to nonnegative potentials, attributing it to Lieb, Seiringer and Yngvason and to Seiringer.
 
 ## Depends on
 
@@ -35,7 +35,7 @@ The source writes the energies with $\mu = \hbar^2/(2m)$, so the bounds read $4\
 
 ## Proof depends on
 
-- [Scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md): the zero-energy scattering solution, which defines the factor $f$ of the trial function
+- [Variational characterization of the scattering length](variational-characterization-of-the-scattering-length.md): the minimizer $f_0$ defines the factor $f$ of the trial function, and the bound $f_0 \ge (1 - a/r)/(1 - a/R)$ controls its norm
 
 ## Sources
 
