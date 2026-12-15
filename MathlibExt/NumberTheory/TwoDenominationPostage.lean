@@ -64,7 +64,7 @@ range equals $h$ for $h\le r-2$ and equals $r(h+3-r)-2$ otherwise.
 
 Source: A. Tripathi, *The Postage Stamp Problem and Arithmetic in Base r*, Corollary 1, p. 3,
 <https://web.iitd.ac.in/~atripath/publications/PSP_base_r.pdf>. -/
-public theorem twoStampRange_eq (h r : ℕ) (_hh : 1 ≤ h) (hr : 2 ≤ r) :
+public theorem twoStampRange_eq (h r : ℕ) (hr : 2 ≤ r) :
     twoStampRange h r = if h ≤ r - 2 then h else r * (h + 3 - r) - 2 := by
   split_ifs with H
   · have hs := range_of_first h r (h + 1) (by omega) (by
@@ -143,7 +143,7 @@ public theorem twoStampRange_greatest (h : ℕ) (hh : 1 ≤ h) :
   let l := (h + 3)/2
   have aux (r : ℕ) (hr : 2 ≤ r) : twoStampRange h r ≤ (h ^ 2 + 6 * h + 1)/4 ∧
       (twoStampRange h r = (h ^ 2 + 6 * h + 1)/4 ↔ r = (h + 3)/2 ∨ r = (h + 4)/2) := by
-    rw [twoStampRange_eq h r hh hr, ← hb]
+    rw [twoStampRange_eq h r hr, ← hb]
     split_ifs with H
     · exact ⟨by omega, iff_of_false (by omega) (by omega)⟩
     · obtain ⟨hbound, heq⟩ := product_bound h r (by omega)
