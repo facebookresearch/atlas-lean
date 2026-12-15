@@ -33,6 +33,6 @@ Without inverse roles, concept satisfiability in $\mathcal{ALCSCC}^{++}$ is NEXP
 - [Concept satisfiability in ALCISCC++ is undecidable](alciscc-concept-satisfiability-undecidable.md)
 - [Consistency in ALCSCC++ with an infinite concrete domain that defines equality is undecidable](consistency-in-alcscc-with-global-cardinality.md)
 - [The SSCC TBox of a quadrant tiling instance](sscc-tbox-of-a-quadrant-tiling-instance.md)
-- [In every model of the SSCC tiling TBox, h∘v and v∘h coincide and are functional](tiling-tbox-composed-successors-coincide.md)
+- [In every model of the SSCC tiling TBox, h∘v equals v∘h and is functional](tiling-tbox-composed-successors-coincide.md)
 - [A quadrant tiling instance has a solution iff its SSCC TBox is consistent](quadrant-tiling-iff-sscc-tbox-consistent.md)
 - [Consistency of SSCC TBoxes is undecidable](sscc-tbox-consistency-is-undecidable.md)
