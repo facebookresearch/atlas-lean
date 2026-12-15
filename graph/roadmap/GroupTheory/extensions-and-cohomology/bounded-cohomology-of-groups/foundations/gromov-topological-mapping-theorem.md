@@ -15,7 +15,7 @@ is an isometric isomorphism. In particular, for any path-connected countable CW 
 - [Bounded cohomology of a discrete group](bounded-cohomology-of-a-group.md)
 - [Bounded singular cohomology of a topological space](bounded-singular-cohomology-of-a-topological-space.md)
 - [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
-- [Left-invariant mean on a group](../../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Proof depends on
 

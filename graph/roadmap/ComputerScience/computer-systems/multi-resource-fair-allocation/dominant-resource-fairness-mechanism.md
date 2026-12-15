@@ -28,12 +28,6 @@ subtract the allocated amounts from the surpluses, and let $S_{t+1}$ be the agen
 
 None.
 
-## Expansion
-
-*(derived, not stated in the source)*
-
-Ghodsi et al. state their Theorem 7 informally, and its bound is for their procedure under these hypotheses only. The throughput and fairness improvements measured in a cluster manager are empirical results, not consequences of the definition.
-
 ## Sources
 
 - D. C. Parkes, A. D. Procaccia and N. Shah, "Beyond dominant resource fairness: extensions, limitations, and indivisibilities", *ACM Transactions on Economics and Computation* 3(1), Article 3 (March 2015), doi:[10.1145/2739040](https://doi.org/10.1145/2739040); open author copy of the journal version: <https://www.cs.toronto.edu/~nisarg/papers/beyondDRF.teac.pdf> (page numbers 3:1–3:22 as printed there). Section 2.1, Eq. (1) ($x = 1/\max_r \sum_i d_{ir}$) and the 9 CPU / 18 GB example (pp. 3:4–3:5); Section 3, the zero-demand example, including the second round in which agent 1 receives the unallocated half of resource 1, and Algorithm 1 (ExtendedDRF, rounds with surpluses $s_{rt}$) (pp. 3:7–3:8).
