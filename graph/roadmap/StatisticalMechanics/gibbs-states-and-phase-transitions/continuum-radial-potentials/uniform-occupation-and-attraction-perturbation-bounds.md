@@ -77,21 +77,58 @@ $$
 \leq\frac{\beta}{2}C_2(t,\beta,V,z)\sum_{i,j}K_{ij}.
 $$
 
-For a measurable continuum region covered by cubes of side $1/4$, the same bound holds with $V=(1/4)^3=1/64$. For a partition of the cells into blocks, suppose $|\phi(x-y)|\leq W_{ij}$ whenever $x$ and $y$ lie in cells $i$ and $j$. The majorant for deleting interactions between different blocks is
+Let $c(x)=\lfloor4x\rfloor$, coordinatewise. For a measurable continuum region $A\subset\mathbb R^3$ covered by finitely many cells of this fixed grid, the same bound holds with $V=(1/4)^3=1/64$. Both interactions must be measurable and symmetric, continuous on each pair of cropped cells, and satisfy
+
+$$
+\begin{aligned}
+\psi_t(|x-y|)-J_{c(x),c(y)}&\leq v(x,y),
+&\psi_t(|x-y|)-J_{c(x),c(y)}&\leq\widetilde v(x,y)
+&&\text{if }c(x)=c(y),\\
+-J_{c(x),c(y)}&\leq v(x,y),
+&-J_{c(x),c(y)}&\leq\widetilde v(x,y)
+&&\text{for all }x,y,
+\end{aligned}
+$$
+
+with the same nonnegative symmetric row-sum majorant $J$ as above and with the displayed pointwise $K$-bound.
+
+For the deletion form, partition the fixed grid cells into blocks by a map $g$, and write the full radial interaction as $\phi+\chi$. Suppose $\phi$ and $\chi$ are continuous, $J_0,J_1,W$ are nonnegative cell-pair majorants, $J_0+J_1$ is symmetric with row sums at most $(t^2/8)/8$, and
+
+$$
+\psi_t(|x-y|)-(J_0)_{c(x),c(y)}\leq\phi(|x-y|),
+\qquad
+-(J_1)_{c(x),c(y)}\leq\chi(|x-y|),
+\qquad
+|\phi(|x-y|)|\leq W_{c(x),c(y)}
+$$
+
+for all $x,y$. Keep $\phi+\chi$ within each block and delete only $\phi$ between different blocks. The resulting interaction is
+
+$$
+\widetilde v(x,y)=
+\begin{cases}
+\phi(|x-y|)+\chi(|x-y|),&g(c(x))=g(c(y)),\\
+\chi(|x-y|),&g(c(x))\ne g(c(y)),
+\end{cases}
+$$
+
+and the continuum logarithmic partition-function difference is bounded by the preceding formula with
 
 $$
 K_{ij}=
 \begin{cases}
-0,&i\text{ and }j\text{ are in the same block},\\
-W_{ij},&i\text{ and }j\text{ are in different blocks}.
+0,&g(i)=g(j),\\
+W_{ij},&g(i)\ne g(j).
 \end{cases}
 $$
-
-The continuum logarithmic partition-function difference is bounded by the preceding formula with this $K$.
 
 ## Depends on
 
 - [Stable bounded radial potential family and thermodynamic functions](stable-bounded-radial-family-and-thermodynamic-functions.md)
+
+## Expansion
+
+Split this section-level node into separate low-level pages for the finite-cell exponential-moment bound, the finite-cell second-moment bound, the finite-cell logarithmic perturbation bound, the continuum-grid perturbation bound, and the block-deletion bound.
 
 ## Sources
 

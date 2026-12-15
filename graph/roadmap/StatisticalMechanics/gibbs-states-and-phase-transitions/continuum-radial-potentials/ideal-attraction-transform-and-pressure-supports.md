@@ -24,7 +24,7 @@ This page records only these definitions. The statements about active shifts and
 
 ## Depends on
 
-- [Stable bounded radial potential family and thermodynamic functions](stable-bounded-radial-family-and-thermodynamic-functions.md)
+None.
 
 ## Sources
 

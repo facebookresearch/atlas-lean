@@ -107,7 +107,7 @@ and
 
 $$
 Q_\phi(\beta,h)
-=\lim_{L\to\infty}\frac{1}{tL^3}
+=\limsup_{L\to\infty}\frac{1}{tL^3}
 \log\sum_{N\geq0}e^{thN}Z^\phi_{L,N}(\beta).
 $$
 
@@ -126,6 +126,20 @@ $$
 ## Depends on
 
 - [Canonical radial Gibbs weight in a finite box](canonical-radial-weight.md)
+
+## Expansion
+
+Split this section-level node into low-level pages for:
+
+- the core, fixed bump, potential family, partition function, canonical thermodynamic function and pressure definitions;
+- the positive unit-separated packing-density limit;
+- stability of the potential family;
+- algebraic decay of the potential family;
+- existence and finiteness of the canonical thermodynamic limit;
+- concavity of the canonical thermodynamic function; and
+- canonical–grand-canonical duality.
+
+Each result page should state one of the checked declarations named below.
 
 ## Sources
 
