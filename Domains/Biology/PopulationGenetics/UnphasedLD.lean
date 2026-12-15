@@ -133,7 +133,7 @@ unphased probabilities under random union of gametes. For `n ≥ 4` independent 
 expectation of `squaredLDEstimator n N` over the multinomial counts `N` equals `(linkageDiseq f)²`,
 including when some cell probabilities vanish. -/
 theorem unbiased_squaredLD {n : ℕ} (hn : 4 ≤ n) {f : Bool × Bool → ℝ}
-    (_hpos : ∀ h, 0 ≤ f h) (hf : ∑ h, f h = 1) :
+    (hf : ∑ h, f h = 1) :
     ∑ N ∈ piAntidiag univ n, squaredLDEstimator n N * multinomialReal n (genotypeProb f) N =
       linkageDiseq f ^ 2 := by
   have hg := sum_genotypeProb hf
@@ -184,7 +184,7 @@ theorem integral_squaredLDEstimator {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     _ = ∫ N in ↑(piAntidiag univ n : Finset (Genotype → ℕ)),
         squaredLDEstimator n N ∂M.toMeasure := by rw [hrest]
     _ = _ := by
-      rw [setIntegral_finset _ IntegrableOn.finset, ← unbiased_squaredLD hn hpos hf]
+      rw [setIntegral_finset _ IntegrableOn.finset, ← unbiased_squaredLD hn hf]
       refine sum_congr rfl fun N _ => ?_
       rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
       simp [M, g, multinomial_apply, ENNReal.toReal_ofReal
