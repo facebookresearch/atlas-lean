@@ -16,6 +16,10 @@ where the $\ell$-th tensor factor is the $\ell$-th output qubit counted from the
 
 - [Quantum Fourier transform matrix](qft-matrix.md)
 
+## Proof depends on
+
+- [Quantum Fourier transform matrix](qft-matrix.md)
+
 ## Sources
 
 - R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §4.5. <https://arxiv.org/pdf/1907.09415v6>
