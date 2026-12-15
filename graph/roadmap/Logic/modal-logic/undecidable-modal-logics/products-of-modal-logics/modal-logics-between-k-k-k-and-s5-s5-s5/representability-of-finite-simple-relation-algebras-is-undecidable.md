@@ -6,7 +6,7 @@ Here relation algebras, simplicity and representability are as on [Relation alge
 
 ## Remarks
 
-The source's proofs depend on a fact due to Hirsch–Hodkinson [7], which it labels (∗): no algorithm settles, for a finite simple relation algebra, whether it has a representation (p. 2). Footnote 1 on that page explains that [7] itself states the fact only for arbitrary finite relation algebras, and that the simple case is recovered by subdirect decomposition, or more directly from the observation that the algebras constructed in [7]'s proof are plainly simple, so that its argument already covers them.
+The source's proofs depend on a fact due to Hirsch–Hodkinson [7], which it labels (∗): no algorithm settles, for a finite simple relation algebra, whether it has a representation (p. 2). Footnote 1 on that page explains that [7] itself states the fact only for arbitrary finite relation algebras, and that the simple case is recovered by subdirect decomposition, or alternatively from the observation that the algebras constructed in [7]'s proof are plainly simple, so that its argument already covers them.
 
 Theorem 8 of Hirsch and Hodkinson: whether a given finite relation algebra can be represented cannot be decided (Hirsch and Hodkinson, p. 1423).
 
