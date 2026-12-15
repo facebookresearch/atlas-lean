@@ -113,16 +113,11 @@ theorem of_eq_of_iff (a b : M) :
 /-- **Cancellation criterion.** The map `of:M→+Groth(M)` is injective if and only if `M` satisfies
 additive cancellation.
 -/
+@[deprecated "Use `AddSubmonoid.LocalizationMap.top_injective_iff`." (since := "2026-12-15")]
 theorem of_injective_iff_isCancelAdd :
     Function.Injective (GrothendieckAddGroup.of : M →+ GrothendieckAddGroup M) ↔
-      IsCancelAdd M := by
-  constructor
-  · intro hinj
-    let hright : IsRightCancelAdd M :=
-      ⟨fun c a b hab ↦ hinj ((of_eq_of_iff a b).2 ⟨c, hab⟩)⟩
-    exact @AddCommMagma.IsRightCancelAdd.toIsCancelAdd M _ hright
-  · intro h
-    exact @GrothendieckAddGroup.of_injective M _ h
+      IsCancelAdd M :=
+  (AddLocalization.addMonoidOf (⊤ : AddSubmonoid M)).top_injective_iff
 
 /-- **Zero induced map.** `map(0:M→+N)=0:Groth(M)→+Groth(N)`. -/
 @[simp]

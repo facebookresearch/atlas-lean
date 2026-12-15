@@ -138,6 +138,7 @@ theorem apply_mul (ρ : StronglyContinuousUnitaryRepresentation G H)
   rw [ρ.toMonoidHom.map_mul]
   rfl
 
+@[deprecated "Use `Unitary.norm_map`." (since := "2026-12-15")]
 theorem norm_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
     (g : G) (x : H) :
     ‖((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x‖ = ‖x‖ :=
@@ -148,8 +149,9 @@ theorem dist_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
     dist (((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x)
         (((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) y) =
       dist x y := by
-  simpa only [dist_eq_norm, map_sub] using ρ.norm_apply g (x - y)
+  simpa only [dist_eq_norm, map_sub] using Unitary.norm_map (ρ g) (x - y)
 
+@[deprecated "Use `Unitary.inner_map_map`." (since := "2026-12-15")]
 theorem inner_apply_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
     (g : G) (x y : H) :
     ⟪((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x,

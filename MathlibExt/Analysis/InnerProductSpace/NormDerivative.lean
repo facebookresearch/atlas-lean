@@ -235,17 +235,11 @@ theorem fderiv_dist_sq_apply {x a y : E} :
 omit [NormedSpace ℝ E] in
 /-- The distance from `y` to a subspace with an orthogonal projection is the
 norm of the residual `y - S.starProjection y`. -/
+@[deprecated "Use `Submodule.dist_starProjection_eq_infDist`." (since := "2026-12-15")]
 theorem infDist_eq_norm_sub_starProjection {S : Submodule K E} [S.HasOrthogonalProjection]
     (y : E) :
-    Metric.infDist y (S : Set E) = ‖y - S.starProjection y‖ := by
-  apply le_antisymm
-  · exact (Metric.infDist_le_dist_of_mem (S.starProjection_apply_mem y)).trans_eq
-      (dist_eq_norm y (S.starProjection y))
-  · apply (Metric.le_infDist (s := (S : Set E)) ⟨0, S.zero_mem⟩).mpr
-    intro w hw
-    rw [dist_eq_norm, S.starProjection_minimal y]
-    exact ciInf_le (f := fun x : ↥S => ‖y - (x : E)‖)
-      ⟨0, by rintro _ ⟨x, rfl⟩; exact norm_nonneg _⟩ ⟨w, hw⟩
+    Metric.infDist y (S : Set E) = ‖y - S.starProjection y‖ :=
+  (S.dist_starProjection_eq_infDist y).symm.trans (dist_eq_norm _ _)
 
 /-- The gradient of the squared residual `‖y - S.starProjection y‖ ^ 2` is
 `2 • reInnerSL K (x - S.starProjection x)`, using that the residual operator
@@ -301,7 +295,7 @@ theorem hasStrictFDerivAt_infDist_sq {S : Submodule K E} [S.HasOrthogonalProject
   have hfun : (fun y : E => Metric.infDist y (S : Set E) ^ 2)
       = fun y => ‖y - S.starProjection y‖ ^ 2 := by
     funext y
-    rw [infDist_eq_norm_sub_starProjection (S := S) (E := E)]
+    rw [← S.dist_starProjection_eq_infDist, dist_eq_norm]
   rw [hfun]
   exact hasStrictFDerivAt_residual_sq (S := S) (E := E) x
 

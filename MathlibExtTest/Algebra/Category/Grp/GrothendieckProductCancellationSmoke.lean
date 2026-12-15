@@ -31,7 +31,7 @@ private abbrev ofNat := (Algebra.GrothendieckAddGroup.of : ℕ →+ G ℕ)
 private abbrev ofTop := (Algebra.GrothendieckAddGroup.of : WithTop ℕ →+ G (WithTop ℕ))
 
 private theorem naturals_injective : Function.Injective ofNat :=
-  (Algebra.GrothendieckAddGroup.of_injective_iff_isCancelAdd (M := ℕ)).mpr inferInstance
+  Algebra.GrothendieckAddGroup.of_injective
 
 private theorem absorbing_zero : ofTop ⊤ = 0 := by
   have h : ofTop ⊤ = ofTop 0 :=
@@ -51,8 +51,7 @@ example : ofTop ⊤ = ofTop 0 ∧ ¬ Function.Injective ofTop ∧ ¬ IsCancelAdd
     simp at hz
   refine ⟨he, hn, ?_⟩
   intro hc
-  exact hn ((Algebra.GrothendieckAddGroup.of_injective_iff_isCancelAdd
-    (M := WithTop ℕ)).mpr hc)
+  exact hn (@Algebra.GrothendieckAddGroup.of_injective (WithTop ℕ) _ hc)
 
 private def mixed : G (ℕ × WithTop ℕ) := Algebra.GrothendieckAddGroup.of (3, ⊤)
 private abbrev productEquiv :=

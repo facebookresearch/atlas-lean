@@ -83,7 +83,7 @@ example :
 -- `#print axioms` for the public declarations: only the standard triple.
 #print axioms ProbabilityTheory.partialSumIndicators
 #print axioms ProbabilityTheory.partialSumIndicators_eq
-#print axioms ProbabilityTheory.comap_indicator_one_le_generateFrom
+#print axioms MeasurableSpace.comap_indicator_const_le_generateFrom_singleton
 #print axioms ProbabilityTheory.indepFun_indicator_of_indepSet
 #print axioms ProbabilityTheory.memLp_indicator_one
 #print axioms ProbabilityTheory.indicator_one_sq
