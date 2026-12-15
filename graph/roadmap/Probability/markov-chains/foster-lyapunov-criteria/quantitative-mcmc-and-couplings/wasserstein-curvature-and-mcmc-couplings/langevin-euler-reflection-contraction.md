@@ -8,7 +8,13 @@ $$
 
 with independent standard $d$-dimensional Gaussian vectors $\xi_{n+1}$. Couple two transitions by reflecting the Gaussian proposals with maximal coalescence, using the post-drift means $x-h\nabla U(x)$ and $y-h\nabla U(y)$ and covariance $2hI_d$.
 
-In Eberle–Majka's normalization, put $s=2h$, $\ell=L/2$, $K=m/2$, and choose $R>R_0$ with $R>0$. The drift is then $b=-\nabla U/2$, with Lipschitz and one-sided Lipschitz constants both taken as $\ell$; thus $\Lambda=\min(\ell,\ell+\ell^2s/2)=\ell$. Let $c_0>0$ be the explicit universal constant of their Lemma 2.7. Set
+In Eberle–Majka's normalization, put $s=2h$, $\ell=L/2$, $K=m/2$, and choose $R>R_0$ with $R>0$. The drift is then $b=-\nabla U/2$, with Lipschitz and one-sided Lipschitz constants both taken as $\ell$; thus $\Lambda=\min(\ell,\ell+\ell^2s/2)=\ell$. Let $\varphi_{0,1}$ be the standard normal density and put
+
+$$
+c_0=4\min\!\left(\int_0^{1/2}u^2\bigl(1-e^{u-1/2}\bigr)\varphi_{0,1}(u)\,du,\ (1-e^{-1})\int_0^{1/2}u^3\varphi_{0,1}(u)\,du\right),
+$$
+
+so that $c_0\ge0.007$ is the constant of the source's Lemma 2.7, from its proof in §6. Set
 
 $$
 q=7c_0^{-1}\Lambda R,\qquad r_1=(1+s\ell)R,
@@ -47,8 +53,13 @@ For a related convergence bound rather than a pairwise contraction statement, se
 ## Proof depends on
 
 - [Exact coalescence probability of reflection-coupled Gaussians](reflection-coupling-maximal-gaussian-coalescence.md)
+- [Distance after one reflection-maximal Gaussian step](reflection-maximal-gaussian-step-distance-bounds.md), for $\hat\beta=0$ and the lower bound on $\hat\alpha$ (Lemma 2.7 (i) and (ii)).
 - [Wasserstein contraction of Markov kernels](wasserstein-contraction-of-markov-kernels.md)
+
+## Expansion
+
+- Add pages, each with its source, for the drift bounds (iv) and (v) of Lemma 2.7, which follow from the Lipschitz and contractivity conditions on the drift and are used in the proof of the contraction.
 
 ## Sources
 
-- A. Eberle and M. B. Majka, *Quantitative contraction rates for Markov chains on general state spaces*, Electronic Journal of Probability 24 (2019), paper no. 26, 1–36, §2.4, (2.36)–(2.41), Lemma 2.7, Theorem 2.12, and Remark 2.13; §6 for the Euler contraction proof, [DOI:10.1214/19-EJP287](https://doi.org/10.1214/19-EJP287). The source's step is $s$ with noise covariance $sI_d$.
+- A. Eberle and M. B. Majka, *Quantitative contraction rates for Markov chains on general state spaces*, Electronic Journal of Probability 24 (2019), paper no. 26, 1–36, §2.4, (2.36)–(2.41), Lemma 2.7, Theorem 2.12, and Remark 2.13; §6 for the Euler contraction proof, [DOI:10.1214/19-EJP287](https://doi.org/10.1214/19-EJP287), with the locators checked against [arXiv:1808.07033v1](https://arxiv.org/abs/1808.07033v1). The source writes its step size as $h$, with noise covariance $hI_d$; here that quantity is $s=2h$, so that $h$ stays the step of the Langevin chain.

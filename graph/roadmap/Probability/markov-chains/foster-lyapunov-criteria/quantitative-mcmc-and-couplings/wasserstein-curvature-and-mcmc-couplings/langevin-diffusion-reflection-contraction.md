@@ -39,6 +39,10 @@ The [unadjusted Euler-chain result](langevin-euler-reflection-contraction.md) us
 - [Radial distance of reflection-coupled Langevin diffusions](langevin-reflection-radial-distance.md)
 - [Optional stopping for submartingales at a bounded stopping time](../../../../martingales/optional-stopping-theorem/bounded-optional-stopping.md)
 
+## Expansion
+
+- Add pages, each with its source, for the inputs of the statement and proof that no page states: strong existence and pathwise uniqueness of the Langevin SDE on $\mathbb R^d$ with Lipschitz drift and constant nondegenerate diffusion coefficient, with its Markov transition semigroup; and the existence of the reflection coupling as a diffusion on $\mathbb R^{2d}$ whose second marginal solves the same SDE, by Lévy's characterization, together with uniqueness in law of that SDE, so that the coupled pair couples $\mu P_t$ and $\nu P_t$.
+
 ## Sources
 
 - A. Eberle, *Reflection couplings and contraction rates for diffusions*, Probability Theory and Related Fields 166 (2016), 851–886, (6)–(13), Theorem 1, Corollary 2, and §4, [DOI:10.1007/s00440-015-0673-1](https://doi.org/10.1007/s00440-015-0673-1). This is the Euclidean, noise-$\sqrt{2}I_d$ case of the construction, using a lower curvature profile and radii satisfying the bounds in the proof.
