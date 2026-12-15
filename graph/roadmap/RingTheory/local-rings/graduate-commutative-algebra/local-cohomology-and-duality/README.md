@@ -15,7 +15,12 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md)
 - [Matlis duality](matlis-duality.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
+- [Two dualizing complexes differ by an invertible derived object](dualizing-complexes-differ-by-invertible-object.md)
+- [Every dualizing complex of a local ring is a shift of a normalized one](dualizing-complex-is-shift-of-normalized.md)
+- [Finite self-injective dimension characterizes finite-dimensional Gorenstein rings](finite-self-injective-dimension-iff-gorenstein.md)
+- [Cohen–Macaulayness and concentration of a normalized dualizing complex](cohen-macaulay-iff-dualizing-concentrated.md)
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Canonical module of a Noetherian local ring](canonical-module.md)
 - [Local duality for a Cohen–Macaulay local ring](local-duality-cohen-macaulay.md)
 - [Minimal multiplicity and the almost Gorenstein property](minimal-multiplicity-and-the-almost-gorenstein-property.md)
+
