@@ -11,6 +11,8 @@ In particular $JD$ is contained in the intersection. If $I+J=R$, the two ideals 
 
 ## Depends on
 
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
@@ -18,19 +20,13 @@ In particular $JD$ is contained in the intersection. If $I+J=R$, the two ideals 
 
 ## Proof depends on
 
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [For comaximal ideals the product equals the intersection](../../../commutative-rings/operations-on-ideals/comaximal-product-equals-intersection.md)
 - [Multiplication in difference coordinates](multiplication-in-difference-coordinates.md)
 - [When the two coordinate inverse images of an ideal agree](when-the-coordinate-inverse-images-of-an-ideal-agree.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
-## Expansion
-
-The comparison uses extension and contraction of ideals, the ordinary product $JI$, and the product–intersection equality for comaximal ideals (D’Anna–Fontana, proof of Proposition 3.5(c)–(g), p. 11).
-
-## Related results
-
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
-- [Sum, intersection and product of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-
 ## Sources
 
-- M. D’Anna and M. Fontana, [*An amalgamated duplication of a ring along an ideal: the basic properties*](https://arxiv.org/pdf/math/0605602v1), arXiv:math/0605602v1, §3 standing hypotheses, p. 9, and Proposition 3.5(c)–(e),(g) with proof, pp. 10–11.
+- M. D’Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic properties*, *Journal of Algebra and Its Applications* **6** (2007), no. 3, 443–459, DOI `10.1142/S0219498807002326`. Locators below refer to the [authors’ arXiv:math/0605602v2](https://arxiv.org/pdf/math/0605602v2): Lemma 3.4(c)–(g) and proof, pp. 10–11.

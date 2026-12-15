@@ -26,5 +26,4 @@ The coordinate calculation uses the binary direct sum of modules and the product
 
 ## Sources
 
-- H. R. Maimani and S. Yassemi, [*Zero-divisor graphs of amalgamated duplication of a ring along an ideal*](https://arxiv.org/pdf/math/0701631v1), arXiv:math/0701631v1, Proposition 2.1(c), p. 3.
-- M. D’Anna and M. Fontana, [*An amalgamated duplication of a ring along an ideal: the basic properties*](https://arxiv.org/pdf/math/0605602v1), arXiv:math/0605602v1, Lemma 2.2(b), p. 3, and Lemma 2.4(a), p. 4, with the module there taken to be the ideal $I$.
+- M. D’Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic properties*, *Journal of Algebra and Its Applications* **6** (2007), no. 3, 443–459, DOI `10.1142/S0219498807002326`. Locators below refer to the [authors’ arXiv:math/0605602v2](https://arxiv.org/pdf/math/0605602v2): Lemma 2.2(b), p. 3, and Lemma 2.4(a), p. 4, specialized to the ideal.

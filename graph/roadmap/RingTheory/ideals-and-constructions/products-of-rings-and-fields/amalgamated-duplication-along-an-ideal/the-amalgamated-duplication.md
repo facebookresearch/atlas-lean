@@ -10,16 +10,10 @@ Let $R$ be a commutative ring with identity and $I$ an ideal. The **amalgamated 
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [The pullback subring of two ring homomorphisms](../../../local-rings/local-rings-and-residue-fields/subring-of-compatible-pairs.md)
 
-## Remarks
-
-This named construction uses the general subring `RingHom.pullback` with the quotient map in both positions.
-
 ## Related results
 
 - [Milnor squares of ideals with zero intersection](../../injective-quotient-mk-prod-and-exists-of.md)
 
 ## Sources
 
-- H. R. Maimani and S. Yassemi, [*Zero-divisor graphs of amalgamated duplication of a ring along an ideal*](https://arxiv.org/pdf/math/0701631v1), arXiv:math/0701631v1, §2, p. 2, for the definition by the difference of the coordinates.
-- M. Chhiti, M. Jarrar, S. Kabbaj and N. Mahdou, [*Prüfer conditions in an amalgamated duplication of a ring along an ideal*](https://arxiv.org/pdf/1601.07656v1), arXiv:1601.07656v1, §1, p. 1, for the identical pair of quotient maps.
-- M. D’Anna and M. Fontana, [*An amalgamated duplication of a ring along an ideal: the basic properties*](https://arxiv.org/pdf/math/0605602v1), arXiv:math/0605602v1, Lemma 2.4(a), p. 4, for the diagonal embedding.
+- M. D’Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic properties*, *Journal of Algebra and Its Applications* **6** (2007), no. 3, 443–459, DOI `10.1142/S0219498807002326`. Locators below refer to the [authors’ arXiv:math/0605602v2](https://arxiv.org/pdf/math/0605602v2): Lemma 2.4(a), p. 4; Proposition 2.6 and proof, p. 5, and their ideal specialization in Proposition 3.1 and Remark 3.2, p. 9.
