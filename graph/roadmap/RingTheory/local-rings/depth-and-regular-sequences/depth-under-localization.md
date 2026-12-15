@@ -13,13 +13,7 @@ $$
 
 ## Expansion
 
-Establish the cited steps of the proof of Stacks Lemma 10.72.10: the depth bound
-at associated primes (lemma-depth-dim-associated-primes), prime avoidance
-(lemma-silly), finiteness of associated primes (lemma-finite-ass), and the
-characterization of zero divisors through associated primes
-(lemma-ass-zero-divisors). Match the hypotheses and conclusions of
-lemma-depth-drops-by-one to the linked depth-drop pages, including its use
-after localization. Justify the induction on depth.
+- Prove that $\dim(R/\mathfrak p) \geq \operatorname{depth}(M)$ for every associated prime $\mathfrak p$ of $M$ (Stacks, Tag 0BK4).
 
 ## Depends on
 
@@ -29,15 +23,13 @@ after localization. Justify the induction on depth.
 
 ## Proof depends on
 
-- The depth bound at associated primes: Stacks, proof of Lemma 10.72.10, lemma-depth-dim-associated-primes.
-- Prime avoidance: Stacks, proof of Lemma 10.72.10, lemma-silly.
-- Finiteness of associated primes: Stacks, proof of Lemma 10.72.10, lemma-finite-ass.
-- The characterization of zero divisors through associated primes: Stacks, proof of Lemma 10.72.10, lemma-ass-zero-divisors.
+- [Prime avoidance](../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
+- [A finitely generated module over a Noetherian ring has only finitely many associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-finite.md)
+- [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
 - [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top-add-one.md)
 - [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top.md)
-- Depth dropping by one modulo a nonzerodivisor, including after localization: Stacks, proof of Lemma 10.72.10, lemma-depth-drops-by-one.
-- Induction on depth: Stacks, proof of Lemma 10.72.10.
+- The depth bound at associated primes (Stacks, Tag 0BK4).
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.72 (Depth), Lemma 10.72.10, TeX source label lemma-depth-localization, revision a04446e57ec1fbc252a871afcec7752fb2807b14.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.72 (Depth), Lemma 10.72.10, <https://stacks.math.columbia.edu/tag/0FCC>.
