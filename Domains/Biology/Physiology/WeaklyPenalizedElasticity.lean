@@ -33,11 +33,9 @@ The elasticity tensor field is only constrained on `Ω`, where the problem lives
 The existence and uniqueness of the continuous solution is a Lax–Milgram argument, as for the
 abstract weak problem of `MathlibExt.Analysis.PDE.WeakSolutions.existsUnique_weakSolution`.
 
-The main theorem was stated as a `theorem_wanted` in
-`WantedExt/Biology/WeaklyPenalizedElasticityWanted.lean`; this module proves it and keeps its
-name, so its page stays linked. The Hilbert space behind the proof is
-`MathlibExt.Analysis.PDE.SobolevH10`, and the variational solutions come from
-`MathlibExt.Analysis.InnerProductSpace.CeaLemma`.
+The proof works in the Hilbert space `MathlibExt.Analysis.PDE.SobolevH10` and uses the
+variational solutions of `MathlibExt.Analysis.InnerProductSpace.CeaLemma`. Everything between
+the definitions above and the theorem is private machinery for that proof.
 -/
 
 @[expose] public section
