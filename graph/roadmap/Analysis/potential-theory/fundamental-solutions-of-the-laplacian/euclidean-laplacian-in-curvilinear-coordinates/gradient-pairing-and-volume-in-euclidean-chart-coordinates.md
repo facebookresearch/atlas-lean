@@ -8,6 +8,7 @@ The inverse matrix occurs in the gradient pairing; the determinant in the volume
 
 ## Depends on
 
+- [Partial derivative on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 - [Coordinate expression of a Riemannian metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
