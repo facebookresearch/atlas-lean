@@ -169,7 +169,9 @@ every measurable $B \subseteq S$, $\lVert \phi^\star_h(x, a) \rVert_2 \le 1$ for
 $\lVert \int_S g \, d\mu^\star_h \rVert_2 \le \sqrt d$ for every measurable $g : S \to [0, 1]$,
 where $\int_S g \, d\mu^\star_h$ is the vector of the integrals of $g$ against the $d$ signed
 measures. The embeddings are only asserted to exist, stage by stage. The starting state and the
-action at time $0$ play no part in the definition.
+action at time $0$ play no part in the definition. For $H = 0$ every family of kernels is a low-rank
+MDP of every dimension; for $H \ge 1$ and $d = 0$ there is none unless $S \times A$ is empty, as a
+probability measure is not the zero measure.
 
 In Lean the kernels are `T : Fin H → Kernel (S × A) S`, $\mathbb{R}^d$ is
 `EuclideanSpace ℝ (Fin d)`, the decomposition of a stage is `IsLowRankDecomposition` with the
@@ -190,7 +192,7 @@ for all $x, a$ and for any function $g : \mathcal{X} \to [0, 1]$,
 $\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$. An MDP $\mathcal{M}$ is a low rank MDP if
 for each $h \in [H]$, $T_h$ admits a low rank decomposition with dimension $d$." (Definition 1,
 p. 3), and "Note that the condition on $\mu^\star$ ensures that the Bellman backup operator is
-well-behaved." (Section 2, p. 3).
+well-behaved." (Section 2, p. 3). The source states this without proof.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2 (the episodic setting with
