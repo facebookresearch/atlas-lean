@@ -46,48 +46,50 @@ namespace WantedExt.EarthScience.PhysicalGeodesyInverseGravimetryWanted
 
 noncomputable section
 
-/-- Points `x = (x₀, x₁, x₂)` of three-dimensional space. -/
+/-- **Points of space.** Points $x = (x_0, x_1, x_2)$ of three-dimensional space. -/
 abbrev Point3 : Type := Fin 3 → ℝ
 
-/-- Euclidean norm `|x| = √(x₀² + x₁² + x₂²)`. -/
+/-- **Euclidean norm.** The norm $|x| = \sqrt{x_0^2 + x_1^2 + x_2^2}$. -/
 def euclidNorm (x : Point3) : ℝ := Real.sqrt (∑ i : Fin 3, x i ^ 2)
 
-/-- Dot product `x · y = ∑ᵢ xᵢ yᵢ`. -/
+/-- **Dot product.** $x \cdot y = \sum_i x_i y_i$. -/
 def dot3 (x y : Point3) : ℝ := ∑ i : Fin 3, x i * y i
 
-/-- Unit sphere `S² = {ξ : |ξ| = 1}`. -/
+/-- **Unit sphere.** $S^2 = \{\xi : |\xi| = 1\}$. -/
 def unitSphere : Set Point3 := {ξ | euclidNorm ξ = 1}
 
-/-- Partial derivative `∂_i f (x) = d/dt f (x + t eᵢ)` at `t = 0`. -/
+/-- **Partial derivative.** $\partial_i f(x) = \frac{d}{dt} f(x + t e_i)$ at $t = 0$. -/
 def pd (i : Fin 3) (f : Point3 → ℝ) (x : Point3) : ℝ :=
   deriv (fun t : ℝ => f (x + t • Pi.single i (1 : ℝ))) 0
 
-/-- Laplacian `Δf = ∑ᵢ ∂ᵢ ∂ᵢ f`. -/
+/-- **Laplacian.** $\Delta f = \sum_i \partial_i \partial_i f$. -/
 def laplacian3 (f : Point3 → ℝ) (x : Point3) : ℝ := ∑ i : Fin 3, pd i (pd i f) x
 
-/-- `f` is harmonic on `U`: `C^2` near every point of `U` with `Δf = 0` there. -/
+/-- **Harmonic function.** $f$ is harmonic on $U$: it is $C^2$ near every point of $U$ with
+$\Delta f = 0$ there. -/
 def IsHarmonicOn (f : Point3 → ℝ) (U : Set Point3) : Prop :=
   ∀ x ∈ U, ContDiffAt ℝ 2 f x ∧ laplacian3 f x = 0
 
-/-- `P` is a solid harmonic of degree `n`: a `C²` harmonic function on all of
-space, positively homogeneous of degree `n` (hence a harmonic homogeneous
-polynomial; its restriction to `S²` is a spherical harmonic of degree `n`). -/
+/-- **Solid harmonic.** $P$ is a solid harmonic of degree $n$: a $C^2$ harmonic function on all of
+space, positively homogeneous of degree $n$ (hence a harmonic homogeneous polynomial; its
+restriction to $S^2$ is a spherical harmonic of degree $n$). -/
 def IsSolidHarmonic (n : ℕ) (P : Point3 → ℝ) : Prop :=
   ContDiff ℝ 2 P ∧ (∀ x, laplacian3 P x = 0) ∧ ∀ (t : ℝ) (x : Point3), 0 < t →
     P (t • x) = t ^ n * P x
 
-/-- Point with spherical coordinates `(r, θ, φ)`:
-`(r sin θ cos φ, r sin θ sin φ, r cos θ)`. -/
+/-- **Spherical coordinates.** The point with spherical coordinates $(r, \theta, \varphi)$:
+$(r \sin\theta \cos\varphi, r \sin\theta \sin\varphi, r \cos\theta)$. -/
 def sphPoint (r θ φ : ℝ) : Point3 :=
   ![r * Real.sin θ * Real.cos φ, r * Real.sin θ * Real.sin φ, r * Real.cos θ]
 
-/-- Surface integral over the unit sphere,
-`∫_{S²} f dσ = ∫₀^π ∫₀^{2π} f(sin θ cos φ, sin θ sin φ, cos θ) sin θ dφ dθ`. -/
+/-- **Surface integral over the unit sphere.**
+$\int_{S^2} f \, d\sigma = \int_0^\pi \int_0^{2\pi} f(\xi) \sin\theta \, d\varphi \, d\theta$,
+where $\xi(\theta, \varphi) = (\sin\theta \cos\varphi, \sin\theta \sin\varphi, \cos\theta)$. -/
 def sphereIntegral (f : Point3 → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..Real.pi, ∫ φ in (0 : ℝ)..(2 * Real.pi), f (sphPoint 1 θ φ) * Real.sin θ
 
-/-- Legendre polynomials: `P₀ = 1`, `P₁(t) = t`,
-`(n + 2) P_{n+2}(t) = (2n + 3) t P_{n+1}(t) - (n + 1) P_n(t)`. -/
+/-- **Legendre polynomials.** $P_0 = 1$, $P_1(t) = t$, and
+$(n + 2) P_{n+2}(t) = (2n + 3) t P_{n+1}(t) - (n + 1) P_n(t)$. -/
 def legendreP : ℕ → ℝ → ℝ
   | 0, _ => 1
   | 1, t => t
@@ -95,26 +97,26 @@ def legendreP : ℕ → ℝ → ℝ
       ((2 * (n : ℝ) + 3) * t * legendreP (n + 1) t - ((n : ℝ) + 1) * legendreP n t) /
         ((n : ℝ) + 2)
 
-/-- Newtonian potential `V(x) = G ∫ ρ(y)/|x - y| dy`. -/
+/-- **Newtonian potential.** $V(x) = G \int \rho(y)/|x - y| \, dy$. -/
 def newtonPotential (G : ℝ) (ρ : Point3 → ℝ) (x : Point3) : ℝ :=
   G * ∫ y, ρ y / euclidNorm (x - y)
 
-/-- Inertia tensor `I_ij = ∫ ρ(y) (|y|² δ_ij - yᵢ yⱼ) dy`. -/
+/-- **Inertia tensor.** $I_{ij} = \int \rho(y) (|y|^2 \delta_{ij} - y_i y_j) \, dy$. -/
 def inertiaTensor (ρ : Point3 → ℝ) (i j : Fin 3) : ℝ :=
   ∫ y, ρ y * ((if i = j then euclidNorm y ^ 2 else 0) - y i * y j)
 
-/-- Rotation by angle `α` about the `x₂`-axis. -/
+/-- **Rotation about the polar axis.** Rotation by angle $\alpha$ about the $x_2$-axis. -/
 def rotZ (α : ℝ) (x : Point3) : Point3 :=
   ![Real.cos α * x 0 - Real.sin α * x 1, Real.sin α * x 0 + Real.cos α * x 1, x 2]
 
 /-- **MacCullagh's gravitational quadrupole theorem.**
-Let `ρ ≥ 0` be bounded and measurable, vanishing outside `|y| ≤ a`, with mass
-`M = ∫ ρ > 0` and centre of mass at the origin. For `|x| = r > a`, `x̂ = x/r`,
-`I_x̂ = x̂ · I x̂`:
-`V(x) = GM/r + G(tr I - 3 I_x̂)/(2r³) + E`, `|E| ≤ GMa³/(r³(r - a))`.
-If `ρ` is invariant under rotations about `x₂` (so `A = B`), then
-`V = (GM/r)[1 - J₂ (a/r)² P₂(cos θ)] + E` with `J₂ = (C - A)/(Ma²)`,
-`A = I₀₀`, `C = I₂₂`, `cos θ = x₂/r`.
+Let $\rho \ge 0$ be bounded and measurable, vanishing outside $|y| \le a$, with mass
+$M = \int \rho > 0$ and centre of mass at the origin. For $|x| = r > a$, $\hat{x} = x/r$,
+$I_{\hat{x}} = \hat{x} \cdot I \hat{x}$:
+$V(x) = GM/r + G(\operatorname{tr} I - 3 I_{\hat{x}})/(2r^3) + E$ with
+$|E| \le GMa^3/(r^3(r - a))$. If $\rho$ is invariant under rotations about $x_2$ (so $A = B$),
+then $V = (GM/r)[1 - J_2 (a/r)^2 P_2(\cos\theta)] + E$ with $J_2 = (C - A)/(Ma^2)$,
+$A = I_{00}$, $C = I_{22}$, $\cos\theta = x_2/r$.
 
 Sources: J. MacCullagh, *Collected Works* (1880); W. A. Heiskanen and H. Moritz,
 *Physical Geodesy* (1967); H. Jeffreys, *The Earth*, 6th ed. (1976). -/
@@ -139,9 +141,9 @@ public theorem_wanted maccullagh_gravitational_quadrupole_theorem
             G * M / r * (1 - J₂ * (a / r) ^ 2 * legendreP 2 (x 2 / r))| ≤
           G * M * a ^ 3 / (r ^ 3 * (r - a)))
 
-/-- Local Lipschitz-graph boundary: near every `p ∈ ∂K`, after an orthogonal change
-of coordinates `L` (`|Lx| = |x|`), `K` is the strict subgraph
-`{(Lx)₂ < g((Lx)₀, (Lx)₁)}` of a Lipschitz function `g`. -/
+/-- **Lipschitz domain.** Local Lipschitz-graph boundary: near every $p \in \partial K$, after an
+orthogonal change of coordinates $L$ (with $|Lx| = |x|$), $K$ is the strict subgraph
+$\{(Lx)_2 < g((Lx)_0, (Lx)_1)\}$ of a Lipschitz function $g$. -/
 def IsLipschitzDomain (K : Set Point3) : Prop :=
   ∀ p ∈ frontier K, ∃ (L : Point3 →ₗ[ℝ] Point3) (g : ℝ → ℝ → ℝ) (Lc δ : ℝ),
     (∀ x, euclidNorm (L x) = euclidNorm x) ∧ 0 < δ ∧
@@ -149,10 +151,10 @@ def IsLipschitzDomain (K : Set Point3) : Prop :=
     ∀ x, euclidNorm (x - p) < δ →
       (x ∈ K ↔ L (x - p) 2 < g (L (x - p) 0) (L (x - p) 1))
 
-/-- `V` is an admissible exterior potential for the bounded region `K` of mass
-`M` rotating at `ω`: continuous on the closure of `Ωₑ = (closure K)ᶜ`, harmonic in
-`Ωₑ`, `V = GM/|x| + O(|x|⁻²)`, and `∂K` a level surface of
-`W = V + ω²(x₀² + x₁²)/2`. -/
+/-- **Admissible exterior potential.** $V$ is an admissible exterior potential for the bounded
+region $K$ of mass $M$ rotating at $\omega$: continuous on the closure of
+$\Omega_e = (\overline{K})^c$, harmonic in $\Omega_e$, $V = GM/|x| + O(|x|^{-2})$, and
+$\partial K$ a level surface of $W = V + \omega^2 (x_0^2 + x_1^2)/2$. -/
 def IsStokesExteriorPotential (G M ω : ℝ) (K : Set Point3) (V : Point3 → ℝ) : Prop :=
   ContinuousOn V (closure (closure K)ᶜ) ∧ IsHarmonicOn V (closure K)ᶜ ∧
   (∃ C R₀ : ℝ, ∀ x, R₀ ≤ euclidNorm x →
@@ -160,20 +162,22 @@ def IsStokesExteriorPotential (G M ω : ℝ) (K : Set Point3) (V : Point3 → �
   ∃ W₀ : ℝ, ∀ x ∈ frontier K,
     V x + (1 / 2 : ℝ) * ω ^ 2 * (x 0 ^ 2 + x 1 ^ 2) = W₀
 
-/-- Stokes function
-`S(ψ) = 1/sin(ψ/2) - 6 sin(ψ/2) + 1 - 5 cos ψ - 3 cos ψ ln(sin(ψ/2) + sin²(ψ/2))`. -/
+/-- **Stokes function.**
+$S(\psi) = 1/\sin(\psi/2) - 6 \sin(\psi/2) + 1 - 5 \cos\psi - 3 \cos\psi \ln(s + s^2)$
+with $s = \sin(\psi/2)$. -/
 def stokesFn (ψ : ℝ) : ℝ :=
   1 / Real.sin (ψ / 2) - 6 * Real.sin (ψ / 2) + 1 - 5 * Real.cos ψ -
     3 * Real.cos ψ * Real.log (Real.sin (ψ / 2) + Real.sin (ψ / 2) ^ 2)
 
-/-- Radial derivative `∂T/∂r (x) = (1/|x|) d/dt T(t x)` at `t = 1`, taken from
-`t ≥ 1` (outside), so it is meaningful on the boundary sphere. -/
+/-- **Outer radial derivative.** $\partial T/\partial r(x) = \frac{1}{|x|} \frac{d}{dt} T(tx)$ at
+$t = 1$, taken from $t \ge 1$ (outside), so it is meaningful on the boundary sphere. -/
 def radialDeriv (T : Point3 → ℝ) (x : Point3) : ℝ :=
   derivWithin (fun t : ℝ => T (t • x)) (Ici 1) 1 / euclidNorm x
 
-/-- `T` solves Stokes's problem on `|x| ≥ R` for anomaly `dg`: harmonic in `|x| > R`,
-`T` and `∂T/∂r` continuous on `|x| ≥ R`, `T = O(|x|⁻³)`, and the fundamental
-boundary condition `-∂T/∂r - (2/R) T = Δg` on `r = R`. -/
+/-- **Solution of Stokes's problem.** $T$ solves Stokes's problem on $|x| \ge R$ for the gravity
+anomaly $\Delta g$: harmonic in $|x| > R$, $T$ and $\partial T/\partial r$ continuous on
+$|x| \ge R$, $T = O(|x|^{-3})$, and the fundamental boundary condition
+$-\partial T/\partial r - (2/R) T = \Delta g$ on $r = R$. -/
 def IsStokesSolution (R : ℝ) (dg T : Point3 → ℝ) : Prop :=
   IsHarmonicOn T {x | R < euclidNorm x} ∧ ContinuousOn T {x | R ≤ euclidNorm x} ∧
   ContinuousOn (radialDeriv T) {x | R ≤ euclidNorm x} ∧
@@ -181,14 +185,15 @@ def IsStokesSolution (R : ℝ) (dg T : Point3 → ℝ) : Prop :=
   ∀ ξ ∈ unitSphere, -radialDeriv T (R • ξ) - 2 / R * T (R • ξ) = dg ξ
 
 /-- **Stokes's theorem of physical geodesy and Stokes's integral formula.**
-1. For a bounded open region `K` with Lipschitz boundary and connected exterior,
-   any two admissible exterior potentials (harmonic outside, `GM/|x| + O(|x|⁻²)`,
-   `∂K` a level surface of `W = V + ω²(x₀² + x₁²)/2`) agree outside `K`.
-2. For `R > 0` and continuous `Δg` on `S²` without degree-0 and degree-1 parts,
-   Stokes's problem has a solution, it is unique on `|x| ≥ R`, and on `r = R`
-   `T(Rξ) = (R/4π) ∫ S(ψ) Δg(η) dσ(η)`, `cos ψ = ξ·η`; the geoid undulation
-   (Bruns) is `N = T/γ`, `γ = GM/R²`; and
-   `S(ψ) = ∑_{n ≥ 2} (2n+1)/(n-1) P_n(cos ψ)` for `0 < ψ < π`.
+1. For a bounded open region $K$ with Lipschitz boundary and connected exterior, any two
+   admissible exterior potentials (harmonic outside, $GM/|x| + O(|x|^{-2})$, $\partial K$ a
+   level surface of $W = V + \omega^2 (x_0^2 + x_1^2)/2$) agree outside $K$.
+2. For $R > 0$ and continuous $\Delta g$ on $S^2$ without degree-0 and degree-1 parts, Stokes's
+   problem has a solution, it is unique on $|x| \ge R$, and on $r = R$ it satisfies
+   $T(R\xi) = \frac{R}{4\pi} \int S(\psi) \Delta g(\eta) \, d\sigma(\eta)$,
+   $\cos\psi = \xi \cdot \eta$; the geoid undulation (Bruns) is $N = T/\gamma$,
+   $\gamma = GM/R^2$; and $S(\psi) = \sum_{n \ge 2} \frac{2n+1}{n-1} P_n(\cos\psi)$ for
+   $0 < \psi < \pi$.
 
 Sources: G. G. Stokes, Trans. Camb. Phil. Soc. 8 (1849); W. A. Heiskanen and
 H. Moritz, *Physical Geodesy* (1967); B. Hofmann-Wellenhof and H. Moritz,
@@ -215,16 +220,16 @@ public theorem_wanted stokes_theorem_and_geoid_integral_formula
           (2 * (n : ℝ) + 1) / ((n : ℝ) - 1) * legendreP n (Real.cos ψ))
         atTop (nhds (stokesFn ψ))
 
-/-- Star-shaped body `{x₀ + tσ : σ ∈ S², 0 ≤ t < R(σ)}`. -/
+/-- **Star-shaped body.** The body $\{x_0 + t\sigma : \sigma \in S^2,\ 0 \le t < R(\sigma)\}$. -/
 def starBody (x₀ : Point3) (Rf : Point3 → ℝ) : Set Point3 :=
   {x | ∃ σ ∈ unitSphere, ∃ t : ℝ, 0 ≤ t ∧ t < Rf σ ∧ x = x₀ + t • σ}
 
 /-- **Novikov's inverse gravimetry uniqueness theorem.**
-Two bodies of the same constant density `ρ > 0`, star-shaped about a common point
-`x₀` with continuous positive radial functions `R₁, R₂` on `S²`, whose potentials
-`u_j(x) = Gρ ∫_{D_j} dy/|x - y|` agree outside a ball containing
-`closure D₁ ∪ closure D₂`, coincide: `R₁ = R₂`. (Equal constant density is
-needed: concentric balls with `ρ₁r₁³ = ρ₂r₂³` have equal exterior potentials.)
+Two bodies of the same constant density $\rho > 0$, star-shaped about a common point $x_0$ with
+continuous positive radial functions $R_1, R_2$ on $S^2$, whose potentials
+$u_j(x) = G\rho \int_{D_j} dy/|x - y|$ agree outside a ball containing
+$\overline{D_1} \cup \overline{D_2}$, coincide: $R_1 = R_2$. (Equal constant density is needed:
+concentric balls with $\rho_1 r_1^3 = \rho_2 r_2^3$ have equal exterior potentials.)
 
 Sources: P. S. Novikov, C. R. (Doklady) Acad. Sci. URSS 18 (1938);
 V. Isakov, *Inverse Source Problems* (1990). -/
@@ -241,12 +246,12 @@ public theorem_wanted novikov_star_shaped_inverse_gravimetry
     ∀ σ ∈ unitSphere, R₁ σ = R₂ σ
 
 /-- **Runge–Krarup harmonic approximation theorem.**
-Let `K` be compact and `Σ` a closed set disjoint from `K` whose complement is the
-disjoint union of a bounded connected open `U ⊇ K` and an unbounded connected open
-`E`; let `F = closure E` and `c ∈ U`. If `V` is harmonic on `ℝ³ \ K` with
-`V = O(|x|⁻¹)`, then for every `ε > 0` there are `N` and solid harmonics `P_n` of
-degree `n` with `|V(x) - ∑_{n ≤ N} P_n(x - c)/|x - c|^{2n+1}| < ε` on `F`
-(the terms are `Y_n((x-c)/|x-c|)/|x-c|^{n+1}` for spherical harmonics `Y_n`).
+Let $K$ be compact and $\Sigma$ a closed set disjoint from $K$ whose complement is the disjoint
+union of a bounded connected open $U \supseteq K$ and an unbounded connected open $E$; let
+$F = \overline{E}$ and $c \in U$. If $V$ is harmonic on $\mathbb{R}^3 \setminus K$ with
+$V = O(|x|^{-1})$, then for every $\varepsilon > 0$ there are $N$ and solid harmonics $P_n$ of
+degree $n$ with $|V(x) - \sum_{n \le N} P_n(x - c)/|x - c|^{2n+1}| < \varepsilon$ on $F$ (the
+terms are $Y_n((x - c)/|x - c|)/|x - c|^{n+1}$ for spherical harmonics $Y_n$).
 
 Sources: T. Krarup, *A Contribution to the Mathematical Foundation of Physical
 Geodesy* (1969); C. Runge, Acta Math. 6 (1885); J. L. Walsh, Bull. Amer. Math.
@@ -264,11 +269,12 @@ public theorem_wanted runge_krarup_harmonic_approximation_geodesy
         |V x - ∑ n ∈ Finset.range (N + 1),
             P n (x - c) / euclidNorm (x - c) ^ (2 * n + 1)| < ε
 
-/-- Open shell `1/2 < |x| < 2` around the parameter sphere. -/
+/-- **Parameter shell.** The open shell $1/2 < |x| < 2$ around the parameter sphere. -/
 def shell : Set Point3 := {x | 1 / 2 < euclidNorm x ∧ euclidNorm x < 2}
 
-/-- `f` and `g` are `δ`-close in `C^{k,α}` on the shell: `f - g` is `C^k` there,
-`‖D^j (f - g)‖ < δ` for `j ≤ k`, and `D^k (f - g)` is `α`-Hölder with constant `δ`. -/
+/-- **Hölder closeness.** $f$ and $g$ are $\delta$-close in $C^{k,\alpha}$ on the shell: $f - g$ is
+$C^k$ there, $\|D^j (f - g)\| < \delta$ for $j \le k$, and $D^k (f - g)$ is $\alpha$-Hölder with
+constant $\delta$. -/
 def HolderClose {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (k : ℕ) (α δ : ℝ) (f g : Point3 → F) : Prop :=
   ContDiffOn ℝ k (f - g) shell ∧
@@ -277,11 +283,11 @@ def HolderClose {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     ‖iteratedFDeriv ℝ k (f - g) x - iteratedFDeriv ℝ k (f - g) y‖ ≤
       δ * euclidNorm (x - y) ^ α
 
-/-- `(X, V)` solves Molodensky's problem for data `(w, g)` on `S²` at angular velocity
-`ω`: `X` embeds `S²` as a surface star-shaped about the origin (radial projection
-bijective), `V` is `C¹` near the closed exterior `{tX(σ) : t ≥ 1}`, harmonic in the
-open exterior `{tX(σ) : t > 1}`, `O(|x|⁻¹)` at infinity, and on the surface
-`W = V + ω²(x₀² + x₁²)/2` and `∇W` equal `w(σ)` and `g(σ)`. -/
+/-- **Solution of Molodensky's problem.** $(X, V)$ solves Molodensky's problem for data $(w, g)$ on
+$S^2$ at angular velocity $\omega$: $X$ embeds $S^2$ as a surface star-shaped about the origin
+(radial projection bijective), $V$ is $C^1$ near the closed exterior $\{tX(\sigma) : t \ge 1\}$,
+harmonic in the open exterior $\{tX(\sigma) : t > 1\}$, $O(|x|^{-1})$ at infinity, and on the
+surface $W = V + \omega^2 (x_0^2 + x_1^2)/2$ and $\nabla W$ equal $w(\sigma)$ and $g(\sigma)$. -/
 def IsMolodenskySolution (ω : ℝ) (w : Point3 → ℝ) (g : Point3 → Point3)
     (X : Point3 → Point3) (V : Point3 → ℝ) : Prop :=
   let ext : Set Point3 := {x | ∃ σ ∈ unitSphere, ∃ t : ℝ, 1 < t ∧ x = t • X σ}
@@ -294,14 +300,15 @@ def IsMolodenskySolution (ω : ℝ) (w : Point3 → ℝ) (g : Point3 → Point3)
   ∀ σ ∈ unitSphere, W (X σ) = w σ ∧ ∀ i : Fin 3, pd i W (X σ) = g σ i
 
 /-- **Molodensky's free-boundary problem and Hörmander's theorem.**
-Let `(X₀, V₀)` be a smooth star-shaped reference solution for data `(w₀, g₀)` whose
-gravity vector makes an angle `< π/2` with the inward radial direction
-(`∇W₀ · X₀ < 0`). Then there are `k`, `α ∈ (0,1)`, `δ > 0`, a weaker class
-`C^{k',α'}` (`k' < k`) and `η > 0` such that data `(w, g)` `δ`-close to the reference
-in `C^{k,α}` admit a unique degree-one potential adjustment `b ∈ ℝ³` and centered
-solution `(X, V)` (`∫_{S²} (X - X₀) dσ = 0`, `X` `η`-close to `X₀` in `C^{k',α'}`)
-for `(w + b · σ, g)`. (Page not yet ready; exact Hörmander 1976 compatibility space
-and Nash–Moser linearization `r ∂T/∂r + 2T = -r Δg` to be refined.)
+Let $(X_0, V_0)$ be a smooth star-shaped reference solution for data $(w_0, g_0)$ whose gravity
+vector makes an angle less than $\pi/2$ with the inward radial direction
+($\nabla W_0 \cdot X_0 < 0$). Then there are $k$, $\alpha \in (0, 1)$, $\delta > 0$, a weaker
+class $C^{k',\alpha'}$ ($k' < k$) and $\eta > 0$ such that data $(w, g)$ that are $\delta$-close
+to the reference in $C^{k,\alpha}$ admit a unique degree-one potential adjustment
+$b \in \mathbb{R}^3$ and centered solution $(X, V)$ ($\int_{S^2} (X - X_0) \, d\sigma = 0$, with
+$X$ $\eta$-close to $X_0$ in $C^{k',\alpha'}$) for $(w + b \cdot \sigma, g)$. (Page not yet
+ready; exact Hörmander 1976 compatibility space and Nash–Moser linearization
+$r \, \partial T/\partial r + 2T = -r \Delta g$ to be refined.)
 
 Sources: M. S. Molodensky, Trudy TsNIIGAiK 42 (1945); M. S. Molodensky,
 V. F. Eremeev and M. I. Yurkina (1962); L. Hörmander, Arch. Ration. Mech. Anal. 62

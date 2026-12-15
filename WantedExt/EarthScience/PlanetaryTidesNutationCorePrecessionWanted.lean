@@ -44,51 +44,53 @@ namespace WantedExt.EarthScience.PlanetaryTidesNutationCorePrecessionWanted
 
 noncomputable section
 
-/-- Points `x = (x₀, x₁, x₂)` of three-dimensional space. -/
+/-- **Points of space.** Points $x = (x_0, x_1, x_2)$ of three-dimensional space. -/
 abbrev Point3 : Type := Fin 3 → ℝ
 
-/-- Euclidean norm `|x| = √(x₀² + x₁² + x₂²)`. -/
+/-- **Euclidean norm.** The norm $|x| = \sqrt{x_0^2 + x_1^2 + x_2^2}$. -/
 def euclidNorm (x : Point3) : ℝ := Real.sqrt (∑ i : Fin 3, x i ^ 2)
 
-/-- Dot product `x · y = ∑ᵢ xᵢ yᵢ`. -/
+/-- **Dot product.** $x \cdot y = \sum_i x_i y_i$. -/
 def dot3 (x y : Point3) : ℝ := ∑ i : Fin 3, x i * y i
 
-/-- Unit sphere `S² = {ξ : |ξ| = 1}`. -/
+/-- **Unit sphere.** $S^2 = \{\xi : |\xi| = 1\}$. -/
 def unitSphere : Set Point3 := {ξ | euclidNorm ξ = 1}
 
-/-- Partial derivative `∂_i f (x) = d/dt f (x + t eᵢ)` at `t = 0`. -/
+/-- **Partial derivative.** $\partial_i f(x) = \frac{d}{dt} f(x + t e_i)$ at $t = 0$. -/
 def pd (i : Fin 3) (f : Point3 → ℝ) (x : Point3) : ℝ :=
   deriv (fun t : ℝ => f (x + t • Pi.single i (1 : ℝ))) 0
 
-/-- Gradient vector `∇f (x)`. -/
+/-- **Gradient.** The gradient vector $\nabla f(x)$. -/
 def grad3 (f : Point3 → ℝ) (x : Point3) : Point3 := fun i => pd i f x
 
-/-- Laplacian `Δf = ∑ᵢ ∂ᵢ ∂ᵢ f`. -/
+/-- **Laplacian.** $\Delta f = \sum_i \partial_i \partial_i f$. -/
 def laplacian3 (f : Point3 → ℝ) (x : Point3) : ℝ := ∑ i : Fin 3, pd i (pd i f) x
 
-/-- `f` is harmonic on `U`: `C^2` near every point of `U` with `Δf = 0` there. -/
+/-- **Harmonic function.** $f$ is harmonic on $U$: it is $C^2$ near every point of $U$ with
+$\Delta f = 0$ there. -/
 def IsHarmonicOn (f : Point3 → ℝ) (U : Set Point3) : Prop :=
   ∀ x ∈ U, ContDiffAt ℝ 2 f x ∧ laplacian3 f x = 0
 
-/-- `P` is a solid harmonic of degree `n`: `C²`, harmonic on all of space and
-positively homogeneous of degree `n` (a harmonic homogeneous polynomial). -/
+/-- **Solid harmonic.** $P$ is a solid harmonic of degree $n$: $C^2$, harmonic on all of space and
+positively homogeneous of degree $n$ (a harmonic homogeneous polynomial). -/
 def IsSolidHarmonic (n : ℕ) (P : Point3 → ℝ) : Prop :=
   ContDiff ℝ 2 P ∧ (∀ x, laplacian3 P x = 0) ∧ ∀ (t : ℝ) (x : Point3), 0 < t →
     P (t • x) = t ^ n * P x
 
-/-- Surface gradient on the unit sphere `∇₁P(ξ) = ∇P(ξ) - (ξ·∇P(ξ)) ξ`. -/
+/-- **Surface gradient.** The surface gradient on the unit sphere,
+$\nabla_1 P(\xi) = \nabla P(\xi) - (\xi \cdot \nabla P(\xi)) \xi$. -/
 def surfaceGrad (P : Point3 → ℝ) (ξ : Point3) : Point3 :=
   grad3 P ξ - dot3 ξ (grad3 P ξ) • ξ
 
-/-- Orthogonal linear maps `Q` (`|Qx| = |x|`), reflections included. -/
+/-- **Orthogonal maps.** Orthogonal linear maps $Q$ (with $|Qx| = |x|$), reflections included. -/
 def IsOrthogonalMap (Q : Point3 →ₗ[ℝ] Point3) : Prop := ∀ x, euclidNorm (Q x) = euclidNorm x
 
-/-- Static surface response of a spherically symmetric, isotropic, linear planet of
-surface gravity `g` to degree-`n` forcing potentials `(r/a)ⁿ Wₙ Yₙ`, each represented
-by a solid harmonic `P` with `P|_{S²} = Wₙ Yₙ`: the radial displacement, the
-deformation potential and the horizontal displacement at the surface point `aξ`,
-as functions of `ξ ∈ S²`. Linearity is in `P`; isotropy and spherical symmetry are
-equivariance under all orthogonal maps; the horizontal displacement is tangent. -/
+/-- **Spherical linear response.** Static surface response of a spherically symmetric, isotropic,
+linear planet of surface gravity $g$ to degree-$n$ forcing potentials $(r/a)^n W_n Y_n$, each
+represented by a solid harmonic $P$ with $P|_{S^2} = W_n Y_n$: the radial displacement, the
+deformation potential and the horizontal displacement at the surface point $a\xi$, as functions
+of $\xi \in S^2$. Linearity is in $P$; isotropy and spherical symmetry are equivariance under
+all orthogonal maps; the horizontal displacement is tangent. -/
 structure SphericalLinearResponse (n : ℕ) where
   radial : (Point3 → ℝ) → Point3 → ℝ
   potential : (Point3 → ℝ) → Point3 → ℝ
@@ -106,14 +108,16 @@ structure SphericalLinearResponse (n : ℕ) where
   tangent : ∀ P : Point3 → ℝ, IsSolidHarmonic n P → ∀ ξ ∈ unitSphere,
     dot3 (horizontal P ξ) ξ = 0
 
-/-- Kelvin's static problem for a homogeneous incompressible elastic sphere of
-radius `a`, density `ρ`, rigidity `μ`, surface gravity `g = (4/3)πGρa`, forced by
-`W(x) = P(x)/aⁿ`. Unknowns: displacement `u`, Eulerian pressure increment `pE`,
-deformation potential `φᵢ` inside and `φₒ` outside. Equations: `∇·u = 0` and
-`μΔu - ∇pE + ρ∇(W + φᵢ) = 0` in `|x| < a`; `φᵢ` harmonic in `|x| < a`, `φₒ` harmonic in
-`|x| > a`, `φₒ = O(|x|⁻¹)`; on `|x| = a`: `φᵢ = φₒ`,
-`∂_r φₒ - ∂_r φᵢ = -4πGρ u_r` (surface mass sheet `ρ u_r`), and zero Lagrangian
-traction `(-(pE - ρ g u_r) I + μ(∇u + ∇uᵀ)) x/a = 0`, `u_r = u·x/a`. -/
+/-- **Kelvin's static sphere problem.** Kelvin's static problem for a homogeneous incompressible
+elastic sphere of radius $a$, density $\rho$, rigidity $\mu$, surface gravity
+$g = \frac{4}{3}\pi G\rho a$, forced by $W(x) = P(x)/a^n$. Unknowns: displacement $u$, Eulerian
+pressure increment $p_E$, deformation potential $\varphi_i$ inside and $\varphi_o$ outside.
+Equations: $\nabla \cdot u = 0$ and $\mu \Delta u - \nabla p_E + \rho \nabla(W + \varphi_i) = 0$
+in $|x| < a$; $\varphi_i$ harmonic in $|x| < a$, $\varphi_o$ harmonic in $|x| > a$,
+$\varphi_o = O(|x|^{-1})$; on $|x| = a$: $\varphi_i = \varphi_o$,
+$\partial_r \varphi_o - \partial_r \varphi_i = -4\pi G\rho u_r$ (surface mass sheet $\rho u_r$),
+and zero Lagrangian traction $(-(p_E - \rho g u_r) I + \mu(\nabla u + \nabla u^T)) x/a = 0$,
+where $u_r = u \cdot x/a$. -/
 def IsKelvinSphereSolution (G ρ μ a : ℝ) (n : ℕ) (P : Point3 → ℝ)
     (u : Point3 → Point3) (pE φi φo : Point3 → ℝ) : Prop :=
   let g := 4 / 3 * Real.pi * G * ρ * a
@@ -134,36 +138,38 @@ def IsKelvinSphereSolution (G ρ μ a : ℝ) (n : ℕ) (P : Point3 → ℝ)
       ((if i = j then -(pE x - ρ * g * ur x) else 0) +
         μ * (pd j (fun y => u y i) x + pd i (fun y => u y j) x)) * (x j / a) = 0
 
-/-- Kelvin's degree-2 radial Love number `h₂ = (5/2)/(1 + μ̃)`,
-`μ̃ = 19μ/(2ρga)`, `g = (4/3)πGρa`. -/
+/-- **Kelvin's radial Love number.** The degree-2 radial Love number $h_2 = (5/2)/(1 + \tilde\mu)$,
+where $\tilde\mu = 19\mu/(2\rho g a)$ and $g = \frac{4}{3}\pi G\rho a$. -/
 def kelvinH2 (G ρ μ a : ℝ) : ℝ :=
   (5 / 2) / (1 + 19 * μ / (2 * ρ * (4 / 3 * Real.pi * G * ρ * a) * a))
 
-/-- Kelvin's degree-2 potential Love number `k₂ = (3/2)/(1 + μ̃)`. -/
+/-- **Kelvin's potential Love number.** The degree-2 potential Love number
+$k_2 = (3/2)/(1 + \tilde\mu)$. -/
 def kelvinK2 (G ρ μ a : ℝ) : ℝ :=
   (3 / 2) / (1 + 19 * μ / (2 * ρ * (4 / 3 * Real.pi * G * ρ * a) * a))
 
-/-- Laplace-domain Maxwell rigidity `μ(s) = μ s / (s + μ/ν)`. -/
+/-- **Maxwell rigidity.** The Laplace-domain Maxwell rigidity $\mu(s) = \mu s / (s + \mu/\nu)$. -/
 def maxwellRigidity (μ ν s : ℝ) : ℝ := μ * s / (s + μ / ν)
 
 /-- **Kelvin–Love tidal Love numbers and Wu–Peltier viscoelastic normal modes.**
-1. For any spherically symmetric isotropic linear response to degree-`n` forcing
-   (`n ≥ 2`) there are `hₙ, kₙ, lₙ`, independent of the order and the amplitude, with
-   radial displacement `hₙ Wₙ Yₙ/g`, potential `kₙ Wₙ Yₙ` and horizontal displacement
-   `lₙ Wₙ ∇₁Yₙ/g` at the surface.
-2. Kelvin's homogeneous incompressible sphere (`μ > 0`): for degree-2 forcing the
-   static problem has a solution with `u_r = h₂ W/g`, `φ = k₂ W` on `r = a`, and every
-   solution agrees with these up to degree-one (rigid-translation) terms, where
-   `h₂ = (5/2)/(1 + μ̃)`, `k₂ = (3/2)/(1 + μ̃) = (3/5) h₂`, with fluid limits
-   `5/2`, `3/2` as `μ → 0⁺`.
-3. Maxwell rheology: replacing `μ` by `μ(s) = μs/(s + μ/ν)` gives
-   `k₂(s) = (3/2)(s + μ/ν)/((1 + μ̃)s + μ/ν) = k₂ᴱ + r₁/(s + s₁)` with one mode
-   `s₁ = μ/(ν(1 + μ̃))`, `r₁ = (3/2)(μ̃/(1 + μ̃)) s₁`, time kernel
-   `k₂ᴱ δ(t) + r₁ e^{-s₁t} H(t)` (Laplace transform of `r₁ e^{-s₁t}` is `r₁/(s + s₁)`),
-   and fluid limit `k₂(0⁺) = k₂ᴱ + r₁/s₁ = 3/2`. For a finitely layered model whose
-   `kₙ(s) = N(s)/∏ⱼ(s + sⱼ)` (`deg N ≤ J`, distinct `sⱼ > 0`):
-   `kₙ(s) = kₙᴱ + ∑ rⱼ/(s + sⱼ)`, `kₙᴱ = lim_{s→∞} kₙ(s)`, `kₙ(0) = kₙᴱ + ∑ rⱼ/sⱼ`,
-   and `∑ rⱼ/(s + sⱼ)` is the Laplace transform of `∑ rⱼ e^{-sⱼt}`.
+1. For any spherically symmetric isotropic linear response to degree-$n$ forcing ($n \ge 2$)
+   there are $h_n, k_n, l_n$, independent of the order and the amplitude, with radial
+   displacement $h_n W_n Y_n/g$, potential $k_n W_n Y_n$ and horizontal displacement
+   $l_n W_n \nabla_1 Y_n/g$ at the surface.
+2. Kelvin's homogeneous incompressible sphere ($\mu > 0$): for degree-2 forcing the static
+   problem has a solution with $u_r = h_2 W/g$, $\varphi = k_2 W$ on $r = a$, and every solution
+   agrees with these up to degree-one (rigid-translation) terms, where
+   $h_2 = (5/2)/(1 + \tilde\mu)$, $k_2 = (3/2)/(1 + \tilde\mu) = (3/5) h_2$, with fluid limits
+   $5/2$, $3/2$ as $\mu \to 0^+$.
+3. Maxwell rheology: replacing $\mu$ by $\mu(s) = \mu s/(s + \mu/\nu)$ gives
+   $k_2(s) = (3/2)(s + \mu/\nu)/((1 + \tilde\mu)s + \mu/\nu) = k_2^E + r_1/(s + s_1)$ with one
+   mode $s_1 = \mu/(\nu(1 + \tilde\mu))$, $r_1 = (3/2)(\tilde\mu/(1 + \tilde\mu)) s_1$, time
+   kernel $k_2^E \delta(t) + r_1 e^{-s_1 t} H(t)$ (the Laplace transform of $r_1 e^{-s_1 t}$ is
+   $r_1/(s + s_1)$), and fluid limit $k_2(0^+) = k_2^E + r_1/s_1 = 3/2$. For a finitely layered
+   model whose $k_n(s) = N(s)/\prod_j (s + s_j)$ ($\deg N \le J$, distinct $s_j > 0$):
+   $k_n(s) = k_n^E + \sum_j r_j/(s + s_j)$, $k_n^E = \lim_{s \to \infty} k_n(s)$,
+   $k_n(0) = k_n^E + \sum_j r_j/s_j$, and $\sum_j r_j/(s + s_j)$ is the Laplace transform of
+   $\sum_j r_j e^{-s_j t}$.
 
 Sources: W. Thomson, Phil. Trans. R. Soc. 153 (1863); A. E. H. Love, Proc. R. Soc.
 A 82 (1909); A. E. H. Love, *Some Problems of Geodynamics* (1911); W. R. Peltier,
@@ -218,35 +224,36 @@ public theorem_wanted kelvin_love_tidal_and_wu_peltier_gia_numbers
               ∑ j : Fin J, r j * Real.exp (-sj j * t)) =
             ∑ j : Fin J, r j / (s + sj j)
 
-/-- Torque-free Euler equations of a rigid body with principal moments
-`(A, A, C)`: `Aω₀' + (C - A)ω₁ω₂ = 0`, `Aω₁' - (C - A)ω₀ω₂ = 0`, `Cω₂' = 0`. -/
+/-- **Torque-free Euler equations.** Torque-free Euler equations of a rigid body with principal
+moments $(A, A, C)$: $A\omega_0' + (C - A)\omega_1\omega_2 = 0$,
+$A\omega_1' - (C - A)\omega_0\omega_2 = 0$, $C\omega_2' = 0$. -/
 def IsEulerFreeRotation (A C : ℝ) (ω : ℝ → Point3) : Prop :=
   ∀ t : ℝ, HasDerivAt (fun s => ω s 0) (-(C - A) / A * ω t 1 * ω t 2) t ∧
     HasDerivAt (fun s => ω s 1) ((C - A) / A * ω t 0 * ω t 2) t ∧
     HasDerivAt (fun s => ω s 2) 0 t
 
-/-- Linearized Poincaré equations, mantle frame, for complex equatorial wobble
-`m = (ω₀ + iω₁)/Ω` of the mantle and `m_f` of the fluid core relative to the mantle:
-`A m' + A_f m_f' + iΩ((A - C) m + A_f m_f) = 0` (whole planet,
-`dH/dt + ω × H = 0`) and `A_f(m' + m_f') + iΩ C_f m_f = 0` (core,
-`dH_f/dt - ω_f × H_f = 0`, uniform-vorticity flow). -/
+/-- **Linearized Poincaré equations.** Linearized Poincaré equations in the mantle frame, for the
+complex equatorial wobble $m = (\omega_0 + i\omega_1)/\Omega$ of the mantle and $m_f$ of the
+fluid core relative to the mantle: $A m' + A_f m_f' + i\Omega((A - C) m + A_f m_f) = 0$ (whole
+planet, $dH/dt + \omega \times H = 0$) and $A_f(m' + m_f') + i\Omega C_f m_f = 0$ (core,
+$dH_f/dt - \omega_f \times H_f = 0$, uniform-vorticity flow). -/
 def IsPoincareCoreLinearized (A C Af Cf Ω : ℝ) (m mf : ℝ → ℂ) : Prop :=
   ∀ t : ℝ, DifferentiableAt ℝ m t ∧ DifferentiableAt ℝ mf t ∧
     (A : ℂ) * deriv m t + (Af : ℂ) * deriv mf t +
         Complex.I * (Ω : ℂ) * (((A - C : ℝ) : ℂ) * m t + (Af : ℂ) * mf t) = 0 ∧
     (Af : ℂ) * (deriv m t + deriv mf t) + Complex.I * (Ω : ℂ) * (Cf : ℂ) * mf t = 0
 
-/-- `lam` is a free normal-mode angular frequency of the Poincaré system: a
-nonzero solution `(m, m_f)(t) = (α, β) e^{i lam t}`. -/
+/-- **Poincaré normal-mode frequency.** $\lambda$ is a free normal-mode angular frequency of the
+Poincaré system: there is a nonzero solution $(m, m_f)(t) = (\alpha, \beta) e^{i\lambda t}$. -/
 def IsPoincareModeFreq (A C Af Cf Ω lam : ℝ) : Prop :=
   ∃ α β : ℂ, (α ≠ 0 ∨ β ≠ 0) ∧
     IsPoincareCoreLinearized A C Af Cf Ω
       (fun t => α * Complex.exp (Complex.I * (lam : ℂ) * (t : ℂ)))
       (fun t => β * Complex.exp (Complex.I * (lam : ℂ) * (t : ℂ)))
 
-/-- Linearized Liouville equation of an elastic planet without fluid core:
-`A m' + κ m' + iΩ((A - C) m + κ m) = 0`, where the wobble-induced inertia
-increment is `c₁₃ + i c₂₃ = κ m`, `κ = k₂ a⁵ Ω² / (3G)`. -/
+/-- **Elastic wobble equation.** Linearized Liouville equation of an elastic planet without fluid
+core: $A m' + \kappa m' + i\Omega((A - C) m + \kappa m) = 0$, where the wobble-induced inertia
+increment is $c_{13} + i c_{23} = \kappa m$ and $\kappa = k_2 a^5 \Omega^2 / (3G)$. -/
 def IsElasticWobble (A C κ Ω : ℝ) (m : ℝ → ℂ) : Prop :=
   ∀ t : ℝ, DifferentiableAt ℝ m t ∧
     ((A + κ : ℝ) : ℂ) * deriv m t +
@@ -254,16 +261,16 @@ def IsElasticWobble (A C κ Ω : ℝ) (m : ℝ → ℂ) : Prop :=
 
 /-- **Poincaré–Hough–Love core precession, Chandler wobble and FCN theorem.**
 Frequencies are angular, in the planet frame, positive prograde.
-1. Euler: a free rigid body with `A = B < C` spinning about its axis at `Ω`
-   wobbles at `σ_E = ((C - A)/A) Ω`.
-2. Poincaré–Hough: for a rigid mantle (moment `A_m`) with a fluid core
-   (`A_f < C_f`), `A = A_m + A_f`, `e = (C - A)/A`, `e_f = (C_f - A_f)/A_f`, the
-   linearized system has exactly two normal modes,
-   `σ_CW = (A/A_m) e Ω` and `σ_FCN = -Ω(1 + (A/A_m) e_f)`, up to `O(e² + e_f²)`;
-   in inertial space the FCN is retrograde at `-(A/A_m) e_f Ω`.
-3. Love: an elastic planet without fluid core (Love number `k₂`, radius `a`) has
-   Chandler frequency `σ_C = σ_E(1 - k₂/k_s)` to first order,
-   `k_s = 3G(C - A)/(a⁵Ω²)`; the relative error is at most `e · k₂/k_s`.
+1. Euler: a free rigid body with $A = B < C$ spinning about its axis at $\Omega$ wobbles at
+   $\sigma_E = ((C - A)/A) \Omega$.
+2. Poincaré–Hough: for a rigid mantle (moment $A_m$) with a fluid core ($A_f < C_f$),
+   $A = A_m + A_f$, $e = (C - A)/A$, $e_f = (C_f - A_f)/A_f$, the linearized system has exactly
+   two normal modes, $\sigma_{\mathrm{CW}} = (A/A_m) e \Omega$ and
+   $\sigma_{\mathrm{FCN}} = -\Omega(1 + (A/A_m) e_f)$, up to $O(e^2 + e_f^2)$; in inertial space
+   the FCN is retrograde at $-(A/A_m) e_f \Omega$.
+3. Love: an elastic planet without fluid core (Love number $k_2$, radius $a$) has Chandler
+   frequency $\sigma_C = \sigma_E(1 - k_2/k_s)$ to first order, $k_s = 3G(C - A)/(a^5\Omega^2)$;
+   the relative error is at most $e \cdot k_2/k_s$.
 
 Sources: S. S. Hough, Phil. Trans. R. Soc. A 186 (1895); H. Poincaré, Bull.
 Astron. 27 (1910); A. E. H. Love, Proc. R. Soc. A 82 (1909); W. H. Munk and
