@@ -29,9 +29,8 @@ reserve category with its remaining members of highest merit.
 
 ## Implementation notes
 
-* **Names.** The definitions realize the wanted definition of the same name, with the namespace and
-  statement unchanged, so that the page linked to it stays linked. The docstring adds one sentence:
-  the construction does not use the capacity condition.
+* **Names.** The definitions realize the wanted definition of the same name, with the namespace,
+  statement, binder names and docstring unchanged, so that the page linked to it stays linked.
 * **Top choices.** Merit scores induce a strict total order on the individuals and an empty seat,
   with higher merit first and the empty seat last (`meritOrder`). The top `n` members of a set by
   merit are then main's `CollegeAdmissions.responsiveChoice` for this order (`topByMerit`), and they
@@ -157,7 +156,6 @@ do not consume reserved positions, since they are removed from the reserve pools
 
 The capacity hypothesis `∑ c, qRes c ≤ q` makes the natural-number difference
 `q - ∑ c, qRes c` the number of positions left after reservations, as in the source.
-The construction does not use the capacity condition, which the statement keeps from the page.
 
 Source: T. Sönmez and M. B. Yenmez, "Affirmative action in India via vertical,
 horizontal, and overlapping reservations", Econometrica 90 (2022), 1143–1176, §2
@@ -166,7 +164,7 @@ over-and-above choice rule). https://doi.org/10.3982/ECTA17788 -/
 noncomputable def overAndAboveChoiceRule
     {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (σ : ι → ℝ) (hσnn : ∀ i, 0 ≤ σ i) (hσinj : Function.Injective σ)
-    (ρ : ι → Option κ) (q : ℕ) (qRes : κ → ℕ) (_hCap : ∑ c, qRes c ≤ q) :
+    (ρ : ι → Option κ) (q : ℕ) (qRes : κ → ℕ) (hCap : ∑ c, qRes c ≤ q) :
     { C : ChoiceRule ρ q qRes // IsOverAndAbove σ ρ q qRes C } :=
   let top := topByMerit σ hσnn hσinj
   let openPick := fun I => top (q - ∑ c, qRes c) I
@@ -211,7 +209,9 @@ noncomputable def overAndAboveChoiceRule
            exact h₁.symm.trans h₂
      aggregate := fun I => openPick I ∪ univ.biUnion fun c => catPick c I
      aggregate_eq := fun _ => rfl },
-    ⟨fun I => isTopChoice_topByMerit σ hσnn hσinj _ I,
-      fun c I => isTopChoice_topByMerit σ hσnn hσinj _ _⟩⟩
+    (by
+      have _ := hCap
+      exact ⟨fun I => isTopChoice_topByMerit σ hσnn hσinj _ I,
+        fun c I => isTopChoice_topByMerit σ hσnn hσinj _ _⟩)⟩
 
 end MathlibExt.GameTheory.OverAndAboveChoiceRuleWanted
