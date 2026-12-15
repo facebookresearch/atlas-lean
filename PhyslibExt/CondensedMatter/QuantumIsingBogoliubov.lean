@@ -71,8 +71,9 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
 
-The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
-arbitrary real J,h, zero energy and the negative-real-axis chart are derived here. -/
+The source uses even lengths, J > 0 and the nonsingular chart (56). The band-vector
+formula for odd lengths and arbitrary real J,h is defined here, including zero and
+negative-real-axis band vectors. -/
 noncomputable def bandVector (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ :=
   (2 * (h - J * (modePhase odd k).re) : ℝ) +
     (2 * J * (modePhase odd k).im : ℝ) * Complex.I
@@ -347,8 +348,9 @@ Re(w_k)(c̃_k†c̃_k + c̃_p†c̃_p − I) − i Im(w_k)(c̃_k†c̃_p† − 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
 
-The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
-arbitrary real J,h, zero energy and the negative-real-axis chart are derived here. -/
+The source uses even lengths, J > 0 and the nonsingular chart (56). The paired
+Hamiltonian expression for odd lengths and arbitrary real J,h is defined here,
+including zero and negative-real-axis band vectors. -/
 noncomputable def pairedHamiltonian (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   ((bandVector J h odd k).re : ℂ) •
     (fourierCreation (boundaryTwist N odd) k * fourierAnnihilation (boundaryTwist N odd) k +
