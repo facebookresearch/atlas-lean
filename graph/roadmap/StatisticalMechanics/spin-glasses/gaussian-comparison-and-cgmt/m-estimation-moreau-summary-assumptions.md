@@ -69,6 +69,10 @@ $$
 
 - [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 2.1, Notation; Section 3, Master Theorem and Assumptions 1 and 2; Appendix A, Scalarization, vector Moreau-envelope definition. (arXiv:1601.06233v1)

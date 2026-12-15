@@ -42,6 +42,10 @@ Denote this auxiliary optimal cost by $\phi(g,h)$, suppressing $z,x_0$ from the 
 - [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
 - [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the optimal cost of a restricted auxiliary problem with an empty feasible set (Thrampoulidis–Abbasi–Hassibi, Appendix A, The CGMT for M-estimators).

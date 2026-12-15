@@ -73,6 +73,10 @@ When the minimizing radius for $\mathcal A=[0,\infty)$ is unique and finite, den
 - [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
 - [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the scalar objectives at $\beta=0$, including the case $L_0=+\infty$ (Thrampoulidis–Abbasi–Hassibi, Appendix A, Scalarization).
