@@ -498,7 +498,11 @@ theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < 
   · simpa [h] using h.le
   · simpa [h] using (hpos i).le
 
-private theorem finite_arrivals {T : ℕ → Ω → ℝ} {ω : Ω}
+/-- **Finitely many arrivals in a bounded interval.** If the arrival times tend to infinity, only
+finitely many positive-indexed arrivals occur by any fixed nonnegative time.
+
+Source: derived here from the definition of convergence to infinity. -/
+theorem finite_arrivals {T : ℕ → Ω → ℝ} {ω : Ω}
     (hω : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) : {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.Finite := by
   obtain ⟨m, hm⟩ := Filter.eventually_atTop.1 (hω.eventually_gt_atTop (t : ℝ))
