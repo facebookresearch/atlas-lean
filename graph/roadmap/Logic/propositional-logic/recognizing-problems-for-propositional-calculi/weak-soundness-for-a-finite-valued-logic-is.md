@@ -13,11 +13,11 @@ The source contrasts weak soundness with two stronger notions in which every axi
 
 ## Proof depends on
 
-None.
+- [Theoremhood in a propositional calculus reduces to weak soundness for a finite-valued logic](theoremhood-reduces-to-weak-soundness-for-a-finite-valued-logic.md)
 
 ## Expansion
 
-Fix a propositional calculus $C$ with an undecidable set of theorems, which exists by a classical result the source cites, and a formula $F$. Add a new constant $c$ and new constants $c_i$ for the variables $X_i$ of $F$, and let $\sigma$ map $X_i$ to $c_i$, so that $C \vdash F$ iff $C \vdash F\sigma$. Let $C'$ be $C$ with the extra rule $F\sigma / c$, and let $M$ give $c$ a non-designated value and interpret every other connective as a constant function with a designated value. Every formula of the original language other than a variable is then a tautology of $M$ and $c$ is not, so $C'$ is weakly sound for $M$ iff $C' \nvdash c$, that is, iff $C \nvdash F$. A decision procedure for weak soundness would therefore decide theoremhood in $C$.
+- Prove that some propositional Hilbert-type calculus has an undecidable set of theorems (stated without proof in Baaz and Zach, proof of Proposition 20).
 
 ## Sources
 
