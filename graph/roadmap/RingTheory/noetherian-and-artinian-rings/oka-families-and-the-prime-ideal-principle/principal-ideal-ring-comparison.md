@@ -12,19 +12,12 @@ Let $\mathcal F$ be a family of ideals of a commutative ring $R$ with identity. 
 
 ## Proof depends on
 
+- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Colon of two ideals](../../commutative-rings/operations-on-ideals/colon-ideal.md)
 - [The Oka condition for a family of ideals](oka-condition.md)
 - [The strong Oka condition for a family of ideals](strong-oka-condition.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Principal ideal ring and principal ideal domain](../../factorization-domains/principal-ideal-ring.md)
-
-## Expansion
-
-The missing proof prerequisite is the membership test for a colon by a principal ideal: $r\in(I:(a))$ if and only if $ra\in I$.
-
-## Related results
-
-- [Sum, intersection and product of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Colon of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-ideal.md)
 
 ## Sources
 

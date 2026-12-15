@@ -8,21 +8,14 @@ The second ideal $J$ ranges over all ideals, with no principality restriction.
 
 ## Depends on
 
+- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Colon of two ideals](../../commutative-rings/operations-on-ideals/colon-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-The definition needs statement pages for the sum of two ideals and the colon by an arbitrary ideal, not just the special colon by one element. The general ideal page supplies the unit ideal.
-
-## Related results
-
-- [Sum, intersection and product of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Colon of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-ideal.md)
 
 ## Sources
 
