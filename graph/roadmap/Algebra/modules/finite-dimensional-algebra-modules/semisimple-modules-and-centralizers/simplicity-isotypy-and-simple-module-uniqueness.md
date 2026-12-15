@@ -3,8 +3,8 @@
 Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in its centre and [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) as an $F$-vector space. Suppose that $A$ is [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md). The following conditions are equivalent:
 
 1. $A$ is [simple](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md).
-2. The left $A$-module ${}_AA$ ($A$ acting on itself by left multiplication) is isotypic.
-3. Any two simple left $A$-modules of finite dimension over $F$ are isomorphic as $A$-modules.
+2. The left $A$-[module](../../module.md) ${}_AA$ ($A$ acting on itself by left multiplication) is isotypic.
+3. Any two [simple](../../simple-module.md) left $A$-modules of finite dimension over $F$ are isomorphic as $A$-modules.
 
 ## Depends on
 
