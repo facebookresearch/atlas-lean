@@ -58,7 +58,7 @@ of the nonzero elements of `p`, and `Δ_p` is
 `convexSubgroupOfPrime v p = {γ ∈ Γ : γ ∉ v(p \ {0}) and -γ ∉ v(p \ {0})}`. A subgroup `Δ` of `Γ`
 is convex, or isolated, when `0 ≤ γ ≤ δ` with `δ ∈ Δ` implies `γ ∈ Δ` (`IsConvexAddSubgroup`).
 
-The statement is the conjunction of nine parts.
+The statement is the conjunction of ten parts.
 
 1. For every prime ideal `p` of `O_v`, `Δ_p` is (the underlying set of) a convex subgroup of
 `Γ_v`.
@@ -91,10 +91,13 @@ ideals, which the page gives as the definition of the rank, is not expressed her
 
 9. `v` has rank one, that is `O_v` has exactly one nonzero prime ideal, if and only if `Γ_v` is
 nontrivial and Archimedean (`Archimedean Γ`: for every `x : Γ` and every `y > 0` there is a
-natural number `n` with `x ≤ n • y`); and `Γ_v` is Archimedean if and only if `Γ_v` embeds
-order-preservingly into `(ℝ, +)`, written as an additive group homomorphism `Γ →+ ℝ` that is
-strictly monotone, hence injective and order-reflecting as well as order-preserving. The second
-equivalence is stated for every totally ordered abelian group, the trivial one included.
+natural number `n` with `x ≤ n • y`).
+
+10. `Γ_v` is Archimedean if and only if `Γ_v` embeds order-preservingly into `(ℝ, +)`, written
+as an additive group homomorphism `Γ →+ ℝ` that is strictly monotone, hence injective and
+order-reflecting as well as order-preserving. This part is stated for every totally ordered
+abelian group, the trivial one included, and the page gives it as a restatement of the
+Archimedean property in part 9.
 
 Source: [A. J. Engler and A. Prestel, *Valued Fields*, Springer Monographs in Mathematics,
 Springer, 2005](https://doi.org/10.1007/3-540-30035-X), Section 2.1, Proposition 2.1.1,
