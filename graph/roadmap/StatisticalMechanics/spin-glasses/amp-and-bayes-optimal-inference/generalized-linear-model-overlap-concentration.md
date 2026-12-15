@@ -29,4 +29,4 @@ Separate the two fluctuation estimates used in the source: (1) the thermal-fluct
 
 ## Sources
 
-- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, SI Appendix §4.3, Proposition 4 and equation (106), and Appendix E.2, [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
+- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, SI Appendix §4.3, Proposition 4 and equation (87), and Appendix E.2, [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).

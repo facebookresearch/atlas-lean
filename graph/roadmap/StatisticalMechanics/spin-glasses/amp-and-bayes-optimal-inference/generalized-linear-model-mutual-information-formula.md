@@ -30,7 +30,8 @@ $$
 
 ## Proof depends on
 
-None.
+- [Replica-symmetric free-entropy formula for high-dimensional generalized linear models](generalized-linear-model-replica-symmetric-free-entropy.md): substitutes the limiting free entropy into the mutual-information identity
+- [Lindeberg–Feller central limit theorem](../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md): gives $n^{-1/2}\Phi_1\cdot X^*\Rightarrow\mathcal N(0,\rho)$ under the moment hypotheses
 
 ## Sources
 

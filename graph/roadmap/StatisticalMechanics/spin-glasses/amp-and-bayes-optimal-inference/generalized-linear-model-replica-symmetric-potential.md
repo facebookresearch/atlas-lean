@@ -56,4 +56,4 @@ None.
 
 ## Sources
 
-- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, equations (1) and (4)–(6) and Methods §4.1; SI Appendix §2.1, equations (41)–(42), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
+- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, equations (1) and (4)–(6) and Methods and Proofs, “Main Theorems”; SI Appendix §1.3, equations (19) and (21), and §2.1, equations (22)–(23), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
