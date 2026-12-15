@@ -1,0 +1,260 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Domains.Biology.GlobalDeterminantCriterion.PairHomology
+public import MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomologyCoproducts
+public import MathlibExt.AlgebraicTopology.SingularHomology.Excision.Excision
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Algebra.Category.Grp.Biproducts
+
+/-!
+# Local homology at finitely many points
+
+For finitely many points `z` of `ℝˢ` with pairwise disjoint balls `B(z, δ)`, every class in
+`H_s(ℝˢ, ℝˢ ∖ Z)` is a sum of classes carried by the pairs `(B(z, δ), B(z, δ) ∖ {z})`. This comes
+from excision to the union of the balls and the additivity of homology over the disjoint union.
+
+## References
+
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1,
+  Theorem 2.20 (excision), and §2.2, proof of Proposition 2.30, p. 136, which splits the local
+  homology at finitely many points over small disjoint balls. Page numbers here are those of
+  that edition.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits Set Topology AlgebraicTopology Metric
+
+namespace GlobalDeterminantCriterion
+
+/-- Morphisms of abelian groups, as additive maps, depend additively on the morphism. -/
+def homAddHom (G H : AddCommGrpCat.{0}) : (G ⟶ H) →+ (G →+ H) where
+  toFun f := f.hom
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+theorem sum_hom_apply {J : Type} (S : Finset J) {G H : AddCommGrpCat.{0}} (g : J → (G ⟶ H))
+    (x : G) : (∑ j ∈ S, g j) x = ∑ j ∈ S, g j x := by
+  change (homAddHom G H (∑ j ∈ S, g j)) x = _
+  rw [map_sum]
+  induction S using Finset.cons_induction with
+  | empty => rfl
+  | cons a S ha ih =>
+    rw [Finset.sum_cons, Finset.sum_cons, AddMonoidHom.add_apply, ih]
+    rfl
+
+/-- **Elements of a finite coproduct of abelian groups.** Every element of `∐ f` is a sum of
+images of elements of the summands. -/
+theorem exists_eq_sum_sigma_ι {J : Type} [Fintype J] (f : J → AddCommGrpCat.{0})
+    (x : ((∐ f : AddCommGrpCat.{0}) : Type)) :
+    ∃ y : (j : J) → f j, x = ∑ j, Sigma.ι f j (y j) := by
+  classical
+  let e := biproduct.isoCoproduct f
+  refine ⟨fun j => biproduct.π f j (e.inv x), ?_⟩
+  have h1 : e.inv x = ∑ j, biproduct.ι f j (biproduct.π f j (e.inv x)) := by
+    have := congrArg (fun g : ⨁ f ⟶ ⨁ f => g (e.inv x)) (biproduct.total (f := f))
+    simp only [sum_hom_apply] at this
+    simpa using this.symm
+  calc x = e.hom (e.inv x) := by simp
+    _ = e.hom (∑ j, biproduct.ι f j (biproduct.π f j (e.inv x))) := congrArg _ h1
+    _ = ∑ j, e.hom (biproduct.ι f j (biproduct.π f j (e.inv x))) := map_sum _ _ _
+    _ = ∑ j, Sigma.ι f j (biproduct.π f j (e.inv x)) := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      change (biproduct.ι f j ≫ e.hom) _ = _
+      rw [show e.hom = biproduct.desc (Sigma.ι f) from biproduct.isoCoproduct_hom,
+        biproduct.ι_desc]
+
+/-- A pairwise disjoint family of open sets is homeomorphic, as a sigma type, to its union. -/
+def sigmaHomeomorphUnion {X ι : Type*} [TopologicalSpace X] (t : ι → Set X)
+    (ht : ∀ i, IsOpen (t i)) (hdisj : Pairwise (Function.onFun Disjoint t)) :
+    (Σ i, t i) ≃ₜ (⋃ i, t i : Set X) :=
+  Equiv.toHomeomorphOfContinuousOpen (Set.unionEqSigmaOfDisjoint hdisj).symm
+    (continuous_sigma fun i => continuous_inclusion (subset_iUnion t i))
+    (isOpenMap_sigma.2 fun i => (ht i).isOpenMap_inclusion (subset_iUnion t i))
+
+theorem coe_sigmaHomeomorphUnion_apply {X ι : Type*} [TopologicalSpace X] (t : ι → Set X)
+    (ht : ∀ i, IsOpen (t i)) (hdisj : Pairwise (Function.onFun Disjoint t)) (x : Σ i, t i) :
+    (sigmaHomeomorphUnion t ht hdisj x : X) = x.2 :=
+  Set.coe_unionEqSigmaOfDisjoint_symm_apply hdisj x
+
+variable {s : ℕ}
+
+/-- Distinct points of `Z` are at distance at least `2δ`. -/
+def Separated (Z : Finset (EuclideanSpace ℝ (Fin s))) (δ : ℝ) : Prop :=
+  ∀ z ∈ Z, ∀ z' ∈ Z, z ≠ z' → 2 * δ ≤ dist z z'
+
+theorem pairwise_disjoint_balls {Z : Finset (EuclideanSpace ℝ (Fin s))} {δ : ℝ}
+    (hZ : Separated Z δ) :
+    Pairwise (Function.onFun Disjoint (fun z : Z => ball (z : EuclideanSpace ℝ (Fin s)) δ)) := by
+  intro z z' hzz'
+  refine ball_disjoint_ball ?_
+  have := hZ z z.2 z' z'.2 (fun h => hzz' (Subtype.ext h))
+  linarith
+
+/-- The local pair `(B(z, δ), B(z, δ) ∖ {z})`. -/
+abbrev localPair (δ : ℝ) (z : EuclideanSpace ℝ (Fin s)) : TopPair.{0} :=
+  excisionSourcePair (TopCat.of (EuclideanSpace ℝ (Fin s))) ({z}ᶜ) (ball z δ)
+
+/-- The pair `(U, U ∖ Z)` for the union `U` of the balls `B(z, δ)`, `z ∈ Z`. -/
+abbrev unionPair (Z : Finset (EuclideanSpace ℝ (Fin s))) (δ : ℝ) : TopPair.{0} :=
+  excisionSourcePair (TopCat.of (EuclideanSpace ℝ (Fin s))) ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ)
+
+theorem iUnion_compl_inter_ball {Z : Finset (EuclideanSpace ℝ (Fin s))} {δ : ℝ}
+    (hZ : Separated Z δ) :
+    (⋃ z : Z, ({(z : EuclideanSpace ℝ (Fin s))}ᶜ ∩ ball (z : EuclideanSpace ℝ (Fin s)) δ)) =
+      (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ∩ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ := by
+  ext y
+  simp only [mem_iUnion, mem_inter_iff, mem_compl_iff, mem_singleton_iff, Finset.mem_coe]
+  constructor
+  · rintro ⟨z, hyz, hy⟩
+    refine ⟨fun hyZ => ?_, z, hy⟩
+    have h1 := hZ y hyZ z z.2 hyz
+    have h2 : dist y z < δ := hy
+    have h3 : 0 ≤ dist y z := dist_nonneg
+    linarith
+  · rintro ⟨hyZ, z, hy⟩
+    exact ⟨z, fun h => hyZ (h ▸ z.2), hy⟩
+
+variable {Z : Finset (EuclideanSpace ℝ (Fin s))} {δ : ℝ}
+
+/-- The point of `Z` whose ball contains a given point of the union of the balls. -/
+def ballIndex (y : EuclideanSpace ℝ (Fin s))
+    (hy : y ∈ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) : Z :=
+  (mem_iUnion.1 hy).choose
+
+theorem mem_ball_ballIndex (y : EuclideanSpace ℝ (Fin s))
+    (hy : y ∈ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) :
+    y ∈ ball (ballIndex y hy : EuclideanSpace ℝ (Fin s)) δ :=
+  (mem_iUnion.1 hy).choose_spec
+
+theorem ballIndex_eq (hZ : Separated Z δ) {y : EuclideanSpace ℝ (Fin s)}
+    (hy : y ∈ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) {z : Z}
+    (hz : y ∈ ball (z : EuclideanSpace ℝ (Fin s)) δ) : ballIndex y hy = z := by
+  by_contra h
+  exact Set.disjoint_left.1 (pairwise_disjoint_balls hZ h) (mem_ball_ballIndex y hy) hz
+
+theorem not_mem_of_mem_local (hZ : Separated Z δ) {z : Z} {y : EuclideanSpace ℝ (Fin s)}
+    (hy : y ∈ ({(z : EuclideanSpace ℝ (Fin s))}ᶜ ∩ ball (z : EuclideanSpace ℝ (Fin s)) δ)) :
+    y ∉ (Z : Set (EuclideanSpace ℝ (Fin s))) := by
+  have := (iUnion_compl_inter_ball hZ).subset (mem_iUnion.2 ⟨z, hy⟩)
+  exact this.1
+
+/-- The inclusion of the local pair at `z` into the union pair. -/
+def localToUnion (hZ : Separated Z δ) (z : Z) :
+    localPair δ (z : EuclideanSpace ℝ (Fin s)) ⟶ unionPair Z δ :=
+  TopPair.ofHom
+    (TopCat.ofHom ⟨fun y => ⟨y.1, mem_iUnion_of_mem z y.2⟩, by fun_prop⟩)
+    (TopCat.ofHom ⟨fun y => ⟨y.1, not_mem_of_mem_local hZ y.2, mem_iUnion_of_mem z y.2.2⟩,
+      by fun_prop⟩)
+    (by ext; rfl)
+
+theorem inj_fst_congr (t : Cofan (fun z : Z => localPair δ (z : EuclideanSpace ℝ (Fin s))))
+    {z₁ z₂ : Z} (h : z₁ = z₂) (y : EuclideanSpace ℝ (Fin s))
+    (h₁ : y ∈ ball (z₁ : EuclideanSpace ℝ (Fin s)) δ)
+    (h₂ : y ∈ ball (z₂ : EuclideanSpace ℝ (Fin s)) δ) :
+    TopPair.Hom.fst (t.inj z₁) ⟨y, h₁⟩ = TopPair.Hom.fst (t.inj z₂) ⟨y, h₂⟩ := by
+  subst h; rfl
+
+theorem inj_snd_congr (t : Cofan (fun z : Z => localPair δ (z : EuclideanSpace ℝ (Fin s))))
+    {z₁ z₂ : Z} (h : z₁ = z₂) (y : EuclideanSpace ℝ (Fin s))
+    (h₁ : y ∈ ({(z₁ : EuclideanSpace ℝ (Fin s))}ᶜ ∩ ball (z₁ : EuclideanSpace ℝ (Fin s)) δ))
+    (h₂ : y ∈ ({(z₂ : EuclideanSpace ℝ (Fin s))}ᶜ ∩ ball (z₂ : EuclideanSpace ℝ (Fin s)) δ)) :
+    TopPair.Hom.snd (t.inj z₁) ⟨y, h₁⟩ = TopPair.Hom.snd (t.inj z₂) ⟨y, h₂⟩ := by
+  subst h; rfl
+
+theorem mem_local_of_mem_unionSnd {y : EuclideanSpace ℝ (Fin s)}
+    (hy : y ∈ (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ∩ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) :
+    y ∈ ({(ballIndex y hy.2 : EuclideanSpace ℝ (Fin s))}ᶜ ∩
+      ball (ballIndex y hy.2 : EuclideanSpace ℝ (Fin s)) δ) :=
+  ⟨fun h => hy.1 (by rw [Set.mem_singleton_iff.1 h]; exact (ballIndex y hy.2).2),
+    mem_ball_ballIndex y hy.2⟩
+
+/-- The map out of the union pair induced by a cofan. -/
+def unionDesc (hZ : Separated Z δ)
+    (t : Cofan (fun z : Z => localPair δ (z : EuclideanSpace ℝ (Fin s)))) :
+    unionPair Z δ ⟶ t.pt :=
+  TopPair.ofHom
+    (TopCat.ofHom
+      { toFun := fun u => TopPair.Hom.fst (t.inj (ballIndex u.1 u.2))
+          ⟨u.1, mem_ball_ballIndex u.1 u.2⟩
+        continuous_toFun := by
+          refine continuous_iff_continuousAt.2 fun u => ?_
+          set z := ballIndex u.1 u.2
+          have hV : IsOpen {v : (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ :
+              Set (EuclideanSpace ℝ (Fin s))) | v.1 ∈ ball (z : EuclideanSpace ℝ (Fin s)) δ} :=
+            isOpen_ball.preimage continuous_subtype_val
+          refine (ContinuousOn.continuousAt ?_ (hV.mem_nhds (mem_ball_ballIndex u.1 u.2)))
+          rw [continuousOn_iff_continuous_domRestrict]
+          have hc : Continuous fun v : {v : (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ :
+              Set (EuclideanSpace ℝ (Fin s))) | v.1 ∈ ball (z : EuclideanSpace ℝ (Fin s)) δ} =>
+              TopPair.Hom.fst (t.inj z) ⟨v.1.1, v.2⟩ :=
+            (TopPair.Hom.fst (t.inj z)).hom.continuous.comp (by fun_prop)
+          refine hc.congr fun v => ?_
+          exact inj_fst_congr t (ballIndex_eq hZ v.1.2 v.2).symm _ _ _ })
+    (TopCat.ofHom
+      { toFun := fun u => TopPair.Hom.snd (t.inj (ballIndex u.1 u.2.2))
+          ⟨u.1, mem_local_of_mem_unionSnd u.2⟩
+        continuous_toFun := by
+          refine continuous_iff_continuousAt.2 fun u => ?_
+          set z := ballIndex u.1 u.2.2
+          have hV : IsOpen {v : ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ∩
+              ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ : Set (EuclideanSpace ℝ (Fin s))) |
+              v.1 ∈ ball (z : EuclideanSpace ℝ (Fin s)) δ} :=
+            isOpen_ball.preimage continuous_subtype_val
+          refine (ContinuousOn.continuousAt ?_ (hV.mem_nhds (mem_ball_ballIndex u.1 u.2.2)))
+          rw [continuousOn_iff_continuous_domRestrict]
+          have hc : Continuous fun v : {v : ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ∩
+              ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ : Set (EuclideanSpace ℝ (Fin s))) |
+              v.1 ∈ ball (z : EuclideanSpace ℝ (Fin s)) δ} =>
+              TopPair.Hom.snd (t.inj z) ⟨v.1.1, fun h => v.1.2.1 (by
+                rw [Set.mem_singleton_iff.1 h]; exact z.2), v.2⟩ :=
+            (TopPair.Hom.snd (t.inj z)).hom.continuous.comp (by fun_prop)
+          refine hc.congr fun v => ?_
+          exact inj_snd_congr t (ballIndex_eq hZ v.1.2.2 v.2).symm _ _ _ })
+    (by
+      ext u
+      exact TopPair.Hom.w_apply (t.inj (ballIndex u.1 u.2.2)) ⟨u.1, mem_local_of_mem_unionSnd u.2⟩)
+
+theorem topPair_hom_ext {P Q : TopPair.{0}} {f g : P ⟶ Q}
+    (h₁ : ∀ x, TopPair.Hom.fst f x = TopPair.Hom.fst g x)
+    (h₂ : ∀ x, TopPair.Hom.snd f x = TopPair.Hom.snd g x) : f = g := by
+  ext x
+  · exact h₂ x
+  · exact h₁ x
+
+/-- **The union pair is the coproduct of the local pairs.** -/
+def unionPairIsColimit (hZ : Separated Z δ) :
+    IsColimit (Cofan.mk (unionPair Z δ) (localToUnion hZ)) :=
+  Cofan.IsColimit.mk _ (unionDesc hZ)
+    (fun t z => by
+      refine topPair_hom_ext (fun y => ?_) (fun y => ?_)
+      · change TopPair.Hom.fst (t.inj (ballIndex y.1 (mem_iUnion_of_mem z y.2))) ⟨y.1, _⟩ =
+          TopPair.Hom.fst (t.inj z) y
+        exact inj_fst_congr t (ballIndex_eq hZ _ y.2) _ _ _
+      · change TopPair.Hom.snd (t.inj (ballIndex y.1 (mem_iUnion_of_mem z y.2.2))) ⟨y.1, _⟩ =
+          TopPair.Hom.snd (t.inj z) y
+        exact inj_snd_congr t (ballIndex_eq hZ _ y.2.2) _ _ _)
+    (fun t m hm => by
+      refine topPair_hom_ext (fun u => ?_) (fun u => ?_)
+      · have h := congrArg (fun f : localPair δ ((ballIndex u.1 u.2 : Z) : EuclideanSpace ℝ (Fin s))
+            ⟶ t.pt => TopPair.Hom.fst f ⟨u.1, mem_ball_ballIndex u.1 u.2⟩)
+          (hm (ballIndex u.1 u.2))
+        exact h
+      · have h := congrArg (fun f : localPair δ ((ballIndex u.1 u.2.2 : Z) :
+            EuclideanSpace ℝ (Fin s)) ⟶ t.pt =>
+            TopPair.Hom.snd f ⟨u.1, mem_local_of_mem_unionSnd u.2⟩)
+          (hm (ballIndex u.1 u.2.2))
+        exact h)
+
+end GlobalDeterminantCriterion
