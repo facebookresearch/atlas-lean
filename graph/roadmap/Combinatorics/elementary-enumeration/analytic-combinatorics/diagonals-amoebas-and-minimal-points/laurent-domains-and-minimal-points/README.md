@@ -5,7 +5,7 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [Log-modulus fibres](log-modulus-fibre.md)
 - [Domain of absolute convergence of a Laurent series](laurent-convergence-domain.md)
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
-- [Laurent coefficient integral on a log-modulus fibre](laurent-coefficients-on-a-fibre.md)
+- [Laurent coefficients from a log-modulus fibre](laurent-coefficients-on-a-fibre.md)
 - [Uniqueness of a Laurent expansion on a log-modulus fibre](uniqueness-of-laurent-expansion-on-a-fibre.md)
 - [Laurent representation over a convex logarithmic base](laurent-representation.md)
 - [Directional bound for Laurent coefficients](directional-laurent-coefficient-bound.md)
