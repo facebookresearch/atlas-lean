@@ -20,19 +20,13 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 
 - [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
+- [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md)
 - [A regular $F$-finite local ring is free over its $q$th powers](local-frobenius-free.md)
 - [A basis over $q$th powers persists under completion](completion-basis.md)
-- Regularity and $F$-finiteness of the completed ring, stated in Example 2.1 (arXiv p. 3).
 
 ## Expansion
 
-Proof inputs:
-
-- Resolve Frobenius flatness for a regular ring, cited to Kunz in §2, standing notation (arXiv p. 3).
-- Represent the passage from finite flat Frobenius to local freeness, its prerequisites for applying Kaplansky's theorem, and the passage to $q=p^e$, including the finiteness needed to choose a finite $R^q$-basis.
-- Supply the general-$q$ completion-basis argument invoked in Lemma 2.7(2) (arXiv p. 6) by analogy with the $p$ argument in Example 2.1 (arXiv p. 3), with pages for its inverse-limit and Frobenius base-extension steps.
-- Provide a separate result page for the regularity and $F$-finiteness of $\widehat R$ stated in Example 2.1 (arXiv p. 3).
+- Prove that the completion $\widehat R$ of a regular $F$-finite local ring of prime characteristic is regular and $F$-finite (Example 2.1, arXiv p. 3).
 
 ## Related results
 
