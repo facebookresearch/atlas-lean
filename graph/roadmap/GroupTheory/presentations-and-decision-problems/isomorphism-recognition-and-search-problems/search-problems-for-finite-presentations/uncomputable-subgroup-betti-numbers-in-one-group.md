@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-- Prove that there is a recursive sequence of triples $(m_n, r_n, S_n)$ with $m_n, r_n \in \mathbb{N}$ and $S_n \subseteq \mathrm{SL}_{m_n}(\mathbb{Z})$ finite such that each $\Lambda_n = \langle S_n \rangle$ is finitely presentable and $\{n : b_1(\Lambda_n) = r_n\}$ is recursively enumerable but not recursive (Bridson–Wilton, Corollary D, proved in Section 6).
+- Prove that there is a recursive sequence of triples $(m_n, r_n, S_n)$ with $m_n, r_n \in \mathbb{N}$ and $S_n \subseteq \mathrm{SL}_{m_n}(\mathbb{Z})$ finite such that each $\Lambda_n = \langle S_n \rangle$ is finitely presentable and $\{n : b_1(\Lambda_n) = r_n\}$ is recursively enumerable but not recursive (Bridson–Wilton, Corollary D).
 - Prove that a countable group with an infinite generating set $\{c_0, c_1, \ldots\}$ whose word problem is solvable in polynomial time embeds in a four-generator group whose word problem is solvable in polynomial time (Bridson–Wilton, Section 7).
 - Prove that a finitely generated group whose word problem is solvable in nondeterministic polynomial time embeds in a finitely presented group with polynomial Dehn function (used without proof in Bridson–Wilton, Section 7, citing Birget, Olshanskii, Rips and Sapir, Theorem 1.1).
 
