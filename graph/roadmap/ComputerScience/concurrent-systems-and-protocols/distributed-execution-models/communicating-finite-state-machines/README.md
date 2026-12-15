@@ -11,6 +11,7 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 - [Recurrent control-state reachability for lossy channel systems is undecidable](recurrent-control-states-of-lossy-channel.md)
 - [LTL model checking of lossy channel systems is undecidable](ltl-model-checking-of-lossy-channel.md)
 - [Qualitative Büchi and Streett objectives for probabilistic lossy channel systems are undecidable](qualitative-objectives-for-probabilistic-lossy.md)
+- [A lossy channel system is unbounded exactly when a scheduler of its success gadget visits success infinitely often](lossy-channel-unboundedness-reduces-to-positive-buchi-for-probabilistic-lossy-channels.md)
 - [Reachability for unidirectional channel systems with regular tests is undecidable](unidirectional-channel-systems-with-regular-tests.md)
 - [Reachability is undecidable for FIFO machines with a bounded reachability set](reachability-of-fifo-machines-with-bounded-reachability-set.md)
 - [Reachability of communicating timed processes over most topologies is undecidable](reachability-of-communicating-timed-processes.md)
