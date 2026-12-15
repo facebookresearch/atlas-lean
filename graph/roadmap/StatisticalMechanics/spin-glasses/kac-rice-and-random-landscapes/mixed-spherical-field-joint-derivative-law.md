@@ -30,55 +30,54 @@ $$
 
 1. The spherical gradient $\nabla_{\mathbb S}H_N(\sigma)$ is independent of
 
-$$
-\bigl(H_N(\sigma),\partial_rH_N(\sigma),\nabla^2H_N(\sigma)|_{T_\sigma S^{N-1}}\bigr),
-$$
+    $$
+    \bigl(H_N(\sigma),\partial_rH_N(\sigma),\nabla^2H_N(\sigma)|_{T_\sigma S^{N-1}}\bigr),
+    $$
 
-and the tangent ambient Hessian $\nabla^2H_N(\sigma)|_{T_\sigma S^{N-1}}$ is independent of $(H_N(\sigma),\partial_rH_N(\sigma))$.
+    and the tangent ambient Hessian $\nabla^2H_N(\sigma)|_{T_\sigma S^{N-1}}$ is independent of $(H_N(\sigma),\partial_rH_N(\sigma))$.
 
 2. In the basis $(e_i)_{i<N}$, the spherical-gradient coordinates are independent $\mathcal N(0,N\xi')$ random variables,
 
-$$
-\nabla^2H_N(\sigma)|_{T_\sigma S^{N-1}}
-\stackrel d=
-N\sqrt{2\xi''}\,M_{N-1},
-\qquad
-M_{N-1}\sim\operatorname{GOE}_{N-1}(N^{-1}),
-$$
+    $$
+    \nabla^2H_N(\sigma)|_{T_\sigma S^{N-1}}
+    \stackrel d=
+    N\sqrt{2\xi''}\,M_{N-1},
+    \qquad
+    M_{N-1}\sim\operatorname{GOE}_{N-1}(N^{-1}),
+    $$
 
-and
+    and
 
-$$
-\partial_rH_N(\sigma)\sim\mathcal N\bigl(0,N(\xi'+\xi'')\bigr).
-$$
+    $$
+    \partial_rH_N(\sigma)\sim\mathcal N\bigl(0,N(\xi'+\xi'')\bigr).
+    $$
 
 3. The remaining covariances are
 
-$$
-\mathbb E[H_N(\sigma)^2]=N\xi(1),
-\qquad
-\mathbb E[H_N(\sigma)\partial_rH_N(\sigma)]=N\xi'.
-$$
+    $$
+    \mathbb E[H_N(\sigma)^2]=N\xi(1),
+    \qquad
+    \mathbb E[H_N(\sigma)\partial_rH_N(\sigma)]=N\xi'.
+    $$
 
-Consequently, conditionally on $N^{-1}\partial_rH_N(\sigma)=x$,
+    Consequently, conditionally on $N^{-1}\partial_rH_N(\sigma)=x$,
 
-$$
-H_N(\sigma)\sim
-\mathcal N\!\left(
-N\frac{\xi'}{\xi'+\xi''}x,
-N J^2
-\right),
-\qquad
-J^2:=\xi(1)-\frac{(\xi')^2}{\xi'+\xi''}\ge0.
-$$
+    $$
+    H_N(\sigma)\sim
+    \mathcal N\!\left(
+    N\frac{\xi'}{\xi'+\xi''}x,
+    N J^2
+    \right),
+    \qquad
+    J^2:=\xi(1)-\frac{(\xi')^2}{\xi'+\xi''}\ge0.
+    $$
 
-For a pure monomial mixture, $J=0$ and this conditional law is a point mass.
+    For a pure monomial mixture, $J=0$ and this conditional law is a point mass.
 
 ## Depends on
 
 - [Isotropic Gaussian random fields on the high-dimensional sphere](isotropic-gaussian-fields-on-the-sphere.md): covariance $N\xi$ and the radius-$\sqrt N$/unit-sphere rescaling
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): tangent gradient, tangent ambient Hessian, and radial derivative
-- [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md): the same $\operatorname{GOE}_n(a)$ variance convention
 
 ## Proof depends on
 
