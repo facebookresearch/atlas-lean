@@ -29,7 +29,7 @@ Decompose Sageev's proof (1995, Section 4) into:
 ## Depends on
 
 - [Metric cube complexes and Gromov's link condition](metric-cube-complex-and-gromov-link-condition.md)
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 
 ## Proof depends on
 

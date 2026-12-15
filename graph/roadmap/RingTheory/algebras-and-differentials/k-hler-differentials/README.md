@@ -1,5 +1,29 @@
 # Kähler differentials
 
+- [Module of Kähler differentials](../differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md)
+
+## Polynomial rings
+
+- [The variable differentials form a basis of a polynomial algebra’s differentials](basis-of-polynomial-differentials.md)
+- [Partial derivatives are the coordinates of a polynomial differential](partial-derivative-coordinates.md)
+- [The differential of a polynomial in one variable](differential-of-a-univariate-polynomial.md)
+
+## Towers and quotients
+
+- [Relative differentials vanish for a surjective ring map](surjective-ring-maps-have-zero-differentials.md)
+- [Exactness at the middle of the tower sequence for differentials](tower-sequence-exact-at-the-middle.md)
+- [Passing to a larger base in a tower surjects on differentials](tower-sequence-surjectivity.md)
+- [The conormal map sends a relation to its differential](conormal-map-on-differentials.md)
+- [Exactness at the middle of the conormal sequence](conormal-sequence-exact-at-the-middle.md)
+- [Differentials of a quotient are reached by extending scalars](quotient-differentials-surjectivity.md)
+
+## Finiteness
+
+- [Differentials of an algebra essentially of finite type are finitely generated](finite-generation-of-relative-differentials.md)
+- [Differentials of a finitely presented algebra are finitely presented](finite-presentation-of-relative-differentials.md)
+
+## Field and hypersurface applications
+
 - [Differential of a transcendental element is nonzero](d-ne-zero-of-transcendental.md)
 - [Differential of a transcendental element spans the differentials](span-d-eq-top-of-transcendental.md)
 - [Kähler differentials are unique multiples of dt for transcendental t](exists-unique-smul-d-of-transcendental.md)

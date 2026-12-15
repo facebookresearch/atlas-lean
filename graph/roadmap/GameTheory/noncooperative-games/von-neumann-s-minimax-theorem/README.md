@@ -12,6 +12,7 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 
 - [Optimal strategies of a zero-sum matrix game form a Nash equilibrium](optimal-strategies-of-a-zero-sum-matrix-game-for/README.md)
 - [The two-by-two zero-sum game with diagonal payoffs two and one](the-two-by-two-zero-sum-game-with-diagonal-payof/README.md)
+- [Nash equilibrium in behavioral strategies](nash-equilibrium-in-behavioral-strategies/README.md)
 - [Perfect recall on decision occurrences](perfect-recall-on-decision-occurrences/README.md)
 - [Robinson's theorem: fictitious play solves finite zero-sum games](robinson-s-theorem-fictitious-play-solves-finite/README.md)
 - [Robinson's iterative method: the bracket gap closes](robinson-s-iterative-method-the-bracket-gap-clos/README.md)
@@ -49,6 +50,14 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 ## Subgame-perfect equilibria of perfect-information games with chance nodes
 
 - [Existence of a pure subgame-perfect equilibrium with chance nodes](exists-is-subgame-perfect.md)
+
+## Imperfect Recall Mixture
+
+- [A mixed strategy without a behavior equivalent](exists-mixed-not-behavior-without-recall.md)
+
+## Unordered Recall
+
+- [Perfect recall from unordered personal histories](perfect-recall-of-same-past-sets.md)
 
 ## Related topics
 

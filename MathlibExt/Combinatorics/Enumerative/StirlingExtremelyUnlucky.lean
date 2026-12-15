@@ -81,6 +81,13 @@ private theorem insertPair_skip {n k : ℕ} {hk : k ≤ 2 * n} (u : Fin (2 * n) 
     have h₂ : k + 2 ≤ i.val + 2 := by omega
     simp [insertPair, pairSkip, h, h₁, h₂]
 
+/-- For `k ≤ 2 * n`, if `w` takes the value `n + 1` at positions `k` and `k + 1`, then every
+position `j` either has `w j = n + 1` or is `pairSkip k i` for some `i : Fin (2 * n)`. -/
+private theorem eq_top_or_exists_pairSkip {n k : ℕ} (hk : k ≤ 2 * n) {w : Fin (2 * (n + 1)) → ℕ}
+    (hpair : ∀ j, j.val = k ∨ j.val = k + 1 → w j = n + 1) (j : Fin (2 * (n + 1))) :
+    w j = n + 1 ∨ ∃ i : Fin (2 * n), pairSkip k i = j :=
+  (or_assoc.mpr (pairIndex_cases hk j)).imp_left (hpair j)
+
 private theorem count_skip {n k : ℕ} (hk : k ≤ 2 * n) {w : Fin (2 * (n + 1)) → ℕ}
     (hpair : ∀ j, j.val = k ∨ j.val = k + 1 → w j = n + 1) {v : ℕ} (hv : v ≠ n + 1) :
     (List.ofFn (w ∘ pairSkip k)).count v = (List.ofFn w).count v := by
@@ -92,20 +99,17 @@ private theorem count_skip {n k : ℕ} (hk : k ≤ 2 * n) {w : Fin (2 * (n + 1))
     exact pairSkip_strictMono.injective hij
   · intro j hj
     have he := (Finset.mem_filter.mp hj).2
-    rcases pairIndex_cases hk j with h | h | ⟨i, rfl⟩
-    · exact (hv (he.symm.trans (hpair j (Or.inl h)))).elim
-    · exact (hv (he.symm.trans (hpair j (Or.inr h)))).elim
+    rcases eq_top_or_exists_pairSkip hk hpair j with h | ⟨i, rfl⟩
+    · exact (hv (he.symm.trans h)).elim
     · exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩, rfl⟩
 
 private theorem top_iff_pair {n k : ℕ} (hk : k ≤ 2 * n) {w : Fin (2 * (n + 1)) → ℕ}
     (hpair : ∀ j, j.val = k ∨ j.val = k + 1 → w j = n + 1)
     (hsmall : ∀ i, w (pairSkip k i) ≤ n) (j : Fin (2 * (n + 1))) :
     w j = n + 1 ↔ j.val = k ∨ j.val = k + 1 := by
-  refine ⟨fun hj => ?_, hpair j⟩
-  rcases pairIndex_cases hk j with h | h | ⟨i, rfl⟩
-  · exact Or.inl h
-  · exact Or.inr h
-  · exact (Nat.not_succ_le_self n (hj ▸ (hsmall i) : n + 1 ≤ n)).elim
+  refine ⟨fun hj => (or_assoc.mpr (pairIndex_cases hk j)).resolve_right ?_, hpair j⟩
+  rintro ⟨i, rfl⟩
+  exact Nat.not_succ_le_self n (hj ▸ (hsmall i) : n + 1 ≤ n)
 
 -- Insertion and deletion preserve the Stirling conditions when the new pair is strictly larger
 -- than all the retained letters.
@@ -130,9 +134,8 @@ private theorem stirling_iff_skip {n k : ℕ} (hk : k ≤ 2 * n)
   · intro hu
     apply IsStirlingPermutation.of_count_ofFn
     · intro j
-      rcases pairIndex_cases hk j with hj | hj | ⟨i, rfl⟩
-      · simp [hpair j (Or.inl hj)]
-      · simp [hpair j (Or.inr hj)]
+      rcases eq_top_or_exists_pairSkip hk hpair j with hj | ⟨i, rfl⟩
+      · simp [hj]
       · exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (hu.letter_mem_Icc i)).1,
           (hsmall i).trans (Nat.le_succ n)⟩
     · intro v hv
@@ -156,16 +159,10 @@ private theorem stirling_iff_skip {n k : ℕ} (hk : k ≤ 2 * n)
         have hab' := Fin.lt_def.mp hab
         have hbc' := Fin.lt_def.mp hbc
         omega
-      · obtain ⟨i, rfl⟩ : ∃ i, pairSkip k i = a := (pairIndex_cases hk a).resolve_left
-          (fun h => ht (hpair a (Or.inl h))) |>.resolve_left (fun h => ht (hpair a (Or.inr h)))
-        obtain ⟨l, rfl⟩ : ∃ l, pairSkip k l = c := (pairIndex_cases hk c).resolve_left
-          (fun h => ht (he.trans (hpair c (Or.inl h)))) |>.resolve_left
-            (fun h => ht (he.trans (hpair c (Or.inr h))))
-        rcases pairIndex_cases hk b with hb | hb | ⟨j, rfl⟩
-        · rw [hpair b (Or.inl hb)]
-          exact Nat.lt_succ_of_le (hsmall i)
-        · rw [hpair b (Or.inr hb)]
-          exact Nat.lt_succ_of_le (hsmall i)
+      · obtain ⟨i, rfl⟩ := (eq_top_or_exists_pairSkip hk hpair a).resolve_left ht
+        obtain ⟨l, rfl⟩ := (eq_top_or_exists_pairSkip hk hpair c).resolve_left (he ▸ ht)
+        rcases eq_top_or_exists_pairSkip hk hpair b with hb | ⟨j, rfl⟩
+        · simpa only [hb] using Nat.lt_succ_of_le (hsmall i)
         · exact hu.lt_of_eq_of_between (pairSkip_strictMono.lt_iff_lt.mp hab)
             (pairSkip_strictMono.lt_iff_lt.mp hbc) he
 
@@ -300,9 +297,8 @@ private noncomputable def extremelyUnluckySuccEquiv (n : ℕ) (hn : 1 ≤ n) :
     have he : ∀ (r : ℕ) (hr : r ≤ 2 * n), r = k → insertPair r hr u.val j = w.val j := by
       intro r hr hrk
       subst r
-      rcases pairIndex_cases hk j with hj | hj | ⟨i, rfl⟩
-      · exact (insertPair_at _ _ (Or.inl hj)).trans ((htop j).mpr (Or.inl hj)).symm
-      · exact (insertPair_at _ _ (Or.inr hj)).trans ((htop j).mpr (Or.inr hj)).symm
+      rcases eq_top_or_exists_pairSkip hk (fun j => (htop j).mpr) j with hj | ⟨i, rfl⟩
+      · exact (insertPair_at _ _ ((htop j).mp hj)).trans hj.symm
       · exact insertPair_skip _ i
     exact he _ _ hs
 
