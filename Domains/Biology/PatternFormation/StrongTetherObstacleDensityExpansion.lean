@@ -142,8 +142,69 @@ private lemma maxwellian_convolution {δ : ℝ} (hδ : 0 < δ) {g : Space n → 
   rw [convolution_def, maxwellian_eq_heatKernel hδ, ← h]
   rfl
 
-
 /-! ### The two operators in coordinates -/
+
+/-- The Laplacian written in the orthonormal basis `b`. -/
+private noncomputable def lapB {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ (Space n))
+    (f : Space n → ℝ) (z : Space n) : ℝ :=
+  ∑ i, fderiv ℝ (fun z => fderiv ℝ f z (b i)) z (b i)
+
+/-- Mathlib's Laplacian agrees with the coordinate Laplacian. -/
+private lemma laplacian_eq_lapB {f : Space n → ℝ} (hf : ContDiff ℝ 2 f) (x : Space n) :
+    Δ f x = lapB (sb n) f x :=
+  laplacian_eq_sum_fderiv (sb n) hf x
+
+private lemma lapB_eq_lap {f : Space n → ℝ} (hf : BddSmooth f) : Δ f = lapB (sb n) f :=
+  funext fun x => laplacian_eq_lapB (contDiff_infty.1 hf.1 2) x
+
+private lemma bddSmooth_lapB {f : Space n → ℝ} (hf : BddSmooth f) : BddSmooth (lapB (sb n) f) := by
+  rw [← lapB_eq_lap hf]
+  exact hf.laplacian
+
+/-! The bounds of `MathlibExt.Analysis.PDE.GaussianSmoothing` with the coordinate Laplacian. -/
+
+private lemma abs_heat_sub_le_B {f : Space n → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |lapB (sb n) f z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : Space n) :
+    |heat s f x - f x| ≤ K / 2 * s :=
+  hf.abs_heat_sub_le (by rw [lapB_eq_lap hf]; exact hK) hs x
+
+private lemma abs_heat_sub_sub_le_B {f : Space n → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |lapB (sb n) (lapB (sb n) f) z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : Space n) :
+    |heat s f x - f x - s / 2 * lapB (sb n) f x| ≤ K / 4 * s ^ 2 := by
+  have h := hf.abs_heat_sub_sub_le (K := K)
+    (by rw [lapB_eq_lap hf, lapB_eq_lap (bddSmooth_lapB hf)]; exact hK) hs x
+  rwa [lapB_eq_lap hf] at h
+
+private lemma abs_heat_sub_sub_sub_le_B {f : Space n → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |lapB (sb n) (lapB (sb n) (lapB (sb n) f)) z| ≤ K) {s : ℝ} (hs : 0 ≤ s)
+    (x : Space n) :
+    |heat s f x - f x - s / 2 * lapB (sb n) f x - s ^ 2 / 8 * lapB (sb n) (lapB (sb n) f) x| ≤
+      K / 8 * s ^ 3 := by
+  have h1 := bddSmooth_lapB hf
+  have h := hf.abs_heat_sub_sub_sub_le (K := K)
+    (by rw [lapB_eq_lap hf, lapB_eq_lap h1, lapB_eq_lap (bddSmooth_lapB h1)]; exact hK) hs x
+  rwa [lapB_eq_lap hf, lapB_eq_lap h1] at h
+
+private lemma abs_heat_sub_heat_variance_le_B {f : Space n → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |lapB (sb n) f z| ≤ K) {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (z : Space n) :
+    |heat a f z - heat c f z| ≤ K / 2 * |a - c| :=
+  hf.abs_heat_sub_heat_variance_le (by rw [lapB_eq_lap hf]; exact hK) ha hc z
+
+private lemma hasDerivAt_heat_mehler_B {f : Space n → ℝ} (hf : BddSmooth f) {δ : ℝ} (hδ : 0 < δ)
+    (y v : Space n) {θ₀ : ℝ} (h0 : 0 < θ₀) (h1 : θ₀ < 1) :
+    HasDerivAt (fun θ => heat (δ * (1 - θ ^ 2)) f (y + θ • v))
+      (heat (δ * (1 - θ₀ ^ 2)) (fun z => fderiv ℝ f z v) (y + θ₀ • v) -
+        δ * θ₀ * heat (δ * (1 - θ₀ ^ 2)) (lapB (sb n) f) (y + θ₀ • v)) θ₀ := by
+  have h := hf.hasDerivAt_heat_mehler hδ y v h0 h1
+  rwa [lapB_eq_lap hf] at h
+
+private lemma abs_heat_sub_heat_sub_le_B {f : Space n → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |lapB (sb n) (lapB (sb n) f) z| ≤ K) {a c : ℝ} (hc : 0 ≤ c) (hca : c ≤ a)
+    (z : Space n) :
+    |heat a f z - heat c f z - (a - c) / 2 * lapB (sb n) f z| ≤ K / 4 * a * (a - c) := by
+  have h := hf.abs_heat_sub_heat_sub_le (K := K)
+    (by rw [lapB_eq_lap hf, lapB_eq_lap (bddSmooth_lapB hf)]; exact hK) hc hca z
+  rwa [lapB_eq_lap hf] at h
 
 private lemma lapB_eq_sum {w : Space n → ℝ} (hw : ContDiff ℝ 2 w) (x : Space n) :
     lapB (sb n) w x = ∑ i, fderiv ℝ (fderiv ℝ w) x (sb n i) (sb n i) := by
@@ -239,7 +300,6 @@ private lemma transportOperator_eq {η : ℝ} {r : Space n → ℝ → ℝ} {u :
     map_smul, trace_smulRight, smul_eq_mul]
   rw [trace_fderiv_gradient]
   ring
-
 
 /-! ### Calculus of the shifted Maxwellian -/
 
@@ -401,7 +461,6 @@ private lemma ouOp_mx_mul {δ : ℝ} (hδ : 0 < δ) (y : Space n) {g : Space n �
   field_simp
   ring
 
-
 /-! ### Decay estimates -/
 
 private lemma one_add_sq_pow_mul_exp_le {δ : ℝ} (hδ : 0 < δ) (k : ℕ) (r : ℝ) :
@@ -461,7 +520,6 @@ private lemma schwartz_decay (φ : SchwartzMap (Space n) ℝ) : ∃ C, ∀ x, (1
   rw [e2] at h2
   rw [mul_add, mul_add]
   linarith
-
 
 /-- The real inner product as a continuous bilinear map. -/
 private noncomputable def innerR (n : ℕ) : Space n →L[ℝ] Space n →L[ℝ] ℝ := innerSL ℝ
@@ -622,7 +680,6 @@ private lemma norm_mx_mul_le {δ : ℝ} (hδ : 0 < δ) (y : Space n) {g : Space 
     _ ≤ 12 * (m * K * q ^ 3 * A ^ 2) := total
     _ = 12 * K * (1 + 1 / δ) ^ 2 * m * (1 + r) ^ 3 := by rw [hq', hA]; ring
 
-
 /-- Decay of Maxwellian-weighted functions. -/
 private lemma decay_mx_mul {δ : ℝ} (hδ : 0 < δ) (y : Space n) {g : Space n → ℝ}
     (hg : ContDiff ℝ 2 g) {K : ℝ} (h0 : ∀ z, ‖g z‖ ≤ K * (1 + ‖z - y‖))
@@ -733,7 +790,6 @@ private lemma eq_of_ou {δ : ℝ} (y : Space n) {a b : Space n → ℝ} (ha : Co
     linarith
   · rw [integral_sub hia hib, hint, sub_self]
 
-
 /-! ### The leading coefficient -/
 
 private lemma contDiff_slice {F : Space n → Space n → ℝ → ℝ}
@@ -775,7 +831,6 @@ private theorem coeff_zero_eq {η : ℝ} {r : Space n → ℝ → ℝ}
     rw [h1, h2]
   · rw [hint 0 y t, integral_mx hδ]; simp
 
-
 /-! ### Slices of space-time fields -/
 
 private lemma iteratedFDeriv_slice_le {r : Space n → ℝ → ℝ}
@@ -813,7 +868,6 @@ private lemma BoundedSmooth.slice_bound {r : Space n → ℝ → ℝ} (hr : Boun
     ∃ C, ∀ t x, ‖iteratedFDeriv ℝ k (fun z => r z t) x‖ ≤ C := by
   obtain ⟨C, hC⟩ := hr.2 k
   exact ⟨C, fun t x => (iteratedFDeriv_slice_le hr.1 k t x).trans (hC _)⟩
-
 
 /-! ### Integrals against the Maxwellian -/
 
@@ -882,7 +936,6 @@ private lemma BddSmooth.decay_bounds {g : Space n → ℝ} (hg : BddSmooth g) (y
     rw [← norm_iteratedFDeriv_fderiv (n := 1), norm_iteratedFDeriv_one] at this
     linarith [abs_nonneg C0, abs_nonneg C1, le_abs_self C2]
 
-
 private lemma inner_gradient_eq (f : Space n → ℝ) (x v : Space n) :
     ⟪v, gradient f x⟫ = fderiv ℝ f x v := by
   rw [real_inner_comm]; exact InnerProductSpace.toDual_symm_apply
@@ -893,7 +946,7 @@ private lemma integrable_mx_mul {δ : ℝ} (hδ : 0 < δ) (y : Space n) {f : Spa
 
 /-! ### The first-order coefficient -/
 
-/-- **The first-order coefficient** (Theorem 2): `f₁ = δ⁻¹ M_δ(x - y) (V(x) - (M_δ ⋆ V)(y))` with
+/-- **The first-order coefficient** (Lemma 2): `f₁ = δ⁻¹ M_δ(x - y) (V(x) - (M_δ ⋆ V)(y))` with
 `V = -r/η`. -/
 private theorem coeff_one_eq {η : ℝ} {r : Space n → ℝ → ℝ}
     {F : ℝ → Fin 3 → Space n → Space n → ℝ → ℝ}
@@ -963,7 +1016,6 @@ private theorem coeff_one_eq {η : ℝ} {r : Space n → ℝ → ℝ}
       ((integrable_mx hδ y).const_mul _), integral_const_mul, integral_const_mul,
       integral_mx_mul hδ y hV, integral_mx hδ, hW]
     ring
-
 
 /-! ### The Mehler inverse of the tether operator -/
 
@@ -1041,7 +1093,7 @@ private lemma abs_mehlerΨ_le (hU : BddSmooth U) (hδ : 0 < δ) {C₁ K : ℝ}
   have hK0 : 0 ≤ K := (abs_nonneg _).trans (hK 0)
   have hθ0 := hθ.1
   have h1 := hU.abs_heat_sub_heat_le hC₁ (mvar δ θ) (mpt y x θ) y
-  have h2 := hU.abs_heat_sub_heat_variance_le (b := sb n) hK (mvar_nonneg hδ hθ) hδ.le y
+  have h2 := abs_heat_sub_heat_variance_le_B hU hK (mvar_nonneg hδ hθ) hδ.le y
   have e1 : ‖mpt y x θ - y‖ = θ * ‖x - y‖ := by
     simp [mpt, norm_smul, abs_of_pos hθ0]
   have e2 : |mvar δ θ - δ| = δ * θ ^ 2 := by
@@ -1060,7 +1112,6 @@ private lemma abs_mehlerΨ_le (hU : BddSmooth U) (hδ : 0 < δ) {C₁ K : ℝ}
   have h6 : C₁ * (θ * ‖x - y‖) = C₁ * ‖x - y‖ * θ := by ring
   linarith
 
-
 private lemma integrable_mehlerD (hU : BddSmooth U) (x : Space n) :
     Integrable (fun θ => mehlerD U δ y θ x) (volume.restrict (Set.Ioc (0 : ℝ) 1)) := by
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
@@ -1070,7 +1121,7 @@ private lemma integrable_mehlerD (hU : BddSmooth U) (x : Space n) :
 private lemma integrable_mehlerΨ (hU : BddSmooth U) (hδ : 0 < δ) (x : Space n) :
     Integrable (fun θ => mehlerΨ U δ y θ x) (volume.restrict (Set.Ioc (0 : ℝ) 1)) := by
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   refine (integrable_const (C₁ * ‖x - y‖ + K / 2 * δ)).mono'
     ((continuousOn_mehlerΨ hU x).aestronglyMeasurable measurableSet_Ioc) ?_
   exact (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun θ hθ => by
@@ -1094,7 +1145,6 @@ private lemma fderiv_mehlerP (hU : BddSmooth U) (hδ : 0 < δ) :
     fderiv ℝ (mehlerP U δ y) =
       fun x => (-δ) • ∫ θ in Set.Ioc (0 : ℝ) 1, mehlerD U δ y θ x := by
   ext x : 1; exact (hasFDerivAt_mehlerP hU hδ x).fderiv
-
 
 /-! #### The auxiliary integrals `Q f x = ∫₀¹ heat (δ(1-θ²)) f (y + θ(x-y)) dθ` -/
 
@@ -1220,7 +1270,6 @@ private lemma contDiff_mehlerP (hU : BddSmooth U) (hδ : 0 < δ) : ContDiff ℝ 
   rw [e]
   exact contDiff_const.mul (contDiff_one_mehlerQ (hU.dir v))
 
-
 private lemma heat_finset_sum {ι : Type*} (S : Finset ι) {f : ι → Space n → ℝ}
     (hf : ∀ i, BddSmooth (f i)) (s : ℝ) (z : Space n) :
     heat s (fun p => ∑ i ∈ S, f i p) z = ∑ i ∈ S, heat s (f i) z := by
@@ -1268,10 +1317,9 @@ private lemma mehlerP_ou (hU : BddSmooth U) (hδ : 0 < δ) (x : Space n) :
   rw [hlap, fderiv_mehlerP_apply hU hδ]
   -- combine into one integral
   set v := x - y with hv
-  have hΦ' : ∀ θ, θ ∈ Set.Ioc (0 : ℝ) 1 → True := fun _ _ => trivial
   have hint1 := integrable_heat_mpt (δ := δ) (y := y) (hU.dir v) (fun _ => 1) continuous_const
     (B := 1) (fun θ _ => by simp) x
-  have hint2 := integrable_heat_mpt (δ := δ) (y := y) (hU.lap (sb n)) id continuous_id (B := 1)
+  have hint2 := integrable_heat_mpt (δ := δ) (y := y) (bddSmooth_lapB hU) id continuous_id (B := 1)
     (fun θ hθ => by rw [id, abs_of_pos hθ.1]; exact hθ.2) x
   simp only [one_mul] at hint1
   simp only [id] at hint2
@@ -1289,23 +1337,22 @@ private lemma mehlerP_ou (hU : BddSmooth U) (hδ : 0 < δ) (x : Space n) :
   -- fundamental theorem of calculus along the Mehler path
   obtain ⟨C₀, hC₀⟩ := hU.bound
   obtain ⟨C₁, hC₁⟩ := (hU.dir v).bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (a := 0) (b := 1)
     (f := fun θ => heat (δ * (1 - θ ^ 2)) U (y + θ • v)) zero_le_one
     (((continuous_heat hU.continuous hC₀).comp
       (f := fun θ : ℝ => (δ * (1 - θ ^ 2), y + θ • v)) (by fun_prop)).continuousOn)
-    (fun θ hθ => hU.hasDerivAt_heat_mehler (b := sb n) hδ y v hθ.1 hθ.2)
+    (fun θ hθ => hasDerivAt_heat_mehler_B hU hδ y v hθ.1 hθ.2)
     ((((continuous_heat (hU.dir v).continuous hC₁).comp
       (f := fun θ : ℝ => (δ * (1 - θ ^ 2), y + θ • v)) (by fun_prop)).sub
-      ((continuous_const.mul continuous_id).mul ((continuous_heat (hU.lap
-          (sb n)).continuous hK).comp
+      ((continuous_const.mul continuous_id).mul ((continuous_heat
+          (bddSmooth_lapB hU).continuous hK).comp
       (f := fun θ : ℝ => (δ * (1 - θ ^ 2), y + θ • v)) (by fun_prop)))).intervalIntegrable 0 1)
   have hend : mehlerQ (fun p => fderiv ℝ U p v) δ y x - δ * mehlerQθ (lapB (sb n) U) δ y x =
       U x - heat δ U y := by
     rw [hcomb, hcong, hftc]
     simp [hv, heat_zero]
   linear_combination δ * hend
-
 
 /-! #### Bounds for the Mehler solution -/
 
@@ -1322,7 +1369,6 @@ private lemma abs_mehlerQ_le {f : Space n → ℝ} {C : ℝ} (hC : ∀ z, |f z| 
     |mehlerQ f δ y x| ≤ C :=
   abs_setIntegral_Ioc_le fun θ _ => by
     rw [← Real.norm_eq_abs]; exact norm_heat_le (fun z => by rw [Real.norm_eq_abs]; exact hC z) _ _
-
 
 private lemma abs_mehlerQθ_le {f : Space n → ℝ} {C : ℝ} (hC : ∀ z, |f z| ≤ C) (x : Space n) :
     |mehlerQθ f δ y x| ≤ C :=
@@ -1401,7 +1447,6 @@ private lemma norm_fderiv2_mehlerP_le (hU : BddSmooth U) (hδ : 0 < δ) {C₂ : 
   rw [← mul_assoc]
   exact abs_mehlerQθ_le (fun p => abs_dir_dir_le hU2 hC₂ p v w) z
 
-
 /-- Gaussian weights absorb a linear factor. -/
 private lemma integrable_mx_mul_one_add (hδ : 0 < δ) (y : Space n) :
     Integrable fun x => mx δ y x * (1 + ‖x - y‖) := by
@@ -1460,7 +1505,7 @@ private lemma integral_mx_mul_mehlerP (hU : BddSmooth U) (hδ : 0 < δ) :
     ∫ x, mx δ y x * mehlerP U δ y x = 0 := by
   obtain ⟨C₀, hC₀⟩ := hU.bound
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
   have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
@@ -1516,7 +1561,6 @@ private lemma integral_mx_mul_mehlerP (hU : BddSmooth U) (hδ : 0 < δ) :
         nlinarith
 
 end Mehler
-
 
 /-! ### Time derivatives of bounded smooth fields -/
 
@@ -1589,7 +1633,6 @@ private lemma hasDerivAt_heat_time {q : Space n → ℝ → ℝ} (hq : BoundedSm
       rw [(hasDerivAt_time hq _ s).deriv]; exact hasDerivAt_time hq _ s)
   exact this.2
 
-
 /-! ### The second-order coefficient -/
 
 /-- The potential `V = -r/η`. -/
@@ -1647,7 +1690,6 @@ private lemma fderiv_mx_obstacleVelocity {r : Space n → ℝ → ℝ} (hr : Bou
       -(mx δ y x / δ) * fderiv ℝ (potV η r t) x (x - y) := by
   rw [fderiv_mx_apply hδ, obstacleVelocity, inner_smul_right, inner_gradient_eq,
     fderiv_potV_apply hr]
-
 
 private lemma deriv_potV_time {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) (η : ℝ) (z : Space n)
     (t : ℝ) : HasDerivAt (fun s => potV η r s z) (potU η r t z) t := by
@@ -1709,7 +1751,6 @@ private lemma transport_coeff_one {η : ℝ} {r : Space n → ℝ → ℝ}
   rw [hF1x, this]
   ring
 
-
 private lemma lapB_aff {p q : Space n → ℝ} (hp : ContDiff ℝ 2 p) (hq : ContDiff ℝ 2 q) (a c : ℝ)
     (x : Space n) :
     lapB (sb n) (fun z => a * (p z + q z + c)) x = a * (lapB (sb n) p x + lapB (sb n) q x) := by
@@ -1753,7 +1794,6 @@ private lemma fderiv_halfsq_sub {V : Space n → ℝ} (hV : Differentiable ℝ V
   simp only [sub_apply, smul_apply,
     add_apply, smul_eq_mul]
   ring
-
 
 /-- The candidate solves the second-order tether equation. -/
 private lemma ou_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) {δ : ℝ} (hδ : 0 < δ)
@@ -1841,7 +1881,6 @@ private lemma aff_bounds {p q : Space n → ℝ} (y : Space n) (hp : ContDiff �
     calc |a| * _ ≤ |a| * ((Kp + Kq + |c|) * ‖v‖ * ‖w‖) := by gcongr
       _ = _ := by ring
 
-
 private lemma integral_mx_mul_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) {δ : ℝ}
     (hδ : 0 < δ) (y : Space n) (t : ℝ) :
     ∫ x, mx δ y x * coeffTwo η r δ y t x = 0 := by
@@ -1858,7 +1897,7 @@ private lemma integral_mx_mul_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} 
     have := hCp z; convert this using 2; ring
   -- `P` is continuous and of linear growth
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
   have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
@@ -1904,8 +1943,9 @@ private lemma integral_mx_mul_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} 
   rw [hh]
   ring
 
-/-- **The second-order coefficient** (Lemma 2): `f₂ = M_δ(x - y) g₂(x)` with the explicit `g₂`
-built from `V = -r/η`, its Gaussian averages and the Mehler solution for `U = ∂ₜV`. -/
+/-- **The second-order coefficient** (derived here; the source does not give `f₂` in closed form):
+`f₂ = M_δ(x - y) g₂(x)` with the explicit `g₂` built from `V = -r/η`, its Gaussian averages and
+the Mehler solution for `U = ∂ₜV`. -/
 private theorem coeff_two_eq {η : ℝ} {r : Space n → ℝ → ℝ}
     {F : ℝ → Fin 3 → Space n → Space n → ℝ → ℝ}
     (hr : BoundedSmooth r) (hcoeff : IsCoefficientHierarchy η r F) {δ : ℝ} (hδ : 0 < δ)
@@ -1937,7 +1977,7 @@ private theorem coeff_two_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   obtain ⟨Kp, hKp0, hKp1, hKp2⟩ := BddSmooth.decay_bounds hpB y
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
   obtain ⟨C₂, hC₂⟩ := hU.fderiv2_bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
   have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
   have hC₂0 : 0 ≤ C₂ := (ContinuousLinearMap.opNorm_nonneg _).trans (hC₂ 0)
@@ -1978,7 +2018,6 @@ private theorem coeff_two_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   · rw [hint 2 y t, integral_mx_mul_coeffTwo hr hδ y t]
     simp
 
-
 /-! ### Integrals over the anchors -/
 
 private lemma mx_symm (δ : ℝ) (x y : Space n) : mx δ y x = mx δ x y := by
@@ -2012,7 +2051,7 @@ private lemma integral_mx_mehlerP_anchor {U : Space n → ℝ} (hU : BddSmooth U
       -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, θ⁻¹ * (heat (2 * δ * (1 - θ)) U x - heat (2 * δ) U x) := by
   obtain ⟨C₀, hC₀⟩ := hU.bound
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
   have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
@@ -2077,7 +2116,6 @@ private lemma integral_mx_mehlerP_anchor {U : Space n → ℝ} (hU : BddSmooth U
           mul_nonneg (mul_nonneg hm.le ha) (norm_nonneg _)
         nlinarith
 
-
 /-- The quadratic part of `∫ f₂ dy`, times `δ²`. -/
 private noncomputable def sTerm (η : ℝ) (r : Space n → ℝ → ℝ) (δ t : ℝ) (x : Space n) : ℝ :=
   potV η r t x ^ 2 / 2 - potV η r t x * heat (2 * δ) (potV η r t) x +
@@ -2136,7 +2174,7 @@ private lemma integral_coeff_two {η : ℝ} {r : Space n → ℝ → ℝ}
   have hHb : ∀ y, ‖heat δ (fun z => V z ^ 2) y‖ ≤ C ^ 2 := fun y => norm_heat_le hV2b _ _
   -- the Mehler term is integrable in the anchor
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (hU.lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
   have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
   have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
@@ -2205,7 +2243,6 @@ private lemma integral_coeff_two {η : ℝ} {r : Space n → ℝ → ℝ}
   unfold sTerm ptTerm
   ring
 
-
 /-! ### Asymptotics of the anchor integrals -/
 
 /-- The Mehler part: `ptTerm = δ² ΔU + O(δ³)`. -/
@@ -2220,7 +2257,7 @@ private lemma abs_ptTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : B
   set g : ℝ → ℝ := fun θ => θ⁻¹ * (heat (2 * δ * (1 - θ)) U x - heat (2 * δ) U x)
   have hgb : ∀ θ ∈ Set.Ioc (0 : ℝ) 1, |g θ - -(δ * lapB (sb n) U x)| ≤ K * δ ^ 2 := by
     intro θ hθ
-    have h := hU.abs_heat_sub_heat_sub_le (b := sb n) hK (a := 2 * δ) (c := 2 * δ * (1 - θ))
+    have h := abs_heat_sub_heat_sub_le_B hU hK (a := 2 * δ) (c := 2 * δ * (1 - θ))
       (by nlinarith [hθ.2]) (by nlinarith [hθ.1]) x
     have e : g θ - -(δ * lapB (sb n) U x) =
         -θ⁻¹ * (heat (2 * δ) U x - heat (2 * δ * (1 - θ)) U x -
@@ -2268,7 +2305,6 @@ private lemma abs_ptTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : B
         gcongr
     _ = K * δ ^ 3 := by ring
 
-
 private lemma heat_add_mul {f g : Space n → ℝ} (hf : BddSmooth f) (hg : BddSmooth g) (a s : ℝ)
     (x : Space n) : heat s (fun z => f z + a * g z) x = heat s f x + a * heat s g x := by
   obtain ⟨Cf, hCf⟩ := hf.bound
@@ -2292,8 +2328,8 @@ private lemma abs_sTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bo
   set V := potV η r t
   set L := lapB (sb n)
   have hV := hr.potV η t
-  have hLV := hV.lap (sb n)
-  have hL2V := hLV.lap (sb n)
+  have hLV := bddSmooth_lapB hV
+  have hL2V := bddSmooth_lapB hLV
   have hV2 : BddSmooth fun z => V z ^ 2 := by simpa only [sq] using hV.mul hV
   have hVLV : BddSmooth fun z => V z * L V z := hV.mul hLV
   have hLV2 : BddSmooth fun z => L V z ^ 2 := by simpa only [sq] using hLV.mul hLV
@@ -2301,11 +2337,11 @@ private lemma abs_sTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bo
   -- bounds
   have bnd : ∀ {f : Space n → ℝ}, BddSmooth f → ∃ K, ∀ z, |f z| ≤ K := fun hf => by
     obtain ⟨K, hK⟩ := hf.bound; exact ⟨K, fun z => by rw [← Real.norm_eq_abs]; exact hK z⟩
-  obtain ⟨K3V, hK3V⟩ := bnd ((hL2V.lap (sb n)))
-  obtain ⟨K3V2, hK3V2⟩ := bnd (((hV2.lap (sb n)).lap (sb n)).lap (sb n))
-  obtain ⟨K2, hK2⟩ := bnd ((hVLV.lap (sb n)).lap (sb n))
-  obtain ⟨K1a, hK1a⟩ := bnd (hLV2.lap (sb n))
-  obtain ⟨K1b, hK1b⟩ := bnd (hVL2V.lap (sb n))
+  obtain ⟨K3V, hK3V⟩ := bnd (bddSmooth_lapB hL2V)
+  obtain ⟨K3V2, hK3V2⟩ := bnd (bddSmooth_lapB (bddSmooth_lapB (bddSmooth_lapB hV2)))
+  obtain ⟨K2, hK2⟩ := bnd (bddSmooth_lapB (bddSmooth_lapB hVLV))
+  obtain ⟨K1a, hK1a⟩ := bnd (bddSmooth_lapB hLV2)
+  obtain ⟨K1b, hK1b⟩ := bnd (bddSmooth_lapB hVL2V)
   obtain ⟨M0, hM0⟩ := bnd hV
   obtain ⟨M1, hM1⟩ := bnd hLV
   obtain ⟨M2, hM2⟩ := bnd hL2V
@@ -2320,12 +2356,12 @@ private lemma abs_sTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bo
   refine ⟨M0 * K3V + K3V2 / 8 + K2 / 4 + K1a / 8 + K1b / 8 + c + K3V2 / 2, fun δ hδ hδ1 => ?_⟩
   have hδ0 := hδ.le
   -- Taylor expansions at `x`
-  have e1 := hV.abs_heat_sub_sub_sub_le (b := sb n) hK3V (by positivity : 0 ≤ 2 * δ) x
-  have e2 := hV2.abs_heat_sub_sub_sub_le (b := sb n) hK3V2 (by positivity : 0 ≤ 2 * δ) x
-  have e3 := hV2.abs_heat_sub_sub_sub_le (b := sb n) hK3V2 hδ0 x
-  have e4 := hVLV.abs_heat_sub_sub_le (b := sb n) hK2 hδ0 x
-  have e5 := hLV2.abs_heat_sub_le (b := sb n) hK1a hδ0 x
-  have e6 := hVL2V.abs_heat_sub_le (b := sb n) hK1b hδ0 x
+  have e1 := abs_heat_sub_sub_sub_le_B hV hK3V (by positivity : 0 ≤ 2 * δ) x
+  have e2 := abs_heat_sub_sub_sub_le_B hV2 hK3V2 (by positivity : 0 ≤ 2 * δ) x
+  have e3 := abs_heat_sub_sub_sub_le_B hV2 hK3V2 hδ0 x
+  have e4 := abs_heat_sub_sub_le_B hVLV hK2 hδ0 x
+  have e5 := abs_heat_sub_le_B hLV2 hK1a hδ0 x
+  have e6 := abs_heat_sub_le_B hVL2V hK1b hδ0 x
   -- the expansion of `W = heat δ V` everywhere
   set W : Space n → ℝ := fun z => heat δ V z
   set E2 : Space n → ℝ := fun z => W z ^ 2 - (V z ^ 2 + δ * (V z * L V z) +
@@ -2335,7 +2371,7 @@ private lemma abs_sTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bo
     set A := V z + δ / 2 * L V z + δ ^ 2 / 8 * L (L V) z
     set R := W z - A
     have hR : |R| ≤ k * δ ^ 3 := by
-      have := hV.abs_heat_sub_sub_sub_le (b := sb n) hK3V hδ0 z
+      have := abs_heat_sub_sub_sub_le_B hV hK3V hδ0 z
       simp only [R, A, W]
       calc _ = |heat δ V z - V z - δ / 2 * L V z - δ ^ 2 / 8 * L (L V) z| := by ring_nf
         _ ≤ K3V / 8 * δ ^ 3 := this
@@ -2451,7 +2487,6 @@ private lemma abs_sTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bo
   rw [abs_le]
   constructor <;> linarith
 
-
 /-! ### The quadratic correction in coordinates -/
 
 /-- Directional derivatives of a `C²` function commute. -/
@@ -2490,13 +2525,12 @@ private lemma lapB_dir {V : Space n → ℝ} (hV : BddSmooth V) (i : Fin n) (x :
   rw [dir_comm hV2 (sb n i) (sb n j)]
   exact (congrFun (dir_comm (hd j) (sb n j) (sb n i)) x).symm
 
-
 /-- **Product-rule identity**: `nPre V = ((ΔV)² - H(V) : H(V)) / 2`. -/
 private lemma nPre_eq {V : Space n → ℝ} (hV : BddSmooth V) (x : Space n) :
     nPre V x = (lapB (sb n) V x ^ 2 -
       ∑ i, ∑ j, fderiv ℝ (fun z => fderiv ℝ V z (sb n j)) x (sb n i) ^ 2) / 2 := by
   have hV2 : ContDiff ℝ 2 V := contDiff_infty.1 hV.1 2
-  have hLV2 : ContDiff ℝ 2 (lapB (sb n) V) := contDiff_infty.1 (hV.lap (sb n)).1 2
+  have hLV2 : ContDiff ℝ 2 (lapB (sb n) V) := contDiff_infty.1 (bddSmooth_lapB hV).1 2
   have hd2 : ∀ i, ContDiff ℝ 2 fun z => fderiv ℝ V z (sb n i) := fun i =>
     contDiff_infty.1 (hV.dir (sb n i)).1 2
   have hsq : (fun z => V z ^ 2) = fun z => V z * V z := by ext; ring
@@ -2529,17 +2563,8 @@ private lemma nPre_eq {V : Space n → ℝ} (hV : BddSmooth V) (x : Space n) :
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
-
 private lemma sb_apply (i : Fin n) : sb n i = EuclideanSpace.single i 1 := by
   simp [sb]
-
-/-- Mathlib's Laplacian agrees with the coordinate Laplacian. -/
-private lemma laplacian_eq_lapB {f : Space n → ℝ} (hf : ContDiff ℝ 2 f) (x : Space n) :
-    Δ f x = lapB (sb n) f x := by
-  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f (sb n), lapB_eq_sum hf]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [iteratedFDeriv_two_apply]
-  rfl
 
 private lemma bilinearIteratedFDerivTwo_single {f : Space n → ℝ} (hf : ContDiff ℝ 2 f) (x : Space n)
     (i j : Fin n) :
@@ -2572,7 +2597,6 @@ private lemma nPre_potV {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) (η
     rfl
   simp_rw [hd, mul_pow, ← Finset.mul_sum]
   ring
-
 
 /-! ### Time and space derivatives commute -/
 
@@ -2677,7 +2701,6 @@ private lemma lapB_potU {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) (η
   ext s
   exact (laplacian_eq_lapB (contDiff_infty.1 (hr.slice s).1 2) x).symm
 
-
 /-! ### The anchor integrals: final forms -/
 
 private lemma integral_coeff_one_eq {η : ℝ} {r : Space n → ℝ → ℝ}
@@ -2701,11 +2724,11 @@ private lemma integral_coeff_one_asymp {η : ℝ} {r : Space n → ℝ → ℝ}
     (hcoeff : IsCoefficientHierarchy η r F) (x : Space n) (t : ℝ) :
     ∃ C, ∀ δ, 0 < δ → |(∫ y, F δ 1 x y t) - η⁻¹ * Δ (fun z => r z t) x| ≤ C * δ := by
   have hV := hr.potV η t
-  obtain ⟨K, hK⟩ := ((hV.lap (sb n)).lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB (bddSmooth_lapB hV)).bound
   have hK' : ∀ z, |lapB (sb n) (lapB (sb n) (potV η r t)) z| ≤ K := fun z => by
     rw [← Real.norm_eq_abs]; exact hK z
   refine ⟨K, fun δ hδ => ?_⟩
-  have h := hV.abs_heat_sub_sub_le (b := sb n) hK' (by positivity : 0 ≤ 2 * δ) x
+  have h := abs_heat_sub_sub_le_B hV hK' (by positivity : 0 ≤ 2 * δ) x
   rw [integral_coeff_one hr hcoeff hδ x t, laplacian_eq_lapB (contDiff_infty.1 (hr.slice t).1 2)]
   have hl : η⁻¹ * lapB (sb n) (fun z => r z t) x = -lapB (sb n) (potV η r t) x := by
     rw [lapB_potV hr]; ring
@@ -2724,7 +2747,7 @@ private lemma integral_coeff_two_asymp {η : ℝ} {r : Space n → ℝ → ℝ}
     ∃ C, ∀ δ, 0 < δ → δ ≤ 1 → |(∫ y, F δ 2 x y t) - ((η ^ 2)⁻¹ * quadraticCorrection r x t -
       η⁻¹ * deriv (fun s => Δ (fun z => r z s) x) t)| ≤ C * δ := by
   obtain ⟨CS, hCS⟩ := abs_sTerm_sub_le (η := η) hr t x
-  obtain ⟨K, hK⟩ := (((hr.potU η t).lap (sb n)).lap (sb n)).bound
+  obtain ⟨K, hK⟩ := (bddSmooth_lapB (bddSmooth_lapB (hr.potU η t))).bound
   have hK' : ∀ z, |lapB (sb n) (lapB (sb n) (potU η r t)) z| ≤ K := fun z => by
     rw [← Real.norm_eq_abs]; exact hK z
   refine ⟨CS + K, fun δ hδ hδ1 => ?_⟩
@@ -2746,7 +2769,6 @@ private lemma integral_coeff_two_asymp {η : ℝ} {r : Space n → ℝ → ℝ}
         |ptTerm η r δ t x - δ ^ 2 * lapB (sb n) (potU η r t) x| := abs_add_le _ _
     _ ≤ CS * δ ^ 3 + K * δ ^ 3 := add_le_add hS hP
     _ = δ ^ 2 * ((CS + K) * δ) := by ring
-
 
 /-! ### The macroscopic density -/
 
@@ -2836,7 +2858,6 @@ private theorem noisy_expansion {η : ℝ} {r : Space n → ℝ → ℝ}
     rw [Real.norm_eq_abs (p.1 ^ 3), abs_of_nonneg (by positivity : 0 ≤ p.1 ^ 3)]
     exact this
 
-
 private lemma tendsto_of_abs_sub_le {g : ℝ → ℝ} {a C : ℝ} (h : ∀ δ,
     0 < δ → δ ≤ 1 → |g δ - a| ≤ C * δ) :
     Filter.Tendsto g (𝓝[Set.Ioi 0] 0) (𝓝 a) := by
@@ -2889,13 +2910,12 @@ private theorem noiseless_expansion {η : ℝ} {r : Space n → ℝ → ℝ}
     rw [e, ← Real.norm_eq_abs]
     exact h.2
   have hle := le_of_tendsto ((continuous_abs.tendsto _).comp hlim) hbd
-  have e2 : ρzero γ x t - 1 - γ * a - γ ^ 2 * b = ρzero γ x t - noiselessApproximation η γ r x t :=
-      by
+  have e2 : ρzero γ x t - 1 - γ * a - γ ^ 2 * b =
+      ρzero γ x t - noiselessApproximation η γ r x t := by
     unfold noiselessApproximation; simp only [a, b]; ring
   rw [e2] at hle
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (by have := hγ.1; positivity : 0 < γ ^ 3)]
   exact hle
-
 
 /-! ### Second-order expansion of `det (1 + s M)` -/
 
@@ -2962,7 +2982,6 @@ private lemma coeff_two_det_one_add_X_smul {ι : Type*} [Fintype ι] [DecidableE
   norm_num at h2
   rw [c0, c0m, c1, c1m, c2m] at h2
   linarith
-
 
 /-- **Second-order expansion of `det (1 + s M)`.** -/
 private lemma det_one_add_smul_expansion {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -3125,6 +3144,10 @@ displacement map $Y(x) = x + \tfrac{\gamma}{\eta}\nabla_x \bar\rho_g(x)$. All re
 pointwise in $(x, t)$, as $(\gamma, \delta) \to (0^+, 0^+)$ for $\rho_f$ and as $\gamma \to 0^+$ for
 $\rho_0$.
 
+The hypotheses `_hn`, `_hη`, `_hφ`, `_hφeven`, `_hρg`, `_hconv` and `_hmodel` belong to the
+source's setting but are not used: the coefficient equations and the expansion bounds assumed here
+already determine the conclusion.
+
 Source: Aceves-Sanchez P, Degond P, Keaveny EE, Manhart A, Merino-Aceituno S, Peurichard D.
 Large-scale dynamics of self-propelled particles moving through obstacles: model derivation and
 pattern formation. *Bulletin of Mathematical Biology* 82 (2020) 129.
@@ -3183,8 +3206,8 @@ theorem strong_tether_obstacle_density (n : ℕ) (_hn : 0 < n)
   have hc : Continuous fun z => -smoothedDensity φ ρg z t / η :=
     (hr.slice t).continuous.neg.div_const η
   rw [h, maxwellian_convolution hδ hc]
-  have e : (fun z => -smoothedDensity φ ρg z t / η) = fun z => -(η⁻¹) * smoothedDensity φ ρg z t :=
-      by
+  have e : (fun z => -smoothedDensity φ ρg z t / η) =
+      fun z => -(η⁻¹) * smoothedDensity φ ρg z t := by
     ext z; ring
   rw [e]
   unfold mx
