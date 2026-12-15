@@ -69,9 +69,9 @@ $T(1-1/N)$ for every horizon $T$. The comparator may change actions without pena
 
 Source: A. Blum and Y. Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
 *Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.1, pp. 8–9 of the author-hosted chapter,
-states the lower bound against unrestricted action sequences. Its proof singles out a least-weight
-action for zero loss. A single recursively defined stream for all horizons is exhibited here. -/
-theorem exists_switching_comparator (H : Policy X) :
+states the lower bound against unrestricted action sequences. Here one loss stream and one
+zero-cost comparator witness the bound simultaneously for all horizons. -/
+private theorem exists_switching_comparator (H : Policy X) :
     ∃ (l : ℕ → X → Set.Icc (0 : ℝ) 1) (g : ℕ → X), (∀ t x, l t x = 0 ∨ l t x = 1) ∧
       (∀ t, l t (g t) = 0) ∧ ∀ T : ℕ,
         T * (1 - 1 / (Fintype.card X : ℝ)) ≤ expectedLoss
@@ -103,11 +103,14 @@ private theorem regret_one (p : StdSimplex ℝ X) (l : Loss X) (a : X) :
   have z := sum_le_sum (s := univ) fun x _ => point x
   simp_rw [mul_sub] at z; rwa [sum_sub_distrib, ← sum_mul, total, one_mul, single_charge] at z
 
-/-- **Sharp worst-case guarantee against unrestricted comparator paths.**
-For $N>0$ experts, $T(1-1/N)$ is the smallest loss difference that a causal randomized policy
-can guarantee for all length-$T$ streams with losses in $[0,1]$ and all comparator paths.
-Uniform choices attain the upper bound even when the comparator changes action every round.
-A single expert or an empty horizon gives value zero.
+/-- **Minimax regret against freely switching experts.** Let $N>0$ be the number of experts and
+$T$ a nonnegative integer horizon. At each round a causal policy chooses a distribution using
+only the preceding loss vectors. A comparator may choose a different expert each round at no
+switching cost. The policy’s regret is its cumulative expected loss minus the comparator’s
+cumulative loss. The least real number a policy can guarantee as an upper bound on this regret,
+for every loss stream in $[0,1]^N$ and every comparator path over the first $T$ rounds, is
+$T(1-1/N)$. Some policy attains this guarantee, and no policy guarantees a smaller number.
+The value is zero when $N=1$ or $T=0$.
 
 Source: A. Blum and Y. Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
 *Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.1, pp. 8–9 of the author-hosted chapter,
@@ -131,14 +134,15 @@ theorem least_switching_guarantee (X : Type*) [Fintype X] [Nonempty X] (T : ℕ)
     exact (hb T).trans (by simpa [hz] using bound)
 
 /-- **Uniform play is the only one-round minimax distribution against a switching comparator.**
-On a finite nonempty action set, a distribution guarantees regret at most $1-1/N$ against
-every loss vector in $[0,1]^N$ and every comparator action exactly when all $N$ weights are
-$1/N$. The necessity already follows from binary vectors with a single zero entry.
+For a distribution $p$ on a finite set of $N>0$ experts, the one-round excess of expected
+loss over the loss of comparator action $a$ is $\sum_i p_i\ell_i-\ell_a$. This excess is at
+most $1-1/N$ for every loss vector $\ell\in[0,1]^N$ and every action $a$ if and only if
+$p_i=1/N$ for every expert $i$.
 
 Source: A. Blum and Y. Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
 *Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.1, pp. 8–9 of the author-hosted chapter,
-uses a zero loss on a minimum-probability action. The single-round equivalence and uniqueness
-of the minimax distribution are proved here. -/
+states the lower bound against unrestricted comparator paths. The one-round equivalence and
+uniqueness of the minimax distribution are proved here. -/
 theorem one_round_guarantee_iff (p : StdSimplex ℝ X) :
     (∀ (l : X → Set.Icc (0 : ℝ) 1) (a : X), (∑ x, p.weights x * (l x : ℝ)) - l a ≤
       1 - 1 / (Fintype.card X : ℝ)) ↔ ∀ a, p.weights a = 1 / Fintype.card X := by

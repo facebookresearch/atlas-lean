@@ -39,7 +39,9 @@ example : ¬ (∀ (l : Bool → Set.Icc (0 : ℝ) 1) (a : Bool),
   have bad := (one_round_guarantee_iff (StdSimplex.single true)).mp h false
   norm_num [StdSimplex.single] at bad
 
--- The lower bound includes a one-expert policy and does not assert positive regret there.
-example (H : Policy Unit) : ∃ (l : ℕ → Unit → Set.Icc (0 : ℝ) 1), ∀ t, l t () = 0 := by
-  obtain ⟨l, g, _, h, _⟩ := exists_switching_comparator H
-  exact ⟨l, fun t => by simpa using h t⟩
+-- For one expert, the exact minimax gap is zero at every horizon.
+example (T : ℕ) :
+    IsLeast {r : ℝ | ∃ H : Policy Unit, ∀ (l : ℕ → Unit → Set.Icc (0 : ℝ) 1) (g : Fin T → Unit),
+      expectedLoss (fun (t : Fin T) x => (decision H l t.val).weights x)
+        (fun t x => (l t.val x : ℝ)) - (∑ t : Fin T, (l t.val (g t) : ℝ)) ≤ r} 0 := by
+  simpa using least_switching_guarantee Unit T
