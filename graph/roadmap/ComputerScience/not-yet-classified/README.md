@@ -29,6 +29,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Term List Collection](term-list-collection/README.md)
 - [Test Collection](test-collection/README.md)
 - [Transformer Recognizers](transformer-recognizers/README.md)
+- [Tuple Shell Rank](tuple-shell-rank/README.md)
 - [Uniform Ready Task Diamond Test](uniform-ready-task-diamond-test/README.md)
 - [Unsplittable Flow Conversion](unsplittable-flow-conversion/README.md)
 - [Vertical Decomposition Walls](vertical-decomposition-walls/README.md)
@@ -46,3 +47,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Bitwise](xor-two-pow-sub-one.md)
 - [Density Liminf](lower-density-eq-liminf-icc.md)
 - [List scheduling with rounded processing times](list-schedule-ticks-le.md)
+- [Exponential-weights regret under per-round gain variation](gain-regret-of-round-spread.md)
