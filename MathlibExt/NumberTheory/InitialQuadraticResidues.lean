@@ -28,7 +28,7 @@ infinitely many odd primes $p>k$ have every integer from $1$ through $k$ a squar
 Source: W. W. L. Chen, [*Elementary Number Theory*, Chapter 4](https://www.williamchen-mathematics.info/lnentfolder/ent04.pdf#page=7),
  2013, §4.5, p. 31, argument before Theorem 4.14. The source takes $k>0$; positivity is not
 needed for the vacuous initial interval when $k=0$. -/
-public theorem Nat.infinite_prime_initial_squares {k : ℕ} :
+public theorem Nat.infinite_prime_initial_squares {k : ℕ} (_hk : 0 < k) :
     {p : ℕ | p.Prime ∧ Odd p ∧ k < p ∧ ∀ n, 1 ≤ n → n ≤ k → IsSquare (n : ZMod p)}.Infinite := by
   rw [Set.infinite_iff_exists_gt]
   intro N
