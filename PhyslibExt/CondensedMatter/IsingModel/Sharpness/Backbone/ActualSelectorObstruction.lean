@@ -68,7 +68,7 @@ attribute [local instance 100] Classical.decRel
 def shb_singleEdgeGraph (x y : V) : SimpleGraph V :=
   SimpleGraph.fromEdgeSet {s(x, y)}
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [LinearOrder V] in
 lemma shb_singleEdgeGraph_edge_mem {x y : V} (hxy : x ≠ y) :
     s(x, y) ∈ (shb_singleEdgeGraph x y).edgeFinset := by
   rw [SimpleGraph.mem_edgeFinset, shb_singleEdgeGraph,
@@ -76,7 +76,7 @@ lemma shb_singleEdgeGraph_edge_mem {x y : V} (hxy : x ≠ y) :
   exact ⟨Set.mem_singleton _, by
     simpa [Sym2.mem_diagSet, Sym2.mk_isDiag_iff] using hxy⟩
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [LinearOrder V] in
 lemma shb_singleEdgeGraph_edgeFinset {x y : V} (hxy : x ≠ y) :
     (shb_singleEdgeGraph x y).edgeFinset = {s(x, y)} := by
   ext e

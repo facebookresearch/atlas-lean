@@ -101,6 +101,7 @@ variable {D : Type*}
 
 /-! ## A. Suffix events and selector fibers -/
 
+omit [LinearOrder V] in
 @[simp] lemma bondwiseSuffixEvent_nil
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (X : shb_DynamicEdgeExploration D (Sym2 V)) (x : D)

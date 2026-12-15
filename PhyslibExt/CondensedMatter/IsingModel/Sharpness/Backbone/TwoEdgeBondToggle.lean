@@ -99,20 +99,24 @@ def secondCopy (G : SimpleGraph V) (e f : G.edgeFinset) (_hne : e ≠ f) :
     Copy G (twoUnitFlux G e f) :=
   ⟨f, ⟨0, by simp [twoUnitFlux, unitFlux]⟩⟩
 
+omit [LinearOrder V] in
 @[simp] lemma firstCopy_edge
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     (firstCopy G e f hne).1 = e := rfl
 
+omit [LinearOrder V] in
 @[simp] lemma secondCopy_edge
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     (secondCopy G e f hne).1 = f := rfl
 
+omit [LinearOrder V] in
 lemma firstCopy_ne_secondCopy
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     firstCopy G e f hne ≠ secondCopy G e f hne := by
   intro h
   exact hne (congrArg Sigma.fst h)
 
+omit [LinearOrder V] in
 lemma copy_eq_first_or_second
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f)
     (i : Copy G (twoUnitFlux G e f)) :
@@ -290,6 +294,7 @@ lemma activeSegmentFiber_unitFlux
   rw [hset]
   simp
 
+omit [LinearOrder V] in
 lemma scan_after_unitFlux_none
     (d : shb_ExplorationDomain V) (e : d.graph.edgeFinset) :
     scan.firstAdmissible
@@ -508,6 +513,7 @@ lemma secondEndpoints_ne_pairBoundary
   exact hnotSecond hmem
 
 /-! ## D. Pair events that cannot occur -/
+omit [LinearOrder V] in
 @[simp] lemma sources_ofEdgeFun_zero (G : SimpleGraph V) :
     sources G (ofEdgeFun G (0 : G.edgeFinset -> Nat)) = ∅ := by
   ext x
@@ -604,6 +610,7 @@ lemma activeSegmentFiber_twoUnitFlux_false
   exact firstEndpoints_ne_pairBoundary d.graph e f hpath hsource.symm
 
 /-! ## E. Profiles of subsets of copies -/
+omit [LinearOrder V] in
 lemma profileFlux_singleton_apply
     (G : SimpleGraph V) (m : G.edgeFinset -> Nat)
     (i : Copy G m) (g : G.edgeFinset) :
@@ -612,6 +619,7 @@ lemma profileFlux_singleton_apply
   rw [Finset.filter_singleton]
   by_cases hig : i.1 = g <;> simp [hig]
 
+omit [LinearOrder V] in
 lemma profileFlux_pair_apply
     (G : SimpleGraph V) (m : G.edgeFinset -> Nat)
     (i j : Copy G m) (hij : i ≠ j) (g : G.edgeFinset) :
@@ -622,6 +630,7 @@ lemma profileFlux_pair_apply
   by_cases hig : i.1 = g <;> by_cases hjg : j.1 = g <;>
     simp [hig, hjg, hij]
 
+omit [LinearOrder V] in
 @[simp] lemma profileFlux_empty_twoUnitFlux
     (G : SimpleGraph V) (e f : G.edgeFinset) (_hne : e ≠ f) :
     profileFlux G (twoUnitFlux G e f)
@@ -810,6 +819,7 @@ lemma firstEdge_not_mem_delete
     canonicalEdgeSegment_edgeSet]
   simp
 
+omit [LinearOrder V] in
 lemma extendFlux_zero
     (d : shb_ExplorationDomain V) (e : d.graph.edgeFinset) :
     extendFlux (d.graph.deleteEdges_le (canonicalEdgeSegment d.graph e).edgeSet)

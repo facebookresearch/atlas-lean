@@ -178,6 +178,7 @@ noncomputable def program : BondwiseSegmentProgram V where
   rw [BackboneConcreteBondProgram.sources_boolCurrent_oddBit]
   simp
 
+omit [LinearOrder V] in
 lemma scan_firstAdmissible_ne_diagonal
     (d : shb_ExplorationDomain V) (omega : Sym2 V -> Bool) (x : V) :
     scan.firstAdmissible (fun _ e => omega e) ⟨d, []⟩ ≠ some s(x, x) := by
@@ -351,6 +352,7 @@ lemma program_complete_word_shape
           | cons u rest => exact (program_complete_three_cons_false
               d m s t u rest h).elim
 
+omit [LinearOrder V] in
 lemma canonicalEdgeSegment_start_ne_end
     (G : SimpleGraph V) (e : G.edgeFinset) :
     (canonicalEdgeSegment G e).1 ≠ (canonicalEdgeSegment G e).2.1 := by
@@ -527,6 +529,7 @@ def sourceClass (_d : shb_ExplorationDomain V) :
   | [s, t] => {s.1, s.2.1} ∆ {t.1, t.2.1}
   | _ => ∅
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_nil (d : shb_ExplorationDomain V) :
     sourceClass d [] = ∅ := rfl
 
@@ -700,6 +703,7 @@ lemma find?_eq_some_of_unique_true_mem
             exact ih hnodup.2 ha' (fun y hy => hp y (by simp [hy]))
         | true => exact (hxa ((hp x (by simp)).mp hpx)).elim
 
+omit [LinearOrder V] in
 lemma scan_secondAdmissible_twoUnitFlux
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset)
     (hne : e ≠ f) :

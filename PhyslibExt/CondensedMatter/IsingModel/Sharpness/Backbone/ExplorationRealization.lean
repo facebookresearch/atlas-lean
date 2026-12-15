@@ -122,6 +122,7 @@ noncomputable def shb_AmbientSegment.toPath
     H.Path s.1 s.2.1 :=
   ⟨s.2.2.1.transfer H h, s.2.2.2.transfer h⟩
 
+omit [LinearOrder V] in
 @[simp] lemma shb_AmbientSegment.toPath_edges
     (H : SimpleGraph V) (s : shb_AmbientSegment V) (h : s.Supported H) :
     (s.toPath H h).1.edges = s.2.2.1.edges := by
@@ -134,6 +135,7 @@ def shb_explorationAdvance (H : SimpleGraph V) (s : shb_AmbientSegment V) :
     SimpleGraph V :=
   H.deleteEdges s.edgeSet
 
+omit [LinearOrder V] in
 lemma shb_explorationAdvance_mono {H K : SimpleGraph V} (hHK : H ≤ K)
     (s : shb_AmbientSegment V) :
     shb_explorationAdvance H s ≤ shb_explorationAdvance K s := by
@@ -200,6 +202,7 @@ def compatible (s t : shb_AmbientSegment V) : Prop :=
 noncomputable instance (s t : shb_AmbientSegment V) :
     Decidable (compatible s t) := Classical.propDecidable _
 
+omit [LinearOrder V] in
 lemma supported_deleteEdges_of_compatible
     {H : SimpleGraph V} {s t : shb_AmbientSegment V}
     (ht : t.Supported H) (hst : compatible s t) :
@@ -259,6 +262,7 @@ noncomputable def LocalDomainResummation (β : ℝ) (J : Sym2 V → ℝ) : Prop 
       let hd := d.active_supported s hs
       shb_P3DomainResummation d.graph k.graph hdk.1 β J (s.toPath d.graph hd)
 
+omit [LinearOrder V] in
 lemma toPath_mapLe
     {H K : SimpleGraph V} (hHK : H ≤ K) (s : shb_AmbientSegment V)
     (hH : s.Supported H) (hK : s.Supported K) :

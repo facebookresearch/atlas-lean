@@ -97,6 +97,7 @@ noncomputable def extendFlux (_hHG : H ≤ G)
     (r : H.edgeFinset -> Nat) : G.edgeFinset -> Nat := fun e =>
   if he : e.1 ∈ H.edgeFinset then r ⟨e.1, he⟩ else 0
 
+omit [LinearOrder V] in
 lemma extendFlux_injective (hHG : H ≤ G) :
     Function.Injective (extendFlux hHG) := by
   intro r t hrt
@@ -105,6 +106,7 @@ lemma extendFlux_injective (hHG : H ≤ G) :
   have heq := congrFun hrt (⟨e.1, heG⟩ : G.edgeFinset)
   simpa [extendFlux, e.2] using heq
 
+omit [LinearOrder V] in
 lemma ofEdgeFun_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
     ofEdgeFun G (extendFlux hHG r) = ofEdgeFun H r := by
   funext e
@@ -236,6 +238,7 @@ lemma tsum_liftedVacuum_eq_currentSum
 
 /-! ## C. Both sides as pair fiber masses -/
 
+omit [LinearOrder V] in
 /-- For decidable predicates `Q` and `R`, if every current in the fiber `Q` has sources `A`, the raw
 pair fiber mass of `Q` and `R` equals the raw source pair fiber mass with sources `A`. -/
 private lemma rawPairFiberMass_eq_rawSourcePairFiberMass_of_sources
