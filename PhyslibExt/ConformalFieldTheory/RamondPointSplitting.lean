@@ -118,7 +118,7 @@ private lemma sqrt_sum_ne_zero {z w : ℂ} (hz : z ≠ 0) :
 private lemma slitPlane_ne_zero {z : ℂ} (hz : z ∈ Complex.slitPlane) : z ≠ 0 := by
   intro h
   subst z
-  simpa using hz
+  simp at hz
 
 /-- Exchanging the two fermion insertions changes the sign of the prescribed kernel. -/
 theorem ramondContraction_skew (z w : ℂ) :
@@ -136,9 +136,11 @@ private lemma subtraction_identity (s t : ℂ) (hs : s ≠ 0) (ht : t ≠ 0)
 
 /-- The actual kernel subtraction has a regular expression, including at coincidence.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory* (§6.2, (6.9)–(6.10))]
-[ginsparg1988appliedcft]. At coincidence the totalized raw kernels and this expression
-all vanish; the punctured stress limit below is still proved from the actual derivative. -/
+At coincidence the totalized raw kernels and this expression all vanish; the punctured
+stress limit below is still proved from the actual derivative.
+
+Source: [P. Ginsparg, *Applied Conformal Field Theory*
+(§6.2, (6.9)–(6.10))][ginsparg1988appliedcft]. -/
 theorem subtractedContraction_eq_regular {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
     subtractedContraction z w = regularContraction z w := by
   by_cases hzw : z = w
@@ -158,7 +160,7 @@ private lemma hasDerivAt_sqrt_half {w : ℂ} (hw : w ∈ Complex.slitPlane) :
   simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
 
 /-- The regular expression's actual right derivative on the specified branch domain. -/
-theorem hasDerivAt_regularContraction {z w : ℂ} (hz : z ≠ 0)
+lemma hasDerivAt_regularContraction {z w : ℂ} (hz : z ≠ 0)
     (hw : w ∈ Complex.slitPlane) :
     HasDerivAt (regularContraction z) (regularDerivative z w) w := by
   have hs := sqrt_ne_zero hz
@@ -168,8 +170,10 @@ theorem hasDerivAt_regularContraction {z w : ℂ} (hz : z ≠ 0)
   have hnum := (hasDerivAt_const w (Complex.sqrt z)).sub hroot
   have hden := (hroot.const_mul (2 * Complex.sqrt z)).mul
     ((hasDerivAt_const w (Complex.sqrt z)).add hroot)
-  have h := hnum.div hden (by exact mul_ne_zero (mul_ne_zero (mul_ne_zero
-    (by norm_num) hs) ht) hsum)
+  have hnonzero : 2 * Complex.sqrt z * Complex.sqrt w *
+      (Complex.sqrt z + Complex.sqrt w) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hs) ht) hsum
+  have h := hnum.div hden hnonzero
   change HasDerivAt (regularContraction z) _ w at h
   refine h.congr_deriv ?_
   dsimp [regularDerivative]
@@ -178,9 +182,9 @@ theorem hasDerivAt_regularContraction {z w : ℂ} (hz : z ≠ 0)
 
 /-- Differentiating the actual normal-order subtraction gives the regular derivative.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory* (§6.2, (6.9)–(6.10))]
-[ginsparg1988appliedcft]. -/
-theorem hasDerivAt_subtractedContraction {z w : ℂ} (hz : z ≠ 0)
+Source: [P. Ginsparg, *Applied Conformal Field Theory*
+(§6.2, (6.9)–(6.10))][ginsparg1988appliedcft]. -/
+lemma hasDerivAt_subtractedContraction {z w : ℂ} (hz : z ≠ 0)
     (hw : w ∈ Complex.slitPlane) :
     HasDerivAt (subtractedContraction z) (regularDerivative z w) w := by
   have heq : subtractedContraction z =ᶠ[𝓝 w] regularContraction z := by
@@ -189,7 +193,7 @@ theorem hasDerivAt_subtractedContraction {z w : ℂ} (hz : z ≠ 0)
   exact (hasDerivAt_regularContraction hz hw).congr_of_eventuallyEq heq
 
 /-- The `deriv` in the stress definition is the derivative just proved, with no assigned value. -/
-theorem deriv_subtractedContraction {z w : ℂ} (hz : z ≠ 0)
+lemma deriv_subtractedContraction {z w : ℂ} (hz : z ≠ 0)
     (hw : w ∈ Complex.slitPlane) :
     deriv (subtractedContraction z) w = regularDerivative z w :=
   (hasDerivAt_subtractedContraction hz hw).deriv
@@ -197,7 +201,7 @@ theorem deriv_subtractedContraction {z w : ℂ} (hz : z ≠ 0)
 /-! ## C. The stress point-splitting limit -/
 
 /-- The regular kernel derivative at coincidence is the negative fermion shift. -/
-theorem regularDerivative_self {z : ℂ} (hz : z ≠ 0) :
+lemma regularDerivative_self {z : ℂ} (hz : z ≠ 0) :
     regularDerivative z z = (-1 / 8 : ℂ) / z ^ 2 := by
   have hs := sqrt_ne_zero hz
   have hval : regularDerivative z z = (-1 / 8 : ℂ) / Complex.sqrt z ^ 4 := by
@@ -210,7 +214,10 @@ theorem regularDerivative_self {z : ℂ} (hz : z ≠ 0) :
       _ = z ^ 2 := by rw [sqrt_square]
   rw [hval, hfour]
 
-/-- The actual derivative gives the Ramond stress value at coincidence. -/
+/-- The actual derivative gives the Ramond stress value at coincidence.
+
+Source: [P. Ginsparg, *Applied Conformal Field Theory*
+(§6.2, (6.10), p. 75)][ginsparg1988appliedcft]. -/
 theorem splitStress_self {z : ℂ} (hz : z ∈ Complex.slitPlane) :
     splitStress z z = (1 / 16 : ℂ) / z ^ 2 := by
   rw [splitStress, deriv_subtractedContraction (slitPlane_ne_zero hz) hz,
@@ -231,15 +238,20 @@ private lemma continuousAt_regularDerivative {z : ℂ} (hz : z ∈ Complex.slitP
       (Complex.sqrt z + Complex.sqrt w) ^ 2) z :=
     ((continuousAt_const.mul continuousAt_const).mul (hroot.pow 3)).mul
       ((continuousAt_const.add hroot).pow 2)
-  have h := hnum.neg.div hden (by exact mul_ne_zero
-    (mul_ne_zero (mul_ne_zero (by norm_num) hs) (pow_ne_zero 3 hs)) (pow_ne_zero 2 hsum))
+  have hnonzero : 4 * Complex.sqrt z * Complex.sqrt z ^ 3 *
+      (Complex.sqrt z + Complex.sqrt z) ^ 2 ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hs) (pow_ne_zero 3 hs))
+      (pow_ne_zero 2 hsum)
+  have h := hnum.neg.div hden hnonzero
   change ContinuousAt (regularDerivative z) z at h
   exact h
 
 /-- The actual point-split stress tends to the Ramond value on complex neighborhoods. -/
-theorem ramondStress_limit {z : ℂ} (hz : z ∈ Complex.slitPlane) :
+lemma ramondStress_limit {z : ℂ} (hz : z ∈ Complex.slitPlane) :
     Tendsto (splitStress z) (𝓝 z) (𝓝 ((1 / 16 : ℂ) / z ^ 2)) := by
-  have h := (continuousAt_const.mul (continuousAt_regularDerivative hz)).tendsto
+  have hc : ContinuousAt (fun w : ℂ => (-1 / 2 : ℂ) * regularDerivative z w) z :=
+    continuousAt_const.mul (continuousAt_regularDerivative hz)
+  have h := hc.tendsto
   change Tendsto (fun w => (-1 / 2 : ℂ) * regularDerivative z w) (𝓝 z)
     (𝓝 ((-1 / 2 : ℂ) * regularDerivative z z)) at h
   have hval : (-1 / 2 : ℂ) * regularDerivative z z = (1 / 16 : ℂ) / z ^ 2 := by
@@ -249,13 +261,15 @@ theorem ramondStress_limit {z : ℂ} (hz : z ∈ Complex.slitPlane) :
   have heq : splitStress z =ᶠ[𝓝 z] fun w => (-1 / 2 : ℂ) * regularDerivative z w := by
     filter_upwards [Complex.isOpen_slitPlane.mem_nhds hz] with w hw
     rw [splitStress, deriv_subtractedContraction (slitPlane_ne_zero hz) hw]
-  exact h.congr' heq
+  exact h.congr' heq.symm
 
 /-- The punctured point-splitting limit gives the chiral Ramond stress `1/(16z²)`.
 
-Source: [P. Ginsparg, *Applied Conformal Field Theory* (§6.2, (6.10), p. 75)]
-[ginsparg1988appliedcft]. The result concerns the prescribed kernel; a full twist-field
-representation is not an assumption or a conclusion of this theorem. -/
+The result concerns the prescribed kernel; a full twist-field representation is a separate
+construction.
+
+Source: [P. Ginsparg, *Applied Conformal Field Theory*
+(§6.2, (6.10), p. 75)][ginsparg1988appliedcft]. -/
 theorem ramondStress_punctured_limit {z : ℂ} (hz : z ∈ Complex.slitPlane) :
     Tendsto (splitStress z) (𝓝[≠] z) (𝓝 ((1 / 16 : ℂ) / z ^ 2)) :=
   (ramondStress_limit hz).mono_left inf_le_left

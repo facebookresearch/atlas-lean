@@ -21,7 +21,10 @@ private lemma sqrt_four : Complex.sqrt (4 : ℂ) = 2 := by
   have h : (0 : ℂ) ≤ 4 := RCLike.nonneg_iff_exists_ofReal.mpr
     ⟨(4 : ℝ), by norm_num, by norm_num⟩
   rw [Complex.sqrt_of_nonneg h]
-  norm_num
+  have hr : Real.sqrt (4 : ℝ) = 2 := by
+    have hsq : (4 : ℝ) = 2 ^ 2 := by norm_num
+    rw [hsq, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  norm_num [hr]
 
 -- A separated pair checks both the prescribed Ramond kernel and its plane subtraction.
 example : ramondContraction 1 4 = (-5 / 12 : ℂ) := by
