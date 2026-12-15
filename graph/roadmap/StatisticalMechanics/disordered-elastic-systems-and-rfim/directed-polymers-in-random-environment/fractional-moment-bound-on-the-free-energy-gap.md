@@ -5,10 +5,10 @@ A fractional moment of the normalized partition function bounds the gap between 
 Let $d \ge 1$, let $(\omega(i, x))_{i \ge 1,\, x \in \mathbb{Z}^d}$ be an i.i.d. environment with $\lambda(\beta) = \log \mathbb{E}[e^{\beta \omega(1, 0)}] < \infty$, and let
 
 $$
-W_N(\beta) = \mathrm{E}_0\Bigl[\exp\Bigl(\sum_{i=1}^{N} \bigl[\beta \omega(i, S_i) - \lambda(\beta)\bigr]\Bigr)\Bigr]
+W_N(\beta) = E_0\Bigl[\exp\Bigl(\sum_{i=1}^{N} \bigl[\beta \omega(i, S_i) - \lambda(\beta)\bigr]\Bigr)\Bigr]
 $$
 
-be the normalized partition function, where $\mathrm{E}_0$ averages over the simple random walk $S$ of length $N$ and $\mathbb{E}$ below averages over the environment. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy, so that $\lim_N N^{-1} \log W_N(\beta) = -\Delta(\beta)$ almost surely.
+be the normalized partition function, where $E_0$ averages over the simple random walk $S$ of length $N$ and $\mathbb{E}$ below averages over the environment. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy, so that $\lim_N N^{-1} \log W_N(\beta) = -\Delta(\beta)$ almost surely.
 
 **Proposition (fractional moment bound).** For every $\theta \in (0, 1)$,
 
@@ -29,7 +29,7 @@ In the sources the bound is used with two further steps: the partition function 
 
 ## Proof depends on
 
-- [Quenched free energy of directed polymers and annealed bound](quenched-free-energy-and-superadditivity.md): the quenched free energy as the limit of $N^{-1}\,\mathbb{E}[\log W_N]$
+- [Quenched free energy of directed polymers and annealed bound](quenched-free-energy-and-superadditivity.md): the quenched free energy as the limit of $N^{-1}\,\mathbb{E}[\log Z_N]$, so that $N^{-1}\,\mathbb{E}[\log W_N] \to -\Delta(\beta)$
 
 ## Sources
 

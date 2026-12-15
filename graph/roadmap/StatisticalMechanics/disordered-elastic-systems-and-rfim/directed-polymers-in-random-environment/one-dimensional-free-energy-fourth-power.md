@@ -18,7 +18,7 @@ $$
 
 so $\Delta(\beta) \asymp \beta^4$ as $\beta \downarrow 0$.
 
-Since the gap is non-decreasing in $\beta$, a strictly positive value at small $\beta$ gives one at every $\beta > 0$, so $\bar\beta_c(1) = 0$; and because a positive gap forces the normalized partition function to vanish, $\beta_c(1) = 0$ as well. The source records that $\bar\beta_c(1) = 0$ was first proved by Comets and Vargas, and sharpens it to the rate above.
+Since the gap is non-decreasing in $\beta$, a strictly positive value at small $\beta$ gives one at every $\beta > 0$ at which $\lambda(\beta)$ is finite, so $\bar\beta_c(1) = 0$; and because a positive gap forces the normalized partition function to vanish, $\beta_c(1) = 0$ as well. The source records that $\bar\beta_c(1) = 0$ was first proved by Comets and Vargas, and sharpens it to the rate above.
 
 The lower bound on $\Delta$ is a fractional moment estimate in which the single-scale criterion is replaced by a coarse-graining over corridors: the trajectory is classified by the intervals of width $\sqrt{n}$ it occupies at the times $n, 2n, \dots$, and the partition function is split along that classification. The scale is $n \asymp \beta^{-4}$, and the exponent may then be fixed at $\theta = 1/2$ rather than pushed towards one, which is what removes a logarithmic factor the cruder argument carries.
 
