@@ -19,6 +19,11 @@ fibre functor, its exactness and the structure of monomorphisms and connected ob
 axioms, the equivalence for a Galois category, and the comparison of the arithmetic fundamental
 group with the automorphism group of the fibre functor with values in finite sets.
 
+For [Finite étale coverings are étale-locally split](finite-etale-coverings-are-etale-locally-split.md):
+a finite étale morphism is finite, flat and locally of finite presentation, hence finite locally
+free (Lemma 29.49.2, Tag 02KB), so that the number of pieces is the degree of $f$, a locally
+constant function on the target.
+
 - [Finite limits of finite étale coverings](finite-limits-of-finite-etale-coverings.md)
 - [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md)
 - [Finite étale coverings are étale-locally split](finite-etale-coverings-are-etale-locally-split.md)
@@ -42,7 +47,7 @@ group with the automorphism group of the fibre functor with values in finite set
   `a04446e57ec1fbc252a871afcec7752fb2807b14` of <https://github.com/stacks/stacks-project>:
   Section 58.3 (Tag 0BMQ), Galois categories, with Definition 58.3.6 (Tag 0BMY) and Proposition
   58.3.10 (Tag 0BN4); Section 58.5 (Tag 0BL6), with Lemma 58.5.2 (Tag 0BN9) and Lemma 58.5.5 (Tag
-  0BNB); Definition 58.6.1 (Tag 0BNC) and Theorem 58.6.2 (Tag 0BND).
+  0BNB); Definition 58.6.1 (Tag 0BNC) and Theorem 58.6.2 (Tag 0BND); Lemma 29.49.2 (Tag 02KB).
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in Mathematics
   224, Springer, 1971; read in the annotated edition of the Société Mathématique de France
   (Documents Mathématiques 3, 2003), arXiv:math/0206203v2, whose page numbers are given: Exposé V,
