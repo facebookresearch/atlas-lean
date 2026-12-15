@@ -65,18 +65,15 @@ private lemma exists_integrable_local_lower_bounds {A : Set ℝ} (hA : volume A 
     ENNReal.toReal_natCast, ENNReal.toReal_one] at H
   linarith
 
-/-- **Null sets admit infinite slopes of strictly increasing, locally absolutely continuous maps.**
+/-- **Null sets admit strictly increasing locally absolutely continuous witnesses, and conversely.**
 For a subset $A$ of the real line, its Lebesgue outer measure is zero if and only if some
 strictly increasing real function $F$, absolutely continuous on every compact interval, has
 $(F(y)-F(x))/(y-x)\to+\infty$ as $y\to x$, $y\ne x$, for every $x\in A$. The assertion is
 about all points of $A$ and does not specify the slopes at points outside $A$.
 
-Source: the construction on the unit interval is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §14.6, Exercise 14.13, p. 139,
-https://bass.math.uconn.edu/. The hint on p. 440 uses small open covers and primitives of
-indicators. The proof here uses weighted indicators, allows arbitrary null sets on the line,
-and adds a constant density for strict increase. The converse follows from almost-everywhere
-differentiability of monotone functions. -/
+Source: proved here, using weighted indicators and a constant density for strict increase; the
+converse follows from almost-everywhere differentiability of monotone functions. See also R. F.
+Bass, *Real Analysis for Graduate Students*, v5.0, §14.6, Exercise 14.13, p. 139, hint p. 440. -/
 theorem volume_eq_zero_iff_exists_strictMono_infinite_slope (A : Set ℝ) :
     volume A = 0 ↔ ∃ F : ℝ → ℝ, StrictMono F ∧ (∀ a b, AbsolutelyContinuousOnInterval F a b) ∧
       ∀ x ∈ A, Tendsto (slope F x) (𝓝[≠] x) atTop := by

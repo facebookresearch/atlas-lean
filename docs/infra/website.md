@@ -212,7 +212,10 @@ That page loads `javascripts/pages-packing.js` (`scripts/website/pages_packing.j
 which fetches the page's gzip member, checks it, inflates it and opens it in
 place. The map's and the explorer's data, the catalog
 `dependencies/index.json` and `publication.json` are stored as `.gz` files too
-(`publication.json` is published at `publication.json.gz`). `tasks.json`, the
+(`publication.json` is published at `publication.json.gz`). `tasks.json` and
+`graph-tasks.json` (published copies of the task lists, which are committed as
+the work snapshot under `work/`; see
+[Published copies](../contributing/picking-work.md#published-copies)), the
 map's `index.json` and every other file are published as built.
 `scripts/website/pack_pages_site.py` describes the format.
 
