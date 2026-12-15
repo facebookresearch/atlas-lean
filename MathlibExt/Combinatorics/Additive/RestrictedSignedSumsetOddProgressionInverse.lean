@@ -261,8 +261,7 @@ private theorem card_ge_of_list {S : Finset ℤ} {L : List ℤ} (hL : L.Nodup)
   have := Finset.card_le_card (show L.toFinset ⊆ S from fun x hx => hm x (List.mem_toFinset.mp hx))
   rwa [List.toFinset_card_of_nodup hL] at this
 
-/-- The elements of the `(n+1)`-fold sumset of `apT a c e (n+1)` below the threshold
-`apF n - apS n`, which is the least element of the copy shifted by the next term. -/
+/-- Seven pairwise distinct elements of `S` give `7 ≤ S.card`. -/
 private theorem seven_le {S : Finset ℤ} {x0 x1 x2 x3 x4 x5 x6 : ℤ} (h0 : x0 ∈ S) (h1 : x1 ∈ S)
     (h2 : x2 ∈ S) (h3 : x3 ∈ S) (h4 : x4 ∈ S) (h5 : x5 ∈ S) (h6 : x6 ∈ S)
     (hd : [x0, x1, x2, x3, x4, x5, x6].Nodup) : 7 ≤ S.card := by
@@ -270,6 +269,8 @@ private theorem seven_le {S : Finset ℤ} {x0 x1 x2 x3 x4 x5 x6 : ℤ} (h0 : x0 
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
 
+/-- The elements of the `(n+1)`-fold sumset of `apT a c e (n+1)` below the threshold
+`apF n - apS n`, which is the least element of the copy shifted by the next term. -/
 private def lowPart (a c e : ℤ) (n : ℕ) : Finset ℤ :=
   (restrictedSignedSumset (n + 1) (apT a c e (n + 1))).filter
     (fun y => y < apF c e n - apS c e n)
@@ -720,38 +721,17 @@ variable {k : ℕ} {a : Fin k → ℤ}
 
 /-! ### Supports and memberships -/
 
-private theorem mem_rss_of_support' {h : ℕ} {A B N : Finset ℤ} (hBA : B ⊆ A) (hB : B.card = h)
-    (hNB : N ⊆ B) : (∑ x ∈ B, x) - 2 * ∑ x ∈ N, x ∈ restrictedSignedSumset h A := by
-  unfold restrictedSignedSumset
-  exact Finset.mem_image.mpr ⟨⟨B, N⟩, Finset.mem_sigma.mpr
-    ⟨Finset.mem_powersetCard.mpr ⟨hBA, hB⟩, Finset.mem_powerset.mpr hNB⟩, rfl⟩
-
-private theorem support_of_mem_rss' {h : ℕ} {A : Finset ℤ} {x : ℤ}
-    (hx : x ∈ restrictedSignedSumset h A) :
-    ∃ B ⊆ A, B.card = h ∧ ∃ N ⊆ B, (∑ y ∈ B, y) - 2 * ∑ y ∈ N, y = x := by
-  unfold restrictedSignedSumset at hx
-  obtain ⟨⟨B, N⟩, hp, rfl⟩ := Finset.mem_image.mp hx
-  obtain ⟨hB, hN⟩ := Finset.mem_sigma.mp hp
-  exact ⟨B, (Finset.mem_powersetCard.mp hB).1, (Finset.mem_powersetCard.mp hB).2, N,
-    Finset.mem_powerset.mp hN, rfl⟩
-
 private theorem support_of_mem_rs {h : ℕ} {A : Finset ℤ} {x : ℤ}
     (hx : x ∈ restrictedSumset h A) : ∃ B ⊆ A, B.card = h ∧ ∑ y ∈ B, y = x := by
   unfold restrictedSumset at hx
   obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hx
   exact ⟨B, (Finset.mem_powersetCard.mp hB).1, (Finset.mem_powersetCard.mp hB).2, rfl⟩
 
-private theorem rss_mono' {h : ℕ} {A A' : Finset ℤ} (hA : A ⊆ A') :
-    restrictedSignedSumset h A ⊆ restrictedSignedSumset h A' := by
-  intro x hx
-  obtain ⟨B, hBA, hB, N, hNB, rfl⟩ := support_of_mem_rss' hx
-  exact mem_rss_of_support' (hBA.trans hA) hB hNB
-
 private theorem rs_subset_rss {h : ℕ} {A : Finset ℤ} :
     restrictedSumset h A ⊆ restrictedSignedSumset h A := by
   intro x hx
   obtain ⟨B, hBA, hB, rfl⟩ := support_of_mem_rs hx
-  have := mem_rss_of_support' hBA hB (Finset.empty_subset B)
+  have := mem_rss_of_support hBA hB (Finset.empty_subset B)
   simpa using this
 
 private theorem neg_mem_rs_of_mem_rs_neg {h : ℕ} {S : Finset ℤ} {z : ℤ}
@@ -827,7 +807,7 @@ private theorem rss_initial_cases (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (h
     z = ∑ y ∈ initialSegment a (h + 1), y - a ⟨0, by omega⟩ ∨
       z ≤ ∑ y ∈ initialSegment a (h + 1), y - a ⟨1, by omega⟩ := by
   set I := initialSegment a (h + 1) with hI
-  obtain ⟨B, hBI, hB, N, hNB, rfl⟩ := support_of_mem_rss' hz
+  obtain ⟨B, hBI, hB, N, hNB, rfl⟩ := support_of_mem_rss hz
   have hIcard : I.card = h + 1 := card_initialSegment' ha hk
   have hsd : (I \ B).card = 1 := by
     rw [Finset.card_sdiff_of_subset hBI, hIcard, hB]; simp
@@ -935,10 +915,10 @@ private theorem union_subset_rss (k h : ℕ) (a : Fin k → ℤ) :
   refine Finset.union_subset (Finset.union_subset ?_ ?_) ?_
   · intro z hz
     have hz' := neg_mem_rs_of_mem_rs_neg hz
-    have := signed_neg (rss_mono' (tail_subset k a) (rs_subset_rss hz'))
+    have := signed_neg (rss_mono (tail_subset k a) (rs_subset_rss hz'))
     simpa using this
-  · exact rss_mono' (initial_subset k a _)
-  · exact rs_subset_rss.trans (rss_mono' (tail_subset k a))
+  · exact rss_mono (initial_subset k a _)
+  · exact rs_subset_rss.trans (rss_mono (tail_subset k a))
 
 /-- The chain of inequalities in the paper's proof of Theorem 5. If
 `|h^∧_± A_{h+1}| ≥ (h+1)^2` and `|h^∧_± A| = 2hk - h^2 + 1`, then `h^∧_± A` is the union and
@@ -1067,7 +1047,7 @@ private theorem gap_eq_of_union (ha : StrictMono a) (hpos : ∀ i, 0 < a i) (hh 
   have hBsub : B ⊆ orderedFinset a := by
     refine Finset.insert_subset (mem_orderedFinset'.mpr ⟨_, rfl⟩) ?_
     exact (Finset.erase_subset _ _).trans ((Finset.erase_subset _ _).trans (initial_subset k a _))
-  have hxmem := mem_rss_of_support' hBsub hBcard (Finset.empty_subset B)
+  have hxmem := mem_rss_of_support hBsub hBcard (Finset.empty_subset B)
   have hsum : ∑ y ∈ B, y = ∑ y ∈ I, y - a ⟨1, by omega⟩ - a ⟨h, by omega⟩ +
       a ⟨h + 1, by omega⟩ := by
     simp only [hBdef, Finset.sum_insert hh1, Finset.sum_erase_eq_sub hhI,
