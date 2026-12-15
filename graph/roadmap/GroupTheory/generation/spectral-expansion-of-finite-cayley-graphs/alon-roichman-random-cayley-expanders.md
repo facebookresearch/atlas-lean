@@ -24,10 +24,10 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 ## Expansion
 
 - Prove that the statement's model, independent uniform generators and the symmetric Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges (used without proof in Alon and Roichman, 1994, Section 3).
-- Prove the statement for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$ (not covered in Alon and Roichman, 1994, Section 2.1).
+- Prove that the estimates of the proof of Theorem 1 remain valid with the rounded number $k=\lceil c(\delta)\log_2 n\rceil$ of generators in place of $c(\delta)\log_2 n$ (not covered in Alon and Roichman, 1994, Section 2.1).
+- Prove that $c(\delta)$ can be enlarged so that $\mathbb{E}[\lambda(X(G,S))]\le 1-\delta$ also holds for every group of each of the finitely many orders $n\ge 2$ below the threshold beyond which the estimates of the proof of Theorem 1 give it (not covered in Alon and Roichman, 1994, Section 2.1).
 
 ## Sources
 
 - N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, Random Structures Algorithms 5(2) (1994), 271–284, Theorem 1, [DOI: 10.1002/rsa.3240050203](https://doi.org/10.1002/rsa.3240050203).
-- Open author's copy: N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, [exp1.pdf](https://www.tau.ac.il/~nogaa/PDFS/exp1.pdf), Theorem 1 and Section 2.1, Lemma 1 and equations (1)–(5).
 - A. Naor, *On the Banach-space-valued Azuma inequality and small-set isoperimetry of Alon–Roichman graphs*, Combin. Probab. Comput. 21(4) (2012), 623–634, [DOI: 10.1017/s0963548311000757](https://doi.org/10.1017/s0963548311000757).
