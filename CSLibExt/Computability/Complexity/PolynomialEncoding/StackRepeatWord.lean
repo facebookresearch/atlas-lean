@@ -26,10 +26,10 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Copy the word in slot 0 to the head of slot 4, once for every mark in slot 1. -/
+/- Copy the word in slot 0 to the head of slot 4, once for every mark in slot 1. -/
 def repeatWord (l : Fin 5 ↪ K) : Program K Unit := forUnary (l 1) (l 2) (copy (l 0) (l 4) (l 3))
 
-/-- The repeat output is the exact canonical concatenation of the requested copies. -/
+/- The repeat output is the exact canonical concatenation of the requested copies. -/
 theorem repeatWord_run (l : Fin 5 ↪ K) (S : Store K) (word : List Bool) (n : ℕ)
     (hw : S (l 0) = word) (hn : S (l 1) = cnt true n) (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) :
     Works (repeatWord l) (n * (2 * word.length + 3) + n + 2) S

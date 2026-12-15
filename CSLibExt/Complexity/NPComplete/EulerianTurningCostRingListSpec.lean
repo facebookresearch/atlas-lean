@@ -27,7 +27,7 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The numeric edge prefix that belongs to the variable rings. -/
+/- The numeric edge prefix that belongs to the variable rings. -/
 def variableRingRows : List (ℕ × ℕ) := φ.usedVariables.flatMap fun v =>
   (ringEdgeEnumeration (φ.ringSize v)).entries.map (fun e => φ.printedEdge (φ.ringEdge v e))
 
@@ -69,20 +69,20 @@ private theorem ringRows_suffix (pre rest : List φ.UsedVariable)
       Machine.allRingRows (3 * (pre.map φ.ringSize).sum + 3 * φ.ringSize v) (vs.map φ.ringSize) = _
     rw [List.flatMap_cons, φ.printedRingRows_eq, hOff, h']
 
-/-- The actual ring-list machine's specification agrees with the exact numbered ring prefix. -/
+/- The actual ring-list machine's specification agrees with the exact numbered ring prefix. -/
 theorem allRingRows_eq_variableRingRows :
     Machine.allRingRows 0 (φ.usedVariables.map φ.ringSize) = φ.variableRingRows := by
   have h := φ.ringRows_suffix [] φ.usedVariables rfl
   simpa only [List.map_nil, List.sum_nil, Nat.mul_zero, variableRingRows] using h
 
-/-- The part of the canonical edge order following the variable rings. -/
+/- The part of the canonical edge order following the variable rings. -/
 def remainderEdgeRows : List (ℕ × ℕ) :=
   (((fin φ.length).prod (fin 3)).sum
     (((fin (φ.apexNetwork.schedule.length + 1)).prod (fin φ.apexPorts.length)).sum
       ((fin φ.apexPorts.length).sum (fin (φ.apexPorts.length / 2))))).entries.map
         (fun e => φ.printedEdge (.inr e))
 
-/-- The variable-ring output is the initial block of the complete edge list. -/
+/- The variable-ring output is the initial block of the complete edge list. -/
 theorem edgeRows_eq_ring_append :
     φ.numberedReduction.edgeRows = φ.variableRingRows ++ φ.remainderEdgeRows := by
   rw [φ.numberedReduction_edgeRows_eq_map]

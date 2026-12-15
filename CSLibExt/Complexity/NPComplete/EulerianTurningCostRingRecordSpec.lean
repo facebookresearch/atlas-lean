@@ -28,7 +28,7 @@ open Function Computability MetaMathlibExt.BitstringEncoding MetaMathlibExt.TM2P
 open Cslib.Logic.LegacyPL Cslib.Complexity.PolynomialEncoding.OrderedEnumeration
 open Machine
 
-/-- The framed unary word table uniquely determines the ordered ring sizes. -/
+/- The framed unary word table uniquely determines the ordered ring sizes. -/
 theorem ringCountsWord_injective : Function.Injective ringCountsWord := by
   intro xs ys h
   induction xs generalizing ys with
@@ -57,7 +57,7 @@ theorem ringCountsWord_injective : Function.Injective ringCountsWord := by
         simpa only [cnt, List.length_replicate] using congrArg List.length hxy.symm
       rw [heq, ih htail.symm]
 
-/-- The numeric list produced by the size scan is precisely the ordered list of graph sizes. -/
+/- The numeric list produced by the size scan is precisely the ordered list of graph sizes. -/
 theorem ringSizeValues_prepared_eq (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     ringSizeValues (occurrenceWords (prepareFormula φ)) (occurrenceWords (prepareFormula φ)).dedup =
       (prepareTriangles φ hw).usedVariables.map (prepareTriangles φ hw).ringSize := by
@@ -65,7 +65,7 @@ theorem ringSizeValues_prepared_eq (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3
   rw [← ringSizeTable_eq_counts, ringSizeTable_prepared_eq φ hw]
   simp only [ringCountsWord, List.flatMap_map]
 
-/-- The dense table index is exactly the graph's variable block index. -/
+/- The dense table index is exactly the graph's variable block index. -/
 theorem preparedVariable_numbering_val (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (i : Fin (occurringVars (prepareFormula φ)).length) :
     ((prepareTriangles φ hw).usedVariableEnumeration.numbering (preparedVariable φ hw i)).val =
@@ -89,7 +89,7 @@ theorem preparedVariable_numbering_val (φ : CNF) (hw : ∀ c ∈ φ, c.length �
   rw [Equiv.apply_symm_apply] at ht
   exact congrArg Fin.val ht.symm
 
-/-- An original name's lookup yields the ring size and vertex-base prefix of its graph variable. -/
+/- An original name's lookup yields the ring size and vertex-base prefix of its graph variable. -/
 theorem preparedVariable_record_eq (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (i : Fin (occurringVars (prepareFormula φ)).length) :
     let T := prepareTriangles φ hw

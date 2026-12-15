@@ -22,11 +22,11 @@ order, and the same two alternating pairings. The pairing selects the direction 
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- The next position in a cyclic order, wrapping from the last position to zero. -/
+/- The next position in a cyclic order, wrapping from the last position to zero. -/
 def junctionRingNext {n : ℕ} (i : Fin n) : Fin n :=
   ⟨if i.val + 1 < n then i.val + 1 else 0, by have := i.isLt; split <;> omega⟩
 
-/-- The previous position in a cyclic order, wrapping from zero to the last position. -/
+/- The previous position in a cyclic order, wrapping from zero to the last position. -/
 def junctionRingPrev {n : ℕ} (i : Fin n) : Fin n :=
   ⟨if i.val = 0 then n - 1 else i.val - 1, by have := i.isLt; split <;> omega⟩
 
@@ -46,7 +46,7 @@ theorem junctionRingPrev_next {n : ℕ} (i : Fin n) :
   simp only [junctionRingNext, junctionRingPrev]
   split <;> split <;> omega
 
-/-- A cyclic order with at least two positions has no self-successor. -/
+/- A cyclic order with at least two positions has no self-successor. -/
 theorem junctionRingNext_ne_self {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     junctionRingNext i ≠ i := by
   have hi := i.isLt
@@ -55,15 +55,18 @@ theorem junctionRingNext_ne_self {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
   simp only [junctionRingNext] at hval
   split at hval <;> omega
 
-/-- The parity of a position in the cyclic order. -/
+/- The parity of a position in the cyclic order. -/
 def evenCyclicSlot {n : ℕ} (i : Fin n) : Bool := i.val % 2 == 0
 
-/-- In the unshifted state pair each even position with its successor, and in the shifted
-state pair each odd position with its successor. On an even order these are perfect matchings. -/
+/-- **Alternating matching on an even cyclic order.**
+In the unshifted state pair each even position with its successor, and in the shifted
+state pair each odd position with its successor. On an even order these are perfect matchings.
+
+Source: introduced here. -/
 def alternatingCyclicMate {n : ℕ} (shift : Bool) (i : Fin n) : Fin n :=
   if evenCyclicSlot i = !shift then junctionRingNext i else junctionRingPrev i
 
-/-- The successor flips parity when the order has even size. -/
+/- The successor flips parity when the order has even size. -/
 theorem evenCyclicSlot_next {n : ℕ} (hn : Even n) (i : Fin n) :
     evenCyclicSlot (junctionRingNext i) = !evenCyclicSlot i := by
   have hi := i.isLt
@@ -79,14 +82,17 @@ theorem evenCyclicSlot_next {n : ℕ} (hn : Even n) (i : Fin n) :
   · have he : i.val % 2 ≠ 0 := by omega
     simp [he]
 
-/-- The predecessor also flips parity on an even order. -/
+/- The predecessor also flips parity on an even order. -/
 theorem evenCyclicSlot_prev {n : ℕ} (hn : Even n) (i : Fin n) :
     evenCyclicSlot (junctionRingPrev i) = !evenCyclicSlot i := by
   have h := evenCyclicSlot_next hn (junctionRingPrev i)
   rw [junctionRingNext_prev] at h
   rw [h, Bool.not_not]
 
-/-- On an even cyclic order, following the matching twice returns the original position. -/
+/-- **Following an alternating cyclic mate twice returns the original position.**
+On an even cyclic order, following the matching twice returns the original position.
+
+Source: derived here. -/
 theorem alternatingCyclicMate_involutive {n : ℕ} (hn : Even n) (shift : Bool) :
     Function.Involutive (@alternatingCyclicMate n shift) := by
   intro i
@@ -102,7 +108,7 @@ theorem alternatingCyclicMate_involutive {n : ℕ} (hn : Even n) (shift : Bool) 
       cases shift <;> cases h' : evenCyclicSlot i <;> simp_all
     rw [ite_eq_left (by rw [evenCyclicSlot_prev hn, h]), junctionRingNext_prev]
 
-/-- Neither matching fixes a position of an order of size at least two. -/
+/- Neither matching fixes a position of an order of size at least two. -/
 theorem alternatingCyclicMate_ne_self {n : ℕ} (hn : 2 ≤ n) (shift : Bool) (i : Fin n) :
     alternatingCyclicMate shift i ≠ i := by
   unfold alternatingCyclicMate

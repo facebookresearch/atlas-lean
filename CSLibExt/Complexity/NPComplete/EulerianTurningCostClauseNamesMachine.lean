@@ -31,22 +31,22 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Put the clause frame scanner's four registers at the beginning of its layout. -/
+/- Put the clause frame scanner's four registers at the beginning of its layout. -/
 def nameFrameLayout (l : Fin 7 ↪ K) : Fin 4 ↪ K :=
   ⟨fun i => l ⟨i.val, by have := i.isLt; omega⟩, fun _ _ h =>
     Fin.ext (congrArg (fun k : Fin 7 => k.val) (l.injective h))⟩
 
-/-- The single-literal reader uses the clause payload and three distinct higher work stacks. -/
+/- The single-literal reader uses the clause payload and three distinct higher work stacks. -/
 def nameBodyIndices : Fin 4 ↪ Fin 7 where
   toFun i := if i = 0 then 1 else ⟨3 + i.val, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Compile the scan, restoring the forward orientation of its output in the clause field. -/
+/- Compile the scan, restoring the forward orientation of its output in the clause field. -/
 noncomputable def clauseNameFrames (l : Fin 7 ↪ K) : Program K Unit :=
   bind (mapFrames (nameFrameLayout l) (extractNameFrame (nameBodyIndices.trans l)))
     (fun _ => move (l 3) (l 0))
 
-/-- The pure name-frame emitted from one literal payload. -/
+/- The pure name-frame emitted from one literal payload. -/
 def nameFramePayload (w : List Bool) : List Bool :=
   ((undelimit w).map fun p => delimit p.1).getD []
 
@@ -75,7 +75,7 @@ private theorem frame_member_length_le (rows : List (List Bool)) {w : List Bool}
     · have h' := ih h
       omega
 
-/-- Discarding the signs and the inner pair delimiters does not increase the encoded length. -/
+/- Discarding the signs and the inner pair delimiters does not increase the encoded length. -/
 theorem codeNameList_len (cs : List (ℕ × Bool)) :
     (bitEncode (cs.map Prod.fst)).length ≤ (bitEncode cs).length := by
   induction cs with
@@ -87,7 +87,7 @@ theorem codeNameList_len (cs : List (ℕ × Bool)) :
     simp only [List.length_append, length_delimit, List.length_cons, List.length_nil]
     omega
 
-/-- The machine returns the exact ordered name list with an input-relative step bound. -/
+/- The machine returns the exact ordered name list with an input-relative step bound. -/
 theorem clauseNameFrames_run (l : Fin 7 ↪ K) (S : Store K) (cs : List (ℕ × Bool))
     (h₀ : S (l 0) = bitEncode cs) (hs : ∀ i : Fin 7, i ≠ 0 → S (l i) = []) :
     Works (clauseNameFrames l) (((cs.length + 1) * (7 * (S (l 0)).length + 17)) +

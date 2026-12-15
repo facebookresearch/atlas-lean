@@ -28,7 +28,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The suffix-count phase only writes its result counter. Both source and query are preserved,
+/- The suffix-count phase only writes its result counter. Both source and query are preserved,
 and the bound is in the actual encoded suffix length and number of framed words. -/
 theorem dedupSuffixCount_run (l : Fin 11 ↪ K) (S : Store K) (rows : List (List Bool))
     (q : List Bool) (N : ℕ) (hs : S (l 0) = rows.flatMap delimit) (hN : (S (l 0)).length ≤ N)

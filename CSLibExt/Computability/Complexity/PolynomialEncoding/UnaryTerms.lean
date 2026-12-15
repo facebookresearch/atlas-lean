@@ -27,23 +27,23 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- A read-only count register with a fixed nonnegative coefficient. -/
+/- A read-only count register with a fixed nonnegative coefficient. -/
 abbrev UnaryTerm (dest tmp : K) := {k : K // k ≠ dest ∧ k ≠ tmp} × ℕ
 
-/-- Use repeated count copying to add the weighted terms. -/
+/- Use repeated count copying to add the weighted terms. -/
 noncomputable def addUnaryTerms (dest tmp : K) : List (UnaryTerm dest tmp) → Program K Unit
   | [] => pure ()
   | (src, c) :: ts => bind (scaleAddUnary src.val dest tmp c) (fun _ => addUnaryTerms dest tmp ts)
 
-/-- The exact value contributed to the destination. -/
+/- The exact value contributed to the destination. -/
 def unaryTermSum {dest tmp : K} (S : Store K) (terms : List (UnaryTerm dest tmp)) : ℕ :=
   (terms.map fun p => p.2 * (S p.1.val).length).sum
 
-/-- The number of steps for the sequence, in the source count lengths. -/
+/- The number of steps for the sequence, in the source count lengths. -/
 def unaryTermBound {dest tmp : K} (S : Store K) (terms : List (UnaryTerm dest tmp)) : ℕ :=
   (terms.map fun p => p.2 * (2 * (S p.1.val).length + 2) + 1).sum + 1
 
-/-- The exact affine write leaves all source counts and the temporary unchanged. -/
+/- The exact affine write leaves all source counts and the temporary unchanged. -/
 theorem addUnaryTerms_run (dest tmp : K) (hnt : dest ≠ tmp) (S : Store K)
     (terms : List (UnaryTerm dest tmp)) (b : ℕ) (hb : S dest = cnt true b) (ht : S tmp = [])
     (hs : ∀ p ∈ terms, S p.1.val = cnt true (S p.1.val).length) :

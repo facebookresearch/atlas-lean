@@ -42,7 +42,7 @@ private theorem degree_zero_of_not_inc {V E : Type*} (M : EdgeIndexedMultigraph 
   have hset : {e | M.Inc v e} = ∅ := Set.eq_empty_iff_forall_notMem.mpr h
   rw [hset, Set.ncard_empty]
 
-/-- Exactly the outgoing clause edge is incident to its corner's outgoing terminal. -/
+/- Exactly the outgoing clause edge is incident to its corner's outgoing terminal. -/
 theorem clause_inc_outgoing_iff (q e : φ.Corner) :
     φ.clauseConnections.Inc (φ.cornerPort q 1) e ↔ e = q := by
   change φ.cornerPort q 1 ∈ s(φ.cornerPort e 1,
@@ -58,7 +58,7 @@ theorem clause_inc_outgoing_iff (q e : φ.Corner) :
   · rintro rfl
     exact Or.inl rfl
 
-/-- Exactly the preceding clause edge is incident to a corner's incoming terminal. -/
+/- Exactly the preceding clause edge is incident to a corner's incoming terminal. -/
 theorem clause_inc_incoming_iff (q e : φ.Corner) :
     φ.clauseConnections.Inc (φ.cornerPort q 0) e ↔ e = (q.1, junctionRingPrev q.2) := by
   change φ.cornerPort q 0 ∈ s(φ.cornerPort e 1,
@@ -77,14 +77,14 @@ theorem clause_inc_incoming_iff (q e : φ.Corner) :
   · rintro rfl
     exact Or.inr (by rw [junctionRingNext_prev])
 
-/-- Any clause terminal receives exactly one clause connector. -/
+/- Any clause terminal receives exactly one clause connector. -/
 theorem clause_degree_cornerPort (q : φ.Corner) (side : Fin 2) :
     φ.clauseConnections.degree (φ.cornerPort q side) = 1 := by
   fin_cases side
   · exact degree_one_of_inc_iff _ _ _ (φ.clause_inc_incoming_iff q)
   · exact degree_one_of_inc_iff _ _ _ (φ.clause_inc_outgoing_iff q)
 
-/-- No clause connector reaches a variable's apex terminal. -/
+/- No clause connector reaches a variable's apex terminal. -/
 theorem clause_degree_apexTerminal (p : φ.ApexPort) :
     φ.clauseConnections.degree (φ.apexTerminal p) = 0 := by
   apply degree_zero_of_not_inc
@@ -93,7 +93,7 @@ theorem clause_degree_apexTerminal (p : φ.ApexPort) :
     φ.cornerPort (e.1, junctionRingNext e.2) 0) at h
   rcases Sym2.mem_iff.mp h with h | h <;> exact φ.apexTerminal_ne_cornerPort p _ _ h
 
-/-- The spoke of the corresponding index is the only connector incident to an apex input. -/
+/- The spoke of the corresponding index is the only connector incident to an apex input. -/
 theorem spoke_degree_input (j : Fin φ.apexPorts.length) :
     φ.spokeConnections.degree (.inr (.inl j)) = 1 := by
   apply degree_one_of_inc_iff _ _ j
@@ -103,7 +103,7 @@ theorem spoke_degree_input (j : Fin φ.apexPorts.length) :
   simp only [Sym2.mem_iff, Sum.inr_ne_inl, Sum.inr.injEq, Sum.inl.injEq, false_or]
   exact eq_comm
 
-/-- Each variable's apex terminal receives exactly its enumerated spoke. -/
+/- Each variable's apex terminal receives exactly its enumerated spoke. -/
 theorem spoke_degree_apexTerminal (p : φ.ApexPort) :
     φ.spokeConnections.degree (.inl (φ.apexTerminal p)) = 1 := by
   obtain ⟨i, hi, hp⟩ := List.mem_iff_getElem.mp (φ.mem_apexPorts p)
@@ -121,7 +121,7 @@ theorem spoke_degree_apexTerminal (p : φ.ApexPort) :
   · rintro rfl
     rw [hp']
 
-/-- No apex spoke is incident to any clause terminal. -/
+/- No apex spoke is incident to any clause terminal. -/
 theorem spoke_degree_cornerPort (q : φ.Corner) (side : Fin 2) :
     φ.spokeConnections.degree (.inl (φ.cornerPort q side)) = 0 := by
   apply degree_zero_of_not_inc
@@ -132,7 +132,7 @@ theorem spoke_degree_cornerPort (q : φ.Corner) (side : Fin 2) :
   · exact φ.apexTerminal_ne_cornerPort _ q side (Sum.inl.inj h).symm
   · exact Sum.inl_ne_inr h
 
-/-- Every output index lies in exactly one of the adjacent pairs joined by the cap edges. -/
+/- Every output index lies in exactly one of the adjacent pairs joined by the cap edges. -/
 theorem cap_degree_output (w : Fin φ.apexPorts.length) :
     φ.capConnections.degree (.inr (.inr (.inr w))) = 1 := by
   obtain ⟨r, hr⟩ := φ.apexPorts_length_even
@@ -157,7 +157,7 @@ theorem cap_degree_output (w : Fin φ.apexPorts.length) :
     · exact Or.inl (Fin.ext (by change w.val = 2 * (w.val / 2); omega))
     · exact Or.inr (Fin.ext (by change w.val = 2 * (w.val / 2) + 1; omega))
 
-/-- A vertex other than an output endpoint is not incident to a cap edge. -/
+/- A vertex other than an output endpoint is not incident to a cap edge. -/
 theorem cap_degree_outside (v : φ.ReductionVertex)
     (hv : ∀ w, v ≠ .inr (.inr (.inr w))) : φ.capConnections.degree v = 0 := by
   apply degree_zero_of_not_inc
@@ -166,7 +166,7 @@ theorem cap_degree_outside (v : φ.ReductionVertex)
     Sum.inr (Sum.inr (Sum.inr (φ.capSecond e)))) at h
   exact (Sym2.mem_iff.mp h).elim (hv _) (hv _)
 
-/-- A vertex outside both kinds of spoke endpoint is not incident to any spoke connector. -/
+/- A vertex outside both kinds of spoke endpoint is not incident to any spoke connector. -/
 theorem spoke_degree_outside (v : φ.ReductionVertex)
     (ha : ∀ p, v ≠ .inl (φ.apexTerminal p)) (hi : ∀ i, v ≠ .inr (.inl i)) :
     φ.spokeConnections.degree v = 0 := by
@@ -180,7 +180,7 @@ private def isRingTerminal (v : φ.VariableVertex) : Bool :=
   | .inl _ => false
   | .inr _ => true
 
-/-- A clause connector is never incident to the interior of a variable ring. -/
+/- A clause connector is never incident to the interior of a variable ring. -/
 theorem clause_degree_junction (v : φ.UsedVariable) (k : Fin (φ.ringSize v)) :
     φ.clauseConnections.degree ⟨v, .inl k⟩ = 0 := by
   apply degree_zero_of_not_inc
@@ -193,7 +193,7 @@ theorem clause_degree_junction (v : φ.UsedVariable) (k : Fin (φ.ringSize v)) :
     change false = true at he
     cases he
 
-/-- A spoke is never incident to the interior of a variable ring. -/
+/- A spoke is never incident to the interior of a variable ring. -/
 theorem spoke_degree_junction (v : φ.UsedVariable) (k : Fin (φ.ringSize v)) :
     φ.spokeConnections.degree (.inl ⟨v, .inl k⟩) = 0 := by
   apply φ.spoke_degree_outside

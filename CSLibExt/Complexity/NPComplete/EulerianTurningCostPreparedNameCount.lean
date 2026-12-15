@@ -25,13 +25,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 open Cslib.Logic.LegacyPL Computability
 open Cslib.Complexity.PolynomialEncoding.StackWords
 
-/-- Every raw literal in a flattened formula names an occurring variable. -/
+/- Every raw literal in a flattened formula names an occurring variable. -/
 theorem mem_occurringVars_of_flatten {φ : CNF} {l : ℕ × Bool} (hl : l ∈ φ.flatten) :
     l.1 ∈ occurringVars φ := by
   obtain ⟨c, hc, hmem⟩ := List.mem_flatten.mp hl
   exact mem_occurringVars hc hmem
 
-/-- Compact renaming maps the flattened literal list without changing its order. -/
+/- Compact renaming maps the flattened literal list without changing its order. -/
 theorem compactFormula_flatten (φ : CNF) :
     (compactFormula φ).flatten = φ.flatten.map (compactLiteral (occurringVars φ)) := by
   let ren := compactLiteral (occurringVars φ)
@@ -42,7 +42,7 @@ theorem compactFormula_flatten (φ : CNF) :
       simp only [List.map_cons, List.flatten_cons, List.map_append, ih]
   exact h φ
 
-/-- The raw name table follows the exact flattened literal order. -/
+/- The raw name table follows the exact flattened literal order. -/
 theorem occurrenceWords_eq (φ : CNF) : occurrenceWords φ =
     (φ.flatten.map Prod.fst).map encodeNat := by
   have h (cs : CNF) : cs.flatMap (List.map Prod.fst) = cs.flatten.map Prod.fst := by
@@ -64,7 +64,7 @@ private theorem compactName_eq_iff {φ : CNF} {a b : ℕ} (ha : a ∈ occurringV
   · intro h
     rw [h]
 
-/-- Counting the compact occurrences of a name is counting that raw word in the original table. -/
+/- Counting the compact occurrences of a name is counting that raw word in the original table. -/
 theorem compactNameCount_eq (φ : CNF) (a : ℕ) (ha : a ∈ occurringVars φ) :
     ((compactFormula φ).flatten.filter fun l => decide (l.1 = (occurringVars φ).idxOf a)).length =
       numWordMatches (encodeNat a) (occurrenceWords φ) := by
@@ -80,7 +80,7 @@ theorem compactNameCount_eq (φ : CNF) (a : ℕ) (ha : a ∈ occurringVars φ) :
   · have h' : (occurringVars φ).idxOf l.1 ≠ (occurringVars φ).idxOf a := fun eq => h (hn.mp eq)
     simp [h, h']
 
-/-- Counting a selected variable before an ordinal is invariant under compact renaming. -/
+/- Counting a selected variable before an ordinal is invariant under compact renaming. -/
 theorem compactNamePrefixCount_eq (φ : CNF) (a : ℕ) (ha : a ∈ occurringVars φ) (j : ℕ) :
     (((compactFormula φ).flatten.take j).filter
       fun l => decide (l.1 = (occurringVars φ).idxOf a)).length =
@@ -99,7 +99,7 @@ theorem compactNamePrefixCount_eq (φ : CNF) (a : ℕ) (ha : a ∈ occurringVars
   · have h' : (occurringVars φ).idxOf l.1 ≠ (occurringVars φ).idxOf a := fun eq => h (hn.mp eq)
     simp [h, h']
 
-/-- In the canonical graph, filter by the compact name to obtain the same count as the
+/- In the canonical graph, filter by the compact name to obtain the same count as the
 bounded machine's word comparisons in the prepared occurrence table. -/
 theorem prepareTriangles_count_eq (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (a : ℕ) (ha : a ∈ occurringVars (prepareFormula φ))

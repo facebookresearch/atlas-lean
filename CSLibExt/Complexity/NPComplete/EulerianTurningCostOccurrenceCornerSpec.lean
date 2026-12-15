@@ -28,7 +28,7 @@ open Cslib.Logic.LegacyPL Computability
 open Cslib.Complexity.PolynomialEncoding.StackWords
 open Machine
 
-/-- The incoming and outgoing port labels of one corner, in the machine's internal format. -/
+/- The incoming and outgoing port labels of one corner, in the machine's internal format. -/
 def TriangleFormula.numberedCornerWord {n : ℕ} (φ : TriangleFormula n) (q : φ.Corner) : List Bool :=
   terminalPairWord (φ.reductionVertices.numbering (.inl (φ.cornerPort q 0))).val
     (φ.reductionVertices.numbering (.inl (φ.cornerPort q 1))).val
@@ -37,7 +37,7 @@ private theorem numWordMatches_reverse (q : List Bool) (ws : List (List Bool)) :
     numWordMatches q ws.reverse = numWordMatches q ws := by
   simp only [numWordMatches, List.filter_reverse, List.length_reverse]
 
-/-- The occurrence fragment computed with the raw name and reverse prefix is exactly the
+/- The occurrence fragment computed with the raw name and reverse prefix is exactly the
 numbered pair for this graph corner. -/
 theorem preparedLiteralWord_eq_numberedCorner (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (q : (prepareTriangles φ hw).Corner) (a : ℕ) (p : Bool)

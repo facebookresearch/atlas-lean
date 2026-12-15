@@ -33,8 +33,11 @@ namespace SimpleGraph.EdgeIndexedMultigraph
 
 variable {V E : Type*} (M : EdgeIndexedMultigraph V E)
 
-/-- The transition graph keeps the half-edge incidences of the subdivided line graph and only
-selected turns between half-edges. Its vertices represent original edges and half-edges. -/
+/-- **Edge-transition graph of a local transition system.**
+The transition graph keeps the half-edge incidences of the subdivided line graph and only
+selected turns between half-edges. Its vertices represent original edges and half-edges.
+
+Source: introduced here. -/
 def transitionGraph [DecidableEq V] (T : V → Finset (Sym2 E)) :
     SimpleGraph (M.HalfEdge ⊕ E) where
   Adj a b := M.subdivideTwice.lineGraph.Adj a b ∧
@@ -53,7 +56,7 @@ def transitionGraph [DecidableEq V] (T : V → Finset (Sym2 E)) :
     all_goals trivial
   loopless := ⟨fun _ h => h.1.ne rfl⟩
 
-/-- The transition graph is a spanning subgraph of the twice-subdivided line graph. -/
+/- The transition graph is a spanning subgraph of the twice-subdivided line graph. -/
 theorem transitionGraph_le [DecidableEq V] (T : V → Finset (Sym2 E)) :
     M.transitionGraph T ≤ M.subdivideTwice.lineGraph := fun _ _ h => h.1
 
@@ -80,7 +83,7 @@ theorem not_transitionGraph_adj_inr_inr [DecidableEq V] (T : V → Finset (Sym2 
     {e f : E} : ¬ (M.transitionGraph T).Adj (.inr e) (.inr f) :=
   fun h => M.not_lineGraph_subdivideTwice_adj_inr_inr h.1
 
-/-- When all selected turns have zero cost, every edge of their transition graph has zero
+/- When all selected turns have zero cost, every edge of their transition graph has zero
 weight in the subdivided line graph. -/
 theorem lineWeight_eq_zero_of_transitionGraph_adj [DecidableEq V] (T : V → Finset (Sym2 E))
     (weight : TurningCosts V E) (hzero : ∀ v s, s ∈ T v → weight v s = 0)
@@ -94,7 +97,7 @@ theorem lineWeight_eq_zero_of_transitionGraph_adj [DecidableEq V] (T : V → Fin
   · exact M.lineWeight_inr_inl _ _ _
   · exact (M.not_transitionGraph_adj_inr_inr T h).elim
 
-/-- For a family of transition systems, each vertex of the transition graph has exactly two
+/- For a family of transition systems, each vertex of the transition graph has exactly two
 neighbors: a half-edge is incident with its local mate and its middle edge, and a middle edge
 is incident with the two half-edges of the original edge. -/
 theorem transitionGraph_ncard_neighborSet [DecidableEq V] (T : V → Finset (Sym2 E))
@@ -148,7 +151,7 @@ theorem transitionGraph_ncard_neighborSet [DecidableEq V] (T : V → Finset (Sym
     intro h
     exact huv (congrArg (fun a : M.HalfEdge => a.1.1) (Sum.inl.inj h))
 
-/-- A finite connected transition graph for zero-cost local pairings gives a zero-cost Eulerian
+/- A finite connected transition graph for zero-cost local pairings gives a zero-cost Eulerian
 circuit in the original multigraph. The connected transition graph is a single cycle and hence
 supplies a Hamiltonian cycle of the full subdivided line graph. -/
 theorem exists_zeroCostCircuit_of_connected_transitionGraph [Finite V] [Finite E]
@@ -183,7 +186,7 @@ theorem exists_zeroCostCircuit_of_connected_transitionGraph [Finite V] [Finite E
   obtain ⟨u, p, hp, hw⟩ := M.exists_isEulerian_of_isHamiltonianCycle w hH
   exact ⟨u, p, hp, hw.trans (hcost q)⟩
 
-/-- The middle edges of a selected pair are connected along the two half-edge incidences and
+/- The middle edges of a selected pair are connected along the two half-edge incidences and
 that pair's local turn. -/
 theorem transitionGraph_reachable_of_pair [DecidableEq V] (T : V → Finset (Sym2 E))
     {v : V} (hT : M.IsTransitionSystem v (T v)) {e f : E} (hm : s(e, f) ∈ T v) :
@@ -208,7 +211,7 @@ theorem transitionGraph_reachable_of_pair [DecidableEq V] (T : V → Finset (Sym
     (M.transitionGraph_adj_inl_inl T).mpr ⟨⟨hxy, rfl⟩, hm⟩
   exact hx.reachable.trans (hturn.reachable.trans hy.reachable)
 
-/-- The transition graph selected by an Eulerian circuit is connected when the multigraph has
+/- The transition graph selected by an Eulerian circuit is connected when the multigraph has
 at least one edge. Any turn connects the middle edges of the two edges it pairs, and the circuit
 visits every edge. -/
 theorem transitionGraph_connected_of_isEulerian [Nonempty E] [DecidableEq V] [DecidableEq E]
@@ -230,8 +233,11 @@ theorem transitionGraph_connected_of_isEulerian [Nonempty E] [DecidableEq V] [De
   · exact (hre e a.1.2).trans (hstraight a).symm
   · exact hre e f
 
-/-- A finite multigraph with at least one edge has a zero-cost Eulerian circuit exactly when it
-has a zero-cost transition system at every vertex whose transition graph is connected. -/
+/-- **A connected zero-cost transition system gives an Eulerian circuit.**
+A finite multigraph with at least one edge has a zero-cost Eulerian circuit exactly when it
+has a zero-cost transition system at every vertex whose transition graph is connected.
+
+Source: derived here. -/
 theorem exists_zeroCostCircuit_iff_connected_transitionGraph [Finite V] [Finite E] [Nonempty E]
     [DecidableEq V] (w : TurningCosts V E) :
     (∃ (u : V) (p : M.IndexedWalk u u), p.IsEulerian ∧ p.turningCost w = 0) ↔
@@ -246,8 +252,11 @@ theorem exists_zeroCostCircuit_iff_connected_transitionGraph [Finite V] [Finite 
   · rintro ⟨T, hT, hz, hc⟩
     exact M.exists_zeroCostCircuit_of_connected_transitionGraph T hT w hz hc
 
-/-- A fixed-point-free involution on the incident ports gives a transition system. Each of its
-unordered pairs occurs once in the image finset, even though it has two incident endpoints. -/
+/-- **Involutive port matchings define a transition system.**
+A fixed-point-free involution on the incident ports gives a transition system. Each of its
+unordered pairs occurs once in the image finset, even though it has two incident endpoints.
+
+Source: derived here. -/
 theorem isTransitionSystem_of_involutive_ports {ι : Type*} [Fintype ι] [DecidableEq E]
     {v : V} (ports : ι ≃ {e // M.Inc v e}) (mate : ι → ι)
     (hinv : Function.Involutive mate) (hne : ∀ i, mate i ≠ i) :
@@ -280,7 +289,7 @@ theorem isTransitionSystem_of_involutive_ports {ι : Type*} [Fintype ι] [Decida
         rw [hinv]
         exact Sym2.eq_swap
 
-/-- A transition system at a vertex of degree two must pair its two incident edges. -/
+/- A transition system at a vertex of degree two must pair its two incident edges. -/
 theorem mem_transitionSystem_of_degree_two [Finite E] {v : V} {T : Finset (Sym2 E)}
     (hT : M.IsTransitionSystem v T) (hd : M.degree v = 2) {e f : E}
     (he : M.Inc v e) (hf : M.Inc v f) (hne : e ≠ f) : s(e, f) ∈ T := by
@@ -302,7 +311,7 @@ theorem mem_transitionSystem_of_degree_two [Finite E] {v : V} {T : Finset (Sym2 
     change s(e, (mate ei).val) ∈ T at ht
     rwa [h] at ht
 
-/-- A nonempty proper set of edges cannot contain the selected mate at every incidence of each
+/- A nonempty proper set of edges cannot contain the selected mate at every incidence of each
 of its edges in an Eulerian circuit. Otherwise membership in the set would be preserved through
 every turn, although the circuit uses both an edge in the set and an edge outside it. -/
 theorem false_of_eulerian_closed_edge_set [DecidableEq V] [DecidableEq E] {u : V}
@@ -332,7 +341,7 @@ theorem false_of_eulerian_closed_edge_set [DecidableEq V] [DecidableEq E] {u : V
     exact ⟨hforward v a b hab, hforward v b a hba⟩
   exact hf (Eq.mp (edgeLabel_eq_of_transitionSystem hp (fun a => a ∈ S) hlabel e f) he)
 
-/-- The graph on original edge identities whose adjacencies are selected turns. It is the
+/- The graph on original edge identities whose adjacencies are selected turns. It is the
 transition graph with each incidence to a middle edge contracted. -/
 def transitionPairGraph (T : V → Finset (Sym2 E)) : SimpleGraph E where
   Adj e f := e ≠ f ∧ ∃ v, s(e, f) ∈ T v
@@ -342,7 +351,7 @@ def transitionPairGraph (T : V → Finset (Sym2 E)) : SimpleGraph E where
     rwa [Sym2.eq_swap]⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-/-- Passing between edge identities through prescribed turns gives the same reachability as
+/- Passing between edge identities through prescribed turns gives the same reachability as
 walking between their middle-edge vertices in the transition graph. -/
 theorem transitionGraph_reachable_inr_iff [DecidableEq V] (T : V → Finset (Sym2 E))
     (hT : ∀ v, M.IsTransitionSystem v (T v)) (e f : E) :
@@ -376,8 +385,11 @@ theorem transitionGraph_reachable_inr_iff [DecidableEq V] (T : V → Finset (Sym
       exact (M.transitionGraph_reachable_of_pair T (hT v) hp).trans ih
   exact ⟨fun ⟨r⟩ => project_walk r, fun ⟨r⟩ => lift_walk r⟩
 
-/-- For genuine transition systems on a multigraph with edges, the graph on edge identities is
-connected exactly when the full transition graph is connected. -/
+/-- **Connectivity of the transition graph is equivalent to connectivity of the pairing graph.**
+For genuine transition systems on a multigraph with edges, the graph on edge identities is
+connected exactly when the full transition graph is connected.
+
+Source: derived here. -/
 theorem transitionGraph_connected_iff_pairGraph [DecidableEq V] [Nonempty E]
     (T : V → Finset (Sym2 E)) (hT : ∀ v, M.IsTransitionSystem v (T v)) :
     (M.transitionGraph T).Connected ↔ (transitionPairGraph T).Connected := by

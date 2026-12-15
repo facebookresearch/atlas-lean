@@ -25,7 +25,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL Computability MetaMathlibExt.BitstringEncoding MetaMathlibExt.TM2Program
 
-/-- The table emitted from the canonical raw names contains precisely one size per graph variable
+/- The table emitted from the canonical raw names contains precisely one size per graph variable
 in the correct order. -/
 theorem ringSizeTable_prepared_eq (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     Machine.ringSizeTable (occurrenceWords (prepareFormula φ))

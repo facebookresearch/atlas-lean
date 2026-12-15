@@ -29,11 +29,11 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The unframed one-based lookup fields of all switch pairs. -/
+/- The unframed one-based lookup fields of all switch pairs. -/
 def switchPayloads {n : ℕ} (ps : List (Fin n × Fin n)) : List (List Bool) :=
   ps.flatMap fun p => [cnt true (p.1.val + 1), cnt true (p.2.val + 1)]
 
-/-- Framing the switch payloads recovers exactly the generated forward schedule word. -/
+/- Framing the switch payloads recovers exactly the generated forward schedule word. -/
 theorem switchPayloads_word {n : ℕ} (ps : List (Fin n × Fin n)) :
     (switchPayloads ps).flatMap delimit = switchRecordsWord ps := by
   induction ps with
@@ -45,12 +45,12 @@ theorem switchPayloads_word {n : ℕ} (ps : List (Fin n × Fin n)) :
     change _ = switchPairWord p.1.val p.2.val ++ switchRecordsWord ps
     simp only [switchPairWord, List.append_assoc]
 
-/-- Read a complete pair from slot 0, storing the converted indices in slots 1 and 2. -/
+/- Read a complete pair from slot 0, storing the converted indices in slots 1 and 2. -/
 noncomputable def readSwitchPair (l : Fin 4 ↪ K) : Program K Unit :=
   bind (readFrameFields (l 0) (l 3) [l 1, l 2]) fun _ =>
     bind (decrementUnary (l 1)) (fun _ => decrementUnary (l 2))
 
-/-- One switch-record read retains the exact suffix and restores the framing workspace. -/
+/- One switch-record read retains the exact suffix and restores the framing workspace. -/
 theorem readSwitchPair_run (l : Fin 4 ↪ K) (S : Store K) {n : ℕ} (p : Fin n × Fin n)
     (ps : List (Fin n × Fin n)) (L : ℕ) (h₀ : S (l 0) = switchRecordsWord (p :: ps))
     (hL : (S (l 0)).length ≤ L) (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) :

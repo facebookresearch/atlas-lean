@@ -29,18 +29,18 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- Number the wires by the even order used to define the alternating pairings. -/
+/- Number the wires by the even order used to define the alternating pairings. -/
 def apexEvenOrder : Fin φ.apexPorts.length ≃ Fin (2 * (φ.apexPorts.length / 2)) :=
   finCongr (by obtain ⟨r, hr⟩ := φ.apexPorts_length_even; omega)
 
-/-- The fixed pairing at the outputs: adjacent positions starting at an even index. -/
+/- The fixed pairing at the outputs: adjacent positions starting at an even index. -/
 def capPartner : Equiv.Perm (Fin φ.apexPorts.length) :=
   φ.apexEvenOrder.trans
     ((⟨apexMate false, apexMate false, apexMate_involutive _ false,
       apexMate_involutive _ false⟩ : Equiv.Perm (Fin (2 * (φ.apexPorts.length / 2)))).trans
       φ.apexEvenOrder.symm)
 
-/-- The output pairing is involutive. -/
+/- The output pairing is involutive. -/
 theorem capPartner_involutive : Function.Involutive φ.capPartner := by
   intro i
   have h (j : Fin φ.apexPorts.length) :
@@ -50,7 +50,7 @@ theorem capPartner_involutive : Function.Involutive φ.capPartner := by
   rw [h, h]
   exact apexMate_involutive _ false _
 
-/-- The two outputs of a cap are distinct. -/
+/- The two outputs of a cap are distinct. -/
 theorem capPartner_ne_self (i : Fin φ.apexPorts.length) : φ.capPartner i ≠ i := by
   intro h
   have he := congrArg φ.apexEvenOrder h
@@ -58,7 +58,7 @@ theorem capPartner_ne_self (i : Fin φ.apexPorts.length) : φ.capPartner i ≠ i
   rw [Equiv.apply_symm_apply] at he
   exact apexMate_ne_self false (φ.apexEvenOrder i) he
 
-/-- Every output lies on a cap and its prescribed mate is the other endpoint of that cap. -/
+/- Every output lies on a cap and its prescribed mate is the other endpoint of that cap. -/
 theorem capPartner_ends (i : Fin φ.apexPorts.length) :
     ∃ c, (i = φ.capFirst c ∧ φ.capPartner i = φ.capSecond c) ∨
       (i = φ.capSecond c ∧ φ.capPartner i = φ.capFirst c) := by
@@ -91,14 +91,14 @@ theorem capPartner_ends (i : Fin φ.apexPorts.length) :
     rw [hm, apexMate, alternatingCyclicMate, Bool.not_false, ite_eq_right hp, hprev, hj]
     omega
 
-/-- Following the body pairing acts as a permutation of the apex wire numbers. -/
+/- Following the body pairing acts as a permutation of the apex wire numbers. -/
 noncomputable def bodyPairing (state : φ.UsedVariable → Bool) (hs : φ.OpensEveryClause state) :
     Equiv.Perm (Fin φ.apexPorts.length) :=
   φ.apexWireEquiv.trans
     ((⟨φ.bodyPartner state, φ.bodyPartner state, φ.bodyPartner_involutive state hs,
       φ.bodyPartner_involutive state hs⟩ : Equiv.Perm φ.ApexPort).trans φ.apexWireEquiv.symm)
 
-/-- The body wire pairing is an involution. -/
+/- The body wire pairing is an involution. -/
 theorem bodyPairing_involutive (state : φ.UsedVariable → Bool) (hs : φ.OpensEveryClause state) :
     Function.Involutive (φ.bodyPairing state hs) := by
   intro i
@@ -109,7 +109,7 @@ theorem bodyPairing_involutive (state : φ.UsedVariable → Bool) (hs : φ.Opens
   rw [h, h]
   exact φ.bodyPartner_involutive state hs _
 
-/-- No wire is paired to itself by the body. -/
+/- No wire is paired to itself by the body. -/
 theorem bodyPairing_ne_self (state : φ.UsedVariable → Bool) (hs : φ.OpensEveryClause state)
     (i : Fin φ.apexPorts.length) : φ.bodyPairing state hs i ≠ i := by
   intro h
@@ -118,7 +118,7 @@ theorem bodyPairing_ne_self (state : φ.UsedVariable → Bool) (hs : φ.OpensEve
   rw [Equiv.apply_symm_apply] at he
   exact φ.bodyPartner_ne_self state hs (φ.apexWireEquiv i) he
 
-/-- A spoke reaches the first segment of its wire through the input's degree-two turn. -/
+/- A spoke reaches the first segment of its wire through the input's degree-two turn. -/
 theorem spoke_reaches_wireInput (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v)) (i : Fin φ.apexPorts.length) :
     (φ.TurnGraph T).Reachable (φ.spokeEdge i) (φ.wireEdge (0, i)) := by
@@ -130,7 +130,7 @@ theorem spoke_reaches_wireInput (T : φ.ReductionVertex → Finset (Sym2 φ.Redu
     ((φ.wireEdge_inc _ _).mpr ((φ.apexNetwork.graph_inc_input_iff i _).mpr ⟨rfl, rfl⟩))
     (fun h => Sum.inr_ne_inl (Sum.inr.inj (Sum.inr.inj h)))
 
-/-- Either endpoint of a cap reaches its last wire segment through the forced output turn. -/
+/- Either endpoint of a cap reaches its last wire segment through the forced output turn. -/
 theorem cap_reaches_wireOutput (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v)) (c : Fin (φ.apexPorts.length / 2))
     (i : Fin φ.apexPorts.length) (h : i = φ.capFirst c ∨ i = φ.capSecond c) :
@@ -150,7 +150,7 @@ theorem cap_reaches_wireOutput (T : φ.ReductionVertex → Finset (Sym2 φ.Reduc
       (φ.reductionGraph_degree_output i) hc hw
       (fun h => Sum.inr_ne_inl (Sum.inr.inj (Sum.inr.inj h))))
 
-/-- The selected apex turns persist in the full graph of selected turns. -/
+/- The selected apex turns persist in the full graph of selected turns. -/
 def wireTurnsHom (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (active : Fin φ.apexNetwork.schedule.length → Bool)
     (hS : ∀ k w, φ.selectedWirePair active k w ∈ T (.inr (φ.apexNetwork.layer k w))) :
@@ -172,7 +172,7 @@ def wireTurnsHom (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
       change k.val + 1 = k.val at hk
       omega⟩
 
-/-- Any wire segment reaches a spoke at the input of its selected path. -/
+/- Any wire segment reaches a spoke at the input of its selected path. -/
 theorem wire_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v))
     (active : Fin φ.apexNetwork.schedule.length → Bool)
@@ -186,7 +186,7 @@ theorem wire_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.Reduction
     rfl
   exact ⟨i, (hp.map (φ.wireTurnsHom T active hS)).trans (φ.spoke_reaches_wireInput T hT i).symm⟩
 
-/-- Every cap reaches a spoke through the wire at either of its outputs. -/
+/- Every cap reaches a spoke through the wire at either of its outputs. -/
 theorem cap_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v))
     (active : Fin φ.apexNetwork.schedule.length → Bool)
@@ -197,7 +197,7 @@ theorem cap_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionE
   obtain ⟨i, hi⟩ := φ.wire_reaches_spoke T hT active hS (Fin.last _, w)
   exact ⟨i, (φ.cap_reaches_wireOutput T hT c w (Or.inl rfl)).trans hi⟩
 
-/-- If the forward permutation sends two inputs to mated cap outputs, their spokes are joined
+/- If the forward permutation sends two inputs to mated cap outputs, their spokes are joined
 by the selected turns of the capped network. -/
 theorem spokes_reachable_of_paired_outputs (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v))

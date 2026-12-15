@@ -30,10 +30,10 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The three read-only name registers are the first three slots of this layout. -/
+/- The three read-only name registers are the first three slots of this layout. -/
 def templateNameRegister (l : Fin 7 ↪ K) (i : Fin 3) : K := l ⟨i.val, by have := i.isLt; omega⟩
 
-/-- Relative slot numbers used by the literal printer. -/
+/- Relative slot numbers used by the literal printer. -/
 def templatePrintIndices : Fin 3 ↪ Fin 7 where
   toFun i := match i.val with
     | 0 => 3
@@ -41,16 +41,16 @@ def templatePrintIndices : Fin 3 ↪ Fin 7 where
     | _ => 6
   inj' := by decide
 
-/-- Use slots 3 and 4 as printer scratch, and slot 6 as the clause accumulator. -/
+/- Use slots 3 and 4 as printer scratch, and slot 6 as the clause accumulator. -/
 def templatePrintLayout (l : Fin 7 ↪ K) : Fin 3 ↪ K := templatePrintIndices.trans l
 
-/-- Load the raw name word addressed by the template into the literal printer. -/
+/- Load the raw name word addressed by the template into the literal printer. -/
 def loadTemplateName (l : Fin 7 ↪ K) (name : ℕ) : Program K Unit :=
   if h : name - 3 < 3 ∧ 3 ≤ name then
     copy (templateNameRegister l ⟨name - 3, h.1⟩) (l 3) (l 5)
   else pushWord (l 3) (encodeNat name)
 
-/-- Emit one literal frame into the clause accumulator, leaving the name registers alone. -/
+/- Emit one literal frame into the clause accumulator, leaving the name registers alone. -/
 noncomputable def emitTemplateLiteral (l : Fin 7 ↪ K) (lit : ℕ × Bool) : Program K Unit :=
   bind (loadTemplateName l lit.1) fun _ => writeLiteral (templatePrintLayout l) lit.2
 
@@ -63,7 +63,7 @@ private theorem templateName_ne (l : Fin 7 ↪ K) (i : Fin 3) (j : Fin 7) (hj : 
   change i.val = j.val at he
   omega
 
-/-- Loading the name reads only the requested register. The destination receives the precise
+/- Loading the name reads only the requested register. The destination receives the precise
 canonical name used by template instantiation. -/
 theorem loadTemplateName_run (l : Fin 7 ↪ K) (S : Store K) (B : ℕ) (names : Fin 3 → ℕ)
     (lit : ℕ × Bool) (hn : ∀ i, S (templateNameRegister l i) = encodeNat (names i + 3))
@@ -83,7 +83,7 @@ theorem loadTemplateName_run (l : Fin 7 ↪ K) (S : Store K) (B : ℕ) (names : 
   · rw [dite_eq_right he, dite_eq_right he]
     simpa [h₃] using (pushWord_run (l 3) (encodeNat lit.1) S).mono (show 1 ≤ 2 * B + 2 by omega)
 
-/-- The literal output is exactly the canonical frame. The bound includes the cost of copying
+/- The literal output is exactly the canonical frame. The bound includes the cost of copying
 its selected name and framing the result twice. No numerical input name is used as fuel. -/
 theorem emitTemplateLiteral_run (l : Fin 7 ↪ K) (S : Store K) (B : ℕ) (names : Fin 3 → ℕ)
     (lit : ℕ × Bool) (hsmall : lit.1 < 6) (hbase : 2 ≤ B)

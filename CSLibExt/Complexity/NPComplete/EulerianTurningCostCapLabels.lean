@@ -29,25 +29,25 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The first endpoint combines the output vertex base with twice the completed counter. -/
+/- The first endpoint combines the output vertex base with twice the completed counter. -/
 def capLabelTerms (l : Fin 11 ↪ K) : List (UnaryTerm (l 3) (l 5)) :=
   let ne {i j : Fin 11} (h : i ≠ j) := fun e => h (l.injective e)
   [(⟨l 2, ne (by decide), ne (by decide)⟩, 1), (⟨l 1, ne (by decide), ne (by decide)⟩, 2)]
 
-/-- Load the first endpoint, adjusting the done count to the zero-based cap index. -/
+/- Load the first endpoint, adjusting the done count to the zero-based cap index. -/
 noncomputable def capLeftLabel (l : Fin 11 ↪ K) : Program K Unit :=
   bind (addUnaryTerms (l 3) (l 5) (capLabelTerms l)) fun _ =>
     bind (decrementUnary (l 3)) (fun _ => decrementUnary (l 3))
 
-/-- Copy the first label and increment the copy. -/
+/- Copy the first label and increment the copy. -/
 noncomputable def capRightLabel (l : Fin 11 ↪ K) : Program K Unit :=
   bind (copy (l 3) (l 4) (l 5)) (fun _ => pushWord (l 4) [true])
 
-/-- Load the exact pair of endpoints at slots 3 and 4. -/
+/- Load the exact pair of endpoints at slots 3 and 4. -/
 noncomputable def capLabels (l : Fin 11 ↪ K) : Program K Unit :=
   bind (capLeftLabel l) (fun _ => capRightLabel l)
 
-/-- The first endpoint computation is linear in the base and completed count. -/
+/- The first endpoint computation is linear in the base and completed count. -/
 theorem capLeftLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i : ℕ)
     (h₁ : S (l 1) = cnt true (i + 1)) (h₂ : S (l 2) = cnt true b)
     (h₃ : S (l 3) = []) (h₅ : S (l 5) = []) :
@@ -80,7 +80,7 @@ theorem capLeftLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i : ℕ)
     hAdd (bind_some (q := fun _ => decrementUnary (l 3)) hFirst hLast)
   exact h.mono (by omega)
 
-/-- The right endpoint is one more than the left in the consecutive output block. -/
+/- The right endpoint is one more than the left in the consecutive output block. -/
 theorem capRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (a : ℕ)
     (h₃ : S (l 3) = cnt true a) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :
     Works (capRightLabel l) (2 * a + 3) S
@@ -100,7 +100,7 @@ theorem capRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (a : ℕ)
   have hr := bind_some (q := fun _ => pushWord (l 4) [true]) hCopy hp
   exact hr.mono (by omega)
 
-/-- Both label calculations compose in the expected linear time. -/
+/- Both label calculations compose in the expected linear time. -/
 theorem capLabels_run (l : Fin 11 ↪ K) (S : Store K) (b i : ℕ)
     (h₁ : S (l 1) = cnt true (i + 1)) (h₂ : S (l 2) = cnt true b)
     (h₃ : S (l 3) = []) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :

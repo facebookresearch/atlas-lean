@@ -71,7 +71,7 @@ private theorem readShifted_store (l : Fin 6 ↪ K) (i : Fin 3) (S T : Store K)
   · exact hn hj.symm
   · exact hb hj.symm
 
-/-- The exact signs and stacks after reading the given list of slots. -/
+/- The exact signs and stacks after reading the given list of slots. -/
 def readSlotsResult (l : Fin 6 ↪ K) : List (Fin 3) → List (ℕ × Bool) →
     (Fin 3 → Option Bool) → Store K → (Fin 3 → Option Bool) × Store K
   | [], _, signs, S => (signs, S)
@@ -80,7 +80,7 @@ def readSlotsResult (l : Fin 6 ↪ K) : List (Fin 3) → List (ℕ × Bool) →
     readSlotsResult l rest cs (update signs i (some b))
       (setTwo S (l 0) (nameLocation l i) (bitEncode cs) (encodeNat (n + 3)))
 
-/-- Reading a canonical short clause realizes the specified store updates in a bounded number
+/- Reading a canonical short clause realizes the specified store updates in a bounded number
 of machine steps. Scratch stacks are required to be empty, and no input name determines the
 number of iterations. -/
 theorem readSlots_run (l : Fin 6 ↪ K) (slots : List (Fin 3)) (cs : List (ℕ × Bool))

@@ -26,7 +26,7 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The endpoint numbers of a ring terminal edge. -/
+/- The endpoint numbers of a ring terminal edge. -/
 theorem printedTerminal (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (s : Bool) :
     φ.printedEdge (φ.ringEdge v (.inr (i, s))) =
       (3 * φ.ringJunctionOffset v + i.val,
@@ -35,7 +35,7 @@ theorem printedTerminal (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (s : Boo
     (φ.reductionVertices.numbering (.inl ⟨v, .inr (i, s)⟩)).val) = _
   rw [φ.reductionJunction_numbering, φ.reductionRingTerminal_numbering]
 
-/-- The arithmetic emitter has the same terminal rows in the same order as the graph. -/
+/- The arithmetic emitter has the same terminal rows in the same order as the graph. -/
 theorem printedRingTerminals_eq (v : φ.UsedVariable) :
     (((fin (φ.ringSize v)).prod OrderedEnumeration.bool).entries.map fun p =>
       φ.printedEdge (φ.ringEdge v (.inr p))) =
@@ -69,7 +69,7 @@ theorem printedRingTerminals_eq (v : φ.UsedVariable) :
   rw [hEq]
   rfl
 
-/-- Rails and terminals together give exactly the edge rows of the original ring. -/
+/- Rails and terminals together give exactly the edge rows of the original ring. -/
 theorem printedRingRows_eq (v : φ.UsedVariable) :
     (ringEdgeEnumeration (φ.ringSize v)).entries.map (fun e => φ.printedEdge (φ.ringEdge v e)) =
       Machine.ringRows (3 * φ.ringJunctionOffset v) (φ.ringSize v) := by

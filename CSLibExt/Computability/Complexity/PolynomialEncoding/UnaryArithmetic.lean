@@ -27,11 +27,11 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Multiply the counts in slots 0 and 2 and add the product to slot 3. -/
+/- Multiply the counts in slots 0 and 2 and add the product to slot 3. -/
 def multiplyUnary (l : Fin 5 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (copy (l 2) (l 3) (l 4))
 
-/-- Multiplying unary counts has a verified bound in the sizes of the two counter words. -/
+/- Multiplying unary counts has a verified bound in the sizes of the two counter words. -/
 theorem multiplyUnary_run (l : Fin 5 ↪ K) (S : Store K) (n m p : ℕ)
     (h₀ : S (l 0) = cnt true n) (h₁ : S (l 1) = [])
     (h₂ : S (l 2) = cnt true m) (h₃ : S (l 3) = cnt true p) (h₄ : S (l 4) = []) :
@@ -84,11 +84,11 @@ theorem multiplyUnary_run (l : Fin 5 ↪ K) (S : Store K) (n m p : ℕ)
     rw [ht₁, update_of_ne (ne (by decide)), h₁]
   exact hp k h0 h1
 
-/-- Read the unary count in slot 0 and write its raw canonical binary word in slot 2. -/
+/- Read the unary count in slot 0 and write its raw canonical binary word in slot 2. -/
 def unaryToBinary (l : Fin 4 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (bump (l 2) (l 3))
 
-/-- The bit width of a generated natural number is bounded by the length of its unary count. -/
+/- The bit width of a generated natural number is bounded by the length of its unary count. -/
 theorem encodeNat_length_le_value (n : ℕ) : (encodeNat n).length ≤ n := by
   have hpow (n : ℕ) : n < 2 ^ n := by
     induction n with
@@ -97,8 +97,11 @@ theorem encodeNat_length_le_value (n : ℕ) : (encodeNat n).length ≤ n := by
   rw [MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
   exact Nat.size_le.mpr (hpow n)
 
-/-- Converting a generated unary count uses at most quadratic time in its original word size.
-The raw canonical binary word is the only changed stack at exit. -/
+/-- **Convert a generated unary count to its canonical binary word.**
+Converting a generated unary count uses at most quadratic time in its original word size.
+The raw canonical binary word is the only changed stack at exit.
+
+Source: derived here. -/
 theorem unaryToBinary_run (l : Fin 4 ↪ K) (S : Store K) (n : ℕ)
     (h₀ : S (l 0) = cnt true n) (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) :
     Works (unaryToBinary l) (n * (2 * n + 3) + n + 2) S

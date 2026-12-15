@@ -24,17 +24,17 @@ local paths of the ring.
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- The terminal at a position in the variable's original cyclic order. -/
+/- The terminal at a position in the variable's original cyclic order. -/
 def variableTerminal {r : ℕ} (p : Fin (4 * r + 2)) : Fin (2 * r + 1) × Bool :=
   junctionRingPort (2 * r + 1) (p.cast (by omega))
 
-/-- Distinct positions in the original order give distinct terminals. -/
+/- Distinct positions in the original order give distinct terminals. -/
 theorem variableTerminal_injective (r : ℕ) : Function.Injective (@variableTerminal r) := by
   intro p q h
   have hp := (junctionRingPort_bijective (variableRingHalfDegree_odd r)).1 h
   exact Fin.ext (congrArg (fun k : Fin (2 * (2 * r + 1)) => k.val) hp)
 
-/-- Every ring terminal appears at an original slot. -/
+/- Every ring terminal appears at an original slot. -/
 theorem variableTerminal_surjective (r : ℕ) : Function.Surjective (@variableTerminal r) := by
   intro t
   obtain ⟨i, hi⟩ := (junctionRingPort_bijective (variableRingHalfDegree_odd r)).2 t
@@ -51,7 +51,7 @@ private theorem junctionRingPrev_cast {n m : ℕ} (h : n = m) (p : Fin n) :
   subst m
   rfl
 
-/-- The ring mate corresponds to the mate in the alternating pairing of the original slots. -/
+/- The ring mate corresponds to the mate in the alternating pairing of the original slots. -/
 theorem variableTerminal_mate {r : ℕ} (state : Bool) (p : Fin (4 * r + 2)) :
     variableTerminal (variableMate state p) =
       junctionTerminalMate state (variableTerminal p) := by
@@ -66,7 +66,7 @@ theorem variableTerminal_mate {r : ℕ} (state : Bool) (p : Fin (4 * r + 2)) :
     unfold variableTerminal
     rw [junctionRingPrev_cast, junctionRingPort_prev]
 
-/-- Two original slots belong to the same join precisely if they coincide or are paired by the
+/- Two original slots belong to the same join precisely if they coincide or are paired by the
 alternating matching. -/
 theorem variableTerminal_segment_eq_iff {r : ℕ} (state : Bool) (p q : Fin (4 * r + 2)) :
     junctionSegment state (.inr (variableTerminal q)) =
@@ -80,7 +80,7 @@ theorem variableTerminal_segment_eq_iff {r : ℕ} (state : Bool) (p q : Fin (4 *
     · exact Or.inl rfl
     · exact Or.inr rfl
 
-/-- When a literal is false, the only terminals on the join of either of its clause slots are
+/- When a literal is false, the only terminals on the join of either of its clause slots are
 that pair of slots. -/
 theorem variableTerminal_occurrence_segment_eq_iff {r : ℕ} (i : Fin r) {state sign : Bool}
     (hfalse : state ≠ sign) (p : Fin (4 * r + 2)) :

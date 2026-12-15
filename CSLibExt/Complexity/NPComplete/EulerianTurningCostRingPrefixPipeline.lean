@@ -31,17 +31,17 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- A ring count for each compact key, in order. -/
+/- A ring count for each compact key, in order. -/
 def ringSizeValues (rows keys : List (List Bool)) : List ℕ :=
   keys.map fun q => 2 * numWordMatches q rows + 1
 
-/-- The emitter's table is an exact serialization of the ring counts. -/
+/- The emitter's table is an exact serialization of the ring counts. -/
 theorem ringSizeTable_eq_counts (rows keys : List (List Bool)) :
     ringSizeTable rows keys = ringCountsWord (ringSizeValues rows keys) := by
   simp only [ringSizeTable, ringCountsWord, ringSizeValues, List.flatMap_map]
   rfl
 
-/-- The size of a unary frame table counts each mark twice and one delimiter per row. -/
+/- The size of a unary frame table counts each mark twice and one delimiter per row. -/
 theorem ringCountsWord_length (sizes : List ℕ) :
     (ringCountsWord sizes).length = 2 * sizes.sum + sizes.length := by
   induction sizes with
@@ -63,7 +63,7 @@ private theorem ringSizeValues_sum_le (rows keys : List (List Bool)) (N : ℕ)
       Nat.succ_mul keys.length (2 * N + 1)]
     omega
 
-/-- Inputs for the size scan: compact-name scratch in slot 2, occurrence table in slot 1. -/
+/- Inputs for the size scan: compact-name scratch in slot 2, occurrence table in slot 1. -/
 def sizePrefixIndices : Fin 16 ↪ Fin 21 where
   toFun i := match i.val with
     | 0 => 2
@@ -74,7 +74,7 @@ def sizePrefixIndices : Fin 16 ↪ Fin 21 where
     | _ => ⟨i.val + 1, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Inputs for ring emission: the internal size copy and persistent vertex/edge accumulators. -/
+/- Inputs for ring emission: the internal size copy and persistent vertex/edge accumulators. -/
 def ringPrefixIndices : Fin 13 ↪ Fin 21 where
   toFun i := match i.val with
     | 0 => 18
@@ -86,7 +86,7 @@ def ringPrefixIndices : Fin 13 ↪ Fin 21 where
     | _ => ⟨i.val + 1, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Prepare the size word and emit the complete variable-ring edge prefix. Original names and
+/- Prepare the size word and emit the complete variable-ring edge prefix. Original names and
 occurrences are at slots 0 and 1; the final size word, count, and reverse rows are at 17, 19, 20. -/
 noncomputable def emitRingPrefix (l : Fin 21 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 2) (l 18)) fun _ =>
@@ -95,14 +95,14 @@ noncomputable def emitRingPrefix (l : Fin 21 ↪ K) : Program K Unit :=
         bind (copy (l 17) (l 18) (l 2)) fun _ =>
           emitRingList (ringPrefixIndices.trans l)
 
-/-- Polynomial upper bound for counting, copying, and then emitting the complete ring prefix. -/
+/- Polynomial upper bound for counting, copying, and then emitting the complete ring prefix. -/
 def ringPrefixBound (N : ℕ) : ℕ :=
   let L := 2 * (N * (2 * N + 1)) + N
   let V := 3 * (N * (2 * N + 1))
   (N + 1) * ((N + 1) * (5 * N + 12) + 19 * N + 25) + 2 * N + 3 * L + 5 +
     (N + 1) * ringListStepBound V L
 
-/-- The actual composed program retains the ordered size word for later lookups, prints all ring
+/- The actual composed program retains the ordered size word for later lookups, prints all ring
 edges, and returns their vertex count without changing either original name table. -/
 theorem emitRingPrefix_run (l : Fin 21 ↪ K) (S : Store K) (rows keys : List (List Bool)) (N : ℕ)
     (hk : S (l 0) = keys.flatMap delimit) (hr : S (l 1) = rows.flatMap delimit)

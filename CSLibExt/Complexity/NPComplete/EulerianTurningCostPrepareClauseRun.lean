@@ -70,7 +70,7 @@ private theorem bitEncodeTemplateRow_bound (names : Fin 3 → ℕ) (B : ℕ) (hb
   rw [List.length_map, show 2 * (2 * B + 2) + 1 = 4 * B + 5 by omega] at h
   exact h.trans (Nat.mul_le_mul_right (4 * B + 5) hw)
 
-/-- The padding and canonical framing increase the size of a short clause by at most a linear
+/- The padding and canonical framing increase the size of a short clause by at most a linear
 factor in its encoded input length. -/
 theorem preparedClauseWord_length_le (cs : List (ℕ × Bool)) (hw : cs.length ≤ 3) :
     (bitEncode (prepareClause cs)).length ≤ 200 * (bitEncode cs).length + 1000 := by
@@ -100,7 +100,7 @@ theorem preparedClauseWord_length_le (cs : List (ℕ × Bool)) (hw : cs.length �
   dsimp only [R, B] at hsum
   omega
 
-/-- Comparing and rendering the loaded names writes the exact prepared word in reverse.
+/- Comparing and rendering the loaded names writes the exact prepared word in reverse.
 Every other stack remains as it was at the beginning of this stage. -/
 theorem renderClause_run (l : Fin 12 ↪ K) (S U : Store K) (cs : List (ℕ × Bool))
     (hw : cs.length ≤ 3) (hs : S (l 0) = bitEncode cs) (hU : ClauseLoaded l cs S U) :
@@ -163,7 +163,7 @@ theorem renderClause_run (l : Fin 12 ↪ K) (S U : Store K) (cs : List (ℕ × B
     Nat.mul_le_mul_right E (Nat.add_le_add_right hCount 1)
   exact (Nat.add_le_add_left hm (9 * B + 10)).trans (by dsimp only [E, B, R]; omega)
 
-/-- The whole clause program leaves precisely the canonical prepared encoding in the original
+/- The whole clause program leaves precisely the canonical prepared encoding in the original
 clause field. Its actual running-time bound is linear in the original field's bit length. -/
 theorem prepareClauseProgram_run (l : Fin 12 ↪ K) (S : Store K) (cs : List (ℕ × Bool))
     (hw : cs.length ≤ 3) (hs : S (l 0) = bitEncode cs)

@@ -29,14 +29,14 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Compute the first terminal's dense label in the right-endpoint register. -/
+/- Compute the first terminal's dense label in the right-endpoint register. -/
 noncomputable def terminalRightLabel (l : Fin 11 ↪ K) : Program K Unit :=
   bind (copy (l 2) (l 4) (l 5)) fun _ =>
     bind (copy (l 0) (l 4) (l 5)) fun _ =>
       bind (scaleAddUnary (l 1) (l 4) (l 5) 3) fun _ =>
         bind (decrementUnary (l 4)) (fun _ => decrementUnary (l 4))
 
-/-- Load the junction and its first terminal as a pair of unary vertex numbers. -/
+/- Load the junction and its first terminal as a pair of unary vertex numbers. -/
 noncomputable def terminalLabels (l : Fin 11 ↪ K) : Program K Unit :=
   bind (railLeftLabel l) (fun _ => terminalRightLabel l)
 
@@ -44,7 +44,7 @@ omit [DecidableEq K] in
 private theorem reg_ne {i j : Fin 11} (l : Fin 11 ↪ K) (h : i ≠ j) : l i ≠ l j :=
   fun e => h (l.injective e)
 
-/-- The terminal label calculation changes only its destination and charges the actual copies. -/
+/- The terminal label calculation changes only its destination and charges the actual copies. -/
 theorem terminalRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ)
     (h₀ : S (l 0) = cnt true remaining) (h₁ : S (l 1) = cnt true (i + 1))
     (h₂ : S (l 2) = cnt true b) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :
@@ -89,7 +89,7 @@ theorem terminalRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining :
       bind (decrementUnary (l 4)) (fun _ => decrementUnary (l 4))) hFirst hRest
   exact h.mono (by omega)
 
-/-- Load both labels without modifying the counters or the row accumulator. -/
+/- Load both labels without modifying the counters or the row accumulator. -/
 theorem terminalLabels_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ)
     (h₀ : S (l 0) = cnt true remaining) (h₁ : S (l 1) = cnt true (i + 1))
     (h₂ : S (l 2) = cnt true b) (h₃ : S (l 3) = []) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :

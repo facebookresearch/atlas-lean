@@ -31,7 +31,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Visit each clause payload and put it into the reverse accumulator unchanged. -/
+/- Visit each clause payload and put it into the reverse accumulator unchanged. -/
 noncomputable def flattenClauseFrames (l : Fin 4 ↪ K) : Program K Unit := mapFrames l (pure ())
 
 -- The canonical list word is the concatenation of its complete payload frames.
@@ -64,7 +64,7 @@ private theorem payload_length_le (rows : List (List Bool)) {w : List Bool} (hw 
     · have h' := ih h
       omega
 
-/-- The actual scanner writes the exact flattened literal encoding and restores every stack
+/- The actual scanner writes the exact flattened literal encoding and restores every stack
 other than the source input and reverse accumulator. -/
 theorem flattenClauseFrames_run (l : Fin 4 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
     (hx : S (l 0) = bitEncode φ) (hN : (S (l 0)).length ≤ N)

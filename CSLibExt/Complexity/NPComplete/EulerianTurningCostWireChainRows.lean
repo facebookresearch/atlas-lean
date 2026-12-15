@@ -21,10 +21,10 @@ an interior layer. The last gap uses the output boundary. Each gap visits all wi
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
-/-- The left and right addresses of one gap. -/
+/- The left and right addresses of one gap. -/
 abbrev GapAddress := LayerAddress × LayerAddress
 
-/-- The next gap consumes one switch pair, or emits the final output-boundary gap. -/
+/- The next gap consumes one switch pair, or emits the final output-boundary gap. -/
 def chainAddresses {q : ℕ} (left : LayerAddress) (base stride : ℕ) :
     List (Fin q × Fin q) → List GapAddress
   | [] => [(left, (base, q, q))]
@@ -32,30 +32,30 @@ def chainAddresses {q : ℕ} (left : LayerAddress) (base stride : ℕ) :
     let right := (base, p.1.val, p.2.val)
     (left, right) :: chainAddresses right (base + stride) stride ps
 
-/-- The edge list produced by the schedule scan, retaining the position of every wire. -/
+/- The edge list produced by the schedule scan, retaining the position of every wire. -/
 def wireChainRows {q : ℕ} (left : LayerAddress) (base stride : ℕ) (ps : List (Fin q × Fin q)) :
     List (ℕ × ℕ) := (chainAddresses left base stride ps).flatMap (fun x => gapWireRows x.1 x.2 q)
 
-/-- There is one gap before each switch and one final gap. -/
+/- There is one gap before each switch and one final gap. -/
 @[simp] theorem chainAddresses_length {q : ℕ} (left : LayerAddress) (base stride : ℕ)
     (ps : List (Fin q × Fin q)) : (chainAddresses left base stride ps).length = ps.length + 1 := by
   induction ps generalizing left base with
   | nil => rfl
   | cons p ps ih => simp [chainAddresses, ih]
 
-/-- Right-side addresses are the specified layer at that index, or the end boundary. -/
+/- Right-side addresses are the specified layer at that index, or the end boundary. -/
 def chainRightAt {q : ℕ} (base stride : ℕ) (ps : List (Fin q × Fin q)) (g : ℕ) : LayerAddress :=
   match ps[g]? with
   | some p => (base + g * stride, p.1.val, p.2.val)
   | none => (base + g * stride, q, q)
 
-/-- The left address is either the input boundary or the preceding gap's right address. -/
+/- The left address is either the input boundary or the preceding gap's right address. -/
 def chainLeftAt {q : ℕ} (left : LayerAddress) (base stride : ℕ) (ps : List (Fin q × Fin q)) :
     ℕ → LayerAddress
   | 0 => left
   | g + 1 => chainRightAt base stride ps g
 
-/-- Addressing a cons tail adds exactly one stride to its base. -/
+/- Addressing a cons tail adds exactly one stride to its base. -/
 theorem chainRightAt_cons_succ {q : ℕ} (base stride : ℕ) (p : Fin q × Fin q)
     (ps : List (Fin q × Fin q)) (g : ℕ) :
     chainRightAt base stride (p :: ps) (g + 1) = chainRightAt (base + stride) stride ps g := by
@@ -63,7 +63,7 @@ theorem chainRightAt_cons_succ {q : ℕ} (base stride : ℕ) (p : Fin q × Fin q
   have h : base + (g * stride + stride) = base + (stride + g * stride) := by omega
   rw [h]
 
-/-- The recursive traversal's address at a gap is exactly the indexed mathematical address. -/
+/- The recursive traversal's address at a gap is exactly the indexed mathematical address. -/
 theorem chainAddresses_getElem {q : ℕ} (left : LayerAddress) (base stride : ℕ)
     (ps : List (Fin q × Fin q)) (g : ℕ) (hg : g < (chainAddresses left base stride ps).length) :
     (chainAddresses left base stride ps)[g] =

@@ -30,16 +30,16 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The single-ring pass followed by resetting the two size registers. -/
+/- The single-ring pass followed by resetting the two size registers. -/
 noncomputable def emitCountedSpokes (l : Fin 19 ↪ K) : Program K Unit :=
   bind (copy (l 1) (l 16) (l 7)) fun _ =>
     bind (emitSpokeRing l) fun _ => bind (scaleAddUnary (l 1) (l 2) (l 7) 3)
       (fun _ => clearWords [l 1, l 16])
 
-/-- The uniform bound charges every loop body, the size copy, base advance and cleanup. -/
+/- The uniform bound charges every loop body, the size copy, base advance and cleanup. -/
 def countedSpokesBound (m N L : ℕ) : ℕ := m * (spokePairBound N L + 1) + 11 * m + 14
 
-/-- The ring pass changes precisely the base, running spoke count, and reverse row word. -/
+/- The ring pass changes precisely the base, running spoke count, and reverse row word. -/
 theorem emitCountedSpokes_run (l : Fin 19 ↪ K) (S : Store K) (rows : List (List Bool))
     (base total j m N L : ℕ)
     (h : SpokeRingRegisters l (update S (l 1) (cnt true m)) rows m base total L)

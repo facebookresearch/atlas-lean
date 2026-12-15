@@ -29,11 +29,11 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- A ring's ordered rail rows, in increasing junction position and increasing rail index. -/
+/- A ring's ordered rail rows, in increasing junction position and increasing rail index. -/
 def ringRailRows (b m : ℕ) : List (ℕ × ℕ) :=
   (List.range m).flatMap fun i => railRowsAt b i (m - 1 - i)
 
-/-- Canonical list encoding preserves append as word concatenation. -/
+/- Canonical list encoding preserves append as word concatenation. -/
 theorem encodeEdgeRows_append (as bs : List (ℕ × ℕ)) :
     bitEncode (as ++ bs) = bitEncode as ++ bitEncode bs := by
   induction as with
@@ -49,11 +49,11 @@ private theorem encodeEdgeRows_flatMap (f : ℕ → List (ℕ × ℕ)) (is : Lis
   | nil => rfl
   | cons i is ih => rw [List.flatMap_cons, List.flatMap_cons, encodeEdgeRows_append, ih]
 
-/-- Emit the rail block of one ring, preserving the ring size and offset in unary. -/
+/- Emit the rail block of one ring, preserving the ring size and offset in unary. -/
 noncomputable def emitRingRails (l : Fin 11 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (emitRailJoin l)
 
-/-- The full ordered rail block is emitted by the actual bounded machine. The step count is in
+/- The full ordered rail block is emitted by the actual bounded machine. The step count is in
 `m` and in an upper bound on the dense labels, not in the raw input variable name. -/
 theorem emitRingRails_run (l : Fin 11 ↪ K) (S : Store K) (b m N : ℕ) (hN : b + m ≤ N)
     (h₀ : S (l 0) = cnt true m) (h₁ : S (l 1) = []) (h₂ : S (l 2) = cnt true b)

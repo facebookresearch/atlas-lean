@@ -27,7 +27,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Subtract slot 1 from the copied first count at 2, with loop scratch at 4. -/
+/- Subtract slot 1 from the copied first count at 2, with loop scratch at 4. -/
 def unaryLeSubtractIndices : Fin 3 ↪ Fin 5 where
   toFun i := match i.val with
     | 0 => 1
@@ -35,13 +35,13 @@ def unaryLeSubtractIndices : Fin 3 ↪ Fin 5 where
     | _ => 2
   inj' := by decide
 
-/-- Test whether the count at 0 is at most the count at 1. -/
+/- Test whether the count at 0 is at most the count at 1. -/
 noncomputable def unaryLe (l : Fin 5 ↪ K) : Program K Bool :=
   bind (copy (l 0) (l 2) (l 3)) fun _ =>
     bind (subtractUnary (unaryLeSubtractIndices.trans l)) fun _ =>
       bind (empty (l 2)) fun ok => bind (clear (l 2)) (fun _ => pure ok)
 
-/-- Both input counts and all scratch stacks are unchanged at the end of the comparison. -/
+/- Both input counts and all scratch stacks are unchanged at the end of the comparison. -/
 theorem unaryLe_run (l : Fin 5 ↪ K) (S : Store K) (a b : ℕ)
     (ha : S (l 0) = cnt true a) (hb : S (l 1) = cnt true b)
     (he₂ : S (l 2) = []) (he₃ : S (l 3) = []) (he₄ : S (l 4) = []) :

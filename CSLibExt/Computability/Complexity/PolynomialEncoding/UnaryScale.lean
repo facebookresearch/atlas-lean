@@ -27,12 +27,12 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Add the source count `c` times to the destination, for a static coefficient `c`. -/
+/- Add the source count `c` times to the destination, for a static coefficient `c`. -/
 noncomputable def scaleAddUnary (a b tmp : K) : ℕ → Program K Unit
   | 0 => pure ()
   | c + 1 => bind (copy a b tmp) (fun _ => scaleAddUnary a b tmp c)
 
-/-- Scaling and adding a unary count leaves the source and scratch unchanged and returns
+/- Scaling and adding a unary count leaves the source and scratch unchanged and returns
 exactly the expected destination count. -/
 theorem scaleAddUnary_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b ≠ tmp)
     (c : ℕ) (S : Store K) (m n : ℕ) (ha : S a = cnt true m) (hb : S b = cnt true n)

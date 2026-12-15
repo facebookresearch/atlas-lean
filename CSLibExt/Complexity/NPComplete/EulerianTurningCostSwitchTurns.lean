@@ -28,11 +28,11 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (S : SwitchNetwork n)
 
-/-- The unordered pair for one incoming segment and its selected outgoing segment. -/
+/- The unordered pair for one incoming segment and its selected outgoing segment. -/
 def selectedLayerPair (k : Fin S.schedule.length) (active : Bool) (i : Fin n) : Sym2 S.Edge :=
   s((k.castSucc, i), (k.succ, switchPerm (S.schedule.get k) active i))
 
-/-- The selected turns at one layer vertex, including one turn for each incoming wire there. -/
+/- The selected turns at one layer vertex, including one turn for each incoming wire there. -/
 def selectedLayerTurns (k : Fin S.schedule.length) (active : Bool) (w : Fin n) :
     Finset (Sym2 S.Edge) :=
   ((Finset.univ : Finset (Fin n)).filter fun i =>
@@ -51,7 +51,7 @@ private theorem mem_selectedLayerPair_iff (k : Fin S.schedule.length) (active : 
     · exact Or.inl (Prod.ext (Fin.ext h) ht)
     · exact Or.inr (Prod.ext (Fin.ext h) ht)
 
-/-- At an interior layer vertex the selected turns are a transition system. -/
+/- At an interior layer vertex the selected turns are a transition system. -/
 theorem selectedLayerTurns_isTransitionSystem (k : Fin S.schedule.length) (active : Bool)
     (w : Fin n) : S.graph.IsTransitionSystem (S.layer k w) (S.selectedLayerTurns k active w) := by
   let perm := switchPerm (S.schedule.get k) active

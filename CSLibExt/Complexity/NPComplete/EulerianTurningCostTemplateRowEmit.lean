@@ -28,12 +28,12 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Compile a fixed template row into a sequence of literal emissions. -/
+/- Compile a fixed template row into a sequence of literal emissions. -/
 noncomputable def emitTemplateRow (l : Fin 7 ↪ K) : List (ℕ × Bool) → Program K Unit
   | [] => pure ()
   | lit :: row => bind (emitTemplateLiteral l lit) (fun _ => emitTemplateRow l row)
 
-/-- The program writes the exact reverse canonical clause word and preserves the layout.
+/- The program writes the exact reverse canonical clause word and preserves the layout.
 The bound counts the literal frames and their underlying shifted name bit lengths. -/
 theorem emitTemplateRow_run (l : Fin 7 ↪ K) (S : Store K) (B : ℕ) (names : Fin 3 → ℕ)
     (row : List (ℕ × Bool)) (hsmall : ∀ lit ∈ row, lit.1 < 6) (hbase : 2 ≤ B)

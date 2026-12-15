@@ -31,31 +31,31 @@ open SatTokenWords
 
 variable {K A : Type} [DecidableEq K]
 
-/-- One token stack and the Boolean stacks of the downstream program. -/
+/- One token stack and the Boolean stacks of the downstream program. -/
 @[reducible] def Alphabet (K : Type) : Option K → Type
   | none => Sym
   | some _ => Bool
 
-/-- The width emitter's token stack and its output, which is the next stage's input. -/
+/- The width emitter's token stack and its output, which is the next stage's input. -/
 def widthEmbedding (input : K) : SEmb SatTokenWords.Alphabet (Alphabet K) where
   e k := if k then some input else none
   inj a b h := by cases a <;> cases b <;> simp_all
   ι k := by cases k <;> exact Equiv.refl _
 
-/-- The all-bit program runs on the downstream stacks, leaving the token stack alone. -/
+/- The all-bit program runs on the downstream stacks, leaving the token stack alone. -/
 def downstreamEmbedding (K : Type) : SEmb (fun _ : K => Bool) (Alphabet K) where
   e := some
   inj _ _ := Option.some.inj
   ι _ := Equiv.refl Bool
 
-/-- The label space of the width scan followed by a closed stack program. -/
+/- The label space of the width scan followed by a closed stack program. -/
 abbrev Label (p : StackProgram.Code (fun _ : K => Bool) A) := WidthLabel ⊕ (p.Lab ⊕ Unit)
 
-/-- The framing exit is the first label of the downstream program, not a halt. -/
+/- The framing exit is the first label of the downstream program, not a halt. -/
 def widthLabels (p : StackProgram.Code (fun _ : K => Bool) A) : WidthLabel → Label p := fun l =>
   if l = .inr 2 then .inr (.inl p.start) else .inl l
 
-/-- The two machine segments share exactly the framed-data stack. -/
+/- The two machine segments share exactly the framed-data stack. -/
 def prog (p : StackProgram.Code (fun _ : K => Bool) A) (input : K) :
     Label p → TM2.Stmt (Alphabet K) (Label p) Bool
   | .inl l => mapS (widthEmbedding input) (widthLabels p) (widthProg l)
@@ -69,7 +69,7 @@ private theorem embedsWidth (p : StackProgram.Code (fun _ : K => Bool) A) (input
   · subst l; exact Or.inr rfl
   · exact Or.inl (by rw [widthLabels, ite_eq_right h]; rfl)
 
-/-- Compile together the 3SAT framing and the downstream bit machine. The hypothesis is a
+/- Compile together the 3SAT framing and the downstream bit machine. The hypothesis is a
 bounded actual run for every framed formula (including the empty width-rejection word). -/
 @[reducible] noncomputable def emitter (p : StackProgram.Code (fun _ : K => Bool) A) (input out : K)
     (g : CNF → List Bool) (B : ℕ → ℕ) (hb : Monotone B)
@@ -145,7 +145,7 @@ bounded actual run for every framed formula (including the empty width-rejection
     simp only [List.map_id, hy] at ho
     simpa using ho
 
-/-- Lift the downstream polynomial run bound to the complete bitstring pipeline, including
+/- Lift the downstream polynomial run bound to the complete bitstring pipeline, including
 malformed input decoding and the width-rejection branch. -/
 theorem isPolyTime_of_runs [Finite K] (p : StackProgram.Code (fun _ : K => Bool) A)
     (input out : K) (ks : List K) (hk : ks.Nodup) (hc : ∀ k, k ∈ ks)

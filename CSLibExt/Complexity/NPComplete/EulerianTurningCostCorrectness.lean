@@ -34,7 +34,7 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- A nonempty formula has a used variable and hence an apex spoke. -/
+/- A nonempty formula has a used variable and hence an apex spoke. -/
 theorem apexPorts_length_pos_of_length_pos (hne : 0 < φ.length) : 0 < φ.apexPorts.length := by
   let c : Fin φ.length := ⟨0, hne⟩
   let v := φ.variableOf (c, 0)
@@ -49,7 +49,8 @@ private theorem lift_reachable {V V' : Type*} {G : SimpleGraph V} {H : SimpleGra
   | nil => rfl
   | cons h _ ih => exact (hlift h).trans ih
 
-/-- A nonempty satisfiable triangle formula gives a zero-cost Eulerian circuit in the
+/-- **A satisfying assignment yields a zero-cost Eulerian circuit.**
+A nonempty satisfiable triangle formula gives a zero-cost Eulerian circuit in the
 constructed, loopless multigraph of maximum degree eight. This result for the adapted graph
 is derived here from the source's analogous converse arguments, using the fixed-width slots,
 variable rings and explicit finite switch schedule of this construction.
@@ -150,9 +151,14 @@ theorem exists_zeroCostCircuit_of_satisfiable (hne : 0 < φ.length)
   exact φ.reductionGraph.exists_zeroCostCircuit_of_connected_transitionGraph T hT
     φ.reductionCosts hzero ((φ.reductionGraph.transitionGraph_connected_iff_pairGraph T hT).mpr hCG)
 
-/-- For a nonempty triangle formula, the degree-eight graph admits a zero-cost Eulerian circuit
+/-- **Zero-cost circuits characterize satisfiability of prepared triangles.**
+For a nonempty triangle formula, the degree-eight graph admits a zero-cost Eulerian circuit
 exactly when the formula is satisfiable. This decision equivalence is derived here from the
-finite construction and the description of its tours. -/
+finite construction and the description of its tours.
+
+Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
+and the complexity of Eulerian circuits with turning costs*
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
 theorem exists_zeroCostCircuit_iff_satisfiable (hne : 0 < φ.length) :
     (∃ (u : φ.ReductionVertex) (p : φ.reductionGraph.IndexedWalk u u),
       p.IsEulerian ∧ p.turningCost φ.reductionCosts = 0) ↔

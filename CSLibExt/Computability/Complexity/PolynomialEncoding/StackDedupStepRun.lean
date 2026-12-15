@@ -28,7 +28,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- A zero count means the raw word was absent. -/
+/- A zero count means the raw word was absent. -/
 theorem numWordMatches_eq_zero_iff (q : List Bool) (rows : List (List Bool)) :
     numWordMatches q rows = 0 ↔ q ∉ rows := by
   constructor
@@ -44,7 +44,7 @@ theorem numWordMatches_eq_zero_iff (q : List Bool) (rows : List (List Bool)) :
     obtain ⟨hq', h⟩ := List.mem_filter.mp hq'
     exact hn ((of_decide_eq_true h) ▸ hq')
 
-/-- At a loop boundary retain the two live words and leave every work stack empty. -/
+/- At a loop boundary retain the two live words and leave every work stack empty. -/
 def DedupReady (l : Fin 11 ↪ K) (S : Store K) : Prop :=
   S (l 1) = [] ∧ S (l 2) = [] ∧ ∀ i : Fin 11, 4 ≤ i.val → S (l i) = []
 
@@ -60,7 +60,7 @@ private theorem high_ne (l : Fin 11 ↪ K) (i : Fin 11) (hi : 4 ≤ i.val)
   have h := congrArg Fin.val he
   omega
 
-/-- Test a completed count and either frame or discard the selected word. -/
+/- Test a completed count and either frame or discard the selected word. -/
 theorem finishDedupPayload_run (l : Fin 11 ↪ K) (S : Store K) (n : ℕ)
     (he : S (l 7) = []) :
     Works (bind (empty (l 7)) (finishDedupPayload l)) (n + (S (l 1)).length + 4)
@@ -100,12 +100,12 @@ theorem finishDedupPayload_run (l : Fin 11 ↪ K) (S : Store K) (n : ℕ)
     rw [ite_eq_right hn]
     exact (bind_some (q := finishDedupPayload l) hE hCont).mono (by omega)
 
-/-- The store after retaining or discarding one word, with the suffix ready to scan. -/
+/- The store after retaining or discarding one word, with the suffix ready to scan. -/
 def dedupStepStore (l : Fin 11 ↪ K) (S : Store K) (w : List Bool) (ws : List (List Bool)) :
     Store K := setTwo S (l 0) (l 3) (ws.flatMap delimit)
       ((if w ∈ ws then [] else (delimit w).reverse) ++ S (l 3))
 
-/-- There is at least one bit per framed word, even for an empty payload. -/
+/- There is at least one bit per framed word, even for an empty payload. -/
 theorem frameCount_le (ws : List (List Bool)) : ws.length ≤ (ws.flatMap delimit).length := by
   induction ws with
   | nil => exact le_rfl
@@ -113,7 +113,7 @@ theorem frameCount_le (ws : List (List Bool)) : ws.length ≤ (ws.flatMap delimi
     simp only [List.flatMap_cons, List.length_cons, List.length_append, length_delimit]
     omega
 
-/-- One successful iteration consumes exactly one frame. -/
+/- One successful iteration consumes exactly one frame. -/
 theorem dedupFrameStep_run (l : Fin 11 ↪ K) (S : Store K) (w : List Bool)
     (ws : List (List Bool)) (N : ℕ) (hx : S (l 0) = delimit w ++ ws.flatMap delimit)
     (hN : (S (l 0)).length ≤ N) (hS : DedupReady l S) :

@@ -24,7 +24,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL
 
-/-- A clause on three distinct variables, indexed by the three corners of a triangle. -/
+/- A clause on three distinct variables, indexed by the three corners of a triangle. -/
 structure ClauseTriangle (n : ℕ) where
   /-- The variable and polarity at each corner. -/
   literal : Fin 3 → Fin n × Bool
@@ -33,7 +33,7 @@ structure ClauseTriangle (n : ℕ) where
 
 namespace ClauseTriangle
 
-/-- Package a ternary clause whose variable names are already within the finite range. -/
+/- Package a ternary clause whose variable names are already within the finite range. -/
 def ofClause {n : ℕ} (c : CNFClause) (hw : c.length = 3) (hd : (c.map Prod.fst).Nodup)
     (hb : ∀ l ∈ c, l.1 < n) : ClauseTriangle n where
   literal i :=
@@ -49,11 +49,11 @@ def ofClause {n : ℕ} (c : CNFClause) (hw : c.length = 3) (hd : (c.map Prod.fst
     simp only [List.getElem_map]
     exact congrArg Fin.val h
 
-/-- An assignment satisfies a triangle clause when it satisfies its literal at some corner. -/
+/- An assignment satisfies a triangle clause when it satisfies its literal at some corner. -/
 def Satisfies {n : ℕ} (a : Fin n → Bool) (c : ClauseTriangle n) : Prop :=
   ∃ i, a (c.literal i).1 = (c.literal i).2
 
-/-- The finite triangle and its list of literals have the same satisfaction predicate. -/
+/- The finite triangle and its list of literals have the same satisfaction predicate. -/
 theorem ofClause_satisfies {n : ℕ} (c : CNFClause) (hw : c.length = 3)
     (hd : (c.map Prod.fst).Nodup) (hb : ∀ l ∈ c, l.1 < n) (a : ℕ → Bool) :
     (ofClause c hw hd hb).Satisfies (fun i => a i.val) ↔ c.Satisfies a := by
@@ -71,17 +71,17 @@ theorem ofClause_satisfies {n : ℕ} (c : CNFClause) (hw : c.length = 3)
 
 end ClauseTriangle
 
-/-- A formula whose clauses are indexed triangles on one finite variable set. -/
+/- A formula whose clauses are indexed triangles on one finite variable set. -/
 abbrev TriangleFormula (n : ℕ) := List (ClauseTriangle n)
 
-/-- Convert compact, ternary clauses to a list of clause triangles. -/
+/- Convert compact, ternary clauses to a list of clause triangles. -/
 def triangleFormula {n : ℕ} (φ : CNF)
     (ht : ∀ c ∈ φ, c.length = 3 ∧ (c.map Prod.fst).Nodup)
     (hb : ∀ c ∈ φ, ∀ l ∈ c, l.1 < n) : TriangleFormula n :=
   φ.attach.map fun (c : {c // c ∈ φ}) =>
     ClauseTriangle.ofClause c.val (ht c.val c.prop).1 (ht c.val c.prop).2 (hb c.val c.prop)
 
-/-- Triangle preparation preserves clause satisfaction for every assignment on natural names. -/
+/- Triangle preparation preserves clause satisfaction for every assignment on natural names. -/
 theorem triangleFormula_satisfies {n : ℕ} (φ : CNF)
     (ht : ∀ c ∈ φ, c.length = 3 ∧ (c.map Prod.fst).Nodup)
     (hb : ∀ c ∈ φ, ∀ l ∈ c, l.1 < n) (a : ℕ → Bool) :
@@ -98,7 +98,7 @@ theorem triangleFormula_satisfies {n : ℕ} (φ : CNF)
     obtain ⟨c, -, rfl⟩ := List.mem_map.mp hmem
     exact (ClauseTriangle.ofClause_satisfies _ _ _ _ _).mpr (h c.val c.prop)
 
-/-- Satisfiability is equivalent to an assignment on the finite triangle variables. -/
+/- Satisfiability is equivalent to an assignment on the finite triangle variables. -/
 theorem triangleFormula_sat_iff {n : ℕ} (φ : CNF)
     (ht : ∀ c ∈ φ, c.length = 3 ∧ (c.map Prod.fst).Nodup)
     (hb : ∀ c ∈ φ, ∀ l ∈ c, l.1 < n) :
@@ -116,7 +116,7 @@ theorem triangleFormula_sat_iff {n : ℕ} (φ : CNF)
   · rintro ⟨a, ha⟩
     exact ⟨fun i => a i.val, (triangleFormula_satisfies φ ht hb a).mpr ha⟩
 
-/-- Prepare an arbitrary CNF whose clauses have at most three literals for the graph construction:
+/- Prepare an arbitrary CNF whose clauses have at most three literals for the graph construction:
 remove and pad clauses, compact variable names, and package the three distinct corners. -/
 def prepareTriangles (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     TriangleFormula (occurringVars (prepareFormula φ)).length :=
@@ -124,7 +124,7 @@ def prepareTriangles (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     (fun _ hc => compactFormula_ternary (fun _ h => prepareFormula_ternary hw h) hc)
     (fun _ hc _ hl => compactFormula_variable_lt hc hl)
 
-/-- The prepared triangles admit a satisfying assignment exactly when the original formula does. -/
+/- The prepared triangles admit a satisfying assignment exactly when the original formula does. -/
 theorem prepareTriangles_sat_iff (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     (∃ a : Fin (occurringVars (prepareFormula φ)).length → Bool,
       ∀ t ∈ prepareTriangles φ hw, t.Satisfies a) ↔ CNFSat φ := by

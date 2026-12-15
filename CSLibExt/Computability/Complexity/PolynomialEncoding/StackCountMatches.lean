@@ -28,19 +28,19 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Query one payload and replace it by a single mark on equality, or by the empty word. -/
+/- Query one payload and replace it by a single mark on equality, or by the empty word. -/
 noncomputable def markEqualWord (l : Fin 7 ↪ K) : Program K Unit :=
   bind (equalWord (l 1) (l 4) (l 5) (l 6)) fun eq =>
     bind (clear (l 1)) fun _ => if eq then pushWord (l 1) [true] else pure ()
 
-/-- The payload replacement, as a pure word function for the frame scan. -/
+/- The payload replacement, as a pure word function for the frame scan. -/
 def equalityMark (q w : List Bool) : List Bool := if w = q then [true] else []
 
 omit [DecidableEq K] in
 private theorem countSlot_ne (l : Fin 7 ↪ K) {a b : Fin 7} (h : a ≠ b) : l a ≠ l b :=
   fun he => h (l.injective he)
 
-/-- The payload replacement runs in linear time in its own bit length. The query and all
+/- The payload replacement runs in linear time in its own bit length. The query and all
 scratch stacks have their original contents at exit. -/
 theorem markEqualWord_run (l : Fin 7 ↪ K) (S : Store K) (h₅ : S (l 5) = []) (h₆ : S (l 6) = []) :
     Works (markEqualWord l) (4 * (S (l 1)).length + 5) S
@@ -61,16 +61,16 @@ theorem markEqualWord_run (l : Fin 7 ↪ K) (S : Store K) (h₅ : S (l 5) = []) 
   refine (bind_some heq (bind_some hcl hlast)).mono ?_
   omega
 
-/-- The four-frame workspace is slots 0–3; the query and comparison scratch are slots 4–6. -/
+/- The four-frame workspace is slots 0–3; the query and comparison scratch are slots 4–6. -/
 def matchFrameLayout (l : Fin 7 ↪ K) : Fin 4 ↪ K :=
   ⟨fun i => l ⟨i.val, by have := i.isLt; omega⟩, fun _ _ he =>
     Fin.ext (congrArg (fun i : Fin 7 => i.val) (l.injective he))⟩
 
-/-- Scan the framed words from slot 0 and count the query matches into slot 3. -/
+/- Scan the framed words from slot 0 and count the query matches into slot 3. -/
 noncomputable def countFramedMatches (l : Fin 7 ↪ K) : Program K Unit :=
   mapFrames (matchFrameLayout l) (markEqualWord l)
 
-/-- The mathematical count, regardless of the order of matching rows. -/
+/- The mathematical count, regardless of the order of matching rows. -/
 def numWordMatches (q : List Bool) (rows : List (List Bool)) : ℕ :=
   (rows.filter fun w => decide (w = q)).length
 
@@ -101,8 +101,11 @@ private theorem framed_len_bound (rows : List (List Bool)) {w : List Bool} (hw :
     · have hh := ih ht
       omega
 
-/-- The stack machine counts the occurrences of the read-only query with an input-relative
-polynomial step bound. The query and comparison scratch are restored. -/
+/-- **Bounded scan counts matches in a framed stack word.**
+The stack machine counts the occurrences of the read-only query with an input-relative
+polynomial step bound. The query and comparison scratch are restored.
+
+Source: derived here. -/
 theorem countFramedMatches_run (l : Fin 7 ↪ K) (rows : List (List Bool)) (q : List Bool)
     (S : Store K) (N : ℕ) (h₀ : S (l 0) = rows.flatMap delimit) (hN : (S (l 0)).length ≤ N)
     (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) (h₄ : S (l 4) = q)

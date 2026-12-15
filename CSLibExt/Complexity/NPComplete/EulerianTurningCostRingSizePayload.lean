@@ -29,7 +29,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Place the read-only raw occurrence list at 4, query at 1, and generated count at 14. -/
+/- Place the read-only raw occurrence list at 4, query at 1, and generated count at 14. -/
 def ringSizeScanIndices : Fin 12 ↪ Fin 16 where
   toFun i := match i.val with
     | 0 => 4
@@ -40,15 +40,15 @@ def ringSizeScanIndices : Fin 12 ↪ Fin 16 where
     | _ => ⟨i.val + 1, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- The selected variable's frame, with size represented in unary. -/
+/- The selected variable's frame, with size represented in unary. -/
 def ringSizeFrame (rows : List (List Bool)) (q : List Bool) : List Bool :=
   delimit (cnt true (2 * numWordMatches q rows + 1))
 
-/-- Clear the query, frame the size, and return the forward count frame in the payload stack. -/
+/- Clear the query, frame the size, and return the forward count frame in the payload stack. -/
 noncomputable def finishRingSizeFrame (l : Fin 16 ↪ K) : Program K Unit :=
   bind (clear (l 1)) fun _ => bind (frame (l 14) (l 15)) fun _ => move (l 15) (l 1)
 
-/-- Produce one ring-size frame in place of a variable-name payload. -/
+/- Produce one ring-size frame in place of a variable-name payload. -/
 noncomputable def ringSizeScanPayload (l : Fin 16 ↪ K) : Program K Unit :=
   bind (countRingSize (ringSizeScanIndices.trans l)) (fun _ => finishRingSizeFrame l)
 
@@ -56,7 +56,7 @@ omit [DecidableEq K] in
 private theorem reg_ne {i j : Fin 16} (l : Fin 16 ↪ K) (h : i ≠ j) : l i ≠ l j :=
   fun e => h (l.injective e)
 
-/-- The framing phase changes only the payload; the underlying unary count is consumed. -/
+/- The framing phase changes only the payload; the underlying unary count is consumed. -/
 theorem finishRingSizeFrame_run (l : Fin 16 ↪ K) (S : Store K) (m : ℕ)
     (h₁₄ : S (l 14) = []) (h₁₅ : S (l 15) = []) :
     Works (finishRingSizeFrame l) ((S (l 1)).length + 3 * m + 4)
@@ -96,7 +96,7 @@ theorem finishRingSizeFrame_run (l : Fin 16 ↪ K) (S : Store K) (m : ℕ)
   simp only [cnt, List.length_replicate]
   omega
 
-/-- Count and frame the exact ring-size payload with a bound in the table and query bit lengths. -/
+/- Count and frame the exact ring-size payload with a bound in the table and query bit lengths. -/
 theorem ringSizeScanPayload_run (l : Fin 16 ↪ K) (S : Store K) (rows : List (List Bool))
     (q : List Bool) (N Q : ℕ) (h₄ : S (l 4) = rows.flatMap delimit)
     (hN : (S (l 4)).length ≤ N) (h₁ : S (l 1) = q) (hQ : q.length ≤ Q)

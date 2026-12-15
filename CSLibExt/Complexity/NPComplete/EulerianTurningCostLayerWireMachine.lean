@@ -31,10 +31,10 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- A wire's label relative to the beginning of its layer. -/
+/- A wire's label relative to the beginning of its layer. -/
 def layerWireLabel (base a b w : ℕ) : ℕ := base + retainedWireRank b (representativeWire a b w)
 
-/-- Locate the first, second and current wire indices at 1–3 and representative at 4. -/
+/- Locate the first, second and current wire indices at 1–3 and representative at 4. -/
 def wireRepresentativeIndices : Fin 7 ↪ Fin 10 where
   toFun i := match i.val with
     | 0 => 1
@@ -46,7 +46,7 @@ def wireRepresentativeIndices : Fin 7 ↪ Fin 10 where
     | _ => 9
   inj' := by decide
 
-/-- Locate the representative at 4, deleted position at 2 and computed rank at 5. -/
+/- Locate the representative at 4, deleted position at 2 and computed rank at 5. -/
 def wireRankIndices : Fin 6 ↪ Fin 10 where
   toFun i := match i.val with
     | 0 => 4
@@ -57,12 +57,12 @@ def wireRankIndices : Fin 6 ↪ Fin 10 where
     | _ => 9
   inj' := by decide
 
-/-- Convert the base and loaded rank into the output label and discard both temporary indices. -/
+/- Convert the base and loaded rank into the output label and discard both temporary indices. -/
 noncomputable def writeLayerWireLabel (l : Fin 10 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 6) (l 9)) fun _ =>
     bind (copy (l 5) (l 6) (l 9)) (fun _ => clearWords [l 4, l 5])
 
-/-- From the exact loaded counters, the final write and cleanup change only the output. -/
+/- From the exact loaded counters, the final write and cleanup change only the output. -/
 theorem writeLayerWireLabel_run (l : Fin 10 ↪ K) (S : Store K) (base rep rank : ℕ)
     (hb : S (l 0) = cnt true base) (he₄ : S (l 4) = []) (he₅ : S (l 5) = [])
     (he₆ : S (l 6) = []) (he₉ : S (l 9) = []) :
@@ -107,12 +107,12 @@ theorem writeLayerWireLabel_run (l : Fin 10 ↪ K) (S : Store K) (base rep rank 
     hBase (bind_some (q := fun _ => clearWords [l 4, l 5]) hRank hClear)
   exact h.mono (by omega)
 
-/-- Compute a numeric label at slot 6 from base, switch pair and wire at slots 0–3. -/
+/- Compute a numeric label at slot 6 from base, switch pair and wire at slots 0–3. -/
 noncomputable def layerWireProgram (l : Fin 10 ↪ K) : Program K Unit :=
   bind (representativeWireProgram (wireRepresentativeIndices.trans l)) fun _ =>
     bind (deletedRankProgram (wireRankIndices.trans l)) (fun _ => writeLayerWireLabel l)
 
-/-- The actual interior address routine preserves the input registers, with generated bound `N`. -/
+/- The actual interior address routine preserves the input registers, with generated bound `N`. -/
 theorem layerWireProgram_run (l : Fin 10 ↪ K) (S : Store K) (base a b w N : ℕ)
     (hB : base ≤ N) (ha : a ≤ N) (hb : b ≤ N) (hw : w ≤ N)
     (h₀ : S (l 0) = cnt true base) (h₁ : S (l 1) = cnt true a)

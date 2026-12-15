@@ -27,7 +27,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The unary input and the four working positions used to print one field. -/
+/- The unary input and the four working positions used to print one field. -/
 def fieldLayout (input : K) (l : Fin 4 ↪ K) (hi : input ∉ Set.range l) : Fin 5 ↪ K where
   toFun i := if h : i.val = 0 then input else l ⟨i.val - 1, by have := i.isLt; omega⟩
   inj' := by
@@ -44,20 +44,20 @@ def fieldLayout (input : K) (l : Fin 4 ↪ K) (hi : input ∉ Set.range l) : Fin
       change i.val - 1 = j.val - 1 at he
       omega
 
-/-- A field plan gives a read-only unary register and whether to delimit that field. -/
+/- A field plan gives a read-only unary register and whether to delimit that field. -/
 abbrev UnaryFields (l : Fin 4 ↪ K) := List ({k : K // k ∉ Set.range l} × Bool)
 
-/-- Sequentially write all fields in the row. The reverse row is in slot 3. -/
+/- Sequentially write all fields in the row. The reverse row is in slot 3. -/
 noncomputable def writeUnaryFields (l : Fin 4 ↪ K) : UnaryFields l → Program K Unit
   | [] => pure ()
   | (k, framed) :: fields => bind (writeUnaryField (fieldLayout k.val l k.prop) framed)
       (fun _ => writeUnaryFields l fields)
 
-/-- The forward word of all the requested numeric fields. -/
+/- The forward word of all the requested numeric fields. -/
 def fieldsWord {l : Fin 4 ↪ K} (fields : UnaryFields l) (S : Store K) : List Bool :=
   fields.flatMap fun (k, framed) => unaryFieldWord framed (S k.val).length
 
-/-- The field printer preserves every register apart from the reverse row accumulator. -/
+/- The field printer preserves every register apart from the reverse row accumulator. -/
 theorem writeUnaryFields_run (l : Fin 4 ↪ K) (fields : UnaryFields l) (S : Store K) (N : ℕ)
     (h₀ : S (l 0) = []) (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])
     (hv : ∀ p ∈ fields, S p.1.val = cnt true (S p.1.val).length ∧ (S p.1.val).length ≤ N) :

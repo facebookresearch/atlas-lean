@@ -27,7 +27,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Fixed ring information and empty scratch common to both visits. -/
+/- Fixed ring information and empty scratch common to both visits. -/
 structure SpokeRingRegisters (l : Fin 19 ↪ K) (S : Store K) (rows : List (List Bool))
     (m base total L : ℕ) : Prop where
   size : S (l 1) = cnt true m
@@ -38,7 +38,7 @@ structure SpokeRingRegisters (l : Fin 19 ↪ K) (S : Store K) (rows : List (List
   scratch : ∀ i : Fin 19, 7 ≤ i.val → i.val < 16 → S (l i) = []
 
 omit [DecidableEq K] in
-/-- The fixed-ring premise transfers through an update confined to counters and the accumulator. -/
+/- The fixed-ring premise transfers through an update confined to counters and the accumulator. -/
 theorem SpokeRingRegisters.frame {l : Fin 19 ↪ K} {S T : Store K} {rows : List (List Bool)}
     {m base total L : ℕ} (h : SpokeRingRegisters l S rows m base total L)
     (hf : ∀ i : Fin 19, i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 5 ∨ (7 ≤ i.val ∧ i.val < 16) →
@@ -48,7 +48,7 @@ theorem SpokeRingRegisters.frame {l : Fin 19 ↪ K} {S T : Store K} {rows : List
     by rw [hf 5 (by decide)]; exact h.tableBound,
     fun i ha hb => (hf i (Or.inr (Or.inr (Or.inr (Or.inr ⟨ha, hb⟩))))).trans (h.scratch i ha hb)⟩
 
-/-- The actual program for the odd half first increments, then clears, the loaded slot. -/
+/- The actual program for the odd half first increments, then clears, the loaded slot. -/
 theorem emitOddSpoke_run (l : Fin 19 ↪ K) (S : Store K) (rows : List (List Bool))
     (m base total j s N L : ℕ) (h : SpokeRingRegisters l S rows m base total L)
     (h₀ : S (l 0) = cnt true s) (h₄ : S (l 4) = cnt true j)
@@ -97,10 +97,10 @@ theorem emitOddSpoke_run (l : Fin 19 ↪ K) (S : Store K) (rows : List (List Boo
     hPush (bind_some (q := fun _ => clear (l 0)) hSlot hClear)
   exact hRun.mono (by omega)
 
-/-- The exact time bound for visiting the even and odd slots. -/
+/- The exact time bound for visiting the even and odd slots. -/
 def spokePairBound (N L : ℕ) : ℕ := 2 * spokeSlotBound N L + 3 * N + 20
 
-/-- One counted-loop body prints the canonical rows of these two original slots and returns
+/- One counted-loop body prints the canonical rows of these two original slots and returns
 exactly the next wire count. All intermediate scratch, including the slot, is restored. -/
 theorem emitSpokePair_run (l : Fin 19 ↪ K) (S : Store K) (rows : List (List Bool))
     (m base total j i N L : ℕ) (h : SpokeRingRegisters l S rows m base total L)

@@ -26,11 +26,11 @@ namespace SwitchNetwork
 
 variable {n : ℕ}
 
-/-- Apply a particular scheduled transposition when selected, and the identity otherwise. -/
+/- Apply a particular scheduled transposition when selected, and the identity otherwise. -/
 def switchPerm (wires : Fin n × Fin n) (selectSwitch : Bool) : Equiv.Perm (Fin n) :=
   if selectSwitch then Equiv.swap wires.1 wires.2 else 1
 
-/-- The permutation after passing the first `k` layers, taking the layers in forward order.
+/- The permutation after passing the first `k` layers, taking the layers in forward order.
 If `k` exceeds the schedule length this acts on every layer. -/
 def forwardThrough : (schedule : List (Fin n × Fin n)) →
     (Fin schedule.length → Bool) → ℕ → Equiv.Perm (Fin n)
@@ -39,7 +39,7 @@ def forwardThrough : (schedule : List (Fin n × Fin n)) →
   | pair :: rest, selectSwitch, k + 1 =>
     forwardThrough rest (fun j => selectSwitch j.succ) k * switchPerm pair (selectSwitch 0)
 
-/-- The forward permutation at the next gap is obtained by first reaching the current gap and
+/- The forward permutation at the next gap is obtained by first reaching the current gap and
 then applying this gap's next switch. -/
 theorem forwardThrough_succ (schedule : List (Fin n × Fin n))
     (selectSwitch : Fin schedule.length → Bool) (i : Fin schedule.length) :
@@ -74,7 +74,7 @@ private theorem exists_switchSelection_of_sublist {moves schedule : List (Fin n 
     refine ⟨Fin.cases true selected, ?_⟩
     simp [forwardThrough, switchPerm, h, mul_inv_rev, hswap]
 
-/-- The universal switch network realizes every permutation of its wire positions when read
+/- The universal switch network realizes every permutation of its wire positions when read
 from its inputs to its outputs. -/
 theorem universal_forwardThrough (σ : Equiv.Perm (Fin n)) :
     ∃ selected : Fin (switchSchedule n).length → Bool,
@@ -85,7 +85,7 @@ theorem universal_forwardThrough (σ : Equiv.Perm (Fin n)) :
 
 variable (S : SwitchNetwork n)
 
-/-- A layer permutation does not move a wire to a different representative at that layer. -/
+/- A layer permutation does not move a wire to a different representative at that layer. -/
 theorem representative_switchPerm (k : Fin S.schedule.length) (active : Bool) (i : Fin n) :
     S.representative k (switchPerm (S.schedule.get k) active i) = S.representative k i := by
   cases active
@@ -105,7 +105,7 @@ theorem representative_switchPerm (k : Fin S.schedule.length) (active : Bool) (i
       rw [ite_eq_left rfl, ite_eq_right hne]
     · rw [Equiv.swap_apply_of_ne_of_ne hfirst hsecond]
 
-/-- Both segments used by a selected switch turn are incident to the same layer vertex. -/
+/- Both segments used by a selected switch turn are incident to the same layer vertex. -/
 theorem switchTurn_inc (k : Fin S.schedule.length) (active : Bool) (i : Fin n) :
     S.graph.Inc (S.layer k i) (k.castSucc, i) ∧
       S.graph.Inc (S.layer k i) (k.succ, switchPerm (S.schedule.get k) active i) := by

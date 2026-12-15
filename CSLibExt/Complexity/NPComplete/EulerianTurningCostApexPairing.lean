@@ -25,22 +25,22 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph
 
-/-- The alternating pairing of an even number of apex wires. The unshifted pairing uses
+/- The alternating pairing of an even number of apex wires. The unshifted pairing uses
 `(0, 1), (2, 3), …`, and the shifted pairing joins each odd index to its cyclic successor. -/
 def apexMate {n : ℕ} (shift : Bool) (i : Fin (2 * n)) : Fin (2 * n) :=
   alternatingCyclicMate shift i
 
-/-- Applying either alternating pairing twice recovers the original slot. -/
+/- Applying either alternating pairing twice recovers the original slot. -/
 theorem apexMate_involutive (n : ℕ) (shift : Bool) :
     Function.Involutive (@apexMate n shift) :=
   alternatingCyclicMate_involutive ⟨n, two_mul n⟩ shift
 
-/-- Neither alternating pairing ever pairs a slot with itself. -/
+/- Neither alternating pairing ever pairs a slot with itself. -/
 theorem apexMate_ne_self {n : ℕ} (shift : Bool) (i : Fin (2 * n)) : apexMate shift i ≠ i := by
   have hn : 2 ≤ 2 * n := by have := i.isLt; omega
   exact alternatingCyclicMate_ne_self hn shift i
 
-/-- A graph joins the mates of each of two fixed-point-free involutions. -/
+/- A graph joins the mates of each of two fixed-point-free involutions. -/
 def twoPairGraph {A : Type*} (a b : A → A)
     (ha : Function.Involutive a) (hb : Function.Involutive b)
     (hna : ∀ i, a i ≠ i) (hnb : ∀ i, b i ≠ i) : SimpleGraph A where
@@ -51,7 +51,7 @@ def twoPairGraph {A : Type*} (a b : A → A)
     · exact Or.inr (hb i)⟩
   loopless := ⟨fun i h => h.elim (hna i) (hnb i)⟩
 
-/-- The two alternating pairings of a nonempty even order connect the whole order. -/
+/- The two alternating pairings of a nonempty even order connect the whole order. -/
 theorem apexMate_twoPairGraph_connected {n : ℕ} (hn : 0 < n) :
     (twoPairGraph (apexMate (n := n) false) (apexMate true)
       (apexMate_involutive n false) (apexMate_involutive n true)

@@ -30,7 +30,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Compute the right endpoint into slot 8 from the ring total and current wire index. -/
+/- Compute the right endpoint into slot 8 from the ring total and current wire index. -/
 def spokeRightIndices : Fin 8 ↪ Fin 16 where
   toFun i := match i.val with
     | 0 => 3
@@ -43,21 +43,21 @@ def spokeRightIndices : Fin 8 ↪ Fin 16 where
     | _ => 9
   inj' := by decide
 
-/-- The label slots are 7–8; share four temporary registers and write edges to slot 6. -/
+/- The label slots are 7–8; share four temporary registers and write edges to slot 6. -/
 def spokeRowIndices : Fin 7 ↪ Fin 16 where
   toFun i := if i = 6 then 6 else ⟨7 + i.val, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Print one free terminal's spoke and advance the next wire index. -/
+/- Print one free terminal's spoke and advance the next wire index. -/
 noncomputable def printAvailableSpoke (l : Fin 16 ↪ K) : Program K Unit :=
   bind (advanceRightBase (spokeRightIndices.trans l)) fun _ =>
     bind (emitEdgeAndClear (spokeRowIndices.trans l)) (fun _ => pushWord (l 4) [true])
 
-/-- The charged cost of one spoke write, including both label lengths. -/
+/- The charged cost of one spoke write, including both label lengths. -/
 def availableSpokeBound (N M : ℕ) : ℕ :=
   2 * (M * (2 * M + 3) + 6 * M + 5) + 4 * N + 2 * M + 11
 
-/-- The actual row writer moves the index once and leaves all other stacks unchanged. -/
+/- The actual row writer moves the index once and leaves all other stacks unchanged. -/
 theorem printAvailableSpoke_run (l : Fin 16 ↪ K) (S : Store K) (v b j N M : ℕ)
     (hb : b ≤ N) (hj : j ≤ N) (hv : v ≤ M) (hR : b + j ≤ M)
     (h₃ : S (l 3) = cnt true b) (h₄ : S (l 4) = cnt true j)

@@ -28,7 +28,10 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Install a partial body inside an input-counted loop, preserving failure exits. -/
+/-- **Bounded stack-program iteration on a unary count.**
+Install a partial body inside an input-counted loop, preserving failure exits.
+
+Source: introduced here. -/
 def forUnary (counter done : K) (body : Program K Unit) : Program K Unit where
   Lab := Bool ⊕ body.Lab
   start := .inl false
@@ -38,8 +41,11 @@ def forUnary (counter done : K) (body : Program K Unit) : Program K Unit where
     | .inr label => body.prog (fun inner => pc (.inr inner))
         (fun result => result.elim (ret none) (fun _ => pc (.inl false))) label
 
-/-- An actual bounded run follows from a uniform body bound and a store invariant. The two
-counter stacks are restored; its extra step count is linear in the unary iteration count. -/
+/-- **A bounded unary loop restores its counter and realizes its invariant.**
+An actual bounded run follows from a uniform body bound and a store invariant. The two
+counter stacks are restored; its extra step count is linear in the unary iteration count.
+
+Source: derived here. -/
 theorem forUnary_run (counter done : K) (hne : counter ≠ done) (body : Program K Unit)
     (n B : ℕ) (P : ℕ → Store K → Prop)
     (hP : ∀ i S T, (∀ k, k ≠ counter → k ≠ done → T k = S k) → P i S → P i T)
@@ -70,7 +76,7 @@ theorem forUnary_run (counter done : K) (hne : counter ≠ done) (body : Program
     (hm (.inl false)) (hm (.inl true)) hne n B P hP hcall v S hc hd h0
   exact ⟨some (), T, Flag.tag false, hr, rfl, htc, htd, htp⟩
 
-/-- Adding an input-sized unary counter is a word copy with a homogeneous input, not a loop
+/- Adding an input-sized unary counter is a word copy with a homogeneous input, not a loop
 indexed by a natural number parsed from arbitrary binary input. -/
 theorem addUnary_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b ≠ tmp)
     (S : Store K) (m n : ℕ) (ha : S a = cnt true m) (hb : S b = cnt true n) (ht : S tmp = []) :

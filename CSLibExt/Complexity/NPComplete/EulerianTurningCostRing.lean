@@ -31,21 +31,26 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
-/-- A ring vertex is a junction or the outside endpoint of one of the junction's two terminal
+/- A ring vertex is a junction or the outside endpoint of one of the junction's two terminal
 edges. The Boolean labels the terminals on its left (`false`) and right (`true`). -/
 abbrev JunctionRingVertex (n : ℕ) := Fin n ⊕ (Fin n × Bool)
 
-/-- A ring edge is one of three rails between a junction and its successor, or one of two
+/- A ring edge is one of three rails between a junction and its successor, or one of two
 terminal edges at a junction. -/
 abbrev JunctionRingEdge (n : ℕ) := (Fin n × Fin 3) ⊕ (Fin n × Bool)
 
-/-- Endpoints of the variable ring before its terminal edges are attached to other components. -/
+/- Endpoints of the variable ring before its terminal edges are attached to other components. -/
 def junctionRingEnds {n : ℕ} : JunctionRingEdge n → Sym2 (JunctionRingVertex n)
   | .inl (i, _) => s(.inl i, .inl (junctionRingNext i))
   | .inr (i, b) => s(.inl i, .inr (i, b))
 
-/-- The variable ring as a loopless edge-indexed multigraph when it has at least two junctions.
-Parallel rails have distinct edge identities even if their endpoints agree. -/
+/-- **Variable ring as a loopless edge-indexed multigraph.**
+The variable ring as a loopless edge-indexed multigraph when it has at least two junctions.
+Parallel rails have distinct edge identities even if their endpoints agree.
+
+Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
+and the complexity of Eulerian circuits with turning costs*
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
 def junctionRingGraph {n : ℕ} (hn : 2 ≤ n) :
     EdgeIndexedMultigraph (JunctionRingVertex n) (JunctionRingEdge n) where
   ends := junctionRingEnds
@@ -57,7 +62,7 @@ def junctionRingGraph {n : ℕ} (hn : 2 ≤ n) :
     · change s(Sum.inl i, Sum.inr (i, b)) = s(v, v) at he
       rcases Sym2.eq_iff.mp he with h | h <;> exact Sum.inl_ne_inr (h.1.trans h.2.symm)
 
-/-- An unattached terminal endpoint is incident to just its terminal edge. -/
+/- An unattached terminal endpoint is incident to just its terminal edge. -/
 theorem junctionRing_inc_terminal_iff {n : ℕ} (hn : 2 ≤ n) (i : Fin n) (b : Bool)
     (e : JunctionRingEdge n) :
     (junctionRingGraph hn).Inc (.inr (i, b)) e ↔ e = .inr (i, b) := by
@@ -68,7 +73,7 @@ theorem junctionRing_inc_terminal_iff {n : ℕ} (hn : 2 ≤ n) (i : Fin n) (b : 
       Sum.inr.injEq]
     exact eq_comm
 
-/-- An unattached terminal endpoint has degree one. -/
+/- An unattached terminal endpoint has degree one. -/
 theorem junctionRing_degree_terminal {n : ℕ} (hn : 2 ≤ n) (i : Fin n) (b : Bool) :
     (junctionRingGraph hn).degree (.inr (i, b)) = 1 := by
   rw [degree_eq_ncard_inc]
@@ -76,7 +81,7 @@ theorem junctionRing_degree_terminal {n : ℕ} (hn : 2 ≤ n) (i : Fin n) (b : B
     Set.ext fun e => (junctionRing_inc_terminal_iff hn i b e).trans Set.mem_singleton_iff.symm
   rw [he, Set.ncard_singleton]
 
-/-- The edge at a cyclically numbered port of a junction. Incoming rail indices are reversed
+/- The edge at a cyclically numbered port of a junction. Incoming rail indices are reversed
 when read at the successor, while outgoing rail indices are in increasing order. -/
 def junctionRingPortEdge {n : ℕ} (i : Fin n) (p : Fin 8) : JunctionRingEdge n :=
   match p.val with
@@ -89,7 +94,7 @@ def junctionRingPortEdge {n : ℕ} (i : Fin n) (p : Fin 8) : JunctionRingEdge n 
   | 6 => .inl (i, 1)
   | _ => .inl (i, 2)
 
-/-- The port number of an incident edge. For other edges the result is unspecified. -/
+/- The port number of an incident edge. For other edges the result is unspecified. -/
 def junctionRingPortNumber {n : ℕ} (i : Fin n) : JunctionRingEdge n → Fin 8
   | .inr (_, b) => if b then 4 else 0
   | .inl (j, r) => if j = i then junctionRail true r else junctionRail false r.rev
@@ -104,7 +109,7 @@ theorem junctionRingPortEdge_left {n : ℕ} (i : Fin n) (r : Fin 3) :
     junctionRingPortEdge i (junctionRail false r) = .inl (junctionRingPrev i, r.rev) := by
   fin_cases r <;> rfl
 
-/-- Reading the local port number after selecting its edge recovers that port. -/
+/- Reading the local port number after selecting its edge recovers that port. -/
 theorem junctionRingPortNumber_leftInverse {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     Function.LeftInverse (junctionRingPortNumber i) (junctionRingPortEdge i) := by
   have hprev : junctionRingPrev i ≠ i := fun h =>
@@ -113,7 +118,12 @@ theorem junctionRingPortNumber_leftInverse {n : ℕ} (hn : 2 ≤ n) (i : Fin n) 
   intro p
   fin_cases p <;> simp [junctionRingPortNumber, junctionRingPortEdge, junctionRail, hprev]
 
-/-- The eight ports at a junction enumerate exactly its incident edges, without repetition. -/
+/-- **The eight ports enumerate exactly the incident edges of a junction.**
+The eight ports at a junction enumerate exactly its incident edges, without repetition.
+
+Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
+and the complexity of Eulerian circuits with turning costs*
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
 noncomputable def junctionRingPortEquiv {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     Fin 8 ≃ {e // (junctionRingGraph hn).Inc (.inl i) e} := by
   let incident (p : Fin 8) : (junctionRingGraph hn).Inc (.inl i) (junctionRingPortEdge i p) := by
@@ -142,13 +152,13 @@ noncomputable def junctionRingPortEquiv {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
       · exact ⟨0, Subtype.ext rfl⟩
       · exact ⟨4, Subtype.ext rfl⟩
 
-/-- Each junction of the variable ring has degree exactly eight. -/
+/- Each junction of the variable ring has degree exactly eight. -/
 theorem junctionRing_degree_junction {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     (junctionRingGraph hn).degree (.inl i) = 8 := by
   rw [degree_eq_ncard_inc, ← Nat.card_coe_set_eq]
   exact (Nat.card_congr (junctionRingPortEquiv hn i).symm).trans (Nat.card_fin 8)
 
-/-- The unattached ring has maximum degree at most eight. -/
+/- The unattached ring has maximum degree at most eight. -/
 theorem junctionRing_maxDegree_le_eight {n : ℕ} (hn : 2 ≤ n) :
     (junctionRingGraph hn).maxDegree ≤ 8 := by
   rw [EdgeIndexedMultigraph.maxDegree]
@@ -158,7 +168,7 @@ theorem junctionRing_maxDegree_le_eight {n : ℕ} (hn : 2 ≤ n) :
   · rw [junctionRing_degree_terminal]
     decide
 
-/-- The right rail at a junction and the reversed left rail at its successor are the same edge.
+/- The right rail at a junction and the reversed left rail at its successor are the same edge.
 This is the hypothesis needed to transfer the equality of states to the variable ring. -/
 theorem junctionRingPortEdge_join {n : ℕ} (i : Fin n) (r : Fin 3) :
     junctionRingPortEdge i (junctionRail true r) =
@@ -166,11 +176,12 @@ theorem junctionRingPortEdge_join {n : ℕ} (i : Fin n) (r : Fin 3) :
   simp only [junctionRingPortEdge_right, junctionRingPortEdge_left, junctionRingPrev_next,
     Fin.rev_rev]
 
-/-- The cyclic adjacency relation on the ports of a junction is symmetric. -/
+/- The cyclic adjacency relation on the ports of a junction is symmetric. -/
 theorem junction_adjacent_symm : ∀ i j : Fin 8,
     (j = i + 1 ∨ j = i - 1) ↔ (i = j + 1 ∨ i = j - 1) := by decide
 
-/-- Ring turns cost zero at a junction exactly for adjacent ports in its cyclic list. All other
+/-- **Turning costs at a junction are determined by cyclic adjacency.**
+Ring turns cost zero at a junction exactly for adjacent ports in its cyclic list. All other
 junction turns cost one; costs at the open terminal endpoints are zero. The port numbers are
 used only for incident edges when a circuit traverses the ring.
 
@@ -191,7 +202,7 @@ def junctionRingCosts {n : ℕ} : TurningCosts (JunctionRingVertex n) (JunctionR
         · rw [ite_eq_right h, ite_eq_right (hsymm.not.mp h)]⟩
   | .inr _ => fun _ => 0
 
-/-- A pair at a junction has zero cost exactly when its port numbers are adjacent. -/
+/- A pair at a junction has zero cost exactly when its port numbers are adjacent. -/
 theorem junctionRingCosts_eq_zero_iff {n : ℕ} (i : Fin n) (e f : JunctionRingEdge n) :
     junctionRingCosts (.inl i) s(e, f) = 0 ↔
       junctionRingPortNumber i f = junctionRingPortNumber i e + 1 ∨

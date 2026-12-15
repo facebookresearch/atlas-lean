@@ -28,24 +28,24 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 open Computability MetaMathlibExt.BitstringEncoding Cslib.Logic.LegacyPL
 open Cslib.Complexity.PolynomialEncoding.StackWords
 
-/-- Binary variable words are an injective representation of the input labels. -/
+/- Binary variable words are an injective representation of the input labels. -/
 theorem canonicalNameWord_injective : Function.Injective encodeNat := by
   intro a b h
   have eq : bitEncode a = bitEncode b := h
   have hh := congrArg (bitDecode (α := ℕ)) eq
   simpa only [bitDecode_bitEncode, Option.some.injEq] using hh
 
-/-- The occurrence word list, without duplicate elimination. -/
+/- The occurrence word list, without duplicate elimination. -/
 def occurrenceWords (φ : CNF) : List (List Bool) :=
   (φ.flatMap fun c => c.map Prod.fst).map encodeNat
 
-/-- Keeping the last occurrence of each raw word gives exactly the repository's chosen compact
+/- Keeping the last occurrence of each raw word gives exactly the repository's chosen compact
 name order, with no reordering of distinct names. -/
 theorem occurrenceWords_dedup (φ : CNF) : (occurrenceWords φ).dedup =
     (occurringVars φ).map encodeNat :=
   List.dedup_map_of_injective canonicalNameWord_injective _
 
-/-- The first word match is at the same position as the first numeric match in the unencoded
+/- The first word match is at the same position as the first numeric match in the unencoded
 specification. The no-match case also agrees, returning the list length. -/
 theorem idxOf_encodeNat_map (xs : List ℕ) (a : ℕ) :
     (xs.map encodeNat).idxOf (encodeNat a) = xs.idxOf a := by
@@ -55,13 +55,13 @@ theorem idxOf_encodeNat_map (xs : List ℕ) (a : ℕ) :
     have he : encodeNat b = encodeNat a ↔ b = a := canonicalNameWord_injective.eq_iff
     simp [List.idxOf_cons, he, ih]
 
-/-- A framed lookup of an occurring variable gives its exact dense label. -/
+/- A framed lookup of an occurring variable gives its exact dense label. -/
 theorem idxOf_compactName_word (φ : CNF) (n : ℕ) :
     ((occurrenceWords φ).dedup).idxOf (encodeNat n) =
       (occurringVars φ).idxOf n := by
   rw [occurrenceWords_dedup, idxOf_encodeNat_map]
 
-/-- Counting canonical word matches gives the same count as counting the original names. -/
+/- Counting canonical word matches gives the same count as counting the original names. -/
 theorem numWordMatches_encodeNat (xs : List ℕ) (n : ℕ) :
     numWordMatches (encodeNat n) (xs.map encodeNat) =
       (xs.filter fun m => decide (m = n)).length := by

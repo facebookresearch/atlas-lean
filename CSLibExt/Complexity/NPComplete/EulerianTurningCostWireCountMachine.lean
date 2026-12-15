@@ -30,12 +30,12 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Add the first size and one to the width register at slot 3. -/
+/- Add the first size and one to the width register at slot 3. -/
 noncomputable def addWireCount (l : Fin 4 ↪ K) : Program K Unit :=
   bind (splitFrame (l 0) (l 1) (l 2)) fun _ =>
     bind (move (l 1) (l 3)) (fun _ => pushWord (l 3) [true])
 
-/-- Reading a frame and adding its count consumes only that frame, and restores scratch. -/
+/- Reading a frame and adding its count consumes only that frame, and restores scratch. -/
 theorem addWireCount_run (l : Fin 4 ↪ K) (S : Store K) (m b : ℕ) (ms : List ℕ)
     (h₀ : S (l 0) = ringCountsWord (m :: ms)) (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])
     (h₃ : S (l 3) = cnt true b) :
@@ -74,15 +74,15 @@ theorem addWireCount_run (l : Fin 4 ↪ K) (S : Store K) (m b : ℕ) (ms : List 
   simp only [cnt, List.length_replicate]
   omega
 
-/-- Check for another complete size frame before taking an iteration. -/
+/- Check for another complete size frame before taking an iteration. -/
 noncomputable def wireCountStep (l : Fin 4 ↪ K) : Program K Bool :=
   bind (empty (l 0)) fun done => if done then pure false else
     bind (addWireCount l) (fun _ => pure true)
 
-/-- Consume a local copy of the size word, leaving only the accumulated network width. -/
+/- Consume a local copy of the size word, leaving only the accumulated network width. -/
 noncomputable def wireCountProgram (l : Fin 4 ↪ K) : Program K Unit := iterate (wireCountStep l)
 
-/-- The completed count is exact; the uniform bound includes each full frame-suffix scan. -/
+/- The completed count is exact; the uniform bound includes each full frame-suffix scan. -/
 theorem wireCountProgram_run (l : Fin 4 ↪ K) (S : Store K) (ms : List ℕ) (b L : ℕ)
     (h₀ : S (l 0) = ringCountsWord ms) (hL : (S (l 0)).length ≤ L)
     (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) (h₃ : S (l 3) = cnt true b) :

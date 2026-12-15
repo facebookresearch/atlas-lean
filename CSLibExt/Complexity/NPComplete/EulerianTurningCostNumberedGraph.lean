@@ -29,8 +29,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
-/-- A loopless graph with numbered vertices, indexed edges, and zero-one turning costs. The
-endpoint function gives an ordered presentation of each edge's unordered endpoint pair. -/
+/-- **Loopless numbered multigraph with zero-one turning costs.**
+A loopless graph with numbered vertices, indexed edges, and zero-one turning costs. The
+endpoint function gives an ordered presentation of each edge's unordered endpoint pair.
+
+Source: introduced here. -/
 structure NumberedGraph (n m : ℕ) where
   /-- Endpoints of the numbered edges, in an arbitrary supplied order. -/
   endpoint : Fin m → Fin n × Fin n
@@ -53,19 +56,19 @@ namespace NumberedGraph
 
 variable {n m : ℕ} (G : NumberedGraph n m)
 
-/-- The edge-indexed multigraph of the numbered graph. -/
+/- The edge-indexed multigraph of the numbered graph. -/
 def graph : EdgeIndexedMultigraph (Fin n) (Fin m) where
   ends e := s((G.endpoint e).1, (G.endpoint e).2)
   loopless e v h := by
     rcases Sym2.eq_iff.mp h with h | h <;> exact G.loopless e (h.1.trans h.2.symm)
 
-/-- The data for one edge entry, retaining the given orientation for printing. -/
+/- The data for one edge entry, retaining the given orientation for printing. -/
 def edgeEntry (e : Fin m) : ℕ × ℕ := ((G.endpoint e).1.val, (G.endpoint e).2.val)
 
-/-- List edges in their index order. -/
+/- List edges in their index order. -/
 def edgeRows : List (ℕ × ℕ) := List.ofFn G.edgeEntry
 
-/-- List keys for the turns of cost one, with the smaller edge index first. -/
+/- List keys for the turns of cost one, with the smaller edge index first. -/
 def costKeys : List (Fin n × Fin m × Fin m) :=
   (G.turnCandidates.getD ((List.finRange n).product ((List.finRange m).product (List.finRange m))))
     |>.filter (fun k => decide (k.2.1 ≤ k.2.2 ∧ G.weight k.1 s(k.2.1, k.2.2) = 1))
@@ -87,11 +90,14 @@ private theorem costKeys_nodup : G.costKeys.Nodup := by
     exact (List.nodup_finRange _).product ((List.nodup_finRange _).product (List.nodup_finRange _))
   | some ks => exact G.turnCandidates_nodup ks hc
 
-/-- Turn each cost key into a canonical table row of cost `1 / 1`. -/
+/- Turn each cost key into a canonical table row of cost `1 / 1`. -/
 def costRows : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   G.costKeys.map fun k => (k.1.val, k.2.1.val, k.2.2.val, 1, 1)
 
-/-- Encode the graph with a zero bound and costs in `{0, 1}`. -/
+/-- **Canonical instance data for a numbered turning-cost graph.**
+Encode the graph with a zero bound and costs in `{0, 1}`.
+
+Source: introduced here. -/
 def instanceData : TurningCostInstance := (n, G.edgeRows, G.costRows, 0, 1)
 
 theorem instanceData_edgeLength : G.instanceData.2.1.length = m := List.length_ofFn
@@ -102,7 +108,10 @@ theorem instanceData_edgesValid : G.instanceData.EdgesValid := by
   obtain ⟨e, rfl⟩ := List.mem_ofFn.mp hp
   exact ⟨(G.endpoint e).1.isLt, (G.endpoint e).2.isLt, fun h => G.loopless e (Fin.ext h)⟩
 
-/-- All table entries use a unique canonical pair and have denominator one. -/
+/-- **Numbered turning-cost data is well formed.**
+All table entries use a unique canonical pair and have denominator one.
+
+Source: derived here. -/
 theorem instanceData_wellFormed : G.instanceData.WellFormed := by
   refine ⟨G.instanceData_edgesValid, ?_, ?_, by change 0 < (1 : ℕ); decide⟩
   · change ((G.costKeys.map fun k => (k.1.val, k.2.1.val, k.2.2.val, 1, 1)).map
@@ -135,7 +144,7 @@ theorem instanceData_bound_zero : G.instanceData.bound = 0 := by
   change (0 : ℚ≥0) / 1 = 0
   rw [zero_div]
 
-/-- The encoded graph relabels the original numbered graph without changing any edge index. -/
+/- The encoded graph relabels the original numbered graph without changing any edge index. -/
 def instanceData_relabeling : Relabeling G.graph
     (G.instanceData.multigraph G.instanceData_edgesValid) where
   vertex := Equiv.refl _
@@ -154,7 +163,7 @@ def instanceData_relabeling : Relabeling G.graph
     rw [Sym2.map_id, id_eq]
     exact congrArg₂ Sym2.mk (Fin.ext hleft) (Fin.ext hright)
 
-/-- Looking up the two edge numbers of a pair recovers its weight. The row may store the edges in
+/- Looking up the two edge numbers of a pair recovers its weight. The row may store the edges in
 either order, and zero weights have no row. -/
 theorem instanceData_pairCost (v : Fin n) (a b : Fin m) :
     G.instanceData.pairCost v.val a.val b.val = G.weight v s(a, b) := by
@@ -197,7 +206,7 @@ theorem instanceData_pairCost (v : Fin n) (a b : Fin m) :
         exact (List.find?_eq_none.mp hf) _ (hrow b a hba hw)
           (decide_eq_true ⟨rfl, Or.inr ⟨rfl, rfl⟩⟩)
 
-/-- Numbering and encoding preserve every unordered turn cost. -/
+/- Numbering and encoding preserve every unordered turn cost. -/
 theorem instanceData_relabeling_costs (v : Fin n) (p : Sym2 (Fin m)) :
     G.instanceData.costs (G.instanceData_relabeling.vertex v)
       (Sym2.map G.instanceData_relabeling.edge p) = G.weight v p := by
@@ -207,8 +216,11 @@ theorem instanceData_relabeling_costs (v : Fin n) (p : Sym2 (Fin m)) :
   rw [Sym2.map_mk]
   exact G.instanceData_pairCost v a b
 
-/-- A numbered graph with positive even degrees bounded by eight is accepted on its canonical
-encoding exactly when it has a zero-cost Eulerian circuit. -/
+/-- **The numbered instance accepts exactly when it has a zero-cost circuit.**
+A numbered graph with positive even degrees bounded by eight is accepted on its canonical
+encoding exactly when it has a zero-cost Eulerian circuit.
+
+Source: derived here. -/
 theorem instanceData_accepts_iff
     (hd : ∀ v, 0 < G.graph.degree v ∧ Even (G.graph.degree v) ∧ G.graph.degree v ≤ 8) :
     zeroOneEulerianTurningCostMaxDegreeEightDec

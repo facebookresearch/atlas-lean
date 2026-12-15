@@ -27,10 +27,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL
 
-/-- Reserve variables `0`, `1` and `2` by shifting every original variable by three. -/
+/- Reserve variables `0`, `1` and `2` by shifting every original variable by three. -/
 def reserveLiteral (l : ℕ × Bool) : ℕ × Bool := (l.1 + 3, l.2)
 
-/-- Pad a short clause with all choices of signs on the required auxiliary variables. The
+/- Pad a short clause with all choices of signs on the required auxiliary variables. The
 conjunction of these clauses is equivalent to the original clause, for any auxiliary values. -/
 def padClause : CNFClause → CNF
   | [] => [[(0, false), (1, false), (2, false)], [(0, false), (1, false), (2, true)],
@@ -58,7 +58,7 @@ theorem padClause_satisfies (w : ℕ → Bool) (ls : CNFClause) :
             CNFClause.satisfies_nil, CNFLiteral.Satisfies, h₀] <;> simp
       · simp only [padClause, CNF.satisfies_cons, CNF.satisfies_nil, and_true]
 
-/-- Test whether some variable appears with both signs in a clause. -/
+/- Test whether some variable appears with both signs in a clause. -/
 def isTautological (ls : CNFClause) : Bool :=
   ls.any fun l => decide ((l.1, !l.2) ∈ ls)
 
@@ -71,7 +71,7 @@ private theorem satisfies_of_isTautological {ls : CNFClause} (h : isTautological
   · exact ⟨(x, b), hx, hb⟩
   · exact ⟨(x, !b), hh, hb⟩
 
-/-- Discard a tautological clause. Otherwise shift its variable names, remove repeated literals
+/- Discard a tautological clause. Otherwise shift its variable names, remove repeated literals
 and pad it to width three. Clauses longer than three are not shortened by this function. -/
 def prepareClause (ls : CNFClause) : CNF :=
   if isTautological ls then [] else padClause (ls.dedup.map reserveLiteral)
@@ -89,7 +89,7 @@ theorem prepareClause_satisfies (w : ℕ → Bool) (ls : CNFClause) :
     · rintro ⟨a, ha, hs⟩
       exact ⟨reserveLiteral a, List.mem_map.mpr ⟨a, List.mem_dedup.mpr ha, rfl⟩, hs⟩
 
-/-- Apply clause preparation to a whole formula, concatenating the lists of padded clauses. -/
+/- Apply clause preparation to a whole formula, concatenating the lists of padded clauses. -/
 def prepareFormula (φ : CNF) : CNF := φ.flatMap prepareClause
 
 theorem prepareFormula_satisfies (w : ℕ → Bool) (φ : CNF) :
@@ -100,7 +100,7 @@ theorem prepareFormula_satisfies (w : ℕ → Bool) (φ : CNF) :
     change ((prepareClause c) ++ prepareFormula φ).Satisfies w ↔ _
     rw [CNF.satisfies_append, CNF.satisfies_cons, prepareClause_satisfies, ih]
 
-/-- Clause preparation preserves satisfiability. The input direction extends an assignment by
+/- Clause preparation preserves satisfiability. The input direction extends an assignment by
 shifting it to the reserved variable names; the output direction restricts to those names. -/
 theorem prepareFormula_sat_iff (φ : CNF) : CNFSat (prepareFormula φ) ↔ CNFSat φ := by
   simp only [cnfSat_iff_exists_satisfies, prepareFormula_satisfies]
@@ -147,7 +147,7 @@ private theorem padClause_ternary (ls : CNFClause) (hlen : ls.length ≤ 3)
         subst c
         exact ⟨rfl, hnd⟩
 
-/-- Preparing a clause of width at most three produces only clauses with three distinct variables.
+/- Preparing a clause of width at most three produces only clauses with three distinct variables.
 In particular, a triangle built from an output clause never has a loop. -/
 theorem prepareClause_ternary {ls c : CNFClause} (hlen : ls.length ≤ 3)
     (hc : c ∈ prepareClause ls) : c.length = 3 ∧ (c.map Prod.fst).Nodup := by
@@ -171,7 +171,7 @@ theorem prepareClause_ternary {ls c : CNFClause} (hlen : ls.length ≤ 3)
       change 3 ≤ b.1 + 3
       omega
 
-/-- If all input clauses have width at most three, every prepared clause contains exactly three
+/- If all input clauses have width at most three, every prepared clause contains exactly three
 literals on distinct variables. -/
 theorem prepareFormula_ternary {φ : CNF} (hlen : ∀ ls ∈ φ, ls.length ≤ 3)
     {c : CNFClause} (hc : c ∈ prepareFormula φ) : c.length = 3 ∧ (c.map Prod.fst).Nodup := by

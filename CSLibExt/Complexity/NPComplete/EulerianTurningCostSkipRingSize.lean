@@ -29,12 +29,12 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Read one size, advance the vertex base, and clear the size register. -/
+/- Read one size, advance the vertex base, and clear the size register. -/
 noncomputable def skipRingSize (l : Fin 5 ↪ K) : Program K Unit :=
   bind (splitFrame (l 0) (l 1) (l 2)) fun _ =>
     bind (scaleAddUnary (l 1) (l 3) (l 4) 3) (fun _ => clear (l 1))
 
-/-- The exact effect of skipping the next ring, with an actual step bound that includes the
+/- The exact effect of skipping the next ring, with an actual step bound that includes the
 original table scan bound and the loaded unary count. -/
 theorem skipRingSize_run (l : Fin 5 ↪ K) (S : Store K) (b m : ℕ) (ms : List ℕ)
     (h₀ : S (l 0) = ringCountsWord (m :: ms)) (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])

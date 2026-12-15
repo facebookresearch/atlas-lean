@@ -34,25 +34,25 @@ omit [DecidableEq K] in
 private theorem reg_ne {i j : Fin 7} (l : Fin 7 ↪ K) (h : i ≠ j) : l i ≠ l j :=
   fun e => h (l.injective e)
 
-/-- Read the base, ring size and local junction index with weights one, one and two. -/
+/- Read the base, ring size and local junction index with weights one, one and two. -/
 def terminalTerms (l : Fin 7 ↪ K) : List (UnaryTerm (l 6) (l 3)) :=
   let ne {i j : Fin 7} (h : i ≠ j) := fun e => h (l.injective e)
   [(⟨l 5, ne (by decide), ne (by decide)⟩, 1),
     (⟨l 1, ne (by decide), ne (by decide)⟩, 1),
     (⟨l 2, ne (by decide), ne (by decide)⟩, 2)]
 
-/-- Translate the folded index at 2 to a numeric vertex at 6, clearing the index. -/
+/- Translate the folded index at 2 to a numeric vertex at 6, clearing the index. -/
 noncomputable def finishTerminalLabel (l : Fin 7 ↪ K) (evenSlot : Bool) : Program K Unit :=
   bind (addUnaryTerms (l 6) (l 3) (terminalTerms l)) fun _ =>
     bind (pushWord (l 6) (cnt true evenSlot.toNat)) fun _ => clear (l 2)
 
-/-- Compute a terminal's exact vertex label; the parity of the original slot is provided in
+/- Compute a terminal's exact vertex label; the parity of the original slot is provided in
 finite control. Slots 0 and 1 are the slot and ring size, and slot 5 is the base vertex. -/
 noncomputable def terminalLabelProgram (l : Fin 7 ↪ K) (evenSlot : Bool) : Program K Unit :=
   bind (foldTerminalSlot ((Fin.castLEEmb (by decide : 5 ≤ 7)).trans l))
     (fun _ => finishTerminalLabel l evenSlot)
 
-/-- Run the final affine update and clear the folded-index scratch. -/
+/- Run the final affine update and clear the folded-index scratch. -/
 theorem finishTerminalLabel_run (l : Fin 7 ↪ K) (S : Store K) (b m j : ℕ) (p : Bool)
     (hm : S (l 1) = cnt true m) (hb : S (l 5) = cnt true b) (he₂ : S (l 2) = [])
     (he₃ : S (l 3) = []) (he₆ : S (l 6) = []) :
@@ -108,7 +108,7 @@ theorem finishTerminalLabel_run (l : Fin 7 ↪ K) (S : Store K) (b m j : ℕ) (p
     (fun _ => clear (l 2))) hTerm hLast
   exact h.mono (by omega)
 
-/-- The actual machine returns the exact dense label with an input-relative bound in generated
+/- The actual machine returns the exact dense label with an input-relative bound in generated
 unary counts. The cyclic-slot parity must be that of the original, before folding. -/
 theorem terminalLabelProgram_run (l : Fin 7 ↪ K) (S : Store K) (s m b : ℕ) (p : Bool)
     (hs : S (l 0) = cnt true s) (hm : S (l 1) = cnt true m) (hb : S (l 5) = cnt true b)

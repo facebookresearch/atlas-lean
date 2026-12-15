@@ -30,12 +30,12 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Print the edge twice with the second right endpoint one higher. -/
+/- Print the edge twice with the second right endpoint one higher. -/
 noncomputable def emitConsecutiveTerminalRows (l : Fin 7 ↪ K) : Program K Unit :=
   bind (emitEdgeRow l) fun _ =>
     bind (pushWord (l 1) [true]) (fun _ => emitEdgeRow l)
 
-/-- Write two rows in the exact `false`, then `true` order. -/
+/- Write two rows in the exact `false`, then `true` order. -/
 theorem emitConsecutiveTerminalRows_run (l : Fin 7 ↪ K) (S : Store K) (a b N : ℕ)
     (ha : a ≤ N) (hb : b + 1 ≤ N) (hₐ : S (l 0) = cnt true a) (hᵦ : S (l 1) = cnt true b)
     (he : ∀ j : Fin 4, S (edgeRowWork l j) = []) :
@@ -79,17 +79,17 @@ theorem emitConsecutiveTerminalRows_run (l : Fin 7 ↪ K) (S : Store K) (a b N :
     hFirst hNext
   exact h.mono (by omega)
 
-/-- The terminal rows at one junction, using the same counter layout as the rail emitter. -/
+/- The terminal rows at one junction, using the same counter layout as the rail emitter. -/
 def terminalRowsAt (b i remaining : ℕ) : List (ℕ × ℕ) :=
   [(b + i, b + remaining + 3 * i + 1), (b + i, b + remaining + 3 * i + 1 + 1)]
 
-/-- Print one junction's terminal rows and clear the two numeric temporaries. -/
+/- Print one junction's terminal rows and clear the two numeric temporaries. -/
 noncomputable def emitTerminalJoin (l : Fin 11 ↪ K) : Program K Unit :=
   bind (terminalLabels l) fun _ =>
     bind (emitConsecutiveTerminalRows (ringEdgeRowIndices.trans l)) fun _ =>
       bind (clear (l 3)) fun _ => clear (l 4)
 
-/-- The terminal-emission step writes exactly two rows and changes only the list accumulator. -/
+/- The terminal-emission step writes exactly two rows and changes only the list accumulator. -/
 theorem emitTerminalJoin_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining N : ℕ)
     (hN : b + remaining + 3 * i + 2 ≤ N) (h₀ : S (l 0) = cnt true remaining)
     (h₁ : S (l 1) = cnt true (i + 1)) (h₂ : S (l 2) = cnt true b) (he : RailWorkspace l S) :

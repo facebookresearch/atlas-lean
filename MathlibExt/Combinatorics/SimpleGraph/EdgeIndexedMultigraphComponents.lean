@@ -24,7 +24,10 @@ namespace SimpleGraph.EdgeIndexedMultigraph
 
 variable {V W E : Type*} (M : EdgeIndexedMultigraph V E)
 
-/-- Move a multigraph into a larger vertex type along an embedding, keeping its edge identities. -/
+/-- **Extend an edge-indexed multigraph along a vertex embedding.**
+Move a multigraph into a larger vertex type along an embedding, keeping its edge identities.
+
+Source: introduced here. -/
 def extendVertices (f : V ↪ W) : EdgeIndexedMultigraph W E where
   ends e := Sym2.map f (M.ends e)
   loopless e w h := by
@@ -37,7 +40,7 @@ def extendVertices (f : V ↪ W) : EdgeIndexedMultigraph W E where
       subst v
       exact M.loopless e u he.symm
 
-/-- A vertex in the larger type is incident to an edge exactly when it is the image of an
+/- A vertex in the larger type is incident to an edge exactly when it is the image of an
 incident vertex in the original graph. -/
 theorem extendVertices_inc_iff (f : V ↪ W) (w : W) (e : E) :
     (M.extendVertices f).Inc w e ↔ ∃ v, M.Inc v e ∧ f v = w := by
@@ -54,7 +57,7 @@ theorem extendVertices_inc_apply (f : V ↪ W) (v : V) (e : E) :
     rwa [f.injective huv] at hu
   · exact fun h => ⟨v, h, rfl⟩
 
-/-- Embedding the vertex type preserves degrees at the embedded vertices. -/
+/- Embedding the vertex type preserves degrees at the embedded vertices. -/
 @[simp]
 theorem extendVertices_degree_apply (f : V ↪ W) (v : V) :
     (M.extendVertices f).degree (f v) = M.degree v := by
@@ -63,7 +66,7 @@ theorem extendVertices_degree_apply (f : V ↪ W) (v : V) :
     Set.ext fun e => M.extendVertices_inc_apply f v e
   rw [h]
 
-/-- A vertex outside the embedded component has degree zero. -/
+/- A vertex outside the embedded component has degree zero. -/
 theorem extendVertices_degree_outside (f : V ↪ W) {w : W} (hw : w ∉ Set.range f) :
     (M.extendVertices f).degree w = 0 := by
   have h : {e | (M.extendVertices f).Inc w e} = ∅ := Set.eq_empty_iff_forall_notMem.mpr
@@ -74,17 +77,20 @@ theorem extendVertices_degree_outside (f : V ↪ W) {w : W} (hw : w ∉ Set.rang
 
 variable {ι : Type*} {Vertices Edges : ι → Type*}
 
-/-- The inclusion of one component into a dependent sum of vertex types. -/
+/- The inclusion of one component into a dependent sum of vertex types. -/
 def componentEmbedding (i : ι) : Vertices i ↪ Σ j, Vertices j :=
   ⟨Sigma.mk i, fun _ _ h => eq_of_heq (Sigma.mk.inj h).2⟩
 
-/-- The disjoint union of a family of multigraphs with potentially different vertex types. -/
+/-- **Disjoint union of a dependent family of edge-indexed multigraphs.**
+The disjoint union of a family of multigraphs with potentially different vertex types.
+
+Source: introduced here. -/
 def sigmaUnion (components : ∀ i, EdgeIndexedMultigraph (Vertices i) (Edges i)) :
     EdgeIndexedMultigraph (Σ i, Vertices i) (Σ i, Edges i) where
   ends e := ((components e.1).extendVertices (componentEmbedding e.1)).ends e.2
   loopless e := ((components e.1).extendVertices (componentEmbedding e.1)).loopless e.2
 
-/-- An edge incident to a vertex of the disjoint union belongs to the same component. -/
+/- An edge incident to a vertex of the disjoint union belongs to the same component. -/
 theorem sigmaUnion_index_eq_of_inc (components : ∀ i, EdgeIndexedMultigraph (Vertices i) (Edges i))
     {v : Σ i, Vertices i} {e : Σ i, Edges i} (h : (sigmaUnion components).Inc v e) :
     e.1 = v.1 := by
@@ -98,7 +104,7 @@ theorem sigmaUnion_inc_mk (components : ∀ i, EdgeIndexedMultigraph (Vertices i
     (sigmaUnion components).Inc ⟨i, v⟩ ⟨i, e⟩ ↔ (components i).Inc v e :=
   (components i).extendVertices_inc_apply (componentEmbedding i) v e
 
-/-- Degrees in a disjoint union are the degrees in the corresponding component. -/
+/- Degrees in a disjoint union are the degrees in the corresponding component. -/
 theorem sigmaUnion_degree_mk (components : ∀ i, EdgeIndexedMultigraph (Vertices i) (Edges i))
     (i : ι) (v : Vertices i) : (sigmaUnion components).degree ⟨i, v⟩ = (components i).degree v := by
   rw [degree_eq_ncard_inc, degree_eq_ncard_inc]

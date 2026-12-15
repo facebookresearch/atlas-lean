@@ -27,15 +27,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- A labeled external end, either a side of a clause corner or the variable end of a spoke. -/
+/- A labeled external end, either a side of a clause corner or the variable end of a spoke. -/
 abbrev ExternalEnd := (φ.Corner × Fin 2) ⊕ φ.ApexPort
 
-/-- The original cyclic slot occupied by an external end. -/
+/- The original cyclic slot occupied by an external end. -/
 def externalSlot : φ.ExternalEnd → φ.TerminalSlot
   | .inl (q, s) => φ.cornerSlot q s
   | .inr a => φ.apexSlot a
 
-/-- Each external end occupies a unique slot and every slot has an external end. -/
+/- Each external end occupies a unique slot and every slot has an external end. -/
 noncomputable def externalSlotEquiv : φ.ExternalEnd ≃ φ.TerminalSlot :=
   Equiv.ofBijective φ.externalSlot ⟨by
     rintro (⟨q, s⟩ | a) (⟨r, t⟩ | b) h
@@ -56,15 +56,15 @@ private theorem variableMate_ne_self {r : ℕ} (state : Bool) (p : Fin (4 * r + 
     variableMate state p ≠ p :=
   alternatingCyclicMate_ne_self (by omega) state p
 
-/-- The mate in the original cyclic slot order. Its variable index is unchanged. -/
+/- The mate in the original cyclic slot order. Its variable index is unchanged. -/
 def terminalSlotMate (state : φ.UsedVariable → Bool) (p : φ.TerminalSlot) : φ.TerminalSlot :=
   ⟨p.1, variableMate (state p.1) p.2⟩
 
-/-- The end joined to a given external end by its variable ring. -/
+/- The end joined to a given external end by its variable ring. -/
 noncomputable def externalMate (state : φ.UsedVariable → Bool) (a : φ.ExternalEnd) :
     φ.ExternalEnd := φ.externalSlotEquiv.symm (φ.terminalSlotMate state (φ.externalSlotEquiv a))
 
-/-- Taking the other end of a variable path twice returns the same end. -/
+/- Taking the other end of a variable path twice returns the same end. -/
 theorem externalMate_involutive (state : φ.UsedVariable → Bool) :
     Function.Involutive (φ.externalMate state) := by
   intro a
@@ -73,7 +73,7 @@ theorem externalMate_involutive (state : φ.UsedVariable → Bool) :
   rcases h : φ.externalSlotEquiv a with ⟨v, p⟩
   exact congrArg (fun q => (⟨v, q⟩ : φ.TerminalSlot)) (variableMate_involutive (state v) p)
 
-/-- The ends of a variable path are different. -/
+/- The ends of a variable path are different. -/
 theorem externalMate_ne_self (state : φ.UsedVariable → Bool) (a : φ.ExternalEnd) :
     φ.externalMate state a ≠ a := by
   intro h
@@ -94,7 +94,7 @@ private theorem occurrence_val_eq_of_mate_val {r r' : ℕ} (hr : r = r') (i : Fi
   · exact congrArg Fin.val (occurrence_eq_of_adjacent_ports si sj a b (Or.inl he))
   · exact congrArg Fin.val (occurrence_eq_of_adjacent_ports si sj a b (Or.inr he))
 
-/-- If a clause side is joined to a clause side, both are sides of the same corner. -/
+/- If a clause side is joined to a clause side, both are sides of the same corner. -/
 theorem externalMate_corner_same (state : φ.UsedVariable → Bool) {q r : φ.Corner} {s t : Fin 2}
     (h : φ.externalMate state (.inl (q, s)) = .inl (r, t)) : q = r := by
   have he := congrArg φ.externalSlotEquiv h
@@ -114,7 +114,7 @@ theorem externalMate_corner_same (state : φ.UsedVariable → Bool) {q r : φ.Co
   have ht := congrArg₂ (fun (l : List φ.Corner) (k : ℕ) => l[k]?) hl hi
   exact Option.some.inj (hq.symm.trans (ht.trans hr))
 
-/-- The two sides of a corner mate precisely when its literal is false. -/
+/- The two sides of a corner mate precisely when its literal is false. -/
 theorem externalMate_corner_pair_iff (state : φ.UsedVariable → Bool) (q : φ.Corner) :
     φ.externalMate state (.inl (q, 0)) = .inl (q, 1) ↔
       state (φ.variableOf q) ≠ (φ.literalAt q).2 := by
@@ -131,7 +131,7 @@ private theorem opposite_sides {s t : Fin 2} (h : s ≠ t) :
   have hf : ∀ a b : Fin 2, a ≠ b → (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) := by decide
   exact hf s t h
 
-/-- Both sides of a true literal are joined to apex ports. -/
+/- Both sides of a true literal are joined to apex ports. -/
 theorem externalMate_corner_of_true (state : φ.UsedVariable → Bool) (q : φ.Corner) (s : Fin 2)
     (htrue : state (φ.variableOf q) = (φ.literalAt q).2) :
     ∃ a : φ.ApexPort, φ.externalMate state (.inl (q, s)) = .inr a := by

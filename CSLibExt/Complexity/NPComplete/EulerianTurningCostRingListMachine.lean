@@ -30,29 +30,29 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The forward framed unary size list. -/
+/- The forward framed unary size list. -/
 def ringCountsWord (sizes : List ℕ) : List Bool :=
   sizes.flatMap fun m => delimit (cnt true m)
 
-/-- Flatten the local edge blocks in the same order as their vertex offsets are assigned. -/
+/- Flatten the local edge blocks in the same order as their vertex offsets are assigned. -/
 def allRingRows (b : ℕ) : List ℕ → List (ℕ × ℕ)
   | [] => []
   | m :: ms => ringRows b m ++ allRingRows (b + 3 * m) ms
 
-/-- Visit the next unary frame, or stop when the table is exhausted. -/
+/- Visit the next unary frame, or stop when the table is exhausted. -/
 noncomputable def emitRingListStep (l : Fin 13 ↪ K) : Program K Bool :=
   bind (empty (l 0)) fun done =>
     if done then pure false else
       bind (splitFrame (l 0) (l 1) (l 2)) fun _ =>
         bind (emitCountedRing l) (fun _ => pure true)
 
-/-- The complete ring-edge pass. -/
+/- The complete ring-edge pass. -/
 noncomputable def emitRingList (l : Fin 13 ↪ K) : Program K Unit := iterate (emitRingListStep l)
 
-/-- A uniform step bound for the driver, including framing a variable-size current payload. -/
+/- A uniform step bound for the driver, including framing a variable-size current payload. -/
 def ringListStepBound (N L : ℕ) : ℕ := L + countedRingBound N + 4
 
-/-- A whole variable-ring traversal writes exactly its edge list, preserves all other caller
+/- A whole variable-ring traversal writes exactly its edge list, preserves all other caller
 registers, and returns the vertex offset just past the end of all rings. -/
 theorem emitRingList_run (l : Fin 13 ↪ K) (S : Store K) (sizes : List ℕ) (b N L : ℕ)
     (h₀ : S (l 0) = ringCountsWord sizes) (hL : (S (l 0)).length ≤ L)

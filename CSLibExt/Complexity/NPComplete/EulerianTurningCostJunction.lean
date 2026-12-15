@@ -33,7 +33,8 @@ of Eulerian circuits with turning costs* (§5.2, Figure 8)][ellisMonaghan2013tur
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- The mate of a half-edge in one of the two adjacent matchings of an eight-valent junction.
+/-- **The two adjacent matchings of an eight-valent junction.**
+The mate of a half-edge in one of the two adjacent matchings of an eight-valent junction.
 State `false` pairs `0` with `1`, `2` with `3`, `4` with `5`, and `6` with `7`. State `true`
 shifts this matching by one, taking indices cyclically.
 
@@ -41,19 +42,19 @@ Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circ
 turning costs* (§5.2, Figure 8)][ellisMonaghan2013turningCosts]. -/
 def junctionMate (state : Bool) (i : Fin 8) : Fin 8 := alternatingCyclicMate state i
 
-/-- In the octagonal order the common cyclic pairing agrees with modular steps by one. -/
+/- In the octagonal order the common cyclic pairing agrees with modular steps by one. -/
 theorem junctionMate_eq_add_sub : ∀ (state : Bool) (i : Fin 8),
     junctionMate state i = if (i.val % 2 == 0) == !state then i + 1 else i - 1 := by
   decide
 
-/-- Each state pairs consecutive half-edges, and following the pairing twice gives back the
+/- Each state pairs consecutive half-edges, and following the pairing twice gives back the
 original half-edge. -/
 theorem junctionMate_involutive_adjacent (state : Bool) :
     Function.Involutive (junctionMate state) ∧
       ∀ i, junctionMate state i = i + 1 ∨ junctionMate state i = i - 1 := by
   cases state <;> constructor <;> intro i <;> fin_cases i <;> decide
 
-/-- An involutive matching that pairs only consecutive half-edges of the junction is one of the
+/- An involutive matching that pairs only consecutive half-edges of the junction is one of the
 junction's two alternating matchings. -/
 theorem exists_eq_junctionMate (mate : Fin 8 → Fin 8) (hinv : Function.Involutive mate)
     (hadj : ∀ i, mate i = i + 1 ∨ mate i = i - 1) : ∃ state, mate = junctionMate state := by
@@ -86,15 +87,15 @@ theorem exists_eq_junctionMate (mate : Fin 8 → Fin 8) (hinv : Function.Involut
     fin_cases i <;>
       first | exact h0 | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | exact h6 | exact h7
 
-/-- The half-edge of a rail on the indicated side of the junction. The left rails occupy
+/- The half-edge of a rail on the indicated side of the junction. The left rails occupy
 positions `1, 2, 3` and the right rails occupy `5, 6, 7`. -/
 def junctionRail (right : Bool) (rail : Fin 3) : Fin 8 :=
   if right then ⟨rail.val + 5, by omega⟩ else ⟨rail.val + 1, by omega⟩
 
-/-- The terminal paired with a rail on the indicated side in the given state. -/
+/- The terminal paired with a rail on the indicated side in the given state. -/
 def junctionTerminal (state right : Bool) : Fin 8 := if state = right then 0 else 4
 
-/-- Two adjacent junctions, with rail order reversed across their join, close a pair of rails at
+/- Two adjacent junctions, with rail order reversed across their join, close a pair of rails at
 both ends exactly when the junctions are in different states. -/
 theorem exists_closed_junction_rails_iff (a b : Bool) :
     (∃ i j : Fin 3, i ≠ j ∧
@@ -102,7 +103,7 @@ theorem exists_closed_junction_rails_iff (a b : Bool) :
       junctionMate b (junctionRail false i.rev) = junctionRail false j.rev) ↔ a ≠ b := by
   cases a <;> cases b <;> decide
 
-/-- Equal junction states connect their facing terminals through all three distinct rails.
+/- Equal junction states connect their facing terminals through all three distinct rails.
 Each rail reaches the second junction at its reversed index. The path starts at the first
 junction, turns at the second, then turns at the first before reaching the second terminal. -/
 theorem exists_junction_rail_path (state : Bool) :
@@ -117,7 +118,7 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {V E : Type*} {M : EdgeIndexedMultigraph V E}
 
-/-- If every paired set of ports of a transition system is adjacent in the cyclic port order,
+/- If every paired set of ports of a transition system is adjacent in the cyclic port order,
 then that transition system uses one of the two junction states. -/
 theorem exists_junction_state {v : V} {T : Finset (Sym2 E)}
     (ports : Fin 8 ≃ {e // M.Inc v e}) (hT : M.IsTransitionSystem v T)
@@ -136,7 +137,8 @@ theorem exists_junction_state {v : V} {T : Finset (Sym2 E)}
   obtain ⟨state, hs⟩ := exists_eq_junctionMate f hf (fun i => hadj i (f i) (hpair i))
   exact ⟨state, fun i => by simpa only [← hs] using hpair i⟩
 
-/-- In an Eulerian circuit, the states of two joined junctions must agree. A disagreement pairs
+/-- **Joined junctions have the same state in a zero-cost Eulerian circuit.**
+In an Eulerian circuit, the states of two joined junctions must agree. A disagreement pairs
 two parallel rails with each other at both ends, while a terminal supplies a third edge outside
 that two-edge circuit. State agreement is derived here; the source proves that each subtrail
 through its variable replacement connects consecutive ports.
@@ -171,14 +173,14 @@ theorem junction_states_eq_of_isEulerian [DecidableEq V] [DecidableEq E]
   exact false_of_closed_parallelPair hp (railEnds i) (railEnds j) (outside i) (outside j)
     hturnX hturnY
 
-/-- The terminal at position `i` in the alternating order around the junction ring. The first
+/- The terminal at position `i` in the alternating order around the junction ring. The first
 component identifies the junction and the second selects its right (`true`) or left (`false`)
 terminal. The order begins at the right terminal of junction `0`, then uses the left terminal
 of junction `1`, and continues, switching sides at each step. -/
 def junctionRingPort (n : ℕ) (i : Fin (2 * n)) : Fin n × Bool :=
   (⟨if i.val < n then i.val else i.val - n, by split <;> omega⟩, i.val % 2 == 0)
 
-/-- If the ring has an odd number of junctions, the alternating port order visits every terminal
+/- If the ring has an odd number of junctions, the alternating port order visits every terminal
 exactly once. The two positions with a given junction index have opposite parity. -/
 theorem junctionRingPort_bijective {n : ℕ} (hn : Odd n) :
     Function.Bijective (junctionRingPort n) := by
@@ -207,7 +209,7 @@ theorem junctionRingPort_bijective {n : ℕ} (hn : Odd n) :
       · change ((i.val + n) % 2 == 0) = right
         cases right <;> simp_all <;> omega
 
-/-- Advancing one position in the alternating terminal order advances one junction and swaps
+/- Advancing one position in the alternating terminal order advances one junction and swaps
 terminal sides, including at the cyclic join. -/
 theorem junctionRingPort_next {n : ℕ} (i : Fin (2 * n)) :
     junctionRingPort n (junctionRingNext i) =
@@ -227,7 +229,7 @@ theorem junctionRingPort_next {n : ℕ} (i : Fin (2 * n)) :
     · have h : i.val % 2 ≠ 0 := by omega
       simp [h]
 
-/-- If the rails join consecutive distinct junctions around a ring, an Eulerian circuit uses the
+/- If the rails join consecutive distinct junctions around a ring, an Eulerian circuit uses the
 same state at every junction. This rules out changing the state partway around a variable ring. -/
 theorem junctionRing_state_eq_of_isEulerian [DecidableEq V] [DecidableEq E] {n : ℕ}
     {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) (node : Fin n → V)

@@ -29,12 +29,12 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The formula frame scanner occupies slots 0–3. -/
+/- The formula frame scanner occupies slots 0–3. -/
 def formulaFrameLayout (l : Fin 10 ↪ K) : Fin 4 ↪ K :=
   ⟨fun i => l ⟨i.val, by have := i.isLt; omega⟩, fun _ _ h =>
     Fin.ext (congrArg (fun k : Fin 10 => k.val) (l.injective h))⟩
 
-/-- The clause name scan uses the current payload in slot 1 and the high slots 4–9. -/
+/- The clause name scan uses the current payload in slot 1 and the high slots 4–9. -/
 def nameClauseLayout (l : Fin 10 ↪ K) : Fin 7 ↪ K where
   toFun i := if i = 0 then l 1 else l ⟨3 + i.val, by have := i.isLt; omega⟩
   inj' := by
@@ -52,14 +52,14 @@ def nameClauseLayout (l : Fin 10 ↪ K) : Fin 7 ↪ K where
     · simp only [ha, hb, ite_false] at h
       exact Fin.ext (Nat.add_left_cancel (congrArg (fun i : Fin 10 => i.val) (l.injective h)))
 
-/-- The formula's ordered names, before duplicate elimination. -/
+/- The formula's ordered names, before duplicate elimination. -/
 def formulaNameList (φ : CNF) : List ℕ := φ.flatMap fun c => c.map Prod.fst
 
-/-- The local output function of the formula name-frame traversal. -/
+/- The local output function of the formula name-frame traversal. -/
 def clauseNamesPayload (w : List Bool) : List Bool :=
   ((bitDecode (α := CNFClause) w).map fun c => bitEncode (c.map Prod.fst)).getD []
 
-/-- Extract the name list of a formula in slot 0 into the reverse accumulator at slot 3. -/
+/- Extract the name list of a formula in slot 0 into the reverse accumulator at slot 3. -/
 noncomputable def formulaNameFrames (l : Fin 10 ↪ K) : Program K Unit :=
   mapFrames (formulaFrameLayout l) (clauseNameFrames (nameClauseLayout l))
 
@@ -106,7 +106,7 @@ private theorem encoded_list_count_le {α : Type} [BitstringEncoding α] (xs : L
     simp only [List.length_cons, List.length_append, length_delimit]
     omega
 
-/-- The actual machine emits the exact framed occurrence name list, with time polynomial in the
+/- The actual machine emits the exact framed occurrence name list, with time polynomial in the
 original framed formula length. It does not construct unary strings for existing variable names. -/
 theorem formulaNameFrames_run (l : Fin 10 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
     (h₀ : S (l 0) = bitEncode φ) (hN : (S (l 0)).length ≤ N)

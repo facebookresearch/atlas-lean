@@ -32,7 +32,7 @@ omit [DecidableEq K] in
 private theorem slot_ne {a b : Fin 12} (l : Fin 12 ↪ K) (h : a ≠ b) : l a ≠ l b :=
   fun he => h (l.injective he)
 
-/-- The finishing program updates only the original clause field, with time in all three
+/- The finishing program updates only the original clause field, with time in all three
 stored name lengths and the generated word length. -/
 theorem finishClause_run (l : Fin 12 ↪ K) (cs : List (ℕ × Bool)) (S U : Store K)
     (hU : ClauseLoaded l cs S U) (hempty : ∀ i : Fin 12, i ≠ 0 → S (l i) = [])

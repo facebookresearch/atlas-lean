@@ -29,22 +29,22 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The per-position output of the ring traversal. A wrapping successor is at position zero. -/
+/- The per-position output of the ring traversal. A wrapping successor is at position zero. -/
 def railRowsAt (b i remaining : ℕ) : List (ℕ × ℕ) :=
   List.replicate 3 (b + i, b + (if remaining = 0 then 0 else i + 1))
 
-/-- Emit one complete three-edge join at the current ring position. -/
+/- Emit one complete three-edge join at the current ring position. -/
 noncomputable def emitRailJoin (l : Fin 11 ↪ K) : Program K Unit :=
   bind (railLabels l) fun _ =>
     bind (repeatEdgeRow (ringEdgeRowIndices.trans l) 3) fun _ =>
       bind (clear (l 3)) fun _ => clear (l 4)
 
-/-- Except for the endpoint-temporary registers and arithmetic scratch, the four row-printing
+/- Except for the endpoint-temporary registers and arithmetic scratch, the four row-printing
 registers must be empty before starting a join. -/
 def RailWorkspace (l : Fin 11 ↪ K) (S : Store K) : Prop :=
   ∀ i : Fin 11, 3 ≤ i.val → i.val < 10 → S (l i) = []
 
-/-- Write the three rails with their exact endpoints in time polynomial in the generated vertex
+/- Write the three rails with their exact endpoints in time polynomial in the generated vertex
 label bound, preserving the traversal counters and restoring the work registers. -/
 theorem emitRailJoin_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining N : ℕ)
     (hb : b + i + 1 ≤ N) (h₀ : S (l 0) = cnt true remaining)

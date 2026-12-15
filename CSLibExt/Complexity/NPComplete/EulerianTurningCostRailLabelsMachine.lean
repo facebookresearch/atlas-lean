@@ -29,24 +29,24 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Map endpoint slots onto 3 and 4, keep slot 5 for arithmetic, and use 6–10 for row output. -/
+/- Map endpoint slots onto 3 and 4, keep slot 5 for arithmetic, and use 6–10 for row output. -/
 def ringEdgeRowIndices : Fin 7 ↪ Fin 11 where
   toFun i := if i.val < 2 then ⟨i.val + 3, by have := i.isLt; omega⟩
     else ⟨i.val + 4, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Load the outgoing endpoint by adding the read-only offset to the traversal position. -/
+/- Load the outgoing endpoint by adding the read-only offset to the traversal position. -/
 noncomputable def railLeftLabel (l : Fin 11 ↪ K) : Program K Unit :=
   bind (copy (l 2) (l 3) (l 5)) fun _ =>
     bind (copy (l 1) (l 3) (l 5)) fun _ => decrementUnary (l 3)
 
-/-- On the final iteration, the successor returns to the offset; otherwise read `i + 1`. -/
+/- On the final iteration, the successor returns to the offset; otherwise read `i + 1`. -/
 noncomputable def railRightLabel (l : Fin 11 ↪ K) : Program K Unit :=
   bind (copy (l 2) (l 4) (l 5)) fun _ =>
     bind (empty (l 0)) fun last =>
       if last then pure () else copy (l 1) (l 4) (l 5)
 
-/-- Load both endpoint labels using only generated unary counts. -/
+/- Load both endpoint labels using only generated unary counts. -/
 noncomputable def railLabels (l : Fin 11 ↪ K) : Program K Unit :=
   bind (railLeftLabel l) (fun _ => railRightLabel l)
 
@@ -54,7 +54,7 @@ omit [DecidableEq K] in
 private theorem reg_ne {i j : Fin 11} (l : Fin 11 ↪ K) (h : i ≠ j) : l i ≠ l j :=
   fun e => h (l.injective e)
 
-/-- A linear actual machine run loads the outgoing label, without changing the iterators. -/
+/- A linear actual machine run loads the outgoing label, without changing the iterators. -/
 theorem railLeftLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i : ℕ)
     (hs : S (l 1) = cnt true (i + 1)) (hb : S (l 2) = cnt true b)
     (h₃ : S (l 3) = []) (h₅ : S (l 5) = []) :
@@ -82,7 +82,7 @@ theorem railLeftLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i : ℕ)
     (fun _ => decrementUnary (l 3))) h₁ hTail
   exact h.mono (by omega)
 
-/-- Computing the successor label uses the real counter emptiness check, including wraparound. -/
+/- Computing the successor label uses the real counter emptiness check, including wraparound. -/
 theorem railRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ)
     (hrem : S (l 0) = cnt true remaining) (hs : S (l 1) = cnt true (i + 1))
     (hb : S (l 2) = cnt true b) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :
@@ -122,7 +122,7 @@ theorem railRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ
   have h := bind_some (q := fun _ => bind (empty (l 0)) next) h₁ hCase
   exact h.mono (by omega)
 
-/-- Both endpoint labels are loaded exactly; the loop counters and arithmetic scratch are kept. -/
+/- Both endpoint labels are loaded exactly; the loop counters and arithmetic scratch are kept. -/
 theorem railLabels_run (l : Fin 11 ↪ K) (S : Store K) (b i rem : ℕ)
     (hr : S (l 0) = cnt true rem) (hi : S (l 1) = cnt true (i + 1)) (hb : S (l 2) = cnt true b)
     (h₃ : S (l 3) = []) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :

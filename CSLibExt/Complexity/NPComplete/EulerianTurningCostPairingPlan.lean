@@ -25,7 +25,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph
 
-/-- For any complete pairing on a nonempty even number of endpoints, there is a second complete
+/- For any complete pairing on a nonempty even number of endpoints, there is a second complete
 pairing so that the graph of the two pairings is connected. This is the alternating-order form
 of joining all the body paths into one circuit. -/
 theorem exists_joining_pairing {n : ℕ} (hn : 0 < n) (body : Equiv.Perm (Fin (2 * n)))

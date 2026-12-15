@@ -25,25 +25,25 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL
 
-/-- The list of occurring variable names, with repetitions removed. -/
+/- The list of occurring variable names, with repetitions removed. -/
 def occurringVars (φ : CNF) : List ℕ := (φ.flatMap fun c => c.map Prod.fst).dedup
 
-/-- Each literal's variable name occurs in the list of variables of its formula. -/
+/- Each literal's variable name occurs in the list of variables of its formula. -/
 theorem mem_occurringVars {φ : CNF} {c : CNFClause} {l : ℕ × Bool} (hc : c ∈ φ)
     (hl : l ∈ c) : l.1 ∈ occurringVars φ :=
   List.mem_dedup.mpr (List.mem_flatMap.mpr ⟨c, hc, List.mem_map.mpr ⟨l, hl, rfl⟩⟩)
 
-/-- Numbering the occurring variables uses at most one index per literal occurrence. -/
+/- Numbering the occurring variables uses at most one index per literal occurrence. -/
 theorem occurringVars_length_le (φ : CNF) :
     (occurringVars φ).length ≤ (φ.map List.length).sum := by
   have h := (List.dedup_sublist (φ.flatMap fun c => c.map Prod.fst)).length_le
   simpa only [occurringVars, List.length_flatMap, List.length_map] using h
 
-/-- Replace a variable by its index in the given list, retaining its literal sign. The index of
+/- Replace a variable by its index in the given list, retaining its literal sign. The index of
 an absent variable is the length of the list; only occurring variables are used below. -/
 def compactLiteral (vars : List ℕ) (l : ℕ × Bool) : ℕ × Bool := (vars.idxOf l.1, l.2)
 
-/-- Rename the occurring variables of the entire formula to their list indices. -/
+/- Rename the occurring variables of the entire formula to their list indices. -/
 def compactFormula (φ : CNF) : CNF := φ.map fun c => c.map (compactLiteral (occurringVars φ))
 
 private theorem map_compactLiteral_satisfies (vars : List ℕ) (c : CNFClause) (w : ℕ → Bool) :
@@ -56,7 +56,7 @@ private theorem map_compactLiteral_satisfies (vars : List ℕ) (c : CNFClause) (
   · rintro ⟨l, hl, hs⟩
     exact ⟨compactLiteral vars l, List.mem_map.mpr ⟨l, hl, rfl⟩, hs⟩
 
-/-- Interpreting an assignment on compact indices as an assignment on the original names
+/- Interpreting an assignment on compact indices as an assignment on the original names
 preserves satisfaction of the entire formula. -/
 theorem compactFormula_satisfies (φ : CNF) (w : ℕ → Bool) :
     (compactFormula φ).Satisfies w ↔ φ.Satisfies (fun i => w ((occurringVars φ).idxOf i)) := by
@@ -68,7 +68,7 @@ theorem compactFormula_satisfies (φ : CNF) (w : ℕ → Bool) :
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hs
     exact (map_compactLiteral_satisfies _ _ _).mpr (h _ hc)
 
-/-- The original formula and its compact renaming are equisatisfiable. -/
+/- The original formula and its compact renaming are equisatisfiable. -/
 theorem compactFormula_sat_iff (φ : CNF) : CNFSat (compactFormula φ) ↔ CNFSat φ := by
   simp only [cnfSat_iff_exists_satisfies, compactFormula_satisfies]
   constructor
@@ -82,7 +82,7 @@ theorem compactFormula_sat_iff (φ : CNF) : CNFSat (compactFormula φ) ↔ CNFSa
     rw [List.getElem?_idxOf (mem_occurringVars hc hl)]
     exact hs
 
-/-- Every literal in the compact formula has an index below the number of occurring variables. -/
+/- Every literal in the compact formula has an index below the number of occurring variables. -/
 theorem compactFormula_variable_lt {φ : CNF} {c : CNFClause} {l : ℕ × Bool}
     (hc : c ∈ compactFormula φ) (hl : l ∈ c) : l.1 < (occurringVars φ).length := by
   obtain ⟨co, hco, rfl⟩ := List.mem_map.mp hc
@@ -96,7 +96,7 @@ private theorem occurringVars_idxOf_injectiveOn {φ : CNF} {a b : ℕ}
   rw [h, List.getElem?_idxOf hb] at hget
   exact (Option.some.inj hget).symm
 
-/-- Each compact clause has the same width and retains distinct variable names when the original
+/- Each compact clause has the same width and retains distinct variable names when the original
 clause has distinct names, in particular for a prepared ternary formula. -/
 theorem compactFormula_ternary {φ : CNF}
     (hφ : ∀ co ∈ φ, co.length = 3 ∧ (co.map Prod.fst).Nodup) {c : CNFClause}

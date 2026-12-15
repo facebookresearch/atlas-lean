@@ -30,28 +30,28 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The six input registers, in incoming/outgoing order for each corner. -/
+/- The six input registers, in incoming/outgoing order for each corner. -/
 def clauseInputRegisters (l : Fin 13 ↪ K) : List K := [l 2, l 3, l 4, l 5, l 6, l 7]
 
-/-- The six framed count payloads belonging to one clause. -/
+/- The six framed count payloads belonging to one clause. -/
 def clauseInputPayloads (z : Fin 6 → ℕ) : List (List Bool) :=
   [cnt true (z 0), cnt true (z 1), cnt true (z 2), cnt true (z 3), cnt true (z 4), cnt true (z 5)]
 
-/-- The row printer runs on the labels and the edge accumulator, after the input/scratch. -/
+/- The row printer runs on the labels and the edge accumulator, after the input/scratch. -/
 def clausePrintLayout (l : Fin 13 ↪ K) : Fin 11 ↪ K :=
   ⟨fun i => l ⟨2 + i.val, by have := i.isLt; omega⟩, fun _ _ h =>
     Fin.ext (Nat.add_left_cancel (congrArg (fun j : Fin 13 => j.val) (l.injective h)))⟩
 
-/-- Read one six-label block at 0, append its edge rows to 12, and restore the workspace. -/
+/- Read one six-label block at 0, append its edge rows to 12, and restore the workspace. -/
 noncomputable def emitClauseBlock (l : Fin 13 ↪ K) : Program K Unit :=
   bind (readFrameFields (l 0) (l 1) (clauseInputRegisters l)) fun _ =>
     bind (emitClauseRows (clausePrintLayout l)) fun _ => clearWords (clauseInputRegisters l)
 
-/-- The exact bound charges the input scan, three row writes and cleanup of all labels. -/
+/- The exact bound charges the input scan, three row writes and cleanup of all labels. -/
 def clauseBlockBound (L G : ℕ) : ℕ :=
   6 * (L + 2) + 1 + 3 * (2 * (G * (2 * G + 3) + 6 * G + 5) + 3) + 6 * G + 7
 
-/-- A complete actual clause pass consumes exactly the six frames for this clause. The dependent
+/- A complete actual clause pass consumes exactly the six frames for this clause. The dependent
 slot choices are all finite and no output row affects how the next input word is decoded. -/
 theorem emitClauseBlock_run (l : Fin 13 ↪ K) (S : Store K) (z : Fin 6 → ℕ)
     (tail : List (List Bool)) (L G : ℕ) (hG : ∀ i, z i ≤ G)

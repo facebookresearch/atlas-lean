@@ -29,7 +29,7 @@ open Turing Function Computability
 open MetaMathlibExt.TM2Program
 open Cslib.Complexity.PolynomialEncoding.BinarySucc
 
-/-- The two active labels of the increment routine are the carry loop (`false`) and the scratch
+/- The two active labels of the increment routine are the carry loop (`false`) and the scratch
 restoration loop (`true`). The `Unit` branch is the external exit. -/
 def binaryCounterProgram {K : Type} (a tmp : K) :
     Bool ⊕ Unit → TM2.Stmt (fun _ : K => Bool) (Bool ⊕ Unit) Bool
@@ -37,7 +37,7 @@ def binaryCounterProgram {K : Type} (a tmp : K) :
   | .inl true => moveB tmp a some id (.inl true) (.inr ())
   | .inr _ => .halt
 
-/-- Running the binary counter from its entry label changes only the counter stack and restores
+/- Running the binary counter from its entry label changes only the counter stack and restores
 the empty scratch, within twice the bit length plus two steps. -/
 theorem binaryCounterProgram_run {K : Type} [DecidableEq K] {a tmp : K} (hne : a ≠ tmp)
     (S : K → List Bool) (v : Bool) (h : S tmp = []) :
@@ -55,7 +55,7 @@ private def counterComponent : Cslib.Complexity.Host.Comp where
   ks_nodup := by decide
   mem_ks k := by cases k <;> decide
 
-/-- Binary-word successor is computable in canonical polynomial time. This is independent of
+/- Binary-word successor is computable in canonical polynomial time. This is independent of
 canonicality of the word; on an encoded natural number it is the usual successor. -/
 theorem isPolyTime_incBits : MetaMathlibExt.ComplexityTheory.IsPolyTime incBits := by
   apply Cslib.Complexity.Host.isPolyTime_reduction (c := counterComponent)

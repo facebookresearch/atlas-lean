@@ -32,19 +32,19 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph
 
-/-- The join to which an edge belongs in a uniform state. A right-facing terminal belongs to
+/- The join to which an edge belongs in a uniform state. A right-facing terminal belongs to
 the following join and a left-facing terminal to the preceding join. -/
 def junctionSegment {n : ℕ} (state : Bool) : JunctionRingEdge n → Fin n
   | .inl (i, _) => i
   | .inr (i, b) => if b = !state then i else junctionRingPrev i
 
-/-- A chosen turn in a uniform state connects edges of the same join. -/
+/- A chosen turn in a uniform state connects edges of the same join. -/
 theorem junctionSegment_port_mate {n : ℕ} (state : Bool) (i : Fin n) (p : Fin 8) :
     junctionSegment state (junctionRingPortEdge i p) =
       junctionSegment state (junctionRingPortEdge i (junctionMate state p)) := by
   cases state <;> fin_cases p <;> rfl
 
-/-- The right-facing terminal belongs to the join starting at its junction. -/
+/- The right-facing terminal belongs to the join starting at its junction. -/
 @[simp]
 theorem junctionSegment_right_terminal {n : ℕ} (state : Bool) (i : Fin n) :
     junctionSegment state (.inr (i, !state)) = i :=
@@ -54,7 +54,7 @@ private theorem portEdge_facing_terminal {n : ℕ} (state right : Bool) (i : Fin
     junctionRingPortEdge i (junctionTerminal state right) = .inr (i, state != right) := by
   cases state <;> cases right <;> rfl
 
-/-- The graph on edges of the open ring in which an adjacency is a chosen local turn. -/
+/- The graph on edges of the open ring in which an adjacency is a chosen local turn. -/
 def junctionSegmentGraph (n : ℕ) (state : Bool) : SimpleGraph (JunctionRingEdge n) where
   Adj e f := e ≠ f ∧ ∃ (i : Fin n) (p : Fin 8),
     e = junctionRingPortEdge i p ∧ f = junctionRingPortEdge i (junctionMate state p)
@@ -109,7 +109,7 @@ private theorem junctionSegmentGraph_at_join {n : ℕ} (state : Bool) (i : Fin n
   · exact hbr
   · exact hcr
 
-/-- Two edges of the uniformly set open ring are connected through chosen turns exactly when
+/- Two edges of the uniformly set open ring are connected through chosen turns exactly when
 they have the same join label. In particular, each component has its two facing terminals. -/
 theorem junctionSegmentGraph_reachable_iff {n : ℕ} (state : Bool) (e f : JunctionRingEdge n) :
     (junctionSegmentGraph n state).Reachable e f ↔
@@ -139,7 +139,7 @@ theorem junctionSegmentGraph_reachable_iff {n : ℕ} (state : Bool) (e f : Junct
     rw [← h] at hf
     exact (root_reachable e).trans hf
 
-/-- The other facing terminal of the same ring join. A right-facing terminal travels to the
+/- The other facing terminal of the same ring join. A right-facing terminal travels to the
 next junction and a left-facing terminal to the preceding junction. -/
 def junctionTerminalMate {n : ℕ} (state : Bool) (p : Fin n × Bool) : Fin n × Bool :=
   (if p.2 = !state then junctionRingNext p.1 else junctionRingPrev p.1, !p.2)
@@ -152,7 +152,7 @@ private theorem junctionRingPrev_eq_iff {n : ℕ} {i j : Fin n} :
   · rintro rfl
     exact junctionRingPrev_next _
 
-/-- A join contains exactly the terminal and its facing mate, expressed by the join label. -/
+/- A join contains exactly the terminal and its facing mate, expressed by the join label. -/
 theorem junctionSegment_terminal_eq_iff {n : ℕ} (state : Bool) (p q : Fin n × Bool) :
     junctionSegment state (.inr q) = junctionSegment state (.inr p) ↔
       q = p ∨ q = junctionTerminalMate state p := by
@@ -163,7 +163,7 @@ theorem junctionSegment_terminal_eq_iff {n : ℕ} (state : Bool) (p q : Fin n ×
   cases state <;> cases b <;> cases c <;>
     simp [junctionSegment, junctionTerminalMate, junctionRingPrev_eq_iff, hrev, eq_comm]
 
-/-- Preceding a position in the alternating terminal order goes to the preceding junction and
+/- Preceding a position in the alternating terminal order goes to the preceding junction and
 changes the terminal side. -/
 theorem junctionRingPort_prev {n : ℕ} (i : Fin (2 * n)) :
     junctionRingPort n (junctionRingPrev i) =

@@ -28,15 +28,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The open corners of one clause under the chosen variable states. -/
+/- The open corners of one clause under the chosen variable states. -/
 def openedCorners (state : φ.UsedVariable → Bool) (c : Fin φ.length) : Fin 3 → Bool :=
   fun j => decide (state (φ.variableOf (c, j)) = (φ.literalAt (c, j)).2)
 
-/-- A triangular formula's states open at least one corner of every clause. -/
+/- A triangular formula's states open at least one corner of every clause. -/
 def OpensEveryClause (state : φ.UsedVariable → Bool) : Prop :=
   ∀ c : Fin φ.length, (List.finRange 3).any (φ.openedCorners state c) = true
 
-/-- A satisfying assignment yields states opening every clause. -/
+/- A satisfying assignment yields states opening every clause. -/
 theorem opensEveryClause_of_satisfies (a : Fin n → Bool) (ha : ∀ t ∈ φ, t.Satisfies a) :
     φ.OpensEveryClause (fun v => a v.val) := by
   intro c
@@ -55,7 +55,7 @@ private theorem externalMate_corner_of_false (state : φ.UsedVariable → Bool) 
   · exact h
   · exact φ.externalMate_reverse state h
 
-/-- Any clause side paired to an apex port is at an open corner. -/
+/- Any clause side paired to an apex port is at an open corner. -/
 theorem openedCorner_of_apexMate (state : φ.UsedVariable → Bool) {c : Fin φ.length}
     {s : TriangleSide} {a : φ.ApexPort}
     (h : φ.externalMate state (.inr a) = .inl ((c, s.1), s.2)) :
@@ -65,7 +65,7 @@ theorem openedCorner_of_apexMate (state : φ.UsedVariable → Bool) {c : Fin φ.
   have he := φ.externalMate_corner_of_false state (c, s.1) s.2 hf
   exact Sum.inl_ne_inr (he.symm.trans (φ.externalMate_reverse state h))
 
-/-- Two apex ports are the ends of a path in the body, either through a single variable join
+/- Two apex ports are the ends of a path in the body, either through a single variable join
 or through a variable join, the uncut part of one clause, and another variable join. -/
 inductive BodyConnects (state : φ.UsedVariable → Bool) : φ.ApexPort → φ.ApexPort → Prop
   | throughRing {a b} (h : φ.externalMate state (.inr a) = .inr b) :
@@ -76,7 +76,7 @@ inductive BodyConnects (state : φ.UsedVariable → Bool) : φ.ApexPort → φ.A
       (second : let t := openSideMate (φ.openedCorners state c) s
         φ.externalMate state (.inl ((c, t.1), t.2)) = .inr b) : BodyConnects state a b
 
-/-- Follow the body path starting at a port. The default branch is unreachable when the states
+/- Follow the body path starting at a port. The default branch is unreachable when the states
 open at least one corner of every clause. -/
 noncomputable def bodyPartner (state : φ.UsedVariable → Bool) (a : φ.ApexPort) : φ.ApexPort :=
   match φ.externalMate state (.inr a) with
@@ -96,7 +96,7 @@ private theorem BodyConnects.eq_bodyPartner {state : φ.UsedVariable → Bool} {
     rw [he]
     exact congrArg (fun x : φ.ExternalEnd => match x with | .inr b => b | .inl _ => a) hf
 
-/-- Every apex port has a body path when the states open every clause. -/
+/- Every apex port has a body path when the states open every clause. -/
 theorem bodyConnects_bodyPartner (state : φ.UsedVariable → Bool) (hs : φ.OpensEveryClause state)
     (a : φ.ApexPort) : φ.BodyConnects state a (φ.bodyPartner state a) := by
   suffices h : ∃ b, φ.BodyConnects state a b by
@@ -114,7 +114,7 @@ theorem bodyConnects_bodyPartner (state : φ.UsedVariable → Bool) (hs : φ.Ope
     obtain ⟨b, hb⟩ := φ.externalMate_corner_of_true state (c, q.1) q.2 (of_decide_eq_true hother)
     exact ⟨b, .throughClause c r hopen he hb⟩
 
-/-- Reversing a body path gives the same connection in the other direction. -/
+/- Reversing a body path gives the same connection in the other direction. -/
 theorem BodyConnects.symm {state : φ.UsedVariable → Bool} (hs : φ.OpensEveryClause state)
     {a b : φ.ApexPort} (h : φ.BodyConnects state a b) : φ.BodyConnects state b a := by
   cases h with
@@ -128,7 +128,7 @@ theorem BodyConnects.symm {state : φ.UsedVariable → Bool} (hs : φ.OpensEvery
     dsimp only
     rwa [ht]
 
-/-- A body path cannot return to the same port from which it starts. -/
+/- A body path cannot return to the same port from which it starts. -/
 theorem BodyConnects.ne {state : φ.UsedVariable → Bool} (hs : φ.OpensEveryClause state)
     {a b : φ.ApexPort} (h : φ.BodyConnects state a b) : a ≠ b := by
   intro hab
@@ -144,13 +144,13 @@ theorem BodyConnects.ne {state : φ.UsedVariable → Bool} (hs : φ.OpensEveryCl
     have hside := congrArg (fun x : φ.Corner × Fin 2 => x.2) hjoin
     exact ht (Prod.ext hcorner hside)
 
-/-- The body path endpoint map is a complete pairing of the apex ports. -/
+/- The body path endpoint map is a complete pairing of the apex ports. -/
 theorem bodyPartner_involutive (state : φ.UsedVariable → Bool) (hs : φ.OpensEveryClause state) :
     Function.Involutive (φ.bodyPartner state) := by
   intro a
   exact (φ.bodyConnects_bodyPartner state hs a).symm φ hs |>.eq_bodyPartner φ
 
-/-- The two ends of a body path give different apex ports. -/
+/- The two ends of a body path give different apex ports. -/
 theorem bodyPartner_ne_self (state : φ.UsedVariable → Bool) (hs : φ.OpensEveryClause state)
     (a : φ.ApexPort) : φ.bodyPartner state a ≠ a :=
   ((φ.bodyConnects_bodyPartner state hs a).ne φ hs).symm

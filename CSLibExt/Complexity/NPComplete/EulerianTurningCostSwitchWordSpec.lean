@@ -25,11 +25,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.TM2Program
 
-/-- Flatten the unary pair records of another ordered switch list. -/
+/- Flatten the unary pair records of another ordered switch list. -/
 def switchRecordsWord {n : ℕ} (ss : List (Fin n × Fin n)) : List Bool :=
   ss.flatMap fun p => switchPairWord p.1.val p.2.val
 
-/-- The precise word needed for the fixed switch network. -/
+/- The precise word needed for the fixed switch network. -/
 def switchScheduleWord (n : ℕ) : List Bool := switchRecordsWord (switchSchedule n)
 
 private theorem finRange_val (n : ℕ) : (List.finRange n).map Fin.val = List.range n := by
@@ -38,7 +38,7 @@ private theorem finRange_val (n : ℕ) : (List.finRange n).map Fin.val = List.ra
   · intro i ha hb
     simp
 
-/-- The generated block word is the original switch block with exact order and fields. -/
+/- The generated block word is the original switch block with exact order and fields. -/
 theorem switchBlockWord_eq (n : ℕ) : switchBlockWord n = switchRecordsWord (switchBlock n) := by
   have hrow (i : Fin n) (xs : List (Fin n)) :
       xs.flatMap (fun j => switchFragment i.val j.val) =
@@ -65,7 +65,7 @@ theorem switchBlockWord_eq (n : ℕ) : switchBlockWord n = switchRecordsWord (sw
   rw [← finRange_val n, List.flatMap_map, List.flatMap_map]
   exact hrow i (List.finRange n)
 
-/-- The complete schedule is the repeated forward word of the exact block. -/
+/- The complete schedule is the repeated forward word of the exact block. -/
 theorem switchScheduleWord_eq (n : ℕ) : switchScheduleWord n =
     (List.replicate n (switchBlockWord n)).flatten := by
   have h (r : ℕ) : switchRecordsWord (List.replicate r (switchBlock n)).flatten =
@@ -81,7 +81,7 @@ theorem switchScheduleWord_eq (n : ℕ) : switchScheduleWord n =
   rw [switchBlockWord_eq]
   exact h n
 
-/-- Bound the actual two-frame block representation in the generated wire count. -/
+/- Bound the actual two-frame block representation in the generated wire count. -/
 theorem switchBlockWord_length_le (n : ℕ) :
     (switchBlockWord n).length ≤ n * (n - 1) * (4 * n + 2) := by
   have h (xs : List (Fin n × Fin n)) : (switchRecordsWord xs).length ≤ xs.length * (4 * n + 2) := by

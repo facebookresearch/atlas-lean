@@ -30,23 +30,23 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Find the stack for an input name in a layout whose first three slots are the names. -/
+/- Find the stack for an input name in a layout whose first three slots are the names. -/
 def comparisonName (l : Fin 5 ↪ K) (i : Fin 3) : K := l ⟨i.val, by have := i.isLt; omega⟩
 
-/-- Compare pairs `(0,1)`, `(0,2)`, and `(1,2)` using stacks 3 and 4 for scratch. -/
+/- Compare pairs `(0,1)`, `(0,2)`, and `(1,2)` using stacks 3 and 4 for scratch. -/
 noncomputable def compareThreeNames (l : Fin 5 ↪ K) : Program K (Bool × Bool × Bool) :=
   bind (equalWord (l 0) (l 1) (l 3) (l 4)) fun b01 =>
     bind (equalWord (l 0) (l 2) (l 3) (l 4)) fun b02 =>
       bind (equalWord (l 1) (l 2) (l 3) (l 4)) fun b12 => pure (b01, b02, b12)
 
-/-- Recover the whole symmetric equality table from its three off-diagonal entries. -/
+/- Recover the whole symmetric equality table from its three off-diagonal entries. -/
 def nameEqualityTable (p : Bool × Bool × Bool) (i j : Fin 3) : Bool :=
   if i = j then true else match i.val + j.val with
   | 1 => p.1
   | 2 => p.2.1
   | _ => p.2.2
 
-/-- The table records exact equality of the original names. -/
+/- The table records exact equality of the original names. -/
 theorem nameEqualityTable_correct (names : Fin 3 → ℕ) (i j : Fin 3) :
     nameEqualityTable (decide (names 0 = names 1), decide (names 0 = names 2),
       decide (names 1 = names 2)) i j = decide (names i = names j) := by
@@ -66,7 +66,7 @@ private theorem binaryName_eq_iff (a b : ℕ) : encodeNat (a + 3) = encodeNat (b
   · rintro rfl
     rfl
 
-/-- The machine fills the three table entries with time linear in the maximum bit length of
+/- The machine fills the three table entries with time linear in the maximum bit length of
 one name, leaving the entire store unchanged. -/
 theorem compareThreeNames_run (l : Fin 5 ↪ K) (S : Store K) (B : ℕ) (names : Fin 3 → ℕ)
     (h₃ : S (l 3) = []) (h₄ : S (l 4) = [])

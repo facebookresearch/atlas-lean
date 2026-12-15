@@ -29,7 +29,7 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The input is a canonical width-at-most-three formula. The live output slots are 11
+/- The input is a canonical width-at-most-three formula. The live output slots are 11
 (occurrence words), 12 (compact names), and 15 (prepared formula). -/
 noncomputable def prepareWithNames (l : Fin 17 ↪ K) : Program K Unit :=
   bind (prepareClauseFrames ((Fin.castLEEmb (by decide : 15 ≤ 17)).trans l)) fun _ =>
@@ -37,13 +37,13 @@ noncomputable def prepareWithNames (l : Fin 17 ↪ K) : Program K Unit :=
       bind (copy (l 0) (l 15) (l 16)) fun _ =>
         formulaCompactNames ((Fin.castLEEmb (by decide : 13 ≤ 17)).trans l)
 
-/-- A step budget in the original canonical word length and a bound on the prepared length. -/
+/- A step budget in the original canonical word length and a bound on the prepared length. -/
 def prepareWithNamesBound (N M : ℕ) : ℕ :=
   (N + 1) * (N + (1000 * (N + 1) + 5000) + (200 * N + 1000) + 6) + 3 * M + 3 +
     ((M + 1) * (2 * M + (M + 1) * (7 * M + 17) + (M + 1) + 6) +
       (M + 1) * (7 * M + 9 + (M + 1) * (5 * M + 12)) + 4 * M + 4)
 
-/-- The full preparation pass preserves the exact prepared list and both name tables.
+/- The full preparation pass preserves the exact prepared list and both name tables.
 A linear prepared-length bound is sufficient for its polynomial running time. -/
 theorem prepareWithNames_run (l : Fin 17 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
     (h₀ : S (l 0) = bitEncode φ) (hN : (S (l 0)).length ≤ N)

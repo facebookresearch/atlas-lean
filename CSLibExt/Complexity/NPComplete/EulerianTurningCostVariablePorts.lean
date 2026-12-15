@@ -33,7 +33,7 @@ number of positions is `4 * occurrences + 2`, so the half-degree for the junctio
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- The two clause half-edge positions allocated to an occurrence. Positive signs use offsets
+/- The two clause half-edge positions allocated to an occurrence. Positive signs use offsets
 `0, 1`, and negative signs use offsets `1, 2`. -/
 def occurrencePort {r : ℕ} (occ : Fin r) (positive : Bool) (side : Fin 2) : Fin (4 * r + 2) :=
   ⟨4 * occ.val + (if positive then 0 else 1) + side.val, by
@@ -41,7 +41,7 @@ def occurrencePort {r : ℕ} (occ : Fin r) (positive : Bool) (side : Fin 2) : Fi
     have hs := side.isLt
     split <;> omega⟩
 
-/-- Every clause port is in the first three positions of its occurrence's block. -/
+/- Every clause port is in the first three positions of its occurrence's block. -/
 theorem occurrencePort_bounds {r : ℕ} (occ : Fin r) (positive : Bool) (side : Fin 2) :
     4 * occ.val ≤ (occurrencePort occ positive side).val ∧
       (occurrencePort occ positive side).val ≤ 4 * occ.val + 2 := by
@@ -49,11 +49,11 @@ theorem occurrencePort_bounds {r : ℕ} (occ : Fin r) (positive : Bool) (side : 
   cases positive <;> simp [occurrencePort]
   omega
 
-/-- The alternating pairing around a variable, choosing the parity by its Boolean state. -/
+/- The alternating pairing around a variable, choosing the parity by its Boolean state. -/
 def variableMate {r : ℕ} (state : Bool) (i : Fin (4 * r + 2)) : Fin (4 * r + 2) :=
   alternatingCyclicMate state i
 
-/-- In the alternating pairing, an occurrence's two clause half-edges are paired exactly when
+/- In the alternating pairing, an occurrence's two clause half-edges are paired exactly when
 its literal is false in the chosen state. -/
 theorem variableMate_occurrence_pair_iff {r : ℕ} (occ : Fin r) (state positive : Bool) :
     variableMate state (occurrencePort occ positive 0) = occurrencePort occ positive 1 ↔
@@ -67,7 +67,7 @@ theorem variableMate_occurrence_pair_iff {r : ℕ} (occ : Fin r) (state positive
     simp (disch := omega) [variableMate, alternatingCyclicMate, evenCyclicSlot, occurrencePort,
       junctionRingNext, junctionRingPrev, Fin.ext_iff, *]
 
-/-- Adjacent positions that are both clause ports must belong to the same occurrence. In
+/- Adjacent positions that are both clause ports must belong to the same occurrence. In
 particular, a turn on adjacent ports cannot join two different clause occurrences. -/
 theorem occurrence_eq_of_adjacent_ports {r : ℕ} {i j : Fin r} (bi bj : Bool) (a b : Fin 2)
     (h : occurrencePort j bj b = junctionRingNext (occurrencePort i bi a) ∨
@@ -85,7 +85,7 @@ theorem occurrence_eq_of_adjacent_ports {r : ℕ} {i j : Fin r} (bi bj : Bool) (
     simp only [junctionRingPrev] at he
     split at he <;> omega
 
-/-- Distinct occurrence-side pairs are assigned distinct clause ports for any sign pattern. -/
+/- Distinct occurrence-side pairs are assigned distinct clause ports for any sign pattern. -/
 theorem occurrencePort_injective {r : ℕ} (sign : Fin r → Bool) :
     Function.Injective (fun p : Fin r × Fin 2 => occurrencePort p.1 (sign p.1) p.2) := by
   rintro ⟨i, a⟩ ⟨j, b⟩ h
@@ -101,7 +101,7 @@ theorem occurrencePort_injective {r : ℕ} (sign : Fin r → Bool) :
     4 * i.val + (if sign i then 0 else 1) + b.val at hs
   exact Prod.ext rfl (Fin.ext (Nat.add_left_cancel hs))
 
-/-- Extra apex positions make the half-degree odd for any number of occurrences. -/
+/- Extra apex positions make the half-degree odd for any number of occurrences. -/
 theorem variableRingHalfDegree_odd (r : ℕ) : Odd (2 * r + 1) := ⟨r, rfl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost

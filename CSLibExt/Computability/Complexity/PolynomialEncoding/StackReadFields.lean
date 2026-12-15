@@ -28,18 +28,18 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Read one frame into each destination, in the given order. -/
+/- Read one frame into each destination, in the given order. -/
 noncomputable def readFrameFields (src tmp : K) : List K → Program K Unit
   | [] => pure ()
   | d :: ds => bind (splitFrame src d tmp) (fun _ => readFrameFields src tmp ds)
 
-/-- Install a corresponding sequence of words into their fields. -/
+/- Install a corresponding sequence of words into their fields. -/
 def putFrameFields (S : Store K) : List K → List (List Bool) → Store K
   | [], _ => S
   | _, [] => S
   | d :: ds, w :: ws => putFrameFields (update S d w) ds ws
 
-/-- A fixed number of canonical frames is consumed and the original suffix remains unread.
+/- A fixed number of canonical frames is consumed and the original suffix remains unread.
 The scratch, all other fields, and external stacks are unchanged. -/
 theorem readFrameFields_run (src tmp : K) (rs : List K) (S : Store K)
     (words tail : List (List Bool)) (N : ℕ) (hnt : src ≠ tmp) (hs : src ∉ rs) (ht : tmp ∉ rs)

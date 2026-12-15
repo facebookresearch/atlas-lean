@@ -29,21 +29,21 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Canonical slot of a clause half-edge at this occurrence rank. -/
+/- Canonical slot of a clause half-edge at this occurrence rank. -/
 def clauseSlotNumber (rank : ℕ) (positive : Bool) (side : Fin 2) : ℕ :=
   4 * rank + (if positive then 0 else 1) + side.val
 
-/-- The slot's exact vertex label, folded into the two halves of the ring's slot order. -/
+/- The slot's exact vertex label, folded into the two halves of the ring's slot order. -/
 def terminalLabel (base size slot : ℕ) (evenSlot : Bool) : ℕ :=
   base + size + 2 * (if slot < size then slot else slot - size) + evenSlot.toNat
 
-/-- Compute a clause slot into register 1 using the previously counted occurrence rank. -/
+/- Compute a clause slot into register 1 using the previously counted occurrence rank. -/
 noncomputable def clauseSlotProgram (l : Fin 3 ↪ K) (positive : Bool) (side : Fin 2) :
     Program K Unit :=
   bind (scaleAddUnary (l 0) (l 1) (l 2) 4) fun _ =>
     pushWord (l 1) (cnt true ((if positive then 0 else 1) + side.val))
 
-/-- The verified unary arithmetic for the selected half-edge slot. -/
+/- The verified unary arithmetic for the selected half-edge slot. -/
 theorem clauseSlotProgram_run (l : Fin 3 ↪ K) (S : Store K) (r : ℕ) (positive : Bool) (side : Fin 2)
     (h₀ : S (l 0) = cnt true r) (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) :
     Works (clauseSlotProgram l positive side) (8 * r + 10) S
@@ -73,7 +73,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The terminal number of a canonical slot includes the actual ring fold and parity. -/
+/- The terminal number of a canonical slot includes the actual ring fold and parity. -/
 theorem terminalVertex_numbering (p : φ.TerminalSlot) :
     (φ.reductionVertices.numbering (.inl (φ.terminalVertex p))).val =
       Machine.terminalLabel (3 * φ.ringJunctionOffset p.1) (φ.ringSize p.1)
@@ -88,7 +88,7 @@ theorem terminalVertex_numbering (p : φ.TerminalSlot) :
   rw [hj, hs]
   rfl
 
-/-- The computed occurrence slot denotes the clause port in the graph's exact numbering. -/
+/- The computed occurrence slot denotes the clause port in the graph's exact numbering. -/
 theorem cornerPort_numbering (q : φ.Corner) (side : Fin 2) :
     (φ.reductionVertices.numbering (.inl (φ.cornerPort q side))).val =
       let slot := Machine.clauseSlotNumber (φ.occurrenceIndex q).val (φ.literalAt q).2 side

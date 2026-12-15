@@ -27,19 +27,19 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The inside gap layout among the persistent-width program's registers. -/
+/- The inside gap layout among the persistent-width program's registers. -/
 def containedGapLayout (l : Fin 20 ↪ K) : Fin 19 ↪ K :=
   (Fin.castLEEmb (by decide : 19 ≤ 20)).trans l
 
-/-- Copy the width at 19 to loop counter 16, run the gap, then reclaim the temporary count. -/
+/- Copy the width at 19 to loop counter 16, run the gap, then reclaim the temporary count. -/
 noncomputable def emitLoadedGap (l : Fin 20 ↪ K) : Program K Unit :=
   bind (copy (l 19) (l 16) (l 18)) fun _ =>
     bind (emitGapWireRows (containedGapLayout l)) (fun _ => clear (l 16))
 
-/-- The charged cost of one loaded gap includes copying and reclaiming the width. -/
+/- The charged cost of one loaded gap includes copying and reclaiming the width. -/
 def loadedGapBound (n N : ℕ) := n * (gapWireBound N + 3 * N + 8) + 4 * n + 5
 
-/-- A complete width-preserving gap print; only the reverse row accumulator changes. -/
+/- A complete width-preserving gap print; only the reverse row accumulator changes. -/
 theorem emitLoadedGap_run (l : Fin 20 ↪ K) (S : Store K) (left right : LayerAddress)
     (n N : ℕ) (hL : left.Bounded N) (hR : right.Bounded N) (hn : n ≤ N)
     (hl : left.Loaded (gapRowAddress false (containedGapLayout l)) S)

@@ -37,32 +37,32 @@ private theorem idx_map [DecidableEq α] [DecidableEq β] (f : α → β)
       simp
     · rw [List.map_cons, List.idxOf_cons_ne _ (fun he => h (hf he)), List.idxOf_cons_ne _ h, ih]
 
-/-- The increasing enumeration of a finite interval has the expected positions. -/
+/- The increasing enumeration of a finite interval has the expected positions. -/
 @[simp] theorem fin_numbering_val {n : ℕ} (i : Fin n) : ((fin n).numbering i).val = i.val :=
   List.idxOf_finRange i
 
-/-- The Boolean ordered enumeration numbers false first. -/
+/- The Boolean ordered enumeration numbers false first. -/
 @[simp] theorem bool_numbering_val (b : Bool) : (bool.numbering b).val = b.toNat := by
   cases b <;> rfl
 
-/-- The two Boolean labels. -/
+/- The two Boolean labels. -/
 @[simp] theorem bool_length : bool.entries.length = 2 := rfl
 
-/-- The increasing finite interval contains every position once. -/
+/- The increasing finite interval contains every position once. -/
 @[simp] theorem fin_length (n : ℕ) : (fin n).entries.length = n := List.length_finRange
 
-/-- The combined number of positions in an ordinal sum. -/
+/- The combined number of positions in an ordinal sum. -/
 @[simp] theorem sum_length (A : OrderedEnumeration α) (B : OrderedEnumeration β) :
     (A.sum B).entries.length = A.entries.length + B.entries.length := by
   change (A.entries.map (Sum.inl : α → α ⊕ β) ++ B.entries.map Sum.inr).length = _
   rw [List.length_append, List.length_map, List.length_map]
 
-/-- The combined number of positions in a lexicographic product. -/
+/- The combined number of positions in a lexicographic product. -/
 @[simp] theorem prod_length (A : OrderedEnumeration α) (B : OrderedEnumeration β) :
     (A.prod B).entries.length = A.entries.length * B.entries.length :=
   List.length_product _ _
 
-/-- The left-hand entries of the sum keep their original numbering. -/
+/- The left-hand entries of the sum keep their original numbering. -/
 @[simp] theorem sum_numbering_inl [DecidableEq α] [DecidableEq β]
     (A : OrderedEnumeration α) (B : OrderedEnumeration β) (a : α) :
     ((A.sum B).numbering (.inl a)).val = (A.numbering a).val := by
@@ -73,7 +73,7 @@ private theorem idx_map [DecidableEq α] [DecidableEq β] (f : α → β)
   rw [List.idxOf_append_of_mem (List.mem_map.mpr ⟨a, A.complete a, rfl⟩)]
   exact idx_map Sum.inl Sum.inl_injective _ _
 
-/-- The right-hand positions are shifted by the number of left-hand entries. -/
+/- The right-hand positions are shifted by the number of left-hand entries. -/
 @[simp] theorem sum_numbering_inr [DecidableEq α] [DecidableEq β]
     (A : OrderedEnumeration α) (B : OrderedEnumeration β) (b : β) :
     ((A.sum B).numbering (.inr b)).val = A.entries.length + (B.numbering b).val := by
@@ -108,14 +108,14 @@ private theorem idx_product [DecidableEq α] [DecidableEq β] (as : List α) (bs
         ih (List.mem_of_ne_of_mem (Ne.symm hx) ha), Nat.succ_mul]
       ac_rfl
 
-/-- Lexicographic numbering is the first index times the second size, plus the second index. -/
+/- Lexicographic numbering is the first index times the second size, plus the second index. -/
 @[simp] theorem prod_numbering_val [DecidableEq α] [DecidableEq β]
     (A : OrderedEnumeration α) (B : OrderedEnumeration β) (a : α) (b : β) :
     ((A.prod B).numbering (a, b)).val =
       (A.numbering a).val * B.entries.length + (B.numbering b).val :=
   idx_product A.entries B.entries a b (A.complete a) (B.complete b)
 
-/-- The size of the prefix of fibers before a particular index in the base list. -/
+/- The size of the prefix of fibers before a particular index in the base list. -/
 def fiberOffset {β : α → Type*} [DecidableEq α] (as : List α) (B : ∀ a, OrderedEnumeration (β a))
     (a : α) : ℕ := ((as.take (as.idxOf a)).map fun i => (B i).entries.length).sum
 
@@ -142,13 +142,13 @@ private theorem idx_sigma {β : α → Type*} [DecidableEq α] [∀ a, Decidable
       simp only [fiberOffset, List.idxOf_cons_ne _ hx, List.take_succ_cons, List.map_cons,
         List.sum_cons, Nat.add_assoc]
 
-/-- A dependent pair's position adds the size of the preceding fibers to its local position. -/
+/- A dependent pair's position adds the size of the preceding fibers to its local position. -/
 theorem sigma_numbering_val {β : α → Type*} [DecidableEq α] [∀ a, DecidableEq (β a)]
     (A : OrderedEnumeration α) (B : ∀ a, OrderedEnumeration (β a)) (a : α) (b : β a) :
     ((A.sigma B).numbering ⟨a, b⟩).val = fiberOffset A.entries B a + ((B a).numbering b).val :=
   idx_sigma A.entries B a b (A.complete a)
 
-/-- A retained item is numbered by the count of retained entries strictly before it. -/
+/- A retained item is numbered by the count of retained entries strictly before it. -/
 theorem idxOf_filter_eq_prefix {α : Type*} [BEq α] [LawfulBEq α] (xs : List α)
     (p : α → Bool) (x : α) (hx : x ∈ xs) (hp : p x = true) :
     (xs.filter p).idxOf x = ((xs.take (xs.idxOf x)).filter p).length := by

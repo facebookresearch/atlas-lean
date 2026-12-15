@@ -27,7 +27,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Print a row and push its frame onto an accumulator distinct from the field workspace. -/
+/- Print a row and push its frame onto an accumulator distinct from the field workspace. -/
 noncomputable def emitUnaryRow (l : Fin 4 ↪ K) (fields : UnaryFields l) (out : K) :
     Program K Unit :=
   bind (writeUnaryFields l fields) fun _ =>
@@ -53,7 +53,7 @@ private theorem fieldsWord_length_le (l : Fin 4 ↪ K) (fields : UnaryFields l) 
     rw [List.length_append, Nat.succ_mul]
     exact (Nat.add_le_add hp ht).trans_eq (Nat.add_comm _ _)
 
-/-- Append the exact canonical row, in reverse list order. The original field registers and the
+/- Append the exact canonical row, in reverse list order. The original field registers and the
 workspace are restored. The bound charges converting every field and writing the row twice. -/
 theorem emitUnaryRow_run (l : Fin 4 ↪ K) (fields : UnaryFields l) (out : K) (S : Store K) (N : ℕ)
     (ho : out ∉ Set.range l) (he : ∀ i : Fin 4, S (l i) = [])

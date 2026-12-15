@@ -29,15 +29,15 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The temporary address registers which are not needed by the cap pass. -/
+/- The temporary address registers which are not needed by the cap pass. -/
 def finishedGapScratch (l : Fin 22 ↪ K) : List K := [l 0, l 1, l 2, l 4, l 5]
 
-/-- Print the final gap using the output-boundary switch positions and reclaim scratch. -/
+/- Print the final gap using the output-boundary switch positions and reclaim scratch. -/
 noncomputable def emitFinalGap (l : Fin 22 ↪ K) : Program K Unit :=
   bind (copy (l 19) (l 4) (l 6)) fun _ => bind (copy (l 19) (l 5) (l 6)) fun _ =>
     bind (emitLoadedGap (gapLoopPrintLayout l)) (fun _ => clearWords (finishedGapScratch l))
 
-/-- The terminal step returns the right base and exact last gap, preserving outside stacks. -/
+/- The terminal step returns the right base and exact last gap, preserving outside stacks. -/
 theorem emitFinalGap_run (l : Fin 22 ↪ K) (S : Store K) (left : LayerAddress)
     (base stride N n : ℕ) (hr : GapReady l S left base ([] : List (Fin n × Fin n)) stride)
     (hL : left.Bounded N) (hb : base ≤ N) (hn : n ≤ N) :

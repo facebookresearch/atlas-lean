@@ -30,14 +30,14 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Consume one literal from slot 0, returning its sign and writing the name to slot 2.
+/- Consume one literal from slot 0, returning its sign and writing the name to slot 2.
 Slots 1 and 3 are temporary. -/
 noncomputable def readLiteral (l : Fin 4 ↪ K) : Program K Bool :=
   bind (splitFrame (l 0) (l 1) (l 3)) fun _ =>
     bind (splitFrame (l 1) (l 2) (l 3)) fun _ =>
       bind (pop (l 1)) fun s => s.elim fail pure
 
-/-- The code consumes one canonical literal from a clause, preserving its remainder and all
+/- The code consumes one canonical literal from a clause, preserving its remainder and all
 unrelated stacks. Its byte cost is linear in the input clause's encoded length. -/
 theorem readLiteral_run (l : Fin 4 ↪ K) (S : Store K) (n : ℕ) (sign : Bool)
     (tail : List (ℕ × Bool)) (h₀ : S (l 0) = bitEncode ((n, sign) :: tail))

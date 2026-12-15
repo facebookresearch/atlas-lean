@@ -28,11 +28,11 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The ring's terminal rows in junction order and false-then-true terminal order. -/
+/- The ring's terminal rows in junction order and false-then-true terminal order. -/
 def ringTerminalRows (b m : ℕ) : List (ℕ × ℕ) :=
   (List.range m).flatMap fun i => terminalRowsAt b i (m - 1 - i)
 
-/-- Emit a terminal edge block using the same ring size and base-vertex registers as the rails. -/
+/- Emit a terminal edge block using the same ring size and base-vertex registers as the rails. -/
 noncomputable def emitRingTerminals (l : Fin 11 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (emitTerminalJoin l)
 
@@ -42,7 +42,7 @@ private theorem encodeEdgeRows_flatMap (f : ℕ → List (ℕ × ℕ)) (is : Lis
   | nil => rfl
   | cons i is ih => rw [List.flatMap_cons, List.flatMap_cons, encodeEdgeRows_append, ih]
 
-/-- Every terminal edge is emitted in canonical order, with bounded actual execution. -/
+/- Every terminal edge is emitted in canonical order, with bounded actual execution. -/
 theorem emitRingTerminals_run (l : Fin 11 ↪ K) (S : Store K) (b m N : ℕ) (hN : b + 3 * m ≤ N)
     (h₀ : S (l 0) = cnt true m) (h₁ : S (l 1) = []) (h₂ : S (l 2) = cnt true b)
     (he : RailWorkspace l S) :
@@ -74,14 +74,14 @@ theorem emitRingTerminals_run (l : Fin 11 ↪ K) (S : Store K) (b m N : ℕ) (hN
   rw [hh] at hr
   exact hr
 
-/-- Both edge blocks of a ring, in the numbering's exact order. -/
+/- Both edge blocks of a ring, in the numbering's exact order. -/
 def ringRows (b m : ℕ) : List (ℕ × ℕ) := ringRailRows b m ++ ringTerminalRows b m
 
-/-- Emit the complete edge block for one variable's ring. -/
+/- Emit the complete edge block for one variable's ring. -/
 noncomputable def emitRingEdges (l : Fin 11 ↪ K) : Program K Unit :=
   bind (emitRingRails l) (fun _ => emitRingTerminals l)
 
-/-- The exact two-pass ring emitter, including clearing the endpoint rows after each join. -/
+/- The exact two-pass ring emitter, including clearing the endpoint rows after each join. -/
 theorem emitRingEdges_run (l : Fin 11 ↪ K) (S : Store K) (b m N : ℕ) (hN : b + 3 * m ≤ N)
     (h₀ : S (l 0) = cnt true m) (h₁ : S (l 1) = []) (h₂ : S (l 2) = cnt true b)
     (he : RailWorkspace l S) :

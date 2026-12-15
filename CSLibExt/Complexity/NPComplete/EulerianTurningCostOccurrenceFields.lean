@@ -31,7 +31,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The raw literal is stored at 0, its name at 1, and its decoder scratch at 8. -/
+/- The raw literal is stored at 0, its name at 1, and its decoder scratch at 8. -/
 def rawOccurrenceIndices : Fin 3 ↪ Fin 17 where
   toFun i := match i.val with
     | 0 => 0
@@ -39,7 +39,7 @@ def rawOccurrenceIndices : Fin 3 ↪ Fin 17 where
     | _ => 8
   inj' := by decide
 
-/-- Position the ring lookup's tables in slots 1–3 and return fields 5 and 6. -/
+/- Position the ring lookup's tables in slots 1–3 and return fields 5 and 6. -/
 def occurrenceRingIndices : Fin 13 ↪ Fin 17 where
   toFun i := match i.val with
     | 0 => 1
@@ -51,7 +51,7 @@ def occurrenceRingIndices : Fin 13 ↪ Fin 17 where
     | _ => ⟨i.val + 4, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Count in a copy of the encountered-name table at 4, keeping its count at 7. -/
+/- Count in a copy of the encountered-name table at 4, keeping its count at 7. -/
 def occurrenceRankIndices : Fin 11 ↪ Fin 17 where
   toFun i := match i.val with
     | 0 => 4
@@ -62,23 +62,23 @@ def occurrenceRankIndices : Fin 11 ↪ Fin 17 where
     | _ => ⟨i.val + 6, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Count the earlier occurrences of the selected name, leaving their word table intact. -/
+/- Count the earlier occurrences of the selected name, leaving their word table intact. -/
 noncomputable def occurrenceRankProgram (l : Fin 17 ↪ K) : Program K Unit :=
   let p := occurrenceRankIndices.trans l
   bind (copy (p 0) (p 4) (p 10)) (fun _ => countFramedMatches (suffixCountLayout p))
 
-/-- Read a canonical literal and obtain its metadata from the three read-only tables. -/
+/- Read a canonical literal and obtain its metadata from the three read-only tables. -/
 noncomputable def occurrenceFields (l : Fin 17 ↪ K) : Program K Bool :=
   bind (readRawLiteral (rawOccurrenceIndices.trans l)) fun sign =>
     bind (lookupVariableRecord (occurrenceRingIndices.trans l)) fun _ =>
       bind (occurrenceRankProgram l) (fun _ => pure sign)
 
-/-- The precise store following the literal and metadata scans. -/
+/- The precise store following the literal and metadata scans. -/
 def occurrenceFieldsStore (l : Fin 17 ↪ K) (S : Store K) (a size base rank : ℕ) : Store K :=
   update (setTwo (setTwo S (l 0) (l 1) [] (encodeNat a)) (l 5) (l 6)
     (cnt true size) (cnt true base)) (l 7) (cnt true rank)
 
-/-- The local machine returns both the polarity and its exact ring metadata. Its step count is
+/- The local machine returns both the polarity and its exact ring metadata. Its step count is
 polynomial in the framed inputs, despite the numerical value of the raw name being unbounded. -/
 theorem occurrenceFields_run (l : Fin 17 ↪ K) (S : Store K) (a : ℕ) (sign : Bool)
     (keys before : List (List Bool)) (sizes : List ℕ) (N M : ℕ)

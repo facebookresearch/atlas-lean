@@ -28,7 +28,7 @@ namespace Cslib.Complexity.Karp.SatTokenWords
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open Cslib.CookLevin Cslib.Logic.LegacyPL Cslib.Complexity.SatVerifier
 
-/-- `none` records a clause wider than three. Otherwise store the current width in finite
+/- `none` records a clause wider than three. Otherwise store the current width in finite
 control. -/
 def widthStep (q : Option (Fin 4)) (s : Sym) : Option (Fin 4) :=
   match s with
@@ -85,7 +85,7 @@ private theorem width_clause (c : CNFClause) (q : Option (Fin 4)) :
       Bool.true_and]
     split <;> simp_all
 
-/-- The finite width check on the reverse token stack is exactly the canonical 3SAT width test. -/
+/- The finite width check on the reverse token stack is exactly the canonical 3SAT width test. -/
 theorem width_toks (φ : CNF) (q : Option (Fin 4)) :
     (((toks φ).reverse.foldl widthStep q).isSome) = (q.isSome && is3 φ) := by
   induction φ generalizing q with
@@ -97,20 +97,20 @@ theorem width_toks (φ : CNF) (q : Option (Fin 4)) :
       (q.isSome && (decide (c.length ≤ 3) && is3 cs))
     rw [Bool.and_assoc, Bool.and_comm (is3 cs)]
 
-/-- The input machine scans with a finite width, then either clears or marks its output. -/
+/- The input machine scans with a finite width, then either clears or marks its output. -/
 abbrev WidthLabel := Option (Fin 4) ⊕ Fin 3
 
-/-- The two possible finishing phases for a scan. -/
+/- The two possible finishing phases for a scan. -/
 def widthFinish (q : Option (Fin 4)) : WidthLabel :=
   .inr (if q.isSome then 1 else 0)
 
-/-- Take one symbol step while framing, or finish by clearing or marking the output. -/
+/- Take one symbol step while framing, or finish by clearing or marking the output. -/
 def widthProg : WidthLabel → TM2.Stmt Alphabet WidthLabel Bool
   | .inl q => dispatchTo (fun s => .inl (widthStep q s)) (widthFinish q) symbols
   | .inr k => if k = 0 then decr true (.inr 2) (.inr 0)
     else if k = 1 then incr true true (.inr 2) else .halt
 
-/-- The token scan runs for a step per token and a step to choose its finishing phase. -/
+/- The token scan runs for a step per token and a step to choose its finishing phase. -/
 theorem widthProg_scan (ts : List Sym) (q : Option (Fin 4)) (bits : List Bool) (v : Bool) :
     Run widthProg (ts.length + 1) ⟨some (.inl q), v, store ts bits⟩
       ⟨some (widthFinish (ts.foldl widthStep q)), false,
@@ -143,10 +143,10 @@ private theorem widthProg_clear (bits : List Bool) (v : Bool) :
         (show store [] (b :: bits) true = b :: bits from rfl)
     exact (h.trans (ih (Flag.tag true))).of_eq (by simp; omega)
 
-/-- The framed formula has a success bit only if it passes the width check. -/
+/- The framed formula has a success bit only if it passes the width check. -/
 def widthOut (φ : CNF) : List Bool := if is3 φ then true :: bitEncode φ else []
 
-/-- Turn the width scan and its finishing phases into a SAT emitter. -/
+/- Turn the width scan and its finishing phases into a SAT emitter. -/
 @[reducible] def widthEmitter : Emitter where
   K := Bool
   Γ := Alphabet
@@ -195,10 +195,10 @@ def widthOut (φ : CNF) : List Bool := if is3 φ then true :: bitEncode φ else 
       exact ⟨false, store [] (true :: bitEncode φ), (hr.trans hlast).le (by omega),
         by simp [widthOut, hw, store]⟩
 
-/-- On canonical SAT bitstrings, frame only the formulas with at most three literals per clause. -/
+/- On canonical SAT bitstrings, frame only the formulas with at most three literals per clause. -/
 def frameSat3Input (x : List Bool) : List Bool := (decodeCNF x).elim [] widthOut
 
-/-- The full decode and width check are realized by a polynomial-time machine on every bitstring. -/
+/- The full decode and width check are realized by a polynomial-time machine on every bitstring. -/
 theorem isPolyTime_frameSat3Input : MetaMathlibExt.ComplexityTheory.IsPolyTime frameSat3Input := by
   let : ∀ k : Bool, Fintype (Alphabet k) := fun k => by
     cases k

@@ -27,16 +27,16 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The output of a bounded traversal in increasing order, before reversing its old accumulator. -/
+/- The output of a bounded traversal in increasing order, before reversing its old accumulator. -/
 def unaryLoopWord (fragment : ℕ → List Bool) (n : ℕ) : List Bool :=
   (List.range n).flatMap fragment
 
-/-- Extend the forward output prefix by the next iteration's fragment. -/
+/- Extend the forward output prefix by the next iteration's fragment. -/
 theorem unaryLoopWord_succ (fragment : ℕ → List Bool) (n : ℕ) :
     unaryLoopWord fragment (n + 1) = unaryLoopWord fragment n ++ fragment n := by
   simp only [unaryLoopWord, List.range_succ, List.flatMap_append, List.flatMap_singleton]
 
-/-- If each iteration changes only the accumulator's output, the complete traversal emits the
+/- If each iteration changes only the accumulator's output, the complete traversal emits the
 canonical concatenation of its fragments. The body bound is charged once for every count mark. -/
 theorem forUnary_emit_run (counter done out : K) (hc : counter ≠ done)
     (hco : counter ≠ out) (hdo : done ≠ out) (body : Program K Unit)

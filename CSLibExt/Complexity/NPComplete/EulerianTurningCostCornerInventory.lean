@@ -26,11 +26,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL
 
-/-- Read the literals of a triangle in corner order, forgetting the index bounds. -/
+/- Read the literals of a triangle in corner order, forgetting the index bounds. -/
 def ClauseTriangle.toClause {n : ℕ} (t : ClauseTriangle n) : CNFClause :=
   List.ofFn fun i => ((t.literal i).1.val, (t.literal i).2)
 
-/-- The original list is recovered from a triangle constructed by `ofClause`. -/
+/- The original list is recovered from a triangle constructed by `ofClause`. -/
 theorem ClauseTriangle.toClause_ofClause {n : ℕ} (c : CNFClause) (h₃ : c.length = 3)
     (hd : (c.map Prod.fst).Nodup) (hn : ∀ l ∈ c, l.1 < n) :
     (ClauseTriangle.ofClause c h₃ hd hn).toClause = c := by
@@ -40,7 +40,7 @@ theorem ClauseTriangle.toClause_ofClause {n : ℕ} (c : CNFClause) (h₃ : c.len
     simp only [toClause, List.getElem_ofFn]
     rfl
 
-/-- The triangle conversion retains every clause and its literal order. -/
+/- The triangle conversion retains every clause and its literal order. -/
 theorem triangleFormula_toClauses {n : ℕ} (φ : CNF)
     (ht : ∀ c ∈ φ, c.length = 3 ∧ (c.map Prod.fst).Nodup)
     (hb : ∀ c ∈ φ, ∀ l ∈ c, l.1 < n) :
@@ -55,11 +55,11 @@ theorem triangleFormula_toClauses {n : ℕ} (φ : CNF)
   rw [hm]
   simp
 
-/-- A corner's data with the finite variable bound forgotten. -/
+/- A corner's data with the finite variable bound forgotten. -/
 def TriangleFormula.cornerData {n : ℕ} (φ : TriangleFormula n) (i : φ.Corner) : ℕ × Bool :=
   ((φ.literalAt i).1.val, (φ.literalAt i).2)
 
-/-- The lexicographic corner list visits the literal list in the same order. -/
+/- The lexicographic corner list visits the literal list in the same order. -/
 theorem TriangleFormula.corners_map_data {n : ℕ} (φ : TriangleFormula n) :
     φ.corners.map φ.cornerData = φ.flatMap ClauseTriangle.toClause := by
   change (((List.finRange φ.length).flatMap fun i =>
@@ -82,7 +82,7 @@ theorem TriangleFormula.corners_map_data {n : ℕ} (φ : TriangleFormula n) :
       rw [List.flatMap_map]
     _ = _ := congrArg (fun ts => ts.flatMap ClauseTriangle.toClause) hList
 
-/-- The compact formula's flattened literal list is exactly the prepared triangle corners. -/
+/- The compact formula's flattened literal list is exactly the prepared triangle corners. -/
 theorem prepareTriangles_cornerData (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     (prepareTriangles φ hw).corners.map (prepareTriangles φ hw).cornerData =
       (compactFormula (prepareFormula φ)).flatten := by

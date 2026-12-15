@@ -27,22 +27,22 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Keep the size at 1, the running vertex offset at 4 and the edge accumulator at 12. -/
+/- Keep the size at 1, the running vertex offset at 4 and the edge accumulator at 12. -/
 def ringTraversalIndices : Fin 11 ↪ Fin 13 where
   toFun i := if i = 0 then 1 else ⟨i.val + 2, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Emit one ring using the loaded count then advance the base and clear the count. -/
+/- Emit one ring using the loaded count then advance the base and clear the count. -/
 noncomputable def emitCountedRing (l : Fin 13 ↪ K) : Program K Unit :=
   bind (emitRingEdges (ringTraversalIndices.trans l)) fun _ =>
     bind (scaleAddUnary (l 1) (l 4) (l 7) 3) (fun _ => clear (l 1))
 
-/-- A uniform cost for one ring: its rail and terminal blocks, one base update and cleanup. -/
+/- A uniform cost for one ring: its rail and terminal blocks, one base update and cleanup. -/
 def countedRingBound (N : ℕ) : ℕ :=
   (N * (3 * (2 * (N * (2 * N + 3) + 6 * N + 5) + 3) + 6 * N + 19) + N + 2) +
     (N * (2 * (2 * (N * (2 * N + 3) + 6 * N + 5) + 3) + 10 * N + 34) + N + 2) + 7 * N + 8
 
-/-- The initial state for the ring emitter, apart from the size/offset and accumulator. -/
+/- The initial state for the ring emitter, apart from the size/offset and accumulator. -/
 def CountedRingReady (l : Fin 13 ↪ K) (S : Store K) : Prop :=
   S (l 1) = [] ∧ S (l 3) = [] ∧ ∀ j : Fin 13, 5 ≤ j.val → j.val < 12 → S (l j) = []
 
@@ -50,7 +50,7 @@ omit [DecidableEq K] in
 private theorem reg_ne {i j : Fin 13} (l : Fin 13 ↪ K) (h : i ≠ j) : l i ≠ l j :=
   fun e => h (l.injective e)
 
-/-- The exact state after emitting one whole ring, preserving the unread table, outputting the
+/- The exact state after emitting one whole ring, preserving the unread table, outputting the
 canonical edge block, and updating only the running vertex offset. -/
 theorem emitCountedRing_run (l : Fin 13 ↪ K) (S : Store K) (b m N : ℕ) (hN : b + 3 * m ≤ N)
     (hb : S (l 4) = cnt true b) (he : CountedRingReady l S) :

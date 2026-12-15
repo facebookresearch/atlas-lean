@@ -29,7 +29,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The loop uses stack 0 for frames, 1 for the query, 2–5 as scratch, 6 for the unary index,
+/- The loop uses stack 0 for frames, 1 for the query, 2–5 as scratch, 6 for the unary index,
 and 7 for the marker. It stops on the first matching frame or the end of the list. -/
 noncomputable def lookupStep (l : Fin 8 ↪ K) : Program K Bool :=
   bind (empty (l 0)) fun done =>
@@ -40,10 +40,10 @@ noncomputable def lookupStep (l : Fin 8 ↪ K) : Program K Bool :=
             if found then bind (pushWord (l 7) [true]) (fun _ => pure false)
             else bind (pushWord (l 6) [true]) (fun _ => pure true)
 
-/-- A bounded-frame lookup, with the result in the unary index and success marker stacks. -/
+/- A bounded-frame lookup, with the result in the unary index and success marker stacks. -/
 noncomputable def lookupProgram (l : Fin 8 ↪ K) : Program K Unit := iterate (lookupStep l)
 
-/-- The stack layout promised at the start of a lookup iteration. -/
+/- The stack layout promised at the start of a lookup iteration. -/
 def LookupReady (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Bool)) (needle : List Bool)
     (seen : ℕ) : Prop :=
   S (l 0) = rows.flatMap delimit ∧ S (l 1) = needle ∧ S (l 2) = [] ∧ S (l 3) = [] ∧
@@ -53,7 +53,7 @@ omit [DecidableEq K] in
 private theorem neq_at (l : Fin 8 ↪ K) {i j : Fin 8} (h : i ≠ j) : l i ≠ l j :=
   fun he => h (l.injective he)
 
-/-- Positions other than the unread input, ordinal, and found marker are preserved. -/
+/- Positions other than the unread input, ordinal, and found marker are preserved. -/
 def LookupFrame (l : Fin 8 ↪ K) (S T : Store K) : Prop :=
   ∀ k, k ≠ l 0 → k ≠ l 6 → k ≠ l 7 → T k = S k
 
@@ -148,7 +148,7 @@ private theorem lookup_nonempty (l : Fin 8 ↪ K) (S : Store K) (row needle : Li
     · intro k hk hk₆ _
       exact (update_of_ne hk₆ _ _).trans (hFrame k hk)
 
-/-- On a well-framed list, the actual lookup returns its first matching index, or the list
+/- On a well-framed list, the actual lookup returns its first matching index, or the list
 length on a miss. The unread suffix does not grow, and other registers are preserved. -/
 theorem lookupProgram_framed_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Bool))
     (needle : List Bool) (seen N : ℕ) (hS : LookupReady l S rows needle seen)
@@ -194,7 +194,10 @@ theorem lookupProgram_framed_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (L
       · intro k hk₀ hk₆ hk₇
         exact (hFrame' k hk₀ hk₆ hk₇).trans (hFrame k hk₀ hk₆ hk₇)
 
-/-- The first-index contract, without needing the frame facts. -/
+/-- **Bounded framed lookup returns the first matching ordinal.**
+The first-index contract, without needing the frame facts.
+
+Source: derived here. -/
 theorem lookupProgram_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Bool))
     (needle : List Bool) (seen N : ℕ) (hS : LookupReady l S rows needle seen)
     (hN : (S (l 0)).length ≤ N) :

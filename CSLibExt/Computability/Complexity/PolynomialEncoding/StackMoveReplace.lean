@@ -26,11 +26,11 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Discard the old destination and consume the source into it in reverse order. -/
+/- Discard the old destination and consume the source into it in reverse order. -/
 noncomputable def moveReplace (src dst : K) : Program K Unit :=
   bind (clear dst) (fun _ => move src dst)
 
-/-- The only changes are the cleared source and the replacement destination. -/
+/- The only changes are the cleared source and the replacement destination. -/
 theorem moveReplace_run (src dst : K) (hne : src ≠ dst) (S : Store K) :
     Works (moveReplace src dst) ((S src).length + (S dst).length + 2) S
       (some ((), setTwo S src dst [] (S src).reverse)) := by

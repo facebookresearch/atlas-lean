@@ -22,7 +22,7 @@ Every interior address uses the original switch schedule and retained prefix cou
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
-/-- The recursive address sequence in increasing gap order. -/
+/- The recursive address sequence in increasing gap order. -/
 theorem chainAddresses_eq_finRange {q : ℕ} (left : LayerAddress) (base stride : ℕ)
     (ps : List (Fin q × Fin q)) : chainAddresses left base stride ps =
       (List.finRange (ps.length + 1)).map (fun g =>
@@ -41,20 +41,20 @@ open Machine
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The starting address at the input boundary. -/
+/- The starting address at the input boundary. -/
 def wireInitialLeft : LayerAddress := (φ.ringVertexCount, φ.apexPorts.length, φ.apexPorts.length)
 
-/-- The first right base is the first vertex after the input block. -/
+/- The first right base is the first vertex after the input block. -/
 def wireInitialRightBase : ℕ := φ.ringVertexCount + φ.apexPorts.length
 
-/-- Each interior layer contributes one fewer vertex than wires. -/
+/- Each interior layer contributes one fewer vertex than wires. -/
 def wireStride : ℕ := φ.apexPorts.length - 1
 
-/-- The final base left by the wire scan is exactly the graph's output offset. -/
+/- The final base left by the wire scan is exactly the graph's output offset. -/
 theorem wireFinalBase_eq :
     φ.wireInitialRightBase + φ.apexNetwork.schedule.length * φ.wireStride = φ.apexOutputBase := rfl
 
-/-- The address to the left of a gap computes the graph's actual input-side label. -/
+/- The address to the left of a gap computes the graph's actual input-side label. -/
 theorem chainLeft_label_eq (e : φ.apexNetwork.Edge) :
     (chainLeftAt φ.wireInitialLeft φ.wireInitialRightBase φ.wireStride φ.apexNetwork.schedule
       e.1.val).label e.2.val = φ.gapLeftLabel e := by
@@ -79,7 +79,7 @@ theorem chainLeft_label_eq (e : φ.apexNetwork.Edge) :
     rw [hAddr, gapLeftLabel, dite_eq_right h]
     rfl
 
-/-- The address to the right of a gap computes the graph's actual output-side label. -/
+/- The address to the right of a gap computes the graph's actual output-side label. -/
 theorem chainRight_label_eq (e : φ.apexNetwork.Edge) :
     (chainRightAt φ.wireInitialRightBase φ.wireStride φ.apexNetwork.schedule e.1.val).label
       e.2.val = φ.gapRightLabel e := by
@@ -95,12 +95,12 @@ theorem chainRight_label_eq (e : φ.apexNetwork.Edge) :
     rw [layerWireLabel_boundary _ e.2.isLt, gapRightLabel, dite_eq_right h, he,
       φ.wireFinalBase_eq]
 
-/-- The canonical wire sublist preserves every wire and gap identity in order. -/
+/- The canonical wire sublist preserves every wire and gap identity in order. -/
 def numberedWireRows : List (ℕ × ℕ) :=
   ((List.finRange (φ.apexNetwork.schedule.length + 1)).product
     (List.finRange φ.apexPorts.length)).map (fun e => φ.printedEdge (.inr (.inr (.inl e))))
 
-/-- The recursive scan emits exactly the canonical wire sublist. -/
+/- The recursive scan emits exactly the canonical wire sublist. -/
 theorem wireChainRows_numbered_eq :
     wireChainRows φ.wireInitialLeft φ.wireInitialRightBase φ.wireStride φ.apexNetwork.schedule =
       φ.numberedWireRows := by

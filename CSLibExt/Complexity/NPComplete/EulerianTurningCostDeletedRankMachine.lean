@@ -29,7 +29,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The comparison uses the wire at 0, subtraction-loop scratch at 5, and the difference at 3. -/
+/- The comparison uses the wire at 0, subtraction-loop scratch at 5, and the difference at 3. -/
 def deletedRankCompareIndices : Fin 3 ↪ Fin 6 where
   toFun i := match i.val with
     | 0 => 0
@@ -37,7 +37,7 @@ def deletedRankCompareIndices : Fin 3 ↪ Fin 6 where
     | _ => 3
   inj' := by decide
 
-/-- The wire and removed position are at 0–1 and the computed rank at 2. -/
+/- The wire and removed position are at 0–1 and the computed rank at 2. -/
 noncomputable def deletedRankProgram (l : Fin 6 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 2) (l 4)) fun _ =>
     bind (copy (l 1) (l 3) (l 4)) fun _ =>
@@ -45,7 +45,7 @@ noncomputable def deletedRankProgram (l : Fin 6 ↪ K) : Program K Unit :=
         bind (bind (empty (l 3)) (fun high => if high then decrementUnary (l 2) else pure ()))
           (fun _ => clear (l 3))
 
-/-- The actual unary computation implements the rank used by the retained list. -/
+/- The actual unary computation implements the rank used by the retained list. -/
 theorem deletedRankProgram_run (l : Fin 6 ↪ K) (S : Store K) (w m : ℕ)
     (h₀ : S (l 0) = cnt true w) (h₁ : S (l 1) = cnt true m)
     (he : ∀ i : Fin 6, 2 ≤ i.val → S (l i) = []) :

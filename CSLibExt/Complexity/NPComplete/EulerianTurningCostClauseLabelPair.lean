@@ -28,7 +28,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Select rank, slot and one work register from the pair calculation's layout. -/
+/- Select rank, slot and one work register from the pair calculation's layout. -/
 def pairSlotIndices : Fin 3 ↪ Fin 9 where
   toFun i := match i.val with
     | 0 => 0
@@ -36,7 +36,7 @@ def pairSlotIndices : Fin 3 ↪ Fin 9 where
     | _ => 5
   inj' := by decide
 
-/-- The half-edge lookup uses the same original ring fields but has two distinct destinations. -/
+/- The half-edge lookup uses the same original ring fields but has two distinct destinations. -/
 def pairLabelIndices (second : Bool) : Fin 7 ↪ Fin 9 where
   toFun i := match i.val with
     | 0 => 3
@@ -48,7 +48,7 @@ def pairLabelIndices (second : Bool) : Fin 7 ↪ Fin 9 where
     | _ => if second then 8 else 7
   inj' := by cases second <;> decide
 
-/-- Compute the two labels in slots 7 and 8 from rank, ring size and vertex base at 0–2. -/
+/- Compute the two labels in slots 7 and 8 from rank, ring size and vertex base at 0–2. -/
 noncomputable def clauseLabelPair (l : Fin 9 ↪ K) (positive : Bool) : Program K Unit :=
   bind (clauseSlotProgram (pairSlotIndices.trans l) positive 0) fun _ =>
     bind (terminalLabelProgram ((pairLabelIndices false).trans l) positive) fun _ =>
@@ -56,21 +56,21 @@ noncomputable def clauseLabelPair (l : Fin 9 ↪ K) (positive : Bool) : Program 
         bind (terminalLabelProgram ((pairLabelIndices true).trans l) (!positive))
           (fun _ => clear (l 3))
 
-/-- The first clause slot is even exactly for a positive literal. -/
+/- The first clause slot is even exactly for a positive literal. -/
 theorem clauseSlot_first_even (r : ℕ) (positive : Bool) :
     (clauseSlotNumber r positive 0 % 2 == 0) = positive := by
   cases positive <;> simp [clauseSlotNumber] <;> omega
 
-/-- Advancing to the second half-edge retains its slot order and changes parity. -/
+/- Advancing to the second half-edge retains its slot order and changes parity. -/
 theorem clauseSlot_second_eq_succ (r : ℕ) (positive : Bool) :
     clauseSlotNumber r positive 1 = clauseSlotNumber r positive 0 + 1 := rfl
 
-/-- The second clause slot has the opposite parity. -/
+/- The second clause slot has the opposite parity. -/
 theorem clauseSlot_second_even (r : ℕ) (positive : Bool) :
     (clauseSlotNumber r positive 1 % 2 == 0) = !positive := by
   cases positive <;> simp [clauseSlotNumber] <;> omega
 
-/-- The pair calculation returns the two exact graph-label formulas without leaving any work
+/- The pair calculation returns the two exact graph-label formulas without leaving any work
 counts. The runtime charges all generated arithmetic words. -/
 theorem clauseLabelPair_run (l : Fin 9 ↪ K) (S : Store K) (r m b : ℕ) (p : Bool)
     (hr : S (l 0) = cnt true r) (hm : S (l 1) = cnt true m) (hb : S (l 2) = cnt true b)

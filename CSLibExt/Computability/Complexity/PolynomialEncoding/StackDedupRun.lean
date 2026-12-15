@@ -28,7 +28,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Deduplication consumes exactly the input word and produces the canonical kept frames in
+/- Deduplication consumes exactly the input word and produces the canonical kept frames in
 reverse order. The rest of the store, including work space, remains unchanged. -/
 theorem dedupFrames_run (l : Fin 11 ↪ K) (S : Store K) (rows : List (List Bool)) (N : ℕ)
     (hx : S (l 0) = rows.flatMap delimit) (hN : (S (l 0)).length ≤ N) (he : DedupReady l S) :

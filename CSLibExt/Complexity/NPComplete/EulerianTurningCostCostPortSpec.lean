@@ -24,11 +24,11 @@ cyclic adjacency independently of the numeric sort orientation.
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
-/-- The base of each of the three two- or three-edge groups at a ring junction. -/
+/- The base of each of the three two- or three-edge groups at a ring junction. -/
 def costPortBases (offset m i prev : ℕ) : Fin 3 → ℕ :=
   ![offset + 3 * prev, offset + 3 * i, offset + 3 * m + 2 * i]
 
-/-- A port's group and fixed increment within that group. -/
+/- A port's group and fixed increment within that group. -/
 def costPortCode (p : Fin 8) : Fin 3 × ℕ :=
   match p.val with
   | 0 => (2, 0)
@@ -40,21 +40,21 @@ def costPortCode (p : Fin 8) : Fin 3 × ℕ :=
   | 6 => (1, 1)
   | _ => (1, 2)
 
-/-- The exact numeric label of a port's edge, given the three precomputed bases. -/
+/- The exact numeric label of a port's edge, given the three precomputed bases. -/
 def costPortLabel (bases : Fin 3 → ℕ) (p : Fin 8) : ℕ :=
   bases (costPortCode p).1 + (costPortCode p).2
 
-/-- Distinct nonadjacent ports are the only candidates with unit cost. -/
+/- Distinct nonadjacent ports are the only candidates with unit cost. -/
 abbrev CostPairEligible (p q : Fin 8) : Prop := p ≠ q ∧ ¬(q = p + 1 ∨ q = p - 1)
 
-/-- A canonical cost row is present only once, in increasing edge order. -/
+/- A canonical cost row is present only once, in increasing edge order. -/
 def localCostRow (vertex : ℕ) (bases : Fin 3 → ℕ) (p q : Fin 8) :
     Option (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   let a := costPortLabel bases p
   let b := costPortLabel bases q
   if CostPairEligible p q ∧ a ≤ b then some (vertex, a, b, 1, 1) else none
 
-/-- The list visits all ordered port pairs in the reference graph's port-major order. -/
+/- The list visits all ordered port pairs in the reference graph's port-major order. -/
 def localCostRows (vertex : ℕ) (bases : Fin 3 → ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   ((List.finRange 8).product (List.finRange 8)).filterMap (fun pq =>
     localCostRow vertex bases pq.1 pq.2)
@@ -67,11 +67,11 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph Machine
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The three arithmetic bases for this numbered junction. -/
+/- The three arithmetic bases for this numbered junction. -/
 def numberedCostPortBases (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) : Fin 3 → ℕ :=
   costPortBases (5 * φ.ringJunctionOffset v) (φ.ringSize v) i.val (junctionRingPrev i).val
 
-/-- Arithmetic edge numbers agree exactly with the graph's indexed local port edges. -/
+/- Arithmetic edge numbers agree exactly with the graph's indexed local port edges. -/
 theorem reductionRingPort_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (p : Fin 8) :
     (φ.reductionEdges.numbering (φ.ringEdge v (junctionRingPortEdge i p))).val =
       costPortLabel (φ.numberedCostPortBases v i) p := by
@@ -79,7 +79,7 @@ theorem reductionRingPort_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize 
     simp [junctionRingPortEdge, φ.reductionRail_numbering, φ.reductionRingTerminalEdge_numbering,
       costPortCode, costPortLabel, costPortBases, numberedCostPortBases, Nat.add_assoc]
 
-/-- Unit sparse cost at a numbered candidate is exactly the distinct nonadjacent-port test. -/
+/- Unit sparse cost at a numbered candidate is exactly the distinct nonadjacent-port test. -/
 theorem sparseReductionCosts_ports_eq_one (v : φ.UsedVariable) (i : Fin (φ.ringSize v))
     (p q : Fin 8) :
     φ.sparseReductionCosts (φ.junctionVertex v i)

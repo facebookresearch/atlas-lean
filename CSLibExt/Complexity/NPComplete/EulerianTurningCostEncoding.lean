@@ -25,7 +25,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph MetaMathlibExt.BitstringEncoding
 
-/-- A well-formed zero-budget encoding of a graph of positive even degrees at most eight is
+/- A well-formed zero-budget encoding of a graph of positive even degrees at most eight is
 accepted exactly when the original graph has a zero-cost Eulerian circuit, provided the encoded
 turn costs agree under the supplied relabeling. Positive degree is used to deduce connectedness
 from the circuit's coverage of all edges. -/

@@ -27,11 +27,11 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Drop one mark if present. -/
+/- Drop one mark if present. -/
 noncomputable def decrementUnary (k : K) : Program K Unit :=
   bind (pop k) (fun _ => pure ())
 
-/-- Decrement is saturated at zero; adjacent cells and other stacks are unchanged. -/
+/- Decrement is saturated at zero; adjacent cells and other stacks are unchanged. -/
 theorem decrementUnary_run (k : K) (S : Store K) (n : ℕ) (h : S k = cnt true n) :
     Works (decrementUnary k) 2 S (some ((), update S k (cnt true (n - 1)))) := by
   let T := update S k (S k).tail
@@ -44,11 +44,11 @@ theorem decrementUnary_run (k : K) (S : Store K) (n : ℕ) (h : S k = cnt true n
   rw [hTail] at h'
   exact h'
 
-/-- Subtract the count in slot 0 from slot 2, saturating at zero. Slot 1 is the loop scratch. -/
+/- Subtract the count in slot 0 from slot 2, saturating at zero. Slot 1 is the loop scratch. -/
 noncomputable def subtractUnary (l : Fin 3 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (decrementUnary (l 2))
 
-/-- Subtraction takes linearly many machine steps in the size of the subtrahend, and only the
+/- Subtraction takes linearly many machine steps in the size of the subtrahend, and only the
 result register changes. Its unary size never exceeds the original result register's size. -/
 theorem subtractUnary_run (l : Fin 3 ↪ K) (S : Store K) (n m : ℕ)
     (h₀ : S (l 0) = cnt true n) (h₁ : S (l 1) = []) (h₂ : S (l 2) = cnt true m) :

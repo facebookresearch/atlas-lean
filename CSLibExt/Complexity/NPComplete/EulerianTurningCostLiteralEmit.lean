@@ -29,13 +29,13 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Consume the name at slot 0, use slot 1 for temporary framing, and write to slot 2. -/
+/- Consume the name at slot 0, use slot 1 for temporary framing, and write to slot 2. -/
 noncomputable def writeLiteral (l : Fin 3 ↪ K) (sign : Bool) : Program K Unit :=
   bind (frame (l 0) (l 1)) fun _ =>
     bind (pushWord (l 1) [sign]) fun _ =>
       bind (move (l 1) (l 0)) fun _ => frame (l 0) (l 2)
 
-/-- The machine emits exactly the frame for the canonical pair, with linear time in the raw
+/- The machine emits exactly the frame for the canonical pair, with linear time in the raw
 binary name length. Both source and scratch are empty on exit. -/
 theorem writeLiteral_run (l : Fin 3 ↪ K) (S : Store K) (n : ℕ) (sign : Bool)
     (h₀ : S (l 0) = encodeNat n) (h₁ : S (l 1) = []) :

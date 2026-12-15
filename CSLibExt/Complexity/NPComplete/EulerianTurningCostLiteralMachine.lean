@@ -29,7 +29,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Shift an input name above all three reserved names. -/
+/- Shift an input name above all three reserved names. -/
 noncomputable def reserveName (a tmp : K) : Program K Unit :=
   bind (bump a tmp) fun _ => bind (bump a tmp) fun _ => bump a tmp
 
@@ -39,7 +39,7 @@ private theorem incBits_length_le (w : List Bool) :
   | nil => decide
   | cons b w ih => cases b <;> simp [BinarySucc.incBits, ih]
 
-/-- Shifting by three increases a canonical input name by at most three bits. -/
+/- Shifting by three increases a canonical input name by at most three bits. -/
 theorem reserveName_length_le (n : ℕ) : (encodeNat (n + 3)).length ≤ (encodeNat n).length + 3 := by
   have h₁ := incBits_length_le (encodeNat n)
   have h₂ := incBits_length_le (encodeNat (n + 1))
@@ -49,7 +49,7 @@ theorem reserveName_length_le (n : ℕ) : (encodeNat (n + 3)).length ≤ (encode
   change (encodeNat (n + 3)).length ≤ (encodeNat (n + 2)).length + 1 at h₃
   omega
 
-/-- The exact shift is realized by actual machine steps with a bound linear in the encoded
+/- The exact shift is realized by actual machine steps with a bound linear in the encoded
 length of the input name; the scratch stack remains empty. -/
 theorem reserveName_run (a tmp : K) (hat : a ≠ tmp) (S : Store K) (n : ℕ)
     (ha : S a = encodeNat n) (ht : S tmp = []) :

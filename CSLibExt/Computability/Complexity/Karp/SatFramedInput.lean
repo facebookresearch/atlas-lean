@@ -26,13 +26,13 @@ namespace Cslib.Complexity.Karp.SatTokenWords
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open Cslib.CookLevin Cslib.Logic.LegacyPL Cslib.Complexity.SatVerifier
 
-/-- The labels are the input scan, success marker and terminal exit. -/
+/- The labels are the input scan, success marker and terminal exit. -/
 def inputProg : Bool ⊕ Unit → TM2.Stmt Alphabet (Bool ⊕ Unit) Bool
   | .inl false => frameTokens.prog (fun _ => .inl false) (fun _ => .inl true) ()
   | .inl true => incr true true (.inr ())
   | .inr _ => .halt
 
-/-- Actual token-to-word emitter with a single success marker. -/
+/- Actual token-to-word emitter with a single success marker. -/
 @[reducible] def inputEmitter : Emitter where
   K := Bool
   Γ := Alphabet
@@ -73,11 +73,11 @@ def inputProg : Bool ⊕ Unit → TM2.Stmt Alphabet (Bool ⊕ Unit) Bool
       · simpa only [List.length_reverse, Nat.add_assoc] using h.trans (hlast.le le_rfl)
       · simp [U]
 
-/-- On canonical SAT bits, return the marked framed formula, and on invalid bits return `[]`. -/
+/- On canonical SAT bits, return the marked framed formula, and on invalid bits return `[]`. -/
 def frameSatInput (x : List Bool) : List Bool :=
   (decodeCNF x).elim [] (fun φ => true :: bitEncode φ)
 
-/-- The input parser has a canonical polynomial-time TM2 implementation on all bit strings. -/
+/- The input parser has a canonical polynomial-time TM2 implementation on all bit strings. -/
 theorem isPolyTime_frameSatInput : MetaMathlibExt.ComplexityTheory.IsPolyTime frameSatInput := by
   let : ∀ k : Bool, Fintype (Alphabet k) := fun k => by
     cases k

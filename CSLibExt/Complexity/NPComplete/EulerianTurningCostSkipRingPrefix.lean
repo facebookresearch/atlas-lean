@@ -28,20 +28,20 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The ordinal and done counter occupy slots 5–6, outside the five-frame workspace. -/
+/- The ordinal and done counter occupy slots 5–6, outside the five-frame workspace. -/
 noncomputable def skipEarlierRings (l : Fin 7 ↪ K) : Program K Unit :=
   forUnary (l 5) (l 6) (skipRingSize ((Fin.castLEEmb (by decide : 5 ≤ 7)).trans l))
 
-/-- The remaining ordered size word and the exact prefix sum within the vertex numbering. -/
+/- The remaining ordered size word and the exact prefix sum within the vertex numbering. -/
 def skipRingPrefixStore (l : Fin 7 ↪ K) (S : Store K) (sizes : List ℕ) (b i : ℕ) : Store K :=
   setTwo S (l 0) (l 3) (ringCountsWord (sizes.drop i)) (cnt true (b + 3 * (sizes.take i).sum))
 
-/-- Dropping any prefix of counts cannot increase the framed size of the table. -/
+/- Dropping any prefix of counts cannot increase the framed size of the table. -/
 theorem ringCountsWord_drop_length_le (sizes : List ℕ) (i : ℕ) :
     (ringCountsWord (sizes.drop i)).length ≤ (ringCountsWord sizes).length :=
   ((List.drop_sublist i sizes).flatMap _).length_le
 
-/-- The ordinal lookup preserves both counters at exit and leaves the exact suffix and vertex
+/- The ordinal lookup preserves both counters at exit and leaves the exact suffix and vertex
 prefix sum. The time is polynomial in the encoded size word and the compact ordinal. -/
 theorem skipEarlierRings_run (l : Fin 7 ↪ K) (S : Store K) (sizes : List ℕ) (b k N : ℕ)
     (hk : k ≤ sizes.length) (h₀ : S (l 0) = ringCountsWord sizes) (hN : (S (l 0)).length ≤ N)

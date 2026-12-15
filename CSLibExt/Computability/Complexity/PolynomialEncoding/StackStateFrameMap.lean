@@ -29,14 +29,17 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K] {A : Type}
 
-/-- The output fragments of a traversal while its mathematical state evolves. -/
+/- The output fragments of a traversal while its mathematical state evolves. -/
 def statefulFrameWord (output : A → List Bool → List Bool) (next : A → List Bool → A) :
     A → List (List Bool) → List Bool
   | _, [] => []
   | a, w :: ws => output a w ++ statefulFrameWord output next (next a w) ws
 
-/-- A bounded stateful traversal implemented by `mapFrames`, with all stacks outside the loop
-layout and the declared state unchanged. The invariant `ok` is propagated with the suffix. -/
+/-- **Verified stateful mapping of framed payloads.**
+A bounded stateful traversal implemented by `mapFrames`, with all stacks outside the loop
+layout and the declared state unchanged. The invariant `ok` is propagated with the suffix.
+
+Source: derived here. -/
 theorem mapFrames_state_run (l : Fin 4 ↪ K) (state : K) (hstate : state ∉ Set.range l)
     (body : Program K Unit) (data : A → List Bool) (next : A → List Bool → A)
     (output : A → List Bool → List Bool) (ok : A → List (List Bool) → Prop)

@@ -29,22 +29,22 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The boundary's artificial switch positions do not affect the wire rank. -/
+/- The boundary's artificial switch positions do not affect the wire rank. -/
 theorem layerWireLabel_boundary {q w : ℕ} (base : ℕ) (h : w < q) :
     layerWireLabel base q q w = base + w := by
   simp [layerWireLabel, representativeWire, retainedWireRank, h, h.ne]
 
-/-- A single loaded layer address consists of a base and two switch positions. -/
+/- A single loaded layer address consists of a base and two switch positions. -/
 abbrev LayerAddress := ℕ × ℕ × ℕ
 
-/-- The exact label of a wire given the loaded base and switch positions. -/
+/- The exact label of a wire given the loaded base and switch positions. -/
 def LayerAddress.label (x : LayerAddress) (w : ℕ) : ℕ := layerWireLabel x.1 x.2.1 x.2.2 w
 
-/-- The numeric operands in a loaded address and a single wire are bounded by generated counts. -/
+/- The numeric operands in a loaded address and a single wire are bounded by generated counts. -/
 def LayerAddress.Bounded (x : LayerAddress) (N : ℕ) : Prop :=
   x.1 ≤ N ∧ x.2.1 ≤ N ∧ x.2.2 ≤ N
 
-/-- A numerical label costs at most the base plus the larger of two wire indices. -/
+/- A numerical label costs at most the base plus the larger of two wire indices. -/
 theorem LayerAddress.label_le (x : LayerAddress) {w N : ℕ} (hx : x.Bounded N) (hw : w ≤ N) :
     x.label w ≤ 2 * N := by
   have hrep : representativeWire x.2.1 x.2.2 w ≤ N := by
@@ -61,7 +61,7 @@ theorem LayerAddress.label_le (x : LayerAddress) {w N : ℕ} (hx : x.Bounded N) 
   unfold LayerAddress.label layerWireLabel
   omega
 
-/-- The two endpoint addresses occupy slots 0–2 and 3–5; slot 6 holds the common wire. -/
+/- The two endpoint addresses occupy slots 0–2 and 3–5; slot 6 holds the common wire. -/
 def gapEndpointIndices (right : Bool) : Fin 10 ↪ Fin 16 where
   toFun i := match i.val with
     | 0 => if right then 3 else 0
@@ -76,27 +76,27 @@ def gapEndpointIndices (right : Bool) : Fin 10 ↪ Fin 16 where
     | _ => 13
   inj' := by cases right <;> decide
 
-/-- Keep both labels, share the same four edge-writer scratch words, and write to slot 15. -/
+/- Keep both labels, share the same four edge-writer scratch words, and write to slot 15. -/
 def gapEdgePrintIndices : Fin 7 ↪ Fin 16 where
   toFun i := ⟨i.val + 9, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Load one layer address from three embedded store positions. -/
+/- Load one layer address from three embedded store positions. -/
 def LayerAddress.Loaded (x : LayerAddress) (l : Fin 10 ↪ K) (S : Store K) : Prop :=
   S (l 0) = cnt true x.1 ∧ S (l 1) = cnt true x.2.1 ∧ S (l 2) = cnt true x.2.2
 
-/-- The edge program leaves the loaded left/right addresses and common wire unchanged. -/
+/- The edge program leaves the loaded left/right addresses and common wire unchanged. -/
 noncomputable def emitGapWire (l : Fin 16 ↪ K) : Program K Unit :=
   bind (layerWireProgram ((gapEndpointIndices false).trans l)) fun _ =>
     bind (layerWireProgram ((gapEndpointIndices true).trans l)) fun _ =>
       emitEdgeAndClear (gapEdgePrintIndices.trans l)
 
-/-- Both endpoint runs and the canonical row write are bounded by generated counts. -/
+/- Both endpoint runs and the canonical row write are bounded by generated counts. -/
 def gapWireBound (N : ℕ) : ℕ :=
   let M := 2 * N
   2 * (M * (2 * M + 3) + 6 * M + 5) + 2 * M + 40 * N + 50
 
-/-- From the two addresses and a wire, the program emits exactly one ordered canonical frame. -/
+/- From the two addresses and a wire, the program emits exactly one ordered canonical frame. -/
 theorem emitGapWire_run (l : Fin 16 ↪ K) (S : Store K) (left right : LayerAddress) (w N : ℕ)
     (hL : left.Bounded N) (hR : right.Bounded N) (hw : w ≤ N)
     (hl : left.Loaded ((gapEndpointIndices false).trans l) S)

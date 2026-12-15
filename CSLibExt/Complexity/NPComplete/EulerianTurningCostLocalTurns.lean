@@ -28,14 +28,14 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- A wire segment as an edge of the full graph. -/
+/- A wire segment as an edge of the full graph. -/
 def wireEdge (e : φ.apexNetwork.Edge) : φ.ReductionEdge := .inr (.inr (.inl e))
 
-/-- The injection of wire segments into the full edge type. -/
+/- The injection of wire segments into the full edge type. -/
 theorem wireEdge_injective : Function.Injective φ.wireEdge := fun _ _ h =>
   Sum.inl.inj (Sum.inr.inj (Sum.inr.inj h))
 
-/-- Wire incidence is unchanged by embedding the network in the full graph. -/
+/- Wire incidence is unchanged by embedding the network in the full graph. -/
 theorem wireEdge_inc (v : φ.apexNetwork.Vertex) (e : φ.apexNetwork.Edge) :
     φ.reductionGraph.Inc (.inr v) (φ.wireEdge e) ↔ φ.apexNetwork.graph.Inc v e := by
   change (φ.apexNetwork.graph.extendVertices φ.reductionApexEmbedding).Inc
@@ -76,12 +76,12 @@ private theorem exists_transitionSystem_degree_two {V E : Type*}
   have hne : ∀ k : Fin 2, k.rev ≠ k := by decide
   exact ⟨_, M.isTransitionSystem_of_involutive_ports port Fin.rev Fin.rev_rev hne⟩
 
-/-- The selected pair at a junction, indexed by one of its incident ports. -/
+/- The selected pair at a junction, indexed by one of its incident ports. -/
 noncomputable def selectedJunctionPair (state : φ.UsedVariable → Bool) (v : φ.UsedVariable)
     (k : Fin (φ.ringSize v)) (p : Fin 8) : Sym2 φ.ReductionEdge :=
   s((φ.junctionPorts v k p).val, (φ.junctionPorts v k (junctionMate (state v) p)).val)
 
-/-- The selected turn at a layer, as a pair of edges of the whole graph. -/
+/- The selected turn at a layer, as a pair of edges of the whole graph. -/
 def selectedWirePair (active : Fin φ.apexNetwork.schedule.length → Bool)
     (k : Fin φ.apexNetwork.schedule.length) (w : Fin φ.apexPorts.length) :
     Sym2 φ.ReductionEdge :=
@@ -126,7 +126,7 @@ private theorem exists_selectedLayer (active : Fin φ.apexNetwork.schedule.lengt
     exact Finset.mem_image.mpr ⟨N.selectedLayerPair k (active k) w,
       Finset.mem_image.mpr ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hrep⟩, rfl⟩, rfl⟩
 
-/-- There are zero-cost transition systems realizing all the prescribed junction and switch
+/- There are zero-cost transition systems realizing all the prescribed junction and switch
 turns. At a vertex of degree two their only turn is forced by the incidence. -/
 theorem exists_prescribedTurnSystems (state : φ.UsedVariable → Bool)
     (active : Fin φ.apexNetwork.schedule.length → Bool) :

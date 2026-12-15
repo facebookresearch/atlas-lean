@@ -25,13 +25,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- Enumerate only variables with at least one occurrence. -/
+/- Enumerate only variables with at least one occurrence. -/
 def usedVariables : List φ.UsedVariable := (List.finRange n).filterMap fun v =>
   match h : φ.occurrences v with
   | [] => none
   | q :: _ => some ⟨v, ⟨q, by rw [h]; simp⟩⟩
 
-/-- Each used variable appears in its enumeration. -/
+/- Each used variable appears in its enumeration. -/
 theorem mem_usedVariables (v : φ.UsedVariable) : v ∈ φ.usedVariables := by
   unfold usedVariables
   apply List.mem_filterMap.mpr
@@ -43,21 +43,21 @@ theorem mem_usedVariables (v : φ.UsedVariable) : v ∈ φ.usedVariables := by
     exact (List.not_mem_nil hq).elim
   · rfl
 
-/-- The sign of a literal in the local occurrence order. -/
+/- The sign of a literal in the local occurrence order. -/
 def occurrenceSign (v : φ.UsedVariable) (i : Fin (φ.occurrenceCount v)) : Bool :=
   (φ.literalAt ((φ.occurrences v.val).get i)).2
 
-/-- The slots already used by clause half-edges at a variable. -/
+/- The slots already used by clause half-edges at a variable. -/
 def clauseSlots (v : φ.UsedVariable) : List (Fin (4 * φ.occurrenceCount v + 2)) :=
   ((List.finRange (φ.occurrenceCount v)).product (List.finRange 2)).map
     (fun p => occurrencePort p.1 (φ.occurrenceSign v p.1) p.2)
 
-/-- The two clause slots per occurrence are all distinct. -/
+/- The two clause slots per occurrence are all distinct. -/
 theorem clauseSlots_nodup (v : φ.UsedVariable) : (φ.clauseSlots v).Nodup :=
   ((List.nodup_finRange _).product (List.nodup_finRange _)).map
     (occurrencePort_injective (φ.occurrenceSign v))
 
-/-- There are exactly two clause slots per occurrence. -/
+/- There are exactly two clause slots per occurrence. -/
 theorem clauseSlots_length (v : φ.UsedVariable) :
     (φ.clauseSlots v).length = 2 * φ.occurrenceCount v := by
   unfold clauseSlots
@@ -65,17 +65,17 @@ theorem clauseSlots_length (v : φ.UsedVariable) :
   change ((List.finRange (φ.occurrenceCount v)) ×ˢ (List.finRange 2)).length = _
   simp only [List.length_product, List.length_finRange, Nat.mul_comm]
 
-/-- List the remaining slots in increasing order; these are exactly the apex slots. -/
+/- List the remaining slots in increasing order; these are exactly the apex slots. -/
 def apexSlots (v : φ.UsedVariable) : List (Fin (4 * φ.occurrenceCount v + 2)) :=
   (List.finRange (4 * φ.occurrenceCount v + 2)).filter fun p => !(φ.clauseSlots v).contains p
 
-/-- An apex slot is a slot that is not already used by a clause half-edge. -/
+/- An apex slot is a slot that is not already used by a clause half-edge. -/
 @[simp]
 theorem mem_apexSlots (v : φ.UsedVariable) (p : Fin (4 * φ.occurrenceCount v + 2)) :
     p ∈ φ.apexSlots v ↔ p ∉ φ.clauseSlots v := by
   simp [apexSlots]
 
-/-- Each variable contributes an even number of apex slots, including two additional slots. -/
+/- Each variable contributes an even number of apex slots, including two additional slots. -/
 theorem apexSlots_length (v : φ.UsedVariable) :
     (φ.apexSlots v).length = 2 * (φ.occurrenceCount v + 1) := by
   classical
@@ -87,19 +87,19 @@ theorem apexSlots_length (v : φ.UsedVariable) :
     List.toFinset_card_of_nodup (φ.clauseSlots_nodup v), φ.clauseSlots_length]
   omega
 
-/-- An apex port is indexed by its variable and its position in that variable's apex list. -/
+/- An apex port is indexed by its variable and its position in that variable's apex list. -/
 abbrev ApexPort := Σ v : φ.UsedVariable, Fin (φ.apexSlots v).length
 
-/-- The apex terminal of a variable ring for this port. -/
+/- The apex terminal of a variable ring for this port. -/
 def apexTerminal (p : φ.ApexPort) : φ.VariableVertex :=
   let slot := (φ.apexSlots p.1).get p.2
   ⟨p.1, .inr (junctionRingPort (φ.ringSize p.1) (slot.cast (φ.ringSize_slots_eq p.1)))⟩
 
-/-- The ordered enumeration of all apex ports, grouping those belonging to the same variable. -/
+/- The ordered enumeration of all apex ports, grouping those belonging to the same variable. -/
 def apexPorts : List φ.ApexPort := φ.usedVariables.flatMap fun v =>
   (List.finRange (φ.apexSlots v).length).map fun i => ⟨v, i⟩
 
-/-- The apex-port list has even length, as required to pair the output wires. -/
+/- The apex-port list has even length, as required to pair the output wires. -/
 theorem apexPorts_length_even : Even φ.apexPorts.length := by
   have hsum (vs : List φ.UsedVariable) :
       (vs.flatMap (fun v => (List.finRange (φ.apexSlots v).length).map

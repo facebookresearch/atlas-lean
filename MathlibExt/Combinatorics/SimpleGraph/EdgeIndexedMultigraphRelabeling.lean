@@ -24,7 +24,10 @@ namespace SimpleGraph.EdgeIndexedMultigraph
 
 variable {V E W F : Type*} {M : EdgeIndexedMultigraph V E} {N : EdgeIndexedMultigraph W F}
 
-/-- Relabeling of a multigraph by equivalences of its vertex and edge names. -/
+/-- **Relabeling both vertices and edges of an edge-indexed multigraph.**
+Relabeling of a multigraph by equivalences of its vertex and edge names.
+
+Source: introduced here. -/
 structure Relabeling (M : EdgeIndexedMultigraph V E) (N : EdgeIndexedMultigraph W F) where
   /-- The new name of each vertex. -/
   vertex : V ≃ W
@@ -37,7 +40,7 @@ namespace Relabeling
 
 variable (r : Relabeling M N)
 
-/-- Invert the names of a relabeled multigraph. -/
+/- Invert the names of a relabeled multigraph. -/
 def symm : Relabeling N M where
   vertex := r.vertex.symm
   edge := r.edge.symm
@@ -47,14 +50,14 @@ def symm : Relabeling N M where
       funext r.vertex.symm_apply_apply
     rw [h, Sym2.map_id, id_eq]
 
-/-- Relabeling preserves and reflects incidence. -/
+/- Relabeling preserves and reflects incidence. -/
 @[simp]
 theorem inc_iff (v : V) (e : E) : N.Inc (r.vertex v) (r.edge e) ↔ M.Inc v e := by
   change r.vertex v ∈ N.ends (r.edge e) ↔ v ∈ M.ends e
   rw [r.ends_eq, Sym2.mem_map]
   exact ⟨fun ⟨u, hu, he⟩ => r.vertex.injective he ▸ hu, fun h => ⟨v, h, rfl⟩⟩
 
-/-- At corresponding vertices the incident edge sets have the same cardinality. -/
+/- At corresponding vertices the incident edge sets have the same cardinality. -/
 @[simp]
 theorem degree_eq (v : V) : N.degree (r.vertex v) = M.degree v := by
   rw [degree_eq_ncard_inc, degree_eq_ncard_inc]
@@ -67,7 +70,7 @@ theorem degree_eq (v : V) : N.degree (r.vertex v) = M.degree v := by
       exact (r.inc_iff v e).mpr (r.edge.injective he ▸ he')
   rw [h, Set.ncard_image_of_injective _ r.edge.injective]
 
-/-- Apply the new vertex and edge names to an indexed walk. -/
+/- Apply the new vertex and edge names to an indexed walk. -/
 def walk (r : Relabeling M N) {u v : V} :
     M.IndexedWalk u v → N.IndexedWalk (r.vertex u) (r.vertex v)
   | .nil u => .nil (r.vertex u)
@@ -87,7 +90,10 @@ theorem walk_edges {u v : V} (p : M.IndexedWalk u v) :
   | nil => rfl
   | cons e h p ih => simp only [walk, IndexedWalk.edges_cons, ih, List.map_cons]
 
-/-- The relabeled walk uses every edge exactly once if the original walk does. -/
+/-- **Relabeling preserves Eulerian walks.**
+The relabeled walk uses every edge exactly once if the original walk does.
+
+Source: derived here. -/
 theorem walk_isEulerian {u v : V} {p : M.IndexedWalk u v} (hp : p.IsEulerian) :
     (r.walk p).IsEulerian := by
   rw [IndexedWalk.isEulerian_iff, IndexedWalk.isTrail_iff, walk_edges]
@@ -95,7 +101,7 @@ theorem walk_isEulerian {u v : V} {p : M.IndexedWalk u v} (hp : p.IsEulerian) :
   obtain ⟨e, rfl⟩ := r.edge.surjective f
   exact List.mem_map_of_mem (hp.2 e)
 
-/-- A turn consists of the new vertex and the pair of new edge names of an original turn. -/
+/- A turn consists of the new vertex and the pair of new edge names of an original turn. -/
 theorem walk_turns {u v : V} (p : M.IndexedWalk u v) :
     (r.walk p).turns = p.turns.map (fun t => (r.vertex t.1, Sym2.map r.edge t.2)) := by
   let ep := p.edges.zip (p.edges.rotate 1)
@@ -107,13 +113,16 @@ theorem walk_turns {u v : V} (p : M.IndexedWalk u v) :
   conv_rhs => rw [IndexedWalk.turns, List.zip_map_right, List.map_map]
   rfl
 
-/-- If corresponding turns have equal costs, every corresponding walk has equal turning cost. -/
+/- If corresponding turns have equal costs, every corresponding walk has equal turning cost. -/
 theorem walk_turningCost {u v : V} (p : M.IndexedWalk u v) (w : TurningCosts V E)
     (w' : TurningCosts W F) (h : ∀ v s, w' (r.vertex v) (Sym2.map r.edge s) = w v s) :
     (r.walk p).turningCost w' = p.turningCost w := by
   simp only [IndexedWalk.turningCost, r.walk_turns, List.map_map, Function.comp_def, h]
 
-/-- Relabeling preserves and reflects the existence of a zero-cost Eulerian circuit. -/
+/-- **Cost-preserving relabeling preserves zero-cost Eulerian circuits.**
+Relabeling preserves and reflects the existence of a zero-cost Eulerian circuit.
+
+Source: derived here. -/
 theorem exists_zeroCostCircuit_iff (w : TurningCosts V E) (w' : TurningCosts W F)
     (h : ∀ v s, w' (r.vertex v) (Sym2.map r.edge s) = w v s) :
     (∃ (u : V) (p : M.IndexedWalk u u), p.IsEulerian ∧ p.turningCost w = 0) ↔
@@ -136,7 +145,7 @@ theorem exists_zeroCostCircuit_iff (w : TurningCosts V E) (w' : TurningCosts W F
 
 end Relabeling
 
-/-- A walk visits both endpoints of any edge in its edge list. -/
+/- A walk visits both endpoints of any edge in its edge list. -/
 theorem IndexedWalk.mem_support_of_inc_of_mem_edges {u v w : V} {p : M.IndexedWalk u v}
     {e : E} (hw : M.Inc w e) (he : e ∈ p.edges) : w ∈ p.support := by
   induction p with
@@ -154,8 +163,11 @@ theorem IndexedWalk.mem_support_of_inc_of_mem_edges {u v w : V} {p : M.IndexedWa
       · exact Or.inr (by rw [h]; exact hstart)
     · exact Or.inr (ih he)
 
-/-- When all vertices are incident to edges, any Eulerian circuit witnesses connectedness of the
-underlying simple graph. -/
+/-- **An Eulerian circuit connects a graph with no isolated vertices.**
+When all vertices are incident to edges, any Eulerian circuit witnesses connectedness of the
+underlying simple graph.
+
+Source: derived here. -/
 theorem connected_of_eulerian_no_isolated {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian)
     (hinc : ∀ v, ∃ e, M.Inc v e) : M.underlying.Connected := by
   refine (SimpleGraph.connected_iff_exists_forall_reachable M.underlying).mpr ⟨u, ?_⟩

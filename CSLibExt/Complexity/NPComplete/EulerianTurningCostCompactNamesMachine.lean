@@ -31,7 +31,7 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Enumerate and deduplicate the raw names of the canonical formula at slot 0.
+/- Enumerate and deduplicate the raw names of the canonical formula at slot 0.
 Slot 11 receives the full occurrence word list and slot 12 receives the compact list. -/
 noncomputable def formulaCompactNames (l : Fin 13 ↪ K) : Program K Unit :=
   bind (formulaNameFrames ((Fin.castLEEmb (by decide : 10 ≤ 13)).trans l)) fun _ =>
@@ -65,7 +65,7 @@ theorem dedupFrames_length_le (rows : List (List Bool)) :
     (rows.dedup.flatMap delimit).length ≤ (rows.flatMap delimit).length :=
   ((List.dedup_sublist rows).flatMap _).length_le
 
-/-- A polynomial actual TM2 run produces both canonical name tables and restores everything
+/- A polynomial actual TM2 run produces both canonical name tables and restores everything
 except the consumed input. Its output agrees exactly with the compact order of the graph proof. -/
 theorem formulaCompactNames_run (l : Fin 13 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
     (hx : S (l 0) = bitEncode φ) (hLen : (S (l 0)).length ≤ N)

@@ -31,22 +31,22 @@ open Machine
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- All six ordered labels of one clause, with side zero before side one at each corner. -/
+/- All six ordered labels of one clause, with side zero before side one at each corner. -/
 def clauseNumberedFields (c : Fin φ.length) (i : Fin 6) : ℕ :=
   let j : Fin 3 := ⟨i.val / 2, by have := i.isLt; omega⟩
   let d : Fin 2 := ⟨i.val % 2, Nat.mod_lt _ (by decide)⟩
   (φ.reductionVertices.numbering (.inl (φ.cornerPort (c, j) d))).val
 
-/-- The sequence of all six-count records. -/
+/- The sequence of all six-count records. -/
 def clauseNumberedBlocks : List (Fin 6 → ℕ) := (List.finRange φ.length).map φ.clauseNumberedFields
 
-/-- The record labels lie in the graph's finite vertex range. -/
+/- The record labels lie in the graph's finite vertex range. -/
 theorem clauseNumberedFields_lt (c : Fin φ.length) (i : Fin 6) :
     φ.clauseNumberedFields c i < φ.reductionVertices.entries.length := by
   unfold clauseNumberedFields
   exact Fin.isLt _
 
-/-- A single record has exactly the three consecutive incoming/outgoing payload pairs. -/
+/- A single record has exactly the three consecutive incoming/outgoing payload pairs. -/
 theorem clauseNumberedFields_word (c : Fin φ.length) :
     (clauseInputPayloads (φ.clauseNumberedFields c)).flatMap delimit =
       (List.finRange 3).flatMap (fun j => φ.numberedCornerWord (c, j)) := by
@@ -56,7 +56,7 @@ theorem clauseNumberedFields_word (c : Fin φ.length) :
     (e 0 0 ++ e 0 1) ++ ((e 1 0 ++ e 1 1) ++ ((e 2 0 ++ e 2 1) ++ []))
   simp only [List.append_nil, List.append_assoc]
 
-/-- The literal traversal's entire ordered word is the exact sequence of six-label blocks. -/
+/- The literal traversal's entire ordered word is the exact sequence of six-label blocks. -/
 theorem numberedCornerWord_eq_clauseBlocksWord :
     (φ.corners.map φ.numberedCornerWord).flatten = clauseBlocksWord φ.clauseNumberedBlocks := by
   change ((List.finRange φ.length).flatMap (fun c =>
@@ -68,7 +68,7 @@ theorem numberedCornerWord_eq_clauseBlocksWord :
   rw [List.flatMap_map]
   exact (φ.clauseNumberedFields_word c).symm
 
-/-- The three rows of a six-label record are the original clause connection endpoints. -/
+/- The three rows of a six-label record are the original clause connection endpoints. -/
 theorem clauseEdgeRows_numberedFields (c : Fin φ.length) :
     clauseEdgeRows (φ.clauseNumberedFields c) =
       (List.finRange 3).map (fun i => φ.printedEdge (.inr (.inl (c, i)))) := by
@@ -78,7 +78,7 @@ theorem clauseEdgeRows_numberedFields (c : Fin φ.length) :
   fin_cases i <;> simp [clauseNumberedFields, outgoingField, nextIncomingField, printedEdge,
     orderedEnds, junctionRingNext]
 
-/-- The resulting clause-edge rows agree with the canonical edge list's clause subblock. -/
+/- The resulting clause-edge rows agree with the canonical edge list's clause subblock. -/
 theorem clauseBlocksRows_numbered_eq : clauseBlocksRows φ.clauseNumberedBlocks =
     φ.corners.map (fun p => φ.printedEdge (.inr (.inl p))) := by
   change ((List.finRange φ.length).map φ.clauseNumberedFields).flatMap clauseEdgeRows =

@@ -29,13 +29,13 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The read-only table is at slot 8 and ordinal at 5; results are size at 1 and base at 3. -/
+/- The read-only table is at slot 8 and ordinal at 5; results are size at 1 and base at 3. -/
 noncomputable def lookupRingRecord (l : Fin 9 ↪ K) : Program K Unit :=
   bind (copy (l 8) (l 0) (l 7)) fun _ =>
     bind (skipEarlierRings ((Fin.castLEEmb (by decide : 7 ≤ 9)).trans l)) fun _ =>
       bind (splitFrame (l 0) (l 1) (l 2)) (fun _ => clear (l 0))
 
-/-- The actual lookup on an in-range ordinal returns the exact two values and restores all
+/- The actual lookup on an in-range ordinal returns the exact two values and restores all
 of its work stacks. The bound charges the table copy, all skipped frames and cleanup. -/
 theorem lookupRingRecord_run (l : Fin 9 ↪ K) (S : Store K) (sizes : List ℕ) (k N : ℕ)
     (hk : k < sizes.length) (hTable : S (l 8) = ringCountsWord sizes) (hN : (S (l 8)).length ≤ N)

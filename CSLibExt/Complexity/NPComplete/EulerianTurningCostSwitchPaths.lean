@@ -27,7 +27,7 @@ open SimpleGraph
 
 variable {n : ℕ} (S : SwitchNetwork n)
 
-/-- The routing graph on wire segments, retaining exactly the selected turns between layers. -/
+/- The routing graph on wire segments, retaining exactly the selected turns between layers. -/
 def routeGraph (active : Fin S.schedule.length → Bool) : SimpleGraph S.Edge where
   Adj e f := ∃ (k : Fin S.schedule.length) (i : Fin n),
     (e = (k.castSucc, i) ∧ f = (k.succ, switchPerm (S.schedule.get k) (active k) i)) ∨
@@ -42,7 +42,7 @@ def routeGraph (active : Fin S.schedule.length → Bool) : SimpleGraph S.Edge wh
       change k.val = k.val + 1 at hk
       omega⟩
 
-/-- The input wire to which a segment belongs, by inverting the switches it has already crossed. -/
+/- The input wire to which a segment belongs, by inverting the switches it has already crossed. -/
 def routeInput (active : Fin S.schedule.length → Bool) (e : S.Edge) : Fin n :=
   (forwardThrough S.schedule active e.1.val).symm e.2
 
@@ -57,7 +57,7 @@ private theorem routeInput_switchTurn (active : Fin S.schedule.length → Bool)
   apply (step * before).injective
   rw [Equiv.apply_symm_apply, Equiv.Perm.mul_apply, Equiv.apply_symm_apply]
 
-/-- A wire in the path of its input occupies the position given by the prefix permutation. -/
+/- A wire in the path of its input occupies the position given by the prefix permutation. -/
 theorem routeGraph_reachable_from_input (active : Fin S.schedule.length → Bool) (i : Fin n)
     (k : Fin (S.schedule.length + 1)) :
     (S.routeGraph active).Reachable (0, i) (k, forwardThrough S.schedule active k.val i) := by
@@ -80,7 +80,7 @@ theorem routeGraph_reachable_from_input (active : Fin S.schedule.length → Bool
         rw [forwardThrough_succ, Equiv.Perm.mul_apply]
   exact hpath k.val (by omega : k.val ≤ S.schedule.length)
 
-/-- Following selected switch turns joins exactly those segments of the same input wire. -/
+/- Following selected switch turns joins exactly those segments of the same input wire. -/
 theorem routeGraph_reachable_iff (active : Fin S.schedule.length → Bool) (e f : S.Edge) :
     (S.routeGraph active).Reachable e f ↔ S.routeInput active e = S.routeInput active f := by
   have fromRoot (g : S.Edge) : (S.routeGraph active).Reachable (0, S.routeInput active g) g := by
@@ -99,7 +99,7 @@ theorem routeGraph_reachable_iff (active : Fin S.schedule.length → Bool) (e f 
   · intro h
     exact (fromRoot e).symm.trans (h.symm ▸ fromRoot f)
 
-/-- In particular, the output segment reached by an input is the one given by the forward
+/- In particular, the output segment reached by an input is the one given by the forward
 permutation of the whole schedule. -/
 theorem routeGraph_reachable_to_output (active : Fin S.schedule.length → Bool) (i : Fin n) :
     (S.routeGraph active).Reachable (0, i)

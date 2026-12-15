@@ -29,13 +29,13 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The three name values associated with an input clause. The default for an absent slot is 0. -/
+/- The three name values associated with an input clause. The default for an absent slot is 0. -/
 def clauseNames (cs : List (ℕ × Bool)) (i : Fin 3) : ℕ := (cs[i.val]?.map Prod.fst).getD 0
 
-/-- The optional signs in the input clause's three slots. -/
+/- The optional signs in the input clause's three slots. -/
 def clauseSigns (cs : List (ℕ × Bool)) (i : Fin 3) : Option Bool := cs[i.val]?.map Prod.snd
 
-/-- The present slots, in original clause order, with their recorded signs. -/
+/- The present slots, in original clause order, with their recorded signs. -/
 def slotsOfSigns (signs : Fin 3 → Option Bool) : List LiteralSlot :=
   (List.finRange 3).filterMap fun i => (signs i).map (i, ·)
 
@@ -60,7 +60,7 @@ private theorem nameLocation_not_small (l : Fin 6 ↪ K) (i : Fin 3) (j : Fin 6)
   change 3 + i.val = j.val at he
   omega
 
-/-- The slots computed from the actual signs decode back to the exact original clause. -/
+/- The slots computed from the actual signs decode back to the exact original clause. -/
 theorem read_slots_input_reconstruct (cs : List (ℕ × Bool)) (h : cs.length ≤ 3) :
     (slotsOfSigns (clauseSigns cs)).map (fun s => (clauseNames cs s.1, s.2)) = cs := by
   rcases cs with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩
@@ -73,7 +73,7 @@ theorem read_slots_input_reconstruct (cs : List (ℕ × Bool)) (h : cs.length �
     subst rest
     rfl
 
-/-- A bound on the raw bit word of any name actually read from a clause. -/
+/- A bound on the raw bit word of any name actually read from a clause. -/
 theorem clauseNameWord_length_le (cs : List (ℕ × Bool)) (i : Fin 3) :
     (encodeNat (clauseNames cs i)).length ≤ (bitEncode cs).length := by
   cases he : cs[i.val]? with
@@ -106,11 +106,11 @@ theorem clauseNameWord_length_le (cs : List (ℕ × Bool)) (i : Fin 3) :
           omega
     simpa only [clauseNames, he, Option.map_some, Option.getD_some] using aux cs hm
 
-/-- The specified result of reading a short clause. -/
+/- The specified result of reading a short clause. -/
 def shortClauseResult (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K) :
     (Fin 3 → Option Bool) × Store K := readSlotsResult l (List.finRange 3) cs (fun _ => none) S
 
-/-- The actual short-clause code runs against its exact functional result. Its time is linear
+/- The actual short-clause code runs against its exact functional result. Its time is linear
 in encoded clause length and does not depend on the numeric sizes of variable names. -/
 theorem readShortClause_run (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     (hw : cs.length ≤ 3) (h₀ : S (l 0) = bitEncode cs) (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])
@@ -122,7 +122,7 @@ theorem readShortClause_run (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Sto
     (List.nodup_finRange 3) h₀ le_rfl h₁ h₂ (fun i _ => hfresh i)
   simpa only [readShortClause, shortClauseResult, List.length_finRange] using hr
 
-/-- The signs in the functional reading result are exactly those obtained by indexing the
+/- The signs in the functional reading result are exactly those obtained by indexing the
 input clause. -/
 theorem shortClauseResult_signs (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     (hw : cs.length ≤ 3) : (shortClauseResult l cs S).1 = clauseSigns cs := by
@@ -137,7 +137,7 @@ theorem shortClauseResult_signs (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S :
     subst rest
     fin_cases i <;> rfl
 
-/-- The reader consumes the clause field and restores both scratch stacks. -/
+/- The reader consumes the clause field and restores both scratch stacks. -/
 theorem shortClauseResult_scratch (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     (hw : cs.length ≤ 3) (h₀ : S (l 0) = bitEncode cs) (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) :
     let T := (shortClauseResult l cs S).2
@@ -168,7 +168,7 @@ theorem shortClauseResult_scratch (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S
       ne 0 1 (by decide), ne 0 2 (by decide), ne 1 1 (by decide), ne 1 2 (by decide),
       ne 2 0 (by decide), ne 2 1 (by decide), ne 2 2 (by decide)]
 
-/-- A present literal leaves its shifted canonical name; an absent slot stays unchanged. -/
+/- A present literal leaves its shifted canonical name; an absent slot stays unchanged. -/
 theorem shortClauseResult_name (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     (hw : cs.length ≤ 3) (i : Fin 3) :
     (shortClauseResult l cs S).2 (nameLocation l i) =
@@ -199,7 +199,7 @@ theorem shortClauseResult_name (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : 
       dif (show (0 : Fin 3) ≠ 1 by decide), dif (show (0 : Fin 3) ≠ 2 by decide),
       dif (show (1 : Fin 3) ≠ 2 by decide)]
 
-/-- Reading a bounded clause does not change a stack outside the reader's layout. -/
+/- Reading a bounded clause does not change a stack outside the reader's layout. -/
 theorem shortClauseResult_frame (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     {k : K} (hk : k ∉ Set.range l) : (shortClauseResult l cs S).2 k = S k := by
   have h (slots : List (Fin 3)) (cs : List (ℕ × Bool)) (signs : Fin 3 → Option Bool)

@@ -27,18 +27,18 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The mathematical list consumed by the local sparse-cost emitter. -/
+/- The mathematical list consumed by the local sparse-cost emitter. -/
 def numberedLocalCostRows : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   φ.usedVariables.flatMap fun v => (List.finRange (φ.ringSize v)).flatMap fun i =>
     localCostRows (3 * φ.ringJunctionOffset v + i.val) (φ.numberedCostPortBases v i)
 
-/-- Whether the numbered graph stores a cost one at an already ordered candidate. -/
+/- Whether the numbered graph stores a cost one at an already ordered candidate. -/
 abbrev NumberedCostPresent
     (key : Fin φ.reductionVertices.entries.length × Fin φ.reductionEdges.entries.length ×
       Fin φ.reductionEdges.entries.length) : Prop :=
   key.2.1 ≤ key.2.2 ∧ φ.numberedReduction.weight key.1 s(key.2.1, key.2.2) = 1
 
-/-- The semantic candidate filter and the arithmetic local port filter pick the same row. -/
+/- The semantic candidate filter and the arithmetic local port filter pick the same row. -/
 theorem numberedCandidate_eq_localCostRow (v : φ.UsedVariable) (i : Fin (φ.ringSize v))
     (p q : Fin 8) :
     let key := φ.numberedTurnCandidate (⟨v, i⟩, p, q)
@@ -67,7 +67,7 @@ theorem numberedCandidate_eq_localCostRow (v : φ.UsedVariable) (i : Fin (φ.rin
   · rw [ite_eq_left ht, ite_eq_left (h.mp ht), hv, ha, hb]
   · rw [ite_eq_right ht, ite_eq_right (h.not.mp ht)]
 
-/-- The graph's cost rows are exactly the concatenation of these small local blocks. -/
+/- The graph's cost rows are exactly the concatenation of these small local blocks. -/
 theorem numberedReduction_costRows_eq : φ.numberedReduction.costRows = φ.numberedLocalCostRows := by
   let K := Fin φ.reductionVertices.entries.length × Fin φ.reductionEdges.entries.length ×
     Fin φ.reductionEdges.entries.length

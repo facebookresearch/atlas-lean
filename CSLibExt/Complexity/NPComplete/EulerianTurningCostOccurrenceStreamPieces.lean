@@ -23,14 +23,14 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
 open Computability
 
-/-- Keep the graph endpoint fragments as a list before concatenation. -/
+/- Keep the graph endpoint fragments as a list before concatenation. -/
 def literalEndpointPieces (keys : List (List Bool)) (sizes : List ℕ) :
     List (List Bool) → List (ℕ × Bool) → List (List Bool)
   | _, [] => []
   | before, x :: xs => labeledLiteralWord keys before sizes x ::
       literalEndpointPieces keys sizes (encodeNat x.1 :: before) xs
 
-/-- Each input literal produces one fragment. -/
+/- Each input literal produces one fragment. -/
 @[simp] theorem literalEndpointPieces_length (keys before : List (List Bool))
     (sizes : List ℕ) (ls : List (ℕ × Bool)) :
     (literalEndpointPieces keys sizes before ls).length = ls.length := by
@@ -38,7 +38,7 @@ def literalEndpointPieces (keys : List (List Bool)) (sizes : List ℕ) :
   | nil => rfl
   | cons lit ls ih => simp only [literalEndpointPieces, List.length_cons, ih]
 
-/-- The stream is the concatenation of its fragments, in encounter order. -/
+/- The stream is the concatenation of its fragments, in encounter order. -/
 theorem labeledStreamWord_eq_flatten (keys before : List (List Bool))
     (sizes : List ℕ) (ls : List (ℕ × Bool)) :
     labeledStreamWord keys sizes before ls =
@@ -47,7 +47,7 @@ theorem labeledStreamWord_eq_flatten (keys before : List (List Bool))
   | nil => rfl
   | cons lit ls ih => simp only [labeledStreamWord, literalEndpointPieces, List.flatten_cons, ih]
 
-/-- Reading a fragment at the given position uses exactly the earlier raw-name prefix. -/
+/- Reading a fragment at the given position uses exactly the earlier raw-name prefix. -/
 theorem literalEndpointPieces_getElem (keys before : List (List Bool)) (sizes : List ℕ)
     (ls : List (ℕ × Bool)) (i : ℕ) (hi : i < ls.length) :
     (literalEndpointPieces keys sizes before ls)[i]'(by

@@ -33,17 +33,17 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- One cap's ordered endpoint pair. -/
+/- One cap's ordered endpoint pair. -/
 def capRow (b i : ℕ) : ℕ × ℕ := (b + 2 * i, b + 2 * i + 1)
 
-/-- The ordered list printed for the cap block. -/
+/- The ordered list printed for the cap block. -/
 def capRows (b n : ℕ) : List (ℕ × ℕ) := (List.range n).map (capRow b)
 
-/-- Compute and print one cap edge, clearing its two computed labels. -/
+/- Compute and print one cap edge, clearing its two computed labels. -/
 noncomputable def emitCapRow (l : Fin 11 ↪ K) : Program K Unit :=
   bind (capLabels l) (fun _ => emitEdgeAndClear (ringEdgeRowIndices.trans l))
 
-/-- The exact print and cleanup bound for a cap with generated label bound `N`. -/
+/- The exact print and cleanup bound for a cap with generated label bound `N`. -/
 theorem emitCapRow_run (l : Fin 11 ↪ K) (S : Store K) (b i N : ℕ)
     (hB : b + 2 * i + 1 ≤ N) (h₁ : S (l 1) = cnt true (i + 1))
     (h₂ : S (l 2) = cnt true b) (he : RailWorkspace l S) :
@@ -96,11 +96,11 @@ theorem emitCapRow_run (l : Fin 11 ↪ K) (S : Store K) (b i N : ℕ)
   dsimp only [a, c]
   omega
 
-/-- Iterate over the requested adjacent output pairs. -/
+/- Iterate over the requested adjacent output pairs. -/
 noncomputable def emitCapRows (l : Fin 11 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (emitCapRow l)
 
-/-- The entire cap block is emitted in canonical order by a bounded actual machine run. -/
+/- The entire cap block is emitted in canonical order by a bounded actual machine run. -/
 theorem emitCapRows_run (l : Fin 11 ↪ K) (S : Store K) (b n N : ℕ) (hb : b + 2 * n ≤ N)
     (h₀ : S (l 0) = cnt true n) (h₁ : S (l 1) = []) (h₂ : S (l 2) = cnt true b)
     (he : RailWorkspace l S) :
@@ -142,7 +142,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The row printed for a cap is the graph's actual ordered cap endpoint pair. -/
+/- The row printed for a cap is the graph's actual ordered cap endpoint pair. -/
 theorem printedCap_eq (i : Fin (φ.apexPorts.length / 2)) :
     φ.printedEdge (.inr (.inr (.inr (.inr i)))) = Machine.capRow φ.apexOutputBase i.val := by
   change ((φ.reductionVertices.numbering (.inr (.inr (.inr (φ.capFirst i))))).val,

@@ -25,7 +25,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The graph label computed from one switch pair and the running layer base. -/
+/- The graph label computed from one switch pair and the running layer base. -/
 theorem reductionLayerWire_numbering (k : Fin φ.apexNetwork.schedule.length)
     (w : Fin φ.apexPorts.length) :
     (φ.reductionVertices.numbering (.inr (φ.apexNetwork.layer k w))).val =
@@ -50,7 +50,7 @@ theorem reductionLayerWire_numbering (k : Fin φ.apexNetwork.schedule.length)
   unfold Machine.layerWireLabel
   omega
 
-/-- The numeric label on the input side of a gap. -/
+/- The numeric label on the input side of a gap. -/
 def gapLeftLabel (e : φ.apexNetwork.Edge) : ℕ :=
   if h : e.1.val = 0 then φ.ringVertexCount + e.2.val else
     let k : Fin φ.apexNetwork.schedule.length := ⟨e.1.val - 1, by have := e.1.isLt; omega⟩
@@ -58,7 +58,7 @@ def gapLeftLabel (e : φ.apexNetwork.Edge) : ℕ :=
       k.val * (φ.apexPorts.length - 1)) (φ.apexNetwork.schedule.get k).1.val
       (φ.apexNetwork.schedule.get k).2.val e.2.val
 
-/-- The numeric label on the output side of a gap. -/
+/- The numeric label on the output side of a gap. -/
 def gapRightLabel (e : φ.apexNetwork.Edge) : ℕ :=
   if h : e.1.val < φ.apexNetwork.schedule.length then
     let k : Fin φ.apexNetwork.schedule.length := ⟨e.1.val, h⟩
@@ -67,7 +67,7 @@ def gapRightLabel (e : φ.apexNetwork.Edge) : ℕ :=
       (φ.apexNetwork.schedule.get k).2.val e.2.val
   else φ.apexOutputBase + e.2.val
 
-/-- Wire rows preserve both the graph's orientation and its layer representatives. -/
+/- Wire rows preserve both the graph's orientation and its layer representatives. -/
 theorem printedWire_eq (e : φ.apexNetwork.Edge) :
     φ.printedEdge (.inr (.inr (.inl e))) = (φ.gapLeftLabel e, φ.gapRightLabel e) := by
   change ((φ.reductionVertices.numbering (.inr (φ.apexNetwork.inputEnd e))).val,

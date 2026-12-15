@@ -26,7 +26,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 open Cslib.Logic.LegacyPL Computability
 open Cslib.Complexity.PolynomialEncoding.StackWords
 
-/-- Looking up the raw name at a compact position and then finding it recovers that position. -/
+/- Looking up the raw name at a compact position and then finding it recovers that position. -/
 theorem occurringVars_idxOf_get (φ : CNF) (i : Fin (occurringVars φ).length) :
     (occurringVars φ).idxOf ((occurringVars φ).get i) = i.val := by
   let names := occurringVars φ
@@ -36,7 +36,7 @@ theorem occurringVars_idxOf_get (φ : CNF) (i : Fin (occurringVars φ).length) :
   have hn : names.Nodup := List.nodup_dedup _
   exact hn.eq_of_getElem_eq hi i.isLt (List.getElem_idxOf hi)
 
-/-- Every dense position names the variable at some prepared corner. -/
+/- Every dense position names the variable at some prepared corner. -/
 theorem prepareTriangles_occurs (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (i : Fin (occurringVars (prepareFormula φ)).length) :
     ∃ q, q ∈ (prepareTriangles φ hw).occurrences i := by
@@ -59,12 +59,12 @@ theorem prepareTriangles_occurs (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
   refine ⟨q, ((prepareTriangles φ hw).mem_occurrences i q).mpr ?_⟩
   exact Fin.ext (congrArg Prod.fst hq)
 
-/-- The graph variable at the compact name-table position. -/
+/- The graph variable at the compact name-table position. -/
 def preparedVariable (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (i : Fin (occurringVars (prepareFormula φ)).length) : (prepareTriangles φ hw).UsedVariable :=
   ⟨i, prepareTriangles_occurs φ hw i⟩
 
-/-- The vertex and edge numbering enumerate the variable records in the compact table order. -/
+/- The vertex and edge numbering enumerate the variable records in the compact table order. -/
 theorem prepareTriangles_usedVariables (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     (prepareTriangles φ hw).usedVariables =
       (List.finRange (occurringVars (prepareFormula φ)).length).map (preparedVariable φ hw) := by
@@ -92,7 +92,7 @@ theorem prepareTriangles_usedVariables (φ : CNF) (hw : ∀ c ∈ φ, c.length �
         · exact congrArg (· :: List.map (preparedVariable φ hw) vs)
             (Option.some.inj hb.symm)
 
-/-- The machine's counted ring size for each table entry is exactly the graph's ring size. -/
+/- The machine's counted ring size for each table entry is exactly the graph's ring size. -/
 theorem preparedVariable_ringSize (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (i : Fin (occurringVars (prepareFormula φ)).length) :
     (prepareTriangles φ hw).ringSize (preparedVariable φ hw i) =

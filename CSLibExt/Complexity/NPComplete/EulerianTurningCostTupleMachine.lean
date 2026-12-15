@@ -30,14 +30,14 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The last two fields of the tuple encode the budget `0 / 1`. -/
+/- The last two fields of the tuple encode the budget `0 / 1`. -/
 def budgetTail : List Bool := delimit (bitEncode (0 : ℕ)) ++ bitEncode (1 : ℕ)
 
-/-- The bytes of a turning-cost instance, given the raw encodings of its first three fields. -/
+/- The bytes of a turning-cost instance, given the raw encodings of its first three fields. -/
 def tupleWord (v e c : List Bool) : List Bool :=
   delimit v ++ delimit e ++ delimit c ++ budgetTail
 
-/-- The tuple emitter uses exactly the target decider's encoding. -/
+/- The tuple emitter uses exactly the target decider's encoding. -/
 theorem bitEncode_turningCostTuple (n : ℕ) (es : List (ℕ × ℕ))
     (cs : List (ℕ × ℕ × ℕ × ℕ × ℕ)) :
     bitEncode ((n, es, cs, 0, 1) : TurningCostInstance) =
@@ -46,7 +46,7 @@ theorem bitEncode_turningCostTuple (n : ℕ) (es : List (ℕ × ℕ))
     (delimit (bitEncode cs) ++ budgetTail)) = _
   simp only [tupleWord, List.append_assoc]
 
-/-- Assemble the three raw fields on stacks 0–2, using stack 3 as the reverse accumulator and
+/- Assemble the three raw fields on stacks 0–2, using stack 3 as the reverse accumulator and
 stack 4 as the output. The five positions must name distinct stacks. -/
 noncomputable def assembleTuple (l : Fin 5 ↪ K) : Program K Unit :=
   bind (frame (l 0) (l 3)) fun _ =>
@@ -54,7 +54,7 @@ noncomputable def assembleTuple (l : Fin 5 ↪ K) : Program K Unit :=
       bind (frame (l 2) (l 3)) fun _ =>
         bind (pushWord (l 3) budgetTail.reverse) fun _ => move (l 3) (l 4)
 
-/-- The assembled canonical tuple is written by actual machine steps, with a bound linear
+/- The assembled canonical tuple is written by actual machine steps, with a bound linear
 in the size of the already-produced fields and the fixed budget tail. -/
 theorem assembleTuple_run (l : Fin 5 ↪ K) (S : Store K) (ha : S (l 3) = [])
     (ho : S (l 4) = []) :

@@ -27,32 +27,32 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL
 
-/-- The position and sign of a literal in the finite control of a clause scan. -/
+/- The position and sign of a literal in the finite control of a clause scan. -/
 abbrev LiteralSlot := Fin 3 × Bool
 
-/-- Two slots store identical signed literals if both their names and their signs match. -/
+/- Two slots store identical signed literals if both their names and their signs match. -/
 def sameLiteralSlot (eqName : Fin 3 → Fin 3 → Bool) (a b : LiteralSlot) : Bool :=
   eqName a.1 b.1 && (a.2 == b.2)
 
-/-- Drop a slot if its same signed literal appears later in the clause. -/
+/- Drop a slot if its same signed literal appears later in the clause. -/
 def dedupSlots (eqName : Fin 3 → Fin 3 → Bool) : List LiteralSlot → List LiteralSlot
   | [] => []
   | a :: rest => if rest.any (sameLiteralSlot eqName a) then dedupSlots eqName rest
     else a :: dedupSlots eqName rest
 
-/-- Test for two opposite signs on the same variable, using only the slot equality table. -/
+/- Test for two opposite signs on the same variable, using only the slot equality table. -/
 def tautologicalSlots (eqName : Fin 3 → Fin 3 → Bool) (slots : List LiteralSlot) : Bool :=
   slots.any fun a => slots.any fun b => sameLiteralSlot eqName (a.1, !a.2) b
 
-/-- The artificial variable name for an input slot in the emission template. -/
+/- The artificial variable name for an input slot in the emission template. -/
 def templateSlot (s : LiteralSlot) : ℕ × Bool := (s.1.val + 3, s.2)
 
-/-- Compile the bounded decisions into a template, retaining the existing padding order. -/
+/- Compile the bounded decisions into a template, retaining the existing padding order. -/
 def clauseTemplate (eqName : Fin 3 → Fin 3 → Bool) (slots : List LiteralSlot) : CNF :=
   if tautologicalSlots eqName slots then []
   else padClause ((dedupSlots eqName slots).map templateSlot)
 
-/-- Resolve a template name. The first three values are auxiliary names; the next three are
+/- Resolve a template name. The first three values are auxiliary names; the next three are
 slots for shifted original names. The remaining values are never used by a template. -/
 def instantiateTemplate (names : Fin 3 → ℕ) (l : ℕ × Bool) : ℕ × Bool :=
   if h : l.1 - 3 < 3 ∧ 3 ≤ l.1 then (names ⟨l.1 - 3, h.1⟩ + 3, l.2) else l
@@ -125,7 +125,7 @@ private theorem tautologicalSlots_eq (eqName : Fin 3 → Fin 3 → Bool) (names 
     exact ⟨a, ha, List.any_eq_true.mp ((any_same_iff_mem eqName names he (a.1, !a.2) slots).mpr
       (List.mem_map.mpr hb))⟩
 
-/-- With a correct equality table, instantiating the finite-control template gives exactly the
+/- With a correct equality table, instantiating the finite-control template gives exactly the
 prepared clause list. This theorem does not assume anything about the numerical name bounds. -/
 theorem instantiate_clauseTemplate (eqName : Fin 3 → Fin 3 → Bool) (names : Fin 3 → ℕ)
     (he : ∀ i j, eqName i j = decide (names i = names j)) (slots : List LiteralSlot) :

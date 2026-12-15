@@ -30,20 +30,20 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The global vertex at an internal junction of a variable ring. -/
+/- The global vertex at an internal junction of a variable ring. -/
 def junctionVertex (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) : φ.ReductionVertex :=
   .inl ⟨v, .inl i⟩
 
-/-- The global identity of an edge of a given variable ring. -/
+/- The global identity of an edge of a given variable ring. -/
 def ringEdge (v : φ.UsedVariable) (e : JunctionRingEdge (φ.ringSize v)) : φ.ReductionEdge :=
   .inl ⟨v, e⟩
 
-/-- Global names distinguish the local edge identities at a fixed variable. -/
+/- Global names distinguish the local edge identities at a fixed variable. -/
 theorem ringEdge_injective (v : φ.UsedVariable) : Function.Injective (φ.ringEdge v) := by
   intro e f h
   exact eq_of_heq (Sigma.mk.inj (Sum.inl.inj h)).2
 
-/-- Local ring incidences persist in the global graph. -/
+/- Local ring incidences persist in the global graph. -/
 @[simp]
 theorem junctionVertex_inc_ringEdge (v : φ.UsedVariable) (i : Fin (φ.ringSize v))
     (e : JunctionRingEdge (φ.ringSize v)) :
@@ -53,7 +53,7 @@ theorem junctionVertex_inc_ringEdge (v : φ.UsedVariable) (i : Fin (φ.ringSize 
     (φ.reductionVariableEmbedding ⟨v, .inl i⟩) ⟨v, e⟩ ↔ _
   rw [extendVertices_inc_apply, variableGraph, sigmaUnion_inc_mk]
 
-/-- An internal junction has exactly its eight ring ports in the assembled graph. -/
+/- An internal junction has exactly its eight ring ports in the assembled graph. -/
 noncomputable def junctionPorts (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) :
     Fin 8 ≃ {e // φ.reductionGraph.Inc (φ.junctionVertex v i) e} := by
   let ringPorts := junctionRingPortEquiv (φ.ringSize_ge_two v) i
@@ -71,7 +71,7 @@ noncomputable def junctionPorts (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) 
 theorem junctionPorts_val (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (p : Fin 8) :
     (φ.junctionPorts v i p).val = φ.ringEdge v (junctionRingPortEdge i p) := rfl
 
-/-- At a junction in the assembled graph, a pair of ports is free exactly when adjacent. -/
+/- At a junction in the assembled graph, a pair of ports is free exactly when adjacent. -/
 theorem junctionPair_zero_iff (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (a b : Fin 8) :
     φ.reductionCosts (φ.junctionVertex v i)
       s((φ.junctionPorts v i a).val, (φ.junctionPorts v i b).val) = 0 ↔
@@ -91,7 +91,7 @@ theorem junctionPair_zero_iff (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (a
   rw [junctionRingCosts_eq_zero_iff, junctionRingPortNumber_leftInverse (φ.ringSize_ge_two v) i a,
     junctionRingPortNumber_leftInverse (φ.ringSize_ge_two v) i b]
 
-/-- A zero-cost Eulerian circuit on the assembled graph fixes one state per variable ring. -/
+/- A zero-cost Eulerian circuit on the assembled graph fixes one state per variable ring. -/
 theorem exists_variableAssignment_of_zeroCostCircuit [DecidableEq φ.ReductionVertex]
     [DecidableEq φ.ReductionEdge] {u : φ.ReductionVertex}
     {p : φ.reductionGraph.IndexedWalk u u} (hp : p.IsEulerian)

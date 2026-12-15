@@ -30,12 +30,12 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Promote the unary occurrence count in slot 7 to the ring size in slot 11. -/
+/- Promote the unary occurrence count in slot 7 to the ring size in slot 11. -/
 noncomputable def promoteRingCount (l : Fin 12 ↪ K) : Program K Unit :=
   bind (scaleAddUnary (l 7) (l 11) (l 10) 2) fun _ =>
     bind (pushWord (l 11) [true]) fun _ => clear (l 7)
 
-/-- Count the occurrences of the raw name in slot 1 in the read-only table in slot 0, using
+/- Count the occurrences of the raw name in slot 1 in the read-only table in slot 0, using
 slots 4–10 for the copy and scan. The unary ring size is written to slot 11. -/
 noncomputable def countRingSize (l : Fin 12 ↪ K) : Program K Unit :=
   let p := (Fin.castLEEmb (by decide : 11 ≤ 12)).trans l
@@ -46,7 +46,7 @@ omit [DecidableEq K] in
 private theorem reg_ne {i j : Fin 12} (l : Fin 12 ↪ K) (h : i ≠ j) : l i ≠ l j :=
   fun e => h (l.injective e)
 
-/-- The arithmetic finishing phase returns the exact ring size and restores the count scratch. -/
+/- The arithmetic finishing phase returns the exact ring size and restores the count scratch. -/
 theorem promoteRingCount_run (l : Fin 12 ↪ K) (S : Store K) (r : ℕ)
     (h₇ : S (l 7) = []) (h₁₀ : S (l 10) = []) (h₁₁ : S (l 11) = []) :
     Works (promoteRingCount l) (5 * r + 7) (update S (l 7) (cnt true r))
@@ -86,7 +86,7 @@ theorem promoteRingCount_run (l : Fin 12 ↪ K) (S : Store K) (r : ℕ)
     (fun _ => clear (l 7))) hMul hLast
   exact hNext.mono (by omega)
 
-/-- The exact ring-size label is found in polynomial time in the encoded table size. The
+/- The exact ring-size label is found in polynomial time in the encoded table size. The
 occurrence scan and affine count computation are both actual machine instructions. -/
 theorem countRingSize_run (l : Fin 12 ↪ K) (S : Store K) (xs : List (List Bool))
     (q : List Bool) (N : ℕ) (h₀ : S (l 0) = xs.flatMap delimit) (hN : (S (l 0)).length ≤ N)

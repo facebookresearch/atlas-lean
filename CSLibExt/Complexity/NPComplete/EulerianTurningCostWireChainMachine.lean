@@ -30,16 +30,16 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Select the branch from the presence of a switch record; the terminal gap is printed once. -/
+/- Select the branch from the presence of a switch record; the terminal gap is printed once. -/
 noncomputable def emitWireChainStep (l : Fin 22 ↪ K) : Program K Bool :=
   bind (empty (l 20)) fun done =>
     if done then bind (emitFinalGap l) (fun _ => pure false) else
       bind (emitInteriorGap l) (fun _ => pure true)
 
-/-- The complete chain scan from preloaded input-boundary addresses. -/
+/- The complete chain scan from preloaded input-boundary addresses. -/
 noncomputable def emitWireChain (l : Fin 22 ↪ K) : Program K Unit := iterate (emitWireChainStep l)
 
-/-- The actual full wire scan with a uniform bound on every generated operand and suffix word. -/
+/- The actual full wire scan with a uniform bound on every generated operand and suffix word. -/
 theorem emitWireChain_run (l : Fin 22 ↪ K) (S : Store K) (left : LayerAddress)
     (base stride N L : ℕ) {n : ℕ} (ps : List (Fin n × Fin n))
     (hr : GapReady l S left base ps stride) (hL : left.Bounded N)

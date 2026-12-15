@@ -30,25 +30,25 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The shared register layout for an actual gap traversal. -/
+/- The shared register layout for an actual gap traversal. -/
 def gapLoopPrintLayout (l : Fin 22 ↪ K) : Fin 20 ↪ K :=
   (Fin.castLEEmb (by decide : 20 ≤ 22)).trans l
 
-/-- The schedule is at 20, its next pair at 4–5, and read scratch at 6. -/
+/- The schedule is at 20, its next pair at 4–5, and read scratch at 6. -/
 def gapLoopReadIndices : Fin 4 ↪ Fin 22 where
   toFun i := if i = 0 then 20 else ⟨i.val + 3, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- The width-derived stride is stored outside the temporary gap layout. -/
+/- The width-derived stride is stored outside the temporary gap layout. -/
 def gapLoopRotateIndices : Fin 8 ↪ Fin 22 where
   toFun i := if i = 6 then 21 else if i = 7 then 6 else ⟨i.val, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Slots which must start and end every gap print empty. -/
+/- Slots which must start and end every gap print empty. -/
 abbrev GapScratchIndex (i : Fin 22) :=
   i = 6 ∨ (7 ≤ i.val ∧ i.val < 15) ∨ (16 ≤ i.val ∧ i.val < 19)
 
-/-- The ready state before loading the right switch, with exact addresses and read-only width. -/
+/- The ready state before loading the right switch, with exact addresses and read-only width. -/
 structure GapReady (l : Fin 22 ↪ K) (S : Store K) (left : LayerAddress) (base : ℕ)
     {n : ℕ} (ps : List (Fin n × Fin n)) (stride : ℕ) : Prop where
   leftLoaded : left.Loaded (gapRowAddress false (containedGapLayout (gapLoopPrintLayout l))) S
@@ -60,15 +60,15 @@ structure GapReady (l : Fin 22 ↪ K) (S : Store K) (left : LayerAddress) (base 
   suffix : S (l 20) = switchRecordsWord ps
   strideWord : S (l 21) = cnt true stride
 
-/-- Reading a known nonempty schedule tail, printing its gap, and advancing the addresses. -/
+/- Reading a known nonempty schedule tail, printing its gap, and advancing the addresses. -/
 noncomputable def emitInteriorGap (l : Fin 22 ↪ K) : Program K Unit :=
   bind (readSwitchPair (gapLoopReadIndices.trans l)) fun _ =>
     bind (emitLoadedGap (gapLoopPrintLayout l)) (fun _ => rotateGap (gapLoopRotateIndices.trans l))
 
-/-- The complete charged bound of an interior step before the outer loop test. -/
+/- The complete charged bound of an interior step before the outer loop test. -/
 def interiorGapBound (n N L : ℕ) : ℕ := 2 * L + 9 + loadedGapBound n N + (10 * N + 10)
 
-/-- This exact transition preserves every stack outside the cursor, address fields and rows. -/
+/- This exact transition preserves every stack outside the cursor, address fields and rows. -/
 theorem emitInteriorGap_run (l : Fin 22 ↪ K) (S : Store K) (left : LayerAddress)
     (base stride N L : ℕ) {n : ℕ} (p : Fin n × Fin n) (ps : List (Fin n × Fin n))
     (hr : GapReady l S left base (p :: ps) stride) (hL : left.Bounded N)

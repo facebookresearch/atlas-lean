@@ -28,13 +28,13 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The endpoint row work area is slots 2–5. -/
+/- The endpoint row work area is slots 2–5. -/
 def edgeRowWork (l : Fin 7 ↪ K) : Fin 4 ↪ K :=
   ⟨fun i => l ⟨2 + i.val, by have := i.isLt; omega⟩, fun _ _ h =>
     Fin.ext (Nat.add_left_cancel (congrArg (fun k : Fin 7 => k.val) (l.injective h)))⟩
 
 omit [DecidableEq K] in
-/-- The two endpoint registers and the output register lie outside the row workspace. -/
+/- The two endpoint registers and the output register lie outside the row workspace. -/
 theorem rowOutside (l : Fin 7 ↪ K) (j : Fin 7) (hj : j.val < 2 ∨ 6 ≤ j.val) :
     l j ∉ Set.range (edgeRowWork l) := by
   rintro ⟨i, hi⟩
@@ -43,15 +43,15 @@ theorem rowOutside (l : Fin 7 ↪ K) (j : Fin 7) (hj : j.val < 2 ∨ 6 ≤ j.val
   have hi' := i.isLt
   omega
 
-/-- The exact field order of the canonical pair encoder. -/
+/- The exact field order of the canonical pair encoder. -/
 def edgeLabelFields (l : Fin 7 ↪ K) : UnaryFields (edgeRowWork l) :=
   [(⟨l 0, rowOutside l 0 (by decide)⟩, true), (⟨l 1, rowOutside l 1 (by decide)⟩, false)]
 
-/-- Append the row whose endpoints are in unary in slots 0 and 1 to the reverse list in slot 6. -/
+/- Append the row whose endpoints are in unary in slots 0 and 1 to the reverse list in slot 6. -/
 noncomputable def emitEdgeRow (l : Fin 7 ↪ K) : Program K Unit :=
   emitUnaryRow (edgeRowWork l) (edgeLabelFields l) (l 6)
 
-/-- The endpoint row has its exact canonical encoding and a genuine step bound. -/
+/- The endpoint row has its exact canonical encoding and a genuine step bound. -/
 theorem emitEdgeRow_run (l : Fin 7 ↪ K) (S : Store K) (a b N : ℕ) (ha : a ≤ N) (hb : b ≤ N)
     (hₐ : S (l 0) = cnt true a) (hᵦ : S (l 1) = cnt true b)
     (he : ∀ i : Fin 4, S (edgeRowWork l i) = []) :
@@ -75,12 +75,12 @@ theorem emitEdgeRow_run (l : Fin 7 ↪ K) (S : Store K) (a b N : ℕ) (ha : a �
   rw [hw] at h
   exact h
 
-/-- Repeat an endpoint row a fixed number of times, retaining separate edge positions. -/
+/- Repeat an endpoint row a fixed number of times, retaining separate edge positions. -/
 noncomputable def repeatEdgeRow (l : Fin 7 ↪ K) : ℕ → Program K Unit
   | 0 => pure ()
   | n + 1 => bind (emitEdgeRow l) (fun _ => repeatEdgeRow l n)
 
-/-- Emit exactly the canonical list of repeated rows. The static repetition count does not
+/- Emit exactly the canonical list of repeated rows. The static repetition count does not
 come from an input variable name. -/
 theorem repeatEdgeRow_run (l : Fin 7 ↪ K) (n : ℕ) (S : Store K) (a b N : ℕ)
     (ha : a ≤ N) (hb : b ≤ N) (hₐ : S (l 0) = cnt true a) (hᵦ : S (l 1) = cnt true b)

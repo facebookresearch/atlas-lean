@@ -23,21 +23,21 @@ This ordinal is independent of which transitions will be selected in the Euleria
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- Remove a wire position from an increasing list. -/
+/- Remove a wire position from an increasing list. -/
 def retainedWires {q : ℕ} (missing : Fin q) : List (Fin q) :=
   (List.finRange q).filter (fun w => decide (w ≠ missing))
 
-/-- The rank among the retained wires. The caller uses only retained positions. -/
+/- The rank among the retained wires. The caller uses only retained positions. -/
 def retainedWireRank (missing wire : ℕ) : ℕ := if wire < missing then wire else wire - 1
 
 open Cslib.Complexity.PolynomialEncoding.OrderedEnumeration
 
-/-- The retained list always contains a wire other than the deleted position. -/
+/- The retained list always contains a wire other than the deleted position. -/
 theorem mem_retainedWires {q : ℕ} (missing wire : Fin q) :
     wire ∈ retainedWires missing ↔ wire ≠ missing := by
   simp [retainedWires]
 
-/-- The ordinal formula agrees with the canonical list of retained wires. -/
+/- The ordinal formula agrees with the canonical list of retained wires. -/
 theorem idxOf_retainedWires {q : ℕ} (missing wire : Fin q) (h : wire ≠ missing) :
     (retainedWires missing).idxOf wire = retainedWireRank missing.val wire.val := by
   unfold retainedWires

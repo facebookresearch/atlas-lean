@@ -30,11 +30,11 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Matched with a `Fin 16` size-payload layout, the first four registers hold the scan. -/
+/- Matched with a `Fin 16` size-payload layout, the first four registers hold the scan. -/
 noncomputable def makeRingSizeTable (l : Fin 16 ↪ K) : Program K Unit :=
   mapFrames ((Fin.castLEEmb (by decide : 4 ≤ 16)).trans l) (ringSizeScanPayload l)
 
-/-- The forward word of all per-name counts. -/
+/- The forward word of all per-name counts. -/
 def ringSizeTable (rows keys : List (List Bool)) : List Bool := keys.flatMap (ringSizeFrame rows)
 
 private theorem framePayload_length_le {w : List Bool} (xs : List (List Bool)) (h : w ∈ xs) :
@@ -47,7 +47,7 @@ private theorem framePayload_length_le {w : List Bool} (xs : List (List Bool)) (
     · omega
     · have ht := ih h; omega
 
-/-- The machine writes every size in compact order; its exact store restores all scratch and
+/- The machine writes every size in compact order; its exact store restores all scratch and
 keeps the read-only occurrence word unchanged. -/
 theorem makeRingSizeTable_run (l : Fin 16 ↪ K) (S : Store K) (rows keys : List (List Bool)) (N : ℕ)
     (h₀ : S (l 0) = keys.flatMap delimit) (h₄ : S (l 4) = rows.flatMap delimit)

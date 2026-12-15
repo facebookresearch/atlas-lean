@@ -29,16 +29,16 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The equality scan uses the initial seven registers. -/
+/- The equality scan uses the initial seven registers. -/
 def memberFrameLayout (l : Fin 9 ↪ K) : Fin 7 ↪ K := (Fin.castLEEmb (by decide : 7 ≤ 9)).trans l
 
-/-- The query is at 4, the read-only table at 7, and the temporary table copy at 0. -/
+/- The query is at 4, the read-only table at 7, and the temporary table copy at 0. -/
 noncomputable def memberFramedWord (l : Fin 9 ↪ K) : Program K Bool :=
   bind (copy (l 7) (l 0) (l 8)) fun _ =>
     bind (countFramedMatches (memberFrameLayout l)) fun _ =>
       bind (empty (l 3)) fun miss => bind (clear (l 3)) (fun _ => pure (!miss))
 
-/-- The scan reports exact word membership and restores the entire store. -/
+/- The scan reports exact word membership and restores the entire store. -/
 theorem memberFramedWord_run (l : Fin 9 ↪ K) (S : Store K) (rows : List (List Bool))
     (q : List Bool) (N : ℕ) (h₄ : S (l 4) = q) (h₇ : S (l 7) = rows.flatMap delimit)
     (hN : (S (l 7)).length ≤ N) (he : ∀ i : Fin 9, i ≠ 4 → i ≠ 7 → S (l i) = []) :

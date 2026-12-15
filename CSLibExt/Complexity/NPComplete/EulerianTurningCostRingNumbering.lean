@@ -26,19 +26,19 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.OrderedEnumeration
 
-/-- Number of junction and terminal positions in a ring of size `m`. -/
+/- Number of junction and terminal positions in a ring of size `m`. -/
 @[simp] theorem ringVertexEnumeration_length (m : ℕ) :
     (ringVertexEnumeration m).entries.length = 3 * m := by
   simp only [ringVertexEnumeration, sum_length, prod_length, fin_length, bool_length]
   omega
 
-/-- Number of rail and terminal edges in a ring of size `m`. -/
+/- Number of rail and terminal edges in a ring of size `m`. -/
 @[simp] theorem ringEdgeEnumeration_length (m : ℕ) :
     (ringEdgeEnumeration m).entries.length = 5 * m := by
   simp only [ringEdgeEnumeration, sum_length, prod_length, fin_length, bool_length]
   omega
 
-/-- The terminal number local to a ring, after the junctions. -/
+/- The terminal number local to a ring, after the junctions. -/
 @[simp] theorem ringTerminal_numbering {m : ℕ} (i : Fin m) (b : Bool) :
     ((ringVertexEnumeration m).numbering (.inr (i, b))).val = m + 2 * i.val + b.toNat := by
   change (((fin m).sum ((fin m).prod OrderedEnumeration.bool)).numbering (.inr (i, b))).val = _
@@ -46,7 +46,7 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
     fin_length, bool_length]
   omega
 
-/-- The index within the rail block retains the index of each rail in a parallel triple. -/
+/- The index within the rail block retains the index of each rail in a parallel triple. -/
 @[simp] theorem ringRail_numbering {m : ℕ} (i : Fin m) (r : Fin 3) :
     ((ringEdgeEnumeration m).numbering (.inl (i, r))).val = 3 * i.val + r.val := by
   change ((((fin m).prod (fin 3)).sum ((fin m).prod OrderedEnumeration.bool)).numbering
@@ -54,7 +54,7 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
   rw [sum_numbering_inl, prod_numbering_val, fin_numbering_val, fin_numbering_val, fin_length]
   omega
 
-/-- Terminal edges are numbered immediately after the preceding rail block. -/
+/- Terminal edges are numbered immediately after the preceding rail block. -/
 @[simp] theorem ringTerminalEdge_numbering {m : ℕ} (i : Fin m) (b : Bool) :
     ((ringEdgeEnumeration m).numbering (.inr (i, b))).val = 3 * m + 2 * i.val + b.toNat := by
   change ((((fin m).prod (fin 3)).sum ((fin m).prod OrderedEnumeration.bool)).numbering
@@ -65,7 +65,7 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- Total number of ring junction positions strictly preceding the given variable's ring. -/
+/- Total number of ring junction positions strictly preceding the given variable's ring. -/
 def ringJunctionOffset (v : φ.UsedVariable) : ℕ :=
   ((φ.usedVariables.take (φ.usedVariableEnumeration.numbering v).val).map φ.ringSize).sum
 
@@ -75,7 +75,7 @@ private theorem sum_scaled {α : Type*} (c : ℕ) (f : α → ℕ) (xs : List α
   | nil => simp
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, Nat.mul_add]
 
-/-- The start of the variable's vertex block in the exact target enumeration. -/
+/- The start of the variable's vertex block in the exact target enumeration. -/
 theorem ringVertexOffset_eq (v : φ.UsedVariable) :
     fiberOffset φ.usedVariables (fun u => ringVertexEnumeration (φ.ringSize u)) v =
       3 * φ.ringJunctionOffset v := by
@@ -84,7 +84,7 @@ theorem ringVertexOffset_eq (v : φ.UsedVariable) :
     3 * (xs.map φ.ringSize).sum
   simpa only [ringVertexEnumeration_length] using sum_scaled 3 φ.ringSize xs
 
-/-- The start of the variable's edge block in the exact target enumeration. -/
+/- The start of the variable's edge block in the exact target enumeration. -/
 theorem ringEdgeOffset_eq (v : φ.UsedVariable) :
     fiberOffset φ.usedVariables (fun u => ringEdgeEnumeration (φ.ringSize u)) v =
       5 * φ.ringJunctionOffset v := by
@@ -93,7 +93,7 @@ theorem ringEdgeOffset_eq (v : φ.UsedVariable) :
     5 * (xs.map φ.ringSize).sum
   simpa only [ringEdgeEnumeration_length] using sum_scaled 5 φ.ringSize xs
 
-/-- The canonical numeric label of a junction. -/
+/- The canonical numeric label of a junction. -/
 theorem reductionJunction_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) :
     (φ.reductionVertices.numbering (φ.junctionVertex v i)).val =
       3 * φ.ringJunctionOffset v + i.val := by
@@ -106,7 +106,7 @@ theorem reductionJunction_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize 
     (((fin _).sum ((fin _).prod OrderedEnumeration.bool)).numbering (.inl i)).val = _
   rw [sum_numbering_inl, fin_numbering_val]
 
-/-- The canonical numeric label of a variable terminal with cyclic slot `2*i + b`. -/
+/- The canonical numeric label of a variable terminal with cyclic slot `2*i + b`. -/
 theorem reductionRingTerminal_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (b : Bool) :
     (φ.reductionVertices.numbering (.inl ⟨v, .inr (i, b)⟩)).val =
       3 * φ.ringJunctionOffset v + φ.ringSize v + 2 * i.val + b.toNat := by
@@ -117,7 +117,7 @@ theorem reductionRingTerminal_numbering (v : φ.UsedVariable) (i : Fin (φ.ringS
   rw [φ.ringVertexOffset_eq, ringTerminal_numbering]
   omega
 
-/-- The canonical numeric label of a rail, keeping its index within the parallel triple. -/
+/- The canonical numeric label of a rail, keeping its index within the parallel triple. -/
 theorem reductionRail_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (r : Fin 3) :
     (φ.reductionEdges.numbering (φ.ringEdge v (.inl (i, r)))).val =
       5 * φ.ringJunctionOffset v + 3 * i.val + r.val := by
@@ -127,7 +127,7 @@ theorem reductionRail_numbering (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) 
   rw [φ.ringEdgeOffset_eq, ringRail_numbering]
   omega
 
-/-- The canonical numeric label of a terminal edge, at cyclic slot `2*i + b`. -/
+/- The canonical numeric label of a terminal edge, at cyclic slot `2*i + b`. -/
 theorem reductionRingTerminalEdge_numbering (v : φ.UsedVariable)
     (i : Fin (φ.ringSize v)) (b : Bool) :
     (φ.reductionEdges.numbering (φ.ringEdge v (.inr (i, b)))).val =

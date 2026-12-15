@@ -29,18 +29,18 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Initializing the right base uses the width rather than the later stride. -/
+/- Initializing the right base uses the width rather than the later stride. -/
 def gapInputIndices : Fin 8 ↪ Fin 22 where
   toFun i := if i = 6 then 19 else if i = 7 then 6 else ⟨i.val, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Initialize the input pair, first right base, and later stride. -/
+/- Initialize the input pair, first right base, and later stride. -/
 noncomputable def initWireChain (l : Fin 22 ↪ K) : Program K Unit :=
   bind (copy (l 19) (l 1) (l 6)) fun _ => bind (copy (l 19) (l 2) (l 6)) fun _ =>
     bind (advanceRightBase (gapInputIndices.trans l)) fun _ =>
       bind (copy (l 19) (l 21) (l 6)) (fun _ => decrementUnary (l 21))
 
-/-- The input condition from the preceding whole-formula phases. -/
+/- The input condition from the preceding whole-formula phases. -/
 structure WireChainInput (l : Fin 22 ↪ K) (S : Store K) (base : ℕ) {n : ℕ}
     (ps : List (Fin n × Fin n)) : Prop where
   baseWord : S (l 0) = cnt true base
@@ -48,7 +48,7 @@ structure WireChainInput (l : Fin 22 ↪ K) (S : Store K) (base : ℕ) {n : ℕ}
   scheduleWord : S (l 20) = switchRecordsWord ps
   empty : ∀ i : Fin 22, i ≠ 0 → i ≠ 15 → i ≠ 19 → i ≠ 20 → S (l i) = []
 
-/-- The initialization makes the exact first ready state and keeps the existing edge prefix. -/
+/- The initialization makes the exact first ready state and keeps the existing edge prefix. -/
 theorem initWireChain_run (l : Fin 22 ↪ K) (S : Store K) (base : ℕ) {n : ℕ}
     (ps : List (Fin n × Fin n)) (h : WireChainInput l S base ps) :
     ∃ T, Works (initWireChain l) (2 * base + 8 * n + 12) S (some ((), T)) ∧

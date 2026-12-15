@@ -28,22 +28,22 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The words for one first-wire choice. -/
+/- The words for one first-wire choice. -/
 def switchRowWord (n i : ℕ) : List Bool := (List.range n).flatMap (switchFragment i)
 
-/-- The word for one complete ordered distinct-pair block. -/
+/- The word for one complete ordered distinct-pair block. -/
 def switchBlockWord (n : ℕ) : List Bool := (List.range n).flatMap (switchRowWord n)
 
-/-- The body reads the first and second done counts, omitting the inner counter itself. -/
+/- The body reads the first and second done counts, omitting the inner counter itself. -/
 def switchPairLayoutIndices : Fin 7 ↪ Fin 8 where
   toFun i := if i = 0 then 0 else ⟨i.val + 1, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Keep the first wire at 0, iterate second wires with slots 1–2, and output to 7. -/
+/- Keep the first wire at 0, iterate second wires with slots 1–2, and output to 7. -/
 noncomputable def emitSwitchRow (l : Fin 8 ↪ K) : Program K Unit :=
   forUnary (l 1) (l 2) (emitSwitchPair (switchPairLayoutIndices.trans l))
 
-/-- The bounded inner traversal prints one complete fixed-first-wire row. -/
+/- The bounded inner traversal prints one complete fixed-first-wire row. -/
 theorem emitSwitchRow_run (l : Fin 8 ↪ K) (S : Store K) (n i : ℕ) (hi : i < n)
     (h₀ : S (l 0) = cnt true (i + 1)) (h₁ : S (l 1) = cnt true n) (h₂ : S (l 2) = [])
     (he : ∀ j : Fin 8, 3 ≤ j.val → j.val < 7 → S (l j) = []) :
@@ -74,17 +74,17 @@ theorem emitSwitchRow_run (l : Fin 8 ↪ K) (S : Store K) (n i : ℕ) (hi : i < 
   exact forUnary_emit_run (l 1) (l 2) (l 7) (ne (by decide)) (ne (by decide)) (ne (by decide))
     (emitSwitchPair p) n (9 * n + 18) S h₁ h₂ (switchFragment i) hd
 
-/-- The inner traversal's registers inside the outer block layout. -/
+/- The inner traversal's registers inside the outer block layout. -/
 def switchRowLayoutIndices : Fin 8 ↪ Fin 11 where
   toFun i := if i = 7 then 10 else ⟨i.val + 2, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Make a fresh inner count from slot 0, write the row, and restore the temporary copy. -/
+/- Make a fresh inner count from slot 0, write the row, and restore the temporary copy. -/
 noncomputable def emitSwitchBlockRow (l : Fin 11 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 3) (l 9)) fun _ =>
     bind (emitSwitchRow (switchRowLayoutIndices.trans l)) (fun _ => clear (l 3))
 
-/-- One outer-loop iteration, including the copy that initializes the inner loop. -/
+/- One outer-loop iteration, including the copy that initializes the inner loop. -/
 theorem emitSwitchBlockRow_run (l : Fin 11 ↪ K) (S : Store K) (n i : ℕ) (hi : i < n)
     (h₀ : S (l 0) = cnt true n) (h₂ : S (l 2) = cnt true (i + 1))
     (he : ∀ j : Fin 11, 3 ≤ j.val → j.val < 10 → S (l j) = []) :
@@ -124,11 +124,11 @@ theorem emitSwitchBlockRow_run (l : Fin 11 ↪ K) (S : Store K) (n i : ℕ) (hi 
     hCopy (bind_some (q := fun _ => clear (l 3)) hRow hc)
   exact h.mono (by omega)
 
-/-- The complete ordered-pair block. Slot 0 keeps `n`, slot 1 is its outer-loop copy. -/
+/- The complete ordered-pair block. Slot 0 keeps `n`, slot 1 is its outer-loop copy. -/
 noncomputable def emitSwitchBlock (l : Fin 11 ↪ K) : Program K Unit :=
   forUnary (l 1) (l 2) (emitSwitchBlockRow l)
 
-/-- The bounded outer traversal scans all distinct ordered switch pairs with exact output. -/
+/- The bounded outer traversal scans all distinct ordered switch pairs with exact output. -/
 theorem emitSwitchBlock_run (l : Fin 11 ↪ K) (S : Store K) (n : ℕ)
     (h₀ : S (l 0) = cnt true n) (h₁ : S (l 1) = cnt true n) (h₂ : S (l 2) = [])
     (he : ∀ j : Fin 11, 3 ≤ j.val → j.val < 10 → S (l j) = []) :

@@ -25,7 +25,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 open Cslib.Logic.LegacyPL Computability
 open Machine
 
-/-- Every fragment of the actual traversal corresponds to the corner at the same encounter
+/- Every fragment of the actual traversal corresponds to the corner at the same encounter
 position, including duplicate clauses at distinct positions. -/
 theorem literalEndpointPieces_eq_cornerWords (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     let T := prepareTriangles φ hw
@@ -72,7 +72,7 @@ theorem literalEndpointPieces_eq_cornerWords (φ : CNF) (hw : ∀ c ∈ φ, c.le
     exact preparedLiteralWord_eq_numberedCorner φ hw q lit.1 lit.2
       (mem_occurringVars_of_flatten hlit) hData
 
-/-- The output concatenation equals the ordered graph corner-pair word. -/
+/- The output concatenation equals the ordered graph corner-pair word. -/
 theorem labeledStreamWord_eq_cornerWord (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     let T := prepareTriangles φ hw
     let raw := occurrenceWords (prepareFormula φ)

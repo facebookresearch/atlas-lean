@@ -27,12 +27,12 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The canonical ordered pair printed for a named edge. -/
+/- The canonical ordered pair printed for a named edge. -/
 def printedEdge (e : φ.ReductionEdge) : ℕ × ℕ :=
   ((φ.reductionVertices.numbering (φ.orderedEnds e).1).val,
     (φ.reductionVertices.numbering (φ.orderedEnds e).2).val)
 
-/-- The target's edge list is the ordered list of printed named edges. -/
+/- The target's edge list is the ordered list of printed named edges. -/
 theorem numberedReduction_edgeRows_eq_map : φ.numberedReduction.edgeRows =
     φ.reductionEdges.entries.map φ.printedEdge := by
   unfold NumberedGraph.edgeRows
@@ -42,7 +42,7 @@ theorem numberedReduction_edgeRows_eq_map : φ.numberedReduction.edgeRows =
     rw [List.getElem_ofFn, List.getElem_map]
     rfl
 
-/-- The formula used to print the three rails agrees with the exact numbered graph endpoints. -/
+/- The formula used to print the three rails agrees with the exact numbered graph endpoints. -/
 theorem printedRail (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (r : Fin 3) :
     φ.printedEdge (φ.ringEdge v (.inl (i, r))) =
       (3 * φ.ringJunctionOffset v + i.val,
@@ -62,7 +62,7 @@ theorem printedRail (v : φ.UsedVariable) (i : Fin (φ.ringSize v)) (r : Fin 3) 
     have hz : φ.ringSize v - 1 - i.val = 0 := by omega
     rw [ite_eq_left hz]
 
-/-- A rail triple has the same endpoint row at each of its three ordered indices. -/
+/- A rail triple has the same endpoint row at each of its three ordered indices. -/
 theorem printedRingRails_eq (v : φ.UsedVariable) :
     (((fin (φ.ringSize v)).prod (fin 3)).entries.map fun p =>
       φ.printedEdge (φ.ringEdge v (.inl p))) =

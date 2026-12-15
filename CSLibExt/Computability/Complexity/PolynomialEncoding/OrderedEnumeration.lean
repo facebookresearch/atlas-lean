@@ -24,7 +24,10 @@ numbering itself uses Mathlib's `List.Nodup.getEquivOfForallMemList`.
 
 namespace Cslib.Complexity.PolynomialEncoding
 
-/-- A list containing each element of a type exactly once in the specified emission order. -/
+/-- **Ordered enumeration of a finite type.**
+A list containing each element of a type exactly once in the specified emission order.
+
+Source: introduced here. -/
 structure OrderedEnumeration (α : Type*) where
   /-- The actual ordered list used by the encoder. -/
   entries : List α
@@ -37,26 +40,32 @@ namespace OrderedEnumeration
 
 variable {α β : Type*}
 
-/-- Densely number the elements in the order of the list. -/
+/-- **An ordered enumeration gives a canonical numbering.**
+Densely number the elements in the order of the list.
+
+Source: introduced here. -/
 def numbering [DecidableEq α] (A : OrderedEnumeration α) : α ≃ Fin A.entries.length :=
   (A.nodup.getEquivOfForallMemList A.entries A.complete).symm
 
-/-- Switching to the library equivalence does not change the integer sent to the encoder. -/
+/- Switching to the library equivalence does not change the integer sent to the encoder. -/
 theorem numbering_val [DecidableEq α] (A : OrderedEnumeration α) (a : α) :
     (A.numbering a).val = A.entries.idxOf a := rfl
 
-/-- The encoding still recovers an entry by its exact list position. -/
+/- The encoding still recovers an entry by its exact list position. -/
 theorem numbering_symm_apply [DecidableEq α] (A : OrderedEnumeration α)
     (i : Fin A.entries.length) : A.numbering.symm i = A.entries.get i := rfl
 
-/-- Enumerate `Fin n` in increasing order. -/
+/- Enumerate `Fin n` in increasing order. -/
 def fin (n : ℕ) : OrderedEnumeration (Fin n) :=
   ⟨List.finRange n, List.nodup_finRange _, List.mem_finRange⟩
 
-/-- Enumerate the Boolean values in the order false then true. -/
+/- Enumerate the Boolean values in the order false then true. -/
 def bool : OrderedEnumeration Bool := ⟨[false, true], by decide, by decide⟩
 
-/-- Ordinal sum: all left entries, followed by all right entries. -/
+/-- **Ordered enumeration of a disjoint sum.**
+Ordinal sum: all left entries, followed by all right entries.
+
+Source: introduced here. -/
 def sum (A : OrderedEnumeration α) (B : OrderedEnumeration β) : OrderedEnumeration (α ⊕ β) where
   entries := (A.entries.map Sum.inl) ++ (B.entries.map Sum.inr)
   nodup := by
@@ -71,12 +80,18 @@ def sum (A : OrderedEnumeration α) (B : OrderedEnumeration β) : OrderedEnumera
     · exact List.mem_append_left _ (List.mem_map.mpr ⟨a, A.complete a, rfl⟩)
     · exact List.mem_append_right _ (List.mem_map.mpr ⟨b, B.complete b, rfl⟩)
 
-/-- Lexicographic product in the two given orders. -/
+/-- **Ordered enumeration of a product.**
+Lexicographic product in the two given orders.
+
+Source: introduced here. -/
 def prod (A : OrderedEnumeration α) (B : OrderedEnumeration β) : OrderedEnumeration (α × β) :=
   ⟨A.entries.product B.entries, A.nodup.product B.nodup,
     fun p => List.mem_product.mpr ⟨A.complete p.1, B.complete p.2⟩⟩
 
-/-- Dependent sum, taking each fiber in full before proceeding to the next index. -/
+/-- **Ordered enumeration of a dependent sum.**
+Dependent sum, taking each fiber in full before proceeding to the next index.
+
+Source: introduced here. -/
 def sigma {β : α → Type*} (A : OrderedEnumeration α) (B : ∀ a, OrderedEnumeration (β a)) :
     OrderedEnumeration (Sigma β) where
   entries := A.entries.flatMap (fun a => (B a).entries.map (Sigma.mk a))
@@ -93,7 +108,10 @@ def sigma {β : α → Type*} (A : OrderedEnumeration α) (B : ∀ a, OrderedEnu
   complete p := List.mem_flatMap.mpr ⟨p.1, A.complete p.1,
     List.mem_map.mpr ⟨p.2, (B p.1).complete p.2, rfl⟩⟩
 
-/-- Keep exactly the elements satisfying the predicate without changing their relative order. -/
+/-- **Ordered enumeration of a subtype.**
+Keep exactly the elements satisfying the predicate without changing their relative order.
+
+Source: introduced here. -/
 def filter (A : OrderedEnumeration α) (P : α → Prop) [DecidablePred P] :
     OrderedEnumeration {a // P a} where
   entries := A.entries.filterMap (fun a => if h : P a then some ⟨a, h⟩ else none)

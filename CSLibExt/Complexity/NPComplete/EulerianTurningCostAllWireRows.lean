@@ -29,19 +29,19 @@ open ClausePreparation
 
 variable {K : Type} [DecidableEq K]
 
-/-- Run the initialization and the complete ordered wire traversal. -/
+/- Run the initialization and the complete ordered wire traversal. -/
 noncomputable def emitAllWireRows (l : Fin 22 ↪ K) : Program K Unit :=
   bind (initWireChain l) (fun _ => emitWireChain l)
 
-/-- The polynomial bound in the generated width, operand bounds and schedule word. -/
+/- The polynomial bound in the generated width, operand bounds and schedule word. -/
 def allWireRowsBound (base q layers N L : ℕ) : ℕ :=
   2 * base + 8 * q + 12 + (layers + 1) * (interiorGapBound q N L + 2)
 
-/-- After a complete scan only these named results and the consumed input registers may differ. -/
+/- After a complete scan only these named results and the consumed input registers may differ. -/
 def WireFrameFree (l : Fin 22 ↪ K) (k : K) :=
   (∀ i : Fin 6, k ≠ l (Fin.castLE (by decide) i)) ∧ k ≠ l 15 ∧ k ≠ l 20 ∧ k ≠ l 21
 
-/-- The actual run emits the entire wire block in canonical order and yields the exact base. -/
+/- The actual run emits the entire wire block in canonical order and yields the exact base. -/
 theorem emitAllWireRows_run (l : Fin 22 ↪ K) (S : Store K) {n : ℕ} (φ : TriangleFormula n)
     (N L : ℕ) (hIn : WireChainInput l S φ.ringVertexCount φ.apexNetwork.schedule)
     (hN : φ.apexOutputBase ≤ N) (hq : φ.apexPorts.length ≤ N) (hL : (S (l 20)).length ≤ L) :

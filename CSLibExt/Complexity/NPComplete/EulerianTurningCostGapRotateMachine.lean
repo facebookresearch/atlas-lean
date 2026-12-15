@@ -29,23 +29,23 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The six consecutive address words: left triple then right triple. -/
+/- The six consecutive address words: left triple then right triple. -/
 def gapAddressesWord (left right : LayerAddress) : Fin 6 → List Bool :=
   ![cnt true left.1, cnt true left.2.1, cnt true left.2.2,
     cnt true right.1, cnt true right.2.1, cnt true right.2.2]
 
-/-- The six-value postcondition for the rotated gap, with empty next switch fields. -/
+/- The six-value postcondition for the rotated gap, with empty next switch fields. -/
 def gapRotateStore (l : Fin 8 ↪ K) (S : Store K) (right : LayerAddress) (stride : ℕ) : Store K :=
   let T := setTwo S (l 3) (l 0) [] (cnt true right.1)
   let U := setTwo T (l 4) (l 1) [] (cnt true right.2.1)
   let V := setTwo U (l 5) (l 2) [] (cnt true right.2.2)
   update V (l 3) (cnt true (right.1 + stride))
 
-/-- For the next right base, append the new left base and the fixed layer stride. -/
+/- For the next right base, append the new left base and the fixed layer stride. -/
 noncomputable def advanceRightBase (l : Fin 8 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 3) (l 7)) (fun _ => copy (l 6) (l 3) (l 7))
 
-/-- The base computation preserves both inputs and restores its copy scratch. -/
+/- The base computation preserves both inputs and restores its copy scratch. -/
 theorem advanceRightBase_run (l : Fin 8 ↪ K) (S : Store K) (base stride : ℕ)
     (h₀ : S (l 0) = cnt true base) (h₃ : S (l 3) = []) (h₆ : S (l 6) = cnt true stride)
     (h₇ : S (l 7) = []) :
@@ -64,13 +64,13 @@ theorem advanceRightBase_run (l : Fin 8 ↪ K) (S : Store K) (base stride : ℕ)
   simp only [T, update_idem, Nat.add_comm stride base] at hb
   exact (bind_some (q := fun _ => copy (l 6) (l 3) (l 7)) ha hb).mono (by omega)
 
-/-- Overwrite the previous left address, then initialize the next right base. -/
+/- Overwrite the previous left address, then initialize the next right base. -/
 noncomputable def rotateGap (l : Fin 8 ↪ K) : Program K Unit :=
   bind (moveReplace (l 3) (l 0)) fun _ =>
     bind (moveReplace (l 4) (l 1)) fun _ =>
       bind (moveReplace (l 5) (l 2)) (fun _ => advanceRightBase l)
 
-/-- The actual rotation run has a linear bound in the old and new address lengths. -/
+/- The actual rotation run has a linear bound in the old and new address lengths. -/
 theorem rotateGap_run (l : Fin 8 ↪ K) (S : Store K) (left right : LayerAddress) (stride N : ℕ)
     (hL : left.Bounded N) (hR : right.Bounded N) (hs : stride ≤ N)
     (h : ∀ i : Fin 6, S (l (Fin.castLE (by decide) i)) = gapAddressesWord left right i)

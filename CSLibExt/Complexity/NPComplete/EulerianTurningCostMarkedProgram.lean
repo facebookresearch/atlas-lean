@@ -32,18 +32,18 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The tables passed to graph generation, obtained from the exactly initialized formula store. -/
+/- The tables passed to graph generation, obtained from the exactly initialized formula store. -/
 def graphInputStore (l : Fin 17 ↪ K) (φ : CNF) : Store K :=
   setTwo (update (fun _ => []) (l 15) (bitEncode (prepareFormula φ)))
     (l 11) (l 12) (bitEncode (formulaNameList (prepareFormula φ)))
       (bitEncode (occurringVars (prepareFormula φ)))
 
-/-- Dispatch to graph generation only on the marked branch. -/
+/- Dispatch to graph generation only on the marked branch. -/
 noncomputable def fromMarked (l : Fin 17 ↪ K) (graph : Program K Unit) : Program K Unit :=
   bind (pop (l 0)) fun tag =>
     if tag = some true then bind (prepareWithNames l) (fun _ => graph) else pure ()
 
-/-- Run the marker dispatch and preparation on an actual width-emitter output. `B` is the
+/- Run the marker dispatch and preparation on an actual width-emitter output. `B` is the
 remaining bound for the graph generation itself, not a hypothesis about the initial machine. -/
 theorem fromMarked_run (l : Fin 17 ↪ K) (out : K) (graph : Program K Unit)
     (g : CNF → List Bool) (B : ℕ → ℕ)

@@ -29,18 +29,18 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The outgoing label's slot in the six-element input layout. -/
+/- The outgoing label's slot in the six-element input layout. -/
 def outgoingField (i : Fin 3) : Fin 6 := ⟨2 * i.val + 1, by have := i.isLt; omega⟩
 
-/-- The next corner's incoming label's slot in the six-element input layout. -/
+/- The next corner's incoming label's slot in the six-element input layout. -/
 def nextIncomingField (i : Fin 3) : Fin 6 :=
   ⟨2 * ((i.val + 1) % 3), by have := Nat.mod_lt (i.val + 1) (by decide : 0 < 3); omega⟩
 
-/-- The fixed print order of a single triangle's edges. -/
+/- The fixed print order of a single triangle's edges. -/
 def clauseEdgeRows (zs : Fin 6 → ℕ) : List (ℕ × ℕ) :=
   (List.finRange 3).map fun i => (zs (outgoingField i), zs (nextIncomingField i))
 
-/-- Map a single row's two inputs to its prescribed corners, sharing the print workspace. -/
+/- Map a single row's two inputs to its prescribed corners, sharing the print workspace. -/
 def clauseEdgeRowIndices (i : Fin 3) : Fin 7 ↪ Fin 11 where
   toFun j := match j.val with
     | 0 => (outgoingField i).castLE (by decide)
@@ -48,13 +48,13 @@ def clauseEdgeRowIndices (i : Fin 3) : Fin 7 ↪ Fin 11 where
     | _ => ⟨j.val + 4, by have := j.isLt; omega⟩
   inj' := by fin_cases i <;> decide
 
-/-- The machine prints the three rows in their canonical order, without touching the labels. -/
+/- The machine prints the three rows in their canonical order, without touching the labels. -/
 noncomputable def emitClauseRows (l : Fin 11 ↪ K) : Program K Unit :=
   bind (emitEdgeRow ((clauseEdgeRowIndices 0).trans l)) fun _ =>
     bind (emitEdgeRow ((clauseEdgeRowIndices 1).trans l)) fun _ =>
       emitEdgeRow ((clauseEdgeRowIndices 2).trans l)
 
-/-- The exact three-row bound and store contract for generated unary endpoint labels. -/
+/- The exact three-row bound and store contract for generated unary endpoint labels. -/
 theorem emitClauseRows_run (l : Fin 11 ↪ K) (S : Store K) (zs : Fin 6 → ℕ) (N : ℕ)
     (hN : ∀ i, zs i ≤ N) (hz : ∀ i, S (l (i.castLE (by decide))) = cnt true (zs i))
     (he : ∀ i : Fin 11, 6 ≤ i.val → i.val < 10 → S (l i) = []) :

@@ -31,7 +31,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Map the ring fields at 5–7 and output labels at 21–22. -/
+/- Map the ring fields at 5–7 and output labels at 21–22. -/
 def occurrencePairIndices : Fin 9 ↪ Fin 24 where
   toFun i := match i.val with
     | 0 => 7
@@ -40,7 +40,7 @@ def occurrencePairIndices : Fin 9 ↪ Fin 24 where
     | _ => ⟨i.val + 14, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- The selected name is at 1 and the earlier-name table is at 4. -/
+/- The selected name is at 1 and the earlier-name table is at 4. -/
 def recordNameIndices : Fin 5 ↪ Fin 24 where
   toFun i := match i.val with
     | 0 => 1
@@ -48,7 +48,7 @@ def recordNameIndices : Fin 5 ↪ Fin 24 where
     | _ => ⟨i.val + 15, by have := i.isLt; omega⟩
   inj' := by decide
 
-/-- Send the two labels as a forward frame sequence into the consumed literal stack. -/
+/- Send the two labels as a forward frame sequence into the consumed literal stack. -/
 def occurrencePairOutputIndices : Fin 4 ↪ Fin 24 where
   toFun i := match i.val with
     | 0 => 21
@@ -57,20 +57,20 @@ def occurrencePairOutputIndices : Fin 4 ↪ Fin 24 where
     | _ => 0
   inj' := by decide
 
-/-- The temporary name and three generated ring fields. -/
+/- The temporary name and three generated ring fields. -/
 def occurrenceFieldRegisters (l : Fin 24 ↪ K) : List K := [l 1, l 5, l 6, l 7]
 
-/-- Serialize the two endpoint counts in their input/output half-edge order. -/
+/- Serialize the two endpoint counts in their input/output half-edge order. -/
 def terminalPairWord (a b : ℕ) : List Bool := delimit (cnt true a) ++ delimit (cnt true b)
 
-/-- Write both labels, record the name, and clear the four temporary metadata registers. -/
+/- Write both labels, record the name, and clear the four temporary metadata registers. -/
 noncomputable def finishOccurrence (l : Fin 24 ↪ K) (positive : Bool) : Program K Unit :=
   bind (clauseLabelPair (occurrencePairIndices.trans l) positive) fun _ =>
     bind (prependFramedCopy (recordNameIndices.trans l)) fun _ =>
       bind (transferFramedPair (occurrencePairOutputIndices.trans l)) fun _ =>
         clearWords (occurrenceFieldRegisters l)
 
-/-- The exact occurrence output given the loaded metadata. Every arithmetic counter and
+/- The exact occurrence output given the loaded metadata. Every arithmetic counter and
 framing move is included in the bound. -/
 theorem finishOccurrence_run (l : Fin 24 ↪ K) (S : Store K) (base size rank : ℕ)
     (positive : Bool) (h₀ : S (l 0) = []) (hm : S (l 5) = cnt true size)

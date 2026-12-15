@@ -16,7 +16,7 @@ namespace CSLibExtTest.EulerianTurningCostNumberedGraph
 
 open MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- Two parallel edges, with only their shared turn at vertex zero assigned cost one. -/
+/- Two parallel edges, with only their shared turn at vertex zero assigned cost one. -/
 def parallel : NumberedGraph 2 2 where
   endpoint _ := (0, 1)
   loopless _ := by decide

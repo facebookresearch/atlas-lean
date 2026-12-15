@@ -30,10 +30,10 @@ open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open Cslib.CookLevin Cslib.Logic.LegacyPL Cslib.Complexity.SatVerifier Computability
 open PolynomialEncoding.StackProgram.Code PolynomialEncoding.StackProgram.Code.Partial
 
-/-- Quote a payload bit by preceding it with the continuation marker. -/
+/- Quote a payload bit by preceding it with the continuation marker. -/
 def quoteBits (xs : List Bool) : List Bool := xs.flatMap (fun b => [true, b])
 
-/-- Fixed fragments of the canonical framed formula word. -/
+/- Fixed fragments of the canonical framed formula word. -/
 def tokenWord : Sym → List Bool
   | .bit b => quoteBits (quoteBits [true, b])
   | .lit b => quoteBits (quoteBits [false, b] ++ [false])
@@ -73,7 +73,7 @@ private theorem clauseBody_word (c : CNFClause) :
       quoteBits (delimit (bitEncode l) ++ bitEncode c)
     rw [List.flatMap_append, litToks_word, ih, quoteBits_append]
 
-/-- The fixed token fragments concatenate to exactly the canonical framed formula. -/
+/- The fixed token fragments concatenate to exactly the canonical framed formula. -/
 theorem toks_word (φ : CNF) : (toks φ).flatMap tokenWord = bitEncode φ := by
   induction φ with
   | nil => rfl
@@ -84,13 +84,13 @@ theorem toks_word (φ : CNF) : (toks φ).flatMap tokenWord = bitEncode φ := by
     rw [Emit3.delimit_eq]
     rfl
 
-/-- Each token contributes no more than twelve bits. -/
+/- Each token contributes no more than twelve bits. -/
 theorem tokenWord_length_le (s : Sym) : (tokenWord s).length ≤ 12 := by
   cases s with
   | bit x | lit x | val x => cases x <;> decide
   | cl | dead => decide
 
-/-- The framed formula has at most twelve bits per input token. -/
+/- The framed formula has at most twelve bits per input token. -/
 theorem framed_length_le (φ : CNF) : (bitEncode φ).length ≤ 12 * (toks φ).length := by
   rw [← toks_word]
   generalize toks φ = ts
@@ -101,34 +101,34 @@ theorem framed_length_le (φ : CNF) : (bitEncode φ).length ≤ 12 * (toks φ).l
     have h := tokenWord_length_le s
     omega
 
-/-- Stack `false` contains symbols; stack `true` contains the emitted bits. -/
+/- Stack `false` contains symbols; stack `true` contains the emitted bits. -/
 @[reducible] def Alphabet : Bool → Type
   | false => Sym
   | true => Bool
 
-/-- The contents of the symbol and word stacks. -/
+/- The contents of the symbol and word stacks. -/
 def store (ts : List Sym) (bits : List Bool) : Stores Alphabet
   | false => ts
   | true => bits
 
-/-- The finite list of all atomic SAT stack symbols. -/
+/- The finite list of all atomic SAT stack symbols. -/
 def symbols : List Sym :=
   [.bit false, .bit true, .lit false, .lit true, .cl, .val false, .val true, .dead]
 
-/-- The dispatch alphabet includes every SAT symbol. -/
+/- The dispatch alphabet includes every SAT symbol. -/
 theorem mem_symbols (s : Sym) : s ∈ symbols := by
   cases s with
   | bit x | lit x | val x => cases x <;> decide
   | cl | dead => decide
 
-/-- Pop a recognized symbol, emit its frame fragment, and choose the next label by symbol. -/
+/- Pop a recognized symbol, emit its frame fragment, and choose the next label by symbol. -/
 def dispatchTo {L : Type} (next : Sym → L) (stop : L) (alphabet : List Sym) :
     TM2.Stmt Alphabet L Bool :=
   alphabet.foldr (fun s elseDo => .peek false (fun _ o => decide (o = some s)) <|
     .branch id (.pop false (fun _ _ => false) (emitR true (tokenWord s) (next s))) elseDo)
     (.goto fun _ => stop)
 
-/-- The finite token dispatch consumes exactly the matched symbol. -/
+/- The finite token dispatch consumes exactly the matched symbol. -/
 theorem dispatchTo_cons {L : Type} (next : Sym → L) (stop : L) {alphabet : List Sym} {s : Sym}
     (hs : s ∈ alphabet) (ts : List Sym) (bits : List Bool) (v : Bool) :
     TM2.stepAux (dispatchTo next stop alphabet) v (store (s :: ts) bits) =
@@ -147,19 +147,19 @@ theorem dispatchTo_cons {L : Type} (next : Sym → L) (stop : L) {alphabet : Lis
     · have h' : s ∈ as := (List.mem_cons.mp hs).resolve_left h
       simpa [dispatchTo, TM2.stepAux, store, h] using ih h' false
 
-/-- On an empty symbol stack the dispatch goes to the stop label without writing bits. -/
+/- On an empty symbol stack the dispatch goes to the stop label without writing bits. -/
 theorem dispatchTo_empty {L : Type} (next : Sym → L) (stop : L) (bits : List Bool) (v : Bool) :
     TM2.stepAux (dispatchTo next stop symbols) v (store [] bits) =
       ⟨some stop, false, store [] bits⟩ := by
   simp [dispatchTo, symbols, TM2.stepAux, store]
 
-/-- A callable program that consumes the token stack and prepends the resulting word. -/
+/- A callable program that consumes the token stack and prepends the resulting word. -/
 def frameTokens : Partial Alphabet Unit where
   Lab := Unit
   start := ()
   prog pc ret _ := dispatchTo (fun _ => pc ()) (ret (some ())) symbols
 
-/-- The program uses one step per token plus one. The result is in forward order when the
+/- The program uses one step per token plus one. The result is in forward order when the
 source stack contains the reverse token sequence. -/
 theorem frameTokens_run (ts : List Sym) (bits : List Bool) :
     Works frameTokens (ts.length + 1) (store ts bits)

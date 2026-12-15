@@ -29,22 +29,22 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The ordered endpoints of one wire in the gap. -/
+/- The ordered endpoints of one wire in the gap. -/
 def gapWireRow (left right : LayerAddress) (w : ℕ) : ℕ × ℕ := (left.label w, right.label w)
 
-/-- The increasing list of wire rows in a gap, with repeats kept. -/
+/- The increasing list of wire rows in a gap, with repeats kept. -/
 def gapWireRows (left right : LayerAddress) (n : ℕ) : List (ℕ × ℕ) :=
   (List.range n).map (gapWireRow left right)
 
-/-- The layouts of the two loaded addresses within the larger loop store. -/
+/- The layouts of the two loaded addresses within the larger loop store. -/
 def gapRowAddress (right : Bool) (l : Fin 19 ↪ K) : Fin 10 ↪ K :=
   (gapEndpointIndices right).trans ((Fin.castLEEmb (by decide : 16 ≤ 19)).trans l)
 
-/-- The current wire count is loaded by copying, then decrementing, the done register. -/
+/- The current wire count is loaded by copying, then decrementing, the done register. -/
 noncomputable def gapLoadWire (l : Fin 19 ↪ K) : Program K Unit :=
   bind (copy (l 17) (l 6) (l 18)) (fun _ => decrementUnary (l 6))
 
-/-- Load a zero-based index without changing either loop register. -/
+/- Load a zero-based index without changing either loop register. -/
 theorem gapLoadWire_run (l : Fin 19 ↪ K) (S : Store K) (w : ℕ)
     (hd : S (l 17) = cnt true (w + 1)) (he : S (l 6) = []) (hs : S (l 18) = []) :
     Works (gapLoadWire l) (2 * w + 6) S (some ((), update S (l 6) (cnt true w))) := by
@@ -58,12 +58,12 @@ theorem gapLoadWire_run (l : Fin 19 ↪ K) (S : Store K) (w : ℕ)
     simpa only [T, Nat.add_sub_cancel, update_idem] using h
   exact (bind_some (q := fun _ => decrementUnary (l 6)) hc h').mono (by omega)
 
-/-- Emit the current wire and reclaim its zero-based count. -/
+/- Emit the current wire and reclaim its zero-based count. -/
 noncomputable def emitGapWireAtDone (l : Fin 19 ↪ K) : Program K Unit :=
   bind (gapLoadWire l) fun _ =>
     bind (emitGapWire ((Fin.castLEEmb (by decide : 16 ≤ 19)).trans l)) (fun _ => clear (l 6))
 
-/-- The body for the increasing wire loop changes only its row accumulator. -/
+/- The body for the increasing wire loop changes only its row accumulator. -/
 theorem emitGapWireAtDone_run (l : Fin 19 ↪ K) (S : Store K) (left right : LayerAddress)
     (w N : ℕ) (hL : left.Bounded N) (hR : right.Bounded N) (hw : w ≤ N)
     (hl : left.Loaded (gapRowAddress false l) S) (hr : right.Loaded (gapRowAddress true l) S)
@@ -106,11 +106,11 @@ theorem emitGapWireAtDone_run (l : Fin 19 ↪ K) (S : Store K) (left right : Lay
     hLoad (bind_some (q := fun _ => clear (l 6)) hRow hClear)
   exact h.mono (by omega)
 
-/-- Iterate over all wire indices with a read-only left and right address. -/
+/- Iterate over all wire indices with a read-only left and right address. -/
 noncomputable def emitGapWireRows (l : Fin 19 ↪ K) : Program K Unit :=
   forUnary (l 16) (l 17) (emitGapWireAtDone l)
 
-/-- The whole gap traversal prints the edge rows in exact wire order. -/
+/- The whole gap traversal prints the edge rows in exact wire order. -/
 theorem emitGapWireRows_run (l : Fin 19 ↪ K) (S : Store K) (left right : LayerAddress)
     (n N : ℕ) (hL : left.Bounded N) (hR : right.Bounded N) (hn : n ≤ N)
     (hl : left.Loaded (gapRowAddress false l) S) (hr : right.Loaded (gapRowAddress true l) S)

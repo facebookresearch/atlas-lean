@@ -27,22 +27,22 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Use the first four positions and preserve the injection into the larger stack layout. -/
+/- Use the first four positions and preserve the injection into the larger stack layout. -/
 def unaryFieldLayout (l : Fin 5 ↪ K) : Fin 4 ↪ K :=
   ⟨fun i => l ⟨i.val, by have := i.isLt; omega⟩, fun _ _ h =>
     Fin.ext (congrArg (fun j : Fin 5 => j.val) (l.injective h))⟩
 
-/-- The word for one natural field; a product's left field carries a delimiter. -/
+/- The word for one natural field; a product's left field carries a delimiter. -/
 def unaryFieldWord (framed : Bool) (n : ℕ) : List Bool :=
   if framed then delimit (encodeNat n) else encodeNat n
 
-/-- Convert the generated count in slot 0 and append it to the reverse row in slot 4.
+/- Convert the generated count in slot 0 and append it to the reverse row in slot 4.
 Slots 1, 2 and 3 are zero-initialized work stacks. -/
 noncomputable def writeUnaryField (l : Fin 5 ↪ K) (framed : Bool) : Program K Unit :=
   bind (unaryToBinary (unaryFieldLayout l)) fun _ =>
     if framed then frame (l 2) (l 4) else move (l 2) (l 4)
 
-/-- The exact generated field is the only change. The bound is for generated unary data,
+/- The exact generated field is the only change. The bound is for generated unary data,
 not for the potentially large numerical values of the original input names. -/
 theorem writeUnaryField_run (l : Fin 5 ↪ K) (framed : Bool) (S : Store K) (n : ℕ)
     (h₀ : S (l 0) = cnt true n) (h₁ : S (l 1) = [])

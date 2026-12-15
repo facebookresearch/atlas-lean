@@ -29,7 +29,7 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- One loop iteration: read a frame, call the payload routine, and move its result to the
+/- One loop iteration: read a frame, call the payload routine, and move its result to the
 reverse accumulator. Slots 0, 1, 2, and 3 are the input, payload, scratch, and accumulator. -/
 noncomputable def mapFrameStep (l : Fin 4 ↪ K) (body : Program K Unit) : Program K Bool :=
   bind (empty (l 0)) fun done =>
@@ -37,12 +37,18 @@ noncomputable def mapFrameStep (l : Fin 4 ↪ K) (body : Program K Unit) : Progr
       bind (splitFrame (l 0) (l 1) (l 2)) fun _ =>
         bind body fun _ => bind (move (l 1) (l 3)) (fun _ => pure true)
 
-/-- Scan all frames and accumulate the successive output fragments in reverse. -/
+/-- **Map the payloads of a framed stack word.**
+Scan all frames and accumulate the successive output fragments in reverse.
+
+Source: introduced here. -/
 noncomputable def mapFrames (l : Fin 4 ↪ K) (body : Program K Unit) : Program K Unit :=
   iterate (mapFrameStep l body)
 
-/-- A proof over actual TM2 runs: a scan does one call per row, plus one final empty check.
-The postcondition names the exact reverse concatenation of all generated fragments. -/
+/-- **Bounded framed-word mapping implements the payload map.**
+A proof over actual TM2 runs: a scan does one call per row, plus one final empty check.
+The postcondition names the exact reverse concatenation of all generated fragments.
+
+Source: derived here. -/
 theorem mapFrames_run (l : Fin 4 ↪ K) (body : Program K Unit) (g : List Bool → List Bool)
     (safe : Store K → Prop)
     (hsafe : ∀ S T, (∀ k, k ∉ Set.range l → T k = S k) → safe S → safe T)

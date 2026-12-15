@@ -34,7 +34,7 @@ private theorem nameReg_injective (l : Fin 6 ↪ K) : Function.Injective (nameLo
   have he := congrArg (fun i : Fin 6 => i.val) (l.injective h)
   exact Fin.ext (Nat.add_left_cancel he)
 
-/-- Filling absent names only touches the name registers. -/
+/- Filling absent names only touches the name registers. -/
 theorem fillNamesResult_frame (l : Fin 6 ↪ K) (signs : Fin 3 → Option Bool)
     (is : List (Fin 3)) (S : Store K) {k : K} (hk : ∀ i, k ≠ nameLocation l i) :
     fillNamesResult l signs is S k = S k := by
@@ -46,7 +46,7 @@ theorem fillNamesResult_frame (l : Fin 6 ↪ K) (signs : Fin 3 → Option Bool)
     · rfl
     · exact update_of_ne (hk i) _ _
 
-/-- In a duplicate-free scan, a requested absent slot gets one copy of the shifted default. -/
+/- In a duplicate-free scan, a requested absent slot gets one copy of the shifted default. -/
 theorem fillNamesResult_at (l : Fin 6 ↪ K) (signs : Fin 3 → Option Bool)
     (is : List (Fin 3)) (S : Store K) (hnd : is.Nodup) (j : Fin 3) :
     fillNamesResult l signs is S (nameLocation l j) =
@@ -63,7 +63,7 @@ theorem fillNamesResult_at (l : Fin 6 ↪ K) (signs : Fin 3 → Option Bool)
     · have hne : nameLocation l j ≠ nameLocation l i := fun h => he (nameReg_injective l h)
       cases hi : signs i <;> simp [he, hne]
 
-/-- The clause scan and finite fill provide the canonical bit word for every named slot,
+/- The clause scan and finite fill provide the canonical bit word for every named slot,
 including the shifted default in the unused positions. -/
 theorem loadedName (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     (hw : cs.length ≤ 3) (hfresh : ∀ i, S (nameLocation l i) = []) (i : Fin 3) :
@@ -78,7 +78,7 @@ theorem loadedName (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : Store K)
     simp [hv, hfresh i]
   · simp
 
-/-- The length used to bound all comparisons is the input clause's length plus three. -/
+/- The length used to bound all comparisons is the input clause's length plus three. -/
 theorem loadedName_length_le (cs : List (ℕ × Bool)) (i : Fin 3) :
     (encodeNat (clauseNames cs i + 3)).length ≤ (bitEncode cs).length + 3 :=
   (reserveName_length_le (clauseNames cs i)).trans

@@ -29,23 +29,23 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The complete flattened input word with six frames per prepared triangle. -/
+/- The complete flattened input word with six frames per prepared triangle. -/
 def clauseBlocksWord (blocks : List (Fin 6 → ℕ)) : List Bool :=
   (blocks.flatMap clauseInputPayloads).flatMap delimit
 
-/-- The clause edges in clause order, then corner order. -/
+/- The clause edges in clause order, then corner order. -/
 def clauseBlocksRows (blocks : List (Fin 6 → ℕ)) : List (ℕ × ℕ) := blocks.flatMap clauseEdgeRows
 
-/-- One successful pass reads six unary label fields, or stops on an empty stream. -/
+/- One successful pass reads six unary label fields, or stops on an empty stream. -/
 noncomputable def emitClauseBlocksStep (l : Fin 13 ↪ K) : Program K Bool :=
   bind (empty (l 0)) fun done =>
     if done then pure false else bind (emitClauseBlock l) (fun _ => pure true)
 
-/-- The complete clause-edge list emitter. -/
+/- The complete clause-edge list emitter. -/
 noncomputable def emitClauseBlocks (l : Fin 13 ↪ K) : Program K Unit :=
   iterate (emitClauseBlocksStep l)
 
-/-- An actual bounded run produces the canonical clause edge-list word and restores scratch. -/
+/- An actual bounded run produces the canonical clause edge-list word and restores scratch. -/
 theorem emitClauseBlocks_run (l : Fin 13 ↪ K) (S : Store K) (blocks : List (Fin 6 → ℕ))
     (L G : ℕ) (hG : ∀ b ∈ blocks, ∀ j, b j ≤ G) (hx : S (l 0) = clauseBlocksWord blocks)
     (hL : (S (l 0)).length ≤ L) (he : ∀ i : Fin 13, 1 ≤ i.val → i.val < 12 → S (l i) = []) :

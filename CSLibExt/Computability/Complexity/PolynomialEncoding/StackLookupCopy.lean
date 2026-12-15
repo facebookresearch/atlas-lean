@@ -28,17 +28,17 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The first eight registers are the local lookup layout. -/
+/- The first eight registers are the local lookup layout. -/
 def copiedLookupLayout (l : Fin 10 ↪ K) : Fin 8 ↪ K :=
   (Fin.castLEEmb (by decide : 8 ≤ 10)).trans l
 
-/-- Read the table at slot 8 and query at slot 1, returning the unary ordinal at slot 6. -/
+/- Read the table at slot 8 and query at slot 1, returning the unary ordinal at slot 6. -/
 noncomputable def lookupCopiedIndex (l : Fin 10 ↪ K) : Program K Unit :=
   bind (copy (l 8) (l 0) (l 9)) fun _ =>
     bind (lookupProgram (copiedLookupLayout l)) fun _ =>
       bind (clear (l 0)) (fun _ => clear (l 7))
 
-/-- The input table and query are preserved exactly. This same bounded run returns the table
+/- The input table and query are preserved exactly. This same bounded run returns the table
 length in the miss case, so the polynomial contract does not rely on finding a match. -/
 theorem lookupCopiedIndex_run (l : Fin 10 ↪ K) (S : Store K) (rows : List (List Bool))
     (q : List Bool) (N : ℕ) (hTable : S (l 8) = rows.flatMap delimit)

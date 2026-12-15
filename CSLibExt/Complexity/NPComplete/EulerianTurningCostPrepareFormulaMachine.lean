@@ -31,11 +31,11 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- A standalone prepared clause payload is expanded into a canonical encoded clause list. -/
+/- A standalone prepared clause payload is expanded into a canonical encoded clause list. -/
 def preparePayload (w : List Bool) : List Bool :=
   ((bitDecode (α := CNFClause) w).map (fun c => bitEncode (prepareClause c))).getD []
 
-/-- Give the body the payload stack at slot 1 and the eleven work registers after slot 3. -/
+/- Give the body the payload stack at slot 1 and the eleven work registers after slot 3. -/
 def preparePayloadLayout (l : Fin 15 ↪ K) : Fin 12 ↪ K where
   toFun i := if i = 0 then l 1 else l ⟨3 + i.val, by have := i.isLt; omega⟩
   inj' := by
@@ -53,7 +53,7 @@ def preparePayloadLayout (l : Fin 15 ↪ K) : Fin 12 ↪ K where
     · simp only [ha, hb, ite_false] at h
       exact Fin.ext (Nat.add_left_cancel (congrArg (fun i : Fin 15 => i.val) (l.injective h)))
 
-/-- Consume the canonical clause list in stack 0 and emit the prepared clause list in reverse
+/- Consume the canonical clause list in stack 0 and emit the prepared clause list in reverse
 onto stack 3. The bounded clause routine works in place on each payload. -/
 noncomputable def prepareClauseFrames (l : Fin 15 ↪ K) : Program K Unit :=
   mapFrames (shiftedLayout l 0 4 (by decide)) (prepareClauseProgram (preparePayloadLayout l))
@@ -99,7 +99,7 @@ private theorem frame_count_le_length (rows : List (List Bool)) :
     simp only [List.length_cons, List.flatMap_cons, List.length_append, length_delimit]
     omega
 
-/-- Given a canonical framed 3SAT formula, the machine prepares every clause in a polynomial
+/- Given a canonical framed 3SAT formula, the machine prepares every clause in a polynomial
 number of actual `TM2` steps. Here `N` bounds the length of the input frame list, not a variable
 name's numerical value. The result is the exact reversed prepared encoding. -/
 theorem prepareClauseFrames_run (l : Fin 15 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
@@ -191,7 +191,7 @@ theorem prepareClauseFrames_run (l : Fin 15 ↪ K) (S : Store K) (φ : CNF) (N :
   rw [hStore] at hrun
   exact hrun.mono hmul
 
-/-- After prepending the generated nested frames, the output length is still linear in the
+/- After prepending the generated nested frames, the output length is still linear in the
 canonical original formula's length. This counts input frame delimiters, not numeric names. -/
 theorem preparedFormulaWord_length_le (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
     (bitEncode (prepareFormula φ)).length ≤ 1200 * (bitEncode φ).length := by

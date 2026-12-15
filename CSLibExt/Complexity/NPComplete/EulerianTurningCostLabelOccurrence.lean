@@ -31,20 +31,20 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The forward pair for a single literal's two terminal vertices. -/
+/- The forward pair for a single literal's two terminal vertices. -/
 def occurrenceWord (base size rank : ℕ) (p : Bool) : List Bool :=
   terminalPairWord (terminalLabel base size (clauseSlotNumber rank p 0) p)
     (terminalLabel base size (clauseSlotNumber rank p 1) (!p))
 
-/-- The literal at slot 0 is replaced by its endpoint pair, and its name is added at slot 4. -/
+/- The literal at slot 0 is replaced by its endpoint pair, and its name is added at slot 4. -/
 noncomputable def labelOccurrence (l : Fin 24 ↪ K) : Program K Unit :=
   bind (occurrenceFields ((Fin.castLEEmb (by decide : 17 ≤ 24)).trans l)) (finishOccurrence l)
 
-/-- A polynomial bound in the encoded input/name lengths and ring metadata table length. -/
+/- A polynomial bound in the encoded input/name lengths and ring metadata table length. -/
 def labelOccurrenceBound (N M : ℕ) : ℕ :=
   variableRecordBound N M + (N + 1) * (5 * N + 12) + 3 * N + 7 + 200 * (N + M + 1)
 
-/-- The two labels produced by the actual machine and the preceding-name update are exact.
+/- The two labels produced by the actual machine and the preceding-name update are exact.
 Only the literal and encountered-name stacks change. -/
 theorem labelOccurrence_run (l : Fin 24 ↪ K) (S : Store K) (a : ℕ) (sign : Bool)
     (keys before : List (List Bool)) (sizes : List ℕ) (N M : ℕ)

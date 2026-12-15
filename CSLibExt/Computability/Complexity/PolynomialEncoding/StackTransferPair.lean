@@ -26,11 +26,11 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- The fields at 0 and 1 are consumed, and the forward frame sequence is prepended at 3. -/
+/- The fields at 0 and 1 are consumed, and the forward frame sequence is prepended at 3. -/
 noncomputable def transferFramedPair (l : Fin 4 ↪ K) : Program K Unit :=
   bind (frame (l 0) (l 2)) fun _ => bind (frame (l 1) (l 2)) fun _ => move (l 2) (l 3)
 
-/-- The machine writes one frame for each input, in order, and restores the scratch. -/
+/- The machine writes one frame for each input, in order, and restores the scratch. -/
 theorem transferFramedPair_run (l : Fin 4 ↪ K) (S : Store K) (he : S (l 2) = []) :
     Works (transferFramedPair l) (3 * ((S (l 0)).length + (S (l 1)).length) + 5) S
       (some ((), update (setTwo S (l 0) (l 1) [] []) (l 3)

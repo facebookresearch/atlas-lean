@@ -24,16 +24,19 @@ This supplies a routing order for the free-turn replacement of the high-degree a
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
-/-- One block of available two-wire switches, in a fixed order. -/
+/- One block of available two-wire switches, in a fixed order. -/
 def switchBlock (n : ℕ) : List (Fin n × Fin n) :=
   (List.finRange n).flatMap fun i =>
     ((List.finRange n).filter fun j => decide (i ≠ j)).map fun j => (i, j)
 
-/-- The complete switch schedule consists of one block per wire. -/
+/-- **Fixed switch schedule for routing permutations.**
+The complete switch schedule consists of one block per wire.
+
+Source: introduced here. -/
 def switchSchedule (n : ℕ) : List (Fin n × Fin n) :=
   (List.replicate n (switchBlock n)).flatten
 
-/-- The switch schedule has at most a cubic number of layers in the wire count. -/
+/- The switch schedule has at most a cubic number of layers in the wire count. -/
 theorem switchSchedule_length_le (n : ℕ) : (switchSchedule n).length ≤ n ^ 3 := by
   let outgoing (i : Fin n) :=
     ((List.finRange n).filter fun j => decide (i ≠ j)).map fun j => (i, j)
@@ -59,7 +62,7 @@ theorem switchSchedule_length_le (n : ℕ) : (switchSchedule n).length ≤ n ^ 3
     _ ≤ n * (n * n) := Nat.mul_le_mul_left _ hblock
     _ = n ^ 3 := by simp [pow_succ, mul_assoc]
 
-/-- Every scheduled switch acts between two distinct wires. -/
+/- Every scheduled switch acts between two distinct wires. -/
 theorem switchSchedule_ne {n : ℕ} {p : Fin n × Fin n} (hp : p ∈ switchSchedule n) :
     p.1 ≠ p.2 := by
   simp only [switchSchedule, List.mem_flatten] at hp
@@ -118,8 +121,11 @@ private theorem exists_swap_list_le_card_support {α : Type*} [Fintype α] [Deci
           rw [Equiv.Perm.mul_def, Equiv.swap_swap, ← Equiv.Perm.one_def]
         rw [← mul_assoc, hsq, one_mul]
 
-/-- Every permutation of the wire positions is obtained by selecting some of the switches in the
-fixed schedule, taking the product in list order. -/
+/-- **A sublist of the fixed switch schedule realizes any permutation.**
+Every permutation of the wire positions is obtained by selecting some of the switches in the
+fixed schedule, taking the product in list order.
+
+Source: derived here. -/
 theorem exists_swap_sublist_switchSchedule {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ∃ moves : List (Fin n × Fin n), moves.Sublist (switchSchedule n) ∧
       (moves.map fun p => Equiv.swap p.1 p.2).prod = σ := by
@@ -146,8 +152,11 @@ private theorem cycleType_of_fixedPointFree_involutive {n : ℕ} (σ : Equiv.Per
   have hcard : σ.cycleType.card = n / 2 := by omega
   rw [ht, hcard]
 
-/-- For any two complete pairings of the wires there is a selection of switches that sends paired
-inputs to paired outputs. A complete pairing is a fixed-point-free involution. -/
+/-- **The fixed switch schedule routes one pairing to another.**
+For any two complete pairings of the wires there is a selection of switches that sends paired
+inputs to paired outputs. A complete pairing is a fixed-point-free involution.
+
+Source: derived here. -/
 theorem exists_pairing_route_switchSchedule {n : ℕ} (input output : Equiv.Perm (Fin n))
     (hi : Function.Involutive input) (ho : Function.Involutive output)
     (hfi : ∀ i, input i ≠ i) (hfo : ∀ i, output i ≠ i) :

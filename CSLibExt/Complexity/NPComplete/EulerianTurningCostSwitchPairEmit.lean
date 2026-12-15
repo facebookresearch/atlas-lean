@@ -30,14 +30,14 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- A switch record stores the two one-based wire counters in unary. -/
+/- A switch record stores the two one-based wire counters in unary. -/
 def switchPairWord (i j : ℕ) : List Bool :=
   delimit (cnt true (i + 1)) ++ delimit (cnt true (j + 1))
 
-/-- The diagonal contributes no switch. -/
+/- The diagonal contributes no switch. -/
 def switchFragment (i j : ℕ) : List Bool := if i = j then [] else switchPairWord i j
 
-/-- Both count fields share the output accumulator and dedicated frame-copy scratch. -/
+/- Both count fields share the output accumulator and dedicated frame-copy scratch. -/
 def switchFrameIndices (second : Bool) : Fin 4 ↪ Fin 7 where
   toFun i := match i.val with
     | 0 => if second then 1 else 0
@@ -46,13 +46,13 @@ def switchFrameIndices (second : Bool) : Fin 4 ↪ Fin 7 where
     | _ => 5
   inj' := by cases second <;> decide
 
-/-- Compare the one-based counters and print the distinct pair. -/
+/- Compare the one-based counters and print the distinct pair. -/
 noncomputable def emitSwitchPair (l : Fin 7 ↪ K) : Program K Unit :=
   bind (equalWord (l 0) (l 1) (l 2) (l 3)) fun same =>
     if same then pure () else bind (frameReverseCopy ((switchFrameIndices false).trans l))
       (fun _ => frameReverseCopy ((switchFrameIndices true).trans l))
 
-/-- The exact distinct-pair fragment is produced by a bounded actual run, preserving both
+/- The exact distinct-pair fragment is produced by a bounded actual run, preserving both
 read-only counters and restoring every work register. -/
 theorem emitSwitchPair_run (l : Fin 7 ↪ K) (S : Store K) (i j : ℕ)
     (h₀ : S (l 0) = cnt true (i + 1)) (h₁ : S (l 1) = cnt true (j + 1))

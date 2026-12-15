@@ -28,7 +28,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Subtract the size in slot 1 from the temporary count in slot 2, using slot 4 to loop. -/
+/- Subtract the size in slot 1 from the temporary count in slot 2, using slot 4 to loop. -/
 def slotSubtractIndices : Fin 3 ↪ Fin 5 where
   toFun i := match i.val with
     | 0 => 1
@@ -36,7 +36,7 @@ def slotSubtractIndices : Fin 3 ↪ Fin 5 where
     | _ => 2
   inj' := by decide
 
-/-- Fold the raw slot at 0 relative to size at 1, placing the ring-local index at 2. -/
+/- Fold the raw slot at 0 relative to size at 1, placing the ring-local index at 2. -/
 noncomputable def foldTerminalSlot (l : Fin 5 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 2) (l 3)) fun _ =>
     bind (pushWord (l 2) [true]) fun _ =>
@@ -44,7 +44,7 @@ noncomputable def foldTerminalSlot (l : Fin 5 ↪ K) : Program K Unit :=
         bind (empty (l 2)) fun low =>
           if low then copy (l 0) (l 2) (l 3) else decrementUnary (l 2)
 
-/-- The verified unary fold, with the read-only counts unchanged and the scratch restored. -/
+/- The verified unary fold, with the read-only counts unchanged and the scratch restored. -/
 theorem foldTerminalSlot_run (l : Fin 5 ↪ K) (S : Store K) (s m : ℕ)
     (h₀ : S (l 0) = cnt true s) (h₁ : S (l 1) = cnt true m)
     (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) (h₄ : S (l 4) = []) :

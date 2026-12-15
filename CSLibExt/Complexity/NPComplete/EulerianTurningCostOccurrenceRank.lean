@@ -28,7 +28,7 @@ open Cslib.Complexity.PolynomialEncoding.StackWords
 
 open Cslib.Complexity.PolynomialEncoding.OrderedEnumeration
 
-/-- Count the preceding corners of the same variable without any other reordering. -/
+/- Count the preceding corners of the same variable without any other reordering. -/
 theorem TriangleFormula.occurrenceIndex_eq_prefix {n : ℕ} (φ : TriangleFormula n) (q : φ.Corner) :
     (φ.occurrenceIndex q).val =
       ((φ.corners.take (φ.corners.idxOf q)).filter
@@ -37,7 +37,7 @@ theorem TriangleFormula.occurrenceIndex_eq_prefix {n : ℕ} (φ : TriangleFormul
   exact idxOf_filter_eq_prefix φ.corners
     (fun u => decide ((φ.literalAt u).1 = (φ.literalAt q).1)) q hq (by simp)
 
-/-- Counting the raw name in the prefix gives the ordinal of this literal within its variable's
+/- Counting the raw name in the prefix gives the ordinal of this literal within its variable's
 ring, even when other names have large numerical values. -/
 theorem preparedOccurrenceIndex_eq_raw_prefix (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)
     (q : (prepareTriangles φ hw).Corner) (a : ℕ) (ha : a ∈ occurringVars (prepareFormula φ))

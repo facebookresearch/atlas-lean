@@ -31,7 +31,7 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- An orientation used only to print the two endpoints of each undirected edge. -/
+/- An orientation used only to print the two endpoints of each undirected edge. -/
 def orderedEnds : φ.ReductionEdge → φ.ReductionVertex × φ.ReductionVertex
   | .inl ⟨v, .inl (i, _)⟩ => (.inl ⟨v, .inl i⟩, .inl ⟨v, .inl (junctionRingNext i)⟩)
   | .inl ⟨v, .inr (i, b)⟩ => (.inl ⟨v, .inl i⟩, .inl ⟨v, .inr (i, b)⟩)
@@ -42,17 +42,17 @@ def orderedEnds : φ.ReductionEdge → φ.ReductionVertex × φ.ReductionVertex
   | .inr (.inr (.inr (.inr i))) =>
     (.inr (.inr (.inr (φ.capFirst i))), .inr (.inr (.inr (φ.capSecond i))))
 
-/-- Forgetting the print orientation gives the original endpoints of the edge. -/
+/- Forgetting the print orientation gives the original endpoints of the edge. -/
 theorem orderedEnds_eq (e : φ.ReductionEdge) :
     φ.reductionGraph.ends e = s((φ.orderedEnds e).1, (φ.orderedEnds e).2) := by
   rcases e with ⟨_, (⟨_, _⟩ | ⟨_, _⟩)⟩ | (_ | (_ | (_ | _))) <;> rfl
 
-/-- The two printed endpoints are distinct since the reduction graph is loopless. -/
+/- The two printed endpoints are distinct since the reduction graph is loopless. -/
 theorem orderedEnds_ne (e : φ.ReductionEdge) : (φ.orderedEnds e).1 ≠ (φ.orderedEnds e).2 := by
   intro h
   exact φ.reductionGraph.loopless e _ ((φ.orderedEnds_eq e).trans (by rw [h]))
 
-/-- Every turn cost of the construction is zero or one. -/
+/- Every turn cost of the construction is zero or one. -/
 theorem reductionCosts_zero_or_one (x : φ.ReductionVertex) (p : Sym2 φ.ReductionEdge) :
     φ.reductionCosts x p = 0 ∨ φ.reductionCosts x p = 1 := by
   rcases x with ⟨v, (i | t)⟩ | w
@@ -76,14 +76,14 @@ theorem reductionCosts_zero_or_one (x : φ.ReductionVertex) (p : Sym2 φ.Reducti
   · exact Or.inl rfl
   · exact Or.inl rfl
 
-/-- Compare numbered vertices without using classical choice. -/
+/- Compare numbered vertices without using classical choice. -/
 instance reductionVertexDecidableEq : DecidableEq φ.ReductionVertex := by
   letI : DecidableEq φ.VariableVertex :=
     @Sigma.instDecidableEqSigma φ.UsedVariable _ inferInstance (fun v =>
       inferInstanceAs (DecidableEq (JunctionRingVertex (φ.ringSize v))))
   exact inferInstanceAs (DecidableEq (φ.VariableVertex ⊕ φ.apexNetwork.Vertex))
 
-/-- Compare numbered edge identities, including the index within each parallel group. -/
+/- Compare numbered edge identities, including the index within each parallel group. -/
 instance reductionEdgeDecidableEq : DecidableEq φ.ReductionEdge := by
   letI : DecidableEq φ.VariableEdge :=
     @Sigma.instDecidableEqSigma φ.UsedVariable _ inferInstance (fun v =>
@@ -91,7 +91,7 @@ instance reductionEdgeDecidableEq : DecidableEq φ.ReductionEdge := by
   exact inferInstanceAs (DecidableEq (φ.VariableEdge ⊕ (φ.Corner ⊕ (φ.apexNetwork.Edge ⊕
     (Fin φ.apexPorts.length ⊕ Fin (φ.apexPorts.length / 2))))))
 
-/-- Test whether the pair is a possible turn: it has two distinct edges incident at `v`. -/
+/- Test whether the pair is a possible turn: it has two distinct edges incident at `v`. -/
 def relevantTurn (v : φ.ReductionVertex) (e f : φ.ReductionEdge) : Prop :=
   e ≠ f ∧ (v = (φ.orderedEnds e).1 ∨ v = (φ.orderedEnds e).2) ∧
     (v = (φ.orderedEnds f).1 ∨ v = (φ.orderedEnds f).2)
@@ -101,14 +101,14 @@ instance decidableRelevantTurn (v : φ.ReductionVertex) (e f : φ.ReductionEdge)
   unfold relevantTurn
   infer_instance
 
-/-- The executable relevance test is exactly the distinct-incidence condition. -/
+/- The executable relevance test is exactly the distinct-incidence condition. -/
 theorem relevantTurn_iff (v : φ.ReductionVertex) (e f : φ.ReductionEdge) :
     φ.relevantTurn v e f ↔ e ≠ f ∧ φ.reductionGraph.Inc v e ∧ φ.reductionGraph.Inc v f := by
   rw [φ.reductionGraph.inc_iff, φ.reductionGraph.inc_iff, φ.orderedEnds_eq, φ.orderedEnds_eq,
     Sym2.mem_iff, Sym2.mem_iff]
   rfl
 
-/-- Give cost zero to every pair that cannot be used as a turn. -/
+/- Give cost zero to every pair that cannot be used as a turn. -/
 def sparseReductionCosts : TurningCosts φ.ReductionVertex φ.ReductionEdge := fun v =>
   Sym2.lift ⟨fun e f => if φ.relevantTurn v e f then φ.reductionCosts v s(e, f) else 0,
     by
@@ -122,12 +122,12 @@ def sparseReductionCosts : TurningCosts φ.ReductionVertex φ.ReductionEdge := f
       · rw [ite_eq_left he, ite_eq_left (Eq.mp h he), Sym2.eq_swap]
       · rw [ite_eq_right he, ite_eq_right (fun hf => he (Eq.mpr h hf))]⟩
 
-/-- The canonical presentation of the sparse cost on an unordered pair. -/
+/- The canonical presentation of the sparse cost on an unordered pair. -/
 theorem sparseReductionCosts_mk (v : φ.ReductionVertex) (e f : φ.ReductionEdge) :
     φ.sparseReductionCosts v s(e, f) =
       if φ.relevantTurn v e f then φ.reductionCosts v s(e, f) else 0 := rfl
 
-/-- The sparse and original costs agree on every pair used by the circuit. -/
+/- The sparse and original costs agree on every pair used by the circuit. -/
 theorem sparseReductionCosts_eq_of_turn {u : φ.ReductionVertex}
     {p : φ.reductionGraph.IndexedWalk u u} (hp : p.IsEulerian) (v : φ.ReductionVertex)
     (s : Sym2 φ.ReductionEdge) (h : s ∈ p.transitionSystem v) :
@@ -135,7 +135,7 @@ theorem sparseReductionCosts_eq_of_turn {u : φ.ReductionVertex}
   obtain ⟨a, b, rfl, hne, ha, hb⟩ := (isTransitionSystem_transitionSystem hp v).1 s h
   rw [φ.sparseReductionCosts_mk, ite_eq_left ((φ.relevantTurn_iff v a b).mpr ⟨hne, ha, hb⟩)]
 
-/-- Ignoring the costs of unused pairs preserves the zero-cost circuit test. -/
+/- Ignoring the costs of unused pairs preserves the zero-cost circuit test. -/
 theorem sparseReductionCosts_zero_iff {u : φ.ReductionVertex}
     {p : φ.reductionGraph.IndexedWalk u u} (hp : p.IsEulerian) :
     p.turningCost φ.sparseReductionCosts = 0 ↔ p.turningCost φ.reductionCosts = 0 := by
@@ -146,7 +146,7 @@ theorem sparseReductionCosts_zero_iff {u : φ.ReductionVertex}
   · rw [φ.sparseReductionCosts_eq_of_turn hp v s hs]
     exact hz v s hs
 
-/-- The sparse turn costs still take only the values zero and one. -/
+/- The sparse turn costs still take only the values zero and one. -/
 theorem sparseReductionCosts_zero_or_one (v : φ.ReductionVertex) (p : Sym2 φ.ReductionEdge) :
     φ.sparseReductionCosts v p = 0 ∨ φ.sparseReductionCosts v p = 1 := by
   obtain ⟨⟨a, b⟩, hp⟩ := Sym2.mk_surjective p
@@ -157,14 +157,14 @@ theorem sparseReductionCosts_zero_or_one (v : φ.ReductionVertex) (p : Sym2 φ.R
   · exact φ.reductionCosts_zero_or_one v s(a, b)
   · exact Or.inl rfl
 
-/-- A variable junction with an ordered pair of its numbered local ports. -/
+/- A variable junction with an ordered pair of its numbered local ports. -/
 abbrev LocalTurnCandidate := (Σ v : φ.UsedVariable, Fin (φ.ringSize v)) × Fin 8 × Fin 8
 
-/-- List only the fixed-size port pairs at actual variable junctions. -/
+/- List only the fixed-size port pairs at actual variable junctions. -/
 def localTurnCandidates : OrderedEnumeration φ.LocalTurnCandidate :=
   (φ.usedVariableEnumeration.sigma (fun v => fin (φ.ringSize v))).prod ((fin 8).prod (fin 8))
 
-/-- Translate one local candidate to its global vertex and edge numbers. -/
+/- Translate one local candidate to its global vertex and edge numbers. -/
 def numberedTurnCandidate (p : φ.LocalTurnCandidate) :
     Fin φ.reductionVertices.entries.length × Fin φ.reductionEdges.entries.length ×
       Fin φ.reductionEdges.entries.length :=
@@ -172,7 +172,7 @@ def numberedTurnCandidate (p : φ.LocalTurnCandidate) :
     φ.reductionEdges.numbering (φ.ringEdge p.1.1 (junctionRingPortEdge p.1.2 p.2.1)),
     φ.reductionEdges.numbering (φ.ringEdge p.1.1 (junctionRingPortEdge p.1.2 p.2.2)))
 
-/-- Candidates are listed in junction-then-port order, with no duplicate global triples. -/
+/- Candidates are listed in junction-then-port order, with no duplicate global triples. -/
 def reductionTurnCandidates : List (Fin φ.reductionVertices.entries.length ×
     Fin φ.reductionEdges.entries.length × Fin φ.reductionEdges.entries.length) :=
   φ.localTurnCandidates.entries.map φ.numberedTurnCandidate
@@ -197,7 +197,7 @@ theorem reductionTurnCandidates_nodup : φ.reductionTurnCandidates.Nodup := by
   exact Prod.ext rfl (Prod.ext (hleft (φ.ringEdge_injective v he₁))
     (hleft (φ.ringEdge_injective v he₂)))
 
-/-- Every triple of cost one is among these local candidates; all other vertices are free. -/
+/- Every triple of cost one is among these local candidates; all other vertices are free. -/
 theorem mem_reductionTurnCandidates_of_cost_one
     (v : Fin φ.reductionVertices.entries.length) (a b : Fin φ.reductionEdges.entries.length)
     (h : φ.sparseReductionCosts (φ.reductionVertices.numbering.symm v)
@@ -232,7 +232,7 @@ theorem mem_reductionTurnCandidates_of_cost_one
   rw [← hx, hpe, hqf]
   simp only [x, e, f, Equiv.apply_symm_apply]
 
-/-- Construct the ordered numbered graph used by the bitstring encoder. -/
+/- Construct the ordered numbered graph used by the bitstring encoder. -/
 def numberedReduction :
     NumberedGraph φ.reductionVertices.entries.length φ.reductionEdges.entries.length where
   endpoint k :=
@@ -253,7 +253,7 @@ def numberedReduction :
     obtain rfl := Option.some.inj he
     exact φ.mem_reductionTurnCandidates_of_cost_one v e f h
 
-/-- The numbered graph is a relabeling of the original graph, with both edge and vertex
+/- The numbered graph is a relabeling of the original graph, with both edge and vertex
 identities numbered by their enumerations. -/
 def numberedReduction_relabeling : Relabeling φ.reductionGraph φ.numberedReduction.graph where
   vertex := φ.reductionVertices.numbering
@@ -266,7 +266,7 @@ def numberedReduction_relabeling : Relabeling φ.reductionGraph φ.numberedReduc
         (φ.orderedEnds (φ.reductionEdges.numbering.symm (φ.reductionEdges.numbering e))).2) = _
     rw [Equiv.symm_apply_apply]
 
-/-- The relabeling preserves the sparse costs, which agree with the original costs on turns. -/
+/- The relabeling preserves the sparse costs, which agree with the original costs on turns. -/
 theorem numberedReduction_relabeling_costs (v : φ.ReductionVertex) (p : Sym2 φ.ReductionEdge) :
     φ.numberedReduction.weight (φ.numberedReduction_relabeling.vertex v)
       (Sym2.map φ.numberedReduction_relabeling.edge p) = φ.sparseReductionCosts v p := by
@@ -275,10 +275,10 @@ theorem numberedReduction_relabeling_costs (v : φ.ReductionVertex) (p : Sym2 φ
   subst p
   simp only [numberedReduction, numberedReduction_relabeling, Sym2.map_mk, Equiv.symm_apply_apply]
 
-/-- The zero-budget turning-cost instance for a prepared triangle formula. -/
+/- The zero-budget turning-cost instance for a prepared triangle formula. -/
 def reductionData : TurningCostInstance := φ.numberedReduction.instanceData
 
-/-- On a nonempty prepared formula, the exact canonical target encoding accepts precisely if
+/- On a nonempty prepared formula, the exact canonical target encoding accepts precisely if
 that formula is satisfiable. -/
 theorem reductionData_accepts_iff (hne : 0 < φ.length) :
     zeroOneEulerianTurningCostMaxDegreeEightDec (bitEncode φ.reductionData) = true ↔

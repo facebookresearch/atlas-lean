@@ -27,13 +27,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph Cslib.Complexity.Karp
 open MetaMathlibExt.BitstringEncoding ClausePreparation
 
-/-- The known yes-instance for a prepared formula with no clauses. -/
+/- The known yes-instance for a prepared formula with no clauses. -/
 def emptyFormulaData : TurningCostInstance := (1, [], [], 0, 1)
 
 theorem emptyFormulaData_valid : emptyFormulaData.WellFormed := by
   simp [emptyFormulaData, TurningCostInstance.WellFormed, TurningCostInstance.EdgesValid]
 
-/-- A single vertex and no edges is connected and its empty circuit has zero cost. -/
+/- A single vertex and no edges is connected and its empty circuit has zero cost. -/
 theorem emptyFormulaData_accepts :
     zeroOneEulerianTurningCostMaxDegreeEightDec (bitEncode emptyFormulaData) = true := by
   classical
@@ -59,19 +59,29 @@ theorem emptyFormulaData_accepts :
   · exact ⟨List.nodup_nil, fun e => Fin.elim0 e⟩
   · exact zero_le
 
-/-- The empty bitstring is not an encoding of a turning-cost tuple. -/
+/- The empty bitstring is not an encoding of a turning-cost tuple. -/
 theorem turningCostDec_rejects_empty : zeroOneEulerianTurningCostMaxDegreeEightDec [] = false := by
   rfl
 
-/-- The functional specification of the bitstring transformation from canonical 3SAT. -/
+/-- **Canonical degree-eight turning-cost transformation.**
+The functional specification of the bitstring transformation from canonical 3SAT.
+
+Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
+and the complexity of Eulerian circuits with turning costs*
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
 def sat3TurningCostBits (x : List Bool) : List Bool :=
   match prepareTriangleBits x with
   | none => []
   | some ⟨_, φ⟩ =>
     if φ.isEmpty then bitEncode emptyFormulaData else bitEncode φ.reductionData
 
-/-- The canonical 3SAT predicate and the target predicate agree after this transformation, for
-all bitstrings, including failed decodes and clauses wider than three literals. -/
+/-- **The graph transformation preserves 3SAT acceptance.**
+The canonical 3SAT predicate and the target predicate agree after this transformation, for
+all bitstrings, including failed decodes and clauses wider than three literals.
+
+Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
+and the complexity of Eulerian circuits with turning costs*
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
 theorem sat3TurningCostBits_accepts_iff (x : List Bool) :
     zeroOneEulerianTurningCostMaxDegreeEightDec (sat3TurningCostBits x) = true ↔
       sat3Dec x = true := by

@@ -27,10 +27,10 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The name of the register for one input literal in the full layout. -/
+/- The name of the register for one input literal in the full layout. -/
 def clauseRegister (l : Fin 12 ↪ K) (i : Fin 3) : K := l ⟨3 + i.val, by have := i.isLt; omega⟩
 
-/-- The full-layout invariant after parsing and filling the names. -/
+/- The full-layout invariant after parsing and filling the names. -/
 structure ClauseLoaded (l : Fin 12 ↪ K) (cs : List (ℕ × Bool)) (S U : Store K) : Prop where
   /-- Each slot holds its shifted canonical name. -/
   names (i : Fin 3) : U (clauseRegister l i) = encodeNat (clauseNames cs i + 3)
@@ -41,7 +41,7 @@ structure ClauseLoaded (l : Fin 12 ↪ K) (cs : List (ℕ × Bool)) (S U : Store
   /-- No stack outside this layout has been modified. -/
   unmodified (k : K) : k ∉ Set.range l → U k = S k
 
-/-- The reading and filling code supplies the original clause signs and the loaded state in
+/- The reading and filling code supplies the original clause signs and the loaded state in
 bounded actual TM2 time. -/
 theorem readAndFillClause_run (l : Fin 12 ↪ K) (S : Store K) (cs : List (ℕ × Bool))
     (hw : cs.length ≤ 3) (hs : S (l 0) = bitEncode cs)

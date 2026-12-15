@@ -27,12 +27,12 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Append at the head of the framed list: slots 0 and 1 are source and destination. -/
+/- Append at the head of the framed list: slots 0 and 1 are source and destination. -/
 noncomputable def prependFramedCopy (l : Fin 5 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 2) (l 3)) fun _ =>
     bind (frame (l 2) (l 4)) (fun _ => move (l 4) (l 1))
 
-/-- The stored destination is exactly one frame longer, with all scratch restored. The bound
+/- The stored destination is exactly one frame longer, with all scratch restored. The bound
 is linear in the source word size and independent of the old destination size. -/
 theorem prependFramedCopy_run (l : Fin 5 ↪ K) (S : Store K)
     (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) (h₄ : S (l 4) = []) :
@@ -66,11 +66,11 @@ theorem prependFramedCopy_run (l : Fin 5 ↪ K) (S : Store K)
   change 2 * (S (l 0)).length + 2 + ((S (l 0)).length + 1 + (w.length + 1)) ≤ _
   omega
 
-/-- Put a framed copy onto a reverse accumulator without consuming the original word. -/
+/- Put a framed copy onto a reverse accumulator without consuming the original word. -/
 noncomputable def frameReverseCopy (l : Fin 4 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 2) (l 3)) (fun _ => frame (l 2) (l 1))
 
-/-- The reverse frame copy charges reading and framing the complete source word. -/
+/- The reverse frame copy charges reading and framing the complete source word. -/
 theorem frameReverseCopy_run (l : Fin 4 ↪ K) (S : Store K) (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) :
     Works (frameReverseCopy l) (3 * (S (l 0)).length + 3) S
       (some ((), update S (l 1) ((delimit (S (l 0))).reverse ++ S (l 1)))) := by

@@ -27,7 +27,7 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- An abstract clause side has the same clause connector as the corresponding ring end. -/
+/- An abstract clause side has the same clause connector as the corresponding ring end. -/
 theorem clauseEdge_triangleSideEdge (c : Fin φ.length) (s : TriangleSide) :
     φ.clauseEdge (c, triangleSideEdge s) = φ.clauseEdge (φ.cornerConnector (c, s.1) s.2) := by
   rcases s with ⟨j, s⟩
@@ -42,7 +42,7 @@ private theorem reach_map_of_adj_reach {V V' : Type*} {G : SimpleGraph V} {G' : 
   | nil => rfl
   | cons adj _ ih => exact (hmap adj).trans ih
 
-/-- Reachability in a triangle cut at its satisfied corners lifts to the selected-turn graph. -/
+/- Reachability in a triangle cut at its satisfied corners lifts to the selected-turn graph. -/
 theorem clauseContinuation_reaches (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v)) (state : φ.UsedVariable → Bool)
     (hJ : ∀ v k p, φ.selectedJunctionPair state v k p ∈ T (φ.junctionVertex v k))
@@ -62,7 +62,7 @@ theorem clauseContinuation_reaches (T : φ.ReductionVertex → Finset (Sym2 φ.R
   · exact hp
   · exact hp.symm
 
-/-- Every clause edge reaches a spoke along the selected turns when all clauses have an open
+/- Every clause edge reaches a spoke along the selected turns when all clauses have an open
 corner. -/
 theorem clauseEdge_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v)) (state : φ.UsedVariable → Bool)
@@ -87,7 +87,7 @@ theorem clauseEdge_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.Red
     ((φ.endEdge_reachable_of_externalMate T state hJ ha).trans ?_)
   simpa only [he] using φ.apexEnd_reaches_spoke T hT i
 
-/-- Every ring edge reaches a spoke even if the edge initially follows a clause connector. -/
+/- Every ring edge reaches a spoke even if the edge initially follows a clause connector. -/
 theorem ringEdge_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v)) (state : φ.UsedVariable → Bool)
     (hJ : ∀ v k p, φ.selectedJunctionPair state v k p ∈ T (φ.junctionVertex v k))
@@ -99,7 +99,7 @@ theorem ringEdge_reaches_spoke (T : φ.ReductionVertex → Finset (Sym2 φ.Reduc
   · refine ⟨φ.apexWireEquiv.symm a, ha.trans ?_⟩
     simpa only [Equiv.apply_symm_apply] using φ.apexEnd_reaches_spoke T hT (φ.apexWireEquiv.symm a)
 
-/-- If the body pairing connects two input ports, their spokes are connected by selected turns
+/- If the body pairing connects two input ports, their spokes are connected by selected turns
 of the assembled graph. -/
 theorem BodyConnects.spokes_reachable (T : φ.ReductionVertex → Finset (Sym2 φ.ReductionEdge))
     (hT : ∀ v, φ.reductionGraph.IsTransitionSystem v (T v)) {state : φ.UsedVariable → Bool}

@@ -27,7 +27,7 @@ open SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The used-variable enumeration does not repeat variables. -/
+/- The used-variable enumeration does not repeat variables. -/
 theorem usedVariables_nodup : φ.usedVariables.Nodup := by
   unfold usedVariables
   refine List.Nodup.filterMap ?_ (List.nodup_finRange _)
@@ -41,13 +41,13 @@ theorem usedVariables_nodup : φ.usedVariables.Nodup := by
   intro a b v ha hb
   exact (hval a v ha).symm.trans (hval b v hb)
 
-/-- Every apex port occurs in the global enumeration. -/
+/- Every apex port occurs in the global enumeration. -/
 theorem mem_apexPorts (p : φ.ApexPort) : p ∈ φ.apexPorts := by
   rcases p with ⟨v, i⟩
   exact List.mem_flatMap.mpr ⟨v, φ.mem_usedVariables v,
     List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩⟩
 
-/-- No apex port appears twice in the global enumeration. -/
+/- No apex port appears twice in the global enumeration. -/
 theorem apexPorts_nodup : φ.apexPorts.Nodup := by
   unfold apexPorts
   rw [List.nodup_flatMap]
@@ -64,14 +64,14 @@ theorem apexPorts_nodup : φ.apexPorts.Nodup := by
   obtain ⟨j, -, he⟩ := List.mem_map.mp hq
   exact hvw (congrArg Sigma.fst he).symm
 
-/-- A terminal slot keeps its variable and its position in the original cyclic order. -/
+/- A terminal slot keeps its variable and its position in the original cyclic order. -/
 abbrev TerminalSlot := Σ v : φ.UsedVariable, Fin (4 * φ.occurrenceCount v + 2)
 
-/-- Turn a terminal slot into the corresponding open terminal vertex of its variable ring. -/
+/- Turn a terminal slot into the corresponding open terminal vertex of its variable ring. -/
 def terminalVertex (p : φ.TerminalSlot) : φ.VariableVertex :=
   ⟨p.1, .inr (junctionRingPort (φ.ringSize p.1) (p.2.cast (φ.ringSize_slots_eq p.1)))⟩
 
-/-- The terminal vertex remembers its slot uniquely. -/
+/- The terminal vertex remembers its slot uniquely. -/
 theorem terminalVertex_injective : Function.Injective φ.terminalVertex := by
   rintro ⟨u, i⟩ ⟨v, j⟩ h
   have huv : u = v := congrArg Sigma.fst h
@@ -84,14 +84,14 @@ theorem terminalVertex_injective : Function.Injective φ.terminalVertex := by
   subst j
   rfl
 
-/-- A clause terminal identified in the common slot numbering. -/
+/- A clause terminal identified in the common slot numbering. -/
 def cornerSlot (q : φ.Corner) (side : Fin 2) : φ.TerminalSlot :=
   ⟨φ.variableOf q, occurrencePort (φ.occurrenceIndex q) (φ.literalAt q).2 side⟩
 
-/-- An apex terminal identified in the same slot numbering. -/
+/- An apex terminal identified in the same slot numbering. -/
 def apexSlot (p : φ.ApexPort) : φ.TerminalSlot := ⟨p.1, (φ.apexSlots p.1).get p.2⟩
 
-/-- Different apex ports have different terminal vertices. -/
+/- Different apex ports have different terminal vertices. -/
 theorem apexTerminal_injective : Function.Injective φ.apexTerminal := by
   rintro ⟨u, i⟩ ⟨v, j⟩ h
   have hs : φ.apexSlot ⟨u, i⟩ = φ.apexSlot ⟨v, j⟩ := φ.terminalVertex_injective h
@@ -103,7 +103,7 @@ theorem apexTerminal_injective : Function.Injective φ.apexTerminal := by
   subst j
   rfl
 
-/-- The corner-slot map distinguishes every pair of a clause corner and side. -/
+/- The corner-slot map distinguishes every pair of a clause corner and side. -/
 theorem cornerSlot_injective :
     Function.Injective (fun p : φ.Corner × Fin 2 => φ.cornerSlot p.1 p.2) := by
   rintro ⟨q, i⟩ ⟨s, j⟩ hs
@@ -128,12 +128,12 @@ theorem cornerSlot_injective :
   have hside := congrArg (fun p : Fin (φ.occurrenceCount (φ.variableOf q)) × Fin 2 => p.2) hp
   exact Prod.ext rfl hside
 
-/-- Different clause half-edges have different terminal vertices. -/
+/- Different clause half-edges have different terminal vertices. -/
 theorem cornerPort_injective :
     Function.Injective (fun p : φ.Corner × Fin 2 => φ.cornerPort p.1 p.2) :=
   fun _ _ h => φ.cornerSlot_injective (φ.terminalVertex_injective h)
 
-/-- A clause slot is listed as occupied at the corresponding variable. -/
+/- A clause slot is listed as occupied at the corresponding variable. -/
 theorem cornerSlot_mem_clauseSlots (q : φ.Corner) (side : Fin 2) :
     (φ.cornerSlot q side).2 ∈ φ.clauseSlots (φ.variableOf q) := by
   unfold clauseSlots
@@ -142,7 +142,7 @@ theorem cornerSlot_mem_clauseSlots (q : φ.Corner) (side : Fin 2) :
     exact ⟨List.mem_finRange _, List.mem_finRange _⟩
   · simp [cornerSlot, occurrenceSign, φ.get_occurrenceIndex q]
 
-/-- An apex terminal and a clause terminal are never the same vertex. -/
+/- An apex terminal and a clause terminal are never the same vertex. -/
 theorem apexTerminal_ne_cornerPort (p : φ.ApexPort) (q : φ.Corner) (side : Fin 2) :
     φ.apexTerminal p ≠ φ.cornerPort q side := by
   intro h
@@ -155,7 +155,7 @@ theorem apexTerminal_ne_cornerPort (p : φ.ApexPort) (q : φ.Corner) (side : Fin
     exact h₁
   exact hnot hm
 
-/-- Equality of terminal slots is equality of the variable and of the slot's numeric position. -/
+/- Equality of terminal slots is equality of the variable and of the slot's numeric position. -/
 theorem terminalSlot_eq_of_values {p q : φ.TerminalSlot}
     (hv : p.1 = q.1) (hi : p.2.val = q.2.val) : p = q := by
   rcases p with ⟨v, i⟩
@@ -166,7 +166,7 @@ theorem terminalSlot_eq_of_values {p q : φ.TerminalSlot}
   subst j
   rfl
 
-/-- Every open terminal of a variable ring is represented in the original slot numbering. -/
+/- Every open terminal of a variable ring is represented in the original slot numbering. -/
 theorem exists_terminalSlot (v : φ.UsedVariable) (endpt : Fin (φ.ringSize v) × Bool) :
     ∃ p : φ.TerminalSlot, φ.terminalVertex p = ⟨v, .inr endpt⟩ := by
   obtain ⟨i, hi⟩ := (junctionRingPort_bijective
@@ -180,7 +180,7 @@ theorem exists_terminalSlot (v : φ.UsedVariable) (endpt : Fin (φ.ringSize v) �
   exact congrArg (fun x : Fin (φ.ringSize v) × Bool =>
     (⟨v, Sum.inr x⟩ : φ.VariableVertex)) hi
 
-/-- Every open variable terminal is used either by a clause edge or by an apex spoke. -/
+/- Every open variable terminal is used either by a clause edge or by an apex spoke. -/
 theorem terminalVertex_clause_or_apex (p : φ.TerminalSlot) :
     (∃ q side, φ.cornerPort q side = φ.terminalVertex p) ∨
       (∃ a, φ.apexTerminal a = φ.terminalVertex p) := by

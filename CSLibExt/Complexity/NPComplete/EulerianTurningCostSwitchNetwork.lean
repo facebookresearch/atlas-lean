@@ -26,7 +26,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph
 
-/-- A schedule for a network on `n` wires, with a distinct pair at every switch. -/
+/- A schedule for a network on `n` wires, with a distinct pair at every switch. -/
 structure SwitchNetwork (n : ℕ) where
   /-- The list of layers, in input-to-output order. -/
   schedule : List (Fin n × Fin n)
@@ -37,25 +37,25 @@ namespace SwitchNetwork
 
 variable {n : ℕ} (S : SwitchNetwork n)
 
-/-- The fixed schedule that is sufficient to route every permutation of `n` wires. -/
+/- The fixed schedule that is sufficient to route every permutation of `n` wires. -/
 def universal (n : ℕ) : SwitchNetwork n where
   schedule := switchSchedule n
   distinct _ h := switchSchedule_ne h
 
-/-- One vertex in a layer: the second switched position is represented by the first position. -/
+/- One vertex in a layer: the second switched position is represented by the first position. -/
 abbrev LayerVertex := {p : Fin S.schedule.length × Fin n // p.2 ≠ (S.schedule.get p.1).2}
 
-/-- The vertices are input endpoints, layer vertices, and output endpoints. -/
+/- The vertices are input endpoints, layer vertices, and output endpoints. -/
 abbrev Vertex := Fin n ⊕ (S.LayerVertex ⊕ Fin n)
 
-/-- An edge is a wire position in one of the gaps between consecutive layers or endpoints. -/
+/- An edge is a wire position in one of the gaps between consecutive layers or endpoints. -/
 abbrev Edge := Fin (S.schedule.length + 1) × Fin n
 
-/-- The representative of a wire at a layer, merging the two switched wires. -/
+/- The representative of a wire at a layer, merging the two switched wires. -/
 def representative (k : Fin S.schedule.length) (w : Fin n) : Fin n :=
   if w = (S.schedule.get k).2 then (S.schedule.get k).1 else w
 
-/-- The representative is always a retained vertex in that layer. -/
+/- The representative is always a retained vertex in that layer. -/
 theorem representative_ne_second (k : Fin S.schedule.length) (w : Fin n) :
     S.representative k w ≠ (S.schedule.get k).2 := by
   unfold representative
@@ -63,22 +63,22 @@ theorem representative_ne_second (k : Fin S.schedule.length) (w : Fin n) :
   · exact S.distinct _ (List.get_mem S.schedule k)
   · assumption
 
-/-- The layer vertex at a specified wire. The switched wires give the same vertex. -/
+/- The layer vertex at a specified wire. The switched wires give the same vertex. -/
 def layer (k : Fin S.schedule.length) (w : Fin n) : S.Vertex :=
   .inr (.inl ⟨(k, S.representative k w), S.representative_ne_second k w⟩)
 
-/-- Number the boundary and interior levels consecutively starting at the inputs. -/
+/- Number the boundary and interior levels consecutively starting at the inputs. -/
 def level : S.Vertex → ℕ
   | .inl _ => 0
   | .inr (.inl v) => v.val.1.val + 1
   | .inr (.inr _) => S.schedule.length + 1
 
-/-- The endpoint of a wire segment toward the inputs. -/
+/- The endpoint of a wire segment toward the inputs. -/
 def inputEnd (e : S.Edge) : S.Vertex :=
   if h : e.1.val = 0 then .inl e.2
   else S.layer ⟨e.1.val - 1, by have := e.1.isLt; omega⟩ e.2
 
-/-- The endpoint of a wire segment toward the outputs. -/
+/- The endpoint of a wire segment toward the outputs. -/
 def outputEnd (e : S.Edge) : S.Vertex :=
   if h : e.1.val < S.schedule.length then S.layer ⟨e.1.val, h⟩ e.2
   else .inr (.inr e.2)
@@ -101,7 +101,7 @@ theorem level_outputEnd (e : S.Edge) : S.level (S.outputEnd e) = e.1.val + 1 := 
     change S.schedule.length + 1 = e.1.val + 1
     omega
 
-/-- The two endpoint levels differ by one, so there are no loops. -/
+/- The two endpoint levels differ by one, so there are no loops. -/
 def graph : EdgeIndexedMultigraph S.Vertex S.Edge where
   ends e := s(S.inputEnd e, S.outputEnd e)
   loopless e v h := by
@@ -111,12 +111,12 @@ def graph : EdgeIndexedMultigraph S.Vertex S.Edge where
     rw [S.level_inputEnd, S.level_outputEnd] at hlevel
     omega
 
-/-- A layer vertex is determined by its layer index and the representative wire. -/
+/- A layer vertex is determined by its layer index and the representative wire. -/
 theorem layer_eq_iff {k l : Fin S.schedule.length} {i j : Fin n} :
     S.layer k i = S.layer l j ↔ k = l ∧ S.representative k i = S.representative l j := by
   simp [layer]
 
-/-- The representative can only identify the two switched wires. -/
+/- The representative can only identify the two switched wires. -/
 theorem representative_eq_iff (k : Fin S.schedule.length) (i j : Fin n)
     (hj : j ≠ (S.schedule.get k).2) : S.representative k i = j ↔
       i = j ∨ (i = (S.schedule.get k).2 ∧ (S.schedule.get k).1 = j) := by
@@ -131,7 +131,7 @@ theorem representative_eq_iff (k : Fin S.schedule.length) (i j : Fin n)
   · rw [ite_eq_right hi]
     simp only [hi, false_and, or_false]
 
-/-- A segment in the gap after a layer has its input endpoint at that layer. -/
+/- A segment in the gap after a layer has its input endpoint at that layer. -/
 theorem inputEnd_eq_layer_of_gap (e : S.Edge) (k : Fin S.schedule.length)
     (h : e.1.val = k.val + 1) : S.inputEnd e = S.layer k e.2 := by
   unfold inputEnd
@@ -142,7 +142,7 @@ theorem inputEnd_eq_layer_of_gap (e : S.Edge) (k : Fin S.schedule.length)
     change e.1.val - 1 = k.val
     omega
 
-/-- A segment in the gap before a layer has its output endpoint at that layer. -/
+/- A segment in the gap before a layer has its output endpoint at that layer. -/
 theorem outputEnd_eq_layer_of_gap (e : S.Edge) (k : Fin S.schedule.length)
     (h : e.1.val = k.val) : S.outputEnd e = S.layer k e.2 := by
   have hi := k.isLt
@@ -152,7 +152,7 @@ theorem outputEnd_eq_layer_of_gap (e : S.Edge) (k : Fin S.schedule.length)
     exact Fin.ext h
   · omega
 
-/-- A wire segment is incident to a layer vertex exactly when it is in one of the two adjacent
+/- A wire segment is incident to a layer vertex exactly when it is in one of the two adjacent
 gaps and its wire is represented by that vertex at the layer. -/
 theorem graph_inc_layer_iff (k : Fin S.schedule.length) (w : Fin n) (e : S.Edge) :
     S.graph.Inc (S.layer k w) e ↔
@@ -181,7 +181,7 @@ theorem graph_inc_layer_iff (k : Fin S.schedule.length) (w : Fin n) (e : S.Edge)
       rw [S.inputEnd_eq_layer_of_gap e k hg, S.layer_eq_iff]
       exact ⟨rfl, hrep.symm⟩
 
-/-- A layer vertex has degree four when it represents the switch and degree two otherwise. -/
+/- A layer vertex has degree four when it represents the switch and degree two otherwise. -/
 theorem graph_degree_layer (k : Fin S.schedule.length) (w : Fin n) :
     S.graph.degree (S.layer k w) =
       if S.representative k w = (S.schedule.get k).1 then 4 else 2 := by
@@ -216,7 +216,7 @@ theorem graph_degree_layer (k : Fin S.schedule.length) (w : Fin n) :
       Set.ncard_pair (S.representative_ne_second k w), ite_eq_left hs]
   · rw [show wires = {j} from ite_eq_right hs, Set.ncard_singleton, ite_eq_right hs]
 
-/-- The segment at the input of a wire is the only one incident to that input. -/
+/- The segment at the input of a wire is the only one incident to that input. -/
 theorem graph_inc_input_iff (w : Fin n) (e : S.Edge) :
     S.graph.Inc (.inl w) e ↔ e.1.val = 0 ∧ e.2 = w := by
   change Sum.inl w ∈ s(S.inputEnd e, S.outputEnd e) ↔ _
@@ -241,7 +241,7 @@ theorem graph_inc_input_iff (w : Fin n) (e : S.Edge) :
   · rintro ⟨he, rfl⟩
     exact Or.inl (hzero he).symm
 
-/-- The last segment of a wire is the only one incident to its output. -/
+/- The last segment of a wire is the only one incident to its output. -/
 theorem graph_inc_output_iff (w : Fin n) (e : S.Edge) :
     S.graph.Inc (.inr (.inr w)) e ↔ e.1.val = S.schedule.length ∧ e.2 = w := by
   change Sum.inr (Sum.inr w) ∈ s(S.inputEnd e, S.outputEnd e) ↔ _
@@ -268,7 +268,7 @@ theorem graph_inc_output_iff (w : Fin n) (e : S.Edge) :
   · rintro ⟨he, rfl⟩
     exact Or.inr (hlast he).symm
 
-/-- Each unattached input endpoint has degree one. -/
+/- Each unattached input endpoint has degree one. -/
 theorem graph_degree_input (w : Fin n) : S.graph.degree (.inl w) = 1 := by
   rw [EdgeIndexedMultigraph.degree_eq_ncard_inc]
   have h : {e | S.graph.Inc (.inl w) e} = {(0, w)} := by
@@ -278,7 +278,7 @@ theorem graph_degree_input (w : Fin n) : S.graph.degree (.inl w) = 1 := by
     rw [show i = 0 ↔ i.val = 0 from Fin.ext_iff]
   rw [h, Set.ncard_singleton]
 
-/-- Each unattached output endpoint has degree one. -/
+/- Each unattached output endpoint has degree one. -/
 theorem graph_degree_output (w : Fin n) : S.graph.degree (.inr (.inr w)) = 1 := by
   rw [EdgeIndexedMultigraph.degree_eq_ncard_inc]
   have h : {e | S.graph.Inc (.inr (.inr w)) e} = {(Fin.last S.schedule.length, w)} := by

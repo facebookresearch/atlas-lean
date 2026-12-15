@@ -30,11 +30,11 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Put the raw name of each of the three literals in its own stack. -/
+/- Put the raw name of each of the three literals in its own stack. -/
 def nameLocation (l : Fin 6 ↪ K) (i : Fin 3) : K :=
   l ⟨3 + i.val, by have := i.isLt; omega⟩
 
-/-- The slot number for a literal reader, taking the name from one of the last three stacks. -/
+/- The slot number for a literal reader, taking the name from one of the last three stacks. -/
 def literalIndexValue (i : Fin 3) (j : Fin 4) : Fin 6 :=
   match j.val with
   | 0 => 0
@@ -42,22 +42,22 @@ def literalIndexValue (i : Fin 3) (j : Fin 4) : Fin 6 :=
   | 2 => ⟨3 + i.val, by have := i.isLt; omega⟩
   | _ => 2
 
-/-- The four positions of the reader's layout are distinct. -/
+/- The four positions of the reader's layout are distinct. -/
 def literalIndex (i : Fin 3) : Fin 4 ↪ Fin 6 :=
   ⟨literalIndexValue i, by
     have hi : ∀ (i : Fin 3) (a b : Fin 4),
         literalIndexValue i a = literalIndexValue i b → a = b := by decide
     exact hi i⟩
 
-/-- Use stacks 0–2 for the clause and scratch, and one of the three name stacks for the result. -/
+/- Use stacks 0–2 for the clause and scratch, and one of the three name stacks for the result. -/
 def literalLayout (l : Fin 6 ↪ K) (i : Fin 3) : Fin 4 ↪ K := (literalIndex i).trans l
 
-/-- Read one literal into its name slot and shift above the reserved auxiliary names. -/
+/- Read one literal into its name slot and shift above the reserved auxiliary names. -/
 noncomputable def readShifted (l : Fin 6 ↪ K) (i : Fin 3) : Program K Bool :=
   bind (readLiteral (literalLayout l i)) fun b =>
     bind (reserveName (nameLocation l i) (l 2)) fun _ => pure b
 
-/-- One read-and-shift operation uses only the named slots and preserves the encoded clause
+/- One read-and-shift operation uses only the named slots and preserves the encoded clause
 suffix. Its time depends on input word length, not the numerical variable label. -/
 theorem readShifted_run (l : Fin 6 ↪ K) (i : Fin 3) (S : Store K) (n : ℕ) (sign : Bool)
     (tail : List (ℕ × Bool)) (h₀ : S (l 0) = bitEncode ((n, sign) :: tail))
@@ -106,7 +106,7 @@ theorem readShifted_run (l : Fin 6 ↪ K) (i : Fin 3) (S : Store K) (n : ℕ) (s
     rw [update_of_ne hne]
     exact hu k hk
 
-/-- Read the listed name slots, returning their signs in finite control. If the remaining
+/- Read the listed name slots, returning their signs in finite control. If the remaining
 clause is empty, leave the other signs alone and return immediately. -/
 noncomputable def readSlots (l : Fin 6 ↪ K) : List (Fin 3) →
     (Fin 3 → Option Bool) → Program K (Fin 3 → Option Bool)
@@ -115,7 +115,7 @@ noncomputable def readSlots (l : Fin 6 ↪ K) : List (Fin 3) →
     if stop then pure signs else bind (readShifted l i) fun sign =>
       readSlots l is (update signs i (some sign))
 
-/-- Read a canonical clause of at most three literals into the three reserved name slots. -/
+/- Read a canonical clause of at most three literals into the three reserved name slots. -/
 noncomputable def readShortClause (l : Fin 6 ↪ K) : Program K (Fin 3 → Option Bool) :=
   readSlots l (List.finRange 3) (fun _ => none)
 

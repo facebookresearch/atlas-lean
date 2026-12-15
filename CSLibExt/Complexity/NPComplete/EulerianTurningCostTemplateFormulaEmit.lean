@@ -29,22 +29,22 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Use the first seven slots of the formula layout for its literal printer. -/
+/- Use the first seven slots of the formula layout for its literal printer. -/
 def rowLayout (l : Fin 9 ↪ K) : Fin 7 ↪ K :=
   ⟨fun i => l ⟨i.val, by have := i.isLt; omega⟩, fun _ _ h =>
     Fin.ext (congrArg (fun x : Fin 9 => x.val) (l.injective h))⟩
 
-/-- Emit a raw clause, then add its outer frame to the reversed formula word. -/
+/- Emit a raw clause, then add its outer frame to the reversed formula word. -/
 noncomputable def emitTemplateClause (l : Fin 9 ↪ K) (row : List (ℕ × Bool)) : Program K Unit :=
   bind (emitTemplateRow (rowLayout l) row) fun _ =>
     bind (move (l 6) (l 7)) fun _ => frame (l 7) (l 8)
 
-/-- Emit each of the finite template's clauses into the reversed formula accumulator. -/
+/- Emit each of the finite template's clauses into the reversed formula accumulator. -/
 noncomputable def emitTemplateFormula (l : Fin 9 ↪ K) : List (List (ℕ × Bool)) → Program K Unit
   | [] => pure ()
   | row :: rows => bind (emitTemplateClause l row) (fun _ => emitTemplateFormula l rows)
 
-/-- All name registers are present and the scratch region can be reused for another clause. -/
+/- All name registers are present and the scratch region can be reused for another clause. -/
 def TemplateReady (l : Fin 9 ↪ K) (names : Fin 3 → ℕ) (B : ℕ) (S : Store K) : Prop :=
   (∀ i, S (templateNameRegister (rowLayout l) i) = encodeNat (names i + 3)) ∧
   (∀ i, (S (templateNameRegister (rowLayout l) i)).length ≤ B) ∧
@@ -79,7 +79,7 @@ private theorem templateReady_update (l : Fin 9 ↪ K) (names : Fin 3 → ℕ) (
   · rwa [update_of_ne (neq_slot l (by decide))]
   · rwa [update_of_ne (neq_slot l (by decide))]
 
-/-- The exact cost of framing one template row is controlled by its literal count and encoded
+/- The exact cost of framing one template row is controlled by its literal count and encoded
 payload bound. The finished word is prepended to the existing formula accumulator. -/
 theorem emitTemplateClause_run (l : Fin 9 ↪ K) (S : Store K) (B D R : ℕ) (names : Fin 3 → ℕ)
     (row : List (ℕ × Bool)) (hsmall : ∀ lit ∈ row, lit.1 < 6) (hbase : 2 ≤ B)
@@ -147,7 +147,7 @@ theorem emitTemplateClause_run (l : Fin 9 ↪ K) (S : Store K) (B D R : ℕ) (na
   rw [hn₆, hV7, List.length_reverse]
   omega
 
-/-- The actual machine emits the canonical outer frames for every padding row. The theorem's
+/- The actual machine emits the canonical outer frames for every padding row. The theorem's
 input-size parameters bound both the stored binary names and the generated clause words. -/
 theorem emitTemplateFormula_run (l : Fin 9 ↪ K) (S : Store K)
     (B D R : ℕ) (names : Fin 3 → ℕ) (rows : List (List (ℕ × Bool))) (hbase : 2 ≤ B)

@@ -25,12 +25,12 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Complexity.Karp Cslib.CookLevin Cslib.Logic.LegacyPL
 
-/-- The width test used by the canonical 3SAT language implies the hypothesis of triangle
+/- The width test used by the canonical 3SAT language implies the hypothesis of triangle
 preparation. -/
 theorem width_of_is3 {φ : CNF} (h : is3 φ = true) : ∀ c ∈ φ, c.length ≤ 3 :=
   fun c hc => of_decide_eq_true (List.all_eq_true.mp h c hc)
 
-/-- Decode and prepare a canonical 3SAT instance. Wider clauses and undecodable words give
+/- Decode and prepare a canonical 3SAT instance. Wider clauses and undecodable words give
 `none`. -/
 def prepareTriangleBits (x : List Bool) : Option (Σ n, TriangleFormula n) :=
   match decodeCNF x with
@@ -38,7 +38,7 @@ def prepareTriangleBits (x : List Bool) : Option (Σ n, TriangleFormula n) :=
   | some φ =>
     if h : is3 φ = true then some ⟨_, prepareTriangles φ (width_of_is3 h)⟩ else none
 
-/-- The canonical 3SAT decision predicate accepts precisely the bitstrings whose prepared
+/- The canonical 3SAT decision predicate accepts precisely the bitstrings whose prepared
 triangle formula is defined and has a satisfying assignment. -/
 theorem sat3Dec_eq_true_iff_prepareTriangleBits (x : List Bool) : sat3Dec x = true ↔
     ∃ p, prepareTriangleBits x = some p ∧

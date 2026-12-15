@@ -26,7 +26,7 @@ open Function StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Map the count scan onto suffix-copy stacks 4–7, query stack 1 and compare scratch 8–9. -/
+/- Map the count scan onto suffix-copy stacks 4–7, query stack 1 and compare scratch 8–9. -/
 def suffixCountIndices : Fin 7 ↪ Fin 11 where
   toFun i := match i.val with
     | 0 => 4
@@ -38,15 +38,15 @@ def suffixCountIndices : Fin 7 ↪ Fin 11 where
     | _ => 9
   inj' := by decide
 
-/-- The count-subroutine layout in the larger deduplication machine. -/
+/- The count-subroutine layout in the larger deduplication machine. -/
 def suffixCountLayout (l : Fin 11 ↪ K) : Fin 7 ↪ K := suffixCountIndices.trans l
 
-/-- Clear the count, then emit or discard the current payload. -/
+/- Clear the count, then emit or discard the current payload. -/
 noncomputable def finishDedupPayload (l : Fin 11 ↪ K) (keep : Bool) : Program K Bool :=
   bind (clear (l 7)) fun _ =>
     bind (if keep then frame (l 1) (l 3) else clear (l 1)) fun _ => pure true
 
-/-- Pop a frame, count its appearances in the unread suffix, and take the matching branch.
+/- Pop a frame, count its appearances in the unread suffix, and take the matching branch.
 The suffix-copy scratch is slot 10; all count registers have distinct identities. -/
 noncomputable def dedupFrameStep (l : Fin 11 ↪ K) : Program K Bool :=
   bind (empty (l 0)) fun done =>
@@ -56,7 +56,7 @@ noncomputable def dedupFrameStep (l : Fin 11 ↪ K) : Program K Bool :=
           (fun _ => countFramedMatches (suffixCountLayout l))) fun _ =>
             bind (empty (l 7)) (finishDedupPayload l)
 
-/-- The whole scan produces the reverse concatenation of the retained name frames. -/
+/- The whole scan produces the reverse concatenation of the retained name frames. -/
 noncomputable def dedupFrames (l : Fin 11 ↪ K) : Program K Unit := iterate (dedupFrameStep l)
 
 end Cslib.Complexity.PolynomialEncoding.StackWords

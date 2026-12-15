@@ -1339,8 +1339,11 @@ theorem turningCost_eq_sum_transitionSystem [Fintype V] [DecidableEq V] [Decidab
   · intro t ht t' ht' h
     exact Prod.ext ((Finset.mem_filter.mp ht).2.trans (Finset.mem_filter.mp ht').2.symm) h
 
-/-- An Eulerian circuit on finitely many vertices has zero turning cost exactly when each of its
-transition pairs has zero cost, since every summand in the turning cost is nonnegative. -/
+/-- **An Eulerian circuit has zero cost exactly when all its transitions are free.**
+An Eulerian circuit on finitely many vertices has zero turning cost exactly when each of its
+transition pairs has zero cost, since every summand in the turning cost is nonnegative.
+
+Source: derived here. -/
 theorem turningCost_eq_zero_iff_transitionSystem [Finite V] [DecidableEq V] [DecidableEq E]
     (w : TurningCosts V E) {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) :
     p.turningCost w = 0 ↔ ∀ v, ∀ s ∈ p.transitionSystem v, w v s = 0 := by
@@ -1353,7 +1356,8 @@ theorem turningCost_eq_zero_iff_transitionSystem [Finite V] [DecidableEq V] [Dec
   · intro h
     exact Finset.sum_eq_zero fun v _ => Finset.sum_eq_zero (h v)
 
-/-- If an edge label is preserved at every transition of an Eulerian circuit, it is constant on
+/-- **An Eulerian circuit has a constant edge label when every turn preserves it.**
+If an edge label is preserved at every transition of an Eulerian circuit, it is constant on
 all edges. In particular, no proper nonempty subset of edges can be closed under its transitions.
 The label formulation is derived here; the source uses the fact that the Eulerian circuit of the
 replacement graph cannot have more than one component.
@@ -1379,7 +1383,8 @@ theorem edgeLabel_eq_of_transitionSystem [DecidableEq V] [DecidableEq E] {α : T
     simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, hja] using hconst j hj
   exact (hlabel e).trans (hlabel f).symm
 
-/-- If two parallel edges are paired at both ends and another edge exists, their turns would form
+/-- **A closed parallel pair obstructs an Eulerian circuit using other edges.**
+If two parallel edges are paired at both ends and another edge exists, their turns would form
 an isolated two-edge circuit. They cannot both occur as such a pair in an Eulerian circuit.
 This two-edge criterion is derived here; the source rules out a disconnected circuit in its
 argument for the variable replacement.
@@ -1413,9 +1418,12 @@ theorem false_of_closed_parallelPair [DecidableEq V] [DecidableEq E]
   have hlabel := edgeLabel_eq_of_transitionSystem hp (fun a => a = e ∨ a = f) hpreserve e g
   exact (Eq.mp hlabel (Or.inl rfl)).elim hge hgf
 
-/-- A transition system induces an involution on the incident edges by taking each edge to its
+/-- **Each incident edge has a mate in an Eulerian transition system.**
+A transition system induces an involution on the incident edges by taking each edge to its
 unique mate at the vertex. The mate is a different edge and the matched pair belongs to the
-transition system. -/
+transition system.
+
+Source: derived here. -/
 theorem exists_transitionMate {v : V} {T : Finset (Sym2 E)}
     (hT : M.IsTransitionSystem v T) :
     ∃ mate : {e // M.Inc v e} → {e // M.Inc v e}, Function.Involutive mate ∧

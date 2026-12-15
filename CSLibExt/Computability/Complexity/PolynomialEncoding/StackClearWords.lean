@@ -27,20 +27,20 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Clear every stack in a fixed register list. -/
+/- Clear every stack in a fixed register list. -/
 noncomputable def clearWords : List K → Program K Unit
   | [] => pure ()
   | k :: ks => bind (clear k) (fun _ => clearWords ks)
 
-/-- The exact store after clearing the specified registers. -/
+/- The exact store after clearing the specified registers. -/
 def clearWordsStore (rs : List K) (S : Store K) : Store K :=
   fun k => if k ∈ rs then [] else S k
 
-/-- Every clear loop is charged in the length of its input word, plus one exit. -/
+/- Every clear loop is charged in the length of its input word, plus one exit. -/
 def clearWordsBound (rs : List K) (S : Store K) : ℕ :=
   (rs.map fun k => (S k).length + 1).sum + 1
 
-/-- The cleanup's actual bounded run leaves no residue in any work register. -/
+/- The cleanup's actual bounded run leaves no residue in any work register. -/
 theorem clearWords_run (rs : List K) (S : Store K) :
     Works (clearWords rs) (clearWordsBound rs S) S (some ((), clearWordsStore rs S)) := by
   induction rs generalizing S with

@@ -30,7 +30,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Wire name lookup to query 0, names 1 and ordinal 3. -/
+/- Wire name lookup to query 0, names 1 and ordinal 3. -/
 def variableNameIndices : Fin 10 ↪ Fin 13 where
   toFun i := match i.val with
     | 0 => 6
@@ -45,7 +45,7 @@ def variableNameIndices : Fin 10 ↪ Fin 13 where
     | _ => 12
   inj' := by decide
 
-/-- Wire metadata lookup to sizes 2, ordinal 3, generated size 4 and base 5. -/
+/- Wire metadata lookup to sizes 2, ordinal 3, generated size 4 and base 5. -/
 def variableSizeIndices : Fin 9 ↪ Fin 13 where
   toFun i := match i.val with
     | 0 => 6
@@ -59,16 +59,16 @@ def variableSizeIndices : Fin 9 ↪ Fin 13 where
     | _ => 2
   inj' := by decide
 
-/-- Look up both ring fields and clear the dense ordinal when finished. -/
+/- Look up both ring fields and clear the dense ordinal when finished. -/
 noncomputable def lookupVariableRecord (l : Fin 13 ↪ K) : Program K Unit :=
   bind (lookupCopiedIndex (variableNameIndices.trans l)) fun _ =>
     bind (lookupRingRecord (variableSizeIndices.trans l)) (fun _ => clear (l 3))
 
-/-- A bound in the two visible framed table sizes, independent of variable names' values. -/
+/- A bound in the two visible framed table sizes, independent of variable names' values. -/
 def variableRecordBound (N M : ℕ) : ℕ :=
   (N + 1) * (5 * N + 12) + N * (8 * M + 11) + 5 * N + 4 * M + 13
 
-/-- The actual lookup gives the selected variable's ordered ring metadata, and restores every
+/- The actual lookup gives the selected variable's ordered ring metadata, and restores every
 register except its two outputs. -/
 theorem lookupVariableRecord_run (l : Fin 13 ↪ K) (S : Store K) (keys : List (List Bool))
     (sizes : List ℕ) (q : List Bool) (N M : ℕ) (hq : q ∈ keys)

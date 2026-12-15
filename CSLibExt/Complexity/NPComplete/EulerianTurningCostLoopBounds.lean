@@ -40,14 +40,14 @@ private theorem sum_map_le_mul {α : Type*} (l : List α) (f : α → ℕ) (M : 
 private theorem padClause_length_le (ls : CNFClause) : (padClause ls).length ≤ 8 := by
   rcases ls with _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩ <;> simp [padClause]
 
-/-- Each single-clause expansion has at most eight clauses, including the empty-input case. -/
+/- Each single-clause expansion has at most eight clauses, including the empty-input case. -/
 theorem prepareClause_length_le (ls : CNFClause) : (prepareClause ls).length ≤ 8 := by
   unfold prepareClause
   split
   · simp
   · exact padClause_length_le _
 
-/-- Each input clause creates at most eight prepared clauses. -/
+/- Each input clause creates at most eight prepared clauses. -/
 theorem prepareFormula_length_le (ψ : CNF) : (prepareFormula ψ).length ≤ ψ.length * 8 := by
   simpa only [prepareFormula, List.length_flatMap] using
     sum_map_le_mul ψ (fun c => (prepareClause c).length) 8 (fun c _ => prepareClause_length_le c)
@@ -61,7 +61,7 @@ private theorem clauses_length_le_toks (ψ : CNF) :
       List.length_append, Cslib.Complexity.SatVerifier.clauseToks] at ih ⊢
     omega
 
-/-- After successful canonical preparation the number of clauses and the dense variable range
+/- After successful canonical preparation the number of clauses and the dense variable range
 are bounded by the length of the original bitstring, even for exponentially large raw names. -/
 theorem prepareTriangleBits_counts_le (x : List Bool) (p : Σ n, TriangleFormula n)
     (hp : prepareTriangleBits x = some p) : p.2.length ≤ x.length * 8 ∧ p.1 ≤ x.length * 24 := by
@@ -88,7 +88,7 @@ namespace TriangleFormula
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- A variable has at most the total number of literal occurrences as its local count. -/
+/- A variable has at most the total number of literal occurrences as its local count. -/
 theorem occurrenceCount_le (v : φ.UsedVariable) : φ.occurrenceCount v ≤ φ.length * 3 := by
   have h := List.length_filter_le (fun q : φ.Corner => decide ((φ.literalAt q).1 = v.val)) φ.corners
   have hc : φ.corners.length = φ.length * 3 := by
@@ -96,15 +96,15 @@ theorem occurrenceCount_le (v : φ.UsedVariable) : φ.occurrenceCount v ≤ φ.l
     rw [List.length_product, List.length_finRange, List.length_finRange]
   exact h.trans_eq hc
 
-/-- The already compact range bounds the number of rings. -/
+/- The already compact range bounds the number of rings. -/
 theorem usedVariables_length_le : φ.usedVariables.length ≤ n := by
   unfold usedVariables
   exact (List.length_filterMap_le _ _).trans (by rw [List.length_finRange])
 
-/-- The total number of junctions in the variable rings, before or after numbering. -/
+/- The total number of junctions in the variable rings, before or after numbering. -/
 def junctionCount : ℕ := (φ.usedVariables.map φ.ringSize).sum
 
-/-- A bound on the total size of the rings, without referring to a maximum raw name. -/
+/- A bound on the total size of the rings, without referring to a maximum raw name. -/
 theorem junctionCount_le : φ.junctionCount ≤ n * (φ.length * 6 + 1) := by
   apply (sum_map_le_mul φ.usedVariables φ.ringSize (φ.length * 6 + 1) ?_).trans
     (Nat.mul_le_mul_right _ φ.usedVariables_length_le)
@@ -113,7 +113,7 @@ theorem junctionCount_le : φ.junctionCount ≤ n * (φ.length * 6 + 1) := by
   unfold ringSize
   omega
 
-/-- The apex wire count is quadratic at worst in the two compact formula dimensions. -/
+/- The apex wire count is quadratic at worst in the two compact formula dimensions. -/
 theorem apexPorts_length_le : φ.apexPorts.length ≤ n * (φ.length * 6 + 2) := by
   have h := sum_map_le_mul φ.usedVariables (fun v => (φ.apexSlots v).length)
     (φ.length * 6 + 2) (fun v _ => by
@@ -125,11 +125,11 @@ theorem apexPorts_length_le : φ.apexPorts.length ≤ n * (φ.length * 6 + 2) :=
     (Nat.mul_le_mul_right _ φ.usedVariables_length_le)
   simpa only [List.length_map, List.length_finRange] using h
 
-/-- The executable schedule contains polynomially many switch layers in its wire count. -/
+/- The executable schedule contains polynomially many switch layers in its wire count. -/
 theorem apexSchedule_length_le : φ.apexNetwork.schedule.length ≤ φ.apexPorts.length ^ 3 :=
   switchSchedule_length_le _
 
-/-- The candidate table scans a fixed set of 64 ordered port pairs at each actual junction. -/
+/- The candidate table scans a fixed set of 64 ordered port pairs at each actual junction. -/
 theorem reductionTurnCandidates_length :
     φ.reductionTurnCandidates.length = φ.junctionCount * 64 := by
   rw [reductionTurnCandidates, List.length_map]
@@ -140,7 +140,7 @@ theorem reductionTurnCandidates_length :
   rw [List.length_product, List.length_product, List.length_flatMap]
   simp only [List.length_map, List.length_finRange, junctionCount]
 
-/-- Since the table is a filtered map of junction-local candidates, its row count has the same
+/- Since the table is a filtered map of junction-local candidates, its row count has the same
 bound. This is a bound on data size, independent of how the encoder emits the rows. -/
 theorem reductionData_costRows_length_le : φ.reductionData.2.2.1.length ≤ φ.junctionCount * 64 := by
   rw [← φ.reductionTurnCandidates_length]

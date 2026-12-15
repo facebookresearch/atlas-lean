@@ -37,15 +37,15 @@ open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The global name of a clause connector, indexed by its outgoing corner. -/
+/- The global name of a clause connector, indexed by its outgoing corner. -/
 def clauseEdge (q : φ.Corner) : φ.ReductionEdge := .inr (.inl q)
 
-/-- The endpoint pair of the global clause connector. -/
+/- The endpoint pair of the global clause connector. -/
 theorem clauseEdge_ends (q : φ.Corner) :
     φ.reductionGraph.ends (φ.clauseEdge q) =
       s(Sum.inl (φ.cornerPort q 1), Sum.inl (φ.cornerPort (q.1, junctionRingNext q.2) 0)) := rfl
 
-/-- An incident vertex of a ring edge is a vertex of that same ring. -/
+/- An incident vertex of a ring edge is a vertex of that same ring. -/
 theorem ringEdge_inc_iff (v : φ.UsedVariable) (e : JunctionRingEdge (φ.ringSize v))
     (x : φ.ReductionVertex) :
     φ.reductionGraph.Inc x (φ.ringEdge v e) ↔
@@ -64,27 +64,27 @@ theorem ringEdge_inc_iff (v : φ.UsedVariable) (e : JunctionRingEdge (φ.ringSiz
     unfold variableGraph
     rwa [sigmaUnion_inc_mk]
 
-/-- The terminal position in the variable ring corresponding to the indicated side of a corner. -/
+/- The terminal position in the variable ring corresponding to the indicated side of a corner. -/
 def cornerTerminal (q : φ.Corner) (s : Fin 2) : Fin (φ.ringSize (φ.variableOf q)) × Bool :=
   variableTerminal (occurrencePort (φ.occurrenceIndex q) (φ.literalAt q).2 s)
 
-/-- The ring edge at a specified side of a clause corner. -/
+/- The ring edge at a specified side of a clause corner. -/
 def cornerRingEdge (q : φ.Corner) (s : Fin 2) : φ.ReductionEdge :=
   φ.ringEdge (φ.variableOf q) (.inr (φ.cornerTerminal q s))
 
-/-- The ring edge is incident to its corner terminal. -/
+/- The ring edge is incident to its corner terminal. -/
 theorem cornerRingEdge_inc (q : φ.Corner) (s : Fin 2) :
     φ.reductionGraph.Inc (.inl (φ.cornerPort q s)) (φ.cornerRingEdge q s) := by
   apply (φ.ringEdge_inc_iff _ _ _).mpr
   let t := φ.cornerTerminal q s
   exact ⟨.inr t, (junctionRing_inc_terminal_iff _ _ _ _).mpr rfl, rfl⟩
 
-/-- The clause connector at one side of a corner, with the incoming side using the preceding
+/- The clause connector at one side of a corner, with the incoming side using the preceding
 corner's connector. -/
 def cornerConnector (q : φ.Corner) (s : Fin 2) : φ.Corner :=
   if s = 0 then (q.1, junctionRingPrev q.2) else q
 
-/-- The clause connector is incident to the corresponding corner terminal. -/
+/- The clause connector is incident to the corresponding corner terminal. -/
 theorem cornerConnector_inc (q : φ.Corner) (s : Fin 2) :
     φ.reductionGraph.Inc (.inl (φ.cornerPort q s)) (φ.clauseEdge (φ.cornerConnector q s)) := by
   rw [φ.reductionGraph.inc_iff, φ.clauseEdge_ends, Sym2.mem_iff]
@@ -96,7 +96,7 @@ theorem cornerConnector_inc (q : φ.Corner) (s : Fin 2) :
   · left
     rfl
 
-/-- A corner terminal has degree two, so its ring edge and its clause connector form a turn
+/- A corner terminal has degree two, so its ring edge and its clause connector form a turn
 of every Eulerian circuit. -/
 theorem cornerTerminal_turn [DecidableEq φ.ReductionVertex] [DecidableEq φ.ReductionEdge]
     {u : φ.ReductionVertex} {p : φ.reductionGraph.IndexedWalk u u} (hp : p.IsEulerian)
@@ -110,26 +110,26 @@ theorem cornerTerminal_turn [DecidableEq φ.ReductionVertex] [DecidableEq φ.Red
   · exact φ.cornerConnector_inc q s
   · exact Sum.inl_ne_inr
 
-/-- The label of a ring join includes its variable, so different variable rings never share a
+/- The label of a ring join includes its variable, so different variable rings never share a
 join label. -/
 abbrev JoinIndex := Σ v : φ.UsedVariable, Fin (φ.ringSize v)
 
-/-- The join that contains the original ring edge. -/
+/- The join that contains the original ring edge. -/
 def ringJoinIndex (state : φ.UsedVariable → Bool) (e : φ.VariableEdge) : φ.JoinIndex :=
   ⟨e.1, junctionSegment (state e.1) e.2⟩
 
-/-- The join that contains a corner's incoming terminal. -/
+/- The join that contains a corner's incoming terminal. -/
 def cornerJoinIndex (state : φ.UsedVariable → Bool) (q : φ.Corner) : φ.JoinIndex :=
   ⟨φ.variableOf q, junctionSegment (state (φ.variableOf q)) (.inr (φ.cornerTerminal q 0))⟩
 
-/-- The edges of a clause's three joins and its three connectors. -/
+/- The edges of a clause's three joins and its three connectors. -/
 def closedClauseEdges (state : φ.UsedVariable → Bool) (c : Fin φ.length) : Set φ.ReductionEdge :=
   {a | match a with
     | .inl e => ∃ j : Fin 3, φ.ringJoinIndex state e = φ.cornerJoinIndex state (c, j)
     | .inr (.inl q) => q.1 = c
     | .inr (.inr _) => False}
 
-/-- When the literal of a corner is false, both of its terminal edges have its join label. -/
+/- When the literal of a corner is false, both of its terminal edges have its join label. -/
 theorem cornerRingEdge_mem_closedClause (state : φ.UsedVariable → Bool) (q : φ.Corner)
     (hf : state (φ.variableOf q) ≠ (φ.literalAt q).2) (s : Fin 2) :
     φ.cornerRingEdge q s ∈ φ.closedClauseEdges state q.1 := by
@@ -143,7 +143,7 @@ theorem cornerRingEdge_mem_closedClause (state : φ.UsedVariable → Bool) (q : 
       (⟨φ.variableOf q, t⟩ : φ.JoinIndex))
     exact (variableTerminal_occurrence_segment_eq_iff (φ.occurrenceIndex q) hf _).mpr (Or.inr rfl)
 
-/-- No Eulerian circuit whose junctions follow a uniform state at each ring can leave all three
+/- No Eulerian circuit whose junctions follow a uniform state at each ring can leave all three
 literals of a clause false. The proof closes the clause's edges under the selected turns. -/
 theorem false_of_closedClause [DecidableEq φ.ReductionVertex] [DecidableEq φ.ReductionEdge]
     {u : φ.ReductionVertex} {p : φ.reductionGraph.IndexedWalk u u} (hp : p.IsEulerian)
@@ -237,7 +237,7 @@ theorem false_of_closedClause [DecidableEq φ.ReductionVertex] [DecidableEq φ.R
   · exact hS.elim
   · exact hS.elim
 
-/-- If the assembled graph admits a zero-cost Eulerian circuit, its triangle formula is
+/- If the assembled graph admits a zero-cost Eulerian circuit, its triangle formula is
 satisfiable. The values of variables not used by the formula are immaterial. -/
 theorem satisfiable_of_reductionGraph_zeroCostCircuit {u : φ.ReductionVertex}
     {p : φ.reductionGraph.IndexedWalk u u} (hp : p.IsEulerian)

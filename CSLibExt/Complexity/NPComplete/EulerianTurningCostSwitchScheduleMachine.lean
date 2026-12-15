@@ -30,7 +30,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The forward block is at 11 and the complete copied schedule at 12. -/
+/- The forward block is at 11 and the complete copied schedule at 12. -/
 def scheduleRepeatIndices : Fin 5 ↪ Fin 13 where
   toFun i := match i.val with
     | 0 => 11
@@ -40,19 +40,19 @@ def scheduleRepeatIndices : Fin 5 ↪ Fin 13 where
     | _ => 12
   inj' := by decide
 
-/-- Construct the schedule from the unary wire count in slot 0. -/
+/- Construct the schedule from the unary wire count in slot 0. -/
 noncomputable def prepareSwitchSchedule (l : Fin 13 ↪ K) : Program K Unit :=
   bind (copy (l 0) (l 1) (l 9)) fun _ =>
     bind (emitSwitchBlock ((Fin.castLEEmb (by decide : 11 ≤ 13)).trans l)) fun _ =>
       bind (move (l 10) (l 11)) fun _ =>
         bind (repeatWord (scheduleRepeatIndices.trans l)) fun _ => clearWords [l 1, l 11]
 
-/-- The bound includes making the block, all copies, and all reclaimed words. -/
+/- The bound includes making the block, all copies, and all reclaimed words. -/
 def switchScheduleBound (n : ℕ) : ℕ :=
   let W := n * n * (4 * n + 2)
   n * (n * (9 * n + 19) + 4 * n + 6) + n * (2 * W + 3) + 5 * n + 2 * W + 10
 
-/-- The prepared schedule has the exact fixed order and leaves the original count unchanged. -/
+/- The prepared schedule has the exact fixed order and leaves the original count unchanged. -/
 theorem prepareSwitchSchedule_run (l : Fin 13 ↪ K) (S : Store K) (n : ℕ)
     (h₀ : S (l 0) = cnt true n) (he : ∀ j : Fin 13, j ≠ 0 → S (l j) = []) :
     Works (prepareSwitchSchedule l) (switchScheduleBound n) S

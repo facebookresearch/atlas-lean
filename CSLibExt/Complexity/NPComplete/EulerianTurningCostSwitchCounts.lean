@@ -24,7 +24,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.OrderedEnumeration
 
-/-- Dropping one position from a full finite interval leaves exactly one fewer position. -/
+/- Dropping one position from a full finite interval leaves exactly one fewer position. -/
 theorem length_filter_finRange_ne {n : ℕ} (a : Fin n) :
     ((List.finRange n).filter fun b => decide (b ≠ a)).length = n - 1 := by
   let xs := (List.finRange n).filter fun b => decide (b ≠ a)
@@ -36,7 +36,7 @@ theorem length_filter_finRange_ne {n : ℕ} (a : Fin n) :
   rw [← List.toFinset_card_of_nodup hn, he, Finset.card_erase_of_mem (Finset.mem_univ _),
     Finset.card_univ, Fintype.card_fin]
 
-/-- The switch block has one row for each ordered pair of distinct wires. -/
+/- The switch block has one row for each ordered pair of distinct wires. -/
 theorem switchBlock_length (n : ℕ) : (switchBlock n).length = n * (n - 1) := by
   let row (a : Fin n) := ((List.finRange n).filter fun b => decide (a ≠ b)).map (fun b => (a, b))
   have hrow (a : Fin n) : (row a).length = n - 1 := by
@@ -53,7 +53,7 @@ theorem switchBlock_length (n : ℕ) : (switchBlock n).length = n * (n - 1) := b
   change ((List.finRange n).flatMap row).length = _
   rw [hsum, List.length_finRange]
 
-/-- The universal schedule repeats the exact block once per wire. -/
+/- The universal schedule repeats the exact block once per wire. -/
 theorem switchSchedule_length (n : ℕ) : (switchSchedule n).length = n * (n * (n - 1)) := by
   simp [switchSchedule, switchBlock_length]
 
@@ -61,7 +61,7 @@ namespace SwitchNetwork
 
 variable {q : ℕ} (S : SwitchNetwork q)
 
-/-- The ordered representatives of the interior vertices of an arbitrary switch network. -/
+/- The ordered representatives of the interior vertices of an arbitrary switch network. -/
 def orderedLayerVertices : OrderedEnumeration S.LayerVertex :=
   ((fin S.schedule.length).prod (fin q)).filter (fun p => p.2 ≠ (S.schedule.get p.1).2)
 
@@ -74,7 +74,7 @@ private theorem length_filterMap_dite {α : Type*} (xs : List α) (P : α → Pr
   | cons a xs ih =>
     by_cases h : P a <;> simp [h, ih]
 
-/-- There are exactly `q-1` retained vertex labels per switch. -/
+/- There are exactly `q-1` retained vertex labels per switch. -/
 theorem orderedLayerVertices_length : S.orderedLayerVertices.entries.length =
     S.schedule.length * (q - 1) := by
   let P (p : Fin S.schedule.length × Fin q) := p.2 ≠ (S.schedule.get p.1).2

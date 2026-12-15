@@ -30,7 +30,7 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The terminal calculation uses the slot, ring size and ring base at 0–2. -/
+/- The terminal calculation uses the slot, ring size and ring base at 0–2. -/
 def spokeTerminalIndices : Fin 7 ↪ Fin 16 where
   toFun i := match i.val with
     | 0 => 0
@@ -42,7 +42,7 @@ def spokeTerminalIndices : Fin 7 ↪ Fin 16 where
     | _ => 7
   inj' := by decide
 
-/-- The membership table is at 5 and the computed query is at 7. -/
+/- The membership table is at 5 and the computed query is at 7. -/
 def spokeMembershipIndices : Fin 9 ↪ Fin 16 where
   toFun i := match i.val with
     | 0 => 9
@@ -56,26 +56,26 @@ def spokeMembershipIndices : Fin 9 ↪ Fin 16 where
     | _ => 15
   inj' := by decide
 
-/-- An available terminal uses the next wire; an occupied one writes no bits. -/
+/- An available terminal uses the next wire; an occupied one writes no bits. -/
 def spokeSlotFragment (rows : List (List Bool)) (b j v : ℕ) : List Bool :=
   if cnt true v ∈ rows then [] else delimit (bitEncode (v, b + j))
 
-/-- Only an available terminal advances the wire index. -/
+/- Only an available terminal advances the wire index. -/
 def spokeSlotNext (rows : List (List Bool)) (j v : ℕ) : ℕ :=
   if cnt true v ∈ rows then j else j + 1
 
-/-- Print a spoke if and only if the candidate is not occupied by a clause. -/
+/- Print a spoke if and only if the candidate is not occupied by a clause. -/
 noncomputable def emitSpokeSlot (l : Fin 16 ↪ K) (evenSlot : Bool) : Program K Unit :=
   bind (terminalLabelProgram (spokeTerminalIndices.trans l) evenSlot) fun _ =>
     bind (memberFramedWord (spokeMembershipIndices.trans l)) fun taken =>
       if taken then clear (l 7) else printAvailableSpoke l
 
-/-- This bound includes the actual membership scan and the largest possible row write. -/
+/- This bound includes the actual membership scan and the largest possible row write. -/
 def spokeSlotBound (N L : ℕ) : ℕ :=
   let M := 4 * N + 1
   17 * N + 22 + ((L + 1) * (5 * L + 12) + 3 * L + 5) + availableSpokeBound N M + M + 1
 
-/-- A complete candidate visit preserves the ring, slot, clause table and all scratch. -/
+/- A complete candidate visit preserves the ring, slot, clause table and all scratch. -/
 theorem emitSpokeSlot_run (l : Fin 16 ↪ K) (S : Store K) (rows : List (List Bool))
     (s m start b j N L : ℕ) (evenSlot : Bool)
     (hs : s ≤ N) (hm : m ≤ N) (hStart : start ≤ N) (hb : b ≤ N) (hj : j ≤ N)

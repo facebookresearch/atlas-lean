@@ -30,12 +30,12 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Replace a raw literal in slot 0 with its canonical name frame using slots 1–3 as scratch. -/
+/- Replace a raw literal in slot 0 with its canonical name frame using slots 1–3 as scratch. -/
 noncomputable def extractNameFrame (l : Fin 4 ↪ K) : Program K Unit :=
   bind (splitFrame (l 0) (l 1) (l 2)) fun _ => bind (clear (l 0)) fun _ =>
     bind (frame (l 1) (l 3)) fun _ => move (l 3) (l 0)
 
-/-- Extracting a name frame runs in linear time in the input literal's canonical bit length;
+/- Extracting a name frame runs in linear time in the input literal's canonical bit length;
 its sign is discarded and the three scratch stacks are restored. -/
 theorem extractNameFrame_run (l : Fin 4 ↪ K) (S : Store K) (a : ℕ) (b : Bool)
     (h₀ : S (l 0) = bitEncode (a, b)) (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])
@@ -87,12 +87,12 @@ theorem extractNameFrame_run (l : Fin 4 ↪ K) (S : Store K) (a : ℕ) (b : Bool
   simp only [List.length_cons, List.length_nil]
   omega
 
-/-- Read a raw canonical literal, retaining its binary name and returning its sign. -/
+/- Read a raw canonical literal, retaining its binary name and returning its sign. -/
 noncomputable def readRawLiteral (l : Fin 3 ↪ K) : Program K Bool :=
   bind (splitFrame (l 0) (l 1) (l 2)) fun _ =>
     bind (pop (l 0)) fun tag => tag.elim fail pure
 
-/-- The input is consumed and its original binary name and sign are recovered exactly. -/
+/- The input is consumed and its original binary name and sign are recovered exactly. -/
 theorem readRawLiteral_run (l : Fin 3 ↪ K) (S : Store K) (a : ℕ) (b : Bool)
     (h₀ : S (l 0) = bitEncode (a, b)) (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) :
     Works (readRawLiteral l) ((S (l 0)).length + 4) S

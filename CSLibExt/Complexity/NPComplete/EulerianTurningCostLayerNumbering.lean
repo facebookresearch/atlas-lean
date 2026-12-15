@@ -26,12 +26,12 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Ord
 
 variable {q : ℕ} (S : SwitchNetwork q)
 
-/-- The canonical list of all retained representatives at a layer. -/
+/- The canonical list of all retained representatives at a layer. -/
 def retainedLayerRow (k : Fin S.schedule.length) : List S.LayerVertex :=
   (List.finRange q).filterMap fun w => if h : w ≠ (S.schedule.get k).2 then
     some ⟨(k, w), h⟩ else none
 
-/-- An interior label is in exactly the layer row specified by its first coordinate. -/
+/- An interior label is in exactly the layer row specified by its first coordinate. -/
 theorem mem_retainedLayerRow (k : Fin S.schedule.length) (p : S.LayerVertex) :
     p ∈ S.retainedLayerRow k ↔ p.val.1 = k := by
   constructor
@@ -46,7 +46,7 @@ theorem mem_retainedLayerRow (k : Fin S.schedule.length) (p : S.LayerVertex) :
     subst j
     exact List.mem_filterMap.mpr ⟨w, List.mem_finRange w, dite_eq_left hw⟩
 
-/-- The retained representatives preserve exactly the single-deletion wire order. -/
+/- The retained representatives preserve exactly the single-deletion wire order. -/
 theorem retainedLayerRow_wires (k : Fin S.schedule.length) :
     (S.retainedLayerRow k).map (fun p => p.val.2) = retainedWires (S.schedule.get k).2 := by
   unfold retainedLayerRow retainedWires
@@ -62,7 +62,7 @@ theorem retainedLayerRow_wires (k : Fin S.schedule.length) :
       simp only [List.filterMap_cons, dite_eq_right hw, List.filter_cons, hn,
         Bool.false_eq_true, ite_false, ih]
 
-/-- The global layer enumeration is the ordered concatenation of its rows. -/
+/- The global layer enumeration is the ordered concatenation of its rows. -/
 theorem orderedLayerVertices_entries : S.orderedLayerVertices.entries =
     (List.finRange S.schedule.length).flatMap S.retainedLayerRow := by
   change (((List.finRange S.schedule.length).flatMap fun k =>
@@ -109,7 +109,7 @@ private theorem idxOf_retained_rows [BEq S.LayerVertex] [LawfulBEq S.LayerVertex
       rw [hr]
       ac_rfl
 
-/-- The exact ordinal of an interior vertex is the layer prefix plus its single-deletion rank. -/
+/- The exact ordinal of an interior vertex is the layer prefix plus its single-deletion rank. -/
 theorem orderedLayerVertices_numbering (p : S.LayerVertex) :
     (S.orderedLayerVertices.numbering p).val = p.val.1.val * (q - 1) +
       retainedWireRank (S.schedule.get p.val.1).2.val p.val.2.val := by

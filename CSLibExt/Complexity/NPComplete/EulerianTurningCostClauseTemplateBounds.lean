@@ -58,7 +58,7 @@ private theorem padClause_names_lt (ls : CNFClause) (h : ∀ t ∈ ls, t.1 < 6)
     subst row
     exact h t ht
 
-/-- Each literal tag in a clause template is one of the six expected tags. -/
+/- Each literal tag in a clause template is one of the six expected tags. -/
 theorem clauseTemplate_names_lt (eqName : Fin 3 → Fin 3 → Bool) (slots : List LiteralSlot)
     {row : CNFClause} (hr : row ∈ clauseTemplate eqName slots) {lit : ℕ × Bool}
     (hl : lit ∈ row) : lit.1 < 6 := by
@@ -72,7 +72,7 @@ theorem clauseTemplate_names_lt (eqName : Fin 3 → Fin 3 → Bool) (slots : Lis
     change s.1.val + 3 < 6
     omega
 
-/-- The runtime compiler needs at most eight rows of three valid literal tags. -/
+/- The runtime compiler needs at most eight rows of three valid literal tags. -/
 theorem clauseTemplate_bounds (eqName : Fin 3 → Fin 3 → Bool) (slots : List LiteralSlot)
     (names : Fin 3 → ℕ) (he : ∀ i j, eqName i j = decide (names i = names j))
     (hs : slots.length ≤ 3) :

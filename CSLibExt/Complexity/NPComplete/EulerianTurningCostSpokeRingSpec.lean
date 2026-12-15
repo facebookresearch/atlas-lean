@@ -25,7 +25,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
 open MetaMathlibExt.TM2Program
 
-/-- The even/odd visit order is exactly the original slot interval without repetition. -/
+/- The even/odd visit order is exactly the original slot interval without repetition. -/
 theorem cyclicPairSlots (m : ℕ) : (List.range m).flatMap (fun i => [2 * i, 2 * i + 1]) =
     List.range (2 * m) := by
   induction m with
@@ -36,7 +36,7 @@ theorem cyclicPairSlots (m : ℕ) : (List.range m).flatMap (fun i => [2 * i, 2 *
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.append_assoc]
     rfl
 
-/-- The actual even/odd visits retain the same labels as scanning the cyclic interval directly. -/
+/- The actual even/odd visits retain the same labels as scanning the cyclic interval directly. -/
 theorem spokeRingFree_eq (rows : List (List Bool)) (base m : ℕ) :
     spokeRingFree rows base m m = ((List.range (2 * m)).map
       (fun s => terminalLabel base m s (s % 2 == 0))).filter
@@ -59,11 +59,11 @@ open MetaMathlibExt.TM2Program Machine
 
 variable {n : ℕ} (φ : TriangleFormula n)
 
-/-- The ordered labels selected by the graph's slot complement for a single ring. -/
+/- The ordered labels selected by the graph's slot complement for a single ring. -/
 def numberedRingSpokeLabels (v : φ.UsedVariable) : List ℕ :=
   (φ.apexSlots v).map (fun s => φ.slotLabel ⟨v, s⟩)
 
-/-- The generated local label list matches the given ring's apex slots exactly. -/
+/- The generated local label list matches the given ring's apex slots exactly. -/
 theorem spokeRingFree_numbered_eq (v : φ.UsedVariable) :
     spokeRingFree φ.clauseTerminalPayloads (3 * φ.ringJunctionOffset v)
       (φ.ringSize v) (φ.ringSize v) = φ.numberedRingSpokeLabels v := by

@@ -29,18 +29,18 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- The free terminal labels of the first `k` pairs of a ring. -/
+/- The free terminal labels of the first `k` pairs of a ring. -/
 def spokeRingFree (rows : List (List Bool)) (base m k : ℕ) : List ℕ :=
   (List.range k).flatMap (spokePairFree rows base m)
 
-/-- Extend an available-terminal prefix with exactly the next pair's available slots. -/
+/- Extend an available-terminal prefix with exactly the next pair's available slots. -/
 theorem spokeRingFree_succ (rows : List (List Bool)) (base m k : ℕ) :
     spokeRingFree rows base m (k + 1) = spokeRingFree rows base m k ++
       spokePairFree rows base m k := by
   simp only [spokeRingFree, List.range_succ, List.flatMap_append, List.flatMap_cons,
     List.flatMap_nil, List.append_nil]
 
-/-- At most two free slots are selected per iteration, including the unselected cases. -/
+/- At most two free slots are selected per iteration, including the unselected cases. -/
 theorem spokeRingFree_length_le (rows : List (List Bool)) (base m k : ℕ) :
     (spokeRingFree rows base m k).length ≤ 2 * k := by
   induction k with
@@ -50,7 +50,7 @@ theorem spokeRingFree_length_le (rows : List (List Bool)) (base m k : ℕ) :
     rw [spokeRingFree_succ, List.length_append]
     omega
 
-/-- Concatenating label blocks shifts exactly by the number of previously emitted spokes. -/
+/- Concatenating label blocks shifts exactly by the number of previously emitted spokes. -/
 theorem spokeRowsFrom_append (b j : ℕ) (xs ys : List ℕ) :
     spokeRowsFrom b j (xs ++ ys) =
       spokeRowsFrom b j xs ++ spokeRowsFrom b (j + xs.length) ys := by
@@ -61,11 +61,11 @@ theorem spokeRowsFrom_append (b j : ℕ) (xs ys : List ℕ) :
     have h : j + 1 + xs.length = j + (xs.length + 1) := by omega
     rw [h]
 
-/-- The temporary loop count at 16 is restored by `forUnary`. -/
+/- The temporary loop count at 16 is restored by `forUnary`. -/
 noncomputable def emitSpokeRing (l : Fin 19 ↪ K) : Program K Unit :=
   forUnary (l 16) (l 17) (emitSpokePair l)
 
-/-- The exact ring-level output with a bound in the generated label and table sizes. -/
+/- The exact ring-level output with a bound in the generated label and table sizes. -/
 theorem emitSpokeRing_run (l : Fin 19 ↪ K) (S : Store K) (rows : List (List Bool))
     (base total j m N L : ℕ) (h : SpokeRingRegisters l S rows m base total L)
     (hb : base ≤ N) (ht : total ≤ N) (hN : j + 2 * m ≤ N)

@@ -28,11 +28,11 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-/-- Print the edge and clear its two source label counts. -/
+/- Print the edge and clear its two source label counts. -/
 noncomputable def emitEdgeAndClear (l : Fin 7 ↪ K) : Program K Unit :=
   bind (emitEdgeRow l) (fun _ => clearWords [l 0, l 1])
 
-/-- The actual row write and cleanup charges both unary words and produces one exact frame. -/
+/- The actual row write and cleanup charges both unary words and produces one exact frame. -/
 theorem emitEdgeAndClear_run (l : Fin 7 ↪ K) (S : Store K) (a b N : ℕ)
     (ha : a ≤ N) (hb : b ≤ N) (hₐ : S (l 0) = cnt true a) (hᵦ : S (l 1) = cnt true b)
     (he : ∀ i : Fin 4, S (edgeRowWork l i) = []) :
