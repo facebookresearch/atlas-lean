@@ -143,6 +143,10 @@
 
 - [Working Slope Variance](working-slope-variance.md)
 
+- [Bias of a normal estimate conditioned to be nonnegative](discarding-bias.md)
+
+- [Bias of a normal estimate truncated at zero](truncation-bias.md)
+
 - [Centering Adjustment](centering-adjustment.md)
 
 

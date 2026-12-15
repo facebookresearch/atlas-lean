@@ -630,10 +630,10 @@ class Fields(unittest.TestCase):
 
 
 class Describe(unittest.TestCase):
-    def describe(self, plan=None, links=None, report=None, full=False, folders=()) -> str:
+    def describe(self, plan=None, links=None, report=None, full=False, folders=(), levels=()) -> str:
         with patch.object(batch, "changed_between", return_value=[]):
             return batch.describe("c" * 40, "b" * 40, "h" * 40, plan or batch.PlacementPlan(), report or {}, {},
-                                  links or batch.LinkPlan(), full=full, folders=folders)
+                                  links or batch.LinkPlan(), full=full, folders=folders, levels=levels)
 
     def test_the_pages_linked_already_fit_in_a_description(self) -> None:
         pointer = f"`python3 scripts/graph/graph_batch.py verify {'c' * 40}`, run from a checkout of `main`, prints them all."
@@ -952,6 +952,25 @@ class Describe(unittest.TestCase):
                                       for number in range(2000)])
         self.assertIn("### Folders past Autoform's size limit\n\n2000 folders past Autoform's size limit, too many to "
                       f"list here: {pointer}\n", text)
+        self.assertLess(len(text), batch.BODY_LIMIT)
+
+    def test_the_map_levels_wider_than_the_map_shows(self) -> None:
+        self.assertNotIn("wider than", self.describe())
+        text = self.describe(levels=[batch.Level("Algebra/not-yet-classified/README.md", 41, 30, 28)])
+        self.assertIn("- 1 levels of the project map left wider than it shows at one level, for an editor to nest.\n",
+                      text)
+        self.assertIn("### Map levels wider than the map shows\n\nThe batch leaves these levels of the project map with "
+                      "more parts directly below them than the map shows at one level, or adds parts to them while they "
+                      "are past it already, counted as `autoform audit` counts them (`map-overwide`). The map shows "
+                      "their parts in generated groups titled as pages of the level, so an editor nests some of them in "
+                      "new folders in a graph pull request "
+                      "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):\n\n"
+                      "- `Algebra/not-yet-classified/README.md`: 41 parts, past the map's 30 (28 before)\n", text)
+        # Too many to describe in full, they give way as the folders do.
+        text = self.describe(levels=[batch.Level(f"Algebra/level-{number}/README.md", 31, 30, 0)
+                                     for number in range(2500)])
+        self.assertIn("### Map levels wider than the map shows\n\n2500 map levels wider than the map shows, too many to "
+                      "list here: ", text)
         self.assertLess(len(text), batch.BODY_LIMIT)
 
     def test_the_lists_that_gave_way_take_back_what_fits(self) -> None:
@@ -1967,10 +1986,9 @@ class Batches(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
         for name in ("graph/graph_batch.py", "graph/sync_wiki.py", "graph/card_moves.py", "graph/generate_wiki.py",
-                     "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py", "website/check_blueprint_site.py",
-                     "landing/merged_list.py"):
+                     "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py", "graph/page_markup.py",
+                     "graph/site_markdown.yml", "landing/merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS.parent / name).read_text())
-        self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
         self.write("scripts/taxonomy.json", self.taxonomy_text(TAXONOMY))
         for path, text in LEAN.items():
@@ -3431,6 +3449,39 @@ class Batches(unittest.TestCase):
         self.assertNotIn("is the batch from", result.stdout)
         self.assertEqual(self.git("rev-parse", "HEAD^"), head)
         self.assertFalse(body.exists())
+
+    def test_the_map_levels_are_counted_as_autoform_audit_counts_them(self) -> None:
+        # A topic folder whose two transparent parts hold 16 folders each draws 32 parts in the map, past its 30; the
+        # parts themselves are no parts of the map, and a folder with none below it draws none.
+        topic = "Algebra/groups/wide-topic"
+        rows = []
+        pages = [(f"{topic}/README.md", None)]
+        for part in (1, 2):
+            pages.append((f"{topic}/part-0{part}/README.md", "transparent"))
+            pages += [(f"{topic}/part-0{part}/t{index:02}/README.md", None) for index in range(16)]
+        for number, (page, navigation) in enumerate(pages):
+            self.write(f"graph/roadmap/{page}", f"# Folder {number}\n")
+            rows.append({"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{0x7a00 + number:024x}",
+                         **({"extensions": {"org.autoform": {"navigation": navigation}}} if navigation else {})})
+        links = self.root / "graph/links/Algebra.jsonl"
+        links.write_text(links.read_text() + "".join(json.dumps(row) + "\n" for row in rows))
+        self.git("add", "-A")
+        self.git("commit", "-q", "--amend", "--no-edit")
+        with sync.relocated(root=self.root):
+            levels = batch.map_levels("HEAD")
+            # Each read gets its own copies: one changed leaves the next as read.
+            batch.roadmap_articles("HEAD")[1].clear()
+            self.assertIn(f"{topic}/README.md", batch.roadmap_articles("HEAD")[0].values())
+            self.assertTrue(batch.roadmap_articles("HEAD")[1])
+        self.assertEqual(levels[f"{topic}/README.md"], 32)
+        self.assertEqual(levels[f"{topic}/part-01/t00/README.md"], 0)
+        self.assertNotIn(f"{topic}/part-01/README.md", levels)
+        self.assertNotIn("README.md", levels)
+
+    def test_a_path_shows_as_written_in_its_code_span(self) -> None:
+        self.assertEqual(batch.code_span("Algebra/groups/README.md"), "`Algebra/groups/README.md`")
+        self.assertEqual(batch.code_span("a`b/README.md"), "``a`b/README.md``")
+        self.assertEqual(batch.code_span("`x``"), "``` `x`` ```")
 
     def test_the_folders_a_batch_takes_past_autoforms_limit(self) -> None:
         # The folder of Sylow's theorems holds 24 articles; a module a pull request places in its topic takes it past.
@@ -6752,7 +6803,7 @@ class Batches(unittest.TestCase):
         # when run at its new path. Imported with only scripts/ on sys.path, as the lanes' tools import them, each is
         # the moved module itself, with every name the batch tool's callers use.
         for name in ("graph_batch", "card_moves", "merged_list", "sync_wiki", "generate_wiki",
-                     "extract_v2_lean_dependencies", "check_blueprint_site"):
+                     "extract_v2_lean_dependencies"):
             self.write(f"scripts/{name}.py", (SCRIPTS.parent / f"{name}.py").read_text())
         self.write("scripts/card-moves.jsonl", "")
         self.commit("the shims")
@@ -7196,6 +7247,41 @@ class Batches(unittest.TestCase):
                                  head], cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return None if result.stdout.strip() == "None" else result.stdout.strip()
+class PageMarkupCopy(unittest.TestCase):
+    """page_markup, which math_findings reads a page with, is the graph's own copy of what the site's check,
+    scripts/website/check_blueprint_site.py, reads of a built page: while that check exists, each definition is its
+    own there, word for word, and the batch tool imports no code of the site."""
+
+    NAMES = ("VERBATIM", "DELIMITER", "ESCAPED", "LITERAL_DOLLAR", "DOLLAR_REFERENCES", "VOID", "BLOCK", "BOUNDARY",
+             "PageParser")
+
+    @staticmethod
+    def definitions(source: str) -> dict[str, str]:
+        """The top-level assignments and classes of *source*, by name: each one's source text."""
+        import ast
+
+        found = {}
+        for node in ast.parse(source).body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                found[node.targets[0].id] = ast.get_source_segment(source, node)
+            elif isinstance(node, ast.ClassDef):
+                found[node.name] = ast.get_source_segment(source, node)
+        return found
+
+    def test_the_copy_holds_the_site_checks_definitions(self) -> None:
+        copy = self.definitions((SCRIPTS / "page_markup.py").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(copy), sorted(self.NAMES))
+        site_check = ROOT / "scripts" / "website" / "check_blueprint_site.py"
+        if site_check.is_file():  # until the old site is retired, which takes its check with it
+            site = self.definitions(site_check.read_text(encoding="utf-8"))
+            for name in self.NAMES:
+                with self.subTest(name=name):
+                    self.assertEqual(copy[name], site[name])
+
+    def test_the_batch_tool_reads_pages_with_the_copy(self) -> None:
+        self.assertEqual(Path(batch.page_markup.__file__).resolve(), SCRIPTS / "page_markup.py")
+        self.assertNotIn("check_blueprint_site", vars(batch))
+        self.assertEqual(batch.math_findings("Here $ G$ is a group.\n"), ([], ["Here $ G$ is a group."]))
 
 
 if __name__ == "__main__":

@@ -23,7 +23,9 @@ python3 -I scripts/metrics/pipeline_health.py --data snap.json --as-of 2026-12-0
 ```
 
 A live run reads GitHub with `GH_TOKEN` or `GITHUB_TOKEN`, else `gh auth token`,
-and the site's `tasks.json` and `graph-tasks.json`. It reads the pull requests
+and the checkout's task snapshot, `work/tasks.jsonl` and `work/graph-tasks.jsonl`
+(`--site URL` reads a published `tasks.json` and `graph-tasks.json` instead;
+`--site ''` leaves the runway out). It reads the pull requests
 touched in the last 30 days (`--history-days`) with their timelines, the open pull
 requests' live state, the runs of the `CI` workflow over the window, the baseline
 and the seven days of replays, and the job timings of a sample of runs (`--jobs-per-day`, 0 to skip). That is
@@ -155,7 +157,8 @@ diagnosis is stable.
 - **Merge queue:** why pull requests left the queue, with how long they were
   queued, and the failed merge-group runs, most of which fail only because a pull
   request ahead of them broke the build.
-- **Runway:** the ready tasks of `tasks.json` against the tasks that merged pull
+- **Runway:** the ready tasks of the task snapshot (`work/tasks.jsonl`, as of the
+  commit its header names) against the tasks that merged pull
   requests named on their `Tasks:` lines per day over the last seven complete days,
   leaving out graph-sync batches and pull requests naming more than 25 tasks. A
   rough model, not a forecast.
