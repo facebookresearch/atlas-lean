@@ -18,10 +18,8 @@ Let $R$ be an [integral domain](../../../Algebra/rings-and-fields/domain.md) in 
 
 ## Expansion
 
-Proof inputs:
-
-- Stacks Section 10.120, Definition 10.120.1(1): associate elements of a domain.
-- Stacks Section 10.120, Definition 10.120.4: unique factorization domain.
+- Define associate elements of a domain (Stacks, Definition 10.120.1(1)).
+- Define unique factorization domains (Stacks, Definition 10.120.4).
 
 ## Sources
 
