@@ -30,7 +30,7 @@ The three counterexamples are derived here, not stated in the source.
 
 - [Markov chain with respect to a filtration](../../../../Probability/markov-chains/chapman-kolmogorov-equations/is-markov-chain.md)
 - [Probability generating function](../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
-- [The Nerode automaton recognizes its language](../../../../TheoryOfComputation/regular-languages/minimization/myhill-nerode-theorem/accepts-nerode-dfa.md)
+- [The Nerode automaton recognizes its language](../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/myhill-nerode-theorem/accepts-nerode-dfa.md)
 
 ## Proof depends on
 

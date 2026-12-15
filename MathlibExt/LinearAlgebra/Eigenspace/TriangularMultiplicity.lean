@@ -31,9 +31,10 @@ vectors killed by some positive power of $T-\mu\,\mathrm{id}_V$. Then $\dim_K G_
 of indices $i\in I$ for which $A_{ii}=\mu$.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024, 8.31, p. 313; multiplicity
-as in 8.23, p. 310 (https://linear.axler.net/LADR4e.pdf). The source treats eigenvalues on nonzero
-finite-dimensional complex spaces (chapter assumptions, p. 297). The extensions to arbitrary fields,
-the zero space and scalars that are not eigenvalues are derived here. -/
+as in 8.23, p. 310 (https://linear.axler.net/LADR4e.pdf). The chapter assumes a nonzero,
+finite-dimensional space on p. 297; 8.31 assumes complex scalars and treats eigenvalues. The
+extensions to arbitrary fields, the zero space and scalars that are not eigenvalues are derived
+here. -/
 theorem finrank_maxGenEigenspace_eq_card_diagonal {K V ι : Type*} [Field K] [AddCommGroup V]
     [Module K V] [Fintype ι] [LinearOrder ι] (T : End K V) (b : Basis ι K V)
     (h : (toMatrix b b T).IsUpperTriangular) (μ : K) :
