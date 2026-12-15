@@ -51,11 +51,11 @@ inductive K (D : ℕ)
   | V (i : Fin D)
   deriving DecidableEq
 
--- **Statements of the Fagin verifier.** Statements of a `TM2` machine whose stacks are `K D`, each
+-- Statements of the Fagin verifier. Statements of a `TM2` machine whose stacks are `K D`, each
 -- over the alphabet `Bool`, with labels `L` and one Boolean of internal state.
 abbrev Stmt (D : ℕ) (L : Type) := TM2.Stmt (fun _ : K D => Bool) L Bool
 
--- **Stack contents of the Fagin verifier.**
+-- Stack contents of the Fagin verifier.
 abbrev Stk (D : ℕ) := ∀ _ : K D, List Bool
 
 /-- **Stack of a de Bruijn variable.** At quantifier depth $\ell \le D$, variable $j$ is held on
@@ -146,7 +146,7 @@ def FL (R : ℕ) : FaginFO → Type
 instance (R : ℕ) (ψ : FaginFO) : Fintype (FL R ψ) := FL.fintype R ψ
 instance (R : ℕ) (ψ : FaginFO) : DecidableEq (FL R ψ) := FL.decEq R ψ
 
--- **Entry label of the code of a formula.**
+-- Entry label of the code of a formula.
 def entry (R : ℕ) : (ψ : FaginFO) → FL R ψ
   | .eq _ _ => (EqL.go : EqL)
   | .rel _ _ => (RelL.init : RelL R)
@@ -212,7 +212,7 @@ def relProg (R : ℕ) (ι : RelL R → L) (Tl Fl : L) :
         (ι (stepEntry R ds.length (i.val + 1))) p
     | .look l => lookProg Sx (fun l => ι (.look l)) Tl Fl l
 
--- **Data of a relation atom.** For relation symbol $i$ applied to variables $a_1, \dots, a_r$ at
+-- Data of a relation atom. For relation symbol $i$ applied to variables $a_1, \dots, a_r$ at
 -- depth $\ell$: the edge relation ($i = 0$, $r = 2$) reads the table $T$ at the number with digits
 -- $a_1, a_2$ in base $m$; relation $i - 1 < k$ with $r \le A$ reads $W$ at its table position
 -- (`tablePos`); any other atom is false.

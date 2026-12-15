@@ -381,7 +381,7 @@ position a relation atom reads. -/
 noncomputable def vbP (A k : ℕ) : Polynomial ℕ := C (k * (A + 1) + A + 1) * (X + 1) ^ (A + 2)
 
 open Polynomial in
--- **Step bound of a relation atom.**
+-- Step bound of a relation atom.
 noncomputable def atomP (A k : ℕ) : Polynomial ℕ :=
   1 + C (A + 2) * (vbP A k * (C 3 * X + C 5) + C 3 * X + C 6) + (C 2 * vbP A k + C 4)
 

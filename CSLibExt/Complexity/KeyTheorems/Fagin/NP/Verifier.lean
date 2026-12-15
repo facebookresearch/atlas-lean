@@ -26,7 +26,7 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin.NP
 
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.Complexity.KeyTheorems.Fagin
 
--- **The stacks of the Fagin verifier, listed.**
+-- The stacks of the Fagin verifier, listed.
 def allK (D : ℕ) : List (K D) :=
   [.X, .W, .N, .C, .E, .T0, .T, .Lc, .N2, .Q0, .A0, .B0, .F1, .F2, .F3, .F4,
     .Z, .TA, .TB, .P, .Q, .AD, .TT, .H] ++ (List.finRange D).map K.V
@@ -60,7 +60,7 @@ def vprog (D A k : ℕ) (φ : FaginFO) (e : Bool) : VLab A φ → Stmt D (VLab A
       (.inr (.inr false)) l
   | .inr (.inr _) => .halt
 
--- **The Fagin verifier as a host component.**
+-- The Fagin verifier as a host component.
 def vcomp (D A k : ℕ) (φ : FaginFO) (e : Bool) : Cslib.Complexity.Host.Comp where
   K := K D
   Γ := fun _ => Bool
@@ -71,7 +71,7 @@ def vcomp (D A k : ℕ) (φ : FaginFO) (e : Bool) : Cslib.Complexity.Host.Comp w
   mem_ks := mem_allK D
 
 open Classical in
--- **The verifier's answer through the front end.**
+-- The verifier's answer through the front end.
 theorem spec_eq (k : ℕ) (φ : FaginFO) (e : Bool) (A : ℕ) (x w : List Bool) :
     spec k φ e A x w = match frontOut x w with
       | none => false

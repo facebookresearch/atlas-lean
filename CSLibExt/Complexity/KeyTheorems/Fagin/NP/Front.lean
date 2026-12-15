@@ -49,7 +49,7 @@ def IsEvalStack {D : ℕ} : K D → Prop
   | .Z | .TA | .TB | .P | .Q | .AD | .TT | .H | .V _ => True
   | _ => False
 
--- **Labels of the front end.** One label per instruction of the front end; the labels with a bit
+-- Labels of the front end. One label per instruction of the front end; the labels with a bit
 -- argument remember the payload bit being read (`ra`, `ra2`, `mv`, `fin`) and, while halving, the
 -- next payload bit (`hl`).
 inductive FrL
@@ -58,7 +58,7 @@ inductive FrL
   | rb0 | rb1 | rb2 | mvT | cp1 | cp2 | mh | mb | ml2 | mr | cl | fz
   deriving DecidableEq, Fintype
 
--- **Code of the front end.** With its labels embedded by $\iota$, exit labels $\mathit{go}$ ($m >
+-- Code of the front end. With its labels embedded by $\iota$, exit labels $\mathit{go}$ ($m >
 -- 0$), $\mathit{zero}$ ($m = 0$) and $\mathit{no}$ (a failed check). It reads the unary prefix of
 -- $W$ onto $N$ (`start`), copies $N$ to $C$ (`cpN1`, `cpN2`), reads the first block of $X$ while
 -- halving $C$ once per payload bit and checking its parity (`rn0` to `fin`), moves the bits of the
@@ -134,7 +134,7 @@ section Runs
 
 variable {D : ℕ} {L : Type} {M : L → Stmt D L} {ι : FrL → L} {go zero no : L}
 
--- **One step, described by its label and stacks.**
+-- One step, described by its label and stacks.
 theorem step_exists {l l' : L} {v : Bool} {S : Stk D} (P : Stk D → Prop)
     (h1 : (TM2.stepAux (M l) v S).l = some l') (h2 : P (TM2.stepAux (M l) v S).stk) :
     ∃ v' S', Run M 1 ⟨some l, v, S⟩ ⟨some l', v', S'⟩ ∧ P S' := by

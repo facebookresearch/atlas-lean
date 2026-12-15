@@ -145,9 +145,10 @@ theorem cell_initList (s : List (M.Γ M.k₀)) (k j : ℕ) (hk : k < E.KK) :
     rfl
 
 /-- **Acceptance read from the codes.** For an input $s$, a time $t$ and an output symbol $a$ that
-is effective for the encoding, the configuration after $t$ steps of the idle-extended run on $s$ is
-accepting for $a$ if and only if its label/state code is the code of the halted label with the
-initial state and its cell code on the output stack at depth $0$ is the code of $a$. -/
+is the decoding of some code of the encoding, the configuration after $t$ steps of the
+idle-extended run on $s$ is accepting for $a$ if and only if its label/state code is the code of
+the halted label with the initial state and its cell code on the output stack at depth $0$ is the
+code of $a$. -/
 theorem accepts_iff_codes (s : List (M.Γ M.k₀)) (t : ℕ) (acc : M.Γ M.k₁)
     (hacc : ∃ i, E.dec M.k₁ i = acc) :
     Accepts M (runI M (initList M s) t) acc ↔
