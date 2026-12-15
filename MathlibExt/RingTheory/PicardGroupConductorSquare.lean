@@ -129,6 +129,7 @@ private theorem le_glueSubmodule_mul (u : (B ⧸ 𝔠)ˣ) :
   rw [this]
   exact sub_mem hz1 hz2
 
+omit [FaithfulSMul A B] in
 private theorem glueSubmodule_mul_inv (u : (B ⧸ 𝔠)ˣ) :
     glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) = 1 := by
   apply le_antisymm
@@ -184,6 +185,7 @@ private noncomputable def boundaryEquiv (u : (B ⧸ 𝔠)ˣ) :
 
 local notation "𝔠A" => Ideal.comap (algebraMap A B) 𝔠
 
+omit [FaithfulSMul A B] in
 private theorem glueSubmodule_eq_span_of_eq (u : B ⧸ 𝔠) (s : Bˣ) (a : (A ⧸ 𝔠A)ˣ)
     (hu : u = Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (a : A ⧸ 𝔠A) *
       Ideal.Quotient.mk 𝔠 (s : B)) :
@@ -341,6 +343,7 @@ private theorem mem_smul_top_of_mem (u : (B ⧸ 𝔠)ˣ) (x : ↥(glueSubmodule 
   exact sub_mem (Submodule.smul_mem_smul hc₁mem Submodule.mem_top)
     (Submodule.smul_mem_smul hc₂mem Submodule.mem_top)
 
+omit [FaithfulSMul A B] in
 private theorem bijective_liftBaseChange_glueValue (u : (B ⧸ 𝔠)ˣ) :
     Function.Bijective ((glueValue (A := A) u).liftBaseChange (A ⧸ 𝔠A)) := by
   set M := ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))
