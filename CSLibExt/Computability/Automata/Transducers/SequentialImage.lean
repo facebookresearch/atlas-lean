@@ -14,6 +14,17 @@ import CSLibExt.Computability.Languages.RegularHomImage
 
 /-!
 # Images under sequential transducers
+
+`sequential_transducer_image_isRegular` proves that a finite-state sequential transducer with a
+finite input alphabet maps a regular language to a regular language of outputs. The construction
+recognizes runs whose letters are tagged by the current state before mapping them to output words.
+
+## References
+
+- D. Micciancio, *Nondeterministic FST*, UCSD CSE 105 (Winter 2015), §1, Corollary 1,
+  <https://cseweb.ucsd.edu/classes/wi15/cse105-b/nfst.pdf>.
+- J. Berstel, *Transductions and Context-Free Languages* (1979), Chapter II, Theorem 2.1
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -85,14 +96,17 @@ private theorem trace_accepts (r : Q) (ts : List (Q × I)) :
     simp [DFA.mem_accepts, DFA.eval, and_comm]
   · simp [h]
 
-/-- **Regular images under sequential transduction.** For a sequential transducer with finitely
-many states over a finite input alphabet, the language of outputs on accepted inputs from
-any regular language is regular. The output alphabet need not be finite.
+/-- **Regular languages are preserved under forward sequential transduction.** For a sequential
+transducer with finitely many states and a finite input alphabet, the outputs of accepted inputs
+from a regular language form a regular language. The output alphabet need not be finite.
+
+Source: J. Berstel, *Transductions and Context-Free Languages* (1979), Chapter II, Theorem 2.1
+(not read; unverified).
 
 Source: D. Micciancio, *Nondeterministic FST*, UCSD CSE 105 lecture notes (Winter 2015), §1,
-Corollary 1, <https://cseweb.ucsd.edu/classes/wi15/cse105-b/nfst.pdf>, for finite alphabets; the
-version with arbitrary output alphabet and fixed initial and state-dependent final outputs is
-proved here. -/
+Corollary 1, <https://cseweb.ucsd.edu/classes/wi15/cse105-b/nfst.pdf>, states regularity of the
+image for finite alphabets. The version with an arbitrary output alphabet, a set of accepting
+states, a fixed initial output, and state-dependent final outputs is proved here. -/
 theorem sequential_transducer_image_isRegular {State In Out : Type*}
     [Finite State] [Finite In] (S : SequentialTransducer State In Out) {L : Language In}
     (hL : L.IsRegular) :
