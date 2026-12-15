@@ -121,7 +121,7 @@ end Chebyshev
 namespace MathlibExt.NumberTheory.PrimeNumberTheoremAPWanted
 
 /-- `θ_b` at a natural number is the sum of `log p` over the wanted finset. -/
-private lemma pnap_thetaResidueClass_natCast_eq_sum_log {q : ℕ} [NeZero q]
+private lemma pnap_thetaResidueClass_natCast_eq_sum_log {q : ℕ}
     (a n : ℕ) :
     Chebyshev.pnapThetaResidueClass (a : ZMod q) (n : ℝ)
       = ∑ p ∈ (Finset.range (n + 1)).filter fun p => Nat.Prime p ∧ Nat.ModEq q p a,
