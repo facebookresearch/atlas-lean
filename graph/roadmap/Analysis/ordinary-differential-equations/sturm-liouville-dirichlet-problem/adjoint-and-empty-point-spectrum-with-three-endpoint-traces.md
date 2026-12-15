@@ -1,4 +1,4 @@
-# Adjoint and empty point spectrum with three endpoint traces
+# Adjoint of the interval Laplacian with three endpoint traces
 
 On $L^2(0,L;\mathbb C)$, $0<L<\infty$, let $Au=-u''$ with domain
 
@@ -8,7 +8,7 @@ Its Hilbert-space adjoint is the same differential expression on a larger domain
 
 $$A^*v=-v'',\qquad D(A^*)=\{v\in H^2(0,L):v(L)=0\}.$$
 
-Thus $A$ is symmetric but not self-adjoint. It has no eigenvalues: no nonzero member of its domain can satisfy $-u''=\lambda u$, even with complex $\lambda$. The conclusion concerns the point spectrum, not the entire spectrum.
+The inclusion $D(A)\subset D(A^*)$ and agreement of the actions on $D(A)$ give symmetry. The inclusion is proper: $v(x)=L-x$ satisfies the adjoint boundary condition but not the conditions for $A$.
 
 ## Depends on
 
@@ -23,8 +23,10 @@ Thus $A$ is symmetric but not self-adjoint. It has no eigenvalues: no nonzero me
 - [A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of degree at most $2$ on $[0,1]$](../../distributions/distributional-derivatives/ae-eq-quadratic-of-integral-mul-iterated.md): apply to the real and imaginary parts of the residual after subtracting the double primitive.
 - [Green's second identity](../../potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md): its smooth one-dimensional case gives the boundary pairing, extended to complex functions by linearity and conjugation.
 - [Global approximation by functions smooth up to the boundary on C¹ domains](../../function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md): $H^2$ convergence and continuity of the traces of the function and its derivative extend the smooth identity to $H^2$.
-- [Hermite interpolant in Lagrange form](../../numerical-analysis/polynomial-and-spline-interpolation/eval-hermite-interpolant.md): endpoint data for the test function can be varied independently; with the three prescribed zero traces the surviving boundary pairing tests $v(L)$ against the free derivative $u^{\prime}(L)$.
-- [Global existence and uniqueness for homogeneous linear ODEs](../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the homogeneous eigenvalue equation is the constant-coefficient linear system for $(u,u^{\prime})$. Both components of the initial state are zero, so uniqueness forces the zero solution.
+
+## Remarks
+
+The source's claims beyond the statement above. Ivrii, Remark 4.3.2(c), pp. 144–145, also gives absence of eigenvalues; see [The range of the interval Laplacian with three endpoint conditions](../linear-systems-and-fundamental-matrices/duhamel-s-formula/range-of-the-overdetermined-interval-laplacian.md).
 
 ## Sources
 

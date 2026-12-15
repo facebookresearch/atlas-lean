@@ -11,3 +11,10 @@
 - [Conserved functionals of a linear flow](apply-linear-flow-eq.md)
 - [Integrated equation of a linear flow](linear-flow-sub.md)
 - [Splitting the exponential series](exp-smul-eq-sum-add.md)
+
+## Trajectories of a constant matrix flow
+
+- [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
+- [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
+- [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
+- [General solution of a three-dimensional system with a two-vector chain](three-dimensional-system-with-a-defective-double-eigenvalue.md)
