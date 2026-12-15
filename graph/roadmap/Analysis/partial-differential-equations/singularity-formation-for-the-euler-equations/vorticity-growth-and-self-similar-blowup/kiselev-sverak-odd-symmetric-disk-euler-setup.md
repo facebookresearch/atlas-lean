@@ -7,7 +7,7 @@ D=\{x\in\mathbb R^2:|x-e_2|\le 1\},\qquad
 D^+=D\cap\{x_1\ge 0\}.
 $$
 
-Write $D^\circ$ for the interior of $D$. Initial vorticity data in this setup are functions $\omega_0\in C^\infty(D)$, smooth up to the boundary, satisfying
+Write $D^\circ$ for the [interior](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md) of $D$. Initial vorticity data in this setup are functions $\omega_0\in C^\infty(D)$, smooth up to the boundary, satisfying
 
 $$
 \omega_0(-x_1,x_2)=-\omega_0(x_1,x_2),\qquad
@@ -15,6 +15,14 @@ $$
 $$
 
 Fix a global smooth solution of the two-dimensional incompressible Euler equations with these initial data and the impermeable / no-flow condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$, where $n(x)$ is the unit outer normal vector to $\partial D$. Denote its velocity by $u=(u_1,u_2)$ and its vorticity by $\omega(x,t)$, where $t\ge 0$ and $\omega(x,0)=\omega_0(x)$.
+
+## Depends on
+
+- [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

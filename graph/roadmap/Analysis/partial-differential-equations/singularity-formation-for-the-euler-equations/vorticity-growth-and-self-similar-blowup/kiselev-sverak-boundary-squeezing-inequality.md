@@ -39,6 +39,10 @@ $$
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Gronwall inequality in integral form](../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
+## Expansion
+
+- Prove that on any interval where $0 < a(t) < b(t) < 1$, the moving bounds satisfy $\frac{d}{dt}(\log a(t) - \log b(t)) \le \frac{1}{2\pi}(\log a(t) - \log b(t)) + 2C$ (Kiselev and Šverák 2014, Section 4, proof of Theorem 1.1).
+
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 4, Proof of Theorem 1.1, lower and upper envelope estimates, logarithmic differential inequalities, and the final Gronwall estimate, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).

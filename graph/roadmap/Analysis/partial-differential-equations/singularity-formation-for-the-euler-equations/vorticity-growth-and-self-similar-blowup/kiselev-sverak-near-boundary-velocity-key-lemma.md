@@ -43,6 +43,10 @@ on their stated domains.
 - [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
 - [Green's function and Poisson kernel of a ball](../../../potential-theory/green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-ball.md)
 
+## Expansion
+
+- Prove that for $x \in D_1^\gamma$ (respectively $D_2^\gamma$), the contribution of the half-disk Biot–Savart kernel over $D^+ \setminus Q(x_1, x_2)$ to the velocity $u(x, t)$ has magnitude at most $C(\gamma) |x| \|\omega\|_{L^\infty}$ (Kiselev and Šverák 2014, Section 3, proof of Lemma 3.1).
+
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 3, Lemma 3.1, the two component velocity estimates, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
