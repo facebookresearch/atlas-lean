@@ -27,8 +27,9 @@ import Mathlib.Tactic.NormNum
 This module proves `cumulative_cases_parallel_trends_failure`, with the statement and docstring
 that the wanted statement of the same full name had; the reference to the wanted result
 `sird_policy_unconfoundedness_and_att` is now a reference to the proved theorem of that name. The
-binders `ha` and `haT` of the last claim, which the statement does not use, are named `_ha` and
-`_haT`, and the docstring says why. The private lemmas
+binders `ha` and `haT` of the last claim, to which no later binder refers, are named `_ha` and
+`_haT`, and the docstring says so. The private lemma `condExp_groups_eq` and its helper
+`condExp_eq_self_of_ae`, which only this module uses, are stated here; the other private lemmas
 about the group laws and the overlap condition are those of
 `Domains.Biology.Epidemiology.SIRDPolicyUnconfoundedness`, imported with `import all`.
 
@@ -49,9 +50,9 @@ because the mean of the propensity score is at most `1 - ε`.
    conditional means of `C s` given the pre-policy state in the two groups. For `s = a - 1` the
    same holds because `C (a - 1)` is a function of the pre-policy state, and the equality
    transfers from the untreated to the treated law because the propensity score is at most
-   `1 - ε` (`ac_overlap`). Hence the conditional means of the increments agree
-   (`cond_inc_groups`). Their means then agree if the pre-policy state has the same law in both
-   groups (Doob–Dynkin: a function of the pre-policy state is a function of its value,
+   `1 - ε` (`condExp_groups_eq`, `ac_overlap`). Hence the conditional means of the increments
+   agree (`cond_inc_groups`). Their means then agree if the pre-policy state has the same law
+   in both groups (Doob–Dynkin: a function of the pre-policy state is a function of its value,
    `integral_eq_of_map_eq`), or if the untreated one is almost surely constant (`part_three`).
 4. The model on four outcomes has the uniform law; the treated outcome `0` and the untreated
    outcome `1` share the pre-policy state `(1/2, 1/2, 0, 0)`, and the untreated outcomes `2` and
@@ -101,6 +102,47 @@ private theorem integral_eq_of_map_eq {ν₁ ν₀ : Measure Ω} {Fpre : Ω → 
   rw [h1, h0, h]
 
 variable {D : Ω → Bool} {Fpre : Ω → Fin 4 → ℝ} {p : (Fin 4 → ℝ) → ℝ} {ε : ℝ}
+
+private theorem condExp_eq_self_of_ae {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    (ν : @Measure Ω mΩ) [IsFiniteMeasure ν] {f ĝ : Ω → ℝ} (hĝ : StronglyMeasurable[m] ĝ)
+    (hfg : f =ᵐ[ν] ĝ)
+    (hint : Integrable f ν) : ν[f | m] =ᵐ[ν] ĝ := by
+  refine (condExp_congr_ae hfg).trans ?_
+  exact Filter.EventuallyEq.of_eq (condExp_of_stronglyMeasurable hm hĝ (hint.congr hfg))
+
+/-- The conditional means of `C s` given the pre-policy state agree between the groups, for
+`s = a - 1` as well, where `C (a - 1)` is a function of the pre-policy state. -/
+private theorem condExp_groups_eq (O : Overlap μ D Fpre p ε) {a T : ℕ} (C : ℕ → Ω → ℝ)
+    (hCint : ∀ s, a - 1 ≤ s → s ≤ T → Integrable (C s) μ) (hpre : a - 1 ≤ T)
+    (hpre' : ∃ ĝ : Ω → ℝ, StronglyMeasurable[MeasurableSpace.comap Fpre inferInstance] ĝ ∧
+      C (a - 1) =ᵐ[μ] ĝ)
+    (hident : ∀ s, a ≤ s → s ≤ T →
+      (μ[|D ⁻¹' {true}])[C s | MeasurableSpace.comap Fpre inferInstance] =ᵐ[μ[|D ⁻¹' {true}]]
+        (μ[|D ⁻¹' {false}])[C s | MeasurableSpace.comap Fpre inferInstance]) :
+    ∀ s, a - 1 ≤ s → s ≤ T →
+      (μ[|D ⁻¹' {true}])[C s | MeasurableSpace.comap Fpre inferInstance] =ᵐ[μ[|D ⁻¹' {true}]]
+        (μ[|D ⁻¹' {false}])[C s | MeasurableSpace.comap Fpre inferInstance] := by
+  intro s hs hsT
+  have hm : MeasurableSpace.comap Fpre inferInstance ≤ mΩ := O.hFpre.comap_le
+  have := O.prob_true
+  have := O.prob_false
+  by_cases has : a ≤ s
+  · exact hident s has hsT
+  · have hsa : s = a - 1 := by omega
+    subst hsa
+    obtain ⟨ĝ, hĝ, hCg⟩ := hpre'
+    have hint : Integrable (C (a - 1)) μ := hCint _ le_rfl hpre
+    have hac₁ : μ[|D ⁻¹' {true}] ≪ μ := ProbabilityTheory.cond_absolutelyContinuous
+    have hac₀ : μ[|D ⁻¹' {false}] ≪ μ := ProbabilityTheory.cond_absolutelyContinuous
+    have h1 := condExp_eq_self_of_ae hm (μ[|D ⁻¹' {true}]) hĝ (hac₁.ae_le hCg)
+      (integrable_cond hint (measure_group_ne_zero_true O.htreated O.hε))
+    have h0 := condExp_eq_self_of_ae hm (μ[|D ⁻¹' {false}]) hĝ (hac₀.ae_le hCg)
+      (integrable_cond hint
+        (measure_group_ne_zero_false O.hD O.hFpre O.hpropensity O.hε O.hoverlap))
+    have h0' : (μ[|D ⁻¹' {false}])[C (a - 1) | MeasurableSpace.comap Fpre inferInstance]
+        =ᵐ[μ[|D ⁻¹' {true}]] ĝ :=
+      ac_overlap O.hD O.hFpre O.hpropensity O.hε O.hoverlap stronglyMeasurable_condExp hĝ h0
+    exact h1.trans h0'.symm
 
 /-- The conditional means of the increments `C s - C (s - 1)` given the pre-policy state agree
 between the groups, for the treated law. -/
@@ -477,8 +519,8 @@ Moreover, some model on four outcomes satisfying all these hypotheses has unequa
 state laws, a nonzero untreated trend gap `E[C₀ a - C₀ (a - 1) ∣ G] - E[C₀ a - C₀ (a - 1) ∣ Gᶜ]`
 and a nonzero estimand-minus-ATT at `t = a`. Group means are conditional means given `D`.
 
-The hypotheses `_ha` and `_haT` of the last claim are the setting's, kept here, but that claim does
-not need them.
+The binders `_ha` and `_haT` of the last claim carry a leading `_` because no later binder
+refers to them; the model of that claim satisfies them.
 
 Source: B. Callaway and T. Li, "Policy evaluation during a pandemic", Journal of Econometrics
 236 (2023), 105454, https://doi.org/10.1016/j.jeconom.2023.03.009, Section 4.1, Theorem 1

@@ -202,49 +202,6 @@ private theorem Overlap.prob_false (O : Overlap μ D Fpre p ε) :
   ProbabilityTheory.cond_isProbabilityMeasure
     (measure_group_ne_zero_false O.hD O.hFpre O.hpropensity O.hε O.hoverlap)
 
-private theorem condExp_eq_self_of_ae {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
-    (ν : @Measure Ω mΩ) [IsFiniteMeasure ν] {f ĝ : Ω → ℝ} (hĝ : StronglyMeasurable[m] ĝ)
-    (hfg : f =ᵐ[ν] ĝ)
-    (hint : Integrable f ν) : ν[f | m] =ᵐ[ν] ĝ := by
-  refine (condExp_congr_ae hfg).trans ?_
-  exact Filter.EventuallyEq.of_eq (condExp_of_stronglyMeasurable hm hĝ (hint.congr hfg))
-
-/-- The conditional means of `C s` given the pre-policy state agree between the groups, for
-`s = a - 1` as well, where `C (a - 1)` is a function of the pre-policy state. -/
-private theorem condExp_groups_eq (O : Overlap μ D Fpre p ε) {a T : ℕ} (C : ℕ → Ω → ℝ)
-    (hCint : ∀ s, a - 1 ≤ s → s ≤ T → Integrable (C s) μ) (hpre : a - 1 ≤ T)
-    (hpre' : ∃ ĝ : Ω → ℝ, StronglyMeasurable[MeasurableSpace.comap Fpre inferInstance] ĝ ∧
-      C (a - 1) =ᵐ[μ] ĝ)
-    (hident : ∀ s, a ≤ s → s ≤ T →
-      (μ[|D ⁻¹' {true}])[C s | MeasurableSpace.comap Fpre inferInstance] =ᵐ[μ[|D ⁻¹' {true}]]
-        (μ[|D ⁻¹' {false}])[C s | MeasurableSpace.comap Fpre inferInstance]) :
-    ∀ s, a - 1 ≤ s → s ≤ T →
-      (μ[|D ⁻¹' {true}])[C s | MeasurableSpace.comap Fpre inferInstance] =ᵐ[μ[|D ⁻¹' {true}]]
-        (μ[|D ⁻¹' {false}])[C s | MeasurableSpace.comap Fpre inferInstance] := by
-  intro s hs hsT
-  have hm : MeasurableSpace.comap Fpre inferInstance ≤ mΩ := O.hFpre.comap_le
-  have := O.prob_true
-  have := O.prob_false
-  by_cases has : a ≤ s
-  · exact hident s has hsT
-  · have hsa : s = a - 1 := by omega
-    subst hsa
-    obtain ⟨ĝ, hĝ, hCg⟩ := hpre'
-    have hint : Integrable (C (a - 1)) μ := hCint _ le_rfl hpre
-    have hac₁ : μ[|D ⁻¹' {true}] ≪ μ := ProbabilityTheory.cond_absolutelyContinuous
-    have hac₀ : μ[|D ⁻¹' {false}] ≪ μ := ProbabilityTheory.cond_absolutelyContinuous
-    have h1 := condExp_eq_self_of_ae hm (μ[|D ⁻¹' {true}]) hĝ (hac₁.ae_le hCg)
-      (integrable_cond hint (measure_group_ne_zero_true O.htreated O.hε))
-    have h0 := condExp_eq_self_of_ae hm (μ[|D ⁻¹' {false}]) hĝ (hac₀.ae_le hCg)
-      (integrable_cond hint
-        (measure_group_ne_zero_false O.hD O.hFpre O.hpropensity O.hε O.hoverlap))
-    have h0' : (μ[|D ⁻¹' {false}])[C (a - 1) | MeasurableSpace.comap Fpre inferInstance]
-        =ᵐ[μ[|D ⁻¹' {true}]] ĝ :=
-      ac_overlap O.hD O.hFpre O.hpropensity O.hε O.hoverlap stronglyMeasurable_condExp hĝ h0
-    exact h1.trans h0'.symm
-
-
-
 /-! ### The stochastic SIRD recurrences as a one-step map -/
 
 /-- The deterministic part of one step of the stochastic SIRD recurrences, in the coordinates
@@ -543,26 +500,6 @@ private theorem setIntegral_group {G : Set Ω} (hGne : μ G ≠ 0) (h : Ω → �
   rw [setIntegral_univ, Set.univ_inter] at h1
   rw [h1, ← mul_assoc, mul_inv_cancel₀, one_mul]
   exact ENNReal.toReal_ne_zero.2 ⟨hGne, measure_ne_top μ G⟩
-
-/-- A bounded function of the conditioning σ-algebra is orthogonal to the residual of the
-conditional mean. -/
-private theorem integral_mul_resid {ν : @Measure Ω mΩ} [IsFiniteMeasure ν]
-    {m : MeasurableSpace Ω} (hm : m ≤ mΩ) {g X : Ω → ℝ} (hg : StronglyMeasurable[m] g) {K : ℝ}
-    (hgb : ∀ᵐ ω ∂ν, |g ω| ≤ K) (hX : Integrable X ν) :
-    ∫ ω, g ω * (X ω - ν[X | m] ω) ∂ν = 0 := by
-  have hgm : AEStronglyMeasurable[mΩ] g ν := (hg.mono hm).aestronglyMeasurable
-  have hgb' : ∀ᵐ ω ∂ν, ‖g ω‖ ≤ K := hgb.mono fun ω h => by simpa using h
-  have hgX : Integrable (fun ω => g ω * X ω) ν := hX.bdd_mul hgm hgb'
-  have hcE : Integrable (ν[X | m]) ν := integrable_condExp
-  have hgE : Integrable (fun ω => g ω * ν[X | m] ω) ν := hcE.bdd_mul hgm hgb'
-  have hpull : ν[fun ω => g ω * X ω | m] =ᵐ[ν] fun ω => g ω * ν[X | m] ω :=
-    condExp_mul_of_stronglyMeasurable_left hg hgX hX
-  have h1 : ∫ ω, g ω * ν[X | m] ω ∂ν = ∫ ω, g ω * X ω ∂ν := by
-    rw [← integral_congr_ae hpull]
-    exact integral_condExp hm
-  simp only [mul_sub]
-  rw [integral_sub hgX hgE, h1, sub_self]
-
 
 private theorem integrable_ind {D : Ω → Bool} (hD : Measurable D) :
     Integrable (fun ω => if D ω then (1 : ℝ) else 0) μ := by
