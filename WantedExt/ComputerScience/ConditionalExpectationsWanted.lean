@@ -31,7 +31,7 @@ This gives the conditional expectation at positive-mass prefixes and uses the sa
 at zero-mass prefixes, with no division by the prefix probability.
 
 Source: S. Vadhan, [*Basic Derandomization Techniques*, CS 225, Spring 2009](https://people.seas.harvard.edu/~salil/cs225/spring09/lecnotes/Chap3.pdf), §3.4.1 (prefix probabilities for independent fair bits). The source does not define this weighted sum for general coordinate laws or zero-mass prefixes. -/
-noncomputable def prefixExpectation [∀ i, Fintype (A i)]
+private noncomputable def prefixExpectation [∀ i, Fintype (A i)]
     (weight : ∀ i, A i → ℝ) (f : (∀ i, A i) → ℝ) (k : ℕ) (x : ∀ i, A i) : ℝ :=
   ∑ z : (∀ i, A i), (∏ i, weight i (z i)) * f (fun i => if i.val < k then x i else z i)
 
@@ -41,7 +41,7 @@ assignment with the greatest score, breaking ties by the first occurrence in the
 An empty list leaves the assignment unchanged.
 
 Source: S. Vadhan, [*Basic Derandomization Techniques*, CS 225, Spring 2009](https://people.seas.harvard.edu/~salil/cs225/spring09/lecnotes/Chap3.pdf), §3.4.1 (successively fixing bits). The source does not specify the scan of arbitrary coordinate lists, the tie rule, or the empty-list convention. -/
-def greedyAssignment {β : Type*} [LinearOrder β] (values : ∀ i, List (A i))
+private def greedyAssignment {β : Type*} [LinearOrder β] (values : ∀ i, List (A i))
     (score : ℕ → (∀ i, A i) → β) (initial : ∀ i, A i) : ∀ i, A i :=
   (List.finRange n).foldl (fun x i =>
     let best := (values i).foldl (fun (best : Option (A i × β)) a =>
@@ -53,13 +53,18 @@ def greedyAssignment {β : Type*} [LinearOrder β] (values : ∀ i, List (A i))
     | some (a, _) => Function.update x i a
     | none => x) initial
 
-/-- **The method of conditional expectations on finite product spaces.** Each coordinate law
-has nonnegative weights of total mass one. For a real-valued payoff `f` and a list containing
-all values of each coordinate, run `greedyAssignment` with `prefixExpectation` from the given
-initial assignment. The prefix expectation uses the product law on the remaining coordinates,
-even at a zero-mass prefix. The returned assignment maximizes the next expectation over all
-coordinate values at each prefix. Its prefix expectations are nondecreasing and its payoff is
-at least the original product expectation.
+/-- **The method of conditional expectations on finite product spaces.** For each coordinate
+$i<n$ let $w_i$ be nonnegative weights of total mass one on a finite set $A_i$, and let
+$f:\prod_i A_i\to\mathbb R$ be a payoff. For $k\in\mathbb N$ and $x\in\prod_i A_i$, the prefix
+expectation is $E_k(x)=\sum_z\bigl(\prod_i w_i(z_i)\bigr)\,f(x_{<k},z_{\ge k})$, where
+$(x_{<k},z_{\ge k})$ agrees with $x$ on the coordinates $i<k$ and with $z$ elsewhere. It uses the
+product law on the remaining coordinates even at a zero-mass prefix. Let $L_i$ be lists that
+contain every value of $A_i$. Starting from an initial assignment, the greedy scan sets the
+coordinates $i=0,\dots,n-1$ in turn, each to the first value in $L_i$ that maximizes $E_{i+1}$ of
+the current assignment with that coordinate replaced. The resulting assignment $x$ satisfies
+$E_{i+1}(x[i\mapsto a])\le E_{i+1}(x)$ for all $i<n$ and $a\in A_i$, and $E_k(x)\le E_{k+1}(x)$
+for $k<n$, so the prefix expectations are nondecreasing, and $E_0\le f(x)$, where $E_0$ is the
+expectation of $f$ under the product law.
 
 Source: S. Vadhan, [*Basic Derandomization Techniques*, CS 225, Spring 2009](https://people.seas.harvard.edu/~salil/cs225/spring09/lecnotes/Chap3.pdf), §3.4.1 (successive fixing for a success indicator and independent fair bits). The source does not prove the statement for arbitrary finite coordinate laws, real-valued payoffs and the specified zero-mass continuation. -/
 public theorem_wanted methodOfConditionalExpectations [∀ i, Fintype (A i)]
