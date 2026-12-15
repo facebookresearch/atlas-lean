@@ -27,8 +27,8 @@ sum of the distances `rfDist` from the trees of the profile (`profileRFDist`), a
 Robinson–Foulds supertrees, the fully binary supertrees on all the leaves of the profile that
 minimize it (`IsRFSupertree`). It derives from the first lemma that, for a fixed `S`, the distance
 `RF(S, T)` and the number `|F_T|` of clusters of `S` missing from `T` order alike the fully binary
-trees `T` with the leaf set of `S` and a fixed number of non-root internal nodes
-(`rfDist_le_rfDist_iff`).
+trees `T` with the leaf set of `S` (`rfDist_le_rfDist_iff`), which all have the same number of
+non-root internal nodes.
 
 ## Main definitions
 
@@ -45,8 +45,8 @@ trees `T` with the leaf set of `S` and a fixed number of non-root internal nodes
 * `rfDist_eq_and_mem_internalClusters_iff`: `RF(S, T) = |I(T)| - |I(S)| + 2 |F_T|`, and a cluster
   of a non-root internal node of `S` is one of `T` exactly when it has as many leaves as the
   cluster of its least common ancestor in `T`.
-* `rfDist_le_rfDist_iff`: for fully binary trees `T` and `T'` with the leaf set of `S` and
-  equally many non-root internal nodes, `RF(S, T) ≤ RF(S, T')` if and only if `|F_T| ≤ |F_T'|`.
+* `rfDist_le_rfDist_iff`: for fully binary trees `T` and `T'` with the leaf set of `S`,
+  `RF(S, T) ≤ RF(S, T')` if and only if `|F_T| ≤ |F_T'|`.
 
 ## Implementation notes
 
@@ -89,8 +89,9 @@ internal clusters are its members other than the `|L|` singletons and `L`, so it
 them, in truncated subtraction (`card_internalClusters`): fully binary trees with the same leaf
 set have equally many non-root internal nodes. So for a fixed `S`, Lemma 1 makes
 `RF(S, T) - 2 |F_T|` the same for all the fully binary trees `T` with the leaf set of `S`, which
-gives `rfDist_le_rfDist_iff`. Its hypothesis that `T` and `T'` have equally many non-root internal
-nodes, the fixed node count of the comparison, is therefore not used by its proof.
+gives `rfDist_le_rfDist_iff`. The fixed node count of the comparison is thus automatic, and the
+theorem has no hypothesis for it; `rfDist_le_rfDist_iff_of_card_internalClusters_eq` restates it
+with the node count fixed.
 
 ## References
 
@@ -304,29 +305,38 @@ theorem card_internalClusters {L : Finset α} {H : Finset (Finset α)}
     omega
 
 /-- **Comparing Robinson–Foulds distances through the clusters missing from a binary tree.** Let
-`S` be a rooted phylogenetic tree with no unary node and `T` and `T'` fully binary rooted trees
-with equally many non-root internal nodes, all with the leaf set `L`, encoded by a hierarchy `HS`
-and binary hierarchies `HT` and `HT'` on `L`. Write `F_T` and `F_T'` for the clusters of non-root
-internal nodes of `S` (`internalClusters`) that are not clusters of non-root internal nodes of `T`
-and of `T'`. Then `RF(S, T) ≤ RF(S, T')` if and only if `|F_T| ≤ |F_T'|`. The hypothesis
-`_hcount`, that `T` and `T'` have equally many non-root internal nodes, states the fixed node
-count of the comparison; the proof does not use it, as fully binary trees with the same leaf set
-always have `|L| - 2` of them (`card_internalClusters`, from `IsBinaryHierarchy.card_add_one`).
+`S` be a rooted phylogenetic tree with no unary node and `T` and `T'` fully binary rooted trees,
+all with the leaf set `L`, encoded by a hierarchy `HS` and binary hierarchies `HT` and `HT'` on
+`L`. Write `F_T` and `F_T'` for the clusters of non-root internal nodes of `S`
+(`internalClusters`) that are not clusters of non-root internal nodes of `T` and of `T'`. Then
+`RF(S, T) ≤ RF(S, T')` if and only if `|F_T| ≤ |F_T'|`. No node-count hypothesis is needed: fully
+binary trees with the same leaf set always have `|L| - 2` non-root internal nodes
+(`card_internalClusters`, from `IsBinaryHierarchy.card_add_one`), so the node count is fixed
+automatically.
 
 Source: derived here from Lemma 1 of M. S. Bansal, J. G. Burleigh, O. Eulenstein and
 D. Fernández-Baca, "Robinson–Foulds supertrees", Algorithms for Molecular Biology 5 (2010), 18,
 section "Structural Properties" (`rfDist_eq_and_mem_internalClusters_iff`). -/
 theorem rfDist_le_rfDist_iff {L : Finset α} {HS HT HT' : Finset (Finset α)}
-    (hS : IsHierarchy L HS) (hT : IsBinaryHierarchy L HT) (hT' : IsBinaryHierarchy L HT')
-    (_hcount : (internalClusters L HT).card = (internalClusters L HT').card) :
+    (hS : IsHierarchy L HS) (hT : IsBinaryHierarchy L HT) (hT' : IsBinaryHierarchy L HT') :
     rfDist L HS HT ≤ rfDist L HS HT' ↔
       ((internalClusters L HS).filter (· ∉ internalClusters L HT)).card ≤
         ((internalClusters L HS).filter (· ∉ internalClusters L HT')).card := by
-  clear _hcount
   have h := (rfDist_eq_and_mem_internalClusters_iff hS hT).1
   have h' := (rfDist_eq_and_mem_internalClusters_iff hS hT').1
   have hc : (internalClusters L HT).card = (internalClusters L HT').card := by
     rw [card_internalClusters hT, card_internalClusters hT']
   omega
+
+-- `rfDist_le_rfDist_iff` with the node count of `T` and `T'` fixed, as the comparison is usually
+-- stated; `_hcount` is not needed, since `card_internalClusters` gives both sides as `|L| - 2`.
+theorem rfDist_le_rfDist_iff_of_card_internalClusters_eq {L : Finset α}
+    {HS HT HT' : Finset (Finset α)} (hS : IsHierarchy L HS) (hT : IsBinaryHierarchy L HT)
+    (hT' : IsBinaryHierarchy L HT')
+    (_hcount : (internalClusters L HT).card = (internalClusters L HT').card) :
+    rfDist L HS HT ≤ rfDist L HS HT' ↔
+      ((internalClusters L HS).filter (· ∉ internalClusters L HT)).card ≤
+        ((internalClusters L HS).filter (· ∉ internalClusters L HT')).card :=
+  rfDist_le_rfDist_iff hS hT hT'
 
 end Domains.Biology.Phylogenetics.RobinsonFouldsLCA

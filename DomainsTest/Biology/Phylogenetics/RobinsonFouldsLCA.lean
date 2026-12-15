@@ -95,8 +95,7 @@ example : rfDist L HS HT ≤ rfDist L HS HT' ∧ ¬rfDist L HS HT' ≤ rfDist L 
     subst_vars
     unfold IsHierarchy IsBinaryHierarchy
     decide
-  have hc := (card_internalClusters h.2.1).trans (card_internalClusters h.2.2).symm
-  rw [rfDist_le_rfDist_iff h.1 h.2.1 h.2.2 hc, rfDist_le_rfDist_iff h.1 h.2.2 h.2.1 hc.symm]
+  rw [rfDist_le_rfDist_iff h.1 h.2.1 h.2.2, rfDist_le_rfDist_iff h.1 h.2.2 h.2.1]
   subst_vars
   decide
 
@@ -134,9 +133,8 @@ example : IsRFSupertree ![L, L] ![H₁, H₂] HA := by
     decide
   rw [IsRFSupertree, hU]
   refine ⟨h.2.2, fun HT' hT' => ?_⟩
-  have hc := (card_internalClusters h.2.2).trans (card_internalClusters hT').symm
-  have e₁ := (rfDist_le_rfDist_iff h.1 h.2.2 hT' hc).2 (by rw [hF₁]; exact Nat.zero_le _)
-  have e₂ := (rfDist_le_rfDist_iff h.2.1 h.2.2 hT' hc).2 (by simp [hF₂])
+  have e₁ := (rfDist_le_rfDist_iff h.1 h.2.2 hT').2 (by rw [hF₁]; exact Nat.zero_le _)
+  have e₂ := (rfDist_le_rfDist_iff h.2.1 h.2.2 hT').2 (by simp [hF₂])
   simp only [profileRFDist, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   omega
@@ -182,8 +180,7 @@ example : profileRFDist ![L] ![H₂] H₂ = 0 ∧ profileRFDist ![L] ![H₂] HA 
     decide
   rw [IsRFSupertree, hU]
   refine ⟨h.2, fun HT' hT' => ?_⟩
-  have hc := (card_internalClusters h.2).trans (card_internalClusters hT').symm
-  have e := (rfDist_le_rfDist_iff h.1 h.2 hT' hc).2 (by simp [hF₂])
+  have e := (rfDist_le_rfDist_iff h.1 h.2 hT').2 (by simp [hF₂])
   simpa only [profileRFDist, Fin.sum_univ_one, Matrix.cons_val_zero] using e
 
 end ThreeLeaves
