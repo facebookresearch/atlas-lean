@@ -1,0 +1,36 @@
+# Regret bound for UCB-V
+
+Let $K > 2$ arms have rewards almost surely in $[0, b]$, for some $b > 0$, i.i.d. for each arm and independent across arms,
+as in [UCB-V](ucb-v.md). Let $\mu_k$ and $\sigma_k^2$ be the mean and the variance of the rewards of arm $k$,
+$\mu^* = \max_k \mu_k$, $\Delta_k = \mu^* - \mu_k$, and let $R_n = \sum_{k=1}^K T_k(n) \Delta_k$ be the (cumulative)
+pseudo-regret of the first $n$ plays, where $T_k(n)$ is the number of times arm $k$ is chosen during the first $n$ plays.
+Its expectation is the [regret](../canonical-bandit-model/regret.md) of the policy, by the
+[regret decomposition](../regret-decomposition-for-stochastic-bandits.md).
+
+Run UCB-V with $c = 1$ and the exploration function $E_{s,t} = \zeta \log t$, for some $\zeta > 1$. Then there exists a
+constant $c_\zeta$ that depends on $\zeta$ only such that for $n \ge 2$
+
+$$
+\mathbb{E}[R_n] \le c_\zeta \Big(\sum_{k : \Delta_k > 0} \Big(\frac{\sigma_k^2}{\Delta_k} + 2b\Big)\Big) \log n.
+$$
+
+For instance, for $\zeta = 1.2$ the bound holds with $c_\zeta = 10$.
+
+## Depends on
+
+- [UCB-V](ucb-v.md)
+- [Pull count of an arm](../canonical-bandit-model/pull-count.md)
+- [Regret of a bandit policy](../canonical-bandit-model/regret.md)
+- [Regret decomposition for stochastic bandits](../regret-decomposition-for-stochastic-bandits.md)
+
+## Proof depends on
+
+- [Empirical Bernstein bound for bounded variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/empirical-bernstein-bound-for-bounded-variables.md)
+
+The source proves the bound from its Theorem 3, which bounds the expected sampling times of the suboptimal arms through
+its Theorem 2 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
+pp. 11–13, and the proof of Theorem 4, p. 13).
+
+## Sources
+
+- J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; the version read is the authors' copy, whose numbering and pages are used here, <https://imagine.enpc.fr/publications/papers/TCS08.pdf>: the variances $\sigma_k^2$ (p. 4), the pseudo-regret and Eq. (5), which equates its expectation with the expected regret (p. 5), and Theorem 4 (p. 13).
