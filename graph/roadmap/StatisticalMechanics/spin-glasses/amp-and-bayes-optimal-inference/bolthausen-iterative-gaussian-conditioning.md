@@ -4,7 +4,7 @@ Conditioning a GOE matrix $W$ on the linear observations $WQ=Y$ decomposes $W$ i
 
 Let $n\geq2$ and $1\leq t<n$, let $W\sim\operatorname{GOE}(n)$ be a real symmetric Gaussian matrix with independent entries on and above the diagonal having $\operatorname{Var}(W_{ij})=(1+\delta_{ij})/n$, and let $Q\in\mathbb R^{n\times t}$ be deterministic with full column rank. Let $P_Q=Q(Q^\top Q)^{-1}Q^\top$ and $P_Q^\perp=I_n-P_Q$.
 
-**Lemma (Feng–Venkataramanan–Rush–Samworth, 2022, Proposition 6.11).** Consider the linear constraint $WQ=Y$, where $Y\in\mathbb R^{n\times t}$ satisfies $Q^\top Y=Y^\top Q$. If $\widetilde W\sim\operatorname{GOE}(n)$ is an independent copy of $W$, then
+**Lemma (Feng–Venkataramanan–Rush–Samworth, 2022, Proposition 6.11; numbering as in arXiv:2105.02180v1).** Consider the linear constraint $WQ=Y$, where $Y\in\mathbb R^{n\times t}$ satisfies $Q^\top Y=Y^\top Q$. If $\widetilde W\sim\operatorname{GOE}(n)$ is an independent copy of $W$, then
 
 $$
 W\mid\{WQ=Y\}\ \stackrel d=\ P_Q^\perp\widetilde W P_Q^\perp+W_{\mathrm{det}}(Q,Y),
