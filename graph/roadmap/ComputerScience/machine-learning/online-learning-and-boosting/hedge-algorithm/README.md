@@ -38,9 +38,9 @@
 
 ## Tracking the best expert
 
-Herbster and Warmuth's Fixed-share algorithm follows each Hedge update by a share update, in which every expert passes
-a fixed fraction of its weight to the others, so that its loss stays close to that of the best sequence of experts
-with few shifts.
+Herbster and Warmuth's Fixed-share algorithm follows each Hedge update by a share update, in which every expert hands
+the same proportion $\alpha$ of its weight to the others; its loss then stays close to that of any sequence of experts
+that switches only a few times.
 
 - [$(c, \eta)$-realizable loss and prediction function](c-eta-realizable-loss-and-prediction-function.md)
 - [$k$-partitions of a trial sequence and their loss](k-partition-of-a-trial-sequence.md)

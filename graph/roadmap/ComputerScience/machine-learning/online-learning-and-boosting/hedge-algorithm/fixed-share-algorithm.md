@@ -36,4 +36,4 @@ None.
 
 ## Sources
 
-- M. Herbster and M. K. Warmuth, "Tracking the Best Expert", Machine Learning 32(2) (1998), 151–178, Section 2 (examples, loss functions and the loss $L(S, A)$ of an algorithm, p. 155) and Section 3, Figure 1 (the Fixed-share algorithm, with parameters "$0 < \eta, c$ and $0 \le \alpha \le 1$", initialization, prediction (2), Loss Update (3) and Fixed-share Update (4)), p. 156. <https://doi.org/10.1023/A:1007424614876>
+- M. Herbster and M. K. Warmuth, "Tracking the Best Expert", Machine Learning 32(2) (1998), 151–178, Section 2 (examples, loss functions and the loss $L(S, A)$ of an algorithm, p. 155) and Section 3, Figure 1 (the Fixed-share algorithm, with positive parameters $\eta$ and $c$ and a parameter $\alpha \in [0, 1]$, initialization, prediction (2), Loss Update (3) and Fixed-share Update (4)), p. 156. <https://doi.org/10.1023/A:1007424614876>
