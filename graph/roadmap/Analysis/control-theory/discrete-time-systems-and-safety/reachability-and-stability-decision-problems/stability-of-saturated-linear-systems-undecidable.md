@@ -19,11 +19,19 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 ## Proof depends on
 
-None.
+- [Strong simulation of Turing machines by sigma-star functions in dimension two](strong-simulation-of-turing-machines-by-sigma-star-functions.md)
+- [The hyperplane trajectory problem for sigma-star functions is undecidable](hyperplane-trajectories-of-sigma-star-functions-undecidable.md)
+- Turing machine immortality, Theorem 3.2 (Section 3, p. 449), citing Hooper 1966, pp. 219–234.
+- Lemmas 6.1–6.3 (Section 6), Lemma 6.4 (pp. 457–458), and the deduction of Theorem 2.1 (pp. 458–459).
 
 ## Expansion
 
-The proof reduces the Turing machine immortality problem, whether a given Turing machine has a configuration from which it never halts, which Hooper proved undecidable. It first simulates any Turing machine by a saturated linear system with a strong notion of simulation, then shows that it is undecidable whether a given continuous piecewise affine system has a trajectory contained in a given hyperplane, and finally reduces this problem to stability, global convergence, mortality and nilpotence of saturated linear systems. The source proves all four properties undecidable in the same theorem. A good expansion links a page for Hooper's theorem that Turing machine immortality is undecidable, and states the simulation of Turing machines by saturated linear systems. Through the identity $\mathrm{sat}(z) = \mathrm{ReLU}(z + 1) - \mathrm{ReLU}(z - 1) - 1$ the result also reduces to stability of linear plants with ReLU neural-network feedback.
+- Define the Turing machine quintuple model, its configuration space and partial successor function, and mortal and immortal configurations by whether successive configurations eventually reach a terminal configuration (Section 3, pp. 448–449).
+- Prove Hooper's theorem that determining whether a Turing machine has an immortal configuration is undecidable (Theorem 3.2, Section 3, p. 449, citing P. K. Hooper, "The undecidability of the Turing machine immortality problem", *Journal of Symbolic Logic* 31, 1966, pp. 219–234).
+- Define the saturation function $\sigma$ and its componentwise extension, a saturated linear function $x\mapsto\sigma(Ax)$ with a rational matrix $A$, and a $\sigma_0^*$-function as a composition of finitely many saturated linear functions (Section 2, pp. 444–445; Section 6, p. 455).
+- Define global convergence, mortality and nilpotence for a function $f:X\to X$ fixing $0$: respectively, every trajectory converges to $0$; every initial point reaches $0$ at some integer time $t\geq 0$; and some iterate $f^k$, with $k\geq 1$, is identically $0$ (Section 2, p. 444).
+- Prove Lemma 6.4 by reducing Theorem 5.1 to deciding each of global convergence, [global asymptotic stability](global-asymptotic-stability-of-discrete-time-maps.md), mortality and nilpotence for $\sigma_0^*$-functions $\mathbb R^4\to\mathbb R^4$, using Lemmas 6.1–6.3 (Section 6, pp. 457–458).
+- Prove Theorem 2.1 for all four properties of saturated linear functions by the deduction from Lemma 6.4 (Section 6, pp. 458–459).
 
 ## Sources
 
