@@ -14,7 +14,7 @@ public import MathlibExt.Analysis.PDE.CylinderSobolev
 public import WantedExt.Analysis.ShapeRegularAffineScalingWanted
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
-public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.Convex.Star
 
 /-!
 # The Bramble–Hilbert lemma
@@ -40,7 +40,7 @@ open MathlibExt.Analysis.Domain.BoundedLipschitzDomain (IsBoundedLipschitzDomain
 variable {d : ℕ}
 
 def IsStarShapedWithRespectToBall (D : Set (E d)) (c : E d) (ρ : ℝ) : Prop :=
-  0 < ρ ∧ Metric.ball c ρ ⊆ D ∧ ∀ x ∈ D, convexHull ℝ (insert x (Metric.ball c ρ)) ⊆ D
+  0 < ρ ∧ Metric.ball c ρ ⊆ D ∧ ∀ y ∈ Metric.ball c ρ, StarConvex ℝ y D
 
 def IsCutoffFunction (c : E d) (ρ : ℝ) (φ : E d → ℝ) : Prop :=
   ContDiff ℝ ∞ φ ∧ (∀ y, 0 ≤ φ y) ∧ tsupport φ = Metric.closedBall c ρ ∧ ∫ y, φ y = 1
@@ -75,8 +75,10 @@ shape-regular scaling module. `P_m` is the set of functions `ℝᵈ → ℝ` giv
 polynomial of total degree at most `m` (`IsPolynomialOfDegreeLE`, through `MvPolynomial`), so
 `P_{k-1}` is the space the page calls `𝒫_{k-1}(D)`. `D ⊆ ℝᵈ` is a bounded open set star-shaped
 with respect to the open ball `B = B(c, ρ)` of radius `ρ > 0` contained in `D`
-(`IsStarShapedWithRespectToBall`: `ρ > 0`, `B ⊆ D`, and the convex hull of `{x} ∪ B` lies in `D`
-for every `x ∈ D`), `h_D = diam D` (`Metric.diam`), and `γ = h_D / ρ` is the chunkiness
+(`IsStarShapedWithRespectToBall`: `ρ > 0`, `B ⊆ D`, and `D` is star-shaped about every point of
+`B` (`StarConvex ℝ y D` for `y ∈ B`), so that the segment from any `y ∈ B` to any `x ∈ D` lies
+in `D`; the sources ask instead that the closed convex hull of `{x} ∪ B` lie in `D`, which is
+stronger), `h_D = diam D` (`Metric.diam`), and `γ = h_D / ρ` is the chunkiness
 parameter of `D` relative to `B`. A cut-off function on `B` (`IsCutoffFunction`) is a smooth
 `φ ≥ 0` with `tsupport φ = closedBall c ρ` and `∫ φ = 1`; for weak derivatives `g α = D^α u` of
 `u` on `D` of every order `|α| ≤ m` (`IsWeakDerivOn`, so each `g α` is fixed up to a null set
@@ -121,7 +123,9 @@ C ρ^k |u|_{k,p,R}` and Theorem 2 reads `|F(u)| ≤ C₁ ρ^k |u|_{k,p,R}`, both
 independent of `ρ`; the powers of `h_D` are absorbed into the constants above.
 [S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element Methods*, 3rd ed.,
 Springer, 2008](https://doi.org/10.1007/978-0-387-75934-0), Chapter 4, Lemma 4.3.8
-(Bramble–Hilbert lemma), pp. 103–104, for part 1.
+(Bramble–Hilbert lemma), pp. 103–104 (not read; unverified), for part 1; of that locator only
+the number is corroborated, by Dekel–Leviatan's Section 2, which cites Brenner–Scott's
+"Theorem 4.3.8" for this result.
 [S. Dekel and D. Leviatan, The Bramble–Hilbert lemma for convex domains, *SIAM J. Math. Anal.*
 35 (2004), 1203–1212](https://doi.org/10.1137/S0036141002417589), Section 1 ((1.6) and the
 displayed Bramble–Hilbert Lemma) and Section 2 ((2.1), (2.3) and the properties of the cut-off
