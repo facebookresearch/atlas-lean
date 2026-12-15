@@ -2,7 +2,7 @@
 
 Let $f\colon X\to B$ be a morphism of [algebraic spaces](../../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md) of finite presentation. Let $\mathcal{F}$ and $\mathcal{G}$ be finitely presented $\mathcal{O}_X$-modules, flat over $B$, with support proper over $B$.
 
-**Proposition.** The [functor](../../../../CategoryTheory/categories-and-functors/functor.md) [$\mathit{Isom}(\mathcal{F},\mathcal{G})$](../../../not-yet-classified/general-stack-geometry/isom-presheaf.md) is an algebraic space affine and of finite presentation over $B$.
+The [functor](../../../../CategoryTheory/categories-and-functors/functor.md) [$\mathit{Isom}(\mathcal{F},\mathcal{G})$](../../../not-yet-classified/general-stack-geometry/isom-presheaf.md) is an algebraic space affine and of finite presentation over $B$.
 
 ## Expansion
 

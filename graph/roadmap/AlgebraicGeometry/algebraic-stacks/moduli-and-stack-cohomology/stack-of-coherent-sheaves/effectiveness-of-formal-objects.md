@@ -12,7 +12,7 @@ be the projection [functor](../../../../CategoryTheory/categories-and-functors/f
 
 Assume that $S$ is locally Noetherian and that $f$ is separated. Let $A$ be an $S$-algebra that is a complete local Noetherian ring, with maximal ideal $\mathfrak{m}$ and residue field $k=A/\mathfrak{m}$ of finite type over $S$.
 
-**Lemma.** For every such $A$, the functor from objects of $\mathcal{X}$ over $\operatorname{Spec}(A)$ to formal objects over $A$ that restricts an object to its truncations $\operatorname{Spec}(A/\mathfrak{m}^n)$ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md).
+For every such $A$, the functor from objects of $\mathcal{X}$ over $\operatorname{Spec}(A)$ to formal objects over $A$ that restricts an object to its truncations $\operatorname{Spec}(A/\mathfrak{m}^n)$ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md).
 
 ## Expansion
 

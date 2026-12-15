@@ -10,11 +10,10 @@ $$
 
 be the projection [functor](../../../../CategoryTheory/categories-and-functors/functor.md), and write $\mathcal{X}_T$ for its fibre category over $T$.
 
-**Lemma.** The functor $p$ is a stack in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$.
+The functor $p$ is a [stack in groupoids](../../../not-yet-classified/fppf-stacks/stack-in-groupoids.md) over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$.
 
 ## Expansion
 
-- Define a stack in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ (Stacks, Definition 02ZI).
 - Prove that for an fpqc covering $\{T_i\to T\}$ of algebraic spaces over $S$ and an algebraic space $B$ over $S$, the set $\mathrm{Mor}_S(T,B)$ is the equalizer of the two maps from $\prod_i\mathrm{Mor}_S(T_i,B)$ to $\prod_{i,j}\mathrm{Mor}_S(T_i\times_T T_j,B)$ (Descent on Spaces, Lemma 04P2).
 - Prove that every descent datum on quasi-coherent sheaves for an fpqc covering of algebraic spaces is effective, and that the functor from quasi-coherent modules to descent data is fully faithful (Descent on Spaces, Proposition 04W8).
 - Prove that for morphisms $X\xrightarrow{f}Y\to Z$ of algebraic spaces with $f$ flat and surjective and a quasi-coherent $\mathcal{O}_Y$-module $\mathcal{G}$, $\mathcal{G}$ is flat over $Z$ if and only if $f^*\mathcal{G}$ is (Morphisms of Spaces, Lemma 05VY).
@@ -28,6 +27,7 @@ be the projection [functor](../../../../CategoryTheory/categories-and-functors/f
 - [Characterization of categories fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](../quasi-coherent-sheaves-on-algebraic-stacks.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
+- [Stack In Groupoids](../../../not-yet-classified/fppf-stacks/stack-in-groupoids.md)
 
 ## Proof depends on
 

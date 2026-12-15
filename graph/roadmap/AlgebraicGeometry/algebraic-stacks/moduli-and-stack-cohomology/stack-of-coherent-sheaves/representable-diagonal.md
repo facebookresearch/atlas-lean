@@ -10,7 +10,7 @@ $$
 
 be the projection [functor](../../../../CategoryTheory/categories-and-functors/functor.md), and write $\mathcal{X}_T$ for its fibre category over $T$.
 
-**Lemma.** The diagonal
+The diagonal
 
 $$
 \Delta\colon\mathcal{X}\longrightarrow\mathcal{X}\times\mathcal{X}

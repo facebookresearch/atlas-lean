@@ -16,13 +16,11 @@ is representable by algebraic spaces (`Tag 08W6`), with $\mathrm{Isom}(\mathcal{
 
 ## Expansion
 
-Prove the base-change and change-of-base results used to reduce to a scheme $B$ and to $S=B$: Quot, Remark [Tag 08LP](https://stacks.math.columbia.edu/tag/08LP), and Algebraic Stacks, Sections [Tag 03YJ](https://stacks.math.columbia.edu/tag/03YJ) and [Tag 04X4](https://stacks.math.columbia.edu/tag/04X4).
-
-Prove that a separated finitely presented morphism $X\to\operatorname{Spec}(\Lambda)$ descends along $\Lambda=\operatorname{colim}_i\Lambda_i$, with each $\Lambda_i$ a finite type $\mathbf{Z}$-algebra, as in Limits of Spaces, Lemmas [Tag 07SK](https://stacks.math.columbia.edu/tag/07SK) and [Tag 0851](https://stacks.math.columbia.edu/tag/0851).
-
-Prove that a finite type $\mathbf{Z}$-algebra is a G-ring, as in More on Algebra, Proposition [Tag 07PX](https://stacks.math.columbia.edu/tag/07PX).
-
-Prove the strong formal effectiveness used to apply Artin's Axioms, Lemma [Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU), using Flatness on Spaces, Theorem [Tag 0CXB](https://stacks.math.columbia.edu/tag/0CXB).
+- Prove that for a morphism of algebraic spaces $B' \to B$ over $S$, with $X' = X \times_B B'$, the stack $\mathcal{C}oh_{X'/B'}$ is equivalent to the 2-fibre product $\mathcal{C}oh_{X/B} \times_{\mathcal{S}_B} \mathcal{S}_{B'}$ (Quot, Remark 08LP).
+- Prove that for a morphism of schemes $S \to S'$, algebraic stacks over $S$ correspond to pairs of an algebraic stack $\mathcal{X}'$ over $S'$ and a morphism $\mathcal{X}' \to (\mathrm{Sch}/S)_{\mathrm{fppf}}$ of algebraic stacks over $S'$ (Algebraic Stacks, Lemma 04X5).
+- Prove that a separated morphism of finite presentation $X \to \operatorname{Spec}(\Lambda)$, with $\Lambda = \operatorname{colim}_i \Lambda_i$ a directed colimit of rings, is the base change of a separated morphism of finite presentation $X_i \to \operatorname{Spec}(\Lambda_i)$ for some $i$ (Limits of Spaces, Lemmas 07SK and 0851).
+- Prove that every finite type $\mathbf{Z}$-algebra is a G-ring (More on Algebra, Proposition 07PX).
+- Prove that for an inverse system of rings $(A_n)$ with surjective transition maps whose kernels are locally nilpotent, $A = \lim_n A_n$, an algebraic space $X$ separated and of finite presentation over $A$ with $X_n = X \times_{\operatorname{Spec}(A)} \operatorname{Spec}(A_n)$, and finitely presented $\mathcal{O}_{X_n}$-modules $\mathcal{F}_n$, flat over $A_n$ with support proper over $A_n$, with isomorphisms $\mathcal{F}_n \otimes_{\mathcal{O}_{X_n}} \mathcal{O}_{X_{n-1}} \cong \mathcal{F}_{n-1}$, there is a finitely presented $\mathcal{O}_X$-module $\mathcal{F}$, flat over $A$ with support proper over $A$, such that $\mathcal{F}_n \cong \mathcal{F} \otimes_{\mathcal{O}_X} \mathcal{O}_{X_n}$ for all $n$ compatibly with these isomorphisms (Flatness on Spaces, Theorem 0CXB).
 
 ## Depends on
 

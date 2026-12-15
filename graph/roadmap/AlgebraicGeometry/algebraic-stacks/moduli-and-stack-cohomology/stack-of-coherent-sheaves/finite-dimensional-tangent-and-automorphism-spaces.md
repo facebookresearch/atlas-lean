@@ -12,7 +12,7 @@ be the projection [functor](../../../../CategoryTheory/categories-and-functors/f
 
 Assume that $S$ is locally Noetherian and that $B\to S$ is locally of finite presentation. Let $k$ be a finite type field over $S$, and let $x_0=(\operatorname{Spec}(k),g_0,\mathcal{G}_0)$ be an object of $\mathcal{X}$ over $k$. Write $\mathcal{F}_{\mathcal{X},k,x_0}$ for the predeformation category of $\mathcal{X}$ at $x_0$.
 
-**Lemma.** Its tangent and infinitesimal automorphism spaces
+Its tangent and infinitesimal automorphism spaces
 
 $$
 T\mathcal{F}_{\mathcal{X},k,x_0}\qquad\text{and}\qquad\operatorname{Inf}(\mathcal{F}_{\mathcal{X},k,x_0})

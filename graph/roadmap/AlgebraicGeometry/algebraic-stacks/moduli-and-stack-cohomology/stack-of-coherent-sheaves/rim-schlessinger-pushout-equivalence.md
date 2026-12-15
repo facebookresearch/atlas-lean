@@ -10,9 +10,9 @@ $$
 
 be the projection [functor](../../../../CategoryTheory/categories-and-functors/functor.md), and write $\mathcal{X}_T$ for its fibre category over $T$.
 
-Let $Z\to Z'$, $Z\to Y$, $Z'\to Y'$, and $Y\to Y'$ form a pushout square of schemes over $S$, with $Y'=Y\amalg_Z Z'$. Assume that $Z\to Z'$ is a [thickening](../../artin-and-deligne-mumford-stacks/rim-schlessinger-condition-for-algebraic-stacks.md) and $Z\to Y$ is affine.
+Let $Z\to Z'$, $Z\to Y$, $Z'\to Y'$, and $Y\to Y'$ form a pushout square of schemes over $S$, with $Y'=Y\amalg_Z Z'$. Assume that $Z\to Z'$ is a thickening and $Z\to Y$ is affine.
 
-**Lemma.** The restriction functor
+The restriction functor
 
 $$
 \mathcal{X}_{Y'}\longrightarrow\mathcal{X}_Y\times_{\mathcal{X}_Z}\mathcal{X}_{Z'}
@@ -22,6 +22,7 @@ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalen
 
 ## Expansion
 
+- Define thickenings of schemes (More on Morphisms, Definition 04EX).
 - Prove that the pushout in schemes of a thickening along an affine morphism of schemes over $S$ is also a pushout in algebraic spaces over $S$ (Pushouts of Spaces, Lemma 07SY).
 - Prove that for a pushout $Y'=Y\amalg_X X'$ of algebraic spaces along a thickening $X\to X'$ and an affine morphism $X\to Y$, and a morphism $V'\to Y'$, quasi-coherent $\mathcal{O}_{V'}$-modules flat over $Y'$ are equivalent to triples of flat quasi-coherent modules on $Y\times_{Y'}V'$ and $X'\times_{Y'}V'$ with an isomorphism of their pullbacks to $X\times_{Y'}V'$, compatibly with finite type and finite presentation (Pushouts of Spaces, Lemma 08KV).
 - Prove that $(T,g,\mathcal{F})\mapsto(T,g)$ is a $1$-morphism from $\mathcal{C}oh_{X/B}$ to the stack in sets of $B$, and that its $2$-fibre product with the morphism induced by any $B'\to B$ is $\mathcal{C}oh_{X'/B'}$ for $X'=X\times_B B'$ (Quot, Remark 08LP).
@@ -32,8 +33,11 @@ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalen
 - [Characterization of categories fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](../quasi-coherent-sheaves-on-algebraic-stacks.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Strong Rim–Schlessinger condition for algebraic stacks](../../artin-and-deligne-mumford-stacks/rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
+
+## Proof depends on
+
+- [Strong Rim–Schlessinger condition for algebraic stacks](../../artin-and-deligne-mumford-stacks/rim-schlessinger-condition-for-algebraic-stacks.md)
 
 ## Sources
 

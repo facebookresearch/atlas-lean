@@ -7,7 +7,7 @@ Let $S$ be a locally Noetherian scheme and let $\mathcal{X}$ be a [category fibe
 3. $\mathcal{X}$ is limit preserving; and
 4. for every affine open $\operatorname{Spec}(\Lambda)\subset S$, every inverse system $(R_n)$ of $\Lambda$-algebras with surjective transition maps such that $\operatorname{Ker}(R_m\to R_n)$ is an ideal of square zero for all $m\geq n$, and every system $(\xi_n)$ of objects of $\mathcal{X}$ lying over the system $(\operatorname{Spec}(R_n))$, there is an object $\xi$ of $\mathcal{X}$ over $\operatorname{Spec}(\lim_n R_n)$ whose restriction to $\operatorname{Spec}(R_n)$ gives the system $(\xi_n)$.
 
-**Lemma.** Then $\mathcal{X}$ satisfies openness of versality.
+Then $\mathcal{X}$ satisfies openness of versality.
 
 ## Expansion
 
