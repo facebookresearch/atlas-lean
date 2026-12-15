@@ -41,17 +41,6 @@ namespace WantedExt.Biology.Biophysics.MultistationarityDegreeCriterionWanted
 
 variable {n ℓ d : ℕ} {G : ReactionSystem n ℓ}
 
-/- A `C¹` map between finite-dimensional real normed spaces is Lipschitz on each closed ball. -/
-theorem exists_lipschitzOnWith_closedBall {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {g : E → F}
-    (hg : ContDiff ℝ 1 g) (x : E) (r : ℝ) : ∃ L, LipschitzOnWith L g (closedBall x r) := by
-  obtain ⟨C, hC⟩ := (isCompact_closedBall x r).exists_bound_of_continuousOn
-    (hg.continuous_fderiv one_ne_zero).continuousOn
-  refine ⟨Real.toNNReal C, Convex.lipschitzOnWith_of_nnNorm_fderiv_le
-    (fun y _ => hg.differentiable one_ne_zero y) (fun y hy => ?_) (convex_closedBall x r)⟩
-  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal']
-  exact (hC y hy).trans (le_max_left _ _)
-
 /- **Quasi-positivity.** For an admissible system, at a nonnegative point with `x i = 0` the
 `i`-th coordinate of `f(x)` is nonnegative. -/
 theorem ReactionSystem.f_nonneg_of_eq_zero (hG : G.Admissible) {x : Fin n → ℝ}
@@ -140,8 +129,8 @@ theorem ReactionSystem.IsTrajectory.nonneg (hG : G.Admissible) {x₀ : Fin n →
     {y : ℝ → Fin n → ℝ} (hy : G.IsTrajectory x₀ y) (hx₀ : ∀ i, 0 ≤ x₀ i) {t : ℝ} (ht : 0 ≤ t)
     (i : Fin n) : 0 ≤ y t i := by
   obtain ⟨M, hM⟩ := hy.exists_bound t
-  obtain ⟨L, hL⟩ := exists_lipschitzOnWith_closedBall (ReactionSystem.contDiff_f hG)
-    (0 : Fin n → ℝ) M
+  obtain ⟨L, hL⟩ := (ReactionSystem.contDiff_f hG).contDiffOn.exists_lipschitzOnWith one_ne_zero
+    (convex_closedBall (0 : Fin n → ℝ) M) (isCompact_closedBall (0 : Fin n → ℝ) M)
   let neg : ℝ → Fin n → ℝ := fun s j => max 0 (-y s j)
   let w : ℝ → ℝ := fun s => ∑ j, (neg s j) ^ 2
   let w' : ℝ → ℝ := fun s => ∑ j, 2 * neg s j * (-G.f (y s) j)
@@ -234,8 +223,9 @@ theorem ReactionSystem.IsTrajectory.eq_of_isTrajectory (hG : G.Admissible) {x₀
     (ht : 0 ≤ t) : y t = z t := by
   obtain ⟨M₁, hM₁⟩ := hy.exists_bound t
   obtain ⟨M₂, hM₂⟩ := hz.exists_bound t
-  obtain ⟨L, hL⟩ := exists_lipschitzOnWith_closedBall (ReactionSystem.contDiff_f hG)
-    (0 : Fin n → ℝ) (max M₁ M₂)
+  obtain ⟨L, hL⟩ := (ReactionSystem.contDiff_f hG).contDiffOn.exists_lipschitzOnWith one_ne_zero
+    (convex_closedBall (0 : Fin n → ℝ) (max M₁ M₂))
+    (isCompact_closedBall (0 : Fin n → ℝ) (max M₁ M₂))
   have := ODE_solution_unique_of_mem_Icc_right (v := fun _ => G.f)
     (s := fun _ => closedBall (0 : Fin n → ℝ) (max M₁ M₂)) (K := L) (a := 0) (b := t)
     (fun _ _ => hL) (hy.continuousOn fun _ hs => hs.1)
@@ -252,7 +242,7 @@ finite-dimensional real normed space and `y₀` a solution of `ẏ = g(y)` on `[
 on `[0, T]`, for a constant `C`.
 
 Source: derived here, from Grönwall's inequality. -/
-theorem exists_dist_le_of_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private theorem exists_dist_le_of_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {g : E → E} (hg : ContDiff ℝ 1 g) {y₀ : ℝ → E}
     (hy₀ : ∀ t, 0 ≤ t → HasDerivAt y₀ (g (y₀ t)) t) (T : ℝ) :
     ∃ δ > 0, ∃ C, ∀ y : ℝ → E, (∀ t, 0 ≤ t → HasDerivAt y (g (y t)) t) →
@@ -262,7 +252,8 @@ theorem exists_dist_le_of_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedS
   obtain ⟨M, hM⟩ : ∃ M, ∀ t ∈ Icc 0 T, ‖y₀ t‖ ≤ M :=
     isCompact_Icc.exists_bound_of_continuousOn
       (fun t ht => (hy₀ t ht.1).continuousAt.continuousWithinAt)
-  obtain ⟨L, hL⟩ := exists_lipschitzOnWith_closedBall hg (0 : E) (M + 1)
+  obtain ⟨L, hL⟩ := hg.contDiffOn.exists_lipschitzOnWith one_ne_zero
+    (convex_closedBall (0 : E) (M + 1)) (isCompact_closedBall (0 : E) (M + 1))
   set C := Real.exp (L * max T 0) with hCdef
   have hC1 : 1 ≤ C := Real.one_le_exp (mul_nonneg L.2 (le_max_right _ _))
   have hexp : ∀ t ∈ Icc (0 : ℝ) T, Real.exp (L * (t - 0)) ≤ C := by
