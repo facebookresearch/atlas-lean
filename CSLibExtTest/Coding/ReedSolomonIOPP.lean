@@ -75,8 +75,10 @@ theorem acceptAll_mem {F A C : Type*} [Field F] [DecidableEq F] {n d : ℕ} (α 
   refine ((interactiveOracleProofsOfProximity (A := A) (C := C) α hα hn hd _ δ 1 rfl
     zero_le_one 0).2 _).mpr
       ⟨fun f _ => ⟨constProver a, ?_⟩, fun f _ P => ?_, fun f P r hr => ?_⟩
-  · simp [execution_acceptAll]
-  · simp [execution_acceptAll]
+  · rw [execution_acceptAll, PMF.pure_map]
+    exact PMF.pure_apply_self _
+  · rw [execution_acceptAll, PMF.pure_map, ENNReal.ofReal_one]
+    exact PMF.coe_le_one _ _
   · rw [execution_acceptAll, PMF.support_pure, Set.mem_singleton_iff] at hr
     simp [hr]
 
@@ -108,7 +110,8 @@ theorem readBoth_mem {F A C : Type*} [Field F] [DecidableEq F] (α : Fin 2 → F
   refine ((interactiveOracleProofsOfProximity (A := A) (C := C) α hα two_pos hd _ δ 0 rfl
     le_rfl 2).2 _).mpr
       ⟨fun f hf => ⟨constProver a, ?_⟩, fun f hfar P => ?_, fun f P r hr => ?_⟩
-  · simp [execution_readBoth, hf]
+  · rw [execution_readBoth, PMF.pure_map, decide_eq_true hf]
+    exact PMF.pure_apply_self _
   · have hnot : f ∉ code α d := fun hf => by
       have h := hfar f hf
       simp [relativeDistance] at h
