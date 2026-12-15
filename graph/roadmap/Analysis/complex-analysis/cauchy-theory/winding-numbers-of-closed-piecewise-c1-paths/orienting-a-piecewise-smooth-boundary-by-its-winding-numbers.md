@@ -10,11 +10,10 @@ Here $n(\Gamma;z)=(2\pi i)^{-1}\int_\Gamma (\zeta-z)^{-1}\,d\zeta$ is the sum of
 
 ## Depends on
 
+- [Complex integral along a piecewise smooth path](../contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md): integrate on each smooth path with its given orientation.
+- [Piecewise smooth path in the complex plane](../contour-integrals-and-antiderivatives/piecewise-smooth-plane-path.md): Lebl also requires nonzero velocity up to the one-sided endpoints.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the boundary paths cover the frontier, not the filled set.
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): every neighborhood of a boundary point must meet the exterior of the closure, not merely the complement of $U$.
-- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): a closed path has equal endpoints; a simple closed path is injective before its repeated endpoint.
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): on each interval of a finite partition the velocity extends continuously to both ends.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): on a smooth piece, the contour integral in the winding number integrates the kernel along the parameter times the complex velocity.
 
 ## Proof depends on
 
