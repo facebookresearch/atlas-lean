@@ -14,7 +14,7 @@ For a positive integer $e$, $F^e$ denotes the $e$-fold iterate of $F$: $F^e(x)=x
 
 ## Expansion
 
-- Define the characteristic of a commutative ring and rings of prime characteristic $p$.
+- Define the characteristic of a commutative ring and rings of prime characteristic $p$ (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
 
 ## Sources
 
