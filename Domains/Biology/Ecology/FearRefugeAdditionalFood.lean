@@ -10,8 +10,13 @@ module
 
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Domains.Biology.Dynamics.TuringPatterns
+public import Mathlib.Algebra.Ring.Periodic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Domains.Biology.Dynamics.PlanarStability
@@ -25,6 +30,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -42,10 +49,17 @@ of the prey hides in a refuge, and predators also eat an additional food of biom
 (quality `α`, encounter rate `η`) through a Beddington–DeAngelis response with interference `l`,
 and compete at rate `μ₂`.
 
+In space both species also diffuse, with coefficients `d₁` and `d₂`
+(`Params.IsSpatialSolution`, the source's system (5)). In the nonlocal version the fear term of the
+prey at `x` sees the predator density `(φ ∗ v)(x) = ∫ φ(x - y) v(y) dy` averaged by a kernel `φ`
+(`Params.IsNonlocalSolution`, the source's system (6)), for which the source takes a kernel of
+nonlocal fear (`IsFearKernel`).
+
 ## Main results
 
-Except for `turing_instability`, which needs only positive diffusion coefficients, the results
-assume `Params.Admissible`.
+Except for `turing_instability`, which needs only positive diffusion coefficients, and
+`homogeneous_steadyState_iff`, which needs no sign condition, the results assume
+`Params.Admissible`.
 
 * `wellPosed`: forward solutions start from every state of the closed quadrant; one that starts
   there stays in it and is bounded, and `limsup u ≤ ū = (r - d) / p` and
@@ -63,6 +77,9 @@ assume `Params.Admissible`.
   coefficients `d₁, d₂ > 0`, every Fourier mode whose squared wavenumber lies strictly between
   the roots of `d₁ d₂ k⁴ - (d₂ a₁₁ + d₁ a₂₂) k² + det J` is unstable, where `J = (aᵢⱼ)` is the
   Jacobian of the kinetics at any state; the homogeneous mode is stable when `tr J < 0 < det J`.
+* `homogeneous_steadyState_iff`: for a kernel with integral `1`, a constant pair of densities
+  solves the spatial model, and solves the nonlocal model, exactly when it is an equilibrium of the
+  kinetics.
 
 ## Implementation notes
 
@@ -78,15 +95,19 @@ proved, with a singular Jacobian at the threshold. A transcritical bifurcation a
 Sotomayor's nondegeneracy conditions; they are neither proved nor assumed here, and at `E₁` one of
 them fails for some admissible parameters.
 The Hopf bifurcation at the coexistence state is the wanted statement
-`WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted.hopf_bifurcation`. The nonlocal model is
-not treated.
+`WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted.hopf_bifurcation`. Of the spatial and
+nonlocal models only the definitions and their spatially homogeneous steady states are formalized;
+the source's Turing analysis of the nonlocal model (its Appendix B) and its simulated patterns are
+not treated. Both models are written on the whole space, with the source's periodic boundary
+conditions as periodicity in each coordinate, and with Lean's conventions: a quotient by zero is
+`0`, and so is the integral of a function that is not integrable.
 
 ## References
 
-* Sangeeta Saha, Swadesh Pal and Roderick Melnik, *Analysis of the impact of fear in the presence
-  of additional food and prey refuge with nonlocal predator–prey models*, Ecological Modelling
-  505 (2025), 111103; numbering as in arXiv:2310.01392v3: Section 2, Eqs. (4)–(5), Theorems
-  3.1–3.3 and 3.5, Eqs. (8)–(12), and Appendix A.
+* [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of additional
+  food and prey refuge with nonlocal predator-prey models* (Section 2, Eqs. (4)–(6), Theorems
+  3.1–3.3 and 3.5, Eqs. (8)–(12), and Appendix A)][saha2025fear], published in Ecological
+  Modelling 505 (2025), 111103; the numbering is that of arXiv:2310.01392v3.
 -/
 
 @[expose] public section
@@ -1039,6 +1060,196 @@ theorem turing_instability (x : Fin 2 → ℝ) {d₁ d₂ : ℝ} (hd₁ : 0 < d�
     exact Real.sqrt_pos.1 (by linarith)
   rw [det_modeMatrix]
   exact (dispersionDet_neg_iff hd₁ hd₂ _).2 ⟨hdisc, hk₁, hk₂⟩
+
+end Params
+
+/-! ### The spatial and nonlocal models -/
+
+/-- **Kernel of nonlocal fear.** A function $\phi : \mathbb{R} \to \mathbb{R}$ is a kernel of
+nonlocal fear of range $\delta$ when it is nonnegative, vanishes outside $[-\delta, \delta]$ and has
+integral $1$:
+$$\phi(y) \ge 0 \text{ for all } y, \qquad \phi(y) = 0 \text{ for } |y| > \delta, \qquad
+\int_{-\infty}^{\infty} \phi(y)\,dy = 1.$$
+In the nonlocal predator–prey model a prey at $x$ is frightened by the predators at the points $y$
+with $|x - y| \le \delta$, with weight $\phi(x - y)$.
+
+Source: [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of
+additional food and prey refuge with nonlocal predator-prey models* (§2.2, p. 6)][saha2025fear],
+which takes "the kernel function $\phi_\delta$ to be non-negative with compact support", with
+$\delta$ "the range of nonlocal interaction", and assumes
+$\int_{-\infty}^{\infty} \phi_\delta(y)\,dy = 1$ "to preserve the same homogeneous steady-state
+solutions for both the local and nonlocal models"; it uses the top-hat kernel. -/
+def IsFearKernel (δ : ℝ) (φ : ℝ → ℝ) : Prop :=
+  (∀ y, 0 ≤ φ y) ∧ (∀ y, δ < |y| → φ y = 0) ∧ ∫ y, φ y = 1
+
+-- The predator density `(φ ∗ w)(x) = ∫ φ(x - y) w(y) dy` that the prey at `x` responds to in the
+-- nonlocal model.
+noncomputable def fearDensity (φ w : ℝ → ℝ) (x : ℝ) : ℝ :=
+  ∫ y, φ (x - y) * w y
+
+-- With a kernel of integral `1`, a constant density is its own fear density.
+theorem fearDensity_const {φ : ℝ → ℝ} (hφ : ∫ y, φ y = 1) (c x : ℝ) :
+    fearDensity φ (fun _ => c) x = c := by
+  rw [fearDensity, MeasureTheory.integral_mul_const,
+    MeasureTheory.integral_sub_left_eq_self φ MeasureTheory.volume x, hφ, one_mul]
+
+namespace Params
+
+variable (P : Params)
+
+-- The reaction terms of the nonlocal model at the state `x = (u, v)`, when the prey responds to
+-- the predator density `w`: `r u / (1 + ω w) - d u - p u² - a (1 - m) u v / D` for the prey and
+-- `field x 1` for the predator, with `D = s + (1 - m) u + l v`. Only the fear term sees `w`.
+noncomputable def nonlocalField (x : Fin 2 → ℝ) (w : ℝ) : Fin 2 → ℝ :=
+  ![P.r * x 0 / (1 + P.ω * w) - P.d * x 0 - P.p * x 0 ^ 2 - P.a * (1 - P.m) * x 0 * x 1 / P.den x,
+    P.field x 1]
+
+-- When the prey responds to the local predator density, the nonlocal reaction terms are the
+-- kinetics.
+theorem nonlocalField_self (x : Fin 2 → ℝ) : P.nonlocalField x (x 1) = P.field x := by
+  funext i
+  fin_cases i <;> rfl
+
+/-- **Spatial predator–prey model with fear, prey refuge and additional food.** Let $d_1, d_2$ be
+real numbers and $L_1, \dots, L_n$ periods. A pair $u, v : \mathbb{R} \times \mathbb{R}^n \to
+\mathbb{R}$ of prey and predator densities is a solution of the spatial model with diffusion
+coefficients $d_1, d_2$,
+$$\begin{aligned}
+\frac{\partial u}{\partial t} &= d_1 \Delta u + \frac{ru}{1 + \omega v} - du - pu^2
+  - \frac{a(1-m)uv}{s + (1-m)u + lv},\\
+\frac{\partial v}{\partial t} &= d_2 \Delta v + \frac{ca\{(1-m)u + \eta A\}v}{s + (1-m)u + lv}
+  - \mu_1 v - \mu_2 v^2,
+\end{aligned}$$
+with $s = b + \alpha\eta A$ and $\Delta$ the Laplacian in $x$, for times $t > 0$ and periodic
+with period $L_i$ in the $i$-th coordinate, when:
+* for each $t > 0$, $u(t, \cdot)$ and $v(t, \cdot)$ are unchanged by adding $L_i$ to the $i$-th
+  coordinate, for each $i$, and are twice continuously differentiable;
+* $u$ and $v$ are continuously differentiable in $(t, x)$ on $(0, \infty) \times \mathbb{R}^n$;
+* both equations hold at every $t > 0$ and $x \in \mathbb{R}^n$, where a quotient by zero is read
+  as $0$.
+
+The source poses this system, its (5), on a bounded domain of $\mathbb{R}^n$ for $n = 1, 2$, with
+periodic boundary conditions and nonnegative initial conditions, every parameter positive and
+$r > d$. Here the domain is all of $\mathbb{R}^n$ and the periodic boundary conditions of a box with
+sides $L_1, \dots, L_n$ are the periodicity in each coordinate; the initial conditions and the
+signs of the parameters are not part of the definition.
+
+Source: [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of
+additional food and prey refuge with nonlocal predator-prey models*
+(§2.1, (5), pp. 5–6)][saha2025fear]. -/
+def IsSpatialSolution {n : ℕ} (d₁ d₂ : ℝ) (L : Fin n → ℝ)
+    (u v : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
+  (∀ t, 0 < t → ∀ x i, u t (x + L i • EuclideanSpace.single i 1) = u t x ∧
+    v t (x + L i • EuclideanSpace.single i 1) = v t x) ∧
+  ContDiffOn ℝ 1 (fun q : ℝ × EuclideanSpace ℝ (Fin n) => u q.1 q.2) (Ioi 0 ×ˢ univ) ∧
+  ContDiffOn ℝ 1 (fun q : ℝ × EuclideanSpace ℝ (Fin n) => v q.1 q.2) (Ioi 0 ×ˢ univ) ∧
+  (∀ t, 0 < t → ContDiff ℝ 2 (u t) ∧ ContDiff ℝ 2 (v t)) ∧
+  ∀ t, 0 < t → ∀ x,
+    HasDerivAt (fun τ => u τ x)
+      (d₁ * Laplacian.laplacian (u t) x + P.field ![u t x, v t x] 0) t ∧
+    HasDerivAt (fun τ => v τ x)
+      (d₂ * Laplacian.laplacian (v t) x + P.field ![u t x, v t x] 1) t
+
+/-- **Nonlocal predator–prey model with fear, prey refuge and additional food.** Let $d_1, d_2$ be
+real numbers, $L$ a period and $\phi : \mathbb{R} \to \mathbb{R}$ a kernel, and write
+$$(\phi * v)(x, t) = \int_{-\infty}^{\infty} \phi(x - y)\, v(y, t)\, dy.$$
+A pair $u, v : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ of prey and predator densities on the
+line is a solution of the nonlocal model with diffusion coefficients $d_1, d_2$ and kernel $\phi$,
+$$\begin{aligned}
+\frac{\partial u}{\partial t} &= d_1 \frac{\partial^2 u}{\partial x^2}
+  + \frac{ru}{1 + \omega(\phi * v)} - du - pu^2 - \frac{a(1-m)uv}{s + (1-m)u + lv},\\
+\frac{\partial v}{\partial t} &= d_2 \frac{\partial^2 v}{\partial x^2}
+  + \frac{ca\{(1-m)u + \eta A\}v}{s + (1-m)u + lv} - \mu_1 v - \mu_2 v^2,
+\end{aligned}$$
+with $s = b + \alpha\eta A$, for times $t > 0$ and $L$-periodic in $x$, when:
+* for each $t > 0$, $u(t, \cdot)$ and $v(t, \cdot)$ are $L$-periodic and twice continuously
+  differentiable;
+* $u$ and $v$ are continuously differentiable in $(t, x)$ on $(0, \infty) \times \mathbb{R}$;
+* both equations hold at every $t > 0$ and $x \in \mathbb{R}$, where a quotient by zero is read as
+  $0$ and the integral of a function that is not integrable as $0$.
+
+Only the fear term is nonlocal: the predation and growth terms use the predator density $v$ at
+$x$. With $\phi * v = v$ the equations are those of the spatial model in one dimension.
+
+The source's system (6) is this model for a kernel of nonlocal fear $\phi = \phi_\delta$ (it uses
+the top-hat kernel), with periodic boundary conditions and nonnegative initial conditions, every
+parameter positive and $r > d$. Here the periodic boundary conditions are the periodicity in $x$,
+and the kernel's properties, the initial conditions and the signs of the parameters are not part
+of the definition.
+
+Source: [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of
+additional food and prey refuge with nonlocal predator-prey models*
+(§2.2, (6), p. 6)][saha2025fear]. -/
+def IsNonlocalSolution (d₁ d₂ L : ℝ) (φ : ℝ → ℝ) (u v : ℝ → ℝ → ℝ) : Prop :=
+  (∀ t, 0 < t → Function.Periodic (u t) L ∧ Function.Periodic (v t) L) ∧
+  ContDiffOn ℝ 1 (fun q : ℝ × ℝ => u q.1 q.2) (Ioi 0 ×ˢ univ) ∧
+  ContDiffOn ℝ 1 (fun q : ℝ × ℝ => v q.1 q.2) (Ioi 0 ×ˢ univ) ∧
+  (∀ t, 0 < t → ContDiff ℝ 2 (u t) ∧ ContDiff ℝ 2 (v t)) ∧
+  ∀ t, 0 < t → ∀ x,
+    HasDerivAt (fun τ => u τ x)
+      (d₁ * iteratedDeriv 2 (u t) x +
+        P.nonlocalField ![u t x, v t x] (fearDensity φ (v t) x) 0) t ∧
+    HasDerivAt (fun τ => v τ x)
+      (d₂ * iteratedDeriv 2 (v t) x +
+        P.nonlocalField ![u t x, v t x] (fearDensity φ (v t) x) 1) t
+
+variable {P}
+
+/-- **Homogeneous steady states of the spatial and nonlocal predator–prey models.** Let
+$\phi : \mathbb{R} \to \mathbb{R}$ have integral $1$, as a kernel of nonlocal fear does, and let
+$u_0, v_0$ be real numbers. The constant densities $u \equiv u_0$, $v \equiv v_0$ solve the spatial
+model, in every dimension and for all diffusion coefficients and periods, exactly when
+$(u_0, v_0)$ is an equilibrium of the kinetics,
+$$\frac{ru_0}{1 + \omega v_0} - du_0 - pu_0^2 - \frac{a(1-m)u_0v_0}{s + (1-m)u_0 + lv_0} = 0,
+\qquad \frac{ca\{(1-m)u_0 + \eta A\}v_0}{s + (1-m)u_0 + lv_0} - \mu_1 v_0 - \mu_2 v_0^2 = 0,$$
+with quotients by zero read as $0$; and they solve the nonlocal model with kernel $\phi$, for all
+diffusion coefficients and periods, exactly when $(u_0, v_0)$ is an equilibrium of the kinetics.
+So the two models have the same spatially homogeneous steady states.
+
+Source: [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of
+additional food and prey refuge with nonlocal predator-prey models* (§2.2, p. 6)][saha2025fear],
+which assumes $\int_{-\infty}^{\infty} \phi_\delta(y)\,dy = 1$ "to preserve the same homogeneous
+steady-state solutions for both the local and nonlocal models"; the statement and proof are derived
+here. -/
+theorem homogeneous_steadyState_iff {φ : ℝ → ℝ} (hφ : ∫ y, φ y = 1) (u₀ v₀ : ℝ) :
+    (∀ (n : ℕ) (d₁ d₂ : ℝ) (L : Fin n → ℝ),
+        P.IsSpatialSolution d₁ d₂ L (fun _ _ => u₀) (fun _ _ => v₀) ↔ P.field ![u₀, v₀] = 0) ∧
+      ∀ d₁ d₂ L : ℝ,
+        P.IsNonlocalSolution d₁ d₂ L φ (fun _ _ => u₀) (fun _ _ => v₀) ↔
+          P.field ![u₀, v₀] = 0 := by
+  have hfield : P.field ![u₀, v₀] = 0 ↔ P.field ![u₀, v₀] 0 = 0 ∧ P.field ![u₀, v₀] 1 = 0 := by
+    refine ⟨fun h => ⟨congrFun h 0, congrFun h 1⟩, fun ⟨h0, h1⟩ => ?_⟩
+    funext i
+    fin_cases i
+    exacts [h0, h1]
+  have hnl : P.nonlocalField ![u₀, v₀] v₀ = P.field ![u₀, v₀] := P.nonlocalField_self ![u₀, v₀]
+  refine ⟨fun n d₁ d₂ L => ?_, fun d₁ d₂ L => ?_⟩
+  · rw [hfield]
+    constructor
+    · rintro ⟨-, -, -, -, h⟩
+      obtain ⟨hu, hv⟩ := h 1 one_pos 0
+      simp only [InnerProductSpace.laplacian_const, Pi.zero_apply, mul_zero, zero_add] at hu hv
+      exact ⟨((hasDerivAt_const (1 : ℝ) u₀).unique hu).symm,
+        ((hasDerivAt_const (1 : ℝ) v₀).unique hv).symm⟩
+    · rintro ⟨h0, h1⟩
+      refine ⟨fun _ _ _ _ => ⟨rfl, rfl⟩, contDiffOn_const, contDiffOn_const,
+        fun _ _ => ⟨contDiff_const, contDiff_const⟩, fun t _ x => ?_⟩
+      simp only [InnerProductSpace.laplacian_const, Pi.zero_apply, mul_zero, zero_add, h0, h1]
+      exact ⟨hasDerivAt_const t u₀, hasDerivAt_const t v₀⟩
+  · rw [hfield]
+    constructor
+    · rintro ⟨-, -, -, -, h⟩
+      obtain ⟨hu, hv⟩ := h 1 one_pos 0
+      simp only [iteratedDeriv_const, OfNat.ofNat_ne_zero, ↓reduceIte, mul_zero, zero_add,
+        fearDensity_const hφ, hnl] at hu hv
+      exact ⟨((hasDerivAt_const (1 : ℝ) u₀).unique hu).symm,
+        ((hasDerivAt_const (1 : ℝ) v₀).unique hv).symm⟩
+    · rintro ⟨h0, h1⟩
+      refine ⟨fun _ _ => ⟨fun _ => rfl, fun _ => rfl⟩, contDiffOn_const, contDiffOn_const,
+        fun _ _ => ⟨contDiff_const, contDiff_const⟩, fun t _ x => ?_⟩
+      simp only [iteratedDeriv_const, OfNat.ofNat_ne_zero, ↓reduceIte, mul_zero, zero_add,
+        fearDensity_const hφ, hnl, h0, h1]
+      exact ⟨hasDerivAt_const t u₀, hasDerivAt_const t v₀⟩
 
 end Params
 
