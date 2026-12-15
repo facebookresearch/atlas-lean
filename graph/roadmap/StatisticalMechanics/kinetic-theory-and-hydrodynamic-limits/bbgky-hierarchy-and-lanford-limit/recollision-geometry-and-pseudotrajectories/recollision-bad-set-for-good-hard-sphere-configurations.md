@@ -1,6 +1,6 @@
 # Small recollision bad set for adjoining a hard-sphere particle
 
-Write $\eta_1\ll\eta_2$ when $\eta_1\le C\eta_2$ for a fixed parameter-independent constant, and assume $a\ll\varepsilon_0\ll\eta\delta$. For every reference configuration $\bar Z_k=(\bar X_k,\bar V_k)\in\mathcal G_k(\varepsilon_0)$ and every attaching label $m\in\{1,\ldots,k\}$, there is a bad set $\mathcal B_k^m(\bar Z_k)\subset\mathbb S^{d-1}\times B_R$ such that
+Write $\eta_1\ll\eta_2$ when $\eta_1\le C\eta_2$ for a fixed parameter-independent constant, and assume $a,\varepsilon_0,\eta\ll1$ with $a\ll\varepsilon_0\ll\eta\delta$. For every reference configuration $\bar Z_k=(\bar X_k,\bar V_k)\in\mathcal G_k(\varepsilon_0)$ and every attaching label $m\in\{1,\ldots,k\}$, there is a bad set $\mathcal B_k^m(\bar Z_k)\subset\mathbb S^{d-1}\times B_R$ such that
 
 $$
 |\mathcal B_k^m(\bar Z_k)|\le Ck\left[
@@ -9,7 +9,7 @@ R\eta^{d-1}+R^d\left(\frac a{\varepsilon_0}\right)^{d-1}
 \right].
 $$
 
-Take any nearby configuration $Z_k=(X_k,\bar V_k)$ with the same velocities as $\bar Z_k$ and $|X_k-\bar X_k|\le a$. For $(\nu,v)\notin\mathcal B_k^m(\bar Z_k)$, attach the new particle at $x_m+\varepsilon\nu$. In the pre-collisional case $\nu\cdot(v-\bar v_m)<0$, the backward free transports of the enlarged positions, with velocities $(\bar V_k,v)$, remain pairwise separated by at least $\varepsilon$ for every $\tau\ge0$. In the post-collisional case $\nu\cdot(v-\bar v_m)>0$, the same separation holds after replacing the attached pair by its scattered pre-collisional positions and velocities. After backward time $\delta$, the resulting enlarged configuration belongs to $\mathcal G_{k+1}(\varepsilon_0/2)$.
+For every sufficiently small $\varepsilon>0$, take any nearby configuration $Z_k=(X_k,\bar V_k)$ with the same velocities as $\bar Z_k$ and $|X_k-\bar X_k|\le a$. For $(\nu,v)\notin\mathcal B_k^m(\bar Z_k)$, attach the new particle at $x_m+\varepsilon\nu$. In the pre-collisional case $\nu\cdot(v-\bar v_m)<0$, the backward free transports of the enlarged positions, with velocities $(\bar V_k,v)$, remain pairwise separated by at least $\varepsilon$ for every $\tau\ge0$. In the post-collisional case $\nu\cdot(v-\bar v_m)>0$, the same separation holds after replacing the attached pair by its scattered pre-collisional positions and velocities. After backward time $\delta$, the resulting enlarged configuration belongs to $\mathcal G_{k+1}(\varepsilon_0/2)$.
 
 ## Depends on
 

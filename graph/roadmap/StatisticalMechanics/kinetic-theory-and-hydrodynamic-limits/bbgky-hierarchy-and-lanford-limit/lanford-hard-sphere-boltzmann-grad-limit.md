@@ -1,4 +1,4 @@
-# Lanford's hard-sphere Boltzmann–Grad limit
+# Lanford hierarchy convergence for conditioned hard-sphere data
 
 Let $d\ge2$ and let $f_0\ge0$ be a continuous probability density on $\mathbb R_x^d\times\mathbb R_v^d$ satisfying $\|f_0e^{\beta_0|v|^2/2}\|_\infty<\infty$ for some $\beta_0>0$. Choose $\mu_0\in\mathbb R$ so that $e^{\mu_0}\|f_0e^{\beta_0|v|^2/2}\|_\infty\le1$. Under $N\varepsilon^{d-1}=1$, set
 
@@ -19,9 +19,9 @@ There is $T>0$ such that the Liouville marginals converge, uniformly on $[0,T]$ 
 
 The sources' claims beyond the statement above.
 
-- Gallagher–Saint-Raymond–Texier, Theorem 4, says that the distribution function "converges to the solution to the Boltzmann equation" in the sense of observables for continuous probability data with a Maxwellian bound and hard-sphere data initially distributed according to $f_0$ and "independent".
-- Immediately after Theorem 8, the book says that "[s]olutions to the Boltzmann hierarchy issued from tensorized initial data are themselves tensorized" and therefore reduce to the nonlinear Boltzmann equation.
-- In Denlinger's scaling $N\varepsilon^{d-1}=\ell^{-1}$, so $\ell=1$ under the normalization on this page. Theorem 12.1(iii) assumes the bounds (205)–(206), nonuniformly $f_0$-chaotic BBGKY data for a Lipschitz probability density $f_0$, the Boltzmann-hierarchy initial data $f_\infty^{(s)}(0)=f_0^{\otimes s}$, and $t\in[0,T_L]$ with $T_L<C_d\ell e^{\mu_0}\beta_0^{(d+1)/2}$; it then states that his hierarchy solution $f_\infty^{(s)}(t)$, which is $f^{(s)}(t)$ above, equals $f_t^{\otimes s}$, where $f_t$ solves the Boltzmann equation. Its proof takes tensorization from §10's opening paragraph, which combines the hierarchy uniqueness of Theorem 10.1 with the "well-known" existence of a unique smooth solution for smooth $f_0$ [6, 8]. The book likewise does not supply the required nonlinear existence result in the hypotheses above, so the settled statement on this page stops at hierarchy convergence.
+- Gallagher–Saint-Raymond–Texier, Theorem 4, states: “Consider the system of $N$ hard spheres of diameter $\varepsilon$, initially distributed according to $f_0$ and “independent”, governed by the system (1.0.1)-(1.0.2). Then, in the Boltzmann-Grad limit $N\to\infty$, $N\varepsilon^{d-1}=1$, its distribution function converges to the solution to the Boltzmann equation (2.1.1) with the cross-section $b(w,\omega):=(\omega\cdot w)_+$ and with initial data $f_0$, in the sense of observables.”
+- Immediately after Theorem 8, Gallagher–Saint-Raymond–Texier state: “Solutions to the Boltzmann hierarchy issued from tensorized initial data are themselves tensorized.”
+- Denlinger, Theorem 12.1(iii), states: “if $f_\infty^{(s)}(0)=f_0^{\otimes s}$ $\forall s\in\mathbb N$ for some Lipschitz-continuous probability density $f_0(x,v)$, and likewise $\{(f_N^{(s)}(0))_{1\le s\le N}\}_{N\in\mathbb N}$ is nonuniformly $f_0$-chaotic (see Section 2), then $f_\infty^{(s)}(t)=f_t^{\otimes s}$ $\forall s\in\mathbb N$ for $t\in[0,T_L]$ where $f_t$ solves Boltzmann’s equation, and $\{(f_N^{(s)}(t))_{1\le s\le N}\}_{N\in\mathbb N}$ is nonuniformly $f_t$-chaotic for $t\in[0,T_L]$.”
 
 ## Depends on
 

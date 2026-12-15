@@ -1,6 +1,6 @@
 # Error from deleting pathological collision pseudo-trajectories
 
-Fix collision order at most $n$, energy cutoff $R^2$, time separation $\delta$, and $a\ll\varepsilon_0\ll\eta\delta$. On the separated initial set $\Delta_s(\varepsilon_0)$, delete at every adjunction the bad impact-direction/velocity set that can create a recollision. For the Boltzmann observables,
+Fix collision order at most $n$, energy cutoff $R^2$, time separation $\delta$, and $a,\varepsilon_0,\eta\ll1$ with $a\ll\varepsilon_0\ll\eta\delta$. On the separated initial set $\Delta_s(\varepsilon_0)$, delete at every adjunction the bad impact-direction/velocity set that can create a recollision. For the Boltzmann observables,
 
 $$
 \left|\sum_{k=0}^n\sum_{J,M}\mathbf1_{\Delta_s(\varepsilon_0)}

@@ -17,7 +17,7 @@ $$
 =\sup_s e^{\mu s}|g_s|_{\varepsilon,s,\beta}.
 $$
 
-For $\varepsilon>0$ this applies to finite BBGKY hierarchies $(g_s)_{1\le s\le N}$; for $\varepsilon=0$ it applies to infinite Boltzmann hierarchies. Given $T>0$ and weight functions $\boldsymbol\beta:[0,T]\to(0,\infty)$ and $\boldsymbol\mu:[0,T]\to\mathbb R$, the time-dependent space $\mathbf X_{\varepsilon,\boldsymbol\beta,\boldsymbol\mu}$ consists of time-continuous hierarchies with
+The static sequence space $X_{\varepsilon,\beta,\mu}$ consists of hierarchies with finite norm. For $\varepsilon>0$ this applies to finite BBGKY hierarchies $(g_s)_{1\le s\le N}$; for $\varepsilon=0$ it applies to infinite Boltzmann hierarchies. Given $T>0$ and weight functions $\boldsymbol\beta:[0,T]\to(0,\infty)$ and $\boldsymbol\mu:[0,T]\to\mathbb R$, the time-dependent space $\mathbf X_{\varepsilon,\boldsymbol\beta,\boldsymbol\mu}$ consists of time-continuous hierarchies with
 
 $$
 |||G|||_{\varepsilon,\boldsymbol\beta,\boldsymbol\mu}
