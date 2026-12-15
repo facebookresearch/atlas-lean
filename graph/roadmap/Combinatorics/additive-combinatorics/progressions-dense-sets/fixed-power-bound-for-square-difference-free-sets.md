@@ -8,9 +8,9 @@ $$
 
 Subtraction is in the integers, both orders of a pair are tested, and zero is allowed as a difference. The constants do not depend on $N$ or $A$.
 
-**Source status (December 9, 2026).** Bloom and Maynard write that , where $r(N)$ is the size of the largest set $\mathcal{A} \subset \{1, \dots, N\}$ with no nonzero square differences (accepted manuscript, Oxford ORA, Introduction, "Other results and generalizations", p. 2; published as *Compositio Math.* 158 (2022), 1777–1798). A proof has been claimed in an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026), which is unrefereed.
+**Source status (December 9, 2026).** Here $r(N)$ is the size of the largest set $\mathcal{A} \subset \{1, \dots, N\}$ with no nonzero square differences; whether a bound of the form stated above holds is discussed by Bloom and Maynard (accepted manuscript, Oxford ORA, Introduction, p. 2; published as *Compositio Math.* 158 (2022), 1777–1798) (not read; unverified). A proof has been claimed in an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026), which is unrefereed.
 
-Bloom and Maynard prove that if $\mathcal{A}\subset\{1,\ldots,N\}$ has no solutions to $a-b=n^2$ with $a,b\in\mathcal{A}$ and $n\geq1$, then  (abstract, Theorem 1).
+Bloom and Maynard prove an upper bound on $|\mathcal{A}|$ for sets $\mathcal{A}\subset\{1,\ldots,N\}$ with no solutions to $a-b=n^2$ with $a,b\in\mathcal{A}$ and $n\geq1$ (abstract, Theorem 1) (not read; unverified).
 
 ## Depends on
 
