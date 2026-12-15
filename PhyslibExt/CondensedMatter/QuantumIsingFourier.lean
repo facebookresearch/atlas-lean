@@ -118,7 +118,7 @@ lemma sqrt_ne_zero : (Real.sqrt N : ℂ) ≠ 0 := by
   exact_mod_cast (Real.sqrt_pos.mpr (by exact_mod_cast NeZero.pos N)).ne'
 
 /-- The cyclicly labelled site operators obey the same canonical anticommutation relations. -/
-theorem site_annihilation_creation_car (j k : ZMod N) :
+lemma site_annihilation_creation_car (j k : ZMod N) :
     siteAnnihilation j * siteCreation k + siteCreation k * siteAnnihilation j =
       if j = k then (1 : Operator N) else 0 := by
   have heq : ((ZMod.finEquiv N).symm j = (ZMod.finEquiv N).symm k) ↔ j = k :=
@@ -507,7 +507,7 @@ lemma dft_shift (Φ : ZMod N → Operator N) (k : ZMod N) :
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing]. -/
-theorem fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod N) :
+lemma fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod N) :
     (∑ j : ZMod N, fourierCoefficient q k j • translatedSite q Φ j) =
       ((q : ℂ) * ZMod.stdAddChar k) •
         (∑ j : ZMod N, fourierCoefficient q k j • Φ j) := by
@@ -653,7 +653,7 @@ lemma sum_translated (n : ℕ) (odd : Bool)
   · simp only [Fin.val_last, lt_self_iff_false, ↓reduceIte, Matrix.mul_smul]
 
 /-- The scalar-boundary Hamiltonian in cyclic Majorana form, on the qubit space. -/
-theorem sector_hamiltonian_cyclic (n : ℕ) (J h : ℝ) (odd : Bool) :
+lemma sector_hamiltonian_cyclic (n : ℕ) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       -(h : ℂ) • (∑ j : Fin (n + 1), spinZ j) +
         (Complex.I * (J : ℂ)) • (∑ j : ZMod (n + 1),
@@ -788,7 +788,11 @@ Every directed bond is retained.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (41), p. 13)][mbeng2024quantumIsing]. Odd lengths and exceptional momenta are included
-here. -/
+here.
+
+The source uses an even number of sites and positive J. The statements for odd lengths and
+arbitrary real J and h are derived here; Fourier reconstruction needs no Bogoliubov chart
+choice. -/
 theorem sector_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
@@ -842,7 +846,11 @@ exp(iπ/N) for even spin parity, and p = −k or −k−1 respectively. The Four
 N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j, with Jordan–Wigner site fermions c_j.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, (31)–(33), p. 11; §3, (41), p. 13)][mbeng2024quantumIsing]. -/
+(§2, (31)–(33), p. 11; §3, (41), p. 13)][mbeng2024quantumIsing].
+
+The source uses an even number of sites and positive J. The statements for odd lengths and
+arbitrary real J and h are derived here; Fourier reconstruction needs no Bogoliubov chart
+choice. -/
 theorem spin_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       momentumHamiltonian n J h odd * parityProjector (n + 1) odd := by
