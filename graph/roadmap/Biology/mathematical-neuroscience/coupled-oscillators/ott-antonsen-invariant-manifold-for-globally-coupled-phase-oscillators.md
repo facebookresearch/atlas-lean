@@ -37,13 +37,11 @@ $$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^
 
 ## Expansion
 
-1. Substitution of the Fourier-series ansatz: the same evolution equation for its complex parameter in every Fourier mode, convergence of the series for ansatz parameters of modulus strictly less than one, and its summation to the Poisson-kernel density (Section III, the unnumbered Fourier expansion and Eqs. (6)–(8)).
-2. Invariance of the unit circle for real natural frequencies, and the Dirac-measure boundary interpretation of the density (Section III, Eqs. (8)–(9)).
-3. Preservation of the source's lower-half-plane analyticity and decay conditions in their full scope, including the boundary of its invariant manifold (Section III).
-4. The incoherent and partially locked fixed points and the Kuramoto critical coupling (Section III, Eq. (10)).
-5. For each extension in Section IV, the model's continuity equation, order parameter, coupling term and reduction steps, including the externally forced model of Eq. (14).
-6. The numerical comparison between attractors on the invariant manifold and those of the full dynamics.
-
+1. Prove that substituting the Fourier-series ansatz into the continuity equation gives the same evolution equation for its complex parameter in every Fourier mode, that the series converges when the parameter has modulus strictly less than one, and that it then sums to the Poisson-kernel density (Section III, the unnumbered Fourier expansion and Eqs. (6)–(8)).
+2. Prove that the unit circle is invariant for the parameter equation when the natural frequencies are real, and that the density at modulus one is a Dirac measure (Section III, Eqs. (8)–(9)).
+3. Prove that the source's lower-half-plane analyticity and decay conditions are preserved in time, including on the boundary of the invariant manifold (Section III).
+4. Prove that the order-parameter equation (Eq. (10)) has the incoherent and the partially locked fixed points, with the Kuramoto critical coupling as the threshold between them (Section III).
+5. For each extension in Section IV, including the externally forced model of Eq. (14), define the model's continuity equation, order parameter and coupling term, and prove its reduction.
 ## Sources
 
 - E. Ott and T. M. Antonsen, Low dimensional behavior of large systems of globally coupled oscillators, Chaos 18 (2008), 037113, Eqs. (6), (8), (9), (10), (14). <https://arxiv.org/abs/0806.0004>
