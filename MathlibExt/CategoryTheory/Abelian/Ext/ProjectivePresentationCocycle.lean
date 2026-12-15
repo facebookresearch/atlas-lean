@@ -56,7 +56,6 @@ theorem extMk_hom_after_augmentation {n : ℕ} (f : P.complex.X n ⟶ Y)
   rw [P.extMk_hom f m hm hf]
   simp only [DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, Iso.refl_inv,
     NatTrans.id_app, Category.id_comp]
-  simp only [ShiftedHom.comp_mk₀_id]
   rw [ShiftedHom.mk₀_comp]
   simp only [Category.assoc, IsIso.hom_inv_id_assoc]
 
@@ -66,9 +65,12 @@ section Presentation
 
 variable (S : ShortComplex C) (hS : S.ShortExact) [Projective S.X₁] [Projective S.X₂]
 
+attribute [local reducible] ofPresentation presentationComplex presentationX
+
 local notation "P" => ofPresentation S hS
-local notation "single" => CochainComplex.singleFunctor C 0
-local notation "cone" => CochainComplex.mappingCone ((single).map S.f)
+local notation "single" => CochainComplex.singleFunctor C (0 : ℤ)
+local notation "cone" =>
+  CochainComplex.mappingCone (Functor.map (CochainComplex.singleFunctor C (0 : ℤ)) S.f)
 
 /-- An original degree-one coefficient gives a native single cocycle in the existing model. -/
 def presentationCoefficientCocycle {Y : C} (k : S.X₁ ⟶ Y) :
@@ -79,7 +81,7 @@ def presentationCoefficientCocycle {Y : C} (k : S.X₁ ⟶ Y) :
       change (((P).cochainComplexXIso (-2) 2 rfl).hom ≫
         (presentationComplex S).d 2 1 ≫ ((P).cochainComplexXIso (-1) 1 rfl).inv) ≫
           (((P).cochainComplexXIso (-1) 1 rfl).hom ≫ k) = 0
-      simp only [presentationComplex_d_succ, comp_zero, zero_comp])
+      simp only [presentationComplex_d_succ, Preadditive.comp_zero, Preadditive.zero_comp])
 
 /-- An actual compatible lift into the presentation makes every degree-one coefficient closed. -/
 theorem presentationLift_coefficient_closed {Y : C} (Q : ProjectiveResolution S.X₃)
@@ -89,7 +91,7 @@ theorem presentationLift_coefficient_closed {Y : C} (Q : ProjectiveResolution S.
     _ = φ.hom.f 2 ≫ ((presentationComplex S).d 2 1 ≫ k) := by
       simpa only [Category.assoc] using
         congrArg (fun f : Q.complex.X 2 ⟶ S.X₁ => f ≫ k) (φ.hom.comm 2 1).symm
-    _ = 0 := by simp only [presentationComplex_d_succ, zero_comp, comp_zero]
+    _ = 0 := by simp only [presentationComplex_d_succ, Preadditive.zero_comp, Preadditive.comp_zero]
 
 /-- The actual lifted coefficient is a native single cocycle in every supplied resolution. -/
 def resolutionPresentationCoefficientCocycle {Y : C} (Q : ProjectiveResolution S.X₃)
@@ -98,7 +100,7 @@ def resolutionPresentationCoefficientCocycle {Y : C} (Q : ProjectiveResolution S
   Cocycle.toSingleMk ((Q.cochainComplexXIso (-1) 1 rfl).hom ≫ φ.hom.f 1 ≫ k) (by decide)
     (-2) (by decide) (by
       simp only [Q.cochainComplex_d _ _ 2 1 rfl rfl]
-      simpa only [Category.assoc, Iso.inv_hom_id_assoc, comp_zero] using
+      simpa only [Category.assoc, Iso.inv_hom_id_assoc, Preadditive.comp_zero] using
         congrArg (fun f => (Q.cochainComplexXIso (-2) 2 rfl).hom ≫ f)
           (presentationLift_coefficient_closed S hS Q φ k))
 
@@ -154,7 +156,7 @@ theorem presentationConeComparison_augmentation :
         (CochainComplex.mappingCone.descShortComplex (S.map single)).f 0 = (P).π'.f 0
   rw [CochainComplex.mappingCone.lift_f _ _ _ _ 0 1 rfl]
   simp only [Preadditive.add_comp, Category.assoc,
-    CochainComplex.mappingCone.inl_v_descShortComplex_f, comp_zero,
+    CochainComplex.mappingCone.inl_v_descShortComplex_f, Preadditive.comp_zero,
     CochainComplex.mappingCone.inr_f_descShortComplex_f, zero_add]
   rw [(P).π'_f_zero]
   change (Cochain.toSingleMk ((P).cochainComplexXIso 0 0 rfl).hom rfl).v 0 0 rfl ≫
@@ -197,7 +199,7 @@ variable [HasExt.{w} C]
 theorem ofPresentation_extMk_id_eq_neg_extClass :
     (P).extMk (𝟙 S.X₁) 2 rfl
         (by change (presentationComplex S).d 2 1 ≫ 𝟙 S.X₁ = 0
-            rw [presentationComplex_d_succ, zero_comp]) = -hS.extClass := by
+            rw [presentationComplex_d_succ, Preadditive.zero_comp]) = -hS.extClass := by
   letI := HasDerivedCategory.standard C
   have hYon : DerivedCategory.Q.map (P).π' ≫ hS.singleδ =
       ShiftedHom.map
@@ -223,7 +225,7 @@ theorem ofPresentation_extMk_id_eq_neg_extClass :
 theorem ofPresentation_extMk_eq_neg_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
     (P).extMk k 2 rfl
         (by change (presentationComplex S).d 2 1 ≫ k = 0
-            rw [presentationComplex_d_succ, zero_comp]) =
+            rw [presentationComplex_d_succ, Preadditive.zero_comp]) =
       -(hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) := by
   have h := congrArg (fun x : Ext S.X₃ S.X₁ 1 => x.comp (Ext.mk₀ k) (add_zero 1))
     (ofPresentation_extMk_id_eq_neg_extClass S hS)
@@ -234,11 +236,11 @@ theorem ofPresentation_extMk_eq_neg_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
 theorem ofPresentation_extMk_neg_eq_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
     (P).extMk (-k) 2 rfl
         (by change (presentationComplex S).d 2 1 ≫ (-k) = 0
-            rw [presentationComplex_d_succ, zero_comp]) =
+            rw [presentationComplex_d_succ, Preadditive.zero_comp]) =
       hS.extClass.comp (Ext.mk₀ k) (add_zero 1) := by
   have hk : (P).complex.d 2 1 ≫ k = 0 := by
     change (presentationComplex S).d 2 1 ≫ k = 0
-    rw [presentationComplex_d_succ, zero_comp]
+    rw [presentationComplex_d_succ, Preadditive.zero_comp]
   calc
     _ = -((P).extMk k 2 rfl hk) := (neg_extMk P k 2 rfl hk).symm
     _ = _ := by rw [ofPresentation_extMk_eq_neg_extClass_comp, neg_neg]
@@ -250,7 +252,7 @@ theorem ofPresentation_extEquiv_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
   rw [← ofPresentation_extMk_neg_eq_extClass_comp S hS k]
   exact extEquivCohomologyClass_extMk P (-k) 2 rfl
     (by change (presentationComplex S).d 2 1 ≫ (-k) = 0
-        rw [presentationComplex_d_succ, zero_comp])
+        rw [presentationComplex_d_succ, Preadditive.zero_comp])
 
 /-- The actual lifted native Ext constructor retains the same negative original Yoneda sign. -/
 theorem resolutionPresentation_extMk_eq_neg_extClass_comp {Y : C}
@@ -259,7 +261,7 @@ theorem resolutionPresentation_extMk_eq_neg_extClass_comp {Y : C}
       -(hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) := by
   have h := mk₀_comp_extMk (R := P) k 2 rfl
     (by change (presentationComplex S).d 2 1 ≫ k = 0
-        simp only [presentationComplex_d_succ, zero_comp]) φ
+        simp only [presentationComplex_d_succ, Preadditive.zero_comp]) φ
   simpa only [Ext.mk₀_id_comp, ofPresentation_extMk_eq_neg_extClass_comp] using h.symm
 
 /-- The actual lift of the negative coefficient gives the positive original Yoneda class. -/
@@ -270,7 +272,7 @@ theorem resolutionPresentation_extMk_neg_eq_extClass_comp {Y : C}
       hS.extClass.comp (Ext.mk₀ k) (add_zero 1) := by
   have h := mk₀_comp_extMk (R := P) (-k) 2 rfl
     (by change (presentationComplex S).d 2 1 ≫ (-k) = 0
-        simp only [presentationComplex_d_succ, zero_comp]) φ
+        simp only [presentationComplex_d_succ, Preadditive.zero_comp]) φ
   simpa only [Ext.mk₀_id_comp, ofPresentation_extMk_neg_eq_extClass_comp] using h.symm
 
 /-- The positive original Yoneda class has an explicit lifted negative-cocycle representative. -/

@@ -64,10 +64,18 @@ theorem regularTensorUnitHom_mk (x : rightRegular.{u, v} R) (n : N) :
   change ((regularHomFrom.{u, v} R
     (ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N))
     (𝟙 (coefficientGroup R N))).hom x).hom n = x.down.unop • n
-  rw [regularHomFrom_apply]
-  simpa only [AddCommGrpCat.id_apply] using
-    (ChainComplex.homGroupModule_smul_apply R N (coefficientGroup R N)
-      x.down (𝟙 (coefficientGroup R N)) n)
+  calc
+    _ = (x.down • (𝟙 (coefficientGroup R N))).hom n := by
+      exact congrArg
+        (fun f : ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N) =>
+          f.hom n)
+        (regularHomFrom_apply R
+          (ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N))
+          (𝟙 (coefficientGroup R N)) x)
+    _ = _ := by
+      simpa only [AddCommGrpCat.id_apply] using
+        (ChainComplex.homGroupModule_smul_apply R N (coefficientGroup R N)
+          x.down (𝟙 (coefficientGroup R N)) n)
 
 /-- Insert the original ring unit in the regular right factor. -/
 def regularTensorUnitInv :
@@ -89,7 +97,8 @@ theorem regularTensorUnitInv_hom : regularTensorUnitInv R N ≫ regularTensorUni
   change (regularTensorUnitHom R N).hom
     (TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N (ULift.up 1) n) = n
   rw [regularTensorUnitHom_mk]
-  exact one_smul R n
+  change (1 : R) • (n : N) = (n : N)
+  exact one_smul R (n : N)
 
 theorem regularTensorUnitHom_inv : regularTensorUnitHom R N ≫ regularTensorUnitInv R N =
     𝟙 ((rightTensorGroup R N).obj (rightRegular.{u, v} R)) := by

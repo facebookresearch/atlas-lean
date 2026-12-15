@@ -37,9 +37,9 @@ theorem comp_cancel_middle (r : X ⟶ P) (q : Q ⟶ Y) [IsIso q]
     (x : ShiftedHom P Q a) (y : ShiftedHom Q Z b) (h : b + a = c) :
     ShiftedHom.comp (X := X) (Y := Y) (Z := Z) (a := a) (b := b) (c := c)
       (r ≫ x ≫ q⟦a⟧') (inv q ≫ y) h = r ≫ x.comp y h := by
-  let r₀ : ShiftedHom X P 0 := ShiftedHom.mk₀ 0 rfl r
-  let q₀ : ShiftedHom Q Y 0 := ShiftedHom.mk₀ 0 rfl q
-  let q₁ : ShiftedHom Y Q 0 := ShiftedHom.mk₀ 0 rfl (inv q)
+  let r₀ : ShiftedHom X P (0 : ℤ) := ShiftedHom.mk₀ (0 : ℤ) rfl r
+  let q₀ : ShiftedHom Q Y (0 : ℤ) := ShiftedHom.mk₀ (0 : ℤ) rfl q
+  let q₁ : ShiftedHom Y Q (0 : ℤ) := ShiftedHom.mk₀ (0 : ℤ) rfl (inv q)
   have hx : r ≫ x ≫ q⟦a⟧' = r₀.comp (x.comp q₀ (zero_add a)) (add_zero a) := by
     simp only [r₀, q₀, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀, Category.assoc]
   have hy : inv q ≫ y = q₁.comp y (add_zero b) := by

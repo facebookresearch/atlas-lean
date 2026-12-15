@@ -92,7 +92,11 @@ theorem quotientExtOneClass_coefficient (a : R) (ha : IsLeftRegular a) (m : M)
         (Ext.mk₀ (regularHomFrom.{u, v} R M m ≫ g)) (add_zero 1) :=
       (sequence_shortExact R a ha).extClass_comp_mk₀_postcomp
         (regularHomFrom.{u, v} R M m) g
-    _ = _ := by rw [regularHomFrom_postcomp]; rfl
+    _ = _ := by
+      exact congrArg
+        (fun f : rightRegular.{u, v} R ⟶ M' =>
+          (sequence_shortExact R a ha).extClass.comp (Ext.mk₀ f) (add_zero 1))
+        (regularHomFrom_postcomp R M m g)
 
 /-- The actual principal Ext reader is natural in arbitrary right-linear coefficients. -/
 @[reassoc]
@@ -134,6 +138,8 @@ theorem quotientExtOneClass_eq_zero_iff (a : R) (ha : IsLeftRegular a) (m : M) :
         exact one_smul _ _
   · rintro ⟨n, hn⟩
     refine ⟨regularHomFrom.{u, v} R M n, ?_⟩
+    change leftMultiplication.{u, v} R a ≫ regularHomFrom.{u, v} R M n =
+      regularHomFrom.{u, v} R M m
     rw [leftMultiplication_comp_regularHomFrom, hn]
 
 /-- A zero coefficient right action makes every nonzero original coefficient a nonzero Ext class. -/
