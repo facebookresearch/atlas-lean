@@ -10,6 +10,7 @@ Equality of plaintexts is equivalent to the difference pair lying in the line sp
 
 - [The generic linear Sigma protocol](generic-linear-sigma-protocol.md)
 - [ElGamal as a public-key encryption scheme](../../../public-key/cpa-security-of-elgamal/scheme.md)
+- [The Chaum–Pedersen protocol for Diffie–Hellman triples](../schnorr-and-chaum-pedersen-protocols/chaum-pedersen-protocol.md)
 
 ## Proof depends on
 
