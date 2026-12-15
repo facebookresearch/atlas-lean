@@ -12,6 +12,8 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Inverse Power Convolution](inverse-power-convolution/README.md)
 - [Lebesgue Decomposition Arbitrary](lebesgue-decomposition-arbitrary/README.md)
 - [Lp Norm Pairing](lp-norm-pairing/README.md)
+- [Lp Power Sums](lp-power-sums/README.md)
+- [Luzin Real Line](luzin-real-line/README.md)
 - [Monotone Class Theorem](monotone-class-theorem/README.md)
 - [Open Cube Cover Count](open-cube-cover-count/README.md)
 - [Real Line Differentiation](real-line-differentiation/README.md)
