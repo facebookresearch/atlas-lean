@@ -211,7 +211,7 @@ own boundary, and every cell is unbounded.
 Source: D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland,
 Spring 2020, Lecture 11, "Properties of the Voronoi diagram", the item "Convex hull" (p. 69),
 which is stated there for finitely many sites in the plane, with cells defined by strict
-inequalities, for a site "on the convex hull"; it is stated here for the closed cells and the
+inequalities, for a site lying on the hull; it is stated here for the closed cells and the
 boundary of the hull, which also contains the sites inside an edge of the hull. -/
 theorem not_isBounded_voronoiDiagram_iff_mem_frontier_convexHull :
     (∀ i, ¬ IsBounded (voronoiDiagram sites hn i) ↔
