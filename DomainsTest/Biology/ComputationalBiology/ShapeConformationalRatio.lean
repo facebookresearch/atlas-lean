@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ShapeConformationalRatio.InformationBound
+import Domains.Biology.ComputationalBiology.ShapeConformationalRatio
 
 /-!
 # Tests for the Fisher-information bound for SHAPE conformational ratios
