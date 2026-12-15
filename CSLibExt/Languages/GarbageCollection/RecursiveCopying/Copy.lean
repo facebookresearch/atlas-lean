@@ -65,7 +65,7 @@ theorem copy_collect {src : Heap} {mark fuel next : Nat} {h : Heap} {p : Ptr} {r
       exact .atom h s
     | cell a =>
       by_cases ha : a < mark
-      · simp only [copy, if_pos ha, Option.some.injEq] at hr
+      · simp only [copy, ite_eq_left ha, Option.some.injEq] at hr
         cases hr
         exact .old h a ha
       · cases hc : src a with
@@ -79,13 +79,14 @@ theorem copy_collect {src : Heap} {mark fuel next : Nat} {h : Heap} {p : Ptr} {r
             | none => simp [copy, ha, hc, hp, hq] at hr
             | some rq =>
               by_cases hf : rq.heap rq.next = none ∧ mark ≤ rq.next
-              · simp only [copy, if_neg ha, hc, hp, hq, if_pos hf,
+              · simp only [copy, ite_eq_right ha, hc, hp, hq, ite_eq_left hf,
                   Option.some.injEq] at hr
                 cases hr
                 exact .copy (by omega) hc (ih hp) (ih hq) hf.1 hf.2
               · simp [copy, ha, hc, hp, hq, hf] at hr
 
-/-- Every successful executable copying run preserves the represented tree. -/
+/-- Under old-region closure and source/destination agreement, every successful executable
+copying run preserves the finite tree represented by its source pointer. -/
 theorem copy_preserves {src : Heap} {mark : Nat}
     (closed : OldClosed src mark) {fuel next : Nat} {h : Heap} {p : Ptr} {r : CopyResult}
     (run : copy src mark fuel h next p = some r)
