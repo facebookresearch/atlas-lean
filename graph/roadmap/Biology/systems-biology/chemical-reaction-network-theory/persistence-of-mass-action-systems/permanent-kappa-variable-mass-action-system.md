@@ -7,6 +7,7 @@ A [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md) i
 - [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
 - [Stoichiometric compatibility class](stoichiometric-compatibility-class.md)
 - [Permanence on a forward invariant set](permanence-on-a-forward-invariant-set.md)
+- [Stoichiometric compatibility classes are forward invariant](stoichiometric-compatibility-classes-are-forward-invariant.md)
 
 ## Sources
 
