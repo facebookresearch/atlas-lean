@@ -15,6 +15,7 @@ public import Domains.Biology.ComputationalBiology.FlowDecomposition
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Computability.Partrec
 public import Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow
+public import Domains.Biology.ComputationalBiology.KFlowDecompositionKfwaDecMemNP
 public import CSLibExt.Computability.Complexity.PolyAdviceKernels
 
 @[expose] public section
@@ -35,11 +36,12 @@ NP-complete. This module states, for the decision problems of
 * no polynomial kernel for k-Flow Decomposition, U-k-Flow Decomposition or U-k-Flow Routing unless
   NP ⊆ coNP/poly (`np_subset_coNPPoly_of_hasPolyKernel_kfdParam` and its two companions);
 * NP-completeness of k-Flow Weight Assignment, split as in `WantedExt/README.md` into membership
-  in NP (`kfwaDec_mem_NP`) and a polynomial-time many-one reduction from SAT
+  in NP (`kfwaDec_mem_NP`, proved) and a polynomial-time many-one reduction from SAT
   (`satDec_polyManyOneRed_kfwaDec`).
 
 `card_routings_le_sqrt_mul_pow` is proved in
-`Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow`.
+`Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow`, and
+`kfwaDec_mem_NP` in `Domains.Biology.ComputationalBiology.KFlowDecompositionKfwaDecMemNP`.
 
 Polynomial kernels and the class coNP/poly are defined in
 `CSLibExt.Computability.Complexity.PolyAdviceKernels`.
@@ -95,13 +97,6 @@ Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and
 assembly*, arXiv:1706.07851 (2017), Corollary 15. -/
 public theorem_wanted np_subset_coNPPoly_of_hasPolyKernel_weightSetKfrParam :
     HasPolyKernel weightSetKfrParam → Cslib.Complexity.NP ⊆ coNPPoly
-
-/-- **k-Flow Weight Assignment belongs to NP.** A yes-instance of the k-Flow Weight Assignment
-problem `kfwaDec` has a polynomially bounded certificate checkable in polynomial time.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Theorem 16. -/
-public theorem_wanted kfwaDec_mem_NP : kfwaDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to k-Flow Weight Assignment.** There is a polynomial-time many-one reduction from
 SAT (`Cslib.CookLevin.satDec`) to the k-Flow Weight Assignment problem `kfwaDec` that preserves the
