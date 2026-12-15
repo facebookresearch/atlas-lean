@@ -53,7 +53,7 @@ private theorem kbAvg_isProb
 
 /-- Integral of a bounded continuous function against a Cesàro average. -/
 private theorem kbAvg_integral
-    {X : Type*} [MetricSpace X] [CompactSpace X] [Nonempty X]
+    {X : Type*} [MetricSpace X] [CompactSpace X]
     [MeasurableSpace X] [BorelSpace X]
     (T : X → X) (x₀ : X) (n : ℕ) (f : BoundedContinuousFunction X ℝ) :
     ∫ x, f x ∂(kbAvg T x₀ n)
