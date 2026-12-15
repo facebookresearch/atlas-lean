@@ -18,7 +18,7 @@ U_\beta^q
       \widehat\psi^q(\lambda,h)=\widehat\psi(\lambda,h)\}.
 $$
 
-These three closed regions cover $U$.
+These three regions cover $U$.
 
 **Theorem (recovery of a stable phase).** For sufficiently large $\beta$, if $(\lambda,h)\in U_\beta^q$, then every type-$q$ contour satisfies
 

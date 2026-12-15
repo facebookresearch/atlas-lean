@@ -34,6 +34,8 @@ $$
   \log\widehat Z_n^q(B(k)).
 $$
 
+For each fixed finite class, this limit exists by the subadditivity argument of Exercise 7.13; Proposition 7.34 supplies the required low-temperature stability inductively.
+
 For every $n\ge0$,
 
 $$
@@ -67,8 +69,8 @@ Thus $0\le\widehat w^q(\gamma)\le w^q(\gamma)$, and the cutoff is inactive whene
 ## Proof depends on
 
 - [Pirogov–Sinai contour partition function as a polymer model](pirogov-sinai-contour-polymer-representation.md): recursive partition-function ratios in the original weights
-- [Exponentially stable contour weights give a convergent pressure](tau-stable-contour-weights-give-a-convergent-pressure.md): existence of $\widehat\psi_n^q$ once the finite-class weights are stable
+- [Exponentially stable contour weights give a convergent pressure](tau-stable-contour-weights-give-a-convergent-pressure.md): cluster-expansion formula for $\widehat\psi_n^q$ once the finite-class weights are stable
 
 ## Sources
 
-- S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems*, Cambridge University Press, 2017, Chapter 7, Definitions 7.32–7.33 and equations (7.61)–(7.63). The limit definition of $\widehat\psi_n^q$ is used for every $n\ge0$ in the proof of Proposition 7.34. [Public Chapter 7 PDF](https://www.unige.ch/~velenik/smbook/Pirogov-Sinai_Theory.pdf), [doi:10.1017/9781316882603](https://doi.org/10.1017/9781316882603).
+- S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems*, Cambridge University Press, 2017, Chapter 7, Exercise 7.13, Definitions 7.32–7.33, Proposition 7.34, and equations (7.61)–(7.63). [Public Chapter 7 PDF](https://www.unige.ch/~velenik/smbook/Pirogov-Sinai_Theory.pdf), [doi:10.1017/9781316882603](https://doi.org/10.1017/9781316882603).
