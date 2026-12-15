@@ -8,6 +8,10 @@ Let $n\ge 1$ and let $G$ be a subgroup of the [symmetric group](../../../automor
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
 - [Alternating group on a finite set](../../symmetric-groups/alternating-group.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove Jordan's theorem.

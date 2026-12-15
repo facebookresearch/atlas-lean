@@ -17,6 +17,9 @@ The group being classified is the image on points, not the group of formal tuple
 
 ## Depends on
 
+- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md) gives the coefficient field for each prime power $q$; the permutation domain consists of $n$-tuples from that field.
+- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) are tuples of formal polynomials, and [Evaluation respects composition](../../polynomial-maps-between-affine-spaces/comp-aeval.md) explains why substituting invertible tuples gives permutations after evaluation.
+- [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) is applied to all points of $k^n$, not to its $n$ coordinates; [Alternating group on a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md) is the kernel of the sign on those permutations.
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md)
 - [Evaluation respects composition](../../polynomial-maps-between-affine-spaces/comp-aeval.md)
@@ -25,6 +28,12 @@ The group being classified is the image on points, not the group of formal tuple
 
 ## Proof depends on
 
+- Definition 2.6 (pp. 345–346) constructs an interpolating polynomial that takes a prescribed value at one tuple and vanishes at all others.
+- Definition 2.7 (p. 346) uses such polynomials to translate along a single coordinate line and adds coordinate swaps and a scaling by a generator of $k^\times$.
+- Lemma 2.8 (p. 346) shows that these generators give the same group on points as the full tame group.
+- For $n\ge2$, Lemma 2.9 (pp. 346–347) shows that this action preserves no nontrivial partition of the points and that its image contains a 3-cycle.
+- Jordan's theorem, recalled as Theorem 2.5 (p. 345), then puts the alternating group inside the image.
+- In the higher-dimensional cases the [Sign of a permutation of a finite set](../../../../GroupTheory/permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md) distinguishes the two images: a scaling is odd for odd $q$, a translation on just one coordinate line is odd for $q=2$, and all the listed generators are even for larger powers of two (pp. 347–348).
 - [Restricted generators give the same permutations as the tame group](tame-image-from-restricted-generators.md)
 - [The restricted tame image is primitive and contains a 3-cycle](primitivity-and-3-cycle-for-tame-image.md)
 - [Primitive subgroups containing a 3-cycle contain the alternating group](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/jordan-theorem-primitive-3-cycle.md)
