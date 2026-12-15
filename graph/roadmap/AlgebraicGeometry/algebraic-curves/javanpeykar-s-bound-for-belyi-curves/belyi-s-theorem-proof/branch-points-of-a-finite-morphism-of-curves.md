@@ -11,10 +11,6 @@ B) \to Y \setminus B$ is unramified.
 - [Curve over a field](curve-over-a-field.md)
 - [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md)
 - [Smooth morphisms of schemes](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
-- Finite morphisms of curves:
-  [A finite morphism of curves has constant degree](degree-of-a-finite-morphism-of-curves.md)
-- Branch points:
-  [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md)
 
 ## Proof depends on
 
@@ -23,39 +19,14 @@ B) \to Y \setminus B$ is unramified.
 - [Perfect field](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-field.md)
 - [Separability of algebraic extensions of a perfect field](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/algebraic-extensions-of-perfect-fields.md)
 - [Generic unramifiedness, étaleness, and separability](generic-unramifiedness-etaleness-and-separability.md)
-- Nonconstancy and dominance of the finite morphism in the statement, and
-  finiteness of its induced function-field extension.
-- Finiteness of a proper closed subset of an irreducible one-dimensional
-  Noetherian scheme.
-- Stacks, Tag 01WN, for the
-  equivalence between being finite and being affine and proper, together
-  with the required closedness property of proper morphisms.
-- Preservation of unramifiedness under the restrictions used in the statement.
 
 ## Expansion
 
-Proof inputs:
-
-- State and prove that the finite morphism $f$ in the statement is nonconstant
-  and dominant and that it induces a finite extension $k(X)/k(Y)$
-  (see [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)).
-- Complete the proof dependencies of the
-  [generic unramifiedness and étaleness equivalence](generic-unramifiedness-etaleness-and-separability.md),
-  including the citation-only generic-point step in Stacks, Tag 0C1C.
-- State and prove that a proper closed subset of an irreducible
-  one-dimensional Noetherian scheme is a finite set of closed points.
-  Apply this result to $X \setminus U$ for a nonempty open $U$ on which $f$
-  is unramified, including the case $X \setminus U = \varnothing$.
-- Provide the proof of Stacks, Tag 01WN, and the closedness property of proper
-  morphisms. Account for the closedness of the images of the points of
-  $X \setminus U$ under $f$.
-- Establish the restriction step for the finite set $B = f(X \setminus U)$:
-  $f^{-1}(Y \setminus B) \subset U$ and the resulting unramified morphism
-  $f^{-1}(Y \setminus B) \to Y \setminus B$, including $B = \varnothing$.
-- Provide definitions for the scheme concepts in the statement: finite and
-  proper morphisms, relative dimension, geometric
-  irreducibility, closed points, and unramified morphisms, together with the
-  concepts used by the proof inputs above.
+- Prove that a finite morphism $f\colon X\to Y$ of curves over $k$ is nonconstant and dominant and induces a finite field extension $k(X)/k(Y)$.
+- Prove that a proper closed subset of an irreducible one-dimensional Noetherian scheme is a finite set of closed points.
+- Prove that a morphism of schemes is finite if and only if it is affine and proper, and that proper morphisms are closed (Stacks, Tag 01WN).
+- Prove that if $U\subseteq X$ is a nonempty open subscheme on which $f$ is unramified and $B=f(X\setminus U)$, then $f^{-1}(Y\setminus B)\subseteq U$ and $f^{-1}(Y\setminus B)\to Y\setminus B$ is unramified.
+- Define finite, proper and unramified morphisms of schemes, relative dimension, geometric irreducibility and closed points.
 
 ## Sources
 

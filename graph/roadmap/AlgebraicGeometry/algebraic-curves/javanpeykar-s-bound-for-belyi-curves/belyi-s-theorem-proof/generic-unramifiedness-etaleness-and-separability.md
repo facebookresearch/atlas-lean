@@ -9,7 +9,7 @@ $f$. The following conditions are equivalent:
    $f|_U \colon U \to Y$ is unramified.
 2. There exists a nonempty open $U \subset X$ such that
    $f|_U \colon U \to Y$ is étale.
-3. The extension $k(X)/k(Y)$ is finite
+3. The extension $k(X)/k(Y)$ is [finite](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
    [separable](../../../../FieldTheory/extensions-and-closure/separable-extension.md).
 
 ## Depends on
@@ -18,35 +18,18 @@ $f$. The following conditions are equivalent:
 - [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md)
 - [Smooth morphisms of schemes](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 - [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
 
 ## Proof depends on
 
-- Stacks, Lemma 53.12.1 (Tag 0C1C), conditions (3), (4), and (5) in the
-  source's numbering.
-- [Flat morphisms of schemes](../../../schemes-and-morphisms/flat-morphism-of-schemes.md), for the automatic-flatness result of Lemma 53.2.3.
-- Stacks, Lemma 53.2.3 (Tag 0CCK), the proof's dominance step for a
-  nonconstant morphism of curves and its automatic-flatness result.
-- Morphisms, Lemma 29.37.16, cited in the proof of Tag 0C1C for the
-  equivalence between unramifiedness and étaleness in the presence of flatness.
-- Algebra, Lemma smooth-at-generic-point, cited in the proof of Tag 0C1C
-  for the equivalence between conditions (5) and (4).
+- [Flat morphisms of schemes](../../../schemes-and-morphisms/flat-morphism-of-schemes.md)
 
 ## Expansion
 
-Condition 3 presupposes the extension $k(X)/k(Y)$, which exists for nonconstant $f$ (Stacks, Lemma 53.2.3, Tag 0CCK).
-
-State and prove the cited flatness and generic-point results, including
-Morphisms, Lemma 29.37.16, and Algebra, Lemma smooth-at-generic-point.
-Complete the details of the equivalence between conditions (5) and (4)
-that the proof of Stacks, Tag 0C1C, leaves to the cited Algebra lemma.
-
-For Stacks, Tag 0CCK, provide the cited results on local rings of normal
-curves, injectivity for dominant morphisms between integral schemes, and
-flatness of torsion-free modules over valuation rings.
-
-Provide definition pages for nonconstant and dominant morphisms, function
-fields, finite field extensions, open subsets, unramified morphisms, and
-the concepts used by the cited flatness results.
+- Prove that a nonconstant morphism $f\colon X\to Y$ of curves over $k$ is dominant, induces a finite extension $k(X)/k(Y)$, and is flat (Stacks, Lemma 53.2.3, Tag 0CCK).
+- Prove that a flat morphism locally of finite presentation is étale at a point if and only if it is unramified at that point (Stacks, Tag 02GV).
+- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (used in the proof of Stacks, Lemma 53.12.1, through Tag 07ND).
+- Define nonconstant and dominant morphisms of schemes, function fields of integral schemes, open subschemes and unramified morphisms.
 
 ## Sources
 
