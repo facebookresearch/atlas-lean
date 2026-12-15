@@ -4,6 +4,7 @@ Problems that ask to compute a witness from a finite presentation, such as a non
 
 - [No algorithm finds a short non-trivial word in a non-trivial finitely presented group](no-algorithm-finds-short-nontrivial-word.md)
 - [No algorithm splits a finitely presented free product into non-trivial factors](no-algorithm-splits-free-products.md)
+- [No algorithm finds a non-trivial torsion element](no-algorithm-finds-torsion-elements.md)
 - [No algorithm finds embeddings between finitely presented groups](no-algorithm-finds-embeddings.md)
 - [A finitely presented group whose embeddable finitely presented groups are not recursively enumerable](embeddable-groups-not-recursively-enumerable.md)
 - [A finitely presented group with unsolvable subgroup identification problem](subgroup-identification-problem-unsolvable.md)

@@ -14,11 +14,13 @@ Here $W(X)$ is the set of words over $X \cup X^{-1}$, a finite presentation $P =
 
 ## Proof depends on
 
+- [No algorithm finds a non-trivial torsion element](no-algorithm-finds-torsion-elements.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 
-The proof uses torsion: Lemma 6.5 shows that no algorithm, given a finite presentation of a group with torsion and an integer $n$ that is the order of some non-trivial torsion element, outputs a word representing a non-trivial torsion element. A cyclic group $\langle t \mid t^n \rangle$ embeds in a group exactly when the group has an element of order $n$, so an embedding produced by an algorithm as in the theorem would produce such a word.
+- Prove that, for each integer $n \geq 2$, the cyclic group $C_n = \langle t \mid t^n \rangle$ embeds in a [group](../../../group-basics/group.md) $G$ if and only if $G$ has an element of order $n$ (used without proof in Chiodo, arXiv:1002.2786v3, §6, proof of Theorem 6.6).
+- Prove that, for each integer $n \geq 2$, every embedding of $C_n = \langle t \mid t^n \rangle$ in a group $G$ sends $t$ to an element of order $n$ (used without proof in Chiodo, arXiv:1002.2786v3, §6, proof of Theorem 6.6).
 
 ## Sources
 
