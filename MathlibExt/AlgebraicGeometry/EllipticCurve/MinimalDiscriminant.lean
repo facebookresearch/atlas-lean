@@ -172,10 +172,10 @@ field `L`, an ideal of `𝓞 L`, the product running over the maximal ideals `�
 `δ_𝔭(W)` being `WeierstrassCurve.minimalDiscriminantOrd`. It is meant for `Δ_W ≠ 0`; for
 `Δ_W = 0` every `δ_𝔭(W)` is `0` and the product is the unit ideal.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter II, §3, p. 59:
-a Weierstrass equation over `ℚ` is minimal when a variable change makes its coefficients integers
-with `|Δ|` minimal. Here minimality is taken one prime at a time, over a number field, and the
-local orders are collected into an ideal. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, §3, p. 59)][milne2021elliptic]: a Weierstrass
+equation over `ℚ` is minimal when a variable change makes its coefficients integers with `|Δ|`
+minimal. Here minimality is taken one prime at a time, over a number field, and the local orders
+are collected into an ideal. -/
 noncomputable def minimalDiscriminant : Ideal (𝓞 L) :=
   ∏ᶠ v : HeightOneSpectrum (𝓞 L), v.asIdeal ^ W.minimalDiscriminantOrd v
 

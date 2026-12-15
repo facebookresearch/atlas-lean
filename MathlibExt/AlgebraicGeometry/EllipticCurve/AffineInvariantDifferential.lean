@@ -237,9 +237,8 @@ $y$ = `X 1`.
 
 Source: P. Deligne, "Preuve des conjectures de Tate et de Shafarevitch [d'après G. Faltings]",
 Séminaire Bourbaki, exposé 616, Astérisque 121–122 (1985), 25–41, Exemple 1.4, p. 28 (the form
-$dx/F_y = -dy/F_x$); J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter V,
-§6, p. 211 (the case $y^2 = x^3 + ax + b$ over $\mathbb{C}$). The algebraic statement is proved
-here. -/
+$dx/F_y = -dy/F_x$); [J. S. Milne, *Elliptic Curves* (Chapter V, §6, p. 211)][milne2021elliptic],
+for the case $y^2 = x^3 + ax + b$ over $\mathbb{C}$. The algebraic statement is proved here. -/
 theorem invariantDifferential_spec (hΔ : W.Δ ≠ 0) :
     (W.mvMk W.mvPolynomialP • W.invariantDifferential hΔ = D F _ (W.mvMk (X 0)) ∧
       W.mvMk W.mvPolynomialQ • W.invariantDifferential hΔ = D F _ (W.mvMk (X 1))) ∧
@@ -444,10 +443,8 @@ and let $A_W = F[x, y]/(f_W)$ and $A_{W'} = F[x, y]/(f_{W'})$. Then:
    differentials (`WeierstrassCurve.invariantDifferential`).
 
 Source: B. Conrad, "Minimal models for elliptic curves", notes, version of 21 November 2015,
-p. 6 ("the standard transformation laws for discriminants and invariant differentials");
-J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter II, Theorem 2.4(b),
-p. 52, for the variable change and the coefficients of $W'$. The transformation law is proved
-here. -/
+p. 6; [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic],
+for the variable change and the coefficients of $W'$. The transformation law is proved here. -/
 theorem invariantDifferential_variableChange (hΔ : W.Δ ≠ 0) :
     (∀ p, W.variableChangeEquiv C (W.mvMk p) = (C • W).mvMk (variableChangeSubst C p)) ∧
     kaehlerMapAlgHom (W.variableChangeEquiv C).toAlgHom (W.invariantDifferential hΔ) =

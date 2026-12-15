@@ -64,8 +64,8 @@ $G_n(L') = c^{-n} G_n(L)$, where $G_n(L) = \sum_{l \in \Lambda} l^{-n}$ (with $0
 Lean statement holds for every $n$: for $n \le 2$ the series diverges and both sides are $0$ by
 the `tsum` convention.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter III, §2,
-p. 89 ($G_{2k}(c\Lambda) = c^{-2k} G_{2k}(\Lambda)$). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §2, p. 89)][milne2021elliptic]
+($G_{2k}(c\Lambda) = c^{-2k} G_{2k}(\Lambda)$). -/
 theorem G_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
     (h : (L'.lattice : Set ℂ) = c • (L.lattice : Set ℂ)) (n : ℕ) :
     L'.G n = c⁻¹ ^ n * L.G n := by
@@ -76,8 +76,8 @@ theorem G_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
 /-- **The invariant $g_2$ of homothetic lattices.** If the lattices of the period pairs $L$ and
 $L'$ satisfy $\Lambda' = c\Lambda$ with $c \ne 0$, then $g_2(L') = c^{-4} g_2(L)$.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter III, §3, proof
-of Theorem 3.10, p. 96 ($g_4(c\Lambda) = c^{-4} g_4(\Lambda)$, Milne's $g_4$ being $g_2$). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, proof of Theorem 3.10,
+p. 96)][milne2021elliptic] ($g_4(c\Lambda) = c^{-4} g_4(\Lambda)$, Milne's $g_4$ being $g_2$). -/
 theorem g₂_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
     (h : (L'.lattice : Set ℂ) = c • (L.lattice : Set ℂ)) :
     L'.g₂ = c⁻¹ ^ 4 * L.g₂ := by
@@ -87,8 +87,8 @@ theorem g₂_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
 /-- **The invariant $g_3$ of homothetic lattices.** If the lattices of the period pairs $L$ and
 $L'$ satisfy $\Lambda' = c\Lambda$ with $c \ne 0$, then $g_3(L') = c^{-6} g_3(L)$.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter III, §3, proof
-of Theorem 3.10, p. 96 ($g_6(c\Lambda) = c^{-6} g_6(\Lambda)$, Milne's $g_6$ being $g_3$). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, proof of Theorem 3.10,
+p. 96)][milne2021elliptic] ($g_6(c\Lambda) = c^{-6} g_6(\Lambda)$, Milne's $g_6$ being $g_3$). -/
 theorem g₃_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
     (h : (L'.lattice : Set ℂ) = c • (L.lattice : Set ℂ)) :
     L'.g₃ = c⁻¹ ^ 6 * L.g₃ := by
@@ -99,8 +99,8 @@ theorem g₃_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
 satisfy $\Lambda' = c\Lambda$ with $c \ne 0$, then
 $g_2(L')^3 - 27 g_3(L')^2 = c^{-12} \bigl(g_2(L)^3 - 27 g_3(L)^2\bigr)$.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter III, §3, proof
-of Theorem 3.10, p. 96. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, proof of Theorem 3.10,
+p. 96)][milne2021elliptic]. -/
 theorem discriminant_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
     (h : (L'.lattice : Set ℂ) = c • (L.lattice : Set ℂ)) :
     L'.g₂ ^ 3 - 27 * L'.g₃ ^ 2 = c⁻¹ ^ 12 * (L.g₂ ^ 3 - 27 * L.g₃ ^ 2) := by
@@ -114,8 +114,8 @@ $L'$ satisfy $\Lambda' = c\Lambda$ with $c \ne 0$, then $j(L') = j(L)$ for the $
 The statement needs no hypothesis $\Delta(L) \ne 0$: if $\Delta(L) = 0$, then $\Delta(L') = 0$ and
 both sides are $0$ under Lean's convention $x / 0 = 0$.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter III, §3, proof
-of Theorem 3.10, p. 96. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, proof of Theorem 3.10,
+p. 96)][milne2021elliptic]. -/
 theorem jInvariant_eq_of_lattice_eq_smul {L L' : PeriodPair} {c : ℂ} (hc : c ≠ 0)
     (h : (L'.lattice : Set ℂ) = c • (L.lattice : Set ℂ)) :
     L'.jInvariant = L.jInvariant := by
@@ -150,9 +150,8 @@ $\Delta = g_2^3 - 27 g_3^2$:
    if and only if $\tau' = \gamma\tau$ for some $\gamma \in \mathrm{SL}_2(\mathbb{Z})$
    (`PeriodPair.isHomothetic_ofTau_iff`).
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, Chapter III, §1,
-Proposition 1.1 and the bijection (20), pp. 85–86; §2, p. 89; §3, proof of Theorem 3.10,
-p. 96. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §1, Proposition 1.1 and the bijection (20),
+pp. 85–86; §2, p. 89; §3, proof of Theorem 3.10, p. 96)][milne2021elliptic]. -/
 theorem homothety_classes :
     (∀ (L L' : PeriodPair) (c : ℂ), c ≠ 0 → (L'.lattice : Set ℂ) = c • (L.lattice : Set ℂ) →
       L'.g₂ = c⁻¹ ^ 4 * L.g₂ ∧ L'.g₃ = c⁻¹ ^ 6 * L.g₃ ∧
