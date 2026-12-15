@@ -43,7 +43,10 @@ def RSatC : Cls := fun c b E =>
   E ⊆ box c b ∧ NoCross E ∧ (∀ v, degree E v ≤ capR b v) ∧ IntSat c b E ∧ SatVis c b E ∧
     (degree E (b - 1) ≤ 1 → ∀ v, VisR c b E v → b ≤ v + 2)
 
-/-- **The three shapes.**
+/-- **The three shapes of a saturated stack whose last vertex has capacity `2`.** A stack without
+visible vertices followed by one or two free vertices, a stack without visible vertices followed
+by an arc over a stack whose only visible vertex may be the last, or a saturated stack followed by
+two arcs at the last vertex.
 
 Source: derived here. -/
 def RTail : Cls :=

@@ -71,7 +71,7 @@ Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks
 (2021), §4, Table 2. -/
 def FamA4 : Cls := Wrap IsN
 
-/-- **Type $A_5$: two arcs at each terminal, two of them joining the terminals.**
+/-- **Type $A_5$: two arcs at each terminal, one of them joining the terminals.**
 
 Source: derived here, after the primary component type $A_5$ of Q. Guo, Y. Jin, L. H. Sun and M.
 Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087

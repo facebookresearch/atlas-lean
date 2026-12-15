@@ -9,6 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended.Intervals
+public import Mathlib.RingTheory.PowerSeries.Substitution
+public import Mathlib.RingTheory.PowerSeries.Derivative
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.Algebra.BigOperators.NatAntidiagonal
+public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Antidiag.Prod
 public import Mathlib.Data.Finset.Powerset
