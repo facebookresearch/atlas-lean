@@ -13,8 +13,8 @@ $\omega_A^\bullet \otimes_A^{\mathbf L} L$.
 - Define invertible objects of the derived category (Stacks, Tag 0B8H).
 - Prove that $K \mapsto R\operatorname{Hom}_A(K, \omega_A^\bullet)$ is an anti-equivalence of $D_{Coh}(A)$ (Stacks, Tag 0A7C).
 - Prove that an $A$-linear self-equivalence $F$ of $D^b_{Coh}(A)$ sends $A$ to an invertible object (Stacks, Tag 0A7E).
-- Prove that an invertible object of $D(A)$ has finite Tor dimension, as the proof of Stacks Tag 0A7F uses.
-- Prove the evaluation isomorphism $R\operatorname{Hom}(L, M) \otimes^{\mathbf L} K \to R\operatorname{Hom}(R\operatorname{Hom}(K, L), M)$ under its hypotheses (Stacks, Tag 0A69).
+- Prove that an invertible object of $D(A)$ has finite Tor dimension (Stacks, proof of Tag 0A7F).
+- Prove that for objects $K, L, M$ of $D(R)$ such that $L$ and $M$ have finite injective dimension, $R\operatorname{Hom}_R(L, M)$ has finite tor dimension, and $\tau_{\leq n}K$ is pseudo-coherent for every $n \in \mathbf Z$, the map $R\operatorname{Hom}_R(L, M) \otimes^{\mathbf L}_R K \to R\operatorname{Hom}_R(R\operatorname{Hom}_R(K, L), M)$ is an isomorphism (Stacks, Tag 0A69).
 
 ## Depends on
 

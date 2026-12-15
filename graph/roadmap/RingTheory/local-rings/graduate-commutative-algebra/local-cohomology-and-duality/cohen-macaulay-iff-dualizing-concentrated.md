@@ -1,7 +1,7 @@
 # Cohen–Macaulayness and concentration of a normalized dualizing complex
 
 Let $A$ be a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
-and a [local ring](../../local-rings-and-residue-fields/local-ring.md), with maximal ideal
+and a [local ring](../../local-rings-and-residue-fields/local-ring.md), with [maximal ideal](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 $\mathfrak m$ and [residue field](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 $\kappa$. Let $\omega_A^\bullet$ be a
 [normalized dualizing complex](dualizing-complex.md), and let
@@ -15,10 +15,12 @@ The following are equivalent:
 
 ## Expansion
 
+- Define the cohomology modules of a complex of $A$-modules (Stacks, Tag 010V).
 - Prove that for a Cohen–Macaulay finite module $M$ over a Noetherian local ring $A$ with normalized dualizing complex $\omega_A^\bullet$, $\operatorname{Ext}^{-i}_A(M, \omega_A^\bullet) = 0$ for $i \neq \dim(\operatorname{Supp}(M))$ (Stacks, Tag 0B5A).
 
 ## Depends on
 
+- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md)
