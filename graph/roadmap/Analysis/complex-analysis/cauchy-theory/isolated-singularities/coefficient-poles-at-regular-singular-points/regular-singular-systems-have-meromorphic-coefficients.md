@@ -2,7 +2,7 @@
 
 Let $a\in\mathbb C$ and let $A(z)$ be an $n\times n$ matrix of holomorphic functions on $0<|z-a|<r$. Suppose $a$ is a regular singular point of $w'=A(z)w$. Here regularity means that a fundamental matrix (an invertible matrix of solution columns), on a slit disc with a fixed logarithm, admits a factorization
 
-$$W(z)=U(z)\exp\bigl(M\log(z-a)\bigr),$$
+$$W(z)=U(z)\exp\bigl(M\log(z-a)\bigr).$$
 
 Here $M$ is a constant complex matrix and $U$ is single-valued and holomorphic on the punctured disc, with each entry removable or having a pole at $a$. Choose one integer $k\ge0$ clearing all its entrywise poles. Replacing $U$ by $(z-a)^kU$ and $M$ by $M-kI$ leaves $W$ unchanged and gives a prefactor holomorphic across $a$. Its value at $a$ need not be invertible.
 
@@ -10,6 +10,8 @@ Then every entry of $A$ has at most a pole at $a$. Equivalently, some nonnegativ
 
 ## Depends on
 
+- [Fundamental matrix at an isolated singularity](../../../differential-equations-in-the-complex-domain/fundamental-matrix-at-an-isolated-singularity.md)
+- [Power of a complex variable with a matrix exponent](../../../differential-equations-in-the-complex-domain/power-of-a-complex-variable-with-matrix-exponent.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the system is differentiated in the complex variable.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): choose one branch on the slit disc; the matrix power is defined with that branch and the matrix exponential.
 - [Multiplicity of a pole](../../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the pole order is tested entry by entry, with a removable entry allowed.

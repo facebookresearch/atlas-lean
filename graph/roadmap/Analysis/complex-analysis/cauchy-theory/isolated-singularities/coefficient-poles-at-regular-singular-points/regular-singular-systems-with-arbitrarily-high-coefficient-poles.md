@@ -8,6 +8,9 @@ The system $w'=A_m(z)w$ has a regular singularity at zero: on a slit punctured d
 
 ## Depends on
 
+- [A regular singular point permits at most poles in the coefficient matrix](regular-singular-systems-have-meromorphic-coefficients.md)
+- [Simple singularity of a complex linear system](../../../differential-equations-in-the-complex-domain/simple-singularity-of-a-linear-system.md)
+- [Power of a complex variable with a matrix exponent](../../../differential-equations-in-the-complex-domain/power-of-a-complex-variable-with-matrix-exponent.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the logarithm fixes the meaning of the matrix power on the slit disc.
 - [Multiplicity of a pole](../../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the order here is the order of an entry of the displayed matrix, not an order assigned to its solutions.
 
