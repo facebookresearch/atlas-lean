@@ -39,7 +39,7 @@ order at most two inside it, the distinct link graph of $\{0, s\}$ on the other 
 into blocks $\{x, x + s, -x, -x + s\}$. Distinct maximal independent sets of this graph lie in
 distinct maximal distinct sum-free sets.
 
-The upper bound follows the counting scheme of Section 5.1 (pp. 9–13), with two inputs proved
+The upper bound follows the counting scheme of Section 5.1 (pp. 9–14), with two inputs proved
 here rather than quoted:
 
 * **Containers** (in place of Lemma 4.1, p. 5). For all $\delta, \eta > 0$ and large $n$, at

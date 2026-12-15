@@ -25,8 +25,8 @@ example : ∃ C : ℕ, ∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ (r : ℕ) (K
   exact ⟨n₀, fun r K _ _ hr hK hn hCn =>
     (h r (fun _ => 1) K hr (fun _ => le_rfl) hK hn hCn).1⟩
 
--- The two bounds pin the exponent: once `n` is large, `f*(G)` lies strictly between
--- `2 ^ (n / 5)` and `2 ^ (n / 3)`.
+-- The two bounds pin the exponent: once `n` and `n / 2^r` are large,
+-- `2^{n/5} ≤ f*_max(G) ≤ 2^{n/3}`.
 example : ∃ C n₀ : ℕ, ∀ (r : ℕ) (α : Fin r → ℕ) (K : Type) [AddCommGroup K] [Fintype K],
     1 ≤ r → (∀ i, 1 ≤ α i) → Odd (Fintype.card K) →
     n₀ ≤ Fintype.card (((i : Fin r) → ZMod (2 ^ α i)) × K) →
