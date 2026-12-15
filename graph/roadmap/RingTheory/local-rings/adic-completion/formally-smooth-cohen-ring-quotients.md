@@ -19,11 +19,6 @@ is formally smooth.
 - [Residue field of a local ring](../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 
-## Proof depends on
-
-- Characterization of separable field extensions (Stacks, Tag 0322), for $n = 1$.
-- Lifting formal smoothness for a flat ring map across a square-zero ideal in the base (Stacks, Tag 031L).
-
 ## Expansion
 
 - Define formally smooth ring maps (Stacks, Tag 00TI).
