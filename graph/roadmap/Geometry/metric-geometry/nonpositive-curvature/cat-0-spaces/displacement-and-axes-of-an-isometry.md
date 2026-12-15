@@ -38,13 +38,6 @@ Let $X$ be a complete, simply connected, connected Riemannian manifold with stri
 
 Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for each $g$. For $g\ne1$, $L_g>0$, and there is a unique geometric axis: it has an arclength parametrisation $c$ satisfying $gc(t)=c(t+L_g)$, unique up to shifting the parameter. Every nontrivial abelian subgroup of $\Gamma$ is infinite cyclic.
 
-## Expansion
-
-- Displacement is 2-Lipschitz and convex on every affinely parametrised geodesic segment; its lowest level $M$ is closed and convex, possibly empty.
-- If $g^m$ fixes a point of $X$ for some nonzero integer $m$, then $g$ fixes a point of $X$, not necessarily the same one.
-- A positive attained infimum is equivalent to the existence of an axis. In this axial case the translation magnitude is $L$, the axes cover exactly $M$, and axes oriented by the forward translation are parallel.
-- If closed metric balls are compact and $M$ is empty, a minimising sequence escapes with bounded displacement and $g$ fixes at least one ideal point, not necessarily a unique one.
-
 ## Depends on
 
 - [CAT(0) metric spaces](is-catzero.md)
@@ -54,6 +47,13 @@ Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for ea
 ## Proof depends on
 
 - [Local geodesics with specified speed](../../geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md): the local condition at a join; global minimisation here uses CAT(0) comparison.
+- [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](../../../geometric-group-theory/cat-0-groups/cat-0-geometry-and-flat-torus/cat-0-comparison-and-metric-convexity.md)
+- [Cartan fixed-point theorem in complete CAT(0) spaces](../../../geometric-group-theory/cat-0-groups/cat-0-geometry-and-flat-torus/cartan-fixed-point-theorem-cat0.md)
+- [Translation axes and minimal displacement set of a hyperbolic CAT(0) isometry](cat0-hyperbolic-isometry-axes.md)
+
+## Expansion
+
+- Prove that on a complete simply connected Riemannian manifold with [sectional curvature bounded above](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature-le.md) by $\kappa < 0$, the angle sum of every nondegenerate geodesic quadrilateral is strictly less than $2\pi$ (Paulin, *Groupes et géométries*, 2026–27, Exercise E.72, solution (3), p. 375).
 
 ## Related topics
 

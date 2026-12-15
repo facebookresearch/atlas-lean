@@ -13,4 +13,5 @@ The articles introduce the four-point condition and the geodesic hypothesis in t
 - [Geodesic metric space](../../geodesics-in-metric-spaces/is-geodesic-space.md)
 - [CAT(0) spaces](is-catzero.md)
 - [When a geodesic triangle is flat](when-a-comparison-triangle-is-flat.md)
+- [Translation axes and minimal displacement set of a hyperbolic CAT(0) isometry](cat0-hyperbolic-isometry-axes.md)
 - [Displacement and axes of an isometry](displacement-and-axes-of-an-isometry.md)
