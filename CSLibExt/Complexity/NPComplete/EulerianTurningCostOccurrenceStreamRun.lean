@@ -76,10 +76,8 @@ private theorem label_fragment_length (keys before : List (List Bool)) (sizes : 
   have h₁ := ha 1 (!lit.2)
   omega
 
-/-- The entire literal scan emits the endpoint pairs in canonical order, preserves the two
-input tables, and carries the exact final earlier-name list. Its bound includes the growth of
-that list and all unary endpoint words. -/
-theorem labelLiteralStream_run (l : Fin 27 ↪ K) (S : Store K) (ls : List (ℕ × Bool))
+-- This version also records the frame outside the entire literal-scan layout.
+theorem labelLiteralStream_framed_run (l : Fin 27 ↪ K) (S : Store K) (ls : List (ℕ × Bool))
     (keys before : List (List Bool)) (sizes : List ℕ) (N M : ℕ)
     (hk : ∀ lit ∈ ls, encodeNat lit.1 ∈ keys) (hSize : sizes.length = keys.length)
     (h₀ : S (l 0) = (ls.map bitEncode).flatMap delimit)
@@ -92,7 +90,8 @@ theorem labelLiteralStream_run (l : Fin 27 ↪ K) (S : Store K) (ls : List (ℕ 
       T (l 0) = [] ∧ T (l 1) = [] ∧ T (l 2) = [] ∧
       T (l 3) = (labeledStreamWord keys sizes before ls).reverse ++ S (l 3) ∧
       T (l 6) = visitedNameWord before ls ∧
-      (∀ i : Fin 27, 4 ≤ i.val → i ≠ 6 → T (l i) = S (l i)) := by
+      (∀ i : Fin 27, 4 ≤ i.val → i ≠ 6 → T (l i) = S (l i)) ∧
+      (∀ k, k ∉ Set.range l → T k = S k) := by
   let p := (Fin.castLEEmb (by decide : 4 ≤ 27)).trans l
   let q := labelStreamIndices.trans l
   let rows := ls.map bitEncode
@@ -206,13 +205,38 @@ theorem labelLiteralStream_run (l : Fin 27 ↪ K) (S : Store K) (ls : List (ℕ 
     rw [ht₆, hVisited ls before]
     rfl
   have hLen : rows.length ≤ N := (frameCount_le rows).trans (h₀ ▸ hSrc)
-  refine ⟨T, hRun.mono ?_, ht₀, ht₁, ht₂, htOut, htState, fun i hi h =>
-    hRest _ (outside i hi) (ne h)⟩
+  have hOutside (k : K) (hk : k ∉ Set.range l) : T k = S k := by
+    apply hRest k
+    · rintro ⟨i, hi⟩
+      exact hk ⟨Fin.castLE (by decide : 4 ≤ 27) i, hi⟩
+    · exact fun h => hk ⟨6, h.symm⟩
+  refine ⟨T, hRun.mono ?_, ht₀, ht₁, ht₂, htOut, htState,
+    (fun i hi h => hRest _ (outside i hi) (ne h)), hOutside⟩
   have hh : N + labelOccurrenceBound N M + (16 * M + 32 * N + 22) + 6 =
       labelLiteralStepBound N M := by
     unfold labelLiteralStepBound
     omega
   rw [hh]
   exact Nat.mul_le_mul_right _ (Nat.add_le_add_right hLen 1)
+
+-- The literal scan emits all endpoint pairs and preserves the two read-only input tables.
+theorem labelLiteralStream_run (l : Fin 27 ↪ K) (S : Store K) (ls : List (ℕ × Bool))
+    (keys before : List (List Bool)) (sizes : List ℕ) (N M : ℕ)
+    (hk : ∀ lit ∈ ls, encodeNat lit.1 ∈ keys) (hSize : sizes.length = keys.length)
+    (h₀ : S (l 0) = (ls.map bitEncode).flatMap delimit)
+    (h₄ : S (l 4) = keys.flatMap delimit) (h₅ : S (l 5) = ringCountsWord sizes)
+    (h₆ : S (l 6) = before.flatMap delimit) (hN : (S (l 0)).length + (S (l 6)).length ≤ N)
+    (hn₄ : (S (l 4)).length ≤ N) (hn₅ : (S (l 5)).length ≤ M)
+    (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])
+    (he : ∀ i : Fin 27, 7 ≤ i.val → S (l i) = []) :
+    ∃ T, Works (labelLiteralStream l) ((N + 1) * labelLiteralStepBound N M) S (some ((), T)) ∧
+      T (l 0) = [] ∧ T (l 1) = [] ∧ T (l 2) = [] ∧
+      T (l 3) = (labeledStreamWord keys sizes before ls).reverse ++ S (l 3) ∧
+      T (l 6) = visitedNameWord before ls ∧
+      (∀ i : Fin 27, 4 ≤ i.val → i ≠ 6 → T (l i) = S (l i)) := by
+  obtain ⟨T, hr, ht₀, ht₁, ht₂, hout, hstate, hframe, _⟩ :=
+    labelLiteralStream_framed_run l S ls keys before sizes N M hk hSize h₀ h₄ h₅ h₆
+      hN hn₄ hn₅ h₁ h₂ he
+  exact ⟨T, hr, ht₀, ht₁, ht₂, hout, hstate, hframe⟩
 
 end MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine

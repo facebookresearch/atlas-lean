@@ -47,7 +47,8 @@ private theorem natListWord (xs : List ℕ) : bitEncode xs = (xs.map encodeNat).
     change delimit (encodeNat x) ++ bitEncode xs = (encodeNat x :: xs.map encodeNat).flatMap delimit
     rw [List.flatMap_cons, ih]
 
-private theorem nameWord_length_le (φ : CNF) :
+-- The occurrence-name word is no longer than its original formula word.
+theorem nameWord_length_le (φ : CNF) :
     (bitEncode (formulaNameList φ)).length ≤ (bitEncode φ).length := by
   induction φ with
   | nil => exact le_rfl
@@ -59,7 +60,8 @@ private theorem nameWord_length_le (φ : CNF) :
     rw [length_delimit]
     omega
 
-private theorem dedupFrames_length_le (rows : List (List Bool)) :
+-- Removing duplicate framed words cannot increase their bit length.
+theorem dedupFrames_length_le (rows : List (List Bool)) :
     (rows.dedup.flatMap delimit).length ≤ (rows.flatMap delimit).length :=
   ((List.dedup_sublist rows).flatMap _).length_le
 

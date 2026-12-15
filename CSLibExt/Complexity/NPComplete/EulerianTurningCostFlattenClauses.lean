@@ -34,7 +34,8 @@ variable {K : Type} [DecidableEq K]
 /-- Visit each clause payload and put it into the reverse accumulator unchanged. -/
 noncomputable def flattenClauseFrames (l : Fin 4 ↪ K) : Program K Unit := mapFrames l (pure ())
 
-private theorem enc_frames {α : Type} [BitstringEncoding α] (xs : List α) :
+-- The canonical list word is the concatenation of its complete payload frames.
+theorem enc_frames {α : Type} [BitstringEncoding α] (xs : List α) :
     bitEncode xs = (xs.map bitEncode).flatMap delimit := by
   induction xs with
   | nil => rfl

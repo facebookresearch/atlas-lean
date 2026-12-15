@@ -75,18 +75,6 @@ Theorem 1 (Section 3). -/
 public theorem_wanted satDec_polyManyOneRed_zeroOneEulerianTurningCostDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec zeroOneEulerianTurningCostDec
 
-/-- **SAT reduces to the zero-cost problem on maximum degree eight.** There is a
-polynomial-time many-one reduction from SAT to `zeroOneEulerianTurningCostMaxDegreeEightDec`,
-the zero-cost Eulerian circuit problem with turning costs in $\{0, 1\}$ on multigraphs of maximum
-degree at most $8$, that preserves the answer on every bitstring.
-
-Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
-complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Observation 1
-(Section 3) and Theorem 4 (Section 5). -/
-public theorem_wanted satDec_polyManyOneRed_zeroOneEulerianTurningCostMaxDegreeEightDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec
-      zeroOneEulerianTurningCostMaxDegreeEightDec
-
 /-- **Minimum-cost A-trails of four-regular plane graphs in polynomial time.** The decision
 problem `planeATrailTurningCostDec`, asking whether a four-regular plane multigraph with turning
 costs has an Eulerian circuit without crossing transitions of turning cost at most a given bound,
