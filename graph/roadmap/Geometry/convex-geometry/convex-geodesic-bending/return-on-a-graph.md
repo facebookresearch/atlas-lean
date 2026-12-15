@@ -12,7 +12,7 @@ The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including eq
 
 ## Depends on
 
-- [Local geodesic motion at a specified speed](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-on-with-speed.md) (in the induced length metric)
+- [Local geodesic motion at a specified speed](../../metric-geometry/geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md) (in the induced length metric)
 - [Curvature of a regular space curve](../../differential-geometry/curves-and-surfaces/plane-and-space-curves/f-ry-milnor-theorem/curvature.md) (at unit speed this is the norm of the acceleration)
 
 ## Proof depends on

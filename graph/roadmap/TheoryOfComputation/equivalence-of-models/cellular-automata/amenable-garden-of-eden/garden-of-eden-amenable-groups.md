@@ -23,7 +23,7 @@ This extends the Moore–Myhill theorem over $\mathbb Z^d$ stated as Theorem 4.1
 
 ## Proof depends on
 
-- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
+- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/folner-sequences/countable-folner-criterion.md)
 - [The image of a cellular automaton is a subshift](../group-foundations/image-is-a-subshift.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)
