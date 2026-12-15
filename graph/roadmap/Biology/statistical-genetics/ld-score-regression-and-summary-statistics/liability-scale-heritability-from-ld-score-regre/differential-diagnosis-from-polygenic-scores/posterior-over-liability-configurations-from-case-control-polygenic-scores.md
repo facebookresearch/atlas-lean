@@ -14,7 +14,7 @@ and summing the posterior over the configurations mapped to each diagnostic cate
 - [Case indicator of the threshold model](../case-ind.md): being above or below a disorder threshold
 - [Liability-scale R² of a jointly Gaussian score from its observed R²](../corr-sq-liability-eq.md): transforming each case-control score to the liability scale
 - [Liability-scale LD-score regression estimator](../liability-h2-hat.md): the liability-scale SNP heritabilities
-- [Bivariate LD-score model](../../../genomic-prediction-from-summary-statistics/cross-trait-model.md): the genetic covariances behind the genetic correlations of cross-trait LD score regression
+- [Bivariate LD-score model](../../../polygenic-scores/genomic-prediction-from-summary-statistics/cross-trait-model.md): the genetic covariances behind the genetic correlations of cross-trait LD score regression
 - [Bayes' rule for densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-ae-eq-of-mul-eq.md): the configuration posterior given the score vector
 
 ## Expansion
