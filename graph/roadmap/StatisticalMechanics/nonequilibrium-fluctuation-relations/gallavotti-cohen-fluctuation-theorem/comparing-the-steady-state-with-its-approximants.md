@@ -10,18 +10,19 @@ B_2^{-1}\,\mu_{T,\tau}\big(\{\,p_\tau \in I_{p,\delta-2b_3/\tau}\,\}\big)
 \;\le\; B_2\,\mu_{T,\tau}\big(\{\,p_\tau \in I_{p,\delta+2b_3/\tau}\,\}\big) .
 $$
 
-Consequently, for $I_{p,\delta}$ inside $(-p^*, p^*)$ and $\tau$ large enough that $p + \delta + 2b_3/\tau < p^*$,
+Consequently, for $I_{p,\delta}$ inside $(-p^*, p^*)$ and $\tau$ large enough that $p + \delta + 2b_3/\tau < p^*$, the quantity
 
 $$
-\left|\;
-\frac{1}{\langle\sigma\rangle_+\tau}\log\frac{\mu_+\big(\{\,p_\tau \in I_{p,\delta \mp 2b_3/\tau}\,\}\big)}{\mu_+\big(\{\,p_\tau \in -I_{p,\delta \pm 2b_3/\tau}\,\}\big)}
-\;-\;
 \frac{1}{\langle\sigma\rangle_+\tau}\log\frac{\mu_{T,\tau}\big(\{\,p_\tau \in I_{p,\delta}\,\}\big)}{\mu_{T,\tau}\big(\{\,p_\tau \in -I_{p,\delta}\,\}\big)}
-\;\right|
-\;\le\; \frac{\log B_2}{\langle\sigma\rangle_+\tau} ,
 $$
 
-read as the pair of one-sided bounds with the signs taken together.
+exceeds
+
+$$
+\frac{1}{\langle\sigma\rangle_+\tau}\log\frac{\mu_+\big(\{\,p_\tau \in I_{p,\delta - 2b_3/\tau}\,\}\big)}{\mu_+\big(\{\,p_\tau \in -I_{p,\delta + 2b_3/\tau}\,\}\big)} \;-\; \frac{2\log B_2}{\langle\sigma\rangle_+\tau}
+$$
+
+and falls below the same expression with the two widenings exchanged and $+2\log B_2/(\langle\sigma\rangle_+\tau)$ in place of the subtraction.
 
 The window average of the observable on the code is approximated, to within $b_3 e^{-b_4 M}$, by the part of the interaction supported within $M$ of the window, which is why the interval widens by a multiple of $1/\tau$; the factor $B_2$ comes from the bounded factor in the probability of a cylinder of a one-dimensional Gibbs state with an exponentially decaying interaction.
 

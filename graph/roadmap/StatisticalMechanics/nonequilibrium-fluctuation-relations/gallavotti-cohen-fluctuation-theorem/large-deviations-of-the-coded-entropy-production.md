@@ -24,7 +24,7 @@ The source's claims beyond the statement above.
 
 > and the difference between the r.h.s. and the l.h.s. tends to 0 bounded by $D\tau^{-1}$ for a suitable constant $D$.
 
-— Gallavotti, numbering of arXiv:chao-dyn/9501011v1, §2, the sentence after equation (2.6); the corollary of §4 carries the same rate into the fluctuation theorem. This page states the limit alone. An interval that excludes the mean carries a factor of order $\tau^{-1/2}$ in its probability, which makes the difference of order $\tau^{-1}\log\tau$ rather than $\tau^{-1}$; nothing in this folder's route uses a rate.
+— Gallavotti, numbering of arXiv:chao-dyn/9501011v1, §2, the sentence after equation (2.6); the corollary of §4 carries the same rate into the fluctuation theorem. This page states the limit alone.
 
 ## Depends on
 
@@ -40,4 +40,4 @@ None.
 
 - G. Gallavotti, "Reversible Anosov diffeomorphisms and large deviations", *Mathematical Physics Electronic Journal* 1 (1995), no. 1, 12 pp., accepted 3 May 1995; numbering of arXiv:chao-dyn/9501011v1: §2, equations (2.3), (2.5), (2.6) and (2.7) with the sentences around them, which state the analyticity and strict convexity of $\zeta$ and of $\lambda$, the Legendre duality and the choice of $p^*$, and §3, equations (3.1)–(3.3) for the short-range representation of the window average.
 - O. Lanford, "Entropy and equilibrium states in classical statistical mechanics", in *Statistical Mechanics and Mathematical Problems*, Lecture Notes in Physics 20, Springer, 1973, pp. 1–113, the reference the above gives for the large deviation theorem of a one-dimensional chain with a short-range interaction.
-- M. Cassandro and E. Olivieri, ["Renormalization group and analyticity in one dimension: a proof of Dobrushin's theorem"](https://doi.org/10.1007/BF01213012), *Communications in Mathematical Physics* 80 (1981), 255–269, the reference the above gives for the analyticity of $\lambda$.
+- M. Cassandro and E. Olivieri, ["Renormalization group and analyticity in one dimension: a proof of Dobrushin's theorem"](https://doi.org/10.1007/BF01213013), *Communications in Mathematical Physics* 80 (1981), 255–269, the reference the above gives for the analyticity of $\lambda$.
