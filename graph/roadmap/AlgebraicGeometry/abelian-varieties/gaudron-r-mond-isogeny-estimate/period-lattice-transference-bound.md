@@ -12,9 +12,13 @@ $$1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\,e(\mathcal{L}) \le 2g\,h^0(A
 - [The Riemann form of an invertible sheaf on a complex abelian variety](autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md)
 - [Successive minima of a positive definite form on the integral lattice](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/successive-minima-properties.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Define the polarization isogeny $\phi_{\mathcal{L}}$, its finite kernel $\operatorname{Ker} \phi_{\mathcal{L}}$, and the space of global sections dimension $h^0(A, \mathcal{L})$.
+- Define the dimension $h^0(A, \mathcal{L})$ of the space of global sections of an invertible sheaf $\mathcal{L}$ on a complex abelian variety $A$ (used without definition in Gaudron and Rémond 2014, Proposition 3.5 and Corollaire 3.6, p. 2072).
 - Prove Banaszczyk's transference bound $1 \le \lambda(\Omega_A^\ast) \Lambda(\Omega_A) \le 2g$ for the polar lattice $\Omega_A^\ast = \{x \in t_A : \forall \omega \in \Omega_A,\ E(ix, \omega) \in \mathbb{Z}\}$ with respect to the Riemann form $E$ (Banaszczyk 1993, Theorem 2.1).
 - Establish the identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$ (Birkenhake–Lange 2004, p. 37).
 - Prove that the exponent $e(\mathcal{L})$ of $\operatorname{Ker} \phi_{\mathcal{L}}$ divides $h^0(A, \mathcal{L})$.
