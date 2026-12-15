@@ -123,9 +123,10 @@ rational pairs standing in the relation `R` with `I`.
 required relation between the instance and the list the circuit outputs.
 
 Source: R. Jain, Z. Ji, S. Upadhyay and J. Watrous, "QIP = PSPACE", arXiv:0907.4737v2,
-Section 2.4, p. 7, for log-space uniform circuit families of bounded depth, which is what its
-NC is, and for the composition rule that applies such families to the output of an NC(poly)
-computation. The depth and size bounds in this form are derived here. -/
+Section 2.4, p. 7, whose NC is the functions computable by "logarithmic-space uniform
+Boolean circuits of polylogarthmic depth", and for the composition rule that applies such a
+family to the output of an NC(poly) computation. The depth and size bounds in this form are
+derived here. -/
 def ComputesMatrixFunction (Admissible : Instance → Prop)
     (R : Instance → List (ℚ × ℚ) → Prop) : Prop :=
   ∃ depth size : Polynomial ℕ, ∃ C : (n : ℕ) → List (ACGate n), ∃ outLen : ℕ → ℕ,
@@ -152,8 +153,10 @@ Source: R. Jain, Z. Ji, S. Upadhyay and J. Watrous, "QIP = PSPACE", arXiv:0907.4
 Section 2.4, p. 8, for the promise `‖M‖ ≤ k` of the problem "Matrix exponentials" and for the
 Hermitian input of "Spectral decompositions"; that paper's exponential problem takes any matrix
 with `‖M‖ ≤ k`, so restricting it to Hermitian matrices comes from the page this statement
-follows, as does the bound on the bit lengths, its "entries specified to `poly(log(DK/ε))`
-bits". -/
+follows, as does the bound on the bit lengths of the entries, its "entries specified to
+`poly(log(DK/ε))` bits". Bounding the bit length of the accuracy by the same polynomial is
+derived here; it is what keeps an admissible instance's encoding of length polynomial in the
+dimension, the norm bound and the reciprocal accuracy. -/
 def Admissible (prec : Polynomial ℕ) (I : Instance) : Prop :=
   0 < I.dim ∧ 0 < I.accuracy ∧ I.entries.length = I.dim * I.dim ∧
     I.matrix.IsHermitian ∧ ‖I.matrix‖ ≤ (I.bound : ℝ) ∧
@@ -194,7 +197,9 @@ needs as few as `O(log(1/η))` bits; it gives for the exponential the truncation
 `exp(M) = 1 + M + M²/2 + ⋯` after a number of terms linear in `k + log(1/η)`, and for the
 decomposition the composition of characteristic polynomials, null spaces, orthogonalisation and
 root approximation in NC. Its statement of the decomposition problem prints `‖M - U Λ U*‖ < η`
-for an input named `H`; the matrix meant is the input, as here. The bounds above in the
+for an input named `H`; the matrix meant is the input, as here. Its problems ask for strict
+inequalities, `‖exp(M) - X‖ < η` and `‖M - U Λ U*‖ < η`, where the page and this statement ask
+for `≤ ε`; halving the accuracy carries either form into the other. The bounds above in the
 dimension, the norm bound and the accuracy are the page's reading of "in NC" for these
 problems; the source proves no bound in this form. -/
 theorem_wanted matrixExponential_and_spectralDecomposition_in_polynomial_depth
