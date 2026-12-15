@@ -132,7 +132,7 @@ private theorem lpaaMap_nonneg (hb : 0 ≤ b) (hμl : μl ≤ 1) (hμp : μp ≤
   · exact add_nonneg (mul_nonneg (hx 2) (exp_pos _).le) (mul_nonneg (by linarith) (hx 3))
 
 /-- **A box of states is mapped into itself by the LPAA model.** One step of the LPAA model of a
-flour beetle population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults
+flour beetle population sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults
 and mature adults to
 $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$, where $b$
 is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and $c_1, c_2$
@@ -422,7 +422,7 @@ private theorem extinction_unstable (hb : 0 ≤ b) (hμl : μl < 1) (hμp : μp 
     nlinarith [mul_le_mul_of_nonneg_left h3.le hWs]
 
 /-- **Extinction threshold of the LPAA model.** One step of the LPAA model of a flour beetle
-population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and mature
+population sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and mature
 adults to $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$,
 where $b$ is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and
 $c_1, c_2$ are the cannibalism coefficients. Let $b \ge 0$, $\mu_l, \mu_p < 1$, $0 < \mu_a \le 1$
@@ -452,7 +452,7 @@ theorem lpaaMap_extinction {R₀ : ℝ} (hb : 0 ≤ b) (hμl : μl < 1) (hμp : 
     fun hR => extinction_unstable hb hμl hμp hμa hμa₁ hc₁ hc₂ (by nlinarith)⟩
 
 /-- **The positive equilibrium of the LPAA model.** One step of the LPAA model of a flour beetle
-population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and mature
+population sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and mature
 adults to $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$,
 where $b$ is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and
 $c_1, c_2$ are the cannibalism coefficients. Let $b > 0$, $\mu_l < 1$, $\mu_a > 0$ and
@@ -671,7 +671,7 @@ private theorem bounds_of_lt_min {R₀ a : ℝ} (hμa : 0 < μa) (hc₁ : 0 < c�
     exact h'
 
 /-- **Local stability threshold of the positive equilibrium of the LPAA model.** One step of the
-LPAA model of a flour beetle population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae,
+LPAA model of a flour beetle population sends a state $(L, P, A_1, A_2)$ of larvae,
 pupae, callow adults and mature adults to
 $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$, where $b$
 is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and $c_1, c_2$
@@ -1300,7 +1300,7 @@ private theorem tendsto_adults {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμ
     exact hrecA (t + T + 3)
 
 /-- **Global stability of the positive equilibrium of the LPAA model.** One step of the LPAA model
-of a flour beetle population (`lpaaMap`) sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow
+of a flour beetle population sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow
 adults and mature adults to
 $(b A_2 e^{-c_1 A_2}, (1 - \mu_l) L, (1 - \mu_p) P, A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2)$, where $b$
 is the fecundity, $\mu_l, \mu_p, \mu_a$ are the larval, pupal and adult mortalities and $c_1, c_2$
@@ -1317,7 +1317,7 @@ then:
 1. $E^*$ is locally asymptotically stable relative to $S$;
 2. every orbit that starts at a state of $S$ other than $0$ tends to $E^*$.
 
-Item 2 excludes the extinction state $0$, which is a fixed point (`lpaaMap_eq_self_iff`). This
+Item 2 excludes the extinction state $0$, which is a fixed point. This
 range of $R_0$ is empty unless $\mu_a < 1$.
 
 Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
