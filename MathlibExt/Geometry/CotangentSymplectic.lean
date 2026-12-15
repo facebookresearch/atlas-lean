@@ -27,7 +27,8 @@ Poisson bracket `poissonBracket` there is the canonical Poisson bracket of $T^*\
   \partial_{x_j} f\,\partial_{\xi_j})$, the unique vector field with $\iota_{H_f}\omega = -df$.
 * `poissonBracket_eq_fderiv_hamiltonVectorField` and `poissonBracket_eq_canonicalForm`:
   $\{f, g\} = H_f(g) = \omega(H_f, H_g)$.
-* Hamilton's equations along integral curves of $H_f$, and conservation of $f$.
+* Hamilton's equations along integral curves of $H_f$, and conservation of $f$ along an integral
+  curve defined on an open interval of times.
 
 Only the model $T^*\mathbb{R}^n$ is treated: the cotangent bundle of a smooth manifold, and the
 invariance of these objects under changes of coordinates, are not formalized here. Nor are the
@@ -42,7 +43,6 @@ when $f$ is positively homogeneous of degree $1$ in $\xi$.
 
 @[expose] public section
 
-open Set Filter Topology
 open scoped ContDiff
 
 namespace MathlibExt.Geometry.CotangentSymplectic
@@ -203,7 +203,7 @@ theorem canonicalForm_apply (z : E n) (v : Fin 2 → E n) :
   exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- **The canonical form is smooth.** The canonical form $\omega$ of $T^*\mathbb{R}^n$ is a
-$C^\infty$ field of $2$-forms; it is in fact constant.
+$C^\infty$ field of $2$-forms.
 
 Source: derived here. -/
 theorem contDiff_canonicalForm : ContDiff ℝ ∞ (canonicalForm n) := by
@@ -318,12 +318,20 @@ theorem poissonBracket_antisymm (f g : E n → ℝ) (z : E n) :
   exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- **The Poisson bracket of a function with itself vanishes.** For
-$f \colon T^*\mathbb{R}^n \to \mathbb{R}$, $\{f, f\} = H_f(f) = 0$.
+$f \colon T^*\mathbb{R}^n \to \mathbb{R}$, $\{f, f\} = 0$.
 
 Source: derived here. -/
 theorem poissonBracket_self (f : E n → ℝ) (z : E n) : poissonBracket f f z = 0 := by
   have := poissonBracket_antisymm f f z
   linarith
+
+/-- **A function is constant along its own Hamilton vector field.** For
+$f \colon T^*\mathbb{R}^n \to \mathbb{R}$ and every point $z$, $H_f(f)(z) = df_z(H_f(z)) = 0$.
+
+Source: derived here. -/
+theorem fderiv_hamiltonVectorField_self (f : E n → ℝ) (z : E n) :
+    fderiv ℝ f z (hamiltonVectorField n f z) = 0 := by
+  rw [← poissonBracket_eq_fderiv_hamiltonVectorField, poissonBracket_self]
 
 /-- **The Poisson bracket is $\omega(H_f, H_g)$.** For $f, g \colon T^*\mathbb{R}^n \to \mathbb{R}$,
 $\{f, g\}(z) = \omega_z(H_f(z), H_g(z))$.
@@ -335,37 +343,41 @@ theorem poissonBracket_eq_canonicalForm (f g : E n → ℝ) (z : E n) :
   rw [canonicalForm_hamiltonVectorField, ← poissonBracket_eq_fderiv_hamiltonVectorField]
   exact poissonBracket_antisymm f g z
 
-/-- **Hamilton's equations.** Let $f \colon T^*\mathbb{R}^n \to \mathbb{R}$ and let
-$\gamma(t) = (x(t), \xi(t))$ be an integral curve of $H_f$ defined for all real $t$. Then
-$\dot x_j = \partial f / \partial \xi_j$ and $\dot \xi_j = -\partial f / \partial x_j$ along
-$\gamma$, for every $j$.
+/-- **Hamilton's equations.** Let $f \colon T^*\mathbb{R}^n \to \mathbb{R}$, let
+$\gamma(s) = (x(s), \xi(s))$ be a curve in $T^*\mathbb{R}^n$ and $t$ a time at which $\gamma$ has
+derivative $H_f(\gamma(t))$. Then at $t$, $\dot x_j = \partial f / \partial \xi_j$ and
+$\dot \xi_j = -\partial f / \partial x_j$ for every $j$.
 
 Source: derived here. -/
-theorem hamilton_equations {f : E n → ℝ} {γ : ℝ → E n}
-    (hγ : ∀ t, HasDerivAt γ (hamiltonVectorField n f (γ t)) t) (t : ℝ) (j : Fin n) :
+theorem hamilton_equations {f : E n → ℝ} {γ : ℝ → E n} {t : ℝ}
+    (hγ : HasDerivAt γ (hamiltonVectorField n f (γ t)) t) (j : Fin n) :
     HasDerivAt (fun s => γ s (idxQ j))
         (fderiv ℝ f (γ t) (EuclideanSpace.single (idxP j) 1)) t ∧
       HasDerivAt (fun s => γ s (idxP j))
         (-fderiv ℝ f (γ t) (EuclideanSpace.single (idxQ j) 1)) t := by
   obtain ⟨hq, hp⟩ := hamiltonVectorField_apply_idx f (γ t) j
   constructor
-  · have := (EuclideanSpace.proj (𝕜 := ℝ) (idxQ j)).hasFDerivAt.comp_hasDerivAt t (hγ t)
+  · have := (EuclideanSpace.proj (𝕜 := ℝ) (idxQ j)).hasFDerivAt.comp_hasDerivAt t hγ
     exact this.congr_deriv (by simp [hq])
-  · have := (EuclideanSpace.proj (𝕜 := ℝ) (idxP j)).hasFDerivAt.comp_hasDerivAt t (hγ t)
+  · have := (EuclideanSpace.proj (𝕜 := ℝ) (idxP j)).hasFDerivAt.comp_hasDerivAt t hγ
     exact this.congr_deriv (by simp [hp])
 
 /-- **Integral curves of $H_f$ preserve $f$.** Let $f \colon T^*\mathbb{R}^n \to \mathbb{R}$ be
-differentiable and let $\gamma$ be an integral curve of $H_f$ defined for all real $t$. Then $f$ is
-constant along $\gamma$: $f(\gamma(t)) = f(\gamma(0))$ for every $t$.
+differentiable, let $s \subseteq \mathbb{R}$ be an open preconnected set of times (an open
+interval), and let $\gamma$ be an integral curve of $H_f$ on $s$: at every $t \in s$, $\gamma$ has
+derivative $H_f(\gamma(t))$. Then $f$ is constant along $\gamma$ on $s$:
+$f(\gamma(t)) = f(\gamma(t_0))$ for all $t, t_0 \in s$.
 
 Source: derived here. -/
 theorem apply_integralCurve_eq {f : E n → ℝ} (hf : Differentiable ℝ f) {γ : ℝ → E n}
-    (hγ : ∀ t, HasDerivAt γ (hamiltonVectorField n f (γ t)) t) (t : ℝ) :
-    f (γ t) = f (γ 0) := by
-  have hd : ∀ s, HasDerivAt (f ∘ γ) 0 s := fun s => by
-    have := (hf (γ s)).hasFDerivAt.comp_hasDerivAt s (hγ s)
-    rwa [← poissonBracket_eq_fderiv_hamiltonVectorField, poissonBracket_self] at this
-  exact is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
-    (fun s => (hd s).deriv) t 0
+    {s : Set ℝ} (hs : IsOpen s) (hs' : IsPreconnected s)
+    (hγ : ∀ t ∈ s, HasDerivAt γ (hamiltonVectorField n f (γ t)) t) {t t₀ : ℝ} (ht : t ∈ s)
+    (ht₀ : t₀ ∈ s) : f (γ t) = f (γ t₀) := by
+  have hd : ∀ u ∈ s, HasDerivAt (f ∘ γ) 0 u := fun u hu => by
+    have := (hf (γ u)).hasFDerivAt.comp_hasDerivAt u (hγ u hu)
+    rwa [fderiv_hamiltonVectorField_self] at this
+  exact hs.is_const_of_deriv_eq_zero hs'
+    (fun u hu => (hd u hu).differentiableAt.differentiableWithinAt) (fun u hu => (hd u hu).deriv)
+    ht ht₀
 
 end MathlibExt.Geometry.CotangentSymplectic

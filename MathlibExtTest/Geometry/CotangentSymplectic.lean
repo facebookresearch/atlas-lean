@@ -18,7 +18,8 @@ On $T^*\mathbb{R}$, with $x = q_0$ and $\xi = p_0$:
 * the tautological form takes the value $\xi$ on $\partial_x$, and $\omega(\partial_\xi, \partial_x)
   = 1$, the sign of $\omega = d\xi \wedge dx$;
 * the Hamilton vector field of $\xi$ is $\partial_x$ and that of $x$ is $-\partial_\xi$;
-* $\{\xi, x\} = 1$, and the conserved quantity along an integral curve.
+* $\{\xi, x\} = 1$, conservation along integral curves on all times and on an open interval, and
+  Hamilton's equations along the integral curve $t \mapsto z + t\,\partial_x$ of $H_\xi$.
 -/
 
 namespace MathlibExtTest.Geometry.CotangentSymplectic
@@ -75,10 +76,39 @@ example (z : E 1) : dx = hamiltonVectorField 1 (fun w => w (idxP 0)) z := by
   rw [fderiv_coord, canonicalForm_apply]
   simp [idxP, idxQ]
 
-/-- Along an integral curve of $H_f$, a differentiable $f$ keeps its initial value. -/
+/-- Along an integral curve of $H_f$ defined for all times, a differentiable $f$ keeps its initial
+value. -/
 example (f : E 1 → ℝ) (hf : Differentiable ℝ f) (γ : ℝ → E 1)
     (hγ : ∀ t, HasDerivAt γ (hamiltonVectorField 1 f (γ t)) t) : f (γ 5) = f (γ 0) :=
-  apply_integralCurve_eq hf hγ 5
+  apply_integralCurve_eq hf isOpen_univ isPreconnected_univ (fun t _ => hγ t) (Set.mem_univ 5)
+    (Set.mem_univ 0)
+
+/-- An integral curve on the open interval $(0, 1)$ only: $f$ is constant along it there. -/
+example (f : E 1 → ℝ) (hf : Differentiable ℝ f) (γ : ℝ → E 1)
+    (hγ : ∀ t ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt γ (hamiltonVectorField 1 f (γ t)) t) :
+    f (γ (1 / 4)) = f (γ (3 / 4)) :=
+  apply_integralCurve_eq hf isOpen_Ioo isPreconnected_Ioo hγ (by norm_num) (by norm_num)
+
+/-- The Hamilton vector field of $\xi$ is $\partial_x$ at every point. -/
+private theorem hamiltonVectorField_ξ (z : E 1) :
+    hamiltonVectorField 1 (fun w => w (idxP 0)) z = dx := by
+  rw [eq_comm, ← forall_canonicalForm_eq_neg_fderiv_iff]
+  intro w
+  rw [fderiv_coord, canonicalForm_apply]
+  simp [idxP, idxQ]
+
+/-- The curve $t \mapsto z + t\,\partial_x$ is an integral curve of $H_\xi$: Hamilton's equations
+give $\dot x = 1$ and $\dot\xi = 0$ along it. -/
+example (z : E 1) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => (z + s • dx) (idxQ 0)) 1 t ∧
+      HasDerivAt (fun s : ℝ => (z + s • dx) (idxP 0)) 0 t := by
+  have hγ : HasDerivAt (fun s : ℝ => z + s • dx)
+      (hamiltonVectorField 1 (fun w => w (idxP 0)) (z + t • dx)) t := by
+    rw [hamiltonVectorField_ξ]
+    simpa using ((hasDerivAt_id t).smul_const dx).const_add z
+  obtain ⟨hq, hp⟩ := hamilton_equations hγ 0
+  rw [fderiv_coord] at hq hp
+  refine ⟨hq.congr_deriv ?_, hp.congr_deriv ?_⟩ <;> simp [idxP, idxQ]
 
 /-- The canonical form is closed, smooth and non-degenerate. -/
 example : extDeriv (canonicalForm 1) = 0 ∧ ContDiff ℝ ∞ (canonicalForm 1) ∧
