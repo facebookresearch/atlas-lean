@@ -27,6 +27,10 @@ An element $x \in M$ is homogeneous if $x \in M_n$ for some $n \in \mathbb Z$.
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.56 (Graded rings), tag 00JL, <https://stacks.math.columbia.edu/tag/00JL>.
