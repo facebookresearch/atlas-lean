@@ -14,6 +14,10 @@ $$J_1(v) = \lim_{T \to \infty} \frac{1}{T}\int_0^T \frac{\partial_t \eta(v, t)}{
 
 - [Evolutionary fitness as a ranking order of strategies](ranking-order-of-strategies-and-density-ratio-criterion.md)
 
+## Proof depends on
+
+- [Density criterion for the ranking of evolutionary strategies](better-strategy-of-uniform-density-ratio.md), for the density criterion
+
 ## Expansion
 
 If $J_1(v) > J_1(w)$, continuity of the uniform limits gives neighbourhoods with $\inf_{O(v)} J_1 > \sup_{O(w)} J_1$, so $\eta(w',T)/\eta(v',T) = \exp\big(T(J_1(w') - J_1(v')) + o(T)\big) \to 0$ uniformly, and the density criterion applies. For the corollary, $J_1(v^*) > 0$ would make the measure of a neighbourhood of $v^*$ blow up, contradicting boundedness, while $J_1(v^*) < 0$ would make every neighbourhood, hence by compactness all of $V$, lose its measure, contradicting persistence. In the logistic example the competition integral is common to all strategies, so only $k/r$ ranks them.

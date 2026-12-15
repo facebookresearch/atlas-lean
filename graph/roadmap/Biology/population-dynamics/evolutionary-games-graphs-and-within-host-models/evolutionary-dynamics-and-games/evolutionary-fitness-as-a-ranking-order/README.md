@@ -14,7 +14,6 @@
 - [Transitivity of the strong ranking order of sets](trans-2.md)
 - [The strong ranking order of sets is a strict partial order](is-strict-order-strongly-better.md)
 - [Ranking order of strategies](strategy-better.md)
-- [Evolutionary fitness](is-evolutionary-fitness.md)
 - [A worse strategy loses a neighbourhood](exists-nhds-tendsto-zero.md)
 - [Only global maximisers of an evolutionary fitness survive](exists-nhds-tendsto-zero-2.md)
 - [Variational principle of selection](tendsto-measure-zero.md)
