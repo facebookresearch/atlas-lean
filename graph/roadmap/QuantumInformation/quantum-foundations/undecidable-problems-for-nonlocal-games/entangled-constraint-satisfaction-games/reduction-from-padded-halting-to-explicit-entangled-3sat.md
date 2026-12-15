@@ -8,6 +8,10 @@ There exist $s\in(0,1)$ and a polynomially bounded function $p:\mathbb N\to\math
 - [The padded halting problem](padded-halting-problem.md)
 - [Constraint system games and entangled constraint satisfaction problems](constraint-system-games-and-entangled-csps.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that there exists a constant $0<s<1$ such that there is a polynomial-time reduction from the halting problem to $\mathrm{SuccinctCSP}_{c\text{-}v}(\mathrm{3SAT})_{1,s}^\ast$ (Culf and Mastel; Theorem 16 of the source).
