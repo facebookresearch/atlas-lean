@@ -14,12 +14,8 @@ None; this is a definition.
 
 The remaining local prerequisite is a statement defining a derivation and its iterates as maps from the ring to itself.
 
-## Related results
-
-- [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md)
-
 ## Sources
 
-- Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), arXiv:1806.10742v1 (2018), introduction, p. 1, ring convention and definition.
-- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), arXiv:2306.00510v1 (2023), §1, p. 1, for a derivation relative to a field of characteristic zero.
+- Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), *Journal of Pure and Applied Algebra* **224** (2020), no. 4, 106201, DOI `10.1016/j.jpaa.2019.106201`. Locators in arXiv:1806.10742v1: introduction, p. 1, ring convention and definition.
+- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), *Matematicheskii Sbornik* **216** (2025), no. 4, 3–34, DOI `10.4213/sm10094` (English translation, *Sbornik: Mathematics* **216**, 456–484). Locators in arXiv:2306.00510v1: §1, p. 1, for a derivation relative to a field of characteristic zero.
 - Harm Derksen, [*Locally Nilpotent Derivations*](https://sites.lsa.umich.edu/hderksen/wp-content/uploads/sites/614/2018/09/LND1.pdf), author’s PDF of 24 July 2014, §2, Definition 2.1, p. 3, for derivations of field algebras.
