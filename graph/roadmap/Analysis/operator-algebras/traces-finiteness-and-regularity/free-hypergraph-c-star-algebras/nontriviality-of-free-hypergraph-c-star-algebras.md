@@ -17,13 +17,14 @@ The algebra $C^*(H)$ is nonzero exactly when $H$ has a quantum representation on
 
 ## Proof depends on
 
-None.
+- [Karp's HITTING SET is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-hitting-set/exact-hitting-set-np-complete.md)
 
 ## Expansion
 
-The proof, in Fritz's paper on quantum logic, reduces from Slofstra's theorem that for linear systems over $\mathbb Z_2$ it is undecidable whether $J = 1$ in the solution group; a quantum solution of the linear system becomes a quantum representation of a hypergraph. The restriction to edges of size at most $3$ uses that every free hypergraph C\*-algebra is computably isomorphic to one whose edges all have $3$ vertices (Lemma 2.15 of the source), and semi-decidability comes from the operator-norm algorithms of Fritz, Netzer and Thom. Slofstra's theorem itself is undecidable by reduction from the word problem for groups, which is undecidable by reduction from the halting problem (the paragraph after Theorem 3.1 of the source).
-
-A good expansion adds and links pages for Slofstra's theorem, in its form that perfect commuting-operator play of linear system games is undecidable, for the translation from linear systems to hypergraphs, for Lemma 2.15 of the source and for the operator-norm algorithms of Fritz, Netzer and Thom.
+- Prove that it is undecidable whether a finite binary linear constraint system over $\mathbb{Z}_2$ admits a perfect commuting-operator strategy on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, citing Slofstra 2016).
+- Prove that there is a computable reduction sending each finite binary linear constraint system over $\mathbb{Z}_2$ to a finite hypergraph $H$ whose free hypergraph C*-algebra $C^*(H)$ is nonzero if and only if the system admits a quantum solution on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, Theorem 3.1, p. 13, citing Fritz 2021, Corollary 11).
+- Prove that the problem of determining whether $C^*(H) = 0$ for a finite hypergraph $H$ is semi-decidable via computable upper approximations to the C*-norm (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, citing Fritz, Netzer, and Thom 2014).
+- Prove that every free hypergraph C*-algebra $C^*(H)$ is computably isomorphic to $C^*(H')$ for a finite hypergraph $H'$ in which every edge has cardinality $3$ and any two distinct edges intersect in at most one vertex (Fritz 2020, arXiv:1808.09220v3, Section 2, Lemma 2.15, p. 9).
 
 ## Sources
 
