@@ -18,10 +18,19 @@ For hereditary classes of permutations, the joint embedding property is the same
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [The Braunfeld class of a solvable string tiling problem has joint embedding](braunfeld-class-of-a-solvable-string-tiling-problem-has-joint-embedding.md)
+- [Joint embedding in the Braunfeld class gives a solution of the string tiling problem](joint-embedding-in-braunfeld-class-gives-a-string-tiling.md)
 
 ## Expansion
 
-The proof reduces from string tiling problems, a variant of the tiling problem with two tile types and constraints on tiles at bounded horizontal distance, into which ordinary tiling problems encode. From a string tiling problem $\mathcal{T}$ one builds a finitely constrained 3-dimensional permutation class $\mathcal{Q}_\mathcal{T}$ and two countable structures $A^*$, encoding a grid, and $B^*$, encoding tiles, whose finite substructures all belong to the class; by compactness, the JEP for the finite members of a hereditary class is equivalent to the JEP for its countable members (Section 2 of the source), so the source works with such countable canonical models, $A^*$ built on an infinite path (Section 3.2). Any joint embedding of $A^*$ and $B^*$ encodes a solution, and a solution yields the joint embedding property for the whole class; so $\mathcal{T}$ has a solution iff $\mathcal{Q}_\mathcal{T}$ has the JEP. For $n > 3$, expand each constraint to $n$ orders: a 3-dimensional class has the JEP iff its expansion does, since joint embeddings transfer through reducts and expansions.
+- Define string tiling problems and their solutions (Braunfeld, Section 2.1).
+- Define the 3-dimensional permutation class $\mathcal Q_{\mathcal T}$ of a string tiling problem $\mathcal T$ (Braunfeld, Section 6.2).
+- Prove that it is undecidable whether a string tiling problem has a solution (used without proof in Braunfeld, Section 2.1, citing Cherlin, Lemma 7.6).
+- Prove that $\mathcal Q_{\mathcal T}$ is finitely constrained, with forbidden 3-dimensional permutations computable from $\mathcal T$ (Braunfeld, Sections 4 and 6.2).
+- Prove that if $\mathcal T$ has a solution, then any two members of $\mathcal Q_{\mathcal T}$ have a joint embedding in $\mathcal Q_{\mathcal T}$ whose two images are disjoint (Braunfeld, proof of Lemma 6.4).
+- Prove that for $n \ge 3$ and a finitely constrained 3-dimensional permutation class $\mathcal C$, the class $L(\mathcal C)$ of $n$-dimensional permutations whose reduct to the first three orders lies in $\mathcal C$ is finitely constrained (stated without proof in Braunfeld, proof of Corollary 6.7).
+- Prove that if $L(\mathcal C)$ has the joint embedding property, then so does $\mathcal C$ (Braunfeld, proof of Corollary 6.7).
+- Prove that if any two members of $\mathcal C$ have a joint embedding in $\mathcal C$ with disjoint images, then $L(\mathcal C)$ has the joint embedding property (not covered in Braunfeld).
 
 ## Sources
 
