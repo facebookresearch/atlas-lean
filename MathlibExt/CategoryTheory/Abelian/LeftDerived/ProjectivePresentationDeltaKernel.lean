@@ -212,10 +212,18 @@ theorem projectivePresentationFirstDerivedKernelIso_exactTarget :
       H.map (projectivePresentationFirstDerivedKernelIso F S hS).hom ≫
         (PreservesKernel.iso H (F.map S.f)).hom := by
   apply (cancel_mono (kernel.ι ((F ⋙ H).map S.f))).1
-  simpa only [Functor.comp_map, Category.assoc, projectivePresentationFirstDerivedKernelIso_hom_ι,
-    PreservesKernel.iso_hom, kernelComparison_comp_ι, kernelComparison_comp_ι_assoc,
-    ← H.map_comp, projectivePresentationFirstDerivedKernelIso_hom_ι] using
-    projectivePresentationDelta_exactTarget F S hS H
+  calc
+    _ = (F.leftDerivedCompIsoOfPreservesHomology H 1).hom.app S.X₃ ≫
+        projectivePresentationDelta (F ⋙ H) S hS :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun t => (F.leftDerivedCompIsoOfPreservesHomology H 1).hom.app S.X₃ ≫ t)
+          (projectivePresentationFirstDerivedKernelIso_hom_ι (F ⋙ H) S hS))
+    _ = H.map (projectivePresentationDelta F S hS) :=
+      projectivePresentationDelta_exactTarget F S hS H
+    _ = _ := by
+      simp only [Functor.comp_map, Category.assoc, PreservesKernel.iso_hom,
+        kernelComparison_comp_ι, ← H.map_comp,
+        projectivePresentationFirstDerivedKernelIso_hom_ι]
 
 end ExactTarget
 

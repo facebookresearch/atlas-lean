@@ -36,6 +36,8 @@ namespace CochainComplex.HomComplex
 
 universe u v t
 
+section Preadditive
+
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {F G K L : CochainComplex C ℤ} {a b c : ℤ}
 
@@ -211,9 +213,15 @@ theorem comp_ofHom_right (x : CohomologyClass F G a) (g : G ⟶ K) :
   obtain ⟨x, rfl⟩ := x.mk_surjective
   rfl
 
+end CohomologyClass
+end Preadditive
+
+namespace CohomologyClass
+
 section Derived
 
-variable [Abelian C] [HasDerivedCategory.{t} C]
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{t} C]
+  {F G K : CochainComplex C ℤ} {a b c : ℤ}
 
 /-- The native derived-category reader carries quotient composition to shifted composition. -/
 theorem toShiftedHom_comp (x : CohomologyClass F G a) (y : CohomologyClass G K b)
