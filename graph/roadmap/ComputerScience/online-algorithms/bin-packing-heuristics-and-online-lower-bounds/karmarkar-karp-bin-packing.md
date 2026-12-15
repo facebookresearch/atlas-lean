@@ -20,7 +20,7 @@ In particular, Bin Packing admits an asymptotic FPTAS achieving $(1 + \varepsilo
 ## Proof depends on
 
 - [Decision feasibility](../next-fit-bin-packing/packings-and-the-volume-bound/bin-packing-feasible-iff-exists.md)
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
 
 ## Expansion
 

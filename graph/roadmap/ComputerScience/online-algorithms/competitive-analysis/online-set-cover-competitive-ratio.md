@@ -13,11 +13,11 @@ In the online Set Cover problem, where elements arrive one by one and must be co
 
 ## Proof depends on
 
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
 
 ## Expansion
 
-Add a planned prerequisite page for the fractional Set Cover LP relaxation $\min \sum_{S \in \mathcal{S}} c(S) x_S$ subject to $\sum_{S \ni e} x_S \ge 1$ for every arrived element $e$. Prove the two-stage online primal-dual / derandomized rounding theorem: (1) maintain monotonically increasing fractional weights $w_S$ via multiplicative updates whenever an element $e$ arrives with $\sum_{S \ni e} w_S < 1$, proving the fractional solution is $O(\log m)$-competitive against the offline fractional optimum by dual fitting and LP weak duality ([weak linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)); and (2) convert the fractional online solution to an integral online solution via a conditional-expectation potential function (derandomizing $O(\log n)$ independent randomized-rounding copies) to obtain deterministic $O(\log m \log n)$ competitiveness. Establish the nearly matching deterministic lower bound (Section 4) over $\log_2 n \le m \le e^{n^{1/2 - \delta}}$ via the paper's binary-tree / set-system adversary.
+Add a planned prerequisite page for the fractional Set Cover LP relaxation $\min \sum_{S \in \mathcal{S}} c(S) x_S$ subject to $\sum_{S \ni e} x_S \ge 1$ for every arrived element $e$. Prove the two-stage online primal-dual / derandomized rounding theorem: (1) maintain monotonically increasing fractional weights $w_S$ via multiplicative updates whenever an element $e$ arrives with $\sum_{S \ni e} w_S < 1$, proving the fractional solution is $O(\log m)$-competitive against the offline fractional optimum by dual fitting and LP weak duality ([weak linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)); and (2) convert the fractional online solution to an integral online solution via a conditional-expectation potential function (derandomizing $O(\log n)$ independent randomized-rounding copies) to obtain deterministic $O(\log m \log n)$ competitiveness. Establish the nearly matching deterministic lower bound (Section 4) over $\log_2 n \le m \le e^{n^{1/2 - \delta}}$ via the paper's binary-tree / set-system adversary.
 
 ## Sources
 

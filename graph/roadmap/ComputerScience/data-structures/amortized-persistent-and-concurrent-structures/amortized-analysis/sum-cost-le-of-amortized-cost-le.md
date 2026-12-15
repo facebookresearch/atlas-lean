@@ -8,9 +8,7 @@ $i < m$, then
 $$\sum_{i<m} t_i \le \sum_{i<m} c_i + \Phi(s_0) - \Phi(s_m).$$
 
 This is the form in which an amortized bound for each operation becomes a bound on the total
-time of a sequence: one adds the per-operation bounds and the net potential drop. Sleator and
-Tarjan derive their balance, static-optimality, static-finger and working-set theorems for splay
-trees this way from the access lemma.
+time of a sequence: one adds the per-operation bounds and the net potential drop.
 
 ## Informally uses
 
