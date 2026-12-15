@@ -97,10 +97,10 @@ h(s_1,s_2)=\sum_{k,m\ge0}h_{k,m}s_1^ks_2^m,
 \tag{2.23}
 $$
 
-Let $\mathcal{B}$ be the Banach space of functions $g(c)=\sum_{n\ge0}g_n(c-c_0)^n$ analytic on $|c-c_0|<\varrho$, with finite norm $\Vert g\Vert=\sum_{n\ge0}|g_n|\varrho^n$. Let $\mathcal{A}_\rho^2$ be the Banach space of $\mathcal{B}$-valued analytic functions on the polydisk $\mathcal{D}_\rho^2=\{(s_1,s_2):|s_1|,|s_2|<\rho\}$ with finite coefficient norm
+Let $\mathcal{B}$ be the Banach space of functions $g(c)=\sum_{n\ge0}g_n(c-c_0)^n$ analytic on $|c-c_0|<\varrho$, with finite norm $\lVert g\rVert=\sum_{n\ge0}|g_n|\varrho^n$. Let $\mathcal{A}_\rho^2$ be the Banach space of $\mathcal{B}$-valued analytic functions on the polydisk $\mathcal{D}_\rho^2=\{(s_1,s_2):|s_1|,|s_2|<\rho\}$ with finite coefficient norm
 
 $$
-\Vert h\Vert_\rho=\sum_{k,m\ge0}\Vert h_{k,m}\Vert\,\rho^{k+m}.
+\lVert h\rVert_\rho=\sum_{k,m\ge0}\lVert h_{k,m}\rVert\,\rho^{k+m}.
 \tag{2.24}
 $$
 
@@ -118,7 +118,7 @@ Lemma 2.2. For $c_0 - \varrho < c < c_0 + \varrho$ the eigenvalues of $DX(0)$ sa
 
 ## Expansion
 
-1. Verify the Section 5 computer-assisted bounds for the power series Z^s and Z^u, the 27-step Taylor prolongation to y = -43, and the unique zero of Upsilon.
+- Verify the Section 5 computer-assisted bounds for the power series $Z^s$ and $Z^u$, the $27$-step Taylor prolongation to $y = -43$, and the unique zero of $\Upsilon$.
 
 ## Sources
 
