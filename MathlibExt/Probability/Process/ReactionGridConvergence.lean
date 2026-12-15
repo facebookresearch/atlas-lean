@@ -26,30 +26,17 @@ open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ReactionGrid
 
-private noncomputable def lag (n : ℕ) : ℝ≥0 := 1 / ((n : ℝ≥0) + 1)
-
-private lemma lag_pos (n : ℕ) : 0 < lag n := by unfold lag; positivity
-
-private lemma tendsto_lag : Tendsto (fun n ↦ (lag n : ℝ)) atTop (𝓝 0) := by
-  simpa only [lag, NNReal.coe_div, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one] using
-    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-
 private lemma eventually_lag_lt (c : ℝ) {b : ℝ} (hb : 0 < b) :
-    ∀ᶠ n in atTop, c * (lag n : ℝ) < b := by
-  have h : Tendsto (fun n ↦ c * (lag n : ℝ)) atTop (𝓝 0) := by
-    simpa only [mul_zero] using (tendsto_const_nhds (x := c)).mul tendsto_lag
+    ∀ᶠ n in atTop, c * (gridDelay n : ℝ) < b := by
+  have h : Tendsto (fun n ↦ c * (gridDelay n : ℝ)) atTop (𝓝 0) := by
+    simpa only [mul_zero] using (tendsto_const_nhds (x := c)).mul tendsto_gridDelay
   exact h.eventually (eventually_lt_nhds hb)
-
-private lemma continuousAt_zero {d : ℕ} (x : ReactionPath d) : ContinuousAt x.toFun 0 := by
-  have h := (isRightContinuous_iff_continuousWithinAt_Ici.mp x.cadlag.isRightContinuous) 0
-  have he : Ici (0 : ℝ≥0) = univ := by ext t; simp
-  rwa [he, continuousWithinAt_univ] at h
 
 private lemma exact_retiming_on_horizon {d : ℕ} (x : ReactionPath d)
     (hZ : ∀ t, x t ∈ range (integerVector d)) (T : ℝ≥0)
     (hc : ContinuousAt x.toFun T) : ∀ᶠ n in atTop,
       ∃ γ : Icc (0 : ℝ≥0) T ≃o Icc 0 T,
-        (∀ t, |((γ t : ℝ≥0) : ℝ) - ((t : ℝ≥0) : ℝ)| ≤ (lag n : ℝ)) ∧
+        (∀ t, |((γ t : ℝ≥0) : ℝ) - ((t : ℝ≥0) : ℝ)| ≤ (gridDelay n : ℝ)) ∧
         (∀ t, approximation n x (γ t) = x t) := by
   let J := {t ∈ Icc (0 : ℝ≥0) T | ¬ ContinuousAt x.toFun t}
   let _ : Finite J := (finite_discontinuities_on_Icc x hZ T).to_subtype
@@ -60,7 +47,7 @@ private lemma exact_retiming_on_horizon {d : ℕ} (x : ReactionPath d)
       apply j.2.2
       change ContinuousAt x.toFun (u j)
       rw [he]
-      exact continuousAt_zero x
+      exact x.continuousAt_zero
     have h₁ : u j ≠ T := by
       intro he
       apply j.2.2
@@ -71,15 +58,15 @@ private lemma exact_retiming_on_horizon {d : ℕ} (x : ReactionPath d)
     ((tendsto_atTop.mp (tendsto_natCast_atTop_atTop (R := ℝ≥0))) T).mono
       fun _ hn ↦ hn.trans (le_add_of_nonneg_right zero_le)
   have hmargin : ∀ᶠ n in atTop, ∀ j : J,
-      3 * (lag n : ℝ) < (u j : ℝ) ∧ 3 * (lag n : ℝ) < (T : ℝ) - (u j : ℝ) := by
+      3 * (gridDelay n : ℝ) < (u j : ℝ) ∧ 3 * (gridDelay n : ℝ) < (T : ℝ) - (u j : ℝ) := by
     refine (finite_univ.eventually_all.mpr ?_).mono (fun _ h j ↦ h j (mem_univ _))
     intro j _
     exact (eventually_lag_lt 3 (NNReal.coe_pos.mpr (hu j).1)).and
       (eventually_lag_lt 3 (sub_pos.mpr (NNReal.coe_lt_coe.mpr (hu j).2)))
   have hgap : ∀ᶠ n in atTop, ∀ i j : J, i ≠ j →
-      6 * (lag n : ℝ) < |(u i : ℝ) - (u j : ℝ)| := by
+      6 * (gridDelay n : ℝ) < |(u i : ℝ) - (u j : ℝ)| := by
     have he : ∀ᶠ n in atTop, ∀ p : J × J, p.1 ≠ p.2 →
-        6 * (lag n : ℝ) < |(u p.1 : ℝ) - (u p.2 : ℝ)| := by
+        6 * (gridDelay n : ℝ) < |(u p.1 : ℝ) - (u p.2 : ℝ)| := by
       refine (finite_univ.eventually_all.mpr ?_).mono (fun _ h p ↦ h p (mem_univ _))
       intro p _
       by_cases h : p.1 = p.2
@@ -89,8 +76,8 @@ private lemma exact_retiming_on_horizon {d : ℕ} (x : ReactionPath d)
         exact (eventually_lag_lt 6 (abs_pos.mpr (sub_ne_zero.mpr hs))).mono (fun _ h' _ ↦ h')
     exact he.mono (fun _ h a b hab ↦ h (a, b) hab)
   filter_upwards [hcap, hmargin, hgap] with n hn hm hg
-  let e := lag n
-  have hE : 0 < (e : ℝ) := NNReal.coe_pos.mpr (lag_pos n)
+  let e := gridDelay n
+  have hE : 0 < (e : ℝ) := NNReal.coe_pos.mpr (gridDelay_pos n)
   let a (j : J) : ℝ≥0 := u j - 2 * e
   let b (j : J) : ℝ≥0 := u j + 2 * e
   let v (j : J) := knot n (u j)
@@ -226,7 +213,7 @@ Source: derived here by matching each jump to the next grid point on a compact h
 theorem j1Converges_grid_approximation {d : ℕ} (x : ReactionPath d)
     (hZ : ∀ t, x t ∈ range (integerVector d)) :
     J1Converges d (fun n ↦ approximation n x) x :=
-  j1Converges_of_exact_retiming tendsto_lag (fun T _ hc ↦ exact_retiming_on_horizon x hZ T hc)
+  j1Converges_of_exact_retiming tendsto_gridDelay (fun T _ hc ↦ exact_retiming_on_horizon x hZ T hc)
 
 private lemma measurable_grid_test {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {X Z : Ω → ReactionPath d} (hX : Measurable X) (hZ : Measurable Z)

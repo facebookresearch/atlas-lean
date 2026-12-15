@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Process.ReactionLocalDecoder
-public import MathlibExt.Probability.Process.RealObservationLimit
+import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 
 /-! # Testing a local path pair from its jointly distributed input data -/
 
@@ -83,18 +83,19 @@ lemma measurable_decodedLocalGridTest {d R : ℕ} (r r' : Fin R → (Fin d → �
   exact (hf.comp ((continuous_fromSamples (d := d) n).prodMap (continuous_fromSamples n)))
     |>.measurable.comp (hA.prodMk hB)
 
--- The limit of the grid tests when it exists, and zero on inputs where it does not.
+-- The limit of the grid tests on the inputs for which they converge.
 noncomputable def decodedLocalTest {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) {s : ℕ → ℝ≥0} (hs : IsPartition s)
     (f : ReactionPath d × ReactionPath d → ℝ) : LocalDriverData d R → ℝ :=
-  realObservationLimit fun n data ↦
+  fun data ↦ limUnder atTop fun n ↦
     f (decodedLocalGrid r ζ hs n data, decodedLocalGrid r' ζ hs n data)
 
 lemma measurable_decodedLocalTest {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) {s : ℕ → ℝ≥0} (hs : IsPartition s)
     {f : ReactionPath d × ReactionPath d → ℝ} (hf : Continuous f) :
     Measurable (decodedLocalTest r r' ζ hs f) :=
-  measurable_realObservationLimit fun n ↦ measurable_decodedLocalGridTest r r' ζ hs n hf
+  (StronglyMeasurable.limUnder fun n ↦
+    (measurable_decodedLocalGridTest r r' ζ hs n hf).stronglyMeasurable).measurable
 
 end ProbabilityTheory.ReactionTimeChange
 
@@ -151,13 +152,13 @@ theorem IsLocalCRPCoupling.integral_decodedLocalTest_of_same_input {Ω Ω' : Typ
   have hEq : (fun ω ↦ f (X ω, Z ω)) =ᵐ[P]
       fun ω ↦ decodedLocalTest r r' ζ hs f (I ω, fun m k t ↦ N (k, m) t ω) := by
     filter_upwards [h.ae_tendsto_decodedLocalGridTest hs hf] with ω hω
-    exact (realObservationLimit_eq_of_tendsto hω).symm
+    exact hω.limUnder_eq.symm
   exact (integral_congr_ae hEq).trans
     ((hl.comp (measurable_decodedLocalTest r r' ζ hs hf)).integral_eq)
 
 -- Grid tests also converge after transferring the input law.
 --
--- Source: derived here by transporting the measurable Cauchy event of the decoded observations.
+-- Source: derived here by transporting the measurable convergence event.
 theorem IsLocalCRPCoupling.ae_tendsto_decodedLocalGridTest_of_same_input {Ω Ω' : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω} {Q : Measure Ω'}
     {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
@@ -171,13 +172,13 @@ theorem IsLocalCRPCoupling.ae_tendsto_decodedLocalGridTest_of_same_input {Ω Ω'
       (𝓝 (decodedLocalTest r r' ζ hs f (data ω'))) := by
   let g (n : ℕ) (p : LocalDriverData d R) :=
     f (decodedLocalGrid r ζ hs n p, decodedLocalGrid r' ζ hs n p)
-  let bad := {p | ¬ CauchySeq (fun n ↦ g n p)}
-  have hbad : MeasurableSet bad := (measurableSet_realObservationCauchy
+  let bad := {p | ¬ ∃ c, Tendsto (fun n ↦ g n p) atTop (𝓝 c)}
+  have hbad : MeasurableSet bad := (measurableSet_exists_tendsto
     (fun n ↦ measurable_decodedLocalGridTest r r' ζ hs n hf)).compl
   have hzero : P {ω | (I ω, fun m k t ↦ N (k, m) t ω) ∈ bad} = 0 := by
     apply ae_iff.mp
     filter_upwards [h.ae_tendsto_decodedLocalGridTest hs hf] with ω hω
-    exact hω.cauchySeq
+    exact ⟨f (X ω, Z ω), hω⟩
   have hz : Q {ω | data ω ∈ bad} = 0 := by
     calc
       _ = ν bad := hdata.measure_eq (p := (· ∈ bad)) hbad
@@ -185,6 +186,6 @@ theorem IsLocalCRPCoupling.ae_tendsto_decodedLocalGridTest_of_same_input {Ω Ω'
         (hl.measure_eq (p := (· ∈ bad)) hbad).symm
       _ = 0 := hzero
   filter_upwards [ae_iff.mpr hz] with ω hw
-  exact tendsto_realObservationLimit_of_cauchy hw
+  exact tendsto_nhds_limUnder hw
 
 end WantedExt.Biology.LocalCommonReactionPathWanted

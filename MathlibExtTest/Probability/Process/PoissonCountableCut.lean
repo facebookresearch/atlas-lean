@@ -21,7 +21,7 @@ private noncomputable def chooseCut {Ω : Type*} (B : Set Ω) (s u : ℝ≥0) : 
 
 -- A past event at the earlier time can select whether to stop there or at the later time.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hN : IsPoissonProcess N r P) (hr : 0 < r)
+    {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hN : IsPoissonProcess N r P)
     (hm : ∀ t, Measurable (N t)) (hR : ∀ᵐ ω ∂P, IsRightContinuous (fun t ↦ N t ω))
     {s u : ℝ≥0} (hsu : s ≤ u) {B : Set Ω}
     (hB : MeasurableSet[IsPoissonProcess.observedPast hm s] B) :
@@ -59,7 +59,7 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure
       rw [he]
       exact @MeasurableSet.empty Ω (F v)
   have hBm : MeasurableSet B := F.le s _ hB
-  simpa only [mul_one] using hN.measure_inter_increment_at_stopping_cut hr hm hR τ 1
+  simpa only [mul_one] using hN.measure_inter_increment_at_stopping_cut hm hR τ 1
     hStop hBm hStopB (measurableSet_singleton 0)
 
 end ProbabilityTheory.Test

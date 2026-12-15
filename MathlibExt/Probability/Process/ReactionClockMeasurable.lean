@@ -39,7 +39,7 @@ theorem measurable_reactionPath_eval_time {d : ℕ} :
   apply measurable_of_tendsto_metrizable (f := f)
   · intro n
     let cut (p : ReactionPath d × ℝ≥0) := IsPoissonProcess.upperIndex n p.2
-    have hc : Measurable cut := (PoissonStoppingLine.measurable_upperIndex n).comp measurable_snd
+    have hc : Measurable cut := (IsPoissonProcess.measurable_upperIndex n).comp measurable_snd
     exact measurable_select_countable cut
       (fun j p ↦ p.1 (IsPoissonProcess.gridTime n j))
       (fun j ↦ hc (measurableSet_singleton j))

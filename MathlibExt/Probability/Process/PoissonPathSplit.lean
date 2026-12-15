@@ -200,14 +200,15 @@ private lemma hasLaw_observations {Ω : Type*} [MeasurableSpace Ω] {P : Measure
   rw [ht, G.time_position, G.time_zero, h0, Nat.sub_zero]
   rfl
 
-/-- **The path law of a Poisson process is determined by its rate.** Two Poisson processes of
-the same rate with measurable evaluations have the same law on the space of count paths with
-its product σ-algebra, even when their underlying probability spaces differ.
+/-- **The path law of a Poisson process is determined by its rate.** Let $N$ be a Poisson
+process on a probability space, and $M$ a Poisson process of the same rate on a possibly
+different measure space. If both have measurable evaluations, their laws on count paths
+with the product σ-algebra agree.
 
 Source: derived here from the common finite-observation laws on the measurable cylinders. -/
 theorem IsPoissonProcess.identDistrib_count_path {Ω Ω' : Type*} [MeasurableSpace Ω]
     [MeasurableSpace Ω'] {P : Measure Ω} {Q : Measure Ω'} [IsProbabilityMeasure P]
-    [IsProbabilityMeasure Q] {N : ℝ≥0 → Ω → ℕ} {M : ℝ≥0 → Ω' → ℕ} {r : ℝ≥0}
+    {N : ℝ≥0 → Ω → ℕ} {M : ℝ≥0 → Ω' → ℕ} {r : ℝ≥0}
     (hN : IsPoissonProcess N r P) (hM : IsPoissonProcess M r Q)
     (hn : ∀ t, Measurable (N t)) (hm : ∀ t, Measurable (M t)) :
     IdentDistrib (fun ω t ↦ N t ω) (fun ω t ↦ M t ω) P Q := by

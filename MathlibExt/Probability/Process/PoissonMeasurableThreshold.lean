@@ -79,14 +79,6 @@ theorem threshold_le_iff {w : ℝ≥0 → ℕ} (hm : Monotone w) (hr : IsRightCo
     have hk := ht.trans (hm hj)
     exact iInf_le_of_le n (iInf_le_of_le j (ite_eq_left hk).le)
 
-private lemma measurable_upperIndex (n : ℕ) : Measurable (IsPoissonProcess.upperIndex n) := by
-  apply measurable_of_Iic
-  intro j
-  have h : IsPoissonProcess.upperIndex n ⁻¹' Iic j = Iic (IsPoissonProcess.gridTime n j) :=
-    Set.ext fun t ↦ IsPoissonProcess.upperIndex_le_iff n j t
-  rw [h]
-  exact measurableSet_Iic
-
 -- Evaluating a path at a variable time uses its right limit along the dyadic grid.
 @[nolint docBlame] noncomputable def readAt (p : (ℝ≥0 → ℕ) × ℝ≥0) : ℕ :=
   stableNat (fun n q ↦ q.1 (IsPoissonProcess.gridTime n
@@ -99,7 +91,8 @@ lemma measurable_readAt : Measurable readAt := by
   let V (j : ℕ) (p : (ℝ≥0 → ℕ) × ℝ≥0) := p.1 (IsPoissonProcess.gridTime n j)
   apply measurable_select_countable cut V
   · intro j
-    exact ((measurable_upperIndex n).comp measurable_snd) (measurableSet_singleton j)
+    exact ((IsPoissonProcess.measurable_upperIndex n).comp measurable_snd)
+      (measurableSet_singleton j)
   · intro j
     exact (measurable_pi_apply _).comp measurable_fst
 

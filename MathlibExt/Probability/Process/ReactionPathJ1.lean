@@ -35,6 +35,12 @@ structure ReactionPath (d : ℕ) where
 instance (d : ℕ) : CoeFun (ReactionPath d) (fun _ => ℝ≥0 → Fin d → ℝ) :=
   ⟨ReactionPath.toFun⟩
 
+-- Right continuity suffices at the left endpoint of the time half-line.
+lemma ReactionPath.continuousAt_zero {d : ℕ} (x : ReactionPath d) : ContinuousAt x.toFun 0 := by
+  have h := (isRightContinuous_iff_continuousWithinAt_Ici.mp x.cadlag.isRightContinuous) 0
+  have he : Ici (0 : ℝ≥0) = univ := by ext t; simp
+  rwa [he, continuousWithinAt_univ] at h
+
 /-- The standard sequential criterion for infinite-horizon J1 convergence: on every
 positive compact horizon where the limit is continuous, increasing time changes converge
 uniformly to the identity and the time-changed paths converge uniformly to the limit.
@@ -72,6 +78,15 @@ namespace ProbabilityTheory.ReactionTimeChange
 open Filter MeasureTheory Set Topology
 open WantedExt.Biology.LocalCommonReactionPathWanted
 open scoped NNReal Topology
+
+-- The grid's maximum sampling lag on its finite horizon.
+noncomputable def gridDelay (k : ℕ) : ℝ≥0 := 1 / ((k : ℝ≥0) + 1)
+
+lemma gridDelay_pos (k : ℕ) : 0 < gridDelay k := by unfold gridDelay; positivity
+
+lemma tendsto_gridDelay : Tendsto (fun k ↦ (gridDelay k : ℝ)) atTop (𝓝 0) := by
+  simpa only [gridDelay, NNReal.coe_div, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one] using
+    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 -- The product topology uses separate changes of time, one for each vector path.
 lemma tendsto_pair_of_j1 {d : ℕ} {u v : ℕ → ReactionPath d} {x y : ReactionPath d}

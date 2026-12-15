@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Probability.Process.ReactionClockFutureLaw
 public import MathlibExt.Probability.Process.PoissonPadWindow
-public import MathlibExt.Probability.Process.IndependentInputReplacement
 
 /-! # Replacing the unused driver tails of a physical reaction interval -/
 
@@ -132,7 +131,9 @@ theorem identDistrib_paddedReactionDrivers {ι Ω E : Type*} [MeasurableSpace Ω
   let f (p : E × (ι → ℝ≥0 → ℕ)) := paddedReactionDrivers hs (obs p.1, p.2)
   have hf : Measurable f := (measurable_paddedReactionDrivers hs).comp
     ((ho.comp measurable_fst).prodMk measurable_snd)
-  have hfLaw := hInd.identDistrib_replace_input hH hIndPad hV hPad hf
+  have hLawH : HasLaw H (P.map H) P := hasLaw_map hH
+  have hPair := (hInd.hasLaw_prod hLawH hV).identDistrib (hIndPad.hasLaw_prod hLawH hPad)
+  have hfLaw := hPair.comp (measurable_fst.prodMk hf)
   refine (IdentDistrib.of_ae_eq hfLaw.aemeasurable_fst ?_).symm.trans hfLaw
   filter_upwards [h, hObs] with ω hw he
   have hc (t : ℝ≥0) : ci t ω = fun i ↦ intensityClock (r i ∘ X ω) 0 t := funext (hci t ω)

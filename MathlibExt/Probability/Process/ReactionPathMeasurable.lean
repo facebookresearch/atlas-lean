@@ -87,40 +87,36 @@ theorem isOpen_hits_open {d : ℕ} {s t : ℝ≥0} {U : Set (Fin d → ℝ)} (hU
   rw [Metric.mem_ball, NNReal.dist_eq]
   exact (hγt u').trans_le (min_le_right _ _)
 
-private noncomputable def epsilon (n : ℕ) : ℝ≥0 := 1 / ((n : ℝ≥0) + 1)
-
-private lemma epsilon_pos (n : ℕ) : 0 < epsilon n := by unfold epsilon; positivity
-
-private lemma coe_epsilon (n : ℕ) : (epsilon n : ℝ) = 1 / ((n : ℝ) + 1) := by
-  simp only [epsilon, NNReal.coe_div, NNReal.coe_one, NNReal.coe_add, NNReal.coe_natCast]
+private lemma coe_gridDelay (n : ℕ) : (gridDelay n : ℝ) = 1 / ((n : ℝ) + 1) := by
+  simp only [gridDelay, NNReal.coe_div, NNReal.coe_one, NNReal.coe_add, NNReal.coe_natCast]
 
 private lemma eval_le_iff_hits {d : ℕ} (x : ReactionPath d) (s : ℝ≥0) (j : Fin d) (a : ℝ) :
-    x s j ≤ a ↔ ∀ n, ∃ u ∈ Ioo s (s + epsilon n), x u j < a + (epsilon n : ℝ) := by
+    x s j ≤ a ↔ ∀ n, ∃ u ∈ Ioo s (s + gridDelay n), x u j < a + (gridDelay n : ℝ) := by
   have hR := x.cadlag.isRightContinuous.continuous_comp (continuous_apply j)
   constructor
   · intro h n
-    have he := NNReal.coe_pos.mpr (epsilon_pos n)
+    have he := NNReal.coe_pos.mpr (gridDelay_pos n)
     obtain ⟨δ, hδ, hd⟩ := Metric.continuousWithinAt_iff.mp (hR s) _ he
-    let q := min (epsilon n) δ.toNNReal
-    have hq : 0 < q := lt_min (epsilon_pos n) (Real.toNNReal_pos.mpr hδ)
+    let q := min (gridDelay n) δ.toNNReal
+    have hq : 0 < q := lt_min (gridDelay_pos n) (Real.toNNReal_pos.mpr hδ)
     obtain ⟨u, hsu, hu⟩ := exists_between (lt_add_of_pos_right s hq)
-    have hu' : u < s + epsilon n := hu.trans_le (add_le_add_right (min_le_left _ _) _)
+    have hu' : u < s + gridDelay n := hu.trans_le (add_le_add_right (min_le_left _ _) _)
     have hdu : dist u s < δ := by
       have hqδ : (q : ℝ) ≤ δ := by
-        have ht := NNReal.coe_le_coe.mpr (min_le_right (epsilon n) δ.toNNReal)
+        have ht := NNReal.coe_le_coe.mpr (min_le_right (gridDelay n) δ.toNNReal)
         rwa [Real.coe_toNNReal _ hδ.le] at ht
       have hh := NNReal.coe_lt_coe.mpr hu
       rw [NNReal.coe_add] at hh
       rw [NNReal.dist_eq, abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hsu.le))]
       linarith only [hh, hqδ]
-    have hx : |x u j - x s j| < (epsilon n : ℝ) := hd hsu hdu
+    have hx : |x u j - x s j| < (gridDelay n : ℝ) := hd hsu hdu
     exact ⟨u, ⟨hsu, hu'⟩, by linarith only [(abs_lt.mp hx).2, h]⟩
   · intro h
     by_contra! ha
     have hgap : 0 < (x s j - a) / 2 := by linarith only [ha]
     obtain ⟨δ, hδ, hd⟩ := Metric.continuousWithinAt_iff.mp (hR s) _ hgap
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt (lt_min hδ hgap)
-    rw [← coe_epsilon] at hn
+    rw [← coe_gridDelay] at hn
     obtain ⟨u, ⟨hsu, hu⟩, hv⟩ := h n
     have hdu : dist u s < δ := by
       have hh := NNReal.coe_lt_coe.mpr hu
@@ -142,8 +138,8 @@ theorem measurable_reactionPath_eval {d : ℕ} (s : ℝ≥0) :
   apply measurable_of_Iic
   intro a
   have he : (fun x : ReactionPath d ↦ x s j) ⁻¹' Iic a =
-      ⋂ n : ℕ, {x : ReactionPath d | ∃ u ∈ Ioo s (s + epsilon n),
-        x u ∈ (fun v : Fin d → ℝ ↦ v j) ⁻¹' Iio (a + (epsilon n : ℝ))} := by
+      ⋂ n : ℕ, {x : ReactionPath d | ∃ u ∈ Ioo s (s + gridDelay n),
+        x u ∈ (fun v : Fin d → ℝ ↦ v j) ⁻¹' Iio (a + (gridDelay n : ℝ))} := by
     ext x
     rw [mem_iInter]
     exact eval_le_iff_hits x s j a

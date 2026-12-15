@@ -8,12 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.BlumenthalZeroOne
 public import MathlibExt.Probability.Process.CountableCutLaw
-public import MathlibExt.Probability.Process.PoissonDeterministicShift
-public import MathlibExt.Probability.Process.PoissonIncrementPast
+public import MathlibExt.Probability.Process.PoissonPathSplit
 public import MathlibExt.Probability.Process.StabilizingEventLaw
 public import Mathlib.Topology.Order.Cadlag
 public import Mathlib.Topology.Instances.Discrete
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-! # Poisson increments after a countably valued cut -/
 
@@ -33,38 +34,38 @@ namespace ProbabilityTheory.IsPoissonProcess
 
 lemma measure_inter_shifted_increment {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
-    (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ t, Measurable (N t))
+    (hN : IsPoissonProcess N r P) (hm : ∀ t, Measurable (N t))
     (s t : ℝ≥0) {B : Set Ω} (hB : MeasurableSet[observedPast hm s] B)
     {A : Set ℕ} (hA : MeasurableSet A) :
     P (B ∩ (fun ω ↦ N (s + t) ω - N s ω) ⁻¹' A) = P B * poissonMeasure (r * t) A := by
   let C (ω : Ω) : ℕ := N (s + t) ω - N s ω
-  let D (ω : Ω) : ℝ := (N (s + t) ω : ℝ) - N s ω
-  let I : Set ℝ := (Nat.cast : ℕ → ℝ) '' A
-  have hle : s ≤ s + t := le_add_of_nonneg_right zero_le
-  obtain ⟨hind, he⟩ := hN.indep_future_increment_natural_past hr hm hle
-  have hI : MeasurableSet I := (A.to_countable.image (Nat.cast : ℕ → ℝ)).measurableSet
-  have hmp : MeasurableSet[MeasurableSpace.comap D inferInstance] (D ⁻¹' I) :=
-    hI.preimage (Measurable.of_comap_le le_rfl)
-  have h := (hind.symm.indepSet_of_measurableSet hB hmp).measure_inter_eq_mul
-  have hset : D ⁻¹' I =ᵐ[P] C ⁻¹' A := by
-    filter_upwards [he] with ω hw
-    change D ω ∈ I ↔ C ω ∈ A
-    change D ω = (C ω : ℝ) at hw
-    rw [hw]
-    constructor
-    · rintro ⟨j, hj, hc⟩
-      exact Nat.cast_injective hc ▸ hj
-    · intro hx
-      exact ⟨C ω, hx, rfl⟩
-  have hc : (B ∩ D ⁻¹' I) =ᵐ[P] (B ∩ C ⁻¹' A) := by
-    filter_upwards [hset] with ω hw
-    exact and_congr_right (fun _ ↦ hw)
+  let past (ω : Ω) (u : ℝ≥0) := N (min s u) ω
+  have hPast : observedPast hm s ≤ MeasurableSpace.comap past inferInstance := by
+    change (⨆ (u : ℝ≥0) (_ : u ≤ s),
+      MeasurableSpace.comap (fun ω ↦ (N u ω : ℝ)) inferInstance) ≤ _
+    apply iSup₂_le
+    intro u hu
+    let read (w : ℝ≥0 → ℕ) : ℝ := w u
+    have hread : Measurable read :=
+      (measurable_of_countable (Nat.cast : ℕ → ℝ)).comp (measurable_pi_apply u)
+    have he : (fun ω ↦ (N u ω : ℝ)) = read ∘ past := by
+      funext ω
+      simp only [Function.comp_apply, read, past, min_eq_right hu]
+    rw [he, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono hread.comap_le
+  have hpaths := (hN.indep_before_after hm s).comp measurable_id (measurable_pi_apply t)
+  change Indep (MeasurableSpace.comap past inferInstance)
+    (MeasurableSpace.comap C inferInstance) P at hpaths
+  have hind := indep_of_indep_of_le_left hpaths hPast
+  have hA' : MeasurableSet[MeasurableSpace.comap C inferInstance] (C ⁻¹' A) :=
+    hA.preimage (Measurable.of_comap_le le_rfl)
+  have h := (hind.indepSet_of_measurableSet hB hA').measure_inter_eq_mul
   have hl : HasLaw C (poissonMeasure (r * t)) P := by
     have hs := (hN.shift s).hasLaw_sub (s := 0) (t := t) zero_le
     simpa only [add_zero, Nat.sub_self, Nat.sub_zero, tsub_zero, C] using hs
   have hC : P (C ⁻¹' A) = poissonMeasure (r * t) A := hl.measure_eq (p := (· ∈ A)) hA
   change P (B ∩ C ⁻¹' A) = P B * poissonMeasure (r * t) A
-  rw [← measure_congr hc, h, measure_congr hset, hC]
+  rw [h, hC]
 
 -- Poisson increments after a countably valued cut. Let a countable-valued selector choose a
 -- deterministic cut of a Poisson process, and let $B$ be an event whose slice at each cut belongs
@@ -76,7 +77,7 @@ lemma measure_inter_shifted_increment {Ω : Type*} [MeasurableSpace Ω]
 -- additivity over the cut values.
 theorem measure_inter_countable_cut_increment {Ω J : Type*} [MeasurableSpace Ω] [Countable J]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
-    (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ t, Measurable (N t))
+    (hN : IsPoissonProcess N r P) (hm : ∀ t, Measurable (N t))
     (cut : Ω → J) (s : J → ℝ≥0) (t : ℝ≥0)
     (hcut : ∀ i, MeasurableSet {ω | cut ω = i})
     {B : Set Ω} (hB : MeasurableSet B)
@@ -86,7 +87,7 @@ theorem measure_inter_countable_cut_increment {Ω J : Type*} [MeasurableSpace Ω
       P B * poissonMeasure (r * t) A := by
   let V (i : J) (ω : Ω) := N (s i + t) ω - N (s i) ω
   exact measure_select_countable_factor cut V hcut (fun i ↦ (hm _).sub (hm _)) hB
-    (fun i _ hA' ↦ hN.measure_inter_shifted_increment hr hm (s i) t (hBcut i) hA') hA
+    (fun i _ hA' ↦ hN.measure_inter_shifted_increment hm (s i) t (hBcut i) hA') hA
 
 -- Poisson increments at a right-approximated cut. Suppose a time $\tau$ is approached from above
 -- by countably valued cuts, and the slices of $B$ are measurable at each approximating cut. For
@@ -96,7 +97,7 @@ theorem measure_inter_countable_cut_increment {Ω J : Type*} [MeasurableSpace Ω
 -- Source: derived here from countable-cut factorization and right continuity of the counts.
 theorem measure_inter_increment_of_right_cut_approx {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
-    (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ t, Measurable (N t))
+    (hN : IsPoissonProcess N r P) (hm : ∀ t, Measurable (N t))
     (hR : ∀ᵐ ω ∂P, IsRightContinuous (fun t ↦ N t ω))
     (τ : Ω → ℝ≥0) (cut : ℕ → Ω → ℕ) (s : ℕ → ℕ → ℝ≥0) (t : ℝ≥0)
     (hcut : ∀ n i, MeasurableSet {ω | cut n ω = i})
@@ -113,7 +114,7 @@ theorem measure_inter_increment_of_right_cut_approx {Ω : Type*} [MeasurableSpac
     rw [select_preimage_inter]
     exact MeasurableSet.iUnion fun i ↦ (hB.inter (hcut n i)).inter ((hm _).sub (hm _) hA)
   apply measure_eq_const_of_ae_eventually_mem_iff hE
-    (fun n ↦ hN.measure_inter_countable_cut_increment hr hm (cut n) (s n) t (hcut n) hB
+    (fun n ↦ hN.measure_inter_countable_cut_increment hm (cut n) (s n) t (hcut n) hB
       (hBc n) hA)
   filter_upwards [hlim, hR] with ω hw hRω
   have hc (a : ℝ≥0) : Tendsto (fun n ↦ N (s n (cut n ω) + a) ω) atTop (𝓝 (N (τ ω + a) ω)) := by
@@ -141,6 +142,14 @@ lemma upperIndex_le_iff (n i : ℕ) (x : ℝ≥0) : upperIndex n x ≤ i ↔ x �
   unfold upperIndex gridTime
   rw [Nat.ceil_le, le_div_iff₀ (by positivity)]
 
+lemma measurable_upperIndex (n : ℕ) : Measurable (upperIndex n) := by
+  apply measurable_of_Iic
+  intro j
+  have h : upperIndex n ⁻¹' Iic j = Iic (gridTime n j) :=
+    Set.ext fun t ↦ upperIndex_le_iff n j t
+  rw [h]
+  exact measurableSet_Iic
+
 lemma tendsto_gridTime_upperIndex (x : ℝ≥0) :
     Tendsto (fun n ↦ gridTime n (upperIndex n x)) atTop (𝓝 x) := by
   have hp : Tendsto (fun n : ℕ ↦ 1 / (2 : ℝ≥0) ^ n) atTop (𝓝 0) := by
@@ -157,7 +166,7 @@ lemma tendsto_gridTime_upperIndex (x : ℝ≥0) :
   exact (Nat.ceil_lt_add_one (zero_le : 0 ≤ x * (2 : ℝ≥0) ^ n)).le
 
 /-- **A Poisson increment after one stopping time.** Let $N$ be a Poisson process of rate
-$r>0$ with measurable evaluations and almost surely right-continuous paths. Let $\tau$ take
+$r\geq 0$ with measurable evaluations and almost surely right-continuous paths. Let $\tau$ take
 finite nonnegative values and let $B$ be measurable. For each deterministic $s\geq 0$ assume
 that both $\{\tau\leq s\}$ and $B\cap\{\tau\leq s\}$ are measurable in the sigma-algebra
 generated by $N(v)$ for $0\leq v\leq s$. For $t\geq 0$ and $A\subseteq\mathbb N$, one has
@@ -167,7 +176,7 @@ subtraction on natural-valued counts.
 Source: derived here by rounding the cut upwards on a dyadic grid and using right continuity. -/
 theorem measure_inter_increment_at_stopping_cut {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
-    (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ t, Measurable (N t))
+    (hN : IsPoissonProcess N r P) (hm : ∀ t, Measurable (N t))
     (hR : ∀ᵐ ω ∂P, IsRightContinuous (fun t ↦ N t ω)) (τ : Ω → ℝ≥0) (t : ℝ≥0)
     (hτ : ∀ s, MeasurableSet[observedPast hm s] {ω | τ ω ≤ s})
     {B : Set Ω} (hB : MeasurableSet B)
@@ -204,7 +213,7 @@ theorem measure_inter_increment_at_stopping_cut {Ω : Type*} [MeasurableSpace Ω
     have hmeas : MeasurableSet[observedPast hm (gridTime n i)] {ω | cut n ω = i} := by
       simpa only [univ_inter] using hu
     exact (MeasurableSpace.le_def.mp ((observedPast hm).le (gridTime n i))) _ hmeas
-  exact hN.measure_inter_increment_of_right_cut_approx hr hm hR τ cut gridTime t hcut hB
+  exact hN.measure_inter_increment_of_right_cut_approx hm hR τ cut gridTime t hcut hB
     (hslice B hBτ) (Eventually.of_forall fun ω ↦ ⟨tendsto_gridTime_upperIndex (τ ω),
       Eventually.of_forall fun n ↦ (upperIndex_le_iff n _ _).mp le_rfl⟩) hA
 

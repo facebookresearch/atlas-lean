@@ -463,14 +463,6 @@ lemma historyUpToNull_mono {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure 
   obtain ⟨A, hA, he⟩ := hB
   exact ⟨A, h _ hA, he⟩
 
-lemma measurable_upperIndex (n : ℕ) : Measurable (IsPoissonProcess.upperIndex n) := by
-  apply measurable_of_Iic
-  intro j
-  have h : IsPoissonProcess.upperIndex n ⁻¹' Iic j = Iic (IsPoissonProcess.gridTime n j) :=
-    Set.ext fun t ↦ IsPoissonProcess.upperIndex_le_iff n j t
-  rw [h]
-  exact measurableSet_Iic
-
 /-- **Poisson future factorization with almost-sure rectangular observations.** Let $(N_i)_i$
 be finitely many independent Poisson count paths on a probability space with measure $P$.
 Their evaluations are measurable and their paths are almost surely right-continuous. Let $I$
@@ -499,7 +491,7 @@ theorem future_aemeasurable_and_factor_at_ae_stopping_line {ι Ω E : Type*}
         P (B ∩ (fun ω ↦ future N (τ ω) ω) ⁻¹' A) = P B * driversLaw P N A := by
   let cut (n : ℕ) (ω : Ω) := roundVector n (τ ω)
   have hmcut (n : ℕ) : Measurable (cut n) := Measurable.of_eval fun i ↦
-    (measurable_upperIndex n).comp ((measurable_pi_apply i).comp hτ)
+    (IsPoissonProcess.measurable_upperIndex n).comp ((measurable_pi_apply i).comp hτ)
   have hcut (n : ℕ) (j : ι → ℕ) : MeasurableSet {ω | cut n ω = j} :=
     hmcut n (measurableSet_singleton j)
   have hM : Monotone (fun u ↦ historyUpToNull P (rectanglePastWithInitial I N u)) :=

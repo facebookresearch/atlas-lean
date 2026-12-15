@@ -25,21 +25,6 @@ open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ReactionGrid ReactionPathTimeChange
 
--- The grid's maximum sampling lag on its finite horizon.
-noncomputable def gridDelay (k : ℕ) : ℝ≥0 := 1 / ((k : ℝ≥0) + 1)
-
-lemma gridDelay_pos (k : ℕ) : 0 < gridDelay k := by unfold gridDelay; positivity
-
-lemma tendsto_gridDelay : Tendsto (fun k ↦ (gridDelay k : ℝ)) atTop (𝓝 0) := by
-  simpa only [gridDelay, NNReal.coe_div, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one] using
-    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-
-private lemma continuousAt_reaction_zero {d : ℕ} (X : ReactionPath d) :
-    ContinuousAt X.toFun 0 := by
-  have h := (isRightContinuous_iff_continuousWithinAt_Ici.mp X.cadlag.isRightContinuous) 0
-  have he : Ici (0 : ℝ≥0) = univ := by ext t; simp
-  rwa [he, continuousWithinAt_univ] at h
-
 -- Exact retiming of a grid sampled from a matched prefix. Fix a continuity horizon of the
 -- reference path. If the mesh and grid lag are small compared to its jump gaps and distance from
 -- those jumps to the horizon, shift the moved jumps to the grid and align them exactly.
@@ -219,7 +204,7 @@ theorem j1Converges_matched_prefix_grids {d : ℕ} (X : ReactionPath d)
       3 * e n < (t.val : ℝ) ∧ 3 * e n < |(t.val : ℝ) - (T : ℝ)| := by
     refine (finite_univ.eventually_all.mpr ?_).mono (fun _ h t ↦ h t (mem_univ _))
     intro t _
-    have ht0 : t.val ≠ 0 := fun h ↦ t.2.2 (h.symm ▸ continuousAt_reaction_zero X)
+    have ht0 : t.val ≠ 0 := fun h ↦ t.2.2 (h.symm ▸ X.continuousAt_zero)
     have htT : t.val ≠ T := fun h ↦ t.2.2 (h.symm ▸ hTc)
     exact (hsmall 3 (NNReal.coe_pos.mpr (zero_lt_iff.mpr ht0))).and
       (hsmall 3 (abs_pos.mpr (sub_ne_zero.mpr fun he ↦ htT (NNReal.coe_injective he))))
