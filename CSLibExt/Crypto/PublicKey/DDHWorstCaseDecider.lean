@@ -74,8 +74,9 @@ $N = 0$). The decider answers true, meaning that the input is a Diffie–Hellman
 $|\hat p_{\mathrm{in}} - \hat p_{\mathrm{real}}| < |\hat p_{\mathrm{in}} - \hat p_{\mathrm{rand}}|$,
 and false otherwise; this is the distribution of its answer.
 
-Source: introduced here; the copies follow [D. Boneh and V. Shoup, *A Graduate Course in Applied
-Cryptography* (Exercise 10.9 (c))][boneh2023graduate]. -/
+Source: introduced here, for the algorithm $B$ that [D. Boneh and V. Shoup, *A Graduate Course in
+Applied Cryptography* (Exercise 10.10, p. 426)][boneh2023graduate] asks for; its copies are the
+rerandomized triples of Exercises 10.8 and 10.9 (pp. 425–426). -/
 noncomputable def worstCaseDecider (g : G) (D : G → G → G → S → Bool) (N : ℕ) (u v w : G) :
     PMF Bool :=
   (uniformOfFintype ((Fin N → ZMod q × ZMod q × S) × (Fin N → ZMod q × ZMod q × ZMod q × S) ×
@@ -260,7 +261,8 @@ probability at most $e^{-n}$ when it is not.
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
 (Exercises 10.8–10.10)][boneh2023graduate], stated there for an efficient distinguisher whose
 probabilities of outputting $1$ on real and on random triples differ by $\varepsilon$ with
-$1/\varepsilon$ polynomially bounded, and with a negligible error probability. -/
+$1/\varepsilon$ polynomially bounded, and with a negligible error probability; the decider, the
+bound $e^{-n}$ and the condition $25(n + 2) \le 2N\varepsilon^2$ are derived here. -/
 theorem worstCaseDecider_spec [Fintype G] [Fact q.Prime] (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
     (hcard : Fintype.card G = q) (D : G → G → G → S → Bool) {ε : ℝ} (hε : 0 < ε)
     (hD : ε ≤ ElGamal.ddhAdvantage q g D) {n N : ℕ} (hN : 25 * ((n : ℝ) + 2) ≤ 2 * N * ε ^ 2)
