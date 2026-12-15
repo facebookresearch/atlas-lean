@@ -13,10 +13,6 @@ $$
 E=\bigcup_{n\ge 1}E_n.
 $$
 
-## Expansion
-
-The result cited as `lemma-injective-module-divide` in the proof of Stacks Lemma 47.7.3, giving the injectivity of $E[\mathfrak m^\infty]=\bigcup_{n\ge 1}E_n$ as an $R$-submodule containing $\kappa$.
-
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
@@ -27,8 +23,12 @@ The result cited as `lemma-injective-module-divide` in the proof of Stacks Lemma
 
 - [Injective hull of a module](injective-hull.md)
 - [Injective hull over a quotient local ring](injective-hull-over-a-quotient-local-ring.md)
-- Stacks Lemma 47.7.3, proof: the result cited as `lemma-injective-module-divide` for the injectivity of $E[\mathfrak m^\infty]$.
+
+## Expansion
+
+Proof inputs:
+- Prove that $E[\mathfrak m^\infty] = \bigcup_{n \ge 1} E_n$ is an injective $R$-module (Stacks Lemma 47.3.9, tag 08XW, cited in the proof of Lemma 47.7.3).
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 47.7 (Injective hull of the residue field), Lemma 47.7.3 (`lemma-union-artinian`), <https://stacks.math.columbia.edu>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.7 (Injective hull of the residue field), Lemma 47.7.3, <https://stacks.math.columbia.edu/tag/08Z4>.
