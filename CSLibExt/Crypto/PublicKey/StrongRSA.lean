@@ -65,7 +65,6 @@ generator satisfies it.
 Sources: N. Barić and B. Pfitzmann, "Collision-Free Accumulators and Fail-Stop Signature
 Schemes Without Trees", EUROCRYPT 1997, LNCS 1233; D. Boneh and V. Shoup,
 *A Graduate Course in Applied Cryptography*, version 0.6, 2023. -/
-@[nolint unusedArguments]
 def strongRSA {I : Type*} (G : I → Type*) [∀ i, CommGroup (G i)] [∀ i, Finite (G i)]
     (gen : ℕ → PMF ((i : I) × G i))
     (Efficient : ((n : ℕ) → (i : I) → G i → PMF (G i × ℤ)) → Prop) :
@@ -73,7 +72,7 @@ def strongRSA {I : Type*} (G : I → Type*) [∀ i, CommGroup (G i)] [∀ i, Fin
       ∀ A : (n : ℕ) → (i : I) → G i → PMF (G i × ℤ), Efficient A →
         Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
           (fun n => Cslib.Crypto.Framework.winProb (strongRSAGame G (gen n) (A n))) } :=
-  ⟨_, Iff.rfl⟩
+  ⟨_, have _ : ∀ i, Finite (G i) := inferInstance; Iff.rfl⟩
 
 end Cslib.Crypto.PublicKey.Assumptions
 
