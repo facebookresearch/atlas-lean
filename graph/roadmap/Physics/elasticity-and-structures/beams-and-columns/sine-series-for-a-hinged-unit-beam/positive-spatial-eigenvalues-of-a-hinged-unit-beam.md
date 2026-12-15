@@ -1,8 +1,7 @@
 # Positive spatial eigenvalues of a hinged unit beam
 
-Let $\lambda>0$ be real and put $\omega=\lambda^{1/4}>0$. A real function $X$, not identically zero, is a [spatial eigenfunction](hinged-spatial-eigenproblem.md) for $\lambda$ if and only if $\omega=n\pi$ for some integer $n\ge1$, and then $X$ is a nonzero scalar multiple of $x\mapsto\sin(n\pi x)$. Hence the positive [spatial eigenvalues](hinged-spatial-eigenproblem.md) are precisely $\lambda_n=(n\pi)^4$ for $n=1,2,\ldots$.
+Let $\lambda>0$ be real and put $\omega=\lambda^{1/4}>0$. A real function $X$, not identically zero, is a [spatial eigenfunction](hinged-spatial-eigenproblem.md) for $\lambda$ if and only if $\omega=n\pi$ for some integer $n\ge1$, and then $X$ is a nonzero scalar multiple of $x\mapsto\sin(n\pi x)$.
 
-**Proof.** By the general solution, $X(x)=Ae^{\omega x}+Be^{-\omega x}+C\sin(\omega x)+D\cos(\omega x)$. The endpoint conditions $X(0)=X''(0)=0$ give $D=0$ and $B=-A$; $X(1)=X''(1)=0$ give $C\sin\omega=0$ and $2A\sinh\omega=0$; $\sinh\omega\ne0$ gives $A=0$, so $C\ne0$ and $\sin\omega=0$, hence $\omega=n\pi$ for an integer $n\ge1$. Conversely, for $\omega=n\pi$ the function $\sin(n\pi x)$ satisfies $X^{(4)}=(n\pi)^4X$ and the four endpoint conditions, as the beam-mode pages state for length $1$.
 
 ## Depends on
 
