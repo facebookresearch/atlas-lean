@@ -20,4 +20,5 @@ Post's correspondence problem for a group asks, for two homomorphisms from a fre
 - [Normalization of generalized Post correspondence instances by fixed templates](gpcp-linear-time-equivalent-restricted.md)
 - [Generalized Post correspondence problem for a group](generalized-post-correspondence-problem-for-a-group.md)
 - [The generalized Post correspondence problem is undecidable in every group containing a non-abelian free subgroup](gpcp-undecidable-groups-with-free-subgroups.md)
+- [The hereditary word problem of a finitely generated group reduces in polynomial time to its generalized Post correspondence problem](hereditary-word-problem-reduces-to-gpcp.md)
 - [The Post correspondence problem with a rational constraint is undecidable for free groups](pcp-with-rational-constraint-undecidable-free.md)

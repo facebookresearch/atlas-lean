@@ -15,10 +15,15 @@ The case of a non-abelian free group $F$ of finite rank is Corollary 4.2, and fo
 ## Proof depends on
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
+- [The hereditary word problem of a finitely generated group reduces in polynomial time to its generalized Post correspondence problem](hereditary-word-problem-reduces-to-gpcp.md)
 
 ## Expansion
 
-The hereditary word problem of a group $G$ asks, given a finite set $R$ of elements of $G$ and an element $w$, whether $w$ lies in the normal closure of $R$. Proposition 4.1 of the source reduces the hereditary word problem of $G$ to $\mathrm{GPCP}(G)$, using the pairs $(r, 1)$ and $(x, x)$ to build up conjugates of relators. For a free group $F$ of rank at least two, the hereditary word problem contains the word problem of every finitely presented group with that many generators, and there are such groups with undecidable word problem. This gives the free case; decidability of $\mathrm{GPCP}$ passes to finitely generated subgroups, giving the theorem. For the bound $n \ge 32$ the source uses Borisov's presentation with 4 generators and 12 relators, whose 16 symbols, doubled by inverses, give 32 pairs.
+- Prove that for every $n \ge 2$ there is a [finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md) with $n$ generators whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, proof of Corollary 4.2, citing Miller).
+- Prove that for a free group $F$ of rank $n \ge 2$ the word problem of every finitely presented group with $n$ generators reduces to $\mathrm{HWP}(F)$ (Myasnikov, Nikolaev and Ushakov, proof of Corollary 4.2).
+- Prove that there is a finitely presented group with $4$ generators and $12$ relators whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, Section 4, citing Borisov).
+- Prove that for Borisov's presentation the instance of $\mathrm{GPCP}$ built in the reduction from the hereditary word problem has $2 \cdot 4 + 2 \cdot 12 = 32$ pairs (Myasnikov, Nikolaev and Ushakov, proof of Corollary 4.3).
+- Prove that decidability of $\mathrm{GPCP}$ in a finitely generated group is inherited by its finitely generated subgroups (Myasnikov, Nikolaev and Ushakov, Section 4, before Corollary 4.7).
 
 ## Sources
 
