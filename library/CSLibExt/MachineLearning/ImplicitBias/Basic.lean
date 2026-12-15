@@ -29,7 +29,7 @@ public import Mathlib.Topology.Order.Lattice
 
 Definitions for the implicit bias of gradient descent on linearly separable data, following
 Soudry, Hoffer, Nacson, Gunasekar and Srebro, *The Implicit Bias of Gradient Descent on Separable
-Data* (JMLR 2018, arXiv:1710.10345).
+Data* (JMLR 2018).
 
 The data are given as per-sample vectors `z i` (for a labelled sample `(x i, y i)` with
 `y i = ±1`, take `z i = -y i • x i`), and losses are written in the variable `s = ⟪w, z i⟫`,
@@ -50,6 +50,11 @@ so the source's `u = y i ⟪w, x i⟫` is `-s`.
 * `exists_pos_margin`: separable data have a direction of positive margin.
 * `exists_dual_weights`: the max-margin direction is a nonnegative combination of the `-z i`
   supported on the support vectors.
+
+## References
+
+* [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of Gradient
+  Descent on Separable Data*][soudry2018implicit]
 -/
 
 open Filter Topology
@@ -64,17 +69,32 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- Margin of `w` on signed data `z`: the smallest value of `-⟪w, z i⟫`. -/
+/-- **Margin of a vector.** Let $V$ be a real inner product space and $z_1, \dots, z_n \in V$ with
+$n \ge 1$. The margin of $w \in V$ is
+$$\gamma(w) = \min_{1 \le i \le n} \bigl(-\langle w, z_i \rangle\bigr).$$
+For a labelled sample $(x_i, y_i)$ with $y_i = \pm 1$, taking $z_i = -y_i x_i$ makes
+$-\langle w, z_i \rangle = y_i \langle w, x_i \rangle$. -/
 noncomputable def margin (z : Fin n → V) (w : V) : ℝ :=
   Finset.univ.inf' ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩, Finset.mem_univ _⟩
     fun i => -⟪w, z i⟫
 
-/-- The data is linearly separable: some `u` has `⟪u, z i⟫ < 0` for every `i`. -/
+/-- **Linearly separable data.** Let $V$ be a real inner product space. Vectors
+$z_1, \dots, z_n \in V$ are linearly separable when some $u \in V$ has $\langle u, z_i \rangle < 0$
+for every $i$. With $z_i = -y_i x_i$ this says that some $u$ has $y_i \langle u, x_i \rangle > 0$
+for every $i$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Assumption 1)][soudry2018implicit]. -/
 def Separable (z : Fin n → V) : Prop :=
   ∃ u : V, ∀ i, ⟪u, z i⟫ < 0
 
-/-- `u₀` is a max-margin direction: a unit vector whose margin is the largest
-among all vectors of norm at most one. -/
+/-- **Max-margin direction.** Let $V$ be a real inner product space and $z_1, \dots, z_n \in V$ with
+$n \ge 1$, and let $\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$ be the margin of
+$u \in V$. A vector $u_0 \in V$ is a max-margin direction when $\|u_0\| = 1$ and
+$\gamma(u) \le \gamma(u_0)$ for every $u \in V$ with $\|u\| \le 1$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data*][soudry2018implicit]. -/
 def IsMaxMarginDir (z : Fin n → V) (u₀ : V) : Prop :=
   ‖u₀‖ = 1 ∧ ∀ u : V, ‖u‖ ≤ 1 → margin z u ≤ margin z u₀
 
@@ -85,12 +105,18 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- The margin is below every individual value `-⟪w, z i⟫`. -/
+/-- **The margin bounds every sample.** Let $V$ be a real inner product space and
+$z_1, \dots, z_n \in V$ with $n \ge 1$, and let
+$\gamma(w) = \min_i \bigl(-\langle w, z_i \rangle\bigr)$. For every $w \in V$ and every $i$,
+$\gamma(w) \le -\langle w, z_i \rangle$. -/
 theorem margin_le (z : Fin n → V) (w : V) (i : Fin n) : margin z w ≤ -⟪w, z i⟫ := by
   unfold margin
   exact Finset.inf'_le _ (Finset.mem_univ i)
 
-/-- A number is below the margin iff it is below every value `-⟪w, z i⟫`. -/
+/-- **Lower bounds for the margin.** Let $V$ be a real inner product space and
+$z_1, \dots, z_n \in V$ with $n \ge 1$, and let
+$\gamma(w) = \min_i \bigl(-\langle w, z_i \rangle\bigr)$. For $w \in V$ and $a \in \mathbb{R}$,
+$a \le \gamma(w)$ if and only if $a \le -\langle w, z_i \rangle$ for every $i$. -/
 theorem le_margin_iff (z : Fin n → V) (w : V) (a : ℝ) :
     a ≤ margin z w ↔ ∀ i, a ≤ -⟪w, z i⟫ := by
   constructor
@@ -107,7 +133,10 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- A number is strictly below the margin iff it is strictly below every `-⟪w, z i⟫`. -/
+/-- **Strict lower bounds for the margin.** Let $V$ be a real inner product space and
+$z_1, \dots, z_n \in V$ with $n \ge 1$, and let
+$\gamma(w) = \min_i \bigl(-\langle w, z_i \rangle\bigr)$. For $w \in V$ and $a \in \mathbb{R}$,
+$a < \gamma(w)$ if and only if $a < -\langle w, z_i \rangle$ for every $i$. -/
 theorem lt_margin_iff (z : Fin n → V) (w : V) (a : ℝ) :
     a < margin z w ↔ ∀ i, a < -⟪w, z i⟫ := by
   constructor
@@ -117,7 +146,10 @@ theorem lt_margin_iff (z : Fin n → V) (w : V) (a : ℝ) :
     unfold margin
     exact (Finset.lt_inf'_iff _).mpr fun i _ => h i
 
-/-- On separable data some vector of norm at most one has positive margin. -/
+/-- **Separable data have a direction of positive margin.** Let $V$ be a real inner product space
+and $z_1, \dots, z_n \in V$ with $n \ge 1$. If some $u \in V$ has $\langle u, z_i \rangle < 0$ for
+every $i$, then some $u \in V$ with $\|u\| \le 1$ has
+$\min_i \bigl(-\langle u, z_i \rangle\bigr) > 0$. -/
 theorem exists_pos_margin (z : Fin n → V) (hsep : Separable z) :
     ∃ u : V, ‖u‖ ≤ 1 ∧ 0 < margin z u := by
   obtain ⟨u, hu⟩ := hsep
@@ -144,17 +176,31 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- The loss `(1/n) ∑ φ ⟪w, z i⟫` for a per-sample loss `φ`. -/
+/-- **Averaged loss.** Let $V$ be a real inner product space, $z_1, \dots, z_n \in V$ and
+$\varphi : \mathbb{R} \to \mathbb{R}$. The averaged loss of $w \in V$ is
+$$\mathcal{L}(w) = \frac{1}{n} \sum_{i=1}^n \varphi\bigl(\langle w, z_i \rangle\bigr),$$
+which is $0$ when $n = 0$. With $z_i = -y_i x_i$ and $\varphi(s) = \ell(-s)$ it is the loss
+$\sum_i \ell\bigl(y_i \langle w, x_i \rangle\bigr)$ divided by $n$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data*][soudry2018implicit]. -/
 noncomputable def genLoss (φ : ℝ → ℝ) (z : Fin n → V) (w : V) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, φ ⟪w, z i⟫
 
-/-- The gradient of `genLoss φ`, written out with the derivative `φ'` of `φ`:
-`(1/n) ∑ φ' ⟪w, z i⟫ • z i`. -/
+/-- **Gradient of the averaged loss.** Let $V$ be a real inner product space,
+$z_1, \dots, z_n \in V$ and $\varphi' : \mathbb{R} \to \mathbb{R}$. For $w \in V$ this is the vector
+$$\frac{1}{n} \sum_{i=1}^n \varphi'\bigl(\langle w, z_i \rangle\bigr)\, z_i,$$
+which is $0$ when $n = 0$. -/
 noncomputable def gradGenLoss (φ' : ℝ → ℝ) (z : Fin n → V) (w : V) : V :=
   (n : ℝ)⁻¹ • ∑ i, φ' ⟪w, z i⟫ • z i
 
-/-- Gradient descent on `genLoss φ` from `w₀` with constant step `η`; it depends on `φ` only
-through its derivative `φ'`. -/
+/-- **Gradient descent on the averaged loss.** Let $V$ be a real inner product space,
+$z_1, \dots, z_n \in V$, $\varphi' : \mathbb{R} \to \mathbb{R}$, $\eta \in \mathbb{R}$ and
+$w_0 \in V$. The iterates are $w(0) = w_0$ and
+$$w(t+1) = w(t) - \frac{\eta}{n} \sum_{i=1}^n \varphi'(\langle w(t), z_i \rangle)\, z_i.$$
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Equation (2))][soudry2018implicit]. -/
 noncomputable def gdGenFrom (φ' : ℝ → ℝ) (z : Fin n → V) (η : ℝ) (w₀ : V) : ℕ → V
   | 0 => w₀
   | t + 1 => gdGenFrom φ' z η w₀ t - η • gradGenLoss φ' z (gdGenFrom φ' z η w₀ t)
@@ -223,8 +269,10 @@ private theorem wsum_single (z : Fin n → V) (i : Fin n) : wsum z (Pi.single i 
   · intro h
     exact absurd (Finset.mem_univ i) h
 
-/-- The point of smallest norm among the convex combinations of the `-z i`: weights `l` and
-the point `p = -∑ l i • z i` with `‖p‖² ≤ -⟪p, z i⟫` for every `i`. -/
+/-- **Minimum-norm point of the convex hull.** Let $V$ be a real inner product space and
+$z_1, \dots, z_n \in V$ with $n \ge 1$. There are weights $\lambda_1, \dots, \lambda_n \ge 0$ with
+$\sum_i \lambda_i = 1$ such that $p = -\sum_i \lambda_i z_i$ satisfies
+$\|p\|^2 \le -\langle p, z_i \rangle$ for every $i$. -/
 theorem exists_min_norm_comb [NeZero n] (z : Fin n → V) :
     ∃ (l : Fin n → ℝ) (p : V), (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧ p = -∑ i, l i • z i ∧
       ∀ i, ‖p‖ ^ 2 ≤ -inner ℝ p (z i) := by
@@ -266,9 +314,13 @@ theorem exists_min_norm_comb [NeZero n] (z : Fin n → V) :
     real_inner_self_eq_norm_sq] at h
   linarith
 
-/-- **Dual weights of the max-margin direction.** On separable data, a max-margin direction
-`u₀` is a nonnegative combination `u₀ = -∑ i, α i • z i`, with weight only on the samples whose
-margin `-⟪u₀, z i⟫` equals `margin z u₀` (complementary slackness). Derived here. -/
+/-- **Dual weights of the max-margin direction.** Let $V$ be a real inner product space and
+$z_1, \dots, z_n \in V$ with $n \ge 1$, linearly separable: some $u$ has
+$\langle u, z_i \rangle < 0$ for every $i$. Let $u_0$ be a max-margin direction, a unit vector whose
+margin $\gamma(u_0)$, with $\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, is at least
+$\gamma(u)$ for every $\|u\| \le 1$. Then there are $\alpha_1, \dots, \alpha_n \ge 0$ with
+$u_0 = -\sum_i \alpha_i z_i$ and $\alpha_i \bigl(-\langle u_0, z_i \rangle - \gamma(u_0)\bigr) = 0$
+for every $i$. -/
 theorem exists_dual_weights [NeZero n] (z : Fin n → V) (hsep : Separable z) {u₀ : V}
     (hu₀ : IsMaxMarginDir z u₀) :
     ∃ α : Fin n → ℝ, (∀ i, 0 ≤ α i) ∧ u₀ = -∑ i, α i • z i ∧
@@ -345,7 +397,10 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- Sample `i` is a support vector for the direction `u₀`: it lies exactly at the margin. -/
+/-- **Support vector.** Let $V$ be a real inner product space and $z_1, \dots, z_n \in V$ with
+$n \ge 1$, and let $\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$. The sample $i$ is a
+support vector of $u_0 \in V$ when $-\langle u_0, z_i \rangle = \gamma(u_0)$: it lies exactly at the
+margin. -/
 def IsSupportVector (z : Fin n → V) (u₀ : V) (i : Fin n) : Prop :=
   -⟪u₀, z i⟫ = margin z u₀
 
@@ -356,12 +411,14 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- `f` has a tight exponential tail with positive constants `c`, `a`, `μp`, `μm`, `up`, `um`:
-`f u ≤ c (1 + exp (-μp u)) exp (-a u)` for `u > up` and
-`f u ≥ c (1 - exp (-μm u)) exp (-a u)` for `u > um`.
+/-- **Tight exponential tail.** A function $f : \mathbb{R} \to \mathbb{R}$ has a tight exponential
+tail with constants $c, a, \mu_+, \mu_-, u_+, u_-$ when all six are positive,
+$$f(u) \le c\,\bigl(1 + e^{-\mu_+ u}\bigr)\, e^{-a u} \quad \text{for } u > u_+,$$
+and
+$$f(u) \ge c\,\bigl(1 - e^{-\mu_- u}\bigr)\, e^{-a u} \quad \text{for } u > u_-.$$
 
-Soudry et al. (2018), Definition 2, with the tail constants named; here `u` is the source's
-variable, which is `-s` for the per-sample vectors `z i`. -/
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Definition 2)][soudry2018implicit]. -/
 def HasTightExpTail (f : ℝ → ℝ) (c a μp μm up um : ℝ) : Prop :=
   0 < c ∧ 0 < a ∧ 0 < μp ∧ 0 < μm ∧ 0 < up ∧ 0 < um ∧
     (∀ u : ℝ, up < u → f u ≤ c * (1 + Real.exp (-(μp * u))) * Real.exp (-(a * u))) ∧
@@ -371,27 +428,42 @@ end
 
 section
 
-/-- The loss class of the implicit-bias theorem, in the variable `s = -u`: `φ` is positive,
-differentiable with derivative `φ'`, strictly increasing, tends to `0` at `-∞`, is `β`-smooth in
-the form `φ (s + δ) ≤ φ s + φ' s δ + β / 2 δ ^ 2`, has a derivative bounded below by a positive
-constant on every `[S, ∞)`, and `u ↦ φ' (-u)` has a tight exponential tail.
+/-- **Smooth loss with a tight exponential tail.** Let
+$\varphi, \varphi' : \mathbb{R} \to \mathbb{R}$ and
+$\beta, c, a, \mu_+, \mu_-, u_+, u_- \in \mathbb{R}$. The pair $(\varphi, \varphi')$ is in the class
+when
+- $\varphi$ is differentiable with derivative $\varphi'$;
+- $\varphi(s) > 0$ and $\varphi'(s) > 0$ for every $s$;
+- $\varphi(s) \to 0$ as $s \to -\infty$;
+- $\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$ for all
+  $s, \delta$;
+- for every $S$ there is $m > 0$ with $\varphi'(s) \ge m$ for every $s \ge S$;
+- $u \mapsto \varphi'(-u)$ has a tight exponential tail with constants
+  $c, a, \mu_+, \mu_-, u_+, u_-$.
 
-Soudry et al. (2018), Assumptions 2 and 3. The positive lower bound on `φ'` on every `[S, ∞)`
-is a hypothesis added here; the source does not state it. -/
+With $\ell(u) = \varphi(-u)$ these are the source's conditions on $\ell$: it is positive,
+differentiable and decreasing to $0$; the quadratic bound is the one a $\beta$-Lipschitz derivative
+gives; the lower bound on $\varphi'$ is the condition that $\ell'(u)$ stays away from $0$ as
+$u \to -\infty$, given that $\ell' < 0$ is continuous; and $-\ell'$ has a tight exponential tail.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Assumptions 2 and 3)][soudry2018implicit]. -/
 structure IsSmoothTailLoss (φ φ' : ℝ → ℝ) (β c a μp μm up um : ℝ) : Prop where
-  /-- `φ' s` is the derivative of `φ` at `s`. -/
+  /-- $\varphi$ has derivative $\varphi'(s)$ at every $s$. -/
   hasDeriv : ∀ s : ℝ, HasDerivAt φ (φ' s) s
-  /-- The loss is positive. -/
+  /-- $\varphi(s) > 0$ for every $s$. -/
   pos : ∀ s : ℝ, 0 < φ s
-  /-- The loss is strictly increasing in `s` (decreasing in the paper's `u`). -/
+  /-- $\varphi'(s) > 0$ for every $s$. -/
   deriv_pos : ∀ s : ℝ, 0 < φ' s
-  /-- The loss tends to zero in the tail. -/
+  /-- $\varphi(s) \to 0$ as $s \to -\infty$. -/
   tendsto_zero : Tendsto φ atBot (𝓝 0)
-  /-- Smoothness: `φ (s + δ) ≤ φ s + φ' s δ + β / 2 δ ^ 2`. -/
+  /-- For all $s, \delta$,
+  $\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$. -/
   smooth : ∀ s δ : ℝ, φ (s + δ) ≤ φ s + φ' s * δ + β / 2 * δ ^ 2
-  /-- Away from the tail the derivative is bounded below by a positive constant. -/
+  /-- For every $S$ there is $m > 0$ with $\varphi'(s) \ge m$ for every $s \ge S$. -/
   deriv_lower : ∀ S : ℝ, ∃ m : ℝ, 0 < m ∧ ∀ s : ℝ, S ≤ s → m ≤ φ' s
-  /-- Minus the derivative of the paper's loss has a tight exponential tail. -/
+  /-- $u \mapsto \varphi'(-u)$ has a tight exponential tail with constants
+  $c, a, \mu_+, \mu_-, u_+, u_-$. -/
   tail : HasTightExpTail (fun u => φ' (-u)) c a μp μm up um
 
 end
