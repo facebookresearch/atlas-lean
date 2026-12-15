@@ -28,7 +28,7 @@ namespace Cslib.AbstractInterpretation.Tests
 variable (L : Type*) [CompleteLattice L]
 
 /-- The five predicates for the identity Galois connections on `L`. -/
-noncomputable abbrev idPredicates :=
+abbrev idPredicates :=
   soundOptimalCompleteAbstractions L L L L OrderHom.id OrderHom.id OrderHom.id OrderHom.id
 
 -- The identity maps form a Galois connection, by the unit and counit inequalities.
