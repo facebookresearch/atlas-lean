@@ -154,25 +154,16 @@ Invariant Sets* (Remark 4.3, pp. 12–13)][esterhuizen2021epidemic]. -/
 def axisBarrier (p : Params) : Set (ℝ × ℝ × ℝ) :=
   diseaseFree p ∪ {x | x ∈ stateSet p ∧ x.1 = 0 ∧ x.2.1 = 0}
 
-/-- `t` is a switching time of `f` on `J`: both signs occur arbitrarily close to `t` in
-`J`. This excludes zeros where the selected extreme does not change.
-
-Source: Derived here as a point-set encoding of the switching rules in
-[W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (§4.2, (32), p. 11; §5.2, (36), p. 14)][esterhuizen2021epidemic]. -/
-def IsSwitchingTimeOn (f : ℝ → ℝ) (J : Set ℝ) (t : ℝ) : Prop :=
-  t ∈ J ∧ ∀ epsilon > 0, ∃ s ∈ J, ∃ u ∈ J,
-    |s - t| < epsilon ∧ |u - t| < epsilon ∧ f s < 0 ∧ 0 < f u
-
-/-- The switching times of `f` are isolated on `J`. This is the point-set packaging, derived here,
-of the source's statement that the switching functions can switch only at isolated points.
+/-- The switching function `f` vanishes on no nonempty open subinterval of `J`. This is the
+no-singular-arc property; it does not require switching times to be discrete and does not exclude
+their accumulation in the Fuller phenomenon.
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (Proposition 4.3, p. 12; §5.2, p. 14)][esterhuizen2021epidemic]; the
-point-set predicate is derived here. -/
-def HasIsolatedSwitchesOn (f : ℝ → ℝ) (J : Set ℝ) : Prop :=
-  ∀ t, IsSwitchingTimeOn f J t →
-    ∃ epsilon > 0, ∀ s, IsSwitchingTimeOn f J s → |s - t| < epsilon → s = t
+Invariant Sets* (Proposition 4.3, p. 12; §5.2, p. 14)][esterhuizen2021epidemic]. The proof of
+Proposition 4.3 establishes this no-open-zero-interval conclusion, while Remark 4.1 (p. 10) says
+that accumulation of switches cannot be excluded; the point-set predicate is derived here. -/
+def NoSingularArcOn (f : ℝ → ℝ) (J : Set ℝ) : Prop :=
+  ∀ a b, a < b → Ioo a b ⊆ J → ∃ t ∈ Ioo a b, f t ≠ 0
 
 /-- The bang-bang input rule selected by the two switching functions. At a zero of a switching
 function the corresponding input is unrestricted, exactly as in equations (32) and (36).
@@ -204,9 +195,9 @@ def hamiltonian (p : Params) (beta gamma S E I lambdaOne lambdaTwo lambdaThree :
 admissible controlled-SEIR trajectory, remains in the constrained state space and strictly below
 the cap before `T`, ends in the appropriate tangent segment, and carries the nonzero adjoint of
 equation (31). Almost everywhere, its input obeys the bang-bang rule and its Hamiltonian is zero.
-The switching functions have only isolated switching times, and the inputs are constant at the
-indicated extremes immediately before contact. Packaging a source trajectory by its time-zero
-point is derived here by time translation.
+The switching functions vanish on no open subinterval (no singular arcs); accumulation of switches
+is not excluded. The inputs are constant at the indicated extremes immediately before contact.
+Packaging a source trajectory by its time-zero point is derived here by time translation.
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
 Invariant Sets* (Theorem 3.1, pp. 7–8; §4.2, (31), p. 11;
@@ -235,8 +226,8 @@ def IsBarrierTrajectory (p : Params) (kind : BarrierKind) (x : ℝ × ℝ × ℝ
       IsBarrierControl p kind beta gamma lambdaOne lambdaTwo lambdaThree t ∧
         hamiltonian p (beta t) (gamma t) (S t) (E t) (I t)
           (lambdaOne t) (lambdaTwo t) (lambdaThree t) = 0) ∧
-    HasIsolatedSwitchesOn (fun t => lambdaTwo t - lambdaOne t) (Ioo 0 T) ∧
-    HasIsolatedSwitchesOn lambdaThree (Ioo 0 T) ∧
+    NoSingularArcOn (fun t => lambdaTwo t - lambdaOne t) (Ioo 0 T) ∧
+    NoSingularArcOn lambdaThree (Ioo 0 T) ∧
     ∀ᶠ t in 𝓝[<] T,
       beta t = tangentContact p kind ∧ gamma t = tangentRemoval p kind
 
@@ -259,8 +250,9 @@ admissible (respectively robust) adjoint and bang-bang conditions, ending on the
 
 (respectively with `γ_min` and `β_max`). This is a trajectory-level frontier characterization; it
 does not assert an analytic closed form for either full set. The definitions that package the
-source's curves by their initial points and express isolated switching times by local sign changes
-are derived here.
+source's curves by their initial points and state that the switching functions vanish on no open
+subinterval are derived here. This no-singular-arc condition does not exclude accumulation of
+switches (the Fuller phenomenon), as the source emphasizes in Remark 4.1.
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
 Invariant Sets*, arXiv:2109.05754v1 (Definitions 3.1–3.3 and Theorem 3.1,
