@@ -8,9 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.PublicKey.Assumptions
 public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
+
+/-!
+# The strong RSA assumption
+
+A generator of groups of unknown order samples a finite abelian group and an element `g` of it.
+In the strong RSA experiment an adversary answers with an element `x` and an integer `e` other
+than `1` and `-1`, and wins when `x ^ e = g`. The strong RSA assumption says that every efficient
+adversary family wins only with negligible probability. Unlike the RSA-inversion experiment
+`rsaGame`, the adversary chooses the exponent.
+
+## Main definitions
+
+* `Cslib.Crypto.PublicKey.Assumptions.strongRSAGame`: the strong RSA experiment.
+* `Cslib.Crypto.PublicKey.Assumptions.strongRSA`: the strong RSA assumption relative to a group
+  generator, the proposition its characterization specifies.
+
+## References
+
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (§10.9, groups of unknown
+  order and the strong RSA game, p. 420)][boneh2023graduate]
+-/
 
 @[expose] public section
 
@@ -45,13 +65,15 @@ generator satisfies it.
 Sources: N. Barić and B. Pfitzmann, "Collision-Free Accumulators and Fail-Stop Signature
 Schemes Without Trees", EUROCRYPT 1997, LNCS 1233; D. Boneh and V. Shoup,
 *A Graduate Course in Applied Cryptography*, version 0.6, 2023. -/
-def_wanted strongRSA {I : Type*} (G : I → Type*) [∀ i, CommGroup (G i)] [∀ i, Finite (G i)]
+@[nolint unusedArguments]
+def strongRSA {I : Type*} (G : I → Type*) [∀ i, CommGroup (G i)] [∀ i, Finite (G i)]
     (gen : ℕ → PMF ((i : I) × G i))
     (Efficient : ((n : ℕ) → (i : I) → G i → PMF (G i × ℤ)) → Prop) :
     { assumption : Prop // assumption ↔
       ∀ A : (n : ℕ) → (i : I) → G i → PMF (G i × ℤ), Efficient A →
         Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
-          (fun n => Cslib.Crypto.Framework.winProb (strongRSAGame G (gen n) (A n))) }
+          (fun n => Cslib.Crypto.Framework.winProb (strongRSAGame G (gen n) (A n))) } :=
+  ⟨_, Iff.rfl⟩
 
 end Cslib.Crypto.PublicKey.Assumptions
 
