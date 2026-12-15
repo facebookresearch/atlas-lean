@@ -84,7 +84,7 @@ lemma daec_armEnds_eq_of_connected (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) 
 
 lemma daec_not_disjoint_of_connected_trif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hn : 1 ≤ n) {x y : Site d} (hxbox : x ∈ box d n) (htri : IsTrifurcation d ω x)
-    (_hybox : y ∈ box d n) (_htriy : IsTrifurcation d ω y) (hconn : Connected d ω x y) :
+    (hconn : Connected d ω x y) :
     ¬ Disjoint (bk2_armEndFinset ω n x) (bk2_armEndFinset ω n y) := by
   have heq := daec_armEnds_eq_of_connected ω n (d := d) hconn
   rw [heq, disjoint_self, Finset.bot_eq_empty]
@@ -97,7 +97,7 @@ lemma daec_disjointArmEnds_false_of_connected_trif (ω : ConfigSpace (Sym2 (Site
     (hxy : x ≠ y) (hconn : Connected d ω x y) :
     ¬ bk2_DisjointArmEnds ω n := by
   intro hdisj
-  exact daec_not_disjoint_of_connected_trif ω n hn hxbox htri hybox htriy hconn
+  exact daec_not_disjoint_of_connected_trif ω n hn hxbox htri hconn
     (hdisj x hxbox htri y hybox htriy hxy)
 
 lemma daec_disjointArmEnds_forces_separation (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
