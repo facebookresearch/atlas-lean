@@ -200,7 +200,9 @@ noncomputable def coaugCoidealMap
     exact coaugCoideal_condition ηD)
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Projection square for a coaugmentation quotient map.
 
 For f : C → D with η_C ≫ f = η_D, the induced quotient map satisfies π_C ≫ coaugCoidealMap(f)
@@ -213,7 +215,9 @@ theorem coaugCoideal_π_map
   coaugCoideal_π_desc ηC _ _
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Identity law for coaugmentation quotient maps.
 
 The quotient map induced by id_C with point η_C is the identity of Coker(η_C). -/
@@ -257,7 +261,9 @@ theorem coaugCoidealMap_comp
   simpa [coaugCoidealMap] using h.symm
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [MonObj A]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Augmentation-kernel vanishing in degree-zero Hom cochains.
 
 The degree-zero cochain of the kernel inclusion i : Ker(ε) → A followed by the degree-zero
@@ -274,7 +280,9 @@ theorem ofHom_augIdeal_vanish (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) �
   exact h2.symm
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C] in
+  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [ComonObj C]
+  [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
+  ((curriedTensor (ModuleCat R)).obj X)] in
 /-- Coaugmentation-quotient vanishing in degree-zero Hom cochains.
 
 The degree-zero cochain of η : I → C followed by the degree-zero cochain of π : C → Coker(η)
