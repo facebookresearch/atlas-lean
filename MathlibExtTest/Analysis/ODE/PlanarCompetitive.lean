@@ -18,8 +18,9 @@ import Mathlib.Tactic.FinCases
 
 /-! Tests for `MathlibExt.Analysis.ODE.PlanarCompetitive`, on the linear competitive system
 `z' = A z` with `A = !![-2, -1; -1, -2]`, whose coordinates interact through the off-diagonal
-entries `-1`: the solution `t ↦ (e^{-3t} + e^{-t}, e^{-3t} - e^{-t})` converges to the zero `0` of
-the field, and no solution is periodic unless constant. -/
+entries `-1`: each coordinate of the solution `t ↦ (e^{-3t} + e^{-t}, e^{-3t} - e^{-t})` is
+eventually monotone or antitone, the solution converges to the zero `0` of the field, and no
+solution is periodic unless constant. -/
 
 @[expose] public section
 
@@ -53,9 +54,8 @@ private theorem L_competitive :
 private noncomputable def sol (t : ℝ) : Fin 2 → ℝ :=
   ![Real.exp (-(3 * t)) + Real.exp (-t), Real.exp (-(3 * t)) - Real.exp (-t)]
 
-private theorem sol_isIntegralCurveOn : IsIntegralCurveOn sol (fun _ => L) (Ici 0) := by
-  intro t _
-  refine HasDerivAt.hasDerivWithinAt (hasDerivAt_pi.2 fun i => ?_)
+private theorem sol_hasDerivAt (t : ℝ) : HasDerivAt sol (L (sol t)) t := by
+  refine hasDerivAt_pi.2 fun i => ?_
   have h3 : HasDerivAt (fun s => Real.exp (-(3 * s))) (Real.exp (-(3 * t)) * (-3)) t := by
     simpa using ((hasDerivAt_id t).const_mul 3).neg.exp
   have h1 : HasDerivAt (fun s => Real.exp (-s)) (Real.exp (-t) * (-1)) t := by
@@ -66,12 +66,21 @@ private theorem sol_isIntegralCurveOn : IsIntegralCurveOn sol (fun _ => L) (Ici 
   · convert h3.fun_add h1 using 1 <;> simp [sol]; ring
   · convert h3.fun_sub h1 using 1 <;> simp [sol]; ring
 
+private theorem sol_isIntegralCurveOn : IsIntegralCurveOn sol (fun _ => L) (Ici 0) :=
+  fun t _ => (sol_hasDerivAt t).hasDerivWithinAt
+
 private theorem sol_mem (t : ℝ) (ht : 0 ≤ t) : sol t ∈ Icc (fun _ => -1) (fun _ => 2) := by
   have e3 : Real.exp (-(3 * t)) ≤ Real.exp (-t) := Real.exp_le_exp.2 (by linarith)
   have e1 : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
   have p3 := Real.exp_pos (-(3 * t))
   have p1 := Real.exp_pos (-t)
   refine ⟨fun i => ?_, fun i => ?_⟩ <;> fin_cases i <;> simp [sol] <;> linarith
+
+-- Each coordinate of a solution is eventually monotone or antitone.
+example : ∃ t₀, 0 ≤ t₀ ∧ ∀ i : Fin 2,
+    MonotoneOn (fun t => sol t i) (Ici t₀) ∨ AntitoneOn (fun t => sol t i) (Ici t₀) :=
+  eventually_monotone_of_competitive isOpen_univ L.contDiff.contDiffOn L_competitive
+    (fun t _ => sol_hasDerivAt t) (fun _ _ => mem_univ _)
 
 -- Bounded orbits converge to a zero of the field: here the solution converges to `0`, the only
 -- zero of `z ↦ A z` in the box.
