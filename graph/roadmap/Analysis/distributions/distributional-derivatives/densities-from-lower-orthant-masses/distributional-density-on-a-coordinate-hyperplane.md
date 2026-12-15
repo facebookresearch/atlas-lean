@@ -1,13 +1,15 @@
 # Distributional density on a coordinate hyperplane
 
-Fix $a\in\mathbb R$ and $d\ge2$. Suppose a probability measure on $\mathbb R^d$ is concentrated on $x_1=a$, and its remaining coordinates $y=(x_2,\ldots,x_d)$ have Lebesgue density $h\ge0$ with $\int h\,dy=1$. Its distributional density in the ambient space is $\delta_a\otimes h$: for every real test function,
+Fix $a\in\mathbb R$ and $d\ge2$. Suppose a probability measure $\mu$ on $\mathbb R^d$ is concentrated on $x_1=a$, and its remaining coordinates $y=(x_2,\ldots,x_d)$ have Lebesgue density $h\ge0$ with $\int h\,dy=1$. Its distributional density in the ambient space is $\delta_a\otimes h$: for every real test function,
 
-$$\langle\delta_a\otimes h,\varphi\rangle=\int_{\mathbb R^{d-1}}h(y)\varphi(a,y)\,dy.$$
+$$\int_{\mathbb R^d}\varphi\,d\mu=\langle\delta_a\otimes h,\varphi\rangle=\int_{\mathbb R^{d-1}}h(y)\varphi(a,y)\,dy.$$
 
 The Dirac factor acts only in the first coordinate. The right side integrates over the hyperplane, not against a function density for $d$-dimensional Lebesgue measure.
 
 ## Depends on
 
+- [Tensor product of distributions](../../oscillatory-integrals-and-kernels/tensor-product-of-distributions.md)
+- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
