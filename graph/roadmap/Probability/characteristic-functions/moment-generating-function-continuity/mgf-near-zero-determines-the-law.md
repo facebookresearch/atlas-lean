@@ -4,7 +4,7 @@ Let $X_1$ and $X_2$ be real random variables with moment generating functions $G
 
 ## Depends on
 
-None.
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

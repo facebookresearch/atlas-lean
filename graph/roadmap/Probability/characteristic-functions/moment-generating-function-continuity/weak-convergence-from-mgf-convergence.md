@@ -16,7 +16,7 @@ Let $Y_n, Y$ be real random variables and write $M_n(s) = \mathbb E\, e^{sY_n}$ 
 
 ## Proof outline
 
-With $\alpha_1 = a$ and $\alpha_2 = a/2$, the complex transforms $\mathbb E\, e^{sY_n}$ converge, uniformly on bounded closed subsets of the strip $|\operatorname{Re} s| < a/2$, to an analytic function $\varphi^*$ equal to $M$ on $(-a/2, a/2)$. The complex transform of $Y$ is analytic on $|\operatorname{Re} s| < a$ and equals $M$ on that interval too, so it equals $\varphi^*$ on the strip. At $s = it$ this gives $\mathbb E\, e^{itY_n} \to \mathbb E\, e^{itY}$ for every real $t$. The limit is a characteristic function, continuous at $0$, so the laws of the $Y_n$ converge weakly to a law with that characteristic function, which is the law of $Y$; weak convergence gives the convergence of the distribution functions at the continuity points.
+With $\alpha_1 = a$ and $\alpha_2 = a/2$, the complex transforms $\mathbb E\, e^{sY_n}$ converge, uniformly on each compact subset of the strip $|\operatorname{Re} s| < a/2$, to an analytic function $\varphi^*$ equal to $M$ on $(-a/2, a/2)$. The complex transform of $Y$ is analytic on $|\operatorname{Re} s| < a$ and equals $M$ on that interval too, so it equals $\varphi^*$ on the strip. At $s = it$ this gives $\mathbb E\, e^{itY_n} \to \mathbb E\, e^{itY}$ for every real $t$. The limit is a characteristic function, continuous at $0$, so the laws of the $Y_n$ converge weakly to a law with that characteristic function, which is the law of $Y$; weak convergence gives the convergence of the distribution functions at the continuity points.
 
 ## Sources
 
