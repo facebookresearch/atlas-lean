@@ -1,6 +1,6 @@
 # Subdomain and finite-cover revenue bounds
 
-Let $n$ be a nonnegative integer and let $F$ be a probability distribution on $\mathbb{R}_+^n$, where $\mathbb{R}_+=[0,\infty)$. Write $\mathrm{Rev}(G)$ for the supremum of expected revenue over incentive compatible (IC) and individually rational (IR) mechanisms for one additive buyer with value distribution $G$, using the mechanism and revenue definitions in [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md).
+Let $n$ be a nonnegative integer and let $F$ be a [probability distribution](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb{R}_+^n$, where $\mathbb{R}_+=[0,\infty)$. Write $\mathrm{Rev}(G)$ for the [supremum](../../../../Order/ordered-sets/supremum.md) of expected revenue over incentive compatible (IC) and individually rational (IR) mechanisms for one additive buyer with value distribution $G$, using the mechanism and revenue definitions in [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md).
 
 For a measurable set $C\subseteq\mathbb{R}_+^n$ with $F(C)>0$, let $F|_C$ denote the conditional distribution, defined for every measurable $D\subseteq C$ by
 
@@ -30,10 +30,12 @@ The following two inequalities hold.
    \mathrm{Rev}(F)\le\sum_{i=1}^m F(A_i)\mathrm{Rev}(F|_{A_i}).
    $$
 
-The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{R}_+^0$ consists of the empty vector. Empty sets and sets of probability zero are allowed. For $m=0$ the cover hypothesis cannot hold: the empty union is empty and $\mathbb{R}_+^n$ is nonempty.
+The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{R}_+^0$ consists of the empty vector. Empty sets and sets of probability zero are allowed. For $m=0$ the cover hypothesis does not hold.
 
 ## Depends on
 
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
 - [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md)
 
 ## Sources

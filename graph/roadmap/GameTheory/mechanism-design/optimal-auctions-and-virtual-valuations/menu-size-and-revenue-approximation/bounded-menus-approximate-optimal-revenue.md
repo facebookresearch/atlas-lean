@@ -10,8 +10,8 @@ For $n\ge 2$ the source also gives the quantitative bound $C(n, \varepsilon) \le
 
 ## Expansion
 
-- Prove the source's Lemma 2.3: for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E = 4(n-1)H/\varepsilon^2$, every IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one, in which every outcome of price above $E$ allocates at most one item with positive probability.
-- Prove the source's Lemma 2.4: for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E \ge \max(nH + 2, ((n-1)H + 1)/\varepsilon)$, an $E$-exclusive IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one whose outcomes are some of its outcomes of price at most $E$ and at most $2n$ new ones.
+- Prove that, for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E = 4(n-1)H/\varepsilon^2$, every IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one, in which every outcome of price above $E$ allocates at most one item with positive probability (Lemma 2.3).
+- Prove that, for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E \ge \max(nH + 2, ((n-1)H + 1)/\varepsilon)$, an $E$-exclusive IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one whose outcomes are some of its outcomes of price at most $E$ and at most $2n$ new ones (Lemma 2.4).
 
 ## Depends on
 

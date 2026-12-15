@@ -6,13 +6,13 @@ $$
 H\ge\frac{2n(n-1)R}{\varepsilon}.
 $$
 
-Let $F_1,\ldots,F_n$ be probability distributions on $\mathbb{R}_+=[0,\infty)$, and let $F=F_1\times\cdots\times F_n$ be their product distribution, so the item values are independent. Suppose that
+Let $F_1,\ldots,F_n$ be [probability distributions](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb{R}_+=[0,\infty)$, and let $F=F_1\times\cdots\times F_n$ be their product distribution. Suppose that
 
 $$
 \max_{1\le i\le n}\mathrm{Rev}(F_i)\le R.
 $$
 
-Here $\mathrm{Rev}(G)$ is the supremum of expected revenue over incentive compatible (IC) and individually rational (IR) mechanisms for one additive buyer with value distribution $G$, as defined in [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md). For such a mechanism $\mathcal{M}$ with payment rule $p_{\mathcal{M}}$, write $\mathrm{Rev}_{\mathcal{M}}(G)=\mathbb{E}_{v\sim G}[p_{\mathcal{M}}(v)]$.
+Here $\mathrm{Rev}(G)$ is the [supremum](../../../../Order/ordered-sets/supremum.md) of expected revenue over incentive compatible (IC) and individually rational (IR) mechanisms for one additive buyer with value distribution $G$, as defined in [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md). For such a mechanism $\mathcal{M}$ with payment rule $p_{\mathcal{M}}$, write $\mathrm{Rev}_{\mathcal{M}}(G)=\mathbb{E}_{v\sim G}[p_{\mathcal{M}}(v)]$.
 
 Define
 
@@ -55,11 +55,12 @@ The hypotheses include $R=0$ and allow $H=0$ when $R=0$.
 ## Expansion
 
 - Prove conclusions 1–3 in the case $R=H=0$.
-- Prove the product bound $\mathrm{Rev}(F\times G)\le2(\mathrm{Rev}(F)+\mathrm{Rev}(G))$ for independent blocks of items of arbitrary sizes (the source's Theorem 2.1, from Hart and Nisan).
-- Prove that the sum of the optimal revenues of two single-item blocks and of the complementary block of items is at most $\mathrm{Rev}(F)$ (the source's double-tail calculation in §2.3).
+- Prove the product bound $\mathrm{Rev}(F\times G)\le2(\mathrm{Rev}(F)+\mathrm{Rev}(G))$ for independent blocks of items of arbitrary sizes (Theorem 2.1).
 
 ## Depends on
 
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
 - [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md)
 
 ## Proof depends on
