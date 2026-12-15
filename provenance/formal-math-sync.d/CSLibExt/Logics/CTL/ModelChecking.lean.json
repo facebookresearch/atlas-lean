@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Logics/CTL/ModelChecking.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "46b8cc5c3d9d48c5fa1b13de9f0615a9457674b123cb6e8971130950478ebfc5", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 2433c3167 (Port the LTS development to the upstream Cslib.LTS hierarchy). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3c6797ac1a0aaa06f762bcc81bc5c9f064e69e9abebdb92f18d7741b2ba75529"}
-  ]
-}

@@ -20,13 +20,9 @@ V. G. P. de Sá, G. D. da Fonseca, R. C. S. Machado and C. M. H. de Figueiredo,
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import CSLibExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingDefs
 
 @[expose] public section
 
@@ -49,47 +45,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`unitLengthTreeGridEmbedding_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_unitLengthTreeGridEmbedding`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
+applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
-abbrev UnitLengthTreeGridEmbeddingInstance := ℕ × List (ℕ × ℕ)
+/-- **UNIT-LENGTH TREE EMBEDDING IN THE GRID belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitLengthTreeGridEmbedding_mem_NP :
+    unitLengthTreeGridEmbeddingDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : UnitLengthTreeGridEmbeddingInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
+/-- **SAT reduces to UNIT-LENGTH TREE EMBEDDING IN THE GRID.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and that graph is a
-tree. -/
-def WellFormed (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsTree
-
-/-- The tree is a subgraph of the infinite square grid: it is contained in
-`hypercubicLattice 2`. -/
-def UnitLengthTreeGridEmbeddingFeasible (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
-  (Graph i).IsContained (StatMech.Lattice.hypercubicLattice 2)
-
-open Classical in
-/-- UNIT-LENGTH TREE EMBEDDING IN THE GRID as a decision problem over bitstrings. -/
-noncomputable def unitLengthTreeGridEmbeddingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitLengthTreeGridEmbeddingInstance) x with
-  | some i => decide (WellFormed i ∧ UnitLengthTreeGridEmbeddingFeasible i)
-  | none => false
-
-/-- **UNIT-LENGTH TREE EMBEDDING IN THE GRID is NP-complete.** Source: Bhatt and Cosmadakis
-(1987); de Sá, da Fonseca, Machado and de Figueiredo (2011). -/
-public theorem_wanted unitLengthTreeGridEmbedding_npComplete :
-    unitLengthTreeGridEmbeddingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitLengthTreeGridEmbeddingDec
+For the underlying NP-hardness result: Bhatt and Cosmadakis (1987); de Sá, da Fonseca, Machado and
+de Figueiredo (2011). -/
+public theorem_wanted satDec_polyManyOneRed_unitLengthTreeGridEmbedding :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitLengthTreeGridEmbeddingDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding

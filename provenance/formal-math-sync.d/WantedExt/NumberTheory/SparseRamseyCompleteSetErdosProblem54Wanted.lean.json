@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SparseRamseyCompleteSetErdosProblem54Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "641b8a684b09151b87e329db196b827dbd3182c4c6bb6d7fbc12dc5b8a6067fa", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0fd6ee95f93adeafe1a9d7a5481268cf0b5c0af2271700463f0c226f0ba83cdf"}
-  ]
-}

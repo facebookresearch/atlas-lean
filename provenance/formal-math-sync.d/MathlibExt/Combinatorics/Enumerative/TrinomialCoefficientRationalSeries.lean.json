@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialCoefficientRationalSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26ccf9a1bb4465a25abde9be006fecfdec2d25f20ad33a1362cb6cbc9f0dcdd4", "rationale": "Move the statement and docstring of Otmani’s rational-series coefficient formula (Theorem 3) from WantedExt/Combinatorics/Enumerative/TwoPascalTriangleWanted.lean unchanged and prove it by matching the row recurrences. Also: Prove Otmani’s trinomial Riordan array formula (Theorem 6) using the row recurrence for the symmetrized column series."}
-  ]
-}

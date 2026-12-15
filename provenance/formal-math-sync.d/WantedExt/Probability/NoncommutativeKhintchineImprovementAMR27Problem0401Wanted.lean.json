@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/NoncommutativeKhintchineImprovementAMR27Problem0401Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64ef4e9108a5da085c17e9cdada2aa15bdd0c0611cf163acded3000edc771ddd", "rationale": "ATLAS-side docstring edit not in formal-math: the sigma docstring says that for symmetric coefficients sigma is the square root of the norm of the matrix variance of the Gaussian series (Bandeira, equation (36)) and that without symmetry it need not equal the square root of the norm of E[X X^T] (E12 gives 0 against 1, while the rotation [[0, -1], [1, 0]] gives 1 for both); the sigmaStar docstring says that it is the weak variance for symmetric coefficients (Definition 4.15) and that otherwise only the symmetric part of each coefficient enters it. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "60b4de23fa1dd57d775cc73154470c456994cf9e69f64b6bef494b7b09b1a1f9"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/DigitSumArithPowPartialSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df56f969c8653841668c81facb42570df82b64643287de567c35e12b64762e05", "rationale": "Move and prove `digitSumArith_pow_partialSum_isBigO` from WantedExt/NumberTheory/DigitSumDirichletConvolutionWanted.lean, preserving its name, statement and docstring. Also: Move and prove the reciprocal logarithmic moment asymptotic, sharing the Abel estimate with the shifted logarithm weight."}
-  ]
-}

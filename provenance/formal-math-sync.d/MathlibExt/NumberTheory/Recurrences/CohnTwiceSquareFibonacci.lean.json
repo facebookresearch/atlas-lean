@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/CohnTwiceSquareFibonacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d0e1452d5e0930a90a6528034ed9dab0d04214c5c5189a6dc4263967425d1676", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039); Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "df5fbacb8e9622d51814c54afb21ed6b612fcbd46e1c5dc22bd43173fd38be48"}
-  ]
-}

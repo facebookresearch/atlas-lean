@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CoprimeActionSolubleInvariantSubgroupKourovka4Problem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83d27f8ba8ddafbc4f482f3fde2a4cbff5fc75251a8402464cec621634786377", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bbbf229de1cfbb71946b73f40a71e002bc3a1c04855850e01d9457ff774233c5"}
-  ]
-}

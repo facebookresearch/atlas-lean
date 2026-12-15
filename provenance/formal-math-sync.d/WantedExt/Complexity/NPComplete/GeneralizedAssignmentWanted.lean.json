@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/NPComplete/GeneralizedAssignmentWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0a19440128539fdf59b97ba434a8160e00d7145bcc9adc02a4857f1ec4564bb3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `GeneralizedAssignmentInstance`, `WellFormed`, `GeneralizedAssignmentFeasible`, `generalizedAssignmentDec` to CSLibExt/Complexity/NPComplete/GeneralizedAssignmentDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "d41a0c0e65d842d8591f8dafc0172c5ca09320ed3fee31b7afde41657b8143dc"}
-  ]
-}

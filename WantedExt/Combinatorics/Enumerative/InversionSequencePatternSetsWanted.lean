@@ -17,6 +17,8 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternReduc
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000100120201210
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000102120FiveClass
+public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
+public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqAvoidGFNinePatterns
 
 /-!
 # Inversion sequences avoiding sets of length-3 patterns
@@ -55,34 +57,6 @@ public theorem_wanted invSeq_wilf_000_010_120_five_class :
     invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
         : Set (Fin 3 → ℕ)) =
       invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ))
-
-/-- **I-Wilf equivalences among five-pattern sets containing $010$, $102$ and $120$.** Write
-length-3 patterns as digit strings ($101$ is the pattern $(1, 0, 1)$) and let $|I_n(B)|$ be the
-number of inversion sequences of length $n$ that avoid every pattern in the set $B$. For a pattern
-$\tau$ let $A_\tau = \{010, \tau, 102, 120, 201\}$ and $A'_\tau = \{010, \tau, 102, 120, 210\}$,
-and let $B = \{010, 101, 102, 120, 201\}$. Then for every $n \ge 0$,
-$|I_n(A_{100})| = |I_n(A_{110})|$ and
-$|I_n(A'_{100})| = |I_n(A'_{101})| = |I_n(A'_{110})| = |I_n(B)|$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 9 (`integers-2024-A76-thm-9`). -/
-public theorem_wanted invSeq_wilf_010_102_120_five_classes :
-    invSeqAvoidCount ({![0, 1, 0], ![1, 0, 0], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 1, 0], ![1, 1, 0], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 1, 0], ![1, 0, 0], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 1, 0], ![1, 1, 0], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 1, 0], ![1, 1, 0], ![1, 0, 2], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 1, 0], ![1, 0, 1], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1]}
           : Set (Fin 3 → ℕ))
 
 /-- **Five I-Wilf-equivalent sets of six patterns containing $000$, $010$ and $120$.** Write
@@ -205,27 +179,6 @@ public theorem_wanted invSeqAvoidGF_000_100_101_102_110_120_201_210 :
           invSeqAvoidGF ({![0, 0, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0],
             ![2, 0, 1], ![2, 1, 0]} : Set (Fin 3 → ℕ)) =
         2 - 2 * X - 5 * X ^ 2 - X ^ 3 - (2 - X ^ 2) * s
-
-/-- **Inversion sequences avoiding nine patterns.** Let
-$B = \{000, 010, 100, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit
-string ($101$ is the triple $(1, 0, 1)$), and let
-$F_B(x) = \sum_{n \ge 1} |I_n(B)| x^n \in \mathbb{Q}[[x]]$ be the generating function of the
-inversion sequences avoiding every pattern in $B$. For every power series $s \in \mathbb{Q}[[x]]$
-with constant term $1$ and $s^2 = 1 - 2x - 3x^2$,
-$$2x^2(1 + x) F_B(x) = 2 - 3x - 3x^2 + (x - 2) s.$$
-
-This is the closed form
-$F_B(x) = (2 - 3x - 3x^2 + (x - 2)\sqrt{1 - 2x - 3x^2}) / (2x^2(1 + x))$ with the denominator
-cleared, $s$ standing for $\sqrt{1 - 2x - 3x^2}$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 22 (`integers-2024-A76-thm-22`). -/
-public theorem_wanted invSeqAvoidGF_nine_patterns :
-    ∀ s : ℚ⟦X⟧, constantCoeff s = 1 → s ^ 2 = 1 - 2 * X - 3 * X ^ 2 →
-      2 * X ^ 2 * (1 + X) *
-          invSeqAvoidGF ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0],
-            ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]} : Set (Fin 3 → ℕ)) =
-        2 - 3 * X - 3 * X ^ 2 + (X - 2) * s
 
 /-- **Number of I-Wilf classes of sets of length-3 patterns.** Let $P$ be the set of the thirteen
 length-3 patterns $000, 001, 010, 011, 012, 021, 100, 101, 102, 110, 120, 201, 210$, each written

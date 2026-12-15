@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/DistinctSubsetProductsBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74748065a775234f71375e0ebeab3b4b473dc622c1868a4f0898eb7e40bee7d1", "rationale": "Move the two definitions from DistinctSubsetProductsErdosProblem795Wanted without changing their bodies, and prove the existing upper bound under its original declaration name."}
-  ]
-}

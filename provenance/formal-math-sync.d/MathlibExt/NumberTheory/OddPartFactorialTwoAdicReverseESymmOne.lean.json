@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/OddPartFactorialTwoAdicReverseESymmOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c1275a81ee490997bab178e7b942a787537d6544c6226f7a1ff2e920777ccb76", "rationale": "Move and prove `reverseESymm_one_oddSet_congr` from `WantedExt/NumberTheory/OddPartFactorialTwoAdicWanted.lean`, preserving its name, statement, and docstring."}
-  ]
-}

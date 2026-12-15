@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/WeakChainConditionsKourovka10Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3294a24020e89951ffac51487662bf7aed9d945a857b198562f2df38225a6a3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f4a1ec497f66eb33c5e9f69fd019ffd444566e1e5de0ac8aadab6a3aa330e0a6"}
-  ]
-}

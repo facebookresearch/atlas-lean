@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AbelianSubgroupPrimeIndexNormalKourovka2Problem29Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f15e1512116e296dce77b843d4335af9a741b84e42d8a34efde2b560fc30d48b", "rationale": "Move the predicate and the proved refutation to MathlibExt and re-export them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0569e71d85f7d7066c5a8ea6960f8c707f69dba217b945776e52e7fb6eb2047a"}
-  ]
-}

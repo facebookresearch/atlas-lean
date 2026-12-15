@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionSumJacobsthalMulTrib.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2bce0be1a03e5c2e446fc2b0ff03cfc76d9f1e5c513aef4d14958e6bfafe970", "rationale": "Move `jacobsthalSeq` and prove `two_mul_sum_jacobsthal_mul_trib` from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving their names, definitions, statements and docstrings. Also: Expose the existing Jacobsthal generating-function denominator equation for reuse in the convolution of orders differing by two."}
-  ]
-}

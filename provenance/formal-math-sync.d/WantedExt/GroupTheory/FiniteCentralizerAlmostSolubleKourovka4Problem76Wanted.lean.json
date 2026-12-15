@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FiniteCentralizerAlmostSolubleKourovka4Problem76Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4aedaa3293d8c13ede3cb3efb57cf51a5459a0a189e56d6f6e6657c6c8922e3c", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f00aa8e4b663e79a10ca929ed6743a8163bb5ade1f297ce33e3ae29e9c403924"}
-  ]
-}

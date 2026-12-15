@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PerfectLocallyNilpotentPGroupKourovka14Problem86Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd46315374af29f57902a52413e484538f5d5869f3aae0ab7cd09939c32b4744", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "14955404aa761a01e019b0a809ac26b47de6f74af1bca0c36593d314379b7f88"}
-  ]
-}

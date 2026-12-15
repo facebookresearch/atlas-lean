@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Topology/ChabautySpaceConnectedRealSubgroupKourovka8Problem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "721df5a312636e9770df6dde8fd4bd8156e88ebbf1ea82bb79566d52f76d6f68", "rationale": "Move the Chabauty topology, the connectedness proposition, and its proved refutation to MathlibExt and publicly re-export all three under their original names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c351c927bb5b7cec3dedb1fa49bf4448274e992b9b96ee97efb2cffe79a9a54d"}
-  ]
-}

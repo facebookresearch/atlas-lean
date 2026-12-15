@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/CloseDivisorPairsErdosProblem449Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d2a2c93b29cfc77a0f329a4d564e151d6b87ad88f946c96aa4ede27e335a330", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4ff6dd72715eefa9bd752ca84da0ab22653177bd86740e25cfc39ba64cc8d46c"}
-  ]
-}

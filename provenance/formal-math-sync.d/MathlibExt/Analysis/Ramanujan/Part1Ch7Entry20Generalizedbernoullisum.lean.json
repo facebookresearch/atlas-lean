@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry20Generalizedbernoullisum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "830de893b1361532e242cac194bd9fb048389f1f040f9edaafa6f17a26c4350e", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "62edfa06f1ca8052cbf96cdc58da620d5aead34115af6d337ac7534f7d077c32"}
-  ]
-}

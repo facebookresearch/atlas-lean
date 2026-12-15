@@ -1,0 +1,27 @@
+# Dynamic programming
+
+Tabulated recurrences, knapsack variants, subset sum, rod cutting, matrix-chain multiplication, optimal BSTs, LCS/LIS, quadrangle inequality speedup and treewidth DP.
+
+- [Longest common subsequence](longest-common-subsequence/README.md)
+- [Longest increasing subsequence](longest-increasing-subsequence/README.md)
+- [Matrix chain multiplication](matrix-chain-multiplication/README.md)
+- [Maximum subarray problem](maximum-subarray-problem/README.md)
+- [Multiple-choice knapsack problem](multiple-choice-knapsack-problem/README.md)
+- [Optimal binary search tree](optimal-binary-search-tree/README.md)
+- [Ordered label refinements](ordered-label-refinements/README.md)
+- [Rod cutting](rod-cutting/README.md)
+- [Subset sum](subset-sum/README.md)
+- [Weighted interval scheduling](weighted-interval-scheduling/README.md)
+- [Zero-one knapsack problem](zero-one-knapsack-problem/README.md)
+- [Dynamic Programming over Tree Decompositions](tree-decomposition-dynamic-programming/README.md)
+- [Exact Exponential and Parameterized Algorithms](exact-exponential-and-fpt-algorithms/README.md)
+- [The Knuth-Yao Quadrangle-Inequality Speedup](knuth-yao-quadrangle-inequality-speedup/README.md)
+- [Dynamic programming principles](dynamic-programming-principles/README.md)
+
+## Related topics
+
+- [Value iteration](../../heuristic-search-and-planning/value-iteration/README.md): dynamic programming over an infinite horizon, where the recurrence becomes Bellman's equation, a fixed-point equation solved by iterating the Bellman operator.
+- [Policy iteration](../../heuristic-search-and-planning/policy-iteration/README.md): the other classical method for Bellman's equation, alternating policy evaluation and greedy improvement.
+- [Stochastic shortest path problems](../../heuristic-search-and-planning/stochastic-shortest-path-problems/README.md): undiscounted dynamic programming with a termination state, which contains deterministic shortest paths.
+- [Optimality of stationary policies](../../heuristic-search-and-planning/optimality-of-stationary-policies/README.md): the finite-horizon DP algorithm for Markov decision processes, whose backward recursion gives the best $N$-stage value of a Markov policy.
+- [Dynamic programming principles](dynamic-programming-principles/README.md)

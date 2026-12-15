@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DiophantineApproximationMeasureLimitErdosProblem1001Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d6850d28ca9e6b78638c1002693a148599632e7d533d56d811b39e928bc4c3c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bcaa369346eacff3ddbb768605a88efd79afb90ccb5042a1e2b6ff00041ca537"}
-  ]
-}

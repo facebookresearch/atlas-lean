@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SchreierCountPadovan.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "56237a4a614ebbaa3b8b245ec84edc89179bc9adbad1387b4e335593abde700c", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/GeneralizedSchreierPadovanWanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/GeneralizedSchreierPadovanWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
