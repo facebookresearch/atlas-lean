@@ -138,7 +138,7 @@ theorem count_level_subset_iUnion_twoMeetBox {k : ℕ∞} (hk2 : 2 ≤ k) :
   exact Set.mem_iUnion.mpr ⟨n, hω, x, y, hxbox, hybox, hxinf, hyinf, hclne⟩
 
 theorem exists_twoMeetBox_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     {k : ℕ∞} (hk2 : 2 ≤ k) (hk : μ {ω | numInfiniteClusters d ω = k} = 1) :
     ∃ n : ℕ, 0 < μ (twoMeetBox d n k) := by
   by_contra hcon
