@@ -8,5 +8,6 @@ Time-reversible Anosov nonequilibrium steady states, the Gallavotti–Cohen SRB 
 - [The steady state as a short-range Gibbs state on the code](srb-measure-as-a-short-range-gibbs-state.md)
 - [Large deviations of the entropy production of the coded chain](large-deviations-of-the-coded-entropy-production.md)
 - [Pairing the coarse-grained weights under time reversal](pairing-the-coarse-grained-weights.md)
+- [Comparing the steady state with its coarse-grained approximants](comparing-the-steady-state-with-its-approximants.md)
 - [Gallavotti–Cohen fluctuation theorem for reversible Anosov systems](fluctuation-symmetry-for-reversible-anosov-systems.md)
 - [Lebowitz–Spohn fluctuation symmetry for Markov action functionals](lebowitz-spohn-markov-action-functional-symmetry.md)
