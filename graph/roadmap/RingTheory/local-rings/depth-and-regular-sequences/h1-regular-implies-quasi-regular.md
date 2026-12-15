@@ -1,6 +1,6 @@
 # An H1-regular sequence on a module is quasi-regular
 
-Let $R$ be a ring, $M$ an $R$-module, $r \geq 0$ an integer, and
+Let $R$ be a ring, $M$ an $R$-[module](../../../Algebra/modules/module.md), $r \geq 0$ an integer, and
 $f_1, \ldots, f_r \in R$. If $f_1, \ldots, f_r$ is $M$-$H_1$-regular, that is,
 the [Koszul complex](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
 with coefficients in $M$ satisfies
@@ -20,6 +20,7 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 
 ## Depends on
 
+- [Module over a semiring](../../../Algebra/modules/module.md)
 - [Family Complex](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
 
 ## Proof depends on
