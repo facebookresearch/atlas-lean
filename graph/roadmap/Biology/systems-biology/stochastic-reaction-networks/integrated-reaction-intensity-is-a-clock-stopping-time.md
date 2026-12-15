@@ -39,12 +39,12 @@ $$
 
 ## Proof depends on
 
-- The inverse-clock construction and its claimed $\mathcal F_u^k$-adaptedness in the source's stopping-time proof.
+None.
 
 ## Expansion
 
-- Specify an inverse-clock convention at plateaux caused by zero intensity, including when the total integrated intensity is finite or equals the chosen clock time.
-- Establish the claimed measurability of the inverse clock for the stated filtration.
+- Define the inverse clock $\tau_k^{-1}(u)$ (§3.1, proof of Lemma 3.1).
+- Prove that $\tau_k^{-1}(u)$ is $\mathcal F^k_u$-measurable (§3.1, proof of Lemma 3.1).
 
 ## Sources
 

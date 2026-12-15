@@ -52,5 +52,4 @@ $$
 
 ## Sources
 
-- Assumption (ii) in Section 2.1 prints the exponent in the specialization of $c_k^V$ with the opposite sign, contradicting its own order condition $c_k^V=\mathcal O(V^{1-\nu_k^s\cdot\mathbf 1})$.
-- D. F. Anderson, A. Ganguly and T. G. Kurtz, Error analysis of tau-leap simulation methods, Ann. Appl. Probab. 21 (2011), 2226–2262, Sections 2.1–2.2, equations (2.1), (2.5)–(2.7), and Section 3, equations (3.1)–(3.2). <https://doi.org/10.1214/10-AAP756>
+- D. F. Anderson, A. Ganguly and T. G. Kurtz, Error analysis of tau-leap simulation methods, Ann. Appl. Probab. 21 (2011), 2226–2262, Sections 2.1–2.2, equations (2.1), (2.5)–(2.7), and Section 3, equations (3.1)–(3.2); misprint: Assumption (ii) in Section 2.1 prints the exponent of $c_k^V$ with the opposite sign. <https://doi.org/10.1214/10-AAP756>

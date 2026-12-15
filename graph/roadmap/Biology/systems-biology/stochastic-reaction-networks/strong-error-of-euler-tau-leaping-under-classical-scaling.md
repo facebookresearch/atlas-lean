@@ -24,13 +24,12 @@ $$\sup_{t \le T} E\,|X^V(t) - Z^V(t)| \le C\, V^{-\beta} = C\, h_V$$
 
 - [Integrated reaction intensity is a clock stopping time](integrated-reaction-intensity-is-a-clock-stopping-time.md)
 - [Common-Poisson clock count-difference identity](common-poisson-clock-count-difference-identity.md)
-- The source's Euler within-step integrated increment estimate, using the frozen intensity $A_k^V(Z^V(\eta(s)))$.
 - [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 
-1. Prove the count-difference identity for the frozen intensities $A_k^V(Z^V(\eta(s)))$ of the Euler process.
-2. State and prove the Euler within-step integrated increment estimate.
+1. Prove that $E\left|Y_k\left(V\int_0^tA_k^V(X^V(s)) ds\right)-Y_k\left(V\int_0^tA_k^V(Z^V(\eta(s))) ds\right)\right|=V E\left|\int_0^t\bigl(A_k^V(X^V(s))-A_k^V(Z^V(\eta(s)))\bigr) ds\right|$ (§3.1, Lemma 3.1 as applied in the proof of Theorem 3.2).
+2. Prove that there is $C$ independent of $V$ with $\sup_{s\le T}E\left|Z^V(s)-Z^V(\eta(s))\right|\le C h_V$ (§3, proof of Theorem 3.2).
 3. Separate target: the limit of $V^\beta(X^V - Z^V)$, the exact first-order asymptotics of the error (Theorem 3.10), with its hypotheses.
 4. The weak-error expansion (Theorem 4.1), and the comparison with the midpoint method, as separate statements.
 

@@ -1,6 +1,13 @@
 # Common-Poisson clock count-difference identity
 
-Let $X_1$ and $X_2$ satisfy the random time-change equation in [Integrated reaction intensity is a clock stopping time](integrated-reaction-intensity-is-a-clock-stopping-time.md), using the same independent unit-rate Poisson processes $Y_1,\dots,Y_K$, with nonnegative intensity functions $\lambda_{k,1}$ and $\lambda_{k,2}$, respectively. For $k\in\lbrace1,\dots,K\rbrace$ and $t,s\ge0$, set
+Let $Y_1,\dots,Y_K$ be independent [unit-rate Poisson processes](../../../Probability/point-processes/poisson-processes/is-poisson-process.md) and let $\nu_1,\dots,\nu_K\in\mathbb Z^d$. For $i=1,2$, let $\lambda_{1,i},\dots,\lambda_{K,i}:\mathbb R^d\to[0,\infty)$ be intensity functions, and let $X_i$, with deterministic $X_i(0)$, satisfy
+
+$$
+X_i(t)=X_i(0)+\sum_{j=1}^K\nu_j
+Y_j\left(\int_0^t\lambda_{j,i}(X_i(r)) dr\right),\qquad t\ge0.
+$$
+
+For $k\in\lbrace1,\dots,K\rbrace$ and $t,s\ge0$, set
 
 $$
 \tau_{k,1}(t)=\int_0^t\lambda_{k,1}(X_1(r)) dr,\qquad
@@ -17,19 +24,17 @@ $$
 
 ## Depends on
 
-- [Integrated reaction intensity is a clock stopping time](integrated-reaction-intensity-is-a-clock-stopping-time.md)
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 - [Poisson clock construction of bounded lattice jump paths](../../../Probability/markov-chains/density-dependent-markov-chains/poisson-clock-construction-on-the-lattice.md)
 
 ## Proof depends on
 
 - [Integrated reaction intensity is a clock stopping time](integrated-reaction-intensity-is-a-clock-stopping-time.md)
-- Closure of stopping times under minimum and maximum, and monotonicity of a Poisson process, named in the source's justification.
-- The compensated time-changed Poisson martingale in the source's discussion following the identity, and the expectation justification at ordered clock stopping times.
 
 ## Expansion
 
-- Prove closure of stopping times under minimum and maximum and the monotonicity of a Poisson process.
-- Supply the compensated-clock expectation or optional-stopping step at the minimum and maximum of the integrated intensities, including integrability or localization for unbounded clock stopping times.
+- Prove that the minimum and the maximum of two stopping times are stopping times (used without proof in §3.1, proof of Lemma 3.1).
+- Prove that for stopping times $\sigma\le\rho$ of $(\mathcal F^k_u)_{u\ge0}$, $E[Y_k(\rho)-Y_k(\sigma)]=E[\rho-\sigma]$ (§3.1, at equation (3.6)).
 
 ## Sources
 
