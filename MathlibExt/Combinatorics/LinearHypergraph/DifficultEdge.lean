@@ -65,7 +65,7 @@ variable {V : Type*} [DecidableEq V]
 
 /-- **A maximal matching.** Every finite family $P$ of finite sets contains a subfamily $M$ of
 pairwise disjoint sets such that every nonempty $f \in P$ meets $\bigcup M$. -/
-theorem exists_maximal_pairwiseDisjoint (P : Finset (Finset V)) :
+private theorem exists_maximal_pairwiseDisjoint (P : Finset (Finset V)) :
     ∃ M ⊆ P, (M : Set (Finset V)).PairwiseDisjoint id ∧
       ∀ f ∈ P, f.Nonempty → ¬ Disjoint f (M.biUnion id) := by
   classical
@@ -90,7 +90,7 @@ variable [Fintype V] {H : Finset (Finset V)}
 
 /-- **Edges through a vertex of a linear hypergraph.** For a vertex $v$ of a linear hypergraph
 $H$ on $n$ vertices, $\sum_{f \in H,\, v \in f} (|f| - 1) \le n - 1$. -/
-theorem IsLinear.sum_card_sub_one_le (hH : IsLinear H) (v : V) :
+private theorem IsLinear.sum_card_sub_one_le (hH : IsLinear H) (v : V) :
     ∑ f ∈ H with v ∈ f, (#f - 1) ≤ Fintype.card V - 1 := by
   have h := hH.sum_card_sub_one_le_of_forall_mem (filter_subset (fun f => v ∈ f) H) (w := v)
     (fun g hg => (mem_filter.1 hg).2) (univ.erase v)
@@ -100,7 +100,8 @@ theorem IsLinear.sum_card_sub_one_le (hH : IsLinear H) (v : V) :
 /-- **Degree and large edges at a vertex.** Let $H$ be a linear hypergraph on $n$ vertices
 whose edges have at least two vertices, and $v$ a vertex. Then $d_H(v) + b \le n - 1$, where
 $b$ is the number of edges of $H$ through $v$ with more than two vertices. -/
-theorem IsLinear.degree_add_card_filter_le (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f) (v : V) :
+private theorem IsLinear.degree_add_card_filter_le (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f)
+    (v : V) :
     degree H v + #((H.filter fun f => v ∈ f).filter fun f => ¬ #f = 2) ≤
       Fintype.card V - 1 := by
   calc degree H v + #((H.filter fun f => v ∈ f).filter fun f => ¬ #f = 2)
@@ -114,7 +115,7 @@ theorem IsLinear.degree_add_card_filter_le (hH : IsLinear H) (h2 : ∀ f ∈ H, 
 
 /-- **Edges at a vertex of degree $n - 1$.** In a linear hypergraph on $n$ vertices whose edges
 have at least two vertices, every edge through a vertex of degree $n - 1$ has two vertices. -/
-theorem IsLinear.card_eq_two_of_degree_eq (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f) {v : V}
+private theorem IsLinear.card_eq_two_of_degree_eq (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f) {v : V}
     (hv : degree H v = Fintype.card V - 1) {f : Finset V} (hf : f ∈ H) (hvf : v ∈ f) :
     #f = 2 := by
   by_contra hne
@@ -125,7 +126,7 @@ theorem IsLinear.card_eq_two_of_degree_eq (hH : IsLinear H) (h2 : ∀ f ∈ H, 2
 
 /-- **Degree of a vertex of an edge.** In a linear hypergraph on $n$ vertices whose edges have
 at least two vertices, every vertex $v$ of an edge $e$ satisfies $d_H(v) + |e| \le n + 1$. -/
-theorem IsLinear.degree_add_card_le (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f) {e : Finset V}
+private theorem IsLinear.degree_add_card_le (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f) {e : Finset V}
     (he : e ∈ H) {v : V} (hv : v ∈ e) : degree H v + #e ≤ Fintype.card V + 1 := by
   have hN : e ∈ H.filter fun f => v ∈ f := mem_filter.2 ⟨he, hv⟩
   have h1 := hH.sum_card_sub_one_le v
@@ -145,7 +146,7 @@ theorem IsLinear.degree_add_card_le (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #
 /-- **Non-neighbours of a vertex.** Let $H$ be a linear hypergraph on $n$ vertices whose edges
 have at least two vertices, and $v$ a vertex. The number $a$ of vertices $y \ne v$ with
 $\{v, y\} \notin H$ satisfies $a + 2 d_H(v) \le 2 (n - 1)$. -/
-theorem IsLinear.card_filter_not_mem_add_two_mul_degree_le (hH : IsLinear H)
+private theorem IsLinear.card_filter_not_mem_add_two_mul_degree_le (hH : IsLinear H)
     (h2 : ∀ f ∈ H, 2 ≤ #f) (v : V) :
     #((univ.erase v).filter fun y => ({v, y} : Finset V) ∉ H) + 2 * degree H v ≤
       2 * (Fintype.card V - 1) := by
@@ -195,12 +196,22 @@ private theorem exists_matching_of_insert {V : Type*} [DecidableEq V] {H M : Fin
     rw [biUnion_insert, mem_sdiff, mem_union, not_or] at hx
     exact mem_sdiff.2 ⟨hx.1, hx.2.2⟩
 
-/-- **Lemma 7.12 for an edge with at least four vertices** (Kang–Kelly–Kühn–Methuku–Osthus).
-Let $H$ be a linear hypergraph on $n$ vertices whose edges have at least two vertices, and
-$e \in H$ with $|e| \ge 4$, assuming Theorem 4.5 (Vizing's theorem with at most two vertices of
-maximum degree). Then either there is a set $M \subseteq H$ of pairwise disjoint edges with
-$e \in M$, all other edges of $M$ having two vertices, that covers every vertex of degree
-$n - 1$ and all but at most five vertices of degree $n - 2$, or $H$ is $n$-edge-colourable. -/
+/-- **A huge edge, for an edge with at least four vertices** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma
+7.12). Let $V$ be a finite vertex set with $n = |V|$ and let $H$ be a linear hypergraph on $V$ (a
+set of subsets of $V$, any two distinct ones sharing at most one vertex) whose edges all have at
+least two vertices. Let $e \in H$ with $|e| \ge 4$. Then at least one of the following holds:
+
+* (7.12:a) there is a set $M \subseteq H$ of pairwise disjoint edges with $e \in M$, every other
+  edge of $M$ having exactly two vertices, such that $V(M) = \bigcup_{f \in M} f$ contains every
+  vertex of degree $n - 1$ in $H$ and all but at most five vertices of degree $n - 2$ in $H$;
+* (7.12:b) $\chi'(H) \le n$: there is a proper edge colouring of $H$ with colours in
+  $[n] = \{0, \dots, n - 1\}$, giving distinct colours to distinct intersecting edges.
+
+Theorem 4.5 of the paper, Vizing's theorem in the form used there, is assumed as a hypothesis: for
+every graph $G$ on a finite vertex set and every natural number $D$ with $\Delta(G) \le D$, $G$ has
+a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at most two vertices have
+degree exactly $D$, then $G$ has one with $D$ colours. The paper assumes instead that $e$ is huge
+and that $\{e\}$ is a difficult matching, for $n$ large; this version needs only $|e| \ge 4$. -/
 theorem exists_matching_or_edgeColorable (h45 : Thm45Statement) {V : Type} [Fintype V]
     [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f)
     {e : Finset V} (he : e ∈ H) (he4 : 4 ≤ #e) :
@@ -467,14 +478,27 @@ theorem exists_matching_or_edgeColorable (h45 : Thm45Statement) {V : Type} [Fint
           exact hc' f (mem_sdiff.2 ⟨hf, hfS⟩) g (mem_sdiff.2 ⟨hg, hgS⟩) hfg
             ⟨x, mem_inter.2 hx⟩ (Fin.castLE_injective _ h)
 
-/-- **Lemma 7.12 (a huge edge)** (Kang–Kelly–Kühn–Methuku–Osthus), assuming Theorem 4.5
-(`Thm45Statement`). For $0 < 1/n_0 \ll \beta \ll 1$ and $n \ge n_0$: let $H$ be a linear
-hypergraph on $n$ vertices whose edges have at least two vertices and $e \in H$ with
-$|e| \ge \beta n / 4$. Then there is a set $M \subseteq H$ of pairwise disjoint edges with
-$e \in M$, all other edges of $M$ having two vertices, covering every vertex of degree $n - 1$
-and all but at most five vertices of degree $n - 2$, or $H$ is $n$-edge-colourable. Here every
-$\beta > 0$ works, with $n_0 = \lceil 16 / \beta \rceil$; the paper's hypothesis that $\{e\}$
-is a difficult matching is not needed. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 7.12.** A difficult huge edge. For all sufficiently
+small $\beta > 0$ and all sufficiently large $n$ (depending on $\beta$), the following holds; this
+is the paper's hierarchy $0 < 1/n_0 \ll \beta \ll 1$. Let $V$ be a finite vertex set with $n = |V|$
+and let $H$ be a linear hypergraph on $V$ (a set of subsets of $V$, any two distinct ones sharing at
+most one vertex) whose edges all have at least two vertices, that is, with no singleton edge (and no
+empty edge). Let $e \in H$ be huge: $|e| \ge \beta n / 4$. Then at least one of the following holds:
+
+* (7.12:a) there is a set $M \subseteq H$ of pairwise disjoint edges with $e \in M$, every other
+  edge of $M$ having exactly two vertices, such that $V(M) = \bigcup_{f \in M} f$ contains every
+  vertex of degree $n - 1$ in $H$ and all but at most five vertices of degree $n - 2$ in $H$;
+* (7.12:b) $\chi'(H) \le n$: there is a proper edge colouring of $H$ with colours in
+  $[n] = \{0, \dots, n - 1\}$, giving distinct colours to distinct intersecting edges.
+
+Theorem 4.5 of the paper, Vizing's theorem in the form used there, is assumed as a hypothesis: for
+every graph $G$ on a finite vertex set and every natural number $D$ with $\Delta(G) \le D$, $G$ has
+a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at most two vertices have
+degree exactly $D$, then $G$ has one with $D$ colours. The paper also assumes that $\{e\}$ is a
+difficult matching; this hypothesis is dropped (a strengthening).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.12. -/
 theorem lemma_7_12 (h45 : Thm45Statement) : Lemma712Statement := by
   refine Filter.eventually_of_mem self_mem_nhdsWithin fun β hβ => ?_
   rw [Set.mem_Ioi] at hβ

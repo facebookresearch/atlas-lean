@@ -31,9 +31,7 @@ hypergraph $H_{\mathrm{final}}$.
 * `famV`: the family $\mathcal V$ of Step 2.
 * `realPart`: the edges of $H$ in a set of indices of $H_{\mathrm{reg}}$.
 
-## Main results
-
-* `exists_final`: Steps 3–9.
+The construction itself, `exists_final`, is in `Assembly/CoreSteps.lean`.
 -/
 
 @[expose] public section
@@ -44,8 +42,19 @@ open Finset
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- **The family $\mathcal V$ of Step 2.** $\{U, V(H)\} \cup \bigcup_i \{U \cup V(\varphi^{-1}(i)),
-U \setminus V(\varphi^{-1}(i))\}$. -/
+/-- **The family $\mathcal V$ of Step 2** (Kang–Kelly–Kühn–Methuku–Osthus, (11.2) in the proof
+of Theorem 1.1). Let $V$ be a finite set with $n = |V|$, let $H$ and $L$ be hypergraphs on $V$,
+let $\varphi$ assign to every subset of $V$ a colour in $[n] = \{0, \dots, n - 1\}$, and let
+$\varepsilon$ be a real number. With $G = H^{(2)}$ the graph formed by the edges of $H$ with
+exactly two vertices, $U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$, and
+$V(\varphi^{-1}(i)) = \bigcup \{e \in L : \varphi(e) = i\}$ the vertex set of the colour class
+of $i$ in $L$,
+
+$$\mathcal V = \{U, V\} \cup \{U \cup V(\varphi^{-1}(i)) : i \in [n]\} \cup
+\{U \setminus V(\varphi^{-1}(i)) : i \in [n]\}.$$
+
+In the paper $L = H_{\mathrm{med}} \cup H_{\mathrm{large}}$ and $\varphi$ is the colouring of
+Step 1. -/
 noncomputable def famV (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fintype.card V))
     (ε : ℝ) : Finset (Finset V) :=
   {nearFullVerts id H ε, univ} ∪
@@ -72,7 +81,7 @@ theorem sdiff_mem_famV (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fintyp
   simp only [famV, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   exact Or.inr ⟨i, rfl⟩
 
-/-- $|\mathcal V| \le 2n + 2$. -/
+-- $|\mathcal V| \le 2n + 2$.
 theorem card_famV_le (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fintype.card V))
     (ε : ℝ) : (famV H HL φ ε).card ≤ 2 * Fintype.card V + 2 := by
   unfold famV
@@ -86,7 +95,7 @@ theorem card_famV_le (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fintype.
   simp only [Finset.card_univ, Fintype.card_fin] at h2 h3
   omega
 
-/-- **Real edges.** The edges $e$ of $H$ with `inl e` in a set of indices of $H_{\mathrm{reg}}$. -/
+-- **Real edges.** The edges $e$ of $H$ with `inl e` in a set of indices of $H_{\mathrm{reg}}$.
 noncomputable def realPart (N : Finset (Finset V ⊕ (V × ℕ))) : Finset (Finset V) :=
   N.preimage Sum.inl Sum.inl_injective.injOn
 
@@ -96,7 +105,7 @@ omit [Fintype V] [DecidableEq V] in
   simp [realPart]
 
 omit [Fintype V] [DecidableEq V] in
-/-- The real edges of a matching of $H_{\mathrm{reg}}$ form a matching, covering a subset. -/
+-- The real edges of a matching of $H_{\mathrm{reg}}$ form a matching, covering a subset.
 theorem IsMatchingFam.realPart {N : Finset (Finset V ⊕ (V × ℕ))} (h : IsMatchingFam regEdge N) :
     IsMatchingFam id (realPart N) := by
   intro e he f hf hef
@@ -110,7 +119,7 @@ theorem covered_realPart_subset (N : Finset (Finset V ⊕ (V × ℕ))) :
   obtain ⟨f, hf, hvf⟩ := mem_covered.1 hv
   exact mem_covered.2 ⟨_, mem_realPart.1 hf, hvf⟩
 
-/-- **Absorbers after deleting a sparse set of edges** (Observation 7.3). -/
+-- **Absorbers after deleting a sparse set of edges** (Observation 7.3).
 theorem IsAbsorber.of_subset_degree_le {H 𝒱 R R' : Finset (Finset V)} {ρ γ ξ ε α : ℝ}
     (hρ : ρ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) (hξ : ξ ∈ Set.Ioo (0 : ℝ) 1)
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hH : IsLinear H) (h : IsAbsorber id H 𝒱 R ρ γ ξ ε)
@@ -119,7 +128,7 @@ theorem IsAbsorber.of_subset_degree_le {H 𝒱 R R' : Finset (Finset V)} {ρ γ 
   (obs_7_3 ρ hρ γ hγ ξ hξ ε hε V (Finset V) id H 𝒱 R hH h).2 α R' hR' hdeg
 
 omit [Fintype V] in
-/-- A colour class of a proper colouring is a matching. -/
+-- A colour class of a proper colouring is a matching.
 theorem IsProperEdgeColoring.isMatchingFam_colorClass {α : Type*} [DecidableEq α]
     {HL : Finset (Finset V)} {φ : Finset V → α} (hφ : IsProperEdgeColoring HL φ) (c : α) :
     IsMatchingFam id (colorClass HL φ c) := by
@@ -130,7 +139,7 @@ theorem IsProperEdgeColoring.isMatchingFam_colorClass {α : Type*} [DecidableEq 
   exact hφ e he.1 f hf.1 hef (Finset.nonempty_iff_ne_empty.2 hne) (he.2.trans hf.2.symm)
 
 omit [Fintype V] [DecidableEq V] in
-/-- Colour classes of distinct colours are disjoint. -/
+-- Colour classes of distinct colours are disjoint.
 theorem disjoint_colorClass {α : Type*} [DecidableEq α] {HL : Finset (Finset V)}
     {φ : Finset V → α} {c d : α} (hcd : c ≠ d) :
     Disjoint (colorClass HL φ c) (colorClass HL φ d) := by
@@ -139,7 +148,7 @@ theorem disjoint_colorClass {α : Type*} [DecidableEq α] {HL : Finset (Finset V
   exact hcd ((mem_colorClass.1 hc).2.symm.trans (mem_colorClass.1 hd).2)
 
 omit [Fintype V] in
-/-- The degree of a union of matchings is at most the number of matchings. -/
+-- The degree of a union of matchings is at most the number of matchings.
 theorem degree_biUnion_le_card {α : Type*} (I : Finset α)
     (M : α → Finset (Finset V)) (hm : ∀ c ∈ I, IsMatchingFam id (M c)) (v : V) :
     degree (I.biUnion M) v ≤ I.card := by

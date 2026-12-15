@@ -55,7 +55,7 @@ private theorem exists_eq_pair_of_card_eq_two {e : Finset W} {u : W} (he : e.car
 /-- **Left degrees of a bipartite graph.** If every edge of $G$ is $\{a, b\}$ with $a \in A$,
 $b \in B$, where $A, B$ are disjoint, then every $a \in A$ has
 $d_G(a) \le |\{b \in B : \{a, b\} \in G\}|$. -/
-theorem degree_le_card_filter_left (G : Finset (Finset W)) (A B : Finset W)
+private theorem degree_le_card_filter_left (G : Finset (Finset W)) (A B : Finset W)
     (hAB : Disjoint A B) (hG : ∀ e ∈ G, ∃ a ∈ A, ∃ b ∈ B, e = {a, b}) {a : W} (ha : a ∈ A) :
     degree G a ≤ (B.filter fun b => ({a, b} : Finset W) ∈ G).card := by
   unfold degree
@@ -73,7 +73,7 @@ theorem degree_le_card_filter_left (G : Finset (Finset W)) (A B : Finset W)
 /-- **Right degrees of a bipartite graph.** If every edge of $G$ is $\{a, b\}$ with $a \in A$,
 $b \in B$, where $A, B$ are disjoint, then every $b \in B$ has
 $d_G(b) \le |\{a \in A : \{a, b\} \in G\}|$. -/
-theorem degree_le_card_filter_right (G : Finset (Finset W)) (A B : Finset W)
+private theorem degree_le_card_filter_right (G : Finset (Finset W)) (A B : Finset W)
     (hAB : Disjoint A B) (hG : ∀ e ∈ G, ∃ a ∈ A, ∃ b ∈ B, e = {a, b}) {b : W} (hb : b ∈ B) :
     degree G b ≤ (A.filter fun a => ({a, b} : Finset W) ∈ G).card := by
   unfold degree
@@ -90,7 +90,7 @@ theorem degree_le_card_filter_right (G : Finset (Finset W)) (A B : Finset W)
 
 /-- **A matching from an injection.** If $A, B$ are disjoint and $f : A \to B$ is injective
 with $\{a, f(a)\} \in G$ for every $a \in A$, then $G$ has a matching covering $A$. -/
-theorem exists_matching_of_injective (A B : Finset W) (G : Finset (Finset W))
+private theorem exists_matching_of_injective (A B : Finset W) (G : Finset (Finset W))
     (hAB : Disjoint A B) (f : A → W) (hf : Function.Injective f)
     (hfB : ∀ a, f a ∈ B ∧ ({a.1, f a} : Finset W) ∈ G) :
     ∃ M ⊆ G, (M : Set (Finset W)).PairwiseDisjoint id ∧ A ⊆ M.biUnion id := by
@@ -117,7 +117,12 @@ theorem exists_matching_of_injective (A B : Finset W) (G : Finset (Finset W))
 
 end Bipartite
 
-/-- **Observation 9.1** (Kang–Kelly–Kühn–Methuku–Osthus): `Obs91Statement` holds. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Observation 9.1.** Let $A, B$ be disjoint subsets of a finite
+set and let $G$ be a bipartite graph with parts $A$ and $B$ (every edge is $\{a, b\}$ with $a \in
+A$, $b \in B$). Let $\delta_A, \delta_B \in \mathbb N$ with $d_G(a) \ge \delta_A$ for every $a \in
+A$ and $d_G(b) \ge \delta_B$ for every $b \in B$. If $|A| \le |B|$ and $\delta_A + \delta_B \ge
+|A|$, then $G$ has a matching (a set of pairwise disjoint edges) covering $A$. The paper takes
+$\delta_A$ and $\delta_B$ to be the minimum degrees of the vertices in $A$ and in $B$. -/
 theorem obs_9_1 : Obs91Statement := by
   intro W _ _ A B G hAB hG dA dB hA hB hcard hd
   obtain ⟨f, hf, hfB⟩ := Matching.exists_injective_of_le_add_minDegree
@@ -126,8 +131,15 @@ theorem obs_9_1 : Obs91Statement := by
     (fun b hb => (hB b hb).trans (degree_le_card_filter_right G A B hAB hG hb)) hcard hd
   exact exists_matching_of_injective A B G hAB f hf hfB
 
-/-- **Observation 7.8** (Kang–Kelly–Kühn–Methuku–Osthus): `Obs78Statement` holds, for every
-$0 < \xi < \rho$. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Observation 7.8.** Let $\rho \in (0, 1]$. There is $\xi_0 > 0$
+such that for every $\xi \in (0, \xi_0)$ the following holds. Let $A, B$ be disjoint subsets of a
+finite set and let $G$ be a bipartite graph with parts $A$ and $B$ (every edge is $\{a, b\}$ with $a
+\in A$, $b \in B$) that is upper $(\rho, \xi)$-regular on $A \cup B$: $e_G(S, T) \le (\rho +
+\xi)|S||T|$ for all disjoint $S, T \subseteq A \cup B$ with $|S|, |T| \ge \xi |A \cup B|$, where
+$e_G(S, T)$ is the number of pairs $(x, y) \in S \times T$ with $\{x, y\} \in G$. If $|A \cup B| \le
+\rho |A| / \xi$ and every $v \in A$ has $d_G(v) \ge 2 \rho |A|$, then $G$ has a matching (a set of
+pairwise disjoint edges) covering $A$. (The paper's hierarchy is $0 < \xi \ll \rho \le 1$.) The
+proof shows that every $\xi \in (0, \rho)$ works. -/
 theorem obs_7_8 : Obs78Statement := by
   intro ρ hρ
   filter_upwards [eventually_mem_nhdsWithin,
@@ -157,8 +169,15 @@ theorem obs_7_8 : Obs78Statement := by
     (fun a b => ({a, b} : Finset W) ∈ G) A B ρ ξ hξ.le hξρ hsz hdg hrg
   exact exists_matching_of_injective A B G hAB f hf hfB
 
-/-- **Observation 7.9** (Kang–Kelly–Kühn–Methuku–Osthus): `Obs79Statement` holds, for every
-$0 < \xi < \rho/12$ and $m \ge 64/\rho^2$. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Observation 7.9.** Let $\rho \in (0, 1]$. There is $\xi_0 > 0$
+such that for every $\xi \in (0, \xi_0)$ there is $m_0$ such that for every even $m \ge m_0$ the
+following holds. Let $X$ be a set of $m$ elements of a finite set and let $G$ be a graph on $X$ (a
+set of two-element subsets of $X$) that is upper $(\rho, \xi)$-regular on $X$: $e_G(S, T) \le
+(\rho + \xi)|S||T|$ for all disjoint $S, T \subseteq X$ with $|S|, |T| \ge \xi m$, where $e_G(S, T)$
+is the number of pairs $(x, y) \in S \times T$ with $\{x, y\} \in G$. If every $v \in X$ has $d_G(v)
+\ge 3 \rho m / 4$, then $G$ has a perfect matching: a set of pairwise disjoint edges covering $X$.
+(The paper's hierarchy is $0 < 1/m \ll \xi \ll \rho \le 1$.) The proof shows that every $\xi \in (0,
+\rho/12)$ and every even $m \ge 64/\rho^2$ work. -/
 theorem obs_7_9 : Obs79Statement := by
   intro ρ hρ
   have hρ0 : 0 < ρ := hρ.1
@@ -257,9 +276,16 @@ theorem obs_7_9 : Obs79Statement := by
   · intro v hv
     exact mem_biUnion.2 ⟨_, mem_image.2 ⟨⟨v, hv⟩, mem_univ _, rfl⟩, mem_insert_self _ _⟩
 
-/-- **Lemma 9.2 for a nonempty colour type** (Kang–Kelly–Kühn–Methuku–Osthus). This is
-`Lemma92Statement` for colour types $\kappa$ with at least one element; the colouring is a total
-map `Finset V → κ`, so some colour must exist. -/
+/-- **Edge colourings avoiding forbidden colours** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 9.2). Let
+$\delta \in (0, 1)$, let $G$ be a graph on a finite vertex set $V$ (a set of two-element subsets of
+$V$) with $n = |V|$, let $C$ be a finite set of colours, taken from a nonempty set, with $|C| \ge 7
+\delta n$, and for every vertex $w$ let $C_w \subseteq C$, such that (i) $d_G(w) \le |C| - |C_w|$
+for every vertex $w$; (ii) some $U \subseteq V$ with $|U| \le \delta n$ meets every edge of $G$;
+(iii) $|C_w| \le \delta n$ for every vertex $w$; and (iv) every $c \in C$ lies in $C_w$ for at most
+$\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ (distinct edges sharing a
+vertex get distinct colours) with $\varphi(e) \in C$ for every edge $e$ and $\varphi(uv) \notin C_u
+\cup C_v$ for every edge $uv$. The colours are taken from a nonempty set because a colouring here
+assigns a colour to every subset of $V$. -/
 theorem lemma_9_2_of_nonempty (δ : ℝ) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (V : Type) [Fintype V]
     [DecidableEq V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2) (κ : Type)
     [DecidableEq κ] [Nonempty κ] (C : Finset κ) (hC : 7 * δ * Fintype.card V ≤ (C.card : ℝ))
@@ -277,7 +303,16 @@ theorem lemma_9_2_of_nonempty (δ : ℝ) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (V :
     rw [this, card_empty, Nat.cast_zero]
     exact mul_nonneg hδ.1.le (Nat.cast_nonneg _)
 
-/-- **Lemma 9.2** (Kang–Kelly–Kühn–Methuku–Osthus): `Lemma92Statement` holds. -/
+/-- **Edge colourings avoiding forbidden colours** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 9.2). Let
+$\delta \in (0, 1)$, let $G$ be a graph on a finite vertex set $V$ (a set of two-element subsets of
+$V$) with $n = |V|$, let $C$ be a finite set of colours, taken from a nonempty set, with $|C| \ge 7
+\delta n$, and for every vertex $w$ let $C_w \subseteq C$, such that (i) $d_G(w) \le |C| - |C_w|$
+for every vertex $w$; (ii) some $U \subseteq V$ with $|U| \le \delta n$ meets every edge of $G$;
+(iii) $|C_w| \le \delta n$ for every vertex $w$; and (iv) every $c \in C$ lies in $C_w$ for at most
+$\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ (distinct edges sharing a
+vertex get distinct colours) with $\varphi(e) \in C$ for every edge $e$ and $\varphi(uv) \notin C_u
+\cup C_v$ for every edge $uv$. The colours are taken from a nonempty set because a colouring here
+assigns a colour to every subset of $V$. -/
 theorem lemma_9_2 : Lemma92Statement :=
   fun δ hδ V _ _ G hG κ _ _ C hC Cw hCw h1 hU h3 h4 =>
     lemma_9_2_of_nonempty δ hδ V G hG κ C hC Cw hCw h1 hU h3 h4

@@ -48,8 +48,8 @@ variable {V : Type*} [DecidableEq V] {κ : Type*} [DecidableEq κ] {ι : Type*}
 
 /-! ### Degrees after removing matchings -/
 
-/-- **A matching at a vertex.** A matching has exactly one edge at each vertex it covers and
-none at the others. -/
+-- **A matching at a vertex.** A matching has exactly one edge at each vertex it covers and
+-- none at the others.
 theorem IsMatchingFam.degree_eq {M : Finset (Finset V)} (hM : IsMatchingFam id M) (w : V) :
     degree M w = if w ∈ covered id M then 1 else 0 := by
   split_ifs with h
@@ -60,9 +60,9 @@ theorem IsMatchingFam.degree_eq {M : Finset (Finset V)} (hM : IsMatchingFam id M
     exact mem_covered.2 ⟨e, he, hw⟩
 
 omit [DecidableEq κ] in
-/-- **Degrees after removing edge-disjoint matchings.** If $M_c \subseteq H$, $c \in I$, are
-pairwise edge-disjoint matchings, then
-$d_{H \setminus \bigcup_{c \in I} M_c}(w) + |\{c \in I : w \in V(M_c)\}| = d_H(w)$. -/
+-- **Degrees after removing edge-disjoint matchings.** If $M_c \subseteq H$, $c \in I$, are
+-- pairwise edge-disjoint matchings, then
+-- $d_{H \setminus \bigcup_{c \in I} M_c}(w) + |\{c \in I : w \in V(M_c)\}| = d_H(w)$.
 theorem degree_sdiff_biUnion_add_card {H : Finset (Finset V)} (I : Finset κ)
     (M : κ → Finset (Finset V)) (hsub : ∀ c ∈ I, M c ⊆ H) (hm : ∀ c ∈ I, IsMatchingFam id (M c))
     (hd : ∀ c ∈ I, ∀ d ∈ I, c ≠ d → Disjoint (M c) (M d)) (w : V) :
@@ -84,11 +84,11 @@ theorem degree_sdiff_biUnion_add_card {H : Finset (Finset V)} (I : Finset κ)
 
 /-! ### Colouring from matchings -/
 
-/-- **Colouring from matchings and a colouring of the rest.** Let $H$ be a hypergraph on $n$
-vertices, $I$ a set of colours and $M_c \subseteq H$, $c \in I$, matchings. If $\chi$ is a
-proper colouring of $H \setminus \bigcup_{c \in I} M_c$ with colours outside $I$, then $H$ has
-a proper edge colouring with $n$ colours: colour the edges of $M_c$ by $c$ and the rest by
-$\chi$. -/
+-- **Colouring from matchings and a colouring of the rest.** Let $H$ be a hypergraph on $n$
+-- vertices, $I$ a set of colours and $M_c \subseteq H$, $c \in I$, matchings. If $\chi$ is a
+-- proper colouring of $H \setminus \bigcup_{c \in I} M_c$ with colours outside $I$, then $H$ has
+-- a proper edge colouring with $n$ colours: colour the edges of $M_c$ by $c$ and the rest by
+-- $\chi$.
 theorem edgeColorable_of_colourMatchings [Fintype V] (H : Finset (Finset V))
     (I : Finset (Fin (Fintype.card V))) (M : Fin (Fintype.card V) → Finset (Finset V))
     (hm : ∀ c ∈ I, IsMatchingFam id (M c)) (χ : Finset V → Fin (Fintype.card V))
@@ -130,9 +130,9 @@ theorem edgeColorable_of_colourMatchings [Fintype V] (H : Finset (Finset V))
 
 /-! ### Moving families between index types -/
 
-/-- **A family moved to a set of colours.** For an equivalence $e : I \simeq \iota'$ and a family
-$(N_j)_{j \in \iota'}$, the family $c \mapsto N_{e(c)}$ for $c \in I$, and $\emptyset$ for
-$c \notin I$. -/
+-- **A family moved to a set of colours.** For an equivalence $e : I \simeq \iota'$ and a family
+-- $(N_j)_{j \in \iota'}$, the family $c \mapsto N_{e(c)}$ for $c \in I$, and $\emptyset$ for
+-- $c \notin I$.
 def pullFam {ι' β : Type*} (I : Finset κ) (e : ↥I ≃ ι') (N : ι' → Finset β) (c : κ) :
     Finset β :=
   if h : c ∈ I then N (e ⟨c, h⟩) else ∅
@@ -142,18 +142,18 @@ theorem pullFam_of_mem {ι' β : Type*} {I : Finset κ} (e : ↥I ≃ ι') (N : 
   simp only [pullFam, dite_eq_left h]
 
 /-- Moving a family to $I$ and back recovers it on $I$. -/
-theorem pullFam_symm {ι' β : Type*} {I : Finset κ} (e : ↥I ≃ ι') (M : κ → Finset β) {c : κ}
+private theorem pullFam_symm {ι' β : Type*} {I : Finset κ} (e : ↥I ≃ ι') (M : κ → Finset β) {c : κ}
     (h : c ∈ I) : pullFam I e (fun j => M (e.symm j).1) c = M c := by
   rw [pullFam_of_mem e _ h, Equiv.symm_apply_apply]
 
-/-- **Perfect coverage on a set of colours.** Every $M_c$, $c \in I$, covers $U$. -/
+-- **Perfect coverage on a set of colours.** Every $M_c$, $c \in I$, covers $U$.
 def PerfectCoverageOn (E : ι → Finset V) (I : Finset κ) (M : κ → Finset ι) (U : Finset V) :
     Prop :=
   ∀ c ∈ I, U ⊆ covered E (M c)
 
-/-- **Nearly-perfect coverage on a set of colours, with defects in $S$.** Every $u \in U$ is
-missed by at most one $M_c$, $c \in I$, and every $M_c$, $c \in I$, misses at most one vertex
-of $U$, which lies in $S$. -/
+-- **Nearly-perfect coverage on a set of colours, with defects in $S$.** Every $u \in U$ is
+-- missed by at most one $M_c$, $c \in I$, and every $M_c$, $c \in I$, misses at most one vertex
+-- of $U$, which lies in $S$.
 def NearlyPerfectCoverageOn (E : ι → Finset V) (I : Finset κ) (M : κ → Finset ι)
     (U S : Finset V) : Prop :=
   (∀ u ∈ U, (I.filter fun c => u ∉ covered E (M c)).card ≤ 1) ∧
@@ -170,14 +170,14 @@ theorem PerfectCoverageOn.nearlyPerfectCoverageOn {E : ι → Finset V} {I : Fin
   · rw [Finset.sdiff_eq_empty_iff_subset.2 (h c hc)]
     exact ⟨by simp, Finset.empty_subset _⟩
 
-/-- Perfect coverage moves along an equivalence. -/
+-- Perfect coverage moves along an equivalence.
 theorem PerfectCoverage.pullFam {ι' : Type*} {E : ι → Finset V} {I : Finset κ} (e : ↥I ≃ ι')
     {N : ι' → Finset ι} {U : Finset V} (h : PerfectCoverage E N U) :
     PerfectCoverageOn E I (pullFam I e N) U := fun c hc => by
   rw [pullFam_of_mem e N hc]
   exact h _
 
-/-- Nearly-perfect coverage moves along an equivalence. -/
+-- Nearly-perfect coverage moves along an equivalence.
 theorem NearlyPerfectCoverage.pullFam {ι' : Type*} [Fintype ι'] {E : ι → Finset V}
     {I : Finset κ} (e : ↥I ≃ ι') {N : ι' → Finset ι} {U S : Finset V}
     (h : NearlyPerfectCoverage E N U S) : NearlyPerfectCoverageOn E I (pullFam I e N) U S := by

@@ -34,46 +34,52 @@ namespace MathlibExt.Combinatorics.LinearHypergraph
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Linear hypergraph.** A finite hypergraph $H$ is linear when any two distinct edges
-$e, f \in H$ satisfy $|e \cap f| \le 1$. -/
+/-- **Linear hypergraph.** Let $V$ be a type and $H$ a finite hypergraph on $V$: a finite set of
+finite subsets of $V$, its edges. Then $H$ is *linear* if any two distinct edges $e, f \in H$
+satisfy $|e \cap f| \le 1$. Edges of every size are allowed, including the empty edge and one-vertex
+edges. -/
 def IsLinear (H : Finset (Finset V)) : Prop :=
   ∀ e ∈ H, ∀ f ∈ H, e ≠ f → (e ∩ f).card ≤ 1
 
-/-- **Proper edge colouring.** A map $c$ from vertex sets to colours is a proper edge colouring
-of the finite hypergraph $H$ when $c(e) \ne c(f)$ for all distinct edges $e, f \in H$ with
-$e \cap f \ne \emptyset$. -/
+/-- **Proper edge colouring.** Let $H$ be a finite hypergraph on a type $V$ and let $c$ map every
+finite subset of $V$ to a colour. Then $c$ is a *proper edge colouring* of $H$ if $c(e) \ne c(f)$
+for all distinct edges $e, f \in H$ with $e \cap f \ne \emptyset$. Only the values of $c$ on the
+edges of $H$ matter. -/
 def IsProperEdgeColoring {α : Type*} (H : Finset (Finset V)) (c : Finset V → α) : Prop :=
   ∀ e ∈ H, ∀ f ∈ H, e ≠ f → (e ∩ f).Nonempty → c e ≠ c f
 
-/-- **Edge colourability.** A finite hypergraph $H$ is $k$-edge-colourable when it has a proper
-edge colouring $c$ with $c(e) \in \{0, \dots, k-1\}$ for every edge $e$. -/
+/-- **Edge colourability.** Let $H$ be a finite hypergraph on a type $V$ and $k \in \mathbb{N}$.
+Then $H$ is *$k$-edge-colourable* if some map $c$ from the finite subsets of $V$ to
+$[k] = \{0, \dots, k-1\}$ is a proper edge colouring of $H$. For $k \ge 1$ this says
+$\chi'(H) \le k$. For $k = 0$ it never holds, not even for the empty hypergraph, because the
+colouring must be defined on every finite subset of $V$ and $[0]$ is empty. -/
 def EdgeColorable (H : Finset (Finset V)) (k : ℕ) : Prop :=
   ∃ c : Finset V → Fin k, IsProperEdgeColoring H c
 
-/-- **Degree in a hypergraph.** The degree $d_H(v)$ of a vertex $v$ in a finite hypergraph $H$
-is the number of edges of $H$ that contain $v$. -/
+/-- **Degree in a hypergraph.** Let $H$ be a finite hypergraph on a type $V$ and $v \in V$. The
+degree $d_H(v)$ is the number of edges of $H$ that contain $v$. -/
 def degree (H : Finset (Finset V)) (v : V) : ℕ :=
   (H.filter fun e => v ∈ e).card
 
-/-- A subhypergraph of a linear hypergraph is linear. -/
+-- A subhypergraph of a linear hypergraph is linear.
 theorem IsLinear.mono {H H' : Finset (Finset V)} (h : IsLinear H) (hsub : H' ⊆ H) :
     IsLinear H' :=
   fun e he f hf hne => h e (hsub he) f (hsub hf) hne
 
-/-- A proper edge colouring of a hypergraph is a proper edge colouring of each of its
-subhypergraphs. -/
+-- A proper edge colouring of a hypergraph is a proper edge colouring of each of its
+-- subhypergraphs.
 theorem IsProperEdgeColoring.mono {α : Type*} {H H' : Finset (Finset V)} {c : Finset V → α}
     (h : IsProperEdgeColoring H c) (hsub : H' ⊆ H) : IsProperEdgeColoring H' c :=
   fun e he f hf hne hint => h e (hsub he) f (hsub hf) hne hint
 
-/-- A $k$-edge-colourable hypergraph is $m$-edge-colourable for every $m \ge k$. -/
+-- A $k$-edge-colourable hypergraph is $m$-edge-colourable for every $m \ge k$.
 theorem EdgeColorable.of_le {H : Finset (Finset V)} {k m : ℕ} (h : EdgeColorable H k)
     (hkm : k ≤ m) : EdgeColorable H m := by
   obtain ⟨c, hc⟩ := h
   refine ⟨fun e => Fin.castLE hkm (c e), fun e he f hf hne hint heq => ?_⟩
   exact hc e he f hf hne hint (Fin.castLE_injective hkm heq)
 
-/-- Edge colourability passes to subhypergraphs. -/
+-- Edge colourability passes to subhypergraphs.
 theorem EdgeColorable.mono {H H' : Finset (Finset V)} {k : ℕ} (h : EdgeColorable H k)
     (hsub : H' ⊆ H) : EdgeColorable H' k := by
   obtain ⟨c, hc⟩ := h

@@ -42,7 +42,7 @@ open Filter Finset Topology
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 /-- A vertex of degree $n - 1$ in a graph $G$ is adjacent to every other vertex. -/
-theorem pair_mem_of_degree_eq {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {s : V}
+private theorem pair_mem_of_degree_eq {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {s : V}
     (hs : degree G s = Fintype.card V - 1) {u : V} (hu : u ≠ s) : ({s, u} : Finset V) ∈ G := by
   have hsub : nbr G s ⊆ univ.erase s := fun x hx =>
     mem_erase.2 ⟨fun h => notMem_nbr_self hG s (h ▸ hx), mem_univ _⟩
@@ -53,12 +53,34 @@ theorem pair_mem_of_degree_eq {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card 
   rw [pair_comm]
   exact mem_nbr.1 this
 
-/-- **Construction of a regularising reservoir (proof of Lemma 10.4).** Let $H$ be a
-$(\rho, \varepsilon)$-full hypergraph on $n$ vertices with $V(H) \in \mathcal V$, let
-$R_{\mathrm{abs}}$ be a $(\rho/2, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$, and assume
-$0 < \rho \le 1/45$, $0 < \varepsilon \le \rho^2/240$, $\xi \le \rho$, $\varepsilon n \ge 1$,
-$\xi n \ge 2$ and $\rho n \ge 8$. Then there is a
-$(\rho, \xi, \varepsilon, R_{\mathrm{abs}}, \mathcal V)$-regularising reservoir. -/
+/-- **A regularising reservoir, with explicit constants** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma
+10.4). Let $\rho, \varepsilon, \xi$ be real numbers with $0 < \rho \le 1/45$,
+$0 < \varepsilon \le \rho^2/240$ and $\xi \le \rho$. Let $V$ be a finite vertex set with $n = |V|$
+such that $\varepsilon n \ge 1$, $\xi n \ge 2$ and $\rho n \ge 8$, let $H$ be a hypergraph on $V$ (a
+set of subsets of $V$, not necessarily linear) and let $\mathcal V$ be a family of subsets of $V$
+with $V \in \mathcal V$. Let $G = H^{(2)}$ be the set of edges of $H$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Assume
+that $H$ is $(\rho, \varepsilon)$-full and let $R_{\mathrm{abs}}$ be a
+$(\rho/2, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$. Then there is a $(\rho, \xi,
+\varepsilon, R_{\mathrm{abs}}, \mathcal V)$-regularising reservoir $R_{\mathrm{reg}}$; in particular
+$R_{\mathrm{reg}} \subseteq G \setminus R_{\mathrm{abs}}$.
+
+$H$ is $(\rho, \varepsilon)$-full (Definition 2.2) when at least $(1 - 10\varepsilon) n$ vertices
+$u$ have $d_G(u) \ge (1 - \varepsilon) n$ and at least $(\rho - 15\varepsilon) n$ vertices $v$ have
+$d_G(v) = n - 1$. Given a $(\rho/2, \xi, \xi, \varepsilon)$-absorber $R_{\mathrm{abs}}$ for
+$\mathcal V$, a set $R_{\mathrm{reg}}$ is a $(\rho, \xi, \varepsilon, R_{\mathrm{abs}}, \mathcal
+V)$-regularising reservoir (Definition 10.1) when $R_{\mathrm{reg}} \subseteq G \setminus
+R_{\mathrm{abs}}$ and $R_{\mathrm{res}} = R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ satisfies (R1)
+$\bigl|d_{R_{\mathrm{res}}}(v) - \rho\, d_G(v)\bigr| \le \xi n$ for every $v \in U$ and (R2)
+$\max(\rho\, d_G(w), (\rho - 20\varepsilon) n) \le d_{R_{\mathrm{res}}}(w) \le \rho (1 -
+\varepsilon) n + \xi n$ for every vertex $w \notin U$. A $(\rho, \gamma, \xi, \varepsilon)$-absorber
+for a family $\mathcal V$ of subsets of $V$ (Definition 7.2) is a set $R \subseteq G'$ that is
+$(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and upper $(\rho, \xi, G')$-regular
+(Definition 7.1).
+
+The paper states the lemma for a hierarchy of constants, a linear hypergraph and
+$|\mathcal V| \le n^{\log n}$; this version fixes explicit constants and needs neither linearity nor
+the bound on $|\mathcal V|$. -/
 theorem exists_regularisingReservoir_of_bounds {H 𝒱 Rabs : Finset (Finset V)} {ρ ε ξ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1 / 45) (hε0 : 0 < ε) (hερ : ε ≤ ρ ^ 2 / 240)
     (hξρ : ξ ≤ ρ) (hεn : 1 ≤ ε * Fintype.card V) (hξn : 2 ≤ ξ * Fintype.card V)
@@ -347,14 +369,36 @@ theorem exists_regularisingReservoir_of_bounds {H 𝒱 Rabs : Finset (Finset V)}
         have hk' : (k0 : ℝ) ≤ degree Rabs w := by exact_mod_cast hk
         refine ⟨max_le (by linarith) (by linarith), by linarith⟩
 
-/-- **Lemma 10.4 (the existence of a regularising reservoir;
-Kang–Kelly–Kühn–Methuku–Osthus).** For constants
-$0 < 1/n_0 \ll \xi \ll \varepsilon \ll \rho \ll 1$ and $n \ge n_0$: if $H$ is a
-$(\rho, \varepsilon)$-full linear hypergraph on $n$ vertices and $\mathcal V$ is a collection of
-vertex sets with $|\mathcal V| \le n^{\log n}$ and $V(H) \in \mathcal V$, then every
-$(\rho/2, \xi, \xi, \varepsilon)$-absorber $R_{\mathrm{abs}}$ for $\mathcal V$ has a
-$(\rho, \xi, \varepsilon, R_{\mathrm{abs}}, \mathcal V)$-regularising reservoir
-$R_{\mathrm{reg}} \subseteq E(G) \setminus R_{\mathrm{abs}}$. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 10.4.** The existence of a regularising reservoir. For
+all sufficiently small $\rho > 0$, then all sufficiently small $\varepsilon > 0$ (depending on
+$\rho$), then all sufficiently small $\xi > 0$ (depending on $\rho, \varepsilon$), and all
+sufficiently large $n$ (depending on all three), the following holds; this is the paper's hierarchy
+$0 < 1/n_0 \ll \xi \ll \varepsilon \ll \rho \ll 1$. Let $V$ be a finite vertex set with $n = |V|$,
+let $H$ be a linear hypergraph on $V$ (a set of subsets of $V$, any two distinct ones sharing at
+most one vertex) and let $\mathcal V$ be a family of subsets of $V$ with
+$|\mathcal V| \le n^{\log n}$ ($\log$ the natural logarithm) and $V \in \mathcal V$. Let
+$G = H^{(2)}$ be the set of edges of $H$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Assume
+that $H$ is $(\rho, \varepsilon)$-full and let $R_{\mathrm{abs}}$ be a
+$(\rho/2, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$. Then there is a $(\rho, \xi,
+\varepsilon, R_{\mathrm{abs}}, \mathcal V)$-regularising reservoir $R_{\mathrm{reg}}$; in particular
+$R_{\mathrm{reg}} \subseteq G \setminus R_{\mathrm{abs}}$.
+
+$H$ is $(\rho, \varepsilon)$-full (Definition 2.2) when at least $(1 - 10\varepsilon) n$ vertices
+$u$ have $d_G(u) \ge (1 - \varepsilon) n$ and at least $(\rho - 15\varepsilon) n$ vertices $v$ have
+$d_G(v) = n - 1$. Given a $(\rho/2, \xi, \xi, \varepsilon)$-absorber $R_{\mathrm{abs}}$ for
+$\mathcal V$, a set $R_{\mathrm{reg}}$ is a $(\rho, \xi, \varepsilon, R_{\mathrm{abs}}, \mathcal
+V)$-regularising reservoir (Definition 10.1) when $R_{\mathrm{reg}} \subseteq G \setminus
+R_{\mathrm{abs}}$ and $R_{\mathrm{res}} = R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ satisfies (R1)
+$\bigl|d_{R_{\mathrm{res}}}(v) - \rho\, d_G(v)\bigr| \le \xi n$ for every $v \in U$ and (R2)
+$\max(\rho\, d_G(w), (\rho - 20\varepsilon) n) \le d_{R_{\mathrm{res}}}(w) \le \rho (1 -
+\varepsilon) n + \xi n$ for every vertex $w \notin U$. A $(\rho, \gamma, \xi, \varepsilon)$-absorber
+for a family $\mathcal V$ of subsets of $V$ (Definition 7.2) is a set $R \subseteq G'$ that is
+$(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and upper $(\rho, \xi, G')$-regular
+(Definition 7.1).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 10.4. -/
 theorem lemma_10_4 : Lemma104Statement := by
   filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 45 by norm_num)] with ρ hρ
   obtain ⟨hρ0, hρ1⟩ := hρ

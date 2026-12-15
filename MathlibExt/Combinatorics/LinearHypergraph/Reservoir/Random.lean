@@ -134,18 +134,31 @@ private theorem eventually_union_bound_lt_one {ξ : ℝ} (hξ0 : 0 < ξ) :
       _ ≤ 2 * exp (-2) := by gcongr
   linarith
 
-/-- **A pseudorandom reservoir and an absorber exist.** Let $\xi > 0$ and $\rho \in [0, 1]$.
-For every sufficiently large $n$, every $\varepsilon$, every hypergraph $H$ on $n$ vertices and
-every collection $\mathcal V$ of vertex sets with $|\mathcal V| \le n^{\log n}$, there is
-$R_{\mathrm{rnd}} \subseteq E(G)$ such that $R_{\mathrm{rnd}} \cap E(G')$ is a
-$(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$ and lower $(\rho, \xi, G')$-regular, and
-$R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir.
+/-- **A pseudorandom reservoir and an absorber exist, for every hypergraph**
+(Kang–Kelly–Kühn–Methuku–Osthus, Proposition 10.3). Let $\xi > 0$ and $0 \le \rho \le 1$ be real
+numbers. For every sufficiently large $n$ (depending on $\xi$ and $\rho$ only), every real
+$\varepsilon$, every finite vertex set $V$ with $|V| = n$, every hypergraph $H$ on $V$ (a set of
+subsets of $V$, not necessarily linear) and every family $\mathcal V$ of subsets of $V$ with
+$|\mathcal V| \le n^{\log n}$, the following holds. Let $G = H^{(2)}$ be the set of edges of $H$
+with exactly two vertices, $U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of
+$G$ that meet $U$. Then there is a set $R_{\mathrm{rnd}} \subseteq G$ such that
 
-This is Proposition 10.3 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of
-the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), with $\xi > 0$ and
-$\rho \in [0, 1]$ in place of $\xi, \rho \in (0, 1)$, without its assumptions
-$\varepsilon \in (0, 1)$ and that $H$ is linear, and with $n_0$ independent of $\varepsilon$
-(derived here). -/
+* $R_{\mathrm{rnd}} \cap G'$ is a $(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$;
+* $R_{\mathrm{rnd}} \cap G'$ is lower $(\rho, \xi, G')$-regular (Definition 9.3): for all disjoint
+  $S, T \subseteq V$ with $|S|, |T| \ge \xi n$, the number of edges of $R_{\mathrm{rnd}} \cap G'$
+  between $S$ and $T$ is at least $\rho\, e_{G'}(S, T) - \xi |S| |T|$;
+* $R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir (Definition
+  10.1): $\bigl|d_{R_{\mathrm{rnd}}}(v) - \rho\, d_G(v)\bigr| \le \xi n$ for every vertex $v$, and
+  $R_{\mathrm{rnd}} \cap G'$ is a $(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$.
+
+A $(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$
+(Definition 7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to
+$\mathcal V$ and upper $(\rho, \xi, G')$-regular (Definition 7.1). Here $\log$ is the natural
+logarithm.
+
+This is Proposition 10.3 with $\xi > 0$ and $\rho \in [0, 1]$ in place of $\xi, \rho \in (0, 1)$,
+without its assumptions $\varepsilon \in (0, 1)$ and that $H$ is linear, and with $n_0$ independent
+of $\varepsilon$ (derived here). -/
 theorem eventually_exists_absorber_pseudorandomReservoir {ξ ρ : ℝ} (hξ : 0 < ξ) (hρ0 : 0 ≤ ρ)
     (hρ1 : ρ ≤ 1) :
     ∀ᶠ n : ℕ in atTop, ∀ (ε : ℝ) (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -333,15 +346,33 @@ theorem eventually_exists_absorber_pseudorandomReservoir {ξ ρ : ℝ} (hξ : 0 
     rw [hsum, ← hnbrR, ← degree_eq_card_nbr hR2, ← degree_eq_card_nbr hG2] at h
     exact h
 
-/-- **Proposition 10.3 (the existence of a pseudorandom reservoir and an absorber;
-Kang–Kelly–Kühn–Methuku–Osthus).** Let $\xi, \varepsilon, \rho \in (0, 1)$. For every
-sufficiently large $n$, every linear hypergraph $H$ on $n$ vertices and every collection
-$\mathcal V$ of vertex sets with $|\mathcal V| \le n^{\log n}$, there is
-$R_{\mathrm{rnd}} \subseteq E(G)$ such that $R_{\mathrm{rnd}} \cap E(G')$ is a
-$(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$ and lower $(\rho, \xi, G')$-regular, and
-$R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir. The proof
-uses only $\xi > 0$ and $\rho \in [0, 1]$, and not linearity: see
-`eventually_exists_absorber_pseudorandomReservoir`. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 10.3.** The existence of a pseudorandom reservoir
+and an absorber. Let $\xi, \varepsilon, \rho \in (0, 1)$. For every sufficiently large $n$
+(depending on $\xi, \varepsilon, \rho$; the paper's hierarchy
+$0 < 1/n_0 \ll \xi, \varepsilon, \rho < 1$), every finite vertex set $V$ with $|V| = n$, every
+linear hypergraph $H$ on $V$ (a set of subsets of $V$, any two distinct ones sharing at most one
+vertex) and every family $\mathcal V$ of subsets of $V$ with $|\mathcal V| \le n^{\log n}$, the
+following holds. Let $G = H^{(2)}$ be the set of edges of $H$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Then
+there is a set $R_{\mathrm{rnd}} \subseteq G$ such that
+
+* $R_{\mathrm{rnd}} \cap G'$ is a $(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$;
+* $R_{\mathrm{rnd}} \cap G'$ is lower $(\rho, \xi, G')$-regular (Definition 9.3): for all disjoint
+  $S, T \subseteq V$ with $|S|, |T| \ge \xi n$, the number of edges of $R_{\mathrm{rnd}} \cap G'$
+  between $S$ and $T$ is at least $\rho\, e_{G'}(S, T) - \xi |S| |T|$;
+* $R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir (Definition
+  10.1): $\bigl|d_{R_{\mathrm{rnd}}}(v) - \rho\, d_G(v)\bigr| \le \xi n$ for every vertex $v$, and
+  $R_{\mathrm{rnd}} \cap G'$ is a $(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$.
+
+A $(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$
+(Definition 7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to
+$\mathcal V$ and upper $(\rho, \xi, G')$-regular (Definition 7.1). Here $\log$ is the natural
+logarithm.
+
+The proof uses only $\xi > 0$ and $\rho \in [0, 1]$, and not linearity.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Proposition 10.3. -/
 theorem prop_10_3 : Prop103Statement := by
   intro ξ hξ ε _ ρ hρ
   filter_upwards [eventually_exists_absorber_pseudorandomReservoir hξ.1 hρ.1.le hρ.2.le] with n hn

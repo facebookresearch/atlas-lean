@@ -39,12 +39,14 @@ namespace MathlibExt.Combinatorics.LinearHypergraph
 
 open Filter Finset
 
-/-- **Colourings of set hypergraphs from finite colourings.** Suppose that for all sufficiently
-large $n$, every linear hypergraph `H : Finset (Finset (Fin n))` all of whose edges have at
-least two vertices is $n$-edge-colourable. Then for all sufficiently large $n$, every set
-$\mathcal{H}$ of subsets of `Fin n` in which any two distinct edges meet in at most one vertex
-has a map $c : \mathcal{H} \to$ `Fin n` with $c(e_1) \ne c(e_2)$ for all distinct edges
-$e_1, e_2$ with $e_1 \cap e_2 \ne \emptyset$. -/
+/-- **Colourings of set hypergraphs from colourings of finite hypergraphs.** Suppose that there is
+$n_1$ such that for every $n \ge n_1$, every linear hypergraph on the vertex set $[n] = \{0, \dots,
+n-1\}$ (any two distinct edges share at most one vertex) whose edges have at least two vertices has
+a proper edge colouring with colours in $[n]$. Then there is $n_0$ such that for every $n \ge n_0$,
+every family $\mathcal H$ of subsets of $[n]$ in which any two distinct members share at most one
+element has a map $c : \mathcal H \to [n]$ with $c(e_1) \ne c(e_2)$ for all distinct $e_1, e_2 \in
+\mathcal H$ with $e_1 \cap e_2 \ne \emptyset$. Members of $\mathcal H$ may be empty or have one
+element. -/
 theorem eventually_exists_coloring_of_eventually_edgeColorable
     (h : ∀ᶠ n in atTop, ∀ H : Finset (Finset (Fin n)), IsLinear H → (∀ e ∈ H, 2 ≤ #e) →
       EdgeColorable H n) :
@@ -71,12 +73,18 @@ theorem eventually_exists_coloring_of_eventually_edgeColorable
   · obtain ⟨x, hx⟩ := hint
     exact ⟨x, by simpa using hx⟩
 
-/-- **Chromatic index of set hypergraphs from finite colourings.** Suppose that for all
-sufficiently large $n$, every linear hypergraph `H : Finset (Finset (Fin n))` all of whose edges
-have at least two vertices is $n$-edge-colourable. Then for all sufficiently large $n$, every
-set $\mathcal{H}$ of subsets of `Fin n` in which any two distinct edges meet in at most one
-vertex satisfies $\inf\{k : \exists c : \mathcal{H} \to$ `Fin k` proper$\} \le n$, where proper
-means $c(e_1) \ne c(e_2)$ for all distinct edges $e_1, e_2$ with $e_1 \cap e_2 \ne \emptyset$. -/
+/-- **Chromatic index of set hypergraphs from colourings of finite hypergraphs.** Suppose that there
+is $n_1$ such that for every $n \ge n_1$, every linear hypergraph on the vertex set $[n] = \{0,
+\dots, n-1\}$ (any two distinct edges share at most one vertex) whose edges have at least two
+vertices has a proper edge colouring with colours in $[n]$. Then there is $n_0$ such that for every
+$n \ge n_0$ and every family $\mathcal H$ of subsets of $[n]$ in which any two distinct members
+share at most one element,
+
+$$\inf\{k \in \mathbb N : \text{there is } c : \mathcal H \to [k] \text{ with }
+c(e_1) \ne c(e_2) \text{ whenever } e_1 \ne e_2 \text{ and } e_1 \cap e_2 \ne \emptyset\} \le n,$$
+
+where $\inf \emptyset = 0$; that is, the chromatic index of $\mathcal H$ is at most $n$. Members
+of $\mathcal H$ may be empty or have one element. -/
 theorem eventually_sInf_le_of_eventually_edgeColorable
     (h : ∀ᶠ n in atTop, ∀ H : Finset (Finset (Fin n)), IsLinear H → (∀ e ∈ H, 2 ≤ #e) →
       EdgeColorable H n) :

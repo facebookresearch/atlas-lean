@@ -45,14 +45,14 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- In a linear hypergraph, two vertices `v, w` that lie in two distinct edges `e, f` are equal. -/
+-- In a linear hypergraph, two vertices `v, w` that lie in two distinct edges `e, f` are equal.
 theorem IsLinear.eq_of_mem_inter {H : Finset (Finset V)} (hH : IsLinear H) {e f : Finset V}
     (he : e ∈ H) (hf : f ∈ H) (hef : e ≠ f) {v w : V} (hve : v ∈ e) (hvf : v ∈ f) (hwe : w ∈ e)
     (hwf : w ∈ f) : v = w :=
   card_le_one.1 (hH e he f hf hef) v (mem_inter.2 ⟨hve, hvf⟩) w (mem_inter.2 ⟨hwe, hwf⟩)
 
-/-- **Edges through a vertex in a linear hypergraph.** If every edge of `G ⊆ H` contains the
-vertex `w` and `g \ {w} ⊆ Y` for each `g ∈ G`, then $\sum_{g \in G} (|g| - 1) \le |Y|$. -/
+-- **Edges through a vertex in a linear hypergraph.** If every edge of `G ⊆ H` contains the
+-- vertex `w` and `g \ {w} ⊆ Y` for each `g ∈ G`, then $\sum_{g \in G} (|g| - 1) \le |Y|$.
 theorem IsLinear.sum_card_sub_one_le_of_forall_mem {H : Finset (Finset V)} (hH : IsLinear H)
     {G : Finset (Finset V)} (hG : G ⊆ H) {w : V} (hw : ∀ g ∈ G, w ∈ g) (Y : Finset V)
     (hY : ∀ g ∈ G, g.erase w ⊆ Y) : ∑ g ∈ G, (#g - 1) ≤ #Y := by
@@ -67,9 +67,9 @@ theorem IsLinear.sum_card_sub_one_le_of_forall_mem {H : Finset (Finset V)} (hH :
     _ = #(G.biUnion fun g => g.erase w) := (card_biUnion hdisj).symm
     _ ≤ #Y := card_le_card (biUnion_subset.2 hY)
 
-/-- **Common neighbours of two intersecting edges.** In a linear hypergraph `H`, if `e ≠ f` are
-edges with `w ∈ e ∩ f`, then $|N(e) \cap N(f)| \le (|e| - 1)(|f| - 1) + |G_w|$, where $G_w$ is the
-set of edges of `H` other than `e, f` that contain `w`. -/
+-- **Common neighbours of two intersecting edges.** In a linear hypergraph `H`, if `e ≠ f` are
+-- edges with `w ∈ e ∩ f`, then $|N(e) \cap N(f)| \le (|e| - 1)(|f| - 1) + |G_w|$, where $G_w$ is
+-- the set of edges of `H` other than `e, f` that contain `w`.
 theorem IsLinear.card_commonNeighbors_le {H : Finset (Finset V)} (hH : IsLinear H) {e f : Finset V}
     (he : e ∈ H) (hf : f ∈ H) (hef : e ≠ f) {w : V} (hwe : w ∈ e) (hwf : w ∈ f) :
     #(commonNeighbors H e f) ≤
@@ -123,13 +123,23 @@ private lemma arith_part_two (k n a b S₁ S₂ : ℤ) (hk : 1000 ≤ k) (hn : k
 
 variable [Fintype V]
 
-/-- **Proposition 5.5 (Kang–Kelly–Kühn–Methuku–Osthus), with explicit constants.** The paper assumes
-$|g| \ge (1-\delta)\sqrt{n}$ and allows up to $1/(3\delta)$ small edges through `w`; this version
-fixes the constants. Let `H` be a linear hypergraph on `n`
-vertices, let `k ≥ 1000` with $(k-1)^2 + k + 1 \le n \le k^2 + k + 1$, and suppose that every edge
-`g` satisfies $999 k \le 1000 |g| + 999$. Let `e ≠ f` be edges of size at most `k` and
-`w ∈ e ∩ f`. If $|e| < k$, or $|f| < k$, or at most $400$ edges of size less than `k` contain `w`,
-then `{e, f}` is a useful pair: $|N(e) \cap N(f)| + 2 \le n$. -/
+/-- **Useful pairs among edges of size at most $k$** (Kang–Kelly–Kühn–Methuku–Osthus,
+Proposition 5.5), with explicit constants. Let $H$ be a linear hypergraph on a finite vertex set
+$V$ with $n = |V|$, and let $k \ge 1000$ be a natural number with
+$(k-1)^2 + k + 1 \le n \le k^2 + k + 1$. Suppose that every edge $g \in H$ satisfies
+$999 k \le 1000 |g| + 999$, that is, $|g| \ge \tfrac{999}{1000}(k - 1)$. Let $e \ne f$ be edges of
+$H$ with $|e| \le k$ and $|f| \le k$, and let $w \in e \cap f$. If $|e| < k$, or $|f| < k$, or at
+most $400$ edges $g \in H$ with $|g| < k$ contain $w$, then
+
+$$|N_H(e) \cap N_H(f)| + 2 \le n,$$
+
+where $N_H(e) \cap N_H(f)$ is the set of edges of $H$ other than $e$ and $f$ that meet both $e$
+and $f$. So $\{e, f\}$ is a useful pair.
+
+The paper assumes $|g| \ge (1 - \delta)\sqrt{n}$ for every edge $g$, with
+$0 < 1/n_0 \ll \delta \ll 1$ and $n \ge n_0$, and allows up to $1/(3\delta)$ edges of size at most
+$k - 1$ through $w$; this version replaces the edge-size assumption by the bound
+$999 k \le 1000 |g| + 999$ and fixes the constants. -/
 theorem IsLinear.card_commonNeighbors_add_two_le {H : Finset (Finset V)} (hH : IsLinear H)
     {n k : ℕ} (hcard : Fintype.card V = n) (hk : 1000 ≤ k) (hn₁ : k * k + 2 ≤ n + k)
     (hn₂ : n ≤ k * k + k + 1) (hmin : ∀ g ∈ H, 999 * k ≤ 1000 * #g + 999) {e f : Finset V}

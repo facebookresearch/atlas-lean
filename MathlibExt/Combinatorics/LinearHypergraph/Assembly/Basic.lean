@@ -41,16 +41,16 @@ variable {V : Type*} [DecidableEq V]
 /-! ### Vizing's theorem for graphs given as sets of pairs -/
 
 omit [DecidableEq V] in
-/-- The simple graph whose edges are the two-element sets of `G`. -/
+-- The simple graph whose edges are the two-element sets of `G`.
 def pairGraph (G : Finset (Finset V)) : _root_.SimpleGraph V where
   Adj u v := u ≠ v ∧ ({u, v} : Finset V) ∈ G
   symm := ⟨fun u v h => ⟨h.1.symm, by rw [Finset.pair_comm]; exact h.2⟩⟩
   loopless := ⟨fun u h => h.1 rfl⟩
 
-/-- **Edge colourings of sets of pairs from Vizing's theorem.** If every element of `G` has two
-vertices and every vertex lies in at most $D$ of them, then `G` has a proper edge colouring with
-$D + 1$ colours. This restates Vizing's theorem (V. G. Vizing, Diskret. Analiz 3 (1964), 25–30),
-`MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing`, for sets of pairs. -/
+-- **Edge colourings of sets of pairs from Vizing's theorem.** If every element of `G` has two
+-- vertices and every vertex lies in at most $D$ of them, then `G` has a proper edge colouring
+-- with $D + 1$ colours. This restates Vizing's theorem (V. G. Vizing, Diskret. Analiz 3 (1964),
+-- 25–30), `MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing`, for sets of pairs.
 theorem edgeColorable_of_degree_le [Finite V] (G : Finset (Finset V))
     (hG : ∀ e ∈ G, e.card = 2) (D : ℕ) (hΔ : ∀ v, degree G v ≤ D) :
     EdgeColorable G (D + 1) := by
@@ -108,12 +108,13 @@ theorem edgeColorable_of_degree_le [Finite V] (G : Finset (Finset V))
 
 /-! ### Degrees in graphs -/
 
-/-- Every element of the graph part has two vertices. -/
+-- Every element of the graph part has two vertices.
 theorem card_of_mem_twoEdges {ι : Type*} {E : ι → Finset V} {s : Finset ι} :
     ∀ e ∈ twoEdges E s, e.card = 2 := fun _ he => card_eq_two_of_mem_twoEdges he
 
-/-- **(C4).** In a linear hypergraph on $n$ vertices, if $w \in e$ and $|e| \ge 3$, then
-$d_G(w) + |e| \le n$ for the graph part $G = H^{(2)}$: no neighbour of $w$ in $G$ lies in $e$. -/
+-- In a linear hypergraph on $n$ vertices, if $w \in e$ and $|e| \ge 3$, then $d_G(w) + |e| \le n$
+-- for the graph part $G = H^{(2)}$: no neighbour of $w$ in $G$ lies in $e$ (the step behind
+-- (1.1) of Claim 1 in the proof of Theorem 1.1).
 theorem IsLinear.degree_twoEdges_add_card_le [Fintype V] {H : Finset (Finset V)}
     (hH : IsLinear H) {e : Finset V} (he : e ∈ H) {w : V} (hw : w ∈ e) (h3 : 3 ≤ e.card) :
     degree (twoEdges id H) w + e.card ≤ Fintype.card V := by
@@ -143,7 +144,7 @@ theorem IsLinear.degree_twoEdges_add_card_le [Fintype V] {H : Finset (Finset V)}
 
 /-! ### The regularised multi-hypergraph has the same graph part -/
 
-/-- $H_{\mathrm{reg}}^{(2)} = H^{(2)}$: the added singletons have one vertex. -/
+-- $H_{\mathrm{reg}}^{(2)} = H^{(2)}$: the added singletons have one vertex.
 theorem twoEdges_regEdge_regIndex [Fintype V] (H : Finset (Finset V)) :
     twoEdges regEdge (regIndex H) = twoEdges id H := by
   ext e
@@ -156,17 +157,17 @@ theorem twoEdges_regEdge_regIndex [Fintype V] (H : Finset (Finset V)) :
   · rintro ⟨f, hf, h2, rfl⟩
     exact ⟨Sum.inl f, Finset.inl_mem_disjSum.2 hf, h2, rfl⟩
 
-/-- $U$ is the same for $H_{\mathrm{reg}}$ and $H$. -/
+-- $U$ is the same for $H_{\mathrm{reg}}$ and $H$.
 theorem nearFullVerts_regEdge_regIndex [Fintype V] (H : Finset (Finset V)) (ε : ℝ) :
     nearFullVerts regEdge (regIndex H) ε = nearFullVerts id H ε := by
   simp only [nearFullVerts, twoEdges_regEdge_regIndex]
 
 /-- $G'$ is the same for $H_{\mathrm{reg}}$ and $H$. -/
-theorem nearFullGraph_regEdge_regIndex [Fintype V] (H : Finset (Finset V)) (ε : ℝ) :
+private theorem nearFullGraph_regEdge_regIndex [Fintype V] (H : Finset (Finset V)) (ε : ℝ) :
     nearFullGraph regEdge (regIndex H) ε = nearFullGraph id H ε := by
   simp only [nearFullGraph, nearFullVerts_regEdge_regIndex, twoEdges_regEdge_regIndex]
 
-/-- An absorber for $H$ is an absorber for $H_{\mathrm{reg}}$. -/
+-- A set $R$ is an absorber for $H_{\mathrm{reg}}$ exactly when it is one for $H$.
 theorem isAbsorber_regEdge_regIndex_iff [Fintype V] {H 𝒱 R : Finset (Finset V)}
     {ρ γ ξ ε : ℝ} :
     IsAbsorber regEdge (regIndex H) 𝒱 R ρ γ ξ ε ↔ IsAbsorber id H 𝒱 R ρ γ ξ ε := by
@@ -174,13 +175,13 @@ theorem isAbsorber_regEdge_regIndex_iff [Fintype V] {H 𝒱 R : Finset (Finset V
 
 /-! ### Monotonicity of absorbers -/
 
-/-- Typicality with respect to $\mathcal V$ gives typicality with respect to every
-$\mathcal V' \subseteq \mathcal V$. -/
+-- Typicality with respect to $\mathcal V$ gives typicality with respect to every
+-- $\mathcal V' \subseteq \mathcal V$.
 theorem IsTypical.mono_family [Fintype V] {R G 𝒱 𝒱' : Finset (Finset V)} {ρ γ : ℝ}
     (h : IsTypical R G 𝒱 ρ γ) (h𝒱 : 𝒱' ⊆ 𝒱) : IsTypical R G 𝒱' ρ γ :=
   fun X hX v => h X (h𝒱 hX) v
 
-/-- An absorber for $\mathcal V$ is an absorber for every $\mathcal V' \subseteq \mathcal V$. -/
+-- An absorber for $\mathcal V$ is an absorber for every $\mathcal V' \subseteq \mathcal V$.
 theorem IsAbsorber.mono_family [Fintype V] {ι : Type*} {E : ι → Finset V} {s : Finset ι}
     {𝒱 𝒱' R : Finset (Finset V)} {ρ γ ξ ε : ℝ} (h : IsAbsorber E s 𝒱 R ρ γ ξ ε)
     (h𝒱 : 𝒱' ⊆ 𝒱) : IsAbsorber E s 𝒱' R ρ γ ξ ε :=

@@ -131,7 +131,7 @@ private lemma sum_ite_const (H : Finset (Finset V)) (p : Finset V → Prop) [Dec
 variable [Fintype V]
 
 /-- Pairs counting in a linear hypergraph, in the form used here:
-$\sum_{e \in H} (|e|^2 - |e|) \le n^2 - n$ for `n = Fintype.card V`. -/
+$\sum_{e \in H} (|e|^2 - |e|) \le n^2 - n$, where $n = |V|$. -/
 private lemma IsLinear.sum_card_mul_self_sub_le' {H : Finset (Finset V)} (hH : IsLinear H) :
     ∑ g ∈ H, (#g * #g - #g) ≤ Fintype.card V * Fintype.card V - Fintype.card V := by
   have hdisj : (H : Set (Finset V)).PairwiseDisjoint fun g => g.offDiag := by
@@ -147,9 +147,14 @@ private lemma IsLinear.sum_card_mul_self_sub_le' {H : Finset (Finset V)} (hH : I
         offDiag_mono (subset_univ g))
     _ = Fintype.card V * Fintype.card V - Fintype.card V := by rw [offDiag_card, card_univ]
 
-/-- **Lemma 5.1 with explicit constants.** Every linear hypergraph on `n ≥ 10¹⁴` vertices whose
-edges all have size at least `(1 - 1/1000) √n` has a proper edge colouring with colours in
-`Fin n` in which each colour is used on at most two edges. -/
+/-- **Colouring FPP-extremal and larger edges, explicit constants**
+(Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1). Let $V$ be a finite vertex set with
+$n = |V| \ge 10^{14}$, and let $H$ be a linear hypergraph on $V$ in which every edge $e$ satisfies
+$|e| \ge (1 - 1/1000)\sqrt{n}$. Then $H$ has a proper edge colouring with colours in
+$[n] = \{0, \dots, n-1\}$ in which every colour is used on at most two edges of $H$.
+
+The paper assumes $0 < 1/n_0 \ll \delta \ll 1$ and $|e| \ge (1 - \delta)\sqrt{n}$ for $n \ge n_0$;
+this version fixes $\delta = 1/1000$ and $n_0 = 10^{14}$. -/
 theorem exists_coloring_of_forall_sqrt_le_card_aux {n : ℕ} (hn : 10 ^ 14 ≤ n)
     (hcard : Fintype.card V = n) {H : Finset (Finset V)} (hH : IsLinear H)
     (hsize : ∀ e ∈ H, (1 - 1 / 1000 : ℝ) * Real.sqrt n ≤ #e) :
@@ -416,10 +421,15 @@ theorem exists_coloring_of_forall_sqrt_le_card_aux {n : ℕ} (hn : 10 ^ 14 ≤ n
   have hle : #(S.biUnion fun g => g \ Vbad) ≤ n := hcard ▸ card_le_univ _
   omega
 
-/-- **Colouring FPP-extremal and larger edges (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1).** There
-are $\delta > 0$ and $n_0$ such that for every $n \ge n_0$, every linear hypergraph `H` on a vertex
-type with `n` elements in which every edge `e` satisfies $|e| \ge (1 - \delta)\sqrt{n}$ has a
-proper edge colouring with colours in `Fin n` in which each colour is used on at most two edges. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1.** There are a real number $\delta > 0$ and a
+natural number $n_0$ such that the following holds for every $n \ge n_0$. Let $V$ be a finite
+vertex set with $|V| = n$, and let $H$ be a linear hypergraph on $V$ in which every edge $e$
+satisfies $|e| \ge (1 - \delta)\sqrt{n}$. Then $H$ has a proper edge colouring with colours in
+$[n] = \{0, \dots, n-1\}$ in which every colour is used on at most two edges of $H$.
+
+The paper states this for every sufficiently small $\delta > 0$ ($0 < 1/n_0 \ll \delta \ll 1$);
+this version asserts one such $\delta$, and its proof takes $\delta = 1/1000$ and
+$n_0 = 10^{14}$. -/
 theorem exists_coloring_of_forall_sqrt_le_card :
     ∃ δ : ℝ, 0 < δ ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (W : Type u) [Fintype W] [DecidableEq W],
       Fintype.card W = n → ∀ H : Finset (Finset W), IsLinear H →
@@ -429,10 +439,12 @@ theorem exists_coloring_of_forall_sqrt_le_card :
   ⟨1 / 1000, by norm_num, 10 ^ 14, fun _ hn _ _ _ hcard _ hH hsize =>
     exists_coloring_of_forall_sqrt_le_card_aux hn hcard hH hsize⟩
 
-/-- **Chromatic index of linear hypergraphs with large edges (Kang–Kelly–Kühn–Methuku–Osthus,
-Lemma 5.1).** There are $\delta > 0$ and $n_0$ such that for every $n \ge n_0$, every linear
-hypergraph on a vertex type with `n` elements in which every edge `e` satisfies
-$|e| \ge (1 - \delta)\sqrt{n}$ is `n`-edge-colourable. -/
+/-- **Chromatic index of linear hypergraphs with large edges** (Kang–Kelly–Kühn–Methuku–Osthus,
+Lemma 5.1). There are a real number $\delta > 0$ and a natural number $n_0$ such that for every
+$n \ge n_0$, every linear hypergraph $H$ on a finite vertex set $V$ with $|V| = n$ in which every
+edge $e$ satisfies $|e| \ge (1 - \delta)\sqrt{n}$ is $n$-edge-colourable: it has a proper edge
+colouring with colours in $[n] = \{0, \dots, n-1\}$, so $\chi'(H) \le n$. This is Lemma 5.1
+without the bound of two edges per colour. -/
 theorem edgeColorable_of_forall_sqrt_le_card :
     ∃ δ : ℝ, 0 < δ ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (W : Type u) [Fintype W] [DecidableEq W],
       Fintype.card W = n → ∀ H : Finset (Finset W), IsLinear H →

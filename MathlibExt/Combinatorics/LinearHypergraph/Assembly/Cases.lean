@@ -28,7 +28,9 @@ Corollary 9.6 for $A_2$; Lemma 9.2 for $B$).
 ## Main results
 
 * `edgeColorable_typeA1`, `edgeColorable_typeA2`, `edgeColorable_typeB`.
-* `edgeColorable_of_inst`: Theorem 1.1 at a fixed large $n$, from `Consts.Inst`.
+
+They are combined into Theorem 1.1 at a fixed large $n$ by `edgeColorable_of_inst` in
+`Assembly.lean`.
 -/
 
 @[expose] public section
@@ -40,7 +42,7 @@ open Finset
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 /-- **The smallest scale.** Under `Consts.Good`, $\mu \le \beta\xi$ and $\mu \le \rho_1$. -/
-theorem Consts.μ_le (K : Consts) (hK : K.Good) : K.μ ≤ K.β * K.ξ ∧ K.μ ≤ K.ρ₁ := by
+private theorem Consts.μ_le (K : Consts) (hK : K.Good) : K.μ ≤ K.β * K.ξ ∧ K.μ ≤ K.ρ₁ := by
   obtain ⟨⟨hρ0, -, hρ1, hε0, hε1, hγ0, hgε, -, -, hξγ, hβγ, -⟩, -,
     ⟨hρ20, -, hρ21, hε20, hε21, hγ20, hgε2, -⟩, -, hξ0, hβ0, -, -, -, -, -, -, -, -, hδ0, h28δ,
     h8δ, -⟩ := hK
@@ -80,7 +82,7 @@ theorem Consts.μ_le (K : Consts) (hK : K.Good) : K.μ ≤ K.β * K.ξ ∧ K.μ 
 /-- **Finishing from a colouring of $H_{\mathrm{final}}$.** If the matchings $M_c$, $c \in I$,
 are given and $H_{\mathrm{final}} = H \setminus \bigcup_{c \in I} M_c$ is
 $|[n] \setminus I|$-edge-colourable, then $H$ is $n$-edge-colourable. -/
-theorem edgeColorable_of_final_coloring {H : Finset (Finset V)}
+private theorem edgeColorable_of_final_coloring {H : Finset (Finset V)}
     (I : Finset (Fin (Fintype.card V))) (M : Fin (Fintype.card V) → Finset (Finset V))
     (hm : ∀ c ∈ I, IsMatchingFam id (M c))
     (h : EdgeColorable (H \ I.biUnion M) (univ \ I).card) :
@@ -91,13 +93,13 @@ theorem edgeColorable_of_final_coloring {H : Finset (Finset V)}
 
 omit [DecidableEq V] in
 /-- $|[n] \setminus I| = n - |I|$. -/
-theorem card_univ_sdiff_fin (I : Finset (Fin (Fintype.card V))) :
+private theorem card_univ_sdiff_fin (I : Finset (Fin (Fintype.card V))) :
     (univ \ I).card = Fintype.card V - I.card := by
   rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
 
 /-- **Step 10 by Vizing's theorem.** If $H_{\mathrm{final}}$ is a graph with
 $d_{H_{\mathrm{final}}}(w) + 1 + |I| \le n$ for all $w$, then $H$ is $n$-edge-colourable. -/
-theorem edgeColorable_of_final_degree_le {H : Finset (Finset V)}
+private theorem edgeColorable_of_final_degree_le {H : Finset (Finset V)}
     (I : Finset (Fin (Fintype.card V))) (M : Fin (Fintype.card V) → Finset (Finset V))
     (hm : ∀ c ∈ I, IsMatchingFam id (M c)) (h2 : ∀ e ∈ H \ I.biUnion M, e.card = 2)
     (hdeg : ∀ w, degree (H \ I.biUnion M) w + 1 + I.card ≤ Fintype.card V) (w₀ : V) :
@@ -116,7 +118,7 @@ theorem edgeColorable_of_final_degree_le {H : Finset (Finset V)}
 linear hypergraph $H$ ($r_1 \ge 3$), the class of a huge edge $e$ is $\{e\}$, it meets $U$ in at
 most $\varepsilon n$ vertices, and two huge edges with difficult classes have the same colour
 ((1.1) and (1.4)). -/
-theorem typeA_huge {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ} {β γ₁ σ ε : ℝ}
+private theorem typeA_huge {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ} {β γ₁ σ ε : ℝ}
     (hr₁ : 3 ≤ r₁) (hε : 0 ≤ ε) {φ : Finset V → Fin (Fintype.card V)}
     (hA : IsTypeAColoring (largerEdges H r₁) r₁ r₀ β γ₁ σ φ) :
     (∀ e ∈ hugeEdges (largerEdges H r₁) β,
@@ -150,10 +152,18 @@ theorem typeA_huge {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ} {
 
 set_option maxHeartbeats 1000000 in
 -- one application of Steps 3-9 with all its hypotheses
-/-- **Theorem 1.1 in Type $A_1$.** If $\varphi$ is a Type A colouring of the medium and large
-edges and $H$ is not $(\rho_1, \varepsilon_1)$-full, then $H$ is $n$-edge-colourable: the
-reservoir is a pseudorandom reservoir (Proposition 10.3), $S = U \setminus V^{(n-1)}(H)$, and
-$H_{\mathrm{final}}$ is coloured by Vizing's theorem. -/
+/-- **Theorem 1.1 in Type $A_1$** (Kang–Kelly–Kühn–Methuku–Osthus, the proof of Theorem 1.1 in Type
+$A_1$, ending with Case 1 of Step 10). Let the constants of the hierarchy (2.1) satisfy **Arithmetic
+conditions on the constants**, let $V$ be a finite set with $n = |V|$, and suppose that **The
+results used, at $n$** holds for these constants. Let $H$ be a linear hypergraph on $V$ all of whose
+edges have at least two vertices, and let $\varphi$ assign to every subset of $V$ a colour in $[n] =
+\{0, \dots, n - 1\}$ such that $\varphi$ is a Type A colouring, with parameters $(r_1, r_0, \beta,
+\gamma_1, \sigma)$, of the hypergraph $H_{\mathrm{med}} \cup H_{\mathrm{large}} = \{e \in H : |e| >
+r_1\}$ ((6.1:a) of Theorem 6.1). If $H$ is not $(\rho_1, \varepsilon_1)$-full (Definition 2.2), then
+$H$ has a proper edge colouring with colours in $[n]$.
+
+In the proof the reservoir is a pseudorandom reservoir (Proposition 10.3),
+$S = U \setminus V^{(n-1)}(H)$, and $H_{\mathrm{final}}$ is coloured by Vizing's theorem. -/
 theorem edgeColorable_typeA1 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
     (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (φ : Finset V → Fin (Fintype.card V))
@@ -225,10 +235,10 @@ theorem edgeColorable_typeA1 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
     (fun e he => card_of_mem_twoEdges e (hRsub (hsubR he)))
     (hUC4 (Or.inl Finset.sdiff_disjoint)) w₀
 
-/-- **Lower bound on the reservoir degree, regularising case.** For a regularising reservoir
-$R_{\mathrm{res}} = R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ with $\rho\varepsilon + \xi \le
-20\varepsilon$, every vertex has $d_{R_{\mathrm{res}}}(v) \ge (\rho - 20\varepsilon) n$ and
-$d_{R_{\mathrm{res}}}(v) \le (\rho + \xi) n$. -/
+-- **Lower bound on the reservoir degree, regularising case.** For a regularising reservoir
+-- $R_{\mathrm{res}} = R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ with $\rho\varepsilon + \xi \le
+-- 20\varepsilon$, every vertex has $d_{R_{\mathrm{res}}}(v) \ge (\rho - 20\varepsilon) n$ and
+-- $d_{R_{\mathrm{res}}}(v) \le (\rho + \xi) n$.
 theorem IsRegularisingReservoir.degree_bounds {H 𝒱 Rabs Rreg : Finset (Finset V)} {ρ ξ ε : ℝ}
     (h : IsRegularisingReservoir H 𝒱 Rabs Rreg ρ ξ ε) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hε0 : 0 ≤ ε)
     (hξ : ρ * ε + ξ ≤ 20 * ε) (v : V) :
@@ -257,10 +267,19 @@ theorem IsRegularisingReservoir.degree_bounds {H 𝒱 Rabs Rreg : Finset (Finset
 
 set_option maxHeartbeats 2000000 in
 -- one application of Steps 3-9 with all its hypotheses, then Corollary 9.6
-/-- **Theorem 1.1 in Type $A_2$.** If $\varphi$ is a Type A colouring of the medium and large
-edges and $H$ is $(\rho_1, \varepsilon_1)$-full, then $H$ is $n$-edge-colourable: the reservoir
-is $R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ (Proposition 10.3 and Lemma 10.4), $S = U$, and
-$H_{\mathrm{final}}$ is coloured by Vizing's theorem or by Corollary 9.6. -/
+/-- **Theorem 1.1 in Type $A_2$** (Kang–Kelly–Kühn–Methuku–Osthus, the proof of Theorem 1.1 in Type
+$A_2$, ending with Case 2 of Step 10). Let the constants of the hierarchy (2.1) satisfy **Arithmetic
+conditions on the constants**, let $V$ be a finite set with $n = |V|$, and suppose that **The
+results used, at $n$** holds for these constants. Let $H$ be a linear hypergraph on $V$ all of whose
+edges have at least two vertices, and let $\varphi$ assign to every subset of $V$ a colour in $[n] =
+\{0, \dots, n - 1\}$ such that $\varphi$ is a Type A colouring, with parameters $(r_1, r_0, \beta,
+\gamma_1, \sigma)$, of the hypergraph $H_{\mathrm{med}} \cup H_{\mathrm{large}} = \{e \in H : |e| >
+r_1\}$ ((6.1:a) of Theorem 6.1). If $H$ is $(\rho_1, \varepsilon_1)$-full (Definition 2.2), then $H$
+has a proper edge colouring with colours in $[n]$.
+
+In the proof the reservoir is $R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ (Proposition 10.3 and
+Lemma 10.4), $S = U$, and $H_{\mathrm{final}}$ is coloured by Vizing's theorem or by
+Corollary 9.6. -/
 theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
     (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (φ : Finset V → Fin (Fintype.card V))
@@ -418,11 +437,20 @@ theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
 
 set_option maxHeartbeats 2000000 in
 -- one application of Steps 3-9 with all its hypotheses, then Lemma 9.2
-/-- **Theorem 1.1 in Type $B$.** If $\varphi$ is a Type B colouring of the medium and large
-edges, then $H$ is $n$-edge-colourable: $|U| \le 2\delta n$ (Claim 1.3), no colour class is
-difficult, the reservoir is $R_{\mathrm{abs}}$ (Proposition 10.3), $S = U$, and
-$H_{\mathrm{final}}$ is coloured by keeping $\varphi$ on the medium and large edges and
-colouring the reservoir edges by Lemma 9.2. -/
+/-- **Theorem 1.1 in Type $B$** (Kang–Kelly–Kühn–Methuku–Osthus, the proof of Theorem 1.1 in Type
+$B$, ending with Case 3 of Step 10). Let the constants of the hierarchy (2.1) satisfy **Arithmetic
+conditions on the constants**, let $V$ be a finite set with $n = |V|$, and suppose that **The
+results used, at $n$** holds for these constants. Let $H$ be a linear hypergraph on $V$ all of whose
+edges have at least two vertices, and let $\varphi$ assign to every subset of $V$ a colour in $[n] =
+\{0, \dots, n - 1\}$ such that $\varphi$ is a Type B colouring, with parameters $(r_1, r_0, \beta,
+\gamma_1, \delta, \gamma_2)$, of the hypergraph $H_{\mathrm{med}} \cup H_{\mathrm{large}} = \{e \in
+H : |e| > r_1\}$ ((6.1:b) of Theorem 6.1). Then $H$ has a proper edge colouring with colours in
+$[n]$.
+
+In the proof $|U| \le 2\delta n$ by (1.3) of Claim 1, no colour class is difficult, the
+reservoir is $R_{\mathrm{abs}}$ (Proposition 10.3), $S = U$, and $H_{\mathrm{final}}$ is
+coloured by keeping $\varphi$ on the medium and large edges and colouring the reservoir edges by
+Lemma 9.2. -/
 theorem edgeColorable_typeB (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
     (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (φ : Finset V → Fin (Fintype.card V))

@@ -24,10 +24,6 @@ encoding, giving Theorem 4.5 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D
 ## Main results
 
 * `toSimpleGraph G`: the simple graph whose adjacent pairs are the edges of `G`.
-* `degree_toSimpleGraph`: its degrees are the degrees of `G` when every edge of `G` has two
-  vertices.
-* `edgeColorable_of_edgeLabeling`: a proper edge colouring of `toSimpleGraph G` with `k > 0`
-  colours gives `EdgeColorable G k`.
 * `ErdosFaberLovasz.thm_4_5`: Theorem 4.5 in the form `Thm45Statement` (the second part assumes
   `D > 0`, since `EdgeColorable ∅ 0` fails: no map `Finset V → Fin 0` exists).
 -/
@@ -40,8 +36,8 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Simple graph of an edge set.** For a finite family $G$ of vertex sets, `toSimpleGraph G` is
-the simple graph on $V$ in which $u$ and $v$ are adjacent exactly when $u \ne v$ and
+/-- **Simple graph of a family of vertex sets.** For a finite family $G$ of subsets of $V$,
+this is the simple graph on $V$ in which $u$ and $v$ are adjacent exactly when $u \ne v$ and
 $\{u, v\} \in G$. -/
 def toSimpleGraph (G : Finset (Finset V)) : SimpleGraph V where
   Adj u v := u ≠ v ∧ ({u, v} : Finset V) ∈ G
@@ -51,8 +47,8 @@ def toSimpleGraph (G : Finset (Finset V)) : SimpleGraph V where
 instance (G : Finset (Finset V)) : DecidableRel (toSimpleGraph G).Adj :=
   fun u v => inferInstanceAs (Decidable (u ≠ v ∧ ({u, v} : Finset V) ∈ G))
 
-/-- **Adjacency in `toSimpleGraph`.** $u \sim v$ in `toSimpleGraph G` if and only if $u \ne v$
-and $\{u, v\} \in G$. -/
+/-- **Adjacency in the simple graph of a family of vertex sets.** In the simple graph of $G$,
+$u$ and $v$ are adjacent if and only if $u \ne v$ and $\{u, v\} \in G$. -/
 @[simp]
 theorem toSimpleGraph_adj {G : Finset (Finset V)} {u v : V} :
     (toSimpleGraph G).Adj u v ↔ u ≠ v ∧ ({u, v} : Finset V) ∈ G :=
@@ -70,9 +66,10 @@ private theorem exists_eq_pair_of_card_eq_two_of_mem {e : Finset V} {v : V} (he 
     subst hv
     exact ⟨x, hxy.symm, Finset.pair_comm _ _⟩
 
-/-- **Degrees of `toSimpleGraph`.** If every edge of $G$ has exactly two vertices, then the
-degree of $v$ in `toSimpleGraph G` equals the number $d_G(v)$ of edges of $G$ containing $v$. -/
-theorem degree_toSimpleGraph [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
+/-- **Degrees of the simple graph of an edge set.** If every edge of $G$ has exactly two
+vertices, then the degree of $v$ in the simple graph of $G$ equals the number $d_G(v)$ of edges of
+$G$ containing $v$. -/
+private theorem degree_toSimpleGraph [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
     (v : V) : (toSimpleGraph G).degree v = degree G v := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree, degree]
   refine Finset.card_bij (fun w _ => ({v, w} : Finset V)) (fun w hw => ?_)
@@ -90,9 +87,10 @@ theorem degree_toSimpleGraph [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈
     obtain ⟨a, hva, rfl⟩ := exists_eq_pair_of_card_eq_two_of_mem (hG e heG) hve
     exact ⟨a, by rw [SimpleGraph.mem_neighborFinset, toSimpleGraph_adj]; exact ⟨hva, heG⟩, rfl⟩
 
-/-- **Maximum degree of `toSimpleGraph`.** If every edge of $G$ has exactly two vertices and
-$d_G(v) \le D$ for every vertex $v$, then `toSimpleGraph G` has maximum degree at most $D$. -/
-theorem maxDegree_toSimpleGraph_le [Fintype V] {G : Finset (Finset V)}
+/-- **Maximum degree of the simple graph of an edge set.** If every edge of $G$ has exactly two
+vertices and $d_G(v) \le D$ for every vertex $v$, then the simple graph of $G$ has maximum degree
+at most $D$. -/
+private theorem maxDegree_toSimpleGraph_le [Fintype V] {G : Finset (Finset V)}
     (hG : ∀ e ∈ G, e.card = 2) {D : ℕ} (hD : ∀ v, degree G v ≤ D) :
     (toSimpleGraph G).maxDegree ≤ D := by
   apply SimpleGraph.maxDegree_le_of_forall_degree_le
@@ -100,10 +98,10 @@ theorem maxDegree_toSimpleGraph_le [Fintype V] {G : Finset (Finset V)}
   rw [degree_toSimpleGraph hG v]
   exact hD v
 
-/-- **Edge colourings of `toSimpleGraph` are edge colourings of the edge set.** Let every edge of
-$G$ have exactly two vertices and let $k > 0$. If `toSimpleGraph G` has a proper edge colouring
-with colours in $\{0, \dots, k - 1\}$, then $G$ is $k$-edge-colourable. -/
-theorem edgeColorable_of_edgeLabeling {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
+/-- **Edge colourings of the simple graph of an edge set.** Let every edge of $G$ have exactly
+two vertices and let $k > 0$. If the simple graph of $G$ has a proper edge colouring with colours
+in $\{0, \dots, k - 1\}$, then $G$ is $k$-edge-colourable. -/
+private theorem edgeColorable_of_edgeLabeling {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
     {k : ℕ} (hk : 0 < k) (C : (toSimpleGraph G).EdgeLabeling (Fin k))
     (hC : SimpleGraph.EdgeColoringWanted.IsProperEdgeColoring C) : EdgeColorable G k := by
   classical
@@ -147,7 +145,7 @@ This restates `MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing` f
 
 Source: V. G. Vizing, Diskret. Analiz 3 (1964), 25–30; first part of Theorem 4.5 in Kang, Kelly,
 Kühn, Methuku and Osthus (2023). -/
-theorem edgeColorable_succ_of_degree_le {V : Type*} [Finite V] [DecidableEq V]
+private theorem edgeColorable_succ_of_degree_le {V : Type*} [Finite V] [DecidableEq V]
     {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {D : ℕ} (hD : ∀ v, degree G v ≤ D) :
     EdgeColorable G (D + 1) := by
   have := Fintype.ofFinite V
@@ -164,9 +162,10 @@ for edge sets.
 
 Source: V. G. Vizing, *The chromatic class of a multigraph*, Cybernetics 1 (1965), no. 3, 32–41;
 second part of Theorem 4.5 in Kang, Kelly, Kühn, Methuku and Osthus (2023), with $D > 0$. -/
-theorem edgeColorable_of_card_filter_degree_eq_le_two {V : Type*} [Fintype V] [DecidableEq V]
-    {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {D : ℕ} (hD : ∀ v, degree G v ≤ D)
-    (hpos : 0 < D) (hcard : (univ.filter fun v => degree G v = D).card ≤ 2) :
+private theorem edgeColorable_of_card_filter_degree_eq_le_two {V : Type*} [Fintype V]
+    [DecidableEq V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {D : ℕ}
+    (hD : ∀ v, degree G v ≤ D) (hpos : 0 < D)
+    (hcard : (univ.filter fun v => degree G v = D).card ≤ 2) :
     EdgeColorable G D := by
   obtain ⟨C, hC⟩ :=
     SimpleGraph.EdgeColoringWanted.vizing_of_card_filter_degree_eq_le_two (toSimpleGraph G) D
@@ -175,13 +174,16 @@ theorem edgeColorable_of_card_filter_degree_eq_le_two {V : Type*} [Fintype V] [D
       rw [degree_toSimpleGraph hG v])).trans_le hcard)
   exact edgeColorable_of_edgeLabeling hG hpos C hC
 
-/-- **Theorem 4.5 (Vizing), with $D > 0$ in its second part.** Let $G$ be a finite graph whose
-edges have exactly two vertices and let $d_G(v) \le D$ for every vertex $v$. Then $G$ is
-$(D + 1)$-edge-colourable, and if $D > 0$ and at most two vertices $v$ have $d_G(v) = D$, then $G$
-is $D$-edge-colourable.
+/-- **Vizing's theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.5). Let $G$ be a graph on a
+finite vertex set $V$, given as a set of two-element subsets of $V$, and let $D \in \mathbb N$ with
+$d_G(v) \le D$ for every vertex $v$. Then $G$ has a proper edge colouring with colours in $[D + 1] =
+\{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If moreover $D > 0$ and at
+most two vertices $v$ have $d_G(v) = D$, then $G$ has a proper edge colouring with colours in $[D] =
+\{0, \dots, D - 1\}$.
 
-The hypothesis $D > 0$ in the second part is needed: `EdgeColorable ∅ 0` fails, since no map
-`Finset V → Fin 0` exists. The paper applies the second part only with $D > 0$.
+The paper states the second part without $D > 0$. A colouring here assigns a colour to every
+subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
+with $D > 0$.
 
 Source: V. G. Vizing (1964, 1965); Theorem 4.5 in Kang, Kelly, Kühn, Methuku and Osthus
 (2023). -/
@@ -193,7 +195,16 @@ theorem thm_4_5_of_pos :
   fun _ _ _ _ hG _ hD => ⟨edgeColorable_succ_of_degree_le hG hD,
     fun hpos hcard => edgeColorable_of_card_filter_degree_eq_le_two hG hD hpos hcard⟩
 
-/-- **Theorem 4.5 (Vizing)** in the form `Thm45Statement`. -/
+/-- **Vizing's theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.5). Let $G$ be a graph on a
+finite vertex set $V$, given as a set of two-element subsets of $V$, and let $D \in \mathbb N$ with
+$d_G(v) \le D$ for every vertex $v$. Then $G$ has a proper edge colouring with colours in $[D + 1] =
+\{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If moreover $D > 0$ and at
+most two vertices $v$ have $d_G(v) = D$, then $G$ has a proper edge colouring with colours in $[D] =
+\{0, \dots, D - 1\}$.
+
+The paper states the second part without $D > 0$. A colouring here assigns a colour to every
+subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
+with $D > 0$. -/
 theorem thm_4_5 : Thm45Statement := thm_4_5_of_pos
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

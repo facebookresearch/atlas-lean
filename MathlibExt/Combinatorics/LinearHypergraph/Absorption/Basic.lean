@@ -23,16 +23,13 @@ degree less than $k$, which the $i$-th step avoids.
 
 ## Main results
 
-* `exists_pairwise_disjoint_of_step`: the one-by-one construction of pairwise disjoint matchings.
 * `exists_injective_mem_of_le_card`: distinct representatives from sets of size at least $k$.
-* `exists_matchingSystem_extension`: turning absorbing matchings into extensions $N_i'$ of the
-  matchings $N_i$ of a linear multi-hypergraph.
 * `perfectCoverage_of_sdiff_eq_empty`, `nearlyPerfectCoverage_of_sdiff_subset`: coverage from
   the uncovered parts of $U$.
-* `exists_matching_covering_of_upperDensity`: a matching covering one side of a bipartite
-  subgraph of $R$ avoiding a forbidden graph (from Observation 7.8).
-* `exists_perfect_matching_of_upperReg`: a perfect matching of $R[X]$ avoiding a forbidden graph
-  (from Observation 7.9).
+
+Private steps build pairwise disjoint matchings one by one, turn absorbing matchings into
+extensions $N_i'$ of the matchings $N_i$, and find matchings of $R$ avoiding a forbidden graph
+(from Observations 7.8 and 7.9).
 -/
 
 @[expose] public section
@@ -47,7 +44,7 @@ variable {V : Type*} [DecidableEq V]
 
 /-- **Degree and neighbourhood.** In a graph $G$ (every edge has two vertices),
 $d_G(v) \le |N_G(v)|$. -/
-theorem degree_le_card_nbr [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
+private theorem degree_le_card_nbr [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
     (v : V) : degree G v ≤ (nbr G v).card := by
   unfold degree
   calc (G.filter fun e => v ∈ e).card
@@ -72,7 +69,7 @@ theorem degree_le_card_nbr [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G
 
 /-- **Forbidden edges at a vertex.** For a graph $R$, the number of $w \in N_R(u) \cap Y$ with
 $uw \in F$ is at most $d_F(u)$. -/
-theorem card_filter_mem_le_degree [Fintype V] {R : Finset (Finset V)}
+private theorem card_filter_mem_le_degree [Fintype V] {R : Finset (Finset V)}
     (hR : ∀ e ∈ R, e.card = 2) (F : Finset (Finset V)) (u : V) (Y : Finset V) :
     ((nbr R u ∩ Y).filter fun w => ({w, u} : Finset V) ∈ F).card ≤ degree F u := by
   unfold degree
@@ -94,8 +91,8 @@ theorem card_filter_mem_le_degree [Fintype V] {R : Finset (Finset V)}
     · exact h
     · exact absurd (mem_singleton.1 h) hw2
 
-/-- **Available neighbours.** For a graph $R$ and a forbidden graph $F$,
-$|\{w \in N_R(u) \cap Y : uw \notin F\}| \ge |N_R(u) \cap Y| - d_F(u)$. -/
+-- **Available neighbours.** For a graph $R$ and a forbidden graph $F$,
+-- $|\{w \in N_R(u) \cap Y : uw \notin F\}| \ge |N_R(u) \cap Y| - d_F(u)$.
 theorem card_nbr_inter_sub_degree_le [Fintype V] {R : Finset (Finset V)}
     (hR : ∀ e ∈ R, e.card = 2) (F : Finset (Finset V)) (u : V) (Y : Finset V) :
     ((nbr R u ∩ Y).card : ℝ) - degree F u ≤
@@ -111,8 +108,8 @@ theorem card_nbr_inter_sub_degree_le [Fintype V] {R : Finset (Finset V)}
       degree F u := by exact_mod_cast h2
   linarith
 
-/-- **Neighbours inside a set.** If $|N| \ge a$ then $|N \cap Y| \ge a - (n - |Y|)$, where
-$n = |V|$. -/
+-- **Neighbours inside a set.** If $|N| \ge a$ then $|N \cap Y| \ge a - (n - |Y|)$, where
+-- $n = |V|$.
 theorem sub_le_card_inter [Fintype V] {N : Finset V} {a : ℝ} (h : a ≤ N.card) (Y : Finset V) :
     a - (Fintype.card V - Y.card) ≤ (N ∩ Y).card := by
   have h1 := card_inter_add_card_sdiff N Y
@@ -124,7 +121,7 @@ theorem sub_le_card_inter [Fintype V] {N : Finset V} {a : ℝ} (h : a ≤ N.card
     exact_mod_cast this
   linarith
 
-/-- **Neighbours outside a set.** If $|N| \ge a$ then $|N \setminus Y| \ge a - |Y|$. -/
+-- **Neighbours outside a set.** If $|N| \ge a$ then $|N \setminus Y| \ge a - |Y|$.
 theorem sub_le_card_sdiff {N : Finset V} {a : ℝ} (h : a ≤ N.card) (Y : Finset V) :
     a - Y.card ≤ (N \ Y).card := by
   have h1 := card_inter_add_card_sdiff N Y
@@ -134,7 +131,7 @@ theorem sub_le_card_sdiff {N : Finset V} {a : ℝ} (h : a ≤ N.card) (Y : Finse
   linarith
 
 /-- **Edges between two sets.** $e_G(S, T) \le |S||T|$. -/
-theorem eBetween_le_mul (G : Finset (Finset V)) (S T : Finset V) :
+private theorem eBetween_le_mul (G : Finset (Finset V)) (S T : Finset V) :
     eBetween G S T ≤ S.card * T.card := by
   unfold eBetween
   exact (card_filter_le _ _).trans (card_product S T).le
@@ -142,7 +139,7 @@ theorem eBetween_le_mul (G : Finset (Finset V)) (S T : Finset V) :
 /-- **Upper regularity of a subgraph.** If $R \subseteq G$ is upper $(\rho, \xi, G)$-regular with
 $\rho \ge 0$, then $e_R(S, T) \le (\rho + \xi)|S||T|$ for disjoint $S, T$ with
 $|S|, |T| \ge \xi n$. -/
-theorem eBetween_le_of_isUpperReg [Fintype V] {R G : Finset (Finset V)} {ρ ξ : ℝ}
+private theorem eBetween_le_of_isUpperReg [Fintype V] {R G : Finset (Finset V)} {ρ ξ : ℝ}
     (hRG : R ⊆ G) (h : IsUpperReg R G ρ ξ) (hρ : 0 ≤ ρ) {S T : Finset V} (hST : Disjoint S T)
     (hS : ξ * Fintype.card V ≤ S.card) (hT : ξ * Fintype.card V ≤ T.card) :
     (eBetween R S T : ℝ) ≤ (ρ + ξ) * S.card * T.card := by
@@ -154,8 +151,8 @@ theorem eBetween_le_of_isUpperReg [Fintype V] {R G : Finset (Finset V)} {ρ ξ :
 
 /-! ### Building pairwise disjoint matchings one by one -/
 
-/-- **A matching meets each vertex at most once.** If $M$ is a matching, at most one edge of $M$
-contains $v$. -/
+-- **A matching meets each vertex at most once.** If $M$ is a matching, at most one edge of $M$
+-- contains $v$.
 theorem IsMatchingFam.degree_le_one {M : Finset (Finset V)} (hM : IsMatchingFam id M) (v : V) :
     degree M v ≤ 1 := by
   unfold degree
@@ -169,7 +166,7 @@ theorem IsMatchingFam.degree_le_one {M : Finset (Finset V)} (hM : IsMatchingFam 
 /-- **One-by-one construction.** Let $P_1, \dots, P_k$ be properties of matchings. If for each
 $i$ and every graph $F$ of maximum degree at most $k$ some matching $M$ with $P_i(M)$ avoids
 $F$, then there are pairwise disjoint $M_1, \dots, M_k$ with $P_i(M_i)$ for all $i$. -/
-theorem exists_pairwise_disjoint_of_step {k : ℕ} (P : Fin k → Finset (Finset V) → Prop)
+private theorem exists_pairwise_disjoint_of_step {k : ℕ} (P : Fin k → Finset (Finset V) → Prop)
     (hP : ∀ i M, P i M → IsMatchingFam id M)
     (step : ∀ i (F : Finset (Finset V)), (∀ v, degree F v ≤ k) → ∃ M, P i M ∧ Disjoint M F) :
     ∃ M : Fin k → Finset (Finset V), (∀ i, P i (M i)) ∧
@@ -231,8 +228,8 @@ theorem exists_pairwise_disjoint_of_step {k : ℕ} (P : Fin k → Finset (Finset
   exact ⟨M, fun i => hMP i i.isLt, hMd⟩
 
 omit [DecidableEq V] in
-/-- **Distinct representatives.** If each of $T_1, \dots, T_k$ has at least $k$ elements, there
-are distinct $u_1, \dots, u_k$ with $u_i \in T_i$. -/
+-- **Distinct representatives.** If each of $T_1, \dots, T_k$ has at least $k$ elements, there
+-- are distinct $u_1, \dots, u_k$ with $u_i \in T_i$.
 theorem exists_injective_mem_of_le_card {k : ℕ} (T : Fin k → Finset V)
     (hT : ∀ i, k ≤ (T i).card) : ∃ u : Fin k → V, Function.Injective u ∧ ∀ i, u i ∈ T i := by
   classical
@@ -254,7 +251,7 @@ $M_1, \dots, M_k \subseteq R$ are pairwise disjoint matchings with $V(M_i) \cap 
 \emptyset$, then $N_i' = N_i \cup \{j \in s : E_j \in M_i\}$ are edge-disjoint matchings,
 $N_i \subseteq N_i'$, every new edge of $N_i'$ lies in $M_i$, and $V(N_i') = V(N_i) \cup
 V(M_i)$. -/
-theorem exists_matchingSystem_extension [DecidableEq ι] {E : ι → Finset V} {s : Finset ι}
+private theorem exists_matchingSystem_extension [DecidableEq ι] {E : ι → Finset V} {s : Finset ι}
     (hlin : IsLinearFam E s) {R : Finset (Finset V)} (hR : R ⊆ twoEdges E s) {k : ℕ}
     {N : Fin k → Finset ι} (hN : IsMatchingSystem E s N) (hNR : ∀ i, ∀ j ∈ N i, E j ∉ R)
     (M : Fin k → Finset (Finset V)) (hMR : ∀ i, M i ⊆ R) (hMm : ∀ i, IsMatchingFam id (M i))
@@ -308,15 +305,15 @@ theorem exists_matchingSystem_extension [DecidableEq ι] {E : ι → Finset V} {
       · obtain ⟨j, hjs, -, rfl⟩ := mem_twoEdges.1 (hR (hMR i heM))
         exact ⟨j, Or.inr ⟨hjs, heM⟩, hv⟩
 
-/-- **Perfect coverage from empty defects.** If $U \subseteq V(N_i')$ for all $i$ in the form
-$U \setminus V(N_i') = \emptyset$, then $(N_i')$ has perfect coverage of $U$. -/
+-- **Perfect coverage from empty defects.** If $U \subseteq V(N_i')$ for all $i$ in the form
+-- $U \setminus V(N_i') = \emptyset$, then $(N_i')$ has perfect coverage of $U$.
 theorem perfectCoverage_of_sdiff_eq_empty {κ : Type*} {E : ι → Finset V} {N' : κ → Finset ι}
     {U : Finset V} (h : ∀ i, U \ covered E (N' i) ⊆ ∅) : PerfectCoverage E N' U :=
   fun i => sdiff_eq_empty_iff_subset.1 (subset_empty.1 (h i))
 
-/-- **Nearly-perfect coverage from distinct defects.** If $u_1, \dots, u_k \in S$ are distinct and
-$U \setminus V(N_i') \subseteq \{u_i\}$ for all $i$, then $(N_i')$ has nearly-perfect coverage of
-$U$ with defects in $S$. -/
+-- **Nearly-perfect coverage from distinct defects.** If $u_1, \dots, u_k \in S$ are distinct and
+-- $U \setminus V(N_i') \subseteq \{u_i\}$ for all $i$, then $(N_i')$ has nearly-perfect coverage of
+-- $U$ with defects in $S$.
 theorem nearlyPerfectCoverage_of_sdiff_subset {k : ℕ} {E : ι → Finset V}
     {N' : Fin k → Finset ι} {U S : Finset V} (u : Fin k → V) (hu : Function.Injective u)
     (huS : ∀ i, u i ∈ S) (h : ∀ i, U \ covered E (N' i) ⊆ {u i}) :
@@ -337,7 +334,7 @@ neighbours $b \in B$ with $ab \in R \setminus F$, that $e_R(S, T) \le \lambda |S
 $S \subseteq A$, $T \subseteq B$ with $|S|, |T| \ge t$, and that $t \le D$, $\lambda \ge 0$,
 $\lambda |A| < D$. Then there is a matching $M \subseteq R \setminus F$ with
 $A \subseteq V(M) \subseteq A \cup B$. -/
-theorem exists_matching_covering_of_upperDensity [Fintype V] {R : Finset (Finset V)}
+private theorem exists_matching_covering_of_upperDensity [Fintype V] {R : Finset (Finset V)}
     (F : Finset (Finset V)) {A B : Finset V} (hAB : Disjoint A B) {D t lam : ℝ}
     (hdeg : ∀ a ∈ A, D ≤ ((nbr R a ∩ B).filter fun b => ({b, a} : Finset V) ∉ F).card)
     (ht : t ≤ D) (hlam0 : 0 ≤ lam) (hlam : lam * A.card < D)
@@ -412,7 +409,7 @@ $12 \xi \le \rho$ and $64 \le \rho^2 m$. If every $x \in X$ has at least $3 \rho
 neighbours $y \in X$ with $xy \in R \setminus F$, and $e_R(S, T) \le (\rho + \xi)|S||T|$ for all
 disjoint $S, T \subseteq X$ with $|S|, |T| \ge \xi m$, then there is a matching
 $M \subseteq R \setminus F$ with $V(M) = X$. -/
-theorem exists_perfect_matching_of_upperReg [Fintype V] {R : Finset (Finset V)}
+private theorem exists_perfect_matching_of_upperReg [Fintype V] {R : Finset (Finset V)}
     (hR2 : ∀ e ∈ R, e.card = 2) (F : Finset (Finset V)) {X : Finset V} {ρ ξ : ℝ} (hξ0 : 0 < ξ)
     (hξ : 12 * ξ ≤ ρ)
     (hm : 64 ≤ ρ ^ 2 * X.card) (heven : Even X.card)
@@ -525,8 +522,8 @@ theorem exists_perfect_matching_of_upperReg [Fintype V] {R : Finset (Finset V)}
 
 /-! ### Absorbers, typicality and pseudorandomness -/
 
-/-- **Edges between two sets are monotone.** If $G \subseteq G'$ then
-$e_G(S, T) \le e_{G'}(S, T)$. -/
+-- **Edges between two sets are monotone.** If $G \subseteq G'$ then
+-- $e_G(S, T) \le e_{G'}(S, T)$.
 theorem eBetween_mono_graph {G G' : Finset (Finset V)} (h : G ⊆ G') (S T : Finset V) :
     eBetween G S T ≤ eBetween G' S T := by
   unfold eBetween
@@ -536,13 +533,13 @@ theorem eBetween_mono_graph {G G' : Finset (Finset V)} (h : G ⊆ G') (S T : Fin
   exact ⟨hp.1, h hp.2⟩
 
 /-- **Neighbourhoods in $G'$.** For $u \in U$, $N_{G'}(u) = N_G(u)$. -/
-theorem nbr_nearFullGraph [Fintype V] {E : ι → Finset V} {s : Finset ι} {ε : ℝ} {u : V}
+private theorem nbr_nearFullGraph [Fintype V] {E : ι → Finset V} {s : Finset ι} {ε : ℝ} {u : V}
     (hu : u ∈ nearFullVerts E s ε) : nbr (nearFullGraph E s ε) u = nbr (twoEdges E s) u := by
   ext w
   simp only [mem_nbr, nearFullGraph, mem_filter]
   exact ⟨fun h => h.1, fun h => ⟨h, ⟨u, mem_inter.2 ⟨by simp, hu⟩⟩⟩⟩
 
-/-- **Degrees of vertices in $U$.** For $u \in U$, $|N_G(u)| \ge (1 - \varepsilon) n$. -/
+-- **Degrees of vertices in $U$.** For $u \in U$, $|N_G(u)| \ge (1 - \varepsilon) n$.
 theorem le_card_nbr_twoEdges [Fintype V] {E : ι → Finset V} {s : Finset ι} {ε : ℝ} {u : V}
     (hu : u ∈ nearFullVerts E s ε) :
     (1 - ε) * Fintype.card V ≤ (nbr (twoEdges E s) u).card := by
@@ -552,7 +549,7 @@ theorem le_card_nbr_twoEdges [Fintype V] {E : ι → Finset V} {s : Finset ι} {
     (fun e he => card_eq_two_of_mem_twoEdges he) u
   exact h1.trans (by exact_mod_cast h2)
 
-/-- **Edges of an absorber are graph edges.** Every edge of an absorber has two vertices. -/
+-- **Edges of an absorber are graph edges.** Every edge of an absorber has two vertices.
 theorem IsAbsorber.card_eq_two [Fintype V] {E : ι → Finset V} {s : Finset ι}
     {𝒱 R : Finset (Finset V)} {ρ γ ξ ε : ℝ} (h : IsAbsorber E s 𝒱 R ρ γ ξ ε) :
     ∀ e ∈ R, e.card = 2 := by
@@ -561,8 +558,8 @@ theorem IsAbsorber.card_eq_two [Fintype V] {E : ι → Finset V} {s : Finset ι}
   unfold nearFullGraph at this
   exact card_eq_two_of_mem_twoEdges (mem_filter.1 this).1
 
-/-- **Typicality inside a set.** If $R$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber for
-$\mathcal V \ni X$ and $u \in U$, then $|N_R(u) \cap X| \ge \rho |N_G(u) \cap X| - \gamma n$. -/
+-- **Typicality inside a set.** If $R$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber for
+-- $\mathcal V \ni X$ and $u \in U$, then $|N_R(u) \cap X| \ge \rho |N_G(u) \cap X| - \gamma n$.
 theorem IsAbsorber.le_card_nbr_inter [Fintype V] {E : ι → Finset V} {s : Finset ι}
     {𝒱 R : Finset (Finset V)} {ρ γ ξ ε : ℝ} (h : IsAbsorber E s 𝒱 R ρ γ ξ ε) {X : Finset V}
     (hX : X ∈ 𝒱) {u : V} (hu : u ∈ nearFullVerts E s ε) :
@@ -571,9 +568,9 @@ theorem IsAbsorber.le_card_nbr_inter [Fintype V] {E : ι → Finset V} {s : Fins
   rw [nbr_nearFullGraph hu] at h1
   linarith [(abs_le.1 h1).1]
 
-/-- **Typicality outside a set.** If $R$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber for
-$\mathcal V \ni X$ and $u \in U$, then $|N_R(u) \setminus X| \ge
-\rho |N_G(u) \setminus X| - \gamma n$. -/
+-- **Typicality outside a set.** If $R$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber for
+-- $\mathcal V \ni X$ and $u \in U$, then $|N_R(u) \setminus X| \ge
+-- \rho |N_G(u) \setminus X| - \gamma n$.
 theorem IsAbsorber.le_card_nbr_sdiff [Fintype V] {E : ι → Finset V} {s : Finset ι}
     {𝒱 R : Finset (Finset V)} {ρ γ ξ ε : ℝ} (h : IsAbsorber E s 𝒱 R ρ γ ξ ε) {X : Finset V}
     (hX : X ∈ 𝒱) {u : V} (hu : u ∈ nearFullVerts E s ε) :
@@ -582,9 +579,9 @@ theorem IsAbsorber.le_card_nbr_sdiff [Fintype V] {E : ι → Finset V} {s : Fins
   rw [nbr_nearFullGraph hu] at h1
   linarith [(abs_le.1 h1).1]
 
-/-- **Pseudorandomness bounds.** If $M$ is $(\gamma, \kappa)$-pseudorandom with respect to a
-family containing $S$, then $\gamma |S| - \kappa n \le |S \setminus V(M)| \le
-\gamma |S| + \kappa n$. -/
+-- **Pseudorandomness bounds.** If $M$ is $(\gamma, \kappa)$-pseudorandom with respect to a
+-- family containing $S$, then $\gamma |S| - \kappa n \le |S \setminus V(M)| \le
+-- \gamma |S| + \kappa n$.
 theorem IsPseudorandom.bounds [Fintype V] {E : ι → Finset V} {M : Finset ι}
     {Fam : Finset (Finset V)} {γ κ : ℝ} (h : IsPseudorandom E M Fam γ κ) {S : Finset V}
     (hS : S ∈ Fam) :
@@ -593,22 +590,22 @@ theorem IsPseudorandom.bounds [Fintype V] {E : ι → Finset V} {M : Finset ι}
   have := abs_le.1 (h S hS)
   constructor <;> linarith [this.1, this.2]
 
-/-- $N_R(u) \cap U$ belongs to $\mathcal F(R) \cup \{U, S\}$ for $u \in U$. -/
+-- $N_R(u) \cap U$ belongs to $\mathcal F(R) \cup \{U, S\}$ for $u \in U$.
 theorem nbr_inter_mem_family [Fintype V] {R : Finset (Finset V)} {U : Finset V}
     (S : Finset V) {u : V} (hu : u ∈ U) :
     nbr R u ∩ U ∈ insert U (insert S (absorptionFamily R U)) :=
   mem_insert_of_mem (mem_insert_of_mem (mem_union_left _
     (mem_image_of_mem (fun u => nbr R u ∩ U) hu)))
 
-/-- $N_R(u) \setminus U$ belongs to $\mathcal F(R) \cup \{U, S\}$ for $u \in U$. -/
+-- $N_R(u) \setminus U$ belongs to $\mathcal F(R) \cup \{U, S\}$ for $u \in U$.
 theorem nbr_sdiff_mem_family [Fintype V] {R : Finset (Finset V)} {U : Finset V}
     (S : Finset V) {u : V} (hu : u ∈ U) :
     nbr R u \ U ∈ insert U (insert S (absorptionFamily R U)) :=
   mem_insert_of_mem (mem_insert_of_mem (mem_union_right _
     (mem_image_of_mem (fun u => nbr R u \ U) hu)))
 
-/-- **Losing at most one vertex.** If $X \subseteq Y$ then
-$|N \cap Y| \le |N \cap X| + |Y \setminus X|$. -/
+-- **Losing at most one vertex.** If $X \subseteq Y$ then
+-- $|N \cap Y| \le |N \cap X| + |Y \setminus X|$.
 theorem card_inter_le_card_inter_add (N : Finset V) {X Y : Finset V} :
     (N ∩ Y).card ≤ (N ∩ X).card + (Y \ X).card := by
   refine (card_le_card ?_).trans (card_union_le _ _)
@@ -618,8 +615,8 @@ theorem card_inter_le_card_inter_add (N : Finset V) {X Y : Finset V} :
   · exact mem_union_left _ (mem_inter.2 ⟨hx.1, h⟩)
   · exact mem_union_right _ (mem_sdiff.2 ⟨hx.2, h⟩)
 
-/-- **Removing a vertex from an odd set.** If $|Y|$ is odd and $w \in Y$, then
-$|Y \setminus \{w\}|$ is even. -/
+-- **Removing a vertex from an odd set.** If $|Y|$ is odd and $w \in Y$, then
+-- $|Y \setminus \{w\}|$ is even.
 theorem even_card_erase_of_not_even {Y : Finset V} {w : V} (hw : w ∈ Y) (h : ¬ Even Y.card) :
     Even (Y.erase w).card := by
   rw [card_erase_of_mem hw]
@@ -630,11 +627,11 @@ theorem even_card_erase_of_not_even {Y : Finset V} {w : V} (hw : w ∈ Y) (h : �
   rw [hc, Nat.add_sub_cancel]
   exact h
 
-/-- **Covering one side with an absorber** (Observation 7.8 for absorbers). If $R$ is a
-$(\rho, \gamma, \xi, \varepsilon)$-absorber, $A \subseteq U$, $B$ is disjoint from $U$, every
-$a \in A$ has at least $D$ neighbours $b \in B$ with $ab \in R \setminus F$, $\xi n \le D$ and
-$(\rho + \xi)|A| < D$, then a matching $M \subseteq R \setminus F$ satisfies
-$A \subseteq V(M) \subseteq A \cup B$. -/
+-- **Covering one side with an absorber** (Observation 7.8 for absorbers). If $R$ is a
+-- $(\rho, \gamma, \xi, \varepsilon)$-absorber, $A \subseteq U$, $B$ is disjoint from $U$, every
+-- $a \in A$ has at least $D$ neighbours $b \in B$ with $ab \in R \setminus F$, $\xi n \le D$ and
+-- $(\rho + \xi)|A| < D$, then a matching $M \subseteq R \setminus F$ satisfies
+-- $A \subseteq V(M) \subseteq A \cup B$.
 theorem exists_matching_covering_of_isAbsorber [Fintype V] {E : ι → Finset V} {s : Finset ι}
     {𝒱 R : Finset (Finset V)} {ρ γ ξ ε : ℝ} (h : IsAbsorber E s 𝒱 R ρ γ ξ ε) (hρ : 0 ≤ ρ)
     (hξ : 0 ≤ ξ) (F : Finset (Finset V)) {A B : Finset V} (hA : A ⊆ nearFullVerts E s ε)
@@ -646,11 +643,11 @@ theorem exists_matching_covering_of_isAbsorber [Fintype V] {E : ι → Finset V}
   exact exists_matching_covering_of_upperDensity F hAB hdeg ht (by linarith) hlam
     fun S hS T hT hSt hTt => eBetween_le_of_isUpperReg h.1 h.2.2 hρ (hAB.mono hS hT) hSt hTt
 
-/-- **A perfect matching with an absorber** (Observation 7.9 for absorbers). If $R$ is a
-$(\rho, \gamma, \xi, \varepsilon)$-absorber, $X$ has even size $m > 0$ with
-$12 \xi n / m \le \rho$ and $64 \le \rho^2 m$, and every $x \in X$ has at least $3 \rho m / 4$
-neighbours $y \in X$ with $xy \in R \setminus F$, then a matching $M \subseteq R \setminus F$
-satisfies $V(M) = X$. -/
+-- **A perfect matching with an absorber** (Observation 7.9 for absorbers). If $R$ is a
+-- $(\rho, \gamma, \xi, \varepsilon)$-absorber, $X$ has even size $m > 0$ with
+-- $12 \xi n / m \le \rho$ and $64 \le \rho^2 m$, and every $x \in X$ has at least $3 \rho m / 4$
+-- neighbours $y \in X$ with $xy \in R \setminus F$, then a matching $M \subseteq R \setminus F$
+-- satisfies $V(M) = X$.
 theorem exists_perfect_matching_of_isAbsorber [Fintype V] {E : ι → Finset V} {s : Finset ι}
     {𝒱 R : Finset (Finset V)} {ρ γ ξ ε : ℝ} (h : IsAbsorber E s 𝒱 R ρ γ ξ ε) (hρ : 0 ≤ ρ)
     (hξ0 : 0 < ξ) (F : Finset (Finset V)) {X : Finset V} (hX : 0 < X.card)
@@ -675,13 +672,13 @@ theorem exists_perfect_matching_of_isAbsorber [Fintype V] {E : ι → Finset V} 
       (Nat.cast_nonneg _)
   linarith
 
-/-- **Extensions from one-by-one steps.** Let $(E, s)$ be a linear multi-hypergraph,
-$R \subseteq H^{(2)}$ and $N_1, \dots, N_k$ edge-disjoint matchings with no edge in $R$.
-Suppose that for each $i$ and every graph $F$ of maximum degree at most $k$ there is a matching
-$M \subseteq R \setminus F$ with $V(M) \cap V(N_i) = \emptyset$ and
-$U \setminus (V(N_i) \cup V(M)) \subseteq D_i$. Then there are edge-disjoint matchings
-$N_i' \supseteq N_i$ with $N_i' \setminus N_i \subseteq R$ and
-$U \setminus V(N_i') \subseteq D_i$. -/
+-- **Extensions from one-by-one steps.** Let $(E, s)$ be a linear multi-hypergraph,
+-- $R \subseteq H^{(2)}$ and $N_1, \dots, N_k$ edge-disjoint matchings with no edge in $R$.
+-- Suppose that for each $i$ and every graph $F$ of maximum degree at most $k$ there is a matching
+-- $M \subseteq R \setminus F$ with $V(M) \cap V(N_i) = \emptyset$ and
+-- $U \setminus (V(N_i) \cup V(M)) \subseteq D_i$. Then there are edge-disjoint matchings
+-- $N_i' \supseteq N_i$ with $N_i' \setminus N_i \subseteq R$ and
+-- $U \setminus V(N_i') \subseteq D_i$.
 theorem exists_extension_of_step [DecidableEq ι] {E : ι → Finset V} {s : Finset ι}
     (hlin : IsLinearFam E s) {R : Finset (Finset V)} (hR : R ⊆ twoEdges E s) {k : ℕ}
     {N : Fin k → Finset ι} (hN : IsMatchingSystem E s N) (hNR : ∀ i, ∀ j ∈ N i, E j ∉ R)
@@ -703,15 +700,15 @@ theorem exists_extension_of_step [DecidableEq ι] {E : ι → Finset V} {s : Fin
   rw [hcov i]
   exact (hMP i).2.2.2
 
-/-- **Vertex set of a matching with one more edge.** $V(M \cup \{e\}) = e \cup V(M)$. -/
+-- **Vertex set of a matching with one more edge.** $V(M \cup \{e\}) = e \cup V(M)$.
 theorem covered_id_insert (e : Finset V) (M : Finset (Finset V)) :
     covered id (insert e M) = e ∪ covered id M := by
   unfold covered
   rw [biUnion_insert]
   rfl
 
-/-- **Adding a disjoint edge to a matching.** If $M$ is a matching and $e$ is disjoint from
-$V(M)$, then $M \cup \{e\}$ is a matching. -/
+-- **Adding a disjoint edge to a matching.** If $M$ is a matching and $e$ is disjoint from
+-- $V(M)$, then $M \cup \{e\}$ is a matching.
 theorem IsMatchingFam.insert_of_disjoint {M : Finset (Finset V)} (hM : IsMatchingFam id M)
     {e : Finset V} (he : Disjoint e (covered id M)) : IsMatchingFam id (insert e M) := by
   unfold IsMatchingFam at hM ⊢

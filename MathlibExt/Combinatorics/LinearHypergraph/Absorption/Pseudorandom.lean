@@ -35,16 +35,38 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Finset Topology
 
-/-- **Lemma 7.6 with explicit constants.** Let $0 < \rho \le 1$, $\varepsilon \le 1/100$,
-$0 < \gamma \le \rho/1000$, $0 \le \kappa \le \gamma\rho/1000$, $0 \le \xi \le \kappa$ and
-$n \ge 1$. Let $(E, s)$ be a linear multi-hypergraph on $n$ vertices, $R \subseteq H^{(2)}$,
-$k \le \kappa n$, and $N_1, \dots, N_k$ edge-disjoint matchings such that each
-$(H, N_i, R, \emptyset)$ is $(\rho, \varepsilon, \gamma, \kappa, \xi)$-absorbable by
-pseudorandomness. If $|U| \le n/100$, there are edge-disjoint matchings $N_i' \supseteq N_i$ with
-$N_i' \setminus N_i \subseteq R$ having perfect coverage of $U$.
+/-- **Absorption when $U$ is small, with explicit constants** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma
+7.6). Let $\rho, \varepsilon, \gamma, \kappa, \xi$ be real numbers with $0 < \rho \le 1$,
+$\varepsilon \le 1/100$ (no lower bound on $\varepsilon$ is assumed), $0 < \gamma \le \rho/1000$,
+$0 \le \kappa \le \gamma\rho/1000$ and $0 \le \xi \le \kappa$. Let $V$ be a finite vertex set with
+$n = |V|$ and let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on $V$: an indexed family of
+vertex sets over a finite index set $s$ with $|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$.
+Let $G = H^{(2)}$ be the graph of the edges $E_i$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Assume
+$n \ge 1$. Let $R \subseteq G$, let $k$ be a natural number with $k \le \kappa n$, and let
+$N_1, \dots, N_k$ be edge-disjoint matchings such that each $(H, N_i, R, \emptyset)$ is $(\rho,
+\varepsilon, \gamma, \kappa, \xi)$-absorbable by pseudorandomness. If $|U| \le n/100$, then there
+are edge-disjoint matchings $N_1', \dots, N_k'$ with $N_i \subseteq N_i'$ and $E_j \in R$ for every
+$j \in N_i' \setminus N_i$, having perfect coverage of $U$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 7.6. -/
+Matchings are sets of indices: $N \subseteq s$ is a matching when the edges $E_j$, $j \in N$, are
+pairwise disjoint, and $V(N) = \bigcup_{j \in N} E_j$; matchings $N_1, \dots, N_k$ are edge-disjoint
+when each is a matching contained in $s$ and they are pairwise disjoint as sets of indices. A
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$ (Definition
+7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and
+upper $(\rho, \xi, G')$-regular (Definition 7.1). $(H, N, R, S)$ is $(\rho, \varepsilon, \gamma,
+\kappa, \xi)$-absorbable by pseudorandomness (Definition 7.5) when $S \subseteq U$, $R \subseteq G$,
+$N \subseteq s$ is a matching with $E_j \notin R$ for every $j \in N$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$ such that $\bigl||X \setminus V(N)| - \gamma |X|\bigr| \le
+\kappa n$ for every $X$ in $\mathcal F(R) \cup \{U, S\}$, where $\mathcal F(R) = \{N_R(u) \cap U : u
+\in U\} \cup \{N_R(u) \setminus U : u \in U\}$. The family $(N_i')$ has perfect coverage of $U$ when
+$U \subseteq V(N_i')$ for every $i$.
+
+The paper states the lemma for a hierarchy of constants; this version fixes explicit constants.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.6. -/
 theorem lemma_7_6_of_le {ρ ε γ κ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hε1 : ε ≤ 1 / 100)
     (hγ : 0 < γ) (hγρ : γ ≤ ρ / 1000) (hκ : 0 ≤ κ) (hκγ : κ ≤ γ * ρ / 1000) (hξ : 0 ≤ ξ)
     (hξκ : ξ ≤ κ) {V : Type*} [Fintype V] [DecidableEq V] (hn : 1 ≤ Fintype.card V)
@@ -129,15 +151,38 @@ theorem lemma_7_6_of_le {ρ ε γ κ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) 
       exact absurd (hAcov (Finset.mem_sdiff.2 ⟨hx.1, hx.2.1⟩)) hx.2.2)
   exact ⟨N', hN', hsub, perfectCoverage_of_sdiff_eq_empty hcov⟩
 
-/-- **Lemma 7.6 (absorption when $U$ is small).** For constants
-$0 < 1/n_0 \ll \xi \ll \kappa \ll \gamma \ll \rho, \varepsilon \ll 1$ and $n \ge n_0$: let
-$H$ be a linear multi-hypergraph on $n$ vertices, $R \subseteq E(G)$, $k \le \kappa n$, and
-$N_1, \dots, N_k$ edge-disjoint matchings such that each $(H, N_i, R, \emptyset)$ is
-absorbable by pseudorandomness. If $|U| \le n/100$, there are edge-disjoint matchings
-$N_i' \supseteq N_i$ with $N_i' \setminus N_i \subseteq R$ having perfect coverage of $U$.
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 7.6.** Absorption when $U$ is small. The constants
+follow the paper's hierarchy $0 < 1/n_0 \ll \xi \ll \kappa \ll \gamma \ll \rho, \varepsilon \ll 1$:
+the statement holds for all sufficiently small $\rho, \varepsilon > 0$, then all sufficiently small
+$\gamma > 0$ (the threshold depending on $\rho, \varepsilon$), then all sufficiently small
+$\kappa > 0$ (depending on $\rho, \varepsilon, \gamma$), then all sufficiently small $\xi > 0$
+(depending on $\rho, \varepsilon, \gamma, \kappa$), and all sufficiently large $n$ (depending on all
+five). Let $V$ be a finite vertex set with $n = |V|$ and let $H = (E_i)_{i \in s}$ be a linear
+multi-hypergraph on $V$: an indexed family of vertex sets over a finite index set $s$ with
+$|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$. Let $G = H^{(2)}$ be the graph of the edges
+$E_i$ with exactly two vertices, $U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of
+edges of $G$ that meet $U$. Let $R \subseteq G$, let $k$ be a natural number with $k \le \kappa n$,
+and let $N_1, \dots, N_k$ be edge-disjoint matchings such that each $(H, N_i, R, \emptyset)$ is
+$(\rho, \varepsilon, \gamma, \kappa, \xi)$-absorbable by pseudorandomness. If $|U| \le n/100$, then
+there are edge-disjoint matchings $N_1', \dots, N_k'$ with $N_i \subseteq N_i'$ and $E_j \in R$ for
+every $j \in N_i' \setminus N_i$, having perfect coverage of $U$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 7.6. -/
+Matchings are sets of indices: $N \subseteq s$ is a matching when the edges $E_j$, $j \in N$, are
+pairwise disjoint, and $V(N) = \bigcup_{j \in N} E_j$; matchings $N_1, \dots, N_k$ are edge-disjoint
+when each is a matching contained in $s$ and they are pairwise disjoint as sets of indices. A
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$ (Definition
+7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and
+upper $(\rho, \xi, G')$-regular (Definition 7.1). $(H, N, R, S)$ is $(\rho, \varepsilon, \gamma,
+\kappa, \xi)$-absorbable by pseudorandomness (Definition 7.5) when $S \subseteq U$, $R \subseteq G$,
+$N \subseteq s$ is a matching with $E_j \notin R$ for every $j \in N$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$ such that $\bigl||X \setminus V(N)| - \gamma |X|\bigr| \le
+\kappa n$ for every $X$ in $\mathcal F(R) \cup \{U, S\}$, where $\mathcal F(R) = \{N_R(u) \cap U : u
+\in U\} \cup \{N_R(u) \setminus U : u \in U\}$. The family $(N_i')$ has perfect coverage of $U$ when
+$U \subseteq V(N_i')$ for every $i$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.6. -/
 theorem lemma_7_6 : Lemma76Statement := by
   have h1 : ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
       ρε ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 100) :=
@@ -155,18 +200,42 @@ theorem lemma_7_6 : Lemma76Statement := by
   exact lemma_7_6_of_le hρ0 hρ1.le hε1.le hγ0 hγ.2.le hκ.1.le hκ.2.le hξ.1.le hξ.2.le hn E s
     hlin R hR k hk N hN habs hU
 
-/-- **Lemma 7.7 with explicit constants.** Let $0 < \rho \le 1$, $0 < \varepsilon \le 10^{-4}$,
-$0 < \gamma \le \rho\varepsilon/20$, $0 \le \kappa \le \min(\gamma^2/4, \gamma\rho\varepsilon/10)$,
-$0 < \xi \le \gamma\rho/4800$ and $\rho^2 \gamma n \ge 10^5$. Let $(E, s)$ be a linear
-multi-hypergraph on $n$ vertices, $R \subseteq H^{(2)}$, $k \le \kappa n$, $S \subseteq U$ with
-$|S| \ge \gamma n$ if $|U| > (1 - 2\varepsilon) n$, and $N_1, \dots, N_k$ edge-disjoint matchings
-such that each $(H, N_i, R, S)$ is $(\rho, \varepsilon, \gamma, \kappa, \xi)$-absorbable by
-pseudorandomness. If $|U| \ge n/100$, there are edge-disjoint matchings $N_i' \supseteq N_i$ with
-$N_i' \setminus N_i \subseteq R$ having perfect coverage of $U$ if $|U| \le (1 - 2\varepsilon) n$,
-and nearly-perfect coverage of $U$ with defects in $S$ otherwise.
+/-- **Absorption when $U$ is large, with explicit constants** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma
+7.7). Let $\rho, \varepsilon, \gamma, \kappa, \xi$ be real numbers with $0 < \rho \le 1$,
+$0 < \varepsilon \le 10^{-4}$, $0 < \gamma \le \rho\varepsilon/20$, $0 \le \kappa \le
+\min(\gamma^2/4, \gamma\rho\varepsilon/10)$ and $0 < \xi \le \gamma\rho/4800$. Let $V$ be a finite
+vertex set with $n = |V|$ and let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on $V$: an
+indexed family of vertex sets over a finite index set $s$ with $|E_i \cap E_j| \le 1$ for all
+distinct $i, j \in s$. Let $G = H^{(2)}$ be the graph of the edges $E_i$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Assume
+$\rho^2 \gamma n \ge 10^5$. Let $R \subseteq G$, let $S \subseteq U$ with $|S| \ge \gamma n$ if
+$|U| > (1 - 2\varepsilon) n$, let $k$ be a natural number with $k \le \kappa n$, and let
+$N_1, \dots, N_k$ be edge-disjoint matchings such that each $(H, N_i, R, S)$ is $(\rho, \varepsilon,
+\gamma, \kappa, \xi)$-absorbable by pseudorandomness. If $|U| \ge n/100$, then there are
+edge-disjoint matchings $N_1', \dots, N_k'$ with $N_i \subseteq N_i'$ and $E_j \in R$ for every
+$j \in N_i' \setminus N_i$, having perfect coverage of $U$ if $|U| \le (1 - 2\varepsilon) n$, and
+nearly-perfect coverage of $U$ with defects in $S$ if $|U| > (1 - 2\varepsilon) n$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 7.7. -/
+Matchings are sets of indices: $N \subseteq s$ is a matching when the edges $E_j$, $j \in N$, are
+pairwise disjoint, and $V(N) = \bigcup_{j \in N} E_j$; matchings $N_1, \dots, N_k$ are edge-disjoint
+when each is a matching contained in $s$ and they are pairwise disjoint as sets of indices. A
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$ (Definition
+7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and
+upper $(\rho, \xi, G')$-regular (Definition 7.1). $(H, N, R, S)$ is $(\rho, \varepsilon, \gamma,
+\kappa, \xi)$-absorbable by pseudorandomness (Definition 7.5) when $S \subseteq U$, $R \subseteq G$,
+$N \subseteq s$ is a matching with $E_j \notin R$ for every $j \in N$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$ such that $\bigl||X \setminus V(N)| - \gamma |X|\bigr| \le
+\kappa n$ for every $X$ in $\mathcal F(R) \cup \{U, S\}$, where $\mathcal F(R) = \{N_R(u) \cap U : u
+\in U\} \cup \{N_R(u) \setminus U : u \in U\}$. The family $(N_i')$ has perfect coverage of $U$ when
+$U \subseteq V(N_i')$ for every $i$, and nearly-perfect coverage of $U$ with defects in $S$
+(Definition 2.1) when every $u \in U$ lies outside $V(N_i')$ for at most one $i$, and for every $i$
+at most one vertex of $U$ lies outside $V(N_i')$, that vertex lying in $S$.
+
+The paper states the lemma for a hierarchy of constants; this version fixes explicit constants.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.7. -/
 theorem lemma_7_7_of_le {ρ ε γ κ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hε : 0 < ε)
     (hε1 : ε ≤ 1 / 10000) (hγ : 0 < γ) (hγρ : γ ≤ ρ * ε / 20) (hκ : 0 ≤ κ)
     (hκ1 : κ ≤ γ ^ 2 / 4) (hκ2 : κ ≤ γ * ρ * ε / 10) (hξ : 0 < ξ) (hξ1 : ξ ≤ γ * ρ / 4800)
@@ -430,18 +499,42 @@ theorem lemma_7_7_of_le {ρ ε γ κ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) 
     exact ⟨N', hN', hsub, fun h => absurd h hreg, fun _ =>
       nearlyPerfectCoverage_of_sdiff_subset u hu (fun i => (Finset.mem_sdiff.1 (huT i)).1) hcov⟩
 
-/-- **Lemma 7.7 (absorption when $U$ is large).** For constants
-$0 < 1/n_0 \ll \xi \ll \kappa \ll \gamma \ll \rho, \varepsilon \ll 1$ and $n \ge n_0$: let
-$H$ be a linear multi-hypergraph on $n$ vertices, $R \subseteq E(G)$, $k \le \kappa n$,
-$S \subseteq U$ with $|S| \ge \gamma n$ if $|U| > (1 - 2\varepsilon) n$, and
-$N_1, \dots, N_k$ edge-disjoint matchings such that each $(H, N_i, R, S)$ is absorbable by
-pseudorandomness. If $|U| \ge n/100$, there are edge-disjoint matchings $N_i' \supseteq N_i$
-with $N_i' \setminus N_i \subseteq R$ having perfect coverage of $U$ if
-$|U| \le (1 - 2\varepsilon) n$, and nearly-perfect coverage of $U$ with defects in $S$
-otherwise.
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 7.7.** Absorption when $U$ is large. The constants
+follow the paper's hierarchy $0 < 1/n_0 \ll \xi \ll \kappa \ll \gamma \ll \rho, \varepsilon \ll 1$:
+the statement holds for all sufficiently small $\rho, \varepsilon > 0$, then all sufficiently small
+$\gamma > 0$ (the threshold depending on $\rho, \varepsilon$), then all sufficiently small
+$\kappa > 0$ (depending on $\rho, \varepsilon, \gamma$), then all sufficiently small $\xi > 0$
+(depending on $\rho, \varepsilon, \gamma, \kappa$), and all sufficiently large $n$ (depending on all
+five). Let $V$ be a finite vertex set with $n = |V|$ and let $H = (E_i)_{i \in s}$ be a linear
+multi-hypergraph on $V$: an indexed family of vertex sets over a finite index set $s$ with
+$|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$. Let $G = H^{(2)}$ be the graph of the edges
+$E_i$ with exactly two vertices, $U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of
+edges of $G$ that meet $U$. Let $R \subseteq G$, let $S \subseteq U$ with $|S| \ge \gamma n$ if
+$|U| > (1 - 2\varepsilon) n$, let $k$ be a natural number with $k \le \kappa n$, and let
+$N_1, \dots, N_k$ be edge-disjoint matchings such that each $(H, N_i, R, S)$ is $(\rho, \varepsilon,
+\gamma, \kappa, \xi)$-absorbable by pseudorandomness. If $|U| \ge n/100$, then there are
+edge-disjoint matchings $N_1', \dots, N_k'$ with $N_i \subseteq N_i'$ and $E_j \in R$ for every
+$j \in N_i' \setminus N_i$, having perfect coverage of $U$ if $|U| \le (1 - 2\varepsilon) n$, and
+nearly-perfect coverage of $U$ with defects in $S$ if $|U| > (1 - 2\varepsilon) n$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 7.7. -/
+Matchings are sets of indices: $N \subseteq s$ is a matching when the edges $E_j$, $j \in N$, are
+pairwise disjoint, and $V(N) = \bigcup_{j \in N} E_j$; matchings $N_1, \dots, N_k$ are edge-disjoint
+when each is a matching contained in $s$ and they are pairwise disjoint as sets of indices. A
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$ (Definition
+7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and
+upper $(\rho, \xi, G')$-regular (Definition 7.1). $(H, N, R, S)$ is $(\rho, \varepsilon, \gamma,
+\kappa, \xi)$-absorbable by pseudorandomness (Definition 7.5) when $S \subseteq U$, $R \subseteq G$,
+$N \subseteq s$ is a matching with $E_j \notin R$ for every $j \in N$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$ such that $\bigl||X \setminus V(N)| - \gamma |X|\bigr| \le
+\kappa n$ for every $X$ in $\mathcal F(R) \cup \{U, S\}$, where $\mathcal F(R) = \{N_R(u) \cap U : u
+\in U\} \cup \{N_R(u) \setminus U : u \in U\}$. The family $(N_i')$ has perfect coverage of $U$ when
+$U \subseteq V(N_i')$ for every $i$, and nearly-perfect coverage of $U$ with defects in $S$
+(Definition 2.1) when every $u \in U$ lies outside $V(N_i')$ for at most one $i$, and for every $i$
+at most one vertex of $U$ lies outside $V(N_i')$, that vertex lying in $S$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.7. -/
 theorem lemma_7_7 : Lemma77Statement := by
   have h1 : ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
       ρε ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 10000) :=

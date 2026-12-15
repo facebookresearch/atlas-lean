@@ -41,15 +41,19 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Finset Topology
 
-/-- **(2.2).** For every $\alpha \in (0, 1)$ and every sufficiently large $n$, a linear
-hypergraph on $n$ vertices has at most $2/\alpha$ edges with at least $\alpha n$ vertices
-(Kang–Kelly–Kühn–Methuku–Osthus, (2.2)). -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, inequality (2.2).** For every real $\alpha \in (0, 1)$ there
+is $n_0$ such that for every $n \ge n_0$: if $H$ is a linear hypergraph on a finite vertex set $V$
+with $|V| = n$ (any two distinct edges share at most one vertex), then at most $2/\alpha$ edges $e
+\in H$ satisfy $|e| \ge \alpha n$. -/
 def Eq22Statement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V],
     Fintype.card V = n → ∀ H : Finset (Finset V), IsLinear H →
     ((H.filter fun e => α * (n : ℝ) ≤ (e.card : ℝ)).card : ℝ) ≤ 2 / α
 
-/-- **(2.2) holds.** -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, inequality (2.2).** For every real $\alpha \in (0, 1)$ there
+is $n_0$ such that for every $n \ge n_0$: if $H$ is a linear hypergraph on a finite vertex set $V$
+with $|V| = n$ (any two distinct edges share at most one vertex), then at most $2/\alpha$ edges $e
+\in H$ satisfy $|e| \ge \alpha n$. The proof shows that $n \ge (2 + \alpha)/\alpha^2$ suffices. -/
 theorem eq22 : Eq22Statement := by
   intro α hα
   filter_upwards [eventually_ge_atTop ⌈(2 + α) / α ^ 2⌉₊] with n hn V _ _ hV H hH
@@ -61,13 +65,16 @@ theorem eq22 : Eq22Statement := by
   rw [div_le_iff₀ hα2] at h1
   linarith
 
-/-- **Corollary 4.3 (sparsified pseudorandom matching).** Let $r \ge 2$ and
-$\kappa, \gamma \in (0, 1)$. For every sufficiently large $n$: if $H$ is an $r$-uniform linear
-hypergraph on $n$ vertices in which every vertex has degree $(1 \pm \kappa) D$, where
-$D \ge n^{1/100}$, and $\mathcal F$ is a set of vertex sets with
-$|\mathcal F| \le n^{2 \log n}$, then $H$ has a matching $M$ with
-$|S \setminus V(M)| = (\gamma \pm 4\kappa)|S|$ for every $S \in \mathcal F$ with
-$|S| \ge D^{1/20}$. (Hierarchy $0 < 1/n_0 \ll 1/r, \kappa, \gamma < 1$.) -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Corollary 4.3** (sparsified pseudorandom matching). Let
+$r \ge 2$ be an integer and $\kappa, \gamma \in (0, 1)$ real. There is $n_0$ such that for every
+$n \ge n_0$ the following holds. Let $H$ be an $r$-uniform linear hypergraph on a finite vertex
+set $V$ with $|V| = n$, and let $D \ge n^{1/100}$ be a real number such that every vertex $v$
+has degree $d_H(v) = (1 \pm \kappa) D$, that is, $|d_H(v) - D| \le \kappa D$. Let $\mathcal F$
+be a set of subsets of $V$ with $|\mathcal F| \le n^{2 \log n}$, where $\log$ is the natural
+logarithm. Then $H$ has a matching $M$ (a set of pairwise disjoint edges) such that every
+$S \in \mathcal F$ with $|S| \ge D^{1/20}$ satisfies
+$\bigl| |S \setminus V(M)| - \gamma |S| \bigr| \le 4 \kappa |S|$, where $V(M)$ is the union of the
+edges of $M$. (The paper's hierarchy is $0 < 1/n_0 \ll 1/r, \kappa, \gamma < 1$.) -/
 def Cor43Statement : Prop :=
   ∀ r : ℕ, 2 ≤ r → ∀ κ ∈ Set.Ioo (0 : ℝ) 1, ∀ γ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -78,18 +85,28 @@ def Cor43Statement : Prop :=
     ∀ S ∈ F, D ^ (1 / 20 : ℝ) ≤ (S.card : ℝ) →
       |((S \ M.biUnion id).card : ℝ) - γ * S.card| ≤ 4 * κ * S.card
 
-/-- **Lemma 4.4 (embedding into an almost regular uniform hypergraph).** Let $r \ge 3$. For
-all sufficiently large $N$, $C$, $D$ (jointly): if $H$ is a linear multi-hypergraph on $N$
-vertices with $\Delta(H) \le D$ whose edges are nonempty with at most $r$ vertices, then there
-is an $r$-uniform linear hypergraph $H_{\mathrm{unif}}$ on a vertex set $W \supseteq V$
-(embedding `emb`) and an injective assignment $i \mapsto \mathrm{tr}(i) \in H_{\mathrm{unif}}$
-with $\mathrm{tr}(i) \cap V = E_i$ such that
-(4.4.1) every other edge of $H_{\mathrm{unif}}$ meets $V$ in at most one vertex (so
-$H \subseteq H_{\mathrm{unif}}|_{V}$ and $H_{\mathrm{unif}}|_{V} \setminus H$ consists of
-singletons); (4.4.2) $D - C \le d_{H_{\mathrm{unif}}}(w) \le D$ for every $w$, and
-$d_{H_{\mathrm{unif}}}(v) = d_H(v)$ for $v \in V$ with $d_H(v) \ge D - C$; (4.4.3)
-$v(H_{\mathrm{unif}}) \le r (r-1)^2 D^3 N$. The paper allows any multi-hypergraph; nonempty
-edges are assumed here. (Hierarchy $0 < 1/N_0, 1/D_0, 1/C_0 \ll 1/r \le 1/3$.) -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4** (embedding into an almost regular
+uniform hypergraph). Let $r \ge 3$ be an integer. There are $N_0 \in \mathbb N$
+and reals $C_0, D_0$ such that the following holds for every integer $N \ge N_0$ and all reals
+$C \ge C_0$ and $D \ge D_0$. Let $V$ be a finite set with $|V| = N$ and let $H = (E_i)_{i \in s}$
+be a linear multi-hypergraph on $V$: a family of subsets of $V$ indexed by a finite set $s$ with
+$|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$. Assume $1 \le |E_i| \le r$ for every
+$i \in s$ and $d_H(v) \le D$ for every $v \in V$, where $d_H(v)$ is the number of $i \in s$ with
+$v \in E_i$. Then there are a finite set $W$, an injection $\phi : V \to W$, an $r$-uniform
+linear hypergraph $H_{\mathrm{unif}}$ on $W$ and a map $i \mapsto \mathrm{tr}(i)$, injective on
+$s$, with $\mathrm{tr}(i) \in H_{\mathrm{unif}}$ and $\mathrm{tr}(i) \cap \phi(V) = \phi(E_i)$
+for every $i \in s$, such that:
+
+- (4.4.1) every edge of $H_{\mathrm{unif}}$ that is not $\mathrm{tr}(i)$ for any $i \in s$
+  contains at most one vertex of $\phi(V)$;
+- (4.4.2) $D - C \le d_{H_{\mathrm{unif}}}(w) \le D$ for every $w \in W$, and
+  $d_{H_{\mathrm{unif}}}(\phi(v)) = d_H(v)$ for every $v \in V$ with $d_H(v) \ge D - C$;
+- (4.4.3) $|W| \le r (r - 1)^2 D^3 N$.
+
+The paper allows arbitrary edges, with the hierarchy $0 < 1/N_0, 1/D_0, 1/C_0 \ll 1/r \le 1/3$,
+and phrases (4.4.1) as "$H \subseteq H_{\mathrm{unif}}|_{V(H)}$ and
+$H_{\mathrm{unif}}|_{V(H)} \setminus H$ only contains singleton edges"; here the edges of $H$
+are nonempty. -/
 def Lemma44Statement : Prop :=
   ∀ r : ℕ, 3 ≤ r → ∀ᶠ p : ℕ × ℝ × ℝ in atTop ×ˢ atTop ×ˢ atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = p.1 →
@@ -104,13 +121,21 @@ def Lemma44Statement : Prop :=
     (∀ v, p.2.2 - p.2.1 ≤ (mdegree E s v : ℝ) → degree Hu (emb v) = mdegree E s v) ∧
     (Fintype.card W : ℝ) ≤ r * (r - 1) ^ 2 * p.2.2 ^ 3 * p.1
 
-/-- **Lemma 4.4, exact-degree variant (not the paper's statement).** Let $r \ge 2$ and
-$D \ge 1$ be integers. Every linear multi-hypergraph $H$ on $N$ vertices with nonempty edges
-of at most $r$ vertices and $\Delta(H) \le D$ embeds, as in `Lemma44Statement`, into an
-$r$-uniform linear hypergraph $H_{\mathrm{unif}}$ in which every vertex has degree exactly
-$D$, with $v(H_{\mathrm{unif}}) \le 4 r^2 D^2 (N + r N D)$. This variant does not imply the
-paper's Lemma 4.4 (its "moreover" clause and size bound differ) nor conversely; either
-suffices for Lemma 8.1. -/
+/-- **Embedding into an exactly regular uniform hypergraph** (Kang–Kelly–Kühn–Methuku–Osthus,
+Lemma 4.4, exact-degree variant). Let $r \ge 2$ and $D \ge 1$ be integers, let $V$ be a finite set
+with $N = |V|$, and let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on $V$ (a family of
+subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct $i, j \in s$)
+such that $1 \le |E_i| \le r$ for every $i \in s$ and every vertex lies in at most $D$ of the edges
+$E_i$. Then there are a finite set $W$, an injection $\phi : V \to W$, an $r$-uniform linear
+hypergraph $H_{\mathrm{unif}}$ on $W$ in which every vertex has degree exactly $D$, and a map $i
+\mapsto \mathrm{tr}(i)$, injective on $s$, with $\mathrm{tr}(i) \in H_{\mathrm{unif}}$ and
+$\mathrm{tr}(i) \cap \phi(V) = \phi(E_i)$ for every $i \in s$, such that every edge of
+$H_{\mathrm{unif}}$ that is not $\mathrm{tr}(i)$ for any $i \in s$ contains at most one vertex of
+$\phi(V)$, and $|W| \le 4 r^2 D^2 (N + r N D)$. No largeness of $N$ or $D$ is assumed.
+
+This is not the paper's statement: the degrees in $H_{\mathrm{unif}}$ are exactly $D$ rather
+than in $[D - C, D]$, there is no clause on the vertices with $d_H(v) \ge D - C$, and the bound
+on $|W|$ differs. The paper applies Lemma 4.4 only in the proof of Lemma 8.1. -/
 def Lemma44ExactStatement : Prop :=
   ∀ r : ℕ, 2 ≤ r → ∀ D : ℕ, 1 ≤ D →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (ι : Type) [DecidableEq ι] (E : ι → Finset V)
@@ -123,23 +148,34 @@ def Lemma44ExactStatement : Prop :=
     (∀ e ∈ Hu, (∃ i ∈ s, tr i = e) ∨ (univ.filter fun v => emb v ∈ e).card ≤ 1) ∧
     (Fintype.card W : ℝ) ≤ 4 * r ^ 2 * D ^ 2 * (Fintype.card V + r * Fintype.card V * D)
 
-/-- **Theorem 4.5 (Vizing).** Every graph $G$ with $\Delta(G) \le D$ satisfies
-$\chi'(G) \le D + 1$; if moreover $D > 0$ and $G$ has at most two vertices of degree $D$,
-then $\chi'(G) \le D$. -/
+/-- **Vizing's theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.5). Let $G$ be a graph on
+a finite vertex set $V$, given as a set of two-element subsets of $V$, and let $D \in \mathbb N$
+with $d_G(v) \le D$ for every vertex $v$. Then $G$ has a proper edge colouring with colours in
+$[D + 1] = \{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If
+moreover $D > 0$ and at most two vertices $v$ have $d_G(v) = D$, then $G$ has a proper edge
+colouring with colours in $[D] = \{0, \dots, D - 1\}$.
+
+The paper states the second part without $D > 0$. A colouring here assigns a colour to every
+subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
+with $D > 0$. -/
 def Thm45Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)), (∀ e ∈ G, e.card = 2) →
   ∀ D : ℕ, (∀ v, degree G v ≤ D) →
     EdgeColorable G (D + 1) ∧ (0 < D → (univ.filter fun v => degree G v = D).card ≤ 2 →
       EdgeColorable G D)
 
-/-- **Theorem 4.6′ (Kahn's theorem for $D \ge \sqrt n$; a weakening of Theorem 4.6).** Let
-$\alpha \in (0, 1)$ and $r \ge 2$. For every sufficiently large $n$: if $H$ is a linear
-hypergraph on $n$ vertices with edges of at most $r$ vertices and $\Delta(H) \le D$, where
-$D \ge \sqrt n$ is an integer, $C$ is a set of colours with $|C| \ge (1 + \alpha) D$, and
-$C(e) \subseteq C$ with $|C(e)| \le \alpha D / 2$ for each edge $e$, then $H$ has a proper
-edge colouring $\varphi$ into $C$ with $\varphi(e) \notin C(e)$ for every edge. Theorem 4.6
-(Kang–Kelly–Kühn–Methuku–Osthus, after Kahn) asks only that $D$ be sufficiently large; the
-case $D \ge \sqrt n$ is the only one used in the proof (Proposition 6.10 and Lemma 8.3). -/
+/-- **Kahn's theorem for $D \ge \sqrt n$** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.6, weakened).
+Let $\alpha \in (0, 1)$ be real and $r \ge 2$ an integer. There is $n_0$ such that for every $n \ge
+n_0$ the following holds. Let $H$ be a linear hypergraph on a finite vertex set $V$ with $|V| = n$
+whose edges have at most $r$ vertices, and let $D$ be an integer with $D \ge \sqrt n$ and $d_H(v)
+\le D$ for every vertex $v$. Let $C$ be a finite set of colours with $|C| \ge (1 + \alpha) D$, and
+for each edge $e \in H$ let $C(e) \subseteq C$ with $|C(e)| \le \alpha D / 2$. Then $H$ has a proper
+edge colouring $\varphi$ with colours in $C$ (distinct edges sharing a vertex get distinct colours)
+such that $\varphi(e) \notin C(e)$ for every $e \in H$.
+
+Theorem 4.6 of the paper (after Kahn) assumes only that $D$ is sufficiently large in terms of
+$\alpha$ and $r$; the case $D \ge \sqrt n$ is the only one used in the proof
+(Proposition 6.10 and Lemma 8.3). -/
 def Thm46wStatement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ r : ℕ, 2 ≤ r → ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

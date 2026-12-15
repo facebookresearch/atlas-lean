@@ -37,7 +37,7 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Injectivity of $u \mapsto \{u, v\}$.** It is injective on every set not containing $v$. -/
+-- **Injectivity of $u \mapsto \{u, v\}$.** It is injective on every set not containing $v$.
 theorem injOn_pair_left {S : Finset V} {v : V} (hv : v ∉ S) :
     Set.InjOn (fun u => ({u, v} : Finset V)) S := by
   intro u hu u' _ h
@@ -47,8 +47,8 @@ theorem injOn_pair_left {S : Finset V} {v : V} (hv : v ∉ S) :
   · exact h1
   · exact absurd (mem_singleton.1 h1 ▸ hu) hv
 
-/-- **Injectivity of $(s, t) \mapsto \{s, t\}$.** It is injective on $S \times T$ for disjoint
-$S$ and $T$. -/
+-- **Injectivity of $(s, t) \mapsto \{s, t\}$.** It is injective on $S \times T$ for disjoint
+-- $S$ and $T$.
 theorem injOn_pair_product {S T : Finset V} (hST : Disjoint S T) :
     Set.InjOn (fun p : V × V => ({p.1, p.2} : Finset V)) (S ×ˢ T : Finset (V × V)) := by
   intro p hp q hq h
@@ -68,13 +68,13 @@ theorem injOn_pair_product {S T : Finset V} (hST : Disjoint S T) :
 
 variable [Fintype V]
 
-/-- In a graph, a vertex is not its own neighbour. -/
+-- In a graph, a vertex is not its own neighbour.
 theorem notMem_nbr_self {R : Finset (Finset V)} (hR : ∀ e ∈ R, e.card = 2) (v : V) :
     v ∉ nbr R v := by
   intro h
   exact ne_of_pair_mem hR (mem_nbr.1 h) rfl
 
-/-- **Degree in a graph.** In a graph $R$ (all edges of size two), $d_R(v) = |N_R(v)|$. -/
+-- **Degree in a graph.** In a graph $R$ (all edges of size two), $d_R(v) = |N_R(v)|$.
 theorem degree_eq_card_nbr {R : Finset (Finset V)} (hR : ∀ e ∈ R, e.card = 2) (v : V) :
     degree R v = (nbr R v).card := by
   have hset : R.filter (fun e => v ∈ e) = (nbr R v).image fun u => ({u, v} : Finset V) := by
@@ -88,7 +88,7 @@ theorem degree_eq_card_nbr {R : Finset (Finset V)} (hR : ∀ e ∈ R, e.card = 2
       exact ⟨hu, mem_insert_of_mem (mem_singleton_self v)⟩
   rw [degree, hset, card_image_of_injOn (injOn_pair_left (notMem_nbr_self hR v))]
 
-/-- In a graph, every degree is at most $n - 1$. -/
+-- In a graph, every degree is at most $n - 1$.
 theorem degree_le_card_sub_one {R : Finset (Finset V)} (hR : ∀ e ∈ R, e.card = 2) (v : V) :
     degree R v ≤ Fintype.card V - 1 := by
   rw [degree_eq_card_nbr hR]
@@ -97,12 +97,12 @@ theorem degree_le_card_sub_one {R : Finset (Finset V)} (hR : ∀ e ∈ R, e.card
     _ = Fintype.card V - 1 := by rw [card_erase_of_mem (mem_univ _), card_univ]
 
 omit [Fintype V] in
-/-- Degrees are monotone in the hypergraph. -/
+-- Degrees are monotone in the hypergraph.
 theorem degree_mono {A B : Finset (Finset V)} (h : A ⊆ B) (v : V) : degree A v ≤ degree B v :=
   card_le_card (filter_subset_filter _ h)
 
 omit [Fintype V] in
-/-- Degrees add over disjoint unions. -/
+-- Degrees add over disjoint unions.
 theorem degree_union_of_disjoint {A B : Finset (Finset V)} (h : Disjoint A B) (v : V) :
     degree (A ∪ B) v = degree A v + degree B v := by
   unfold degree
@@ -110,15 +110,15 @@ theorem degree_union_of_disjoint {A B : Finset (Finset V)} (h : Disjoint A B) (v
   exact card_union_eq_card_add_card.2 (disjoint_filter_filter h)
 
 omit [Fintype V] in
-/-- Degrees are subadditive over unions. -/
+-- Degrees are subadditive over unions.
 theorem degree_union_le (A B : Finset (Finset V)) (v : V) :
     degree (A ∪ B) v ≤ degree A v + degree B v := by
   unfold degree
   rw [filter_union]
   exact card_union_le _ _
 
-/-- **Graph part and larger edges at a vertex.** For a vertex $w$ of a linear hypergraph $H$,
-$d_{H^{(2)}}(w) + 2 |\{e \in H : w \in e, |e| \ge 3\}| \le n - 1$. -/
+-- **Graph part and larger edges at a vertex.** For a vertex $w$ of a linear hypergraph $H$,
+-- $d_{H^{(2)}}(w) + 2 |\{e \in H : w \in e, |e| \ge 3\}| \le n - 1$.
 theorem IsLinear.degree_twoEdges_add_two_mul_le {H : Finset (Finset V)} (hH : IsLinear H)
     (w : V) :
     degree (twoEdges id H) w + 2 * (H.filter fun e => w ∈ e ∧ 3 ≤ e.card).card ≤

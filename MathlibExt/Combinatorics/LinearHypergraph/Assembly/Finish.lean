@@ -43,7 +43,7 @@ open Finset
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 /-- $2n + 2 \le n^{\log n}$ for $n \ge 8$. -/
-theorem two_mul_add_two_le_rpow_log {n : ℕ} (hn : 8 ≤ n) :
+private theorem two_mul_add_two_le_rpow_log {n : ℕ} (hn : 8 ≤ n) :
     (2 * n + 2 : ℝ) ≤ (n : ℝ) ^ Real.log n := by
   have hn8 : (8 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
@@ -65,7 +65,7 @@ theorem two_mul_add_two_le_rpow_log {n : ℕ} (hn : 8 ≤ n) :
     _ = (n : ℝ) ^ (2 : ℝ) := h2.symm
     _ ≤ _ := h1
 
-/-- $|\mathcal V| \le n^{\log n}$ for $n \ge 8$. -/
+-- $|\mathcal V| \le n^{\log n}$ for $n \ge 8$.
 theorem card_famV_le_rpow (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fintype.card V))
     (ε : ℝ) (hn : 8 ≤ Fintype.card V) :
     ((famV H HL φ ε).card : ℝ) ≤ (Fintype.card V : ℝ) ^ Real.log (Fintype.card V) := by
@@ -74,8 +74,8 @@ theorem card_famV_le_rpow (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fin
   exact h'.trans (two_mul_add_two_le_rpow_log hn)
 
 omit [Fintype V] in
-/-- **Colours in a set.** If $G$ is $|C|$-edge-colourable, then $G$ has a proper edge colouring
-with all colours in $C$. -/
+-- **Colours in a set.** If $G$ is $|C|$-edge-colourable, then $G$ has a proper edge colouring
+-- with all colours in $C$.
 theorem exists_coloring_of_edgeColorable_card {α : Type*}
     {G : Finset (Finset V)} (C : Finset α) (h : EdgeColorable G C.card) :
     ∃ χ : Finset V → α, IsProperEdgeColoring G χ ∧ ∀ e, χ e ∈ C := by
@@ -84,8 +84,8 @@ theorem exists_coloring_of_edgeColorable_card {α : Type*}
     fun e => (C.equivFin.symm (c e)).2⟩
   exact hc e he f hf hef hint (C.equivFin.symm.injective (Subtype.ext hχ))
 
-/-- **Huge colour classes in Type A.** In a Type A colouring of $H$, the colour class of a huge
-edge $e$ is $\{e\}$. -/
+-- **Huge colour classes in Type A.** In a Type A colouring of $H$, the colour class of a huge
+-- edge $e$ is $\{e\}$.
 theorem IsTypeAColoring.colorClass_eq_singleton {H : Finset (Finset V)} {r₁ r₀ : ℕ}
     {β γ₁ σ : ℝ} {c : Finset V → Fin (Fintype.card V)} (hc : IsTypeAColoring H r₁ r₀ β γ₁ σ c)
     {e : Finset V} (he : e ∈ hugeEdges H β) : colorClass H c (c e) = {e} := by
@@ -100,7 +100,8 @@ theorem IsTypeAColoring.colorClass_eq_singleton {H : Finset (Finset V)} {r₁ r�
 
 /-- **Neighbours in the graph part.** If $d_G(t) \ge (1 - \varepsilon) n$, then $t$ has at least
 $|S| - \varepsilon n$ neighbours in $S$. -/
-theorem le_card_filter_nbr {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {ε : ℝ} {t : V}
+private theorem le_card_filter_nbr {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {ε : ℝ}
+    {t : V}
     (ht : (1 - ε) * Fintype.card V ≤ (degree G t : ℝ)) (S : Finset V) :
     (S.card : ℝ) - ε * Fintype.card V ≤ (S.filter fun s => ({s, t} : Finset V) ∈ G).card := by
   have h1 : degree G t = (nbr G t).card := degree_eq_card_nbr hG t
@@ -115,7 +116,7 @@ theorem le_card_filter_nbr {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2
 /-- **$e_{G'}(S, T)$ inside $U$.** If every vertex of $T$ has degree at least
 $(1 - \varepsilon) n$ in the graph $G$, and $G' \supseteq$ the edges of $G$ at $T$, then
 $e_{G'}(S, T) \ge (|S| - \varepsilon n)|T|$. -/
-theorem le_eBetween_of_degree {G G' : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {ε : ℝ}
+private theorem le_eBetween_of_degree {G G' : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {ε : ℝ}
     (S T : Finset V) (hT : ∀ t ∈ T, (1 - ε) * Fintype.card V ≤ (degree G t : ℝ))
     (hGG' : ∀ s t, t ∈ T → ({s, t} : Finset V) ∈ G → ({s, t} : Finset V) ∈ G') :
     ((S.card : ℝ) - ε * Fintype.card V) * T.card ≤ eBetween G' S T := by
@@ -135,13 +136,28 @@ theorem le_eBetween_of_degree {G G' : Finset (Finset V)} (hG : ∀ e ∈ G, e.ca
       hGG' s t ht hst⟩, rfl⟩
   exact_mod_cast this
 
-/-- **(F2), lower regularity of the final graph (Type $A_2$).** Let $H$ be linear on $n$
-vertices with $|U| \ge (1 - 10\varepsilon) n$, $R_{\mathrm{abs}} \subseteq G'$ lower
-$(\rho/2, \xi, G')$-regular, and $R_f$ a graph containing $R_{\mathrm{abs}} \setminus X$ where
-every vertex lies in at most $\alpha n$ edges of $R_{\mathrm{abs}} \cap X$. If
-$0 < \varepsilon \le 1/40000$, $\rho \le 1$, $0 < \alpha < 1$,
-$4(\xi + \sqrt\alpha) \le \sqrt\varepsilon$ and $12(\xi + \sqrt\alpha) \le \rho$, then $R_f$ is
-lower $(\rho/4, 2\sqrt\varepsilon)$-regular. -/
+/-- **The final graph of Type $A_2$ is lower regular** (Kang–Kelly–Kühn–Methuku–Osthus, (F2)
+in Step 8 of the proof of Theorem 1.1, regularity part). Let $V$ be a finite set with
+$n = |V|$, let $H$ be a hypergraph on $V$, let $G = H^{(2)}$ be the graph formed by the edges of
+$H$ with exactly two vertices, and let $\rho, \varepsilon, \xi, \alpha$ be real numbers with
+$0 < \rho \le 1$, $0 < \varepsilon$, $200\sqrt\varepsilon \le 1$, $0 < \xi < 1$,
+$0 < \alpha < 1$, $4(\xi + \sqrt\alpha) \le \sqrt\varepsilon$ and
+$12(\xi + \sqrt\alpha) \le \rho$. Let $U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$ and let
+$G'$ be the set of edges of $G$ with a vertex in $U$. For sets $G_0$ of subsets of $V$ and
+$S, T \subseteq V$ write $e_{G_0}(S, T)$ for the number of pairs $(s, t) \in S \times T$ with
+$\{s, t\} \in G_0$. Suppose that $|U| \ge (1 - 10\varepsilon) n$ and that
+$R_{\mathrm{abs}} \subseteq G'$ is lower $(\rho/2, \xi, G')$-regular: for all disjoint
+$S, T \subseteq V$ with $|S|, |T| \ge \xi n$,
+$e_{G' \cap R_{\mathrm{abs}}}(S, T) \ge (\rho/2) e_{G'}(S, T) - \xi |S||T|$. Let $X$ and
+$R_f$ be sets of subsets of $V$ with $R_{\mathrm{abs}} \setminus X \subseteq R_f$, such that
+every vertex lies in at most $\alpha n$ members of $R_{\mathrm{abs}} \cap X$. Then $R_f$ is
+lower $(\rho/4, 2\sqrt\varepsilon)$-regular on $V$: for all disjoint $S, T \subseteq V$ with
+$|S|, |T| \ge 2\sqrt\varepsilon\, n$,
+$e_{R_f}(S, T) \ge (\rho/4 - 2\sqrt\varepsilon)|S||T|$.
+
+In the paper $R_f = R_{\mathrm{final}}$, $X$ is the set of reservoir edges used by the
+matchings, and the regularity parameter is $\varepsilon^{1/3}$ in place of
+$2\sqrt\varepsilon$; the degree part of (F2) is not part of this statement. -/
 theorem isLowerRegGraphOn_final {H Rabs Rf X : Finset (Finset V)} {ρ ε ξ α : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) (hε0 : 0 < ε) (hε1 : 200 * Real.sqrt ε ≤ 1)
     (hξ0 : 0 < ξ) (hξ1 : ξ < 1) (hα0 : 0 < α) (hα1 : α < 1)

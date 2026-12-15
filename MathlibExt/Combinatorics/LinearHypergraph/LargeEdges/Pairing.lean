@@ -39,15 +39,18 @@ open Finset Function
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Common neighbours of two edges.** For edges $e, f$ of a finite hypergraph $H$, the set
-$N(e) \cap N(f)$ of edges $g \in H \setminus \{e, f\}$ that meet both $e$ and $f$. -/
+/-- **Common neighbours of two edges.** Let $H$ be a finite hypergraph on a vertex type $V$ and
+let $e, f \subseteq V$ be finite sets. Their common neighbourhood in $H$ is the set of edges
+$g \in H$ with $g \ne e$, $g \ne f$, $g \cap e \ne \emptyset$ and $g \cap f \ne \emptyset$. This is
+$N_H(e) \cap N_H(f)$, where $N_H(e)$ is the set of edges of $H$ other than $e$ that meet $e$ (for
+$e \in H$, the neighbourhood of $e$ in the line graph of $H$). -/
 def commonNeighbors (H : Finset (Finset V)) (e f : Finset V) : Finset (Finset V) :=
   H.filter fun g => g ≠ e ∧ g ≠ f ∧ (g ∩ e).Nonempty ∧ (g ∩ f).Nonempty
 
 /-- A colouring from a map `q` on edges: if `q` takes at most `n` values on `H`, at most two
 edges of `H` share each value, and distinct edges with the same value are disjoint, then `H` has a
 proper edge colouring with colours in `Fin n` in which each colour is used on at most two edges. -/
-theorem exists_coloring_of_fiber {n : ℕ} (hn : 0 < n) (H : Finset (Finset V))
+private theorem exists_coloring_of_fiber {n : ℕ} (hn : 0 < n) (H : Finset (Finset V))
     (q : Finset V → Finset V) (himg : #(H.image q) ≤ n)
     (hdisj : ∀ e ∈ H, ∀ f ∈ H, e ≠ f → q e = q f → Disjoint e f)
     (hfib : ∀ y, #(H.filter fun e => q e = y) ≤ 2) :
@@ -71,10 +74,18 @@ theorem exists_coloring_of_fiber {n : ℕ} (hn : 0 < n) (H : Finset (Finset V))
       rw [mem_filter] at he he₀ ⊢
       exact ⟨he.1, hc e he.1 e₀ he₀.1 (he.2.trans he₀.2.symm)⟩
 
-/-- **Observation 5.2 (Kang–Kelly–Kühn–Methuku–Osthus).** Let `M ⊆ H` and let `b` be injective on
-`M`, mapping each `e ∈ M` to an edge `b e ∈ H \ M` disjoint from `e` (a matching of size `#M` in
-the complement of the line graph of `H`). If `#H ≤ n + #M` and `0 < n`, then `H` has a proper edge
-colouring with colours in `Fin n` in which each colour is used on at most two edges. -/
+/-- **Colouring from a matching in the complement of the line graph**
+(Kang–Kelly–Kühn–Methuku–Osthus, Observation 5.2). Let $H$ be a finite hypergraph on a vertex
+type $V$ and let $n \ge 1$ be an integer. Let $M \subseteq H$, and let $b$ assign to each
+$e \in M$ an edge $b(e) \in H \setminus M$ with $e \cap b(e) = \emptyset$, such that $b$ is
+injective on $M$; the pairs $\{e, b(e)\}$, $e \in M$, form a matching of size $|M|$ in the
+complement of the line graph of $H$. If $|H| \le n + |M|$, then $H$ has a proper edge colouring
+$c$ with colours in $[n] = \{0, \dots, n-1\}$ in which every colour is used on at most two edges:
+$|\{e \in H : c(e) = x\}| \le 2$ for every $x \in [n]$.
+
+The paper states this for an $n$-vertex linear hypergraph and a matching of size exactly
+$e(H) - n$; this version needs neither linearity nor $n = |V|$, and a matching of size at least
+$|H| - n$ suffices. -/
 theorem exists_coloring_of_matching {n : ℕ} (hn : 0 < n) (H M : Finset (Finset V))
     (b : Finset V → Finset V) (hM : M ⊆ H) (hb : ∀ e ∈ M, b e ∈ H \ M) (hbinj : Set.InjOn b M)
     (hbd : ∀ e ∈ M, Disjoint e (b e)) (hcard : #H ≤ n + #M) :
@@ -116,10 +127,21 @@ theorem exists_coloring_of_matching {n : ℕ} (hn : 0 < n) (H M : Finset (Finset
     have k₂₃ := hkey x₂ hx₂.1 x₃ hx₃.1 (hx₂.2.trans hx₃.2.symm)
     by_cases m₁ : x₁ ∈ M <;> by_cases m₂ : x₂ ∈ M <;> by_cases m₃ : x₃ ∈ M <;> simp_all
 
-/-- **Proposition 5.3 (Kang–Kelly–Kühn–Methuku–Osthus).** Let `#H = n + t` with `0 < n`, let `R ⊆ H`
-be a set of pairwise intersecting edges, and let `x i, y i ∈ R` (`i < t`) be `2t` distinct edges
-such that each pair is useful: `#(commonNeighbors H (x i) (y i)) + 2 ≤ n`. Then `H` has a proper
-edge colouring with colours in `Fin n` in which each colour is used on at most two edges. -/
+/-- **Colouring from useful pairs** (Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.3). Let $H$
+be a finite hypergraph on a vertex type $V$, let $n \ge 1$ and $t \ge 0$ be integers with
+$|H| = n + t$, and let $R \subseteq H$ be a set of pairwise intersecting edges. Let
+$x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1} \in R$ be $2t$ distinct edges such that for every $i < t$
+
+$$|N_H(x_i) \cap N_H(y_i)| + 2 \le n,$$
+
+where $N_H(x_i) \cap N_H(y_i)$ is the set of edges of $H$ other than $x_i$ and $y_i$ that meet
+both. Then $H$ has a proper edge colouring with colours in $[n] = \{0, \dots, n-1\}$ in which
+every colour is used on at most two edges.
+
+The paper states this for an $n$-vertex linear hypergraph, with $t = e(H) - n$ and $2t$ distinct
+pairwise intersecting edges forming useful pairs $\{x_i, y_i\}$; this version needs neither
+linearity nor $n = |V|$, and asks that the $2t$ edges lie in a set $R$ of pairwise intersecting
+edges (the paper's form is the case $R = \{x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1}\}$). -/
 theorem exists_coloring_of_pairs {n : ℕ} (hn : 0 < n) (H R : Finset (Finset V)) (hR : R ⊆ H)
     (hclique : ∀ e ∈ R, ∀ f ∈ R, e ≠ f → (e ∩ f).Nonempty) {t : ℕ} (ht : #H = n + t)
     (x y : Fin t → Finset V) (hx : ∀ i, x i ∈ R) (hy : ∀ i, y i ∈ R) (hxinj : Injective x)
@@ -202,11 +224,15 @@ theorem exists_coloring_of_pairs {n : ℕ} (hn : 0 < n) (H R : Finset (Finset V)
   · rw [card_image_of_injective _ hzinj, card_univ, Fintype.card_fin]
     exact ht.le
 
-/-- **Reduction to useful pairs in a clique (Kang–Kelly–Kühn–Methuku–Osthus, proofs of
-Proposition 5.4 and Lemma 5.1).** Let `0 < n`. Suppose that every set `R ⊆ H` of pairwise
-intersecting edges with `#H < #R + 2 (#H - n)` contains `2 (#H - n)` distinct edges
-`x i, y i` forming useful pairs: `#(commonNeighbors H (x i) (y i)) + 2 ≤ n`. Then `H` has a proper
-edge colouring with colours in `Fin n` in which each colour is used on at most two edges. -/
+/-- **Reduction to useful pairs in a clique of the line graph** (Kang–Kelly–Kühn–Methuku–Osthus,
+proofs of Proposition 5.4 and Lemma 5.1). Let $H$ be a finite hypergraph on a vertex type $V$, let
+$n \ge 1$ be an integer, and let $t = \max(|H| - n, 0)$. Suppose that every set $R \subseteq H$ of
+pairwise intersecting edges with $|H| < |R| + 2t$ contains $2t$ distinct edges
+$x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1}$ with $|N_H(x_i) \cap N_H(y_i)| + 2 \le n$ for every
+$i < t$, where $N_H(x_i) \cap N_H(y_i)$ is the set of edges of $H$ other than $x_i$ and $y_i$ that
+meet both. Then $H$ has a proper edge colouring with colours in $[n] = \{0, \dots, n-1\}$ in which
+every colour is used on at most two edges. When $|H| \le n$, no set $R \subseteq H$ satisfies
+$|H| < |R| + 2t$, so the hypothesis holds trivially. -/
 theorem exists_coloring_of_clique_pairs {n : ℕ} (hn : 0 < n) (H : Finset (Finset V))
     (hpairs : ∀ R ⊆ H, (∀ e ∈ R, ∀ f ∈ R, e ≠ f → (e ∩ f).Nonempty) →
       #H < #R + 2 * (#H - n) →
@@ -270,8 +296,8 @@ theorem exists_coloring_of_clique_pairs {n : ℕ} (hn : 0 < n) (H : Finset (Fins
   obtain ⟨x, y, hx, hy, hxinj, hyinj, hxy, huse⟩ := hpairs R sdiff_subset hclique hRcard
   exact exists_coloring_of_pairs hn H R sdiff_subset hclique ht x y hx hy hxinj hyinj hxy huse
 
-/-- **Greedy choice of disjoint pairs.** If every `S ⊆ S₀` with `#S₀ < #S + 2t` contains distinct
-`u, v` with `P u v`, then `S₀` contains `2t` distinct elements `x i, y i` with `P (x i) (y i)`. -/
+-- **Greedy choice of disjoint pairs.** If every `S ⊆ S₀` with `#S₀ < #S + 2t` contains distinct
+-- `u, v` with `P u v`, then `S₀` contains `2t` distinct elements `x i, y i` with `P (x i) (y i)`.
 theorem exists_pairs_of_forall {α : Type*} (P : α → α → Prop) (S₀ : Finset α) :
     ∀ t : ℕ, (∀ S ⊆ S₀, #S₀ < #S + 2 * t → ∃ u ∈ S, ∃ v ∈ S, u ≠ v ∧ P u v) →
       ∃ x y : Fin t → α, (∀ i, x i ∈ S₀) ∧ (∀ i, y i ∈ S₀) ∧ Injective x ∧ Injective y ∧

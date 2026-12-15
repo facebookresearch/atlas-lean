@@ -47,8 +47,14 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
 
 /-! ### (1.1) -/
 
-/-- **(1.1).** In a linear hypergraph, an edge $e$ with $|e| \ge 3$ containing a vertex of
-$U = V^{(1-\varepsilon)}_+(H^{(2)})$ has $|e| \le \varepsilon n$. -/
+/-- **Edges meeting $U$ are small** (Kang–Kelly–Kühn–Methuku–Osthus, Claim 1 (1.1) in the
+proof of Theorem 1.1). Let $V$ be a finite set with $n = |V|$, let $H$ be a linear hypergraph on
+$V$, let $G = H^{(2)}$ be the graph formed by the edges of $H$ with exactly two vertices, and
+for a real number $\varepsilon$ let $U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$. If an
+edge $e \in H$ has $|e| \ge 3$ and contains a vertex of $U$, then $|e| \le \varepsilon n$.
+
+The paper states this for the edges $e \in H \setminus E(G)$ that meet $U$, in a hypergraph
+without singleton edges; here the edge is required to have at least three vertices. -/
 theorem IsLinear.card_le_of_mem_nearFullVerts (hH : IsLinear H) {e : Finset V} (he : e ∈ H)
     (h3 : 3 ≤ e.card) {w : V} (hw : w ∈ e) {ε : ℝ} (hU : w ∈ nearFullVerts id H ε) :
     (e.card : ℝ) ≤ ε * Fintype.card V := by
@@ -62,14 +68,14 @@ theorem IsLinear.card_le_of_mem_nearFullVerts (hH : IsLinear H) {e : Finset V} (
 /-- **Degree in the large edges.** In a linear hypergraph on $n$ vertices, every vertex lies in
 at most $(n - 1)/r_0$ edges with more than $r_0$ vertices: $d_{H_{\mathrm{large}}}(w) \cdot r_0
 \le n - 1$. -/
-theorem IsLinear.degree_largeEdges_mul_le (hH : IsLinear H) (r₀ : ℕ) (w : V) :
+private theorem IsLinear.degree_largeEdges_mul_le (hH : IsLinear H) (r₀ : ℕ) (w : V) :
     degree (largeEdges H r₀) w * r₀ ≤ Fintype.card V - 1 := by
   have := (hH.mono (largeEdges_subset (r₀ := r₀))).degree_mul_le (v := w) (k := r₀ + 1)
     fun e he _ => (Finset.mem_filter.1 he).2
   simpa using this
 
-/-- **Degree in the large edges, real form.** $d_{H_{\mathrm{large}}}(w) \le n / r_0$ for
-$r_0 > 0$. -/
+-- **Degree in the large edges, real form.** $d_{H_{\mathrm{large}}}(w) \le n / r_0$ for
+-- $r_0 > 0$.
 theorem IsLinear.degree_largeEdges_le (hH : IsLinear H) {r₀ : ℕ} (hr₀ : 0 < r₀) (w : V) :
     (degree (largeEdges H r₀) w : ℝ) ≤ Fintype.card V / r₀ := by
   have h := hH.degree_largeEdges_mul_le r₀ w
@@ -80,7 +86,7 @@ theorem IsLinear.degree_largeEdges_le (hH : IsLinear H) {r₀ : ℕ} (hr₀ : 0 
   exact h'
 
 omit [Fintype V] in
-/-- The number of edges of $L$ meeting $e$ is at most $\sum_{w \in e} d_L(w)$. -/
+-- The number of edges of $L$ meeting $e$ is at most $\sum_{w \in e} d_L(w)$.
 theorem card_filter_inter_nonempty_le_sum_degree (L : Finset (Finset V)) (e : Finset V) :
     (L.filter fun f => (f ∩ e).Nonempty).card ≤ ∑ w ∈ e, degree L w := by
   calc (L.filter fun f => (f ∩ e).Nonempty).card ≤
@@ -92,9 +98,9 @@ theorem card_filter_inter_nonempty_le_sum_degree (L : Finset (Finset V)) (e : Fi
     _ ≤ ∑ w ∈ e, degree L w := Finset.card_biUnion_le
 
 omit [Fintype V] in
-/-- **Colour classes meeting an edge.** If the colour classes $\varphi^{-1}(c)$, $c \in C$, of a
-colouring of $H$ lie in $L$, then at most $|\{f \in L : f \cap e \ne \emptyset\}|$ of them meet
-$e$. -/
+-- **Colour classes meeting an edge.** If the colour classes $\varphi^{-1}(c)$, $c \in C$, of a
+-- colouring of $H$ lie in $L$, then at most $|\{f \in L : f \cap e \ne \emptyset\}|$ of them meet
+-- $e$.
 theorem card_colours_meeting_le {α : Type*} [DecidableEq α] {HL L : Finset (Finset V)}
     (φ : Finset V → α) (C : Finset α) (hC : ∀ c ∈ C, colorClass HL φ c ⊆ L) (e : Finset V) :
     (C.filter fun c => (e ∩ covered id (colorClass HL φ c)).Nonempty).card ≤
@@ -127,7 +133,7 @@ theorem card_colours_meeting_le {α : Type*} [DecidableEq α] {HL L : Finset (Fi
 
 omit [DecidableEq V] in
 /-- **Handshake.** $\sum_v d_G(v) = \sum_{e \in G} |e|$. -/
-theorem sum_degree_eq_sum_card [DecidableEq V] (G : Finset (Finset V)) :
+private theorem sum_degree_eq_sum_card [DecidableEq V] (G : Finset (Finset V)) :
     ∑ v, degree G v = ∑ e ∈ G, e.card := by
   unfold degree
   simp_rw [Finset.card_filter]
@@ -138,9 +144,19 @@ theorem sum_degree_eq_sum_card [DecidableEq V] (G : Finset (Finset V)) :
   ext v
   simp
 
-/-- **(1.3), first part.** Let $H$ be linear on $n \ge 2$ vertices, $0 \le \delta$,
-$0 \le \varepsilon \le 1/2$. If a set $X \subseteq H$ of edges with at least three vertices has
-volume at least $1 - \delta$, then $|U| \le 2 \delta n$. -/
+/-- **$U$ is small when edges with at least three vertices have almost full volume**
+(Kang–Kelly–Kühn–Methuku–Osthus, Claim 1 (1.3) in the proof of Theorem 1.1, first part). Let
+$V$ be a finite set with $n = |V| \ge 2$, let $H$ be a linear hypergraph on $V$, let
+$G = H^{(2)}$ be the graph formed by the edges of $H$ with exactly two vertices, and let
+$\delta \ge 0$ and $\varepsilon \le 1/2$ be real numbers. Let
+$U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$. If $X \subseteq H$ is a set of edges, each
+with at least three vertices, whose volume
+
+$$\mathrm{vol}(X) = \sum_{e \in X} \binom{|e|}{2} \Big/ \binom{n}{2}$$
+
+is at least $1 - \delta$, then $|U| \le 2 \delta n$.
+
+The paper applies this with $X$ the FPP-extremal edges when $\varphi$ is of Type B. -/
 theorem IsLinear.card_nearFullVerts_le_of_vol (hH : IsLinear H) {X : Finset (Finset V)}
     (hXH : X ⊆ H) (hX3 : ∀ e ∈ X, 3 ≤ e.card) {δ ε : ℝ} (hδ : 0 ≤ δ) (hε : ε ≤ 1 / 2)
     (hvol : 1 - δ ≤ vol X) (hn : 2 ≤ Fintype.card V) :
@@ -216,12 +232,21 @@ theorem IsLinear.card_nearFullVerts_le_of_vol (hH : IsLinear H) {X : Finset (Fin
   nlinarith
 
 omit [Fintype V] in
-/-- The vertex set of a single edge is that edge. -/
+-- The vertex set of a single edge is that edge.
 theorem covered_id_singleton (e : Finset V) : covered id ({e} : Finset (Finset V)) = e := by
   simp [covered]
 
-/-- **(1.3), second part.** If $|U| \le 2\delta n$ with $8\delta < 1$, then no set of edges
-covering at most $\delta n$ vertices is a difficult matching. -/
+/-- **No small set of edges is difficult when $U$ is small** (Kang–Kelly–Kühn–Methuku–Osthus,
+Claim 1 (1.3) in the proof of Theorem 1.1, second part). Let $V$ be a finite set with
+$n = |V|$, let $H$ be a hypergraph on $V$, let $G = H^{(2)}$ be the graph formed by the edges of
+$H$ with exactly two vertices, and for real numbers $\varepsilon, \delta$ let
+$U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$. Suppose that $|U| \le 2 \delta n$ and
+$8 \delta < 1$. Then no set $M$ of subsets of $V$ whose union $V(M) = \bigcup_{f \in M} f$ has
+at most $\delta n$ elements is difficult. Here (Definition 7.10) $M$ is difficult if
+$|V \setminus U| \ge 2$ and $3 |V \setminus U| \le 4 |(V \setminus U) \cap V(M)|$.
+
+Neither $H$ nor $M$ needs to be linear or a matching. In the paper this shows that a Type B
+colouring has no difficult colour class. -/
 theorem not_isDifficult_of_card_covered_le {ε δ : ℝ} {M : Finset (Finset V)}
     (hU : ((nearFullVerts id H ε).card : ℝ) ≤ 2 * δ * Fintype.card V) (hδ : 8 * δ < 1)
     (hM : ((covered id M).card : ℝ) ≤ δ * Fintype.card V) : ¬ IsDifficult id H ε M := by
@@ -246,8 +271,17 @@ theorem not_isDifficult_of_card_covered_le {ε δ : ℝ} {M : Finset (Finset V)}
 
 /-! ### (1.4) -/
 
-/-- **(1.4).** In a linear hypergraph, two distinct edges $e_1, e_2$ do not both form difficult
-matchings $\{e_1\}$, $\{e_2\}$. -/
+/-- **Two single edges are not both difficult** (Kang–Kelly–Kühn–Methuku–Osthus, Claim 1 (1.4)
+in the proof of Theorem 1.1, its key step). Let $V$ be a finite set with $n = |V|$, let $H$ be a
+linear hypergraph on $V$, let $G = H^{(2)}$ be the graph formed by the edges of $H$ with exactly
+two vertices, and for a real number $\varepsilon$ let
+$U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$. Call a set $M$ of subsets of $V$ difficult
+(Definition 7.10) if $|V \setminus U| \ge 2$ and $3 |V \setminus U| \le 4 |(V \setminus U) \cap
+\bigcup_{f \in M} f|$. Then there are no two distinct edges $e_1, e_2 \in H$ such that both
+$\{e_1\}$ and $\{e_2\}$ are difficult.
+
+The paper concludes from this that a Type A colouring has at most one difficult colour class
+containing a huge edge. -/
 theorem IsLinear.not_isDifficult_pair (hH : IsLinear H) {e₁ e₂ : Finset V} (h₁ : e₁ ∈ H)
     (h₂ : e₂ ∈ H) (hne : e₁ ≠ e₂) {ε : ℝ} (hd₁ : IsDifficult id H ε {e₁})
     (hd₂ : IsDifficult id H ε {e₂}) : False := by
@@ -282,7 +316,7 @@ theorem IsLinear.not_isDifficult_pair (hH : IsLinear H) {e₁ e₂ : Finset V} (
 omit [Fintype V] in
 /-- **Degree split.** If every edge of $H$ has at least two vertices, then
 $d_H(w) = d_G(w) + |\{e \ni w : |e| \ge 3\}|$. -/
-theorem degree_eq_degree_twoEdges_add (h2 : ∀ e ∈ H, 2 ≤ e.card) (w : V) :
+private theorem degree_eq_degree_twoEdges_add (h2 : ∀ e ∈ H, 2 ≤ e.card) (w : V) :
     degree H w = degree (twoEdges id H) w + (H.filter fun e => w ∈ e ∧ 3 ≤ e.card).card := by
   unfold degree
   rw [twoEdges_id, Finset.filter_filter, ← Finset.card_union_of_disjoint]
@@ -303,33 +337,34 @@ theorem degree_eq_degree_twoEdges_add (h2 : ∀ e ∈ H, 2 ≤ e.card) (w : V) :
 /-- **Degree bounds at high-degree vertices.** In a linear hypergraph whose edges have at least
 two vertices, $d_G(w) + 2t \le n - 1$ and $d_H(w) = d_G(w) + t$, where $t$ is the number of
 edges at $w$ with at least three vertices. -/
-theorem IsLinear.degree_le_and_twoEdges (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) (w : V) :
+private theorem IsLinear.degree_le_and_twoEdges (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
+    (w : V) :
     ∃ t, degree H w = degree (twoEdges id H) w + t ∧
       degree (twoEdges id H) w + 2 * t ≤ Fintype.card V - 1 :=
   ⟨_, degree_eq_degree_twoEdges_add h2 w, hH.degree_twoEdges_add_two_mul_le w⟩
 
-/-- $d_H(w) \le n - 1$ when every edge has at least two vertices. -/
+-- $d_H(w) \le n - 1$ when every edge has at least two vertices.
 theorem IsLinear.degree_le_card_sub_one' (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) (w : V) :
     degree H w ≤ Fintype.card V - 1 := by
   obtain ⟨t, h, h'⟩ := hH.degree_le_and_twoEdges h2 w
   omega
 
 /-- $V^{(n-1)}(H) \subseteq V^{(n-1)}(G)$ when every edge has at least two vertices. -/
-theorem IsLinear.degree_twoEdges_eq_of_degree_eq (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
-    {w : V} (hw : degree H w = Fintype.card V - 1) :
+private theorem IsLinear.degree_twoEdges_eq_of_degree_eq (hH : IsLinear H)
+    (h2 : ∀ e ∈ H, 2 ≤ e.card) {w : V} (hw : degree H w = Fintype.card V - 1) :
     degree (twoEdges id H) w = Fintype.card V - 1 := by
   obtain ⟨t, h, h'⟩ := hH.degree_le_and_twoEdges h2 w
   omega
 
 /-- A vertex with $d_H(w) \ge n - 2$ has $d_G(w) \ge n - 3$. -/
-theorem IsLinear.le_degree_twoEdges_of_le_degree (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
-    {w : V} (hw : Fintype.card V - 2 ≤ degree H w) :
+private theorem IsLinear.le_degree_twoEdges_of_le_degree (hH : IsLinear H)
+    (h2 : ∀ e ∈ H, 2 ≤ e.card) {w : V} (hw : Fintype.card V - 2 ≤ degree H w) :
     Fintype.card V - 3 ≤ degree (twoEdges id H) w := by
   obtain ⟨t, h, h'⟩ := hH.degree_le_and_twoEdges h2 w
   omega
 
-/-- **High-degree vertices lie in $U$.** If $3 \le \varepsilon n$, every vertex with
-$d_H(w) \ge n - 2$ lies in $U$. -/
+-- **High-degree vertices lie in $U$.** If $3 \le \varepsilon n$, every vertex with
+-- $d_H(w) \ge n - 2$ lies in $U$.
 theorem IsLinear.mem_nearFullVerts_of_le_degree (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     {ε : ℝ} (hε : 3 ≤ ε * Fintype.card V) {w : V} (hw : Fintype.card V - 2 ≤ degree H w) :
     w ∈ nearFullVerts id H ε := by
@@ -346,9 +381,18 @@ theorem IsLinear.mem_nearFullVerts_of_le_degree (hH : IsLinear H) (h2 : ∀ e �
 
 /-! ### (11.4) for Type A₁ -/
 
-/-- **(11.4), Type $A_1$.** If $H$ (linear, edges with at least two vertices) is not
-$(\rho, \varepsilon)$-full and $|U| > (1 - 10\varepsilon) n$, then
-$|U \setminus V^{(n-1)}(H)| \ge (1 - \rho + 5\varepsilon) n$. -/
+/-- **The defect set of Type $A_1$ is large** (Kang–Kelly–Kühn–Methuku–Osthus, (11.4) in the
+proof of Theorem 1.1, for Type $A_1$). Let $V$ be a finite set with $n = |V|$, let $H$ be a
+linear hypergraph on $V$ all of whose edges have at least two vertices, let $G = H^{(2)}$ be the
+graph formed by the edges of $H$ with exactly two vertices, and let $\rho, \varepsilon$ be real
+numbers. Let $U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$ and
+$V^{(n-1)}(H) = \{v \in V : d_H(v) = n - 1\}$. Suppose that $H$ is not
+$(\rho, \varepsilon)$-full, i.e. (Definition 2.2) it is not the case that both
+$|U| \ge (1 - 10\varepsilon) n$ and $|\{v \in V : d_G(v) = n - 1\}| \ge (\rho - 15\varepsilon) n$.
+If $|U| > (1 - 10\varepsilon) n$, then
+$|U \setminus V^{(n-1)}(H)| \ge (1 - \rho + 5\varepsilon) n$.
+
+In the paper $U \setminus V^{(n-1)}(H)$ is the defect set $S$ of Type $A_1$ in (11.3). -/
 theorem IsLinear.le_card_sdiff_degEq_of_not_isFull (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     {ρ ε : ℝ} (hfull : ¬ IsFull H ρ ε)
     (hU : (1 - 10 * ε) * Fintype.card V < (nearFullVerts id H ε).card) :

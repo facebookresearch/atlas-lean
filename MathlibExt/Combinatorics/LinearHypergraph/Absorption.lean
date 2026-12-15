@@ -37,16 +37,24 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Finset
 
-/-- **Deleting a sparse part of an absorber.** Let $R$ be a $(\rho, \gamma, \xi,
-\varepsilon)$-absorber for $\mathcal V$ (with respect to the multi-hypergraph `(E, s)` on the
-$n$-vertex type $V$), and let $R' \subseteq R$ with $d_{R \setminus R'}(v) \le \alpha n$ for
-every vertex $v$. Then $R'$ is a $(\rho, \gamma + \alpha, \xi, \varepsilon)$-absorber for
-$\mathcal V$. No condition on the constants or on linearity is needed.
+/-- **Deleting a sparse part of an absorber** (Kang–Kelly–Kühn–Methuku–Osthus, Observation 7.3). Let
+$V$ be a finite vertex set with $n = |V|$, let $H = (E_i)_{i \in s}$ be a multi-hypergraph on $V$
+(an indexed family of vertex sets over a finite index set $s$), let $\mathcal V$ be a family of
+subsets of $V$, and let $\rho, \gamma, \xi, \varepsilon, \alpha$ be real numbers. Let $R$ be a
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for $\mathcal V$, and let $R' \subseteq R$ be such that
+every vertex $v$ lies in at most $\alpha n$ edges of $R \setminus R'$, that is,
+$d_{R \setminus R'}(v) \le \alpha n$. Then $R'$ is a $(\rho, \gamma + \alpha, \xi,
+\varepsilon)$-absorber for $\mathcal V$.
 
-This is the second half of Observation 7.3 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku,
-D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), without
-the paper's assumptions $\rho, \gamma, \xi, \varepsilon \in (0, 1)$ and that $H$ is linear
-(derived here). -/
+Here $G = H^{(2)}$ is the graph of the edges $E_i$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$, $G'$ is the set of edges of $G$ that meet $U$, and $R$
+is a $(\rho, \gamma, \xi, \varepsilon)$-absorber for $\mathcal V$ (Definition 7.2) when
+$R \subseteq G'$, $R$ is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and $R$ is upper
+$(\rho, \xi, G')$-regular (Definition 7.1).
+
+This is the second part of Observation 7.3 without the paper's assumptions
+$\rho, \gamma, \xi, \varepsilon \in (0, 1)$ and that $H$ is linear; no condition on the constants or
+on linearity is needed (derived here). -/
 theorem isAbsorber_of_subset_of_degree_sdiff_le {V : Type*} [Fintype V] [DecidableEq V]
     {ι : Type*} {E : ι → Finset V} {s : Finset ι} {𝒱 R R' : Finset (Finset V)}
     {ρ γ ξ ε α : ℝ} (hR : IsAbsorber E s 𝒱 R ρ γ ξ ε) (hR'R : R' ⊆ R)
@@ -96,16 +104,28 @@ theorem isAbsorber_of_subset_of_degree_sdiff_le {V : Type*} [Fintype V] [Decidab
     exact_mod_cast eBetween_mono_graph this S T
 
 
-/-- **Observation 7.3 (robustness of absorbers).** Let $\xi, \gamma, \rho, \varepsilon \in
-(0, 1)$, $H$ a linear multi-hypergraph and $R$ a $(\rho, \gamma, \xi, \varepsilon)$-absorber
-for $\mathcal V$. Then $R$ is a $(\rho, \gamma', \xi, \varepsilon)$-absorber for
-$\gamma < \gamma' < 1$, and every $R' \subseteq R$ with $\Delta(R - R') \le \alpha n$ is a
-$(\rho, \gamma + \alpha, \xi, \varepsilon)$-absorber for $\mathcal V$. The proof uses none of
-the range conditions nor linearity: see `IsAbsorber.mono_gamma` and
-`isAbsorber_of_subset_of_degree_sdiff_le`.
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Observation 7.3.** Robustness of absorbers. Let
+$\rho, \gamma, \xi, \varepsilon \in (0, 1)$, let $V$ be a finite vertex set with $n = |V|$, let
+$H = (E_i)_{i \in s}$ be a linear multi-hypergraph on $V$ (an indexed family of vertex sets over a
+finite index set $s$ with $|E_i \cap E_j| \le 1$ for distinct $i, j \in s$), let $\mathcal V$ be a
+family of subsets of $V$, and let $R$ be a $(\rho, \gamma, \xi, \varepsilon)$-absorber for
+$\mathcal V$. Then:
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 7.3. -/
+* $R$ is a $(\rho, \gamma', \xi, \varepsilon)$-absorber for $\mathcal V$ for every real $\gamma'$
+  with $\gamma < \gamma' < 1$;
+* for every real $\alpha$ and every $R' \subseteq R$ with $d_{R \setminus R'}(v) \le \alpha n$ for
+  every vertex $v$ (that is, $\Delta(R \setminus R') \le \alpha n$), the set $R'$ is a $(\rho,
+  \gamma + \alpha, \xi, \varepsilon)$-absorber for $\mathcal V$.
+
+Here $G = H^{(2)}$ is the graph of the edges $E_i$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$, $G'$ is the set of edges of $G$ that meet $U$, and a
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for $\mathcal V$ (Definition 7.2) is a set
+$R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and upper
+$(\rho, \xi, G')$-regular (Definition 7.1). The proof uses neither the range conditions nor
+linearity.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Observation 7.3. -/
 theorem obs_7_3 : Obs73Statement := by
   intro ρ _ γ _ ξ _ ε _ V _ _ ι E s 𝒱 R _ hR
   exact ⟨fun γ' hγ' _ => hR.mono_gamma hγ'.le, fun α R' hR'R hdeg =>

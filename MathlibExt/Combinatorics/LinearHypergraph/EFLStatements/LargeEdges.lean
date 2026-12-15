@@ -35,10 +35,13 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Finset Topology
 
-/-- **Lemma 5.1.** For every sufficiently small $\delta > 0$ and every sufficiently large $n$,
-every linear hypergraph on $n$ vertices all of whose edges have at least $(1 - \delta)\sqrt n$
-vertices has a proper edge colouring with $n$ colours in which every colour is assigned to at
-most two edges. (Hierarchy $0 < 1/n_0 \ll \delta \ll 1$.) -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1.** There is $\delta_0 > 0$ such that for every
+$\delta \in (0, \delta_0)$ there is $n_0$ with the following property for every $n \ge n_0$. If $H$
+is a linear hypergraph on a finite vertex set $V$ with $|V| = n$ (any two distinct edges share at
+most one vertex) and every edge $e \in H$ has $|e| \ge (1 - \delta)\sqrt n$, then $H$ has a proper
+edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
+distinct colours) in which every colour is assigned to at most two edges of $H$. (The paper's
+hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) -/
 def Lemma51Statement : Prop :=
   ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V],
     Fintype.card V = n → ∀ H : Finset (Finset V), IsLinear H →
@@ -46,10 +49,13 @@ def Lemma51Statement : Prop :=
     ∃ c : Finset V → Fin (Fintype.card V), IsProperEdgeColoring H c ∧
       ∀ i, (colorClass H c i).card ≤ 2
 
-/-- **Observation 5.2.** Let $H$ be a linear hypergraph on $n$ vertices. If the complement of
-the line graph of $H$ has a matching of size $e(H) - n$ (a set $P$ of pairs of disjoint edges
-of $H$, no edge in two pairs), then $H$ has a proper edge colouring with $n$ colours in which
-every colour is assigned to at most two edges. Here $e(H) - n$ is truncated at $0$. -/
+/-- **Disjoint pairs of edges give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus,
+Observation 5.2). Let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$.
+Let $P$ be a set of ordered pairs $(e, f)$ of distinct disjoint edges of $H$ whose $2|P|$ entries
+are pairwise distinct, with $|P| = \max(|H| - n, 0)$. Then $H$ has a proper edge colouring $c$ with
+colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get distinct colours) in which
+every colour is assigned to at most two edges of $H$. In the paper's terms, $P$ is a matching of
+size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$. -/
 def Obs52Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V →
@@ -60,11 +66,15 @@ def Obs52Statement : Prop :=
     ∃ c : Finset V → Fin (Fintype.card V), IsProperEdgeColoring H c ∧
       ∀ i, (colorClass H c i).card ≤ 2
 
-/-- **Proposition 5.3.** Let $H$ be a linear hypergraph on $n$ vertices and $t = e(H) - n$
-(truncated at $0$). If $e_1, \dots, e_{2t}$ (here $a_1, \dots, a_t, b_1, \dots, b_t$) are
-distinct pairwise intersecting edges of $H$ such that $\{a_i, b_i\}$ is a useful pair for every
-$i$, then $H$ has a proper edge colouring with $n$ colours in which every colour is assigned to
-at most two edges. -/
+/-- **Useful pairs give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.3). Let
+$H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$, and let $t = \max(|H| -
+n, 0)$. Let $a_1, \dots, a_t, b_1, \dots, b_t$ be $2t$ distinct edges of $H$, any two of which
+intersect, such that $\{a_i, b_i\}$ is useful for every $i$; here $N_H(e)$ denotes the set of edges
+$g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is useful if $e, f \in
+H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$. Then $H$ has a proper
+edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
+distinct colours) in which every colour is assigned to at most two edges of $H$. The paper does not
+assume $n \ge 1$. -/
 def Prop53Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V →
@@ -75,10 +85,15 @@ def Prop53Statement : Prop :=
     ∃ c : Finset V → Fin (Fintype.card V), IsProperEdgeColoring H c ∧
       ∀ i, (colorClass H c i).card ≤ 2
 
-/-- **Proposition 5.4.** Let $H$ be a linear hypergraph on $n$ vertices and $\{A, B\}$ a
-partition of $H$ with $|A| + |B| - n \le |A|/4$. If every pair of distinct intersecting edges
-of $A$ is useful, then $H$ has a proper edge colouring with $n$ colours in which every colour
-is assigned to at most two edges. -/
+/-- **Useful pairs inside a large part give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus,
+Proposition 5.4). Let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$,
+and let $H = A \cup B$ with $A \cap B = \emptyset$ and $|A| + |B| - n \le |A|/4$ (in real
+arithmetic). If every pair $\{e, f\}$ of distinct intersecting edges $e, f \in A$ is useful, where
+$N_H(e)$ denotes the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair
+$\{e, f\}$ is useful if $e, f \in H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)|
+\le n - 2$, then $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$
+(distinct edges sharing a vertex get distinct colours) in which every colour is assigned to at most
+two edges of $H$. The paper does not assume $n \ge 1$. -/
 def Prop54Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V →
@@ -88,13 +103,16 @@ def Prop54Statement : Prop :=
     ∃ c : Finset V → Fin (Fintype.card V), IsProperEdgeColoring H c ∧
       ∀ i, (colorClass H c i).card ≤ 2
 
-/-- **Proposition 5.5.** For every sufficiently small $\delta > 0$ and every sufficiently large
-$n$: let $k \in \mathbb N$ with $(k-1)^2 + k + 1 \le n \le k^2 + k + 1$, let $H$ be a linear
-hypergraph on $n$ vertices all of whose edges have at least $(1 - \delta)\sqrt n$ vertices, let
-$e \ne f$ be intersecting edges with at most $k$ vertices, let $w \in e \cap f$, and let $m$ be
-the number of edges with at most $k - 1$ vertices containing $w$. If $e$ or $f$ has at most
-$k - 1$ vertices, or $m \le 1/(3\delta)$, then $\{e, f\}$ is useful. (Hierarchy
-$0 < 1/n_0 \ll \delta \ll 1$.) -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.5.** There is $\delta_0 > 0$ such that for every
+$\delta \in (0, \delta_0)$ there is $n_0$ with the following property. Let $n \ge n_0$ and $k \in
+\mathbb N$ with $\max(k - 1, 0)^2 + k + 1 \le n \le k^2 + k + 1$ (the maximum matters only for $k =
+0$, which is excluded once $n \ge 2$). Let $H$ be a linear hypergraph on a finite vertex set $V$
+with $|V| = n$ in which every edge has at least $(1 - \delta)\sqrt n$ vertices, let $e \ne f$ be
+intersecting edges of $H$ with $|e|, |f| \le k$, let $w \in e \cap f$, and let $m$ be the number of
+edges of $H$ that contain $w$ and have at most $k - 1$ vertices. If $|e| \le k - 1$, or $|f| \le k -
+1$, or $m \le 1/(3\delta)$, then $\{e, f\}$ is useful, that is, $|N_H(e) \cap N_H(f)| \le n - 2$,
+where $N_H(e)$ is the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$. (The
+paper's hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) -/
 def Prop55Statement : Prop :=
   ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ k : ℕ, (k - 1) ^ 2 + k + 1 ≤ n →
   n ≤ k ^ 2 + k + 1 → ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -104,12 +122,33 @@ def Prop55Statement : Prop :=
       ((H.filter fun g => w ∈ g ∧ g.card + 1 ≤ k).card : ℝ) ≤ 1 / (3 * δ)) →
     IsUsefulPair H e f
 
-/-- **Theorem 6.1 (colouring large and medium edges).** For constants
-$0 < 1/n_0 \ll 1/r_0 \ll 1/r_1, \beta \ll \gamma_1 \ll \sigma \ll \delta \ll \gamma_2 \ll 1$
-and $n \ge n_0$: if $H$ is a linear hypergraph on $n$ vertices all of whose edges have more
-than $r_1$ vertices, then $H$ has a Type A colouring ((6.1:a), `IsTypeAColoring`) or the
-FPP-extremal edges have volume at least $1 - \delta$ and $H$ has a Type B colouring ((6.1:b),
-`IsTypeBColoring`). -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Theorem 6.1** (colouring large and medium edges). The
+constants follow the paper's hierarchy $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1, \beta \ll \gamma_1 \ll \sigma
+\ll \delta \ll \gamma_2 \ll 1$, chosen from right to left: for every sufficiently small $\gamma_2 >
+0$, then every sufficiently small $\delta > 0$, then every sufficiently small $\sigma > 0$, then
+every sufficiently small $\gamma_1 > 0$, then every sufficiently large integer $r_1$ together with
+every sufficiently small $\beta > 0$, then every sufficiently large integer $r_0$, and then every
+sufficiently large $n$, the following holds.
+
+Let $H$ be a linear hypergraph on a finite vertex set $V$ with $|V| = n$ in which every edge has
+more than $r_1$ vertices. An edge $e$ is medium if $r_1 < |e| \le r_0$, huge if
+$|e| \ge \beta n / 4$, and FPP-extremal if $\bigl| |e| - \sqrt n \bigr| \le \delta \sqrt n$. For a
+colouring $c$ and a colour $i$, let $V_i$ be the set of vertices lying in some edge of $H$ of
+colour $i$. Then (6.1:a) or (6.1:b) holds.
+
+- (6.1:a) $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ using at
+  most $(1 - \sigma) n$ colours on $H$ such that (i) a colour assigned to a huge edge is
+  assigned to no other edge of $H$, (ii) there is a set $C_{\mathrm{med}} \subseteq [n]$ with
+  $|C_{\mathrm{med}}| \le \gamma_1 n$ containing the colour of every medium edge and with
+  $|V_i| \le \gamma_1 n$ for every $i \in C_{\mathrm{med}}$, and (iii) $|V_i| \le \beta n$ for
+  every colour $i \notin C_{\mathrm{med}}$ assigned to no huge edge.
+- (6.1:b) The FPP-extremal edges $H_{\mathrm{ex}}$ have normalised volume
+  $\sum_{e \in H_{\mathrm{ex}}} \binom{|e|}{2} / \binom{n}{2} \ge 1 - \delta$, and $H$ has a
+  proper edge colouring $c$ with colours in $[n]$ such that (i) $|V_{c(e)}| \le \delta n$ for
+  every huge edge $e$, (ii) there is a set $C_{\mathrm{med}} \subseteq [n]$ with
+  $|C_{\mathrm{med}}| \le \gamma_2 n$ containing the colour of every medium edge and with
+  $|V_i| \le \gamma_1 n$ for every $i \in C_{\mathrm{med}}$, and (iii) $|V_i| \le \beta n$ for
+  every colour $i \notin C_{\mathrm{med}}$ assigned to no huge edge. -/
 def Thm61Statement : Prop :=
   ∀ᶠ γ₂ in 𝓝[>] (0 : ℝ), ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ᶠ σ in 𝓝[>] (0 : ℝ),
   ∀ᶠ γ₁ in 𝓝[>] (0 : ℝ), ∀ᶠ q : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ r₀ in atTop,
@@ -117,17 +156,26 @@ def Thm61Statement : Prop :=
   ∀ H : Finset (Finset V), IsLinear H → (∀ e ∈ H, q.1 < e.card) →
     (∃ c, IsTypeAColoring H q.1 r₀ q.2 γ₁ σ c) ∨ ∃ c, IsTypeBColoring H q.1 r₀ q.2 γ₁ δ γ₂ c
 
-/-- **Lemma 6.2 (reordering lemma).** Let $0 < \tau < 1$ and $K \ge 1$ with
-$1 - \tau - 7\tau^{1/4}/K > 0$. For every sufficiently large $r_1$, every linear hypergraph
-$H$ on $n$ vertices all of whose edges have at least $r_1$ vertices has a linear order of its
-edges (a rank function injective on $H$) such that either (6.2:a) every edge has backward
-degree at most $(1 - \tau) n$, or (6.2:b) for some edge $e^*$ the set
-$W = \{f \preceq e^* : |f| \le (1 + 3\tau^{1/4}K^4)|e^*|\}$ satisfies (W1)
-$\max_W |e| \le (1 + 3\tau^{1/4}K^4) \min_W |e|$, (W2) $\mathrm{vol}(W) \ge
-(1 - \tau - 7\tau^{1/4}/K)^2/(1 + 3\tau^{1/4}K^4)$, (O1) every $f \succ e^*$ has backward
-degree at most $(1 - \tau) n$, and (O2) $f \preceq e \preceq e^*$ implies $|f| \ge |e|$.
-The paper only asserts the existence of such a $W \subseteq H$ with last edge $e^*$; the
-explicit form of $W$ is the one its proof constructs, and implies the paper's statement. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 6.2** (reordering lemma). Let $\tau, K$ be reals with
+$0 < \tau < 1$, $K \ge 1$ and $\lambda := 1 - \tau - 7\tau^{1/4}/K > 0$, and put
+$\mu := 1 + 3\tau^{1/4}K^4$. There is $R$ such that for every integer $r_1 \ge R$ the
+following holds. Let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V|$ in
+which every edge has at least $r_1$ vertices. Then there is a linear order $\preceq$ of the edges
+of $H$ (given by a rank function injective on $H$) such that, writing $d^{\preceq}(e)$ for the
+number of edges $f \in H$ with $f \ne e$, $f \cap e \ne \emptyset$ and $f \prec e$, at least one
+of the following holds.
+
+- (6.2:a) $d^{\preceq}(e) \le (1 - \tau) n$ for every $e \in H$.
+- (6.2:b) There is $e^* \in H$ such that the set
+  $W = \{f \in H : f \preceq e^*,\ |f| \le \mu |e^*|\}$ satisfies (W1) $|e| \le \mu |f|$ for all
+  $e, f \in W$; (W2) $\mathrm{vol}(W) \ge \lambda^2 / \mu$, where
+  $\mathrm{vol}(W) = \sum_{e \in W} \binom{|e|}{2} / \binom{n}{2}$ (and $x/0 = 0$); (O1)
+  $d^{\preceq}(f) \le (1 - \tau) n$ for every $f \in H$ with $e^* \prec f$; and (O2) $|e| \le |f|$
+  whenever $f \preceq e \preceq e^*$.
+
+The paper's hierarchy is $0 < 1/r_1 \ll \tau, 1/K$. It asserts only the existence of some
+$W \subseteq H$ with last edge $e^*$ satisfying (W1), (W2), (O1) and (O2); the explicit $W$ above
+is the one its proof constructs, so this form implies the paper's. -/
 def Lemma62Statement : Prop :=
   ∀ τ K : ℝ, 0 < τ → τ < 1 → 1 ≤ K → 0 < 1 - τ - 7 * τ ^ (1 / 4 : ℝ) / K →
   ∀ᶠ r₁ in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)),
@@ -146,13 +194,20 @@ def Lemma62Statement : Prop :=
        (∀ f ∈ H, rk e' < rk f → (predDeg H rk f : ℝ) ≤ (1 - τ) * Fintype.card V) ∧
        ∀ e ∈ H, ∀ f ∈ H, rk f ≤ rk e → rk e ≤ rk e' → e.card ≤ f.card)
 
-/-- **Proposition 6.3.** Let $\alpha_1, \alpha_2, \tau \ge 0$, let $H$ be a linear hypergraph
-on $n$ vertices all of whose edges have at least $1 + \alpha_2$ vertices, let $e \in H$ with
-$r = |e| > 1 + \alpha_2$, let $m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
-$m_2 = |\{f \in N(e) : (1 + \alpha_1) r > |f| \ge r/(1 + \alpha_2)\}|$. Then (i)
-$(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n/(r - 1 - \alpha_2)$, and
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 6.3.** Let $\alpha_1, \alpha_2, \tau \ge 0$ be
+reals and let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V|$ in which every
+edge has at least $1 + \alpha_2$ vertices. Let $e \in H$ with $r = |e| > 1 + \alpha_2$, let $N_H(e)$
+be the set of edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$, and let
+
+$$m_1 = |\{f \in N_H(e) : |f| \ge (1 + \alpha_1) r\}|, \qquad
+m_2 = |\{f \in N_H(e) : r/(1 + \alpha_2) \le |f| < (1 + \alpha_1) r\}|.$$
+
+Then
+
+(i) $(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n / (r - 1 - \alpha_2)$, and
+
 (ii) if $m_1 + m_2 \ge (1 - \tau) n$ and $\alpha_1 > 0$, then
-$m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$. -/
+$m_1 \le \bigl(\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)\bigr) \, n / \alpha_1$. -/
 def Prop63Statement : Prop :=
   ∀ α₁ α₂ τ : ℝ, 0 ≤ α₁ → 0 ≤ α₂ → 0 ≤ τ →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
@@ -166,11 +221,15 @@ def Prop63Statement : Prop :=
       ((1 - τ) * n ≤ m₁ + m₂ → 0 < α₁ →
         m₁ ≤ (τ + (1 + α₂) * (1 + α₂ * r) / (r - 1 - α₂)) * (n / α₁))
 
-/-- **Theorem 6.4 with constants $c$, $k$.** For every $\zeta \in (0, 1]$ and every
-sufficiently large integer $\Delta$: every graph $G$ with $\Delta(G) \le \Delta$ in which every
-neighbourhood spans at most $(1 - \zeta)\binom{\Delta}{2}$ edges has chromatic number at most
-$(1 - c\zeta^k)\Delta$. Theorem 6.4 is the case $c = e^{-6}$, $k = 1$; the proof of
-Theorem 6.1 only needs some explicit $c > 0$ and $k \ge 1$. -/
+/-- **Molloy–Reed theorem with constants $c$ and $k$** (Kang–Kelly–Kühn–Methuku–Osthus,
+Theorem 6.4). Let $c$ be a real and $k$ a natural number. The statement: for every real $\zeta \in
+(0, 1]$ there is $\Delta_0$ such that for every integer $\Delta \ge \Delta_0$, every finite simple
+graph $G$ with maximum degree at most $\Delta$ in which, for every vertex $v$, the neighbourhood
+$N(v)$ spans at most $(1 - \zeta) \binom{\Delta}{2}$ edges has a proper vertex colouring with
+$\lfloor (1 - c \zeta^k) \Delta \rfloor$ colours. Theorem 6.4 of the paper (M. Molloy and B.
+Reed, *Graph Colouring and the Probabilistic Method*, Theorem 10.5) is the case $c = e^{-6}$, $k =
+1$, with $\chi(G) \le (1 - \zeta/e^6) \Delta$; the proof of Theorem 6.1 only needs some explicit
+$c > 0$ and $k \ge 1$. -/
 def Thm64ConstStatement (c : ℝ) (k : ℕ) : Prop :=
   ∀ ζ : ℝ, 0 < ζ → ζ ≤ 1 → ∀ᶠ Δ : ℕ in atTop,
   ∀ (W : Type) [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj],
@@ -179,12 +238,21 @@ def Thm64ConstStatement (c : ℝ) (k : ℕ) : Prop :=
       (1 - ζ) * (Δ.choose 2 : ℕ)) →
     G.Colorable ⌊(1 - c * ζ ^ k) * Δ⌋₊
 
-/-- **Proposition 6.8.** Let $\alpha > 0$, $r \ge 1$, and let $H$ be a linear hypergraph on $n$
-vertices all of whose edges have at least $r + 1$ vertices. (i) If $M_1, \dots, M_t$ are
-pairwise edge-disjoint matchings each covering at least $\alpha n$ vertices, then
-$t \le n/(\alpha r)$. (ii) If $\alpha < 1$, there is an $\alpha$-bounded proper edge colouring
-of $H$ using at most $\chi'(H) + 2n/(\alpha^2 r)$ colours (stated for every $k$ with $H$
-$k$-edge-colourable in place of $\chi'(H)$). -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 6.8.** Let $\alpha > 0$ be real and $r \ge 1$ an
+integer, and let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$ in
+which every edge has at least $r + 1$ vertices.
+
+(i) If $M_1, \dots, M_t \subseteq H$ are matchings (sets of pairwise disjoint edges) that are
+pairwise disjoint as sets of edges and each cover at least $\alpha n$ vertices, then
+$t \le n / (\alpha r)$.
+
+(ii) If $\alpha < 1$ and $H$ has a proper edge colouring with colours in
+$[k] = \{0, \dots, k-1\}$, then $H$ has an $\alpha$-bounded proper edge colouring $c$ with
+natural-number colours that uses at most $k + 2n/(\alpha^2 r)$ colours on $H$. Here a colouring
+is $\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$ of
+that colour cover at most $\alpha n$ vertices.
+
+The paper states (ii) with $\chi'(H)$ in place of $k$ and does not assume $n \ge 1$. -/
 def Prop68Statement : Prop :=
   ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
@@ -198,12 +266,17 @@ def Prop68Statement : Prop :=
       ∃ c : Finset V → ℕ, IsProperEdgeColoring H c ∧ IsBoundedColoring H c α ∧
         ((H.image c).card : ℝ) ≤ k + 2 * Fintype.card V / (α ^ 2 * r))
 
-/-- **Proposition 6.9 (greedy colouring from lists).** Let $\alpha_1, \alpha_2 \in (0, 1)$.
-For every sufficiently large $r$ and then every sufficiently large $n$: if $\preceq$ is a
-linear order of the edges of a linear hypergraph $H$ on $n$ vertices all of whose edges have
-at least $r$ vertices, and every edge $e$ has a list $C(e)$ with
-$|C(e)| \ge d^{\preceq}(e) + \alpha_1 n$, then $H$ has an $\alpha_2$-bounded proper edge
-colouring $\varphi$ with $\varphi(e) \in C(e)$ for every edge. (Hierarchy
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 6.9** (greedy colouring from lists). Let
+$\alpha_1, \alpha_2 \in (0, 1)$ be reals. There is $r_0$ such that for every integer $r \ge r_0$
+there is $n_0$ such that for every $n \ge n_0$ the following holds. Let $H$ be a linear
+hypergraph on a finite vertex set $V$ with $|V| = n$ in which every edge has at least $r$
+vertices, let $\preceq$ be a linear order of the edges of $H$ (given by a rank function injective
+on $H$), and let $d^{\preceq}(e)$ be the number of edges $f \in H$ with $f \ne e$,
+$f \cap e \ne \emptyset$ and $f \prec e$. Let $C(e)$ be finite lists of colours from a nonempty
+set with $|C(e)| \ge d^{\preceq}(e) + \alpha_1 n$ for every $e \in H$. Then $H$ has a proper
+edge colouring $\varphi$ with $\varphi(e) \in C(e)$ for every $e \in H$ that is
+$\alpha_2$-bounded: every colour is assigned to at most one edge of $H$ or the edges of $H$ of
+that colour cover at most $\alpha_2 n$ vertices. (The paper's hierarchy is
 $0 < 1/n_0 \ll 1/r \ll \alpha_1, \alpha_2 < 1$.) -/
 def Prop69Statement : Prop :=
   ∀ α₁ ∈ Set.Ioo (0 : ℝ) 1, ∀ α₂ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ r in atTop, ∀ᶠ n in atTop,
@@ -214,9 +287,14 @@ def Prop69Statement : Prop :=
   ∃ c : Finset V → κ, IsProperEdgeColoring H c ∧ (∀ e ∈ H, c e ∈ L e) ∧
     IsBoundedColoring H c α₂
 
-/-- **Proposition 6.10.** For $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1 \ll \gamma < 1$ and $n \ge n_0$:
-every linear hypergraph on $n$ vertices all of whose edges have between $r_1$ and $r_0$
-vertices has a $\gamma$-bounded proper edge colouring using at most $\gamma n$ colours. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 6.10.** Let $\gamma \in (0, 1)$ be real. There is
+$r'$ such that for every integer $r_1 \ge r'$ there is $r''$ such that for every integer
+$r_0 \ge r''$ there is $n_0$ such that for every $n \ge n_0$ the following holds. Every linear
+hypergraph $H$ on a finite vertex set $V$ with $|V| = n$ in which every edge has between $r_1$
+and $r_0$ vertices (inclusive) has a $\gamma$-bounded proper edge colouring, with natural-number
+colours, that uses at most $\gamma n$ colours on $H$; $\gamma$-bounded means that every colour is
+assigned to at most one edge of $H$ or the edges of $H$ of that colour cover at most $\gamma n$
+vertices. (The paper's hierarchy is $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1 \ll \gamma < 1$.) -/
 def Prop610Statement : Prop :=
   ∀ γ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ r₁ in atTop, ∀ᶠ r₀ in atTop, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

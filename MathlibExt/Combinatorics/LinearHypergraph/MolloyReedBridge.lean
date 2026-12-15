@@ -33,9 +33,9 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 variable {W : Type*} [Fintype W] [DecidableEq W] {G : SimpleGraph W} [DecidableRel G.Adj]
 
-/-- Twice the number of unordered pairs of neighbours of `v` that are edges is the number of
-ordered pairs `(a, b)` of neighbours of `v` with `a ~ b`. -/
-theorem two_mul_card_sym2_filter_edgeFinset (v : W) :
+/-- Twice the number of unordered pairs of neighbours of $v$ that are edges is the number of
+ordered pairs $(a, b)$ of neighbours of $v$ with $a \sim b$. -/
+private theorem two_mul_card_sym2_filter_edgeFinset (v : W) :
     2 * ((G.neighborFinset v).sym2.filter fun z => z ∈ G.edgeFinset).card =
       ((G.neighborFinset v ×ˢ G.neighborFinset v).filter fun p => G.Adj p.1 p.2).card := by
   set s := G.neighborFinset v
@@ -72,9 +72,9 @@ theorem two_mul_card_sym2_filter_edgeFinset (v : W) :
     intro h
     exact hne (Prod.mk.inj h).1
 
-/-- The number of unordered pairs of neighbours of `v` that are edges equals the number of edges
-of the graph induced on the neighbourhood of `v`. -/
-theorem card_sym2_filter_edgeFinset_eq_card_edgeFinset_induce (v : W) :
+/-- The number of unordered pairs of neighbours of $v$ that are edges equals the number of edges
+of the graph induced on the neighbourhood of $v$. -/
+private theorem card_sym2_filter_edgeFinset_eq_card_edgeFinset_induce (v : W) :
     ((G.neighborFinset v).sym2.filter fun z => z ∈ G.edgeFinset).card =
       (G.induce (G.neighborSet v)).edgeFinset.card := by
   have hNE : nonAdjPairs G v =
@@ -99,15 +99,17 @@ theorem card_sym2_filter_edgeFinset_eq_card_edgeFinset_induce (v : W) :
   omega
 
 omit [Fintype W] [DecidableEq W] [DecidableRel G.Adj] in
-/-- A graph has chromatic number at most `k` exactly when it is `k`-colourable. -/
-theorem chromaticNumber_le_iff_colorable' {k : ℕ} : G.chromaticNumber ≤ k ↔ G.Colorable k :=
+/-- A graph has chromatic number at most $k$ exactly when it is $k$-colourable. -/
+private theorem chromaticNumber_le_iff_colorable' {k : ℕ} : G.chromaticNumber ≤ k ↔ G.Colorable k :=
   SimpleGraph.chromaticNumber_le_iff_colorable
 
-/-- **Theorem 6.4 with $c = 10^{-9}$, $k = 3$** (Molloy–Reed, *Graph Colouring and the
-Probabilistic Method*, Theorem 10.5, with a weaker constant): for every $\zeta \in (0, 1]$ and
-every large enough $\Delta$, every graph $G$ with $\Delta(G) \le \Delta$ in which every
-neighbourhood spans at most $(1 - \zeta)\binom{\Delta}{2}$ edges is
-$\lfloor (1 - \zeta^3 / 10^9)\Delta \rfloor$-colourable. -/
+/-- **Molloy–Reed theorem with $c = 10^{-9}$ and $k = 3$** (Kang–Kelly–Kühn–Methuku–Osthus,
+Theorem 6.4). For every real $\zeta \in (0, 1]$ there is $\Delta_0$ such that for every integer
+$\Delta \ge \Delta_0$, every finite simple graph $G$ with maximum degree at most $\Delta$ in which,
+for every vertex $v$, the neighbourhood $N(v)$ spans at most $(1 - \zeta) \binom{\Delta}{2}$ edges
+has a proper vertex colouring with $\lfloor (1 - \zeta^3 / 10^9) \Delta \rfloor$ colours. The
+paper's Theorem 6.4 (M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*,
+Theorem 10.5) gives $(1 - \zeta/e^6) \Delta$ colours; this version has a weaker constant. -/
 theorem thm_6_4 : Thm64ConstStatement (1 / 10 ^ 9) 3 := by
   intro ζ hζ hζ1
   filter_upwards [chromaticNumber_le_of_locallySparse.{0} ζ hζ hζ1] with Δ hΔ

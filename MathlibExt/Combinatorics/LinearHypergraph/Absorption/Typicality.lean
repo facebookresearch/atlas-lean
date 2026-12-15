@@ -42,16 +42,16 @@ open Finset Topology
 variable {V : Type*} [Fintype V] [DecidableEq V] {ι : Type*}
 
 /-- **Size of $V \setminus U$.** $|V \setminus U| + |U| = n$. -/
-theorem card_univ_sdiff_add (U : Finset V) :
+private theorem card_univ_sdiff_add (U : Finset V) :
     ((univ \ U).card : ℝ) + U.card = Fintype.card V := by
   have := card_sdiff_add_card_eq_card (subset_univ U)
   rw [card_univ] at this
   exact_mod_cast this
 
 /-- **Matchings that are not difficult.** If $M$ is not difficult and $|V \setminus U| \ge 2$,
-then $M$ leaves more than a quarter of $V \setminus U$ uncovered:
+then $M$ leaves at least a quarter of $V \setminus U$ uncovered:
 $|V \setminus U| \le 4 |V \setminus (U \cup V(M))|$. -/
-theorem card_le_four_mul_of_not_isDifficult {E : ι → Finset V} {s M : Finset ι} {ε : ℝ}
+private theorem card_le_four_mul_of_not_isDifficult {E : ι → Finset V} {s M : Finset ι} {ε : ℝ}
     (h : ¬ IsDifficult E s ε M) (h2 : 2 ≤ (univ \ nearFullVerts E s ε).card) :
     (univ \ nearFullVerts E s ε).card ≤
       4 * ((univ \ nearFullVerts E s ε) \ covered E M).card := by
@@ -62,14 +62,14 @@ theorem card_le_four_mul_of_not_isDifficult {E : ι → Finset V} {s M : Finset 
   omega
 
 /-- The neighbours of $a$ in $R$ outside $U \cup V(M)$. -/
-theorem nbr_inter_sdiff_eq (R : Finset (Finset V)) (a : V) (U W : Finset V) :
+private theorem nbr_inter_sdiff_eq (R : Finset (Finset V)) (a : V) (U W : Finset V) :
     nbr R a ∩ ((univ \ U) \ W) = (nbr R a \ U) \ W := by
   ext x
   simp only [mem_inter, Finset.mem_sdiff, mem_univ, true_and]
   tauto
 
 /-- The neighbours of $a$ in $R$ outside $U \cup W$, as an intersection. -/
-theorem nbr_inter_sdiff_eq' (R : Finset (Finset V)) (a : V) (U W : Finset V) :
+private theorem nbr_inter_sdiff_eq' (R : Finset (Finset V)) (a : V) (U W : Finset V) :
     nbr R a ∩ ((univ \ U) \ W) = nbr R a \ (U ∪ W) := by
   ext x
   simp only [mem_inter, Finset.mem_sdiff, mem_univ, true_and, mem_union]
@@ -77,9 +77,10 @@ theorem nbr_inter_sdiff_eq' (R : Finset (Finset V)) (a : V) (U W : Finset V) :
 
 /-- **Neighbours outside $U \cup V(M)$, absorbable by smallness.** Let $R$ be a
 $(\rho, 10\gamma, \xi, \varepsilon)$-absorber for $\mathcal V \ni U$, $|V(M)| \le \gamma n$,
-$d_F \le \gamma n$, $u \in U$, and $c \le |N_G(u) \setminus U|$. Then
+$d_F \le \gamma n$, $u \in U$, and $c \le |N_G(u) \setminus U|$. Then at least
 $\rho c - 12 \gamma n$ neighbours $b \notin U \cup V(M)$ of $u$ have $ub \in R \setminus F$. -/
-theorem le_card_avail_of_small {E : ι → Finset V} {s M : Finset ι} {𝒱 R F : Finset (Finset V)}
+private theorem le_card_avail_of_small {E : ι → Finset V} {s M : Finset ι}
+    {𝒱 R F : Finset (Finset V)}
     {ρ γ ξ ε c : ℝ} (hR : IsAbsorber E s 𝒱 R ρ (10 * γ) ξ ε) (hρ : 0 ≤ ρ)
     (hU𝒱 : nearFullVerts E s ε ∈ 𝒱) (hW : ((covered E M).card : ℝ) ≤ γ * Fintype.card V)
     (hF : ∀ v, (degree F v : ℝ) ≤ γ * Fintype.card V) {u : V}
@@ -101,7 +102,7 @@ theorem le_card_avail_of_small {E : ι → Finset V} {s M : Finset ι} {𝒱 R F
 $(\rho, 10\gamma, \xi, \varepsilon)$-absorber for $\mathcal V \ni U \cup V(M)$, $d_F \le \gamma n$,
 $u \in U$. Then at least $\rho (|V \setminus (U \cup V(M))| - \varepsilon n) - 11 \gamma n$
 neighbours $b \notin U \cup V(M)$ of $u$ have $ub \in R \setminus F$. -/
-theorem le_card_avail_of_typ {E : ι → Finset V} {s M : Finset ι} {𝒱 R F : Finset (Finset V)}
+private theorem le_card_avail_of_typ {E : ι → Finset V} {s M : Finset ι} {𝒱 R F : Finset (Finset V)}
     {ρ γ ξ ε : ℝ} (hR : IsAbsorber E s 𝒱 R ρ (10 * γ) ξ ε) (hρ : 0 ≤ ρ)
     (hX : nearFullVerts E s ε ∪ covered E M ∈ 𝒱)
     (hF : ∀ v, (degree F v : ℝ) ≤ γ * Fintype.card V) {u : V}
@@ -124,7 +125,8 @@ theorem le_card_avail_of_typ {E : ι → Finset V} {s M : Finset ι} {𝒱 R F :
 \varepsilon)$-absorber for $\mathcal V$ and $x \in U$. If $U \setminus V(M) \in \mathcal V$, or
 $U \in \mathcal V$ and $|V(M)| \le \gamma n$, then
 $|N_R(x) \cap (U \setminus V(M))| \ge \rho (|U \setminus V(M)| - \varepsilon n) - 11 \gamma n$. -/
-theorem le_card_nbr_inter_sdiff {E : ι → Finset V} {s M : Finset ι} {𝒱 R : Finset (Finset V)}
+private theorem le_card_nbr_inter_sdiff {E : ι → Finset V} {s M : Finset ι}
+    {𝒱 R : Finset (Finset V)}
     {ρ γ ξ ε : ℝ} (hR : IsAbsorber E s 𝒱 R ρ (10 * γ) ξ ε) (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ)
     (h : nearFullVerts E s ε \ covered E M ∈ 𝒱 ∨
       (nearFullVerts E s ε ∈ 𝒱 ∧ ((covered E M).card : ℝ) ≤ γ * Fintype.card V))
@@ -154,19 +156,47 @@ theorem le_card_nbr_inter_sdiff {E : ι → Finset V} {s M : Finset ι} {𝒱 R 
     have e7 := mul_le_mul_of_nonneg_left e6 hρ
     nlinarith
 
-/-- **Lemma 7.11 with explicit constants.** Let $0 < \rho \le 1$, $0 < \varepsilon \le 1/1000$,
-$0 < \gamma \le \rho\varepsilon/100$, $0 < \xi \le \rho/2400$ and $\rho^2 \varepsilon n \ge 10^5$.
-Let $H$ be a linear hypergraph on $n$ vertices, $R \subseteq H^{(2)}$, $k \le \gamma n$,
-$S \subseteq U$ with $|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$, and
-$N_1, \dots, N_k$ edge-disjoint matchings such that each $(H, N_i, R, S)$ is
-$(\rho, \varepsilon, \gamma, \kappa, \xi)$-absorbable by smallness of $N_i$, or by typicality of
-$R$ with $N_i$ not difficult. Then there are pairwise edge-disjoint matchings
-$N_i' \supseteq N_i$ with $N_i' \setminus N_i \subseteq R$ having perfect coverage of $U$ if
-$|U| \le (1 - 10\varepsilon) n$, and nearly-perfect coverage of $U$ with defects in $S$
-otherwise.
+/-- **Absorption for small matchings and huge edges, with explicit constants**
+(Kang–Kelly–Kühn–Methuku–Osthus, Lemma 7.11). Let $\rho, \varepsilon, \gamma, \xi$ be real numbers
+with $0 < \rho \le 1$, $0 < \varepsilon \le 1/1000$, $0 < \gamma \le \rho\varepsilon/100$ and
+$0 < \xi \le \rho/2400$. Let $V$ be a finite vertex set with $n = |V|$ and let $H$ be a linear
+hypergraph on $V$: a set of subsets of $V$ (the edges), any two distinct ones sharing at most one
+vertex. Let $G = H^{(2)}$ be the set of edges of $H$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Assume
+$\rho^2 \varepsilon n \ge 10^5$. Let $R \subseteq G$, let $S \subseteq U$ with
+$|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$, let $k$ be a natural number with
+$k \le \gamma n$, and let $N_1, \dots, N_k$ be edge-disjoint matchings such that each
+$(H, N_i, R, S)$ is $(\rho, \varepsilon, \gamma, \xi)$-absorbable by smallness, or is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by typicality with $N_i$ not difficult. Then there are
+edge-disjoint matchings $N_1', \dots, N_k'$ with $N_i \subseteq N_i'$ and
+$N_i' \setminus N_i \subseteq R$, having perfect coverage of $U$ if $|U| \le (1 - 10\varepsilon) n$,
+and nearly-perfect coverage of $U$ with defects in $S$ if $|U| > (1 - 10\varepsilon) n$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 7.11. -/
+A matching is a set $N \subseteq H$ of pairwise disjoint edges, with vertex set
+$V(N) = \bigcup_{e \in N} e$; matchings $N_1, \dots, N_k$ are edge-disjoint when they are pairwise
+disjoint as sets of edges. A $(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$
+of subsets of $V$ (Definition 7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical
+with respect to $\mathcal V$ and upper $(\rho, \xi, G')$-regular (Definition 7.1). $(H, N, R, S)$ is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by smallness (Definition 7.5) when $S \subseteq U$,
+$R \subseteq G$, $N \subseteq H$ is a matching with no edge in $R$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$, and $|V(N)| \le \gamma n$. $(H, N, R, S)$ is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by typicality (Definition 7.5) when $S \subseteq U$,
+$R \subseteq G$, $N \subseteq H$ is a matching with no edge in $R$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$ that also contains $U \cup V(N)$ and $U \setminus V(N)$,
+and $|V(N) \cap U| \le \varepsilon n$. A matching $N$ is difficult (Definition 7.10) when
+$|V \setminus U| \ge 2$ and $3 |V \setminus U| \le 4 |(V \setminus U) \cap V(N)|$. The family
+$(N_i')$ has perfect coverage of $U$ when $U \subseteq V(N_i')$ for every $i$, and nearly-perfect
+coverage of $U$ with defects in $S$ (Definition 2.1) when every $u \in U$ lies outside $V(N_i')$ for
+at most one $i$, and for every $i$ at most one vertex of $U$ lies outside $V(N_i')$, that vertex
+lying in $S$.
+
+The paper states the lemma for a hierarchy of constants (which also lists a constant $\kappa$ that
+these two kinds of absorbability do not involve); this version fixes explicit constants.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.11. -/
 theorem lemma_7_11_of_le {ρ ε γ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hε : 0 < ε)
     (hε1 : ε ≤ 1 / 1000) (hγ : 0 < γ) (hγ1 : γ ≤ ρ * ε / 100) (hξ : 0 < ξ)
     (hξ1 : ξ ≤ ρ / 2400) (hn : 100000 ≤ ρ ^ 2 * ε * Fintype.card V)
@@ -483,18 +513,49 @@ theorem lemma_7_11_of_le {ρ ε γ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (h
       fun _ => nearlyPerfectCoverage_of_sdiff_subset u hu
         (fun i => (Finset.mem_sdiff.1 (huT i)).1) hcov⟩
 
-/-- **Lemma 7.11 (absorption for small matchings and huge edges).** For constants
-$0 < 1/n_0 \ll \xi \ll \gamma \ll \rho, \varepsilon \ll 1$ and $n \ge n_0$: let $H$ be a
-linear hypergraph on $n$ vertices, $R \subseteq E(G)$, $k \le \gamma n$, $S \subseteq U$ with
-$|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$, and $N_1, \dots, N_k$
-edge-disjoint matchings such that each $(H, N_i, R, S)$ is absorbable by smallness of $N_i$,
-or absorbable by typicality of $R$ with $N_i$ not difficult. Then there are pairwise
-edge-disjoint matchings $N_i' \supseteq N_i$ with $N_i' \setminus N_i \subseteq R$ having
-perfect coverage of $U$ if $|U| \le (1 - 10\varepsilon) n$ and nearly-perfect coverage of $U$
-with defects in $S$ otherwise.
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 7.11.** Absorption for small matchings and huge edges.
+The constants follow the paper's hierarchy $0 < 1/n_0 \ll \xi \ll \gamma \ll \rho, \varepsilon \ll
+1$: the statement holds for all sufficiently small $\rho, \varepsilon > 0$, then all sufficiently
+small $\gamma > 0$ (the threshold depending on $\rho, \varepsilon$), then all sufficiently small
+$\xi > 0$ (depending on $\rho, \varepsilon, \gamma$), and all sufficiently large $n$ (depending on
+all four). Let $V$ be a finite vertex set with $n = |V|$ and let $H$ be a linear hypergraph on $V$:
+a set of subsets of $V$ (the edges), any two distinct ones sharing at most one vertex. Let
+$G = H^{(2)}$ be the set of edges of $H$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Let
+$R \subseteq G$, let $S \subseteq U$ with $|S| > (\gamma + \varepsilon) n$ if
+$|U| > (1 - 10\varepsilon) n$, let $k$ be a natural number with $k \le \gamma n$, and let
+$N_1, \dots, N_k$ be edge-disjoint matchings such that each $(H, N_i, R, S)$ is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by smallness, or is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by typicality with $N_i$ not difficult. Then there are
+edge-disjoint matchings $N_1', \dots, N_k'$ with $N_i \subseteq N_i'$ and
+$N_i' \setminus N_i \subseteq R$, having perfect coverage of $U$ if $|U| \le (1 - 10\varepsilon) n$,
+and nearly-perfect coverage of $U$ with defects in $S$ if $|U| > (1 - 10\varepsilon) n$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 7.11. -/
+A matching is a set $N \subseteq H$ of pairwise disjoint edges, with vertex set
+$V(N) = \bigcup_{e \in N} e$; matchings $N_1, \dots, N_k$ are edge-disjoint when they are pairwise
+disjoint as sets of edges. A $(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$
+of subsets of $V$ (Definition 7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical
+with respect to $\mathcal V$ and upper $(\rho, \xi, G')$-regular (Definition 7.1). $(H, N, R, S)$ is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by smallness (Definition 7.5) when $S \subseteq U$,
+$R \subseteq G$, $N \subseteq H$ is a matching with no edge in $R$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$, and $|V(N)| \le \gamma n$. $(H, N, R, S)$ is
+$(\rho, \varepsilon, \gamma, \xi)$-absorbable by typicality (Definition 7.5) when $S \subseteq U$,
+$R \subseteq G$, $N \subseteq H$ is a matching with no edge in $R$, and $R$ is a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for some family $\mathcal V$ of subsets of $V$ with
+$U \in \mathcal V$ and $V \in \mathcal V$ that also contains $U \cup V(N)$ and $U \setminus V(N)$,
+and $|V(N) \cap U| \le \varepsilon n$. A matching $N$ is difficult (Definition 7.10) when
+$|V \setminus U| \ge 2$ and $3 |V \setminus U| \le 4 |(V \setminus U) \cap V(N)|$. The family
+$(N_i')$ has perfect coverage of $U$ when $U \subseteq V(N_i')$ for every $i$, and nearly-perfect
+coverage of $U$ with defects in $S$ (Definition 2.1) when every $u \in U$ lies outside $V(N_i')$ for
+at most one $i$, and for every $i$ at most one vertex of $U$ lies outside $V(N_i')$, that vertex
+lying in $S$.
+
+The paper's hierarchy also lists a constant $\kappa$, which these two kinds of absorbability do not
+involve; it is omitted.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 7.11. -/
 theorem lemma_7_11 : Lemma711Statement := by
   have h1 : ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
       ρε ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 1000) :=

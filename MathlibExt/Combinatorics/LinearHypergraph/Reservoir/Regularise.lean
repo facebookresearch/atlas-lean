@@ -42,7 +42,7 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 omit [Fintype V] in
 /-- The degree of a vertex in a multi-hypergraph `Hs.disjSum T` of `H_reg`-type indices:
 $d(w) = d_{H_s}(w) + |\{p \in T : p_1 = w\}|$. -/
-theorem mdegree_regEdge_disjSum (Hs : Finset (Finset V)) (T : Finset (V × ℕ)) (w : V) :
+private theorem mdegree_regEdge_disjSum (Hs : Finset (Finset V)) (T : Finset (V × ℕ)) (w : V) :
     mdegree regEdge (Hs.disjSum T) w = degree Hs w + (T.filter fun p => p.1 = w).card := by
   unfold mdegree degree
   have hset : (Hs.disjSum T).filter (fun i => w ∈ regEdge i) =
@@ -59,7 +59,7 @@ $G = H^{(2)}$ and $R \subseteq E(G)$, with $0 \le \rho \le 1/2$, $\xi \ge 0$ and
 $\rho n \ge 1$. If every vertex $w$ has $d_R(w) \ge \rho d_G(w) - \xi n$, or
 $d_G(w) < (1 - \varepsilon) n$ with $3\rho \le \varepsilon$, then every vertex has
 $d_{H_{\mathrm{small}} \setminus R}(w) \le (1 - \rho)(n - 1) + \xi n + 1$. -/
-theorem degree_small_sdiff_le {H Rres : Finset (Finset V)} (hH : IsLinear H)
+private theorem degree_small_sdiff_le {H Rres : Finset (Finset V)} (hH : IsLinear H)
     (hRG : Rres ⊆ twoEdges id H) {ρ ξ ε : ℝ} (r₁ : ℕ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1 / 2)
     (hξ : 0 ≤ ξ) (hρn : 1 ≤ ρ * Fintype.card V)
     (hR : ∀ w, ρ * degree (twoEdges id H) w - ξ * Fintype.card V ≤ degree Rres w ∨
@@ -126,7 +126,7 @@ $(\rho, \xi, \varepsilon, \mathcal V)$-reservoir of Type $A_1$ or $A_2$, or of T
 $3\rho \le \varepsilon$, where $V(H) \in \mathcal V$, $\rho, \xi \ge 0$ and $\varepsilon \ge 0$.
 Then every vertex $w$ has $d_R(w) \le \rho n + \xi n$, and either
 $d_R(w) \ge \rho d_G(w) - \xi n$, or $d_G(w) < (1 - \varepsilon)n$ and $3\rho \le \varepsilon$. -/
-theorem reservoir_degree_bounds {H 𝒱 Rres : Finset (Finset V)} (h𝒱 : univ ∈ 𝒱)
+private theorem reservoir_degree_bounds {H 𝒱 Rres : Finset (Finset V)} (h𝒱 : univ ∈ 𝒱)
     (hRG : Rres ⊆ twoEdges id H) {ρ ξ ε : ℝ} (hρ0 : 0 ≤ ρ) (hξ : 0 ≤ ξ) (hε : 0 ≤ ε)
     (htype : IsReservoirA1 H 𝒱 Rres ρ ξ ε ∨ IsReservoirA2 H 𝒱 Rres ρ ξ ε ∨
       (IsReservoirB H 𝒱 Rres ρ ξ ε ∧ 3 * ρ ≤ ε)) (w : V) :
@@ -186,7 +186,7 @@ $d_{H_{\mathrm{small}} \setminus R}(w) \le (1 - \rho)(n - 1) + \xi n + 1$ and
 $d_R(w) \le \rho n + \xi n$ for every vertex $w$, then there is $H' \subseteq H_{\mathrm{reg}}$
 consisting of the edges of $H_{\mathrm{small}} \setminus R$ and singleton edges with
 $|d_{H'}(w) - (1 - \rho)(n - 1)| \le (1 - \rho)\beta n$ for every vertex $w$. -/
-theorem exists_regularised_of_degree_bounds {H Rres : Finset (Finset V)} (hH : IsLinear H)
+private theorem exists_regularised_of_degree_bounds {H Rres : Finset (Finset V)} (hH : IsLinear H)
     {ρ ξ β : ℝ} {r₁ : ℕ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1 / 4) (hβ0 : 0 < β) (hβ1 : β ≤ 1 / 2)
     (hξβ : ξ ≤ β / 8) (hr₁ : 8 ≤ β * r₁) (hn : 12 ≤ β * Fintype.card V)
     (hn3 : 3 ≤ Fintype.card V)
@@ -288,13 +288,49 @@ theorem exists_regularised_of_degree_bounds {H Rres : Finset (Finset V)} (hH : I
       rw [Nat.add_sub_cancel' hkd.le]
       constructor <;> linarith
 
-/-- **Lemma 10.6 (regularising lemma; Kang–Kelly–Kühn–Methuku–Osthus).** For constants
-$0 < 1/n_0 \ll \xi, 1/r_1 \ll \beta, \varepsilon, \rho \ll 1$ and $n \ge n_0$, if $H$ is a linear
-hypergraph on $n$ vertices, $V(H) \in \mathcal V$, and $R_{\mathrm{res}} \subseteq E(G)$ is a
-$(\rho, \xi, \varepsilon, \mathcal V)$-reservoir of Type $A_1$ or $A_2$, or of Type $B$ with
-$3\rho \le \varepsilon$, then some $H' \subseteq H_{\mathrm{reg}}$ obtained from
-$H_{\mathrm{small}} \setminus R_{\mathrm{res}}$ by adding singleton edges has
-$d_{H'}(w) = (1 - \rho)(n - 1 \pm \beta n)$ for every vertex $w$. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 10.6.** Regularising lemma. For all sufficiently small
+$\beta, \varepsilon, \rho > 0$, then all sufficiently small $\xi > 0$ and all sufficiently large
+natural numbers $r_1$ (depending on $\beta, \varepsilon, \rho$), and all sufficiently large $n$
+(depending on all of them), the following holds; this is the paper's hierarchy $0 < 1/n_0 \ll \xi,
+1/r_1 \ll \beta, \varepsilon, \rho \ll 1$. Let $V$ be a finite vertex set with $n = |V|$, let $H$ be
+a linear hypergraph on $V$ (a set of subsets of $V$, any two distinct ones sharing at most one
+vertex), and let $\mathcal V$ be a family of subsets of $V$ with $V \in \mathcal V$. Let
+$G = H^{(2)}$ be the set of edges of $H$ with exactly two vertices,
+$U = \{v : d_G(v) \ge (1 - \varepsilon) n\}$ and $G'$ the set of edges of $G$ that meet $U$. Let
+$R_{\mathrm{res}} \subseteq G$ be a $(\rho, \xi, \varepsilon, \mathcal V)$-reservoir of Type $A_1$
+or of Type $A_2$, or a $(\rho, \xi, \varepsilon, \mathcal V)$-reservoir of Type $B$ with
+$3\rho \le \varepsilon$. Then there is a multi-hypergraph $H' \subseteq H_{\mathrm{reg}}$ whose
+edges from $H$ are exactly the edges $e \in H$ with $|e| \le r_1$ and $e \notin R_{\mathrm{res}}$
+(the edges of $H_{\mathrm{small}} \setminus R_{\mathrm{res}}$), the remaining edges of $H'$ being
+singleton edges of $H_{\mathrm{reg}}$, such that every vertex $w$ satisfies $\bigl|d_{H'}(w) - (1 -
+\rho)(n - 1)\bigr| \le (1 - \rho) \beta n$, that is, $d_{H'}(w) = (1 - \rho)(n - 1 \pm \beta n)$.
+
+Here $H_{\mathrm{reg}}$ (Definition 10.5) is the multi-hypergraph consisting of $H$ together with
+$\max(0, n - 3 - d_H(w))$ copies of the singleton edge $\{w\}$ at each vertex $w$, and $d_{H'}(w)$
+counts edges with multiplicity. The reservoir types are those of Definition 10.2: Type $A_1$ means a
+$(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir; Type $A_2$ means $R_{\mathrm{res}} =
+R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$, where $R_{\mathrm{abs}}$ is a
+$(\rho/2, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$ that is lower
+$(\rho/2, \xi, G')$-regular and $R_{\mathrm{reg}}$ is a $(\rho, \xi, \varepsilon, R_{\mathrm{abs}},
+\mathcal V)$-regularising reservoir; Type $B$ means a $(\rho, \xi, \xi, \varepsilon)$-absorber for
+$\mathcal V$. $R \subseteq G$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir
+(Definition 10.1) when $\bigl|d_R(v) - \rho\, d_G(v)\bigr| \le \xi n$ for every vertex $v$ and
+$R \cap G'$ is a $(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$. Given a
+$(\rho/2, \xi, \xi, \varepsilon)$-absorber $R_{\mathrm{abs}}$ for $\mathcal V$, a set
+$R_{\mathrm{reg}}$ is a $(\rho, \xi, \varepsilon, R_{\mathrm{abs}}, \mathcal V)$-regularising
+reservoir (Definition 10.1) when $R_{\mathrm{reg}} \subseteq G \setminus R_{\mathrm{abs}}$ and
+$R_{\mathrm{res}} = R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ satisfies (R1)
+$\bigl|d_{R_{\mathrm{res}}}(v) - \rho\, d_G(v)\bigr| \le \xi n$ for every $v \in U$ and (R2)
+$\max(\rho\, d_G(w), (\rho - 20\varepsilon) n) \le d_{R_{\mathrm{res}}}(w) \le \rho (1 -
+\varepsilon) n + \xi n$ for every vertex $w \notin U$. $R$ is lower $(\rho, \xi, G')$-regular
+(Definition 9.3) when, for all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \xi n$, the number of
+edges of $R \cap G'$ between $S$ and $T$ is at least $\rho\, e_{G'}(S, T) - \xi |S| |T|$. A
+$(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets of $V$ (Definition
+7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and
+upper $(\rho, \xi, G')$-regular (Definition 7.1).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Lemma 10.6. -/
 theorem lemma_10_6 : Lemma106Statement := by
   filter_upwards [prod_mem_prod (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 2 by norm_num))
     (prod_mem_prod (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0)

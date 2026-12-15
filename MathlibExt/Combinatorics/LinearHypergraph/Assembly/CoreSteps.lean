@@ -40,7 +40,7 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 /-- **The arithmetic of Steps 3–9.** With $g = \sqrt\gamma$, the conditions of
 `Consts.TypeGood`, $10^6 \le \beta\gamma n$, $D = \lfloor (1 - \rho)(n - 1) \rfloor$ and
 $D' = \lfloor 10 g D \rfloor$, the inequalities used in Steps 3–9 hold. -/
-theorem core_arith {ρ ε γ g ξ β r₁ r₀ n D D' : ℝ} (hρ1 : ρ ≤ 1 / 10) (hε0 : 0 < ε)
+private theorem core_arith {ρ ε γ g ξ β r₁ r₀ n D D' : ℝ} (hρ1 : ρ ≤ 1 / 10) (hε0 : 0 < ε)
     (hε1 : ε ≤ 1 / 100) (hγ0 : 0 < γ) (hg0 : 0 < g) (hgg : g * g = γ) (hgε : 100 * g ≤ ε)
     (hgρ : 24 * g ≤ ρ) (hgξ : 16 * (12 * g + ξ) ≤ ρ * ε) (hξ0 : 0 < ξ) (hξγ : 4 * ξ ≤ γ)
     (hβ0 : 0 < β) (hβγ : 2 * β ≤ γ) (hr₁β : r₁ ≤ β * r₀) (hr₀ρε : 8 ≤ ρ * ε * r₀)
@@ -157,25 +157,25 @@ theorem core_arith {ρ ε γ g ξ β r₁ r₀ n D D' : ℝ} (hρ1 : ρ ≤ 1 / 
 
 set_option maxHeartbeats 4000000 in
 -- one long construction (Steps 3-9)
-/-- **Steps 3–9 of the proof of Theorem 1.1.** Let $H$ be a linear hypergraph on $n$ vertices
-with edges of size at least two, $\varphi$ a proper colouring of $H_{\mathrm{med}} \cup
-H_{\mathrm{large}}$ into $[n]$ with the properties (ii), (iii) of Theorem 6.1 for the colour set
-$C_{\mathrm{med}}$, whose huge colour classes meet $U$ in at most $\varepsilon n$ vertices and
-are single edges when difficult, with at most one difficult huge colour; let $R_{\mathrm{abs}}
-\subseteq R_{\mathrm{res}} \subseteq E(G)$ with $R_{\mathrm{abs}}$ a $(\rho_{\mathrm{abs}}, \xi,
-\xi, \varepsilon)$-absorber for $\mathcal V$ and $d_{R_{\mathrm{res}}}(w) \le \rho(1 -
-\varepsilon) n + \xi n$ off $U$; let `s'` be the output of Lemma 10.6 and $S \subseteq U$ satisfy
-(11.4). Then $H$ is $n$-edge-colourable, or there are colours $I$ and matchings $M_c$,
-$c \in I$, such that, with $H_{\mathrm{final}} = H \setminus \bigcup_{c \in I} M_c$ and
-$k = n - |I|$: the medium and large edges of each $M_c$ have colour $c$; every edge of
-$H_{\mathrm{final}}$ is in $R_{\mathrm{res}}$ or is a medium or
-large edge with colour outside $I$ (F3); $d_{H_{\mathrm{final}}}(w) \le k$ for all $w$, and
-$\le k - 1$ unless $d_H(w) = n - 1$ (UC1–UC3), and for all $w$ if $S \cap V^{(n-1)}(H) =
-\emptyset$ or $|U| \le (1 - 10\varepsilon) n$ (UC4); at most $|I|$ vertices have degree $k$
-(UC3); the colour classes outside $I$ consist of large non-huge edges covering at most $\beta n$
-vertices (T2), and are empty if $\varphi$ uses at most $(1 - \rho)(n - 1) - 1$ colours (T1);
-$|I| \le (1 - \rho + 12\sqrt\gamma) n$ (F1); and every vertex lies in at most
-$14\sqrt\gamma\, n$ edges of $R_{\mathrm{res}}$ used by the matchings ((11.15)). -/
+-- **Steps 3–9 of the proof of Theorem 1.1.** Let $H$ be a linear hypergraph on $n$ vertices
+-- with edges of size at least two, $\varphi$ a proper colouring of $H_{\mathrm{med}} \cup
+-- H_{\mathrm{large}}$ into $[n]$ with the properties (ii), (iii) of Theorem 6.1 for the colour set
+-- $C_{\mathrm{med}}$, whose huge colour classes meet $U$ in at most $\varepsilon n$ vertices and
+-- are single edges when difficult, with at most one difficult huge colour; let $R_{\mathrm{abs}}
+-- \subseteq R_{\mathrm{res}} \subseteq E(G)$ with $R_{\mathrm{abs}}$ a $(\rho_{\mathrm{abs}}, \xi,
+-- \xi, \varepsilon)$-absorber for $\mathcal V$ and $d_{R_{\mathrm{res}}}(w) \le \rho(1 -
+-- \varepsilon) n + \xi n$ off $U$; let `s'` be the output of Lemma 10.6 and $S \subseteq U$ satisfy
+-- (11.4). Then $H$ is $n$-edge-colourable, or there are colours $I$ and matchings $M_c$,
+-- $c \in I$, such that, with $H_{\mathrm{final}} = H \setminus \bigcup_{c \in I} M_c$ and
+-- $k = n - |I|$: the medium and large edges of each $M_c$ have colour $c$; every edge of
+-- $H_{\mathrm{final}}$ is in $R_{\mathrm{res}}$ or is a medium or
+-- large edge with colour outside $I$ (F3); $d_{H_{\mathrm{final}}}(w) \le k$ for all $w$, and
+-- $\le k - 1$ unless $d_H(w) = n - 1$ (UC1–UC3), and for all $w$ if $S \cap V^{(n-1)}(H) =
+-- \emptyset$ or $|U| \le (1 - 10\varepsilon) n$ (UC4); at most $|I|$ vertices have degree $k$
+-- (UC3); the colour classes outside $I$ consist of large non-huge edges covering at most $\beta n$
+-- vertices (T2), and are empty if $\varphi$ uses at most $(1 - \rho)(n - 1) - 1$ colours (T1);
+-- $|I| \le (1 - \rho + 12\sqrt\gamma) n$ (F1); and every vertex lies in at most
+-- $14\sqrt\gamma\, n$ edges of $R_{\mathrm{res}}$ used by the matchings ((11.15)).
 theorem exists_final (K : Consts) (t : TypeParams) (ht : K.TypeGood t) (hr₁ : 3 ≤ K.r₁)
     (hξ0 : 0 < K.ξ) (hβ0 : 0 < K.β) (hI : K.TypeInst t (Fintype.card V))
     (h712 : Lemma712At K.β (Fintype.card V)) (h22 : Eq22At (K.β / 4) (Fintype.card V))

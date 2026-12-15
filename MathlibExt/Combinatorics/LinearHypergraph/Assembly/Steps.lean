@@ -41,10 +41,10 @@ variable {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
 
 /-! ### Step 3 -/
 
-/-- **Step 3: colour sets.** Let $B, L$ be disjoint sets of colours with
-$|B| + D + D' \le |\alpha|$. There are disjoint sets $C_{\mathrm{main}}, C_{\mathrm{buff}}$
-disjoint from $B$, of sizes $D$ and $D'$, with $L \subseteq C_{\mathrm{main}}$ if
-$|L| \le D$. -/
+-- **Step 3: colour sets.** Let $B, L$ be disjoint sets of colours with
+-- $|B| + D + D' \le |\alpha|$. There are disjoint sets $C_{\mathrm{main}}, C_{\mathrm{buff}}$
+-- disjoint from $B$, of sizes $D$ and $D'$, with $L \subseteq C_{\mathrm{main}}$ if
+-- $|L| \le D$.
 theorem exists_colourSets {α : Type*} [Fintype α] (B L : Finset α) (D D' : ℕ)
     (hB : B.card + D + D' ≤ Fintype.card α) (hLB : Disjoint L B) :
     ∃ Cm Cb : Finset α, Disjoint Cm B ∧ Disjoint Cb B ∧ Disjoint Cm Cb ∧ Cm.card = D ∧
@@ -76,12 +76,12 @@ theorem exists_colourSets {α : Type*} [Fintype α] (B L : Finset α) (D D' : �
 
 /-! ### Step 4 -/
 
-/-- **Step 4: extending the difficult colour class (Lemma 7.12).** Let $H$ be linear with
-edges of size at least two, and let every colour $c \in C_d$ have a colour class $\{e_c\}$
-consisting of one huge edge. Then $H$ is $n$-edge-colourable, or every colour $c \in C_d$ has a
-matching $M_c \subseteq H$ with $\varphi^{-1}(c) \subseteq M_c$, all other edges of $M_c$ in
-$G = H^{(2)}$, covering $V^{(n-1)}(H)$ and all but at most five vertices of
-$V^{(n-2)}(H)$ (D1). -/
+-- **Step 4: extending the difficult colour class (Lemma 7.12).** Let $H$ be linear with
+-- edges of size at least two, and let every colour $c \in C_d$ have a colour class $\{e_c\}$
+-- consisting of one huge edge. Then $H$ is $n$-edge-colourable, or every colour $c \in C_d$ has a
+-- matching $M_c \subseteq H$ with $\varphi^{-1}(c) \subseteq M_c$, all other edges of $M_c$ in
+-- $G = H^{(2)}$, covering $V^{(n-1)}(H)$ and all but at most five vertices of
+-- $V^{(n-2)}(H)$ (D1).
 theorem exists_difficultMatchings {β : ℝ} (h712 : Lemma712At β (Fintype.card V))
     (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) {α : Type*} [DecidableEq α]
     (HL : Finset (Finset V)) (φ : Finset V → α) (Cd : Finset α)
@@ -114,9 +114,9 @@ theorem exists_difficultMatchings {β : ℝ} (h712 : Lemma712At β (Fintype.card
 
 /-! ### Step 5 -/
 
-/-- **Step 5: extending the classes of huge and medium colours (Lemma 7.11).** Lemma 7.11 at
-$((\rho, \varepsilon), \gamma, \xi)$, for matchings $N_c$, $c \in C$, indexed by a set of
-colours with $|C| \le \gamma n$. -/
+-- **Step 5: extending the classes of huge and medium colours (Lemma 7.11).** Lemma 7.11 at
+-- $((\rho, \varepsilon), \gamma, \xi)$, for matchings $N_c$, $c \in C$, indexed by a set of
+-- colours with $|C| \le \gamma n$.
 theorem exists_hmMatchings {ρ ε γ ξ : ℝ} (h711 : Lemma711At (ρ, ε) γ ξ (Fintype.card V))
     (hH : IsLinear H) {R : Finset (Finset V)} {S : Finset V} (hR : R ⊆ twoEdges id H)
     (hS : S ⊆ nearFullVerts id H ε)
@@ -158,7 +158,7 @@ theorem exists_hmMatchings {ρ ε γ ξ : ℝ} (h711 : Lemma711At (ρ, ε) γ ξ
 
 /-! ### Step 6 -/
 
-/-- The edges of $H$ as indices of $H_{\mathrm{reg}}$. -/
+-- The edges of $H$ as indices of $H_{\mathrm{reg}}$.
 def inlFam (M : Finset (Finset V)) : Finset (Finset V ⊕ (V × ℕ)) :=
   M.map Function.Embedding.inl
 
@@ -174,13 +174,13 @@ theorem inl_mem_inlFam {M : Finset (Finset V)} {f : Finset V} :
 
 omit [Fintype V] in
 /-- The vertex set of `inlFam M` is that of $M$. -/
-theorem covered_regEdge_inlFam (M : Finset (Finset V)) :
+private theorem covered_regEdge_inlFam (M : Finset (Finset V)) :
     covered regEdge (inlFam M) = covered id M := by
   ext v
   simp [mem_covered, inlFam]
 
 /-- Moving a family to a set of colours does not change the union. -/
-theorem biUnion_pullFam {α ι' β : Type*} [DecidableEq α] [DecidableEq β] [Fintype ι']
+private theorem biUnion_pullFam {α ι' β : Type*} [DecidableEq α] [DecidableEq β] [Fintype ι']
     {C : Finset α} (e : ↥C ≃ ι') (N : ι' → Finset β) :
     C.biUnion (pullFam C e N) = univ.biUnion N := by
   ext j
@@ -194,10 +194,10 @@ theorem biUnion_pullFam {α ι' β : Type*} [DecidableEq α] [DecidableEq β] [F
     rw [pullFam_of_mem e N (e.symm i).2]
     simpa using hj
 
-/-- **Step 6: extending the classes of the main colours (Lemma 8.2 on $H_{\mathrm{reg}}$).**
-Lemma 8.2 at $((\varepsilon, \rho), \gamma, (r_1, \xi, \beta))$ for the multi-hypergraph
-$H_{\mathrm{reg}}$, the sub-multi-hypergraph `s'`, and the matchings $N_c$, $c \in C$
-($|C| = D$), viewed in $H_{\mathrm{reg}}$. -/
+-- **Step 6: extending the classes of the main colours (Lemma 8.2 on $H_{\mathrm{reg}}$).**
+-- Lemma 8.2 at $((\varepsilon, \rho), \gamma, (r_1, \xi, \beta))$ for the multi-hypergraph
+-- $H_{\mathrm{reg}}$, the sub-multi-hypergraph `s'`, and the matchings $N_c$, $c \in C$
+-- ($|C| = D$), viewed in $H_{\mathrm{reg}}$.
 theorem exists_mainMatchings {ε ρ γ ξ β : ℝ} {r₁ : ℕ}
     (h82 : Lemma82At (ε, ρ) γ (r₁, ξ, β) (Fintype.card V)) (hH : IsLinear H) (D : ℕ)
     (hD1 : (Fintype.card V : ℝ) ^ (2 / 3 : ℝ) ≤ D) (hD2 : D ≤ Fintype.card V) (S : Finset V)
@@ -285,9 +285,9 @@ theorem exists_mainMatchings {ε ρ γ ξ β : ℝ} {r₁ : ℕ}
 
 /-! ### Step 7 -/
 
-/-- **Step 7: extending the classes of the buffer colours (Lemma 8.3).** Lemma 8.3 at
-$((\rho, \varepsilon), \gamma, (r_1, \xi))$, for matchings $N_c$, $c \in C$, indexed by a set
-of colours with $\gamma D / 2 \le |C| \le \gamma D$. -/
+-- **Step 7: extending the classes of the buffer colours (Lemma 8.3).** Lemma 8.3 at
+-- $((\rho, \varepsilon), \gamma, (r_1, \xi))$, for matchings $N_c$, $c \in C$, indexed by a set
+-- of colours with $\gamma D / 2 \le |C| \le \gamma D$.
 theorem exists_buffMatchings {ρ ε γ ξ : ℝ} {r₁ : ℕ}
     (h83 : Lemma83At (ρ, ε) γ (r₁, ξ) (Fintype.card V)) (hH : IsLinear H) (D : ℕ)
     (hD1 : (Fintype.card V : ℝ) ^ (2 / 3 : ℝ) ≤ D) (hD2 : D ≤ Fintype.card V)

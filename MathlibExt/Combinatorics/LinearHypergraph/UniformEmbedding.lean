@@ -71,32 +71,43 @@ variable {V : Type u} {ι : Type v}
 
 variable [Fintype V] {W : Type*} [DecidableEq W]
 
-/-- **Trace of an edge on a subset.** For an embedding $V \hookrightarrow W$ and $e \subseteq W$,
-the trace of $e$ on $V$ is $\{v \in V : \mathrm{emb}(v) \in e\}$. -/
+/-- **Trace of a vertex set on a subset.** Let $V$ be a finite type and $\iota : V \to W$ an
+injective map. The trace on $V$ of a finite set $e \subseteq W$ is
+$\iota^{-1}(e) = \{v \in V : \iota(v) \in e\}$; identifying $V$ with its image $\iota(V)$, it is
+$e \cap V$. -/
 def UErestrict (emb : V ↪ W) (e : Finset W) : Finset V :=
   univ.filter fun v => emb v ∈ e
 
-/-- **Restriction of a hypergraph to a subset, as a multiset.** For an embedding
-$V \hookrightarrow W$ and a hypergraph $H_u$ on $W$, this is the paper's
+/-- **Restriction of a hypergraph to a subset, as a multiset.** Let $V$ be a finite type,
+$\iota : V \to W$ an injective map and $H_u$ a finite hypergraph on $W$. The restriction $H_u|_V$
+is the multiset of the nonempty traces $\iota^{-1}(e)$, $e \in H_u$, in which each set occurs once
+for every edge $e \in H_u$ with that trace. Identifying $V$ with $\iota(V)$, this is the paper's
 $H_u|_{V} = \{e \cap V : e \in H_u,\ e \cap V \ne \emptyset\}$, kept as a multiset. -/
 def UErestrictMulti (emb : V ↪ W) (Hu : Finset (Finset W)) : Multiset (Finset V) :=
   (Hu.val.map (UErestrict emb)).filter fun e => e.Nonempty
 
 /-- The trace of an edge on $V$ is its preimage under the embedding. -/
-theorem UErestrict_eq_preimage (emb : V ↪ W) (e : Finset W) :
+private theorem UErestrict_eq_preimage (emb : V ↪ W) (e : Finset W) :
     UErestrict emb e = e.preimage emb emb.injective.injOn := by
   ext v
   simp [UErestrict]
 
 end Vocabulary
 
-/-- **Lemma 4.4, exact-degree form.** For all $r \ge 2$ and $D \ge 1$ and every linear
-multi-hypergraph $(E_i)_{i \in s}$ on a finite type $V$ with $1 \le |E_i| \le r$ and every degree
-at most $D$, there are a finite type $W$, an embedding $V \hookrightarrow W$ and an $r$-uniform
-linear hypergraph $H_u$ on $W$ in which every vertex has degree exactly $D$, together with an
-injective choice of edges $t_i \in H_u$ ($i \in s$) with trace $E_i$ on $V$, such that every other
-edge of $H_u$ has at most one vertex in $V$, and
-$|W| \le 4 r^2 D^2 (|V| + r |V| D)$. -/
+/-- **Embedding lemma, exact-degree form** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4). The
+proposition that the following holds for all natural numbers $r \ge 2$ and $D \ge 1$. Let $V$ be a
+finite vertex type and let $(E_i)_{i \in s}$, indexed by a finite set $s$, be a linear
+multi-hypergraph on $V$ with $1 \le |E_i| \le r$ for every $i \in s$ and $d(v) \le D$ for every
+$v \in V$, where $d(v)$ is the number of $i \in s$ with $v \in E_i$. Then there are a finite type
+$W$, an injective map $\iota : V \to W$, an $r$-uniform linear hypergraph $H_u$ on $W$ in which
+every vertex has degree exactly $D$, and pairwise distinct edges $t_i \in H_u$ ($i \in s$) such that
+* $\iota^{-1}(t_i) = E_i$ for every $i \in s$;
+* every edge $e \in H_u$ that is not one of the $t_i$ satisfies $|\iota^{-1}(e)| \le 1$;
+* $|W| \le 4 r^2 D^2 (|V| + r |V| D)$.
+
+The paper's Lemma 4.4 gives degrees between $D - C$ and $D$ and assumes $r \ge 3$ and $|V|$, $C$,
+$D$ large in terms of $r$; this form gives every vertex degree exactly $D$, needs only $r \ge 2$
+and $D \ge 1$, and assumes that the edges $E_i$ are nonempty. -/
 def UELemma44Statement : Prop :=
   ∀ (r : ℕ), 2 ≤ r → ∀ (D : ℕ), 1 ≤ D →
   ∀ {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι),
@@ -113,7 +124,7 @@ namespace UniformEmbedding
 section Counting
 
 /-- Exactly $m$ elements of `Fin r` have value below $m \le r$. -/
-theorem card_filter_fin_val_lt {r m : ℕ} (hm : m ≤ r) :
+private theorem card_filter_fin_val_lt {r m : ℕ} (hm : m ≤ r) :
     #(univ.filter fun k : Fin r => (k : ℕ) < m) = m := by
   calc #(univ.filter fun k : Fin r => (k : ℕ) < m) = #(range m) := by
         refine card_bij (fun k _ => (k : ℕ)) ?_ ?_ ?_
@@ -127,7 +138,7 @@ theorem card_filter_fin_val_lt {r m : ℕ} (hm : m ≤ r) :
     _ = m := card_range m
 
 /-- Exactly $m$ elements of `ZMod p` have value below $m \le p$. -/
-theorem card_filter_zmod_val_lt {p m : ℕ} [NeZero p] (hm : m ≤ p) :
+private theorem card_filter_zmod_val_lt {p m : ℕ} [NeZero p] (hm : m ≤ p) :
     #(univ.filter fun b : ZMod p => b.val < m) = m := by
   calc #(univ.filter fun b : ZMod p => b.val < m) = #(range m) := by
         refine card_bij (fun b _ => b.val) ?_ ?_ ?_
@@ -148,11 +159,11 @@ section Gadget
 
 /-- **Line of the transversal design.** For $a, b \in \mathbb{Z}/p$, the line
 $\{(i, a + b i) : 0 \le i < r\} \subseteq \{0, \dots, r - 1\} \times \mathbb{Z}/p$. -/
-def line (r p : ℕ) (a b : ZMod p) : Finset (Fin r × ZMod p) :=
+private def line (r p : ℕ) (a b : ZMod p) : Finset (Fin r × ZMod p) :=
   univ.map ⟨fun i => (i, a + b * ((i : ℕ) : ZMod p)), fun _ _ h => (Prod.ext_iff.1 h).1⟩
 
 /-- A point $(i, c)$ lies on the line with parameters $(a, b)$ iff $c = a + b i$. -/
-theorem mem_line {r p : ℕ} {a b : ZMod p} {q : Fin r × ZMod p} :
+private theorem mem_line {r p : ℕ} {a b : ZMod p} {q : Fin r × ZMod p} :
     q ∈ line r p a b ↔ q.2 = a + b * ((q.1 : ℕ) : ZMod p) := by
   constructor
   · intro hq
@@ -164,13 +175,13 @@ theorem mem_line {r p : ℕ} {a b : ZMod p} {q : Fin r × ZMod p} :
     exact ⟨q.1, Prod.ext rfl h.symm⟩
 
 /-- Every line has exactly $r$ points. -/
-theorem card_line (r p : ℕ) (a b : ZMod p) : #(line r p a b) = r := by
+private theorem card_line (r p : ℕ) (a b : ZMod p) : #(line r p a b) = r := by
   simp [line]
 
 /-- Two lines through two points with distinct first coordinates coincide: if $r \le p$, $p$ is
 prime, $j \ne j'$ and $a + b j = a' + b' j$, $a + b j' = a' + b' j'$ in $\mathbb{Z}/p$, then
 $a = a'$ and $b = b'$. -/
-theorem eq_of_two_mem_line {r p : ℕ} [Fact p.Prime] (hrp : r ≤ p) {a b a' b' : ZMod p}
+private theorem eq_of_two_mem_line {r p : ℕ} [Fact p.Prime] (hrp : r ≤ p) {a b a' b' : ZMod p}
     {j j' : Fin r} (hj : j ≠ j')
     (h1 : a + b * ((j : ℕ) : ZMod p) = a' + b' * ((j : ℕ) : ZMod p))
     (h2 : a + b * ((j' : ℕ) : ZMod p) = a' + b' * ((j' : ℕ) : ZMod p)) :
@@ -197,44 +208,44 @@ variable {V : Type u} {ι : Type v}
 
 /-- The vertices of the padded hypergraph: the original vertices and $r$ padding vertices per
 edge. -/
-abbrev Vert (V : Type u) (s : Finset ι) (r : ℕ) : Type (max u v) := V ⊕ (s × Fin r)
+private abbrev Vert (V : Type u) (s : Finset ι) (r : ℕ) : Type (max u v) := V ⊕ (s × Fin r)
 
 /-- The clone labels: points of the transversal design. -/
-abbrev Pt (r p : ℕ) : Type := Fin r × ZMod p
+private abbrev Pt (r p : ℕ) : Type := Fin r × ZMod p
 
 /-- The vertices of the uniform hypergraph: one clone of each padded vertex per point. -/
-abbrev Big (V : Type u) (s : Finset ι) (r p : ℕ) : Type (max u v) := Vert V s r × Pt r p
+private abbrev Big (V : Type u) (s : Finset ι) (r p : ℕ) : Type (max u v) := Vert V s r × Pt r p
 
 /-- The edge indices: a copy of each padded edge per point, and a line per padded vertex. -/
-abbrev Idx (V : Type u) (s : Finset ι) (r p : ℕ) : Type (max u v) :=
+private abbrev Idx (V : Type u) (s : Finset ι) (r p : ℕ) : Type (max u v) :=
   (s × Pt r p) ⊕ (Vert V s r × ZMod p × ZMod p)
 
 /-- **Padded edge.** The edge $E_i$ together with the padding vertices $(i, k)$ for
 $k < r - |E_i|$. -/
-def pad (E : ι → Finset V) (s : Finset ι) (r : ℕ) (i : s) : Finset (Vert V s r) :=
+private def pad (E : ι → Finset V) (s : Finset ι) (r : ℕ) (i : s) : Finset (Vert V s r) :=
   (E i).disjSum (({i} : Finset s) ×ˢ (univ.filter fun k : Fin r => (k : ℕ) < r - #(E i)))
 
 /-- An original vertex lies in the padded edge $i$ iff it lies in $E_i$. -/
-theorem inl_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i : s} {v : V} :
+private theorem inl_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i : s} {v : V} :
     (Sum.inl v : Vert V s r) ∈ pad E s r i ↔ v ∈ E i := by
   simp [pad]
 
 /-- The padding vertex $(i', k)$ lies in the padded edge $i$ iff $i' = i$ and
 $k < r - |E_i|$. -/
-theorem inr_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i i' : s} {k : Fin r} :
+private theorem inr_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i i' : s} {k : Fin r} :
     (Sum.inr (i', k) : Vert V s r) ∈ pad E s r i ↔ i' = i ∧ (k : ℕ) < r - #(E i) := by
   rw [pad, inr_mem_disjSum, mem_product, mem_singleton, mem_filter]
   simp only [mem_univ, true_and]
 
 /-- A padded edge has exactly $r$ vertices when $|E_i| \le r$. -/
-theorem card_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i : s} (h : #(E i) ≤ r) :
+private theorem card_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i : s} (h : #(E i) ≤ r) :
     #(pad E s r i) = r := by
   rw [pad, card_disjSum, card_product, card_singleton, one_mul,
     card_filter_fin_val_lt (Nat.sub_le _ _)]
   omega
 
 /-- A common vertex of two distinct padded edges is an original vertex lying in both edges. -/
-theorem exists_of_mem_pad_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i i' : s}
+private theorem exists_of_mem_pad_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ} {i i' : s}
     {x : Vert V s r} (h : x ∈ pad E s r i) (h' : x ∈ pad E s r i') (hne : i ≠ i') :
     ∃ v, x = Sum.inl v ∧ v ∈ E i ∧ v ∈ E i' := by
   rcases x with v | ⟨i'', k⟩
@@ -243,17 +254,18 @@ theorem exists_of_mem_pad_mem_pad {E : ι → Finset V} {s : Finset ι} {r : ℕ
     exact absurd (h.1.symm.trans h'.1) hne
 
 /-- **Copy of a padded edge.** The clone at the point $t$ of the padded edge of index $i$. -/
-def copyEdge (E : ι → Finset V) (s : Finset ι) (r p : ℕ) (i : s) (t : Pt r p) :
+private def copyEdge (E : ι → Finset V) (s : Finset ι) (r p : ℕ) (i : s) (t : Pt r p) :
     Finset (Big V s r p) :=
   (pad E s r i).map ⟨fun x => (x, t), fun _ _ h => (Prod.ext_iff.1 h).1⟩
 
 /-- **Gadget edge.** The line with parameters $(a, b)$ among the clones of the vertex $x$. -/
-def gadgetEdge {s : Finset ι} {r p : ℕ} (x : Vert V s r) (a b : ZMod p) : Finset (Big V s r p) :=
+private def gadgetEdge {s : Finset ι} {r p : ℕ} (x : Vert V s r) (a b : ZMod p) :
+    Finset (Big V s r p) :=
   (line r p a b).map ⟨fun q => (x, q), fun _ _ h => (Prod.ext_iff.1 h).2⟩
 
 /-- A vertex $(x, t')$ lies in the copy at $t$ of the padded edge $i$ iff $x$ lies in the padded
 edge and $t' = t$. -/
-theorem mem_copyEdge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} {i : s} {t : Pt r p}
+private theorem mem_copyEdge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} {i : s} {t : Pt r p}
     {w : Big V s r p} : w ∈ copyEdge E s r p i t ↔ w.1 ∈ pad E s r i ∧ w.2 = t := by
   simp only [copyEdge, mem_map]
   constructor
@@ -264,7 +276,7 @@ theorem mem_copyEdge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} {i : s} {
 
 /-- A vertex $(y, q)$ lies in the gadget edge of $x$ with parameters $(a, b)$ iff $y = x$ and $q$
 lies on the line with parameters $(a, b)$. -/
-theorem mem_gadgetEdge {s : Finset ι} {r p : ℕ} {x : Vert V s r} {a b : ZMod p}
+private theorem mem_gadgetEdge {s : Finset ι} {r p : ℕ} {x : Vert V s r} {a b : ZMod p}
     {w : Big V s r p} : w ∈ gadgetEdge x a b ↔ w.1 = x ∧ w.2 ∈ line r p a b := by
   simp only [gadgetEdge, mem_map]
   constructor
@@ -274,12 +286,12 @@ theorem mem_gadgetEdge {s : Finset ι} {r p : ℕ} {x : Vert V s r} {a b : ZMod 
     exact ⟨w.2, hq, Prod.ext hx.symm rfl⟩
 
 /-- **Edges of the uniform hypergraph.** Copies of padded edges and gadget lines. -/
-def edge (E : ι → Finset V) (s : Finset ι) (r p : ℕ) : Idx V s r p → Finset (Big V s r p)
+private def edge (E : ι → Finset V) (s : Finset ι) (r p : ℕ) : Idx V s r p → Finset (Big V s r p)
   | Sum.inl it => copyEdge E s r p it.1 it.2
   | Sum.inr q => gadgetEdge q.1 q.2.1 q.2.2
 
 /-- Every edge of the construction has exactly $r$ vertices. -/
-theorem card_edge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} (hcard : ∀ i ∈ s, #(E i) ≤ r)
+private theorem card_edge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} (hcard : ∀ i ∈ s, #(E i) ≤ r)
     (j : Idx V s r p) : #(edge E s r p j) = r := by
   rcases j with ⟨i, t⟩ | ⟨x, a, b⟩
   · simp only [edge, copyEdge, card_map]
@@ -288,7 +300,7 @@ theorem card_edge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} (hcard : ∀
     exact card_line r p a b
 
 /-- Two distinct edges of the construction share at most one vertex. -/
-theorem card_inter_edge_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
+private theorem card_inter_edge_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
     {s : Finset ι} {r p : ℕ} [Fact p.Prime]
     (hrp : r ≤ p) (hlin : IsLinearFam E s) {j j' : Idx V s r p} (hjj : j ≠ j') :
     #(edge E s r p j ∩ edge E s r p j') ≤ 1 := by
@@ -323,7 +335,7 @@ theorem card_inter_edge_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Fins
 
 /-- Distinct edge indices give distinct edges, since edges have $r \ge 2$ vertices and distinct
 indices give edges sharing at most one vertex. -/
-theorem edge_injective [DecidableEq V] {E : ι → Finset V} {s : Finset ι} {r p : ℕ}
+private theorem edge_injective [DecidableEq V] {E : ι → Finset V} {s : Finset ι} {r p : ℕ}
     [Fact p.Prime] (hr : 2 ≤ r) (hrp : r ≤ p) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, #(E i) ≤ r) : Function.Injective (edge E s r p) := by
   classical
@@ -334,31 +346,31 @@ theorem edge_injective [DecidableEq V] {E : ι → Finset V} {s : Finset ι} {r 
   omega
 
 /-- The degree of a padded vertex in the padded hypergraph. -/
-def padDeg [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι) (r : ℕ)
+private def padDeg [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι) (r : ℕ)
     (x : Vert V s r) : ℕ :=
   #(univ.filter fun i : s => x ∈ pad E s r i)
 
 /-- The prescribed degree: $\tau(v)$ on original vertices and $D$ on padding vertices. -/
-def target {s : Finset ι} {r : ℕ} (τ : V → ℕ) (D : ℕ) : Vert V s r → ℕ
+private def target {s : Finset ι} {r : ℕ} (τ : V → ℕ) (D : ℕ) : Vert V s r → ℕ
   | Sum.inl v => τ v
   | Sum.inr _ => D
 
 /-- The degree of the gadget on the clones of $x$: the prescribed degree minus the padded
 degree. -/
-def gap [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι) (r : ℕ) (τ : V → ℕ)
-    (D : ℕ) (x : Vert V s r) : ℕ :=
+private def gap [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι) (r : ℕ)
+    (τ : V → ℕ) (D : ℕ) (x : Vert V s r) : ℕ :=
   target τ D x - padDeg E s r x
 
 /-- The edge indices used: every copy of every padded edge, and the lines with slopes of value
 below the gap at each vertex. -/
-def idxSet [Fintype V] [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι)
+private def idxSet [Fintype V] [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι)
     (r p : ℕ) [NeZero p] (τ : V → ℕ) (D : ℕ) :
     Finset (Idx V s r p) :=
   (univ : Finset (s × Pt r p)).disjSum
     (univ.filter fun q : Vert V s r × ZMod p × ZMod p => q.2.2.val < gap E s r τ D q.1)
 
 /-- The padded degree of an original vertex is its degree in the family. -/
-theorem padDeg_inl [DecidableEq V] [DecidableEq ι] {E : ι → Finset V} {s : Finset ι} {r : ℕ}
+private theorem padDeg_inl [DecidableEq V] [DecidableEq ι] {E : ι → Finset V} {s : Finset ι} {r : ℕ}
     (v : V) :
     padDeg E s r (Sum.inl v) = mdegree E s v := by
   simp only [padDeg, inl_mem_pad, mdegree]
@@ -373,7 +385,7 @@ theorem padDeg_inl [DecidableEq V] [DecidableEq ι] {E : ι → Finset V} {s : F
     exact ⟨⟨i, his⟩, by simpa using hiv, rfl⟩
 
 /-- A padding vertex lies in at most one padded edge. -/
-theorem padDeg_inr_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V} {s : Finset ι}
+private theorem padDeg_inr_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V} {s : Finset ι}
     {r : ℕ} (y : s × Fin r) :
     padDeg E s r (Sum.inr y) ≤ 1 := by
   rw [padDeg, Finset.card_le_one]
@@ -383,7 +395,7 @@ theorem padDeg_inr_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
   exact ha.1.symm.trans hb.1
 
 /-- The degree of every vertex of the construction is its prescribed degree. -/
-theorem degree_image_edge [Fintype V] [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
+private theorem degree_image_edge [Fintype V] [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
     {s : Finset ι} {r p : ℕ}
     [Fact p.Prime] [NeZero p] (hr : 2 ≤ r) (hrp : r ≤ p) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, #(E i) ≤ r) {τ : V → ℕ} {D : ℕ} (hD : 1 ≤ D) (hDp : D ≤ p)
@@ -445,18 +457,21 @@ section Main
 
 variable {V : Type u} {ι : Type v} [Fintype V]
 
-/-- **Embedding into a uniform linear hypergraph with prescribed degrees.** Let $r \ge 2$,
-$D \ge 1$, and let $(E_i)_{i \in s}$ be a linear multi-hypergraph on a finite type $V$ with
-$1 \le |E_i| \le r$ for all $i \in s$. Let $\tau : V \to \mathbb{N}$ satisfy
-$d(v) \le \tau(v) \le D$ for every $v$, where $d(v)$ is the degree of $v$. Then there are a finite
-type $W$, an embedding $V \hookrightarrow W$, an $r$-uniform linear hypergraph $H_u$ on $W$ and
-edges $t_i \in H_u$ ($i \in s$, pairwise distinct) such that the trace of $t_i$ on $V$ is $E_i$,
-every edge of $H_u$ other than the $t_i$ has at most one vertex in $V$, every $v \in V$ has degree
-$\tau(v)$ in $H_u$, every vertex of $W$ has degree $D$ or $\tau(v)$ for some $v \in V$, and
-$|W| \le (|V| + r |s|) \cdot r \cdot 2\max(r, D)$.
+/-- **Embedding into a uniform linear hypergraph with prescribed degrees**
+(Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4). Let $r \ge 2$ and $D \ge 1$ be natural numbers, let
+$V$ be a finite vertex type, and let $(E_i)_{i \in s}$, indexed by a finite set $s$, be a linear
+multi-hypergraph on $V$ with $1 \le |E_i| \le r$ for all $i \in s$. Let $\tau : V \to \mathbb{N}$
+satisfy $d(v) \le \tau(v) \le D$ for every $v \in V$, where $d(v)$ is the number of $i \in s$ with
+$v \in E_i$. Then there are a finite type $W$, an injective map $\iota : V \to W$, an $r$-uniform
+linear hypergraph $H_u$ on $W$ and pairwise distinct edges $t_i \in H_u$ ($i \in s$) such that
+* $\iota^{-1}(t_i) = E_i$ for every $i \in s$, and every edge $e \in H_u$ that is not one of the
+  $t_i$ satisfies $|\iota^{-1}(e)| \le 1$;
+* $d_{H_u}(\iota(v)) = \tau(v)$ for every $v \in V$, and every $w \in W$ has $d_{H_u}(w) = D$ or
+  $d_{H_u}(w) = \tau(v)$ for some $v \in V$;
+* $|W| \le (|V| + r |s|) \cdot r \cdot 2\max(r, D)$.
 
-This is the construction behind Lemma 4.4 of Kang, Kelly, Kühn, Methuku and Osthus, with the
-paper's Steiner-system gadget replaced by an exactly regular transversal design. -/
+This is the construction behind the paper's Lemma 4.4, with its Steiner-system gadget replaced by
+an exactly regular transversal design. -/
 theorem exists_uniform_embedding_of_target [DecidableEq V] (r : ℕ) (hr : 2 ≤ r) (D : ℕ) (hD : 1 ≤ D)
     (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) (τ : V → ℕ)
@@ -529,8 +544,8 @@ theorem exists_uniform_embedding_of_target [DecidableEq V] (r : ℕ) (hr : 2 ≤
     rw [hcardW, mul_comm (#s) r]
     exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hle)
 
-/-- In a multi-hypergraph with nonempty edges and degrees at most $D$, there are at most
-$|V| D$ edges. -/
+-- In a multi-hypergraph with nonempty edges and degrees at most $D$, there are at most
+-- $|V| D$ edges.
 theorem card_le_card_mul_of_mdegree_le [DecidableEq V] (E : ι → Finset V) (s : Finset ι)
     (hne : ∀ i ∈ s, 1 ≤ #(E i)) {D : ℕ} (hΔ : ∀ v, mdegree E s v ≤ D) :
     #s ≤ Fintype.card V * D := by
@@ -546,8 +561,20 @@ theorem card_le_card_mul_of_mdegree_le [DecidableEq V] (E : ι → Finset V) (s 
     _ ≤ (univ : Finset V).card • D := sum_le_card_nsmul _ _ D fun v _ => hΔ v
     _ = Fintype.card V * D := by simp
 
-/-- **Lemma 4.4, exact-degree form** (Kang, Kelly, Kühn, Methuku and Osthus, strengthened):
-`UELemma44Statement` holds. -/
+/-- **Embedding lemma, exact-degree form** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4). The
+following holds for all natural numbers $r \ge 2$ and $D \ge 1$. Let $V$ be a finite vertex type and
+let $(E_i)_{i \in s}$, indexed by a finite set $s$, be a linear multi-hypergraph on $V$ with
+$1 \le |E_i| \le r$ for every $i \in s$ and $d(v) \le D$ for every $v \in V$, where $d(v)$ is the
+number of $i \in s$ with $v \in E_i$. Then there are a finite type $W$, an injective map
+$\iota : V \to W$, an $r$-uniform linear hypergraph $H_u$ on $W$ in which every vertex has degree
+exactly $D$, and pairwise distinct edges $t_i \in H_u$ ($i \in s$) such that
+* $\iota^{-1}(t_i) = E_i$ for every $i \in s$;
+* every edge $e \in H_u$ that is not one of the $t_i$ satisfies $|\iota^{-1}(e)| \le 1$;
+* $|W| \le 4 r^2 D^2 (|V| + r |V| D)$.
+
+The paper's Lemma 4.4 gives degrees between $D - C$ and $D$ and assumes $r \ge 3$ and $|V|$, $C$,
+$D$ large in terms of $r$; this form gives every vertex degree exactly $D$, needs only $r \ge 2$
+and $D \ge 1$, and assumes that the edges $E_i$ are nonempty. -/
 theorem lemma44Statement_holds : UELemma44Statement := by
   intro r hr D hD V ι _ _ _ E s hlin hcard hΔ
   obtain ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdegV, hdeg, hinj, htr, hrest, hcardW⟩ :=
@@ -571,7 +598,7 @@ theorem lemma44Statement_holds : UELemma44Statement := by
 one-vertex traces: if the edges $t_i \in H_u$ ($i \in s$) are pairwise distinct with trace
 $E_i \neq \emptyset$ on $V$, and every other edge of $H_u$ has at most one vertex in $V$, then
 $H_u|_V = \{E_i : i \in s\} + R$ as multisets, where every member of $R$ has exactly one vertex. -/
-theorem exists_restrictMulti_eq {W : Type*} [DecidableEq W] (emb : V ↪ W)
+private theorem exists_restrictMulti_eq {W : Type*} [DecidableEq W] (emb : V ↪ W)
     (E : ι → Finset V) (s : Finset ι) (Hu : Finset (Finset W)) (tr : ι → Finset W)
     (hne : ∀ i ∈ s, 1 ≤ #(E i)) (hinj : Set.InjOn tr s)
     (htr : ∀ i ∈ s, tr i ∈ Hu ∧ UErestrict emb (tr i) = E i)
@@ -606,19 +633,22 @@ theorem exists_restrictMulti_eq {W : Type*} [DecidableEq W] (emb : V ↪ W)
     · exact absurd (mem_image_of_mem tr hi) hfA
     · exact le_antisymm h (card_pos.2 hene)
 
-/-- **Lemma 4.4** (Kang, Kelly, Kühn, Methuku and Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Lemma 4.4), with explicit constants. Let $r \ge 2$, $C \ge 0$ and $D \ge 4r$, and let
-$H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a finite type $V$ with $N = |V|$ vertices,
-with $1 \le |E_i| \le r$ for all $i$ and maximum degree at most $D$. Then there is an $r$-uniform
-linear hypergraph $H_u$ on a finite type $W \supseteq V$ such that
-* (4.4.1) $H \subseteq H_u|_{V}$ and every member of $H_u|_V \setminus H$ is a singleton
-  (as multisets);
-* (4.4.2) $D - C \le d_{H_u}(w) \le D$ for every $w \in W$, and $d_{H_u}(v) = d_H(v)$ for every
-  $v \in V$ with $d_H(v) \ge D - C$;
+/-- **Embedding lemma** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4), with explicit constants.
+Let $r \ge 2$, $C$ and $D \ge 4r$ be natural numbers, let $V$ be a finite vertex type with
+$N = |V|$, and let $H = (E_i)_{i \in s}$, indexed by a finite set $s$, be a linear
+multi-hypergraph on $V$ with $1 \le |E_i| \le r$ for all $i \in s$ and $d_H(v) \le D$ for every
+$v \in V$, where $d_H(v)$ is the number of $i \in s$ with $v \in E_i$. Then there are a finite
+type $W$, an injective map $\iota : V \to W$ and an $r$-uniform linear hypergraph $H_u$ on $W$
+such that, with $H_u|_V$ the multiset of nonempty traces $\iota^{-1}(e)$, $e \in H_u$:
+* (4.4.1) the multiset $\{E_i : i \in s\}$ is contained in $H_u|_V$, and every member of the
+  multiset difference $H_u|_V - \{E_i : i \in s\}$ has exactly one element;
+* (4.4.2) $D - C \le d_{H_u}(w) \le D$ for every $w \in W$, and $d_{H_u}(\iota(v)) = d_H(v)$ for
+  every $v \in V$ with $d_H(v) \ge D - C$;
 * (4.4.3) $|W| \le r (r-1)^2 D^3 N$.
 
-The paper assumes $r \ge 3$ and $N, C, D$ large in terms of $r$; here $N$ and $C$ are arbitrary
-and $D \ge 4r$ suffices. Edges are assumed nonempty. -/
+Here $D - C$ is truncated subtraction: it is $0$ when $C \ge D$. The paper assumes $r \ge 3$ and
+$N$, $C$, $D$ large in terms of $r$; this version allows any $N$ and $C$, needs only $r \ge 2$ and
+$D \ge 4r$, and assumes that the edges $E_i$ are nonempty. -/
 theorem exists_almost_regular_uniform_embedding [DecidableEq V] (r : ℕ) (hr : 2 ≤ r) (C D : ℕ)
     (hD : 4 * r ≤ D)
     (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s)

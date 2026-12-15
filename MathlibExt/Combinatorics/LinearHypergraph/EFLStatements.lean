@@ -45,30 +45,51 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Finset
 
-/-- **Theorem 1.1, no singleton edges.** For every sufficiently large $n$, every linear
-hypergraph on $n$ vertices all of whose edges have at least two vertices has a proper edge
-colouring with $n$ colours. -/
+/-- **Erdős–Faber–Lovász theorem without singleton edges** (Kang–Kelly–Kühn–Methuku–Osthus,
+Theorem 1.1). There is $n_0$ such that for every $n \ge n_0$ the following holds. Let $V$ be a
+finite vertex set with $|V| = n$ and let $H$ be a linear hypergraph on $V$ (a set of subsets
+$e \subseteq V$, any two distinct edges sharing at most one vertex) in which every edge has at
+least two vertices. Then $H$ has a proper edge colouring $c$ with colours in
+$[n] = \{0, \dots, n-1\}$: $c(e) \ne c(f)$ for all distinct edges $e, f \in H$ with
+$e \cap f \ne \emptyset$.
+
+Theorem 1.1 of the paper bounds the chromatic index of every linear hypergraph on $n$ vertices;
+this form assumes that every edge has at least two vertices. -/
 def EFLNoSingletonStatement : Prop :=
   ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
     ∀ H : Finset (Finset V), IsLinear H → (∀ e ∈ H, 2 ≤ e.card) → EdgeColorable H n
 
-/-- **Theorem 1.1, finite form.** For every sufficiently large $n$, every linear hypergraph
-`H : Finset (Finset (Fin n))` all of whose edges have at least two vertices has a proper edge
-colouring with $n$ colours (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 1.1, after removing
-edges with fewer than two vertices). -/
+/-- **Erdős–Faber–Lovász theorem on $[n]$ without singleton edges**
+(Kang–Kelly–Kühn–Methuku–Osthus, Theorem 1.1). There is $n_0$ such that for every $n \ge n_0$,
+every linear hypergraph $H$ on the vertex set $[n] = \{0, \dots, n-1\}$ (any two distinct edges
+share at most one vertex) in which every edge has at least two vertices has a proper edge
+colouring $c$ with colours in $[n]$: $c(e) \ne c(f)$ for all distinct edges $e, f \in H$ with
+$e \cap f \ne \emptyset$.
+
+This is the paper's Theorem 1.1 on the vertex set $[n]$, for hypergraphs whose edges have at
+least two vertices. -/
 def EFLFiniteStatement : Prop :=
   ∀ᶠ n in atTop, ∀ H : Finset (Finset (Fin n)), IsLinear H → (∀ e ∈ H, 2 ≤ e.card) →
     EdgeColorable H n
 
-/-- **The finite form on `Fin n` follows from the form on finite types.** -/
+-- **The finite form on `Fin n` follows from the form on finite types.**
 theorem eflFinite_of_noSingleton (h : EFLNoSingletonStatement) : EFLFiniteStatement := by
   filter_upwards [h] with n hn H hH h2
   exact hn (Fin n) (Fintype.card_fin n) H hH h2
 
-/-- **Chromatic index from the finite form.** If `EFLFiniteStatement` holds, then for every
-sufficiently large $n$, every set $\mathcal H$ of subsets of `Fin n` in which distinct edges
-meet in at most one vertex has $\inf\{k : \exists c : \mathcal H \to$ `Fin k` proper$\} \le n$,
-which is the chromatic index bound of Theorem 1.1. -/
+/-- **Chromatic index at most $n$ from the finite form** (Kang–Kelly–Kühn–Methuku–Osthus,
+Theorem 1.1). Suppose that there is $n_1$ such that for every $n \ge n_1$, every linear
+hypergraph on $[n] = \{0, \dots, n-1\}$ whose edges have at least two vertices has a proper
+edge colouring with colours in $[n]$. Then there is $n_0$ such that for every $n \ge n_0$ and
+every family $\mathcal H$ of subsets of $[n]$ in which any two distinct members share at most one
+element,
+
+$$\inf\{k \in \mathbb N : \text{there is } c : \mathcal H \to [k] \text{ with }
+c(e_1) \ne c(e_2) \text{ whenever } e_1 \ne e_2 \text{ and } e_1 \cap e_2 \ne \emptyset\} \le n,$$
+
+where $\inf \emptyset = 0$. Members of $\mathcal H$ may be empty or have one element. The
+left-hand side is the chromatic index $\chi'(\mathcal H)$, so this is the bound
+$\chi'(\mathcal H) \le n$ of Theorem 1.1. -/
 theorem eventually_sInf_le_of_eflFinite (h : EFLFiniteStatement) :
     ∀ᶠ n in atTop, ∀ 𝓗 : Set (Set (Fin n)), 𝓗.Pairwise (fun e₁ e₂ => (e₁ ∩ e₂).Subsingleton) →
       sInf {k : ℕ | ∃ c : 𝓗 → Fin k, ∀ e₁ e₂ : 𝓗, e₁ ≠ e₂ →

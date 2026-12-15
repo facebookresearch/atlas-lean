@@ -37,8 +37,9 @@ open Finset
 
 variable {V : Type*} [DecidableEq V] {H : Finset (Finset V)}
 
-/-- **The empty edge does not matter.** For every $k \in \mathbb{N}$, a finite hypergraph $H$
-is $k$-edge-colourable if and only if $H \setminus \{\emptyset\}$ is. -/
+/-- **The empty edge does not affect edge colourability.** Let $H$ be a finite hypergraph on a type
+$V$ and $k \in \mathbb{N}$. Then $H$ is $k$-edge-colourable if and only if
+$H \setminus \{\emptyset\}$ is $k$-edge-colourable. -/
 theorem edgeColorable_iff_erase_empty {k : ℕ} :
     EdgeColorable H k ↔ EdgeColorable (H.erase ∅) k := by
   refine ⟨fun h => h.mono (Finset.erase_subset _ _), fun ⟨c, hc⟩ => ⟨c, ?_⟩⟩
@@ -47,10 +48,14 @@ theorem edgeColorable_iff_erase_empty {k : ℕ} :
   have hfne : f ≠ ∅ := (hint.mono Finset.inter_subset_right).ne_empty
   exact hc e (Finset.mem_erase.2 ⟨hene, he⟩) f (Finset.mem_erase.2 ⟨hfne, hf⟩) hne hint
 
-/-- **One-vertex edges can be coloured greedily.** Let $H$ be a linear hypergraph on $n$
-vertices. If the edges of $H$ with at least two vertices form an $n$-edge-colourable
-hypergraph, then $H$ is $n$-edge-colourable: distinct one-vertex edges are disjoint, and the
-vertex of a one-vertex edge lies in at most $n - 1$ edges with at least two vertices. -/
+/-- **One-vertex edges can be coloured greedily.** Let $V$ be a finite type with $n = |V|$ elements,
+and let $H$ be a linear hypergraph on $V$. If $\{e \in H : |e| \ge 2\}$ is $n$-edge-colourable, then
+$H$ is $n$-edge-colourable. (When $V$ is empty the hypothesis fails, since no hypergraph is
+$0$-edge-colourable.)
+
+The empty edge meets no edge, distinct one-vertex edges are disjoint, and the vertex of a one-vertex
+edge lies in at most $n - 1$ edges with at least two vertices, so each edge with at most one vertex
+can take a colour unused at its vertex. -/
 theorem IsLinear.edgeColorable_of_filter_two_le [Fintype V] (hH : IsLinear H)
     (h₂ : EdgeColorable (H.filter fun e => 2 ≤ #e) (Fintype.card V)) :
     EdgeColorable H (Fintype.card V) := by
@@ -92,9 +97,9 @@ theorem IsLinear.edgeColorable_of_filter_two_le [Fintype V] (hH : IsLinear H)
   · simp only [he2, hf2, and_false, dite_false]
     exact hc e (key e he he2) f (key f hf hf2) hne hint
 
-/-- **Reduction to edges of size at least two.** Let $V$ be a finite type with $n$ elements.
-If every linear hypergraph on $V$ all of whose edges have at least two vertices is
-$n$-edge-colourable, then every linear hypergraph on $V$ is $n$-edge-colourable. -/
+/-- **Reduction to edges with at least two vertices.** Let $V$ be a finite type with $n = |V|$
+elements. Suppose every linear hypergraph on $V$ all of whose edges have at least two vertices is
+$n$-edge-colourable. Then every linear hypergraph on $V$ is $n$-edge-colourable. -/
 theorem edgeColorable_of_forall_two_le_card [Fintype V]
     (h : ∀ H : Finset (Finset V), IsLinear H → (∀ e ∈ H, 2 ≤ #e) →
       EdgeColorable H (Fintype.card V))

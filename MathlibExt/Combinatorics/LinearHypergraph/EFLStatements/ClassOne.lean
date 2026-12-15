@@ -31,10 +31,12 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Finset Topology
 
-/-- **Observation 9.1.** Let $G$ be a bipartite graph with parts $A$, $B$ whose vertices in
-$A$ have degree at least $\delta_A$ and whose vertices in $B$ have degree at least
-$\delta_B$. If $|A| \le |B|$ and $\delta_A + \delta_B \ge |A|$, then $G$ has a matching
-covering $A$. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Observation 9.1.** Let $A, B$ be disjoint subsets of a finite
+set and let $G$ be a bipartite graph with parts $A$ and $B$ (every edge is $\{a, b\}$ with $a \in
+A$, $b \in B$). Let $\delta_A, \delta_B \in \mathbb N$ with $d_G(a) \ge \delta_A$ for every $a \in
+A$ and $d_G(b) \ge \delta_B$ for every $b \in B$. If $|A| \le |B|$ and $\delta_A + \delta_B \ge
+|A|$, then $G$ has a matching (a set of pairwise disjoint edges) covering $A$. The paper takes
+$\delta_A$ and $\delta_B$ to be the minimum degrees of the vertices in $A$ and in $B$. -/
 def Obs91Statement : Prop :=
   ∀ (W : Type) [Fintype W] [DecidableEq W] (A B : Finset W) (G : Finset (Finset W)),
     Disjoint A B → (∀ e ∈ G, ∃ a ∈ A, ∃ b ∈ B, e = {a, b}) →
@@ -42,12 +44,16 @@ def Obs91Statement : Prop :=
     A.card ≤ B.card → A.card ≤ dA + dB →
   ∃ M ⊆ G, (M : Set (Finset W)).PairwiseDisjoint id ∧ A ⊆ M.biUnion id
 
-/-- **Lemma 9.2 (edge colourings with forbidden colours).** Let $\delta \in (0, 1)$, $G$ a graph
-on $n$ vertices, $C$ a set of colours with $|C| \ge 7\delta n$, and $C_w \subseteq C$ for each
-vertex $w$ such that (i) $d_G(w) \le |C| - |C_w|$, (ii) some $U$ with $|U| \le \delta n$ meets
-every edge, (iii) $|C_w| \le \delta n$, and (iv) every colour lies in $C_w$ for at most
-$\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ into $C$ with
-$\varphi(uv) \notin C_u \cup C_v$ for every edge $uv$. -/
+/-- **Edge colourings avoiding forbidden colours** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 9.2). Let
+$\delta \in (0, 1)$, let $G$ be a graph on a finite vertex set $V$ (a set of two-element subsets of
+$V$) with $n = |V|$, let $C$ be a finite set of colours, taken from a nonempty set, with $|C| \ge 7
+\delta n$, and for every vertex $w$ let $C_w \subseteq C$, such that (i) $d_G(w) \le |C| - |C_w|$
+for every vertex $w$; (ii) some $U \subseteq V$ with $|U| \le \delta n$ meets every edge of $G$;
+(iii) $|C_w| \le \delta n$ for every vertex $w$; and (iv) every $c \in C$ lies in $C_w$ for at most
+$\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ (distinct edges sharing a
+vertex get distinct colours) with $\varphi(e) \in C$ for every edge $e$ and $\varphi(uv) \notin C_u
+\cup C_v$ for every edge $uv$. The colours are taken from a nonempty set because a colouring here
+assigns a colour to every subset of $V$. -/
 def Lemma92Statement : Prop :=
   ∀ δ ∈ Set.Ioo (0 : ℝ) 1, ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)),
     (∀ e ∈ G, e.card = 2) →
@@ -58,12 +64,25 @@ def Lemma92Statement : Prop :=
     (∀ c ∈ C, ((univ.filter fun w => c ∈ Cw w).card : ℝ) ≤ δ * Fintype.card V) →
   ∃ φ : Finset V → κ, IsProperEdgeColoring G φ ∧ ∀ e ∈ G, φ e ∈ C ∧ ∀ w ∈ e, φ e ∉ Cw w
 
-/-- **Observation 9.4 (robustness of lower regularity).** Let $\alpha, \xi, \rho \in (0, 1)$.
-(9.4.1) If $R \subseteq E(G)$ is lower $(\rho, \xi, G)$-regular and $R' \subseteq R$ with
-$\Delta(R - R') \le \alpha v(G)$, then $R'$ is lower $(\rho, \xi + \alpha^{1/2}, G)$-regular.
-(9.4.2) If the graph $G$ on the vertex set $X$ is lower $(\rho, \xi)$-regular and $G \subseteq
-H$ with $v(H) \le (1 + \alpha\xi) v(G)$, then $H$ is lower
-$(\rho(1 - \alpha)^2, \xi/(1 - \alpha))$-regular. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Observation 9.4** (robustness of lower regularity). Let
+$\alpha, \xi, \rho \in (0, 1)$ and let $V$ be a finite vertex set with $n = |V|$. For sets $F$ of
+vertex sets and $S, T \subseteq V$, let $e_F(S, T)$ be the number of pairs
+$(x, y) \in S \times T$ with $\{x, y\} \in F$. A set $R$ is lower $(\rho, \xi, G)$-regular if
+$e_{G \cap R}(S, T) \ge \rho \, e_G(S, T) - \xi |S| |T|$ for all disjoint $S, T \subseteq V$ with
+$|S|, |T| \ge \xi n$; a set $G$ is lower $(\rho, \xi)$-regular on $X \subseteq V$ if
+$e_G(S, T) \ge (\rho - \xi) |S| |T|$ for all disjoint $S, T \subseteq X$ with
+$|S|, |T| \ge \xi |X|$.
+
+(9.4.1) If $R \subseteq G$ are sets of vertex sets, $R$ is lower $(\rho, \xi, G)$-regular, and
+$R' \subseteq R$ is such that every vertex lies in at most $\alpha n$ members of
+$R \setminus R'$, then $R'$ is lower $(\rho, \xi + \alpha^{1/2}, G)$-regular.
+
+(9.4.2) If $X \subseteq V$, $H$ is a graph on $V$ (a set of two-element subsets of $V$),
+$G \subseteq H$ has all its edges inside $X$ and is lower $(\rho, \xi)$-regular on $X$, and
+$n \le (1 + \alpha \xi) |X|$, then $H$ is lower $(\rho (1 - \alpha)^2, \xi / (1 - \alpha))$-regular
+on $V$.
+
+In the paper $G$ is a graph throughout; (9.4.1) here allows any sets of vertex sets. -/
 def Obs94Statement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ ξ ∈ Set.Ioo (0 : ℝ) 1, ∀ ρ ∈ Set.Ioo (0 : ℝ) 1,
   ∀ (V : Type) [Fintype V] [DecidableEq V],
@@ -75,12 +94,20 @@ def Obs94Statement : Prop :=
       (Fintype.card V : ℝ) ≤ (1 + α * ξ) * X.card →
       IsLowerRegGraphOn univ H (ρ * (1 - α) ^ 2) (ξ / (1 - α)))
 
-/-- **Theorem 9.5 (Glock–Kühn–Osthus).** For $0 < 1/n_0 \ll \nu, \varepsilon \ll p < 1$ and
-$n \ge n_0$: let $G$ be a lower $(p, \varepsilon)$-regular graph on $n$ vertices with
-$\Delta(G) - \delta(G) \le \nu n$, and $\mathrm{def}(v) = \Delta(G) - d_G(v)$. If $n$ is even
-and $\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$ for some vertex $w$ of minimum degree,
-then $\chi'(G) = \Delta(G)$ (S. Glock, D. Kühn and D. Osthus, J. Combin. Theory Ser. B 118
-(2016), Theorem 1.6 and the remark below it). -/
+/-- **Glock–Kühn–Osthus theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 9.5). Let $p \in (0, 1)$.
+With the paper's hierarchy $0 < 1/n_0 \ll \nu, \varepsilon \ll p < 1$, that is, for all sufficiently
+small $\nu, \varepsilon > 0$ (jointly) and then every sufficiently large $n$, the following holds.
+Let $G$ be a graph (a set of two-element subsets) on a finite vertex set $V$ with $|V| = n$ that is
+lower $(p, \varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon) |S| |T|$ for all disjoint $S, T
+\subseteq V$ with $|S|, |T| \ge \varepsilon n$, where $e_G(S, T)$ is the number of pairs $(x, y) \in
+S \times T$ with $\{x, y\} \in G$. Let $\Delta = \Delta(G)$ be its maximum degree, assume $\Delta -
+d_G(v) \le \nu n$ for every vertex $v$ (that is, $\Delta(G) - \delta(G) \le \nu n$), and let
+$\mathrm{def}(v) = \Delta - d_G(v)$. If $n$ is even and some vertex $w$ of minimum degree satisfies
+$\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$, then $G$ has a proper edge colouring with
+colours in $[\Delta] = \{0, \dots, \Delta - 1\}$, so $\chi'(G) = \Delta(G)$.
+
+Source: S. Glock, D. Kühn and D. Osthus, J. Combin. Theory Ser. B 118 (2016), Theorem 1.6 and
+the remark below it. -/
 def Thm95Statement : Prop :=
   ∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ νε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -91,10 +118,16 @@ def Thm95Statement : Prop :=
       Δ - degree G w ≤ ∑ v ∈ univ.erase w, (Δ - degree G v)) →
     EdgeColorable G Δ
 
-/-- **Corollary 9.6.** For $0 < 1/n_0 \ll \eta, \varepsilon \ll p < 1$ and $n \ge n_0$: if
-$G$ is a lower $(p, \varepsilon)$-regular graph on $n$ vertices with
-$\Delta(G) - \delta(G) \le \eta n$ and at least $\Delta(G)$ vertices of degree less than
-$\Delta(G)$, then $\chi'(G) = \Delta(G)$. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Corollary 9.6.** Let $p \in (0, 1)$. With the paper's
+hierarchy $0 < 1/n_0 \ll \eta, \varepsilon \ll p < 1$, that is, for all sufficiently small $\eta,
+\varepsilon > 0$ (jointly) and then every sufficiently large $n$, the following holds. Let $G$ be a
+graph (a set of two-element subsets) on a finite vertex set $V$ with $|V| = n$ that is lower $(p,
+\varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon) |S| |T|$ for all disjoint $S, T \subseteq V$
+with $|S|, |T| \ge \varepsilon n$, where $e_G(S, T)$ is the number of pairs $(x, y) \in S \times T$
+with $\{x, y\} \in G$. Let $\Delta = \Delta(G)$ be its maximum degree and assume $\Delta - d_G(v)
+\le \eta n$ for every vertex $v$. If at least $\Delta$ vertices have degree less than $\Delta$, then
+$G$ has a proper edge colouring with colours in $[\Delta] = \{0, \dots, \Delta - 1\}$, so
+$\chi'(G) = \Delta(G)$. -/
 def Cor96Statement : Prop :=
   ∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ ηε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

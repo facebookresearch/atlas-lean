@@ -37,15 +37,22 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Finset Topology
 
-/-- **Common neighbours.** For edges $e, f$ of $H$, $N(e) \cap N(f)$ (`commonNeighbors`) is the
-intersection of the neighbourhoods `nbrs H e` and `nbrs H f`. -/
-theorem commonNeighbors_eq_inter_nbrs {V : Type*} [DecidableEq V] (H : Finset (Finset V))
+/-- **Common neighbours.** For edges $e, f$ of $H$, the common neighbours of $e$ and $f$ form
+the set $N_H(e) \cap N_H(f)$. -/
+private theorem commonNeighbors_eq_inter_nbrs {V : Type*} [DecidableEq V] (H : Finset (Finset V))
     (e f : Finset V) : commonNeighbors H e f = nbrs H e ∩ nbrs H f := by
   ext g
   simp only [commonNeighbors, nbrs, mem_filter, mem_inter]
   tauto
 
-/-- **Lemma 5.1** (Kang–Kelly–Kühn–Methuku–Osthus): `Lemma51Statement` holds. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1.** There is $\delta_0 > 0$ such that for every
+$\delta \in (0, \delta_0)$ there is $n_0$ with the following property for every $n \ge n_0$. If $H$
+is a linear hypergraph on a finite vertex set $V$ with $|V| = n$ (any two distinct edges share at
+most one vertex) and every edge $e \in H$ has $|e| \ge (1 - \delta)\sqrt n$, then $H$ has a proper
+edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
+distinct colours) in which every colour is assigned to at most two edges of $H$. (The paper's
+hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) The proof shows that $\delta_0 = 1/1000$ and
+$n_0 = 10^{14}$ suffice. -/
 theorem lemma_5_1 : Lemma51Statement := by
   filter_upwards [(eventually_lt_nhds (show (0 : ℝ) < 1 / 1000 by norm_num)).filter_mono
     nhdsWithin_le_nhds] with δ hδ
@@ -57,11 +64,14 @@ theorem lemma_5_1 : Lemma51Statement := by
         mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _)
     _ ≤ #e := hsize e he
 
-/-- **Observation 5.2 with at least one vertex** (Kang–Kelly–Kühn–Methuku–Osthus). Let $H$ be
-a hypergraph on $n \ge 1$ vertices and $P$ a set of $e(H) - n$ pairs of distinct disjoint edges
-of $H$ whose $2|P|$ entries are distinct. Then $H$ has a proper edge colouring with $n$ colours
-in which every colour is assigned to at most two edges. This is `Obs52Statement` with the
-extra hypothesis $n \ge 1$ and without linearity, which is not needed. -/
+/-- **Disjoint pairs of edges give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus,
+Observation 5.2). Let $H$ be a hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$. Let $P$
+be a set of ordered pairs $(e, f)$ of distinct disjoint edges of $H$ whose $2|P|$ entries are
+pairwise distinct, with $|P| = \max(|H| - n, 0)$. Then $H$ has a proper edge colouring $c$ with
+colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get distinct colours) in which
+every colour is assigned to at most two edges of $H$. In the paper's terms, $P$ is a matching of
+size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$.
+Linearity of $H$ is not needed. -/
 theorem obs_5_2_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V))
     (hV : 0 < Fintype.card V) (P : Finset (Finset V × Finset V))
     (hP : ∀ p ∈ P, p.1 ∈ H ∧ p.2 ∈ H ∧ p.1 ≠ p.2 ∧ Disjoint p.1 p.2)
@@ -99,12 +109,15 @@ theorem obs_5_2_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finse
     rwa [hq e he] at this
   · omega
 
-/-- **Proposition 5.3 with at least one vertex** (Kang–Kelly–Kühn–Methuku–Osthus). Let $H$ be a
-hypergraph on $n \ge 1$ vertices and $t = e(H) - n$ (truncated at $0$). If
-$a_1, \dots, a_t, b_1, \dots, b_t$ are distinct pairwise intersecting edges of $H$ and every
-$\{a_i, b_i\}$ is useful, then $H$ has a proper edge colouring with $n$ colours in which every
-colour is assigned to at most two edges. This is `Prop53Statement` with the extra hypothesis
-$n \ge 1$ and without linearity, which is not needed. -/
+/-- **Useful pairs give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.3). Let
+$H$ be a hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$, and let $t = \max(|H| - n, 0)$.
+Let $a_1, \dots, a_t, b_1, \dots, b_t$ be $2t$ distinct edges of $H$, any two of which intersect,
+such that $\{a_i, b_i\}$ is useful for every $i$; here $N_H(e)$ denotes the set of edges $g \in H$
+with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is useful if $e, f \in H$, $e \ne
+f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$. Then $H$ has a proper edge
+colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
+distinct colours) in which every colour is assigned to at most two edges of $H$. The paper does not
+assume $n \ge 1$. Linearity of $H$ is not needed. -/
 theorem prop_5_3_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V))
     (hV : 0 < Fintype.card V) (a b : Fin (H.card - Fintype.card V) → Finset V)
     (hinj : Function.Injective (Sum.elim a b)) (hmem : ∀ x, Sum.elim a b x ∈ H)
@@ -134,12 +147,15 @@ theorem prop_5_3_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Fins
     have := (huse i).2.2.2.2
     rwa [← commonNeighbors_eq_inter_nbrs] at this
 
-/-- **Proposition 5.4 with at least one vertex** (Kang–Kelly–Kühn–Methuku–Osthus). Let $H$ be a
-hypergraph on $n \ge 1$ vertices and $\{A, B\}$ a partition of $H$ with
-$|A| + |B| - n \le |A|/4$. If every pair of distinct intersecting edges of $A$ is useful, then
-$H$ has a proper edge colouring with $n$ colours in which every colour is assigned to at most two
-edges. This is `Prop54Statement` with the extra hypothesis $n \ge 1$ and without linearity,
-which is not needed. -/
+/-- **Useful pairs inside a large part give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus,
+Proposition 5.4). Let $H$ be a hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$, and let
+$H = A \cup B$ with $A \cap B = \emptyset$ and $|A| + |B| - n \le |A|/4$ (in real arithmetic). If
+every pair $\{e, f\}$ of distinct intersecting edges $e, f \in A$ is useful, where $N_H(e)$ denotes
+the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is
+useful if $e, f \in H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$,
+then $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges
+sharing a vertex get distinct colours) in which every colour is assigned to at most two edges of
+$H$. The paper does not assume $n \ge 1$. Linearity of $H$ is not needed. -/
 theorem prop_5_4_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V))
     (hV : 0 < Fintype.card V) (A B : Finset (Finset V)) (hAB : A ∪ B = H) (hdisj : Disjoint A B)
     (hsize : (A.card : ℝ) + B.card - Fintype.card V ≤ A.card / 4)
@@ -175,15 +191,37 @@ theorem prop_5_4_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Fins
   exact ⟨x, y, fun i => (mem_inter.1 (hx i)).1, fun i => (mem_inter.1 (hy i)).1, hxi, hyi, hxy,
     hP⟩
 
-/-- **Observation 5.2** (Kang–Kelly–Kühn–Methuku–Osthus): `Obs52Statement` holds. -/
+/-- **Disjoint pairs of edges give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus,
+Observation 5.2). Let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$.
+Let $P$ be a set of ordered pairs $(e, f)$ of distinct disjoint edges of $H$ whose $2|P|$ entries
+are pairwise distinct, with $|P| = \max(|H| - n, 0)$. Then $H$ has a proper edge colouring $c$ with
+colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get distinct colours) in which
+every colour is assigned to at most two edges of $H$. In the paper's terms, $P$ is a matching of
+size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$. -/
 theorem obs_5_2 : Obs52Statement :=
   fun V _ _ H _ hV P hP hPc ht => obs_5_2_of_pos V H hV P hP hPc ht
 
-/-- **Proposition 5.3** (Kang–Kelly–Kühn–Methuku–Osthus): `Prop53Statement` holds. -/
+/-- **Useful pairs give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.3). Let
+$H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$, and let $t = \max(|H| -
+n, 0)$. Let $a_1, \dots, a_t, b_1, \dots, b_t$ be $2t$ distinct edges of $H$, any two of which
+intersect, such that $\{a_i, b_i\}$ is useful for every $i$; here $N_H(e)$ denotes the set of edges
+$g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is useful if $e, f \in
+H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$. Then $H$ has a proper
+edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
+distinct colours) in which every colour is assigned to at most two edges of $H$. The paper does not
+assume $n \ge 1$. -/
 theorem prop_5_3 : Prop53Statement :=
   fun V _ _ H _ hV a b hinj hmem hint huse => prop_5_3_of_pos V H hV a b hinj hmem hint huse
 
-/-- **Proposition 5.4** (Kang–Kelly–Kühn–Methuku–Osthus): `Prop54Statement` holds. -/
+/-- **Useful pairs inside a large part give an $n$-colouring** (Kang–Kelly–Kühn–Methuku–Osthus,
+Proposition 5.4). Let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V| \ge 1$,
+and let $H = A \cup B$ with $A \cap B = \emptyset$ and $|A| + |B| - n \le |A|/4$ (in real
+arithmetic). If every pair $\{e, f\}$ of distinct intersecting edges $e, f \in A$ is useful, where
+$N_H(e)$ denotes the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair
+$\{e, f\}$ is useful if $e, f \in H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)|
+\le n - 2$, then $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$
+(distinct edges sharing a vertex get distinct colours) in which every colour is assigned to at most
+two edges of $H$. The paper does not assume $n \ge 1$. -/
 theorem prop_5_4 : Prop54Statement :=
   fun V _ _ H _ hV A B hAB hdisj hsize huse => prop_5_4_of_pos V H hV A B hAB hdisj hsize huse
 
@@ -211,12 +249,16 @@ private lemma arith_five_five_two (a b S₁ S₂ n K δ : ℝ) (hK : 11 ≤ K) (
     mul_nonneg (by linarith) (by linarith)
   nlinarith [e1, e2, e3, e4]
 
-/-- **Proposition 5.5 for a general $\delta$** (Kang–Kelly–Kühn–Methuku–Osthus). Let
-$0 < \delta \le 1/4$, let $k \ge 11$ with $\delta k \ge 1$, let $H$ be a linear hypergraph on
-$n$ vertices with $(k-1)^2 + k + 1 \le n \le k^2 + k + 1$ all of whose edges have at least
-$(1 - \delta)(k - 1)$ vertices, let $e \ne f$ be edges with at most $k$ vertices and
-$w \in e \cap f$. If $|e| < k$, or $|f| < k$, or at most $1/(3\delta)$ edges with fewer than $k$
-vertices contain $w$, then $|N(e) \cap N(f)| + 2 \le n$. -/
+/-- **Proposition 5.5 with explicit parameters** (Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.5).
+Let $0 < \delta \le 1/4$, let $k \ge 11$ be an integer with $\delta k \ge 1$, and let $H$ be a
+linear hypergraph on a finite vertex set $V$ with $n = |V|$ and $(k - 1)^2 + k + 1 \le n \le k^2 +
+k + 1$, in which every edge has at least $(1 - \delta)(k - 1)$ vertices. Let $e \ne f$ be edges of
+$H$ with $|e|, |f| \le k$ and let $w \in e \cap f$. If $|e| \le k - 1$, or $|f| \le k - 1$, or at
+most $1/(3\delta)$ edges of $H$ with at most $k - 1$ vertices contain $w$, then $|N_H(e) \cap
+N_H(f)| \le n - 2$, where $N_H(e)$ is the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne
+\emptyset$. This is the paper's Proposition 5.5 with explicit conditions on $\delta$ and $k$ in
+place of its hierarchy; the bound $(1 - \delta)(k - 1)$ on edge sizes follows from the paper's $(1 -
+\delta)\sqrt n$ since $(k - 1)^2 \le n$. -/
 theorem card_commonNeighbors_add_two_le_of_le_card {V : Type*} [Fintype V]
     [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H) {δ : ℝ} (hδ0 : 0 < δ)
     (hδ : δ ≤ 1 / 4) {k : ℕ} (hk : 11 ≤ k) (hkδ : 1 ≤ δ * k)
@@ -350,7 +392,17 @@ theorem card_commonNeighbors_add_two_le_of_le_card {V : Type*} [Fintype V]
   generalize (k - 1) * (k - 1) = P at hCN hmain
   omega
 
-/-- **Proposition 5.5** (Kang–Kelly–Kühn–Methuku–Osthus): `Prop55Statement` holds. -/
+/-- **Kang–Kelly–Kühn–Methuku–Osthus, Proposition 5.5.** There is $\delta_0 > 0$ such that for every
+$\delta \in (0, \delta_0)$ there is $n_0$ with the following property. Let $n \ge n_0$ and $k \in
+\mathbb N$ with $\max(k - 1, 0)^2 + k + 1 \le n \le k^2 + k + 1$ (the maximum matters only for $k =
+0$, which is excluded once $n \ge 2$). Let $H$ be a linear hypergraph on a finite vertex set $V$
+with $|V| = n$ in which every edge has at least $(1 - \delta)\sqrt n$ vertices, let $e \ne f$ be
+intersecting edges of $H$ with $|e|, |f| \le k$, let $w \in e \cap f$, and let $m$ be the number of
+edges of $H$ that contain $w$ and have at most $k - 1$ vertices. If $|e| \le k - 1$, or $|f| \le k -
+1$, or $m \le 1/(3\delta)$, then $\{e, f\}$ is useful, that is, $|N_H(e) \cap N_H(f)| \le n - 2$,
+where $N_H(e)$ is the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$. (The
+paper's hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) The proof shows that $\delta_0 = 1/4$ and
+$n_0 = \max(11, \lceil 1/\delta \rceil)^2 + 1$ suffice. -/
 theorem prop_5_5 : Prop55Statement := by
   have hδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ ∧ δ < 1 / 4 := by
     filter_upwards [eventually_mem_nhdsWithin, (eventually_lt_nhds

@@ -54,14 +54,14 @@ open Filter Finset Topology
 
 /-! ### The results at fixed constants -/
 
-/-- **Theorem 6.1 at fixed constants.** The property `Thm61Statement` asserts for the constants
-$\gamma_2, \delta, \sigma, \gamma_1$, $q = (r_1, \beta)$, $r_0$ and $n$. -/
+-- **Theorem 6.1 at fixed constants.** The property `Thm61Statement` asserts for the constants
+-- $\gamma_2, \delta, \sigma, \gamma_1$, $q = (r_1, \beta)$, $r_0$ and $n$.
 def Thm61At (γ₂ δ σ γ₁ : ℝ) (q : ℕ × ℝ) (r₀ n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ H : Finset (Finset V), IsLinear H → (∀ e ∈ H, q.1 < e.card) →
     (∃ c, IsTypeAColoring H q.1 r₀ q.2 γ₁ σ c) ∨ ∃ c, IsTypeBColoring H q.1 r₀ q.2 γ₁ δ γ₂ c
 
-/-- **Lemma 7.11 at fixed constants.** -/
+-- **Lemma 7.11 at fixed constants.**
 def Lemma711At (ρε : ℝ × ℝ) (γ ξ : ℝ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ H : Finset (Finset V), IsLinear H → ∀ R : Finset (Finset V), R ⊆ twoEdges id H →
@@ -78,7 +78,7 @@ def Lemma711At (ρε : ℝ × ℝ) (γ ξ : ℝ) (n : ℕ) : Prop :=
     ((1 - 10 * ρε.2) * n < (nearFullVerts id H ρε.2).card →
       NearlyPerfectCoverage id N' (nearFullVerts id H ρε.2) S)
 
-/-- **Lemma 7.12 at fixed constants.** -/
+-- **Lemma 7.12 at fixed constants.**
 def Lemma712At (β : ℝ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V],
   Fintype.card V = n → ∀ H : Finset (Finset V), IsLinear H → (∀ f ∈ H, 2 ≤ f.card) →
@@ -88,7 +88,7 @@ def Lemma712At (β : ℝ) (n : ℕ) : Prop :=
         (degEq H (n - 2) \ M.biUnion id).card ≤ 5) ∨
       EdgeColorable H n
 
-/-- **Lemma 8.2 at fixed constants.** -/
+-- **Lemma 8.2 at fixed constants.**
 def Lemma82At (ερ : ℝ × ℝ) (γ : ℝ) (p : ℕ × ℝ × ℝ) (n : ℕ) : Prop :=
   ∀ D : ℕ, (n : ℝ) ^ (2 / 3 : ℝ) ≤ D → D ≤ n →
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -112,7 +112,7 @@ def Lemma82At (ερ : ℝ × ℝ) (γ : ℝ) (p : ℕ × ℝ × ℝ) (n : ℕ) :
     ((1 - 2 * ερ.1) * n < (nearFullVerts E s ερ.1).card →
       NearlyPerfectCoverage E N (nearFullVerts E s ερ.1) S)
 
-/-- **Lemma 8.3 at fixed constants.** -/
+-- **Lemma 8.3 at fixed constants.**
 def Lemma83At (ρε : ℝ × ℝ) (γ : ℝ) (rξ : ℕ × ℝ) (n : ℕ) : Prop :=
   ∀ D : ℕ, (n : ℝ) ^ (2 / 3 : ℝ) ≤ D → D ≤ n →
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -137,7 +137,7 @@ def Lemma83At (ρε : ℝ × ℝ) (γ : ℝ) (rξ : ℕ × ℝ) (n : ℕ) : Prop
     ((1 - 10 * ρε.2) * n < (nearFullVerts id H ρε.2).card →
       NearlyPerfectCoverage id N (nearFullVerts id H ρε.2) S)
 
-/-- **Proposition 10.3 at fixed constants.** -/
+-- **Proposition 10.3 at fixed constants.**
 def Prop103At (ξ ε ρ : ℝ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ H : Finset (Finset V), IsLinear H →
@@ -147,7 +147,7 @@ def Prop103At (ξ ε ρ : ℝ) (n : ℕ) : Prop :=
     IsLowerReg (Rrnd ∩ nearFullGraph id H ε) (nearFullGraph id H ε) ρ ξ ∧
     IsPseudorandomReservoir H 𝒱 Rrnd ρ ξ ε
 
-/-- **Lemma 10.4 at fixed constants.** -/
+-- **Lemma 10.4 at fixed constants.**
 def Lemma104At (ρ ε ξ : ℝ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ H : Finset (Finset V), IsLinear H → IsFull H ρ ε →
@@ -155,7 +155,7 @@ def Lemma104At (ρ ε ξ : ℝ) (n : ℕ) : Prop :=
   ∀ Rabs : Finset (Finset V), IsAbsorber id H 𝒱 Rabs (ρ / 2) ξ ξ ε →
   ∃ Rreg, IsRegularisingReservoir H 𝒱 Rabs Rreg ρ ξ ε
 
-/-- **Lemma 10.6 at fixed constants.** -/
+-- **Lemma 10.6 at fixed constants.**
 def Lemma106At (p : ℝ × ℝ × ℝ) (q : ℝ × ℕ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ H : Finset (Finset V), IsLinear H →
@@ -166,7 +166,7 @@ def Lemma106At (p : ℝ × ℝ × ℝ) (q : ℝ × ℕ) (n : ℕ) : Prop :=
     (∀ e, Sum.inl e ∈ s' ↔ e ∈ smallEdges H q.2 ∧ e ∉ Rres) ∧
     ∀ w, |(mdegree regEdge s' w : ℝ) - (1 - p.2.2) * (n - 1)| ≤ (1 - p.2.2) * (p.1 * n)
 
-/-- **Corollary 9.6 at fixed constants.** -/
+-- **Corollary 9.6 at fixed constants.**
 def Cor96At (p : ℝ) (ηε : ℝ × ℝ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ G : Finset (Finset V), (∀ e ∈ G, e.card = 2) → IsLowerRegGraphOn univ G p ηε.2 →
@@ -175,7 +175,7 @@ def Cor96At (p : ℝ) (ηε : ℝ × ℝ) (n : ℕ) : Prop :=
     Δ ≤ (univ.filter fun v => degree G v < Δ).card →
     EdgeColorable G Δ
 
-/-- **(2.2) at fixed constants.** -/
+-- **(2.2) at fixed constants.**
 def Eq22At (α : ℝ) (n : ℕ) : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V],
     Fintype.card V = n → ∀ H : Finset (Finset V), IsLinear H →
@@ -184,15 +184,15 @@ def Eq22At (α : ℝ) (n : ℕ) : Prop :=
 /-! ### Filter tools -/
 
 /-- Small positive reals are positive. -/
-theorem eventually_pos_nhdsGT : ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x := self_mem_nhdsWithin
+private theorem eventually_pos_nhdsGT : ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x := self_mem_nhdsWithin
 
 /-- Small positive reals are below any positive bound. -/
-theorem eventually_lt_nhdsGT {a : ℝ} (ha : 0 < a) : ∀ᶠ x in 𝓝[>] (0 : ℝ), x < a :=
+private theorem eventually_lt_nhdsGT {a : ℝ} (ha : 0 < a) : ∀ᶠ x in 𝓝[>] (0 : ℝ), x < a :=
   Filter.Eventually.filter_mono nhdsWithin_le_nhds (eventually_lt_nhds ha)
 
 /-- A map continuous at $0$, vanishing at $0$ and positive on $(0, \infty)$ sends small positive
 reals to small positive reals. -/
-theorem tendsto_nhdsGT_of_continuousAt {f : ℝ → ℝ} (hf : ContinuousAt f 0) (h0 : f 0 = 0)
+private theorem tendsto_nhdsGT_of_continuousAt {f : ℝ → ℝ} (hf : ContinuousAt f 0) (h0 : f 0 = 0)
     (hpos : ∀ x, 0 < x → 0 < f x) : Tendsto f (𝓝[>] 0) (𝓝[>] 0) := by
   refine tendsto_nhdsWithin_iff.2 ⟨?_, eventually_mem_nhdsWithin.mono fun x hx => hpos x hx⟩
   have := hf.tendsto
@@ -200,106 +200,123 @@ theorem tendsto_nhdsGT_of_continuousAt {f : ℝ → ℝ} (hf : ContinuousAt f 0)
   exact this.mono_left nhdsWithin_le_nhds
 
 /-- $x \mapsto c x$ for $c > 0$. -/
-theorem tendsto_const_mul_nhdsGT {c : ℝ} (hc : 0 < c) :
+private theorem tendsto_const_mul_nhdsGT {c : ℝ} (hc : 0 < c) :
     Tendsto (fun x : ℝ => c * x) (𝓝[>] 0) (𝓝[>] 0) :=
   tendsto_nhdsGT_of_continuousAt (continuous_const.mul continuous_id).continuousAt
     (by simp) fun x hx => mul_pos hc hx
 
 /-- $x \mapsto x / c$ for $c > 0$. -/
-theorem tendsto_div_const_nhdsGT {c : ℝ} (hc : 0 < c) :
+private theorem tendsto_div_const_nhdsGT {c : ℝ} (hc : 0 < c) :
     Tendsto (fun x : ℝ => x / c) (𝓝[>] 0) (𝓝[>] 0) :=
   tendsto_nhdsGT_of_continuousAt (continuous_id.div_const c).continuousAt
     (by simp) fun x hx => div_pos hx hc
 
 /-- $x \mapsto c \sqrt x$ for $c > 0$. -/
-theorem tendsto_const_mul_sqrt_nhdsGT {c : ℝ} (hc : 0 < c) :
+private theorem tendsto_const_mul_sqrt_nhdsGT {c : ℝ} (hc : 0 < c) :
     Tendsto (fun x : ℝ => c * Real.sqrt x) (𝓝[>] 0) (𝓝[>] 0) :=
   tendsto_nhdsGT_of_continuousAt (continuous_const.mul Real.continuous_sqrt).continuousAt
     (by simp) fun x hx => mul_pos hc (Real.sqrt_pos.2 hx)
 
 /-- Small positive reals have small square roots. -/
-theorem eventually_sqrt_lt_nhdsGT {a : ℝ} (ha : 0 < a) :
+private theorem eventually_sqrt_lt_nhdsGT {a : ℝ} (ha : 0 < a) :
     ∀ᶠ x in 𝓝[>] (0 : ℝ), Real.sqrt x < a := by
   have := (tendsto_const_mul_sqrt_nhdsGT one_pos).eventually (eventually_lt_nhdsGT ha)
   simpa using this
 
 /-- Large natural numbers are large reals. -/
-theorem eventually_le_natCast {a : ℝ} : ∀ᶠ r : ℕ in atTop, a ≤ (r : ℝ) :=
+private theorem eventually_le_natCast {a : ℝ} : ∀ᶠ r : ℕ in atTop, a ≤ (r : ℝ) :=
   tendsto_natCast_atTop_atTop.eventually_ge_atTop a
 
 /-! ### The constants -/
 
-/-- **The constants of the proof of Theorem 1.1.** -/
+/-- **The constants of the proof of Theorem 1.1** (Kang–Kelly–Kühn–Methuku–Osthus, the
+hierarchy (2.1)). Real numbers $\varepsilon_2, \rho_2, \gamma_2, \delta, \sigma, \rho_1,
+\varepsilon_1, \gamma_1, \beta, \xi$ and natural numbers $r_1, r_0$: the constants of the
+hierarchy (2.1) other than $n_0$ and $\kappa$. No condition is imposed on them here; the
+conditions the proof uses are those of **Arithmetic conditions on the constants**. -/
 structure Consts where
-  /-- $\varepsilon_2$. -/
+  -- $\varepsilon_2$.
   ε₂ : ℝ
-  /-- $\rho_2$. -/
+  -- $\rho_2$.
   ρ₂ : ℝ
-  /-- $\gamma_2$. -/
+  -- $\gamma_2$.
   γ₂ : ℝ
-  /-- $\delta$. -/
+  -- $\delta$.
   δ : ℝ
-  /-- $\sigma$. -/
+  -- $\sigma$.
   σ : ℝ
-  /-- $\rho_1$. -/
+  -- $\rho_1$.
   ρ₁ : ℝ
-  /-- $\varepsilon_1$. -/
+  -- $\varepsilon_1$.
   ε₁ : ℝ
-  /-- $\gamma_1$. -/
+  -- $\gamma_1$.
   γ₁ : ℝ
-  /-- $\beta$. -/
+  -- $\beta$.
   β : ℝ
-  /-- $\xi$. -/
+  -- $\xi$.
   ξ : ℝ
-  /-- $r_1$. -/
+  -- $r_1$.
   r₁ : ℕ
-  /-- $r_0$. -/
+  -- $r_0$.
   r₀ : ℕ
 
-/-- **Parameters of one case of Step 1**: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma)$. -/
+-- **Parameters of one case of Step 1**: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma)$.
 structure TypeParams where
-  /-- $\rho$. -/
+  -- $\rho$.
   ρ : ℝ
-  /-- $\rho_{\mathrm{abs}}$. -/
+  -- $\rho_{\mathrm{abs}}$.
   ρa : ℝ
-  /-- $\varepsilon$. -/
+  -- $\varepsilon$.
   ε : ℝ
-  /-- $\gamma$. -/
+  -- $\gamma$.
   γ : ℝ
 
 namespace Consts
 
 variable (K : Consts)
 
-/-- Type $A_1$: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma) =
-(\rho_1, \rho_1, \varepsilon_1, \gamma_1)$. -/
+-- Type $A_1$: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma) =
+-- (\rho_1, \rho_1, \varepsilon_1, \gamma_1)$.
 def typeA1 : TypeParams := ⟨K.ρ₁, K.ρ₁, K.ε₁, K.γ₁⟩
 
-/-- Type $A_2$: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma) =
-(\rho_1, \rho_1/2, \varepsilon_1, \gamma_1)$. -/
+-- Type $A_2$: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma) =
+-- (\rho_1, \rho_1/2, \varepsilon_1, \gamma_1)$.
 noncomputable def typeA2 : TypeParams := ⟨K.ρ₁, K.ρ₁ / 2, K.ε₁, K.γ₁⟩
 
-/-- Type $B$: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma) =
-(\rho_2, \rho_2, \varepsilon_2, \gamma_2)$. -/
+-- Type $B$: $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma) =
+-- (\rho_2, \rho_2, \varepsilon_2, \gamma_2)$.
 def typeB : TypeParams := ⟨K.ρ₂, K.ρ₂, K.ε₂, K.γ₂⟩
 
-/-- **Arithmetic conditions for one case.** With $g = \sqrt\gamma$:
-$0 < \rho_{\mathrm{abs}} \le \rho \le 1/10$, $0 < \varepsilon \le 1/100$, $0 < \gamma$,
-$100 g \le \varepsilon$, $24 g \le \rho$, $16(12 g + \xi) \le \rho\varepsilon$, $4\xi \le \gamma$,
-$2\beta \le \gamma$, $r_1 \le \beta r_0$ and $8 \le \rho\varepsilon r_0$. -/
+-- **Arithmetic conditions for one case.** With $g = \sqrt\gamma$:
+-- $0 < \rho_{\mathrm{abs}} \le \rho \le 1/10$, $0 < \varepsilon \le 1/100$, $0 < \gamma$,
+-- $100 g \le \varepsilon$, $24 g \le \rho$, $16(12 g + \xi) \le \rho\varepsilon$,
+-- $4\xi \le \gamma$, $2\beta \le \gamma$, $r_1 \le \beta r_0$ and $8 \le \rho\varepsilon r_0$.
 def TypeGood (t : TypeParams) : Prop :=
   0 < t.ρa ∧ t.ρa ≤ t.ρ ∧ t.ρ ≤ 1 / 10 ∧ 0 < t.ε ∧ t.ε ≤ 1 / 100 ∧ 0 < t.γ ∧
     100 * Real.sqrt t.γ ≤ t.ε ∧ 24 * Real.sqrt t.γ ≤ t.ρ ∧
     16 * (12 * Real.sqrt t.γ + K.ξ) ≤ t.ρ * t.ε ∧ 4 * K.ξ ≤ t.γ ∧ 2 * K.β ≤ t.γ ∧
     (K.r₁ : ℝ) ≤ K.β * K.r₀ ∧ 8 ≤ t.ρ * t.ε * K.r₀
 
-/-- **Arithmetic conditions on the constants.** Each case satisfies `TypeGood`; moreover
-$r_1 \ge 3$, $0 < \xi$, $0 < \beta$; for Type A: $0 < \sigma < 1/2$, $2\rho_1 \le \sigma$,
-$20\varepsilon_1 \le \rho_1$, $200\sqrt{\varepsilon_1} \le 1$, $28\sqrt{\gamma_1} \le
-\varepsilon_1$ and $12(\xi + \sqrt{14\sqrt{\gamma_1}}) \le \rho_1$; for Type B:
-$3\rho_2 \le \varepsilon_2$, $0 < \delta$, $28\delta \le \rho_2$, $8\delta < 1$,
-$\delta \le \varepsilon_2$, $\gamma_1 \le \delta$, $\beta \le \delta$, $1 \le \delta r_0$ and
-$\delta \le \gamma_2$; and $4(\xi + \sqrt{14\sqrt{\gamma_1}}) \le \sqrt{\varepsilon_1}$. -/
+/-- **Arithmetic conditions on the constants** (Kang–Kelly–Kühn–Methuku–Osthus, the hierarchy
+(2.1), made explicit). Write $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma)$ for each of the
+three tuples of Step 1: $(\rho_1, \rho_1, \varepsilon_1, \gamma_1)$ for Type $A_1$,
+$(\rho_1, \rho_1/2, \varepsilon_1, \gamma_1)$ for Type $A_2$ and
+$(\rho_2, \rho_2, \varepsilon_2, \gamma_2)$ for Type $B$. The constants
+$\varepsilon_2, \rho_2, \gamma_2, \delta, \sigma, \rho_1, \varepsilon_1, \gamma_1, \beta, \xi
+\in \mathbb R$ and $r_1, r_0 \in \mathbb N$ are good if
+
+* for each of the three tuples, with $g = \sqrt\gamma$: $0 < \rho_{\mathrm{abs}} \le \rho \le
+  1/10$, $0 < \varepsilon \le 1/100$, $0 < \gamma$, $100 g \le \varepsilon$, $24 g \le \rho$,
+  $16(12 g + \xi) \le \rho\varepsilon$, $4\xi \le \gamma$, $2\beta \le \gamma$,
+  $r_1 \le \beta r_0$ and $8 \le \rho\varepsilon r_0$;
+* $r_1 \ge 3$, $0 < \xi$ and $0 < \beta$;
+* for Type A: $0 < \sigma < 1/2$, $2\rho_1 \le \sigma$, $20\varepsilon_1 \le \rho_1$,
+  $200\sqrt{\varepsilon_1} \le 1$, $28\sqrt{\gamma_1} \le \varepsilon_1$ and
+  $12\bigl(\xi + \sqrt{14\sqrt{\gamma_1}}\bigr) \le \rho_1$;
+* for Type B: $3\rho_2 \le \varepsilon_2$, $0 < \delta$, $28\delta \le \rho_2$, $8\delta < 1$,
+  $\delta \le \varepsilon_2$, $\gamma_1 \le \delta$, $\beta \le \delta$, $1 \le \delta r_0$ and
+  $\delta \le \gamma_2$;
+* and $4\bigl(\xi + \sqrt{14\sqrt{\gamma_1}}\bigr) \le \sqrt{\varepsilon_1}$. -/
 def Good : Prop :=
   K.TypeGood K.typeA1 ∧ K.TypeGood K.typeA2 ∧ K.TypeGood K.typeB ∧ 3 ≤ K.r₁ ∧ 0 < K.ξ ∧
     0 < K.β ∧ 0 < K.σ ∧ K.σ < 1 / 2 ∧ 2 * K.ρ₁ ≤ K.σ ∧ 20 * K.ε₁ ≤ K.ρ₁ ∧
@@ -309,24 +326,50 @@ def Good : Prop :=
     K.β ≤ K.δ ∧ 1 ≤ K.δ * K.r₀ ∧ K.δ ≤ K.γ₂ ∧
     4 * (K.ξ + Real.sqrt (14 * Real.sqrt K.γ₁)) ≤ Real.sqrt K.ε₁
 
-/-- **The smallest scale.** $\mu = \beta \xi \delta \sqrt{\gamma_1} \sqrt{\gamma_2}
-\varepsilon_1 \varepsilon_2 \rho_1 \rho_2$; "$n$ large" means $10^6 \le \mu n$. -/
+-- **The smallest scale.** $\mu = \beta \xi \delta \sqrt{\gamma_1} \sqrt{\gamma_2}
+-- \varepsilon_1 \varepsilon_2 \rho_1 \rho_2$; "$n$ large" means $10^6 \le \mu n$.
 noncomputable def μ : ℝ :=
   K.β * K.ξ * K.δ * Real.sqrt K.γ₁ * Real.sqrt K.γ₂ * K.ε₁ * K.ε₂ * K.ρ₁ * K.ρ₂
 
-/-- **The results used, for one case, at $n$.** Lemma 7.11 at
-$((\rho_{\mathrm{abs}}, \varepsilon), 3\gamma/2, \xi)$, Lemma 8.2 at
-$((\varepsilon, \rho_{\mathrm{abs}}), 2\gamma, (r_1, \xi, 2\beta))$ and Lemma 8.3 at
-$((\rho_{\mathrm{abs}}, \varepsilon), 10\sqrt\gamma, (r_1, \xi))$. -/
+-- **The results used, for one case, at $n$.** Lemma 7.11 at
+-- $((\rho_{\mathrm{abs}}, \varepsilon), 3\gamma/2, \xi)$, Lemma 8.2 at
+-- $((\varepsilon, \rho_{\mathrm{abs}}), 2\gamma, (r_1, \xi, 2\beta))$ and Lemma 8.3 at
+-- $((\rho_{\mathrm{abs}}, \varepsilon), 10\sqrt\gamma, (r_1, \xi))$.
 def TypeInst (t : TypeParams) (n : ℕ) : Prop :=
   Lemma711At (t.ρa, t.ε) (3 / 2 * t.γ) K.ξ n ∧
     Lemma82At (t.ε, t.ρa) (2 * t.γ) (K.r₁, K.ξ, 2 * K.β) n ∧
     Lemma83At (t.ρa, t.ε) (10 * Real.sqrt t.γ) (K.r₁, K.ξ) n
 
-/-- **The results used, at $n$.** Theorem 6.1, the three `TypeInst`, Lemma 10.6 for Types A and
-B, Lemma 10.4, Lemma 7.12, Proposition 10.3 for the three cases, Corollary 9.6 at
-$p = \rho_1/4$, $(\eta, \varepsilon) = (22\varepsilon_1, 2\sqrt{\varepsilon_1})$, (2.2) at
-$\beta/4$, and $10^6 \le \mu n$. -/
+/-- **The results used, at $n$** (Kang–Kelly–Kühn–Methuku–Osthus, the results applied in the
+proof of Theorem 1.1, with the constants fixed). For constants as in **The constants of the
+proof of Theorem 1.1** and a natural number $n$, each item below says that the conclusion of the
+named result, as stated on its page, holds for every instance on an $n$-element vertex set when
+its constants take the values given (named by the letters of the paper's statement). With the
+three tuples $(\rho, \rho_{\mathrm{abs}}, \varepsilon, \gamma)$ of Step 1, namely
+$(\rho_1, \rho_1, \varepsilon_1, \gamma_1)$, $(\rho_1, \rho_1/2, \varepsilon_1, \gamma_1)$ and
+$(\rho_2, \rho_2, \varepsilon_2, \gamma_2)$:
+
+* Theorem 6.1 with $\gamma_2, \delta, \sigma, \gamma_1, r_1, \beta, r_0$: every linear
+  hypergraph on $n$ vertices all of whose edges have more than $r_1$ vertices has a Type A
+  colouring with parameters $(r_1, r_0, \beta, \gamma_1, \sigma)$ or a Type B colouring with
+  parameters $(r_1, r_0, \beta, \gamma_1, \delta, \gamma_2)$;
+* for each of the three tuples: Lemma 7.11 with $(\rho, \varepsilon, \gamma, \xi) :=
+  (\rho_{\mathrm{abs}}, \varepsilon, 3\gamma/2, \xi)$, Lemma 8.2 with
+  $(\varepsilon, \rho, \gamma, r, \xi, \beta) := (\varepsilon, \rho_{\mathrm{abs}}, 2\gamma, r_1,
+  \xi, 2\beta)$ and Lemma 8.3 with $(\rho, \varepsilon, \gamma, r, \xi) :=
+  (\rho_{\mathrm{abs}}, \varepsilon, 10\sqrt\gamma, r_1, \xi)$;
+* Lemma 10.6 with $(\beta, \varepsilon, \rho, \xi, r_1) := (\beta/2, \varepsilon_1, \rho_1, \xi,
+  r_1)$ and with $(\beta/2, \varepsilon_2, \rho_2, \xi, r_1)$;
+* Lemma 10.4 with $(\rho, \varepsilon, \xi) := (\rho_1, \varepsilon_1, \xi)$;
+* Lemma 7.12 with $\beta$;
+* Proposition 10.3 with $(\xi, \varepsilon, \rho) := (\xi, \varepsilon_1, \rho_1)$,
+  $(\xi, \varepsilon_1, \rho_1/2)$ and $(\xi, \varepsilon_2, \rho_2)$;
+* Corollary 9.6 with $(p, \eta, \varepsilon) := (\rho_1/4, 22\varepsilon_1,
+  2\sqrt{\varepsilon_1})$;
+* (2.2) with $\alpha = \beta/4$: every linear hypergraph on $n$ vertices has at most $8/\beta$
+  edges with at least $\beta n/4$ vertices;
+* $10^6 \le \mu n$, where $\mu = \beta \xi \delta \sqrt{\gamma_1} \sqrt{\gamma_2}
+  \varepsilon_1 \varepsilon_2 \rho_1 \rho_2$. -/
 def Inst (n : ℕ) : Prop :=
   Thm61At K.γ₂ K.δ K.σ K.γ₁ (K.r₁, K.β) K.r₀ n ∧ K.TypeInst K.typeA1 n ∧
     K.TypeInst K.typeA2 n ∧ K.TypeInst K.typeB n ∧
@@ -342,9 +385,14 @@ end Consts
 
 set_option maxHeartbeats 1000000 in
 -- one long chain of filter selections
-/-- **The constants exist.** Assuming Theorem 4.5 (for Lemma 7.12), Theorem 6.1, Lemma 8.2,
-Lemma 8.3 and Theorem 9.5 (for Corollary 9.6), there are constants satisfying `Consts.Good`
-such that `Consts.Inst` holds for every sufficiently large $n$. They are chosen in the order
+/-- **Choice of the constants** (Kang–Kelly–Kühn–Methuku–Osthus, the hierarchy (2.1)). Assume
+Theorem 4.5 (Vizing's theorem, with its refinement for graphs with at most two vertices of
+maximum degree), Theorem 6.1, Lemma 8.2, Lemma 8.3 and Theorem 9.5, each in the form stated on
+its page. Then there are constants satisfying **Arithmetic conditions on the constants** such
+that **The results used, at $n$** holds for every sufficiently large natural number $n$.
+
+Theorem 4.5 enters through Lemma 7.12 and Theorem 9.5 through Corollary 9.6; the other results
+used enter as theorems of this library. The constants are chosen in the order
 $\varepsilon_2, \rho_2, \gamma_2, \delta, \sigma, \rho_1, \varepsilon_1, \gamma_1, \beta, r_1,
 \xi, r_0$, each from the intersection of the filters of the results it enters. -/
 theorem exists_consts (h45 : Thm45Statement) (h61 : Thm61Statement) (h82 : Lemma82Statement)

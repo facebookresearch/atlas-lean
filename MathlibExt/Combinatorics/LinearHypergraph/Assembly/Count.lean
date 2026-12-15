@@ -46,7 +46,8 @@ $V(M_c) \subseteq \mathrm{cov}(c)$, such that at every vertex $w$ at most $n - 3
 colours $c$ have $w \in \mathrm{cov}(c) \setminus V(M_c)$. Then
 $d_{H \setminus \bigcup_{c \in I} M_c}(w) + |I| \le d_H(w) +
 |\{c \in I : w \notin \mathrm{cov}(c)\}| + (n - 3 - d_H(w))$. -/
-theorem degree_sdiff_add_card_le (I : Finset α) (M : α → Finset (Finset V)) (cov : α → Finset V)
+private theorem degree_sdiff_add_card_le (I : Finset α) (M : α → Finset (Finset V))
+    (cov : α → Finset V)
     (hsub : ∀ c ∈ I, M c ⊆ H) (hm : ∀ c ∈ I, IsMatchingFam id (M c))
     (hd : ∀ c ∈ I, ∀ d ∈ I, c ≠ d → Disjoint (M c) (M d))
     (hsing : ∀ w, (I.filter fun c => w ∈ cov c ∧ w ∉ covered id (M c)).card ≤
@@ -68,17 +69,17 @@ theorem degree_sdiff_add_card_le (I : Finset α) (M : α → Finset (Finset V)) 
   have h4 := hsing w
   omega
 
-/-- **UC2, UC3, UC4 (Step 9).** Let $H$ be linear with all edges of size at least two, and
-let the colours used be $I = I_d \cup L$ (disjoint) with $|I_d| \le 1$, with matchings as in
-`degree_sdiff_add_card_le`. Suppose that (D1) every $M_c$, $c \in I_d$, covers
-$V^{(n-1)}(H)$, and every vertex of $V^{(n-2)}(H)$ it misses lies outside $S_1$; (NPC) every
-$u \in U$ is missed by at most one $c \in L$, and the vertices of $U$ missed by any $c \in L$ lie
-in $S_1$; and $V^{(n-2)}_+(H) \subseteq U$. Write $d_f$ for the degree in
-$H \setminus \bigcup_{c \in I} M_c$. Then
-* $d_f(w) + 1 + |I| \le n$ for $w \in U \setminus V^{(n-1)}(H)$;
-* $d_f(w) + |I| \le n$ for $w \in V^{(n-1)}(H)$, and $d_f(w) + 1 + |I| \le n$ if moreover
-  every $c \in L$ covers $w$;
-* at most $|L|$ vertices of $U$ are missed by some $c \in L$. -/
+-- **UC2, UC3, UC4 (Step 9).** Let $H$ be linear with all edges of size at least two, and
+-- let the colours used be $I = I_d \cup L$ (disjoint) with $|I_d| \le 1$, with matchings as in
+-- `degree_sdiff_add_card_le`. Suppose that (D1) every $M_c$, $c \in I_d$, covers
+-- $V^{(n-1)}(H)$, and every vertex of $V^{(n-2)}(H)$ it misses lies outside $S_1$; (NPC) every
+-- $u \in U$ is missed by at most one $c \in L$, and the vertices of $U$ missed by any $c \in L$ lie
+-- in $S_1$; and $V^{(n-2)}_+(H) \subseteq U$. Write $d_f$ for the degree in
+-- $H \setminus \bigcup_{c \in I} M_c$. Then
+-- * $d_f(w) + 1 + |I| \le n$ for $w \in U \setminus V^{(n-1)}(H)$;
+-- * $d_f(w) + |I| \le n$ for $w \in V^{(n-1)}(H)$, and $d_f(w) + 1 + |I| \le n$ if moreover
+--   every $c \in L$ covers $w$;
+-- * at most $|L|$ vertices of $U$ are missed by some $c \in L$.
 theorem degree_bounds_of_coverage (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (U S₁ : Finset V) (Id L : Finset α) (hdisj : Disjoint Id L) (hId1 : Id.card ≤ 1)
     (M : α → Finset (Finset V)) (cov : α → Finset V)
