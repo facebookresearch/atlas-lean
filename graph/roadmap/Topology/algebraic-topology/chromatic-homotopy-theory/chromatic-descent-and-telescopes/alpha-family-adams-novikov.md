@@ -16,7 +16,9 @@ Write $\alpha_{k / (1 + v_p(k))}$ for the canonical generator in bidegree $(s, t
 
 ## Expansion
 
-Break the computation into: (1) computation of $\operatorname{Ext}_{BP_*BP}^{0}(BP_*, BP_*/p^\infty)$ using the right unit formula $\eta_R(v_1) = v_1 + p t_1$ to identify the invariant classes $v_1^k / p^{1 + v_p(k)}$; (2) exactness of the chromatic Bockstein connecting map $\delta \colon \operatorname{Ext}^0(BP_*/p^\infty) \xrightarrow{\sim} \operatorname{Ext}^1(BP_*)$ in positive internal degrees; and (3) geometric realization via the $v_1$-self-map on the mod-$p^j$ Moore spectrum matching the $p$-primary image of $J$.
+- Prove that for every odd prime $p$, each element in $\operatorname{Ext}^1(BP_*)$ is a permanent cycle in the Adams–Novikov spectral sequence represented by an element of the image of $J$ of the same order (Ravenel, Theorem 5.3.7(a)).
+- Prove that every class $\alpha_{k/(1+v_p(k))}$ is realized geometrically as a permanent cycle via the composite $\Sigma^{2k(p-1)} \mathbb{S} \to \Sigma^{2k(p-1)} \mathbb{S}/p^j \xrightarrow{v_1^k} \mathbb{S}/p^j \to \Sigma \mathbb{S}$, where $j = 1 + v_p(k)$ and $v_1^k$ is the $(k/p^{j-1})$-th power of the Adams periodic self-map $v_1^{p^{j-1}}$ on $\mathbb{S}/p^j$ (Miller, Ravenel, and Wilson, Section 3).
+- Prove that at $k = 1$, $\alpha_1 \in \operatorname{Ext}_{BP_*BP}^{1, 2(p-1)}(BP_*, BP_*) \cong \mathbb{Z}/p$ detects a generator of the first $p$-torsion stem $(\pi_{2p-3}^s)_{(p)} \cong \mathbb{Z}/p$, and for $p = 3$ this yields the $3$-primary summand $\mathbb{Z}/3 \subset \pi_3^s \cong \mathbb{Z}/24$ (Miller, Ravenel, and Wilson, Section 3).
 
 ## Depends on
 
@@ -31,6 +33,9 @@ Break the computation into: (1) computation of $\operatorname{Ext}_{BP_*BP}^{0}(
 - [Brown–Peterson cooperations](../../complex-oriented-cohomology/bp-cooperations.md)
 - [Morava change-of-rings theorem](morava-change-of-rings-theorem.md)
 - [Image of the J-homomorphism and Bernoulli denominators](../../stable-homotopy-theory/hopf-and-kervaire-invariants/image-of-j-bernoulli-theorem.md)
+- [Third stable homotopy group of spheres and quaternionic Hopf map](../../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/third-stable-stem-quaternionic-hopf.md)
+- [Ext of the rational chromatic module and the $0$-line](rational-chromatic-ext-and-zero-line.md)
+- [The chromatic $0$-line and the $1$-line at odd primes](ext-zero-m1-and-one-line-odd-prime.md)
 
 ## Sources
 
