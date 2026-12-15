@@ -41,7 +41,7 @@ private theorem mass_sum {α : Type*} [Fintype α] (p : PMF α) :
   rw [h1, ENNReal.toReal_one, tsum_fintype] at h2
   exact h2.symm
 
-private theorem sum_prod_univ {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
+private theorem sum_prod_univ {α : Type*} [Fintype α] {n : ℕ}
     (g : Fin n → α → ℝ) :
     (∑ x : Fin n → α, ∏ k, g k (x k)) = ∏ k, ∑ b, g k b := by
   have hh := Finset.sum_prod_piFinset (Finset.univ : Finset α) g
@@ -55,7 +55,7 @@ private theorem weight_sum {α : Type*} [Fintype α] [DecidableEq α] (p : PMF �
     _ = ∏ _ : Fin n, 1 := Finset.prod_congr rfl (fun _ _ => mass_sum p)
     _ = 1 := Finset.prod_const_one
 
-private theorem weight_nonneg {α : Type*} [Fintype α] [DecidableEq α] (p : PMF α) {n : ℕ}
+private theorem weight_nonneg {α : Type*} (p : PMF α) {n : ℕ}
     (x : Fin n → α) : 0 ≤ ∏ i, (p (x i)).toReal :=
   Finset.prod_nonneg (fun _ _ => ENNReal.toReal_nonneg)
 
@@ -509,7 +509,7 @@ private theorem jensen_coord {α : Type*} [Fintype α] [DecidableEq α] (p : PMF
         Real.le_sqrt_of_sq_le hcs
     _ ≤ Real.sqrt ((p a).toReal / n) := Real.sqrt_le_sqrt hvar
 
-private theorem count_eq_sum {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
+private theorem count_eq_sum {α : Type*} [DecidableEq α] {n : ℕ}
     (x : Fin n → α) (a : α) :
     (((Finset.univ.filter (fun i => x i = a)).card : ℕ) : ℝ)
       = ∑ i, (if x i = a then (1:ℝ) else 0) :=

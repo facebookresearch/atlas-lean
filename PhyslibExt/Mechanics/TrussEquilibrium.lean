@@ -126,7 +126,7 @@ lemma reactionMatrix_mulVec_apply {J R : Type*} [DecidableEq J] [Fintype R]
 /-- Conditional bridge: joint balance is the assembled
 matrix equation, given canonical force collection. -/
 private theorem jointBalance_iff_mulVec_of {J M R : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [Fintype R]
+    [DecidableEq J] [Fintype M] [Fintype R]
     (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
         (j : J) (k : Fin 2),
       ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
