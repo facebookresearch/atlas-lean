@@ -36,7 +36,7 @@ $$
 - Define a piecewise affine function $\mathbb R^n\to\mathbb R^{n'}$ as one for which $\mathbb R^n$ is a finite union of sets, each an intersection of finitely many open or closed halfspaces, on each of which the function is affine (Section 2, p. 444).
 - Define a closed box as a Cartesian product of closed intervals in $\mathbb R$ (Section 4, p. 451).
 - Prove that for every Turing machine $M$ with configuration space $C$ there are a piecewise affine function $g_M:\mathbb R^2\to\mathbb R^2$ and a function $\nu:C\to[0,1]^2$ with $g_M(\nu(c))=\nu(c')$ for all $c,c'\in C$ with $c\vdash c'$ (Lemma 4.1, pp. 450–451).
-- Prove that if $P$ is a finite union of disjoint closed boxes of $\mathbb R^2$ and $f:P\to[-1,1]^2$ is affine on each box of $P$, then there is a $\sigma^*$-function $g:\mathbb R^2\to\mathbb R^2$ equal to $f$ on $P$ (Lemma 4.2, p. 451; Lemma 4.2 writes $\sigma$-function, its proof constructs a $\sigma^*$-function).
+- Prove that if $P$ is a finite union of disjoint closed boxes of $\mathbb R^2$ and $f:P\to[-1,1]^2$ is affine on each box of $P$, then there is a $\sigma^*$-function $g:\mathbb R^2\to\mathbb R^2$ equal to $f$ on $P$ (Lemma 4.2, p. 451; misprint: $\sigma$-function for $\sigma^*$-function).
 
 ## Sources
 
