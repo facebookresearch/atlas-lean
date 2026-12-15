@@ -4,7 +4,11 @@
 
 **Labelled graphs.** Fix a graph $\mathcal A$. An *$\mathcal A$-labelled graph* is a graph $\mathcal G$ with a morphism $\alpha : \mathcal G \to \mathcal A$, its *labelling*: each vertex gets a label in $V(\mathcal A)$ and each edge a label in $E(\mathcal A)$ whose tail and head are the labels of the edge's tail and head. A morphism of $\mathcal A$-labelled graphs is a morphism of graphs that preserves the labels, and $\mathrm{Hom}_{\mathcal A}(\mathcal G, \mathcal H)$ denotes the set of these. A labelled graph is *weakly étale* if any two edges with the same label and the same tail, or with the same label and the same head, have the same tail and the same head.
 
-For example, the *Cayley graph* of a group $G$ with finite generating set $S$ has vertex set $G$ and an edge $(g, s)$ from $g$ to $gs$ for all $g \in G$ and $s \in S$. It is labelled by the graph with one vertex and one loop $s$ for each $s \in S$, the edge $(g, s)$ having label $s$. When $S = S^{-1}$, the Cayley graph is unoriented with $(g, s)' = (gs, s^{-1})$, and the labelling graph is unoriented with $s' = s^{-1}$.
+For example, the *Cayley graph* of a group $G$ with finite generating set $S$ has vertex set $G$ and an edge $(g, s)$ from $g$ to $gs$ for all $g \in G$ and $s \in S$. It is labelled by the graph with one vertex and one loop $s$ for each $s \in S$, the edge $(g, s)$ having label $s$. When $S = S^{-1}$, the Cayley graph carries the reversal $(g, s)' = (gs, s^{-1})$, which makes it unoriented, and the labelling graph then carries the reversal $s' = s^{-1}$.
+
+## Depends on
+
+- [Group](../../../../GroupTheory/group-basics/group.md)
 
 ## Sources
 
