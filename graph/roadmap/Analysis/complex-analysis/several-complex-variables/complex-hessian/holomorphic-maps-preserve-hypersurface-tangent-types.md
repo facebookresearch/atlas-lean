@@ -8,8 +8,8 @@ If $m=n$ and $f$ is a biholomorphism onto an open set, then $f(M)$ is a smooth r
 
 ## Depends on
 
-- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): locally the hypersurface is the zero set of a smooth real function $r$ with $dr_p\ne0$. No choice of an interior side is required.
-- [Differential of a smooth map at a point, acting on derivations](../../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/differential-smooth-map.md): here $T_pM$ is real, $\mathbb C T_pM=T_pM\otimes_{\mathbb R}\mathbb C$, and $D_{\mathbb C}f(p)$ is obtained by extending $D_{\mathbb R}f(p)$ complex-linearly.
+- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): locally the hypersurface is the zero set of a smooth real function $r$ with $dr_p\ne0$. No choice of an interior side is required.
+- [Differential of a smooth map at a point, acting on derivations](../../../../Geometry/differential-geometry/differentiable-manifolds/tangent-spaces-and-point-derivations/differential-smooth-map.md): here $T_pM$ is real, $\mathbb C T_pM=T_pM\otimes_{\mathbb R}\mathbb C$, and $D_{\mathbb C}f(p)$ is obtained by extending $D_{\mathbb R}f(p)$ complex-linearly.
 - [Bar Deriv Along](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): the barred coordinate directions act as Wirtinger derivatives; their conjugates give the unbarred directions.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy gives a complex-linear differential at each point. Biholomorphy also requires a holomorphic inverse.
 
