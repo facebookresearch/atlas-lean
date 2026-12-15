@@ -11,14 +11,22 @@ module
 
 public import MathlibExt.LinearAlgebra.ExteriorPower.BaseChange
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.ExteriorPower
 
 /-!
-# Exterior powers as module functors
+# Exterior-power functors and scalar extension
 
-The exterior-power functor keeps the module universe and takes values in
-the joint ring/module universe. It commutes with scalar extension by the
-canonical exterior base-change equivalence, without a flatness or basis
-assumption.
+Let `R` be a commutative ring. The exterior-power functor sends an `R`-module `M` to `⋀ⁿ[R] M`
+and a linear map `f` to the map sending `m₁ ∧ ⋯ ∧ mₙ` to `f(m₁) ∧ ⋯ ∧ f(mₙ)`. This file gives
+a degree-one comparison with `M` in the joint universe. Mathlib supplies its same-universe
+degree-zero comparison as `ModuleCat.exteriorPower.natIso₀`.
+
+For a commutative `R`-algebra `S`, exterior base change gives a natural isomorphism `S ⊗[R]
+⋀ⁿ[R] M ≅ ⋀ⁿ[S] (S ⊗[R] M)`. It sends `s ⊗ (m₁ ∧ ⋯ ∧ mₙ)` to `s • ((1 ⊗ m₁) ∧ ⋯ ∧ (1 ⊗ mₙ))`.
+The scalar rings and module carrier have independent universes; the functor targets include
+their joint universe.
+
+Reference: Bourbaki, *Algebra*, Chapter III, for exterior powers and extension of scalars.
 -/
 
 @[expose] public section
@@ -34,23 +42,21 @@ namespace ModuleCat
 
 variable (R : Type u) [CommRing R]
 
-/-- The native exterior power, retaining an independently sized input module. -/
+/-- The exterior-power functor from modules in an independent carrier universe to modules
+in the joint scalar and carrier universe. -/
 def exteriorPowerFunctorAt (n : ℕ) :
-    ModuleCat.{v} R ⥤ ModuleCat.{max u v} R where
-  obj M := ModuleCat.of R (⋀[R]^n M)
-  map f := ModuleCat.ofHom (exteriorPower.map n f.hom)
-  map_id M := by
-    apply ModuleCat.hom_ext
-    exact exteriorPower.map_id
-  map_comp f g := by
-    apply ModuleCat.hom_ext
-    exact exteriorPower.map_comp f.hom g.hom
+    ModuleCat.{v} R ⥤ ModuleCat.{max u v} R :=
+  ModuleCat.exteriorPower.functor.{v, u} R n
 
-/-- A stable displayed height for repeated exterior and tensor constructions. -/
+/-- The exterior-power functor in a joint scalar-module universe.
+
+For modules with carrier universe `max u v`, the `n`th exterior-power functor has source and
+target in that same universe. -/
 abbrev exteriorPowerFunctor (n : ℕ) :
     ModuleCat.{max u v} R ⥤ ModuleCat.{max u v} R :=
-  exteriorPowerFunctorAt R n
+  ModuleCat.exteriorPower.functor.{max u v, u} R n
 
+/-- The exterior-power functor applies the given linear map to every vector of a wedge. -/
 @[simp]
 theorem exteriorPowerFunctorAt_map_ιMulti (n : ℕ)
     {M N : ModuleCat.{v} R} (f : M ⟶ N) (a : Fin n → M) :
@@ -58,7 +64,7 @@ theorem exteriorPowerFunctorAt_map_ιMulti (n : ℕ)
       exteriorPower.ιMulti R n (fun i => f.hom (a i)) :=
   exteriorPower.map_apply_ιMulti f.hom a
 
-/-- Degree zero has the original regular-ring coordinate, across raw universes. -/
+/-- In degree zero, the exterior-power functor preserves the regular-ring coordinate. -/
 theorem exteriorPowerFunctorAt_map_zero
     {M N : ModuleCat.{v} R} (f : M ⟶ N) :
     (exteriorPower.zeroEquiv R N).toLinearMap.comp
@@ -66,7 +72,10 @@ theorem exteriorPowerFunctorAt_map_zero
       (exteriorPower.zeroEquiv R M).toLinearMap :=
   exteriorPower.zeroEquiv_naturality f.hom
 
-/-- The actual native degree-one equivalence, at a stable displayed height. -/
+/-- The natural comparison in exterior degree one.
+
+The degree-one exterior-power functor on the joint-universe module category is naturally
+isomorphic to the identity functor. -/
 def exteriorPowerOneNatIso :
     exteriorPowerFunctor.{u, v} R 1 ≅ 𝟭 (ModuleCat.{max u v} R) :=
   NatIso.ofComponents
@@ -78,8 +87,10 @@ def exteriorPowerOneNatIso :
 
 variable (S : Type w) [CommRing S] [Algebra R S]
 
-/-- The native scalar extension has the original tensor carrier and scalar action.
-The transport uses actual identity maps on its two factors. -/
+/-- The tensor description of extension of scalars.
+
+For a commutative `R`-algebra `S` and an `R`-module `M`, extension along `algebraMap R S` is
+`S`-linearly equivalent to `S ⊗[R] M`, with both tensor-factor values retained. -/
 def scalarExtensionToTensorEquiv (M : ModuleCat.{v} R) :
     (ModuleCat.extendScalars (algebraMap R S)).obj M ≃ₗ[S] S ⊗[R] M := by
   let φ := algebraMap R S
@@ -111,25 +122,34 @@ def scalarExtensionToTensorEquiv (M : ModuleCat.{v} R) :
       map_add' := fun x y => e.map_add x y
       map_smul' := fun s x => e.map_smul s x }
 
-/-- The scalar transport retains both original entries of a native pure tensor. -/
+/-- The pure-tensor formula for scalar extension.
+
+The scalar-extension equivalence sends the class represented by `s ⊗ m` in extension of
+scalars to the same pure tensor in `S ⊗[R] M`. -/
 theorem scalarExtensionToTensorEquiv_tmul (M : ModuleCat.{v} R) (s : S) (m : M) :
     scalarExtensionToTensorEquiv R S M (s ⊗ₜ[R, algebraMap R S] m) = s ⊗ₜ[R] m := by
   rfl
 
-/-- The inverse scalar transport recovers the same native pure tensor. -/
+/-- The inverse pure-tensor formula for scalar extension.
+
+The inverse equivalence sends `s ⊗ m ∈ S ⊗[R] M` to the same representative in extension of
+scalars along `R → S`. -/
 theorem scalarExtensionToTensorEquiv_symm_tmul (M : ModuleCat.{v} R) (s : S) (m : M) :
     (scalarExtensionToTensorEquiv R S M).symm (s ⊗ₜ[R] m) =
       s ⊗ₜ[R, algebraMap R S] m := by
   rfl
 
-/-- The native scalar extension of one exterior degree has the canonical
-exterior base-change component, with its original scalar map and module. -/
+/-- The module component of exterior base change.
+
+For a commutative `R`-algebra `S`, this is the `S`-module isomorphism from extension of
+scalars of `⋀ⁿ[R] M` to `⋀ⁿ[S]` of the extended module. The common carrier universe includes
+both scalar rings and `M`. -/
 def exteriorPowerBaseChangeComponent (n : ℕ) (M : ModuleCat.{max u v w} R) :
     (ModuleCat.extendScalars (algebraMap R S)).obj
-        ((exteriorPowerFunctorAt.{u, max u v w} R n).obj M) ≅
-      (exteriorPowerFunctorAt.{w, max u v w} S n).obj
+        ((ModuleCat.exteriorPower.functor.{max u v w, u} R n).obj M) ≅
+      (ModuleCat.exteriorPower.functor.{max u v w, w} S n).obj
         ((ModuleCat.extendScalars (algebraMap R S)).obj M) := by
-  let Q := (exteriorPowerFunctorAt.{u, max u v w} R n).obj M
+  let Q := (ModuleCat.exteriorPower.functor.{max u v w, u} R n).obj M
   let P := (ModuleCat.extendScalars (algebraMap R S)).obj M
   let q : Q ≃ₗ[R] (⋀[R]^n M) :=
     { toFun := fun x => x
@@ -141,7 +161,7 @@ def exteriorPowerBaseChangeComponent (n : ℕ) (M : ModuleCat.{max u v w} R) :
   let eSource := (scalarExtensionToTensorEquiv R S Q).trans
     (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) q)
   let ePower : (⋀[S]^n P) ≃ₗ[S]
-      (exteriorPowerFunctorAt.{w, max u v w} S n).obj P :=
+      (ModuleCat.exteriorPower.functor.{max u v w, w} S n).obj P :=
     { toFun := fun x => x
       invFun := fun x => x
       left_inv := fun _ => rfl
@@ -152,7 +172,10 @@ def exteriorPowerBaseChangeComponent (n : ℕ) (M : ModuleCat.{max u v w} R) :
     (scalarExtensionToTensorEquiv R S M).symm).trans ePower
   exact (eSource.trans ((exteriorPower.baseChangeEquiv R S M n).trans eTarget)).toModuleIso
 
-/-- The component sends an original native tensor word to its exterior word. -/
+/-- The component formula for exterior base change.
+
+The forward component sends `s ⊗ (a₀ ∧ ⋯ ∧ a_(n-1))` to `s • ((1 ⊗ a₀) ∧ ⋯ ∧ (1 ⊗ a_(n-1)))`
+in the exterior power over `S`. -/
 theorem exteriorPowerBaseChangeComponent_hom_tmul_ιMulti (n : ℕ)
     (M : ModuleCat.{max u v w} R) (s : S) (a : Fin n → M) :
     ((exteriorPowerBaseChangeComponent.{u, v, w} R S n M).hom).hom
@@ -160,7 +183,7 @@ theorem exteriorPowerBaseChangeComponent_hom_tmul_ιMulti (n : ℕ)
       s • exteriorPower.ιMulti S n
         (M := (ModuleCat.extendScalars (algebraMap R S)).obj M)
         (fun i => (1 : S) ⊗ₜ[R, algebraMap R S] a i) := by
-  let Q := (exteriorPowerFunctorAt.{u, max u v w} R n).obj M
+  let Q := (ModuleCat.exteriorPower.functor.{max u v w, u} R n).obj M
   let P := (ModuleCat.extendScalars (algebraMap R S)).obj M
   let q : Q ≃ₗ[R] (⋀[R]^n M) :=
     { toFun := fun x => x
@@ -172,7 +195,7 @@ theorem exteriorPowerBaseChangeComponent_hom_tmul_ιMulti (n : ℕ)
   let eSource := (scalarExtensionToTensorEquiv R S Q).trans
     (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) q)
   let ePower : (⋀[S]^n P) ≃ₗ[S]
-      (exteriorPowerFunctorAt.{w, max u v w} S n).obj P :=
+      (ModuleCat.exteriorPower.functor.{max u v w, w} S n).obj P :=
     { toFun := fun x => x
       invFun := fun x => x
       left_inv := fun _ => rfl
@@ -209,7 +232,10 @@ theorem exteriorPowerBaseChangeComponent_hom_tmul_ιMulti (n : ℕ)
   exact (congrArg eTarget (congrArg (exteriorPower.baseChangeEquiv R S M n) hSource)).trans
     ((congrArg eTarget (exteriorPower.baseChangeEquiv_apply_tmul_ιMulti R S M n s a)).trans hTarget)
 
-/-- The component inverse recovers the original native tensor word. -/
+/-- The inverse component formula for exterior base change.
+
+The inverse component sends `s • ((1 ⊗ a₀) ∧ ⋯ ∧ (1 ⊗ a_(n-1)))` to `s ⊗ (a₀ ∧ ⋯ ∧ a_(n-1))`
+in the extended exterior power over `R`. -/
 theorem exteriorPowerBaseChangeComponent_inv_word (n : ℕ)
     (M : ModuleCat.{max u v w} R) (s : S) (a : Fin n → M) :
     ((exteriorPowerBaseChangeComponent.{u, v, w} R S n M).inv).hom
@@ -222,20 +248,22 @@ theorem exteriorPowerBaseChangeComponent_inv_word (n : ℕ)
   exact (congrArg e.inv.hom h).symm.trans
     (ModuleCat.inv_hom_apply e (s ⊗ₜ[R, algebraMap R S] exteriorPower.ιMulti R n a))
 
-/-- Actual extension of scalars commutes with every native exterior degree.
-The common category height includes both rings and the original module height. -/
+/-- The natural isomorphism of exterior powers and scalar extension.
+
+For every `n ∈ ℕ`, taking the `n`th exterior power over `R` and then extending to `S` is
+naturally isomorphic to extending first and taking the exterior power over `S`. -/
 def exteriorPowerBaseChangeNatIso (n : ℕ) :
-    exteriorPowerFunctorAt.{u, max u v w} R n ⋙
+    ModuleCat.exteriorPower.functor.{max u v w, u} R n ⋙
         ModuleCat.extendScalars (algebraMap R S) ≅
       ModuleCat.extendScalars (algebraMap R S) ⋙
-        exteriorPowerFunctorAt.{w, max u v w} S n := by
+        ModuleCat.exteriorPower.functor.{max u v w, w} S n := by
   let φ := algebraMap R S
   refine NatIso.ofComponents (exteriorPowerBaseChangeComponent.{u, v, w} R S n) ?_
   intro M N f
   dsimp only [Functor.comp_obj]
   apply ModuleCat.hom_ext
-  let Q := (exteriorPowerFunctorAt.{u, max u v w} R n).obj M
-  let T := (exteriorPowerFunctorAt.{w, max u v w} S n).obj
+  let Q := (ModuleCat.exteriorPower.functor.{max u v w, u} R n).obj M
+  let T := (ModuleCat.exteriorPower.functor.{max u v w, w} S n).obj
     ((ModuleCat.extendScalars φ).obj N)
   let SR : ModuleCat.{w} R := (ModuleCat.restrictScalars φ).obj (ModuleCat.of S S)
   let : Module S SR := (ModuleCat.of S S).isModule
@@ -245,10 +273,10 @@ def exteriorPowerBaseChangeNatIso (n : ℕ) :
   let : Module R T := Module.compHom T φ
   let : IsScalarTower R S T := IsScalarTower.of_compHom R S T
   let L := ((ModuleCat.extendScalars φ).map
-      ((exteriorPowerFunctorAt.{u, max u v w} R n).map f) ≫
+      ((ModuleCat.exteriorPower.functor.{max u v w, u} R n).map f) ≫
     (exteriorPowerBaseChangeComponent.{u, v, w} R S n N).hom).hom
   let H := ((exteriorPowerBaseChangeComponent.{u, v, w} R S n M).hom ≫
-    (exteriorPowerFunctorAt.{w, max u v w} S n).map
+    (ModuleCat.exteriorPower.functor.{max u v w, w} S n).map
       ((ModuleCat.extendScalars φ).map f)).hom
   let C := (ModuleCat.extendScalars φ).obj Q
   let eInput : SR ⊗[R] Q ≃ₗ[S] C :=
@@ -267,13 +295,13 @@ def exteriorPowerBaseChangeNatIso (n : ℕ) :
     apply LinearMap.ext
     intro s
     apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
+    apply _root_.AlternatingMap.ext
     intro a
     let aQ : Q := exteriorPower.ιMulti R n a
-    let QN := (exteriorPowerFunctorAt.{u, max u v w} R n).obj N
+    let QN := (ModuleCat.exteriorPower.functor.{max u v w, u} R n).obj N
     let bQ : QN := exteriorPower.ιMulti R n (fun i => f.hom (a i))
     let u : C := (show S from s) ⊗ₜ[R, φ] aQ
-    let g₀ := (exteriorPowerFunctorAt.{u, max u v w} R n).map f
+    let g₀ := (ModuleCat.exteriorPower.functor.{max u v w, u} R n).map f
     let g₁ := (ModuleCat.extendScalars φ).map f
     let eM := exteriorPowerBaseChangeComponent.{u, v, w} R S n M
     let eN := exteriorPowerBaseChangeComponent.{u, v, w} R S n N
@@ -284,7 +312,7 @@ def exteriorPowerBaseChangeNatIso (n : ℕ) :
     have hF : ((ModuleCat.extendScalars φ).map g₀).hom u =
         (show S from s) ⊗ₜ[R, φ] bQ := by
       have ht := ModuleCat.ExtendScalars.map_tmul φ g₀ (show S from s) aQ
-      have hg : g₀.hom aQ = bQ := exteriorPowerFunctorAt_map_ιMulti R n f a
+      have hg : g₀.hom aQ = bQ := exteriorPower.map_apply_ιMulti f.hom a
       exact ht.trans (congrArg (fun z : QN => (show S from s) ⊗ₜ[R, φ] z) hg)
     have hN : eN.hom.hom ((show S from s) ⊗ₜ[R, φ] bQ) =
         (show S from s) • exteriorPower.ιMulti S n vN :=
@@ -299,12 +327,12 @@ def exteriorPowerBaseChangeNatIso (n : ℕ) :
         ((congrArg eN.hom.hom hF).trans hN)
     have hRight : H u = (show S from s) • exteriorPower.ιMulti S n vN := by
       have ht := ModuleCat.comp_apply eM.hom
-        ((exteriorPowerFunctorAt.{w, max u v w} S n).map g₁) u
-      have hs := ((exteriorPowerFunctorAt.{w, max u v w} S n).map g₁).hom.map_smul
+        ((ModuleCat.exteriorPower.functor.{max u v w, w} S n).map g₁) u
+      have hs := ((ModuleCat.exteriorPower.functor.{max u v w, w} S n).map g₁).hom.map_smul
         (show S from s) (exteriorPower.ιMulti S n vM)
-      have hw := exteriorPowerFunctorAt_map_ιMulti S n g₁ vM
+      have hw := exteriorPower.map_apply_ιMulti g₁.hom vM
       have hv : (fun i => g₁.hom (vM i)) = vN := funext hg₁
-      exact ht.trans ((congrArg ((exteriorPowerFunctorAt S n).map g₁).hom hM).trans
+      exact ht.trans ((congrArg ((ModuleCat.exteriorPower.functor S n).map g₁).hom hM).trans
         (hs.trans ((congrArg (fun z => (show S from s) • z) hw).trans
           (congrArg (fun v => (show S from s) • exteriorPower.ιMulti S n v) hv))))
     change L (eInput (s ⊗ₜ[R] aQ)) = H (eInput (s ⊗ₜ[R] aQ))
@@ -318,6 +346,10 @@ def exteriorPowerBaseChangeNatIso (n : ℕ) :
     LinearEquiv.apply_symm_apply] at hx
   exact hx
 
+/-- The natural exterior base-change map on a pure wedge tensor.
+
+At a module `M`, the forward natural comparison sends `s ⊗ (a₀ ∧ ⋯ ∧ a_(n-1))` to `s • ((1 ⊗
+a₀) ∧ ⋯ ∧ (1 ⊗ a_(n-1)))`. -/
 @[simp]
 theorem exteriorPowerBaseChangeNatIso_hom_tmul_ιMulti (n : ℕ)
     (M : ModuleCat.{max u v w} R) (s : S) (a : Fin n → M) :
@@ -330,6 +362,10 @@ theorem exteriorPowerBaseChangeNatIso_hom_tmul_ιMulti (n : ℕ)
     dsimp only [exteriorPowerBaseChangeNatIso, NatIso.ofComponents]
     exact exteriorPowerBaseChangeComponent_hom_tmul_ιMulti.{u, v, w} R S n M s a
 
+/-- The inverse natural exterior base-change map on a wedge word.
+
+At a module `M`, the inverse natural comparison sends the scaled wedge of `1 ⊗ a_i` to the
+tensor of the wedge of the `a_i`. -/
 @[simp]
 theorem exteriorPowerBaseChangeNatIso_inv_word (n : ℕ)
     (M : ModuleCat.{max u v w} R) (s : S) (a : Fin n → M) :

@@ -17,10 +17,9 @@ are NP-complete via parsimonious reductions", Information and Computation 207 (2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TantrixRotationPuzzleWanted
+public import CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeTwoColorsDefs
 
 @[expose] public section
 
@@ -48,61 +47,35 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of a 3-TRP instance: a Tantrix rotation puzzle instance whose tiles use only
-red, yellow and blue, i.e. tiles of `T₃`. -/
-def WellFormedThree (i : TantrixRotationPuzzleInstance) : Prop :=
-  WellFormed i ∧ ∀ t ∈ i, ∀ c ∈ t.2, c < 3
+/-- **The three-color Tantrix rotation puzzle (3-TRP) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColor_mem_NP :
+    threeColorDec ∈ Cslib.Complexity.NP
 
-/-- The color sequences of the tile set `T₂` (Baumeister and Rothe, Table 2), with red `0` and
-blue `2`. -/
-def tileSetTwo : List (List ℕ) :=
-  [[2, 2, 0, 0, 0, 0], [0, 0, 2, 2, 2, 2], [2, 0, 0, 2, 0, 0], [0, 2, 2, 0, 2, 2],
-    [0, 2, 0, 0, 0, 2], [2, 0, 2, 2, 2, 0], [2, 2, 2, 2, 2, 2], [0, 0, 0, 0, 0, 0]]
+/-- **SAT reduces to The three-color Tantrix rotation puzzle (3-TRP).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of a 2-TRP instance: no two tiles share a position, and every tile is a tile
-of `T₂`, given by one of its color sequences (a cyclic shift of a sequence of `tileSetTwo`). -/
-def WellFormedTwo (i : TantrixRotationPuzzleInstance) : Prop :=
-  (i.map Prod.fst).Nodup ∧ ∀ t ∈ i, ∃ s ∈ tileSetTwo, ∃ r < 6, t.2 = s.rotate r
+For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
+public theorem_wanted satDec_polyManyOneRed_threeColor :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorDec
 
-open Classical in
-/-- 3-TRP as a decision problem over bitstrings. -/
-noncomputable def threeColorDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TantrixRotationPuzzleInstance) x with
-  | some i => decide (WellFormedThree i ∧ TantrixRotationPuzzleFeasible i)
-  | none => false
+/-- **The two-color Tantrix rotation puzzle (2-TRP) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoColor_mem_NP :
+    twoColorDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- 2-TRP as a decision problem over bitstrings. -/
-noncomputable def twoColorDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TantrixRotationPuzzleInstance) x with
-  | some i => decide (WellFormedTwo i ∧ TantrixRotationPuzzleFeasible i)
-  | none => false
+/-- **SAT reduces to The two-color Tantrix rotation puzzle (2-TRP).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **The three-color Tantrix rotation puzzle (3-TRP) is NP-complete.** Source: Baumeister and
-Rothe (2009). -/
-public theorem_wanted threeColor_npComplete :
-    threeColorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorDec
-
-/-- **The two-color Tantrix rotation puzzle (2-TRP) is NP-complete.** Source: Baumeister and
-Rothe (2009). -/
-public theorem_wanted twoColor_npComplete :
-    twoColorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoColorDec
+For the underlying NP-hardness result: Baumeister and Rothe (2009). -/
+public theorem_wanted satDec_polyManyOneRed_twoColor :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoColorDec
 
 end MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeTwoColors

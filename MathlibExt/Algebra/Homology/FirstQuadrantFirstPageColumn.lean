@@ -59,7 +59,7 @@ theorem horizontalFirstPageMappingConeToDirectColumn_quasiIso (p : ℕ) :
 column. -/
 noncomputable def horizontalFirstPageRelativeHomologyDirectColumnIso
     (p q : ℕ) :
-    horizontalFirstPageRelativeHomology K p q ≅
+    LegacyCoproduct.horizontalFirstPageRelativeHomology K p q ≅
       (horizontalDirectColumnCochain K p).homology (-(p : ℤ) - q) := by
   let n : ℤ := -(p : ℤ) - q
   let M := CochainComplex.mappingCone (horizontalFirstPageFiltrationMap K p)
@@ -128,7 +128,7 @@ noncomputable def horizontalDirectColumnHomologyIso (p q : ℕ) :
 /-- Relative homology of consecutive horizontal filtration stages is the
 vertical homology of the new column. -/
 noncomputable def horizontalFirstPageRelativeHomologyVerticalIso (p q : ℕ) :
-    horizontalFirstPageRelativeHomology K p q ≅
+    LegacyCoproduct.horizontalFirstPageRelativeHomology K p q ≅
       (K.X p).homology q :=
   horizontalFirstPageRelativeHomologyDirectColumnIso K p q ≪≫
     horizontalDirectColumnHomologyIso K p q
@@ -138,7 +138,7 @@ vertical-column homology. -/
 noncomputable def horizontalFirstPageVerticalHomologyIso (p q : ℕ) :
     ((horizontalFirstQuadrantSpectralSequence K).page 1).X (p, q) ≅
       (K.X p).homology q :=
-  horizontalFirstPageXIso K p q ≪≫
+  LegacyCoproduct.horizontalFirstPageXIso K p q ≪≫
     horizontalFirstPageRelativeHomologyVerticalIso K p q
 
 end HomologicalComplex₂

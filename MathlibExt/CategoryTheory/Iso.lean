@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 /-
 Author: @toskua, Avocado
 
@@ -25,8 +24,9 @@ public import Mathlib.CategoryTheory.CommSq
 /-!
 # Naturality through endpoint isomorphisms
 
-Commutative squares paste horizontally to give naturality after conjugating morphisms by
-isomorphisms at their endpoints.
+The source, middle and target squares paste by the native `CommSq.horiz_comp`.
+This retains the existing public `Iso.conjugate_naturality` interface in a
+category-only provider, shared by derived-functor and sheaf-Ext consumers.
 -/
 
 @[expose] public section
@@ -52,12 +52,7 @@ end CategoryTheory.Iso
 
 namespace CategoryTheory
 
-/-!
-# Naturality through endpoint isomorphisms
-
-Commutative squares paste horizontally to give naturality after conjugating morphisms by
-isomorphisms at their endpoints.
--/
+/-! Category-only Iso projection adapters, also reexported by the duality splitters. -/
 
 /-- From an `HEq` of isomorphisms over equal endpoints, an `HEq` of their `hom`s. -/
 theorem heq_iso_hom {C : Type*} [Category C] {X Y X' Y' : C} (hX : X = X') (hY : Y = Y')

@@ -10,6 +10,15 @@ LICENSE file in the root directory of this source tree.
 module
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+
+/-!
+# Snake connecting morphisms under exact functors
+
+An exact functor between abelian categories maps a snake diagram and its original connecting
+morphism. The pullback in the snake construction is compared by Mathlib's canonical
+`pullbackComparison`, so the image connecting morphism has the same sign and factorization.
+-/
 @[expose] public section
 
 open CategoryTheory
@@ -19,7 +28,11 @@ namespace CategoryTheory.ShortComplex.SnakeInput
 
 variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
 
-/-- Map a snake input along an exact functor. -/
+/-- Let C,D be abelian categories and F : C → D preserve zero morphisms, finite limits and finite
+colimits. Let S consist of four short-complex rows L₀ → L₁ → L₂ → L₃, with L₀ the kernel and L₃
+the cokernel of L₁ → L₂. Assume L₁,L₂ are exact, L₁'s second arrow is epi and L₂'s first arrow
+is mono. Applying F to every object and map gives the corresponding snake-lemma input in D,
+preserving the kernel and cokernel rows, row exactness, and the required epi and mono arrows. -/
 noncomputable def mapExactFunctor (S : SnakeInput C) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
     [PreservesFiniteColimits F] : SnakeInput D where
@@ -74,56 +87,31 @@ noncomputable def mapExactFunctor (S : SnakeInput C) (F : C ⥤ D)
     infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
-private noncomputable def mapExactFunctorκ (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] : F.obj S.P ⟶ (S.mapExactFunctor F).P :=
-  pullback.lift (F.map (pullback.fst _ _)) (F.map (pullback.snd _ _)) (by
-    have hcond : pullback.fst S.L₁.g S.v₀₁.τ₃ ≫ S.L₁.g =
-        pullback.snd S.L₁.g S.v₀₁.τ₃ ≫ S.v₀₁.τ₃ :=
-      pullback.condition
-    have hmap : F.map (pullback.fst S.L₁.g S.v₀₁.τ₃) ≫ F.map S.L₁.g =
-        F.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ F.map S.v₀₁.τ₃ := by
-      rw [← F.map_comp, ← F.map_comp, hcond]
-    exact hmap)
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem mapExactFunctorκ_fst (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] :
-    mapExactFunctorκ S F ≫ pullback.fst _ _ = F.map (pullback.fst _ _) :=
-  pullback.lift_fst _ _ _
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem mapExactFunctorκ_snd (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] :
-    mapExactFunctorκ S F ≫ pullback.snd _ _ = F.map (pullback.snd _ _) :=
-  pullback.lift_snd _ _ _
-
-set_option backward.isDefEq.respectTransparency false in
 private theorem mapExactFunctorκ_φ₂ (S : SnakeInput C) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
     [PreservesFiniteColimits F] :
-    mapExactFunctorκ S F ≫ (S.mapExactFunctor F).φ₂ = F.map S.φ₂ := by
-  have hfst := mapExactFunctorκ_fst S F
-  have hv : (S.mapExactFunctor F).v₁₂.τ₂ = F.map S.v₁₂.τ₂ := rfl
-  unfold φ₂
-  rw [← Category.assoc, hfst, hv, ← F.map_comp]
+    pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₂ = F.map S.φ₂ := by
+  have hfst := pullbackComparison_comp_fst F S.L₁.g S.v₀₁.τ₃
+  change pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
+      (pullback.fst (F.map S.L₁.g) (F.map S.v₀₁.τ₃) ≫ F.map S.v₁₂.τ₂) =
+    F.map (pullback.fst S.L₁.g S.v₀₁.τ₃ ≫ S.v₁₂.τ₂)
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (fun f => f ≫ F.map S.v₁₂.τ₂) hfst).trans (F.map_comp _ _).symm)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem mapExactFunctorκ_φ₁ (S : SnakeInput C) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
     [PreservesFiniteColimits F] :
-    mapExactFunctorκ S F ≫ (S.mapExactFunctor F).φ₁ = F.map S.φ₁ := by
+    pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₁ = F.map S.φ₁ := by
   have := S.mono_L₂_f
   rw [← cancel_mono (F.map S.L₂.f)]
   have hLf : (S.mapExactFunctor F).L₂.f = F.map S.L₂.f := rfl
   have hφ₂ := mapExactFunctorκ_φ₂ S F
-  calc (mapExactFunctorκ S F ≫ (S.mapExactFunctor F).φ₁) ≫ F.map S.L₂.f
-      = mapExactFunctorκ S F ≫ ((S.mapExactFunctor F).φ₁ ≫
+  calc (pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₁) ≫ F.map S.L₂.f
+      = pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ ((S.mapExactFunctor F).φ₁ ≫
         (S.mapExactFunctor F).L₂.f) := by
         rw [Category.assoc, ← hLf]
-    _ = mapExactFunctorκ S F ≫ (S.mapExactFunctor F).φ₂ := by
+    _ = pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₂ := by
         rw [φ₁_L₂_f]
     _ = F.map S.φ₂ := hφ₂
     _ = F.map (S.φ₁ ≫ S.L₂.f) := by
@@ -132,27 +120,35 @@ private theorem mapExactFunctorκ_φ₁ (S : SnakeInput C) (F : C ⥤ D)
         rw [F.map_comp]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The snake connecting morphism commutes with an exact functor. -/
+/-- Let C,D be abelian categories and F : C → D preserve zero morphisms, finite limits and finite
+colimits. Let S consist of four short-complex rows L₀ → L₁ → L₂ → L₃, with L₀ the kernel and L₃
+the cokernel of L₁ → L₂. Assume L₁,L₂ are exact, L₁'s second arrow is epi and L₂'s first arrow
+is mono. If δ_S : (L₀)₃ → (L₃)₁ is the snake connecting morphism, then the connecting morphism
+of the image diagram is F(δ_S) : F((L₀)₃) → F((L₃)₁), with the same sign convention. -/
 theorem mapExactFunctor_δ (S : SnakeInput C) (F : C ⥤ D)
     [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
     [PreservesFiniteColimits F] :
     (S.mapExactFunctor F).δ = F.map S.δ := by
   have := S.epi_L₁_g
   rw [← cancel_epi (F.map (pullback.snd S.L₁.g S.v₀₁.τ₃))]
-  have hsnd := mapExactFunctorκ_snd S F
+  have hsnd := pullbackComparison_comp_snd F S.L₁.g S.v₀₁.τ₃
   have hφ₁ := mapExactFunctorκ_φ₁ S F
   have hv : (S.mapExactFunctor F).v₂₃.τ₁ = F.map S.v₂₃.τ₁ := rfl
   calc F.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ (S.mapExactFunctor F).δ
-      = (mapExactFunctorκ S F ≫ pullback.snd _ _) ≫
+      = (pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ pullback.snd _ _) ≫
         (S.mapExactFunctor F).δ := by
         rw [hsnd]
-    _ = mapExactFunctorκ S F ≫
+    _ = pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
         (pullback.snd _ _ ≫ (S.mapExactFunctor F).δ) := by
         rw [Category.assoc]
-    _ = mapExactFunctorκ S F ≫
+    _ = pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
         ((S.mapExactFunctor F).φ₁ ≫ (S.mapExactFunctor F).v₂₃.τ₁) := by
-        rw [snd_δ]
-    _ = (mapExactFunctorκ S F ≫ (S.mapExactFunctor F).φ₁) ≫
+        change pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
+            (pullback.snd (S.mapExactFunctor F).L₁.g (S.mapExactFunctor F).v₀₁.τ₃ ≫
+              (S.mapExactFunctor F).δ) = _
+        exact congrArg (fun f => pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ f)
+          (S.mapExactFunctor F).snd_δ
+    _ = (pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₁) ≫
         (S.mapExactFunctor F).v₂₃.τ₁ := by
         rw [← Category.assoc]
     _ = F.map S.φ₁ ≫ F.map S.v₂₃.τ₁ := by

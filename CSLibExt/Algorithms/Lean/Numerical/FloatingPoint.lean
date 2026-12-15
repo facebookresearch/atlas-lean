@@ -26,7 +26,8 @@ significand is `m 2^e` with `|m| < 2^p` (`IsFloat p`); a bounded format also lim
 of the last place to `[qmin, qmax]` (`IsFloatIn p qmin qmax`: zero, the subnormal and the normal
 numbers). `fl p x` rounds a number of a linearly ordered field with a floor (`ℝ`, or `ℚ` for
 execution) to nearest, ties to even: scale `x` so that its last place is the units digit (`ulpExp`),
-round to the nearest integer with ties to the even one (`rne`), and scale back.
+round to the nearest integer with ties to the even one (`rne`), and scale back. `flIn p q x` rounds
+in the same way in a format with gradual underflow, whose last place has exponent at least `q`.
 
 ## Main results
 
@@ -41,6 +42,9 @@ round to the nearest integer with ties to the even one (`rne`), and scale back.
   the smallest normal number `2^(qmin + p - 1)` to the largest finite number `(2^p - 1) 2^qmax`,
   `fl x` lies in the format and is a nearest number of it, so rounding in the format is `fl`, with
   relative error at most `u`.
+* `exists_fl_eq_mul_one_add`, `exists_fl_eq_mul_one_add_of_normal`: **the
+  standard model** `fl x = x (1 + δ)` with `|δ| ≤ u`; in the normal range the
+  rounded value also lies in the bounded format.
 * `isFloat_sub`, `isFloatIn_sub`, `fl_sub_eq_sub`: **Sterbenz's lemma**: if `y / 2 ≤ x ≤ 2 y`,
   then `x - y` is a floating-point number (of the same bounded format, subnormals included), so
   floating-point subtraction of `x` and `y` is exact.
@@ -206,6 +210,20 @@ $\mathrm{fl}_p(x) = \operatorname{rne}(x / 2^e) \cdot 2^e$: scale $x$ so that it
 units digit, round to the nearest integer with ties to even, and scale back. -/
 def fl (x : K) : K := rne (x / 2 ^ ulpExp p x) * 2 ^ ulpExp p x
 
+/-- **Round to nearest, ties to even, with gradual underflow.** For a natural number $p$, an
+integer $q$ and an element $x$ of a linearly ordered field with a floor function, set
+$\mathrm{fl}_{p,q}(0) = 0$. For $x \ne 0$, let
+$e = \max(\lfloor \log_2 |x| \rfloor - (p - 1), q)$: the exponent of the last place of $x$ at
+precision $p$, but at least $q$. Let $\mathrm{fl}_{p,q}(x) = \operatorname{rne}(x / 2^e) \cdot 2^e$,
+where $\operatorname{rne}$ rounds to the nearest integer with ties to the even one. For $p \ge 1$,
+this is the rounding of $x$ to nearest, ties to even, in the binary format with $p$-bit
+significands and least exponent $q$.
+
+That format has gradual underflow: below $2^{q + p - 1}$ its numbers are the subnormal multiples
+of $2^q$. Its exponent is unbounded above, so nothing overflows. For $p = 0$ the format holds only
+$0$, and $\mathrm{fl}_{0,q}(x)$ need not be $0$. -/
+def flIn (q : ℤ) (x : K) : K := rne (x / 2 ^ max (ulpExp p x) q) * 2 ^ max (ulpExp p x) q
+
 variable {p}
 
 theorem two_zpow_pos (e : ℤ) : (0 : K) < 2 ^ e := zpow_pos two_pos e
@@ -279,6 +297,26 @@ theorem abs_fl_sub_le (x : K) : |fl p x - x| ≤ 2 ^ (-(p : ℤ)) * |x| := by
         congr 1
         ring
     _ ≤ 2 ^ (-(p : ℤ)) * |x| := mul_le_mul_of_nonneg_left hL₁ (two_zpow_pos _).le
+
+/-- **The standard model for rounding.** Let $K$ be a linearly ordered field
+with a floor function and let $p$ be a natural number. For every $x \in K$,
+$\mathrm{fl}(x)$ can be written as $\mathrm{fl}(x) = x(1 + \delta)$ with
+$|\delta| \le 2^{-p}$. For $p \ge 1$, this is the standard model for rounding
+$x$ to nearest, ties to even, with $p$-bit significands.
+
+The exponent is unbounded, so this holds for every $x$, with no underflow or
+overflow. -/
+theorem exists_fl_eq_mul_one_add (x : K) :
+    ∃ δ : K, |δ| ≤ 2 ^ (-(p : ℤ)) ∧ fl p x = x * (1 + δ) := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · exact ⟨0, by simp, by simp [fl_zero]⟩
+  · refine ⟨(fl p x - x) / x, ?_, ?_⟩
+    · have h := abs_fl_sub_le (p := p) x
+      have hxabs : (0 : K) < |x| := abs_pos.mpr hx
+      rw [abs_div]
+      exact (div_le_iff₀ hxabs).mpr (by simpa [mul_comm] using h)
+    · field_simp
+      ring
 
 /-- **Round to nearest for floating-point numbers.** Let $K$ be a linearly ordered field with a
 floor function and let $p \ge 1$. For every $x \in K$ and every binary floating-point number
@@ -479,6 +517,19 @@ $p$-bit significands satisfies $|\mathrm{fl}(x) - x| \le |f - x|$. -/
 theorem abs_fl_sub_le_of_isFloatIn (hp : 1 ≤ p) (x : K) {qmin qmax : ℤ} {f : K}
     (hf : IsFloatIn p qmin qmax f) : |fl p x - x| ≤ |f - x| :=
   abs_fl_sub_le_of_isFloat hp x hf.isFloat
+
+/-- **The standard model in the normal range.** Let $K$ be a linearly ordered
+field with a floor function, let $p \ge 1$, and let $x \in K$ satisfy
+$2^{q_{\min}+p-1} \le |x| \le (2^p - 1)2^{q_{\max}}$ in the bounded format with
+last-place exponents in $[q_{\min}, q_{\max}]$. Then $\mathrm{fl}(x)$ lies
+in that format and can be written as $\mathrm{fl}(x) = x(1 + \delta)$ with
+$|\delta| \le 2^{-p}$. -/
+theorem exists_fl_eq_mul_one_add_of_normal (hp : 1 ≤ p) {qmin qmax : ℤ} {x : K}
+    (hlo : (2 : K) ^ (qmin + ((p : ℤ) - 1)) ≤ |x|)
+    (hhi : |x| ≤ (2 ^ p - 1) * 2 ^ qmax) :
+    IsFloatIn p qmin qmax (fl p x) ∧
+      ∃ δ : K, |δ| ≤ 2 ^ (-(p : ℤ)) ∧ fl p x = x * (1 + δ) :=
+  ⟨isFloatIn_fl hp hlo hhi, exists_fl_eq_mul_one_add x⟩
 
 /-! ## Sterbenz's lemma -/
 

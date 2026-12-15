@@ -16,7 +16,7 @@ of_forall_eval_mul_eq.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -70,7 +70,7 @@ private theorem poly_eq_of_forall_ne_zero (p q : K[X]) (h : ∀ s : K, s ≠ 0 �
     apply Polynomial.eq_zero_of_infinite_isRoot
     apply hinf.mono
     intro s hs
-    simp only [Set.mem_setOf_eq, IsRoot.def, eval_sub, h s hs, sub_self]
+    simp only [Set.mem_ofPred_eq, IsRoot.def, eval_sub, h s hs, sub_self]
   exact sub_eq_zero.mp h0
 
 private theorem eq_X_pow_of_mul : ∀ (N : ℕ) (p : K[X]), p.natDegree ≤ N →
@@ -88,8 +88,7 @@ private theorem eq_X_pow_of_mul : ∀ (N : ℕ) (p : K[X]), p.natDegree ≤ N �
   | succ N ih =>
       intro p hN hmul h1
       by_cases h0 : p.eval 0 = 0
-      ·
-        obtain ⟨p₁, rfl⟩ : X ∣ p := Polynomial.X_dvd_iff.mpr (by rwa
+      · obtain ⟨p₁, rfl⟩ : X ∣ p := Polynomial.X_dvd_iff.mpr (by rwa
             [Polynomial.coeff_zero_eq_eval_zero])
         have hp₁ : p₁ ≠ 0 := by
           rintro rfl
@@ -98,7 +97,6 @@ private theorem eq_X_pow_of_mul : ∀ (N : ℕ) (p : K[X]), p.natDegree ≤ N �
           have := Polynomial.natDegree_X_mul hp₁
           omega
         have h1' : p₁.eval 1 = 1 := by simpa using h1
-
         have hmul₀ : ∀ s s' : K, s ≠ 0 → s' ≠ 0 → p₁.eval (s * s') = p₁.eval s * p₁.eval s' := by
           intro s s' hs hs'
           have := hmul s s' hs'
@@ -106,7 +104,6 @@ private theorem eq_X_pow_of_mul : ∀ (N : ℕ) (p : K[X]), p.natDegree ≤ N �
           have hss : s * s' ≠ 0 := mul_ne_zero hs hs'
           apply mul_left_cancel₀ hss
           linear_combination this
-
         have hmul' : ∀ s s' : K, s' ≠ 0 → p₁.eval (s * s') = p₁.eval s * p₁.eval s' := by
           intro s s' hs'
           have hid : p₁.comp (X * C s') = p₁ * C (p₁.eval s') := by
@@ -118,15 +115,13 @@ private theorem eq_X_pow_of_mul : ∀ (N : ℕ) (p : K[X]), p.natDegree ≤ N �
           simpa only [eval_comp, eval_mul, eval_X, eval_C] using this
         obtain ⟨α, hα⟩ := ih p₁ hdeg hmul' h1'
         exact ⟨α + 1, by rw [hα, pow_succ, mul_comm]⟩
-      ·
-        refine ⟨0, ?_⟩
+      · refine ⟨0, ?_⟩
         rw [pow_zero]
         apply poly_eq_of_forall_ne_zero
         intro s hs
         have := hmul 0 s hs
         rw [zero_mul] at this
         rw [eval_one]
-
         have h2 : p.eval 0 * (p.eval s - 1) = 0 := by linear_combination -this
         rcases mul_eq_zero.mp h2 with h3 | h3
         · exact absurd h3 h0
@@ -203,7 +198,6 @@ private theorem aeval_mulV_eq {S : Type*} [CommRing S] [Algebra ℚ S] (D c : �
     MvPolynomial.aeval (mulV (algebraMap ℚ S D) (algebraMap ℚ S c) v w) P =
       MvPolynomial.aeval v P * MvPolynomial.aeval w P := by
   classical
-
   set Q : MvPolynomial (Fin 4 ⊕ Fin 4) ℚ :=
     MvPolynomial.bind₁ (mulPoly D c) P -
       MvPolynomial.rename Sum.inl P * MvPolynomial.rename Sum.inr P with hQ
@@ -401,34 +395,24 @@ private theorem two_of_rat (x : ℝ) (hx : Irrational x) (X : ℚ) (hx2 : x ^ 2 
     A = 2 := by
   obtain ⟨a, rfl⟩ := hA
   have hX0 : (0 : ℝ) ≤ X := by rw [← hx2]; positivity
-  have h4 : (4 + 4 * (X : ℝ)) ≠ 0 := by positivity
+  have h4 : 4 + 4 * X ≠ 0 := by exact_mod_cast (by positivity : (4 + 4 * (X : ℝ)) ≠ 0)
   have ha : a ≤ 2 := by omega
   interval_cases a
-  ·
-    exfalso
+  · exfalso
     have hB4 : B = 4 := by omega
     subst hB4
     simp only [add_zero, pow_zero, one_mul] at hm
-    have hlin : x * (4 + 4 * X) = 1 + 6 * X + X ^ 2 - m := by
-      linear_combination (-1 : ℝ) * hm + (6 - 4 * x + x ^ 2 + X) * hx2
-    apply hx
-    refine ⟨(1 + 6 * X + X ^ 2 - m) / (4 + 4 * X), ?_⟩
+    refine hx.mul_ratCast h4 ⟨1 + 6 * X + X ^ 2 - m, ?_⟩
     push_cast
-    field_simp
-    linarith
+    linear_combination hm - (6 - 4 * x + x ^ 2 + X) * hx2
   · rfl
-  ·
-    exfalso
+  · exfalso
     have hB0 : B = 0 := by omega
     subst hB0
     simp only [pow_zero, mul_one] at hm
-    have hlin : x * (4 + 4 * X) = m - 1 - 6 * X - X ^ 2 := by
-      linear_combination hm - (6 + 4 * x + x ^ 2 + X) * hx2
-    apply hx
-    refine ⟨(m - 1 - 6 * X - X ^ 2) / (4 + 4 * X), ?_⟩
+    refine hx.mul_ratCast h4 ⟨m - 1 - 6 * X - X ^ 2, ?_⟩
     push_cast
-    field_simp
-    linarith
+    linear_combination -hm + (6 + 4 * x + x ^ 2 + X) * hx2
 
 private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     (F : (Fin 4 → ℤ) → ℕ) (P : MvPolynomial (Fin 4) ℚ) (hP : P.IsHomogeneous 4)
@@ -439,7 +423,6 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     IsSquare D ∨ IsSquare c := by
   by_contra hnot
   obtain ⟨hDs, hcs⟩ := not_or.mp hnot
-
   set d : ℝ := Real.sqrt D with hd_def
   set e : ℝ := Real.sqrt c with he_def
   have hd : 0 < d := Real.sqrt_pos.mpr (by exact_mod_cast hD)
@@ -450,7 +433,6 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
       exact_mod_cast hc.le)
   have hdirr : Irrational d := (irrational_sqrt_intCast_iff_of_nonneg hD.le).mpr hDs
   have heirr : Irrational e := (irrational_sqrt_intCast_iff_of_nonneg hc.le).mpr hcs
-
   set f : (Fin 4 → ℝ) → ℝ := fun v => MvPolynomial.aeval v P with hf_def
   have hfmul : ∀ v w, f (mulV (d ^ 2) (e ^ 2) v w) = f v * f w := by
     intro v w
@@ -486,7 +468,6 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
       RingHom.id_apply]
     ring
   obtain ⟨α, hα⟩ := exists_eq_prod_pow g hgmul hgone hgpoly
-
   have hfchi : ∀ v, f v = ∏ i, (chi d e v i) ^ α i := by
     intro v
     have := hα (chi d e v)
@@ -496,12 +477,10 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     intro z
     rw [← aeval_intCast F P hF z]
     exact hfchi _
-
   have hsum : α 0 + α 1 + α 2 + α 3 = 4 := by
     have h1 : f ((2 : ℝ) • ![1, 0, 0, 0]) = 2 ^ 4 * f ![1, 0, 0, 0] := aeval_smul_real P hP 2 _
     rw [hfone, mul_one, hfchi, prod_chi_2000] at h1
     exact Nat.pow_right_injective le_rfl (by exact_mod_cast h1)
-
   have heven : ∀ i, Even (α i) := by
     have hlt : |d - e| < d + e := by
       rw [abs_sub_lt_iff]; constructor <;> linarith
@@ -527,35 +506,30 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i)] at hval
     have : ((F z : ℕ) : ℝ) < 0 := by rw [hval]; exact mul_neg_of_pos_of_neg hpos hneg
     linarith [(Nat.cast_nonneg (F z) : (0 : ℝ) ≤ F z)]
-
+  have hFvec : ∀ a₀ a₁ a₂ a₃ : ℤ,
+      (F ![a₀, a₁, a₂, a₃] : ℝ) = ∏ i, chi d e ![(a₀ : ℝ), a₁, a₂, a₃] i ^ α i := by
+    intro a₀ a₁ a₂ a₃
+    rw [hFint, cast_vec]
   have hA : α 0 + α 1 = 2 := by
     apply two_of_rat d hdirr D hd2 (α 0 + α 1) (α 2 + α 3) ((heven 0).add (heven 1)) ((heven 2).add
         (heven 3))
       (by omega) (F ![1, 1, 0, 0])
-    have := hFint ![1, 1, 0, 0]
-    rw [cast_vec] at this
-    push_cast at this
-    rw [prod_chi_1100] at this
-    rw [← this]
-    norm_cast
+    rw [Rat.cast_natCast, hFvec]
+    push_cast
+    rw [prod_chi_1100]
   have hB : α 0 + α 2 = 2 := by
     apply two_of_rat e heirr c he2 (α 0 + α 2) (α 1 + α 3) ((heven 0).add (heven 2)) ((heven 1).add
         (heven 3))
       (by omega) (F ![1, 0, 1, 0])
-    have := hFint ![1, 0, 1, 0]
-    rw [cast_vec] at this
-    push_cast at this
-    rw [prod_chi_1010] at this
-    rw [← this]
-    norm_cast
+    rw [Rat.cast_natCast, hFvec]
+    push_cast
+    rw [prod_chi_1010]
   obtain ⟨k0, hk0⟩ := heven 0
   obtain ⟨k1, hk1⟩ := heven 1
   obtain ⟨k2, hk2⟩ := heven 2
   obtain ⟨k3, hk3⟩ := heven 3
-
   by_cases hDc : IsSquare (D * c)
-  ·
-    obtain ⟨r, hr⟩ := hDc
+  · obtain ⟨r, hr⟩ := hDc
     set r₀ : ℤ := |r| with hr₀
     have hr₀sq : r₀ ^ 2 = D * c := by rw [hr, hr₀, sq_abs, sq]
     have hr₀pos : 0 < r₀ := by
@@ -571,12 +545,12 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
       nlinarith [h1, h2, h3, sq_nonneg (d * e - r₀), sq_nonneg (d * e + r₀)]
     have hz1 := hzd r₀ hr₀sq
     have hz2 := hzd (-r₀) (by rw [neg_sq]; exact hr₀sq)
-    have hv1 := hFint ![r₀, 0, 0, 1]
-    rw [hz1, cast_vec] at hv1
+    have hv1 := hFvec r₀ 0 0 1
+    rw [hz1] at hv1
     push_cast at hv1
     rw [prod_chi_r001, hde, sub_self] at hv1
-    have hv2 := hFint ![-r₀, 0, 0, 1]
-    rw [hz2, cast_vec] at hv2
+    have hv2 := hFvec (-r₀) 0 0 1
+    rw [hz2] at hv2
     push_cast at hv2
     rw [prod_chi_r001, hde, neg_add_cancel] at hv2
     have hr2 : (r₀ : ℝ) + r₀ ≠ 0 := by positivity
@@ -589,8 +563,7 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
       rw [h0, pow_zero, one_mul, show (-(r₀ : ℝ) - r₀) = -(r₀ + r₀) by ring] at hv2
       exact pow_ne_zero _ (neg_ne_zero.mpr hr2) hv2.symm
     omega
-  ·
-    have hde2 : (d * e) ^ 2 = (((D * c : ℤ) : ℚ) : ℝ) := by
+  · have hde2 : (d * e) ^ 2 = (((D * c : ℤ) : ℚ) : ℝ) := by
       rw [mul_pow, hd2, he2]; push_cast; ring
     have hdeirr : Irrational (d * e) := by
       have : d * e = Real.sqrt ((D * c : ℤ) : ℝ) := by
@@ -600,12 +573,9 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     have hC : α 0 + α 3 = 2 := by
       apply two_of_rat (d * e) hdeirr _ hde2 (α 0 + α 3) (α 1 + α 2) ((heven 0).add (heven 3))
         ((heven 1).add (heven 2)) (by omega) (F ![1, 0, 0, 1])
-      have := hFint ![1, 0, 0, 1]
-      rw [cast_vec] at this
-      push_cast at this
-      rw [prod_chi_r001] at this
-      rw [← this]
-      norm_cast
+      rw [Rat.cast_natCast, hFvec]
+      push_cast
+      rw [prod_chi_r001]
     omega
 
 end P2mKcQuarticNorm

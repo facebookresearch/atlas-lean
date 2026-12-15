@@ -9,50 +9,39 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Homology.Embedding.Basic
+public import MathlibExt.Algebra.Homology.InitialSegmentShape
 public import MathlibExt.Algebra.Homology.Embedding.StupidTruncNested
 
 /-!
-# Finite initial intervals of nonnegative complex shapes
+# Finite initial cochain intervals
 
-The finite chain indices use the natural-number successor relation. The
-chain embedding has image closed under outgoing differentials, and the
-opposite cochain embedding has image closed under incoming differentials.
-There is no differential from the last index to the first.
+The cochain shape on `Fin (q+1)` and its inclusion into the natural cochain shape
+are obtained by reversing the canonical chain initial segment. This file supplies
+relation-reflection and incoming-closure instances for that dual embedding.
 -/
 
 @[expose] public section
 
 namespace ComplexShape.NatInitialInterval
 
-/-- The original downward natural successor relation on the finite interval. -/
-def downShape (q : ℕ) : ComplexShape (Fin (q + 1)) where
-  Rel i j := j.val + 1 = i.val
-  next_eq := by intro i j k hj hk; apply Fin.ext; omega
-  prev_eq := by intro i j k hi hj; apply Fin.ext; omega
+/-- The finite chain shape is the canonical noncyclic initial segment. -/
+abbrev downShape (q : ℕ) := ComplexShape.downNatInitialSegment q
 
-/-- The finite chain interval is embedded by its original natural value. -/
-def downEmbedding (q : ℕ) : (downShape q).Embedding (ComplexShape.down ℕ) where
-  f := Fin.val
-  injective_f := Fin.val_injective
-  rel h := h
+/-- The finite chain embedding is the canonical initial-segment embedding. -/
+abbrev downEmbedding (q : ℕ) := ComplexShape.embeddingDownNatInitialSegment q
 
-instance downEmbedding_isRelIff (q : ℕ) : (downEmbedding q).IsRelIff where
-  rel' _ _ h := h
+/-- Relation reflection for the canonical finite chain embedding. -/
+theorem downEmbedding_isRelIff (q : ℕ) : (downEmbedding q).IsRelIff := inferInstance
 
-/-- Original chain differentials cannot leave a finite initial interval. -/
-instance downEmbedding_isTruncGE (q : ℕ) : (downEmbedding q).IsTruncGE where
-  toIsRelIff := inferInstance
-  mem_next {i j} h := by
-    change j + 1 = i.val at h
-    exact ⟨⟨j, by omega⟩, rfl⟩
+/-- The image of the canonical finite chain embedding is outgoing-closed. -/
+theorem downEmbedding_isTruncGE (q : ℕ) : (downEmbedding q).IsTruncGE := inferInstance
 
-/-- The finite cochain shape, with the original finite indices and reversed relation. -/
-abbrev upShape (q : ℕ) := (downShape q).symm
+/-- The ordinary cochain successor shape on the finite interval `{0,…,q}`. -/
+abbrev upShape (q : ℕ) := (ComplexShape.downNatInitialSegment q).symm
 
-/-- The cochain interval has the same original indices and the reversed relation. -/
+/-- Include the finite cochain interval into the natural cochain shape by `Fin.val`. -/
 abbrev upEmbedding (q : ℕ) : (upShape q).Embedding (ComplexShape.up ℕ) :=
-  (downEmbedding q).op
+  (ComplexShape.embeddingDownNatInitialSegment q).op
 
 instance upEmbedding_isRelIff (q : ℕ) : (upEmbedding q).IsRelIff where
   rel' _ _ h := h

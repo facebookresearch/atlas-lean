@@ -1222,7 +1222,9 @@ theorem heapOrdered_iff_daryHeapOrdered_two {α : Type u} [LE α] (a : Array α)
   ⟨fun h => ⟨le_rfl, fun i hi hpos => h i hi hpos⟩,
     fun h i hi hpos => h.parent_le i hi hpos⟩
 
-/-- Binary sift-up is `d`-ary sift-up at arity two, on every array and start index. -/
+/-- **Sift Up eq dary Sift Up two.**
+For keys in a linearly ordered type, binary sift-up equals $d$-ary sift-up at arity two on every
+array and every start index, without a heap-validity or in-bounds hypothesis. -/
 theorem siftUp_eq_darySiftUp_two {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
     siftUp a i = darySiftUp a i 2 le_rfl := by
   induction i using Nat.strong_induction_on generalizing a with
@@ -1239,8 +1241,10 @@ theorem siftUp_eq_darySiftUp_two {α : Type u} [LinearOrder α] (a : Array α) (
       · rfl
     · rfl
 
-/-- The binary smaller-child selector is the `d`-ary smallest-child selector at arity two;
-both prefer the earlier child on ties. -/
+/-- **Smaller Child eq dary Smallest Child two.**
+For keys in a linearly ordered type, the binary smaller-child selector equals the $d$-ary
+smallest-child selector at arity two on every array and index, without a heap-validity or in-bounds
+hypothesis. -/
 theorem smallerChild_eq_darySmallestChild_two {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
     smallerChild a i = darySmallestChild a 2 i := by
   unfold darySmallestChild
@@ -1248,9 +1252,11 @@ theorem smallerChild_eq_darySmallestChild_two {α : Type u} [LinearOrder α] (a 
   simp only [smallerChild, daryChild, heapLeft, heapRight]
   by_cases hl : 2 * i + 1 < a.size <;> by_cases hr : 2 * i + 2 < a.size <;>
     simp [hl, hr, show 2 * i + 1 + 1 = 2 * i + 2 by omega]
-  all_goals rfl
+  rfl
 
-/-- Binary sift-down is `d`-ary sift-down at arity two, on every array and start index. -/
+/-- **Sift Down eq dary Sift Down two.**
+For keys in a linearly ordered type, binary sift-down equals $d$-ary sift-down at arity two on every
+array and every start index, without a heap-validity or in-bounds hypothesis. -/
 theorem siftDown_eq_darySiftDown_two {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
     siftDown a i = darySiftDown a i 2 le_rfl := by
   induction hn : a.size - i using Nat.strong_induction_on generalizing a i with
@@ -1309,8 +1315,11 @@ theorem MinHeap.toDary_push {α : Type u} [LinearOrder α] (h : MinHeap α) (x :
     (h.push x).toDary = h.toDary.push x := by
   simp only [MinHeap.toDary, MinHeap.push, DaryMinHeap.push, siftUp_eq_darySiftUp_two]
 
-/-- Binary extraction agrees with arity-two extraction: the same minimum and the arity-two view
-of the same remaining heap. -/
+/-- **To Dary extract Min.**
+For a binary min-heap over a linearly ordered type, extracting the minimum agrees with extracting it
+from the arity-two view of the heap: both return nothing when the heap is empty, and otherwise both
+return the same key, with the remaining arity-two heap equal to the arity-two view of the remaining
+binary heap. -/
 theorem MinHeap.toDary_extractMin {α : Type u} [LinearOrder α] (h : MinHeap α) :
     h.extractMin.map (fun p => (p.1, p.2.toDary)) = h.toDary.extractMin := by
   unfold MinHeap.extractMin DaryMinHeap.extractMin

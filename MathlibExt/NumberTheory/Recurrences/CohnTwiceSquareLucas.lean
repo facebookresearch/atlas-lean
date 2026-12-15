@@ -282,36 +282,40 @@ private theorem jacobi_contra (b c : ℕ) (x : ℤ) (hodd : Odd b) (hmod : b % 4
   rw [hJeq, hRHS] at hLHS
   omega
 
+/-- If `m ≠ 0` and `2 ^ (t + 1) ∣ m`, then `m = 2 * 2 ^ g * j` with `t ≤ g` and `j` odd. -/
+private theorem exists_two_mul_pow_mul_odd (m t : ℕ) (hm : m ≠ 0) (hd : 2 ^ (t + 1) ∣ m) :
+    ∃ g j, t ≤ g ∧ Odd j ∧ m = 2 * 2 ^ g * j := by
+  obtain ⟨e, j, hjodd, hmj⟩ := Nat.exists_eq_two_pow_mul_odd hm
+  have he : t + 1 ≤ e := valuation_ge m e j (t + 1) hjodd hmj hd
+  obtain ⟨g, rfl⟩ : ∃ g, e = g + 1 := ⟨e - 1, by omega⟩
+  refine ⟨g, j, by omega, hjodd, ?_⟩
+  rw [hmj, pow_succ']
+
+/-- For `g ≥ 1`, `c` coprime to `L_{2^g}` and any integer `x`, `L_{2^g} ∤ 2 * (x ^ 2 + c ^ 2)`. -/
+private theorem pow2_lucas_contra (g c : ℕ) (hg : 1 ≤ g) (hc : Nat.Coprime c (lucasNumber (2 ^ g)))
+    (x : ℤ) (hdvd : lz (2 ^ g) ∣ 2 * (x ^ 2 + (c : ℤ) ^ 2)) : False :=
+  jacobi_contra (lucasNumber (2 ^ g)) c x (pow2_odd_mod4 g hg).1 (pow2_odd_mod4 g hg).2
+    (by rw [Int.gcd_natCast_natCast]; exact hc) hdvd
+
 -- Step 5: case n ≡ 0 mod 12
 private theorem case_zero (n x : ℕ) (hn : 0 < n) (h : lucasNumber n = 2 * x ^ 2)
     (h0 : n % 12 = 0) : False := by
   have hZ : lz n = 2 * (x : ℤ) ^ 2 := by
     change ((lucasNumber n : ℕ) : ℤ) = _
     exact_mod_cast h
-  obtain ⟨e, j, hjodd, hnj⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : n ≠ 0)
-  have h4 : 4 ∣ n := by omega
-  have hd4 : 2 ^ 2 ∣ n := h4
-  have he2 : 2 ≤ e := valuation_ge n e j 2 hjodd hnj hd4
-  obtain ⟨g, rfl⟩ : ∃ g, e = g + 1 := ⟨e - 1, by omega⟩
-  have hg1 : 1 ≤ g := by omega
-  have epg : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
+  obtain ⟨g, j, hg1, hjodd, hnj⟩ :=
+    exists_two_mul_pow_mul_odd n 1 (by omega) (by change 4 ∣ n; omega)
   have hev : Even (2 ^ g) := even_two_pow g hg1
   have hdiv0 := iterate_dvd (2 ^ g) hev 0 j
   have hjneg : (-1 : ℤ) ^ j = -1 := hjodd.neg_one_pow
-  have hn_idx : 0 + 2 * (2 ^ g) * j = n := by
-    have e3 : 2 * (2 ^ g) * j = 2 ^ (g + 1) * j := by rw [epg]
-    omega
+  have hn_idx : 0 + 2 * (2 ^ g) * j = n := by omega
   rw [hn_idx, hjneg, lz_zero] at hdiv0
   have hfin : lz (2 ^ g) ∣ 2 * ((x : ℤ) ^ 2 + (((1 : ℕ)) : ℤ) ^ 2) := by
     have e : (2 : ℤ) * ((x : ℤ) ^ 2 + (((1 : ℕ)) : ℤ) ^ 2) = lz n - -1 * 2 := by
       rw [hZ]; ring
     rw [e]
     exact hdiv0
-  have hodd := (pow2_odd_mod4 g hg1).1
-  have hmod := (pow2_odd_mod4 g hg1).2
-  have hgc : Int.gcd (((1 : ℕ)) : ℤ) (((lucasNumber (2 ^ g))) : ℤ) = 1 := by
-    rw [Int.gcd_natCast_natCast, Nat.gcd_one_left]
-  exact jacobi_contra (lucasNumber (2 ^ g)) 1 (x : ℤ) hodd hmod hgc hfin
+  exact pow2_lucas_contra g 1 hg1 (Nat.coprime_one_left _) (x : ℤ) hfin
 
 -- Step 6a: case n ≡ 6 mod 24, n ≠ 6
 private theorem case_six_a (n x : ℕ) (h : lucasNumber n = 2 * x ^ 2)
@@ -319,36 +323,20 @@ private theorem case_six_a (n x : ℕ) (h : lucasNumber n = 2 * x ^ 2)
   have hZ : lz n = 2 * (x : ℤ) ^ 2 := by
     change ((lucasNumber n : ℕ) : ℤ) = _
     exact_mod_cast h
-  have h86 : 8 ∣ n - 6 := by omega
-  have hne : n - 6 ≠ 0 := by omega
-  obtain ⟨f, j, hjodd, hnj⟩ := Nat.exists_eq_two_pow_mul_odd hne
-  have hd8 : 2 ^ 3 ∣ n - 6 := h86
-  have hf3 : 3 ≤ f := valuation_ge (n - 6) f j 3 hjodd hnj hd8
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  have hg2 : 2 ≤ g := by omega
-  have epg : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
+  obtain ⟨g, j, hg2, hjodd, hnj⟩ :=
+    exists_two_mul_pow_mul_odd (n - 6) 2 (by omega) (by change 8 ∣ n - 6; omega)
   have hev : Even (2 ^ g) := even_two_pow g (by omega)
   have hdiv0 := iterate_dvd (2 ^ g) hev 6 j
   have hjneg : (-1 : ℤ) ^ j = -1 := hjodd.neg_one_pow
-  have hn_idx : 6 + 2 * (2 ^ g) * j = n := by
-    have e3 : 2 * (2 ^ g) * j = 2 ^ (g + 1) * j := by rw [epg]
-    omega
+  have hn_idx : 6 + 2 * (2 ^ g) * j = n := by omega
   rw [hn_idx, hjneg, lz_six] at hdiv0
   have hfin : lz (2 ^ g) ∣ 2 * ((x : ℤ) ^ 2 + (((3 : ℕ)) : ℤ) ^ 2) := by
     have e : (2 : ℤ) * ((x : ℤ) ^ 2 + (((3 : ℕ)) : ℤ) ^ 2) = lz n - -1 * 18 := by
       rw [hZ]; ring
     rw [e]
     exact hdiv0
-  have hodd := (pow2_odd_mod4 g (by omega)).1
-  have hmod := (pow2_odd_mod4 g (by omega)).2
-  have h3 : ¬ 3 ∣ lucasNumber (2 ^ g) := pow2_not3dvd g hg2
-  have hgc : Int.gcd (((3 : ℕ)) : ℤ) (((lucasNumber (2 ^ g))) : ℤ) = 1 := by
-    rw [Int.gcd_natCast_natCast]
-    have hcop : Nat.Coprime 3 (lucasNumber (2 ^ g)) :=
-      (Nat.prime_three.coprime_iff_not_dvd).mpr h3
-    have h1 : Nat.gcd 3 (lucasNumber (2 ^ g)) = 1 := hcop
-    exact_mod_cast h1
-  exact jacobi_contra (lucasNumber (2 ^ g)) 3 (x : ℤ) hodd hmod hgc hfin
+  exact pow2_lucas_contra g 3 (by omega)
+    ((Nat.prime_three.coprime_iff_not_dvd).mpr (pow2_not3dvd g hg2)) (x : ℤ) hfin
 
 -- Step 6b: case n ≡ 18 mod 24
 private theorem case_six_b (n x : ℕ) (h : lucasNumber n = 2 * x ^ 2)
@@ -356,13 +344,8 @@ private theorem case_six_b (n x : ℕ) (h : lucasNumber n = 2 * x ^ 2)
   have hZ : lz n = 2 * (x : ℤ) ^ 2 := by
     change ((lucasNumber n : ℕ) : ℤ) = _
     exact_mod_cast h
-  have h86 : 8 ∣ n + 6 := by omega
-  obtain ⟨f, j, hjodd, hnj⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : n + 6 ≠ 0)
-  have hd8 : 2 ^ 3 ∣ n + 6 := h86
-  have hf3 : 3 ≤ f := valuation_ge (n + 6) f j 3 hjodd hnj hd8
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  have hg2 : 2 ≤ g := by omega
-  have epg : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
+  obtain ⟨g, j, hg2, hjodd, hnj⟩ :=
+    exists_two_mul_pow_mul_odd (n + 6) 2 (by omega) (by change 8 ∣ n + 6; omega)
   have hev : Even (2 ^ g) := even_two_pow g (by omega)
   have hk4 : 4 ≤ 2 ^ g := by
     have h := pow_le_pow_right₀ (by norm_num : (1 : ℕ) ≤ 2) (show 2 ≤ g by omega)
@@ -373,9 +356,8 @@ private theorem case_six_b (n x : ℕ) (h : lucasNumber n = 2 * x ^ 2)
   have hevj1 : Even (j - 1) := ⟨t, by omega⟩
   have hjj : (-1 : ℤ) ^ (j - 1) = 1 := hevj1.neg_one_pow
   have hn_idx : (2 * (2 ^ g) - 6) + 2 * (2 ^ g) * (j - 1) = n := by
-    have e3 : 2 * (2 ^ g) * (j - 1) = 2 ^ (g + 1) * (j - 1) := by rw [epg]
     have hjj1 : j = (j - 1) + 1 := by omega
-    have e4 : 2 ^ (g + 1) * j = 2 ^ (g + 1) * (j - 1) + 2 ^ (g + 1) := by
+    have e4 : 2 * 2 ^ g * j = 2 * 2 ^ g * (j - 1) + 2 * 2 ^ g := by
       conv_lhs => rw [hjj1]
       rw [Nat.mul_add, Nat.mul_one]
     omega
@@ -408,16 +390,8 @@ private theorem case_six_b (n x : ℕ) (h : lucasNumber n = 2 * x ^ 2)
       rw [hZ]; ring
     rw [e]
     exact dvd_add hdiv0 hrefl
-  have hodd := (pow2_odd_mod4 g (by omega)).1
-  have hmod := (pow2_odd_mod4 g (by omega)).2
-  have h3 : ¬ 3 ∣ lucasNumber (2 ^ g) := pow2_not3dvd g hg2
-  have hgc : Int.gcd (((3 : ℕ)) : ℤ) (((lucasNumber (2 ^ g))) : ℤ) = 1 := by
-    rw [Int.gcd_natCast_natCast]
-    have hcop : Nat.Coprime 3 (lucasNumber (2 ^ g)) :=
-      (Nat.prime_three.coprime_iff_not_dvd).mpr h3
-    have h1 : Nat.gcd 3 (lucasNumber (2 ^ g)) = 1 := hcop
-    exact_mod_cast h1
-  exact jacobi_contra (lucasNumber (2 ^ g)) 3 (x : ℤ) hodd hmod hgc hfin
+  exact pow2_lucas_contra g 3 (by omega)
+    ((Nat.prime_three.coprime_iff_not_dvd).mpr (pow2_not3dvd g hg2)) (x : ℤ) hfin
 
 /-- **Cohn's theorem on Lucas numbers of the form $2x^2$.** Let $L_n$ denote the Lucas numbers,
 with $L_0 = 2$, $L_1 = 1$ and $L_{n+2} = L_{n+1} + L_n$. If $n$ and $x$ are natural numbers
