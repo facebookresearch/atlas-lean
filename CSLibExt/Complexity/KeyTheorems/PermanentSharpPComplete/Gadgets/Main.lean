@@ -49,7 +49,7 @@ theorem pm_gridMat_zmod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ �
   rw [show (4 : ZMod (2 ^ k)) = 2 * 2 by norm_num, mul_pow]
   ring
 
-/-- **The permanent of the gadget grid modulo $2^k$.** Let $\varphi$ be a nonempty
+/-- **The gadget grid's entry sum is $4^n c$ modulo $2^k$.** Let $\varphi$ be a nonempty
 dense CNF formula with $m$ clauses, all of length $V$, let $k$ be a natural number, and let
 $N = (m + 1)(V + 1)(9 + 4k)$. Let $A$ be the $N \times N$ zero-one matrix of the grid rule of
 Valiant's reduction for $\varphi$, $m$, $V$ and $k$: $A_{ij}$ is $1$ when the grid rule's entry
