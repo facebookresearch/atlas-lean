@@ -6,7 +6,7 @@ The statement that there exist such a domain $\Omega$ and two such conductivitie
 
 ## Remarks
 
-**The source's version.** K. Astala and L. Päivärinta (2006), Annals of Mathematics 163, 265–299, Abstract: "We show that the Dirichlet to Neumann map for the equation $\nabla\cdot\sigma\nabla u = 0$ in a two-dimensional domain uniquely determines the bounded measurable conductivity $\sigma$." and "In higher dimensions the problem remains open."
+**The source's version.** K. Astala and L. Päivärinta (2006), Annals of Mathematics 163, 265–299, Abstract: in a two-dimensional domain, the bounded measurable conductivity $\sigma$ is recovered uniquely from the Dirichlet to Neumann map of the equation $\nabla\cdot\sigma\nabla u = 0$, while the question stays open in higher dimensions.
 
 The source leaves implicit that two conductivities are the same when they agree almost everywhere.
 
