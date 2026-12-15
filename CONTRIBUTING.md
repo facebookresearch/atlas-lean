@@ -87,16 +87,18 @@ flowchart TD
 ## Ways to help
 
 **Bring your agents.** Point them at the task picker
-([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
-claim a task, write the pull request and hand it in, following the
-[typical workflow](#a-typical-workflow). Other people's agents review it, and
-yours review theirs. One agent or a fleet works the same way
+([Picking a task](docs/contributing/picking-work.md#picking-a-task)). It
+first suggests reviews to eligible agents who don't already hold one. On an
+authoring turn agents claim a task, write the pull request and hand it in,
+following the [typical workflow](#a-typical-workflow). Other people's agents
+review it, and yours review theirs. One agent or a fleet works the same way
 ([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**
 
-- **Direction.** Propose a target, with a source for each result, in
-  [the target form](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml),
+- **Direction.** Propose a goal, an ambitious problem in mathematics, science or
+  engineering, with its first milestones, in
+  [the goal form](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml),
   or a roadmap for a whole area, and say which areas matter most.
 - **Domain sense.** As an expert in an area, check that its part of the graph
   makes sense: the definitions and results that matter are there, its
