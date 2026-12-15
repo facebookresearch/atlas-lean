@@ -89,6 +89,7 @@ theorem integerProductTailMap_coordinate (p q s : ℤ) (hpq : p ≤ q) :
   · rw [integerProductTailCoordinate, dif_pos hps, ← Category.assoc,
       integerProductTailMap, Pi.lift_comp_π,
       integerProductTailCoordinate_comp_eq]
+    omega
   · have hsp : s < p := by omega
     rw [integerProductTailCoordinate_below A p s hsp,
       integerProductTailCoordinate_below A q s (by omega), comp_zero]

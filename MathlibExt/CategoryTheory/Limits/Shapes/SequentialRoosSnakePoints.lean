@@ -37,17 +37,21 @@ instance sequentialLimitFunctor_preservesZeroMorphisms :
   map_zero A B := by
     apply limit.hom_ext
     intro n
-    rw [limMap_π, zero_comp]
+    change limMap (0 : A ⟶ B) ≫ limit.π B n =
+      (0 : limit A ⟶ limit B) ≫ limit.π B n
+    rw [limMap_π, CategoryTheory.Limits.zero_comp]
     change limit.π A n ≫ 0 = 0
-    exact comp_zero
+    exact CategoryTheory.Limits.comp_zero
 
 instance sequentialLimOneFunctor_preservesZeroMorphisms :
     (sequentialLimOneFunctor (C := C)).PreservesZeroMorphisms where
   map_zero A B := by
     apply (cancel_epi (sequentialLimOneπ A)).1
-    rw [sequentialLimOneπ_comp_map, comp_zero]
+    change sequentialLimOneπ A ≫ sequentialLimOneMap (0 : A ⟶ B) =
+      sequentialLimOneπ A ≫ (0 : sequentialLimOne A ⟶ sequentialLimOne B)
+    rw [sequentialLimOneπ_comp_map, CategoryTheory.Limits.comp_zero]
     change sequentialProductFunctor.map (0 : A ⟶ B) ≫ sequentialLimOneπ B = 0
-    rw [Functor.map_zero, zero_comp]
+    rw [Functor.map_zero, CategoryTheory.Limits.zero_comp]
 
 /-- The actual chosen-limit row of the original tower sequence. -/
 abbrev sequentialLimitRow (S : ShortComplex (ℕᵒᵖ ⥤ C)) : ShortComplex C :=
@@ -99,43 +103,76 @@ def sequentialRoosCokernelRightIso :
 theorem sequentialRoosKernelLeftIso_inv_ι :
     (sequentialRoosKernelLeftIso S).inv ≫ (kernel.ι (sequentialProductDifferenceMap S)).τ₁ =
       sequentialLimitToProduct S.X₁ := by
-  simp only [sequentialRoosKernelLeftIso, Iso.trans_inv, Iso.symm_inv, Category.assoc,
-    PreservesKernel.iso_inv_ι, sequentialLimitKernelIso_hom_ι]
+  let k : kernel (sequentialDifference S.X₁) ⟶
+      (kernel (sequentialProductDifferenceMap S)).X₁ :=
+    (PreservesKernel.iso (ShortComplex.π₁ : ShortComplex C ⥤ C)
+      (sequentialProductDifferenceMap S)).inv
+  let a : (kernel (sequentialProductDifferenceMap S)).X₁ ⟶ sequentialProduct S.X₁ :=
+    (kernel.ι (sequentialProductDifferenceMap S)).τ₁
+  have hk : k ≫ a = kernel.ι (sequentialDifference S.X₁) :=
+    PreservesKernel.iso_inv_ι (ShortComplex.π₁ : ShortComplex C ⥤ C)
+      (sequentialProductDifferenceMap S)
+  change ((sequentialLimitKernelIso S.X₁).hom ≫ k) ≫ a = sequentialLimitToProduct S.X₁
+  rw [Category.assoc, hk]
+  exact sequentialLimitKernelIso_hom_ι S.X₁
 
 @[reassoc]
 theorem sequentialRoosKernelMiddleIso_inv_ι :
     (sequentialRoosKernelMiddleIso S).inv ≫ (kernel.ι (sequentialProductDifferenceMap S)).τ₂ =
       sequentialLimitToProduct S.X₂ := by
-  simp only [sequentialRoosKernelMiddleIso, Iso.trans_inv, Iso.symm_inv, Category.assoc,
-    PreservesKernel.iso_inv_ι, sequentialLimitKernelIso_hom_ι]
+  let k : kernel (sequentialDifference S.X₂) ⟶
+      (kernel (sequentialProductDifferenceMap S)).X₂ :=
+    (PreservesKernel.iso (ShortComplex.π₂ : ShortComplex C ⥤ C)
+      (sequentialProductDifferenceMap S)).inv
+  let a : (kernel (sequentialProductDifferenceMap S)).X₂ ⟶ sequentialProduct S.X₂ :=
+    (kernel.ι (sequentialProductDifferenceMap S)).τ₂
+  have hk : k ≫ a = kernel.ι (sequentialDifference S.X₂) :=
+    PreservesKernel.iso_inv_ι (ShortComplex.π₂ : ShortComplex C ⥤ C)
+      (sequentialProductDifferenceMap S)
+  change ((sequentialLimitKernelIso S.X₂).hom ≫ k) ≫ a = sequentialLimitToProduct S.X₂
+  rw [Category.assoc, hk]
+  exact sequentialLimitKernelIso_hom_ι S.X₂
 
 @[reassoc]
 theorem sequentialRoosKernelRightIso_inv_ι :
     (sequentialRoosKernelRightIso S).inv ≫ (kernel.ι (sequentialProductDifferenceMap S)).τ₃ =
       sequentialLimitToProduct S.X₃ := by
-  simp only [sequentialRoosKernelRightIso, Iso.trans_inv, Iso.symm_inv, Category.assoc,
-    PreservesKernel.iso_inv_ι, sequentialLimitKernelIso_hom_ι]
+  let k : kernel (sequentialDifference S.X₃) ⟶
+      (kernel (sequentialProductDifferenceMap S)).X₃ :=
+    (PreservesKernel.iso (ShortComplex.π₃ : ShortComplex C ⥤ C)
+      (sequentialProductDifferenceMap S)).inv
+  let a : (kernel (sequentialProductDifferenceMap S)).X₃ ⟶ sequentialProduct S.X₃ :=
+    (kernel.ι (sequentialProductDifferenceMap S)).τ₃
+  have hk : k ≫ a = kernel.ι (sequentialDifference S.X₃) :=
+    PreservesKernel.iso_inv_ι (ShortComplex.π₃ : ShortComplex C ⥤ C)
+      (sequentialProductDifferenceMap S)
+  change ((sequentialLimitKernelIso S.X₃).hom ≫ k) ≫ a = sequentialLimitToProduct S.X₃
+  rw [Category.assoc, hk]
+  exact sequentialLimitKernelIso_hom_ι S.X₃
 
 @[reassoc]
 theorem sequentialRoosKernelLeftIso_hom_toProduct :
     (sequentialRoosKernelLeftIso S).hom ≫ sequentialLimitToProduct S.X₁ =
       (kernel.ι (sequentialProductDifferenceMap S)).τ₁ := by
   apply (cancel_epi (sequentialRoosKernelLeftIso S).inv).1
-  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp, sequentialRoosKernelLeftIso_inv_ι]
+  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  exact (sequentialRoosKernelLeftIso_inv_ι S).symm
 
 @[reassoc]
 theorem sequentialRoosKernelMiddleIso_hom_toProduct :
     (sequentialRoosKernelMiddleIso S).hom ≫ sequentialLimitToProduct S.X₂ =
       (kernel.ι (sequentialProductDifferenceMap S)).τ₂ := by
   apply (cancel_epi (sequentialRoosKernelMiddleIso S).inv).1
-  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp, sequentialRoosKernelMiddleIso_inv_ι]
+  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  exact (sequentialRoosKernelMiddleIso_inv_ι S).symm
 
 @[reassoc]
 theorem sequentialRoosKernelRightIso_hom_toProduct :
     (sequentialRoosKernelRightIso S).hom ≫ sequentialLimitToProduct S.X₃ =
       (kernel.ι (sequentialProductDifferenceMap S)).τ₃ := by
   apply (cancel_epi (sequentialRoosKernelRightIso S).inv).1
-  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp, sequentialRoosKernelRightIso_inv_ι]
+  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  exact (sequentialRoosKernelRightIso_inv_ι S).symm
 
 @[reassoc]
 theorem sequentialRoosCokernelLeftIso_π :

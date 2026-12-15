@@ -72,19 +72,19 @@ def mapExact (S : SnakeInput C) : SnakeInput D where
       rw [← H.map_comp, S.w₁₃_τ₃, H.map_zero]
   h₀ := by
     apply ShortComplex.isLimitOfIsLimitπ
-    · apply (KernelFork.isLimitMapConeEquiv _ π₁).symm
+    · refine (KernelFork.isLimitMapConeEquiv _ π₁).symm ?_
       exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₁ S.h₀τ₁
-    · apply (KernelFork.isLimitMapConeEquiv _ π₂).symm
+    · refine (KernelFork.isLimitMapConeEquiv _ π₂).symm ?_
       exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₂ S.h₀τ₂
-    · apply (KernelFork.isLimitMapConeEquiv _ π₃).symm
+    · refine (KernelFork.isLimitMapConeEquiv _ π₃).symm ?_
       exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₃ S.h₀τ₃
   h₃ := by
     apply ShortComplex.isColimitOfIsColimitπ
-    · apply (CokernelCofork.isColimitMapCoconeEquiv _ π₁).symm
+    · refine (CokernelCofork.isColimitMapCoconeEquiv _ π₁).symm ?_
       exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₁ S.h₃τ₁
-    · apply (CokernelCofork.isColimitMapCoconeEquiv _ π₂).symm
+    · refine (CokernelCofork.isColimitMapCoconeEquiv _ π₂).symm ?_
       exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₂ S.h₃τ₂
-    · apply (CokernelCofork.isColimitMapCoconeEquiv _ π₃).symm
+    · refine (CokernelCofork.isColimitMapCoconeEquiv _ π₃).symm ?_
       exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₃ S.h₃τ₃
   L₁_exact := S.L₁_exact.map H
   epi_L₁_g := by change Epi (H.map S.L₁.g); infer_instance
@@ -108,6 +108,8 @@ theorem mapExact_δ (S : SnakeInput C) : H.map S.δ = (mapExact H S).δ := by
   have hδ := (mapExact H S).δ_eq
     (H.map (pullback.snd S.L₁.g S.v₀₁.τ₃))
     (H.map (pullback.fst S.L₁.g S.v₀₁.τ₃)) (H.map S.φ₁) h₂ h₁
+  change H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ (mapExact H S).δ =
+    H.map S.φ₁ ≫ H.map S.v₂₃.τ₁ at hδ
   calc
     H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ H.map S.δ =
         H.map (pullback.snd S.L₁.g S.v₀₁.τ₃ ≫ S.δ) := (H.map_comp _ _).symm

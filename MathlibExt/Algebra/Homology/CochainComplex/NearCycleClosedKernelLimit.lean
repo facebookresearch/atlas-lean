@@ -52,7 +52,7 @@ def closedKernelCone : Cone (tower F p n) where
         simp only [Functor.const_obj_map, Category.id_comp]
         apply (cancel_mono (ι F p j.unop n)).1
         simp only [tower, Category.assoc, map_ι, lift_ι, inclusion_self,
-          HomologicalComplex.id_f, Category.comp_id] }
+          HomologicalComplex.id_f, Category.comp_id, Category.id_comp] }
 
 /-- Each leg of the closed-kernel cone retains the original kernel inclusion. -/
 @[reassoc (attr := simp)]
@@ -80,7 +80,10 @@ theorem nearCycleConeToPiece_d_π (s : Cone (tower F p n)) (r : ℕ) :
     nearCycleConeToPiece F p n s ≫ (F.obj (op p)).d n (n + 1) ≫
       cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) = 0 := by
   rw [← nearCycleConeToPiece_eq F p n s r]
-  simp only [Category.assoc, ι_d_π, comp_zero]
+  let a : s.pt ⟶ nearCycles F p r n := s.π.app (op r)
+  change (a ≫ ι F p r n) ≫ (F.obj (op p)).d n (n + 1) ≫
+    cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) = 0
+  simp only [Category.assoc, ι_d_π, CategoryTheory.Limits.comp_zero]
 
 /-- Joint detection by the actual quotients makes compatible near cycles closed. -/
 theorem nearCycleConeToPiece_d
@@ -103,17 +106,29 @@ def closedKernelConeIsLimit
     (nearCycleConeToPiece_d F p n hsep s)
   fac s j := by
     apply (cancel_mono (ι F p j.unop n)).1
+    let l : kernel ((F.obj (op p)).d n (n + 1)) ⟶ nearCycles F p j.unop n :=
+      (closedKernelCone F p n).π.app j
+    let a : s.pt ⟶ nearCycles F p j.unop n := s.π.app j
+    have hl : l ≫ ι F p j.unop n = kernel.ι ((F.obj (op p)).d n (n + 1)) :=
+      closedKernelCone_ι F p n j.unop
     change (kernel.lift _ (nearCycleConeToPiece F p n s)
-        (nearCycleConeToPiece_d F p n hsep s) ≫
-        (closedKernelCone F p n).π.app j) ≫ ι F p j.unop n =
-      s.π.app j ≫ ι F p j.unop n
-    rw [Category.assoc, closedKernelCone_ι, kernel.lift_ι]
+        (nearCycleConeToPiece_d F p n hsep s) ≫ l) ≫ ι F p j.unop n =
+      a ≫ ι F p j.unop n
+    rw [Category.assoc, hl, kernel.lift_ι]
     exact (nearCycleConeToPiece_eq F p n s j.unop).symm
   uniq s m hm := by
     apply (cancel_mono (kernel.ι ((F.obj (op p)).d n (n + 1)))).1
     rw [kernel.lift_ι]
-    have h := congrArg (fun a => a ≫ ι F p 0 n) (hm (op 0))
-    simpa only [Category.assoc, closedKernelCone_ι, nearCycleConeToPiece] using h
+    let a : s.pt ⟶ kernel ((F.obj (op p)).d n (n + 1)) := m
+    let l : kernel ((F.obj (op p)).d n (n + 1)) ⟶ nearCycles F p 0 n :=
+      (closedKernelCone F p n).π.app (op 0)
+    let b : s.pt ⟶ nearCycles F p 0 n := s.π.app (op 0)
+    have hl : l ≫ ι F p 0 n = kernel.ι ((F.obj (op p)).d n (n + 1)) :=
+      closedKernelCone_ι F p n 0
+    have h0 : a ≫ l = b := hm (op 0)
+    have h := congrArg (fun f : s.pt ⟶ nearCycles F p 0 n => f ≫ ι F p 0 n) h0
+    change a ≫ kernel.ι ((F.obj (op p)).d n (n + 1)) = b ≫ ι F p 0 n
+    simpa only [Category.assoc, hl] using h
 
 /-- Quotient separation supplies the actual near-cycle limit, rather than assuming it. -/
 theorem closedKernelCone_hasLimit
@@ -140,10 +155,21 @@ theorem closedKernelLimitIso_hom_ι [HasLimit (tower F p n)]
     (closedKernelLimitIso F p n hsep).hom ≫
       kernel.ι ((F.obj (op p)).d n (n + 1)) =
         limit.π (tower F p n) (op 0) ≫ ι F p 0 n := by
-  have h := congrArg (fun a => a ≫ ι F p 0 n)
-    (IsLimit.conePointUniqueUpToIso_hom_comp (limit.isLimit _)
-      (closedKernelConeIsLimit F p n hsep) (op 0))
-  simpa only [Category.assoc, closedKernelCone_ι, closedKernelLimitIso] using h
+  let e : limit (tower F p n) ≅ kernel ((F.obj (op p)).d n (n + 1)) :=
+    closedKernelLimitIso F p n hsep
+  let l : kernel ((F.obj (op p)).d n (n + 1)) ⟶ nearCycles F p 0 n :=
+    (closedKernelCone F p n).π.app (op 0)
+  let a : limit (tower F p n) ⟶ nearCycles F p 0 n := limit.π (tower F p n) (op 0)
+  have hl : l ≫ ι F p 0 n = kernel.ι ((F.obj (op p)).d n (n + 1)) :=
+    closedKernelCone_ι F p n 0
+  have h0 : e.hom ≫ l = a :=
+    IsLimit.conePointUniqueUpToIso_hom_comp (limit.isLimit _)
+      (closedKernelConeIsLimit F p n hsep) (op 0)
+  change e.hom ≫ kernel.ι ((F.obj (op p)).d n (n + 1)) = a ≫ ι F p 0 n
+  calc
+    _ = (e.hom ≫ l) ≫ ι F p 0 n := by rw [Category.assoc, hl]
+    _ = _ := congrArg (fun f : limit (tower F p n) ⟶ nearCycles F p 0 n =>
+      f ≫ ι F p 0 n) h0
 
 /-- Filtration inclusions induce the original kernel maps on compatible near cycles. -/
 @[reassoc]
@@ -161,8 +187,24 @@ theorem closedKernelLimitIso_map (q : ℤ) (hpq : p ≤ q)
           ((inclusion F p q hpq).f n) ((inclusion F p q hpq).f (n + 1))
           ((inclusion F p q hpq).comm n (n + 1)).symm := by
   apply (cancel_mono (kernel.ι ((F.obj (op p)).d n (n + 1)))).1
-  rw [Category.assoc, closedKernelLimitIso_hom_ι, ← Category.assoc, limMap_π]
-  simp only [Category.assoc, towerMap, map_ι, kernel.map, kernel.lift_ι,
-    closedKernelLimitIso_hom_ι_assoc]
+  let a : limit (tower F p n) ⟶ nearCycles F p 0 n := limit.π (tower F p n) (op 0)
+  let b : limit (tower F q n) ⟶ nearCycles F q 0 n := limit.π (tower F q n) (op 0)
+  let t : nearCycles F q 0 n ⟶ nearCycles F p 0 n :=
+    (towerMap F p q hpq n).app (op 0)
+  have hp : (closedKernelLimitIso F p n hsepp).hom ≫
+      kernel.ι ((F.obj (op p)).d n (n + 1)) = a ≫ ι F p 0 n :=
+    closedKernelLimitIso_hom_ι F p n hsepp
+  have hq : (closedKernelLimitIso F q n hsepq).hom ≫
+      kernel.ι ((F.obj (op q)).d n (n + 1)) = b ≫ ι F q 0 n :=
+    closedKernelLimitIso_hom_ι F q n hsepq
+  have hm : limMap (towerMap F p q hpq n) ≫ a = b ≫ t :=
+    limMap_π (towerMap F p q hpq n) (op 0)
+  have ht : t ≫ ι F p 0 n = ι F q 0 n ≫ (inclusion F p q hpq).f n := by
+    simp only [t, towerMap, map_ι]
+  rw [Category.assoc, hp, ← Category.assoc, hm, Category.assoc, ht]
+  simp only [Category.assoc, kernel.map, kernel.lift_ι]
+  simpa only [Category.assoc] using
+    congrArg (fun f : limit (tower F q n) ⟶ (F.obj (op q)).X n =>
+      f ≫ (inclusion F p q hpq).f n) hq.symm
 
 end CochainComplex.DecreasingDiagram

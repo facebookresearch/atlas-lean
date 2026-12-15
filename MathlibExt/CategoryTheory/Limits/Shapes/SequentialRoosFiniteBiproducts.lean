@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialRoosRetracts
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!
 # Finite biproducts of the original Roos cokernel maps
@@ -33,6 +34,8 @@ namespace CategoryTheory.Limits
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasCountableProducts C]
     {J : Type w} [Finite J] (A : J → ℕᵒᵖ ⥤ C)
+
+attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
 
 /-- The native finite-biproduct Iso retains every original Roos quotient projection. -/
 @[reassoc]
