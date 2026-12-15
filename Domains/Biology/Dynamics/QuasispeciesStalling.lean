@@ -274,24 +274,20 @@ replication rate of the master sequence and `μ > 0` the per-site error rate, an
   have a stationary state with `x > 0` (`HasPositiveMasterState r q a`) iff
   `L < log (r + μ S (r - 1)) / μ`.
 
-The case `S = 0`, no stalling, is Eigen's model of the first item, which has no completion step.
+The theorem takes `S > 0`, so that the completion rate `a = 1 / (μ S)` is finite; the
+finite-completion model has no case `S = 0`. At `S = 0` the formula `log (r + μ S (r - 1)) / μ`
+reduces to the threshold `log r / μ` of the first item, as a limiting value. If `S` is read as
+the ratio of matched to mismatched extension rates, equal positive rates, with no relative
+stalling, give `S = 1`.
 
-Source's version: S. Rajamani et al. write `q = (1 - μ) ^ L` and give the classical threshold
-`L* = (ln r) / μ` (Introduction), approximate `q` by `e^{-μ L}` (Supporting Information, equation
-(4), p. S5), take `a = 1 / (μ S)` (p. S10), and give `L_s* = ln[r + μ S (r - 1)] / μ` (Results,
-"Modified Error Threshold Including the Effect of Stalling after Mutation"), with the critical
-fidelity `q* = a / (r (a + 1) - 1)` derived to leading order in `x` (Supporting Information,
-equation (12), p. S7). The exact equivalences for the exponential fidelity are derived here, from
-the exact critical fidelity of `HasPositiveMasterState` and from
-`Quasispecies.masterEquilibrium_pos_iff`; `errorThreshold_stalling` states the exact conditions
-for the fidelity `(1 - μ) ^ L`. With `a = 1 / (μ S)`, the second threshold is exactly the
-article's `L_s*`.
+The two bounds are the first-order thresholds `L* = log r / μ` and
+`L*_S = log (r + μ S (r - 1)) / μ` of `errorThreshold_stalling`, which are exact for the fidelity
+`e^{-μ L}`. `errorThreshold_stalling` states the exact conditions for the fidelity `(1 - μ) ^ L`.
 
-Source: S. Rajamani, J. K. Ichida, T. Antal, D. A. Treco, K. Leu, M. A. Nowak, J. W. Szostak and
-I. A. Chen, J. Am. Chem. Soc. 132 (2010), 5880–5885, read in PubMed Central (PMC2857888):
-Introduction; Results, "Modified Error Threshold Including the Effect of Stalling after
-Mutation". The Supporting Information locators, equations (4) and (12), pp. S5–S7, and p. S10,
-are those of `errorThreshold_stalling`, not read again here. -/
+Source: derived here from the exact critical fidelity of `HasPositiveMasterState`, the second
+clause of `errorThreshold_stalling`, and from `Quasispecies.masterEquilibrium_pos_iff`. The model
+and the thresholds are those of S. Rajamani et al., J. Am. Chem. Soc. 132 (2010), 5880–5885,
+as credited at `errorThreshold_stalling`. -/
 theorem errorThreshold_stalling_exp {r μ : ℝ} (hr : 1 < r) (hμ : 0 < μ) (L : ℕ) :
     (0 < masterEquilibrium r (exp (-(μ * L))) ↔ (L : ℝ) < log r / μ) ∧
       ∀ S : ℝ, 0 < S → (HasPositiveMasterState r (exp (-(μ * L))) (μ * S)⁻¹ ↔
