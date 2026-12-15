@@ -18,6 +18,7 @@
 - [Analytic choices of Sturm–Liouville solutions](analytic-choices-of-sturm-liouville-solutions/README.md)
 - [Weyl matrices at an interior point](weyl-matrices-at-an-interior-point/README.md)
 - [Spectral theory of regular Sturm–Liouville problems](regular-sturm-liouville-spectral-theory/README.md)
+- [Spectral transforms on a scalar interval](spectral-transforms-on-a-scalar-interval/README.md)
 - [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)
 - [Direct and adjoint Dirichlet Green kernels](direct-and-adjoint-dirichlet-green-kernels/README.md)
 - [Local determination by the Weyl coefficient](local-determination-by-the-weyl-coefficient/README.md)
