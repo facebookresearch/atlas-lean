@@ -47,6 +47,14 @@ Journal of Integer Sequences 27 (2024), Article 24.7.1, Definition of `mex̄_r`.
 public def nonOverlinedCount {n : ℕ} (O : Nat.Overpartition n) (a : ℕ) : ℕ :=
   O.toPartition.parts.count a - if a ∈ O.overlines then 1 else 0
 
+/-- An overpartition of `n` has no non-overlined parts of size `n + 1`, since every part is at
+most `n`. -/
+private theorem nonOverlinedCount_succ_self {n : ℕ} (O : Nat.Overpartition n) :
+    nonOverlinedCount O (n + 1) = 0 := by
+  have hnotmem : n + 1 ∉ O.toPartition.parts := fun hmem =>
+    Nat.not_succ_le_self n (Nat.Partition.le_of_mem_parts hmem)
+  simp [nonOverlinedCount, Multiset.count_eq_zero.mpr hnotmem]
+
 /--
 **Minimal excludant of an overpartition with a multiplicity bound.** For natural numbers $r \ge 1$
 and $n$ and an overpartition $O$ of $n$, $\overline{\mathrm{mex}}_r(O)$ is the least positive
@@ -61,18 +69,8 @@ public def leastGapOverpartition (r : ℕ) {n : ℕ} (O : Nat.Overpartition n) :
   if hr : r = 0 then 0
   else
     Nat.find (show ∃ k : ℕ,
-        1 ≤ k ∧ nonOverlinedCount O k < r from by
-      have hrpos : 0 < r := Nat.pos_of_ne_zero hr
-      have hnotmem : n + 1 ∉ O.toPartition.parts := by
-        intro hmem
-        have hle : n + 1 ≤ O.toPartition.parts.sum :=
-          Multiset.le_sum_of_mem hmem
-        rw [O.toPartition.parts_sum] at hle
-        omega
-      have hcount : O.toPartition.parts.count (n + 1) = 0 :=
-        Multiset.count_eq_zero.mpr hnotmem
-      exact ⟨n + 1, Nat.zero_lt_succ n, by
-        simp [nonOverlinedCount, hcount, hrpos]⟩)
+        1 ≤ k ∧ nonOverlinedCount O k < r from
+      ⟨n + 1, Nat.zero_lt_succ n, by rw [nonOverlinedCount_succ_self]; omega⟩)
 
 /-- **Sums of minimal excludants over overpartitions.** For natural numbers $r$ and $n$,
 $\sigma_r\overline{\mathrm{mex}}(n)$ is the sum, over all overpartitions $\pi$ of $n$, of
@@ -197,13 +195,7 @@ private theorem sum_tails (n r : ℕ) (hr : 1 ≤ r) :
   classical
   have hbound (O : Nat.Overpartition n) : leastGapOverpartition r O ≤ n + 1 := by
     rw [leastGapOverpartition, dite_eq_right (by omega : r ≠ 0)]
-    apply Nat.find_min'
-    refine ⟨by omega, ?_⟩
-    have hnot : n + 1 ∉ O.toPartition.parts := fun h => by
-      have := Multiset.le_sum_of_mem h
-      rw [O.toPartition.parts_sum] at this
-      omega
-    simp [nonOverlinedCount, Multiset.count_eq_zero.mpr hnot, show 0 < r from hr]
+    exact Nat.find_min' _ ⟨by omega, by rw [nonOverlinedCount_succ_self]; omega⟩
   have hgap (O : Nat.Overpartition n) : leastGapOverpartition r O =
       ∑ k ∈ range (n + 1), if k < leastGapOverpartition r O then 1 else 0 := by
     simpa only [mem_range, card_range] using card_eq_sum_ite

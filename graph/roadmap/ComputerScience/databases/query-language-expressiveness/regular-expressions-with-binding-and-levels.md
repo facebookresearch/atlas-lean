@@ -34,7 +34,7 @@ The source's claims beyond the statement above. Praveen and Srivathsan write: "W
 
 ## Depends on
 
-- [Language denoted by a regular expression](../../../TheoryOfComputation/regular-languages/automata-and-expressions/kleene-s-theorem/is-regex-denoted.md)
+- [Language denoted by a regular expression](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 
 ## Proof depends on
 
