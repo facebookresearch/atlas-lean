@@ -244,6 +244,8 @@ structure Cf where
   t : List Bool
   w : List Bool
 
+attribute [nolint docBlame] Cf.x Cf.o Cf.kc Cf.nn Cf.rm Cf.a Cf.b Cf.c Cf.t Cf.w
+
 -- The stacks of a record.
 @[nolint docBlame]
 def Cf.st (s : Cf) : ∀ k : K, List (Γ k)
