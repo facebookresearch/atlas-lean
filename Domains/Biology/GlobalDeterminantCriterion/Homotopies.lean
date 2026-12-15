@@ -283,4 +283,213 @@ theorem continuous_H1 {T : ℝ} (hT : 0 < T) (p : EuclideanSpace ℝ (Fin s)) {R
 
 end FlowData
 
+namespace FlowData
+
+variable (D : FlowData s)
+
+theorem continuous_Φ_r {T : ℝ} (hT : 0 ≤ T) : Continuous fun v => D.Φ T (D.r v) := by
+  have h1 : ContinuousOn (fun v => D.Φ T v) D.P :=
+    D.continuousOn_Φ.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun v hv => ⟨hT, hv⟩)
+  exact h1.comp_continuous D.continuous_r D.r_mem
+
+theorem continuous_Jt {T : ℝ} (hT : 0 ≤ T) : Continuous (D.Jt T) := by
+  have h1 := D.continuous_Φ_r hT
+  have h2 := D.continuous_r
+  unfold Jt
+  fun_prop
+
+theorem continuous_Kk (p : EuclideanSpace ℝ (Fin s)) (κ : ℝ) : Continuous (D.Kk p κ) := by
+  have h2 := D.continuous_r
+  unfold Kk
+  fun_prop
+
+theorem continuous_Jl {T : ℝ} (hT : 0 < T) (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
+    Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+      D.Jl T p q.1 (ballRet p R q.2) := by
+  have hbr := continuous_ballRet p hR
+  have hrc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+      D.r (ballRet p R q.2) := D.continuous_r.comp (hbr.comp continuous_snd)
+  have hΦc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+      D.Φ T (D.r (ballRet p R q.2)) := (D.continuous_Φ_r hT.le).comp (hbr.comp continuous_snd)
+  have hbc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) => ballRet p R q.2 :=
+    hbr.comp continuous_snd
+  unfold Jl
+  fun_prop
+
+theorem continuous_Kk_comp (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R)
+    {κ : unitInterval → ℝ} (hκ : Continuous κ) (hκ0 : ∀ t, κ t ≠ 0) :
+    Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+      D.Kk p (κ q.1) (ballRet p R q.2) := by
+  have hbr := continuous_ballRet p hR
+  have hrc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+      D.r (ballRet p R q.2) := D.continuous_r.comp (hbr.comp continuous_snd)
+  have hbc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) => ballRet p R q.2 :=
+    hbr.comp continuous_snd
+  have hκc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) => (κ q.1)⁻¹ :=
+    (hκ.comp continuous_fst).inv₀ fun q => hκ0 q.1
+  unfold Kk
+  fun_prop
+
+theorem kappa_pos {T t : ℝ} (hT : 0 < T) (h0 : 0 ≤ t) (h1 : t ≤ 1) : 0 < (1 - t) * T + t := by
+  rcases eq_or_lt_of_le h0 with rfl | ht
+  · simpa using hT
+  · have := mul_nonneg (sub_nonneg.2 h1) hT.le; linarith
+
+/-- `G₀ ∘ ballRet` as a continuous map. -/
+def J0map (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
+    C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
+  ⟨fun v => D.G0 (ballRet p R v), D.continuous_G0.comp (continuous_ballRet p hR)⟩
+
+/-- `J_T ∘ ballRet` as a continuous map. -/
+def J1map {T : ℝ} (hT : 0 < T) (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
+    C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
+  ⟨fun v => D.Jt T (ballRet p R v), (D.continuous_Jt hT.le).comp (continuous_ballRet p hR)⟩
+
+/-- `K_T ∘ ballRet` as a continuous map. -/
+def J2map (T : ℝ) (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
+    C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
+  ⟨fun v => D.Kk p T (ballRet p R v), (D.continuous_Kk p T).comp (continuous_ballRet p hR)⟩
+
+/-- `ballRet - p` as a continuous map. -/
+def J3map (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
+    C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
+  ⟨fun v => ballRet p R v - p, (continuous_ballRet p hR).sub continuous_const⟩
+
+/-- **The flow homotopy ends at the translation.** Suppose the equilibria and the fixed points of
+the time-`τ` maps lie in a set `K ⊆ B(p, R)`, and the time-`T` map carries the points of `P` on the
+sphere `S(p, R)` into `B(p, R)`. Then `G₀ ∘ ballRet` and `v ↦ v - p` induce the same map
+`H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(ℝˢ, ℝˢ ∖ {0})`.
+
+Source: derived here; the comparison of an equilibrium index with the time-`τ` map follows
+J. Hofbauer, Rocky Mountain J. Math. 20 (1990). -/
+theorem Hs_map_G0_eq {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {R : ℝ} (hR : 0 < R)
+    {T : ℝ} (hT : 0 < T) {Kset : Set (EuclideanSpace ℝ (Fin s))} (hKball : Kset ⊆ ball p R)
+    (hFK : ∀ u ∈ D.P, D.F u = 0 → u ∈ Kset)
+    (hΦK : ∀ u ∈ D.P, ∀ τ, 0 < τ → D.Φ τ u = u → u ∈ Kset)
+    (hΦT : ∀ u ∈ D.P, dist u p = R → D.Φ T u ∈ ball p R)
+    (hB : MapsTo (D.J0map p hR) (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (hτ : MapsTo (translate p) (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ) :
+    (Hs s).map (pairMap _ hB) = (Hs s).map (pairMap (translate p) hτ) := by
+  have hbr := continuous_ballRet p hR
+  have hsph : ∀ v, v ∉ closedBall p R → dist (ballRet p R v) p = R := fun v hv =>
+    dist_ballRet_of_not_mem hR hv
+  have hnotK : ∀ v, v ∉ closedBall p R → ballRet p R v ∉ Kset := fun v hv hK => by
+    have := hKball hK
+    rw [mem_ball, hsph v hv] at this
+    exact lt_irrefl _ this
+  -- the maps
+  set J1 := D.J1map hT p hR
+  set J2 := D.J2map T p hR
+  set J3 := J3map p hR
+  have hJ1 : MapsTo J1 (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro v hv h
+    obtain ⟨hu, hfix⟩ := D.Jt_eq_zero hT h
+    exact hnotK v hv (hΦK _ hu T hT hfix)
+  have hJ2 : MapsTo J2 (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro v hv h
+    have := D.Kk_eq_zero hp hT h
+    have h2 := hsph v hv
+    rw [this, dist_self] at h2
+    exact hR.ne' h2.symm
+  have hJ3 : MapsTo J3 (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro v hv h
+    have h2 := hsph v hv
+    rw [dist_eq_norm] at h2
+    change ballRet p R v - p = 0 at h
+    rw [h, norm_zero] at h2
+    exact hR.ne' h2.symm
+  -- stage 1: the flow homotopy
+  let K1 : ContinuousMap.Homotopy (D.J0map p hR) J1 :=
+    { toFun := D.H1 T p R
+      continuous_toFun := D.continuous_H1 hT p hR
+      map_zero_left := fun v => by simp [H1, J0map]
+      map_one_left := fun v => by simp [H1, hT.ne', J1, J1map] }
+  have hK1 : ∀ t, MapsTo (fun v => K1 (t, v)) (closedBall p R)ᶜ
+      ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro t v hv h
+    change D.H1 T p R (t, v) = 0 at h
+    unfold H1 at h
+    split_ifs at h with ht
+    · obtain ⟨hu, hF⟩ := D.G0_eq_zero h
+      exact hnotK v hv (hFK _ hu hF)
+    · have hτ0 : 0 < T * (t : ℝ) := lt_of_le_of_ne (mul_nonneg hT.le t.2.1) (Ne.symm ht)
+      obtain ⟨hu, hfix⟩ := D.Jt_eq_zero hτ0 h
+      exact hnotK v hv (hΦK _ hu _ hτ0 hfix)
+  -- stage 2: from the time-`T` map to the point `p`
+  let K2 : ContinuousMap.Homotopy J2 J1 :=
+    { toFun := fun q => D.Jl T p q.1 (ballRet p R q.2)
+      continuous_toFun := D.continuous_Jl hT p hR
+      map_zero_left := fun v => by simp [Jl, Kk, J2, J2map]
+      map_one_left := fun v => by simp [Jl, Jt, J1, J1map] }
+  have hK2 : ∀ t, MapsTo (fun v => K2 (t, v)) (closedBall p R)ᶜ
+      ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro t v hv h
+    change D.Jl T p t (ballRet p R v) = 0 at h
+    obtain ⟨hu, heq⟩ := D.Jl_eq_zero hT hp t.2.1 t.2.2 h
+    have h1 := hsph v hv
+    have h2 := hΦT _ hu h1
+    rw [mem_ball] at h2
+    have h3 : ballRet p R v - p = (t : ℝ) • (D.Φ T (ballRet p R v) - p) := by
+      conv_lhs => rw [heq]
+      rw [smul_sub, sub_smul, one_smul]; abel
+    rw [dist_eq_norm, h3, norm_smul, Real.norm_eq_abs, abs_of_nonneg t.2.1, ← dist_eq_norm]
+      at h1
+    have : (t : ℝ) * dist (D.Φ T (ballRet p R v)) p < R :=
+      lt_of_le_of_lt (mul_le_of_le_one_left dist_nonneg t.2.2) h2
+    linarith
+  -- stage 3: shrinking the time scale to `1`
+  let K3 : ContinuousMap.Homotopy J2 J3 :=
+    { toFun := fun q => D.Kk p ((1 - (q.1 : ℝ)) * T + q.1) (ballRet p R q.2)
+      continuous_toFun := D.continuous_Kk_comp p hR
+        (κ := fun t : unitInterval => (1 - (t : ℝ)) * T + t) (by fun_prop) (fun t => (kappa_pos hT t.2.1 t.2.2).ne')
+      map_zero_left := fun v => by simp [Kk, J2, J2map]
+      map_one_left := fun v => by simp [Kk, J3, J3map] }
+  have hK3 : ∀ t, MapsTo (fun v => K3 (t, v)) (closedBall p R)ᶜ
+      ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro t v hv h
+    change D.Kk p ((1 - (t : ℝ)) * T + t) (ballRet p R v) = 0 at h
+    have hκ : 0 < (1 - (t : ℝ)) * T + t := kappa_pos hT t.2.1 t.2.2
+    have := D.Kk_eq_zero hp hκ h
+    have h2 := hsph v hv
+    rw [this, dist_self] at h2
+    exact hR.ne' h2.symm
+  -- stage 4: undoing the retraction onto the ball
+  let K4 : ContinuousMap.Homotopy J3 (translate p) :=
+    { toFun := fun q => ((1 - (q.1 : ℝ)) • ballRet p R q.2 + (q.1 : ℝ) • q.2) - p
+      continuous_toFun := by
+        have hbc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+            ballRet p R q.2 := hbr.comp continuous_snd
+        fun_prop
+      map_zero_left := fun v => by simp [J3, J3map]
+      map_one_left := fun v => by simp }
+  have hK4 : ∀ t, MapsTo (fun v => K4 (t, v)) (closedBall p R)ᶜ
+      ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
+    intro t v hv h
+    change ((1 - (t : ℝ)) • ballRet p R v + (t : ℝ) • v) - p = 0 at h
+    have hvp : v - p ≠ 0 := by
+      intro h'; apply hv; rw [sub_eq_zero.1 h']; exact mem_closedBall_self hR.le
+    have hn : 0 < ‖v - p‖ := norm_pos_iff.2 hvp
+    have h1 : ((1 - (t : ℝ)) • ballRet p R v + (t : ℝ) • v) - p =
+        ((1 - (t : ℝ)) * (R / ‖v - p‖) + t) • (v - p) := by
+      have := ballRet_sub_of_not_mem hv
+      rw [add_smul, mul_smul, ← this]
+      simp only [smul_sub, sub_smul, one_smul]
+      abel
+    rw [h1] at h
+    have hc : 0 < (1 - (t : ℝ)) * (R / ‖v - p‖) + t := by
+      have h0 := t.2.1; have h1 := t.2.2
+      have : 0 < R / ‖v - p‖ := div_pos hR hn
+      rcases eq_or_lt_of_le h0 with h' | h'
+      · rw [← h']; simp only [sub_zero, one_mul, add_zero]; exact this
+      · nlinarith
+    exact hvp ((smul_eq_zero.1 h).resolve_left hc.ne')
+  calc (Hs s).map (pairMap _ hB) = (Hs s).map (pairMap J1 hJ1) :=
+        Hs_map_eq_of_homotopy K1 hK1 hB hJ1
+    _ = (Hs s).map (pairMap J2 hJ2) := (Hs_map_eq_of_homotopy K2 hK2 hJ2 hJ1).symm
+    _ = (Hs s).map (pairMap J3 hJ3) := Hs_map_eq_of_homotopy K3 hK3 hJ2 hJ3
+    _ = (Hs s).map (pairMap (translate p) hτ) := Hs_map_eq_of_homotopy K4 hK4 hJ3 hτ
+
+end FlowData
+
 end GlobalDeterminantCriterion
