@@ -1,0 +1,154 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Algebra.Homology.KoszulComplexAugmentation
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Algebra.Homology.Additive
+
+/-!
+# Compatible generator maps between original Koszul models in independent universes
+
+The existing Koszul differential is natural for a linear generator map `a` satisfying the
+structural functional equation `y.comp a = x`. Native universe lifting places the two original
+complexes in a common module category, including an independently chosen ambient height.
+The degree component is the existing exterior-power map. Identity, composition, original
+wedge and augmentation readers are retained, without an invertibility assumption on `a`.
+-/
+
+@[expose] public noncomputable section
+
+set_option autoImplicit false
+
+open CategoryTheory
+
+namespace KoszulComplex
+
+universe u v w h
+
+variable (R : Type u) [CommRing R]
+variable {M : Type v} [AddCommGroup M] [Module R M]
+variable {N : Type w} [AddCommGroup N] [Module R N]
+
+local notation "Uᴹ" => ModuleCat.uliftFunctor.{max u v w h, max u v} R
+local notation "Uᴺ" => ModuleCat.uliftFunctor.{max u v w h, max u w} R
+local notation "Kᴹ" x => (Uᴹ.mapHomologicalComplex (ComplexShape.down ℕ)).obj (complex R M x)
+local notation "Kᴺ" y => (Uᴺ.mapHomologicalComplex (ComplexShape.down ℕ)).obj (complex R N y)
+
+private theorem liftedSource_d (x : M →ₗ[R] R) (n : ℕ) :
+    (Kᴹ x).d (n + 1) n = Uᴹ.map (ModuleCat.ofHom (differential R M x n)) := by
+  change Uᴹ.map ((complex R M x).d (n + 1) n) = _
+  rw [complex_d_succ]
+
+private theorem liftedTarget_d (y : N →ₗ[R] R) (n : ℕ) :
+    (Kᴺ y).d (n + 1) n = Uᴺ.map (ModuleCat.ofHom (differential R N y n)) := by
+  change Uᴺ.map ((complex R N y).d (n + 1) n) = _
+  rw [complex_d_succ]
+
+/-- The actual compatible linear generator map between the two original lifted Koszul models. -/
+def liftedGeneratorMap (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
+    (hxy : y.comp a = x) : Kᴹ x ⟶ Kᴺ y :=
+  ChainComplex.ofHom
+    (fun n => ModuleCat.ofHom (X := (Kᴹ x).X n) (Y := (Kᴺ y).X n)
+      { toFun := fun z => ULift.up (exteriorPower.map n a z.down)
+        map_add' := by
+          intro z t
+          change ULift.up (exteriorPower.map n a (z.down + t.down)) =
+            ULift.up (exteriorPower.map n a z.down + exteriorPower.map n a t.down)
+          rw [map_add]
+        map_smul' := by
+          intro r z
+          change ULift.up (exteriorPower.map n a (r • z.down)) =
+            ULift.up (r • exteriorPower.map n a z.down)
+          rw [map_smul] })
+    (fun n => by
+      rw [liftedSource_d, liftedTarget_d]
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext; intro z
+      change ULift.up (differential R N y n (exteriorPower.map (n + 1) a z.down)) =
+        ULift.up (exteriorPower.map n a (differential R M x n z.down))
+      exact congrArg ULift.up
+        (LinearMap.congr_fun (differential_naturality R M x y a hxy n) z.down))
+
+/-- Every degree component retains the original native exterior map. -/
+@[simp]
+theorem liftedGeneratorMap_apply (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
+    (hxy : y.comp a = x) (n : ℕ) (z : (Kᴹ x).X n) :
+    ((liftedGeneratorMap R x y a hxy).f n).hom z =
+      ULift.up (exteriorPower.map n a z.down) := rfl
+
+/-- An original wedge is mapped by the given generator map before its native universe lift. -/
+theorem liftedGeneratorMap_ιMulti (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
+    (hxy : y.comp a = x) (n : ℕ) (z : Fin n → M) :
+    ((liftedGeneratorMap R x y a hxy).f n).hom (ULift.up (exteriorPower.ιMulti R n z)) =
+      ULift.up (exteriorPower.ιMulti R n (a ∘ z)) := by
+  rw [liftedGeneratorMap_apply, ULift.down_up, exteriorPower.map_apply_ιMulti]
+
+/-- The original degree-zero scalar reader is unchanged by compatible generator change. -/
+theorem liftedGeneratorMap_zeroEquiv (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
+    (hxy : y.comp a = x) (z : (Kᴹ x).X 0) :
+    exteriorPower.zeroEquiv R N ((((liftedGeneratorMap R x y a hxy).f 0).hom z).down) =
+      exteriorPower.zeroEquiv R M z.down := by
+  rw [liftedGeneratorMap_apply, ULift.down_up]
+  exact LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) z.down
+
+/-- Structural functional compatibility gives the actual inclusion of augmentation ideals. -/
+theorem ideal_le_of_compatible (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
+    (hxy : y.comp a = x) : ideal R M x ≤ ideal R N y := by
+  rintro r ⟨m, rfl⟩
+  exact ⟨a m, LinearMap.congr_fun hxy m⟩
+
+/-- The original target augmentation reads the same scalar through its actual quotient. -/
+theorem liftedGeneratorMap_augmentation_reader (x : M →ₗ[R] R) (y : N →ₗ[R] R)
+    (a : M →ₗ[R] N) (hxy : y.comp a = x) (z : (Kᴹ x).X 0) :
+    ((augmentation R N y).f 0).hom ((((liftedGeneratorMap R x y a hxy).f 0).hom z).down) =
+      ULift.up (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down)) := by
+  rw [augmentation_f_zero_apply, augmentationLinearLifted_apply, augmentationLinear_apply]
+  rw [liftedGeneratorMap_zeroEquiv]
+
+/-- Native quotient-factor naturality retains both original degree-zero augmentations. -/
+theorem liftedGeneratorMap_augmentation_factor (x : M →ₗ[R] R) (y : N →ₗ[R] R)
+    (a : M →ₗ[R] N) (hxy : y.comp a = x) (z : (Kᴹ x).X 0) :
+    ((augmentation R N y).f 0).hom ((((liftedGeneratorMap R x y a hxy).f 0).hom z).down) =
+      ULift.up (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
+        (((augmentation R M x).f 0).hom z.down).down) := by
+  rw [liftedGeneratorMap_augmentation_reader, augmentation_f_zero_apply,
+    augmentationLinearLifted_apply, ULift.down_up, augmentationLinear_apply,
+    Ideal.Quotient.factor_mk]
+
+/-- The compatible identity gives the identity of the actual lifted original complex. -/
+theorem liftedGeneratorMap_id (x : M →ₗ[R] R) :
+    liftedGeneratorMap R x x LinearMap.id (by simp) = 𝟙 _ := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext; intro z
+  change ULift.up (exteriorPower.map n (LinearMap.id : M →ₗ[R] M) z.down) = z
+  rw [exteriorPower.map_id]
+
+universe z
+
+variable {P : Type z} [AddCommGroup P] [Module R P]
+
+/-- Actual compatible generator maps compose in source-first order at a common native height. -/
+theorem liftedGeneratorMap_comp (x : M →ₗ[R] R) (y : N →ₗ[R] R) (q : P →ₗ[R] R)
+    (a : M →ₗ[R] N) (b : N →ₗ[R] P) (hxy : y.comp a = x) (hyq : q.comp b = y) :
+    liftedGeneratorMap.{u, v, w, max z h} R x y a hxy ≫
+        liftedGeneratorMap.{u, w, z, max v h} R y q b hyq =
+      liftedGeneratorMap.{u, v, z, max w h} R x q (b.comp a)
+        (by rw [← LinearMap.comp_assoc, hyq, hxy]) := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext; intro t
+  change ULift.up (exteriorPower.map n b (exteriorPower.map n a t.down)) =
+    ULift.up (exteriorPower.map n (b.comp a) t.down)
+  simp only [exteriorPower.map_comp, LinearMap.comp_apply]
+
+end KoszulComplex
