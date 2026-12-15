@@ -9,16 +9,17 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Order.Bounds.Basic
+public import CSLibExt.Algorithms.Lean.Approximation.MaxNTimesCoverage
 
 /-! # Greedy guarantees for budgeted measurement selection
 
 The budgeted measurement-selection problem of Ye, Paré and Sundaram recasts as the maximization
 of a set function over a finite ground set under a knapsack constraint, solved by a greedy
 algorithm that evaluates the objective only approximately. This module states the two
-performance guarantees: the one for the log-determinant (D-optimal) objective, which is
-submodular, and the one for the trace (A-optimal) objective, which is not, where the guarantee
-degrades through the greedy submodularity ratios.
+performance guarantees of that recast problem: one for an objective that is monotone and
+submodular, as the source's log-determinant (D-optimal) objective is, and one for an objective
+that is only monotone, as its trace (A-optimal) objective is, in general not submodular, where
+the guarantee degrades through greedy submodularity ratios.
 
 ## Main definitions
 
@@ -26,20 +27,19 @@ degrades through the greedy submodularity ratios.
   objective.
 * `IsGreedyRun`: a run of the source's greedy algorithm, with the chain of partial selections
   it builds.
-* `IsType1Ratio`, `IsType2Ratio`: the two greedy submodularity ratios of a run.
+* `IsType1Ratio`, `IsType2Ratio`: lower bounds on the run's two greedy submodularity ratios.
 
 ## Main statements
 
-* `greedy_logDet_bound`: the guarantee for a submodular objective.
-* `greedy_trace_bound`: the guarantee through the submodularity ratios.
+* `greedy_submodular_bound`: the guarantee for a monotone submodular objective.
+* `greedy_ratio_bound`: the guarantee through the submodularity ratios.
 
 ## References
 
 * L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks Using
-  Limited Measurements*, SIAM Journal on Control and Optimization **60** (2022), S49–S74,
-  [doi:10.1137/20m1377801](https://doi.org/10.1137/20m1377801); read in arXiv:2105.04750v1,
-  whose numbering is used: Section 5.2.3 (Problem (P)), Algorithm 2, Definition 5.5,
-  Theorem 5.4 and Theorem 5.7.
+  Limited Measurements*, arXiv:2105.04750v1 (2021),
+  <https://arxiv.org/abs/2105.04750v1>, whose numbering is used: Section 5.2.3 (Problem (P)),
+  Algorithm 2, Definition 5.5, Theorem 5.4 and Theorem 5.7.
 -/
 
 @[expose] public section
@@ -50,7 +50,11 @@ open Finset
 
 /-- The data of the source's Problem (P): a finite ground set of candidate measurements, a
 positive cost for each, a budget, the objective to maximize, and the approximation of the
-objective that the algorithm actually evaluates, within `error / 2` of it everywhere. -/
+objective that the algorithm actually evaluates, within `error / 2` of it everywhere.
+
+The source also takes the evaluated approximation to vanish on the empty selection, and takes
+every candidate to cost at most the budget; neither proof uses the first, and a candidate
+costing more than the budget is never added, so neither is required here. -/
 structure KnapsackSelection (M : Type*) [Fintype M] [DecidableEq M] where
   /-- The cost of each candidate measurement. -/
   cost : M → ℝ
@@ -101,33 +105,36 @@ def GreedySteps : List M → Finset M → List (Finset M) → Prop
         GreedySteps ys
           (if P.setCost (insert y acc) ≤ P.budget then insert y acc else acc) rest
 
-/-- A run of the source's Algorithm 2: it takes the best single candidate `best` by the
-evaluated objective, runs the loop over every candidate once from the empty selection, building
-the chain `chain` of partial selections, and returns whichever of the two has the greater
-evaluated value. -/
-def IsGreedyRun (chain : List (Finset M)) (output : Finset M) : Prop :=
-  ∃ (order : List M) (best : M) (final : Finset M),
+/-- A run of the source's Algorithm 2: it takes a candidate `best` of greatest evaluated value
+on its own, runs the loop over every candidate once from the empty selection, building the
+chain `chain` of partial selections, and returns whichever of `{best}` and the loop's selection
+has the greater evaluated value, either one when they are equal, as the algorithm's closing
+argmax leaves open. -/
+def IsGreedyRun (best : M) (chain : List (Finset M)) (output : Finset M) : Prop :=
+  ∃ (order : List M) (final : Finset M),
     order.Nodup ∧ (∀ y, y ∈ order) ∧
     (∀ z, P.approx {z} ≤ P.approx {best}) ∧
     P.GreedySteps order ∅ chain ∧ chain.getLast? = some final ∧
-    output = if P.approx final ≤ P.approx {best} then {best} else final
+    (output = {best} ∨ output = final) ∧
+    P.approx {best} ≤ P.approx output ∧ P.approx final ≤ P.approx output
 
-/-- The source's Definition 5.5, type 1: the greatest `γ` for which, at every selection of the
-run's chain, the gains of the single measurements of a set `A` sum to at least `γ` times the
-gain of `A` taken at once. -/
+/-- A lower bound on the type-1 greedy submodularity ratio of the source's Definition 5.5: a
+`γ` for which, at every selection of the run's chain, the gains of the single measurements of a
+set `A` sum to at least `γ` times the gain of `A` taken at once. The source defines the ratio
+as the greatest such `γ`, and says a lower bound on it suffices for the guarantee. -/
 def IsType1Ratio (chain : List (Finset M)) (γ : ℝ) : Prop :=
-  IsGreatest
-    {g : ℝ | ∀ A : Finset M, ∀ Y ∈ chain,
-      g * (P.objective (A ∪ Y) - P.objective Y) ≤
-        ∑ y ∈ A \ Y, (P.objective (insert y Y) - P.objective Y)} γ
+  ∀ A : Finset M, ∀ Y ∈ chain,
+    γ * (P.objective (A ∪ Y) - P.objective Y) ≤
+      ∑ y ∈ A \ Y, (P.objective (insert y Y) - P.objective Y)
 
-/-- The source's Definition 5.5, type 2: the greatest `γ` for which the best single
-measurement's value is at least `γ` times the gain of any measurement that the budget stops the
-run from adding at a selection of its chain. -/
+/-- A lower bound on the type-2 greedy submodularity ratio of the source's Definition 5.5: a
+`γ` for which the value of the run's best single measurement is at least `γ` times the gain of
+any measurement that the budget stops the run from adding at a selection of its chain. The
+source defines the ratio as the greatest such `γ`, and says a lower bound on it suffices for
+the guarantee; when the run's budget stops no measurement, every `γ` is such a bound. -/
 def IsType2Ratio (chain : List (Finset M)) (best : M) (γ : ℝ) : Prop :=
-  IsGreatest
-    {g : ℝ | ∀ Y ∈ chain, ∀ y, y ∉ Y → P.budget < P.cost y + P.setCost Y →
-      g * (P.objective (insert y Y) - P.objective Y) ≤ P.objective {best} - P.objective ∅} γ
+  ∀ Y ∈ chain, ∀ y, y ∉ Y → P.budget < P.cost y + P.setCost Y →
+    γ * (P.objective (insert y Y) - P.objective Y) ≤ P.objective {best} - P.objective ∅
 
 /-- The least cost of a candidate measurement. -/
 def minCost [Nonempty M] : ℝ := univ.inf' univ_nonempty P.cost
@@ -139,56 +146,59 @@ end KnapsackSelection
 
 variable {M : Type*} [Fintype M] [DecidableEq M] [Nonempty M]
 
-/-- **Greedy guarantee for the log-determinant criterion** (Ye, Paré and Sundaram, Theorem 5.4).
-Let `P` be a budgeted measurement-selection problem recast as the source's Problem (P), with an
-objective that is monotone nondecreasing and submodular, as the log-determinant criterion
-$f_{Pd}(\mathcal Y) = \ln\det(F_p + H(\mathcal Y)) - \ln\det F_p$ is. Then the output
+/-- **Greedy guarantee for a monotone submodular objective** (Ye, Paré and Sundaram,
+Theorem 5.4). Let `P` be a budgeted measurement-selection problem recast as the source's
+Problem (P), whose objective `f` is monotone nondecreasing and submodular. Then the output
 $\mathcal Y^g$ of any run of the source's Algorithm 2 on `P` satisfies
 
-$$f_{Pd}(\mathcal Y^g) \ \ge\ \tfrac12 (1 - e^{-1}) f_{Pd}(\mathcal Y^\star)
+$$f(\mathcal Y^g) \ \ge\ \tfrac12 (1 - e^{-1}) f(\mathcal Y^\star)
   - \Bigl(\frac{B}{c_{\min}} + \frac32\Bigr)\varepsilon,$$
 
 where $\mathcal Y^\star$ is an optimal selection, $B$ the budget, $c_{\min}$ the least cost of a
 candidate measurement, and $\varepsilon$ the evaluation error of the approximation the run uses.
+The source's own objective of this kind is the log-determinant criterion
+$f_{Pd}(\mathcal Y) = \ln\det(F_p + H(\mathcal Y)) - \ln\det F_p$ of its (42), which it argues
+is monotone nondecreasing and submodular.
 
 Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
-Using Limited Measurements*, SIAM Journal on Control and Optimization 60 (2022), S49–S74,
-doi:10.1137/20m1377801; arXiv:2105.04750v1, Theorem 5.4, stated there for the log-determinant
-objective of its (42), whose monotonicity and submodularity are hypotheses here. -/
-public theorem_wanted greedy_logDet_bound
-    (P : KnapsackSelection M) (chain : List (Finset M)) (output optimal : Finset M)
-    (hmono : ∀ Y Z : Finset M, Y ⊆ Z → P.objective Y ≤ P.objective Z)
-    (hsub : ∀ (Y Z : Finset M) (y : M), Y ⊆ Z →
-      P.objective Z + P.objective (insert y Y) ≤ P.objective (insert y Z) + P.objective Y)
-    (hrun : P.IsGreedyRun chain output) (hopt : P.IsOptimal optimal) :
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Theorem 5.4, stated there for that
+objective. The source does not prove it: it says the bound follows by the arguments for
+Theorem 1 of Krause and Guestrin's note on budgeted submodular maximization, and omits the
+details. -/
+public theorem_wanted greedy_submodular_bound
+    (P : KnapsackSelection M) (best : M) (chain : List (Finset M)) (output optimal : Finset M)
+    (hmono : Monotone P.objective)
+    (hsub : Cslib.Algorithms.Lean.MaxNTimesCoverage.IsSubmodular P.objective)
+    (hrun : P.IsGreedyRun best chain output) (hopt : P.IsOptimal optimal) :
     (1 - Real.exp (-1)) / 2 * P.objective optimal -
         (P.budget / P.minCost + 3 / 2) * P.error ≤ P.objective output
 
-/-- **Greedy guarantee for the trace criterion** (Ye, Paré and Sundaram, Theorem 5.7). For the
-trace criterion $f_{Pa}(\mathcal Y) = \operatorname{tr}(F_p^{-1})
-- \operatorname{tr}((F_p + H(\mathcal Y))^{-1})$, which is monotone nondecreasing but in general
-not submodular, the guarantee degrades through the two greedy submodularity ratios
-$\gamma_1, \gamma_2 \ge 0$ of the run (Definition 5.5): the output $\mathcal Y^g$ of any run of
-the source's Algorithm 2 satisfies
+/-- **Greedy guarantee through the submodularity ratios** (Ye, Paré and Sundaram, Theorem 5.7).
+Let `P` be a budgeted measurement-selection problem recast as the source's Problem (P), whose
+objective `f` is monotone nondecreasing, and let $\gamma_1, \gamma_2 \ge 0$ be lower bounds on
+the two greedy submodularity ratios of a run of the source's Algorithm 2 on `P`
+(Definition 5.5). Then that run's output $\mathcal Y^g$ satisfies
 
-$$f_{Pa}(\mathcal Y^g) \ \ge\ \frac{\min\{\gamma_2, 1\}}{2}(1 - e^{-\gamma_1})
-  f_{Pa}(\mathcal Y^\star) - \Bigl(\frac{B + c_{\max}}{c_{\min}} + 1\Bigr)\varepsilon,$$
+$$f(\mathcal Y^g) \ \ge\ \frac{\min\{\gamma_2, 1\}}{2}(1 - e^{-\gamma_1})
+  f(\mathcal Y^\star) - \Bigl(\frac{B + c_{\max}}{c_{\min}} + 1\Bigr)\varepsilon,$$
 
 where $\mathcal Y^\star$ is an optimal selection, $B$ the budget, $c_{\min}$ and $c_{\max}$ the
 least and greatest costs of a candidate measurement, and $\varepsilon$ the evaluation error of
-the approximation the run uses.
+the approximation the run uses. The source's own objective of this kind is the trace criterion
+$f_{Pa}(\mathcal Y) = \operatorname{tr}(F_p^{-1})
+- \operatorname{tr}((F_p + H(\mathcal Y))^{-1})$ of its (39), which it argues is monotone
+nondecreasing and shows is in general not submodular.
 
 Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
-Using Limited Measurements*, SIAM Journal on Control and Optimization 60 (2022), S49–S74,
-doi:10.1137/20m1377801; arXiv:2105.04750v1, Theorem 5.7, stated there for the trace objective
-of its (39), whose monotonicity is a hypothesis here. -/
-public theorem_wanted greedy_trace_bound
-    (P : KnapsackSelection M) (chain : List (Finset M)) (output optimal : Finset M)
-    (best : M) (γ₁ γ₂ : ℝ)
-    (hmono : ∀ Y Z : Finset M, Y ⊆ Z → P.objective Y ≤ P.objective Z)
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Theorem 5.7, stated and proved there
+for that objective and for the ratios themselves, which the source says lower bounds may
+replace. -/
+public theorem_wanted greedy_ratio_bound
+    (P : KnapsackSelection M) (best : M) (chain : List (Finset M)) (output optimal : Finset M)
+    (γ₁ γ₂ : ℝ) (hmono : Monotone P.objective)
     (hγ₁ : P.IsType1Ratio chain γ₁) (hγ₁0 : 0 ≤ γ₁)
     (hγ₂ : P.IsType2Ratio chain best γ₂) (hγ₂0 : 0 ≤ γ₂)
-    (hrun : P.IsGreedyRun chain output) (hopt : P.IsOptimal optimal) :
+    (hrun : P.IsGreedyRun best chain output) (hopt : P.IsOptimal optimal) :
     min γ₂ 1 / 2 * (1 - Real.exp (-γ₁)) * P.objective optimal -
         ((P.budget + P.maxCost) / P.minCost + 1) * P.error ≤ P.objective output
 
