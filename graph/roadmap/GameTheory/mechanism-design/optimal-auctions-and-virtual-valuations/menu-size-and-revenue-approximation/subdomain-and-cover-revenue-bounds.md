@@ -30,7 +30,7 @@ The following two inequalities hold.
    \mathrm{Rev}(F)\le\sum_{i=1}^m F(A_i)\mathrm{Rev}(F|_{A_i}).
    $$
 
-The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{R}_+^0$ consists of the empty vector. Empty sets and sets of probability zero are allowed.
+The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{R}_+^0$ consists of the empty vector. Empty sets and sets of probability zero are allowed. For $m=0$ the cover hypothesis cannot hold: the empty union is empty and $\mathbb{R}_+^n$ is nonempty.
 
 ## Depends on
 
