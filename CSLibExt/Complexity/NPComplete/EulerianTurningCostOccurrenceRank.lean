@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.EulerianTurningCostPreparedNameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.EnumerationPositions
 
 /-!
 # Computing the local rank of an occurrence from the raw prefix
@@ -25,22 +26,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 open Cslib.Logic.LegacyPL Computability
 open Cslib.Complexity.PolynomialEncoding.StackWords
 
-private theorem idxOf_filter_eq_prefix {α : Type*} [BEq α] [LawfulBEq α] (xs : List α)
-    (p : α → Bool) (x : α) (hx : x ∈ xs) (hp : p x = true) :
-    (xs.filter p).idxOf x = ((xs.take (xs.idxOf x)).filter p).length := by
-  induction xs with
-  | nil => exact (List.not_mem_nil hx).elim
-  | cons y ys ih =>
-    by_cases h : y = x
-    · subst y
-      rw [List.filter_cons_of_pos hp, List.idxOf_cons_self, List.idxOf_cons_self]
-      rfl
-    · have ht := ih (List.mem_of_ne_of_mem (Ne.symm h) hx)
-      by_cases hy : p y = true
-      · rw [List.filter_cons_of_pos hy, List.idxOf_cons_ne _ h, List.idxOf_cons_ne _ h,
-          List.take_succ_cons, List.filter_cons_of_pos hy, List.length_cons, ht]
-      · rw [List.filter_cons_of_neg hy, List.idxOf_cons_ne _ h, List.take_succ_cons,
-          List.filter_cons_of_neg hy, ht]
+open Cslib.Complexity.PolynomialEncoding.OrderedEnumeration
 
 /-- Count the preceding corners of the same variable without any other reordering. -/
 theorem TriangleFormula.occurrenceIndex_eq_prefix {n : ℕ} (φ : TriangleFormula n) (q : φ.Corner) :

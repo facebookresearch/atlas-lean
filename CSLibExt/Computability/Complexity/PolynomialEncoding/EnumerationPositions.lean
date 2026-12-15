@@ -148,4 +148,22 @@ theorem sigma_numbering_val {β : α → Type*} [DecidableEq α] [∀ a, Decidab
     ((A.sigma B).numbering ⟨a, b⟩).val = fiberOffset A.entries B a + ((B a).numbering b).val :=
   idx_sigma A.entries B a b (A.complete a)
 
+/-- A retained item is numbered by the count of retained entries strictly before it. -/
+theorem idxOf_filter_eq_prefix {α : Type*} [BEq α] [LawfulBEq α] (xs : List α)
+    (p : α → Bool) (x : α) (hx : x ∈ xs) (hp : p x = true) :
+    (xs.filter p).idxOf x = ((xs.take (xs.idxOf x)).filter p).length := by
+  induction xs with
+  | nil => exact (List.not_mem_nil hx).elim
+  | cons y ys ih =>
+    by_cases h : y = x
+    · subst y
+      rw [List.filter_cons_of_pos hp, List.idxOf_cons_self, List.idxOf_cons_self]
+      rfl
+    · have ht := ih (List.mem_of_ne_of_mem (Ne.symm h) hx)
+      by_cases hy : p y = true
+      · rw [List.filter_cons_of_pos hy, List.idxOf_cons_ne _ h, List.idxOf_cons_ne _ h,
+          List.take_succ_cons, List.filter_cons_of_pos hy, List.length_cons, ht]
+      · rw [List.filter_cons_of_neg hy, List.idxOf_cons_ne _ h, List.take_succ_cons,
+          List.filter_cons_of_neg hy, ht]
+
 end Cslib.Complexity.PolynomialEncoding.OrderedEnumeration

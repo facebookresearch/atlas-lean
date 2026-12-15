@@ -42,7 +42,8 @@ theorem compactFormula_flatten (φ : CNF) :
       simp only [List.map_cons, List.flatten_cons, List.map_append, ih]
   exact h φ
 
-private theorem occurrenceWords_eq (φ : CNF) : occurrenceWords φ =
+/-- The raw name table follows the exact flattened literal order. -/
+theorem occurrenceWords_eq (φ : CNF) : occurrenceWords φ =
     (φ.flatten.map Prod.fst).map encodeNat := by
   have h (cs : CNF) : cs.flatMap (List.map Prod.fst) = cs.flatten.map Prod.fst := by
     induction cs with

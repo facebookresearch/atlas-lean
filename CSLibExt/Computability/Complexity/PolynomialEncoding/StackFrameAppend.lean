@@ -66,4 +66,28 @@ theorem prependFramedCopy_run (l : Fin 5 ↪ K) (S : Store K)
   change 2 * (S (l 0)).length + 2 + ((S (l 0)).length + 1 + (w.length + 1)) ≤ _
   omega
 
+/-- Put a framed copy onto a reverse accumulator without consuming the original word. -/
+noncomputable def frameReverseCopy (l : Fin 4 ↪ K) : Program K Unit :=
+  bind (copy (l 0) (l 2) (l 3)) (fun _ => frame (l 2) (l 1))
+
+/-- The reverse frame copy charges reading and framing the complete source word. -/
+theorem frameReverseCopy_run (l : Fin 4 ↪ K) (S : Store K) (h₂ : S (l 2) = []) (h₃ : S (l 3) = []) :
+    Works (frameReverseCopy l) (3 * (S (l 0)).length + 3) S
+      (some ((), update S (l 1) ((delimit (S (l 0))).reverse ++ S (l 1)))) := by
+  let x := S (l 0)
+  let T := update S (l 2) x
+  have ne {i j : Fin 4} (h : i ≠ j) : l i ≠ l j := fun e => h (l.injective e)
+  have hCopy := copy_run (l 0) (l 2) (l 3) (ne (by decide)) (ne (by decide)) (ne (by decide)) S h₃
+  rw [h₂, List.append_nil] at hCopy
+  have ht₂ : T (l 2) = x := update_self _ _ _
+  have ht₁ : T (l 1) = S (l 1) := update_of_ne (ne (by decide)) _ _
+  have hFrame := frame_run (l 2) (l 1) (ne (by decide)) T
+  rw [ht₂, ht₁] at hFrame
+  have hS : setTwo T (l 2) (l 1) [] ((delimit x).reverse ++ S (l 1)) =
+      update S (l 1) ((delimit x).reverse ++ S (l 1)) := by
+    simp only [setTwo, T, update_idem, ← h₂, update_eq_self]
+  rw [hS] at hFrame
+  have hw := bind_some (q := fun _ => frame (l 2) (l 1)) hCopy hFrame
+  exact hw.mono (by dsimp only [x]; omega)
+
 end Cslib.Complexity.PolynomialEncoding.StackWords
