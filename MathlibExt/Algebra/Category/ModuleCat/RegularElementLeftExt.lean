@@ -114,6 +114,7 @@ theorem leftProjectiveModel_d_one_zero (a : R) (ha : IsRightRegular a) :
   change (leftOppositeEquivalence.{u, v} R).functor.map
     ((projectiveResolution.{u, v} Rᵐᵒᵖ (op a) (isLeftRegular_op.2 ha)).complex.d 1 0) = _
   rw [projectiveResolution_d_one_zero]
+  rfl
 
 variable (M : ModuleCat.{max u v} R)
 
@@ -162,8 +163,9 @@ instance leftExtTransport_isIso (a : R) : IsIso (leftExtTransport.{u, v} R M a) 
   haveI : Mono b := (AddCommGrpCat.mono_iff_injective b).2 hb.injective
   haveI : Epi b := (AddCommGrpCat.epi_iff_surjective b).2 hb.surjective
   haveI : IsIso b := isIso_of_mono_of_epi b
-  change IsIso (b ≫ (extFunctorObj (leftQuotient.{u, v} R a) 1).map
-    ((leftOppositeEquivalence.{u, v} R).counitIso.app M).hom)
+  let E := (extFunctorObj (leftQuotient.{u, v} R a) 1).mapIso
+    ((leftOppositeEquivalence.{u, v} R).counitIso.app M)
+  change IsIso (b ≫ E.hom)
   infer_instance
 
 /-- The transport retains the actual positive original left connecting class. -/
@@ -176,7 +178,7 @@ theorem leftExtTransport_class (a : R) (ha : IsRightRegular a) (m : M) :
       (Ext.mk₀ (regularHomFrom.{u, v} Rᵐᵒᵖ (leftCoefficientModel.{u, v} R M) m))
         (add_zero 1)).mapExactFunctor (leftOppositeEquivalence.{u, v} R).functor).comp
     (Ext.mk₀ ((leftOppositeEquivalence.{u, v} R).counitIso.app M).hom) (add_zero 1) = _
-  rw [ShortComplex.ShortExact.extClass_comp_mk₀_mapExactFunctor_postcomp]
+  erw [ShortComplex.ShortExact.extClass_comp_mk₀_mapExactFunctor_postcomp]
   rfl
 
 /-- The actual left Ext group has its earned scalar-action cokernel identification. -/
@@ -202,7 +204,7 @@ theorem leftQuotientExtOneIso_class (a : R) (ha : IsRightRegular a) (m : M) :
     ((quotientExtOneIso.{u, v} Rᵐᵒᵖ (leftCoefficientModel.{u, v} R M)
       (op a) (isLeftRegular_op.2 ha)).hom
         (E.inv (leftQuotientExtOneClass.{u, v} R M a ha m))) = _
-  rw [hm, quotientExtOneIso_class]
+  erw [hm, quotientExtOneIso_class]
   rfl
 
 /-- The inverse comparison represents exactly the original positive left connecting class. -/

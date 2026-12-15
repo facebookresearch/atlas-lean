@@ -58,14 +58,13 @@ theorem extMk_hom_after_augmentation {n : ℕ} (f : P.complex.X n ⟶ Y)
     NatTrans.id_app, Category.id_comp]
   rw [ShiftedHom.mk₀_comp]
   simp only [Category.assoc, IsIso.hom_inv_id_assoc]
+  exact ShiftedHom.comp_mk₀_id _ (0 : ℤ) rfl
 
 end Augmentation
 
 section Presentation
 
 variable (S : ShortComplex C) (hS : S.ShortExact) [Projective S.X₁] [Projective S.X₂]
-
-attribute [local reducible] ofPresentation presentationComplex presentationX
 
 local notation "P" => ofPresentation S hS
 local notation "single" => CochainComplex.singleFunctor C (0 : ℤ)
@@ -75,34 +74,41 @@ local notation "cone" =>
 /-- An original degree-one coefficient gives a native single cocycle in the existing model. -/
 def presentationCoefficientCocycle {Y : C} (k : S.X₁ ⟶ Y) :
     Cocycle (P).cochainComplex ((single).obj Y) 1 :=
-  Cocycle.toSingleMk (((P).cochainComplexXIso (-1) 1 rfl).hom ≫ k) (by decide)
+  let k' : (P).complex.X 1 ⟶ Y := k
+  Cocycle.toSingleMk (X := Y) (((P).cochainComplexXIso (-1) 1 rfl).hom ≫ k') (by decide)
     (-2) (by decide) (by
       rw [(P).cochainComplex_d _ _ 2 1 rfl rfl]
-      change (((P).cochainComplexXIso (-2) 2 rfl).hom ≫
-        (presentationComplex S).d 2 1 ≫ ((P).cochainComplexXIso (-1) 1 rfl).inv) ≫
-          (((P).cochainComplexXIso (-1) 1 rfl).hom ≫ k) = 0
-      simp only [presentationComplex_d_succ, CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp])
+      have hd : (P).complex.d 2 1 = 0 := presentationComplex_d_succ S 0
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, hd,
+        CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp])
 
 /-- An actual compatible lift into the presentation makes every degree-one coefficient closed. -/
 theorem presentationLift_coefficient_closed {Y : C} (Q : ProjectiveResolution S.X₃)
     (φ : Hom Q P (𝟙 S.X₃)) (k : S.X₁ ⟶ Y) :
     Q.complex.d 2 1 ≫ (φ.hom.f 1 ≫ k) = 0 := by
+  let k' : (P).complex.X 1 ⟶ Y := k
+  have hd : (P).complex.d 2 1 = 0 := presentationComplex_d_succ S 0
+  change Q.complex.d 2 1 ≫ (φ.hom.f 1 ≫ k') = 0
   calc
-    _ = φ.hom.f 2 ≫ ((presentationComplex S).d 2 1 ≫ k) := by
+    _ = (φ.hom.f 2 ≫ (P).complex.d 2 1) ≫ k' := by
       simpa only [Category.assoc] using
-        congrArg (fun f : Q.complex.X 2 ⟶ S.X₁ => f ≫ k) (φ.hom.comm 2 1).symm
-    _ = 0 := by simp only [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp, CategoryTheory.Limits.comp_zero]
+        congrArg (fun f : Q.complex.X 2 ⟶ (P).complex.X 1 => f ≫ k')
+          (φ.hom.comm 2 1).symm
+    _ = 0 := by simp only [hd, CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp]
 
 /-- The actual lifted coefficient is a native single cocycle in every supplied resolution. -/
 def resolutionPresentationCoefficientCocycle {Y : C} (Q : ProjectiveResolution S.X₃)
     (φ : Hom Q P (𝟙 S.X₃)) (k : S.X₁ ⟶ Y) :
     Cocycle Q.cochainComplex ((single).obj Y) 1 :=
-  Cocycle.toSingleMk ((Q.cochainComplexXIso (-1) 1 rfl).hom ≫ φ.hom.f 1 ≫ k) (by decide)
+  let k' : (P).complex.X 1 ⟶ Y := k
+  Cocycle.toSingleMk (X := Y)
+    ((Q.cochainComplexXIso (-1) 1 rfl).hom ≫ φ.hom.f 1 ≫ k') (by decide)
     (-2) (by decide) (by
-      simp only [Q.cochainComplex_d _ _ 2 1 rfl rfl]
+      rw [Q.cochainComplex_d _ _ 2 1 rfl rfl]
       simpa only [Category.assoc, Iso.inv_hom_id_assoc, CategoryTheory.Limits.comp_zero] using
-        congrArg (fun f => (Q.cochainComplexXIso (-2) 2 rfl).hom ≫ f)
-          (presentationLift_coefficient_closed S hS Q φ k))
+        congrArg (fun f : Q.complex.X 2 ⟶ Y =>
+          (Q.cochainComplexXIso (-2) 2 rfl).hom ≫ f)
+          (presentationLift_coefficient_closed S hS Q φ k'))
 
 /-- The lifted native cocycle has its explicit original degree-one component. -/
 theorem resolutionPresentationCoefficientCocycle_v {Y : C} (Q : ProjectiveResolution S.X₃)
@@ -117,22 +123,32 @@ theorem resolutionPresentationCoefficientCocycle_v {Y : C} (Q : ProjectiveResolu
 
 /-- The original degree-zero identity is a single cochain of the presentation model. -/
 def presentationDegreeZeroCochain : Cochain (P).cochainComplex ((single).obj S.X₂) 0 :=
-  Cochain.toSingleMk ((P).cochainComplexXIso 0 0 rfl).hom rfl
+  let f₀ : (P).cochainComplex.X 0 ⟶ S.X₂ := ((P).cochainComplexXIso 0 0 rfl).hom
+  Cochain.toSingleMk (X := S.X₂) f₀ rfl
 
 /-- The native single-cochain differential is negative, cancelling the first presentation arrow. -/
 theorem presentationConeLift_relation :
     δ 0 1 (presentationDegreeZeroCochain S hS) +
         (presentationCoefficientCocycle S hS (𝟙 S.X₁)).1.comp
           (Cochain.ofHom ((single).map S.f)) (add_zero 1) = 0 := by
-  have hd : (P).cochainComplex.d (-1) 0 ≫ ((P).cochainComplexXIso 0 0 rfl).hom =
-      ((P).cochainComplexXIso (-1) 1 rfl).hom ≫ S.f := by
-    simp only [(P).cochainComplex_d _ _ 1 0 rfl rfl, Category.assoc,
-      Iso.inv_hom_id, Category.comp_id]
-    change ((P).cochainComplexXIso (-1) 1 rfl).hom ≫ (presentationComplex S).d 1 0 = _
-    rw [presentationComplex_d_zero]
-  simp only [presentationCoefficientCocycle, presentationDegreeZeroCochain, Category.comp_id]
-  change δ 0 1 (Cochain.toSingleMk ((P).cochainComplexXIso 0 0 rfl).hom rfl) +
-      (Cochain.toSingleMk ((P).cochainComplexXIso (-1) 1 rfl).hom (by decide)).comp
+  let f₀ : (P).cochainComplex.X 0 ⟶ S.X₂ := ((P).cochainComplexXIso 0 0 rfl).hom
+  let f₁ : (P).cochainComplex.X (-1) ⟶ S.X₁ := ((P).cochainComplexXIso (-1) 1 rfl).hom
+  have hd : (P).cochainComplex.d (-1) 0 ≫ f₀ = f₁ ≫ S.f := by
+    change (P).cochainComplex.d (-1) 0 ≫ ((P).cochainComplexXIso 0 0 rfl).hom =
+      ((P).cochainComplexXIso (-1) 1 rfl).hom ≫ S.f
+    erw [(P).cochainComplex_d _ _ 1 0 rfl rfl, Category.assoc, Category.assoc,
+      Iso.inv_hom_id, Category.comp_id, presentationComplex_d_zero]
+  have hf₁ : ((P).cochainComplexXIso (-1) 1 rfl).hom ≫ (𝟙 S.X₁) = f₁ :=
+    Category.comp_id ((P).cochainComplexXIso (-1) 1 rfl).hom
+  have hc : (presentationCoefficientCocycle S hS (𝟙 S.X₁)).1 =
+      Cochain.toSingleMk (X := S.X₁) f₁ (by decide) := by
+    change Cochain.toSingleMk (X := S.X₁)
+      (((P).cochainComplexXIso (-1) 1 rfl).hom ≫ (𝟙 S.X₁)) (by decide) = _
+    exact congrArg (fun f : (P).cochainComplex.X (-1) ⟶ S.X₁ =>
+      Cochain.toSingleMk (X := S.X₁) f (show (-1 : ℤ) + 1 = 0 by decide)) hf₁
+  rw [hc]
+  change δ 0 1 (Cochain.toSingleMk (X := S.X₂) f₀ rfl) +
+      (Cochain.toSingleMk (X := S.X₁) f₁ (by decide)).comp
         (Cochain.ofHom ((single).map S.f)) (add_zero 1) = 0
   rw [← Cochain.toSingleMk_postcomp, Cochain.δ_toSingleMk _ _ 1 (-1) (by decide), hd]
   simp only [Int.negOnePow_one, Units.neg_smul, one_smul, neg_add_cancel]
@@ -159,11 +175,12 @@ theorem presentationConeComparison_augmentation :
     CochainComplex.mappingCone.inl_v_descShortComplex_f, CategoryTheory.Limits.comp_zero,
     CochainComplex.mappingCone.inr_f_descShortComplex_f, zero_add]
   rw [(P).π'_f_zero]
-  change (Cochain.toSingleMk ((P).cochainComplexXIso 0 0 rfl).hom rfl).v 0 0 rfl ≫
+  let f₀ : (P).cochainComplex.X 0 ⟶ S.X₂ := ((P).cochainComplexXIso 0 0 rfl).hom
+  change (Cochain.toSingleMk (X := S.X₂) f₀ rfl).v 0 0 rfl ≫
       ((single).map S.g).f 0 =
     ((P).cochainComplexXIso 0 0 rfl).hom ≫ (presentationAugmentation S).f 0 ≫
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₃).inv
-  rw [Cochain.toSingleMk_v, HomologicalComplex.single_map_f_self,
+  erw [Cochain.toSingleMk_v, HomologicalComplex.single_map_f_self,
     presentationAugmentation_f_zero]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
@@ -199,7 +216,7 @@ variable [HasExt.{w} C]
 theorem ofPresentation_extMk_id_eq_neg_extClass :
     (P).extMk (𝟙 S.X₁) 2 rfl
         (by change (presentationComplex S).d 2 1 ≫ 𝟙 S.X₁ = 0
-            rw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) = -hS.extClass := by
+            erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) = -hS.extClass := by
   letI := HasDerivedCategory.standard C
   have hYon : DerivedCategory.Q.map (P).π' ≫ hS.singleδ =
       ShiftedHom.map
@@ -210,7 +227,7 @@ theorem ofPresentation_extMk_id_eq_neg_extClass :
       presentationConeComparison_triangle]
     rfl
   apply Ext.homEquiv.injective
-  rw [← cancel_epi (DerivedCategory.Q.map (P).π'), Ext.neg_hom,
+  erw [← cancel_epi (DerivedCategory.Q.map (P).π'), Ext.neg_hom,
     ShortComplex.ShortExact.extClass_hom, Preadditive.comp_neg, hYon]
   rw [extMk_hom_after_augmentation]
   change ShiftedHom.map
@@ -225,7 +242,7 @@ theorem ofPresentation_extMk_id_eq_neg_extClass :
 theorem ofPresentation_extMk_eq_neg_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
     (P).extMk k 2 rfl
         (by change (presentationComplex S).d 2 1 ≫ k = 0
-            rw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) =
+            erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) =
       -(hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) := by
   have h := congrArg (fun x : Ext S.X₃ S.X₁ 1 => x.comp (Ext.mk₀ k) (add_zero 1))
     (ofPresentation_extMk_id_eq_neg_extClass S hS)
@@ -236,11 +253,11 @@ theorem ofPresentation_extMk_eq_neg_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
 theorem ofPresentation_extMk_neg_eq_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
     (P).extMk (-k) 2 rfl
         (by change (presentationComplex S).d 2 1 ≫ (-k) = 0
-            rw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) =
+            erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) =
       hS.extClass.comp (Ext.mk₀ k) (add_zero 1) := by
   have hk : (P).complex.d 2 1 ≫ k = 0 := by
     change (presentationComplex S).d 2 1 ≫ k = 0
-    rw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]
+    erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]
   calc
     _ = -((P).extMk k 2 rfl hk) := (neg_extMk P k 2 rfl hk).symm
     _ = _ := by rw [ofPresentation_extMk_eq_neg_extClass_comp, neg_neg]
@@ -249,10 +266,10 @@ theorem ofPresentation_extMk_neg_eq_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
 theorem ofPresentation_extEquiv_extClass_comp {Y : C} (k : S.X₁ ⟶ Y) :
     (P).extEquivCohomologyClass (hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) =
       CohomologyClass.mk (presentationCoefficientCocycle S hS (-k)) := by
-  rw [← ofPresentation_extMk_neg_eq_extClass_comp S hS k]
+  erw [← ofPresentation_extMk_neg_eq_extClass_comp S hS k]
   exact extEquivCohomologyClass_extMk P (-k) 2 rfl
     (by change (presentationComplex S).d 2 1 ≫ (-k) = 0
-        rw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp])
+        erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp])
 
 /-- The actual lifted native Ext constructor retains the same negative original Yoneda sign. -/
 theorem resolutionPresentation_extMk_eq_neg_extClass_comp {Y : C}
@@ -261,7 +278,7 @@ theorem resolutionPresentation_extMk_eq_neg_extClass_comp {Y : C}
       -(hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) := by
   have h := mk₀_comp_extMk (R := P) k 2 rfl
     (by change (presentationComplex S).d 2 1 ≫ k = 0
-        simp only [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) φ
+        erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) φ
   simpa only [Ext.mk₀_id_comp, ofPresentation_extMk_eq_neg_extClass_comp] using h.symm
 
 /-- The actual lift of the negative coefficient gives the positive original Yoneda class. -/
@@ -272,7 +289,7 @@ theorem resolutionPresentation_extMk_neg_eq_extClass_comp {Y : C}
       hS.extClass.comp (Ext.mk₀ k) (add_zero 1) := by
   have h := mk₀_comp_extMk (R := P) (-k) 2 rfl
     (by change (presentationComplex S).d 2 1 ≫ (-k) = 0
-        simp only [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) φ
+        erw [presentationComplex_d_succ, CategoryTheory.Limits.zero_comp]) φ
   simpa only [Ext.mk₀_id_comp, ofPresentation_extMk_neg_eq_extClass_comp] using h.symm
 
 /-- The positive original Yoneda class has an explicit lifted negative-cocycle representative. -/
@@ -280,7 +297,7 @@ theorem resolutionPresentationPositiveCocycle_mk {Y : C}
     (Q : ProjectiveResolution S.X₃) (φ : Hom Q P (𝟙 S.X₃)) (k : S.X₁ ⟶ Y) :
     CohomologyClass.mk (resolutionPresentationCoefficientCocycle S hS Q φ (-k)) =
       Q.extEquivCohomologyClass (hS.extClass.comp (Ext.mk₀ k) (add_zero 1)) := by
-  rw [← resolutionPresentation_extMk_neg_eq_extClass_comp S hS Q φ k]
+  erw [← resolutionPresentation_extMk_neg_eq_extClass_comp S hS Q φ k]
   exact (extEquivCohomologyClass_extMk Q (φ.hom.f 1 ≫ (-k)) 2 rfl
     (presentationLift_coefficient_closed S hS Q φ (-k))).symm
 

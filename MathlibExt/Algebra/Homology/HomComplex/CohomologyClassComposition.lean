@@ -218,9 +218,13 @@ variable [Abelian C] [HasDerivedCategory.{t} C]
 /-- The native derived-category reader carries quotient composition to shifted composition. -/
 theorem toShiftedHom_comp (x : CohomologyClass F G a) (y : CohomologyClass G K b)
     (h : a + b = c) :
-    (comp x y h).toShiftedHom = ShiftedHom.comp (C := DerivedCategory C)
-      (a := a) (b := b) (c := c) (toShiftedHom x) (toShiftedHom y)
-      (show b + a = c from (add_comm b a).trans h) := by
+    toShiftedHom (C := C) (K := F) (L := K) (n := c) (comp x y h) =
+      ShiftedHom.comp (C := DerivedCategory C)
+        (X := DerivedCategory.Q.obj F) (Y := DerivedCategory.Q.obj G)
+        (Z := DerivedCategory.Q.obj K) (a := a) (b := b) (c := c)
+        (toShiftedHom (C := C) (K := F) (L := G) (n := a) x)
+        (toShiftedHom (C := C) (K := G) (L := K) (n := b) y)
+        (show b + a = c from (add_comm b a).trans h) := by
   obtain ⟨x, rfl⟩ := x.mk_surjective
   obtain ⟨y, rfl⟩ := y.mk_surjective
   simp only [comp_mk, toShiftedHom_mk]
