@@ -30,6 +30,10 @@ For every such $A$, the functor from objects of $\mathcal{X}$ over $\operatornam
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`, 28 July 2026), *Quot*, Situation ([Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)) and Lemma ([Tag 08W9](https://stacks.math.columbia.edu/tag/08W9)).

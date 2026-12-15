@@ -26,6 +26,10 @@ Then $\mathcal{X}$ satisfies openness of versality.
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`, 28 July 2026), *Artin's Axioms*, Lemma ([Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU)).
