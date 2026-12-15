@@ -101,7 +101,7 @@ private lemma mul_ne_top_real {x y : ℝ≥0∞} (hx : x ≠ ⊤) (hy : y ≠ �
     x * y ≠ ⊤ := by
   exact ENNReal.mul_ne_top hx hy
 
-private lemma pmf_ne_top (Ω : Type*) [Fintype Ω] (P : PMF Ω) (w : Ω) :
+private lemma pmf_ne_top (Ω : Type*) (P : PMF Ω) (w : Ω) :
     (P w : ℝ≥0∞) ≠ ⊤ := by
   exact PMF.apply_ne_top P w
 
@@ -110,15 +110,15 @@ private lemma exp_log_three (h3 : (0 : ℝ) < 3) : Real.exp (Real.log 3) = 3 := 
 
 /-! ## Finite-sum helpers -/
 
-private lemma sum_zero_eq (Ω : Type*) [Fintype Ω] (s : Finset Ω) :
+private lemma sum_zero_eq (Ω : Type*) (s : Finset Ω) :
     ∑ _w ∈ s, (0 : ℝ) = 0 := by
   exact Finset.sum_const_zero
 
-private lemma sum_singleton_eq (Ω : Type*) [Fintype Ω] (f : Ω → ℝ) (a : Ω) :
+private lemma sum_singleton_eq (Ω : Type*) (f : Ω → ℝ) (a : Ω) :
     ∑ w ∈ ({a} : Finset Ω), f w = f a := by
   exact Finset.sum_singleton f a
 
-private lemma sum_empty_eq (Ω : Type*) [Fintype Ω] (f : Ω → ℝ) :
+private lemma sum_empty_eq (Ω : Type*) (f : Ω → ℝ) :
     ∑ w ∈ (∅ : Finset Ω), f w = 0 := by
   exact Finset.sum_empty
 
