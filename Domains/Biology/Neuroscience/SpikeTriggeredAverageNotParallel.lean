@@ -27,7 +27,8 @@ import Mathlib.Tactic.Ring
 In a linear–nonlinear model a neuron responds to a stimulus `x ∈ ℝⁿ` with mean spike count
 `g(k · x)` for a filter `k` and a nonnegative nonlinearity `g`. Paninski (2003) showed that the
 spike-triggered average is consistent for the filter direction when the stimulus law is
-elliptically symmetric (`tendsto_spikeTriggeredAverage`, in
+elliptically symmetric, with `kᵀ Σ k > 0` and nonzero gain `E[g(k · x)(k · x)]`
+(`tendsto_spikeTriggeredAverage`, in
 `Domains.Biology.Neuroscience.SpikeTriggeredAverageTendstoSpikeTriggeredAverage`, which defines
 `spikeTriggeredAverage`, `covMatrix`, `IsSpherical` and `IsElliptical`), and that for `n ≥ 2` this
 is also necessary (Theorem 1, necessity; Appendix A.1, Eq. (9)): for every centered stimulus law
@@ -35,16 +36,19 @@ with finite second moments and positive definite covariance that is not elliptic
 some filter and nonnegative nonlinearity make the population spike-triggered average point away
 from `Σ k`. This module proves that necessity statement,
 `exists_spikeTriggeredAverage_not_parallel`, with the statement and docstring it had as a
-`theorem_wanted`.
+`theorem_wanted`, from a more general theorem,
+`exists_spikeTriggeredAverage_not_parallel_of_integrable`, which assumes neither centering nor
+finite second moments and takes the nonlinearity to have values in `[0, 1]`. These are the only
+public declarations of the module; every other declaration is private.
 
 ## The proof (derived here)
 
-The proof was derived here; Paninski's proof was not read for this module. It argues by
-contradiction. Suppose the population spike-triggered average is parallel to `Σ k` for every
-filter `k` and every nonnegative nonlinearity `g` that satisfies the integrability conditions. If
+The proof was derived here. It argues by contradiction. Suppose the population spike-triggered
+average is parallel to `Σ k` for every filter `k` and every nonlinearity `g` with values in
+`[0, 1]` that satisfies the integrability conditions. If
 `∫ g(k · x) dν = 0` the weighted mean is `0`, which is parallel to `Σ k` as well. So, taking
-positive and negative parts, `∫ g(k · x) • x dν = c • Σ k` for some `c` and every bounded
-measurable `g`.
+positive and negative parts, `∫ g(k · x) • x dν = c • Σ k` for some `c` and every measurable `g`
+with `|g| ≤ 1`.
 
 For `a`, `b` with `aᵀ Σ b = 0` and `bᵀ Σ b = aᵀ Σ a > 0`, put `k_t = cos t • a + sin t • b`. Then
 `k_tᵀ Σ k_t` is constant and the velocity `k_t'` satisfies `k_t'ᵀ Σ k_t = 0`. Differentiating
@@ -59,13 +63,12 @@ invariant under every orthogonal matrix, so that law is spherically symmetric, a
 under `A`.
 
 The proof uses only that `n ≥ 2`, that each coordinate `x_i` is integrable and that `covMatrix ν`
-is symmetric and positive definite; the finiteness of the second moments and the centering of `ν`
-in the statement are not used.
+is symmetric and positive definite, which is why the general theorem needs neither the centering
+nor the finiteness of the second moments of the statement. The nonlinearities it applies the
+hypothesis of the contradiction to take values in `[0, 1]`.
 
 Source: L. Paninski, "Convergence properties of three spike-triggered analysis techniques",
-Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1. The statement is the
-one the graph page and the `WantedExt` module it moved from give; the paper itself was not read
-for this module.
+Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1.
 -/
 
 @[expose] public section
@@ -85,28 +88,24 @@ private lemma integrable_smul_pi {ν : Measure (Fin n → ℝ)}
   simpa using (hxi i).bdd_mul hf.aestronglyMeasurable
     (ae_of_all _ fun x => by simpa [Real.norm_eq_abs] using hM x)
 
-private lemma integral_smul_apply {ν : Measure (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
-    (h : Integrable (fun x => f x • x) ν) (i : Fin n) :
-    (∫ x, f x • x ∂ν) i = ∫ x, f x * x i ∂ν := by
-  have := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).integral_comp_comm h
-  simpa using this.symm
-
+private lemma measurable_dot (v : Fin n → ℝ) : Measurable fun x : Fin n → ℝ => v ⬝ᵥ x := by
+  simp only [dotProduct]; fun_prop
 
 /-- The hypothesis of the contradiction, for every bounded nonnegative measurable nonlinearity. -/
 private lemma parallel_nonneg {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasure ν]
     (hxi : ∀ i, Integrable (fun x : Fin n → ℝ => x i) ν)
     (hneg : ∀ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k → ∀ g : ℝ → ℝ, Measurable g →
-      (∀ s, 0 ≤ g s) → Integrable (fun x => g (k ⬝ᵥ x)) ν →
+      (∀ s, 0 ≤ g s) → (∀ s, g s ≤ 1) →
+      Integrable (fun x => g (k ⬝ᵥ x)) ν →
       Integrable (fun x => g (k ⬝ᵥ x) • x) ν → 0 < ∫ x, g (k ⬝ᵥ x) ∂ν →
       ∃ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k))
     {k : Fin n → ℝ} (hk : 0 < k ⬝ᵥ covMatrix ν *ᵥ k) {g : ℝ → ℝ} (hg : Measurable g)
-    (hg0 : ∀ s, 0 ≤ g s) {M : ℝ} (hM : ∀ s, |g s| ≤ M) :
+    (hg0 : ∀ s, 0 ≤ g s) (hM : ∀ s, |g s| ≤ 1) :
     ∃ c : ℝ, ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k) := by
-  have hmk : Measurable fun x : Fin n → ℝ => k ⬝ᵥ x := by
-    simp only [dotProduct]; fun_prop
+  have hmk := measurable_dot k
   have hgk : Measurable fun x : Fin n → ℝ => g (k ⬝ᵥ x) := hg.comp hmk
   have hint1 : Integrable (fun x => g (k ⬝ᵥ x)) ν :=
-    Integrable.of_bound hgk.aestronglyMeasurable M (ae_of_all _ fun x => by
+    Integrable.of_bound hgk.aestronglyMeasurable 1 (ae_of_all _ fun x => by
       simpa [Real.norm_eq_abs] using hM _)
   have hint2 : Integrable (fun x => g (k ⬝ᵥ x) • x) ν :=
     integrable_smul_pi hxi hgk (fun x => hM _)
@@ -119,7 +118,7 @@ private lemma parallel_nonneg {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasu
     simp
   · have hpos : 0 < ∫ x, g (k ⬝ᵥ x) ∂ν :=
       lt_of_le_of_ne (integral_nonneg fun x => hg0 _) (Ne.symm h0)
-    obtain ⟨c, hc⟩ := hneg k hk g hg hg0 hint1 hint2 hpos
+    obtain ⟨c, hc⟩ := hneg k hk g hg hg0 (fun s => (le_abs_self _).trans (hM s)) hint1 hint2 hpos
     refine ⟨(∫ x, g (k ⬝ᵥ x) ∂ν) * c, ?_⟩
     rw [mul_smul, ← hc, smul_inv_smul₀ h0]
 
@@ -127,26 +126,26 @@ private lemma parallel_nonneg {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasu
 private lemma parallel_bounded {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasure ν]
     (hxi : ∀ i, Integrable (fun x : Fin n → ℝ => x i) ν)
     (hneg : ∀ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k → ∀ g : ℝ → ℝ, Measurable g →
-      (∀ s, 0 ≤ g s) → Integrable (fun x => g (k ⬝ᵥ x)) ν →
+      (∀ s, 0 ≤ g s) → (∀ s, g s ≤ 1) →
+      Integrable (fun x => g (k ⬝ᵥ x)) ν →
       Integrable (fun x => g (k ⬝ᵥ x) • x) ν → 0 < ∫ x, g (k ⬝ᵥ x) ∂ν →
       ∃ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k))
     {k : Fin n → ℝ} (hk : 0 < k ⬝ᵥ covMatrix ν *ᵥ k) {g : ℝ → ℝ} (hg : Measurable g)
-    {M : ℝ} (hM : ∀ s, |g s| ≤ M) :
+    (hM : ∀ s, |g s| ≤ 1) :
     ∃ c : ℝ, ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k) := by
-  have hmk : Measurable fun x : Fin n → ℝ => k ⬝ᵥ x := by
-    simp only [dotProduct]; fun_prop
+  have hmk := measurable_dot k
   obtain ⟨c₁, h₁⟩ := parallel_nonneg hxi hneg hk (g := fun s => max (g s) 0)
     (hg.max measurable_const) (fun s => le_max_right _ _)
-    (M := M) (fun s => by
+    (fun s => by
       rw [abs_of_nonneg (le_max_right _ _)]
       exact max_le (le_trans (le_abs_self _) (hM s)) (le_trans (abs_nonneg _) (hM s)))
   obtain ⟨c₂, h₂⟩ := parallel_nonneg hxi hneg hk (g := fun s => max (-g s) 0)
     (hg.neg.max measurable_const) (fun s => le_max_right _ _)
-    (M := M) (fun s => by
+    (fun s => by
       rw [abs_of_nonneg (le_max_right _ _)]
       exact max_le (le_trans (neg_le_abs _) (hM s)) (le_trans (abs_nonneg _) (hM s)))
   refine ⟨c₁ - c₂, ?_⟩
-  have hi : ∀ h : ℝ → ℝ, Measurable h → (∀ s, |h s| ≤ M) →
+  have hi : ∀ h : ℝ → ℝ, Measurable h → (∀ s, |h s| ≤ 1) →
       Integrable (fun x => h (k ⬝ᵥ x) • x) ν := fun h hh hb =>
     integrable_smul_pi hxi (hh.comp hmk) (fun x => hb _)
   have e : (fun x => g (k ⬝ᵥ x) • x) =
@@ -164,10 +163,6 @@ private lemma parallel_bounded {ν : Measure (Fin n → ℝ)} [IsProbabilityMeas
   · exact hi _ (hg.neg.max measurable_const) (fun s => by
       rw [abs_of_nonneg (le_max_right _ _)]
       exact max_le (le_trans (neg_le_abs _) (hM s)) (le_trans (abs_nonneg _) (hM s)))
-
-
-private lemma measurable_dot (v : Fin n → ℝ) : Measurable fun x : Fin n → ℝ => v ⬝ᵥ x := by
-  simp only [dotProduct]; fun_prop
 
 /-- The dot product with a fixed vector, as a continuous linear map. -/
 private noncomputable def dotCLM (v : Fin n → ℝ) : (Fin n → ℝ) →L[ℝ] ℝ :=
@@ -195,8 +190,7 @@ private lemma hasDerivAt_path_integral {ν : Measure (Fin n → ℝ)} [IsFiniteM
   have hdot : ∀ v : Fin n → ℝ, Integrable (fun x : Fin n → ℝ => v ⬝ᵥ x) ν := fun v => by
     simp only [dotProduct]
     exact integrable_finsetSum _ fun i _ => (hxi i).const_mul (v i)
-  have hdm : ∀ v : Fin n → ℝ, Measurable fun x : Fin n → ℝ => v ⬝ᵥ x := fun v => by
-    simp only [dotProduct]; fun_prop
+  have hdm : ∀ v : Fin n → ℝ, Measurable fun x : Fin n → ℝ => v ⬝ᵥ x := measurable_dot
   have hpt : ∀ (t : ℝ) (x : Fin n → ℝ), pathPt a b t ⬝ᵥ x =
       Real.cos t * (a ⬝ᵥ x) + Real.sin t * (b ⬝ᵥ x) := fun t x => by
     simp [pathPt, add_dotProduct, smul_dotProduct]
@@ -244,7 +238,6 @@ private lemma hasDerivAt_path_integral {ν : Measure (Fin n → ℝ)} [IsFiniteM
       exact (hφ (pathPt a b u ⬝ᵥ x)).comp u h1)
   exact key.2
 
-
 private lemma covMatrix_transpose (ν : Measure (Fin n → ℝ)) : (covMatrix ν)ᵀ = covMatrix ν := by
   ext i j
   simp [covMatrix, mul_comm]
@@ -273,7 +266,8 @@ private lemma quad_path {S : Matrix (Fin n) (Fin n) ℝ} (hS : Sᵀ = S) {a b : 
 private lemma path_integral_const {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasure ν]
     (hxi : ∀ i, Integrable (fun x : Fin n → ℝ => x i) ν)
     (hneg : ∀ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k → ∀ g : ℝ → ℝ, Measurable g →
-      (∀ s, 0 ≤ g s) → Integrable (fun x => g (k ⬝ᵥ x)) ν →
+      (∀ s, 0 ≤ g s) → (∀ s, g s ≤ 1) →
+      Integrable (fun x => g (k ⬝ᵥ x)) ν →
       Integrable (fun x => g (k ⬝ᵥ x) • x) ν → 0 < ∫ x, g (k ⬝ᵥ x) ∂ν →
       ∃ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k))
     {a b : Fin n → ℝ} (hr : 0 < a ⬝ᵥ covMatrix ν *ᵥ a)
@@ -287,7 +281,7 @@ private lemma path_integral_const {ν : Measure (Fin n → ℝ)} [IsProbabilityM
     convert h using 1
     obtain ⟨hq, hv⟩ := quad_path hS hbb hab t
     have hk : 0 < pathPt a b t ⬝ᵥ covMatrix ν *ᵥ pathPt a b t := by rw [hq]; exact hr
-    obtain ⟨c, hc⟩ := parallel_bounded hxi hneg hk (g := φ') hφ'c.measurable (M := 1) hφ'b
+    obtain ⟨c, hc⟩ := parallel_bounded hxi hneg hk (g := φ') hφ'c.measurable hφ'b
     have hint : Integrable (fun x => φ' (pathPt a b t ⬝ᵥ x) • x) ν := by
       refine integrable_smul_pi hxi ?_ (M := 1) (fun x => hφ'b _)
       exact hφ'c.measurable.comp (measurable_dot _)
@@ -300,7 +294,6 @@ private lemma path_integral_const {ν : Measure (Fin n → ℝ)} [IsProbabilityM
   have hc := is_const_of_deriv_eq_zero (fun t => (hD t).differentiableAt)
     (fun t => (hD t).deriv) t 0
   simpa [pathPt] using hc
-
 
 /-- In dimension `≥ 2`, a nonzero vector has a `S`-orthogonal vector of the same `S`-norm. -/
 private lemma exists_orth {S : Matrix (Fin n) (Fin n) ℝ} (hS : Sᵀ = S)
@@ -333,7 +326,6 @@ private lemma exists_orth {S : Matrix (Fin n) (Fin n) ℝ} (hS : Sᵀ = S)
     rw [← mul_assoc, Real.mul_self_sqrt (div_nonneg (hPD s hs).le hQ.le)]
     field_simp
     rfl
-
 
 /-- Two vectors of the same `S`-norm differ by a rotation in a `S`-orthogonal plane. -/
 private lemma exists_rotation {S : Matrix (Fin n) (Fin n) ℝ} (hS : Sᵀ = S)
@@ -399,7 +391,6 @@ private lemma exists_rotation {S : Matrix (Fin n) (Fin n) ℝ} (hS : Sᵀ = S)
     · rw [hcos, hsin, smul_smul, mul_inv_cancel₀ hσ.ne', one_smul, hw₀]
       simp
 
-
 private lemma posDef_apply {S : Matrix (Fin n) (Fin n) ℝ} (h : S.PosDef) {v : Fin n → ℝ}
     (hv : v ≠ 0) : 0 < v ⬝ᵥ S *ᵥ v := by
   simpa using h.dotProduct_mulVec_pos hv
@@ -409,7 +400,8 @@ private lemma posDef_apply {S : Matrix (Fin n) (Fin n) ℝ} (h : S.PosDef) {v : 
 private lemma integral_quad_invariant {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasure ν]
     (hxi : ∀ i, Integrable (fun x : Fin n → ℝ => x i) ν)
     (hneg : ∀ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k → ∀ g : ℝ → ℝ, Measurable g →
-      (∀ s, 0 ≤ g s) → Integrable (fun x => g (k ⬝ᵥ x)) ν →
+      (∀ s, 0 ≤ g s) → (∀ s, g s ≤ 1) →
+      Integrable (fun x => g (k ⬝ᵥ x)) ν →
       Integrable (fun x => g (k ⬝ᵥ x) • x) ν → 0 < ∫ x, g (k ⬝ᵥ x) ∂ν →
       ∃ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k))
     (hn : 2 ≤ n) (hpd : (covMatrix ν).PosDef) {s t : Fin n → ℝ}
@@ -430,7 +422,6 @@ private lemma integral_quad_invariant {ν : Measure (Fin n → ℝ)} [IsProbabil
       hφb hφ'b α
     rw [ht]
     exact this
-
 
 private lemma exists_factor {S : Matrix (Fin n) (Fin n) ℝ} (hS : S.PosDef) :
     ∃ A : Matrix (Fin n) (Fin n) ℝ, IsUnit A.det ∧ A * Aᵀ = S := by
@@ -457,12 +448,10 @@ private lemma apply_eq_dot (L : StrongDual ℝ (Fin n → ℝ)) (v : Fin n → �
     by_cases h : j = i <;> simp [h]
   rw [this, map_smul, smul_eq_mul, mul_comm]
 
-
 /-- Matrix algebra for the whitening: the quadratic form of `S = A Aᵀ` at `t ᵥ* M`. -/
 private lemma quad_vecMul {A M : Matrix (Fin n) (Fin n) ℝ} (t : Fin n → ℝ) :
     (t ᵥ* M) ⬝ᵥ (A * Aᵀ) *ᵥ (t ᵥ* M) = (t ᵥ* (M * A)) ⬝ᵥ (t ᵥ* (M * A)) := by
   rw [← mulVec_mulVec, dotProduct_mulVec, mulVec_transpose, vecMul_vecMul]
-
 
 private lemma dot_vecMul_orth {O : Matrix (Fin n) (Fin n) ℝ} (hO : O * Oᵀ = 1) (t : Fin n → ℝ) :
     (t ᵥ* O) ⬝ᵥ (t ᵥ* O) = t ⬝ᵥ t := by
@@ -486,8 +475,6 @@ private lemma charFunDual_map_mulVec (ν : Measure (Fin n → ℝ))
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
   beta_reduce
   rw [apply_eq_dot, dotProduct_mulVec]
-
-
 
 private lemma integral_exp_dot (ν : Measure (Fin n → ℝ)) [IsProbabilityMeasure ν]
     (u : Fin n → ℝ) :
@@ -515,7 +502,6 @@ private lemma integral_exp_dot (ν : Measure (Fin n → ℝ)) [IsProbabilityMeas
   · rw [integral_mul_const]
     congr 1
     exact integral_ofReal
-
 
 /-- A law whose cosine and sine transforms depend on `v` only through `vᵀ Σ v` is elliptical. -/
 private lemma isElliptical_of_quad_invariant {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasure ν]
@@ -555,6 +541,53 @@ private lemma isElliptical_of_quad_invariant {ν : Measure (Fin n → ℝ)} [IsP
       simp [mulVec_mulVec, hAinv]
     rw [hcomp, Measure.map_id]
 
+/-- **Elliptical symmetry is necessary for consistency, without centering** (Paninski 2003,
+Theorem 1, necessity; Appendix A.1, Eq. (9)). Let `n ≥ 2` and let `ν` be a probability law on
+`ℝⁿ` with each coordinate `x_i` integrable, whose second-moment matrix
+`Σ = covMatrix ν`, `Σ_ij = ∫ x_i x_j dν`, is positive definite, and which is not elliptically
+symmetric. Then there are a filter `k` with `kᵀ Σ k > 0` and a measurable nonlinearity `g` with
+values in `[0, 1]` and with `g(k · x)` and `g(k · x) x` integrable and `∫ g(k · x) dν > 0`, such
+that the population spike-triggered average `(∫ g(k · x) dν)⁻¹ ∫ g(k · x) x dν` is not equal to
+`c Σ k` for any real `c`.
+
+No centering and no second-moment hypothesis is assumed: `Σ` is the uncentered second-moment
+matrix `∫ x xᵀ dν`, and its entries are finite because `Σ` is positive definite (a non-integrable
+`x_i²` would give `Σ_ii = 0`, and `x_i x_j` is dominated by `x_i² + x_j²`). So the law may have a
+nonzero mean. Positive definiteness excludes, as in the version with the source's standing
+assumptions (`exists_spikeTriggeredAverage_not_parallel`), laws supported on a proper subspace,
+and `n ≥ 2` is needed since for `n = 1` every vector is a multiple of `Σ k ≠ 0`. The nonlinearity
+of the source takes values in `[0, 1]` (Section 2, `f ∈ L_[0,1]`).
+
+Source: L. Paninski, "Convergence properties of three spike-triggered analysis techniques",
+Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1, Eq. (9), for the
+necessity statement with the source's standing assumptions; the generalization to laws that
+need not be centered or have finite second moments, and with `g ≤ 1`, is derived here. -/
+public theorem exists_spikeTriggeredAverage_not_parallel_of_integrable (hn : 2 ≤ n)
+    (ν : Measure (Fin n → ℝ)) [IsProbabilityMeasure ν]
+    (hxi : ∀ i, Integrable (fun x => x i) ν) (hpd : (covMatrix ν).PosDef)
+    (hell : ¬ IsElliptical ν) :
+    ∃ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k ∧ ∃ g : ℝ → ℝ, Measurable g ∧ (∀ s, 0 ≤ g s) ∧
+      (∀ s, g s ≤ 1) ∧ Integrable (fun x => g (k ⬝ᵥ x)) ν ∧
+      Integrable (fun x => g (k ⬝ᵥ x) • x) ν ∧ 0 < ∫ x, g (k ⬝ᵥ x) ∂ν ∧
+      ∀ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν ≠ c • (covMatrix ν *ᵥ k) := by
+  by_contra hcon
+  apply hell
+  have hneg : ∀ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k → ∀ g : ℝ → ℝ, Measurable g →
+      (∀ s, 0 ≤ g s) → (∀ s, g s ≤ 1) →
+      Integrable (fun x => g (k ⬝ᵥ x)) ν →
+      Integrable (fun x => g (k ⬝ᵥ x) • x) ν → 0 < ∫ x, g (k ⬝ᵥ x) ∂ν →
+      ∃ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k) := by
+    intro k hk g hg hg0 hg1 hi1 hi2 hpos
+    by_contra hc
+    push Not at hc
+    exact hcon ⟨k, hk, g, hg, hg0, hg1, hi1, hi2, hpos, hc⟩
+  refine isElliptical_of_quad_invariant hpd (fun s t hst => ?_) (fun s t hst => ?_)
+  · exact integral_quad_invariant hxi hneg hn hpd hst (φ := Real.cos) (φ' := fun u => -Real.sin u)
+      (fun u => Real.hasDerivAt_cos u) (by fun_prop) Real.abs_cos_le_one
+      (fun u => by simpa using Real.abs_sin_le_one u)
+  · exact integral_quad_invariant hxi hneg hn hpd hst (φ := Real.sin) (φ' := Real.cos)
+      (fun u => Real.hasDerivAt_sin u) Real.continuous_cos Real.abs_sin_le_one
+      Real.abs_cos_le_one
 
 /-- **Elliptical symmetry is necessary for consistency** (Paninski 2003, Theorem 1, necessity;
 Appendix A.1, Eq. (9)). Let `n ≥ 2` and let `ν` be a probability law on `ℝⁿ` that is centered
@@ -571,9 +604,11 @@ restrictions are needed: for `n = 1` every vector is a multiple of `Σ k ≠ 0`,
 supported on a line in `ℝ²` is not elliptical but has its population average along `Σ k` for
 every such `k` and `g`; positive definiteness of `Σ` excludes such laws.
 
-The proof uses neither `_hsq` nor the centering in `hcent`, only the integrability of each
-`x_i`: both are the source's standing assumptions (zero mean and finite second moments), kept so
-that `covMatrix ν` is the covariance of `ν`.
+It follows from `exists_spikeTriggeredAverage_not_parallel_of_integrable`, which assumes only the
+integrability of each `x_i`: neither the centering in `hcent` nor `_hsq` is needed (`_hsq` follows
+from `hpd`, since a non-integrable `x_i²` would give `covMatrix ν i i = 0`). Both are kept here as
+the source's standing assumptions (zero mean and finite second moments), so that `covMatrix ν` is
+the covariance of `ν`.
 
 Source: L. Paninski, "Convergence properties of three spike-triggered analysis techniques",
 Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1, Eq. (9). -/
@@ -586,23 +621,8 @@ public theorem exists_spikeTriggeredAverage_not_parallel (hn : 2 ≤ n)
       Integrable (fun x => g (k ⬝ᵥ x)) ν ∧ Integrable (fun x => g (k ⬝ᵥ x) • x) ν ∧
       0 < ∫ x, g (k ⬝ᵥ x) ∂ν ∧
       ∀ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν ≠ c • (covMatrix ν *ᵥ k) := by
-  by_contra hcon
-  apply hell
-  have hxi : ∀ i, Integrable (fun x : Fin n → ℝ => x i) ν := fun i => (hcent i).1
-  have hneg : ∀ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k → ∀ g : ℝ → ℝ, Measurable g →
-      (∀ s, 0 ≤ g s) → Integrable (fun x => g (k ⬝ᵥ x)) ν →
-      Integrable (fun x => g (k ⬝ᵥ x) • x) ν → 0 < ∫ x, g (k ⬝ᵥ x) ∂ν →
-      ∃ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν = c • (covMatrix ν *ᵥ k) := by
-    intro k hk g hg hg0 hi1 hi2 hpos
-    by_contra hc
-    push Not at hc
-    exact hcon ⟨k, hk, g, hg, hg0, hi1, hi2, hpos, hc⟩
-  refine isElliptical_of_quad_invariant hpd (fun s t hst => ?_) (fun s t hst => ?_)
-  · exact integral_quad_invariant hxi hneg hn hpd hst (φ := Real.cos) (φ' := fun u => -Real.sin u)
-      (fun u => Real.hasDerivAt_cos u) (by fun_prop) Real.abs_cos_le_one
-      (fun u => by simpa using Real.abs_sin_le_one u)
-  · exact integral_quad_invariant hxi hneg hn hpd hst (φ := Real.sin) (φ' := Real.cos)
-      (fun u => Real.hasDerivAt_sin u) Real.continuous_cos Real.abs_sin_le_one
-      Real.abs_cos_le_one
+  obtain ⟨k, hk, g, hg, hg0, -, h⟩ :=
+    exists_spikeTriggeredAverage_not_parallel_of_integrable hn ν (fun i => (hcent i).1) hpd hell
+  exact ⟨k, hk, g, hg, hg0, h⟩
 
 end WantedExt.Biology.Neuroscience.SpikeTriggeredAverageWanted
