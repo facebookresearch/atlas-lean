@@ -4,9 +4,7 @@ Extending an ideal from the coefficient ring means generating an ideal by its co
 
 ## Ideals extended from the coefficient ring
 
-- [Coefficients of a series in an extended ideal](coefficients-of-an-extended-ideal.md)
-- [A coefficient test for extension of a finitely generated ideal](finitely-generated-coefficient-test.md)
-- [The kernel of a coefficientwise map on formal power series](kernel-of-the-coefficientwise-map.md)
+- [Extending coefficient ideals to power series](extended-ideals-in-power-series-rings/README.md)
 
 ## Ideals involving the variables
 
