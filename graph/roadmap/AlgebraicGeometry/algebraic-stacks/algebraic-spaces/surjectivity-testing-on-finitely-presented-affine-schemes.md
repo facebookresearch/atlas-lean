@@ -2,7 +2,7 @@
 
 Let $S$ be a scheme, let $F : (\mathrm{Sch}/S)_{\mathrm{fppf}}^{\mathrm{opp}} \to \mathrm{Set}$ be a limit-preserving functor on the big [fppf](../../grothendieck-topologies/fppf-topology-on-schemes.md) site, and let $U$ be an $S$-scheme. Limit preservation means that for every directed inverse system of affine $S$-schemes with limit $T = \varprojlim_i T_i$, the canonical map $\varinjlim_i F(T_i) \to F(T)$ is bijective. Let $f : U \to F$ be a smooth morphism representable by [algebraic spaces](algebraic-space-fppf-sheaf-definition.md).
 
-**Lemma.** Assume that for every affine $S$-scheme $V$ locally of finite presentation over $S$ and every $y \in F(V)$, the morphism of algebraic spaces
+Assume that for every affine $S$-scheme $V$ locally of finite presentation over $S$ and every $y \in F(V)$, the morphism of algebraic spaces
 
 $$
 U \times_{F,y} V \longrightarrow V
@@ -13,8 +13,10 @@ is surjective. Then $f$ is surjective.
 ## Expansion
 
 - Define smoothness of a transformation from a scheme to a functor that is representable by algebraic spaces (Algebraic Stacks, Definition 03YK, with Morphisms of Spaces, Definition 03ZC).
-- Prove the affine inverse-limit presentation by schemes of finite presentation over an affine open of $S$ (Tag 00QN).
-- Prove the fppf locality on the base and stability under arbitrary base change of the surjectivity property used in the proof of Tag 07WI, with the property convention of Tag 03YK.
+- Define surjective morphisms of algebraic spaces (Morphisms of Spaces, Definition 03ME).
+- Prove that every algebra $A$ over a ring $R$ is a directed colimit of $R$-algebras of finite presentation (Stacks, Tag 00QN).
+- Prove that a morphism $f : X \to Y$ of algebraic spaces is surjective if its base change along each member of an fppf covering $\{Y_i \to Y\}$ is surjective (Stacks, Tag 041Q).
+- Prove that every base change of a surjective morphism of algebraic spaces is surjective (Stacks, Tag 03MH).
 
 ## Depends on
 
