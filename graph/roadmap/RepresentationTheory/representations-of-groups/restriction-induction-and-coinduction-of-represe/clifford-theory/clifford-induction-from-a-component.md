@@ -21,7 +21,7 @@ Let $k$ be a field and $N$ a normal subgroup of a group $G$. Suppose the restric
 
 ## Expansion
 
-Prove that if $V$ is the direct sum of the $G$-translates of an $FH$-submodule, with $G$ permuting them transitively, then $V$ is induced from it, for arbitrary groups (Szechtman, proof of Theorem 3.2(d), p. 5 of the arXiv version, 'by (b)'; the source proves only the forward direction, in the proof of Theorem 2.2).
+Prove that if $V$ is the direct sum of the $G$-translates of an $FH$-submodule, with $G$ permuting them transitively, then $V$ is induced from it, for arbitrary groups (Szechtman, proof of Theorem 3.2(d), p. 5 of the arXiv version).
 
 ## Sources
 

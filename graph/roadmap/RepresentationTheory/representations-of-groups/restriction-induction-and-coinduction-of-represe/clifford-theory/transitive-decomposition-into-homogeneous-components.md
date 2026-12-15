@@ -15,6 +15,10 @@ Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $G$ a [grou
 - [Inertia group of a module](inertia-group.md)
 - [Sum of translates is completely reducible](sum-of-translates-completely-reducible.md)
 
+## Expansion
+
+- Define the group algebra $FG$ of an arbitrary group $G$ over a field $F$, and $FG$-modules.
+
 ## Sources
 
 - Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), [Communications in Algebra 45 (2017), 943–953](https://doi.org/10.1080/00927872.2016.1172604), author’s version arXiv:1504.07319v3, §3, Lemma 3.1 and Theorem 3.2(b) and proof (p. 5 of the arXiv version for the proof of (b)).
