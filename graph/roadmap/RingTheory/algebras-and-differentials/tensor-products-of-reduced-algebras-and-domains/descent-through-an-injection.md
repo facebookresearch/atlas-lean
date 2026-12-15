@@ -1,6 +1,6 @@
 # Geometric reducedness descends along an injective algebra map over a field
 
-Let $A$ and $B$ be associative unital algebras over a field $k$, and suppose $f:A\to B$ is an injective $k$-algebra homomorphism. If $B$ is geometrically reduced over $k$, then $A$ is geometrically reduced over $k$. The target rather than the source is assumed geometrically reduced; neither algebra needs to be commutative.
+Let $A$ and $B$ be associative unital algebras over a field $k$, and suppose $f:A\to B$ is an injective $k$-algebra homomorphism. If $B$ is [geometrically reduced](geometric-reducedness-of-an-algebra.md) over $k$, then $A$ is geometrically reduced over $k$. The target rather than the source is assumed geometrically reduced; neither algebra needs to be commutative.
 
 ## Sources
 
