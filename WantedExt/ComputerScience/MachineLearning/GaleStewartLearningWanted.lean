@@ -44,9 +44,10 @@ the length of the list. `play` is the play they induce. Its first `n` rounds are
 `fun i : Fin n => play A L i` that `learnerWins` reads, so the payoff sets above apply to it
 unchanged: `P_L` wins when `play A L ∈ learnerWins H` and `P_A` wins when
 `play A L ∈ adversaryWins H`. `play_eq` states the recursion that defines `play`, with the
-completed rounds `MathlibExt.SetTheory.Determinacy.history (play A L) n` of the same-alphabet
-model of `MathlibExt.SetTheory.Determinacy`, whose alternation is by the parity of the round; the
-typed turns of the learning game are stated here directly.
+completed rounds written as `MathlibExt.SetTheory.Determinacy.history (play A L) n`, the list of
+the first `n` terms of a sequence; the same-alphabet game of `MathlibExt.SetTheory.Determinacy`,
+whose players alternate by the parity of the turn, can encode typed turns, and the typed turns of
+the learning game are stated here directly.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of
 Universal Learning*, STOC (2021), arXiv:2011.04483, Section 3.2 and Appendix A.1.
@@ -118,11 +119,18 @@ def play {X : Type*} (A : AdversaryStrategy X) (L : LearnerStrategy X) (n : ℕ)
 termination_by n
 decreasing_by exact i.isLt
 
-/-- **Each round of the induced play is causal.** In round `n`, counted from `0`, the induced play
-`play A L` has `P_A` choose the point `A h` and then `P_L` choose the label `L h (A h)`, where
-`h = MathlibExt.SetTheory.Determinacy.history (play A L) n = List.ofFn fun i : Fin n => play A L i`
-is the list of the completed rounds, oldest first. This is the recursion that defines `play`,
-stated as a theorem because a definition by well-founded recursion does not unfold by `rfl`.
+/-- **Each round of the induced play is causal.** Let $X$ be a set of points. In the learning game
+$\mathfrak{G}$, a round is a pair $(\xi, \eta)$: the adversary $P_A$ chooses a point
+$\xi \in X$, and then the learner $P_L$ chooses a label $\eta \in \{0, 1\}$ (`Bool`). Let $A$ be a
+strategy of $P_A$, a map from each finite list of rounds to a point of $X$, and $L$ a strategy of
+$P_L$, a map from each finite list of rounds and each point of $X$ to a label. The play
+$(\xi_0, \eta_0), (\xi_1, \eta_1), \dots$ that $A$ and $L$ induce, with rounds counted from $0$,
+satisfies $\xi_n = A(h_n)$ and $\eta_n = L(h_n, \xi_n)$ for every round $n$, where
+$h_n = ((\xi_0, \eta_0), \dots, (\xi_{n-1}, \eta_{n-1}))$ is the list of the rounds completed
+before round $n$, oldest first, and $h_0$ is the empty list. These equations are the recursion
+that defines the induced play: $P_A$ chooses $\xi_n$ from the completed rounds only, and $P_L$
+chooses $\eta_n$ from them and $\xi_n$, never from a later move. In Lean, $h_n$ is the history
+`MathlibExt.SetTheory.Determinacy.history` of the play at time $n$.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of
 Universal Learning*, STOC (2021), arXiv:2011.04483, Section 3.2 and Appendix A.1. -/
