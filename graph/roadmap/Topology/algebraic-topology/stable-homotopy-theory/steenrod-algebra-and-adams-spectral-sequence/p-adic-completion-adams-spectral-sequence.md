@@ -1,17 +1,16 @@
 # Mod-p Adams spectral sequence under p-adic completion
 
-Let $p$ be a prime. For an abelian group $G$, and a spectrum $X$, write $X_G = X \wedge S_G$, where $S_G$ is the Moore spectrum associated with $G$. Write $X_b = X_{\mathbb{Z}_p}$ for the $p$-adic completion of $X$, where $\mathbb{Z}_p$ is the $p$-adic integers, and $X_m = X_{\mathbb{Z}/(p^m)}$ for integers $m \ge 1$.
+Let $p$ be a prime. For a spectrum $X$, let $X_b$ be its $p$-adic completion and $X_m = X_{\mathbb{Z}/(p^m)}$ for integers $m \ge 1$.
 
 Let $X$ be a spectrum. Then for the [mod-$p$ Adams spectral sequence](classical-adams-spectral-sequence.md):
 
 1. The map $X \to X_b$ induces an isomorphism of mod-$p$ Adams spectral sequences.
 2. For every $k \in \mathbb{Z}$, $\pi_k(X_b) \cong \pi_k(X) \otimes_{\mathbb{Z}} \mathbb{Z}_p$.
-3. If $X$ has finite type, then $X_b \cong \operatorname{holim}_m X_m$, where $\operatorname{holim}$ is the [homotopy inverse limit](adams-e-infinity-filtration-quotient.md) over $m \ge 1$.
+3. If $X$ has finite type, then $X_b \cong \operatorname{holim}_m X_m$, where $\operatorname{holim}$ is the homotopy inverse limit over $m \ge 1$.
 
 ## Depends on
 
 - [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
-- [Adams E-infinity identification for towers with trivial homotopy limit](adams-e-infinity-filtration-quotient.md)
 
 ## Proof depends on
 
@@ -21,6 +20,8 @@ Let $X$ be a spectrum. Then for the [mod-$p$ Adams spectral sequence](classical-
 ## Expansion
 
 - Define the Moore spectrum $S_G$ for an abelian group $G$ (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, p. 200).
+- Define the spectra $X_G = X \wedge S_G$ for an abelian group $G$, the $p$-adic completion $X_b = X_{\mathbb{Z}_p}$ and $X_m = X_{\mathbb{Z}/(p^m)}$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the homotopy inverse limit $\operatorname{holim}_i X_i$ of a tower of spectra (Ravenel, Section 2.1, Definition 2.1.10).
 - Prove that the map $X \to X_b$ induces an isomorphism in mod-$p$ homology and $\pi_*(X_b) \cong \pi_*(X) \otimes_{\mathbb{Z}} \mathbb{Z}_p$ (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, Part III, Proposition 6.7).
 - Prove that $X \wedge \prod_m S_{\mathbb{Z}/(p^m)} \simeq \prod_m X_{\mathbb{Z}/(p^m)}$ for $X$ of finite type (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, Part III, Theorem 15.2).
 
