@@ -48,24 +48,13 @@ noncomputable def externalSlotEquiv : φ.ExternalEnd ≃ φ.TerminalSlot :=
     · exact ⟨.inl (q, s), φ.terminalVertex_injective h⟩
     · exact ⟨.inr a, φ.terminalVertex_injective h⟩⟩
 
-private theorem junctionTerminalMate_involutive {m : ℕ} (state : Bool) :
-    Function.Involutive (@junctionTerminalMate m state) := by
-  rintro ⟨i, b⟩
-  cases state <;> cases b <;>
-    simp [junctionTerminalMate, junctionRingNext_prev, junctionRingPrev_next]
-
 private theorem variableMate_involutive {r : ℕ} (state : Bool) :
-    Function.Involutive (@variableMate r state) := by
-  intro p
-  apply variableTerminal_injective r
-  rw [variableTerminal_mate, variableTerminal_mate, junctionTerminalMate_involutive]
+    Function.Involutive (@variableMate r state) :=
+  alternatingCyclicMate_involutive ⟨2 * r + 1, by omega⟩ state
 
 private theorem variableMate_ne_self {r : ℕ} (state : Bool) (p : Fin (4 * r + 2)) :
-    variableMate state p ≠ p := by
-  intro h
-  have hs := (variableTerminal_mate state p).symm.trans (congrArg variableTerminal h)
-  have hb : Bool.not (variableTerminal p).2 = (variableTerminal p).2 := congrArg Prod.snd hs
-  cases hval : (variableTerminal p).2 <;> simp [hval] at hb
+    variableMate state p ≠ p :=
+  alternatingCyclicMate_ne_self (by omega) state p
 
 /-- The mate in the original cyclic slot order. Its variable index is unchanged. -/
 def terminalSlotMate (state : φ.UsedVariable → Bool) (p : φ.TerminalSlot) : φ.TerminalSlot :=
@@ -100,7 +89,7 @@ private theorem occurrence_val_eq_of_mate_val {r r' : ℕ} (hr : r = r') (i : Fi
     i.val = j.val := by
   subst r'
   have he : occurrencePort j sj b = variableMate state (occurrencePort i si a) := Fin.ext h.symm
-  unfold variableMate at he
+  unfold variableMate alternatingCyclicMate at he
   split at he
   · exact congrArg Fin.val (occurrence_eq_of_adjacent_ports si sj a b (Or.inl he))
   · exact congrArg Fin.val (occurrence_eq_of_adjacent_ports si sj a b (Or.inr he))

@@ -21,8 +21,12 @@ ring join has just the two terminals of that clause corner. The union of these t
 and the three clause connectors is closed under the circuit's selected turns. An Eulerian
 circuit cannot be confined to such a set because it must also traverse an apex spoke.
 
-The closed-set argument is derived here from the unsatisfied-triangle argument in
-Ellis-Monaghan et al., §3.3.
+The closed-set argument is derived here from the unsatisfied-triangle argument.
+
+## References
+
+[Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with turning costs*
+(§3.3, proof of Theorem 1, p. 6)][ellisMonaghan2013turningCosts].
 -/
 
 @[expose] public section

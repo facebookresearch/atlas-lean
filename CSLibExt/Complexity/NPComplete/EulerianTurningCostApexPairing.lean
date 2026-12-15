@@ -25,49 +25,20 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph
 
-/-- Whether a slot in the even cyclic order has an even index. -/
-def apexEvenSlot {n : ℕ} (i : Fin (2 * n)) : Bool := i.val % 2 == 0
-
-private theorem apexEvenSlot_next {n : ℕ} (i : Fin (2 * n)) :
-    apexEvenSlot (junctionRingNext i) = !apexEvenSlot i :=
-  congrArg (fun p : Fin n × Bool => p.2) (junctionRingPort_next i)
-
-private theorem apexEvenSlot_prev {n : ℕ} (i : Fin (2 * n)) :
-    apexEvenSlot (junctionRingPrev i) = !apexEvenSlot i :=
-  congrArg (fun p : Fin n × Bool => p.2) (junctionRingPort_prev i)
-
-/-- The two alternating pairings of an even cyclic order. The unshifted pairing uses the pairs
+/-- The alternating pairing of an even number of apex wires. The unshifted pairing uses
 `(0, 1), (2, 3), …`, and the shifted pairing joins each odd index to its cyclic successor. -/
 def apexMate {n : ℕ} (shift : Bool) (i : Fin (2 * n)) : Fin (2 * n) :=
-  if apexEvenSlot i = !shift then junctionRingNext i else junctionRingPrev i
+  alternatingCyclicMate shift i
 
 /-- Applying either alternating pairing twice recovers the original slot. -/
 theorem apexMate_involutive (n : ℕ) (shift : Bool) :
-    Function.Involutive (@apexMate n shift) := by
-  intro i
-  unfold apexMate
-  by_cases hi : apexEvenSlot i = !shift
-  · rw [ite_eq_left hi]
-    have hn : apexEvenSlot (junctionRingNext i) ≠ !shift := by
-      rw [apexEvenSlot_next, hi, Bool.not_not]
-      cases shift <;> decide
-    rw [ite_eq_right hn, junctionRingPrev_next]
-  · rw [ite_eq_right hi]
-    have h := apexEvenSlot_prev i
-    have he : apexEvenSlot i = shift := by
-      cases shift <;> cases h' : apexEvenSlot i <;> simp_all
-    rw [he] at h
-    rw [ite_eq_left h, junctionRingNext_prev]
+    Function.Involutive (@apexMate n shift) :=
+  alternatingCyclicMate_involutive ⟨n, two_mul n⟩ shift
 
 /-- Neither alternating pairing ever pairs a slot with itself. -/
 theorem apexMate_ne_self {n : ℕ} (shift : Bool) (i : Fin (2 * n)) : apexMate shift i ≠ i := by
   have hn : 2 ≤ 2 * n := by have := i.isLt; omega
-  unfold apexMate
-  split
-  · exact junctionRingNext_ne_self hn i
-  · intro h
-    exact junctionRingNext_ne_self hn i ((congrArg junctionRingNext h).symm.trans
-      (junctionRingNext_prev i))
+  exact alternatingCyclicMate_ne_self hn shift i
 
 /-- A graph joins the mates of each of two fixed-point-free involutions. -/
 def twoPairGraph {A : Type*} (a b : A → A)
@@ -91,7 +62,7 @@ theorem apexMate_twoPairGraph_connected {n : ℕ} (hn : 0 < n) :
   let z : Fin (2 * n) := ⟨0, by omega⟩
   have hstep (i : Fin (2 * n)) : G.Adj i (junctionRingNext i) := by
     change apexMate false i = junctionRingNext i ∨ apexMate true i = junctionRingNext i
-    cases h : apexEvenSlot i
+    cases h : evenCyclicSlot i
     · right
       exact ite_eq_left h
     · left

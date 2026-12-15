@@ -51,7 +51,7 @@ theorem occurrencePort_bounds {r : ℕ} (occ : Fin r) (positive : Bool) (side : 
 
 /-- The alternating pairing around a variable, choosing the parity by its Boolean state. -/
 def variableMate {r : ℕ} (state : Bool) (i : Fin (4 * r + 2)) : Fin (4 * r + 2) :=
-  if (i.val % 2 == 0) == !state then junctionRingNext i else junctionRingPrev i
+  alternatingCyclicMate state i
 
 /-- In the alternating pairing, an occurrence's two clause half-edges are paired exactly when
 its literal is false in the chosen state. -/
@@ -64,8 +64,8 @@ theorem variableMate_occurrence_pair_iff {r : ℕ} (occ : Fin r) (state positive
   have hn : (4 * occ.val + 1) % 2 = 1 := by omega
   have hgap : 4 * occ.val ≠ 4 * occ.val + 1 + 1 := by omega
   by_cases h0 : occ.val = 0 <;> cases state <;> cases positive <;>
-    simp (disch := omega) [variableMate, occurrencePort, junctionRingNext, junctionRingPrev,
-      Fin.ext_iff, *]
+    simp (disch := omega) [variableMate, alternatingCyclicMate, evenCyclicSlot, occurrencePort,
+      junctionRingNext, junctionRingPrev, Fin.ext_iff, *]
 
 /-- Adjacent positions that are both clause ports must belong to the same occurrence. In
 particular, a turn on adjacent ports cannot join two different clause occurrences. -/

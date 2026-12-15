@@ -31,34 +31,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
-/-- The predecessor in the cyclic order, including the step from zero to the last junction. -/
-def junctionRingPrev {n : ℕ} (i : Fin n) : Fin n :=
-  ⟨if i.val = 0 then n - 1 else i.val - 1, by have := i.isLt; split <;> omega⟩
-
-@[simp]
-theorem junctionRingNext_prev {n : ℕ} (i : Fin n) :
-    junctionRingNext (junctionRingPrev i) = i := by
-  have hi := i.isLt
-  apply Fin.ext
-  simp only [junctionRingNext, junctionRingPrev]
-  split <;> split <;> omega
-
-@[simp]
-theorem junctionRingPrev_next {n : ℕ} (i : Fin n) :
-    junctionRingPrev (junctionRingNext i) = i := by
-  have hi := i.isLt
-  apply Fin.ext
-  simp only [junctionRingNext, junctionRingPrev]
-  split <;> split <;> omega
-
-theorem junctionRingNext_ne_self {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
-    junctionRingNext i ≠ i := by
-  have hi := i.isLt
-  intro h
-  have hval := congrArg Fin.val h
-  simp only [junctionRingNext] at hval
-  split at hval <;> omega
-
 /-- A ring vertex is a junction or the outside endpoint of one of the junction's two terminal
 edges. The Boolean labels the terminals on its left (`false`) and right (`true`). -/
 abbrev JunctionRingVertex (n : ℕ) := Fin n ⊕ (Fin n × Bool)

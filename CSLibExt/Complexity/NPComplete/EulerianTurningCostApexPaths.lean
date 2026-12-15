@@ -74,21 +74,21 @@ theorem capPartner_ends (i : Fin φ.apexPorts.length) :
   have hj : j.val = i.val := rfl
   have hm : (φ.capPartner i).val = (apexMate false j).val := rfl
   by_cases he : i.val % 2 = 0
-  · have hp : apexEvenSlot j = true := by simp [apexEvenSlot, hj, he]
+  · have hp : evenCyclicSlot j = true := by simp [evenCyclicSlot, hj, he]
     have hstep : j.val + 1 < 2 * r := by omega
     have hnext : (junctionRingNext j).val = j.val + 1 := ite_eq_left hstep
     refine Or.inl ⟨Fin.ext (by change i.val = 2 * (i.val / 2); omega), ?_⟩
     apply Fin.ext
     change (φ.capPartner i).val = 2 * (i.val / 2) + 1
-    rw [hm, apexMate, Bool.not_false, ite_eq_left hp, hnext, hj]
+    rw [hm, apexMate, alternatingCyclicMate, Bool.not_false, ite_eq_left hp, hnext, hj]
     omega
-  · have hp : apexEvenSlot j ≠ true := by simp [apexEvenSlot, hj, he]
+  · have hp : evenCyclicSlot j ≠ true := by simp [evenCyclicSlot, hj, he]
     have hstep : j.val ≠ 0 := by omega
     have hprev : (junctionRingPrev j).val = j.val - 1 := ite_eq_right hstep
     refine Or.inr ⟨Fin.ext (by change i.val = 2 * (i.val / 2) + 1; omega), ?_⟩
     apply Fin.ext
     change (φ.capPartner i).val = 2 * (i.val / 2)
-    rw [hm, apexMate, Bool.not_false, ite_eq_right hp, hprev, hj]
+    rw [hm, apexMate, alternatingCyclicMate, Bool.not_false, ite_eq_right hp, hprev, hj]
     omega
 
 /-- Following the body pairing acts as a permutation of the apex wire numbers. -/

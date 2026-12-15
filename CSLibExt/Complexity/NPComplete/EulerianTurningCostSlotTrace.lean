@@ -55,14 +55,14 @@ private theorem junctionRingPrev_cast {n m : ℕ} (h : n = m) (p : Fin n) :
 theorem variableTerminal_mate {r : ℕ} (state : Bool) (p : Fin (4 * r + 2)) :
     variableTerminal (variableMate state p) =
       junctionTerminalMate state (variableTerminal p) := by
-  have hs : (((p.val % 2 == 0) == !state) = true) ↔
-      (variableTerminal p).2 = !state := beq_iff_eq
-  unfold variableMate junctionTerminalMate
+  have hs : evenCyclicSlot p = (variableTerminal p).2 := rfl
+  unfold variableMate alternatingCyclicMate junctionTerminalMate
+  rw [hs]
   by_cases h : (variableTerminal p).2 = !state
-  · rw [ite_eq_left (hs.mpr h), ite_eq_left h]
+  · rw [ite_eq_left h, ite_eq_left h]
     unfold variableTerminal
     rw [junctionRingNext_cast, junctionRingPort_next]
-  · rw [ite_eq_right (fun h' => h (hs.mp h')), ite_eq_right h]
+  · rw [ite_eq_right h, ite_eq_right h]
     unfold variableTerminal
     rw [junctionRingPrev_cast, junctionRingPort_prev]
 

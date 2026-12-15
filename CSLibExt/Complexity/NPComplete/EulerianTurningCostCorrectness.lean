@@ -50,11 +50,14 @@ private theorem lift_reachable {V V' : Type*} {G : SimpleGraph V} {H : SimpleGra
   | cons h _ ih => exact (hlift h).trans ih
 
 /-- A nonempty satisfiable triangle formula gives a zero-cost Eulerian circuit in the
-constructed, loopless multigraph of maximum degree eight. The connection of the two matchings
-through the explicit finite switch schedule is derived here.
+constructed, loopless multigraph of maximum degree eight. This result for the adapted graph
+is derived here from the source's analogous converse arguments, using the fixed-width slots,
+variable rings and explicit finite switch schedule of this construction.
 
 Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
-turning costs* (§3.3 and §5.2, proof of Theorem 4)][ellisMonaghan2013turningCosts]. -/
+turning costs*
+(§3.3, proof of Theorem 1, p. 6;
+§5.2, proof of Theorem 4, p. 11)][ellisMonaghan2013turningCosts]. -/
 theorem exists_zeroCostCircuit_of_satisfiable (hne : 0 < φ.length)
     (hsat : ∃ assignment : Fin n → Bool, ∀ t ∈ φ, t.Satisfies assignment) :
     ∃ (u : φ.ReductionVertex) (p : φ.reductionGraph.IndexedWalk u u),

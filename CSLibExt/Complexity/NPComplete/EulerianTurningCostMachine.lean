@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Host
-public import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.BinarySucc
 public import MathlibExt.Computability.Complexity
 
 /-!
@@ -27,7 +27,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
 
 open Turing Function Computability
 open MetaMathlibExt.TM2Program
-open Cslib.Complexity.ClosestBinarySucc
+open Cslib.Complexity.PolynomialEncoding.BinarySucc
 
 /-- The two active labels of the increment routine are the carry loop (`false`) and the scratch
 restoration loop (`true`). The `Unit` branch is the external exit. -/

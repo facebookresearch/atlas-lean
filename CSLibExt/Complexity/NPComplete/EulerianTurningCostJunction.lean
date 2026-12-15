@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.EulerianTurningCostCyclicOrder
+
 public import Mathlib.Data.Fin.Basic
 public import MathlibExt.Combinatorics.SimpleGraph.EulerianTurningCost
 import Mathlib.Data.Fintype.Fin
@@ -37,8 +39,12 @@ shifts this matching by one, taking indices cyclically.
 
 Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
 turning costs* (§5.2, Figure 8)][ellisMonaghan2013turningCosts]. -/
-def junctionMate (state : Bool) (i : Fin 8) : Fin 8 :=
-  if (i.val % 2 == 0) == !state then i + 1 else i - 1
+def junctionMate (state : Bool) (i : Fin 8) : Fin 8 := alternatingCyclicMate state i
+
+/-- In the octagonal order the common cyclic pairing agrees with modular steps by one. -/
+theorem junctionMate_eq_add_sub : ∀ (state : Bool) (i : Fin 8),
+    junctionMate state i = if (i.val % 2 == 0) == !state then i + 1 else i - 1 := by
+  decide
 
 /-- Each state pairs consecutive half-edges, and following the pairing twice gives back the
 original half-edge. -/
@@ -200,11 +206,6 @@ theorem junctionRingPort_bijective {n : ℕ} (hn : Odd n) :
         omega
       · change ((i.val + n) % 2 == 0) = right
         cases right <;> simp_all <;> omega
-
-/-- The next position in a finite cyclic order, including the step from the last position to
-position zero. -/
-def junctionRingNext {n : ℕ} (i : Fin n) : Fin n :=
-  ⟨if i.val + 1 < n then i.val + 1 else 0, by have := i.isLt; split <;> omega⟩
 
 /-- Advancing one position in the alternating terminal order advances one junction and swaps
 terminal sides, including at the cyclic join. -/

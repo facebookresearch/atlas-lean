@@ -19,8 +19,12 @@ import Mathlib.Data.Fintype.Pi
 The three clause edges continue through an unsatisfied corner, but at a satisfied corner each
 of its half-edges instead leads to an apex spoke. If at least one corner is satisfied, every
 component of the remaining triangle is a path with exactly two open sides. The calculation
-below checks the eight possible Boolean patterns, derived here from the triangle argument in
-Ellis-Monaghan et al., §3.3.
+below checks the eight possible Boolean patterns, derived here from the triangle argument.
+
+## References
+
+[Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with turning costs*
+(§3.3, proof of Theorem 1, p. 6)][ellisMonaghan2013turningCosts].
 -/
 
 @[expose] public section
