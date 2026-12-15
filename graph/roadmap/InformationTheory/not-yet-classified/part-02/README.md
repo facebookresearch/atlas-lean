@@ -13,6 +13,7 @@
 - [Entropy Alphabet Gap](entropy-alphabet-gap/README.md)
 - [Generalized Reed Solomon](generalized-reed-solomon/README.md)
 - [Group Testing](group-testing/README.md)
+- [Han](han/README.md)
 - [Neighboring Width Noisy Ring Audit](neighboring-width-noisy-ring-audit/README.md)
 - [Ones Complement Sum](ones-complement-sum/README.md)
 - [Overlapping Rival Error Swaps](overlapping-rival-error-swaps/README.md)
@@ -57,3 +58,5 @@
 - [Classifying lifetimes by later exposure creates a spurious survival gap with a unique peak](future-exposure-survival-gap.md)
 - [Equal spacing minimizes the chance of any reversal among three jittered packets](jittered-packet-reorder-spacing.md)
 - [Inverse apparent radii of planar sphere sections have divergent second moments](planar-section-inverse-radius.md)
+- [When a floor in the binary log score rewards reporting certainty](floored-binary-log-score-frontier.md)
+- [Law of large numbers for information density](information-density-tendsto-in-measure.md)
