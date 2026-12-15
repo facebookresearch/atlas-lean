@@ -21,7 +21,6 @@ is an injective hull of the residue field of $S$ over $S$.
 
 ## Expansion
 
-Proof inputs:
 - Prove that $\operatorname{Hom}_R(S, E)$ is an injective $S$-module for an injective $R$-module $E$ (Stacks Lemma 47.3.4, tag 08XR, cited in the proof of Lemma 47.7.1).
 
 ## Sources

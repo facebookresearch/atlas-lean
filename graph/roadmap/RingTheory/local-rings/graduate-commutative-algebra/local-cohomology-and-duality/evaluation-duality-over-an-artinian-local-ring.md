@@ -8,7 +8,7 @@ M\longrightarrow\operatorname{Hom}_R(\operatorname{Hom}_R(M,E),E),
 \qquad x\longmapsto(\varphi\longmapsto\varphi(x))
 $$
 
-is an isomorphism. In particular, $R=\operatorname{Hom}_R(E,E)$.
+is an isomorphism.
 
 ## Depends on
 
@@ -23,7 +23,6 @@ is an isomorphism. In particular, $R=\operatorname{Hom}_R(E,E)$.
 
 ## Expansion
 
-Proof inputs:
 - Prove that $M$ and $\operatorname{Hom}_R(\operatorname{Hom}_R(M,E),E)$ have the same length for a finite $R$-module $M$ (Stacks Lemma 47.6.1, tag 08YX, cited in the proof of Lemma 47.6.2).
 - Prove that an injective map between modules of the same finite length is an isomorphism.
 

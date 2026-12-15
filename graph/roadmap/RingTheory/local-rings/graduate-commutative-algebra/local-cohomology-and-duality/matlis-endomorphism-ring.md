@@ -13,7 +13,6 @@ $\operatorname{Hom}(E_n, E_n) = R/\mathfrak m^n$, and $\operatorname{Hom}_R(E, E
 
 ## Expansion
 
-Proof inputs:
 - Prove that $R/\mathfrak m^n$ is an Artinian local ring with residue field $\kappa$ for every $n \ge 1$, where the proof of Stacks Lemma 47.7.5 applies Lemma 47.6.2 to it.
 
 ## Depends on

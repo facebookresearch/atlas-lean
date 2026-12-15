@@ -26,7 +26,6 @@ $$
 
 ## Expansion
 
-Proof inputs:
 - Prove that $E[\mathfrak m^\infty] = \bigcup_{n \ge 1} E_n$ is an injective $R$-module (Stacks Lemma 47.3.9, tag 08XW, cited in the proof of Lemma 47.7.3).
 
 ## Sources
