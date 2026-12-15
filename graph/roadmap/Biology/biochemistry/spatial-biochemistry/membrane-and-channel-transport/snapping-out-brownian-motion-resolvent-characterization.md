@@ -23,16 +23,9 @@ Here $\nabla u(0)$ denotes the common boundary value in the preceding equality.
 
 - [Snapping out Brownian motion](snapping-out-brownian-motion.md)
 
-## Proof depends on
-
-- The strong Markov property in the [snapping out Brownian motion definition](snapping-out-brownian-motion.md).
-- The resolvent computation in Lejay, Section 4, the proof of Proposition 1.
-
 ## Expansion
 
-Define the resolvent family $(G_\alpha)_{\alpha>0}$ of $X$ used above, and state the regularity and boundary-derivative conventions used in Proposition 1. State each step of its resolvent computation and any cited results used by that computation.
-
-Resolve the construction dependencies recorded on the snapping out Brownian motion page, including the cited piecing-out theorem.
+- Define the resolvent family $(G_\alpha)_{\alpha>0}$ of a strong Markov process (Lejay, Section 4).
 
 ## Sources
 
