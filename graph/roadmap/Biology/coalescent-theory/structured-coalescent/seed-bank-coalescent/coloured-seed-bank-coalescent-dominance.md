@@ -1,8 +1,6 @@
 # Coupling inequalities and monotonicity of the coloured seed-bank coalescent
 
-In the [coloured seed-bank coalescent](coloured-seed-bank-coalescent-coupling.md) with $c,K\in(0,\infty)$, forgetting the individual colours recovers the [ordinary seed-bank coalescent](marked-active-dormant-seed-bank-coalescent-on-n.md).
-
-Let $\underline N_t$ and $\underline M_t$ count active and dormant blocks, respectively, that contain at least one white individual. For the ordinary counts $N_t,M_t$, the same construction gives, for every starting configuration of $n$ active and $m$ dormant blocks, with either count allowed to be countably infinite,
+In the [coloured seed-bank coalescent](coloured-seed-bank-coalescent-coupling.md) with $c,K\in(0,\infty)$, let $\underline N_t$ and $\underline M_t$ count active and dormant blocks, respectively, that contain at least one white individual, and let $N_t,M_t$ be the corresponding counts in the [ordinary seed-bank coalescent](marked-active-dormant-seed-bank-coalescent-on-n.md). Then, for every starting configuration of $n$ active and $m$ dormant blocks, with either count allowed to be countably infinite,
 
 $$
 \mathbb P\!\left(
@@ -23,11 +21,6 @@ Both $\underline N_t$ and $\underline N_t+\underline M_t$ are nonincreasing.
 ## Proof depends on
 
 - [Kolmogorov extension theorem](../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
-- Projection of coloured partitions and inclusion of blocks containing white labels.
-
-## Expansion
-
-Prove the simultaneous count inequalities by inclusion of white-containing blocks, and prove that $\underline N_t$ and $\underline N_t+\underline M_t$ are nonincreasing from coalescence, deactivation, and blue colouring at reactivation.
 
 ## Sources
 
