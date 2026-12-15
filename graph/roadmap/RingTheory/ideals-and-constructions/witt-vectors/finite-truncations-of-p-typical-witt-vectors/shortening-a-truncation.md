@@ -5,7 +5,6 @@ Let $p$ be prime, $R$ a commutative ring with identity and $0\leq n\leq m$. The 
 ## Related results
 
 - [Every finite Witt vector lifts to an infinite Witt vector](projection-onto-finite-length.md)
-- [Restriction of big Witt vectors to fewer indices](https://github.com/facebookresearch/atlas-lean/blob/d4440e4a2e09701cea536557fc8198bc4063c02d/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/big-witt-vectors/restriction.md)
 
 ## Sources
 

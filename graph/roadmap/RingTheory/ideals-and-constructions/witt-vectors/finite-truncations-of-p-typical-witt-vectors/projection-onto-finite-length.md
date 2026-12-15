@@ -9,7 +9,6 @@ is surjective. Surjectivity here asks for a preimage of each tuple, not a ring h
 ## Related results
 
 - [The ring structure on a finite Witt vector](finite-witt-ring.md)
-- [Restriction of big Witt vectors to fewer indices](https://github.com/facebookresearch/atlas-lean/blob/d4440e4a2e09701cea536557fc8198bc4063c02d/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/big-witt-vectors/restriction.md)
 
 ## Sources
 
