@@ -27,9 +27,9 @@ The source's Theorem 1 asserts a polynomial-time curing algorithm. The running t
 existence of a polynomial-time selector meeting the width hypothesis, are not formalized here;
 the selector and its guarantee are hypotheses of the statement.
 
-The source's policy depends on the history, not on the current infected set alone: it computes a
-crusade at the start of a segment and keeps that segment's target until the target is reached,
-and it runs waiting periods during which no measure is taken. A controller with memory carries
+The source's policy depends on the history, not on the current infected set alone: it selects a
+crusade at the end of a waiting period and keeps each segment's target until that target is
+reached, and while it waits it cures no node. A controller with memory carries
 exactly that information. `CuringController` is such a controller: a finite memory, a curing
 rate for each node in each pair of an infected set and a memory, and the memory's new value
 after an infection and after a cure. The controlled process is then the continuous-time Markov
@@ -71,10 +71,11 @@ running, both of which the source updates at the events of the process. A policy
 on the current infected set is the case `M = Unit`.
 
 Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, §3.1, p. 6, whose policy
-computes a crusade at the start of a segment, keeps that segment's target fixed, and runs
-waiting periods; the proof of Theorem 1, p. 10, ends a waiting period when the cut of the
-infected set falls below a threshold. Carrying that information in a finite memory is derived
-here; the source's own memory is finite, being a target bag and a flag. -/
+keeps each segment's target fixed and runs waiting periods; Lemma 2, p. 9, whose segments aim
+at the successive bags of the crusade of one input bag; and the proof of Theorem 1, p. 10,
+which ends a waiting period when the cut of the infected set falls below a threshold. Carrying
+that information in a finite memory is derived here; the source's own memory is finite, being
+a target bag and a flag. -/
 structure CuringController (V : Type u) (M : Type u) where
   /-- The curing rate of each node in each state. -/
   rate : Finset V × M → V → ℝ
@@ -146,9 +147,10 @@ instance (V : Type u) [Fintype V] : DiscreteMeasurableSpace (Memory V) := ⟨fun
 the `k`-th tail of the chosen ordering of `B`. The bag `segmentBag sel B 0` is `B` itself, and
 `segmentBag sel B 1` is the second bag of the crusade.
 
-Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, proof of Theorem 1, p. 10 ("in
-a segment, we choose the crusade given by Algorithm 1"), with Lemma 2, p. 9, whose target bag
-`C` is the next bag of that crusade. -/
+Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, proof of Theorem 1, p. 10,
+whose segments follow the crusade returned by its Algorithm 1, with Lemma 2, p. 9, whose
+target bag `C` is the next bag of that crusade. The selector `sel` stands in for that
+algorithm. -/
 def segmentBag (sel : Finset V → List V) (B : Finset V) (k : ℕ) : Finset V :=
   ((sel B).drop k).toFinset
 
@@ -163,8 +165,8 @@ def segmentTarget (sel : Finset V → List V) (B : Finset V) (k : ℕ) : Finset 
 /-- **The end of a waiting period**: the cut of the infected set has fallen to
 `r / (2 α (log₂ n)²)`.
 
-Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, proof of Theorem 1, p. 10:
-"Let the waiting period end when `c(I(t)) ≤ r/(2α log₂² n)`", which replaces the threshold
+Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, proof of Theorem 1, p. 10,
+which lowers the threshold ending a waiting period to `r / (2 α log₂² n)`, in place of the
 `r/8` of §3.1, p. 6. -/
 def WaitingOver (N : ContactNetwork V) (r α : ℝ) (I : Finset V) : Prop :=
   cut N.w I ≤ r / (2 * α * Real.logb 2 (Fintype.card V) ^ 2)
@@ -172,9 +174,9 @@ def WaitingOver (N : ContactNetwork V) (r α : ℝ) (I : Finset V) : Prop :=
 /-- **A segment has drifted too far**: the infected set differs from the target bag by
 `r / (8 d_max)` nodes, which starts a waiting period.
 
-Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Lemma 2 and its proof, p. 9:
-"the curing policy will start a waiting period if `|D_t| ≥ r/(8 d_max)`", where
-`D(t) = I(t) \ C`. -/
+Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Lemma 2 and its proof, p. 9,
+where a waiting period begins once the set `D(t) = I(t) \ C` has reached `r / (8 d_max)`
+nodes. -/
 def SegmentDrifted [Nonempty V] (N : ContactNetwork V) (r : ℝ) (C I : Finset V) : Prop :=
   r / (8 * N.maxDegree) ≤ ((I \ C).card : ℝ)
 
@@ -198,9 +200,9 @@ next bag of the crusade of the input bag `B`, and the crusade is recomputed only
 waiting period, so consecutive segments walk one crusade. Section 3.1, p. 6, recomputes a
 crusade at the start of every segment; the source's argument does not cover that reading, since
 Lemma 2's premise is that the input bag of each segment satisfies the ending condition of a
-waiting period, which a bag reached inside a segment need not. The idle waiting period is
-"Wait until `c(I(t)) ≤ …`" of §3.1, p. 6, so it ends as soon as its condition holds rather than
-at the next event. The event-driven form is derived here. -/
+waiting period, which a bag reached inside a segment need not. In §3.1, p. 6, the policy
+simply waits for the cut to fall to the threshold, so a waiting period ends as soon as its
+condition holds rather than at the next event. The event-driven form is derived here. -/
 noncomputable def nextMemory [Nonempty V] (N : ContactNetwork V) (r α : ℝ)
     (sel : Finset V → List V) (m : Memory V) (I : Finset V) : Memory V :=
   open Classical in
@@ -218,10 +220,11 @@ goes to one node of `I \ C`, the first in the chosen ordering of that set, and n
 once the infected set has reached the target. The memory moves between waiting periods and
 segments by `nextMemory` at every event of the process.
 
-Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, §3.1, p. 6, "Wait until
-`c(I(t)) ≤ r/8`", and §3.2, p. 6, "while no measures are taken", for the idle waiting period;
-the proof of Theorem 1, p. 10, whose waiting bound counts infections only; and Lemma 2 with its
-proof, p. 9, whose segments cure towards the target bag of the chosen crusade. Which node of
+Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, §3.1, p. 6, whose policy waits
+for the cut to fall to `r/8`, and §3.2, p. 6, which observes that the epidemic keeps spreading
+through a waiting period because nothing is cured in it; the proof of Theorem 1, p. 10, whose
+waiting bound counts infections only; and Lemma 2 with its proof, p. 9, whose segments cure
+towards the target bag of the chosen crusade. Which node of
 `I \ C` receives the budget, and the use of the whole budget on one node, are the reading taken
 here: the source fixes neither. -/
 noncomputable def modifiedCure [Nonempty V] (N : ContactNetwork V) (r α : ℝ)
@@ -274,29 +277,13 @@ the epidemic to extinction in expected time at most `C n (log₂ n)² / r` from 
 infected set: the mean hitting time of the states whose infected set is empty, started from
 that set and the memory the policy itself assigns to it.
 
-This is the bound of Theorem 1 relative to the crusade guarantee, in the same form as part 1 of
-the card (`MathlibExt.Combinatorics.Graph.Impedance.width_order_le_log_sq`), whose conclusion
-supplies exactly the hypothesis on `sel` when the selector is the ordering of a split tree. The
-policy is the one the source's proof defines, not an unspecified one. `modifiedCure` takes no
-measure during a waiting period, which ends when the cut falls to `r / (2 α (log₂ n)²)`; the
-crusade `crusadeOf (sel B)` is then computed from the infected set `B` at which it ended, and
-the policy walks that one crusade, each segment aiming at the next bag and spending the whole
-budget on one node outside it. Reaching the target bag starts the next segment of the same
-crusade at once, with no waiting period and no new crusade; only drifting from the target by
-`r / (8 d_max)` nodes ends the segment, and a crusade is computed afresh as soon as the waiting
-condition holds. This is Lemma 2's reading, recorded on `nextMemory`; under §3.1's reading, in
-which a crusade is recomputed at the start of every segment, Lemma 2's premise that each
-segment's input bag satisfies the ending condition of a waiting period need not hold, so the
-source's argument does not cover it.
-
-The source does not prove this statement, and this statement is not the whole of Theorem 1.
-Theorem 1 asserts a **polynomial-time** curing algorithm achieving the bound. Neither the
-running time of the selector nor the existence of a polynomial-time selector meeting the width
-hypothesis is formalized here: `sel` is a hypothesis of the statement, and its guarantee is the
-conclusion of the source's Theorem 2, which is not used. An unrestricted existential — some
-controller with the bound — is weaker than Theorem 1 in a different way, since it follows from
-the CURE policy with an optimal crusade and needs neither Theorem 2 nor Algorithm 1; it is not
-stated here.
+`modifiedCure N r α sel` takes no measure during a waiting period, which ends when the cut of
+the infected set falls to `r / (2 α (log₂ n)²)`; the crusade `crusadeOf (sel B)` is then
+computed from the infected set `B` reached, and each segment aims at the next bag of that
+crusade, spending the whole budget on one node outside the target, as `nextMemory` records. The
+source does not prove this statement: its proof of Theorem 1, p. 10, argues the bound for the
+policy described there from Lemma 2, p. 9, and the analysis it cites, while the bound here is
+stated for `modifiedCure` under the hypotheses on `sel` above.
 
 The controller has a memory, so the policy is history-dependent, as the source's is: the memory
 carries the input bag of the crusade in progress and the index of the current bag along it, or
@@ -316,11 +303,10 @@ a constant.
 Source claims: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Theorem 1, p. 8: the
 curing algorithm achieving the bound runs in polynomial time.
 
-Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Theorem 1, p. 8: "Given a graph
-`G`, suppose the curing budget `r ≥ max{α𝒲 log² n, 8 d_max log n}`, where `𝒲` is the cutwidth of
-graph `G` and `α` is a fixed constant. Then, there exists a polynomial-time curing algorithm
-such that the expected extinction time is at most `O(n log² n/r)`"; its proof, p. 10, which
-assumes `r ≥ α𝒲 log₂² n` and `r ≥ 8 d_max log₂ n`, ends a waiting period at
+Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Theorem 1, p. 8, which bounds
+the expected extinction time of a curing algorithm by `O(n log² n / r)` under a budget at
+least both `α𝒲 log² n` and `8 d_max log n`, for the cutwidth `𝒲` and a fixed `α`; its proof, p. 10,
+which assumes `r ≥ α𝒲 log₂² n` and `r ≥ 8 d_max log₂ n`, ends a waiting period at
 `c(I(t)) ≤ r/(2α log₂² n)` and takes the crusade of Algorithm 1 in a segment; and Lemma 2 with
 its proof, p. 9, whose target bag `C` satisfies `c(C) ≤ α/4 · log₂² n · δ(B)` and whose segment
 ends at `|I \ C| ≥ r/(8 d_max)`. -/
