@@ -153,9 +153,8 @@ private lemma pull {s : Finset Space} {n : ℕ} (h : Frame n s) (e : Space ≃+ 
   have pmem (x : Space) : x ∈ paired t ↔ e x ∈ paired s := by
     simp only [paired, mem_filter, mem, map_neg]
   refine ⟨(card_map _).trans h.card, ?_, ?_, ?_⟩
-  · intro a ha b hb c hc he
-    exact e.injective (h.free ((mem _).mp ha) ((mem _).mp hb) ((mem _).mp hc)
-      (by simpa only [map_add] using congrArg e he))
+  · rw [coe_map]
+    exact h.free.image' e.symm e.symm.injective.injOn
   · have he : paired t = (paired s).map e.symm.toEquiv.toEmbedding := by
       ext x
       exact (pmem x).trans (mem_map_equiv (f := e.symm.toEquiv)).symm
@@ -261,9 +260,8 @@ private lemma four_pairs {s : Finset Space} (hc : s.card = 21) (hs : ThreeAPFree
     let t := a.map e.symm.toEquiv.toEmbedding
     have mem (z : Space) : z ∈ t ↔ e z ∈ a := mem_map_equiv
     refine ⟨t, (card_map _).trans ha.card, ?_, Or.inr ?_⟩
-    · intro u hu v hv w hw he
-      exact e.injective (ha.free ((mem _).mp hu) ((mem _).mp hv) ((mem _).mp hw)
-        (by simpa only [map_add] using congrArg e he))
+    · rw [coe_map]
+      exact ha.free.image' e.symm e.symm.injective.injOn
     · refine insert_subset ?_ (insert_subset ?_ (fun y hy => (mem _).mpr (hseed (hseeds y hy))))
       · exact (mem _).mpr (hcorner.symm ▸ (mem_filter.mp hx).1)
       · exact (mem _).mpr (by simpa only [map_neg, e, hcorner] using (mem_filter.mp hx).2)
