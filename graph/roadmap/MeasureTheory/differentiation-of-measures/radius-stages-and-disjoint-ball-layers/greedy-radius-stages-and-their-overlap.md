@@ -12,7 +12,6 @@ Thus $16^n N_n$ bounds the multiplicity, the number of selected balls containing
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 
 ## Proof sketch
 

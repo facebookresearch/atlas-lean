@@ -6,8 +6,8 @@ At most $4^nP+1$ such layers suffice to cover $A$. The selected **closed balls**
 
 ## Depends on
 
+- [Greedy radius stages and their overlap](greedy-radius-stages-and-their-overlap.md): the selected balls and their overlap bound are inputs.
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 
 ## Proof sketch
 
@@ -17,7 +17,6 @@ At each point the number of these subballs is at most $P$, since each belongs to
 
 ## Proof depends on
 
-- [Greedy radius stages and their overlap](greedy-radius-stages-and-their-overlap.md): the constructed family has bounded multiplicity and only finitely many balls above each positive threshold, so it can be put in the required radius order.
 - [Integral of a constant on a set](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): integrating a unit indicator gives the volume of its subball.
 - [Additivity of the integral when one function is measurable](../../integration/nonnegative-lebesgue-integral/additivity-of-the-integral/lintegral-add-left.md): sum the indicator integrals, using finite additivity of the integral.
 - [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the ratio of the volumes at radii $2r$ and $r/2$ is $4^n$.
