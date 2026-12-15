@@ -24,8 +24,8 @@ variable {α : Type*}
 /-- **Three blocks with an additive exponent.** For terminals $a,b,c$, take the words
 $a^i b^j c^{i+j}$ for natural numbers $i,j$. The terminal choices may coincide.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(l), p.
-19 (PDF p. 100),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5,
+Exercise 1(l), p. 19 of Lecture 5 (PDF p. 100),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The question asks for a grammar over the three distinct symbols 0, 1 and 2. The language with
 arbitrary letters, possibly equal, is defined here. -/
@@ -37,7 +37,7 @@ $aSc$ and $T$; the other nonterminal $T$ has alternatives $bTc$ and $\varepsilon
 
 Source: Grammar chosen here for Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(l), p. 19 (PDF p. 100). -/
+28 December 2018, Lecture 5, Exercise 1(l), p. 19 of Lecture 5 (PDF p. 100). -/
 abbrev threeRunSumGrammar [DecidableEq α] (a b c : α) : ContextFreeGrammar α where
   NT := Bool
   initial := false
@@ -99,8 +99,8 @@ private theorem repeat_pair {g : ContextFreeGrammar α} {q : g.NT} {a c : α} {w
 /-- **Exact language of the additive-block grammar.** The terminal language is precisely
 $\{a^i b^j c^{i+j}:i,j\in\mathbb N\}$, without distinctness assumptions on the letters.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(l), p.
-19 (PDF p. 100),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5,
+Exercise 1(l), p. 19 of Lecture 5 (PDF p. 100),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise requests a ternary grammar, not a particular set of productions. Soundness and
 completeness of the two-phase grammar for arbitrary letters are proved here. -/
@@ -141,8 +141,8 @@ of the blocks $a^i b^j c^{i+j}$ is not regular. The outer letters may be identic
 
 Source: Generalization of Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 3, “Finite-State Machines”, Exercise 3(s), p. 22 (PDF p. 57), and Lecture 5,
-“Context-Free Languages and Grammars”, Exercise 1(l), p. 19 (PDF p. 100). Lecture 3 asks for
+28 December 2018, Lecture 3, Exercise 3(s), p. 22 of that lecture (PDF p. 57), and Lecture 5,
+Exercise 1(l), p. 19 of that lecture (PDF p. 100). Lecture 3 asks for
 nonregularity in the binary case; Lecture 5 asks for a ternary grammar. -/
 theorem threeRunSumLanguage_not_isRegular {a b c : α} (hab : a ≠ b) (hbc : b ≠ c) :
     ¬ (threeRunSumLanguage a b c).IsRegular := by
@@ -162,8 +162,8 @@ theorem threeRunSumLanguage_not_isRegular {a b c : α} (hab : a ≠ b) (hbc : b 
 /-- **Ternary additive blocks are context-free but not regular.** On the alphabet $\{0,1,2\}$
 allow the words $0^i1^j2^{i+j}$ for arbitrary natural numbers $i,j$.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 1(l), p.
-19 (PDF p. 100),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5,
+Exercise 1(l), p. 19 of Lecture 5 (PDF p. 100),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a grammar for the three ordered runs. Context-freeness and the separate
 nonregularity conclusion for the ternary language are proved here. -/
@@ -175,11 +175,12 @@ theorem ternaryThreeRunSum_classification :
 /-- **Binary additive blocks are context-free but not regular.** Here the first and last blocks
 both use zero: the permitted words are $0^i1^j0^{i+j}$ for $i,j\ge0$.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(s), p.
-22 (PDF p. 57),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 3(s), p. 22 of Lecture 3 (PDF p. 57),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a proof of nonregularity when the first and last runs use zero. Both that
-proof and the additional context-freeness assertion are given here. -/
+proof and the additional context-freeness assertion are given here, with `false` for zero and
+`true` for one. -/
 theorem binaryThreeRunSum_classification :
     (threeRunSumLanguage false true false).IsContextFree ∧
       ¬ (threeRunSumLanguage false true false).IsRegular :=
@@ -248,7 +249,7 @@ the additive-block grammar. Equality of $a$ and $c$ is allowed.
 
 Source: Additional property of the grammar chosen here for Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(l), p. 19 (PDF p. 100). -/
+28 December 2018, Lecture 5, Exercise 1(l), p. 19 of Lecture 5 (PDF p. 100). -/
 theorem threeRunSumGrammar_not_isAmbiguous [DecidableEq α] {a b c : α} (hab : a ≠ b)
     (hbc : b ≠ c) : ¬ IsAmbiguous (threeRunSumGrammar a b c) := by
   rintro ⟨w, rs, ss, hne, h, g⟩

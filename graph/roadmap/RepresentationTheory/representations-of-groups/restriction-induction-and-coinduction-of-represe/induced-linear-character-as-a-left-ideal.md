@@ -6,7 +6,7 @@ $$
 e_\chi=\frac{1}{|K|}\sum_{s\in K}\chi(s)^{-1}s\;\in\mathbb{C}[K]\subseteq\mathbb{C}[G].
 $$
 
-Then $\operatorname{Ind}_K^G\mathbb{C}_\chi$ is naturally isomorphic, as a $G$-representation, to the left ideal $\mathbb{C}[G]e_\chi$, with $G$ acting by left multiplication.
+Then $\operatorname{Ind}_K^G\mathbb{C}_\chi$ is isomorphic, as a $G$-representation, to the left ideal $\mathbb{C}[G]e_\chi$, with $G$ acting by left multiplication.
 
 ## Depends on
 
@@ -19,5 +19,5 @@ Then $\operatorname{Ind}_K^G\mathbb{C}_\chi$ is naturally isomorphic, as a $G$-r
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.8, Definition 5.8.1, Remark 5.8.3 and Exercise 5.8.5, p. 108; Example 2.2.4(5), p. 9.
+- P. Etingof et al., *Introduction to representation theory*, §5.8, Definition 5.8.1, Remark 5.8.3 and Exercise 5.8.5, p. 108; Example 2.2.4(5), p. 9.
 - F. Scarabotti and F. Tolli, [*Induced representations and harmonic analysis on finite groups*](https://iris.uniroma1.it/bitstream/11573/911527/1/IndRepHarmAn.pdf), Monatsh. Math. 181 (2016), §5, Proposition 5.2(a–b), pp. 949–950, and the left-ideal identification on p. 951. For $V=\mathbb{C}_\chi$ and $v=1$, their idempotent has coefficient $\psi(s)=\chi(s)^{-1}/|K|$ on $K$ and is zero off $K$.

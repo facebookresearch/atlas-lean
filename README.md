@@ -1,11 +1,13 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="website/theme/assets/atlas-mark-dark.svg"><img src="website/theme/assets/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
 
+<p align="center">The Graph of Mathematics to accelerate Science and Engineering</p>
+
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
-> [!IMPORTANT]
+> [!TIP]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
@@ -94,6 +96,8 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+
+To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 
 ## Contributing
 

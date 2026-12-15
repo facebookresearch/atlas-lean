@@ -19,19 +19,27 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A manual dispatch gets its own group, so a later push to main cannot
+  # replace it while it waits for the 16-core runner.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '-dispatch' || '' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   preflight:
     name: repository integrity
+    # Pull requests skip this job, `graph`, `build` and source-diagnostics.yml's job (a skipped
+    # required check counts as passed); merge groups, pushes to main and manual dispatches run them.
+    if: github.event_name != 'pull_request'
     # Merge groups run this job, `graph` and `build` on the standard runner, as
-    # pull requests do; see `build`. On the 16-core runner, which merge groups
-    # used until December 2026, it took 6.1 minutes (median of 30). When a
-    # change reaches autoform/ or this workflow, it also runs AutoformBot's own
-    # lint and tests, so that this required check fails when they fail; the
-    # tests take about 6 minutes on four cores, more on the standard runner.
-    runs-on: ubuntu-24.04
+    # pull requests did; a push to main and a manual dispatch from main run all
+    # three on the 16-core runner (see `build`), so that main's required checks
+    # do not wait behind pull requests for the standard runner. On the 16-core
+    # runner, which merge groups used until December 2026, it took 6.1 minutes
+    # (median of 30). When a change reaches autoform/ or this workflow, it also
+    # runs AutoformBot's own lint and tests, so that this required check fails
+    # when they fail; the tests take about 6 minutes on four cores, more on the
+    # standard runner.
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -131,11 +139,14 @@ jobs:
   # after `lean-facts` has unlinked any stale link, so it cannot catch one.
   graph:
     name: check the graph
+    # Pull requests skip this job (see `preflight`).
+    if: github.event_name != 'pull_request'
     # On the standard runner in December 2026 it took 11.5 minutes in pull
     # requests (median of 30, at most 14.4), and one run passed 15; 25 leaves
     # about 1.7 times the longest. Merge groups ran it on the 16-core runner
-    # until December 2026, in 7.3 minutes.
-    runs-on: ubuntu-24.04
+    # until December 2026, in 7.3 minutes. A push to main and a manual dispatch
+    # from main run it on the 16-core runner, as `build` (see `preflight`).
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 25
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
@@ -237,10 +248,12 @@ jobs:
 
   # On a pull request, whether it needs `build` (scripts/ci_scope.py): one that
   # changes only graph data and documentation does not. Other runs skip this
-  # job, so that `build` starts without waiting for a runner to run it.
+  # job, so that `build` starts without waiting for a runner to run it. Pull
+  # requests now skip `build` too (see `preflight`), so this job never runs; its
+  # pull-request clause stays, so that dropping the second clause restores it.
   changes:
     name: decide which checks to run
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -286,13 +299,13 @@ jobs:
           git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
           python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
 
-  # A skipped required check counts as passed, so only a pull request can skip
-  # `build`, and only when `changes` succeeds and says it needs none. Merge
-  # groups, pushes and manual runs always build: `!cancelled()` runs `build`
-  # when `changes` is skipped.
+  # A skipped required check counts as passed. Pull requests skip `build` (see
+  # `preflight`). Merge groups, pushes and manual runs always build: `!cancelled()`
+  # runs `build` when `changes` is skipped. The clause on `changes` stays for when
+  # pull requests run `build` again.
   build:
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}
     # Merge groups, pull requests and pushes all run on the standard runner,
     # which costs nothing in a public repository; merge groups used the 16-core
     # runner until December 2026. In probes on 25 November 2026, a merge group's build took
@@ -305,7 +318,13 @@ jobs:
     # runner (median of 30, at most 57.7), and in the probes above 28.5 to 50.5
     # when main's newest build was far behind; a merge group's build is the
     # same work. 120 leaves about twice the longest.
-    runs-on: ubuntu-24.04
+    # A push to main and a manual dispatch from main run on the 16-core runner
+    # (the one merge groups used until December 2026): main's push builds lost
+    # the standard runner or were stopped after two to three hours of this
+    # build in December 2026, and a maintainer's dispatch refreshes main's
+    # saved build when it has fallen far behind; both save under the same
+    # lake-build- key, or a checkpoint that the next push or dispatch resumes from.
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -507,10 +526,17 @@ jobs:
       # two concurrent module builds: Lake has no job option and sizes its job
       # pool from LEAN_NUM_THREADS, while the `lean` processes it starts ignore
       # it and keep their own thread count. Pull requests and merge groups
-      # restore a recent build and keep the default.
-      - name: Cap Lake at two concurrent module builds on main's push builds
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      # restore a recent build and keep the default. Main's push builds now run
+      # on the 16-core runner and take the eight-build cap below instead.
+      - name: Cap Lake at two concurrent module builds on a dispatch from another branch
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
         run: echo "LEAN_NUM_THREADS=2" >> "$GITHUB_ENV"
+
+      # The 16-core runner has 64 GB; eight concurrent module builds leave room
+      # for the larger modules after the memory-heavy ones are built alone.
+      - name: Cap Lake at eight concurrent module builds on main's push builds and a dispatch from main
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        run: echo "LEAN_NUM_THREADS=8" >> "$GITHUB_ENV"
 
       # The first three peaked at 13-15 GB each when built alone. The others
       # joined in December 2026 for the same profile (many kernel `decide`
@@ -542,8 +568,11 @@ jobs:
       # it (the compiled audit takes minutes); the queue acts only on check
       # conclusions. Pull requests and pushes run every check, so an author
       # sees every failure in one run.
+      # A dispatch from main gets 270 minutes on the 16-core runner (within the
+      # job's 360); if it runs out, the checkpoint step below saves what it built
+      # and the next dispatch resumes from it.
       - name: Build extension libraries
-        timeout-minutes: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 240 || 360 }}
+        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 270 || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 240 || 360 }}
         env:
           ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}
         run: scripts/check.sh build
@@ -588,8 +617,8 @@ jobs:
           key: lake-checkpoint-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Merge-group caches are scoped to the queue's ref, where pull requests
-      # cannot read them. build-cache.yml saves this fully checked build for
-      # main once the queue fast-forwards main to this commit.
+      # cannot read them. This keeps the merge group's fully checked build as
+      # an artifact for a day; no workflow reads it at present.
       - name: Pack the merge group's build
         id: pack
         if: success() && github.event_name == 'merge_group'

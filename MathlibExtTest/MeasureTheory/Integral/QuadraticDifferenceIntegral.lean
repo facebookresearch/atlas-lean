@@ -27,7 +27,7 @@ example : IntegrableOn (fun z : ℝ × ℝ ↦
   quadratic_difference_log_sine_integral_swap.1.mono_set (prod_mono Ioo_subset_Icc_self
     Ioo_subset_Icc_self)
 
--- Both measures can be written as restrictions rather than interval integrals.
+-- In either order, each interval integral from `0` to `1` is the Bochner integral over `(0,1]`.
 example :
     let F (x y : ℝ) := (x ^ 2 - y ^ 2) / (x ^ 2 + y ^ 2) ^ (3 / 4 : ℝ) * log (4 + sin x)
     (∫ x in Ioc (0 : ℝ) 1, ∫ y in Ioc (0 : ℝ) 1, F x y) =

@@ -14,13 +14,13 @@ Then:
 
 - [Curvature two-form and Bianchi identity of a bundle connection](curvature-two-form-and-bianchi-identity.md)
 - [Ad-invariant polynomials on a Lie algebra](invariant-polynomials-on-lie-algebras.md)
-- [De Rham complex and de Rham cohomology](../../../differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [De Rham complex and de Rham cohomology](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 
 ## Proof depends on
 
 - [Curvature two-form and Bianchi identity of a bundle connection](curvature-two-form-and-bianchi-identity.md)
 - [Ad-invariant polynomials on a Lie algebra](invariant-polynomials-on-lie-algebras.md)
-- [Homotopy invariance of de Rham cohomology](../../../differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/homotopy-invariance-of-de-rham-cohomology.md)
+- [Homotopy invariance of de Rham cohomology](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/homotopy-invariance-of-de-rham-cohomology.md)
 
 ## Sources
 
