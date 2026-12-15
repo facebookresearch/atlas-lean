@@ -112,9 +112,10 @@ theorem mapDerivedCategoryHomologyIso_hom_app_Q (K : CochainComplex C ℤ) (n : 
     (DerivedCategory.homologyFunctor C n ⋙ F)
     (exactComplexHomologyComparison F n).hom).app (DerivedCategory.Q.obj K) = _
   exact (Localization.liftNatTrans_app ..).trans (by
-    simp [Localization.Lifting.iso, exactDerivedHomologyLiftingLeft,
-      exactDerivedHomologyLiftingRight, exactComplexHomologyComparison,
-      ShortComplex.homologyFunctorIso, Category.assoc])
+    simp (config := { instances := true })
+      [Localization.Lifting.iso, exactDerivedHomologyLiftingLeft,
+        exactDerivedHomologyLiftingRight, exactComplexHomologyComparison,
+        ShortComplex.homologyFunctorIso, Category.assoc])
 
 /-- The inverse has the same original quotient and physical coordinates,
 in the reverse order. -/
@@ -136,9 +137,10 @@ theorem mapDerivedCategoryHomologyIso_inv_app_Q (K : CochainComplex C ℤ) (n : 
     (F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor D n)
     (exactComplexHomologyComparison F n).inv).app (DerivedCategory.Q.obj K) = _
   exact (Localization.liftNatTrans_app ..).trans (by
-    simp [Localization.Lifting.iso, exactDerivedHomologyLiftingLeft,
-      exactDerivedHomologyLiftingRight, exactComplexHomologyComparison,
-      ShortComplex.homologyFunctorIso, Category.assoc])
+    simp (config := { instances := true })
+      [Localization.Lifting.iso, exactDerivedHomologyLiftingLeft,
+        exactDerivedHomologyLiftingRight, exactComplexHomologyComparison,
+        ShortComplex.homologyFunctorIso, Category.assoc])
 
 /-- The cochain quotient square commutes with the short-complex homology comparison. -/
 @[reassoc]
@@ -150,8 +152,10 @@ theorem mapDerivedCategoryHomologyIso_Q_square (K : CochainComplex C ℤ) (n : �
       ((K.sc n).mapHomologyIso F).hom =
       (mapDerivedCategoryHomologyIso F n).hom.app (DerivedCategory.Q.obj K) ≫
         F.map ((DerivedCategory.homologyFunctorFactors C n).hom.app K) := by
-  simp only [mapDerivedCategoryHomologyIso_hom_app_Q, Category.assoc,
-    ← F.map_comp, Iso.inv_hom_id_app, F.map_id, Category.comp_id]
+  rw [mapDerivedCategoryHomologyIso_hom_app_Q]
+  simp only [Category.assoc, ← F.map_comp, Iso.inv_hom_id_app]
+  rw [F.map_id ((HomologicalComplex.homologyFunctor C (.up ℤ) n).obj K),
+    Category.comp_id]
 
 /-- The inverse comparison commutes with the cochain quotient and homology factorization maps. -/
 @[reassoc]
@@ -163,9 +167,16 @@ theorem mapDerivedCategoryHomologyIso_Q_inv_square (K : CochainComplex C ℤ) (n
         ((F.mapHomologicalComplex (.up ℤ)).obj K) =
       F.map ((DerivedCategory.homologyFunctorFactors C n).hom.app K) ≫
         ((K.sc n).mapHomologyIso F).inv := by
-  simp only [mapDerivedCategoryHomologyIso_inv_app_Q, Category.assoc,
-    ← (DerivedCategory.homologyFunctor D n).map_comp,
-    Iso.inv_hom_id_app, Functor.map_id, Category.id_comp, Category.comp_id]
+  rw [mapDerivedCategoryHomologyIso_inv_app_Q]
+  simp only [Category.assoc]
+  rw [← Category.assoc
+    ((DerivedCategory.homologyFunctor D n).map (F.mapDerivedCategoryFactors.inv.app K))
+    ((DerivedCategory.homologyFunctor D n).map (F.mapDerivedCategoryFactors.hom.app K))
+    ((DerivedCategory.homologyFunctorFactors D n).hom.app
+      ((F.mapHomologicalComplex (.up ℤ)).obj K))]
+  rw [← (DerivedCategory.homologyFunctor D n).map_comp,
+    Iso.inv_hom_id_app, Functor.map_id, Category.id_comp]
+  simp only [Iso.inv_hom_id_app, Category.comp_id]
 
 /-- The constructed comparison commutes with actual morphisms in the
 original derived category. -/
@@ -214,7 +225,7 @@ theorem derivedCohomologyCoefficientMap_Q_square (K : CochainComplex C ℤ) (n :
             ((F.mapHomologicalComplex (.up ℤ)).obj K)) := by
   simp only [derivedCohomologyCoefficientMap_app, Category.assoc]
   rw [← ΓD.map_comp, mapDerivedCategoryHomologyIso_Q_inv_square, ΓD.map_comp]
-  simpa only [Category.assoc] using
+  simpa only [Category.assoc, Functor.comp_map] using
     congrArg (fun k => k ≫ ΓD.map (((K.sc n).mapHomologyIso F).inv))
       (τ.naturality ((DerivedCategory.homologyFunctorFactors C n).hom.app K))
 

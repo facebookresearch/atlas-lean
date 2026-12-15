@@ -37,9 +37,9 @@ theorem isZero_obj_iff_of_faithful (G : D ⥤ E) [G.PreservesZeroMorphisms]
     [G.Faithful] (X : D) : IsZero (G.obj X) ↔ IsZero X := by
   constructor
   · intro h
-    apply IsZero.iff_id_eq_zero.mpr
+    apply (IsZero.iff_id_eq_zero X).mpr
     exact G.zero_of_map_zero (𝟙 X) (by
-      simpa only [Functor.map_id] using IsZero.iff_id_eq_zero.mp h)
+      simpa only [Functor.map_id] using (IsZero.iff_id_eq_zero (G.obj X)).mp h)
   · exact G.map_isZero
 
 end CategoryTheory.Functor
