@@ -4,7 +4,7 @@ Let $(X, A)$ be a pair of spaces, let $G$ be an [abelian group](../../../GroupTh
 
 $$0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$$
 
-is a split short exact sequence for every $n$, natural with respect to maps $(X, A) \to (Y, B)$, where $(Y, B)$ is another pair of spaces.
+is a split [short exact sequence](../../../Algebra/not-yet-classified/short-exact-sequences/short-exact-sequences.md) for every $n$, natural with respect to maps $(X, A) \to (Y, B)$, where $(Y, B)$ is another pair of spaces.
 
 ## Depends on
 
@@ -13,6 +13,11 @@ is a split short exact sequence for every $n$, natural with respect to maps $(X,
 - [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
 - [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Tor Module](../../../Algebra/not-yet-classified/serre-positivity-conjecture/tor-module.md)
+- [Short Exact Sequences](../../../Algebra/not-yet-classified/short-exact-sequences/short-exact-sequences.md)
+
+## Expansion
+
+- Define pairs of spaces, maps of pairs, and split short exact sequences.
 
 ## Sources
 
