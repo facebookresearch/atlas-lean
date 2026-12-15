@@ -19,6 +19,10 @@ $$
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Chapter 1, equations (1.127)–(1.128), p. 24. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
