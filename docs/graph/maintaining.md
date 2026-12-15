@@ -214,7 +214,12 @@ linked, the pages left for an editor with why and what is withheld, what `make`
 could not follow, the sync's items for an editor, and the folders past
 `autoform audit`'s `overfull-container` limit (24 pages, 120 for a
 `navigation: module` page, 64 for the subject index), which an editor regroups
-in a graph pull request. At 58,000 bytes or more, lists shorten one at a time
+in a graph pull request, and the levels of the project map with more than 30
+parts directly below them, counted as `autoform audit`'s `map-overwide`
+warning counts them, which the map shows in generated groups and an editor
+nests. The new modules it leaves unplaced, in their subjects'
+`not-yet-classified/` folders, an editor places with `regroup_folder.py place`.
+At 58,000 bytes or more, lists shorten one at a time
 (GitHub takes at most 65,536 characters), and `verify` prints them in full; if
 it still does not fit, `make` stops: make the batch on an earlier commit of
 `main` and leave the rest to the next one. Push the commit to a branch of its

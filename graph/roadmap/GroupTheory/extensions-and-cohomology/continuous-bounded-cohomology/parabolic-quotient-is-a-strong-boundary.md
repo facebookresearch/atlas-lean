@@ -6,7 +6,7 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 ## Depends on
 
-- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 - [Lattices in locally compact and Lie groups](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)

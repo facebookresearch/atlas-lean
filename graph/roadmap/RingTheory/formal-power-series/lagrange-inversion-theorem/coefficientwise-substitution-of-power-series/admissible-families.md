@@ -12,7 +12,6 @@ The finite set in the second condition can depend on $e$. Neither $I$ nor $J$ ha
 ## Related results
 
 - [Only finitely many source monomials contribute to a given coefficient](finite-contributions.md)
-- [An admissible right inverse equals the constructed reverse](https://github.com/facebookresearch/atlas-lean/blob/8fb5f9be9613bcb8c61f067a47beef2a0080578d/graph/roadmap/RingTheory/formal-power-series/lagrange-inversion-theorem/reverting-a-formal-power-series/uniqueness-of-a-right-inverse.md), for the one-variable admissibility hypothesis used in reversion.
 
 ## Sources
 

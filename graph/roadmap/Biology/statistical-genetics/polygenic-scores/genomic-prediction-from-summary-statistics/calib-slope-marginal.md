@@ -11,5 +11,4 @@ individuals and `M` markers, let `X` be any real `N × M` genotype matrix with
 the [calibration-slope formula](slope-formula.md), where `L` is the
 [sum of the LD scores](ld-score-sum.md) and `T` the
 [trace of the cube of the LD matrix](ld-cube.md), with the convention `x / 0 = 0` on both sides:
-both are `0` when the denominator vanishes, in particular when `N = 0` or `M = 0`. The slope need
-not be `1`.
+both are `0` when the denominator vanishes, in particular when `N = 0` or `M = 0`.
