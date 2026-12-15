@@ -141,7 +141,7 @@ noncomputable def ons_edgeCycleIntersection
         ons_horizontalBit G (p.1 - 1, p.2))
 
 lemma ons_edgeBit_eq_zero_of_incCount_eq_zero
-    {V : Type*} [Fintype V] [DecidableEq V]
+    {V : Type*} [DecidableEq V]
     (F : Finset (Sym2 V)) (v : V) (e : Sym2 V)
     (hinc : incCount F v = 0) (hve : v ∈ e) :
     ons_edgeBit F e = 0 := by
@@ -1227,7 +1227,7 @@ lemma ons_decCycles_originalHomology_isotropic
 
 lemma ons_decCycleFamily_originalHomology_isotropic
     (L : ℕ) [Fact (2 < L)]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ι : Type*} [Fintype ι]
     (base : ι → ons_Dart L)
     (p : (i : ι) → (ons_decGraph L).Walk (base i) (base i))
     (hcycle : ∀ i, (p i).IsCycle)
