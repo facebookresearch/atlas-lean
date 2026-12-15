@@ -121,7 +121,7 @@ def upds (ρ : ℕ → α) : List ℕ → List α → ℕ → α
   | x :: xs, a :: as => upds (Function.update ρ x a) xs as
   | _, _ => ρ
 
--- **De Bruijn index of a name.** In a context `ctx` of bound names (innermost first), a bound name
+-- De Bruijn index of a name. In a context `ctx` of bound names (innermost first), a bound name
 -- is sent to the position of its innermost binder, and a free name `x` to `ctx.length + x`.
 def varIdx (ctx : List ℕ) (x : ℕ) : ℕ :=
   if x ∈ ctx then ctx.idxOf x else ctx.length + x
@@ -356,10 +356,11 @@ private theorem varIdx_cons (x : ℕ) (ctx : List ℕ) (y : ℕ) :
       omega
 
 /-- **Compilation is correct.** Let $G$ be a graph, $S$ an interpretation of the relation symbols,
-$\varphi$ a named formula, a context of bound names, $\rho$ an assignment of named variables and
-$\rho'$ an assignment of de Bruijn indices such that, for every name $x$, $\rho'$ gives the de
-Bruijn index of $x$ in the context the value $\rho(x)$. Then the compiled formula holds under
-$\rho'$ if and only if $\varphi$ holds under $\rho$. -/
+$\varphi$ a named formula, $c$ a context of bound names (innermost first), $\rho$ an assignment of
+named variables and $\rho'$ an assignment of de Bruijn indices such that
+$\rho'(\mathrm{idx}(x)) = \rho(x)$ for every name $x$, where $\mathrm{idx}(x)$ is the position of
+the innermost binder of $x$ in $c$ if $x$ occurs in $c$, and $|c| + x$ if $x$ is free. Then the
+compiled formula holds under $\rho'$ if and only if $\varphi$ holds under $\rho$. -/
 theorem faginEval_toFO (G : FaginGraph) (S : ℕ → List (Fin G.1) → Prop) (φ : NFO) :
     ∀ (ctx : List ℕ) (ρ' ρ : ℕ → Fin G.1), (∀ x, ρ' (varIdx ctx x) = ρ x) →
       (faginEval G ρ' S (toFO ctx φ) ↔ Eval S φ ρ) := by

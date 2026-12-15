@@ -64,7 +64,7 @@ theorem eq_of_unaryPrefix : ∀ {w r : List Bool} {m : ℕ}, unaryPrefix w = som
 
 /-! ### The binary number of the first block -/
 
--- **Value of Mathlib's positive binary decoder.** The natural number that Mathlib's `decodePosNum`
+-- Value of Mathlib's positive binary decoder. The natural number that Mathlib's `decodePosNum`
 -- assigns to a bit list read least significant bit first: $1$ for the empty list, $2v$ for a zero
 -- followed by a list of value $v$, $1$ for the single bit one, and $2v + 1$ for a one followed by a
 -- nonempty list of value $v$.
