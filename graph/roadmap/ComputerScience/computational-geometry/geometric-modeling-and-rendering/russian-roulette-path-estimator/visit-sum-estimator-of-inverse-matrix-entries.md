@@ -16,7 +16,7 @@ $$\mathbb{E}[M_{ij}] = \bigl((I - A)^{-1}\bigr)_{ij}.$$
 
 The page adds the assumption that every entry of $A$ is nonnegative, and the assumption that every stop probability $p_i$ is positive.
 
-Wasow, p. 78: "We consider a set of $m$ points $P_1, \cdots, P_m$ and introduce a moving particle which, starting from $P_i$, jumps from point to point in such a way that the probability of going from $P_\nu$ to $P_\mu$ in one jump is $p_{\nu\mu}$. Also at each point $P_\nu$ there is a probability $p_\nu = 1 - \sum_{\mu=1}^{m} p_{\nu\mu}$ of the random walk ending there." Page 79: "Furthermore, the moving particle possesses a variable "mass" $V$ which, at a step from, say, $P_\nu$ to $P_\mu$ is multiplied by a factor $v_{\nu\mu}$. The initial mass at $P_i$ is one." Also p. 79: "the random variable $M_{ij}$ which is by definition equal to the total amount of mass carried through the point $P_j$ on the several visits in the course of a random walk starting from $P_i$. (If the point stays put at $P_j$, this is to be counted as a new visit.) It is very easy to show directly that $E[G_{ij}] = E[M_{ij}]$, when $p_j \neq 0$."
+The source's claims beyond the statement above. Having defined the walk, its mass and the visit sum $M_{ij}$ (pp. 78–79), Wasow states that $E[G_{ij}] = E[M_{ij}]$ whenever $p_j \neq 0$, for the payment $G_{ij}$ of the stop-state estimator, and proves it directly by summing over the paths from $i$ to $j$ (p. 79).
 
 ## Depends on
 

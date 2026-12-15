@@ -12,7 +12,7 @@ $$\mathbb{E}[G_{ij}] = \bigl((I - A)^{-1}\bigr)_{ij}.$$
 
 The page adds the assumption that every entry of $A$ is nonnegative.
 
-Forsythe and Leibler, p. 127: "Let $B$ be a matrix of order $n$ whose inverse is desired, and let $A = I - B$, where $I$ is the unit matrix. For any matrix $M$, let $\lambda_r(M)$ denote the $r$-th proper value of $M$, and let $M_{ij}$ denote the element of $M$ in the $i$-th row and $j$-th column. The present method presupposes that (1) $\max_r |1 - \lambda_r(B)| = \max_r |\lambda_r(A)| < 1$." Also p. 127: "For $1 \le i, j \le n$ pick probabilities $p_{ij} \ge 0$ and corresponding "value factors" $v_{ij}$, subject only to the conditions that $p_{ij} v_{ij} = a_{ij}$ and $\sum_{j=1}^{n} p_{ij} < 1$."
+The source's claims beyond the statement above. Forsythe and Leibler write $B$ for the matrix of order $n$ to be inverted and put $A = I - B$, with $I$ the unit matrix; their method presupposes their condition (1), that every proper value of $A$ has absolute value less than $1$ (p. 127). On the same page they choose probabilities $p_{ij} \ge 0$ and value factors $v_{ij}$, for $1 \le i, j \le n$, with no requirement on them other than $p_{ij} v_{ij} = a_{ij}$ and $\sum_{j=1}^{n} p_{ij} < 1$.
 
 ## Depends on
 
