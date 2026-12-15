@@ -82,16 +82,15 @@ theorem sum_min_holding_le (q : S → ℝ) (hq : ∀ y, 0 < q y) (x : S)
 /-- **Occupation bound.** With rates at least `1`, nonnegative clocks and `0 ≤ g ≤ G₀`,
 `c₀ ∑_{j < n} E[1_{alive j, T j ≤ t} g(Y j) / q(Y j)] ≤ G₀ (t + 1)`, `c₀ = ∫ min(E⁺, 1) dν`. -/
 theorem occupation_le (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν]
-    (hν : ∀ᵐ e ∂ν, 0 ≤ e.2) (q : S → ℝ) (hq : ∀ y, 1 ≤ q y) (x : S)
+    (hν : ∀ᵐ e ∂ν, 0 ≤ e.2) (q : S → ℝ) (hq0 : ∀ y, 0 < q y) (x : S)
     {alive : ℕ → Set (ℕ → (S → S) × ℝ)} (halive : ∀ j, MeasurableSet[past S j] (alive j))
-    (g : S → ℝ) (hg0 : ∀ y, 0 ≤ g y) {G₀ : ℝ} (hgG : ∀ y, g y ≤ G₀) {t : ℝ} (ht : 0 ≤ t)
-    (n : ℕ) :
+    (g : S → ℝ) (hg0 : ∀ y, 0 ≤ g y) (hq : ∀ y, 0 < g y → 1 ≤ q y) {G₀ : ℝ}
+    (hgG : ∀ y, g y ≤ G₀) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
     (∫ e, min (max e.2 0) 1 ∂ν) * ∑ j ∈ Finset.range n,
       ∫ ω in alive j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t},
         g (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j)
         ∂(Measure.infinitePi fun _ : ℕ => ν) ≤ G₀ * (t + 1) := by
   set μ := Measure.infinitePi fun _ : ℕ => ν
-  have hq0 : ∀ y, 0 < q y := fun y => lt_of_lt_of_le one_pos (hq y)
   set B : ℕ → Set (ℕ → (S → S) × ℝ) := fun j => alive j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t}
   have hB : ∀ j, MeasurableSet[past S j] (B j) := fun j =>
     (halive j).inter (measurableSet_le (measurable_jumpTime_past q x j) measurable_const)
@@ -99,6 +98,9 @@ theorem occupation_le (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν
   set c₀ := ∫ e, min (max e.2 0) 1 ∂ν
   have hc₀ : ∀ y, c₀ * (g y / q y) ≤ ∫ e, g y * min (max e.2 0 / q y) 1 ∂ν := by
     intro y
+    rcases eq_or_lt_of_le (hg0 y) with hgy | hgy
+    · rw [← hgy]; simp
+    have hqy := hq y hgy
     rw [show c₀ * (g y / q y) = ∫ e, g y * (min (max e.2 0) 1 / q y) ∂ν by
       rw [integral_const_mul, integral_div]; ring]
     refine integral_mono_of_nonneg (Eventually.of_forall fun e => mul_nonneg (hg0 y)
@@ -109,10 +111,10 @@ theorem occupation_le (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν
         (le_min (div_nonneg (le_max_right _ _) (hq0 y).le) zero_le_one))]
       exact (mul_le_of_le_one_right (hg0 y) (min_le_right _ _)).trans (hgG y)
     · rcases le_total (max e.2 0) 1 with h | h
-      · rw [min_eq_left h, min_eq_left ((div_le_one (hq0 y)).2 (h.trans (hq y)))]
+      · rw [min_eq_left h, min_eq_left ((div_le_one (hq0 y)).2 (h.trans hqy))]
       · rw [min_eq_right h]
         exact le_min ((div_le_div_iff_of_pos_right (hq0 y)).2 h)
-          ((div_le_one (hq0 y)).2 (hq y))
+          ((div_le_one (hq0 y)).2 hqy)
   -- The frozen form of each term.
   have hterm : ∀ j, c₀ * ∫ ω in B j, g (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j) ∂μ ≤
       ∫ ω in B j, g (ctmcJumpChain x ω j) *
@@ -134,7 +136,9 @@ theorem occupation_le (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν
       · rw [Real.norm_eq_abs, abs_mul]
         refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
         rw [abs_of_nonneg (div_nonneg (hg0 _) (hq0 _).le)]
-        exact (div_le_self (hg0 _) (hq _)).trans (hgG _)
+        rcases eq_or_lt_of_le (hg0 (ctmcJumpChain x ω j)) with hgy | hgy
+        · rw [← hgy, zero_div]; exact (hg0 x).trans (hgG x)
+        · exact (div_le_self (hg0 _) (hq _ hgy)).trans (hgG _)
     · refine (integrable_const G₀).integrableOn.mono' ?_ (Eventually.of_forall fun ω => ?_)
       · exact ((measurable_of_countable fun y => ∫ e, g y * min (max e.2 0 / q y) 1 ∂ν).comp
           hY).aestronglyMeasurable
