@@ -31,9 +31,8 @@ disjoint, every member with two or more elements the disjoint union of two membe
 cluster set determines the tree up to label-preserving isomorphism, and every binary hierarchy
 arises. Binary hierarchies on `S` are in bijection with the rooted binary phylogenetic trees on
 `S` (the clusters of a planar drawing), which are counted in
-`MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount`.
-Hence the unrooted trees on `n` taxa are counted by the rooted trees on `n - 1` taxa:
-`(2 (n - 1) - 3)‼ = (2 n - 5)‼`.
+`MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount`. Hence the unrooted trees on `n` taxa are counted
+by the rooted trees on `n - 1` taxa: `(2 (n - 1) - 3)‼ = (2 n - 5)‼`.
 
 ## Main results
 
@@ -617,11 +616,9 @@ private theorem dist_iso {V W : Type} {G : SimpleGraph V} {G' : SimpleGraph W}
   · obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u v
     exact (SimpleGraph.dist_le (p.map e.toHom)).trans (by simp [hp])
   · obtain ⟨p, hp⟩ := hG'.exists_walk_length_eq_dist (e u) (e v)
-    have hw := SimpleGraph.dist_le (p.map e.symm.toHom)
-    rw [SimpleGraph.Walk.length_map, hp] at hw
-    change G.dist (e.symm (e u)) (e.symm (e v)) ≤ G'.dist (e u) (e v) at hw
-    rw [e.symm_apply_apply, e.symm_apply_apply] at hw
-    exact hw
+    have := SimpleGraph.dist_le (p.map e.symm.toHom)
+    simp only [SimpleGraph.Walk.length_map] at this
+    simpa [hp] using this
 
 /-- Isomorphic trees have the same clusters. -/
 theorem clusterSet_eq_of_iso {X : Type} [Fintype X] [DecidableEq X]

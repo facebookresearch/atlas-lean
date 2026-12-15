@@ -9,11 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Phylogenetics.SampleSplits
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Topology.Order.Compact
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -190,14 +193,6 @@ private noncomputable def SegmentedPath.length {n : ℕ} {x y : TreeSpace n}
     (p : SegmentedPath x y) : ℝ :=
   ∑ j ∈ Finset.range p.legs, segmentLength (p.point j) (p.point (j + 1))
 
-private theorem sum_fin_steps (f : ℕ → ℝ) (k : ℕ) :
-    (∑ i : Fin k, f i) = ∑ j ∈ Finset.range k, f j := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Fin.sum_univ_castSucc, Finset.sum_range_succ]
-    simpa only [Fin.val_castSucc, Fin.val_last] using congrArg (fun x => x + f k) ih
-
 private theorem pathLengths_eq {n : ℕ} (x y : TreeSpace n) :
     {L : ℝ | ∃ (k : ℕ) (p : Fin (k + 1) → TreeSpace n), p 0 = x ∧ p (Fin.last k) = y ∧
       (∀ i : Fin k, SameOrthant (p i.castSucc) (p i.succ)) ∧
@@ -218,14 +213,15 @@ private theorem pathLengths_eq {n : ℕ} (x y : TreeSpace n) :
     refine ⟨P, ?_⟩
     change (∑ i : Fin k, segmentLength (p i.castSucc) (p i.succ)) =
       ∑ j ∈ Finset.range k, segmentLength (q j) (q (j + 1))
-    rw [← sum_fin_steps _ k]
+    rw [← Fin.sum_univ_eq_sum_range _ k]
     apply Finset.sum_congr rfl
     intro j _
     rw [hq j.isLt.le, hq (Nat.succ_le_of_lt j.isLt)]
     rfl
   · rintro ⟨p, rfl⟩
     refine ⟨p.legs, fun j => p.point j, p.start, p.finish, fun j => p.compatible j j.isLt, ?_⟩
-    exact (sum_fin_steps (fun j => segmentLength (p.point j) (p.point (j + 1))) p.legs).symm
+    exact (Fin.sum_univ_eq_sum_range
+      (fun j => segmentLength (p.point j) (p.point (j + 1))) p.legs).symm
 
 -- The cone path through the star tree witnesses nonemptiness of the set of lengths.
 private theorem path_exists {n : ℕ} (x y : TreeSpace n) : Nonempty (SegmentedPath x y) := by
@@ -280,14 +276,6 @@ private theorem PathClock.le {k : ℕ} (c : PathClock k) {u v : ℕ}
   · exact (c.lt h hv).le
   · exact le_rfl
 
-private theorem telescoping (f : ℕ → ℝ) (l m : ℕ) :
-    (∑ j ∈ Finset.range m, (f (l + (j + 1)) - f (l + j))) = f (l + m) - f l := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih]
-    ring
-
 private theorem sq_sum_div_le_steps {k l r : ℕ} (c : PathClock k)
     (hlr : l < r) (hr : r ≤ k) (f : ℕ → ℝ) :
     (f r - f l) ^ 2 / (c.time r - c.time l) ≤
@@ -304,7 +292,8 @@ private theorem sq_sum_div_le_steps {k l r : ℕ} (c : PathClock k)
   change (∑ j ∈ Finset.range m, (f (l + (j + 1)) - f (l + j))) ^ 2 /
     (∑ j ∈ Finset.range m, (c.time (l + (j + 1)) - c.time (l + j))) ≤
       ∑ j ∈ s, E (l + j) at h
-  rw [telescoping f, telescoping c.time, hm] at h
+  rw [Finset.sum_range_sub (fun j => f (l + j)) m,
+    Finset.sum_range_sub (fun j => c.time (l + j)) m, Nat.add_zero, hm] at h
   let e : ℕ ↪ ℕ := ⟨fun j => l + j, fun _ _ hh => Nat.add_left_cancel hh⟩
   have hes : s.map e ⊆ Finset.range k := by
     intro j hj
@@ -374,7 +363,7 @@ private theorem length_sq_le_energy {n : ℕ} {x y : TreeSpace n}
     (p : SegmentedPath x y) (c : PathClock p.legs) : p.length ^ 2 ≤ pathEnergy p c := by
   rw [energy_as_leg_sum]
   have ht : (∑ j ∈ Finset.range p.legs, (c.time (j + 1) - c.time j)) = 1 := by
-    simpa [c.start, c.finish] using telescoping c.time 0 p.legs
+    simpa [c.start, c.finish] using Finset.sum_range_sub c.time p.legs
   have h := Finset.sq_sum_div_le_sum_sq_div (Finset.range p.legs)
     (fun j => segmentLength (p.point j) (p.point (j + 1)))
     (fun j hj => sub_pos.mpr (c.lt_succ j (Finset.mem_range.mp hj)))
@@ -760,7 +749,7 @@ private theorem coord_energy_from_slope {k : ℕ} (c : PathClock k) (f : ℕ →
     (∑ j ∈ Finset.range k, (f (j + 1) - f j) ^ 2 / (c.time (j + 1) - c.time j)) =
       σ * (f k - f 0) := by
   have ht : (∑ j ∈ Finset.range k, (f (j + 1) - f j)) = f k - f 0 := by
-    simpa only [Nat.zero_add] using telescoping f 0 k
+    exact Finset.sum_range_sub f k
   rw [← ht, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
@@ -1239,20 +1228,6 @@ private theorem sample_load_balance {n r : ℕ} (μ : TreeSpace n) (sample : Fin
     · have hz : T.1 s = 0 := le_antisymm (le_of_not_gt hp) (T.2.1 s)
       simp [hz, T] at *
 
-private theorem sum_sq_le_sq_sum_nonneg {ι : Type*} (S : Finset ι) (a : ι → ℝ)
-    (ha : ∀ i ∈ S, 0 ≤ a i) : (∑ i ∈ S, a i ^ 2) ≤ (∑ i ∈ S, a i) ^ 2 := by
-  calc
-    ∑ i ∈ S, a i ^ 2 ≤ ∑ i ∈ S, a i * (∑ j ∈ S, a j) :=
-      Finset.sum_le_sum fun i hi => by
-        rw [pow_two]
-        exact mul_le_mul_of_nonneg_left (Finset.single_le_sum ha hi) (ha i hi)
-    _ = _ := by rw [← Finset.sum_mul, pow_two]
-
-private theorem sq_sum_le_card_mul_sum_sq {r : ℕ} (a : Fin (r + 1) → ℝ) :
-    (∑ i, a i) ^ 2 ≤ (r + 1 : ℕ) * ∑ i, a i ^ 2 := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => (1 : ℝ)) a
-  simpa [nsmul_eq_mul] using h
-
 public section
 
 /-- For a finite nonempty sample of BHV trees with `r + 1` indexed observations and a
@@ -1289,7 +1264,8 @@ theorem squareSumDiff_frechetMean (n r : ℕ)
     exact (lt_add_of_pos_left _ (mul_pos (by positivity) hp)).trans_eq h
   have hterm (s : Split n) (hs : s ∈ S) :
       (∑ i, conflictLoad (q i) s ^ 2) < (∑ i, (sample i).1 s) ^ 2 := by
-    apply (sum_sq_le_sq_sum_nonneg Finset.univ _ fun i _ => conflictLoad_nonneg (q i) s).trans_lt
+    apply (Finset.sum_sq_le_sq_sum_of_nonneg (s := Finset.univ)
+      (f := fun i => conflictLoad (q i) s) (fun i _ => conflictLoad_nonneg (q i) s)).trans_lt
     exact (sq_lt_sq₀ (Finset.sum_nonneg fun i _ => conflictLoad_nonneg (q i) s)
       (Finset.sum_nonneg fun i _ => (sample i).2.1 s)).mpr (coeff s hs)
   have hstrict : (∑ s ∈ X, ∑ i, ((sample i).1 s) ^ 2) <
@@ -1305,7 +1281,10 @@ theorem squareSumDiff_frechetMean (n r : ℕ)
   have hcs (T : Finset (Split n)) :
       (∑ s ∈ T, (∑ i, (sample i).1 s) ^ 2) ≤ (r + 1 : ℕ) * ∑ s ∈ T, ∑ i, ((sample i).1 s) ^ 2 := by
     rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun s _ => sq_sum_le_card_mul_sum_sq (fun i => (sample i).1 s)
+    refine Finset.sum_le_sum fun s _ => ?_
+    simpa only [Finset.card_univ, Fintype.card_fin] using
+      (_root_.sq_sum_le_card_mul_sum_sq (s := Finset.univ)
+        (f := fun i : Fin (r + 1) => (sample i).1 s))
   exact ⟨sub_pos.mpr hstrict, hstrict.trans_le (hcs S),
       (hcs X).trans_lt (mul_lt_mul_of_pos_left hstrict (by positivity))⟩
 
