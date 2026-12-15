@@ -5,7 +5,7 @@ isogeny, as $\prod_{i=1}^t H_i^{r_i}$ with $H_i$ simple and pairwise non-isogeno
 [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), and put
 
 $$\nu(H) = \sum_{i=1}^t \frac{2 (\dim H_i)^2}{\operatorname{rk}_\mathbb{Z}
-\operatorname{End}_{\bar k}(H_i)},$$
+\operatorname{End}_{\mathbb{C}}(H_i)},$$
 
 which depends only on the isogeny class of $H$. The invariant $\nu$ is subadditive and monotone:
 $\max(\nu(A), \nu(B)) \le \nu(A \times B) \le \nu(A) + \nu(B)$, and $\nu(A) \le \nu(B)$ whenever $A$
@@ -14,14 +14,12 @@ is isogenous to an abelian subvariety of $B$.
 Let $S \subset \Omega_H$ be finite, and suppose that $S \not\subset \Omega_{H'}$ for every strict
 abelian subvariety $H'$ of $H$. Then
 
-$$\dim H \le \operatorname{Card}(S)\thinspace \nu(H).$$
+$$\dim H \le \operatorname{Card}(S)\,\nu(H).$$
 
 ## Expansion
 
-- Isogeny invariance of $\nu$: $\nu$ depends only on the isogeny class.
-- The rank identity $\operatorname{rk}_{\operatorname{End}_{\mathbb{C}}(A)} \Omega_A = 2\dim A /
-  \operatorname{rk}_{\mathbb{Z}}(\operatorname{End}_{\mathbb{C}}(A))$ for a simple complex abelian
-  variety $A$.
+- Prove that $\nu$ depends only on the isogeny class of $H$.
+- Establish the rank identity $\operatorname{rk}_{\operatorname{End}_{\mathbb{C}}(A)} \Omega_A = 2\dim A / \operatorname{rk}_{\mathbb{Z}}(\operatorname{End}_{\mathbb{C}}(A))$ for a simple complex abelian variety $A$.
 
 ## Depends on
 
