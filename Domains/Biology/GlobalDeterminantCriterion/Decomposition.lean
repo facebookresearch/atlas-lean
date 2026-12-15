@@ -175,7 +175,8 @@ theorem inj_snd_congr (t : Cofan (fun z : Z => localPair δ (z : EuclideanSpace 
   subst h; rfl
 
 theorem mem_local_of_mem_unionSnd {y : EuclideanSpace ℝ (Fin s)}
-    (hy : y ∈ (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ∩ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) :
+    (hy : y ∈ (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ∩
+      ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) :
     y ∈ ({(ballIndex y hy.2 : EuclideanSpace ℝ (Fin s))}ᶜ ∩
       ball (ballIndex y hy.2 : EuclideanSpace ℝ (Fin s)) δ) :=
   ⟨fun h => hy.1 (by rw [Set.mem_singleton_iff.1 h]; exact (ballIndex y hy.2).2),
