@@ -15,11 +15,12 @@ So the market, seeing a coarsening of management's information, faces a reduced-
 
 ## Depends on
 
-- [Default time under partial information](default-time-under-partial-information.md)
+- [Default time under partial information](default-time-under-partial-information.md): the model and the market filtration.
 - [Totally inaccessible stopping time](totally-inaccessible-stopping-time.md)
 
 ## Proof depends on
 
+- The proof uses the prerequisites listed under Expansion.
 - [Classification of the default and distress times](azema-martingale-and-default-time-classification.md)
 - [Intensity of the default time under partial information](intensity-of-the-default-time-under-partial-information.md)
 - [Predictable representation by Azéma's martingale](predictable-representation-by-azema-martingale.md)
