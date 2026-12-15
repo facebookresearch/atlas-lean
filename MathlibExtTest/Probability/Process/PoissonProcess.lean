@@ -21,6 +21,17 @@ open scoped NNReal ENNReal
 
 namespace MathlibExtTest.Probability.Process.PoissonProcess
 
+/-! ### Prepending an exponential wait and restarting its residual clock -/
+
+example (r : ℝ≥0) (hr : 0 < r) :
+    ((expMeasure r).prod (expSeq r)).map (fun p => seqCons p.1 p.2) = expSeq r :=
+  map_seqCons_expSeq hr
+
+example (r : ℝ≥0) (hr : 0 < r) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
+    ∫⁻ a in Set.Ioi (0 : ℝ), g a ∂expMeasure r = ∫⁻ a, g a ∂expMeasure r := by
+  rw [← lintegral_indicator measurableSet_Ioi]
+  simpa using lintegral_memoryless hr 0 hg
+
 /-! ### Definitions unfold as expected -/
 
 /-- No arrival has happened before the first interarrival time. -/

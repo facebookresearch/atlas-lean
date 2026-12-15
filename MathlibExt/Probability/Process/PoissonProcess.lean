@@ -19,7 +19,7 @@ import Mathlib.Order.Interval.Set.Nat
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
-import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.FinCases
 import MathlibExt.Probability.Distributions.GammaConvolution
@@ -456,7 +456,11 @@ theorem ae_count_zero {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     exact not_le.mpr (hpos n)
   simp only [count, hempty, Set.ncard_empty]
 
-private theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
+/-- The partial sums of independent exponential waits of rate `r > 0` tend to infinity
+almost surely.
+
+Source: derived here. -/
+theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hind : iIndepFun T P) :
     ∀ᵐ ω ∂P, Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
@@ -945,12 +949,16 @@ induction. -/
 
 namespace PoissonProcess
 
-/-- The i.i.d. product of rate-`r` exponential laws on sequences `ℕ → ℝ`. -/
-private noncomputable abbrev expSeq (r : ℝ≥0) : Measure (ℕ → ℝ) :=
+/-- The i.i.d. product of rate-`r` exponential laws on sequences `ℕ → ℝ`.
+
+Source: derived here. -/
+noncomputable abbrev expSeq (r : ℝ≥0) : Measure (ℕ → ℝ) :=
   Measure.infinitePi fun _ : ℕ ↦ expMeasure r
 
-/-- `seqCons a y` prepends `a` to the sequence `y`. -/
-private def seqCons (a : ℝ) (y : ℕ → ℝ) : ℕ → ℝ
+/-- `seqCons a y` prepends `a` to the sequence `y`.
+
+Source: derived here. -/
+def seqCons (a : ℝ) (y : ℕ → ℝ) : ℕ → ℝ
   | 0 => a
   | i + 1 => y i
 
@@ -1024,7 +1032,12 @@ private theorem lintegral_poisson_step {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) 
     have : 0 ≤ (u : ℝ) - a := sub_nonneg.mpr ha.2
     positivity
 
-private theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g : ℝ → ℝ≥0∞}
+/-- At a nonnegative age `u`, the integral of a measurable nonnegative function of the
+residual exponential wait, restricted to waits larger than `u`, equals its integral against the
+original rate-`r` law multiplied by the survival weight `exp (-r * u)`, for `r > 0`.
+
+Source: derived here. -/
+theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g : ℝ → ℝ≥0∞}
     (hg : Measurable g) :
     ∫⁻ a, (Ioi (u : ℝ)).indicator (fun a ↦ g (a - u)) a ∂expMeasure r =
       ENNReal.ofReal (Real.exp (-(r * u))) * ∫⁻ a, g a ∂expMeasure r := by
@@ -1069,7 +1082,11 @@ private theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g
   · rw [indicator_of_notMem (show b ∉ Ioi (0 : ℝ) from hb'),
       gammaPDF_of_neg (lt_of_le_of_ne (not_lt.mp hb') hb), zero_mul]
 
-private theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
+/-- Prepending an independent rate-`r` exponential wait to a sequence of i.i.d. rate-`r`
+exponential waits preserves the sequence law, for `r > 0`.
+
+Source: derived here. -/
+theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
     ((expMeasure r).prod (expSeq r)).map (fun p ↦ seqCons p.1 p.2) = expSeq r := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
   have hm : Measurable (fun p : ℝ × (ℕ → ℝ) ↦ seqCons p.1 p.2) := by
@@ -1199,7 +1216,10 @@ private lemma measurable_poisson_indicator (r u : ℝ≥0) (m : ℕ) :
   rw [hpois]
   fun_prop
 
-private lemma measurable_seqCons :
+/-- Prepending a real number to a real sequence is a measurable operation on the pair.
+
+Source: derived here. -/
+lemma measurable_seqCons :
     Measurable (fun p : ℝ × (ℕ → ℝ) ↦ seqCons p.1 p.2) := by
   rw [measurable_pi_iff]
   intro i
@@ -1357,7 +1377,11 @@ private lemma countsAlong_ofFn {c : ℝ≥0 → ℕ} (hc : Monotone c) :
       rw [← h1']
       exact ih.2 h2
 
-private lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
+/-- For positive waits with divergent arrival times, the count at `t` is `K` exactly when
+`t` lies at or after the `K`-th arrival and strictly before the next arrival.
+
+Source: derived here. -/
+lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
     (htend : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) (K : ℕ) :
     count T t ω = K ↔ arrivalTime T K ω ≤ t ∧ (t : ℝ) < arrivalTime T (K + 1) ω := by
