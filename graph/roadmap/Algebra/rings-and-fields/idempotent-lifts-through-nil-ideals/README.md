@@ -1,27 +1,24 @@
 # Lifting idempotents through nil ideals
 
-An element of a quotient can be idempotent even if a chosen representative is not. When the kernel consists of nilpotent elements, one can choose idempotent representatives, including compatible representatives for a finite orthogonal family. A nil kernel need not have a common nilpotence exponent. The articles below distinguish existence in an associative ring from uniqueness when the source is commutative.
+Let $f:R\to S$ be a unital homomorphism of associative rings. Assume that every element of $\ker f$ is nilpotent. Let $J$ be a finite index set and let $(b_j)_{j\in J}$ consist of idempotents in $f(R)\subseteq S$. Suppose $b_j b_k=0$ for $j\ne k$ and $\sum_{j\in J} b_j=1_S$. Then one can choose lifts $e_j\in R$ with all four properties
 
-## One lift and prescribed orthogonality
+$$ e_j^2=e_j,\qquad f(e_j)=b_j,\qquad e_je_k=0\ (j\ne k),\qquad \sum_{j\in J}e_j=1_R. $$
 
+In particular the sum requirement is imposed in $R$, not just after applying $f$.
+
+## Idea
+
+Lifting each idempotent separately does not yet preserve orthogonality or the sum. Keeping one lift orthogonal to previously chosen ones is what makes the family construction possible.
+
+## Statements
+
+- [Lifting a finite orthogonal family whose sum is one](lifting-a-complete-family.md)
 - [A polynomial correction for a nilpotent idempotency defect](correcting-a-nilpotent-defect.md)
 - [An idempotent in the image of a ring map with nil kernel lifts](lifting-one-idempotent.md)
 - [Lifting while keeping a prescribed idempotent orthogonal](keeping-an-orthogonal-idempotent.md)
-
-## Simultaneous lifts
-
 - [Simultaneous lifts of a finite orthogonal family](lifting-an-orthogonal-family.md)
-- [Lifting a finite orthogonal family whose sum is one](lifting-a-complete-family.md)
-
-## Uniqueness
-
 - [Commuting idempotents with nilpotent difference are equal](commuting-idempotents-with-nilpotent-difference.md)
 - [Uniqueness of the idempotent lift from a commutative ring](unique-lift-from-a-commutative-ring.md)
-
-## Related articles
-
-- [Idempotent element for a multiplication](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotent-element.md)
-- [A complete family of central idempotents splits a semiring](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/central-idempotents-split-a-semiring.md)
 
 ## Sources
 
