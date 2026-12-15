@@ -16,6 +16,7 @@ As a consequence, Stallings' theorem that a finitely generated group with more t
 
 ## Proof depends on
 
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [No algorithm splits the promised triple free products in Miller's family](no-algorithm-splits-miller-triples.md)
 
 ## Expansion
