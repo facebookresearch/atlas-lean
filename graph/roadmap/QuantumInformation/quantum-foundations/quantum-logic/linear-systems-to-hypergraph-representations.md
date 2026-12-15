@@ -4,13 +4,12 @@ There is an algorithm computing, for every linear system $Mx = b$ over $\mathbb{
 
 A quantum solution on a [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $\mathcal{H}$ with $\dim(\mathcal{H}) > 0$ is a family of [bounded](../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md) self-adjoint operators $A_1, \dots, A_n$ on $\mathcal{H}$ such that $A_i^2 = I$ for all $i$, where $I$ is the identity operator; $A_i$ commutes with $A_j$ whenever $x_i$ and $x_j$ appear in a common equation, that is, $i, j \in N(r)$ for some $r$ with $N(r) = \{i : M_{r,i} = 1\}$; and for each equation $r$, with $\sum_{i \in N(r)} x_i = b_r$, the operators satisfy $\prod_{i \in N(r)} A_i = (-1)^{b_r} I$, the order being irrelevant by commutativity.
 
-A quantum representation of $H$ is a Hilbert space $\mathcal{H}$ with $\dim(\mathcal{H}) > 0$ together with [orthogonal projections](../gleason-s-theorem/is-orth-proj.md) $P_v$, $v \in V$, on $\mathcal{H}$ such that $\sum_{v \in e} P_v = I$ for every $e \in E$.
+A quantum representation of $H$ is a Hilbert space $\mathcal{H}$ with $\dim(\mathcal{H}) > 0$ together with orthogonal projections $P_v$, $v \in V$, on $\mathcal{H}$ such that $\sum_{v \in e} P_v = I$ for every $e \in E$.
 
 ## Depends on
 
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Orthogonal projection](../gleason-s-theorem/is-orth-proj.md)
 
 ## Proof depends on
 
