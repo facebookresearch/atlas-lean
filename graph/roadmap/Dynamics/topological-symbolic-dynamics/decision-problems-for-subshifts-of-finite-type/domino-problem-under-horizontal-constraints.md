@@ -20,18 +20,20 @@ where $\langle \mathcal{F} \rangle$ is an encoding of the finite set $\mathcal{F
 
 ## Depends on
 
+- [Subshifts with added horizontal constraints](subshifts-with-added-horizontal-constraints.md)
 - [Subshifts of finite type on a finitely generated group](subshifts-of-finite-type-on-groups.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Simulation by added horizontal constraints](simulation-by-added-horizontal-constraints.md)
+- [Roots of two-dimensional subshifts](roots-of-two-dimensional-subshifts.md)
 
 ## Expansion
 
-If $H$ has a non-periodic point, its Rauzy graph has a vertex with two distinct paths from it to itself, and suitable concatenations of them give finitely many words $U_1, \dots, U_n$ of equal length that can be juxtaposed freely and parsed uniquely. Given any two-dimensional SFT $Y$ on an alphabet $\{T_1, \dots, T_n\}$, one adds finitely many forbidden patterns $\mathcal{F}$ forcing every row to be a concatenation of the words $U_k$, aligned vertically, with the pattern of indices a configuration of $Y$; then $X_{H,\mathcal{F}}$ is a root of $Y$ (Proposition 2.1), and in particular $X_{H,\mathcal{F}}$ is empty exactly when $Y$ is. This reduces the domino problem of $\mathbb{Z}^2$, undecidable by Berger, to $\mathrm{DP}_h(H)$. If every point of $H$ is periodic, with common period $p$, the algorithm searches rectangles of width a multiple of $p$ and bounded height that respect the local rules and can be juxtaposed horizontally with themselves; by the pigeonhole principle either none exists, and $X_{H,\mathcal{F}}$ is empty, or one contains a repeated block and yields a doubly periodic configuration.
-
-When the added rules are required to be vertical, so that the question is whether $H$ and a one-dimensional SFT $V$ given as input combine into a non-empty two-dimensional subshift, the source characterizes the nearest-neighbor $H$ for which this problem is decidable by a graph condition (condition D) on the Rauzy graph of $H$ (Theorem 5.2).
+- Prove that if every point of a one-dimensional SFT $H$ is periodic, there is an integer $p>0$ such that $h_{k+p}=h_k$ for every $h\in H$ and $k\in\mathbb{Z}$, including when $H=\emptyset$ (stated without proof in Esnay and Sablik, 2023, Section 2.2, proof of Proposition 2.2)
+- Define condition D on the [Rauzy graph](rauzy-graphs-of-one-dimensional-sfts.md) in the characterization of nearest-neighbor one-dimensional SFTs $H$ for which non-emptiness with fixed horizontal constraints $H$ and input vertical constraints from a one-dimensional SFT $V$ is decidable (Esnay and Sablik, 2023, Section 5, Theorem 5.2)
 
 ## Sources
 
