@@ -92,21 +92,34 @@ the section lets `i` proceed: a victim reached through a chain of jobs — `i` w
 held by `j'`, which waits on this section — still cannot continue without this exit, and the
 paper counts that, its inheritance being transitive.
 
+Necessity alone is not enough: where no continuation lets `i` advance, as inside a deadlock,
+it holds of every section every less urgent job happens to hold, however unrelated. So an
+episode also asks for a continuation on which `i` does advance, and blocking that exists only
+inside a deadlock is thereby excluded.
+
 Waiting for a job of higher or equal priority is excluded by `w.base i < w.base j`, since a
-smaller rank means a more urgent job. A section whose owner never leaves it, as at a deadlock,
-satisfies the necessity vacuously only if no continuation lets `i` advance at all.
+smaller rank means a more urgent job.
+
+Both conditions are read through the `ProtectedMove` relaxation, which drops ordinary processor
+competition and release gates, so membership is evidence of blocking rather than a complete
+list of it: a protocol whose guards reach instructions other than `P` can admit a relaxed
+escape that the scheduler itself would not.
 
 Source: [L. Sha, R. Rajkumar and J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to
 Real-Time Synchronization* (§II, p. 1176)][sha1990priority]. -/
 def BlockedAt (a : Arrivals n) (s : Schedule (Fin n)) (t : ℕ) (i j : Fin n)
     (k : Fin (w.code j).count) : Prop :=
-  Admissible w π a s t ∧ w.base i < w.base j ∧ i ≠ j ∧
+  Admissible w π a s t ∧ w.base i < w.base j ∧
     (a.time i ≤ t ∧ service s t i < (w.code i).length) ∧ HeldAt w s t j k ∧
+    (∃ y, Relation.ReflTransGen (ProtectedMove w π a) (service s t) y ∧ service s t i < y i) ∧
     ∀ y, Relation.ReflTransGen (ProtectedMove w π a) (service s t) y →
       service s t i < y i → ((w.code j).sec k).leave < y j
 
 /-- **βᵢⱼ**: the critical sections of job `j` that can block job `i`, over all arrivals and
 admissible schedules, with the programs and the protocol fixed.
+
+Membership is read through the relaxation `BlockedAt` uses, so it is evidence that the section
+can block `i`, not a complete list of the sections that can.
 
 Source: [L. Sha, R. Rajkumar and J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to
 Real-Time Synchronization* (§II, p. 1177)][sha1990priority]. -/

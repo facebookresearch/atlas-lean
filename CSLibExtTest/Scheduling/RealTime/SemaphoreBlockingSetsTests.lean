@@ -99,16 +99,32 @@ private theorem needs_exit (y : Fin 2 → ℕ)
       simp only [advance, Function.update_of_ne (show (1 : Fin 2) ≠ 0 by decide)]
       omega
 
+/-- One relaxed step of a job that is enabled. For the ordinary protocol the precedence side
+condition is vacuous, since every job's current rank is its base rank. -/
+private theorem mv {x : Fin 2 → ℕ} (i : Fin 2) (h : Enabled work .ordinary x i) :
+    ProtectedMove work .ordinary late2 x (advance x i) :=
+  ordinary_protectedMove.mpr ⟨i, h, rfl⟩
+
+/-- **The victim is not merely stuck.** The owner can run out of the nest, after which the
+victim takes its `P(S)`. Without such a witness the necessity above would hold of any held
+section at a deadlock. -/
+private theorem progress :
+    ∃ y, Relation.ReflTransGen (ProtectedMove work .ordinary late2) (service lowRuns 2) y ∧
+      service lowRuns 2 0 < y 0 := by
+  refine ⟨advance (advance (advance (advance (service lowRuns 2) 1) 1) 1) 0, ?_, by decide⟩
+  exact (((Relation.ReflTransGen.single (mv 1 (by decide))).tail (mv 1 (by decide))).tail
+    (mv 1 (by decide))).tail (mv 0 (by decide))
+
 /-- The outer section S blocks the victim. -/
 private theorem outer_blockedAt : BlockedAt work .ordinary late2 lowRuns 2 0 1 0 := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, fun y path prog => ?_⟩
+  refine ⟨by decide, by decide, by decide, by decide, progress, fun y path prog => ?_⟩
   show (4 : ℕ) < y 1
   exact needs_exit y path prog
 
 /-- The inner section T blocks it too: its `V` is at address 3, which the owner must also have
 passed before the victim can take its `P(S)`. This is the case a weaker reading drops. -/
 private theorem inner_blockedAt : BlockedAt work .ordinary late2 lowRuns 2 0 1 1 := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, fun y path prog => ?_⟩
+  refine ⟨by decide, by decide, by decide, by decide, progress, fun y path prog => ?_⟩
   show (3 : ℕ) < y 1
   exact Nat.lt_trans (by decide) (needs_exit y path prog)
 
@@ -144,6 +160,12 @@ example : (⟨1, 0⟩ : (j : Fin 2) × Fin (work.code j).count) ∈
 /-- A job never blocks itself, and neither does one of equal or higher priority. -/
 example : ∀ (a : Arrivals 2) (s : Schedule (Fin 2)) (t : ℕ) (k : Fin (work.code 1).count),
     ¬ BlockedAt work .ordinary a s t 1 1 k := fun _ _ _ _ h => absurd h.2.1 (by decide)
+
+/-- Both sections of the nest block, so the inner one is dropped by maximality rather than by
+never qualifying. -/
+example : 1 ∈ blockers work .ordinary 0 1 ∧ 1 ∉ maximalBlockers work .ordinary 0 1 :=
+  ⟨inner_mem, fun h => absurd (show ((work.code 1).sec 1).Inside ((work.code 1).sec 0) by decide)
+    (h.2 0 outer_mem)⟩
 
 /-- An owner of a blocking section is listed later and is strictly less urgent. -/
 example : (0 : Fin 2) < 1 ∧ work.base 0 < work.base 1 := lower_of_mem_blockers outer_mem
