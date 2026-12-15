@@ -8,6 +8,10 @@ Let $U\subseteq\mathbb C$ be [open](../../../Topology/topological-spaces/topolog
 - [Complex derivative at a point](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that $fg$ is holomorphic on $U$ (Lebl, Proposition 2.2.4(ii)).

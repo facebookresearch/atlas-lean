@@ -8,9 +8,13 @@ Let $U\subseteq\mathbb C$ be [open](../../../../Topology/topological-spaces/topo
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Prove that a holomorphic function on an open set is continuous (Lebl, §2.1, Proposition 2.1.3 and Exercise 2.1.1, p. 27).
+- Prove that a holomorphic function on an open set is continuous (stated without proof in Lebl, §2.1, Proposition 2.1.3 and Exercise 2.1.1, p. 27).
 
 ## Sources
 
