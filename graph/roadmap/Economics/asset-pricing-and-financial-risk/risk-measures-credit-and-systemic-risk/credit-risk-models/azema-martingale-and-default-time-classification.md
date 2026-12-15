@@ -1,31 +1,13 @@
-# Azéma martingale and default-time classification
+# Classification of the default and distress times
 
-Consider the [default time under partial information](default-time-under-partial-information.md), with cash balance $X$, distress parameter $\alpha$, distress time $\tau_\alpha$, default time $\tau$, reflected process $Y$, market filtration $(\mathcal G_t)$ and probability measure $Q$. Set
-
+Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress parameter $\alpha$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and probability measure $Q$. Set
 $$
-\bar g_t=\sup\{s\le t:Y_s=0\},
-\qquad
-M_t=E_Q[(2/\sqrt{\pi})Y_t\mid\mathcal G_t].
+M_t=E_Q[(2/\sqrt{\pi})Y_t\mid\mathcal G_t],
+\qquad t\ge0,
 $$
+where $E_Q[\,\cdot\mid\mathcal G_t]$ denotes [conditional expectation](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) under $Q$ given $\mathcal G_t$, and write $\Delta M_t=M_t-M_{t-}$ for its jumps.
 
-**Theorem.** The process $M$ is [Azéma's martingale](azema-martingale-of-brownian-signs.md), with
-
-$$
-M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)},
-\qquad
-d[M,M]_t=dt-M_{t-}\,dM_t.
-$$
-
-Writing $\Delta M_t=M_t-M_{t-}$,
-
-$$
-\tau=\inf\{t>0:\Delta M_t\ge\alpha\},
-\qquad
-\tau_\alpha=\inf\{t>0:M_{t-}\le-\alpha\}.
-$$
-
-The time $\tau$ is a jump time of $M$ and is [totally inaccessible](totally-inaccessible-stopping-time.md) in $(\mathcal G_t)$. The time $\tau_\alpha$ is predictable, and
-
+The default time $\tau$ is [totally inaccessible](totally-inaccessible-stopping-time.md) in $(\mathcal G_t)$, the distress time $\tau_\alpha$ is a predictable $(\mathcal G_t)$-stopping time, and
 $$
 Q(\tau_\alpha<\tau)=1.
 $$
@@ -33,22 +15,26 @@ $$
 ## Depends on
 
 - [Default time under partial information](default-time-under-partial-information.md)
-- [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
 - [Totally inaccessible stopping time](totally-inaccessible-stopping-time.md)
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 
 ## Proof depends on
 
 - [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
-- [Totally inaccessible stopping time](totally-inaccessible-stopping-time.md)
-- The Brownian reflection assertion for $Y$.
-- Total inaccessibility of jump times of Azéma's martingale and predictability of the stated distress time, used in Çetin, Jarrow, Protter and Yıldırım, Section 3.
 
 ## Expansion
 
-- Prove that the reflected process is a Brownian motion (strong Markov property).
-- Establish total inaccessibility of the specified jump time of $M$.
-- Establish predictability of the stated distress time.
+- Define a predictable stopping time (used without definition in Meyer, exposé I, N6).
+- Prove that $Y$ is a [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) under $Q$ (used without proof in Çetin, Jarrow, Protter and Yıldırım, Section 3).
+- Prove that $\tau=\inf\{t>0:\Delta M_t\ge\alpha\}$ (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).
+- Prove that every jump time of $M$ is totally inaccessible in $(\mathcal G_t)$ (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).
+- Prove that $\tau_\alpha=\inf\{t>0:M_{t-}\le-\alpha\}$ (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).
+- Prove that $\Delta M_t=-M_{t-}\mathbf 1_{\{M_{t-}\ne M_t\}}$ for every $t>0$ (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).
+- Prove that $\tau_\alpha$ is a predictable $(\mathcal G_t)$-stopping time (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).
 
 ## Sources
 
-- U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, “Modeling credit risk with partial information”, *The Annals of Applied Probability* 14(3) (2004), 1167–1178, Sections 2 and 3, equations (3.1) and (3.2), and the stopping-time classifications preceding Theorem 3.1, DOI: 10.1214/105051604000000251.
+- U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, “Modeling credit risk with partial information”, *The Annals of Applied Probability* 14(3) (2004), 1167–1178, Section 3, the paragraph after equation (3.2) and before Theorem 3.1, DOI: 10.1214/105051604000000251.
+- P.-A. Meyer, “Un cours sur les intégrales stochastiques (exposés 1 à 6)”, *Séminaire de probabilités (Strasbourg)* X (1976), 245–400, exposé I, N6.

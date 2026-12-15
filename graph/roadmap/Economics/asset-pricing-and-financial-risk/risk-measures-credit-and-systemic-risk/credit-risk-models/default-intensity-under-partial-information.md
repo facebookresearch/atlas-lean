@@ -15,17 +15,17 @@ So the market, seeing a coarsening of management's information, faces a reduced-
 
 ## Depends on
 
-- [Default time under partial information](default-time-under-partial-information.md): the model and the market filtration.
-- [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
+- [Default time under partial information](default-time-under-partial-information.md)
 - [Totally inaccessible stopping time](totally-inaccessible-stopping-time.md)
-- [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 
 ## Proof depends on
 
-- [Azéma martingale and default-time classification](azema-martingale-and-default-time-classification.md): part 1.
-- [Intensity of the default time under partial information](intensity-of-the-default-time-under-partial-information.md): part 2.
+- [Classification of the default and distress times](azema-martingale-and-default-time-classification.md)
+- [Intensity of the default time under partial information](intensity-of-the-default-time-under-partial-information.md)
 - [Predictable representation by Azéma's martingale](predictable-representation-by-azema-martingale.md)
 - [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
+- [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
+- [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 
 ## Sources
 

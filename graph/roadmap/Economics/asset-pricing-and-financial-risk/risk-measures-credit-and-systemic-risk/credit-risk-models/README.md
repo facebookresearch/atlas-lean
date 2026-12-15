@@ -9,7 +9,7 @@ Models of default: the hazard process of a default time and the conditional expe
 - [Totally inaccessible stopping time](totally-inaccessible-stopping-time.md)
 - [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
 - [Predictable representation by Azéma's martingale](predictable-representation-by-azema-martingale.md)
-- [Azéma martingale and default-time classification](azema-martingale-and-default-time-classification.md)
+- [Classification of the default and distress times](azema-martingale-and-default-time-classification.md)
 - [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 - [Intensity of the default time under partial information](intensity-of-the-default-time-under-partial-information.md)
 - [Default intensity under partial information](default-intensity-under-partial-information.md)

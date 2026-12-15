@@ -1,8 +1,8 @@
 # Intensity of the default time under partial information
 
-Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress time $\tau_\alpha$, default time $\tau$, market filtration $(\mathcal G_t)$ and probability measure $Q$. Fix $A$ given by the [continuous-compensator theorem](continuous-compensator-of-the-default-indicator.md). Put $\bar g_t=\sup\{s\le t:Y_s=0\}$, and write $\bar g_{t-}$ for its left limit.
+Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and probability measure $Q$. Fix $A$ given by the [continuous-compensator theorem](continuous-compensator-of-the-default-indicator.md). Put $\bar g_t=\sup\{s\le t:Y_s=0\}$, and write $\bar g_{t-}$ for its left limit.
 
-**Theorem.** The stopping time $\tau$ has a $(\mathcal G_t)$-intensity $\lambda$. Choose $\lambda_t=0$ for $0\le t\le\tau_\alpha$ and for $t>\tau$, and choose
+The [stopping time](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $\tau$ has a $(\mathcal G_t)$-intensity $\lambda$ with $\lambda_t=0$ for $0\le t\le\tau_\alpha$ and for $t>\tau$, and
 
 $$
 \lambda_t=\frac1{2(t-\bar g_{t-})},
@@ -20,10 +20,11 @@ $$
 
 - [Default time under partial information](default-time-under-partial-information.md)
 - [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
+- [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 
 ## Proof depends on
 
-- [Azéma martingale and default-time classification](azema-martingale-and-default-time-classification.md)
+- [Classification of the default and distress times](azema-martingale-and-default-time-classification.md)
 - [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
 - [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 - [Predictable representation by Azéma's martingale](predictable-representation-by-azema-martingale.md)
@@ -31,8 +32,8 @@ $$
 
 ## Expansion
 
-- Verify the integrability or localization hypotheses needed for predictable representation of the compensated default indicator in equation (3.3).
-- Verify the hypotheses for optional sampling at $\tau_\alpha$.
+- Define the $(\mathcal G_t)$-intensity of a stopping time (Çetin, Jarrow, Protter and Yıldırım, Section 3, Theorem 3.1).
+- Prove that, for every $T>0$, the process $(\mathbf 1_{\{t\ge\tau\}}-A_t)_{0\le t\le T}$ is a square-integrable $(\mathcal G_t)$-martingale (used without proof in Çetin, Jarrow, Protter and Yıldırım, proof of Theorem 3.1).
 
 ## Sources
 

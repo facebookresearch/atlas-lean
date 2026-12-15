@@ -1,16 +1,19 @@
 # Totally inaccessible stopping time
 
-Let $(\Omega,\mathcal F,(\mathcal F_t)_{t\ge0},Q)$ be a filtered probability space and let $R$ be an $(\mathcal F_t)$-stopping time.
+Let $(\Omega,\mathcal F,(\mathcal F_t)_{t\ge0},Q)$ be a [filtered probability space](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) and let $R$ be an $(\mathcal F_t)$-[stopping time](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md).
 
-**Definition.** The stopping time $R$ is totally inaccessible if, for every predictable $(\mathcal F_t)$-stopping time $S$,
-
+The stopping time $R$ is totally inaccessible if, for every predictable $(\mathcal F_t)$-stopping time $S$,
 $$
 Q(R=S<\infty)=0.
 $$
 
+## Depends on
+
+- [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+
 ## Expansion
 
-- Define a predictable stopping time, as in Meyer, exposé I, N6.
+- Define a predictable stopping time (used without definition in Meyer, exposé I, N6).
 
 ## Sources
 
