@@ -17,10 +17,12 @@ $$\operatorname{in}(I_t)=\bigl(\,X_{i_1j_1}\cdots X_{i_tj_t}:i_1<\cdots<i_t,\ j_
 
 ## Proof depends on
 
-- [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md)
-- [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md)
+- [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md), in the first symbolic power, for the standard products having a factor of size at least $t$.
+- [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md), for the leading-monomial divisibility criterion.
 - [Schensted's theorem on insertion tableaux and increasing subsequences](schensted-theorem.md)
 - [Rows of the Knuth–Robinson–Schensted two-line array](krs-two-line-array-rows.md)
+
+In the proof of Theorem 5.3, Schensted’s increasing-subsequence result (Theorem 4.8) finds a diagonal of length $t$ dividing the Knuth–Robinson–Schensted image of each such product; Lemma 5.2 turns that divisibility into the Gröbner-basis assertion.
 
 ## Expansion
 
