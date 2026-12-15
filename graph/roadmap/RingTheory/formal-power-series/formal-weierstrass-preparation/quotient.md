@@ -13,5 +13,5 @@ quotients are zero.
 
 ## Sources
 
-- Jesse Elliott, [*Factoring formal power series over principal ideal domains*](https://arxiv.org/pdf/1107.4860v4), arXiv:1107.4860v4 (2012), Lemma 3.5(2), p. 8, with the powers of $I$ as the filtration; the map is the one induced by polynomial inclusion.
+- Jesse Elliott, *Factoring formal power series over principal ideal domains*, Trans. Amer. Math. Soc. 366 (2014), no. 8, 3997–4019. In [arXiv:1107.4860v4](https://arxiv.org/pdf/1107.4860v4), Lemma 3.5(2), p. 8, gives the isomorphism induced by polynomial inclusion; take the powers of the ideal as the filtration.
 - Pinned formal statement: [Polynomial.IsDistinguishedAt.algEquivQuotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L455 "Polynomial.IsDistinguishedAt.algEquivQuotient").
