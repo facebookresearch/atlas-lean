@@ -824,6 +824,281 @@ theorem coeFn_divCLM (hΩ : IsOpen Ω) (V : DispH hΩ) :
   simp only [weakDiv]
   exact Finset.sum_congr rfl fun i _ => (hy i).symm
 
+/-- The weakly penalized bilinear form, on the Hilbert space `[H¹₀(Ω)]ᵈ`. -/
+noncomputable def penalizedForm (hΩ : IsOpen Ω)
+    (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ) (V W : DispH hΩ) : ℝ :=
+  elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) + k * ⟪divCLM hΩ V, divCLM hΩ W⟫
+
+theorem penalizedForm_add_left (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (k : ℝ) (U V W : DispH hΩ) :
+    penalizedForm hΩ 𝔼 k (U + V) W = penalizedForm hΩ 𝔼 k U W + penalizedForm hΩ 𝔼 k V W := by
+  have helastic : elasticForm Ω 𝔼 (rawOf hΩ (U + V)) (rawOf hΩ W) =
+      elasticForm Ω 𝔼 (rawOf hΩ U) (rawOf hΩ W) + elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) := by
+    rw [elasticForm_congr hΩ (rawOf_mem hΩ (U + V))
+      (displacementSpace_add hΩ (rawOf_mem hΩ U) (rawOf_mem hΩ V)) (rawOf_mem hΩ W)
+      (rawOf_mem hΩ W) (rawOf_add hΩ U V) (fun i => Filter.EventuallyEq.rfl)]
+    exact elasticForm_add_left hΩ hα h𝔼symm hcoer (rawOf_mem hΩ U) (rawOf_mem hΩ V)
+      (rawOf_mem hΩ W)
+  simp only [penalizedForm, helastic, map_add, inner_add_left]
+  ring
+
+theorem penalizedForm_smul_left (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} (k c : ℝ) (V W : DispH hΩ) :
+    penalizedForm hΩ 𝔼 k (c • V) W = c * penalizedForm hΩ 𝔼 k V W := by
+  have helastic : elasticForm Ω 𝔼 (rawOf hΩ (c • V)) (rawOf hΩ W) =
+      c * elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) := by
+    rw [elasticForm_congr hΩ (rawOf_mem hΩ (c • V))
+      (displacementSpace_smul hΩ c (rawOf_mem hΩ V)) (rawOf_mem hΩ W) (rawOf_mem hΩ W)
+      (rawOf_smul hΩ c V) (fun i => Filter.EventuallyEq.rfl)]
+    exact elasticForm_smul_left hΩ c (rawOf_mem hΩ V)
+  simp only [penalizedForm, helastic, map_smul, real_inner_smul_left]
+  ring
+
+theorem penalizedForm_symm (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (k : ℝ) (V W : DispH hΩ) :
+    penalizedForm hΩ 𝔼 k V W = penalizedForm hΩ 𝔼 k W V := by
+  rw [penalizedForm, penalizedForm, elasticForm_symm hΩ h𝔼symm, real_inner_comm]
+
+theorem penalizedForm_add_right (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (k : ℝ) (U V W : DispH hΩ) :
+    penalizedForm hΩ 𝔼 k U (V + W) = penalizedForm hΩ 𝔼 k U V + penalizedForm hΩ 𝔼 k U W := by
+  rw [penalizedForm_symm hΩ h𝔼symm k U (V + W), penalizedForm_symm hΩ h𝔼symm k U V,
+    penalizedForm_symm hΩ h𝔼symm k U W]
+  exact penalizedForm_add_left hΩ hα h𝔼symm hcoer k V W U
+
+theorem penalizedForm_smul_right (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (k c : ℝ) (V W : DispH hΩ) :
+    penalizedForm hΩ 𝔼 k V (c • W) = c * penalizedForm hΩ 𝔼 k V W := by
+  rw [penalizedForm_symm hΩ h𝔼symm k V (c • W), penalizedForm_symm hΩ h𝔼symm k V W]
+  exact penalizedForm_smul_left hΩ k c W V
+
+/-- The penalized form is bounded. -/
+theorem abs_penalizedForm_le (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {γ : ℝ}
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    (k : ℝ) (V W : DispH hΩ) :
+    |penalizedForm hΩ 𝔼 k V W| ≤ (γ + |k| * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by
+  have h1 : |elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W)| ≤ γ * ‖V‖ * ‖W‖ := by
+    have hb := abs_elasticForm_le hΩ hcont (rawOf_mem hΩ V) (rawOf_mem hΩ W)
+    rwa [h1Norm_rawOf, h1Norm_rawOf] at hb
+  have h2 : |k * ⟪divCLM hΩ V, divCLM hΩ W⟫| ≤ |k| * ‖divCLM hΩ‖ ^ 2 * ‖V‖ * ‖W‖ := by
+    rw [abs_mul]
+    have hinner : |⟪divCLM hΩ V, divCLM hΩ W⟫| ≤ ‖divCLM hΩ V‖ * ‖divCLM hΩ W‖ :=
+      abs_real_inner_le_norm _ _
+    have hV : ‖divCLM hΩ V‖ ≤ ‖divCLM hΩ‖ * ‖V‖ := (divCLM hΩ).le_opNorm V
+    have hW : ‖divCLM hΩ W‖ ≤ ‖divCLM hΩ‖ * ‖W‖ := (divCLM hΩ).le_opNorm W
+    have hbound : ‖divCLM hΩ V‖ * ‖divCLM hΩ W‖ ≤ ‖divCLM hΩ‖ ^ 2 * ‖V‖ * ‖W‖ := by
+      calc ‖divCLM hΩ V‖ * ‖divCLM hΩ W‖
+          ≤ (‖divCLM hΩ‖ * ‖V‖) * (‖divCLM hΩ‖ * ‖W‖) :=
+            mul_le_mul hV hW (norm_nonneg (divCLM hΩ W))
+              (mul_nonneg (norm_nonneg (divCLM hΩ)) (norm_nonneg V))
+        _ = ‖divCLM hΩ‖ ^ 2 * ‖V‖ * ‖W‖ := by ring
+    calc |k| * |⟪divCLM hΩ V, divCLM hΩ W⟫|
+        ≤ |k| * (‖divCLM hΩ‖ ^ 2 * ‖V‖ * ‖W‖) :=
+          mul_le_mul_of_nonneg_left (hinner.trans hbound) (abs_nonneg k)
+      _ = |k| * ‖divCLM hΩ‖ ^ 2 * ‖V‖ * ‖W‖ := by ring
+  calc |penalizedForm hΩ 𝔼 k V W|
+      ≤ |elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W)| + |k * ⟪divCLM hΩ V, divCLM hΩ W⟫| :=
+        abs_add_le _ _
+    _ ≤ γ * ‖V‖ * ‖W‖ + |k| * ‖divCLM hΩ‖ ^ 2 * ‖V‖ * ‖W‖ := add_le_add h1 h2
+    _ = (γ + |k| * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by ring
+
+/-- The weakly penalized form as a continuous bilinear map. -/
+noncomputable def penalizedCLM (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    (k : ℝ) : DispH hΩ →L[ℝ] DispH hΩ →L[ℝ] ℝ :=
+  LinearMap.mkContinuous₂
+    (LinearMap.mk₂ ℝ (penalizedForm hΩ 𝔼 k)
+      (fun U V W => penalizedForm_add_left hΩ hα h𝔼symm hcoer k U V W)
+      (fun c V W => penalizedForm_smul_left hΩ k c V W)
+      (fun U V W => penalizedForm_add_right hΩ hα h𝔼symm hcoer k U V W)
+      (fun c V W => penalizedForm_smul_right hΩ h𝔼symm k c V W))
+    (γ + |k| * ‖divCLM hΩ‖ ^ 2)
+    (fun V W => abs_penalizedForm_le hΩ hcont k V W)
+
+@[simp]
+theorem penalizedCLM_apply (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    (k : ℝ) (V W : DispH hΩ) :
+    penalizedCLM hΩ hα h𝔼symm hcoer hcont k V W = penalizedForm hΩ 𝔼 k V W := rfl
+
+/-- The weakly penalized form is coercive: the elastic part is coercive by hypothesis and the
+penalty term is a nonnegative multiple of a square. -/
+theorem isCoercive_penalizedCLM (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} (hk : 0 < k) :
+    IsCoercive (penalizedCLM hΩ hα h𝔼symm hcoer hcont k) := by
+  refine ⟨α, hα, fun V => ?_⟩
+  have helastic : α * ‖V‖ * ‖V‖ ≤ elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ V) := by
+    have hc := hcoer (rawOf hΩ V) (rawOf_mem hΩ V)
+    rw [h1Norm_rawOf] at hc
+    calc α * ‖V‖ * ‖V‖ = α * ‖V‖ ^ 2 := by ring
+      _ ≤ _ := hc
+  have hpen : 0 ≤ k * ⟪divCLM hΩ V, divCLM hΩ V⟫ := by
+    have hnn : 0 ≤ ⟪divCLM hΩ V, divCLM hΩ V⟫ := real_inner_self_nonneg
+    positivity
+  have happ := penalizedCLM_apply hΩ hα h𝔼symm hcoer hcont k V V
+  rw [happ, penalizedForm]
+  linarith
+
+/-- The load functional `w ↦ ∫_Ω f · w` on `[H¹₀(Ω)]ᵈ`, as a continuous linear functional. -/
+noncomputable def loadCLM (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
+    (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω)) : DispH hΩ →L[ℝ] ℝ :=
+  ∑ i, (innerSL ℝ ((hf i).toLp (f i))).comp ((H10.value hΩ).comp (DispH.proj hΩ i))
+
+theorem loadCLM_apply (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
+    (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω)) (V : DispH hΩ) :
+    loadCLM hΩ hf V = loadForm Ω f (rawOf hΩ V) := by
+  have hsum : loadCLM hΩ hf V =
+      ∑ i, ⟪(hf i).toLp (f i), H10.value hΩ (DispH.ofLp hΩ V i)⟫ := by
+    rw [loadCLM, clm_finsetSum_apply]
+    rfl
+  rw [hsum, loadForm]
+  have hint : ∀ i ∈ Finset.univ, Integrable
+      (fun x => f i x * rawOf hΩ V i x) (volume.restrict Ω) :=
+    fun i _ => (hf i).integrable_mul (Lp.memLp _)
+  rw [integral_finsetSum _ hint]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [pairing_eq_integral (hf i).coeFn_toLp Filter.EventuallyEq.rfl]
+  rfl
+
+/-- The load functional sees a field only through its class on `Ω`. -/
+theorem loadForm_congr (f : Fin d → E d → ℝ) {w w' : Fin d → E d → ℝ} (hww' : AEEqOn Ω w w') :
+    loadForm Ω f w = loadForm Ω f w' := by
+  refine integral_congr_ae ?_
+  have hall : ∀ᵐ x ∂(volume.restrict Ω), ∀ i, w i x = w' i x := by
+    rw [ae_all_iff]
+    exact hww'
+  filter_upwards [hall] with x hx
+  exact Finset.sum_congr rfl fun i _ => by rw [hx i]
+
+/-- The penalty term of the form, written as the integral the problem uses. -/
+theorem penalizedForm_eq (hΩ : IsOpen Ω) (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
+    (V W : DispH hΩ) :
+    penalizedForm hΩ 𝔼 k V W = elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) +
+      ∫ x in Ω, k * weakDiv Ω (rawOf hΩ V) x * weakDiv Ω (rawOf hΩ W) x := by
+  rw [penalizedForm]
+  congr 1
+  rw [pairing_eq_integral (coeFn_divCLM hΩ V) (coeFn_divCLM hΩ W), ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  ring
+
+/-- The penalized problem, read on the Hilbert space. -/
+theorem isWeaklyPenalizedSolution_iff (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} {f : Fin d → E d → ℝ} (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω))
+    (U : DispH hΩ) :
+    IsWeaklyPenalizedSolution Ω 𝔼 k f (rawOf hΩ U) ↔
+      ∀ W : DispH hΩ, penalizedCLM hΩ hα h𝔼symm hcoer hcont k U W = loadCLM hΩ hf W := by
+  constructor
+  · rintro ⟨-, heq⟩ W
+    rw [penalizedCLM_apply, penalizedForm_eq, loadCLM_apply]
+    exact heq (rawOf hΩ W) (rawOf_mem hΩ W)
+  · intro hW
+    refine ⟨rawOf_mem hΩ U, fun w hw => ?_⟩
+    obtain ⟨W, hWeq, -⟩ := exists_ofH10 hΩ hw
+    have hraw : AEEqOn Ω (rawOf hΩ (DispH.toLp hΩ W)) w := hWeq
+    have h := hW (DispH.toLp hΩ W)
+    rw [penalizedCLM_apply, penalizedForm_eq, loadCLM_apply] at h
+    have h1 : elasticForm Ω 𝔼 (rawOf hΩ U) (rawOf hΩ (DispH.toLp hΩ W)) =
+        elasticForm Ω 𝔼 (rawOf hΩ U) w :=
+      elasticForm_congr hΩ (rawOf_mem hΩ U) (rawOf_mem hΩ U)
+        (rawOf_mem hΩ (DispH.toLp hΩ W)) hw (fun i => Filter.EventuallyEq.rfl) hraw
+    have h2 : (∫ x in Ω, k * weakDiv Ω (rawOf hΩ U) x *
+          weakDiv Ω (rawOf hΩ (DispH.toLp hΩ W)) x) =
+        ∫ x in Ω, k * weakDiv Ω (rawOf hΩ U) x * weakDiv Ω w x := by
+      refine integral_congr_ae ?_
+      have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+          weakPartial Ω i (rawOf hΩ (DispH.toLp hΩ W) i) x = weakPartial Ω i (w i) x := by
+        rw [ae_all_iff]
+        exact fun i => weakPartial_congr hΩ (rawOf_mem hΩ (DispH.toLp hΩ W) i) (hw i) (hraw i) i
+      filter_upwards [hd] with x hx
+      simp only [weakDiv]
+      rw [Finset.sum_congr rfl fun i _ => hx i]
+    have h3 : loadForm Ω f (rawOf hΩ (DispH.toLp hΩ W)) = loadForm Ω f w :=
+      loadForm_congr f hraw
+    rw [h1, h2, h3] at h
+    exact h
+
+/-- Solving the weakly penalized problem is a property of the class on `Ω`. -/
+theorem isWeaklyPenalizedSolution_congr (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {k : ℝ} {f u u' : Fin d → E d → ℝ}
+    (hu' : u' ∈ displacementSpace Ω) (h : AEEqOn Ω u u')
+    (hsol : IsWeaklyPenalizedSolution Ω 𝔼 k f u) :
+    IsWeaklyPenalizedSolution Ω 𝔼 k f u' := by
+  obtain ⟨hu, heq⟩ := hsol
+  refine ⟨hu', fun w hw => ?_⟩
+  have h1 : elasticForm Ω 𝔼 u' w = elasticForm Ω 𝔼 u w :=
+    elasticForm_congr hΩ hu' hu hw hw (fun i => (h i).symm) fun i => Filter.EventuallyEq.rfl
+  have h2 : (∫ x in Ω, k * weakDiv Ω u' x * weakDiv Ω w x) =
+      ∫ x in Ω, k * weakDiv Ω u x * weakDiv Ω w x := by
+    refine integral_congr_ae ?_
+    have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+        weakPartial Ω i (u' i) x = weakPartial Ω i (u i) x := by
+      rw [ae_all_iff]
+      exact fun i => weakPartial_congr hΩ (hu' i) (hu i) (h i).symm i
+    filter_upwards [hd] with x hx
+    simp only [weakDiv]
+    rw [Finset.sum_congr rfl fun i _ => hx i]
+  rw [h1, h2]
+  exact heq w hw
+
+/-- **Existence and uniqueness for the weakly penalized problem**, by the Lax–Milgram theorem on
+`[H¹₀(Ω)]ᵈ`. Uniqueness is up to equality almost everywhere on `Ω`. -/
+theorem exists_unique_weaklyPenalizedSolution (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} (hk : 0 < k) {f : Fin d → E d → ℝ}
+    (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω)) :
+    ∃ u, IsWeaklyPenalizedSolution Ω 𝔼 k f u ∧
+      ∀ u', IsWeaklyPenalizedSolution Ω 𝔼 k f u' → AEEqOn Ω u' u := by
+  have hcoercive : IsCoercive (penalizedCLM hΩ hα h𝔼symm hcoer hcont k) :=
+    isCoercive_penalizedCLM hΩ hα h𝔼symm hcoer hcont hk
+  obtain ⟨U, hU⟩ :=
+    MathlibExt.Analysis.InnerProductSpace.CeaLemma.exists_variationalSolution hcoercive
+      (loadCLM hΩ hf)
+  refine ⟨rawOf hΩ U, (isWeaklyPenalizedSolution_iff hΩ hα h𝔼symm hcoer hcont hf U).mpr hU, ?_⟩
+  intro u' hu'
+  obtain ⟨U', hU'eq, -⟩ := exists_ofH10 hΩ hu'.1
+  have hrawU' : AEEqOn Ω (rawOf hΩ (DispH.toLp hΩ U')) u' := hU'eq
+  have hsol' : IsWeaklyPenalizedSolution Ω 𝔼 k f (rawOf hΩ (DispH.toLp hΩ U')) :=
+    isWeaklyPenalizedSolution_congr hΩ (rawOf_mem hΩ _) (fun i => (hrawU' i).symm) hu'
+  have hBU' := (isWeaklyPenalizedSolution_iff hΩ hα h𝔼symm hcoer hcont hf
+    (DispH.toLp hΩ U')).mp hsol'
+  have heqU : DispH.toLp hΩ U' = U :=
+    MathlibExt.Analysis.InnerProductSpace.CeaLemma.eq_of_forall_bilin hcoercive hBU' hU
+  intro i
+  rw [← heqU]
+  exact (hrawU' i).symm
+
 end Bridge
 
 /-- **Error estimate for the weakly penalized elasticity problem.** Let `Ω ⊆ ℝᵈ` be a bounded
