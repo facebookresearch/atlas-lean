@@ -30,9 +30,10 @@ combination of the `P_θ`, and it is dominated when one σ-finite measure domina
 ## References
 
 * [E. Torgersen, *Comparison of Statistical Experiments*
-  (Sections 1.1–1.4)][torgersen1991comparison]
+  (Sections 1.1–1.4, and Chapter 5, "L-spaces", p. 207; not read;
+  unverified)][torgersen1991comparison]
 * [L. Le Cam, *Asymptotic Methods in Statistical Decision Theory*
-  (Chapter 1, Sections 1–2)][lecam1986asymptotic]
+  (Chapter 1, Sections 1–2, and Chapter 6; not read; unverified)][lecam1986asymptotic]
 -/
 
 @[expose] public section
@@ -47,8 +48,9 @@ sample space `𝓧` with its σ-algebra, a nonempty parameter set `Θ`, and for 
 probability measure `P_θ = E.law θ` on `𝓧`. The parameter set carries no measurable structure.
 
 Source: [E. Torgersen, *Comparison of Statistical Experiments*
-(Sections 1.1–1.4)][torgersen1991comparison]; [L. Le Cam, *Asymptotic Methods in Statistical
-Decision Theory* (Chapter 1, Sections 1–2)][lecam1986asymptotic]. -/
+(Sections 1.1–1.4; not read; unverified)][torgersen1991comparison];
+[L. Le Cam, *Asymptotic Methods in Statistical Decision Theory*
+(Chapter 1, Sections 1–2; not read; unverified)][lecam1986asymptotic]. -/
 structure StatisticalExperiment (Θ : Type*) (𝓧 : Type*) [MeasurableSpace 𝓧] where
   /-- The law `P_θ` of the observation under the parameter `θ`. -/
   law : Θ → ProbabilityMeasure 𝓧
@@ -66,8 +68,10 @@ every measurable set that the combination gives measure zero has `ν`-measure ze
 `θ_j` may repeat, so finite convex combinations with positive weights are included.
 
 Source: [E. Torgersen, *Comparison of Statistical Experiments*
-(Sections 1.1–1.4)][torgersen1991comparison]; [L. Le Cam, *Asymptotic Methods in Statistical
-Decision Theory* (Chapter 1, Sections 1–2)][lecam1986asymptotic]. -/
+(Sections 1.1–1.4, and Chapter 5, "L-spaces", p. 207; not read;
+unverified)][torgersen1991comparison];
+[L. Le Cam, *Asymptotic Methods in Statistical Decision Theory*
+(Chapter 1, Sections 1–2; not read; unverified)][lecam1986asymptotic]. -/
 def lSpace (E : StatisticalExperiment Θ 𝓧) : Set (SignedMeasure 𝓧) :=
   {ν | ∃ (θ : ℕ → Θ) (c : ℕ → ℝ≥0), (∀ j, 0 < c j) ∧ ∑' j, c j = 1 ∧
     ν ≪ᵥ (Measure.sum fun j => (c j : ℝ≥0∞) • ((E.law (θ j) : Measure 𝓧))).toENNRealVectorMeasure}
@@ -76,8 +80,9 @@ def lSpace (E : StatisticalExperiment Θ 𝓧) : Set (SignedMeasure 𝓧) :=
 σ-finite measure `μ` on `𝓧` with `P_θ ≪ μ` for every `θ ∈ Θ`.
 
 Source: [E. Torgersen, *Comparison of Statistical Experiments*
-(Sections 1.1–1.4)][torgersen1991comparison]; [L. Le Cam, *Asymptotic Methods in Statistical
-Decision Theory* (Chapter 1, Sections 1–2)][lecam1986asymptotic]. -/
+(Sections 1.1–1.4; not read; unverified)][torgersen1991comparison];
+[L. Le Cam, *Asymptotic Methods in Statistical Decision Theory*
+(Chapter 1, Sections 1–2, and Chapter 6; not read; unverified)][lecam1986asymptotic]. -/
 def IsDominated (E : StatisticalExperiment Θ 𝓧) : Prop :=
   ∃ μ : Measure 𝓧, SigmaFinite μ ∧ ∀ θ, (E.law θ : Measure 𝓧) ≪ μ
 
