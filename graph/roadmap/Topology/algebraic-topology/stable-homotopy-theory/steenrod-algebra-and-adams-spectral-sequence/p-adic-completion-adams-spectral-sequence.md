@@ -6,7 +6,7 @@ Let $X$ be a spectrum. Then for the [mod-$p$ Adams spectral sequence](classical-
 
 1. The map $X \to X_b$ induces an isomorphism of mod-$p$ Adams spectral sequences.
 2. For every $k \in \mathbb{Z}$, $\pi_k(X_b) \cong \pi_k(X) \otimes_{\mathbb{Z}} \mathbb{Z}_p$.
-3. If $X$ has finite type, then $X_b \cong \operatorname{holim}_m X_m$, where $\operatorname{holim}$ is the homotopy inverse limit over $m \ge 1$.
+3. If $\pi_i(X)$ is finitely generated for every $i$, then $X_b \cong \operatorname{holim}_m X_m$, where $\operatorname{holim}$ is the homotopy inverse limit over $m \ge 1$.
 
 ## Depends on
 

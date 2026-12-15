@@ -1,11 +1,10 @@
 # Homotopy limit of Adams towers for connective finite p-group spectra
 
-Let $p$ be a prime. Let $X$ be a connective spectrum such that for every $i \in \mathbb{Z}$, $\pi_i(X)$ is a finite $p$-group. Then for any [mod-$p$ Adams resolution](classical-adams-spectral-sequence.md) $(X_s, g_s)$ of $X$ the homotopy inverse limit $\operatorname{holim}_s X_s$ is contractible.
+Let $p$ be a prime. Let $X$ be a connective spectrum such that for every $i \in \mathbb{Z}$, $\pi_i(X)$ is a finite $p$-group. Then for any [mod-$p$ Adams resolution](adams-resolution.md) $(X_s, g_s)$ of $X$ the homotopy inverse limit $\operatorname{holim}_s X_s$ is contractible.
 
 ## Depends on
 
-- [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
-
+- [Mod-p Adams resolution of a spectrum](adams-resolution.md)
 ## Proof depends on
 
 - [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
