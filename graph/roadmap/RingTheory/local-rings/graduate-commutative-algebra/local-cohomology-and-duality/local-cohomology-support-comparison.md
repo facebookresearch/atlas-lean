@@ -16,13 +16,16 @@ is an isomorphism.
 - [Local cohomology of a module](local-cohomology.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
+## Proof depends on
+
+- [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+
 ## Expansion
 
 - Define the closed subset $V(I)$ of the spectrum of $A$ (Stacks, Section 10.17, Tag 00DY).
 - Define the cohomology $H^i_Z(M)$ of an $A$-module $M$ with support in $Z$ (Stacks, Section 47.10, Tag 0BJD).
 - Define the natural map $H^i_I(M) \to H^i_Z(M)$ (Stacks, Section 47.10, (47.10.0.1), Tag 0BJD).
-- Define the derived category $D(A)$ of $A$-modules (used without definition in Stacks, proof of Lemma 47.10.1, Tag 0955).
-- Define the full subcategory $D_{I^\infty\text{-torsion}}(A)$ of $D(A)$ (Stacks, Section 47.8, Tag 0952).
+- Define the full subcategory $D_{I^\infty\text{-torsion}}(A)$ of the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ (Stacks, Section 47.8, Tag 0952).
 - Define the functor $R\Gamma_I$ on $D(A)$ (Stacks, Section 47.8, Tag 0952).
 - Define the functor $R\Gamma_Z$ on $D(A)$ (Stacks, Section 47.10, Tag 0BJD).
 - Prove that for an ideal $I$ of a Noetherian ring $A$ and an injective $A$-module $J$, the $I$-power torsion submodule $J[I^\infty]$ is an injective $A$-module (Stacks, Lemma 47.3.9, Tag 08XW).
