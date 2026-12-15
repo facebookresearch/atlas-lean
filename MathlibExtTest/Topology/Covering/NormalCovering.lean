@@ -76,6 +76,27 @@ example : ¬ DeckTransitiveOnFibres mixedFibre := by
   · have hmem : true ∈ ({false} : Set Bool) := huniv.symm ▸ mem_univ _
     simp at hmem
 
+-- The constant map from the indiscrete pair is deck-transitive but is not a covering.
+example : ¬ IsNormalCoveringMap (fun _ : Bool ↦ PUnit.unit) := by
+  let p : Bool → PUnit := fun _ ↦ PUnit.unit
+  change ¬ IsNormalCoveringMap p
+  intro hn
+  have hp : IsCoveringMap p := hn.1
+  let _ : DiscreteTopology (p ⁻¹' {PUnit.unit}) := (hp PUnit.unit).discreteTopology_fiber
+  let j (b : Bool) : p ⁻¹' {PUnit.unit} := ⟨b, rfl⟩
+  have hj : Continuous j := continuous_id.subtype_mk _
+  have hpre : j ⁻¹' {j false} = {false} := by
+    ext b
+    change j b = j false ↔ b = false
+    exact ⟨fun h ↦ congrArg Subtype.val h, fun h ↦ congrArg j h⟩
+  have hopen := (isOpen_discrete ({j false} : Set (p ⁻¹' {PUnit.unit}))).preimage hj
+  rw [hpre] at hopen
+  rcases (TopologicalSpace.isOpen_top_iff {false}).mp hopen with hempty | huniv
+  · have hmem : false ∈ ({false} : Set Bool) := by simp
+    simp [hempty] at hmem
+  · have hmem : true ∈ ({false} : Set Bool) := huniv.symm ▸ mem_univ _
+    simp at hmem
+
 end Failure
 
 end NormalCoveringTest
