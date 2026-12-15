@@ -15,7 +15,15 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
-/-! # Factorial and ordinary moments at the boundary of transform domains -/
+/-!
+# Factorial and ordinary moments at the boundary of transform domains
+
+The probability generating function is `MathlibExt.Probability.pgf`. Its values at zero
+and one and its independent-sum rule are already available through `pgf_zero`, `pgf_one`,
+and `pgf_add_of_indepFun`. The Laplace–Stieltjes transform is the moment-generating function
+at the negated argument. Its normalization at zero is `ProbabilityTheory.mgf_zero`, and its
+sum and convex-mixture rules use `IndepFun.mgf_add`, `mgf_add_measure`, and `mgf_smul_measure`.
+-/
 
 namespace WantedExt.Probability.QueueingTransformMomentsWanted
 
@@ -113,7 +121,8 @@ models mixture of laws, not selection that can depend on the sampled value.
 Source: I. Adan and J. Resing, [*Queueing Systems*](https://www.win.tue.nl/~iadan/queueing.pdf#page=11),
 March 26, 2015, §§2.2–2.3, pp. 11–12. The one-sided limits make explicit the endpoint
 interpretation, including infinite moments, rather than asserting finite derivatives at
-the endpoints. -/
+the endpoints. Interior differentiability at every order and the endpoint limits when a moment
+is infinite are derived here. -/
 public theorem queueing_transform_moment_limits {Ω : Type*} [MeasurableSpace Ω] :
     (∀ (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → ℕ), Measurable X → ∀ k : ℕ,
       (∀ s ∈ Set.Ioo (0 : ℝ) 1, DifferentiableAt ℝ (iteratedDeriv k (pgf X μ)) s) ∧
