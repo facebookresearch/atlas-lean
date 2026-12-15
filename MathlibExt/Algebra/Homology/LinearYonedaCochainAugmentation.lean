@@ -114,8 +114,8 @@ def linearYonedaCochainMapOfAugmentation
 theorem linearYonedaCochainMapOfAugmentation_f_zero
     (K : ChainComplex C ℕ) {B A : C}
     (ε : K ⟶ (ChainComplex.single₀ C).obj B) :
-    (linearYonedaCochainMapOfAugmentation R C K ε).f 0 =
-      linearYonedaCochainOfAugmentationMap R C K ε :=
+    (linearYonedaCochainMapOfAugmentation R C K (A := A) ε).f 0 =
+      linearYonedaCochainOfAugmentationMap R C K (A := A) ε :=
   CochainComplex.fromSingle₀Equiv_symm_apply_f_zero _ _
 
 end Augmentations
@@ -165,6 +165,9 @@ theorem linearYonedaPairingDescOfEq_left_unit
   apply mapBifunctor.hom_ext
   intro i j h
   change i + j = q at h
+  change ιTensorObj Kᵤ K i j q h ≫
+    linearYonedaPairingDescOfEq (K₁ := Kᵤ) (K₂ := K) C μ 0 q q (Nat.zero_add q)
+      (linearYonedaCochainOfAugmentation R C Kᵤ ε e) φ ≫ a = _
   rw [ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
   change _ = ιTensorObj Kᵤ K i j q h ≫
     (tensorHom ε (𝟙 K)).f q ≫ (leftUnitor K).hom.f q ≫ φ
