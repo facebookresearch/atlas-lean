@@ -1,7 +1,7 @@
 # A quasi-regular sequence on a finite module over a Noetherian local ring is regular
 
 Let $(R,\mathfrak m)$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
-that is a [local ring](../local-rings-and-residue-fields/local-ring.md) with maximal ideal $\mathfrak m$.
+that is a [local ring](../local-rings-and-residue-fields/local-ring.md) with [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) $\mathfrak m$.
 Let $M$ be a nonzero [finitely generated module](../../modules/finitely-generated-module.md)
 over $R$, let $c \geq 0$ be an integer, and let
 $f_1,\ldots,f_c \in \mathfrak m$ be an $M$-quasi-regular sequence.
@@ -16,6 +16,7 @@ Then $f_1,\ldots,f_c$ is an $M$-[regular sequence](../regular-sequence.md).
 
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../local-rings-and-residue-fields/local-ring.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Regular sequence on a module](../regular-sequence.md)
 
