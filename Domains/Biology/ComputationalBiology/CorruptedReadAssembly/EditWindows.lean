@@ -336,4 +336,116 @@ theorem drop_extract (X : List α) {t L m : ℕ} (hm : m ≤ L) :
   congr 1
   omega
 
+-- The source and target positions of the keep steps of an edit script, from `(i, j)`.
+def keepPairs : EditScript α → ℕ → ℕ → List (ℕ × ℕ)
+  | [], _, _ => []
+  | .keep _ :: s, i, j => (i, j) :: keepPairs s (i + 1) (j + 1)
+  | .delete _ :: s, i, j => keepPairs s (i + 1) j
+  | .insert _ :: s, i, j => keepPairs s i (j + 1)
+  | .substitute _ _ :: s, i, j => keepPairs s (i + 1) (j + 1)
+
+-- **Keep steps.** The keep steps of a script from `x` to `y` number at least `|x| - cost`,
+-- match equal letters, increase in both coordinates, and each splits the script into parts
+-- whose length differences add up to at most the cost.
+theorem keepPairs_spec (s : EditScript α) :
+    ∀ {x y : List α} (i j : ℕ), s.Transforms x y →
+      x.length ≤ (keepPairs s i j).length + s.cost ∧
+      (∀ pr ∈ keepPairs s i j, i ≤ pr.1 ∧ pr.1 < i + x.length ∧ j ≤ pr.2 ∧
+        pr.2 < j + y.length ∧ x[pr.1 - i]? = y[pr.2 - j]? ∧
+        Nat.dist (pr.1 - i) (pr.2 - j) +
+          Nat.dist (x.length - (pr.1 - i)) (y.length - (pr.2 - j)) ≤ s.cost) ∧
+      (keepPairs s i j).Pairwise (fun a b => a.1 < b.1 ∧ a.2 < b.2) := by
+  induction s with
+  | nil =>
+    intro x y i j h
+    obtain ⟨rfl, rfl⟩ := transforms_nil' h
+    simp [keepPairs]
+  | cons step s ih =>
+    intro x y i j h
+    cases step with
+    | keep a =>
+      obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_keep' h
+      obtain ⟨h1, h2, h3⟩ := ih (i + 1) (j + 1) hxy
+      have hmin' := editDistance_minimal x y _ hxy
+      have hl1' := length_le_length_add_ed x y
+      have hl2' := length_le_length_add_ed' x y
+      simp only [keepPairs, EditScript.cost, EditStep.cost, Nat.zero_add, List.length_cons]
+      refine ⟨by omega, ?_, ?_⟩
+      · intro pr hpr
+        rcases List.mem_cons.mp hpr with rfl | hpr
+        · simp only [Nat.sub_self, List.getElem?_cons_zero, Nat.sub_zero]
+          refine ⟨le_refl _, by omega, le_refl _, by omega, trivial, ?_⟩
+          simp only [Nat.dist]
+          omega
+        · obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h2 pr hpr
+          have e1 : pr.1 - i = (pr.1 - (i + 1)) + 1 := by omega
+          have e2 : pr.2 - j = (pr.2 - (j + 1)) + 1 := by omega
+          refine ⟨by omega, by omega, by omega, by omega, ?_, ?_⟩
+          · rw [e1, e2, List.getElem?_cons_succ, List.getElem?_cons_succ]
+            exact a5
+          · rw [e1, e2]
+            simp only [Nat.dist] at a6 ⊢
+            omega
+      · refine List.Pairwise.cons ?_ h3
+        intro pr hpr
+        obtain ⟨a1, -, a3, -⟩ := h2 pr hpr
+        omega
+    | delete a =>
+      obtain ⟨x, rfl, hxy⟩ := transforms_delete' h
+      obtain ⟨h1, h2, h3⟩ := ih (i + 1) j hxy
+      simp only [keepPairs, EditScript.cost, EditStep.cost, List.length_cons]
+      refine ⟨by omega, ?_, h3⟩
+      intro pr hpr
+      obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h2 pr hpr
+      have e1 : pr.1 - i = (pr.1 - (i + 1)) + 1 := by omega
+      refine ⟨by omega, by omega, a3, a4, ?_, ?_⟩
+      · rw [e1, List.getElem?_cons_succ]
+        exact a5
+      · rw [e1]
+        simp only [Nat.dist] at a6 ⊢
+        omega
+    | insert a =>
+      obtain ⟨y, rfl, hxy⟩ := transforms_insert' h
+      obtain ⟨h1, h2, h3⟩ := ih i (j + 1) hxy
+      simp only [keepPairs, EditScript.cost, EditStep.cost, List.length_cons]
+      refine ⟨by omega, ?_, h3⟩
+      intro pr hpr
+      obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h2 pr hpr
+      have e2 : pr.2 - j = (pr.2 - (j + 1)) + 1 := by omega
+      refine ⟨a1, a2, by omega, by omega, ?_, ?_⟩
+      · rw [e2, List.getElem?_cons_succ]
+        exact a5
+      · rw [e2]
+        simp only [Nat.dist] at a6 ⊢
+        omega
+    | substitute a b =>
+      obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_substitute' h
+      obtain ⟨h1, h2, h3⟩ := ih (i + 1) (j + 1) hxy
+      simp only [keepPairs, EditScript.cost, EditStep.cost, List.length_cons]
+      refine ⟨by omega, ?_, h3⟩
+      intro pr hpr
+      obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h2 pr hpr
+      have e1 : pr.1 - i = (pr.1 - (i + 1)) + 1 := by omega
+      have e2 : pr.2 - j = (pr.2 - (j + 1)) + 1 := by omega
+      refine ⟨by omega, by omega, by omega, by omega, ?_, ?_⟩
+      · rw [e1, e2, List.getElem?_cons_succ, List.getElem?_cons_succ]
+        exact a5
+      · rw [e1, e2]
+        simp only [Nat.dist] at a6 ⊢
+        omega
+
+-- **Optimal keep steps.** For an optimal script from `x` to `y`.
+theorem exists_keepPairs (x y : List α) : ∃ ps : List (ℕ × ℕ),
+    x.length ≤ ps.length + (editDistance x y).ret.distance ∧
+    (∀ pr ∈ ps, pr.1 < x.length ∧ pr.2 < y.length ∧ x[pr.1]? = y[pr.2]? ∧
+      Nat.dist pr.1 pr.2 + Nat.dist (x.length - pr.1) (y.length - pr.2) ≤
+        (editDistance x y).ret.distance) ∧
+    ps.Pairwise (fun a b => a.1 < b.1 ∧ a.2 < b.2) := by
+  obtain ⟨h1, h2, h3⟩ := keepPairs_spec _ 0 0 (editDistance_script_applies x y)
+  rw [editDistance_script_cost] at h1 h2
+  refine ⟨_, h1, fun pr hpr => ?_, h3⟩
+  obtain ⟨-, a2, -, a4, a5, a6⟩ := h2 pr hpr
+  simp only [Nat.sub_zero, Nat.zero_add] at a2 a4 a5 a6
+  exact ⟨a2, a4, a5, a6⟩
+
 end Domains.Biology.ComputationalBiology.CorruptedReadAssembly
