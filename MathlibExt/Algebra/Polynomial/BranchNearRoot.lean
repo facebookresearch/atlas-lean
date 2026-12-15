@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -76,7 +76,7 @@ private theorem norm_eval_ge (q : ℂ[X]) {w : ℕ} (hq : q.natDegree ≤ w) {t 
       rw [hq', coeff_sub, coeff_C_mul, coeff_X_pow]
       have hwi : w ≤ i := by lia
       rcases hwi.lt_or_eq with hlt | heq
-      · rw [if_neg hlt.ne', mul_zero, sub_zero]
+      · rw [ite_eq_right hlt.ne', mul_zero, sub_zero]
         exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hq hlt)
       · subst heq; simp
   have hdecomp : q.eval t = q.coeff w * t ^ w + q'.eval t := by
@@ -113,12 +113,10 @@ private theorem root_bound {n : ℕ} (hn : 0 < n) {c : ℂ} (hc : c ≠ 0) (f : 
   have hxpos : 0 < ‖x‖ := lt_of_le_of_lt (by positivity) hxM
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hMx : M ≤ ‖x‖ := by nlinarith
-
   rw [sum_range_succ, hf] at hx
   have heq : ‖c‖ * ‖x‖ ^ n = ‖∑ k ∈ range n, f k * x ^ k‖ := by
     rw [← norm_pow, ← norm_mul, ← norm_neg, show -(c * x ^ n) = ∑ k ∈ range n, f k * x ^ k by
       rw [eq_comm, ← sub_eq_zero, sub_neg_eq_add, hx]]
-
   have hterm : ∀ k ∈ range n, ‖f k * x ^ k‖ ≤ ‖c‖ * (M * ‖x‖ ^ (n - 1)) := by
     intro k hk
     have hkn := mem_range.mp hk
@@ -137,7 +135,6 @@ private theorem root_bound {n : ℕ} (hn : 0 < n) {c : ℂ} (hc : c ≠ 0) (f : 
     refine (norm_sum_le _ _).trans ?_
     have := sum_le_sum hterm
     rwa [sum_const, card_range, nsmul_eq_mul] at this
-
   have hlt : n * (‖c‖ * (M * ‖x‖ ^ (n - 1))) < ‖c‖ * ‖x‖ ^ n := by
     have : ‖x‖ ^ n = ‖x‖ * ‖x‖ ^ (n - 1) := by
       rw [← pow_succ', show n - 1 + 1 = n by lia]
@@ -268,12 +265,8 @@ private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (hF : F.natD
     natDegree_le_iff_coeff_eq_zero.mpr fun j hj => hwt k j (by exact_mod_cast hj)
 
   have hxroot : ∑ k ∈ range (n + 1), (F.coeff k).eval t * x ^ k = 0 := by
-    have h : (F.map (evalRingHom t)).eval x = 0 := hx
-    rw [eval_map_eval] at h
-    rw [← h]
-    symm
-    refine sum_subset (range_subset_range.mpr (by lia)) fun k _ hk' => ?_
-    rw [coeff_eq_zero_of_natDegree_lt (by simp at hk'; lia), eval_zero, zero_mul]
+    simpa only [eval_map, eval₂_eq_sum_range' (evalRingHom t) (Nat.lt_succ_of_le hF) x,
+      coe_evalRingHom] using hx.eq_zero
   have hxbd : ‖x‖ ≤ Λ * ‖t‖ ^ w := by
     have key := root_bound hn hc (fun k => (F.coeff k).eval t) (by simp [hlead])
       (M := L * ‖t‖ ^ w) (by positivity) ?_ hxroot
@@ -290,12 +283,8 @@ private theorem exists_branch_near_root {n w : ℕ} (F : ℂ[X][X]) (hF : F.natD
             rw [mul_pow, ← pow_mul, mul_comm w (n - k)]; ring
 
   have hRx : ‖(R.map (evalRingHom t)).eval x‖ ≤ C₂ * ‖t‖ ^ (n * w - w - 1) := by
-    rw [eval_map_eval]
-    have hext : ∑ k ∈ range (R.natDegree + 1), (R.coeff k).eval t * x ^ k =
-        ∑ k ∈ range n, (R.coeff k).eval t * x ^ k := by
-      refine sum_subset (range_subset_range.mpr (by lia)) fun k _ hk' => ?_
-      rw [coeff_eq_zero_of_natDegree_lt (by simp at hk'; lia), eval_zero, zero_mul]
-    rw [hext, hC₂, sum_mul]
+    rw [eval_map, eval₂_eq_sum_range' (evalRingHom t) hRnat x, hC₂, sum_mul]
+    simp only [coe_evalRingHom]
     refine (norm_sum_le _ _).trans (sum_le_sum fun k hk => ?_)
     have hkn := mem_range.mp hk
     rcases Nat.lt_or_ge k (n - 1) with hk2 | hk2

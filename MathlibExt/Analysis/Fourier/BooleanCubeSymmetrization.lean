@@ -42,7 +42,10 @@ noncomputable def symmetrize {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : MvPolyno
 
 
 
-/-- symmetrization averages p over permuted inputs (0/1 evaluation convention of merged eval_multilinearExtension) -/
+/-- For a real polynomial `p` in `n` variables and a point `x` of the Boolean cube, read with
+`true` as `1` and `false` as `0`, the symmetrization `symmetrize p`, the average of
+`p (X_{σ 1}, …, X_{σ n})` over the permutations `σ`, evaluates at `x` to
+`(n!)⁻¹ * ∑ σ, p (x_{σ 1}, …, x_{σ n})`. -/
 theorem eval_symmetrize {n : ℕ} (p : MvPolynomial (Fin n) ℝ) (x : BoolCube n) : MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) (symmetrize p) = (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), MvPolynomial.eval (fun i => if x (σ i) then (1 : ℝ) else 0) p := by
   have hterm : ∀ σ : Equiv.Perm (Fin n),
       MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) (MvPolynomial.rename σ p)
@@ -142,67 +145,42 @@ private noncomputable def glueFunInv {n : ℕ} {T U : Finset (Fin n)} (e₁ : T 
 private theorem mem_of_image_eq {n : ℕ} {T U : Finset (Fin n)}
     {σ : Equiv.Perm (Fin n)} (hs : T.image ⇑σ = U) (i : Fin n) :
     (i ∈ T) ↔ (σ i ∈ U) := by
-  constructor
-  · intro hi
-    rw [← hs]
-    exact Finset.mem_image.mpr ⟨i, hi, rfl⟩
-  · intro hj
-    have hj' : σ i ∈ T.image ⇑σ := by rw [hs]; exact hj
-    obtain ⟨k, hkT, heq⟩ := Finset.mem_image.mp hj'
-    have hki : k = i := by
-      first
-        | exact Equiv.apply_eq_iff_eq.mp heq
-        | (have h2 := congrArg σ.symm heq; simpa using h2)
-    rw [hki] at hkT
-    exact hkT
+  rw [← hs, σ.injective.mem_finset_image]
 
 /-- A permutation mapping `T` onto `U` preserves complementary membership. -/
 private theorem mem_compl_of_image_eq {n : ℕ} {T U : Finset (Fin n)}
     {σ : Equiv.Perm (Fin n)} (hs : T.image ⇑σ = U) (i : Fin n) :
     (i ∈ Tᶜ) ↔ (σ i ∈ Uᶜ) := by
   rw [Finset.mem_compl, Finset.mem_compl]
-  constructor
-  · intro hi hcon
-    have hj' : σ i ∈ T.image ⇑σ := by rw [hs]; exact hcon
-    obtain ⟨k, hkT, heq⟩ := Finset.mem_image.mp hj'
-    have hki : k = i := by
-      first
-        | exact Equiv.apply_eq_iff_eq.mp heq
-        | (have h2 := congrArg σ.symm heq; simpa using h2)
-    rw [hki] at hkT
-    exact hi hkT
-  · intro hi hcon
-    have hmem : σ i ∈ T.image ⇑σ := Finset.mem_image.mpr ⟨i, hcon, rfl⟩
-    rw [hs] at hmem
-    exact hi hmem
+  exact (mem_of_image_eq hs i).not
 
 /-- The glued map on `T`. -/
 private theorem glueFun_pos {n : ℕ} {T U : Finset (Fin n)} (e₁ : T ≃ U)
     (e₂ : ↥(Tᶜ) ≃ ↥(Uᶜ)) (i : Fin n) (hi : i ∈ T) :
     glueFun e₁ e₂ i = (e₁ ⟨i, hi⟩).1 := by
   unfold glueFun
-  rw [dif_pos hi]
+  rw [dite_eq_left hi]
 
 /-- The glued map off `T`. -/
 private theorem glueFun_neg {n : ℕ} {T U : Finset (Fin n)} (e₁ : T ≃ U)
     (e₂ : ↥(Tᶜ) ≃ ↥(Uᶜ)) (i : Fin n) (hi : i ∉ T) :
     glueFun e₁ e₂ i = (e₂ ⟨i, Finset.mem_compl.mpr hi⟩).1 := by
   unfold glueFun
-  rw [dif_neg hi]
+  rw [dite_eq_right hi]
 
 /-- The glued inverse map on `U`. -/
 private theorem glueFunInv_pos {n : ℕ} {T U : Finset (Fin n)} (e₁ : T ≃ U)
     (e₂ : ↥(Tᶜ) ≃ ↥(Uᶜ)) (j : Fin n) (hj : j ∈ U) :
     glueFunInv e₁ e₂ j = (e₁.symm ⟨j, hj⟩).1 := by
   unfold glueFunInv
-  rw [dif_pos hj]
+  rw [dite_eq_left hj]
 
 /-- The glued inverse map off `U`. -/
 private theorem glueFunInv_neg {n : ℕ} {T U : Finset (Fin n)} (e₁ : T ≃ U)
     (e₂ : ↥(Tᶜ) ≃ ↥(Uᶜ)) (j : Fin n) (hj : j ∉ U) :
     glueFunInv e₁ e₂ j = (e₂.symm ⟨j, Finset.mem_compl.mpr hj⟩).1 := by
   unfold glueFunInv
-  rw [dif_neg hj]
+  rw [dite_eq_right hj]
 
 /-- The glued maps are mutually inverse, one direction. -/
 private theorem glue_left_inv {n : ℕ} {T U : Finset (Fin n)} (e₁ : T ≃ U)
@@ -468,8 +446,8 @@ private theorem pow_bit {n : ℕ} (x : BoolCube n) (σ : Equiv.Perm (Fin n))
     (if x (σ i) then (1 : ℝ) else 0) ^ k
       = (if x (σ i) then (1 : ℝ) else 0) := by
   by_cases h : x (σ i) = true
-  · simp only [if_pos h, one_pow]
-  · simp only [if_neg h]
+  · simp only [ite_eq_left h, one_pow]
+  · simp only [ite_eq_right h]
     first
       | exact zero_pow hk
       | exact zero_pow _ hk
@@ -746,18 +724,18 @@ private theorem weight_repPoint {n : ℕ} (k : ℕ) (hkn : k ≤ n) :
       = (if i.val < k then (1:ℕ) else 0) := by
     intro i
     by_cases h : i.val < k
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have hd : decide (i.val < k) = true := by
         first
           | exact decide_eq_true h
           | exact decide_eq_true.mpr h
           | exact of_eq_true h
           | simp [h]
-      rw [if_pos hd]
-    · rw [if_neg h]
+      rw [ite_eq_left hd]
+    · rw [ite_eq_right h]
       have hd : ¬ decide (i.val < k) = true :=
         fun hc => h (of_decide_eq_true hc)
-      rw [if_neg hd]
+      rw [ite_eq_right hd]
   have hcard : (Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true)).card
       = ∑ i : Fin n, (if decide (i.val < k) = true then (1:ℕ) else 0) := by
     have h1 : (Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true)).card
@@ -831,7 +809,7 @@ theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin
           | exact of_eq_true hk
           | simp [hk]
       first
-        | rw [if_pos hdec] at happrox
+        | rw [ite_eq_left hdec] at happrox
         | simp [hdec] at happrox
       rw [hseval]
       obtain ⟨hlo, -⟩ := abs_le.mp happrox
@@ -839,7 +817,7 @@ theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin
     · intro hk
       have hdec : ¬ decide (Odd k) = true := fun hc => hk (of_decide_eq_true hc)
       first
-        | rw [if_neg hdec] at happrox
+        | rw [ite_eq_right hdec] at happrox
         | simp [hdec] at happrox
       rw [hseval]
       obtain ⟨-, hhi⟩ := abs_le.mp happrox
@@ -883,31 +861,8 @@ theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin
         linarith [hsj.1 hjodd]
       have hneg : (r - Polynomial.C (1/2)).eval ((j+1:ℕ):ℝ) < (0:ℝ) := by
         linarith [hsj1.2 hnodd1]
-      have hmem : (0:ℝ) ∈ Set.Icc ((r - Polynomial.C (1/2)).eval ((j+1:ℕ):ℝ))
-          ((r - Polynomial.C (1/2)).eval (j:ℝ)) :=
-        Set.mem_Icc.mpr ⟨le_of_lt hneg, le_of_lt hpos⟩
-      have hsub' := intermediate_value_Icc' hab hcont
-      have himg := hsub' hmem
-      obtain ⟨c, hcIcc, hc0⟩ := (Set.mem_image _ _ _).mp himg
-      have hc0' : (r - Polynomial.C (1/2)).eval c = 0 := hc0
-      have hcIcc' := Set.mem_Icc.mp hcIcc
-      have hne1 : c ≠ (j:ℝ) := by
-        intro heq
-        rw [heq] at hc0'
-        linarith [hpos]
-      have hne2 : c ≠ ((j+1:ℕ):ℝ) := by
-        intro heq
-        rw [heq] at hc0'
-        linarith [hneg]
-      have hlt1 : (j:ℝ) < c := by
-        rw [← not_le]
-        intro hcon
-        exact (fun h => hne1 h.symm) (le_antisymm hcIcc'.1 hcon)
-      have hlt2 : c < ((j+1:ℕ):ℝ) := by
-        rw [← not_le]
-        intro hcon
-        exact (fun h => hne2 h.symm) (le_antisymm hcon hcIcc'.2)
-      exact ⟨c, hlt1, hlt2, hc0'⟩
+      obtain ⟨c, ⟨hc1, hc2⟩, hc0⟩ := intermediate_value_Ioo' hab hcont ⟨hneg, hpos⟩
+      exact ⟨c, hc1, hc2, hc0⟩
     · have hodd1 : Odd (j + 1) := by
         rw [Nat.odd_iff]
         rw [Nat.odd_iff] at hjodd
@@ -916,31 +871,8 @@ theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin
         linarith [hsj.2 hjodd]
       have hpos : (0:ℝ) < (r - Polynomial.C (1/2)).eval ((j+1:ℕ):ℝ) := by
         linarith [hsj1.1 hodd1]
-      have hmem : (0:ℝ) ∈ Set.Icc ((r - Polynomial.C (1/2)).eval (j:ℝ))
-          ((r - Polynomial.C (1/2)).eval ((j+1:ℕ):ℝ)) :=
-        Set.mem_Icc.mpr ⟨le_of_lt hneg, le_of_lt hpos⟩
-      have hsub' := intermediate_value_Icc hab hcont
-      have himg := hsub' hmem
-      obtain ⟨c, hcIcc, hc0⟩ := (Set.mem_image _ _ _).mp himg
-      have hc0' : (r - Polynomial.C (1/2)).eval c = 0 := hc0
-      have hcIcc' := Set.mem_Icc.mp hcIcc
-      have hne1 : c ≠ (j:ℝ) := by
-        intro heq
-        rw [heq] at hc0'
-        linarith [hneg]
-      have hne2 : c ≠ ((j+1:ℕ):ℝ) := by
-        intro heq
-        rw [heq] at hc0'
-        linarith [hpos]
-      have hlt1 : (j:ℝ) < c := by
-        rw [← not_le]
-        intro hcon
-        exact (fun h => hne1 h.symm) (le_antisymm hcIcc'.1 hcon)
-      have hlt2 : c < ((j+1:ℕ):ℝ) := by
-        rw [← not_le]
-        intro hcon
-        exact (fun h => hne2 h.symm) (le_antisymm hcon hcIcc'.2)
-      exact ⟨c, hlt1, hlt2, hc0'⟩
+      obtain ⟨c, ⟨hc1, hc2⟩, hc0⟩ := intermediate_value_Ioo hab hcont ⟨hneg, hpos⟩
+      exact ⟨c, hc1, hc2, hc0⟩
   have hroot' : ∀ j : ℕ, ∃ c : ℝ, j < n →
       ((j:ℝ) < c ∧ c < ((j+1:ℕ):ℝ) ∧ (r - Polynomial.C (1/2)).eval c = 0) := by
     intro j
@@ -1046,9 +978,9 @@ private theorem totalDegree_cubeBasis_le {n : ℕ} (x : BoolCube n) :
         MvPolynomial (Fin n) ℝ)).totalDegree ≤ 1 := by
     intro i
     by_cases h : x i = true
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       exact le_of_eq (MvPolynomial.totalDegree_X _)
-    · simp only [if_neg h]
+    · simp only [ite_eq_right h]
       exact totalDegree_one_sub_X_le_one i
   simp only [cubeBasis]
   refine le_trans (totalDegree_prod_le_card Finset.univ _ ?_) ?_

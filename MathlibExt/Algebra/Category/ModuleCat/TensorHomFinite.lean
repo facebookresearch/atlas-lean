@@ -11,18 +11,20 @@ Author: @toskua
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.Basic
+
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.LinearAlgebra.Contraction
-public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorQuotient
+public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorTuple
 public import MathlibExt.LinearAlgebra.TensorProduct.SurjectiveScalarHom
 
 /-!
-# Native finite-projective tensor–Hom coefficient comparison
+# Tensor–Hom comparison for a finite projective Hom domain
 
-The coefficient comparison is the existing native finite-projective
-contraction equivalence. Converting the original categorical projective
-object uses the native `Small R` hypothesis in its original carrier world.
-No basis, splitting, arbitrary comparison or desired IsIso is input data.
+For a finite categorically projective module M, the contraction
+Hom_R(M,J) ⊗ U → Hom_R(M,J ⊗ U), sending f ⊗ u to m ↦ f(m) ⊗ u, is an isomorphism.
+The common annihilator quotient supplies a small scalar ring in the carrier universe;
+no smallness hypothesis on R is needed. J and U are arbitrary.
 -/
 
 @[expose] public section
@@ -35,63 +37,39 @@ namespace ModuleCat
 
 universe u v
 
-variable (R : Type u) [CommRing R] [Small.{v} R]
-
-/-- The actual native right tensor–Hom equivalence on original finite-projective coefficients. -/
-def finiteProjectiveHomTensorIso (M J U : ModuleCat.{v} R)
-    [CategoryTheory.Projective M] [Module.Finite R M] :
-    ModuleCat.of R ((M →ₗ[R] J) ⊗[R] U) ≅
-      ModuleCat.of R (M →ₗ[R] J ⊗[R] U) := by
-  letI : Module.Projective R M := ModuleCat.projective_of_module_projective M
-  exact (_root_.rTensorHomEquivHomRTensor R M J U).toModuleIso
-
-/-- The original canonical coefficient map is the forward map of the earned native Iso. -/
-theorem finiteProjectiveHomTensorIso_hom (M J U : ModuleCat.{v} R)
-    [CategoryTheory.Projective M] [Module.Finite R M] :
-    (finiteProjectiveHomTensorIso R M J U).hom.hom =
-      TensorProduct.rTensorHomToHomRTensor (.id R) M J U := by
-  letI : Module.Projective R M := ModuleCat.projective_of_module_projective M
-  exact _root_.rTensorHomEquivHomRTensor_toLinearMap (R := R) (M := M) (P := J) (Q := U)
-
-end ModuleCat
-
-namespace ModuleCat
-
-universe u v
-
 variable (R : Type u) [CommRing R]
 
-/-- The canonical original R coefficient map is bijective in the original carrier
-world. The actual tuple-annihilator quotient earns its needed small ring. -/
+/-- Let R be commutative in universe u and M,J,U R-modules in a common carrier universe v. Assume M
+is projective as an object of R-Mod_v and finitely generated over R. Then χ:Hom_R(M,J)⊗_R
+U→Hom_R(M,J⊗_R U), χ(f⊗u)(m)=f(m)⊗u, is bijective. The common annihilator quotient
+R/Ann_R(M×J×U) supplies a scalar ring representable in v and preserves this same R-linear map,
+so no such assumption on R is required. -/
 theorem finiteProjectiveHomTensor_bijective (M J U : ModuleCat.{v} R)
     [CategoryTheory.Projective M] [Module.Finite R M] :
     Function.Bijective (TensorProduct.rTensorHomToHomRTensor (.id R) M J U) := by
   let I := Module.annihilator R (M × J × U)
   let S := R ⧸ I
-  have hM : I ≤ Module.annihilator R M := by
-    rw [show I = Module.annihilator R M ⊓ Module.annihilator R J ⊓
-      Module.annihilator R U from annihilator_tuple R M J U]
-    exact inf_le_left.trans inf_le_left
-  have hJ : I ≤ Module.annihilator R J := by
-    rw [show I = Module.annihilator R M ⊓ Module.annihilator R J ⊓
-      Module.annihilator R U from annihilator_tuple R M J U]
-    exact inf_le_left.trans inf_le_right
-  have hU : I ≤ Module.annihilator R U := by
-    rw [show I = Module.annihilator R M ⊓ Module.annihilator R J ⊓
-      Module.annihilator R U from annihilator_tuple R M J U]
-    exact inf_le_right
-  letI : Module S M := annihilatorQuotientModule R I M hM
-  letI : Module S J := annihilatorQuotientModule R I J hJ
-  letI : Module S U := annihilatorQuotientModule R I U hU
-  letI : IsScalarTower R S M := annihilatorQuotientTower R I M hM
-  letI : IsScalarTower R S J := annihilatorQuotientTower R I J hJ
-  letI : IsScalarTower R S U := annihilatorQuotientTower R I U hU
-  letI : Small.{v} S := small_annihilatorQuotient R (M × J × U)
-  letI : CategoryTheory.Projective (ModuleCat.of S M) :=
+  have hM : I ≤ Module.annihilator R M :=
+    annihilator_tuple_le_left R M J U
+  have hJ : I ≤ Module.annihilator R J :=
+    annihilator_tuple_le_middle R M J U
+  have hU : I ≤ Module.annihilator R U :=
+    annihilator_tuple_le_right R M J U
+  let : Module S M := ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).module
+  let : Module S J := ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).module
+  let : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
+  let : IsScalarTower R S M :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).isScalarTower
+  let : IsScalarTower R S J :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).isScalarTower
+  let : IsScalarTower R S U :=
+    ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).isScalarTower
+  let : Small.{v} S := small_annihilatorQuotient R (M × J × U)
+  let : CategoryTheory.Projective (ModuleCat.of S M) :=
     annihilatorQuotient_projective R I M hM
-  letI : Module.Projective S M :=
+  let : Module.Projective S M :=
     ModuleCat.projective_of_module_projective (ModuleCat.of S M)
-  letI : Module.Finite S M := annihilatorQuotient_finite R I M hM
+  let : Module.Finite S M := annihilatorQuotient_finite R I M hM
   have hs : Function.Surjective (algebraMap R S) := Ideal.Quotient.mk_surjective (I := I)
   let e := TensorProduct.rTensorHomEquivOfSurjectiveScalars
     (R := R) (S := S) (M := M) (J := J) (U := U) hs
@@ -99,6 +77,28 @@ theorem finiteProjectiveHomTensor_bijective (M J U : ModuleCat.{v} R)
     TensorProduct.rTensorHomEquivOfSurjectiveScalars_toLinearMap hs
   rw [← he]
   exact e.bijective
+
+/-- Let R be commutative in universe u and M,J,U R-modules in a common carrier universe v. Assume M
+is projective as an object of R-Mod_v and finitely generated over R. The contraction
+χ(f⊗u)(m)=f(m)⊗u gives this R-module isomorphism Hom_R(M,J)⊗_R U≅Hom_R(M,J⊗_R U). Bijectivity is
+obtained through the common annihilator quotient, and the returned isomorphism has the given
+R-linear contraction as its forward map. -/
+def finiteProjectiveHomTensorIso (M J U : ModuleCat.{v} R)
+    [CategoryTheory.Projective M] [Module.Finite R M] :
+    ModuleCat.of R ((M →ₗ[R] J) ⊗[R] U) ≅
+      ModuleCat.of R (M →ₗ[R] J ⊗[R] U) :=
+  (LinearEquiv.ofBijective (TensorProduct.rTensorHomToHomRTensor (.id R) M J U)
+    (finiteProjectiveHomTensor_bijective R M J U)).toModuleIso
+
+/-- Let R be commutative in universe u and M,J,U R-modules in a common carrier universe v. Assume M
+is projective as an object of R-Mod_v and finitely generated over R. Let e:Hom_R(M,J)⊗_R
+U≅Hom_R(M,J⊗_R U) be the annihilator-quotient comparison. Its forward linear map is exactly χ,
+where χ(f⊗u)(m)=f(m)⊗u. The scalar quotient therefore does not change the final R-module
+comparison. -/
+theorem finiteProjectiveHomTensorIso_hom (M J U : ModuleCat.{v} R)
+    [CategoryTheory.Projective M] [Module.Finite R M] :
+    (finiteProjectiveHomTensorIso R M J U).hom.hom =
+      TensorProduct.rTensorHomToHomRTensor (.id R) M J U := rfl
 
 /-- The actual coefficient Iso has the canonical original R map as its forward
 component; no Small R/world equality or desired comparison is a premise. -/

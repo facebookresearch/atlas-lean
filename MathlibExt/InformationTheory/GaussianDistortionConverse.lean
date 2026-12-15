@@ -400,6 +400,21 @@ private theorem integral_gaussianTest_formula (σ2 : ℝ≥0) (D : ℝ≥0)
         simp only [integral_div]
         simp
 
+/-- Under a distortion-feasible law with `0 < D < sigma2`, the mean of the
+Gaussian test is `log (sigma2 / D) / 2 + (1 / 2 - E / (2 * D))`, where `E` is
+the expected square error. -/
+private theorem integral_gaussianTest_eq_error (σ2 : ℝ≥0) (D : ℝ≥0)
+    (hD : (0 : ℝ) < (D : ℝ)) (hDσ2 : (D : ℝ) < (σ2 : ℝ))
+    (μ : ProbabilityMeasure (ℝ × ℝ)) (hμ : μ ∈ distortionFeasible σ2 (D : ℝ)) :
+    ∫ z : ℝ × ℝ, gaussianTest D σ2 z ∂(μ : Measure (ℝ × ℝ))
+      = Real.log ((σ2 : ℝ) / (D : ℝ)) / 2
+        + (1 / 2 - (∫ z : ℝ × ℝ, (z.1 - z.2) ^ 2 ∂(μ : Measure (ℝ × ℝ))) / (2 * (D : ℝ))) := by
+  have hσ2 : (0 : ℝ) < (σ2 : ℝ) := lt_trans hD hDσ2
+  rw [integral_gaussianTest_formula σ2 D hD hσ2 μ hμ,
+    integral_sq_fst_of_mem_distortionFeasible σ2 D μ hμ]
+  field_simp
+  ring
+
 /-- **Test mean.** Under a distortion-feasible law with `0 < D < sigma2`,
 the mean of the Gaussian test is at least `log (sigma2 / D) / 2`. -/
 theorem integral_gaussianTest_ge (σ2 : ℝ≥0) (D : ℝ≥0) (hD : (0 : ℝ) < (D : ℝ))
@@ -407,18 +422,9 @@ theorem integral_gaussianTest_ge (σ2 : ℝ≥0) (D : ℝ≥0) (hD : (0 : ℝ) <
     (hμ : μ ∈ distortionFeasible σ2 (D : ℝ)) :
     Real.log ((σ2 : ℝ) / (D : ℝ)) / 2 ≤
       ∫ z : ℝ × ℝ, gaussianTest D σ2 z ∂(μ : Measure (ℝ × ℝ)) := by
-  have hσ2 : (0 : ℝ) < (σ2 : ℝ) := lt_trans hD hDσ2
-  rw [integral_gaussianTest_formula σ2 D hD hσ2 μ hμ,
-    integral_sq_fst_of_mem_distortionFeasible σ2 D μ hμ]
-  have herr_le := integral_sq_error_le_of_mem_distortionFeasible σ2 D μ hμ
-  have hterm : (∫ z : ℝ × ℝ, (z.1 - z.2) ^ 2 ∂(μ : Measure (ℝ × ℝ)))
-        / (2 * (D : ℝ)) ≤ 1 / 2 := by
-    rw [div_le_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))]
-    linarith [herr_le]
-  have hσeq : (σ2 : ℝ) / (2 * (σ2 : ℝ)) = 1 / 2 := by
-    field_simp
-  rw [hσeq]
-  linarith
+  rw [integral_gaussianTest_eq_error σ2 D hD hDσ2 μ hμ, le_add_iff_nonneg_right, sub_nonneg,
+    div_le_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))]
+  linarith [integral_sq_error_le_of_mem_distortionFeasible σ2 D μ hμ]
 
 /-- With expected square error strictly below `D`, the test mean is
 strictly above `log (sigma2 / D) / 2`. -/
@@ -428,17 +434,9 @@ theorem integral_gaussianTest_gt_of_integral_sq_error_lt (σ2 : ℝ≥0) (D : �
     (hlt : ∫ z : ℝ × ℝ, (z.1 - z.2) ^ 2 ∂(μ : Measure (ℝ × ℝ)) < (D : ℝ)) :
     Real.log ((σ2 : ℝ) / (D : ℝ)) / 2 <
       ∫ z : ℝ × ℝ, gaussianTest D σ2 z ∂(μ : Measure (ℝ × ℝ)) := by
-  have hσ2 : (0 : ℝ) < (σ2 : ℝ) := lt_trans hD hDσ2
-  rw [integral_gaussianTest_formula σ2 D hD hσ2 μ hμ,
-    integral_sq_fst_of_mem_distortionFeasible σ2 D μ hμ]
-  have hterm : (∫ z : ℝ × ℝ, (z.1 - z.2) ^ 2 ∂(μ : Measure (ℝ × ℝ)))
-        / (2 * (D : ℝ)) < 1 / 2 := by
-    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))]
-    linarith [hlt]
-  have hσeq : (σ2 : ℝ) / (2 * (σ2 : ℝ)) = 1 / 2 := by
-    field_simp
-  rw [hσeq]
-  linarith
+  rw [integral_gaussianTest_eq_error σ2 D hD hDσ2 μ hμ, lt_add_iff_pos_right, sub_pos,
+    div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * (D : ℝ))]
+  linarith [hlt]
 
 /-- The normalized test bound applied to a distortion-feasible law: the
 Kullback-Leibler divergence from the joint law to the product of its

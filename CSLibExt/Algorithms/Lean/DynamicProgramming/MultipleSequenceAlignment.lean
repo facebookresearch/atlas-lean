@@ -81,7 +81,7 @@ theorem inducedPair_ne_none_none {k : ℕ} {A : MSAlignment k α} {i j : Fin k}
   rw [inducedPair, List.mem_filterMap] at hc
   obtain ⟨col, -, hcol⟩ := hc
   by_cases hcond : ((col i).isSome || (col j).isSome) = true
-  · simp only [hcond, eq_self_iff_true, if_true] at hcol
+  · simp only [hcond, eq_self_iff_true, ite_true] at hcol
     have hceq : (col i, col j) = c := Option.some.inj hcol
     intro hnone
     subst hnone
@@ -89,8 +89,18 @@ theorem inducedPair_ne_none_none {k : ℕ} {A : MSAlignment k α} {i j : Fin k}
     have hj0 : col j = none := congrArg Prod.snd hceq
     rw [hi0, hj0] at hcond
     simp at hcond
-  · simp only [hcond, Bool.false_eq_true, if_false] at hcol
+  · simp only [hcond, Bool.false_eq_true, ite_false] at hcol
     exact absurd hcol.symm (Option.some_ne_none _)
+
+/-- For a column `col` and rows `i, j`, the `inducedPair` column selector returns
+`some (col i, col j)` if either row has a letter and `none` otherwise. Binding this result with
+`Prod.fst` gives `col i`, and binding it with `Prod.snd` gives `col j`. -/
+private theorem inducedPair_column_bind {k : ℕ} (col : Fin k → Option α) (i j : Fin k) :
+    (if (col i).isSome || (col j).isSome then some (col i, col j) else none).bind Prod.fst =
+        col i ∧
+      (if (col i).isSome || (col j).isSome then some (col i, col j) else none).bind Prod.snd =
+        col j := by
+  cases hi : col i <;> cases hj : col j <;> simp
 
 /-- **Letters of the first row of an induced alignment.** For a multiple alignment $A$ of $k$
 sequences and rows $i, j < k$, deleting the gaps from the first row of the pairwise alignment
@@ -100,14 +110,7 @@ theorem inducedPair_filterMap_fst {k : ℕ} {A : MSAlignment k α} {i j : Fin k}
     (inducedPair A i j).filterMap Prod.fst =
       (A.map fun col => col i).filterMap id := by
   rw [inducedPair, List.filterMap_filterMap, List.filterMap_map]
-  apply List.filterMap_congr
-  intro col _
-  cases hi : col i with
-  | none =>
-      cases hj : col j with
-      | none => simp [hi, hj]
-      | some b => simp [hi, hj]
-  | some a => simp [hi]
+  exact List.filterMap_congr fun col _ => (inducedPair_column_bind col i j).1
 
 /-- **Letters of the second row of an induced alignment.** For a multiple alignment $A$ of $k$
 sequences and rows $i, j < k$, deleting the gaps from the second row of the pairwise alignment
@@ -117,14 +120,7 @@ theorem inducedPair_filterMap_snd {k : ℕ} {A : MSAlignment k α} {i j : Fin k}
     (inducedPair A i j).filterMap Prod.snd =
       (A.map fun col => col j).filterMap id := by
   rw [inducedPair, List.filterMap_filterMap, List.filterMap_map]
-  apply List.filterMap_congr
-  intro col _
-  cases hi : col i with
-  | none =>
-      cases hj : col j with
-      | none => simp [hi, hj]
-      | some b => simp [hi, hj]
-  | some a => simp [hi]
+  exact List.filterMap_congr fun col _ => (inducedPair_column_bind col i j).2
 
 /-- **Induced pairwise alignments are valid.** Let $A$ be a valid multiple alignment of sequences
 $s_0, \dots, s_{k-1}$. Then for all rows $i, j < k$, the pairwise alignment induced by $A$ on rows
@@ -190,7 +186,7 @@ theorem alignmentScore_inducedPair {k : ℕ} {A : MSAlignment k α} (i j : Fin k
                 simp [hi, hj]
               have e1 : inducedPair (col :: A') i j = inducedPair A' i j := by
                 simp only [inducedPair, List.filterMap_cons, hcond,
-                  Bool.false_eq_true, if_false]
+                  Bool.false_eq_true, ite_false]
               have e2 : ((col :: A').map
                   (fun c => columnScore σ gap (c i, c j))).sum =
                   (A'.map (fun c => columnScore σ gap (c i, c j))).sum := by
@@ -203,7 +199,7 @@ theorem alignmentScore_inducedPair {k : ℕ} {A : MSAlignment k α} (i j : Fin k
               have e1 : inducedPair (col :: A') i j =
                   (col i, col j) :: inducedPair A' i j := by
                 simp only [inducedPair, List.filterMap_cons, hcond,
-                  eq_self_iff_true, if_true]
+                  eq_self_iff_true, ite_true]
               have escore : alignmentScore σ gap
                     ((col i, col j) :: inducedPair A' i j) =
                   columnScore σ gap (col i, col j) +
@@ -217,7 +213,7 @@ theorem alignmentScore_inducedPair {k : ℕ} {A : MSAlignment k α} (i j : Fin k
           have e1 : inducedPair (col :: A') i j =
               (col i, col j) :: inducedPair A' i j := by
             simp only [inducedPair, List.filterMap_cons, hcond,
-              eq_self_iff_true, if_true]
+              eq_self_iff_true, ite_true]
           have escore : alignmentScore σ gap
                 ((col i, col j) :: inducedPair A' i j) =
               columnScore σ gap (col i, col j) +
@@ -256,6 +252,12 @@ theorem msaScore_le_sum_nwScore {k : ℕ} {seqs : Fin k → List α}
   exact alignmentScore_le_nwScore σ gap _ _ (inducedPair A p.1 p.2)
     (inducedPair_isAlignment hA p.1 p.2)
 
+/-- **Empty sequences have the empty alignment.** If every sequence $s_0, \dots, s_{k-1}$ is
+empty, then the empty list of columns is a valid multiple alignment of them. -/
+private theorem isMSAlignment_nil {k : ℕ} {seqs : Fin k → List α} (h : ∀ i, seqs i = []) :
+    IsMSAlignment seqs [] :=
+  ⟨by simp, fun i => by simp [h i]⟩
+
 /-- **Every family of sequences has a multiple alignment.** For every natural number $n$ and
 every family of $k$ sequences $s_0, \dots, s_{k-1}$ whose lengths sum to at most $n$, there is a
 valid multiple alignment of $s_0, \dots, s_{k-1}$.
@@ -269,31 +271,20 @@ theorem exists_isMSAlignment : ∀ (n : ℕ) {k : ℕ} (seqs : Fin k → List α
   induction n with
   | zero =>
       intro k seqs hsum
-      have hzero : ∀ i, (seqs i).length = 0 := by
-        have h := (Finset.sum_eq_zero_iff_of_nonneg
-          (s := Finset.univ) (f := fun i => (seqs i).length)
-          (fun i _ => Nat.zero_le _)).mp (Nat.eq_zero_of_le_zero hsum)
-        intro i
-        exact h i (Finset.mem_univ i)
-      refine ⟨[], ?_, ?_⟩
-      · intro col hc
-        simp at hc
-      · intro i
-        have hi : seqs i = [] := List.length_eq_zero_iff.mp (hzero i)
-        simp [hi]
+      have hnil : ∀ i, seqs i = [] := by simpa using hsum
+      exact ⟨[], isMSAlignment_nil hnil⟩
   | succ n ih =>
       intro k seqs hsum
       by_cases hall : ∀ i, seqs i = []
-      · refine ⟨[], ?_, ?_⟩
-        · intro col hc
-          simp at hc
-        · intro i
-          simp [hall i]
+      · exact ⟨[], isMSAlignment_nil hall⟩
       · push_neg at hall
         obtain ⟨i, hi⟩ := hall
         obtain ⟨a, rest, hrest⟩ := List.exists_cons_of_ne_nil hi
         set seqs' := Function.update seqs i rest with hseqs'
         have hlen_i : (seqs i).length = rest.length + 1 := by rw [hrest]; simp
+        have hself : seqs' i = rest := by
+          rw [hseqs']
+          exact Function.update_self _ _ _
         have hsum' : (∑ j, (seqs' j).length) ≤ n := by
           have h1 := Finset.add_sum_erase (Finset.univ : Finset (Fin _))
             (fun j => (seqs j).length) (Finset.mem_univ i)
@@ -309,9 +300,6 @@ theorem exists_isMSAlignment : ∀ (n : ℕ) {k : ℕ} (seqs : Fin k → List α
               ∑ j ∈ (Finset.univ : Finset (Fin _)).erase i,
               (seqs j).length :=
             Finset.sum_congr rfl hrest
-          have hself : seqs' i = rest := by
-            rw [hseqs']
-            exact Function.update_self _ _ _
           rw [hself] at h2
           omega
         obtain ⟨A', hA'⟩ := ih seqs' hsum'
@@ -332,9 +320,6 @@ theorem exists_isMSAlignment : ∀ (n : ℕ) {k : ℕ} (seqs : Fin k → List α
             rw [hmap]
             show a :: ((A'.map fun col => col i).filterMap id) = seqs i
             have hrow := hA'.2 i
-            have hself : seqs' i = rest := by
-              rw [hseqs']
-              exact Function.update_self _ _ _
             rw [hself] at hrow
             rw [hrow, ← hrest]
           · have hcol0j : col0 j = none := by simp [hcol0, hji]

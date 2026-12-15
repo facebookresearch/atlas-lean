@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.EdgeDisjointTrianglesAboveTuranErdosProblem1009
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1009, https://www.erdosproblems.com/1009 (status
-PROVED). UnsolvedMath record UM-30007123 (`EP-1009`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007123 (`EP-1009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A family of edge-disjoint triangles is a finite set of `3`-cliques any two of which share at most
 one vertex; `k - f(c)` is written `k ≤ |T| + f(c)` to avoid truncated subtraction. Compared with the

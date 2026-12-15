@@ -94,6 +94,12 @@ private theorem one_sub_pow_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (n : �
   rw [heq]
   exact mul_le_mul_of_nonneg_right hsum (by linarith)
 
+/-- For `n ≠ 0`, the bound `|n * x| ≤ c` gives `|x| ≤ c / n`. -/
+private theorem abs_le_div_of_abs_natCast_mul_le {x c : ℝ} {n : ℕ} (hn : n ≠ 0)
+    (h : |(n : ℝ) * x| ≤ c) : |x| ≤ c / n := by
+  have hpos : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+  rwa [le_div_iff₀ hpos, mul_comm |x| (n : ℝ), ← Nat.abs_cast n, ← abs_mul]
+
 /-- **Tauber's theorem** (1897). If the power series `∑ aₙ rⁿ` converges (in the
 Abel sense) to `A` as `r → 1⁻` and `n * aₙ → 0`, then the partial sums of `a`
 converge to `A`. -/
@@ -113,11 +119,7 @@ theorem tauber_tendsto_partial_sums {a : ℕ → ℝ} {A : ℝ}
       · simp [le_add_of_nonneg_left hM0]
       · have hn1 : (1 : ℝ) ≤ n := by
           exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
-        have h1 : |a n| = |(n : ℝ) * a n| / (n : ℝ) := by
-          rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ))]
-          field_simp
-        rw [h1]
-        calc |(n : ℝ) * a n| / n ≤ M / n := by gcongr; exact hM n
+        calc |a n| ≤ M / n := abs_le_div_of_abs_natCast_mul_le hn (hM n)
           _ ≤ M / 1 := by gcongr
           _ = M := by simp
           _ ≤ M + |a 0| := le_add_of_nonneg_right (abs_nonneg _)
@@ -186,17 +188,10 @@ theorem tauber_tendsto_partial_sums {a : ℕ → ℝ} {A : ℝ}
         rw [Finset.mem_Ico] at hn
         rcases eq_or_ne n 0 with rfl | hn0
         · simp [le_of_lt (by positivity : (0 : ℝ) < δ / (M : ℝ))]
-        · have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
-            exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn0
-          have habs : |(n : ℝ) * a n| < δ := by
+        · have habs : |(n : ℝ) * a n| < δ := by
             have h := hN1 n hn.1
             rwa [Real.dist_eq, sub_zero] at h
-          have hle1 : |a n| ≤ δ / (n : ℝ) := by
-            have h1 : |a n| = |(n : ℝ) * a n| / (n : ℝ) := by
-              rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ))]
-              field_simp
-            rw [h1]
-            gcongr
+          have hle1 : |a n| ≤ δ / (n : ℝ) := abs_le_div_of_abs_natCast_mul_le hn0 habs.le
           have hle2 : 1 - r ^ n ≤ (n : ℝ) * (1 - r) := one_sub_pow_le hr0 hr1.le n
           have hnonneg : 0 ≤ 1 - r ^ n := by
             have hle : r ^ n ≤ 1 := pow_le_one₀ hr0 hr1.le
@@ -232,22 +227,11 @@ theorem tauber_tendsto_partial_sums {a : ℕ → ℝ} {A : ℝ}
       rw [abs_mul, abs_pow, abs_of_nonneg hr0]
       apply mul_le_mul_of_nonneg_right _ (pow_nonneg hr0 _)
       have hkn : M ≤ k + M := Nat.le_add_left M k
-      have hkn1 : (1 : ℝ) ≤ ((k + M : ℕ) : ℝ) := by
-        have h1 : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
-        have hle : (M : ℝ) ≤ ((k + M : ℕ) : ℝ) := by
-          push_cast
-          have h2 : (M : ℝ) ≤ (k : ℝ) + (M : ℝ) := le_add_of_nonneg_left (by positivity)
-          linarith
-        linarith
       have habs : |((k + M : ℕ) : ℝ) * a (k + M)| < δ := by
         have h := hN1 (k + M) (le_trans hMN1 hkn)
         rwa [Real.dist_eq, sub_zero] at h
-      have hle : |a (k + M)| ≤ δ / ((k + M : ℕ) : ℝ) := by
-        have h1 : |a (k + M)| = |((k + M : ℕ) : ℝ) * a (k + M)| / ((k + M : ℕ) : ℝ) := by
-          rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((k + M : ℕ) : ℝ))]
-          field_simp
-        rw [h1]
-        gcongr
+      have hle : |a (k + M)| ≤ δ / ((k + M : ℕ) : ℝ) :=
+        abs_le_div_of_abs_natCast_mul_le (by omega) habs.le
       calc |a (k + M)| ≤ δ / ((k + M : ℕ) : ℝ) := hle
         _ ≤ δ / (M : ℝ) := by gcongr
     have hgeom : ∑' k, (δ / (M : ℝ)) * r ^ (k + M) = δ * r ^ M := by

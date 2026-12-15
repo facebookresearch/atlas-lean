@@ -29,7 +29,8 @@ namespace MathlibExt.ModelTheory.SquarelikeDiscriminatingGroupKourovka15Problem8
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.86 (D.
-Spellman). UnsolvedMath record UM-00701174 (`KOU-15.86`), dataset ulamai/UnsolvedMath v1.8.0.
+Spellman). UnsolvedMath record UM-00701174 (`KOU-15.86`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 First-order logic uses MathlibExt's `groupLanguage` (multiplication, inverse, identity) with the
 canonical structure on a group. Universal equivalence compares the universal sentences

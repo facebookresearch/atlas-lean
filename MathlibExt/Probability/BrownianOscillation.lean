@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.BrownianMotion.Basic
+public import MathlibExt.Probability.Distributions.GaussianTail
 import MathlibExt.Probability.BlumenthalZeroOne
 import MathlibExt.Probability.BrownianQuadraticVariation
 
@@ -25,13 +26,12 @@ The proof follows the notes. The event `A = ⋂_n {∃ m ≥ n, B (1/(m+1)) > 0}
 germ σ-algebra `⋂_{t > 0} σ(B_u : u ≤ t)`, so it has probability `0` or `1` by the repository's
 zero–one law for continuous processes with independent increments
 (`MathlibExt.Probability.BlumenthalZeroOne.zero_one_naturalGerm`). It is the decreasing limit of
-events of probability at least `P(B_{1/(n+1)} > 0) = 1/2`, so `P(A) ≥ 1/2`, hence `P(A) = 1`.
-The same argument applied to `-B` gives the negative values.
+events of probability at least `P(B_{1/(n+1)} > 0) = 1/2` (the half-line mass
+`ProbabilityTheory.gaussianReal_Ioi_zero` from `MathlibExt.Probability.Distributions.GaussianTail`),
+so `P(A) ≥ 1/2`, hence `P(A) = 1`. The same argument applied to `-B` gives the negative values.
 
 ## Main results
 
-* `ProbabilityTheory.gaussianReal_Ioi_zero`: a centered Gaussian law with positive variance gives
-  mass `1/2` to `(0, ∞)`.
 * `ProbabilityTheory.IsBrownianReal.ae_exists_pos_and_neg`: **immediate oscillation of Brownian
   motion at time `0`**.
 
@@ -49,30 +49,6 @@ open MeasureTheory Filter
 open scoped NNReal ENNReal
 
 namespace ProbabilityTheory
-
-/-- **Half-line mass of a centered Gaussian.** A centered Gaussian law with variance `v ≠ 0`
-gives mass `1/2` to `(0, ∞)`, by symmetry and because it has no atoms; this is the value
-`P(B_t > 0) = 1/2` used in Le Gall's proof of the oscillation of Brownian motion at time `0` (ENS
-notes *Intégration, Probabilités et Processus Aléatoires*, proof of Corollaire 14.4.3). -/
-lemma gaussianReal_Ioi_zero {v : ℝ≥0} (hv : v ≠ 0) :
-    gaussianReal 0 v (Set.Ioi 0) = 1 / 2 := by
-  have hsymm : gaussianReal 0 v (Set.Iio 0) = gaussianReal 0 v (Set.Ioi 0) := by
-    have h := gaussianReal_map_neg (μ := 0) (v := v)
-    rw [neg_zero] at h
-    conv_lhs => rw [← h]
-    rw [Measure.map_apply measurable_neg measurableSet_Iio]
-    congr 1
-    ext x
-    simp
-  have : NullSingletonClass (gaussianReal 0 v) := nullSingletonClass_gaussianReal hv
-  have htot : gaussianReal 0 v (Set.Iio 0) + gaussianReal 0 v (Set.Ioi 0) = 1 := by
-    rw [measure_congr (Iio_ae_eq_Iic (a := (0 : ℝ))), ← Set.compl_Ioi,
-      prob_compl_eq_one_sub measurableSet_Ioi]
-    exact tsub_add_cancel_of_le prob_le_one
-  rw [hsymm] at htot
-  have hfin : gaussianReal 0 v (Set.Ioi 0) ≠ ∞ := measure_ne_top _ _
-  rw [← two_mul] at htot
-  rw [ENNReal.eq_div_iff (by norm_num) (by norm_num), htot]
 
 /-- For a Brownian motion with measurable coordinates, the event "for every `n`, `B` is
 strictly positive at some time `1/(m+1)` with `m ≥ n`" has probability one. -/
@@ -109,29 +85,19 @@ private lemma ae_forall_exists_pos {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : 
     simp only [hA, Set.mem_iUnion] at hω ⊢
     obtain ⟨m, hm, hpos⟩ := hω
     exact ⟨m, hkn.trans hm, hpos⟩
-  have hsmall : ∀ t : ℝ≥0, 0 < t → ∃ N : ℕ, 1 / ((N : ℝ≥0) + 1) ≤ t := by
-    intro t ht
-    obtain ⟨N, hN⟩ := exists_nat_gt (1 / (t : ℝ))
-    refine ⟨N, ?_⟩
-    have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-    rw [← NNReal.coe_le_coe]
-    push_cast
-    rw [div_le_iff₀ (by positivity)]
-    rw [div_lt_iff₀ ht'] at hN
-    nlinarith
   have hgerm : MeasurableSet[MathlibExt.Probability.BlumenthalZeroOne.naturalGerm B hBm]
       (⋂ n, A n) := by
     change MeasurableSet[⨅ t > (0 : ℝ≥0), 𝓕 t] _
     simp only [MeasurableSpace.measurableSet_iInf]
     intro t ht
-    obtain ⟨N, hN⟩ := hsmall t ht
+    obtain ⟨N, hN⟩ := exists_nat_one_div_lt ht
     have heq : (⋂ n, A n) = ⋂ n, A (n + N) := by
       ext ω
       simp only [Set.mem_iInter]
       exact ⟨fun h n ↦ h _, fun h n ↦ hA_anti (Nat.le_add_right n N) (h n)⟩
     rw [heq]
     exact MeasurableSet.iInter fun n ↦ hA_meas_le _ _
-      ((hinv N (n + N) (Nat.le_add_left N n)).trans hN)
+      ((hinv N (n + N) (Nat.le_add_left N n)).trans hN.le)
   have hA_meas : ∀ n, MeasurableSet (A n) := fun n ↦
     (𝓕.le 1) _ (hA_meas_le n 1 ((hinv 0 n (Nat.zero_le n)).trans (by simp)))
   -- lower bound
@@ -182,16 +148,10 @@ theorem IsBrownianReal.ae_exists_pos_and_neg {Ω : Type*} {mΩ : MeasurableSpace
   have hpos := ae_forall_exists_pos hB hBm
   have hneg := ae_forall_exists_pos hB.neg (fun t ↦ (hBm t).neg)
   filter_upwards [hpos, hneg] with ω hp hn ε hε
-  obtain ⟨N, hN⟩ := exists_nat_gt (1 / (ε : ℝ))
-  have hε' : (0 : ℝ) < ε := by exact_mod_cast hε
-  have hNε : ∀ m : ℕ, N ≤ m → 1 / ((m : ℝ≥0) + 1) ≤ ε := by
-    intro m hm
-    rw [← NNReal.coe_le_coe]
-    push_cast
-    rw [div_le_iff₀ (by positivity)]
-    rw [div_lt_iff₀ hε'] at hN
-    have : (N : ℝ) ≤ m := by exact_mod_cast hm
-    nlinarith
+  obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
+  have hNε : ∀ m : ℕ, N ≤ m → 1 / ((m : ℝ≥0) + 1) ≤ ε := fun m hm ↦
+    calc 1 / ((m : ℝ≥0) + 1) ≤ 1 / ((N : ℝ≥0) + 1) := by gcongr
+      _ ≤ ε := hN.le
   obtain ⟨m, hm, hBm'⟩ := hp N
   obtain ⟨m', hm', hBm''⟩ := hn N
   refine ⟨⟨_, ⟨by positivity, hNε m hm⟩, hBm'⟩, ⟨_, ⟨by positivity, hNε m' hm'⟩, ?_⟩⟩

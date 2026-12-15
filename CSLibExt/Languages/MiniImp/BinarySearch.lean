@@ -35,11 +35,11 @@ open Cslib.Algorithms.Lean.TimeM
     "mid" ≠ "lo" ∧ "mid" ≠ "hi" ∧ "mid" ≠ "value" ∧
     "value" ≠ "lo" ∧ "value" ≠ "hi" ∧ "value" ≠ "mid" := by decide
 
-/-- The loop guard `lo < hi`, using MiniImp's existing comparison syntax. -/
+/-- The loop guard `lo < hi`, written `¬ (hi ≤ lo)` in MiniImp's comparison syntax. -/
 def guard : BExp := .not (.le (.var "hi") (.var "lo"))
 
-/-- One actual MiniImp iteration: compute midpoint, read, then narrow the
-interval. -/
+/-- One actual MiniImp iteration: `mid := lo + (hi - lo) / 2`, `value := xs[mid]`, then
+`lo := mid + 1` if `value < key` and `hi := mid` otherwise, so equality moves `hi`. -/
 def body (xs : Array Nat) (key : Nat) : Stmt :=
   .seq (.assign "mid"
       (.add (.var "lo") (.div (.sub (.var "hi") (.var "lo")) (.lit 2))))
@@ -48,8 +48,8 @@ def body (xs : Array Nat) (key : Nat) : Stmt :=
         (.assign "lo" (.add (.var "mid") (.lit 1)))
         (.assign "hi" (.var "mid"))))
 
-/-- Bounds plus a simulation equation. The equation is established at entry,
-not assumed. -/
+/-- Bounds plus a simulation equation. The equation is established at entry
+(`invariant_initial`), not assumed. -/
 def invariant (xs : Array Nat) (key : Nat) (s : State) : Prop :=
   ∃ (hlohi : s "lo" ≤ s "hi") (hhi : s "hi" ≤ xs.size),
     (lowerBound.loop xs key (s "lo") (s "hi") hlohi hhi).ret =
@@ -110,6 +110,26 @@ private theorem step_bounds (xs : Array Nat) (key : Nat) (s : State)
   split <;> simp only [State.update, mid, names_ne, ↓reduceIte] <;>
     refine ⟨?_, ?_, ?_⟩ <;> omega
 
+/-- When the loop guard `lo < hi` holds, `lo ≤ hi ≤ xs.size` and the midpoint is in bounds,
+the canonical loop on the interval of `s` is one tick followed by the canonical loop on the
+interval of `stepState`. -/
+private theorem step_loop_eq (xs : Array Nat) (key : Nat) (s : State)
+    (hlohi : s "lo" ≤ s "hi") (hhi : s "hi" ≤ xs.size) (hb : beval guard s)
+    (h : mid s < xs.size) :
+    let t := stepState xs key s h
+    lowerBound.loop xs key (s "lo") (s "hi") hlohi hhi =
+      (do
+        tick 1
+        lowerBound.loop xs key (t "lo") (t "hi")
+          (step_bounds xs key s hhi hb h).1 (step_bounds xs key s hhi hb h).2.1) := by
+  have hlt : s "lo" < s "hi" := by simpa [guard, beval, evalA] using hb
+  dsimp only
+  conv_lhs => rw [lowerBound.loop.eq_def]
+  simp only [hlt, dite_true]
+  have hm : s "lo" + (s "hi" - s "lo") / 2 < xs.size := h
+  by_cases hc : xs[s "lo" + (s "hi" - s "lo") / 2] < key <;>
+    simp [stepState, State.update, mid, hc]
+
 private theorem step_reference (xs : Array Nat) (key : Nat) (s : State)
     (hlohi : s "lo" ≤ s "hi") (hhi : s "hi" ≤ xs.size) (hb : beval guard s)
     (h : mid s < xs.size) :
@@ -118,22 +138,11 @@ private theorem step_reference (xs : Array Nat) (key : Nat) (s : State)
       (step_bounds xs key s hhi hb h).1
       (step_bounds xs key s hhi hb h).2.1).ret =
       (lowerBound.loop xs key (s "lo") (s "hi") hlohi hhi).ret := by
-  have hlt : s "lo" < s "hi" := by simpa [guard, beval, evalA] using hb
-  dsimp only
-  conv_rhs => rw [lowerBound.loop.eq_def]
-  simp only [hlt, dite_true, ret_bind]
-  split
-  next hc =>
-    have hc' : xs[mid s] < key := hc
-    simp only [stepState, ite_eq_left hc']
-    simp [State.update, mid]
-  next hc =>
-    have hc' : ¬ xs[mid s] < key := hc
-    simp only [stepState, ite_eq_right hc']
-    simp [State.update, mid]
+  rw [step_loop_eq xs key s hlohi hhi hb h]
+  simp only [ret_bind]
 
-/-- The concrete body VC both checks the read and preserves the simulation
-invariant. -/
+/-- In a state satisfying the invariant and the loop guard `lo < hi`, the concrete body VC
+holds: it both checks the read and preserves the simulation invariant. -/
 theorem body_vc (xs : Array Nat) (key : Nat) (s : State)
     (hI : invariant xs key s) (hb : beval guard s) :
     wp (body xs key) (invariant xs key) s := by
@@ -200,6 +209,29 @@ private theorem body_exec (xs : Array Nat) (key : Nat) (s : State)
     have hc' : key ≤ xs[s "lo" + (s "hi" - s "lo") / 2] := Nat.le_of_not_gt hc
     simp [body, exec, evalA, beval, State.update, mid, hm, hc']
 
+private theorem body_reads (xs : Array Nat) (key : Nat) (s : State)
+    (h : mid s < xs.size) (extra : Nat) :
+    execReads (extra + 4) (body xs key) s =
+      ⟨some (stepState xs key s h), 1⟩ := by
+  apply Cslib.Algorithms.Lean.TimeM.ext
+  · exact (execReads_ret _ _ _).trans (body_exec xs key s h extra)
+  · have hm : s "lo" + (s "hi" - s "lo") / 2 < xs.size := h
+    by_cases hc : xs[s "lo" + (s "hi" - s "lo") / 2] < key
+    · simp [body, execReads, evalA, beval, State.update, hm, hc]
+    · simp [body, execReads, evalA, beval, State.update, hm, hc]
+
+/-- When the loop guard holds, the midpoint read is in bounds and `4 ≤ fuel`, one
+instrumented loop iteration charges one read and continues from `stepState` with `fuel`. -/
+private theorem execReads_loop_step (xs : Array Nat) (key fuel : Nat) (s : State)
+    (hb : beval guard s) (h : mid s < xs.size) (hfuel : 4 ≤ fuel) :
+    execReads (fuel + 1) (loop xs key) s =
+      (do
+        tick 1
+        execReads fuel (loop xs key) (stepState xs key s h)) := by
+  obtain ⟨extra, rfl⟩ : ∃ extra, fuel = extra + 4 := ⟨fuel - 4, by omega⟩
+  rw [loop, execReads, ite_eq_left hb, body_reads xs key s h extra]
+  rfl
+
 /-- The actual interpreter terminates on every finite array from every valid
 interval. The budget is interval width plus five, independent of the reference
 algorithm and sortedness. -/
@@ -214,17 +246,9 @@ theorem loop_exec_success (xs : Array Nat) (key : Nat) (fuel : Nat) (s : State)
       · have hm : mid s < xs.size := midpoint_safe xs s hhi hb
         obtain ⟨hl, hh, hd⟩ := step_bounds xs key s hhi hb hm
         obtain ⟨t, ht⟩ := ih (stepState xs key s hm) hl hh (by omega)
-        have hf : fuel = (fuel - 4) + 4 := by
-          have hlt : s "lo" < s "hi" := by
-            simpa [guard, beval, evalA] using hb
-          omega
-        have hbody :
-            exec fuel (body xs key) s = some (stepState xs key s hm) := by
-          rw [hf]
-          exact body_exec xs key s hm (fuel - 4)
         refine ⟨t, ?_⟩
-        simpa only [loop, exec, ite_eq_left hb, hbody, Option.bind_some]
-          using ht
+        rw [← execReads_ret, execReads_loop_step xs key fuel s hb hm (by omega)]
+        simpa only [ret_bind, execReads_ret] using ht
       · exact ⟨s, by simp only [loop, exec, ite_eq_right hb]⟩
 
 /-- Initialization plus the actual loop succeeds with the explicit linear
@@ -237,7 +261,9 @@ theorem program_exec_success (xs : Array Nat) (key : Nat) (s : State) :
     (by simp [u, State.update])
   exact ⟨t, ht⟩
 
-/-- A runnable lower-bound demonstration. Fuel uses only the input length. -/
+/-- Runs `program xs key` from the all-zero store with fuel `xs.size + 7`, which depends only
+on the input length, and returns the final value of `lo` (`none` when `exec` returns
+`none`). -/
 def run (xs : Array Nat) (key : Nat) : Option Nat :=
   (exec (xs.size + 7) (program xs key) (fun _ => 0)).map (fun s => s "lo")
 
@@ -249,8 +275,8 @@ theorem run_eq_lowerBound (xs : Array Nat) (key : Nat) :
   simp only [run, ht, Option.map_some]
   exact congrArg some (bigStep_eq_lowerBound (exec_sound ht))
 
-/-- The executable demo always succeeds and satisfies the sorted lower-bound
-contract. -/
+/-- For an array sorted in nondecreasing order, the executable demo always succeeds and
+satisfies the sorted lower-bound contract. -/
 theorem total_correct (xs : Array Nat) (key : Nat) (s : State)
     (hs : xs.Pairwise (fun a b => a ≤ b)) :
     ∃ t, exec (xs.size + 7) (program xs key) s = some t ∧
@@ -260,22 +286,12 @@ theorem total_correct (xs : Array Nat) (key : Nat) (s : State)
   obtain ⟨t, ht⟩ := program_exec_success xs key s
   exact ⟨t, ht, exec_sound ht, bigStep_spec hs (exec_sound ht)⟩
 
-/-- Actual body transitions preserve the established ghost invariant. -/
+/-- When the loop guard `lo < hi` holds, actual body transitions preserve the established ghost
+invariant. -/
 theorem body_preserves {xs : Array Nat} {key : Nat} {s t : State}
     (hI : invariant xs key s) (hb : beval guard s)
     (h : BigStep (body xs key) s t) : invariant xs key t :=
   wp_sound (body_vc xs key s hI hb) h
-
-private theorem body_reads (xs : Array Nat) (key : Nat) (s : State)
-    (h : mid s < xs.size) (extra : Nat) :
-    execReads (extra + 4) (body xs key) s =
-      ⟨some (stepState xs key s h), 1⟩ := by
-  apply Cslib.Algorithms.Lean.TimeM.ext
-  · exact (execReads_ret _ _ _).trans (body_exec xs key s h extra)
-  · have hm : s "lo" + (s "hi" - s "lo") / 2 < xs.size := h
-    by_cases hc : xs[s "lo" + (s "hi" - s "lo") / 2] < key
-    · simp [body, execReads, evalA, beval, State.update, hm, hc]
-    · simp [body, execReads, evalA, beval, State.update, hm, hc]
 
 -- One actual body read corresponds to the canonical loop's one comparison.
 private theorem step_time (xs : Array Nat) (key : Nat) (s : State)
@@ -286,19 +302,8 @@ private theorem step_time (xs : Array Nat) (key : Nat) (s : State)
       (step_bounds xs key s hhi hb h).1
       (step_bounds xs key s hhi hb h).2.1).time =
         (lowerBound.loop xs key (s "lo") (s "hi") hlohi hhi).time := by
-  have hlt : s "lo" < s "hi" := by simpa [guard, beval, evalA] using hb
-  dsimp only
-  conv_rhs => rw [lowerBound.loop.eq_def]
-  simp only [hlt, dite_true, time_bind, time_tick]
-  split
-  next hc =>
-    have hc' : xs[mid s] < key := hc
-    simp only [stepState, ite_eq_left hc']
-    simp [State.update, mid]
-  next hc =>
-    have hc' : ¬ xs[mid s] < key := hc
-    simp only [stepState, ite_eq_right hc']
-    simp [State.update, mid]
+  rw [step_loop_eq xs key s hlohi hhi hb h]
+  simp only [time_bind, time_tick]
 
 /-- At every sufficient fuel, actual loop reads equal the canonical loop's
 comparison count. No sorting or assumed total-cost invariant is needed. -/
@@ -313,18 +318,8 @@ theorem loop_reads_eq_time (xs : Array Nat) (key fuel : Nat) (s : State)
       by_cases hb : beval guard s
       · have hm : mid s < xs.size := midpoint_safe xs s hhi hb
         obtain ⟨hl, hh, hd⟩ := step_bounds xs key s hhi hb hm
-        have hf : fuel = (fuel - 4) + 4 := by
-          have hlt : s "lo" < s "hi" := by
-            simpa [guard, beval, evalA] using hb
-          omega
-        have hbody : execReads fuel (body xs key) s =
-            ⟨some (stepState xs key s hm), 1⟩ := by
-          rw [hf]
-          exact body_reads xs key s hm (fuel - 4)
-        simp only [loop, execReads, ite_eq_left hb, time_bind, hbody]
-        change 1 + (execReads fuel (loop xs key) (stepState xs key s hm)).time
-          = _
-        rw [ih (stepState xs key s hm) hl hh (by omega)]
+        rw [execReads_loop_step xs key fuel s hb hm (by omega), time_bind, time_tick,
+          ih (stepState xs key s hm) hl hh (by omega)]
         exact step_time xs key s hlohi hhi hb hm
       · have hn : ¬ s "lo" < s "hi" := by
           simpa [guard, beval, evalA] using hb
@@ -347,17 +342,17 @@ theorem program_reads_eq_time (xs : Array Nat) (key fuel : Nat) (s : State)
       show xs.size + 5 ≤ fuel - 3 + 1 by omega)
   simpa [u, State.update, lowerBound] using h
 
-/-- The actual read count is logarithmic, by the canonical cost theorem.
-This bound does not require sorted input. -/
+/-- With fuel at least `xs.size + 7`, the actual read count is logarithmic, by the canonical
+cost theorem. This bound does not require sorted input. -/
 theorem program_reads_le (xs : Array Nat) (key fuel : Nat) (s : State)
     (hbudget : xs.size + 7 ≤ fuel) :
     (execReads fuel (program xs key) s).time ≤ Nat.clog 2 (xs.size + 1) := by
   rw [program_reads_eq_time xs key fuel s hbudget]
   exact lowerBound_time_le xs key
 
-/-- A replayable composition of execution, operational read adequacy, exact
-canonical cost, logarithmic bound, generated VC, Hoare triple and sorted
-result specification. `ReadSteps.erase` also supplies the original BigStep
+/-- For an array sorted in nondecreasing order, a replayable composition of execution,
+operational read adequacy, exact canonical cost, logarithmic bound, generated VC, Hoare triple
+and sorted result specification. `ReadSteps.erase` also supplies the original BigStep
 with bounds-certified reads. Fuel depends only on the input size. -/
 theorem verified_read_cost (xs : Array Nat) (key : Nat) (s : State)
     (hs : xs.Pairwise (fun a b => a ≤ b)) :

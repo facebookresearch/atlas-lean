@@ -28,8 +28,9 @@ namespace MathlibExt.NumberTheory.SaitoEtaProductNonnegativeOWR782Problem007Want
 
 /-!
 Source: T. Ibukiyama, in Gitter und Anwendungen, Oberwolfach Reports 2 (2005), no. 1, pp. 54-55, DOI
-10.4171/OWR/2005/01. UnsolvedMath record UM-30000166 (`OWR-782-007`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2005/01. UnsolvedMath record UM-30000166 (`OWR-782-007`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Since `η(dτ) = q^{d/24} ∏_{m ≥ 1} (1 - q^{dm})`, the Fourier coefficients are, up to a shift by a
 power of `q`, the coefficients of the power series `∏_{m ≥ 1} (1 - q^{hm})^{φ(h)} ∏_{d ∣ h} (1 -
@@ -39,14 +40,17 @@ q^{dm})^{-μ(d)}`; the coefficient of `q^j` is read off the factors with `m ≤ 
 open PowerSeries
 
 /-- The factor `(1 - q^{d m})^{-μ(d)}` as a rational power series (`μ(d) ∈ {-1, 0, 1}`); for
-`d m ≥ 1` the inverse is the geometric series `∑ q^{d m j}`. -/
+`d m ≥ 1` the inverse is the geometric series `∑ q^{d m j}`. For `d m = 0` the series `1 - q^0` is
+`0` and its inverse is read as `0`, so the factor is `1` if `μ(d) = 0` and `0` otherwise. -/
 noncomputable def moebiusFactor (d m : ℕ) : PowerSeries ℚ :=
   if ArithmeticFunction.moebius d = 1 then (1 - X ^ (d * m))⁻¹
   else if ArithmeticFunction.moebius d = -1 then 1 - X ^ (d * m) else 1
 
 /-- The coefficient of `q^j` in `∏_{m ≥ 1} (1 - q^{h m})^{φ(h)} ∏_{d ∣ h} (1 - q^{d m})^{-μ(d)}`,
-the product side of Saito's eta product `η(hτ)^{φ(h)} ∏_{d ∣ h} η(dτ)^{-μ(d)}` without its power
-of `q`. It is read off the factors with `m ≤ j`: every other factor is `1 + O(q^{j + 1})`. -/
+the product side of Saito's eta product `η(hτ)^{φ(h)} ∏_{d ∣ h} η(dτ)^{-μ(d)}` without its power of
+`q`. It is read off the factors with `m ≤ j`: every other factor is `1 + O(q^{j + 1})`. At `h = 0`
+every factor is `1` (`φ(0) = 0` and `0` has no divisors), so the value is `1` for `j = 0` and `0`
+otherwise. -/
 noncomputable def saitoCoeff (h j : ℕ) : ℚ :=
   coeff j (∏ m ∈ Finset.Icc 1 j,
     ((1 - X ^ (h * m)) ^ Nat.totient h * ∏ d ∈ h.divisors, moebiusFactor d m))

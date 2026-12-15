@@ -6,22 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Author: @toskua
--/
 module
 
 public import MathlibExt.Algebra.Homology.HomComplex.Map
 public import Mathlib.Algebra.Homology.Additive
+public import MathlibExt.CategoryTheory.DGSource.LinearHomComplex
 
 /-!
-# Linear product Hom-complex bifunctors
+# Compatibility names for the canonical linear Hom complex
 
-For an R-linear preadditive category, the cochain family and linear
-differential form a complex in ModuleCat R. Source and target complex maps
-act by precomposition and postcomposition.
-Scalar, object and morphism universes are independent; boundedness,
-resolutions, finiteness and completeness are not required.
+The unbounded product Hom complex and its two-variable functor are the existing native and
+DGSource constructions. These abbreviations retain the previously published names without
+constructing a second complex, functor or scalar-forgetting isomorphism. New clients use the
+canonical API directly.
 -/
 
 @[expose] public section
@@ -36,139 +33,55 @@ universe uC vC uR
 
 variable (R : Type uR) [Ring R]
   {C : Type uC} [Category.{vC} C] [Preadditive C] [Linear R C]
-  {K K' K'' L L' L'' : CochainComplex C ℤ}
 
-/-- The native product cochains and the same native R-linear differential. -/
+/-- Compatibility name for Mathlib's module-valued unbounded Hom complex. -/
 @[implicit_reducible]
-def linearComplex (K L : CochainComplex C ℤ) : CochainComplex (ModuleCat.{vC} R) ℤ :=
-  CochainComplex.linearHomComplex R K L
+abbrev linearComplex (K L : CochainComplex C ℤ) := CochainComplex.linearHomComplex R K L
 
-/-- Genuine original complex maps induce the actual R-linear Hom-complex map. -/
-def linearComplexMap (f : K' ⟶ K) (g : L ⟶ L') :
-    linearComplex R K L ⟶ linearComplex R K' L' where
-  f n := ModuleCat.ofHom (mapLinearOver R f g n)
-  comm' i j _ := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    change δ i j (mapLinearOver R f g i z) = mapLinearOver R f g j (δ i j z)
-    exact (mapLinearOver_δ R f g i j z).symm
+/-- Compatibility name for the canonical simultaneous precomposition/postcomposition map. -/
+abbrev linearComplexMap {K K' L L' : CochainComplex C ℤ} (f : K' ⟶ K) (g : L ⟶ L') :=
+  MathlibExt.DGSource.linearHomComplexMap R f g
 
+/-- Compatibility name for the identity law of the canonical simultaneous map. -/
 @[simp]
-theorem linearComplexMap_id (K L : CochainComplex C ℤ) :
-    linearComplexMap R (𝟙 K) (𝟙 L) = 𝟙 (linearComplex R K L) := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  change mapLinearOver R (𝟙 K) (𝟙 L) n z = z
-  exact congrArg (fun h : Cochain K L n →ₗ[R] Cochain K L n => h z)
-    (mapLinearOver_id R K L n)
+abbrev linearComplexMap_id (K L : CochainComplex C ℤ) :=
+  MathlibExt.DGSource.linearHomComplexMap_id R K L
 
-/-- Source composition is contravariant and target composition covariant. -/
-theorem linearComplexMap_comp (f : K' ⟶ K) (f' : K'' ⟶ K')
-    (g : L ⟶ L') (g' : L' ⟶ L'') :
-    linearComplexMap R f g ≫ linearComplexMap R f' g' =
-      linearComplexMap R (f' ≫ f) (g ≫ g') := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  change mapLinearOver R f' g' n (mapLinearOver R f g n z) =
-    mapLinearOver R (f' ≫ f) (g ≫ g') n z
-  exact congrArg (fun h : Cochain K L n →ₗ[R] Cochain K'' L'' n => h z)
-    (mapLinearOver_comp R f f' g g' n)
+/-- Compatibility name for the composition law of the canonical simultaneous map. -/
+abbrev linearComplexMap_comp {K K' K'' L L' L'' : CochainComplex C ℤ}
+    (f : K' ⟶ K) (f' : K'' ⟶ K') (g : L ⟶ L') (g' : L' ⟶ L'') :=
+  MathlibExt.DGSource.linearHomComplexMap_comp R f f' g g'
 
-variable (C)
-
-/-- The canonical curried unbounded Hom-complex bifunctor, on the original
-product model with the native differential and actual pre/postcomposition. -/
+/-- Compatibility name for the canonical unbounded product Hom bifunctor. -/
 @[implicit_reducible]
-def linearFunctor : (CochainComplex C ℤ)ᵒᵖ ⥤ CochainComplex C ℤ ⥤
-    CochainComplex (ModuleCat.{vC} R) ℤ where
-  obj K :=
-    { obj := fun L => linearComplex R K.unop L
-      map := fun g => linearComplexMap R (𝟙 K.unop) g
-      map_id L := linearComplexMap_id R K.unop L
-      map_comp g g' := by
-        simpa only [Category.id_comp] using
-          (linearComplexMap_comp R (𝟙 K.unop) (𝟙 K.unop) g g').symm }
-  map f :=
-    { app := fun L => linearComplexMap R f.unop (𝟙 L)
-      naturality _ _ g := by
-        rw [linearComplexMap_comp, linearComplexMap_comp]
-        simp only [Category.id_comp, Category.comp_id] }
-  map_id K := by
-    apply NatTrans.ext
-    funext L
-    exact linearComplexMap_id R K.unop L
-  map_comp f f' := by
-    apply NatTrans.ext
-    funext L
-    simpa only [NatTrans.comp_app, CategoryTheory.unop_comp, Category.id_comp] using
-      (linearComplexMap_comp R f.unop f'.unop (𝟙 L) (𝟙 L)).symm
+abbrev linearFunctor (C : Type uC) [Category.{vC} C] [Preadditive C] [Linear R C] :=
+  MathlibExt.DGSource.linearHomComplexFunctor R (C := C)
 
-instance linearFunctor_obj_additive (K : (CochainComplex C ℤ)ᵒᵖ) :
-    ((linearFunctor R C).obj K).Additive where
-  map_add {X Y f g} := by
-    apply HomologicalComplex.hom_ext
-    intro n
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    apply Cochain.ext
-    intro p q hpq
-    change (mapLinearOver R (𝟙 K.unop) (f + g) n z).v p q hpq =
-      (mapLinearOver R (𝟙 K.unop) f n z + mapLinearOver R (𝟙 K.unop) g n z).v p q hpq
-    rw [Cochain.add_v, mapLinearOver_v, mapLinearOver_v, mapLinearOver_v]
-    simp only [HomologicalComplex.add_f_apply, HomologicalComplex.id_f,
-      Category.id_comp, Preadditive.comp_add]
+/-- Compatibility theorem exposing the canonical fixed-source additive instance. -/
+abbrev linearFunctor_obj_additive (C : Type uC) [Category.{vC} C]
+    [Preadditive C] [Linear R C] (K : (CochainComplex C ℤ)ᵒᵖ) :=
+  MathlibExt.DGSource.linearHomComplexFunctor_obj_additive R K
 
-instance linearFunctor_additive : (linearFunctor R C).Additive where
-  map_add {X Y f g} := by
-    apply NatTrans.ext
-    funext L
-    apply HomologicalComplex.hom_ext
-    intro n
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    apply Cochain.ext
-    intro p q hpq
-    change (mapLinearOver R (f + g).unop (𝟙 L) n z).v p q hpq =
-      (mapLinearOver R f.unop (𝟙 L) n z + mapLinearOver R g.unop (𝟙 L) n z).v p q hpq
-    rw [Cochain.add_v, mapLinearOver_v, mapLinearOver_v, mapLinearOver_v]
-    change (f.unop.f p + g.unop.f p) ≫ z.v p q hpq ≫ 𝟙 _ =
-      f.unop.f p ≫ z.v p q hpq ≫ 𝟙 _ + g.unop.f p ≫ z.v p q hpq ≫ 𝟙 _
-    simp only [Category.comp_id, Preadditive.add_comp]
+/-- Compatibility theorem exposing the canonical contravariant additive instance. -/
+abbrev linearFunctor_additive (C : Type uC) [Category.{vC} C]
+    [Preadditive C] [Linear R C] :=
+  MathlibExt.DGSource.linearHomComplexFunctor_additive R (C := C)
 
-/-- The coefficient-forgotten complex is the same original native Hom complex.
-Only scalar structure is forgotten; the cochain family and differential agree. -/
-def linearComplexForgetIso (K L : CochainComplex C ℤ) :
-    ((forget₂ (ModuleCat.{vC} R) AddCommGrpCat.{vC}).mapHomologicalComplex (.up ℤ)).obj
-        (linearComplex R K L) ≅ HomComplex K L :=
-  HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) (by
-    intro i j _
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro z
-    rfl)
+attribute [instance] linearFunctor_obj_additive linearFunctor_additive
 
-/-- Forgetting scalars retains the actual original two-variable Hom-complex map. -/
+/-- Compatibility name for the existing identity-on-cochains scalar-forgetting comparison. -/
+abbrev linearComplexForgetIso (C : Type uC) [Category.{vC} C] [Preadditive C] [Linear R C]
+    (K L : CochainComplex C ℤ) := MathlibExt.DGSource.forget₂LinearHomComplexIso R K L
+
+/-- Compatibility theorem for the canonical scalar-forgetting naturality law. -/
 @[reassoc]
-theorem linearComplexForgetIso_naturality {K K' L L' : CochainComplex C ℤ}
-    (f : K' ⟶ K) (g : L ⟶ L') :
+theorem linearComplexForgetIso_naturality
+    (C : Type uC) [Category.{vC} C] [Preadditive C] [Linear R C]
+    {K K' L L' : CochainComplex C ℤ} (f : K' ⟶ K) (g : L ⟶ L') :
     ((forget₂ (ModuleCat.{vC} R) AddCommGrpCat.{vC}).mapHomologicalComplex (.up ℤ)).map
         (linearComplexMap R f g) ≫ (linearComplexForgetIso R C K' L').hom =
-      (linearComplexForgetIso R C K L).hom ≫ HomComplex.map f g := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply AddCommGrpCat.hom_ext
-  apply AddMonoidHom.ext
-  intro z
-  rfl
+      (linearComplexForgetIso R C K L).hom ≫ HomComplex.map f g :=
+  MathlibExt.DGSource.forget₂LinearHomComplexIso_naturality R f g
 
 end CochainComplex.HomComplex
 
@@ -176,12 +89,10 @@ namespace ModuleCat
 
 universe u v
 
-variable (R : Type u) [CommRing R]
-
-/-- The actual unbounded R-linear product Hom-complex bifunctor for modules,
-with ring and module-carrier worlds independent. -/
-abbrev homComplexFunctor : (CochainComplex (ModuleCat.{v} R) ℤ)ᵒᵖ ⥤
-    CochainComplex (ModuleCat.{v} R) ℤ ⥤ CochainComplex (ModuleCat.{v} R) ℤ :=
-  CochainComplex.HomComplex.linearFunctor R (ModuleCat.{v} R)
+/-- Module-category specialization of the canonical unbounded linear Hom bifunctor. -/
+abbrev homComplexFunctor (R : Type u) [CommRing R] :
+    (CochainComplex (ModuleCat.{v} R) ℤ)ᵒᵖ ⥤ CochainComplex (ModuleCat.{v} R) ℤ ⥤
+      CochainComplex (ModuleCat.{v} R) ℤ :=
+  MathlibExt.DGSource.linearHomComplexFunctor R (C := ModuleCat.{v} R)
 
 end ModuleCat

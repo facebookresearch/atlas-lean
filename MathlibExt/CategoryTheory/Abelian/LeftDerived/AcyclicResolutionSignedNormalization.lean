@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
+public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionZeroNormalization
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionOneNormalization
 
@@ -25,18 +26,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive
 namespace CategoryTheory.ProjectiveResolution
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasProjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
-
-/-- The sign forced by the original kernel-tail boundary at each retained dimension-shift step. -/
-def acyclicResolutionNormalizationSign : ℕ → ℤ
-  | 0 => 1
-  | n + 1 => normalizationCrossSign n * acyclicResolutionNormalizationSign n
-
-/-- The original normalization sign is one in degree zero. -/
-theorem acyclicResolutionNormalizationSign_zero : acyclicResolutionNormalizationSign 0 = 1 := rfl
-
-/-- The original normalization sign is minus one in degree one. -/
-theorem acyclicResolutionNormalizationSign_one : acyclicResolutionNormalizationSign 1 = -1 := by
-  simp only [acyclicResolutionNormalizationSign, normalizationCrossSign, zero_add, pow_one, mul_one]
 
 /-- Every projective resolution term has the required original positive-derived vanishing. -/
 theorem normalizationProjectiveTerms_acyclic {X : C} (P : ProjectiveResolution X)

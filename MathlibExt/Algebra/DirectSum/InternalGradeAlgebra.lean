@@ -15,25 +15,17 @@ public import Mathlib.Algebra.Module.GradedModule
 public import Mathlib.RingTheory.GradedAlgebra.Basic
 
 /-!
-# Algebra-coherent internal grading of an external direct sum
+# Internal coordinate gradings of graded algebras
 
-The coordinate ranges of an external direct sum can be bundled as submodules
-using the canonical total algebra's `Algebra.toModule`.  This family has the
-same carrier sets as `DirectSum.internalGrade`, but its explicit module
-dictionary is coherent with `GradedAlgebra`.
+For a graded R-algebra A over a commutative semiring, the ranges of the homogeneous inclusions
+into ⨁ i, A i are submodules for the R-action of the total algebra. Their summation map is an
+isomorphism, the unit belongs to degree zero, and multiplication sends degrees i and j to
+degree i + j. They therefore give an internal graded algebra.
 
-No new module, algebra, scalar action, semiring, scalar tower, or instance
-priority is installed.  The additive D0 family remains unchanged.
+If a graded A-module M is indexed by an I-set J, these algebra components act on the
+coordinate submodules of ⨁ j, M j, sending degrees i and j to i +ᵥ j.
 
-## Main declarations
-
-* `DirectSum.algebraInternalGrade`
-* `DirectSum.algebraInternalGradeDecomposition`
-* `DirectSum.mem_algebraInternalGrade_iff`
-* `DirectSum.coe_decompose_algebraInternalGrade`
-* `DirectSum.algebraInternalGradeGradedAlgebra`
-* `DirectSum.algebraInternalGradeGradedSMul`
-* `DirectSum.algebraInternalGradeModuleInternalGradeGradedSMul`
+See Bourbaki, *Algebra*, Chapters II and III, for direct sums and graded algebras.
 -/
 
 @[expose] public section
@@ -52,55 +44,22 @@ variable (A : I → Type uA)
   [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]
 variable [DirectSum.GSemiring A] [DirectSum.GAlgebra R A]
 
-/-- The coordinate-range family bundled with the canonical total algebra's
-module structure. -/
-noncomputable def algebraInternalGrade (i : I) :
-    @Submodule R (DirectSum I A) _ _
-      (@Algebra.toModule R (DirectSum I A) _ _
-        (DirectSum.instAlgebra R A)) :=
-  LinearMap.range (DirectSum.lof R I A i)
-
-/-- The algebra-coherent coordinate ranges inherit D0's canonical
-decomposition. -/
-noncomputable instance algebraInternalGradeDecomposition :
-    DirectSum.Decomposition (algebraInternalGrade R A) := by
-  change DirectSum.Decomposition (internalGrade R I A)
-  infer_instance
-
-/-- Membership in an algebra-coherent coordinate range is witnessed by an
-element of the corresponding external summand. -/
-@[simp]
-theorem mem_algebraInternalGrade_iff (x : DirectSum I A) (i : I) :
-    x ∈ algebraInternalGrade R A i ↔
-      ∃ y : A i, DirectSum.of A i y = x := by
-  change x ∈ internalGrade R I A i ↔ _
-  exact mem_internalGrade_iff R I A x i
-
-/-- The algebra-coherent decomposition coordinate coerces to the original
-external coordinate. -/
-@[simp]
-theorem coe_decompose_algebraInternalGrade
-    (x : DirectSum I A) (i : I) :
-    ((DirectSum.decompose (algebraInternalGrade R A) x i :
-        algebraInternalGrade R A i) : DirectSum I A) =
-      DirectSum.of A i (x i) := by
-  change ((DirectSum.decompose (internalGrade R I A) x i :
-    internalGrade R I A i) : DirectSum I A) = _
-  exact coe_decompose_internalGrade R I A x i
-
-/-- The algebra-coherent coordinate ranges form the canonical internal
-graded algebra. -/
+/-- Let R be a commutative semiring, I an additive monoid with decidable equality, and A i a
+family of R-semimodules forming a graded semiring and graded R-algebra. The coordinate
+submodules internalGrade R I A form a graded algebra decomposition of the total R-algebra
+⨁ i, A i. Its unit lies in degree 0, and multiplication sends the degree-i and degree-j
+submodules into degree i + j. -/
 noncomputable instance algebraInternalGradeGradedAlgebra :
-    GradedAlgebra (algebraInternalGrade R A) := by
-  letI : DirectSum.Decomposition (algebraInternalGrade R A) :=
-    algebraInternalGradeDecomposition R A
-  letI : SetLike.GradedMonoid (algebraInternalGrade R A) := {
+    GradedAlgebra (internalGrade R I A) := by
+  letI : DirectSum.Decomposition (internalGrade R I A) :=
+    inferInstance
+  letI : SetLike.GradedMonoid (internalGrade R I A) := {
     one_mem := by
-      rw [mem_algebraInternalGrade_iff]
+      rw [mem_internalGrade_iff]
       exact ⟨GradedMonoid.GOne.one, (DirectSum.one_def A).symm⟩
     mul_mem := by
       intro i j x y hx hy
-      rw [mem_algebraInternalGrade_iff] at hx hy ⊢
+      rw [mem_internalGrade_iff] at hx hy ⊢
       obtain ⟨a, rfl⟩ := hx
       obtain ⟨b, rfl⟩ := hy
       exact ⟨GradedMonoid.GMul.mul a b,
@@ -108,25 +67,41 @@ noncomputable instance algebraInternalGradeGradedAlgebra :
   }
   exact GradedRing.mk
 
+
+
+/-- Legacy algebra-coherent spelling of the canonical coordinate range.
+The explicit total algebra module dictionary is retained. -/
+noncomputable abbrev algebraInternalGrade (i : I) :
+    @Submodule R (DirectSum I A) _ _
+      (@Algebra.toModule R (DirectSum I A) _ _ (DirectSum.instAlgebra R A)) :=
+  internalGrade R I A i
+
+/-- The legacy range family uses the same canonical decomposition. -/
+@[no_expose]
+noncomputable abbrev algebraInternalGradeDecomposition :
+    DirectSum.Decomposition (algebraInternalGrade R A) :=
+  internalGradeDecomposition R I A
+
+/-- Legacy membership retains the original external homogeneous representative. -/
+theorem mem_algebraInternalGrade_iff (x : DirectSum I A) (i : I) :
+    x ∈ algebraInternalGrade R A i ↔ ∃ y : A i, DirectSum.of A i y = x :=
+  mem_internalGrade_iff R I A x i
+
+/-- Legacy decomposition retains the actual external coordinate. -/
+theorem coe_decompose_algebraInternalGrade (x : DirectSum I A) (i : I) :
+    ((DirectSum.decompose (algebraInternalGrade R A) x i :
+        algebraInternalGrade R A i) : DirectSum I A) = DirectSum.of A i (x i) :=
+  coe_decompose_internalGrade R I A x i
+
 variable {J : Type uJ} [DecidableEq J] [AddAction I J]
 variable (M : J → Type uM)
   [∀ j, AddCommMonoid (M j)] [∀ j, Module R (M j)]
 variable [DirectSum.Gmodule A M]
 
-/-- The algebra-coherent ring grade acts degreewise on D0's canonical module
-coordinate grade. -/
-instance algebraInternalGradeGradedSMul :
-    SetLike.GradedSMul
-      (algebraInternalGrade R A)
-      (internalGrade R J M) := by
-  refine { smul_mem := ?_ }
-  intro i j x y hx hy
-  rw [mem_algebraInternalGrade_iff] at hx
-  rw [mem_internalGrade_iff] at hy ⊢
-  obtain ⟨a, rfl⟩ := hx
-  obtain ⟨m, rfl⟩ := hy
-  exact ⟨GradedMonoid.GSMul.smul a m,
-    (DirectSum.Gmodule.of_smul_of A M a m).symm⟩
+/-- Legacy algebra coordinate grades use the canonical graded module action. -/
+abbrev algebraInternalGradeGradedSMul :
+    SetLike.GradedSMul (algebraInternalGrade R A) (internalGrade R J M) :=
+  internalGradeGradedSMul R A M
 
 end DirectSum
 
@@ -146,20 +121,10 @@ variable (M : J → Type uM)
   [∀ j, AddCommGroup (M j)] [∀ j, Module R (M j)]
 variable [DirectSum.Gmodule A M]
 
-/-- The algebra-coherent ring grade acts degreewise on the canonical
-additive-group-valued module coordinate grade. -/
-instance algebraInternalGradeModuleInternalGradeGradedSMul :
-    SetLike.GradedSMul
-      (algebraInternalGrade R A)
-      (moduleInternalGrade R J M) := by
-  refine { smul_mem := ?_ }
-  intro i j x y hx hy
-  rw [mem_algebraInternalGrade_iff] at hx
-  rw [mem_moduleInternalGrade_iff] at hy ⊢
-  obtain ⟨a, rfl⟩ := hx
-  obtain ⟨m, rfl⟩ := hy
-  exact ⟨GradedMonoid.GSMul.smul a m,
-    (DirectSum.Gmodule.of_smul_of A M a m).symm⟩
+/-- The original additive-group module spelling has the same canonical graded action. -/
+abbrev algebraInternalGradeModuleInternalGradeGradedSMul :
+    SetLike.GradedSMul (algebraInternalGrade R A) (moduleInternalGrade R J M) :=
+  internalGradeGradedSMul R A M
 
 end Module
 

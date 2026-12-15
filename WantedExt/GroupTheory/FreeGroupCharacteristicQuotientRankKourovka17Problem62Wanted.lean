@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.FreeGroupCharacteristicQuotientRankKourovka17Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.62 (J. Conrad). UnsolvedMath record
-UM-00701364 (`KOU-17.62`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701364 (`KOU-17.62`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The target is the answer in the form given by the resolution: for every `n ≥ 3`, where two
 generators are fewer than `n`, there is a proper characteristic subgroup `C` of `Fₙ` with `Fₙ/C`

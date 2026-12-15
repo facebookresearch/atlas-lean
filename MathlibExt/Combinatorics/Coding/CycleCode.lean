@@ -24,6 +24,7 @@ into this reusable layer.
 
 Source: Optimization Problems, constant 9a; the modular difference formulation is the
 GREEN-080 source formulation. Known numerical and construction bounds are not assumed here.
+UnsolvedMath record `GREEN-080`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
@@ -46,6 +47,20 @@ def IsCycleCode (q : ℕ) {n : ℕ} (A : Finset (Fin n → ZMod q)) : Prop :=
     (∃ a₁ ∈ A, ∃ a₂ ∈ A, a₁ - a₂ = x) →
     (∀ i : Fin n, x i = -1 ∨ x i = 0 ∨ x i = 1) →
     x = 0
+
+/-- **Pairwise characterization of independent cycle codes.** For natural numbers $q$ and $n$,
+a finite set $A$ of words of length $n$ over $\mathbb{Z}/q\mathbb{Z}$ is a modular cycle code
+if and only if, for every $a, b \in A$, having $a_i - b_i \in \{-1, 0, 1\}$ at every
+coordinate $i$ implies $a = b$. For $q \ge 3$, this is independence in the $n$-th strong power
+of the cycle graph $C_q$. -/
+theorem isCycleCode_iff_eq_of_confusable {q n : ℕ} {A : Finset (Fin n → ZMod q)} :
+    IsCycleCode q A ↔ ∀ a ∈ A, ∀ b ∈ A,
+      (∀ i, a i - b i = -1 ∨ a i - b i = 0 ∨ a i - b i = 1) → a = b := by
+  constructor
+  · intro h a ha b hb hab
+    exact sub_eq_zero.mp (h _ ⟨a, ha, b, hb, rfl⟩ hab)
+  · rintro h _ ⟨a, ha, b, hb, rfl⟩ hab
+    exact sub_eq_zero.mpr (h a ha b hb hab)
 
 /-- **Cycle codes.** For natural numbers $q$ and $n$, a cycle code of length $n$ modulo $q$ is a
 finite set of words of length $n$ over $\mathbb{Z}/q\mathbb{Z}$ that is an independent code for

@@ -6,7 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
+/-
+Author: @toskua
+-/
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.HomologyZero
@@ -15,12 +17,18 @@ public import Mathlib.Algebra.Algebra.Opposite
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 
 /-!
-# Degree-zero comparison for characterized Hochschild bars
+# Degree-zero Hochschild homology from coefficient face coordinates
 
-Degree-zero and degree-one tensor coordinates and the first two
-face formulas identify the boundary image with the commutator
-submodule. The homology class map then identifies degree-zero
-Hochschild homology with the corresponding module quotient.
+Let k be a commutative ring, A a unital k-algebra, and M a k-module with left
+A and Aᵐᵒᵖ actions. The three types lie in a common universe u. A simplicial
+object X in integer modules is given coordinates X₀ ≅ M and X₁ ≅ M ⊗[k] A
+through restriction of scalars from k to ℤ.
+
+If the first two faces in these coordinates send m ⊗ a to ma and am, tensor
+balancing derives their scalar compatibility. Their difference is k-linear
+with image the submodule spanned by ma − am. Its quotient projection is the
+coequalizer of the two faces and identifies degree-zero homology of X with
+this coefficient quotient, including the formula for each homology class.
 -/
 
 @[expose] public section
@@ -70,8 +78,8 @@ variable (X : SimplicialObject (ModuleCat.{u} ℤ))
     (ModuleCat.restrictScalars (Int.castRingHom k)).obj
       (ModuleCat.of k (M ⊗[k] A)))
 
-/-- A face map in the specified coefficient coordinates. The
-restriction-of-scalars object types fix the integer module structures. -/
+/-- Transport the i-th face of X from X₁ to X₀ through e₁⁻¹ and e₀. The resulting integer-linear
+map has domain M ⊗[k] A and codomain M with their restricted integer-module structures. -/
 def coordinateFace (i : Fin 2) :
     ((ModuleCat.restrictScalars (Int.castRingHom k)).obj
       (ModuleCat.of k (M ⊗[k] A))).carrier →ₗ[ℤ]
@@ -87,8 +95,9 @@ variable
 
 omit [Module A M] in
 include hRight in
-/-- Tensor balancing with the unit forces the right action of the
-algebra map to equal the given ground-ring action. -/
+/-- With coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported first
+face satisfies δ₀(m ⊗ a) = op(a) • m = ma for every m and a. Tensor balancing with the unit
+then gives op(algebraMap k A s) • m = s • m. -/
 theorem rightGroundSmul (s : k) (m : M) :
     MulOpposite.op (algebraMap k A s) • m = s • m := by
   have h := congrArg (coordinateFace X e₀ e₁ 0)
@@ -99,7 +108,9 @@ theorem rightGroundSmul (s : k) (m : M) :
 
 omit [Module Aᵐᵒᵖ M] in
 include hLeft in
-/-- The left action has the same forced ground-ring compatibility. -/
+/-- With coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported second
+face satisfies δ₁(m ⊗ a) = a • m = am for every m and a. Tensor balancing with the unit then
+gives algebraMap k A s • m = s • m. -/
 theorem leftGroundSmul (s : k) (m : M) :
     algebraMap k A s • m = s • m := by
   have h := congrArg (coordinateFace X e₀ e₁ 1)
@@ -119,8 +130,9 @@ private theorem algebraAction_smul_comm (B : Type u) [Ring B] [Algebra k B]
     _ = s • (b • m) := h s (b • m)
 
 include hRight hLeft in
-/-- The transported boundary is ground-ring linear. Its underlying
-function is the difference of the two transported native faces. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+difference δ₀ − δ₁ is k-linear and sends each m ⊗ a to ma − am. -/
 def boundaryLinearMap : M ⊗[k] A →ₗ[k] M where
   toFun x := (coordinateFace X e₀ e₁ 0 - coordinateFace X e₀ e₁ 1) x
   map_add' := (coordinateFace X e₀ e₁ 0 - coordinateFace X e₀ e₁ 1).map_add
@@ -159,30 +171,45 @@ def boundaryLinearMap : M ⊗[k] A →ₗ[k] M where
         _ = s • (b x + b y) := (smul_add s (b x) (b y)).symm
         _ = s • b (x + y) := congrArg (fun z : M => s • z) (hbadd x y).symm
 
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+coefficient boundary has value ma − am on the pure tensor m ⊗ a. -/
 @[simp]
 theorem boundaryLinearMap_tmul (m : M) (a : A) :
     boundaryLinearMap X e₀ e₁ hRight hLeft (m ⊗ₜ[k] a) =
       MulOpposite.op a • m - a • m := by
   exact congrArg₂ (fun x y : M => x - y) (hRight m a) (hLeft m a)
 
-/-- Pure tensors generate, so this is the full image computation. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+range of the k-linear coefficient boundary is Hochschild.commutatorSubmodule k A M. Its
+right-minus-left values span the same submodule as the negatives am − ma. -/
 theorem range_boundaryLinearMap :
     LinearMap.range (boundaryLinearMap X e₀ e₁ hRight hLeft) =
-      boundarySubmodule k A M := by
+      Hochschild.commutatorSubmodule k A M := by
   apply le_antisymm
   · rintro y ⟨x, rfl⟩
     induction x using TensorProduct.inductionOn with
     | tmul m a =>
       rw [boundaryLinearMap_tmul]
-      exact Submodule.subset_span ⟨(a, m), rfl⟩
+      simpa only [neg_sub] using
+        (Hochschild.commutatorSubmodule k A M).neg_mem
+          (Hochschild.commutator_mem k A M a m)
     | add x y hx hy =>
       rw [map_add]
-      exact (boundarySubmodule k A M).add_mem hx hy
-  · refine Submodule.span_le.mpr ?_
+      exact (Hochschild.commutatorSubmodule k A M).add_mem hx hy
+  · change Submodule.span k
+      (Set.range (fun p : A × M => p.1 • p.2 - MulOpposite.op p.1 • p.2)) ≤
+        LinearMap.range (boundaryLinearMap X e₀ e₁ hRight hLeft)
+    refine Submodule.span_le.mpr ?_
     rintro y ⟨⟨a, m⟩, rfl⟩
-    exact ⟨m ⊗ₜ[k] a, boundaryLinearMap_tmul X e₀ e₁ hRight hLeft m a⟩
+    refine ⟨-(m ⊗ₜ[k] a), ?_⟩
+    rw [map_neg, boundaryLinearMap_tmul, neg_sub]
 
-/-- The degree-one differential square, before taking any homology. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. For U
+the restriction of scalars from k to ℤ, the degree-one differential satisfies d₁₀ ≫ e₀.hom =
+e₁.hom ≫ U.map(boundaryLinearMap). -/
 theorem bottomDifferential_square :
     (AlternatingFaceMapComplex.obj X).d 1 0 ≫ e₀.hom =
       e₁.hom ≫ (ModuleCat.restrictScalars (Int.castRingHom k)).map
@@ -197,26 +224,30 @@ theorem bottomDifferential_square :
   rw [ModuleCat.hom_sub, LinearMap.sub_apply, map_sub]
   rfl
 
-/-- The quotient projection, in the original additive chain coordinates. -/
+/-- For the degree-zero coordinate isomorphism e₀ : X₀ ≅ M, send x to the class of e₀(x) in
+Hochschild.coinvariants k A M, the coefficient quotient by Hochschild.commutatorSubmodule k A
+M. -/
 def quotientProjection : X _⦋0⦌ ⟶
     (ModuleCat.restrictScalars (Int.castRingHom k)).obj
-      (ModuleCat.of k (M ⧸ boundarySubmodule k A M)) :=
+      (ModuleCat.of k (Hochschild.coinvariants k A M)) :=
   e₀.hom ≫ (ModuleCat.restrictScalars (Int.castRingHom k)).map
-    (ModuleCat.ofHom (boundarySubmodule k A M).mkQ)
+    (ModuleCat.ofHom (Hochschild.commutatorSubmodule k A M).mkQ)
 
 include hRight hLeft in
-/-- Restriction of scalars retains the computed quotient exactness; the
-bottom square transports it back to the original integer complex. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+image of the degree-one differential of X’s alternating-face complex equals the kernel of the
+projection x ↦ [e₀(x)] to Hochschild.coinvariants k A M. -/
 theorem differential_exact_quotientProjection :
     Function.Exact ((AlternatingFaceMapComplex.obj X).d 1 0).hom
       (quotientProjection (A := A) X e₀).hom := by
   let U : ModuleCat.{u} k ⥤ ModuleCat.{u} ℤ :=
     ModuleCat.restrictScalars (Int.castRingHom k)
   let b := U.map (ModuleCat.ofHom (boundaryLinearMap X e₀ e₁ hRight hLeft))
-  let q := U.map (ModuleCat.ofHom (boundarySubmodule k A M).mkQ)
+  let q := U.map (ModuleCat.ofHom (Hochschild.commutatorSubmodule k A M).mkQ)
   have hExact : Function.Exact b.hom q.hom := by
     change Function.Exact (boundaryLinearMap X e₀ e₁ hRight hLeft)
-      (boundarySubmodule k A M).mkQ
+      (Hochschild.commutatorSubmodule k A M).mkQ
     apply LinearMap.exact_iff.mpr
     rw [Submodule.ker_mkQ, range_boundaryLinearMap]
   exact (LinearMap.exact_iff_of_surjective_of_bijective_of_injective
@@ -230,21 +261,28 @@ theorem differential_exact_quotientProjection :
     (fun _ _ h => h)).mpr hExact
 
 omit [Algebra k A] in
+/-- For any degree-zero coordinate isomorphism e₀ : X₀ ≅ M, the map x ↦ [e₀(x)] onto
+Hochschild.coinvariants k A M is surjective. -/
 theorem quotientProjection_surjective :
     Function.Surjective (quotientProjection (A := A) X e₀).hom := by
   change Function.Surjective
-    (fun x => (boundarySubmodule k A M).mkQ (e₀.hom.hom x))
-  exact (boundarySubmodule k A M).mkQ_surjective.comp e₀.toLinearEquiv.surjective
+    (fun x => (Hochschild.commutatorSubmodule k A M).mkQ (e₀.hom.hom x))
+  exact (Hochschild.commutatorSubmodule k A M).mkQ_surjective.comp e₀.toLinearEquiv.surjective
 
 include hRight hLeft in
-/-- The quotient kills the native differential. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+degree-one differential of X’s alternating-face complex followed by the coinvariant projection
+is zero. -/
 theorem differential_quotientProjection :
     (AlternatingFaceMapComplex.obj X).d 1 0 ≫ quotientProjection (A := A) X e₀ = 0 := by
   ext x
   exact (differential_exact_quotientProjection X e₀ e₁ hRight hLeft).apply_apply_eq_zero x
 
 include hRight hLeft in
-/-- The coefficient quotient as a cofork of the two faces. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+projection x ↦ [e₀(x)] to Hochschild.coinvariants k A M is a cofork of the two faces X₁ ⇉ X₀. -/
 def quotientCofork : Cofork (X.δ (0 : Fin 2)) (X.δ (1 : Fin 2)) :=
   Cofork.ofπ (quotientProjection (A := A) X e₀) (by
     apply sub_eq_zero.mp
@@ -252,8 +290,10 @@ def quotientCofork : Cofork (X.δ (0 : Fin 2)) (X.δ (1 : Fin 2)) :=
       ← AlternatingFaceMapComplex.degreeOneDifferential_eq_sub X]
     exact differential_quotientProjection X e₀ e₁ hRight hLeft)
 
-/-- The native integer-module cokernel API earns the quotient universal
-property from the computed exactness and surjectivity. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+coinvariant cofork is a coequalizer of the two faces, by the computed exactness and
+surjectivity of its projection. -/
 def quotientCoforkIsColimit : IsColimit (quotientCofork X e₀ e₁ hRight hLeft) := by
   have hExact : Function.Exact (X.δ (0 : Fin 2) - X.δ (1 : Fin 2)).hom
       (quotientProjection (A := A) X e₀).hom := by
@@ -264,15 +304,20 @@ def quotientCoforkIsColimit : IsColimit (quotientCofork X e₀ e₁ hRight hLeft
       (X.δ (0 : Fin 2) - X.δ (1 : Fin 2)) (quotientProjection (A := A) X e₀)
       hExact (quotientProjection_surjective (A := A) X e₀))
 
-/-- The characterized bar homology is the coefficient quotient,
-using uniqueness of the two coequalizer coforks. -/
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a.
+Degree-zero homology of the alternating-face complex of X is canonically isomorphic to the
+integer-module restriction of Hochschild.coinvariants k A M. -/
 def homologyZeroIso : (AlternatingFaceMapComplex.obj X).homology 0 ≅
     (ModuleCat.restrictScalars (Int.castRingHom k)).obj
-      (ModuleCat.of k (M ⧸ boundarySubmodule k A M)) :=
+      (ModuleCat.of k (Hochschild.coinvariants k A M)) :=
   IsColimit.coconePointUniqueUpToIso
     (AlternatingFaceMapComplex.homologyZeroCoforkIsColimit X)
     (quotientCoforkIsColimit X e₀ e₁ hRight hLeft)
 
+/-- Using the coefficient coordinates e₀ : X₀ ≅ M and e₁ : X₁ ≅ M ⊗[k] A, assume the transported
+faces satisfy δ₀(m ⊗ a) = op(a) • m = ma and δ₁(m ⊗ a) = a • m = am for every m and a. The
+comparison sends the degree-zero homology class of x ∈ X₀ to the coinvariant class [e₀(x)]. -/
 @[reassoc]
 theorem homologyZeroIso_class :
     AlternatingFaceMapComplex.homologyZeroClass X ≫

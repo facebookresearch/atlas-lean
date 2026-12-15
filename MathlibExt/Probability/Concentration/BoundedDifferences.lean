@@ -55,8 +55,8 @@ private theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
     ∑ a ∈ Finset.univ, ENNReal.ofReal (p a) • MeasureTheory.Measure.dirac a with hμ_def
   haveI hprob : MeasureTheory.IsProbabilityMeasure μ := by
     refine ⟨?_⟩
-    rw [hμ_def, MeasureTheory.Measure.finsetSum_apply]
-    simp only [MeasureTheory.Measure.smul_apply,
+    rw [hμ_def, sum_apply]
+    simp only [smul_apply,
       MeasureTheory.Measure.dirac_apply, Set.indicator_univ, Pi.one_apply,
       smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => hp_nonneg a), hp_sum,
@@ -91,7 +91,7 @@ private theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
   have hPd : ((((‖g a_max - g a_min‖₊ / 2) ^ 2 : NNReal)) : ℝ)
       = ((g a_max - g a_min) / 2) ^ 2 := by
     have h1 : ((‖g a_max - g a_min‖₊ : NNReal) : ℝ) = g a_max - g a_min := by
-      rw [coe_nnnorm, Real.norm_eq_abs, abs_of_nonneg hBA0]
+      rw [coe_nnNorm, Real.norm_eq_abs, abs_of_nonneg hBA0]
     simp only [NNReal.coe_pow, NNReal.coe_div] at *
     rw [h1]
     simp
@@ -144,20 +144,24 @@ private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype
         (∏ i, p i (Fin.cons a0 r i)) = p 0 a0 * ∏ i, p i.succ (r i) := by
       intro a0 r
       simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
-    have hμ : (∑ y, (∏ i, p i (y i)) * f y)
-        = ∑ r, (∏ i, p i.succ (r i)) * μ0 r := by
-      rw [hreindex]
-      rw [Finset.sum_comm]
+    -- For the finite coordinate types `α i`, arbitrary real coordinate weights `p` and any
+    -- real-valued summand `G`, the product-weighted sum of `G` equals the tail-weighted sum
+    -- of the coordinate-0 weighted inner sums `∑ a0, p 0 a0 * G (Fin.cons a0 r)`.
+    have hsum_split_coord_zero : ∀ G : (∀ i : Fin (m + 1), α i) → ℝ,
+        (∑ x, (∏ i, p i (x i)) * G x)
+          = ∑ r, (∏ i, p i.succ (r i)) * ∑ a0, p 0 a0 * G (Fin.cons a0 r) := by
+      intro G
+      rw [hreindex, Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro r _
-      calc ∑ a0, (∏ i, p i (Fin.cons a0 r i)) * f (Fin.cons a0 r)
-          = ∑ a0, (∏ i, p i.succ (r i)) * (p 0 a0 * f (Fin.cons a0 r)) := by
-            apply Finset.sum_congr rfl
-            intro a0 _
-            rw [hw]
-            ring
-        _ = (∏ i, p i.succ (r i)) * μ0 r := by
-            rw [← Finset.mul_sum]
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro a0 _
+      rw [hw]
+      ring
+    have hμ : (∑ y, (∏ i, p i (y i)) * f y)
+        = ∑ r, (∏ i, p i.succ (r i)) * μ0 r :=
+      hsum_split_coord_zero f
     have hbd' : ∀ (i : Fin m) (r r' : ∀ i : Fin m, α i.succ),
         (∀ j, j ≠ i → r j = r' j) → |μ0 r - μ0 r'| ≤ c i.succ := by
       intro i r r' hrr'
@@ -233,20 +237,8 @@ private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype
             exact hH
     have hM : (∑ x, (∏ i, p i (x i)) * Real.exp (s * (f x - (∑ y, (∏ i, p i (y i)) * f y))))
         = ∑ r, (∏ i, p i.succ (r i))
-          * (∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))) := by
-      rw [hreindex, Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro r _
-      calc ∑ a0, (∏ i, p i (Fin.cons a0 r i)) * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))
-          = ∑ a0, (∏ i, p i.succ (r i))
-              * (p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))) := by
-            apply Finset.sum_congr rfl
-            intro a0 _
-            rw [hw]
-            ring
-        _ = (∏ i, p i.succ (r i))
-              * (∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))) := by
-            rw [Finset.mul_sum]
+          * (∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))) :=
+      hsum_split_coord_zero fun x => Real.exp (s * (f x - (∑ y, (∏ i, p i (y i)) * f y)))
     rw [hM]
     have hw'nonneg : ∀ r : (∀ i : Fin m, α i.succ), 0 ≤ ∏ i, p i.succ (r i) := by
       intro r
@@ -447,7 +439,6 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
     (∑ x ∈ Finset.univ.filter
         (fun x => t ≤ |f x - ∑ y, (∏ i, p i (y i)) * f y|),
         ∏ i, p i (x i)) ≤ 2 * Real.exp (-2 * t ^ 2 / ∑ i, c i ^ 2) := by
-
   classical
   set μ : ℝ := ∑ y, (∏ i, p i (y i)) * f y with hμ_def
   set V : ℝ := ∑ i, c i ^ 2 with hV_def

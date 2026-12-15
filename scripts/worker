@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Run AutoformBot's worker loop (`autoform work`) on this checkout, with the engine in autoform/ as upstream main
+# has it, and the profile .agents/worker/work.toml (the engine reads it as the base branch has it):
+#
+#   scripts/worker doctor                  check gh, git, the agents, Lean, the profile and your fork
+#   scripts/worker                         what each job would do now, then the loop's status (reads only)
+#   scripts/worker --loop                  work until stopped: a STOP file, Ctrl-C, --max-hours, --budget
+#   scripts/worker --loop --only review    review only; --skip author looks after PRs and reviews
+#   scripts/worker status                  the loop's pull requests, attempts and spend
+#
+# Other arguments go to `autoform work run`. The engine never comes from the working tree, which may hold
+# unreviewed changes, nor from origin, which may be a fork: each launch fetches upstream main into
+# refs/atlas-worker/main and runs autoform/ as that commit has it, or as ATLAS_WORKER_COMMIT, a commit of upstream
+# main, has it. Each autoform/ tree gets its own copy, exported with git archive, and its own environment under
+# ${XDG_CACHE_HOME:-~/.cache}/atlas-worker/, made once from its uv.lock and never changed, so a new commit of main
+# never alters a worker that is running. It needs git, and uv to set up a new tree.
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+UPSTREAM="https://github.com/facebookresearch/atlas-lean.git"
+if ! git -C "$REPO_ROOT" fetch --quiet --no-tags "$UPSTREAM" "+refs/heads/main:refs/atlas-worker/main"; then
+  echo "scripts/worker: cannot fetch main from $UPSTREAM" >&2
+  exit 2
+fi
+MAIN="$(git -C "$REPO_ROOT" rev-parse --verify 'refs/atlas-worker/main^{commit}')"
+COMMIT="${ATLAS_WORKER_COMMIT:-$MAIN}"
+if [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || ! git -C "$REPO_ROOT" merge-base --is-ancestor "$COMMIT" "$MAIN" 2>/dev/null; then
+  echo "scripts/worker: ATLAS_WORKER_COMMIT must be the full SHA of a commit of upstream main" >&2
+  exit 2
+fi
+TREE="$(git -C "$REPO_ROOT" rev-parse --verify --quiet "$COMMIT:autoform" || true)"
+if [[ ! "$TREE" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "scripts/worker: $COMMIT has no autoform/ folder" >&2
+  exit 2
+fi
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/atlas-worker"
+AUTOFORM="$CACHE/autoform-$TREE"
+if [[ ! -d "$AUTOFORM" ]]; then
+  mkdir -p "$CACHE"
+  staging="$(mktemp -d "$CACHE/.autoform-$TREE.XXXXXX")"
+  git -C "$REPO_ROOT" archive --format=tar "$TREE" | tar -x -C "$staging"
+  # One rename puts the whole copy in place; a launcher that loses the race uses the winner's.
+  python3 -I -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$staging" "$AUTOFORM" 2>/dev/null \
+    || rm -rf "$staging"
+fi
+# The copy must still be that tree, byte for byte: hashed in a scratch repository, so this checkout gains nothing.
+scratch="$(mktemp -d)"
+git init --quiet --bare "$scratch/hash.git"
+hash_git() {
+  GIT_DIR="$scratch/hash.git" GIT_WORK_TREE="$AUTOFORM" GIT_INDEX_FILE="$scratch/index" \
+    git -c core.autocrlf=false -c core.excludesFile=/dev/null -c core.fileMode=true -C "$AUTOFORM" "$@"
+}
+actual="$(hash_git add --all . && hash_git write-tree)" || actual=""
+rm -rf "$scratch"
+if [[ "$actual" != "$TREE" ]]; then
+  echo "scripts/worker: $AUTOFORM is not autoform/ at $COMMIT unchanged; remove it and run again" >&2
+  exit 2
+fi
+# Its environment, one per tree too: installed once from its uv.lock as it stands, resolving and building nothing,
+# so a package index only supplies wheels whose hashes the lock pins, then put in place by one rename. A dependency
+# the lock pins to a Git commit is a checkout at that commit on the environment's import path, as AutoformBot is.
+ENVIRONMENT="$CACHE/env-$TREE"
+if [[ ! -d "$ENVIRONMENT" ]]; then
+  if ! command -v uv >/dev/null; then
+    echo "scripts/worker: install uv (https://docs.astral.sh/uv/) to set up AutoformBot from autoform/ at $COMMIT" >&2
+    exit 2
+  fi
+  staging="$(mktemp -d "$CACHE/.env-$TREE.XXXXXX")"
+  trap 'rm -rf "$staging"' EXIT
+  (cd "$AUTOFORM" && uv export --quiet --frozen --no-dev --no-emit-project --format requirements.txt) >"$staging/pinned.txt"
+  grep -E '^[A-Za-z0-9._-]+ @ ' "$staging/pinned.txt" >"$staging/commits.txt" || true
+  grep -vE '^[A-Za-z0-9._-]+ @ ' "$staging/pinned.txt" >"$staging/hashed.txt"
+  if grep -vqE '^[A-Za-z0-9._-]+ @ git\+https://[^ @]+@[0-9a-f]{40}( ;.*)?$' "$staging/commits.txt"; then
+    echo "scripts/worker: autoform/uv.lock has a dependency pinned neither by hash nor by Git commit" >&2
+    exit 2
+  fi
+  (cd "$AUTOFORM" && uv venv --quiet --relocatable "$staging/env")
+  uv pip install --quiet --python "$staging/env/bin/python" --no-deps --require-hashes --no-build -r "$staging/hashed.txt"
+  roots=("$AUTOFORM")
+  while IFS= read -r line; do
+    [[ "$line" =~ ^([A-Za-z0-9._-]+)\ @\ git\+(https://[^\ @]+)@([0-9a-f]{40}) ]]
+    name="${BASH_REMATCH[1]}" url="${BASH_REMATCH[2]}" commit="${BASH_REMATCH[3]}"
+    source="$staging/env/src/$name"
+    git clone --quiet --filter=blob:none --no-checkout "$url" "$source"
+    git -C "$source" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$source" fetch --quiet origin "$commit"
+    git -C "$source" -c advice.detachedHead=false checkout --quiet --detach "$commit"
+    if [[ "$(git -C "$source" rev-parse HEAD)" != "$commit" ]] || ! git -C "$source" diff --quiet HEAD --; then
+      echo "scripts/worker: $name is not at $commit unchanged" >&2
+      exit 2
+    fi
+    if [[ -d "$source/src" ]]; then roots+=("$ENVIRONMENT/src/$name/src"); else roots+=("$ENVIRONMENT/src/$name"); fi
+  done <"$staging/commits.txt"
+  "$staging/env/bin/python" -I -c 'import sys, sysconfig
+open(sysconfig.get_paths()["purelib"] + "/autoform-checkout.pth", "w").write("".join(p + "\n" for p in sys.argv[1:]))' \
+    "${roots[@]}"
+  # Isolated (-I): the working directory and PYTHONPATH never supply AutoformBot; the .pth file above still applies.
+  # shellcheck disable=SC2016  # $0 belongs to the script written here.
+  printf '#!/bin/sh\nexec "$(dirname "$0")/python" -I -m autoform_cli "$@"\n' >"$staging/env/bin/autoform"
+  chmod +x "$staging/env/bin/autoform"
+  # One rename puts the whole environment in place; a launcher that loses the race uses the winner's.
+  python3 -I -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$staging/env" "$ENVIRONMENT" 2>/dev/null || true
+  rm -rf "$staging"
+  trap - EXIT
+fi
+
+case "${1-}" in
+  "") set -- dashboard ;;
+  doctor | dashboard | status) ;;
+  *) set -- run "$@" ;;
+esac
+command="$1"
+shift
+if [[ "$command" == doctor ]]; then
+  echo "scripts/worker: AutoformBot from autoform/ at $COMMIT, copied to $AUTOFORM, environment $ENVIRONMENT" >&2
+fi
+exec "$ENVIRONMENT/bin/autoform" work "$command" --checkout "$REPO_ROOT" "$@"

@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -56,7 +56,7 @@ private theorem piece_eq_range (T : Finset ι) :
       Set.range (inclusion R A (le_principal_compl T)) := by
   rw [range_inclusion]
   ext y
-  simp only [piece, Set.mem_setOf_eq, eventually_principal, Set.mem_compl_iff,
+  simp only [piece, Set.mem_ofPred_eq, eventually_principal, Set.mem_compl_iff,
     Finset.mem_coe]
 
 private theorem iUnion_piece :

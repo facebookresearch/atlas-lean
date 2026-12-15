@@ -24,12 +24,9 @@ trees", Discrete Mathematics 13 (1975), 237-249, doi:10.1016/0012-365X(75)90021-
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.RootedDirectedPathGraphCompletionWanted
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutRootedDirectedPathGraphsDefs
 
 @[expose] public section
 
@@ -54,7 +51,7 @@ NP-complete by Adhikary, Bose, Mukherjee and Roy: they prove SIMPLE MAX CUT NP-c
 interval graphs, and every interval graph is a rooted directed path graph (sort the interval
 endpoints into a path, rooted at its first point; each interval is a directed subpath).
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`MaxCutWanted`, whose question counts edges), reused as in
+(`MaxCutDefs`, whose question counts edges), reused as in
 `SimpleMaxCutUndirectedPathGraphsWanted`; the restriction adds to `WellFormed` that
 `Cslib.Complexity.Karp.edgeGraph` is a rooted directed path graph, and `0 < K`.
 
@@ -75,37 +72,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
-`Fin n`) whose graph is a rooted directed path graph, and `0 < K`. -/
-def WellFormed (i : MaxCutInstance) : Prop :=
-  MaxCut.WellFormed i ∧
-    RootedDirectedPathGraphCompletion.IsRootedDirectedPathGraph
-      (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-    0 < i.2.2
+/-- **SIMPLE MAX CUT for rooted directed path graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutRootedDirectedPathGraphs_mem_NP :
+    simpleMaxCutRootedDirectedPathGraphsDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- SIMPLE MAX CUT for rooted directed path graphs as a decision problem over bitstrings. -/
-noncomputable def simpleMaxCutRootedDirectedPathGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaxCutInstance) x with
-  | some i => decide (WellFormed i ∧ MaxCutFeasible i)
-  | none => false
+/-- **SAT reduces to SIMPLE MAX CUT for rooted directed path graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **SIMPLE MAX CUT for rooted directed path graphs is NP-complete.**
-Source: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022);
-Adhikary, Bose, Mukherjee and Roy (2023). -/
-public theorem_wanted simpleMaxCutRootedDirectedPathGraphs_npComplete :
-    simpleMaxCutRootedDirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutRootedDirectedPathGraphsDec
+For the underlying NP-hardness result: Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and
+Silva (2022); Adhikary, Bose, Mukherjee and Roy (2023). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutRootedDirectedPathGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutRootedDirectedPathGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutRootedDirectedPathGraphs
