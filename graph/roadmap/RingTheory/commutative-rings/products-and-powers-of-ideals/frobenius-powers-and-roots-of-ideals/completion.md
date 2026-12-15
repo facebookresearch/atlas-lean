@@ -12,7 +12,7 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 - [Ideal of a ring](../../ideal.md)
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
-- [The adic completion of a Noetherian ring is flat over the ring](../../../local-rings/adic-completion/completion-flat.md), for its description of the completed ring as compatible residues modulo powers of the ideal.
+- [The adic completion of a Noetherian ring is flat over the ring](../../../local-rings/adic-completion/completion-flat.md)
 - [The least ideal defining a Frobenius root](least-root.md)
 - [An $F$-finite ring](f-finite.md)
 
