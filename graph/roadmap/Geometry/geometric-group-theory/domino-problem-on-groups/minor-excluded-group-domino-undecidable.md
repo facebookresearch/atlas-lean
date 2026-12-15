@@ -29,9 +29,7 @@ These two cases are exactly the cases in which $\Gamma$ is not virtually free (T
 - Define a locally finite graph (Esperet–Giocanti–Legrand-Duchesne, Section 2).
 - Define the Cayley graph $\mathrm{Cay}(\Gamma,S)$ of a finitely generated group $\Gamma$ with respect to a finite generating set $S$ (Esperet–Giocanti–Legrand-Duchesne, Section 2).
 - Define a minor of a locally finite graph, including the countable clique $K_\infty$ as a minor (Esperet–Giocanti–Legrand-Duchesne, Section 1).
-- Define a $K_\infty$-minor-free finitely generated group (Esperet–Giocanti–Legrand-Duchesne, Section 1).
 - Define an accessible group (Esperet–Giocanti–Legrand-Duchesne, Section 2).
-- Define a planar finitely generated group (Esperet–Giocanti–Legrand-Duchesne, Section 2).
 - Define a planar discontinuous group (Esperet–Giocanti–Legrand-Duchesne, Section 5.4).
 - Define the fundamental group of a closed orientable surface of genus $g\ge1$ (Esperet–Giocanti–Legrand-Duchesne, Section 5.4).
 - Prove that every finitely generated $K_\infty$-minor-free group is accessible (Esperet–Giocanti–Legrand-Duchesne, Corollary 1.5).
