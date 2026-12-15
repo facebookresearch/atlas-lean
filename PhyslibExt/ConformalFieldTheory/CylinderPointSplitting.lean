@@ -45,6 +45,8 @@ operator coordinate-transformation law.
 - `cylinderCurrent_coeff_two`: the finite part of the cylinder-current two-point kernel.
 - `freeBosonCylinderStress`: the point-split stress-tensor constant.
 - `schwarzian_expMinusOne`: the corresponding unit-scale formal Schwarzian.
+- `freeBosonCylinderStress_eq_schwarzian`: the point-split constant equals the `c = 1`
+  Schwarzian correction at unit scale.
 
 ## iii. Table of contents
 
@@ -238,5 +240,16 @@ theorem schwarzian_expMinusOne : schwarzian expMinusOne =
     (1 : PowerSeries ℂ) - (3 / 2 : ℂ) • 1 = ((1 : ℂ) - 3 / 2) • 1 := by
       rw [sub_smul, one_smul]
     _ = (-(1 / 2) : ℂ) • 1 := by norm_num
+
+/-- At unit scale, the point-split free-boson constant is precisely the Schwarzian correction
+with coefficient `c/12 = 1/12`.
+
+Source: [David Tong, *String Theory: Conformal Field Theory*
+(§4.4, (4.31), p. 84)][tong2009stringcft]. -/
+theorem freeBosonCylinderStress_eq_schwarzian :
+    (1 / 2 : ℂ) * constantCoeff (currentRegularPart 1) =
+      (1 / 12 : ℂ) * constantCoeff (schwarzian expMinusOne) := by
+  rw [freeBosonCylinderStress, schwarzian_expMinusOne]
+  norm_num
 
 end ConformalFieldTheory

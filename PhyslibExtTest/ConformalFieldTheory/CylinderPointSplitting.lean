@@ -42,5 +42,6 @@ example : (1 / 2 : ℂ) * constantCoeff (currentRegularPart (-2 * Complex.I)) = 
 #print axioms ConformalFieldTheory.cylinderCurrent_eq
 #print axioms ConformalFieldTheory.freeBosonCylinderStress
 #print axioms ConformalFieldTheory.schwarzian_expMinusOne
+#print axioms ConformalFieldTheory.freeBosonCylinderStress_eq_schwarzian
 
 end PhyslibExtTest.ConformalFieldTheory.CylinderPointSplitting
