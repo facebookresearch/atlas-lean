@@ -22,12 +22,14 @@ There is no standardness condition on these products. The weight here is exactly
 
 - [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md), for the standard products in the vector-space basis.
 - [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md), for reducing the generating collection by divisibility of its leading monomials.
+- [Dividing the KRS images gives a Gröbner basis](krs-groebner-basis-criterion.md), for Lemma 5.2(a).
+- [The function gamma_t is invariant under KRS](gamma-t-krs-invariant.md), for Theorem 4.11.
 
-Bruns–Conca first compare products of weight at least $k$ with the Knuth–Robinson–Schensted images, using Theorem 4.11, Remark 5.5 and Lemma 5.2. The pruning step in the proof of Theorem 5.8 drops small factors and shortens diagonals to reach weight $k$.
+Bruns–Conca first compare products of weight at least $k$ with the Knuth–Robinson–Schensted images, using Theorem 4.11, Remark 5.5 and Lemma 5.2(a). The pruning step in the proof of Theorem 5.8 drops factors of size $<t$ and shortens diagonals to reach weight exactly $k$.
 
 ## Expansion
 
-Formalize the divisibility reduction to products of weight exactly $k$ in Bruns–Conca, Theorem 5.8 (pp. 37–38).
+Prove [The function gamma_t is invariant under KRS](gamma-t-krs-invariant.md). Formalize Remark 5.5 (decompositions of a KRS image into main diagonals against decompositions of its bottom row into increasing subsequences) and the pruning to weight exactly $k$ with no factor of size $<t$ in the second paragraph of the proof of Theorem 5.8.
 
 ## Related results
 
