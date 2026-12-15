@@ -29,17 +29,12 @@ $$
 
 ## Expansion
 
-Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements.
-
-Define the random walk on a finite multigraph.
-
-Define the adjacency matrix of a finite multigraph.
-
-Define the trace of a square matrix.
-
-Prove that for a real symmetric matrix $A$ with eigenvalues $\lambda_i$, $\operatorname{Tr}(A^{2m})=\sum_i\lambda_i^{2m}$.
-
-Prove Jensen's inequality for the concave function $x\mapsto x^{1/(2m)}$ on $[0,\infty)$.
+- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Define the random walk on a finite multigraph (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Define the adjacency matrix of a finite multigraph (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Define the trace of a square matrix (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Prove that for a real symmetric matrix $A$ with eigenvalues $\lambda_i$, $\operatorname{Tr}(A^{2m})=\sum_i\lambda_i^{2m}$ (used without proof in Alon and Roichman, 1994, Section 2.1).
+- Prove Jensen's inequality for the concave function $x\mapsto x^{1/(2m)}$ on $[0,\infty)$ (used without proof in Alon and Roichman, 1994, Section 2.1).
 
 ## Sources
 

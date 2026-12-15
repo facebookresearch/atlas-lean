@@ -14,6 +14,8 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
 ## Proof depends on
 
+- [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Sum of squares of the Wedderburn block sizes](../../../RepresentationTheory/finite-group-representations/characters-of-representations/wedderburn-sum-sq-eq-card.md)
 - [Alon–Roichman trace-method reduction](alon-roichman-trace-method-reduction.md)
 - [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md)
 - [Alon–Roichman closed-walk probability bound](alon-roichman-closed-walk-probability-bound.md)
@@ -21,8 +23,8 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
 ## Expansion
 
-- Prove that the statement's model, independent uniform generators and the symmetric Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges.
-- Prove the statement for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$.
+- Prove that the statement's model, independent uniform generators and the symmetric Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges (used without proof in Alon and Roichman, 1994, Section 3).
+- Prove the statement for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$ (not covered in Alon and Roichman, 1994, Section 2.1).
 
 ## Sources
 

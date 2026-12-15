@@ -31,7 +31,7 @@ None.
 
 ## Expansion
 
-Define the probability law of the group-assignment step in Section 2.1, including its distinctness convention.
+- Define the probability law of the group-assignment step, including its distinctness convention (used without definition in Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, step c).
 
 ## Sources
 

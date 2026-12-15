@@ -39,11 +39,9 @@ $$
 
 ## Expansion
 
-Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements.
-
-Define the adjacency matrix of a finite multigraph.
-
-Prove the root estimates $\Pr(A)^{1/(2m)}\le 2(2/k)^{\ln\ln(2m)/(2\ln(2m))}$ and $\Pr(B)^{1/(2m)}\le 2^{L/(2m)}(m/k)^{L/(4m)}$, with $A$, $B$ and $L$ from the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md) (Alon–Roichman, Section 2.1, end of the proof of Theorem 1).
+- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Define the adjacency matrix of a finite multigraph (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Prove the root estimates $\Pr(A)^{1/(2m)}\le 2(2/k)^{\ln\ln(2m)/(2\ln(2m))}$ and $\Pr(B)^{1/(2m)}\le 2^{L/(2m)}(m/k)^{L/(4m)}$, with $A$, $B$ and $L$ from the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md) (Alon and Roichman, 1994, Section 2.1, end of the proof of Theorem 1).
 
 ## Sources
 

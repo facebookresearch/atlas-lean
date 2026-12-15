@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-Prove that $\Pr(U\text{ is an identity sequence})\le (2/d)^t$ (Alon–Roichman, Section 2.1, Fact in the proof of Lemma 1, citing [BS] or [Lu], Section 4.5).
+- Prove that $\Pr(U\text{ is an identity sequence})\le (2/d)^t$ (used without proof in Alon and Roichman, 1994, Section 2.1, Fact in the proof of Lemma 1, citing Broder and Shamir, 1987, or Lubotzky's book, Section 4.5).
 
 ## Sources
 
