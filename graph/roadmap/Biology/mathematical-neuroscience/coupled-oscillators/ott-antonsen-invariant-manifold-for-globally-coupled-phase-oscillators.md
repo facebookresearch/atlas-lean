@@ -11,17 +11,8 @@ $$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^
 - [Velocity](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/velocity.md)
 - [Admissible](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/admissible.md)
 - [Poisson Density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density.md)
-- [Rational form of the Ott–Antonsen density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density-eq-div-norm-sq.md)
 - [Ansatz Field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-field.md)
-- [Damping and rotation in the ansatz field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-field-eq-damping-add.md)
-- [The ansatz solves the continuity equation](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/continuity-poisson-density.md)
-- [For continuous r and Im w ≤ 0, the open unit disk is forward invariant](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/exists-unique-ansatz-solution.md)
-- [Density and order-parameter moment](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density-moments.md)
-- [Lorentzian evaluation](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/integral-mul-lorentzian.md)
 - [Order Field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/order-field.md)
-- [The Lorentzian ansatz manifold is invariant and closes on the order parameter](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/exists-order-parameter-invariant.md)
-- [Radial form of the undriven order field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/order-field-undriven-eq-smul.md)
-- [The Kuramoto reduction](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/has-deriv-at-norm-order.md)
 
 ## Proof depends on
 
@@ -37,8 +28,9 @@ $$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^
 
 ## Expansion
 
-1. Prove that the source's lower-half-plane analyticity and decay conditions are preserved in time, including on the boundary of the invariant manifold (Section III).
-2. For each extension in Section IV, including the externally forced model of Eq. (14), define the model's continuity equation, order parameter and coupling term, and prove its reduction.
+1. Prove that the analyticity and decay conditions defining the invariant manifold are preserved by Eq. (6) (Section III).
+2. Prove that for the externally driven model, Eq. (13), with a Lorentzian frequency distribution of unit width centered at $\omega_0$, the order parameter on the invariant manifold satisfies Eq. (14), $\dot r+\tfrac12\{(Kr+\Lambda)^*r^2-(Kr+\Lambda)\}+[1+i(\Omega-\omega_0)]r=0$ (Section IV.b).
+
 ## Sources
 
 - E. Ott and T. M. Antonsen, Low dimensional behavior of large systems of globally coupled oscillators, Chaos 18 (2008), 037113, Eqs. (6), (8), (9), (10), (14). <https://arxiv.org/abs/0806.0004>
