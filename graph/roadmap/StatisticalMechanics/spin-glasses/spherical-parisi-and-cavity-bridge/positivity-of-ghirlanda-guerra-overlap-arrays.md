@@ -10,7 +10,7 @@ $$
 +\frac1n\sum_{\ell=2}^n\mathbb E\bigl[f(R^n)\psi(R_{1,\ell})\bigr].
 $$
 
-**Theorem (Talagrand's positivity principle; Talagrand, 2011, Theorem 12.3.1; Panchenko, 2013, Theorem 2.16).** Almost surely,
+**Theorem (Panchenko, 2013, Theorem 2.16).** Almost surely,
 
 $$
 R_{\ell,\ell'}\ge0\qquad\text{for every }\ell\ne\ell'.
@@ -35,6 +35,5 @@ If $a>0$, this is asymptotic to a positive constant times $n^{a-1}$. On the othe
 
 ## Sources
 
-- M. Talagrand, *Mean Field Models for Spin Glasses, Volume II: Advanced Replica-Symmetry and Low Temperature*, Springer, 2011, §12.3, Theorem 12.3.1, [doi:10.1007/978-3-642-22253-5](https://doi.org/10.1007/978-3-642-22253-5).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.16, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
-- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, proof of Theorem 1, equations (2.6)–(2.8), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).
+- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, proof of Theorem 1, equations (9)–(11), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).

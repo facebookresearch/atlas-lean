@@ -30,4 +30,4 @@ The product-measure bound makes the left-hand side $O_\varepsilon((\log n)/n)$ u
 
 ## Sources
 
-- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, Theorem 1 and proof, equations (2.6)–(2.8), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).
+- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, Theorem 1 and proof, equations (9)–(11), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).

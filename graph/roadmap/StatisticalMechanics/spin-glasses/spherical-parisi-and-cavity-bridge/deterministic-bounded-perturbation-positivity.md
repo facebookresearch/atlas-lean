@@ -31,4 +31,4 @@ $$
 
 ## Sources
 
-- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, Corollary 1 and equations (2.9)–(2.10), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).
+- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, Corollary 1 and equations (12)–(13), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).

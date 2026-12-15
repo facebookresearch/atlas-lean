@@ -36,4 +36,4 @@ Since $z\cdot w\le1$, this implies $Q^{\otimes2}\{z\cdot w>-\varepsilon\}\ge\var
 
 ## Sources
 
-- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, proof of Theorem 1, Step 2, equations (2.7)–(2.8), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).
+- D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, proof of Theorem 1, Step 2, equations (10)–(11), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).
