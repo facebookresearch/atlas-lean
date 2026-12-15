@@ -81,7 +81,7 @@ example {m : ℕ} (f : Fin m → Bool) (A : Pos m → Bool) (i : Fin m)
     2 * Fintype.card (Pos m) ≤
         3 * #{y | (simulate (fun j ↦ (A j, 1)) (pairTree i y)).1 = f i} ∧
       ∀ y, (simulate (fun j ↦ (A j, 1)) (pairTree i y)).2 ≤ 5 :=
-  worst_input_recovery enc pairTree (q := 2) (fun _ _ ↦ by simp [depth, pairTree])
+  worst_input_recovery enc pairTree (q := 2) (fun _ _ ↦ by simp [DecisionTree.depth, pairTree])
     local_spec f (fun j ↦ (A j, 1)) (K := 1) (fun _ ↦ le_rfl) h i
 
 -- Flip just the origin of the zero truth table's length-16 Hadamard word.
