@@ -14,8 +14,8 @@ import Domains.Biology.Dynamics.SlowestFirstPassage.Theorem
 # Tests for the definitions of the slowest first-passage limit theorem
 
 Order statistics of a three-point sample, the logarithmic arrival variable, the reference
-centering for `p = 0`, the lower Lambert branch at its branch point, and the running maximum,
-its increments and the bounded-partial-sum Poisson probability in small cases.
+centering for `p = 0`, the lower Lambert branch off its domain, the increments of a running
+maximum, and the bounded-partial-sum Poisson probability for one count.
 -/
 
 namespace DomainsTest.Biology.Dynamics.SlowestFirstPassage
@@ -75,24 +75,46 @@ example (A : ℝ) (N : ℕ) : referenceCenter A 0 N = log (A * N) := by
 example : lowerLambertW 1 = 0 := by
   simp [lowerLambertW]
 
--- The running maximum of `(1, 3, 2)` at indices `0` and `2`.
+-- The increments of the running maximum `(1, 3, 3)` of `(1, 3, 2)` are `1`, `2` and `0`.
 private def e₃ : Fin 3 → ℝ := ![1, 3, 2]
 
-example : runningMax e₃ 0 = 1 := by
-  refine le_antisymm (Finset.sup'_le _ _ fun b hb => ?_) ?_
-  · have : b = 0 := by simpa using hb
-    subst this
+private lemma ps₀ : partialSups e₃ 0 = 1 := by
+  refine le_antisymm (partialSups_le _ _ _ fun j hj => ?_) ?_
+  · rw [nonpos_iff_eq_zero] at hj
+    subst hj
     norm_num [e₃]
-  · exact le_trans (by norm_num [e₃]) (Finset.le_sup' e₃ (b := 0) (by simp))
+  · exact le_trans (by norm_num [e₃]) (le_partialSups_of_le e₃ (le_refl (0 : Fin 3)))
 
-example : runningMax e₃ 2 = 3 := by
-  refine le_antisymm (Finset.sup'_le _ _ fun b _ => ?_) ?_
-  · fin_cases b <;> norm_num [e₃]
-  · exact le_trans (by norm_num [e₃]) (Finset.le_sup' e₃ (b := 1) (by simp))
+private lemma ps₁ : partialSups e₃ 1 = 3 := by
+  refine le_antisymm (partialSups_le _ _ _ fun j _ => ?_) ?_
+  · fin_cases j <;> norm_num [e₃]
+  · exact le_trans (by norm_num [e₃]) (le_partialSups_of_le e₃ (le_refl (1 : Fin 3)))
+
+private lemma ps₂ : partialSups e₃ 2 = 3 := by
+  refine le_antisymm (partialSups_le _ _ _ fun j _ => ?_) ?_
+  · fin_cases j <;> norm_num [e₃]
+  · exact le_trans (by norm_num [e₃]) (le_partialSups_of_le e₃ (by decide : (1 : Fin 3) ≤ 2))
+
+example : poissonIncrement e₃ 0 = 1 := by
+  simp [poissonIncrement, ps₀]
+
+example : poissonIncrement e₃ 1 = 2 := by
+  have h : (⟨(1 : Fin 3).val - 1, by omega⟩ : Fin 3) = 0 := rfl
+  simp only [poissonIncrement, h]
+  rw [ps₁, ps₀]
+  norm_num
+
+example : poissonIncrement e₃ 2 = 0 := by
+  have h : (⟨(2 : Fin 3).val - 1, by omega⟩ : Fin 3) = 1 := rfl
+  simp only [poissonIncrement, h]
+  rw [ps₂, ps₁]
+  norm_num
 
 -- For one count (`k = 0`) only `n = 0` is allowed: the probability is `exp (-c)`.
 example (c : ℝ) : poissonCountProb 0 (fun _ => c) = exp (-c) := by
-  unfold poissonCountProb poissonIncrement runningMax
-  simp
+  have h : partialSups (fun _ : Fin 1 => c) 0 = c :=
+    le_antisymm (partialSups_le _ _ _ fun _ _ => le_rfl)
+      (le_partialSups_of_le (fun _ : Fin 1 => c) (le_refl (0 : Fin 1)))
+  simp [poissonCountProb, poissonIncrement, h]
 
 end DomainsTest.Biology.Dynamics.SlowestFirstPassage

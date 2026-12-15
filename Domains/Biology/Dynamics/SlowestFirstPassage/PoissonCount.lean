@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Order.PartialSups
 
 /-!
 # Probabilities of bounded Poisson partial sums
@@ -26,20 +27,13 @@ namespace WantedExt.Biology.SlowestFirstPassageWanted
 
 open Finset
 
-/-- **Running maximum.** For a vector `e : Fin (k + 1) → ℝ` and an index `m`, the maximum of the
-entries `e m'` with `m' ≤ m`.
-
-Source: derived here. -/
-noncomputable def runningMax {k : ℕ} (e : Fin (k + 1) → ℝ) (m : Fin (k + 1)) : ℝ :=
-  (univ.filter (· ≤ m)).sup' ⟨0, by simp⟩ e
-
 /-- **Increments of a running maximum.** For a vector `e : Fin (k + 1) → ℝ`, the increment
-`runningMax e m - runningMax e (m - 1)` of its running maximum at `m`, where the running maximum
-before index `0` is `0`.
+`partialSups e m - partialSups e (m - 1)` at `m` of its running maximum `partialSups e` (the maximum
+of the entries `e m'` with `m' ≤ m`), where the running maximum before index `0` is `0`.
 
 Source: derived here. -/
 noncomputable def poissonIncrement {k : ℕ} (e : Fin (k + 1) → ℝ) (m : Fin (k + 1)) : ℝ :=
-  runningMax e m - if h : m.val = 0 then 0 else runningMax e ⟨m.val - 1, by omega⟩
+  partialSups e m - if h : m.val = 0 then 0 else partialSups e ⟨m.val - 1, by omega⟩
 
 open Classical in
 /-- **Probability of bounded Poisson partial sums.** For a vector `e : Fin (k + 1) → ℝ`, the sum

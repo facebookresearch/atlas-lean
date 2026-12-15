@@ -422,8 +422,12 @@ private lemma tendsto_mul_survival_tmin {Ω : Type*} [MeasurableSpace Ω] (P : M
     (hlim : ∀ m, Tendsto (fun N : ℕ => (N : ℝ) * (P {ω | t N m < X ω}).toReal) atTop
       (𝓝 (e m))) (m : Fin (k + 1)) :
     Tendsto (fun N : ℕ => (N : ℝ) * (P {ω | tmin (t N) m < X ω}).toReal) atTop
-      (𝓝 (runningMax e m)) := by
+      (𝓝 (partialSups e m)) := by
   simp_rw [mul_survival_tmin P X _ (Nat.cast_nonneg _)]
+  have hps : partialSups e m = (Finset.univ.filter (· ≤ m)).sup' ⟨0, by simp⟩ e :=
+    le_antisymm (partialSups_le _ _ _ fun j hj => Finset.le_sup' e (by simpa using hj))
+      (Finset.sup'_le _ _ fun j hj => le_partialSups_of_le e (by simpa using hj))
+  rw [hps]
   exact Tendsto.finset_sup'_nhds_apply _ fun m' _ => hlim m'
 
 private lemma cell_zero_preimage {k : ℕ} (v : Fin (k + 1) → ℝ) :

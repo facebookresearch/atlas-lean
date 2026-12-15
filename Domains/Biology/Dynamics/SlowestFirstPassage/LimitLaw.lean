@@ -70,30 +70,14 @@ private lemma ae_arrivalTime_ne {Ω : Type*} [MeasurableSpace Ω] {Q : Measure �
 private lemma neg_log_le_iff {x y : ℝ} (hx : 0 < x) : -log x ≤ y ↔ exp (-y) ≤ x := by
   rw [neg_le, le_log_iff_exp_le hx]
 
-private lemma runningMax_mono {k : ℕ} (e : Fin (k + 1) → ℝ) : Monotone (runningMax e) := by
-  intro m m' h
-  exact Finset.sup'_mono e (fun x hx => by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    exact hx.trans h) _
-
-private lemma le_runningMax {k : ℕ} (e : Fin (k + 1) → ℝ) (m : Fin (k + 1)) :
-    e m ≤ runningMax e m :=
-  Finset.le_sup' e (by simp)
-
-private lemma exists_runningMax_eq {k : ℕ} (e : Fin (k + 1) → ℝ) (m : Fin (k + 1)) :
-    ∃ m' ≤ m, runningMax e m = e m' := by
-  obtain ⟨m', hm', h⟩ := Finset.exists_mem_eq_sup' (s := Finset.univ.filter (· ≤ m))
-    ⟨0, by simp⟩ e
-  exact ⟨m', by simpa using hm', h⟩
-
 private noncomputable def timeGrid {k : ℕ} (e : Fin (k + 1) → ℝ) (j : Fin (k + 2)) : NNReal :=
-  if h : (j : ℕ) = 0 then 0 else (runningMax e ⟨j - 1, by omega⟩).toNNReal
+  if h : (j : ℕ) = 0 then 0 else (partialSups e ⟨j - 1, by omega⟩).toNNReal
 
 private lemma timeGrid_zero {k : ℕ} (e : Fin (k + 1) → ℝ) : timeGrid e 0 = 0 := by
   simp [timeGrid]
 
 private lemma timeGrid_succ {k : ℕ} (e : Fin (k + 1) → ℝ) (m : Fin (k + 1)) :
-    timeGrid e m.succ = (runningMax e m).toNNReal := by
+    timeGrid e m.succ = (partialSups e m).toNNReal := by
   simp [timeGrid]
 
 private lemma timeGrid_mono {k : ℕ} (e : Fin (k + 1) → ℝ) : Monotone (timeGrid e) := by
@@ -104,13 +88,14 @@ private lemma timeGrid_mono {k : ℕ} (e : Fin (k + 1) → ℝ) : Monotone (time
   · exact le_rfl
   · exact zero_le
   · omega
-  · exact Real.toNNReal_le_toNNReal (runningMax_mono e (Fin.le_def.2 (by simp only; omega)))
+  · exact Real.toNNReal_le_toNNReal ((partialSups e).monotone (Fin.le_def.2 (by simp only; omega)))
 
 private lemma coe_timeGrid_sub {k : ℕ} (e : Fin (k + 1) → ℝ) (he : ∀ m, 0 < e m)
     (i : Fin (k + 1)) :
     (((1 : NNReal) * (timeGrid e i.succ - timeGrid e i.castSucc) : NNReal) : ℝ) =
       poissonIncrement e i := by
-  have hc : ∀ m, 0 ≤ runningMax e m := fun m => (he m).le.trans (le_runningMax e m)
+  have hc : ∀ m, 0 ≤ partialSups e m := fun m =>
+    (he m).le.trans (le_partialSups_of_le e (le_refl m))
   rw [one_mul, NNReal.coe_sub (timeGrid_mono e (Fin.castSucc_le_succ i)), timeGrid_succ,
     Real.coe_toNNReal _ (hc i)]
   by_cases h : (i : ℕ) = 0 <;> simp [timeGrid, poissonIncrement, h, Real.coe_toNNReal _ (hc _)]
@@ -224,15 +209,16 @@ theorem logArrival_joint_cdf {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
     (Q {ω | ∀ m : Fin (k + 1), logArrival E m ω ≤ z m}).toReal =
       poissonCountProb k (fun m => exp (-z m)) := by
   set e : Fin (k + 1) → ℝ := fun m => exp (-z m)
-  have hc_pos : ∀ m, 0 < runningMax e m := fun m => (exp_pos _).trans_le (le_runningMax e m)
-  have ht_succ : ∀ m : Fin (k + 1), (timeGrid e m.succ : ℝ) = runningMax e m := fun m => by
+  have hc_pos : ∀ m, 0 < partialSups e m := fun m =>
+    (exp_pos _).trans_le (le_partialSups_of_le e (le_refl m))
+  have ht_succ : ∀ m : Fin (k + 1), (timeGrid e m.succ : ℝ) = partialSups e m := fun m => by
     rw [timeGrid_succ, Real.coe_toNNReal _ (hc_pos m).le]
   have hlaw := hasLaw_count_increments one_pos (hasLaw_exp_one hElaw) hEindep (k + 1)
     (timeGrid e) (timeGrid_mono e)
   have hB : MeasurableSet
       {n : Fin (k + 1) → ℕ | ∀ m, ∑ m' ∈ Finset.univ.filter (· ≤ m), n m' ≤ m} :=
     (Set.to_countable _).measurableSet
-  have hne : ∀ᵐ ω ∂Q, ∀ m : Fin (k + 1), arrivalTime E (m + 1) ω ≠ runningMax e m :=
+  have hne : ∀ᵐ ω ∂Q, ∀ m : Fin (k + 1), arrivalTime E (m + 1) ω ≠ partialSups e m :=
     ae_all_iff.2 fun m => ae_arrivalTime_ne hEindep hElaw m _
   have hkey : Q {ω | ∀ m : Fin (k + 1), logArrival E m ω ≤ z m} =
       Q {ω | ∀ m : Fin (k + 1), ∑ m' ∈ Finset.univ.filter (· ≤ m),
@@ -247,18 +233,18 @@ theorem logArrival_joint_cdf {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
         ∀ m : Fin (k + 1), e m ≤ arrivalTime E (m + 1) ω :=
       forall_congr' fun m => neg_log_le_iff (hSpos m)
     have h2 : (∀ m : Fin (k + 1), e m ≤ arrivalTime E (m + 1) ω) ↔
-        ∀ m : Fin (k + 1), runningMax e m ≤ arrivalTime E (m + 1) ω := by
+        ∀ m : Fin (k + 1), partialSups e m ≤ arrivalTime E (m + 1) ω := by
       constructor
       · intro h m
-        obtain ⟨m', hm', hm'eq⟩ := exists_runningMax_eq e m
+        obtain ⟨m', hm', hm'eq⟩ := exists_partialSups_eq e m
         rw [hm'eq]
         exact (h m').trans (hSmono (by have := Fin.le_def.1 hm'; omega))
       · intro h m
-        exact (le_runningMax e m).trans (h m)
-    have h3 : (∀ m : Fin (k + 1), runningMax e m ≤ arrivalTime E (m + 1) ω) ↔
-        ∀ m : Fin (k + 1), runningMax e m < arrivalTime E (m + 1) ω :=
+        exact (le_partialSups_of_le e (le_refl m)).trans (h m)
+    have h3 : (∀ m : Fin (k + 1), partialSups e m ≤ arrivalTime E (m + 1) ω) ↔
+        ∀ m : Fin (k + 1), partialSups e m < arrivalTime E (m + 1) ω :=
       ⟨fun h m => lt_of_le_of_ne (h m) (hneω m).symm, fun h m => (h m).le⟩
-    have h4 : ∀ m : Fin (k + 1), runningMax e m < arrivalTime E (m + 1) ω ↔
+    have h4 : ∀ m : Fin (k + 1), partialSups e m < arrivalTime E (m + 1) ω ↔
         count E (timeGrid e m.succ) ω ≤ m := by
       intro m
       rw [← ht_succ, ← not_le, ← succ_le_count_iff hpos hmono, not_le, Nat.lt_succ_iff]
