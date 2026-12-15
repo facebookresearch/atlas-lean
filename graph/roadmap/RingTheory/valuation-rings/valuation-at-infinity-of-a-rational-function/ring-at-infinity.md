@@ -21,6 +21,7 @@ On the right one localizes the polynomial ring in $Y$ at its prime ideal $(Y)$. 
 
 ## Proof depends on
 
+- [The value at infinity of a nonzero polynomial](polynomial-values.md)
 - [The degree valuation at infinity](degree-valuation.md)
 - [Nonzero constants have value one at infinity](constant-functions.md)
 - [The value at infinity of an integer power of the variable](integer-powers.md)
