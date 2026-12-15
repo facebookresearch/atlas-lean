@@ -11,7 +11,10 @@ Let $n\ge1$. On complex $L^2(\mathbb R^n)$, give the negative Laplacian $H_0=-\s
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
 - [Self-adjointness of a real maximal multiplication operator](self-adjointness-of-a-real-maximal-multiplication-operator.md)
-- [Unitary Equiv](../../../not-yet-classified/unitary/unitary-equiv.md)
+
+## Expansion
+
+- Prove that an operator unitarily equivalent to a self-adjoint operator is self-adjoint (Teschl, §2.2, conclusion of the example, p. 69).
 
 ## Sources
 
