@@ -11,6 +11,7 @@ public import Domains.Biology.PopulationGenetics.Linkage
 public import Domains.Biology.PopulationGenetics.Selection
 public import MathlibExt.Probability.Distributions.Multinomial
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+import MathlibExt.Probability.MarkovChainPathMeasure
 
 /-!
 # Two-locus haploid Wright–Fisher chain with multiplicative selection
@@ -39,16 +40,18 @@ propagule frequencies of $h_n$.
 
 ## Implementation notes
 
-The measure is the Ionescu–Tulcea trajectory law (`ProbabilityTheory.Kernel.traj`) started at
-$c_0$, whose kernel at each step reads the latest census $c$ and draws the next one from
-MathlibExt's multinomial law `ProbabilityTheory.multinomial` of $2N$ throws with the cell
-probabilities `propagules N sj sk r c`, read as a census. Splitting the trajectory up to time
-$n + 1$ at time $n$ (`ProbabilityTheory.Kernel.partialTraj_succ_eq_comp`) gives the one-step
-identity. For the recursions, recombination keeps the allele frequencies and multiplies the
-linkage disequilibrium by $1 - r$ (`alleleFreqFst_recombine`, `alleleFreqSnd_recombine` and
-`linkageDiseq_recombine`), and the fitnesses $w$ of `haploidFitness` satisfy
-$w_{PP} w_{QQ} = w_{PQ} w_{QP} = (1 - s_j^2 / 4) (1 - s_k^2 / 4)$. The value of
-`twoLocusHaploidWrightFisherChain` is not exposed: its conditions specify it.
+The measure is MathlibExt's canonical Markov chain measure
+(`MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure`) with initial law the point
+mass at $c_0$, for the kernel that reads a census $c$ and draws the next one from MathlibExt's
+multinomial law `ProbabilityTheory.multinomial` of $2N$ throws with the cell probabilities
+`propagules N sj sk r c`, read as a census. Its initial law gives the first census
+(`markovChainMeasure_initial_distribution`), and the joint law of the history up to time $n$ and
+the census at time $n + 1$ (`ProbabilityTheory.Kernel.partialTraj_compProd_eq_map_traj`) gives
+the one-step identity. For the recursions, recombination keeps the allele frequencies and
+multiplies the linkage disequilibrium by $1 - r$ (`alleleFreqFst_recombine`,
+`alleleFreqSnd_recombine` and `linkageDiseq_recombine`), and the fitnesses $w$ of
+`haploidFitness` satisfy $w_{PP} w_{QQ} = w_{PQ} w_{QP} = (1 - s_j^2 / 4) (1 - s_k^2 / 4)$. The
+value of `twoLocusHaploidWrightFisherChain` is not exposed: its conditions specify it.
 -/
 
 @[expose] public section
@@ -187,9 +190,6 @@ private lemma sum_propagules {N : ℕ} {sj sk : ℝ} (hN : 0 < N) (hsj : -2 < sj
 
 /-! ### The chain -/
 
-private instance (N : ℕ) : DiscreteMeasurableSpace (Census N) :=
-  ⟨fun s => s.to_countable.measurableSet⟩
-
 -- A count vector read as a census, or the census of `2 * N` chromosomes `PP` when its total is
 -- not `2 * N`.
 private def toCensus (N : ℕ) (y : Bool × Bool → ℕ) : Census N :=
@@ -235,140 +235,52 @@ private instance : IsMarkovKernel (stepKernel q) :=
     change IsProbabilityMeasure (q c).toMeasure
     infer_instance⟩
 
--- The kernel of step `n`, which reads the latest census of a history.
-private noncomputable def historyKernel (n : ℕ) : Kernel (Π _ : Iic n, Census N) (Census N) :=
-  (stepKernel q).comap (fun x => x ⟨n, mem_Iic.2 le_rfl⟩) (measurable_pi_apply _)
+open MathlibExt.Probability.MarkovChainConstruction in
+-- The chain started at `c₀`: MathlibExt's canonical Markov chain measure of `stepKernel q`
+-- with initial law the point mass at `c₀`.
+private noncomputable abbrev chain (c₀ : Census N) : Measure (ℕ → Census N) :=
+  markovChainMeasure (stepKernel q) (Measure.dirac c₀)
 
-private instance (n : ℕ) : IsMarkovKernel (historyKernel q n) := by
-  unfold historyKernel
-  infer_instance
-
--- The chain started at `c₀`: the Ionescu–Tulcea trajectory law of the history kernels.
-private noncomputable def chain (c₀ : Census N) : Measure (ℕ → Census N) :=
-  Kernel.traj (X := fun _ => Census N) (historyKernel q) 0 (fun _ => c₀)
-
-private instance (c₀ : Census N) : IsProbabilityMeasure (chain q c₀) := by
-  unfold chain
-  infer_instance
-
--- One step of a trajectory: the mass that `partialTraj` from `m` to `m + 1` puts on the
--- restriction of a path `y`. Adapted from the private `partialTraj_succ_self_singleton` of
--- `Domains.Biology.Epidemiology.RenewalEliminationProbability`, which states it for
--- `ℕ`-valued paths.
-private lemma partialTraj_succ_self_singleton (y : ℕ → Census N) (m : ℕ)
-    (z : Π _ : Iic m, Census N) :
-    Kernel.partialTraj (X := fun _ => Census N) (historyKernel q) m (m + 1) z
-        {fun i : Iic (m + 1) => y i} =
-      ({fun i : Iic m => y i} : Set (Π _ : Iic m, Census N)).indicator
-        (fun _ => historyKernel q m (fun i => y i) {y (m + 1)}) z := by
-  rw [Kernel.partialTraj_succ_self, Kernel.map_apply' _ (by fun_prop) _ (measurableSet_singleton _),
-    Kernel.id_prod_apply' _ _ MeasurableSet.of_discrete,
-    Kernel.map_apply' _ (by fun_prop) _ MeasurableSet.of_discrete]
-  by_cases hz : z = fun i : Iic m => y i
-  · subst hz
-    rw [Set.indicator_of_mem (Set.mem_singleton _)]
-    congr 1
-    ext v
-    simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      simpa [IicProdIoc, MeasurableEquiv.piSingleton] using congrFun h ⟨m + 1, mem_Iic.2 le_rfl⟩
-    · rintro rfl
-      funext i
-      by_cases hi : (i : ℕ) ≤ m
-      · simp [IicProdIoc, hi]
-      · have : (i : ℕ) = m + 1 := by have := mem_Iic.1 i.2; omega
-        simp only [IicProdIoc, hi, dite_false]
-        obtain ⟨i, hi'⟩ := i
-        simp only at this
-        subst this
-        rfl
-  · rw [Set.indicator_of_notMem (by simpa using hz)]
-    convert measure_empty (μ := historyKernel q m z)
-    ext v
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false]
-    intro h
-    apply hz
-    funext i
-    simpa [IicProdIoc, mem_Iic.1 i.2] using
-      congrFun h ⟨i, mem_Iic.2 ((mem_Iic.1 i.2).trans m.le_succ)⟩
-
+open MathlibExt.Probability.MarkovChainConstruction in
 -- The chain starts at `c₀`.
 private lemma chain_eval_zero (c₀ : Census N) : chain q c₀ {ω | ω 0 = c₀} = 1 := by
-  have hset : {ω : ℕ → Census N | ω 0 = c₀} =
-      frestrictLe (π := fun _ : ℕ => Census N) 0 ⁻¹' {fun _ : Iic 0 => c₀} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
-    constructor
-    · intro hω
-      funext i
-      have hi : (i : ℕ) = 0 := Nat.le_zero.1 (mem_Iic.1 i.2)
-      simp only [frestrictLe_apply, hi, hω]
-    · intro hω
-      exact congrFun hω ⟨0, mem_Iic.2 le_rfl⟩
-  rw [hset, chain, ← Measure.map_apply (measurable_frestrictLe _) (measurableSet_singleton _),
-    Kernel.traj_map_frestrictLe_apply, Kernel.partialTraj_self, Kernel.id_apply,
-    Measure.dirac_apply_of_mem (Set.mem_singleton _)]
+  rw [← Measure.dirac_apply_of_mem (Set.mem_singleton c₀) (s := {c₀}),
+    ← markovChainMeasure_initial_distribution (stepKernel q) (Measure.dirac c₀),
+    Measure.map_apply (measurable_pi_apply 0) (measurableSet_singleton _)]
+  rfl
 
+open MathlibExt.Probability.MarkovChainConstruction in
 -- One step of the chain: a history of length `n + 1` followed by the census `c'` has the
 -- probability of the history times the transition mass from its last census to `c'`.
 private lemma chain_history_succ (c₀ : Census N) (n : ℕ) (h : Fin (n + 1) → Census N)
     (c' : Census N) :
     chain q c₀ {ω | (∀ i : Fin (n + 1), ω i.val = h i) ∧ ω (n + 1) = c'} =
       chain q c₀ {ω | ∀ i : Fin (n + 1), ω i.val = h i} * q (h (Fin.last n)) c' := by
-  classical
-  let y : ℕ → Census N := fun i => if hi : i < n + 1 then h ⟨i, hi⟩ else c'
+  let y : Π _ : Iic n, Census N := fun i => h ⟨i, Nat.lt_succ_of_le (mem_Iic.1 i.2)⟩
   have hA : {ω : ℕ → Census N | ∀ i : Fin (n + 1), ω i.val = h i} =
-      frestrictLe (π := fun _ : ℕ => Census N) n ⁻¹' {fun i : Iic n => y i} := by
+      frestrictLe (π := fun _ : ℕ => Census N) n ⁻¹' {y} := by
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
-    constructor
-    · intro hω
-      funext i
-      have hi : (i : ℕ) < n + 1 := Nat.lt_succ_of_le (mem_Iic.1 i.2)
-      simp only [frestrictLe_apply, y, dite_eq_left hi]
-      exact hω ⟨i, hi⟩
-    · intro hω i
-      have := congrFun hω ⟨i, mem_Iic.2 (Nat.le_of_lt_succ i.2)⟩
-      simp only [frestrictLe_apply, y, dite_eq_left i.2] at this
-      exact this
+    exact ⟨fun hω => funext fun i => hω ⟨i, Nat.lt_succ_of_le (mem_Iic.1 i.2)⟩,
+      fun hω i => congrFun hω ⟨i, mem_Iic.2 (Nat.le_of_lt_succ i.2)⟩⟩
   have hB : {ω : ℕ → Census N | (∀ i : Fin (n + 1), ω i.val = h i) ∧ ω (n + 1) = c'} =
-      frestrictLe (π := fun _ : ℕ => Census N) (n + 1) ⁻¹' {fun i : Iic (n + 1) => y i} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hω, hc⟩
-      funext i
-      by_cases hi : (i : ℕ) < n + 1
-      · simp only [frestrictLe_apply, y, dite_eq_left hi]
-        exact hω ⟨i, hi⟩
-      · have hin : (i : ℕ) = n + 1 := by have := mem_Iic.1 i.2; omega
-        simp only [frestrictLe_apply, y, dite_eq_right hi]
-        rw [hin]
-        exact hc
-    · intro hω
-      refine ⟨fun i => ?_, ?_⟩
-      · have := congrFun hω ⟨i, mem_Iic.2 (Nat.le_succ_of_le (Nat.le_of_lt_succ i.2))⟩
-        simp only [frestrictLe_apply, y, dite_eq_left i.2] at this
-        exact this
-      · have := congrFun hω ⟨n + 1, mem_Iic.2 le_rfl⟩
-        simp only [frestrictLe_apply, y, dite_eq_right (lt_irrefl _)] at this
-        exact this
-  rw [hA, hB, chain,
-    ← Measure.map_apply (measurable_frestrictLe _) (measurableSet_singleton _),
-    ← Measure.map_apply (measurable_frestrictLe _) (measurableSet_singleton _),
-    Kernel.traj_map_frestrictLe_apply, Kernel.traj_map_frestrictLe_apply,
-    Kernel.partialTraj_succ_eq_comp (Nat.zero_le n),
-    Kernel.comp_apply' _ _ _ (measurableSet_singleton _)]
-  simp_rw [partialTraj_succ_self_singleton q y n]
-  rw [lintegral_indicator_const (measurableSet_singleton _), mul_comm]
-  congr 1
-  have hyn : y n = h (Fin.last n) := by
-    simp only [y, dite_eq_left (Nat.lt_succ_self n)]
+      (fun ω => (frestrictLe (π := fun _ : ℕ => Census N) n ω, ω (n + 1))) ⁻¹' ({y} ×ˢ {c'}) := by
+    rw [Set.mk_preimage_prod, ← hA]
     rfl
-  have hyn1 : y (n + 1) = c' := by simp only [y, dite_eq_right (lt_irrefl _)]
-  change (q (y n)).toMeasure {y (n + 1)} = _
-  rw [hyn, hyn1, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+  have hP : chain q c₀ =
+      Kernel.traj (X := fun _ => Census N) (markovLiftKernel (stepKernel q)) 0 (fun _ => c₀) :=
+    MathlibExt.Probability.MarkovChainPath.MarkovChainPathMeasure_dirac_eq_traj (stepKernel q)
+      (n := 0) (fun _ => c₀)
+  rw [hB, hA, hP, ← Measure.map_apply (by fun_prop)
+      ((measurableSet_singleton _).prod (measurableSet_singleton _)),
+    ← Kernel.partialTraj_compProd_eq_map_traj (Nat.zero_le n),
+    Measure.compProd_apply_prod (measurableSet_singleton _) (measurableSet_singleton _),
+    lintegral_singleton, ← Measure.map_apply (measurable_frestrictLe _) (measurableSet_singleton _),
+    Kernel.traj_map_frestrictLe_apply, mul_comm]
+  congr 1
+  change (q (h ⟨n, Nat.lt_succ_self n⟩)).toMeasure {c'} = _
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+  rfl
 
 end Chain
 
