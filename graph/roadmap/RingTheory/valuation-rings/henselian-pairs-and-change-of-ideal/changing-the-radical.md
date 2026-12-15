@@ -24,8 +24,7 @@ The proof needs preservation of the common vanishing set on extending the ideals
 
 ## Related results
 
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
-- [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Sources
 

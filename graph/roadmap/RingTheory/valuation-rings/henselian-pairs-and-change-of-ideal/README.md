@@ -5,7 +5,6 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 ## Lifting and the idempotent test
 
 - [A ring Henselian at an ideal](henselian-at-an-ideal.md)
-- [An adically complete ring is Henselian at its ideal of completion](adic-completeness-gives-a-henselian-pair.md)
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
 
 ## Changing the ideal or the ring
@@ -18,9 +17,10 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 
 ## Related results
 
-- [Henselian local ring](https://github.com/facebookresearch/atlas-lean/blob/7d261e516b10536593081f929b9b5e7c861cba2c/graph/roadmap/RingTheory/valuation-rings/henselian-local-ring-criteria/henselian-local-ring.md)
-- [Simple roots and coprime factorizations as tests for Henselianity](https://github.com/facebookresearch/atlas-lean/blob/7d261e516b10536593081f929b9b5e7c861cba2c/graph/roadmap/RingTheory/valuation-rings/henselian-local-ring-criteria/polynomial-lifting-criteria.md)
+- [Henselian local ring](../henselian-local-ring-criteria/henselian-local-ring.md)
+- [Simple roots and coprime factorizations as tests for Henselianity](../henselian-local-ring-criteria/polynomial-lifting-criteria.md)
 - [Hensel lifting of monic coprime factorizations](../henselian-rings-and-hensel-s-lemma/exists-monic-coprime-factorization-of-is.md)
+- [An adically complete ring is Henselian at its ideal of completion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Henselian.lean#L153 "IsAdicComplete.henselianRing")
 - [Adically complete modules](../../local-rings/adic-completion/adically-complete-module.md)
 - [Idempotents of the closed fibre lift uniquely](../henselian-rings-and-hensel-s-lemma/exists-unique-is-idempotent-elem-mk-eq-o.md)
 
