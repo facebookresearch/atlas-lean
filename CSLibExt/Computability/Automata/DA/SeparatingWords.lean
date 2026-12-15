@@ -67,6 +67,7 @@ private theorem exists_dfa_fin_accepts_not_accepts {α : Type u} {w x : List α}
   · exact Set.mem_singleton w
   · exact fun hx => hne (Set.mem_singleton_iff.mp hx).symm
 
+-- `sep` does not use its `Fintype` and `Nonempty` instances, which the wanted statement keeps.
 open Classical in
 /-- For distinct words over a finite nonempty alphabet, `sep(w, x)` is the least
 number of states of a DFA accepting `w` and rejecting `x`. The returned number
@@ -74,13 +75,12 @@ is attained by an automaton on `Fin n` and is no greater than the state count
 of any such finite-state automaton. A DFA's initial state witnesses nonemptiness
 of its state type; its transition function is total, and acceptance means that
 the final state after reading the word belongs to its accepting-state set.
-The construction uses neither the finiteness nor the nonemptiness of the alphabet;
-the statement keeps both assumptions from the page.
 
 Source: E. D. Demaine, S. Eisenstat, J. Shallit and D. A. Wilson,
 "Remarks on separating words", DCFS 2011, LNCS 6808, pp. 147–157,
 Section 1, doi:10.1007/978-3-642-22600-7_12, arXiv:1103.4513v1. -/
-public noncomputable def sep {α : Type u} [_hfin : Fintype α] [_hnonempty : Nonempty α]
+@[nolint unusedArguments]
+public noncomputable def sep {α : Type u} [Fintype α] [Nonempty α]
     (w x : List α) (hne : w ≠ x) :
     {n : ℕ //
       (∃ M : DFA α (Fin n), w ∈ M.accepts ∧ x ∉ M.accepts) ∧
