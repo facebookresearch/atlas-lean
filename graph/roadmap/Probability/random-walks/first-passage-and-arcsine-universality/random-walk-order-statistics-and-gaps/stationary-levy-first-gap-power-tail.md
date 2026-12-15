@@ -17,7 +17,13 @@ $$
 \mathbb P(D>\delta)\sim\frac{a^\mu}{\Gamma(1-\mu/2)^2}\,\delta^{-\mu}.
 $$
 
-The density of $D$, written $p_{\rm gap}$, has the tail
+Let
+
+$$
+p_{\rm gap}(\delta)=2\left(\int_{[0,\infty)}f(\delta+y)\,dU(y)\right)\left(\int_0^\infty f(\delta+y)U(y)\,dy\right),\qquad\delta\ge0,
+$$
+
+where the first integral is the Lebesgue–Stieltjes integral, which includes the unit atom of $dU$ at zero. This $p_{\rm gap}$ is a density of $D$, and it has the tail
 
 $$
 p_{\rm gap}(\delta)\sim\frac{\mu a^\mu}{\Gamma(1-\mu/2)^2}\,\delta^{-1-\mu}.
@@ -36,6 +42,7 @@ State the uniform integrable bounds for rescaling the renewal integrals and iden
 - [Characteristic function of a measure](../../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

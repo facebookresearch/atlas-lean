@@ -24,6 +24,7 @@ State the limiting finite-dimensional gap result via the two independent Feller 
 - [Pollaczek–Spitzer transform of the ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
 - [Total variation distance between finite measures](../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
@@ -32,5 +33,5 @@ State the limiting finite-dimensional gap result via the two independent Feller 
 
 ## Sources
 
-- J. Pitman and W. Tang, *Extreme order statistics of random walks*, Ann. Inst. H. Poincaré Probab. Statist. 59 (2023), 97–116, [arXiv:2007.13991v2](https://arxiv.org/abs/2007.13991v2), Theorem 1.1(i) and Corollary 1.4, Eq. (1.13), pp. 3–4 of the authors' version, for total-variation convergence and the strict ascending/weak descending product. Theorem 1.3 gives the independent Feller chains. Under the continuous symmetric assumption the two ladder-height laws coincide.
+- J. Pitman and W. Tang, *Extreme order statistics of random walks*, Ann. Inst. H. Poincaré Probab. Statist. 59 (2023), 97–116, [arXiv:2007.13991v2](https://arxiv.org/abs/2007.13991v2), Theorem 1.1(i), p. 2, and Corollary 1.4, Eq. (1.13), p. 4, of the authors' version, for total-variation convergence and the strict ascending/weak descending product. Theorem 1.3 gives the independent Feller chains. Under the continuous symmetric assumption the two ladder-height laws coincide.
 - C. Godrèche and J.-M. Luck, *New insights into the distribution of the topmost gap in random walks and Lévy flights*, J. Stat. Mech. (2025), 073207, [arXiv:2502.18391v2](https://arxiv.org/abs/2502.18391v2), §2, Eqs. (3)–(4), (11)–(12), and (18), pp. 3–5 of the authors' version, for the symmetric minimum representation and the exact renewal integral.
