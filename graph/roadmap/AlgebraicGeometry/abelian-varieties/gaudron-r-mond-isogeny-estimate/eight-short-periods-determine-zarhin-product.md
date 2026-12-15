@@ -5,15 +5,13 @@ over a number field $k$, all of whose endomorphisms are defined over $k$. Let $Z
 \widehat A)^4$, with $\widehat A$ the [dual abelian variety](../dual-abelian-variety.md), which has
 a principal polarization over $k$ by [Zarhin's trick](../zarhin-trick.md). Fix a complex embedding
 $\sigma_0 \colon k \hookrightarrow \mathbb{C}$. For every free family $(\omega_1, \dots,
-\omega_{16g})$ of $\Omega_{Z(A)_{\sigma_0}}$, there is a subset $S \subset \lbrace \omega_1, \dots,
-\omega_{16g}\rbrace $ of cardinality $8$ such that the only abelian subvariety of
+\omega_{16g})$ of $\Omega_{Z(A)_{\sigma_0}}$, there is a subset $S \subset \{\omega_1, \dots,
+\omega_{16g}\}$ of cardinality $8$ such that the only abelian subvariety of
 $Z(A)_{\sigma_0}$ whose tangent space contains $S$ is $Z(A)_{\sigma_0}$ itself.
 
 ## Expansion
 
-- $k$-simplicity with all endomorphisms defined over $k$ implies $A_{\sigma_0}$ is simple over
-  $\mathbb{C}$, so abelian subvarieties of $A_{\sigma_0}^8$ have dimensions in $\lbrace 0, g, \dots,
-  8g\rbrace $.
+- Prove that $k$-simplicity of $A$ with all endomorphisms defined over $k$ implies $A_{\sigma_0}$ is simple over $\mathbb{C}$ and that every abelian subvariety of $A_{\sigma_0}^8$ has dimension in $\{0, g, \dots, 8g\}$.
 
 ## Depends on
 
@@ -26,7 +24,7 @@ $Z(A)_{\sigma_0}$ whose tangent space contains $S$ is $Z(A)_{\sigma_0}$ itself.
 - [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decomposition of
   abelian subvarieties of $Z(A)_{\sigma_0}$
 - The dimension-divisibility property of abelian subvarieties of $A_{\sigma_0}^8$: each has dimension
-  in $\lbrace 0, g, \dots, 8g\rbrace $
+  in $\{0, g, \dots, 8g\}$
 
 ## Sources
 

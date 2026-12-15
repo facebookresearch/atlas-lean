@@ -7,16 +7,12 @@ $\operatorname{Ker} \phi_{\mathcal{L}}$, and let $\lambda(\Omega_A) = \lambda_1(
 \le \lambda_{2g}(\Omega_A) = \Lambda(\Omega_A)$ be the first and last successive minima of
 $\Omega_A$. Then
 
-$$1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\thinspace e(\mathcal{L}) \le 2g\thinspace h^0(A, \mathcal{L}),$$
-
-since $e(\mathcal{L})$ divides $h^0(A, \mathcal{L})$.
+$$1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\,e(\mathcal{L}) \le 2g\,h^0(A, \mathcal{L}).$$
 
 ## Expansion
 
-- Banaszczyk's transference theorem [Ba, Theorem 2.1]: $1 \le \lambda(\Omega_A^\ast)
-  \Lambda(\Omega_A) \le 2g$ for the polar lattice $\Omega_A^\ast$ of $\Omega_A$.
-- The identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$
-  ([BL, p. 37]).
+- Prove Banaszczyk's transference bound $1 \le \lambda(\Omega_A^\ast) \Lambda(\Omega_A) \le 2g$ for the polar lattice $\Omega_A^\ast$ of $\Omega_A$ ([Ba, Theorem 2.1]).
+- Establish the identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$ ([BL, p. 37]).
 
 ## Depends on
 
