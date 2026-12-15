@@ -18,7 +18,7 @@ This is the statement that there exist one almost-everywhere nonnegative, essent
 
 There is a common $T>0$ on which both are strongly $L^1$ continuous on the closed interval $[0,T]$ and both **unrenormalized** collision gains and losses are spacetime integrable. At some $t\in[0,T]$ the two phase densities are not equal almost everywhere. This does not assert local momentum or local energy conservation. In the entropy inequality each real relative entropy is converted to an extended nonnegative real by taking its maximum with zero; the integrated dissipation is then added on the solution side. In the dissipation, the kernel multiplies the extended production with the convention $0\cdot(+\infty)=0$.
 
-Silvestre (2022, lecture notes) writes that renormalized solutions give a very weak notion of global solution in the cutoff case, and that "The uniqueness of solutions within this class is currently unknown". Nonuniqueness for hard spheres on the torus has been claimed in an OpenAI preprint, "Nonuniqueness for the periodic hard-sphere Boltzmann equation" (23 September 2026).
+Silvestre (2022, lecture notes) writes that renormalized solutions give a very weak notion of global solution in the cutoff case. Nonuniqueness for hard spheres on the torus has been claimed in an OpenAI preprint, "Nonuniqueness for the periodic hard-sphere Boltzmann equation" (23 September 2026).
 
 ## Expansion
 

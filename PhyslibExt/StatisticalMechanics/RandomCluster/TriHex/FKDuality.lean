@@ -195,6 +195,13 @@ private lemma triangular_surface_one_scaled {p0 p1 p2 : ℝ}
   field_simp
   ring
 
+/-- For `p₀, p₁, p₂ ≠ 1`, the product `(1 - p₀)(1 - p₁)(1 - p₂)` is nonzero. -/
+private lemma one_sub_triple_mul_ne_zero {p0 p1 p2 : ℝ}
+    (hp0 : p0 ≠ 1) (hp1 : p1 ≠ 1) (hp2 : p2 ≠ 1) :
+    (1 - p0) * (1 - p1) * (1 - p2) ≠ 0 :=
+  mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr hp0.symm) (sub_ne_zero.mpr hp1.symm))
+    (sub_ne_zero.mpr hp2.symm)
+
 /-- For `p₀, p₁, p₂ ≠ 1`, at `q = 1` the triangular FK critical surface in the edge odds of the `pᵢ`
 is the bond-percolation star–triangle surface `κ_△(p₀, p₁, p₂) = 0` (Wierman 1981;
 Grimmett, *Percolation*, §11.9). -/
@@ -202,18 +209,8 @@ lemma triangularFKCriticalSurface_one_iff_isCriticalTri
     {p0 p1 p2 : ℝ} (hp0 : p0 ≠ 1) (hp1 : p1 ≠ 1) (hp2 : p2 ≠ 1) :
     triangularFKCriticalSurface 1 (fkEdgeOdds p0) (fkEdgeOdds p1) (fkEdgeOdds p2) = 0 ↔
       Universality.IsCriticalTri p0 p1 p2 := by
-  rw [Universality.IsCriticalTri]
-  have hscale := triangular_surface_one_scaled hp0 hp1 hp2
-  constructor
-  · intro h
-    rw [h, mul_zero] at hscale
-    exact hscale.symm
-  · intro h
-    rw [h] at hscale
-    have hfactor : (1 - p0) * (1 - p1) * (1 - p2) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr hp0.symm) (sub_ne_zero.mpr hp1.symm))
-        (sub_ne_zero.mpr hp2.symm)
-    exact (mul_eq_zero.mp hscale).resolve_left hfactor
+  rw [Universality.IsCriticalTri, ← triangular_surface_one_scaled hp0 hp1 hp2,
+    mul_eq_zero_iff_left (one_sub_triple_mul_ne_zero hp0 hp1 hp2)]
 
 private lemma hexagonal_surface_one_scaled {p0 p1 p2 : ℝ}
     (hp0 : p0 ≠ 1) (hp1 : p1 ≠ 1) (hp2 : p2 ≠ 1) :
@@ -232,17 +229,7 @@ lemma hexagonalFKCriticalSurface_one_iff_isCriticalHex
     {p0 p1 p2 : ℝ} (hp0 : p0 ≠ 1) (hp1 : p1 ≠ 1) (hp2 : p2 ≠ 1) :
     hexagonalFKCriticalSurface 1 (fkEdgeOdds p0) (fkEdgeOdds p1) (fkEdgeOdds p2) = 0 ↔
       Universality.IsCriticalHex p0 p1 p2 := by
-  rw [Universality.IsCriticalHex]
-  have hscale := hexagonal_surface_one_scaled hp0 hp1 hp2
-  constructor
-  · intro h
-    rw [h, mul_zero] at hscale
-    exact hscale.symm
-  · intro h
-    rw [h] at hscale
-    have hfactor : (1 - p0) * (1 - p1) * (1 - p2) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr hp0.symm) (sub_ne_zero.mpr hp1.symm))
-        (sub_ne_zero.mpr hp2.symm)
-    exact (mul_eq_zero.mp hscale).resolve_left hfactor
+  rw [Universality.IsCriticalHex, ← hexagonal_surface_one_scaled hp0 hp1 hp2,
+    mul_eq_zero_iff_left (one_sub_triple_mul_ne_zero hp0 hp1 hp2)]
 
 end StatMech.FK.TriHex
