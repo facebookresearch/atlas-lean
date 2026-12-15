@@ -90,12 +90,14 @@ variable {P : Type*} [AddCommGroup P] [Finite P] {K : Type*} [Field K]
   (hadd₁ : ∀ x x' y, e (x + x') y = e x y * e x' y)
   (hadd₂ : ∀ x y y', e x (y + y') = e x y * e x y')
 
+omit [Finite P] in
 include hadd₁ in
 private theorem e_zero_left (y : P) : e 0 y = 1 := by
   have h := hadd₁ 0 0 y
   rw [add_zero] at h
   exact (mul_eq_left.mp h.symm)
 
+omit [Finite P] in
 include hadd₂ in
 private theorem e_zero_right (x : P) : e x 0 = 1 := by
   have h := hadd₂ x 0 0
