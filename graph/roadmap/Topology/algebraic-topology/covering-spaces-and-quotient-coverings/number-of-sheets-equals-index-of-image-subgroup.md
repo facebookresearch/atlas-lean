@@ -10,6 +10,7 @@ Let $p\colon (\widetilde X, \tilde x_0) \to (X, x_0)$ be a covering space with $
 
 ## Expansion
 
+- Define path-connected spaces.
 - Define covering spaces and the number of sheets of a covering space (Hatcher, §1.3).
 - Prove that $p_*$ is injective and that its image consists of the classes of loops at $x_0$ whose lifts at $\tilde x_0$ are loops (Hatcher, Proposition 1.31).
 
