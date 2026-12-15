@@ -9,20 +9,22 @@ with multiplication by $p$ gives the analogous witness in degree zero.
 - [Chromatic type](chromatic-type.md)
 - [Periodic self-map at a chromatic height](vn-self-map.md)
 - [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
+- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
+
+## Proof depends on
+
+- [Strongly type n](strongly-type-n-and-the-smith-construction/strongly-type-n.md)
+- [Partially type n](strongly-type-n-and-the-smith-construction/partially-type-n.md)
+- [A stunted classifying space is partially type n](strongly-type-n-and-the-smith-construction/stunted-classifying-space-partially-type-n.md)
+- [A Smith summand is strongly type n](strongly-type-n-and-the-smith-construction/smith-summand-strongly-type-n.md)
+- [Morava K-theory](morava-k-theory.md)
+- [The mod-p Steenrod algebra](../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/steenrod-algebra.md)
 
 ## Expansion
 
-Start with the partially type-$n$ finite skeleton quotient of
-$B(\mathbb Z/p)$ and its Steenrod operations. Use Smith's idempotent
-on a finite smash power to obtain a strongly type-$n$ retract $Y$,
-with the required Margolis homology vanishing and nonzero $K(n)$.
-Then use the mod-$p$ Adams spectral sequence of the endomorphism
-spectrum $DY\wedge Y$: locate the positive-degree class detecting
-a power of $v_n$, use the comparison with finite Steenrod subalgebras
-and the vanishing line to get a permanent power, and check the
-actions at and away from height $n$ on its realized self-map.
-This construction provides one witness at each height before
-using thick generation to get maps on other finite spectra of that type.
+- Prove that every strongly type $n$ spectrum admits a $v_n$ self-map (stated without proof in Ravenel, Theorem 6.2.4; proof sketched in §6.3).
+- Prove that the strongly type $n$ summand of Theorem C.3.2 is not contractible (not covered in Ravenel, Appendix C).
+- Prove that multiplication by $p$ on $\mathbb S_{(p)}$ is a $v_0$ self-map (not covered in Ravenel, §6).
 
 ## Sources
 
