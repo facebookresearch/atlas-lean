@@ -1,6 +1,6 @@
 # Finite reduced root systems
 
-Let $V$ be a finite-dimensional real [vector space](../../../Algebra/modules/module.md) with a positive definite inner product $(\cdot,\cdot)$. For a nonzero vector $\alpha\in V$, use the coroot and reflection formulas
+Let $V$ be a finite-dimensional real [vector space](../../../Algebra/modules/module.md) with a positive definite inner product $(\cdot,\cdot)$. For a nonzero vector $\alpha\in V$, use the coroot and [reflection](../../../LinearAlgebra/linear-maps-and-duality/linear-reflections/reflections/reflection.md) formulas
 
 $$
 \alpha^\vee=\frac{2\alpha}{(\alpha,\alpha)},\qquad
@@ -18,6 +18,7 @@ It is **crystallographic** when $(\beta,\alpha^\vee)\in\mathbb Z$ for all $\alph
 ## Depends on
 
 - [Module over a semiring](../../../Algebra/modules/module.md)
+- [Reflection attached to a vector and a linear form](../../../LinearAlgebra/linear-maps-and-duality/linear-reflections/reflections/reflection.md)
 
 ## Proof depends on
 

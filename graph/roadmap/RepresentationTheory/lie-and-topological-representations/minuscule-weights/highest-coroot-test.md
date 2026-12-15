@@ -20,7 +20,7 @@ None.
 ## Expansion
 
 - Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is irreducible and crystallographic and has the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ as a choice of simple roots (§3.3(b), p. 10).
-- Prove that $\omega_i$ is minuscule if and only if $c_i=1$ (Proposition 3.10(a), §3.5, p. 12).
+- Prove that $\omega_i$ is minuscule if and only if $c_i=1$ (stated without proof in Benkart–Klivans–Reiner, §3.5, Proposition 3.10(a), p. 12).
 
 
 ## Sources
