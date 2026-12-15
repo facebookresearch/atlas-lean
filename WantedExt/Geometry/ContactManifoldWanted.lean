@@ -119,13 +119,13 @@ def IsCoorientable (n : ℕ) (ξ : (x : M) → Submodule ℝ (TangentSpace I x))
     ∀ x, ξ x = LinearMap.ker (α x).toLinearMap
 
 /-- A contact manifold: a Hausdorff, second-countable manifold `M` without boundary, of odd
-dimension `2n + 1` with `n ≥ 1`, together with a contact structure `ξ` on `M`.
+dimension `2n + 1`, together with a contact structure `ξ` on `M`.
 
 Source: [H. Geiges, *Contact manifold – definition* (Definition 1.2)][geiges2013contact]. The
 source works with differential manifolds of odd dimension; it does not state the Hausdorff,
-second-countable and boundaryless conditions, or `n ≥ 1`, explicitly. -/
+second-countable and boundaryless conditions explicitly. -/
 def IsContactManifold (n : ℕ) (ξ : (x : M) → Submodule ℝ (TangentSpace I x)) : Prop :=
-  T2Space M ∧ SecondCountableTopology M ∧ BoundarylessManifold I M ∧ 1 ≤ n ∧
+  T2Space M ∧ SecondCountableTopology M ∧ BoundarylessManifold I M ∧
     Module.finrank ℝ E = 2 * n + 1 ∧ IsContactStructure I n ξ
 
 /-- Two one-forms `α` and `β` with the same kernels define the same co-orientation when they are
@@ -281,18 +281,17 @@ def PreservesCoorientation (α₁ : OneForm I₁ (M := M₁)) (α₂ : OneForm I
     (φ : Diffeomorph I₁ I₂ M₁ M₂ ∞) : Prop :=
   ∀ (x : M₁) (v : TangentSpace I₁ x), 0 < α₁ x v ↔ 0 < α₂ (φ x) (mfderiv I₁ I₂ φ x v)
 
-/-- **Contactomorphisms and defining forms.** Let `α₁` and `α₂` be one-forms on `M₁` and `M₂`
-that vanish nowhere, for instance contact forms. A diffeomorphism `φ : M₁ → M₂` maps the kernels
-of `α₁` onto the kernels of `α₂` exactly when `φ^* α₂ = f α₁` for a smooth function
-`f : M₁ → ℝ` that vanishes nowhere, that is, `α₂(dφ_x v) = f(x) α₁(v)` for all `x` and `v`.
-When `φ^* α₂ = f α₁`, the map `φ` preserves the co-orientations given by `α₁` and `α₂` exactly
-when `f` is positive.
+/-- **Contactomorphisms and defining forms.** Let `α₁` be a one-form on `M₁` that vanishes
+nowhere, for instance a contact form, and `α₂` a one-form on `M₂`. A diffeomorphism
+`φ : M₁ → M₂` maps the kernels of `α₁` onto the kernels of `α₂` exactly when `φ^* α₂ = f α₁`
+for a smooth function `f : M₁ → ℝ` that vanishes nowhere, that is, `α₂(dφ_x v) = f(x) α₁(v)`
+for all `x` and `v`. When `φ^* α₂ = f α₁`, the map `φ` preserves the co-orientations given by
+`α₁` and `α₂` exactly when `f` is positive.
 
 Source: [H. Geiges, *Contact manifold – definition* (Definition 2.2)][geiges2013contact] for the
 first part, for contact forms. The source does not state the second part. -/
 public theorem_wanted isContactomorphism_iff (α₁ : OneForm I₁ (M := M₁))
-    (α₂ : OneForm I₂ (M := M₂)) (h₁ : ∀ x, α₁ x ≠ 0) (h₂ : ∀ y, α₂ y ≠ 0)
-    (φ : Diffeomorph I₁ I₂ M₁ M₂ ∞) :
+    (α₂ : OneForm I₂ (M := M₂)) (h₁ : ∀ x, α₁ x ≠ 0) (φ : Diffeomorph I₁ I₂ M₁ M₂ ∞) :
     (IsContactomorphism I₁ I₂ (fun x ↦ LinearMap.ker (α₁ x).toLinearMap)
         (fun y ↦ LinearMap.ker (α₂ y).toLinearMap) φ ↔
       ∃ f : M₁ → ℝ, ContMDiff I₁ 𝓘(ℝ, ℝ) ∞ f ∧ (∀ x, f x ≠ 0) ∧
