@@ -33,6 +33,8 @@ These are the first finitely presented groups with unsolvable generic equality p
 - Prove that the finitely presented groups $G(M)$ of Kharlampovich are solvable (used without proof in Cavaleri, arXiv:1703.04133v2, Sections 1 and 5, citing Kharlampovich).
 - Prove that the finitely presented groups $G(M)$ of Kharlampovich have unsolvable word problem (used without proof in Cavaleri, arXiv:1703.04133v2, Sections 1 and 5, citing Kharlampovich).
 - Prove that every [solvable group](../../soluble-finite-groups/solvable-group.md) is [amenable](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md) (used without proof in Cavaleri, arXiv:1703.04133v2, Section 1 after Theorem B, and Section 5 after Theorem 5.1).
+- Prove that every solvable group is amenable (used without proof in Cavaleri, arXiv:1703.04133v2, Section 1, the corollary after Theorem B).
+- Prove that the finitely presented groups $G(M)$ of Kharlampovich are solvable and have unsolvable word problem (used without proof in Cavaleri, arXiv:1703.04133v2, Section 1, citing Kharlampovich).
 
 ## Sources
 

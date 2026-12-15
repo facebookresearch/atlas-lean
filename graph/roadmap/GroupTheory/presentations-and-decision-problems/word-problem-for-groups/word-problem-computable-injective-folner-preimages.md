@@ -5,7 +5,7 @@ Let $\Gamma$ be a [group](../../group-basics/group.md) with a finite generating 
 The following are equivalent:
 
 1. $\Gamma$ is [amenable](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md) and has [solvable word problem](word-problem-solvable.md).
-2. $\Gamma$ is [recursively presentable](../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md), and there is an [algorithm](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) which, on every input $n\in\mathbb N$, returns a finite subset $F\subseteq F_X$ satisfying
+2. $\Gamma$ is recursively presentable (it has a presentation with finitely many generators and a recursively enumerable set of relators), and there is an [algorithm](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) which, on every input $n\in\mathbb N$, returns a finite subset $F\subseteq F_X$ satisfying
 
 $$
 \pi_\Gamma(F)\in\mathfrak{Føl}_{\Gamma,X}(n)
@@ -19,14 +19,17 @@ $$
 - [Group](../../group-basics/group.md)
 - [Amenable group](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Solvable word problem](word-problem-solvable.md)
-- [Recursively presented group](../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
+- Define the family $\mathfrak{Føl}_{\Gamma,X}(n)$ of $n$-Følner sets of $\Gamma$ with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 1, display (1)).
 - Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ then $|\Omega\setminus x^{-1}\Omega|/|\Omega|\le 1/n$ for every $x\in X$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
 - Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ if and only if $|\Omega\cap x\Omega|/|\Omega|\ge 1-1/n$ for every $x\in X$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
-- Define the family $\mathfrak{Føl}_{\Gamma,X}(n)$ of $n$-Følner sets of $\Gamma$ with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 1, display (1)).
 
 ## Sources
 

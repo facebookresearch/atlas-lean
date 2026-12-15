@@ -21,8 +21,8 @@ $$
 
 ## Expansion
 
-- Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ and $g\in\Gamma$, then $\Omega g\in\mathfrak{Føl}_{\Gamma,X}(n)$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
 - Define the family $\mathfrak{Føl}_{\Gamma,X}(n)$ of $n$-Følner sets of $\Gamma$ with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 1, display (1)).
+- Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ and $g\in\Gamma$, then $\Omega g\in\mathfrak{Føl}_{\Gamma,X}(n)$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
 
 ## Sources
 

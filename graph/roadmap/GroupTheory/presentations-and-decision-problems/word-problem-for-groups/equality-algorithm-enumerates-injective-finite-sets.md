@@ -15,6 +15,10 @@ Then there is a recursively enumerable family $\mathcal A$ of finite subsets of 
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define recursively enumerable families of finite subsets of a free group (Cavaleri, arXiv:1703.04133v2, Section 5, Lemma 5.2).
