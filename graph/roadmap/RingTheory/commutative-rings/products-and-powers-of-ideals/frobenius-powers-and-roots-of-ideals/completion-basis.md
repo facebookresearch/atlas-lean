@@ -11,6 +11,10 @@ Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/re
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that, when the Frobenius map of $R$ is finite, extension of scalars along $F$ commutes with the inverse limit $\widehat R=\varprojlim_n R/\mathfrak m^n$ (Example 2.1, arXiv p. 3).
