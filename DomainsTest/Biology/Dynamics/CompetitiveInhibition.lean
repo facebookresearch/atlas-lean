@@ -16,13 +16,14 @@ import Mathlib.Tactic.NormNum
 
 All six coordinates are checked at positive concentrations, first with five positive rate
 constants and then with zero substrate unbinding and the other four rate constants positive.
-Both tests specialize `massActionField_eq_rates` and evaluate its rate expressions.
+Both tests specialize `massActionField_eq_rates` and evaluate its rate expressions. A final
+example applies `isSolution_zero_inhibitor_iff` to arbitrary trajectories and rate constants.
 
 Sources: J. Eilertsen, S. Schnell and S. Walcher, "Natural parameter conditions for singular
 perturbations of chemical and biochemical reaction networks", Bull. Math. Biol. 85 (2023),
 article 48, https://doi.org/10.1007/s11538-023-01150-7; Section 6.3, Eqs. (74) and (75) of
-arXiv:2211.10836v2 (2023), https://arxiv.org/abs/2211.10836v2 (the irreversible competitive-inhibition
-network (74) and its mass-action system (75)).
+arXiv:2211.10836v2 (2023), https://arxiv.org/abs/2211.10836v2 (the irreversible
+competitive-inhibition network (74) and its mass-action system (75)).
 -/
 
 namespace DomainsTest.Biology.CompetitiveInhibition
@@ -61,5 +62,11 @@ example :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) state
   norm_num [state, substrateRate, complexRate] at h
   exact h
+
+example (k₁ kb k₂ k₃ kb₃ : ℝ) (s e c p : ℝ → ℝ) :
+    WantedExt.Biology.CompetitiveInhibitionWanted.IsSolution
+        k₁ kb k₂ k₃ kb₃ s (fun _ => 0) e c (fun _ => 0) p ↔
+      MathlibExt.Biology.Dynamics.MichaelisMenten.IsSolution k₁ kb k₂ s c e p :=
+  isSolution_zero_inhibitor_iff k₁ kb k₂ k₃ kb₃ s e c p
 
 end DomainsTest.Biology.CompetitiveInhibition
