@@ -49,14 +49,6 @@ private lemma card_asgChainState_le (n : ℕ) (F : ℕ → ASGSelector) :
     have := card_asgUpdate_le (asgChainState n F j) (F j (asgChainState n F j))
     omega
 
-/-- The kind of event `j` is a measurable function of the selectors. -/
-private lemma measurable_asgChainKind (n j : ℕ) :
-    Measurable fun F : ℕ → ASGSelector => F j (asgChainState n F j) := by
-  have : Measurable fun p : (ℕ → ASGSelector) × ASGState => p.1 j p.2 :=
-    measurable_from_prod_countable_left fun s =>
-      (measurable_pi_apply s).comp (measurable_pi_apply j)
-  exact this.comp (measurable_id.prodMk (measurable_asgChainState n j))
-
 /-- A coordinate of an i.i.d. sequence is independent of any event that depends only on the
 earlier coordinates. -/
 private lemma infinitePi_inter_eval {X : Type*} [MeasurableSpace X] (x₀ : X)
@@ -117,7 +109,8 @@ private lemma setLIntegral_card_succ (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) 
           ((asgUpdate (asgChainState n F j) e).active.card : ℝ≥0∞))
         ∂(Measure.infinitePi fun _ : ℕ => asgSelectorMeasure σ ϑ ν hν) := by
   have hst := measurable_asgChainState n j
-  have hf := hst.prodMk (measurable_asgChainKind n j)
+  have hf := hst.prodMk
+    (measurable_asgChainKind n j : Measurable fun F => F j (asgChainState n F j))
   refine (setLIntegral_comp_countable _ B hf
     (fun p : ASGState × ASGChannel => ((asgUpdate p.1 p.2).active.card : ℝ≥0∞))).trans ?_
   refine Eq.trans ?_ (setLIntegral_comp_countable _ B hst
@@ -156,11 +149,8 @@ private lemma setLIntegral_card_succ (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) 
       measurable_pi_apply s (measurableSet_singleton e)
     have hρ : asgSelectorMeasure σ ϑ ν hν ((fun y : ASGSelector => y s) ⁻¹' {e}) =
         asgJumpPMF σ ϑ ν hν s e := by
-      unfold asgSelectorMeasure
-      rw [← PMF.toMeasure_apply_singleton _ e (measurableSet_singleton e)]
-      exact (measurePreserving_eval_infinitePi
-        (fun s => (asgJumpPMF σ ϑ ν hν s).toMeasure) s).measure_preimage
-          (measurableSet_singleton e).nullMeasurableSet
+      rw [asgJumpPMF_apply]
+      exact asgSelectorMeasure_eval σ ϑ ν hν s e
     rw [hset, infinitePi_inter_eval (fun _ => ASGChannel.idle) _ j hD hDdep hC, hρ]
     ring
   rw [tsum_congr hterm]
@@ -170,6 +160,12 @@ private lemma setLIntegral_card_succ (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) 
   refine tsum_congr fun s => ?_
   rw [ENNReal.tsum_mul_left, mul_comm]
 
+/-- **The line count returns below the drift level.** Let `σ, ϑ ≥ 0`, let `ν` be mutation
+probabilities with `ν 0 + ν 1 = 1`, and let `n` be a sample size. Under the law of independent
+selectors, almost surely, for every `j₀` there is a step `j ≥ j₀` at which the jump chain has fewer
+than `asgDriftLevel σ ϑ` active lines.
+
+Source: derived here. -/
 theorem ae_frequently_card_lt (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + ν 1 = 1) (n : ℕ) :
     ∀ᵐ F ∂(Measure.infinitePi fun _ : ℕ => asgSelectorMeasure σ ϑ ν hν),
       ∀ j₀ : ℕ, ∃ j ≥ j₀, (asgChainState n F j).active.card < asgDriftLevel σ ϑ := by
@@ -253,8 +249,8 @@ private lemma ae_exists_one_lt {V : Set ℕ} (hV : V.Infinite) :
   rw [ae_all_iff]
   intro N
   have hq : expMeasure (1 : ℝ) (Set.Iic 1) < 1 := by
-    rw [← ofReal_cdf, cdf_expMeasure_eq one_pos, ite_eq_left zero_le_one, ENNReal.ofReal_lt_one]
-    have := Real.exp_pos (-(1 * 1))
+    rw [expMeasure_one_Iic zero_le_one, ENNReal.ofReal_lt_one]
+    have := Real.exp_pos (-1)
     linarith
   have hVN : (V \ Set.Iio N).Infinite := hV.sdiff (Set.finite_Iio N)
   rw [ae_iff]
@@ -316,6 +312,14 @@ private lemma tendsto_asgChainTime_of_frequently (σ ϑ : ℝ≥0) (n : ℕ) (ω
     _ ≤ m * R⁻¹ := by gcongr
     _ ≤ _ := hN.trans (hmono ha)
 
+/-- **The event times of the chain tend to infinity.** Let `σ, ϑ ≥ 0`, let `ν` be mutation
+probabilities with `ν 0 + ν 1 = 1`, and let `n` be a sample size. Under the law of the inputs,
+almost surely the event times of the chain tend to infinity, so finitely many events fall in every
+bounded time interval.
+
+Source: derived here, for the finiteness of the line count of the ancestral selection graph of
+E. Baake and A. Wakolbinger, "Lines of descent under selection", J. Stat. Phys. 172 (2018),
+156–174, https://doi.org/10.1007/s10955-017-1921-9, Section 3. -/
 theorem ae_tendsto_asgChainTime (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + ν 1 = 1) (n : ℕ) :
     ∀ᵐ ω ∂asgInputMeasure σ ϑ ν hν, Tendsto (asgChainTime σ ϑ n ω) atTop atTop := by
   set L := asgDriftLevel σ ϑ

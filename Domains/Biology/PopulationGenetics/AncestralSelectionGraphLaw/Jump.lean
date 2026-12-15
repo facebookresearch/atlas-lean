@@ -27,7 +27,7 @@ namespace Domains.Biology.PopulationGenetics.AncestralSelectionGraph
 
 open scoped NNReal ENNReal
 
-instance : Countable ASGChannel := by
+instance instCountableASGChannel : Countable ASGChannel := by
   let f : ASGChannel → ℕ ⊕ (ℕ × ℕ) ⊕ (ℕ × Fin 2) ⊕ Unit := fun
     | .branch i => .inl i
     | .coalesce i j => .inr (.inl (i, j))
@@ -37,12 +37,12 @@ instance : Countable ASGChannel := by
   intro a b h
   cases a <;> cases b <;> simp_all [f]
 
-instance : Countable ASGState := by
+instance instCountableASGState : Countable ASGState := by
   refine Function.Injective.countable (f := fun s : ASGState => (s.active, s.nextFresh)) ?_
   rintro ⟨a, b⟩ ⟨c, d⟩ h
   simp_all
 
-instance : MeasurableSingletonClass ASGChannel :=
+instance instMeasurableSingletonClassASGChannel : MeasurableSingletonClass ASGChannel :=
   ⟨fun _ => MeasurableSpace.measurableSet_top⟩
 
 /-- The ordered pairs `i < j` of labels of a finite set. -/
@@ -202,27 +202,51 @@ private theorem hasSum_asgEventRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (
     rw [hf, zero_add]
   · rw [asgTotalRate, add_zero]
 
+/-- **The holding-time rate is positive.** For all `σ, ϑ ≥ 0` and every state `s`, the
+holding-time rate `asgStepRate σ ϑ s` is positive: it is the total event rate when that is
+nonzero, and `1` once the graph is frozen.
+
+Source: derived here. -/
 theorem asgStepRate_pos (σ ϑ : ℝ≥0) (s : ASGState) : 0 < asgStepRate σ ϑ s := by
   unfold asgStepRate
   split_ifs with h
   · exact one_pos
   · exact pos_iff_ne_zero.2 h
 
+/-- **The jump probabilities sum to one.** For `σ, ϑ ≥ 0`, mutation probabilities `ν` with
+`ν 0 + ν 1 = 1` and every state `s`, the jump probabilities `asgJumpProb σ ϑ ν s e`, over all event
+kinds `e`, sum to `1`.
+
+Source: derived here. -/
 theorem hasSum_asgJumpProb (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + ν 1 = 1) (s : ASGState) :
     HasSum (fun e => asgJumpProb σ ϑ ν s e) 1 := by
   have h := (hasSum_asgEventRate σ ϑ ν hν s).div_const (asgStepRate σ ϑ s)
   rw [div_self (asgStepRate_pos σ ϑ s).ne'] at h
   exact h
 
--- The jump law of the ancestral selection graph in state `s`, as a probability mass function.
+/-- **Jump law of the ancestral selection graph.** For `σ, ϑ ≥ 0`, mutation probabilities `ν` with
+`ν 0 + ν 1 = 1` and a state `s`, the probability mass function on event kinds that gives each kind
+`e` its jump probability `asgJumpProb σ ϑ ν s e`, the law of the next event in state `s`.
+
+Source: introduced here, for the ancestral selection graph of E. Baake and A. Wakolbinger, "Lines
+of descent under selection", J. Stat. Phys. 172 (2018), 156–174,
+https://doi.org/10.1007/s10955-017-1921-9, Section 3. -/
 noncomputable def asgJumpPMF (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + ν 1 = 1)
     (s : ASGState) : PMF ASGChannel :=
   ⟨fun e => (asgJumpProb σ ϑ ν s e : ℝ≥0∞), ENNReal.hasSum_coe.2 (hasSum_asgJumpProb σ ϑ ν hν s)⟩
 
+/-- **Masses of the jump law.** The jump law in state `s` gives each event kind `e` the mass
+`asgJumpProb σ ϑ ν s e`.
+
+Source: derived here. -/
 theorem asgJumpPMF_apply (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + ν 1 = 1) (s : ASGState)
     (e : ASGChannel) : asgJumpPMF σ ϑ ν hν s e = (asgJumpProb σ ϑ ν s e : ℝ≥0∞) :=
   rfl
 
+/-- **One event adds at most one line.** For every state `s` and event kind `e`, the number of
+active lines after updating `s` by `e` is at most one more than in `s`.
+
+Source: derived here. -/
 theorem card_asgUpdate_le (s : ASGState) (e : ASGChannel) :
     (asgUpdate s e).active.card ≤ s.active.card + 1 := by
   cases e with
@@ -261,10 +285,22 @@ private theorem card_asgUpdate_coalesce {s : ASGState} {i j : ℕ} (hi : i ∈ s
   have h4 := Finset.card_pos.2 ⟨j, hj'⟩
   omega
 
--- The line count above which the expected line count after one event drops by `1 / 3`.
+/-- **Drift level of the line count.** For `σ, ϑ ≥ 0`, the line count
+`max 2 (⌈4σ + ϑ⌉ + 1)`, above which the expected line count after one event is at least `1 / 3`
+lower (`asgJump_drift`).
+
+Source: introduced here, for the finiteness of the line count of the ancestral selection graph of
+E. Baake and A. Wakolbinger, "Lines of descent under selection", J. Stat. Phys. 172 (2018),
+156–174, https://doi.org/10.1007/s10955-017-1921-9, Section 3. -/
 noncomputable def asgDriftLevel (σ ϑ : ℝ≥0) : ℕ :=
   max 2 (⌈(4 * σ + ϑ : ℝ≥0)⌉₊ + 1)
 
+/-- **The line count drifts down above the drift level.** Let `σ, ϑ ≥ 0` and let `ν` be mutation
+probabilities with `ν 0 + ν 1 = 1`. In every state `s` with at least `asgDriftLevel σ ϑ` active
+lines, the expected number of active lines after one event drawn from the jump law, plus `1 / 3`,
+is at most the number of active lines of `s`.
+
+Source: derived here. -/
 theorem asgJump_drift (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + ν 1 = 1) (s : ASGState)
     (hs : asgDriftLevel σ ϑ ≤ s.active.card) :
     (∑' e, asgJumpPMF σ ϑ ν hν s e * ((asgUpdate s e).active.card : ℝ≥0∞)) + 3⁻¹ ≤
@@ -371,6 +407,11 @@ theorem asgJump_drift (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (hν : ν 0 + �
   push_cast
   exact hreal
 
+/-- **The holding-time rate is bounded by the line count.** For all `σ, ϑ ≥ 0`, every state `s`
+and every `k` at least the number of active lines of `s`, the holding-time rate of `s` is at most
+`1` plus the total event rate `asgTotalRate σ ϑ k` with `k` lines.
+
+Source: derived here. -/
 theorem asgStepRate_le (σ ϑ : ℝ≥0) (s : ASGState) (k : ℕ) (hs : s.active.card ≤ k) :
     asgStepRate σ ϑ s ≤ 1 + asgTotalRate σ ϑ k := by
   unfold asgStepRate
