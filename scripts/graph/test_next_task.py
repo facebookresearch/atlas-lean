@@ -231,7 +231,8 @@ class Search(Picker):
         self.assertEqual(report["check"], {"task": T1, "status": "claimed"})
         self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T3, T4])
         # A mention outside a claim line, or a claim line in an HTML comment, claims nothing.
-        self.answers["search"] = {"items": [{"number": 9, "body": f"Naming {T1}\n<!--\nTasks: {T1}\n-->"}]}
+        self.answers["search"] = {"total_count": 1, "incomplete_results": False,
+                                  "items": [{"number": 9, "body": f"Naming {T1}\n<!--\nTasks: {T1}\n-->"}]}
         code, report, _ = self.pick("--type", "formalization", "-n", "1", env={"GH_TOKEN": "t0ken"})
         self.assertEqual((report["check"]["status"], report["next"][0]["claim_target"]), ("free", T1))
 
@@ -242,6 +243,17 @@ class Search(Picker):
             self.assertLess(next_task.time.monotonic() - start, 1.0)
         self.assertEqual(next_task.claim_ids(" " * 65536 + f"\nTasks: {T1}") & {T1}, set())
         self.assertIn(T1, next_task.claim_ids(f"Tasks:  {T1} \n"))
+
+    def test_a_cut_short_search_never_says_free(self):
+        self.write(progress_json())
+        self.answers["viewer"] = ("me", "READ", "repo")
+        for answer in ({"total_count": 150, "incomplete_results": False, "items": [{"number": 9, "body": ""}]},
+                       {"total_count": 0, "incomplete_results": True, "items": []}, {"items": []}):
+            self.answers["search"] = answer
+            code, report, _ = self.pick("--type", "formalization", "-n", "1", env={"GH_TOKEN": "t0ken"})
+            self.assertEqual(report["check"]["status"], "failed: GitHub cut the search short")
+        self.assertEqual(next_task.search("t0ken", 'A/"b', "2026-12-15T00:00:00Z"),
+                         "failed: the id holds a quote, which a search cannot spell")
 
     def test_a_failed_search_still_picks_and_says_so(self):
         self.write(progress_json())
