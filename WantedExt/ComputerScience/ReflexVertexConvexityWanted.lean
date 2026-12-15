@@ -39,9 +39,9 @@ exactly when its angle is at most `π`; so the test picks out the vertices with 
 greater than `π`. A straight-through vertex, with angle `π`, is locally convex and fails the test.
 No vertex is assumed to be in general position.
 
-Source: J. O'Rourke, *Art Gallery Theorems and Algorithms*, Oxford University Press, 1987, §1.1,
-p. 2 (reflex vertices, those with interior angle larger than 180°) and §1.3.2, p. 14 (interior
-cusps, defined through reflex vertices),
+Source: J. O'Rourke, *Art Gallery Theorems and Algorithms*, Oxford University Press, 1987,
+§1.2.1, p. 2 (reflex vertices, those with interior angle larger than 180°) and §1.3.2, p. 14
+(interior cusps, defined through reflex vertices),
 https://www.science.smith.edu/~jorourke/books/ArtGalleryTheorems/Art_Gallery_Full_Book.pdf. The
 characterization by local convexity is derived here. -/
 public theorem_wanted isReflexVertex_iff_not_locallyConvex {n : ℕ} (v : Fin n → ℝ × ℝ)
