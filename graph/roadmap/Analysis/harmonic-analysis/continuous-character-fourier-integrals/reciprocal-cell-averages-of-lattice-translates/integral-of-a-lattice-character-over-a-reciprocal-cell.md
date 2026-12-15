@@ -8,7 +8,7 @@ The integration region is a reciprocal basis cell, not a unit-volume cell unless
 
 ## Depends on
 
-- [Lattice spanned by a basis matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/crystallographic-restriction-point-groups-and-el/basis-lattice.md): the columns of $E$ generate the direct lattice $E\mathbb Z^n$.
+- [Lattice spanned by a basis matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/point-groups-and-crystal-tensors/lattice-symmetries/basis-lattice.md): the columns of $E$ generate the direct lattice $E\mathbb Z^n$.
 - [Dual lattice](../../../../ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/dual-lattice.md): the linked dual pairs integrally without $2\pi$. Multiplying that dual by $2\pi$ gives the angular-frequency lattice used here.
 - [Exponential characters are continuous](../../fourier-series/exp-char-continuous.md)
 - [Determinant of a linear map](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
