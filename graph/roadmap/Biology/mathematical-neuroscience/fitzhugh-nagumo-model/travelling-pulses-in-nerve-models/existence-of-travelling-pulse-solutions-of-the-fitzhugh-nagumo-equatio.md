@@ -21,7 +21,7 @@ The perturbative existence results for small $\epsilon > 0$, for the fast pulse 
 
 ## Expansion
 
-1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem and the intermediate value theorem, after reconciling the scalar condition (2.12) with the projection (2.11).
+1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem and the intermediate value theorem.
 2. Deduce Theorem 1.2 from Lemma 2.2 by joining the stable and unstable trajectories at the zero of $\Upsilon$ and proving nonconstancy, real analyticity, and exponential decay at both infinities.
 3. Recover the hypotheses on $a$ and $\gamma$ in Hastings (1976) and prove the separate small-$\epsilon$ fast-pulse existence result by shooting.
 4. Recover the hypotheses on $a$ and $\gamma$ in Carpenter (1977) and prove the separate small-$\epsilon$ fast-pulse existence result by geometric singular perturbation theory.
