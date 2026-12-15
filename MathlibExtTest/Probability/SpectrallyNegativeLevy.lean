@@ -25,7 +25,7 @@ example (γ σ l : ℝ) : laplaceExponentOfTriple γ σ 0 l = γ * l + σ ^ 2 / 
 example (q : ℝ) (hq : 0 ≤ q) : laplaceExponentRightInverse (fun l => l) q = q := by
   have h : {l : ℝ | 0 ≤ l ∧ l = q} = {q} := by
     ext l
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
     exact ⟨fun hl => hl.2, fun hl => ⟨by rw [hl]; exact hq, hl⟩⟩
   show sSup {l : ℝ | 0 ≤ l ∧ l = q} = q
   rw [h, csSup_singleton]
