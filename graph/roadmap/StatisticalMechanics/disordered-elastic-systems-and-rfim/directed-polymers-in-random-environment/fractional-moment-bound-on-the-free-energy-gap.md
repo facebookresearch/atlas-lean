@@ -5,10 +5,10 @@ A fractional moment of the normalized partition function bounds the gap between 
 Let $d \ge 1$, let $(\omega(i, x))_{i \ge 1,\, x \in \mathbb{Z}^d}$ be an i.i.d. environment with $\lambda(\beta) = \log \mathbb{E}[e^{\beta \omega(1, 0)}] < \infty$, and let
 
 $$
-W_N(\beta) = \mathbb{P}\Bigl[\exp\Bigl(\sum_{i=1}^{N} \bigl[\beta \omega(i, S_i) - \lambda(\beta)\bigr]\Bigr)\Bigr]
+W_N(\beta) = \mathrm{E}_0\Bigl[\exp\Bigl(\sum_{i=1}^{N} \bigl[\beta \omega(i, S_i) - \lambda(\beta)\bigr]\Bigr)\Bigr]
 $$
 
-be the normalized partition function of the simple random walk $S$ of length $N$. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy, so that $\lim_N N^{-1} \log W_N(\beta) = -\Delta(\beta)$ almost surely.
+be the normalized partition function, where $\mathrm{E}_0$ averages over the simple random walk $S$ of length $N$ and $\mathbb{E}$ below averages over the environment. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy, so that $\lim_N N^{-1} \log W_N(\beta) = -\Delta(\beta)$ almost surely.
 
 **Proposition (fractional moment bound).** For every $\theta \in (0, 1)$,
 
@@ -18,7 +18,9 @@ $$
 
 In particular, if $\mathbb{E}[W_N(\beta)^{\theta}]$ decays exponentially in $N$ for one $\theta \in (0, 1)$, then $\Delta(\beta) > 0$: very strong disorder holds at that $\beta$.
 
-The bound is Jensen's inequality applied to the concave map $w \mapsto w^{\theta}$, which is why the exponent must be smaller than one. Its use is always in the same two steps: replace the law of the environment on a block by a tilted law chosen to make a large partition function unlikely while staying close to the original law, then combine the blocks, either through a criterion at one finite scale or through a coarse-graining over corridors.
+The bound is Jensen's inequality for the logarithm, applied to $W_N^{\theta}$: $\mathbb{E}\log W_N = \theta^{-1}\,\mathbb{E}\log W_N^{\theta} \le \theta^{-1} \log \mathbb{E}[W_N^{\theta}]$. That step holds for every $\theta > 0$; the restriction $\theta < 1$ is what leaves the bound something to say, since $\mathbb{E}[W_N^{\theta}] \ge 1$ once $\theta \ge 1$.
+
+In the sources the bound is used with two further steps: the partition function is decomposed according to where the trajectory goes, and the law of the environment is then replaced, on each piece, by a tilted law chosen to make a large contribution unlikely while staying close to the original law.
 
 ## Depends on
 
@@ -27,7 +29,7 @@ The bound is Jensen's inequality applied to the concave map $w \mapsto w^{\theta
 
 ## Proof depends on
 
-- [Quenched free energy of directed polymers and annealed bound](quenched-free-energy-and-superadditivity.md): the almost sure limit defining the quenched free energy
+- [Quenched free energy of directed polymers and annealed bound](quenched-free-energy-and-superadditivity.md): the quenched free energy as the limit of $N^{-1}\,\mathbb{E}[\log W_N]$
 
 ## Sources
 

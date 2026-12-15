@@ -15,9 +15,8 @@ Lattice directed polymers in i.i.d. random environments: normalized partition-fu
 
 ## Sources
 
-The retired node *Strong disorder of directed polymers in dimensions d = 1 and d = 2* attributed
-strong disorder in both dimensions to the following, which were not consulted when its pages
-were written and are recorded here so the attribution is not lost:
+Strong disorder at every $\beta > 0$ in dimensions $d = 1$ and $d = 2$ is credited to the works
+below; Lacoin (2010, §1.2) credits the first two with it. They were not consulted here:
 
 - P. Carmona and Y. Hu, "On the partition function of a directed polymer in a Gaussian random environment", *Probability Theory and Related Fields* 124 (2002), 431–457, Theorem 1.1, [doi:10.1007/s004400200213](https://doi.org/10.1007/s004400200213) (not consulted).
 - F. Comets, T. Shiga, and N. Yoshida, "Directed polymers in a random environment: path localization and strong disorder", *Bernoulli* 9 (2003), 705–723, Theorem 2.3, [doi:10.3150/bj/1066223275](https://doi.org/10.3150/bj/1066223275) (not consulted).

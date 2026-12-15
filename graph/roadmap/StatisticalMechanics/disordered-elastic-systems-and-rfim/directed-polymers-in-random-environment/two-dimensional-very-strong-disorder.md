@@ -10,7 +10,7 @@ $$
 \exp\Bigl(-\frac{c}{\beta^4}\Bigr) \ \le\ \Delta(\beta) \ \le\ \exp\Bigl(-\frac{1}{c\,\beta^2}\Bigr).
 $$
 
-Consequently $\bar\beta_c(2) = 0$: the gap is non-decreasing in $\beta$, so very strong disorder holds at every $\beta > 0$, and $0$ is a point of non-analyticity of the free energy. Because a positive gap forces the normalized partition function to vanish, $\beta_c(2) = 0$ as well, so strong disorder also holds at every $\beta > 0$.
+Consequently $\bar\beta_c(2) = 0$: the gap is non-decreasing in $\beta$, so very strong disorder holds at every $\beta > 0$ at which $\lambda(\beta)$ is finite, and $0$ is a point of non-analyticity of the free energy. Because a positive gap forces the normalized partition function to vanish, $\beta_c(2) = 0$ as well, so strong disorder also holds at every $\beta > 0$.
 
 The two bounds do not match: their exponents differ by a factor $\beta^{-2}$.
 
