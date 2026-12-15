@@ -14,8 +14,8 @@ import Mathlib.Data.List.Range
 /-! # The actual matrix of the coloring gadget
 
 The matrix below is the matrix decoded from the existing canonical instance, with no
-change to its interpretation. All constraints have two distinct in-range SNPs, and their
-phasing is equality precisely for pairs containing the reference SNP.
+change to its interpretation. When all graph endpoints are in range, all constraints have
+two distinct in-range SNPs, with equality precisely for pairs containing the reference SNP.
 -/
 
 @[expose] public section

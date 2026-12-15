@@ -79,7 +79,9 @@ def instanceOfGraph (n : ℕ) (es : List (ℕ × ℕ)) : MinimumErrorCorrectionI
     4 * n + 3 * (nonloops es).length)
 
 /-- The graph-to-MWER map uses the existing unary graph decoder and the existing canonical
-matrix encoding. Undecodable words and out-of-range endpoints are sent to the empty word. -/
+matrix encoding. Every endpoint is validated, including the endpoints of loops. Valid loops
+are ignored, matching the simple-graph semantics of `col3Dec`. Undecodable words and
+out-of-range endpoints are sent to the empty word. -/
 def reduceMwer (x : List Bool) : List Bool :=
   match decodeE x with
   | none => []
@@ -88,11 +90,10 @@ def reduceMwer (x : List Bool) : List Bool :=
       MetaMathlibExt.BitstringEncoding.bitEncode (instanceOfGraph n es)
     else []
 
-/-- The empty word does not decode to an MWER instance. -/
+/-- MWER rejects the empty word. -/
 theorem mwerDec_nil : mwerDec [] = false := rfl
 
-/-- The constructed rows have their declared width and use only `0,1,2`.
-Out-of-range graph endpoints are rejected by the reduction separately. -/
+/-- The constructed rows have their declared width and use only `0,1,2`. -/
 theorem instanceOfGraph_wellFormed (n : ℕ) (es : List (ℕ × ℕ)) :
     WellFormed (instanceOfGraph n es) := by
   intro r hr

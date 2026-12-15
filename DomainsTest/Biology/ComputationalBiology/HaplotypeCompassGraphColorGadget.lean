@@ -35,6 +35,13 @@ example : reduceMwer [] = [] := rfl
 example : reduceMwer (encodeE 1 [(0, 1)]) = [] := by
   rw [reduceMwer, decodeE_encodeE]
   rfl
+-- Loops are ignored only after validating their endpoints.
+example : reduceMwer (encodeE 1 [(1, 1)]) = [] := by
+  rw [reduceMwer, decodeE_encodeE]
+  rfl
+example : reduceMwer (encodeE 1 [(0, 0)]) = reduceMwer (encodeE 1 []) := by
+  rw [reduceMwer, decodeE_encodeE, reduceMwer, decodeE_encodeE]
+  rfl
 example : mwerDec [] = false := mwerDec_nil
 
 private def selectsFirst : ℕ → Bool := fun k => decide (k = 1)

@@ -30,8 +30,8 @@ open Classical in
 `(m, rows, K)` that is well formed (every row has length `m` and entries at most `2`) and such
 that `IsMWERFeasible (matrixOf i) K` holds.
 
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1 (MWER). -/
+Source: [D. Aguiar and S. Istrail, *Haplotype assembly in polyploid genomes and identical by
+descent shared tracts* (§3.1, MWER)][aguiar2013haplotypeassembly]. -/
 noncomputable def mwerDec : MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode (α := MinimumErrorCorrectionInstance) x with
   | some i => decide (MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection.WellFormed i ∧
