@@ -1,0 +1,36 @@
+# Q(λ) operator with off-policy corrections
+
+For a target policy $\pi$, a behaviour policy $\mu$ and $\lambda \in [0, 1]$, the off-policy $Q^\pi(\lambda)$ operator adds to a Q-function $Q$ the resolvent $(I - \lambda\gamma P^\mu)^{-1}$ of the behaviour's state-action transitions, applied to the temporal difference $\mathcal{T}^\pi Q - Q$ of the target policy.
+
+Let $M$ be a Markov decision process with a finite nonempty set of states $\mathcal{X}$, a finite nonempty set of actions $\mathcal{A}$, transition probabilities $P(x' \mid x, a)$ that are nonnegative and sum to $1$ over $x'$, and rewards $r(x, a) \in [-R_{\max}, R_{\max}]$, and let $0 \le \gamma < 1$. A Q-function is a map $Q : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$. For a stochastic policy $\sigma$, the operator $P^\sigma$ on Q-functions is
+
+$$
+(P^\sigma Q)(x, a) = \sum_{x' \in \mathcal{X}} \sum_{a' \in \mathcal{A}} P(x' \mid x, a)\, \sigma(a' \mid x')\, Q(x', a'),
+$$
+
+and $\mathcal{T}^\sigma Q = r + \gamma P^\sigma Q$ is the Q-function Bellman operator of $\sigma$. Let $\pi$ (the target policy) and $\mu$ (the behaviour policy) be stochastic policies and $\lambda \in [0, 1]$. The off-policy $Q^\pi(\lambda)$ operator sends a Q-function $Q$ to
+
+$$
+\mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}\bigl[\mathcal{T}^\pi Q - Q\bigr],
+$$
+
+where $I$ is the identity on Q-functions and $(I - \lambda\gamma P^\mu)^{-1}$ is the inverse of $I - \lambda\gamma P^\mu$, which exists because $P^\mu$ is a stochastic matrix and $0 \le \lambda\gamma < 1$.
+
+## Remarks
+
+The source's claims beyond the statement above. Harutyunyan, Bellemare, Stepleton and Munos define the operator as the $\lambda$-average of $n$-step off-policy corrected returns (equations (4) and (5)) and write: "First, notice that (5) can be rewritten: $\mathcal{R}^{\pi,\mu}_\lambda Q(x, a) = Q(x, a) + \mathbb{E}_\mu\bigl[\sum_{t \ge 0} (\lambda\gamma)^t \delta^\pi_t\bigr]$, $\delta^\pi_t \stackrel{\text{def}}{=} r_t + \gamma\mathbb{E}_\pi Q(x_{t+1}, \cdot) - Q(x_t, a_t)$, where $\delta^\pi_t$ is the *expected* TD-error." (Section 4, p. 5). Munos, Stepleton, Harutyunyan and Bellemare write: "This approach, called $Q^\pi(\lambda)$ and $Q^*(\lambda)$ for policy evaluation and control, respectively, corresponds to the choice $c_s = \lambda$." (Section 2, p. 3; see [Return-based off-policy operator](return-based-off-policy-operator.md)).
+
+## Depends on
+
+- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
+- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*, Algorithmic Learning Theory (ALT 2016), Lecture Notes in Computer Science 9925, Springer, 2016, pp. 305–320, doi:10.1007/978-3-319-46379-7_21. Numbers from arXiv:1602.04951v2, <https://arxiv.org/abs/1602.04951v2>: Section 2 (the setting, $P^\pi$ and $\mathcal{T}^\pi$, pp. 2–3), Section 3, equations (4) and (5) (p. 4), Section 4 (the rewriting of (5), p. 5) and Section 5, equation (9) (p. 7), which defines $\mathcal{R}^\pi_\lambda$ in the form above.
+- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 2, the paragraph "Off-policy $Q^\pi(\lambda)$ and $Q^*(\lambda)$" (p. 3).
