@@ -4,7 +4,7 @@ Let $G = (V, E)$, $c$ and $s$ be as on [Dijkstra's algorithm for nonnegative edg
 
 ## Remarks
 
-The source's claims beyond the statement above. Mehlhorn and Sanders state, as their Theorem 10.5 (p. 196), that Dijkstra's algorithm solves the single-source shortest-path problem for graphs with nonnegative edge costs; its proof (pp. 197–198) shows that every node reachable from $s$ is scanned and that the tentative and true distances agree when a node is scanned.
+The source's claims beyond the statement above. Mehlhorn and Sanders write: "Theorem 10.5. Dijkstra's algorithm solves the single-source shortest-path problem for graphs with nonnegative edge costs." (Sect. 10.3, p. 196).
 
 ## Depends on
 
