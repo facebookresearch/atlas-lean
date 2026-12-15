@@ -21,4 +21,5 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [Collar neighborhood theorem (topological form)](topological-collar-neighborhood-of-smoot.md)
 - [Hadamard–Caccioppoli global inverse theorem](hadamard-caccioppoli-global-inverse.md)
 - [Hairy ball theorem](hairy-ball-even-sphere-ambient.md)
+- [Naturality of exterior differentiation](naturality-of-exterior-differentiation.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
