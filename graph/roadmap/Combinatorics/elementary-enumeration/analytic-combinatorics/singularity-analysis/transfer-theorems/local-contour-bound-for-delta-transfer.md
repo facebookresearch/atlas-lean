@@ -19,7 +19,8 @@ The integral sums the three integrals with respect to arc length.
 
 ## Depends on
 
-None.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Principal value of a complex power](../../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
 
 ## Proof depends on
 

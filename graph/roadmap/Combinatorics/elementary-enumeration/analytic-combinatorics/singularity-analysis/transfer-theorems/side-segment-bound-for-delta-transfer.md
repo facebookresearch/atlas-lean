@@ -20,7 +20,8 @@ the integrals being taken with respect to arc length.
 
 ## Depends on
 
-None.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Principal value of a complex power](../../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
 
 ## Proof depends on
 
@@ -34,4 +35,4 @@ On $S_{n,+}$ put $w=1+e^{i\theta}t/n$ with $1\le t\le n\delta$; then $|w|\ge1+(t
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.3, proof of Theorem VI.3(i), part (2) (the rectilinear parts), printed p. 391, and the remark that similar bounding techniques cover logarithmic factors, printed p. 392](https://ac.cs.princeton.edu/home/AC.pdf).
 - [Authors' errata, printed p. 391](https://ac.cs.princeton.edu/errata): the first integral in (2) needs a factor $1/n$ from the change of variable, and the exponent in the definition of $J_n$ is $-n-1$.
-- Philippe Flajolet and Andrew Odlyzko, "Singularity analysis of generating functions", *SIAM Journal on Discrete Mathematics* 3(2):216–240, 1990, doi:10.1137/0403019, [Theorem 2 and step 2 of its proof (logarithms with their principal determination, p. 226; the rectilinear contour, (3.4)–(3.8)), pp. 226–227, with the splitting of the proof of Corollary 1, (2.19)–(2.23), pp. 223–224](https://algo.inria.fr/flajolet/Publications/FlOd90b.pdf); read in the scan of the published article on the first author's publications page.
+- Philippe Flajolet and Andrew Odlyzko, "Singularity analysis of generating functions", *SIAM Journal on Discrete Mathematics* 3(2):216–240, 1990, doi:10.1137/0403019, [Theorem 2 and step 2 of its proof (logarithms with their principal determination, p. 226; the rectilinear contour, (3.4)–(3.8)), pp. 225–226, with the splitting of the proof of Corollary 1, (2.19)–(2.23), pp. 223–224](https://algo.inria.fr/flajolet/Publications/FlOd90b.pdf); read in the scan of the published article on the first author's publications page.
