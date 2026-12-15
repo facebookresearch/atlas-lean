@@ -1,6 +1,6 @@
 # Standard solid-torus decomposition of the three-sphere
 
-Let $D^2=\{z\in\mathbb C:|z|\leq1\}$ be the closed unit disk, let $S^1=\partial D^2$ be its boundary circle, and let $S^3$ be the one-point compactification of $\mathbb R^3$. A solid torus is a copy of $S^1\times D^2$, with core circle $S^1\times\{0\}$. There is a decomposition
+Let $D^2=\{z\in\mathbb C:|z|\leq1\}$ be the closed unit disk, let $S^1=\partial D^2$ be its boundary circle, and let $S^3$ be the one-point compactification of $\mathbb R^3$. A solid torus is a copy of $S^1\times D^2$, with core circle $S^1\times\{0\}$. There is a [homeomorphism](../../topological-spaces/homeomorphism.md) and a decomposition
 
 $$
 S^3\cong\partial(D^2\times D^2)
@@ -13,11 +13,15 @@ For the standard embedding of the common torus in $\mathbb R^3$, the first solid
 
 ## Depends on
 
-None.
+- [Homeomorphism](../../topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
 None.
+
+## Expansion
+
+- Define the one-point compactification of a topological space (used without definition in Hatcher, *Algebraic Topology*, Section 1.2, Example 1.24).
 
 ## Sources
 
