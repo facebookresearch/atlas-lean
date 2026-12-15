@@ -255,8 +255,9 @@ probability at most $e^{-n}$ when $(u, v, w)$ is a Diffie–Hellman triple, and 
 probability at most $e^{-n}$ when it is not.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
-(Exercises 10.8–10.10)][boneh2023graduate], stated there for an efficient distinguisher with an
-inverse-polynomial advantage and a negligible error probability. -/
+(Exercises 10.8–10.10)][boneh2023graduate], stated there for an efficient distinguisher whose
+probabilities of outputting $1$ on real and on random triples differ by $\varepsilon$ with
+$1/\varepsilon$ polynomially bounded, and with a negligible error probability. -/
 theorem worstCaseDecider_spec [Fintype G] [Fact q.Prime] (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
     (hcard : Fintype.card G = q) (D : G → G → G → S → Bool) {ε : ℝ} (hε : 0 < ε)
     (hD : ε ≤ ElGamal.ddhAdvantage q g D) {n N : ℕ} (hN : 25 * ((n : ℝ) + 2) ≤ 2 * N * ε ^ 2)
