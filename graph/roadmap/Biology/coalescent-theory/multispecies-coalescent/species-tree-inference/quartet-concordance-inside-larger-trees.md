@@ -12,22 +12,13 @@ Let $\sigma^+$ be a rooted metric species tree on a taxon set $X$, with internal
 
 ## Proof depends on
 
-- [Independent taxon deletion commutes with the multispecies coalescent](../gene-tree-prob-restrict-clusters.md), applied to the event that the gene tree's unrooted topology restricts to $T'$
+- [Independent taxon deletion commutes with the multispecies coalescent](../gene-tree-prob-restrict-clusters.md)
 - [Restrict Clusters](../restrict-clusters.md)
-- Allman, Degnan and Rhodes, Section 4.3, the observation immediately before Lemma 5.
 
 ## Expansion
 
-1. Show that unrooting commutes with restriction: the [unrooted topology](../unrooted-topology.md) of the [restricted gene tree](../restrict-clusters.md) on $S$ is $T(S)$, where $T$ is the unrooted topology of the gene tree on $X$. With this step the identity is the [taxon-deletion lemma](../gene-tree-prob-restrict-clusters.md) applied to the set of rooted gene trees whose unrooted topology is $T'$.
-2. Extend the statement to $|S|<3$: the [restricted species tree](../restrict-tree.md) is defined for every $S$ (none when $S$ is empty), but unrooted binary gene trees on fewer than three taxa need a stated convention.
+1. Show that unrooting commutes with restriction: the [unrooted topology](../unrooted-topology.md) of the [restricted gene tree](../restrict-clusters.md) on $S$ is $T(S)$, where $T$ is the unrooted topology of the gene tree on $X$ (Allman, Degnan and Rhodes, Section 4.3, before Lemma 5).
 
-## Remarks
-
-The source's claims beyond the statement above.
-
-> While we state the lemma for unrooted gene trees, there is of course a similar statement for the distribution of rooted gene trees.
-
-— Allman, Degnan and Rhodes, Section 4.3, immediately before Lemma 5.
 
 ## Sources
 
