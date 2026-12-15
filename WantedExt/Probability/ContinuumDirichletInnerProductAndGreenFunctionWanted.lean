@@ -19,14 +19,14 @@ public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 @[expose] public noncomputable section
 
 open Filter InnerProductSpace MeasureTheory Set
-open scoped Gradient Laplacian RealInnerProductSpace
+open scoped Gradient Laplacian RealInnerProductSpace Topology
 
 namespace WantedExt.Probability.ContinuumDirichletInnerProductAndGreenFunctionWanted
 
 /- Data specifying the Dirichlet Hilbert-space completion and the correspondingly normalized
 Dirichlet Green kernel of a planar domain. -/
 @[nolint docBlame]
-structure PlanarDirichletGreenData (D : Opens ℂ) where
+structure PlanarDirichletGreenData (D : TopologicalSpace.Opens ℂ) where
   H0One : Type
   [normedAddCommGroup : NormedAddCommGroup H0One]
   [normedSpace : NormedSpace ℝ H0One]
@@ -90,7 +90,7 @@ The Sheffield and Berestycki–Powell sources use the unscaled form. Berestycki�
 and decomposition results assume regular simply connected domains, and their equation (1.20)
 gives the disk kernel only with pole `0`; those passages do not prove the general Greenian-domain
 boundary clause or state the displayed all-poles disk formula. -/
-public def_wanted planarDirichletInnerProductAndGreenFunction (D : Opens ℂ)
+public def_wanted planarDirichletInnerProductAndGreenFunction (D : TopologicalSpace.Opens ℂ)
     (hDconn : IsConnected (D : Set ℂ)) (hDproper : (D : Set ℂ) ≠ Set.univ)
     (hDgreen :
       WantedExt.Probability.WeightedLogarithmicEnergy.HasPositiveLogarithmicCapacity
