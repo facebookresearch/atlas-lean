@@ -121,7 +121,11 @@ The controller has a memory, so the policy is history-dependent, as the source's
 information its memory carries, the segment's target and whether a waiting period is running,
 is exactly what the source's policy uses, and the process stays a Markov chain on the pairs.
 Nothing here restricts the policy to the current infected set. The memory is finite and carries
-a measurable structure, which the chain's state space needs; the source's own memory is finite.
+the discrete measurable structure, in which every set is measurable, as the chain's state space
+needs: the mean hitting time is then an integral of a measurable function, and the repository's
+results identifying it apply. A coarser structure would leave `∫⁻` a lower integral, which a
+controller could make small without curing along any crusade. The source's own memory is
+finite, holding the current segment's target and whether a waiting period is running.
 
 The constants come before the network, so they do not depend on it, which is what the source's
 "fixed constant" and `O(n log² n / r)` ask for. The restriction to `n ≥ 2` excludes the one-node
@@ -147,7 +151,7 @@ theorem_wanted exists_policy_lintegral_extinctionTime_le :
         α * cutwidth N.w * Real.logb 2 (Fintype.card V) ^ 2 ≤ r →
         8 * N.maxDegree * Real.logb 2 (Fintype.card V) ≤ r →
         ∃ (M : Type u) (_ : Fintype M) (_ : DecidableEq M) (_ : MeasurableSpace M)
-          (c : CuringController V M) (m₀ : M),
+          (_ : DiscreteMeasurableSpace M) (c : CuringController V M) (m₀ : M),
           IsPolicy r c ∧
           ∃ hQ : IsRateMatrix (curingRateMatrix N c), ∀ S₀ : Finset V,
             ∫⁻ ω, ctmcHittingTime (curingRateMatrix N c) (S₀, m₀) {s | s.1 = ∅} ω
