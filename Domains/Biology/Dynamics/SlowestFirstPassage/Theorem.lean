@@ -5,18 +5,23 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Analysis.SpecialFunctions.LambertWFunction
-public import MathlibExt.Analysis.SpecialFunctions.LambertWPrincipalBranch
-public import MathlibExt.Probability.Distributions.Gumbel
+public import Domains.Biology.Dynamics.SlowestFirstPassage.Centering
+public import Domains.Biology.Dynamics.SlowestFirstPassage.JointCDF
+public import Domains.Biology.Dynamics.SlowestFirstPassage.LimitLaw
+public import Domains.Biology.Dynamics.SlowestFirstPassage.WeakConvergence
 public import CSLibExt.Bioinformatics.Alignment.ScoreSignificance.TwoSequence
-public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
-public import Mathlib.Probability.Independence.Basic
-public import Mathlib.Data.List.Sort
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+
+/-!
+# Gumbel-type limits of the slowest first-passage times
+
+The proof of `slowest_firstPassage_limits`: the binomial law of the order statistics, the
+Lambert-W centering, the joint distribution functions of the slowest observations and of the
+logarithmic Poisson arrival times, and convergence in distribution from distribution functions.
+-/
 
 @[expose] public section
 
@@ -25,34 +30,9 @@ namespace WantedExt.Biology.SlowestFirstPassageWanted
 open MeasureTheory ProbabilityTheory Filter Topology Real
 open scoped BigOperators
 
-/-- The lower real Lambert branch `W₋₁`: for `-exp (-1) ≤ x < 0`, the unique `y ≤ -1` with
-`y * exp y = x`; `0` elsewhere. -/
-noncomputable def lowerLambertW (x : ℝ) : ℝ :=
-  if hx : -exp (-1) ≤ x ∧ x < 0 then
-    (Classical.choose
-      (MetaMathlibExt.existsUnique_lambertMap_lower_preimage hx.1 hx.2).exists).val
-  else 0
-
-/-- The reference centering: `log (AN)` for `p = 0`, and
-`p W₀ ((AN)^(1/p)/p)` or `p W₋₁ ((AN)^(1/p)/p)` for positive or negative `p`, with `W₀` the
-principal branch `MetaMathlibExt.lambertW`. -/
-noncomputable def referenceCenter (A p : ℝ) (N : ℕ) : ℝ :=
-  if p = 0 then log (A * N)
-  else if 0 < p then p * MetaMathlibExt.lambertW ((A * N) ^ (1 / p) / p)
-  else p * lowerLambertW ((A * N) ^ (1 / p) / p)
-
-/-- For `k < N`, the `(k+1)`-st slowest of the first `N` observations,
-namely the ascending order statistic `T_{N-k,N}`. For `k ≥ N` the value is zero.
-The sample indices `0, …, N-1` correspond to the searchers `1, …, N`. -/
-noncomputable def slowestOrderStatistic {Ω : Type*} (τ : ℕ → Ω → ℝ)
-    (k N : ℕ) (ω : Ω) : ℝ :=
-  (((List.range N).map (fun i => τ i ω)).mergeSort
-    (fun x y => decide (y ≤ x))).getD k 0
-
-/-- The limit variable `-log (E₁ + ⋯ + E_{k+1})`, with `E₁` indexed by zero. -/
-noncomputable def logArrival {Ω : Type*} (E : ℕ → Ω → ℝ) (k : ℕ) (ω : Ω) : ℝ :=
-  -log (∑ i ∈ Finset.range (k + 1), E i ω)
-
+-- The statement is kept verbatim from its wanted form: the proof does not need `hpos`, and the
+-- binder name `htail` is part of the statement.
+set_option linter.unusedVariables false in
 /-- **Gumbel-type limits of the slowest first-passage times.**
 The `τ i` are independent copies of a measurable, almost surely positive, finite real
 first-passage time. Its survival function has tail
@@ -79,7 +59,7 @@ https://doi.org/10.1007/s00285-023-01921-9; arXiv:2206.09255v2,
 Theorem 1, Corollary 3, and equations (6), (10)–(11)
 (journal version: Theorem 1 and Corollary 1).
 Equation (11) is read with absolute values for negative `p`. -/
-theorem_wanted slowest_firstPassage_limits
+theorem slowest_firstPassage_limits
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     (P : Measure Ω) [IsProbabilityMeasure P]
     (Q : Measure Ω') [IsProbabilityMeasure Q]
@@ -121,6 +101,72 @@ theorem_wanted slowest_firstPassage_limits
             rate * slowestOrderStatistic τ (k - j.val) N ω - b N)
           atTop (fun ω => fun j : Fin (k + 1) => logArrival E (k - j.val) ω)
           (fun _ => P) Q)) ∧
-    (∀ y : ℝ, (Q {ω | logArrival E 0 ω ≤ y}).toReal = gumbelCDF 0 1 y))
+    (∀ y : ℝ, (Q {ω | logArrival E 0 ω ≤ y}).toReal = gumbelCDF 0 1 y)) := by
+  intro S
+  have hS : ∀ t, S t = (P {ω | t < τ 0 ω}).toReal := fun t => rfl
+  refine ⟨fun N k hk t => slowestOrderStatistic_cdf P τ hτ hindep hident hk t, ?_⟩
+  intro htail
+  -- the joint convergence in distribution, for every `k`, and an admissible centering `b`
+  have hjoint : ∀ b : ℕ → ℝ, Tendsto (fun N => b N - referenceCenter A p N) atTop (𝓝 0) →
+      ∀ k : ℕ, TendstoInDistribution
+        (fun N ω => fun j : Fin (k + 1) =>
+          rate * slowestOrderStatistic τ (k - j.val) N ω - b N)
+        atTop (fun ω => fun j : Fin (k + 1) => logArrival E (k - j.val) ω)
+        (fun _ => P) Q := by
+    intro b hb k
+    refine tendstoInDistribution_of_tendsto_cdf_pi P Q _ _
+      (fun N => Measurable.of_eval fun j =>
+        ((measurable_slowestOrderStatistic hτ _ N).const_mul rate).sub_const _)
+      (Measurable.of_eval fun j => measurable_logArrival hE _) ?_
+    intro y
+    have hset : ∀ N : ℕ, {ω | ∀ j : Fin (k + 1),
+        rate * slowestOrderStatistic τ (k - j.val) N ω - b N ≤ y j} =
+        {ω | ∀ m : Fin (k + 1), slowestOrderStatistic τ m N ω ≤
+          (y (Fin.rev m) + b N) / rate} := by
+      intro N
+      ext ω
+      simp only [Set.mem_ofPred_eq]
+      constructor
+      · intro h m
+        have := h (Fin.rev m)
+        rw [Fin.val_rev, show k - (k + 1 - ((m : ℕ) + 1)) = m by omega] at this
+        rw [le_div_iff₀ hRate]
+        linarith
+      · intro h j
+        have := h (Fin.rev j)
+        rw [Fin.val_rev, show k + 1 - ((j : ℕ) + 1) = k - j by omega, le_div_iff₀ hRate,
+          Fin.rev_rev] at this
+        linarith
+    have hlimset : {ω | ∀ j : Fin (k + 1), logArrival E (k - j.val) ω ≤ y j} =
+        {ω | ∀ m : Fin (k + 1), logArrival E m ω ≤ y (Fin.rev m)} := by
+      ext ω
+      simp only [Set.mem_ofPred_eq]
+      constructor
+      · intro h m
+        have := h (Fin.rev m)
+        rwa [Fin.val_rev, show k - (k + 1 - ((m : ℕ) + 1)) = m by omega] at this
+      · intro h j
+        have := h (Fin.rev j)
+        rwa [Fin.val_rev, show k + 1 - ((j : ℕ) + 1) = k - j by omega, Fin.rev_rev] at this
+    simp_rw [hset, hlimset]
+    rw [logArrival_joint_cdf Q E hEindep hElaw k (fun m => y (Fin.rev m))]
+    refine tendsto_joint_cdf P τ hτ hindep hident k (fun N m => (y (Fin.rev m) + b N) / rate)
+      (fun m => exp (-y (Fin.rev m))) fun m => ?_
+    exact tendsto_mul_survival A rate p hA hRate S htail b hb (y (Fin.rev m))
+  refine ⟨fun hp => lowerArg_eventually A p hA hp, exp_one_lt_eventually A hA,
+    tendsto_logCenter_sub_referenceCenter A p hA,
+    fun hp => tendsto_absCenter_sub_referenceCenter A p hA hp, ?_,
+    fun y => logArrival_zero_cdf Q E hEindep hElaw y⟩
+  intro b hb
+  refine ⟨tendsto_admissible A p hA b hb, fun k => ?_⟩
+  have hJ := hjoint b hb k
+  have hU : TendstoInDistribution (fun N ω => rate * slowestOrderStatistic τ k N ω - b N)
+      atTop (logArrival E k) (fun _ => P) Q := by
+    have h0 := hJ.continuous_comp (g := fun v : Fin (k + 1) → ℝ => v 0) (continuous_apply 0)
+    simpa [Function.comp_def] using h0
+  refine ⟨hU, fun y => logArrival_cdf Q E hEindep hElaw k y, fun y => ?_, hJ⟩
+  rw [← logArrival_cdf Q E hEindep hElaw k y]
+  exact tendsto_cdf_of_tendstoInDistribution P Q _ _ hU y
+    (logArrival_atom Q E hEindep hElaw k y)
 
 end WantedExt.Biology.SlowestFirstPassageWanted
