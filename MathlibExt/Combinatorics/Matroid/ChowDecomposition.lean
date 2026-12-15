@@ -274,7 +274,7 @@ theorem exists_eRank_eq_add_one (N : _root_.Matroid α) [N.Finite] [N.Loopless]
 /-- If `i` is a coloop of a finite matroid `M`, then
 $\operatorname{rk}(M \setminus \{i\}) + 1 = \operatorname{rk}(M)$, where $\operatorname{rk}$ is the
 rank `eRank`. -/
-theorem eRank_deleteElem_add_one_of_isColoop {M : _root_.Matroid α} [M.Finite] {i : α}
+theorem eRank_deleteElem_add_one_of_isColoop {M : _root_.Matroid α} {i : α}
     (hic : M.IsColoop i) : (M ＼ {i}).eRank + 1 = M.eRank := by
   have hi := hic.mem_ground
   rw [_root_.Matroid.eRank_deleteElem, ← M.eRk_ground]
