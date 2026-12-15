@@ -361,7 +361,9 @@ theorem horizontalCompleteFilteredTotalMonoOver_upper (p : ℕ) :
     CategoryTheory.Functor.nonnegativeEIntMap, CategoryTheory.Functor.nonnegativeIntToTopMap,
     CategoryTheory.Functor.nonnegativeIntObjIso, CategoryTheory.Functor.nonnegativeIntObj,
     CategoryTheory.Functor.nonnegativeIntExtension, WithBotTop.rec, WithBotTop.coe,
-    Int.toNat_natCast, partialTotalFunctor, partialTotalToTotal, horizontalTotalFiltration]
+    Int.toNat_natCast, partialTotalFunctor, partialTotalToTotal, horizontalTotalFiltration,
+    eqToIso, eqToHom_refl, Category.id_comp, Category.comp_id]
+  all_goals rfl
 
 /-- The upper-subobject comparison with a natural filtration stage.
 
@@ -461,11 +463,17 @@ theorem horizontalFilteredTotalι_topProjection
         change pq.val.val.1 + pq.val.val.2 = p + q at hmem
         dsimp [horizontalFilteredTopIndex]
         omega
+    have hsum : pq.val.val.1 + pq.val.val.2 = p + q := by
+      have hm := pq.val.property
+      change pq.val.val.1 + pq.val.val.2 = p + q at hm
+      exact hm
     change K.partialTotalComponent p ⟨pq.val.val.1, Nat.lt_succ_of_le pq.property⟩
-      pq.val.val.2 (p + q) pq.val.property ≫
+      pq.val.val.2 (p + q) hsum ≫
         ((K.partialTotalRowQuotient p).f (p + q) ≫ (K.totalRowXIso p q (p + q) rfl).hom) = 0
-    rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalRowQuotient_eq_zero
-      p _ _ _ _ hne, zero_comp]
+    rw [← Category.assoc,
+      K.partialTotalComponent_comp_partialTotalRowQuotient_eq_zero p
+        ⟨pq.val.val.1, Nat.lt_succ_of_le pq.property⟩ pq.val.val.2 (p + q) hsum hne,
+      zero_comp]
 
 /-- The identity on the top filtered summand.
 
@@ -489,10 +497,9 @@ theorem horizontalFilteredTopι_eq_native_section (p q : ℕ) :
   change K.partialTotalComponent p ⟨p, Nat.lt_succ_self p⟩ q (p + q) rfl =
     (K.partialTotalLastRowIso p).inv.f q ≫
       (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) p q (p + q) rfl
-  unfold partialTotalComponent
+  unfold partialTotalComponent partialTotal
   dsimp only
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
-  rfl
+  simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
 
 /-- Vanishing of a lower-column summand under top projection.
 
@@ -634,8 +641,16 @@ theorem horizontalFilteredTotalToTotal_totalTopProjection (p q : ℕ) :
       horizontalFilteredTopProjection K p q := by
   apply horizontalFilteredTotal_hom_ext K p (p + q)
   rintro ⟨⟨⟨a, b⟩, hab⟩, ha⟩
-  rw [← Category.assoc, horizontalFilteredTotalι_toTotal,
-    ιTotal_horizontalTotalTopProjection]
+  have hsum : a + b = p + q := by
+    have hm := hab
+    change a + b = p + q at hm
+    exact hm
+  rw [← Category.assoc, horizontalFilteredTotalι_toTotal]
+  change K.ιTotal (ComplexShape.down ℕ) a b (p + q) hsum ≫
+      horizontalTotalTopProjection K p q =
+    horizontalFilteredTotalι K p (p + q) ⟨⟨(a, b), hab⟩, ha⟩ ≫
+      horizontalFilteredTopProjection K p q
+  rw [ιTotal_horizontalTotalTopProjection K p q a b hsum]
   by_cases hap : a = p
   · subst a
     have hb : b = q := by
@@ -770,6 +785,7 @@ theorem horizontalFilteredTotalD_topProjection (p q : ℕ) :
     rw [← hfactor, ← Category.assoc, hD, Category.assoc]
   apply horizontalFilteredTotal_hom_ext K p (p + q + 1)
   rintro ⟨⟨⟨a, b⟩, hab⟩, ha⟩
+  change a ≤ p at ha
   let idx : DownNatHorizontalFilteredFiber (p + q + 1) p := ⟨⟨(a, b), hab⟩, ha⟩
   calc
     horizontalFilteredTotalι K p (p + q + 1) idx ≫
@@ -793,8 +809,9 @@ theorem horizontalFilteredTotalD_topProjection (p q : ℕ) :
           (ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
             (ComplexShape.down ℕ) (p, q + 1) • (K.X p).d (q + 1) q))
           (horizontalFilteredTopι_topProjection K p (q + 1))
-        simp only [Category.id_comp, Category.assoc] at hproj
-        exact (ιTotal_d_horizontalTotalTopProjection_top K p q).trans hproj.symm
+        simp only [horizontalFilteredTopIndex, Category.id_comp, Category.assoc] at hproj
+        simpa only [idx, horizontalFilteredTopIndex, Category.assoc] using
+          (ιTotal_d_horizontalTotalTopProjection_top K p q).trans hproj.symm
       · have hlt : a < p := by omega
         have hproj := congrArg (fun f => f ≫
           (ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
