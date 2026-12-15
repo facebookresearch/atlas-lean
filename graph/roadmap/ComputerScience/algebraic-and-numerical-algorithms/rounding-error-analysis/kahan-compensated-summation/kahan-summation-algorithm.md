@@ -14,22 +14,7 @@ The page assumes that the summands are binary floating-point numbers with $p$-bi
 
 ## Remarks
 
-The source prints the algorithm as this program (Goldberg, Theorem 8, p. 34):
-
-```
-S = X[1]
-C = 0
-for j = 2 to N {
-  Y = X[j] − C
-  T = S + Y
-  C = (T − S) − Y
-  S = T
-}
-```
-
-It fixes its rounding in Section 1.5: operations "computed exactly then rounded to the nearest floating-point number" "will be called exactly rounded", and "Throughout the rest of this paper, round to even will be used." (p. 13). Its formats are general: "Floating-point representations have a base $\beta$ (which is always assumed to be even) and a precision $p$." (Section 1.1, p. 6).
-
-The page adds base 2, the unbounded exponent range and that the summands are floating-point numbers; Theorem 8 states none of them.
+The source's claims beyond the statement above. Goldberg calls an operation exactly rounded when its result is the exact result rounded to the nearest floating-point number, and uses round to even from Section 1.5 on (p. 13). His floating-point formats have a general base $\beta$, always taken to be even, and a precision $p$ (Section 1.1, p. 6). The page adds base 2, the unbounded exponent range and that the summands are floating-point numbers; Theorem 8 states none of them.
 
 ## Depends on
 
