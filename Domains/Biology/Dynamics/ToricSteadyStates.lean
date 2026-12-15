@@ -97,7 +97,11 @@ theorem massActionField_eq_sigmaMap (y : C → S → ℕ) (κ : C → C → ℝ)
   funext fun s => (sigmaMap_apply y κ _ s).symm
 
 omit [Fintype S] in
-private theorem mem_ker_iff_ratios {y : C → S → ℕ} {κ : C → C → ℝ} {ι : Type*}
+/-- **Kernel membership by constant block ratios.** Let $b$ be a basis of $\ker \Sigma$ satisfying
+Condition 3.1 for a partition of the complexes into blocks, with $b_i$ supported exactly on the
+block $i$. A vector $w \in \mathbb{R}^C$ lies in $\ker \Sigma$ if and only if, for every block $i$
+and all complexes $c, c'$ in it, $w_c / (b_i)_c = w_{c'} / (b_i)_{c'}$. -/
+theorem mem_ker_iff_ratios {y : C → S → ℕ} {κ : C → C → ℝ} {ι : Type*}
     (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ))) {part : C → ι}
     (h31 : Condition31 y κ b part) (w : C → ℝ) :
     w ∈ LinearMap.ker (sigmaMap y κ) ↔

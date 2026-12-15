@@ -105,54 +105,6 @@ private theorem log_prod_pow {s : ℕ} {x : Fin s → ℝ} (hx : ∀ i, 0 < x i)
   rw [Real.log_prod hp]
   simp only [Real.log_pow]
 
-/-- Kernel membership as equal ratios on each Condition 3.1 block. This is the statement of
-`WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.mem_ker_iff_ratios`
-(`Domains/Biology/Dynamics/ToricSteadyStates.lean`), which is `private` there, specialized to
-`Fin` index types and the complex-pair rates `complexPairRates G y k` of the
-reaction network `G`. -/
-private theorem mem_ker_iff_ratios {s r m d : ℕ} {G : ReactionNetwork (Fin s) (Fin r)}
-    {y : Fin m → Fin s → ℕ} {k : Fin r → ℝ}
-    (b : Module.Basis (Fin d) ℝ (LinearMap.ker (sigmaMap y (complexPairRates G y k))))
-    {part : Fin m → Fin d}
-    (h31 : Condition31 y (complexPairRates G y k) b part) (w : Fin m → ℝ) :
-    w ∈ LinearMap.ker (sigmaMap y (complexPairRates G y k)) ↔
-      ∀ i c c', part c = i → part c' = i →
-        w c / (b i : Fin m → ℝ) c = w c' / (b i : Fin m → ℝ) c' := by
-  classical
-  have hsurj : Function.Surjective part := by
-    intro i
-    by_contra hi
-    apply b.ne_zero i
-    apply Subtype.ext
-    funext c
-    exact not_ne_iff.mp (fun hc => hi ⟨c, (h31 i c).mp hc⟩)
-  have hsum (a : Fin d → ℝ) (c : Fin m) :
-      (↑(∑ i, a i • b i) : Fin m → ℝ) c = a (part c) * (b (part c) : Fin m → ℝ) c := by
-    simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    apply Finset.sum_eq_single (part c)
-    · intro i _ hi
-      rw [not_ne_iff.mp (fun h => hi ((h31 i c).mp h).symm), mul_zero]
-    · simp
-  constructor
-  · intro hw i c c' hc hc'
-    let z : LinearMap.ker (sigmaMap y (complexPairRates G y k)) := ⟨w, hw⟩
-    have hw' (d : Fin m) (hd : part d = i) : w d = b.repr z i * (b i : Fin m → ℝ) d := by
-      simpa only [b.sum_repr, hd, z] using hsum (b.repr z) d
-    rw [hw' c hc, hw' c' hc', mul_div_cancel_right₀ _ ((h31 i c).mpr hc),
-      mul_div_cancel_right₀ _ ((h31 i c').mpr hc')]
-  · intro hrat
-    let r := Function.surjInv hsurj
-    have hr (i : Fin d) : part (r i) = i := Function.rightInverse_surjInv hsurj i
-    let a : Fin d → ℝ := fun i => w (r i) / (b i : Fin m → ℝ) (r i)
-    have heq : (↑(∑ i, a i • b i) : Fin m → ℝ) = w := by
-      funext c
-      rw [hsum]
-      dsimp only [a]
-      rw [← hrat (part c) c (r (part c)) rfl (hr (part c))]
-      exact div_mul_cancel₀ _ ((h31 (part c) c).mpr rfl)
-    rw [← heq]
-    exact (∑ i, a i • b i).property
-
 /-- When `y` injectively enumerates exactly the complexes of `G`, the reaction-based
 mass-action field equals the complex-based one with complex-pair rates. -/
 private theorem massAction_transfer {s r m : ℕ} (G : ReactionNetwork (Fin s) (Fin r))
