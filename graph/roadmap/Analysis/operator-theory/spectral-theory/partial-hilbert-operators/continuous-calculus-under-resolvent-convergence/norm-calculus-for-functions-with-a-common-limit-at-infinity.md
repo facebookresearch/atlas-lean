@@ -8,6 +8,7 @@ Equivalently for the condition on $f$, it is continuous on the one-point compact
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
