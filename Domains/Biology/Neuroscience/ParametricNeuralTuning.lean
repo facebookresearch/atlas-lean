@@ -8,13 +8,41 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import MathlibExt.Probability.Statistics.PoissonLikelihood
-public import Domains.Biology.Neuroscience.PoissonSpikeCountEncoding
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.Linarith
+
+/-!
+# Parametric neural tuning curves and population encoding model
+
+Population tuning models of `N ≥ 1` neurons over an open stimulus set `Θ ⊆ ℝᴰ` or over the
+circle `Real.Angle`: positive `C¹` tuning curves with a response law, of counts with means
+`T * fᵢ(s)` or of rates with means `fᵢ(s)`, for each stimulus (`CountResponseLaw`,
+`RateResponseLaw`, `PopulationResponseLaw`, `EuclideanPopulationTuningModel`,
+`CirclePopulationTuningModel`), and the Gaussian and cosine tuning families
+(`gaussianTuning`, `cosineTuning`).
+
+## Main definitions
+
+* `WantedExt.Biology.ParametricNeuralTuningWanted.parametric_neural_tuning_models` builds the
+  Gaussian population tuning model on `Θ` and the cosine population tuning model on the
+  circle, each with its supplied response law. The construction proves that the Gaussian curves
+  are `C¹` and positive on `Θ`, and that the cosine curves are positive and `C¹` along
+  `ℝ → Real.Angle`, with values at least `r₀ - r₁ > 0`; these proofs are derived here.
+
+The definitions keep the names they had as wanted declarations.
+
+Sources: P. Dayan and L. F. Abbott, *Theoretical Neuroscience* (MIT Press, 2001),
+Chapter 3, §3.3, https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/;
+L. F. Abbott and P. Dayan, "The effect of correlated variability on the accuracy of a
+population code", *Neural Computation* 11(1) (1999), 91–101,
+https://doi.org/10.1162/089976699300016827.
+-/
 
 @[expose] public section
 
@@ -108,7 +136,7 @@ Chapter 3, §3.3, https://mitpress.mit.edu/9780262541855/theoretical-neuroscienc
 L. F. Abbott and P. Dayan, "The effect of correlated variability on the accuracy of a
 population code", *Neural Computation* 11(1) (1999), 91–101,
 https://doi.org/10.1162/089976699300016827. -/
-public def_wanted parametric_neural_tuning_models
+public def parametric_neural_tuning_models
     (D N : ℕ) (hD : 1 ≤ D) (hN : 1 ≤ N)
     (Θ : Set (EuclideanSpace ℝ (Fin D))) (hΘ : IsOpen Θ)
     (T : ℝ) (hT : 0 < T)
@@ -122,6 +150,37 @@ public def_wanted parametric_neural_tuning_models
     {m : EuclideanPopulationTuningModel D N Θ T (gaussianTuning D N F σ c) //
       m.response = gaussianResponse} ×
     {m : CirclePopulationTuningModel N T (cosineTuning N r₀ r₁ θ) //
-      m.response = cosineResponse}
+      m.response = cosineResponse} :=
+  have _ := hσ
+  have _ := hr₀
+  have _ := hθ
+  (⟨{ dimension_pos := hD
+      population_pos := hN
+      domain_open := hΘ
+      exposure_pos := hT
+      regularity := fun i => by
+        have h : ContDiff ℝ 1 (fun s => gaussianTuning D N F σ c s i) := by
+          unfold gaussianTuning
+          exact contDiff_const.mul (Real.contDiff_exp.comp
+            ((((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const)).neg).div_const _))
+        exact h.contDiffOn
+      positive := fun s _ i => mul_pos hF (Real.exp_pos _)
+      response := gaussianResponse }, rfl⟩,
+   ⟨{ population_pos := hN
+      exposure_pos := hT
+      regularity := fun i => by
+        have h : (fun x : ℝ => cosineTuning N r₀ r₁ θ (x : Real.Angle) i) =
+            fun x => r₀ + r₁ * Real.cos (x - θ i) := by
+          funext x
+          rw [cosineTuning, ← Real.Angle.coe_sub, Real.Angle.cos_coe]
+        rw [h]
+        exact contDiff_const.add (contDiff_const.mul
+          (Real.contDiff_cos.comp (contDiff_id.sub contDiff_const)))
+      positive := fun s i => by
+        induction s using Real.Angle.induction_on with
+        | h x =>
+          rw [cosineTuning, ← Real.Angle.coe_sub, Real.Angle.cos_coe]
+          nlinarith [Real.neg_one_le_cos (x - θ i)]
+      response := cosineResponse }, rfl⟩)
 
 end WantedExt.Biology.ParametricNeuralTuningWanted
