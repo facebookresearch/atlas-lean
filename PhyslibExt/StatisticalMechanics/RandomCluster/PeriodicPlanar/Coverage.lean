@@ -77,6 +77,7 @@ def PeriodicGraph.bufferedTwoPointEvent (P : PeriodicGraph V) (N : ℕ)
     Set (ConfigSpace (Sym2 (P.BufferedVertex N))) :=
   {omega | (FK.openSub (P.bufferedGraph N) omega).Reachable x y}
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedTwoPointEvent_isIncreasing
     (P : PeriodicGraph V) (N : ℕ) (x y : P.BufferedVertex N) :
     IsIncreasing (P.bufferedTwoPointEvent N x y) := by
@@ -94,6 +95,7 @@ noncomputable def PeriodicGraph.bufferedPairShell (P : PeriodicGraph V) (N : ℕ
   ⋃ xy ∈ pairs, P.bufferedCylinder N
     (P.bufferedTwoPointEvent N xy.1 xy.2)
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedTwoPointCylinder_subset_twoPointEvent
     (P : PeriodicGraph V) (N : ℕ) (x y : P.BufferedVertex N) :
     P.bufferedCylinder N (P.bufferedTwoPointEvent N x y) ⊆
