@@ -40,8 +40,8 @@ the nonce-based game, and `(m, i)` was never a signing query, so it wins there t
 
 ## References
 
-* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
-  Section 7.5 (nonce-based MACs, Attack Game 7.4, pp. 273–274).
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (§7.5, nonce-based MACs,
+  Attack Game 7.4, pp. 273–274)][boneh2023graduate]
 -/
 
 @[expose] public section
