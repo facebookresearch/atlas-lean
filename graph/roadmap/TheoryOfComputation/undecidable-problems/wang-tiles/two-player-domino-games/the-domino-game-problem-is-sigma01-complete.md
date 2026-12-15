@@ -21,23 +21,30 @@ not [decidable](../../../computability/decidable-and-recognizable-predicates/tm2
 
 ## Proof depends on
 
-- [The domino game problem on $\mathbb{Z}^d$ is in $\Sigma^0_1$](the-domino-game-problem-is-in-sigma01.md)
 - [Emptiness of a subshift of finite type reduces to the domino game](emptiness-reduces-to-the-domino-game.md)
 - [Emptiness of subshifts of finite type is $\Sigma^0_1$-complete in dimension at least 2](../emptiness-of-sfts-is-sigma01-complete.md)
 - [Σ₁ is the class of recursively enumerable predicates](../../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
-## Proof
+## Expansion
 
-Membership is the [$\Sigma^0_1$ upper bound](the-domino-game-problem-is-in-sigma01.md). For hardness, every predicate in
-$\Sigma_1$ many-one reduces to $\mathrm{DP}(\mathbb{Z}^d)$, the set of presentations of empty subshifts of finite type on
-$\mathbb{Z}^d$, by the [$\Sigma^0_1$-completeness of emptiness](../emptiness-of-sfts-is-sigma01-complete.md), and
-$\mathrm{DP}(\mathbb{Z}^d)$ many-one reduces to $\mathrm{dgame}(\mathbb{Z}^d)$ by the
-[reduction to the domino game](emptiness-reduces-to-the-domino-game.md); composing the two computable maps gives the
-reduction. The halting predicate is recursively enumerable, hence in $\Sigma_1$, so it reduces to
-$\mathrm{dgame}(\mathbb{Z}^d)$; a decision procedure for $\mathrm{dgame}(\mathbb{Z}^d)$ would then decide halting, which is
-impossible.
+This page is still to expand: its hardness half rests on pages of this folder, but its membership half needs a page
+that the graph does not have yet.
+
+- *Hardness.* Every predicate in $\Sigma_1$ many-one reduces to $\mathrm{DP}(\mathbb{Z}^d)$, the set of presentations of
+  empty subshifts of finite type on $\mathbb{Z}^d$, by the
+  [$\Sigma^0_1$-completeness of emptiness](../emptiness-of-sfts-is-sigma01-complete.md), and $\mathrm{DP}(\mathbb{Z}^d)$
+  many-one reduces to $\mathrm{dgame}(\mathbb{Z}^d)$ by the [reduction to the domino game](emptiness-reduces-to-the-domino-game.md);
+  composing the two computable maps gives the reduction. The halting predicate is recursively enumerable, hence in
+  $\Sigma_1$, so it reduces to $\mathrm{dgame}(\mathbb{Z}^d)$, and a decision procedure for $\mathrm{dgame}(\mathbb{Z}^d)$ would
+  decide halting, which is impossible.
+- *Membership.* The source derives $\mathrm{dgame}(\mathbb{Z}^d) \in \Sigma^0_1$ (its Proposition 1) from its Lemma 1: $B$ wins
+  $\Gamma(\mathcal{A}, \mathcal{F}, \mathbb{Z}^d)$ exactly when $B$ wins $\Gamma(\mathcal{A}, \mathcal{F}, \{-n, \dots, n\}^d)$ for every
+  $n \ge 1$; given that, a win of $A$ is found by searching the finite games on the boxes. The published proof of
+  Lemma 1 does not close: its converse direction needs every position winning for $B$ on a smaller box to stay winning
+  for $B$ on a larger one. A good expansion gives Lemma 1 and Proposition 1 pages of their own, resting on a source
+  whose argument proves Lemma 1 in both directions.
 
 ## Remarks
 

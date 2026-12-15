@@ -68,7 +68,9 @@ For $d \ge 2$, $\mathrm{DP}(\mathbb{Z}^d)$ is not decidable, by its
 [$\Sigma^0_1$-completeness](../emptiness-of-sfts-is-sigma01-complete.md), where $\Sigma^0_1$ is the class $\Sigma_1$ of the
 linked computability pages, and the undecidability of halting, so neither is $\mathrm{nadgame}_s(\mathbb{Z}^d)$.
 
-A good expansion gives each construction a page of its own: the source's Proposition 4 for turn orders $wB^\omega$; the
+A good expansion also gives the existence of $f_A(s)$ for every balanced $s$ a page of its own, on a source that proves
+it (the source refers to M. Lothaire, *Algebraic Combinatorics on Words*, Chapter 2), and gives each construction a page
+of its own: the source's Proposition 4 for turn orders $wB^\omega$; the
 strategy by which $A$ builds isolated copies of a forbidden pattern when $f_A(s) > 1/2$; the reduction for
 $1/3 < f_A(s) \le 1/2$; its variant with letters in $\mathcal{A}^9 \cup \{\blacksquare\}$ for $0 < f_A(s) \le 1/3$; and the
 two cases with a single occurrence of $AA$ or of $ABA$, the first of which needs a settled source for its proof.

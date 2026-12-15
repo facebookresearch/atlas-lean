@@ -10,8 +10,6 @@ $d \ge 2$ if $0 < f_A \le 1/2$, and decidable for every $d$ if $f_A = 0$ or $f_A
 
 - [The two-player domino game](the-two-player-domino-game.md)
 - [A player has a winning strategy in the domino game exactly when the game is winning for that player](winning-strategies-and-winning-positions.md)
-- [Player $B$ wins the domino game on $\mathbb{Z}^d$ exactly when $B$ wins on every finite box](b-wins-on-the-lattice-iff-b-wins-on-every-box.md)
-- [The domino game problem on $\mathbb{Z}^d$ is in $\Sigma^0_1$](the-domino-game-problem-is-in-sigma01.md)
 - [Emptiness of a subshift of finite type reduces to the domino game](emptiness-reduces-to-the-domino-game.md)
 - [Deciding the winner of the two-player domino game is $\Sigma^0_1$-complete in dimension at least 2](the-domino-game-problem-is-sigma01-complete.md)
 - [Whether the first player can win the domino game within $T$ moves is decidable](winning-within-t-moves-is-decidable.md)
