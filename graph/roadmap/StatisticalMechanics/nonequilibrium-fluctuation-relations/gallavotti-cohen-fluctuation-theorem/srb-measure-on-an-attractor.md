@@ -46,6 +46,7 @@ Here absolute continuity means that $v_\alpha(N)=0$ implies $\sigma_\alpha(N)=0$
 
 ## Expansion
 
+- Define smooth manifolds with a Riemannian metric, $C^{1+\alpha}$ diffeomorphisms and flows, tangent spaces, the tangent bundle and its continuous subbundles (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
 - Define the basic sets of Smale's spectral decomposition for an Axiom A system (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2, Section 3).
 - Prove that for small $\epsilon$ the sets $\mathcal V^u_{x,\epsilon}$ are pieces of smooth local unstable manifolds (Ruelle, Chapter 2, Section 3).
 - Prove that $B$ has a partition into pieces of local unstable manifolds (Ruelle, Chapter 2, Section 4, first paragraph).
