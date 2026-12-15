@@ -34,16 +34,31 @@ private theorem isKSafety_one_empty : IsKSafety 1 (∅ : Set (ωLanguage Bool)) 
 -- Without nonemptiness the first reduction fails: the empty system is outside the empty
 -- hyperproperty, while its `1`-product is empty and so lies in every trace property.
 example : ¬ ∃ Khat : ωLanguage (Fin 1 → Bool), Khat.IsSafety ∧
-    ((⊥ : ωLanguage Bool) ∈ (∅ : Set (ωLanguage Bool)) ↔ kProduct 1 ⊥ ≤ Khat) := by
+    ∀ S : ωLanguage Bool, (S ∈ (∅ : Set (ωLanguage Bool)) ↔ kProduct 1 S ≤ Khat) := by
   rintro ⟨Khat, -, h⟩
-  exact Set.notMem_empty _ (h.mpr fun t ht => absurd (ht 0) (ωLanguage.notMem_bot _))
+  exact Set.notMem_empty _ ((h ⊥).mpr fun t ht => absurd (ht 0) (ωLanguage.notMem_bot _))
 
--- At `k = 2`, any `2`-safety hyperproperty of a nonempty system reduces to a safety property of
--- its `2`-product.
-example (S : ωLanguage Bool) (hS : ∃ t, t ∈ S) (K : Set (ωLanguage Bool))
-    (hK : IsKSafety 2 K) : ∃ Khat : ωLanguage (Fin 2 → Bool), Khat.IsSafety ∧
-      (S ∈ K ↔ kProduct 2 S ≤ Khat) :=
-  selfComposition_reduces_twoSafety.{0}.1 2 S hS K hK
+-- The reduction needs `k`-safety: no safety property of `1`-products decides the hyperproperty
+-- "at least two traces", since the `1`-product of a one-trace system lies in every trace property
+-- that contains the `1`-product of a two-trace system extending it.
+example : ¬ ∃ Khat : ωLanguage (Fin 1 → Bool), Khat.IsSafety ∧
+    ∀ S : ωLanguage Bool, (∃ t, t ∈ S) →
+      (S ∈ {T : ωLanguage Bool | ∃ t₁ ∈ T, ∃ t₂ ∈ T, t₁ ≠ t₂} ↔ kProduct 1 S ≤ Khat) := by
+  rintro ⟨Khat, -, h⟩
+  let a : ωSequence Bool := ωSequence.const true
+  let b : ωSequence Bool := ωSequence.const false
+  have hab : a ≠ b := fun e => Bool.noConfusion (congrArg (fun s : ωSequence Bool => s 0) e)
+  have hS : kProduct 1 (⟨{a, b}⟩ : ωLanguage Bool) ≤ Khat :=
+    (h ⟨{a, b}⟩ ⟨a, Or.inl rfl⟩).mp ⟨a, Or.inl rfl, b, Or.inr rfl, hab⟩
+  obtain ⟨t₁, h₁, t₂, h₂, hne⟩ := (h ⟨{a}⟩ ⟨a, rfl⟩).mpr fun t ht => hS fun i => Or.inl (ht i)
+  exact hne (h₁.trans h₂.symm)
+
+-- At `k = 2`, one safety property of `2`-products decides a `2`-safety hyperproperty for every
+-- nonempty system.
+example (K : Set (ωLanguage Bool)) (hK : IsKSafety 2 K) :
+    ∃ Khat : ωLanguage (Fin 2 → Bool), Khat.IsSafety ∧
+      ∀ S : ωLanguage Bool, (∃ t, t ∈ S) → (S ∈ K ↔ kProduct 2 S ≤ Khat) :=
+  selfComposition_reduces_twoSafety.{0}.1 2 K hK
 
 -- Setting the low variable `x₀` to a constant is noninterferent: equal low inputs give equal
 -- low outputs, so the self-composed Hoare triple holds.

@@ -41,6 +41,8 @@ initial states becomes a partial-correctness Hoare triple for its two-run produc
   thing of the hyperproperty, that is, no observation of at most `k` finite traces that excludes
   every trace set realizing it. All components of a trace have the same positions, so no
   padding state is needed to read finite traces of different lengths off them.
+* The first part chooses the safety property before the system. Chosen after a nonempty system,
+  the set of all traces or the empty set would do for every hyperproperty.
 * The first part assumes the system nonempty, as systems are in the source. For `k ≥ 1` the
   empty system has an empty `k`-product, which lies in every trace property, while the empty
   hyperproperty is `k`-safety and does not contain the empty system.
@@ -109,11 +111,14 @@ private theorem isSafety_kSafetyProduct (k : ℕ) (K : Set (ωLanguage State)) :
     rw [take_append_of_le_length (h := hle), List.take_of_length_le (length_take _ _).le]
   exact ⟨i, (take_map_eq_of_take_eq hpre (Finset.le_sup (f := List.length) hu) i).trans hi⟩
 
--- The first reduction: Clarkson and Schneider's Theorem 2, for a nonempty system.
-theorem exists_isSafety_iff_kProduct_le (k : ℕ) {S : ωLanguage State}
-    (hS : ∃ t, t ∈ S) {K : Set (ωLanguage State)} (hK : IsKSafety k K) :
-    ∃ Khat : ωLanguage (Fin k → State), Khat.IsSafety ∧ (S ∈ K ↔ kProduct k S ≤ Khat) := by
-  refine ⟨kSafetyProduct k K, isSafety_kSafetyProduct k K, fun hSK t ht => ?_, fun hle => ?_⟩
+-- The first reduction: Clarkson and Schneider's Theorem 2, with one safety property for all
+-- nonempty systems.
+theorem exists_isSafety_iff_kProduct_le (k : ℕ) {K : Set (ωLanguage State)}
+    (hK : IsKSafety k K) :
+    ∃ Khat : ωLanguage (Fin k → State), Khat.IsSafety ∧
+      ∀ S : ωLanguage State, (∃ t, t ∈ S) → (S ∈ K ↔ kProduct k S ≤ Khat) := by
+  refine ⟨kSafetyProduct k K, isSafety_kSafetyProduct k K,
+    fun S hS => ⟨fun hSK t ht => ?_, fun hle => ?_⟩⟩
   · intro M _ hbad hreal
     refine hbad S (fun u hu => ?_) hSK
     obtain ⟨i, hi⟩ := hreal u hu
@@ -166,17 +171,18 @@ theorem forall_bigStep_iff_valid_twoRunProduct (c : Cmd)
 
 /-- **Self-composition reduces 2-safety to safety.**
 
-1. Let $S$ be a system over a type of states $\Sigma$: a nonempty set of infinite traces over
-   $\Sigma$. For $k \in \mathbb{N}$, let $S^k$ be its $k$-product, the set of infinite traces
-   over $\Sigma^k$, the maps $\{0, \dots, k - 1\} \to \Sigma$, whose $k$ components, read position
-   by position, are traces of $S$. Let $K$ be a $k$-safety hyperproperty over $\Sigma$: for every
-   set $T$ of infinite traces with $T \notin K$ there is a finite set $M$ of at most $k$ finite
-   traces, each a prefix of some trace in $T$, such that no set $T'$ of infinite traces in which
-   each element of $M$ is a prefix of some trace lies in $K$. Then there is a safety property
-   $\hat K$ over $\Sigma^k$, a set of infinite traces that is closed in the product of discrete
-   topologies, so that every trace outside $\hat K$ has a finite prefix none of whose infinite
-   extensions lies in $\hat K$, such that $S \in K$ if and only if $S^k \subseteq \hat K$. The
-   case $k = 0$ is included: then $S^0$ consists of the one trace over the one-element set
+1. Let $\Sigma$ be a type of states and $k \in \mathbb{N}$. For a set $S$ of infinite traces over
+   $\Sigma$, let $S^k$ be its $k$-product, the set of infinite traces over $\Sigma^k$, the maps
+   $\{0, \dots, k - 1\} \to \Sigma$, whose $k$ components, read position by position, are traces
+   of $S$. Let $K$ be a $k$-safety hyperproperty over $\Sigma$: for every set $T$ of infinite
+   traces with $T \notin K$ there is a finite set $M$ of at most $k$ finite traces, each a prefix
+   of some trace in $T$, such that no set $T'$ of infinite traces in which each element of $M$ is
+   a prefix of some trace lies in $K$. Then there is a safety property $\hat K$ over $\Sigma^k$,
+   depending only on $K$, such that for every system $S$ over $\Sigma$, a nonempty set of
+   infinite traces, $S \in K$ if and only if $S^k \subseteq \hat K$. Here a safety property is a
+   set of infinite traces that is closed in the product of discrete topologies, so that every
+   trace outside it has a finite prefix none of whose infinite extensions lies in it. The case
+   $k = 0$ is included: then $S^0$ consists of the one trace over the one-element set
    $\Sigma^0$.
 2. Let $c$ be a command of IMP, whose variables are $x_i$ for $i \in \mathbb{N}$ and whose states
    are maps $s : \mathbb{N} \to \mathbb{N}$, with big-step semantics
@@ -199,18 +205,19 @@ Part 2 concerns pairs of terminating runs only.
 
 Source: [M. R. Clarkson and F. B. Schneider, *Hyperproperties* (§4, pp. 1169–1171;
 Theorem 2, p. 1171; Appendix D, pp. 1197–1198)][clarkson2010hyperproperties], where a system is
-a non-empty set of infinite traces (§2, p. 1160); part 2 is derived here for IMP from the
-sequential self-composition of §4. -/
+a non-empty set of infinite traces (§2, p. 1160). The displayed formula of Theorem 2 chooses
+$\hat K$ after $S$; part 1 is the form in which $\hat K$ depends only on $K$, which the text
+before the theorem announces and the proof in Appendix D constructs. Part 2 is derived here for
+IMP from the sequential self-composition of §4. -/
 theorem selfComposition_reduces_twoSafety :
-    (∀ {α : Type*} (k : ℕ) (S : ωLanguage α), (∃ t, t ∈ S) →
-      ∀ K : Set (ωLanguage α), Temporal.IsKSafety k K →
-        ∃ Khat : ωLanguage (Fin k → α), Khat.IsSafety ∧
-          (S ∈ K ↔ Temporal.kProduct k S ≤ Khat)) ∧
+    (∀ {α : Type*} (k : ℕ) (K : Set (ωLanguage α)), Temporal.IsKSafety k K →
+      ∃ Khat : ωLanguage (Fin k → α), Khat.IsSafety ∧
+        ∀ S : ωLanguage α, (∃ t, t ∈ S) → (S ∈ K ↔ Temporal.kProduct k S ≤ Khat)) ∧
     ∀ (c : Cmd) (pre post : State → State → Prop),
       (∀ s₀ s₁ t₀ t₁, pre s₀ s₁ → BigStep c s₀ t₀ → BigStep c s₁ t₁ → post t₀ t₁) ↔
         Valid (fun u => ∃ s₀ s₁, pre s₀ s₁ ∧ pairStates s₀ s₁ = u) c.twoRunProduct
           (fun v => ∃ t₀ t₁, post t₀ t₁ ∧ pairStates t₀ t₁ = v) :=
-  ⟨fun k _ hS _ hK => Temporal.exists_isSafety_iff_kProduct_le k hS hK,
+  ⟨fun k _ hK => Temporal.exists_isSafety_iff_kProduct_le k hK,
     forall_bigStep_iff_valid_twoRunProduct⟩
 
 end Cslib.IMP
