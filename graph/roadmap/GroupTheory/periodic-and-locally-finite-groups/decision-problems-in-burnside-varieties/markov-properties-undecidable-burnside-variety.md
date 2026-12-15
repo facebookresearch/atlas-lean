@@ -27,7 +27,11 @@ None.
 
 ## Expansion
 
-The proof follows the Adian–Rabin scheme inside $\mathfrak{B}_n$. Kharlampovich proved that for every sufficiently large exponent $n$ that is not prime there is a group $H \in \mathfrak{B}_n$, finitely presented relative to $\mathfrak{B}_n$, with unsolvable word problem. For a word $w$ in the generators of $H$, small cancellation theory over free Burnside groups (the source's periodic quotient theorem for small cancellation quotients of free products) builds, effectively in $w$, a group finitely presented relative to $\mathfrak{B}_n$ that is isomorphic to $G_+$ when $w = 1$ in $H$ and contains $G_-$ otherwise; deciding $\mathcal{P}$ would solve the word problem of $H$. The source writes $n = pq$ with $p \ge 3$ prime and $q$ having an odd divisor larger than $665$. A good expansion links pages for Kharlampovich's group of composite odd exponent with unsolvable word problem, finitely presented relative to $\mathfrak{B}_n$, and for the periodic quotient theorem for small cancellation quotients of free products used in the construction.
+- Define symmetrized subsets of a free product of groups (Coulon and Gruber, Section 2, paragraph before Definition 2.6).
+- Define the power-free $C'_\ast(\lambda,p)$ small cancellation condition on a symmetrized subset of a free product (Coulon and Gruber, Definitions 2.6 and 2.7).
+- Prove that for every odd integer $n$ that is not prime and is large enough there is a group in $\mathfrak{B}_n$, finitely presented relative to $\mathfrak{B}_n$, whose word problem is unsolvable (used without proof in Coulon and Gruber, *Small cancellation theory over Burnside groups*, proof of Theorem 2.9, citing Kharlampovich).
+- Prove that for every $p\ge1$ there is $n_p$ such that for every odd $n\ge n_p$, every free product $F=F_1\ast\cdots\ast F_m$ with no factor having even torsion and every symmetrized subset $R$ of $F$ satisfying the power-free $C'_\ast(1/6,p)$ condition, the group $G=F/\langle\langle R\rangle\rangle$ has a quotient $Q_n$ in which every factor $F_k$ embeds, every element not conjugate into a factor has order dividing $n$, and $Q_n=G/G^n$ when every factor lies in $\mathfrak{B}_n$ (Coulon and Gruber, Theorem 2.8).
+- Prove that the exponents in the relations of the group built from a word $w$ in the proof of Theorem 2.9 can be chosen, independently of $w$, so that the relations satisfy the power-free $C'_\ast(1/6,10)$ condition (stated without proof in Coulon and Gruber, *Small cancellation theory over Burnside groups*, proof of Theorem 2.9).
 
 ## Sources
 
