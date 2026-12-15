@@ -34,7 +34,7 @@ in `Domains.Biology.Dynamics.CoralCalcification`. This file states the continuum
   `IsMassActionSolution.conservation` and `IsMassActionSolution.reduced` state its conservation
   identities and the reduced system in `u`, `v` and `w`. `IsStoichiometricSolution` and
   `IsStoichiometricSolution.reduced` restore the stoichiometric factor `2` of bicarbonate that the
-  source's rate equation omits; that variant is derived here and is not in the source.
+  source's rate equation omits; that variant is not in the source.
 * `IsUnitBallTestFunction`, `IsReactionDiffusionSolution`, `IsDimensionlessSolution`: the
   reaction–diffusion system with diffusion coefficients `d₁`, `d₂` and its dimensionless form;
   `isReactionDiffusionSolution_iff` states the change of variables between them.
@@ -231,7 +231,7 @@ satisfy, at every `t ≥ 0` (one-sided at `0`), `ż = -k₁ u z + k₂ v s²`, `
 
 Source: Fuquen-Tibatá, Cortés-Poza and Pérez-Buendía,
 [arXiv:2512.00755](https://arxiv.org/abs/2512.00755), Section 3.1, reactions (5) and (6). The
-source neither states nor proves this variant; it is derived here. -/
+source neither states nor proves this variant. -/
 theorem_wanted IsStoichiometricSolution.reduced {k₁ k₂ : ℝ} {z u s v w : ℝ → ℝ}
     (h : IsStoichiometricSolution k₁ k₂ z u s v w) (hs : s 0 = 0) :
     ∀ t ≥ 0,
@@ -253,10 +253,11 @@ def IsUnitBallTestFunction (u : ℚ_[p] → ℝ) : Prop :=
   IsLocallyConstant u ∧ Function.support u ⊆ closedBall 0 1
 
 /-- **Solution of the reaction–diffusion system.** Carbonate `u` and calcium `v` diffuse with
-coefficients `d₁` and `d₂` under `-D̄^α`, and with `c = u₀ - v₀` and the initial carbon-dioxide
-level `z₀`, on the time set `s`: at every `t ∈ s`, `u t`, `v t` and `w t` are locally constant and
-supported in `ℤ_p`; at every `x`, `t ↦ u t x`, `t ↦ v t x` and `t ↦ w t x` are `C¹` on `s`; and at
-every `t ∈ s` and `x ∈ ℤ_p`,
+coefficients `d₁` and `d₂` under `-D̄^α`, with real constants `c` and `z₀` (in the source,
+`c = u₀ - v₀` and `z₀` come from the initial concentrations; the predicate does not relate them
+to `u`, `v` or `w`), on the time set `s`: at every `t ∈ s`, `u t`, `v t` and `w t` are locally
+constant and supported in `ℤ_p`; at every `x`, `t ↦ u t x`, `t ↦ v t x` and `t ↦ w t x` are `C¹`
+on `s`; and at every `t ∈ s` and `x ∈ ℤ_p`,
 `∂ₜu = -d₁ D̄^α u - k₁ u (u - v + z₀ - c)`, `∂ₜv = -d₂ D̄^α v - k₂ v (v - u + c)²` and
 `∂ₜw = k₂ v (v - u + c)²`, with `D̄^α = vladimirovBar p α`. The source's concentrations also take
 nonnegative values; this predicate does not ask for it.
