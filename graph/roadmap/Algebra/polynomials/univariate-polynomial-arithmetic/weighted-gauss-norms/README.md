@@ -5,16 +5,7 @@ A polynomial has only finitely many nonzero coefficients. Weighting its coeffici
 ## Reading the coefficients
 
 - [The weighted Gauss value of a polynomial](coefficient-maximum.md)
-- [The Gauss value of a monomial](monomials.md)
-- [Weight zero reads the constant coefficient](zero-weight.md)
-- [The first coefficient attaining the Gauss value](first-maximizing-index.md)
 - [At positive weight the Gauss value detects zero](detecting-zero.md)
-
-## Sums and products
-
-- [The strong triangle inequality for polynomial Gauss values](strong-triangle-inequality.md)
-- [An upper bound for the Gauss value of a product](product-bound.md)
-- [Multiplicativity of the weighted polynomial Gauss norm](multiplicativity.md)
 
 ## Related results
 
