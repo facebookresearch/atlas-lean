@@ -21,11 +21,10 @@ Every question pair is asked: Alice receives an equation $i$ and answers a full 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion links pages for two results the proof uses: Slofstra's theorem that it is undecidable whether a linear system game has a perfect strategy in the set of finite-dimensional quantum correlations (Corollary 4 of "The set of quantum correlations is not closed", *Forum of Mathematics, Pi* 7, e1, 2019, doi:10.1017/fmp.2018.3, which is Corollary 1.4 of arXiv:1703.08618v2 and which the source cites as Corollary 1.3), and the bound on the sum rate in terms of the winning probability (Proposition 3 of the source). If a perfect finite-dimensional strategy exists, the senders draw the questions uniformly at random, answer with the perfect strategy, and always produce a winning input, so the channel reveals both questions and the pair $(\log m, \log n)$ is achieved. If none exists and $mn \ge 2$, the winning probability of every strategy of local dimension $d$ is below 1, and Proposition 3 keeps the sum rate of $\mathcal{C}^{(1)}_{\mathrm{EA},d}$ bounded away from $\log m + \log n$ for every finite $d$, so the pair lies outside the union. Hence, for $mn \ge 2$, the pair belongs to the region exactly when the game has a perfect finite-dimensional strategy. For $m = n = 1$ the channel has a single output and the pair $(0, 0)$ always lies in the region, whether or not a perfect strategy exists (the system $0 \cdot x = 1$ has none); these finitely many instances are decidable and do not affect the theorem.
+- [Existence of perfect finite-dimensional strategies for linear system games is undecidable](perfect-finite-dimensional-linear-system-game-strategy-is-undecidable.md)
+- [Perfect strategies and the ideal rate pair](perfect-strategies-and-ideal-rate-pair.md)
+- [Multiple access channel of a nonlocal game](multiple-access-channel-of-a-nonlocal-game.md)
+- [Entanglement-assisted rate region of a multiple access channel](entanglement-assisted-rate-region-of-a-multiple-access-channel.md)
 
 ## Sources
 

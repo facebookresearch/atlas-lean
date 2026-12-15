@@ -1,0 +1,20 @@
+# Existence of perfect finite-dimensional strategies for linear system games is undecidable
+
+Let $A\in\mathbb{F}_2^{m\times n}$ and $b\in\mathbb{F}_2^m$, where $m,n\ge 1$ are integers and $\mathbb{F}_2=\{0,1\}$ has arithmetic modulo $2$. Write $[r]=\{1,\ldots,r\}$ for each integer $r\ge 1$ and $V_i=\{k\in[n]:A_{ik}\ne 0\}$. The [nonlocal game](../../quantum-foundations/two-player-nonlocal-games-classical-and-entangled-values.md) $G_{A,b}$ has question sets $[m]$ and $[n]$ and answer sets $\mathbb{F}_2^n$ and $\mathbb{F}_2$. Every question pair $(i,j)$ is asked, and answers $(y,z)$ win precisely when
+
+$$
+\sum_{k\in V_i}y_k=b_i\quad\text{and}\quad(j\notin V_i\ \text{or}\ z=y_j).
+$$
+
+It is [undecidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given $A$ and $b$, whether $G_{A,b}$ has a perfect [finite-dimensional entangled strategy](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md), meaning one that wins with probability $1$ on every question pair.
+
+## Depends on
+
+- [Two-player nonlocal games: classical and entangled values](../../quantum-foundations/two-player-nonlocal-games-classical-and-entangled-values.md)
+- [Entangled strategies and the entangled value of a game](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Sources
+
+- W. Slofstra, "The set of quantum correlations is not closed", *Forum of Mathematics, Pi* 7 (2019), e1, arXiv:1703.08618v2, Corollary 1.4.
+- F. Leditzky, M. A. Alhejji, J. Levin and G. Smith, "Playing games with multiple access channels", *Nature Communications* 11 (2020), 1497, arXiv:1909.02479v2, Appendix D, proof of Proposition 8.
