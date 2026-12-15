@@ -39,8 +39,8 @@ $$I_f(t, r) = \frac{1}{2\pi} \int_{-\pi}^{\pi} |f'(re^{i\theta})|^t \, d\theta,$
 with the real power and `f'` the complex derivative `deriv f`. It is used for `0 < r < 1`.
 
 Source: [D. Bertilsson, *On Brennan's conjecture in conformal mapping* (§1.1)]
-[bertilsson1999brennan], where the integral means of `|f'|^t` over `|z| = r` are defined; the
-factor `1 / (2π)` changes none of the growth exponents below. -/
+[bertilsson1999brennan], where the integral means of `|f'|^t` over `|z| = r` are defined;
+Bertilsson integrates against `dθ` without the factor `1 / (2π)`. -/
 noncomputable def integralMean (f : ℂ → ℂ) (t r : ℝ) : ℝ :=
   (2 * π)⁻¹ * ∫ θ in (-π)..π, ‖deriv f ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))‖ ^ t
 
@@ -61,7 +61,8 @@ univalent functions on the unit disk (`ClassS`) whose image of the open unit dis
 Source: [D. Bertilsson, *On Brennan's conjecture in conformal mapping* (§1.1)]
 [bertilsson1999brennan]: "Let $B_b(t)$ be the universal integral means spectrum for bounded
 conformal maps, with an analogous definition as $B(t)$", where `B(t)` is the infimum of the `β`
-with the growth bound for all `f ∈ S`. That infimum equals the supremum of the `β_f(t)`. -/
+with the growth bound for all `f ∈ S`. The source uses one exponent `β` for all such `f`; this
+definition takes the supremum of the `β_f(t)`. -/
 noncomputable def boundedSpectrum (t : ℝ) : EReal :=
   ⨆ (S : ClassS) (_ : Bornology.IsBounded (S.f '' Metric.ball (0 : ℂ) 1)), growthExponent S.f t
 
