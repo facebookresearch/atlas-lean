@@ -814,7 +814,9 @@ probability measure on a measurable space `Θ`, and let every parameter vector o
 averaged ensemble cost `𝒥` (`ensembleCost`) has a minimiser on the admissible doses `𝒰`
 (`admissibleDoses`). The source takes a continuous family over a compact metrizable space and a
 `C²` penalty; the proof uses neither the continuity of the family nor the topology of `Θ`, and of
-the penalty only its continuity. This form without those hypotheses is derived here.
+the penalty only its continuity. This form without those hypotheses is derived here. Here `𝒥` is
+a Bochner integral in `θ`, which is `0` when the inner cost of a dose is not integrable in `θ`
+(for instance when `P` is not measurable); such a dose is then a minimiser, since `𝒥 ≥ 0`.
 
 Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
 for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2 (first part),
@@ -918,12 +920,14 @@ Let `P : Θ → Params n` be a continuous family (`IsContinuousFamily`) of param
 admissible (`Params.IsAdmissible`) for bounds `K_min ≤ K ≤ K_max` with `K_min > 0`. Let
 `D_max > 0`, `T > 0`, and let `ℓ` be a nonnegative `C²` penalty. Then the averaged ensemble cost
 `𝒥` (`ensembleCost`) has a minimiser on the admissible doses `𝒰` (`admissibleDoses`).
-The hypothesis `IsContinuousFamily P` restates the source's setting; the proof does not use it.
+The hypotheses `IsContinuousFamily P`, the compactness and metrizability of `Θ` and its Borel
+σ-algebra restate the source's setting; the proof uses none of them.
 
 Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
 for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2. -/
 theorem exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
-    [CompactSpace Θ] [TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    [_hc : CompactSpace Θ] [_hm : TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ]
+    [_hb : BorelSpace Θ]
     {P : Θ → Params n} (_hP : IsContinuousFamily P) {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
     (hadm : ∀ θ, (P θ).IsAdmissible Kmin Kmax) {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 < T)
     {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ) :
