@@ -15,6 +15,8 @@ for every $u$ and every site, and its spectrum in the complex bounded-operator a
 ## Proof depends on
 
 - [Bounded self-adjoint realization](anderson-operator-exists-ae.md)
+- [Approximate eigenvalues belong to the spectrum](../../Analysis/operator-theory/spectral-theory/approximate-point-spectrum/mem-spectrum-of-is-approximate-eigenvalu.md)
+- [Spectrum of a bounded self-adjoint operator](../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc.md)
 - [Discrete Laplacian on the integer lattice](electronic-models-in-solids/random-lattice-schrodinger-operators/discrete-laplacian-on-the-integer-lattice.md)
 - [Spectrum of the discrete Laplacian](electronic-models-in-solids/random-lattice-schrodinger-operators/spectrum-of-the-discrete-laplacian.md)
 - [Support of the single-site distribution](electronic-models-in-solids/random-lattice-schrodinger-operators/support-of-the-single-site-distribution.md)
@@ -22,8 +24,6 @@ for every $u$ and every site, and its spectrum in the complex bounded-operator a
 - [Translation invariance of the discrete Laplacian](electronic-models-in-solids/random-lattice-schrodinger-operators/translation-invariance-of-the-discrete-laplacian.md)
 - [Spectrum of a diagonal operator](../../Analysis/operator-theory/integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md)
 - [Approximate eigenvalue of an operator](../../Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue.md)
-- [Approximate eigenvalues belong to the spectrum](../../Analysis/operator-theory/spectral-theory/approximate-point-spectrum/mem-spectrum-of-is-approximate-eigenvalu.md)
-- [Spectrum bounds over all vectors](../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc.md)
 - [Second Borel–Cantelli lemma for independent measurable sets](../../Probability/foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
 
 ## Expansion
