@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
+public import MathlibExt.Combinatorics.RCyclePermCount
 public import MathlibExt.Combinatorics.FixedPointFreeInvolutionWeights
 public import MathlibExt.Combinatorics.UniformCycleLengthSeries
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
@@ -85,25 +86,6 @@ paper's indeterminates). `permExcedanceCycleEGF P x q` is the paper's
 A statement `L = ln F` is rendered as `exp L = F` with `L(0) = 0`, and `F^q` as
 `exp (q ln F)`: for every `L` with zero constant term and `exp L = F`, the claim holds
 with `ln F := L` (over a `ℚ`-algebra such `L` exists and is unique). -/
-
-/-- **Logarithm of the Eulerian generating function.** Let $R$ be a commutative $\mathbb{Q}$-algebra
-and $x \in R$, and work with formal power series in $u$ over $R$. For a permutation $\sigma$ write
-$e(\sigma)$ for its number of excedances (points $i$ with $\sigma(i) > i$), and let $S_n$ be the
-set of permutations of $\{0, \dots, n-1\}$. Let
-$A(x,u) = \sum_{n \ge 0} \sum_{\sigma \in S_n} x^{e(\sigma)} u^n/n!$ be the exponential generating
-function of excedances over all permutations, and let $C(x,u)$ be the same sum restricted to
-circular permutations, that is, to the permutations of $n \ge 1$ points that consist of a single
-cycle. Then $\exp C(x,u) = A(x,u)$, that is, $C(x,u) = \ln A(x,u)$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 6 (`jis-2025-25.5.7-thm-6`). -/
-public theorem_wanted exp_circularPermEGF_eq_permEGF {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) :
-    PowerSeries.subst
-        (permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1)
-        (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1
 
 /-- **Excedance generating function of circular permutations of more than $r$ objects.** Let $R$
 be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$, and work with formal power series
@@ -350,20 +332,6 @@ public theorem_wanted sum_rCyclePerm_cycleCount_eq {R : Type*} [CommRing R] (x q
       (((r * k).factorial / (r.factorial ^ k * k.factorial) : ℕ) : R) * x ^ k * q ^ k *
         (∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ) ^ k
     else 0
-
-/-- **Number of permutations with all cycles of length $r$.** Let $r \ge 2$ and $n \ge 0$. The
-number of permutations of $n$ objects all of whose cycles, fixed points counted as cycles of
-length one, have length exactly $r$ equals $n!/(r^{n/r}\,(n/r)!)$ if $r$ divides $n$, and $0$
-otherwise.
-
-When $r$ divides $n$ the quotient is an integer, so the natural-number division is exact.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 25 (`jis-2025-25.5.7-cor-25`). -/
-public theorem_wanted card_rCyclePerm (r n : ℕ) (hr : 2 ≤ r) :
-    (Finset.univ.filter (IsRCyclePerm r n)).card =
-      if r ∣ n then n.factorial / (r ^ (n / r) * (n / r).factorial) else 0
 
 /-- **Excedance generating function of permutations with all cycles longer than $r$.** Let $R$
 be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 1$. For a permutation $\sigma$ of

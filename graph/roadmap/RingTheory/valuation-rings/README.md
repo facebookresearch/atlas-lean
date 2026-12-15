@@ -15,3 +15,4 @@ Discrete valuation rings and general valuation rings, their completions and fini
 - [Valuation subrings of field extensions](valuation-subrings-of-field-extensions/README.md)
 - [Quotients and finite algebras of discrete valuation rings](quotients-and-finite-algebras-of-dvrs/README.md)
 - [A finite free algebra over a discrete valuation ring splits over a finite extension](a-finite-free-algebra-over-a-discrete-valuation/README.md)
+- [Henselian local ring criteria](henselian-local-ring-criteria/README.md)
