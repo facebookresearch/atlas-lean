@@ -6,7 +6,7 @@ The page assumes that the formulas are over a fixed signature $\sigma$ without c
 
 ## Remarks
 
-The source states: "Our concern here is the following $L$-interpolant existence problem ($L$-IEP, for short): ($L$-IEP) given $L$-formulas $\varphi(\boldsymbol x)$ and $\psi(\boldsymbol x)$, decide whether they have an $L$-interpolant $\iota(\boldsymbol x)$." (Section 2, p. 2), for $L \in \{\mathrm{FO}^2\mathrm{2E}, \mathrm{GF}^2\mathrm{2E_c}\}$. The page states the case $L = \mathrm{FO}^2\mathrm{2E}$. The source fixes neither the supply of predicate symbols nor a coding of formulas; the page adds the assumption on both.
+The source's claims beyond the statement above. The source poses this problem for $L \in \{\mathrm{FO}^2\mathrm{2E}, \mathrm{GF}^2\mathrm{2E_c}\}$ (Section 2, p. 2); the page states the case $L = \mathrm{FO}^2\mathrm{2E}$. The source fixes neither the supply of predicate symbols nor a coding of formulas; the page adds the assumption on both.
 
 ## Depends on
 
