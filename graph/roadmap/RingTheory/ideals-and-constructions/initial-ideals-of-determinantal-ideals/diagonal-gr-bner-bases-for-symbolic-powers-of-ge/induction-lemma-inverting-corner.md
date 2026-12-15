@@ -6,7 +6,7 @@ After [inverting](../../../../Algebra/modules/module-localization.md) $X_{mn}$, 
 
 $$K[X][X_{mn}^{-1}]\cong K[Y][X_{m1},\dots,X_{mn},X_{1n},\dots,X_{m-1,n}][X_{mn}^{-1}].$$
 
-Under this isomorphism, the extension of $I_t(X)$ is the extension of $I_{t-1}(Y)$. Hence, writing $x_{mn}$ for the [residue class](../../../commutative-rings/ideal.md) of $X_{mn}$ in $K[X]/I_t(X)$,
+Under this isomorphism, the extension of $I_t(X)$ is the extension of $I_{t-1}(Y)$. Writing $x_{mn}$ for the [residue class](../../../commutative-rings/ideal.md) of $X_{mn}$ in $K[X]/I_t(X)$, also
 
 $$(K[X]/I_t(X))[x_{mn}^{-1}]\cong (K[Y]/I_{t-1}(Y))[X_{m1},\dots,X_{mn},X_{1n},\dots,X_{m-1,n}][X_{mn}^{-1}].$$
 
