@@ -1,12 +1,13 @@
 # Mixed characteristic henselian valued fields are finitely undecidable
 
-Write $\mathcal L_{\mathrm{val}}$ for the language of rings with a unary predicate for a valuation ring. A valued field $(K, v)$ is *henselian* if $v$ extends uniquely to every algebraic extension of $K$, and *nontrivially valued* if $v$ is not trivial. Let $(K, v)$ be a henselian nontrivially valued [field](../../../../Algebra/rings-and-fields/field.md) of mixed characteristic, that is, $K$ has characteristic $0$ and its residue field has characteristic $p > 0$. Then the [complete $\mathcal L_{\mathrm{val}}$-theory](../../../first-order-logic/theory-of-structure.md) of $(K, v)$ is [finitely undecidable](finitely-undecidable-theories.md). Moreover, if the valuation ring $\mathcal O_v$ is definable with parameters in $K$ in the language of rings, then the complete theory of $K$ in the language of rings is finitely undecidable.
+Write $\mathcal L_{\mathrm{val}}$ for the language of rings with a unary predicate for a valuation ring. A valued field $(K, v)$ is *henselian* if $v$ extends uniquely to every algebraic extension of $K$, and *nontrivially valued* if $v$ is not trivial. Let $(K, v)$ be a henselian nontrivially valued [field](../../../../Algebra/rings-and-fields/field.md) of mixed [characteristic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), that is, $K$ has characteristic $0$ and its residue field has characteristic $p > 0$. Then the [complete $\mathcal L_{\mathrm{val}}$-theory](../../../first-order-logic/theory-of-structure.md) of $(K, v)$ is [finitely undecidable](finitely-undecidable-theories.md). Moreover, if the valuation ring $\mathcal O_v$ is definable with parameters in $K$ in the language of rings, then the complete theory of $K$ in the language of rings is finitely undecidable.
 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Finitely undecidable theories](finitely-undecidable-theories.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 
 ## Proof depends on
 
