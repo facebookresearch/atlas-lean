@@ -4,7 +4,7 @@ Conditioning a GOE matrix $W$ on the linear observations $WQ=Y$ decomposes $W$ i
 
 Let $n\geq2$ and $1\leq t<n$, let $W\sim\operatorname{GOE}(n)$ be a real symmetric Gaussian matrix with independent entries on and above the diagonal having $\operatorname{Var}(W_{ij})=(1+\delta_{ij})/n$, and let $Q\in\mathbb R^{n\times t}$ be deterministic with full column rank. Let $P_Q=Q(Q^\top Q)^{-1}Q^\top$ and $P_Q^\perp=I_n-P_Q$.
 
-**Lemma (Bolthausen, 2014, Lemma 2).** Consider the linear constraint $WQ=Y$, where $Y\in\mathbb R^{n\times t}$ satisfies $Q^\top Y=Y^\top Q$. If $\widetilde W\sim\operatorname{GOE}(n)$ is an independent copy of $W$, then
+**Lemma (Feng–Venkataramanan–Rush–Samworth, 2022, Proposition 6.11).** Consider the linear constraint $WQ=Y$, where $Y\in\mathbb R^{n\times t}$ satisfies $Q^\top Y=Y^\top Q$. If $\widetilde W\sim\operatorname{GOE}(n)$ is an independent copy of $W$, then
 
 $$
 W\mid\{WQ=Y\}\ \stackrel d=\ P_Q^\perp\widetilde W P_Q^\perp+W_{\mathrm{det}}(Q,Y),
@@ -39,4 +39,5 @@ $$
 
 ## Sources
 
-- E. Bolthausen, "An Iterative Construction of Solutions of the TAP Equations for the Sherrington–Kirkpatrick Model", *Communications in Mathematical Physics* 325 (2014), 333–366, Lemma 2, [doi:10.1007/s00220-013-1862-3](https://doi.org/10.1007/s00220-013-1862-3).
+- O. Y. Feng, R. Venkataramanan, C. Rush, and R. J. Samworth, "A Unifying Tutorial on Approximate Message Passing", *Foundations and Trends in Machine Learning* 15 (2022), 335–536, Section 6.2, display (131), and Proposition 6.11 (numbering as in arXiv:2105.02180v1), [doi:10.1561/2200000092](https://doi.org/10.1561/2200000092).
+- E. Bolthausen, "An Iterative Construction of Solutions of the TAP Equations for the Sherrington–Kirkpatrick Model", §3 (conditioning technique; numbering as in arXiv:1201.2891v1), [arXiv:1201.2891v1](https://arxiv.org/abs/1201.2891v1).

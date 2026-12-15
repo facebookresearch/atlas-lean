@@ -40,7 +40,7 @@ $$
 
 for $2\leq\ell\leq k$, where $(G_1,\ldots,G_{k-1})\sim\mathcal N_{k-1}(0,\overline T[k-1])$ is independent of $\Gamma$.
 
-**Theorem (non-degenerate form of Feng–Venkataramanan–Rush–Samworth, 2022, Theorem 2.3).** For every fixed $k\geq1$, the joint empirical law of $(h_i^1,\ldots,h_i^k,\gamma_i)_{i=1}^n$ converges completely in $r$-Wasserstein distance to
+**Theorem (non-degenerate form of Feng–Venkataramanan–Rush–Samworth, 2022, Theorem 2.3; numbering as in arXiv:2105.02180v1).** For every fixed $k\geq1$, the joint empirical law of $(h_i^1,\ldots,h_i^k,\gamma_i)_{i=1}^n$ converges completely in $r$-Wasserstein distance to
 
 $$
 \mathcal N_k(0,\overline T[k])\otimes\pi.
@@ -66,5 +66,5 @@ completely, where $(G_1,\ldots,G_k)\sim\mathcal N_k(0,\overline T[k])$ is indepe
 
 ## Sources
 
-- O. Y. Feng, R. Venkataramanan, C. Rush, and R. J. Samworth, "A Unifying Tutorial on Approximate Message Passing", *Foundations and Trends in Machine Learning* 15 (2022), 335–536, Theorem 2.3, [doi:10.1561/2200000092](https://doi.org/10.1561/2200000092).
+- O. Y. Feng, R. Venkataramanan, C. Rush, and R. J. Samworth, "A Unifying Tutorial on Approximate Message Passing", *Foundations and Trends in Machine Learning* 15 (2022), 335–536, Theorem 2.3 (numbering as in arXiv:2105.02180v1), [doi:10.1561/2200000092](https://doi.org/10.1561/2200000092).
 - M. Bayati and A. Montanari, "The Dynamics of Message Passing on Dense Graphs, with Applications to Compressed Sensing", *IEEE Transactions on Information Theory* 57 (2011), 764–785, Theorem 4 (numbering as in arXiv:1001.3448v4), [doi:10.1109/TIT.2010.2094817](https://doi.org/10.1109/TIT.2010.2094817).

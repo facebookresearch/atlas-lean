@@ -50,7 +50,7 @@ $$
 s_{k+1}^2=\operatorname{Var}(\overline G_{k+1}\mid\overline G_1,\ldots,\overline G_k).
 $$
 
-**Proposition (non-degenerate form of Feng–Venkataramanan–Rush–Samworth, 2022, Propositions 6.11 and 6.16).** For every fixed $k$, all of the following hold completely as $n\to\infty$:
+**Proposition (non-degenerate form of Feng–Venkataramanan–Rush–Samworth, 2022, Propositions 6.11 and 6.16; numbering as in arXiv:2105.02180v1).** For every fixed $k$, all of the following hold completely as $n\to\infty$:
 
 1. The conditional Gaussian representation can be written
 
@@ -110,5 +110,5 @@ $$
 
 ## Sources
 
-- O. Y. Feng, R. Venkataramanan, C. Rush, and R. J. Samworth, "A Unifying Tutorial on Approximate Message Passing", *Foundations and Trends in Machine Learning* 15 (2022), 335–536, Proposition 6.11, Proposition 6.16, and §6.4–§6.5, [doi:10.1561/2200000092](https://doi.org/10.1561/2200000092).
+- O. Y. Feng, R. Venkataramanan, C. Rush, and R. J. Samworth, "A Unifying Tutorial on Approximate Message Passing", *Foundations and Trends in Machine Learning* 15 (2022), 335–536, Proposition 6.11, Proposition 6.16, and §6.4–§6.5 (numbering as in arXiv:2105.02180v1), [doi:10.1561/2200000092](https://doi.org/10.1561/2200000092).
 - M. Bayati and A. Montanari, "The Dynamics of Message Passing on Dense Graphs, with Applications to Compressed Sensing", *IEEE Transactions on Information Theory* 57 (2011), 764–785, Lemma 15 (numbering as in arXiv:1001.3448v4), [doi:10.1109/TIT.2010.2094817](https://doi.org/10.1109/TIT.2010.2094817).
