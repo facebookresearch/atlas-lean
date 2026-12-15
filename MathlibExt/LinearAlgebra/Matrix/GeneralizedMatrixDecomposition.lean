@@ -416,18 +416,23 @@ where `eⱼ` is its coordinate unit vector. Its `k`-th coordinate is `Vⱼₖ`. 
 noncomputable def biplotVarCoords (V : Matrix (Fin p) (Fin q) ℝ) (j : Fin p) :=
   biplotSampleCoords V (Pi.single j 1)
 
+private theorem residual_of_cross_diagonal (hH : H.IsHermitian) (hR : R.IsHermitian)
+    (hf : IsGMDFeasible H R U S V) (hd : Uᵀ * H * X * R * V = diagonal S) :
+    weightedFrobSq H R (X - U * diagonal S * Vᵀ) = weightedFrobSq H R X - ∑ k, S k ^ 2 := by
+  rw [weightedFrobSq_sub_expansion hH hR hf.1 hf.2.1, hd]
+  simp only [diagonal_apply_eq, ← sq]
+  ring
+
 /-- Let `H,R` be symmetric, `Uᵀ H U = Vᵀ R V = Iq`, `Sᵢ ≥ 0` for all `i`, and
 `X R V = U D` with `D = diag(S)`. For `w(Y) = tr(Y R Yᵀ H)`, the energy identity is
 `w(X − U D Vᵀ) = w(X) − ∑ᵢ Sᵢ²`. -/
 theorem residual_eq_sub_component_energy (hH : H.IsHermitian) (hR : R.IsHermitian)
     (hf : IsGMDFeasible H R U S V) (hd : X * R * V = U * diagonal S) :
     weightedFrobSq H R (X - U * diagonal S * Vᵀ) = weightedFrobSq H R X - ∑ k, S k ^ 2 := by
-  have hdiag : Uᵀ * H * X * R * V = diagonal S := calc
+  refine residual_of_cross_diagonal hH hR hf ?_
+  calc
     _ = (Uᵀ * H) * (X * R * V) := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hd, ← Matrix.mul_assoc, hf.1, Matrix.one_mul]
-  rw [weightedFrobSq_sub_expansion hH hR hf.1 hf.2.1, hdiag]
-  simp only [diagonal_apply_eq, ← sq]
-  ring
 
 /-- For real values `S₀,…,S_{q−1}`, a prefix `k ≤ q`, and total energy `t`, the explained
 fraction is `(∑_{i<k} Sᵢ²) / t`. It is zero at `t = 0` by totalized division; interpretation
@@ -756,6 +761,148 @@ theorem IsGMDSolution.weighted_duality (hs : IsGMDSolution H R X U S V)
   · have h := congrArg (CFC.sqrt R * ·) tL.symm
     simpa only [A, whiten, L, K, transpose_mul, sqrt_transpose, ← Matrix.mul_assoc, hr,
       Matrix.mul_assoc (R * Xᵀ) (CFC.sqrt H), hh] using h
+
+-- With `R = I`, weighted duality makes the columns of `V` eigenvectors of `Aᵀ A`, `A = √H X`,
+-- and keeps the cross term `Uᵀ H X V` diagonal even when `H` is singular.
+private theorem normal_equations (hs : IsGMDSolution H 1 X U S V) (hH : H.PosSemidef) :
+    (whiten H 1 X)ᵀ * whiten H 1 X * V = V * diagonal (fun k ↦ S k ^ 2) ∧
+      Uᵀ * H * X * (1 : Matrix (Fin p) (Fin p) ℝ) * V = diagonal S := by
+  obtain ⟨hl, hr⟩ := hs.weighted_duality hH PosSemidef.one
+  simp only [Matrix.mul_one, Matrix.one_mul] at hl hr
+  have hg : (whiten H 1 X)ᵀ * whiten H 1 X = Xᵀ * H * X := by
+    rw [whiten, CFC.sqrt_one, Matrix.mul_one, transpose_mul, sqrt_transpose, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (CFC.sqrt H), CFC.sqrt_mul_sqrt_self H hH.nonneg, Matrix.mul_assoc]
+  constructor
+  · calc
+      _ = Xᵀ * (H * (X * V)) := by rw [hg]; simp only [Matrix.mul_assoc]
+      _ = Xᵀ * H * U * diagonal S := by rw [hl]; simp only [Matrix.mul_assoc]
+      _ = _ := by rw [← hr, Matrix.mul_assoc, diagonal_mul_diagonal]; simp only [sq]
+  · calc
+      _ = Uᵀ * (H * (X * V)) := by simp only [Matrix.mul_one, Matrix.mul_assoc]
+      _ = _ := by rw [hl, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hs.1.1, Matrix.one_mul]
+
+-- If orthonormal columns of `V` are eigenvectors of `Aᵀ A` with nonincreasing values `Sₖ²`, then
+-- `Sᵢ² ≤ σᵢ(A)²`: otherwise the first `i + 1` columns would lie in the span of the first `i`
+-- right singular vectors.
+private theorem sq_le_sq_singularSeq {A : Matrix (Fin n) (Fin p) ℝ} (hV : Vᵀ * V = 1)
+    (hS : Antitone S) (hS0 : ∀ k, 0 ≤ S k) (he : Aᵀ * A * V = V * diagonal (fun k ↦ S k ^ 2))
+    (i : Fin q) : S i ^ 2 ≤ singularSeq A i ^ 2 := by
+  let T := toEuclideanLin A
+  let b := rightSingularBasis A
+  let v (k : Fin q) : EuclideanSpace ℝ (Fin p) := WithLp.toLp 2 (V.col k)
+  have hv : Orthonormal ℝ v := by
+    rw [orthonormal_iff_ite]
+    intro k l
+    simpa [v, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Matrix.mul_apply,
+      Matrix.one_apply, mul_comm] using congrFun (congrFun hV k) l
+  have hb (j : Fin p) : (T.adjoint ∘ₗ T) (b j) = (T.singularValues j ^ 2) • b j := by
+    have h := T.isSymmetric_adjoint_comp_self.apply_eigenvectorBasis finrank_euclideanSpace_fin j
+    rw [← T.sq_singularValues_fin finrank_euclideanSpace_fin j] at h
+    exact h
+  have hvec (k : Fin q) : (T.adjoint ∘ₗ T) (v k) = (S k ^ 2) • v k := by
+    rw [LinearMap.comp_apply, ← toEuclideanLin_conjTranspose_eq_adjoint,
+      conjTranspose_eq_transpose_of_trivial]
+    ext a
+    have h : ((Aᵀ * A) *ᵥ V.col k) a = V a k * S k ^ 2 :=
+      (congrFun (congrFun he a) k).trans (mul_diagonal _ _ _ _)
+    simpa [T, v, toLpLin_apply, mulVec_mulVec, mul_comm] using h
+  have hzero (j : Fin p) (k : Fin q) (hjk : T.singularValues j ^ 2 ≠ S k ^ 2) :
+      inner ℝ (b j) (v k) = 0 := by
+    have h := T.isSymmetric_adjoint_comp_self (b j) (v k)
+    rw [hb, hvec, real_inner_smul_left, real_inner_smul_right] at h
+    by_contra hx
+    exact hjk (mul_right_cancel₀ hx h)
+  by_contra! hlt
+  let w (m : Fin (i + 1)) := v (m.castLE i.isLt)
+  let u (j : {j : Fin p // j.val < i.val}) := b j
+  have hsupp (j : Fin p) (hj : i.val ≤ j.val) (m : Fin (i + 1)) : inner ℝ (b j) (w m) = 0 := by
+    apply hzero
+    apply ne_of_lt
+    calc
+      T.singularValues j ^ 2 ≤ T.singularValues i ^ 2 :=
+        pow_le_pow_left₀ (T.singularValues_nonneg _) (T.singularValues_antitone hj) 2
+      _ < S i ^ 2 := hlt
+      _ ≤ S (m.castLE i.isLt) ^ 2 :=
+        pow_le_pow_left₀ (hS0 i) (hS (Fin.le_iff_val_le_val.mpr (Nat.lt_succ_iff.mp m.isLt))) 2
+  have hmem (m : Fin (i + 1)) : w m ∈ Submodule.span ℝ (Set.range u) := by
+    rw [← b.sum_repr' (w m)]
+    refine Submodule.sum_mem _ fun j _ ↦ ?_
+    by_cases hj : j.val < i.val
+    · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩)
+    · rw [hsupp j (not_lt.mp hj) m, zero_smul]
+      exact Submodule.zero_mem _
+  have hcard : Fintype.card {j : Fin p // j.val < i.val} ≤ i.val :=
+    (Fintype.card_le_of_injective (fun j ↦ (⟨j.1.val, j.2⟩ : Fin i.val))
+      fun _ _ h ↦ by ext; simpa using congrArg Fin.val h).trans_eq (Fintype.card_fin _)
+  have hli : LinearIndependent ℝ w := (hv.comp _ (Fin.castLE_injective _)).linearIndependent
+  have h := (Submodule.finrank_mono (Submodule.span_le.mpr (Set.range_subset_iff.mpr hmem))).trans
+    ((finrank_range_le_card (R := ℝ) u).trans hcard)
+  rw [finrank_span_eq_card hli, Fintype.card_fin] at h
+  omega
+
+private theorem frobSq_eq_head_add_tail (A : Matrix (Fin n) (Fin p) ℝ) {k : ℕ} (hk : k ≤ p) :
+    frobSq A = ∑ i : Fin k, singularSeq A i ^ 2 + singularTailSq A k := by
+  have h0 : frobSq A = singularTailSq A 0 := by
+    rw [frobSq_eq_sum_sq_singularSeq, singularTailSq]
+    exact Finsupp.sum_congr fun j _ ↦ (ite_eq_left (Nat.zero_le j)).symm
+  rw [h0, singularTailSq_eq_sum_Ico, singularTailSq_eq_sum_Ico, Nat.Ico_zero_eq_range,
+    ← Finset.sum_range_add_sum_Ico _ hk, Fin.sum_univ_eq_sum_range (fun i ↦ singularSeq A i ^ 2)]
+  rfl
+
+/-- **Optimality of ordered GMD prefixes.** Let `H` be positive semidefinite and `R = I`, and
+let `(U,S,V)` minimize `w(X − U diag(S) Vᵀ)`, `w(E) = tr(E Eᵀ H)`, under
+`Uᵀ H U = Vᵀ V = Iq` and `Sᵢ ≥ 0`, with `S` nonincreasing. For `k ≤ q`, the first `k` columns
+of `U` and `V` with the first `k` values of `S` minimize the same problem with `k` components,
+and their residual is `w(X) − ∑_{i<k} Sᵢ²`.
+
+Source: G. I. Allen, L. Grosenick and J. Taylor, *A generalized least-square matrix decomposition*
+(Section 2.3, Theorem 1 and Corollary 4), https://doi.org/10.1080/01621459.2013.852978. -/
+theorem IsGMDSolution.prefix (hs : IsGMDSolution H 1 X U S V) (hH : H.PosSemidef)
+    (hS : Antitone S) {k : ℕ} (hk : k ≤ q) :
+    IsGMDSolution H 1 X (U.submatrix id (Fin.castLE hk)) (fun i ↦ S (i.castLE hk))
+        (V.submatrix id (Fin.castLE hk)) ∧
+      weightedFrobSq H 1 (X - U.submatrix id (Fin.castLE hk) *
+          diagonal (fun i ↦ S (i.castLE hk)) * (V.submatrix id (Fin.castLE hk))ᵀ) =
+        weightedFrobSq H 1 X - ∑ i : Fin k, S (i.castLE hk) ^ 2 := by
+  set c := Fin.castLE hk
+  have hc : Function.Injective c := Fin.castLE_injective hk
+  obtain ⟨hnormal, hcross⟩ := normal_equations hs hH
+  have hf : IsGMDFeasible H 1 (U.submatrix id c) (fun i ↦ S (c i)) (V.submatrix id c) := by
+    refine ⟨?_, ?_, fun i ↦ hs.1.2.2 _⟩
+    · change (Uᵀ * H * U).submatrix c c = 1
+      rw [hs.1.1, submatrix_one c hc]
+    · change (Vᵀ * (1 : Matrix (Fin p) (Fin p) ℝ) * V).submatrix c c = 1
+      rw [hs.1.2.1, submatrix_one c hc]
+  have hd : (U.submatrix id c)ᵀ * H * X * (1 : Matrix (Fin p) (Fin p) ℝ) * V.submatrix id c =
+      diagonal (fun i ↦ S (c i)) := by
+    change (Uᵀ * H * X * (1 : Matrix (Fin p) (Fin p) ℝ) * V).submatrix c c = _
+    rw [hcross, submatrix_diagonal S c hc]
+    rfl
+  have hres := residual_of_cross_diagonal hH.isHermitian isHermitian_one hf hd
+  refine ⟨solution_of_rank_optimal hf fun M hM ↦ ?_, hres⟩
+  obtain ⟨U₁, S₁, V₁, sol, -, -, htail, -⟩ := exists_gmd_of_le_rank hH PosSemidef.one
+    (frame_rank_le hs.1.1) (frame_rank_le hs.1.2.1) X
+  have hfull := (hs.2 U₁ S₁ V₁ sol.1).trans_eq htail
+  rw [residual_of_cross_diagonal hH.isHermitian isHermitian_one hs.1 hcross] at hfull
+  have hqp : q ≤ p := by simpa [rank_one] using frame_rank_le hs.1.2.1
+  have hle := sq_le_sq_singularSeq (by simpa using hs.1.2.1) hS hs.1.2.2 hnormal
+  set A := whiten H 1 X
+  have hw : weightedFrobSq H 1 X = frobSq A := weightedFrobSq_eq_frobSq_sqrt hH PosSemidef.one X
+  rw [hw, frobSq_eq_head_add_tail A hqp] at hfull
+  have hgap (i : Fin q) : 0 ≤ singularSeq A i ^ 2 - S i ^ 2 := sub_nonneg.mpr (hle i)
+  have hsum : ∑ i : Fin q, (singularSeq A i ^ 2 - S i ^ 2) = 0 := by
+    refine le_antisymm ?_ (Finset.sum_nonneg fun i _ ↦ hgap i)
+    rw [Finset.sum_sub_distrib]
+    linarith
+  have heq (i : Fin q) : S i ^ 2 = singularSeq A i ^ 2 := by
+    have h := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hgap i).mp hsum i (Finset.mem_univ _)
+    linarith
+  have hhead : ∑ i : Fin k, S (c i) ^ 2 = ∑ i : Fin k, singularSeq A i ^ 2 :=
+    Finset.sum_congr rfl fun i _ ↦ heq (c i)
+  rw [hres, hw, frobSq_eq_head_add_tail A (hk.trans hqp), hhead, add_sub_cancel_left,
+    weightedFrobSq_eq_frobSq_sqrt hH PosSemidef.one, Matrix.mul_sub, Matrix.sub_mul]
+  exact singularTailSq_le_frobSq_sub _ _ ((rank_mul_le_left _ _).trans ((rank_mul_le_right _
+    M).trans hM))
 
 /-- For positive definite `H,R`, let `(U,S,V)` minimize `tr(E R Eᵀ H)`, `E = X − U D Vᵀ`,
 over `Uᵀ H U = Vᵀ R V = I` and `D = diag(S)` with `Sᵢ ≥ 0`. Then `X R V = U D`, `V D = Xᵀ H U`,
