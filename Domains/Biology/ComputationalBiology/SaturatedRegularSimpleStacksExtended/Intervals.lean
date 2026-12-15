@@ -10,7 +10,8 @@ module
 
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Order.Interval.Finset.Nat
-public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended.Lagrange
+public import MathlibExt.RingTheory.PowerSeries.LagrangeInversion
+public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended.Basic
 
 /-!
 # Saturated stacks on an interval

@@ -33,27 +33,21 @@ $\sum_j j\,[u^j]\Phi^m\,[u^{M-j}]\Phi^M = [u^{M-1}]\,(\Phi^m)'\,\Phi^M$ closes t
 * `coeff_pow_mul_eq`: $N\,[y^N]A^m = m\,[u^{N-m}]\Phi^N$ for $1 \le m \le N$.
 * `coeff_subst_mul_eq`: $N\,[y^N]H(A) = [u^{N-1}]\,H'\,\Phi^N$ for $N \ge 1$.
 
+The theorem is stated in the source for power series over $\mathbb{C}$ with $\Phi(0) \ne 0$; the
+statements here, over every commutative `ℚ`-algebra and for every `Φ`, and their proof are derived
+here.
+
 ## References
 
-* R. P. Stanley, *Enumerative Combinatorics, Volume 2*, Cambridge University Press (1999),
-  Theorem 5.4.2.
+* P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press (2009),
+  Appendix A.6, Theorem A.2, p. 732, equations (13) and (14).
 -/
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended
+namespace PowerSeries.LagrangeInversion
 
 open PowerSeries
-
-/-- An `if` with a true condition is its first branch. -/
-theorem ite_of_pos {α : Type*} {c : Prop} [Decidable c] (h : c) (a b : α) :
-    (if c then a else b) = a := by
-  simp [h]
-
-/-- An `if` with a false condition is its second branch. -/
-theorem ite_of_neg {α : Type*} {c : Prop} [Decidable c] (h : ¬c) (a b : α) :
-    (if c then a else b) = b := by
-  simp [h]
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
@@ -114,8 +108,9 @@ theorem coeff_pow_eq_sum (hA0 : constantCoeff A = 0) (hA : A = X * subst A Φ) {
 `PowerSeries.subst A Φ`). Then for all $1 \le m \le N$,
 $$N\,[y^N]\,A^m = m\,[u^{N-m}]\,\Phi^N.$$
 
-Source: R. P. Stanley, *Enumerative Combinatorics, Volume 2*, Cambridge University Press (1999),
-Theorem 5.4.2. -/
+Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press (2009),
+Appendix A.6, Theorem A.2, p. 732, equation (13), stated there over $\mathbb{C}$ for
+$\Phi(0) \ne 0$; the statement over a commutative `ℚ`-algebra and for every `Φ` is derived here. -/
 theorem coeff_pow_mul_eq (hA0 : constantCoeff A = 0) (hA : A = X * subst A Φ) :
     ∀ N m : ℕ, 1 ≤ m → m ≤ N → (N : R) * coeff N (A ^ m) = m * coeff (N - m) (Φ ^ N) := by
   intro N
@@ -173,8 +168,9 @@ theorem coeff_pow_mul_eq (hA0 : constantCoeff A = 0) (hA : A = X * subst A Φ) :
 and every $N \ge 1$,
 $$N\,[y^N]\,H(A) = [u^{N-1}]\,H'(u)\,\Phi(u)^N.$$
 
-Source: R. P. Stanley, *Enumerative Combinatorics, Volume 2*, Cambridge University Press (1999),
-Theorem 5.4.2. -/
+Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press (2009),
+Appendix A.6, Theorem A.2, p. 732, equation (14), stated there over $\mathbb{C}$ for
+$\Phi(0) \ne 0$; the statement over a commutative `ℚ`-algebra and for every `Φ` is derived here. -/
 theorem coeff_subst_mul_eq (hA0 : constantCoeff A = 0) (hA : A = X * subst A Φ) (H : R⟦X⟧)
     {N : ℕ} (hN : 1 ≤ N) :
     (N : R) * coeff N (subst A H) = coeff (N - 1) (d⁄dX H * Φ ^ N) := by
@@ -187,4 +183,4 @@ theorem coeff_subst_mul_eq (hA0 : constantCoeff A = 0) (hA : A = X * subst A Φ)
   · rw [mul_left_comm, coeff_pow_mul_eq hA0 hA N j hj0 (by omega)]
     ring
 
-end Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended
+end PowerSeries.LagrangeInversion
