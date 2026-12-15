@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 public import MathlibExt.Geometry.Euclidean.HypersurfaceCurvature
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -17,6 +16,26 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Data.Matrix.Mul
+
+/-!
+# Bidomain model of cardiac tissue
+
+The bidomain model treats cardiac tissue in a bounded open domain `Ω ⊆ ℝ³` as two superimposed
+intracellular and extracellular continua, with potentials `ui` and `ue` and transmembrane potential
+`v = ui - ue`. This file defines `IsBidomainSolution`, a weak formulation adapted from
+Bendahmane and Karlsen's Definition 4.1, with homogeneous Dirichlet boundary values and initial
+data for `v` only, and `bidomain_model`, the solution predicate under their standing assumptions
+on the data with `p = 2`.
+
+The declarations keep the namespace `WantedExt.Biology.BidomainModelWanted`, so their full names,
+and the page linked to `bidomain_model`, are unchanged.
+
+## References
+
+* M. Bendahmane and K. H. Karlsen, "Analysis of a class of degenerate reaction-diffusion systems
+  and the bidomain model of cardiac tissue", Networks and Heterogeneous Media 1(1) (2006),
+  185–218, https://doi.org/10.3934/nhm.2006.1.185.
+-/
 
 @[expose] public section
 
@@ -135,6 +154,9 @@ The `C²` boundary is specified by existing regular local defining functions,
 chosen negative on the domain side. This declaration defines the solution
 predicate; it states no existence or uniqueness result.
 
+The construction uses none of the hypotheses on the data, the source's standing assumptions,
+so they are named with a leading underscore.
+
 Source: M. Bendahmane and K. H. Karlsen, "Analysis of a class of degenerate
 reaction-diffusion systems and the bidomain model of cardiac tissue", Networks
 and Heterogeneous Media 1(1) (2006), 185–218,
@@ -143,40 +165,41 @@ https://doi.org/10.3934/nhm.2006.1.185, Section 1, equations (1)–(3), Section 
 Section 4, Definition 4.1 (weak solution; the source tests against
 `φⱼ ∈ L²(0,T; H¹₀(Ω))` and states `v(0) = v₀`, where the equations here are tested
 against `ψ(t) φ(x)` and carry the initial term). -/
-public def_wanted bidomain_model
+public def bidomain_model
     (Ω : Set Space) (T cm CM K1 Ch K2 Ch' : ℝ)
     (M : Fin 2 → SpaceTime → Tensor) (Mcal : Fin 2 → SpaceTime → Space → ℝ)
     (h : SpaceTime → ℝ → ℝ) (Iapp : Field) (v₀ : Space → ℝ) (f₂ f₃ : Field)
-    (hΩopen : IsOpen Ω) (hΩbounded : Bornology.IsBounded Ω)
-    (hΩboundary : ∀ p ∈ frontier Ω, ∃ ρ : Space → ℝ,
+    (_hΩopen : IsOpen Ω) (_hΩbounded : Bornology.IsBounded Ω)
+    (_hΩboundary : ∀ p ∈ frontier Ω, ∃ ρ : Space → ℝ,
       EuclideanGeometry.IsLocalDefiningFunction (frontier Ω) ρ p ∧
       ∀ᶠ x in 𝓝 p, x ∈ Ω ↔ ρ x < 0)
-    (hT : 0 < T) (hcm : 0 < cm) (hCM : 0 < CM)
-    (hCh : 0 < Ch) (hK2 : 0 < K2) (hCh' : 0 < Ch')
-    (hMbounded : ∀ j l k, MemLp (fun z => M j z l k) ⊤
+    (_hT : 0 < T) (_hcm : 0 < cm) (_hCM : 0 < CM)
+    (_hCh : 0 < Ch) (_hK2 : 0 < K2) (_hCh' : 0 < Ch')
+    (_hMbounded : ∀ j l k, MemLp (fun z => M j z l k) ⊤
       (volume.restrict (cylinder Ω T)))
-    (hMcoercive : ∀ j, ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ ξ : Space,
+    (_hMcoercive : ∀ j, ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ ξ : Space,
       CM * ‖ξ‖ ^ 2 ≤ inner ℝ (tensorApply (M j z) ξ) ξ)
-    (hMcaratheodory : ∀ j, IsCaratheodoryOn (cylinder Ω T) (Mcal j))
-    (hf₂ : IntegrableOn f₂ (cylinder Ω T))
-    (hMderivatives : ∀ j, ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ ξ : Space,
+    (_hMcaratheodory : ∀ j, IsCaratheodoryOn (cylinder Ω T) (Mcal j))
+    (_hf₂ : IntegrableOn f₂ (cylinder Ω T))
+    (_hMderivatives : ∀ j, ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ ξ : Space,
       (∀ l : Fin 3, HasDerivAt
         (fun s : ℝ => Mcal j z (ξ + s • EuclideanSpace.single l (1 : ℝ)))
         (tensorApply (M j z) ξ l) 0) ∧
       ∃ a : ℝ, HasDerivAt (fun t => Mcal j (t, z.2) ξ) a z.1 ∧
         |a| ≤ K1 * Mcal j z ξ + f₂ z)
-    (hhcaratheodory : IsCaratheodoryOn (cylinder Ω T) h)
-    (hhzero : ∀ᵐ z ∂volume.restrict (cylinder Ω T), h z 0 = 0)
-    (hhsecant : ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ r s : ℝ, r ≠ s →
+    (_hhcaratheodory : IsCaratheodoryOn (cylinder Ω T) h)
+    (_hhzero : ∀ᵐ z ∂volume.restrict (cylinder Ω T), h z 0 = 0)
+    (_hhsecant : ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ r s : ℝ, r ≠ s →
       -Ch ≤ (h z r - h z s) / (r - s))
-    (hf₃ : IntegrableOn f₃ (cylinder Ω T))
-    (hHderivative : ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ r : ℝ,
+    (_hf₃ : IntegrableOn f₃ (cylinder Ω T))
+    (_hHderivative : ∀ᵐ z ∂volume.restrict (cylinder Ω T), ∀ r : ℝ,
       ∃ a : ℝ, HasDerivAt (fun t => ionicPrimitive h (t, z.2) r) a z.1 ∧
         |a| ≤ K2 * ionicPrimitive h z r + f₃ z)
-    (hhcubic : ∀ z ∈ cylinder Ω T,
+    (_hhcubic : ∀ z ∈ cylinder Ω T,
       0 < cubicLiminf h z ∧ cubicLiminf h z ≤ cubicLimsup h z ∧
         cubicLimsup h z ≤ (Ch' : EReal)) :
     {model : Field → Field → Field → Prop // ∀ ui ue v,
-      model ui ue v ↔ IsBidomainSolution Ω T cm M h Iapp v₀ ui ue v}
+      model ui ue v ↔ IsBidomainSolution Ω T cm M h Iapp v₀ ui ue v} :=
+  ⟨IsBidomainSolution Ω T cm M h Iapp v₀, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.BidomainModelWanted
