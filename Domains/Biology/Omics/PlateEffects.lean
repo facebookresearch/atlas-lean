@@ -67,17 +67,17 @@ is stated in `WantedExt.Biology.PlateEffectSummationWanted`.
   mean exceeds the value for independent cells; plate means are uncorrelated).
 * Plate sums: `integral_plateSum` (`E Z_k = n_k c`), `covariance_plateSum_of_ne` (plate sums of
   different plates are uncorrelated), `integral_plateSum_div` (for a nonempty plate whose ratio is
-  integrable, a plate sum divided by `∑ θ_j` has expectation `c`). The source identifies `θ_j` as
-  the cell-specific library-size or composition bias and conditions on its observed value, so this
-  divisor is the observed plate library size when `θ` represents library size.
+  integrable, a plate sum divided by the sum `∑ θ_j` of the latent cell biases of the plate, which
+  is positive almost surely, has expectation `c`; this divisor is a latent quantity of the model,
+  not an observed library size).
 * Under separately assumed block independence: `iIndepFun_plateSum` and
   `indepFun_count_of_iIndepFun_block` (generic lemmas: if the plate blocks of values are
   independent, so are the plate sums and two values on different plates). Block independence is a
   hypothesis of these lemmas, not a consequence of `IsPlateEffectModel`.
 * Fold changes: `log_ratio_integral_plateSum` and `log_ratio_integral_plateSum_div` (for nonempty
   plates, and integrable ratios for the second, the log-ratio between two groups of the expected
-  plate sums, normalized by cell numbers or observed cell-bias sums, equals that of the expected
-  cell counts). These are logarithms of ratios of means, not expectations of logarithms.
+  plate sums, normalized by cell numbers or divided by the latent bias sums, equals that of the
+  expected cell counts). These are logarithms of ratios of means, not expectations of logarithms.
 * Conditional versus unconditional variability: `condVar_sum_count` (conditional variances of
   cells add), `condVar_sum_count_of_negBinomial` (a finite set of cells of plate `k` with the
   negative binomial mean–variance relation of dispersion `φ` has a sum of conditional variance
@@ -108,8 +108,8 @@ qualitatively.
 * `IsPlateEffectModel` uses only first and second moments. `IsJointPlateEffectModel` separately
   records natural-valued counts, their joint conditional independence given all effects and the
   locality of each count's conditional law. It does not choose a parametric distribution.
-* Positivity of the effects is used where the results need it: for division by the observed
-  cell-bias sum and for the conditional coefficient of variation. A positive within-plate covariance
+* Positivity of the effects is used where the results need it: for the division by the latent
+  bias sum and for the conditional coefficient of variation. A positive within-plate covariance
   needs `c ≠ 0` besides `v > 0`.
 * Cross-plate independence is not derived here: the existing generic lemmas take block independence
   as a hypothesis, while the corresponding consequence of `IsJointPlateEffectModel` remains a
@@ -404,11 +404,11 @@ theorem sum_variance_lt_variance_sum_count (h : IsPlateEffectModel m μ plate δ
   exact lt_of_lt_of_le hpos (Finset.single_le_sum hnn h₀)
 
 /-- **Independent-cell analysis overstates information for means, variances and dispersions.** In a
-finite design with a positive expected count, positive plate-effect variance and at least two cells
-on every plate, treating all cells as independent gives a strictly smaller variance for the group
-mean than the plate-effect model does. If the number of fitted coefficients does not exceed the
-number of plates, it also credits variance and negative-binomial dispersion estimation with more
-residual degrees of freedom than plate-level analysis has.
+finite design with at least one plate, a positive expected count, positive plate-effect variance and
+at least two cells on every plate, treating all cells as independent gives a strictly smaller
+variance for the group mean than the plate-effect model does. If the number of fitted coefficients
+does not exceed the number of plates, it also credits variance and negative-binomial dispersion
+estimation with more residual degrees of freedom than plate-level analysis has.
 
 Source: [A. T. L. Lun and J. C. Marioni, *Overcoming confounding plate effects in differential
 expression analyses of single-cell RNA-seq data* (§2.3)][lun2017overcoming]. The mean-variance
@@ -734,11 +734,10 @@ theorem mul_sq_integral_le_variance_plateSum (h : IsPlateEffectModel m μ plate 
   linarith [show v * ((plateCells plate k).card * c) ^ 2
     = c ^ 2 * v * (plateCells plate k).card ^ 2 by ring]
 
-/-- **Dividing a plate sum by its observed cell-bias sum.** The source conditions on observed
-values of `θ_j`, its cell-specific library-size or composition bias. With the convention
-`x / 0 = 0`, for a nonempty plate whose ratio of count sum to `∑_{plate j = k} θ_j` is integrable,
-`E (Z_k / ∑ θ_j) = c`. When `θ` represents library size, the divisor is the observed plate library
-size. -/
+/-- **Dividing a plate sum by its latent bias sum.** With the convention `x / 0 = 0`, for a nonempty
+plate whose ratio of count sum to the sum `∑_{plate j = k} θ_j` of the latent cell biases is
+integrable, `E (Z_k / ∑ θ_j) = c`. The divisor is the latent bias sum of the model, not an observed
+library-size estimate. -/
 theorem integral_plateSum_div (h : IsPlateEffectModel m μ plate δ θ Y c v) {k : κ}
     (hne : (plateCells plate k).Nonempty)
     (hint : Integrable (fun ω ↦ plateSum plate Y k ω / plateSum plate θ k ω) μ) :
@@ -797,11 +796,10 @@ theorem log_ratio_integral_plateSum (h : IsPlateEffectModel m μ plate δ θ Y c
   rw [h.integral_plateSum, h'.integral_plateSum, h.integral_count, h'.integral_count,
     mul_div_cancel_left₀ _ hn, mul_div_cancel_left₀ _ hn']
 
-/-- **Dividing by observed cell-bias sums does not change the fold change either.** For two
-groups, the log-ratio of the expected plate sums divided by their observed cell-bias sums equals the
-log-ratio of the expected cell counts, provided the ratios are integrable and the plates nonempty.
-When the biases represent library sizes, these are observed plate library-size sums. This is a ratio
-of means, not a statement about expectations of logarithms. -/
+/-- **Dividing by the latent bias sum does not change the fold change either.** For two groups,
+the log-ratio of the expected plate sums divided by their latent bias sums equals the log-ratio of
+the expected cell counts, provided the ratios are integrable and the plates nonempty. This is a
+ratio of means, not a statement about expectations of logarithms. -/
 theorem log_ratio_integral_plateSum_div (h : IsPlateEffectModel m μ plate δ θ Y c v)
     (h' : IsPlateEffectModel m' μ' plate' δ' θ' Y' c' v') {k : κ} {k' : κ'}
     (hk : (plateCells plate k).Nonempty) (hk' : (plateCells plate' k').Nonempty)
