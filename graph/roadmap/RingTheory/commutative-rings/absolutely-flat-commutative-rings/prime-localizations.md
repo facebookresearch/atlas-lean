@@ -35,9 +35,9 @@ The reducedness requirement is part of the second condition; no Noetherian hypot
 
 ## Expansion
 
-The forward direction of Stacks 092F uses the [idempotent-generator criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/IdempotentFG.lean#L20 "Ideal.isIdempotentElem_iff_of_fg") for finitely generated ideals, [Idempotents and clopen subsets of the prime spectrum (Stacks, Tag 00EC, revision 58aa52616ac4dd2abbe09658e4f090f126371076)](https://stacks.math.columbia.edu/tag/00EC), and the criterion relating closed standard opens to maximality of every prime. The reverse direction uses [flatness of free modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/Basic.lean#L232 "Module.Flat.of_free") over each field localization, followed by the localization test.
+The forward direction of Stacks 092F uses the [idempotent-generator criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/IdempotentFG.lean#L20 "Ideal.isIdempotentElem_iff_of_fg") for finitely generated ideals, [An idempotent $e$ splits the spectrum as $D(e)\amalg D(1-e)$ (Stacks, Tag 00EC, revision 58aa52616ac4dd2abbe09658e4f090f126371076)](https://stacks.math.columbia.edu/tag/00EC), and the [criterion relating closed standard opens to maximality of every prime](https://stacks.math.columbia.edu/tag/04MG). The reverse direction uses [flatness of free modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/Basic.lean#L232 "Module.Flat.of_free") over each field localization, followed by the localization test.
 
 ## Sources
 
 - The Stacks Project, *More on Algebra*, [Tag 092F](https://stacks.math.columbia.edu/tag/092F), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, equivalence of conditions (2), (3) and (4), and their proof.
-- The Stacks Project, `algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, lines 4758–4774 (not read; unverified).
+- The Stacks Project, *Commutative Algebra*, [Tag 04MG](https://stacks.math.columbia.edu/tag/04MG), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, equivalence of conditions (6) and (8).
