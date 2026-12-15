@@ -9,6 +9,8 @@ module
 
 import PhyslibExt.CondensedMatter.IsingChainSusceptibility
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! Diagnostics for the Ising-chain magnetic response and correlation sum. -/
 
@@ -18,6 +20,9 @@ open WantedExt.Analysis.IsingChainTransferMatrixWanted
 -- The actual response of uncoupled spins at inverse temperature three.
 example : HasDerivAt (magnetization 0 3) 3 0 := by
   simpa using hasDerivAt_magnetization_zero 0 3
+
+example : HasDerivAt (fun h => deriv (fun h' => freeEnergy 0 (3, h')) h) (-3) 0 := by
+  simpa using hasDerivAt_freeEnergy_fieldDeriv_zero 0 3 (by norm_num)
 
 -- Positive and negative couplings distinguish aligned and alternating correlations.
 private lemma exp_log_two : Real.exp (2 * (1 : ℝ) * (Real.log 2 / 2)) = 2 := by
@@ -39,10 +44,8 @@ example : ringCorrelationSusceptibility 2 (Real.log 2 / 2) 1 = (8 / 5 : ℝ) := 
 
 example : ringCorrelationSusceptibility 2 (-(Real.log 2 / 2)) 1 = (2 / 5 : ℝ) := by
   have ht : reducedCoupling (-(Real.log 2 / 2)) 1 = (-1 / 3 : ℝ) := by
-    simp only [reducedCoupling, one_mul, Real.tanh_neg]
-    change -reducedCoupling (Real.log 2 / 2) 1 = _
-    rw [coupling_log_two]
-    norm_num
+    simpa only [reducedCoupling, one_mul, Real.tanh_neg, neg_div] using
+      congrArg (fun x : ℝ => -x) coupling_log_two
   have he : Real.exp (2 * (1 : ℝ) * (-(Real.log 2 / 2))) = (1 / 2 : ℝ) := by
     have harg : 2 * (1 : ℝ) * (-(Real.log 2 / 2)) = -(2 * (1 : ℝ) * (Real.log 2 / 2)) := by ring
     rw [harg, Real.exp_neg, exp_log_two]
@@ -62,6 +65,7 @@ example : Tendsto (fun n : ℕ => ringCorrelationSusceptibility (n + 1) (Real.lo
 
 #print axioms hasDerivAt_magnetization_zero
 #print axioms zeroFieldSusceptibility_eq
+#print axioms hasDerivAt_freeEnergy_fieldDeriv_zero
 #print axioms reducedCoupling_response
 #print axioms hasSum_positive_correlations
 #print axioms infiniteCorrelationSusceptibility_eq

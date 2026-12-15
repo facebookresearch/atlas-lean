@@ -98,7 +98,7 @@ lemma hasDerivAt_magnetization_zero (J β : ℝ) :
     simpa using (hs.pow 2).add_const (Real.exp (-4 * β * J))
   have hd : HasDerivAt (fun h : ℝ => Real.sqrt
       (Real.sinh (β * h) ^ 2 + Real.exp (-4 * β * J))) 0 0 := by
-    simpa using hrad.sqrt (by simpa using (Real.exp_pos (-4 * β * J)).ne')
+    simpa using hrad.sqrt (by simp)
   have hroot : Real.sqrt (Real.exp (-4 * β * J)) = Real.exp (-2 * β * J) := by
     have he : Real.exp (-4 * β * J) = Real.exp (-2 * β * J) ^ 2 := by
       rw [pow_two, ← Real.exp_add]
@@ -108,13 +108,13 @@ lemma hasDerivAt_magnetization_zero (J β : ℝ) :
   have hden : Real.sqrt (Real.exp (-4 * β * J)) ≠ 0 :=
     ne_of_gt (Real.sqrt_pos.mpr (Real.exp_pos _))
   have h := hs.div hd (by simpa using hden)
-  change HasDerivAt (magnetization J β)
-    ((β * Real.sqrt (Real.exp (-4 * β * J)) - 0 * 0) /
-      Real.sqrt (Real.exp (-4 * β * J)) ^ 2) 0 at h
+  change HasDerivAt (magnetization J β) _ 0 at h
   refine h.congr_deriv ?_
+  simp only [mul_zero, Real.sinh_zero, zero_pow (by decide : 2 ≠ 0),
+    zero_add, sub_zero]
   rw [hroot]
   calc
-    (β * Real.exp (-2 * β * J) - 0 * 0) / Real.exp (-2 * β * J) ^ 2 =
+    (β * Real.exp (-2 * β * J)) / Real.exp (-2 * β * J) ^ 2 =
         β / Real.exp (-2 * β * J) := by
       field_simp [ne_of_gt (Real.exp_pos (-2 * β * J))]
     _ = β * Real.exp (2 * β * J) := by
@@ -126,6 +126,18 @@ lemma hasDerivAt_magnetization_zero (J β : ℝ) :
 lemma zeroFieldSusceptibility_eq (J β : ℝ) :
     zeroFieldSusceptibility J β = β * Real.exp (2 * β * J) :=
   (hasDerivAt_magnetization_zero J β).deriv
+
+/-- The actual second field derivative of the Gibbs thermodynamic free energy is the
+negative susceptibility. Its first derivative comes from the established chain theorem. -/
+lemma hasDerivAt_freeEnergy_fieldDeriv_zero (J β : ℝ) (hβ : 0 < β) :
+    HasDerivAt (fun h => deriv (fun h' => freeEnergy J (β, h')) h)
+      (-(β * Real.exp (2 * β * J))) 0 := by
+  have heq : (fun h => deriv (fun h' => freeEnergy J (β, h')) h) =
+      fun h => -magnetization J β h := by
+    funext h
+    exact ((ising_chain_transfer_matrix_solution.2.2 J h β hβ).2.2.1).deriv
+  rw [heq]
+  exact (hasDerivAt_magnetization_zero J β).neg
 
 /-- The transfer-matrix reduced coupling gives the exponential magnetic-response factor. -/
 lemma reducedCoupling_response (J β : ℝ) :
@@ -147,7 +159,6 @@ lemma reducedCoupling_response (J β : ℝ) :
       apply (div_eq_div_iff (by simpa [reducedCoupling, Real.tanh_eq_sinh_div_cosh]
         using hn) hcs).2
       field_simp [hc]
-      ring
     _ = Real.exp (2 * β * J) := by
       rw [Real.cosh_add_sinh, Real.cosh_sub_sinh, ← Real.exp_sub]
       congr 1
@@ -245,9 +256,16 @@ theorem ringCorrelationSusceptibility_limit (J β : ℝ) (hβ : 0 < β) :
   have hlim : Tendsto (fun n : ℕ => β * Real.exp (2 * β * J) *
       (1 - reducedCoupling J β ^ (n + 1)) / (1 + reducedCoupling J β ^ (n + 1)))
       atTop (𝓝 (β * Real.exp (2 * β * J))) := by
-    simpa only [sub_zero, add_zero, div_one] using
-      (tendsto_const_nhds.mul (tendsto_const_nhds.sub hp')).div
-        (tendsto_const_nhds.add hp') (by norm_num : (1 : ℝ) + 0 ≠ 0)
+    have hconst : Tendsto (fun _ : ℕ => β * Real.exp (2 * β * J))
+        atTop (𝓝 (β * Real.exp (2 * β * J))) := tendsto_const_nhds
+    have hone : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 (1 : ℝ)) :=
+      tendsto_const_nhds
+    have hraw := (hconst.mul (hone.sub hp')).div (hone.add hp')
+      (by norm_num : (1 : ℝ) + 0 ≠ 0)
+    change Tendsto (fun n : ℕ => β * Real.exp (2 * β * J) *
+      (1 - reducedCoupling J β ^ (n + 1)) / (1 + reducedCoupling J β ^ (n + 1)))
+      atTop _ at hraw
+    simpa only [sub_zero, add_zero, div_one, mul_one] using hraw
   simpa only [ringCorrelationSusceptibility_eq _ _ _ hβ,
     zeroFieldSusceptibility_eq, sub_zero, add_zero, div_one] using hlim
 
