@@ -1346,15 +1346,6 @@ private lemma generation_mass_tsum (m : ℕ) (v : ℝ≥0∞) :
 private noncomputable def generationWeight (m : ℕ) (B D : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (-(B + D)) * (B ^ m / (m.factorial : ℝ)))
 
-private lemma generationWeight_le_one {B D : ℝ} (hB : 0 ≤ B) (hD : 0 ≤ D) (m : ℕ) :
-    generationWeight m B D ≤ 1 := by
-  calc
-    _ ≤ ∑' n : ℕ, generationWeight n B D := le_tsum (fun n => generationWeight n B D) m
-    _ = ENNReal.ofReal (Real.exp (-D)) := sum_generation_weights hB
-    _ ≤ 1 := by
-      rw [← ENNReal.ofReal_one]
-      exact ENNReal.ofReal_le_ofReal (Real.exp_le_one_iff.mpr (neg_nonpos.mpr hD))
-
 private lemma lintegral_sum_generationWeight {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (B D : Ω → ℝ) (θ : Ω → ℝ≥0∞) (hb : Measurable B) (hd : Measurable D)
     (hθ : Measurable θ) (hb0 : ∀ ω, 0 ≤ B ω) :

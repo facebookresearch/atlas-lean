@@ -382,20 +382,6 @@ theorem aemeasurable_liftPath {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (g := id) (g' := fun _ => (0 : C(ℝ≥0, E))) measurable_id measurable_const
   exact hm.comp_aemeasurable hs
 
-omit [NormedSpace ℝ E] in
-private lemma measurable_liftPath_stopped {Ω : Type*} [MeasurableSpace Ω] (T : ℝ≥0)
-    (X : ℝ≥0 → Ω → E) (hX : ∀ t ≤ T, Measurable (X t)) :
-    Measurable (fun ω => liftPath (fun t => X (min t T) ω)) :=
-  measurable_liftPath.comp (measurable_pi_iff.2 fun t => hX _ (min_le_right t T))
-
-private lemma measurable_recover_stopped {Ω : Type*} [MeasurableSpace Ω] (T : ℝ≥0)
-    (a : Ω → ℝ≥0) (ha : Measurable a) (w : ℝ≥0 → Ω → E)
-    (hw : ∀ t ≤ T, Measurable (w t)) :
-    Measurable (fun ω => recover hF K hK h0
-      (a ω, T, liftPath (fun t => w (min t T) ω))) :=
-  (measurable_recover hF K hK h0).comp
-    (ha.prodMk (measurable_const.prodMk (measurable_liftPath_stopped T w hw)))
-
 omit [StandardBorelSpace C(ℝ≥0, E)] in
 private lemma recover_stopped_agrees {a T : ℝ≥0} {w : ℝ≥0 → E} (hw : Continuous w)
     (x : C(ℝ≥0, E)) (hx : ∀ u ≤ T,

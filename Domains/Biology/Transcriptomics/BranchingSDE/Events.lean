@@ -188,7 +188,7 @@ The integrand on the right is zero for cells not yet born.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 theorem lintegral_alive {μ : Measure (Driving g)} [IsProbabilityMeasure μ]
     (hind : iIndepFun (fun i (ξ : Driving g) => ξ i) μ) (a : Cell)
     (hclock : HasLaw (drivingClock a) (expMeasure 1) μ)
@@ -332,7 +332,7 @@ The integral is counted as zero if the mother was not born by $t$.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 theorem lintegral_daughter_birth {μ : Measure (Driving g)} [IsProbabilityMeasure μ]
     (hind : iIndepFun (fun i (ξ : Driving g) => ξ i) μ) (c : Bool) (a : Cell)
     (hclock : HasLaw (drivingClock a) (expMeasure 1) μ)

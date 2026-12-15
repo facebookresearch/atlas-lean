@@ -257,7 +257,7 @@ density `b * exp (-∫ (b+d))` up to the horizon. The contribution is zero when 
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 theorem lintegral_marked_clock {b d : ℝ → ℝ} (hb : Measurable b) (hd : Measurable d)
     {C : ℝ} (hb0 : ∀ s, 0 ≤ b s) (hd0 : ∀ s, 0 ≤ d s) (hbd : ∀ s, b s + d s ≤ C)
     {T : ℝ} (hT : 0 ≤ T) {φ : ℝ → ℝ≥0∞} (hφ : Measurable φ) :

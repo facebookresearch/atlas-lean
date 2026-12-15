@@ -1664,8 +1664,11 @@ variable {ι Ω E : Type*} [Fintype ι] [NormedAddCommGroup E] [InnerProductSpac
 $K$-Lipschitz in space uniformly in time, and locally time-integrable at the spatial origin.
 Let $k$ be jointly measurable with $0 \le k \le C$. A measurable initial state $x$ is independent
 of the measurable continuous noise $W$, whose coordinates in the orthonormal basis $e$ are
-mutually independent pre-Brownian motions. Let $\tau \ge 0$, and let $X_r$ solve the equation
-started at time $a$ with state $x$ and additive noise $\sqrt{\tau}\,W$.
+mutually independent pre-Brownian motions. Let $\tau \ge 0$ and let $X_u$ satisfy
+
+$$X_u = x + \sqrt{\tau}(W_u-W_0) + \int_0^u F(a+r,X_r)\,dr$$
+
+for every age $u \ge 0$ after starting at absolute time $a$.
 
 For a compactly supported $C^2$ test $\theta$, set
 $S_r = \exp(-\int_0^r k(a+u,X_u)\,du)$ and

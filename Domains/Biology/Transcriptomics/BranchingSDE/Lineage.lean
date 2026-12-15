@@ -34,21 +34,21 @@ namespace WantedExt.Biology.GenerationStructuredBranchingSDEWanted
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 abbrev DriverIndex (g : ℕ) := Unit ⊕ (Cell × (Fin g ⊕ Bool))
 
 /-- Values of the drivers, with the Brownian paths represented as continuous maps.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 abbrev DriverValue (g : ℕ) := C(ℝ≥0, ℝ) ⊕ (ℝ ⊕ State g)
 
 /-- The space of all the driving variables.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 abbrev Driving (g : ℕ) := DriverIndex g → DriverValue g
 
 section Drivers
@@ -59,7 +59,7 @@ variable {g : ℕ} {Ω : Type*}
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def packDrivers (D : Drivers g Ω) (ω : Ω) : Driving g :=
   fun i => Sum.map liftPath id (driverFamily D i ω)
 
@@ -67,7 +67,7 @@ noncomputable def packDrivers (D : Drivers g Ω) (ω : Ω) : Driving g :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def drivingInitial (ξ : Driving g) : State g :=
   Sum.elim (fun _ => 0) (Sum.elim (fun _ => 0) id) (ξ (.inl ()))
 
@@ -80,21 +80,21 @@ def realDriver : DriverValue g → ℝ := Sum.elim (fun _ => 0) (Sum.elim id (fu
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 def drivingClock (a : Cell) (ξ : Driving g) : ℝ := realDriver (ξ (.inr (a, .inr false)))
 
 /-- The uniform mark at a cell.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 def drivingMark (a : Cell) (ξ : Driving g) : ℝ := realDriver (ξ (.inr (a, .inr true)))
 
 /-- One scalar continuous driving path of a cell.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def drivingCoord (a : Cell) (i : Fin g) (ξ : Driving g) : C(ℝ≥0, ℝ) :=
   Sum.elim id (fun _ => 0) (ξ (.inr (a, .inl i)))
 
@@ -102,7 +102,7 @@ noncomputable def drivingCoord (a : Cell) (i : Fin g) (ξ : Driving g) : C(ℝ�
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def drivingNoise (a : Cell) (ξ : Driving g) : C(ℝ≥0, State g) :=
   ⟨fun u => WithLp.toLp 2 (fun i => drivingCoord a i ξ u),
     (PiLp.continuous_toLp 2 (fun _ : Fin g => ℝ)).comp
@@ -350,7 +350,7 @@ end Dependency
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 structure LineageData (g : ℕ) where
   /-- The drift of a cell as a function of absolute time. -/
   F : ℝ≥0 → State g → State g
@@ -376,7 +376,7 @@ structure LineageData (g : ℕ) where
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 abbrev BirthState (g : ℕ) := ℝ≥0∞ × State g
 
 namespace LineageData
@@ -387,7 +387,7 @@ variable {g : ℕ} (M : LineageData g)
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def lineagePath (a : Cell) (q : BirthState g × Driving g) : C(ℝ≥0, State g) :=
   additiveNoiseSolution M.hF M.K M.hK M.h0 q.1.1.toNNReal q.1.2
     (Real.sqrt M.τ • drivingNoise a q.2)
@@ -406,7 +406,7 @@ lemma measurable_path_eval : Measurable (fun p : ℝ≥0 × C(ℝ≥0, State g) 
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 def lineageRate (β : ℝ≥0∞) (X : C(ℝ≥0, State g)) (r : ℝ) : ℝ :=
   M.b (β.toNNReal + r.toNNReal) (X r.toNNReal) + M.d (β.toNNReal + r.toNNReal) (X r.toNNReal)
 
@@ -428,7 +428,7 @@ lemma lineageRate_le (β : ℝ≥0∞) (X : C(ℝ≥0, State g)) (r : ℝ) :
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def lineageLifetime (a : Cell) (q : BirthState g × Driving g) : ℝ≥0∞ :=
   coxFirstPoint (M.lineageRate q.1.1 (M.lineagePath a q)) (drivingClock a q.2)
 
@@ -444,7 +444,7 @@ lemma measurable_lineageLifetime (a : Cell) : Measurable (M.lineageLifetime a) :
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def eventState (a : Cell) (q : BirthState g × Driving g) : ℝ≥0 × State g :=
   ((q.1.1 + M.lineageLifetime a q).toNNReal, M.lineagePath a q (M.lineageLifetime a q).toNNReal)
 
@@ -457,7 +457,7 @@ private lemma measurable_eventState (a : Cell) : Measurable (M.eventState a) :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def lineageDivides (a : Cell) (q : BirthState g × Driving g) : Bool := by
   classical
   let e := M.eventState a q
@@ -475,7 +475,7 @@ lemma measurable_lineageDivides (a : Cell) : Measurable (M.lineageDivides a) := 
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 noncomputable def daughterState (a : Cell) (q : BirthState g × Driving g) : BirthState g := by
   classical
   let ℓ := M.lineageLifetime a q
@@ -496,7 +496,7 @@ private lemma measurable_daughterState (a : Cell) : Measurable (M.daughterState 
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 noncomputable def lineageState : Cell → Driving g → BirthState g
   | [], ξ => (0, drivingInitial ξ)
   | _ :: a, ξ => M.daughterState a (lineageState a ξ, ξ)
@@ -548,21 +548,21 @@ theorem lineageState_congr (a : Cell) {ξ ξ' : Driving g}
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 noncomputable def birth (a : Cell) (ξ : Driving g) : ℝ≥0∞ := (M.lineageState a ξ).1
 
 /-- Canonical starting position, defined to be zero when a daughter is not born.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 noncomputable def start (a : Cell) (ξ : Driving g) : State g := (M.lineageState a ξ).2
 
 /-- Canonical continuous position path, parametrized by age.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def path (a : Cell) (ξ : Driving g) : C(ℝ≥0, State g) :=
   M.lineagePath a (M.lineageState a ξ, ξ)
 
@@ -570,7 +570,7 @@ noncomputable def path (a : Cell) (ξ : Driving g) : C(ℝ≥0, State g) :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def life (a : Cell) (ξ : Driving g) : ℝ≥0∞ :=
   M.lineageLifetime a (M.lineageState a ξ, ξ)
 
@@ -578,7 +578,7 @@ noncomputable def life (a : Cell) (ξ : Driving g) : ℝ≥0∞ :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def divides (a : Cell) (ξ : Driving g) : Bool :=
   M.lineageDivides a (M.lineageState a ξ, ξ)
 
@@ -586,7 +586,7 @@ noncomputable def divides (a : Cell) (ξ : Driving g) : Bool :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model)][ventre2026trajectory]. -/
 noncomputable def hazard (a : Cell) (ξ : Driving g) (u : ℝ) : ℝ :=
   integratedIntensity (M.lineageRate (M.birth a ξ) (M.path a ξ)) u
 
@@ -594,7 +594,7 @@ noncomputable def hazard (a : Cell) (ξ : Driving g) (u : ℝ) : ℝ :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 def alive (a : Cell) (t : ℝ≥0) (ξ : Driving g) : Prop :=
   M.birth a ξ ≤ (t : ℝ≥0∞) ∧ (t : ℝ≥0∞) < M.birth a ξ + M.life a ξ
 
@@ -602,7 +602,7 @@ def alive (a : Cell) (t : ℝ≥0) (ξ : Driving g) : Prop :=
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 noncomputable def pos (a : Cell) (t : ℝ≥0) (ξ : Driving g) : State g :=
   M.path a ξ ((t : ℝ) - (M.birth a ξ).toReal).toNNReal
 
@@ -728,7 +728,7 @@ born, only equality of the infinite birth times is asserted.
 
 Source: derived here for the branching model of
 [E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
-via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
+via lineage tracing* (§2.2, model; §3.1, Proposition 5)][ventre2026trajectory]. -/
 theorem ae_lineage (M : LineageData g) (hF : ∀ t x, M.F t x = -gradient (Ψ t) x)
     (hmodel : IsBranchingSDE P μ₀ Ψ M.b M.d M.τ D G) :
     ∀ᵐ ω ∂P, ∀ a : Cell,
