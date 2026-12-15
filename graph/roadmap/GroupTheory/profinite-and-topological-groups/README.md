@@ -26,3 +26,6 @@ Groups with topology or approximated by finite quotients: profinite and pro-p gr
 - [Two elements generate a dense subgroup of a connected semisimple Lie group](semisimple-lie-group-two-generators-dens.md)
 - [Triviality problem for profinite completions](triviality-problem-for-profinite-completions/README.md)
 - [Profinite groups and residual finiteness](profinite-groups-and-residual-finiteness/README.md)
+- [Kourovka 15.92: residually alternating triangle groups (2, 3, n)](kourovka15-problem92/README.md)
+- [Kourovka 9.47: spaces of closed non-compact subgroups](kourovka9-problem47/README.md)
+- [Simple discrete modules over pro-p groups](simple-modules-pro-pgroup/README.md)
