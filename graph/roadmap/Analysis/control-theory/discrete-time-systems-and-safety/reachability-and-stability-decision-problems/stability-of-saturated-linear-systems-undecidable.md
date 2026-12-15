@@ -19,7 +19,6 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 ## Proof depends on
 
-- [Strong simulation of Turing machines by sigma-star functions in dimension two](strong-simulation-of-turing-machines-by-sigma-star-functions.md)
 - [The hyperplane trajectory problem for sigma-star functions is undecidable](hyperplane-trajectories-of-sigma-star-functions-undecidable.md)
 
 ## Expansion
