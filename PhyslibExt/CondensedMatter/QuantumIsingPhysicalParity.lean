@@ -35,11 +35,14 @@ band energies are included. The projected spin-Hamiltonian results use N ≥ 2.
 * `physicalStateProjector_sum`: the configurations resolve the physical parity sector.
 * `spinHamiltonian_physicalStateProjector`: the physical occupation energy equation.
 * `spinHamiltonian_physical_resolution`: the original periodic spin Hamiltonian resolution.
+* `physicalStateProjector_rank`: every physical configuration range has dimension zero or one.
+* `physicalStateProjector_total_rank`: the physical ranges have total dimension 2^(N−1).
 
 ## iii. Structure
 
 * A. Original parity and canonical fermions.
 * B. Physical occupation projections and the spin Hamiltonian.
+* C. Physical dimensions and traces.
 
 ## iv. References
 
@@ -276,5 +279,103 @@ theorem spinHamiltonian_physical_resolution (n : ℕ) (hn : 1 ≤ n) (J h : ℝ)
           physicalStateProjector J h true config) := by
       rw [physicalStateProjector_sum, physicalStateProjector_sum, mul_add]
     _ = _ := by simp only [Finset.mul_sum, spinHamiltonian_physicalStateProjector n hn]
+
+/-! ## C. Physical dimensions and traces -/
+
+/-- The range of Q_q(σ) = P_q E_q(σ) is contained in the rank-one canonical range E_q(σ). -/
+lemma physicalStateProjector_range_le (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
+    LinearMap.range (physicalStateProjector J h odd config).toLin' ≤
+      LinearMap.range (occupationProjector J h odd Finset.univ config).toLin' := by
+  let E := occupationProjector J h odd Finset.univ config
+  let P := parityProjector N odd
+  have hQ : physicalStateProjector J h odd config = E * P :=
+    (parityProjector_occupationProjector J h odd Finset.univ config).eq
+  have hm : (physicalStateProjector J h odd config).toLin' = E.toLin' * P.toLin' := by
+    change Matrix.toLinAlgEquiv' (physicalStateProjector J h odd config) =
+      Matrix.toLinAlgEquiv' E * Matrix.toLinAlgEquiv' P
+    rw [← map_mul, hQ]
+  intro y hy
+  obtain ⟨x, rfl⟩ := hy
+  refine ⟨P.toLin' x, ?_⟩
+  change (E.toLin' * P.toLin') x = (physicalStateProjector J h odd config).toLin' x
+  rw [hm]
+
+/-- For N ≥ 1, real J,h, spin parity q and σ : ZMod N → Bool, the complex dimension of the
+range of Q_q(σ) = P_q E_q(σ) is zero or one. Here P_q = (I+(−1)^q∏ Z_j)/2 and
+E_q(σ) = ∏_k (γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k) on the original spin space.
+This statement does not yet identify which configurations have nonzero physical projection.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§2, (27)–(33), pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The physical
+configuration ranges and their dimensions are derived here. -/
+lemma physicalStateProjector_rank (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
+    Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') = 0 ∨
+      Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') = 1 := by
+  have hl := Submodule.finrank_mono (physicalStateProjector_range_le J h odd config)
+  rw [occupationProjector_full_rank] at hl
+  omega
+
+/-- For N ≥ 1, original spin parity P = ∏ Z_j has trace zero. -/
+lemma parity_trace_zero : Matrix.trace (parity N) = 0 := by
+  let j : Fin N := ⟨0, NeZero.pos N⟩
+  have hm : spinX j * parity N * spinX j = -parity N := by
+    calc
+      _ = spinX j * (parity N * spinX j) := by rw [Matrix.mul_assoc]
+      _ = spinX j * -(spinX j * parity N) := by rw [parity_spinX]
+      _ = -(spinX j * spinX j * parity N) := by noncomm_ring
+      _ = -parity N := by rw [spinX_square, one_mul]
+  have ht : Matrix.trace (parity N) = -Matrix.trace (parity N) := by
+    calc
+      _ = Matrix.trace (spinX j * parity N * spinX j) := by
+        rw [Matrix.trace_mul_cycle, spinX_square, one_mul]
+      _ = -Matrix.trace (parity N) := by rw [hm, Matrix.trace_neg]
+  linear_combination (1 / 2 : ℂ) * ht
+
+/-- For N ≥ 1, either physical parity projector P_q = (I+(−1)^q∏ Z_j)/2 has trace 2^(N−1). -/
+lemma parityProjector_trace (odd : Bool) :
+    Matrix.trace (parityProjector N odd) = (2 : ℂ) ^ (N - 1) := by
+  have ht : Matrix.trace (parityProjector N odd) = (1 / 2 : ℂ) * (2 : ℂ) ^ N := by
+    cases odd <;>
+      simp [parityProjector, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_one,
+        parity_trace_zero, Basis, ZMod.card, Nat.cast_pow]
+  rw [ht]
+  have hN : N = N - 1 + 1 := by have hp := NeZero.pos N; omega
+  conv_lhs => rw [hN, pow_succ]
+  ring
+
+/-- The trace of each physical projection equals its complex range dimension, cast to ℂ. -/
+lemma physicalStateProjector_trace (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
+    Matrix.trace (physicalStateProjector J h odd config) =
+      (Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') : ℂ) := by
+  have hi : IsIdempotentElem (physicalStateProjector J h odd config).toLin' := by
+    change Matrix.toLinAlgEquiv' (physicalStateProjector J h odd config) *
+      Matrix.toLinAlgEquiv' (physicalStateProjector J h odd config) =
+        Matrix.toLinAlgEquiv' (physicalStateProjector J h odd config)
+    rw [← map_mul, physicalStateProjector_idempotent]
+  have ht := (LinearMap.IsIdempotentElem.isProj_range _ hi).trace (R := ℂ)
+  rw [Matrix.trace_toLin'_eq] at ht
+  exact ht
+
+/-- Summing tr(Q_q(σ)) over σ : ZMod N → Bool gives 2^(N−1) for either physical parity q. -/
+lemma physicalStateProjector_trace_sum (J h : ℝ) (odd : Bool) :
+    (∑ config : ZMod N → Bool, Matrix.trace (physicalStateProjector J h odd config)) =
+      (2 : ℂ) ^ (N - 1) := by
+  rw [← Matrix.trace_sum, physicalStateProjector_sum, parityProjector_trace]
+
+/-- For N ≥ 1, real J,h and physical parity q, ∑_σ dimℂ range(Q_q(σ)) = 2^(N−1),
+where σ : ZMod N → Bool, Q_q(σ) = P_q E_q(σ), P_q = (I+(−1)^q∏ Z_j)/2 and
+E_q(σ) = ∏_k (γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k). Each summand is zero or one.
+The explicit configuration-parity rule and exceptional-mode vacuum sign are separate results.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§2, pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration
+projection count is derived here from the original spin-space traces. -/
+lemma physicalStateProjector_total_rank (J h : ℝ) (odd : Bool) :
+    (∑ config : ZMod N → Bool,
+      Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin')) =
+      2 ^ (N - 1) := by
+  have ht := physicalStateProjector_trace_sum (N := N) J h odd
+  simp only [physicalStateProjector_trace] at ht
+  exact_mod_cast ht
 
 end PhyslibExt.CondensedMatter.QuantumIsingPhysicalParity
