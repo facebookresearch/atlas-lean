@@ -129,8 +129,8 @@ label). They are redundant with the list on purpose:
 - nothing reads them back: the list is computed from GitHub's facts, never
   from labels, and a hand edit is reverted when the pull request is next read,
   within about a day;
-- they are written only once the repository variable `WORK_DATA_LABELS` is
-  `true` (or a manual run asks for it).
+- they are written only while the repository variable `WORK_DATA_LABELS` is
+  `true`; a manual run cannot turn them on.
 
 ## Source of truth
 
@@ -162,13 +162,13 @@ lands.
   since time passing changes nothing on GitHub. When nothing changed, it
   publishes nothing.
 - **No lost updates, no lock files:** every run catches up from
-  `indexed_through` instead of applying one event. Runs are serialised by the
-  workflow's `concurrency` group, so when GitHub drops a queued run, the next
-  one covers it. Reading every row again about daily corrects any drift. A
-  first build, or a full pass started by hand, reads every open pull request
-  over several runs, resuming from the header's `cursor`, and the picker warns
-  until it ends; rows keep `since` and their first-claim times, which GitHub's
-  last 20 comments may no longer show.
+  `indexed_through` instead of applying one event. Each job has its own
+  `concurrency` group, with one run going, one waiting and none cancelled, so
+  when GitHub replaces a waiting job, the next run covers it. Reading every row
+  again about daily corrects any drift. A first build, or a full pass started
+  by hand, reads every open pull request over several runs, resuming from the
+  header's `cursor`, and the picker warns until it ends; rows keep `since` and
+  their first-claim times, which GitHub's last 20 comments may no longer show.
 - **No event triggers:** nothing runs on pull request, issue or comment
   events. A fork's events get a read-only token, the trigger that would give a
   write token (`pull_request_target`) is a known risk, and a reviewer reads a
