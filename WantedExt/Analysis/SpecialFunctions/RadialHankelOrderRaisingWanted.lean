@@ -45,7 +45,7 @@ $F(r) = (2\pi)^{-n/2} H_{n/2-1}(f(s^2)(s/r)^{n/2-1})(r)$ of Theorem 7.22, with
 $H_\nu(g)(r) = \int_0^\infty g(s) J_\nu(sr)\,s\,ds$ for $\nu \ge -1/2$; at $\nu = n/2 - 1$ the
 prefactor is $(2\pi)^{-(\nu+1)}$. Problem 7.14 prints this prefactor of its modified Hankel
 transform as $(2\pi)^{-\nu+1}$, which does not give its own order `-1/2` identity; the prefactor
-here is Theorem 7.22's, as on the planned page. -/
+here is Theorem 7.22's. -/
 noncomputable def transform (ν : ℝ) (f : ℝ → ℂ) (r : ℝ) : ℂ :=
   (((2 * π) ^ (-(ν + 1)) : ℝ) : ℂ) *
     ∫ s in Ioi (0 : ℝ), f s * (((s / r) ^ ν : ℝ) : ℂ) * besselJ ν ((r * s : ℝ) : ℂ) * (s : ℂ)
@@ -58,8 +58,8 @@ support in a compact interval `[a, b]` with `0 < a`. Then:
 * for every order `ν ≥ -1/2` and every `r > 0`, `T_ν f` is differentiable at `r` with derivative
   `-2πr · T_{ν+1} f(r)`; that is, $T_{\nu+1} f(r) = -\frac{1}{2\pi r}\frac{d}{dr} T_\nu f(r)$.
 
-The integrability and compact-support hypotheses are the planned page's sufficient hypothesis;
-the source asks for the identities "under suitable assumptions on `f`".
+The integrability and compact-support hypotheses are a sufficient hypothesis for both
+identities; the source asks for the order-raising identity "under suitable assumptions on `f`".
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics* (§7.5, Problem 7.14, p. 205,
 with the normalization of Theorem 7.22, p. 203, and the Bessel series of Problem 7.13,
