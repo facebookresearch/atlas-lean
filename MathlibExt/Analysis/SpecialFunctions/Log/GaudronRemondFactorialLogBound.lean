@@ -72,8 +72,8 @@ $\log 3 > 1$; that of item 2 uses $\pi^{23} < e^{27}$, with $\pi < 3.141593$ and
 $e > 2.7182818283$.
 
 Source: [É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies* (§6.10.1,
-p. 25, where the first estimate lets the constant $23$ be replaced by
-$50$)][gaudronremond2014periodes]. -/
+p. 25, where Théorème 1.2 is deduced from Corollaire 4.6 and the first estimate, and the constant
+$23$ is replaced by $50$)][gaudronremond2014periodes]. -/
 theorem le_two_mul_max_log_factorial_and_log_pi_mul_exp_le :
     (∀ g : ℕ, 1 ≤ g → (g : ℝ) ≤ 2 * max 1 (log (g ! : ℝ))) ∧ 23 * log (π * exp 1) ≤ 50 := by
   refine ⟨fun g hg ↦ ?_, ?_⟩
