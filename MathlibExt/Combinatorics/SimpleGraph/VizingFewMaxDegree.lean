@@ -139,11 +139,11 @@ private theorem exists_isProperSym2Coloring_of_isAcyclic {V : Type*} [Fintype V]
         (by simpa only [Fintype.card_fin] using huniq)
 
 /--
-**Fournier's theorem.** Let $G$ be a simple graph on a finite vertex set $V$ and let
-$D \in \mathbb{N}$ satisfy $\Delta(G) \le D$. If the subgraph of $G$ induced on the vertices of
-degree exactly $D$ is acyclic, then $G$ has a proper edge coloring with $D$ colors: there is an
-assignment of colors from $\{0, 1, \dots, D - 1\}$ to the edges of $G$ such that any two distinct
-edges sharing a vertex receive different colors.
+**Fournier's theorem.** Let $G$ be a simple graph on a finite vertex set $V$, let $\Delta(G)$
+be its maximum degree, and let $D \in \mathbb{N}$ satisfy $\Delta(G) \le D$. If the subgraph of
+$G$ induced on the vertices of degree exactly $D$ is acyclic, then $G$ has a proper edge
+coloring with $D$ colors: there is an assignment of colors from $\{0, 1, \dots, D - 1\}$ to the
+edges of $G$ such that any two distinct edges sharing a vertex receive different colors.
 
 Fournier states the case $\Delta(G) = D$; the case $\Delta(G) < D$, where no vertex has degree
 $D$, is derived here.
@@ -173,10 +173,10 @@ theorem fournier :
 
 /--
 **Vizing's theorem for at most two vertices of maximum degree.** Let $G$ be a simple graph on a
-finite vertex set $V$ and let $D \in \mathbb{N}$ satisfy $\Delta(G) \le D$. If at most two vertices
-of $G$ have degree exactly $D$, then $G$ has a proper edge coloring with $D$ colors: there is an
-assignment of colors from $\{0, 1, \dots, D - 1\}$ to the edges of $G$ such that any two distinct
-edges sharing a vertex receive different colors.
+finite vertex set $V$, let $\Delta(G)$ be its maximum degree, and let $D \in \mathbb{N}$ satisfy
+$\Delta(G) \le D$. If at most two vertices of $G$ have degree exactly $D$, then $G$ has a proper
+edge coloring with $D$ colors: there is an assignment of colors from $\{0, 1, \dots, D - 1\}$ to
+the edges of $G$ such that any two distinct edges sharing a vertex receive different colors.
 
 This is the second part of Theorem 4.5 in D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and
 D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618.
