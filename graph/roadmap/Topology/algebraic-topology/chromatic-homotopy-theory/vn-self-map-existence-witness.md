@@ -22,7 +22,7 @@ with multiplication by $p$ gives the analogous witness in degree zero.
 
 ## Expansion
 
-- Prove that every strongly type $n$ spectrum admits a $v_n$ self-map (stated without proof in Ravenel, Theorem 6.2.4; proof sketched in §6.3).
+- Prove that every strongly type $n$ spectrum admits a $v_n$ self-map (stated without proof in Ravenel, Theorem 6.2.4).
 - Prove that the strongly type $n$ summand of Theorem C.3.2 is not contractible (not covered in Ravenel, Appendix C).
 - Prove that multiplication by $p$ on $\mathbb S_{(p)}$ is a $v_0$ self-map (not covered in Ravenel, §6).
 
