@@ -1,25 +1,28 @@
 # Summable families of Hahn series
 
-Formal summation assembles a series one coefficient at a time. At each exponent the calculation must be finite, and the combined support must satisfy an order condition so that the result is a Hahn series. No topology on the coefficients is needed. For multiplication, the indexing set for the new family is the product of the two old indexing sets.
+Let $\Gamma$ be a partially ordered set, $A$ a commutative additive monoid, and $I$ an index set. A family $(f_i)_{i\in I}$ of Hahn series with exponents in $\Gamma$ and coefficients in $A$ is **formally summable** when both of the following hold. Write $a_{i,\gamma}$ for the coefficient of $f_i$ at $\gamma$.
 
-## Coefficients and support
+- The set $U=\bigcup_{i\in I}\{\gamma:a_{i,\gamma}\ne0\}$ is partially well-ordered: every sequence $(\gamma_n)_{n\in\mathbb N}$ in $U$ has indices $m<n$ with $\gamma_m\le\gamma_n$.
+- At each fixed $\gamma\in\Gamma$, the set $\{i\in I:a_{i,\gamma}\ne0\}$ is finite.
+
+The first condition concerns exponents across the entire family; the second concerns family members at one exponent.
+
+## Idea
+
+At each exponent only finitely many summands may contribute. The order condition on the union of the supports is what lets those coefficient sums assemble into a Hahn series, without imposing a topology on the coefficients.
+
+Related reading: [Monoid algebra embedding into Hahn series as a semiring map](../finite-monoid-algebras-as-hahn-series/of-add-monoid-algebra-apply.md).
+
+## Statements
 
 - [Formal summability of a family of Hahn series](summable-family.md)
 - [The formal sum from its coefficient slices](formal-sum.md)
 - [The support of a formal sum lies in the union of the supports](support.md)
 - [Formal summation agrees with summation over a finite family support](finite-families.md)
-
-## Operations on families
-
 - [Formal summation preserves pointwise addition](addition.md)
 - [Relabeling a summable Hahn family preserves its sum](reindexing.md)
 - [A summable Hahn family indexed by pairs of factors](product-family.md)
 - [The sum of pairwise Hahn products equals the product of formal sums](multiplying-sums.md)
-
-## Related articles
-
-- [Formal Laurent series](https://github.com/facebookresearch/atlas-lean/blob/d9c733b272052b8552fe1a55b5481666fb003a7c/graph/roadmap/RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/bounded-below-coefficients.md)
-- [Monoid algebra embedding into Hahn series as a semiring map](../finite-monoid-algebras-as-hahn-series/of-add-monoid-algebra-apply.md)
 
 ## Sources
 
