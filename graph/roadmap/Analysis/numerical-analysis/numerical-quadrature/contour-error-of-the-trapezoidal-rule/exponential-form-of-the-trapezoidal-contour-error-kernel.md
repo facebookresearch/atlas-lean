@@ -14,10 +14,6 @@ $$
 
 - [Trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md)
 
-## Proof depends on
-
-- The algebraic simplification of the kernel in Javed–Trefethen, Section 4, (4.3)–(4.5), p. 4.
-
 ## Sources
 
 - M. Javed and L. N. Trefethen, A trapezoidal rule error bound unifying the Euler–Maclaurin formula and geometric convergence for periodic functions, *Proc. R. Soc. A* 470 (2014), 20130571, Section 4, (4.5), p. 4. <https://doi.org/10.1098/rspa.2013.0571>

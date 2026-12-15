@@ -1,6 +1,6 @@
 # Vertical-edge identity for the trapezoidal error
 
-Let $a > 0$ and let $F$ be holomorphic on $S_a = \{z \in \mathbb{C} : |\operatorname{Im} z| < a\}$. Fix a real number $b$ with $0 < b < a$ and an integer $n \ge 1$. Let $\Gamma_L$ be the segment from $ib$ to $-ib$, and let $\Gamma_R$ be the segment from $1-ib$ to $1+ib$, oriented as edges of the positively oriented rectangle. With the [trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md) $S_n$, define the principal-value integrals
+Let $a > 0$ and let $F$ be [holomorphic](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md) on $S_a = \{z \in \mathbb{C} : |\operatorname{Im} z| < a\}$. Fix a real number $b$ with $0 < b < a$ and an integer $n \ge 1$. Let $\Gamma_L$ be the segment from $ib$ to $-ib$, and let $\Gamma_R$ be the segment from $1-ib$ to $1+ib$, oriented as edges of the positively oriented rectangle. With the [trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md) $S_n$, define the principal-value integrals
 
 $$
 I_L = \int_{\Gamma_L} F(z) S_n(z)\,dz,
@@ -25,12 +25,10 @@ where $\operatorname{PV}$ denotes the principal value at $y=0$.
 ## Proof depends on
 
 - [Exponential form of the trapezoidal contour error kernel](exponential-form-of-the-trapezoidal-contour-error-kernel.md)
-- The identity $S_n(1+iy)=S_n(iy)$ for $0<|y|<a$, stated immediately before (4.12) in Javed–Trefethen, Section 4, p. 5.
-- The vertical-edge parametrization in Javed–Trefethen, Section 4, (4.12), p. 5.
 
 ## Expansion
 
-Add a page for the kernel's $1$-periodicity used immediately before (4.12), so that this proof step has a prerequisite page.
+- Prove that $S_n(1+iy)=S_n(iy)$ for $0<|y|<a$ (Javed–Trefethen, Section 4, immediately before (4.12), p. 5).
 
 ## Sources
 

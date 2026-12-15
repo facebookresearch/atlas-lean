@@ -21,18 +21,6 @@ The source derives the bound from a contour integral of $F(z)$ times $\tfrac{1}{
 - [Endpoint mismatch on a complex strip](contour-error-of-the-trapezoidal-rule/endpoint-mismatch-on-a-complex-strip.md)
 - [Vertical-edge identity for the trapezoidal error](contour-error-of-the-trapezoidal-rule/vertical-edge-identity-for-the-trapezoidal-error.md)
 
-## Expansion
-
-The contour route has prerequisite pages for the kernel, the error representation, the horizontal-edge bound and the vertical-edge identity. The following steps require pages:
-
-- the identity theorem used to deduce $F(z+1)=F(z)$ throughout $S_a$ from the periodicity of its restriction to the real axis;
-- residue calculus on a rectangle with principal-value endpoint half weights, used in Javed–Trefethen, Section 4, (4.1), p. 4, beyond the [residue theorem for a simple closed curve](../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md);
-- contour deformation in the upper and lower halves of the rectangle, used in Javed–Trefethen, Section 4, (4.2)–(4.3), p. 4, from the [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md);
-- the kernel's $1$-periodicity stated immediately before Javed–Trefethen (4.12), p. 5, and the cancellation of the vertical-edge contribution when $F$ is $1$-periodic, using (4.9) and (4.12);
-- the inward-edge limiting argument for a function bounded on an open strip: apply the rectangle formulas at heights $\pm b$ for $0<b<a$ and let $b\to a$, as described at the start of Javed–Trefethen, Section 4, p. 4.
-
-The Fourier-series route also requires pages for the coefficient bound $|c_k|\le M e^{-2\pi a|k|}$, absolute and uniform convergence, and aliasing. Their cited locators are Trefethen–Weideman (3.18), (3.4)–(3.5) and (3.17), respectively. The comparison with the $n^{-2}$ error for smooth nonperiodic integrands also requires a prerequisite page.
-
 ## Related topics
 
 - [Euler–Maclaurin formula](../../asymptotic-analysis/euler-maclaurin-formula.md): the expansion of the trapezoidal error for nonperiodic integrands, whose terms vanish for periodic ones.
