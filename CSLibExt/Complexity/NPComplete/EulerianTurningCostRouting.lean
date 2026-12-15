@@ -33,6 +33,42 @@ def switchBlock (n : ℕ) : List (Fin n × Fin n) :=
 def switchSchedule (n : ℕ) : List (Fin n × Fin n) :=
   (List.replicate n (switchBlock n)).flatten
 
+/-- The switch schedule has at most a cubic number of layers in the wire count. -/
+theorem switchSchedule_length_le (n : ℕ) : (switchSchedule n).length ≤ n ^ 3 := by
+  let outgoing (i : Fin n) :=
+    ((List.finRange n).filter fun j => decide (i ≠ j)).map fun j => (i, j)
+  have hcount (l : List (Fin n)) : (l.flatMap outgoing).length ≤ l.length * n := by
+    induction l with
+    | nil => simp
+    | cons i l ih =>
+      have hi : (outgoing i).length ≤ n := by
+        unfold outgoing
+        rw [List.length_map]
+        simpa only [List.length_finRange] using
+          List.length_filter_le (fun j : Fin n => decide (i ≠ j)) (List.finRange n)
+      rw [List.flatMap_cons, List.length_append, List.length_cons, Nat.add_mul, one_mul]
+      calc
+        (outgoing i).length + (l.flatMap outgoing).length ≤ n + l.length * n :=
+          Nat.add_le_add hi ih
+        _ = l.length * n + n := Nat.add_comm _ _
+  have hblock : (switchBlock n).length ≤ n * n := by
+    simpa only [switchBlock, List.length_finRange] using hcount (List.finRange n)
+  calc
+    (switchSchedule n).length = n * (switchBlock n).length := by
+      simp [switchSchedule]
+    _ ≤ n * (n * n) := Nat.mul_le_mul_left _ hblock
+    _ = n ^ 3 := by simp [pow_succ, mul_assoc]
+
+/-- Every scheduled switch acts between two distinct wires. -/
+theorem switchSchedule_ne {n : ℕ} {p : Fin n × Fin n} (hp : p ∈ switchSchedule n) :
+    p.1 ≠ p.2 := by
+  simp only [switchSchedule, List.mem_flatten] at hp
+  obtain ⟨block, hblock, hp⟩ := hp
+  have hb : block = switchBlock n := (List.mem_replicate.mp hblock).2
+  subst block
+  rcases p with ⟨i, j⟩
+  simpa [switchBlock] using hp
+
 private theorem mem_switchBlock {n : ℕ} (i j : Fin n) :
     (i, j) ∈ switchBlock n ↔ i ≠ j := by
   simp [switchBlock]
