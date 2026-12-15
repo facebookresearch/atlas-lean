@@ -18,7 +18,9 @@ Every valuation domain is a coherent ring. Here the valuation domain is a commut
 
 ## Expansion
 
-The proof requires that a finitely generated ideal of a valuation domain is principal, that a nonzero principal ideal in a domain is free of rank one, and that finite free modules are finitely presented.
+- Prove that every finitely generated ideal of a valuation domain is principal (Stacks Project, Tag 090Q).
+- Prove that a nonzero principal ideal of a domain is a free module of rank one (used without proof in Stacks Project, Tag 0EWV).
+- Prove that a finite free module is finitely presented (used without proof in Stacks Project, Tag 0EWV).
 
 ## Related results
 
