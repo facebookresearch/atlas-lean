@@ -227,13 +227,21 @@ theorem sum_prod_bitProb {ι : Type*} [Fintype ι] [DecidableEq ι] (c : ι → 
 /-- **A sample of `{±1}^{2N}`.** A pair of Boolean functions on the `N = 2ⁿ` points of `{0, 1}ⁿ`,
 indexed by the subsets of `Fin n`: the first function holds the `N` coordinates of the sample that
 come from `X`, the second the `N` that come from `Y`. Here `true` stands for `+1` and `false` for
-`-1`. It is the type of the arguments of `MathlibExt.Complexity.forrelation`. -/
+`-1`. It is the type of the arguments of `MathlibExt.Complexity.forrelation`.
+
+Source: [R. Raz and A. Tal, *Oracle Separation of BQP and PH* (§2.1, p. 4)][raz2018oracle]: samples
+`z' ∈ {±1}^{2N}`, with the `x` coordinates first. Reading a sample as a pair of Boolean functions
+with `true` = `+1`, as `forrelation` does, is the reading here. -/
 abbrev RazTalWord (n : ℕ) : Type := (Finset (Fin n) → Bool) × (Finset (Fin n) → Bool)
 
 /-- **The probability of a sample under the Raz–Tal distribution.** For a pair `w` of Boolean
 functions, the expectation, over the Gaussian vector `z = (X, Y)`, of the probability that the
 independent rounded bits equal `w`: the product, over all `2N` coordinates, of `bitProb (trnc z_i)`
-of the corresponding bit of `w`, integrated against `razTalGaussian n`. -/
+of the corresponding bit of `w`, integrated against `razTalGaussian n`.
+
+Source: derived here. This is the probability of a sample under the two-stage draw of
+[R. Raz and A. Tal, *Oracle Separation of BQP and PH* (§4.2, p. 9)][raz2018oracle], by conditioning
+on `z ∼ 𝒢'`. -/
 noncomputable def razTalMass (n : ℕ) (w : RazTalWord n) : ℝ≥0∞ :=
   ∫⁻ z, (∏ x, bitProb (trnc (z.1 x)) (w.1 x)) * ∏ y, bitProb (trnc (z.2 y)) (w.2 y)
     ∂razTalGaussian n
