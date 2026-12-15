@@ -72,8 +72,8 @@ In the paper this case is a step of the proof of Theorem 6.1; here the setting t
 before the case split is taken as hypotheses. In particular the colouring in (c) is the one the
 paper obtains from Lemma 5.1.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), proof of Theorem 6.1, Case 2.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (proof of Theorem 6.1, Case 2.2)][kang2023efl]. -/
 theorem thm61_case22 [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ}
     {β γ₁ δ γ₂ σ : ℝ} (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hσ : 0 < σ) (hr₁ : 1 ≤ r₁) (hr₀ : 1 ≤ r₀)
     (hβγ : β ≤ γ₁ / 2) (hsize : ∀ e ∈ H, r₁ < #e)

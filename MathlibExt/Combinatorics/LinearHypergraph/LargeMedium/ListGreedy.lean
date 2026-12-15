@@ -219,8 +219,8 @@ $\alpha n$ vertices.
 
 This explicit form is derived here; Proposition 6.9 follows from it.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.9. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.9)][kang2023efl]. -/
 theorem exists_isBoundedColoring_of_lists [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H)
     {rk : Finset V → ℕ} (hinj : Set.InjOn rk H) {r : ℕ} (hr : 2 ≤ r)
     (hsize : ∀ e ∈ H, r ≤ #e) {α : ℝ} (hα : 0 < α) {κ : Type*} [DecidableEq κ] [Nonempty κ]
@@ -268,8 +268,8 @@ assigned to at most one edge of $H$ or the edges of $H$ of that colour together 
 $\alpha n$ vertices. The colour set is assumed nonempty, as a colouring is a map into it: for an
 empty colour set the statement fails even for the empty hypergraph.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.9. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.9)][kang2023efl]. -/
 theorem prop_6_9_of_nonempty :
     ∀ α₁ ∈ Set.Ioo (0 : ℝ) 1, ∀ α₂ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ r in atTop, ∀ᶠ n in atTop,
     ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -342,8 +342,8 @@ assigned to at most one edge of $H$ or the edges of $H$ of that colour together 
 $\alpha n$ vertices. The colour set is assumed nonempty, as a colouring is a map into it: for an
 empty colour set the statement fails even for the empty hypergraph.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.9. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.9)][kang2023efl]. -/
 theorem prop_6_9 : Prop69Statement := prop_6_9_of_nonempty
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

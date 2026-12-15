@@ -143,8 +143,10 @@ vertices and $d_G(v) \le D$ for every vertex $v$, then $G$ is $(D + 1)$-edge-col
 
 This restates `MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing` for edge sets.
 
-Source: V. G. Vizing, Diskret. Analiz 3 (1964), 25–30; first part of Theorem 4.5 in Kang, Kelly,
-Kühn, Methuku and Osthus (2023). -/
+Sources:
+- [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 4.5, first part)][kang2023efl]. -/
 private theorem edgeColorable_succ_of_degree_le {V : Type*} [Finite V] [DecidableEq V]
     {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {D : ℕ} (hD : ∀ v, degree G v ≤ D) :
     EdgeColorable G (D + 1) := by
@@ -160,8 +162,10 @@ restates
 `MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing_of_card_filter_degree_eq_le_two`
 for edge sets.
 
-Source: V. G. Vizing, *The chromatic class of a multigraph*, Cybernetics 1 (1965), no. 3, 32–41;
-second part of Theorem 4.5 in Kang, Kelly, Kühn, Methuku and Osthus (2023), with $D > 0$. -/
+Sources:
+- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 4.5, second part)][kang2023efl], with $D > 0$. -/
 private theorem edgeColorable_of_card_filter_degree_eq_le_two {V : Type*} [Fintype V]
     [DecidableEq V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {D : ℕ}
     (hD : ∀ v, degree G v ≤ D) (hpos : 0 < D)
@@ -185,8 +189,11 @@ The paper states the second part without $D > 0$. A colouring here assigns a col
 subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
 with $D > 0$.
 
-Source: V. G. Vizing (1964, 1965); Theorem 4.5 in Kang, Kelly, Kühn, Methuku and Osthus
-(2023). -/
+Sources:
+- [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate].
+- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 4.5)][kang2023efl]. -/
 theorem thm_4_5_of_pos :
     ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)), (∀ e ∈ G, e.card = 2) →
     ∀ D : ℕ, (∀ v, degree G v ≤ D) →

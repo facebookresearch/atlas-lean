@@ -58,8 +58,8 @@ of edges containing $v$, an edge colouring is proper if distinct intersecting ed
 distinct colours, and $\gamma$-bounded if every colour is assigned to at most one edge of $H$
 or the edges of $H$ of that colour together cover at most $\gamma n$ vertices.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.10. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.10)][kang2023efl]. -/
 theorem prop_6_10 (h46 : Thm46wStatement) : Prop610Statement := by
   intro γ hγ
   obtain ⟨hγ0, hγ1⟩ := hγ

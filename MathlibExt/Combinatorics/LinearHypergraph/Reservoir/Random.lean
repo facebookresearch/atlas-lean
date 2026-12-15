@@ -371,8 +371,8 @@ logarithm.
 
 The proof uses only $\xi > 0$ and $\rho \in [0, 1]$, and not linearity.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Proposition 10.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 10.3)][kang2023efl]. -/
 theorem prop_10_3 : Prop103Statement := by
   intro ξ hξ ε _ ρ hρ
   filter_upwards [eventually_exists_absorber_pseudorandomReservoir hξ.1 hρ.1.le hρ.2.le] with n hn

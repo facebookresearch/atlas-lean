@@ -497,8 +497,8 @@ a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at mos
 degree exactly $D$, then $G$ has one with $D$ colours. The paper also assumes that $\{e\}$ is a
 difficult matching; this hypothesis is dropped (a strengthening).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.12. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.12)][kang2023efl]. -/
 theorem lemma_7_12 (h45 : Thm45Statement) : Lemma712Statement := by
   refine Filter.eventually_of_mem self_mem_nhdsWithin fun β hβ => ?_
   rw [Set.mem_Ioi] at hβ

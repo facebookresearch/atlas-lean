@@ -397,8 +397,8 @@ for a family $\mathcal V$ of subsets of $V$ (Definition 7.2) is a set $R \subset
 $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and upper $(\rho, \xi, G')$-regular
 (Definition 7.1).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 10.4. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 10.4)][kang2023efl]. -/
 theorem lemma_10_4 : Lemma104Statement := by
   filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 45 by norm_num)] with ρ hρ
   obtain ⟨hρ0, hρ1⟩ := hρ

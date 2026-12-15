@@ -121,8 +121,8 @@ $(s, t) \in S \times T$ with $s$ adjacent to $t$. Then $G$ has a proper edge col
 colours: a map $c$ from the unordered pairs of vertices to $\{0, \dots, d-1\}$ with
 $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, Theorem 3.3, graph case.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (Theorem 3.3, graph
+case)][shan2022chromatic].
 -/
 theorem exists_isProperSym2Coloring_of_lowerRegular {G : _root_.SimpleGraph V}
     [DecidableRel G.Adj] {p α η ε : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hαp : α ≤ p) (hη : 0 < η)
@@ -369,8 +369,8 @@ $c(e) \ne c(f)$ for all distinct edges $e, f$ that share a vertex.
 
 The proof takes $\eta < \alpha^4 / 100000$ and $N_0 = 100000/\alpha^4 + 128/\eta^4$.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, Theorem 3.3, graph case.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (Theorem 3.3, graph
+case)][shan2022chromatic].
 -/
 theorem shan_thm_3_3 : ShanThm33Statement := by
   intro p hp α hα

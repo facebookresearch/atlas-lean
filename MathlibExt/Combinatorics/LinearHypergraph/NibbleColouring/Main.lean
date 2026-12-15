@@ -719,8 +719,8 @@ Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such th
 
 This deterministic core of Lemma 8.2 is derived here; it does not need $D \ge n^{2/3}$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.2)][kang2023efl]. -/
 theorem colouring_core {n D K r : ℕ} {ρ ε γ κ ξ β : ℝ}
     (h81n : ∀ D : ℕ, (n : ℝ) ^ (1 / 2 : ℝ) ≤ D → D ≤ n →
       ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -952,8 +952,8 @@ Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such th
   otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
   one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.2)][kang2023efl]. -/
 theorem lemma_8_2_of_lemma_8_1 (h81 : Lemma81Statement) (h76 : Lemma76Statement)
     (h77 : Lemma77Statement) : Lemma82Statement := by
   have small : ∀ c : ℝ, 0 < c → ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x ∧ x < c := fun c hc =>
@@ -1114,8 +1114,8 @@ Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such th
   otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
   one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.2)][kang2023efl]. -/
 theorem lemma_8_2 (h43 : Cor43Statement) (h76 : Lemma76Statement) (h77 : Lemma77Statement) :
     Lemma82Statement :=
   lemma_8_2_of_lemma_8_1 (lemma_8_1 h43) h76 h77

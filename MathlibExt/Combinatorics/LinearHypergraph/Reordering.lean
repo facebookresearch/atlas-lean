@@ -864,8 +864,8 @@ If $H$ is empty, (6.2:a) holds vacuously.
 The paper asserts only that some $W \subseteq H$ with last edge $e^*$ satisfies (W1) and (W2);
 here $W$ is the explicit set its proof constructs, which implies the paper's form.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 6.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 6.2)][kang2023efl]. -/
 theorem lemma_6_2 : Lemma62Statement := by
   intro τ K hτ0 hτ1 hK ha
   set s := τ ^ (1 / 4 : ℝ) with hs_def

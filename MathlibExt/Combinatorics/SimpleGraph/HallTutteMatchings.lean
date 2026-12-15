@@ -76,7 +76,7 @@ $|S| \le |\{b \in B : \exists a \in S,\ r(a, b)\}|$, then there is an injective 
 $f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$. This restates Mathlib's
 form of Hall's marriage theorem for a relation between two finite sets.
 
-Source: P. Hall, *On representatives of subsets*, J. London Math. Soc. 10 (1935), 26–30. -/
+Source: [P. Hall, *On representatives of subsets*][hall1935representatives]. -/
 theorem exists_injective_of_card_le_card_biUnion [DecidableEq β] (A : Finset α) (B : Finset β)
     (hall : ∀ S ⊆ A, S.card ≤ (S.biUnion fun a => B.filter (r a)).card) :
     ∃ f : A → β, Function.Injective f ∧ ∀ a, f a ∈ B ∧ r a (f a) := by
@@ -105,8 +105,8 @@ neighbours in $B$ and every $b \in B$ has at least $\delta_B$ neighbours in $A$.
 and $|A| \le \delta_A + \delta_B$, then $G$ has a matching covering $A$: an injective map
 $f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 9.1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 9.1)][kang2023efl]. -/
 theorem exists_injective_of_le_add_minDegree (A : Finset α) (B : Finset β) (δA δB : ℕ)
     (hA : ∀ a ∈ A, δA ≤ (B.filter (r a)).card)
     (hB : ∀ b ∈ B, δB ≤ (A.filter fun a => r a b).card)
@@ -211,8 +211,8 @@ $f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$.
 The paper assumes $0 < \xi \ll \rho \le 1$ and upper regularity for all disjoint pairs of vertex
 sets; the hypotheses here are weaker.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 7.8. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 7.8)][kang2023efl]. -/
 theorem exists_injective_of_isUpperRegular (A : Finset α) (B : Finset β) (ρ ξ : ℝ)
     (hξ : 0 ≤ ξ) (hξρ : ξ < ρ) (hsize : ξ * (A.card + B.card) ≤ ρ * A.card)
     (hdeg : ∀ a ∈ A, 2 * ρ * A.card ≤ (B.filter (r a)).card)
@@ -240,8 +240,7 @@ $|V|$ even, and let $u \subseteq V$. If $G - u$ has more than $|u|$ odd componen
 with an odd number of vertices), then it has at least $|u| + 2$ odd components. The proof uses
 that the number of odd components of $G - u$ has the parity of $|V| - |u|$.
 
-Source: W. T. Tutte, *The factorization of linear graphs*, J. London Math. Soc. 22 (1947),
-107–111. -/
+Source: [W. T. Tutte, *The factorization of linear graphs*][tutte1947factorization]. -/
 theorem ncard_add_two_le_of_isTutteViolator {V : Type*} [Finite V] {G : SimpleGraph V}
     {u : Set V} (hev : Even (Nat.card V)) (h : G.IsTutteViolator u) :
     u.ncard + 2 ≤ ((⊤ : G.Subgraph).deleteVerts u).coe.oddComponents.ncard := by
@@ -257,8 +256,7 @@ $|V|$ even. If $G$ has no perfect matching, then there is a vertex set $u \subse
 $G - u$ has at least $|u| + 2$ odd components (components with an odd number of vertices). This
 combines Mathlib's form of Tutte's theorem with the parity of the number of odd components.
 
-Source: W. T. Tutte, *The factorization of linear graphs*, J. London Math. Soc. 22 (1947),
-107–111. -/
+Source: [W. T. Tutte, *The factorization of linear graphs*][tutte1947factorization]. -/
 theorem exists_ncard_add_two_le_of_not_exists_isPerfectMatching {V : Type*} [Finite V]
     {G : SimpleGraph V} (hev : Even (Nat.card V))
     (h : ¬ ∃ M : G.Subgraph, M.IsPerfectMatching) :
@@ -586,8 +584,8 @@ otherwise some vertex set $S$ leaves at least $|S| + 2$ odd components; if their
 at least $\xi m$ vertices, these vertices send too many edges to $S$, and otherwise a component with
 at most $m / 2$ vertices has a maximum cut that is too dense.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 7.9. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 7.9)][kang2023efl]. -/
 theorem exists_isPerfectMatching_of_isUpperRegular (ρ ξ : ℝ) (hξ0 : 0 < ξ) (hξ : 12 * ξ ≤ ρ)
     (hm : 64 ≤ ρ ^ 2 * Fintype.card V) (heven : Even (Fintype.card V))
     (hdeg : ∀ v, 3 * ρ * Fintype.card V / 4 ≤ G.degree v)

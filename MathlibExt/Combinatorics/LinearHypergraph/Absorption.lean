@@ -124,8 +124,8 @@ $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal 
 $(\rho, \xi, G')$-regular (Definition 7.1). The proof uses neither the range conditions nor
 linearity.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Observation 7.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 7.3)][kang2023efl]. -/
 theorem obs_7_3 : Obs73Statement := by
   intro ρ _ γ _ ξ _ ε _ V _ _ ι E s 𝒱 R _ hR
   exact ⟨fun γ' hγ' _ => hR.mono_gamma hγ'.le, fun α R' hR'R hdeg =>

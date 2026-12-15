@@ -53,8 +53,7 @@ $$\mathbb P\bigl(|f(x) - \mathbb E f(x)| \ge t\bigr) \le 2 \exp\Bigl(-\frac{2t^2
 with the convention $2t^2 / 0 = 0$, so that the bound reads $2$ when every $c_i = 0$.
 Probability and mean are the normalized counts over all $|\alpha|^{|X|}$ maps.
 
-Source: C. McDiarmid, *On the method of bounded differences*, Surveys in Combinatorics, London
-Math. Soc. Lecture Note Ser. 141 (1989). -/
+Source: [C. McDiarmid, *On the method of bounded differences*][mcdiarmid1989bounded]. -/
 theorem uprob_le_abs_sub_ge [Nonempty α] (f : (X → α) → ℝ) (c : X → ℝ) (hc : ∀ i, 0 ≤ c i)
     (hbd : ∀ i (x y : X → α), (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) {t : ℝ}
     (ht : 0 < t) :

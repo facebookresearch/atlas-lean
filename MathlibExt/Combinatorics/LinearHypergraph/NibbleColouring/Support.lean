@@ -106,8 +106,8 @@ for every $S \in \mathcal F$ with $|S| \ge D^{1/20}$. This form is derived here 
 which asks the degree condition at every vertex of the vertex set; here only the vertices of $Y$
 count.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 4.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 4.3)][kang2023efl]. -/
 theorem cor43_on_support (h43 : Cor43Statement) {r : ℕ} (hr : 2 ≤ r) {κ : ℝ}
     (hκ : κ ∈ Set.Ioo (0 : ℝ) 1) {γ : ℝ} (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) :
     ∀ᶠ n in atTop, ∀ (X : Type) [DecidableEq X] (Y : Finset X), Y.card = n →

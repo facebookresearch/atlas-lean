@@ -170,8 +170,8 @@ uncoloured vertex $v$ satisfies
 $$d(v) + |\varphi(C(v))| < k + |C(v)|,$$
 then $G$ has a proper colouring with $k$ colours.
 
-Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, 2002, Chapter 10
-(the final greedy step). -/
+Source: [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Chapter 10, the
+final greedy step)][molloy2002graph]. -/
 theorem colorable_of_partialColoring (φ : V → Option (Fin k)) (hφ : IsPartialColoring G φ)
     (hsave : ∀ v, φ v = none →
       G.degree v + (nbrColors G φ v).card < k + (coloredNbrs G φ v).card) :
@@ -244,8 +244,8 @@ vertex $v$ write $d(v)$ for its degree and $r(v)$ for the number of colours that
 on at least two neighbours of $v$. If every uncoloured vertex $v$ satisfies $d(v) < k + r(v)$,
 then $G$ has a proper colouring with $k$ colours.
 
-Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, 2002,
-Chapter 10. -/
+Source: [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Chapter
+10)][molloy2002graph]. -/
 theorem colorable_of_repeatedColors (φ : V → Option (Fin k)) (hφ : IsPartialColoring G φ)
     (hsave : ∀ v, φ v = none → G.degree v < k + (repeatedColors G φ v).card) :
     G.Colorable k := by

@@ -51,7 +51,8 @@ some map $x : V \to \alpha$ lies in no $A_i$.
 This is the symmetric Lovász local lemma applied with the dependency graph in which $i$ and $j$
 are adjacent when $B_i$ and $B_j$ meet.
 
-Source: N. Alon and J. H. Spencer, *The Probabilistic Method*, Corollary 5.1.2. -/
+Source: [N. Alon and J. H. Spencer, *The Probabilistic Method* (Corollary
+5.1.2)][alon2016probabilistic]. -/
 theorem exists_forall_notMem_of_dependsOn {V α ι : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] [Nonempty α] [Fintype ι] [DecidableEq ι] (A : ι → Set (V → α))
     (B : ι → Finset V) (hA : ∀ i (x y : V → α), (∀ z ∈ B i, x z = y z) → (x ∈ A i ↔ y ∈ A i))
@@ -232,8 +233,8 @@ Then $G$ has a proper colouring with $k$ colours.
 The proof is one round of the naive colouring procedure: random colouring with activation
 probability $1 / m$, colours kept on vertices without conflicts, then greedy completion.
 
-Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, 2002,
-Chapter 10. -/
+Source: [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Chapter
+10)][molloy2002graph]. -/
 theorem colorable_of_params {Δ k m τ : ℕ} {L t : ℝ} (hk : 0 < k) (hm : 0 < m)
     (hΔ : G.maxDegree ≤ Δ) (hNΔ : (Δ : ℝ) ≤ ((m * k : ℕ) : ℝ))
     (hNE : ∀ v, k ≤ G.degree v → L ≤ (nonAdjPairs G v).card) (ht : 0 < t)

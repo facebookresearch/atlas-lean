@@ -1147,8 +1147,8 @@ of $G$ without fixed points (perfect matchings) such that, for this family, $u(v
 $x(v) \le M + T$ for every $v$, and
 $\sum_{v \in A} u(v) = \sum_{v \in B} u(v) \le U_0$.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, proof of Theorem 3.3 (Step 2), for graphs.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (proof of Theorem 3.3 (Step 2), for
+graphs)][shan2022chromatic].
 -/
 theorem exists_perfect_matchings_of_alternating_paths {f₀ : ι → V → V}
     (h0m : ∀ i, IsMatchingMap G (f₀ i)) (h0d : PairwiseEdgeDisjoint f₀)

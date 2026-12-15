@@ -52,8 +52,8 @@ $\mathrm{vol}(W) = \sum_{e \in W} \binom{|e|}{2} / \binom{n}{2}$. This is the co
 Lemma 6.2 of Kang, Kelly, Kühn, Methuku and Osthus, with $W$ in the explicit form that its proof
 constructs.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 6.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 6.2)][kang2023efl]. -/
 def ReorderConclusion [Fintype V] (τ K : ℝ) (H : Finset (Finset V)) : Prop :=
   ∃ rk : Finset V → ℕ, Set.InjOn rk H ∧
     ((∀ e ∈ H, (predDeg H rk e : ℝ) ≤ (1 - τ) * Fintype.card V) ∨
@@ -122,8 +122,8 @@ every colour outside $C_{\mathrm{med}}$ that no huge edge has covers at most $\b
 In the paper this case is a step of the proof of Theorem 6.1; here the setting that the
 proof builds before the case split is taken as hypotheses.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), proof of Theorem 6.1, Case 1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (proof of Theorem 6.1, Case 1)][kang2023efl]. -/
 theorem thm61_case1 [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ}
     {β γ₁ σ γ₂ : ℝ} (hβ : 0 < β) (hσ : 0 < σ) (hr₀ : 1 ≤ r₀) (hsize : ∀ e ∈ H, r₁ < #e)
     (hmed : ∃ φ : Finset V → ℕ, IsProperEdgeColoring (mediumEdges H r₁ r₀) φ ∧

@@ -65,8 +65,8 @@ vertices. Then $|S| \le n/(\alpha r)$.
 
 This is part (i) of Proposition 6.8 of Kang, Kelly, Kühn, Methuku and Osthus.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8 (i). -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.8 (i))][kang2023efl]. -/
 theorem card_le_of_pairwiseDisjoint_matchings [Fintype V] {H : Finset (Finset V)}
     (hH : IsLinear H) {r : ℕ} (hr : 1 ≤ r) (hsize : ∀ e ∈ H, r + 1 ≤ #e) {α : ℝ} (hα : 0 < α)
     (hn : 0 < Fintype.card V) {ι : Type*} (S : Finset ι) (M : ι → Finset (Finset V))
@@ -211,8 +211,8 @@ of that colour together cover at most $\alpha n$ vertices.
 This is part (ii) of Proposition 6.8 of Kang, Kelly, Kühn, Methuku and Osthus, which states it
 with $k = \chi'(H)$; here neither $\alpha < 1$ nor $n \ge 1$ is assumed.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8 (ii). -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.8 (ii))][kang2023efl]. -/
 theorem exists_isBoundedColoring_of_edgeColorable [Fintype V] {H : Finset (Finset V)}
     (hH : IsLinear H) {r : ℕ} (hr : 1 ≤ r) (hsize : ∀ e ∈ H, r + 1 ≤ #e) {α : ℝ} (hα : 0 < α)
     {k : ℕ} (hk : EdgeColorable H k) :
@@ -382,8 +382,8 @@ $\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the e
 colour together cover at most $\alpha n$ vertices. The paper states (ii) with $k = \chi'(H)$. The
 hypothesis $n \ge 1$ is needed: for $n = 0$, part (i) fails with $t = 1$ and $M_1 = \emptyset$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.8)][kang2023efl]. -/
 theorem prop_6_8_of_pos : ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
     ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V → (∀ e ∈ H, r + 1 ≤ e.card) →
@@ -419,8 +419,8 @@ $\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the e
 colour together cover at most $\alpha n$ vertices. The paper states (ii) with $k = \chi'(H)$. The
 hypothesis $n \ge 1$ is needed: for $n = 0$, part (i) fails with $t = 1$ and $M_1 = \emptyset$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.8)][kang2023efl]. -/
 theorem prop_6_8 : Prop68Statement := prop_6_8_of_pos
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

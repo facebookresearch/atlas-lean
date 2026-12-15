@@ -65,8 +65,8 @@ $U \subseteq V(N_i')$ for every $i$.
 
 The paper states the lemma for a hierarchy of constants; this version fixes explicit constants.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.6. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.6)][kang2023efl]. -/
 theorem lemma_7_6_of_le {ρ ε γ κ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hε1 : ε ≤ 1 / 100)
     (hγ : 0 < γ) (hγρ : γ ≤ ρ / 1000) (hκ : 0 ≤ κ) (hκγ : κ ≤ γ * ρ / 1000) (hξ : 0 ≤ ξ)
     (hξκ : ξ ≤ κ) {V : Type*} [Fintype V] [DecidableEq V] (hn : 1 ≤ Fintype.card V)
@@ -181,8 +181,8 @@ $U \in \mathcal V$ and $V \in \mathcal V$ such that $\bigl||X \setminus V(N)| - 
 \in U\} \cup \{N_R(u) \setminus U : u \in U\}$. The family $(N_i')$ has perfect coverage of $U$ when
 $U \subseteq V(N_i')$ for every $i$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.6. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.6)][kang2023efl]. -/
 theorem lemma_7_6 : Lemma76Statement := by
   have h1 : ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
       ρε ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 100) :=
@@ -234,8 +234,8 @@ at most one vertex of $U$ lies outside $V(N_i')$, that vertex lying in $S$.
 
 The paper states the lemma for a hierarchy of constants; this version fixes explicit constants.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.7. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.7)][kang2023efl]. -/
 theorem lemma_7_7_of_le {ρ ε γ κ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hε : 0 < ε)
     (hε1 : ε ≤ 1 / 10000) (hγ : 0 < γ) (hγρ : γ ≤ ρ * ε / 20) (hκ : 0 ≤ κ)
     (hκ1 : κ ≤ γ ^ 2 / 4) (hκ2 : κ ≤ γ * ρ * ε / 10) (hξ : 0 < ξ) (hξ1 : ξ ≤ γ * ρ / 4800)
@@ -533,8 +533,8 @@ $U \subseteq V(N_i')$ for every $i$, and nearly-perfect coverage of $U$ with def
 (Definition 2.1) when every $u \in U$ lies outside $V(N_i')$ for at most one $i$, and for every $i$
 at most one vertex of $U$ lies outside $V(N_i')$, that vertex lying in $S$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.7. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.7)][kang2023efl]. -/
 theorem lemma_7_7 : Lemma77Statement := by
   have h1 : ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
       ρε ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 10000) :=

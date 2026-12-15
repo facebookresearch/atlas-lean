@@ -294,9 +294,8 @@ takes Theorem 4.6 from J. Kahn, *Asymptotically good list-colorings*, J. Combin.
 73 (1996); here it is derived from Corollary 4.3, with Lemma 4.4 used in an exact-degree form
 proved in this project.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 4.6 (the case
-$D \ge \sqrt n$). -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 4.6)][kang2023efl], the case $D \ge \sqrt n$. -/
 theorem thm_4_6w (h43 : Cor43Statement) : Thm46wStatement := by
   intro α hα r hr
   obtain ⟨hα0, hα1⟩ := hα

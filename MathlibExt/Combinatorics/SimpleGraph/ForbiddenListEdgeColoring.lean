@@ -87,8 +87,8 @@ $\varphi(uv) \in C \setminus (C_u \cup C_v)$ for every edge $uv$.
 The paper also assumes $\delta \in (0, 1)$ and $C_w \subseteq C$; neither is needed. The set $K$
 of colours is assumed nonempty, because the colouring is a total map on vertex sets.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 9.2. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 9.2)][kang2023efl]. -/
 theorem exists_isProperEdgeColoring_avoiding_lists (δ : ℝ) (G : Finset (Finset V))
     (hG : ∀ e ∈ G, e.card = 2) {κ : Type*} [DecidableEq κ] [Nonempty κ] (C : Finset κ)
     (hC : 7 * δ * Fintype.card V ≤ C.card) (Cw : V → Finset κ)

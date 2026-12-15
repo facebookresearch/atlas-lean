@@ -136,8 +136,8 @@ allowed pairs), and let $\gamma, \delta_0$ be natural numbers. Suppose that
 Then there is an injective map $h : X \to V$ with $h(x) \in Y$ and $P(x, h(x))$ for every
 $x \in X$.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, Lemma 2.4, graph case.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (Lemma 2.4, graph
+case)][shan2022chromatic].
 -/
 theorem exists_injective_of_dense (X Y : Finset V) (hXY : X.card = Y.card) (P : V → V → Prop)
     [DecidableRel P] {γ δ0 : ℕ}
@@ -350,8 +350,8 @@ Then there are partner maps $F_0, \dots, F_{\ell-1}$ of matchings of $G$ without
 satisfy $f_i(v) \ne F_j(v)$ for all $i$, $j$ and $v$, and such that every edge $vw$ of $G$ with
 $v, w$ on the same side of $A$ and $f_i(v) \ne w$ for every $i$ has $F_j(v) = w$ for some $j$.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, proof of Theorem 3.3 (Step 3), for graphs.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (proof of Theorem 3.3 (Step 3), for
+graphs)][shan2022chromatic].
 -/
 theorem exists_completion_matchings (hA : A.card = Aᶜ.card) {κ : Type*} [Fintype κ]
     (f : κ → V → V) (hf : ∀ i, IsMatchingMap G (f i))
@@ -651,8 +651,8 @@ Then $G$ has a proper edge colouring with $d$ colours: a map $c$ from the unorde
 vertices to $\{0, \dots, d-1\}$ with $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both
 neighbours of $x$.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, proof of Theorem 3.3, for graphs.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (proof of Theorem 3.3, for
+graphs)][shan2022chromatic].
 -/
 theorem exists_isProperSym2Coloring_of_parameters {d : ℕ} (hd : 0 < d)
     (hreg : ∀ v, G.degree v = d) (A : Finset V) (hA : A.card = Aᶜ.card)

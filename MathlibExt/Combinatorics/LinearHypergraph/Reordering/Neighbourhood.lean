@@ -199,8 +199,8 @@ This is Proposition 6.3 of Kang, Kelly, Kühn, Methuku and Osthus without its as
 $\tau \ge 0$ and that every edge has at least $1 + \alpha_2$ vertices (this general form is
 derived here).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.3)][kang2023efl]. -/
 theorem _root_.MathlibExt.Combinatorics.LinearHypergraph.IsLinear.card_large_nbrs_bounds
     {V : Type*} [Fintype V] [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H)
     (α₁ α₂ τ : ℝ) (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) {e : Finset V} (he : e ∈ H)
@@ -265,8 +265,8 @@ $m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_
 The proof uses neither $\tau \ge 0$ nor the lower bound on edge sizes; the general form without
 them is proved in this file.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.3)][kang2023efl]. -/
 theorem prop_6_3 : Prop63Statement := by
   intro α₁ α₂ τ hα₁ hα₂ _ V _ _ H hH _ e he her
   exact hH.card_large_nbrs_bounds α₁ α₂ τ hα₁ hα₂ he her

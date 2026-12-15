@@ -63,8 +63,8 @@ $(1 + \alpha) r$ vertices has a proper edge colouring (distinct intersecting edg
 colours) with colours in $\{0, \dots, m - 1\}$, where $m = \lfloor (1 - c\zeta^k) n \rfloor$.
 The paper states the case $c = 1/500$, $k = 1$, in the form $\chi'(H) \le (1 - \zeta/500) n$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 6.5. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 6.5)][kang2023efl]. -/
 def Cor65ConstStatement (c : ℝ) (k : ℕ) : Prop :=
   ∀ ζ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ α in 𝓝[>] (0 : ℝ), ∀ᶠ p : ℕ × ℕ in atTop ×ˢ atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = p.1 →
@@ -306,8 +306,8 @@ $\lfloor (1 - c'\zeta^k) n \rfloor$ colours, where $c' = c (5/6)^k/2$.
 The paper uses Theorem 6.4 with $c = e^{-6}$, $k = 1$ and obtains the constant $c' = 1/500$;
 the constant $c (5/6)^k/2$ is derived here.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 6.5. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 6.5)][kang2023efl]. -/
 theorem cor_6_5_const {c : ℝ} {k : ℕ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (h64 : Thm64ConstStatement c k) : Cor65ConstStatement (c * (5 / 6) ^ k / 2) k := by
   intro ζ hζ

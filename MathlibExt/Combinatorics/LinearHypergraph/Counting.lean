@@ -149,8 +149,8 @@ number with $2 + \alpha \le \alpha^2 n$. Then at most $2/\alpha$ edges $e \in H$
 $|e| \ge \alpha n$. The paper states this for $1/n \ll \alpha < 1$; here the hypothesis
 $2 + \alpha \le \alpha^2 n$ makes "$1/n \ll \alpha$" explicit, and $\alpha < 1$ is not needed.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), (2.2). -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (equation (2.2))][kang2023efl]. -/
 theorem IsLinear.card_filter_le_two_div [Fintype V] (hH : IsLinear H) {α : ℝ} (hα : 0 < α)
     (hn : 2 + α ≤ α ^ 2 * Fintype.card V) :
     (#{e ∈ H | α * Fintype.card V ≤ #e} : ℝ) ≤ 2 / α := by

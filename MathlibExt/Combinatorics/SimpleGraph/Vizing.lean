@@ -1204,7 +1204,7 @@ distinct edges sharing a vertex receive different colors.
 
 Proves `Wanted` entry `vizing`.
 
-Source: V. G. Vizing, Diskret. Analiz 3 (1964), 25-30.
+Source: [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate].
 -/
 theorem vizing :
     ∀ {V : Type*} (G : _root_.SimpleGraph V) [Fintype V] [DecidableRel G.Adj],

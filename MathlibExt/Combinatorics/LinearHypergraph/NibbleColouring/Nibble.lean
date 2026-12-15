@@ -148,8 +148,8 @@ not of the paper's form (the paper bounds the degrees of the new vertices betwee
 $D$ and has a different size bound, while edges of $H_u$ through original vertices are images
 of edges of $H$ here).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 4.4. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 theorem exists_nibble_embedding {V ι : Type} [Fintype V] [DecidableEq V]
     (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s) {r : ℕ} (hr : 2 ≤ r)
     (hcard : ∀ i ∈ s, 1 ≤ (E i).card ∧ (E i).card ≤ r) {Dt : ℕ} (hDt : 1 ≤ Dt)
@@ -494,8 +494,8 @@ $$\Bigl|F \setminus \bigcup_j N_j\Bigr| \le \gamma |F| + \kappa \max(|F|, D)
 \quad \text{for every } F \in \mathcal F_E.$$
 Here $\log$ is the natural logarithm. This deterministic core of Lemma 8.1 is derived here.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.1)][kang2023efl]. -/
 theorem nibble_core {r : ℕ} (hr : 2 ≤ r) {κ γ β : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
     (hβ0 : 0 < β) (hβκ : 18 * β ≤ κ) (hβ1 : β ≤ 1 / 18) {N0 n : ℕ}
     (hcor : ∀ n' ≥ N0, ∀ (X : Type) [DecidableEq X] (Y : Finset X), Y.card = n' →
@@ -1027,8 +1027,8 @@ there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such that
 * (8.1.3) $\bigl|F \setminus \bigcup_j N_j\bigr| \le \gamma |F| + \kappa \max(|F|, D)$ for every
   $F \in \mathcal F_E$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.1)][kang2023efl]. -/
 theorem lemma_8_1 (h43 : Cor43Statement) : Lemma81Statement := by
   have small : ∀ c : ℝ, 0 < c → ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x ∧ x < c := fun c hc =>
     (eventually_mem_nhdsWithin.mono fun x hx => Set.mem_Ioi.1 hx).and

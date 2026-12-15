@@ -280,8 +280,8 @@ are both neighbours of $x$.
 The proof colours the edges outside the matchings, which form a $(d - |\kappa|)$-regular
 bipartite graph with parts $A$ and $V \setminus A$, by Kőnig's theorem.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, proof of Theorem 3.3.
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (proof of Theorem
+3.3)][shan2022chromatic].
 -/
 theorem exists_isProperSym2Coloring_of_perfectMatchings
     {G : _root_.SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d)

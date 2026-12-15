@@ -292,9 +292,11 @@ $$\chi(G) \le \left\lfloor \left(1 - \frac{\zeta^3}{10^9}\right) \Delta \right\r
 This is Theorem 10.5 of Molloy and Reed with the weaker constant $\zeta^3 / 10^9$ in place of
 $\zeta / e^6$; Kang, Kelly, Kühn, Methuku and Osthus use it as their Theorem 6.4.
 
-Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, Springer, 2002,
-Theorem 10.5; D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 6.4. -/
+Sources:
+- [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Theorem
+  10.5)][molloy2002graph].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 6.4)][kang2023efl]. -/
 theorem chromaticNumber_le_of_locallySparse :
     ∀ ζ : ℝ, 0 < ζ → ζ ≤ 1 → ∀ᶠ Δ in atTop, ∀ (W : Type*) [Fintype W] [DecidableEq W]
       (G : SimpleGraph W) [DecidableRel G.Adj], G.maxDegree ≤ Δ →

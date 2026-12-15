@@ -195,8 +195,8 @@ lying in $S$.
 The paper states the lemma for a hierarchy of constants (which also lists a constant $\kappa$ that
 these two kinds of absorbability do not involve); this version fixes explicit constants.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.11. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.11)][kang2023efl]. -/
 theorem lemma_7_11_of_le {ρ ε γ ξ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hε : 0 < ε)
     (hε1 : ε ≤ 1 / 1000) (hγ : 0 < γ) (hγ1 : γ ≤ ρ * ε / 100) (hξ : 0 < ξ)
     (hξ1 : ξ ≤ ρ / 2400) (hn : 100000 ≤ ρ ^ 2 * ε * Fintype.card V)
@@ -554,8 +554,8 @@ lying in $S$.
 The paper's hierarchy also lists a constant $\kappa$, which these two kinds of absorbability do not
 involve; it is omitted.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 7.11. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.11)][kang2023efl]. -/
 theorem lemma_7_11 : Lemma711Statement := by
   have h1 : ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
       ρε ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) (1 / 1000) :=

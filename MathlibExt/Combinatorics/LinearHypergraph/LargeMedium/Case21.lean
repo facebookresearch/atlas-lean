@@ -87,8 +87,8 @@ every colour outside $C_{\mathrm{med}}$ that no huge edge has covers at most $\b
 In the paper this case is a step of the proof of Theorem 6.1; here the setting that the
 proof builds before the case split is taken as hypotheses.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), proof of Theorem 6.1, Case 2.1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (proof of Theorem 6.1, Case 2.1)][kang2023efl]. -/
 theorem thm61_case21 [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ}
     {β γ₁ σ γ₂ τ₃ K₃ v₂ : ℝ} (hβ : 0 < β) (hσ : 0 < σ) (hr₀ : 1 ≤ r₀)
     (hsize : ∀ e ∈ H, r₁ < #e)

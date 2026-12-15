@@ -329,8 +329,8 @@ $(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of subsets
 7.2) is a set $R \subseteq G'$ that is $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and
 upper $(\rho, \xi, G')$-regular (Definition 7.1).
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Lemma 10.6. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 10.6)][kang2023efl]. -/
 theorem lemma_10_6 : Lemma106Statement := by
   filter_upwards [prod_mem_prod (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 2 by norm_num))
     (prod_mem_prod (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0)

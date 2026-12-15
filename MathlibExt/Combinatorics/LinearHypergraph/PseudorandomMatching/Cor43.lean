@@ -145,8 +145,8 @@ where $V(M)$ is the set of vertices covered by $M$.
 The paper deduces this from a theorem of Ehard, Glock and Joos (its Theorem 4.2); the proof here
 follows the direct Rödl nibble route that the paper mentions instead.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Corollary 4.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 4.3)][kang2023efl]. -/
 theorem cor_4_3 : ErdosFaberLovasz.Cor43Statement := by
   intro r hr2 κ hκ g hg
   obtain ⟨hκ0, hκ1⟩ := hκ

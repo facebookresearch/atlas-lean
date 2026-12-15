@@ -221,8 +221,8 @@ The conclusion is that of Corollary 4.3 of Kang, Kelly, Kühn, Methuku and Osthu
 numerical conditions in place of "$n$ sufficiently large" are derived here, by a direct Rödl nibble
 followed by a random deletion of matching edges, a route the paper mentions but does not follow.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), Corollary 4.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 4.3)][kang2023efl]. -/
 theorem cor43_finite (hC : KimVuBound C) (hC0 : 0 ≤ C) {r : ℕ} (hr2 : 2 ≤ r) {κ g : ℝ}
     (hκ0 : 0 < κ) (hκ1 : κ < 1) (hg0 : 0 < g) (hg1 : g < 1) {T : ℕ}
     (hT : 10 / (κ * (κ / (100 * r ^ 2))) ≤ T) {lam : ℝ} (hlam : 1 < lam)

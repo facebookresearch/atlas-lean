@@ -293,8 +293,8 @@ $\mathrm{vol}(H_{\mathrm{ex}}) \ge 1 - \delta$ (a condition on $H$ alone), (i) t
 every huge edge covers at most $\delta n$ vertices, and (ii) and (iii) hold for some set
 $C_{\mathrm{med}}$ of at most $\gamma_2 n$ colours.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 6.1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 6.1)][kang2023efl]. -/
 theorem thm_6_1_of_cor65 {c : ℝ} {k : ℕ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (h65 : Cor65ConstStatement c k) (h46 : Thm46wStatement) : Thm61Statement := by
   have h62 := lemma_6_2
@@ -484,8 +484,8 @@ $\mathrm{vol}(H_{\mathrm{ex}}) \ge 1 - \delta$ (a condition on $H$ alone), (i) t
 every huge edge covers at most $\delta n$ vertices, and (ii) and (iii) hold for some set
 $C_{\mathrm{med}}$ of at most $\gamma_2 n$ colours.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 6.1. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 6.1)][kang2023efl]. -/
 theorem thm_6_1 (h64 : Thm64ConstStatement (1 / 10 ^ 9) 3) (h46 : Thm46wStatement) :
     Thm61Statement :=
   thm_6_1_of_cor65 (by norm_num) (by norm_num) (cor_6_5_const (by norm_num) (by norm_num) h64) h46

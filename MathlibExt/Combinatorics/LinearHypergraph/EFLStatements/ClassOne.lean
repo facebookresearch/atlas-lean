@@ -106,8 +106,8 @@ $\mathrm{def}(v) = \Delta - d_G(v)$. If $n$ is even and some vertex $w$ of minim
 $\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$, then $G$ has a proper edge colouring with
 colours in $[\Delta] = \{0, \dots, \Delta - 1\}$, so $\chi'(G) = \Delta(G)$.
 
-Source: S. Glock, D. Kühn and D. Osthus, J. Combin. Theory Ser. B 118 (2016), Theorem 1.6 and
-the remark below it. -/
+Source: [S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense
+quasirandom graphs* (Theorem 1.6 and the remark below it)][glock2016optimal]. -/
 def Thm95Statement : Prop :=
   ∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ νε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

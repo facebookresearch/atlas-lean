@@ -62,8 +62,8 @@ neighbours of $v$ in $G$.
 This is a variant of Shan's Lemma 3.2: Shan bounds the discrepancy by $n^{2/3} - 1$ for $N = 2n$
 and also prescribes pairs of vertices to be split.
 
-Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
-(2022), 429–450, Lemma 3.2 (variant).
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (Lemma 3.2
+(variant))][shan2022chromatic].
 -/
 theorem exists_balanced_bipartition (G : _root_.SimpleGraph V) [DecidableRel G.Adj]
     (hN : Even (Fintype.card V)) {θ : ℝ} (hθ : 0 < θ)

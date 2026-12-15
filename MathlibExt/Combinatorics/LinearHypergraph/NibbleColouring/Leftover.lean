@@ -142,8 +142,8 @@ at most one $N_c$, and every $N_c$ misses at most one vertex of $U$, which lies 
 This deterministic core of Lemma 8.3 is derived here; the proof colours $H_{\mathrm{rem}}$ by
 Theorem 4.6′ and then extends the colour classes by Lemma 7.11.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.3)][kang2023efl]. -/
 theorem leftover_core {ρ ε γ ξ : ℝ} {r n D : ℕ} (hγ0 : 0 < γ) (hγ1 : γ < 1) (hr : 2 ≤ r)
     (hn1 : 1 ≤ n) (hD100 : 100 / γ ^ 2 ≤ (D : ℝ)) (hDn : D ≤ n)
     (hD' : (n : ℝ) ^ (1 / 2 : ℝ) ≤ γ ^ 2 * D / 20)
@@ -578,8 +578,8 @@ having perfect coverage of $U$ (every $N_c$ covers $U$) if $|U| \le (1 - 10\vare
 otherwise nearly-perfect coverage of $U$ with defects in $S$: every vertex of $U$ is missed by
 at most one $N_c$, and every $N_c$ misses at most one vertex of $U$, which lies in $S$.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.3. -/
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.3)][kang2023efl]. -/
 theorem lemma_8_3 (h46 : Thm46wStatement) (h711 : Lemma711Statement) : Lemma83Statement := by
   have small : ∀ c : ℝ, 0 < c → ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x ∧ x < c := fun c hc =>
     (eventually_mem_nhdsWithin.mono fun x hx => Set.mem_Ioi.1 hx).and
