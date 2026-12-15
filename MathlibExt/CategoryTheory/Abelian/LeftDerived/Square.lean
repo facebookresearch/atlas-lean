@@ -269,49 +269,6 @@ theorem leftDerivedSquareHom_app (n : ℕ) {X : D} (Q : ProjectiveResolution X) 
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For a resolution `Q` of `X : D`, a
-resolution `P` of `U(X)`,
-and any augmentation-preserving map `P → U(Q)`, the square component
-is the comparison to `H_n(F(P))`, its mapped complex-square map,
-homology preservation by `V`, and the inverse resolution comparison
-for `G(Q)`, in that order. -/
-theorem leftDerivedSquareHom_eq_with_lift (n : ℕ) {X : D}
-    (Q : ProjectiveResolution X) (P : ProjectiveResolution (U.obj X))
-    (a : P.complex ⟶ (U.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex)
-    (ha : a ≫ mapChainAugmentation U Q.π = P.π) :
-    (leftDerivedSquareHom U V F G α n).app X =
-      (P.isoLeftDerivedObj F n).hom ≫
-        HomologicalComplex.homologyMap
-          ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map a ≫
-            (mapSquareHomologicalComplex U V F G α).app Q.complex) n ≫
-        (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n V).hom.app
-          ((G.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex) ≫
-        V.map (Q.isoLeftDerivedObj G n).inv := by
-  let : QuasiIso (mapChainAugmentation U Q.π) := mapChainAugmentation_quasiIso U Q.π
-  rw [leftDerivedSquareHom_app U V F G α n Q]
-  unfold leftDerivedSquareHomWithResolution
-  dsimp only
-  rw [leftDerivedObjToAugmentedHom_eq F P
-    ((U.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex)
-    (mapChainAugmentation U Q.π) (𝟙 (U.obj X)) a
-    (by simpa only [Functor.map_id, Category.comp_id] using ha) n]
-  let H := HomologicalComplex.homologyFunctor E (ComplexShape.down ℕ) n
-  change ((P.isoLeftDerivedObj F n).hom ≫
-      H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map a)) ≫
-      H.map ((mapSquareHomologicalComplex U V F G α).app Q.complex) ≫
-      (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n V).hom.app
-        ((G.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex) ≫
-      V.map (Q.isoLeftDerivedObj G n).inv =
-    (P.isoLeftDerivedObj F n).hom ≫
-      H.map ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map a ≫
-        (mapSquareHomologicalComplex U V F G α).app Q.complex) ≫
-      (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n V).hom.app
-        ((G.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex) ≫
-      V.map (Q.isoLeftDerivedObj G n).inv
-  simp only [Functor.map_comp, Category.assoc]
-
-/-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
-`U : D → C`, `V : E′ → E` additive and preserving homology,
 `F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For `f : X → U(Y)`, resolutions `P` of
 `X : C`, `Q` of
 `Y : D`, and a map `P → U(Q)` over `f`, the map `L_nF(f)` followed
@@ -354,6 +311,30 @@ theorem leftDerivedSquareHom_eq_with_source_lift (n : ℕ) {X : C} {Y : D}
         ((G.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex) ≫
       V.map (Q.isoLeftDerivedObj G n).inv
   simp only [Functor.map_comp, Category.assoc]
+
+/-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
+`U : D → C`, `V : E′ → E` additive and preserving homology,
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For a resolution `Q` of `X : D`, a
+resolution `P` of `U(X)`,
+and any augmentation-preserving map `P → U(Q)`, the square component
+is the comparison to `H_n(F(P))`, its mapped complex-square map,
+homology preservation by `V`, and the inverse resolution comparison
+for `G(Q)`, in that order. -/
+theorem leftDerivedSquareHom_eq_with_lift (n : ℕ) {X : D}
+    (Q : ProjectiveResolution X) (P : ProjectiveResolution (U.obj X))
+    (a : P.complex ⟶ (U.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex)
+    (ha : a ≫ mapChainAugmentation U Q.π = P.π) :
+    (leftDerivedSquareHom U V F G α n).app X =
+      (P.isoLeftDerivedObj F n).hom ≫
+        HomologicalComplex.homologyMap
+          ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map a ≫
+            (mapSquareHomologicalComplex U V F G α).app Q.complex) n ≫
+        (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.down ℕ) n V).hom.app
+          ((G.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex) ≫
+        V.map (Q.isoLeftDerivedObj G n).inv := by
+  have h := leftDerivedSquareHom_eq_with_source_lift U V F G α n (𝟙 (U.obj X)) P Q a
+    (by simpa only [Functor.map_id, Category.comp_id] using ha)
+  simpa only [Functor.map_id, Category.id_comp] using h
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
