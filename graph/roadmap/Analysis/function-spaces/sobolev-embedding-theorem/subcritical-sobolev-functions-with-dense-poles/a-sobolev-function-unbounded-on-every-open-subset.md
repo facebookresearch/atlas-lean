@@ -6,7 +6,7 @@ $$
  u(x)=\sum_{i=1}^{\infty}2^{-i}|x-q_i|^{-\alpha},\qquad x\in B,
 $$
 
-At a pole the corresponding term is assigned $+\infty$. The displayed sum is finite Lebesgue-almost everywhere and represents a class in $W^{1,p}(B)$. It is unbounded on every nonempty open subset of $B$.
+At a pole the corresponding term is assigned $+\infty$. The displayed sum is finite Lebesgue-almost everywhere and represents a class in $W^{1,p}(B)$. For every nonempty open $V\subset B$ and finite $M>0$, the superlevel set $\{x\in V:u(x)>M\}$ has positive Lebesgue measure. Thus no representative is bounded on $V$.
 
 ## Depends on
 

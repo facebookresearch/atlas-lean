@@ -1,18 +1,17 @@
 # Uniform Sobolev bound for moving inverse-power poles
 
-Let $B=B(0,1)\subset\mathbb R^n$, $n\ge2$, and let $1\le p<n$. Fix $0<\alpha<(n-p)/p$. For a countable dense set $\{q_i:i\ge1\}\subset B$, consider the functions $v_i(x)=|x-q_i|^{-\alpha}$ on $B$, disregarding the value at each pole when taking norms. Then
+Let $B=B(0,1)\subset\mathbb R^n$, $n\ge2$, and let $1\le p<n$. Fix $0<\alpha<(n-p)/p$. For each $q\in B$ let $v_q(x)=|x-q|^{-\alpha}$, with any value at the pole. Then
 
 $$
- \sup_{i\ge1}\|v_i\|_{W^{1,p}(B)}\le C(n,p,\alpha)<\infty.
+ \sup_{q\in B}\|v_q\|_{W^{1,p}(B)}\le C(n,p,\alpha)<\infty.
 $$
 
-All norms are taken on the **fixed** unit ball, including when the centers approach its boundary. Here density means that every nonempty relatively open subset of $B$ contains a center.
+All norms are taken on the **fixed** unit ball, including when the centers approach its boundary.
 
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md): use the open-ball basis of the unit ball with its relative topology.
 - [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
