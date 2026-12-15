@@ -25,8 +25,6 @@ $$
 \right)\cdot v>0.
 $$
 
-The set $\mathcal U$ may be empty, in which case its monomial condition is vacuous and the displayed sum is empty. The hypothesis on $v$ excludes $v=0$ and a zero selected reaction vector. The conclusion concerns the displayed selected reaction and sum, rather than any reactions with other sources.
-
 ## Depends on
 
 - [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
@@ -35,13 +33,8 @@ The set $\mathcal U$ may be empty, in which case its monomial condition is vacuo
 
 ## Proof depends on
 
-- The source's Lemma 6.1 proof: its choice of $\delta$, the rate bounds $\eta<\kappa_{P\to P'}(t)<1/\eta$, and its scalar-product norm estimate.
 - [Cauchy–Schwarz inequality](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources
 
-G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355). Locators refer to the [arXiv copy](https://arxiv.org/abs/1010.3050).
-
-Section 6.1, Lemma 6.1 and its proof, PDF p. 14:
-
-> Let $P_0\to P'_0\in {\cal R}$ and let $\bf{v}$ be a vector such that $(P'_0-P_0)\cdot {\bf v}>0.$ Also let ${\cal U}\subseteq {\cal{SC}}({\cal R})\backslash \{P_0\}.$
+- G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355); arXiv copy <https://arxiv.org/abs/1010.3050>, Section 6.1, Lemma 6.1 and its proof, PDF p. 14.
