@@ -14,6 +14,10 @@ contains a copy of $M_2(\mathbb C)$, the algebra of $2\times2$ complex matrices.
 
 - [Conventions for tracial ultraproduct questions](tracial-ultraproduct-conventions.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - I. Farah, B. Hart and D. Sherman, [Model theory of operator algebras III: elementary equivalence and II$_1$ factors](https://doi.org/10.1112/blms/bdu012), *Bulletin of the London Mathematical Society* **46** (2014), 609–628. Locator: Section 3.2.3, Proposition 3.9(1) and the paragraph concerning arbitrary II$_1$ factors; version read: [arXiv:1111.0998v1](https://arxiv.org/abs/1111.0998v1), Section 3.2.3, Proposition 3.9. The fixed nonprincipal ultrafilter is specified at the opening of Section 3.2.
