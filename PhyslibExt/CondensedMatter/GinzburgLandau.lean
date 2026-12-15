@@ -62,7 +62,7 @@ condensate.
 ## iv. References
 
 * [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-  (pp. 1, 2, 6, 7, 9; Eqs. (4), (5), (33), (37))][leggett2008ginzburglandau].
+  (pp. 1, 2, 5, 6, 7, 9; Eqs. (4), (5), (26), (29)–(33), (37))][leggett2008ginzburglandau].
 -/
 
 open MeasureTheory
@@ -81,7 +81,8 @@ coefficient `α` is real (negative below the critical temperature).
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
 (p. 1 and Eq. (4))][leggett2008ginzburglandau], where `m*` is the electron mass `m` and `q*` is
-`2e`; the source does not state the positivity conditions. -/
+`2e`.  The source states `α, β > 0` above `T_c`, `α < 0` below it and `β` constant near `T_c`
+(p. 1); it does not state that `ħ`, `μ₀` and `m*` are positive or that `q*` is nonzero. -/
 public structure Parameters where
   /-- The reduced Planck constant `ħ`. -/
   hbar : ℝ
@@ -104,7 +105,11 @@ public structure Parameters where
 /-- **Covariant derivative.** The `i`-th component of `(-iħ∇ - q*A) ψ` for an order parameter
 `ψ : Space → ℂ` and a vector potential `A`, with the spatial derivative `∂ᵢ` taken along the
 `i`-th coordinate axis.  As in Mathlib, a derivative (here and in the curl and the supercurrent
-below) is `0` at a point where the function is not differentiable. -/
+below) is `0` at a point where the function is not differentiable.
+
+Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
+(Eq. (4), p. 2, and the minimal coupling of Eq. (26), p. 5)][leggett2008ginzburglandau], where
+the operator is written `-iħ∇ - 2eA` and, on p. 5, `∇ - 2ieA/ħ`. -/
 @[expose] public noncomputable def covariantDerivative (P : Parameters)
     (A : Space → EuclideanSpace ℝ (Fin 3)) (ψ : Space → ℂ) (i : Fin 3) : Space → ℂ :=
   fun x => -(Complex.I * (P.hbar : ℂ)) * Space.deriv i ψ x - ((P.qStar * A x i : ℝ) : ℂ) * ψ x
@@ -140,15 +145,22 @@ field `Bₐ`. -/
 /-- **Supercurrent density** `J_s = (q*ħ/m*) Im(ψ̄ ∇ψ) - ((q*)²/m*) |ψ|² A`.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(Eq. (5), p. 2)][leggett2008ginzburglandau], the same current written as
-`(q*/m*) Re (ψ̄ (-iħ∇ - q*A) ψ)`, which `supercurrent_apply` proves here. -/
+(Eq. (5), p. 2, and Eq. (31), p. 5)][leggett2008ginzburglandau], the same current written as
+`(q*/m*) Re (ψ̄ (-iħ∇ - q*A) ψ)`, which `supercurrent_apply` proves here.  Up to the factor `q*`
+this is the probability current `WantedExt.Physics.ProbabilityCurrentContinuity.current` of
+`MathlibExt.Physics.ProbabilityCurrentContinuity`, which is not reused because it is defined on
+`ℝ × (Fin d → ℝ)` and not on `Space`. -/
 @[expose] public noncomputable def supercurrent (P : Parameters) (ψ : Space → ℂ)
     (A : Space → EuclideanSpace ℝ (Fin 3)) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun i =>
     P.qStar * P.hbar / P.mStar * (starRingEnd ℂ (ψ x) * Space.deriv i ψ x).im -
       P.qStar ^ 2 / P.mStar * ‖ψ x‖ ^ 2 * A x i
 
-/-- **The covariant Laplacian** `(-iħ∇ - q*A)² ψ = ∑ᵢ Dᵢ (Dᵢ ψ)` of the order parameter. -/
+/-- **The covariant Laplacian** `(-iħ∇ - q*A)² ψ = ∑ᵢ Dᵢ (Dᵢ ψ)` of the order parameter.
+
+Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
+(Eq. (29), p. 5)][leggett2008ginzburglandau], where the term is `-γ (∇ - 2ieA/ħ)² Ψ` with
+`γ = ħ²/2m`, which is `(-iħ∇ - 2eA)² Ψ / (2m)`. -/
 @[expose] public noncomputable def covariantLaplacian (P : Parameters)
     (A : Space → EuclideanSpace ℝ (Fin 3)) (ψ : Space → ℂ) (x : Space) : ℂ :=
   ∑ i, covariantDerivative P A (covariantDerivative P A ψ i) i x
@@ -156,7 +168,14 @@ Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Ap
 /-- **Stationary point of the free-energy functional.** The pair `(ψ, A)` is stationary for `𝒢`
 on `Ω` when, for every smooth perturbation `(φ, a)` of the order parameter and of the vector
 potential, the function `t ↦ 𝒢[ψ + t φ, A + t a]` has derivative `0` at `t = 0`.  The derivative
-is required to exist, so that this is the vanishing of the first variation. -/
+is required to exist, so that this is the vanishing of the first variation.
+
+Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
+(p. 2 after Eq. (5), and p. 5 before Eq. (29))][leggett2008ginzburglandau], which obtains the
+equations by differentiating the free energy functionally with respect to `Ψ` and `A`.  The source
+does not define stationarity; varying over every smooth `(φ, a)` on all of space, not only over
+those vanishing on the boundary, is this declaration's reading of the natural boundary
+conditions. -/
 @[expose] public def IsStationary (P : Parameters) (Ω : Set Space)
     (Bₐ : Space → EuclideanSpace ℝ (Fin 3)) (ψ : Space → ℂ)
     (A : Space → EuclideanSpace ℝ (Fin 3)) : Prop :=
@@ -165,16 +184,25 @@ is required to exist, so that this is the vanishing of the first variation. -/
 
 /-! ## C. Gauge invariance -/
 
-/-- **Gauge phase** `exp (i q* χ / ħ)` of a gauge function `χ : Space → ℝ`. -/
+/-- **Gauge phase** `exp (i q* χ / ħ)` of a gauge function `χ : Space → ℝ`.
+
+This is the transformation of the page "Ginzburg–Landau free-energy functional and characteristic
+lengths of a superconductor"; the source does not state it. -/
 @[expose] public noncomputable def gaugePhase (P : Parameters) (χ : Space → ℝ) (x : Space) : ℂ :=
   Complex.exp (Complex.I * ((P.qStar / P.hbar * χ x : ℝ) : ℂ))
 
-/-- **Gauge-transformed order parameter** `ψ ↦ exp (i q* χ / ħ) ψ`. -/
+/-- **Gauge-transformed order parameter** `ψ ↦ exp (i q* χ / ħ) ψ`.
+
+This is the transformation of the page "Ginzburg–Landau free-energy functional and characteristic
+lengths of a superconductor"; the source does not state it. -/
 @[expose] public noncomputable def gaugeOrderParameter (P : Parameters) (χ : Space → ℝ)
     (ψ : Space → ℂ) : Space → ℂ :=
   fun x => gaugePhase P χ x * ψ x
 
-/-- **Gauge-transformed vector potential** `A ↦ A + ∇χ`. -/
+/-- **Gauge-transformed vector potential** `A ↦ A + ∇χ`.
+
+This is the transformation of the page "Ginzburg–Landau free-energy functional and characteristic
+lengths of a superconductor"; the source does not state it. -/
 @[expose] public noncomputable def gaugePotential (χ : Space → ℝ)
     (A : Space → EuclideanSpace ℝ (Fin 3)) : Space → EuclideanSpace ℝ (Fin 3) :=
   fun x => A x + Space.grad χ x
@@ -233,7 +261,10 @@ public theorem covariantDerivative_gauge (P : Parameters) (χ : Space → ℝ)
   simp only [Complex.I_sq]
   ring
 
-/-- The supercurrent is `(q*/m*) Re (ψ̄ (-iħ∇ - q*A) ψ)` componentwise. -/
+/-- The supercurrent is `(q*/m*) Re (ψ̄ (-iħ∇ - q*A) ψ)` componentwise.
+
+Derived here: the equality of the form `(q*ħ/m*) Im (ψ̄ ∇ψ) - ((q*)²/m*) |ψ|² A` that
+`supercurrent` has, as on the page, and the form of the source's Eqs. (5) and (31). -/
 public lemma supercurrent_apply (P : Parameters) (ψ : Space → ℂ)
     (A : Space → EuclideanSpace ℝ (Fin 3)) (x : Space) (i : Fin 3) :
     supercurrent P ψ A x i =
@@ -319,14 +350,16 @@ public theorem freeEnergy_gauge_invariant (P : Parameters) (Ω : Set Space) (hΩ
 `α < 0`.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(Eq. (33), p. 6)][leggett2008ginzburglandau]. -/
+(Eq. (33), p. 6)][leggett2008ginzburglandau].  The equation is printed there as `Ψ = -α(T)/β`,
+without a modulus or a square; that it is the density `|Ψ|² = -α/β` is read from the energy
+`F = F_n - α²/(2β)` printed on the next line. -/
 @[expose] public noncomputable def condensateDensity (P : Parameters) : ℝ :=
   -P.alpha / P.beta
 
 /-- **Coherence length** `ξ_GL = ħ / √(2 m* |α|)`; meaningful for `α < 0`.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(Eq. (37), p. 7, with the gradient coefficient `ħ²/2m` of p. 1)][leggett2008ginzburglandau]. -/
+(Eq. (37), p. 7, and the gradient coefficient ħ²/2m of p. 1)][leggett2008ginzburglandau]. -/
 @[expose] public noncomputable def coherenceLength (P : Parameters) : ℝ :=
   P.hbar / Real.sqrt (2 * P.mStar * |P.alpha|)
 
@@ -351,18 +384,24 @@ Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Ap
 @[expose] public noncomputable def ginzburgLandauParameter (P : Parameters) : ℝ :=
   penetrationDepth P / coherenceLength P
 
-/-- Below the critical temperature (`α < 0`) the condensate density is positive. -/
+/-- Below the critical temperature (`α < 0`) the condensate density is positive.
+
+Derived here. -/
 public lemma condensateDensity_pos (P : Parameters) (hα : P.alpha < 0) : 0 < condensateDensity P :=
   div_pos (neg_pos.mpr hα) P.beta_pos
 
-/-- Below the critical temperature the coherence length is positive. -/
+/-- For `α < 0` the coherence length is positive.
+
+Derived here. -/
 public lemma coherenceLength_pos (P : Parameters) (hα : P.alpha < 0) : 0 < coherenceLength P := by
   unfold coherenceLength
   have h : 0 < 2 * P.mStar * |P.alpha| :=
     mul_pos (mul_pos two_pos P.mStar_pos) (abs_pos.mpr hα.ne)
   exact div_pos P.hbar_pos (Real.sqrt_pos.mpr h)
 
-/-- Below the critical temperature the penetration depth is positive. -/
+/-- For `α < 0` the penetration depth is positive.
+
+Derived here. -/
 public lemma penetrationDepth_pos (P : Parameters) (hα : P.alpha < 0) : 0 < penetrationDepth P := by
   unfold penetrationDepth
   have hq : 0 < P.qStar ^ 2 := by
@@ -373,7 +412,9 @@ public lemma penetrationDepth_pos (P : Parameters) (hα : P.alpha < 0) : 0 < pen
       (mul_pos (mul_pos P.mu0_pos hq) (abs_pos.mpr hα.ne))
   exact Real.sqrt_pos.mpr h
 
-/-- Below the critical temperature the thermodynamic critical field is positive. -/
+/-- For `α < 0` the thermodynamic critical field is positive.
+
+Derived here. -/
 public lemma criticalField_pos (P : Parameters) (hα : P.alpha < 0) : 0 < criticalField P := by
   unfold criticalField
   have hα2 : 0 < P.alpha ^ 2 := by
@@ -384,7 +425,8 @@ public lemma criticalField_pos (P : Parameters) (hα : P.alpha < 0) : 0 < critic
   exact Real.sqrt_pos.mpr h
 
 /-- **The Ginzburg–Landau parameter** is `κ = (m*/(ħ|q*|)) √(2β/μ₀)`, which does not depend on
-`α`, hence not on the temperature.
+`α`, hence not on the temperature.  It is stated for `α < 0` and is false at `α = 0`, where
+`κ = 0/0 = 0` in Lean.
 
 Derived here; the source does not state it. -/
 public lemma ginzburgLandauParameter_eq (P : Parameters) (hα : P.alpha < 0) :
@@ -421,7 +463,8 @@ public lemma ginzburgLandauParameter_eq (P : Parameters) (hα : P.alpha < 0) :
   field_simp
 
 /-- **The penetration depth is the London depth of the condensate:** `λ_GL = √(m*/(μ₀ n (q*)²))`
-with `n = -α/β`, the form of the penetration depth in the London model.
+with `n = -α/β`, the form of the penetration depth in the London model.  It is stated for
+`α < 0`, where `|α| = -α`.
 
 Derived here; the source does not state it. -/
 public lemma penetrationDepth_eq_london (P : Parameters) (hα : P.alpha < 0) :
@@ -460,8 +503,8 @@ public theorem freeEnergyDensity_uniform (P : Parameters) (c : ℂ)
   field_simp
   ring
 
-/-- **The London equation.** For a uniform order parameter `c` of density `‖c‖² = -α/β`, the
-supercurrent is `J_s = -A / (μ₀ λ_GL²)`.
+/-- **The London equation.** For `α < 0` and a uniform order parameter `c` of density
+`‖c‖² = -α/β`, the supercurrent is `J_s = -A / (μ₀ λ_GL²)`.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
 (p. 2, after Eq. (5))][leggett2008ginzburglandau], for `J_s = -((q*)²/m*)|ψ|² A` with a uniform
