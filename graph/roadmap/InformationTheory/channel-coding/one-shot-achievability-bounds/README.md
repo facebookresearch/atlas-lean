@@ -1,6 +1,6 @@
 # One-shot achievability bounds
 
-One-shot achievability bounds for a channel $P_{Y \mid X}$ with input law $P_X$ and information density $i(x; y)$, the logarithm of the density of $P_{X,Y}$ with respect to $P_X P_Y$, with values in $[-\infty, +\infty]$. Random coding with a threshold decoder gives Shannon's bound and the dependence-testing bound on the average error probability. Feinstein's bound on the maximal error probability, by greedy maximal coding, is the node still to expand.
+One-shot achievability bounds for a channel $P_{Y \mid X}$ with input law $P_X$ and information density $i(x; y)$, the logarithm of the density of $P_{X,Y}$ with respect to $P_X P_Y$, with values in $[-\infty, +\infty]$. Random coding with a threshold decoder gives Shannon's bound and the dependence-testing bound on the average error probability. Feinstein's bound on the maximal error probability, by greedy maximal coding: see [One-shot achievability (Shannon/Feinstein/DT bounds)](one-shot-achievability.md).
 
 - [Information density](information-density.md)
 - [Code with $M$ messages for a channel](m-code.md)

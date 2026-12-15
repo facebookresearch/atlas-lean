@@ -10,9 +10,7 @@ An $(M, \varepsilon)$-code for $P_{Y \mid X}$ is an $M$-code $(f, g)$ for $P_{Y 
 
 ## Remarks
 
-The source, paraphrased: the average error probability of a code is $P_e(f, g) = \mathbb P[W \ne \hat W]$, and a code $(f, g)$ is an $(M, \epsilon)$-code for $P_{Y \mid X}$ if $P_e(f, g) \le \epsilon$ (Section 17.1, the second performance metric and Definition 17.2, p. 343 of the copy read). The lecture notes state: "$P_e \triangleq \mathbb P[W \ne \hat W]$ - Average error probability" (Section 14.1.1, p. 148) and "A code $(f, g)$ is an $(M, \epsilon)$-code for $P_{Y \mid X}$ if $f : [M] \to \mathcal X$, $g : \mathcal Y \to [M] \cup \{e\}$, and $P_e \le \epsilon$" (Definition 14.2, p. 148).
-
-The source's claims beyond the statement above. Polyanskiy, Poor and Verdú define the notion with a strict inequality: "A codebook and a decoder whose average probability of error is smaller than $\epsilon$ are called an $(M, \epsilon)$-code (average probability of error)" (Section II, p. 4 of the copy read).
+The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "A codebook and a decoder whose average probability of error is smaller than $\epsilon$ are called an $(M, \epsilon)$-code (average probability of error)" (Section II, p. 4 of the copy read).
 
 ## Depends on
 

@@ -8,10 +8,6 @@ The code defines random elements $W$ of $[M]$, $X$ of $\mathcal X$, $Y$ of $\mat
 
 $$\mathbb P[W = m, X \in A, Y \in B, \hat W = \hat m] = \frac{1}{M} \int_A \int_B P_{\hat W \mid Y}(\{\hat m\} \mid y) \, P_{Y \mid X}(dy \mid x) \, P_{X \mid W}(dx \mid m).$$
 
-## Remarks
-
-The source, paraphrased: an $M$-code for $P_{Y \mid X}$ is an encoder/decoder pair $(f, g)$ of possibly randomized functions $f : [M] \to \mathcal X$ and $g : \mathcal Y \to [M] \cup \{e\}$, randomized ones being identified with the kernels $P_{X \mid W}$ and $P_{\hat W \mid Y}$; deterministic ones are described by their codewords, codebook and decoding regions; and the code is chained with the channel into the Markov chain $W \to X \to Y \to \hat W$ with $W$ uniform on $[M]$, the probability space of all that follows (Definition 17.1, its footnote 1 and (17.1), p. 342 of the copy read, and p. 343). The lecture notes state: "An $M$-code for $P_{Y \mid X}$ is an encoder/decoder pair $(f, g)$ of (randomized) functions" and "The underlying probability space for channel coding problems will always be $W \xrightarrow{f} X \xrightarrow{P_{Y \mid X}} Y \xrightarrow{g} \hat W$" (Definition 14.1 and the note after it, p. 147). The source writes the joint law of $(W, X, Y, \hat W)$ only for discrete spaces; the page writes it for measurable spaces as the law of that chain, and adds that $[M]$ and $[M] \cup \{e\}$ carry all their subsets as measurable sets.
-
 ## Depends on
 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
