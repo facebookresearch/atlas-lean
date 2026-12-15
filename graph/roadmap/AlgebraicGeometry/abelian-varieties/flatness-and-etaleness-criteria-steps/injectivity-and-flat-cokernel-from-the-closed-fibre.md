@@ -1,7 +1,7 @@
 # Injectivity and a flat cokernel from the closed fibre
 
-Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md), and let $\mathfrak m$ be the maximal ideal
-of $R$. Let $M$ and $N$ be $S$-modules and let $u : M \to N$ be an $S$-linear map. Assume that
+Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md), and let $\mathfrak m$ be the [maximal ideal](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+of $R$. Let $M$ and $N$ be $S$-[modules](../../../Algebra/modules/module.md) and let $u : M \to N$ be an $S$-linear map. Assume that
 $S$ is essentially of finite presentation over $R$, that $M$ and $N$ are [finitely presented](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) over
 $S$, that $N$ is flat over $R$, and that the induced map
 $\overline{u} : M/\mathfrak mM \to N/\mathfrak mN$ is injective. Then $u$ is injective and
@@ -10,8 +10,10 @@ $N/u(M)$ is flat over $R$.
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md)
 - [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Maximal ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Proof depends on
 

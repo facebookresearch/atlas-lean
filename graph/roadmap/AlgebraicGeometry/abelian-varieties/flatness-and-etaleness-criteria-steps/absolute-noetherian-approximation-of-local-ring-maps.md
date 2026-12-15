@@ -20,8 +20,8 @@ homomorphisms, with the following properties:
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
-- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md), for localization at a prime ideal
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 

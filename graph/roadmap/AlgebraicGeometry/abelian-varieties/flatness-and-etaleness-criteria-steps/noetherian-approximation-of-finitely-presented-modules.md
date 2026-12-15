@@ -1,7 +1,7 @@
 # Noetherian approximation of finitely presented modules
 
 Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md). Assume that $S$ is essentially of finite
-presentation over $R$, and let $M$ be a [finitely presented](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) $S$-module. There exist a directed set
+presentation over $R$, and let $M$ be a [finitely presented](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) $S$-[module](../../../Algebra/modules/module.md). There exist a directed set
 $(\Lambda, \leq)$ and a directed system of local homomorphisms $R_\lambda \to S_\lambda$ of local
 rings together with $S_\lambda$-modules $M_\lambda$, with the following properties:
 
@@ -28,9 +28,10 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md)
 - [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
-- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md), for localization at a prime ideal
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Proof depends on
 

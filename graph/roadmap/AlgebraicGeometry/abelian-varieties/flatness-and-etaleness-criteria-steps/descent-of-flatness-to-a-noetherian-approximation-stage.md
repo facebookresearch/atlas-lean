@@ -1,6 +1,6 @@
 # Descent of flatness to a Noetherian approximation stage
 
-Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) and let $M$ be an $S$-module. Let
+Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) and let $M$ be an $S$-[module](../../../Algebra/modules/module.md). Let
 $(\Lambda, \leq)$, the local ring homomorphisms $R_\lambda \to S_\lambda$, and the
 $S_\lambda$-modules $M_\lambda$ be the data of a system as in
 [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md). Assume that $M$ is flat over $R$.
@@ -9,8 +9,9 @@ Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\l
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md)
 - [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Proof depends on
 
