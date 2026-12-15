@@ -13,14 +13,15 @@ import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.GreedyDeco
 import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.Probability
 
 /-!
-# Approximate reconstruction with a constant factor
+# Reconstruction with a fixed factor
 
-For an alphabet of at least two letters, `ε ≤ 1/4096` and `δ ∈ (0, 1)`, the greedy decoder with
-window `m = 512 e + 368` and threshold `τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, succeeds with
-approximation factor `4096` with probability at least `1 - δ` for all large `n`; together with
-the empty output for `ε > 1/4096`, the trivial case `δ ≥ 1` and the unique word for a one-letter
-alphabet, this gives the first part of the approximate reconstruction theorem with `C = 4096`
-and `C̄ = 1`. The proof is derived here.
+Over an alphabet of at least two letters, with `ε ≤ 1/4096` and `δ ∈ (0, 1)`, the greedy decoder
+with window `m = 512 e + 368` and threshold `τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, satisfies
+`IsApproxReconstruction` with factor `4096`: for each large `n`, its output is within edit
+distance `4096 ε n` of the sequence on a set of outcomes of probability at least `1 - δ`. The
+empty output covers `ε > 1/4096`, any decoder covers `δ ≥ 1`, and the unique word of each length
+covers a one-letter alphabet, which proves the first conjunct of `approximateReconstruction`
+with `C = 4096` and `C̄ = 1`. The proof is derived here.
 -/
 
 -- The containing proof uses private declarations from this module through `import all`.
@@ -93,7 +94,7 @@ private theorem ed_le_of_mul_le {L n e d : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 
   exact le_of_mul_le_mul_left key hD0
 
 -- **Success of the constant-factor decoder at one sequence length.** Under explicit size
--- conditions, the constant-factor decoder succeeds with approximation factor `4096` with
+-- conditions, the outcomes on which the constant-factor decoder achieves factor `4096` have
 -- probability at least `1 - δ`.
 private theorem one_sub_le_prob_succeeds_greedy [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {n L N : ℕ} {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 4096)
@@ -328,8 +329,8 @@ private theorem log_le_floor_add_two {n : ℕ} {ε Lbar : ℝ} (hε : 0 < ε) (h
   nlinarith
 
 -- **Constant factor.** For an alphabet of at least two letters, `ε ≤ 1/4096`, `L̄ > 1/ε`,
--- `δ ∈ (0, 1)` and `N_cov / ε < N n` for all large `n`, the constant-factor decoder is an
--- approximate reconstruction algorithm with approximation factor `4096`.
+-- `δ ∈ (0, 1)` and `N_cov / ε < N n` for all large `n`, the constant-factor decoder satisfies
+-- `IsApproxReconstruction` with factor `4096`.
 private theorem isApproxReconstruction_constantFactor [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {ε Lbar δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 4096)
     (hL : 1 / ε < Lbar) (hδ : 0 < δ) (hδ1 : δ < 1) {N : ℕ → ℕ}
@@ -395,7 +396,7 @@ private theorem isApproxReconstruction_constantFactor [Fintype α] [DecidableEq 
 
 universe u
 
--- **Part (1) of the approximate reconstruction theorem**, with `C = 4096` and `C̄ = 1`.
+-- **The first conjunct of `approximateReconstruction`**, with `C = 4096` and `C̄ = 1`.
 private theorem approximateReconstruction_constantFactor :
     ∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α], ∀ ε : ℝ,
       0 < ε → ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,

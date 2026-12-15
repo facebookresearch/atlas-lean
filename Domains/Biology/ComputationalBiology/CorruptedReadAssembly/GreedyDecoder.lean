@@ -15,9 +15,9 @@ import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWord
 # A greedy decoder for corrupted reads
 
 The decoder starts from a received read `r₀` such that no received read has its last `m`
-letters within edit distance `τ` of the first `m` letters of `r₀`, and extends it to the right:
-from the current read `r` it takes any received read `r'` whose first `m` letters are within
-edit distance `τ` of the last `m` letters of `r`, and appends `r'` without its first `m`
+letters within edit distance `τ` of the first `m` letters of `r₀`, and grows the output on the
+right: from the current read `r` it takes any received read `r'` whose first `m` letters are
+within edit distance `τ` of the last `m` letters of `r`, and appends `r'` without its first `m`
 letters. On an outcome whose read starts are dense (`DenseStarts g`) and whose sequence has
 separated windows (`Separated m s` with `τ + 4 e ≤ s` and `4 e + 2 g ≤ τ`), every accepted read
 starts within `m` of where the current read ends minus `m`, each step adds at most `e + m` to the
@@ -46,7 +46,7 @@ private noncomputable def nextRead (M : Multiset (List α)) (m τ : ℕ) (r : Li
     Option (List α) :=
   if h : ∃ r' ∈ M, overlapCost m r r' ≤ τ then some (Classical.choose h) else none
 
--- Extend `Y`, which ends with the read `r`, to the right at most `fuel` times.
+-- Append to `Y`, which ends with the read `r`, at most `fuel` accepted reads.
 private noncomputable def extendRight (M : Multiset (List α)) (m τ : ℕ) :
     ℕ → List α → List α → List α
   | 0, _, Y => Y
@@ -56,7 +56,7 @@ private noncomputable def extendRight (M : Multiset (List α)) (m τ : ℕ) :
     | some r' => extendRight M m τ k r' (Y ++ r'.drop m)
 
 open Classical in
--- The greedy decoder: start from a read with no predecessor and extend it to the right.
+-- The greedy decoder: begin with a read that has no predecessor and keep appending successors.
 private noncomputable def greedyDecoder (fuel m τ : ℕ) (M : Multiset (List α)) : List α :=
   if h : ∃ r₀ ∈ M, ∀ r ∈ M, τ < overlapCost m r r₀ then
     extendRight M m τ fuel (Classical.choose h) (Classical.choose h)

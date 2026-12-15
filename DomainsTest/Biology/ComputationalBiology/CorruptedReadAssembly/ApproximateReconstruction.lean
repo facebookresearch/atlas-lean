@@ -11,12 +11,12 @@ public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.Approxi
 public import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for approximate reconstruction from corrupted reads
+# Tests for reconstruction from reads with bounded edit errors
 
-Instances of both parts of the approximate reconstruction theorem: part (1) for the binary
-alphabet `Bool`, and part (2) for the four-letter alphabet `Fin 4` with approximation factor `4`,
-which gives a positive error-rate threshold below which long enough and numerous enough reads
-allow reconstruction within edit distance `4 ε n`.
+Two instances of `approximateReconstruction`: its first conjunct for the binary alphabet `Bool`,
+and its second conjunct for the four-letter alphabet `Fin 4` with factor `4`, which yields a
+positive error-rate threshold below which long enough and numerous enough reads allow
+reconstruction within edit distance `4 ε n`.
 -/
 
 @[expose] public section
@@ -26,7 +26,7 @@ namespace DomainsTest.Biology.ComputationalBiology.CorruptedReadAssembly.Approxi
 open Domains.Biology.ComputationalBiology.CorruptedReadAssembly Filter
 open WantedExt.Biology.ComputationalBiology.CorruptedReadAssemblyWanted
 
--- Part (1) for the binary alphabet: one approximation factor serves every error rate.
+-- The first conjunct for `Bool`: a single factor works at every error rate.
 example : ∃ C Cbar : ℝ, ∀ ε : ℝ, 0 < ε → ∀ Lbar : ℝ, Cbar / ε < Lbar → ∀ δ : ℝ, 0 < δ →
     ∀ N : ℕ → ℕ, (∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) →
     ∃ A, IsApproxReconstruction Bool (readLength Lbar) N ε C δ A := by
@@ -34,9 +34,8 @@ example : ∃ C Cbar : ℝ, ∀ ε : ℝ, 0 < ε → ∀ Lbar : ℝ, Cbar / ε <
   exact ⟨C (Fintype.card Bool), Cbar (Fintype.card Bool), fun ε hε Lbar hL δ hδ N hN =>
     h Bool ε hε Lbar hL δ hδ N hN⟩
 
--- Part (2) for the four-letter alphabet and approximation factor `4`: a positive error-rate
--- threshold below which long enough reads and enough of them allow reconstruction within
--- edit distance `4 ε n`.
+-- The second conjunct for `Fin 4` with factor `4`: below a positive error-rate threshold, long
+-- enough reads in sufficient number allow reconstruction within edit distance `4 ε n`.
 example : ∃ Cbar ε₀ C' : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ → ∀ Lbar : ℝ, Cbar / ε ≤ Lbar →
     ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
     (∀ᶠ n in atTop, C' * (coverageNumber n (readLength Lbar n) δ : ℝ) / ε ≤ N n) →

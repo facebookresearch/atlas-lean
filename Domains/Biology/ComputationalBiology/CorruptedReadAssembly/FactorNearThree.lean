@@ -15,14 +15,15 @@ import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpShift
 import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpDecoder
 
 /-!
-# Approximate reconstruction with factor near 3
+# Reconstruction with a factor close to 3
 
-For `C > 3`, an alphabet of at least two letters, `ε < min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`
+Given `C > 3`, an alphabet of at least two letters, `ε < min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`
 and `δ ∈ (0, 1)`, the adaptive-cut decoder with window `m = 134941 e + 97046` and threshold
-`τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, succeeds with approximation factor `C` with probability at
-least `1 - δ` for all large `n`. With the trivial cases `δ ≥ 1` and a one-letter alphabet, this
-gives the second part of the approximate reconstruction theorem with `C̄ = 2` and `C' = 2`. The
-proof is derived here.
+`τ = 28 e + 22`, where `e = ⌊ε L⌋₊`, satisfies `IsApproxReconstruction` with factor `C`: for each
+large `n`, its output is within edit distance `C ε n` of the sequence on a set of outcomes of
+probability at least `1 - δ`. Adding the trivial cases `δ ≥ 1` and a one-letter alphabet proves
+the second conjunct of `approximateReconstruction` with `C̄ = 2` and `C' = 2`. The proof is
+derived here.
 -/
 
 -- The containing proof uses private declarations from this module through `import all`.
@@ -327,8 +328,8 @@ private theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [No
 open Filter Topology
 
 -- **Factor near 3.** For an alphabet of at least two letters, `C > 3`, a small `ε`, `L̄ ≥ 2 / ε`,
--- `δ ∈ (0, 1)` and `2 N_cov / ε ≤ N n` for all large `n`, the factor-near-3 decoder is an
--- approximate reconstruction algorithm with approximation factor `C`.
+-- `δ ∈ (0, 1)` and `2 N_cov / ε ≤ N n` for all large `n`, the factor-near-3 decoder satisfies
+-- `IsApproxReconstruction` with factor `C`.
 private theorem isApproxReconstruction_nearThree [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {C ε Lbar δ : ℝ} (hC : 3 < C) (hε : 0 < ε)
     (hε1 : ε ≤ 1 / 2 ^ 20) (hεη : 135453 * ε ≤ (C - 3) / (2 * (C + 3))) (hL : 2 / ε ≤ Lbar)
@@ -411,7 +412,7 @@ private theorem isApproxReconstruction_nearThree [Fintype α] [DecidableEq α] [
 
 universe u
 
--- **Part (2) of the approximate reconstruction theorem**, with `C̄ = 2`, `C' = 2` and
+-- **The second conjunct of `approximateReconstruction`**, with `C̄ = 2`, `C' = 2` and
 -- `ε₀ = min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`.
 private theorem approximateReconstruction_nearThree :
     ∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ,
