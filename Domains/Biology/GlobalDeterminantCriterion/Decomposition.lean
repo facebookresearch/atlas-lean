@@ -313,4 +313,81 @@ theorem exists_eq_sum_localToComplement (hZ : Separated Z δ) (hδ : 0 < δ)
           ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
           (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ))) (y z)).symm
 
+/-- The inclusion `(ℝˢ, ℝˢ ∖ A) → (ℝˢ, ℝˢ ∖ B)` for `B ⊆ A`. -/
+def complIncl {A B : Set (EuclideanSpace ℝ (Fin s))} (h : B ⊆ A) : subPair s Aᶜ ⟶ subPair s Bᶜ :=
+  pairMap (ContinuousMap.id _) fun _ hy hyB => hy (h hyB)
+
+/-- The excision map of the local pair at `z` into `(ℝˢ, ℝˢ ∖ {z})`. -/
+abbrev localExc (δ : ℝ) (z : EuclideanSpace ℝ (Fin s)) :
+    localPair δ z ⟶ subPair s ({z} : Set (EuclideanSpace ℝ (Fin s)))ᶜ :=
+  excisionTopPairHom (TopCat.of (EuclideanSpace ℝ (Fin s))) ({z}ᶜ) (ball z δ)
+
+theorem localToComplement_comp_complIncl_self (hZ : Separated Z δ) (z : Z) :
+    localToComplement hZ z ≫ complIncl (Set.singleton_subset_iff.2 (Finset.mem_coe.2 z.2)) =
+      localExc δ (z : EuclideanSpace ℝ (Fin s)) :=
+  topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+
+theorem Hs_map_localToComplement_comp_complIncl_of_ne (hZ : Separated Z δ) (hδ : 0 < δ)
+    {z z' : Z} (hzz' : z ≠ z') :
+    (Hs s).map (localToComplement hZ z ≫
+      complIncl (Set.singleton_subset_iff.2 (Finset.mem_coe.2 z'.2))) = 0 := by
+  have hnot : (z' : EuclideanSpace ℝ (Fin s)) ∉ ball (z : EuclideanSpace ℝ (Fin s)) δ := by
+    intro h
+    have h1 := hZ z z.2 z' z'.2 (fun h => hzz' (Subtype.ext h))
+    rw [mem_ball, dist_comm] at h
+    linarith
+  let f₁ : localPair δ (z : EuclideanSpace ℝ (Fin s)) ⟶
+      TopPair.diag.obj (TopCat.of (ball (z : EuclideanSpace ℝ (Fin s)) δ)) :=
+    TopPair.ofHom (𝟙 _) (TopCat.ofHom ⟨fun y => ⟨y.1, y.2.2⟩, by fun_prop⟩) (by ext; rfl)
+  let f₂ : TopPair.diag.obj (TopCat.of (ball (z : EuclideanSpace ℝ (Fin s)) δ)) ⟶
+      subPair s ({(z' : EuclideanSpace ℝ (Fin s))} : Set (EuclideanSpace ℝ (Fin s)))ᶜ :=
+    TopPair.ofHom (TopCat.ofHom ⟨fun y => y.1, by fun_prop⟩)
+      (TopCat.ofHom ⟨fun y => ⟨y.1, fun h => hnot (by
+        rw [← Set.mem_singleton_iff.1 h]; exact y.2)⟩, by fun_prop⟩) (by ext; rfl)
+  have hfac : localToComplement hZ z ≫
+      complIncl (Set.singleton_subset_iff.2 (Finset.mem_coe.2 z'.2)) = f₁ ≫ f₂ :=
+    topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+  rw [hfac, Functor.map_comp, (isZero_Hs_diag s _).eq_zero_of_tgt ((Hs s).map f₁),
+    Limits.zero_comp]
+
+/-- **Additivity of the induced map over finitely many zeros.** Let `H` be a continuous self-map
+of `ℝˢ` with no zeros off the finite set `Z`, and for each `z ∈ Z` let `H_z` be a continuous
+self-map with no zeros off `{z}` that agrees with `H` on `B(z, δ)`. Then on `H_s(ℝˢ, ℝˢ ∖ Z)`
+the map induced by `H` is the sum over `z` of the maps induced by the `H_z`, each precomposed with
+the inclusion `(ℝˢ, ℝˢ ∖ Z) → (ℝˢ, ℝˢ ∖ {z})`.
+
+Source: A. Hatcher, *Algebraic Topology*, §2.2, proof of Proposition 2.30, p. 136. -/
+theorem Hs_map_pairMap_eq_sum (hZ : Separated Z δ) (hδ : 0 < δ)
+    (H : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
+    (hH : MapsTo H (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (Hz : Z → C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
+    (hHz : ∀ z, MapsTo (Hz z) ({(z : EuclideanSpace ℝ (Fin s))} : Set _)ᶜ
+      ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (hagree : ∀ z : Z, ∀ y ∈ ball (z : EuclideanSpace ℝ (Fin s)) δ, Hz z y = H y)
+    (a : (Hs s).obj (subPair s (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)) :
+    (Hs s).map (pairMap H hH) a = ∑ z : Z, (Hs s).map (pairMap (Hz z) (hHz z))
+      ((Hs s).map (complIncl (Set.singleton_subset_iff.2 (Finset.mem_coe.2 z.2))) a) := by
+  classical
+  obtain ⟨b, rfl⟩ := exists_eq_sum_localToComplement hZ hδ a
+  have hloc : ∀ z : Z, localToComplement hZ z ≫ pairMap H hH =
+      localExc δ (z : EuclideanSpace ℝ (Fin s)) ≫ pairMap (Hz z) (hHz z) := fun z =>
+    topPair_hom_ext (fun y => (hagree z y.1 y.2).symm)
+      (fun y => Subtype.ext (hagree z y.1 y.2.2).symm)
+  simp only [map_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  rw [Finset.sum_eq_single z]
+  · rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+      ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp,
+      hloc, ← Category.assoc, localToComplement_comp_complIncl_self]
+  · intro z' _ hz'
+    have h0 : (Hs s).map (localToComplement hZ z) ≫ ((Hs s).map
+        (complIncl (Set.singleton_subset_iff.2 (Finset.mem_coe.2 z'.2))) ≫
+          (Hs s).map (pairMap (Hz z') (hHz z'))) = 0 := by
+      rw [← Category.assoc, ← Functor.map_comp,
+        Hs_map_localToComplement_comp_complIncl_of_ne hZ hδ (Ne.symm hz'), Limits.zero_comp]
+    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, h0]
+    rfl
+  · intro h; exact absurd (Finset.mem_univ _) h
+
 end GlobalDeterminantCriterion
