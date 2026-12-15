@@ -66,10 +66,12 @@ private theorem norm_toLp_sq (z : Fin n → ℝ) :
   rw [EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity)]
   simp [dotProduct, sq]
 
-/-- **One-sided spectral bound.** Let `A` be a real Hermitian (symmetric) `n × n` matrix,
-`n ≥ 2`, with `A 1 = d 1`, whose second largest eigenvalue (`eigenvalues₀` at index `1`) is at
-most `μ`, where `μ < d`. Then `x ⬝ᵥ (A *ᵥ x) ≤ μ (x ⬝ᵥ x)` for every `x` with
-`∑ i, x i = 0`. -/
+/-- **One-sided spectral bound for symmetric matrices with constant row sums.** Let $n \ge 2$,
+$d, \mu \in \mathbb{R}$ with $\mu < d$, and $A$ a real symmetric $n \times n$ matrix with
+$A \mathbf{1} = d \mathbf{1}$, where $\mathbf{1}$ is the all-ones vector, whose eigenvalues
+$\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$, listed with multiplicity, satisfy
+$\lambda_2 \le \mu$. Then $x^{\mathsf{T}} A x \le \mu\, x^{\mathsf{T}} x$ for every
+$x \in \mathbb{R}^n$ with $\sum_{i} x_i = 0$. -/
 theorem dotProduct_mulVec_le_of_eigenvalues₀ {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) {d μ : ℝ} (hrow : A *ᵥ (1 : Fin n → ℝ) = d • (1 : Fin n → ℝ))
     (hμd : μ < d) (h1 : 1 < n) (hev : hA.eigenvalues₀ ⟨1, by simpa using h1⟩ ≤ μ)
@@ -162,9 +164,16 @@ theorem dotProduct_mulVec_le_of_eigenvalues₀ {A : Matrix (Fin n) (Fin n) ℝ}
   rw [hc0, hc1] at hnorm
   norm_num at hnorm
 
-/-- **One-sided expander mixing bound.** Let `G` be a `d`-regular graph on `n ≥ 2` vertices whose
-second largest adjacency eigenvalue is at most `μ`, with `μ ≥ 0`. Then every vertex set `U` has
-at most `d |U|² / n + μ |U|` ordered pairs of adjacent vertices. -/
+/-- **One-sided expander mixing bound.** Let $n \ge 2$, $d \in \mathbb{N}$, $\mu \ge 0$, and $G$ a
+$d$-regular simple graph on $n$ vertices whose real adjacency matrix has eigenvalues
+$\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$, listed with multiplicity, with
+$\lambda_2 \le \mu$. Then for every set $U$ of vertices, the number of ordered pairs
+$(u, v) \in U \times U$ of adjacent vertices is at most
+$d \lvert U \rvert^2 / n + \mu \lvert U \rvert$.
+
+Source: after Lemma 2.3 of N. Alon and F. R. K. Chung, *Explicit construction of linear sized
+tolerant networks*, Discrete Math. 72 (1988), 15–19, and Lemma 2.10 of I. Dinur, S. Evra,
+R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 theorem card_interedges_le_of_eigenvalues₀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     {d : ℕ} (hreg : G.IsRegularOfDegree d) {μ : ℝ} (hμ0 : 0 ≤ μ) (h1 : 1 < n)
     (hev : (G.isHermitian_adjMatrix (R := ℝ)).eigenvalues₀ ⟨1, by simpa using h1⟩ ≤ μ)

@@ -54,14 +54,13 @@ namespace MathlibExt.Combinatorics.GoodLTC
 open Finset BaseCodes MathlibExt.Combinatorics.Coding TannerCode
 open MathlibExt.Combinatorics.SpectralExpander
 
-/-- **Good base codes.** For every `ε > 0` there are `δ₁, σ₁ > 0` such that for every `R` there
-are an even `r ≥ R` and a binary code `C` of length `r` with dimension at least `(1 - ε) r`,
-relative distance at least `δ₁` and `AgreementTestable C σ₁` (agreement testability
-`σ(C) ≥ 2 σ₁` in the source's normalization).
+/-- **Good base codes.** For every $\varepsilon > 0$ there are $\delta_1 > 0$ and $\sigma_1 > 0$
+such that for every $R \in \mathbb{N}$ there are an even $r \ge R$ and a linear code
+$C \subseteq \mathbb{F}_2^r$ with $\dim C \ge (1 - \varepsilon) r$ whose nonzero codewords all have
+Hamming weight at least $\delta_1 r$ and which is agreement testable with constant $\sigma_1$.
 
-This is Proposition 3.8 of arXiv:2207.11929, without explicitness: the codes are Tanner codes on
-bipartite Ramanujan graphs, which are not constructed explicitly, with inner codes meeting the
-Gilbert–Varshamov bound in place of BCH codes. -/
+Source: after Proposition 3.8 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good
+locally testable codes*, arXiv:2207.11929v1, without explicitness. -/
 theorem exists_good_base_codes :
     ∀ ε : ℝ, 0 < ε → ∃ δ₁ σ₁ : ℝ, 0 < δ₁ ∧ 0 < σ₁ ∧ ∀ R : ℕ, ∃ r ≥ R, Even r ∧
       ∃ C : Submodule (ZMod 2) (Fin r → ZMod 2),
