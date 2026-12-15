@@ -1,6 +1,6 @@
 # Matrix relations and affine automaton relations
 
-Let $d\ge1$ be an integer and let $\mathcal M$ be a finite set of $d\times d$ integer matrices. Fix the complete [S-automaton](automaton-semigroups.md) $\mathcal T_{\mathcal M}$ given by [the affine transformation automata](affine-transformation-automata.md), with states $m_{M,v}$ indexed by $M\in\mathcal M$ and $v\in V_M$.
+Let $d\ge1$ be an integer and let $\mathcal M$ be a finite nonempty set of nonzero $d\times d$ integer matrices. Fix the complete [S-automaton](automaton-semigroups.md) $\mathcal T_{\mathcal M}$ given by [the affine transformation automata](affine-transformation-automata.md), with states $m_{M,v}$ indexed by $M\in\mathcal M$ and $v\in V_M$.
 
 For any nonnegative integers $k,l$ and sequences $M_1,\ldots,M_k$ and $N_1,\ldots,N_l$ from $\mathcal M$,
 
@@ -25,6 +25,8 @@ M_1\cdots M_k=I_d
 m_{M_1,v_1}\cdots m_{M_k,v_k}
 \text{ acts as the identity}.
 $$
+
+(Lemma 3.6 as printed omits "nonempty" and "nonzero"; it fails for the zero matrix, whose $V_M$ is empty.)
 
 ## Depends on
 
