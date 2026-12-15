@@ -1,22 +1,17 @@
 # Transfer entropy
 
-Let $(I_n)$ and $(J_n)$ be jointly stationary processes with values in finite sets, and for a Markov order $k \ge 1$ write $i^{(k)}_n = (i_n, i_{n-1}, \dots, i_{n-k+1})$ for the vector of the last $k$ values of $I$ up to time $n$, and similarly $j^{(k)}_n$. The **transfer entropy** from $J$ to $I$ is
+Let $I$ and $J$ take values in finite sets $A$ and $B$. For a history length $k \ge 0$, let $p$ be any probability mass function on $A \times A^k \times B^k$. Write $a$ for the next target value and $x, y$ for the target and source histories, listed newest first; for jointly stationary processes $(I_n)$ and $(J_n)$, $p$ is the law of $\big(i_{n+1}, i^{(k)}_n, j^{(k)}_n\big)$ with $i^{(k)}_n = (i_n, i_{n-1}, \dots, i_{n-k+1})$ and similarly $j^{(k)}_n$, the same law for every $n$. Write $p(x, y)$, $p(a, x)$ and $p(x)$ for the marginals, and put $r(a \mid x, y) = p(a, x, y)/p(x, y)$ and $s(a \mid x) = p(a, x)/p(x)$, taking division by zero as zero. The **transfer entropy** from $J$ to $I$, in bits, is
 
-$$\mathrm{TE}_{J \to I} = \sum_{i_{n+1},\, i^{(k)}_n,\, j^{(k)}_n} P\big(i_{n+1}, i^{(k)}_n, j^{(k)}_n\big) \log \frac{P\big(i_{n+1} \mid i^{(k)}_n, j^{(k)}_n\big)}{P\big(i_{n+1} \mid i^{(k)}_n\big)} .$$
+$$T_{J \to I}(p) = \sum_{a, x, y} p(a, x, y) \log_2 \frac{r(a \mid x, y)}{s(a \mid x)} .$$
 
-The sum runs over the finitely many values with $P\big(i_{n+1}, i^{(k)}_n, j^{(k)}_n\big) > 0$, so every term is finite.
+An atom with zero joint mass contributes zero. No stationarity assumption is made on $p$.
 
-Properties:
+## Related results
 
-- $\mathrm{TE}_{J \to I}$ is the expected Kullback–Leibler divergence between the "two-node" transition law $P(i_{n+1} \mid i^{(k)}_n, j^{(k)}_n)$ and the "single-node" law $P(i_{n+1} \mid i^{(k)}_n)$, equivalently the conditional mutual information $I(I_{n+1}; J^{(k)}_n \mid I^{(k)}_n)$;
-- $\mathrm{TE}_{J \to I} \ge 0$, with equality if and only if $I_{n+1}$ is conditionally independent of $J^{(k)}_n$ given $I^{(k)}_n$, i.e. the transitions of $I$ do not depend statistically on the past of $J$;
-- it is asymmetric in general, so it measures directed influence, and it detects non-linear dependence that linear measures such as cross-correlation or linear Granger causality can miss.
-
-## Expansion
-
-Because the alphabets are finite, all entropies below are finite, and writing the logarithm of the ratio as a difference of conditional entropies gives $\mathrm{TE}_{J \to I} = H(I_{n+1} \mid I^{(k)}_n) - H(I_{n+1} \mid I^{(k)}_n, J^{(k)}_n)$, which is non-negative because conditioning cannot increase entropy; Gibbs' inequality applied for each value of the conditioning variables gives the equality case. For countably infinite alphabets this difference can be $\infty - \infty$ (a target process of infinite entropy, independent of the source, has transfer entropy $0$), which is why the definition is the log-ratio sum and the alphabets are finite. In practice the probabilities are estimated by histograms after quantizing continuous signals into a small number of levels, and all directed pairs of nodes are scored and ranked.
+- [Transfer entropy is conditional mutual information](transfer-entropy-eq-cmi.md)
+- [Transfer entropy detects a direction that one-lag affine prediction misses](exists-transfer-entropy-directed-nonline.md)
 
 ## Sources
 
-- O. Stetter, D. Battaglia, J. Soriano and T. Geisel, "Model-free reconstruction of excitatory neuronal connectivity from calcium imaging signals", PLoS Computational Biology 8 (2012), e1002653, Methods ("Generalized Transfer Entropy"), Eq. (9), <https://doi.org/10.1371/journal.pcbi.1002653> (PMC3426566).
-- T. Schreiber, "Measuring information transfer", Physical Review Letters 85 (2000), 461–464, <https://doi.org/10.1103/PhysRevLett.85.461>.
+- T. Schreiber, "Measuring information transfer", Physical Review Letters 85 (2000), 461–464, <https://doi.org/10.1103/PhysRevLett.85.461> (numbering of arXiv:nlin/0001042v1: Eqs. (1) and (4)).
+- O. Stetter, D. Battaglia, J. Soriano and T. Geisel, "Model-free reconstruction of excitatory neuronal connectivity from calcium imaging signals", PLoS Computational Biology 8 (2012), e1002653, Materials and Methods ("Generalized Transfer Entropy"), Eq. (9), <https://doi.org/10.1371/journal.pcbi.1002653> (PMC3426566).
