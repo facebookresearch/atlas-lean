@@ -2,7 +2,7 @@
 
 Restricting the deformed GOE determinant to the event that the matrix is negative semidefinite subtracts exactly Maïda's spiked top-eigenvalue rate $L(\theta, t)$ from the determinant's exponential rate. This is where the deformation amplitude $\theta$, invisible in the determinant alone, enters the complexity of local maxima.
 
-Let $J_N := \theta\, e_1 e_1^\top + W_{N-1} - t\, I_{N-1}$, where $W_{N-1} \sim \mathrm{GOE}(N-1)$ is normalized with off-diagonal variance $1/(N-1)$ and diagonal variance $2/(N-1)$, so that its limiting spectral measure is the semicircle law on $[-2, 2]$. Let $\Phi_\star$ be the semicircle logarithmic potential of [the determinant page](deformed-goe-determinant-asymptotics.md), and let $L(\theta, t)$ be Maïda's rate function for the largest eigenvalue of a rank-one deformation of a GOE matrix.
+Let $J_N := \theta\, e_1 e_1^\top + W_{N-1} - t\, I_{N-1}$, where $W_{N-1} \sim \mathrm{GOE}(N-1)$ is normalized with off-diagonal variance $1/(N-1)$ and diagonal variance $2/(N-1)$, so that its limiting spectral measure is the semicircle law on $[-2, 2]$. Let $\Phi_\star$ be the semicircle logarithmic potential of [the determinant page](deformed-goe-determinant-asymptotics.md), and let $L(\theta, t)$ be the rate function of [the conditional Hessian page](spiked-hessian-rank-one-goe-perturbation.md): Maïda's large-deviation rate for the largest eigenvalue of a rank-one deformation of a GOE matrix, in the normalization with semicircle support $[-2, 2]$ that the source uses, which is not the normalization of Maïda's own paper.
 
 **Proposition (uniform upper bound).** For every $U_0, T_0 > 0$ and all compact $U' \subset [-U_0, U_0]$, $T' \subset [-T_0, T_0]$, with $E' := U' \times T'$,
 
@@ -19,7 +19,7 @@ $$
 ## Depends on
 
 - [Exponential asymptotics of the deformed GOE determinant](deformed-goe-determinant-asymptotics.md): the unconstrained rate $\Phi_\star(t)$ and the matrix $J_N$
-- [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): Maïda's rate function $L(\theta, t)$ and the negative-definiteness characterization of a local maximum
+- [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): the rate function $L(\theta, t)$ in the source's normalization, and the negative-definiteness characterization of a local maximum
 
 ## Proof depends on
 
@@ -30,4 +30,4 @@ $$
 ## Sources
 
 - G. Ben Arous, S. Mei, A. Montanari, and M. Nica, "The Landscape of the Spiked Tensor Model", *Communications on Pure and Applied Mathematics* 72 (2019), 2282–2330, Proposition 4.11(b) and (c) (§4.6, pp. 2316–2317), [doi:10.1002/cpa.21861](https://doi.org/10.1002/cpa.21861).
-- M. Maïda, "Large deviations for the largest eigenvalue of rank one deformations of Gaussian ensembles", *Electronic Journal of Probability* 12 (2007), 1131–1150, Theorem 2.1, [doi:10.1214/EJP.v12-438](https://doi.org/10.1214/EJP.v12-438).
+- M. Maïda, "Large deviations for the largest eigenvalue of rank one deformations of Gaussian ensembles", *Electronic Journal of Probability* 12 (2007), 1131–1150, [doi:10.1214/EJP.v12-438](https://doi.org/10.1214/EJP.v12-438); the large-deviation principle is its Theorem 1.1, stated precisely as its Theorem 3.2, numbering read in the author's preprint [arXiv:math/0609738](https://arxiv.org/abs/math/0609738) rather than the published edition.

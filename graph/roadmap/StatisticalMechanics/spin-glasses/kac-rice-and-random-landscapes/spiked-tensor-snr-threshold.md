@@ -20,9 +20,9 @@ $$
 S_G(m) = \tfrac{1}{2}\log(1 - m^2) - p\lambda^2 m^{2p-2}(1 - m^2) - \Bigl(\sqrt{\tfrac{1}{2}p}\,\lambda m^p\Bigr)^2 + \sqrt{\tfrac{1}{2}p}\,\lambda m^p \sqrt{1 + \tfrac{1}{2}p \lambda^2 m^{2p}} + \sinh^{-1}\Bigl(\sqrt{\tfrac{1}{2}p}\,\lambda m^p\Bigr).
 $$
 
-For $\lambda < (p-2)/\sqrt{2p(p-1)}$ the critical correlation exceeds $1$, so $S_\star \equiv S_U$ on the hemisphere and the landscape is qualitatively similar to the case $\lambda = 0$.
+For $\lambda < (p-2)/\sqrt{2p(p-1)}$ the critical correlation exceeds $1$, so $S_\star \equiv S_U$ on the hemisphere.
 
-**Proposition (the threshold).** $S_G(m) \le 0$ for every $m \in [0, 1]$, with $S_G(m) = 0$ exactly when
+**Proposition (the threshold).** $S_G(m) \le 0$ for every $m \in [0, 1]$, and $S_G(0) = 0$. For $m \in (0, 1]$, $S_G(m) = 0$ exactly when
 
 $$
 m^{2p-4}(1 - m^2) = \frac{1}{2 p \lambda^2}.
@@ -34,11 +34,13 @@ $$
 \lambda_c(p) := \sqrt{\frac{1}{2p}\, \frac{(p-1)^{p-1}}{(p-2)^{p-2}}},
 $$
 
-if $\lambda < \lambda_c(p)$ then $S_G < 0$ throughout, and if $\lambda \ge \lambda_c(p)$ then $S_G$ has a unique zero in $[m_c, 1]$.
+if $\lambda < \lambda_c(p)$ then $S_G < 0$ on $(0, 1]$, and if $\lambda \ge \lambda_c(p)$ then $S_G$ has a unique zero in $[m_c, 1]$. Since $m_c > 0$, the uniqueness clause is unaffected by the value at the equator.
 
 ## Remarks
 
-The source's claims beyond the statement above.
+The source's claims beyond the statement above. It writes $k$ where this page writes $p$ for the order of the tensor.
+
+Below $\lambda_c$ the source reads the landscape as unchanged by the signal: where $m_c > 1$, it describes the picture as "qualitatively similar to the case $\lambda = 0$".
 
 Discussing Proposition 2.4 (p. 2292), it writes: "The critical point $\lambda_c$ identified in Proposition 2.4 represents a qualitative change in the energy landscape. When $\lambda < \lambda_c$, then $S_G < 0$ and 'good' critical points are exponentially rare. On the other hand, when $\lambda \ge \lambda_c$, then $S_G$ ... has a unique zero. This is the only location in the region $m > m_c$ where critical points are not exponentially rare, and this represents the best correlation with the signal $u$ that is achievable."
 
