@@ -30,4 +30,4 @@ Attach the antiderivative of $1/y$ on each side of zero used to find the potenti
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §1.8.2, Example 1.8.7, p. 70, including the final check of the equation at $y=0$.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §1.8.2, Example 1.8.7, p. 70, including the final check of the equation at $y=0$.
