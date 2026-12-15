@@ -33,7 +33,8 @@ limit of compact subgroups.
 
 ## Depends on
 
-- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md)
+- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for $\ell$-groups and the
+  category $\mathrm{Alg}$ of smooth representations
 - [Induction with a character of a normalized subgroup](induction-with-character.md)
 - [Normalized compact induction with a character of a normalized subgroup](normalized-compact-induction-with-character.md)
 - [Twisted localization at a character of a normalized subgroup](twisted-localization-with-character.md)
@@ -41,7 +42,8 @@ limit of compact subgroups.
 
 ## Proof depends on
 
-- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md)
+- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for the exact sequences of
+  Schwartz–Bruhat functions along the orbit filtration
 - [Filtration of a localized compact induction by Q-invariant open sets](filtration-by-invariant-open-sets.md)
 
 ## Sources
