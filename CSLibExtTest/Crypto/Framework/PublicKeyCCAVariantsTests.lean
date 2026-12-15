@@ -72,4 +72,29 @@ example (hdec : S.dec sk [true] = some [false, false]) :
         [(true, [false], [true], [false, true]), (false, [true], [], [true, false, false])]) := by
   simp [pubCCAVariantRounds, PubCCAView.challenges, hdec]
 
+/-- With bit `true`, a first challenge pair of equal lengths is answered, in every variant, with an
+encryption of its second message, recorded with its ciphertext. -/
+example (v : PubCCAVariant) :
+    pubCCAVariantRounds v S pk sk true 5 (fun _ => (true, true, [true], [false])) 1
+        ([], pk, [], []) =
+      (S.enc pk [false]).bind fun c => PMF.pure ([], pk, [], [(true, [true], [false], c)]) := by
+  simp [pubCCAVariantRounds, PubCCAView.challenges, pick]
+
+/-- The multi-challenge rounds admit a second challenge pair; with bit `false` it is answered with
+an encryption of its first message. -/
+example :
+    pubCCAVariantRounds .multiChallenge S pk sk false 5 (fun _ => (true, true, [true], [false])) 1
+        ([], pk, [], [(true, [false], [true], [true, true])]) =
+      (S.enc pk [true]).bind fun c =>
+        PMF.pure ([], pk, [],
+          [(true, [false], [true], [true, true]), (true, [true], [false], c)]) := by
+  simp [pubCCAVariantRounds, PubCCAView.challenges, pick]
+
+/-- In the non-adaptive variant, a decryption query made before any challenge is answered with the
+encoded decryption. -/
+example (hdec : S.dec sk [true] = some [false]) :
+    pubCCAVariantRounds .nonAdaptive S pk sk b 5 (fun _ => (true, false, [true], [])) 1
+        ([], pk, [], []) = PMF.pure ([], pk, [], [(false, [true], [], [true, false])]) := by
+  simp [pubCCAVariantRounds, PubCCAView.challenges, hdec]
+
 end Cslib.Crypto.Framework.PublicKeyCCAVariantsTests
