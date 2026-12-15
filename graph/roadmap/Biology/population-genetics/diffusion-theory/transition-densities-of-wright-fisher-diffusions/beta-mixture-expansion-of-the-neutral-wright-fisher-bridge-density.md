@@ -1,14 +1,14 @@
 # Beta-mixture expansion of the neutral Wright–Fisher bridge density
 
-Let $\theta_1,\theta_2>0$, put $\theta=\theta_1+\theta_2$, and let $f(x,y;r)$ be the neutral Wright–Fisher transition density with these mutation parameters, using the representation on [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md). Write $q_m^\theta(r)$ for the [entrance probabilities of the mutation line-count process](transition-probabilities-q-theta-n-t-of-the-non.md), for $r>0$ and integers $m\ge0$.
+Let $\theta_1,\theta_2>0$ and put $\theta=\theta_1+\theta_2$. Write $q_m^\theta(r)$ for the [entrance probabilities of the mutation line-count process](transition-probabilities-q-theta-n-t-of-the-non.md), for $r>0$ and integers $m\ge0$.
 
-For positive real numbers $a,b$, write $B(a,b)$ for the beta function and, for $0<u<1$, write
+For positive real numbers $a,b$, write $B(a,b)=\int_0^1u^{a-1}(1-u)^{b-1}\,du$ for the beta function and, for $0<u<1$, write
 
 $$
 D_{a,b}(u)=\frac{u^{a-1}(1-u)^{b-1}}{B(a,b)}
 $$
 
-for the [Beta$(a,b)$ density](../../../../Probability/distributions/continuous/beta-distribution/README.md). For an integer $m\ge0$, $0<x<1$, and an integer $0\le l\le m$, write
+for the Beta$(a,b)$ density. For an integer $m\ge0$, $0<x<1$, and an integer $0\le l\le m$, write
 
 $$
 B_{m,x}(l)=\binom{m}{l}x^l(1-x)^{m-l}
@@ -21,6 +21,14 @@ DM_{a,b;k}(j)=\binom{k}{j}\frac{B(a+j,b+k-j)}{B(a,b)}
 $$
 
 for the [beta-binomial mass function](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/beta-binomial/beta-binomial-pmf.md) on $\{0,1,\ldots,k\}$, in the [beta-function form](../../../../Probability/distributions/continuous/choose-mul-beta-div-beta-eq-beta-binomia.md).
+
+For $x,y\in(0,1)$ and $r>0$, let
+
+$$
+f(x,y;r)=\sum_{m=0}^{\infty}q_m^\theta(r)\sum_{l=0}^{m}B_{m,x}(l)\,D_{\theta_1+l,\;\theta_2+m-l}(y)
+$$
+
+be the neutral Wright–Fisher transition density with mutation parameters $\theta_1,\theta_2$, in the [line-of-descent form](line-of-descent-mixture-representation-of-the-tr.md).
 
 Fix $x,y,z\in(0,1)$ and $0<s<t$. Define the interior bridge density by
 
@@ -58,19 +66,15 @@ Set $p_{m,k,l,j}=0$ for all other nonnegative integer quadruples. The indices $m
 - [Binomial law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 - [Beta-binomial mass function](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/beta-binomial/beta-binomial-pmf.md)
 - [Beta-function form of the beta-binomial mass](../../../../Probability/distributions/continuous/choose-mul-beta-div-beta-eq-beta-binomia.md)
-- [Moments of the beta distribution](../../../../Probability/distributions/continuous/beta-distribution/README.md)
 - [Beta density integrates to one](../../../../Probability/distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
 
 ## Proof depends on
 
-- [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md), for the transition-density expansion substituted into equation (11).
-- The source steps in Jenkins and Spanò 2017, Section 7, proof of Proposition 2: substitution of the transition-density expansion into the bridge-density expression, multiplication by $B(\theta_1+l+j,\theta_2+m-l+k-j)/B(\theta_1+l+j,\theta_2+m-l+k-j)$, and rearrangement.
+- [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md)
 
 ## Expansion
 
-- Resolve the proof dependencies of [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md), including the justification of the transition-density mixture used in Section 2.1.
-- Place the beta-function normalization and rearrangement steps from Section 7's proof of Proposition 2 on prerequisite pages.
-- Justify the identification of equation (11) with the interior bridge law using the results cited in Section 3.1: Fitzsimmons, Pitman and Yor (1992) and Schraiber, Griffiths and Evans (2013).
+- Prove the displayed identity for $f_{z,t}$ (Section 7, proof of Proposition 2).
 
 ## Sources
 
