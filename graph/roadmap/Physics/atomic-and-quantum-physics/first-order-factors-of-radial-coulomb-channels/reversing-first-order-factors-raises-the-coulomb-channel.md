@@ -1,6 +1,6 @@
 # Reversing first-order factors raises the Coulomb channel
 
-For $\gamma>0$, let $A_j$ be the physical reduced radial Coulomb operator in $L^2((0,\infty),dr)$ for integral $j\ge0$. It acts as $-u''+[j(j+1)/r^2-\gamma/r]u$ on square-integrable $u$ for which $u,u'$ are locally absolutely continuous and the displayed expression is square integrable. For $j=0$ also impose $\lim_{r\downarrow0}(u(r)-ru'(r))=0$. With $c_\ell=\gamma/(2(\ell+1))$ and the closed first-order factor $Q_\ell=-d/dr+(\ell+1)/r-c_\ell$ on its maximal domain, the two operator identities are
+For $\gamma>0$, let $A_j$ be the physical reduced radial Coulomb operator in $L^2((0,\infty),dr)$ for integral $j\ge0$. It acts as $-u''+[j(j+1)/r^2-\gamma/r]u$ on square-integrable $u$ for which $u,u'$ are locally absolutely continuous and the displayed expression is square integrable. For $j=0$ also impose $\lim_{r\downarrow0}(u(r)-ru'(r))=0$. For each integer $\ell\ge0$, with $c_\ell=\gamma/(2(\ell+1))$ and the closed first-order factor $Q_\ell=-d/dr+(\ell+1)/r-c_\ell$ on its maximal domain, the two operator identities are
 
 $$A_\ell=Q_\ell^*Q_\ell-c_\ell^2 I,\qquad A_{\ell+1}=Q_\ell Q_\ell^*-c_\ell^2 I.$$
 
