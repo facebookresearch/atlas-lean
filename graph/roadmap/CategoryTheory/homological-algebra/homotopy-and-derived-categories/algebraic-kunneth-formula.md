@@ -12,16 +12,15 @@ Let $Z_n$ and $B_n$ be the cycles and boundaries of $C$; subgroups of free abeli
 
 ## Expansion
 
-- Define chain complex of abelian groups (Hatcher, Section 3.B, p. 273)
-- Define direct sum of abelian groups (Hatcher, Section 3.B, p. 274)
-- Define tensor product of abelian groups (Hatcher, Section 3.B, p. 273)
-- Define split short exact sequence of abelian groups (Hatcher, Section 3.B, p. 274)
-- Prove that every subgroup of a free abelian group is free abelian (Hatcher, Section 3.B, p. 274)
-- Prove that a short exact sequence $0 \to Z_i \to C_i \to B_{i-1} \to 0$ with $B_{i-1}$ free abelian splits (Hatcher, Section 3.B, p. 274)
-- Prove that tensoring a degreewise split short exact sequence of chain complexes with $C'$ gives a short exact sequence of chain complexes (Hatcher, Section 3.B, p. 274)
-- Prove that for a free abelian group $F$ and every $n$, $H_n(F \otimes C') \cong F \otimes H_n(C')$ (Hatcher, Section 3.B, p. 274)
-- Prove that the short exact sequence is natural in $C$ and $C'$ (Hatcher, Section 3.B, p. 275)
-
+- Define chain complex of abelian groups (Hatcher, Section 3.B, p. 273).
+- Define direct sum of abelian groups (Hatcher, Section 3.B, p. 274).
+- Define tensor product of abelian groups (Hatcher, Section 3.B, p. 273).
+- Define split short exact sequence of abelian groups (Hatcher, Section 3.B, p. 274).
+- Prove that every subgroup of a free abelian group is free abelian (Hatcher, Section 3.B, p. 274).
+- Prove that a short exact sequence $0 \to Z_i \to C_i \to B_{i-1} \to 0$ with $B_{i-1}$ free abelian splits (Hatcher, Section 3.B, p. 274).
+- Prove that tensoring a degreewise split short exact sequence of chain complexes with $C'$ gives a short exact sequence of chain complexes (Hatcher, Section 3.B, p. 274).
+- Prove that for a free abelian group $F$ and every $n$, $H_n(F \otimes C') \cong F \otimes H_n(C')$ (Hatcher, Section 3.B, p. 274).
+- Prove that the short exact sequence is natural in $C$ and $C'$ (Hatcher, Section 3.B, p. 275).
 ## Depends on
 
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
