@@ -1,6 +1,6 @@
 # Block polar decomposition identities
 
-Let $X$ and $Y$ be complex Euclidean spaces and let $A,B\in\mathrm{L}(Y,X)$ be linear operators from $Y$ to $X$. Write $*$ for the [adjoint](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md). There exist positive semidefinite operators $P,Q$ on $X\oplus Y$ and unitary operators $U,V$ on $X\oplus Y$ such that
+Let $X$ and $Y$ be complex Euclidean spaces and let $A,B\in\mathrm{L}(Y,X)$ be linear operators from $Y$ to $X$. Write $*$ for the [adjoint](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md). There exist positive semidefinite operators $P,Q$ on $X\oplus Y$ and [unitary operators](../quantum-foundations/unitary-evolution-and-elementary-gates.md) $U,V$ on $X\oplus Y$ such that
 
 $$
 \begin{pmatrix}0&A\\0&0\end{pmatrix}=PU,
@@ -20,10 +20,6 @@ $$
 
 All blocks are with respect to the direct sum $X\oplus Y$.
 
-## Expansion
-
-Proof inputs: first, the left polar form $M = PU$ of a square operator $M$, with $P$ positive semidefinite and $U$ unitary, comes from the linked polar decomposition applied to $M^*$, followed by taking adjoints. Second, for $M=\begin{pmatrix}0&A\\0&0\end{pmatrix}=PU$ and $N=\begin{pmatrix}0&B\\0&0\end{pmatrix}=QV$, the relations $P^2=MM^*$, $U^*P=M^*$ and $QV=N$, with the block products $MM^*=\begin{pmatrix}AA^*&0\\0&0\end{pmatrix}$ and $M^*N=\begin{pmatrix}0&0\\0&A^*B\end{pmatrix}$, give the displayed identities.
-
 ## Depends on
 
 - [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
@@ -32,7 +28,7 @@ Proof inputs: first, the left polar form $M = PU$ of a square operator $M$, with
 
 ## Proof depends on
 
-- [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md): the form with the positive semidefinite factor on the left, obtained by applying polar decomposition to the adjoint
+- [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
 
 ## Sources
 
