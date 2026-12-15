@@ -9,3 +9,6 @@ Kadanoff block-spin maps, linearized RG scaling dimensions and universality, Dys
 - [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md)
 - [Wilson–Fisher fixed point and one-loop epsilon-expansion](wilson-fisher-epsilon-expansion-fixed-point.md)
 - [Non-Gibbsianness of renormalized low-temperature Ising measures](non-gibbsianness-under-rg-transformations.md)
+- [Quasilocality is necessary for a nonnull Gibbs measure (Kozlov–Sullivan)](kozlov-sullivan-quasilocality-necessity.md)
+- [Conditioning the decimated plus-phase Ising measure on the alternating configuration decouples into a decorated-lattice zero-field Ising model](alternating-configuration-decouples-into-decorated-ising.md)
+- [Peierls phase coexistence of the decorated-lattice Ising model conditioned on the alternating configuration](peierls-coexistence-of-decorated-lattice-ising-model.md)
