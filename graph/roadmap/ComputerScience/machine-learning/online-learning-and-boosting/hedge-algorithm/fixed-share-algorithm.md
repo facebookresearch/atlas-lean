@@ -1,13 +1,13 @@
 # The Fixed-share algorithm
 
-Let $n \ge 2$ be a number of experts, let $L : [0, 1] \times [0, 1] \to [0, \infty)$ be a loss function with finite
-values and let $\mathrm{pred}$ be a prediction function, which maps a weight tuple $v \in [0, 1]^n$ of total weight $1$
-and the predictions $x \in [0, 1]^n$ of the experts to a prediction $\mathrm{pred}(v, x) \in [0, 1]$, as in
-[$(c, \eta)$-realizable loss and prediction function](c-eta-realizable-loss-and-prediction-function.md). The
-parameters are $\eta > 0$, $c > 0$ and $\alpha \in [0, 1]$. On a sequence of examples
-$((x_1, y_1), \dots, (x_\ell, y_\ell))$, where $x_t \in [0, 1]^n$ holds the predictions of the experts on trial $t$
-and $y_t \in [0, 1]$ is its outcome, the Fixed-share algorithm $A$ keeps a weight $w^s_{t,i}$ for each expert
-$i$, initialized to $w^s_{1,1} = \dots = w^s_{1,n} = 1/n$, and on each trial $t$:
+Let $n \ge 2$ be a number of experts, as the $\frac{1}{n-1}$ of the Fixed-share update needs, let
+$L : [0, 1] \times [0, 1] \to [0, \infty)$ be a loss function with finite values and let $\mathrm{pred}$ be a prediction
+function, which maps a weight tuple $v \in [0, 1]^n$ of total weight $1$ and the predictions $x \in [0, 1]^n$ of the
+experts to a prediction $\mathrm{pred}(v, x) \in [0, 1]$, as in [$(c, \eta)$-realizable loss and prediction
+function](c-eta-realizable-loss-and-prediction-function.md). The parameters are $\eta > 0$, $c > 0$ and
+$\alpha \in [0, 1]$. On a sequence of examples $((x_1, y_1), \dots, (x_\ell, y_\ell))$, where $x_t \in [0, 1]^n$ holds
+the predictions of the experts on trial $t$ and $y_t \in [0, 1]$ is its outcome, the Fixed-share algorithm $A$ keeps a
+weight $w^s_{t,i}$ for each expert $i$, initialized to $w^s_{1,1} = \dots = w^s_{1,n} = 1/n$, and on each trial $t$:
 
 1. *Prediction.* With $W_t = \sum_{i=1}^n w^s_{t,i}$ and $v_{t,i} = w^s_{t,i}/W_t$, it predicts
    $\hat y_t = \mathrm{pred}(v_t, x_t)$.
@@ -29,6 +29,10 @@ source takes a loss function with values in $[0, \infty]$; the definition takes 
 - [$(c, \eta)$-realizable loss and prediction function](c-eta-realizable-loss-and-prediction-function.md)
 - [Hedge weight update](update.md)
 - [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

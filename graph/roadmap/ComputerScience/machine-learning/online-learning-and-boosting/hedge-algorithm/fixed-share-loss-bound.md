@@ -26,6 +26,15 @@ $0 < \alpha < 1$ and finite values, a special case.
 - [$k$-partitions of a trial sequence and their loss](k-partition-of-a-trial-sequence.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
+## Proof depends on
+
+- [The Fixed-share algorithm](fixed-share-algorithm.md)
+- [$(c, \eta)$-realizable loss and prediction function](c-eta-realizable-loss-and-prediction-function.md)
+- [$k$-partitions of a trial sequence and their loss](k-partition-of-a-trial-sequence.md)
+- [Hedge weight update](update.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+
 ## Sources
 
 - M. Herbster and M. K. Warmuth, "Tracking the Best Expert", Machine Learning 32(2) (1998), 151–178, Section 5, Theorem 1, inequality (15), p. 161, for the Fixed-share algorithm of Figure 1 (p. 156). <https://doi.org/10.1023/A:1007424614876>
