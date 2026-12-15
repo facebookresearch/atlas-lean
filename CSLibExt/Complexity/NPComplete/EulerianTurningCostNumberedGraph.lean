@@ -40,6 +40,14 @@ structure NumberedGraph (n m : ℕ) where
   weight : TurningCosts (Fin n) (Fin m)
   /-- Every cost is zero or one. -/
   zero_one : ∀ v p, weight v p = 0 ∨ weight v p = 1
+  /-- An optional explicit list of candidate turns, in the order to emit them. With no list,
+  scan all numbered triples. -/
+  turnCandidates : Option (List (Fin n × Fin m × Fin m)) := none
+  /-- An explicit candidate list must not repeat a triple. -/
+  turnCandidates_nodup : ∀ ks, turnCandidates = some ks → ks.Nodup := by simp
+  /-- Every sorted pair of cost one occurs in an explicit candidate list. -/
+  turnCandidates_cover : ∀ ks, turnCandidates = some ks → ∀ v e f,
+    e ≤ f → weight v s(e, f) = 1 → (v, e, f) ∈ ks := by simp
 
 namespace NumberedGraph
 
@@ -59,17 +67,25 @@ def edgeRows : List (ℕ × ℕ) := List.ofFn G.edgeEntry
 
 /-- List keys for the turns of cost one, with the smaller edge index first. -/
 def costKeys : List (Fin n × Fin m × Fin m) :=
-  ((List.finRange n).product ((List.finRange m).product (List.finRange m))).filter
-    fun k => decide (k.2.1 ≤ k.2.2 ∧ G.weight k.1 s(k.2.1, k.2.2) = 1)
+  (G.turnCandidates.getD ((List.finRange n).product ((List.finRange m).product (List.finRange m))))
+    |>.filter (fun k => decide (k.2.1 ≤ k.2.2 ∧ G.weight k.1 s(k.2.1, k.2.2) = 1))
 
 @[simp]
 theorem mem_costKeys (v : Fin n) (a b : Fin m) :
     (v, a, b) ∈ G.costKeys ↔ a ≤ b ∧ G.weight v s(a, b) = 1 := by
-  simp [costKeys]
+  simp only [costKeys, List.mem_filter, decide_eq_true_eq]
+  refine ⟨And.right, fun h => ⟨?_, h⟩⟩
+  cases hc : G.turnCandidates with
+  | none => simp
+  | some ks => exact G.turnCandidates_cover ks hc v a b h.1 h.2
 
-private theorem costKeys_nodup : G.costKeys.Nodup :=
-  ((List.nodup_finRange _).product ((List.nodup_finRange _).product
-    (List.nodup_finRange _))).filter _
+private theorem costKeys_nodup : G.costKeys.Nodup := by
+  unfold costKeys
+  apply List.Nodup.filter
+  cases hc : G.turnCandidates with
+  | none =>
+    exact (List.nodup_finRange _).product ((List.nodup_finRange _).product (List.nodup_finRange _))
+  | some ks => exact G.turnCandidates_nodup ks hc
 
 /-- Turn each cost key into a canonical table row of cost `1 / 1`. -/
 def costRows : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=

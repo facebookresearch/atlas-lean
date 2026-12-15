@@ -115,41 +115,49 @@ def store (ts : List Sym) (bits : List Bool) : Stores Alphabet
 def symbols : List Sym :=
   [.bit false, .bit true, .lit false, .lit true, .cl, .val false, .val true, .dead]
 
-private theorem mem_symbols (s : Sym) : s ∈ symbols := by
+/-- The dispatch alphabet includes every SAT symbol. -/
+theorem mem_symbols (s : Sym) : s ∈ symbols := by
   cases s with
   | bit x | lit x | val x => cases x <;> decide
   | cl | dead => decide
 
-/-- Pop a recognized symbol and emit the corresponding fixed frame fragment. -/
-def dispatch {L : Type} (loop stop : L) (alphabet : List Sym) :
+/-- Pop a recognized symbol, emit its frame fragment, and choose the next label by symbol. -/
+def dispatchTo {L : Type} (next : Sym → L) (stop : L) (alphabet : List Sym) :
     TM2.Stmt Alphabet L Bool :=
   alphabet.foldr (fun s elseDo => .peek false (fun _ o => decide (o = some s)) <|
-    .branch id (.pop false (fun _ _ => false) (emitR true (tokenWord s) loop)) elseDo)
+    .branch id (.pop false (fun _ _ => false) (emitR true (tokenWord s) (next s))) elseDo)
     (.goto fun _ => stop)
 
-private theorem dispatch_cons {L : Type} (loop stop : L) {alphabet : List Sym} {s : Sym}
+/-- The finite token dispatch consumes exactly the matched symbol. -/
+theorem dispatchTo_cons {L : Type} (next : Sym → L) (stop : L) {alphabet : List Sym} {s : Sym}
     (hs : s ∈ alphabet) (ts : List Sym) (bits : List Bool) (v : Bool) :
-    TM2.stepAux (dispatch loop stop alphabet) v (store (s :: ts) bits) =
-      ⟨some loop, false, store ts (tokenWord s ++ bits)⟩ := by
+    TM2.stepAux (dispatchTo next stop alphabet) v (store (s :: ts) bits) =
+      ⟨some (next s), false, store ts (tokenWord s ++ bits)⟩ := by
   induction alphabet generalizing v with
   | nil => exact (List.not_mem_nil hs).elim
   | cons a as ih =>
     by_cases h : s = a
     · subst a
-      simp only [dispatch, List.foldr_cons, TM2.stepAux, store, List.head?_cons,
+      simp only [dispatchTo, List.foldr_cons, TM2.stepAux, store, List.head?_cons,
         decide_true, id_eq, Bool.cond_true, List.tail_cons, emitR, emit, stepAux_pushList,
         List.reverse_reverse]
       congr 1
       funext k
       cases k <;> rfl
     · have h' : s ∈ as := (List.mem_cons.mp hs).resolve_left h
-      simpa [dispatch, TM2.stepAux, store, h] using ih h' false
+      simpa [dispatchTo, TM2.stepAux, store, h] using ih h' false
+
+/-- On an empty symbol stack the dispatch goes to the stop label without writing bits. -/
+theorem dispatchTo_empty {L : Type} (next : Sym → L) (stop : L) (bits : List Bool) (v : Bool) :
+    TM2.stepAux (dispatchTo next stop symbols) v (store [] bits) =
+      ⟨some stop, false, store [] bits⟩ := by
+  simp [dispatchTo, symbols, TM2.stepAux, store]
 
 /-- A callable program that consumes the token stack and prepends the resulting word. -/
 def frameTokens : Partial Alphabet Unit where
   Lab := Unit
   start := ()
-  prog pc ret _ := dispatch (pc ()) (ret (some ())) symbols
+  prog pc ret _ := dispatchTo (fun _ => pc ()) (ret (some ())) symbols
 
 /-- The program uses one step per token plus one. The result is in forward order when the
 source stack contains the reverse token sequence. -/
@@ -164,13 +172,14 @@ theorem frameTokens_run (ts : List Sym) (bits : List Bool) :
     | nil =>
       apply Run.single
       rw [hm ()]
-      simp [frameTokens, dispatch, symbols, TM2.stepAux, store]
+      simpa only [frameTokens, List.reverse_nil, List.flatMap_nil, List.nil_append] using
+        dispatchTo_empty (fun _ => pc ()) (ret (some ())) bits v
     | cons s ts ih =>
       have h₁ : Run M 1 ⟨some (pc ()), v, store (s :: ts) bits⟩
           ⟨some (pc ()), false, store ts (tokenWord s ++ bits)⟩ := by
         apply Run.single
         rw [hm ()]
-        exact dispatch_cons _ _ (mem_symbols s) ts bits v
+        exact dispatchTo_cons (fun _ => pc ()) (ret (some ())) (mem_symbols s) ts bits v
       have h₂ := ih (tokenWord s ++ bits) false
       simpa only [List.length_cons, List.reverse_cons, List.flatMap_append,
         List.flatMap_singleton, List.append_assoc, Nat.add_left_comm 1] using h₁.trans h₂
