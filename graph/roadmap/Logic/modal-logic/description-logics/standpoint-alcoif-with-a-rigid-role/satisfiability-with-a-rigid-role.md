@@ -6,7 +6,7 @@ A TBox $\mathcal T$ is *satisfiable with $E$ rigid* if some [standpoint structur
 
 ## Remarks
 
-The source names the problem in its Theorem 29, "Satisfiability of $\mathbb S^{\mathrm{mon}}_{\mathcal{ALCOIF}}$ TBoxes with one rigid binary predicate" (p. 374), after "The arguably mildest way of lifting monodicity is by imposing that one distinguished binary predicate, say $\mathtt E$, must be rigidly interpreted." (p. 374). It fixes no sets of names and no coding of TBoxes; the page adds them.
+The source's claims beyond the statement above. The source names the problem in its Theorem 29 as satisfiability of $\mathbb S^{\mathrm{mon}}_{\mathcal{ALCOIF}}$ TBoxes with one rigid binary predicate (p. 374), after describing the requirement that a single binary predicate $\mathtt E$, fixed in advance, be interpreted rigidly as perhaps the mildest way to lift monodicity (p. 374). It fixes no sets of names and no coding of TBoxes; the page adds them.
 
 ## Depends on
 

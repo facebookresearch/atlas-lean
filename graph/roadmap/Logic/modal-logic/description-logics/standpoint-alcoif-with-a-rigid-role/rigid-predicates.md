@@ -4,7 +4,7 @@ Let $\mathfrak M = \langle \Delta, \Pi, \sigma, \gamma\rangle$ be a [standpoint 
 
 ## Remarks
 
-The source's claims beyond the statement above. "Note that rigidity of a binary predicate $\mathtt E$ could be expressed by the FOSL formula $\forall x, y.\bigl(\mathtt E(x, y) \to \square_*\, \mathtt E(x, y)\bigr)$, which is not monodic." (p. 374).
+The source's claims beyond the statement above. The source observes that the FOSL formula $\forall x, y.\bigl(\mathtt E(x, y) \to \square_*\, \mathtt E(x, y)\bigr)$ expresses that a binary predicate $\mathtt E$ is rigid, and that this formula is not monodic (p. 374).
 
 ## Depends on
 
