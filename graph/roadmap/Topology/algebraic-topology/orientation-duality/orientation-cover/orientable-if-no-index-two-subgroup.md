@@ -15,7 +15,7 @@ Let $M$ be a connected $n$-manifold (a Hausdorff space in which every point has 
 
 - [A nonempty connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
-- [The number of sheets of a covering space with path-connected total space and base equals the index of the image of the fundamental group of the total space](../../covering-spaces-and-quotient-coverings/number-of-sheets-equals-index-of-image-subgroup.md)
+- [Number of sheets equals the index of the image subgroup](../../covering-spaces-and-quotient-coverings/number-of-sheets-equals-index-of-image-subgroup.md)
 
 ## Sources
 
