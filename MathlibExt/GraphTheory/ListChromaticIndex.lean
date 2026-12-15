@@ -35,7 +35,7 @@ Sources:
   defines the list index via the line graph for simple graphs.
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
   of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
-  p. 185, doi:10.1006/jctb.1997.1780.
+  p. 185.
 - J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
   arXiv:1508.01820v1 (2015), Section 1, p. 1.
 -/
@@ -159,7 +159,7 @@ Sources:
   defines the list index via the line graph for simple graphs.
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
   of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
-  p. 185, doi:10.1006/jctb.1997.1780.
+  p. 185.
 - J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
   arXiv:1508.01820v1 (2015), Section 1, p. 1. -/
 public theorem exists_listChromaticIndex {V E : Type*} [Finite E]
@@ -218,3 +218,25 @@ public theorem exists_listChromaticIndex {V E : Type*} [Finite E]
     exact Nat.le_zero.mp (Nat.find_min' hex h0)
 
 end MathlibExt.GraphTheory.ListChromaticIndexWanted
+
+namespace SimpleGraph.EdgeIndexedMultigraph
+
+open MathlibExt.GraphTheory.ListChromaticIndexWanted (exists_listChromaticIndex)
+
+/-- **List chromatic index of a loopless multigraph.** For a loopless multigraph $M$ with finite
+edge set $E$, its list chromatic index is the least natural number $k$ such that every assignment
+of finite lists of at least $k$ colors to the edges admits a proper coloring from those lists.
+Distinct edges sharing an endpoint, including parallel edges, must receive different colors. The
+value is zero when $E$ is empty.
+
+Sources:
+- R. Diestel, *Graph Theory*, 6th ed., chapter 5 preview,
+  [§5.4, p. 134](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=12),
+  defines the list chromatic index via the line graph for simple graphs. The natural-valued index
+  for loopless multigraphs, including its value on the empty edge set, is defined here.
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, *List Edge and List Total Colourings
+  of Multigraphs*, J. Combin. Theory Ser. B 71 (1997), §1, p. 185. -/
+noncomputable def listChromaticIndex {V E : Type*} [Finite E] (M : EdgeIndexedMultigraph V E) : ℕ :=
+  (exists_listChromaticIndex M).2.choose
+
+end SimpleGraph.EdgeIndexedMultigraph
