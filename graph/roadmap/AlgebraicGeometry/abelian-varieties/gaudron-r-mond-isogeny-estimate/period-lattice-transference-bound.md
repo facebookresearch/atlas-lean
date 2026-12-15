@@ -1,36 +1,26 @@
 # Transference bound for the period lattice of a polarized abelian variety
 
-Let $(A, \mathcal{L})$ be a polarized complex [abelian variety](../abelian-schemes/abelian-scheme.md)
-of dimension $g$, with [polarization](../polarization.md) $\mathcal{L}$, period lattice $\Omega_A
-\subset t_A$, and Riemann form $E$. Let $e(\mathcal{L})$ be the exponent of the finite group
-$\operatorname{Ker} \phi_{\mathcal{L}}$, and let $\lambda(\Omega_A) = \lambda_1(\Omega_A) \le \dots
-\le \lambda_{2g}(\Omega_A) = \Lambda(\Omega_A)$ be the first and last successive minima of
-$\Omega_A$. Then
+Let $(A, \mathcal{L})$ be a polarized complex [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$, with [polarization](../polarization.md) $\mathcal{L}$, [period lattice](autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md) $\Omega_A \subset t_A$, and Hermitian norm induced by [the Riemann form of $\mathcal{L}$](autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md). Let $e(\mathcal{L})$ be the exponent of the finite group $\operatorname{Ker} \phi_{\mathcal{L}}$, and let $\lambda(\Omega_A) = \lambda_1(\Omega_A) \le \dots \le \lambda_{2g}(\Omega_A) = \Lambda(\Omega_A)$ be the first and last [successive minima](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/successive-minima-properties.md) of $\Omega_A$. Then
 
 $$1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\,e(\mathcal{L}) \le 2g\,h^0(A, \mathcal{L}).$$
 
-## Expansion
-
-- Prove Banaszczyk's transference bound $1 \le \lambda(\Omega_A^\ast) \Lambda(\Omega_A) \le 2g$ for the polar lattice $\Omega_A^\ast$ of $\Omega_A$ ([Ba, Theorem 2.1]).
-- Establish the identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$ ([BL, p. 37]).
-
 ## Depends on
 
-- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for complex abelian varieties
-- [Polarization](../polarization.md), for $(A, \mathcal{L})$, $\phi_{\mathcal{L}}$, and $e(\mathcal{L})$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md)
+- [Polarization](../polarization.md)
+- [The exponential and the lattice of periods of a complex abelian variety](autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md)
+- [The Riemann form of an invertible sheaf on a complex abelian variety](autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md)
+- [Successive minima of a positive definite form on the integral lattice](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/successive-minima-properties.md)
 
-## Proof depends on
+## Expansion
 
-- Banaszczyk's transference theorem [Ba, Theorem 2.1], giving $1 \le \lambda(\Omega_A^\ast)
-  \Lambda(\Omega_A) \le 2g$
-- The identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$
-  ([BL, p. 37]), giving $e(\mathcal{L})\, i\Omega_A^\ast \subset \Omega_A \subset i\Omega_A^\ast$
+- Define the polarization isogeny $\phi_{\mathcal{L}}$, its finite kernel $\operatorname{Ker} \phi_{\mathcal{L}}$, and the space of global sections dimension $h^0(A, \mathcal{L})$.
+- Prove Banaszczyk's transference bound $1 \le \lambda(\Omega_A^\ast) \Lambda(\Omega_A) \le 2g$ for the polar lattice $\Omega_A^\ast = \{x \in t_A : \forall \omega \in \Omega_A,\ E(ix, \omega) \in \mathbb{Z}\}$ with respect to the Riemann form $E$ (Banaszczyk 1993, Theorem 2.1).
+- Establish the identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$ (Birkenhake–Lange 2004, p. 37).
+- Prove that the exponent $e(\mathcal{L})$ of $\operatorname{Ker} \phi_{\mathcal{L}}$ divides $h^0(A, \mathcal{L})$.
 
 ## Sources
 
-- É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014), 2057–2108,
-  <https://doi.org/10.1215/00127094-2782528>: Proposition 3.5 and Corollaire 3.6, p. 2072.
-- W. Banaszczyk, *New bounds in some transference theorems in the geometry of numbers*,
-  Math. Ann. 296 (1993), 625–635: Theorem 2.1.
-- C. Birkenhake and H. Lange, *Complex Abelian Varieties*, Springer, 2004, p. 37: the quotient
-  $i\Omega_A^\ast / \Omega_A$ is $\operatorname{Ker} \phi_{\mathcal{L}}$.
+- É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014), 2057–2108, <https://doi.org/10.1215/00127094-2782528>: Proposition 3.5 and Corollaire 3.6, p. 2072.
+- W. Banaszczyk, *New bounds in some transference theorems in the geometry of numbers*, Math. Ann. 296 (1993), 625–635: Theorem 2.1.
+- C. Birkenhake and H. Lange, *Complex Abelian Varieties*, Springer, 2004, p. 37: the quotient $i\Omega_A^\ast / \Omega_A$ is $\operatorname{Ker} \phi_{\mathcal{L}}$.

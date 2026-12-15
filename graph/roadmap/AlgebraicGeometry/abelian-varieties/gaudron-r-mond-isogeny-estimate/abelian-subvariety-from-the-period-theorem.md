@@ -54,14 +54,10 @@ $\operatorname{Hom}_k(Z(A), Z(B))$.
 - [Raynaud's estimate for the Faltings height under
   isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), items 2 and 3, for
   $h_F(Z(A)) = 8 h_F(A)$ and $h_F(Z) = 8 h_F(A) + 2^{10} b\, h_F(B)$
-- [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md),
-  for $1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\, h^0(A, \mathcal{L})$
-- [Dimension bound from generating periods and the isogeny invariant](dimension-bound-from-generating-periods-and-isogeny-invariant.md),
-  for $\dim H \le 8\, \nu(H)$ (Lemme 8.1)
-- [Eight short periods determine the Zarhin product of a simple abelian variety](eight-short-periods-determine-zarhin-product.md),
-  for $p(H) = Z(A)$ (Lemme 8.3)
-- [Norm bound for the eight product periods in the Zarhin product](norm-bound-for-eight-product-periods.md),
-  for $\lVert \varpi_i \rVert^2_{\sigma_0} \le e^{12.5} b^4 \max(1, h_F(A), h_F(B))$ (Lemme 8.4)
+- [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md)
+- [Dimension bound from generating periods and the isogeny invariant](dimension-bound-from-generating-periods-and-isogeny-invariant.md)
+- [Eight short periods determine the Zarhin product of a simple abelian variety](eight-short-periods-determine-zarhin-product.md)
+- [Norm bound for the eight product periods in the Zarhin product](norm-bound-for-eight-product-periods.md)
 - [The degree bound of the period theorem construction](../../../Analysis/inequalities/solving-x-u-v-log-x/le-of-le-mul-add-log.md)
 - [The degree bound with $c_1(b) c_2(b)$](../../../Analysis/inequalities/solving-x-u-v-log-x/le-c-mul-c-mul-of-le-mul-add-log.md)
 - [Lemme 8.5](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md)
