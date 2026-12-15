@@ -12,6 +12,10 @@ where $C_2(G;\mathbb{R})$ is the space of real $2$-chains, $\partial A$ is the b
 
 - [Group](../../../group-basics/group.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the real group chain complex of $G$: $C_n(G;\mathbb R)$ the real vector space with basis $G^n$, the boundary map $\partial \colon C_2(G;\mathbb R) \to C_1(G;\mathbb R)$, $\partial(g,h) = g + h - gh$, and $B_1(G;\mathbb R) = \partial C_2(G;\mathbb R)$ (Calegari, Section 2.4).

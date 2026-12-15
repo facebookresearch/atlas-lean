@@ -1,6 +1,6 @@
 # Dual of boundaries and quasimorphisms
 
-Let $G$ be a [group](../../../group-basics/group.md). Write $\widehat Q(G)$ for the vector space of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$. The [dual space](../../../../Topology/topological-modules/dual-space.md) of $B_1(G;\mathbb{R})$ with the [Gersten boundary norm](gersten-boundary-norm.md), the space of its [bounded linear](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md) functionals, is identified by restriction with
+Let $G$ be a [group](../../../group-basics/group.md). Write $\widehat Q(G)$ for the [vector space](../../../../Algebra/modules/module.md) of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$. The [dual space](../../../../Topology/topological-modules/dual-space.md) of $B_1(G;\mathbb{R})$ with the [Gersten boundary norm](gersten-boundary-norm.md), the space of its [bounded linear](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md) functionals, is identified by restriction with
 
 $$
 \widehat Q(G)/H^1(G;\mathbb{R}).
@@ -22,12 +22,16 @@ where $\delta\phi$ is the coboundary of $\phi$.
 - [Group](../../../group-basics/group.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
 - Define the first real cohomology $H^1(G;\mathbb R)$ of $G$ (Calegari, Section 2.4).
 - Define the coboundary $\delta\phi(g,h) = \phi(g) + \phi(h) - \phi(gh)$ of a function $\phi \colon G \to \mathbb R$ (Calegari, Section 2.4).
-- Define a vector space over $\mathbb R$: a set with an addition making it an abelian group and a scalar multiplication by real numbers satisfying the distributive, associative and unit laws (used without definition in Calegari, Section 2.4).
 
 ## Sources
 
