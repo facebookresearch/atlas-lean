@@ -36,7 +36,7 @@ None: a definition has no proof.
 
 ## Background
 
-- [Statistical tilt symmetry of the elastic free energy](../elastic-interfaces-and-imry-ma/statistical-tilt-symmetry-elastic-free-energy.md): why the elastic constant and the mass of the confining potential do not renormalize, so that the flow acts on the disorder alone
+- [Statistical tilt symmetry of the elastic free energy](../elastic-interfaces-and-imry-ma/statistical-tilt-symmetry-elastic-free-energy.md): why the elastic constant does not renormalize; Wiese 2022, §2.3, draws the same conclusion for the mass of the confining potential, so that the flow acts on the disorder alone
 
 ## Remarks
 

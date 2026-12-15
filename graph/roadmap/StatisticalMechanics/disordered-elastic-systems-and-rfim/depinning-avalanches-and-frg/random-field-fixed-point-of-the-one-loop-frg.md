@@ -1,6 +1,6 @@
 # Random-field fixed point of the one-loop functional RG
 
-Integrating the one-loop fixed-point equation over $u > 0$ leaves two cases: a force correlator with vanishing integral, as for random-bond disorder, or the random-field roughness exponent $\zeta = \varepsilon/3$, for which the fixed point is explicit and has a cusp at $u = 0$.
+Integrating the one-loop fixed-point equation over $u > 0$ leaves two cases: a force correlator with vanishing integral, as for random-bond disorder, or the random-field roughness exponent $\zeta = \varepsilon/3$, for which the fixed point is explicit.
 
 Write the fixed-point equation of the [one-loop flow of the force correlator with rescaling](one-loop-functional-rg-flow-equation.md), at $\varepsilon = 4 - d$ and roughness exponent $\zeta$, as
 
