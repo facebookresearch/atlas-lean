@@ -1,6 +1,6 @@
 # Toric steady states and explicit parametrization for n-site phosphorylation
 
-Fix the [n-site phosphorylation network](n-site-phosphorylation-network.md), with positive integer $n$ and strictly positive reaction-rate vector $\kappa\in\mathbb{R}_{>0}^{6n}$. Use its species order, the [matrix](n-site-phosphorylation-sigma-matrix.md) $\Sigma_n$, the [determinant data](n-site-phosphorylation-determinants.md) $D$ and $D_{\ell(j)}$, the [complex blocks](n-site-phosphorylation-complex-partition.md) $I_1,\dots,I_{n+2}$, and the [determinant and canonical vectors](n-site-phosphorylation-determinant-vectors.md) $b^1,\dots,b^n,e_{n+1},e_{2n+2}$. A steady state means a zero of the network's mass-action vector field.
+Fix the [n-site phosphorylation network](n-site-phosphorylation-network.md), with positive integer $n$ and strictly positive reaction-rate vector $\kappa\in\mathbb{R}_{>0}^{6n}$. Use its species order, the [matrix](n-site-phosphorylation-sigma-matrix.md) $\Sigma_n$, the [determinant data](n-site-phosphorylation-determinants.md) $D$ and $D_{\ell(j)}$, the [complex blocks](n-site-phosphorylation-complex-partition.md) $I_1,\dots,I_{n+2}$, and the [determinant and canonical vectors](n-site-phosphorylation-determinant-vectors.md) $b^1,\dots,b^n,e_{n+1},e_{2n+2}$. A steady state means a zero of the network's [mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md).
 
 **Theorem.** The system has toric steady states. Its steady-state locus has dimension $3$ and has the following parametrization, in the stated species order:
 
@@ -62,14 +62,12 @@ $$
 
 - [Existence of positive toric steady states](../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md)
 - [Monomial parametrization of the positive steady states](../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md)
-- Section 4.3: the sign and nonvanishing of $D$, $D_j$, $D_{n+j+1}$ and $D_{2n+j+2}$ for $1\leq j\leq n$.
-- Section 4.3: the vanishing minors used to establish the asserted kernel basis.
 
 ## Expansion
 
-1. Prove the Section 4.3 sign and nonvanishing results for $D$ and $D_{\ell(j)}$.
-2. Prove the Section 4.3 vanishing-minor results and their use in the kernel-basis assertion.
-3. Complete the proof dependencies for Theorem 4.3 using those source steps.
+1. Define that a mass-action system has toric steady states: its steady-state ideal is a binomial ideal admitting real zeros.
+2. Prove that $D$, $D_j$, $D_{n+j+1}$ and $D_{2n+j+2}$ are nonzero and have the same sign for $1\leq j\leq n$ (Section 4.3).
+3. Prove that $\lbrace b^1,\dots,b^n\rbrace\cup\lbrace e_{n+1},e_{2n+2}\rbrace$ is a basis of $\ker\Sigma_n$ (Section 4.3).
 
 ## Sources
 
