@@ -43,11 +43,11 @@ open MetaMathlibExt.BitstringEncoding Cslib.Complexity.FramedCNF
 /-- **Clamped unary of a framed number.** Let $x$ be a bit string. If $x$ is a delimited frame with
 payload $p$ followed by a rest $r$, let $n$ be the natural number whose binary digits, least
 significant first, are the bits of $p$, writing $1$ for true and $0$ for false, followed by a final
-$1$ when $p$ is nonempty and ends in false, with $n = 0$ for the empty payload (Mathlib's
-`Computability.decodeNat`). The output is $\min(n, |r|)$ copies of false followed by a single true,
-where $|r|$ is the length of $r$. Otherwise the output is the single bit true.
+$1$ when $p$ is nonempty and ends in false, with $n = 0$ for the empty payload. The output is
+$\min(n, |r|)$ copies of false followed by a single true, where $|r|$ is the length of $r$.
+Otherwise the output is the single bit true.
 
-Source: introduced here; it was the private `Clip` machine of the CUT COVER membership proof
+Source: introduced here; it was a private machine of the CUT COVER membership proof
 (`CutCoverCutCoverMemNP.lean`). -/
 def clampedUnary (x : List Bool) : List Bool :=
   match undelimit x with
@@ -297,16 +297,15 @@ open Turing Function MetaMathlibExt.TM2Program
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.FramedCNF
 open ClampedUnary
 
-/-- **The clamped unary is computable in polynomial time.** The function `clampedUnary`, which
-sends a bit string made of a delimited frame with payload $p$ and a rest $r$ to $\min(n, |r|)$
-copies of false followed by true, and any other bit string to the single bit true, is computable
-in polynomial time for the canonical bit-string encodings. Here $n$ is the number that
-`Computability.decodeNat` reads from $p$: its binary digits, least significant first, are the bits
-of $p$, writing $1$ for true and $0$ for false, followed by a final $1$ when $p$ is nonempty and
-ends in false, and the empty payload gives $n = 0$.
+/-- **The clamped unary is computable in polynomial time.** The clamped unary, which sends a bit
+string made of a delimited frame with payload $p$ and a rest $r$ to $\min(n, |r|)$ copies of false
+followed by true, and any other bit string to the single bit true, is computable in polynomial time
+for the canonical bit-string encodings. Here $n$ is the natural number whose binary digits, least
+significant first, are the bits of $p$, writing $1$ for true and $0$ for false, followed by a final
+$1$ when $p$ is nonempty and ends in false, with $n = 0$ for the empty payload.
 
-Source: derived here; the machine and its proof were the private `Clip` machine of the CUT COVER
-membership proof (`CutCoverCutCoverMemNP.lean`). -/
+Source: derived here; the machine and its proof were private to the CUT COVER membership proof
+(`CutCoverCutCoverMemNP.lean`). -/
 theorem isPolyTime_clampedUnary : MetaMathlibExt.ComplexityTheory.IsPolyTime clampedUnary := by
   let c : Cslib.Complexity.Host.Comp := {
     K := Fin 5, Γ := fun _ => Bool, L := Fin 9, prog := prog,

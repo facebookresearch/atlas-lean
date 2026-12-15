@@ -2131,6 +2131,8 @@ private theorem bitDecode_prod {α β : Type} [BitstringEncoding α] [BitstringE
   · simp only [Option.bind_some]
     rcases bitDecode (α := α) block with _ | a <;> rcases bitDecode (α := β) rest with _ | b <;> rfl
 
+-- The list decoder, stated as `Karp/ManipulationInstanceCheck.lean` states its private
+-- `bitDecode_list_eq`.
 private theorem bitDecode_list {α : Type} [BitstringEncoding α] (l : List Bool) :
     bitDecode (α := List α) l = (undelimitBlocks l).bind (·.mapM bitDecode) := rfl
 
@@ -2357,12 +2359,6 @@ private theorem decodeNat_eq_zero_iff (l : List Bool) : Computability.decodeNat 
     omega
   · rintro rfl; rfl
 
-private theorem flatten_replicate_singleton (n : ℕ) (a : Bool) :
-    (List.replicate n [a]).flatten = List.replicate n a := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [List.replicate_succ, ih]
-
 /-- The frames of a list of raw records. -/
 private def pairFrames (bs : List (List Bool × List Bool)) : List Bool :=
   (bs.map fun pr => delimit (delimit pr.1 ++ pr.2)).flatten
@@ -2387,7 +2383,7 @@ private theorem uP_frames (bs : List (List Bool × List Bool)) :
     marks [true] (pairFrames bs) = List.replicate bs.length true := by
   have : pairFrames bs = ((bs.map fun pr => delimit pr.1 ++ pr.2).map delimit).flatten := by
     simp [pairFrames, Function.comp_def]
-  rw [this, marks_frames, List.length_map, flatten_replicate_singleton]
+  rw [this, marks_frames, List.length_map, List.flatten_replicate_singleton]
 
 private theorem recT_frames (a b : List Bool) (bs : List (List Bool × List Bool)) :
     recT a b (pairFrames bs) = pairFrames (bs.map fun pr => (a ++ pr.1, b ++ pr.2)) := by
@@ -2413,20 +2409,10 @@ private theorem flatMap_const_false (l : List Bool) :
   | nil => rfl
   | cons b l ih => simp [ih, List.replicate_succ]
 
-private theorem flatMap_replicate_false (k : ℕ) (g : Bool → List Bool) :
-    (List.replicate k false).flatMap g = (List.replicate k (g false)).flatten := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [List.replicate_succ, ih]
-
 private theorem flatten_replicate_fff (k : ℕ) :
     (List.replicate k [false, false, false]).flatten = List.replicate (3 * k) false := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [List.replicate_succ, List.flatten_cons, ih, show 3 * (k + 1) = 3 + 3 * k by ring,
-      List.replicate_add]
-    rfl
+  rw [Nat.mul_comm]
+  exact List.flatten_replicate_replicate (n := k) (m := 3) (a := false)
 
 private theorem verify_eq (pc ps pcs : List Bool) (bs : List (List Bool × List Bool))
     (I : List (List Bool)) :
@@ -2463,7 +2449,7 @@ private theorem verify_eq (pc ps pcs : List Bool) (bs : List (List Bool × List 
     omega
   have hkgX : kgX x = encodeKG 0 n (List.replicate P.length true) := by
     rw [kgX, heK, mapT_eq, huP]
-    simp [encodeKG, flatMap_replicate_false]
+    simp [encodeKG, List.flatMap_replicate]
   have hkgW : kgW x = List.replicate (n + 1) false := by
     rw [kgW, heK, mapT_eq, List.append_nil, flatMap_const_false]
     simp
@@ -2518,7 +2504,7 @@ private theorem verify_eq (pc ps pcs : List Bool) (bs : List (List Bool × List 
     rw [eA, hfP, hfS, recT_frames, recT_frames, ← pairFrames_single, pairFrames_append,
       pairFrames_append]
   have hkA : kA x = List.replicate (3 * min c r + 3) false ++ [true] := by
-    rw [kA, mapT_eq, heN, List.flatMap_append, flatMap_replicate_false]
+    rw [kA, mapT_eq, heN, List.flatMap_append, List.flatMap_replicate]
     simp only [Bool.false_eq_true, ↓reduceIte, flatten_replicate_fff, List.flatMap_cons,
       List.flatMap_nil, List.append_nil]
     rw [show 3 * min c r + 3 = 3 * min c r + 3 by rfl, List.replicate_add]
