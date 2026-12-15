@@ -13,7 +13,7 @@ with $a$ an affine variable, and specialize at $y=m$ only after saturation. Incl
 
 ## Proof depends on
 
-- [Critical pieces are saturated before direction specialization](critical-pieces-are-saturated-before-direction-specialization.md)
+- [The zero set of an ideal saturation is the smallest algebraic set containing the difference](zero-set-of-an-ideal-saturation.md)
 - [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
 - [Ratio](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/ratio.md)
 - [Affine Open Cover](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/affine-open-cover.md)
