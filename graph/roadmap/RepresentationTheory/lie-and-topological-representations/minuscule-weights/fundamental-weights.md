@@ -1,6 +1,6 @@
 # Fundamental weights
 
-Let $\Phi$ be a finite reduced crystallographic root system in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$, and choose ordered simple roots $(\alpha_1,\ldots,\alpha_\ell)$. The **fundamental weights** $(\omega_1,\ldots,\omega_\ell)$ are the basis of $V$ dual to the basis of simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$:
+Let $\Phi$ be a [finite reduced](root-system.md) crystallographic root system in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$, and choose ordered [simple roots](simple-roots.md) $(\alpha_1,\ldots,\alpha_\ell)$. The **fundamental weights** $(\omega_1,\ldots,\omega_\ell)$ are the basis of $V$ dual to the basis of simple [coroots](dual-root-system.md) $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$:
 
 $$
 (\omega_i,\alpha_j^\vee)=\delta_{ij}
@@ -8,14 +8,6 @@ $$
 $$
 
 where $\delta_{ij}=1$ if $i=j$ and $\delta_{ij}=0$ otherwise.
-
-## Remarks
-
-The source's claims beyond the statement above. The source writes $\lambda_i$ for $\omega_i$.
-
-> Thus $\{\lambda_1,\ldots,\lambda_\ell\}$ determines an ordered $\mathbb Z$-basis for $P(\Phi)$
-
-(§3.2, p. 9.)
 
 ## Depends on
 

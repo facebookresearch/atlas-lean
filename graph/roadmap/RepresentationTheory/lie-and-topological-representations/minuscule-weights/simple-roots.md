@@ -1,6 +1,6 @@
 # Simple roots and positive roots
 
-Let $\Phi$ be a finite reduced crystallographic root system in a real vector space $V$ of dimension $\ell$. An ordered choice of **simple roots** is a real basis $(\alpha_1,\ldots,\alpha_\ell)$ of $V$ consisting of roots such that
+Let $\Phi$ be a [finite reduced](root-system.md) crystallographic root system in a real vector space $V$ of dimension $\ell$. An ordered choice of **simple roots** is a real basis $(\alpha_1,\ldots,\alpha_\ell)$ of $V$ consisting of roots such that
 
 $$
 \Phi=\Phi^+\sqcup(-\Phi^+),\qquad

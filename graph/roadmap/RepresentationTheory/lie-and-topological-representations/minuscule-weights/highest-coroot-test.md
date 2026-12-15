@@ -15,13 +15,11 @@ Choose simple roots in a finite, reduced, irreducible crystallographic root syst
 
 ## Expansion
 
-To attach: that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is again irreducible and crystallographic and has the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ as a choice of simple roots, from a source that states it.
+- Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is irreducible and crystallographic and has the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ as a choice of simple roots (§3.3(b), p. 10).
+- Prove that $\omega_i$ is minuscule if and only if $c_i=1$ (Proposition 3.10(a), §3.5, p. 12).
 
-## Proof depends on
-
-The cited source states Proposition 3.10(a) without proof, compiling it from Bourbaki, Exercises VI.1.24(a,c), VI.2.2 and VI.2.5(a,d), Humphreys, Exercise III.13.13, and Stembridge, §1.2 (§3.5, p. 12).
 
 ## Sources
 
 - G. Benkart, C. Klivans and V. Reiner, [*Chip Firing on Dynkin Diagrams and McKay Quivers*](https://arxiv.org/pdf/1601.06849v2), §3.5, Proposition 3.10(a), (3.11), p. 12.
-- G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5) (published version).
+- G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5).

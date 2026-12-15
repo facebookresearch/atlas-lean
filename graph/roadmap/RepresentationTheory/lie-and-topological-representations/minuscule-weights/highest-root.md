@@ -1,6 +1,6 @@
 # The highest root
 
-Let $\Phi$ be a nonempty finite reduced irreducible crystallographic root system, choose simple roots $(\alpha_1,\ldots,\alpha_\ell)$, and let $\Phi^+$ be the corresponding set of positive roots. For $\alpha,\beta\in\Phi^+$, the **root order** is given by
+Let $\Phi$ be a nonempty [finite reduced](root-system.md) irreducible crystallographic root system, choose [simple roots](simple-roots.md) $(\alpha_1,\ldots,\alpha_\ell)$, and let $\Phi^+$ be the corresponding set of [positive roots](simple-roots.md). For $\alpha,\beta\in\Phi^+$, the **root order** is given by
 
 $$
 \alpha\leq\beta
@@ -9,7 +9,7 @@ $$
 \text{ with }c_i\in\mathbb R_{\geq0}\text{ for every }i.
 $$
 
-The **highest root** $\widetilde\alpha(\Phi)$ is the maximum of $\Phi^+$ in this order, an element $\gamma\in\Phi^+$ with $\beta\leq\gamma$ for every $\beta\in\Phi^+$. Such an element exists and is unique; see the page linked below.
+The **highest root** $\widetilde\alpha(\Phi)$ is the maximum of $\Phi^+$ in this order, an element $\gamma\in\Phi^+$ with $\beta\leq\gamma$ for every $\beta\in\Phi^+$.
 
 ## Depends on
 

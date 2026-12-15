@@ -1,23 +1,15 @@
 # The dual of a root system is a root system
 
-Let $\Phi$ be a finite reduced root system in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$, and write $s_\alpha$ for the reflection of $V$ in the hyperplane orthogonal to $\alpha$. The set $\Phi^\vee=\{\alpha^\vee:\alpha\in\Phi\}$ of coroots is again a finite reduced root system in $V$, with $s_{\alpha^\vee}=s_\alpha$ for every $\alpha\in\Phi$.
-
-## Remarks
-
-The source's claims beyond the statement above.
-
-> the highest short root $\alpha^*:=\alpha^*(\Phi)$ in $\Phi^+$, characterized by the property that its corresponding coroot $(\alpha^*)^\vee=\widetilde\alpha(\Phi^\vee)$ is the highest root in the dual root system $\Phi^\vee$, with respect to $\{\alpha_i^\vee\}_{i=1}^\ell$.
-
-(§3.3(b), p. 10.)
+Let $\Phi$ be a [finite reduced root system](root-system.md) in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$, and write $s_\alpha$ for the reflection of $V$ in the hyperplane orthogonal to $\alpha$. The set $\Phi^\vee=\{\alpha^\vee:\alpha\in\Phi\}$ of [coroots](dual-root-system.md) is again a finite reduced root system in $V$, with $s_{\alpha^\vee}=s_\alpha$ for every $\alpha\in\Phi$.
 
 ## Depends on
 
 - [Finite reduced root systems](root-system.md)
 - [Dual root systems](dual-root-system.md)
 
-## Proof depends on
+## Expansion
 
-The cited source states this without proof.
+Prove that $\Phi^\vee$ is a finite reduced root system in $V$ with $s_{\alpha^\vee}=s_\alpha$ for every $\alpha\in\Phi$ (§3.1, p. 9).
 
 ## Sources
 

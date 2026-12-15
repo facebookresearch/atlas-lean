@@ -1,6 +1,6 @@
 # Dual root systems
 
-Let $\Phi$ be a finite reduced root system in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$. Its **dual root system** is
+Let $\Phi$ be a [finite reduced root system](root-system.md) in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$. Its **dual root system** is
 
 $$
 \Phi^\vee=\{\alpha^\vee:\alpha\in\Phi\},\qquad

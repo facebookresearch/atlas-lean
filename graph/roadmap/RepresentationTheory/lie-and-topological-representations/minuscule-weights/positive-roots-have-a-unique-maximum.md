@@ -1,15 +1,15 @@
 # The positive roots have a unique maximum in the root order
 
-Let $\Phi$ be a nonempty finite reduced irreducible crystallographic root system, choose simple roots $(\alpha_1,\ldots,\alpha_\ell)$, and let $\Phi^+$ be the corresponding set of positive roots, ordered by the root order: $\alpha\leq\beta$ when $\beta-\alpha=\sum_{i=1}^{\ell}c_i\alpha_i$ with $c_i\geq0$ for every $i$. Then $\Phi^+$ has a unique maximum element: there is a positive root $\gamma$ with $\beta\leq\gamma$ for every $\beta\in\Phi^+$.
+Let $\Phi$ be a nonempty [finite reduced](root-system.md) irreducible crystallographic root system, choose [simple roots](simple-roots.md) $(\alpha_1,\ldots,\alpha_\ell)$, and let $\Phi^+$ be the corresponding set of [positive roots](simple-roots.md), ordered by the root order: $\alpha\leq\beta$ when $\beta-\alpha=\sum_{i=1}^{\ell}c_i\alpha_i$ with $c_i\geq0$ for every $i$. Then $\Phi^+$ has a unique maximum element: there is a positive root $\gamma$ with $\beta\leq\gamma$ for every $\beta\in\Phi^+$.
 
 ## Depends on
 
 - [Finite reduced root systems](root-system.md)
 - [Simple roots and positive roots](simple-roots.md)
 
-## Proof depends on
+## Expansion
 
-The cited source states this without proof.
+Prove that $\Phi^+$ has a unique maximum element in the root order (§3.3(b), p. 10).
 
 ## Sources
 

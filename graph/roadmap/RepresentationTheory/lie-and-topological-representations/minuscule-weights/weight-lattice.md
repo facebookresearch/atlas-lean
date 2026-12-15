@@ -1,13 +1,13 @@
 # The weight lattice
 
-Let $\Phi$ be a finite reduced root system in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$. The **weight lattice** of $\Phi$ is
+Let $\Phi$ be a [finite reduced root system](root-system.md) in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$. The **weight lattice** of $\Phi$ is
 
 $$
 P(\Phi)=\{v\in V:(v,\alpha^\vee)\in\mathbb Z
 \text{ for every }\alpha\in\Phi\},
 $$
 
-where $\alpha^\vee=2\alpha/(\alpha,\alpha)$ is the coroot of $\alpha$. An element of $P(\Phi)$ is a **weight**.
+where $\alpha^\vee=2\alpha/(\alpha,\alpha)$ is the [coroot](dual-root-system.md) of $\alpha$. An element of $P(\Phi)$ is a **weight**.
 
 ## Depends on
 
