@@ -17,5 +17,4 @@ Detecting segmental duplications (long, low-copy paralogous repeats) from k-mer 
 - [Shared k-mers are unmutated ancestral copies](shared-kmers-unmutated.md)
 - [Shared k-mers of paralogs are matched colinearly](is-colinear-match-pairs-kmers.md)
 - [The maximum colinear k-mer matching of paralogs counts their shared k-mers](ordered-kmer-match-eq-card-inter.md)
-- [Ordered Jaccard index equals the k-mer Jaccard index for paralogs](ordered-kmer-jaccard-eq-jaccard-index.md)
 - [A linear scan computes the colinear k-mer matching of paralogs](scan-kmers-eq-ordered-kmer-match.md)
