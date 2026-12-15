@@ -15,7 +15,6 @@ In particular, the test is stated without assuming that multiplication by $a$ is
 - [Affine dilatation ring](ring.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
-- [Degree-one generators of the Rees algebra](rees-degree-one-generators.md)
 
 ## Proof depends on
 
