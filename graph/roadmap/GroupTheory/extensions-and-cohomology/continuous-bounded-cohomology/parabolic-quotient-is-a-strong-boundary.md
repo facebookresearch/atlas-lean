@@ -21,8 +21,9 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 ## Expansion
 
-- Prove that $P$ is amenable and that the actions of $G$ and of every lattice $\Gamma < G$ on $G/P$ are Zimmer-amenable (Bader–Furman, Section 2, proof of Theorem 2.5).
-- Prove that $G/P \times G/P$ is isomorphic, as a measurable $G$-space, to $G/A'$, where $A$ is a maximal split torus in $P$ and $A' = Z_G(A)$ is its [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) in $G$ (Bader–Furman, Section 2, proof of Theorem 2.5).
+- Prove that $P$ is amenable (Bader–Furman, Section 2, proof of Theorem 2.5).
+- Prove that the actions of $G$ and of every lattice $\Gamma < G$ on $G/P$ are Zimmer-amenable (Bader–Furman, Section 2, proof of Theorem 2.5).
+- Prove that $G/P \times G/P$ is isomorphic, as a measurable $G$-space, to $G/A'$, where $A$ is a [maximal split torus](minimal-parabolic-centralizer-quotient-is-isometrically-ergodic.md) in $P$ and $A' = Z_G(A)$ is its [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) in $G$ (Bader–Furman, Section 2, proof of Theorem 2.5).
 
 ## Sources
 

@@ -25,4 +25,4 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 
 ## Sources
 
-- Uri Bader and Alex Furman, *Boundaries, rigidity of representations, and Lyapunov exponents*, Proceedings of the International Congress of Mathematicians, Seoul 2014, Vol. III, 71–96, Section 2, Proposition 2.2(iv), Theorem 2.5 and its proof, and Lemma 2.6 and its proof, for the parabolic-boundary entries; open version [arXiv:1404.5107v1](https://arxiv.org/abs/1404.5107v1).
+- Uri Bader and Alex Furman, *Boundaries, rigidity of representations, and Lyapunov exponents*, Proceedings of the International Congress of Mathematicians, Seoul 2014, Vol. III, 71–96, Section 2, Proposition 2.2(iv), Theorem 2.5 and its proof, and Lemma 2.6 and its proof, open version [arXiv:1404.5107v1](https://arxiv.org/abs/1404.5107v1).

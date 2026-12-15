@@ -1,6 +1,6 @@
 # Relative isometric ergodicity of the parabolic centralizer projection
 
-Let $G$ be a connected semisimple [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), let $P$ be a minimal parabolic [subgroup](../../group-basics/subgroup.md) of $G$, and let $A$ be a maximal split torus in $P$. Write $A'=Z_G(A)$ for the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $A$ in $G$. Equip $G/A'$ and $G/P$ with their Lebesgue measure classes and left translation actions. The $G$-equivariant map
+Let $G$ be a connected semisimple [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), let $P$ be a minimal parabolic [subgroup](../../group-basics/subgroup.md) of $G$, and let $A$ be a [maximal split torus](minimal-parabolic-centralizer-quotient-is-isometrically-ergodic.md) in $P$. Write $A'=Z_G(A)$ for the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $A$ in $G$. Equip $G/A'$ and $G/P$ with their Lebesgue measure classes and left translation actions. The $G$-equivariant map
 
 $$
 \pi:G/A'\longrightarrow G/P,\qquad \pi(gA')=gP\quad(g\in G)
@@ -21,8 +21,6 @@ is [relatively isometrically ergodic](double-ergodicity-and-strong-boundaries.md
 
 ## Expansion
 
-- Define a minimal parabolic subgroup and a maximal split torus of a connected semisimple Lie group.
-- Prove that $A' \subseteq P$.
 - Prove that $\pi$ is relatively isometrically ergodic when, for almost every $gP \in G/P$, the stabilizer $\mathrm{Stab}_G(gP)$ acts isometrically ergodically on the fiber $\pi^{-1}(\{gP\})$ (Bader–Furman, Section 2, proof of Theorem 2.5).
 - Prove that the action of $\mathrm{Stab}_G(gP)$ on $\pi^{-1}(\{gP\})$ is isomorphic to the action of $P$ on $P/A'$ (Bader–Furman, Section 2, proof of Theorem 2.5).
 
