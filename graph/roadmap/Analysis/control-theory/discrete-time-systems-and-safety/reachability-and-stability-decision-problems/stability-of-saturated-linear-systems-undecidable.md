@@ -26,6 +26,7 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 - Define a $\sigma_0^*$-function as a composition of finitely many maps $x\mapsto\sigma(Ax)$, with $\sigma$ the componentwise saturation function and $A$ a rational matrix (Section 6, p. 455).
 - Prove that it is undecidable whether a given $\sigma_0^*$-function $\mathbb R^4\to\mathbb R^4$ is [globally asymptotically stable](global-asymptotic-stability-of-discrete-time-maps.md) (Lemma 6.4(ii), p. 457).
+- Prove that for every $\sigma_0^*$-function $f=f_k\circ\cdots\circ f_1:\mathbb R^4\to\mathbb R^4$ with $f_j(x)=\sigma(A_jx)$, $A_j\in\mathbb Q^{d_j\times d_{j-1}}$ and $d_0=d_k=4$, the saturated linear system $x\mapsto\sigma(Ax)$ on $\mathbb R^{d_0+\cdots+d_k}$, with $A$ the block matrix carrying $A_k$ in its top-right block and $A_1,\ldots,A_{k-1}$ below the diagonal, is globally asymptotically stable if and only if $f$ is (proof of Theorem 2.1, p. 458).
 
 ## Sources
 
