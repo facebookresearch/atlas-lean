@@ -2,12 +2,20 @@
 
 Let $k\ge 1$ and $r=r_1,\dots,r_k$ be a sequence of integers, and let $\mathrm{Ins}(r)$ be the standard tableau determined by the iterated insertions of the $r_i$. A subsequence $v$ of $r$ is determined by a subset $U$ of $\{1,\dots,k\}$: if $U=\{i_1,\dots,i_t\}$ with $i_1<\cdots<i_t$ then $v=v(U,r)=r_{i_1},\dots,r_{i_t}$. The length of $v$ is the cardinality of $U$.
 
-The length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$. An increasing subsequence of length $t$ is written $r_{i_1}<\cdots<r_{i_t}$ with $i_1<\cdots<i_t$. The empty set $U=\emptyset$ gives the empty subsequence of length $0$.
+The length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
-- Define the insertion tableau $\mathrm{Ins}(r)$ as the standard tableau determined by the iterated insertions of the $r_i$ (Bruns and Conca, §4).
-- Prove that the length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$ (Bruns and Conca, §4, Theorem 4.8).
+- Define the insertion tableau $\mathrm{Ins}(r)$ as the standard tableau determined by the iterated insertions of the $r_i$ (Bruns and Conca, 2003, §4).
+- Prove that the length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$ (stated without proof in Bruns and Conca, 2003, §4, Theorem 4.8, citing Schensted 1961).
 
 ## Sources
 

@@ -26,7 +26,8 @@ In the proof of Theorem 5.3, Schensted’s increasing-subsequence result (Theore
 
 ## Expansion
 
-- Prove that if $I$ is an ideal of $K[X]$ with a $K$-basis $B$ of standard bitableaux, $S$ is a subset of $I$, and for all $\Sigma\in B$ there exists $s\in S$ such that $\operatorname{in}(s)\mid\mathrm{KRS}(\Sigma)$, then $S$ is a Gröbner basis of $I$ and $\operatorname{in}(I)=\mathrm{KRS}(I)$ (Bruns and Conca, §5, Lemma 5.2(a)).
+- Prove that if $I$ is an ideal of $K[X]$ with a $K$-basis $B$ of standard bitableaux, $S$ is a subset of $I$, and for all $\Sigma\in B$ there exists $s\in S$ such that $\operatorname{in}(s)\mid\mathrm{KRS}(\Sigma)$, then $S$ is a Gröbner basis of $I$ and $\operatorname{in}(I)=\mathrm{KRS}(I)$ (Bruns and Conca, 2003, §5, Lemma 5.2(a)).
+- Prove that for every standard bitableau $\Sigma$ whose first row has length at least $t$, the monomial $\mathrm{KRS}(\Sigma)$ is divisible by $X_{\ell_{i_1}r_{i_1}}\cdots X_{\ell_{i_t}r_{i_t}}$ for some $i_1<\cdots<i_t$ with $\ell_{i_1}<\cdots<\ell_{i_t}$ and $r_{i_1}<\cdots<r_{i_t}$, the main diagonal and hence the initial monomial of a $t$-minor (Bruns and Conca, 2003, §5, proof of Theorem 5.3).
 
 ## Related results
 
