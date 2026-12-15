@@ -8,7 +8,7 @@ Then $\Diamond a(x) \wedge \varphi_0$ has no $\sigma$-uniform interpolant in $\m
 
 ## Remarks
 
-The source states, in its notation, which omits the variable $x$: "Example 7.8. Let $\varphi_0$ … and let $\sigma = \{a, p_1, p_2\}$. We show that there is no $\sigma$-uniform interpolant of $\Diamond a \wedge \varphi_0$ in $\mathsf{Q^1K}$." (Section 7, p. 6:41), with the display "$\varphi_0 = \forall\bigl(\Diamond a \to \Diamond(p_1 \wedge b)\bigr) \wedge \Box\forall\bigl(p_1 \wedge b \to \exists(p_2 \wedge b)\bigr) \wedge \forall\bigl(\Diamond(p_2 \wedge b) \to \Diamond(p_1 \wedge b)\bigr)$" in place of the ellipsis, and introduces it as "a modification of Example 5.4 for the case of $\mathsf{Q^1K}$" (p. 6:41). The page adds the assumption that $a$, $p_1$, $p_2$ and $b$ are pairwise distinct.
+The source's claims beyond the statement above. The source states this result as Example 7.8 (Section 7, p. 6:41), in a notation that omits the variable $x$, and presents it as an adaptation of Example 5.4 to $\mathsf{Q^1K}$ (p. 6:41). The page adds the assumption that $a$, $p_1$, $p_2$ and $b$ are pairwise distinct.
 
 ## Depends on
 
