@@ -607,7 +607,7 @@ private lemma measure_siteSeq_prefix (hX : IsBernoulliSiteModel X q P) (hq : q �
     rw [hvx i (Finset.mem_range.1 hi), siteLaw_singleton hq x hx i]
 
 -- Two finite measures on `ℕ → ℕ` that agree on every prefix cylinder are equal.
-private lemma measure_eq_of_prefix {ν ν' : Measure (ℕ → ℕ)} [IsFiniteMeasure ν]
+private lemma measure_eq_of_prefix {ν ν' : Measure (ℕ → ℕ)}
     [IsFiniteMeasure ν']
     (h : ∀ k (v : ℕ → ℕ), ν {y | ∀ i < k, y i = v i} = ν' {y | ∀ i < k, y i = v i}) :
     ν = ν' := by
