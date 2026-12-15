@@ -52,9 +52,9 @@ sublevel sets of finite measure.
 
 ## References
 
-* V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
-  evolutionary and algorithmic game theory*, arXiv:1910.01334 (2019), Section 5 (Theorem 5 and
-  Lemmas 1 and 2) and Appendix B.
+* [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
+  evolutionary and algorithmic game theory* (§5, Theorem 5, Lemmas 1 and 2; Appendices B
+  and C)][boone2019darwin]
 -/
 
 @[expose] public section
@@ -259,8 +259,8 @@ variable {V : Type*} [Fintype V] {m : V → ℕ}
 block matrix is antisymmetric: `A^{i,j}_{a,b} = -A^{j,i}_{b,a}` for all players `i, j` and actions
 `a, b`. In particular every self-loop game `A^{i,i}` is antisymmetric.
 
-Source: introduced here, for the zero-sum polymatrix games with self-loops of Boone and
-Piliouras, arXiv:1910.01334, Section 5. -/
+Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
+cycles in evolutionary and algorithmic game theory* (§3.1)][boone2019darwin]. -/
 def IsZeroSum (G : PolymatrixGame V m) : Prop :=
   ∀ i j a b, G.payoffs i j a b = -G.payoffs j i b a
 
@@ -269,8 +269,8 @@ def IsZeroSum (G : PolymatrixGame V m) : Prop :=
 times `t ≥ 0`, where `u_{i,a}(x) = ∑_j (A^{i,j} x_j)_a` is the payoff of action `a` of player
 `i`.
 
-Source: introduced here, for the replicator dynamics of polymatrix games of Boone and Piliouras,
-arXiv:1910.01334, Section 2. -/
+Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
+cycles in evolutionary and algorithmic game theory* (§3.2, (3))][boone2019darwin]. -/
 structure IsPolymatrixSolution (G : PolymatrixGame V m) (x : ℝ → ∀ i, Fin (m i + 1) → ℝ) :
     Prop where
   /-- Each frequency grows at the rate of its excess payoff. -/
@@ -281,8 +281,8 @@ structure IsPolymatrixSolution (G : PolymatrixGame V m) (x : ℝ → ∀ i, Fin 
 player, and no player earns more by switching to another mixed strategy `q` while the others keep
 playing `p`: `∑_a q_a u_{i,a}(p) ≤ ∑_a p_{i,a} u_{i,a}(p)`.
 
-Source: introduced here, for the Nash equilibria of polymatrix games of Boone and Piliouras,
-arXiv:1910.01334, Section 2. -/
+Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
+cycles in evolutionary and algorithmic game theory* (§3.1)][boone2019darwin]. -/
 def IsPolymatrixNash (G : PolymatrixGame V m) (p : ∀ i, Fin (m i + 1) → ℝ) : Prop :=
   (∀ i a, 0 ≤ p i a) ∧ (∀ i, ∑ a, p i a = 1) ∧
     ∀ i (q : Fin (m i + 1) → ℝ), (∀ a, 0 ≤ q a) → ∑ a, q a = 1 →
@@ -293,8 +293,9 @@ profiles, Lebesgue-almost every point `y` of cumulative-payoff space whose profi
 in `U` has the following property: every solution of the replicator equation of `G` from `f⁻¹(y)`
 returns to `U` at infinitely many integer times.
 
-Source: introduced here, for the Poincaré recurrence of Boone and Piliouras, arXiv:1910.01334,
-Section 3, which measures volume in cumulative-payoff space. -/
+Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
+cycles in evolutionary and algorithmic game theory* (§3.3)][boone2019darwin], which
+measures volume in cumulative-payoff space. -/
 def IsPoincareRecurrent (G : PolymatrixGame V m) : Prop :=
   ∀ U : Set (∀ i, Fin (m i + 1) → ℝ), IsOpen U →
     ∀ᵐ y ∂(volume (α := CumulativePayoff V m)), fromCumulative y ∈ U →
@@ -681,7 +682,8 @@ theorem klSum_eq_of_isPolymatrixSolution {G : PolymatrixGame V m} (hG : IsZeroSu
   exact h
 
 omit [Fintype V] in
-private theorem exists_pos_le_coord [Finite V] {p : ∀ i, Fin (m i + 1) → ℝ} (hpos : ∀ i a, 0 < p i a) :
+private theorem exists_pos_le_coord [Finite V] {p : ∀ i, Fin (m i + 1) → ℝ}
+    (hpos : ∀ i a, 0 < p i a) :
     ∃ c, 0 < c ∧ ∀ i a, c ≤ p i a := by
   by_cases hne : Nonempty (Σ i, Fin (m i + 1))
   · obtain ⟨s₀, hs₀⟩ := Finite.exists_min fun s : (Σ i, Fin (m i + 1)) => p s.1 s.2
@@ -818,6 +820,19 @@ theorem isPoincareRecurrent_of_isZeroSum {G : PolymatrixGame V m} (hG : IsZeroSu
   rw [hit] at hn
   rw [eq_fromCumulative_cumFlow hx hx0 (Nat.cast_nonneg n)]
   exact hn
+
+-- Solutions from every point of cumulative-payoff space exist.
+theorem exists_isPolymatrixSolution (G : PolymatrixGame V m) (y : CumulativePayoff V m) :
+    ∃ x, IsPolymatrixSolution G x ∧ x 0 = fromCumulative y :=
+  ⟨_, isPolymatrixSolution_cumFlow G y, by simp only [cumFlow, flow_zero]⟩
+
+-- Solutions from `f⁻¹(y)` stay in the interior of the product of simplices.
+theorem mem_simplex_of_isPolymatrixSolution {G : PolymatrixGame V m} {y : CumulativePayoff V m}
+    {x : ℝ → ∀ i, Fin (m i + 1) → ℝ} (hx : IsPolymatrixSolution G x)
+    (h0 : x 0 = fromCumulative y) {t : ℝ} (ht : 0 ≤ t) (i : V) :
+    (∀ a, 0 < x t i a) ∧ ∑ a, x t i a = 1 := by
+  rw [eq_fromCumulative_cumFlow hx h0 ht]
+  exact ⟨fromCumulative_pos _ i, sum_fromCumulative _ i⟩
 
 -- Volume conservation of the cumulative vector field gives a flow that preserves volume.
 theorem exists_measurePreserving_flow_of_isVolumeConservative {G : PolymatrixGame V m}
