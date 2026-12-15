@@ -19,9 +19,7 @@ This principle starts with a family of ideals and asks what an ideal maximal out
 
 ## Related results
 
-- [Lifting finite generation from a colon and an enlarged ideal](https://github.com/facebookresearch/atlas-lean/blob/5cc786c2cc48044a212cc87facbf4d3a18242608/graph/roadmap/RingTheory/noetherian-and-artinian-rings/finite-generation-from-a-colon.md)
-- [Lifting principality from a colon and an enlarged ideal](https://github.com/facebookresearch/atlas-lean/blob/5cc786c2cc48044a212cc87facbf4d3a18242608/graph/roadmap/RingTheory/factorization-domains/principality-from-a-colon.md)
-- [Cohen’s prime-ideal test for Noetherianity](https://github.com/facebookresearch/atlas-lean/blob/ae63be43248117674d279624882532e3424afa89/graph/roadmap/RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/cohens-prime-ideal-test.md)
+- [Cohen’s prime-ideal test for Noetherianity](../noetherian-modules-and-rings-basics/cohens-prime-ideal-test.md)
 
 ## Sources
 
