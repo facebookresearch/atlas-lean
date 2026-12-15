@@ -12,7 +12,6 @@ public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Order.Filter.Extr
 
 /-! # Power-law calibration of cell-type enrichment scores -/
 
@@ -33,23 +32,33 @@ noncomputable def twoCellMixture {C : ℕ} (target control : Fin C) (f : ℝ) : 
 The raw matrix `A` averages single-sample gene-set enrichment scores over the signatures
 assigned to each cell type. Sample cohorts, signature collections, and the available
 reference sources for each cell type are finite and nonempty. Each cell type has its own
-available sources, and training fractions are finite with at least two distinct values.
+available sources. Its training fractions in each source form a finite subset of `[0, 1]`
+with at least one fraction in 0.8%–25.6%.
 
 Synthetic mixtures contain the target cell type at fraction `f` and a distinct control
 at fraction `1 - f`. `rawMixture` measures enrichment on these abundance vectors.
-`hLowest` selects the lowest training fraction; `hMinimumScore` requires its score to be
-minimal on the training data and the separate 25% reference mixture, ensuring nonnegative
-powered bases. `hShift` subtracts this baseline and divides by 5000. The supplied nonlinear
-`fitPower` operation fits the shifted scores on the training fractions in 0.8%–25.6%;
-`hPowerLearning` averages the fitted exponents across available sources.
+`hLowest` selects the lowest training fraction, and `hShift` subtracts its score and divides
+by 5000. The supplied `fitPower` operation fits a power function to the shifted scores on the
+training fractions in 0.8%–25.6% and returns its power coefficient; `hPowerLearning` averages
+these coefficients across the available sources.
 
-`hSlopeLearning` specifies ordinary least squares with an intercept: the residual sum of
-squares for regressing the power-adjusted scores on fraction is globally minimized at
-slope `V₁ i`. This is the instance with an explicitly selected `regressionSource i` for
-each cell type. `hReferenceRaw` records a separate 25%-target/75%-control observation in
-each available source. `hReference` averages its shifted, powered, slope-scaled response
-to form the uncompensated spillover diagonal, before diagonal normalization;
-`hScaleLearning` takes that diagonal as `V₂ i`. All three learned parameters are positive.
+The supplied `fitSlope` operation fits a line to the power-adjusted scores `(s i r f) ^ P i`
+of every available source `r`, as functions of the fraction `f` on that source's training
+fractions, and returns its slope; `hSlopeLearning` takes that slope as `V₁ i`.
+`hReferenceRaw` records a separate 25%-target/75%-control observation in each available
+source. `hReference` subtracts the supplied baseline `referenceBaseline i r` from it, divides
+by 5000, takes the power `P i`, divides by `V₁ i` and averages across the available sources,
+giving the uncompensated spillover diagonal before diagonal normalization; `hScaleLearning`
+takes that diagonal as `V₂ i`. All three learned parameters are positive. A power `x ^ y` with
+`x < 0` is Lean's real power, so no sign of the shifted scores is assumed.
+
+The source does not say how the power function or the line is fitted (the form, direction
+and criterion of the power fit; the method, intercept and pooling of the line fit), nor which
+score the reference response is shifted by: `fitPower`, `fitSlope` and `referenceBaseline`
+are supplied inputs for these choices. The positivity of the three learned parameters is
+introduced here. The source learns separate parameters for sequencing-based and
+microarray-based data; one instance of this statement concerns one kind of data, with its own
+sources, mixtures and supplied operations.
 
 The requested matrix subtracts the minimum of each raw-score row, divides by 5000, takes
 the learned real power, and divides by `V₁ i * V₂ i`. The source reports approximate
@@ -74,40 +83,29 @@ public def_wanted calibratedScores
     (control : Fin C → Fin C) (hControl : ∀ i, control i ≠ i)
     (trainingFractions : (i : Fin C) → Fin (R i) → Finset ℝ)
     (hTrainingFractions : ∀ i r, (trainingFractions i r : Set ℝ) ⊆ Set.Icc 0 1)
-    (hFractionVariation : ∀ i r, 2 ≤ (trainingFractions i r).card)
     (hFitData : ∀ i r,
       ((trainingFractions i r : Set ℝ) ∩ lowAbundanceRange).Nonempty)
     (rawMixture : (i : Fin C) → Fin (R i) → (Fin C → ℝ) → ℝ)
     (s : (i : Fin C) → Fin (R i) → ℝ → ℝ)
-    (lowestFraction referenceRaw : (i : Fin C) → Fin (R i) → ℝ)
+    (lowestFraction referenceRaw referenceBaseline : (i : Fin C) → Fin (R i) → ℝ)
     (hLowest : ∀ i r, lowestFraction i r ∈ trainingFractions i r ∧
       ∀ f ∈ trainingFractions i r, lowestFraction i r ≤ f)
     (hReferenceRaw : ∀ i r, referenceRaw i r =
       rawMixture i r (twoCellMixture i (control i) (1 / 4)))
-    (hMinimumScore : ∀ i r,
-      (∀ f ∈ trainingFractions i r,
-        rawMixture i r (twoCellMixture i (control i) (lowestFraction i r)) ≤
-          rawMixture i r (twoCellMixture i (control i) f)) ∧
-      rawMixture i r (twoCellMixture i (control i) (lowestFraction i r)) ≤
-        referenceRaw i r)
     (hShift : ∀ i r f, f ∈ trainingFractions i r → s i r f =
       (rawMixture i r (twoCellMixture i (control i) f) -
         rawMixture i r (twoCellMixture i (control i) (lowestFraction i r))) / 5000)
     (fitPower : (ℝ → ℝ) → Set ℝ → ℝ)
-    (regressionSource : (i : Fin C) → Fin (R i))
+    (fitSlope : (n : ℕ) → (Fin n → (ℝ → ℝ) × Set ℝ) → ℝ)
     (P V₁ V₂ : Fin C → ℝ)
     (hP : ∀ i, 0 < P i) (hV₁ : ∀ i, 0 < V₁ i) (hV₂ : ∀ i, 0 < V₂ i)
     (hPowerLearning : ∀ i, P i = (Finset.univ : Finset (Fin (R i))).expect
       (fun r => fitPower (s i r) ((trainingFractions i r : Set ℝ) ∩ lowAbundanceRange)))
-    (hSlopeLearning : ∀ i, ∃ a : ℝ, IsMinOn
-      (fun p : ℝ × ℝ => ∑ f ∈ trainingFractions i (regressionSource i),
-        ((s i (regressionSource i) f) ^ P i - (p.1 + p.2 * f)) ^ 2)
-      Set.univ (a, V₁ i))
+    (hSlopeLearning : ∀ i, V₁ i = fitSlope (R i)
+      (fun r => (fun f => s i r f ^ P i, (trainingFractions i r : Set ℝ))))
     (uncompensated : Matrix (Fin C) (Fin C) ℝ)
     (hReference : ∀ i, uncompensated i i = (Finset.univ : Finset (Fin (R i))).expect
-      (fun r => ((referenceRaw i r -
-        rawMixture i r (twoCellMixture i (control i) (lowestFraction i r))) / 5000) ^
-          P i / V₁ i))
+      (fun r => ((referenceRaw i r - referenceBaseline i r) / 5000) ^ P i / V₁ i))
     (hScaleLearning : ∀ i, V₂ i = uncompensated i i) :
     {T : Matrix (Fin C) (Fin N) ℝ //
       ∀ i j, T i j = ((A i j - m i) / 5000) ^ P i / (V₁ i * V₂ i)}
