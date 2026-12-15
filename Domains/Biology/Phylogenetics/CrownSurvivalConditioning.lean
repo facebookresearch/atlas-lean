@@ -43,14 +43,7 @@ shows that survival in the regime with the larger death rate implies survival in
 and a root event of positive probability separates the two; the renewal identity carries this gap
 to the crown age.
 
-## References
-
-* [D. L. Rabosky, J. S. Mitchell and J. Chang, *Is BAMM flawed? Theoretical and practical concerns
-  in the analysis of multi-rate diversification models* (section "Likelihoods of Rate-Shift
-  Models", subsection "Likelihood of Rate Shifts under MEA", equations (1)–(3), Table
-  2)](https://doi.org/10.1093/sysbio/syx037), Systematic Biology (2017).
-* S. Nee, R. M. May and P. H. Harvey, *The reconstructed evolutionary process*, Philosophical
-  Transactions of the Royal Society B (1994).
+The sources are cited in the docstring of `crown_survival_conditioning`.
 -/
 
 @[expose] public section
@@ -1856,7 +1849,7 @@ private lemma stepOrd_sub_stepForced (k : Regime) (p : ℝ) (Q q : ℝ → ℝ) 
   split_ifs <;> ring
 
 /-- The difference of the two survival probabilities satisfies a renewal identity. -/
-private lemma D_identity (i : Regime) {p : ℝ} (hp : 0 ≤ p ∧ p ≤ 1) {q Q : ℝ → ℝ}
+private lemma renewal_identity (i : Regime) {p : ℝ} (hp : 0 ≤ p ∧ p ≤ 1) {q Q : ℝ → ℝ}
     (hqm : Measurable q) (hQm : Measurable Q) (hq : ∀ s, 0 ≤ q s ∧ q s ≤ 1)
     (hQ : ∀ s, 0 ≤ Q s ∧ Q s ≤ 1) {a s : ℝ} (ha : 0 < a) (has : a ≤ s)
     (hr : 0 < (birth i : ℝ) + death i)
@@ -2438,7 +2431,7 @@ private lemma fsurvProb_lt_survProb
   exact lt_of_renewal ν i (measurable_survProb ν hbirth hdeath i)
     (measurable_fsurvProb ν hbirth hdeath a j i) (survProb_mem ν i) (fsurvProb_mem ν a j i)
     hat hrpos hgap fun s has hst =>
-      D_identity ν i (survProb_mem ν j a) (measurable_survProb ν hbirth hdeath i)
+      renewal_identity ν i (survProb_mem ν j a) (measurable_survProb ν hbirth hdeath i)
         (measurable_fsurvProb ν hbirth hdeath a j i) (survProb_mem ν i) (fsurvProb_mem ν a j i)
         ha has hrpos (hqs s hst) (hqs a hat.le) (hQs s hst)
 
