@@ -152,7 +152,7 @@ normalized by the factor `1 / 2`.
 
 Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
 supertrees", Algorithms for Molecular Biology 5 (2010), 18, Abstract ("the sum of the RF distances
-from the supertree to the input trees"), Introduction (fourth and fifth paragraphs: the sum over
+from the supertree to the input trees"), Introduction (fifth and sixth paragraphs: the sum over
 the input trees, with the supertree restricted to the leaf set of each input tree), and section
 "The RF Supertree Problem", Definition 1, item 1 (the distance from each input tree). -/
 def profileRFDist (L : ι → Finset α) (H : ι → Finset (Finset α)) (HT : Finset (Finset α)) : ℕ :=
@@ -322,6 +322,7 @@ theorem rfDist_le_rfDist_iff {L : Finset α} {HS HT HT' : Finset (Finset α)}
     rfDist L HS HT ≤ rfDist L HS HT' ↔
       ((internalClusters L HS).filter (· ∉ internalClusters L HT)).card ≤
         ((internalClusters L HS).filter (· ∉ internalClusters L HT')).card := by
+  clear _hcount
   have h := (rfDist_eq_and_mem_internalClusters_iff hS hT).1
   have h' := (rfDist_eq_and_mem_internalClusters_iff hS hT').1
   have hc : (internalClusters L HT).card = (internalClusters L HT').card := by

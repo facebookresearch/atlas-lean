@@ -149,6 +149,43 @@ example : ¬IsRFSupertree ![L, L] ![H₁, H₂] HB := by
   revert hle
   decide
 
+-- The tree `T₂` of the profile, whose root has the three leaves as children, is at distance
+-- `1 + 0` from the profile, as close as `A`, but it is not fully binary, so it is not a
+-- Robinson–Foulds supertree.
+example : profileRFDist ![L, L] ![H₁, H₂] H₂ = 1 ∧ ¬IsRFSupertree ![L, L] ![H₁, H₂] H₂ := by
+  refine ⟨by subst_vars; decide, ?_⟩
+  have hU : Finset.univ.biUnion ![L, L] = L := by
+    subst_vars
+    decide
+  rw [IsRFSupertree, hU]
+  rintro ⟨hb, -⟩
+  subst_vars
+  revert hb
+  unfold IsBinaryHierarchy
+  decide
+
+-- With `T₂` alone as the profile, `T₂` itself is at distance `0`, yet `A`, at distance `1`, is
+-- a Robinson–Foulds supertree: the competitors are the fully binary trees on `{0, 1, 2}`, and
+-- each of them is at distance `1` from `T₂`.
+example : profileRFDist ![L] ![H₂] H₂ = 0 ∧ profileRFDist ![L] ![H₂] HA = 1 ∧
+    IsRFSupertree ![L] ![H₂] HA := by
+  refine ⟨by subst_vars; decide, by subst_vars; decide, ?_⟩
+  have hU : Finset.univ.biUnion ![L] = L := by
+    subst_vars
+    decide
+  have h : IsHierarchy L H₂ ∧ IsBinaryHierarchy L HA := by
+    subst_vars
+    unfold IsHierarchy IsBinaryHierarchy
+    decide
+  have hF₂ : internalClusters L H₂ = ∅ := by
+    subst_vars
+    decide
+  rw [IsRFSupertree, hU]
+  refine ⟨h.2, fun HT' hT' => ?_⟩
+  have hc := (card_internalClusters h.2).trans (card_internalClusters hT').symm
+  have e := (rfDist_le_rfDist_iff h.1 h.2 hT' hc).2 (by simp [hF₂])
+  simpa only [profileRFDist, Fin.sum_univ_one, Matrix.cons_val_zero] using e
+
 end ThreeLeaves
 
 section OverlappingLeaves
