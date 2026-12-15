@@ -1366,7 +1366,12 @@ private lemma countsAlong_ofFn {c : ℝ≥0 → ℕ} (hc : Monotone c) :
       rw [← h1']
       exact ih.2 h2
 
-private lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
+/-- **The count is K exactly between the K-th and next arrivals.** For positive waits
+with divergent arrival times, the count at `t` is `K` exactly when `t` lies at or after the
+`K`-th arrival and strictly before the next arrival.
+
+Source: derived here. -/
+lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
     (htend : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) (K : ℕ) :
     count T t ω = K ↔ arrivalTime T K ω ≤ t ∧ (t : ℝ) < arrivalTime T (K + 1) ω := by
