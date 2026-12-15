@@ -16,5 +16,4 @@ and a probabilistic polynomial-time verifier that sends one polynomial-length qu
 
 ## Sources
 
-- U. Feige and L. Lovász, “Two-prover one-round proof systems: their power and their problems”, *Proceedings of the 24th Annual ACM Symposium on Theory of Computing*, pp. 733–744, 1992, [https://doi.org/10.1145/129712.129783](https://doi.org/10.1145/129712.129783).
 - T. Ito, H. Kobayashi, and K. Matsumoto, “Oracularization and Two-Prover One-Round Interactive Proofs against Nonlocal Strategies”, *Proceedings of the 24th Annual IEEE Conference on Computational Complexity*, pp. 217–228, 2009, Section 1.2, [https://doi.org/10.1109/CCC.2009.22](https://doi.org/10.1109/CCC.2009.22).

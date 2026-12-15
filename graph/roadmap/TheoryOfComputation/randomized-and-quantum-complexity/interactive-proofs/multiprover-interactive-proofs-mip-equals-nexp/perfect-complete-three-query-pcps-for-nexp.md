@@ -11,11 +11,11 @@ with $Q_x\le 2^{\mathrm{poly}(n)}$. A question in $[Q_x]$ has a $\mathrm{poly}(n
 - if $x\in L$, then $w(G_x)=1$;
 - if $x\notin L$, then $w(G_x)\le s$.
 
-For each question triple, $R_x$ accepts at most three of the eight possible binary answer triples, so the system has free-bit complexity $\log_2 3$.
+For each question triple, $R_x$ accepts at most three of the eight possible binary answer triples.
 
 ## Expansion
 
-Turn the succinct 1-IN-3 instances into nonadaptive three-query PCP games in Ito–Kobayashi–Matsumoto's model. Record polynomial-time sampling and predicate evaluation, ensure that each sampled clause has three distinct variables, and make the monotone 1-IN-3 predicate fixed by the query triple.
+Turn the succinct 1-in-3-SAT instances into nonadaptive three-query PCP games in Ito–Kobayashi–Matsumoto's model. Record polynomial-time sampling and predicate evaluation, ensure that each sampled clause has three distinct variables, and make the signed literals part of the query triple so that the fixed exact-one predicate is symmetric in their three evaluated values.
 
 ## Depends on
 
@@ -24,8 +24,7 @@ Turn the succinct 1-IN-3 instances into nonadaptive three-query PCP games in Ito
 
 ## Proof depends on
 
-- [Succinct gap 1-IN-3 3SAT is $\mathrm{NEXP}$-hard](succinct-gap-one-in-three-3sat-is-nexp-hard.md)
-- [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
+- [Succinct gap 1-in-3-SAT is $\mathrm{NEXP}$-hard](succinct-gap-one-in-three-3sat-is-nexp-hard.md)
 
 ## Sources
 

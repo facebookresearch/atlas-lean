@@ -1,6 +1,6 @@
 # Feige–Lovász theorem: $\mathrm{MIP}(2,1)=\mathrm{NEXP}$
 
-For every constant $k\ge1$ and every language $L\in\mathrm{NEXP}$, there is a system in $\mathrm{MIP}(2,1)$ with perfect completeness and soundness at most $2^{-n^k}$ on inputs of length $n$. Conversely, every language in $\mathrm{MIP}(2,1)$ is in $\mathrm{NEXP}$. Therefore
+For every constant $k\ge1$ and every language $L\in\mathrm{NEXP}$, there is a two-prover one-round proof system of the form defining $\mathrm{MIP}(2,1)$, with perfect completeness and soundness at most $2^{-n^k}$ on inputs of length $n$. Conversely, every language in $\mathrm{MIP}(2,1)$ is in $\mathrm{NEXP}$. Therefore
 
 $$
 \mathrm{MIP}(2,1)=\mathrm{NEXP}.
@@ -8,7 +8,7 @@ $$
 
 ## Proof sketch
 
-For an input $x$, let $G'_x$ be the perfect-complete, constant-soundness two-prover one-round game obtained from three-query PCP oracularization. There is a constant $\delta>0$ such that $\operatorname{val}(G'_x)\le1-\delta$. Its answer sets are $A=\{0,1\}^3$ and $B=\{0,1\}$, so $\log_2(|A||B|)=4$. The Raz–Holenstein parallel repetition bound gives
+For an input $x$, let $G'_x$ be the perfect-complete, constant-soundness two-prover one-round game obtained from three-query PCP oracularization. There is a constant $\delta>0$ such that $\operatorname{val}(G'_x)=1$ when $x\in L$, while $\operatorname{val}(G'_x)\le1-\delta$ when $x\notin L$. Its answer sets are $A=\{0,1\}^3$ and $B=\{0,1\}$, so $\log_2(|A||B|)=4$. The Raz–Holenstein parallel repetition bound gives
 
 $$
 \operatorname{val}\bigl((G'_x)^t\bigr)\le
@@ -33,5 +33,4 @@ For fixed $k$, choosing $t=\Theta(n^k)$ with a sufficiently large constant makes
 
 - U. Feige and L. Lovász, “Two-prover one-round proof systems: their power and their problems”, *Proceedings of the 24th Annual ACM Symposium on Theory of Computing*, pp. 733–744, 1992, Theorem 1, [https://doi.org/10.1145/129712.129783](https://doi.org/10.1145/129712.129783).
 - T. Ito, H. Kobayashi, and K. Matsumoto, “Oracularization and Two-Prover One-Round Interactive Proofs against Nonlocal Strategies”, *Proceedings of the 24th Annual IEEE Conference on Computational Complexity*, pp. 217–228, 2009, Theorem 5 and Theorem 9(i), [https://doi.org/10.1109/CCC.2009.22](https://doi.org/10.1109/CCC.2009.22).
-- R. Raz, “A Parallel Repetition Theorem”, *SIAM Journal on Computing* 27(3):763–803, 1998.
-- T. Holenstein, “Parallel Repetition: Simplifications and the No-Signaling Case”, *Theory of Computing* 5:141–172, 2009.
+- T. Holenstein, “Parallel Repetition: Simplifications and the No-Signaling Case”, *Theory of Computing* 5:141–172, 2009, Theorem 2.5.

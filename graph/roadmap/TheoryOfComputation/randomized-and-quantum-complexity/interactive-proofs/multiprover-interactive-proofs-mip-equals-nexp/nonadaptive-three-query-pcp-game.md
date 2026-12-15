@@ -1,6 +1,6 @@
 # Nonadaptive three-query PCP game and its value
 
-Let $Q$ be a positive integer, let $A$ be a finite alphabet, let
+Let $Q\ge3$ be an integer, let $A$ be a finite alphabet, let
 
 $$
 R:[Q]^3\times A^3\to\{0,1\},
@@ -21,10 +21,6 @@ w(G)=\max_{\Pi\in A^Q}
 $$
 
 Allowing the prover a randomized strategy does not change the value.
-
-## Depends on
-
-- [Probabilistically checkable proofs](../../../complexity-classes/time-and-space-complexity-classes/pcp.md)
 
 ## Sources
 
