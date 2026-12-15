@@ -14,7 +14,7 @@ has at most one solution in $[0,\infty)$.
 
 ## Proof depends on
 
-- Strict monotonicity of $\mu$ ($s<s'$ implies $\mu(s)<\mu(s')$), which makes $\mu$ injective on $[0,\infty)$ so $\mu(s)=D$ has at most one solution.
+None.
 
 ## Sources
 
