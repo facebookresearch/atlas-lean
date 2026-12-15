@@ -22,9 +22,10 @@ public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaCov
 # Joint limit law of cherries and pitchforks under Ford's alpha model
 
 The strong law and central limit theorem for the joint cherry/pitchfork counts
-(`ford_alpha_joint_limit_law`), and the ratio and pitchfork-density
-corollaries, each stated on its own, over the model in
-`Domains.Biology.Phylogenetics.FordAlphaModel`.
+(`ford_alpha_joint_limit_law`), and the pitchfork-density corollary, each stated
+on its own, over the model in `Domains.Biology.Phylogenetics.FordAlphaModel`.
+The ratio corollary `ford_alpha_pitchfork_cherry_ratio` is proved in
+`Domains.Biology.Phylogenetics.FordAlphaPitchforkCherryRatio`.
 `ford_alpha_pitchfork_variance_strictAnti` is proved in
 `Domains.Biology.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti`.
 `ford_alpha_cov_sign` is proved in
@@ -60,25 +61,6 @@ theorem_wanted ford_alpha_joint_limit_law {Ω : Type*} [MeasurableSpace Ω]
       (fun (n : ℕ) ω => (Real.sqrt (n : ℝ))⁻¹ •
         (jointCounts α U n ω - ((n : ℝ) • fordMean α)))
       atTop id (fun _ => P) (multivariateGaussian 0 (fordCov α))
-
-/-- **Ratio of pitchforks to cherries under Ford's alpha model.** For `0 ≤ α < 1`,
-with `Aₙ` and `Cₙ` the pitchfork and cherry counts of the Ford tree `Tₙ` built from
-i.i.d. uniform noise, `Aₙ / Cₙ → 1 / 2` almost surely.
-
-Source: Gursharn Kaur, Kwok Pui Choi and Taoyang Wu, "Distributions of cherries
-and pitchforks for the Ford model", Theoretical Population Biology 149 (2023),
-27–38, https://doi.org/10.1016/j.tpb.2022.12.002; numbering as in
-arXiv:2110.02850: Corollary 3.3 (i). -/
-theorem_wanted ford_alpha_pitchfork_cherry_ratio {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P]
-    (U : ℕ → Ω → unitInterval)
-    (hU : iIndepFun U P) (hunif : ∀ n, HasLaw (U n) volume P)
-    (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) :
-    (α < 1 →
-      ∀ᵐ ω ∂P, Tendsto
-        (fun n : ℕ => (pitchforkCount (fordTree α U n ω) : ℝ) /
-          (cherryCount (fordTree α U n ω) : ℝ))
-        atTop (𝓝 (1 / 2 : ℝ)))
 
 /-- **Pitchfork density under Ford's alpha model.** For `α ∈ [0, 1]`, with `Aₙ` the
 pitchfork count of the Ford tree `Tₙ` built from i.i.d. uniform noise, `Aₙ / n → ν`
