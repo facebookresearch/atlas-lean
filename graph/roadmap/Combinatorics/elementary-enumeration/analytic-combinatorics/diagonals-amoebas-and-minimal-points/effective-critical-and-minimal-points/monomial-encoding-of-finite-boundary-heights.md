@@ -1,6 +1,6 @@
 # Monomial encoding of finite boundary heights
 
-Use the unrefined smooth incidence and the construction of the smooth boundary ideal. For a direction $m$ with positive integer coordinates, augment the spatially homogenized equations before saturation by
+Use the unrefined smooth incidence and the construction of the smooth boundary critical ideal. For a direction $m$ with positive integer coordinates, augment the spatially homogenized equations before saturation by
 
 $$a Z_0^{\sum_j m_j}-\prod_j Z_j^{m_j}=0,$$
 
@@ -9,7 +9,7 @@ with $a$ an affine variable, and specialize at $y=m$ only after saturation. Incl
 ## Depends on
 
 - [Finite critical value at infinity in a fixed direction](finite-critical-value-at-infinity.md)
-- [A smooth critical point at infinity gives a nontrivial boundary zero](a-smooth-critical-point-at-infinity-gives-a-nontrivial-boundary-zero.md)
+- [The smooth boundary critical ideal](the-smooth-boundary-critical-ideal.md)
 
 ## Proof depends on
 

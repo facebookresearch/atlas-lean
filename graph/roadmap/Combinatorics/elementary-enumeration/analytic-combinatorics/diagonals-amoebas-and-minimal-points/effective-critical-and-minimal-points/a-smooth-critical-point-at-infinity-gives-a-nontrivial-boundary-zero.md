@@ -11,6 +11,15 @@ Let $q$ and a nonzero real direction $r\in K^d$ satisfy the hypotheses of the sm
 
 - [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
 - [Saturated closure of an algebraic critical piece](saturated-closure-of-a-critical-piece.md)
+- [Unit-ideal test for a smooth pole variety](unit-ideal-test-for-smooth-pole-variety.md)
+- [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
+- [Affine Open Cover](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/affine-open-cover.md)
+- [Ratio](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/the-structure-morphism-of-projective-space-over/ratio.md)
+- [Continuity of projective coordinate ratios](../../../../../Topology/topological-spaces/topology-of-projective-spaces/continuous-on-ratio.md)
+
+## Expansion
+
+- Continuous normalization of complex projective representatives in a nonzero-coordinate chart, and the smooth complex tangent–kernel identification used for the two-by-two minors with pivot $1$ (Example 8.11 and Algorithm 2).
 
 ## Sources
 
