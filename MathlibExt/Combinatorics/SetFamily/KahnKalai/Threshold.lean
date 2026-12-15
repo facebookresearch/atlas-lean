@@ -32,8 +32,8 @@ namespace KahnKalai
 
 open Finset MeasureTheory ProbabilityTheory unitInterval
 
-/-- The `p`-biased product measure of the subsets of `X` containing a member of a finite family
-`H` of finite sets is `upProb p H`. -/
+-- The `p`-biased product measure of the subsets of `X` containing a member of a finite family
+-- `H` of finite sets is `upProb p H`.
 theorem setBernoulli_real_exists_subset {X : Type*} [Fintype X] [DecidableEq X] (p : I)
     (H : Finset (Finset X)) :
     setBer((Set.univ : Set X), p).real {s : Set X | ∃ S ∈ H, (S : Set X) ⊆ s} =

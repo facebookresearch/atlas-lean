@@ -42,12 +42,11 @@ private theorem one_sub_pow_mem {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (n : ℕ) 
   have h1 : (1 - q) ^ n ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
   constructor <;> linarith
 
-/-- **The `k`-round estimate.** Let $L \ge 1$ be a natural number, $q \in (0, 1)$, and let every
+/-- **The k-round estimate.** Let $L \ge 1$ be a natural number, $q \in (0, 1)$, and let every
 member of $H$ have at most $2^k - 1$ elements. With $\rho = 1 - (1 - q)^{Lk}$ and
 $P = \Pr_\rho[W \supseteq S \text{ for some } S \in H]$,
 $$c_q(H)\,(1 - P) \le \sigma_L(k)\, P,$$
-where $\sigma_L(k) = \sum_{i < k} \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$
-(`errorSum L k`). -/
+where $\sigma_L(k) = \sum_{i < k} \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$. -/
 theorem cost_mul_one_sub_upProb_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (k : ℕ) (H : Finset (Finset X)) (hH : ∀ S ∈ H, S.card ≤ 2 ^ k - 1) :
     cost q H * (1 - upProb (1 - (1 - q) ^ (L * k)) H) ≤
@@ -155,7 +154,7 @@ theorem cost_mul_one_sub_upProb_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ} (hq0 : 0 <
     rw [hLHS, hRHS] at hsum
     linarith
 
-/-- **The uniform Park–Pham bound for finite families** (Park–Vondrák, §2.3, `L = 6`). Let
+/-- **The uniform Park–Pham bound for finite families** (Park–Vondrák, §2.3, L = 6). Let
 $q \in (0, 1)$, $r \ge 1$, and let every member of $H$ have at most $r$ elements. If
 $c_q(H) > 1/2$ ($H$ is not $q$-small) and $6 q \log_2(2r) \le p \le 1$, then a $p$-biased random
 subset contains a member of $H$ with probability greater than $1/2$. -/

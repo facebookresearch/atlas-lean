@@ -31,12 +31,12 @@ open Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- The `p`-biased weights are nonnegative for `p ∈ [0, 1]`. -/
+-- The `p`-biased weights are nonnegative for `p ∈ [0, 1]`.
 theorem bweight_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (W : Finset X) :
     0 ≤ bweight p W :=
   mul_nonneg (pow_nonneg hp0 _) (pow_nonneg (sub_nonneg.2 hp1) _)
 
-/-- The `p`-biased weights of all subsets sum to `1`. -/
+-- The `p`-biased weights of all subsets sum to `1`.
 theorem sum_bweight (p : ℝ) : ∑ W : Finset X, bweight p W = 1 := by
   have h := sum_pow_mul_eq_add_pow p (1 - p) (univ : Finset X)
   rw [add_sub_cancel, one_pow, powerset_univ] at h
@@ -74,9 +74,11 @@ private theorem sum_union_eq (a b : ℝ) (W : Finset X) :
   refine forall_congr' fun i => ?_
   cases (φ i).1 <;> cases (φ i).2 <;> by_cases hi : i ∈ W <;> simp [hi]
 
-/-- **Unions of independent biased subsets.** The union of independent `a`- and `b`-biased
-random subsets is `(1 - (1 - a)(1 - b))`-biased:
-$\sum_W w_{1-(1-a)(1-b)}(W) f(W) = \sum_A \sum_B w_a(A) w_b(B) f(A \cup B)$. -/
+/-- **Unions of independent biased subsets.** For reals $a$ and $b$ and every function $f$ on
+the subsets of $X$,
+$\sum_W w_{1-(1-a)(1-b)}(W) f(W) = \sum_A \sum_B w_a(A) w_b(B) f(A \cup B)$; for
+$a, b \in [0, 1]$, the union of independent $a$- and $b$-biased random subsets is
+$(1 - (1 - a)(1 - b))$-biased. -/
 theorem sum_bweight_union (a b : ℝ) (f : Finset X → ℝ) :
     ∑ W, bweight (1 - (1 - a) * (1 - b)) W * f W =
       ∑ A, ∑ B, bweight a A * bweight b B * f (A ∪ B) := by
@@ -89,24 +91,24 @@ theorem sum_bweight_union (a b : ℝ) (f : Finset X → ℝ) :
   rw [sum_comm]
   simp_rw [← sum_mul, sum_union_eq]
 
-/-- `upProb` as a weighted sum of an indicator. -/
+-- `upProb` as a weighted sum of an indicator.
 theorem upProb_eq_sum (p : ℝ) (H : Finset (Finset X)) :
     upProb p H = ∑ W, bweight p W * (if ∃ S ∈ H, S ⊆ W then 1 else 0) := by
   simp [upProb, sum_filter]
 
-/-- `upProb` is nonnegative for `p ∈ [0, 1]`. -/
+-- `upProb` is nonnegative for `p ∈ [0, 1]`.
 theorem upProb_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (H : Finset (Finset X)) :
     0 ≤ upProb p H :=
   sum_nonneg fun W _ => bweight_nonneg hp0 hp1 W
 
-/-- `upProb` is at most `1` for `p ∈ [0, 1]`. -/
+-- `upProb` is at most `1` for `p ∈ [0, 1]`.
 theorem upProb_le_one {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (H : Finset (Finset X)) :
     upProb p H ≤ 1 := by
   rw [← sum_bweight (X := X) p]
   exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
     fun W _ _ => bweight_nonneg hp0 hp1 W
 
-/-- At `p = 0` the random subset is empty. -/
+-- At `p = 0` the random subset is empty.
 theorem upProb_zero (H : Finset (Finset X)) :
     upProb 0 H = if (∅ : Finset X) ∈ H then 1 else 0 := by
   have h0 : ∀ W : Finset X, bweight 0 W = if W = ∅ then 1 else 0 := by
@@ -114,7 +116,9 @@ theorem upProb_zero (H : Finset (Finset X)) :
     simp [bweight, zero_pow_eq, card_eq_zero]
   simp [upProb, h0, subset_empty]
 
-/-- **Monotonicity in `p`.** For `0 ≤ p ≤ p' ≤ 1`, `upProb p H ≤ upProb p' H`. -/
+/-- **Monotonicity in p.** For $0 \le p \le p' \le 1$,
+$\Pr_p[W \supseteq S \text{ for some } S \in H] \le
+\Pr_{p'}[W \supseteq S \text{ for some } S \in H]$. -/
 theorem upProb_mono {p p' : ℝ} (hp0 : 0 ≤ p) (hpp' : p ≤ p') (hp'1 : p' ≤ 1)
     (H : Finset (Finset X)) : upProb p H ≤ upProb p' H := by
   rcases (hpp'.trans hp'1).eq_or_lt with h1 | h1
