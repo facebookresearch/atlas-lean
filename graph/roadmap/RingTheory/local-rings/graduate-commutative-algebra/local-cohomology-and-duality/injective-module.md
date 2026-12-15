@@ -14,6 +14,10 @@ $$
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 12.27 (Injectives), definition of

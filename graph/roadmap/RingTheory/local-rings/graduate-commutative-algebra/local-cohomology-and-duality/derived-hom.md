@@ -16,18 +16,22 @@ $$
 \operatorname{Hom}_{D(R)}\bigl(K\otimes_R^{\mathbf L}L,M\bigr)
 $$
 
-for all objects $K,L,M$ of $D(R)$. Here $K\otimes_R^{\mathbf L}L$ is the derived tensor product.
+for all objects $K,L,M$ of $D(R)$. Here $K\otimes_R^{\mathbf L}L$ is the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md).
 
 ## Depends on
 
 - [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
+- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
+- [Linear Complex](../../../../Algebra/not-yet-classified/linear-functor/linear-complex.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
-- Define the derived tensor product $K\otimes_R^{\mathbf L}L$ of objects of $D(R)$ (used without definition in Stacks Section 15.73).
-- Define Hom complexes of complexes of $R$-modules (Stacks Section 15.73).
 - Define K-injective complexes (Stacks, Tag 070H).
 - Prove that every object of $D(R)$ is represented by a K-injective complex (used in Stacks Section 15.73).
 
