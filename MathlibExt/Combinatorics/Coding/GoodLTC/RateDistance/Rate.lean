@@ -137,7 +137,10 @@ private theorem ker_constraintMap_le (C : Submodule (ZMod 2) (Fin r → ZMod 2))
 
 variable [Fintype G]
 
-/-- **Counting constraints.** `#squares ≤ dim(square code) + |G| r (r - dim C)`. -/
+/-- **Counting the constraints of the left-right Cayley expander code.** Let $G$ be a finite group,
+$(g_i)_{i < r}$ a labelled symmetric generating family of $G$, $C \subseteq \mathbb{F}_2^r$ a
+linear code, $C'$ the left-right Cayley expander code of $C$ and $N$ the number of squares of the
+left-right Cayley complex. Then $N \le \dim C' + |G|\, r\, (r - \dim C)$. -/
 theorem card_square_le_finrank_add (C : Submodule (ZMod 2) (Fin r → ZMod 2)) :
     Fintype.card S.Square ≤
       finrank (ZMod 2) (S.squareCode C) + Fintype.card G * r * (r - finrank (ZMod 2) C) := by
@@ -160,8 +163,10 @@ theorem card_square_le_finrank_add (C : Submodule (ZMod 2) (Fin r → ZMod 2)) :
       _ = _ := by rw [h4]
   omega
 
-/-- **Rate of the left-right Cayley expander code.**
-`(4 dim C / r - 3) · #squares ≤ dim(square code)`. -/
+/-- **Rate of the left-right Cayley expander code.** Let $G$ be a finite group, $(g_i)_{i < r}$ a
+labelled symmetric generating family of $G$, $C \subseteq \mathbb{F}_2^r$ a linear code, $C'$ the
+left-right Cayley expander code of $C$ and $N$ the number of squares of the left-right Cayley
+complex. Then $(4 \dim C / r - 3)\, N \le \dim C'$. -/
 theorem rate_le_finrank_squareCode (C : Submodule (ZMod 2) (Fin r → ZMod 2)) :
     (4 * (finrank (ZMod 2) C : ℝ) / r - 3) * Fintype.card S.Square ≤
       finrank (ZMod 2) (S.squareCode C) := by
