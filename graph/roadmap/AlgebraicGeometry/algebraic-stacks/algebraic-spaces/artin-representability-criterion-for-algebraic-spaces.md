@@ -31,7 +31,6 @@ Then $F$ is an algebraic space (`Tag 07Y1`), and since $F$ is limit-preserving i
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Étale-local representability bootstrap for algebraic spaces](etale-local-representability-bootstrap-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for sheaves on schemes](representable-diagonal-equivalences-for-sheaves.md)
-
 - [Finite-type points in locally closed subsets](finite-type-points-in-locally-closed-subsets.md)
 - [Smooth presentation through a finite-type point](smooth-presentation-through-a-finite-type-point.md)
 - [Surjectivity testing on finitely presented affine schemes](surjectivity-testing-on-finitely-presented-affine-schemes.md)

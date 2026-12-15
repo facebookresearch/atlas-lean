@@ -17,8 +17,6 @@ For every closed subset $T \subset S$, the subset $T \cap S_{\mathrm{ft\text{-}p
 - Prove the inclusion of finite-type points under a morphism locally of finite type (Tag 02J3).
 - Prove that a closed point of an affine scheme is a finite-type point (Tag 02J2).
 
-## Depends on
-
 ## Proof depends on
 
 - Scheme structures on locally closed subsets (Tag 01J3).
