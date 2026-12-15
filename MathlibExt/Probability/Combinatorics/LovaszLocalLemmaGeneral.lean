@@ -154,4 +154,70 @@ theorem lovasz_local_lemma_general_finite {Ω I : Type*} [Fintype Ω] [Fintype I
   simpa only [avoid, mem_finset_inf, Finset.mem_compl,
     B, Set.mem_toFinset, Finset.mem_univ, true_imp_iff] using h
 
+/-- **Lovász local lemma, lopsided form.** Let `pmf` be a probability mass function on a finite
+set `Ω`, let `(Aᵢ)_{i ∈ I}` be finitely many events and `G` a graph on `I`, and let `μ : I → ℝ`
+be such that, for every `i` and every set `S` of indices that are neither `i` nor neighbours of
+`i`, `P(Aᵢ ∩ ⋂_{j ∈ S} Aⱼᶜ) ≤ μᵢ P(⋂_{j ∈ S} Aⱼᶜ)`. If `x : I → [0, 1)` satisfies
+`μᵢ ≤ xᵢ ∏_{j ~ i} (1 - xⱼ)` for all `i`, then the probability that no `Aᵢ` occurs is at least
+`∏ᵢ (1 - xᵢ)`.
+
+Source: Y. Zhao, *Probabilistic Methods in Combinatorics*, MIT 18.226 lecture notes, Fall 2022,
+Theorem 6.5.1, p. 93, which states the case `μᵢ = P(Aᵢ)`, with sets `N(i)` of indices that need
+not come from a graph; derived here: the form with any `μᵢ` and a graph, by the induction of
+`lovasz_local_lemma_general_finite`. -/
+theorem lovasz_local_lemma_lopsided_finite {Ω I : Type*} [Fintype Ω] [Fintype I]
+    [DecidableEq I] (pmf : Ω → ℝ) (hpmf_nonneg : ∀ ω, 0 ≤ pmf ω)
+    (hpmf_sum : ∑ ω : Ω, pmf ω = 1) (A : I → Set Ω) (G : SimpleGraph I) [DecidableRel G.Adj]
+    (μ : I → ℝ)
+    (hDep : ∀ (i : I) (S : Finset I), (∀ j ∈ S, j ∉ insert i (G.neighborSet i)) →
+      ∑ ω : Ω, (if ω ∈ A i ∧ ∀ j ∈ S, ω ∉ A j then pmf ω else 0) ≤
+        μ i * ∑ ω : Ω, (if ∀ j ∈ S, ω ∉ A j then pmf ω else 0))
+    (x : I → ℝ) (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∀ i, x i < 1)
+    (hA : ∀ i, μ i ≤ x i * ∏ j ∈ G.neighborFinset i, (1 - x j)) :
+    ∏ i, (1 - x i) ≤ ∑ ω : Ω, (if ∀ i : I, ω ∉ A i then pmf ω else 0) := by
+  classical
+  let B (i : I) := (A i).toFinset
+  let avoid (S : Finset I) := S.inf fun j ↦ (B j)ᶜ
+  let q (S : Finset I) := ∑ ω ∈ avoid S, pmf ω
+  have hq (S : Finset I) : 0 ≤ q S := sum_nonneg fun ω _ ↦ hpmf_nonneg ω
+  have h_empty : q ∅ = 1 := by simpa [q, avoid] using hpmf_sum
+  have hmem (S : Finset I) (ω : Ω) : ω ∈ avoid S ↔ ∀ j ∈ S, ω ∉ A j := by
+    simp only [avoid, mem_finset_inf, Finset.mem_compl, B, Set.mem_toFinset]
+  have h := avoidance_bound G x hx0 hx1 q hq h_empty (by
+    intro S i hi
+    let N := S \ G.neighborFinset i
+    let w (ω : Ω) := if ω ∈ B i then pmf ω else 0
+    have havoid : avoid (insert i S) = avoid S \ B i := by
+      simp [avoid, Finset.sdiff_eq_inter_compl, inf_comm]
+    have hloss : q S - q (insert i S) = ∑ ω ∈ avoid S, w ω := by
+      simp only [q, havoid, w, sum_ite_mem]
+      linarith [sum_inter_add_sum_sdiff (avoid S) (B i) pmf]
+    have hdis (j : I) (hj : j ∈ N) : j ∉ insert i (G.neighborSet i) := by
+      obtain ⟨hjS, hjN⟩ := mem_sdiff.mp hj
+      have hne : j ≠ i := fun e ↦ hi (e ▸ hjS)
+      exact fun h ↦ (Set.mem_insert_iff.mp h).elim hne
+        (fun hadj ↦ hjN ((G.mem_neighborFinset i j).2 hadj))
+    have hwN : ∑ ω ∈ avoid N, w ω =
+        ∑ ω : Ω, (if ω ∈ A i ∧ ∀ j ∈ N, ω ∉ A j then pmf ω else 0) := by
+      rw [← sum_ite_mem_eq]
+      refine sum_congr rfl fun ω _ ↦ ?_
+      simp only [hmem, w, B, Set.mem_toFinset]
+      by_cases h1 : ω ∈ A i <;> by_cases h2 : ∀ j ∈ N, ω ∉ A j <;> simp [h1, h2]
+    have hqN : q N = ∑ ω : Ω, (if ∀ j ∈ N, ω ∉ A j then pmf ω else 0) := by
+      simp only [q]
+      rw [← sum_ite_mem_eq]
+      exact sum_congr rfl fun ω _ ↦ by simp only [hmem]
+    rw [hloss]
+    calc
+      _ ≤ ∑ ω ∈ avoid N, w ω :=
+        sum_le_sum_of_subset_of_nonneg (Finset.inf_mono sdiff_subset)
+          (fun ω _ _ ↦ by
+            dsimp [w]
+            split <;> simp [hpmf_nonneg])
+      _ ≤ μ i * q N := by rw [hwN, hqN]; exact hDep i N hdis
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hA i) (hq N))
+  change _ ≤ ∑ ω ∈ avoid univ, pmf ω at h
+  rw [← sum_ite_mem_eq (avoid univ) pmf] at h
+  simpa only [hmem, Finset.mem_univ, true_imp_iff] using h
+
 end MathlibExt.Probability.Combinatorics.LovaszLocalLemmaGeneralWanted

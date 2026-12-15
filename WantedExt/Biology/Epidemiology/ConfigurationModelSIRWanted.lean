@@ -36,9 +36,11 @@ bounded away from `0`, for every `s₀ ∈ (v_S(θ_∞), α_S)`. On the multigra
 (G1) (the remark after Theorem 2.9); when `(p_k)` has no second moment, `R₀ = ∞` and the epidemic
 is supercritical (end of Section 7), so `R₀` is taken with values in `[0, ∞]`.
 
-The statements below cover these conclusions for the vertex counts and the susceptible
-half-edges; the source's convergence of the free infective and recovered half-edge counts, which
-depend on the revealed matching, is not stated. The chain is the continuous-time Markov chain of
+The statements below, with `tendsto_epidemicProb_large_of_R0_le_one` (the `R₀ ≤ 1` conclusion,
+proved in `Domains/Biology/Epidemiology/ConfigurationModelSIRSmallOutbreaks.lean`), cover these
+conclusions for the vertex counts and the susceptible half-edges; the source's convergence of
+the free infective and recovered half-edge counts, which depend on the revealed matching, is not
+stated. The chain is the continuous-time Markov chain of
 `MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path`; vertex states are coded
 `0` (susceptible), `1` (infective) and `2` (recovered).
 
@@ -109,27 +111,6 @@ theorem_wanted tendsto_epidemicProb_deviation (d : (n : ℕ) → Fin n → ℕ)
         ε < |(susceptibleHalfEdges (d n) (path t) : ℝ) / n - hS αS p (θ t)|) atTop (𝓝 0) ∧
       Tendsto (fun n : ℕ => epidemicProb (d n) simple β ρ (hQ n) (x₀ n) fun path =>
         ε < |(finalSusceptible path : ℝ) / n - vS αS p θinf|) atTop (𝓝 0)
-
-/-- **Small outbreaks below threshold** (Janson, Luczak and Windridge 2014, Theorems 2.9(i)
-and 2.10). Assume the degree conditions (D1)–(D6) (`Conditions`), `β > 0`, `ρ ≥ 0`,
-`α_I = μ_I = 0`, that for every `n ≥ 1` some initially infective vertex has nonzero degree, and
-for the simple graph (`simple = true`) also (G1) (`SquareSumBound`). If `R₀ ≤ 1` (so in
-particular `(p_k)` has a finite second moment; `R₀` takes values in `[0, ∞]`), then for every
-`ε > 0` the probability that more than `ε n` of the initially susceptible vertices ever get
-infected (`n_S - S_∞ > ε n`) tends to `0`, on the configuration multigraph (`simple = false`) or
-on the uniform simple graph (`simple = true`). (`hQ` records that each epidemic rate matrix is a
-rate matrix.)
-
-Source: Janson, Luczak and Windridge (2014), Theorems 2.9 and 2.10. -/
-theorem_wanted tendsto_epidemicProb_large_of_R0_le_one (d : (n : ℕ) → Fin n → ℕ)
-    (x₀ : (n : ℕ) → Fin n → Fin 3) (p : ℕ → ℝ) (αS αR lam μ μS μR β ρ : ℝ)
-    (hcond : Conditions d x₀ p αS 0 αR lam μ μS 0 μR ρ)
-    (hβ : 0 < β) (hρ : 0 ≤ ρ) (hinf : ∀ n, 0 < n → ∃ i, x₀ n i = 1 ∧ 0 < d n i)
-    (simple : Bool) (hG1 : simple = true → SquareSumBound d)
-    (hQ : ∀ n (σ : Matching (d n)), IsRateMatrix (sirRateMatrix (mult σ) β ρ))
-    (hR0 : R0 αS μ β ρ p ≤ 1) (ε : ℝ) (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => epidemicProb (d n) simple β ρ (hQ n) (x₀ n) fun path =>
-      ε * n < (count 0 (x₀ n) : ℝ) - finalSusceptible path) atTop (𝓝 0)
 
 /-- **Large outbreaks above threshold** (Janson, Luczak and Windridge 2014, Theorems 2.9(ii)(a),
 (ii)(c) and 2.10). Assume the degree conditions (D1)–(D6) (`Conditions`), `β > 0`, `ρ ≥ 0`,
