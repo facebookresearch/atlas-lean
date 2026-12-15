@@ -5,6 +5,7 @@
 - [Relative singular homology of a pair of spaces](relative-homology.md)
 - [Long exact sequence of a pair in singular homology](homology-long-exact-sequence-pair.md)
 - [The homology of a good pair is the reduced homology of its quotient](good-pair-quotient-homology.md)
+- [A singular chain with compact image in a nested union of opens lies in one stage](singular-chain-nested-union-one-stage.md)
 - [What a sphere embedding tells us about its complement](sphere-embedding-complement.md)
 - [Relative singular homology of the pair $(D^n, S^{n-1})$: $H_k(D^n, S^{n-1}) \cong \mathbb{Z}$ for $k = n$ and $0$ for $k \ne n$](disk-sphere-pair-homology.md)
 - [Homotopic maps induce the same maps on singular homology](homology-homotopy-invariance.md)
