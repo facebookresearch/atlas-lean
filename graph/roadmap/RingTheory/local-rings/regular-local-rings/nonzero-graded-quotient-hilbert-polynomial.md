@@ -18,7 +18,6 @@ This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
 - [Hilbert polynomial of a finitely generated graded module](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
 - [Testing membership in a homogeneous ideal by degree](../../commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md)
 - [Homogeneous generators characterize homogeneous ideals](../../commutative-rings/homogeneous-ideals-and-their-radicals/characterization-by-homogeneous-generators.md)
-- The homogeneous-element dimension estimate and binomial-polynomial degree bound in the proof of Lemma 10.58.10, tag 00K3.
 
 ## Expansion
 
@@ -26,7 +25,7 @@ This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
 - Define multivariate polynomial rings and their grading by total degree.
 - Prove that the numerical polynomial of $k[X_1, \ldots, X_d]$ is
   $n \mapsto \binom{n-1+d}{d-1}$ for $d \geq 1$.
-- Treat the case $d=0$ separately in the degree assertion.
+- Prove the degree assertion for $d=0$.
 
 ## Sources
 
