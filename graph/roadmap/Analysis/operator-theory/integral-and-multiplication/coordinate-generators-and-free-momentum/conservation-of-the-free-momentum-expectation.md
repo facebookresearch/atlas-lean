@@ -1,6 +1,6 @@
 # Conservation of the free momentum expectation
 
-Let $H_0=-\Delta$ on $L^2(\mathbb R^3;\mathbb C)$ and let $P_j$ be the self-adjoint coordinate momentum whose action on the Schwartz space is $-i\partial_{x_j}$. For Schwartz initial data $\psi_0$ and $\psi_t=e^{-itH_0}\psi_0$, the momentum expectation satisfies
+Let $H_0=-\Delta$ be the self-adjoint free Laplacian on $L^2(\mathbb R^3;\mathbb C)$ with domain $H^2(\mathbb R^3;\mathbb C)$ and let $P_j$ be the self-adjoint coordinate momentum whose action on the Schwartz space is $-i\partial_{x_j}$. For Schwartz initial data $\psi_0$ and $\psi_t=e^{-itH_0}\psi_0$, the momentum expectation satisfies
 
 $$\langle\psi_t,P_j\psi_t\rangle=\langle\psi_0,P_j\psi_0\rangle\qquad(t\in\mathbb R).$$
 
@@ -8,6 +8,8 @@ In particular its time derivative is zero. The physical expectation uses a unit 
 
 ## Depends on
 
+- [The unitary exponential of a self-adjoint operator](../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
+- [Self-adjointness of the free Laplacian](../free-laplacian/self-adjointness-of-the-free-laplacian.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Coordinate translation generator and its spectral type](coordinate-translation-generator-and-its-spectral-type.md)
 

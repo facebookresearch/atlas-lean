@@ -4,6 +4,8 @@ On complex $L^2(\mathbb R^3)$, fix a standard coordinate vector $e_j$ and consid
 
 ## Depends on
 
+- [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md)
+- [Infinitesimal generator of a one-parameter unitary group](../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/generator-of-a-one-parameter-unitary-group.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Fourier transform on the Schwartz space](../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
@@ -16,4 +18,4 @@ On complex $L^2(\mathbb R^3)$, fix a standard coordinate vector $e_j$ and consid
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=219), 2nd ed., AMS Graduate Studies in Mathematics 157, §8.1, (8.3)–(8.4) and discussion of essential self-adjointness and Fourier equivalence, pp. 207–208; §7.1, Fourier convention (7.3), differentiation (7.4), proved by integration by parts, and the translation identity (7.5) of Lemma 7.2, stated with proof left as an exercise, p. 188; Plancherel, Theorem 7.5, p. 190.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=219), 2nd ed., AMS Graduate Studies in Mathematics 157, §8.1, (8.3)–(8.4) and discussion of essential self-adjointness and Fourier equivalence, pp. 207–208; §7.1, Fourier convention (7.3), p. 187; differentiation (7.4), proved by integration by parts, and the translation identity (7.5) of Lemma 7.2, stated with proof left as an exercise, p. 188; Plancherel, Theorem 7.5, p. 190.
