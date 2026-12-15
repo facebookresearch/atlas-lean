@@ -4,7 +4,7 @@ Let $p$ be the Bézier curve with control points $c_0, \dots, c_n$ and let $c^r_
 
 ## Proof depends on
 
-- [The de Casteljau algorithm](the-de-casteljau-algorithm.md)
+- [The de Casteljau algorithm for Bézier curves](de-casteljau-algorithm-for-bezier-curves.md)
 
 ## Expansion
 
