@@ -22,8 +22,8 @@ then $b$ is a nonzero constant [polynomial](../../../../Algebra/polynomials/univ
 
 ## Expansion
 
-- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$.
-- Define the rational function field $K(x)$ in an indeterminate $x$ over a field $K$.
+- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$ (used without proof in the first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2).
+- Define the rational function field $K(x)$ in an indeterminate $x$ over a field $K$ (used without definition in Beals–Wetherell–Zieve, §1, p. 1 of arXiv:0707.1552v2).
 
 ## Sources
 
