@@ -10,7 +10,9 @@ $\eta(v_i) \ne \eta(v'_i)$ for every $i$. A union of such queries with a common 
 ($\mathrm{UCQ}^{\ne}$) returns the union of their answer sets. Containment $q \subseteq q'$ means
 $q(D) \subseteq q'(D)$ for every database $D$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 

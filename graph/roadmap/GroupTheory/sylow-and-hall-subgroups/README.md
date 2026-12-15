@@ -11,4 +11,5 @@ Sylow theory and its generalization to sets of primes: Hall π-subgroups, the cl
 - [Pronormality of Hall subgroups](pronormality-of-hall-subgroups/README.md)
 - [Sylow complements and bases in finite solvable groups](hall-subgroups-solvable/README.md)
 - [Sylow theorems](sylow-theorems/README.md)
+- [Transfer and normal p-complements](transfer-and-normal-p-complements/README.md)
 - [Finite groups have subgroups of every prime-power order dividing their order (Sylow existence)](sylow-existence.md)
