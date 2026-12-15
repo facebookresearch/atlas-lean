@@ -27,16 +27,16 @@ These two cases are exactly the cases in which $\Gamma$ is not virtually free (T
 ## Expansion
 
 - Define a locally finite graph (Esperet–Giocanti–Legrand-Duchesne, Section 2).
-- Define the Cayley graph $\mathrm{Cay}(\Gamma,S)$ of a finitely generated group $\Gamma$ with respect to a finite generating set $S$ (Esperet–Giocanti–Legrand-Duchesne, Section 2).
+- Define the Cayley graph $\mathrm{Cay}(\Gamma,S)$ of a [finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) $\Gamma$ with respect to a finite generating set $S$ (Esperet–Giocanti–Legrand-Duchesne, Section 2).
 - Define a minor of a locally finite graph, including the countable clique $K_\infty$ as a minor (Esperet–Giocanti–Legrand-Duchesne, Section 1).
 - Define an accessible group (Esperet–Giocanti–Legrand-Duchesne, Section 2).
 - Define a planar discontinuous group (Esperet–Giocanti–Legrand-Duchesne, Section 5.4).
 - Define the fundamental group of a closed orientable surface of genus $g\ge1$ (Esperet–Giocanti–Legrand-Duchesne, Section 5.4).
-- Prove that every finitely generated $K_\infty$-minor-free group is accessible (Esperet–Giocanti–Legrand-Duchesne, Corollary 1.5).
-- Prove that in a finite graph of groups decomposition of a finitely generated $K_\infty$-minor-free group with finite edge groups, the vertex groups are finitely presented (stated without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
+- Prove that every [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) $K_\infty$-minor-free group is accessible (Esperet–Giocanti–Legrand-Duchesne, Corollary 1.5).
+- Prove that in a finite graph of groups decomposition of a finitely generated $K_\infty$-minor-free group with finite edge groups, the vertex groups are [finitely presented](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) (stated without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
 - Prove that a finitely generated group is virtually free if and only if it is the [fundamental group](../bass-serre-theory/fundamental-group-of-graph-of-groups.md) of a finite [graph of groups](../bass-serre-theory/graph-of-groups.md) with finite vertex groups (used without proof in Esperet–Giocanti–Legrand-Duchesne, Theorem 2.5, citing Karrass–Pietrowski–Solitar).
 - Prove that one-ended planar groups are exactly infinite planar discontinuous groups (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, citing Zieschang, Section 4).
-- Prove that every planar discontinuous group contains the fundamental group of a closed orientable surface of genus at least $1$ as a subgroup of finite index (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.9, citing BN and Fox).
+- Prove that every planar discontinuous group contains the fundamental group of a closed orientable surface of genus at least $1$ as a [subgroup](../../../GroupTheory/group-basics/subgroup.md) of finite index (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.9, citing BN and Fox).
 - Prove that, for a group $\Gamma$ with finite generating set $S$ and a finitely generated subgroup $\Gamma'$ of $\Gamma$, there is a finite generating set $S'$ of $\Gamma'$ such that $\mathrm{Cay}(\Gamma',S')$ is a minor of $\mathrm{Cay}(\Gamma,S)$ (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.11, citing Babai).
 - Prove that a locally finite, [vertex-transitive](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md), non-planar, one-ended graph contains $K_\infty$ as a minor (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.12, citing Thomassen 1992, Theorem 5.7).
 - Prove that if a finitely generated subgroup of a finitely generated group has undecidable [domino problem](domino-problem-of-a-group.md), so does the whole group (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8, citing Aubrun–Barbieri–Jeandel, Proposition 9.3.30).
@@ -44,7 +44,7 @@ These two cases are exactly the cases in which $\Gamma$ is not virtually free (T
 - Prove that every finite group has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
 - Prove that a finitely generated group with $2$ ends is virtually $\mathbb Z$ (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
 - Prove that every finitely generated virtually $\mathbb Z$ group has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
-- Prove that every finitely generated virtually free group has decidable [domino problem](domino-problem-of-a-group.md) (stated without proof in Esperet–Giocanti–Legrand-Duchesne, Section 1).
+- Prove that every finitely generated virtually [free group](../../../GroupTheory/free-groups/free-group.md) has decidable [domino problem](domino-problem-of-a-group.md) (stated without proof in Esperet–Giocanti–Legrand-Duchesne, Section 1).
 
 ## Sources
 
