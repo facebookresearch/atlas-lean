@@ -1,6 +1,6 @@
 # Epimorphisms of commutative rings
 
-A ring map is epic when maps *out of its target* are determined by their composites with it. This is not the same as reaching every element of the target: the inclusion $\mathbb Z\hookrightarrow\mathbb Q$ is epic but not surjective (Riehl, Exercise 1.2.iv). The tensor square tests right cancellation, while module finiteness gives a condition under which epimorphisms really are surjective.
+A ring map is epic when maps *out of its target* are determined by their composites with it. This is not the same as reaching every element of the target: the inclusion $\mathbb Z\hookrightarrow\mathbb Q$ is epic but not surjective (Riehl, Exercise 1.2.iv). The tensor square tests right cancellation. Restriction of scalars gives a second test by full faithfulness.
 
 ## The tensor-square criterion
 
@@ -8,15 +8,8 @@ A ring map is epic when maps *out of its target* are determined by their composi
 - [Epi algebras defined by multiplication on the tensor square](epi-algebra.md)
 - [Testing an epi algebra on pure tensors with a unit factor](tensor-unit-test.md)
 
-## Examples and the role of finiteness
-
-- [A surjective structure map makes an algebra epi](surjective-structure-maps.md)
-- [A localization map is an epimorphism of commutative rings](localization.md)
-- [A commutative ring map is surjective exactly when it is finite and epic](finite-epimorphisms.md)
-
 ## Change of scalars
 
-- [Scalar extension back to an epi algebra recovers its modules](scalar-action-isomorphism.md)
 - [Detecting ring epimorphisms by restriction of scalars](restriction-of-scalars.md)
 
 ## Sources
