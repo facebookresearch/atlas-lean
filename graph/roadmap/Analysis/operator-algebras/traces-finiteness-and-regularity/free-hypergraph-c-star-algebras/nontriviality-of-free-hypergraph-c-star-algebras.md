@@ -18,10 +18,10 @@ The algebra $C^*(H)$ is nonzero exactly when $H$ has a quantum representation on
 ## Proof depends on
 
 - [Karp's HITTING SET is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-hitting-set/exact-hitting-set-np-complete.md)
+- [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](../../../../QuantumInformation/quantum-foundations/tsirelson-problem-and-connes-embedding/perfect-commuting-operator-play-is-undecidable.md)
 
 ## Expansion
 
-- Prove that the halting problem reduces, through the word problem for finitely presented groups, to deciding whether a finite binary linear constraint system over $\mathbb{Z}_2$ admits a perfect commuting-operator strategy on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, paragraph after Theorem 3.1, citing Slofstra 2016).
 - Prove that there is a computable reduction sending each finite binary linear constraint system over $\mathbb{Z}_2$ to a finite hypergraph $H$ whose free hypergraph C*-algebra $C^*(H)$ is nonzero if and only if the system admits a quantum solution on a nonzero Hilbert space (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, Theorem 3.1, p. 13, citing Fritz 2021, Corollary 11).
 - Prove that the problem of determining whether $C^*(H) = 0$ for a finite hypergraph $H$ is semi-decidable (used without proof in Fritz 2020, arXiv:1808.09220v3, Section 3, p. 13, citing Fritz, Netzer, and Thom 2014).
 - Prove that every free hypergraph C*-algebra $C^*(H)$ is computably isomorphic to $C^*(H')$ for a finite hypergraph $H'$ in which every edge has cardinality $3$ and any two distinct edges intersect in at most one vertex (Fritz 2020, arXiv:1808.09220v3, Section 2, Lemma 2.15, p. 9).
