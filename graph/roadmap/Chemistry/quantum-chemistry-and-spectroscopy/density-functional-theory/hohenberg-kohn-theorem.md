@@ -10,15 +10,12 @@ Graduate/research. The theorem underlies density-functional theory; Lieb showed 
 
 ## Depends on
 
+- [Many-body Schrödinger Hamiltonian](many-body-schrodinger-hamiltonian.md)
 - [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Using $\Psi_2$ as a trial state for $H^N(v_1)$ gives $E_1\le E_2+\int(v_1-v_2)\rho$, and symmetrically $E_2\le E_1+\int(v_2-v_1)\rho$, since the densities agree; adding shows equality, so $\Psi_2$ minimizes the form of $H^N(v_1)$ and is an eigenfunction of it. Subtracting the two eigenvalue equations gives $\sum_i(v_1-v_2)(x_i)\,\Psi_2=(E_1-E_2)\Psi_2$ almost everywhere, for every spin component. Choose a nonzero spin component; it solves a scalar Schrödinger equation and lies in $H^2_{\mathrm{loc}}$, so by the strong unique continuation property (Garrigue, Corollary 1.2) it vanishes only on a null set. Hence $\sum_i(v_1-v_2)(x_i)=E_1-E_2$ almost everywhere on $\mathbb R^{dN}$, and freezing all but one variable (Fubini) shows $v_1-v_2$ is a.e. constant. Missing prerequisites on the graph: the form realization of $H^N(v)$ with $H^2_{\mathrm{loc}}$ regularity of eigenfunctions, and strong unique continuation for many-body Schrödinger operators. The corollary and theorem displays of arXiv:1804.07564v7 print the exponent condition as $p>\max(2d/3)$; the abstract and proof use $p>\max(2d/3,2)$, as here.
+- [Unique continuation for many-body Schrödinger operators](many-body-unique-continuation.md)
 
 ## Sources
 
