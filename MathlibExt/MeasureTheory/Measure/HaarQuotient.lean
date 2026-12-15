@@ -56,6 +56,7 @@ private noncomputable def orb (H : Subgroup G) (μH : Measure H)
     (φ : G → ℝ≥0∞) (g : G) : ℝ≥0∞ :=
   ∫⁻ x : H, φ ((x : G) * g) ∂μH
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem orb_mul_left (H : Subgroup G) (μH : Measure H)
     [μH.IsMulRightInvariant] (φ : G → ℝ≥0∞) (x₀ : H) (g : G) :
     orb H μH φ ((x₀ : G) * g) = orb H μH φ g := by
@@ -78,6 +79,7 @@ private theorem orb_out_mk (H : Subgroup G) (μH : Measure H)
   rw [← hx₀]
   exact orb_mul_left H μH φ x₀ g
 
+omit [LocallyCompactSpace G] in
 private theorem measurable_comp_mul (H : Subgroup G) {φ : G → ℝ≥0∞}
     (hφ : Measurable φ) : Measurable fun p : G × H => φ ((p.2 : G) * p.1) := by
   apply hφ.comp
@@ -85,6 +87,7 @@ private theorem measurable_comp_mul (H : Subgroup G) {φ : G → ℝ≥0∞}
     (continuous_subtype_val.comp continuous_snd).mul continuous_fst
   exact hcont.measurable
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem measurable_subtype_mul (H : Subgroup G) (g : G) :
     Measurable fun x : H => (x : G) * g :=
   (continuous_subtype_val.mul continuous_const).measurable
@@ -94,6 +97,7 @@ private theorem measurable_orb (H : Subgroup G) (μH : Measure H) [SFinite μH]
   unfold orb
   exact (measurable_comp_mul H hφ).lintegral_prod_right'
 
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] [BorelSpace G] in
 private theorem secondCountable_subgroup (H : Subgroup G) :
     SecondCountableTopology H :=
   Topology.IsInducing.subtypeVal.secondCountableTopology
