@@ -6,10 +6,6 @@ Let $(X, \mathcal{F}, \mu)$ be a probability space and $T : X \to X$ a measurabl
 2. For every $A \in \mathcal{F}$ with $\mu(A) > 0$, the set $\bigcup_{n \ge 1} T^{-n}A$ of points that enter $A$ at some time $n \ge 1$ has measure $1$.
 3. For all $A, B \in \mathcal{F}$ with $\mu(A) > 0$ and $\mu(B) > 0$, there is an integer $n \ge 1$ with $\mu(T^{-n}A \cap B) > 0$.
 
-## Remarks
-
-The source states: "Theorem 1.6.1 Let $(X, \mathcal{F}, \mu)$ be a probability space and $T : X \to X$ measure preserving. The following are equivalent: (i) $T$ is ergodic. […] (iii) If $A \in \mathcal{F}$ with $\mu(A) > 0$, then $\mu(\cup_{n=1}^{\infty} T^{-n}A) = 1$. (iv) If $A, B \in \mathcal{F}$ with $\mu(A) > 0$ and $\mu(B) > 0$, then there exists $n > 0$ such that $\mu(T^{-n}A \cap B) > 0$." (Dajani and Dirksin, p. 20). The exercise of Benoist and Paulin reads: "Soit $(X, \mathcal{B}, \mu)$ un espace de probabilité, et $f : X \to X$ une application mesurable qui préserve $\mu$. Montrer que $f$ est ergodique, si et seulement si pour tous $A, B$ dans $\mathcal{B}$ tels que $\mu(A) > 0$ et $\mu(B) > 0$, il existe $n$ dans $\mathbb{N} - \{0\}$ tel que $\mu(f^{-n}(A) \cap B) > 0$." (E.4.15, p. 34).
-
 ## Depends on
 
 - [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
