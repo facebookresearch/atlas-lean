@@ -1,6 +1,6 @@
 # Game graph of a synchronous game
 
-Let $\mathcal G=(Q,A,\pi,V)$ be a synchronous nonlocal game. Here $Q$ and $A$ are the common finite question and answer sets of the two players, $\pi$ is a probability distribution on $Q\times Q$, and
+Let $\mathcal G=(Q,A,\pi,V)$ be a synchronous [nonlocal game](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md). Here $Q$ and $A$ are the common finite question and answer sets of the two players, $\pi$ is a probability distribution on $Q\times Q$, and
 
 $$
 V:Q\times Q\times A\times A\longrightarrow\{0,1\}
@@ -12,9 +12,7 @@ $$
 V(q,q;a,a')=1\quad\Longleftrightarrow\quad a=a'.
 $$
 
-The page [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md) uses a different convention: a symmetric question distribution $\mu$ with $\mu(x,x)>0$ whenever $x$ has positive marginal probability, and only the requirement that unequal answers to equal questions lose.
-
-The game graph $X(\mathcal G)$ is the undirected graph with vertex set $Q\times A$. Its adjacency relation is defined by
+The game graph $X(\mathcal G)$ is the [undirected graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) with vertex set $Q\times A$. Its adjacency relation is defined by
 
 $$
 (q,a)\sim(q',a')
@@ -28,11 +26,6 @@ If $A$ is empty, the vertex set $Q\times A$ is empty.
 
 - [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
-- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
-
-## Proof depends on
-
-None; this is a definition.
 
 ## Sources
 
