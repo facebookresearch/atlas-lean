@@ -67,7 +67,7 @@ private lemma parity_pauli_site (j : Fin N) (b : Basis N) :
     simp [dotProduct, siteMask]
   unfold parity
   rw [pauliXZ_mul, pauliXZ_mul]
-  simp [hd, add_comm]
+  simp [hd, add_comm, show (1 : ZMod 2).val = 1 by decide]
 
 /-- Original spin parity P = ∏ Z_j anticommutes with a_j = (∏_{r<j} Z_r) X_j. -/
 lemma parity_majoranaX (j : Fin N) :
@@ -191,7 +191,7 @@ noncomputable def physicalStateProjector (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) : Operator N :=
   parityProjector N odd * occupationProjector J h odd Finset.univ config
 
-/-- Q_q(σ) = P_q E_q(σ) is idempotent, including configurations whose physical projection is zero. -/
+/-- Q_q(σ) = P_q E_q(σ) is idempotent, including zero physical projections. -/
 lemma physicalStateProjector_idempotent (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     physicalStateProjector J h odd config * physicalStateProjector J h odd config =
       physicalStateProjector J h odd config := by
