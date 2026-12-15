@@ -16,6 +16,8 @@ public import MathlibExt.Combinatorics.DoubledEdgeWalks
 
 The walk `0, 1, 0` on two points traverses its one edge twice; the walk `0, 1, 2, 0, 1` on three
 points traverses the edge `s(1, 2)` once, and a walk with a step that stays put is not doubled.
+The walk `0, 1, 0, 1, 2, 1, 2` on three points is doubled, although it is not closed and traverses
+each of its edges three times.
 Exactly two walks of length `2` on two points are doubled and visit both points, `0, 1, 0` and
 `1, 0, 1`, well within the bound `2² · 9 = 36`.
 -/
@@ -28,6 +30,10 @@ namespace MathlibExtTest.Combinatorics.DoubledEdgeWalks
 
 /-- The walk `0, 1, 0` traverses the edge `s(0, 1)` twice. -/
 example : IsDoubledWalk (q := 1) (![0, 1, 0] : Fin 3 → Fin 2) := by decide
+
+/-- The walk `0, 1, 0, 1, 2, 1, 2` is doubled: it is not closed, and it traverses each of its edges
+three times. -/
+example : IsDoubledWalk (q := 3) (![0, 1, 0, 1, 2, 1, 2] : Fin 7 → Fin 3) := by decide
 
 /-- The walk `0, 1, 2, 0, 1` traverses the edge `s(1, 2)` only once. -/
 example : ¬ IsDoubledWalk (q := 2) (![0, 1, 2, 0, 1] : Fin 5 → Fin 3) := by decide
