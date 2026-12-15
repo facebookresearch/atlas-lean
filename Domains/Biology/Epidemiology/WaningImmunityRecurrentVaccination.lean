@@ -588,7 +588,7 @@ private theorem measureReal_Ioi_zero_eq_one [IsProbabilityMeasure ρ] (h0 : ρ (
   simp
 
 /-- A probability measure on `[0, ∞)` without atoms gives mass one to `(0, ∞)`. -/
-private theorem ae_pos [IsProbabilityMeasure ρ] (h0 : ρ (Iio 0) = 0) (hρ : ∀ t, ρ {t} = 0) :
+private theorem ae_pos (h0 : ρ (Iio 0) = 0) (hρ : ∀ t, ρ {t} = 0) :
     ∀ᵐ t ∂ρ, 0 < t := by
   have h : ρ (Iic 0) = 0 := by
     rw [← Iio_union_right]
@@ -1134,8 +1134,8 @@ private theorem VacAdmissible.ae_nonneg {ν : Measure ℝ} (hν : VacAdmissible 
   rw [ae_iff]
   simpa [not_le] using (show ν {a : ℝ | a < 0} = 0 from hν.measure_Iio)
 
-private theorem VacAdmissible.ae_nonneg_prod {ν : Measure ℝ} (hν : VacAdmissible ν) (P : Measure Ω)
-    [SFinite P] : ∀ᵐ p ∂(P.prod ν), 0 ≤ p.2 := by
+private theorem VacAdmissible.ae_nonneg_prod {ν : Measure ℝ} (hν : VacAdmissible ν) (P : Measure Ω) :
+    ∀ᵐ p ∂(P.prod ν), 0 ≤ p.2 := by
   have := hν.isProbabilityMeasure
   rw [Measure.ae_prod_iff_ae_ae (measurableSet_le measurable_const measurable_snd)]
   exact ae_of_all _ fun _ => hν.ae_nonneg
@@ -2203,7 +2203,7 @@ private theorem SuscAdmissible.withVacLaw (hσ : M.SuscAdmissible) (ν : Measure
   ⟨hσ.1, hσ.2, hσ.3, hσ.4, hσ.5⟩
 
 private theorem SuscAdmissible.integrable_meanCumSusc (hσ : M.SuscAdmissible) {ν : Measure ℝ}
-    [IsFiniteMeasure ν] (hint : Integrable id ν) : Integrable M.meanCumSusc ν :=
+    (hint : Integrable id ν) : Integrable M.meanCumSusc ν :=
   Integrable.mono' hint.abs hσ.continuous_meanCumSusc.aestronglyMeasurable
     (ae_of_all _ fun t => by rw [Real.norm_eq_abs]; exact hσ.abs_meanCumSusc_le t)
 
