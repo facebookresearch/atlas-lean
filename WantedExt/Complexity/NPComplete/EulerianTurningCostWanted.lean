@@ -32,7 +32,7 @@ on bitstrings decoded with the canonical `MetaMathlibExt.BitstringEncoding`:
   consecutive edges occur, and are consecutive, in the rotation at their common vertex?
 
 Recorded statements: membership of `eulerianTurningCostDec` in NP; polynomial-time many-one
-reductions from SAT (`Cslib.CookLevin.satDec`) to the first three problems, which give their
+reductions from SAT (`Cslib.CookLevin.satDec`) to the first two problems, which give their
 NP-hardness through `Cslib.Complexity.NPHard.of_polyManyOneRed`; and membership of
 `planeATrailTurningCostDec` in P. The source reduces from 3-SAT; a reduction from SAT follows by
 composing with the reduction from SAT to 3SAT.

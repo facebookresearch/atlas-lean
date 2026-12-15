@@ -30,7 +30,9 @@ def switchBlock (n : ℕ) : List (Fin n × Fin n) :=
     ((List.finRange n).filter fun j => decide (i ≠ j)).map fun j => (i, j)
 
 /-- **Fixed switch schedule for routing permutations.**
-The complete switch schedule consists of one block per wire.
+For `n` wire positions the schedule is `n` copies of the same block. Each block lists all
+ordered pairs of distinct positions, in increasing order of the first index and then the
+second. A pair prescribes a switch between those two positions.
 
 Source: introduced here. -/
 def switchSchedule (n : ℕ) : List (Fin n × Fin n) :=

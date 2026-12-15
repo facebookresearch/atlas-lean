@@ -95,7 +95,11 @@ def costRows : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   G.costKeys.map fun k => (k.1.val, k.2.1.val, k.2.2.val, 1, 1)
 
 /-- **Canonical instance data for a numbered turning-cost graph.**
-Encode the graph with a zero bound and costs in `{0, 1}`.
+The instance `(n, E, C, 0, 1)` records the vertex count `n`, the edge and cost tables, and a
+bound of `0 / 1`. `E` lists the endpoints of each edge in edge-index order and in their supplied
+orientation. The cost table `C` has one row `(v, e, f, 1, 1)` for each cost-one key with
+`e ≤ f`, in filtered candidate order, or in lexicographic key order if no candidate list is
+supplied. Unlisted pairings are interpreted as zero.
 
 Source: introduced here. -/
 def instanceData : TurningCostInstance := (n, G.edgeRows, G.costRows, 0, 1)

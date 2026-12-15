@@ -45,8 +45,10 @@ def junctionRingEnds {n : ℕ} : JunctionRingEdge n → Sym2 (JunctionRingVertex
   | .inr (i, b) => s(.inl i, .inr (i, b))
 
 /-- **Variable ring as a loopless edge-indexed multigraph.**
-The variable ring as a loopless edge-indexed multigraph when it has at least two junctions.
-Parallel rails have distinct edge identities even if their endpoints agree.
+For `n ≥ 2` junctions `0, …, n - 1`, there are three parallel rails `(i, r)` with `r < 3`
+from junction `i` to junction `i + 1` modulo `n`. Each junction `i` also has two terminal
+edges `(i, b)` to distinct terminal vertices `(i, false)` and `(i, true)`. Parallel rails
+are distinct edges, so every junction is incident to eight edges.
 
 Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
 and the complexity of Eulerian circuits with turning costs*
@@ -181,9 +183,12 @@ theorem junction_adjacent_symm : ∀ i j : Fin 8,
     (j = i + 1 ∨ j = i - 1) ↔ (i = j + 1 ∨ i = j - 1) := by decide
 
 /-- **Turning costs at a junction are determined by cyclic adjacency.**
-Ring turns cost zero at a junction exactly for adjacent ports in its cyclic list. All other
-junction turns cost one; costs at the open terminal endpoints are zero. The port numbers are
-used only for incident edges when a circuit traverses the ring.
+In a loopless ring, port `0` of junction `i` is the terminal edge `(i, false)`. Ports `1, 2, 3`
+are the incoming rails `(i - 1, 2)`, `(i - 1, 1)`, `(i - 1, 0)`, with indices modulo `n`.
+Port `4` is the terminal edge `(i, true)`, and ports `5, 6, 7` are the outgoing rails
+`(i, 0)`, `(i, 1)`, `(i, 2)`. The cost is zero for consecutive port numbers in the cyclic
+order modulo eight and one otherwise. The same formula uses the assigned port numbers even
+for nonincident edges. All pairings at a terminal vertex cost zero.
 
 Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
 turning costs* (§5.2, Figure 8)][ellisMonaghan2013turningCosts]. -/

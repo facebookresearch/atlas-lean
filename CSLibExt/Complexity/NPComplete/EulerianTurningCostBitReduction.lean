@@ -64,11 +64,16 @@ theorem turningCostDec_rejects_empty : zeroOneEulerianTurningCostMaxDegreeEightD
   rfl
 
 /-- **Canonical degree-eight turning-cost transformation.**
-The functional specification of the bitstring transformation from canonical 3SAT.
+A bitstring that does not decode to a canonical CNF formula, or decodes to one with a clause
+of more than three literals, maps to the empty bitstring, which the target rejects. Otherwise
+prepare the clauses as triangles. If none remain, encode the one-vertex instance
+`(1, [], [], 0, 1)` with no edges and bound zero. Otherwise encode the numbered instance data
+of the triangles' degree-eight reduction graph.
 
 Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
 and the complexity of Eulerian circuits with turning costs*
-(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. The bitstring conventions are introduced
+here. -/
 def sat3TurningCostBits (x : List Bool) : List Bool :=
   match prepareTriangleBits x with
   | none => []
@@ -76,12 +81,15 @@ def sat3TurningCostBits (x : List Bool) : List Bool :=
     if φ.isEmpty then bitEncode emptyFormulaData else bitEncode φ.reductionData
 
 /-- **The graph transformation preserves 3SAT acceptance.**
-The canonical 3SAT predicate and the target predicate agree after this transformation, for
-all bitstrings, including failed decodes and clauses wider than three literals.
+For every bitstring `x`, the zero-cost problem on maximum degree eight
+(`zeroOneEulerianTurningCostMaxDegreeEightDec`) accepts `sat3TurningCostBits x` exactly when
+canonical 3SAT (`sat3Dec`) accepts `x`. This includes bitstrings that fail to decode and
+formulas with a clause wider than three literals.
 
 Source: The graph construction follows [Ellis-Monaghan et al., *DNA origami
 and the complexity of Eulerian circuits with turning costs*
-(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. -/
+(§5.2, Theorem 4)][ellisMonaghan2013turningCosts]. The all-bitstring equivalence is derived
+here. -/
 theorem sat3TurningCostBits_accepts_iff (x : List Bool) :
     zeroOneEulerianTurningCostMaxDegreeEightDec (sat3TurningCostBits x) = true ↔
       sat3Dec x = true := by
