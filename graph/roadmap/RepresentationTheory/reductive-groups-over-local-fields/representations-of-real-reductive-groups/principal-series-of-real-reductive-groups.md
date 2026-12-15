@@ -46,7 +46,7 @@ Atiyah–Schmid construction, each citing the sources below with locators.
 It also writes out these steps of its own proof:
 
 - Atiyah and Schmid's application of these to the Dirac operators on $G/K$ in §3 (p. 8), whose output §§4–5 then use, for the Atiyah–Schmid construction.
-- Prove that for every [Harish-Chandra module](harish-chandra-modules.md) $V$ there are a finite-dimensional $P_{\min}$-module $W$ and an embedding of $(\mathfrak{g}, K)$-modules $V \to I(W)$ into a [minimal principal series](minimal-principal-series.md) module (used without proof in Bernstein and Krötz (2014), Theorem 4.4, citing Casselman (1989)).
+- Prove that for every [Harish-Chandra module](harish-chandra-modules.md) $V$ there are a finite-dimensional $P_{\min}$-module $W$ and an embedding of [$(\mathfrak{g}, K)$-modules](g-k-modules-and-harish-chandra-homomorphism.md) $V \to I(W)$ into a [minimal principal series](minimal-principal-series.md) module (used without proof in Bernstein and Krötz (2014), Theorem 4.4, citing Casselman (1989) and Wallach (1988), Corollary 4.2.4).
 
 ## Depends on
 
