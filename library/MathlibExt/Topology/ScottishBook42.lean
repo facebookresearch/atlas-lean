@@ -10,11 +10,11 @@ module
 
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.Topology.MetricSpace.Closeds
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Topology.MetricSpace.Closeds
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 
 /-!
@@ -56,7 +56,13 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private abbrev ConvexCompacts (K : Set E) :=
   {X : NonemptyCompacts E // (X : Set E) ⊆ K ∧ Convex ℝ (X : Set E)}
 
-private theorem isClosed_convex :
+/-- **Convex sets are closed in the hyperspace of nonempty compact sets.** Let $E$ be a real normed
+space. The convex sets among the nonempty compact subsets of $E$ form a closed subset of the space
+`NonemptyCompacts E` of nonempty compact subsets of $E$, whose topology is given by the Hausdorff
+distance.
+
+Source: derived here. -/
+theorem isClosed_convex :
     IsClosed {X : NonemptyCompacts E | Convex ℝ (X : Set E)} := by
   -- Express convexity by the closed inclusion of each weighted sum of two copies of the set.
   have h (a b : ℝ) :
@@ -88,7 +94,13 @@ private theorem isClosed_convex :
     isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_iInter fun _ => by
       simpa only [Set.ofPred_forall] using h a b
 
-private theorem isCompact_convexCompacts {K : Set E} (hK : IsCompact K) :
+/-- **The nonempty compact convex subsets of a compact set form a compact set.** Let $E$ be a real
+normed space and $K \subseteq E$ a compact set. Then the nonempty compact convex subsets of $K$
+form a compact subset of the space `NonemptyCompacts E` of nonempty compact subsets of $E$, whose
+topology is given by the Hausdorff distance.
+
+Source: derived here. -/
+theorem isCompact_convexCompacts {K : Set E} (hK : IsCompact K) :
     IsCompact {X : NonemptyCompacts E | (X : Set E) ⊆ K ∧ Convex ℝ (X : Set E)} :=
   (NonemptyCompacts.isCompact_subsets_of_isCompact hK).inter_right isClosed_convex
 
