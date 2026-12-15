@@ -67,10 +67,12 @@ variable (k : Type u) [Field k] [V.Over (Spec (.of k))]
 
 -- With no divisors, the local intersection number at `P` is `dim_k 𝒪_P`.
 example (P : V) :
-    letI : Algebra k (V.presheaf.stalk P) := (stalkScalar k P).toAlgebra
+    letI : Algebra k (V.presheaf.stalk P) :=
+      (Scheme.stalkAlgebraMap (V.asOver (Spec (.of k))) P).toAlgebra
     localIntersectionNumber k (Fin.elim0 : Fin 0 → AlgebraicCycle V ℤ) P =
       Module.finrank k (V.presheaf.stalk P) := by
-  let : Algebra k (V.presheaf.stalk P) := (stalkScalar k P).toAlgebra
+  let : Algebra k (V.presheaf.stalk P) :=
+    (Scheme.stalkAlgebraMap (V.asOver (Spec (.of k))) P).toAlgebra
   have h : ∃ f : Fin 0 → V.presheaf.stalk P,
       ∀ i, IsLocalEquation ((Fin.elim0 : Fin 0 → AlgebraicCycle V ℤ) i) P (f i) :=
     ⟨Fin.elim0, fun i ↦ i.elim0⟩

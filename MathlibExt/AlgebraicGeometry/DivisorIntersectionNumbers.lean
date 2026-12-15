@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
 public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import MathlibExt.AlgebraicGeometry.Group.SchemeTangentSpace
 
 /-!
 # Intersection numbers of divisors
@@ -37,7 +38,6 @@ intersect properly.
 * `IsLinearlyEquivalent`: linear equivalence of divisors.
 * `IsLocalEquation`: a local equation of a divisor at a point.
 * `IntersectProperlyAt`, `IntersectProperly`: proper intersection of `n` divisors.
-* `stalkScalar`: the `k`-algebra structure of a local ring of a scheme over `k`.
 * `localIntersectionNumber`, `properIntersectionNumber`, `intersectionNumber`,
   `intersectionNumberOfRepresentatives`: the intersection numbers.
 
@@ -90,8 +90,8 @@ $\operatorname{ord}_x$ is Mathlib's order of vanishing `AlgebraicGeometry.Scheme
 
 Source: [J. S. Milne, *Algebraic Geometry* (Chapter 12, p. 182)][milne2008ag], where $f$ is a
 local equation for a divisor $D$ on an open set $U$ if the restrictions of $D$ and of
-$\operatorname{div}(f)$ to $U$ agree; the form at the local ring $\mathcal O_P$ is derived
-here. -/
+$\operatorname{div}(f)$ to $U$ agree; for effective $D$, the form at the local ring
+$\mathcal O_P$ is derived here. -/
 def IsLocalEquation [IsIntegral V] [IsLocallyNoetherian V] (D : AlgebraicCycle V ℤ) (P : V)
     (f : V.presheaf.stalk P) : Prop :=
   f ≠ 0 ∧ ∀ x : V, coheight x = 1 → x ⤳ P →
@@ -118,19 +118,13 @@ def IntersectProperly {n : ℕ} (D : Fin n → AlgebraicCycle V ℤ) : Prop :=
 
 variable (k : Type u) [Field k] [V.Over (Spec (.of k))]
 
-/-- **The $k$-algebra structure of a local ring.** For a scheme $V$ over a field $k$ and
-$P \in V$, the ring homomorphism $k \to \mathcal O_P$ that makes the local ring $\mathcal O_P$ a
-$k$-algebra: the isomorphism $k \cong \Gamma(\operatorname{Spec} k)$, followed by the structure
-morphism $V \to \operatorname{Spec} k$ on global sections and by the germ at $P$. -/
-def stalkScalar (P : V) : k →+* V.presheaf.stalk P :=
-  ((Scheme.ΓSpecIso (.of k)).inv ≫ (V ↘ Spec (.of k)).appTop ≫ V.presheaf.germ ⊤ P trivial).hom
-
 /-- **Local intersection number.** Let $V$ be an integral, locally Noetherian scheme over a field
 $k$, let $D_1, \ldots, D_n$ be divisors on $V$, algebraic cycles with integer coefficients, and
 $P \in V$. If each $D_i$ has a local equation $f_i$ at $P$ (`IsLocalEquation`), then
 $(D_1 \cdots D_n)_P = \dim_k \mathcal O_P / (f_1, \ldots, f_n)$ for one such choice of the $f_i$,
-with $\mathcal O_P$ a $k$-algebra through `stalkScalar`, the dimension being read as $0$ when it
-is infinite. If some $D_i$ has no local equation at $P$, the number is $0$.
+with $\mathcal O_P$ a $k$-algebra through the structure morphism
+(`AlgebraicGeometry.Scheme.stalkAlgebraMap`), the dimension being read as $0$ when it is
+infinite. If some $D_i$ has no local equation at $P$, the number is $0$.
 
 Source: [J. S. Milne, *Algebraic Geometry* (Chapter 12, p. 183)][milne2008ag], for effective
 divisors that intersect properly at $P$ on a nonsingular variety of dimension $n$ over a perfect
@@ -139,7 +133,8 @@ def localIntersectionNumber [IsIntegral V] [IsLocallyNoetherian V] {n : ℕ}
     (D : Fin n → AlgebraicCycle V ℤ) (P : V) : ℕ :=
   open Classical in
   if h : ∃ f : Fin n → V.presheaf.stalk P, ∀ i, IsLocalEquation (D i) P (f i) then
-    letI : Algebra k (V.presheaf.stalk P) := (stalkScalar k P).toAlgebra
+    letI : Algebra k (V.presheaf.stalk P) :=
+      (Scheme.stalkAlgebraMap (V.asOver (Spec (.of k))) P).toAlgebra
     Module.finrank k (V.presheaf.stalk P ⧸ Ideal.span (Set.range h.choose))
   else 0
 
@@ -147,7 +142,8 @@ def localIntersectionNumber [IsIntegral V] [IsLocallyNoetherian V] {n : ℕ}
 $D_1, \ldots, D_n$ on an integral, locally Noetherian scheme $V$ over a field $k$, algebraic
 cycles with integer coefficients, $(D_1 \cdots D_n)$ is the sum of the local intersection numbers
 $(D_1 \cdots D_n)_P$ (`localIntersectionNumber`) over the points $P$ of
-$|D_1| \cap \ldots \cap |D_n|$. The sum is read as $0$ when this set is infinite.
+$|D_1| \cap \ldots \cap |D_n|$. The sum is read as $0$ when infinitely many of the local numbers
+are nonzero; on a variety only the isolated points of the intersection contribute.
 
 Source: [J. S. Milne, *Algebraic Geometry* (Chapter 12, p. 183)][milne2008ag], for effective
 divisors that intersect properly. -/

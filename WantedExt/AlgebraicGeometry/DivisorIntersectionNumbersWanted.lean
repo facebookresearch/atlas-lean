@@ -86,8 +86,9 @@ extension to divisors that are not effective, Lemma 12.7 (invariance under linea
 with a proof for $n \le 2$ and the general case referred to Shafarevich, IV.1.3, and the
 definition through linearly equivalent divisors after Lemma 12.8 are on p. 184. The finiteness in
 item 1 and the equivalence of the two forms of proper intersection are stated there without
-proof. That the extension agrees with the intersection number of effective divisors (item 2) is
-derived here. The source does not prove that the local intersection number does not depend on
+proof. That the extension agrees with the intersection number of effective divisors (item 2)
+follows from the definitions: every choice of signs with a minus sign has the zero divisor in
+that slot. The source does not prove that the local intersection number does not depend on
 the choice of the local equations, nor that the number of item 4 does not depend on the choice of
 the $D_i'$. -/
 public theorem_wanted intersectionNumbers_linearEquivalence {k : Type u} [Field k]
@@ -101,7 +102,8 @@ public theorem_wanted intersectionNumbers_linearEquivalence {k : Type u} [Field 
       IntersectProperlyAt D P →
       (∃ f : Fin n → V.presheaf.stalk P, ∀ i, IsLocalEquation (D i) P (f i)) ∧
       ∀ f : Fin n → V.presheaf.stalk P, (∀ i, IsLocalEquation (D i) P (f i)) →
-        letI : Algebra k (V.presheaf.stalk P) := (stalkScalar k P).toAlgebra
+        letI : Algebra k (V.presheaf.stalk P) :=
+          (Scheme.stalkAlgebraMap (V.asOver (Spec (.of k))) P).toAlgebra
         FiniteDimensional k (V.presheaf.stalk P ⧸ Ideal.span (Set.range f)) ∧
           Module.finrank k (V.presheaf.stalk P ⧸ Ideal.span (Set.range f)) =
             localIntersectionNumber k D P) ∧
