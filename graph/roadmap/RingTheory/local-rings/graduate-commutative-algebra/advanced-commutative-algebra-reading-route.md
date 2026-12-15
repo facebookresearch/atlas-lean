@@ -72,7 +72,7 @@ $\dim k[[x_1, \ldots, x_n]] = n$ from the dimension theorem.
    and [rings](../depth-and-regular-sequences/cohen-macaulay-local-ring.md),
    [their localizations](../depth-and-regular-sequences/cohen-macaulay-localization.md)
    and [the dimension formula](../depth-and-regular-sequences/cohen-macaulay-local-ring-dimension-formula.md).
-5. [Regular sequences are the Koszul-regular sequences](../depth-and-regular-sequences/koszul-regular-iff-regular.md),
+5. [In the maximal ideal of a Noetherian local ring, regular sequences are the Koszul-regular sequences](../depth-and-regular-sequences/koszul-regular-iff-regular.md),
    the bridge to the Koszul complexes of Section 6.
 
 Exercises: show that $k[[x, y]]/(x^2, xy)$ has depth $0$ and dimension $1$; show that a
