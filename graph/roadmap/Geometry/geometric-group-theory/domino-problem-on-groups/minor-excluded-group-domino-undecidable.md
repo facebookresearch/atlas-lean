@@ -19,10 +19,34 @@ These two cases are exactly the cases in which $\Gamma$ is not virtually free (T
 ## Proof depends on
 
 - [The domino problem is undecidable on surface groups](domino-problem-undecidable-surface-groups.md)
+- [Locally finite quasi-transitive graphs avoiding the countable clique are vertex-accessible](countable-clique-minor-free-quasi-transitive-graphs-vertex-accessible.md)
+- [Graph of groups](../bass-serre-theory/graph-of-groups.md)
+- [Fundamental group of a graph of groups](../bass-serre-theory/fundamental-group-of-graph-of-groups.md)
+- [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
 
 ## Expansion
 
-Virtually free groups have decidable domino problem, a known result recalled in the introduction of the source. For the converse, let $\mathrm{Cay}(\Gamma, S)$ exclude $K_\infty$ as a minor. If $\Gamma$ is one-ended, Thomassen's theorem that a locally finite, transitive, non-planar, one-ended graph contains $K_\infty$ as a minor (Theorem 5.12, quoted) makes the Cayley graph planar; a one-ended planar group is a planar discontinuous group, which contains the fundamental group of a closed orientable surface of genus $g \ge 1$ as a subgroup of finite index (Theorem 5.9, quoted); that surface group has undecidable domino problem (Theorem 5.10, quoted), and undecidability passes from a finitely generated subgroup to the whole group. If $\Gamma$ has infinitely many ends and is not virtually free, it is accessible, since the source proves that finitely generated $K_\infty$-minor-free groups are accessible (Corollary 1.5), so by the Karrass–Pietrowski–Solitar characterization of virtually free groups (Theorem 2.5, quoted) some vertex group of its finite graph of groups with finite edge groups is one-ended; by Babai's theorem (Theorem 5.11, quoted) that vertex group has a Cayley graph that is a minor of $\mathrm{Cay}(\Gamma, S)$, hence $K_\infty$-minor-free, and the one-ended case applies. Groups with $0$ or $2$ ends are finite or virtually $\mathbb{Z}$ and have decidable domino problem.
+- Define a locally finite graph (Esperet–Giocanti–Legrand-Duchesne, Section 2).
+- Define the Cayley graph $\mathrm{Cay}(\Gamma,S)$ of a finitely generated group $\Gamma$ with respect to a finite generating set $S$ (Esperet–Giocanti–Legrand-Duchesne, Section 2).
+- Define a minor of a locally finite graph, including the countable clique $K_\infty$ as a minor (Esperet–Giocanti–Legrand-Duchesne, Section 1).
+- Define a $K_\infty$-minor-free finitely generated group (Esperet–Giocanti–Legrand-Duchesne, Section 1).
+- Define an accessible group (Esperet–Giocanti–Legrand-Duchesne, Section 2).
+- Define a planar finitely generated group (Esperet–Giocanti–Legrand-Duchesne, Section 2).
+- Define a planar discontinuous group (Esperet–Giocanti–Legrand-Duchesne, Section 5.4).
+- Define the fundamental group of a closed orientable surface of genus $g\ge1$ (Esperet–Giocanti–Legrand-Duchesne, Section 5.4).
+- Prove that every finitely generated $K_\infty$-minor-free group is accessible (Esperet–Giocanti–Legrand-Duchesne, Corollary 1.5).
+- Prove that in a finite graph of groups decomposition of a finitely generated $K_\infty$-minor-free group with finite edge groups, the vertex groups are finitely presented (stated without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
+- Prove that a finitely generated group is virtually free if and only if it is the [fundamental group](../bass-serre-theory/fundamental-group-of-graph-of-groups.md) of a finite [graph of groups](../bass-serre-theory/graph-of-groups.md) with finite vertex groups (used without proof in Esperet–Giocanti–Legrand-Duchesne, Theorem 2.5, citing Karrass–Pietrowski–Solitar).
+- Prove that one-ended planar groups are exactly infinite planar discontinuous groups (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, citing Zieschang, Section 4).
+- Prove that every planar discontinuous group contains the fundamental group of a closed orientable surface of genus at least $1$ as a subgroup of finite index (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.9, citing BN and Fox).
+- Prove that, for a group $\Gamma$ with finite generating set $S$ and a finitely generated subgroup $\Gamma'$ of $\Gamma$, there is a finite generating set $S'$ of $\Gamma'$ such that $\mathrm{Cay}(\Gamma',S')$ is a minor of $\mathrm{Cay}(\Gamma,S)$ (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.11, citing Babai).
+- Prove that a locally finite, [vertex-transitive](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md), non-planar, one-ended graph contains $K_\infty$ as a minor (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, Theorem 5.12, citing Thomassen 1992, Theorem 5.7).
+- Prove that if a finitely generated subgroup of a finitely generated group has undecidable [domino problem](domino-problem-of-a-group.md), so does the whole group (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8, citing Aubrun–Barbieri–Jeandel, Proposition 9.3.30).
+- Prove that a finitely generated group with $0$ ends is finite (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
+- Prove that every finite group has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
+- Prove that a finitely generated group with $2$ ends is virtually $\mathbb Z$ (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
+- Prove that every finitely generated virtually $\mathbb Z$ group has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Esperet–Giocanti–Legrand-Duchesne, Section 5.4, proof of Theorem 5.8).
+- Prove that every finitely generated virtually free group has decidable [domino problem](domino-problem-of-a-group.md) (stated without proof in Esperet–Giocanti–Legrand-Duchesne, Section 1).
 
 ## Sources
 
