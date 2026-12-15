@@ -48,4 +48,4 @@ None.
 
 ## Sources
 
-- P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the model: an assignment of rewards, a sequence of reward vectors $x(t) = (x_1(t), \dots, x_K(t))$ with $x_i(t) \in [0, 1]$, pp. 51–52) and Section 6, Figure 3 (algorithm Exp3.P, with parameters "Reals $\alpha > 0$ and $\gamma \in (0, 1]$", p. 59). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>
+- P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the model: an assignment of rewards, a sequence of reward vectors $x(t) = (x_1(t), \dots, x_K(t))$ with $x_i(t) \in [0, 1]$, pp. 51–52) and Section 6, Figure 3 (algorithm Exp3.P, whose parameters are real numbers $\alpha > 0$ and $\gamma \in (0, 1]$, p. 59). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>

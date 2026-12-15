@@ -54,4 +54,4 @@ special case.
 
 ## Sources
 
-- P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the return $G_A$ and $G_{\max}$, pp. 51–52) and Theorem 6.3, which holds "for any assignment of rewards with probability at least $1 - \delta$" (p. 62). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>
+- P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the return $G_A$ and $G_{\max}$, pp. 51–52) and Theorem 6.3, a bound that holds with probability at least $1 - \delta$ on every assignment of rewards (p. 62). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>

@@ -12,7 +12,7 @@ $$
 \xi^i(t) \cdot x(t) = \sum_{j=1}^K \xi^i_j(t)\,x_j(t),
 $$
 
-be the expected return of the best expert. For $\gamma \in (0, 1]$, let $G_{\mathrm{Exp4}} = \sum_{t=1}^T x_{i_t}(t)$
+be the best expert's expected return. For $\gamma \in (0, 1]$, let $G_{\mathrm{Exp4}} = \sum_{t=1}^T x_{i_t}(t)$
 be the return of [Exp4](exp4.md) with parameter $\gamma$ and this advice, where the arms $i_1, \dots, i_T$ are drawn
 from its [action law](action-law.md) on $x$, and let $\mathbb{E}[G_{\mathrm{Exp4}}]$ be its expectation under that
 law. Then
@@ -26,11 +26,10 @@ where $\ln$ is the
 
 ## Remarks
 
-The source's claims beyond the statement above. Of the uniform expert: "In fact, we can use a slightly weaker
-sufficient condition, namely, that the uniform expert is included in the convex hull of the family of experts, i.e.,
-that there exists nonnegative numbers $\alpha_1, \ldots, \alpha_N$ with $\sum_{j=1}^N \alpha_j = 1$ such that, for all
-$t$ and all $i$, $\sum_{j=1}^N \alpha_j \xi^j_i(t) = 1/K$." (Section 7, footnote 3, p. 65). The source states this
-without proof.
+The source's claims beyond the statement above. The source remarks that a weaker condition than containing the
+uniform expert suffices: that some convex combination of the experts equal the uniform expert, that is, that there are
+nonnegative numbers $\alpha_1, \dots, \alpha_N$ with $\sum_{j=1}^N \alpha_j = 1$ and $\sum_{j=1}^N \alpha_j \xi^j_i(t) = 1/K$
+for every round $t$ and every arm $i$ (Section 7, footnote 3, p. 65). The source states this without proof.
 
 ## Depends on
 
@@ -50,4 +49,4 @@ without proof.
 
 ## Sources
 
-- P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the return $G_A$, pp. 51–52) and Section 7 (the experts, the uniform expert, $\tilde G_{\max}$ and Theorem 7.1, which holds "for any assignment of rewards", p. 65). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>
+- P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the return $G_A$, pp. 51–52) and Section 7 (the experts, the uniform expert, $\tilde G_{\max}$ and Theorem 7.1, which holds on every assignment of rewards, p. 65). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>
