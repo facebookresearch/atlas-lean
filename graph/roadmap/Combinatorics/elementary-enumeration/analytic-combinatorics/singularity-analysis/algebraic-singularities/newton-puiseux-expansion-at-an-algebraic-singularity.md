@@ -1,6 +1,6 @@
 # Newton–Puiseux expansion at an algebraic singularity
 
-Let $f$ be a branch of a complex algebraic function satisfying $P(z,f(z))=0$, and let $\zeta$ be a finite singularity of that branch. On a sufficiently small circular neighbourhood of $\zeta$ slit along a ray from $\zeta$, there are an integer $m\ge1$, an integer $k_0$, coefficients $c_k\in\mathbb C$, and a fixed holomorphic determination $t$ of $(z-\zeta)^{1/m}$ such that
+Let $f$ be a branch of a complex algebraic function satisfying $P(z,f(z))=0$, and let $\zeta$ be a finite singularity of that branch. On the domain obtained by deleting one radial segment from a sufficiently small disk centred at $\zeta$, there are an integer $m\ge1$, an integer $k_0$, coefficients $c_k\in\mathbb C$, and a fixed holomorphic determination $t$ of $(z-\zeta)^{1/m}$ such that
 
 $$
 f(z)=\sum_{k\ge k_0}c_k t(z)^k,
@@ -14,12 +14,13 @@ with the series locally convergent. If $f$ tends to a finite value at $\zeta$, t
 
 ## Proof depends on
 
+- [Roots of a polynomial depend continuously on its coefficients](../../../../../Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
 - [Local uniformisation of a finite algebraic-root cycle](local-uniformisation-of-a-finite-algebraic-root-cycle.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Proof outline
 
-For a branch tending to a finite value, apply local uniformisation and expand the holomorphic lift in its convergent power series, then substitute $t=(z-\zeta)^{1/m}$. For a branch tending to infinity, apply the same argument to the reciprocal coordinate $u=1/f$; inversion produces the finitely many negative exponents.
+Continuity of polynomial roots separates the bounded determinations near $\zeta$ into clusters converging to roots of $P(\zeta,\cdot)$; every remaining determination escapes to infinity. For a determination with a finite limit, local uniformisation gives a holomorphic lift, whose convergent power series becomes the displayed fractional expansion after substituting an $m$-th root of $z-\zeta$. For an unbounded determination, put $d=\deg_y P$ and $Q(z,u)=u^dP(z,1/u)$. After reducing the disk so that its punctured part contains no exceptional value of $Q$, apply local uniformisation to $u=1/f$, which tends to $0$; taking the reciprocal introduces only finitely many negative exponents.
 
 ## Sources
 
