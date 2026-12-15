@@ -1,8 +1,9 @@
 # Proof of Oum's excluded vertex-minor theorem
 
 These pages follow the proof, in Section 5 of S. Oum, *Rank-width and vertex-minors*, J. Combin.
-Theory Ser. B 95 (2005), read in the author's revised preprint of 18 April 2005, that a graph of
-rank-width greater than $k$ whose proper pivot-minors all have rank-width at most $k$ has at most
+Theory Ser. B 95 (2005), read in the author's revised preprint of 18 April 2005, that, for
+$k \ge 1$, a graph of rank-width greater than $k$ whose proper pivot-minors all have rank-width at
+most $k$ has at most
 $(6^{k+1} - 1)/5$ vertices, the bound behind the
 [excluded vertex-minors for bounded rank-width](../has-rank-width-at-most-iff-forall-is-ver.md).
 Section 4 of the article gives cut-rank identities and inequalities for deleting a vertex after a

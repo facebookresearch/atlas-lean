@@ -32,4 +32,4 @@ adjacency to $v$ (and to $w$), and adds a row for $v$.
 
 ## Sources
 
-- S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Proposition 4.3, pp. 14–16, with its proof.
+- S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Proposition 4.3, pp. 14–16, with its proof; not confirmed against the published text.

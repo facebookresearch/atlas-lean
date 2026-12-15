@@ -31,4 +31,4 @@ and then applies the [submodularity of the ranks of submatrices](../submatrix-ra
 
 ## Sources
 
-- S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Lemma 4.4, pp. 16–17, with its proof.
+- S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Lemma 4.4, pp. 16–17, with its proof; not confirmed against the published text.

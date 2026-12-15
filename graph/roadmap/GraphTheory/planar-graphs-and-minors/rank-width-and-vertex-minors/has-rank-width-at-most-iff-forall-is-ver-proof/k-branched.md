@@ -14,4 +14,4 @@ where $\rho_G$ is the [cut-rank function](../cut-rank.md) of $G$.
 
 ## Sources
 
-- S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Section 5, definitions of a branching and of $k$-branched sets, p. 17.
+- S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Section 5, definitions of a branching and of $k$-branched sets, p. 17; not confirmed against the published text.
