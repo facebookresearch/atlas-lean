@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Calculus.GlobalUnivalenceNewton
+public import MathlibExt.Analysis.Calculus.GlobalUnivalence
+public import MathlibExt.Analysis.Calculus.NewtonLocalExistence
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Data.Fintype.Fin
@@ -30,12 +31,10 @@ Let `Ω = ∏_i Ω_i ⊆ ℝ^n` be a product of open intervals, and let `F : Ω 
 with Jacobian matrix `J(a) = (∂F_i/∂x_j (a))`. A zero `a` of `F` is nondegenerate if
 `det J(a) ≠ 0`.
 
-**Soulé's Theorem 1**, not yet proved here: if `Ω` is open and `F` has at least two
-nondegenerate zeros in `Ω`, then for every `I ⊆ {1, …, n}` and every permutation `σ` there is
-`a ∈ Ω` such that the interaction graph of `σ τ_I J(a)` has a positive circuit. In particular
-(`I = ∅`, `σ = id`), `G(a)` has a positive circuit for some `a ∈ Ω` (Thomas' conjecture). It
-stays a `theorem_wanted` in `WantedExt.Biology.Biophysics.ThomasRuleWanted`, which imports this
-module for `tauSign`, `permRows`, `HasPositiveCircuit`, `jacobian` and `IsNondegenerateZero`.
+**Soulé's Theorem 1:** if `Ω` is open and `F` has at least two nondegenerate zeros in `Ω`, then
+for every `I ⊆ {1, …, n}` and every permutation `σ` there is `a ∈ Ω` such that the interaction
+graph of `σ τ_I J(a)` has a positive circuit. In particular (`I = ∅`, `σ = id`), `G(a)` has a
+positive circuit for some `a ∈ Ω` (Thomas' conjecture).
 
 **Theorem 1′** (Soulé 2003, proved below as `eq_of_principalMinors_nonneg`): if, for every
 `a ∈ Ω`, all principal minors of `-J(a)` are nonnegative, then `F` has at most one nondegenerate
@@ -54,9 +53,11 @@ The intervals `Ω_i` may be unbounded.
 
 ## Main definitions
 
-* `tauSign`, `permRows`, `HasPositiveCircuit`, `jacobian`, `IsNondegenerateZero`: moved
-  unchanged from `WantedExt.Biology.Biophysics.ThomasRuleWanted`, which still needs them for
-  Soulé's Theorem 1 (not proved here).
+* `tauSign`, `permRows`: the sign change of entries `A_{ij}` with `i ∈ I` under `τ_I`, and the
+  row permutation `(permRows σ A)_{ij} = A_{σ⁻¹(i) j}` under `σ`.
+* `HasPositiveCircuit`: the interaction graph of a matrix has a positive circuit.
+* `jacobian`, `IsNondegenerateZero`: the Jacobian matrix `J(a)_{ij} = ∂F_i/∂x_j (a)` of `F` at
+  `a`, and the nondegenerate-zero condition `F a = 0 ∧ det J(a) ≠ 0`.
 
 ## Main results
 
@@ -118,30 +119,8 @@ private theorem jacobian_eq_jacobianMatrix {F : (Fin n → ℝ) → Fin n → �
   exact (MetaMathlibExt.jacobianMatrix_apply_of_differentiableAt F a hF i j).symm
 
 -- A matrix all of whose `Finset`-indexed principal minors are nonnegative is a P₀-matrix in
--- the general (arbitrary injective map) sense used by `MetaMathlibExt.eq_of_eq_of_mem_pi`.
-private theorem isP0Matrix_of_forall_finset {ι : Type} [DecidableEq ι]
-    {A : Matrix ι ι ℝ}
-    (h : ∀ I : Finset ι, 0 ≤ (A.submatrix (fun i : I => (i : ι)) (fun i : I => (i : ι))).det) :
-    IsP0Matrix A := by
-  classical
-  intro ι' _ _ f hf
-  set I : Finset ι := Finset.univ.image f with hI_def
-  have hmem : ∀ i : ι', f i ∈ I := fun i => by simp [hI_def]
-  set g : ι' → ↥I := fun i => ⟨f i, hmem i⟩ with hg_def
-  have hg_inj : Function.Injective g := by
-    intro i j hij
-    exact hf (congrArg Subtype.val hij)
-  have hg_surj : Function.Surjective g := by
-    intro j
-    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp j.2
-    exact ⟨i, by simp [hg_def, hi]⟩
-  set e : ι' ≃ ↥I := Equiv.ofBijective g ⟨hg_inj, hg_surj⟩ with he_def
-  have hmat_eq : (A.submatrix f f) =
-      (A.submatrix (fun i : I => (i : ι)) (fun i : I => (i : ι))).submatrix e e := by
-    ext i j
-    simp only [Matrix.submatrix_apply, he_def, Equiv.ofBijective_apply, hg_def]
-  rw [hmat_eq, Matrix.det_submatrix_equiv_self]
-  exact h I
+-- the general (arbitrary injective map) sense used by `MetaMathlibExt.eq_of_eq_of_mem_pi`
+-- (`Matrix.isP0Matrix_of_forall_finset`).
 
 -- The Jacobian of `fun x => -F x` at `a` is the negation of `F`'s own Jacobian at `a`, via the
 -- chain rule (`HasFDerivAt.neg`).
@@ -222,7 +201,7 @@ theorem eq_of_principalMinors_nonneg (Ωi : Fin n → Set ℝ) (hopen : ∀ i, I
   have hP0 : ∀ x ∈ Ω, IsP0Matrix (MetaMathlibExt.jacobianMatrix G x) := by
     intro x hx
     rw [jacobianMatrix_neg (hF x hx)]
-    apply isP0Matrix_of_forall_finset
+    apply Matrix.isP0Matrix_of_forall_finset
     intro I
     have h := hminor x hx I
     rwa [jacobian_eq_jacobianMatrix (hF x hx)] at h

@@ -23,7 +23,7 @@ open, possibly unbounded intervals), is differentiable throughout `Ω` with a P-
 at every point, then `F` is univalent (injective) on `Ω`: this is Gale and Nikaido's global
 univalence theorem (Theorem 4, built on their nonlinear generalization of Theorem 1, Theorem 3).
 
-Theorem 3 is proved for a closed box domain by strong induction on the dimension, following the
+Theorem 3 is proved for a closed box domain by induction on the dimension, following the
 source's own argument: the set of points `x` in the box with `F x ≤ F a` and `x ≥ a` is closed,
 `a` is isolated in it (an elementary differentiability argument), so a minimal point `x̄ ≠ a` in
 that set minus `{a}` exists if the set is more than `{a}`; either `x̄` is strictly above `a` in
@@ -31,16 +31,18 @@ every coordinate (contradicting minimality via the Jacobian's P-matrix property 
 of Theorem 1 applied there) or some coordinate of `x̄` equals `a`'s (reducing to one dimension
 lower by freezing that coordinate, to which the induction hypothesis applies). Theorem 4 (the
 full univalence statement) follows from Theorem 3 by a sign-flip reduction, uniformly over every
-subset of coordinates to flip, with no case split needed. Theorem 3 and 4, proved for a closed
-box, lift to a product of order-connected sets by squeezing any two comparable points into the
-closed box between them (Gale-Nikaido's own remark 4.3, p. 86).
+subset of coordinates to flip, with no case split needed. Theorem 4, proved for a closed box via
+Theorem 3, lifts to a product of order-connected sets by squeezing any two comparable points
+into the closed box between them (Gale-Nikaido's own remark 4.3, p. 86).
 
 Jacobian matrices here are `MetaMathlibExt.jacobianMatrix` (`MathlibExt.Analysis.Calculus.
 Jacobian`), not restated.
 
 ## Main results
 
-* `eq_of_mulVec_le_of_le_of_Icc`: Theorem 3, for a closed box domain.
+* `exists_minimal_of_isClosed_of_forall_le`: a closed set bounded below has a minimal point,
+  the key compactness step of Theorem 3's induction.
+* `eq_of_le_of_apply_le_of_mem_Icc`: Theorem 3, for a closed box domain.
 * `eq_of_eq_of_mem_Icc`: Theorem 4 (univalence), for a closed box domain.
 * `eq_of_eq_of_mem_pi`: Theorem 4, lifted to a product of order-connected sets.
 
@@ -148,12 +150,8 @@ theorem exists_minimal_of_isClosed_of_forall_le {n : ℕ} {a : Fin n → ℝ} {X
   have hY_closed : IsClosed Y := hX_closed.inter isClosed_Icc
   have hY_compact : IsCompact Y := hbox_compact.of_isClosed_subset hY_closed Set.inter_subset_right
   have hY_ne : Y.Nonempty := ⟨x0, hx0, Set.mem_Icc.mpr ⟨hX_le x0 hx0, le_refl x0⟩⟩
-  have hsum_cont : Continuous (fun x : Fin n → ℝ => ∑ i, x i) := by
-    have heq : (fun x : Fin n → ℝ => ∑ i, x i) =
-        (fun v : Fin n → ℝ => ∑ i, v i) ∘ (LinearMap.id : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) := rfl
-    have : Continuous (fun v : Fin n → ℝ => ∑ i, v i) :=
-      continuous_finsetSum _ (fun i _ => continuous_apply i)
-    exact this
+  have hsum_cont : Continuous (fun x : Fin n → ℝ => ∑ i, x i) :=
+    continuous_finsetSum _ (fun i _ => continuous_apply i)
   obtain ⟨xbar, hxbar_mem, hxbar_min⟩ := hY_compact.exists_isMinOn hY_ne hsum_cont.continuousOn
   refine ⟨xbar, hxbar_mem.1, ?_⟩
   intro y hy hyle
@@ -242,10 +240,10 @@ private theorem exists_le_lt_of_forall_lt {n : ℕ} (hn : 0 < n) {F : (Fin n →
     have h2 : lam * (-u i) < xbar i - a i := by
       rw [lt_div_iff₀ (by linarith [hu_neg i])] at h1
       linarith
-    show a i < xbar i + lam * u i
+    change a i < xbar i + lam * u i
     linarith
   · intro i
-    show xbar i + lam * u i ≤ xbar i
+    change xbar i + lam * u i ≤ xbar i
     nlinarith [hu_neg i]
   · intro hcontra
     have := congrFun hcontra (⟨0, hn⟩ : Fin n)
@@ -280,7 +278,7 @@ private theorem exists_le_lt_of_forall_lt {n : ℕ} (hn : 0 < n) {F : (Fin n →
       rw [jacobianMatrix_mulVec_eq_fderiv F xbar hFxbar]
     rw [hJacu] at hrem_i
     have habs := abs_le.mp hrem_i
-    show F x i ≤ F xbar i
+    change F x i ≤ F xbar i
     have heq2 : m / (4 * ‖u‖) * (lam * ‖u‖) = m * lam / 4 := by field_simp
     rw [heq2] at habs
     nlinarith [habs.2, hJu_le i]
@@ -364,8 +362,9 @@ private theorem differentiableAt_and_jacobianMatrix_insertNth {n' : ℕ} (k : Fi
   rw [jacobianMatrix_apply_of_differentiableAt _ a' hcomp2.differentiableAt, hderiv_eq,
     Matrix.submatrix_apply, jacobianMatrix_apply_of_differentiableAt F a hFa]
   have hLCsingle : LC (Pi.single j (1:ℝ)) = (Pi.single (k.succAbove j) (1:ℝ) : Fin (n'+1) → ℝ) := by
-    show L (Pi.single j (1:ℝ)) = (Pi.single (k.succAbove j) (1:ℝ) : Fin (n'+1) → ℝ)
-    show k.insertNth (0:ℝ) (Pi.single j (1:ℝ)) = (Pi.single (k.succAbove j) (1:ℝ) : Fin (n'+1) → ℝ)
+    change L (Pi.single j (1:ℝ)) = (Pi.single (k.succAbove j) (1:ℝ) : Fin (n'+1) → ℝ)
+    change k.insertNth (0:ℝ) (Pi.single j (1:ℝ)) =
+      (Pi.single (k.succAbove j) (1:ℝ) : Fin (n'+1) → ℝ)
     funext i'
     rcases Fin.eq_self_or_eq_succAbove k i' with heq | ⟨i'', hi''⟩
     · subst heq
@@ -383,8 +382,10 @@ $F : \mathbb{R}^n \to \mathbb{R}^n$ be differentiable, with a P-matrix Jacobian,
 of the box $[p, q] = \{y : p \le y \le q\}$. If $a, x \in [p, q]$, $a \le x$ and
 $F(x) \le F(a)$ coordinatewise, then $x = a$.
 
-Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, Theorem 3 (§4.1, p. 85). -/
-theorem eq_of_mulVec_le_of_le_of_Icc :
+Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, Theorem 3 (§4.1, p. 85). The source
+assumes differentiability relative to the box ((3), §3.2); here `F` is differentiable at each
+point of the box as a map on `ℝⁿ`, a stronger hypothesis at boundary points. -/
+theorem eq_of_le_of_apply_le_of_mem_Icc :
     ∀ (n : ℕ) (p q : Fin n → ℝ) (F : (Fin n → ℝ) → Fin n → ℝ),
     (∀ y ∈ Set.Icc p q, DifferentiableAt ℝ F y) →
     (∀ y ∈ Set.Icc p q, IsPMatrix (jacobianMatrix F y)) →
@@ -502,7 +503,8 @@ theorem eq_of_mulVec_le_of_le_of_Icc :
       have ha'_lexbar' : a' ≤ xbar' := fun i => hxbar_age (k.succAbove i)
       have hF'xbar'_le : F' xbar' ≤ F' a' := by
         intro i
-        show F (k.insertNth (a k) xbar') (k.succAbove i) ≤ F (k.insertNth (a k) a') (k.succAbove i)
+        change F (k.insertNth (a k) xbar') (k.succAbove i) ≤
+          F (k.insertNth (a k) a') (k.succAbove i)
         have heqxbar : k.insertNth (a k) xbar' = xbar := by
           have h1 : k.insertNth (xbar k) (fun i => xbar (k.succAbove i)) = xbar :=
             Fin.insertNth_self_removeNth k xbar
@@ -587,53 +589,23 @@ private theorem jacobianMatrix_signFlip_comp_comp {n : ℕ} (K : Finset (Fin n))
   have hSej : (signFlipLinear K).toContinuousLinearMap (Pi.single j (1:ℝ)) =
       signVec K j • (Pi.single j (1:ℝ) : Fin n → ℝ) := by
     funext i'
-    show signFlip K (Pi.single j 1) i' = signVec K j * (Pi.single j (1:ℝ) : Fin n → ℝ) i'
+    change signFlip K (Pi.single j 1) i' = signVec K j * (Pi.single j (1:ℝ) : Fin n → ℝ) i'
     by_cases h : i' = j
     · subst h; simp [signFlip]
     · simp [signFlip, h]
   rw [hSej, map_smul]
-  show signFlip K (signVec K j • fderiv ℝ F (signFlip K x) (Pi.single j 1)) i =
+  change signFlip K (signVec K j • fderiv ℝ F (signFlip K x) (Pi.single j 1)) i =
       signVec K i * signVec K j * fderiv ℝ F (signFlip K x) (Pi.single j 1) i
   simp only [signFlip, Pi.smul_apply, smul_eq_mul]
   ring
-
-/-- **Changing the signs of matching rows and columns keeps a P-matrix.** If $A$ is a real
-$n \times n$ P-matrix and $s_i = 1$ for $i \in K$, $s_i = -1$ otherwise, then $(s_i s_j A_{ij})$
-is a P-matrix.
-
-Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, proof of Theorem 2 (p. 83). -/
-theorem IsPMatrix.signFlip_conj {n : ℕ} (K : Finset (Fin n)) {A : Matrix (Fin n) (Fin n) ℝ}
-    (hA : IsPMatrix A) :
-    IsPMatrix (Matrix.of (fun i j =>
-      (if i ∈ K then (1:ℝ) else -1) * (if j ∈ K then (1:ℝ) else -1) * A i j)) := by
-  show IsPMatrix (Matrix.of (fun i j => signVec K i * signVec K j * A i j))
-  intro ι' _ _ f hf
-  have heq : (Matrix.of (fun i j => signVec K i * signVec K j * A i j)).submatrix f f =
-      Matrix.diagonal (signVec K ∘ f) * A.submatrix f f * Matrix.diagonal (signVec K ∘ f) := by
-    ext i' j'
-    simp only [Matrix.submatrix_apply, Matrix.of_apply, Matrix.diagonal_mul, Matrix.mul_diagonal,
-      Function.comp_apply]
-    ring
-  rw [heq, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
-  have hsq : (∏ i, (signVec K ∘ f) i) * (∏ i, (signVec K ∘ f) i) = 1 := by
-    rw [← Finset.prod_mul_distrib]
-    have : ∀ i ∈ (Finset.univ : Finset ι'), (signVec K ∘ f) i * (signVec K ∘ f) i = 1 := by
-      intro i _
-      simp only [Function.comp_apply, signVec]
-      split <;> ring
-    rw [Finset.prod_congr rfl this]
-    simp
-  calc (∏ i, (signVec K ∘ f) i) * (A.submatrix f f).det * (∏ i, (signVec K ∘ f) i)
-      = ((∏ i, (signVec K ∘ f) i) * (∏ i, (signVec K ∘ f) i)) * (A.submatrix f f).det := by ring
-    _ = 1 * (A.submatrix f f).det := by rw [hsq]
-    _ = (A.submatrix f f).det := by ring
-    _ > 0 := hA ι' f hf
 
 /-- **Gale–Nikaido univalence theorem on a box.** Let $p, q \in \mathbb{R}^n$ and let
 $F : \mathbb{R}^n \to \mathbb{R}^n$ be differentiable, with a P-matrix Jacobian, at every point
 of the box $[p, q]$. If $a, b \in [p, q]$ and $F(a) = F(b)$, then $a = b$.
 
-Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, Theorem 4 (§4.2, p. 86). -/
+Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, Theorem 4 (§4.2, p. 86). The source
+assumes differentiability relative to the box ((3), §3.2); here `F` is differentiable at each
+point of the box as a map on `ℝⁿ`, a stronger hypothesis at boundary points. -/
 theorem eq_of_eq_of_mem_Icc {n : ℕ} (p q : Fin n → ℝ) (F : (Fin n → ℝ) → Fin n → ℝ)
     (hF : ∀ y ∈ Set.Icc p q, DifferentiableAt ℝ F y)
     (hJ : ∀ y ∈ Set.Icc p q, IsPMatrix (jacobianMatrix F y))
@@ -656,7 +628,7 @@ theorem eq_of_eq_of_mem_Icc {n : ℕ} (p q : Fin n → ℝ) (F : (Fin n → ℝ)
     exact h hb
   have hastar_le_bstar : astar ≤ bstar := by
     intro i
-    show signVec K i * a i ≤ signVec K i * b i
+    change signVec K i * a i ≤ signVec K i * b i
     simp only [signVec]
     by_cases hi : i ∈ K
     · have : a i ≤ b i := (Finset.mem_filter.mp hi).2
@@ -682,7 +654,7 @@ theorem eq_of_eq_of_mem_Icc {n : ℕ} (p q : Fin n → ℝ) (F : (Fin n → ℝ)
     have h2 : IsPMatrix (jacobianMatrix F (signFlip K y)) := hJ (signFlip K y) (hyflip_mem y hy)
     have h3 : IsPMatrix (Matrix.of (fun i j =>
         signVec K i * signVec K j * jacobianMatrix F (signFlip K y) i j)) :=
-      IsPMatrix.signFlip_conj K h2
+      h2.signFlip_conj K
     have h4 : jacobianMatrix H y =
         Matrix.of (fun i j => signVec K i * signVec K j * jacobianMatrix F (signFlip K y) i j) := by
       funext i j
@@ -698,7 +670,7 @@ theorem eq_of_eq_of_mem_Icc {n : ℕ} (p q : Fin n → ℝ) (F : (Fin n → ℝ)
       rw [hbstar_def, signFlip_signFlip]
     rw [heqa, heqb, hFab]
   have hbstar_eq_astar : bstar = astar :=
-    eq_of_mulVec_le_of_le_of_Icc n p' q' H hH_diff hH_J astar bstar hastar_mem hbstar_mem
+    eq_of_le_of_apply_le_of_mem_Icc n p' q' H hH_diff hH_J astar bstar hastar_mem hbstar_mem
       hastar_le_bstar hHastar_eq_Hbstar
   have := congrArg (signFlip K) hbstar_eq_astar
   rw [hbstar_def, hastar_def, signFlip_signFlip, signFlip_signFlip] at this
@@ -711,7 +683,9 @@ $F : \mathbb{R}^n \to \mathbb{R}^n$ be differentiable, with a P-matrix Jacobian,
 of $\Omega$. If $a, b \in \Omega$ and $F(a) = F(b)$, then $a = b$.
 
 Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, §4.3 (p. 86), for rectangular
-regions; derived here for every product of order-connected sets. -/
+regions; derived here for every product of order-connected sets. The source assumes
+differentiability relative to `Ω` ((3), §3.2); here `F` is differentiable at each point of `Ω`
+as a map on `ℝⁿ`, a stronger hypothesis at boundary points. -/
 theorem eq_of_eq_of_mem_pi {n : ℕ} {Ωi : Fin n → Set ℝ} (hconn : ∀ i, (Ωi i).OrdConnected)
     (F : (Fin n → ℝ) → Fin n → ℝ)
     (hF : ∀ x ∈ Set.univ.pi Ωi, DifferentiableAt ℝ F x)
