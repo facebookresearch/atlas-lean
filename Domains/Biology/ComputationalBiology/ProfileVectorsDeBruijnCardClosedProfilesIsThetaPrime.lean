@@ -130,6 +130,7 @@ private theorem posSolutions_nonempty {α : Type*} [DecidableEq α] {k : ℕ}
     simpa [constraintMatrix, Matrix.mulVec, dotProduct, rhs] using le_of_lt htot
   | inr v =>
     simpa [constraintMatrix, Matrix.fromRows_mulVec, rhs] using congrFun hbalance v
+
 /-- **Casting commutes with the constraint matrix.** Let `S` be a finite set of `(k + 1)`-grams
 over an alphabet `α` with decidable equality. For every `u : S → ℤ`, the matrix `A(S)` over `ℚ`
 applied to the cast of `u` is the cast of the integer vector `A(S) u`. -/
