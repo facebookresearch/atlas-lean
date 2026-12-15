@@ -27,6 +27,10 @@ For a natural number $n$, a group $G$ is of type $F_n$ if it has an [Eilenberg�
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define identity sequences over a group presentation (Baumslag–Bridson–Miller–Short, §1.2, p. 460).
