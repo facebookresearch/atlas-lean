@@ -4,10 +4,11 @@ Let $\Omega\subset\mathbb R^n$ be a bounded connected domain with smooth boundar
 
 $$\Delta_xg(x,y)=c\quad(x\in\Omega),\qquad \partial_{\nu_x}g(x,y)=-\partial_{\nu_x}G^0(x,y)\quad(x\in\Sigma)$$
 
-is compatible. Its compatibility equation is $c|\Omega|-\int_\Sigma\partial_{\nu_x}G^0(x,y)\,dS_x=0$. With that choice a correction exists and $G=G^0+g$ has zero inward normal derivative on $\Sigma$. The derivative is in the integration variable $x$, not the pole $y$.
+is compatible. Its compatibility equation is $c|\Omega|-\int_\Sigma\partial_{\nu_x}G^0(x,y)\,dS_x=0$. With that choice a correction $g(\cdot,y)\in C^2(\Omega)\cap C^1(\overline\Omega)$ exists and is unique up to addition of a constant and $G=G^0+g$ has zero inward normal derivative on $\Sigma$. The derivative is in the integration variable $x$, not the pole $y$.
 
 ## Depends on
 
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Continuous derivatives up to the boundary](../differentiability-up-to-the-boundary.md)
 - [Free-space fundamental solution of the negative Laplacian](../free-space-fundamental-solution.md): negate the linked kernel of $-\Delta$ to obtain $\Delta_xG^0=\delta_y$.
@@ -26,4 +27,4 @@ Attach classical Neumann existence for compatible smooth volume and boundary dat
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=273), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.3.3, obstruction and constant-source correction (7.3.22)–(7.3.24), p. 263; free kernel and its sign (7.2.8), p. 260; pure Neumann solvability, Theorem 7.1.2, p. 250.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=273), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §7.3.3, obstruction and constant-source correction (7.3.22)–(7.3.24), p. 263; free kernel and its sign (7.2.8), p. 260; pure Neumann solvability, Theorem 7.1.2, p. 250. See also Theorem 7.1.2(i), p. 250, for solvability and the additive constant.

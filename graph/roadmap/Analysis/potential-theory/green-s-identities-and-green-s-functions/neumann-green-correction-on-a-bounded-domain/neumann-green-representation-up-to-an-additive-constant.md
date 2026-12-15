@@ -1,6 +1,6 @@
 # Neumann Green representation up to an additive constant
 
-Let $\Omega\subset\mathbb R^n$ be a bounded connected domain with smooth boundary $\Sigma$, and write $\nu$ for the **inward** unit normal. For $y\in\Omega$ let $G^0(x,y)$ be the free-space fundamental solution with $\Delta_xG^0=\delta_y$ (the negative of the kernel for $-\Delta$). Let $G(x,y)=G^0(x,y)+g(x,y)$ be the Neumann kernel obtained by the compatible constant-source correction. Suppose a real $u\in C^2(\overline\Omega)$ satisfies $\Delta u=f$ and $\partial_\nu u=\psi$, with $\int_\Omega f\,dx+\int_\Sigma\psi\,dS=0$. There is a real constant $C$, independent of $y$, such that
+Let $\Omega\subset\mathbb R^n$ be a bounded connected domain with smooth boundary $\Sigma$, and write $\nu$ for the **inward** unit normal. For $y\in\Omega$ let $G^0(x,y)$ be the free-space fundamental solution with $\Delta_xG^0=\delta_y$ (the negative of the kernel for $-\Delta$). Let $G(x,y)=G^0(x,y)+g(x,y)$ be the Neumann kernel for any such correction. Suppose a real $u\in C^2(\overline\Omega)$ satisfies $\Delta u=f$ and $\partial_\nu u=\psi$, with $\int_\Omega f\,dx+\int_\Sigma\psi\,dS=0$. There is a real constant $C$, independent of $y$, such that
 
 $$u(y)=\int_\Omega G(x,y)f(x)\,dx+\int_\Sigma G(x,y)\psi(x)\,dS_x+C\qquad(y\in\Omega).$$
 
@@ -8,6 +8,8 @@ The boundary term uses the prescribed inward derivative with a plus sign. This r
 
 ## Depends on
 
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
+- [Compatibility obstruction to a harmonic Neumann correction](compatibility-obstruction-to-a-harmonic-neumann-correction.md): the constant-source correction defining the Neumann kernel.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Continuous derivatives up to the boundary](../differentiability-up-to-the-boundary.md)
 - [Free-space fundamental solution of the negative Laplacian](../free-space-fundamental-solution.md): negate the linked kernel of $-\Delta$ to obtain $\Delta_xG^0=\delta_y$.
@@ -17,7 +19,6 @@ The boundary term uses the prescribed inward derivative with a plus sign. This r
 
 ## Proof depends on
 
-- [Compatibility obstruction to a harmonic Neumann correction](compatibility-obstruction-to-a-harmonic-neumann-correction.md): the boundary derivative of the total kernel vanishes. The source of the smooth correcting function is a spatial constant independent of the pole.
 - [Green's representation formula with the free-space kernel](../representation-by-the-free-space-kernel.md): start with the free-space representation and reverse both its normal and its kernel conventions.
 - [Green's second identity](../second-green-identity.md): apply this identity to $u$ and the smooth correction, not to the singular total kernel across its pole. Combine with the free-space representation. The term from the constant source of $g$ is independent of $y$, and the boundary term containing $u\,\partial_{\nu_x}G$ vanishes.
 - [Uniqueness up to a constant for the Neumann problem for Poisson's equation](../neumann-uniqueness-up-to-a-constant.md): two solutions with identical Laplacian and identical inward flux differ by a single constant on the connected domain; reversing the signs of both prescribed data gives the conventions of the linked uniqueness result.
