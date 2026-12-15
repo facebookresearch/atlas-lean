@@ -523,4 +523,459 @@ theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
           omega
         · exact hv.2.2.2 ⟨r, hr', h3, h4, h5⟩
 
+/-! ### Type `A₅` -/
+
+/-- **The structures of type $A_5$ are saturated extended stacks.** -/
+theorem famA5_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
+    ESatC a b D := by
+  obtain ⟨Y, hab3, hY, hnotY, rfl, hcon⟩ := h
+  obtain ⟨c, Y₁, R, h1c, hcb, g₁, gR, rfl, hBlk₁, hconR⟩ := hcon
+  obtain ⟨d, Y₂, Y₃, hcd, hdb, g₂, g₃, rfl, hS₂, hBlk₃⟩ := hconR
+  obtain ⟨hc3, hcmem, -⟩ := blk_bounds hBlk₁
+  obtain ⟨hd3, hdmem, -⟩ := blk_bounds hBlk₃
+  have hN₁ : IsN a c Y₁ := blk_isN hBlk₁
+  have hN₃ : IsN d b Y₃ := blk_isN hBlk₃
+  have hb₁ : ∀ r ∈ Y₁, a ≤ r.1 ∧ r.1 + 2 ≤ r.2 ∧ r.2 < c := fun r hr => mem_box.mp (g₁ hr)
+  have hb₂ : ∀ r ∈ Y₂, c ≤ r.1 ∧ r.1 + 2 ≤ r.2 ∧ r.2 < d := fun r hr => mem_box.mp (g₂ hr)
+  have hb₃ : ∀ r ∈ Y₃, d ≤ r.1 ∧ r.1 + 2 ≤ r.2 ∧ r.2 < b := fun r hr => mem_box.mp (g₃ hr)
+  have hstrongR : Strong c b (Y₂ ∪ Y₃) :=
+    strong_union_right g₂ g₃ (strong_of_isS hS₂) (strong_of_isN hN₃) (closed_of_isN hN₃)
+  have hstrongY : Strong a b (Y₁ ∪ (Y₂ ∪ Y₃)) :=
+    strong_union_left g₁ gR (strong_of_isN hN₁) hstrongR (closed_of_isN hN₁)
+  have hncR : NoCross (Y₂ ∪ Y₃) := noCross_union g₂ g₃ hS₂.1.2.1 hN₃.1.2.1
+  have hncY : NoCross (Y₁ ∪ (Y₂ ∪ Y₃)) := noCross_union g₁ gR hN₁.1.2.1 hncR
+  have hsub : insert (a, b - 1) (Y₁ ∪ (Y₂ ∪ Y₃)) ⊆ box a b := by
+    intro r hr
+    rcases Finset.mem_insert.mp hr with rfl | hr
+    · exact mem_box.mpr ⟨le_rfl, by simp only; omega, by simp only; omega⟩
+    · exact hY hr
+  have hstrong : Strong a b (insert (a, b - 1) (Y₁ ∪ (Y₂ ∪ Y₃))) :=
+    strong_insert_span (a' := a) (b' := b) hstrongY (fun v h3 h4 h5 => ⟨by omega, by omega⟩)
+  have hdegR : ∀ v, degree (Y₂ ∪ Y₃) v = degree Y₂ v + degree Y₃ v := degree_union g₂ g₃
+  have hdegY : ∀ v, degree (Y₁ ∪ (Y₂ ∪ Y₃)) v = degree Y₁ v + degree (Y₂ ∪ Y₃) v :=
+    degree_union g₁ gR
+  rw [esatC_iff_local (by omega)]
+  refine ⟨hsub, (noCross_insert_span hY).mpr hncY, fun v => ?_, intSat_insert_span hstrong,
+    fun u v hu hv huv => not_vis_insert_span (by omega) u hu, fun hd v hv => ?_,
+    fun hd v hv => ?_, fun hd _ => ?_⟩
+  · -- degrees
+    have e1 : degree Y₁ v ≤ 1 := simple_iff_degree_le_one.mp hN₁.1.2.2.1 v
+    have e2 : degree Y₂ v ≤ 1 := simple_iff_degree_le_one.mp hS₂.1.2.2.1 v
+    have e3 : degree Y₃ v ≤ 1 := simple_iff_degree_le_one.mp hN₃.1.2.2.1 v
+    have z12 : degree Y₁ v = 0 ∨ degree Y₂ v = 0 := by
+      by_cases hvc : v < c
+      · right
+        rw [degree_eq_zero_iff]
+        intro r hr
+        have := hb₂ r hr
+        constructor <;> omega
+      · left
+        rw [degree_eq_zero_iff]
+        intro r hr
+        have := hb₁ r hr
+        constructor <;> omega
+    have z13 : degree Y₁ v = 0 ∨ degree Y₃ v = 0 := by
+      by_cases hvc : v < c
+      · right
+        rw [degree_eq_zero_iff]
+        intro r hr
+        have := hb₃ r hr
+        constructor <;> omega
+      · left
+        rw [degree_eq_zero_iff]
+        intro r hr
+        have := hb₁ r hr
+        constructor <;> omega
+    have z23 : degree Y₂ v = 0 ∨ degree Y₃ v = 0 := by
+      by_cases hvd : v < d
+      · right
+        rw [degree_eq_zero_iff]
+        intro r hr
+        have := hb₃ r hr
+        constructor <;> omega
+      · left
+        rw [degree_eq_zero_iff]
+        intro r hr
+        have := hb₂ r hr
+        constructor <;> omega
+    rw [capE]
+    by_cases hv : v = a ∨ v + 1 = b
+    · rw [ite_of_pos hv]
+      rcases hv with rfl | hv
+      · rw [degree_insert_self hnotY (_root_.Or.inl rfl), hdegY, hdegR]
+        simp only
+        have z2 : degree Y₂ v = 0 := by
+          rw [degree_eq_zero_iff]
+          intro r hr
+          have := hb₂ r hr
+          constructor <;> omega
+        have z3 : degree Y₃ v = 0 := by
+          rw [degree_eq_zero_iff]
+          intro r hr
+          have := hb₃ r hr
+          constructor <;> omega
+        omega
+      · have hv1 : v = b - 1 := by omega
+        subst hv1
+        rw [degree_insert_self hnotY (_root_.Or.inr rfl), hdegY, hdegR]
+        simp only
+        have z1 : degree Y₁ (b - 1) = 0 := by
+          rw [degree_eq_zero_iff]
+          intro r hr
+          have := hb₁ r hr
+          constructor <;> omega
+        have z2 : degree Y₂ (b - 1) = 0 := by
+          rw [degree_eq_zero_iff]
+          intro r hr
+          have := hb₂ r hr
+          constructor <;> omega
+        omega
+    · rw [ite_of_neg hv, degree_insert_other (by simp only; omega), hdegY, hdegR]
+      rcases z12 with h | h <;> rcases z13 with h' | h' <;> rcases z23 with h'' | h'' <;> omega
+  · -- the left terminal has two arcs
+    exfalso
+    have h1 : 0 < degree Y₁ a :=
+      degree_pos_of_mem (D := Y₁) (p := (a, c - 1)) hcmem (_root_.Or.inl rfl)
+    rw [degree_insert_self hnotY (_root_.Or.inl rfl), hdegY] at hd
+    simp only at hd
+    omega
+  · -- the right terminal has two arcs
+    exfalso
+    have h1 : 0 < degree Y₃ (b - 1) :=
+      degree_pos_of_mem (D := Y₃) (p := (d, b - 1)) hdmem (_root_.Or.inr rfl)
+    rw [degree_insert_self hnotY (_root_.Or.inr rfl), hdegY, hdegR] at hd
+    simp only at hd
+    omega
+  · -- the left terminal has two arcs
+    exfalso
+    have h1 : 0 < degree Y₁ a :=
+      degree_pos_of_mem (D := Y₁) (p := (a, c - 1)) hcmem (_root_.Or.inl rfl)
+    rw [degree_insert_self hnotY (_root_.Or.inl rfl), hdegY] at hd
+    simp only at hd
+    omega
+
+/-- **A saturated extended stack with two arcs at each terminal and an arc joining them has
+type $A_5$.** -/
+theorem famA5_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : ESatC a b D)
+    (hda : degree D a = 2) (hdb : degree D (b - 1) = 2) (hspan : (a, b - 1) ∈ D) :
+    FamA5 a b D := by
+  classical
+  rw [esatC_iff_local (by omega)] at h
+  obtain ⟨hsub, hnc, hdeg, hint, hsat, hL, hR, hB⟩ := h
+  obtain ⟨p, q, hpq, hp, hq, hap, hqb, hu⟩ := arcs_left_two hsub hda
+  obtain ⟨r, s, hrs, hr, hs, hra, hsb, hru⟩ := arcs_right_two hsub (by omega) hdb
+  have hqe : q = b - 1 := by
+    rcases hu (b - 1) hspan with he | he <;> omega
+  subst hqe
+  have hre : r = a := by
+    rcases hru a hspan with he | he <;> omega
+  rw [hre] at hr hrs hru
+  have hcapone : ∀ v, a < v → v + 1 < b → degree D v ≤ 1 := by
+    intro v h1 h2
+    have := hdeg v
+    rw [capE, ite_of_neg (by omega)] at this
+    exact this
+  have hps : p < s := by
+    rcases Nat.lt_or_ge p s with h | h
+    · exact h
+    have hne : p ≠ s := by
+      intro he
+      refine arc_unique_at hp hs (by intro hc; simp only [Prod.mk.injEq] at hc; omega)
+        (_root_.Or.inr rfl) (hcapone p (by omega) (by omega)) ?_
+      exact _root_.Or.inl he.symm
+    have hcr := hnc _ hp _ hs
+    simp only at hcr
+    omega
+  -- classify the arcs
+  have hclass : ∀ t ∈ D, t = (a, p) ∨ t = (a, b - 1) ∨ t = (s, b - 1) ∨
+      (a + 1 ≤ t.1 ∧ t.2 < p) ∨ (p + 1 ≤ t.1 ∧ t.2 < s) ∨ (s + 1 ≤ t.1 ∧ t.2 < b - 1) := by
+    intro t ht
+    by_cases h1 : t = (a, p)
+    · exact _root_.Or.inl h1
+    by_cases h2 : t = (a, b - 1)
+    · exact _root_.Or.inr (_root_.Or.inl h2)
+    by_cases h3 : t = (s, b - 1)
+    · exact _root_.Or.inr (_root_.Or.inr (_root_.Or.inl h3))
+    have hb := mem_box.mp (hsub ht)
+    have hta : a < t.1 := by
+      rcases Nat.eq_or_lt_of_le hb.1 with he | he
+      · rcases hu t.2 (by
+          have hte : (a, t.2) = t := Prod.ext he rfl
+          rw [hte]
+          exact ht) with h | h
+        · exact absurd (Prod.ext he.symm h) h1
+        · exact absurd (Prod.ext he.symm h) h2
+      · exact he
+    have htb : t.2 < b - 1 := by
+      rcases Nat.lt_or_ge t.2 (b - 1) with he | he
+      · exact he
+      · have ht2 : t.2 = b - 1 := by omega
+        rcases hru t.1 (by
+          have hte : (t.1, b - 1) = t := Prod.ext rfl ht2.symm
+          rw [hte]
+          exact ht) with h | h
+        · exact absurd (Prod.ext h ht2) h2
+        · exact absurd (Prod.ext h ht2) h3
+    have hnep := arc_unique_at hp ht (fun he => h1 he.symm) (_root_.Or.inr rfl)
+      (hcapone p (by omega) (by omega))
+    have hnes := arc_unique_at hs ht (fun he => h3 he.symm) (_root_.Or.inl rfl)
+      (hcapone s (by omega) (by omega))
+    push Not at hnep hnes
+    rcases Nat.lt_or_ge t.1 p with hc1 | hc1
+    · have := hnc _ hp t ht
+      simp only at this
+      exact _root_.Or.inr (_root_.Or.inr (_root_.Or.inr (_root_.Or.inl ⟨by omega, by omega⟩)))
+    rcases Nat.lt_or_ge t.1 s with hc2 | hc2
+    · have := hnc t ht _ hs
+      simp only at this
+      exact _root_.Or.inr (_root_.Or.inr (_root_.Or.inr (_root_.Or.inr
+        (_root_.Or.inl ⟨by omega, by omega⟩))))
+    · exact _root_.Or.inr (_root_.Or.inr (_root_.Or.inr (_root_.Or.inr
+        (_root_.Or.inr ⟨by omega, by omega⟩))))
+  set D'' := D.erase (a, b - 1) with hD''
+  have hmem'' : ∀ t ∈ D'', t ∈ D ∧ t ≠ (a, b - 1) := by
+    intro t ht
+    rw [hD'', Finset.mem_erase] at ht
+    exact ⟨ht.2, ht.1⟩
+  have hD''sub : D'' ⊆ box a b := fun t ht => hsub (hmem'' t ht).1
+  refine ⟨D'', by omega, hD''sub, Finset.notMem_erase _ _, (Finset.insert_erase hspan).symm, ?_⟩
+  -- split at the right end of the arc at the left terminal
+  have hsep : ∀ t ∈ D'', t.2 < p + 1 ∨ p + 1 ≤ t.1 := by
+    intro t ht
+    obtain ⟨htD, htne⟩ := hmem'' t ht
+    rcases hclass t htD with rfl | he | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · left
+      simp only
+      omega
+    · exact absurd he htne
+    · right
+      simp only
+      omega
+    · left
+      omega
+    · right
+      omega
+    · right
+      omega
+  obtain ⟨E₁, R, k₁, kR, hD''eq, hmemE₁, hmemR⟩ := split_at hD''sub hsep
+  have hpE₁ : (a, p) ∈ E₁ := (hmemE₁ _).mpr ⟨by
+    rw [hD'', Finset.mem_erase]
+    exact ⟨by intro he; simp only [Prod.mk.injEq] at he; omega, hp⟩, by simp only; omega⟩
+  have hmemE₁D : ∀ t ∈ E₁, t ∈ D := fun t ht => (hmem'' t ((hmemE₁ t).mp ht).1).1
+  have hmemRD : ∀ t ∈ R, t ∈ D := fun t ht => (hmem'' t ((hmemR t).mp ht).1).1
+  refine ⟨p + 1, E₁, R, by omega, by omega, k₁, kR, hD''eq, ?_, ?_⟩
+  · -- the arc at the left terminal with its interior
+    set Z := E₁.erase (a, p) with hZ
+    have hZmem : ∀ t ∈ Z, t ∈ D ∧ t ≠ (a, p) ∧ t ≠ (a, b - 1) := by
+      intro t ht
+      rw [hZ, Finset.mem_erase] at ht
+      exact ⟨hmemE₁D t ht.2, ht.1, (hmem'' t ((hmemE₁ t).mp ht.2).1).2⟩
+    have hZsub : Z ⊆ box (a + 1) p := by
+      intro t ht
+      obtain ⟨htD, ht1, ht2⟩ := hZmem t ht
+      have ht3 : t.2 < p + 1 := ((hmemE₁ t).mp (Finset.mem_of_mem_erase ht)).2
+      have hbb := mem_box.mp (hsub htD)
+      rcases hclass t htD with he | he | he | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact absurd he ht1
+      · exact absurd he ht2
+      · rw [he] at ht3
+        simp only at ht3
+        omega
+      · exact mem_box.mpr ⟨h1, by omega, h2⟩
+      · omega
+      · omega
+    refine ⟨Z, by omega, hZsub, (Finset.insert_erase hpE₁).symm, ?_⟩
+    refine piece_isS hZsub (fun t ht => (hZmem t ht).1) hnc hdeg hint (by omega) (by omega)
+      ?_ ?_ (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+    · intro v hv1 hv2 hf t ht
+      rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · constructor <;> (simp only; omega)
+      · constructor <;> (simp only; omega)
+      · constructor <;> (simp only; omega)
+      · refine hf t ?_
+        have htD'' : t ∈ D'' := by
+          rw [hD'', Finset.mem_erase]
+          refine ⟨?_, ht⟩
+          intro he
+          rw [he] at h1
+          simp only at h1
+          omega
+        rw [hZ, Finset.mem_erase]
+        refine ⟨?_, (hmemE₁ t).mpr ⟨htD'', by omega⟩⟩
+        intro he
+        rw [he] at h1
+        simp only at h1
+        omega
+      · have := mem_box.mp (hsub ht)
+        constructor <;> omega
+      · have := mem_box.mp (hsub ht)
+        constructor <;> omega
+    · intro t ht u v hu huv hv hc
+      unfold Crosses at hc
+      rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · simp only at hc
+        omega
+      · simp only at hc
+        omega
+      · simp only at hc
+        omega
+      · have htD'' : t ∈ D'' := by
+          rw [hD'', Finset.mem_erase]
+          refine ⟨?_, ht⟩
+          intro he
+          rw [he] at h1
+          simp only at h1
+          omega
+        rw [hZ, Finset.mem_erase]
+        refine ⟨?_, (hmemE₁ t).mpr ⟨htD'', by omega⟩⟩
+        intro he
+        rw [he] at h1
+        simp only at h1
+        omega
+      · omega
+      · omega
+    · intro v hv1 hv2 hf
+      exact ⟨(a, p), hp, by simp only; omega, by simp only; omega⟩
+  · -- the middle interval and the arc at the right terminal
+    have hsepR : ∀ t ∈ R, t.2 < s ∨ s ≤ t.1 := by
+      intro t ht
+      have htD := hmemRD t ht
+      have htne : t ≠ (a, b - 1) := (hmem'' t ((hmemR t).mp ht).1).2
+      have ht1 : p + 1 ≤ t.1 := ((hmemR t).mp ht).2
+      rcases hclass t htD with rfl | he | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · simp only at ht1
+        omega
+      · exact absurd he htne
+      · right
+        simp only
+        omega
+      · omega
+      · left
+        omega
+      · right
+        omega
+    obtain ⟨E₂, E₃, k₂, k₃, hReq, hmemE₂, hmemE₃⟩ := split_at kR hsepR
+    have hsD'' : (s, b - 1) ∈ D'' := by
+      rw [hD'', Finset.mem_erase]
+      refine ⟨?_, hs⟩
+      intro he
+      simp only [Prod.mk.injEq] at he
+      omega
+    have hsE₃ : (s, b - 1) ∈ E₃ :=
+      (hmemE₃ _).mpr ⟨(hmemR _).mpr ⟨hsD'', by simp only; omega⟩, by simp only; omega⟩
+    have hmemE₂D : ∀ t ∈ E₂, t ∈ D := fun t ht => hmemRD t ((hmemE₂ t).mp ht).1
+    have hmemE₃D : ∀ t ∈ E₃, t ∈ D := fun t ht => hmemRD t ((hmemE₃ t).mp ht).1
+    refine ⟨s, E₂, E₃, by omega, by omega, k₂, k₃, hReq, ?_, ?_⟩
+    · -- the middle interval
+      refine piece_isS k₂ hmemE₂D hnc hdeg hint (by omega) (by omega) ?_ ?_
+        (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+      · intro v hv1 hv2 hf t ht
+        rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · constructor <;> (simp only; omega)
+        · constructor <;> (simp only; omega)
+        · constructor <;> (simp only; omega)
+        · have := mem_box.mp (hsub ht)
+          constructor <;> omega
+        · refine hf t ((hmemE₂ t).mpr ⟨(hmemR t).mpr ⟨?_, by omega⟩, by omega⟩)
+          rw [hD'', Finset.mem_erase]
+          refine ⟨?_, ht⟩
+          intro he
+          rw [he] at h1
+          simp only at h1
+          omega
+        · have := mem_box.mp (hsub ht)
+          constructor <;> omega
+      · intro t ht u v hu huv hv hc
+        unfold Crosses at hc
+        rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · simp only at hc
+          omega
+        · simp only at hc
+          omega
+        · simp only at hc
+          omega
+        · omega
+        · refine (hmemE₂ t).mpr ⟨(hmemR t).mpr ⟨?_, by omega⟩, by omega⟩
+          rw [hD'', Finset.mem_erase]
+          refine ⟨?_, ht⟩
+          intro he
+          rw [he] at h1
+          simp only at h1
+          omega
+        · omega
+      · intro v hv1 hv2 hf
+        exact ⟨(a, b - 1), hspan, by simp only; omega, by simp only; omega⟩
+    · -- the arc at the right terminal with its interior
+      set W := E₃.erase (s, b - 1) with hW
+      have hWmem : ∀ t ∈ W, t ∈ D ∧ t ≠ (s, b - 1) ∧ t ≠ (a, b - 1) := by
+        intro t ht
+        rw [hW, Finset.mem_erase] at ht
+        exact ⟨hmemE₃D t ht.2, ht.1, (hmem'' t ((hmemR t).mp ((hmemE₃ t).mp ht.2).1).1).2⟩
+      have hWsub : W ⊆ box (s + 1) (b - 1) := by
+        intro t ht
+        obtain ⟨htD, ht1, ht2⟩ := hWmem t ht
+        have ht3 : s ≤ t.1 := ((hmemE₃ t).mp (Finset.mem_of_mem_erase ht)).2
+        have hbb := mem_box.mp (hsub htD)
+        rcases hclass t htD with he | he | he | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · rw [he] at ht3
+          simp only at ht3
+          omega
+        · exact absurd he ht2
+        · exact absurd he ht1
+        · omega
+        · omega
+        · exact mem_box.mpr ⟨h1, by omega, h2⟩
+      refine ⟨W, by omega, hWsub, (Finset.insert_erase hsE₃).symm, ?_⟩
+      refine piece_isS hWsub (fun t ht => (hWmem t ht).1) hnc hdeg hint (by omega) (by omega)
+        ?_ ?_ (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+      · intro v hv1 hv2 hf t ht
+        rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · constructor <;> (simp only; omega)
+        · constructor <;> (simp only; omega)
+        · constructor <;> (simp only; omega)
+        · have := mem_box.mp (hsub ht)
+          constructor <;> omega
+        · have := mem_box.mp (hsub ht)
+          constructor <;> omega
+        · refine hf t ?_
+          have htD'' : t ∈ D'' := by
+            rw [hD'', Finset.mem_erase]
+            refine ⟨?_, ht⟩
+            intro he
+            rw [he] at h1
+            simp only at h1
+            omega
+          rw [hW, Finset.mem_erase]
+          refine ⟨?_, (hmemE₃ t).mpr ⟨(hmemR t).mpr ⟨htD'', by omega⟩, by omega⟩⟩
+          intro he
+          rw [he] at h1
+          simp only at h1
+          omega
+      · intro t ht u v hu huv hv hc
+        unfold Crosses at hc
+        rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · simp only at hc
+          omega
+        · simp only at hc
+          omega
+        · simp only at hc
+          omega
+        · omega
+        · omega
+        · have htD'' : t ∈ D'' := by
+            rw [hD'', Finset.mem_erase]
+            refine ⟨?_, ht⟩
+            intro he
+            rw [he] at h1
+            simp only at h1
+            omega
+          rw [hW, Finset.mem_erase]
+          refine ⟨?_, (hmemE₃ t).mpr ⟨(hmemR t).mpr ⟨htD'', by omega⟩, by omega⟩⟩
+          intro he
+          rw [he] at h1
+          simp only at h1
+          omega
+      · intro v hv1 hv2 hf
+        exact ⟨(s, b - 1), hs, by simp only; omega, by simp only; omega⟩
+
 end Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended
