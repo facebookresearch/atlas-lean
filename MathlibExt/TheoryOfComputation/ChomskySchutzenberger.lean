@@ -50,11 +50,16 @@ initial nonterminal.
 
 namespace Cslib.ChomskySchutzenbergerWanted
 
-/-- A Dyck word over `k` bracket pairs: the empty word is Dyck,
-concatenations of Dyck words are Dyck, and wrapping a Dyck word in a
-matched pair of brackets of the same kind is Dyck. The letter
-`(i, true)` is the opening bracket of kind `i` and `(i, false)` its
-closing bracket.
+/-- **Dyck words over $k$ bracket pairs.**
+Fix $k \in \mathbb{N}$. The bracket alphabet has the letters $(i, \mathrm{open})$ and $(i,
+\mathrm{close})$ for $i \in \{0, \dots, k-1\}$: the opening and the closing bracket of kind $i$. The
+Dyck words over $k$ bracket pairs are the smallest set of words over this alphabet such that
+
+- the empty word $\varepsilon$ is a Dyck word;
+- if $w_1$ and $w_2$ are Dyck words, so is their concatenation $w_1 w_2$;
+- if $w$ is a Dyck word and $i < k$, then $(i, \mathrm{open})\, w\, (i, \mathrm{close})$ is a Dyck
+word.
+
 Source: Chomsky and Schützenberger, "The algebraic theory of
 context-free languages", in Computer Programming and Formal Systems,
 North-Holland, 1963, 118-161. -/
