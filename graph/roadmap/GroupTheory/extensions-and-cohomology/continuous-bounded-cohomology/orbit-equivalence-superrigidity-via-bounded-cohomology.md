@@ -15,11 +15,12 @@ Let $\Lambda$ be any torsion-free countable group and let $(Y, \nu)$ be any esse
 
 - [Vanishing of continuous bounded cohomology for products of locally compact groups](vanishing-of-continuous-bounded-cohomology-for-products.md)
 - [Isometric realization of second continuous bounded cohomology on a G-boundary](second-continuous-bounded-cohomology-via-boundary-cocycles.md)
+- [Orbit equivalence superrigidity for products up to commensurability](orbit-equivalence-superrigidity-for-products-up-to-commensurability.md)
 
 ## Expansion
 
-Split out: (1) non-vanishing $H^2_b(\Delta; \ell^2(\Delta)) \neq 0$ for non-elementary proper isometric actions on trees, $\mathrm{CAT}(-1)$ spaces, and bounded-valency hyperbolic graphs (Monod–Shalom Theorem 1.3); (2) cohomological induction along measure-equivalence couplings (Monod–Shalom Section 4); (3) strong orbit-equivalence rigidity for products of groups in $\mathcal{C}_{\mathrm{reg}}$ via vanishing of $H^2_b$ of products with irreducible mixing coefficients (Monod–Shalom Theorem 1.6 and Section 5); and (4) lifting weak orbit equivalence to group isomorphism and conjugacy under mild mixing (Monod–Shalom Theorems 1.9 and 1.10, Section 6).
+- Prove that every nonelementary Gromov-hyperbolic group, in particular every non-abelian [free group](../../../GroupTheory/free-groups/free-group.md), is a countable group $\Delta$ with $H^2_{\mathrm b}(\Delta; \ell^2(\Delta)) \neq 0$ (used without proof in Monod–Shalom, Corollary 7.2, citing Mineyev–Monod–Shalom).
 
 ## Sources
 
-- Nicolas Monod and Yehuda Shalom, *Orbit equivalence rigidity and bounded cohomology*, Ann. of Math. (2) 164 (2006), no. 3, 825–878, [DOI 10.4007/annals.2006.164.825](https://doi.org/10.4007/annals.2006.164.825); [arXiv:math/0703165v1](https://arxiv.org/abs/math/0703165v1), Notation 1.2, Theorems 1.3, 1.6, 1.9, and 1.10.
+- Nicolas Monod and Yehuda Shalom, *Orbit equivalence rigidity and bounded cohomology*, Ann. of Math. (2) 164 (2006), no. 3, 825–878, [DOI 10.4007/annals.2006.164.825](https://doi.org/10.4007/annals.2006.164.825); [arXiv:math/0703165v1](https://arxiv.org/abs/math/0703165v1), Notation 1.2, Theorems 1.3, 1.6, 1.9, and 1.10, Corollary 7.2, and the paragraph after Corollary 2.21.
