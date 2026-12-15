@@ -24,7 +24,7 @@ and for every Q-function $Q$ the iterates $Q_k = (\mathcal{R}^{\pi,\mu}_\lambda)
 
 ## Remarks
 
-The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare write of the operator with $c_s = \lambda$: "Defining $\varepsilon := \max_x \|\pi(\cdot|x) - \mu(\cdot|x)\|_1$ the level of “off-policyness”, the authors prove that the operator defined by (3) with $c_s = \lambda$ is a contraction mapping around $Q^\pi$ for $\lambda < \frac{1-\gamma}{\gamma\varepsilon}$, and around $Q^*$ for the worst case of $\lambda < \frac{1-\gamma}{2\gamma}$." (Section 2, p. 3).
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare write of the operator with $c_s = \lambda$: "Defining $\varepsilon := \max_x \|\pi(\cdot|x) - \mu(\cdot|x)\|_1$ the level of “off-policyness”, the authors prove that the operator defined by (3) with $c_s = \lambda$ is a contraction mapping around $Q^\pi$ for $\lambda < \frac{1-\gamma}{\gamma\varepsilon}$, and around $Q^*$ for the worst case of $\lambda < \frac{1-\gamma}{2\gamma}$." (Section 2, p. 3; see [The Q*(λ) operator contracts around the optimal action value for small λ](q-star-lambda-contraction.md)).
 
 ## Depends on
 
