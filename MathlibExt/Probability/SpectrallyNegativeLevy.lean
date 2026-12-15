@@ -81,7 +81,7 @@ noncomputable def laplaceExponentOfTriple (γ σ : ℝ) (ν : Measure ℝ) (l : 
       (Real.exp (l * x) - 1 - Set.indicator {y : ℝ | |y| ≤ 1} (fun y => l * y) x) ∂ν
 
 open Classical in
-/-- **The Laplace exponent of a process.** For a probability measure `P` and a process `X` whose
+/-- **The Laplace exponent of a process.** For a measure `P` and a process `X` whose
 time-one law has a Lévy–Khintchin triple `(γ, σ, ν)` (`IsLevyKhintchinTriple`), the Laplace
 exponent `laplaceExponentOfTriple γ σ ν` of that triple; `0` when the law has none. A
 Lévy–Khintchin triple is unique when it exists
