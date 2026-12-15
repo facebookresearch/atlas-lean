@@ -10,6 +10,7 @@ For every integer $n \ge 1$ and basepoint $s_0 \in S^n$, the $n$-th [homotopy gr
 
 ## Proof depends on
 
+- [Freudenthal suspension theorem](../../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/freudenthal-suspension-theorem.md)
 - [The fundamental group of the circle is infinite cyclic](pi1-circle-mul-equiv-int.md)
 - [For $n \ge 1$, $\pi_n(X, x_0)$ is in bijection with based homotopy classes of maps $(S^n, s_0) \to (X, x_0)$, via $I^n/\partial I^n \cong S^n$](../higher-homotopy-groups/homotopy-group-based-sphere-maps.md)
 - [Suspension homomorphism on homotopy groups](../../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/suspension-homomorphism.md)
@@ -18,7 +19,6 @@ For every integer $n \ge 1$ and basepoint $s_0 \in S^n$, the $n$-th [homotopy gr
 ## Expansion
 
 - Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (used without definition in Hatcher, *Algebraic Topology*, Section 4.2, Corollary 4.25, p. 361).
-- Prove that the [suspension homomorphism](../../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/suspension-homomorphism.md) $\pi_k(S^k) \to \pi_{k+1}(S^{k+1})$ is surjective for $k = 1$ and an isomorphism for all $k \ge 2$ (Hatcher, *Algebraic Topology*, Section 4.2, Corollary 4.24, p. 361).
 - Prove that suspension preserves the integer degree of maps $S^k \to S^k$ for all $k \ge 1$ (Hatcher, *Algebraic Topology*, Section 2.2, Proposition 2.33, p. 136).
 
 ## Sources
