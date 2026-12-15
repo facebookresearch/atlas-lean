@@ -37,19 +37,20 @@ variable {K B Y : Type*} [AddCommMonoid Y] {L : ℕ}
 
 /-- **XOR-hash from a keyed function on position-tagged blocks.** Let $K$ and $B$ be sets, let
 $L \in \mathbb{N}$, and let $Y$ be an additive commutative monoid, whose addition is written
-$\oplus$; the bit strings $\{0,1\}^w$ under bitwise XOR are one. Let
-$F : K \times (\{1, \dots, L\} \times B) \to Y$ be a keyed function on position-tagged blocks,
-where a position $j \in \{1, \dots, L\}$ is represented by $j - 1 \in \{0, \dots, L - 1\}$. For a
-key $k \in K$ and a message $m = m_1 \| \cdots \| m_\ell$ of $\ell \le L$ blocks $m_j \in B$, given
-as the list $(m_1, \dots, m_\ell)$, the XOR-hash of $m$ is
+$\oplus$; the bit strings $\{0,1\}^w$ under bitwise XOR are one. Let $F$ be a keyed function that
+maps a key $k \in K$ and a position-tagged block $(j, x) \in \{1, \dots, L\} \times B$ to
+$F(k, (j, x)) \in Y$, where a position $j \in \{1, \dots, L\}$ is represented by
+$j - 1 \in \{0, \dots, L - 1\}$. For a key $k \in K$ and a message $m = m_1 \| \cdots \| m_\ell$ of
+$\ell \le L$ blocks $m_j \in B$, given as the list $(m_1, \dots, m_\ell)$, the XOR-hash of $m$ is
 $$H_k(m) = F(k, (1, m_1)) \oplus \cdots \oplus F(k, (\ell, m_\ell)),$$
 which is $0$ for the empty message ($\ell = 0$).
 
 Source: the tag without its seed term of [M. Bellare, R. Guérin and P. Rogaway, *XOR MACs: New
 Methods for Message Authentication Using Finite Pseudorandom Functions* (§2, p. 6, and §4.1,
-Equation (1), p. 9)][bellare2005xor], stated there for a family of functions between bit strings
-of fixed lengths, with blocks of $b$ bits, the tagged block $(j, m_j)$ encoded as the bit $1$
-followed by the binary representation of $j$ and by $m_j$, and $\oplus$ the bitwise XOR. -/
+Equation (1), p. 9)][bellare2005xor], stated there for a family of functions from $l$-bit strings
+to bit strings of a fixed length, with blocks of $b \le l - 1$ bits, the tagged block $(j, m_j)$
+encoded as the bit $1$ followed by the $(l - b - 1)$-bit binary representation of $j$ and by
+$m_j$, and $\oplus$ the bitwise XOR. -/
 def xorHash (F : K → Fin L × B → Y) (k : K) (m : {m : List B // m.length ≤ L}) : Y :=
   ∑ j : Fin m.1.length, F k (Fin.castLE m.2 j, m.1.get j)
 
