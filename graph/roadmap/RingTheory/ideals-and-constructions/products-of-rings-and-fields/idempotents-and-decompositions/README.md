@@ -13,3 +13,4 @@ In a ring, complementary orthogonal idempotents select different factors. For a 
 - [The complement of an idempotent](complement-of-idempotent.md)
 - [Elements with zero product and sum one are idempotent](orthogonal-pair-summing-to-one.md)
 - [A complete family of central idempotents splits a semiring](central-idempotents-split-a-semiring.md)
+- [Idempotents and clopen subsets of the prime spectrum](idempotents-and-clopen-subsets.md)
