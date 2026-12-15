@@ -56,6 +56,7 @@ theorem rightDerivedCompIso_hom_naturality_coefficient_app (n : ℕ) (X : C) :
       B.hom.app K' = B.hom.app K ≫ G.map (HomologicalComplex.homologyMap t n) :=
     B.hom.naturality t
   rw [rightDerivedCompIso_hom_app F' G n X, rightDerivedCompIso_hom_app F G n X]
+  simp only [Category.assoc]
   change (NatTrans.rightDerived (whiskerRight α G) n).app X ≫
       (I.isoRightDerivedObj (F' ⋙ G) n).hom ≫ B.hom.app K' ≫
         G.map (I.isoRightDerivedObj F' n).inv =
