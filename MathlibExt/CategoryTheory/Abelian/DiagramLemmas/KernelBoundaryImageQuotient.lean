@@ -44,6 +44,7 @@ theorem cycleProjection_ι : cycleProjection r δ hr ≫ kernel.ι δ = r :=
 theorem cycleProjection_epi (hRD : (ShortComplex.mk r δ hr).Exact) :
     Epi (cycleProjection r δ hr) := hRD.epi_kernelLift
 
+include ha in
 theorem a_cycleProjection_zero : a ≫ cycleProjection r δ hr = 0 := by
   apply (cancel_mono (kernel.ι δ)).1
   rw [Category.assoc, cycleProjection_ι, ha, zero_comp]
@@ -84,6 +85,7 @@ theorem boundaryToBiprodCokernel_zero : x ≫ cokernel.π (biprod.desc a x) = 0 
 def projection : A₁ ⟶ cokernel (x ≫ cycleProjection r δ hr) :=
   cycleProjection r δ hr ≫ cokernel.π (x ≫ cycleProjection r δ hr)
 
+include ha in
 theorem projection_zero : biprod.desc a x ≫ projection r δ hr x = 0 := by
   ext
   · change biprod.inl ≫ (biprod.desc a x ≫ projection r δ hr x) = biprod.inl ≫ 0
