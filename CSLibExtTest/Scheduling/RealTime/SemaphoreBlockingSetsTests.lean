@@ -10,7 +10,6 @@ module
 
 import CSLibExt.Scheduling.RealTime.SemaphoreBlockingSets
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.IntervalCases
 
 /-!
 # Blocking episodes and the sets βᵢⱼ, β*ᵢⱼ and β*ᵢ
@@ -19,12 +18,10 @@ Concrete clients for the blocking relation and the blocking sets of L. Sha, R. R
 J. P. Lehoczky, “Priority Inheritance Protocols: An Approach to Real-Time Synchronization”,
 IEEE Transactions on Computers 39(9), 1990, §II, pp. 1176–1177.
 
-One workload carries both the positive and the negative case. A high-priority job requests the
-outer semaphore of a nest held by a low-priority job: the outer section blocks it, and the inner
-section does not, even though the victim stands still for the whole of the inner section's life.
-Leaving the inner section does not let the victim continue, so it is not what the victim waits
-for. `maximalBlockers` then keeps the outer section alone, and keeping the owner in
-`maximalBlockerUnion` distinguishes sections of different jobs with the same index.
+A high-priority job requests the outer semaphore of a nest held by a low-priority job. Both
+sections of the nest block it: proper nesting puts the inner `V` before the outer one, so the
+victim cannot reach its `P` without the inner section being left either. β*ᵢⱼ then keeps the
+outer section alone, which is the paper's "eliminates redundant inner critical sections".
 -/
 
 namespace Cslib.Scheduling.RealTime.Semaphore.BlockingSetTests
@@ -63,56 +60,92 @@ private instance : NeZero (work.code 1).count := ⟨by decide⟩
 example : (List.range 5).map nest.instruction =
     [.acquire false, .acquire true, .cpu, .release true, .release false] := by decide
 
-example : Admissible work .ordinary late2 lowRuns 5 := by decide
+example : Admissible work .ordinary late2 lowRuns 2 := by decide
 
-/-- The outer section S holds from slot 1 through slot 4 and is gone at slot 5, when the victim
-can finally take its `P(S)`. -/
-private theorem outer_blockedAt : BlockedAt work .ordinary late2 lowRuns 2 5 0 1 0 := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
-  intro u h2 h5
-  interval_cases u <;> exact ⟨by decide, by decide⟩
+/-- At the boundary the victim stands at its `P(S)` and the owner is three instructions into
+the nest, inside both sections. -/
+private theorem svc0 : service lowRuns 2 0 = 0 := rfl
+private theorem svc1 : service lowRuns 2 1 = 2 := rfl
 
-/-- No section of the low job strictly contains the outer one, whether or not it blocks. -/
+/-- **The necessity at the heart of a blocking episode.** From this boundary, the victim can
+advance only once the owner has passed its outer `V` at address 4. The victim's single next
+instruction is `P(S)`, so a relaxed step of the victim needs `S` free, and the owner holds `S`
+for every counter in `(0, 4]`. -/
+private theorem needs_exit (y : Fin 2 → ℕ)
+    (path : Relation.ReflTransGen (ProtectedMove work .ordinary late2) (service lowRuns 2) y)
+    (prog : service lowRuns 2 0 < y 0) : 4 < y 1 := by
+  induction path with
+  | refl => exact absurd prog (lt_irrefl _)
+  | @tail b c path step ih =>
+    obtain ⟨q, en, rfl, _⟩ := step
+    by_cases moved : service lowRuns 2 0 < b 0
+    · have hb := ih moved
+      rcases eq_or_ne q 1 with rfl | hq
+      · simp only [advance, Function.update_self]; omega
+      · simp only [advance, Function.update_of_ne (Ne.symm hq)]; exact hb
+    · -- the victim has not moved yet, so this step is its own and it is enabled at `b`
+      have m0 := service_mono_of_protectedPath path 0
+      have hb0 : b 0 = 0 := by rw [svc0] at m0 moved; omega
+      have hq0 : q = 0 := by
+        by_contra hq
+        rw [advance, Function.update_of_ne (Ne.symm hq)] at prog
+        exact moved prog
+      subst hq0
+      -- `Enabled` at `b` forbids the owner from holding `S`
+      have hb1 : ¬ (0 < b 1 ∧ b 1 ≤ 4) := fun held =>
+        en.2 1 (by decide) 0 held (by rw [hb0]; decide)
+      have m1 := service_mono_of_protectedPath path 1
+      rw [svc1] at m1
+      simp only [advance, Function.update_of_ne (show (1 : Fin 2) ≠ 0 by decide)]
+      omega
+
+/-- The outer section S blocks the victim. -/
+private theorem outer_blockedAt : BlockedAt work .ordinary late2 lowRuns 2 0 1 0 := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, fun y path prog => ?_⟩
+  show (4 : ℕ) < y 1
+  exact needs_exit y path prog
+
+/-- The inner section T blocks it too: its `V` is at address 3, which the owner must also have
+passed before the victim can take its `P(S)`. This is the case a weaker reading drops. -/
+private theorem inner_blockedAt : BlockedAt work .ordinary late2 lowRuns 2 0 1 1 := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, fun y path prog => ?_⟩
+  show (3 : ℕ) < y 1
+  exact Nat.lt_trans (by decide) (needs_exit y path prog)
+
+private theorem outer_mem : 0 ∈ blockers work .ordinary 0 1 :=
+  ⟨late2, lowRuns, 2, outer_blockedAt⟩
+
+private theorem inner_mem : 1 ∈ blockers work .ordinary 0 1 :=
+  ⟨late2, lowRuns, 2, inner_blockedAt⟩
+
+/-- Blocking through each of the two semaphores. -/
+example : BlockedThrough work .ordinary 0 1 false := ⟨0, outer_mem, rfl⟩
+example : BlockedThrough work .ordinary 0 1 true := ⟨1, inner_mem, rfl⟩
+
+/-- No section of the low job strictly contains the outer one. -/
 private theorem no_outer_inside (l : Fin (work.code 1).count) :
     ¬ ((work.code 1).sec 0).Inside ((work.code 1).sec l) := by
   fin_cases l <;> decide
 
-/-- The outer section is in βᵢⱼ. -/
-private theorem outer_mem : 0 ∈ blockers work .ordinary 0 1 :=
-  ⟨late2, lowRuns, 2, 5, outer_blockedAt⟩
-
-/-- Blocking through the outer semaphore. -/
-example : BlockedThrough work .ordinary 0 1 false := ⟨0, outer_mem, rfl⟩
-
-/-- The victim really does stand still for the whole life of the inner section T, from slot 2
-to slot 4: every clause of a blocking episode holds there except the last one. -/
-example : ∀ u, 2 ≤ u → u < 4 → HeldAt work lowRuns u 1 1 ∧ lowRuns u ≠ some 0 := by
-  intro u h2 h4
-  interval_cases u <;> exact ⟨by decide, by decide⟩
-
-/-- Yet leaving T does not let the victim continue, since the victim wants S and S is still
-held. This is the clause that keeps the inner section out of βᵢⱼ. -/
-example : ¬ Enabled work .ordinary (service lowRuns 4) 0 := by decide
-
-/-- No blocking episode of the inner section ends at slot 4. -/
-example : ¬ BlockedAt work .ordinary late2 lowRuns 2 4 0 1 1 := fun h =>
-  absurd h.2.2.2.2.2.1 (by decide)
-
-/-- A job never blocks itself, nor does a job of equal or higher priority block another: the
-victim's rank must be strictly the smaller one. -/
-example : ∀ (a : Arrivals 2) (s : Schedule (Fin 2)) (t e : ℕ) (k : Fin (work.code 1).count),
-    ¬ BlockedAt work .ordinary a s t e 1 1 k := fun _ _ _ _ _ h => absurd h.2.1 (by decide)
-
-/-- An owner of a blocking section is listed later and is strictly less urgent. -/
-example : (0 : Fin 2) < 1 ∧ work.base 0 < work.base 1 := lower_of_mem_blockers outer_mem
-
-/-- β*ᵢⱼ keeps the outer section and drops the inner one, which is not in βᵢⱼ at all. -/
-example : 0 ∈ maximalBlockers work .ordinary 0 1 :=
-  ⟨outer_mem, fun l _ => no_outer_inside l⟩
+/-- **β*ᵢⱼ is exactly the outer section.** The inner one is in βᵢⱼ and is dropped only for
+lying strictly inside a section that also blocks. -/
+example : maximalBlockers work .ordinary 0 1 = {0} := by
+  ext k
+  fin_cases k
+  · exact ⟨fun _ => rfl, fun _ => ⟨outer_mem, fun l _ => no_outer_inside l⟩⟩
+  · refine ⟨fun h => absurd (show ((work.code 1).sec 1).Inside ((work.code 1).sec 0) by decide)
+      (h.2 0 outer_mem), fun h => absurd h (by decide : (1 : Fin 2) ≠ 0)⟩
 
 /-- β*ᵢ keeps the owner of each section. -/
 example : (⟨1, 0⟩ : (j : Fin 2) × Fin (work.code j).count) ∈
     maximalBlockerUnion work .ordinary 0 :=
   ⟨outer_mem, fun l _ => no_outer_inside l⟩
+
+/-- A job never blocks itself, and neither does one of equal or higher priority. -/
+example : ∀ (a : Arrivals 2) (s : Schedule (Fin 2)) (t : ℕ) (k : Fin (work.code 1).count),
+    ¬ BlockedAt work .ordinary a s t 1 1 k := fun _ _ _ _ h => absurd h.2.1 (by decide)
+
+/-- An owner of a blocking section is listed later and is strictly less urgent. -/
+example : (0 : Fin 2) < 1 ∧ work.base 0 < work.base 1 := lower_of_mem_blockers outer_mem
 
 end Cslib.Scheduling.RealTime.Semaphore.BlockingSetTests

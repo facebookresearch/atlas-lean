@@ -6227,7 +6227,6 @@
   "CSLibExt/Scheduling/RealTime/MeasurableJobSchedules": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/RealTime/PeriodicTasks": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/RealTime/SemaphoreBlocking": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
-  "CSLibExt/Scheduling/RealTime/SemaphoreBlockingSets": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/RealTime/SemaphoreProgram": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/SingleMachine/CompletionTime": {"to": "ComputerScience/greedy-algorithms-and-matroids", "title": "Single-machine scheduling"},
   "CSLibExt/Scheduling/SingleMachine/EarliestDueDate": {"to": "ComputerScience/greedy-algorithms-and-matroids", "title": "Earliest-due-date rule"},

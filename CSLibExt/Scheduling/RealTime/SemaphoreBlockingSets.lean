@@ -14,30 +14,40 @@ public import CSLibExt.Scheduling.RealTime.SemaphoreBlocking
 # Blocking and the sets βᵢⱼ, β*ᵢⱼ and β*ᵢ
 
 In the resource-access model of Sha, Rajkumar and Lehoczky, a job is *blocked* by a critical
-section of a lower-priority job when it has to wait for that job to leave the section before it
-can continue. This module states that relation and the three sets of critical sections built
+section of a lower-priority job when it has to wait for that job to leave the section in order
+to continue. This module states that relation and the three sets of critical sections built
 from it: `blockers` (βᵢⱼ), `maximalBlockers` (β*ᵢⱼ) and `maximalBlockerUnion` (β*ᵢ).
 
 Waiting is read off the operational semantics of
 `CSLibExt.Scheduling.RealTime.SemaphoreBlocking`: an admissible one-processor schedule, jobs
 dispatched by current priority and then first come, first served, and no job suspending itself.
-A blocking episode runs from a boundary at which the owner holds the section to the boundary at
-which it leaves, and the victim executes no instruction in between.
+
+The paper's phrase is a necessity: the victim cannot continue *unless* the owner leaves the
+section. So a blocking episode asks that on every relaxed continuation from the boundary along
+which the victim advances at all, the owner has passed the section's `V`. Blocking by a section
+the victim merely sits through, whose exit it does not need, is thereby excluded, while blocking
+that reaches the victim through a chain of other jobs is included, as the paper's transitive
+inheritance requires.
+
+The relaxation `ProtectedMove` is the one the imported module uses: it drops ordinary processor
+competition and release gates, so necessity under it is a sufficient test rather than an exact
+one. A section that fails it is not thereby shown to be harmless.
 
 Priority inversion is what makes the relation interesting: only a *strictly* higher-priority
 victim counts, so waiting for a job of higher or equal priority that arrived earlier is not
 blocking. Ranks are numbers with smaller meaning more urgent, so the victim's rank is strictly
 the smaller one.
 
-These are the paper's sets, defined from actual waiting. They are not the sufficient
-certificates of `certifiedBlockers` in the imported module, which that module states are not
-identified with βᵢⱼ: a certificate is evidence of a forced exit, while membership here requires
-an admissible execution in which the victim really waits out the section.
+Inner sections of a nest are *not* filtered out here. Where the victim needs the enclosing
+lock, proper nesting puts the inner `V` before the outer one, so the inner section is in βᵢⱼ
+too; β*ᵢⱼ is what drops it, which is the role the paper gives β*: it "eliminates redundant
+inner critical sections".
 
 ## Main definitions
 
-* `Cslib.Scheduling.RealTime.Semaphore.BlockedAt`: one blocking episode, from the boundary where
-  waiting starts to the boundary where the owner leaves the section.
+* `Cslib.Scheduling.RealTime.Semaphore.HeldAt`: the owner is inside a section at a boundary.
+* `Cslib.Scheduling.RealTime.Semaphore.BlockedAt`: one blocking episode at a boundary of an
+  admissible run.
 * `Cslib.Scheduling.RealTime.Semaphore.blockers`: βᵢⱼ, the critical sections of job `j` that can
   block job `i`.
 * `Cslib.Scheduling.RealTime.Semaphore.BlockedThrough`: blocking by job `j` through a named
@@ -71,29 +81,29 @@ passed the `P` and has not yet passed the matching `V`. -/
 abbrev HeldAt (s : Schedule (Fin n)) (t : ℕ) (j : Fin n) (k : Fin (w.code j).count) : Prop :=
   ((w.code j).sec k).Held (service s t j)
 
-/-- **One blocking episode.** In an admissible execution, the released and unfinished job `i` is blocked by the
-`k`-th critical section of job `j` over the slots `[t, e)`: job `j` has strictly lower priority,
-holds the section throughout those slots and has left it at `e`, job `i` executes no instruction
-in any of them, and at `e` job `i` can continue. This is the paper's "`J` has to wait for `Jⱼ`
-to exit the section in order to continue", read on the one-processor semantics.
+/-- **One blocking episode.** At a boundary of an admissible run, the released and unfinished
+job `i` is blocked by the `k`-th critical section of job `j`: job `j` is strictly less urgent
+and is inside the section, and job `i` cannot continue unless job `j` leaves it, in the sense
+that every relaxed continuation along which `i` advances has `j` past the section's `V`.
 
-The last condition is what ties the wait to *this* section. Without it an inner section of a
-nest would qualify whenever the victim happens to be waiting on the enclosing one: the victim
-would sit still across the inner section's whole lifetime while in fact waiting for the outer
-lock, which its exit does not release. Requiring the victim to be able to continue once the
-section is left keeps exactly the sections whose exit is what it waits for.
+This renders the paper's "`J` has to wait for `Jᵢ` to exit `z_{i,j}` in order to continue
+execution" as the necessity it states. Necessity, rather than the weaker condition that leaving
+the section lets `i` proceed: a victim reached through a chain of jobs — `i` waits on a lock
+held by `j'`, which waits on this section — still cannot continue without this exit, and the
+paper counts that, its inheritance being transitive.
 
 Waiting for a job of higher or equal priority is excluded by `w.base i < w.base j`, since a
-smaller rank means a more urgent job.
+smaller rank means a more urgent job. A section whose owner never leaves it, as at a deadlock,
+satisfies the necessity vacuously only if no continuation lets `i` advance at all.
 
 Source: [L. Sha, R. Rajkumar and J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to
 Real-Time Synchronization* (§II, p. 1176)][sha1990priority]. -/
-def BlockedAt (a : Arrivals n) (s : Schedule (Fin n)) (t e : ℕ) (i j : Fin n)
+def BlockedAt (a : Arrivals n) (s : Schedule (Fin n)) (t : ℕ) (i j : Fin n)
     (k : Fin (w.code j).count) : Prop :=
-  Admissible w π a s e ∧ w.base i < w.base j ∧
-    (a.time i ≤ t ∧ service s t i < (w.code i).length) ∧ t < e ∧
-    ¬ HeldAt w s e j k ∧ Enabled w π (service s e) i ∧
-    ∀ u, t ≤ u → u < e → HeldAt w s u j k ∧ s u ≠ some i
+  Admissible w π a s t ∧ w.base i < w.base j ∧ i ≠ j ∧
+    (a.time i ≤ t ∧ service s t i < (w.code i).length) ∧ HeldAt w s t j k ∧
+    ∀ y, Relation.ReflTransGen (ProtectedMove w π a) (service s t) y →
+      service s t i < y i → ((w.code j).sec k).leave < y j
 
 /-- **βᵢⱼ**: the critical sections of job `j` that can block job `i`, over all arrivals and
 admissible schedules, with the programs and the protocol fixed.
@@ -101,19 +111,19 @@ admissible schedules, with the programs and the protocol fixed.
 Source: [L. Sha, R. Rajkumar and J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to
 Real-Time Synchronization* (§II, p. 1177)][sha1990priority]. -/
 def blockers (i j : Fin n) : Set (Fin (w.code j).count) :=
-  {k | ∃ (a : Arrivals n) (s : Schedule (Fin n)) (t e : ℕ), BlockedAt w π a s t e i j k}
+  {k | ∃ (a : Arrivals n) (s : Schedule (Fin n)) (t : ℕ), BlockedAt w π a s t i j k}
 
 /-- Job `i` can be blocked by job `j` **through** the semaphore `r`: some section of `j` that can
 block `i` is guarded by `r`.
 
 Source: [L. Sha, R. Rajkumar and J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to
-Real-Time Synchronization* (§II, p. 1177)][sha1990priority]. -/
+Real-Time Synchronization* (§II, p. 1176)][sha1990priority]. -/
 def BlockedThrough (i j : Fin n) (r : R) : Prop :=
   ∃ k ∈ blockers w π i j, ((w.code j).sec k).lock = r
 
 /-- **β*ᵢⱼ**: the inclusion-maximal elements of βᵢⱼ, the longest critical sections of job `j`
 that can block job `i`. A section is discarded only when it lies strictly inside another section
-that can also block `i`.
+that can also block `i`; this is what removes the redundant inner sections of a nest.
 
 Source: [L. Sha, R. Rajkumar and J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to
 Real-Time Synchronization* (§II, p. 1177)][sha1990priority]. -/
@@ -136,7 +146,7 @@ variable {w π}
 later index alone does not suffice, since the listing allows ties. -/
 theorem lower_of_mem_blockers {i j : Fin n} {k : Fin (w.code j).count}
     (h : k ∈ blockers w π i j) : i < j ∧ w.base i < w.base j := by
-  obtain ⟨_, _, _, _, hb⟩ := h
+  obtain ⟨_, _, _, hb⟩ := h
   have lt := hb.2.1
   exact ⟨lt_of_not_ge fun hj => absurd (w.numbered hj) (not_le_of_gt lt), lt⟩
 
