@@ -17,23 +17,12 @@ The hypothesis includes both $\lambda=S_{\rm in}$ and $\lambda=\infty$, and the 
 
 ## Proof depends on
 
-- [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md) (giving $s(t)+x(t)\to S_{\rm in}$ at unit yield $y=1$, Lemma 1(1) of the source with $N=1$).
-- Rapaport and Veruete, Section 3, Lemma 1(2), with $N=1$: the species density satisfies $x(t)\to 0$ when $\lambda\ge S_{\rm in}$.
+- [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md)
 
 ## Expansion
 
-- Global forward existence and nonnegativity of solutions for general strictly increasing $C^1$ growth rates $\mu$ with $\mu(0)=0$ ([Forward invariance and global existence](chemostat-invariance-and-global-existence.md) treats the Monod rate).
-- Proof steps of Rapaport and Veruete, Section 3, Lemma 1(2), with $N=1$, and the step combining $x(t)\to 0$ with $s(t)+x(t)\to S_{\rm in}$ to obtain $s(t)\to S_{\rm in}$.
-
-## Related results
-
-- [Washout is a steady state](vector-field-washout.md)
-- [Convergence to the positive equilibrium of the single-species chemostat](convergence-of-the-single-species-chemostat.md)
-- [Global dynamics of the single-species chemostat](global-dynamics-of-the-single-species-chemostat.md)
-- [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md)
-- [Exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md)
-- [Unconditional exponential stability of chemostat washout](unconditional-exponential-stability-of-chemostat-washout.md)
-- [Competitive exclusion in the chemostat](competitive-exclusion-in-the-chemostat.md)
+- Prove that solutions of the single-species chemostat with unit yield exist globally for $t \ge 0$ for every strictly increasing $C^1$ growth rate $\mu$ with $\mu(0)=0$ (used without proof in Rapaport and Veruete 2019, Section 2, system (1), and Section 3, Lemma 1).
+- Prove that solutions of the single-species chemostat with unit yield starting from $s(0) \ge 0$ and $x(0) \ge 0$ remain nonnegative for all $t \ge 0$ (used without proof in Rapaport and Veruete 2019, Section 2, system (1), and Section 3, Lemma 1).
 
 ## Sources
 

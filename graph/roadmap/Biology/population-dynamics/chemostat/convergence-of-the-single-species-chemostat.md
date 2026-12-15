@@ -17,20 +17,13 @@ The initial condition excludes $x(0)=0$.
 
 ## Proof depends on
 
-- [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md) (at unit yield $y=1$).
-- Rapaport and Veruete, Section 2, Proposition 1, specialized to $N=1$.
+- [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md)
 
 ## Expansion
 
-- Global forward existence and nonnegativity of solutions for general strictly increasing $C^1$ growth rates $\mu$ with $\mu(0)=0$.
-- Proof steps of Rapaport and Veruete, Section 2, Proposition 1, in the one-species case $N=1$ (including which parts of Section 3, Lemma 1, that proof uses).
-
-## Related results
-
-- [Washout of the single-species chemostat](washout-of-the-single-species-chemostat.md)
-- [Global dynamics of the single-species chemostat](global-dynamics-of-the-single-species-chemostat.md)
-- [Global convergence of the chemostat](global-convergence-of-the-chemostat.md)
-- [Competitive exclusion in the chemostat](competitive-exclusion-in-the-chemostat.md)
+- Prove that solutions of the single-species chemostat with unit yield exist globally for $t \ge 0$ for every strictly increasing $C^1$ growth rate $\mu$ with $\mu(0)=0$ (used without proof in Rapaport and Veruete 2019, Section 2, system (1) and Proposition 1).
+- Prove that solutions of the single-species chemostat with unit yield starting from $s(0) \ge 0$ and $x(0) \ge 0$ remain nonnegative for all $t \ge 0$ (used without proof in Rapaport and Veruete 2019, Section 2, system (1) and Proposition 1).
+- Prove that if $\lambda < S_{\mathrm{in}}$ and $x(0) > 0$, then $x(t)$ is bounded below by a positive constant for all sufficiently large $t$ (Rapaport and Veruete 2019, Section 3.2, Lemma 1(3), with $N = 1$).
 
 ## Sources
 
