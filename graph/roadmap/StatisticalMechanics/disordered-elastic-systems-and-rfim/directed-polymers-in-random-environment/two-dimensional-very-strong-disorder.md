@@ -2,7 +2,7 @@
 
 In dimension $1 + 2$ the gap between the annealed and the quenched free energy is strictly positive at every $\beta > 0$, and it vanishes faster than any power of $\beta$: the critical inverse temperature for the free energy is $0$, which is therefore a point of non-analyticity.
 
-Let $d = 2$, with the environment and the notation of [the one-dimensional page](one-dimensional-free-energy-fourth-power.md), and write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$.
+Let $d = 2$ and let $(\omega(i, x))$ be i.i.d., centred, of unit variance, with $\lambda(\beta') = \log \mathbb{E}[e^{\beta' \omega(1,0)}] < \infty$ for every $0 \le \beta' \le B$, some $B > 0$. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy $p(\beta)$.
 
 **Theorem.** There are constants $c > 0$ and $\beta_0 > 0$ such that for every $0 < \beta \le \beta_0$,
 
@@ -10,11 +10,11 @@ $$
 \exp\Bigl(-\frac{c}{\beta^4}\Bigr) \ \le\ \Delta(\beta) \ \le\ \exp\Bigl(-\frac{1}{c\,\beta^2}\Bigr).
 $$
 
-Consequently $\bar\beta_c(2) = 0$: the gap is non-decreasing in $\beta$, so very strong disorder holds at every $\beta > 0$ at which $\lambda(\beta)$ is finite, and $0$ is a point of non-analyticity of the free energy. Because a positive gap forces the normalized partition function to vanish, $\beta_c(2) = 0$ as well, so strong disorder also holds there.
+Consequently the critical inverse temperature for very strong disorder vanishes, $\bar\beta_c(2) = 0$: the gap is non-decreasing in $\beta$, so very strong disorder holds at every $\beta > 0$ at which $\lambda(\beta)$ is finite, and $0$ is a point of non-analyticity of the free energy. Because a positive gap forces the normalized partition function to vanish, the critical inverse temperature for strong disorder vanishes too, $\beta_c(2) = 0$, so strong disorder also holds there.
 
 The two bounds do not match: their exponents differ by a factor $\beta^{-2}$.
 
-The lower bound on $\Delta$ runs the fractional moment estimate with a coarse-graining over corridors at the much larger scale $n \asymp \exp(C/\beta^4)$, and with a change of measure that alters the covariance of the Gaussian environment, introducing negative correlations around each corridor, rather than shifting its mean.
+The lower bound on $\Delta$ runs the fractional moment estimate with a coarse-graining over corridors at the much larger scale $n \asymp \exp(C/\beta^4)$, and with a change of measure that, for a Gaussian environment, alters its covariance by introducing negative correlations around each corridor rather than shifting its mean; for a general environment the same effect is obtained by penalizing environments with too much correlation in a block.
 
 ## Remarks
 

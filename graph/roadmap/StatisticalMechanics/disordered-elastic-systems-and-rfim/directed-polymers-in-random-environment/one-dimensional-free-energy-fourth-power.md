@@ -2,7 +2,7 @@
 
 In dimension $1 + 1$ the gap between the annealed and the quenched free energy is of order $\beta^4$ as $\beta \downarrow 0$, with a logarithmic correction in one direction for a general environment and none for a Gaussian one.
 
-Let $d = 1$ and let $(\omega(i, x))$ be i.i.d., centred, of unit variance, with $\lambda(\beta) = \log \mathbb{E}[e^{\beta \omega(1,0)}] < \infty$ for every $0 \le \beta \le B$, some $B > 0$. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy $p(\beta)$.
+Let $d = 1$ and let $(\omega(i, x))$ be i.i.d., centred, of unit variance, with $\lambda(\beta') = \log \mathbb{E}[e^{\beta' \omega(1,0)}] < \infty$ for every $0 \le \beta' \le B$, some $B > 0$. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy $p(\beta)$.
 
 **Theorem (general environment).** There are constants $c > 0$ and $\beta_0 > 0$, depending on the law of the environment, such that for every $0 < \beta \le \beta_0$,
 
@@ -18,7 +18,7 @@ $$
 
 so $\Delta(\beta) \asymp \beta^4$ as $\beta \downarrow 0$.
 
-Since the gap is non-decreasing in $\beta$, a strictly positive value at small $\beta$ gives one at every $\beta > 0$ at which $\lambda(\beta)$ is finite, so $\bar\beta_c(1) = 0$; and because a positive gap forces the normalized partition function to vanish, $\beta_c(1) = 0$ as well. The source records that $\bar\beta_c(1) = 0$ was first proved by Comets and Vargas, and sharpens it to the rate above.
+Since the gap is non-decreasing in $\beta$, a strictly positive value at small $\beta$ gives one at every $\beta > 0$ at which $\lambda(\beta)$ is finite: the critical inverse temperature for very strong disorder vanishes, $\bar\beta_c(1) = 0$. Because a positive gap forces the normalized partition function to vanish, the one for strong disorder vanishes too, $\beta_c(1) = 0$. The source records that $\bar\beta_c(1) = 0$ was first proved by Comets and Vargas, and sharpens it to the rate above.
 
 The lower bound on $\Delta$ is a fractional moment estimate in which the single-scale criterion is replaced by a coarse-graining over corridors: the trajectory is classified by the intervals of width $\sqrt{n}$ it occupies at the times $n, 2n, \dots$, and the partition function is split along that classification. The scale is $n \asymp \beta^{-4}$, and the exponent may then be fixed at $\theta = 1/2$ rather than pushed towards one, which is what removes a logarithmic factor the cruder argument carries.
 

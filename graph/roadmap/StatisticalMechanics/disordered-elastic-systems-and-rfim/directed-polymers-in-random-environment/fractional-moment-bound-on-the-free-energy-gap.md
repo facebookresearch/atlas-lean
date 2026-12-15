@@ -2,7 +2,7 @@
 
 A fractional moment of the normalized partition function bounds the gap between the annealed and the quenched free energy from below. Unlike the first moment, which is one by construction, a fractional moment can be estimated after tilting the environment, which is what makes the bound usable.
 
-Let $d \ge 1$, let $(\omega(i, x))_{i \ge 1,\, x \in \mathbb{Z}^d}$ be an i.i.d. environment with $\lambda(\beta) = \log \mathbb{E}[e^{\beta \omega(1, 0)}] < \infty$, and let
+Let $d \ge 1$ and let $(\omega(i, x))_{i \ge 1,\, x \in \mathbb{Z}^d}$ be i.i.d., centred, of unit variance, with $\lambda(\beta') = \log \mathbb{E}[e^{\beta' \omega(1, 0)}] < \infty$ for every $0 \le \beta' \le B$, some $B > 0$. Fix $0 < \beta \le B$ and let
 
 $$
 W_N(\beta) = E_0\Bigl[\exp\Bigl(\sum_{i=1}^{N} \bigl[\beta \omega(i, S_i) - \lambda(\beta)\bigr]\Bigr)\Bigr]
@@ -34,4 +34,4 @@ In the sources the bound is used with two further steps: the partition function 
 ## Sources
 
 - H. Lacoin, "New bounds for the free energy of directed polymers in dimension $1 + 1$ and $1 + 2$", *Communications in Mathematical Physics* 294 (2010), 471–503, [doi:10.1007/s00220-009-0957-3](https://doi.org/10.1007/s00220-009-0957-3): §2.1, (2.2)–(2.3), p. 5, numbering as read in [arXiv:0901.0699v3](https://arxiv.org/abs/0901.0699v3), the author's final version accepted for publication; the published edition was not read. The source writes $p(\beta)$ for $-\Delta(\beta)$, the free energy of the normalized partition function.
-- Q. Berger and H. Lacoin, "The high-temperature behavior for the directed polymer in dimension $1 + 2$", *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 53 (2017), 430–450, [doi:10.1214/15-AIHP721](https://doi.org/10.1214/15-AIHP721): §2.1, (2.1)–(2.2), numbering as read in [arXiv:1506.09055v1](https://arxiv.org/abs/1506.09055v1); the published edition was not read.
+- Q. Berger and H. Lacoin, "The high-temperature behavior for the directed polymer in dimension $1 + 2$", *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 53 (2017), 430–450, [doi:10.1214/15-AIHP721](https://doi.org/10.1214/15-AIHP721): §2.1, (2.1)–(2.2), which is the case $\theta = 1/2$ with the environment condition (1.2); numbering as read in [arXiv:1506.09055v1](https://arxiv.org/abs/1506.09055v1); the published edition was not read. The range $\theta \in (0, 1)$ above is Lacoin's.
