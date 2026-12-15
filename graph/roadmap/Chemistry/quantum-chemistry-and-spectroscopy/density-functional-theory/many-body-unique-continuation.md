@@ -10,8 +10,6 @@ $$
 \qquad\text{in }\mathbb R^d.
 $$
 
-This is an inequality of quadratic forms. Here $-\Delta$ is the positive Laplacian on $\mathbb R^d$; its power is a fractional power, and the last term is scalar multiplication.
-
 Let $\Psi\in H^2_{\mathrm{loc}}(\mathbb R^{dN})$ solve
 
 $$
@@ -19,10 +17,6 @@ H^N(v)\Psi=0.
 $$
 
 If $\Psi$ vanishes on a set of positive Lebesgue measure, or vanishes to infinite order at a point of $\mathbb R^{dN}$, then $\Psi=0$ almost everywhere.
-
-## Context
-
-Graduate/research.
 
 ## Depends on
 
@@ -32,13 +26,10 @@ Graduate/research.
 ## Proof depends on
 
 - [Strong unique continuation](strong-unique-continuation.md)
-- Garrigue, §3, lifting the one-body potential bounds to the many-body coordinates and bounding the total potential.
 
 ## Expansion
 
-Represent the potential-bound steps of §3 as prerequisite pages. The strong unique continuation prerequisite remains open because its imported Carleman estimate and proof dependencies require representation. Resolve the radius quantification in the vanishing definition.
-
-For application to the Hohenberg–Kohn theorem, represent the implication from its $L^p+L^\infty$ hypotheses to the required potential bound. The displayed integrability example in the revised arXiv Corollary 1.2 uses $p>\max(2d/3)$; it is separate from the potential-bound hypothesis above. The Hohenberg–Kohn page retains the stronger condition $p>\max(2d/3,2)$.
+- Prove that the bounds on $v$ and $w$ imply the corresponding bound on the total potential of $H^N(v)$ in $\mathbb R^{dN}$ (Garrigue, §3).
 
 ## Sources
 

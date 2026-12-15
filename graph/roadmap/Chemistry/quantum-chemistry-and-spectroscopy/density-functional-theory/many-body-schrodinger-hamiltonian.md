@@ -14,19 +14,7 @@ $$
 H^N(v)=-\sum_{i=1}^{N}\Delta_{x_i}+V(X),
 $$
 
-where $\Delta_{x_i}$ is the Laplacian in the coordinate $x_i$. The interaction $w$ is held fixed in the notation $H^N(v)$. For $N=1$, the pair-interaction sum is empty and equals zero.
-
-## Context
-
-Graduate/research. The external potential acts separately on each particle; the interaction depends on differences of particle positions.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None; this page defines a differential expression.
+where $\Delta_{x_i}$ is the Laplacian in the coordinate $x_i$. For $N=1$, the pair-interaction sum is empty and equals zero.
 
 ## Sources
 
