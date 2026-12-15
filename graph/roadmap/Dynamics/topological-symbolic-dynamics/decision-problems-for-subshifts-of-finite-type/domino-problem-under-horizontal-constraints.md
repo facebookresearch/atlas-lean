@@ -32,8 +32,7 @@ where $\langle \mathcal{F} \rangle$ is an encoding of the finite set $\mathcal{F
 
 ## Expansion
 
-- Prove that if every point of a one-dimensional SFT $H$ is periodic, there is an integer $p>0$ such that $h_{k+p}=h_k$ for every $h\in H$ and $k\in\mathbb{Z}$, including when $H=\emptyset$ (stated without proof in Esnay and Sablik, 2023, Section 2.2, proof of Proposition 2.2)
-- Define condition D on the [Rauzy graph](rauzy-graphs-of-one-dimensional-sfts.md) in the characterization of nearest-neighbor one-dimensional SFTs $H$ for which non-emptiness with fixed horizontal constraints $H$ and input vertical constraints from a one-dimensional SFT $V$ is decidable (Esnay and Sablik, 2023, Section 5, Theorem 5.2)
+- Prove that if every point of a one-dimensional SFT $H$ is periodic, there is an integer $p>0$ such that $h_{k+p}=h_k$ for every $h\in H$ and $k\in\mathbb{Z}$ (stated without proof in Esnay and Sablik, 2023, Section 2.2, proof of Proposition 2.2).
 
 ## Sources
 

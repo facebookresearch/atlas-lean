@@ -8,7 +8,7 @@ $$
 (u_1\cdots u_M,u_2\cdots u_{M+1})\quad\text{for }u_1\cdots u_{M+1}\in\mathcal{L}_H(M+1),
 $$
 
-by iteratively removing vertices having in-degree $0$ or out-degree $0$, together with their incident edges. In-degree and out-degree count, respectively, incoming and outgoing edges in the graph at that stage. The edge displayed above has label $u_{M+1}$. The alphabet and $H$ may be empty; the graph may have no vertices.
+by iteratively removing vertices having in-degree $0$ or out-degree $0$, together with their incident edges. In-degree and out-degree count, respectively, incoming and outgoing edges in the graph at that stage. The edge displayed above has label $u_{M+1}$.
 
 ## Depends on
 

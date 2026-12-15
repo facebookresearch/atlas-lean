@@ -12,8 +12,6 @@ $$
 X_{H,\mathcal{F}}=\{x\in X_{\mathcal{F}}:(x_{k,j})_{k\in\mathbb{Z}}\in H\text{ for every }j\in\mathbb{Z}\}.
 $$
 
-The alphabet $\mathcal{A}$, the subshift $H$, the forbidden family $\mathcal{F}$, and each domain $D_f$ are allowed to be empty.
-
 ## Depends on
 
 - [Subshifts of finite type on a finitely generated group](subshifts-of-finite-type-on-groups.md)
