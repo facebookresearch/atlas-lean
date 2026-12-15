@@ -13,21 +13,16 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import MathlibExt.Analysis.Wavelet.Scattering1D
+public import MathlibExt.Analysis.Wavelet.ScatteringEnergy
 
 /-!
-# Energy conservation and deformation stability of the scattering transform (wanted)
+# Deformation stability of the windowed scattering transform (wanted)
 
-Two main theorems of S. Mallat, *Group invariant scattering*, Comm. Pure Appl. Math. 65 (2012),
-1331–1398 (arXiv:1101.2286, Section 2), stated in dimension `d = 1` for real-valued signals with
-the definitions of `MathlibExt.Analysis.Wavelet.Scattering1D`:
-
-* Theorem 2.6: for an admissible wavelet the windowed scattering transform preserves the
-  `L²` norm, `‖S_J[P_J] f‖ = ‖f‖`. The structural half of the proof (norm preservation is
-  equivalent to the decay of the energy propagated to depth `m`) is proved abstractly in
-  `MathlibExt.Analysis.Wavelet.ScatteringCascade.tsum_enorm_sq_eq_iff_tendsto`; the analytic
-  half (the decay, through Lemmas 2.7–2.8) is deferred.
-* Theorem 2.12: the windowed scattering transform is Lipschitz continuous to the action
-  `L_τ f(x) = f(x - τ(x))` of `C²` deformations with `‖τ'‖∞ ≤ 1/2`.
+Theorem 2.12 of S. Mallat, *Group invariant scattering*, Comm. Pure Appl. Math. 65 (2012),
+1331–1398 (arXiv:1101.2286, Section 2), states that the windowed scattering transform is
+Lipschitz continuous to the action `L_τ f(x) = f(x - τ(x))` of `C²` deformations with
+`‖τ'‖∞ ≤ 1/2`. Energy conservation (Theorem 2.6) is proved in
+`MathlibExt.Analysis.Wavelet.ScatteringEnergy`.
 
 Squared `L²` norms are written as lower Lebesgue integrals `∫⁻ ‖·‖ₑ²` so that sums over all
 paths need no summability side conditions. Specialising the paper's `ℝ^d` statements to
@@ -42,18 +37,6 @@ open scoped ENNReal NNReal
 namespace MathlibExt.Analysis.Wavelet.ScatteringWanted
 
 open MathlibExt.Analysis.Wavelet.Scattering1D MathlibExt.Analysis.Wavelet.ScatteringCascade
-
-/-- **Energy conservation of the windowed scattering transform** (S. Mallat, *Group invariant
-scattering*, Comm. Pure Appl. Math. 65 (2012), Theorem 2.6, equation (32), in dimension `d = 1`
-for real-valued signals). If `ψ` is an admissible scattering wavelet with low-pass `φ`
-(conditions (9), (29), (30)), then for every `J ∈ ℤ` and every real-valued `f ∈ L²(ℝ)`,
-`∑_{p ∈ P_J} ‖S_J[p] f‖² = ‖f‖²`, where `P_J` is the set of all finite paths of frequency
-indices `j > -J`. -/
-theorem_wanted tsum_lintegral_windowedScattering_eq
-    {ψ φ : ℝ → ℂ} (hψ : IsAdmissible ψ φ) (J : ℤ) {f : ℝ → ℂ} (hf : MemLp f 2 volume)
-    (hreal : ∀ x, (f x).im = 0) :
-    ∑' p : (Σ m, Fin m → {j : ℤ // -J < j}),
-        ∫⁻ x, ‖windowedScattering ψ φ J p.2 f x‖ₑ ^ 2 = ∫⁻ x, ‖f x‖ₑ ^ 2
 
 /-- **Lipschitz continuity of the windowed scattering transform to deformations** (S. Mallat,
 *Group invariant scattering*, Comm. Pure Appl. Math. 65 (2012), Theorem 2.12, equations
