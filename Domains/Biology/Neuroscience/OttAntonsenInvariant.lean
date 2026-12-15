@@ -28,6 +28,14 @@ control frequency dependence using the exact linear equation for differences of 
 trajectories. Below the real axis, the frequency term damps the initial data and the bounded
 forcing. For evaluation at the Lorentzian pole we subtract the value at that pole to cancel
 the singularity before applying the Cauchy–Goursat theorem.
+
+## References
+
+* [E. Ott and T. M. Antonsen, *Low dimensional behavior of large systems of globally
+  coupled oscillators* (§III, Eqs. (6)–(9) and the pole calculation;
+  §IV.b, Eqs. (13)–(14))][ottantonsen2008oa].
+* The preservation proof for the strict-real-boundary subclass, the complex frequency
+  dependence and uniqueness at the pole with one-sided derivatives are derived here.
 -/
 
 @[expose] public section
@@ -729,11 +737,7 @@ order-parameter equation (14) (`r' = orderField K Λ Ω ω₀ r`, derivative wit
   and `conj (r t) = ∫ α(ω, t) g_L(ω) dω` for the Lorentzian density `g_L = cauchyPDFReal ω₀ 1`
   with `Δ = 1` centred at `ω₀` (self-consistency, Eq. (7)).
 
-Source: [E. Ott and T. M. Antonsen, *Low dimensional behavior of large systems of globally
-coupled oscillators* (§III, Eqs. (6)–(9) and the pole calculation;
-§IV.b, Eqs. (13)–(14))][ottantonsen2008oa].
-The proof of persistence of the stated subclass, including complex frequency dependence and
-uniqueness at the pole for the one-sided time domain, is derived here. -/
+Source: Ott and Antonsen (2008), Sections III and IV.b and Eq. (14). -/
 theorem exists_order_parameter_invariant (K Λ Ω ω₀ : ℝ) (α₀ : ℂ → ℂ)
     (hα₀ : Admissible α₀) :
     ∃ r : ℝ → ℂ, r 0 = (starRingEnd ℂ) (α₀ (ω₀ - I)) ∧

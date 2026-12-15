@@ -34,7 +34,8 @@ than a density. The angular density is Mathlib's Poisson kernel `poissonKernel` 
 and the Lorentzian density is the Cauchy density `ProbabilityTheory.cauchyPDFReal`. The printed
 closed-form solution Eq. (11) of the arXiv version is inconsistent with Eq. (10) and is not used.
 Attractivity of the manifold, non-Lorentzian frequency densities and finite-`N` statements are not
-claimed.
+claimed. The invariance theorem and `Admissible` now live in
+`Domains.Biology.Neuroscience.OttAntonsenInvariant`; the general pole evaluation remains here.
 
 Sources: E. Ott and T. M. Antonsen, "Low dimensional behavior of large systems of globally
 coupled oscillators", Chaos 18 (2008) 037113, Eqs. (4)–(10), (13)–(14), Sections III and IV.b
