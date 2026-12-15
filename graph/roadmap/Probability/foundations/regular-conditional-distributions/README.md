@@ -12,5 +12,6 @@ Each conditional probability $P(Y \in s \mid X)$ is defined only up to a null se
 - [Regular conditional distribution (measure-valued family)](regular-conditional-distribution.md): measure-valued family form
 - [Existence of regular conditional distributions (kernel form)](exists-regular-conditional-distribution.md): existence theorem on standard Borel spaces
 - [The conditional distribution kernel is a regular conditional distribution](cond-distrib-is-regular-conditional-dist.md): example: the conditional distribution kernel
+- [Disintegration of a joint law by the conditional distribution](comp-prod-map-cond-distrib.md): the joint law is the composition-product of the law of $X$ and the conditional distribution kernel
 - [Existence of measure-valued regular conditional distributions given a sub-σ-algebra](exists-regular-conditional-distribution-2.md): existence, measure-valued form given a sub-σ-algebra
 - [Existence of measure-valued regular conditional distributions given a random variable](exists-regular-conditional-distribution-3.md): existence, measure-valued form given a random variable

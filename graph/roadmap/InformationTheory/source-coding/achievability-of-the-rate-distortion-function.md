@@ -16,7 +16,7 @@ prerequisites and links it under the dependency sections below:
 ## Proof depends on
 
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
-- [Covering lemma](covering-lemma.md)
+- [Covering lemma](covering-lemma/covering-lemma.md)
 
 ## Sources
 
