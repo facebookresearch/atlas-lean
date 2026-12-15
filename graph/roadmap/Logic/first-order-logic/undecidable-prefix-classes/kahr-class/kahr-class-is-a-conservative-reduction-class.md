@@ -8,7 +8,7 @@ The page assumes the coding of formulas of [Conservative reductions](conservativ
 
 ## Remarks
 
-Börger, Grädel and Gurevich state the theorem as Theorem 3.1.1 (p. 87), crediting it to Kahr, and prove it from the conservative reduction class property of the Kahr–Moore–Wang class $[\forall\exists\forall, (0, \omega)]$ (Theorem 3.1.9, p. 91) and a conservative reduction of that class to Kahr's class (Theorem 3.1.14, p. 98), which together establish it (Section 3.1, pp. 87 and 98). Gurevich states: "$\psi$ is a strongly reducing class if and only if it contains at least one of the following nine classes:", the first being "$\Phi_1 = \Phi(\forall\exists\forall, (\infty, 1), \emptyset)$" (Theorem 6, p. 170), introduced by "There holds (see [2])" (p. 170). The page adds the coding of formulas.
+Börger, Grädel and Gurevich state the theorem as Theorem 3.1.1 (p. 87), crediting it to Kahr, and derive it from Theorem 3.1.9 (p. 91), by which the Kahr–Moore–Wang class $[\forall\exists\forall, (0, \omega)]$ is a conservative reduction class, and from a conservative reduction of that class to Kahr's class (Theorem 3.1.14, p. 98), which together establish it (Section 3.1, pp. 87 and 98). Gurevich lists $\Phi_1 = \Phi(\forall\exists\forall, (\infty, 1), \emptyset)$ first among nine classes such that a class is strongly reducing exactly when it contains at least one of them, citing his earlier paper [2] for the result (Theorem 6, p. 170). The page adds the coding of formulas.
 
 ## Depends on
 

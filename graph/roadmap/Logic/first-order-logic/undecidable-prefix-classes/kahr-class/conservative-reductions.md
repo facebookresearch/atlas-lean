@@ -13,7 +13,7 @@ The page assumes that formulas are built from the variables $v_0, v_1, v_2, \dot
 
 ## Remarks
 
-Börger, Grädel and Gurevich define a conservative reduction from $X$ to $Y$, for recursive classes $X$ and $Y$ of formulae, as a recursive function from $X$ to $Y$ under which each formula is satisfiable exactly when its image is, and finitely satisfiable exactly when its image is (Definition 2.1.35, p. 37); they write $\mathrm{Fin\text{-}sat}(X)$ for the set of formulae of $X$ that have a finite model (Definition 2.1.27, p. 33). The page reads "recursive" as computable by a multi-stack machine and adds the coding of formulas.
+Börger, Grädel and Gurevich define a conservative reduction from $X$ to $Y$, for recursive classes $X$ and $Y$ of formulae, as a recursive function from $X$ to $Y$ under which each formula is satisfiable exactly when its image is, and finitely satisfiable exactly when its image is (Definition 2.1.35, p. 37); their $\mathrm{Fin\text{-}sat}(X)$ is the set of formulae in $X$ with a finite model (Definition 2.1.27, p. 33). The page reads "recursive" as computable by a multi-stack machine and adds the coding of formulas.
 
 ## Depends on
 
