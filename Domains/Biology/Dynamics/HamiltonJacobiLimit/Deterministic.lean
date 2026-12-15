@@ -108,6 +108,23 @@ theorem fmax_gfun_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ →
     exact Slopes.grad_slope_le hK hb hd hp hG0 hbb hdb hpb hpmin hpm hLp hLbd hpLip hbdLip
       (Z t) (hZ2 t ht) hN0 (hZN t ht) (hZL t ht) hR (fun j => Â j t) (hθ t ht) s hs i hmax
 
+/-- From the growth of the gradient functional to a bound on the gradient of `Â`. -/
+theorem grad_le_of_gfun {lam C₂ Ainit Bmax a₁ t : ℝ} (hlam : 0 ≤ lam) (s : Fin (m : ℕ))
+    (Â : Fin (m : ℕ) → ℝ → ℝ)
+    (hg : MaxSlope.fmax (gfun m lam s Â) t ≤ MaxSlope.fmax (gfun m lam s Â) 0 + C₂ * (t - 0))
+    (hinitg : ∀ j, (Â (j + s) 0 - Â j 0) / spacing m ≤ Ainit) (hinitB : ∀ j, Â j 0 ≤ Bmax)
+    (hlow : ∀ j, a₁ ≤ Â j t) (j : Fin (m : ℕ)) :
+    (Â (j + s) t - Â j t) / spacing m ≤ Ainit + lam * (Bmax - a₁) + C₂ * t := by
+  obtain ⟨k, hk⟩ := MaxSlope.exists_eq_fmax (gfun m lam s Â) 0
+  have h1 := MaxSlope.le_fmax (gfun m lam s Â) j t
+  have h0 : gfun m lam s Â k 0 ≤ Ainit + lam * Bmax := by
+    unfold gfun
+    linarith [hinitg k, mul_le_mul_of_nonneg_left (hinitB (k + s)) hlam]
+  have h1' : gfun m lam s Â j t = (Â (j + s) t - Â j t) / spacing m + lam * Â (j + s) t := rfl
+  have := mul_le_mul_of_nonneg_left (hlow (j + s)) hlam
+  rw [← hk] at hg
+  linarith
+
 end Deterministic
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
