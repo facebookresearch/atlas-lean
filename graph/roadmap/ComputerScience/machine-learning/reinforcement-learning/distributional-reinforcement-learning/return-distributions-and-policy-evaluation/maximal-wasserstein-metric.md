@@ -14,10 +14,6 @@ the supremum taken in $[0, \infty]$, so that it is $0$ when there is no state–
 
 The source's setting, $1 \le p$ and value distributions with bounded moments, and Rowland and coauthors' finite state and action sets with $\mathscr{P}_p(\mathbb{R})$-valued functions, are special cases. Only real exponents are covered; the case $p = \infty$ is on the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md) page.
 
-## Remarks
-
-The source's claims beyond the statement above. Bellemare, Dabney and Munos state "Lemma 2. d̄p is a metric over value distributions." (Section 3.2, p. 3), and its proof begins "The only nontrivial property is the triangle inequality." (Appendix B). For a single pair of laws, Bellemare, Dabney and Munos add: "The infimum is attained by the inverse c.d.f. transform of a random variable $U$ uniformly distributed on $[0, 1]$: $d_p(F, G) = \|F^{-1}(U) - G^{-1}(U)\|_p$." (Section 3.2, p. 3).
-
 ## Sources
 
 - M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement Learning*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017); numbers from arXiv:1707.06887v1, <https://arxiv.org/abs/1707.06887v1>: Section 3.2 (the metric $d_p$ and its maximal form $\bar d_p$) and Lemma 2, proved in Appendix B.
