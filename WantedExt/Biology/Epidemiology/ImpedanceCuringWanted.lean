@@ -91,8 +91,7 @@ noncomputable def curingJumpRate {M : Type u} [DecidableEq M] (N : ContactNetwor
 /-- **The rate matrix of the controlled SIS process** on the states: off the diagonal the jump
 rates `curingJumpRate`, and on the diagonal minus the total rate out of the state. Under a
 policy its off-diagonal entries are nonnegative and its rows sum to zero, so it is a rate matrix
-in the sense of `ProbabilityTheory.IsRateMatrix`; the statement below carries that fact as a
-hypothesis rather than assuming it.
+in the sense of `ProbabilityTheory.IsRateMatrix`.
 
 Source: derived here, for the process of Yi, Shan, Wang, Paré and Johansson,
 arXiv:2211.06028v2, §2.2, p. 5. -/
@@ -121,11 +120,11 @@ The controller has a memory, so the policy is history-dependent, as the source's
 information its memory carries, the segment's target and whether a waiting period is running,
 is exactly what the source's policy uses, and the process stays a Markov chain on the pairs.
 Nothing here restricts the policy to the current infected set. The memory is finite and carries
-the discrete measurable structure, in which every set is measurable, as the chain's state space
-needs: the mean hitting time is then an integral of a measurable function, and the repository's
-results identifying it apply. A coarser structure would leave `∫⁻` a lower integral, which a
-controller could make small without curing along any crusade. The source's own memory is
-finite, holding the current segment's target and whether a waiting period is running.
+the discrete measurable structure, in which every set is measurable, so the mean hitting time
+is the integral of a measurable function. A coarser structure would leave `∫⁻` a lower
+integral, which a controller could make small without curing along any crusade. The source's
+own memory is finite, holding the current segment's target and whether a waiting period is
+running.
 
 The constants come before the network, so they do not depend on it, which is what the source's
 "fixed constant" and `O(n log² n / r)` ask for. The restriction to `n ≥ 2` excludes the one-node
@@ -134,10 +133,10 @@ expected time at least `1 / r`. The logarithms are to base two, as the source's 
 Theorem 1 writes them; the constant `8` is fixed there, so its base cannot be absorbed into a
 constant.
 
-This statement asks only for the existence of a controller with the bound, as the Lean statement
-of the approximation of the impedance, `width_order_le_log_sq`, asks only for the width of a
-constructed order: the source's claim that its policy is computable in polynomial time is not
-part of it, there being no model here of the running time of a policy.
+This statement asks only for the existence of a controller with the bound.
+
+Source claims: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Theorem 1, p. 8: the
+curing algorithm achieving the bound runs in polynomial time.
 
 Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Theorem 1, p. 8: "Given a graph
 `G`, suppose the curing budget `r ≥ max{α𝒲 log² n, 8 d_max log n}`, where `𝒲` is the cutwidth of
