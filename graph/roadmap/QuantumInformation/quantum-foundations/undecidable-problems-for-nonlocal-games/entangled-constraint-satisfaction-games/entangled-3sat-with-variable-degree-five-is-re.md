@@ -17,10 +17,13 @@ The instances are given explicitly; the source proves the result in this direct 
 
 - [Entangled constraint satisfaction problems without a weak near-unanimity polymorphism are RE-complete in the non-TVF, Boolean and 3-coloring cases](entangled-csps-with-np-complete-constraints-are.md)
 - [Explicit arithmetic constant-degree expanders on every number of vertices](../../../../GraphTheory/graph-families-and-operations/explicit-and-random-expander-constructions/arithmetic-expanders-on-every-vertex-count.md)
+- [The padded halting problem is RE-complete](the-padded-halting-problem-is-re-complete.md)
+- [Reduction from padded halting to explicit entangled 3SAT](reduction-from-padded-halting-to-explicit-entangled-3sat.md)
+- [Spectral expansion of the cycle](../../../../GraphTheory/graph-families-and-operations/explicit-and-random-expander-constructions/spectral-expansion-of-the-cycle.md)
 
 ## Expansion
 
-The proof starts from the theorem of Culf and Mastel that the halting problem reduces in polynomial time to $\mathrm{SuccinctCSP}_{c\text{-}v}(3\mathrm{SAT})^*_{1,s}$ for some $s < 1$. A padded halting problem, in which inputs are padded to exponential length, turns this into a polynomial-time reduction to the explicit problem with uniform question distribution. The number of occurrences of each variable is then reduced, as in the classical reductions of Papadimitriou and Yannakakis and of Feige: each occurrence gets a copy of the variable, and equality constraints along the edges of a constant-degree expander graph tie the copies together; the expansion keeps the reduction sound against entangled players. The expander family the replacement needs is that of Definition 24 and Theorem 25 of the source: explicit graphs on every number $n$ of vertices with a fixed degree and a fixed spectral gap. The linked page on arithmetic expanders gives such a family as regular multigraphs, with loops and parallel edges; Definition 24 speaks of graphs, so an expansion checks that the replacement argument of Theorem 33 accepts multigraphs or removes the loops and parallel edges. A good expansion also links the RE-completeness of the exponentially padded halting problem (the remark after Definition 22 of the source) and the polynomial-time reduction from it to the explicit problem with uniform question distribution (Lemma 23).
+Expand the expander-replacement soundness theorem (Theorem 28) with its replacement construction (Definition 24), and check that the replacement accepts the multigraphs of the linked arithmetic-expanders page or removes their loops and parallel edges.
 
 ## Sources
 
