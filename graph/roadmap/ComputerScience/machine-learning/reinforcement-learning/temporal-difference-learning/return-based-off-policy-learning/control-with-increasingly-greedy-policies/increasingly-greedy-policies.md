@@ -12,7 +12,7 @@ $Q$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare (Section 3.2, p. 5). In Appendix B (p. 10). The source's proof of Lemma 3 (p. 11), to which Section 3.2 refers for soft-max policies, compares with the soft-max policy of $\beta_k Q_{k+1}$, which is $\pi_k$ only when $\beta_k \bigl(Q_{k+1}(y, b) - Q_k(y, b)\bigr)$ is the same for every action $b$ at every state $y$.
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare (Section 3.2, p. 5). In Appendix B (p. 10). Let $\pi_k$ denote the soft-max policy of $\beta_k Q_k$, given by $\pi_k(a \mid x) = e^{\beta_k Q_k(x, a)} / \sum_{b \in A} e^{\beta_k Q_k(x, b)}$. The source's proof for soft-max policies (p. 11), to which Section 3.2 refers, compares with the soft-max policy of $\beta_k Q_{k+1}$, which is $\pi_k$ only when $\beta_k \bigl(Q_{k+1}(y, b) - Q_k(y, b)\bigr)$ is the same for every action $b$ at every state $y$.
 
 ## Sources
 
