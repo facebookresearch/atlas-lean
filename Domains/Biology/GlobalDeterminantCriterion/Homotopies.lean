@@ -254,9 +254,9 @@ theorem continuous_H1 {T : ℝ} (hT : 0 < T) (p : EuclideanSpace ℝ (Fin s)) {R
         _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt (by rwa [dist_eq_norm]) (h₁ hq₁)
         _ = ε := add_halves ε
   · have hev : D.H1 T p R =ᶠ[𝓝 q₀] fun q => D.Jt (T * q.1) (ballRet p R q.2) := by
-      have : ∀ᶠ q in 𝓝 q₀, T * (q.1 : ℝ) ≠ 0 :=
-        (continuous_const.mul (continuous_subtype_val.comp continuous_fst)).continuousAt.eventually_ne
-          ht₀
+      have hc : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) => T * (q.1 : ℝ) :=
+        continuous_const.mul (continuous_subtype_val.comp continuous_fst)
+      have : ∀ᶠ q in 𝓝 q₀, T * (q.1 : ℝ) ≠ 0 := hc.continuousAt.eventually_ne ht₀
       filter_upwards [this] with q hq
       simp [H1, hq]
     refine ContinuousAt.congr ?_ hev.symm
@@ -442,7 +442,8 @@ theorem Hs_map_G0_eq {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {R : ℝ}
   let K3 : ContinuousMap.Homotopy J2 J3 :=
     { toFun := fun q => D.Kk p ((1 - (q.1 : ℝ)) * T + q.1) (ballRet p R q.2)
       continuous_toFun := D.continuous_Kk_comp p hR
-        (κ := fun t : unitInterval => (1 - (t : ℝ)) * T + t) (by fun_prop) (fun t => (kappa_pos hT t.2.1 t.2.2).ne')
+        (κ := fun t : unitInterval => (1 - (t : ℝ)) * T + t) (by fun_prop)
+        (fun t => (kappa_pos hT t.2.1 t.2.2).ne')
       map_zero_left := fun v => by simp [Kk, J2, J2map]
       map_one_left := fun v => by simp [Kk, J3, J3map] }
   have hK3 : ∀ t, MapsTo (fun v => K3 (t, v)) (closedBall p R)ᶜ
