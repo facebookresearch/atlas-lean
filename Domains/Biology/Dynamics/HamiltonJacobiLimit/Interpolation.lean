@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Model
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Normed.Group.AddCircle
 
 /-!
 # Periodic linear interpolation
@@ -58,6 +60,117 @@ theorem abs_interpolate_sub_le (v w : Fin (m : ℕ) → ℝ) {M : ℝ} (hvw : �
     (x : Trait) : |interpolate m v x - interpolate m w x| ≤ M := by
   rw [interpolate_sub]
   exact abs_interpolate_le _ (fun i => by simpa using hvw i) x
+
+/-- The vertex of an integer index, modulo `m`. -/
+def idx (m : ℕ+) (l : ℤ) : Fin (m : ℕ) :=
+  ⟨(l % (m : ℤ)).toNat, by
+    have h1 := Int.emod_nonneg l (by exact_mod_cast m.ne_zero : (m : ℤ) ≠ 0)
+    have h2 := Int.emod_lt_of_pos l (by exact_mod_cast m.pos : (0 : ℤ) < m)
+    omega⟩
+
+/-- The interpolation on the cell `[l/m, (l+1)/m]`, as an affine function of a real lift. -/
+noncomputable def affine (v : Fin (m : ℕ) → ℝ) (l : ℤ) (y : ℝ) : ℝ :=
+  (1 - (y * m - l)) * v (idx m l) + (y * m - l) * v (idx m (l + 1))
+
+/-- The interpolation along the real line. -/
+noncomputable def lift (v : Fin (m : ℕ) → ℝ) (y : ℝ) : ℝ := affine v ⌊y * m⌋ y
+
+theorem idx_natCast_mod (j : ℕ) : idx m j = ⟨j % m, Nat.mod_lt _ m.pos⟩ := by
+  ext
+  simp only [idx, Fin.val_mk]
+  omega
+
+/-- The interpolation on the circle is the interpolation along the line. -/
+theorem interpolate_coe (v : Fin (m : ℕ) → ℝ) (y : ℝ) :
+    interpolate m v (y : Trait) = lift v y := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
+  unfold interpolate lift affine
+  dsimp only
+  simp only [AddCircle.coe_equivIco_mk_apply, div_one, mul_one]
+  have hfr : 0 ≤ Int.fract y * m := mul_nonneg (Int.fract_nonneg y) hm.le
+  set j := Nat.floor (Int.fract y * m) with hj
+  have hjz : (j : ℤ) = ⌊Int.fract y * m⌋ := by
+    rw [hj, ← Int.floor_toNat, Int.toNat_of_nonneg (Int.floor_nonneg.mpr hfr)]
+  have hfloor : ⌊y * m⌋ = ⌊y⌋ * m + j := by
+    have : y * m = Int.fract y * m + ((⌊y⌋ * m : ℤ) : ℝ) := by
+      rw [Int.fract]; push_cast; ring
+    rw [this, Int.floor_add_intCast, ← hjz]
+    ring
+  have hjr : ((j : ℤ) : ℝ) = (j : ℝ) := by norm_cast
+  have hs : Int.fract y * m - j = y * m - ⌊y * m⌋ := by
+    rw [hfloor, Int.fract]
+    push_cast
+    ring
+  have hi1 : idx m ⌊y * m⌋ = ⟨j % m, Nat.mod_lt _ m.pos⟩ := by
+    rw [← idx_natCast_mod, hfloor]
+    ext
+    simp only [idx]
+    congr 1
+    rw [Int.add_comm, Int.add_mul_emod_self_right]
+  have hi2 : idx m (⌊y * m⌋ + 1) = ⟨(j + 1) % m, Nat.mod_lt _ m.pos⟩ := by
+    rw [← idx_natCast_mod, hfloor]
+    ext
+    simp only [idx]
+    congr 1
+    push_cast
+    rw [show ⌊y⌋ * (m : ℤ) + j + 1 = (j + 1) + ⌊y⌋ * m by ring, Int.add_mul_emod_self_right]
+  rw [hi1, hi2, hs]
+
+theorem lift_eq_affine_of_mem (v : Fin (m : ℕ) → ℝ) {l : ℤ} {y : ℝ}
+    (h1 : (l : ℝ) ≤ y * m) (h2 : y * m ≤ l + 1) : lift v y = affine v l y := by
+  rcases eq_or_lt_of_le h2 with h | h
+  · have hf : ⌊y * m⌋ = l + 1 := by rw [h]; exact_mod_cast Int.floor_intCast (l + 1)
+    unfold lift affine
+    rw [hf, h]
+    push_cast
+    ring
+  · have hf : ⌊y * m⌋ = l := Int.floor_eq_iff.mpr ⟨h1, h⟩
+    unfold lift
+    rw [hf]
+
+theorem continuous_affine (v : Fin (m : ℕ) → ℝ) (l : ℤ) : Continuous (affine v l) := by
+  unfold affine
+  fun_prop
+
+theorem continuous_lift (v : Fin (m : ℕ) → ℝ) : Continuous (lift v) := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
+  refine continuous_iff_continuousAt.2 fun y => ?_
+  set l := ⌊y * m⌋
+  have hl1 : (l : ℝ) ≤ y * m := Int.floor_le _
+  have hl2 : y * m < l + 1 := Int.lt_floor_add_one _
+  refine continuousAt_iff_continuous_left_right.2 ⟨?_, ?_⟩
+  · rcases eq_or_lt_of_le hl1 with heq | hlt
+    · -- `y` is a grid point: on the left `lift = affine (l - 1)`.
+      refine ((continuous_affine v (l - 1)).continuousWithinAt).congr_of_eventuallyEq ?_ ?_
+      · filter_upwards [Ioc_mem_nhdsLE (show y - 1 / m < y by
+          have : 0 < 1 / (m : ℝ) := by positivity
+          linarith)] with z hz
+        refine lift_eq_affine_of_mem v ?_ ?_
+        · have := hz.1
+          have h3 : (y - 1 / m) * m = y * m - 1 := by field_simp
+          push_cast
+          nlinarith [mul_lt_mul_of_pos_right this hm]
+        · push_cast
+          nlinarith [mul_le_mul_of_nonneg_right hz.2 hm.le]
+      · refine lift_eq_affine_of_mem v ?_ ?_ <;> push_cast <;> linarith
+    · refine ((continuous_affine v l).continuousWithinAt).congr_of_eventuallyEq ?_ ?_
+      · have hlt' : (l : ℝ) / m < y := by rw [div_lt_iff₀ hm]; exact hlt
+        filter_upwards [Ioc_mem_nhdsLE hlt'] with z hz
+        refine lift_eq_affine_of_mem v ?_ ?_
+        · have := mul_lt_mul_of_pos_right hz.1 hm
+          rw [div_mul_cancel₀ _ hm.ne'] at this
+          linarith
+        · nlinarith [mul_le_mul_of_nonneg_right hz.2 hm.le]
+      · exact lift_eq_affine_of_mem v hl1 hl2.le
+  · refine ((continuous_affine v l).continuousWithinAt).congr_of_eventuallyEq ?_ ?_
+    · have hlt' : y < ((l : ℝ) + 1) / m := by rw [lt_div_iff₀ hm]; exact hl2
+      filter_upwards [Ico_mem_nhdsGE hlt'] with z hz
+      refine lift_eq_affine_of_mem v ?_ ?_
+      · nlinarith [mul_le_mul_of_nonneg_right hz.1 hm.le]
+      · have := mul_lt_mul_of_pos_right hz.2 hm
+        rw [div_mul_cancel₀ _ hm.ne'] at this
+        linarith
+    · exact lift_eq_affine_of_mem v hl1 hl2.le
 
 end Interpolation
 
