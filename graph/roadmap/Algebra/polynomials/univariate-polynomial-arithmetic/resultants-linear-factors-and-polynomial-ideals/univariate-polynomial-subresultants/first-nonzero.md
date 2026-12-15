@@ -26,4 +26,4 @@ The statement needs a local account of the monic gcd in a polynomial ring over a
 ## Sources
 
 - W. S. Brown and J. F. Traub, [*On Euclid’s Algorithm and the Theory of Subresultants*](https://iiif.library.cmu.edu/file/Traub_box00027_fld00059_bdl0001_doc0001/Traub_box00027_fld00059_bdl0001_doc0001.pdf), *Journal of the ACM* 18 (October 1971), 505–514, §3, p. 506, identification of the last remainder up to scalar, and §5, Fundamental Theorem, (26)–(27), p. 511, specialized to field coefficients.
-- Hoon Hong and Jing Yang, [*Subresultant of several univariate polynomials*](https://arxiv.org/pdf/2112.15370v1), arXiv:2112.15370v1 (31 December 2021), §1, “Comparison with related works,” p. 2 for the classical two-input result; §3, Remark 7(1), p. 5 for monic normalization. No several-input theorem is asserted here.
+- Hoon Hong and Jing Yang, [*Subresultant of several univariate polynomials*](https://arxiv.org/pdf/2112.15370v1), arXiv:2112.15370v1 (31 December 2021), the comparison in §1 on p. 2 for the classical two-input result; §3, Remark 7(1), p. 5 for monic normalization. No several-input theorem is asserted here.
