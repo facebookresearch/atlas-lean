@@ -2,7 +2,7 @@
 
 For $f(n)\ge n$, the $f$-padded halting problem pads each halting instance $x$ with zeros to length $f(|x|)$, relative to a fixed universal Turing machine.
 
-**Definition (Culf, Mastel, Paddock and Spirig).** Fix a universal Turing machine $M$. The halting problem is the language $\mathrm{HALTING}$ of all strings $x\in\{0,1\}^\ast$ such that $M$ halts on input $x$. For a function $f:\mathbb{N}\to\mathbb{N}$ such that $f(n)\ge n$ for every $n$, the $f$-padded halting problem is the language $\mathrm{PADDEDHALTING}_f=\{x0^{f(|x|)-|x|} \mid x\in\mathrm{HALTING}\}$, where $|x|$ is the length of $x$ and $x0^{k}$ is $x$ followed by $k$ zeros (Definition 17).
+**Definition (Culf, Mastel, Paddock and Spirig).** Fix a universal Turing machine $M$. The halting problem is the language $\mathrm{HALTING}$ of all strings $x\in\{0,1\}^\ast$ such that $M$ halts on input $x$, where $\{0,1\}^\ast$ is the set of all finite binary strings, including the empty string. For a function $f:\mathbb{N}\to\mathbb{N}$ such that $f(n)\ge n$ for every $n$, the $f$-padded halting problem is the language $\mathrm{PADDEDHALTING}_f=\{x0^{f(|x|)-|x|} \mid x\in\mathrm{HALTING}\}$, where $|x|$ is the length of $x$ and $x0^{k}$ is $x$ followed by $k$ zeros (Definition 17).
 
 ## Sources
 
