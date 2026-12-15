@@ -16,7 +16,7 @@ Fix $0\le\nu_1<\nu_2$.
 
 1. An instance $\xi$ has the *overlap gap property* with parameters $(\mu,\nu_1,\nu_2)$ if every two $\mu$-optimal solutions $\sigma,\tau$ satisfy $\rho_N(\sigma,\tau)\le\nu_1$ or $\rho_N(\sigma,\tau)\ge\nu_2$.
 
-2. The family $\Xi$ has the *ensemble overlap gap property* with these parameters if the same alternative holds for every $\xi,\psi\in\Xi$, every $\mu$-optimal $\sigma$ for $\xi$, and every $\mu$-optimal $\tau$ for $\psi$. When $\xi$ and $\psi$ are probabilistically independent, the close alternative $\rho_N(\sigma,\tau)\le\nu_1$ is also excluded.
+2. The family $\Xi$ has the *ensemble overlap gap property* with these parameters if the same alternative holds for every $\xi,\psi\in\Xi$, every $\mu$-optimal $\sigma$ for $\xi$, and every $\mu$-optimal $\tau$ for $\psi$.
 
 3. For an integer $m\ge2$, the family $\Xi$ has the *multi-overlap gap property* with parameters $(\mu,\nu_1,\nu_2,m)$ if, for every $\xi_1,\ldots,\xi_m\in\Xi$ and every choice of $\mu$-optimal solutions $\sigma_i$ for $\xi_i$, at least one pair $i<j$ satisfies $\rho_N(\sigma_i,\sigma_j)\le\nu_1$ or $\rho_N(\sigma_i,\sigma_j)\ge\nu_2$.
 
