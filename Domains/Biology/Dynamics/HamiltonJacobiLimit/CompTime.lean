@@ -67,6 +67,53 @@ theorem comp_eq {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     field_simp [(hq (ctmcJumpChain x ω j)).ne']
   · ring
 
+/-- The compensator truncated at `N` jumps; it equals `comp` before the `N`-th jump. -/
+noncomputable def compN (q D : S → ℝ) (x : S) (ω : ℕ → (S → S) × ℝ) (N : ℕ) (s : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range N, q (ctmcJumpChain x ω j) * D (ctmcJumpChain x ω j) *
+    (min s (JumpHold.jumpTime q x ω (j + 1)) - min s (JumpHold.jumpTime q x ω j))
+
+theorem continuous_compN (q D : S → ℝ) (x : S) (ω : ℕ → (S → S) × ℝ) (N : ℕ) :
+    Continuous (compN q D x ω N) := by
+  unfold compN; fun_prop
+
+/-- On a holding interval before the `N`-th jump, the truncated compensator is the compensator. -/
+theorem compN_eq {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
+    {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k N : ℕ} (hkN : k < N)
+    (hk1 : JumpHold.jumpTime q x ω k ≤ s) (hk2 : s < JumpHold.jumpTime q x ω (k + 1)) :
+    compN q D x ω N s = comp q D x ω s := by
+  have hmono := CadlagPath.jumpTime_mono hq hE (x := x)
+  rw [comp_eq hq D x hE hk1 hk2, compN, ← Finset.sum_range_add_sum_Ico _ hkN.le,
+    Finset.sum_eq_single_of_mem k (Finset.mem_Ico.2 ⟨le_rfl, hkN⟩) fun j hj hjk => ?_]
+  · rw [min_eq_left hk2.le, min_eq_right hk1]
+    congr 1
+    · refine Finset.sum_congr rfl fun j hj => ?_
+      have hj' : j + 1 ≤ k := Finset.mem_range.mp hj
+      rw [min_eq_right ((hmono hj').trans hk1), min_eq_right ((hmono (Nat.le_succ j)).trans
+        ((hmono hj').trans hk1)), jumpTime_succ, add_sub_cancel_left]
+      unfold JumpHold.holdingTime
+      field_simp [(hq (ctmcJumpChain x ω j)).ne']
+    · ring
+  · have hkj : k + 1 ≤ j := lt_of_le_of_ne (Finset.mem_Ico.1 hj).1 (Ne.symm hjk)
+    rw [min_eq_left (hk2.le.trans (hmono hkj)), min_eq_left (hk2.le.trans (hmono (hkj.trans
+      (Nat.le_succ j)))), sub_self, mul_zero]
+
+/-- The right derivative of the truncated compensator on a holding interval. -/
+theorem hasDerivWithinAt_compN {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
+    {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k N : ℕ} (hkN : k < N)
+    (hk1 : JumpHold.jumpTime q x ω k ≤ s) (hk2 : s < JumpHold.jumpTime q x ω (k + 1)) :
+    HasDerivWithinAt (compN q D x ω N)
+      (q (ctmcJumpChain x ω k) * D (ctmcJumpChain x ω k)) (Ici s) s := by
+  set c := q (ctmcJumpChain x ω k) * D (ctmcJumpChain x ω k)
+  have haff : HasDerivWithinAt (fun z => compN q D x ω N s + (z - s) * c) c (Ici s) s :=
+    (((hasDerivAt_id s).sub_const s).mul_const c).const_add _ |>.hasDerivWithinAt
+      |>.congr_deriv (by simp)
+  refine haff.congr_of_eventuallyEq ?_ (by simp)
+  have hmem : Ico s (JumpHold.jumpTime q x ω (k + 1)) ∈ 𝓝[≥] s := Ico_mem_nhdsGE hk2
+  filter_upwards [hmem] with z hz
+  rw [compN_eq hq D x hE hkN (hk1.trans hz.1) hz.2, compN_eq hq D x hE hkN hk1 hk2,
+    comp_eq hq D x hE (hk1.trans hz.1) hz.2, comp_eq hq D x hE hk1 hk2]
+  ring
+
 variable [MeasurableSpace S]
 
 /-- **The continuous-time compensated observable is controlled by the martingale and the clock
