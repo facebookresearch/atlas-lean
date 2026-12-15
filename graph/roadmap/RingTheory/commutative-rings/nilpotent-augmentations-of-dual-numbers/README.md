@@ -1,5 +1,6 @@
 # Nilpotent augmentations of dual numbers
 
+- [Pointwise stabilizers in several dual-number directions](pointwise-stabilizers-in-several-dual-number-directions.md)
 - [Augmentation Along](augmentation-along.md)
 - [Ker augmentation Along pow succ](ker-augmentation-along-pow-succ.md)
 - [Basis Along](basis-along.md)
