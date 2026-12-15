@@ -5,7 +5,7 @@ union of the initial domains and $m$ the initial number of edges, and let $G$ an
 filtering](regin-filtering-of-alldifferent-from-a-covering-matching.md), from its initial run or from the previous step 3 below:
 $M$ is a matching covering $X_C$ and the vital edges of $M$, those that belong to every maximum matching, are marked as in
 item 3 of that page. $G$ is held in doubly linked adjacency lists with cross pointers between the two copies of each edge, so
-that removing an edge from $G$, and from $M$, costs $O(1)$. Régin's propagation step $\textsf{DIFF-PROPAGATION}(G, M, \mathit{ER})$
+that removing an edge from $G$, and from $M$, costs $O(1)$. The propagation step $\textsf{DIFF-PROPAGATION}(G, M, \mathit{ER})$, following Régin's Algorithm 3 with its step 2 done by one augmenting-path search per lost matching edge,
 receives a nonempty set $\mathit{ER}$ of $k$ edges to remove (values deleted from domains for other reasons) and:
 
 1. removes the edges of $\mathit{ER}$ from $G$ and from $M$, and fails if one of them is marked vital, that is, was vital in
