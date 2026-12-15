@@ -41,7 +41,7 @@ namespace WantedExt.Biology.Biophysics.MultistationarityDegreeCriterionWanted
 
 variable {n ℓ d : ℕ} {G : ReactionSystem n ℓ}
 
-/-- A `C¹` map between finite-dimensional real normed spaces is Lipschitz on each closed ball. -/
+/- A `C¹` map between finite-dimensional real normed spaces is Lipschitz on each closed ball. -/
 theorem exists_lipschitzOnWith_closedBall {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {g : E → F}
     (hg : ContDiff ℝ 1 g) (x : E) (r : ℝ) : ∃ L, LipschitzOnWith L g (closedBall x r) := by
@@ -52,7 +52,7 @@ theorem exists_lipschitzOnWith_closedBall {E F : Type*} [NormedAddCommGroup E] [
   rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal']
   exact (hC y hy).trans (le_max_left _ _)
 
-/-- **Quasi-positivity.** For an admissible system, at a nonnegative point with `x i = 0` the
+/- **Quasi-positivity.** For an admissible system, at a nonnegative point with `x i = 0` the
 `i`-th coordinate of `f(x)` is nonnegative. -/
 theorem ReactionSystem.f_nonneg_of_eq_zero (hG : G.Admissible) {x : Fin n → ℝ}
     (hx : ∀ k, 0 ≤ x k) {i : Fin n} (hi : x i = 0) : 0 ≤ G.f x i := by
@@ -71,7 +71,7 @@ theorem ReactionSystem.IsTrajectory.continuousOn {x₀ : Fin n → ℝ} {y : ℝ
     (hy : G.IsTrajectory x₀ y) {s : Set ℝ} (hs : s ⊆ Ici 0) : ContinuousOn y s :=
   fun _ ht => (hy.continuousAt (hs ht)).continuousWithinAt
 
-/-- A trajectory is bounded on each time interval `[0, T]`. -/
+/- A trajectory is bounded on each time interval `[0, T]`. -/
 theorem ReactionSystem.IsTrajectory.exists_bound {x₀ : Fin n → ℝ} {y : ℝ → Fin n → ℝ}
     (hy : G.IsTrajectory x₀ y) (T : ℝ) : ∃ M, ∀ t ∈ Icc 0 T, ‖y t‖ ≤ M :=
   (isCompact_Icc.exists_bound_of_continuousOn (hy.continuousOn fun _ ht => ht.1))
@@ -80,7 +80,7 @@ theorem mulVec_f_eq_zero {W : Matrix (Fin d) (Fin n) ℝ} (hWN : W * G.N = 0) (x
     W.mulVec (G.f x) = 0 := by
   simp only [ReactionSystem.f, Matrix.mulVec_mulVec, hWN, Matrix.zero_mulVec]
 
-/-- **Trajectories keep the conservation laws.** If `W N = 0`, then `W x(t) = W x(0)` along a
+/- **Trajectories keep the conservation laws.** If `W N = 0`, then `W x(t) = W x(0)` along a
 trajectory for every `t ≥ 0`. -/
 theorem ReactionSystem.IsTrajectory.mulVec_eq {W : Matrix (Fin d) (Fin n) ℝ} (hWN : W * G.N = 0)
     {x₀ : Fin n → ℝ} {y : ℝ → Fin n → ℝ} (hy : G.IsTrajectory x₀ y) {t : ℝ} (ht : 0 ≤ t) :
@@ -96,7 +96,7 @@ theorem ReactionSystem.IsTrajectory.mulVec_eq {W : Matrix (Fin d) (Fin n) ℝ} (
     (fun s hs => (hd s hs.1).hasDerivWithinAt) t ⟨ht, le_rfl⟩
   simpa [hy.1] using this
 
-/-- The square of the positive part has derivative twice the positive part. -/
+/- The square of the positive part has derivative twice the positive part. -/
 theorem hasDerivAt_max_zero_sq (s : ℝ) :
     HasDerivAt (fun u : ℝ => (max 0 u) ^ 2) (2 * max 0 s) s := by
   rcases lt_trichotomy s 0 with hs | rfl | hs
@@ -131,7 +131,7 @@ theorem hasDerivAt_max_zero_sq (s : ℝ) :
     norm_num at this
     exact this.congr_of_eventuallyEq h
 
-/-- **The nonnegative orthant is forward invariant.** A trajectory of an admissible system from a
+/- **The nonnegative orthant is forward invariant.** A trajectory of an admissible system from a
 nonnegative point stays nonnegative.
 
 Source: derived here, by a Gronwall estimate for the sum of the squared negative parts; the
@@ -227,7 +227,7 @@ theorem ReactionSystem.IsTrajectory.nonneg (hG : G.Admissible) {x₀ : Fin n →
   have : max 0 (-y t i) = 0 := this
   linarith [le_max_right 0 (-y t i)]
 
-/-- **Uniqueness of trajectories.** Two trajectories of an admissible system from the same point
+/- **Uniqueness of trajectories.** Two trajectories of an admissible system from the same point
 agree at every time `t ≥ 0`. -/
 theorem ReactionSystem.IsTrajectory.eq_of_isTrajectory (hG : G.Admissible) {x₀ : Fin n → ℝ}
     {y z : ℝ → Fin n → ℝ} (hy : G.IsTrajectory x₀ y) (hz : G.IsTrajectory x₀ z) {t : ℝ}
@@ -246,7 +246,7 @@ theorem ReactionSystem.IsTrajectory.eq_of_isTrajectory (hG : G.Admissible) {x₀
     (hy.1.trans hz.1.symm)
   exact this ⟨ht, le_rfl⟩
 
-/-- **Continuous dependence on the initial point.** Let `g` be a `C¹` vector field on a
+/- **Continuous dependence on the initial point.** Let `g` be a `C¹` vector field on a
 finite-dimensional real normed space and `y₀` a solution of `ẏ = g(y)` on `[0, ∞)`. For each
 `T`, every solution starting close enough to `y₀ 0` stays within `C · dist (y 0) (y₀ 0)` of `y₀`
 on `[0, T]`, for a constant `C`.
@@ -321,7 +321,7 @@ theorem exists_dist_le_of_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedS
 
 /-! ### The flow -/
 
-/-- The flow of the system: the value at time `t` of a chosen trajectory from `x`, when one
+/- The flow of the system: the value at time `t` of a chosen trajectory from `x`, when one
 exists, and `x` otherwise. -/
 def ReactionSystem.flow (G : ReactionSystem n ℓ) (t : ℝ) (x : Fin n → ℝ) : Fin n → ℝ := by
   classical
@@ -343,14 +343,14 @@ theorem ReactionSystem.flow_zero {x : Fin n → ℝ} (h : ∃ y, G.IsTrajectory 
 
 variable {W : Matrix (Fin d) (Fin n) ℝ} {c : Fin d → ℝ}
 
-/-- The flow keeps the class `P_c`. -/
+/- The flow keeps the class `P_c`. -/
 theorem ReactionSystem.flow_mem_classSet (hG : G.Admissible) (hWN : W * G.N = 0)
     (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y) {x : Fin n → ℝ}
     (hx : x ∈ classSet W c) {t : ℝ} (ht : 0 ≤ t) : G.flow t x ∈ classSet W c := by
   have hy := G.isTrajectory_flow (hex x hx)
   exact ⟨fun i => hy.nonneg hG hx.1 ht i, (hy.mulVec_eq hWN ht).trans hx.2⟩
 
-/-- **The semigroup property of the flow.** -/
+/- **The semigroup property of the flow.** -/
 theorem ReactionSystem.flow_add (hG : G.Admissible)
     (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y) {x : Fin n → ℝ}
     (hx : x ∈ classSet W c) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -362,7 +362,7 @@ theorem ReactionSystem.flow_add (hG : G.Admissible)
       simpa using this⟩
   exact (G.flow_eq hG hz ht).symm
 
-/-- **The flow is continuous** on `[0, ∞) × P_c`. -/
+/- **The flow is continuous** on `[0, ∞) × P_c`. -/
 theorem ReactionSystem.continuousOn_flow (hG : G.Admissible)
     (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y) :
     ContinuousOn (fun p : ℝ × (Fin n → ℝ) => G.flow p.1 p.2) (Ici 0 ×ˢ classSet W c) := by

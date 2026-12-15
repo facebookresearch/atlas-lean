@@ -37,7 +37,7 @@ open CategoryTheory CategoryTheory.Limits Set Topology AlgebraicTopology Metric
 
 namespace LocalDegree
 
-/-- Morphisms of abelian groups, as additive maps, depend additively on the morphism. -/
+/- Morphisms of abelian groups, as additive maps, depend additively on the morphism. -/
 def homAddHom (G H : AddCommGrpCat.{0}) : (G ⟶ H) →+ (G →+ H) where
   toFun f := f.hom
   map_zero' := rfl
@@ -53,7 +53,7 @@ theorem sum_hom_apply {J : Type} (S : Finset J) {G H : AddCommGrpCat.{0}} (g : J
     rw [Finset.sum_cons, Finset.sum_cons, AddMonoidHom.add_apply, ih]
     rfl
 
-/-- **Elements of a finite coproduct of abelian groups.** Every element of `∐ f` is a sum of
+/- **Elements of a finite coproduct of abelian groups.** Every element of `∐ f` is a sum of
 images of elements of the summands. -/
 theorem exists_eq_sum_sigma_ι {J : Type} [Fintype J] (f : J → AddCommGrpCat.{0})
     (x : ((∐ f : AddCommGrpCat.{0}) : Type)) :
@@ -74,7 +74,7 @@ theorem exists_eq_sum_sigma_ι {J : Type} [Fintype J] (f : J → AddCommGrpCat.{
       rw [show e.hom = biproduct.desc (Sigma.ι f) from biproduct.isoCoproduct_hom,
         biproduct.ι_desc]
 
-/-- A pairwise disjoint family of open sets is homeomorphic, as a sigma type, to its union. -/
+/- A pairwise disjoint family of open sets is homeomorphic, as a sigma type, to its union. -/
 def sigmaHomeomorphUnion {X ι : Type*} [TopologicalSpace X] (t : ι → Set X)
     (ht : ∀ i, IsOpen (t i)) (hdisj : Pairwise (Function.onFun Disjoint t)) :
     (Σ i, t i) ≃ₜ (⋃ i, t i : Set X) :=
@@ -89,7 +89,7 @@ theorem coe_sigmaHomeomorphUnion_apply {X ι : Type*} [TopologicalSpace X] (t : 
 
 variable {s : ℕ}
 
-/-- Distinct points of `Z` are at distance at least `2δ`. -/
+/- Distinct points of `Z` are at distance at least `2δ`. -/
 def Separated (Z : Finset (EuclideanSpace ℝ (Fin s))) (δ : ℝ) : Prop :=
   ∀ z ∈ Z, ∀ z' ∈ Z, z ≠ z' → 2 * δ ≤ dist z z'
 
@@ -101,11 +101,11 @@ theorem pairwise_disjoint_balls {Z : Finset (EuclideanSpace ℝ (Fin s))} {δ : 
   have := hZ z z.2 z' z'.2 (fun h => hzz' (Subtype.ext h))
   linarith
 
-/-- The local pair `(B(z, δ), B(z, δ) ∖ {z})`. -/
+/- The local pair `(B(z, δ), B(z, δ) ∖ {z})`. -/
 abbrev localPair (δ : ℝ) (z : EuclideanSpace ℝ (Fin s)) : TopPair.{0} :=
   excisionSourcePair (TopCat.of (EuclideanSpace ℝ (Fin s))) ({z}ᶜ) (ball z δ)
 
-/-- The pair `(U, U ∖ Z)` for the union `U` of the balls `B(z, δ)`, `z ∈ Z`. -/
+/- The pair `(U, U ∖ Z)` for the union `U` of the balls `B(z, δ)`, `z ∈ Z`. -/
 abbrev unionPair (Z : Finset (EuclideanSpace ℝ (Fin s))) (δ : ℝ) : TopPair.{0} :=
   excisionSourcePair (TopCat.of (EuclideanSpace ℝ (Fin s))) ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
     (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ)
@@ -128,7 +128,7 @@ theorem iUnion_compl_inter_ball {Z : Finset (EuclideanSpace ℝ (Fin s))} {δ : 
 
 variable {Z : Finset (EuclideanSpace ℝ (Fin s))} {δ : ℝ}
 
-/-- The point of `Z` whose ball contains a given point of the union of the balls. -/
+/- The point of `Z` whose ball contains a given point of the union of the balls. -/
 def ballIndex (y : EuclideanSpace ℝ (Fin s))
     (hy : y ∈ ⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) : Z :=
   (mem_iUnion.1 hy).choose
@@ -150,7 +150,7 @@ theorem not_mem_of_mem_local (hZ : Separated Z δ) {z : Z} {y : EuclideanSpace �
   have := (iUnion_compl_inter_ball hZ).subset (mem_iUnion.2 ⟨z, hy⟩)
   exact this.1
 
-/-- The inclusion of the local pair at `z` into the union pair. -/
+/- The inclusion of the local pair at `z` into the union pair. -/
 def localToUnion (hZ : Separated Z δ) (z : Z) :
     localPair δ (z : EuclideanSpace ℝ (Fin s)) ⟶ unionPair Z δ :=
   TopPair.ofHom
@@ -181,7 +181,7 @@ theorem mem_local_of_mem_unionSnd {y : EuclideanSpace ℝ (Fin s)}
   ⟨fun h => hy.1 (by rw [Set.mem_singleton_iff.1 h]; exact (ballIndex y hy.2).2),
     mem_ball_ballIndex y hy.2⟩
 
-/-- The map out of the union pair induced by a cofan. -/
+/- The map out of the union pair induced by a cofan. -/
 def unionDesc (hZ : Separated Z δ)
     (t : Cofan (fun z : Z => localPair δ (z : EuclideanSpace ℝ (Fin s)))) :
     unionPair Z δ ⟶ t.pt :=
@@ -234,7 +234,7 @@ theorem topPair_hom_ext {P Q : TopPair.{0}} {f g : P ⟶ Q}
   · exact h₂ x
   · exact h₁ x
 
-/-- **The union pair is the coproduct of the local pairs.** -/
+/- **The union pair is the coproduct of the local pairs.** -/
 def unionPairIsColimit (hZ : Separated Z δ) :
     IsColimit (Cofan.mk (unionPair Z δ) (localToUnion hZ)) :=
   Cofan.IsColimit.mk _ (unionDesc hZ)
@@ -258,13 +258,13 @@ def unionPairIsColimit (hZ : Separated Z δ) :
           (hm (ballIndex u.1 u.2.2))
         exact h)
 
-/-- The inclusion of the local pair at `z` into `(ℝˢ, ℝˢ ∖ Z)`. -/
+/- The inclusion of the local pair at `z` into `(ℝˢ, ℝˢ ∖ Z)`. -/
 def localToComplement (hZ : Separated Z δ) (z : Z) :
     localPair δ (z : EuclideanSpace ℝ (Fin s)) ⟶ subPair s (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ :=
   localToUnion hZ z ≫ excisionTopPairHom (TopCat.of (EuclideanSpace ℝ (Fin s)))
     ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ) (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ)
 
-/-- **Local homology at finitely many points splits over small balls.** Every class in
+/- **Local homology at finitely many points splits over small balls.** Every class in
 `H_s(ℝˢ, ℝˢ ∖ Z)` is a sum of images of classes of the local pairs
 `(B(z, δ), B(z, δ) ∖ {z})`.
 
@@ -314,11 +314,11 @@ theorem exists_eq_sum_localToComplement (hZ : Separated Z δ) (hδ : 0 < δ)
           ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
           (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ))) (y z)).symm
 
-/-- The inclusion `(ℝˢ, ℝˢ ∖ A) → (ℝˢ, ℝˢ ∖ B)` for `B ⊆ A`. -/
+/- The inclusion `(ℝˢ, ℝˢ ∖ A) → (ℝˢ, ℝˢ ∖ B)` for `B ⊆ A`. -/
 def complIncl {A B : Set (EuclideanSpace ℝ (Fin s))} (h : B ⊆ A) : subPair s Aᶜ ⟶ subPair s Bᶜ :=
   pairMap (ContinuousMap.id _) fun _ hy hyB => hy (h hyB)
 
-/-- The excision map of the local pair at `z` into `(ℝˢ, ℝˢ ∖ {z})`. -/
+/- The excision map of the local pair at `z` into `(ℝˢ, ℝˢ ∖ {z})`. -/
 abbrev localExc (δ : ℝ) (z : EuclideanSpace ℝ (Fin s)) :
     localPair δ z ⟶ subPair s ({z} : Set (EuclideanSpace ℝ (Fin s)))ᶜ :=
   excisionTopPairHom (TopCat.of (EuclideanSpace ℝ (Fin s))) ({z}ᶜ) (ball z δ)
@@ -351,7 +351,7 @@ theorem Hs_map_localToComplement_comp_complIncl_of_ne (hZ : Separated Z δ) (hδ
   rw [hfac, Functor.map_comp, (isZero_Hs_diag s _).eq_zero_of_tgt ((Hs s).map f₁),
     Limits.zero_comp]
 
-/-- **Additivity of the induced map over finitely many zeros.** Let `H` be a continuous self-map
+/- **Additivity of the induced map over finitely many zeros.** Let `H` be a continuous self-map
 of `ℝˢ` with no zeros off the finite set `Z`, and for each `z ∈ Z` let `H_z` be a continuous
 self-map with no zeros off `{z}` that agrees with `H` on `B(z, δ)`. Then on `H_s(ℝˢ, ℝˢ ∖ Z)`
 the map induced by `H` is the sum over `z` of the maps induced by the `H_z`, each precomposed with
