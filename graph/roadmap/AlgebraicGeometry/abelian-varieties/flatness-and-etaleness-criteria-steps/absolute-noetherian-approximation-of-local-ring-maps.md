@@ -15,23 +15,21 @@ homomorphisms, with the following properties:
    S_\lambda \otimes_{R_\lambda} R_\mu \longrightarrow S_\mu
    $$
 
-   presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a prime ideal.
+   presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a [prime ideal](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md).
 
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
-
-## Proof depends on
-
-- The localized polynomial presentation, local approximation of $R$, descent of defining
-  equations, and inverse-image primes in the proof of The Stacks project, Algebra,
-  Section 10.127, Tag 00QV
+- [Prime ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Expansion
 
-- Prove all four conclusions; the source leaves this verification to the reader.
+- Define a directed set and the colimit of a directed system of rings and of modules (Stacks, Tags 00D3 and 00D4).
+- Define ring maps essentially of finite type and essentially of finite presentation (Stacks, Tag 00QM).
+- Define the tensor product of modules over a ring (Stacks, Section 00CV).
+- Prove that properties (1)–(4) above hold (Stacks, Tag 00QV).
 
 ## Sources
 

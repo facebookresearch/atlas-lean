@@ -6,6 +6,11 @@ of finite presentation, that $M$ is a nonzero $S'$-module of [finite presentatio
 $M/\mathfrak mM$ is flat over $S/\mathfrak mS$, and that $M$ is flat over $R$. Then $S$ is flat
 over $R$ and $M$ is flat over $S$.
 
+## Expansion
+
+- Define ring maps essentially of finite type and essentially of finite presentation (Stacks, Tag 00QM).
+- Define a flat module (Stacks, Tag 00HB).
+
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
@@ -19,10 +24,7 @@ over $R$ and $M$ is flat over $S$.
 - [Absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
 - [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
 - [Descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
-- [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md),
-  The Stacks project, Algebra, Tag 00MP
-- The descent of finite presentations, localization properties, and final base-change step in
-  the proof of The Stacks project, Algebra, Lemma 10.128.8, Tag 00R7
+- [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md)
 
 ## Sources
 

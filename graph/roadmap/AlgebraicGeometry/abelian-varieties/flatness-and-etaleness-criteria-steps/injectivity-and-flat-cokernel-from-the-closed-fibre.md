@@ -19,13 +19,12 @@ $N/u(M)$ is flat over $R$.
 
 - [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
 - [Descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
-- The residue-field comparison and localization steps in the proof of The Stacks project,
-  Algebra, Lemma 10.128.4, Tag 046Y
-- The injectivity criterion of The Stacks project, Algebra, Tag 00ME
 
 ## Expansion
 
-- Prove the injectivity and flat-cokernel criterion cited as Tag 00ME.
+- Define ring maps essentially of finite type and essentially of finite presentation (Stacks, Tag 00QM).
+- Define a flat module (Stacks, Tag 00HB).
+- Prove that for a local homomorphism $R\to S$ of local rings with $S$ Noetherian, a flat $R$-module $M$, a finite $S$-module $N$ and an $R$-linear map $u:N\to M$ such that $N/\mathfrak mN\to M/\mathfrak mM$ is injective, $u$ is injective and $M/u(N)$ is flat over $R$ (Stacks, Tag 00ME).
 
 ## Sources
 

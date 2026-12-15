@@ -16,7 +16,7 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
    S_\lambda \otimes_{R_\lambda} R_\mu \longrightarrow S_\mu
    $$
 
-   presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a prime ideal.
+   presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a [prime ideal](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md).
 6. For each $\lambda \leq \mu$, the map
 
    $$
@@ -32,6 +32,7 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 - [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
+- [Prime ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
@@ -39,7 +40,10 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 
 ## Expansion
 
-- Prove all six conclusions; the source leaves this verification to the reader.
+- Define a directed set and the colimit of a directed system of rings and of modules (Stacks, Tags 00D3 and 00D4).
+- Define ring maps essentially of finite type and essentially of finite presentation (Stacks, Tag 00QM).
+- Define the tensor product of modules over a ring (Stacks, Section 00CV).
+- Prove that properties (1)–(6) above hold (Stacks, Tag 00QX).
 
 ## Sources
 

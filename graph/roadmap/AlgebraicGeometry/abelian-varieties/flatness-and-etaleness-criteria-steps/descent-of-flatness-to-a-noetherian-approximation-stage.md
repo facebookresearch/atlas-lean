@@ -16,16 +16,13 @@ Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\l
 ## Proof depends on
 
 - [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
-- The description of $\operatorname{Tor}_1$ in The Stacks project, Algebra, Remark, Tag 00M6
-- The finite generation and colimit steps in the proof of The Stacks project, Algebra,
-  Lemma 10.128.3, Tag 00R6
-- The flatness criterion of The Stacks project, Algebra, Tag 00MO
 
 ## Expansion
 
-- Prove the $\operatorname{Tor}_1$-kernel description cited as Tag 00M6, with
-  $\mathfrak m_\lambda$ the maximal ideal of $R_\lambda$.
-- Prove the criterion cited as Tag 00MO.
+- Define a flat module (Stacks, Tag 00HB).
+- Define the Tor groups of modules over a ring (Stacks, Section 00LY).
+- Prove that $\operatorname{Tor}_1^R(M,R/I)=\operatorname{Ker}(I\otimes_R M\to M)$ for every ideal $I$ of a ring $R$ and every $R$-module $M$ (Stacks, Tag 00M6).
+- Prove that for a commutative square of local homomorphisms of local Noetherian rings $R\to S$, $R'\to S'$, $R\to R'$, $S\to S'$, a proper ideal $I\subset R$ and a finite $S$-module $M$, with $I'=IR'$ and $M'=M\otimes_S S'$, if $S'$ is a localization of $S\otimes_R R'$, $M/IM$ is flat over $R/I$ and $\operatorname{Tor}_1^R(M,R/I)\to\operatorname{Tor}_1^{R'}(M',R'/I')$ is zero, then $M'$ is flat over $R'$ (Stacks, Tag 00MO).
 
 ## Sources
 
