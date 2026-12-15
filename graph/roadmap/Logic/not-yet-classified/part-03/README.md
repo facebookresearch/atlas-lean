@@ -6,4 +6,3 @@
 - [Unification](unification/README.md)
 - [Zermelo](zermelo/README.md)
 - [Soundness of Farkas certificates](farkas-infeasible.md)
-- [Termination of strict propositional tableau expansion](strict-tableau-expansions-finite.md)
