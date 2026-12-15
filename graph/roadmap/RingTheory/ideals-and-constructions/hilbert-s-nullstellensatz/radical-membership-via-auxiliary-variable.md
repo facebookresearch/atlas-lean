@@ -13,4 +13,4 @@ Let $k$ be an algebraically closed field, $n$ a natural number, $\mathfrak a$ an
 
 ## Sources
 
-- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Proposition 2.25 and the paragraph after its proof, p. 44; the proof of Theorem 2.16, p. 42; the standing convention that $k$ is algebraically closed is in the Notation section, p. 5.
+- J. S. Milne, *Algebraic Geometry*, version 6.10 (November 11, 2024), <https://www.jmilne.org/math/CourseNotes/AG.pdf>: Proposition 2.25 and the paragraph after its proof, p. 44; the proof of Theorem 2.16, p. 42; the standing convention that $k$ is algebraically closed is in the Notation section, p. 6.

@@ -41,7 +41,8 @@ theorem responsiveChoice_substitutes (p : StrictTotalOrder (Option S)) (q : ℕ)
   exact (mem_responsiveChoice _ _ _ _).mpr ⟨hu,acc,
     (Finset.card_le_card (Finset.filter_subset_filter _ sub)).trans_lt h⟩
 
-private theorem responsiveChoice_dominates {p : StrictTotalOrder (Option S)} {q : ℕ} {t : Finset S}
+-- An offered student ranked above a chosen one is chosen too.
+theorem responsiveChoice_dominates {p : StrictTotalOrder (Option S)} {q : ℕ} {t : Finset S}
     {s r : S} (hs : s ∈ responsiveChoice p q t) (hr : r ∈ t) (better : p.lt (some r) (some s)) :
     r ∈ responsiveChoice p q t := by
   classical
