@@ -8,7 +8,7 @@ $$
 \sup_{\boldsymbol{\zeta} \in \Omega_n} \bigl| f_t(\boldsymbol{\zeta}) - 1 \bigr| \le C N^{n\omega+\varepsilon-2\delta}.
 $$
 
-The source states the theorem with its event $A$ defined through $A_1$ alone; its proof restricts to $A_1 \cap A_2 \cap A_3$, which the event $A$ of this page includes.
+The source states the theorem with its event $A$ defined through $A_1$ alone; its proof works on $A_1 \cap A_2 \cap A_3$, which on the event $A$ of this page has conditional probability above $1 - N^{-\nu}$.
 
 ## Depends on
 

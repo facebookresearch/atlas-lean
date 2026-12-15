@@ -34,7 +34,7 @@ $$
 
 - For $\nu > 0$, the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ is the set of pairs $(H(0), \boldsymbol{\lambda})$ of an initial matrix and an eigenvalue path such that the path lies in $A_2(\omega, N)$ and the probability of $A_1(\mathbf{q}, \omega, \xi, N) \cap A_3(\omega, N)$, conditionally on $H(0)$ and $\boldsymbol{\lambda}$, exceeds $1 - N^{-\nu}$.
 
-The source's (4.7) defines $A$ through $A_1$ alone, and says after (4.6) that $A_1 \subset A_2 \cap A_3$ by standard arguments; its proofs then work on $A_1 \cap A_2 \cap A_3$. That inclusion holds for bulk indices but not at the spectral edge, where $A_1$ does not rule out an eigenvalue far from the semicircle's support, so this page puts $A_2$ and $A_3$ into $A$ directly.
+The source's (4.7) defines $A$ through $A_1$ alone, and says after (4.6) that $A_1 \subset A_2 \cap A_3$ by standard arguments; its proofs then work on $A_1 \cap A_2 \cap A_3$. That inclusion fails at the spectral edge, where $A_1$ does not rule out an eigenvalue far from the semicircle's support, so this page puts $A_2$ and $A_3$ into $A$ directly.
 
 For a generalized Wigner initial matrix these events are overwhelmingly likely, which is the subject of [their own page](resolvent-control-events-are-likely.md).
 
