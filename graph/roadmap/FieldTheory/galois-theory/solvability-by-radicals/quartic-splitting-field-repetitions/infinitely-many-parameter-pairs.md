@@ -18,6 +18,7 @@ is infinite. The coefficient pairs vary, not the field $M$ or the splitting fiel
 
 ## Depends on
 
+- [Separable extension](../../../extensions-and-closure/separable-extension.md)
 - [Every field has an algebraic closure](../../../extensions-and-closure/algebraic-closure-existence.md); using one such overfield for all pairs makes the conclusion an equality of subfields.
 - [Every polynomial over a field has a splitting field](../../../extensions-and-closure/splitting-field-existence.md): here it is the field obtained by adjoining all four roots, not only one of them.
 - By [The discriminant as a symmetric function of the roots](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/discriminant.md), the nonzero-discriminant hypothesis $D_{a,b}\ne0$ in the paper says precisely that the four roots of $f_{a,b}$ are distinct.
@@ -26,7 +27,6 @@ is infinite. The coefficient pairs vary, not the field $M$ or the splitting fiel
 
 - In the quadratic case of the Tschirnhausen transformation, Theorem 3.3(i) and (3.3) replace each root $T$ by $x+yT+zT^2$, where $x,y,z\in M$, $z\ne0$ and $p=2y/z$, producing coefficients $(a',b')$ as rational functions of $p$ (v3, pp. 12–13, 16).
 - The denominator and discriminant calculation before Corollary 3.5 excludes only the roots of a nonzero polynomial in $p$ ([A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)), leaving infinitely many $p\in M$ for which the transformed polynomial is separable and has the original splitting field (v3, p. 13).
-- For the distinctness step in the paper’s p. 13 deduction, a fixed output quartic admits only finitely many bijections from the four input roots to its four roots, and each bijection determines the quadratic transformation by interpolation and hence determines $p=2y/z$.
 
 ## Expansion
 
