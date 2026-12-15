@@ -79,7 +79,11 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 λ_k. The nonnegative band energy is ε_k = |w_k|.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (55), p. 15)][mbeng2024quantumIsing]. -/
+(§3, (55), p. 15)][mbeng2024quantumIsing].
+
+For J > 0 this norm agrees with (55). The norm formula for arbitrary real J, including zero and
+negative J, and the physical momenta for odd lengths are derived here; the source uses even
+lengths. -/
 noncomputable def bandEnergy (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   ‖bandVector J h odd k‖
 
@@ -419,7 +423,10 @@ hypothesis is needed.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. Singular and exceptional modes are included
-here. -/
+here.
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths, arbitrary real
+J and h, zero energy and the negative-real-axis chart are derived here. -/
 theorem paired_occupation_energy (J h : ℝ) (odd : Bool) (k : ZMod N) :
     pairedHamiltonian J h odd k = (bandEnergy J h odd k : ℂ) •
       ((bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k +
@@ -600,7 +607,10 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 λ_k. The energy equals ε_k = 2√((h−J Re λ_k)² + J²(Im λ_k)²), including ε_k=0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (55), p. 15)][mbeng2024quantumIsing]. -/
+(§3, (55), p. 15)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths, arbitrary real
+J and h, zero energy and the negative-real-axis chart are derived here. -/
 theorem bandEnergy_eq (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandEnergy J h odd k =
       2 * Real.sqrt ((h - J * (modePhase odd k).re) ^ 2 + J ^ 2 * (modePhase odd k).im ^ 2) := by
@@ -738,7 +748,10 @@ c̃_k†. The canonical Hamiltonian is H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k
 acts on the full N-qubit space; spin-parity projection is a separate result.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. -/
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths, arbitrary real
+J and h, zero energy and the negative-real-axis chart are derived here. -/
 noncomputable def bogoliubovHamiltonian (J h : ℝ) (odd : Bool) : Operator N :=
   (∑ k : ZMod N, (bandEnergy J h odd k : ℂ) •
     ((bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k)) -
@@ -765,7 +778,10 @@ k/N) c_j for Jordan–Wigner site fermions c_j. This equals the Fourier Hamilton
 c̃_k†c̃_k − h N I − J(∑_k B_k+(∑_k B_k)†), where B_k = λ_k(c̃_k†c̃_k+c̃_k†c̃_p†).
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (41), (62)–(64), pp. 13–15)][mbeng2024quantumIsing]. -/
+(§3, (41), (62)–(64), pp. 13–15)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths, arbitrary real
+J and h, zero energy and the negative-real-axis chart are derived here. -/
 theorem momentum_hamiltonian_bogoliubov (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     momentumHamiltonian n J h odd = bogoliubovHamiltonian (N := n + 1) J h odd := by
   have he := sum_paired_hamiltonian n hn J h odd
@@ -798,7 +814,10 @@ k/N) c_j for Jordan–Wigner site fermions c_j. Then H_spin P_q = H_q P_q, where
 (I+P)/2 for even spin parity, and P=∏_j Z_j. Odd lengths and self-inverse momenta are included.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. -/
+(§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths, arbitrary real
+J and h, zero energy and the negative-real-axis chart are derived here. -/
 theorem spin_hamiltonian_bogoliubov (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       bogoliubovHamiltonian (N := n + 1) J h odd * parityProjector (n + 1) odd := by
