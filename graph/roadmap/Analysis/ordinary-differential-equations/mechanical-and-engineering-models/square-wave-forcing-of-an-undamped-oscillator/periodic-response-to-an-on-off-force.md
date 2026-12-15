@@ -1,6 +1,6 @@
 # Periodic response of an undamped oscillator to an on-off force
 
-Let $F$ have period $2$, with $F(t)=0$ on $(-1,0)$ and $F(t)=1$ on $(0,1)$. For the undamped oscillator $x''+2x=F(t)$, the particular displacement with the period of the input and no free oscillation is
+Let $F$ have period $2$, with $F(t)=0$ on $(-1,0)$ and $F(t)=1$ on $(0,1)$. For the undamped oscillator $x''+2x=F(t)$, a particular displacement with the period of the input and no free oscillation is
 
 $$
  x_{\mathrm{per}}(t)=\frac14+
@@ -22,7 +22,7 @@ The input has mean $1/2$ and only odd sine harmonics besides its mean. The const
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): apply the theorem to $\theta\mapsto F(\theta/\pi)$, which has bounded variation on one period. It gives the input value between switches. The separate coefficient integral over the on half is $(1-(-1)^n)/(n\pi)$ for $n\ge1$.
 - [For D ≠ 0, the particular response solves the forced equation](../../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/particular-response-solves.md): in the undamped case a sine mode, like its phase-shifted cosine, is multiplied by $2-n^2\pi^2$ under the oscillator operator. Matching its coefficient gives the displayed denominator.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the periodic displacement coefficients are $O(n^{-3})$, and those of their first derivatives are $O(n^{-2})$, so both series converge uniformly.
-- [Dirichlet's test for series](../../../sequences-and-series/convergence/exists-tendsto-sum-range-mul-of-bounded.md): on a closed interval disjoint from the integers, consecutive odd exponential sums are uniformly bounded by $2/|1-e^{2\pi i t}|$, whose denominator has a positive minimum on that interval. Summation by parts with the decreasing weights $1/n$ then gives uniform convergence of the odd sine series for the force there.
+- [Abel summation by parts](../../../../Combinatorics/riordan-arrays-transforms/sequence-transforms/hypersequences/sum-mul-eq-hypersequence-one-mul-add-sum.md): the finite identity with decreasing odd-mode weights gives a tail bounded by $C_I/M$ from index $M$, uniformly on each compact interval $I$ disjoint from the switching times, since $|1-e^{2\pi i t}|$ has a positive minimum there.
 - [Interchange of limits and derivatives at interior points](../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): use finite mode sums. By the finite oscillator equation $x_N''=F_N-2x_N$, their second derivatives converge uniformly on each such interval, since the force sums converge uniformly there and the displacements converge uniformly. Passing to derivatives twice gives the stated ODE off the switches.
 
 ## Sources

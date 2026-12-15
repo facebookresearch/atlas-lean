@@ -31,6 +31,6 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 09HD](https://stacks.math.columbia.edu/tag/09HD), Fields §9.14, including the example following Definition 9.14.1.
+- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1572-L1614), [Tag 09HD](https://stacks.math.columbia.edu/tag/09HD), Fields §9.14, including the example following Definition 9.14.1.
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Remark 3.15, p. 39.
-- Keith Conrad, [*Separability*](https://kconrad.math.uconn.edu/blurbs/galoistheory/separable1.pdf), PDF of 21 March 2025, Appendix B, pp. 13–15.
+- Keith Conrad, [*Separability*](https://kconrad.math.uconn.edu/blurbs/galoistheory/separable1.pdf), Appendix B, pp. 13–15.
