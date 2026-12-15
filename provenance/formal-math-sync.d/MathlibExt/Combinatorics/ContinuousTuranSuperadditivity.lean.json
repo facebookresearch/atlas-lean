@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ContinuousTuranSuperadditivity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "625969bcfd72926d67220166ac2475a92fffb6cd95bc77ebbad5efefa90498b0", "rationale": "Move and prove opx_superadditive from WantedExt/Combinatorics/ContinuousTuranWanted.lean, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
+import MathlibExt.Combinatorics.Enumerative.StirlingLuckySetComputation
 
 /-!
 # Two-element lucky sets of Stirling permutations
@@ -420,5 +421,166 @@ public theorem ncard_admissibleLuckySet_card_two (n : ℕ) (hn : 1 ≤ n) :
   change ((Finset.range (n - 1)).image low).card + ((Finset.range (n / 2)).image high).card = _
   rw [Finset.card_image_of_injective _ hlo, Finset.card_image_of_injective _ hhi]
   simp only [Finset.card_range, ceil_half_pred n hn]
+
+-- Each bulk block contains adjacent pairs. The two 1s enclose the second bulk block and both 2s.
+private def threeLuckyWord (k : ℕ) (i : Fin (2 * (2 * k))) : ℕ :=
+  if i.val < 2 * k - 2 then i.val / 2 + 3
+  else if i.val = 2 * k - 2 ∨ i.val = 4 * k - 1 then 1
+  else if i.val < 4 * k - 3 then (i.val + 1) / 2 + 2
+  else 2
+
+private theorem threeLucky_stirling (k : ℕ) (hk : 2 ≤ k) :
+    IsStirlingPermutation (2 * k) (threeLuckyWord k) := by
+  apply stirling_of_positions
+  · intro i
+    have h := i.isLt
+    unfold threeLuckyWord
+    split_ifs <;> exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  · intro v hv
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hv
+    have fibers (a b : Fin (2 * (2 * k))) :
+        (∀ i, threeLuckyWord k i = v ↔ i = a ∨ i = b) ↔
+        (∀ i : Fin (2 * (2 * k)), threeLuckyWord k i = v ↔ i.val = a.val ∨ i.val = b.val) := by
+      simp only [Fin.ext_iff]
+    by_cases h₁ : v = 1
+    · subst v
+      refine ⟨⟨2 * k - 2, by omega⟩, ⟨4 * k - 1, by omega⟩, by simp [Fin.lt_def]; omega, ?_, ?_⟩
+      · apply (fibers _ _).mpr
+        intro i; have := i.isLt; dsimp only; unfold threeLuckyWord; split_ifs <;> omega
+      · intro i ha hb; change 2 * k - 2 < i.val at ha; change i.val < 4 * k - 1 at hb
+        unfold threeLuckyWord; split_ifs <;> omega
+    by_cases h₂ : v = 2
+    · subst v
+      refine ⟨⟨4 * k - 3, by omega⟩, ⟨4 * k - 2, by omega⟩, by simp [Fin.lt_def]; omega, ?_, ?_⟩
+      · apply (fibers _ _).mpr
+        intro i; have := i.isLt; dsimp only; unfold threeLuckyWord; split_ifs <;> omega
+      · intro i ha hb; change 4 * k - 3 < i.val at ha; change i.val < 4 * k - 2 at hb; omega
+    by_cases hvk : v ≤ k + 1
+    · refine ⟨⟨2 * v - 6, by omega⟩, ⟨2 * v - 5, by omega⟩, by simp [Fin.lt_def]; omega, ?_, ?_⟩
+      · apply (fibers _ _).mpr
+        intro i; have := i.isLt; dsimp only; unfold threeLuckyWord; split_ifs <;> omega
+      · intro i ha hb; change 2 * v - 6 < i.val at ha; change i.val < 2 * v - 5 at hb; omega
+    · refine ⟨⟨2 * v - 5, by omega⟩, ⟨2 * v - 4, by omega⟩, by simp [Fin.lt_def]; omega, ?_, ?_⟩
+      · apply (fibers _ _).mpr
+        intro i; have := i.isLt; dsimp only; unfold threeLuckyWord; split_ifs <;> omega
+      · intro i ha hb; change 2 * v - 5 < i.val at ha; change i.val < 2 * v - 4 at hb; omega
+
+-- Zero-based parking spots: the first block starts at 2, then the first 1 fills spot 0;
+-- the first 2 fills spot 1, and the last two cars finish the row.
+private def threeLuckySpot (k : ℕ) (hk : 2 ≤ k) (i : Fin (2 * (2 * k))) : Fin (2 * (2 * k)) :=
+  ⟨if i.val < 2 * k - 2 then i.val + 2 else if i.val = 2 * k - 2 then 0
+   else if i.val < 4 * k - 3 then i.val + 1 else if i.val = 4 * k - 3 then 1 else i.val,
+   by have := i.isLt; split_ifs <;> omega⟩
+
+private theorem threeLucky_exists (k : ℕ) (hk : 2 ≤ k) :
+    IsAdmissibleLuckySet (2 * k) {1, 2 * k - 1, 4 * k - 2} := by
+  let w := threeLuckyWord k
+  let p := threeLuckySpot k hk
+  have hgreedy (i : Fin (2 * (2 * k))) :
+      (w i - 1) % (2 * (2 * k)) ≤ (p i).val ∧ (∀ j < i, p j ≠ p i) ∧
+      ∀ q : Fin (2 * (2 * k)), (w i - 1) % (2 * (2 * k)) ≤ q.val → q < p i → ∃ j < i, p j = q := by
+    have hi := i.isLt
+    have hbounds := Finset.mem_Icc.mp ((threeLucky_stirling k hk).1 i)
+    change 1 ≤ w i ∧ w i ≤ 2 * k at hbounds
+    rw [Nat.mod_eq_of_lt (by omega)]
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [w, p, threeLuckyWord, threeLuckySpot]; split_ifs <;> omega
+    · intro j hj he
+      have hj' := Fin.lt_def.mp hj
+      have hh := congrArg Fin.val he
+      dsimp only [p, threeLuckySpot] at hh; split_ifs at hh <;> omega
+    · intro q hpq hqi
+      have hq := q.isLt
+      have hqi' := Fin.lt_def.mp hqi
+      -- The inverse assignment is piecewise affine on the five ranges of spots.
+      let b : ℕ := if q.val = 0 then 2 * k - 2 else if q.val = 1 then 4 * k - 3
+        else if q.val < 2 * k then q.val - 2 else if q.val < 4 * k - 2 then q.val - 1 else q.val
+      have hb : b < 2 * (2 * k) := by dsimp only [b]; split_ifs <;> omega
+      let j : Fin (2 * (2 * k)) := ⟨b, hb⟩
+      have hval : (p j).val = q.val := by
+        dsimp only [p, j, threeLuckySpot, b]; split_ifs <;> omega
+      refine ⟨j, ?_, Fin.ext hval⟩
+      change b < i.val
+      dsimp only [p, threeLuckySpot] at hqi'
+      dsimp only [w, threeLuckyWord] at hpq
+      dsimp only [b]
+      split_ifs at * <;> omega
+  apply (stirlingLuckySet_of_greedy_assignment (threeLucky_stirling k hk) p _ hgreedy ?_).2
+  ext z
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+    Finset.mem_singleton]
+  constructor
+  · rintro ⟨i, he, rfl⟩; have := i.isLt
+    dsimp only [p, threeLuckySpot, threeLuckyWord] at he
+    split_ifs at he <;> omega
+  · rintro (rfl | rfl | rfl)
+    · refine ⟨⟨0, by omega⟩, ?_, rfl⟩
+      simp [p, threeLuckySpot, threeLuckyWord, show 1 < k by omega]
+    · refine ⟨⟨2*k-2, by omega⟩, ?_, by dsimp; omega⟩
+      dsimp [p, threeLuckySpot, threeLuckyWord]; split_ifs <;> omega
+    · refine ⟨⟨4*k-3, by omega⟩, ?_, by dsimp; omega⟩
+      dsimp [p, threeLuckySpot, threeLuckyWord]; split_ifs <;> omega
+
+/-- **When $\{1, n - 1, 2n - 2\}$ is an admissible lucky set.** For every integer $n \ge 4$, the
+set $\{1, n - 1, 2n - 2\}$ is an $n$-admissible lucky set if and only if $n$ is even.
+
+As printed the claim covers all $n$, but it fails at $n = 3$: $w = 133221$ is a Stirling
+permutation of order $3$ with $\mathrm{Lucky}(w) = \{1, 2, 4\} = \{1, n - 1, 2n - 2\}$ (its cars
+park in spots $1, 3, 4, 2, 5, 6$). The paper's proof assumes $n > 3$.
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Proposition 35 (`jis-2024-24.6.7-prop-35`). -/
+public theorem isAdmissibleLuckySet_one_pred_two_mul_sub_two_iff (n : ℕ) (hn : 4 ≤ n) :
+    IsAdmissibleLuckySet n {1, n - 1, 2 * n - 2} ↔ Even n := by
+  constructor
+  · rintro ⟨w, hw, hset⟩
+    have hsecond : n - 1 ∈ stirlingLuckySet w := by simp [hset]
+    have hrank : ((stirlingLuckySet w).filter (· < n - 1)).card = 1 := by
+      simp [hset, Finset.filter_insert, Finset.filter_singleton, show 1 < n - 1 by omega,
+        show ¬ 2 * n - 2 < n - 1 by omega]
+    let lastLucky : Fin (2 * n) := ⟨2 * n - 3, by omega⟩
+    have hlval : lastLucky.val + 1 = 2 * n - 2 := by dsimp [lastLucky]; omega
+    have hlucky : lastLucky.val + 1 ∈ stirlingLuckySet w := by rw [hlval, hset]; simp
+    have hsmall := stirling_lucky_position_add_pref_le hw lastLucky hlucky
+    rw [hlval] at hsmall
+    have hlast := mem_stirlingLuckySet_iff.mp hlucky
+    let zero : Fin (2 * n) := ⟨0, by omega⟩
+    have hfirst : w zero ≠ 1 := by
+      intro hone
+      let j : Fin (2 * n) := ⟨w lastLucky - 1, by omega⟩
+      have hj : j.val = w lastLucky - 1 := rfl
+      have hpos := (Finset.mem_Icc.mp (hw.1 lastLucky)).1
+      have hblock : stirlingParkSpot w j = w lastLucky := by
+        by_cases hz : j.val = 0
+        · have hjz : j = zero := Fin.ext hz
+          have hl := (stirlingLuckySet_basic n (by omega) w hw).1
+          have h₁ : stirlingParkSpot w zero = w zero := mem_stirlingLuckySet_iff.mp (by exact hl)
+          rw [hjz, h₁, hone]; omega
+        · have h := stirlingParkSpot_before_second_lucky n w hw (n-1) hsecond hrank j
+            (by omega) (by omega)
+          have he : (⟨0, j.pos⟩ : Fin (2 * n)) = zero := rfl
+          rw [he, hone] at h; omega
+      have heq := ExtremelyLuckyDisplacement.spot_injective hw (hblock.trans hlast.symm)
+      have := congrArg Fin.val heq; omega
+    let ones := Finset.univ.filter fun j : Fin (2 * n) => w j = 1
+    have hne : ones.Nonempty := Finset.card_pos.mp (by
+      change 0 < (Finset.univ.filter fun i => w i = 1).card
+      rw [hw.2.1 1 (Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩)]; decide)
+    let i := ones.min' hne
+    have hi : w i = 1 := (Finset.mem_filter.mp (Finset.min'_mem ones hne)).2
+    have hbefore (j) (hj : j < i) : w j ≠ 1 := fun hjw =>
+      (not_lt_of_ge (Finset.min'_le ones j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hjw⟩))) hj
+    have hodd := stirling_odd_of_lt_all_before n w hw i (fun j hj => by
+      have := (Finset.mem_Icc.mp (hw.1 j)).1; have := hbefore j hj; omega)
+    have hcar := (stirlingLuckySet_basic n (by omega) w hw).2.1 i hi hbefore
+    rw [hset] at hcar
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hcar
+    rcases hcar with h | h | h
+    · exact (hfirst ((show i = zero from Fin.ext (by change i.val = 0; omega)) ▸ hi)).elim
+    · obtain ⟨m, hm⟩ := hodd; exact ⟨m+1, by omega⟩
+    · obtain ⟨m, hm⟩ := hodd; omega
+  · rintro ⟨k, rfl⟩
+    simpa only [← two_mul, show 2 * (2 * k) = 4 * k by omega] using threeLucky_exists k (by omega)
 
 end MetaMathlibExt

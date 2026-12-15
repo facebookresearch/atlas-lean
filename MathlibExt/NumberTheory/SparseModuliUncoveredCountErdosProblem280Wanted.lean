@@ -31,7 +31,8 @@ namespace MathlibExt.NumberTheory.SparseModuliUncoveredCountErdosProblem280Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #280, https://www.erdosproblems.com/280 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006803 (`EP-280`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006803 (`EP-280`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The moduli are `n k`, `k ≥ 1` (`n 0` only enters strict monotonicity); `m` ranges over `0 ≤ m <
 n_k`, which changes the count by at most one. Compared with the formal-conjectures statement

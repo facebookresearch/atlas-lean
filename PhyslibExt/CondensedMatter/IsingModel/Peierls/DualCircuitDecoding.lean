@@ -87,22 +87,22 @@ lemma symPrimal_comm (f g : Site 2) : symPrimal f g = symPrimal g f := by
   · rw [ite_eq_left h0, ite_eq_left h0.symm, h0, max_comm]
   · rw [ite_eq_right h0, ite_eq_right (fun hc => h0 hc.symm), max_comm (f 0), min_comm (f 1)]
 
+/-- Two adjacent sites of `ℤ²` whose first coordinates differ have equal second coordinates. -/
+private lemma adj_snd_eq_of_fst_ne {f g : Site 2} (h : (hypercubicLattice 2).Adj f g)
+    (h0 : f 0 ≠ g 0) : f 1 = g 1 := by
+  rw [hypercubicLattice_adj] at h
+  by_contra hne
+  have h01 := (Finset.sum_le_one_iff.mp h.le) 0 1 (Finset.mem_univ _) (Finset.mem_univ _)
+    (by rwa [Ne, Int.natAbs_eq_zero, sub_eq_zero]) (by rwa [Ne, Int.natAbs_eq_zero, sub_eq_zero])
+  exact absurd h01.1 (by decide : (0 : Fin 2) ≠ 1)
+
 lemma symPrimal_eq_shared {f g : Site 2} (h : (hypercubicLattice 2).Adj f g) :
     symPrimal f g = sharedPrimalEdge f g := by
   classical
   unfold symPrimal sharedPrimalEdge
   by_cases h0 : f 0 = g 0
   · rw [ite_eq_left h0, ite_eq_left h0]
-  · rw [ite_eq_right h0, ite_eq_right h0]
-    have hadj := h
-    rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
-    have h1 : f 1 = g 1 := by
-      by_contra hne
-      have hb1 : (f 1 - g 1).natAbs ≥ 1 := by omega
-      have hb0 : (f 0 - g 0).natAbs ≥ 1 := by
-        rcases Int.natAbs_eq (f 0 - g 0) with he | he <;> omega
-      omega
-    rw [h1, min_self]
+  · rw [ite_eq_right h0, ite_eq_right h0, adj_snd_eq_of_fst_ne h h0, min_self]
 
 /-- `symPrimal` on unordered pairs of faces. -/
 noncomputable def symPrimalSym : Sym2 (Site 2) → Sym2 (Site 2) :=
@@ -141,12 +141,7 @@ lemma adj_cases {f g : Site 2} (h : (hypercubicLattice 2).Adj f g) :
     have : (f 1 - g 1).natAbs = 1 := by omega
     rcases Int.natAbs_eq_iff.mp this with he | he <;> omega
   · right
-    have h1 : f 1 = g 1 := by
-      by_contra hne
-      have hb1 : (f 1 - g 1).natAbs ≥ 1 := by omega
-      have hb0 : (f 0 - g 0).natAbs ≥ 1 := by
-        rcases Int.natAbs_eq (f 0 - g 0) with he | he <;> omega
-      omega
+    have h1 := adj_snd_eq_of_fst_ne h h0
     refine ⟨h1, ?_⟩
     have : (f 0 - g 0).natAbs = 1 := by omega
     rcases Int.natAbs_eq_iff.mp this with he | he <;> omega

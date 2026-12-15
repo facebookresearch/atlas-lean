@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RepresentationTheory/Rep/CyclicPermutation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7bad5f45253c310cf49f80211e3bc0412aac85a6e6da366d6d8e6475da8b952", "rationale": "Atlas documents the original cyclic permutation representation, diagonal, coordinate-sum augmentation and modulus-two short exact sequence. The exactness proofs use Fin.eq_one_of_ne_zero and Fin.sum_univ_two directly on ZMod 2 = Fin 2, with the native summation index explicit. Duplicate private two-element case splits and sum lemmas are omitted. All original public statements, coefficient actions, maps, hypotheses, proofs of the same mathematical contracts and legal credits remain; importing clients evaluate both arrows of the short complex.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1e9912f885e44d1f149589f5890e234a347cf61a70d6091a5580d819f640f6e9"}
-  ]
-}

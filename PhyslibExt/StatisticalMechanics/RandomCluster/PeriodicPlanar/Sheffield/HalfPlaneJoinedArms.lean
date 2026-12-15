@@ -505,6 +505,50 @@ lemma PeriodicPlaneEmbedding.finiteJoinedBoundaryArmEvent_measureReal_gt
     mu r c d n L R
   linarith
 
+/-- Joined arms from vertical translates, for a translation-invariant probability measure `mu`:
+if the merge error between `S` and `S + k` in the strip `{r ≤ x ≤ r + n}` is below `ε`, and the
+arms within `H_r` from `S + z` to the lower ray `{y ≤ c}` and from `S + (z + k)` to the upper ray
+`{y ≥ d}` each have probability at least `1 - √(1 - P(arm of S to ∂H_r within H_r)) - ε`, then the
+joined arm event for `S + z` and `(S + k) + z` has probability above
+`1 - 2√(1 - P(arm of S to ∂H_r within H_r)) - 3ε`. -/
+private lemma PeriodicPlaneEmbedding.finiteJoinedBoundaryArmEvent_vertical_measureReal_gt
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu) (r c d : Real) (n : Nat) (S : Finset V) (k z : Int)
+    {epsilon : Real}
+    (hmerge : mu.real (E.halfPlaneStripPairMergeErrorUnion r n S
+      (S.image (P.shift (verticalShift k)))) < epsilon)
+    (hlower : 1 - Real.sqrt (1 - mu.real
+        (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
+          (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
+      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
+        (P.shift (verticalShift z) '' S) (E.lowerBoundaryRayVertices r c)))
+    (hupper : 1 - Real.sqrt (1 - mu.real
+        (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
+          (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
+      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
+        (P.shift (verticalShift (z + k)) '' S) (E.upperBoundaryRayVertices r d))) :
+    1 - 2 * Real.sqrt (1 - mu.real
+        (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
+          (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - 3 * epsilon <
+      mu.real (E.finiteJoinedBoundaryArmEvent r c d n
+        (S.image (P.shift (verticalShift z)))
+        ((S.image (P.shift (verticalShift k))).image (P.shift (verticalShift z)))) := by
+  have hShi : (S.image (P.shift (verticalShift k))).image (P.shift (verticalShift z)) =
+      S.image (P.shift (verticalShift (z + k))) := by
+    rw [Finset.image_image]
+    congr 1
+    funext u
+    rw [Function.comp_apply, ← P.shift_add, ← verticalShift_add, add_comm k z]
+  have hmerge' := (E.halfPlaneStripPairMergeErrorUnion_measureReal_vertical mu hTI z r n S
+    (S.image (P.shift (verticalShift k)))).trans_lt hmerge
+  rw [← Finset.coe_image] at hlower
+  rw [← Finset.coe_image, ← hShi] at hupper
+  have hbound := E.finiteJoinedBoundaryArmEvent_measureReal_ge mu r c d n
+    (S.image (P.shift (verticalShift z)))
+    ((S.image (P.shift (verticalShift k))).image (P.shift (verticalShift z)))
+  linarith
+
 /-- Joined arms from a vertical translate of `S = L + z₀` to the lower ray `{y ≤ 0}` and from its
 vertical neighbour to the upper ray `{y ≥ 0}`, with probability above
 `1 - 2√(1 - P(arm of S to ∂H_r)) - 3ε` (FKG, translation invariance, almost sure existence and
@@ -534,53 +578,18 @@ lemma PeriodicPlaneEmbedding.exists_inward_finiteJoinedBoundaryArmEvent_measureR
   obtain ⟨z, hlower, hupper⟩ :=
     E.exists_adjacent_infiniteBoundaryRays_measureReal_ge
       mu hFKG hTI r 0 (S : Set V) hepsilon
-  let Slo := S.image (P.shift (verticalShift z))
-  let Sone := S.image (P.shift (verticalShift 1))
-  let Shi := Sone.image (P.shift (verticalShift z))
-  have hShi : Shi = S.image (P.shift (verticalShift (z + 1))) := by
-    ext y
-    simp only [Shi, Sone, Finset.mem_image]
-    constructor
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨u, hu, ?_⟩
-      rw [← P.shift_add]
-      congr 2
-      ext i
-      fin_cases i <;> simp [verticalShift, add_comm]
-    · rintro ⟨u, hu, rfl⟩
-      refine ⟨P.shift (verticalShift 1) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add]
-      congr 2
-      ext i
-      fin_cases i <;> simp [verticalShift, add_comm]
-  have hmerge' : mu.real (E.halfPlaneStripPairMergeErrorUnion r n Slo Shi) <
-      epsilon := by
-    have hv := E.halfPlaneStripPairMergeErrorUnion_measureReal_vertical
-      mu hTI z r n S Sone
-    change mu.real (E.halfPlaneStripPairMergeErrorUnion r n Slo Shi) < epsilon
-    change mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-      (S.image (P.shift (verticalShift z)))
-      (Sone.image (P.shift (verticalShift z)))) < epsilon
-    rw [hv]
-    exact hmerge
-  have hlower' : 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (Slo : Set V) (E.lowerBoundaryRayVertices r 0)) := by
-    simpa only [Slo, Finset.coe_image] using hlower
-  have hupper' : 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (Shi : Set V) (E.upperBoundaryRayVertices r 0)) := by
-    rw [hShi]
-    simpa only [Finset.coe_image] using hupper
-  refine ⟨z₀, z, n, ?_⟩
-  dsimp only
-  have hbound := E.finiteJoinedBoundaryArmEvent_measureReal_ge
-    mu r 0 0 n Slo Shi
-  linarith
+  exact ⟨z₀, z, n, E.finiteJoinedBoundaryArmEvent_vertical_measureReal_gt
+    mu hTI r 0 0 n S 1 z hmerge hlower hupper⟩
+
+omit [Countable V] in
+/-- Vertical translates of a set of vertices in the right half-plane `H_R` stay in `H_R`. -/
+private lemma PeriodicPlaneEmbedding.image_verticalShift_subset_rightHalfPlaneVertices
+    (E : PeriodicPlaneEmbedding P) (z : Int) (R : Real) {S : Finset V}
+    (hS : (S : Set V) ⊆ E.rightHalfPlaneVertices R) :
+    ((S.image (P.shift (verticalShift z)) : Finset V) : Set V) ⊆
+      E.rightHalfPlaneVertices R := by
+  simpa only [Finset.coe_image, E.shift_image_rightHalfPlaneVertices_vertical z R] using
+    (Set.image_mono (f := P.shift (verticalShift z)) hS)
 
 /-- Two-step margin version: translated sources in `H_R` (`R ≥ r`), joined arms to the rays
 `{y ≤ 0}` and `{y ≥ 1}` from a translate and its vertical translate by two steps. The case `s = 0`,
@@ -613,58 +622,9 @@ lemma PeriodicPlaneEmbedding.exists_inward_finiteJoinedBoundaryArmEvent_with_mar
   obtain ⟨z, hlower, hupper⟩ :=
     E.exists_twoStep_infiniteBoundaryRays_measureReal_ge
       mu hFKG hTI r (S : Set V) hepsilon
-  let Slo := S.image (P.shift (verticalShift z))
-  let Stwo := S.image (P.shift (verticalShift 2))
-  let Shi := Stwo.image (P.shift (verticalShift z))
-  have hShi : Shi = S.image (P.shift (verticalShift (z + 2))) := by
-    ext y
-    simp only [Shi, Stwo, Finset.mem_image]
-    constructor
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨u, hu, ?_⟩
-      rw [← P.shift_add]
-      congr 2
-      ext i
-      fin_cases i <;> simp [verticalShift, add_comm]
-    · rintro ⟨u, hu, rfl⟩
-      refine ⟨P.shift (verticalShift 2) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add]
-      congr 2
-      ext i
-      fin_cases i <;> simp [verticalShift, add_comm]
-  have hSloR : (Slo : Set V) ⊆ E.rightHalfPlaneVertices R := by
-    intro x hx
-    change x ∈ S.image (P.shift (verticalShift z)) at hx
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-    exact (E.shift_mem_rightHalfPlaneVertices_vertical z R u).mpr (hSH hu)
-  have hmerge' : mu.real (E.halfPlaneStripPairMergeErrorUnion r n Slo Shi) <
-      epsilon := by
-    have hv := E.halfPlaneStripPairMergeErrorUnion_measureReal_vertical
-      mu hTI z r n S Stwo
-    change mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-      (S.image (P.shift (verticalShift z)))
-      (Stwo.image (P.shift (verticalShift z)))) < epsilon
-    rw [hv]
-    exact hmerge
-  have hlower' : 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (Slo : Set V) (E.lowerBoundaryRayVertices r 0)) := by
-    simpa only [Slo, Finset.coe_image] using hlower
-  have hupper' : 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (Shi : Set V) (E.upperBoundaryRayVertices r 1)) := by
-    rw [hShi]
-    simpa only [Finset.coe_image] using hupper
-  refine ⟨z₀, z, n, ?_⟩
-  dsimp only
-  refine ⟨hSH, hSloR, ?_⟩
-  have hbound := E.finiteJoinedBoundaryArmEvent_measureReal_ge
-    mu r 0 1 n Slo Shi
-  linarith
+  exact ⟨z₀, z, n, hSH, E.image_verticalShift_subset_rightHalfPlaneVertices z R hSH,
+    E.finiteJoinedBoundaryArmEvent_vertical_measureReal_gt
+      mu hTI r 0 1 n S 2 z hmerge hlower hupper⟩
 
 namespace PeriodicPlaneEmbedding
 
@@ -698,75 +658,10 @@ lemma exists_inward_separated_finiteJoinedBoundaryArmEvent_with_margin_measureRe
   obtain ⟨z, hlower, hupper⟩ :=
     E.exists_separated_infiniteBoundaryRays_measureReal_ge
       mu hFKG hTI r s t (S : Set V) hepsilon
-  let Slo := S.image (P.shift (verticalShift z))
-  let Ssep := S.image (P.shift (verticalShift (1 + t)))
-  let Shi := Ssep.image (P.shift (verticalShift z))
-  have hShi : Shi =
-      S.image (P.shift (verticalShift (z + 1 + t))) := by
-    ext y
-    simp only [Shi, Ssep, Finset.mem_image]
-    constructor
-    · rintro ⟨x, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨u, hu, ?_⟩
-      have hvec : verticalShift (1 + t) + verticalShift z =
-          verticalShift (z + 1 + t) := by
-        rw [← verticalShift_add]
-        congr 1
-        ring
-      have hcomp :
-        P.shift (verticalShift z)
-            (P.shift (verticalShift (1 + t)) u) =
-            P.shift (verticalShift (1 + t) + verticalShift z) u :=
-          (P.shift_add _ _ _).symm
-      rw [hvec] at hcomp
-      exact hcomp.symm
-    · rintro ⟨u, hu, rfl⟩
-      refine ⟨P.shift (verticalShift (1 + t)) u, ⟨u, hu, rfl⟩, ?_⟩
-      have hvec : verticalShift (1 + t) + verticalShift z =
-          verticalShift (z + 1 + t) := by
-        rw [← verticalShift_add]
-        congr 1
-        ring
-      have hcomp :
-        P.shift (verticalShift z)
-            (P.shift (verticalShift (1 + t)) u) =
-            P.shift (verticalShift (1 + t) + verticalShift z) u :=
-          (P.shift_add _ _ _).symm
-      rw [hvec] at hcomp
-      exact hcomp
-  have hSloR : (Slo : Set V) ⊆ E.rightHalfPlaneVertices R := by
-    intro x hx
-    change x ∈ S.image (P.shift (verticalShift z)) at hx
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-    exact (E.shift_mem_rightHalfPlaneVertices_vertical z R u).mpr (hSH hu)
-  have hmerge' : mu.real (E.halfPlaneStripPairMergeErrorUnion r n Slo Shi) <
-      epsilon := by
-    have hv := E.halfPlaneStripPairMergeErrorUnion_measureReal_vertical
-      mu hTI z r n S Ssep
-    change mu.real (E.halfPlaneStripPairMergeErrorUnion r n
-      (S.image (P.shift (verticalShift z)))
-      (Ssep.image (P.shift (verticalShift z)))) < epsilon
-    rw [hv]
-    exact hmerge
-  have hlower' : 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (Slo : Set V) (E.lowerBoundaryRayVertices r s)) := by
-    simpa only [Slo, Finset.coe_image] using hlower
-  have hupper' : 1 - Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) - epsilon ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (Shi : Set V) (E.upperBoundaryRayVertices r (s + t))) := by
-    rw [hShi]
-    simpa only [Finset.coe_image] using hupper
-  refine ⟨z₀, z, n, ?_⟩
-  dsimp only
-  refine ⟨hSH, hSloR, ?_⟩
-  have hbound := E.finiteJoinedBoundaryArmEvent_measureReal_ge
-    mu r s (s + t) n Slo Shi
-  linarith
+  rw [add_assoc z 1 t] at hupper
+  exact ⟨z₀, z, n, hSH, E.image_verticalShift_subset_rightHalfPlaneVertices z R hSH,
+    E.finiteJoinedBoundaryArmEvent_vertical_measureReal_gt
+      mu hTI r s (s + t) n S (1 + t) z hmerge hlower hupper⟩
 
 end PeriodicPlaneEmbedding
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/GeneralizedMotzkinDigitPrimeMinusTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ee1397079ec98539b5db32439eea1045261efdd2f3be9b4199bb8358f7fd45a", "rationale": "Move and prove generalizedMotzkin_digit_prime_minus_two in MathlibExt, preserving the Proposition 5(ii) statement and docstring and re-exporting it through the existing Wanted module."}
-  ]
-}

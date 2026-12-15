@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/SquaresModTwoPow.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad0bda2cde73e9e07a96dfc95bc9f6ce240394992d0f5e9136cda7a54ece6727", "rationale": "Move the characterization of square residues at consecutive even and odd exponents from GreeneSellersInitialRepetitionsWanted to SquaresModTwoPow with the same name and statement, now proved. Also: Moved `isSquare_mod_two_pow_odd_not_even_iff` from WantedExt/NumberTheory/GreeneSellersInitialRepetitionsWanted.lean when proved, with the same names and statements. Prove the characterization of squares lost at even exponents from GreeneSellersInitialRepetitionsWanted, retaining its original name, statement, and revised docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/GreeneSellersInitialRepetitionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
