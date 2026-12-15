@@ -17,7 +17,7 @@ Here $\delta$ denotes the connecting homomorphisms of the cohomology sequences.
 
 ## Expansion
 
-For the pairing given by the cochain formula, conditions 1, 3 and 4 are proved in Lean on main (the last three
+For the pairing given by the cochain formula, conditions 1, 3 and 4 are proved in Lean (the last three
 pages under Proof depends on); those results are stated over a commutative ring $k$ and are used here at
 $k = \mathbb{Z}$. Milne omits the remaining verification and the details of the dimension-shifting argument for
 uniqueness; he says that writing them out takes several pages but is not difficult. A good expansion supplies
