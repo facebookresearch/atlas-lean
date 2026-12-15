@@ -524,7 +524,14 @@ private lemma parity_boundary_product (n : ℕ) :
   rw [Matrix.mul_assoc, boundary_product, Matrix.mul_smul]
   simp only [← Matrix.mul_assoc, parity_square, Matrix.one_mul]
 
-/-- The open spin Hamiltonian equals its quadratic Majorana form, as a matrix. -/
+/-- For every natural `n` and real `J`, `h`, the open-chain operator on `n + 1` qubits
+`-J ∑_{j=0}^{n-1} X_j X_(j+1) - h ∑_{j=0}^n Z_j` equals
+`i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1))`, where
+`a_j = (∏_{k<j} Z_k) X_j` and `b_j = (∏_{k<j} Z_k) Y_j`.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§1, (16)–(20), pp. 8–9;
+§2, (24)–(25), p. 9)][mbeng2024quantumIsing]. -/
 theorem bulk_eq_open (n : ℕ) (J h : ℝ) :
     bulkHamiltonian n J h = openSpinHamiltonian n J h := by
   unfold bulkHamiltonian openSpinHamiltonian
@@ -534,8 +541,11 @@ theorem bulk_eq_open (n : ℕ) (J h : ℝ) :
     ← smul_add, smul_smul, Complex.I_mul_I]
   module
 
-/-- The periodic Ising spin Hamiltonian equals its Jordan–Wigner Majorana form,
-including the parity-dependent boundary term.
+/-- For every natural `n` and real `J`, `h`, the periodic operator on `n + 1` qubits
+`-J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j` equals
+`i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1)) - i J P b_n a₀`.
+Here `a_j = (∏_{k<j} Z_k) X_j`, `b_j = (∏_{k<j} Z_k) Y_j` and `P = ∏_{j=0}^n Z_j`.
+The closing bond includes the one-site self-bond and both directed bonds of the two-site ring.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§2, (23)–(27), pp. 9–10)][mbeng2024quantumIsing]. -/
@@ -567,7 +577,12 @@ private lemma parity_spinXX {N : ℕ} (j k : Fin N) :
   rw [← Matrix.mul_assoc, parity_spinX, neg_mul, Matrix.mul_assoc,
     parity_spinX, mul_neg, neg_neg, Matrix.mul_assoc]
 
-/-- The periodic Ising Hamiltonian conserves total fermion parity. -/
+/-- For every natural `n` and real `J`, `h`, total parity `P = ∏_{j=0}^n Z_j` commutes with
+the periodic Ising operator on `n + 1` qubits:
+`P H = H P`, where `H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§2, pp. 9–11)][mbeng2024quantumIsing]. -/
 theorem parity_hamiltonian (n : ℕ) (J h : ℝ) :
     parity (n + 1) * spinHamiltonian n J h = spinHamiltonian n J h * parity (n + 1) := by
   unfold spinHamiltonian openSpinHamiltonian
@@ -575,7 +590,12 @@ theorem parity_hamiltonian (n : ℕ) (J h : ℝ) :
     Finset.mul_sum, Finset.sum_mul]
   simp_rw [parity_spinXX, parity_spinZ]
 
-/-- The periodic spin Hamiltonian is self-adjoint for real `J` and `h`. -/
+/-- For every natural `n` and real `J`, `h`, the periodic Ising operator on `n + 1` qubits
+`H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j` satisfies `H* = H`.
+The closing bond includes the one-site self-bond and both directed bonds of the two-site ring.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]. -/
 theorem spin_hamiltonian_adjoint (n : ℕ) (J h : ℝ) :
     (spinHamiltonian n J h).conjTranspose = spinHamiltonian n J h := by
   unfold spinHamiltonian openSpinHamiltonian
@@ -635,8 +655,12 @@ private lemma parity_boundary_comm (n : ℕ) :
   rw [boundary_product, Matrix.mul_smul, Matrix.smul_mul]
   simpa only [Matrix.mul_assoc] using congrArg (fun M => (-Complex.I) • M) he
 
-/-- Restricting the spin Hamiltonian to a parity projector gives the quadratic
-Hamiltonian with the antiperiodic (even) or periodic (odd) fermion boundary sign.
+/-- For every natural `n`, real `J`, `h` and parity `q`, `H P_q = ℍ_q P_q` on `n + 1` qubits.
+Here `H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
+`P₀ = (I + ∏ Z_j)/2` and `P₁ = (I - ∏ Z_j)/2` project onto even and odd fermion parity.
+The quadratic Majorana operators `ℍ₀` and `ℍ₁` have antiperiodic and periodic boundary
+signs, respectively. The closing bond includes the one-site self-bond and both directed
+bonds of the two-site ring.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§2, (28)–(33), pp. 10–11)][mbeng2024quantumIsing]. -/
