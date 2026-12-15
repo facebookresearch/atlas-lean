@@ -15,10 +15,8 @@ By contrast, module checking finite-state and pushdown systems against the hybri
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-
-## Expansion
-
-The proof reduces the tiling problem for the quadrant. Bonatti and Peron gave, for a tile set $T = \{t_1, \ldots, t_m\}$ with horizontal and vertical constraints, a fully enriched μ-calculus formula $\varphi$ satisfiable only on grid models (with programs $l^-$ and $v$ for the horizontal and vertical successor) that encode a legal tiling; this showed satisfiability undecidable. Here one takes the module with only environment states $x_1, \ldots, x_m, y_1, \ldots, y_m$, initial states $x_1, \ldots, x_m$, $t_i$ true at $x_i$ and $y_i$, nominal $o_i$ at $x_i$, $v$-edges among the $x_j$ and among the $y_j$, and $l^-$-edges between the two groups. Every tiled grid arises as one of the pruned structures of this module, so $\mathcal M \models_r \neg\varphi$ iff no legal tiling exists.
+- [Tiling reduces to memoryless module checking for the fully enriched μ-calculus](tiling-reduces-to-memoryless-module-checking-for-the-fully-enriched-mu-calculus.md)
+- [Quadrant tiling is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
 
 ## Sources
 
