@@ -3,6 +3,7 @@
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)
+- [Identifiability](identifiability/README.md)
 - [Introgression Block](introgression-block/README.md)
 - [Canonical Arc Diagram Returns](canonical-arc-diagram-returns/README.md)
 - [Colon Cancer Fokker Planck Variation](colon-cancer-fokker-planck-variation/README.md)
@@ -17,6 +18,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Kinetic Proofreading](kinetic-proofreading/README.md)
 - [KStep Rescue](kstep-rescue/README.md)
 - [Logistic Piecewise Constant](logistic-piecewise-constant/README.md)
+- [Model](model/README.md)
 - [Multinomial Fine Mapping](multinomial-fine-mapping/README.md)
 - [Multiple Consensus Trees](multiple-consensus-trees/README.md)
 - [Non Crossover Rate](non-crossover-rate/README.md)

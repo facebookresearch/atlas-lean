@@ -3,20 +3,22 @@
 
 The merge queue waits for every required check on each merge group it builds.
 A required workflow that loses its `merge_group` trigger, skips some PRs with a
-filter, skips its job with a job-level `if` (a skipped job counts as passing),
-renames the job, or lets one merge group's run cancel another's would leave the
-check missing or wrong, and the queue would drop the PR or hold it until its
-timeout. The one job-level `if` allowed lets only a pull request skip a job,
-and only when the `changes` job of its workflow succeeds and says that the pull
-request does not need it (scripts/ci_scope.py); `changes` itself may run on
-pull requests only. A required workflow also runs on `pull_request`, never
-`pull_request_target`: from 2 December 2026 GitHub blocks `pull_request_target`
-runs by default in public repositories, and a required check that never reports
-blocks every PR. Merge groups run ci.yml's three required jobs on the standard
-runner, as pull requests do (ci.yml's `build` says why), so a mistyped label
+filter, skips its job outside pull requests with a job-level `if` (a skipped job
+counts as passing), renames the job, or lets one merge group's run cancel
+another's would leave the check missing or wrong, and the queue would drop the
+PR or hold it until its timeout. Pull requests skip ci.yml's three required jobs
+and source-diagnostics with a job-level `if` that only a pull request makes
+false, so their checks report skipped and the merge group runs them; `guard`
+has no job-level `if` and runs on pull requests too. `build` keeps, after that
+clause, its condition on the `changes` job (scripts/ci_scope.py), which only a
+pull request would consult and so never runs. A required workflow also runs
+on `pull_request`, never `pull_request_target`: from 2 December 2026 GitHub
+blocks `pull_request_target` runs by default in public repositories, and a
+required check that never reports blocks every PR. Merge groups run ci.yml's three required jobs on the standard
+runner (ci.yml's `build` says why), so a mistyped label
 there would leave a merge group's check waiting for a runner that does not
 exist. The required checks are the ones listed under "Required checks" in
-docs/infra/checks.md.
+docs/infra/github-ci.md.
 
 Run with: python3 -m unittest discover -s scripts/landing -p test_merge_queue_checks.py
 """
@@ -41,20 +43,25 @@ REQUIRED = {
 }
 PR_EVENTS = ("pull_request",)
 FILTERS = {"branches", "branches-ignore", "paths", "paths-ignore", "tags", "tags-ignore"}
-# The only job-level `if` a required job may have. A merge group, a push or a
-# manual run never asks `changes`; on a pull request, a `changes` job that fails
-# or says anything but `false` runs the job too.
-SCOPED_IF = re.compile(r"\$\{\{ !cancelled\(\) && \(github\.event_name != 'pull_request' \|\| "
+# The job-level `if` of a required job that pull requests skip, and of one that
+# also needs `changes`: a merge group, a push or a manual run never asks `changes`,
+# and `!cancelled()` runs the job when `changes` is skipped.
+PR_SKIP = "github.event_name != 'pull_request'"
+PR_SKIPPED = ("repository integrity", "build", "check the graph", "source-diagnostics")
+SCOPED_IF = re.compile(r"\$\{\{ !cancelled\(\) && github\.event_name != 'pull_request' && "
+                       r"\(github\.event_name != 'pull_request' \|\| "
                        r"needs\.changes\.outputs\.([a-z][a-z0-9_-]*) != 'false'\) \}\}")
+# The `if` of `changes`: its pull-request clause, and the skip that pull requests now take.
+CHANGES_IF = "github.event_name == 'pull_request' && github.event_name != 'pull_request'"
 # Each merge group has its own ref and commit, so a concurrency group keyed by
 # one of these never lets one merge group's run cancel another's.
 PER_MERGE_GROUP = ("github.ref", "github.sha", "github.run_id",
                    "github.event.merge_group.head_ref", "github.event.merge_group.head_sha")
-# The runner of ci.yml's required jobs: the standard runner, for merge groups
-# as for pull requests, pushes and manual runs.
-MERGE_GROUP_RUNNER = "ubuntu-24.04"
-# main's push / dispatch builds use the 16-core runner since #52810; merge groups
-# and PRs stay on ubuntu-24.04. The build job's runs-on, exactly as ci.yml gives it.
+# The runner of ci.yml's required jobs: merge groups and pull requests use the
+# standard runner; main's push / dispatch runs use the 16-core runner (build
+# since #52810, repository integrity and the graph check since ci.yml v3.2, so
+# that main's required checks do not queue behind pull requests). One pin for
+# all three jobs, exactly as ci.yml gives it.
 BUILD_RUNNER = ("${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') "
                 "&& github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}")
 
@@ -105,7 +112,7 @@ def check_name(job: str, body: list[str]) -> str:
 
 
 def documented_checks() -> list[str]:
-    text = (ROOT / "docs" / "infra" / "checks.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "infra" / "github-ci.md").read_text(encoding="utf-8")
     listing = text.split("\n## Required checks\n", 1)[1].split("\n## ", 1)[0]
     return re.findall(r"^- `([^`]+)`", listing, re.M)
 
@@ -119,8 +126,7 @@ class MergeQueueChecks(unittest.TestCase):
         for job in ("preflight", "graph", "build"):
             with self.subTest(job=job):
                 self.assertIn(check_name(job, ci[job]), REQUIRED)
-                runner = BUILD_RUNNER if job == "build" else MERGE_GROUP_RUNNER
-                self.assertEqual(value(ci[job], "runs-on", 4), runner)
+                self.assertEqual(value(ci[job], "runs-on", 4), BUILD_RUNNER)
 
     def test_the_graph_job_runs_the_graph_check(self):
         # On the graph's folder of the commit checked out, graph/ or blueprint/ (scripts/graph/graph_folder.py).
@@ -176,8 +182,10 @@ class MergeQueueChecks(unittest.TestCase):
                 self.assertIsNone(block(body, "strategy", 4), f"job {job} has a job-level strategy")
                 prerequisites = re.findall(r"[A-Za-z0-9_-]+", value(body, "needs", 4))
                 condition = SCOPED_IF.fullmatch(value(body, "if", 4))
-                if block(body, "if", 4) is not None:
-                    self.assertIsNotNone(condition, f"job {job} has another job-level if")
+                if check not in PR_SKIPPED:
+                    self.assertIsNone(block(body, "if", 4), f"job {job} has a job-level if")
+                elif "changes" not in prerequisites:
+                    self.assertEqual(value(body, "if", 4), PR_SKIP, f"pull requests must skip job {job}, alone")
                 # A job whose prerequisite fails is skipped, which counts as
                 # passing, so every prerequisite must be required too, except
                 # `changes`, whose failure the condition above runs the job on.
@@ -193,10 +201,8 @@ class MergeQueueChecks(unittest.TestCase):
                 self.assertIsNotNone(changes, f"{name} has no changes job")
                 for key in ("strategy", "needs"):
                     self.assertIsNone(block(changes, key, 4), f"job changes has a job-level {key}")
-                # It may skip itself outside pull requests, which alone consult it, and nothing more.
-                if block(changes, "if", 4) is not None:
-                    self.assertIn(value(changes, "if", 4), ("github.event_name == 'pull_request'",
-                                                            "${{ github.event_name == 'pull_request' }}"))
+                # Only a pull request would consult it, and pull requests skip it too.
+                self.assertEqual(value(changes, "if", 4), CHANGES_IF)
                 self.assertNotIn(check_name("changes", changes), REQUIRED)
                 self.assertIn(condition.group(1), keys(block(changes, "outputs", 4) or [], 6),
                               f"job changes has no output {condition.group(1)}")

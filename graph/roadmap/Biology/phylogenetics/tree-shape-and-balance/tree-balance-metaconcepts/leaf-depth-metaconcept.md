@@ -12,51 +12,43 @@ the sum over all leaves of $T$, each depth, a natural number, taken as a nonnega
 
 **The source's claims beyond the statement above.**
 
-> If $n=1$, $T$ consists of only one vertex, which is at the same time the root and its only leaf.
+For $n=1$, $T$ is a single vertex, which serves both as its root and as its sole leaf.
 
 — M. Fischer, T. N. Hamann and K. Wicke, arXiv:2506.08614v3, Section 2.1, "Rooted trees".
 
-> the leaf depth sequence of a tree $T\in\mathcal{T}^{\ast}_{n}$ is the list of leaf depths of all its leaves, arranged in ascending order. We denote this sequence by $\Delta(T):=(\delta_{1},\ldots,\delta_{n})$, where $\Delta(T)_{i}$ represents the $i$-th entry of $\Delta(T)$. Unlike the clade size sequence, the leaf depth sequence has always length $n$, regardless of whether the tree is binary.
+The leaf depth sequence $\Delta(T):=(\delta_{1},\ldots,\delta_{n})$ of a tree $T\in\mathcal{T}^{\ast}_{n}$ lists the depths of all of its leaves in nondecreasing order, $\Delta(T)_{i}$ being its $i$-th entry; in contrast to the clade size sequence, it always has $n$ entries, whether or not the tree is binary.
 
 — ibid., Section 2.1, "Balance value sequence, clade size sequence, and leaf depth sequence".
 
-> the *leaf depth metaconcept* (LDM) *of order $\omega$* defined as
->
-> $$\Phi^{\Delta}_{f}(T):=\sum\limits_{\delta\in\Delta(T)}f(\delta,o_{1}(T),\ldots,o_{\omega-1}(T)).$$
->
-> Note that for $n\geq 2$ the minimal balance value is $0$, the minimal clade size is $2$, and the minimal leaf depth is $1$. Hence, the value $c$ in the definition of the metaconcept equals the respective value.
+The *leaf depth metaconcept* (LDM) *of order $\omega$* is
+
+$$\Phi^{\Delta}_{f}(T):=\sum\limits_{\delta\in\Delta(T)}f(\delta,o_{1}(T),\ldots,o_{\omega-1}(T)).$$
+
+For $n\geq 2$, the smallest balance value is $0$, the smallest clade size $2$ and the smallest leaf depth $1$, so that the value $c$ in the metaconcept's definition is the corresponding one of these.
 
 — ibid., Section 2.1, "Balance value metaconcept, clade size metaconcept, and leaf depth metaconcept".
 
-> Let $f$ be an arbitrary function, and let $f_{m}$ be an affine function with slope $m\in\mathbb{R}$ and intercept $a=0$. If $n=1$, we have $\Phi^{\mathcal{B}}_{f}\left(T^{b}\right)=0$, $\Phi^{\mathcal{N}}_{f}(T)=0$, $\Phi^{\Delta}_{f_{m}}(T)=f_{m}(0)=0$.
+For any function $f$ and an affine function $f_{m}$ of slope $m\in\mathbb{R}$ and intercept $a=0$, the case $n=1$ gives $\Phi^{\mathcal{B}}_{f}\left(T^{b}\right)=0$, $\Phi^{\mathcal{N}}_{f}(T)=0$, $\Phi^{\Delta}_{f_{m}}(T)=f_{m}(0)=0$.
 
 — ibid., Section 3.2.4, "Locality and recursiveness", the argument following Proposition 3.36.
 
-> Moreover, two leaves $x,y\in V_{L}(T)$ are said to form a *cherry*, if they have the same parent, which is then also called a *cherry parent*.
->
-> […]
->
-> Given a tree $T$ and a vertex $v\in V(T)$, we denote by $T_{v}$ the *pending subtree* of $T$ rooted in $v$ and use $n_{T}(v)$ (or $n_{v}$ for brevity) to denote the number of leaves in $T_{v}$, also called the *clade size* of $v$.
->
-> […]
->
-> Now let $T$ be a rooted binary tree and let $v\in\mathring{V}(T)$ be an inner vertex of $T$ with children $v_{1}$ and $v_{2}$. The *balance value* $b_{T}(v)$ (or $b_{v}$ for brevity) of $v$ is defined as $b_{T}(v):=|n_{v_{1}}-n_{v_{2}}|$. An inner vertex $v$ is called *balanced* if it fulfills $b_{T}(v)\leq 1$ and *perfectly balanced* if $b_{T}(v)=0$.
->
-> […]
->
-> First, the *maximally balanced tree* (or mb-tree for brevity), denoted by $T^{mb}_{n}$, is the rooted binary tree with $n$ leaves in which all inner vertices are balanced. Recursively, a rooted binary tree with $n\geq 2$ leaves is maximally balanced if its root is balanced and its two maximal pending subtrees are maximally balanced.
->
-> Second, the *greedy from the bottom tree* (or gfb-tree for brevity), denoted by $T^{gfb}_{n}$, is the rooted binary tree with $n$ leaves that results from greedily clustering trees of minimal leaf numbers, starting with $n$ single vertices and proceeding until only one tree is left as described by [7, Algorithm 2].
->
-> Third, the *fully balanced tree of height $h$* (or fb-tree for brevity), denoted by $T^{fb}_{h}$ is the rooted binary tree with $n=2^{h}$ leaves with $h\in\mathbb{N}_{\geq 0}$, in which all leaves have depth precisely $h$.
->
-> […]
->
-> Fourth, the *caterpillar tree* (or simply *caterpillar*), denoted by $T^{cat}_{n}$, is the rooted binary tree with $n$ leaves that fulfills either $n=1$, or $n\geq 2$ and additionally has exactly one cherry.
->
-> Finally, the *star tree*, denoted by $T^{star}_{n}$, is the rooted tree with $n$ leaves that either satisfies $n=1$, or $n\geq 2$ and additionally has a single inner vertex (the root), which is adjacent to all leaves.
->
-> Notice that all trees introduced above are unique (up to isomorphism) and have the property that all their pending subtrees are (smaller) trees of the same type.
+Two leaves $x,y\in V_{L}(T)$ with a common parent form a *cherry*, and that parent is called a *cherry parent*.
+
+For a tree $T$ and a vertex $v\in V(T)$, $T_{v}$ is the *pending subtree* of $T$ rooted at $v$, and the *clade size* of $v$ is its number of leaves, $n_{T}(v)$ (or $n_{v}$ for short).
+
+For a rooted binary tree $T$ and an inner vertex $v\in\mathring{V}(T)$ with children $v_{1}$ and $v_{2}$, the *balance value* of $v$ is $b_{T}(v):=|n_{v_{1}}-n_{v_{2}}|$ (or $b_{v}$ for short), and an inner vertex $v$ is *balanced* when $b_{T}(v)\leq 1$ and *perfectly balanced* when $b_{T}(v)=0$.
+
+The *maximally balanced tree* $T^{mb}_{n}$ (or mb-tree for short) is the rooted binary tree on $n$ leaves all of whose inner vertices are balanced; in recursive terms, a rooted binary tree with $n\geq 2$ leaves is maximally balanced when both of its maximal pending subtrees are maximally balanced and the root itself is balanced.
+
+The *greedy from the bottom tree* $T^{gfb}_{n}$ (or gfb-tree for short) is the rooted binary tree on $n$ leaves built by greedy clustering of the trees with the fewest leaves, from $n$ single vertices until a single tree remains, as in [7, Algorithm 2].
+
+The *fully balanced tree of height $h$*, $T^{fb}_{h}$ (or fb-tree for short), is the rooted binary tree on $n=2^{h}$ leaves, $h\in\mathbb{N}_{\geq 0}$, all of whose leaves have depth exactly $h$.
+
+The *caterpillar tree* $T^{cat}_{n}$ (or just *caterpillar*) is the rooted binary tree on $n$ leaves for which $n=1$, or $n\geq 2$ and there is exactly one cherry.
+
+The *star tree* $T^{star}_{n}$ is the rooted tree on $n$ leaves for which $n=1$, or $n\geq 2$ and the root is its only inner vertex, adjacent to every leaf.
+
+Each of these trees is unique (up to isomorphism), and its pending subtrees are smaller trees of the same kind.
 
 — M. Fischer, T. N. Hamann and K. Wicke, "Metaconcepts of rooted tree balance", arXiv:2506.08614v3, Section 2.1, "Ancestors, descendants, and (attaching) cherries", "(Maximal) pending subtrees, clade sizes, and standard decomposition", "Balance values, (perfectly) balanced vertices, and cophenetic values" and "Important (families of) trees".
 
