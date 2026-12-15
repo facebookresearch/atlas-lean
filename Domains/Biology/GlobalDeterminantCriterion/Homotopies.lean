@@ -37,13 +37,13 @@ namespace SemiflowHomotopy
 
 variable {s : ℕ}
 
-/-- A semiflow `Φ` on a closed convex set `P ⊆ ℝˢ` with generator `F`. -/
+/- A semiflow `Φ` on a closed convex set `P ⊆ ℝˢ` with generator `F`. -/
 structure FlowData (s : ℕ) where
-  /-- The invariant closed convex set. -/
+  /- The invariant closed convex set. -/
   P : Set (EuclideanSpace ℝ (Fin s))
-  /-- The semiflow. -/
+  /- The semiflow. -/
   Φ : ℝ → EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s)
-  /-- The generator. -/
+  /- The generator. -/
   F : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s)
   isClosed_P : IsClosed P
   convex_P : Convex ℝ P
@@ -59,7 +59,7 @@ namespace FlowData
 
 variable (D : FlowData s)
 
-/-- The nearest-point retraction onto `P`. -/
+/- The nearest-point retraction onto `P`. -/
 def r (v : EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) := convexProjection D.P v
 
 theorem isComplete_P : IsComplete D.P := D.isClosed_P.isComplete
@@ -77,7 +77,7 @@ theorem r_eq_self {v : EuclideanSpace ℝ (Fin s)} (hv : v ∈ D.P) : D.r v = v 
 theorem continuous_r : Continuous D.r :=
   (lipschitzWith_convexProjection D.nonempty_P D.isComplete_P D.convex_P).continuous
 
-/-- If `v - r v` is a nonnegative multiple of `w - r v` for some `w ∈ P`, then `v ∈ P`. -/
+/- If `v - r v` is a nonnegative multiple of `w - r v` for some `w ∈ P`, then `v ∈ P`. -/
 theorem eq_r_of_sub_eq_smul {v w : EuclideanSpace ℝ (Fin s)} (hw : w ∈ D.P) {a : ℝ}
     (ha : 0 < a) (h : v - D.r v = a • (w - D.r v)) : v = D.r v := by
   have h1 := D.r_variational v w hw
@@ -90,10 +90,10 @@ theorem eq_r_of_sub_eq_smul {v w : EuclideanSpace ℝ (Fin s)} (hw : w ∈ D.P) 
   have : ‖v - D.r v‖ = 0 := by nlinarith [norm_nonneg (v - D.r v)]
   exact sub_eq_zero.1 (norm_eq_zero.1 this)
 
-/-- The map `G₀ v = (v - r v) - F (r v)`. -/
+/- The map `G₀ v = (v - r v) - F (r v)`. -/
 def G0 (v : EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) := (v - D.r v) - D.F (D.r v)
 
-/-- **Zeros of `G₀` are the equilibria in `P`.** -/
+/- **Zeros of `G₀` are the equilibria in `P`.** -/
 theorem G0_eq_zero {v : EuclideanSpace ℝ (Fin s)} (h : D.G0 v = 0) : v ∈ D.P ∧ D.F v = 0 := by
   have h1 : v - D.r v = D.F (D.r v) := sub_eq_zero.1 h
   have h2 := D.tangent (D.r v) (D.r_mem v) (v - D.r v) (D.r_variational v)
@@ -105,11 +105,11 @@ theorem G0_eq_zero {v : EuclideanSpace ℝ (Fin s)} (h : D.G0 v = 0) : v ∈ D.P
   refine ⟨hv ▸ D.r_mem v, ?_⟩
   rw [hv]; exact h3
 
-/-- The map `J_τ v = (v - r v) + τ⁻¹ (r v - Φ_τ (r v))`. -/
+/- The map `J_τ v = (v - r v) + τ⁻¹ (r v - Φ_τ (r v))`. -/
 def Jt (τ : ℝ) (v : EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
   (v - D.r v) + τ⁻¹ • (D.r v - D.Φ τ (D.r v))
 
-/-- **Zeros of `J_τ` are fixed points of `Φ_τ`.** -/
+/- **Zeros of `J_τ` are fixed points of `Φ_τ`.** -/
 theorem Jt_eq_zero {τ : ℝ} (hτ : 0 < τ) {v : EuclideanSpace ℝ (Fin s)} (h : D.Jt τ v = 0) :
     v ∈ D.P ∧ D.Φ τ v = v := by
   have h1 : v - D.r v = τ⁻¹ • (D.Φ τ (D.r v) - D.r v) := by
@@ -120,12 +120,12 @@ theorem Jt_eq_zero {τ : ℝ} (hτ : 0 < τ) {v : EuclideanSpace ℝ (Fin s)} (h
   have := (smul_eq_zero.1 h1.symm).resolve_left (inv_ne_zero hτ.ne')
   exact sub_eq_zero.1 this
 
-/-- The map `J'_λ v = (v - r v) + T⁻¹ (r v - (λ Φ_T (r v) + (1 - λ) p))`. -/
+/- The map `J'_λ v = (v - r v) + T⁻¹ (r v - (λ Φ_T (r v) + (1 - λ) p))`. -/
 def Jl (T : ℝ) (p : EuclideanSpace ℝ (Fin s)) (l : ℝ) (v : EuclideanSpace ℝ (Fin s)) :
     EuclideanSpace ℝ (Fin s) :=
   (v - D.r v) + T⁻¹ • (D.r v - (l • D.Φ T (D.r v) + (1 - l) • p))
 
-/-- **Zeros of `J'_λ`.** -/
+/- **Zeros of `J'_λ`.** -/
 theorem Jl_eq_zero {T : ℝ} (hT : 0 < T) {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {l : ℝ}
     (hl0 : 0 ≤ l) (hl1 : l ≤ 1) {v : EuclideanSpace ℝ (Fin s)} (h : D.Jl T p l v = 0) :
     v ∈ D.P ∧ v = l • D.Φ T v + (1 - l) • p := by
@@ -140,12 +140,12 @@ theorem Jl_eq_zero {T : ℝ} (hT : 0 < T) {p : EuclideanSpace ℝ (Fin s)} (hp :
   have := (smul_eq_zero.1 h1.symm).resolve_left (inv_ne_zero hT.ne')
   exact (sub_eq_zero.1 this).symm
 
-/-- The map `K_κ v = (v - r v) + κ⁻¹ (r v - p)`. -/
+/- The map `K_κ v = (v - r v) + κ⁻¹ (r v - p)`. -/
 def Kk (p : EuclideanSpace ℝ (Fin s)) (κ : ℝ) (v : EuclideanSpace ℝ (Fin s)) :
     EuclideanSpace ℝ (Fin s) :=
   (v - D.r v) + κ⁻¹ • (D.r v - p)
 
-/-- **The only zero of `K_κ` is `p`.** -/
+/- **The only zero of `K_κ` is `p`.** -/
 theorem Kk_eq_zero {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {κ : ℝ} (hκ : 0 < κ)
     {v : EuclideanSpace ℝ (Fin s)} (h : D.Kk p κ v = 0) : v = p := by
   have h1 : v - D.r v = κ⁻¹ • (p - D.r v) := by
@@ -159,7 +159,7 @@ end FlowData
 
 /-! ### The radial retraction onto a ball -/
 
-/-- The radial retraction of `ℝˢ` onto `closedBall p R`. -/
+/- The radial retraction of `ℝˢ` onto `closedBall p R`. -/
 def ballRet (p : EuclideanSpace ℝ (Fin s)) (R : ℝ) (v : EuclideanSpace ℝ (Fin s)) :
     EuclideanSpace ℝ (Fin s) :=
   p + shrink R (v - p)
@@ -184,7 +184,7 @@ theorem dist_ballRet_of_not_mem {p v : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hR
     Real.norm_eq_abs, abs_of_pos (div_pos hR (lt_trans hR hv))]
   exact div_mul_cancel₀ R (lt_trans hR hv).ne'
 
-/-- A point outside the closed ball is moved by `ballRet` along the ray from `p`. -/
+/- A point outside the closed ball is moved by `ballRet` along the ray from `p`. -/
 theorem ballRet_sub_of_not_mem {p v : EuclideanSpace ℝ (Fin s)} {R : ℝ}
     (hv : v ∉ closedBall p R) : ballRet p R v - p = (R / ‖v - p‖) • (v - p) := by
   rw [mem_closedBall, not_le, dist_eq_norm] at hv
@@ -194,7 +194,7 @@ namespace FlowData
 
 variable (D : FlowData s)
 
-/-- The first homotopy: `(t, v) ↦ J_{T t} (ballRet v)`, with `J_0 = G₀`. -/
+/- The first homotopy: `(t, v) ↦ J_{T t} (ballRet v)`, with `J_0 = G₀`. -/
 def H1 (T : ℝ) (p : EuclideanSpace ℝ (Fin s)) (R : ℝ)
     (q : unitInterval × EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
   if T * (q.1 : ℝ) = 0 then D.G0 (ballRet p R q.2) else D.Jt (T * q.1) (ballRet p R q.2)
@@ -338,27 +338,27 @@ theorem kappa_pos {T t : ℝ} (hT : 0 < T) (h0 : 0 ≤ t) (h1 : t ≤ 1) : 0 < (
   · simpa using hT
   · have := mul_nonneg (sub_nonneg.2 h1) hT.le; linarith
 
-/-- `G₀ ∘ ballRet` as a continuous map. -/
+/- `G₀ ∘ ballRet` as a continuous map. -/
 def J0map (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun v => D.G0 (ballRet p R v), D.continuous_G0.comp (continuous_ballRet p hR)⟩
 
-/-- `J_T ∘ ballRet` as a continuous map. -/
+/- `J_T ∘ ballRet` as a continuous map. -/
 def J1map {T : ℝ} (hT : 0 < T) (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun v => D.Jt T (ballRet p R v), (D.continuous_Jt hT.le).comp (continuous_ballRet p hR)⟩
 
-/-- `K_T ∘ ballRet` as a continuous map. -/
+/- `K_T ∘ ballRet` as a continuous map. -/
 def J2map (T : ℝ) (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun v => D.Kk p T (ballRet p R v), (D.continuous_Kk p T).comp (continuous_ballRet p hR)⟩
 
-/-- `ballRet - p` as a continuous map. -/
+/- `ballRet - p` as a continuous map. -/
 def J3map (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun v => ballRet p R v - p, (continuous_ballRet p hR).sub continuous_const⟩
 
-/-- **The flow homotopy ends at the translation.** Suppose the equilibria and the fixed points of
+/- **The flow homotopy ends at the translation.** Suppose the equilibria and the fixed points of
 the time-`τ` maps lie in a set `K ⊆ B(p, R)`, and the time-`T` map carries the points of `P` on the
 sphere `S(p, R)` into `B(p, R)`. Then `G₀ ∘ ballRet` and `v ↦ v - p` induce the same map
 `H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(ℝˢ, ℝˢ ∖ {0})`.
@@ -499,7 +499,7 @@ end FlowData
 
 /-! ### Isolated zeros -/
 
-/-- An injective linear endomorphism of a finite-dimensional space is bounded below. -/
+/- An injective linear endomorphism of a finite-dimensional space is bounded below. -/
 theorem exists_pos_le_norm_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {A : E →L[ℝ] E} (hA : Function.Injective A) :
     ∃ c > 0, ∀ w, c * ‖w‖ ≤ ‖A w‖ := by
@@ -514,7 +514,7 @@ theorem exists_pos_le_norm_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [inv_mul_le_iff₀ (by positivity)]
   nlinarith [norm_nonneg (A w), norm_nonneg (e.symm : E →L[ℝ] E)]
 
-/-- **A zero with injective derivative is isolated.** -/
+/- **A zero with injective derivative is isolated.** -/
 theorem exists_ne_zero_of_hasFDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {f : E → E} {A : E →L[ℝ] E} {z : E} (hf : HasFDerivAt f A z)
     (hz : f z = 0) (hA : Function.Injective A) :
@@ -529,7 +529,7 @@ theorem exists_ne_zero_of_hasFDerivAt {E : Type*} [NormedAddCommGroup E] [Normed
   have h3 : 0 < ‖v - z‖ := norm_pos_iff.2 (sub_ne_zero.2 hvz)
   nlinarith
 
-/-- A compact set of isolated points is finite. -/
+/- A compact set of isolated points is finite. -/
 theorem finite_of_isolated {E : Type*} [MetricSpace E] {S : Set E} (hS : IsCompact S)
     (hiso : ∀ z ∈ S, ∃ ε > 0, ∀ v ∈ S, dist v z < ε → v = z) : S.Finite := by
   choose! ε hε hiso' using hiso

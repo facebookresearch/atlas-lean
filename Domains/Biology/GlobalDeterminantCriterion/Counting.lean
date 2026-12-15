@@ -53,7 +53,7 @@ theorem pairMap_congr {f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (F
     pairMap f hf = pairMap g (h ▸ hf) := by
   subst h; rfl
 
-/-- Translation by `-v`. -/
+/- Translation by `-v`. -/
 def translate (v : EuclideanSpace ℝ (Fin s)) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun y => y - v, by fun_prop⟩
@@ -70,7 +70,7 @@ theorem mapsTo_translate_neg (v : EuclideanSpace ℝ (Fin s)) :
       ({v} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := fun y hy h =>
   hy (by simpa using h)
 
-/-- Translation induces an isomorphism on local homology. -/
+/- Translation induces an isomorphism on local homology. -/
 theorem isIso_Hs_map_translate (v : EuclideanSpace ℝ (Fin s)) :
     IsIso ((Hs s).map (pairMap (translate v) (mapsTo_translate v))) := by
   have h1 : (translate (-v)).comp (translate v) = ContinuousMap.id _ := by
@@ -83,7 +83,7 @@ theorem isIso_Hs_map_translate (v : EuclideanSpace ℝ (Fin s)) :
       by rw [pairMap_comp]; exact (pairMap_congr h2 _).trans pairMap_id⟩⟩
   infer_instance
 
-/-- An automorphism of `ℤ` sends `1` to `1` or `-1`. -/
+/- An automorphism of `ℤ` sends `1` to `1` or `-1`. -/
 theorem int_iso_one (e : AddCommGrpCat.of ℤ ≅ AddCommGrpCat.of ℤ) :
     e.hom (1 : ℤ) = 1 ∨ e.hom (1 : ℤ) = -1 := by
   have hmul : ∀ n : ℤ, e.hom n = n * e.hom (1 : ℤ) := by
@@ -98,7 +98,7 @@ theorem int_iso_one (e : AddCommGrpCat.of ℤ ≅ AddCommGrpCat.of ℤ) :
 
 /-! ### Localization and linearization at a zero -/
 
-/-- The radial retraction of `ℝˢ` onto the closed ball of radius `δ` about `0`. -/
+/- The radial retraction of `ℝˢ` onto the closed ball of radius `δ` about `0`. -/
 def shrink (δ : ℝ) (w : EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
   (δ / max δ ‖w‖) • w
 
@@ -128,7 +128,7 @@ theorem shrink_ne_zero {δ : ℝ} (hδ : 0 < δ) {w : EuclideanSpace ℝ (Fin s)
     shrink δ w ≠ 0 :=
   smul_ne_zero (shrink_coeff_pos hδ w).ne' hw
 
-/-- The localization `y ↦ J (z + shrink δ (y - z))` of `J` at `z`. -/
+/- The localization `y ↦ J (z + shrink δ (y - z))` of `J` at `z`. -/
 def localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (z : EuclideanSpace ℝ (Fin s)) {δ : ℝ} (hδ : 0 < δ) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
@@ -153,7 +153,7 @@ theorem mapsTo_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (F
   · intro h'
     exact shrink_ne_zero hδ hyz (by simpa using congrArg (· - z) h')
 
-/-- A linear map composed with a translation. -/
+/- A linear map composed with a translation. -/
 def linearAt (A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s))
     (z : EuclideanSpace ℝ (Fin s)) : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun y => A (y - z), by fun_prop⟩
@@ -167,7 +167,7 @@ theorem mapsTo_linearAt {A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace
   have := sub_eq_zero.1 (hA this)
   exact hy (this ▸ hz)
 
-/-- The blow-up homotopy `t ↦ t⁻¹ J (z + t w)`, extended at `t = 0` by the derivative. -/
+/- The blow-up homotopy `t ↦ t⁻¹ J (z + t w)`, extended at `t = 0` by the derivative. -/
 def blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)) (z : EuclideanSpace ℝ (Fin s))
     (δ : ℝ) (q : unitInterval × EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
@@ -242,7 +242,7 @@ theorem continuous_blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ 
       ((continuous_subtype_val.comp continuous_fst).continuousAt).inv₀ ht₀
     exact hc.smul (J.continuous.continuousAt.comp (by fun_prop))
 
-/-- **Local linearization.** Near an isolated zero `z` where `J` has an injective derivative `A`,
+/- **Local linearization.** Near an isolated zero `z` where `J` has an injective derivative `A`,
 the localization of `J` at `z` and the map `y ↦ A (y - z)` induce the same map
 `H_s(ℝˢ, ℝˢ ∖ {z}) → H_s(ℝˢ, ℝˢ ∖ {0})`.
 
@@ -311,7 +311,7 @@ theorem Hs_map_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (F
 
 /-! ### The count -/
 
-/-- Finitely many points are separated by some positive radius. -/
+/- Finitely many points are separated by some positive radius. -/
 theorem exists_separated (Z : Finset (EuclideanSpace ℝ (Fin s))) : ∃ δ > 0, Separated Z δ := by
   classical
   let D := (Z ×ˢ Z).filter (fun q => q.1 ≠ q.2)
@@ -330,7 +330,7 @@ theorem exists_separated (Z : Finset (EuclideanSpace ℝ (Fin s))) : ∃ δ > 0,
   · refine ⟨1, one_pos, fun z hz z' hz' hzz' => absurd ⟨(z, z'), ?_⟩ hD⟩
     exact Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hz, hz'⟩, hzz'⟩
 
-/-- **Moving the center and the linear part.** Along a path of injective linear maps and a
+/- **Moving the center and the linear part.** Along a path of injective linear maps and a
 segment of centers inside `B(p, R)`, the maps `y ↦ γ(t) (y - c(t))` give a homotopy of maps of
 pairs `(ℝˢ, ℝˢ ∖ closedBall p R) → (ℝˢ, ℝˢ ∖ {0})`. -/
 theorem Hs_map_linearAt_eq {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z ∈ ball p R)
@@ -373,7 +373,7 @@ theorem Hs_map_linearAt_eq' {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z
   subst hγ0 hγ1
   exact Hs_map_linearAt_eq hz γ hγ
 
-/-- **Counting zeros with the local degree.** Let `J` be a continuous self-map of `ℝˢ` whose zeros
+/- **Counting zeros with the local degree.** Let `J` be a continuous self-map of `ℝˢ` whose zeros
 form a finite set `Z` inside the open ball `B(p, R)` and which has no zeros outside the closed ball.
 Suppose `J` induces the same map `H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(ℝˢ, ℝˢ ∖ {0})` as `y ↦ y - p`,
 and `J` is differentiable at each zero with derivatives joined pairwise by paths of injective

@@ -42,7 +42,7 @@ theorem isClosed_classSet : IsClosed (classSet W c) := by
     isClosed_eq (Continuous.matrix_mulVec continuous_const continuous_id) continuous_const
   exact h1.inter h2
 
-/-- A constant trajectory sits at each equilibrium. -/
+/- A constant trajectory sits at each equilibrium. -/
 theorem ReactionSystem.flow_eq_self_of_f_eq_zero (hG : G.Admissible) {x : Fin n → ℝ}
     (hx : G.f x = 0) {t : ℝ} (ht : 0 ≤ t) : G.flow t x = x :=
   G.flow_eq hG (y := fun _ => x) ⟨rfl, fun _ _ => by rw [hx]; exact hasDerivAt_const _ _⟩ ht
@@ -54,7 +54,7 @@ variable (hG : G.Admissible) (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajector
   (habs : ∀ x ∈ classSet W c, ∀ᶠ t in atTop, G.flow t x ∈ K)
 include hG hex habs
 
-/-- **Periodic points lie in the absorbing set.** A point of `P_c` that the flow returns to after a
+/- **Periodic points lie in the absorbing set.** A point of `P_c` that the flow returns to after a
 positive time lies in `K`. -/
 theorem ReactionSystem.mem_of_flow_eq_self {x : Fin n → ℝ} (hx : x ∈ classSet W c) {τ : ℝ}
     (hτ : 0 < τ) (hfix : G.flow τ x = x) : x ∈ K := by
@@ -71,13 +71,13 @@ theorem ReactionSystem.mem_of_flow_eq_self {x : Fin n → ℝ} (hx : x ∈ class
   have : T ≤ k * τ := by rwa [div_le_iff₀ hτ] at hk'
   simpa [hk k] using hT _ this
 
-/-- **Equilibria lie in the absorbing set.** -/
+/- **Equilibria lie in the absorbing set.** -/
 theorem ReactionSystem.mem_of_f_eq_zero {x : Fin n → ℝ} (hx : x ∈ classSet W c)
     (hf : G.f x = 0) : x ∈ K :=
   G.mem_of_flow_eq_self hG hex habs hx one_pos (G.flow_eq_self_of_f_eq_zero hG hf zero_le_one)
 
 omit habs in
-/-- Points of `P_c` near a point `x` whose image at time `s` lies in an open set `O` keep their
+/- Points of `P_c` near a point `x` whose image at time `s` lies in an open set `O` keep their
 image at time `s` in `O`. -/
 theorem ReactionSystem.exists_open_flow_mem {s : ℝ} (hs : 0 ≤ s) {O : Set (Fin n → ℝ)}
     (hO : IsOpen O) : ∃ U : Set (Fin n → ℝ), IsOpen U ∧
@@ -92,7 +92,7 @@ theorem ReactionSystem.exists_open_flow_mem {s : ℝ} (hs : 0 ≤ s) {O : Set (F
   exact (Iff.of_eq this).symm
 
 include hK hKc in
-/-- **A compact set absorbing compact sets.** There is a compact set `A ⊆ P_c` containing `K` such
+/- **A compact set absorbing compact sets.** There is a compact set `A ⊆ P_c` containing `K` such
 that, for each compact `C ⊆ P_c`, the flow carries `C` into `A` from some time on.
 
 Source: derived here: every point of a compact neighbourhood `N₀` of `K` in `P_c` returns to

@@ -40,20 +40,20 @@ namespace LocalDegree
 
 variable {s : ℕ}
 
-/-- The pair `(ℝˢ, A)`. -/
+/- The pair `(ℝˢ, A)`. -/
 abbrev subPair (s : ℕ) (A : Set (EuclideanSpace ℝ (Fin s))) : TopPair.{0} :=
   TopPair.ofSubset (X := TopCat.of (EuclideanSpace ℝ (Fin s))) A
 
-/-- Integral relative singular homology in degree `s`. -/
+/- Integral relative singular homology in degree `s`. -/
 abbrev Hs (s : ℕ) : TopPair.{0} ⥤ AddCommGrpCat.{0} :=
   relativeSingularHomologyFunctor AddCommGrpCat.{0} (AddCommGrpCat.of ℤ) s
 
-/-- A continuous self-map of `ℝˢ` sending `A` into `B`, as a map of pairs. -/
+/- A continuous self-map of `ℝˢ` sending `A` into `B`, as a map of pairs. -/
 def pairMap (f : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {A B : Set (EuclideanSpace ℝ (Fin s))} (h : MapsTo f A B) : subPair s A ⟶ subPair s B :=
   TopPair.ofHom (TopCat.ofHom f) (TopCat.subspaceMap (TopCat.ofHom f) h) (by ext; rfl)
 
-/-- **Homotopy invariance for maps of Euclidean pairs.** A homotopy of continuous self-maps of
+/- **Homotopy invariance for maps of Euclidean pairs.** A homotopy of continuous self-maps of
 `ℝˢ` that sends `A` into `B` at every time induces equal maps on relative homology. -/
 theorem Hs_map_eq_of_homotopy {f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s))}
     (H : ContinuousMap.Homotopy f g) {A B : Set (EuclideanSpace ℝ (Fin s))}
@@ -68,20 +68,20 @@ theorem Hs_map_eq_of_homotopy {f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpac
   exact relativeSingularHomologyFunctor_map_eq_of_homotopy (AddCommGrpCat.of ℤ)
     { fst := H, snd := Hsnd, w := by ext; rfl } s
 
-/-- Integer-graded singular homology data with integral coefficients. -/
+/- Integer-graded singular homology data with integral coefficients. -/
 abbrev intData : TopPair.HomologyTheoryData.{0} AddCommGrpCat.{0} :=
   singularHomologyIntData AddCommGrpCat.{0} (AddCommGrpCat.of ℤ)
 
-/-- Degree-`s` relative homology agrees with the integer-graded theory in degree `s`. -/
+/- Degree-`s` relative homology agrees with the integer-graded theory in degree `s`. -/
 abbrev intIso (s : ℕ) : intData.Hₚ (s : ℤ) ≅ Hs s :=
   relativeSingularHomologyNatToIntIso AddCommGrpCat.{0} (AddCommGrpCat.of ℤ) s
 
-/-- The relative homology of a pair `(X, X)` vanishes. -/
+/- The relative homology of a pair `(X, X)` vanishes. -/
 theorem isZero_Hs_diag (s : ℕ) (X : TopCat.{0}) : IsZero ((Hs s).obj (TopPair.diag.obj X)) :=
   (TopPair.HomologyTheoryData.IsExact.isZero_relative_diag intData (s : ℤ) X).of_iso
     ((intIso s).app _).symm
 
-/-- The pair `(ℝˢ, ℝˢ ∖ {x})` is isomorphic to the pair `(univ, univ ∖ {x})`. -/
+/- The pair `(ℝˢ, ℝˢ ∖ {x})` is isomorphic to the pair `(univ, univ ∖ {x})`. -/
 def pairIsoUniv (x : EuclideanSpace ℝ (Fin s)) :
     subPair s {x}ᶜ ≅ TopPair.ofSubset (X := TopCat.of (univ : Set (EuclideanSpace ℝ (Fin s))))
       ({⟨x, trivial⟩}ᶜ : Set (univ : Set (EuclideanSpace ℝ (Fin s)))) :=
@@ -96,14 +96,14 @@ def pairIsoUniv (x : EuclideanSpace ℝ (Fin s)) :
     (TopCat.isoOfHomeo (Homeomorph.Set.univ _).symm)
     (by ext; rfl)
 
-/-- **The local homology of `ℝˢ` at a point is `ℤ`.** -/
+/- **The local homology of `ℝˢ` at a point is `ℤ`.** -/
 def punctureIso (x : EuclideanSpace ℝ (Fin s)) :
     (Hs s).obj (subPair s {x}ᶜ) ≅ AddCommGrpCat.of ℤ :=
   (Hs s).mapIso (pairIsoUniv x) ≪≫
     openEuclideanLocalHomologyIso (AddCommGrpCat.of ℤ) s s isOpen_univ ⟨x, trivial⟩ ≪≫
     eqToIso (ite_eq_left_iff.2 fun h => absurd rfl h)
 
-/-- The radial map `y ↦ p + λ(t, y) (y - p)` between the identity at time `1` and the radial
+/- The radial map `y ↦ p + λ(t, y) (y - p)` between the identity at time `1` and the radial
 projection onto the sphere of radius `R + 1` at time `0`. -/
 def radialMap (p : EuclideanSpace ℝ (Fin s)) (R : ℝ) (t : ℝ) (y : EuclideanSpace ℝ (Fin s)) :
     EuclideanSpace ℝ (Fin s) :=
@@ -126,7 +126,7 @@ theorem continuousAt_radialMap (p : EuclideanSpace ℝ (Fin s)) (R : ℝ)
   unfold radialMap
   fun_prop (disch := exact hn)
 
-/-- Continuity of a radial map along a continuous path of times and points avoiding `p`. -/
+/- Continuity of a radial map along a continuous path of times and points avoiding `p`. -/
 theorem continuous_radialMap_comp {X : Type*} [TopologicalSpace X] (p : EuclideanSpace ℝ (Fin s))
     (R : ℝ) {τ : X → ℝ} {g : X → EuclideanSpace ℝ (Fin s)} (hτ : Continuous τ)
     (hg : Continuous g) (hgp : ∀ x, g x ≠ p) :
@@ -168,7 +168,7 @@ theorem radialMap_ne {p y : EuclideanSpace ℝ (Fin s)} {R t : ℝ} (hR : 0 ≤ 
   rw [h, sub_self, norm_zero] at this
   nlinarith [mul_nonneg ht0 hq.le, mul_nonneg (sub_nonneg.2 ht1) (by linarith : (0 : ℝ) ≤ R + 1)]
 
-/-- The radial projection `ℝˢ ∖ {p} → ℝˢ ∖ closedBall p R` onto the sphere of radius `R + 1`. -/
+/- The radial projection `ℝˢ ∖ {p} → ℝˢ ∖ closedBall p R` onto the sphere of radius `R + 1`. -/
 def radialProj (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
     C(({p}ᶜ : Set (EuclideanSpace ℝ (Fin s))),
       ((Metric.closedBall p R)ᶜ : Set (EuclideanSpace ℝ (Fin s)))) where
@@ -177,13 +177,13 @@ def radialProj (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
   continuous_toFun := (continuous_radialMap_comp p R continuous_const continuous_subtype_val
       (fun y => y.2)).subtype_mk _
 
-/-- The inclusion `ℝˢ ∖ closedBall p R → ℝˢ ∖ {p}`. -/
+/- The inclusion `ℝˢ ∖ closedBall p R → ℝˢ ∖ {p}`. -/
 def ballComplIncl (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
     C(((Metric.closedBall p R)ᶜ : Set (EuclideanSpace ℝ (Fin s))),
       ({p}ᶜ : Set (EuclideanSpace ℝ (Fin s)))) where
   toFun y := ⟨y.1, ne_of_mem_compl_closedBall hR y.2⟩
 
-/-- The radial homotopy from `radialProj ∘ ballComplIncl` to the identity. -/
+/- The radial homotopy from `radialProj ∘ ballComplIncl` to the identity. -/
 def radialHomotopyLeft (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
     ContinuousMap.Homotopy ((radialProj p hR).comp (ballComplIncl p hR)) (ContinuousMap.id _) where
   toFun q := ⟨radialMap p R q.1 q.2.1,
@@ -195,7 +195,7 @@ def radialHomotopyLeft (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R)
   map_zero_left _ := rfl
   map_one_left _ := Subtype.ext (by simp [radialMap])
 
-/-- The radial homotopy from `ballComplIncl ∘ radialProj` to the identity. -/
+/- The radial homotopy from `ballComplIncl ∘ radialProj` to the identity. -/
 def radialHomotopyRight (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
     ContinuousMap.Homotopy ((ballComplIncl p hR).comp (radialProj p hR)) (ContinuousMap.id _) where
   toFun q := ⟨radialMap p R q.1 q.2.1, radialMap_ne hR q.1.2.1 q.1.2.2 q.2.2⟩
@@ -205,7 +205,7 @@ def radialHomotopyRight (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R
   map_zero_left _ := rfl
   map_one_left _ := Subtype.ext (by simp [radialMap])
 
-/-- **The radial homotopy equivalence** `ℝˢ ∖ closedBall p R ≃ ℝˢ ∖ {p}`, whose forward map is
+/- **The radial homotopy equivalence** `ℝˢ ∖ closedBall p R ≃ ℝˢ ∖ {p}`, whose forward map is
 the inclusion. -/
 def radialHomotopyEquiv (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
     ContinuousMap.HomotopyEquiv ((Metric.closedBall p R)ᶜ : Set (EuclideanSpace ℝ (Fin s)))
@@ -215,13 +215,13 @@ def radialHomotopyEquiv (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R
   left_inv := ⟨radialHomotopyLeft p hR⟩
   right_inv := ⟨radialHomotopyRight p hR⟩
 
-/-- The identity of `ℝˢ` as a map of pairs `(ℝˢ, ℝˢ ∖ closedBall p R) → (ℝˢ, ℝˢ ∖ {p})`. -/
+/- The identity of `ℝˢ` as a map of pairs `(ℝˢ, ℝˢ ∖ closedBall p R) → (ℝˢ, ℝˢ ∖ {p})`. -/
 def ballIncl (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 ≤ R) :
     subPair s (Metric.closedBall p R)ᶜ ⟶ subPair s {p}ᶜ :=
   TopPair.ofHom (TopCat.ofHom (ContinuousMap.id _)) (TopCat.ofHom (ballComplIncl p hR))
     (by ext; rfl)
 
-/-- **Excision of a ball.** The identity of `ℝˢ` induces an isomorphism
+/- **Excision of a ball.** The identity of `ℝˢ` induces an isomorphism
 `H_s(ℝˢ, ℝˢ ∖ closedBall p R) ≅ H_s(ℝˢ, ℝˢ ∖ {p})`.
 
 Source: derived here, from the long exact sequences of the two pairs and the radial homotopy

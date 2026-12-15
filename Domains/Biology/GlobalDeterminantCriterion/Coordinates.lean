@@ -42,30 +42,30 @@ namespace WantedExt.Biology.Biophysics.MultistationarityDegreeCriterionWanted
 
 variable {n ℓ d : ℕ}
 
-/-- `i` is a pivot index. -/
+/- `i` is a pivot index. -/
 abbrev IsPivot (piv : Fin d → Fin n) (i : Fin n) : Prop := ∃ k, piv k = i
 
-/-- The non-pivot indices. -/
+/- The non-pivot indices. -/
 abbrev NonPivot (piv : Fin d → Fin n) : Type := {i : Fin n // ¬ IsPivot piv i}
 
-/-- The constant part of `classPoint`: `c k` at the pivot `piv k`, zero elsewhere. -/
+/- The constant part of `classPoint`: `c k` at the pivot `piv k`, zero elsewhere. -/
 def classBase (piv : Fin d → Fin n) (c : Fin d → ℝ) : Fin n → ℝ := fun i => by
   classical
   exact if h : IsPivot piv i then c h.choose else 0
 
-/-- The matrix of the linear part of `classPoint`: row `piv k` is `-W k`, restricted to the
+/- The matrix of the linear part of `classPoint`: row `piv k` is `-W k`, restricted to the
 non-pivot columns, and the other rows are the unit rows. -/
 def classMat (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) :
     Matrix (Fin n) (NonPivot piv) ℝ := fun i j => by
   classical
   exact if h : IsPivot piv i then -W h.choose j else if i = j.1 then 1 else 0
 
-/-- The point of the affine space `W x = c` with non-pivot coordinates `y`. -/
+/- The point of the affine space `W x = c` with non-pivot coordinates `y`. -/
 def classPoint (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) (c : Fin d → ℝ)
     (y : NonPivot piv → ℝ) : Fin n → ℝ :=
   classBase piv c + classMat W piv *ᵥ y
 
-/-- The species-formation rate on the class `W x = c`, in non-pivot coordinates. -/
+/- The species-formation rate on the class `W x = c`, in non-pivot coordinates. -/
 def classField (G : ReactionSystem n ℓ) (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n)
     (c : Fin d → ℝ) (y : NonPivot piv → ℝ) : NonPivot piv → ℝ :=
   fun j => G.f (classPoint W piv c y) j
@@ -103,7 +103,7 @@ theorem classPoint_piv (hinj : Injective piv) (c : Fin d → ℝ) (y : NonPivot 
   simp only [classPoint, Pi.add_apply, classBase_piv hinj, mulVec, dotProduct,
     classMat_piv hinj, neg_mul, Finset.sum_neg_distrib, sub_eq_add_neg]
 
-/-- A sum over all indices splits into the pivots and the non-pivots. -/
+/- A sum over all indices splits into the pivots and the non-pivots. -/
 theorem sum_eq_sum_piv_add_sum_nonPivot (hinj : Injective piv) (F : Fin n → ℝ) :
     ∑ i, F i = ∑ k, F (piv k) + ∑ j : NonPivot piv, F j := by
   rw [← Fintype.sum_subtype_add_sum_subtype (IsPivot piv) F]
@@ -112,7 +112,7 @@ theorem sum_eq_sum_piv_add_sum_nonPivot (hinj : Injective piv) (F : Fin n → �
     ⟨fun a b h => hinj (congrArg Subtype.val h), fun ⟨_, k, hk⟩ => ⟨k, Subtype.ext hk⟩⟩
   exact (Fintype.sum_equiv e (fun k => F (piv k)) (fun a => F a) (fun k => rfl)).symm
 
-/-- The entries of `W` in the pivot columns form the identity matrix. -/
+/- The entries of `W` in the pivot columns form the identity matrix. -/
 theorem W_piv {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConservation N W piv)
     (k k' : Fin d) : W k (piv k') = if k = k' then 1 else 0 := by
   split_ifs with h
@@ -123,7 +123,7 @@ theorem injective_piv {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConse
     Injective piv :=
   hW.2.2.2.1.injective
 
-/-- `classPoint` lies on the affine space `W x = c`. -/
+/- `classPoint` lies on the affine space `W x = c`. -/
 theorem mulVec_classPoint {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConservation N W piv)
     (c : Fin d → ℝ) (y : NonPivot piv → ℝ) : W *ᵥ classPoint W piv c y = c := by
   have hinj := injective_piv hW
@@ -134,7 +134,7 @@ theorem mulVec_classPoint {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedC
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   ring
 
-/-- A point of the affine space `W x = c` is `classPoint` of its non-pivot coordinates. -/
+/- A point of the affine space `W x = c` is `classPoint` of its non-pivot coordinates. -/
 theorem classPoint_eq {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConservation N W piv)
     {c : Fin d → ℝ} {x : Fin n → ℝ} (hx : W *ᵥ x = c) :
     classPoint W piv c (fun j => x j) = x := by
@@ -149,7 +149,7 @@ theorem classPoint_eq {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConse
     ring
   · exact classPoint_nonPivot c _ ⟨i, hi⟩
 
-/-- A continuous linear map on `ℝⁿ`, evaluated through the images of the unit vectors. -/
+/- A continuous linear map on `ℝⁿ`, evaluated through the images of the unit vectors. -/
 theorem clm_apply_eq_sum {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     (L : (ι → ℝ) →L[ℝ] (κ → ℝ)) (w : ι → ℝ) (i : κ) :
     L w i = ∑ m, L (Pi.single m 1) i * w m := by
@@ -160,7 +160,7 @@ theorem clm_apply_eq_sum {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     ext j; simp [Pi.single_apply]
   rw [this, map_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
 
-/-- **A nonzero `det M(x)` makes `x` nondegenerate.** If `W N = 0` and `det M(x) ≠ 0`, then no
+/- **A nonzero `det M(x)` makes `x` nondegenerate.** If `W N = 0` and `det M(x) ≠ 0`, then no
 nonzero vector of `im N` lies in the kernel of the Jacobian of `f` at `x`.
 
 Source: derived here; the source states the equivalence of the two conditions at equilibria. -/
@@ -186,19 +186,19 @@ theorem ReactionSystem.nondegenerate_of_det_M_ne_zero (G : ReactionSystem n ℓ)
       rw [← clm_apply_eq_sum, hu, Pi.zero_apply]
   simpa using key
 
-/-- The Jacobian matrix of `classField` at `y`. -/
+/- The Jacobian matrix of `classField` at `y`. -/
 def classJac (G : ReactionSystem n ℓ) (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n)
     (c : Fin d → ℝ) (y : NonPivot piv → ℝ) : Matrix (NonPivot piv) (NonPivot piv) ℝ :=
   fun i j => fderiv ℝ (classField G W piv c) y (Pi.single j 1) i
 
-/-- The species-formation rate of an admissible system is `C¹`. -/
+/- The species-formation rate of an admissible system is `C¹`. -/
 theorem ReactionSystem.contDiff_f {G : ReactionSystem n ℓ} (hG : G.Admissible) :
     ContDiff ℝ 1 G.f := by
   have : G.f = fun x => (Matrix.mulVecLin G.N).toContinuousLinearMap (G.v x) := rfl
   rw [this]
   exact (ContinuousLinearMap.contDiff _).comp hG.1
 
-/-- The linear part of `classPoint`, as a continuous linear map. -/
+/- The linear part of `classPoint`, as a continuous linear map. -/
 def classLin (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) :
     (NonPivot piv → ℝ) →L[ℝ] (Fin n → ℝ) :=
   LinearMap.toContinuousLinearMap (Matrix.mulVecLin (classMat W piv))
@@ -207,7 +207,7 @@ theorem hasFDerivAt_classPoint (c : Fin d → ℝ) (y : NonPivot piv → ℝ) :
     HasFDerivAt (classPoint W piv c) (classLin W piv) y :=
   ((classLin W piv).hasFDerivAt (x := y)).const_add (classBase piv c)
 
-/-- Restriction of a vector of `ℝⁿ` to the non-pivot coordinates. -/
+/- Restriction of a vector of `ℝⁿ` to the non-pivot coordinates. -/
 def restrictNonPivot (piv : Fin d → Fin n) : (Fin n → ℝ) →L[ℝ] (NonPivot piv → ℝ) :=
   ContinuousLinearMap.pi fun j : NonPivot piv =>
     ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j.1
@@ -231,7 +231,7 @@ theorem classJac_apply {G : ReactionSystem n ℓ} {c : Fin d → ℝ} {y : NonPi
   rw [Matrix.mulVec_single_one]
   rfl
 
-/-- `W` annihilates the columns of `classMat`. -/
+/- `W` annihilates the columns of `classMat`. -/
 theorem W_mul_classMat {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConservation N W piv) :
     W * classMat W piv = 0 := by
   have hinj := injective_piv hW
@@ -242,7 +242,7 @@ theorem W_mul_classMat {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedCons
     mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   ring
 
-/-- The column operations that clear the pivot rows of `M(x)`: column `piv k` is the unit column
+/- The column operations that clear the pivot rows of `M(x)`: column `piv k` is the unit column
 and column `j`, for a non-pivot `j`, is column `j` of `classMat`. -/
 def colOps (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) : Matrix (Fin n) (Fin n) ℝ :=
   fun i l => by
@@ -282,7 +282,7 @@ theorem det_colOps : (colOps W piv).det = 1 := by
       rw [colOps_of_not_isPivot b.2, classMat_nonPivot, Matrix.one_apply]
   rw [h, det_fromBlocks_zero₂₁, det_one, det_one, mul_one]
 
-/-- **`det M(x)` is the Jacobian determinant of the system on the class.** At the point `x` of the
+/- **`det M(x)` is the Jacobian determinant of the system on the class.** At the point `x` of the
 affine space `W x = c` with non-pivot coordinates `y`, where `f` is differentiable, `det M(x)`
 equals the determinant of the Jacobian matrix of `classField` at `y`.
 

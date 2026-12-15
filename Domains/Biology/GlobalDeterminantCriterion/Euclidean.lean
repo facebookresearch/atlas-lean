@@ -40,24 +40,24 @@ namespace WantedExt.Biology.Biophysics.MultistationarityDegreeCriterionWanted
 variable {n ℓ d : ℕ} {G : ReactionSystem n ℓ} {W : Matrix (Fin d) (Fin n) ℝ}
   {piv : Fin d → Fin n} {c : Fin d → ℝ}
 
-/-- The dimension of a class: the number of non-pivot coordinates. -/
+/- The dimension of a class: the number of non-pivot coordinates. -/
 abbrev classDim (piv : Fin d → Fin n) : ℕ := Fintype.card (NonPivot piv)
 
-/-- The Euclidean space of non-pivot coordinates. -/
+/- The Euclidean space of non-pivot coordinates. -/
 abbrev ClassSpace (piv : Fin d → Fin n) : Type := EuclideanSpace ℝ (Fin (classDim piv))
 
-/-- Euclidean coordinates on the non-pivot coordinates. -/
+/- Euclidean coordinates on the non-pivot coordinates. -/
 def eucl (piv : Fin d → Fin n) : ClassSpace piv ≃L[ℝ] (NonPivot piv → ℝ) :=
   (EuclideanSpace.equiv (Fin (classDim piv)) ℝ).trans
     (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : NonPivot piv => ℝ)
       (Fintype.equivFin (NonPivot piv)).symm)
 
-/-- The point of the class with Euclidean coordinates `v`. -/
+/- The point of the class with Euclidean coordinates `v`. -/
 def xOf (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) (c : Fin d → ℝ)
     (v : ClassSpace piv) : Fin n → ℝ :=
   classPoint W piv c (eucl piv v)
 
-/-- The Euclidean coordinates of a point. -/
+/- The Euclidean coordinates of a point. -/
 def vOf (piv : Fin d → Fin n) (x : Fin n → ℝ) : ClassSpace piv :=
   (eucl piv).symm (restrictNonPivot piv x)
 
@@ -87,12 +87,12 @@ theorem xOf_add_smul (v w : ClassSpace piv) (a : ℝ) :
   simp only [xOf, classPoint, map_add, map_smul, Matrix.mulVec_add, Matrix.mulVec_smul]
   abel
 
-/-- The class `P_c` in Euclidean coordinates. -/
+/- The class `P_c` in Euclidean coordinates. -/
 def PV (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) (c : Fin d → ℝ) :
     Set (ClassSpace piv) :=
   {v | ∀ i, 0 ≤ xOf W piv c v i}
 
-/-- The positive class `P_c^+` in Euclidean coordinates. -/
+/- The positive class `P_c^+` in Euclidean coordinates. -/
 def UV (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) (c : Fin d → ℝ) :
     Set (ClassSpace piv) :=
   {v | ∀ i, 0 < xOf W piv c v i}
@@ -153,7 +153,7 @@ theorem vOf_mem_UV {N : Matrix (Fin n) (Fin ℓ) ℝ} (hW : IsRowReducedConserva
     {x : Fin n → ℝ} (hx : x ∈ posClassSet W c) : vOf piv x ∈ UV W piv c := by
   intro i; rw [xOf_vOf hW hx.2]; exact hx.1 i
 
-/-- A vector annihilated by `W` whose non-pivot coordinates vanish is zero. -/
+/- A vector annihilated by `W` whose non-pivot coordinates vanish is zero. -/
 theorem eq_zero_of_restrict_eq_zero {N : Matrix (Fin n) (Fin ℓ) ℝ}
     (hW : IsRowReducedConservation N W piv) {u : Fin n → ℝ} (hWu : W.mulVec u = 0)
     (hu : restrictNonPivot piv u = 0) : u = 0 := by
@@ -165,7 +165,7 @@ theorem eq_zero_of_restrict_eq_zero {N : Matrix (Fin n) (Fin ℓ) ℝ}
   simp only [classPoint, Matrix.mulVec_zero, add_zero, classBase, Pi.zero_apply]
   split_ifs <;> rfl
 
-/-- The vector field in Euclidean coordinates. -/
+/- The vector field in Euclidean coordinates. -/
 def FV (G : ReactionSystem n ℓ) (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n)
     (c : Fin d → ℝ) (v : ClassSpace piv) : ClassSpace piv :=
   vOf piv (G.f (xOf W piv c v))
@@ -191,7 +191,7 @@ theorem contDiff_FV (hG : G.Admissible) : ContDiff ℝ 1 (FV G W piv c) := by
 
 /-! ### The flow in Euclidean coordinates -/
 
-/-- **The flow is differentiable at time `0`, uniformly on compact sets.** -/
+/- **The flow is differentiable at time `0`, uniformly on compact sets.** -/
 theorem ReactionSystem.flow_sub_le (hG : G.Admissible)
     (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y) {C : Set (Fin n → ℝ)}
     (hC : IsCompact C) (hCc : C ⊆ classSet W c) {ε : ℝ} (hε : 0 < ε) :
@@ -251,7 +251,7 @@ theorem ReactionSystem.flow_sub_le (hG : G.Admissible)
   simp only [hx0, zero_smul, sub_zero] at this
   rwa [sub_right_comm] at this
 
-/-- The flow in Euclidean coordinates. -/
+/- The flow in Euclidean coordinates. -/
 def flowV (G : ReactionSystem n ℓ) (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n)
     (c : Fin d → ℝ) (t : ℝ) (v : ClassSpace piv) : ClassSpace piv :=
   vOf piv (G.flow t (xOf W piv c v))
@@ -293,7 +293,7 @@ theorem hasDerivAt_flowV {v : ClassSpace piv} (hv : v ∈ PV W piv c) :
   simp only [hy.1] at h
   exact h
 
-/-- **The vector field points into the class.** If `ν` is an outward normal of `P_c` at `q`,
+/- **The vector field points into the class.** If `ν` is an outward normal of `P_c` at `q`,
 that is `⟪ν, w - q⟫ ≤ 0` for every `w ∈ P_c`, then `⟪ν, F q⟫ ≤ 0`.
 
 Source: derived here, from the forward invariance of `P_c`. -/
@@ -322,7 +322,7 @@ theorem inner_FV_nonpos {q : ClassSpace piv} (hq : q ∈ PV W piv c) {ν : Class
 
 end FlowV
 
-/-- `vOf` as a continuous linear map. -/
+/- `vOf` as a continuous linear map. -/
 def vOfL (piv : Fin d → Fin n) : (Fin n → ℝ) →L[ℝ] ClassSpace piv :=
   (eucl piv).symm.toContinuousLinearMap.comp (restrictNonPivot piv)
 
@@ -334,7 +334,7 @@ variable (hG : G.Admissible) (hW : IsRowReducedConservation G.N W piv)
   (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y)
 include hG hW hex
 
-/-- **The flow is differentiable at time `0`, uniformly on compact subsets of the class**, in
+/- **The flow is differentiable at time `0`, uniformly on compact subsets of the class**, in
 Euclidean coordinates. -/
 theorem flowV_sub_le {C : Set (ClassSpace piv)} (hC : IsCompact C) (hCP : C ⊆ PV W piv c)
     {ε : ℝ} (hε : 0 < ε) :
@@ -371,21 +371,21 @@ variable (hG : G.Admissible) (hW : IsRowReducedConservation G.N W piv)
   {K : Set (Fin n → ℝ)} (habs : ∀ x ∈ classSet W c, ∀ᶠ t in atTop, G.flow t x ∈ K)
 include hG hW hex habs
 
-/-- **Periodic points lie in the absorbing set**, in Euclidean coordinates. -/
+/- **Periodic points lie in the absorbing set**, in Euclidean coordinates. -/
 theorem mem_image_of_flowV_eq_self {v : ClassSpace piv} (hv : v ∈ PV W piv c) {τ : ℝ}
     (hτ : 0 < τ) (hfix : flowV G W piv c τ v = v) : v ∈ vOf piv '' K := by
   have h1 : G.flow τ (xOf W piv c v) = xOf W piv c v := by
     rw [← xOf_flowV hG hW hex hv hτ.le, hfix]
   exact ⟨_, G.mem_of_flow_eq_self hG hex habs (mem_classSet_xOf hW hv) hτ h1, vOf_xOf v⟩
 
-/-- **Equilibria lie in the absorbing set**, in Euclidean coordinates. -/
+/- **Equilibria lie in the absorbing set**, in Euclidean coordinates. -/
 theorem mem_image_of_FV_eq_zero {v : ClassSpace piv} (hv : v ∈ PV W piv c)
     (hF : FV G W piv c v = 0) : v ∈ vOf piv '' K := by
   have h1 : G.f (xOf W piv c v) = 0 := (FV_eq_zero_iff hW hW.2.1 v).1 hF
   exact ⟨_, G.mem_of_f_eq_zero hG hex habs (mem_classSet_xOf hW hv) h1, vOf_xOf v⟩
 
 include hG hW hex habs in
-/-- **A compact set absorbing compact sets**, in Euclidean coordinates. -/
+/- **A compact set absorbing compact sets**, in Euclidean coordinates. -/
 theorem exists_absorbingV (hK : IsCompact K) (hKc : K ⊆ classSet W c) :
     ∃ A : Set (ClassSpace piv), IsCompact A ∧ A ⊆ PV W piv c ∧ vOf piv '' K ⊆ A ∧
       ∀ C, IsCompact C → C ⊆ PV W piv c →
@@ -400,7 +400,7 @@ theorem exists_absorbingV (hK : IsCompact K) (hKc : K ⊆ classSet W c) :
 
 end Dissip
 
-/-- **The derivative of the vector field is injective on the positive class** when `det M ≠ 0`. -/
+/- **The derivative of the vector field is injective on the positive class** when `det M ≠ 0`. -/
 theorem injective_fderiv_FV (hG : G.Admissible) (hW : IsRowReducedConservation G.N W piv)
     {v : ClassSpace piv} (hdet : (G.M W piv (xOf W piv c v)).det ≠ 0) :
     Function.Injective (fderiv ℝ (FV G W piv c) v) := by
