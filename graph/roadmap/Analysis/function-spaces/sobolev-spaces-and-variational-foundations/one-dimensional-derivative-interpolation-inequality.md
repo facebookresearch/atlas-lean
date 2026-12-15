@@ -1,14 +1,12 @@
 # One-dimensional first-derivative interpolation inequality
 
-On the full line or a half-line, the $L^p$ norm of the first derivative is controlled by a geometric mean of the $L^r$ norm of the second derivative and the $L^q$ norm of the function.
-
-Let $I$ be either the real line $\mathbb{R}$ or a half-line, let $1 \le q, r \le \infty$, and let $p$ satisfy
+Let $I$ be either the real line $\mathbb{R}$ or a half-line, let $1 \le q < \infty$ and $1 < r < \infty$, and let $p$ satisfy
 
 $$
-\frac{1}{p} = \frac{1}{2}\left(\frac{1}{r} + \frac{1}{q}\right),
+\frac{1}{p} = \frac{1}{2}\left(\frac{1}{r} + \frac{1}{q}\right).
 $$
 
-with $1 \le p \le \infty$. Then there exists an absolute constant $c > 0$ such that for every $u \in W^{2,r}(I) \cap L^q(I)$,
+Then there exists an absolute constant $c > 0$ such that for every twice continuously differentiable $u$ on $I$ with $u \in L^q(I)$ and $D^2 u \in L^r(I)$,
 
 $$
 \|D u\|_{L^p(I)} \le c \|D^2 u\|_{L^r(I)}^{1/2} \|u\|_{L^q(I)}^{1/2},
@@ -18,7 +16,7 @@ where $\|D u\|_{L^p(I)}$ and $\|D^2 u\|_{L^r(I)}$ are the $L^p$ and $L^r$ norms 
 
 ## Depends on
 
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-sobolev-wk.md)
+None.
 
 ## Proof depends on
 
@@ -26,8 +24,9 @@ None.
 
 ## Expansion
 
-Prove that the interpolation estimate on a bounded interval holds (left as an exercise in Nirenberg, Lecture II).
+- Prove that there is an absolute constant $\bar c > 0$ such that for every bounded interval $J \subseteq I$ of length $\lambda$, $\int_J |Du|^p\,dx \le \bar c^{\,p} \lambda^{1+p-p/r} \bigl(\int_J |D^2 u|^r\,dx\bigr)^{p/r} + \bar c^{\,p} \lambda^{-(1+p-p/r)} \bigl(\int_J |u|^q\,dx\bigr)^{p/q}$ (stated without proof in Nirenberg, Lecture II, Lemma (2.7), p. 130).
+- Prove that the inequality follows from the bound $\int_0^L |Du|^p\,dx \le 2 \bar c^{\,p} \bigl(\int_0^\infty |D^2 u|^r\,dx\bigr)^{p/2r} \bigl(\int_0^\infty |u|^q\,dx\bigr)^{p/2q}$ for every $L > 0$ (stated without proof in Nirenberg, Lecture II, p. 130).
 
 ## Sources
 
-- [L. Nirenberg, On elliptic partial differential equations, *Ann. Scuola Norm. Sup. Pisa* (3) 13 (1959), 115–162](https://www.numdam.org/item/ASNSP_1959_3_13_2_115_0/), Lecture II, inequality (2.6), pp. 130–131.
+- [L. Nirenberg, On elliptic partial differential equations, *Ann. Scuola Norm. Sup. Pisa* (3) 13 (1959), 115–162](https://www.numdam.org/item/ASNSP_1959_3_13_2_115_0/), Lecture II, inequality (2.6), pp. 129–131.

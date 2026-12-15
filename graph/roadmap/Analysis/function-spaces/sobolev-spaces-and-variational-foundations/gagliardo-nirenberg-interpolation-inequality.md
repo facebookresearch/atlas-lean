@@ -29,13 +29,11 @@ The page assumes $u \in W^{m,r}(\mathbb{R}^n)$ and states only the range $1 \le 
 
 ## Expansion
 
-Prove that (2.2) for every $a$ follows from the extreme values $a = j/m$ and $a = 1$ (stated without proof in Nirenberg, Lecture II).
-
-Prove that the Sobolev case (2.4) holds for $1 < r \le \infty$ with $r \ne n$ (stated without proof in Nirenberg, Lecture II).
-
-Prove that (2.2) holds in exceptional case 2 (stated without proof in Nirenberg, Lecture II).
-
-Prove that the case $a = j/m$ for general $m$ follows from the case $j = 1$, $m = 2$ by induction on $m$ (stated without proof in Nirenberg, Lecture II).
+- Prove that, for given $j < m$ with $m - j < n/r$, the inequality for every $\theta \in [j/m, 1]$ follows from its two extreme cases $\theta = j/m$ and $\theta = 1$ (stated without proof in Nirenberg, Lecture II, p. 126).
+- Prove that the case $\theta = 1$ for every $j < m$ with $m - j < n/r$ follows from the case $j = 0$, $m = 1$ (stated without proof in Nirenberg, Lecture II, p. 126).
+- Prove that the case $\theta = j/m$ for every $j < m$ follows from the case $j = 1$, $m = 2$ by induction on $m$ (stated without proof in Nirenberg, Lecture II, p. 129).
+- Prove that for $j = 0$, $m = 1$, $r = n \ge 2$ and $1 \le q \le p < \infty$ there is a constant $C$ depending only on $n$, $q$ and $p$ such that every $u \in L^q(\mathbb{R}^n)$ with $D u \in L^n(\mathbb{R}^n)$ satisfies $\|u\|_{L^p(\mathbb{R}^n)} \le C \|D u\|_{L^n(\mathbb{R}^n)}^{1-q/p} \|u\|_{L^q(\mathbb{R}^n)}^{q/p}$ (stated without proof in Nirenberg, Lecture II, p. 129).
+- Prove the inequality for $m - j \ge n/r$ and every $\theta$ in the stated range (stated without proof in Nirenberg, Lecture II, p. 125).
 
 ## Sources
 
