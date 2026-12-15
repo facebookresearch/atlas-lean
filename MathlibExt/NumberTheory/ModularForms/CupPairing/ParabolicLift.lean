@@ -62,6 +62,7 @@ variable (f : SL(2, ℤ) ⧸ Γ → ℤ)
 
 private def cfun (g : SL(2, ℤ)) : ℤ := f (QuotientGroup.mk g)
 
+omit [Γ.FiniteIndex] in
 private theorem cfun_mul_mem (g x : SL(2, ℤ)) (hx : x ∈ Γ) : cfun Γ f (g * x) = cfun Γ f g := by
   unfold cfun
   congr 1
@@ -74,6 +75,7 @@ private theorem cfun_neg (g : SL(2, ℤ)) : cfun Γ f (-g) = cfun Γ f g := by
   exact cfun_mul_mem Γ f g _ hneg
 
 include hneg in
+omit [Γ.FiniteIndex] in
 private theorem neg_one_smul (q : SL(2, ℤ) ⧸ Γ) : (-1 : SL(2, ℤ)) • q = q := by
   induction q using QuotientGroup.induction_on with
   | H g =>
@@ -99,6 +101,7 @@ private theorem nonempty_potentials : Nonempty (Potentials Γ f) := by
 
 variable {Γ f} (P : Potentials Γ f)
 
+omit [Γ.FiniteIndex] in
 private theorem a_neg (g : SL(2, ℤ)) : P.a (-g) = P.a g := neg_invariant_of_S P.a P.ha g
 
 private theorem a_mul_sub_eq (γ : SL(2, ℤ)) (hγ : γ ∈ Γ) (g : SL(2, ℤ)) :
