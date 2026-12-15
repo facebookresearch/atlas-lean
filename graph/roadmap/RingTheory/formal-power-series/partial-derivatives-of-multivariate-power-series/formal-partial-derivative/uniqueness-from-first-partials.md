@@ -6,7 +6,7 @@ The hypothesis on $R$ requires cancellation of positive integer multiples, not t
 
 ## Related results
 
-- [Factorial times a coefficient is a constant term of an iterated derivative](factorial-smul-coeff-eq-constant-coeff-i.md)
+- [Factorial times a coefficient is a constant term of an iterated derivative](../factorial-smul-coeff-eq-constant-coeff-i.md)
 
 ## Sources
 
