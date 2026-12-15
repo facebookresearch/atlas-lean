@@ -35,7 +35,7 @@ $v=s(s^3-2r^3)/(r^3+s^3)$. If $rs=0$ the third point coincides with the original
 Source: posed as an exercise in F. Lemmermeyer,
 [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1, via the tangent
 at $(2,1)$. The general factorization and coordinates are derived here. -/
-public theorem difference_cubic_tangent_third_point {K : Type*} [Field K] [CharZero K]
+public theorem difference_cubic_tangent_third_point {K : Type*} [Field K]
     (r s : K) (_hN : r ^ 3 - s ^ 3 ≠ 0) (hD : r ^ 3 + s ^ 3 ≠ 0) :
     let N := r^3-s^3
     let D := r^3+s^3
