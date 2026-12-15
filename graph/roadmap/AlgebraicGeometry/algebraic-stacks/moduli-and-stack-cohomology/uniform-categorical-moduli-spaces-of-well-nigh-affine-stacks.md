@@ -1,6 +1,6 @@
 # Uniform categorical moduli spaces of well-nigh affine stacks
 
-**Lemma.** Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algebraic-stacks.md). Fix $f \colon \mathcal{X} \to M$ given by the [affine categorical moduli-space lemma](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md). Then $f$ is a [uniform categorical moduli space](categorical-and-coarse-moduli-spaces.md) in the category of algebraic spaces: for every flat morphism of algebraic spaces $M' \to M$, the morphism $M' \times_M \mathcal{X} \to M'$ is universal for morphisms to algebraic spaces.
+Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algebraic-stacks.md). Fix $f \colon \mathcal{X} \to M$ given by the [affine categorical moduli-space lemma](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md). Then $f$ is a [uniform categorical moduli space](categorical-and-coarse-moduli-spaces.md) in the category of algebraic spaces: for every flat morphism of algebraic spaces $M' \to M$, the morphism $M' \times_M \mathcal{X} \to M'$ is universal for morphisms to algebraic spaces.
 
 ## Depends on
 
@@ -13,11 +13,6 @@
 ## Proof depends on
 
 - [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
-- Tag 0DUR: extension of the universal property to algebraic-space targets and flat algebraic-space base changes.
-
-## Expansion
-
-Establish the universal property for arbitrary algebraic-space targets after every flat algebraic-space base change.
 
 ## Sources
 

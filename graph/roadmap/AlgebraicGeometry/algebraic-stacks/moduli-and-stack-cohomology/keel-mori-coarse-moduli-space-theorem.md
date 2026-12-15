@@ -14,16 +14,6 @@ such that:
 2. (**Coarse moduli space over locally Noetherian bases**) When $\mathcal{X}$ is locally of finite presentation over a locally Noetherian base $S$ (Keel–Mori Theorem 1.1; Olsson Theorem 11.1.2), for every algebraically closed field $\Omega$ the induced map $|\mathcal{X}(\Omega)|/{\cong} \to M(\Omega)$ is bijective, so $f \colon \mathcal{X} \to M$ is a **coarse moduli space** (and likewise in the general quasi-separated case by Rydh Theorem 6.12).
 3. (**Separated Deligne–Mumford stacks**) If $\mathcal{X}$ is a separated Deligne–Mumford stack (more generally any separated algebraic stack whose diagonal is finite), then $\mathcal{I}_{\mathcal{X}} \to \mathcal{X}$ is finite as a base change of $\Delta_{\mathcal{X}}$, so the theorem applies directly.
 
-## Expansion
-
-Use the [well-nigh affine definition](well-nigh-affine-algebraic-stacks.md) and [finite locally free groupoid characterization](finite-locally-free-groupoid-presentation-of-well-nigh-affine-stacks.md), the [affine categorical construction](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md) and its [algebraic-space universal property](uniform-categorical-moduli-spaces-of-well-nigh-affine-stacks.md), [étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md), [separated étale descent over a well-nigh affine stack](separated-etale-descent-over-well-nigh-affine-stacks.md), the [finite-inertia covering](etale-local-well-nigh-affine-covering-for-finite-inertia.md), and the [gluing and geometric-point identification](gluing-local-moduli-spaces-in-the-keel-mori-theorem.md).
-
-Complete the proofs specified in these supporting pages, including the invariant-subring construction, the externally cited base-change and geometric-point results, the étale-equivalence-relation criterion, and the verifications of descent and cartesianness.
-
-Resolve the presentation alignment: the Stacks Project's characterization uses finite locally free groupoids and quotient stacks $[U/R]$.
-
-Align the locally Noetherian coarse-moduli and general quasi-separated Rydh clauses with their cited sources. The Stacks Project's general theorem and its local geometric-point argument do not state those additional clauses with their hypotheses. Establish the separated Deligne–Mumford and finite-diagonal inertia implications, and clarify the role of [Zariski's main theorem](../algebraic-spaces/zariskis-main-theorem-for-algebraic-spaces.md) in the cartesian-square argument.
-
 ## Depends on
 
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
@@ -41,16 +31,10 @@ Align the locally Noetherian coarse-moduli and general quasi-separated Rydh clau
 - [Étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md)
 - [Separated étale descent over well-nigh affine stacks](separated-etale-descent-over-well-nigh-affine-stacks.md)
 - [Étale-local well-nigh affine covering for finite inertia](etale-local-well-nigh-affine-covering-for-finite-inertia.md)
-- [Gluing local moduli spaces in the Keel–Mori theorem](gluing-local-moduli-spaces-in-the-keel-mori-theorem.md)
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Inertia stack and relative inertia of an algebraic stack](../artin-and-deligne-mumford-stacks/inertia-stack-of-an-algebraic-stack.md)
 - [Quotient of an étale equivalence relation is an algebraic space](../algebraic-spaces/quotient-of-an-etale-equivalence-relation-is-an-algebraic-space.md)
 - [Zariski's main theorem for algebraic spaces](../algebraic-spaces/zariskis-main-theorem-for-algebraic-spaces.md)
-- Tag 0DUL and Tag 0DUM: the definition and groupoid characterization.
-- Tag 0DUP and Tag 0DUR: affine construction and algebraic-space uniformity.
-- Tag 0DUQ and Tag 0DUS: étale descent and cartesian squares.
-- Tag 0DUE and Tag 0DUT: the local covering, étale equivalence relation, gluing, and geometric-point argument.
-- Keel–Mori Theorem 1.1, Olsson Theorem 11.1.2, and Rydh Theorem 6.12: alignment of the coarse-moduli clauses.
 
 ## Sources
 
