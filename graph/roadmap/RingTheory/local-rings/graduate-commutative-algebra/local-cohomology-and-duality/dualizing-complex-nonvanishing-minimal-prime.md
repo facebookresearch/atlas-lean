@@ -10,12 +10,13 @@ Let $(A, \mathfrak m, \kappa)$, with [residue field](../../local-rings-and-resid
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 
 ## Expansion
 
 - Define minimal primes of a ring.
-- Define the derived category $D(A)$, $R\operatorname{Hom}$, the derived tensor product and the groups $\operatorname{Ext}^i_A(M, \omega_A^\bullet)$.
-- Prove that for a ring map $R \to R'$ and $K, M \in D(R)$ the map $R\operatorname{Hom}_R(K, M) \otimes_R^{\mathbf L} R' \to R\operatorname{Hom}_{R'}(K \otimes_R^{\mathbf L} R', M \otimes_R^{\mathbf L} R')$ is an isomorphism when $R \to R'$ is flat, $K$ is pseudo-coherent and $M \in D^+(R)$ (Stacks, More on Algebra, Tag 0A6A).
+- Define $R\operatorname{Hom}$, the derived tensor product and the groups $\operatorname{Ext}^i_A(M, \omega_A^\bullet)$.
+- Prove that for a ring map $R \to R'$ and $K, M$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(R)$ the map $R\operatorname{Hom}_R(K, M) \otimes_R^{\mathbf L} R' \to R\operatorname{Hom}_{R'}(K \otimes_R^{\mathbf L} R', M \otimes_R^{\mathbf L} R')$ is an isomorphism when $R \to R'$ is flat, $K$ is pseudo-coherent and $M \in D^+(R)$ (Stacks, More on Algebra, Tag 0A6A).
 - Prove that if $(A, \mathfrak m, \kappa)$ is a Noetherian local ring with normalized dualizing complex $\omega_A^\bullet$ and $A \to B$ is surjective, then $R\operatorname{Hom}_A(B, \omega_A^\bullet)$ is a normalized dualizing complex for $B$ (Stacks, Dualizing Complexes, Tag 0A7N).
 - Prove that for a Noetherian local ring with normalized dualizing complex $\omega_A^\bullet$ and a finite module $M$ with $d = \dim(\operatorname{Supp}(M))$, a nonzero $\operatorname{Ext}^i_A(M, \omega_A^\bullet)$ has $i \in \{-d, \ldots, 0\}$ and support of dimension at most $-i$ (Stacks, Dualizing Complexes, Tag 0A7U, parts (1) and (2)).
 - Prove that if $A$ is a Noetherian ring with dualizing complex $\omega_A^\bullet$ and $B = S^{-1}A$, then $\omega_A^\bullet \otimes_A B$ is a dualizing complex for $B$ (Stacks, Dualizing Complexes, Tag 0A7G).

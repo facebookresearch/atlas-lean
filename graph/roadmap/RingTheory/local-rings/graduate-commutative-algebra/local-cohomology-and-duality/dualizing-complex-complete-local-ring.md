@@ -9,11 +9,15 @@ Let $A$ be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Adically complete modules](../../adic-completion/adically-complete-module.md)
 
+## Proof depends on
+
+- [Gorenstein local ring](../../depth-and-regular-sequences/gorenstein-local-ring.md)
+- [A regular local ring is Gorenstein](../../regular-local-rings/regular-local-gorenstein.md)
+- [Cohen structure theorem](../../adic-completion/cohen-structure-theorem.md)
+
 ## Expansion
 
-- Define Gorenstein local rings.
-- Prove that a regular local ring is Gorenstein (Stacks, Dualizing Complexes, Tag 0AWX).
-- Prove that a complete local ring whose maximal ideal is finitely generated is isomorphic to a quotient $\Lambda[[x_1, \ldots, x_n]]/I$ where $\Lambda$ is a field or a Cohen ring (Stacks, Algebra, Tag 032A).
+- Prove that a power series ring $\Lambda[[x_1, \ldots, x_n]]$ over a field or a Cohen ring $\Lambda$ is a regular local ring.
 - Prove that if $A \to B$ is a surjective homomorphism of Noetherian rings and $\omega_A^\bullet$ is a dualizing complex, then $R\operatorname{Hom}(B, \omega_A^\bullet)$ is a dualizing complex for $B$ (Stacks, Dualizing Complexes, Tag 0A7I).
 
 ## Sources
