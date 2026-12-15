@@ -15,7 +15,7 @@ If $D_U$, $D_V$ and $D_{U \cap V}$ are isomorphisms for open $U, V \subseteq M$,
 - Prove that the last vertex of $\Delta^n$ represents a generator of $H_0(\Delta^n; R)$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
 - Prove that every open subset of $\mathbb{R}^n$ is a countable union of nonempty bounded convex open sets (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
 - Prove that a closed manifold is a finite union of open subsets homeomorphic to $\mathbb{R}^n$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
-- Prove that every compact subset of a union of an increasing sequence, more generally a totally ordered family, of open sets is contained in some member of the family (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that every [compact subset](../../compactness/compact-subsets/compact-subset.md) of a union of an increasing sequence, more generally a totally ordered family, of open sets is contained in some member of the family (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
 
 ## Depends on
 
