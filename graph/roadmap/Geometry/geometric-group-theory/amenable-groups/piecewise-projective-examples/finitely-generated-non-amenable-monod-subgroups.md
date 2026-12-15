@@ -1,6 +1,6 @@
 # Finitely generated non-amenable subgroups of Monod's groups
 
-**Corollary.** Let $A \le \mathbb{R}$ be a subring with $A \neq \mathbb{Z}$. There exists a finitely generated subgroup $K \le H(A)$ that admits no left-invariant mean and contains no non-abelian free subgroup.
+Let $A \le \mathbb{R}$ be a [subring](../../../../Algebra/rings-and-fields/subring.md) with $A \neq \mathbb{Z}$. There exists a [finitely generated](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) [subgroup](../../../../GroupTheory/group-basics/subgroup.md) $K \le H(A)$ of [Monod's group $H(A)$](monod-piecewise-projective-homeomorphism-groups.md) that admits no [left-invariant mean](../left-invariant-mean.md) and contains no non-abelian free subgroup.
 
 ## Depends on
 
@@ -13,11 +13,10 @@
 
 - [Non-amenability of H(A) for A different from the integers](monod-groups-are-non-amenable.md)
 - [Monod's piecewise projective groups contain no non-abelian free subgroup](monod-piecewise-projective-groups-have-no-free-subgroups.md)
-- Monod, the text immediately preceding Corollary 3: writing $H(A)$ as the directed union of its finitely generated subgroups.
 
 ## Expansion
 
-State the result that a directed union of amenable groups is amenable, which the directed-union argument uses. The union is over all finitely generated subgroups of $H(A)$; no countability hypothesis on $A$ or $H(A)$ appears in Corollary 3.
+- Prove that a group that is a directed union of subgroups each admitting a left-invariant mean admits a left-invariant mean (Monod, before Corollary 3, stated without proof).
 
 ## Sources
 

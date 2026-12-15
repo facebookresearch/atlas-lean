@@ -1,18 +1,14 @@
 # Countable dense subrings in Monod's non-amenability argument
 
-**Lemma.** Let $A \le \mathbb{R}$ be a subring with $A \neq \mathbb{Z}$. There exists a countable subring $A' \le A$ that is dense in $\mathbb{R}$ with its usual topology.
+Let $A \le \mathbb{R}$ be a [subring](../../../../Algebra/rings-and-fields/subring.md) with $A \neq \mathbb{Z}$. There exists a countable subring $A' \le A$ that is dense in $\mathbb{R}$ with its usual topology.
 
 ## Depends on
 
-None.
-
-## Proof depends on
-
-- Monod, Proof of Theorem 1: the assertion that $A$ contains a countable dense subring $A'$.
+- [Subring](../../../../Algebra/rings-and-fields/subring.md)
 
 ## Expansion
 
-Prove that every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$ contains a countable dense subring.
+- Prove that every subring $A\le\mathbb R$ with $A\neq\mathbb Z$ contains a countable subring that is dense in $\mathbb R$ (Monod, Proof of Theorem 1, stated without proof).
 
 ## Sources
 

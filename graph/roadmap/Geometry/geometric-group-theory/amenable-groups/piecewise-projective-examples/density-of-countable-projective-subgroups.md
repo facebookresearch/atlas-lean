@@ -1,19 +1,14 @@
 # Density of countable projective subgroups
 
-**Lemma.** Let $A \le \mathbb{R}$ be a countable subring that is dense in $\mathbb{R}$ with its usual topology. Then $\Gamma := \mathrm{PSL}_2(A)$ is a countable dense subgroup of $\mathrm{PSL}_2(\mathbb{R})$, with the usual topology on the latter group.
+Let $A \le \mathbb{R}$ be a countable [subring](../../../../Algebra/rings-and-fields/subring.md) that is dense in $\mathbb{R}$ with its usual topology. Then $\Gamma := \mathrm{PSL}_2(A)$, the group of [projective maps](projective-map.md) given by matrices in $\mathrm{SL}_2(A)$, is a countable dense [subgroup](../../../../GroupTheory/group-basics/subgroup.md) of $\mathrm{PSL}_2(\mathbb{R})$, with the usual topology on the latter [group](../../../../GroupTheory/group-basics/group.md).
 
 ## Depends on
 
 - [Projective action of SL₂(A) on the real projective line](projective-map.md)
-- [Projective special linear group](../../../../GroupTheory/orders-and-spectra/element-orders-of-extensions-of-projective-linea/psl.md)
-
-## Proof depends on
-
-- Monod, Proof of Theorem 1: the assertion that $\mathrm{PSL}_2(A)$ is countable and dense in $\mathrm{PSL}_2(\mathbb{R})$ for countable dense $A$.
 
 ## Expansion
 
-Prove that density of the real subring $A$ implies density of $\mathrm{PSL}_2(A)$ in $\mathrm{PSL}_2(\mathbb{R})$.
+- Prove that $\mathrm{PSL}_2(A)$ is countable and dense in $\mathrm{PSL}_2(\mathbb R)$ when $A$ is a countable subring dense in $\mathbb R$ (Monod, Proof of Theorem 1, stated without proof).
 
 ## Sources
 

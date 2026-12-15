@@ -1,6 +1,6 @@
 # Non-amenability of H(A) for A different from the integers
 
-**Theorem.** For every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$, Monod's group $H(A)$ admits no left-invariant mean; equivalently, it is non-amenable.
+For every [subring](../../../../Algebra/rings-and-fields/subring.md) $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$, [Monod's group $H(A)$](monod-piecewise-projective-homeomorphism-groups.md) admits no [left-invariant mean](../left-invariant-mean.md).
 
 ## Depends on
 
@@ -18,15 +18,12 @@
 - [Projective action of SL₂(A) on the real projective line](projective-map.md)
 - [Subgroups of groups with a left-invariant mean admit one](../invariant-means/invariant-means-pass-to-subgroups.md)
 - [Zimmer-amenable G-space](../../../../GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/zimmer-amenable-g-space.md)
-- Monod, Proof of Theorem 1 and the paragraph preceding it: countability of $H(A)$ for countable $A$, almost-everywhere freeness of the projective action, and the cited action-amenability and relation-amenability steps listed below.
 
 ## Expansion
 
-The Proof of Theorem 1 uses the inclusion $H(A') \le H(A)$ for the countable dense subring $A' \le A$, and countability of $H(A')$. State both as results.
-
-State the cited results of the orbit-relation argument: Carrière–Ghys [22, Théorème 3] on the non-amenability of the multiplication orbit relation of a countable dense subgroup of $\mathrm{PSL}_2(\mathbb{R})$; preservation of amenability under extensions, cited as Zimmer [2.4] and Adams–Elliott–Giordano [Corollary C]; the equivalence between Zimmer amenability of an almost-everywhere free countable-group action and amenability of its orbit relation, with Zimmer [20, 4.3] and Adams–Elliott–Giordano [Theorem A] cited in the preceding paragraph; and amenability of the orbit relation of a measurable action of a countable amenable group, cited there as Schmidt [1.6(1)].
-
-State the results, used in the proof, that a non-trivial projective transformation has at most two fixed points, and that removing the null point $\infty$ does not change the relevant measure-amenability conclusion. It cites Kechris–Miller [9.3] for preservation under restriction and observes that $\{\infty\}$ is a null set. Proposition 9 supplies the orbit comparison on the complement of $\infty$.
+- Prove that for a countable dense subgroup $\Gamma$ of $\mathrm{PSL}_2(\mathbb R)$, the equivalence relation on $\mathrm{PSL}_2(\mathbb R)$ induced by the multiplication action of $\Gamma$ is not amenable (Monod, Proof of Theorem 1, citing Carrière and Ghys, Théorème 3).
+- Prove that amenability of a measurable action is preserved under extensions (Monod, Proof of Theorem 1, citing Zimmer and Adams, Elliott and Giordano).
+- Prove that a non-trivial element of $\mathrm{PSL}_2(\mathbb R)$ has at most two fixed points on the real projective line (Monod, Proof of Theorem 1, stated without proof).
 
 ## Sources
 
