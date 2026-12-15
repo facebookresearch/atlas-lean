@@ -43,7 +43,8 @@ is claimed, and neither uniqueness nor existence for a given `f`.
   `sin(kπx)`.
 - `HingedBeam.IsHingedBeamSolution.curvature_eq`,
   `HingedBeam.IsHingedBeamSolution.beamEquation_eq`: the second derivative at the ends and the
-  beam equation, read off from any smooth function that agrees with the solution.
+  beam equation, read off from any function with the given derivatives that agrees with the
+  solution.
 
 ## iii. Table of contents
 
@@ -108,14 +109,14 @@ def IsHingedBeamSolution (a : ℝ) (f : ℝ → ℝ) (y : ℝ → ℝ → ℝ) :
 /-! ## B. The sine modes -/
 
 /-- The derivative of `u ↦ sin (c * u)`. -/
-lemma hasDerivAt_sin_mul (c s : ℝ) :
+private lemma hasDerivAt_sin_mul (c s : ℝ) :
     HasDerivAt (fun u : ℝ => Real.sin (c * u)) (c * Real.cos (c * s)) s := by
   have h : HasDerivAt (fun u : ℝ => c * u) c s := by
     simpa using (hasDerivAt_id s).const_mul c
   exact h.sin.congr_deriv (mul_comm _ _)
 
 /-- The derivative of `u ↦ cos (c * u)`. -/
-lemma hasDerivAt_cos_mul (c s : ℝ) :
+private lemma hasDerivAt_cos_mul (c s : ℝ) :
     HasDerivAt (fun u : ℝ => Real.cos (c * u)) (-(c * Real.sin (c * s))) s := by
   have h : HasDerivAt (fun u : ℝ => c * u) c s := by
     simpa using (hasDerivAt_id s).const_mul c
