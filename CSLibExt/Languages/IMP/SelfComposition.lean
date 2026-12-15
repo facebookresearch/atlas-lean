@@ -188,11 +188,12 @@ theorem forall_bigStep_iff_valid_twoRunProduct (c : Cmd)
    - for all states $s_0, s_1, t_0, t_1$ with $\mathit{Pre}(s_0, s_1)$,
      $\langle c, s_0 \rangle \Downarrow t_0$ and $\langle c, s_1 \rangle \Downarrow t_1$, we have
      $\mathit{Post}(t_0, t_1)$;
-   - the partial-correctness Hoare triple
-     $\{\langle s_0, s_1 \rangle \mid \mathit{Pre}(s_0, s_1)\}\ c^{(0)} ; c^{(1)}\
-     \{\langle t_0, t_1 \rangle \mid \mathit{Post}(t_0, t_1)\}$ is valid: every terminating run
-     of $c^{(0)} ; c^{(1)}$ from a state $\langle s_0, s_1 \rangle$ with $\mathit{Pre}(s_0, s_1)$
-     ends in a state $\langle t_0, t_1 \rangle$ with $\mathit{Post}(t_0, t_1)$.
+   - the partial-correctness Hoare triple with precondition
+     $\{\langle s_0, s_1 \rangle \mid \mathit{Pre}(s_0, s_1)\}$, command $c^{(0)} ; c^{(1)}$ and
+     postcondition $\{\langle t_0, t_1 \rangle \mid \mathit{Post}(t_0, t_1)\}$ is valid: every
+     terminating run of $c^{(0)} ; c^{(1)}$ from a state $\langle s_0, s_1 \rangle$ with
+     $\mathit{Pre}(s_0, s_1)$ ends in a state $\langle t_0, t_1 \rangle$ with
+     $\mathit{Post}(t_0, t_1)$.
 
 Part 2 concerns pairs of terminating runs only.
 
