@@ -32,26 +32,19 @@ No proof prerequisite is linked yet. The reduction uses undecidability of haltin
 
 ## Expansion
 
-**Reduction.** The proof reduces the halting problem for deterministic channel machines, which is undecidable (Brand and Zafiropulo). Such a machine is a finite automaton with one unbounded FIFO channel; its transitions write ($m!$) or read ($m?$) a message, and writes are deterministic. A computation halts when it reaches the halting location. The reduction maps a channel machine $\mathcal S$ to a deterministic untimed finite automaton $\mathcal A$ and a formula $\phi=\exists\pi_a\,\forall\pi_b\,(\psi_1\wedge\psi_2\wedge\psi_3\wedge\psi_4)$ such that $\mathcal S$ halts iff $[\![\mathcal A]\!]$ satisfies $\phi$.
-
-**The model.** $\mathcal A$ follows the transition graph of $\mathcal S$ and accepts three kinds of traces:
-1. sequences of reads and writes that respect the transitions, though not necessarily the channel contents, from a begin marker to the halting location;
-2. a single read marker;
-3. a two-event probe $p^1$ then $q^1$.
-
-**The formula.**
-- $\psi_1$ makes $\pi_a$ a trace of the first kind.
-- The universally quantified $\pi_b$ then ranges over markers and probes. Through history subformulas with intervals $\ge1$, $=1$ and $<1$:
-  - $\psi_2$ forces every read in $\pi_a$ at least one time unit after the begin marker;
-  - $\psi_3$ forces each read $m?$ to be preceded by a write $m!$ exactly one time unit earlier;
-  - $\psi_4$ forces each write $m!$ to be followed by a read $m?$ exactly one time unit later, unless the halting location comes first.
-
-Together these encode the FIFO channel by timestamps, so an accepted $\pi_a$ is a halting computation.
-
-**Missing steps and prerequisites.**
-- *Halting for channel machines.* The required result is undecidability of reaching the designated halting location, from the initial location with an empty reliable FIFO channel and with arbitrary final channel contents. This prerequisite is not linked.
-- *The $\forall^*\exists^*$ case.* The source states it without a separate argument. With the source's pointwise negation, a negated proposition, like the proposition itself, fails at a time where the trace has no event. So negating the quantifier-free part of the $\exists\forall$ formula does not by itself give a formula with the complementary model-checking answer. A dual construction or a negation lemma is needed.
-- *Deterministic one-clock specification.* The restricted form in the remarks additionally needs the translation of the history-only past fragment into deterministic timed automata (Doyen, Geeraerts, Raskin and Reichert), cited but not proved in the source.
+- Define a deterministic channel machine $\mathcal S = (S, s_0, s_{\mathrm{halt}}, M, \Delta)$: finite sets $S$ of locations and $M$ of messages, locations $s_0 \ne s_{\mathrm{halt}}$, and transitions $\Delta \subseteq S \times \{m!, m? : m \in M\} \times S$ such that $(s, q, s'), (s, q, s'') \in \Delta$ implies $s' = s''$ and a write $(s, m!, s')$ is the only transition leaving $s$; without loss of generality no transition enters $s_0$ or leaves $s_{\mathrm{halt}}$, and every transition $(s_0, q, s')$ is a write with $s' \ne s_{\mathrm{halt}}$. Its configurations $(s, x) \in S \times M^*$ move by $(s, x) \to (s', xm)$ for $(s, m!, s') \in \Delta$ and $(s, mx) \to (s', x)$ for $(s, m?, s') \in \Delta$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Define that a deterministic channel machine *halts* if some sequence of moves leads from $(s_0, \varepsilon)$ to $(s_{\mathrm{halt}}, x)$ for some $x \in M^*$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Prove that it is undecidable whether a given deterministic channel machine halts (used without proof in Ho, Zhou and Jones, proof of Theorem 13, citing Brand and Zafiropulo).
+- Define, for a deterministic channel machine $\mathcal S$, the deterministic untimed finite automaton $\mathcal A$ over $2^{AP}$, with $AP = \{m^!, m^? : m \in M\} \cup \{p^{\mathrm{begin}}, p^{\mathrm{end}}, p^{\mathrm{read}}, p^1, q^1\}$, on the locations $S \cup \{s_1\}$ with initial location $s_0$ and only accepting location $s_{\mathrm{halt}}$: a transition $s \xrightarrow{\{m^?\}} s'$ for each $(s, m?, s') \in \Delta$ and likewise for writes, with $p^{\mathrm{begin}}$ also holding on transitions leaving $s_0$ and $p^{\mathrm{end}}$ on transitions entering $s_{\mathrm{halt}}$, plus the transitions $s_0 \xrightarrow{\{p^{\mathrm{read}}\}} s_{\mathrm{halt}}$ and $s_0 \xrightarrow{\{p^1\}} s_1 \xrightarrow{\{q^1\}} s_{\mathrm{halt}}$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Define the history operator: $\triangleleft_I \varphi$ holds at a time $t$ of a trace if there is an event time $t' < t$ with $t - t' \in I$ at which $\varphi$ holds, and $\varphi$ fails at every event time strictly between $t'$ and $t$ (Ho, Zhou and Jones, before Theorem 13).
+- Define $\psi_1 = \mathsf F\, p^{\mathrm{end}}_a$, where a proposition with subscript $a$ or $b$ is evaluated on the trace $\pi_a$ or $\pi_b$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Define $\psi_2 = \mathsf F(p^{\mathrm{read}}_b \wedge \psi_R) \Rightarrow \mathsf F(p^{\mathrm{read}}_b \wedge \triangleleft_{\ge 1} p^{\mathrm{begin}}_a)$ with $\psi_R = \bigvee_{m \in M} m^?_a$, where a proposition with subscript $a$ or $b$ is evaluated on the trace $\pi_a$ or $\pi_b$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Define $\psi_3 = \bigwedge_{m \in M} \Big(\mathsf F(q^1_b \wedge m^?_a) \Rightarrow \big(\mathsf F(p^{\mathrm{begin}}_a \wedge \mathsf F\, p^1_b) \wedge \mathsf F(q^1_b \wedge \triangleleft_{=1} p^1_b) \Rightarrow \mathsf F(p^1_b \wedge m^!_a)\big)\Big)$, where a proposition with subscript $a$ or $b$ is evaluated on the trace $\pi_a$ or $\pi_b$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Define $\psi_4 = \bigwedge_{m \in M} \Big(\mathsf F(p^1_b \wedge m^!_a) \Rightarrow \mathsf F(p^{\mathrm{end}}_a \wedge \triangleleft_{<1} p^1_b) \vee \big(\mathsf F(q^1_b \wedge \triangleleft_{=1} p^1_b) \Rightarrow \mathsf F(q^1_b \wedge m^?_a)\big)\Big)$, where a proposition with subscript $a$ or $b$ is evaluated on the trace $\pi_a$ or $\pi_b$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Define the closed formula $\phi = \exists \pi_a\, \forall \pi_b\, (\psi_1 \wedge \psi_2 \wedge \psi_3 \wedge \psi_4)$ (Ho, Zhou and Jones, proof of Theorem 13).
+- Prove that $\mathcal S$ halts if and only if $[\![\mathcal A]\!]$ satisfies $\phi$ in the asynchronous semantics (Ho, Zhou and Jones, proof of Theorem 13).
+- Prove that [model checking](finite-timed-hypermtl-model-checking.md) closed $\forall^*\exists^*$-HyperMTL formulas against [timed automata](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-automaton.md) is undecidable in the asynchronous semantics (stated without proof in Ho, Zhou and Jones, Theorem 13).
+- Prove that the quantifier-free part of $\phi$, after replacing $\triangleleft_{\ge 1} p^{\mathrm{begin}}_a$, $\triangleleft_{=1} p^1_b$ and $\triangleleft_{<1} p^1_b$ by the same operators applied to $p^{\mathrm{begin}}_a \vee p^1_b$, translates into a deterministic [timed automaton](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-automaton.md) with one clock (used without proof in Ho, Zhou and Jones, proof of Theorem 13, citing Doyen, Geeraerts, Raskin and Reichert).
 
 ## Sources
 
