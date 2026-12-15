@@ -2,7 +2,7 @@
 
 Fix $\kappa>0$ and an [elastic Brownian motion](elastic-brownian-motion-on-a-half-line.md) $(Z_t)_{t\geq0}$ with parameter $\kappa$ and cemetery point $\dagger$.
 
-**Lemma.** The process $Z$ is a strong Markov process on $[0,\infty)\cup\{\dagger\}$.
+The process $Z$ is a strong Markov process on $[0,\infty)\cup\{\dagger\}$.
 
 ## Depends on
 
