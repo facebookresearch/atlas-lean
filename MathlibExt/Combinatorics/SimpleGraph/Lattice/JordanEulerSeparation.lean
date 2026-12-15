@@ -128,7 +128,7 @@ theorem jes_path_edge_ncard {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp :
     p.edgeSet.ncard = p.length :=
   hp.isTrail.ncard_edgeSet
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_path_coe_isTree {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
     p.toSubgraph.coe.IsTree := by
   classical
@@ -173,7 +173,7 @@ theorem jes_cycle_coe_connected {G : SimpleGraph V} {w : V} (c : G.Walk w w) :
     c.toSubgraph.coe.Connected :=
   Subgraph.connected_iff'.mp c.toSubgraph_connected
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_cycle_delete_edge_isTree {G : SimpleGraph V} {w : V} (c : G.Walk w w)
     (hc : c.IsCycle) :
     ∃ (a b : ↑c.toSubgraph.verts),
