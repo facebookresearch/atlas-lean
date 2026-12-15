@@ -29,8 +29,9 @@ report predicate on the sequence of marker scores of one chromosome.
   `WantedExt.Biology.SingleMarkerIBDLodWanted`.
 * `Domains.Biology.StatisticalGenetics.IBDLodSegments.intervalScore`: the sum of the scores of an
   interval of consecutive markers, in `WithBot ℝ`.
-* `Domains.Biology.StatisticalGenetics.IBDLodSegments.IsReportedInterval`: the interval's sum is
-  strictly above a threshold and no expansion of the interval has a larger sum.
+* `Domains.Biology.StatisticalGenetics.IBDLodSegments.IsReportedInterval`: the interval is
+  nonempty (`a ≤ b`), its sum is strictly above a threshold and no expansion of the interval has a
+  larger sum.
 
 ## Main results
 
@@ -92,6 +93,7 @@ def intervalScore {n : ℕ} (s : Fin n → WithBot ℝ) (a b : Fin n) : WithBot 
 /-- **Reported interval of marker scores.** For the scores `s` of consecutive markers and a
 threshold `τ`, the interval of markers `a ≤ i ≤ b` is reported when
 
+* `a ≤ b`, so that the interval is nonempty,
 * its sum `intervalScore s a b` is strictly greater than `τ`, and
 * the sum cannot be increased by expanding the interval: every interval `a' ≤ i ≤ b'` with
   `a' ≤ a` and `b ≤ b'` has `intervalScore s a' b' ≤ intervalScore s a b`.
