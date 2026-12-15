@@ -24,6 +24,7 @@ The case of deficiency one, $|R| = |A| - 1$, is left open in the source; there, 
 
 ## Proof depends on
 
+- [The Diophantine problem is undecidable in nilpotent groups of full-rank deficiency at least two](diophantine-dichotomy-in-full-rank-presentations.md)
 - [Diophantine dichotomy in full-rank presentations](diophantine-dichotomy-in-full-rank-presentations.md)
 
 ## Expansion
