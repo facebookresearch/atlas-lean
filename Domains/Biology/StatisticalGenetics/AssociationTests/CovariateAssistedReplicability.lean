@@ -183,7 +183,7 @@ private theorem ratio_antitone' {α β γ δ t t' : ℝ} (hα : 0 ≤ α) (hβ :
 /-- **The covariate-assisted local false discovery rate is non-decreasing in $p_1$.** Let the
 weights $\xi_{klr}$ be nonnegative, let $f_{11}$ be positive and non-increasing on $(0, 1)$, and
 let $f_{21}(p_2) \ge 0$ and $f_{31}(x) \ge 0$ at the fixed $p_2$ and $x$. Then
-$p_1 \mapsto \mathrm{Lfdr}(p_1, p_2, x)$ (`covariateLfdr`) is non-decreasing on $(0, 1)$, where
+$p_1 \mapsto \mathrm{Lfdr}(p_1, p_2, x)$ is non-decreasing on $(0, 1)$, where
 $\mathrm{Lfdr}$ is the covariate-assisted local false discovery rate of the replicability null for
 p-values $p_1, p_2$ in two primary studies, a covariate $x$, prior weights $\xi_{klr}$ on the
 hidden states and non-null densities $f_{11}, f_{21}, f_{31}$.
@@ -213,7 +213,7 @@ theorem covariateLfdr_monotoneOn_p₁ {p₂ x : ℝ} (hξ : ∀ k l r, 0 ≤ ξ 
 /-- **The covariate-assisted local false discovery rate is non-decreasing in $p_2$.** Let the
 weights $\xi_{klr}$ be nonnegative, let $f_{21}$ be positive and non-increasing on $(0, 1)$, and
 let $f_{11}(p_1) \ge 0$ and $f_{31}(x) \ge 0$ at the fixed $p_1$ and $x$. Then
-$p_2 \mapsto \mathrm{Lfdr}(p_1, p_2, x)$ (`covariateLfdr`) is non-decreasing on $(0, 1)$, where
+$p_2 \mapsto \mathrm{Lfdr}(p_1, p_2, x)$ is non-decreasing on $(0, 1)$, where
 $\mathrm{Lfdr}$ is the covariate-assisted local false discovery rate of the replicability null for
 p-values $p_1, p_2$ in two primary studies, a covariate $x$, prior weights $\xi_{klr}$ on the
 hidden states and non-null densities $f_{11}, f_{21}, f_{31}$.
@@ -244,7 +244,7 @@ theorem covariateLfdr_monotoneOn_p₂ {p₁ x : ℝ} (hξ : ∀ k l r, 0 ≤ ξ 
 the weights $\xi_{klr}$ be nonnegative with $\xi_{kl1}\, \xi_{110} \le \xi_{kl0}\, \xi_{111}$ for
 every $(k, l) \ne (1, 1)$ (the auxiliary signal goes with the replicable state), let $f_{31}$ be
 positive and non-increasing on $(0, 1)$, and let $f_{11}(p_1) \ge 0$ and $f_{21}(p_2) \ge 0$ at
-the fixed $p_1$ and $p_2$. Then $x \mapsto \mathrm{Lfdr}(p_1, p_2, x)$ (`covariateLfdr`) is
+the fixed $p_1$ and $p_2$. Then $x \mapsto \mathrm{Lfdr}(p_1, p_2, x)$ is
 non-decreasing on $(0, 1)$, where $\mathrm{Lfdr}$ is the covariate-assisted local false discovery
 rate of the replicability null for p-values $p_1, p_2$ in two primary studies, a covariate $x$,
 prior weights $\xi_{klr}$ on the hidden states and non-null densities $f_{11}, f_{21}, f_{31}$.
@@ -286,9 +286,8 @@ weights $\xi_{000} = 0.3$, $\xi_{001} = 0.4$, $\xi_{110} = 0.29$, $\xi_{111} = 0
 $\xi_{klr} = 0$ for the other states $(k, l, r) \in S = \{0, 1\}^3$, the functions
 $f_{11}(u) = f_{21}(u) = f_{31}(u) = 2 (1 - u)$ (non-increasing densities on $(0, 1)$) and
 $f_{10} = f_{20} = f_{30} = 1$, the replicability null
-$\mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$, and the primary p-values
-$p_1 = p_2 = 0.05$. Then the covariate-assisted local false discovery rate $\mathrm{Lfdr}$
-(`covariateLfdr`), the ratio
+$\mathcal H = S \setminus \{(1, 1, 0), (1, 1, 1)\}$, and the primary p-values $p_1 = p_2 = 0.05$.
+Then the covariate-assisted local false discovery rate $\mathrm{Lfdr}$, the ratio
 
 $$\mathrm{Lfdr}(p_1, p_2, x) = \frac{\sum_{(k, l, r) \in \mathcal H} \xi_{klr}\, f_{1k}(p_1)\,
 f_{2l}(p_2)\, f_{3r}(x)}{\sum_{(k, l, r) \in S} \xi_{klr}\, f_{1k}(p_1)\, f_{2l}(p_2)\,
@@ -326,7 +325,7 @@ $\eta_{kl}(x) = \sum_r \xi_{klr} f_{3r}(x) / m(x)$. Then:
    $m(x)$ is $\sum_{k, l} \eta_{kl}(x)\, f_{1k}(p_1)\, f_{2l}(p_2)$, a four-group mixture of
    $(p_1, p_2)$ with weights $\eta_{kl}(x)$; when $m(x) = 0$ both sides are $0$, with division by
    $0$ read as $0$;
-2. if $m(x) \ne 0$, the covariate-assisted local false discovery rate (`covariateLfdr`) of the
+2. if $m(x) \ne 0$, the covariate-assisted local false discovery rate of the
    replicability null $\{(k, l, r) : (k, l) \ne (1, 1)\}$ is the local false discovery rate of that
    four-group mixture for the null $(k, l) \ne (1, 1)$:
    $\mathrm{Lfdr}(p_1, p_2, x) = \sum_{(k, l) \ne (1, 1)} \eta_{kl}(x) f_{1k}(p_1) f_{2l}(p_2) /
@@ -411,7 +410,7 @@ $f_{1k}(p_1)\, f_{2l}(p_2)\, f_{3r}(x)$ with respect to Lebesgue measure. When $
 and $f_{31}$ integrate to $1$ on $(0, 1)$, $\kappa(s)$ is the law of the p-values $(p_1, p_2, x)$
 given the state, with independent coordinates. Let $\mathcal H = S \setminus \{(1, 1, 0),
 (1, 1, 1)\}$ be the replicability null, let $\kappa^\dagger\pi$ be the posterior kernel of $\kappa$
-with respect to $\pi$ (Bayes' rule), and let $\mathrm{Lfdr}$ (`covariateLfdr`) be the ratio
+with respect to $\pi$ (Bayes' rule), and let $\mathrm{Lfdr}$ be the ratio
 
 $$\mathrm{Lfdr}(p_1, p_2, x) = \frac{\sum_{(k, l, r) \in \mathcal H} \xi_{klr}\, f_{1k}(p_1)\,
 f_{2l}(p_2)\, f_{3r}(x)}{\sum_{(k, l, r) \in S} \xi_{klr}\, f_{1k}(p_1)\, f_{2l}(p_2)\,
