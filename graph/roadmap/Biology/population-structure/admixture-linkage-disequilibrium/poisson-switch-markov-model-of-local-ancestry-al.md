@@ -22,6 +22,14 @@ the ancestry process is constant almost surely.
 
 - [Discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md)
 
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Prove that thinning a rate-$T$ Poisson renewal process of i.i.d. $\operatorname{Bernoulli}(\alpha)$ relabelings to transitions where the new label differs yields a stationary two-state continuous-time Markov chain with transition rates $0 \to 1$ equal to $\alpha T$ and $1 \to 0$ equal to $(1 - \alpha) T$ (Gravel 2012, Model 2 and the discussion preceding equation (1), pp. 10–11 of arXiv v2).
+
 ## Sources
 
 - S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, Model 2, Figure 3(a), and the discussion preceding equation (1), pp. 10–11 of arXiv v2. The labeling construction and covariance calculation are explicit above.
