@@ -25,7 +25,7 @@ Here $s^k(0)$ is the numeral obtained by applying the successor symbol $k$ times
 
 ## Proof depends on
 
-- [Independence of the selection rule in SLD resolution](../../programming-language-semantics/effects-modules-and-logic-programming/sld-resolution.md)
+None.
 
 ## Sources
 

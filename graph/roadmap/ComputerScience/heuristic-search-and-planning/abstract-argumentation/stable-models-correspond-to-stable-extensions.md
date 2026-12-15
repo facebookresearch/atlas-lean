@@ -18,9 +18,7 @@ $$
 
 ## Proof depends on
 
-- [Logic programs as argumentation under negation as possibly infinite failure](arguments-from-logic-programs-under-possibly-infinite-failure.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
-- [Least Herbrand model of a definite logic program](../../programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
+None.
 
 ## Proof outline
 

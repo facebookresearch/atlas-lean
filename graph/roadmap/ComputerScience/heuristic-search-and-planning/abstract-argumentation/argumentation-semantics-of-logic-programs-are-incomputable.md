@@ -20,15 +20,14 @@ A single finite first-order definite logic program already makes stable, well-fo
 ## Proof depends on
 
 - [A definite logic program can have an undecidable argument set](argument-set-of-a-definite-logic-program-can-be-undecidable.md)
-- [Stable models correspond to stable extensions of the program's argumentation framework](stable-models-correspond-to-stable-extensions.md)
 - [The well-founded model corresponds to the grounded extension](well-founded-model-corresponds-to-grounded-extension.md)
-- [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
+- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [Least Herbrand model of a definite logic program](../../programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
 
 ## Proof outline
 
-Use the program $P_f$ from Dung's Lemma 51. Because $P_f$ is definite, the positive arguments of $\mathrm{AF}_{\mathrm{pif}}(P_f)$ have empty support and are unattacked; they attack only the singleton negative argument for the same atom. The framework is therefore well-founded, so its grounded, preferred and stable extensions coincide and are unique. If $M$ is the least Herbrand model of $P_f$, the program's reduct is itself, so $M$ is its unique stable model and $M\cup\neg C_M$ is its well-founded model. The ground atoms used in the undecidability reduction belong to $M$ exactly when their empty-support arguments exist. The two correspondence theorems then transfer this obstruction to the well-founded, grounded and unique preferred-extension conclusion sets.
+Use the program $P_f$ from Dung's Lemma 51, and let $M$ be its least Herbrand model. Since $P_f$ is definite, an atom has an argument exactly when it lies in $M$. Thus every argument whose assumptions lie in $\neg C_M$ is unattacked: an attacker would have to conclude an atom outside $M$. Every other argument either has some $\neg b$ with $b\in M$ among its assumptions, or is the singleton negative argument $(\{\neg b\},\neg b)$ for such a $b$; in either case, the unattacked argument $(\emptyset,b)$ attacks it. Therefore $F(\emptyset)$ is exactly the set of arguments whose assumptions lie in $\neg C_M$. It is conflict-free, attacks every argument outside it, and satisfies $F(F(\emptyset))=F(\emptyset)$. No admissible set can contain an argument attacked by an unattacked argument, so every admissible set lies in $F(\emptyset)$. Hence the grounded extension and the unique preferred and stable extensions all equal $F(\emptyset)$. The program's reduct is itself, so $M$ is its unique stable model and $M\cup\neg C_M$ is its well-founded model. The two correspondence theorems and the undecidability of membership in $M$ give the three undecidability claims.
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1, Theorem 52 (p. 345).
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1, Theorem 52 (p. 345), stated there as "in general incomputable" and derived from Lemma 51; this page states it for the program of Lemma 51.

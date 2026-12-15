@@ -31,4 +31,4 @@ Thus an algorithm deciding membership in $\mathrm{AR}_{\mathrm{pif}}(P_f)$ would
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1, Lemma 51 and its proof (p. 345).
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1, Lemma 51 (p. 345). Dung's proof takes an arbitrary non-total partial recursive function; the outline fixes $f$ to the halting function so that its graph is undecidable.

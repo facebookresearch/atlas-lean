@@ -25,9 +25,7 @@ $$
 
 ## Proof depends on
 
-- [Logic programs as argumentation under negation as finite failure](arguments-from-logic-programs-under-finite-failure.md)
-- [Unfounded sets and the well-founded model of a logic program](unfounded-sets-and-the-well-founded-model.md)
-- [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
+None.
 
 ## Proof outline
 
