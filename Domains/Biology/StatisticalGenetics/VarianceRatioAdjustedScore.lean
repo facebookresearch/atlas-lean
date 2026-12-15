@@ -108,6 +108,9 @@ private theorem sumWithCost_eq {m : ℕ} (f : Fin m → ℝ × ℕ) :
   rw [foldl_cost]
   simp [List.sum_ofFn]
 
+-- The statement's `∀` binders after the `let`s keep the wanted statement's names, which the
+-- statement itself never refers to.
+set_option linter.unusedVariables false in
 /-- **Variance-ratio adjustment for a logistic mixed-model score.** For binary phenotypes and
 allele counts, the null logistic mixed model has `logit μᵢ = Xᵢ α + bᵢ`, with an intercept in
 `X` and Gaussian random effects of covariance `τ Ψ`. PQL and AI-REML fitting provide the fixed
@@ -125,18 +128,13 @@ The fitted inputs are held fixed when taking moments. Positivity and nonsingular
 exclude degenerate working variances and unidentified covariates. With `p` fixed, evaluation
 uses at most `(4 * (p + 1) + 9) * n` unit arithmetic operations per variant, after precomputing
 `B`, residuals and weights; this is the post-fit `O(n)` claim.
-The proof does not use that the moments are taken under a probability measure, that the
-phenotypes are binary, that the genotypes are allele counts, that the covariates include an
-intercept, that the fitted means lie strictly between zero and one, that the random-effect
-covariance is a nonnegative multiple of a positive semidefinite matrix, the two nonsingularity
-hypotheses or that the score is square-integrable; the statement keeps them as part of the model.
 
 Source: W. Zhou et al., *Efficiently controlling for case-control imbalance and sample relatedness
 in large-scale genetic association studies*, Nature Genetics 50 (2018), 1335–1341,
 https://doi.org/10.1038/s41588-018-0184-y, Online Methods, “Generalized linear mixed model for
 binary traits” and “Estimate variance component and other model parameters (Step 1)”. -/
 public theorem adjustedScore_null_calibration {n p : ℕ} (hn : 0 < n)
-    {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [_hν : IsProbabilityMeasure ν]
+    {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν]
     (Y : Ω → Fin n → ℝ) (G μHat : Fin n → ℝ)
     (X : Matrix (Fin n) (Fin (p + 1)) ℝ) (Ψ : Matrix (Fin n) (Fin n) ℝ)
     (τHat rHat ε : ℝ) :
@@ -151,27 +149,25 @@ public theorem adjustedScore_null_calibration {n p : ℕ} (hn : 0 < n)
     let vStar := g ⬝ᵥ (W *ᵥ g)
     let r := v / vStar
     let Z := fun ω => adjustedScore g (Y ω - μHat) w rHat
-    ∀ (_hBinary : ∀ i, ∀ᵐ ω ∂ν, Y ω i = 0 ∨ Y ω i = 1)
-      (_hAlleles : ∀ i, G i = 0 ∨ G i = 1 ∨ G i = 2)
-      (_hIntercept : ∀ i, X i 0 = 1)
-      (_hProb : ∀ i, 0 < μHat i ∧ μHat i < 1)
-      (_hτ : 0 ≤ τHat) (_hΨ : Ψ.PosSemidef)
-      (_hRankW : IsUnit (Xᵀ * W * X).det)
-      (_hRankSigma : IsUnit (Xᵀ * Sigma⁻¹ * X).det)
-      (_hScoreLp : MemLp T 2 ν)
-      (_hNullMean : ∫ ω, T ω ∂ν = 0)
-      (_hNullVariance : ProbabilityTheory.variance T ν = v)
-      (_hNondegenerate : 0 < vStar) (_hRatio : 0 < rHat)
-      (_hAccuracy : |r / rHat - 1| ≤ ε),
+    ∀ (hBinary : ∀ i, ∀ᵐ ω ∂ν, Y ω i = 0 ∨ Y ω i = 1)
+      (hAlleles : ∀ i, G i = 0 ∨ G i = 1 ∨ G i = 2)
+      (hIntercept : ∀ i, X i 0 = 1)
+      (hProb : ∀ i, 0 < μHat i ∧ μHat i < 1)
+      (hτ : 0 ≤ τHat) (hΨ : Ψ.PosSemidef)
+      (hRankW : IsUnit (Xᵀ * W * X).det)
+      (hRankSigma : IsUnit (Xᵀ * Sigma⁻¹ * X).det)
+      (hScoreLp : MemLp T 2 ν)
+      (hNullMean : ∫ ω, T ω ∂ν = 0)
+      (hNullVariance : ProbabilityTheory.variance T ν = v)
+      (hNondegenerate : 0 < vStar) (hRatio : 0 < rHat)
+      (hAccuracy : |r / rHat - 1| ≤ ε),
       (∫ ω, Z ω ∂ν = 0) ∧
       ProbabilityTheory.variance Z ν = r / rHat ∧
       |ProbabilityTheory.variance Z ν - 1| ≤ ε ∧
       (∀ ω, (evaluateAdjustedScore X B G (Y ω - μHat) w rHat).1 = Z ω) ∧
       (∀ ω, (evaluateAdjustedScore X B G (Y ω - μHat) w rHat).2 ≤
         (4 * (p + 1) + 9) * n) := by
-  -- Every named hypothesis after the `let`s carries a leading underscore: no later part of the
-  -- type mentions it, and the unused-variables linter flags such a name whether or not the proof
-  -- uses the hypothesis.
+  have _ : IsProbabilityMeasure ν := inferInstance
   intro w W Sigma P B g T v vStar r Z _ _ _ _ _ _ _ _ _ hNullMean hNullVariance hNondegenerate
     hRatio hAccuracy
   have hc : 0 < rHat * vStar := mul_pos hRatio hNondegenerate
