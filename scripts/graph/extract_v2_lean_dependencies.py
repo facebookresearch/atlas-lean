@@ -74,6 +74,15 @@ else:
     import graph_folder
 
 ROOT = Path(__file__).resolve().parents[2]
+# AutoformBot's engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
+# installed in the environment, which supplies only its dependencies. A checkout without autoform/ (CI's sparse ones
+# leave it out) uses the installed copy. The folder goes right after sys.path's first entry, the running script's
+# folder or the working directory, so that autoform/'s own tests/ and scripts/ never come before the checkout's.
+# Every script of scripts/ that uses the engine runs this first: generate_wiki and extract_v2_lean_dependencies
+# hold it, and the others import one of them.
+ENGINE = ROOT / "autoform"
+if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
+    sys.path.insert(1 if sys.path else 0, str(ENGINE))
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 BLUEPRINT = ROOT / graph_folder.at_import(ROOT)
 LIBRARIES = frozenset({"MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"})
@@ -620,7 +629,7 @@ def lean_index():
     """The Lean index of the project's sources, as lean-facts reads it."""
     from autoform_cli.lean import index_project
 
-    return index_project(BLUEPRINT.parent, exclude_roots=("v1",))
+    return index_project(BLUEPRINT.parent, exclude_roots=("v1", "autoform"))
 
 
 def expression_uses(row: dict | None, statement: bool) -> list[str]:

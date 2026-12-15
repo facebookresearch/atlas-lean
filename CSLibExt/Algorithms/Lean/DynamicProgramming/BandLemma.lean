@@ -66,6 +66,13 @@ def gapColumns : Alignment α → ℕ
   | (none, some _) :: A => gapColumns A + 1
   | (none, none) :: A => gapColumns A
 
+/-- A unit step raises an absolute value by at most one: if `e = d + s` with `|s| = 1` and
+`|d| + (n + 1) ≤ w`, then `|e| + n ≤ w`. -/
+private theorem abs_unit_step_add_le {d e s n w : ℤ} (he : e = d + s) (hs : |s| = 1)
+    (h : |d| + (n + 1) ≤ w) : |e| + n ≤ w := by
+  subst he
+  linarith [abs_add_le d s]
+
 /-- Along every prefix, the offset difference is at most the starting difference plus the number
 of gap columns: an alignment starting at `(i, j)` stays in the band of width `w` as soon as
 `|i - j| + gapColumns A ≤ w`. -/
@@ -75,39 +82,25 @@ theorem bandedFrom_of_abs_add_gapColumns_le (w : ℕ) :
   | [], i, j, h => by
       simp only [gapColumns, Nat.cast_zero, add_zero] at h
       simpa [bandedFrom] using h
-  | (some _, some _) :: A, i, j, h => by
-      simp only [gapColumns] at h
-      simp only [bandedFrom, Bool.and_eq_true, decide_eq_true_eq]
-      refine ⟨by have := (gapColumns A).cast_nonneg (α := ℤ); linarith, ?_⟩
-      apply bandedFrom_of_abs_add_gapColumns_le w A (i + 1) (j + 1)
-      have : ((i + 1 : ℕ) : ℤ) - ((j + 1 : ℕ) : ℤ) = (i : ℤ) - (j : ℤ) := by push_cast; ring
-      rw [this]
-      exact h
-  | (some _, none) :: A, i, j, h => by
-      simp only [gapColumns, Nat.cast_add, Nat.cast_one] at h
-      simp only [bandedFrom, Bool.and_eq_true, decide_eq_true_eq]
-      refine ⟨by have := (gapColumns A).cast_nonneg (α := ℤ); linarith, ?_⟩
-      apply bandedFrom_of_abs_add_gapColumns_le w A (i + 1) j
-      have hcast : ((i + 1 : ℕ) : ℤ) - (j : ℤ) = ((i : ℤ) - (j : ℤ)) + 1 := by push_cast; ring
-      rw [hcast]
-      have := abs_add_le ((i : ℤ) - (j : ℤ)) 1
-      rw [show |(1 : ℤ)| = 1 by decide] at this
-      linarith
-  | (none, some _) :: A, i, j, h => by
-      simp only [gapColumns, Nat.cast_add, Nat.cast_one] at h
-      simp only [bandedFrom, Bool.and_eq_true, decide_eq_true_eq]
-      refine ⟨by have := (gapColumns A).cast_nonneg (α := ℤ); linarith, ?_⟩
-      apply bandedFrom_of_abs_add_gapColumns_le w A i (j + 1)
-      have hcast : (i : ℤ) - ((j + 1 : ℕ) : ℤ) = ((i : ℤ) - (j : ℤ)) + (-1) := by push_cast; ring
-      rw [hcast]
-      have := abs_add_le ((i : ℤ) - (j : ℤ)) (-1)
-      rw [show |(-1 : ℤ)| = 1 by decide] at this
-      linarith
-  | (none, none) :: A, i, j, h => by
-      simp only [gapColumns] at h
-      simp only [bandedFrom, Bool.and_eq_true, decide_eq_true_eq]
-      refine ⟨by have := (gapColumns A).cast_nonneg (α := ℤ); linarith, ?_⟩
-      exact bandedFrom_of_abs_add_gapColumns_le w A i j h
+  | col :: A, i, j, h => by
+      have hstart := le_of_add_le_of_nonneg_left h (by positivity)
+      rcases col with ⟨_ | _, _ | _⟩ <;>
+        simp only [bandedFrom, Bool.and_eq_true, decide_eq_true_eq] <;> refine ⟨hstart, ?_⟩
+      · simp only [gapColumns] at h
+        exact bandedFrom_of_abs_add_gapColumns_le w A i j h
+      · simp only [gapColumns, Nat.cast_add, Nat.cast_one] at h
+        apply bandedFrom_of_abs_add_gapColumns_le w A i (j + 1)
+        have hcast : (i : ℤ) - ((j + 1 : ℕ) : ℤ) = ((i : ℤ) - (j : ℤ)) + (-1) := by push_cast; ring
+        exact abs_unit_step_add_le hcast (by decide) h
+      · simp only [gapColumns, Nat.cast_add, Nat.cast_one] at h
+        apply bandedFrom_of_abs_add_gapColumns_le w A (i + 1) j
+        have hcast : ((i + 1 : ℕ) : ℤ) - (j : ℤ) = ((i : ℤ) - (j : ℤ)) + 1 := by push_cast; ring
+        exact abs_unit_step_add_le hcast (by decide) h
+      · simp only [gapColumns] at h
+        apply bandedFrom_of_abs_add_gapColumns_le w A (i + 1) (j + 1)
+        have : ((i + 1 : ℕ) : ℤ) - ((j + 1 : ℕ) : ℤ) = (i : ℤ) - (j : ℤ) := by push_cast; ring
+        rw [this]
+        exact h
 
 /-- An alignment with at most `w` gap columns is `w`-banded. -/
 theorem isBanded_of_gapColumns_le {w : ℕ} {A : Alignment α} (h : gapColumns A ≤ w) :
