@@ -1,6 +1,6 @@
 # Subshifts with added horizontal constraints
 
-Let $\mathcal{A}$ be a finite alphabet, let $H\subseteq\mathcal{A}^{\mathbb{Z}}$ be a one-dimensional [subshift of finite type](subshifts-of-finite-type-on-groups.md), and let $\mathcal{F}$ be a finite set of forbidden finite patterns over $\mathcal{A}$ in $\mathbb{Z}^2$. A pattern $f\in\mathcal{F}$ is a map $f\colon D_f\to\mathcal{A}$ with finite support $D_f\subseteq\mathbb{Z}^2$. Write
+Let $\mathcal{A}$ be a finite alphabet, let $H\subseteq\mathcal{A}^{\mathbb{Z}}$ be a one-dimensional [subshift of finite type](subshifts-of-finite-type-on-groups.md), and let $\mathcal{F}$ be a finite set of forbidden patterns over $\mathcal{A}$ in $\mathbb{Z}^2$. A pattern $f\in\mathcal{F}$ is a map $f\colon D_f\to\mathcal{A}$ with finite domain $D_f\subseteq\mathbb{Z}^2$. Write
 
 $$
 X_{\mathcal{F}}=\{x\in\mathcal{A}^{\mathbb{Z}^2}:\text{ for every }f\in\mathcal{F}\text{ and }t\in\mathbb{Z}^2,\text{ there is }u\in D_f\text{ with }x_{t+u}\ne f(u)\}.
@@ -12,7 +12,7 @@ $$
 X_{H,\mathcal{F}}=\{x\in X_{\mathcal{F}}:(x_{k,j})_{k\in\mathbb{Z}}\in H\text{ for every }j\in\mathbb{Z}\}.
 $$
 
-The alphabet $\mathcal{A}$, the subshift $H$, the forbidden family $\mathcal{F}$, and each support $D_f$ are allowed to be empty.
+The alphabet $\mathcal{A}$, the subshift $H$, the forbidden family $\mathcal{F}$, and each domain $D_f$ are allowed to be empty.
 
 ## Depends on
 

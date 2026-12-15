@@ -2,7 +2,7 @@
 
 Let $\mathcal{A}$ be a finite alphabet, and let $H\subseteq\mathcal{A}^{\mathbb{Z}}$ be a one-dimensional [subshift of finite type](subshifts-of-finite-type-on-groups.md) containing a non-periodic point. A point $h\in H$ is periodic if there is an integer $p>0$ such that $h_{k+p}=h_k$ for every $k\in\mathbb{Z}$.
 
-For every finite alphabet $\mathcal{B}$ and every two-dimensional subshift of finite type $Y\subseteq\mathcal{B}^{\mathbb{Z}^2}$, there are a finite set $\mathcal{F}$ of forbidden finite patterns over $\mathcal{A}$ in $\mathbb{Z}^2$ and integers $m,n$ such that the [subshift with added horizontal constraints](subshifts-with-added-horizontal-constraints.md) $X_{H,\mathcal{F}}$ is an [$(m,n)$th root](roots-of-two-dimensional-subshifts.md) of $Y$. The hypothesis excludes $H=\emptyset$; the alphabet $\mathcal{B}$ and the subshift $Y$ may be empty.
+For every finite alphabet $\mathcal{B}$ and every two-dimensional subshift of finite type $Y\subseteq\mathcal{B}^{\mathbb{Z}^2}$, there are a finite set $\mathcal{F}$ of forbidden patterns over $\mathcal{A}$ in $\mathbb{Z}^2$, each a map from a finite subset of $\mathbb{Z}^2$ to $\mathcal{A}$ as on the [added horizontal constraints](subshifts-with-added-horizontal-constraints.md) page and integers $m,n$ such that the [subshift with added horizontal constraints](subshifts-with-added-horizontal-constraints.md) $X_{H,\mathcal{F}}$ is an [$(m,n)$th root](roots-of-two-dimensional-subshifts.md) of $Y$. The hypothesis excludes $H=\emptyset$; the alphabet $\mathcal{B}$ and the subshift $Y$ may be empty.
 
 ## Depends on
 
