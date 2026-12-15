@@ -20,10 +20,15 @@ For complete S-automata in general, whether some $\omega$-word has an infinite o
 
 - [Some automaton group has undecidable order problem](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/algorithmic-questions/automaton-group-undecidable-order-problem.md)
 - [Positive relations of automaton groups are undecidable](positive-relations-of-automaton-groups-undecidable.md)
+- [Finite orbits give ultimately periodic finite orbits](finite-orbits-give-periodic-finite-orbits.md)
 
 ## Expansion
 
-Both items pass to the dual automaton $\partial\mathcal T$ of a G-automaton $\mathcal T$, which is complete and reversible, using the source's theorem that a state sequence $\boldsymbol q$ has finite order in $\mathscr G(\mathcal T)$ iff the periodic word $(\overleftarrow{\boldsymbol q})^\omega$ has a finite orbit under $\partial\mathcal T$, where $\overleftarrow{\boldsymbol q}$ is the reversal of $\boldsymbol q$. Item 1 then reduces the order problem of an automaton group with undecidable order problem (Bartholdi and Mitrofanov; Gillibert). Item 2 reduces the existence of a nonempty state sequence acting as the identity (positive relations), using also that a finite orbit implies a periodic word with finite orbit. A good expansion links pages for the torsion–dual-orbit correspondence (Theorem 2.9 of the source) and the passage from finite orbits to ultimately periodic and periodic ones (Proposition 4.1).
+- Define the dual automaton $\partial\mathcal T$ of an [S-automaton](automaton-semigroups.md) $\mathcal T$ by interchanging its states and alphabet (D'Angeli, Francoeur, Rodaro and Wächter, §2).
+- Define the reversal $\partial\boldsymbol q$ of a finite state sequence $\boldsymbol q$ (D'Angeli, Francoeur, Rodaro and Wächter, §2).
+- Define torsion for an element of an automaton semigroup (D'Angeli, Francoeur, Rodaro and Wächter, §2).
+- Prove that, for every S-automaton $\mathcal T=(Q,\Sigma,\delta)$ and every $\boldsymbol q\in Q^+$, torsion of $\partial\boldsymbol q$ in $\mathscr S(\mathcal T)$, finiteness of $\Sigma^*\circ_{\partial}\boldsymbol q^\omega$, and finiteness of $\Sigma^*\circ_{\partial}\boldsymbol p\boldsymbol q^\omega$ for every $\boldsymbol p\in Q^*$ are equivalent, where $\circ_{\partial}$ denotes the action of the dual automaton $\partial\mathcal T$ (stated without proof in D'Angeli, Francoeur, Rodaro and Wächter, §2, Theorem 2.9; used without proof in §4, proofs of Propositions 4.3 and 4.4).
+- Prove that the dual of a [G-automaton](automaton-semigroups.md) is complete and reversible (used without proof in D'Angeli, Francoeur, Rodaro and Wächter, §4, proofs of Propositions 4.3 and 4.4).
 
 ## Sources
 
