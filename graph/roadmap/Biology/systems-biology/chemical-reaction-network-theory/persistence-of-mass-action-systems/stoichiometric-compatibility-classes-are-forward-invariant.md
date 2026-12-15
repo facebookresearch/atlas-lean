@@ -8,9 +8,13 @@ Let $(\mathcal S,\mathcal C,\mathcal R,\kappa)$ be a [$\kappa$-variable mass-act
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Stoichiometric compatibility class](stoichiometric-compatibility-class.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Prove that $(c^0+S)\cap\mathbb R_{>0}^d$ is forward invariant for the system (§2.2, paragraph after Definition 2.6).
+- Prove that a solution of the $\kappa$-variable mass-action system with $c_i(0)>0$ has $c_i(t)>0$ for all $t\geq0$ (stated without proof in Craciun, Nazarov and Pantea, §2.2, paragraph after Definition 2.6).
 
 ## Sources
 
