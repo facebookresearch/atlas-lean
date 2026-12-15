@@ -6,10 +6,11 @@ $$
 y_2(x)=y_1(x)\int_a^x \frac{\exp\!\left(-\int_a^t p(s)\,ds\right)}{y_1(t)^2}\,dt.
 $$
 
-For instance, on an interval avoiding zero, $y_1(x)=x$ solves $y''+x^{-1}y'-x^{-2}y=0$. Reduction of order gives $1/x$ as a companion, and the general solution there is $C_1 x+C_2/x$.
+For instance, on an interval avoiding zero, $y_1(x)=x$ solves $y''+x^{-1}y'-x^{-2}y=0$. Reduction of order gives $1/x$ as a companion linearly independent of $x$.
 
 ## Depends on
 
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../continuous-differentiability-on-a-set.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): both integrations use a fixed base point in the same interval.
@@ -31,4 +32,4 @@ Thus $(y_1^2w)'=-p y_1^2w$. Multiplying by $\exp(\int_a^x p)$ makes the derivati
 
 ## Sources
 
-- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6, version 6.12 (December 11, 2026), [§2.1, Theorem 2.1.3 and the reduction-of-order construction, printed pp. 81–82](https://www.jirka.org/diffyqs/diffyqs.pdf#page=81), especially [the reduced equation, companion formula and worked example, p. 82](https://www.jirka.org/diffyqs/diffyqs.pdf#page=82). Fixed lower limits choose constants in the two antiderivatives.
+- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6, version 6.12 (December 11, 2026), [§2.1, Theorem 2.1.3 and the reduction-of-order construction, printed pp. 81–83](https://www.jirka.org/diffyqs/diffyqs.pdf#page=81), especially [the reduced equation, companion formula and worked example, p. 82](https://www.jirka.org/diffyqs/diffyqs.pdf#page=82). The nonvanishing hypothesis occurs in Exercise 2.1.8, p. 83; finding independent companions for the examples is posed as an exercise in Exercises 2.1.9(b) and 2.1.10(b), p. 83. Fixed lower limits choose constants in the two antiderivatives.
