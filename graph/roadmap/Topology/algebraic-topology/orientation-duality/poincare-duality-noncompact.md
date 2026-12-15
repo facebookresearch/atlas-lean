@@ -8,14 +8,14 @@ If $D_U$, $D_V$ and $D_{U \cap V}$ are isomorphisms for open $U, V \subseteq M$,
 
 ## Expansion
 
-- Prove that for compact $K \subseteq L \subseteq M$ with inclusion $i$ of pairs, $i_*(\mu_L) \frown x = \mu_L \frown i^*(x)$ for all $x \in H^k(M, M \setminus K; R)$ (Hatcher, Section 3.3, p. 245).
-- Prove that the identity map of the $n$-simplex $\Delta^n$ is a relative cycle whose class $[\Delta^n]$ generates $H_n(\Delta^n, \partial\Delta^n; R)$ up to a unit (Hatcher, Section 3.3, p. 248).
-- Prove that regarding $\mathbb{R}^n$ as the interior of $\Delta^n$ identifies $D_{\mathbb{R}^n}$ with the map $H^k(\Delta^n, \partial\Delta^n; R) \to H_{n-k}(\Delta^n; R)$ given by cap product with a unit times $[\Delta^n]$ (Hatcher, Section 3.3, p. 248).
-- Prove that $H^n(\Delta^n, \partial\Delta^n; R) \cong \operatorname{Hom}(H_n(\Delta^n, \partial\Delta^n; R), R)$ (Hatcher, Section 3.3, p. 248).
-- Prove that the last vertex of $\Delta^n$ represents a generator of $H_0(\Delta^n; R)$ (Hatcher, Section 3.3, p. 248).
-- Prove that every open subset of $\mathbb{R}^n$ is a countable union of nonempty bounded convex open sets (Hatcher, Section 3.3, p. 248).
-- Prove that a closed manifold is a finite union of open subsets homeomorphic to $\mathbb{R}^n$ (Hatcher, Section 3.3, p. 248).
-- Prove that every compact subset of a union of an increasing sequence, more generally a totally ordered family, of open sets is contained in some member of the family (Hatcher, Section 3.3, p. 248).
+- Prove that for compact $K \subseteq L \subseteq M$ with inclusion $i$ of pairs, $i_*(\mu_L) \frown x = \mu_L \frown i^*(x)$ for all $x \in H^k(M, M \setminus K; R)$ (used without proof in Hatcher, Section 3.3, p. 245).
+- Prove that the identity map of the $n$-simplex $\Delta^n$ is a relative cycle whose class $[\Delta^n]$ generates $H_n(\Delta^n, \partial\Delta^n; R)$ up to a unit (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that regarding $\mathbb{R}^n$ as the interior of $\Delta^n$ identifies $D_{\mathbb{R}^n}$ with the map $H^k(\Delta^n, \partial\Delta^n; R) \to H_{n-k}(\Delta^n; R)$ given by cap product with a unit times $[\Delta^n]$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that $H^n(\Delta^n, \partial\Delta^n; R) \cong \operatorname{Hom}(H_n(\Delta^n, \partial\Delta^n; R), R)$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that the last vertex of $\Delta^n$ represents a generator of $H_0(\Delta^n; R)$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that every open subset of $\mathbb{R}^n$ is a countable union of nonempty bounded convex open sets (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that a closed manifold is a finite union of open subsets homeomorphic to $\mathbb{R}^n$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that every compact subset of a union of an increasing sequence, more generally a totally ordered family, of open sets is contained in some member of the family (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
 
 ## Depends on
 
