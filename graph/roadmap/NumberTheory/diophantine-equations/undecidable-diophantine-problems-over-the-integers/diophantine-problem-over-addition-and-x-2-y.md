@@ -26,7 +26,8 @@ Conventions: the solutions range over $\mathbb{N}_{>0}$; multiplication of two v
 
 ## Expansion
 
-- Prove that for every positive integer $x$, $x>1$ if and only if there is a positive integer $z$ with $1+z=x$ (Rybalov, Section 2, Lemma 2.5 and proof of Theorem 2.9).
+- Prove that every finite system of polynomial equations over $\mathbb{N}_{>1}$ is equivalent to a system of equations of the forms $x_i=x_jx_k$, $x_i=x_j+x_k$, $x_i=x_j+1$ and $x_i=x_j$ in additional unknowns over $\mathbb{N}_{>1}$ (stated without proof in Rybalov, Section 2, proof of Theorem 2.9).
+- Prove that for every positive integer $x$, $x>1$ if and only if there is a positive integer $z$ with $1+z=x$ (Rybalov, Section 2, proof of Theorem 2.9).
 
 ## Sources
 

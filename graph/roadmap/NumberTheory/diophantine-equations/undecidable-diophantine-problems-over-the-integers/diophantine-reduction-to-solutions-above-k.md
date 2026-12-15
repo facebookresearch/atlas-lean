@@ -1,10 +1,10 @@
 # Diophantine solvability over the natural numbers reduces to solvability above any fixed bound
 
-For a natural number $k$, including $k=0$, the problem $\mathcal{DP}(\mathbb{N}_{>k})$ asks whether a finite system of polynomial equations over $\mathbb{N}$ has a solution assigning to every unknown a natural number greater than $k$. An assignment is empty when the system has no unknowns.
+For a natural number $k$, the problem $\mathcal{DP}(\mathbb{N}_{>k})$ asks whether a finite system of polynomial equations over $\mathbb{N}$ has a solution assigning to every unknown a natural number greater than $k$.
 
 The problem $\mathcal{DP}(\mathbb{N})$ asks whether a finite system of polynomial equations over $\mathbb{N}$ has a solution in $\mathbb{N}$.
 
-**Lemma.** For every natural number $k$ there is a Cook/Turing reduction from $\mathcal{DP}(\mathbb{N})$ to $\mathcal{DP}(\mathbb{N}_{>k})$.
+For every natural number $k$ there is a Cook/Turing reduction from $\mathcal{DP}(\mathbb{N})$ to $\mathcal{DP}(\mathbb{N}_{>k})$.
 
 ## Depends on
 
@@ -16,8 +16,7 @@ None.
 
 ## Expansion
 
-- Define $\mathcal{DP}(\mathbb{N}_{>k})$ for natural $k$, including $k=0$ (Rybalov, Section 2, paragraph preceding Lemma 2.1).
-- Define $\mathcal{DP}(\mathbb{N})$ (Rybalov, Section 2, paragraph preceding Lemma 2.1).
+- Define a Cook (Turing) reduction from one decision problem to another (not covered in Rybalov, Section 2, Lemma 2.1).
 
 ## Sources
 

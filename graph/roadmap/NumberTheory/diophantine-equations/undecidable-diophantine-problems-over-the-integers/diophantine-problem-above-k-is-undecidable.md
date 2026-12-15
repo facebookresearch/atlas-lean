@@ -1,10 +1,10 @@
 # The Diophantine problem with all unknowns above any fixed natural-number bound is undecidable
 
-For a natural number $k$, including $k=0$, the problem $\mathcal{DP}(\mathbb{N}_{>k})$ asks whether a finite system of polynomial equations over $\mathbb{N}$ has a solution assigning to every unknown a natural number greater than $k$. An assignment is empty when the system has no unknowns.
+For a natural number $k$, the problem $\mathcal{DP}(\mathbb{N}_{>k})$ asks whether a finite system of polynomial equations over $\mathbb{N}$ has a solution assigning to every unknown a natural number greater than $k$.
 
 The problem $\mathcal{DP}(\mathbb{N})$ asks whether a finite system of polynomial equations over $\mathbb{N}$ has a solution in $\mathbb{N}$.
 
-**Corollary.** For every natural number $k$ the problem $\mathcal{DP}(\mathbb{N}_{>k})$ is [undecidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+For every natural number $k$ the problem $\mathcal{DP}(\mathbb{N}_{>k})$ is [undecidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Depends on
 
@@ -17,8 +17,6 @@ The problem $\mathcal{DP}(\mathbb{N})$ asks whether a finite system of polynomia
 
 ## Expansion
 
-- Define $\mathcal{DP}(\mathbb{N}_{>k})$ for natural $k$, including $k=0$ (Rybalov, Section 2, paragraph preceding Lemma 2.1).
-- Define $\mathcal{DP}(\mathbb{N})$ (Rybalov, Section 2, paragraph preceding Lemma 2.1).
 - Prove that no algorithm decides whether a given finite system of polynomial equations over $\mathbb{N}$ has a solution in $\mathbb{N}$ (used without proof in Rybalov, Section 2, Corollary 2.2).
 
 ## Sources

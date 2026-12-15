@@ -1,6 +1,6 @@
 # Multiplication is Diophantine definable over the positive integers with addition and x·2^y
 
-The structure [$\widetilde{N}$](diophantine-problem-over-addition-and-x-2-y.md) has domain $\mathbb{N}_{>0}$, addition, the operation $(x,y)\mapsto x\cdot 2^y$, the order $\leq$ and the constant $1$.
+The structure $\widetilde{N}$ has domain $\mathbb{N}_{>0}$, addition, the operation $(x,y)\mapsto x\cdot 2^y$, the order $\leq$ and the constant $1$.
 
 A relation $R\subseteq\mathbb{N}_{>1}^k$ is *Diophantine definable* in $\widetilde{N}$ when a finite conjunction $S$ of atomic formulas over this structure satisfies
 
@@ -8,24 +8,19 @@ $$
 R(a_1,\ldots,a_k)\ \Leftrightarrow\ \exists u_1,\ldots,u_n\in\mathbb{N}_{>0}\ S(a_1,\ldots,a_k,u_1,\ldots,u_n)
 $$
 
-for every $(a_1,\ldots,a_k)\in\mathbb{N}_{>1}^k$. The number $n$ of witnesses may be zero.
+for every $(a_1,\ldots,a_k)\in\mathbb{N}_{>1}^k$.
 
 A function $f:\mathbb{N}_{>1}^k\to\mathbb{N}_{>1}$ is *Diophantine definable* in $\widetilde{N}$ when its graph is a Diophantine definable relation.
 
-**Lemma.** The multiplication operation $mul(x,y)=xy$ for $x,y>1$ is Diophantine definable in $\widetilde{N}$.
+The multiplication operation $mul(x,y)=xy$ for $x,y>1$ is Diophantine definable in $\widetilde{N}$.
 
 ## Depends on
 
-- [The Diophantine problem over the positive integers with addition and x·2^y is undecidable](diophantine-problem-over-addition-and-x-2-y.md)
+None.
 
 ## Proof depends on
 
 - [Squaring is Diophantine definable over the positive integers with addition and x·2^y](squaring-is-diophantine-over-addition-and-x-2-y.md)
-
-## Expansion
-
-- Define Diophantine definability of a relation in $\widetilde{N}$, with free arguments greater than $1$ and positive-integer witnesses (Rybalov, Section 2, definition preceding Lemma 2.3).
-- Define Diophantine definability of a function by Diophantine definability of its graph (Rybalov, Section 2, definition preceding Lemma 2.3).
 
 ## Sources
 
