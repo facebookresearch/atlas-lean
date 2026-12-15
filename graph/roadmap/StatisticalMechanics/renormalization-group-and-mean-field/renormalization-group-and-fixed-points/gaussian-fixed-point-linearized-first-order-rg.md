@@ -1,6 +1,6 @@
 # Linearized first-order RG and the stability of the Gaussian fixed point
 
-At the Gaussian fixed point $t^* = u^* = 0$, the first-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian linearize to an upper-triangular matrix with eigenvalues $y_t = 2$ and $y_u = 4 - d$: the fixed point has one relevant direction for $d > 4$ and two for $d < 4$.
+At the Gaussian fixed point $t^* = u^* = 0$, the first-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian linearize to an upper-triangular matrix with eigenvalues $y_t = 2$ and $y_u = 4 - d$: the fixed point has one positive eigenvalue for $d > 4$ and two for $d < 4$.
 
 Let $d \ge 1$ and $n \ge 1$ be integers, let $\Lambda > 0$, $K > 0$, and $K_d = S_d / (2\pi)^d$, where $S_d$ is the area of the unit sphere in $\mathbb R^d$. The [first-order momentum-shell recursion relations](first-order-momentum-shell-recursion-relations.md) of the $n$-component Landau–Ginzburg Hamiltonian, in differential form with $b = e^{\ell}$, are
 
@@ -17,7 +17,7 @@ $$
     $$
 
 2. The matrix is upper triangular, so its eigenvalues are its diagonal entries, $y_t = 2$ and $y_u = 4 - d$: the same values as [power counting at the Gaussian fixed point](gaussian-fixed-point-power-counting.md) gives. The eigenvalue $y_t = 2$ belongs to the direction $\delta u = 0$.
-3. For $d > 4$ the Gaussian fixed point has only one unstable direction, the one of $y_t$; for $d < 4$ it has two relevant directions and is unstable; for $d = 4$, $y_u = 0$.
+3. For $d > 4$ the Gaussian fixed point has only one unstable direction, the one of $y_t$; for $d < 4$ both eigenvalues are positive and it is unstable; for $d = 4$, $y_u = 0$.
 
 ## Depends on
 
