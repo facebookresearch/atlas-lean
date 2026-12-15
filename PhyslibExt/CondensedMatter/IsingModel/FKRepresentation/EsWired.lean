@@ -86,7 +86,7 @@ noncomputable def pottsWeightWired {q : ℕ} (b : Fin q) (β J : ℝ) (σ : V �
 noncomputable def pottsZWired (q : ℕ) (b : Fin q) (β J : ℝ) : ℝ :=
   ∑ σ : V → Fin q, pottsWeightWired G bdry b β J σ
 
-lemma pottsZWired_pos (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) :
+lemma pottsZWired_pos (q : ℕ) (b : Fin q) (β J : ℝ) :
     0 < pottsZWired G bdry q b β J := by
   unfold pottsZWired pottsWeightWired
   apply Finset.sum_pos'
@@ -167,7 +167,7 @@ lemma esWeightWired_sum_omega {q : ℕ} (b : Fin q) (β J : ℝ) (σ : V → Fin
 noncomputable def esZWired (q : ℕ) (b : Fin q) (p : ℝ) : ℝ :=
   ∑ ω : ConfigSpace (Sym2 V), ∑ σ : V → Fin q, esWeightWired G bdry b p σ ω
 
-lemma esZWired_eq_pottsZWired {q : ℕ} [NeZero q] (b : Fin q) (β J : ℝ) :
+lemma esZWired_eq_pottsZWired {q : ℕ} (b : Fin q) (β J : ℝ) :
     esZWired G bdry q b (1 - Real.exp (-(β * J)))
       = esFirstConst G β J * pottsZWired G bdry q b β J := by
   unfold esZWired pottsZWired
