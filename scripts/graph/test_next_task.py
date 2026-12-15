@@ -30,13 +30,17 @@ REPO = "facebookresearch/atlas-lean"
 # The committed priorities, which only the test of their names reads: the others run with a missing file instead.
 COMMITTED = next_task.PRIORITIES
 LOCAL_GH_TOKEN = next_task.gh_token
+# The task lists read without --tasks, which the Snapshot tests run; the others read the site's copies, stubbed.
+DEFAULT_SOURCES = next_task.default_sources
 
 
 def setUpModule() -> None:
     folder = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(folder.cleanup)
     for patch in (mock.patch.object(next_task, "PRIORITIES", Path(folder.name) / "priorities.json"),
-                  mock.patch.object(next_task, "gh_token", return_value=None)):
+                  mock.patch.object(next_task, "gh_token", return_value=None),
+                  mock.patch.object(next_task, "default_sources",
+                                    return_value=(next_task.TASKS, next_task.GRAPH_TASKS, None))):
         patch.start()
         unittest.addModuleCleanup(patch.stop)
 
@@ -2330,6 +2334,233 @@ class WorkerProfile(unittest.TestCase):
         self.assertEqual(result["taken_by"], [{"node_id": items[1]["node_id"], "pull_requests": [1300]}])
         self.assertEqual(result["selection"]["type"], "proof")
         self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+
+# A work snapshot's header, and the trees it records, which a stubbed git gives HEAD unless a test changes one.
+TREES = {"graph": "1" * 40, "autoform": "2" * 40, **{part: f"{index:040x}" for index, part in
+                                                     enumerate(next_task.LEAN_PARTS, 3)}}
+HEADER = {"schema": next_task.SNAPSHOT_SCHEMA, "commit": TASKS["commit"], "commit_date": TASKS["commit_date"],
+          "built_at": "2026-11-20T12:30:00Z", "graph_tree": TREES["graph"], "autoform_tree": TREES["autoform"],
+          "lean_tree": {part: TREES[part] for part in next_task.LEAN_PARTS}, "source_revision": "f" * 64,
+          "open_statements": False}
+HEAD = "d" * 40
+
+
+def write_snapshot(folder: Path, items: list[dict] = ITEMS, nodes: list[dict] | None = None, **header) -> Path:
+    """work/tasks.jsonl and work/graph-tasks.jsonl in *folder*, as a cut commits them; the task snapshot's path."""
+    tasks = folder / "tasks.jsonl"
+    common = {**HEADER, **header}
+    tasks.write_text("\n".join(json.dumps(record) for record in
+                               [{**common, "kind": "tasks", "autoform_schema": next_task.SCHEMA}, *items]) + "\n")
+    graph = [{"node_id": "Algebra/groups/sylow", "title": "Sylow", "article_id": "af_" + "a" * 24,
+              "article_path": "graph/roadmap/Algebra/groups/sylow.md"},
+             {"node_id": "Algebra/t10", "title": "Ten", "article_id": "af_" + "b" * 24,
+              "article_path": "graph/roadmap/Algebra/t10.md"}] if nodes is None else nodes
+    (folder / "graph-tasks.jsonl").write_text("\n".join(json.dumps(record) for record in [
+        {**common, "kind": "graph-tasks", "autoform_schema": next_task.NODES_SCHEMA}, *graph]) + "\n")
+    return tasks
+
+
+def fake_git(trees: dict | None = None, ancestor: bool = True, behind: int = 3):
+    """git as next_task runs it, on a checkout whose HEAD is HEAD and holds *trees*."""
+    held = {**TREES, **(trees or {})}
+    paths = {next_task.VAULT: held["graph"], "autoform": held["autoform"],
+             **{part: held[part] for part in next_task.LEAN_PARTS}}
+
+    def run(*args: str):
+        if args[:1] == ("merge-base",):
+            return mock.Mock(returncode=0 if ancestor else 1, stdout="")
+        if args[:1] == ("rev-list",):
+            return mock.Mock(returncode=0, stdout=f"{behind}\n")
+        if args[:3] == ("rev-parse", "--verify", "-q"):
+            return mock.Mock(returncode=0, stdout=HEAD + "\n")
+        if args[:3] == ("rev-parse", "-q", "--verify") and args[3].startswith("HEAD:"):
+            value = paths.get(args[3].removeprefix("HEAD:"))
+            return mock.Mock(returncode=0 if value else 128, stdout=(value or "") + "\n")
+        raise AssertionError(args)
+    return run
+
+
+class Snapshot(unittest.TestCase):
+    """The work snapshot committed in the checkout is read by default, with no network for the task lists."""
+
+    def run_snapshot(self, site: Site, folder: Path, *args: str, git=None, now: str = "2026-11-21T00:00:00+00:00"):
+        with mock.patch.object(next_task, "default_sources", DEFAULT_SOURCES), \
+                mock.patch.object(next_task, "SNAPSHOT_TASKS", folder / "tasks.jsonl"), \
+                mock.patch.object(next_task, "SNAPSHOT_GRAPH", folder / "graph-tasks.jsonl"), \
+                mock.patch.object(next_task, "git", git or fake_git()), \
+                mock.patch.object(next_task, "utc_now", return_value=datetime.fromisoformat(now)):
+            return run(site, *args, env=TOKEN)
+
+    def test_the_committed_snapshot_is_read_without_the_site(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            path = write_snapshot(folder)
+            site = Site()
+            code, out, err = self.run_snapshot(site, folder, "--json", "-n", "10", "--type", "all")
+        self.assertEqual((code, err), (0, ""))
+        self.assertFalse({next_task.TASKS, next_task.GRAPH_TASKS} & {url for url, _ in site.read})
+        result = json.loads(out)
+        self.assertEqual(result["tasks"], str(path))
+        self.assertEqual((result["commit"], result["commit_date"]), (TASKS["commit"], TASKS["commit_date"]))
+        self.assertEqual(result["snapshot"], {
+            "graph_tasks": str(folder / "graph-tasks.jsonl"), "built_at": HEADER["built_at"], "commit": TASKS["commit"],
+            "head": HEAD, "ancestor": True, "behind": 3, "changed": []})
+        # The same tasks are taken as from tasks.json, and a node carries its article id.
+        self.assertEqual(sorted(row["node_id"] for row in result["taken_by"]),
+                         ["Algebra/t3", "Algebra/t5", "Algebra/t6", "Algebra/t8"])
+        self.assertEqual(result["graph"]["to_expand"], 2)
+
+    def test_a_changed_tree_gives_one_note_with_the_commits_between(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            write_snapshot(folder)
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "proof",
+                                               git=fake_git({"graph": "9" * 40, "Domains": "8" * 40}, behind=12))
+        self.assertEqual(code, 0)
+        self.assertEqual(err.splitlines(), [
+            "note: the work snapshot comes from cccccccccccc, 12 commits before HEAD; since then graph, Domains "
+            "changed. Pull requests merged since its commit are skipped as usual."])
+        self.assertEqual(json.loads(out)["snapshot"]["changed"], ["graph", "Domains"])
+
+    def test_strict_refuses_a_list_off_heads_history_or_a_day_old(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            write_snapshot(folder)
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--strict", "--type", "proof")
+            self.assertEqual((code, err), (0, ""))
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--strict", "--type", "proof",
+                                               git=fake_git(ancestor=False))
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("--strict: the task list's commit cccccccccccc is not an ancestor of this checkout's HEAD",
+                          err)
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--strict", "--type", "proof",
+                                               now="2026-11-22T00:00:00+00:00")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("more than 24 hours ago", err)
+            # Without --strict, the same lists are read, with a note for the commit off HEAD's history.
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "proof", git=fake_git(
+                {"graph": "9" * 40}, ancestor=False))
+            self.assertEqual(code, 0)
+            self.assertIn("not an ancestor of HEAD", err)
+
+    def test_a_checkout_without_a_snapshot_reads_the_sites_copies_with_a_note(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            site = Site()
+            code, out, err = self.run_snapshot(site, Path(name), "--json", "--type", "proof")
+        self.assertEqual(code, 0)
+        self.assertIn("note: this checkout has no work snapshot", err)
+        self.assertIn(next_task.TASKS, [url for url, _ in site.read])
+        self.assertNotIn("snapshot", json.loads(out))
+
+    def test_a_linked_snapshot_is_not_followed(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            outside, folder = Path(name) / "outside", Path(name) / "work"
+            outside.mkdir()
+            folder.mkdir()
+            write_snapshot(outside)
+            for linked in ("tasks.jsonl", "graph-tasks.jsonl"):
+                for each in ("tasks.jsonl", "graph-tasks.jsonl"):
+                    (folder / each).unlink(missing_ok=True)
+                    if each == linked:
+                        (folder / each).symlink_to(outside / each)
+                    else:
+                        (folder / each).write_bytes((outside / each).read_bytes())
+                site = Site()
+                code, out, err = self.run_snapshot(site, folder, "--json", "--type", "proof")
+                self.assertEqual(code, 0, linked)
+                self.assertIn(f"note: the work snapshot's {linked} is a symbolic link or in one", err)
+                self.assertIn(next_task.TASKS, [url for url, _ in site.read])
+                self.assertNotIn("snapshot", json.loads(out))
+            # A linked folder is not followed either.
+            linked_folder = Path(name) / "linked"
+            linked_folder.symlink_to(outside, target_is_directory=True)
+            site = Site()
+            code, out, err = self.run_snapshot(site, linked_folder, "--json", "--type", "proof")
+            self.assertEqual(code, 0)
+            self.assertIn("is a symbolic link or in one", err)
+            self.assertIn(next_task.TASKS, [url for url, _ in site.read])
+
+    def test_given_lists_override_the_snapshot_and_a_task_snapshot_brings_its_graph(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            other = folder / "other"
+            other.mkdir()
+            given = write_snapshot(other, nodes=[{"node_id": "Algebra/t10", "title": "Ten"}])
+            site = Site()
+            code, out, err = self.run_snapshot(site, folder, "--json", "--type", "graph", "--tasks", str(given))
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out)["snapshot"]["graph_tasks"], str(other / "graph-tasks.jsonl"))
+            self.assertEqual(json.loads(out)["graph"]["to_expand"], 1)
+            # --graph-tasks names the graph list, here the site's JSON copy, which the stub serves.
+            local = folder / "tasks.json"
+            local.write_text(json.dumps(TASKS))
+            site = graph_site()
+            code, out, err = self.run_snapshot(site, folder, "--json", "--type", "graph", "--tasks", str(local),
+                                               "--graph-tasks", next_task.GRAPH_TASKS)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out)["graph"]["to_expand"], len(GRAPH["nodes"]))
+
+    def test_a_malformed_snapshot_stops_the_picker(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            path = write_snapshot(folder)
+            path.write_text(path.read_text() + "{not json\n")
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "proof")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn(f"{path}: line {len(ITEMS) + 2} is not one JSON record", err)
+            write_snapshot(folder)
+            (folder / "graph-tasks.jsonl").write_text(json.dumps({**HEADER, "kind": "tasks",
+                                                                  "autoform_schema": next_task.SCHEMA}) + "\n")
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "graph")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("is a work snapshot, but not of the graph-tasks list", err)
+
+
+class HeldNodes(unittest.TestCase):
+    """A hold list names its pages by article id: a node to expand that one names is taken, as a task would be."""
+
+    def test_a_pull_request_naming_a_nodes_article_id_takes_it(self) -> None:
+        nodes = [dict(node("Algebra/held"), article_id="af_" + "e" * 24), dict(node("Algebra/free"),
+                                                                              article_id="af_" + "f" * 24)]
+        hold = pull(10721, "Hold", "Held pages:\n- Algebra (#123): af_" + "E" * 24 + "\n")
+        site = graph_site(dict(GRAPH, nodes=nodes), open_pages=([hold],))
+        code, out, err = run(site, "--json", "--type", "graph", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        graph = json.loads(out)["graph"]
+        self.assertEqual(graph["taken_by"], [{"node_id": "Algebra/held", "pull_requests": [10721]}])
+        self.assertEqual([item["node_id"] for item in graph["next"]], ["Algebra/free"])
+        self.assertEqual(graph["next"][0]["article_id"], "af_" + "f" * 24)
+        # An id that is no article id (one digit more) takes nothing.
+        self.assertEqual(next_task.graph_taken(nodes, [pull(1, body="af_" + "f" * 24 + "0")]), {})
+
+
+class Git(unittest.TestCase):
+    """git runs from a fixed path with a fixed environment, whatever the caller's environment holds."""
+
+    def test_git_runs_from_a_fixed_path_with_a_clean_environment(self) -> None:
+        done = mock.Mock(returncode=0, stdout="abc\n")
+        caller = {"PATH": "/tmp/elsewhere", "HOME": "/tmp/home", "GIT_DIR": "/tmp/other", "GIT_CONFIG_PARAMETERS":
+                  "'core.pager=x'", "GH_TOKEN": "secret"}
+        with mock.patch.dict(os.environ, caller, clear=True), \
+                mock.patch.object(next_task.subprocess, "run", return_value=done) as run_git:
+            self.assertEqual(next_task.git_value("rev-parse", "HEAD"), "abc")
+        argv, kwargs = run_git.call_args.args[0], run_git.call_args.kwargs
+        self.assertEqual(argv, ["/usr/bin/git", "-c", "core.useReplaceRefs=false", "-C", str(next_task.CHECKOUT),
+                                "rev-parse", "HEAD"])
+        self.assertEqual(kwargs["env"], {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
+                                         "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_NO_REPLACE_OBJECTS": "1",
+                                         "GIT_GRAFT_FILE": "/dev/null"})
+        self.assertFalse(kwargs.get("shell", False))
+        self.assertEqual(kwargs["timeout"], 120)
+        self.assertIs(kwargs["stdin"], next_task.subprocess.DEVNULL)
+
+    def test_git_that_cannot_run_or_times_out_gives_none(self) -> None:
+        for error in (FileNotFoundError(), next_task.subprocess.TimeoutExpired(["/usr/bin/git"], 120)):
+            with self.subTest(error=type(error).__name__), mock.patch.object(next_task.subprocess, "run",
+                                                                              side_effect=error):
+                self.assertIsNone(next_task.git("status"))
+                self.assertIsNone(next_task.git_value("rev-parse", "HEAD"))
 
 
 if __name__ == "__main__":

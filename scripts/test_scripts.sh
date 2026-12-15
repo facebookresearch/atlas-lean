@@ -246,7 +246,7 @@ done
 
 # The fixture runs preflight without recursively running this test suite.
 cp "$REPO_ROOT/scripts/check.sh" "$TMP_ROOT/repo/scripts/"
-cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
+cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,check_declaration_collisions_bounded.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/checks/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
