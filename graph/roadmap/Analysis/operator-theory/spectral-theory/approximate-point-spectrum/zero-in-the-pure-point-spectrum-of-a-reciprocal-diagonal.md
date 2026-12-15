@@ -1,6 +1,6 @@
 # Zero in the pure point spectrum of a reciprocal diagonal
 
-On $H=\ell^2(\{1,2,\ldots\};\mathbb C)$ let $(Ax)_n=x_n/n$. Write $\sigma_{\rm p}(A)$ for the set of eigenvalues, and $\sigma_{\rm pp}(A)$ for the spectrum of the restriction of $A$ to its pure point subspace (the closed span of its eigenvectors). Then
+On $H=\ell^2(\{1,2,\ldots\};\mathbb C)$ let $(Ax)_n=x_n/n$. The real bounded diagonal makes $A$ self-adjoint. Let $H_{\rm ac},H_{\rm sc},H_{\rm pp}$ consist of the vectors whose scalar spectral measures are absolutely continuous, singular continuous and pure point relative to Lebesgue measure, respectively. For each type its component spectrum is the spectrum of the restriction to that reducing subspace. Write $\sigma_{\rm p}(A)$ for the set of eigenvalues, and $\sigma_{\rm pp}(A)$ for the spectrum of the restriction of $A$ to its pure point subspace (the closed span of its eigenvectors). Then
 
 $$\sigma_{\rm p}(A)=\{1/n:n\ge1\},\qquad \sigma(A)=\sigma_{\rm pp}(A)=\{0\}\cup\{1/n:n\ge1\}.$$
 
@@ -8,6 +8,8 @@ The absolutely continuous and singular continuous parts have empty spectra. In p
 
 ## Depends on
 
+- [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Diagonal operator on ℓ²](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md): the coefficients are bounded by one.
 - [Self-adjoint diagonal operators on $\ell^2$](../../integral-and-multiplication/diagonal-operators/is-self-adjoint-diagonal-clm-iff.md): the reciprocal coefficients are real.
 
@@ -20,4 +22,4 @@ The absolutely continuous and singular continuous parts have empty spectra. In p
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=127), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.2, (3.75)–(3.78) and the reciprocal-diagonal example immediately after (3.78), p. 115; the convention that the component spectra are spectra of restrictions is (3.88), p. 119.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=127), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.2, (3.75)–(3.78) and the reciprocal-diagonal example immediately after (3.78), p. 115; the convention that the component spectra are spectra of restrictions is (3.88), p. 119. The subspaces are defined in (3.86), p. 118.
