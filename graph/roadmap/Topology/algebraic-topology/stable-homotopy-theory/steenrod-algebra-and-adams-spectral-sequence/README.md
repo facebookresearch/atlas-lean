@@ -26,4 +26,3 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 - [Mod-p Adams spectral sequence under p-adic completion](p-adic-completion-adams-spectral-sequence.md)
 - [Homotopy limit of Adams towers for connective finite p-group spectra](connective-finite-p-group-adams-tower-limit.md)
 - [Adams E-infinity term for spectra of finite type](adams-spectral-sequence-e-infinity-identification.md)
-- [Approximation lemma comparing Ext over A(n) and A(r)](approximation-lemma-change-of-rings.md)
