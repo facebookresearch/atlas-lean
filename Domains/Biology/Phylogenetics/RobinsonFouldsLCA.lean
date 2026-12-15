@@ -22,11 +22,22 @@ non-root internal nodes to the members with at least two elements other than `L`
 `T`, this module defines the unnormalized Robinson–Foulds distance `rfDist` and the cluster of a
 least common ancestor `lcaCluster`, and proves the two lemmas of Bansal, Burleigh, Eulenstein and
 Fernández-Baca that compute the distance of trees with the same leaf set from the LCA mapping.
+For a profile of such trees `S`, it defines the distance of a supertree `T` to the profile, the
+sum of the distances `rfDist` from the trees of the profile (`profileRFDist`), and the
+Robinson–Foulds supertrees, the fully binary supertrees on all the leaves of the profile that
+minimize it (`IsRFSupertree`). It derives from the first lemma that, for a fixed `S`, the distance
+`RF(S, T)` and the number `|F_T|` of clusters of `S` missing from `T` order alike the fully binary
+trees `T` with the leaf set of `S` and a fixed number of non-root internal nodes
+(`rfDist_le_rfDist_iff`).
 
 ## Main definitions
 
 * `internalClusters L H`: the clusters of the non-root internal nodes.
 * `rfDist L HS HT`: the Robinson–Foulds distance `|ℋ(S) ∆ ℋ(T[L])|`.
+* `profileRFDist L H HT`: the distance `RF(𝒫, T) = ∑ i, RF(Tᵢ, T)` of a supertree `T` to a
+  profile `𝒫 = (Tᵢ)ᵢ`.
+* `IsRFSupertree L H HT`: `HT` is a binary hierarchy on the union of the leaf sets of the profile
+  whose distance to the profile is at most that of every other one.
 * `lcaCluster L H C`: the cluster of the least common ancestor of a set `C` of leaves.
 
 ## Main results
@@ -34,6 +45,8 @@ Fernández-Baca that compute the distance of trees with the same leaf set from t
 * `rfDist_eq_and_mem_internalClusters_iff`: `RF(S, T) = |I(T)| - |I(S)| + 2 |F_T|`, and a cluster
   of a non-root internal node of `S` is one of `T` exactly when it has as many leaves as the
   cluster of its least common ancestor in `T`.
+* `rfDist_le_rfDist_iff`: for fully binary trees `T` and `T'` with the leaf set of `S` and
+  equally many non-root internal nodes, `RF(S, T) ≤ RF(S, T')` if and only if `|F_T| ≤ |F_T'|`.
 
 ## Implementation notes
 
@@ -64,12 +77,29 @@ lying in all of them form the smallest of them, which is a member (the private l
 `u` of `S`, `lcaCluster L HT C` is thus the cluster of `ℳ_{S,T}(u) = lca_T(C)`, the image of `u`
 under the LCA mapping.
 
+A profile `𝒫 = (Tᵢ)ᵢ` of rooted trees with no unary node, indexed here by a finite type `ι`, is
+given by the leaf set `L i` of each tree `Tᵢ` and a hierarchy `H i` on it, and a supertree on `𝒫`,
+a fully binary tree on all the leaves of `𝒫`, by a binary hierarchy `HT` on the union of the sets
+`L i`. As `rfDist (L i) (H i) HT` restricts the clusters of the supertree to `L i`, it is the
+distance `RF(Tᵢ, T)` of the source, from `Tᵢ` to the supertree `T` compared on the leaves of `Tᵢ`,
+and `profileRFDist L H HT` is their sum `RF(𝒫, T)`.
+
+A binary hierarchy on `L` has `2 |L| - 1` members (`IsBinaryHierarchy.card_add_one`), and its
+internal clusters are its members other than the `|L|` singletons and `L`, so it has `|L| - 2` of
+them, in truncated subtraction (`card_internalClusters`): fully binary trees with the same leaf
+set have equally many non-root internal nodes. So for a fixed `S`, Lemma 1 makes
+`RF(S, T) - 2 |F_T|` the same for all the fully binary trees `T` with the leaf set of `S`, which
+gives `rfDist_le_rfDist_iff`. Its hypothesis that `T` and `T'` have equally many non-root internal
+nodes, the fixed node count of the comparison, is therefore not used by its proof.
+
 ## References
 
 * M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, *Robinson–Foulds
   supertrees*, Algorithms for Molecular Biology 5 (2010), 18, read in its full text on Europe PMC
-  (PMC2846952): section "Basic Notation and Preliminaries", Definition 1 (section "The RF
+  (PMC2846952): the Abstract and the Introduction (the RF supertree problem), section "Basic
+  Notation and Preliminaries", the supertrees, Definition 1 and Problem 1 (section "The RF
   Supertree Problem"), and Definition 6 and Lemmas 1 and 2 (section "Structural Properties").
+  The comparison `rfDist_le_rfDist_iff` is derived here from Lemma 1.
 -/
 
 @[expose] public section
@@ -107,6 +137,46 @@ supertrees", Algorithms for Molecular Biology 5 (2010), 18, section "The RF Supe
 Definition 1, item 1. -/
 def rfDist (L : Finset α) (HS HT : Finset (Finset α)) : ℕ :=
   (internalClusters L HS ∆ internalClusters L (HT.image (· ∩ L))).card
+
+section Profile
+
+variable {ι : Type*} [Fintype ι]
+
+/-- **Robinson–Foulds distance of a supertree to a profile.** For a finite type `ι` indexing a
+profile of rooted phylogenetic trees with no unary node, the tree `i` encoded by its clusters, a
+family `H i` of subsets of its leaf set `L i`, and a family `HT` of sets of leaves encoding by its
+clusters a supertree, a rooted phylogenetic tree whose leaf set contains every `L i`, the sum over
+`i` of `rfDist (L i) (H i) HT`: the sum, over the trees of the profile, of the Robinson–Foulds
+distance from each tree to the supertree restricted to the leaves of that tree. It is not
+normalized by the factor `1 / 2`.
+
+Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
+supertrees", Algorithms for Molecular Biology 5 (2010), 18, Abstract ("the sum of the RF distances
+from the supertree to the input trees"), Introduction (fourth and fifth paragraphs: the sum over
+the input trees, with the supertree restricted to the leaf set of each input tree), and section
+"The RF Supertree Problem", Definition 1, item 1 (the distance from each input tree). -/
+def profileRFDist (L : ι → Finset α) (H : ι → Finset (Finset α)) (HT : Finset (Finset α)) : ℕ :=
+  ∑ i, rfDist (L i) (H i) HT
+
+/-- **Robinson–Foulds supertree.** For a finite type `ι` indexing a profile of rooted
+phylogenetic trees with no unary node, the tree `i` encoded by its clusters, a family `H i` of
+subsets of its leaf set `L i`, a family `HT` of sets of leaves is a Robinson–Foulds supertree of
+the profile when it is a binary hierarchy on the union of the sets `L i`, encoding a fully binary
+rooted tree on all the leaves of the profile, and its distance `profileRFDist L H HT` to the
+profile is at most that of every binary hierarchy on that union.
+
+Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
+supertrees", Algorithms for Molecular Biology 5 (2010), 18, Abstract ("the RF supertree problem
+seeks a binary supertree that minimizes the sum of the RF distances from the supertree to the
+input trees", supertrees that "include all taxa found in the input trees"), and section "The RF
+Supertree Problem" (a supertree is a fully binary tree; Problem 1, RF Supertree). -/
+def IsRFSupertree (L : ι → Finset α) (H : ι → Finset (Finset α)) (HT : Finset (Finset α)) :
+    Prop :=
+  IsBinaryHierarchy (Finset.univ.biUnion L) HT ∧
+    ∀ HT', IsBinaryHierarchy (Finset.univ.biUnion L) HT' →
+      profileRFDist L H HT ≤ profileRFDist L H HT'
+
+end Profile
 
 /-- **Cluster of the least common ancestor.** For a finite set `L` of leaves, a family `H` of
 subsets of `L`, encoding a rooted phylogenetic tree with leaf set `L` by its clusters, and a set
@@ -200,5 +270,62 @@ theorem rfDist_eq_and_mem_internalClusters_iff {L : Finset α} {HS HT : Finset (
       have hmem := lcaCluster_mem hT' (Finset.card_pos.mp (by omega)) hCL
       rw [← heq] at hmem
       exact Finset.mem_filter.mpr ⟨hmem, h2C, hCL'⟩
+
+-- A binary hierarchy on `L` has `|L| - 2` internal clusters, in truncated subtraction: its
+-- `2 |L| - 1` members are its `|L|` singletons, `L` and its internal clusters, where `L` is one of
+-- the singletons when `|L| = 1`.
+theorem card_internalClusters {L : Finset α} {H : Finset (Finset α)}
+    (hH : IsBinaryHierarchy L H) : (internalClusters L H).card = L.card - 2 := by
+  have hcard := Cslib.Bioinformatics.Phylogenetics.Splits.IsBinaryHierarchy.card_add_one hH
+  obtain ⟨hL, hsub, hsing, -⟩ := hH
+  have hsmall : H.filter (fun C => ¬2 ≤ C.card) = L.image ({·}) := by
+    ext C
+    simp only [Finset.mem_filter, Finset.mem_image, not_le]
+    constructor
+    · rintro ⟨hC, h2⟩
+      obtain ⟨x, rfl⟩ :=
+        Finset.card_eq_one.mp (show C.card = 1 by have := (hsub C hC).1.card_pos; omega)
+      exact ⟨x, (hsub _ hC).2 (Finset.mem_singleton_self x), rfl⟩
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨hsing x hx, by simp⟩
+  have hsplit := Finset.card_filter_add_card_filter_not (s := H) (fun C => 2 ≤ C.card)
+  rw [hsmall, Finset.card_image_of_injective _ Finset.singleton_injective] at hsplit
+  have hint : internalClusters L H = (H.filter fun C => 2 ≤ C.card).erase L := by
+    ext C
+    simp only [internalClusters, Finset.mem_filter, Finset.mem_erase]
+    tauto
+  rw [hint]
+  have hpos := (hsub L hL).1.card_pos
+  by_cases h2 : 2 ≤ L.card
+  · rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hL, h2⟩)]
+    omega
+  · rw [Finset.erase_eq_of_notMem (show L ∉ H.filter fun C => 2 ≤ C.card from
+      fun h => h2 (Finset.mem_filter.mp h).2)]
+    omega
+
+/-- **Comparing Robinson–Foulds distances through the clusters missing from a binary tree.** Let
+`S` be a rooted phylogenetic tree with no unary node and `T` and `T'` fully binary rooted trees
+with equally many non-root internal nodes, all with the leaf set `L`, encoded by a hierarchy `HS`
+and binary hierarchies `HT` and `HT'` on `L`. Write `F_T` and `F_T'` for the clusters of non-root
+internal nodes of `S` (`internalClusters`) that are not clusters of non-root internal nodes of `T`
+and of `T'`. Then `RF(S, T) ≤ RF(S, T')` if and only if `|F_T| ≤ |F_T'|`. The hypothesis
+`_hcount`, that `T` and `T'` have equally many non-root internal nodes, states the fixed node
+count of the comparison; the proof does not use it, as fully binary trees with the same leaf set
+always have `|L| - 2` of them (`card_internalClusters`, from `IsBinaryHierarchy.card_add_one`).
+
+Source: derived here from Lemma 1 of M. S. Bansal, J. G. Burleigh, O. Eulenstein and
+D. Fernández-Baca, "Robinson–Foulds supertrees", Algorithms for Molecular Biology 5 (2010), 18,
+section "Structural Properties" (`rfDist_eq_and_mem_internalClusters_iff`). -/
+theorem rfDist_le_rfDist_iff {L : Finset α} {HS HT HT' : Finset (Finset α)}
+    (hS : IsHierarchy L HS) (hT : IsBinaryHierarchy L HT) (hT' : IsBinaryHierarchy L HT')
+    (_hcount : (internalClusters L HT).card = (internalClusters L HT').card) :
+    rfDist L HS HT ≤ rfDist L HS HT' ↔
+      ((internalClusters L HS).filter (· ∉ internalClusters L HT)).card ≤
+        ((internalClusters L HS).filter (· ∉ internalClusters L HT')).card := by
+  have h := (rfDist_eq_and_mem_internalClusters_iff hS hT).1
+  have h' := (rfDist_eq_and_mem_internalClusters_iff hS hT').1
+  have hc : (internalClusters L HT).card = (internalClusters L HT').card := by
+    rw [card_internalClusters hT, card_internalClusters hT']
+  omega
 
 end Domains.Biology.Phylogenetics.RobinsonFouldsLCA
