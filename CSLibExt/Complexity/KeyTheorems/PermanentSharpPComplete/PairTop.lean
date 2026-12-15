@@ -146,8 +146,14 @@ theorem total_run (x : List Bool) : ∃ (v : Bool) (S' : ∀ _ : K, List Bool),
     nlinarith [hNN, hN]
   · simp [addU, h4o, pairStage, unary]
 
-/-- **The pair stage is polynomial-time.** For every rule `f` and bound `D`, the map sending a
-bit list `x` to `pairStage f (parseItems D x)` is polynomial-time computable. -/
+/-- **The pair stage is polynomial-time.** Let $D \in \mathbb{N}$ and let $f$ be a Boolean rule on
+two natural numbers and three outcomes of comparing coordinates. Read a bitstring as a list of
+items $(d, a, b, c)$ of four unary blocks each, with $d$ clamped at $D$. The map that sends a
+bitstring to the number $n$ of its items in unary followed by the $n^2$ bits
+$f(d, d', \mathrm{cmp}(a, a'), \mathrm{cmp}(b, b'), \mathrm{cmp}(c, c'))$ over all ordered pairs of
+items $(d, a, b, c), (d', a', b', c')$, the first item varying slowest, is polynomial-time
+computable. Here $\mathrm{cmp}(a, a')$ records whether $a' < a$, $a' = a$, $a' = a + 1$ or
+$a' > a + 1$. -/
 theorem isPolyTime_pairStage :
     ComplexityTheory.IsPolyTime fun x => pairStage f (parseItems D x) := by
   let c : Cslib.Complexity.Host.Comp := {

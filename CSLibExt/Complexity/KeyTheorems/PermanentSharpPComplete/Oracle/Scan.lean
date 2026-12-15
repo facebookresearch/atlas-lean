@@ -27,9 +27,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- **State and output of a scan after a prefix.** For a transition function `step`, a state `q`
-and a bit list `l`, the state reached and the concatenated outputs of the transitions when `l` is
-read from `q`. -/
+-- **State and output of a scan after a prefix.** For a transition function `step`, a state `q` and
+-- a bit list `l`, the state reached and the concatenated outputs of the transitions when `l` is
+-- read from `q`.
 def scanRun {Q : Type} (step : Q → Bool → Q × List Bool) : Q → List Bool → Q × List Bool
   | q, [] => (q, [])
   | q, b :: l =>
@@ -71,18 +71,18 @@ end Run
 
 /-! ### The first frame of a bit list -/
 
-/-- **Transitions of the first-frame scan.** State `some false` expects a marker of the first
-frame, `some true` a payload bit, and `none` means the first frame has ended. Payload bits are
-emitted when `left` holds and the bits after the frame when `right` holds. -/
+-- **Transitions of the first-frame scan.** State `some false` expects a marker of the first frame,
+-- `some true` a payload bit, and `none` means the first frame has ended. Payload bits are emitted
+-- when `left` holds and the bits after the frame when `right` holds.
 def frameStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
 
-/-- **Fields of the first frame.** Read a bit list as marker-payload pairs `true, b` up to the
-first marker `false`: the payload bits `b` read before that marker (when `left` holds) followed
-by all bits after it (when `right` holds). On a list without such a marker, the payload bits of
-its complete pairs (when `left` holds) and nothing else. -/
+-- **Fields of the first frame.** Read a bit list as marker-payload pairs `true, b` up to the first
+-- marker `false`: the payload bits `b` read before that marker (when `left` holds) followed by all
+-- bits after it (when `right` holds). On a list without such a marker, the payload bits of its
+-- complete pairs (when `left` holds) and nothing else.
 def frameField (left right : Bool) : List Bool → List Bool :=
   scan (frameStep left right) (fun _ => []) (some false)
 
@@ -102,11 +102,11 @@ theorem isPolyTime_frameField (left right : Bool) : IsPolyTime (frameField left 
 
 /-! ### The canonical encoding of a bit list -/
 
-/-- **Transitions of the bit-list encoder.** Each bit `b` is written as `true, b, false`. -/
+-- **Transitions of the bit-list encoder.** Each bit `b` is written as `true, b, false`.
 def frameBitsStep (_ : Unit) (b : Bool) : Unit × List Bool := ((), [true, b, false])
 
-/-- **Bit-list encoder as a scan.** Each bit `b` is written as `true, b, false`, and nothing
-is written at the end. -/
+-- **Bit-list encoder as a scan.** Each bit `b` is written as `true, b, false`, and nothing is
+-- written at the end.
 def frameBits : List Bool → List Bool := scan frameBitsStep (fun _ => []) ()
 
 theorem frameBits_eq (r : List Bool) : frameBits r = bitEncode r := by

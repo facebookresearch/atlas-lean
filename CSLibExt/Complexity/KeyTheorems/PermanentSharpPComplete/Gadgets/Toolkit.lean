@@ -192,11 +192,11 @@ theorem prod_ite_perm_eq (τ : Perm κ) (q : κ) (A B C : κ → R) (d w : R) :
   rw [h1, h1, h1]
   ring
 
-/-- **Vertex elimination over `Option`.** Let $M$ be a square matrix indexed by `Option κ`, write
-$\ast$ for `none` and $j$ for `some j`, and let $q \in \kappa$ be such that $M_{\ast j} = 0$ for
+/-- **Vertex elimination at an added vertex.** Let $M$ be a square matrix indexed by $\kappa \cup
+\{\ast\}$, where $\ast$ is a new vertex, and let $q \in \kappa$ be such that $M_{\ast j} = 0$ for
 every $j \in \kappa$ with $j \ne q$. Then $\operatorname{per}(M) = \operatorname{per}(N)$ for the
-matrix $N$ indexed by $\kappa$ with $N_{ij} = M_{ij}$ for $j \ne q$ and
-$N_{iq} = M_{\ast\ast} M_{iq} + M_{\ast q} M_{i\ast}$. -/
+matrix $N$ indexed by $\kappa$ with $N_{ij} = M_{ij}$ for $j \ne q$ and $N_{iq} = M_{\ast\ast}
+M_{iq} + M_{\ast q} M_{i\ast}$. -/
 theorem pm_option_elim (M : Matrix (Option κ) (Option κ) R) (q : κ)
     (hrow : ∀ j : κ, j ≠ q → M none (some j) = 0) :
     pm M = pm (Matrix.of fun i j : κ => if j = q then
@@ -253,8 +253,8 @@ theorem pm_elim (M : Matrix ι ι R) (x q : ι) (hxq : x ≠ q)
   simp only [hij, ↓reduceIte, Equiv.optionSubtypeNe_none, Equiv.optionSubtypeNe_some,
     Subtype.ext_iff]
 
-/-- **Expansion along the row of `none`.** Let $M$ be a square matrix indexed by `Option κ`, and
-write $\ast$ for `none` and $j$ for `some j`. Then
+/-- **Expansion along the row of an added vertex.** Let $M$ be a square matrix indexed by
+$\kappa \cup \{\ast\}$, where $\ast$ is a new vertex. Then
 $\operatorname{per}(M) = M_{\ast\ast} \operatorname{per}(M') +
 \sum_{j \in \kappa} M_{\ast j} \operatorname{per}(N^{(j)})$, where $M'$ is the principal
 submatrix of $M$ on $\kappa$ and $N^{(j)}$ is the matrix indexed by $\kappa$ with
@@ -282,11 +282,10 @@ theorem pm_option_expand (M : Matrix (Option κ) (Option κ) R) :
     · simp only [h, ↓reduceIte]
       rw [Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using h)]
 
-/-- **Expansion along the first row.** For a square matrix $M$ indexed by `Fin (n + 1)`,
-$\operatorname{per}(M) = M_{00} \operatorname{per}((M_{i+1, l+1})_{i, l < n}) +
-\sum_{j < n} M_{0, j+1} \operatorname{per}(N^{(j)})$, where $N^{(j)}$ is the matrix indexed by
-`Fin n` with $N^{(j)}_{il} = M_{i+1, 0}$ for $l = j$ and $N^{(j)}_{il} = M_{i+1, l+1}$ for
-$l \ne j$. -/
+/-- **Expansion along the first row.** For a square matrix $M$ indexed by $\{0, \dots, n\}$,
+$\operatorname{per}(M) = M_{00} \operatorname{per}((M_{i+1, l+1})_{i, l < n}) + \sum_{j < n} M_{0,
+j+1} \operatorname{per}(N^{(j)})$, where $N^{(j)}$ is the matrix indexed by $\{0, \dots, n - 1\}$
+with $N^{(j)}_{il} = M_{i+1, 0}$ for $l = j$ and $N^{(j)}_{il} = M_{i+1, l+1}$ for $l \ne j$. -/
 theorem pm_fin_expand {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     pm M = M 0 0 * pm (M.submatrix Fin.succ Fin.succ) + ∑ j : Fin n, M 0 j.succ *
       pm (Matrix.of fun i l : Fin n => if l = j then M i.succ 0 else M i.succ l.succ) := by
@@ -341,8 +340,8 @@ theorem pm_elim_row_eq (M N : Matrix ι ι R) (x p : ι) (hxp : x ≠ p)
   · simp only [Matrix.transpose_apply]
     rw [hN2 i hi]
 
-/-- **Vertex elimination over `Option`, along a column.** Let $M$ be a square matrix indexed by
-`Option κ`, write $\ast$ for `none` and $i$ for `some i`, and let $u \in \kappa$ be such that
+/-- **Vertex elimination at an added vertex, along a column.** Let $M$ be a square matrix indexed
+by $\kappa \cup \{\ast\}$, where $\ast$ is a new vertex, and let $u \in \kappa$ be such that
 $M_{i\ast} = 0$ for every $i \in \kappa$ with $i \ne u$. Then
 $\operatorname{per}(M) = \operatorname{per}(N)$ for the matrix $N$ indexed by $\kappa$ with
 $N_{ij} = M_{ij}$ for $i \ne u$ and $N_{uj} = M_{\ast\ast} M_{uj} + M_{u\ast} M_{\ast j}$. -/

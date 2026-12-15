@@ -31,8 +31,8 @@ theorem after_fixed {c : Ctx} {κ : Fin g.nKinds} (h : κ.val < g.B₀) :
     after g c κ = station g c (nextK g κ) := by
   simp [after, h]
 
-/-- **Ladder item:** the item `(descCode p fr fs κ (bflags k j), r, s, j)` of ladder index `j`
-in a ladder of kind `κ`, for the context `c = (p, fr, fs)`. -/
+-- **Ladder item:** the item `(descCode p fr fs κ (bflags k j), r, s, j)` of ladder index `j` in a
+-- ladder of kind `κ`, for the context `c = (p, fr, fs)`.
 def ladItem (c : Ctx) (κ k r s j : ℕ) : ℕ × ℕ × ℕ × ℕ :=
   (g.descCode c.1.val c.2.1.val c.2.2.val κ (bflags k j), r, s, j)
 
@@ -116,8 +116,8 @@ theorem jinit_run (c : Ctx) (κ : Fin g.nKinds) (σ : MS) (v : Bool) (hjr : σ.j
 
 /-! ### The stations of a cell -/
 
-/-- **Fixed-vertex item:** the item `(descCode p fr fs a (bflags k 0), r, s, 0)` of fixed
-vertex `a`, for the context `c = (p, fr, fs)`. -/
+-- **Fixed-vertex item:** the item `(descCode p fr fs a (bflags k 0), r, s, 0)` of fixed vertex `a`,
+-- for the context `c = (p, fr, fs)`.
 def fixItem (c : Ctx) (k r s a : ℕ) : ℕ × ℕ × ℕ × ℕ :=
   (g.descCode c.1.val c.2.1.val c.2.2.val a (bflags k 0), r, s, 0)
 
@@ -156,8 +156,8 @@ theorem fixed_run (c : Ctx) : ∀ (t a : ℕ) (σ : MS) (v : Bool) (κ κ' : Fin
       refine congrArg MS.stk ?_
       apply MS.ext <;> simp [σ₁, List.range'_succ, itemsBits_cons, fixItem, hj, hκ]
 
-/-- **Per-ladder step bound:** $k(2(r + s + k) + 14) + 3k + 4$ for the ladder length, row and
-column of a main-phase configuration. -/
+-- **Per-ladder step bound:** $k(2(r + s + k) + 14) + 3k + 4$ for the ladder length, row and column
+-- of a main-phase configuration.
 def ladBound (σ : MS) : ℕ := σ.k * (2 * (σ.r + σ.s + σ.k) + 14) + 3 * σ.k + 4
 
 /- **Ladders.** From the station of ladder `ℓ` to the end of the cell, the items of the

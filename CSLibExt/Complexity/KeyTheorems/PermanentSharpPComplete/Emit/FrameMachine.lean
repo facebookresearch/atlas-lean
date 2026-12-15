@@ -40,9 +40,9 @@ open Computability (encodeNat)
 
 /-! ### The function -/
 
-/-- **Splitting off a unary prefix.** For a bit list $x$, the pair of the number of leading
-`true` bits of $x$ and the bits of $x$ after its first `false`; when $x$ has no `false`, the pair
-of the length of $x$ and the empty list. -/
+-- **Splitting off a unary prefix.** For a bit list $x$, the pair of the number of leading `true`
+-- bits of $x$ and the bits of $x$ after its first `false`; when $x$ has no `false`, the pair of the
+-- length of $x$ and the empty list.
 def splitUnary : List Bool → ℕ × List Bool
   | [] => (0, [])
   | false :: x => (0, x)
@@ -66,12 +66,12 @@ theorem splitUnary_length_le (x : List Bool) :
     | false => simp only [splitUnary, List.length_cons]; omega
     | true => simp only [splitUnary, List.length_cons]; omega
 
-/-- **Entry block of a bit.** The bit list `[true, true, false]` for `true` and `[false]` for
-`false`. -/
+-- **Entry block of a bit.** The bit list `[true, true, false]` for `true` and `[false]` for
+-- `false`.
 def entryBlock (b : Bool) : List Bool := if b then [true, true, false] else [false]
 
-/-- **Entry blocks of a bit list.** The concatenation, in order, of the entry blocks
-`entryBlock b` of the bits `b` of the list. -/
+-- **Entry blocks of a bit list.** The concatenation, in order, of the entry blocks `entryBlock b`
+-- of the bits `b` of the list.
 def entryBits (bs : List Bool) : List Bool := bs.flatMap entryBlock
 
 theorem frameEntries_eq (n : ℕ) (bs : List Bool) :
@@ -87,15 +87,18 @@ theorem frameEntries_eq (n : ℕ) (bs : List Bool) :
     rw [ih]
     cases b <;> rfl
 
-/-- **The framing map.** For a bit list $x$ with `splitUnary x = (n, bs)`, the self-delimiting
-binary code `delimit (encodeNat n)` of $n$ followed by the entry blocks `entryBits bs`. -/
+/-- **The framing map.** Write bits as $1$ (true) and $0$ (false). For a bit list $x$, let $n$
+be the number of leading $1$s of $x$ and $y$ the part of $x$ after its first $0$ ($y$ is empty
+when $x$ has no $0$). The framing map sends $x$ to the self-delimiting block of the binary code of
+$n$ (least significant bit first), followed by the block $110$ for each $1$ and the block $0$ for
+each $0$ of $y$, in order. -/
 def frameMap (x : List Bool) : List Bool :=
   delimit (encodeNat (splitUnary x).1) ++ entryBits (splitUnary x).2
 
-/-- **The framing map on its intended inputs.** For every natural number $n$ and bit list `bs`,
-`frameMap` sends $n$ in unary ($n$ copies of `true`, then `false`) followed by `bs` to
-`frameEntries n bs`, the canonical encoding of the pair of $n$ and the list of entries, $1$ for
-each `true` and $0$ for each `false` of `bs`. -/
+/-- **The framing map on its intended inputs.** For every $n \in \mathbb{N}$ and bit list $b$,
+the framing map sends $1^n 0 \, b$ ($n$ in unary, then $b$) to the canonical bitstring encoding of
+the pair of $n$ and the list of natural numbers obtained from $b$ by writing $1$ for each true bit
+and $0$ for each false bit. -/
 theorem frameMap_unary_append (n : ℕ) (bs : List Bool) :
     frameMap (unary n ++ bs) = frameEntries n bs := by
   rw [frameMap, splitUnary_unary_append, frameEntries_eq]
@@ -104,9 +107,9 @@ theorem frameMap_unary_append (n : ℕ) (bs : List Bool) :
 
 namespace FrameMachine
 
-/-- **Labels of the framing machine:** `read` (reading the unary prefix), `trans` (translating
-the bits), `move` (moving the buffer onto the output), `code l` for each label `l` of the
-unary-to-binary converter, and `done` (the halt). -/
+-- **Labels of the framing machine:** `read` (reading the unary prefix), `trans` (translating the
+-- bits), `move` (moving the buffer onto the output), `code l` for each label `l` of the
+-- unary-to-binary converter, and `done` (the halt).
 inductive Lab | read | trans | move | code (l : UnaryNat.Lab) | done
   deriving DecidableEq
 
@@ -114,19 +117,18 @@ instance : Fintype Lab where
   elems := {Lab.read, .trans, .move, .done} ∪ Finset.univ.image Lab.code
   complete l := by cases l <;> simp
 
-/-- **Converter labels inside the framing machine.** The converter's label `done` is sent to
-`done` and every other converter label `l` to `code l`. -/
+-- **Converter labels inside the framing machine.** The converter's label `done` is sent to `done`
+-- and every other converter label `l` to `code l`.
 def codeLabel : UnaryNat.Lab → Lab
   | .done => .done
   | l => .code l
 
-/-- **The framing machine.** The program on the stacks `EmitSS.K`, with the input on `X`, a
-unary counter on `A`, a buffer on `Y` and the output on `O`. At `read` it pops `X` and pushes a
-counter unit on `A` for each `true`, going to `trans` once it pops another symbol or finds `X`
-empty; at
-`trans` it pops each bit of `X` and pushes its entry block, reversed, onto `Y`; at `move` it
-moves `Y` symbol by symbol onto `O`; then it runs the unary-to-binary converter (`code`) and
-halts at `done`. -/
+-- **The framing machine.** The program on the stacks `EmitSS.K`, with the input on `X`, a unary
+-- counter on `A`, a buffer on `Y` and the output on `O`. At `read` it pops `X` and pushes a counter
+-- unit on `A` for each `true`, going to `trans` once it pops another symbol or finds `X` empty; at
+-- `trans` it pops each bit of `X` and pushes its entry block, reversed, onto `Y`; at `move` it
+-- moves `Y` symbol by symbol onto `O`; then it runs the unary-to-binary converter (`code`) and
+-- halts at `done`.
 def prog : Lab → TM2.Stmt EmitSS.Γ Lab Bool
   | .read =>
     .pop .X (fun _ o => EmitSS.isT o) <| .branch id
@@ -146,7 +148,7 @@ def prog : Lab → TM2.Stmt EmitSS.Γ Lab Bool
 private theorem code_ok : Embeds UnaryNat.embedding codeLabel (UnaryNat.prog true) prog := by
   intro l; left; cases l <;> rfl
 
-/-- **Reversed entry block.** The entry block of a bit, as symbols `Sym.bit`, reversed. -/
+-- **Reversed entry block.** The entry block of a bit, as symbols `Sym.bit`, reversed.
 def revBlock (b : Bool) : List Sym := ((entryBlock b).map Sym.bit).reverse
 
 private theorem read_run : ∀ (x : List Bool) (a : ℕ) (v : Bool) (S : ∀ k, List (EmitSS.Γ k)),
@@ -204,8 +206,8 @@ private theorem trans_run : ∀ (bs : List Bool) (v : Bool) (S : ∀ k, List (Em
       simp [S₁, revBlock, entryBits, List.flatMap_cons]
     · rw [hf k hkx hky]; simp [S₁, hkx, hky]
 
-/-- **Initial stacks.** The bits of $x$, as symbols `Sym.bit`, on the input stack `X`; every
-other stack is empty. -/
+-- **Initial stacks.** The bits of $x$, as symbols `Sym.bit`, on the input stack `X`; every other
+-- stack is empty.
 def init (x : List Bool) : ∀ k, List (EmitSS.Γ k) :=
   update (fun _ => []) EmitSS.K.X (x.map Sym.bit)
 
@@ -256,8 +258,8 @@ private theorem total (x : List Bool) :
   · rw [hTO, oU]
     rfl
 
-/-- **The framing machine as a host component:** the stacks `EmitSS.K` with alphabets
-`EmitSS.Γ`, the labels `Lab`, the program `prog`, and the list of all fifteen stacks. -/
+-- **The framing machine as a host component:** the stacks `EmitSS.K` with alphabets `EmitSS.Γ`, the
+-- labels `Lab`, the program `prog`, and the list of all fifteen stacks.
 abbrev component : Host.Comp where
   K := EmitSS.K
   Γ := EmitSS.Γ
@@ -271,8 +273,8 @@ abbrev component : Host.Comp where
 end FrameMachine
 
 open FrameMachine in
-/-- **The framing map is polynomial-time computable.** The function `frameMap` from bit lists
-to bit lists is polynomial-time computable for the canonical bitstring encodings. -/
+/-- **The framing map is polynomial-time computable.** The framing map, from bit lists to bit
+lists, is polynomial-time computable for the canonical bitstring encodings. -/
 theorem isPolyTime_frameMap : ComplexityTheory.IsPolyTime frameMap := by
   apply Host.isPolyTime_reduction (c := FrameMachine.component)
     (cX := EmitSS.K.X) (cO := EmitSS.K.O) (gX := Sym.bit)

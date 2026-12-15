@@ -33,12 +33,13 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 open Cslib.Complexity.DenseSAT
 open Cslib.Complexity.CountingCookLevin (satCount)
 
-/-- Slot $s$ of clause $r$ of the dense formula $\varphi$: entry $s$ of clause $r$, read as
-`none` (an empty slot) when $r$ or $s$ is out of range. -/
+-- Slot s of clause r of the dense formula φ: entry s of clause r, read as `none` (an empty slot)
+-- when r or s is out of range.
 def slotAt (φ : CNF) (r s : ℕ) : Option Bool := (φ.getD r []).getD s none
 
-/-- The literal cells of $\varphi$ below $V$: the pairs $(r, s)$ with $r < |\varphi|$, $s < V$
-and slot $s$ of clause $r$ holding a literal (`slotAt φ r s` is not `none`). -/
+/-- **The literal cells of a dense formula.** For a dense CNF formula $\varphi$ and $V \in
+\mathbb{N}$, the set of pairs $(r, s)$ with $r < |\varphi|$ (the number of clauses of $\varphi$),
+$s < V$ and slot $s$ of clause $r$ of $\varphi$ holding a literal. -/
 def litCells (φ : CNF) (V : ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.range φ.length) ×ˢ (Finset.range V)).filter fun rs => (slotAt φ rs.1 rs.2).isSome
 
@@ -179,14 +180,16 @@ private theorem sat_iff (φ : CNF) (V : ℕ) (hV : ∀ c ∈ φ, c.length = V) (
     simp [valAt, hjV, ha]
 
 /-- **Satisfying assignments through edge choices.** Let $\varphi$ be a dense CNF formula all of
-whose clauses have length $V$, and let $L$ be `litCells φ V`. For a set $T$ of cells and
-$s < V$, let $t_s(T)$ be $1$ if, for every $r < |\varphi|$, $(r, s) \notin T$ when slot $s$ of
-clause $r$ holds $x_s = \mathrm{true}$ and $(r, s) \in T$ when it holds $x_s = \mathrm{false}$,
-and $0$ otherwise; let $f_s(T)$ be defined in the same way with $\mathrm{true}$ and
-$\mathrm{false}$ exchanged; and for $r < |\varphi|$ let $c_r(T)$ be $1$ if some $s < V$ has
-slot $s$ of clause $r$ holding a literal and $(r, s) \notin T$, and $0$ otherwise. Then
-$\sum_{T \subseteq L} \prod_{s < V} (t_s(T) + f_s(T)) \cdot \prod_{r < |\varphi|} c_r(T)$ is the
-number `satCount V φ` of assignments from `Fin V` to `Bool` that satisfy $\varphi$. -/
+whose clauses have length $V$, let $m$ be its number of clauses, and let $L$ be its set of literal
+cells: the pairs $(r, s)$ with $r < m$, $s < V$ and slot $s$ of clause $r$ holding a literal. For
+a set $T$ of cells and $s < V$, let $t_s(T)$ be $1$ if, for every $r < m$, $(r, s) \notin T$ when
+slot $s$ of clause $r$ holds the literal $x_s$ and $(r, s) \in T$ when it holds $\neg x_s$, and
+$0$ otherwise; let $f_s(T)$ be defined in the same way with $x_s$ and $\neg x_s$ exchanged; and for
+$r < m$ let $c_r(T)$ be $1$ if some $s < V$ has slot $s$ of clause $r$ holding a literal and
+$(r, s) \notin T$, and $0$ otherwise. Then
+$\sum_{T \subseteq L} \prod_{s < V} (t_s(T) + f_s(T)) \cdot \prod_{r < m} c_r(T)$ is the number
+of assignments $a : \{0, \dots, V - 1\} \to \{\mathrm{true}, \mathrm{false}\}$ that satisfy
+$\varphi$. -/
 theorem sum_choices_eq_satCount (φ : CNF) (V : ℕ) (hV : ∀ c ∈ φ, c.length = V) :
     ∑ T ∈ (litCells φ V).powerset,
       (∏ s ∈ Finset.range V,

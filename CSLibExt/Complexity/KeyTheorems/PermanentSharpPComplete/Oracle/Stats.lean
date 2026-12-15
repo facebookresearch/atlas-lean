@@ -26,15 +26,15 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle
 open MetaMathlibExt.ComplexityTheory Cslib.Complexity.DenseSAT
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- **Transitions of the literal counter.** The state holds the first bit of the current two-bit
-slot code; a slot whose code starts with `true` (a literal) writes two `true`s. -/
+-- **Transitions of the literal counter.** The state holds the first bit of the current two-bit slot
+-- code; a slot whose code starts with `true` (a literal) writes two `true`s.
 def litStep : Option Bool → Bool → Option Bool × List Bool
   | none, b => (some b, [])
   | some b, _ => (none, if b then [true, true] else [])
 
-/-- **States of the first-clause length counter.** Before the first bit (`init`), at the start of a
-slot code (`start`), after a first bit `false` (`zero`) or `true` (`one`), and after the first
-clause (`done`). -/
+-- **States of the first-clause length counter.** Before the first bit (`init`), at the start of a
+-- slot code (`start`), after a first bit `false` (`zero`) or `true` (`one`), and after the first
+-- clause (`done`).
 inductive FirstQ | init | start | zero | one | done
   deriving DecidableEq
 
@@ -42,9 +42,9 @@ instance : Fintype FirstQ where
   elems := ⟨↑[FirstQ.init, .start, .zero, .one, .done], by decide⟩
   complete x := by cases x <;> decide
 
-/-- **Transitions of the first-clause length counter.** It writes `false` on the first bit, then
-one `true` for each two-bit code of the first clause, its terminator `00` included, and nothing
-after the first clause. -/
+-- **Transitions of the first-clause length counter.** It writes `false` on the first bit, then one
+-- `true` for each two-bit code of the first clause, its terminator `00` included, and nothing after
+-- the first clause.
 def firstStep : FirstQ → Bool → FirstQ × List Bool
   | .init, b => (if b then .one else .zero, [false])
   | .start, b => (if b then .one else .zero, [])
@@ -52,11 +52,11 @@ def firstStep : FirstQ → Bool → FirstQ × List Bool
   | .one, _ => (.start, [true])
   | .done, _ => (.done, [])
 
-/-- **Unary statistics of an encoded CNF formula.** Read a bit list $s$ as consecutive two-bit
-codes, a dangling last bit being ignored: two `true`s for each code that starts with `true`;
-then, when $s$ is nonempty, `false` followed by one `true` for each code up to and including the
-first code `00` (for each code if there is none). Its value on dense encodings is
-`stats_encodeCNF`. -/
+/-- **Unary statistics of an encoded CNF formula.** Write bits as $1$ (true) and $0$ (false),
+and read a bit list $s$ as consecutive two-bit codes, a dangling last bit being ignored. The
+statistics of $s$ are two $1$s for each code that starts with $1$; then, when $s$ is nonempty, a
+$0$ followed by one $1$ for each code up to and including the first code $00$ (for each code if
+there is none). -/
 def stats (s : List Bool) : List Bool :=
   scan litStep (fun _ => []) none s ++ scan firstStep (fun _ => []) .init s
 
@@ -128,9 +128,8 @@ private theorem firstRun_clause (c : Clause) :
     rfl
 
 /-- **Statistics of an encoded formula.** Let $\varphi$ be a nonempty dense CNF formula all of
-whose clauses have $V$ slots, and let $X$ be its number of literal slots. Then `stats` sends the
-dense encoding of $\varphi$ to $2X$ copies of `true`, then `false`, then $V + 1$ copies of
-`true`. -/
+whose clauses have $V$ slots, and let $X$ be its number of literal slots. Then the unary statistics
+of the dense encoding of $\varphi$ are $1^{2X} \, 0 \, 1^{V + 1}$. -/
 theorem stats_encodeCNF (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ φ, c.length = V) :
     stats (encodeCNF φ) =
       List.replicate (2 * numLits φ) true ++ false :: List.replicate (V + 1) true := by

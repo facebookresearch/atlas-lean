@@ -28,16 +28,16 @@ variable (g : GridRule)
 
 /-! ### Copying the input -/
 
-/-- **Stacks while the input is copied:** `X`, `T` and `P` on the input, reversal and slot
-stacks, and every other stack empty. -/
+-- **Stacks while the input is copied:** `X`, `T` and `P` on the input, reversal and slot stacks,
+-- and every other stack empty.
 def st0 (X T P : List Bool) : (k : K) → List (Γ k)
   | .X => X
   | .T => T
   | .P => P
   | _ => []
 
-/-- **Stacks during the counting pass:** `X` on the input stack, `P` on the slot stack, the
-numbers `a`, `b` and `c` in unary on `M`, `V` and `Kc`, and every other stack empty. -/
+-- **Stacks during the counting pass:** `X` on the input stack, `P` on the slot stack, the numbers
+-- `a`, `b` and `c` in unary on `M`, `V` and `Kc`, and every other stack empty.
 def st1 (X P : List Bool) (a b c : ℕ) : (k : K) → List (Γ k)
   | .X => X
   | .P => P
@@ -187,10 +187,10 @@ private theorem p1_run : ∀ (n : ℕ) (y : List Bool), y.length ≤ n → ∀ (
 
 /-! ### Initialising the counters -/
 
-/-- **The configuration at the start of the rows.** For `x` with
-`pstats true (pairsOf x) = (m, V, X)`: slot stack `x`, $m$ clauses, $V$ slots per clause,
-ladder length $k = 2X + V + 1$, row $0$ with $m$ rows left, column $0$ with no column left,
-ladder index $0$ with $k - 1$ indices left, and an empty buffer. -/
+-- **The configuration at the start of the rows.** For `x` with
+-- `pstats true (pairsOf x) = (m, V, X)`: slot stack `x`, $m$ clauses, $V$ slots per clause,
+-- ladder length $k = 2X + V + 1$, row $0$ with $m$ rows left, column $0$ with no column left,
+-- ladder index $0$ with $k - 1$ indices left, and an empty buffer.
 def σ0 (x : List Bool) : MS :=
   let t := pstats true (pairsOf x)
   ⟨x, t.1, t.2.1, 2 * t.2.2 + t.2.1 + 1, 0, t.1, 0, 0, 0, 2 * t.2.2 + t.2.1, []⟩
@@ -243,14 +243,13 @@ theorem gridItems_eq_rows (x : List Bool) (m V k : ℕ) : g.gridItems m V k (raw
   rw [← List.range_eq_range']
   rfl
 
-/-- **Step bound of the whole run:**
-$4|x| + 4 + (2m + 2k + 6) + (m + 1) b + (|\mathrm{itemsMap}\ g\ x| + 1)$, with $m$, $k$ and the
-row bound $b$ = `rowB` taken at `σ0 x`. -/
+-- **Step bound of the whole run:** $4|x| + 4 + (2m + 2k + 6) + (m + 1) b + (|y| + 1)$ with $y$ the
+-- output `itemsMap g x`, and $m$, $k$ and the row bound $b$ = `rowB` taken at `σ0 x`.
 def totalB (x : List Bool) : ℕ :=
   4 * x.length + 4 + (2 * (σ0 x).m + 2 * (σ0 x).k + 6) + ((σ0 x).m + 1) * rowB g (σ0 x) +
     ((itemsMap g x).length + 1)
 
-/-- **Initial stacks:** the bits of `x` on the input stack `X`, every other stack empty. -/
+-- **Initial stacks:** the bits of `x` on the input stack `X`, every other stack empty.
 def init (x : List Bool) : (k : K) → List (Γ k) := st0 x [] []
 
 theorem total_run (x : List Bool) : ∃ v S, RunLe (prog g) (totalB g x)

@@ -27,9 +27,9 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan (scan)
 
 /-! ### Symbols -/
 
-/-- **Raw form of a symbol list.** For a list of symbols, each a bit $b$ written `some b` or a
-separator written `none`, the raw form is the bit string obtained by replacing, in order, each
-`some b` by the two bits `true, b` and each `none` by the bit `false`. -/
+-- Raw form of a symbol list. For a list of symbols, each a bit $b$ written `some b` or a
+-- separator written `none`, the raw form is the bit string obtained by replacing, in order, each
+-- `some b` by the two bits `true, b` and each `none` by the bit `false`.
 def enc : List (Option Bool) → List Bool
   | [] => []
   | some b :: l => true :: b :: enc l
@@ -45,30 +45,30 @@ def enc : List (Option Bool) → List Bool
   | nil => rfl
   | cons s a ih => cases s <;> simp [ih]
 
-/-- **Raw length of a symbol.** The raw length of a bit symbol `some b` is $2$ and that of the
-separator `none` is $1$. -/
+-- Raw length of a symbol. The raw length of a bit symbol `some b` is $2$ and that of the
+-- separator `none` is $1$.
 def rl : Option Bool → ℕ
   | some _ => 2
   | none => 1
 
-/-- The raw form of a symbol list is as long as the sum of the raw lengths of its symbols. -/
+-- The raw form of a symbol list is as long as the sum of the raw lengths of its symbols.
 theorem length_enc (l : List (Option Bool)) : (enc l).length = (l.map rl).sum := by
   induction l with
   | nil => rfl
   | cons s l ih => cases s <;> simp [ih, rl] <;> omega
 
-/-- **Output of a symbol transducer.** For a transition function `step`, sending a state and a
-symbol to a new state and a list of output symbols, a state $q$ and a list of symbols
-$s_1, \dots, s_k$, this is the concatenation of the output lists of the $k$ transitions taken from
-$q$ when reading $s_1, \dots, s_k$ in order. -/
+-- Output of a symbol transducer. For a transition function `step`, sending a state and a symbol
+-- to a new state and a list of output symbols, a state $q$ and a list of symbols $s_1, \dots, s_k$,
+-- this is the concatenation of the output lists of the $k$ transitions taken from $q$ when reading
+-- $s_1, \dots, s_k$ in order.
 def sout {Q : Type} (step : Q → Option Bool → Q × List (Option Bool)) :
     Q → List (Option Bool) → List (Option Bool)
   | _, [] => []
   | q, s :: l => (step q s).2 ++ sout step (step q s).1 l
 
-/-- **Final state of a symbol transducer.** For a transition function `step`, a state $q$ and a
-list of symbols $s_1, \dots, s_k$, this is the state reached from $q$ by the transitions of `step`
-when reading $s_1, \dots, s_k$ in order. -/
+-- Final state of a symbol transducer. For a transition function `step`, a state $q$ and a list
+-- of symbols $s_1, \dots, s_k$, this is the state reached from $q$ by the transitions of `step`
+-- when reading $s_1, \dots, s_k$ in order.
 def sfin {Q : Type} (step : Q → Option Bool → Q × List (Option Bool)) :
     Q → List (Option Bool) → Q
   | q, [] => q
@@ -99,8 +99,8 @@ theorem sfin_append {Q : Type} (step : Q → Option Bool → Q × List (Option B
   | nil => rfl
   | cons s a ih => simp [ih]
 
-/-- If a state $q$ goes back to $q$ on every bit symbol `some b` and outputs `some b`, then from
-$q$ a list of bit symbols is output unchanged and the final state is $q$. -/
+-- If a state $q$ goes back to $q$ on every bit symbol `some b` and outputs `some b`, then from $q$
+-- a list of bit symbols is output unchanged and the final state is $q$.
 theorem sout_copy {Q : Type} {step : Q → Option Bool → Q × List (Option Bool)} {q : Q}
     (h : ∀ b, step q (some b) = (q, [some b])) (l : List Bool) :
     sout step q (l.map some) = l.map some ∧ sfin step q (l.map some) = q := by
@@ -110,29 +110,29 @@ theorem sout_copy {Q : Type} {step : Q → Option Bool → Q × List (Option Boo
 
 /-! ### Raw lift -/
 
-/-- **Raw transition of a symbol transducer.** The transition function, on pairs $(q, f)$ of a
-state $q$ of `step` and a flag $f$ marking a pending `true`, of the bit-string scan that runs
-`step` on raw forms. From $(q, \mathrm{false})$, the bit `true` leads to $(q, \mathrm{true})$
-with no output, and the bit `false` takes the transition of `step` from $q$ on `none`. From
-$(q, \mathrm{true})$, a bit $b$ takes the transition of `step` from $q$ on `some b`. A transition
-of `step` to a state $q'$ with output list $o$ leads to $(q', \mathrm{false})$ and emits the raw
-form of $o$. -/
+-- Raw transition of a symbol transducer. The transition function, on pairs $(q, f)$ of a state
+-- $q$ of `step` and a flag $f$ marking a pending `true`, of the bit-string scan that runs `step` on
+-- raw forms. From $(q, \mathrm{false})$, the bit `true` leads to $(q, \mathrm{true})$ with no
+-- output, and the bit `false` takes the transition of `step` from $q$ on `none`. From $(q,
+-- \mathrm{true})$, a bit $b$ takes the transition of `step` from $q$ on `some b`. A transition of
+-- `step` to a state $q'$ with output list $o$ leads to $(q', \mathrm{false})$ and emits the raw
+-- form of $o$.
 def rstep {Q : Type} (step : Q → Option Bool → Q × List (Option Bool)) :
     Q × Bool → Bool → (Q × Bool) × List Bool
   | (q, false), true => ((q, true), [])
   | (q, false), false => (((step q none).1, false), enc (step q none).2)
   | (q, true), b => (((step q (some b)).1, false), enc (step q (some b)).2)
 
-/-- **Raw scan of a symbol transducer.** For a transition function `step`, a function `fin` from
-states to bit strings and a state $q$, this is the finite-state scan on bit strings with the raw
-transitions of `step`, started from $q$ with no pending `true`, which at the end of the input
-emits `fin` of the state of `step` it has reached. -/
+-- Raw scan of a symbol transducer. For a transition function `step`, a function `fin` from
+-- states to bit strings and a state $q$, this is the finite-state scan on bit strings with the raw
+-- transitions of `step`, started from $q$ with no pending `true`, which at the end of the input
+-- emits `fin` of the state of `step` it has reached.
 def lift {Q : Type} (step : Q → Option Bool → Q × List (Option Bool)) (fin : Q → List Bool)
     (q : Q) : List Bool → List Bool :=
   scan (rstep step) (fun p => fin p.1) (q, false)
 
-/-- On the raw form of a symbol list $l$, the raw scan of `step` from $q$ outputs the raw form of
-the symbol output of `step` on $l$ from $q$, followed by `fin` of the final state. -/
+-- On the raw form of a symbol list $l$, the raw scan of `step` from $q$ outputs the raw form of the
+-- symbol output of `step` on $l$ from $q$, followed by `fin` of the final state.
 theorem lift_enc {Q : Type} (step : Q → Option Bool → Q × List (Option Bool))
     (fin : Q → List Bool) (q : Q) (l : List (Option Bool)) :
     lift step fin q (enc l) = enc (sout step q l) ++ fin (sfin step q l) := by
@@ -145,10 +145,10 @@ theorem lift_enc {Q : Type} (step : Q → Option Bool → Q × List (Option Bool
 
 /-! ### Length bounds -/
 
-/-- **Length bound for a finite-state scan.** If a potential $P$ on states satisfies
-$|o| + P(q') \le 1 + P(q)$ for every transition from $q$ to $q'$ with output $o$, and every final
-output from a state $q$ has length at most $P(q) + C$, then the output of the scan from $q$ on a
-bit string $x$ has length at most $|x| + P(q) + C$. -/
+-- Length bound for a finite-state scan. If a potential $P$ on states satisfies $|o| + P(q') \le
+-- 1 + P(q)$ for every transition from $q$ to $q'$ with output $o$, and every final output from a
+-- state $q$ has length at most $P(q) + C$, then the output of the scan from $q$ on a bit string $x$
+-- has length at most $|x| + P(q) + C$.
 theorem scan_length_le {Q : Type} (step : Q → Bool → Q × List Bool) (finish : Q → List Bool)
     (P : Q → ℕ) (C : ℕ) (hs : ∀ q b, (step q b).2.length + P (step q b).1 ≤ 1 + P q)
     (hf : ∀ q, (finish q).length ≤ P q + C) (q : Q) (x : List Bool) :
@@ -161,11 +161,11 @@ theorem scan_length_le {Q : Type} (step : Q → Bool → Q × List Bool) (finish
     simp only [scan, List.length_append, List.length_cons]
     omega
 
-/-- **Length bound for the raw scan of a symbol transducer.** If a potential `pot` on states
-satisfies $|\mathrm{raw}(o)| + \mathrm{pot}(q') \le \mathrm{rl}(s) + \mathrm{pot}(q)$ for every
-transition from $q$ on a symbol $s$ to $q'$ with output $o$, and `fin` has outputs of length at
-most $C$, then the raw scan from $q$ on a bit string $x$ outputs at most
-$|x| + \mathrm{pot}(q) + C$ bits. -/
+-- Length bound for the raw scan of a symbol transducer. If a potential `pot` on states
+-- satisfies $|\mathrm{raw}(o)| + \mathrm{pot}(q') \le \mathrm{rl}(s) + \mathrm{pot}(q)$ for every
+-- transition from $q$ on a symbol $s$ to $q'$ with output $o$, and `fin` has outputs of length at
+-- most $C$, then the raw scan from $q$ on a bit string $x$ outputs at most $|x| + \mathrm{pot}(q) +
+-- C$ bits.
 theorem lift_length_le {Q : Type} (step : Q → Option Bool → Q × List (Option Bool))
     (fin : Q → List Bool) (pot : Q → ℕ) (C : ℕ)
     (hs : ∀ q s, (enc (step q s).2).length + pot (step q s).1 ≤ rl s + pot q)
@@ -194,9 +194,9 @@ theorem lift_length_le {Q : Type} (step : Q → Option Bool → Q × List (Optio
 
 /-! ### Components -/
 
-/-- **Symbol form of a list of components.** For a list of bit strings $c_1, \dots, c_k$, the list
-of symbols made of the bits of $c_1$ as bit symbols followed by the separator `none`, then the same
-for $c_2$, and so on up to $c_k$. -/
+-- Symbol form of a list of components. For a list of bit strings $c_1, \dots, c_k$, the list of
+-- symbols made of the bits of $c_1$ as bit symbols followed by the separator `none`, then the same
+-- for $c_2$, and so on up to $c_k$.
 def encC (cs : List (List Bool)) : List (Option Bool) :=
   (cs.map fun c => c.map some ++ [none]).flatten
 
@@ -206,7 +206,7 @@ def encC (cs : List (List Bool)) : List (Option Bool) :=
   simp [encC]
 
 open MetaMathlibExt.ComplexityTheory in
-/-- A symbol transducer with finitely many states runs in polynomial time on raw bit strings. -/
+-- A symbol transducer with finitely many states runs in polynomial time on raw bit strings.
 theorem isPolyTime_lift {Q : Type} [Finite Q] (step : Q → Option Bool → Q × List (Option Bool))
     (fin : Q → List Bool) (q : Q) : IsPolyTime (lift step fin q) :=
   Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan _ _ _

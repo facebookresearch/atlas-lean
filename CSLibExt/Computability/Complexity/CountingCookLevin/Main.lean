@@ -40,16 +40,16 @@ section Ver
 variable {fv : List Bool × List Bool → Bool}
   (V : TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) fv)
 
-/-- **Generator parameters of a verifier.** For a polynomial-time verifier $V$ and a polynomial
-$p$, the parameters made of the layout, the number of (label, state) codes and the index of the
-input stack of the tableau encoding of $V$, the polynomial $p$, the constants $c$, $e$ of the time
-bound $(m + c)^e$ of $V$ and the window depth of $V$. -/
+-- Generator parameters of a verifier. For a polynomial-time verifier $V$ and a polynomial $p$, the
+-- parameters made of the layout, the number of (label, state) codes and the index of the input
+-- stack of the tableau encoding of $V$, the polynomial $p$, the constants $c$, $e$ of the time
+-- bound $(m + c)^e$ of $V$ and the window depth of $V$.
 noncomputable def genPar (p : Polynomial ℕ) : Gen.Par :=
   ⟨(vE V).layout, (vE V).A0, (vE V).kc V.tm.k₀, p, vc V, ve V, depth V.tm⟩
 
-/-- **The counting reduction.** For a polynomial-time verifier $V$ and a polynomial $p$, the map
-sending $x$ to the dense encoding of the Cook–Levin tableau formula of $V$ for $x$ followed by the
-uniqueness clauses for the input length $|x|$. -/
+-- The counting reduction. For a polynomial-time verifier $V$ and a polynomial $p$, the map sending
+-- $x$ to the dense encoding of the Cook–Levin tableau formula of $V$ for $x$ followed by the
+-- uniqueness clauses for the input length $|x|$.
 noncomputable def countRed (p : Polynomial ℕ) (x : List Bool) : List Bool :=
   red V p x ++ encodeCNF (Gen.extraOf (genPar V p) x.length)
 
@@ -57,8 +57,8 @@ theorem isPolyTime_countRed (p : Polynomial ℕ) : IsPolyTime (countRed V p) :=
   PolynomialEncoding.StreamScan.polyAppend (isPolyTime_red V p)
     (Gen.isPolyTime_extraOf (genPar V p) (Nat.le_add_right _ _) ((vE V).kc_lt _) (vE V).g_pos)
 
-/-- **Tableau input prefix.** For a bit string $x$, the list of the input symbols of $V$ for the
-bits of $x$, in order, followed by the separator symbol. -/
+-- Tableau input prefix. For a bit string $x$, the list of the input symbols of $V$ for the bits of
+-- $x$, in order, followed by the separator symbol.
 noncomputable def xsOf (x : List Bool) : List (V.tm.Γ V.tm.k₀) :=
   (x.map veqv.invFun).map (vι V) ++ [vsep V]
 

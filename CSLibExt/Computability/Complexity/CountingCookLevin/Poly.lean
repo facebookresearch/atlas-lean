@@ -29,9 +29,9 @@ open Cslib.Complexity.CookLevin.Precompute (IsPoly hornT coeffs powB mOf TOf)
 open Cslib.Complexity.CookLevin.Situation (capH)
 
 /-- **Uniqueness clauses for an input length.** For generator parameters $P$ and $n \in \mathbb{N}$,
-the uniqueness clauses of the layout of $P$ at bounds $T = (m + c)^e$ and
-$H = m + (T + 1) d + 1$, where $m = n + 1 + p(n)$, for the input prefix length $n + 1$ and the
-certificate length $p(n)$. -/
+the uniqueness clauses of the layout of $P$ for the number $A_0$ of (label, state) codes and the
+input stack $k_0$ of $P$, at bounds $T = (m + c)^e$ and $H = m + (T + 1) d + 1$, where
+$m = n + 1 + p(n)$, for the input prefix length $n + 1$ and the certificate length $p(n)$. -/
 noncomputable def extraOf (P : Par) (n : ℕ) : CNF :=
   extra P.L P.A0 P.k0 (P.T n) (P.H n) (n + 1) (P.p.eval n)
 
@@ -44,10 +44,10 @@ theorem layOK (P : Par) (hA : P.A0 ≤ P.L.A) (hk : P.k0 < P.L.KK) (hg : 0 < P.L
     LayOK P (P.H n) (n + 1) (P.p.eval n) :=
   ⟨hA, hk, hg, by simp only [Par.H, capH, mOf]; omega⟩
 
-/-- **Step budget of the whole generator.** For parameters $P$ whose layout has label/state block
-size $A$, $K$ stacks and $g$ symbol codes, and $n \in \mathbb{N}$, with $T$ = `P.T n`,
-$H$ = `P.H n` and $W = A + K H g$: $\mathrm{preB}(P, n) + \mathrm{mainB}((T + 1) W, T, W, K H,
-g, A - A_0, A_0, p(n))$. -/
+-- Step budget of the whole generator. For parameters $P$ whose layout has label/state block size
+-- $A$, $K$ stacks and $g$ symbol codes, and $n \in \mathbb{N}$, with $T$ = `P.T n`, $H$ = `P.H n`
+-- and $W = A + K H g$: $\mathrm{preB}(P, n) + \mathrm{mainB}((T + 1) W, T, W, K H, g, A - A_0, A_0,
+-- p(n))$.
 noncomputable def genB (P : Par) (n : ℕ) : ℕ :=
   preB P n + mainB (P.L.numVars (P.T n) (P.H n)) (P.T n) (P.L.rowW (P.H n)) (P.L.KK * P.H n)
     P.L.g P.N P.A0 (P.p.eval n)
@@ -79,10 +79,10 @@ theorem genB_poly (P : Par) : IsPoly (genB P) := by
     | with_reducible apply IsPoly.mul
     | with_reducible apply IsPoly.pow
 
-/-- **The generator as a component machine.** For parameters $P$, the component of `Host` with
-the stacks and alphabets of the counter view of the counters `CK` (Boolean symbols on the output
-stack, the unit symbol on each counter stack), the labels `Lab P`, the program `prog P` and the
-list of all its stacks. -/
+-- The generator as a component machine. For parameters $P$, the component of `Host` with the stacks
+-- and alphabets of the counter view of the counters `CK` (Boolean symbols on the output stack, the
+-- unit symbol on each counter stack), the labels `Lab P`, the program `prog P` and the list of all
+-- its stacks.
 noncomputable abbrev comp (P : Par) : Host.Comp where
   K := SK CK
   Γ := SΓ CK
@@ -96,8 +96,9 @@ noncomputable abbrev comp (P : Par) : Host.Comp where
   mem_ks := fun k => Finset.mem_toList.2 (Finset.mem_univ k)
 
 /-- **The uniqueness clauses are emitted in polynomial time.** Let $P$ be generator parameters
-with $A_0 \le A$, $k_0 < K$ and $g > 0$ for its layout. Then the map sending a bit string $x$ to
-the dense encoding of the uniqueness clauses for the input length $|x|$ is polynomial-time. -/
+with $A_0 \le A$, $k_0 < K$ and $g > 0$ for its layout of label/state block size $A$, $K$ stacks
+and $g$ symbol codes. Then the map sending a bit string $x$ to the dense encoding of the uniqueness
+clauses of $P$ for the input length $|x|$ is polynomial-time. -/
 theorem isPolyTime_extraOf (P : Par) (hA : P.A0 ≤ P.L.A) (hk : P.k0 < P.L.KK)
     (hg : 0 < P.L.g) :
     ComplexityTheory.IsPolyTime (fun x : List Bool => encodeCNF (extraOf P x.length)) := by

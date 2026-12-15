@@ -41,40 +41,42 @@ open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 
 /-! ### The machine -/
 
-/-- **Transitions of the mask scan.** The state records whether the separator `false` has been
-read. Before it each `true` writes `false, false`; after it each `true` writes `true, false`. -/
+-- **Transitions of the mask scan.** The state records whether the separator `false` has been read.
+-- Before it each `true` writes `false, false`; after it each `true` writes `true, false`.
 def maskStep : Bool → Bool → Bool × List Bool
   | false, true => (false, [false, false])
   | false, false => (true, [])
   | true, true => (true, [true, false])
   | true, false => (true, [])
 
-/-- **Transitions of the spreading scan.** Each bit `b` writes `false, b`. -/
+-- **Transitions of the spreading scan.** Each bit `b` writes `false, b`.
 def spreadStep (_ : Unit) (b : Bool) : Unit × List Bool := ((), [false, b])
 
-/-- **Transitions of the selection scan.** Read bits in pairs `m, b` and write `b` when `m` is
-`true`. -/
+-- **Transitions of the selection scan.** Read bits in pairs `m, b` and write `b` when `m` is
+-- `true`.
 def selStep : Option Bool → Bool → Option Bool × List Bool
   | none, m => (some m, [])
   | some m, b => (none, if m then [b] else [])
 
-/-- **Selected bits.** For a mask $m$ and a bit list $v$: the mask scan writes `false, false`
-for each `true` of $m$ before its first `false` and `true, false` for each `true` after it, the
-spreading scan writes `false, b` for each bit `b` of $v$, the two are combined by bitwise
-exclusive or up to the shorter length, and of the resulting pairs `μ, b` the bits `b` with
-`μ = true` are kept, in order. -/
+-- **Selected bits.** For a mask $m$ and a bit list $v$: the mask scan writes `false, false` for
+-- each `true` of $m$ before its first `false` and `true, false` for each `true` after it, the
+-- spreading scan writes `false, b` for each bit `b` of $v$, the two are combined by bitwise
+-- exclusive or up to the shorter length, and of the resulting pairs `μ, b` the bits `b` with
+-- `μ = true` are kept, in order.
 def sliceBits (p : List Bool × List Bool) : List Bool :=
   scan selStep (fun _ => []) none
     (List.zipWith xor (scan maskStep (fun _ => []) false p.1)
       (scan spreadStep (fun _ => []) () p.2))
 
-/-- **Window of a binary number.** For a mask $m$ and a bit list $v$, the value `bitsVal`,
-least significant bit first, of the bits `sliceBits (m, v)` of $v$ selected by $m$. Its value on
-the masks $1^{2X} \, 0 \, 1^W$ is `slice_mask`. -/
+/-- **Window of a binary number.** For bit lists $m$ and $v$, let $\mu$ be the bit list with
+one entry for each true bit of $m$: false for those before the first false bit of $m$, true for
+those after it. Let $c_0, c_1, \dots, c_{t-1}$ be the bits $v_i$ with $i < \min(|\mu|, |v|)$ and
+$\mu_i$ true, in order. The window of $(m, v)$ is $\sum_{l < t} 2^l [c_l]$, where $[c]$ is $1$
+for true and $0$ for false. -/
 def slice (p : List Bool × List Bool) : ℕ := bitsVal (sliceBits p)
 
-/-- **Transitions of the leading-zero scan.** The state records whether a `true` has been read;
-before that, `false` bits are dropped. -/
+-- **Transitions of the leading-zero scan.** The state records whether a `true` has been read;
+-- before that, `false` bits are dropped.
 def dropStep : Bool → Bool → Bool × List Bool
   | false, b => (b, if b then [true] else [])
   | true, b => (true, [b])
@@ -109,9 +111,9 @@ theorem isPolyTime_sliceBits : IsPolyTime sliceBits := by
     Cslib.Complexity.PolynomialEncoding.ZipXor.isPolyTime_zipWith_xor).comp hc)
   exact h
 
-/-- **The window is polynomial-time.** The map `slice`, sending a mask and a bit list to the
-value of the bits that the mask selects, is polynomial-time computable for the canonical
-encodings of pairs of bit lists and of natural numbers. -/
+/-- **The window is polynomial-time.** The window map, sending a pair of bit lists to a natural
+number, is polynomial-time computable for the canonical encodings of pairs of bit lists and of
+natural numbers. -/
 theorem isPolyTime_slice : IsPolyTime slice :=
   isPolyTime_sliceBits.comp isPolyTime_bitsVal
 
@@ -179,8 +181,8 @@ private theorem pick_true (W : ℕ) (w : List Bool) :
     | nil => simp
     | cons b w => simp [List.replicate_succ, ih]
 
-/-- **Selected bits of a mask.** On the mask $1^{2X} \, 0 \, 1^W$ and a bit list $v$, the
-selected bits are the $W$ bits of $v$ after its first $2X$ bits (fewer if $v$ is shorter). -/
+-- **Selected bits of a mask.** On the mask $1^{2X} \, 0 \, 1^W$ and a bit list $v$, the selected
+-- bits are the $W$ bits of $v$ after its first $2X$ bits (fewer if $v$ is shorter).
 theorem sliceBits_mask (X W : ℕ) (v : List Bool) :
     sliceBits (List.replicate (2 * X) true ++ false :: List.replicate W true, v) =
       (v.drop (2 * X)).take W := by
@@ -226,8 +228,8 @@ private theorem bitsVal_take (k : ℕ) (l : List Bool) :
       rw [List.take_succ_cons, bitsVal_cons', bitsVal_cons', ih,
         two_mul_add_mod _ _ _ (by cases b <;> simp)]
 
-/-- **The window of a binary number.** For natural numbers $X$, $W$ and $a$, `slice` sends the
-mask $1^{2X} \, 0 \, 1^W$ and the binary code of $a$ (least significant bit first) to
+/-- **The window of a binary number.** For natural numbers $X$, $W$ and $a$, the window of the
+mask $1^{2X} \, 0 \, 1^W$ and the binary code of $a$ (least significant bit first) is
 $\lfloor a / 4^X \rfloor \bmod 2^W$. -/
 theorem slice_mask (X W a : ℕ) :
     slice (List.replicate (2 * X) true ++ false :: List.replicate W true,

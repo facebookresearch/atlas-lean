@@ -31,8 +31,8 @@ open MetaMathlibExt BitstringEncoding BinaryNatEncoding Computability
 
 /-! ### Decoding the matrix input -/
 
-/-- A bit string parses into the self-delimited payloads `bs` exactly when it is the concatenation
-of their self-delimited forms. -/
+-- A bit string parses into the self-delimited payloads `bs` exactly when it is the concatenation of
+-- their self-delimited forms.
 theorem undelimitBlocks_eq_some (r : List Bool) (bs : List (List Bool)) :
     undelimitBlocks r = some bs ↔ r = (bs.map delimit).flatten := by
   constructor
@@ -40,8 +40,8 @@ theorem undelimitBlocks_eq_some (r : List Bool) (bs : List (List Bool)) :
   · rintro rfl
     exact undelimitBlocks_flatten_delimit bs
 
-/-- The canonical decoding of a pair on a self-delimited block $p$ followed by $r$ decodes $p$ as
-the first component and $r$ as the second, and fails when either fails. -/
+-- The canonical decoding of a pair on a self-delimited block $p$ followed by $r$ decodes $p$ as the
+-- first component and $r$ as the second, and fails when either fails.
 theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (p r : List Bool) : bitDecode (α := α × β) (delimit p ++ r) =
       match bitDecode (α := α) p, bitDecode (α := β) r with
@@ -55,10 +55,11 @@ theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEn
   rw [undelimit_delimit]
   rfl
 
-/-- **Decoding a matrix input.** A bit string $x$ decodes to the pair $(n, e)$ of a natural number
-and a list of natural numbers exactly when $x$ is a self-delimited block `nb` followed by the
-self-delimited blocks of a list `bs` of bit strings, with $n$ the binary value of `nb` and $e$ the
-list of the binary values of `bs`. -/
+/-- **Decoding a matrix input.** A bit string $x$ decodes, in the canonical bit-string encoding of
+$\mathbb{N} \times \mathrm{List}\,\mathbb{N}$, to the pair $(n, e)$ exactly when there are bit
+strings $d$ and $b_0, \dots, b_{k-1}$ such that $x$ is the self-delimited form of $d$ followed by
+the self-delimited forms of $b_0, \dots, b_{k-1}$, $n$ is the number that $d$ encodes in binary,
+and $e$ is the list of the numbers that $b_0, \dots, b_{k-1}$ encode in binary. -/
 theorem decode_pair (x : List Bool) (n : ℕ) (es : List ℕ) :
     bitDecode (α := ℕ × List ℕ) x = some (n, es) ↔
       ∃ (nb : List Bool) (bs : List (List Bool)), x = delimit nb ++ (bs.map delimit).flatten ∧
@@ -83,7 +84,9 @@ theorem decodePosNum_ne_one_of {l : List Bool} (h : l ≠ [] ∧ l ≠ [true]) :
   | true :: [], h => simp at h
   | true :: b :: l, _ => simp [decodePosNum]
 
-/-- A bit string decodes to a natural number at most $1$ exactly when it is `[]` or `[true]`. -/
+/-- **Binary numerals of value at most one.** The natural number that a bit string $b$ encodes in
+binary is at most $1$ exactly when $b$ is the empty string or the one-bit string
+$(\mathrm{true})$. -/
 theorem decodeNat_le_one (b : List Bool) : decodeNat b ≤ 1 ↔ b = [] ∨ b = [true] := by
   constructor
   · intro h
@@ -106,14 +109,13 @@ theorem decodeNat_le_one (b : List Bool) : decodeNat b ≤ 1 ↔ b = [] ∨ b = 
 
 /-! ### Binary numerals -/
 
-/-- **Value of a binary numeral.** The value of a little-endian bit string:
-$\mathrm{val}([]) = 0$ and $\mathrm{val}(b :: l) = b + 2\,\mathrm{val}(l)$. -/
+-- Value of a binary numeral. The value of a little-endian bit string: $\mathrm{val}([]) = 0$
+-- and $\mathrm{val}(b :: l) = b + 2\,\mathrm{val}(l)$.
 def val : List Bool → ℕ
   | [] => 0
   | b :: l => b.toNat + 2 * val l
 
-/-- **Canonical binary numerals.** A bit string is canonical when its last bit, if any, is
-`true`. -/
+-- Canonical binary numerals. A bit string is canonical when its last bit, if any, is `true`.
 def Canon (c : List Bool) : Prop := c.getLast? ≠ some false
 
 theorem decodePosNum_val (l : List Bool) :
@@ -128,7 +130,7 @@ theorem decodePosNum_val (l : List Bool) :
       rw [hd] at ih
       cases b <;> simp [decodePosNum, val, hd, ih, PosNum.cast_bit0, PosNum.cast_bit1] <;> omega
 
-/-- The binary decoding of a bit string is the value of its canonical form. -/
+-- The binary decoding of a bit string is the value of its canonical form.
 theorem decodeNat_eq_val (nb : List Bool) : decodeNat nb = val (canon nb) := by
   cases nb with
   | nil => rfl
@@ -158,7 +160,7 @@ theorem val_eq_zero {c : List Bool} (hc : Canon c) : val c = 0 ↔ c = [] := by
       have := (ih hl).not.mpr (by simp)
       omega
 
-/-- The decrement of a nonempty canonical numeral is canonical and has value one less. -/
+-- The decrement of a nonempty canonical numeral is canonical and has value one less.
 theorem dec_spec {c : List Bool} (hc : Canon c) (hne : c ≠ []) :
     Canon (dec c) ∧ val (dec c) + 1 = val c := by
   induction c with
@@ -186,8 +188,8 @@ theorem dec_spec {c : List Bool} (hc : Canon c) (hne : c ≠ []) :
 
 /-! ### The syntax check -/
 
-/-- **States of the syntax check.** The six states `a`, `b`, `e0`, `e1`, `e2` and `dead` of the
-automaton `stepV`. -/
+-- States of the syntax check. The six states `a`, `b`, `e0`, `e1`, `e2` and `dead` of the
+-- automaton `stepV`.
 inductive QV
   | a | b | e0 | e1 | e2 | dead
   deriving DecidableEq
@@ -196,9 +198,9 @@ instance : Fintype QV where
   elems := ⟨↑[QV.a, .b, .e0, .e1, .e2, .dead], by decide⟩
   complete x := by cases x <;> decide
 
-/-- **Transitions of the syntax check.** In `a`, `true` moves to `b` and `false` to `e0`; `b`
-moves to `a` on every bit. In `e0`, `false` stays in `e0` and `true` moves to `e1`; in `e1`, `true`
-moves to `e2`; in `e2`, `false` moves to `e0`. Every other transition moves to `dead`. -/
+-- Transitions of the syntax check. In `a`, `true` moves to `b` and `false` to `e0`; `b` moves
+-- to `a` on every bit. In `e0`, `false` stays in `e0` and `true` moves to `e1`; in `e1`, `true`
+-- moves to `e2`; in `e2`, `false` moves to `e0`. Every other transition moves to `dead`.
 def stepV : QV → Bool → QV
   | .a, true => .b
   | .a, false => .e0
@@ -263,12 +265,19 @@ theorem foldl_a (x : List Bool) :
     | nil => simpa [delimit, stepV] using h
     | cons b nb ih => simpa [delimit, stepV] using ih
 
-/-- **Syntax of a 0-1 matrix input.** A bit string passes when the syntax check, run from `a`,
-ends in `e0`. -/
+/-- **Syntax check of 0-1 matrix inputs.** Write $1$ for true and $0$ for false. The Boolean test
+on bit strings that runs on $x$, from the start state $a$, the deterministic finite automaton with
+states $a$, $b$, $e_0$, $e_1$, $e_2$ and a dead state and transitions
+$a \xrightarrow{1} b$, $a \xrightarrow{0} e_0$, $b \xrightarrow{0} a$, $b \xrightarrow{1} a$,
+$e_0 \xrightarrow{0} e_0$, $e_0 \xrightarrow{1} e_1$, $e_1 \xrightarrow{1} e_2$,
+$e_2 \xrightarrow{0} e_0$, every other transition (those from the dead state included) going to
+the dead state, and is true exactly when the run ends in $e_0$. -/
 def syntaxOk (x : List Bool) : Bool := decide (x.foldl stepV .a = .e0)
 
-/-- A bit string passes the syntax check exactly when it is a self-delimited block followed by the
-self-delimited blocks of a list of payloads, each `[]` or `[true]`. -/
+/-- **The syntax check recognizes 0-1 matrix inputs.** A bit string $x$ passes the syntax check
+of 0-1 matrix inputs exactly when there are bit strings $d$ and $b_0, \dots, b_{k-1}$, each $b_j$
+the empty string or the one-bit string $(\mathrm{true})$, such that $x$ is the self-delimited
+form of $d$ followed by the self-delimited forms of $b_0, \dots, b_{k-1}$. -/
 theorem syntaxOk_iff (x : List Bool) :
     syntaxOk x = true ↔ ∃ (nb : List Bool) (bs : List (List Bool)),
       x = delimit nb ++ (bs.map delimit).flatten ∧

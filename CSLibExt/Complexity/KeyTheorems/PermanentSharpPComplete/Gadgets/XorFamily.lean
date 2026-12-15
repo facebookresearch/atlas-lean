@@ -26,13 +26,13 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 variable {ι O : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq O]
 variable {R : Type*} [CommRing R]
 
-/-- For a square matrix $M$ indexed by $\iota$, gadget maps $g(o)$ from `Fin 4` to $\iota$, port
-maps $u, v, u', v'$ and finite sets $S, T$ of gadget indices, the matrix whose entry $(x, y)$ is:
-$\delta_{xy}$ (one if $x = y$, zero otherwise) if $x$ or $y$ is a vertex $g(o)(a)$ with
-$o \in S$; otherwise, if $x = u(o)$ for some $o \in S \cap T$, one when $x = u(o)$ and
-$y = u'(o)$ for some $o \in S \cap T$ and zero otherwise; otherwise, if $x = v(o)$ for some
-$o \in S \setminus T$, one when $x = v(o)$ and $y = v'(o)$ for some $o \in S \setminus T$ and
-zero otherwise; and $M_{xy}$ in every other case. -/
+/-- **The matrix with a family of gadgets isolated.** For a square matrix $M$ indexed by $\iota$,
+gadget maps $g(o) : \{0, 1, 2, 3\} \to \iota$, port maps $u, v, u', v'$ and finite sets $S, T$ of
+gadget indices, the matrix whose entry $(x, y)$ is: $\delta_{xy}$ (one if $x = y$, zero otherwise)
+if $x$ or $y$ is a vertex $g(o)(a)$ with $o \in S$; otherwise, if $x = u(o)$ for some $o \in S \cap
+T$, one when $x = u(o)$ and $y = u'(o)$ for some $o \in S \cap T$ and zero otherwise; otherwise, if
+$x = v(o)$ for some $o \in S \setminus T$, one when $x = v(o)$ and $y = v'(o)$ for some $o \in S
+\setminus T$ and zero otherwise; and $M_{xy}$ in every other case. -/
 def xorFamilyRest (M : Matrix ι ι R) (g : O → Fin 4 → ι) (u v u' v' : O → ι) (S T : Finset O) :
     Matrix ι ι R :=
   Matrix.of fun x y =>
@@ -318,15 +318,15 @@ theorem xorRest_xorFamilyRest_v {o : O} (ho : o ∉ S) (hT : T ⊆ S)
 
 end Lemmas
 
-/-- **A family of exclusive-or gadgets.** Let $S$ be a finite set of gadget indices such that
-`XorSpec M (g o) (u o) (v o) (u' o) (v' o)` holds for every $o \in S$, and for all
-$o, o' \in S$: $u(o) \ne v(o')$; and if $o \ne o'$, then $g(o)(a) \ne g(o')(b)$ for all $a, b$,
-no vertex $g(o)(a)$ is one of $u(o'), v(o'), u'(o'), v'(o')$, $u(o) \ne u(o')$ and
-$v(o) \ne v(o')$. Then
-$\operatorname{per}(M) = 2^{|S|} \sum_{T \subseteq S} \operatorname{per}(R_T)$, where $R_T$ is
-`xorFamilyRest M g u v u' v' S T`: the matrix equal to the identity in the rows and columns of
-the gadget vertices of $S$, with row $u(o)$ the unit row at $u'(o)$ for $o \in T$, row $v(o)$
-the unit row at $v'(o)$ for $o \in S \setminus T$, and equal to $M$ elsewhere. -/
+/-- **A family of exclusive-or gadgets.** Let $S$ be a finite set of gadget indices such that, for
+every $o \in S$, the matrix $M$, the gadget map $g(o)$ and the ports $u(o), v(o), u'(o), v'(o)$
+satisfy the hypotheses of the exclusive-or lemma, and for all $o, o' \in S$: $u(o) \ne v(o')$;
+and if $o \ne o'$, then $g(o)(a) \ne g(o')(b)$ for all $a, b$, no vertex $g(o)(a)$ is one of
+$u(o'), v(o'), u'(o'), v'(o')$, $u(o) \ne u(o')$ and $v(o) \ne v(o')$. Then
+$\operatorname{per}(M) = 2^{|S|} \sum_{T \subseteq S} \operatorname{per}(R_T)$, where $R_T$ is the
+matrix equal to the identity in the rows and columns of the gadget vertices of $S$, with row
+$u(o)$ the unit row at $u'(o)$ for $o \in T$, row $v(o)$ the unit row at $v'(o)$ for
+$o \in S \setminus T$, and equal to $M$ elsewhere. -/
 theorem pm_xor_family (M : Matrix ι ι R) (g : O → Fin 4 → ι) (u v u' v' : O → ι) (S : Finset O)
     (hspec : ∀ o ∈ S, XorSpec M (g o) (u o) (v o) (u' o) (v' o))
     (hg : ∀ o ∈ S, ∀ o' ∈ S, o ≠ o' → ∀ a b, g o a ≠ g o' b)

@@ -34,39 +34,39 @@ open Cslib.Complexity.DenseSAT
 /-- **Comparison features of two coordinates.** For a bound $n$ and coordinates $a, b$, the
 booleans $b < a$, $b = a$, $b = a + 1$, $a = 0$, $a + 1 = n$, $b = 0$ and $b + 1 = n$. -/
 structure Feat where
-  /-- The second coordinate is smaller. -/
+  -- The second coordinate is smaller.
   lt : Bool
-  /-- The coordinates are equal. -/
+  -- The coordinates are equal.
   eq : Bool
-  /-- The second coordinate is the successor of the first. -/
+  -- The second coordinate is the successor of the first.
   succ : Bool
-  /-- The first coordinate is `0`. -/
+  -- The first coordinate is 0.
   first : Bool
-  /-- The first coordinate is the last one. -/
+  -- The first coordinate is the last one.
   last : Bool
-  /-- The second coordinate is `0`. -/
+  -- The second coordinate is 0.
   first' : Bool
-  /-- The second coordinate is the last one. -/
+  -- The second coordinate is the last one.
   last' : Bool
   deriving DecidableEq
 
-/-- **The comparison features of `a` and `b` below `n`.** For $n, a, b \in \mathbb{N}$, the
+/-- **The comparison features of two coordinates below a bound.** For $n, a, b \in \mathbb{N}$, the
 features whose components are, in order, the truth values of $b < a$, $b = a$, $b = a + 1$,
 $a = 0$, $a + 1 = n$, $b = 0$ and $b + 1 = n$. -/
 def feat (n a b : ℕ) : Feat :=
   ⟨decide (b < a), decide (b = a), decide (b = a + 1), decide (a = 0), decide (a + 1 = n),
     decide (b = 0), decide (b + 1 = n)⟩
 
-/-- **A finite local rule for grid matrices.** It fixes the number `B₀` of fixed vertices and
-the number `B₁` of ladders per cell, and the entry rule: from the slots of the two cells, the
-row features, the column features, the two offset kinds (a fixed vertex or a ladder) and the
+/-- **A finite local rule for grid matrices.** It fixes a number $B_0$ of fixed vertices and a
+number $B_1$ of ladders per cell, and an entry rule: from the slots of the two cells, the row
+features, the column features, the two offset kinds (one of $B_0 + B_1 + 1$) and the
 ladder-index features, a Boolean entry. -/
 structure GridRule where
-  /-- Fixed vertices per cell. -/
+  -- Fixed vertices per cell.
   B₀ : ℕ
-  /-- Ladders per cell. -/
+  -- Ladders per cell.
   B₁ : ℕ
-  /-- The entry rule. -/
+  -- The entry rule.
   rule : Option Bool → Option Bool → Feat → Feat → Fin (B₀ + B₁ + 1) → Fin (B₀ + B₁ + 1) →
     Feat → Bool
 
@@ -74,27 +74,34 @@ namespace GridRule
 
 variable (g : GridRule)
 
-/-- **Block size.** A cell has `B₀ + B₁ k` vertices. -/
+/-- **Block size.** For a grid rule with $B_0$ fixed vertices and $B_1$ ladders per cell and a
+ladder length $k$, the number $B_0 + B_1 k$ of vertices of a cell. -/
 def blockSize (k : ℕ) : ℕ := g.B₀ + g.B₁ * k
 
-/-- **Matrix size.** `(m + 1) (V + 1)` cells of `B₀ + B₁ k` vertices. -/
+/-- **Matrix size.** For a grid rule with $B_0$ fixed vertices and $B_1$ ladders per cell and
+$m, V, k \in \mathbb{N}$, the number $(m + 1)(V + 1)(B_0 + B_1 k)$: $(m + 1)(V + 1)$ cells of
+$B_0 + B_1 k$ vertices. -/
 def size (m V k : ℕ) : ℕ := (m + 1) * (V + 1) * g.blockSize k
 
-/-- **Offset kind.** Offset `α < B₀` has kind `α` (fixed vertex `α`); offset `B₀ + ℓ k + j` with
-`ℓ < B₁` and `j < k` has kind `B₀ + ℓ` (vertex `j` of ladder `ℓ`); larger offsets have kind
-`B₀ + B₁`. -/
+/-- **Offset kind.** For a grid rule with $B_0$ fixed vertices and $B_1$ ladders per cell and a
+ladder length $k$, an offset $\alpha < B_0$ has kind $\alpha$ (fixed vertex $\alpha$); an offset
+$\alpha \ge B_0$ with $\ell = \lfloor (\alpha - B_0) / k \rfloor < B_1$ has kind $B_0 + \ell$ (a
+vertex of ladder $\ell$); every other offset has kind $B_0 + B_1$. -/
 def kind (k α : ℕ) : Fin (g.B₀ + g.B₁ + 1) :=
   if h : α < g.B₀ then ⟨α, by omega⟩
   else if h' : (α - g.B₀) / k < g.B₁ then ⟨g.B₀ + (α - g.B₀) / k, by omega⟩
   else ⟨g.B₀ + g.B₁, by omega⟩
 
-/-- **Ladder index of an offset** (`0` for fixed vertices). -/
+/-- **Ladder index of an offset.** For a grid rule with $B_0$ fixed vertices per cell and a
+ladder length $k$, the index $(\alpha - B_0) \bmod k$ of an offset $\alpha \ge B_0$ within its
+ladder, and $0$ for $\alpha < B_0$. -/
 def ladderIdx (k α : ℕ) : ℕ := if α < g.B₀ then 0 else (α - g.B₀) % k
 
 end GridRule
 
-/-- **Slot of a cell.** Cell `(r, s)` with `r, s ≥ 1` carries slot `s - 1` of clause `r - 1`;
-other cells carry no slot. -/
+/-- **Slot of a cell.** For a dense CNF formula $\varphi$, cell $(r, s)$ with $r, s \ge 1$ carries
+slot $s - 1$ of clause $r - 1$ of $\varphi$ (no slot if that clause or slot does not exist);
+cells with $r = 0$ or $s = 0$ carry no slot. -/
 def cellSlot (φ : CNF) (r s : ℕ) : Option Bool :=
   if r = 0 ∨ s = 0 then none else (φ.getD (r - 1) []).getD (s - 1) none
 
@@ -102,9 +109,13 @@ namespace GridRule
 
 variable (g : GridRule)
 
-/-- **Entry of a grid matrix.** Vertex `i` lies in cell `(r, s)` at offset `α`, where
-`i = ((r (V + 1) + s) B + α)` with `B` the block size; the entry between vertices `i` and `i'` is
-the rule applied to their slots and features. -/
+/-- **Entry of a grid matrix.** Fix a grid rule, a dense CNF formula $\varphi$, $m, V, k \in
+\mathbb{N}$ and the block size $B$. Vertex $i$ lies in cell $(r, s)$ at offset $\alpha$, where
+$\alpha = i \bmod B$, $r = \lfloor \lfloor i / B \rfloor / (V + 1) \rfloor$ and
+$s = \lfloor i / B \rfloor \bmod (V + 1)$. The entry between vertices $i$ and $i'$ is the entry
+rule applied to the slots of their cells, the comparison features of their rows below $m + 1$, of
+their columns below $V + 1$, their offset kinds, and the comparison features of their ladder
+indices below $k$. -/
 def entry (φ : CNF) (m V k i i' : ℕ) : Bool :=
   let B := g.blockSize k
   let α := i % B
@@ -116,12 +127,14 @@ def entry (φ : CNF) (m V k i i' : ℕ) : Bool :=
   g.rule (cellSlot φ r s) (cellSlot φ r' s') (feat (m + 1) r r') (feat (V + 1) s s')
     (g.kind k α) (g.kind k α') (feat k (g.ladderIdx k α) (g.ladderIdx k α'))
 
-/-- **The entries of a grid matrix in row-major order**, as natural numbers `0` or `1`. -/
+/-- **The entries of a grid matrix in row-major order.** For a grid matrix of size $N$, the list
+of length $N^2$ whose entry $t$ is $1$ if the entry at row $\lfloor t / N \rfloor$ and column
+$t \bmod N$ holds and $0$ otherwise. -/
 def entries (φ : CNF) (m V k : ℕ) : List ℕ :=
   let N := g.size m V k
   (List.range (N * N)).map fun t => if g.entry φ m V k (t / N) (t % N) then 1 else 0
 
-/-- **The oracle query of a grid matrix:** the bitstring encoding of its dimension and its
+/-- **The oracle query of a grid matrix.** The bitstring encoding of its dimension and its
 entries in row-major order, the input format of the permanent function. -/
 def query (φ : CNF) (m V k : ℕ) : List Bool :=
   MetaMathlibExt.BitstringEncoding.bitEncode (g.size m V k, g.entries φ m V k)

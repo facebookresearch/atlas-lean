@@ -43,13 +43,14 @@ namespace Membership
 
 open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- **0-1 matrix inputs.** A bit string $x$ is a 0-1 matrix input with dimension block `nb` and
-entry blocks `bs` when $x$ is the self-delimited form of `nb` followed by the self-delimited forms
-of the bit strings in `bs`, each of which is `[]` or `[true]`. -/
+/-- **0-1 matrix inputs.** A bit string $x$ is a 0-1 matrix input with dimension block $d$ and
+entry blocks $b_0, \dots, b_{k-1}$ (bit strings) when $x$ is the self-delimited form of $d$
+followed by the self-delimited forms of $b_0, \dots, b_{k-1}$, in this order, and each $b_j$ is
+either the empty string or the one-bit string $(\mathrm{true})$. -/
 def Valid (x : List Bool) (nb : List Bool) (bs : List (List Bool)) : Prop :=
   x = delimit nb ++ (bs.map delimit).flatten ∧ ∀ b ∈ bs, b = [] ∨ b = [true]
 
-/-- The dimension block and the entry blocks of a 0-1 matrix input are unique. -/
+-- The dimension block and the entry blocks of a 0-1 matrix input are unique.
 theorem valid_unique {x nb nb' : List Bool} {bs bs' : List (List Bool)} (h : Valid x nb bs)
     (h' : Valid x nb' bs') : nb' = nb ∧ bs' = bs := by
   have h1 := undelimit_delimit nb ((bs.map delimit).flatten)
@@ -60,15 +61,15 @@ theorem valid_unique {x nb nb' : List Bool} {bs bs' : List (List Bool)} (h : Val
   rw [← h1.2, undelimitBlocks_flatten_delimit] at h2
   exact Option.some.inj h2
 
-/-- A 0-1 matrix input has at least as many bits as entry blocks. -/
+-- A 0-1 matrix input has at least as many bits as entry blocks.
 theorem length_le_of_valid {x nb : List Bool} {bs : List (List Bool)} (h : Valid x nb bs) :
     bs.length ≤ x.length := by
   rw [h.1, List.length_append]
   have := length_le_length_flatten_delimit bs
   omega
 
-/-- For entry blocks each `[]` or `[true]` and a position $k$ among them, the decoded entry at $k$
-is $1$ when the entry bit at $k$ is `true` and $0$ otherwise. -/
+-- For entry blocks each `[]` or `[true]` and a position $k$ among them, the decoded entry at $k$ is
+-- $1$ when the entry bit at $k$ is `true` and $0$ otherwise.
 theorem getD_decode (bs : List (List Bool)) (hbs : ∀ b ∈ bs, b = [] ∨ b = [true]) (k : ℕ)
     (hk : k < bs.length) :
     (bs.map Computability.decodeNat).getD k 0 =
@@ -79,9 +80,11 @@ theorem getD_decode (bs : List (List Bool)) (hbs : ∀ b ∈ bs, b = [] ∨ b = 
 
 /-- **The permanent counts accepted certificates.** Let $x$ be a bit string and $V$ a Boolean
 test on bit strings such that for every bit string $w$ with $|w| = |x|$, $V(w)$ is true exactly
-when there are a dimension block `nb` and entry blocks `bs` with $x$ a 0-1 matrix input for them
-(`Valid`) and $w$ accepted (`Target`) for the binary value of `nb` and the entry bits of `bs`
-(`true` for `[true]`, `false` for `[]`). Then `permValue` $x$ is the number of functions
+when there are a dimension block $d$ and entry blocks $b_0, \dots, b_{k-1}$ for which $x$ is a
+0-1 matrix input and $w$ is an accepted certificate for the dimension $n$ that $d$ encodes in
+binary and the entry bits $E = E_0 \dots E_{k-1}$, where $E_j$ is true exactly when $b_j$ is
+nonempty. Then the permanent value of $x$ (the permanent of the 0-1 matrix that $x$ encodes, and
+$0$ if $x$ encodes none) is the number of functions
 $w : \{0, \dots, |x| - 1\} \to \{\mathrm{true}, \mathrm{false}\}$ with $V(w_0 \dots w_{|x|-1})$
 true. -/
 theorem permValue_eq_ncard (x : List Bool) (V : List Bool → Bool)
@@ -147,7 +150,7 @@ theorem permValue_eq_ncard (x : List Bool) (V : List Bool → Bool)
 
 /-! ### The verifier -/
 
-/-- The canonical encoding of a bit string is three times as long as the string. -/
+-- The canonical encoding of a bit string is three times as long as the string.
 theorem length_bitEncode_list (l : List Bool) : (bitEncode l).length = 3 * l.length := by
   rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_list,
     Cslib.Complexity.DenseSAT.Converter.encSnd]
@@ -157,21 +160,20 @@ theorem length_bitEncode_list (l : List Bool) : (bitEncode l).length = 3 * l.len
     simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil] at ih ⊢
     omega
 
-/-- **Unpacking a pair.** For a bit string $s$, the self-delimited form of
-`unframeBits (field true false s)` followed by the self-delimited form of
-`unframeBits (field false true s)`. -/
+-- Unpacking a pair. For a bit string $s$, the self-delimited form of `unframeBits (field true
+-- false s)` followed by the self-delimited form of `unframeBits (field false true s)`.
 def unpack (s : List Bool) : List Bool :=
   delimit (unframeBits (field true false s)) ++ delimit (unframeBits (field false true s))
 
-/-- On the canonical encoding of a pair $(x, w)$ of bit strings, unpacking gives the
-self-delimited form of $x$ followed by that of $w$. -/
+-- On the canonical encoding of a pair $(x, w)$ of bit strings, unpacking gives the self-delimited
+-- form of $x$ followed by that of $w$.
 theorem unpack_bitEncode (x w : List Bool) :
     unpack (bitEncode (x, w)) = delimit x ++ delimit w := by
   change delimit (unframeBits (field true false (delimit (bitEncode x) ++ bitEncode w))) ++
     delimit (unframeBits (field false true (delimit (bitEncode x) ++ bitEncode w))) = _
   simp [field_delimit, unframeBits_encode]
 
-/-- Unpacking a pair is polynomial-time. -/
+-- Unpacking a pair is polynomial-time.
 theorem isPolyTime_unpack : IsPolyTime unpack := by
   have hu : IsPolyTime unframeBits := polyBlocks _ _ _
   have h1 : IsPolyTime (fun s => delimit (unframeBits (field true false s))) :=
@@ -180,43 +182,43 @@ theorem isPolyTime_unpack : IsPolyTime unpack := by
     ((polyField false true).comp hu).comp polyDelimit
   exact polyAppend h1 h2
 
-/-- **Loop A.** The raw counting step applied $|e(b)| + 1$ times to a bit string $b$, where $e(b)$
-is the canonical encoding of $b$. -/
+-- Loop A. The raw counting step applied $|e(b)| + 1$ times to a bit string $b$, where $e(b)$ is
+-- the canonical encoding of $b$.
 def iterA (b : List Bool) : List Bool := rawA^[(bitEncode b).length + 1] b
 
-/-- **Loop B.** The raw entry step applied $|e(b)| + 1$ times to a bit string $b$, where $e(b)$ is
-the canonical encoding of $b$. -/
+-- Loop B. The raw entry step applied $|e(b)| + 1$ times to a bit string $b$, where $e(b)$ is
+-- the canonical encoding of $b$.
 def iterB (b : List Bool) : List Bool := rawB^[(bitEncode b).length + 1] b
 
-/-- Loop A is polynomial-time. -/
+-- Loop A is polynomial-time.
 theorem isPolyTime_iterA : IsPolyTime iterA :=
   IsPolyTime.iterate (f := rawA) (isPolyTime_lift stepA (fun _ => []) .a0) 12 fun b => by
     rw [length_bitEncode_list, length_bitEncode_list]
     have := rawA_length_le b
     omega
 
-/-- Loop B is polynomial-time. -/
+-- Loop B is polynomial-time.
 theorem isPolyTime_iterB : IsPolyTime iterB :=
   IsPolyTime.iterate (f := rawB) (isPolyTime_lift stepB (fun _ => []) .cpy) 24 fun b => by
     rw [length_bitEncode_list, length_bitEncode_list]
     have := rawB_length_le b
     omega
 
-/-- **The raw core of the verifier.** On a bit string: unpacking, the raw initial scan, loop A,
-loop B and the raw final check, in this order. -/
+-- The raw core of the verifier. On a bit string: unpacking, the raw initial scan, loop A, loop
+-- B and the raw final check, in this order.
 def coreRaw (s : List Bool) : List Bool := rawF (iterB (iterA (raw1 (unpack s))))
 
-/-- The raw core of the verifier is polynomial-time. -/
+-- The raw core of the verifier is polynomial-time.
 theorem isPolyTime_coreRaw : IsPolyTime coreRaw :=
   (((isPolyTime_unpack.comp (isPolyTime_lift step1 (fun _ => []) (.n0 none))).comp
     isPolyTime_iterA).comp isPolyTime_iterB).comp (isPolyTime_lift stepF finF .k0)
 
-/-- **The core of the verifier.** On a pair of bit strings, the first bit of the raw core applied
-to its canonical encoding (`false` if there is none). -/
+-- The core of the verifier. On a pair of bit strings, the first bit of the raw core applied to
+-- its canonical encoding (`false` if there is none).
 def core (q : List Bool × List Bool) : Bool := (coreRaw (bitEncode q)).headD false
 
-/-- On the canonical encoding of a pair, the raw core outputs the canonical encoding of the core's
-value. -/
+-- On the canonical encoding of a pair, the raw core outputs the canonical encoding of the core's
+-- value.
 theorem coreRaw_bitEncode (q : List Bool × List Bool) :
     coreRaw (bitEncode q) = bitEncode (core q) := by
   obtain ⟨b, hb⟩ := List.length_eq_one_iff.mp (rawF_length (iterB (iterA (raw1 (unpack
@@ -225,10 +227,11 @@ theorem coreRaw_bitEncode (q : List Bool × List Bool) :
   rw [hb]
   rfl
 
-/-- The core of the verifier is polynomial-time. -/
+-- The core of the verifier is polynomial-time.
 theorem isPolyTime_core : IsPolyTime core := polyEncoded isPolyTime_coreRaw coreRaw_bitEncode
 
-/-- The syntax check of 0-1 matrix inputs is polynomial-time. -/
+/-- **The syntax check is polynomial-time.** The syntax check of 0-1 matrix inputs, as a Boolean
+function of bit strings, is polynomial-time computable. -/
 theorem isPolyTime_syntaxOk : IsPolyTime syntaxOk := by
   let step : QV → Bool → QV × List Bool := fun q b => (stepV q b, [])
   let fin : QV → List Bool := fun q => [decide (q = .e0)]
@@ -247,19 +250,26 @@ theorem isPolyTime_syntaxOk : IsPolyTime syntaxOk := by
   exact e ▸ h
 
 /-- **The verifier for the permanent.** A pair $(x, w)$ of bit strings is accepted when $x$
-passes the syntax check and the core accepts $(x, w)$. -/
+passes the syntax check of 0-1 matrix inputs and the core check accepts $(x, w)$: on the canonical
+bit-string encoding of $(x, w)$ the core check runs, in this order, an unpacking step, an initial
+finite-state scan, a counting scan iterated $|e(s)| + 1$ times on the output $s$ of the initial
+scan, an entry scan iterated $|e(s')| + 1$ times on the output $s'$ of the counting loop, and a
+final finite-state scan, where $e$ is the canonical bit-string encoding of bit strings, and
+accepts when the first bit of the result is true (rejecting an empty result). -/
 def verifier (q : List Bool × List Bool) : Bool := syntaxOk q.1 && core q
 
-/-- The verifier for the permanent is polynomial-time. -/
+/-- **The verifier for the permanent is polynomial-time.** The verifier for the permanent, as a
+Boolean function of pairs of bit strings, is polynomial-time computable. -/
 theorem isPolyTime_verifier : IsPolyTime verifier :=
   polyCombinePair (Cslib.Complexity.isPolyTime_fst.comp isPolyTime_syntaxOk) isPolyTime_core
 
-/-- **Certificates accepted by the verifier.** For bit strings $x$ and $w$ of the same length, the
-verifier accepts $(x, w)$ exactly when there are a dimension block `nb` and entry blocks `bs` such
-that $x$ is a 0-1 matrix input for them and, with $n$ the binary value of `nb` and $E$ the entry
-bits of `bs` (`true` for `[true]`), $E$ has $n^2$ bits and $w$ is the row-major permutation matrix
-of a permutation $\sigma$ of $\{0, \dots, n - 1\}$ with $E$ true at position $i n + \sigma(i)$ for
-every $i < n$, followed by bits `false` (`Target`). -/
+/-- **Certificates accepted by the verifier.** For bit strings $x$ and $w$ with $|w| = |x|$, the
+verifier accepts $(x, w)$ exactly when there are a dimension block $d$ and entry blocks
+$b_0, \dots, b_{k-1}$ for which $x$ is a 0-1 matrix input and $w$ is an accepted certificate for
+the dimension $n$ that $d$ encodes in binary and the entry bits $E = E_0 \dots E_{k-1}$, where
+$E_j$ is true exactly when $b_j$ is nonempty: that is, $k = n^2$ and $w$ is the row-major
+permutation matrix of a permutation $\sigma$ of $\{0, \dots, n - 1\}$ with $E_{i n + \sigma(i)}$
+true for every $i < n$, followed by $|w| - n^2$ bits false. -/
 theorem verifier_iff (x w : List Bool) (hw : w.length = x.length) :
     verifier (x, w) = true ↔ ∃ nb bs, Valid x nb bs ∧
       Target (Computability.decodeNat nb) (bs.map fun b => !b.isEmpty) w := by
@@ -292,12 +302,12 @@ theorem verifier_iff (x w : List Bool) (hw : w.length = x.length) :
 
 end Membership
 
-/-- **The permanent of a 0-1 matrix is in #P.** The function `permValue` is in $\#\mathsf{P}$.
-It sends a bitstring $x$ that decodes, in the canonical bitstring encoding of
+/-- **The permanent of a 0-1 matrix is in #P.** The function on bit strings that sends a bit
+string $x$ that decodes, in the canonical bit-string encoding of
 $\mathbb{N} \times \mathrm{List}\,\mathbb{N}$, to a pair $(n, e)$ with $|e| = n^2$ and every
 entry of $e$ at most $1$ to the permanent
 $\sum_{\sigma \in S_n} \prod_{i < n} e_{i n + \sigma(i)}$ of the $n \times n$ matrix with
-row-major entries $e$, and every other bitstring to $0$. -/
+row-major entries $e$, and every other bit string to $0$, is in $\#\mathsf{P}$. -/
 theorem permValue_mem_sharpP : permValue ∈ SharpP :=
   ⟨Polynomial.X, Membership.verifier, Membership.isPolyTime_verifier, fun x => by
     rw [Polynomial.eval_X]

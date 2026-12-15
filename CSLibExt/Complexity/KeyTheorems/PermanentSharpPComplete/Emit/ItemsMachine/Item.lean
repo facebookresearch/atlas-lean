@@ -48,8 +48,8 @@ theorem itemsBits_cons (x : ℕ × ℕ × ℕ × ℕ) (xs : List (ℕ × ℕ × 
     itemsBits (x :: xs) = itemBits x ++ itemsBits xs := by
   simp [itemsBits]
 
-/-- **The value copied in copy phase `w`:** the row `r` for $w = 0$, the column `s` for
-$w = 1$, and the ladder index `j` otherwise. -/
+-- **The value copied in copy phase `w`:** the row `r` for $w = 0$, the column `s` for $w = 1$, and
+-- the ladder index `j` otherwise.
 def MS.w (σ : MS) (w : Fin 3) : ℕ := if w.val = 0 then σ.r else if w.val = 1 then σ.s else σ.j
 
 theorem nextK_val {κ : Fin g.nKinds} (h : κ.val + 1 < g.nKinds) : (nextK g κ).val = κ.val + 1 := by

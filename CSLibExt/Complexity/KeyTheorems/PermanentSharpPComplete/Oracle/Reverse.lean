@@ -25,9 +25,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Oracle
 
 open Turing Function MetaMathlibExt.TM2Program
 
-/-- **The reversal component.** Two stacks indexed by `Bool`, input `false` and output `true`, and
-two labels: at label `false` one bit-moving pass from the input to the output, then label `true`,
-which halts. -/
+-- **The reversal component.** Two stacks indexed by `Bool`, input `false` and output `true`, and
+-- two labels: at label `false` one bit-moving pass from the input to the output, then label `true`,
+-- which halts.
 def reverseProg : Bool → TM2.Stmt (fun _ : Bool => Bool) Bool Bool
   | false => moveB false true some id false true
   | true => .halt

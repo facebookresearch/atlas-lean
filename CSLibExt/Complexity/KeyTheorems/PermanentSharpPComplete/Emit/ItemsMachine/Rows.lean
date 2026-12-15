@@ -45,12 +45,12 @@ theorem headD_drop {α : Type} (L : List α) (t : ℕ) (d : α) : (L.drop t).hea
   | nil => simp
   | cons a L _ => cases t <;> simp
 
-/-- **Slot index of a cell:** $0$ for $r = 0$ and $(r - 1)(V + 1) + (s - 1)$ otherwise
-(truncated subtraction), the number of input pairs consumed before cell `(r, s)`. -/
+-- **Slot index of a cell:** $0$ for $r = 0$ and $(r - 1)(V + 1) + (s - 1)$ otherwise (truncated
+-- subtraction), the number of input pairs consumed before cell `(r, s)`.
 def tIdx (V r s : ℕ) : ℕ := if r = 0 then 0 else (r - 1) * (V + 1) + (s - 1)
 
-/-- **Slot-stack invariant:** the bit pairs of the slot stack of `σ` are those of `x` from
-index `tIdx V r s` on, for the slot count `V`, row `r` and column `s` of `σ`. -/
+-- **Slot-stack invariant:** the bit pairs of the slot stack of `σ` are those of `x` from index
+-- `tIdx V r s` on, for the slot count `V`, row `r` and column `s` of `σ`.
 def Inv (x : List Bool) (σ : MS) : Prop := pairsOf σ.P = (pairsOf x).drop (tIdx σ.V σ.r σ.s)
 
 theorem flagsOf_val_mod (z₀ z₁ : Bool) : (flagsOf z₀ z₁).val % 2 = 1 ↔ z₀ = true := by
@@ -110,13 +110,13 @@ private theorem c6_pop (fr fs : Fin 4) (a : Bool) (σ : MS) (v : Bool) : ∃ v',
     · simp only [id_eq, Bool.cond_true, Bool.cond_false, TM2.Cfg.mk.injEq, true_and]
       funext k; cases k <;> rfl
 
-/-- **Step bound of a cell** of the current row `r`, the same for every column:
-$9 + B_0(2(r + V) + 11) + B_1(k(2(r + V + k) + 14) + 3k + 4)$. -/
+-- **Step bound of a cell** of the current row `r`, the same for every column:
+-- $9 + B_0(2(r + V) + 11) + B_1(k(2(r + V + k) + 14) + 3k + 4)$.
 def cellB (σ : MS) : ℕ :=
   9 + g.B₀ * (2 * (σ.r + σ.V) + 11) + g.B₁ * (σ.k * (2 * (σ.r + σ.V + σ.k) + 14) + 3 * σ.k + 4)
 
-/-- **The slot stack after cell `(r, s)`:** unchanged when $r = 0$ or $s = 0$, and without its
-first two bits otherwise. -/
+-- **The slot stack after cell `(r, s)`:** unchanged when $r = 0$ or $s = 0$, and without its first
+-- two bits otherwise.
 def cellP (σ : MS) : List Bool := if σ.r = 0 ∨ σ.s = 0 then σ.P else σ.P.tail.tail
 
 /- **A cell.** From reading the flags of cell `(r, s)` to its end: the items of the cell, with
@@ -189,14 +189,14 @@ theorem cellP_inv (x : List Bool) (σ : MS) (hI : Inv x σ) :
   · simp only [hz, ↓reduceIte, pairsOf_tail_tail]
     rw [hI, List.tail_drop]
 
-/-- **Slot index after a row:** $0$ for $r = 0$ and $(r - 1)(V + 1) + V$ otherwise, the number
-of input pairs consumed after the last cell of row `r`. -/
+-- **Slot index after a row:** $0$ for $r = 0$ and $(r - 1)(V + 1) + V$ otherwise, the number of
+-- input pairs consumed after the last cell of row `r`.
 def tEnd (V r : ℕ) : ℕ := if r = 0 then 0 else (r - 1) * (V + 1) + V
 
 /-! ### A row -/
 
-/-- **Items of a row:** the concatenation, over the columns `s` of `ss` in order, of
-`cellItems k (rawCode x V r s) (bflags (m + 1) r) (bflags (V + 1) s) r s`. -/
+-- **Items of a row:** the concatenation, over the columns `s` of `ss` in order, of
+-- `cellItems k (rawCode x V r s) (bflags (m + 1) r) (bflags (V + 1) s) r s`.
 def rowItems (x : List Bool) (m V k r : ℕ) (ss : List ℕ) : List (ℕ × ℕ × ℕ × ℕ) :=
   ss.flatMap fun s => g.cellItems k (rawCode x V r s) (bflags (m + 1) r) (bflags (V + 1) s) r s
 
@@ -284,12 +284,12 @@ private theorem re1_pos (σ : MS) (v : Bool) (hr : σ.r ≠ 0) :
     funext k; cases k <;> rfl
   exact ⟨true, h₁.trans h₂⟩
 
-/-- **Step bound of a cell**, the same for every cell of the grid: `cellB` with the row replaced
-by the number of clauses $m$, $9 + B_0(2(m + V) + 11) + B_1(k(2(m + V + k) + 14) + 3k + 4)$. -/
+-- **Step bound of a cell**, the same for every cell of the grid: `cellB` with the row replaced by
+-- the number of clauses $m$, $9 + B_0(2(m + V) + 11) + B_1(k(2(m + V + k) + 14) + 3k + 4)$.
 def cellBm (σ : MS) : ℕ :=
   9 + g.B₀ * (2 * (σ.m + σ.V) + 11) + g.B₁ * (σ.k * (2 * (σ.m + σ.V + σ.k) + 14) + 3 * σ.k + 4)
 
-/-- **Step bound of a row:** $3V + 12 + (V + 1)(c + 2)$ with $c$ = `cellBm g σ`. -/
+-- **Step bound of a row:** $3V + 12 + (V + 1)(c + 2)$ with $c$ = `cellBm g σ`.
 def rowB (σ : MS) : ℕ := 3 * σ.V + 12 + (σ.V + 1) * (cellBm g σ + 2)
 
 theorem re1_run (x : List Bool) (σ : MS) (v : Bool)

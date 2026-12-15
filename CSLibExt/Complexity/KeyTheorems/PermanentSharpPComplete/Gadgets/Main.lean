@@ -30,10 +30,12 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Gadgets
 open Grid Cslib.Complexity.DenseSAT
 open Cslib.Complexity.CountingCookLevin (satCount)
 
-/-- **The permanent of the grid matrix over `ZMod (2 ^ k)`.** For a nonempty dense CNF formula
-$\varphi$ whose clauses all have length $V$ and every $k$, the permanent of the zero-one matrix
-`gridMat φ φ.length V k` over `ZMod (2 ^ k)` is the image of the natural number
-$4^n \cdot c$, where $n$ = `numLits φ` and $c$ = `satCount V φ`. -/
+/-- **The permanent of the grid matrix modulo $2^k$.** Let $\varphi$ be a nonempty dense CNF
+formula with $m$ clauses, all of length $V$, let $n$ be the number of slots of $\varphi$ that hold
+a literal, and let $c$ be the number of assignments of $x_0, \dots, x_{V-1}$ that satisfy
+$\varphi$. For every $k$, the permanent of the zero-one grid matrix (with parameters $m$, $V$ and
+$k$) over $\mathbb{Z}/2^k\mathbb{Z}$ is the image of the natural number
+$4^n \cdot c$. -/
 theorem pm_gridMat_zmod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ φ, c.length = V) (k : ℕ) :
     pm (gridMat φ φ.length V k : Matrix _ _ (ZMod (2 ^ k))) =
       ((4 ^ numLits φ * satCount V φ : ℕ) : ZMod (2 ^ k)) := by
@@ -48,14 +50,14 @@ theorem pm_gridMat_zmod (φ : CNF) (V : ℕ) (hφ : φ ≠ []) (hV : ∀ c ∈ �
   ring
 
 /-- **The permanent of the gadget grid counts satisfying assignments.** Let $\varphi$ be a nonempty
-dense CNF formula whose clauses all have length $V$, let $k$ be a natural number, and let $N$ =
-`valiantRule.size φ.length V k` $= (|\varphi| + 1)(V + 1)(9 + 4k)$. Let $A$ be the $N \times N$
-zero-one matrix whose entry $(i, j)$ is $1$ when `valiantRule.entry φ φ.length V k i j` holds and
-$0$ otherwise. Then the permanent of $A$, the natural number
+dense CNF formula with $m$ clauses, all of length $V$, let $k$ be a natural number, and let
+$N = (m + 1)(V + 1)(9 + 4k)$. Let $A$ be the $N \times N$ zero-one matrix of the grid rule of
+Valiant's reduction for $\varphi$, $m$, $V$ and $k$: $A_{ij}$ is $1$ when the grid rule's entry
+from $i$ to $j$ is true and $0$ otherwise. Then the permanent of $A$, the natural number
 $\sum_\sigma \prod_{i < N} A_{i, \sigma(i)}$ over the permutations $\sigma$ of
-$\{0, \dots, N - 1\}$, is congruent modulo $2^k$ to $4^n \cdot c$, where $n$ = `numLits φ` is
-the number of slots of $\varphi$ that hold a literal and $c$ = `satCount V φ` is the number of
-assignments of $x_0, \dots, x_{V - 1}$ that satisfy every clause of $\varphi$.
+$\{0, \dots, N - 1\}$, is congruent modulo $2^k$ to $4^n \cdot c$, where $n$ is the number of
+slots of $\varphi$ that hold a literal and $c$ is the number of assignments of
+$x_0, \dots, x_{V - 1}$ that satisfy every clause of $\varphi$.
 
 The statement adapts Valiant's Lemma 3.1, which builds from a formula $F$ an integer matrix
 $f(F)$ with $\operatorname{per} f(F) = 4^{t(F)} s(F)$, $s(F)$ the number of satisfying

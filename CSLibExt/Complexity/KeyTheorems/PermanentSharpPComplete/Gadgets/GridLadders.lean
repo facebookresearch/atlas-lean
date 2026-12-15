@@ -25,15 +25,17 @@ open Grid Cslib.Complexity.DenseSAT
 
 variable {R : Type*} [CommRing R]
 
-/-- The zero-one grid matrix over a ring: entry $1$ from $x$ to $y$ when `vadj φ m V k x y`
-holds, and $0$ otherwise. -/
+/-- **The grid matrix.** For a dense CNF formula $\varphi$ and $m, V, k \in \mathbb{N}$, the
+zero-one matrix over a commutative ring, indexed by the grid vertices $(r, s, o)$, whose entry
+from $x$ to $y$ is $1$ when the grid matrix on structured vertices has entry true from $x$ to $y$,
+and $0$ otherwise. -/
 def gridMat (φ : CNF) (m V k : ℕ) : Matrix (Vtx m V k) (Vtx m V k) R :=
   Matrix.of fun x y => if vadj φ m V k x y then 1 else 0
 
-/-- **The vertices of a ladder.** For `o = ((r, s), e)` with $e \in \{0, 1\}$: when cell
-$(r, s)$ holds a literal, vertex `(r, s, inr (2 e, j))` is labelled `some (j, false)` (vertex
-$a_j$ of the ladder) and vertex `(r, s, inr (2 e + 1, j))` is labelled `some (j, true)` (vertex
-$b_j$); every other vertex is labelled `none`. -/
+-- The vertices of a ladder. For `o = ((r, s), e)` with $e \in \{0, 1\}$: when cell
+-- $(r, s)$ holds a literal, vertex `(r, s, inr (2 e, j))` is labelled `some (j, false)` (vertex
+-- $a_j$ of the ladder) and vertex `(r, s, inr (2 e + 1, j))` is labelled `some (j, true)` (vertex
+-- $b_j$); every other vertex is labelled `none`.
 def gridLv (φ : CNF) {m V k : ℕ} (o : (Fin (m + 1) × Fin (V + 1)) × Fin 2) (x : Vtx m V k) :
     Option (ℕ × Bool) :=
   if x.1 = o.1.1 ∧ x.2.1 = o.1.2 ∧ (cellSlot φ o.1.1 o.1.2).isSome then
@@ -44,13 +46,13 @@ def gridLv (φ : CNF) {m V k : ℕ} (o : (Fin (m + 1) × Fin (V + 1)) × Fin 2) 
       else if (ℓ : ℕ) = 2 * o.2 + 1 then some (j, true) else none
   else none
 
-/-- The source of the ladder `o = ((r, s), e)`: fixed vertex $4$ of cell $(r, s)$ (gadget vertex
-$1$) for $e = 0$, and fixed vertex $5$ (gadget vertex $2$) for $e = 1$. -/
+-- The source of the ladder `o = ((r, s), e)`: fixed vertex $4$ of cell $(r, s)$ (gadget vertex
+-- $1$) for $e = 0$, and fixed vertex $5$ (gadget vertex $2$) for $e = 1$.
 def gridLp {m V k : ℕ} (o : (Fin (m + 1) × Fin (V + 1)) × Fin 2) : Vtx m V k :=
   (o.1.1, o.1.2, .inl (if o.2 = 0 then 4 else 5))
 
-/-- The target of the ladder `o = ((r, s), e)`: fixed vertex $6$ of cell $(r, s)$ (gadget vertex
-$3$) for $e = 0$, and fixed vertex $4$ (gadget vertex $1$) for $e = 1$. -/
+-- The target of the ladder `o = ((r, s), e)`: fixed vertex $6$ of cell $(r, s)$ (gadget vertex
+-- $3$) for $e = 0$, and fixed vertex $4$ (gadget vertex $1$) for $e = 1$.
 def gridLq {m V k : ℕ} (o : (Fin (m + 1) × Fin (V + 1)) × Fin 2) : Vtx m V k :=
   (o.1.1, o.1.2, .inl (if o.2 = 0 then 6 else 4))
 

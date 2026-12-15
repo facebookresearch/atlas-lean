@@ -24,19 +24,19 @@ descriptors are at most `D` this is `pairStage f` of that list (`parseItems_item
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Grid
 
-/-- **Value of a unary block:** the number of leading ones. -/
+-- **Value of a unary block:** the number of leading ones.
 def uval : List Bool → ℕ
   | true :: l => uval l + 1
   | _ => 0
 
-/-- **Rest after a unary block:** the list after the leading ones and the zero that ends them. -/
+-- **Rest after a unary block:** the list after the leading ones and the zero that ends them.
 def urest : List Bool → List Bool
   | true :: l => urest l
   | false :: l => l
   | [] => []
 
-/-- **The consumed prefix of a unary block.** The leading ones of a list of booleans followed by
-the zero that ends them, or all of the list if it contains no zero. -/
+-- **The consumed prefix of a unary block.** The leading ones of a list of booleans followed by the
+-- zero that ends them, or all of the list if it contains no zero.
 def upre : List Bool → List Bool
   | true :: l => true :: upre l
   | false :: _ => [false]
@@ -69,9 +69,9 @@ theorem uval_add_length_urest (l : List Bool) : uval l + (urest l).length ≤ l.
     cases b <;> simp [uval, urest]
     omega
 
-/-- **Reading items with fuel.** With fuel $0$ or on the empty list, no items. Otherwise the item
-of the first four unary blocks of the list (the first value clamped at $D$), followed by the
-items read from the rest of the list with one less fuel. -/
+-- **Reading items with fuel.** With fuel $0$ or on the empty list, no items. Otherwise the item of
+-- the first four unary blocks of the list (the first value clamped at $D$), followed by the items
+-- read from the rest of the list with one less fuel.
 def parseAux (D : ℕ) : ℕ → List Bool → List (ℕ × ℕ × ℕ × ℕ)
   | 0, _ => []
   | _ + 1, [] => []
@@ -81,11 +81,10 @@ def parseAux (D : ℕ) : ℕ → List Bool → List (ℕ × ℕ × ℕ × ℕ)
     let l₃ := urest l₂
     (min (uval l) D, uval l₁, uval l₂, uval l₃) :: parseAux D n (urest l₃)
 
-/-- **Reading a bit list as items** of four unary blocks, the first clamped at `D`. -/
+-- **Reading a bit list as items** of four unary blocks, the first clamped at `D`.
 def parseItems (D : ℕ) (l : List Bool) : List (ℕ × ℕ × ℕ × ℕ) := parseAux D l.length l
 
-/-- **The rest after one item.** The list left after removing four unary blocks from the
-front. -/
+-- **The rest after one item.** The list left after removing four unary blocks from the front.
 def irest (l : List Bool) : List Bool := urest (urest (urest (urest l)))
 
 theorem length_irest_lt {l : List Bool} (h : l ≠ []) : (irest l).length < l.length :=

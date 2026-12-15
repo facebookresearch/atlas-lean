@@ -30,8 +30,9 @@ open Equiv Finset Matrix
 
 variable {R : Type*} [CommRing R]
 
-/-- **Kind of a slot of the clause gadget:** `empty` (no literal), `used` (a literal whose
-external edge is used) or `unused` (a literal whose external edge is unused). -/
+/-- **Kind of a slot of the clause gadget.** A slot is empty (it holds no literal), used (it holds
+a literal whose external edge is used) or unused (it holds a literal whose external edge is
+unused). -/
 inductive SlotKind
   | empty
   | used
@@ -41,19 +42,20 @@ instance : DecidableEq SlotKind := fun a b => by
   cases a <;> cases b <;>
     first | exact isTrue rfl | exact isFalse (fun h => SlotKind.noConfusion h)
 
-/-- **Entry of the clause gadget.** For a length $n$, slot kinds $K : \mathbb{N} \to$ `SlotKind`,
-a flag $o$ (open) and vertices $i, j \in \mathbb{N}$: if $i + 1 \le n$ and
-$K(i + 1) = \mathrm{used}$, the entry is $[j = i + 1]$; otherwise it is
-$[j = i + 1 \wedge K(i + 1) = \mathrm{empty}] + [j \le i \wedge (j = 0 \vee
-K(j) \ne \mathrm{empty}) \wedge (j \ne 0 \vee i \ne n \vee o)]$. Here $[P]$ is $1$ if $P$ holds
-and $0$ otherwise. -/
+-- Entry (i, j) of the clause gadget of length n, slot kinds `kind` and open flag `op`; see
+-- `chainMat`.
 def chainEntry (n : ℕ) (kind : ℕ → SlotKind) (op : Bool) (i j : ℕ) : R :=
   if i + 1 ≤ n ∧ kind (i + 1) = .used then (if j = i + 1 then 1 else 0)
   else (if j = i + 1 ∧ kind (i + 1) = .empty then 1 else 0) +
     (if j ≤ i ∧ (j = 0 ∨ kind j ≠ .empty) ∧ (j ≠ 0 ∨ i ≠ n ∨ op = true) then 1 else 0)
 
-/-- **The clause gadget** of length $n$, slot kinds `kind` and flag `op`: the square matrix
-indexed by `Fin (n + 1)` whose entry $(i, j)$ is `chainEntry n kind op i j`. -/
+/-- **The clause gadget.** For a length $n$, slot kinds $K(1), K(2), \dots$ (each empty, used or
+unused) and a flag $o$ (open or closed), the clause gadget is the square matrix indexed by
+$\{0, \dots, n\}$ whose entry $(i, j)$ is $[j = i + 1]$ if $i + 1 \le n$ and
+$K(i + 1)$ is used, and otherwise
+$[j = i + 1 \wedge K(i + 1) \text{ is empty}] + [j \le i \wedge (j = 0 \vee K(j) \text{ is not
+empty}) \wedge (j \ne 0 \vee i \ne n \vee o \text{ is open})]$. Here $[P]$ is $1$ if $P$ holds
+and $0$ otherwise. -/
 def chainMat (n : ℕ) (kind : ℕ → SlotKind) (op : Bool) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of fun i j => chainEntry n kind op i.val j.val
 
@@ -94,9 +96,9 @@ theorem pm_chainMat_succ (n : ℕ) (kind : ℕ → SlotKind) (op : Bool) :
     split_ifs <;> simp_all
     omega
 
-/-- **The clause gadget.** For every length $n$, slot kinds `kind` and flag `op`, the permanent of
-`chainMat n kind op` is $1$ if `op` is true or some slot $s$ with $1 \le s \le n$ has kind
-`unused`, and $0$ otherwise. -/
+/-- **The permanent of the clause gadget.** For every length $n$, slot kinds $K$ and flag $o$, the
+permanent of the clause gadget of length $n$ with slot kinds $K$ and flag $o$ is $1$ if $o$ is
+open or some slot $s$ with $1 \le s \le n$ is unused, and $0$ otherwise. -/
 theorem pm_chainMat (n : ℕ) (kind : ℕ → SlotKind) (op : Bool) :
     pm (chainMat n kind op : Matrix _ _ R) =
       if op = true ∨ ∃ s : ℕ, s ≤ n ∧ 0 < s ∧ kind s = SlotKind.unused then 1 else 0 := by

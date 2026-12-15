@@ -31,10 +31,10 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Membersh
 theorem absA_of_nil (st : St) (h : st.c = []) : absA st = st := by
   simp [absA, h]
 
-/-- **Loop A counts down.** From a verifier state with canonical counter of value $v$, after
-$k \le v$ units of loop A the counter is canonical of value $v - k$, the bits
-"$t + 1 = v$" for $t < k$ (in order) have been appended to `Y` and $k$ bits `false` to `X`, and the
-other components are unchanged. -/
+-- Loop A counts down. From a verifier state with canonical counter of value $v$, after $k \le
+-- v$ units of loop A the counter is canonical of value $v - k$, the bits "$t + 1 = v$" for $t < k$
+-- (in order) have been appended to `Y` and $k$ bits `false` to `X`, and the other components are
+-- unchanged.
 theorem absA_run (st : St) (hc : Canon st.c) (k : ℕ) (hk : k ≤ val st.c) :
     ∃ c', Canon c' ∧ val c' = val st.c - k ∧
       absA^[k] st = ⟨c', st.E, st.M,
@@ -90,19 +90,19 @@ theorem absB_iterate_fix (st : St) (h : st.E = []) (k : ℕ) : absB^[k] st = st 
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', ih, absB_of_nil st h]
 
-/-- **Flags after a run of entries.** Starting from flags $(\mathit{ok}, \mathit{seen})$, apply
-`flagsB m ((m && !e) || (m && x)) c` for successive entry bits $e$, certificate bits $m$,
-used-column bits $x$ and marker bits $c$, as long as all four lists are nonempty. -/
+-- Flags after a run of entries. Starting from flags $(\mathit{ok}, \mathit{seen})$, apply
+-- `flagsB m ((m && !e) || (m && x)) c` for successive entry bits $e$, certificate bits $m$,
+-- used-column bits $x$ and marker bits $c$, as long as all four lists are nonempty.
 def runF : Bool → Bool → List Bool → List Bool → List Bool → List Bool → Bool × Bool
   | ok, seen, e :: es, m :: ms, x :: xs, c :: cs =>
     runF (flagsB m ((m && !e) || (m && x)) c ok seen).1
       (flagsB m ((m && !e) || (m && x)) c ok seen).2 es ms xs cs
   | ok, seen, _, _, _, _ => (ok, seen)
 
-/-- **A run of entries.** For lists `es`, `ms`, `xs`, `cs` of the same length $j$, loop B run $j$
-times on a state whose `E`, `M`, `Y`, `X` start with `es`, `ms`, `cs`, `xs` removes them from the
-fronts, appends `cs` to `Y` and `zipWith (· || ·) xs ms` to `X`, keeps the counter, and sets the
-flags to `runF ok seen es ms xs cs`. -/
+-- A run of entries. For lists `es`, `ms`, `xs`, `cs` of the same length $j$, loop B run $j$
+-- times on a state whose `E`, `M`, `Y`, `X` start with `es`, `ms`, `cs`, `xs` removes them from the
+-- fronts, appends `cs` to `Y` and `zipWith (· || ·) xs ms` to `X`, keeps the counter, and sets the
+-- flags to `runF ok seen es ms xs cs`.
 theorem absB_run (c E M T X : List Bool) (ok seen : Bool) (es ms xs cs : List Bool)
     (h1 : ms.length = es.length) (h2 : xs.length = es.length) (h3 : cs.length = es.length) :
     absB^[es.length] ⟨c, es ++ E, ms ++ M, cs ++ T, xs ++ X, ok, seen⟩ =
@@ -126,8 +126,8 @@ theorem absB_run (c E M T X : List Bool) (ok seen : Bool) (es ms xs cs : List Bo
       rw [hs, ih _ _ _ _ _ _ _ h1 h2 h3]
       simp [runF]
 
-/-- **One-hot row.** The bit string of length $L$ whose $k$-th bit is true exactly when $k = j$;
-all bits are `false` when $j \ge L$. -/
+-- One-hot row. The bit string of length $L$ whose $k$-th bit is true exactly when $k = j$; all
+-- bits are `false` when $j \ge L$.
 def onehot : ℕ → ℕ → List Bool
   | 0, _ => []
   | L + 1, 0 => true :: List.replicate L false
@@ -145,9 +145,9 @@ theorem onehot_getElem? (L j k : ℕ) :
   | succ L ih =>
     cases j <;> cases k <;> simp [onehot, ih, List.getElem?_replicate]
 
-/-- **A good row.** A certificate row `mr` is good for a matrix row `er` and a used-column vector
-`xr` when `mr` is the one-hot row of length $L$ at some $j < L$ with `er` true and `xr` false at
-position $j$. -/
+-- A good row. A certificate row `mr` is good for a matrix row `er` and a used-column vector
+-- `xr` when `mr` is the one-hot row of length $L$ at some $j < L$ with `er` true and `xr` false at
+-- position $j$.
 def RowP (L : ℕ) (er mr xr : List Bool) : Prop :=
   ∃ j < L, mr = onehot L j ∧ er[j]? = some true ∧ xr[j]? = some false
 
@@ -179,9 +179,9 @@ theorem RowP_cons (L : ℕ) (e m x : Bool) (er mr xr : List Bool) (h2 : mr.lengt
       rw [eq_replicate_false.mp hmr, h2]
       rfl
 
-/-- For rows of length $L + 1$ and the marker `false`$^L$ `true`, the run of entries resets the
-row flag; it keeps `ok` exactly when `ok` was true and either the row flag was set and the
-certificate row has no `true`, or it was not set and the row is good. -/
+-- For rows of length $L + 1$ and the marker `false`$^L$ `true`, the run of entries resets the row
+-- flag; it keeps `ok` exactly when `ok` was true and either the row flag was set and the
+-- certificate row has no `true`, or it was not set and the row is good.
 theorem runF_row (L : ℕ) (er mr xr : List Bool) (h1 : er.length = L + 1)
     (h2 : mr.length = L + 1) (h3 : xr.length = L + 1) (ok seen : Bool) :
     (runF ok seen er mr xr (List.replicate L false ++ [true])).2 = false ∧
@@ -202,14 +202,14 @@ theorem runF_row (L : ℕ) (er mr xr : List Bool) (h1 : er.length = L + 1)
       rw [(ih er mr xr h1 h2 h3 _ _).2, RowP_cons _ _ _ _ _ _ _ h2]
       cases seen <;> cases m <;> cases e <;> cases x <;> cases ok <;> simp [flagsB]
 
-/-- **Row marker.** The bit string of $L$ bits `false` followed by one bit `true`. -/
+-- Row marker. The bit string of $L$ bits `false` followed by one bit `true`.
 abbrev zrow (L : ℕ) : List Bool := List.replicate L false ++ [true]
 
-/-- **One row of loop B.** Let `er`, `mr`, `xr` be bit strings of length $L + 1$. Loop B run
-$L + 1$ times on a state with `er` and `mr` at the fronts of `E` and `M`, marker `zrow L`,
-used-column vector `xr` and flag `seen` false removes `er` and `mr`, keeps the counter, the marker
-and `seen` false, replaces the used-column vector by `zipWith (· || ·) xr mr`, and makes `ok` true
-exactly when `ok` was true and `mr` is a good row for `er` and `xr` (`RowP`). -/
+-- One row of loop B. Let `er`, `mr`, `xr` be bit strings of length $L + 1$. Loop B run $L + 1$
+-- times on a state with `er` and `mr` at the fronts of `E` and `M`, marker `zrow L`, used-column
+-- vector `xr` and flag `seen` false removes `er` and `mr`, keeps the counter, the marker and `seen`
+-- false, replaces the used-column vector by `zipWith (· || ·) xr mr`, and makes `ok` true exactly
+-- when `ok` was true and `mr` is a good row for `er` and `xr` (`RowP`).
 theorem absB_row (L : ℕ) (c E M : List Bool) (ok : Bool) (er mr xr : List Bool)
     (h1 : er.length = L + 1) (h2 : mr.length = L + 1) (h3 : xr.length = L + 1) :
     ∃ ok', absB^[L + 1] ⟨c, er ++ E, mr ++ M, zrow L, xr, ok, false⟩ =
@@ -223,21 +223,21 @@ theorem absB_row (L : ℕ) (c E M : List Bool) (ok : Bool) (er mr xr : List Bool
   refine ⟨_, h, ?_⟩
   simpa using hok
 
-/-- **Used column.** Column $k$ is used by the first $R$ rows of width $n$ of a certificate $M$
-when $M$ has a `true` at position $i n + k$ for some $i < R$. -/
+-- Used column. Column $k$ is used by the first $R$ rows of width $n$ of a certificate $M$ when
+-- $M$ has a `true` at position $i n + k$ for some $i < R$.
 def ColUsed (n R : ℕ) (M : List Bool) (k : ℕ) : Prop := ∃ i < R, M[i * n + k]? = some true
 
-/-- **Good rows.** The first $R$ rows of width $n$ of a certificate $M$ are good for entry bits $E$
-and a used-column vector $X$ when there are pairwise distinct columns $c_0, \dots, c_{R-1}$, each
-less than $n$, with $X$ false at each $c_i$ and $E$ true at position $i n + c_i$, such that the
-first $R n$ bits of $M$ are the one-hot rows of width $n$ at $c_0, \dots, c_{R-1}$. -/
+-- Good rows. The first $R$ rows of width $n$ of a certificate $M$ are good for entry bits $E$
+-- and a used-column vector $X$ when there are pairwise distinct columns $c_0, \dots, c_{R-1}$, each
+-- less than $n$, with $X$ false at each $c_i$ and $E$ true at position $i n + c_i$, such that the
+-- first $R n$ bits of $M$ are the one-hot rows of width $n$ at $c_0, \dots, c_{R-1}$.
 def RowsP (n R : ℕ) (E M X : List Bool) : Prop :=
   ∃ cols : List ℕ, cols.length = R ∧ M.take (R * n) = (cols.map (onehot n)).flatten ∧
     (∀ i (h : i < cols.length), cols[i] < n ∧ E[i * n + cols[i]]? = some true) ∧ cols.Nodup ∧
     ∀ j ∈ cols, X[j]? = some false
 
-/-- In the concatenation of the one-hot rows of width $n$ at a list of columns, column $k < n$ has
-a `true` in some row exactly when $k$ is in the list. -/
+-- In the concatenation of the one-hot rows of width $n$ at a list of columns, column $k < n$ has a
+-- `true` in some row exactly when $k$ is in the list.
 theorem colUsed_flatten (n : ℕ) (cols : List ℕ) (k : ℕ) (hk : k < n) :
     (∃ i < cols.length, ((cols.map (onehot n)).flatten)[i * n + k]? = some true) ↔ k ∈ cols := by
   induction cols with
@@ -269,16 +269,15 @@ theorem colUsed_flatten (n : ℕ) (cols : List ℕ) (k : ℕ) (hk : k < n) :
         have : (i + 1) * n + k - n = i * n + k := by rw [Nat.succ_mul]; omega
         rw [this, h]
 
-/-- The one-hot rows of width $n$ at a list of columns have total length the list's length times
-$n$. -/
+-- The one-hot rows of width $n$ at a list of columns have total length the list's length times $n$.
 theorem length_flatten_onehot (n : ℕ) (cols : List ℕ) :
     ((cols.map (onehot n)).flatten).length = cols.length * n := by
   induction cols with
   | nil => simp
   | cons c cols ih => simp [ih, Nat.succ_mul]; ring
 
-/-- If the first $R n$ bits of a certificate are the one-hot rows of width $n$ at $R$ columns,
-then column $k < n$ is used by the first $R$ rows exactly when it is one of those columns. -/
+-- If the first $R n$ bits of a certificate are the one-hot rows of width $n$ at $R$ columns, then
+-- column $k < n$ is used by the first $R$ rows exactly when it is one of those columns.
 theorem colUsed_of_take {n R : ℕ} {M : List Bool} {cols : List ℕ}
     (hM : M.take (R * n) = (cols.map (onehot n)).flatten) (hc : cols.length = R) {k : ℕ}
     (hk : k < n) : ColUsed n R M k ↔ k ∈ cols := by
@@ -289,11 +288,11 @@ theorem colUsed_of_take {n R : ℕ} {M : List Bool} {cols : List ℕ}
 instance (n R : ℕ) (M : List Bool) (k : ℕ) : Decidable (ColUsed n R M k) := by
   unfold ColUsed; infer_instance
 
-/-- Let $E$, $M$, $X$, $X_1$ be bit strings with $(R + 1) n \le |E| \le |M|$ and $|X| = n$, and
-for every $k < n$ let bit $k$ of $X_1$ be bit $k$ of $X$ or "column $k$ is used by the first $R$
-rows of $M$". Then the first $R + 1$ rows of width $n$ of $M$ are good for $E$ and $X$ exactly
-when the first $R$ rows are, and row $R$ of $M$ (bits $R n$ to $R n + n - 1$) is a good row for
-row $R$ of $E$ and $X_1$. -/
+-- Let $E$, $M$, $X$, $X_1$ be bit strings with $(R + 1) n \le |E| \le |M|$ and $|X| = n$, and for
+-- every $k < n$ let bit $k$ of $X_1$ be bit $k$ of $X$ or "column $k$ is used by the first $R$ rows
+-- of $M$". Then the first $R + 1$ rows of width $n$ of $M$ are good for $E$ and $X$ exactly when
+-- the first $R$ rows are, and row $R$ of $M$ (bits $R n$ to $R n + n - 1$) is a good row for row
+-- $R$ of $E$ and $X_1$.
 theorem rowsP_succ (n R : ℕ) (E M X X1 : List Bool) (hE : (R + 1) * n ≤ E.length)
     (hM : E.length ≤ M.length) (hX : X.length = n)
     (hc1 : ∀ k < n, X1[k]? = some (X[k]?.getD false || decide (ColUsed n R M k))) :
@@ -354,13 +353,13 @@ theorem rowsP_succ (n R : ℕ) (E M X X1 : List Bool) (hE : (R + 1) * n ≤ E.le
         simpa using hX.1
 
 
-/-- **Rows of loop B.** If `E` has at least $R (L + 1)$ bits and `M` at least as many as `E`,
-then loop B run $R (L + 1)$ times from counter `c`, entry bits `E`, certificate `M`, marker
-`zrow L`, used-column vector $X$ of length $L + 1$ and flags `ok`, false drops the first
-$R (L + 1)$ bits of `E` and `M`, keeps the counter, the marker and the row flag false, gives a
-used-column vector of length $L + 1$ whose bit $k$ is true exactly when bit $k$ of $X$ is true or
-column $k$ is used by the first $R$ rows of `M`, and makes `ok` true exactly when `ok` was true
-and the first $R$ rows of `M` are good for `E` and $X$ (`RowsP`). -/
+-- Rows of loop B. If `E` has at least $R (L + 1)$ bits and `M` at least as many as `E`, then
+-- loop B run $R (L + 1)$ times from counter `c`, entry bits `E`, certificate `M`, marker `zrow L`,
+-- used-column vector $X$ of length $L + 1$ and flags `ok`, false drops the first $R (L + 1)$ bits
+-- of `E` and `M`, keeps the counter, the marker and the row flag false, gives a used-column vector
+-- of length $L + 1$ whose bit $k$ is true exactly when bit $k$ of $X$ is true or column $k$ is used
+-- by the first $R$ rows of `M`, and makes `ok` true exactly when `ok` was true and the first $R$
+-- rows of `M` are good for `E` and $X$ (`RowsP`).
 theorem absB_rows (L : ℕ) (c : List Bool) (R : ℕ) : ∀ (E M X : List Bool) (ok : Bool),
     R * (L + 1) ≤ E.length → E.length ≤ M.length → X.length = L + 1 →
     ∃ X' ok', absB^[R * (L + 1)] ⟨c, E, M, zrow L, X, ok, false⟩ =
@@ -415,26 +414,26 @@ theorem absB_rows (L : ℕ) (c : List Bool) (R : ℕ) : ∀ (E M X : List Bool) 
       cases M[R * n + k] <;> simp
     · rw [hok2, hok1, rowsP_succ n R E M X X1 hE hM hX hc1, and_assoc]
 
-/-- One entry of loop B keeps a false `ok` false. -/
+-- One entry of loop B keeps a false `ok` false.
 theorem absB_ok_false (st : St) (h : st.ok = false) : (absB st).ok = false := by
   unfold absB
   split
   · exact h
   · simp [flagsB, h]
 
-/-- Loop B keeps a false `ok` false. -/
+-- Loop B keeps a false `ok` false.
 theorem absB_iterate_ok_false (st : St) (h : st.ok = false) (k : ℕ) :
     (absB^[k] st).ok = false := by
   induction k with
   | zero => exact h
   | succ k ih => rw [Function.iterate_succ_apply']; exact absB_ok_false _ ih
 
-/-- **Acceptance after loop B.** For entry bits $E$ and a certificate $w$ with $|E| \le |w|$, and
-$N \ge |E|$, loop B run $N$ times from the state with empty counter, entry bits $E$, certificate
-$w$, marker `zrow L`, used-column vector of $L + 1$ bits `false`, `ok` true and `seen` false
-reaches an accepted state exactly when there is $R$ with $|E| = R (L + 1)$, the first $R$ rows of
-width $L + 1$ of $w$ good for $E$ and the all-`false` vector, no `true` in $w$ after its first
-$R (L + 1)$ bits, and every column $k < L + 1$ used by the first $R$ rows of $w$. -/
+-- Acceptance after loop B. For entry bits $E$ and a certificate $w$ with $|E| \le |w|$, and $N
+-- \ge |E|$, loop B run $N$ times from the state with empty counter, entry bits $E$, certificate
+-- $w$, marker `zrow L`, used-column vector of $L + 1$ bits `false`, `ok` true and `seen` false
+-- reaches an accepted state exactly when there is $R$ with $|E| = R (L + 1)$, the first $R$ rows of
+-- width $L + 1$ of $w$ good for $E$ and the all-`false` vector, no `true` in $w$ after its first $R
+-- (L + 1)$ bits, and every column $k < L + 1$ used by the first $R$ rows of $w$.
 theorem loopB_accept (L : ℕ) (E w : List Bool) (hEw : E.length ≤ w.length) (N : ℕ)
     (hN : E.length ≤ N) :
     accept (absB^[N] ⟨[], E, w, zrow L, List.replicate (L + 1) false, true, false⟩) = true ↔
@@ -501,22 +500,24 @@ theorem loopB_accept (L : ℕ) (E w : List Bool) (hEw : E.length ≤ w.length) (
       rw [Nat.mul_mod_left, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hr] at h1
       omega
 
-/-- **Columns of a permutation.** For a permutation $\sigma$ of $\{0, \dots, n - 1\}$, the list
-$\sigma(0), \dots, \sigma(n - 1)$. -/
+-- Columns of a permutation. For a permutation $\sigma$ of $\{0, \dots, n - 1\}$, the list
+-- $\sigma(0), \dots, \sigma(n - 1)$.
 def colsOf {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := List.ofFn fun i => (σ i).val
 
 /-- **Permutation matrix of a permutation.** For a permutation $\sigma$ of $\{0, \dots, n - 1\}$,
-the concatenation of the one-hot rows of width $n$ at $\sigma(0), \dots, \sigma(n - 1)$: the
-$n \times n$ permutation matrix of $\sigma$ in row-major order. -/
+the concatenation, for $i = 0, \dots, n - 1$ in order, of the bit string of length $n$ that is
+true exactly at position $\sigma(i)$ (positions counted from $0$): the $n \times n$ permutation
+matrix of $\sigma$ in row-major order. -/
 def cert {n : ℕ} (σ : Equiv.Perm (Fin n)) : List Bool := ((colsOf σ).map (onehot n)).flatten
 
 theorem length_cert {n : ℕ} (σ : Equiv.Perm (Fin n)) : (cert σ).length = n * n := by
   rw [cert, length_flatten_onehot]; simp [colsOf]
 
-/-- **Accepted certificates.** For a dimension $n$, entry bits $E$ and a certificate $w$: $E$ has
-$n^2$ bits, and there is a permutation $\sigma$ of $\{0, \dots, n - 1\}$ with $E$ true at position
-$i n + \sigma(i)$ for every $i < n$ such that $w$ is the permutation matrix of $\sigma$ followed by
-bits `false`. -/
+/-- **Accepted certificates.** For a dimension $n$, entry bits $E = E_0 E_1 \dots$ and a
+certificate $w$ (bit strings, positions counted from $0$): $E$ has $n^2$ bits, and there is a
+permutation $\sigma$ of $\{0, \dots, n - 1\}$ with $E_{i n + \sigma(i)}$ true for every $i < n$
+such that $w$ is the row-major permutation matrix of $\sigma$ followed by $|w| - n^2$ bits
+false. -/
 def Target (n : ℕ) (E w : List Bool) : Prop :=
   E.length = n * n ∧ ∃ σ : Equiv.Perm (Fin n),
     (∀ i : Fin n, E[i.val * n + (σ i).val]? = some true) ∧
@@ -540,7 +541,7 @@ theorem certL_inj {n : ℕ} {cols cols' : List ℕ} (hl : cols.length = cols'.le
       rw [onehot_inj (hc c (by simp)) h1,
         ih (by simpa using hl) (fun c hc' => hc c (by simp [hc'])) h2]
 
-/-- Distinct permutations have distinct permutation matrices. -/
+-- Distinct permutations have distinct permutation matrices.
 theorem cert_inj {n : ℕ} : Function.Injective (cert (n := n)) := by
   intro σ τ h
   have := certL_inj (by simp [colsOf]) (fun c hc => by
@@ -551,10 +552,10 @@ theorem cert_inj {n : ℕ} : Function.Injective (cert (n := n)) := by
   have := congrArg (·[i.val]?) this
   simpa [colsOf] using this
 
-/-- If $|E| \le |w|$, then there is $R$ with $|E| = R n$, the first $R$ rows of width $n$ of $w$
-good for $E$ and the all-`false` used-column vector of length $n$, no `true` in $w$ after its first
-$R n$ bits and every column $k < n$ used by the first $R$ rows of $w$, exactly when `Target n E w`
-holds. -/
+-- If $|E| \le |w|$, then there is $R$ with $|E| = R n$, the first $R$ rows of width $n$ of $w$ good
+-- for $E$ and the all-`false` used-column vector of length $n$, no `true` in $w$ after its first $R
+-- n$ bits and every column $k < n$ used by the first $R$ rows of $w$, exactly when `Target n E w`
+-- holds.
 theorem rows_target (n : ℕ) (E w : List Bool) (hEw : E.length ≤ w.length) :
     (∃ R, E.length = R * n ∧ RowsP n R E w (List.replicate n false) ∧
         true ∉ w.drop (R * n) ∧ ∀ k < n, ColUsed n R w k) ↔
@@ -616,8 +617,8 @@ theorem rows_target (n : ℕ) (E w : List Bool) (hEw : E.length ≤ w.length) :
 
 open MetaMathlibExt BitstringEncoding
 
-/-- For dimension $0$, a certificate is accepted exactly when the entry string is empty and the
-certificate has no `true`. -/
+-- For dimension $0$, a certificate is accepted exactly when the entry string is empty and the
+-- certificate has no `true`.
 theorem target_zero (E w : List Bool) : Target 0 E w ↔ E = [] ∧ true ∉ w := by
   constructor
   · rintro ⟨hE, σ, -, hw⟩
@@ -630,8 +631,8 @@ theorem target_zero (E w : List Bool) : Target 0 E w ↔ E = [] ∧ true ∉ w :
       Nat.mul_zero, Nat.sub_zero]
     exact eq_replicate_false.mp hw
 
-/-- For dimension $0$ (empty marker and used-column vector), loop B run $N \ge |E|$ times reaches
-an accepted state exactly when the certificate is accepted for dimension $0$. -/
+-- For dimension $0$ (empty marker and used-column vector), loop B run $N \ge |E|$ times reaches an
+-- accepted state exactly when the certificate is accepted for dimension $0$.
 theorem loopB_accept_zero (E w : List Bool) (N : ℕ) (hN : E.length ≤ N) :
     accept (absB^[N] ⟨[], E, w, [], [], true, false⟩) = true ↔ Target 0 E w := by
   rw [target_zero]
@@ -646,7 +647,7 @@ theorem loopB_accept_zero (E w : List Bool) (N : ℕ) (hN : E.length ≤ N) :
     rw [Function.iterate_succ_apply]
     simp [accept, absB_iterate_ok_false _ h1]
 
-/-- The raw form of a verifier state is at least as long as its entry string. -/
+-- The raw form of a verifier state is at least as long as its entry string.
 theorem length_encode_ge (st : St) : st.E.length ≤ (encode st).length := by
   simp only [encode, encC_cons, encC_nil, length_enc, List.map_append, List.sum_append,
     List.map_cons, List.sum_cons, List.map_map]
@@ -666,7 +667,7 @@ theorem rawB_iterate (st : St) (k : ℕ) : rawB^[k] (encode st) = encode (absB^[
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply, rawB_encode, ih, Function.iterate_succ_apply]
 
-/-- The bits "$t + 1 = L + 1$" for $t < L + 1$ form the row marker `zrow L`. -/
+-- The bits "$t + 1 = L + 1$" for $t < L + 1$ form the row marker `zrow L`.
 theorem range_map_eq_zrow (L : ℕ) :
     (List.range (L + 1)).map (fun t => decide (t + 1 = L + 1)) = zrow L := by
   apply List.ext_getElem (by simp [zrow])
@@ -679,18 +680,18 @@ theorem range_map_eq_zrow (L : ℕ) :
   · rw [List.getElem_append_right (by simp)]
     simp
 
-/-- **The core of the verifier with explicit loop lengths.** The raw initial scan, then $N_A$ raw
-counting steps, then $N_B$ raw entry steps, then the raw final check. -/
+-- The core of the verifier with explicit loop lengths. The raw initial scan, then $N_A$ raw
+-- counting steps, then $N_B$ raw entry steps, then the raw final check.
 def coreN (NA NB : ℕ) (s : List Bool) : List Bool :=
   rawF (rawB^[NB] (rawA^[NA] (raw1 s)))
 
-/-- **The core accepts the padded permutation matrices.** Let `nb` be a bit string, `bs` a list
-of bit strings each `[]` or `[true]`, $w$ a bit string with $|bs| \le |w|$, and $s$ the
-self-delimited form of the matrix input of `nb` and `bs` followed by the self-delimited form of
-$w$. If $N_A$ is at least the length of the raw initial scan of $s$ and $N_B$ at least the length
-of the result of $N_A$ raw counting steps on it, then `coreN` $N_A$ $N_B$ $s$ is
-$[\mathrm{true}]$ exactly when `Target n E w` holds for the binary value $n$ of `nb` and the entry
-bits $E$ of `bs` (`true` for `[true]`, `false` for `[]`). -/
+-- The core accepts the padded permutation matrices. Let `nb` be a bit string, `bs` a list of
+-- bit strings each `[]` or `[true]`, $w$ a bit string with $|bs| \le |w|$, and $s$ the
+-- self-delimited form of the matrix input of `nb` and `bs` followed by the self-delimited form of
+-- $w$. If $N_A$ is at least the length of the raw initial scan of $s$ and $N_B$ at least the length
+-- of the result of $N_A$ raw counting steps on it, then `coreN` $N_A$ $N_B$ $s$ is
+-- $[\mathrm{true}]$ exactly when `Target n E w` holds for the binary value $n$ of `nb` and the
+-- entry bits $E$ of `bs` (`true` for `[true]`, `false` for `[]`).
 theorem coreN_spec (nb : List Bool) (bs : List (List Bool)) (hbs : ∀ b ∈ bs, b = [] ∨ b = [true])
     (w : List Bool) (hw : bs.length ≤ w.length) (NA NB : ℕ)
     (hNA : (raw1 (delimit (delimit nb ++ (bs.map delimit).flatten) ++ delimit w)).length ≤ NA)

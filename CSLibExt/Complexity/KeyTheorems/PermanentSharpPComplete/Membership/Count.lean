@@ -24,10 +24,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PermanentSharpPComplete.Membersh
 
 open MetaMathlibExt BitstringEncoding
 
-/-- **Padded permutation matrix as a function.** For a permutation $\sigma$ of
-$\{0, \dots, n - 1\}$ and a length $L$, the function on $\{0, \dots, L - 1\}$ whose value at $k$
-is the $k$-th bit of the permutation matrix of $\sigma$ followed by $L - n^2$ bits `false`
-(`false` past the end). -/
+-- Padded permutation matrix as a function. For a permutation $\sigma$ of $\{0, \dots, n - 1\}$
+-- and a length $L$, the function on $\{0, \dots, L - 1\}$ whose value at $k$ is the $k$-th bit of
+-- the permutation matrix of $\sigma$ followed by $L - n^2$ bits `false` (`false` past the end).
 def certFun {n : ℕ} (L : ℕ) (σ : Equiv.Perm (Fin n)) : Fin L → Bool :=
   fun k => (cert σ ++ List.replicate (L - n * n) false).getD k false
 
@@ -39,8 +38,9 @@ theorem ofFn_certFun {n : ℕ} (L : ℕ) (hL : n * n ≤ L) (σ : Equiv.Perm (Fi
 
 /-- **Counting accepted certificates.** If $E$ has $n^2$ bits and $n^2 \le L$, the number of
 functions $w : \{0, \dots, L - 1\} \to \{\mathrm{true}, \mathrm{false}\}$ whose bit string
-$w_0 \dots w_{L-1}$ satisfies `Target n E` is the number of permutations $\sigma$ of
-$\{0, \dots, n - 1\}$ with $E$ true at position $i n + \sigma(i)$ for every $i < n$. -/
+$w_0 \dots w_{L-1}$ is an accepted certificate for the dimension $n$ and the entry bits $E$ is
+the number of permutations $\sigma$ of $\{0, \dots, n - 1\}$ with $E_{i n + \sigma(i)}$ true for
+every $i < n$ (positions of $E$ counted from $0$). -/
 theorem ncard_target (n : ℕ) (E : List Bool) (L : ℕ) (hE : E.length = n * n) (hL : n * n ≤ L) :
     Set.ncard {w : Fin L → Bool | Target n E (List.ofFn w)} =
       (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>

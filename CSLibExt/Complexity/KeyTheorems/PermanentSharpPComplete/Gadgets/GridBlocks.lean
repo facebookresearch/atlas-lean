@@ -85,15 +85,15 @@ section Isolated
 
 variable {φ : CNF} {m V k : ℕ}
 
-/-- The offsets that the earlier stages isolate in a literal cell: the fixed vertices
-$3, \dots, 6$ (the exclusive-or gadget) and every ladder offset. -/
+-- The offsets that the earlier stages isolate in a literal cell: the fixed vertices
+-- $3, \dots, 6$ (the exclusive-or gadget) and every ladder offset.
 def isoOff : Off k → Prop
   | .inl i => 3 ≤ (i : ℕ) ∧ (i : ℕ) ≤ 6
   | .inr _ => True
 
-/-- The vertices isolated by the earlier stages: the vertices `xorG o a` of the exclusive-or
-gadgets of the literal cells `o` of `litCells φ V`, and the vertices `x` of the ladders `o` of
-`gridLadders φ m V` (`gridLv φ o x ≠ none`). -/
+-- The vertices isolated by the earlier stages: the vertices `xorG o a` of the exclusive-or
+-- gadgets of the literal cells `o` of `litCells φ V`, and the vertices `x` of the ladders `o` of
+-- `gridLadders φ m V` (`gridLv φ o x ≠ none`).
 def gIso (φ : CNF) {m V k : ℕ} (x : Vtx m V k) : Prop :=
   (∃ o ∈ litCells φ V, ∃ a, xorG o a = x) ∨ ∃ o ∈ gridLadders φ m V, (gridLv φ o x).isSome
 
@@ -268,12 +268,12 @@ section Fibres
 
 variable {φ : CNF} {m V k : ℕ} {T : Finset (ℕ × ℕ)}
 
-/-- **The block of a vertex.** A fixed vertex `x = (r, s, inl i)` goes to the clause row `inl r`
-when $i = 0$ and $r \ne 0$; otherwise to the variable column `inr (inl s)` when $i = 0$ and
-$s \ne 0$, or $i \in \{1, 2\}$, $r \ne 0$ and $s \ne 0$; otherwise to `inr (inr (r, s, inl 7))`
-when $i = 8$ and cell $(r, s)$ holds a literal (the all-ones two-vertex block on the fixed
-vertices $7$ and $8$); and otherwise to `inr (inr x)`. A ladder vertex `x` goes to
-`inr (inr x)`. -/
+-- The block of a vertex. A fixed vertex `x = (r, s, inl i)` goes to the clause row `inl r`
+-- when $i = 0$ and $r \ne 0$; otherwise to the variable column `inr (inl s)` when $i = 0$ and
+-- $s \ne 0$, or $i \in \{1, 2\}$, $r \ne 0$ and $s \ne 0$; otherwise to `inr (inr (r, s, inl 7))`
+-- when $i = 8$ and cell $(r, s)$ holds a literal (the all-ones two-vertex block on the fixed
+-- vertices $7$ and $8$); and otherwise to `inr (inr x)`. A ladder vertex `x` goes to
+-- `inr (inr x)`.
 def fib (φ : CNF) {m V k : ℕ} : Vtx m V k → Fin (m + 1) ⊕ Fin (V + 1) ⊕ Vtx m V k
   | (r, s, .inl i) =>
     if (i : ℕ) = 0 ∧ (r : ℕ) ≠ 0 then .inl r
@@ -374,9 +374,9 @@ section ClauseBlock
 
 variable {φ : CNF} {m V k : ℕ} {T : Finset (ℕ × ℕ)}
 
-/-- The slot kinds of the clause gadget of grid row $r$: slot $t$ is `empty` when cell $(r, t)$
-holds no literal, `used` when it holds one and $(r - 1, t - 1) \in T$, and `unused`
-otherwise. -/
+-- The slot kinds of the clause gadget of grid row $r$: slot $t$ is `empty` when cell $(r, t)$
+-- holds no literal, `used` when it holds one and $(r - 1, t - 1) \in T$, and `unused`
+-- otherwise.
 def ckind (φ : CNF) (T : Finset (ℕ × ℕ)) (r t : ℕ) : SlotKind :=
   match cellSlot φ r t with
   | none => .empty
@@ -513,16 +513,16 @@ section VariableBlock
 
 variable {φ : CNF} {m V k : ℕ} {T : Finset (ℕ × ℕ)}
 
-/-- The vertices of the variable gadget of grid column $s$: `none` is the hub `(0, s, inl 0)`,
-and `some (b, r)` is the vertex of cell $(r + 1, s)$ on the true path (fixed vertex $1$) when $b$
-is true and on the false path (fixed vertex $2$) otherwise. -/
+-- The vertices of the variable gadget of grid column $s$: `none` is the hub `(0, s, inl 0)`,
+-- and `some (b, r)` is the vertex of cell $(r + 1, s)$ on the true path (fixed vertex $1$) when $b$
+-- is true and on the false path (fixed vertex $2$) otherwise.
 def eVar {m V k : ℕ} (s : Fin (V + 1)) : Option (Bool × Fin m) → Vtx m V k
   | none => (0, s, .inl 0)
   | some (b, r) => (r.succ, s, .inl (if b then 1 else 2))
 
-/-- The occurrences of variable $j$ on the paths of its gadget: `occ φ T j r` is `none` when slot
-$j$ of clause $r$ holds no literal, and `some (b, u)` when it holds the literal $x_j = b$, with
-$u$ true exactly when $(r, j) \notin T$. -/
+-- The occurrences of variable $j$ on the paths of its gadget: `occ φ T j r` is `none` when slot
+-- $j$ of clause $r$ holds no literal, and `some (b, u)` when it holds the literal $x_j = b$, with
+-- $u$ true exactly when $(r, j) \notin T$.
 def occ (φ : CNF) (T : Finset (ℕ × ℕ)) (j : ℕ) {m : ℕ} (r : Fin m) : Option (Bool × Bool) :=
   (slotAt φ r j).map fun b => (b, decide (((r : ℕ), j) ∉ T))
 
@@ -880,9 +880,10 @@ end Assembly
 
 
 /-- **The permanent after the exclusive-or stage.** Let $\varphi$ be a nonempty dense CNF formula
-whose clauses all have length $V$, and $T$ a subset of its literal cells `litCells φ V`. Over
-every commutative ring and for every $k$, the permanent of `gridW φ φ.length V k T` is $2^n$
-times `choiceTerm φ V T`, where $n$ is the number of literal cells. -/
+with $m$ clauses, all of length $V$, let $L$ be its set of literal cells, and let $T \subseteq L$.
+Over every commutative ring and for every $k$, the permanent of the grid after the exclusive-or
+stage for $T$ (with parameters $m$, $V$ and $k$) is $2^{|L|}$ times the term of the
+choice $T$. -/
 theorem pm_gridW (φ : CNF) (V k : ℕ) (hV : ∀ c ∈ φ, c.length = V) (hφ : φ ≠ [])
     (T : Finset (ℕ × ℕ)) (hT : T ⊆ litCells φ V) :
     pm (gridW φ φ.length V k T : Matrix _ _ R) =

@@ -42,14 +42,15 @@ theorem emitter_spec (G : GridRule) (itemsMap : List Bool → List Bool)
     parseItems_itemsBits _ _ (G.items_desc_le φ _ _ _), G.pairStage_items,
     frameMap_unary_append, G.frame_pairStage_items]
 
-/-- **`#P`-completeness of the permanent from its ingredients.** Suppose that the permanent
-function is in $\#P$; that for every $g \in \#P$ some polynomial-time map sends every bitstring
-$x$ to the dense encoding of a nonempty CNF formula $\varphi_x$ whose clauses all have one length
-$V$ and with $\mathrm{satCount}\ V\ \varphi_x = g(x)$; that $G$ is a grid rule such that, for
+/-- **$\#P$-completeness of the permanent from its ingredients.** Write $s_V(\varphi)$ for the
+number of assignments of $V$ variables that satisfy a dense CNF formula $\varphi$. Suppose that
+the permanent function is in $\#P$; that for every $g \in \#P$ some polynomial-time map sends
+every bitstring $x$ to the dense encoding of a nonempty CNF formula $\varphi_x$ whose clauses all
+have one length $V$ and with $s_V(\varphi_x) = g(x)$; that $G$ is a grid rule such that, for
 every nonempty dense CNF formula $\varphi$ with all clauses of length $V$ and $k = 2X + V + 1$,
 where $X$ is the number of literal slots of $\varphi$, the permanent of the 0-1 grid matrix of $G$
-for $\varphi$, its number of clauses, $V$ and $k$ is congruent to $4^X \cdot
-\mathrm{satCount}\ V\ \varphi$ modulo $2^k$; and that a polynomial-time map sends the dense
+for $\varphi$, its number of clauses, $V$ and $k$ is congruent to $4^X s_V(\varphi)$ modulo
+$2^k$; and that a polynomial-time map sends the dense
 encoding of every such $\varphi$ to the bits of the items of that grid matrix. Then the permanent
 function is $\#P$-complete. -/
 theorem sharpPComplete_permValue_of (hmem : permValue ∈ SharpP)
