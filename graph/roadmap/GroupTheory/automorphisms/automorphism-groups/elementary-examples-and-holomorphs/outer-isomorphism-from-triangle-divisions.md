@@ -2,7 +2,7 @@
 
 Let $X=\{1,\dots,6\}$ and let $\mathcal C$ be the set of admissible triangle divisions on $X$. Write $S_X$ and $\operatorname{Sym}(\mathcal C)$ for the [symmetric groups](../symmetric-group.md) of $X$ and $\mathcal C$, respectively.
 
-Relabeling the vertices induces an isomorphism
+Relabeling the vertices induces an [isomorphism](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 $$
 \rho:S_X\longrightarrow\operatorname{Sym}(\mathcal C).
@@ -16,6 +16,7 @@ For any bijection $b:\mathcal C\to X$, the automorphism $g\mapsto b\circ\rho(g)\
 - [Symmetric group: the group of permutations of a set](../symmetric-group.md)
 - [Outer automorphism group](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md)
 - [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
 
@@ -28,10 +29,10 @@ For any bijection $b:\mathcal C\to X$, the automorphism $g\mapsto b\circ\rho(g)\
 
 ## Expansion
 
-- Define the six mystic pentagons of Howard–Millson–Snowden–Vakil, §1.1, and their bijection with the admissible triangle divisions.
-- Prove that under this bijection $(12)$ acts on $\mathcal C$ as $(a\,d)(b\,c)(e\,f)$.
-- Prove the actions of $(12)$ and $(123)$ on $\mathcal C$ given in Howard–Millson–Snowden–Vakil, §1.2.
-- Prove that some element of the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ acts nontrivially on $\mathcal C$.
+- Define the six mystic pentagons: the two-colorings of the edges of the complete graph on $\{1,\dots,5\}$, up to exchanging the two colors, in which the edges of each color form a $5$-cycle (Howard–Millson–Snowden–Vakil, §1.1).
+- Define the bijection from the mystic pentagons to the admissible triangle divisions: the triangle $\{6,A,B\}$ gets the color of the edge $AB$, and a triangle $\{C,D,E\}\subseteq\{1,\dots,5\}$ gets the color opposite to that of the complementary edge $AB$, where $\{A,B\}=\{1,\dots,5\}\setminus\{C,D,E\}$ (Howard–Millson–Snowden–Vakil, §1.2).
+- Prove that the transposition $(12)$ acts on $\mathcal C$ as a product of three disjoint transpositions (Howard–Millson–Snowden–Vakil, §1.2).
+- Prove that the $3$-cycle $(123)$ in the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ acts nontrivially on $\mathcal C$ (Howard–Millson–Snowden–Vakil, §1.1).
 
 ## Sources
 

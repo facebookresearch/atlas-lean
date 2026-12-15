@@ -7,7 +7,7 @@ An *admissible triangle division* is an unordered pair $\{C_0,C_1\}$ of disjoint
 - Any two disjoint triangles belong to different $C_i$.
 - For every tetrahedron $Y\subseteq X$, exactly two of its triangles belong to each $C_i$.
 
-The two sets are the two colors; exchanging their names does not change the division. Write $\mathcal C$ for the set of admissible triangle divisions.
+The two sets are the two colors. Write $\mathcal C$ for the set of admissible triangle divisions.
 
 ## Sources
 

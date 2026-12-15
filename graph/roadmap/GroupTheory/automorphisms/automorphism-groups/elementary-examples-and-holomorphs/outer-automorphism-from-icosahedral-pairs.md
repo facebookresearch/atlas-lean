@@ -2,7 +2,7 @@
 
 Let $X=\{1,\dots,6\}$, and let $\mathcal P$ be the set of opposite pairs of antipodally labeled icosahedra with labels $X$. Write $S_X$ and $\operatorname{Sym}(\mathcal P)$ for the [symmetric groups](../symmetric-group.md) of $X$ and $\mathcal P$, respectively.
 
-Relabeling the vertices induces an isomorphism
+Relabeling the vertices induces an [isomorphism](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 $$
 \rho_{\mathcal P}:S_X\longrightarrow\operatorname{Sym}(\mathcal P).
@@ -17,6 +17,8 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 - [Symmetric group: the group of permutations of a set](../symmetric-group.md)
 - [Outer automorphism group](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md)
 - [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Admissible triangle divisions](admissible-triangle-divisions.md)
 
 ## Proof depends on
 
@@ -25,7 +27,7 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 
 ## Expansion
 
-Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the admissible triangle divisions of [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md).
+Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the set of [admissible triangle divisions](admissible-triangle-divisions.md) (Howard–Millson–Snowden–Vakil, §1.3).
 
 ## Sources
 
