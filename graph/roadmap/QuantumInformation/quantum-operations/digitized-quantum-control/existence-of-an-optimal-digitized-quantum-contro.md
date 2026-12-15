@@ -8,6 +8,7 @@ No algorithm decides, for a digitized quantum control problem with finitely many
 
 **Theorem (Bondar and Pechen).** The Diophantine equation $D(x_1, \dots, x_n) = 0$ has a solution in nonnegative integers if and only if the bosonic control problem above has a policy with $J_{\hat O}(\mathbf{p}) = 0$, and, for any fixed $0 < \varepsilon < 1$, if and only if it has a policy with $J_{\hat O}(\mathbf{p}) \ge -\varepsilon$. (The source states Theorem 1 with "if"; the converse follows from the discussion of the source after it: the displacement $\hat D_l$ shifts the $l$-th amplitude of a coherent state by $1$, and the maximum $0$ is reached only at coherent states $|x_1, \dots, x_n\rangle$ with $D(x_1, \dots, x_n) = 0$.) Consequently no algorithm decides, given $n$ and the coefficients of $D$, whether the bosonic control problem has an optimal control policy, or an $\varepsilon$-optimal one for small enough $\varepsilon$.
 
+
 ## Depends on
 
 - [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
@@ -30,7 +31,7 @@ The source further asserts that preparing a target state is uncomputable as well
 
 ## Expansion
 
-- Prove that along every policy of the bosonic control problem, $J_{\hat O}$ is a nonpositive integer (paragraph on $\varepsilon$-accuracy before Theorem 1).
+- Prove that for every policy $\mathbf{p}$ of the bosonic control problem, $J_{\hat O}(\mathbf{p})$ is a nonpositive integer (stated without proof in Bondar and Pechen, paragraph on $\varepsilon$-accuracy after Theorem 1).
 
 ## Sources
 
