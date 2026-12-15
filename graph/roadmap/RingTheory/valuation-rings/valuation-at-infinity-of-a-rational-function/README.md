@@ -12,7 +12,6 @@ At infinity the degree difference of the numerator and denominator determines th
 ## Local ring and completion
 
 - [The valuation ring at infinity in the reciprocal variable](ring-at-infinity.md)
-- [Completion of the rational function field at infinity](completion-at-infinity.md)
 
 ## Related results
 
