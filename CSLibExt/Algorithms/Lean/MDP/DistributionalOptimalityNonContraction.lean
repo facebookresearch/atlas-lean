@@ -83,7 +83,8 @@ Source: introduced here, for the undiscounted example of
 (§3.4, Proposition 1 and Figure 2, p. 5)][bellemare2017distributional], whose actions at $x_2$ are
 terminal. -/
 structure TerminalMDP (S A : Type*) [MeasurableSpace S] where
-  /-- The law `q(· | x, a)` of the reward and the outcome, for each state–action pair. -/
+  /-- The law $\mathsf{q}(\cdot \mid x, a)$ of the reward and the outcome, for each state–action
+  pair $(x, a)$. -/
   law : S → A → ProbabilityMeasure (ℝ × (S ⊕ Unit))
 
 namespace TerminalMDP
@@ -236,9 +237,10 @@ MDP with terminal actions on finite sets of states, whose singletons are measura
 actions, and let $\eta \mapsto \pi_\eta$ assign a stochastic policy to each return-distribution
 function. Its operator is $\mathcal{T}\eta = \mathcal{T}^{\pi_\eta}_1 \eta$. When the rule is
 greedy, that is, $\pi_\eta$ is a greedy policy for $\eta$ (its average of the means of $\eta$ is
-their maximum at every state) for every $\eta$ in $\mathscr{P}_1(\mathbb{R})^{\mathcal{X} \times
-\mathcal{A}}$, the return-distribution functions whose components have finite first absolute
-moments, $\mathcal{T}$ is a distributional Bellman optimality operator.
+their maximum at every state) for every $\eta$ in
+$\mathscr{P}_1(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, the return-distribution functions
+whose components have finite first absolute moments, $\mathcal{T}$ is a distributional Bellman
+optimality operator.
 
 Source: [M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning* (§3.4, p. 4)][bellemare2017distributional], which defines a distributional Bellman
@@ -331,11 +333,11 @@ Learning* (Figure 2, p. 5)][bellemare2017distributional], its row $Z^*$. -/
 noncomputable def optimalReturns (ε : ℝ) : ReturnDistribution (Fin 2) (Fin 2) :=
   fun x a => if x = 1 ∧ a = 0 then diracProba 0 else twoPointLaw ε
 
-/-- **The perturbed return-distribution function of the example.** For $\varepsilon \in
-\mathbb{R}$, the return-distribution function $Z$ on the states and actions of the two-state
-example that agrees with $Z^*$ except $Z(x_2, a_2) = \nu_{-\varepsilon}$: $Z(x_2, a_1) =
-\delta_0$, $Z(x_2, a_2) = \nu_{-\varepsilon}$ and $Z(x_1, a) = \nu_\varepsilon$ for both
-actions $a$.
+/-- **The perturbed return-distribution function of the example.** For
+$\varepsilon \in \mathbb{R}$, the return-distribution function $Z$ on the states and actions of
+the two-state example that agrees with $Z^*$ except $Z(x_2, a_2) = \nu_{-\varepsilon}$:
+$Z(x_2, a_1) = \delta_0$, $Z(x_2, a_2) = \nu_{-\varepsilon}$ and $Z(x_1, a) = \nu_\varepsilon$
+for both actions $a$.
 
 In Lean $x_1, x_2$ and $a_1, a_2$ are `0, 1 : Fin 2`.
 
@@ -544,23 +546,26 @@ $c \in \mathbb{R}$. In Bellemare, Dabney and Munos's example, an MDP with termin
 states $x_1, x_2$ and actions $a_1, a_2$, from $x_1$ both actions give reward $0$ and lead to
 $x_2$, and at $x_2$ action $a_1$ gives reward $0$, action $a_2$ gives reward $1 + \varepsilon$ or
 $-1 + \varepsilon$ with probability $\frac12$ each, and both actions are terminal. Let $Z^*$ be
-the return-distribution function with $Z^*(x_2, a_1) = \delta_0$, $Z^*(x_2, a_2) =
-\nu_\varepsilon$ and $Z^*(x_1, \cdot) = \nu_\varepsilon$, and let $Z$ agree with $Z^*$ except
-$Z(x_2, a_2) = \nu_{-\varepsilon}$. Let $\eta \mapsto \pi_\eta$ be a greedy selection rule: it
-assigns to each return-distribution function $\eta$ a stochastic policy $\pi_\eta$, which is a
-greedy policy for $\eta$ whenever every component of $\eta$ has a finite first absolute moment;
+the return-distribution function with $Z^*(x_2, a_1) = \delta_0$,
+$Z^*(x_2, a_2) = \nu_\varepsilon$ and $Z^*(x_1, \cdot) = \nu_\varepsilon$, and let $Z$ agree
+with $Z^*$ except $Z(x_2, a_2) = \nu_{-\varepsilon}$. Let $\eta \mapsto \pi_\eta$ be a greedy
+selection rule: it assigns to each return-distribution function $\eta$ a stochastic policy
+$\pi_\eta$, which is a greedy policy for $\eta$ whenever every component of $\eta$ has a finite
+first absolute moment;
 and let $\mathcal{T}\eta = \mathcal{T}^{\pi_\eta}_1 \eta$ be its distributional Bellman
 optimality operator, with $\mathcal{T}^\pi_1$ the undiscounted distributional Bellman operator.
 Then $\mathcal{T} Z^* = Z^*$, $(\mathcal{T}Z)(x_1, a) = \delta_0$ for both actions $a$, and, with
 $\bar d_1$ the maximal Wasserstein metric of order $1$,
 $$\bar d_1(Z, Z^*) = 2\varepsilon, \qquad \bar d_1(\mathcal{T}Z, \mathcal{T}Z^*) =
 \tfrac12 |1 - \varepsilon| + \tfrac12 |1 + \varepsilon| = 1.$$
-If moreover $\varepsilon < \frac12$, then $\bar d_1(\mathcal{T}Z, \mathcal{T}Z^*) >
-\bar d_1(Z, Z^*)$. So $\mathcal{T}$ is not a non-expansion in $\bar d_1$: it is not true that
+If moreover $\varepsilon < \frac12$, then
+$\bar d_1(\mathcal{T}Z, \mathcal{T}Z^*) > \bar d_1(Z, Z^*)$. So $\mathcal{T}$ is not a
+non-expansion in $\bar d_1$: it is not true that
 $\bar d_1(\mathcal{T}\eta, \mathcal{T}\mu) \le \bar d_1(\eta, \mu)$ for all return-distribution
 functions $\eta, \mu$ whose components have finite first absolute moments; and so it is not a
-contraction: no $\gamma \in [0, 1)$ gives $\bar d_1(\mathcal{T}\eta, \mathcal{T}\mu) \le
-\gamma \, \bar d_1(\eta, \mu)$ for all such $\eta, \mu$.
+contraction: no $\gamma \in [0, 1)$ gives
+$\bar d_1(\mathcal{T}\eta, \mathcal{T}\mu) \le \gamma \, \bar d_1(\eta, \mu)$ for all such
+$\eta, \mu$.
 
 In Lean $x_1, x_2$ and $a_1, a_2$ are `0, 1 : Fin 2`, the distances lie in $[0, \infty]$, and
 $\gamma$ ranges over $[0, \infty]$.
