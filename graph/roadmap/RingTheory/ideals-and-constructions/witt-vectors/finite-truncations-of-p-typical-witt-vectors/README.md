@@ -1,26 +1,27 @@
 # Finite truncations of p-typical Witt vectors
 
-The length-$n$ truncation of a $p$-typical Witt vector records its first $n$ Witt coordinates, starting with index zero. These finite rings fit together by forgetting the last coordinates. The infinite Witt ring can be recovered from the compatible data at all lengths; the last article states this as a universal property of homomorphisms.
+Let $p$ and $n$ be nonnegative integers and let $R$ be a set. The underlying set of length-$n$ Witt vectors with parameter $p$ is the set of functions
 
-## Finite rings and their projections
+$$\{0,\ldots,n-1\}\longrightarrow R.$$
+
+Thus its elements are tuples of $n$ Witt coordinates. For $n=0$ there is a single empty tuple. Neither a ring structure on $R$ nor primality of $p$ is needed to define this set; $p$ is a parameter for the arithmetic, not an additional coordinate.
+
+## Idea
+
+Truncation retains an initial segment of the Witt coordinates, not their ghost components. Transition maps forget further coordinates, compatibly with projecting from the full Witt ring.
+
+Related reading: [Ghost components determine Witt vector coefficients](../coeff-eq-coeff-of-forall-ghost-component.md).
+
+## Statements
 
 - [The coordinates of a finite Witt vector](coordinates-at-finite-length.md)
 - [The ring structure on a finite Witt vector](finite-witt-ring.md)
 - [Every finite Witt vector lifts to an infinite Witt vector](projection-onto-finite-length.md)
 - [The kernel of truncation is detected by the first Witt coordinates](kernel-at-finite-length.md)
-
-## The inverse system
-
 - [Shortening a finite Witt vector is surjective](shortening-a-truncation.md)
 - [Composing two Witt truncations gives the direct truncation](composition-of-transition-maps.md)
 - [The truncation kernels have zero intersection](intersection-of-truncation-kernels.md)
 - [Compatible maps into the finite Witt rings determine a unique map](compatible-maps-into-the-tower.md)
-
-## Related results
-
-- [Restriction of big Witt vectors to fewer indices](https://github.com/facebookresearch/atlas-lean/blob/d4440e4a2e09701cea536557fc8198bc4063c02d/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/big-witt-vectors/restriction.md) treats restriction for general divisor-closed sets instead of lengths in a fixed prime-typical tower.
-- [The precision of a Teichmüller partial sum](https://github.com/facebookresearch/atlas-lean/blob/2ac6d077dba360e3d7e01e78fd91c359cd15ecb6/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/precision-of-a-partial-sum.md) concerns approximation by representatives over a perfect characteristic-$p$ ring; the truncation tower here requires neither assumption.
-- [Ghost components determine Witt vector coefficients](../coeff-eq-coeff-of-forall-ghost-component.md) concerns ghost components rather than coordinate truncation.
 
 ## Sources
 

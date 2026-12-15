@@ -4,7 +4,7 @@ Let $p$ be prime and $R$ a commutative ring with identity. For lengths $a\leq b\
 
 $$\rho_{a,b}\circ\rho_{b,c}=\rho_{a,c}.$$
 
-In particular the omitted coordinates are determined by the final length, not by the intermediate length.
+Changing $b$ while holding $a$ and $c$ fixed gives the same truncation map.
 
 ## Related results
 
