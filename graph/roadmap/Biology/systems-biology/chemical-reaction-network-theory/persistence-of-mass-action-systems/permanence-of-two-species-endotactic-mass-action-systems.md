@@ -11,12 +11,9 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 - [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
 - [Permanence on a forward invariant set](permanence-on-a-forward-invariant-set.md)
 - [Permanent $\kappa$-variable mass-action system](permanent-kappa-variable-mass-action-system.md)
-- [Is endotactic](strongly-endotactic-permanence/is-endotactic.md)
 
 ## Proof depends on
 
-- [Is essential](strongly-endotactic-permanence/is-essential.md)
-- [In support](strongly-endotactic-permanence/in-support.md)
 - [Dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md)
 
 ## Expansion
