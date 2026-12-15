@@ -14,6 +14,7 @@ For another white source the infinite-volume entry uses the displacement from th
 ## Depends on
 
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
+- [Fourier formula for the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-function.md)
 
 ## Proof depends on
 
