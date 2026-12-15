@@ -8,6 +8,7 @@ In the convention $a+bz+\int((\lambda-z)^{-1}-\lambda/(1+\lambda^2))\,d\mu(\lamb
 
 ## Depends on
 
+- [Principal logarithm](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md): the branch restricted to the slit plane.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the measure is ordinary length on the negative half-axis; whether zero is included does not change it.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): integrate the complex-valued difference as one function.
 
@@ -21,4 +22,4 @@ In the convention $a+bz+\int((\lambda-z)^{-1}-\lambda/(1+\lambda^2))\,d\mu(\lamb
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=134), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4, standard branch in the opening example on p. 120; representation convention in Theorem 3.20, (3.94)–(3.95), p. 121; logarithm identity in the example immediately following its proof on p. 122. Teschl states the example; the finite-cutoff calculation verifies it.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=134), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4, standard branch in the opening example on p. 120; representation convention in Theorem 3.20, (3.94)–(3.95), p. 121; logarithm identity in the example immediately following its proof on p. 122.
