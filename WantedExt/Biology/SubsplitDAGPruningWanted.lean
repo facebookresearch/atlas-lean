@@ -48,23 +48,23 @@ open Cslib.Bioinformatics.Phylogenetics.SubsplitDAGPruning.Topology
 
 universe u v w z
 
-/-- A subsplit, using the ordered pair of its left and right clades. -/
+-- A subsplit, using the ordered pair of its left and right clades.
 abbrev Subsplit (X : Type u) := Finset X × Finset X
 
-/-- A subsplit is either a leaf subsplit or an ordinary subsplit with two nonempty disjoint
-clades in canonical order. The universal-ancestor pair is not an ordinary subsplit. -/
+-- A subsplit is either a leaf subsplit or an ordinary subsplit with two nonempty disjoint
+-- clades in canonical order. The universal-ancestor pair is not an ordinary subsplit.
 def IsValidSubsplit {X : Type u} [LinearOrder X] (q : Subsplit X) : Prop :=
   (q.2 = ∅ ∧ q.1.card = 1) ∨
     (Disjoint q.1 q.2 ∧ q.2.Nonempty ∧ q.1.min < q.2.min)
 
-/-- A rooted topology with one subtree removed: `root` is the bare hole; `left c r` puts the
-context `c` on the left of a node with right subtree `r`; `right l c` is its mirror image. -/
+-- A rooted topology with one subtree removed: `root` is the bare hole; `left c r` puts the
+-- context `c` on the left of a node with right subtree `r`; `right l c` is its mirror image.
 inductive TopologyContext (X : Type u) where
-  /-- The context consisting only of its hole. -/
+  -- The context consisting only of its hole.
   | root
-  /-- Extend a context through the left child of a node. -/
+  -- Extend a context through the left child of a node.
   | left : TopologyContext X → Topology X → TopologyContext X
-  /-- Extend a context through the right child of a node. -/
+  -- Extend a context through the right child of a node.
   | right : Topology X → TopologyContext X → TopologyContext X
   deriving DecidableEq
 
@@ -72,13 +72,13 @@ namespace TopologyContext
 
 variable {X : Type u} [LinearOrder X]
 
-/-- Fill the hole of a topology context. -/
+-- Fill the hole of a topology context.
 def plug : TopologyContext X → Topology X → Topology X
   | .root, τ => τ
   | .left c r, τ => .node (plug c τ) r
   | .right l c, τ => .node l (plug c τ)
 
-/-- The root subsplit after filling a context whose hole has root subsplit `q`. -/
+-- The root subsplit after filling a context whose hole has root subsplit `q`.
 def rootSplitFrom (q : Subsplit X) : TopologyContext X → Subsplit X
   | .root => q
   | .left c r =>
@@ -88,17 +88,17 @@ def rootSplitFrom (q : Subsplit X) : TopologyContext X → Subsplit X
       let u := rootSplitFrom q c
       (l.taxa, u.1 ∪ u.2)
 
-/-- One layer on the path from the hole to the root. -/
+-- One layer on the path from the hole to the root.
 structure Layer (X : Type u) where
-  /-- The parent subsplit at this layer. -/
+  -- The parent subsplit at this layer.
   parent : Subsplit X
-  /-- The subsplit on the path toward the hole. -/
+  -- The subsplit on the path toward the hole.
   child : Subsplit X
-  /-- The sibling topology off that path. -/
+  -- The sibling topology off that path.
   sibling : Topology X
   deriving DecidableEq
 
-/-- The layers from the hole outward to the root. -/
+-- The layers from the hole outward to the root.
 def layers (q : Subsplit X) : (c : TopologyContext X) → List (Layer X)
   | .root => []
   | .left c r =>
@@ -108,17 +108,17 @@ def layers (q : Subsplit X) : (c : TopologyContext X) → List (Layer X)
       let child := rootSplitFrom q c
       layers q c ++ [⟨(l.taxa, child.1 ∪ child.2), child, l⟩]
 
-/-- Propagate the likelihood of everything rootward of a layer from its parent state to the state
-at the child on the path to the hole, including the sibling subtree. -/
+-- Propagate the likelihood of everything rootward of a layer from its parent state to the state
+-- at the child on the path to the hole, including the sibling subtree.
 noncomputable def propagateOutside {S : Type v} [Fintype S]
     (M : Subsplit X → Subsplit X → S → S → ℝ) (obs : X → S → ℝ)
     (outside : S → ℝ) (layer : Layer X) : S → ℝ := fun b =>
   ∑ a, outside a * M layer.parent layer.child a b *
     ∑ d, M layer.parent layer.sibling.rootSplit a d * prune obs (toTree M layer.sibling) d
 
-/-- The rootward partial likelihood vector at the parent of the hole edge. The first layer supplies
-the sibling of the target edge; the remaining layers carry the likelihood from the root to that
-parent. A bare context has no edge and gives zero. -/
+-- The rootward partial likelihood vector at the parent of the hole edge. The first layer supplies
+-- the sibling of the target edge; the remaining layers carry the likelihood from the root to that
+-- parent. A bare context has no edge and gives zero.
 noncomputable def rootwardPartialLikelihood {S : Type v} [Fintype S]
     (π : S → ℝ) (M : Subsplit X → Subsplit X → S → S → ℝ) (obs : X → S → ℝ)
     (q : Subsplit X) (c : TopologyContext X) : S → ℝ :=
@@ -130,9 +130,9 @@ noncomputable def rootwardPartialLikelihood {S : Type v} [Fintype S]
         ∑ b, M direct.parent direct.sibling.rootSplit a b *
           prune obs (toTree M direct.sibling) b
 
-/-- The prior probability of a rootward topology context, excluding the conditional probability of
-the target edge and the prior of the topology below its child. A bare context has no edge and gives
-zero. -/
+-- The prior probability of a rootward topology context, excluding the conditional probability of
+-- the target edge and the prior of the topology below its child. A bare context has no edge and
+-- gives zero.
 noncomputable def rootwardProbability
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
     (q : Subsplit X) (c : TopologyContext X) : ℝ :=
@@ -147,23 +147,23 @@ noncomputable def rootwardProbability
 
 end TopologyContext
 
-/-- The topology uses only subsplits from `D`. -/
+-- The topology uses only subsplits from `D`.
 def usesOnly {X : Type u} [LinearOrder X] (D : Finset (Subsplit X)) : Topology X → Bool
   | .leaf x => decide (({x}, ∅) ∈ D)
   | .node l r =>
       decide (((l.taxa, r.taxa) : Subsplit X) ∈ D) && usesOnly D l && usesOnly D r
 
-/-- The full rooted topologies on `L` encoded by the subsplit nodes `D`. -/
+-- The full rooted topologies on `L` encoded by the subsplit nodes `D`.
 def dagTopologies {X : Type u} [LinearOrder X] (L : Finset X) (D : Finset (Subsplit X)) :
     Finset (Topology X) :=
   (topologies L).filter fun τ => usesOnly D τ = true
 
-/-- The topologies leafward of a subsplit `s`. -/
+-- The topologies leafward of a subsplit `s`.
 def leafwardTopologies {X : Type u} [LinearOrder X] (s : Subsplit X) : Finset (Topology X) :=
   (topologies (s.1 ∪ s.2)).filter fun τ => τ.rootSplit = s
 
-/-- Root-subsplits and child subsplits carry probability distributions supported on the DAG.
-For an ordinary parent, there is one normalized child distribution for each of its two clades. -/
+-- Root-subsplits and child subsplits carry probability distributions supported on the DAG.
+-- For an ordinary parent, there is one normalized child distribution for each of its two clades.
 def IsSubsplitDAGPrior {X : Type u} [LinearOrder X]
     (L : Finset X) (D : Finset (Subsplit X))
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ) : Prop :=
@@ -175,7 +175,7 @@ def IsSubsplitDAGPrior {X : Type u} [LinearOrder X]
     (∀ child, child ∉ D ∨ child.1 ∪ child.2 ≠ C → P child parent = 0) ∧
     (∑ child ∈ D with child.1 ∪ child.2 = C, P child parent) = 1
 
-/-- The contexts of occurrences of the edge `t → s` in a topology. -/
+-- The contexts of occurrences of the edge `t → s` in a topology.
 def edgeContexts {X : Type u} [LinearOrder X] (t s : Subsplit X) :
     Topology X → Finset (TopologyContext X)
   | .leaf _ => ∅
@@ -189,29 +189,29 @@ def edgeContexts {X : Type u} [LinearOrder X] (t s : Subsplit X) :
         (edgeContexts t s l).image (fun c => .left c r) ∪
         (edgeContexts t s r).image (fun c => .right l c)
 
-/-- The distinct rootward topology contexts of `t → s` in the topologies encoded by `D`. -/
+-- The distinct rootward topology contexts of `t → s` in the topologies encoded by `D`.
 def rootwardContexts {X : Type u} [LinearOrder X] (L : Finset X) (D : Finset (Subsplit X))
     (t s : Subsplit X) : Finset (TopologyContext X) :=
   (dagTopologies L D).biUnion (edgeContexts t s)
 
-/-- The full-topology prior: the probability of its root subsplit times the conditional edge
-probabilities below it. -/
+-- The full-topology prior: the probability of its root subsplit times the conditional edge
+-- probabilities below it.
 noncomputable def fullTopologyProbability {X : Type u} [LinearOrder X]
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
     (τ : Topology X) : ℝ :=
   rootProbability τ.rootSplit * topologyProb P τ
 
-/-- The likelihood of one site's observations on a full topology, with root distribution `π`. -/
+-- The likelihood of one site's observations on a full topology, with root distribution `π`.
 noncomputable def siteLikelihood {X : Type u} {S : Type v} [LinearOrder X] [Fintype S]
     (π : S → ℝ) (M : Subsplit X → Subsplit X → S → S → ℝ) (obs : X → S → ℝ)
     (τ : Topology X) : ℝ :=
   ∑ a, π a * prune obs (toTree M τ) a
 
-/-- A full rooted topology contains the edge `t → s` when `edgeContexts t s` is nonempty. -/
+-- A full rooted topology contains the edge `t → s` when `edgeContexts t s` is nonempty.
 def containsEdge {X : Type u} [LinearOrder X] (t s : Subsplit X) (τ : Topology X) : Bool :=
   decide ((edgeContexts t s τ).card ≠ 0)
 
-/-- The prior probability of the edge `t → s`. -/
+-- The prior probability of the edge `t → s`.
 noncomputable def edgeProbability {X : Type u} [LinearOrder X]
     (L : Finset X) (D : Finset (Subsplit X))
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
@@ -219,8 +219,8 @@ noncomputable def edgeProbability {X : Type u} [LinearOrder X]
   ∑ τ ∈ dagTopologies L D, if containsEdge t s τ then fullTopologyProbability rootProbability P τ
     else 0
 
-/-- The per-edge marginal likelihood of one site: the full-topology likelihood averaged under the
-prior conditioned on the event that the topology contains `t → s`. A quotient by zero is `0`. -/
+-- The per-edge marginal likelihood of one site: the full-topology likelihood averaged under the
+-- prior conditioned on the event that the topology contains `t → s`. A quotient by zero is `0`.
 noncomputable def perEdgeMarginalLikelihood {X : Type u} {S : Type v}
     [LinearOrder X] [Fintype S] (L : Finset X) (D : Finset (Subsplit X))
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
@@ -230,7 +230,7 @@ noncomputable def perEdgeMarginalLikelihood {X : Type u} {S : Type v}
     siteLikelihood π M obs τ * fullTopologyProbability rootProbability P τ /
       edgeProbability L D rootProbability P t s else 0
 
-/-- The rootward-topology-marginalized partial likelihood vector `r(t)` for the edge `t → s`. -/
+-- The rootward-topology-marginalized partial likelihood vector `r(t)` for the edge `t → s`.
 noncomputable def rootwardMarginalPartialLikelihood
     {X : Type u} {S : Type v} [LinearOrder X] [Fintype S]
     (L : Finset X) (D : Finset (Subsplit X))
@@ -240,15 +240,15 @@ noncomputable def rootwardMarginalPartialLikelihood
   ∑ c ∈ rootwardContexts L D t s,
     c.rootwardPartialLikelihood π M obs s a * c.rootwardProbability rootProbability P s
 
-/-- The unconditional probability `P(t)` of the parent clade of the edge `t → s`, as the sum of
-its rootward topology probabilities. -/
+-- The unconditional probability `P(t)` of the parent clade of the edge `t → s`, as the sum of
+-- its rootward topology probabilities.
 noncomputable def parentCladeProbability {X : Type u} [LinearOrder X]
     (L : Finset X) (D : Finset (Subsplit X))
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
     (t s : Subsplit X) : ℝ :=
   ∑ c ∈ rootwardContexts L D t s, c.rootwardProbability rootProbability P s
 
-/-- The factorized value from Lemma 3, `r(t)ᵀ M(t → s) p(s) / P(t)`. -/
+-- The factorized value from Lemma 3, `r(t)ᵀ M(t → s) p(s) / P(t)`.
 noncomputable def factorizedEdgeLikelihood
     {X : Type u} {S : Type v} [LinearOrder X] [Fintype S]
     (L : Finset X) (D : Finset (Subsplit X))
@@ -259,8 +259,8 @@ noncomputable def factorizedEdgeLikelihood
       ∑ b, M t s a b * marginalPartialLik P M obs s b) /
     parentCladeProbability L D rootProbability P t s
 
-/-- The product, across independent sites, of the per-edge marginal likelihoods at branch length
-`θ`. -/
+-- The product, across independent sites, of the per-edge marginal likelihoods at branch length
+-- `θ`.
 noncomputable def perEdgeCompositeLikelihood
     {X : Type u} {S : Type v} {Site : Type z} [LinearOrder X] [Fintype S] [Fintype Site]
     (L : Finset X) (D : Finset (Subsplit X))
@@ -309,18 +309,18 @@ public theorem_wanted perEdgeMarginalLikelihood_and_composite
       ∀ θ, (∏ i, factorizedEdgeLikelihood L D rootProbability P (M θ) (obs i) (π i) t s) ≤
         ∏ i, factorizedEdgeLikelihood L D rootProbability P (M θstar) (obs i) (π i) t s
 
-/-- A child subsplit resolves one of the two clades of its parent. -/
+-- A child subsplit resolves one of the two clades of its parent.
 def IsChild {X : Type u} [LinearOrder X] (t s : Subsplit X) : Prop :=
   s.1 ∪ s.2 = t.1 ∨ s.1 ∪ s.2 = t.2
 
-/-- A list contains each node of `D` once and puts every child subsplit before its parent. -/
+-- A list contains each node of `D` once and puts every child subsplit before its parent.
 def IsPostorder {X : Type u} [LinearOrder X] (D : Finset (Subsplit X))
     (order : List (Subsplit X)) : Prop :=
   order.Nodup ∧ order.toFinset = D ∧
     ∀ t ∈ D, ∀ s ∈ D, IsChild t s → order.idxOf s < order.idxOf t
 
-/-- One dynamic-programming update of a subsplit's marginal partial likelihood vector, using the
-values already stored for its child subsplits. A leaf subsplit uses its observed tip vector. -/
+-- One dynamic-programming update of a subsplit's marginal partial likelihood vector, using the
+-- values already stored for its child subsplits. A leaf subsplit uses its observed tip vector.
 noncomputable def postorderValue
     {X : Type u} {S : Type v} {R : Type w} [LinearOrder X] [Fintype S] [CommSemiring R]
     (D : Finset (Subsplit X)) (P : Subsplit X → Subsplit X → R)
@@ -333,7 +333,7 @@ noncomputable def postorderValue
     ∑ s ∈ D with s.1 ∪ s.2 = t.2,
       (∑ b, M t s a b * table s b) * P s t
 
-/-- Fold the generalized-pruning update once over a proposed postorder. -/
+-- Fold the generalized-pruning update once over a proposed postorder.
 noncomputable def postorderPass
     {X : Type u} {S : Type v} {R : Type w} [LinearOrder X] [Fintype S] [CommSemiring R]
     (D : Finset (Subsplit X)) (P : Subsplit X → Subsplit X → R)
