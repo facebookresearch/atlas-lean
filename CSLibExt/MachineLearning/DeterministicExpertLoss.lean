@@ -11,129 +11,13 @@ module
 public import CSLibExt.MachineLearning.OnlineExperts
 import Mathlib.Tactic
 
-/-!
-# Binary losses forcing an exact comparator loss against a deterministic expert policy
-
-An extra binary loss is assigned to a fixed expert only when its remaining opportunities would
-otherwise be too few. A policy always sees the actual previous loss vectors, including these extra
-losses. Thus the final comparator attains the requested floor, even for policies that never select
-some of the experts.
--/
+/-! # Regret bound for the cyclic expert policy -/
 
 @[expose] public section
 
 namespace Cslib.MachineLearning.OnlineExperts
 
 open Finset MathlibExt.GameTheory.Regret
-
-variable {X : Type*} [Fintype X] [DecidableEq X]
-
-private abbrev Rule (X : Type*) := (t : ℕ) → (Fin t → X → Set.Icc (0 : ℝ) 1) → X
-private def unitBit (b : Bool) : Set.Icc (0 : ℝ) 1 := if b then 1 else 0
-private def val (b : Bool) : ℕ := if b then 1 else 0
-
-private def bits (D : Rule X) (T : ℕ) (t : ℕ) : X → Bool :=
-  let hist := fun (s : Fin t) x => bits D T s.val x
-  let chosen := D t (fun s x => unitBit (hist s x))
-  fun x => decide (x = chosen ∨ (∑ s : Fin t, val (hist s x)) + (T - t) ≤ T / Fintype.card X)
-termination_by t
-decreasing_by exact s.isLt
-
-private def count (D : Rule X) (T t : ℕ) (x : X) : ℕ := ∑ s ∈ range t, val (bits D T s x)
-private def decisionAt (D : Rule X) (T t : ℕ) := D t (fun s x => unitBit (bits D T s.val x))
-
-private theorem tick (D : Rule X) (T t : ℕ) (x : X) :
-    bits D T t x = decide
-      (x = decisionAt D T t ∨ count D T t x + (T - t) ≤ T / Fintype.card X) := by
-  rw [bits, count, ← Fin.sum_univ_eq_sum_range (fun u => val (bits D T u x)) t]; rfl
-
-private theorem count_succ (D : Rule X) (T t : ℕ) (x : X) :
-    count D T (t + 1) x = count D T t x + val (bits D T t x) := sum_range_succ ..
-
-private theorem reachable (D : Rule X) (T t : ℕ) (ht : t ≤ T) (x : X) :
-    T / Fintype.card X ≤ count D T t x + (T - t) := by
-  induction t with
-  | zero => simpa [count] using Nat.div_le_self T (Fintype.card X)
-  | succ t ih =>
-    specialize ih (by omega)
-    rw [count_succ]
-    by_cases tight : count D T t x + (T - t) ≤ T / Fintype.card X
-    · rw [tick]; simp only [tight, or_true, decide_true, val, ↓reduceIte]; omega
-    · omega
-
-private theorem remains_tight (D : Rule X) (T t : ℕ) (ht : t ≤ T) (x : X)
-    (hit : count D T t x + (T - t) = T / Fintype.card X) : count D T T x = T / Fintype.card X := by
-  have stay (u : ℕ) (hu : t ≤ u) (bound : u ≤ T) :
-      count D T u x + (T - u) = T / Fintype.card X := by
-    induction u, hu using Nat.le_induction with
-    | base => exact hit
-    | succ u hu ih =>
-      have prev := ih (by omega)
-      rw [count_succ, tick]
-      simp only [prev, le_refl, or_true, decide_true, val, ↓reduceIte]; omega
-  simpa using stay T ht le_rfl
-
-variable [Nonempty X]
-
-private theorem some_exact (D : Rule X) (T : ℕ) : ∃ x, count D T T x = T / Fintype.card X := by
-  classical
-  by_contra! miss
-  have never (t) (ht : t < T) (x : X) : ¬count D T t x + (T - t) ≤ T / Fintype.card X := by
-    intro h; exact miss x (remains_tight D T t ht.le x (h.antisymm (reachable D T t ht.le x)))
-  have one (t) (ht : t ∈ range T) : ∑ x, val (bits D T t x) = 1 := by
-    have each (x : X) : val (bits D T t x) = (if x = decisionAt D T t then 1 else 0) := by
-      rw [tick]; simp [val, never t (mem_range.mp ht) x]
-    simp_rw [each]; simp
-  have tot : ∑ x, count D T T x = T := by
-    unfold count; rw [sum_comm]; calc _ = ∑ _t ∈ range T, 1 := sum_congr rfl one
-                                      _ = T := by simp
-  have each (x : X) : T / Fintype.card X + 1 ≤ count D T T x := by
-    have low := reachable D T T le_rfl x; simp only [Nat.sub_self, add_zero] at low
-    exact Nat.succ_le_of_lt (lt_of_le_of_ne low (Ne.symm (miss x)))
-  have sum := sum_le_sum (s := univ) fun x _ => each x
-  rw [tot, sum_const, card_univ, nsmul_eq_mul] at sum
-  exact (Nat.lt_mul_div_succ T Fintype.card_pos).not_ge sum
-
-omit [DecidableEq X] in
-/-- **Every deterministic expert policy can lose every round at a prescribed best-expert cost.**
-Choose a finite, nonempty set of $N$ actions and a horizon $T\ge0$. A deterministic player
-chooses the next action as a function only of the previous full loss vectors. There is a
-sequence of binary loss vectors such that the chosen action has loss one in every one of the
-first $T$ rounds; the least cumulative loss of any fixed action is exactly $\lfloor T/N\rfloor$.
-Thus the player's regret against the best fixed action is exactly $T-\lfloor T/N\rfloor$ on
-this sequence. The construction also includes $N=1$ and $T=0$.
-
-Source: A. Blum and Y. Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
-*Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.3, p. 10 of the author-hosted chapter.
-The statement gives player loss $T$ and best fixed-action loss $\lfloor T/N\rfloor$. The
-causal construction attaining equality, including ties and zero horizon, is proved here. -/
-theorem exists_binary_loss_exact_floor (D : (t : ℕ) → (Fin t → X → Set.Icc (0 : ℝ) 1) → X)
-    (T : ℕ) : ∃ l : ℕ → X → Set.Icc (0 : ℝ) 1,
-      (∀ t x, l t x = 0 ∨ l t x = 1) ∧
-      (∀ t < T, l t (D t fun s x => l s.val x) = 1) ∧ bestLoss l T = (T / Fintype.card X : ℕ) ∧
-      externalRegret (fun (t : Fin T) x => (decision (ofDeterministic D) l t.val).weights x)
-        (fun t x => (l t.val x : ℝ)) = (T : ℝ) - ((T / Fintype.card X : ℕ) : ℝ) := by
-  classical
-  let l := fun t x => unitBit (bits D T t x)
-  have all (t : ℕ) : l t (D t fun s x => l s.val x) = 1 := by
-    change unitBit (bits D T t (decisionAt D T t)) = 1; rw [tick]; simp [unitBit]
-  have cum (x : X) : cumulativeLoss (fun (s : Fin T) i => (l s.val i : ℝ)) x = count D T T x := by
-    rw [cumulativeLoss, Fin.sum_univ_eq_sum_range (fun t => (l t x : ℝ)) T, count, Nat.cast_sum]
-    apply sum_congr rfl; intro t _; dsimp [l]; cases bits D T t x <;> norm_num [unitBit,val]
-  have best : bestLoss l T = (T / Fintype.card X : ℕ) := by
-    apply le_antisymm
-    · obtain ⟨x,hx⟩ := some_exact D T
-      apply (inf'_le (cumulativeLoss (fun (s : Fin T) i => (l s.val i : ℝ))) (mem_univ x)).trans
-      rw [cum, hx]
-    · apply le_inf'; intro x _; rw [cum]; exact_mod_cast (by simpa using reachable D T T le_rfl x)
-  refine ⟨l, fun t x => ?_, fun t _ => all t, best, ?_⟩
-  · dsimp [l]; cases bits D T t x <;> simp [unitBit]
-  · rw [externalRegret_decisions, best]
-    have picked (t : Fin T) : (∑ x, (decision (ofDeterministic D) l t.val).weights x *
-        (l t.val x : ℝ)) = 1 := by
-      simp [decision, ofDeterministic, Convexity.StdSimplex.single,
-        Finsupp.single_apply, ite_mul, all]
-    rw [sum_congr rfl (fun t _ => picked t)]; simp
 
 private theorem cyclic_upper {n : ℕ} [NeZero n] (l : ℕ → Fin n → Set.Icc (0 : ℝ) 1) (T : ℕ)
     (i : Fin n) : (∑ t : Fin T, (l t ⟨t.val % n, Nat.mod_lt _ (NeZero.pos n)⟩ : ℝ)) ≤
@@ -169,12 +53,11 @@ private theorem cyclic_upper {n : ℕ} [NeZero n] (l : ℕ → Fin n → Set.Icc
     simp
   simpa only [indicator] using sum
 
-/-- **Cycling through the actions attains the deterministic worst-case regret bound.**
+/-- **Regret bound for the cyclic expert policy.**
 For $n>0$ labelled actions, at zero-based time $t$ choose action $t\bmod n$, regardless of
 previous observations. For any horizon $T$ and any full loss vectors with entries in $[0,1]$,
 the total loss of this policy minus the least total loss of one fixed action is at most
-$T-\lfloor T/n\rfloor$. The binary adversary bound attains this value, so the bound cannot
-be improved for all deterministic policies and sequences.
+$T-\lfloor T/n\rfloor$.
 
 Source: Blum and Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
 *Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.3, p. 10 of the author-hosted chapter,
