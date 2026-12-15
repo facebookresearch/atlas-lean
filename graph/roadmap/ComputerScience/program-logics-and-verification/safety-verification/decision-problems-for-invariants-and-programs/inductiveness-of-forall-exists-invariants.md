@@ -24,10 +24,13 @@ For universal invariants the check reduces to unsatisfiability of an EPR sentenc
 ## Proof depends on
 
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting tilings reduce to non-inductiveness of a universal-existential invariant over finite structures](halting-tilings-reduce-to-non-inductiveness-over-finite-structures.md)
+- [Infinite lower-triangular tilings reduce to non-inductiveness of a universal-existential invariant over general structures](lower-triangular-tilings-reduce-to-non-inductiveness-over-general-structures.md)
 
 ## Expansion
 
-Both proofs reduce from the halting problem through tiling problems, with the transition relation placing one tile per step on a board whose two dimensions are total orders axiomatized in EPR. Over finite structures the tiles encode the run of a Turing machine on a finite rectangle that must contain a halting tile at the end of a row, and the invariant is inductive exactly when no such halting tiling exists, that is, when the machine does not halt. Over general structures the reduction uses tilings of an infinite lower-triangular region, and the invariant is inductive exactly when no such infinite tiling exists, that is, when the machine halts. The two directions mirror Trakhtenbrot's theorem. A good expansion links pages for the undecidability of the halting-tiling problem on finite rectangles and of the lower-triangular infinite tiling problem.
+- Prove that it is undecidable whether a halting-tiling problem has a solution (used without proof in Feldman, Padon, Immerman, Sagiv and Shoham, Appendix A.1, citing Immerman, Rabinovich, Reps, Sagiv and Yorsh).
+- Prove that it is undecidable whether a lower-triangular infinite-tiling problem has a solution (stated without proof in Feldman, Padon, Immerman, Sagiv and Shoham, Appendix A.2).
 
 ## Sources
 
