@@ -26,6 +26,8 @@ import Mathlib.Tactic.NormNum
 * The marker model `g = Q δ + X β + Z γ + ε`, with independent `β ∼ N(0, I σ_u² / m)`,
   `γ ∼ N(0, I σ_w² / m)` and `ε ∼ N(0, I σ_ε²)`, gives `g` the law
   `N(Q δ, G σ_u² + D σ_w² + I σ_ε²)`; so does the model with one bin of each kind.
+* `map_eq_map_markerModel` applies to any model with one bin of each kind and any marker model
+  with the same variance components.
 -/
 
 namespace DomainsTest.Biology.StatisticalGenetics.DominanceGBLUPModel
@@ -255,6 +257,24 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure
   rw [hfun, h, phenCov, blockRow_mul_mul_transpose]
   simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁,
     toBlocks_fromBlocks₂₂, Matrix.mul_zero, Matrix.zero_mul, add_zero, hK]
+
+-- The production statement: with one bin of each kind, the marker model with the same variance
+-- components gives the genotype means the law of the model.
+example {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω}
+    [IsProbabilityMeasure P] {P' : Measure Ω'} [IsProbabilityMeasure P'] {n m c : ℕ}
+    {Q : Matrix (Fin n) (Fin c) ℝ} {X : Matrix (Fin n) (Fin m) ℝ} {δ : EuclideanSpace ℝ (Fin c)}
+    {varU varW varE : ℝ} {g u w ε : Ω → EuclideanSpace ℝ (Fin n)}
+    (h : IsDGBLUPModel P Q X (fun _ => ()) (fun _ => ()) δ (fun _ => varU) (fun _ => varW) varE
+      g u w ε)
+    (β γ : Ω' → EuclideanSpace ℝ (Fin m)) (ε' : Ω' → EuclideanSpace ℝ (Fin n))
+    (hβ : Measurable β) (hγ : Measurable γ) (hε' : Measurable ε')
+    (hβγ : IndepFun β γ P') (hβγε' : IndepFun (fun ω => (β ω, γ ω)) ε' P')
+    (hβl : P'.map β = multivariateGaussian 0 ((varU / m) • 1))
+    (hγl : P'.map γ = multivariateGaussian 0 ((varW / m) • 1))
+    (hε'l : P'.map ε' = multivariateGaussian 0 (varE • 1)) :
+    P'.map (fun ω => toEuclideanLin Q δ + toEuclideanLin X (β ω) +
+        toEuclideanLin (heterozygosity X) (γ ω) + ε' ω) = P.map g :=
+  (map_eq_map_markerModel h β γ ε' hβ hγ hε' hβγ hβγε' hβl hγl hε'l).1
 
 /-! ### Satisfiability -/
 
