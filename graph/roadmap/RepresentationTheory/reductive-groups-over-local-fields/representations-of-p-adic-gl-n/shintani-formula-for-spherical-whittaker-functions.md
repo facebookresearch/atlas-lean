@@ -26,11 +26,14 @@ $\mathrm{GL}_n(F)$ with [Satake parameters](../representations-of-p-adic-reducti
 
 ## Depends on
 
-- [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](whittaker-models-for-gl-n.md)
-- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md)
+- [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](whittaker-models-for-gl-n.md), for Whittaker models
+- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Satake
+  parameters
 
 ## Proof depends on
 
+- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Hecke
+  eigenvalues in terms of the Satake parameters
 - [Shintani's formula for a normalized spherical Whittaker function](normalized-spherical-whittaker-formula.md)
 - [Cauchy character identity in unequal rank](cauchy-character-identity.md)
 - [Trace generating series for symmetric powers](symmetric-power-trace-generating-series.md)
