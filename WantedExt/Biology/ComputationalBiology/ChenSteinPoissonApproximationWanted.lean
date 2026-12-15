@@ -164,17 +164,4 @@ public theorem_wanted tvDist_blockSums_le (P : Measure Ω) [IsProbabilityMeasure
           (⨅ j : Fin d, (∑' a : {a // part a = j}, pr P X a).toReal))) *
         (2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B)
 
-/-- **Poisson process approximation** (Arratia, Goldstein and Gordon 1989, Theorem 2): in the
-dependent Bernoulli setting under a probability measure (nonempty countable `I`, measurable
-`X_α ∈ {0, 1}`, every `p_α > 0`, `λ = ∑ p_α < ∞`, `α ∈ B_α`), the law of the process
-`(X_α)_{α ∈ I}` and the law of independent Poisson variables `(Y_α)` of means `p_α` satisfy
-`‖L(X) - L(Y)‖ ≤ 2(2b₁ + 2b₂ + b₃)`.
-
-Source: Arratia, Goldstein and Gordon (1989), Theorem 2. -/
-public theorem_wanted tvDist_process_le (P : Measure Ω) [IsProbabilityMeasure P]
-    (X : I → Ω → ℕ) (B : I → Set I) (hX : BernoulliSetting P X B) :
-    ENNReal.ofReal (tvDist (P.map fun ω a => X a ω)
-        (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal)) ≤
-      2 * (2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B)
-
 end WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
