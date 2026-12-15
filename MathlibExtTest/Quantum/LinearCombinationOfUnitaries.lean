@@ -65,6 +65,38 @@ example : weighted.select ((3 : Register 2), 0) (3, 0) = 1 := by
   rw [weighted.select_apply]
   norm_num [Decomposition.paddedTerm]
 
+-- The identity cannot implement the active term at index 1, which is minus the identity.
+example : ¬ weighted.IsSelect (b := 2) 1 := by
+  rintro ⟨h, hS⟩
+  have h₁ := hS 1 (Fin.castLE h 1) 0 0
+  norm_num [weighted, negative, phase] at h₁
+
+private noncomputable def extended : Decomposition (Fin 1) 4 where
+  size_pos := by decide
+  weight _ := 1
+  weight_pos _ := by norm_num
+  term a := if h : a.val < 3 then weighted.term ⟨a.val, h⟩ else negative
+
+private noncomputable def alternateSelect : Matrix.unitaryGroup (Register 2 × Fin 1) ℂ :=
+  ⟨extended.select (b := 2), extended.select_mem_unitaryGroup⟩
+
+-- This is a SELECT oracle for the original three terms, although its fourth block is -1.
+example : weighted.IsSelect alternateSelect := by
+  refine ⟨by decide, fun j a u v ↦ ?_⟩
+  change extended.select (a, u) (Fin.castLE (by decide : 3 ≤ 4) j, v) = _
+  rw [extended.select_apply]
+  split_ifs with h
+  · subst a
+    have hj : j.val < 4 := Nat.lt_trans j.isLt (by decide)
+    simp only [Decomposition.paddedTerm, Fin.val_castLE, dite_eq_left hj, extended,
+      dite_eq_left j.isLt, Fin.eta]
+  · rfl
+
+example : alternateSelect.val ((3 : Register 2), 0) (3, 0) = -1 := by
+  change extended.select ((3 : Register 2), 0) (3, 0) = -1
+  rw [extended.select_apply]
+  norm_num [Decomposition.paddedTerm, extended, negative, phase]
+
 -- A complex pair requires a conjugate on the LEFT amplitude. A zero error is possible
 -- for the coefficient -2i, whereas an unconjugated product would give +2i.
 example : IsStatePreparationPair (b := 0) (fun _ : Fin 1 ↦ -2 * Complex.I) 2 0 imaginary 1 := by

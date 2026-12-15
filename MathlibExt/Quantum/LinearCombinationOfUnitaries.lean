@@ -23,7 +23,7 @@ namespace MathlibExt.Quantum.LCU
 
 open BlockEncoding
 
-/-- A `b`-qubit ancilla register in its computational basis, with reference index zero. -/
+-- A `b`-qubit ancilla register in its computational basis, with reference index zero.
 abbrev Register (b : ℕ) := Fin (2 ^ b)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {m b : ℕ}
@@ -47,7 +47,11 @@ namespace Decomposition
 
 variable (D : Decomposition ι m)
 
-/-- The normalization for positive LCU coefficients is their sum. -/
+/-- For a finite family with positive real coefficients $\alpha_j$, the LCU normalization
+is $\sum_j \alpha_j$.
+
+Source: [D. Berry et al., *Simulating Hamiltonian dynamics with a truncated Taylor series*
+(the normalization following eq. (8), arXiv version p. 2)][berry2015taylor]. -/
 noncomputable def scale : ℝ := ∑ j, D.weight j
 
 -- There is at least one positively weighted term.
@@ -55,15 +59,22 @@ theorem scale_pos : 0 < D.scale := by
   let : Nonempty (Fin m) := ⟨⟨0, D.size_pos⟩⟩
   exact Finset.sum_pos (fun j _ ↦ D.weight_pos j) Finset.univ_nonempty
 
-/-- The target of an LCU decomposition is the weighted sum of its unitary matrices. -/
+/-- For unitary matrices $U_j$ on a common register and positive real weights $\alpha_j$, the
+target of the linear combination is $\sum_j \alpha_j U_j$.
+
+Source: [D. Berry et al., *Simulating Hamiltonian dynamics with a truncated Taylor series*
+(eq. (6), arXiv version p. 2)][berry2015taylor]. -/
 noncomputable def target : Matrix ι ι ℂ := ∑ j, (D.weight j : ℂ) • (D.term j).val
 
 -- `Nat.clog 2 m` is the least qubit count that fits the term indices.
 theorem fits_register_iff (m b : ℕ) : m ≤ 2 ^ b ↔ Nat.clog 2 m ≤ b :=
   (Nat.clog_le_iff_le_pow Nat.one_lt_two).symm
 
-/-- The desired prepared state's amplitude at an ancilla index is the square root of its weight
-fraction on active indices, and zero on padding indices. -/
+/-- The prepared state's amplitude at ancilla index `a` is $\sqrt{\alpha_a/\sum_j\alpha_j}$
+when `a` indexes one of the positive weights, and zero otherwise.
+
+Source: [D. Berry et al., *Simulating Hamiltonian dynamics with a truncated Taylor series*
+(eq. (8), arXiv version p. 2)][berry2015taylor]. -/
 noncomputable def amplitude (a : Register b) : ℂ :=
   if h : a.val < m then ↑(Real.sqrt (D.weight ⟨a.val, h⟩ / D.scale)) else 0
 
@@ -92,8 +103,12 @@ def IsSelect (S : Matrix.unitaryGroup (Register b × ι) ℂ) : Prop :=
   ∃ h : m ≤ 2 ^ b, ∀ (j : Fin m) (a : Register b) (u v : ι),
     S.val (a, u) (Fin.castLE h j, v) = if a = Fin.castLE h j then (D.term j).val u v else 0
 
-/-- The canonical selector is block diagonal in the ancilla index, applying the specified
-system unitary on active indices and the identity on unused indices. -/
+/-- For a family of system unitaries $U_j$, the canonical selector matrix is block diagonal
+in the ancilla index. Its block at a term index `j` is $U_j$; at every unused index it is
+the identity on the system register.
+
+Source: [A. Gilyén, Y. Su, G. H. Low and N. Wiebe, *Quantum singular value transformation and
+beyond* (the formula for the selector in Lemma 52, arXiv v1 p. 46)][gilyen2019qsvt]. -/
 def select : Matrix (Register b × ι) (Register b × ι) ℂ :=
   (Matrix.blockDiagonal fun a : Register b ↦ (D.paddedTerm a).val).submatrix
     (Equiv.prodComm (Register b) ι) (Equiv.prodComm (Register b) ι)
@@ -226,10 +241,11 @@ theorem isBlockEncoding_preparedSelect (P : Matrix.unitaryGroup (Register b) ℂ
 
 end Decomposition
 
-/-- **State-preparation pair.** Let `β` bound the sum of the norms of the `m` complex
-coefficients. The `m` term indices fit in the `b`-qubit ancilla. For the zero-column amplitudes
-`c` of `P_L` and `d` of `P_R`, the sum of the errors $|\beta\,\overline c_j d_j-y_j|$ on the
-active indices is at most `ε`, and $\overline c_j d_j=0$ on the unused indices.
+/-- **State-preparation pair.** For `m` complex coefficients $y_j$ and two `b`-qubit unitaries
+`P_L` and `P_R`, this condition holds when the term indices fit (`m ≤ 2^b`), the sum of the
+coefficient norms is at most `β`, the sum of the errors $|\beta\,\overline c_j d_j-y_j|$ on the
+term indices is at most `ε`, and $\overline c_j d_j=0$ on the unused indices. Here $c$ and $d$
+are the zero columns of `P_L` and `P_R`, respectively.
 
 Source: [A. Gilyén, Y. Su, G. H. Low and N. Wiebe, *Quantum singular value transformation and
 beyond* (Definition 51, arXiv v1 p. 46)][gilyen2019qsvt]. -/
