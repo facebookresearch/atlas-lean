@@ -1,6 +1,6 @@
 # Compactness of the channel-localized wave difference
 
-In $L^2(\mathbb R^n)$ let $H_0=-\Delta$ and $H=H_0+V$ on $H^2(\mathbb R^n)$. Assume the real multiplication operator $V$ has relative operator bound below one: $H^2\subset D(V)$ and $\|Vu\|_2\le a\|H_0u\|_2+b\|u\|_2$ there for constants $0\le a<1$, $b\ge0$. Assume short range, meaning that $r\mapsto\|\mathbf1_{\{|x|\ge r\}}V(H_0+iI)^{-1}\|$ is integrable in $dr$ on $[0,\infty)$. Write $\Omega_\pm=\operatorname{s-lim}_{t\to\pm\infty} e^{itH}e^{-itH_0}$. For the dilation generator $D$ defined by $(e^{-isD}u)(x)=e^{-ns/2}u(e^{-s}x)$, let $P_+=\mathbf1_{(0,\infty)}(D)$ and $P_-=\mathbf1_{(-\infty,0)}(D)$. If $f\in C_c^\infty((0,\infty))$ is extended by zero to $\mathbb R$, each matched-sign operator
+In $L^2(\mathbb R^n)$ let $H_0=-\Delta$ and $H=H_0+V$ on $H^2(\mathbb R^n)$. Assume the real multiplication operator $V$ has relative operator bound below one: $H^2\subset D(V)$ and $\|Vu\|_2\le a\|H_0u\|_2+b\|u\|_2$ there for constants $0\le a<1$, $b\ge0$. Assume short range, meaning that $r\mapsto\|\mathbf1_{\{|x|\ge r\}}V(H_0+iI)^{-1}\|$ is integrable in $dr$ on $[0,\infty)$. Write $\Omega_\pm=\operatorname{s-lim}_{t\to\pm\infty} e^{itH}e^{-itH_0}$. Both strong limits exist on all of $L^2(\mathbb R^n)$. For the dilation generator $D$ defined by $(e^{-isD}u)(x)=e^{-ns/2}u(e^{-s}x)$, let $P_+=\mathbf1_{(0,\infty)}(D)$ and $P_-=\mathbf1_{(-\infty,0)}(D)$. If $f\in C_c^\infty((0,\infty))$ is extended by zero to $\mathbb R$, each matched-sign operator
 
 $$(\Omega_\pm-I)f(H_0)P_\pm$$
 
@@ -8,6 +8,7 @@ is compact. In particular, it takes weakly null sequences to sequences convergin
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): the free group in the strong limit is $e^{-itH_0}=e^{it\Delta}$ on $L^2(\mathbb R^n)$, $n\ge1$. Its unitarity is used here; ordinary dispersive decay is not Perry’s dilation-channel estimate.
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
