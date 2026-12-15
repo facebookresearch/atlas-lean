@@ -10,7 +10,7 @@ is $\Sigma^0_1$-hard in the [two-variable language with one monadic and one prop
 
 ## Remarks
 
-The source states: "Corollary 5.3 Logics $\mathbf{L} (\mathbb{Q}, \leqslant)$, $\mathbf{L}_{c} (\mathbb{Q}, \leqslant)$, $\mathbf{L} (\mathbb{Q}, <)$, $\mathbf{L}_{c} (\mathbb{Q}, <)$, $\mathbf{L} (\mathbb{R}, \leqslant)$, $\mathbf{L}_{c} (\mathbb{R}, \leqslant)$, $\mathbf{L} (\mathbb{R}, <)$ and $\mathbf{L}_{c} (\mathbb{R}, <)$ are $\Sigma^0_1$-hard in languages with two individual variables, one monadic predicate letter and one proposition letter." (p. 20). The page reads hardness with many-one reductions, as for [Theorem 5.2](satisfiability-is-pi-0-1-hard-over-linear-orders.md).
+The source's claims beyond the statement above. The source counts this result among the consequences of its Theorem 5.2 (Section 6, p. 21). The page reads hardness with many-one reductions, as for [Theorem 5.2](satisfiability-is-pi-0-1-hard-over-linear-orders.md).
 
 ## Depends on
 

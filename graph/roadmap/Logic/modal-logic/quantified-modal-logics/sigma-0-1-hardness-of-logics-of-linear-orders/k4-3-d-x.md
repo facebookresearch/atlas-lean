@@ -1,16 +1,12 @@
 # The modal logic K4.3.D.X
 
-Let $p$ and $q$ be distinct proposition letters of the [propositional modal language](../../kripke-semantics/formula.md), whose formulas are built from proposition letters and $\bot$ with $\to$ and $\Box$, and in which $\top$, $\neg$, $\vee$, $\wedge$ and $\Diamond$ are defined as usual; for a formula $\varphi$, let $\Box^+\varphi = \varphi \wedge \Box\varphi$. Let $\mathbf{K}$ be the minimal propositional normal modal logic, the set of [theorems of K](../../normal-modal-logics/derivable.md) with [no extra axioms](../../normal-modal-logics/k.md). For a set $\Gamma$ of formulas and a formula $\varphi$, let $\Gamma \oplus \varphi$ be the closure of $\Gamma \cup \{\varphi\}$ under modus ponens, necessitation and the substitution of formulas for proposition letters, with $\oplus$ applied from left to right. Then
+Let $p$ and $q$ be distinct proposition letters of the [propositional modal language](../../kripke-semantics/formula.md), whose formulas are built from proposition letters and $\bot$ with $\to$ and $\Box$, and in which $\top$, $\neg$, $\vee$, $\wedge$ and $\Diamond$ are defined as usual; for a formula $\varphi$, let $\Box^+\varphi = \varphi \wedge \Box\varphi$. Let $\mathbf{K}$ denote the least normal modal logic of the propositional language, the set of [theorems of K](../../normal-modal-logics/derivable.md) with [no extra axioms](../../normal-modal-logics/k.md). For a formula $\varphi$ and a set $\Gamma$ of formulas, let $\Gamma \oplus \varphi$ denote the least set of formulas that contains $\Gamma \cup \{\varphi\}$ and is closed under necessitation, modus ponens and the substitution of formulas for proposition letters, with $\oplus$ applied from left to right. Then
 
 $$
 \mathbf{K4.3.D.X} = \mathbf{K} \oplus (\Box p \to \Box\Box p) \oplus \big(\Box(\Box^+ p \to q) \vee \Box(\Box^+ q \to p)\big) \oplus \Diamond\top \oplus (\Box\Box p \to \Box p).
 $$
 
 Here $\Box p \to \Box\Box p$ is an instance of [axiom 4](../../kripke-semantics/axiom-four.md).
-
-## Remarks
-
-The source writes: "Let $\mathbf{K}$ be the minimal propositional normal modal logic and, for a set of formulas $\Gamma$ and a formula $\varphi$, let $\Gamma\oplus\varphi$ be the closure of $\Gamma\cup\{\varphi\}$ under modus ponens, necessitation and propositional substitution. Recall the following definitions of propositional modal logics: [...] $\mathbf{K4.3.D.X} = \mathbf{K} \oplus \Box p \to \Box\Box p \oplus \Box (\Box^+ p \to q) \vee \Box (\Box^+ q \to p) \oplus \Diamond \top \oplus \Box \Box p \to \Box p$." (p. 21). It defines "$\Box^{+} \varphi = \varphi \wedge \Box \varphi$" (p. 17).
 
 ## Depends on
 
