@@ -8,6 +8,10 @@ Let $K\subset\mathbb C$ be [compact](../../../../../Topology/compactness/compact
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Extended complex plane](../../../mobius-transformations/extended-complex-plane.md)
 
+## Expansion
+
+Prove that every open connected subset of the extended complex plane is path connected (used without proof in Lebl, §9.2, proof of Lemma 9.2.2).
+
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=211), version 1.10 (November 5, 2026), §9.2, proof of Lemma 9.2.2, pp. 211–212.
