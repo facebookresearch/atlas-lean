@@ -12,7 +12,7 @@ Fix a real $n\times n$ matrix $M$, with the usual dot product and norm on [$\mat
 
 ## Expansion
 
-Prove that $e_i^{\mathsf T} M e_j = M_{ij}$ by computing $Me_j$ and its $i$th coordinate (Judson, §12.1, p. 151, asserted without proof).
+- Prove that $e_i^{\mathsf T} M e_j = M_{ij}$ (stated without proof in Judson, 2026, §12.1, p. 151).
 
 ## Sources
 
