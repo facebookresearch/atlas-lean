@@ -1,6 +1,6 @@
 # The action on opposite icosahedral pairs gives an outer automorphism
 
-Let $X=\{1,\dots,6\}$, and let $\mathcal P$ be the set of opposite pairs of antipodally labeled icosahedra with labels $X$. Write $S_X$ and $\operatorname{Sym}(\mathcal P)$ for the symmetric groups of $X$ and $\mathcal P$, respectively.
+Let $X=\{1,\dots,6\}$, and let $\mathcal P$ be the set of opposite pairs of antipodally labeled icosahedra with labels $X$. Write $S_X$ and $\operatorname{Sym}(\mathcal P)$ for the [symmetric groups](../symmetric-group.md) of $X$ and $\mathcal P$, respectively.
 
 Relabeling the vertices induces an isomorphism
 
@@ -8,7 +8,7 @@ $$
 \rho_{\mathcal P}:S_X\longrightarrow\operatorname{Sym}(\mathcal P).
 $$
 
-For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\mathcal P}(g)\circ b^{-1}$ of $S_X$ is outer.
+For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\mathcal P}(g)\circ b^{-1}$ of $S_X$ is [outer](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md).
 
 ## Depends on
 
@@ -22,11 +22,10 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 
 - [The twelve antipodally labeled icosahedra form six opposite pairs](six-opposite-icosahedral-pairs.md)
 - [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md)
-- Howard–Millson–Snowden–Vakil, §1.3, the identification of opposite pairs with the triangle divisions of §1.2 and with the mystic pentagons of §1.1.
 
 ## Expansion
 
-Attach an $S_X$-equivariant bijection from $\mathcal P$ to the admissible triangle divisions of [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md), or to the mystic pentagons of Howard–Millson–Snowden–Vakil, §1.1. Section 1.3 describes these correspondences but does not prove that they are bijective or equivariant.
+Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the admissible triangle divisions of [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md), or to the mystic pentagons of Howard–Millson–Snowden–Vakil, §1.1.
 
 ## Sources
 

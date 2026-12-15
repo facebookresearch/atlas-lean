@@ -8,11 +8,11 @@ Let $\mathcal C$ be the set of admissible triangle divisions on $X=\{1,\dots,6\}
 
 ## Proof depends on
 
-- Howard–Millson–Snowden–Vakil, §1.2, the enumeration of divisions into two sets of ten triangles.
+None.
 
 ## Expansion
 
-Attach an enumeration of the admissible triangle divisions on $X$ showing that there are exactly six. Howard–Millson–Snowden–Vakil, §1.2, states the count without proof.
+Prove that there are exactly six admissible triangle divisions on $X$.
 
 ## Sources
 
