@@ -830,9 +830,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain 
 (§3, (41), p. 13)][mbeng2024quantumIsing]. Odd lengths and exceptional momenta are included
 here.
 
-The source uses an even number of sites and positive J. The statements for odd lengths and
-arbitrary real J and h are derived here; Fourier reconstruction needs no Bogoliubov chart
-choice. -/
+The source uses an even number of sites. The identities for odd lengths are derived here. -/
 theorem sector_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
@@ -871,8 +869,7 @@ fermions are c̃_k = N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j, with Jordan�
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§3, (41), p. 13)][mbeng2024quantumIsing].
 
-The source uses even lengths and J > 0. The Fourier Hamiltonian for odd lengths
-and arbitrary real J,h is defined here; it does not require a Bogoliubov chart. -/
+The source uses even lengths. The Fourier Hamiltonian for odd lengths is defined here. -/
 noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
     fourierCreation (boundaryTwist (n + 1) odd) k *
@@ -891,9 +888,7 @@ N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j, with Jordan–Wigner site fermions
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§2, (31)–(33), p. 11; §3, (41), p. 13)][mbeng2024quantumIsing].
 
-The source uses an even number of sites and positive J. The statements for odd lengths and
-arbitrary real J and h are derived here; Fourier reconstruction needs no Bogoliubov chart
-choice. -/
+The source uses an even number of sites. The identities for odd lengths are derived here. -/
 theorem spin_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       momentumHamiltonian n J h odd * parityProjector (n + 1) odd := by
