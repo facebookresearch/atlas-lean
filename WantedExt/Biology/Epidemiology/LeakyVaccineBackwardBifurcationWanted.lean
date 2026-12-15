@@ -77,9 +77,11 @@ the model (`IsLyapunovStable`): there is `ε > 0` such that for every `r > 0` so
 solution starts within `r` of it and later reaches distance at least `ε` from it.
 
 Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.4 ("unstable
-whenever `R₀ > 1`"), which the source derives from Theorem 2 of P. van den Driessche and
-J. Watmough, "Further notes on the basic reproduction number", in *Mathematical Epidemiology*
-(2008). -/
+whenever `R₀ > 1`"), which the source derives from the threshold theorem of van den Driessche
+and Watmough: P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold
+endemic equilibria for compartmental models of disease transmission*, Math. Biosci. 180 (2002)
+29–48, Theorem 2. The source cites it as Theorem 2 of their chapter "Further notes on the basic
+reproduction number", in *Mathematical Epidemiology* (2008). -/
 theorem_wanted not_isLyapunovStable_dfe {P : Params} (hP : P.Valid)
     (hR : 1 < reproductionNumber P) : ¬ IsLyapunovStable (field P) (dfe P)
 
