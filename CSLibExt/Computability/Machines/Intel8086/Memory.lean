@@ -33,10 +33,9 @@ theorem address_next_ne (a : Address) : a ≠ a + 1 := by
 /-- Reading at the store address recovers the original word. -/
 theorem write16_at (m : Memory) (a : Address) (v : Word) :
     read16 (write16 m a v) a = v := by
-  have different := address_next_ne a
   apply BitVec.eq_of_toNat_eq
   have bound : v.toNat < 65536 := v.isLt
-  simp [read16, write16, storeByte, different]
+  simp [read16, write16, storeByte]
   omega
 
 /-- Every byte outside the two store addresses is preserved. -/
