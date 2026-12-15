@@ -182,7 +182,7 @@ private lemma factorization_glOrderProduct (hp : p.Prime) (n : ℕ) :
       Finset.sum_congr rfl fun i _ => (factorization_pow_sub_pow hp i.isLt).2
     _ = _ := sum_fin_val n
 
-/-- For prime `p` and `1 ≤ n`, the order of `GL (Fin n) (ZMod p)` is the finite-field
+/-- For prime `p` and `n : ℕ`, the order of `GL (Fin n) (ZMod p)` is the finite-field
 product `∏ i : Fin n, (p ^ n - p ^ i.val)`, with `p`-multiplicity `n * (n - 1) / 2`.
 The upper unitriangular subgroup has order `p ^ (n * (n - 1) / 2)` and is the
 underlying subgroup of a `Sylow p` of this general linear group. -/
