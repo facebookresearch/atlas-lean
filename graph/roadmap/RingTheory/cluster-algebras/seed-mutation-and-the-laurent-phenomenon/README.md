@@ -18,6 +18,7 @@ two](../cluster-algebras-of-rank-two/README.md).
 - [Rank-two Laurent phenomenon in any field](rank-two-seq-mem.md)
 - [Laurent phenomenon (coefficient-free)](laurent-phenomenon.md)
 - [Laurent phenomenon in rank two](rank-two-seq-mem-laurent-subalgebra.md)
+- [Laurent positivity for skew-symmetric cluster algebras](positivity-for-skew-symmetric-cluster-algebras/README.md)
 - [Somos-4 sequence](somos4.md)
 - [Positivity of the Somos-4 sequence](somos4-pos.md)
 - [Somos-4 recurrence](somos4-add-four-mul.md)
