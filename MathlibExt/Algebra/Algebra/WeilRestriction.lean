@@ -61,6 +61,7 @@ private noncomputable def weilCoord (i : ι) : B ⊗[A] T →ₗ[A] T :=
       map_add' := fun b b' => by ext t; simp [add_smul]
       map_smul' := fun a b => by ext t; simp [mul_smul] }
 
+omit [Fintype ι] [DecidableEq ι] in
 private theorem weilCoord_tmul (i : ι) (b : B) (t : T) :
     weilCoord β i (b ⊗ₜ t) = (β.repr b i) • t := by
   simp [weilCoord]
@@ -207,6 +208,7 @@ private noncomputable instance : Algebra A (WeilRes β H) :=
 variable {H}
 variable {T : Type u} [CommRing T] [Algebra A T]
 
+omit [DecidableEq ι] in
 private theorem forall_aeval_weilRels_eq_zero_iff (x : H → ι → T) :
     (∀ r ∈ weilRels β H, aeval (fun p : H × ι => x p.1 p.2) r = 0) ↔ WeilCoords β x := by
   constructor
@@ -253,6 +255,7 @@ private theorem aeval_mem_weilRelIdeal_eq_zero (x : H → ι → T)
 private noncomputable def weilGen (h : H) (i : ι) : WeilRes β H :=
   Ideal.Quotient.mk (weilRelIdeal β H) (X (h, i))
 
+omit [DecidableEq ι] in
 private theorem mkₐ_X_weil (h : H) (i : ι) :
     Ideal.Quotient.mkₐ A (weilRelIdeal β H) (X (h, i)) = weilGen β h i :=
   rfl

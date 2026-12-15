@@ -53,6 +53,7 @@ namespace KummerIntegralClosureKa
 variable {A K : Type*} [CommRing A] [IsDomain A] [IsIntegrallyClosed A]
   [Field K] [Algebra A K] [IsFractionRing A K]
 
+omit [IsDomain A] in
 private theorem mem_range_includeLeft_of_isIntegral {S : Type*} [CommRing S] [Algebra A S]
   [Algebra.Smooth A S]
     (y : S ⊗[A] K) (hy : IsIntegral S y) :
@@ -89,6 +90,7 @@ private noncomputable abbrev fK (n : ℕ) (u : A) : K[X] := X ^ n - C (algebraMa
 
 variable {K}
 
+omit [IsDomain A] [IsIntegrallyClosed A] [IsFractionRing A K] in
 private theorem root_fK_pow (n : ℕ) (u : A) :
     (AdjoinRoot.root (fK K n u)) ^ n = algebraMap A (AdjoinRoot (fK K n u)) u := by
   have h := AdjoinRoot.eval₂_root (fK K n u)
@@ -180,6 +182,7 @@ private noncomputable abbrev fv (k : ℕ) (v : B) : F[X] := X ^ k - C (algebraMa
 
 private noncomputable abbrev fg (k : ℕ) (g : F) : F[X] := X ^ k - C g
 
+omit [IsDomain B] [IsIntegrallyClosed B] [IsFractionRing B F] in
 private theorem root_fv_pow (k : ℕ) (v : B) :
     (AdjoinRoot.root (fv F k v)) ^ k = algebraMap F (AdjoinRoot (fv F k v)) (algebraMap B F v) := by
   have h := AdjoinRoot.eval₂_root (fv F k v)
@@ -217,6 +220,7 @@ private noncomputable def β (hg : g = algebraMap B F v * h ^ k) :
       simp only [eval₂_sub, eval₂_X_pow, eval₂_C, sub_eq_zero]
       rw [mul_pow, root_fv_pow, ← map_pow, ← map_mul, hg, mul_comm])
 
+omit [IsDomain B] [IsIntegrallyClosed B] [IsFractionRing B F] in
 private theorem α_root (hh : h ≠ 0) (hg : g = algebraMap B F v * h ^ k) :
     α k v h g hh hg (AdjoinRoot.root (fv F k v)) =
       algebraMap F (AdjoinRoot (fg k g)) h⁻¹ * AdjoinRoot.root (fg k g) := by
@@ -446,7 +450,7 @@ private theorem yval_res {V V' : X.Opens} [Nonempty V] [Nonempty V'] (hV : IsAff
       ← Scheme.Hom.appLE_map _ (preimage_toNormalization k g V).ge (homOfLE hi).op,
     ConcreteCategory.comp_apply, secIso_hom_res]
 
-private theorem normalizationObjIso_hom_app (V : X.Opens) [Nonempty V] (hV : IsAffineOpen V) (r :
+private theorem normalizationObjIso_hom_app (V : X.Opens) (hV : IsAffineOpen V) (r :
   Γ(X, V)) :
     letI := ((fK k g).app V).hom.toAlgebra
     ((fK k g).normalizationObjIso hV).hom ((fK k g).fromNormalization.app V r) =
