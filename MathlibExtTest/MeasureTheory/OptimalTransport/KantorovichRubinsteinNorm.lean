@@ -34,6 +34,11 @@ example : l1Dist (![1, 2] : Fin 2 → ℝ) ![4, -2] = 7 := by
 example : l1Dist (![0, 0] : Fin 2 → ℝ) ![1, 1] = 2 := by
   norm_num [l1Dist, Fin.sum_univ_two]
 
+-- It is the distance of Mathlib's `ℓ¹` product space.
+example : l1Dist (![0, 0] : Fin 2 → ℝ) ![1, 1] = dist (WithLp.toLp 1 (![0, 0] : Fin 2 → ℝ))
+    (WithLp.toLp 1 (![1, 1] : Fin 2 → ℝ)) :=
+  l1Dist_eq_dist _ _
+
 example : dist (![0, 0] : Fin 2 → ℝ) ![1, 1] = 1 := by
   rw [dist_pi_def]
   simp [Fin.univ_succ]
@@ -108,7 +113,7 @@ example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
   rw [h.1.1 f g]
   exact (h.1.2.1 (f - g)).2
 
--- The misfit of two signals with the same sign pattern is not changed by a sign change of both.
+-- Replacing both signals by their negatives does not change the misfit.
 example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     krMisfit unitInterval1 1 (-f) (-g) = krMisfit unitInterval1 1 f g := by
   have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1

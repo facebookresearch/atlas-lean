@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -54,7 +55,9 @@ is written out as `l1Dist`. `Ω` is a subtype with the measure `lebesgueOn Ω`, 
 Lebesgue measure along the inclusion, which is Lebesgue measure on `Ω` for a measurable (here
 compact) `Ω`; `L¹(Ω)` is `Lp ℝ 1 (lebesgueOn Ω)`. The supremum is a real supremum: it is `0` for an
 empty or unbounded set in Lean, and neither happens for `M > 0` (the ball contains `0`, and the
-pairings are bounded by `M ‖h‖₁`).
+pairings are bounded by `M ‖h‖₁`). Integrals are Bochner integrals, which are `0` for a function
+that is not integrable; the integrands here are integrable because one factor is a bounded
+continuous function and the other is in `L¹`.
 
 ## References
 
@@ -62,9 +65,9 @@ pairings are bounded by `M ‖h‖₁`).
   seismograms using an optimal transport distance: application to full waveform inversion*,
   submitted version (§2.1, equations (4)–(10), pp. 11–12)][metivier2016measuring]
 * [L. Métivier, R. Brossier, Q. Mérigot, E. Oudet and J. Virieux, *An optimal transport approach
-  for seismic tomography: application to 3D full waveform inversion*, Inverse Problems 32(11),
-  115008, 2016 (§2, equations (22) and (23), p. 7; §4.2, equations (69)–(71),
-  p. 13)][metivier2016optimal]
+  for seismic tomography: application to 3D full waveform inversion*, authors' manuscript of
+  Inverse Problems 32(11), 115008 (2016) (§2, equations (22) and (23), p. 7; §4.2, equations
+  (69)–(71), p. 13)][metivier2016optimal]
 -/
 
 @[expose] public section
@@ -84,41 +87,56 @@ distance* (§2.1, equations (4) and (6), p. 11 of the submitted version)][metivi
 the `ℓ¹` norm on `ℝᵈ` and the `1`-Lipschitz condition `|φ(x) - φ(y)| ≤ ‖x - y‖₁`. -/
 def l1Dist (x y : Fin d → ℝ) : ℝ := ∑ k, |x k - y k|
 
+/-- **The `ℓ¹` distance is the distance of `PiLp 1`.** `l1Dist x y` is the distance of `x` and `y`
+in Mathlib's `ℓ¹` product space `PiLp 1 (fun _ : Fin d => ℝ)`.
+
+Source: derived here from `PiLp.dist_eq_of_L1`; [L. Métivier et al., *Measuring the misfit between
+seismograms using an optimal transport distance* (§2.1, equation (4), p. 11 of the submitted
+version)][metivier2016measuring] defines the `ℓ¹` norm `‖x‖₁ = ∑ᵢ |xᵢ|` on `ℝᵈ`. -/
+theorem l1Dist_eq_dist (x y : Fin d → ℝ) :
+    l1Dist x y = dist (WithLp.toLp 1 x) (WithLp.toLp 1 y) := by
+  rw [PiLp.dist_eq_of_L1]
+  simp [l1Dist, Real.dist_eq]
+
 /-- **Lebesgue measure on `Ω`.** The measure on the subtype `Ω ⊆ ℝᵈ` that is the pullback of the
 Lebesgue measure on `ℝᵈ` along the inclusion. For a measurable set `Ω`, in particular a compact
 one, it is Lebesgue measure restricted to `Ω`, transported to the subtype
-(`MeasureTheory.integral_subtype_comap`); for a set that is not measurable it has no such meaning
-and is not used here.
+(`MeasureTheory.integral_subtype_comap`); for a set that is not null-measurable the pullback is
+the zero measure. It is the volume of Mathlib's `MeasureTheory.Measure.Subtype.measureSpace`,
+which is not a global instance.
 
 Source: derived here; [L. Métivier et al., *Measuring the misfit between seismograms using an
 optimal transport distance* (§2.1, equation (10), p. 12 of the submitted
-version)][metivier2016measuring] integrates `dx` over the domain, which the page takes to be
-Lebesgue measure on `Ω`. -/
+version)][metivier2016measuring] integrates `dx` over the domain, which the theorem page takes to
+be Lebesgue measure on `Ω`. -/
 noncomputable abbrev lebesgueOn (Ω : Set (Fin d → ℝ)) : Measure Ω :=
   Measure.comap Subtype.val volume
 
 /-- **The bounded `1`-Lipschitz ball.** `boundedLipschitzBall Ω M` is the set `BL₁ᴹ(Ω)` of the
 continuous functions `φ : Ω → ℝ` with `|φ x - φ y| ≤ l1Dist x y` for all `x, y ∈ Ω` and
 `|φ x| ≤ M` for all `x ∈ Ω`, that is, `‖φ‖∞ ≤ M`
-(`mem_boundedLipschitzBall_iff_norm_le` for compact `Ω`). It is empty for `M < 0`.
+(`mem_boundedLipschitzBall_iff_norm_le` for compact `Ω`). It is empty when `Ω` is nonempty and
+`M < 0`.
 
-Source: [L. Métivier et al., *An optimal transport approach for seismic tomography* (§2,
-equations (22) and (23), p. 7)][metivier2016optimal], where the `1`-Lipschitz functions for the `ℓ¹`
-distance with `‖φ‖∞ ≤ λ` are denoted `BLip₁,λ`; and [L. Métivier et al., *Measuring the misfit
-between seismograms using an optimal transport distance* (§2.1, equations (9) and (10), p. 12 of the
-submitted version)][metivier2016measuring], where the bound is `∃ c > 0, ∀ x, |φ x| ≤ c`. -/
+Source: [L. Métivier et al., *An optimal transport approach for seismic tomography*, authors'
+manuscript (§2, equations (22) and (23), p. 7)][metivier2016optimal], where the `1`-Lipschitz
+functions for the `ℓ¹` distance with `‖φ‖∞ ≤ λ` are denoted `BLip₁,λ`; and [L. Métivier et al.,
+*Measuring the misfit between seismograms using an optimal transport distance* (§2.1, equations (9)
+and (10), p. 12 of the submitted version)][metivier2016measuring], where the bound is
+`∃ c > 0, ∀ x, |φ x| ≤ c`. -/
 def boundedLipschitzBall (Ω : Set (Fin d → ℝ)) (M : ℝ) : Set C(Ω, ℝ) :=
   {φ | (∀ x y : Ω, |φ x - φ y| ≤ l1Dist (x : Fin d → ℝ) y) ∧ ∀ x, |φ x| ≤ M}
 
 /-- **The Kantorovich–Rubinstein misfit.** `krMisfit Ω M f g` is
-`sup_{φ ∈ BL₁ᴹ(Ω)} ∫ φ (f - g) dx` for `f, g ∈ L¹(Ω)`. It is a real supremum, which is
-bounded by `M ‖f - g‖₁` and attained for `M > 0` (`kantorovichRubinstein_misfit`).
+`sup_{φ ∈ BL₁ᴹ(Ω)} ∫ φ (f - g) dx` for `f, g ∈ L¹(Ω)`. It is a real supremum, `0` when the ball is
+empty (`Ω` nonempty and `M < 0`); for compact `Ω` and `M > 0` it is at most `M ‖f - g‖₁` and
+attained (`kantorovichRubinstein_misfit`).
 
 Source: [L. Métivier et al., *Measuring the misfit between seismograms using an optimal transport
 distance* (§2.1, equation (10), p. 12 of the submitted version)][metivier2016measuring], which
 writes the maximum `max_{ϕ ∈ BLip₁} ∫ ϕ(x) (f(x) - g(x)) dx` for functions `f, g` on `X ⊂ ℝᵈ`; and
-[L. Métivier et al., *An optimal transport approach for seismic tomography* (§2, equation (22),
-p. 7)][metivier2016optimal]. -/
+[L. Métivier et al., *An optimal transport approach for seismic tomography*, authors' manuscript
+(§2, equation (22), p. 7)][metivier2016optimal]. -/
 noncomputable def krMisfit (Ω : Set (Fin d → ℝ)) (M : ℝ) (f g : Lp ℝ 1 (lebesgueOn Ω)) : ℝ :=
   ⨆ φ : boundedLipschitzBall Ω M, ∫ x, φ.1 x * (f x - g x) ∂(lebesgueOn Ω)
 
@@ -126,15 +144,16 @@ noncomputable def krMisfit (Ω : Set (Fin d → ℝ)) (M : ℝ) (f g : Lp ℝ 1 
 `sup_{φ ∈ BL₁ᴹ(Ω)} ∫ φ h`, so that `krMisfit Ω M f g = krNorm Ω M (f - g)`
 (`kantorovichRubinstein_misfit`).
 
-Source: [L. Métivier et al., *An optimal transport approach for seismic tomography* (§2,
-p. 7)][metivier2016optimal], which says that (22) with the `ℓ¹` distance (23) corresponds to the
-definition of the KR norm of Bogachev (2007) on Radon measures; the norm on `L¹(Ω)` is written
-`‖·‖_{KR, M}` on the page. -/
+Source: [L. Métivier et al., *An optimal transport approach for seismic tomography*, authors'
+manuscript (§2, p. 7)][metivier2016optimal], which says that (22) with the `ℓ¹` distance (23)
+corresponds to the definition of the KR norm of Bogachev (2007) on Radon measures; the norm on
+`L¹(Ω)` is written `‖·‖_{KR, M}` on the theorem page. -/
 noncomputable def krNorm (Ω : Set (Fin d → ℝ)) (M : ℝ) (h : Lp ℝ 1 (lebesgueOn Ω)) : ℝ :=
   krMisfit Ω M h 0
 
 /-- **The pairing with a continuous function.** `pairing φ h = ∫ φ h dx` for a continuous
-function `φ` on `Ω` and `h ∈ L¹(Ω)`, the integrand of the misfit.
+function `φ` on `Ω` and `h ∈ L¹(Ω)`, the quantity whose supremum over the ball is the misfit. It is
+a Bochner integral, which is `0` when `φ h` is not integrable; for a bounded `φ` it is integrable.
 
 Source: derived here; [L. Métivier et al., *Measuring the misfit between seismograms using an
 optimal transport distance* (§2.1, equation (10), p. 12 of the submitted
@@ -211,12 +230,13 @@ private theorem pairing_neg_right (φ : C(Ω, ℝ)) (h : Lp ℝ 1 (lebesgueOn Ω
   rw [← neg_one_smul ℝ h, pairing_smul]
   ring
 
-/-- **The ball is the `1`-Lipschitz functions of supremum norm at most `M`.** On a compact set a
-continuous function is bounded by `M` pointwise exactly when its supremum norm is. So
-`boundedLipschitzBall` is the set of `1`-Lipschitz functions with `‖φ‖∞ ≤ M`.
+/-- **The ball is the `1`-Lipschitz functions of supremum norm at most `M`.** On a compact set and
+for `M ≥ 0`, a continuous function is bounded by `M` pointwise exactly when its supremum norm is.
+So `boundedLipschitzBall` is the set of `1`-Lipschitz functions with `‖φ‖∞ ≤ M`.
 
-Source: derived here; [L. Métivier et al., *An optimal transport approach for seismic tomography*
-(§2, equation (22), p. 7)][metivier2016optimal] writes the bound as `‖ϕ‖∞ ≤ λ`. -/
+Source: derived here; [L. Métivier et al., *An optimal transport approach for seismic tomography*,
+authors' manuscript (§2, equation (22), p. 7)][metivier2016optimal] writes the bound as
+`‖ϕ‖∞ ≤ λ`. -/
 theorem mem_boundedLipschitzBall_iff_norm_le [CompactSpace Ω] (hM : 0 ≤ M) (φ : C(Ω, ℝ)) :
     φ ∈ boundedLipschitzBall Ω M ↔
       (∀ x y : Ω, |φ x - φ y| ≤ l1Dist (x : Fin d → ℝ) y) ∧ ‖φ‖ ≤ M := by
@@ -224,13 +244,13 @@ theorem mem_boundedLipschitzBall_iff_norm_le [CompactSpace Ω] (hM : 0 ≤ M) (�
   simp only [Real.norm_eq_abs]
 
 /-- **The pairing as a continuous linear functional.** For `φ ∈ BL₁ᴹ(Ω)`, `blPairing Ω M φ` is the
-continuous linear functional `h ↦ ∫ φ h dx` on `L¹(Ω)`, of norm at most `M`. By the last claim of
-`kantorovichRubinstein_misfit` it is a subgradient of the misfit when `φ` is a maximizer, which is
-the page's adjoint source.
+continuous linear functional `h ↦ ∫ φ h dx` on `L¹(Ω)`, of norm at most `M` when `M ≥ 0`. For
+compact `Ω` and `M > 0`, by the last claim of `kantorovichRubinstein_misfit` it is a subgradient of
+the misfit when `φ` is a maximizer, which is the adjoint source of the theorem page.
 
 Source: derived here; in [L. Métivier et al., *An optimal transport approach for seismic
-tomography* (§4.2, equations (70) and (71), p. 13)][metivier2016optimal] the maximizer `ϕ` gives
-the source term `-Rᵀ ϕ` of the adjoint equation. -/
+tomography*, authors' manuscript (§4.2, equations (70) and (71), p. 13)][metivier2016optimal] the
+maximizer `ϕ` gives the source term `-Rᵀ ϕ` of the adjoint equation. -/
 @[no_expose]
 noncomputable def blPairing (Ω : Set (Fin d → ℝ)) (M : ℝ) (φ : boundedLipschitzBall Ω M) :
     Lp ℝ 1 (lebesgueOn Ω) →L[ℝ] ℝ :=
@@ -240,11 +260,12 @@ noncomputable def blPairing (Ω : Set (Fin d → ℝ)) (M : ℝ) (φ : boundedLi
       map_smul' := fun c h => by simpa using pairing_smul φ.1 c h }
     M fun h => by simpa [Real.norm_eq_abs] using abs_pairing_le φ.2.2 h
 
-/-- The functional `blPairing Ω M φ` is `h ↦ ∫ φ h dx`.
+/-- **Formula for the pairing functional.** The functional `blPairing Ω M φ` is `h ↦ ∫ φ h dx`.
 
 Source: derived here from the definition of `blPairing`; [L. Métivier et al., *An optimal transport
-approach for seismic tomography* (§4.2, equations (69) and (70), p. 13)][metivier2016optimal] write
-the source term as the derivative of `max ∫ ϕ (Rp - dobs)` with respect to `p`. -/
+approach for seismic tomography*, authors' manuscript (§4.2, equations (69) and
+(70), p. 13)][metivier2016optimal] write the source term as the derivative of
+`max ∫ ϕ (Rp - dobs)` with respect to `p`. -/
 theorem blPairing_apply (φ : boundedLipschitzBall Ω M) (h : Lp ℝ 1 (lebesgueOn Ω)) :
     blPairing Ω M φ h = ∫ x, φ.1 x * h x ∂(lebesgueOn Ω) := by
   rfl
@@ -615,14 +636,15 @@ it is named `_hne`. The dimension `d` is arbitrary, including `0`.
 Source: [L. Métivier et al., *Measuring the misfit between seismograms using an optimal transport
 distance* (§2.1, equation (10), p. 12 of the submitted version)][metivier2016measuring] defines the
 maximum `max_{ϕ ∈ BLip₁} ∫ ϕ (f - g) dx` over the bounded `1`-Lipschitz functions for `ℓ¹`; and
-[L. Métivier et al., *An optimal transport approach for seismic tomography* (§2, equations (22) and
-(23), p. 7; §4.2, equations (69)–(71), p. 13)][metivier2016optimal] says that this corresponds to
-the definition of the Kantorovich–Rubinstein norm, which is defined on Radon measures, and, for the
-`ϕ` that maximizes, gives the adjoint source `-Rᵀ ϕ` almost everywhere. The sources do not state or
-prove the norm property on `L¹(Ω)`, the finiteness bound, the attainment of the supremum (the first
-writes a maximum, the second says "we denote by `ϕ` the solution") or the inclusion in the
-subdifferential; these are proved here, with `ArzelaAscoli.isCompact_of_equicontinuous` for
-attainment and `ae_eq_zero_of_integral_contDiff_smul_eq_zero` for definiteness. -/
+[L. Métivier et al., *An optimal transport approach for seismic tomography*, authors' manuscript
+(§2, equations (22) and (23), p. 7; §4.2, equations (69)–(71), p. 13)][metivier2016optimal] says
+that this corresponds to the definition of the Kantorovich–Rubinstein norm, which is defined on
+Radon measures, and, for the `ϕ` that maximizes, gives the adjoint source `-Rᵀ ϕ` almost
+everywhere. The sources do not state or prove the norm property on `L¹(Ω)`, the finiteness bound,
+the attainment of the supremum (the first writes a maximum, the second says "we denote by `ϕ` the
+solution") or the inclusion in the subdifferential; these are proved here, with
+`ArzelaAscoli.isCompact_of_equicontinuous` for attainment and
+`ae_eq_zero_of_integral_contDiff_smul_eq_zero` for definiteness. -/
 theorem kantorovichRubinstein_misfit (Ω : Set (Fin d → ℝ)) (hΩ : IsCompact Ω)
     (_hne : Ω.Nonempty) (M : ℝ) (hM : 0 < M) :
     ((∀ f g : Lp ℝ 1 (lebesgueOn Ω), krMisfit Ω M f g = krNorm Ω M (f - g)) ∧
