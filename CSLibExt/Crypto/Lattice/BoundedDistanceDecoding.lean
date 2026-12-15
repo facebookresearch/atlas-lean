@@ -88,9 +88,8 @@ private theorem exists_norm_sub_eq_infDist (t : EuclideanSpace ℝ (Fin n)) :
     ⟨0, (Submodule.span ℤ (Set.range b)).zero_mem⟩ t
   exact ⟨v, hv, (dist_eq_norm t v).symm.trans h.symm⟩
 
--- Every target has a closest lattice vector. Public, like the next two helpers, because the value
--- of `boundedDistanceDecoding`, which the module exposes, uses it.
-theorem exists_mem_span_forall_norm_sub_le (t : EuclideanSpace ℝ (Fin n)) :
+-- Every target has a closest lattice vector.
+private theorem exists_mem_span_forall_norm_sub_le (t : EuclideanSpace ℝ (Fin n)) :
     ∃ v ∈ Submodule.span ℤ (Set.range b),
       ∀ w ∈ Submodule.span ℤ (Set.range b), ‖t - v‖ ≤ ‖t - w‖ := by
   obtain ⟨v, hv, h⟩ := exists_norm_sub_eq_infDist b t
@@ -100,7 +99,7 @@ theorem exists_mem_span_forall_norm_sub_le (t : EuclideanSpace ℝ (Fin n)) :
 
 -- Two closest lattice vectors coincide when twice the distance from the target to the lattice
 -- is below the first minimum, or when that distance is `0`.
-theorem eq_of_forall_norm_sub_le {t v w : EuclideanSpace ℝ (Fin n)}
+private theorem eq_of_forall_norm_sub_le {t v w : EuclideanSpace ℝ (Fin n)}
     (hv : v ∈ Submodule.span ℤ (Set.range b) ∧
       ∀ u ∈ Submodule.span ℤ (Set.range b), ‖t - v‖ ≤ ‖t - u‖)
     (hw : w ∈ Submodule.span ℤ (Set.range b) ∧
@@ -121,7 +120,7 @@ theorem eq_of_forall_norm_sub_le {t v w : EuclideanSpace ℝ (Fin n)}
 
 -- On the relative promise, twice the distance from the target to the lattice is below the first
 -- minimum, or that distance is `0`.
-theorem two_mul_infDist_lt_or_infDist_le_zero {α : ℝ} (hα : α < 1 / 2)
+private theorem two_mul_infDist_lt_or_infDist_le_zero {α : ℝ} (hα : α < 1 / 2)
     {t : EuclideanSpace ℝ (Fin n)}
     (ht : Metric.infDist t ↑(Submodule.span ℤ (Set.range b)) ≤
       α * ZLattice.firstMinimum (Submodule.span ℤ (Set.range b))) :
@@ -173,7 +172,7 @@ def boundedDistanceDecoding (α : ℝ) (_hα : α < 1 / 2) :
           Metric.infDist x.2.2 ↑(Submodule.span ℤ (Set.range x.1)) ≤ x.2.1}
        output := fun b t => {v | v ∈ Submodule.span ℤ (Set.range b) ∧
           ∀ w ∈ Submodule.span ℤ (Set.range b), ‖t - v‖ ≤ ‖t - w‖} },
-     fun b => ⟨fun _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
+     fun b => by exact ⟨fun _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
        fun t ht => ⟨exists_mem_span_forall_norm_sub_le b t, fun _ hv _ hw =>
          eq_of_forall_norm_sub_le b hv hw (two_mul_infDist_lt_or_infDist_le_zero b _hα ht)⟩,
        fun d t ht => by
