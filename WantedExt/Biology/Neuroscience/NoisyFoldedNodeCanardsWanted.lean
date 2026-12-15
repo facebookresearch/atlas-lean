@@ -9,18 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.ItoIntegral
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.BrownianMotion.Basic
+public import Mathlib.Probability.Process.Stopping
 
 /-!
 # Noise near the weak canard of a folded node
 
-This module states covariance growth and early stochastic escape for the explicit weak canard
-of the blown-up folded-node normal form. It does not state an exact noisy-SAO overlap threshold:
-the cited source derives only an asymptotic scale there, from estimates with unspecified
+This module states covariance growth and local early stochastic escape for the explicit weak
+canard of the blown-up folded-node normal form. It does not state the source's concentration
+result for covariance tubes. It also does not state an exact noisy-SAO overlap threshold: the
+cited source derives only an asymptotic scale there, from estimates with unspecified
 multiplicative constants.
 
 ## References
@@ -35,48 +36,73 @@ noncomputable section
 
 namespace WantedExt.Biology.Neuroscience.NoisyFoldedNodeCanardsWanted
 
-open MeasureTheory ProbabilityTheory
-open scoped ENNReal NNReal
+open Filter MeasureTheory ProbabilityTheory
+open scoped ENNReal NNReal Topology
 
-/-- The two planar coordinates `(x, y)` of the blown-up folded-node normal form. -/
+@[nolint docBlame]
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- A two-by-two covariance matrix for deviations in `(x, y)`. -/
+@[nolint docBlame]
 abbrev CovarianceMatrix := Matrix (Fin 2) (Fin 2) ℝ
 
-/-- The weak primary canard `(x, y) = (-z, z² - μ / 2)`. -/
+/-- **Weak primary canard.** The explicit reference path
+`(x, y) = (-z, z² - μ / 2)`.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+(§6.4)][berglund2010hunting]. -/
 def weakCanard (μ z : ℝ) : Plane :=
   WithLp.toLp 2 ![-z, z ^ 2 - μ / 2]
 
-/-- The drift matrix `A(x)` of the linearized deviation equation in `z`-time. -/
+/-- **Linearized drift matrix.** The matrix `A(x)` of the linearized deviation equation in
+`z`-time.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+((6.6))][berglund2010hunting]. -/
 def driftMatrix (μ x : ℝ) : CovarianceMatrix :=
   !![-4 * x, 2; -2 * (μ + 1), 0]
 
-/-- The source's normalized diffusion matrix `F⁰`, with slow-to-fast noise ratio `ρ`. -/
+/-- **Normalized diffusion matrix.** The matrix `F⁰`, with slow-to-fast noise ratio `ρ`.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+((6.6))][berglund2010hunting]. -/
 def diffusionMatrix (ρ : ℝ) : CovarianceMatrix :=
   !![Real.sqrt 2, 0; 0, Real.sqrt 2 * ρ]
 
-/-- The right-hand side of the covariance ODE
-`μ V' = A(x) V + V A(x)ᵀ + F⁰(F⁰)ᵀ`. -/
+/-- **Covariance equation.** The right-hand side of
+`μ V' = A(x) V + V A(x)ᵀ + F⁰(F⁰)ᵀ`.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+((6.8))][berglund2010hunting]. -/
 def covarianceRhs (μ ρ x : ℝ) (V : CovarianceMatrix) : CovarianceMatrix :=
   driftMatrix μ x * V + V * (driftMatrix μ x).transpose +
     diffusionMatrix ρ * (diffusionMatrix ρ).transpose
 
-/-- A componentwise solution of the covariance ODE on `[z₀, z₁]`. -/
+/-- **Covariance-ODE solution.** A componentwise solution of the covariance equation on
+`[z₀, z₁]`.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+((6.8))][berglund2010hunting]. -/
 def IsCovarianceSolution (μ ρ z₀ z₁ : ℝ) (q : ℝ → Plane)
     (V : ℝ → CovarianceMatrix) : Prop :=
   ∀ z ∈ Set.Icc z₀ z₁, ∀ i j,
     HasDerivAt (fun u ↦ V u i j) (covarianceRhs μ ρ (q z 0) (V z) i j / μ) z
 
-/-- A solution of the nonlinear deviation SDE (6.5) from the explicit weak canard, written in
-integral form after shifting `z`-time so that `t = 0` corresponds to `z = z₀`. -/
+/-- **Maximal weak-canard deviation.** A solution of the nonlinear deviation SDE from the
+explicit weak canard, written in integral form after shifting `z`-time so that `t = 0`
+corresponds to `z = z₀`. The stopping time `τ` is its strictly positive maximal lifetime: the
+identities and path continuity are required before `τ`, and the norm tends to infinity as a
+finite lifetime is approached from below.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+((6.5) and the exit-time formulation of §6.4)][berglund2010hunting]. -/
 def IsWeakCanardDeviation {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
     (w : Fin 2 → ℝ≥0 → Ω → ℝ) (μ σ ρ z₀ : ℝ)
-    (ζ : ℝ≥0 → Ω → Plane) : Prop :=
-  Measurable (Function.uncurry ζ) ∧ StronglyAdapted F ζ ∧
-  (∀ᵐ ω ∂P, Continuous fun t ↦ ζ t ω) ∧
-  ∀ T : ℝ≥0, ∀ᵐ ω ∂P,
+    (τ : Ω → WithTop ℝ≥0) (ζ : ℝ≥0 → Ω → Plane) : Prop :=
+  IsStoppingTime F τ ∧ Measurable (Function.uncurry ζ) ∧ StronglyAdapted F ζ ∧
+  (∀ᵐ ω ∂P, 0 < τ ω ∧
+    ContinuousOn (fun t ↦ ζ t ω) {t | (t : WithTop ℝ≥0) < τ ω}) ∧
+  (∀ᵐ ω ∂P, ∀ T : ℝ≥0, (T : WithTop ℝ≥0) < τ ω →
     ζ T ω 0 = ζ 0 ω 0 +
       (∫ t in Set.Ioc (0 : ℝ) T,
         2 / μ * (ζ t.toNNReal ω 1 - (ζ t.toNNReal ω 0) ^ 2 -
@@ -85,19 +111,26 @@ def IsWeakCanardDeviation {Ω : Type*} [mΩ : MeasurableSpace Ω]
     ζ T ω 1 = ζ 0 ω 1 +
       (∫ t in Set.Ioc (0 : ℝ) T,
         -2 / μ * (μ + 1) * ζ t.toNNReal ω 0) +
-      ρ * σ * Real.sqrt (2 / μ) * (w 1 T ω - w 1 0 ω)
+      ρ * σ * Real.sqrt (2 / μ) * (w 1 T ω - w 1 0 ω)) ∧
+  ∀ᵐ ω ∂P, ∀ T : ℝ≥0, τ ω = T →
+    Tendsto (fun t ↦ ‖ζ t ω‖) (𝓝[<] T) atTop
 
-/-- The event that a deviation stays in the growing tube `D(η)` from `√μ` through `z`. -/
+/-- **Early-escape tube event.** The event that a maximal deviation remains alive and satisfies
+`‖ζ‖² < η² z'` at every coordinate `z'` from `√μ` through `z`.
+
+Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
+((6.18))][berglund2010hunting]. -/
 def staysInEarlyEscapeTube {Ω : Type*} (z₀ μ η z : ℝ)
-    (ζ : ℝ≥0 → Ω → Plane) : Set Ω :=
+    (τ : Ω → WithTop ℝ≥0) (ζ : ℝ≥0 → Ω → Plane) : Set Ω :=
   {ω | ∀ t : ℝ≥0, Real.sqrt μ ≤ z₀ + t → z₀ + t ≤ z →
-    ‖ζ t ω‖ ^ 2 < η ^ 2 * (z₀ + t)}
+    (t : WithTop ℝ≥0) < τ ω ∧ ‖ζ t ω‖ ^ 2 < η ^ 2 * (z₀ + t)}
 
-/-- **Covariance growth along the weak primary canard.** Uniformly for small positive `μ`, the
-diagonal entries of the covariance solution with zero initial covariance grow like `1 / |z|`
-before the fold and like `1 / √μ` in its central layer. The off-diagonal entries and the
-difference of the diagonal entries remain bounded. The deterministic reference path is the
-explicit weak canard, so no generic maximal-canard hypothesis is used.
+/-- **Covariance growth along the weak primary canard.** Fix `-1 < z₀ < 0` and a noise ratio
+`ρ > 0`. There are positive constants depending on `z₀` and `ρ` such that, uniformly for
+small positive `μ`, both diagonal covariance entries grow like `1 / |z|` on
+`z₀ + K μ |log μ| ≤ z ≤ -√μ` and like `1 / √μ` on `|z| ≤ √μ`. The off-diagonal entries and
+the difference of the diagonal entries remain bounded on `z₀ ≤ z ≤ √μ`. The deterministic
+reference path is the explicit weak canard, so no generic maximal-canard hypothesis is used.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
 (Theorem 6.1, (6.8)–(6.11), and Appendix B)][berglund2010hunting]. -/
@@ -122,23 +155,28 @@ public theorem_wanted covariance_growth_along_weak_canard
           |V μ z 0 1| ≤ cplus ∧ |V μ z 1 0| ≤ cplus ∧
             |V μ z 1 1 - V μ z 0 0| ≤ cplus
 
-/-- **Early escape from the weak primary canard.** For every sufficiently small tube factor
-`η > 0`, if the noise satisfies `σ |log σ|^γ₁ ≤ μ^(3/4)`, then the probability of remaining
-in the growing tube around the weak canard through `z` is at most
-`C₀ |log σ|^γ₂ exp (-κ (z² - μ) / (μ |log σ|))`. The process starts on the weak canard at
-the fixed local time `z₀`.
+/-- **Local early escape from the weak primary canard.** Fix `ρ > 0`. For every sufficiently
+small tube factor `η > 0`, constants `κ`, `C₀`, `γ₁`, `γ₂`, `μ₀`, and `σ₀` are then chosen.
+For `0 < μ < μ₀`, `0 < σ < σ₀`, and `z > √μ`, if
+`σ |log σ|^γ₁ ≤ μ^(3/4)`, then a maximal deviation started at zero on the weak canard at
+`z = √μ` stays alive and in the tube `‖ζ‖² < η² z'` for all `√μ ≤ z' ≤ z` with probability
+at most `C₀ |log σ|^γ₂ exp (-κ (z² - μ) / (μ |log σ|))`.
 
-The existential upper bound on `η` records the small-neighbourhood choice in (D.41)–(D.42),
-a prerequisite used in the proof before the displayed estimate of Theorem 6.4.
+The existential upper bound on `η` records the small-neighbourhood choice in (D.41)–(D.42).
+The process starts at `z = √μ` inside the small set used in Lemma D.5 and (D.56)–(D.61), as
+the proof does. The source does not prove this estimate for a path started on the weak canard
+at `z₀ < 0`; that extension would additionally require the strong Markov property at `z = √μ`
+and Proposition D.4.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-(Theorem 6.4, (6.18)–(6.20), and Appendix D)][berglund2010hunting]. -/
+(Theorem 6.4, (6.18)–(6.20), Lemma D.5, and Appendix D)][berglund2010hunting]. -/
 public theorem_wanted early_escape_from_weak_canard
     {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (F : Filtration ℝ≥0 mΩ) (z₀ ρ : ℝ)
+    (F : Filtration ℝ≥0 mΩ) (ρ : ℝ)
     (w : ℝ → ℝ → Fin 2 → ℝ≥0 → Ω → ℝ)
+    (τ : ℝ → ℝ → Ω → WithTop ℝ≥0)
     (ζ : ℝ → ℝ → ℝ≥0 → Ω → Plane)
-    (hz₀ : -1 < z₀ ∧ z₀ < 0) (hρ : 0 < ρ)
+    (hρ : 0 < ρ)
     (hw : ∀ μ σ i, 0 < μ → μ < 1 → 0 < σ → IsBrownianReal (w μ σ i) P)
     (hwAdapted : ∀ μ σ i, 0 < μ → μ < 1 → 0 < σ → Adapted F (w μ σ i))
     (hwIndep : ∀ μ σ, 0 < μ → μ < 1 → 0 < σ →
@@ -147,7 +185,7 @@ public theorem_wanted early_escape_from_weak_canard
       Indep (F s) (MeasurableSpace.comap
         (fun ω ↦ fun i ↦ w μ σ i t ω - w μ σ i s ω) inferInstance) P)
     (hζ : ∀ μ σ, 0 < μ → μ < 1 → 0 < σ →
-      IsWeakCanardDeviation P F (w μ σ) μ σ ρ z₀ (ζ μ σ))
+      IsWeakCanardDeviation P F (w μ σ) μ σ ρ (Real.sqrt μ) (τ μ σ) (ζ μ σ))
     (hζ₀ : ∀ μ σ, 0 < μ → μ < 1 → 0 < σ →
       ∀ᵐ ω ∂P, ζ μ σ 0 ω = 0) :
     ∃ η₀ : ℝ, 0 < η₀ ∧
@@ -157,7 +195,7 @@ public theorem_wanted early_escape_from_weak_canard
           0 < σ₀ ∧ σ₀ < 1 ∧
           ∀ μ σ z, 0 < μ → μ < μ₀ → 0 < σ → σ < σ₀ → Real.sqrt μ < z →
             σ * |Real.log σ| ^ γ₁ ≤ Real.rpow μ (3 / 4 : ℝ) →
-            P (staysInEarlyEscapeTube z₀ μ η z (ζ μ σ)) ≤
+            P (staysInEarlyEscapeTube (Real.sqrt μ) μ η z (τ μ σ) (ζ μ σ)) ≤
               ENNReal.ofReal (C₀ * |Real.log σ| ^ γ₂ *
                 Real.exp (-κ * (z ^ 2 - μ) / (μ * |Real.log σ|)))
 
