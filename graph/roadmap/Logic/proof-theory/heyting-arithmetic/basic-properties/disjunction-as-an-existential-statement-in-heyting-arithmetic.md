@@ -8,9 +8,9 @@ where $\neg \chi$ abbreviates $\chi \to \bot$ and $\chi \leftrightarrow \theta$ 
 
 ## Remarks
 
-The source states this equivalence "for all $\varphi, \psi$" (Sørensen–Urzyczyn, Theorem 11.4.1(3), p. 174); the page adds the assumption that $x$ is free in neither formula.
+The source states this equivalence for all formulas $\varphi$ and $\psi$, with no condition on $x$ (Sørensen–Urzyczyn, Theorem 11.4.1(3), p. 174); the page adds the assumption that $x$ is free in neither formula.
 
-The source's proof of this part reads "Follows from part 2." (p. 175), part 2 being the [existence property](existence-property-of-heyting-arithmetic.md); the page lists part 1, [decidability of equality](decidable-equality-in-heyting-arithmetic.md), under `## Proof depends on` instead.
+The source's proof of this part says only that it follows from part 2 (p. 175), part 2 being the [existence property](existence-property-of-heyting-arithmetic.md); the page lists part 1, [decidability of equality](decidable-equality-in-heyting-arithmetic.md), under `## Proof depends on` instead.
 
 ## Depends on
 

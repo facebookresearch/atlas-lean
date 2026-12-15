@@ -1,8 +1,8 @@
 # Kreisel's theorem on provably total functions
 
-A recursive function is provably total in Peano arithmetic if and only if it is provably total in [Heyting arithmetic](heyting-arithmetic.md): for a primitive recursive
+Peano arithmetic and [Heyting arithmetic](heyting-arithmetic.md) have the same provably total recursive functions: for a primitive recursive
 $t_f$, $\mathrm{PA} \vdash \forall x\, \exists y\, t_f(x, y) = 0$ exactly when $\mathrm{HA} \vdash \forall x\, \exists y\, t_f(x, y) = 0$. The same holds for every sentence $\forall x\, \exists y\, R(x, y)$
-with $R$ primitive recursive, and in particular, taking $R$ to be $\bot$, HA is consistent if and only if PA is.
+with $R$ primitive recursive, and in particular, taking $R$ to be $\bot$, the consistency of HA is equivalent to that of PA.
 
 The nontrivial direction applies the negative translation. Translating a PA derivation gives an intuitionistic derivation from the translated axioms, and these
 are theorems of HA: the translation of a quantifier-free axiom is equivalent to it because equality of numbers is decidable in HA, and the translation of an

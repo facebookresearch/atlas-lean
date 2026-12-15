@@ -8,7 +8,7 @@ then $\mathrm{HA} \vdash \exists x\, \varphi(x)$. Here $\neg \chi$ abbreviates $
 
 ## Remarks
 
-The source states this part as "If $\mathrm{HA} \vdash \forall x\, (\varphi(x) \vee \neg\varphi(x))$ and $\mathrm{HA} \vdash \neg\neg\exists x\, \varphi(x)$ then $\mathrm{HA} \vdash \exists x\, \varphi(x)$. (Markov’s Principle)" (Sørensen–Urzyczyn, Theorem 11.4.1(5), p. 174), without the assumption that $\exists x\, \varphi(x)$ is closed; the page adds this assumption.
+The source states this part, which it names Markov's Principle, with the same two premises and the same conclusion (Sørensen–Urzyczyn, Theorem 11.4.1(5), p. 174), without the assumption that $\exists x\, \varphi(x)$ is closed; the page adds this assumption.
 
 ## Depends on
 
@@ -22,7 +22,7 @@ The source states this part as "If $\mathrm{HA} \vdash \forall x\, (\varphi(x) \
 
 ## Expansion
 
-This page becomes ready once this proof prerequisite is stated: the standard model $\mathbb{N}$, with each primitive recursive function symbol of the language of HA read as the function that its defining equations define, satisfies the axioms of HA, so that by soundness every closed formula derivable from them in classical logic is true in $\mathbb{N}$. The source's proof uses this in its first step, "From $\mathrm{HA} \vdash \neg\neg\exists x\, \varphi(x)$ it follows that $\mathrm{PA} \vdash \exists x\, \varphi(x)$, and thus $\mathcal{N} \models \varphi(\underline{k})$, for some $k$." (p. 175); the linked page on the natural numbers covers the language of arithmetic without these function symbols. Leads: that page's proof, and the remark of the lecture notes that every primitive recursive function can be uniquely defined by equational axioms (Section 11.3, p. 173).
+This page becomes ready once this proof prerequisite is stated: the standard model $\mathbb{N}$, with each primitive recursive function symbol of the language of HA read as the function that its defining equations define, satisfies the axioms of HA, so that by soundness every closed formula derivable from them in classical logic is true in $\mathbb{N}$. The source's proof uses this in its first step, which passes from $\mathrm{HA} \vdash \neg\neg\exists x\, \varphi(x)$ to $\mathrm{PA} \vdash \exists x\, \varphi(x)$ and from there to $\mathcal{N} \models \varphi(\underline{k})$ for some $k$ (p. 175); the linked page on the natural numbers covers the language of arithmetic without these function symbols. Leads: that page's proof, and the lecture notes' remark that equational axioms define each primitive recursive function uniquely (Section 11.3, p. 173).
 
 ## Sources
 
