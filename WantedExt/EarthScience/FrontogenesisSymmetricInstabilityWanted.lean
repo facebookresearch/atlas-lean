@@ -46,31 +46,37 @@ noncomputable section
 
 /-! ## Hoskins–Bretherton frontogenesis -/
 
-/-- Horizontal partial derivative `∂_X Ψ (X, Z) = d/dX' Ψ (X', Z)` at `X' = X`. -/
+/-- **Horizontal partial derivative.** The derivative $\partial_X \Psi(X, Z)$, taken in the
+first argument at fixed height $Z$. -/
 def partialX (Ψ : ℝ → ℝ → ℝ) (X Z : ℝ) : ℝ :=
   deriv (fun X' => Ψ X' Z) X
 
-/-- Second horizontal partial derivative `∂_X² Ψ (X, Z)`. -/
+/-- **Second horizontal partial derivative.** The derivative $\partial_X^2 \Psi(X, Z)$. -/
 def partialXX (Ψ : ℝ → ℝ → ℝ) (X Z : ℝ) : ℝ :=
   deriv (fun X' => deriv (fun X'' => Ψ X'' Z) X') X
 
-/-- Second vertical partial derivative `∂_Z² Ψ (X, Z)` (used at interior heights). -/
+/-- **Second vertical partial derivative.** The derivative $\partial_Z^2 \Psi(X, Z)$, used at
+interior heights. -/
 def partialZZ (Ψ : ℝ → ℝ → ℝ) (X Z : ℝ) : ℝ :=
   deriv (fun Z' => deriv (fun Z'' => Ψ X Z'') Z') Z
 
-/-- Vertical derivative `∂_Z Ψ (X, Z)` taken within the closed slab `0 ≤ Z ≤ H`
-(one-sided on the lids `Z = 0` and `Z = H`). -/
+/-- **One-sided vertical derivative on the slab.** The derivative $\partial_Z \Psi(X, Z)$
+taken within the closed slab $0 \le Z \le H$, so it is one-sided on the lids $Z = 0$ and
+$Z = H$. -/
 def partialZSlab (H : ℝ) (Ψ : ℝ → ℝ → ℝ) (X Z : ℝ) : ℝ :=
   derivWithin (fun Z' => Ψ X Z') (Icc 0 H) Z
 
-/-- Time slice `(X, Z) ↦ Φ (X, Z, T)` of a function of `(X, Z, T)`. -/
+/-- **Time slice.** The function $(X, Z) \mapsto \Phi(X, Z, T)$ obtained from a function of
+$(X, Z, T)$ by fixing the time $T$. -/
 def timeSlice (Φ : ℝ → ℝ → ℝ → ℝ) (T : ℝ) : ℝ → ℝ → ℝ :=
   fun X Z => Φ X Z T
 
-/-- `Ψ` solves the Hoskins–Bretherton Neumann problem in geostrophic coordinates on the
-strip `ℝ × [0, H]`: `Ψ` is `C²` on the closed strip,
-`∂_X² Ψ + (f² / N²) ∂_Z² Ψ = f²` for `0 < Z < H`, `∂_Z Ψ = b₀` on `Z = 0`,
-`∂_Z Ψ = b_H` on `Z = H`, and `∂_X Ψ → 0` as `|X| → ∞` uniformly in `Z ∈ [0, H]`. -/
+/-- **Hoskins–Bretherton Neumann problem.** The predicate that $\Psi$ solves the
+Hoskins–Bretherton Neumann problem in geostrophic coordinates on the strip
+$\mathbb{R} \times [0, H]$: $\Psi$ is $C^2$ on the closed strip,
+$\partial_X^2 \Psi + (f^2 / N^2)\, \partial_Z^2 \Psi = f^2$ for $0 < Z < H$,
+$\partial_Z \Psi = b_0$ on $Z = 0$, $\partial_Z \Psi = b_H$ on $Z = H$, and
+$\partial_X \Psi \to 0$ as $|X| \to \infty$ uniformly in $Z \in [0, H]$. -/
 def IsSGNeumannSolution (f N2 H : ℝ) (b0 bH : ℝ → ℝ) (Ψ : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (fun p : ℝ × ℝ => Ψ p.1 p.2) (univ ×ˢ Icc 0 H) ∧
   (∀ X : ℝ, ∀ Z ∈ Ioo 0 H, partialXX Ψ X Z + f ^ 2 / N2 * partialZZ Ψ X Z = f ^ 2) ∧
@@ -78,45 +84,52 @@ def IsSGNeumannSolution (f N2 H : ℝ) (b0 bH : ℝ → ℝ) (Ψ : ℝ → ℝ �
   (∀ X : ℝ, partialZSlab H Ψ X H = bH X) ∧
   (∀ ε > 0, ∃ R : ℝ, ∀ X : ℝ, R ≤ |X| → ∀ Z ∈ Icc 0 H, |partialX Ψ X Z| ≤ ε)
 
-/-- Lower-lid buoyancy in geostrophic coordinates, advected by the deformation
-`DX/Dt = -α X`: `b(X, 0, T) = β₀ (X e^{α T})`. -/
+/-- **Lower-lid buoyancy.** The buoyancy in geostrophic coordinates on the lower lid,
+advected by the deformation $DX/Dt = -\alpha X$: $b(X, 0, T) = \beta_0(X e^{\alpha T})$. -/
 def hbLowerLid (α : ℝ) (β0 : ℝ → ℝ) (T X : ℝ) : ℝ :=
   β0 (X * Real.exp (α * T))
 
-/-- Upper-lid buoyancy in geostrophic coordinates:
-`b(X, H, T) = N² H + β_H (X e^{α T})`. -/
+/-- **Upper-lid buoyancy.** The buoyancy in geostrophic coordinates on the upper lid,
+$b(X, H, T) = N^2 H + \beta_H(X e^{\alpha T})$. -/
 def hbUpperLid (α N2 H : ℝ) (βH : ℝ → ℝ) (T X : ℝ) : ℝ :=
   N2 * H + βH (X * Real.exp (α * T))
 
-/-- Jacobian of the map from geostrophic to physical position,
-`J = ∂x/∂X = 1 - f⁻² ∂_X² Φ` (equal to `f / (f + ∂_x v_g)`). -/
+/-- **Jacobian of the geostrophic map.** The Jacobian of the map from geostrophic to
+physical position, $J = \partial x / \partial X = 1 - f^{-2} \partial_X^2 \Phi$, equal to
+$f / (f + \partial_x v_g)$. -/
 def hbJacobian (f : ℝ) (Ψ : ℝ → ℝ → ℝ) (X Z : ℝ) : ℝ :=
   1 - partialXX Ψ X Z / f ^ 2
 
-/-- Physical cross-front position `x = X - f⁻² ∂_X Φ`. -/
+/-- **Physical cross-front position.** The position $x = X - f^{-2} \partial_X \Phi$. -/
 def hbPhysicalPosition (f : ℝ) (Ψ : ℝ → ℝ → ℝ) (X Z : ℝ) : ℝ :=
   X - partialX Ψ X Z / f ^ 2
 
 /-- **Hoskins–Bretherton semigeostrophic frontogenesis.**
-On an `f`-plane (`f > 0`) between rigid lids `Z = 0` and `Z = H`, with confluent strain
-rate `α > 0` and uniform initial potential vorticity `q₀ > 0` (so `N² = q₀ / f`), let the
-initial lid buoyancy be `β₀(X)` at `Z = 0` and `N² H + β_H(X)` at `Z = H`, where `β₀`,
-`β_H` are smooth with bounded derivatives, share far-field limits `β₊ ≠ β₋` as
-`X → ±∞`, are integrable perturbations of these limits on the half-lines, and satisfy
-`∫ (β_H - β₀) dX = 0`. Then, in geostrophic coordinates `(X, Z, T)`:
-1. There is a modified potential `Φ`, smooth on `ℝ × [0, H] × [0, ∞)`, which for every
-   `T ≥ 0` solves `∂_X² Φ + (f² / N²) ∂_Z² Φ = f²` with Neumann data
-   `∂_Z Φ = β₀(X e^{α T})` on `Z = 0`, `∂_Z Φ = N² H + β_H(X e^{α T})` on `Z = H`
-   (the lid buoyancy is advected by `DX/Dt = -α X` and conserved, `Db/Dt = 0`), and
-   `∂_X Φ → 0` as `|X| → ∞`; this determines `Φ` up to an additive constant.
-2. The Jacobian `J = 1 - f⁻² ∂_X² Φ` tends to `1` as `|X| → ∞`, is harmonic in the
-   stretched variables (`∂_X² J + (f² / N²) ∂_Z² J = 0`), and its infimum over the
-   closed strip is attained (or approached) on a lid.
-3. If initially `J > 0` (equivalently `f + ∂_x v_g > 0`), then the collapse time `T*`
-   is finite and positive: for `0 ≤ T < T*`, `J > 0` and `X ↦ x = X - f⁻² ∂_X Φ` is an
-   increasing bijection of each level; at `T*` the Jacobian vanishes at a lid point;
-   and as `T ↑ T*` the lid relative vorticity `∂_x v_g = f (1 / J - 1)` and the lid
-   cross-front buoyancy gradient `∂_x b = (∂_X b) / J` are unbounded (a surface front).
+On an $f$-plane ($f > 0$) between rigid lids $Z = 0$ and $Z = H$, with confluent strain
+rate $\alpha > 0$ and uniform initial potential vorticity $q_0 > 0$ (so $N^2 = q_0 / f$),
+let the initial lid buoyancy be $\beta_0(X)$ at $Z = 0$ and $N^2 H + \beta_H(X)$ at $Z = H$,
+where $\beta_0$ and $\beta_H$ are smooth with bounded derivatives, share far-field limits
+$\beta_+ \ne \beta_-$ as $X \to \pm\infty$, are integrable perturbations of these limits on
+the half-lines, and satisfy $\int (\beta_H - \beta_0)\, dX = 0$. Then, in geostrophic
+coordinates $(X, Z, T)$:
+1. There is a modified potential $\Phi$, smooth on
+   $\mathbb{R} \times [0, H] \times [0, \infty)$, which for every $T \ge 0$ solves
+   $\partial_X^2 \Phi + (f^2 / N^2)\, \partial_Z^2 \Phi = f^2$ with Neumann data
+   $\partial_Z \Phi = \beta_0(X e^{\alpha T})$ on $Z = 0$ and
+   $\partial_Z \Phi = N^2 H + \beta_H(X e^{\alpha T})$ on $Z = H$ (the lid buoyancy is
+   advected by $DX/Dt = -\alpha X$ and conserved, $Db/Dt = 0$), and
+   $\partial_X \Phi \to 0$ as $|X| \to \infty$; this determines $\Phi$ up to an additive
+   constant.
+2. The Jacobian $J = 1 - f^{-2} \partial_X^2 \Phi$ tends to $1$ as $|X| \to \infty$, is
+   harmonic in the stretched variables
+   ($\partial_X^2 J + (f^2 / N^2)\, \partial_Z^2 J = 0$), and its infimum over the closed
+   strip is attained (or approached) on a lid.
+3. If initially $J > 0$ (equivalently $f + \partial_x v_g > 0$), then the collapse time
+   $T^*$ is finite and positive: for $0 \le T < T^*$, $J > 0$ and
+   $X \mapsto x = X - f^{-2} \partial_X \Phi$ is an increasing bijection of each level; at
+   $T^*$ the Jacobian vanishes at a lid point; and as $T \uparrow T^*$ the lid relative
+   vorticity $\partial_x v_g = f (1 / J - 1)$ and the lid cross-front buoyancy gradient
+   $\partial_x b = (\partial_X b) / J$ are unbounded (a surface front).
 
 Sources: B. J. Hoskins and F. P. Bretherton, *Atmospheric frontogenesis models:
 mathematical formulation and solution*, Journal of the Atmospheric Sciences 29 (1972);
@@ -173,31 +186,33 @@ public theorem_wanted hoskins_bretherton_semigeostrophic_frontogenesis
 
 /-! ## Benamou–Brenier–Cullen optimal-transport formulation -/
 
-/-- Coordinate gradient `∇g(X) = (∂₁g(X), ∂₂g(X), ∂₃g(X))` on `ℝ³ = Fin 3 → ℝ`,
-computed from the Fréchet derivative on the coordinate vectors. -/
+/-- **Coordinate gradient on three-space.** The gradient
+$\nabla g(X) = (\partial_1 g(X), \partial_2 g(X), \partial_3 g(X))$ on $\mathbb{R}^3$,
+computed by applying the Fréchet derivative to the coordinate vectors. -/
 def grad3 (g : (Fin 3 → ℝ) → ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => fderiv ℝ g X (Pi.single i 1)
 
-/-- Dual semigeostrophic velocity in geostrophic coordinates,
-`w(X) = J(X - ∇P*(X))` with `J(a₁, a₂, a₃) = (-a₂, a₁, 0)` (coordinates indexed from 0
-here, so `w = (-(X₁ - ∂₁P*), X₀ - ∂₀P*, 0)`). -/
+/-- **Dual semigeostrophic velocity.** The velocity in geostrophic coordinates,
+$w(X) = J(X - \nabla P^*(X))$ with $J(a_1, a_2, a_3) = (-a_2, a_1, 0)$; with coordinates
+indexed from $0$, this reads $w = (-(X_1 - \partial_1 P^*), X_0 - \partial_0 P^*, 0)$. -/
 def sgDualVelocity (Pstar : (Fin 3 → ℝ) → ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-(X 1 - grad3 Pstar X 1), X 0 - grad3 Pstar X 0, 0]
 
-/-- **Benamou–Brenier–Cullen optimal-transport formulation of the semigeostrophic
-equations (global weak existence for the dual problem).**
-Let `Ω ⊆ ℝ³` be a bounded open set normalized to `|Ω| = 1` (with `f = 1`), and let
-`ν₀ ≥ 0` be a compactly supported probability density in `L^p(ℝ³)` for some `p > 1`.
-Then for every `T > 0` the dual problem
-`∂_t ν + ∇_X · (ν w) = 0`, `w = J(X - ∇P_t*(X))`, `det D² P_t* = ν_t`,
-`∇P_t*(X) ∈ Ω̄`, has a weak solution on `[0, T]`: `ν_t ≥ 0` with support in a fixed
-ball, `ν ∈ L^∞(0, T; L^p)`, `P_t*` convex, `∇P_t*` pushing `ν_t` forward to Lebesgue
-measure on `Ω` (the Brenier solution of the second boundary-value problem for the
-Monge–Ampère equation) with `∇P_t* ∈ Ω̄` on the support of `ν_t`, the field `w` weakly
+/-- **Benamou–Brenier–Cullen optimal-transport formulation.**
+Global weak existence for the dual problem of the semigeostrophic equations. Let
+$\Omega \subseteq \mathbb{R}^3$ be a bounded open set normalized to $|\Omega| = 1$ (with
+$f = 1$), and let $\nu_0 \ge 0$ be a compactly supported probability density in
+$L^p(\mathbb{R}^3)$ for some $p > 1$. Then for every $T > 0$ the dual problem
+$\partial_t \nu + \nabla_X \cdot (\nu w) = 0$, $w = J(X - \nabla P_t^*(X))$,
+$\det D^2 P_t^* = \nu_t$, $\nabla P_t^*(X) \in \overline{\Omega}$, has a weak solution on
+$[0, T]$: $\nu_t \ge 0$ with support in a fixed ball, $\nu \in L^\infty(0, T; L^p)$,
+$P_t^*$ convex, $\nabla P_t^*$ pushing $\nu_t$ forward to Lebesgue measure on $\Omega$ (the
+Brenier solution of the second boundary-value problem for the Monge–Ampère equation) with
+$\nabla P_t^* \in \overline{\Omega}$ on the support of $\nu_t$, the field $w$ weakly
 divergence-free, and the transport equation holding against every compactly supported
-`C¹` test function on `[0, T) × ℝ³` with initial datum `ν₀`.
+$C^1$ test function on $[0, T) \times \mathbb{R}^3$ with initial datum $\nu_0$.
 
-The physical-space equivalence for smooth solutions with `D² P_t` positive definite,
+The physical-space equivalence for smooth solutions with $D^2 P_t$ positive definite,
 which motivates this dual problem, is described in the roadmap page and is not part of
 this target statement.
 
@@ -236,72 +251,80 @@ public theorem_wanted benamou_brenier_cullen_semigeostrophic_ot
 
 /-! ## Stone–Hoskins symmetric instability -/
 
-/-- Inertial frequency squared `F² = f (f - ∂_y U)`. -/
+/-- **Inertial frequency squared.** $F^2 = f (f - \partial_y U)$. -/
 def siF2 (f Uy : ℝ) : ℝ := f * (f - Uy)
 
-/-- Baroclinicity `S² = ∂_y B = -f ∂_z U` (thermal wind balance `f ∂_z U = -∂_y B`). -/
+/-- **Baroclinicity.** $S^2 = \partial_y B = -f \partial_z U$, by thermal wind balance
+$f \partial_z U = -\partial_y B$. -/
 def siS2 (f Uz : ℝ) : ℝ := -f * Uz
 
-/-- Ertel potential vorticity of the basic state,
-`q = (f - ∂_y U) N² + ∂_z U ∂_y B` with `∂_y B = -f ∂_z U`. -/
+/-- **Ertel potential vorticity of the basic state.**
+$q = (f - \partial_y U) N^2 + \partial_z U \, \partial_y B$ with
+$\partial_y B = -f \partial_z U$. -/
 def siErtelPV (f Uy Uz N2 : ℝ) : ℝ := (f - Uy) * N2 + Uz * (-f * Uz)
 
-/-- Plane-wave growth rate squared
-`σ²(l, m) = -(N² l² - 2 S² l m + F² m²) / (l² + m²)`. -/
+/-- **Plane-wave growth rate squared.**
+$\sigma^2(l, m) = -(N^2 l^2 - 2 S^2 l m + F^2 m^2) / (l^2 + m^2)$. -/
 def siGrowthRateSq (N2 F2 S2 l m : ℝ) : ℝ :=
   -(N2 * l ^ 2 - 2 * S2 * l * m + F2 * m ^ 2) / (l ^ 2 + m ^ 2)
 
-/-- Smaller eigenvalue of the matrix with rows `(N², -S²)` and `(-S², F²)`:
-`λ_min = (N² + F²)/2 - √(((N² - F²)/2)² + S⁴)`. -/
+/-- **Smaller eigenvalue of the slantwise stability matrix.** For the matrix with rows
+$(N^2, -S^2)$ and $(-S^2, F^2)$,
+$\lambda_{\min} = (N^2 + F^2)/2 - \sqrt{((N^2 - F^2)/2)^2 + S^4}$. -/
 def siLambdaMin (N2 F2 S2 : ℝ) : ℝ :=
   (N2 + F2) / 2 - Real.sqrt (((N2 - F2) / 2) ^ 2 + S2 ^ 2)
 
-/-- Maximal growth rate squared
-`σ_max² = √(((N² - F²)/2)² + S⁴) - (N² + F²)/2 = -λ_min`. -/
+/-- **Maximal growth rate squared.**
+$\sigma_{\max}^2 = \sqrt{((N^2 - F^2)/2)^2 + S^4} - (N^2 + F^2)/2 = -\lambda_{\min}$. -/
 def siSigmaMaxSq (N2 F2 S2 : ℝ) : ℝ :=
   Real.sqrt (((N2 - F2) / 2) ^ 2 + S2 ^ 2) - (N2 + F2) / 2
 
-/-- Symmetric plane wave `ψ(t, y, z) = e^{σ t} cos(l y + m z)`. -/
+/-- **Symmetric plane wave.** $\psi(t, y, z) = e^{\sigma t} \cos(l y + m z)$. -/
 def siPlaneWave (σ l m : ℝ) (t y z : ℝ) : ℝ :=
   Real.exp (σ * t) * Real.cos (l * y + m * z)
 
-/-- Second partial derivative `∂_y² ψ(t, y, z)`. -/
+/-- **Second meridional derivative.** $\partial_y^2 \psi(t, y, z)$. -/
 def siDyy (ψ : ℝ → ℝ → ℝ → ℝ) (t y z : ℝ) : ℝ :=
   deriv (fun y' => deriv (fun y'' => ψ t y'' z) y') y
 
-/-- Second partial derivative `∂_z² ψ(t, y, z)`. -/
+/-- **Second vertical derivative.** $\partial_z^2 \psi(t, y, z)$. -/
 def siDzz (ψ : ℝ → ℝ → ℝ → ℝ) (t y z : ℝ) : ℝ :=
   deriv (fun z' => deriv (fun z'' => ψ t y z'') z') z
 
-/-- Mixed partial derivative `∂_y ∂_z ψ(t, y, z)`. -/
+/-- **Mixed meridional-vertical derivative.** $\partial_y \partial_z \psi(t, y, z)$. -/
 def siDyz (ψ : ℝ → ℝ → ℝ → ℝ) (t y z : ℝ) : ℝ :=
   deriv (fun y' => deriv (fun z' => ψ t y' z') z) y
 
-/-- Linearized symmetric-disturbance operator
-`∂_t² ∇² ψ + N² ∂_y² ψ - 2 S² ∂_y ∂_z ψ + F² ∂_z² ψ`, with `∇² = ∂_y² + ∂_z²`. -/
+/-- **Linearized symmetric-disturbance operator.** The operator
+$\partial_t^2 \nabla^2 \psi + N^2 \psi_{yy} - 2 S^2 \psi_{yz} + F^2 \psi_{zz}$, where subscripts
+denote partial derivatives and $\nabla^2 = \partial_y^2 + \partial_z^2$. -/
 def siOperator (N2 F2 S2 : ℝ) (ψ : ℝ → ℝ → ℝ → ℝ) (t y z : ℝ) : ℝ :=
   deriv (fun t' => deriv (fun t'' => siDyy ψ t'' y z + siDzz ψ t'' y z) t') t +
     N2 * siDyy ψ t y z - 2 * S2 * siDyz ψ t y z + F2 * siDzz ψ t y z
 
 /-- **Stone–Hoskins symmetric instability criterion.**
-For an inviscid Boussinesq basic state on an `f`-plane (`f ≠ 0`) with uniform gradients
-`∂_y U`, `∂_z U`, thermal wind balance `∂_y B = -f ∂_z U`, and `N² = ∂_z B > 0`:
-0. `f q = F² N² - S⁴`.
-1. The plane wave `e^{σ t} cos(l y + m z)`, `(l, m) ≠ (0, 0)`, solves the linearized
-   symmetric equation iff `σ² = -(N² l² - 2 S² l m + F² m²) / (l² + m²)`; an
-   exponentially growing (`σ > 0`) symmetric mode exists iff `f q < 0`
-   (Hoskins' criterion).
-2. The supremum of `σ²` over nonzero wavevectors is attained and equals
-   `σ_max² = √(((N² - F²)/2)² + S⁴) - (N² + F²)/2 = -λ_min`, attained exactly by
-   eigenvectors of `λ_min` for the matrix with rows `(N², -S²)`, `(-S², F²)`.
-3. For uniform vertical shear `U = Λ z` (`∂_y U = 0`, `∂_z U = Λ ≠ 0`) with
-   `Ri = N² / Λ²`: `f q = f² N² (1 - Ri⁻¹)`, so instability occurs iff `Ri < 1`; and for
-   fixed `Ri ∈ (0, 1)`, `σ_max ~ |f| (Ri⁻¹ - 1)^{1/2}` as `N² / f² → ∞`
-   (here `F² = f²`, `S² = -f Λ`, `Λ = √(N² / Ri)`).
+For an inviscid Boussinesq basic state on an $f$-plane ($f \ne 0$) with uniform gradients
+$\partial_y U$ and $\partial_z U$, thermal wind balance $\partial_y B = -f \partial_z U$,
+and $N^2 = \partial_z B > 0$:
+0. $f q = F^2 N^2 - S^4$.
+1. The plane wave $e^{\sigma t} \cos(l y + m z)$ with $(l, m) \ne (0, 0)$ solves the
+   linearized symmetric equation iff
+   $\sigma^2 = -(N^2 l^2 - 2 S^2 l m + F^2 m^2) / (l^2 + m^2)$; an exponentially growing
+   ($\sigma > 0$) symmetric mode exists iff $f q < 0$ (Hoskins' criterion).
+2. The supremum of $\sigma^2$ over nonzero wavevectors is attained and equals
+   $\sigma_{\max}^2 = \sqrt{((N^2 - F^2)/2)^2 + S^4} - (N^2 + F^2)/2 = -\lambda_{\min}$,
+   attained exactly by eigenvectors of $\lambda_{\min}$ for the matrix with rows
+   $(N^2, -S^2)$ and $(-S^2, F^2)$.
+3. For uniform vertical shear $U = \Lambda z$ ($\partial_y U = 0$,
+   $\partial_z U = \Lambda \ne 0$) with $\mathrm{Ri} = N^2 / \Lambda^2$:
+   $f q = f^2 N^2 (1 - \mathrm{Ri}^{-1})$, so instability occurs iff $\mathrm{Ri} < 1$; and
+   for fixed $\mathrm{Ri} \in (0, 1)$, $\sigma_{\max} \sim |f| (\mathrm{Ri}^{-1} - 1)^{1/2}$
+   as $N^2 / f^2 \to \infty$ (here $F^2 = f^2$, $S^2 = -f \Lambda$,
+   $\Lambda = \sqrt{N^2 / \mathrm{Ri}}$).
 
 Stone's comparison of symmetric, baroclinic and Kelvin–Helmholtz growth rates in the
-non-geostrophic Eady problem (`Ri_c ≈ 0.95`) is an approximate numerical classification
-described in the roadmap page and is not part of this target statement.
+non-geostrophic Eady problem ($\mathrm{Ri}_c \approx 0.95$) is an approximate numerical
+classification described in the roadmap page and is not part of this target statement.
 
 Sources: P. H. Stone, *On non-geostrophic baroclinic stability*, Journal of the
 Atmospheric Sciences 23 (1966); B. J. Hoskins, *The role of potential vorticity in
