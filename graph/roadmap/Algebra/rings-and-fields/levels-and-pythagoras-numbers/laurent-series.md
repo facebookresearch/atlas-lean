@@ -22,10 +22,8 @@ The outstanding proof input is the equality case of the nondyadic Henselian disc
 
 ## Related results
 
-- [Formal Laurent series](https://github.com/facebookresearch/atlas-lean/blob/d9c733b272052b8552fe1a55b5481666fb003a7c/graph/roadmap/RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/bounded-below-coefficients.md)
-- [The fraction field of the power series ring over a field](https://github.com/facebookresearch/atlas-lean/blob/d9c733b272052b8552fe1a55b5481666fb003a7c/graph/roadmap/RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/field-of-fractions.md)
-- [When a field admits an order](https://github.com/facebookresearch/atlas-lean/blob/5c6b2a42fdac92ef2c880ff8a92d8f00a78a20e2/graph/roadmap/Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/field-orderability.md)
+- [When a field admits an order](../sums-of-squares-and-orderable-fields/field-orderability.md)
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.3), p. 4, definition of the modified invariant, and (3.2), p. 5, for the one-variable Laurent series formula, with Proposition 3.1 immediately preceding it.
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.3), p. 4, definition of the modified invariant, and (3.2), p. 5, for the one-variable Laurent series formula, with Proposition 3.1 immediately preceding it.

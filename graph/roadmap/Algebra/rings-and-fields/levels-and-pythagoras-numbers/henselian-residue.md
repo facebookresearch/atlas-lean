@@ -4,6 +4,7 @@ Let $A$ be a commutative Henselian local ring with identity in which $2$ is inve
 
 ## Depends on
 
+- [Henselian local ring](../../../RingTheory/valuation-rings/henselian-local-ring-criteria/henselian-local-ring.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../commutative-ring-with-identity.md)
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
@@ -21,8 +22,8 @@ The additional input is the Henselian lifting of square representations of units
 
 ## Related results
 
-- [Henselian local ring](https://github.com/facebookresearch/atlas-lean/blob/7d261e516b10536593081f929b9b5e7c861cba2c/graph/roadmap/RingTheory/valuation-rings/henselian-local-ring-criteria/henselian-local-ring.md)
+- [Henselian local ring](../../../RingTheory/valuation-rings/henselian-local-ring-criteria/henselian-local-ring.md)
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.2)(2)(ii), p. 4: the level equality and the inclusion for units, here spelling out the latter when the residue-field bound is finite.
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.2)(2)(ii), p. 4: the level equality and the inclusion for units, here spelling out the latter when the residue-field bound is finite.

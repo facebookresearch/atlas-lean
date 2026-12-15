@@ -8,6 +8,7 @@ The equality includes the case of infinite level.
 
 ## Depends on
 
+- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [Field](../field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../domain.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
@@ -24,9 +25,8 @@ The missing inputs are the behavior of level under evaluation on the polynomial 
 
 ## Related results
 
-- [Fraction classes of an integral domain form a field](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [The fraction field of the power series ring over a field](https://github.com/facebookresearch/atlas-lean/blob/d9c733b272052b8552fe1a55b5481666fb003a7c/graph/roadmap/RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/field-of-fractions.md)
+- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.2)(5), p. 4, first display, combining (2)–(4).
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.2)(5), p. 4, first display, combining (2)–(4).
