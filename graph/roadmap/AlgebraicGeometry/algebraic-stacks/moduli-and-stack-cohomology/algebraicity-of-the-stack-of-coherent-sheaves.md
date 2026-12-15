@@ -35,7 +35,6 @@ Prove the strong formal effectiveness used to apply Artin's Axioms, Lemma [Tag 0
 - [Artin's criterion for algebraicity of stacks](../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](../artin-and-deligne-mumford-stacks/rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Fpqc descent of finiteness and flatness of quasi-coherent sheaves](../flat-descent/fpqc-descent-of-quasi-coherent-module-properties.md)
-
 - [The coherent-sheaf category is a stack in groupoids](stack-of-coherent-sheaves/stack-in-groupoids.md)
 - [The Isom functor for flat modules with proper support is affine of finite presentation](stack-of-coherent-sheaves/isom-affine-of-finite-presentation.md)
 - [Representability of the diagonal of the coherent-sheaf category](stack-of-coherent-sheaves/representable-diagonal.md)

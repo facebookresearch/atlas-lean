@@ -5,13 +5,14 @@ Let $S$ be a locally Noetherian scheme and let $\mathcal{X}$ be a [category fibe
 1. the diagonal $\Delta\colon\mathcal{X}\to\mathcal{X}\times\mathcal{X}$ is [representable by algebraic spaces](representable-diagonal-characterizations-for-stacks.md);
 2. $\mathcal{X}$ has the [strong Rim–Schlessinger condition $(\mathrm{RS}^*)$](rim-schlessinger-condition-for-algebraic-stacks.md);
 3. $\mathcal{X}$ is [limit preserving](artins-criterion-for-algebraicity-of-stacks.md); and
-4. every system $(\xi_n)$ of the form in Artin's Axioms, Remark [Tag 0CXT](https://stacks.math.columbia.edu/tag/0CXT), with rings $R_n$ such that $\operatorname{Ker}(R_m\to R_n)$ is an ideal of square zero for all $m\geq n$, is effective.
+4. for every affine open $\operatorname{Spec}(\Lambda)\subset S$, every inverse system $(R_n)$ of $\Lambda$-algebras with surjective transition maps such that $\operatorname{Ker}(R_m\to R_n)$ is an ideal of square zero for all $m\geq n$, and every system $(\xi_n)$ of objects of $\mathcal{X}$ lying over the system $(\operatorname{Spec}(R_n))$, there is an object $\xi$ of $\mathcal{X}$ over $\operatorname{Spec}(\lim_n R_n)$ whose restriction to $\operatorname{Spec}(R_n)$ gives the system $(\xi_n)$.
 
 **Lemma.** Then $\mathcal{X}$ satisfies [openness of versality](artins-criterion-for-algebraicity-of-stacks.md).
 
 ## Expansion
 
-Prove Artin's Axioms, Lemma [Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU).
+- Define a locally Noetherian scheme (Properties, Definition 01OV).
+- Prove Artin's Axioms, Lemma [Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU).
 
 ## Depends on
 
