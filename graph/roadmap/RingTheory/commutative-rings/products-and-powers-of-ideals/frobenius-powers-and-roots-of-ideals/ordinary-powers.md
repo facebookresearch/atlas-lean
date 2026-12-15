@@ -17,6 +17,10 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 - [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
 
+## Expansion
+
+- Prove that $J^{[q']}\subseteq J^{q'}$ for every ideal $J$ of $R$ (used without proof in Blickle, Mustață and Smith, §2.1, proof of Lemma 2.4(6), p. 5).
+
 ## Related results
 
 - [Adding iteration indices composes the Frobenius endomorphisms](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/composition.md)
