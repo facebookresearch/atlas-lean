@@ -26,7 +26,7 @@ A $K$-vector-space basis of $I_t^{(k)}$ consists of the standard bitableaux $\Si
 - [The straightening law for standard bitableaux](straightening-law.md), for the $K$-basis of $K[X]$ by standard bitableaux and the straightening relations.
 - [Straightening does not decrease shape](straightening-does-not-decrease-shape.md), for $\gamma_t(\Sigma)\ge\gamma_t(\Delta)$ for the standard constituents.
 - [Induction by inverting the corner entry](induction-lemma-inverting-corner.md), for induction on $t$ after inverting $X_{mn}$.
-- [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md), for the value of $\gamma_t$ on a minor and hence on products.
+- [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md), for the value of $\gamma_t$ on a minor.
 
 ## Expansion
 
