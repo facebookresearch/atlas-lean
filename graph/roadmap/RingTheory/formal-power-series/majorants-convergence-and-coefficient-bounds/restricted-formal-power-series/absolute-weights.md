@@ -1,4 +1,4 @@
-# Changing the signs of weights preserves restrictedness
+# Replacing the weights by their absolute values preserves restrictedness
 
 Let $f$ be a formal series in variables indexed by a set $S$ over a normed ring $R$. For arbitrary real weights $c:S\to\mathbb R$, set $d(s)=|c(s)|$ for each $s$. Then $f$ is restricted at $d$ if and only if it is restricted at $c$. The condition compared is convergence of the weighted coefficient family to zero, not equality of its signed terms.
 

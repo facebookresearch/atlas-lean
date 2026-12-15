@@ -1,6 +1,6 @@
 # The coefficient-tail test in one variable
 
-Let $R$ be a normed ring, $c\in\mathbb R$, and $f=\sum_{n\ge0}a_nX^n$ a formal power series. Then $f$ is restricted at $c$ if and only if the real sequence $\bigl(\lVert a_n\rVert c^n\bigr)_{n\ge0}$ tends to zero as $n\to\infty$. Equivalently, for every $\varepsilon>0$ there is $N$ such that $|\lVert a_n\rVert c^n|<\varepsilon$ for every $n\ge N$.
+Let $R$ be a normed ring, $c\in\mathbb R$, and $f=\sum_{n\ge0}a_nX^n$ a formal power series. Then $f$ is restricted at $c$ if and only if the real sequence $\bigl(\lVert a_n\rVert c^n\bigr)_{n\ge0}$ tends to zero as $n\to\infty$. Equivalently, for every $\varepsilon>0$ there is $N$ such that $|\lVert a_n\rVert c^n|<\varepsilon$ for every $n\ge N$. Here [restrictedness](weighted-decay.md) at $c$ means that for each $\varepsilon>0$, only finitely many $n$ satisfy $|\lVert a_n\rVert c^n|\ge\varepsilon$.
 
 For the coefficient condition, see [Restrictedness as decay outside finite sets of monomials](weighted-decay.md).
 

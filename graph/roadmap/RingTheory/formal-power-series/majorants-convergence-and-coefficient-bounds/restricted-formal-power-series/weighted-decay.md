@@ -10,7 +10,7 @@ The series is **restricted at $c$** if for each $\varepsilon>0$ there are only f
 
 ## Remarks
 
-For the complete-field, positive-polyradius construction see [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md). For the separate upper-bound condition see [Boundedness of weighted coefficients](https://github.com/facebookresearch/atlas-lean/blob/41d18fe58fe1771f8119f1bfee724062bb7dc0d4/graph/roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/gauss-norms-of-formal-power-series/bounded-weights.md).
+For the complete-field, positive-polyradius construction see [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md).
 
 ## Sources
 
