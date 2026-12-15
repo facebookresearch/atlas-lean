@@ -84,6 +84,22 @@ below assume `1 ≤ k`). -/
 noncomputable def orderStatistic (f : ι → ℝ) (k : ℕ) : WithTop ℝ :=
   (univ.filter fun i => k ≤ (univ.filter fun j => f j ≤ f i).card).inf fun i => (f i : WithTop ℝ)
 
+/-- For a real-valued function `f` on a finite index type `ι`, if `1 ≤ k` and a finset `S` of
+indices has at least `k` elements, then the `k`-th smallest value of `f`, counted with
+multiplicity, is at most `f i₀` for some `i₀ ∈ S`. -/
+private lemma exists_mem_orderStatistic_le_of_le_card {f : ι → ℝ} {k : ℕ} (hk : 1 ≤ k)
+    {S : Finset ι} (hS : k ≤ S.card) : ∃ i₀ ∈ S, orderStatistic f k ≤ (f i₀ : WithTop ℝ) := by
+  have hne : S.Nonempty := by
+    rw [← Finset.card_pos]
+    omega
+  obtain ⟨i₀, hi₀, hmax⟩ := Finset.exists_max_image S f hne
+  have hsub : S ⊆ univ.filter fun j => f j ≤ f i₀ := by
+    intro j hj
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hmax j hj⟩
+  have hmem : i₀ ∈ univ.filter fun i => k ≤ (univ.filter fun j => f j ≤ f i).card :=
+    Finset.mem_filter.2 ⟨Finset.mem_univ _, hS.trans (Finset.card_le_card hsub)⟩
+  exact ⟨i₀, hi₀, Finset.inf_le hmem⟩
+
 /-- **Strict-count criterion for the order statistic.** For `1 ≤ k`, a real `x` lies below the
 `k`-th smallest value of `f` iff fewer than `k` values of `f` are strictly below `x`. -/
 theorem coe_le_orderStatistic_iff {f : ι → ℝ} {k : ℕ} (hk : 1 ≤ k) (x : ℝ) :
@@ -92,16 +108,7 @@ theorem coe_le_orderStatistic_iff {f : ι → ℝ} {k : ℕ} (hk : 1 ≤ k) (x :
   · intro hx
     by_contra hcon
     push Not at hcon
-    have hne : (univ.filter fun i => f i < x).Nonempty := by
-      rw [← Finset.card_pos]
-      omega
-    obtain ⟨i₀, hi₀, hmax⟩ := Finset.exists_max_image _ f hne
-    have hsub : (univ.filter fun i => f i < x) ⊆ univ.filter fun j => f j ≤ f i₀ := by
-      intro j hj
-      exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hmax j hj⟩
-    have hmem : i₀ ∈ univ.filter fun i => k ≤ (univ.filter fun j => f j ≤ f i).card :=
-      Finset.mem_filter.2 ⟨Finset.mem_univ _, hcon.trans (Finset.card_le_card hsub)⟩
-    have h₁ : orderStatistic f k ≤ (f i₀ : WithTop ℝ) := Finset.inf_le hmem
+    obtain ⟨i₀, hi₀, h₁⟩ := exists_mem_orderStatistic_le_of_le_card (f := f) hk hcon
     have h₂ : f i₀ < x := (Finset.mem_filter.1 hi₀).2
     exact absurd (WithTop.coe_le_coe.1 (hx.trans h₁)) (not_le.2 h₂)
   · intro hx
@@ -135,16 +142,8 @@ theorem orderStatistic_le_coe_iff {f : ι → ℝ} {k : ℕ} (hk : 1 ≤ k) (x :
     refine (Finset.mem_filter.1 hi).2.trans (Finset.card_le_card fun j hj => ?_)
     exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hj).2.trans hfi⟩
   · intro h
-    have hne : (univ.filter fun i => f i ≤ x).Nonempty := by
-      rw [← Finset.card_pos]
-      omega
-    obtain ⟨i₀, hi₀, hmax⟩ := Finset.exists_max_image _ f hne
-    have hsub : (univ.filter fun i => f i ≤ x) ⊆ univ.filter fun j => f j ≤ f i₀ := by
-      intro j hj
-      exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hmax j hj⟩
-    have hmem : i₀ ∈ univ.filter fun i => k ≤ (univ.filter fun j => f j ≤ f i).card :=
-      Finset.mem_filter.2 ⟨Finset.mem_univ _, h.trans (Finset.card_le_card hsub)⟩
-    exact (Finset.inf_le hmem).trans (WithTop.coe_le_coe.2 (Finset.mem_filter.1 hi₀).2)
+    obtain ⟨i₀, hi₀, h₁⟩ := exists_mem_orderStatistic_le_of_le_card (f := f) hk h
+    exact h₁.trans (WithTop.coe_le_coe.2 (Finset.mem_filter.1 hi₀).2)
 
 /-- **Characterisation of the order statistic.** For `1 ≤ k`, the `k`-th smallest value of `f`
 is `x` iff fewer than `k` values are strictly below `x` and at least `k` values are at most `x`:
@@ -154,15 +153,7 @@ theorem orderStatistic_eq_coe_iff {f : ι → ℝ} {k : ℕ} (hk : 1 ≤ k) (x :
       (univ.filter fun i => f i < x).card < k ∧ k ≤ (univ.filter fun i => f i ≤ x).card := by
   constructor
   · intro h
-    refine ⟨(coe_le_orderStatistic_iff hk x).1 h.ge, ?_⟩
-    set s := univ.filter fun i => k ≤ (univ.filter fun j => f j ≤ f i).card
-    have hs : s.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
-      rintro hs
-      simp [orderStatistic, s, hs] at h
-    obtain ⟨i, hi, hinf⟩ := Finset.exists_mem_eq_inf s hs fun i => (f i : WithTop ℝ)
-    have hfi : f i = x := WithTop.coe_injective (hinf.symm.trans h)
-    simpa [hfi] using (Finset.mem_filter.1 hi).2
+    exact ⟨(coe_le_orderStatistic_iff hk x).1 h.ge, (orderStatistic_le_coe_iff hk x).1 h.le⟩
   · rintro ⟨hlt, hle⟩
     have hnot : ∀ y : ℝ, x < y → ¬ ((y : WithTop ℝ) ≤ orderStatistic f k) := by
       intro y hxy hy

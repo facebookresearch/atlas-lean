@@ -59,7 +59,9 @@ Wedhorn takes this as the definition of supercuspidal representations.
   arXiv:math/0011210 (version 2): Definition (2.2.2) (supercuspidal representations of
   $\mathrm{GL}_n(K)$) and Theorem (2.2.7) (equivalence with compact support of matrix coefficients
   modulo the centre, a theorem of Harish-Chandra).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the admissibility of irreducible representations of $\mathrm{GL}_n$ as
   `GlobalTheory.Published.IrreducibleAdmissibleGL`.

@@ -2,6 +2,7 @@
 
 Hardy, Bergman, Dirichlet and Fock spaces and their reproducing kernels, H^∞, boundary behaviour (Fatou, F. and M. Riesz), cyclicity and polynomial density.
 
+- [Analytic continuation and monodromy](analytic-continuation-and-monodromy/README.md)
 - [Bergman space](bergman-space/README.md)
 - [Dirichlet space](dirichlet-space/README.md)
 - [Fibers of infinite Blaschke products](fibers-of-infinite-blaschke-products/README.md)
@@ -16,7 +17,3 @@ Hardy, Bergman, Dirichlet and Fock spaces and their reproducing kernels, H^∞, 
 - [Fatou's theorem on radial limits](fatou-radial-limit.md)
 - [Cleared functional equations are preserved by finite sums](forall-cleared-fe-sum-smul-of-forall-cle.md)
 - [Hölder boundary values from derivative growth in the disc](holder-with-circle-map-of-norm-fderiv-le.md)
-
-## Analytic continuation along paths
-
-- [Continuation to every point can fail on a specified path](continuation-to-every-point-can-fail-on-a-specified-path.md)
