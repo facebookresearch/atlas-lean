@@ -13,12 +13,11 @@ Here $b$ acts through $S\to D$; the power that annihilates $z$ need not be chose
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Affine dilatation ring](ring.md)
-- [The fraction g / a in an affine dilatation ring](div-elem.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Saturation of a submodule at a submonoid](../localization-of-ideals-and-submodules/localized-at.md)
 
 ## Proof depends on
 
+- [The fraction g / a in an affine dilatation ring](div-elem.md)
 - [Fractions representing elements of an affine blowup chart](chart-fractions.md)
 - [The chart parameter generates the extended ideal](parameter-and-extended-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
