@@ -455,4 +455,32 @@ example :
   intro h
   linarith
 
+/-! ### Joint-model helper API -/
+
+example
+    {Ω I G K : Type*} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
+    (Q : Measure Ω) [IsProbabilityMeasure Q] (m : MeasurableSpace Ω) (hm : m ≤ mΩ)
+    (J : G → Type*) (plate : ∀ g, J g → K)
+    (effects : I → G → K → Ω → ℝ) (bias : ∀ g, J g → Ω → ℝ)
+    (count : I → ∀ g, J g → Ω → ℝ) (mean : I → G → ℝ) (v : ℝ)
+    (h : IsJointPlateEffectModel Q m hm J plate effects bias count mean v) :
+    (∀ i g, IsPlateEffectModel m Q (plate g) (effects i g) (bias g)
+      (count i g) (mean i g) v) ∧
+    ∀ i g j, ∃ κ : Kernel (ℝ × ℝ) ℝ, ∀ᵐ ω ∂Q,
+      condDistrib (count i g j)
+        (fun ω => ((fun i g k => effects i g k ω), fun g j => bias g j ω)) Q
+        ((fun i g k => effects i g k ω), fun g j => bias g j ω) =
+        κ (effects i g (plate g j) ω, bias g j ω) :=
+  ⟨h.moment_model, h.count_condLaw⟩
+
+example {Ω G : Type*} {J : G → Type*} {mΩ : MeasurableSpace Ω}
+    (Q : Measure Ω) (bias : ∀ g, J g → Ω → ℝ) :
+    IsCalibratedLibrarySize Q bias bias := by
+  refine ⟨1, by positivity, ?_⟩
+  intro g j
+  simp
+
+example : IndependentCellInformationOverstatement 1 2 3 4 := by
+  exact ⟨by norm_num, by norm_num, by norm_num⟩
+
 end DomainsTest.Biology.Omics.PlateEffects

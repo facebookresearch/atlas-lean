@@ -164,4 +164,80 @@ public theorem_wanted plate_effect_summation
         scale * (δ i g (plate g j) ω * θ g j ω * μ i g) = θ g j ω * μ i g ∧
         scale * (δ i' g (plate g j) ω * θ g j ω * μ i' g) = θ g j ω * μ i' g)
 
+/-- **Counts and sums from different plates are independent.** Under the joint plate-effect count
+model, counts attached to distinct group/plate pairs are independent, without a separate
+independent-noise representation. Consequently the count sums indexed by group and plate are
+mutually independent for each gene.
+
+Source: [A. T. L. Lun and J. C. Marioni, *Overcoming confounding plate effects in differential
+expression analyses of single-cell RNA-seq data* (§§2.1, 3.1)][lun2017overcoming]. -/
+public theorem_wanted jointPlateEffect_crossPlate_independence
+    {Ω I G K : Type*} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
+    [Fintype K] [DecidableEq K] (J : G → Type*) [∀ g, Fintype (J g)]
+    (P : Measure Ω) [IsProbabilityMeasure P] (m : MeasurableSpace Ω) (hm : m ≤ mΩ)
+    (plate : ∀ g, J g → K) (δ : I → G → K → Ω → ℝ)
+    (θ : ∀ g, J g → Ω → ℝ) (Y : I → ∀ g, J g → Ω → ℝ)
+    (c : I → G → ℝ) (v : ℝ)
+    (h : IsJointPlateEffectModel P m hm J plate δ θ Y c v) :
+    (∀ i i' g g' j j', (g, plate g j) ≠ (g', plate g' j') →
+      IndepFun (Y i g j) (Y i' g' j') P) ∧
+    ∀ i, iIndepFun (fun p : G × K => plateSum (plate p.1) (Y i p.1) p.2) P
+
+/-- **Independent-cell analysis overstates information for means, variances and dispersions.** In
+one group with a positive mean, positive plate-effect variance and at least two cells on every
+plate, treating all cells as independent gives a strictly smaller variance for the group mean than
+the plate-effect model does. For any number of fitted coefficients not exceeding the number of
+plates, it also credits both variance and negative-binomial dispersion estimation with strictly
+more residual degrees of freedom than the plate-level analysis has.
+
+Source: [A. T. L. Lun and J. C. Marioni, *Overcoming confounding plate effects in differential
+expression analyses of single-cell RNA-seq data* (§2.3)][lun2017overcoming]. The mean-variance
+inequality and residual-d.f. comparison are the formal content used here for the source's
+qualitative statement that independent-cell methods overstate information. -/
+public theorem_wanted independentCell_information_overstatement
+    {Ω J K : Type*} {mΩ : MeasurableSpace Ω} [Fintype J] [Fintype K]
+    [DecidableEq K] [Nonempty K] (P : Measure Ω) [IsProbabilityMeasure P]
+    (m : MeasurableSpace Ω) (plate : J → K) (δ : K → Ω → ℝ)
+    (θ Y : J → Ω → ℝ) (c v : ℝ)
+    (h : IsPlateEffectModel m P plate δ θ Y c v) (hc : 0 < c) (hv : 0 < v)
+    (hplate : ∀ k, 2 ≤ (plateCells plate k).card) (parameters : ℕ)
+    (hp : parameters ≤ Fintype.card K) :
+    IndependentCellInformationOverstatement
+      ((∑ j, Var[Y j; P]) / (Fintype.card J : ℝ) ^ 2)
+      (Var[fun ω => (∑ j, Y j ω) / Fintype.card J; P])
+      (Fintype.card K - parameters) (Fintype.card J - parameters)
+
+/-- **Calibrated observed library sizes preserve the expected log-fold change.** Let observed
+cell-library sizes equal one common positive multiple of the model's latent cell biases almost
+surely. For nonempty plates whose normalized sums are integrable, the log-ratio between groups of
+the expected plate sums divided by the observed plate library sizes equals the log-ratio of the
+expected cell counts. The common calibration makes the statement independent of measurement units.
+
+Source: The unchanged expected effect under summation is from
+[A. T. L. Lun and J. C. Marioni, *Overcoming confounding plate effects in differential expression
+analyses of single-cell RNA-seq data* (§3.2)][lun2017overcoming]. The source does not give a
+stochastic model for estimated library sizes; the common calibration to its cell-specific bias is
+an explicit condition here, derived from the model. -/
+public theorem_wanted observedLibrarySize_logFoldChange
+    {Ω I G K : Type*} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
+    [Fintype K] [DecidableEq K] (J : G → Type*) [∀ g, Fintype (J g)]
+    (P : Measure Ω) [IsProbabilityMeasure P] (m : MeasurableSpace Ω)
+    (plate : ∀ g, J g → K) (δ : I → G → K → Ω → ℝ)
+    (θ observed : ∀ g, J g → Ω → ℝ) (Y : I → ∀ g, J g → Ω → ℝ)
+    (c : I → G → ℝ) (v : ℝ)
+    (hmodel : ∀ i g, IsPlateEffectModel m P (plate g) (δ i g) (θ g) (Y i g) (c i g) v)
+    (hobserved : IsCalibratedLibrarySize P θ observed)
+    (i : I) (g g' : G) (k k' : K) (j : J g) (j' : J g')
+    (hk : (plateCells (plate g) k).Nonempty)
+    (hk' : (plateCells (plate g') k').Nonempty)
+    (hint : Integrable (fun ω => plateSum (plate g) (Y i g) k ω /
+      plateSum (plate g) (observed g) k ω) P)
+    (hint' : Integrable (fun ω => plateSum (plate g') (Y i g') k' ω /
+      plateSum (plate g') (observed g') k' ω) P) :
+    Real.log ((∫ ω, plateSum (plate g) (Y i g) k ω /
+        plateSum (plate g) (observed g) k ω ∂P) /
+      (∫ ω, plateSum (plate g') (Y i g') k' ω /
+        plateSum (plate g') (observed g') k' ω ∂P)) =
+      Real.log ((∫ ω, Y i g j ω ∂P) / ∫ ω, Y i g' j' ω ∂P)
+
 end WantedExt.Biology.PlateEffectSummationWanted
