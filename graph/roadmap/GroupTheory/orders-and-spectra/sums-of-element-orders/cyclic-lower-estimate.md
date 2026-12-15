@@ -17,7 +17,7 @@ None.
 
 ## Expansion
 
-- Prove that $\psi(C_n)\geq\frac{q}{p+1}n^2$ for every integer $n>1$ with least prime divisor $q$ and largest prime divisor $p$ (Tărnăuceanu, 2021, Lemma 1.4(3), citing Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, proof of Lemma 2.9(2)).
+- Prove that $\psi(C_n)\geq\frac{q}{p+1}n^2$ for every integer $n>1$ with least prime divisor $q$ and largest prime divisor $p$ (used without proof in Tărnăuceanu, 2021, Lemma 1.4(3), citing Herzog, Longobardi and Maj, 2018, proof of Lemma 2.9(2)).
 
 ## Sources
 
