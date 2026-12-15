@@ -43,7 +43,11 @@ it; here the varieties of industry `k` are the points of `[0, M k]` with Lebesgu
 Integrals in Lean are `0` for a function that is not integrable, so the definition of an
 equilibrium requires the integrability of every integrand and quantifies over deviations only among
 plans whose integrands are integrable. The displayed CES formulas are undefined at `σ = 1`, which
-the source treats as the Cobb–Douglas limit; the economy here has `σ ≠ 1`. The source gives its
+the source treats as the Cobb–Douglas limit; the economy here has `σ ≠ 1`. For `σ < 1` the
+exponent `(σ - 1) / σ` of a quantity is negative and Lean's `0 ^ r` is `0` for `r < 0`, so `ces`
+takes its limit value `0` when a good with a positive weight has quantity `0`; the utility and the
+production function inherit it, which is what keeps cost minimization and utility maximization
+meaningful for `σ < 1`. The source gives its
 government no tax or transfer, so its balanced-budget condition has no content and is not stated.
 
 ## References
@@ -58,15 +62,25 @@ open MeasureTheory Matrix
 
 namespace Domains.Economics.InputOutput.LoveOfVarietyEconomy
 
+open scoped Classical in
 /-- **CES aggregator.** `ces σ a x = (∑ i, a i ^ (1 / σ) * x i ^ ((σ - 1) / σ)) ^ (σ / (σ - 1))`
-for weights `a` and quantities `x`; the household's utility and the firms' technology take this
-form. It is meaningful for `σ ≠ 1` and nonnegative `a` and `x`.
+for weights `a` and quantities `x`, with its limit value at a zero quantity; the household's
+utility and the firms' technology take this form. It is meaningful for `σ ≠ 1` and nonnegative `a`
+and `x`.
+
+The limit value matters for `σ < 1`. There `(σ - 1) / σ < 0`, and in Lean `0 ^ r = 0` for `r < 0`,
+so a good with a zero quantity would add `0` to the sum instead of `+∞` and dropping a good would
+raise the aggregate. As the quantity of a good with positive weight tends to `0`, the sum tends to
+`+∞` and the aggregate, whose exponent `σ / (σ - 1)` is negative, tends to `0`; so `ces` is `0`
+when `σ < 1` and some good with a positive weight has quantity `0`. For `σ > 1` a zero quantity
+contributes `0` to the sum, which is the limit, and the formula is used as it stands.
 
 Source: [D. Baqaee, *Cascading failures in production networks* (§2, pp. 6–7)][baqaee2016cascading],
-the household's utility and the firm's production function; the aggregator itself is introduced
-here to share the form. -/
+the household's utility and the firm's production function; the aggregator itself and its value at
+a zero quantity for `σ < 1` are introduced here. -/
 noncomputable def ces {ι : Type*} [Fintype ι] (σ : ℝ) (a x : ι → ℝ) : ℝ :=
-  (∑ i, a i ^ (1 / σ) * x i ^ ((σ - 1) / σ)) ^ (σ / (σ - 1))
+  if σ < 1 ∧ ∃ i, 0 < a i ∧ x i = 0 then 0
+  else (∑ i, a i ^ (1 / σ) * x i ^ ((σ - 1) / σ)) ^ (σ / (σ - 1))
 
 /-- **Industry composite with love of variety.** For a mass `M` of varieties indexed by `[0, M]`
 and quantities `c i` of the varieties, the composite is
@@ -81,11 +95,12 @@ name the set; taking it to be `[0, M k]` with Lebesgue measure is a choice made 
 noncomputable def varietyComposite (ε φ M : ℝ) (c : ℝ → ℝ) : ℝ :=
   (M ^ (-φ) * ∫ i in Set.Icc 0 M, c i ^ ((ε - 1) / ε)) ^ (ε / (ε - 1))
 
-/-- **The composite of equal quantities.** For a mass `M > 0` of varieties, each of quantity
-`a ≥ 0`, the composite is `M ^ ((1 - φ) * ε / (ε - 1)) * a`.
+/-- **The composite of equal quantities.** For `ε > 1`, a mass `M > 0` of varieties and the same
+quantity `a ≥ 0` of each, the composite is `M ^ ((1 - φ) * ε / (ε - 1)) * a`.
 
-Derived here from the definition of `varietyComposite`; the source states only the two cases
-`φ = 0` and `φ = 1 / ε` (§2, p. 6) without computing the composite. -/
+Source: derived here from the definition of `varietyComposite`; [D. Baqaee, *Cascading failures in
+production networks* (§2, p. 6)][baqaee2016cascading] states only the cases `φ = 0` and
+`φ = 1 / ε`, without computing the composite. -/
 theorem varietyComposite_const {ε φ M a : ℝ} (hε : 1 < ε) (hM : 0 < M) (ha : 0 ≤ a) :
     varietyComposite ε φ M (fun _ => a) = M ^ ((1 - φ) * ε / (ε - 1)) * a := by
   have hε0 : 0 < ε := by linarith
@@ -100,21 +115,23 @@ theorem varietyComposite_const {ε φ M a : ℝ} (hε : 1 < ε) (hM : 0 < M) (ha
   · field_simp
     simp
 
-/-- **Love of variety, Dixit–Stiglitz case.** With `φ = 0` the composite of equal quantities `a`
-over a mass `M > 0` is `M ^ (ε / (ε - 1)) * a`.
+/-- **Love of variety, Dixit–Stiglitz case.** For `ε > 1`, `φ = 0`, a mass `M > 0` and the same
+quantity `a ≥ 0` of each variety, the composite is `M ^ (ε / (ε - 1)) * a`.
 
-Derived here from `varietyComposite_const`; the source names the case `φ = 0` as the standard
-Dixit–Stiglitz demand system (§2, p. 6). -/
+Source: derived here from `varietyComposite_const`; [D. Baqaee, *Cascading failures in production
+networks* (§2, pp. 6–7)][baqaee2016cascading] calls the case `φ = 0` the standard Dixit–Stiglitz
+demand system. -/
 theorem varietyComposite_const_dixitStiglitz {ε M a : ℝ} (hε : 1 < ε) (hM : 0 < M)
     (ha : 0 ≤ a) : varietyComposite ε 0 M (fun _ => a) = M ^ (ε / (ε - 1)) * a := by
   rw [varietyComposite_const hε hM ha, sub_zero, one_mul]
 
-/-- **No love of variety.** With `φ = 1 / ε` the composite of equal quantities `a` over a mass
-`M > 0` is the total quantity `M * a`: the composite does not depend on the number of varieties
-beyond their total.
+/-- **No love of variety.** For `ε > 1`, `φ = 1 / ε`, a mass `M > 0` and the same quantity `a ≥ 0`
+of each variety, the composite is the total quantity `M * a`: it does not depend on the number of
+varieties beyond their total.
 
-Derived here from `varietyComposite_const`; the source states that `φ = 1 / ε` removes the
-love-of-variety effect (§2, p. 6). -/
+Source: derived here from `varietyComposite_const`; [D. Baqaee, *Cascading failures in production
+networks* (§2, p. 6)][baqaee2016cascading] states that `φ = 1 / ε` removes the love-of-variety
+effect. -/
 theorem varietyComposite_const_noLoveOfVariety {ε M a : ℝ} (hε : 1 < ε) (hM : 0 < M)
     (ha : 0 ≤ a) : varietyComposite ε (1 / ε) M (fun _ => a) = M * a := by
   have hε0 : 0 < ε := by linarith
@@ -129,7 +146,8 @@ substitution `ε`, the cross-industry elasticity of substitution `σ`, fixed cos
 love-of-variety parameters `φ`, with `σ > 0`, `ε k > 1` and `β k ≥ 0`. Labor is in unit supply and
 is the numeraire.
 
-The page states only the ranges of `σ`, `ε` and `β`. Four more are assumed: `α k > 0`, as in
+The definition page "Production network with entry and love of variety" states only the ranges of
+`σ`, `ε` and `β`. Four more are assumed: `α k > 0`, as in
 the source, `σ ≠ 1`, because the displayed CES formulas are undefined at `σ = 1`, and `Ω k l ≥ 0`
 and `f k ≥ 0` for the real powers `Ω k l ^ (1 / σ)` and for a cost. The vector `φ` is unrestricted,
 as in the source.
@@ -208,30 +226,37 @@ variable {N : ℕ} (E : Economy N)
 
 /-- **Utility of the household.** The CES utility `(∑ k, β k ^ (1 / σ) * c_k ^ ((σ - 1) / σ))
 ^ (σ / (σ - 1))` of the industry composites `c_k` of the consumption `c k i` of the varieties
-`i ∈ [0, M k]`.
+`i ∈ [0, M k]`, through `ces`: for `σ < 1` it is `0` when some industry with a positive taste `β k`
+has a zero composite, which is the limit of the formula as that composite tends to `0`.
 
 Source: [D. Baqaee, *Cascading failures in production networks* (§2, p. 6)][baqaee2016cascading],
-the household's utility and the composite consumption good of industry `k`. -/
+the household's utility and the composite consumption good of industry `k`; the value at a zero
+composite for `σ < 1` is introduced here (see `ces`). -/
 noncomputable def utility (M : Fin N → ℝ) (c : Fin N → ℝ → ℝ) : ℝ :=
   ces E.σ E.β fun k => varietyComposite (E.ε k) (E.φ k) (M k) (c k)
 
 /-- **Production function.** The output of a firm of industry `k` with productivity `z k` from
 labor `l` and inputs `x m j` of the varieties `j ∈ [0, M m]` of each industry `m`:
 `(α k ^ (1 / σ) * (z k * l) ^ ((σ - 1) / σ) + ∑ m, Ω k m ^ (1 / σ) * x_m ^ ((σ - 1) / σ))
-^ (σ / (σ - 1))`, where `x_m` is the composite of the varieties of industry `m`.
+^ (σ / (σ - 1))`, where `x_m` is the composite of the varieties of industry `m`. It is `ces` over
+the labor, with weight `α k` and quantity `z k * l`, and the composites of the industries, with
+weights `Ω k m`: for `σ < 1` it is `0` when the labor is `0` (and `α k > 0`) or when the composite
+of an industry with a positive `Ω k m` is `0`, which is the limit of the formula, so that
+production without labor has no output.
 
 Source: [D. Baqaee, *Cascading failures in production networks* (§2, pp. 7–8)][baqaee2016cascading],
-the production function and the composite intermediate input `x(k, i, l)`. -/
+the production function and the composite intermediate input `x(k, i, l)`; the value at a zero
+labor or composite for `σ < 1` is introduced here (see `ces`). -/
 noncomputable def production (M z : Fin N → ℝ) (k : Fin N) (l : ℝ) (x : Fin N → ℝ → ℝ) : ℝ :=
-  (E.α k ^ (1 / E.σ) * (z k * l) ^ ((E.σ - 1) / E.σ) +
-    ∑ m, E.Ω k m ^ (1 / E.σ) *
-      varietyComposite (E.ε m) (E.φ m) (M m) (x m) ^ ((E.σ - 1) / E.σ)) ^ (E.σ / (E.σ - 1))
+  ces E.σ (fun o => Option.elim o (E.α k) (E.Ω k))
+    (fun o => Option.elim o (z k * l) (fun m => varietyComposite (E.ε m) (E.φ m) (M m) (x m)))
 
 /-- **Admissible input plan.** A labor `l ≥ 0` and inputs `x` with `x m j ≥ 0` on `[0, M m]` such
 that the integrals of the composite, `x m j ^ ((ε m - 1) / ε m)`, and of the expenditure, `p m j *
 x m j`, over `[0, M m]` exist.
 
-Introduced here: the source does not state the integrability its integrals need. -/
+Source: introduced here; [D. Baqaee, *Cascading failures in production networks*
+(§2, pp. 6–8)][baqaee2016cascading] does not state the integrability its integrals need. -/
 def IsInputPlan (M : Fin N → ℝ) (p : Fin N → ℝ → ℝ) (l : ℝ) (x : Fin N → ℝ → ℝ) : Prop :=
   0 ≤ l ∧ ∀ m, (∀ j ∈ Set.Icc 0 (M m), 0 ≤ x m j) ∧
     IntegrableOn (fun j => x m j ^ ((E.ε m - 1) / E.ε m)) (Set.Icc 0 (M m)) ∧
@@ -241,7 +266,8 @@ def IsInputPlan (M : Fin N → ℝ) (p : Fin N → ℝ → ℝ) (l : ℝ) (x : F
 of the composite, `c k i ^ ((ε k - 1) / ε k)`, and of the expenditure, `p k i * c k i`, over
 `[0, M k]` exist.
 
-Introduced here: the source does not state the integrability its integrals need. -/
+Source: introduced here; [D. Baqaee, *Cascading failures in production networks*
+(§2, pp. 6–8)][baqaee2016cascading] does not state the integrability its integrals need. -/
 def IsConsumptionPlan (M : Fin N → ℝ) (p c : Fin N → ℝ → ℝ) : Prop :=
   ∀ k, (∀ i ∈ Set.Icc 0 (M k), 0 ≤ c k i) ∧
     IntegrableOn (fun i => c k i ^ ((E.ε k - 1) / E.ε k)) (Set.Icc 0 (M k)) ∧
@@ -283,6 +309,9 @@ function `μ`: for positive masses `M k` and productivities `z k`, with the wage
 * (iv) goods markets clear, `y(k, i) = c(k, i) + ∑ l, ∫ j in [0, M l], x(l, j, k, i)`, and the labor
   market clears, `∑ k, ∫ i in [0, M k], (l(k, i) + f k) = 1`, labor in unit supply, with the
   integrals of profits, labor and demands existing.
+
+A firm with output `0` has cost `0` (cost minimization) and so `p y = μ * cost` holds for any price:
+the price of such a firm is free.
 
 Source: [D. Baqaee, *Cascading failures in production networks* (§2, Definition 2.2, pp. 8–9, and
 the household's and firms' problems, pp. 6–8)][baqaee2016cascading]. The source calls its condition
@@ -369,8 +398,8 @@ noncomputable def consumerCentrality (M μ z : Fin N → ℝ) : Fin N → ℝ :=
 `I - M̃ ^ (σ - 1) μ ^ (-σ) Ω` is invertible, as the source assumes, then
 `β̃ᵀ (I - M̃ ^ (σ - 1) μ ^ (-σ) Ω) = βᵀ`.
 
-Derived here from the definition; the source defines `β̃` by the inverse (§3, Definition 3.1,
-p. 10). -/
+Source: derived here from the definition; [D. Baqaee, *Cascading failures in production networks*
+(§3, Definition 3.1, p. 10)][baqaee2016cascading] defines `β̃` by the inverse. -/
 theorem supplierCentrality_spec {M μ : Fin N → ℝ} (h : IsUnit (E.supplierMatrix M μ).det) :
     E.supplierCentrality M μ ᵥ* E.supplierMatrix M μ = E.β := by
   unfold supplierCentrality
@@ -380,8 +409,8 @@ theorem supplierCentrality_spec {M μ : Fin N → ℝ} (h : IsUnit (E.supplierMa
 `I - μ ^ (1 - σ) M̃ ^ (σ - 1) Ω` is invertible, as the source assumes, then
 `(I - μ ^ (1 - σ) M̃ ^ (σ - 1) Ω) α̃ = μ ^ (1 - σ) M̃ ^ (σ - 1) (α ∘ z ^ (σ - 1))`.
 
-Derived here from the definition; the source defines `α̃` by the inverse (§3, Definition 3.2,
-p. 11). -/
+Source: derived here from the definition; [D. Baqaee, *Cascading failures in production networks*
+(§3, Definition 3.2, p. 11)][baqaee2016cascading] defines `α̃` by the inverse. -/
 theorem consumerCentrality_spec {M μ z : Fin N → ℝ} (h : IsUnit (E.consumerMatrix M μ).det) :
     E.consumerMatrix M μ *ᵥ E.consumerCentrality M μ z =
       (Matrix.diagonal (fun k => μ k ^ (1 - E.σ)) *

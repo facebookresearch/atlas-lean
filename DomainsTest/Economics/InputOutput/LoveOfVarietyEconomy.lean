@@ -21,7 +21,11 @@ import Mathlib.Tactic
   `f = 0` and `φ = 0`, with `M = 1`, `z = 1` and the constant markup `2`: the supplier and consumer
   centralities are `β` and `μ ^ (1 - σ) M̃ ^ (σ - 1) α z ^ (σ - 1) = 1 / 2`, and the allocation
   with price `2`, wage `1`, consumption, output and labor `1` and no inputs is a general
-  equilibrium.
+  equilibrium;
+* for `σ < 1`, in the economy `twoSectorLow` with two industries, `β = (1, 1)`, `Ω = 1`,
+  `α = (1, 1)`, `ε = (2, 2)`, `σ = 1 / 2`, `f = 0` and `φ = 0`: the utility is `1 / 2` when both
+  industries consume `1` and `0`, not larger, when one industry is dropped, and a firm without
+  labor has no output.
 -/
 
 open MeasureTheory Matrix
@@ -86,7 +90,9 @@ noncomputable def oneSectorAllocation : Allocation 1 where
 -- With `Ω = 0` and `z = 1`, a firm's output is its labor.
 theorem oneSector_production (M : Fin 1 → ℝ) (l : ℝ) (hl : 0 ≤ l) (x : Fin 1 → ℝ → ℝ) :
     oneSector.production M (fun _ => 1) 0 l x = l := by
-  simp [Economy.production, oneSector]
+  unfold Economy.production ces
+  rw [ite_eq_right (by norm_num [oneSector]), Fintype.sum_option]
+  simp [oneSector]
   rw [← Real.rpow_mul hl]
   norm_num
 
@@ -100,6 +106,7 @@ theorem integrableOn_const_Icc (c : ℝ) : IntegrableOn (fun _ : ℝ => c) (Set.
 theorem oneSector_utility (c : Fin 1 → ℝ → ℝ) :
     oneSector.utility (fun _ => 1) c = (∫ i in Set.Icc (0 : ℝ) 1, c 0 i ^ ((1 : ℝ) / 2)) ^ 2 := by
   unfold Economy.utility ces varietyComposite
+  rw [ite_eq_right (by norm_num [oneSector])]
   simp [oneSector]
   norm_num
   rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (sq_nonneg _)]
@@ -239,5 +246,61 @@ theorem oneSector_equilibrium :
   · intro k i _
     simp [oneSectorAllocation]
   · simp [oneSectorAllocation, oneSector]
+
+/-- Two industries with `σ = 1 / 2`: `β = (1, 1)`, `Ω = 1`, `α = (1, 1)`, `ε = (2, 2)`, `f = 0`
+and `φ = 0`. -/
+noncomputable def twoSectorLow : Economy 2 where
+  β := fun _ => 1
+  Ω := 1
+  α := fun _ => 1
+  ε := fun _ => 2
+  σ := 1 / 2
+  f := fun _ => 0
+  φ := fun _ => 0
+  β_nonneg := fun _ => zero_le_one
+  Ω_nonneg := fun k l => by
+    rw [Matrix.one_apply]
+    split_ifs <;> norm_num
+  α_pos := fun _ => one_pos
+  one_lt_ε := fun _ => by norm_num
+  σ_pos := by norm_num
+  σ_ne_one := by norm_num
+  f_nonneg := fun _ => le_rfl
+
+-- The composite of the quantity `1` over the mass `1` is `1`, and of the quantity `0` is `0`.
+theorem composite_one : varietyComposite 2 0 1 (fun _ => 1) = 1 := by
+  rw [varietyComposite_const_dixitStiglitz (by norm_num) (by norm_num) (by norm_num)]
+  simp
+
+theorem composite_zero : varietyComposite 2 0 1 (fun _ => 0) = 0 := by
+  rw [varietyComposite_const_dixitStiglitz (by norm_num) (by norm_num) (le_refl _)]
+  simp
+
+-- With both industries consumed, the utility is `(1 + 1) ^ (-1) = 1 / 2`.
+theorem twoSectorLow_utility_both :
+    twoSectorLow.utility (fun _ => 1) (fun _ _ => 1) = 1 / 2 := by
+  unfold Economy.utility ces
+  simp only [twoSectorLow, composite_one]
+  rw [ite_eq_right (by norm_num)]
+  norm_num
+
+-- With one industry dropped, the utility is the limit `0`, not larger than with both: without
+-- the limit value, `0 ^ (-1) = 0` in Lean would make it `1`.
+theorem twoSectorLow_utility_dropped :
+    twoSectorLow.utility (fun _ => 1) (fun k _ => if k = 0 then 1 else 0) = 0 := by
+  unfold Economy.utility ces
+  have h1 : varietyComposite (twoSectorLow.ε 1) (twoSectorLow.φ 1) 1
+      (fun _ => if (1 : Fin 2) = 0 then (1 : ℝ) else 0) = 0 := by
+    simpa [twoSectorLow] using composite_zero
+  rw [ite_eq_left]
+  refine ⟨by norm_num [twoSectorLow], 1, by norm_num [twoSectorLow], ?_⟩
+  simpa using h1
+
+-- A firm of industry `0` without labor has no output, however many inputs it buys.
+theorem twoSectorLow_production_no_labor :
+    twoSectorLow.production (fun _ => 1) (fun _ => 1) 0 0 (fun _ _ => 1) = 0 := by
+  unfold Economy.production ces
+  rw [ite_eq_left]
+  exact ⟨by norm_num [twoSectorLow], none, by norm_num [twoSectorLow], by simp⟩
 
 end DomainsTest.Economics.InputOutput.LoveOfVarietyEconomy
