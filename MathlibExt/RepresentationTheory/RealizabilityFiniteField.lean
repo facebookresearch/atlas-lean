@@ -27,8 +27,8 @@ For each automorphism `σ` of `K` over `k`, `σ ∘ φ` is semisimple and has th
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, Lemme 6.13 and its proof, p. 523.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Lemme 6.13 and its proof,
+  p. 523)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -127,8 +127,8 @@ private theorem isSemisimpleModule_asModule_map (σ : K ≃+* K) (φ : G →* GL
 `φ` is isomorphic to `ρ` followed by the inclusion `GL n k → GL n K`, that is, conjugate to it by
 an element `g` of `GL n K`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
-(4) 7 (1974), 507–530, Lemme 6.13 and its proof, p. 523. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Lemme 6.13 and its proof,
+p. 523)][deligne1974formes]. -/
 theorem exists_conj_map_of_charpolyRev_mem {k : Type*} [Field k] [Algebra k K] [Finite K]
     (φ : G →* GL n K)
     [IsSemisimpleModule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ))]

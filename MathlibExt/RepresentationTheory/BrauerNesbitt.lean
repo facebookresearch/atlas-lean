@@ -33,8 +33,8 @@ that is, every invariant subspace has an invariant complement. The proof applies
 
 * G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008, version of
   13 February 2012, Theorem 2.4.6, p. 36, and Remark 2.4.7, pp. 36–37.
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, the proof of Lemme 6.13, p. 523, and Lemme 3.2, p. 513.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (the proof of Lemme 6.13, p. 523,
+  and Lemme 3.2, p. 513)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -96,8 +96,8 @@ under all `φ(s)` has a stable complement. `det(1 - φ(s) T)` is `Matrix.charpol
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
 version of 13 February 2012, Theorem 2.4.6, p. 36, with Remark 2.4.7 (iii), p. 37; in this form
-P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), 507–530, the proof of Lemme 6.13, p. 523, and Lemme 3.2, p. 513. -/
+[P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (the proof of Lemme 6.13, p. 523,
+and Lemme 3.2, p. 513)][deligne1974formes]. -/
 theorem exists_conj_eq_of_charpolyRev_eq (φ ψ : G →* GL n k)
     [IsSemisimpleModule (MonoidAlgebra k G) (Representation.asModule ((stdRep n k).comp φ))]
     [IsSemisimpleModule (MonoidAlgebra k G) (Representation.asModule ((stdRep n k).comp ψ))]

@@ -43,8 +43,8 @@ Proof: let `g ∈ G` map to a generator of the image, so every `h ∈ G` is
 
 * A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
   Forum Math. Sigma 4 (2016), e4: Proposition 3.1 (1), p. 10.
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: démonstration of Proposition 7.2, p. 524, condition (b).
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of Proposition 7.2,
+  p. 524, condition (b))][deligne1974formes].
 -/
 
 @[expose] public section
@@ -159,9 +159,8 @@ $(g - \operatorname{tr}(g)/2)^2 = 0$ would force $g$ to be scalar, and in charac
 would be a scalar, so that $g = g^n g^{-2k}$ would be scalar for the order $n = 2k + 1$ of $g$,
 which is odd.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
-Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-démonstration of Proposition 7.2, p. 524, condition (b). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of
+Proposition 7.2, p. 524, condition (b))][deligne1974formes]. -/
 theorem isCartanSubalgebra_adjoin {g : GL (Fin 2) F} (hg : ((orderOf g : ℕ) : F) ≠ 0)
     (hns : ∀ c : F, (g : Matrix (Fin 2) (Fin 2) F) ≠ algebraMap F _ c) :
     Matrix.IsCartanSubalgebra (Algebra.adjoin F {(g : Matrix (Fin 2) (Fin 2) F)}) := by
@@ -250,9 +249,8 @@ curves*, Forum Math. Sigma 4 (2016), e4, Proposition 3.1 (1), p. 10
 ("H is cyclic and G lies in a Cartan group"), for odd $\ell$ and $G$ with no element of order
 $\ell$.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
-Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-démonstration of Proposition 7.2, p. 524, condition (b). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of
+Proposition 7.2, p. 524, condition (b))][deligne1974formes]. -/
 theorem exists_isCartanSubgroup_le_of_isCyclic {G : Subgroup (GL (Fin 2) F)}
     (hG : ((Nat.card G : ℕ) : F) ≠ 0)
     (hcyc : IsCyclic (G.map (QuotientGroup.mk' (Subgroup.center (GL (Fin 2) F))))) :
@@ -306,9 +304,8 @@ contained in a Cartan subgroup of $\mathrm{GL}_2(\mathbb{F}_\ell)$.
 Source: A. V. Sutherland, *Computing images of Galois representations attached to elliptic
 curves*, Forum Math. Sigma 4 (2016), e4, Proposition 3.1 (1), p. 10.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
-Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-démonstration of Proposition 7.2, p. 524, condition (b). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of
+Proposition 7.2, p. 524, condition (b))][deligne1974formes]. -/
 theorem exists_isCartanSubgroup_le_of_isCyclic_zmod {ℓ : ℕ} [Fact ℓ.Prime]
     {G : Subgroup (GL (Fin 2) (ZMod ℓ))} (hG : Nat.Coprime (Nat.card G) ℓ)
     (hcyc : IsCyclic (G.map (QuotientGroup.mk' (Subgroup.center (GL (Fin 2) (ZMod ℓ)))))) :

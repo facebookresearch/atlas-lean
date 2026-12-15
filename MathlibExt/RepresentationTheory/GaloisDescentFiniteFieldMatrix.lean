@@ -32,8 +32,8 @@ in `k` since `φ ≅ σ ∘ φ`. The descent of modules
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, the proof of Lemme 6.13, p. 523.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (the proof of Lemme 6.13,
+  p. 523)][deligne1974formes].
 * G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008, version of
   13 February 2012, Definition 2.5.8 and Remark 2.5.9, pp. 39–40, and Corollaries 2.5.13 and
   2.5.14 (a), p. 40.
@@ -264,10 +264,10 @@ automorphism `σ` of `K` over `k`: for each `σ` some `g ∈ GL n K` has `σ (φ
 every `s ∈ G`. Then `φ` is realizable over `k`: there are a representation `ρ : G → GL n k` and
 `g ∈ GL n K` such that `φ(s) = g ρ(s) g⁻¹` for every `s ∈ G`, with `ρ(s)` viewed in `GL n K`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
-(4) 7 (1974), 507–530, the proof of Lemme 6.13, p. 523; G. Wiese, *Galois Representations*,
-lecture notes, Universität Duisburg-Essen, 2008, version of 13 February 2012, Definition 2.5.8,
-pp. 39–40, for realizability. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (the proof of Lemme 6.13,
+p. 523)][deligne1974formes]; G. Wiese, *Galois Representations*, lecture notes, Universität
+Duisburg-Essen, 2008, version of 13 February 2012, Definition 2.5.8, pp. 39–40, for
+realizability. -/
 theorem exists_conj_map_of_galoisStable [Finite k] [Finite K] (φ : G →* GL n K)
     [IsSemisimpleModule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ))]
     (h : ∀ σ : K ≃ₐ[k] K, ∃ g : GL n K, ∀ s : G, map (σ : K →+* K) (φ s) = g * φ s * g⁻¹) :

@@ -95,8 +95,8 @@ finite, the polynomial lies in `Y`. The theorem here allows any `m > 0` and any 
 `Polynomial.exists_roots_of_unity_of_forall_charpolyRev_mem` is the case `m = A!`, with `M` an
 element of a subgroup of `GL₂(𝔽_ℓ)` of order at most `A`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.5, pp. 525–526. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.5,
+pp. 525–526)][deligne1974formes]. -/
 theorem exists_mem_eq_mul_of_forall_charpolyRev {m : ℕ} (hm : 0 < m) {s : Multiset R}
     (hs : (X ^ m - 1 : R[X]) = (s.map fun ζ => X - C ζ).prod) {P : R[X]} {L : Set ℕ}
     (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)
@@ -176,8 +176,8 @@ In §8.5, `P = 1 - a_p T + ε(p) T²` for a prime `p ∤ N`, and the set `Y` of 
 primes lies in `Y`. A step of the proof of the page *Galois representation of a weight-one cuspidal
 eigenform*.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.5, pp. 525–526. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.5,
+pp. 525–526)][deligne1974formes]. -/
 theorem exists_roots_of_unity_of_forall_charpolyRev_mem {A : ℕ} {s : Multiset R}
     (hs : (X ^ A.factorial - 1 : R[X]) = (s.map fun ζ => X - C ζ).prod) {P : R[X]} {L : Set ℕ}
     (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)
