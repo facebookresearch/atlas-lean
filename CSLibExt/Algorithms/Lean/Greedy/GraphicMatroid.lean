@@ -145,32 +145,12 @@ end Bridge
 number $n$ and every forest (acyclic simple graph) $F$ on $V$ with exactly $n$ edges, the number
 of edges of $F$ plus the number of connected components of $F$ equals $|V|$. So a forest on $V$
 with $e$ edges has $|V| - e$ connected components. -/
+@[deprecated
+  "Use `SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent`." (since := "2026-12-15")]
 theorem ncard_edgeSet_add_card_connectedComponent [Finite V] :
     ∀ (n : ℕ) (F : SimpleGraph V), F.IsAcyclic → F.edgeSet.ncard = n →
-      F.edgeSet.ncard + Nat.card F.ConnectedComponent = Nat.card V
-  | 0, F, _, hn => by
-      have hF : F = ⊥ := SimpleGraph.edgeSet_eq_empty.1
-        ((Set.ncard_eq_zero (Set.toFinite _)).1 hn)
-      subst hF
-      rw [hn, zero_add]
-      refine (Nat.card_eq_of_bijective (⊥ : SimpleGraph V).connectedComponentMk
-        ⟨fun u v h => ?_, fun c => ?_⟩).symm
-      · rwa [SimpleGraph.ConnectedComponent.eq, SimpleGraph.reachable_bot] at h
-      · induction c using SimpleGraph.ConnectedComponent.ind with
-        | h v => exact ⟨v, rfl⟩
-  | n + 1, F, hF, hn => by
-      obtain ⟨e, he⟩ := Set.nonempty_of_ncard_ne_zero (by omega : F.edgeSet.ncard ≠ 0)
-      induction e using Sym2.ind with
-      | h a b =>
-      have hab : F.Adj a b := he
-      have hbr : ¬ (F.deleteEdges {s(a, b)}).Reachable a b :=
-        SimpleGraph.isBridge_iff.1 (SimpleGraph.isAcyclic_iff_forall_isBridge.1 hF he)
-      have hF' : (F.deleteEdges {s(a, b)}).IsAcyclic := hF.anti (SimpleGraph.deleteEdges_le _)
-      have hcard : (F.deleteEdges {s(a, b)}).edgeSet.ncard = n := by
-        rw [SimpleGraph.edgeSet_deleteEdges, Set.ncard_sdiff_singleton_of_mem he]; omega
-      have ih := ncard_edgeSet_add_card_connectedComponent n _ hF' hcard
-      rw [card_connectedComponent_deleteEdges_of_not_reachable hab hbr, hcard] at ih
-      omega
+      F.edgeSet.ncard + Nat.card F.ConnectedComponent = Nat.card V :=
+  fun _ _ hF _ => hF.ncard_edgeSet_add_card_connectedComponent
 
 /-! ## Augmentation -/
 
@@ -240,8 +220,8 @@ theorem exists_insert_isAcyclic [Finite V] {G : SimpleGraph V} {I J : Set (Sym2 
     rw [SimpleGraph.reachable_eq_reflTransGen] at h sup_adj_le_reachable ⊢
     exact Relation.reflTransGen_closed sup_adj_le_reachable x y h
   have hKB := SimpleGraph.ConnectedComponent.card_le_card_of_le (le_sup_right : B ≤ A ⊔ B)
-  have hA := ncard_edgeSet_add_card_connectedComponent _ A hI rfl
-  have hB := ncard_edgeSet_add_card_connectedComponent _ B hJ rfl
+  have hA := hI.ncard_edgeSet_add_card_connectedComponent
+  have hB := hJ.ncard_edgeSet_add_card_connectedComponent
   rw [edgeSet_fromEdgeSet_of_subset hIG] at hA
   rw [edgeSet_fromEdgeSet_of_subset hJG] at hB
   omega
