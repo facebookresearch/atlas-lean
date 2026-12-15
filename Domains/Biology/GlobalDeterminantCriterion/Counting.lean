@@ -376,19 +376,21 @@ theorem Hs_map_linearAt_eq' {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z
   exact Hs_map_linearAt_eq hz γ hγ
 
 /-- **Counting zeros with the local degree.** Let `J` be a continuous self-map of `ℝˢ` whose zeros
-form a finite set `Z` inside the open ball `B(p, R)`. Suppose `J` is homotopic to `y ↦ y - p`
-through maps with no zeros outside the closed ball, and `J` is differentiable at each zero with
-derivatives joined pairwise by paths of injective linear maps. Then `J` has exactly one zero.
+form a finite set `Z` inside the open ball `B(p, R)` and which has no zeros outside the closed ball.
+Suppose `J` induces the same map `H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(ℝˢ, ℝˢ ∖ {0})` as `y ↦ y - p`,
+and `J` is differentiable at each zero with derivatives joined pairwise by paths of injective
+linear maps. Then `J` has exactly one zero.
 
 Source: derived here, from the local degree of A. Hatcher, *Algebraic Topology*, §2.2,
 Proposition 2.30: the degree of `J` on the ball is that of `y ↦ y - p`, a unit, and it is also the
 number of zeros times the common local degree. -/
-theorem card_eq_one_of_homotopy (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R)
+theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R)
     (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (Z : Finset (EuclideanSpace ℝ (Fin s))) (hZ : ∀ y, J y = 0 ↔ y ∈ Z)
-    (hZp : ∀ z ∈ Z, z ∈ ball p R) (Ht : ContinuousMap.Homotopy J (translate p))
-    (hHt : ∀ t, MapsTo (fun y => Ht (t, y)) (closedBall p R)ᶜ
-      ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (hZp : ∀ z ∈ Z, z ∈ ball p R)
+    (hB : MapsTo J (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (hτ : MapsTo (translate p) (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+    (hJτ : (Hs s).map (pairMap J hB) = (Hs s).map (pairMap (translate p) hτ))
     (A : EuclideanSpace ℝ (Fin s) → (EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)))
     (hA : ∀ z ∈ Z, HasFDerivAt J (A z) z)
     (hjoin : ∀ z ∈ Z, ∀ z' ∈ Z, ∃ γ : C(unitInterval,
@@ -400,14 +402,6 @@ theorem card_eq_one_of_homotopy (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR :
     obtain ⟨γ, h0, -, hγ⟩ := hjoin z hz z hz
     rw [← h0]; exact hγ 0
   have hpB : p ∈ closedBall p R := mem_closedBall_self hR.le
-  have hB : MapsTo J (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := by
-    intro y hy
-    have := hHt 0 hy
-    simpa using this
-  have hτ : MapsTo (translate p) (closedBall p R)ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ :=
-    fun y hy h => hy (by rw [show y = p by simpa [sub_eq_zero] using h]; exact hpB)
-  have hJτ : (Hs s).map (pairMap J hB) = (Hs s).map (pairMap (translate p) hτ) :=
-    Hs_map_eq_of_homotopy Ht hHt hB hτ
   -- the class of the ball
   have hiso := isIso_Hs_map_ballIncl p hR.le
   set c := (inv ((Hs s).map (ballIncl p hR.le))) ((punctureIso p).inv (1 : ℤ)) with hcdef
