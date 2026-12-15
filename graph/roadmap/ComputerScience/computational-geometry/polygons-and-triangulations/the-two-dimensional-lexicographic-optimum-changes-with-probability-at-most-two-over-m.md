@@ -1,6 +1,6 @@
 # The two-dimensional lexicographic optimum changes with probability at most $2/m$
 
-Fix closed half-planes that make a two-dimensional linear program bounded for a canonical lexicographic objective, and let $R$ be a set of $m\ge 1$ additional closed half-planes whose order is uniformly random. For every fixed feasible set consisting of the fixed constraints and all of $R$, at most two members of $R$ have the property that deleting them changes the canonical optimum. Consequently, the probability that adding the last member of the random order changes the optimum is at most $2/m$.
+Let $c\in\mathbb{R}^2$ and let $K_c(p)=(c\cdot p,-p_x,-p_y)$, with larger tuples preferred. For a finite set $S$ of closed half-planes, let $v(S)$ be the maximizer of $K_c$ on $\bigcap S$ when it exists. Let $G$ be a finite set of closed half-planes whose program is bounded for $K_c$, and let $R$ be a set of $m\ge 1$ further closed half-planes such that $\bigcap(G\cup R)\ne\varnothing$. Then at most two $h\in R$ satisfy $v(G\cup(R\setminus\{h\}))\ne v(G\cup R)$. Hence, if the members of $R$ are added to $G$ in a uniformly random order, the probability that adding the last member changes the optimum is at most $2/m$.
 
 ## Depends on
 
