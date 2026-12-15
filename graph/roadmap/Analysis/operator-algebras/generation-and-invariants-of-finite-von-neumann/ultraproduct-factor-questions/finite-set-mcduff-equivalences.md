@@ -19,6 +19,10 @@ Conditions 1–5 are equivalent for every II$_1$ factor $N$. If $N$ is separable
 - [Finite-set McDuffness](finite-set-mcduffness.md)
 - [Central-sequence algebra](central-sequence-algebra.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that $N$ is McDuff in the finite-set sense if and only if $\sigma'_n(N)=0$ for every $n\ge1$, where $\sigma'_n(N)=\sup_{x_1,\ldots,x_n}\inf_y\bigl(\|yy^*y-y\|_2+\|y^*y+yy^*-I\|_2+\sum_{j=1}^n\|[x_j,y]\|_2\bigr)$, with $x_1,\ldots,x_n$ and $y$ ranging over the operator-norm unit ball of $N$, $\|x\|_2=\tau(x^*x)^{1/2}$, $[x,y]=xy-yx$ and $I$ the unit of $N$ (Farah, Hart and Sherman, proof of Proposition 3.9, citing Sherman, Remark 2.12).
