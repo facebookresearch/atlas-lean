@@ -8,16 +8,16 @@ These weights describe the pure point part of the measure; the entire measure is
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
 
 ## Proof depends on
 
 - [Forward kernels for a scalar spectral transform](forward-kernels-for-a-scalar-spectral-transform.md)
 - [Multiplicity bound from independent interval solutions](multiplicity-bound-from-independent-interval-solutions.md): a regular left endpoint is limit circle, giving one ordered channel.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): For an eigenvalue $E$, the spectral projection of $\{E\}$ fixes $s(E)$, so its spectral transform is supported at $E$. Its value there is $\|s(E)\|^2$, since $s(E,\cdot)$ is real in the chosen normalization; unitarity gives the mass in (9.49).
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): For an eigenvalue $E$, the spectral projection of $\{E\}$ fixes $s(E)$, so its spectral transform is supported at $E$. Its value there is $\|s(E)\|^2$, since $s(E,\cdot)$ is real in the chosen normalization; unitarity gives the mass in (9.49).
 
 ## Expansion
 

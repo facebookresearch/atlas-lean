@@ -8,15 +8,15 @@ Take integrals by truncating the energy to $[-R,R]$ and passing to the limit in 
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Forward kernels for a scalar spectral transform](forward-kernels-for-a-scalar-spectral-transform.md): unitarity makes inversion the adjoint of the forward map, introducing conjugation.
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md): the pairing for the adjoint of the unitary forward map identifies its inverse and conjugates the kernel.
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): interchange the spatial and spectral integrals on localized data, where the pairings are integrable.
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): the pairing for the adjoint of the unitary forward map identifies its inverse and conjugates the kernel.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): interchange the spatial and spectral integrals on localized data, where the pairings are integrable.
 
 ## Expansion
 
