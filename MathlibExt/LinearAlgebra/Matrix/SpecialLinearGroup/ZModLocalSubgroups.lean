@@ -107,7 +107,7 @@ private lemma crtIdempotent_mul_self (N : ℕ) [NeZero N] (p : ℕ) :
     ((Nat.gcdB (p ^ N.factorization p) (N / p ^ N.factorization p) : ZMod N) *
       (Nat.gcdA (p ^ N.factorization p) (N / p ^ N.factorization p) : ZMod N)) * h2
 
-private lemma crtIdempotent_mul_of_ne (N : ℕ) [NeZero N] {p q : ℕ} (hpq : p ≠ q) :
+private lemma crtIdempotent_mul_of_ne (N : ℕ) {p q : ℕ} (hpq : p ≠ q) :
     crtIdempotent N p * crtIdempotent N q = 0 := by
   have hdvd : p ^ N.factorization p ∣ N / q ^ N.factorization q := by
     refine (coprime_ordProj_ordProj N hpq).dvd_of_dvd_mul_left ?_
