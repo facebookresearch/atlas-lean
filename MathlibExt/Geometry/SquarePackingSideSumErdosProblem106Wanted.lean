@@ -236,11 +236,10 @@ hypotheses. -/
 def real (q : Sq) (θ : ℝ) : Set (ℝ × ℝ) :=
   rotatedSquare q.a q.b θ q.s
 
-theorem bounds (q : Sq) (θ : ℝ) (hc : Real.cos θ = q.C) (hs : Real.sin θ = q.S) (h0 : 0 ≤ q.s)
+theorem bounds (q : Sq) (θ : ℝ) (hc : Real.cos θ = q.C) (hs : Real.sin θ = q.S)
     (d : ℚ × ℚ) {p : ℝ × ℝ} (hp : p ∈ real q θ) :
     ((lo q d : ℚ) : ℝ) ≤ d.1 * p.1 + d.2 * p.2 ∧ d.1 * p.1 + d.2 * p.2 ≤ ((hi q d : ℚ) : ℝ) := by
   obtain ⟨x, ⟨hx0, hx1⟩, y, ⟨hy0, hy1⟩, rfl⟩ := hp
-  have hs0 : (0 : ℝ) ≤ q.s := by exact_mod_cast h0
   have key : ∀ m : ℝ, ((q.s : ℝ) * min 0 m ≤ x * m) ∧ (x * m ≤ (q.s : ℝ) * max 0 m) := by
     intro m
     rcases le_total 0 m with hm | hm
@@ -298,7 +297,7 @@ theorem disjoint_interior_of_sep {P Q : Set (ℝ × ℝ)} (d : ℝ × ℝ) (h0 :
   nlinarith [mul_pos (half_pos hε) hpos]
 
 theorem sep_sound (p q : Sq) (θp θq : ℝ) (hp : Real.cos θp = p.C ∧ Real.sin θp = p.S)
-    (hq : Real.cos θq = q.C ∧ Real.sin θq = q.S) (hp0 : 0 ≤ p.s) (hq0 : 0 ≤ q.s)
+    (hq : Real.cos θq = q.C ∧ Real.sin θq = q.S)
     (h : sep p q = true) :
     Disjoint (interior (real p θp)) (interior (real q θq)) := by
   simp only [sep, List.any_eq_true, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
@@ -311,9 +310,9 @@ theorem sep_sound (p q : Sq) (θp θq : ℝ) (hp : Real.cos θp = p.C ∧ Real.s
   rcases hd with hd | hd
   · refine disjoint_interior_of_sep ((d.1 : ℝ), (d.2 : ℝ)) hd0' (c := ((hi p d : ℚ) : ℝ)) ?_ ?_
     · intro x hx
-      exact (bounds p θp hp.1 hp.2 hp0 d hx).2
+      exact (bounds p θp hp.1 hp.2 d hx).2
     · intro x hx
-      have := (bounds q θq hq.1 hq.2 hq0 d hx).1
+      have := (bounds q θq hq.1 hq.2 d hx).1
       have hle : ((hi p d : ℚ) : ℝ) ≤ ((lo q d : ℚ) : ℝ) := by exact_mod_cast hd
       exact hle.trans this
   · refine disjoint_interior_of_sep ((-d.1 : ℝ), (-d.2 : ℝ)) ?_ (c := -((lo p d : ℚ) : ℝ)) ?_ ?_
@@ -321,22 +320,22 @@ theorem sep_sound (p q : Sq) (θp θq : ℝ) (hp : Real.cos θp = p.C ∧ Real.s
       · exact Or.inl (by simpa using h)
       · exact Or.inr (by simpa using h)
     · intro x hx
-      have := (bounds p θp hp.1 hp.2 hp0 d hx).1
+      have := (bounds p θp hp.1 hp.2 d hx).1
       simp only
       linarith
     · intro x hx
-      have := (bounds q θq hq.1 hq.2 hq0 d hx).2
+      have := (bounds q θq hq.1 hq.2 d hx).2
       have hle : ((hi q d : ℚ) : ℝ) ≤ ((lo p d : ℚ) : ℝ) := by exact_mod_cast hd
       simp only
       linarith
 
 theorem inside_sound (q : Sq) (θ : ℝ) (hc : Real.cos θ = q.C) (hs : Real.sin θ = q.S)
-    (h0 : 0 ≤ q.s) (h : inside q = true) : real q θ ⊆ unitSquare := by
+    (h : inside q = true) : real q θ ⊆ unitSquare := by
   simp only [inside, decide_eq_true_eq] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   intro p hp
-  have b1 := bounds q θ hc hs h0 (1, 0) hp
-  have b2 := bounds q θ hc hs h0 (0, 1) hp
+  have b1 := bounds q θ hc hs (1, 0) hp
+  have b2 := bounds q θ hc hs (0, 1) hp
   have r1 : (0 : ℝ) ≤ ((lo q (1, 0) : ℚ) : ℝ) := by exact_mod_cast h1
   have r2 : ((hi q (1, 0) : ℚ) : ℝ) ≤ 1 := by exact_mod_cast h2
   have r3 : (0 : ℝ) ≤ ((lo q (0, 1) : ℚ) : ℝ) := by exact_mod_cast h3
@@ -389,14 +388,14 @@ theorem squarePackingConjecture_refuted : ¬ squarePackingConjecture := by
   have hin : ∀ i : Fin 17,
       rotatedSquare ((data i).a : ℝ) ((data i).b : ℝ) (angle i) ((data i).s : ℝ) ⊆ unitSquare :=
     fun i => inside_sound (data i) (angle i) (angle_trig i).1 (angle_trig i).2
-      (data_s_pos i).le (data_inside i)
+      (data_inside i)
   have hdisj : ∀ i j : Fin 17, i ≠ j →
       Disjoint (interior (rotatedSquare ((data i).a : ℝ) ((data i).b : ℝ) (angle i)
         ((data i).s : ℝ)))
         (interior (rotatedSquare ((data j).a : ℝ) ((data j).b : ℝ) (angle j)
           ((data j).s : ℝ))) :=
     fun i j hij => sep_sound (data i) (data j) (angle i) (angle j) (angle_trig i) (angle_trig j)
-      (data_s_pos i).le (data_s_pos j).le (data_sep i j hij)
+      (data_sep i j hij)
   have key := h 4 (by norm_num) (fun i : Fin 17 => ((data i).a : ℝ))
     (fun i : Fin 17 => ((data i).b : ℝ)) angle (fun i : Fin 17 => ((data i).s : ℝ)) hpos hin hdisj
   have hsum : ∑ i : Fin 17, ((data i).s : ℝ) = 2190452873 / 547596200 := by
