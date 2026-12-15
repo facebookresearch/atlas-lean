@@ -1,8 +1,8 @@
 # Ext of the rational chromatic module and the $0$-line
 
-Fix a prime $p$, including $p = 2$. In [Brown–Peterson cooperations](../../complex-oriented-cohomology/bp-cooperations.md), let $M^0 = \mathbb{Q} \otimes BP_*$, where $\mathbb{Q}$ is the rationals, and let $\mathbb{Z}_{(p)}$ be the $p$-local integers.
+Fix a prime $p$, including $p = 2$. In [Brown–Peterson cooperations](../../complex-oriented-cohomology/bp-cooperations.md), let $M^0 = \mathbb{Q} \otimes BP_*$, where $\mathbb{Q}$ is the rationals, and let $\mathbb{Z}_{(p)}$ be the $p$-local integers. For a comodule $M$ over $BP_*BP$, write $\operatorname{Ext}^{s,t}(M)$ for $\operatorname{Ext}^{s,t}_{BP_*BP}(BP_*, M)$; for $M = BP_*$ this is the $E_2$-term of the [Adams–Novikov spectral sequence](../adams-novikov-spectral-sequence.md).
 
-For all integers $s$ and $t$, in the [Adams–Novikov spectral sequence](../adams-novikov-spectral-sequence.md), $\operatorname{Ext}^{s,t}(M^0) = \mathbb{Q}$ if $s = 0$ and $t = 0$, and $0$ otherwise, including $s \ne 0$ or $t \ne 0$ with $s < 0$, $t < 0$, $s > 0$ or $t > 0$. For all integers $t$, $\operatorname{Ext}^{0,t}(BP_*) = \mathbb{Z}_{(p)}$ if $t = 0$, and $0$ otherwise, including $t > 0$ and $t < 0$.
+For all integers $s$ and $t$, $\operatorname{Ext}^{s,t}(M^0) = \mathbb{Q}$ if $s = 0$ and $t = 0$, and $0$ otherwise. For all integers $t$, $\operatorname{Ext}^{0,t}(BP_*) = \mathbb{Z}_{(p)}$ if $t = 0$, and $0$ otherwise, including $t > 0$ and $t < 0$.
 
 ## Depends on
 
