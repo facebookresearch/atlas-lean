@@ -14,6 +14,8 @@ $$
 for all $n \ge 1$, all examples $(x, y) \in [0, 1]^n \times [0, 1]$ and all weight tuples $v \in [0, 1]^n$ of total
 weight $1$. Here $\ln$ is the
 [real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md),
+and $e^{x}$ the
+[exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md),
 with the conventions $e^{-\infty} = 0$ and $-\ln 0 = +\infty$.
 
 ## Remarks
@@ -27,12 +29,9 @@ Section 2 writes the loss of a trial with the outcome first, "On trial $t$ the l
 $L(y_t, \hat y_t)$" (p. 155), as does the proof of Lemma 1, equation (12) (p. 159); the definition above follows that
 order.
 
-The source's claims beyond the statement above. "The square, relative entropy and hellinger losses are
-$(c, \eta)$-realizable for both $\mathbf{pred}_{\mathrm{wmean}}$ and $\mathbf{pred}_{\mathrm{Vovk}}$ with
-($\eta = 1/c$)." (Section 4, p. 158). The source states this without proof.
-
 ## Depends on
 
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Sources

@@ -13,7 +13,8 @@ $i$, initialized to $w^s_{1,1} = \dots = w^s_{1,n} = 1/n$, and on each trial $t$
    $\hat y_t = \mathrm{pred}(v_t, x_t)$.
 2. *Loss update.* After receiving the outcome $y_t$, it sets, for each expert $i$,
    $w^m_{t,i} = w^s_{t,i} e^{-\eta L(y_t, x_{t,i})}$, the [Hedge weight update](update.md) with the losses
-   $L(y_t, x_{t,i})$.
+   $L(y_t, x_{t,i})$, where $e^{x}$ is the
+   [exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
 3. *Fixed-share update.* With $\mathrm{pool} = \sum_{i=1}^n \alpha w^m_{t,i}$, it sets, for each expert $i$,
 
     $$
@@ -27,6 +28,7 @@ source takes a loss function with values in $[0, \infty]$; the definition takes 
 
 - [$(c, \eta)$-realizable loss and prediction function](c-eta-realizable-loss-and-prediction-function.md)
 - [Hedge weight update](update.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Sources
 
