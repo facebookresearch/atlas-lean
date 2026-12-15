@@ -60,7 +60,7 @@ $\operatorname{Hom}_k(Z(A), Z(B))$.
 - [Norm bound for the eight product periods in the Zarhin product](norm-bound-for-eight-product-periods.md)
 - [The degree bound of the period theorem construction](../../../Analysis/inequalities/solving-x-u-v-log-x/le-of-le-mul-add-log.md)
 - [The degree bound with $c_1(b) c_2(b)$](../../../Analysis/inequalities/solving-x-u-v-log-x/le-c-mul-c-mul-of-le-mul-add-log.md)
-- [Lemme 8.5](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md)
+- [An elementary inequality for $x \le u(v + \log x)$](../../../Analysis/inequalities/le-two-mul-mul-log-add-of-le-mul-add-log.md)
 
 ## Sources
 

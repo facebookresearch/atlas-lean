@@ -26,8 +26,10 @@ where $h_F$ is the [stable Faltings height](../stable-faltings-height/faltings-h
 
 ## Expansion
 
-- Define $k$-simplicity of an abelian variety over a number field $k$.
-- Verify the numerical bound $\frac{6 \times 16^2}{(7/8)\pi}(136 + 68\log(16\pi^2)) \le e^{12.5}$ at $\varepsilon = 1/8$.
+- Define number field (used in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
+- Define $k$-simplicity of an abelian variety over $k$ (used in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
+- Define a free family in a lattice (used in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
+- Prove the numerical inequality $\frac{6 \times 16^2}{(7/8)\pi}(136 + 68\log(16\pi^2)) \le e^{12.5}$ (Gaudron and Rémond 2014, proof of Lemme 8.4, p. 2094).
 
 ## Sources
 

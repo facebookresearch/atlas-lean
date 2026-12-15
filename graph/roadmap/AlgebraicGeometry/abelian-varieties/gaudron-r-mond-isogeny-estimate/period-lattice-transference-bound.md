@@ -23,4 +23,4 @@ $$1 \le \lambda(\Omega_A) \Lambda(\Omega_A) \le 2g\,e(\mathcal{L}) \le 2g\,h^0(A
 
 - É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014), 2057–2108, <https://doi.org/10.1215/00127094-2782528>: Proposition 3.5 and Corollaire 3.6, p. 2072.
 - W. Banaszczyk, *New bounds in some transference theorems in the geometry of numbers*, Math. Ann. 296 (1993), 625–635: Theorem 2.1.
-- C. Birkenhake and H. Lange, *Complex Abelian Varieties*, Springer, 2004, p. 37: the quotient $i\Omega_A^\ast / \Omega_A$ is $\operatorname{Ker} \phi_{\mathcal{L}}$.
+- C. Birkenhake and H. Lange, *Complex Abelian Varieties*, Springer, 2004, p. 37.
