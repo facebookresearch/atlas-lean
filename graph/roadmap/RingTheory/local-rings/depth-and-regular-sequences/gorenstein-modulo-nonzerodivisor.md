@@ -7,6 +7,8 @@ be a nonzerodivisor. Set $B = A/(f)$. Then $A$ is a
 
 ## Depends on
 
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Gorenstein local ring](gorenstein-local-ring.md)
 
 ## Expansion
