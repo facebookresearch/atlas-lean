@@ -1,6 +1,6 @@
 # Weak ETH implies a size lower bound for block relation networks of the low product bits
 
-The hypothesis here is **power-saving Weak ETH**: there do not exist a real $0<\nu<1$, naturals $C,d$, and one finite deterministic multitape machine that correctly decides width-at-most-three CNFs on every $v$ variables, with a halting-time bound $2^{C v^{1-\nu}}(1+v+L)^d$ on each formula of encoded bit length $L$. Clauses and formulas are finite sets and the bit encoding uses unary variable count, sorted literal codes and sorted clauses with nested list framing. A literal at index $i$ with sign bit $b$ is encoded via $2i+b$. The decision machine has finite tape, alphabet and state sets, the input word on one tape and other tapes blank, and simultaneous local writes and unit head moves.
+The hypothesis is [power-saving Weak ETH](power-saving-weak-eth-for-multitape-3sat.md): no deterministic multitape machine decides satisfiability of every CNF of width at most three on $v$ variables within time $2^{Cv^{1-\nu}}(1+v+L)^d$ on each such formula of encoded bit length $L$, for any real $0<\nu<1$ and naturals $C,d$.
 
 **Theorem.** Assume power-saving Weak ETH. For every natural $D$ there are a real $c>0$ and a natural $m_0$ such that for every natural $n$ and positive integer $b$ with $m=\lceil n/b\rceil\ge m_0$, every $D$-bounded [block relation network](low-product-block-relation-networks.md) $G$ for $(n,b)$ that carries a family of relations $R_y$ of good density at least $2^{-11n/1000}$ has
 
@@ -12,6 +12,7 @@ The constants $c$ and $m_0$ depend only on $D$, uniformly over the widths, the n
 
 ## Depends on
 
+- [Power-saving Weak ETH for multitape 3SAT deciders](power-saving-weak-eth-for-multitape-3sat.md)
 - [Block relation networks for the low product bits](low-product-block-relation-networks.md)
 
 ## Proof depends on

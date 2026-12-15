@@ -1,11 +1,11 @@
 # Successful low-product tape runs compress into small block relation networks
 
-For each fixed finite multitape machine whose choice set is finite and nonempty, suppose the choice at a step selects a deterministic local write/move or halt rule based only on scanned symbols and control. Use distinct bit, separator and blank symbols. Its two $n$-bit inputs are most-significant first, either separated on one tape with the standard blank initialization or inserted into two disjoint intervals of an input-independent length-dependent background configuration. The designated output interval on one tape can depend on length. A timely accepting run consumes up to $T$ transitions and uses a choice at the halting test; a schedule specifies $T+1$ choices. Its output is read on the designated interval, not necessarily blank outside it: the run writes the $n$-bit output word $z$ when the $n$ cells of that interval hold the bit symbols of $z$ in order. The target is the lowest $n$ bits of the product in most-significant-first order. The machine is *sound* if for every $n,T$, schedule, input pair and output word, whenever that schedule yields a timely accepting run writing that output, the output is the exact low product word.
+The machines are the [scheduled multitape machines for the low product bits](scheduled-multitape-machines-for-low-product-bits.md), with the schedules, timely accepting runs writing an output word, soundness, accurate density and nondeterministic density defined there: a choice at each step selects a local transition rule, and a schedule of choices $s_0,\dots,s_T$ gives a timely accepting run writing $z\in\{0,1\}^n$ when the run under it halts after some $t\le T$ steps, because the rule chosen by $s_t$ has no transition, in an accepting control state with the bits of $z$ on the designated output interval.
 
 **Theorem.** For each such machine there are naturals $D$ and $A\ge1$ and a natural $n_0$ such that the following holds for every $n\ge n_0$ and every deadline $T$. Suppose that
 
-1. some single schedule of length $T+1$ gives, on at least a $2^{-n/100}$ fraction of the $2^{2n}$ input pairs, a timely accepting run writing an $n$-bit output word that differs from the low product word in at most $n/100$ positions; or
-2. the machine is sound, and at least a $2^{-n/100}$ fraction of the input pairs have **some** timely accepting schedule whose accepting configuration writes an $n$-bit output word on the designated interval.
+1. some single schedule of length $T+1$ has accurate density at least $2^{-n/100}$: on at least a $2^{-n/100}$ fraction of the $2^{2n}$ input pairs it gives a timely accepting run writing an $n$-bit output word that differs from the low product word in at most $n/100$ positions; or
+2. the machine is sound and its nondeterministic density at $(n,T)$ is at least $2^{-n/100}$: at least a $2^{-n/100}$ fraction of the input pairs have **some** schedule of length $T+1$ giving a timely accepting run that writes an $n$-bit output word on the designated interval.
 
 Then, with $b=\lfloor\sqrt n\rfloor+1$, there are a $D$-bounded [block relation network](low-product-block-relation-networks.md) $G$ for $(n,b)$ with $|V|\,b\le A\,(b+T+n)$ and a family of relations $R_y$ on $G$ whose good density is at least
 
@@ -17,6 +17,7 @@ The constants $D$ and $A$ depend only on the machine. In the first case the sche
 
 ## Depends on
 
+- [Scheduled multitape machines for the low product bits](scheduled-multitape-machines-for-low-product-bits.md)
 - [Block relation networks for the low product bits](low-product-block-relation-networks.md)
 
 ## Proof depends on
