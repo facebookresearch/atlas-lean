@@ -31,12 +31,13 @@ then $G$ is supersoluble: it has a finite series from $1$ to $G$, all terms norm
 - [A small cyclic index forces a normal Sylow subgroup or a maximal subgroup](normal-cyclic-sylow-or-maximal-index.md)
 - [Cyclic subgroup index from an order-sum comparison](cyclic-index-from-order-sum-comparison.md)
 - [A cyclic order-sum lower bound with largest prime at least eleven](cyclic-order-sum-large-prime-bound.md)
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
 
 ## Expansion
 
 Prove that every finite $p$-group is supersoluble (Baniasad Azad and Khosravi, Section 2.1).
 
-Prove that a finite group with a cyclic normal subgroup whose quotient is supersoluble is supersoluble (Baniasad Azad and Khosravi, Section 2.1, Cases 1 and 2).
+Prove that a finite group with a cyclic [normal subgroup](../../group-basics/normal-subgroup.md) whose quotient is supersoluble is supersoluble (Baniasad Azad and Khosravi, Section 2.1, Cases 1 and 2).
 
 Prove that every group of order $3$ or $6$ is supersoluble (Baniasad Azad and Khosravi, Section 2.1, Case 1).
 

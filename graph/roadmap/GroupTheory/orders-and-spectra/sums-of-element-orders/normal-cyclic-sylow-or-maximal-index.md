@@ -21,6 +21,10 @@ then at least one of the following holds:
 - [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 - [Solvable group](../../soluble-finite-groups/solvable-group.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that if $[G:\langle x\rangle]<2p$ then $G$ has a normal cyclic Sylow $p$-subgroup or $G$ is solvable with $\langle x\rangle$ maximal of index $p$ or $p+1$ (Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, Proposition 2.5).
