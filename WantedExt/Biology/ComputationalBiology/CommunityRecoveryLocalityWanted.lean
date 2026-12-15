@@ -89,24 +89,6 @@ theorem_wanted ringGraph_exists_worstCaseError_tendsto_zero {θ : unitInterval}
       Tendsto (fun n => worstCaseError (pairwiseLaw (ringGraph n (r n)) (lam n) θ) (ψ n))
         atTop (𝓝 0)
 
-/-- **Converse of the information limit on lines.** Fix an error rate `θ` with `0 < θ < 1/2`, an
-exponent `β` with `0 < β < 1`, `ε > 0` and sampling rates `λ n ≥ 0`, and take the line
-`lineGraph n ⌊n ^ β⌋`. If eventually its expected sample size `m = λ |E|` is less than
-`(1 - ε) m*`, with `m* = lineThreshold n β θ = max (1/2) β · n log n / (1 - e^{-KL(1/2 ‖ θ)})`,
-then for every sequence of estimators `ψ n` the worst-case error probability `P_e(ψ n)` tends
-to `1`.
-
-Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
-arXiv:1602.03828, Theorem 2 (1), equation (10), converse part. -/
-theorem_wanted lineGraph_worstCaseError_tendsto_one {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
-    (hθ₁ : (θ : ℝ) < 1 / 2) {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1) {ε : ℝ} (hε : 0 < ε)
-    (lam : ℕ → ℝ≥0)
-    (hm : ∀ᶠ n in atTop, sampleSize (lineGraph n ⌊(n : ℝ) ^ β⌋₊) (lam n) <
-      (1 - ε) * lineThreshold n β θ)
-    (ψ : ∀ n : ℕ, ((lineGraph n ⌊(n : ℝ) ^ β⌋₊).edgeSet → SampleList Bool) → Fin n → Bool) :
-    Tendsto (fun n => worstCaseError (pairwiseLaw (lineGraph n ⌊(n : ℝ) ^ β⌋₊) (lam n) θ) (ψ n))
-      atTop (𝓝 1)
-
 /-- **Achievability of the information limit on lines.** Fix an error rate `θ` with
 `0 < θ < 1/2`, an exponent `β` with `0 < β < 1`, `ε > 0` and sampling rates `λ n ≥ 0`, and take
 the line `lineGraph n ⌊n ^ β⌋`. If eventually its expected sample size `m = λ |E|` is at least
