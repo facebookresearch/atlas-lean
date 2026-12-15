@@ -93,10 +93,9 @@ two lifts have the same characteristic polynomials everywhere (by the Chebotarev
 an element of inertia at a prime `ℓ ∤ N` acts trivially under `ρ'`, so its image under `ρ` has
 trace `2` and finite order, and this lemma shows that it is `1`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526, for the context ("D'après le lemme 3.2, ceci entraîne que ρ et ρ'
-sont isomorphes"; "Il en résulte que ρ est non ramifiée en dehors de N"); the matrix argument is
-not from the paper. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.6,
+p. 526)][deligne1974formes], for the context, where Lemme 3.2 makes `ρ` and `ρ'` isomorphic and it
+follows that `ρ` is unramified outside `N`; the matrix argument is not from the paper. -/
 theorem eq_one_of_pow_eq_one_of_trace_eq_two {F : Type*} [Field F] [CharZero F]
     {M : Matrix (Fin 2) (Fin 2) F} {n : ℕ} (hn : 0 < n) (hM : M ^ n = 1)
     (htr : M.trace = 2) : M = 1 := by

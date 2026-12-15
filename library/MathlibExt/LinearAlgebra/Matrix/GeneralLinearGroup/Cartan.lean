@@ -43,9 +43,9 @@ and of `quadraticAlgebraUnits ε` (for `ℓ` odd and `ε` a non-square) is not p
 * A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
   Forum Math. Sigma 4 (2016), e4: §3, the definitions of `C_s(ℓ)` and `C_ns(ℓ)` for odd `ℓ`, and
   the split and nonsplit Cartan groups as their conjugates.
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: proof of Proposition 7.2, p. 524 ("sous-groupe de Cartan T", "le
-  normalisateur d'un sous-groupe de Cartan T").
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (proof of Proposition 7.2,
+  p. 524)][deligne1974formes], which uses Cartan subgroups and their normalizers in its cases (b)
+  and (c).
 -/
 
 @[expose] public section
@@ -67,8 +67,8 @@ $F(\sqrt{t})$ over $F = \mathbb{F}_2(t)$, whose units are not the points of a to
 field every quadratic extension is separable.
 
 Source: A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
-Forum Math. Sigma 4 (2016), e4, §3; P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
-Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530, p. 524 ("sous-groupe de Cartan"). -/
+Forum Math. Sigma 4 (2016), e4, §3; [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*
+(p. 524)][deligne1974formes], which uses Cartan subgroups. -/
 def IsCartanSubalgebra (A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)) : Prop :=
   (∀ x ∈ A, ∀ y ∈ A, x * y = y * x) ∧ Algebra.IsSeparable F A ∧ Module.finrank F A = 2
 
@@ -81,8 +81,9 @@ subgroup if it is the group of units $A^\times$ of a Cartan subalgebra $A$ of $M
 subgroup of $\mathrm{GL}_2(F)$ (Mathlib's `Submonoid.units`).
 
 Source: A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
-Forum Math. Sigma 4 (2016), e4, §3; P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
-Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530, p. 524 ("sous-groupe de Cartan T"). -/
+Forum Math. Sigma 4 (2016), e4, §3; [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*
+(p. 524)][deligne1974formes], which uses Cartan subgroups $T$ of
+$\mathrm{GL}_2(\mathbf{F}_\ell)$. -/
 def IsCartanSubgroup (T : Subgroup (GL (Fin 2) F)) : Prop :=
   ∃ A : Subalgebra F (Matrix (Fin 2) (Fin 2) F), Matrix.IsCartanSubalgebra A ∧
     T = A.toSubsemiring.toSubmonoid.units
