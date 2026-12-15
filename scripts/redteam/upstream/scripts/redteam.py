@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Adapted from https://github.com/CBirkbeck/mathlib-quality at
+# 19f70887b0fdd0a7035aae793a08251fbafd8abd. MIT licence: see ../LICENSE.
 """Work queue, claims and scoreboard for /redteam (mathlib-quality).
 
   next      rank the ATLAS files a hunt should take next
@@ -546,9 +548,37 @@ def lease(g, key, owner, ttl, observed):
     return run(["git", "commit-tree", tree, "-m", json.dumps(body, sort_keys=True)], cwd=g, env=env).stdout.strip()
 
 
+def require_private_claim_remote(remote, *repos):
+    """Reject ATLAS itself without contacting the remote."""
+    public = re.compile(r"(?:^|[@/])(?:ssh\.)?github\.com\.?(?::\d+/|[:/]+)" + re.escape(REPO_SLUG)
+                        + r"(?:\.git)?/*$", re.IGNORECASE)
+
+    def reject(url):
+        if public.search(url):
+            die("claims must use a private remote, not the public ATLAS repository", 1)
+
+    reject(remote)
+    for repo in repos:
+        for flags in ([], ["--push"]):
+            urls = run(["git", "remote", "get-url", *flags, "--all", "--", remote], cwd=repo, check=False)
+            if urls.returncode == 0:
+                for url in urls.stdout.splitlines():
+                    reject(url)
+        # A literal URL can also be rewritten by Git, including only for push.
+        rewrites = run(["git", "config", "--null", "--get-regexp", r"^url\..*\.(insteadof|pushinsteadof)$"],
+                       cwd=repo, check=False)
+        if rewrites.returncode not in (0, 1):
+            die("could not inspect Git URL rewrites for the claims remote", 1)
+        for entry in rewrites.stdout.split("\0"):
+            key, sep, prefix = entry.partition("\n")
+            if sep and remote.startswith(prefix):
+                reject(key[4:].rsplit(".", 1)[0] + remote[len(prefix):])
+
+
 def cmd_claim(a):
     d = ledger_dir()
     g = claims_git(d)
+    require_private_claim_remote(a.remote, a.repo, g)
     owner = owner_id(a.repo)
     key = a.file if re.fullmatch(r"branch/\d+", a.file) else "redteam/" + a.file
     ref = CLAIM_NAMESPACE + key
