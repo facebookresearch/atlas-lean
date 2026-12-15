@@ -1,20 +1,15 @@
 # Relative isometric ergodicity restricts to lattices
 
-Let $G$ be a locally compact second countable group and let $\Gamma$ be a [lattice](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md) in $G$. Let $X$ and $Y$ be Lebesgue $G$-spaces and let $p:X\to Y$ be a measurable $G$-equivariant map. If $p$ is relatively isometrically ergodic as a $G$-map, then it is relatively isometrically ergodic as a $\Gamma$-map, with the actions on $X$ and $Y$ restricted to $\Gamma$.
+Let $G$ be a locally compact second countable group and let $\Gamma$ be a [lattice](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md) in $G$. Let $X$ and $Y$ be Lebesgue $G$-spaces and let $p:X\to Y$ be a measurable $G$-equivariant map. If $p$ is [relatively isometrically ergodic](double-ergodicity-and-strong-boundaries.md) as a $G$-map, then it is relatively isometrically ergodic as a $\Gamma$-map, with the actions on $X$ and $Y$ restricted to $\Gamma$.
 
 ## Depends on
 
-- [Subgroup](../../group-basics/subgroup.md)
 - [Lattices in locally compact and Lie groups](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 
-## Proof depends on
-
-- Bader–Furman, Section 2, Proposition 2.2(iv), stated without proof.
-
 ## Expansion
 
-The source lists Proposition 2.2 "without proofs" (Section 2, the sentence before Proposition 2.2).
+- Prove the statement from the definition of relative isometric ergodicity (Bader–Furman, Section 2, Proposition 2.2(iv)).
 
 ## Sources
 
