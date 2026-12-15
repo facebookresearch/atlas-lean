@@ -236,4 +236,107 @@ example {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
   simp only [distDiseaseFree_self]
   exact ⟨hδ, fun _ _ => hε, tendsto_const_nhds⟩
 
+/-! ### General measure-valued boost law -/
+
+namespace GeneralBoost
+
+open Domains.Biology.Epidemiology.ImmuneStatusSIRS.GeneralBoostParameters
+
+/-- The old mixed model, decomposed into the general law with `c₁ = 0`. -/
+noncomputable def PGeneral : GeneralBoostParameters where
+  toParameters := P₀
+  cmax := fun v => 1 / (2 - v)
+  c0 := fun v => (1 - v) / (2 - v)
+  p0 := fun _ v => 1 / (1 - v)
+
+/-- The mixed example satisfies the general boost-law assumptions. -/
+theorem isBoostingLaw_general : PGeneral.IsBoostingLaw where
+  cmax_nonneg v hv := by
+    simp only [PGeneral, P₀, mem_Icc] at *
+    have h : 0 < (2 : ℝ) - v := by linarith [hv.2]
+    positivity
+  c0_nonneg v hv := by
+    simp only [PGeneral, P₀, mem_Icc] at *
+    have hnum : 0 ≤ (1 : ℝ) - v := by linarith [hv.2]
+    have hden : 0 < (2 : ℝ) - v := by linarith [hv.2]
+    positivity
+  sum_le_one v hv := by
+    simp only [PGeneral, P₀, mem_Icc] at *
+    have h : (2 : ℝ) - v ≠ 0 := by linarith [hv.2]
+    calc
+      1 / (2 - v) + (1 - v) / (2 - v) = 1 := by
+        field_simp [h]
+        ring
+      _ ≤ 1 := le_rfl
+  contDiffOn_cmax := by
+    simp only [PGeneral, P₀]
+    refine contDiffOn_const.div (contDiffOn_const.sub contDiffOn_id) ?_
+    intro v hv
+    simp only [mem_Icc] at hv
+    linarith [hv.2]
+  contDiffOn_c0 := by
+    simp only [PGeneral, P₀]
+    refine (contDiffOn_const.sub contDiffOn_id).div
+      (contDiffOn_const.sub contDiffOn_id) ?_
+    intro v hv
+    simp only [mem_Icc] at hv
+    linarith [hv.2]
+  c0_at_max := by norm_num [PGeneral, P₀]
+  p0_nonneg z v hv hvz hz := by
+    simp only [PGeneral, P₀] at *
+    have h : 0 < (1 : ℝ) - v := by linarith
+    positivity
+  p0_continuous := by
+    simp only [PGeneral, P₀]
+    refine continuousOn_const.div (continuousOn_const.sub continuous_snd.continuousOn) ?_
+    rintro x ⟨hx₀, hx₁, hx₂⟩
+    change (1 : ℝ) - x.2 ≠ 0
+    linarith
+  p0_integrable v hv := by
+    simp only [PGeneral]
+    exact intervalIntegrable_const
+  p0_total v hv := by
+    simp only [PGeneral, P₀, mem_Ico] at *
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    have h : (1 : ℝ) - v ≠ 0 := by linarith [hv.2]
+    field_simp
+
+/-- The mixed example satisfies all assumptions of the general model. -/
+theorem assumptions_general : PGeneral.Assumptions 1 where
+  zmin_lt_zmax := by norm_num [PGeneral, P₀]
+  β_nonneg := by norm_num [PGeneral, P₀]
+  γ_pos := by norm_num [PGeneral, P₀]
+  d_pos := by norm_num [PGeneral, P₀]
+  dI_nonneg := by norm_num [PGeneral, P₀]
+  birthRate := birthRate₀
+  waningSpeed := waningSpeed₀
+  boostingLaw := isBoostingLaw_general
+
+/-- General parameters for the source's no-boost case. -/
+noncomputable def PNoBoost : GeneralBoostParameters where
+  toParameters := P₀
+  cmax := fun _ => 0
+  c0 := fun _ => 0
+  p0 := PGeneral.p0
+
+example (v : ℝ) : PNoBoost.c1 v = 1 := by
+  simp [GeneralBoostParameters.c1, PNoBoost]
+
+/-- In the no-boost case, the stay-put gain cancels the outgoing contact term pointwise. -/
+example (r : ℝ → ℝ) (z : ℝ) :
+    PNoBoost.boostGain r z + PNoBoost.c1 z * r z - r z = 0 := by
+  simp [GeneralBoostParameters.boostGain, GeneralBoostParameters.c1, PNoBoost]
+
+/-- General parameters for model (M2), where every boost restores maximal immunity. -/
+noncomputable def PBoostToMax : GeneralBoostParameters where
+  toParameters := P₀
+  cmax := fun _ => 1
+  c0 := fun _ => 0
+  p0 := PGeneral.p0
+
+example (v : ℝ) : PBoostToMax.cmax v = 1 ∧ PBoostToMax.c1 v = 0 := by
+  simp [GeneralBoostParameters.c1, PBoostToMax]
+
+end GeneralBoost
+
 end DomainsTest.Biology.Epidemiology.ImmuneStatusSIRS

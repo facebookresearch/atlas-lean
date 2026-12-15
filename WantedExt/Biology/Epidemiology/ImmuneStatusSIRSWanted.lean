@@ -121,4 +121,50 @@ theorem_wanted wellPosed_and_diseaseFree_threshold (P : Parameters) (Nstar : ℝ
     (1 < R0 P → ¬ IsStableDiseaseFree P Nstar) ∧
     (tildeR0 P < 1 → IsGloballyAsymptoticallyStableDiseaseFree P Nstar)
 
+/-- **Well-posedness and disease-free threshold of the general immune-status-structured SIRS
+model.** Barbarossa and Röst (2015), Theorems 3.1–3.2, Proposition 1, Theorems 4.1–4.2 and
+Proposition 2, for the full boost law
+`c_max(v) δ_{z_M} + c₀(v) p₀(·, v) + c₁(v) δ_v`, with
+`c₁(v) = 1 - c_max(v) - c₀(v)`. Let `P : GeneralBoostParameters` and `Nstar` satisfy
+`P.Assumptions Nstar`. Then:
+1. Every nonnegative integrable initial state with positive total population has a unique weak
+   solution (`GeneralBoostParameters.IsWeakSolution`) on `[0, ∞)`, and that solution remains
+   nonnegative.
+2. The nonnegative cone is positively invariant.
+3. The disease-free equilibrium is uniquely `(Nstar, 0, 0)`.
+4. `R0 P.toParameters ≤ tildeR0 P.toParameters`, with equality when `P.dI = 0`.
+5. The equilibrium is stable when `R0 P.toParameters < 1`, unstable when that quantity exceeds one,
+   and globally asymptotically stable when `tildeR0 P.toParameters < 1`.
+
+The weak formulation is derived here from the source's mild-solution argument; joint continuity of
+`p0` makes the measurability presupposed by the source's integrals explicit; and `c0 zmax = 0` is
+derived from the support `(v, zmax)` and total mass one.
+
+Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
+(arXiv:1411.3195v1, §§2.2–2.3, (2)–(6), Theorems 3.1–3.2, Proposition 1,
+Theorems 4.1–4.2 and Proposition 2)][barbarossa2014immuno]. -/
+theorem_wanted generalBoost_wellPosed_and_diseaseFree_threshold
+    (P : GeneralBoostParameters) (Nstar : ℝ) (hP : P.Assumptions Nstar) :
+    (∀ (S₀ I₀ : ℝ) (ψ : ℝ → ℝ), 0 ≤ S₀ → 0 ≤ I₀ → IntegrableOn ψ (Icc P.zmin P.zmax) →
+      (∀ z ∈ Icc P.zmin P.zmax, 0 ≤ ψ z) →
+      0 < totalPopulation P.toParameters S₀ I₀ ψ →
+      ∃ (S I : ℝ → ℝ) (r : ℝ → ℝ → ℝ), P.IsWeakSolution S I r ∧ S 0 = S₀ ∧ I 0 = I₀ ∧
+        (∀ z ∈ Icc P.zmin P.zmax, r 0 z = ψ z) ∧
+        (∀ t, 0 ≤ t → 0 ≤ S t ∧ 0 ≤ I t ∧ ∀ z ∈ Icc P.zmin P.zmax, 0 ≤ r t z) ∧
+        ∀ (S' I' : ℝ → ℝ) (r' : ℝ → ℝ → ℝ), P.IsWeakSolution S' I' r' → S' 0 = S₀ →
+          I' 0 = I₀ → r' 0 =ᵐ[volume.restrict (Icc P.zmin P.zmax)] ψ →
+          ∀ t, 0 ≤ t → S' t = S t ∧ I' t = I t ∧
+            r' t =ᵐ[volume.restrict (Icc P.zmin P.zmax)] r t) ∧
+    (∀ (S I : ℝ → ℝ) (r : ℝ → ℝ → ℝ), P.IsWeakSolution S I r →
+      IsNonneg P.toParameters (S 0) (I 0) (r 0) →
+      ∀ t, 0 ≤ t → IsNonneg P.toParameters (S t) (I t) (r t)) ∧
+    (P.IsEquilibrium Nstar 0 0 ∧
+      ∀ (Sstar : ℝ) (rbar : ℝ → ℝ), P.IsEquilibrium Sstar 0 rbar →
+        Sstar = Nstar ∧ rbar =ᵐ[volume.restrict (Icc P.zmin P.zmax)] 0) ∧
+    (R0 P.toParameters ≤ tildeR0 P.toParameters) ∧
+    (P.dI = 0 → R0 P.toParameters = tildeR0 P.toParameters) ∧
+    (R0 P.toParameters < 1 → P.IsStableDiseaseFree Nstar) ∧
+    (1 < R0 P.toParameters → ¬ P.IsStableDiseaseFree Nstar) ∧
+    (tildeR0 P.toParameters < 1 → P.IsGloballyAsymptoticallyStableDiseaseFree Nstar)
+
 end WantedExt.Biology.Epidemiology.ImmuneStatusSIRSWanted
