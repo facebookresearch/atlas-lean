@@ -1,6 +1,6 @@
 # Roots of two-dimensional subshifts
 
-Let $\mathcal{A}$ and $\mathcal{B}$ be finite alphabets. Give their configuration spaces the product topology with each alphabet discrete. For $v\in\mathbb{Z}^2$, the shift is $(\sigma^v(x))_u=x_{u+v}$ for $u\in\mathbb{Z}^2$. Let $X\subseteq\mathcal{A}^{\mathbb{Z}^2}$ and $Y\subseteq\mathcal{B}^{\mathbb{Z}^2}$ be subshifts, meaning closed sets invariant under every shift, and let $m,n\in\mathbb{Z}$.
+Let $\mathcal{A}$ and $\mathcal{B}$ be finite alphabets. Give their configuration spaces the product topology with each alphabet discrete. For $v\in\mathbb{Z}^2$, the shift is $(\sigma^v(x))_u=x_{u-v}$ for $u\in\mathbb{Z}^2$. Let $X\subseteq\mathcal{A}^{\mathbb{Z}^2}$ and $Y\subseteq\mathcal{B}^{\mathbb{Z}^2}$ be subshifts, meaning closed sets invariant under every shift, and let $m,n\in\mathbb{Z}$.
 
 The subshift $X$ is an $(m,n)$th root of $Y$ if there are a subset $Z\subseteq X$ that is both open and closed relative to $X$ and a homeomorphism $\varphi\colon Z\to Y$, meaning a bijection with continuous forward and inverse maps, such that
 
