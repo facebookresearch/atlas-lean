@@ -28,13 +28,10 @@ $$
 ## Proof depends on
 
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md)
-- Howard–Millson–Snowden–Vakil, §1.1, the transposition image in the mystic-pentagon action and the image of the displayed product of three disjoint transpositions under the coset isomorphism $f$.
-- Howard–Millson–Snowden–Vakil, §1.2, the triangle-action transposition image and the statement that this isomorphism is inverse to $f$.
-- Howard–Millson–Snowden–Vakil, §1.3, the identification with the action on opposite icosahedral pairs.
 
 ## Expansion
 
-Attach the class sizes $|T_X|=|U_Y|=15$, or the correspondence of conjugacy classes under the isomorphism $\rho_Y$, used to pass from the image of one transposition to $\rho_Y(T_X)=U_Y$. For $Y=\mathcal P$, this page also rests on the open identification named on [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md).
+Prove that $|T_X|=|U_Y|=15$, or that $\rho_Y$ maps conjugacy classes of $S_X$ onto conjugacy classes of $\operatorname{Sym}(Y)$.
 
 ## Sources
 

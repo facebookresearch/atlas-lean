@@ -21,10 +21,7 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 
 ## Expansion
 
-Prerequisites:
-
-- the second clause, $\alpha(U)=T$. One route: an automorphism of $S_6$ permutes the conjugacy classes of involutions and preserves their sizes, and $T$ and $U$ are the only two such classes of size $15$. McCammond, §2, p. 5, describes the images of both classes, and Cameron poses the exchange in Exercise 2.9.
-- the open steps of the linked pages [There are six admissible triangle divisions](six-admissible-triangle-divisions.md), [The twelve antipodally labeled icosahedra form six opposite pairs](six-opposite-icosahedral-pairs.md), [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md), [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md) and [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md).
+Prove that $\alpha(U)=T$.
 
 ## Sources
 

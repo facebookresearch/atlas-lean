@@ -9,11 +9,13 @@ Let $\mathcal I$ be the set of antipodally labeled icosahedra with labels $X=\{1
 
 ## Proof depends on
 
-- Howard–Millson–Snowden–Vakil, §1.3, the twelve labelings up to rotations and reflections and their division into six opposite pairs.
+None.
 
 ## Expansion
 
-Attach a count of the antipodally labeled icosahedra with labels $X$, up to rotations and reflections, showing that there are twelve, and a proof that they fall into six opposite pairs. Howard–Millson–Snowden–Vakil, §1.3, states both without proof.
+Prove that there are exactly twelve antipodally labeled icosahedra with labels $X$, up to rotations and reflections.
+
+Prove that they fall into six opposite pairs.
 
 ## Sources
 
