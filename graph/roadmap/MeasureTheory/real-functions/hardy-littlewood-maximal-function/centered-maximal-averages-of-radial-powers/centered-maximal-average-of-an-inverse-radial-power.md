@@ -19,7 +19,6 @@ $$
 - [Radial functions on $\mathbb{R}^n$](../../../../Analysis/function-spaces/radial-sobolev-embedding/is-radial.md)
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Spatial mean](../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 
 ## Proof depends on
 
