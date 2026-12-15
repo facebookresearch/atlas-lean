@@ -1255,7 +1255,6 @@ private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
     rw [hlen] at ht
-    change (sequence τ)[t]? = some (w.getD t (.A, 0)).1
     rw [hS, List.getElem?_map, List.getElem?_eq_getElem ht, hget t ht]
     rfl
   · intro t ht
@@ -2542,12 +2541,13 @@ private theorem complete_facts (H : ℕ) (t : EulerTourTree.Tree Bool) :
               exact Nat.max_self _
         rw [hrep]
         rcases cs with _ | ⟨c, cs⟩
-        · simp <;> omega
+        · simp
         · rw [hmax ((c :: cs).map fun c => ht c + 1) (by simp)]
           split_ifs <;> omega
       · simp only [List.map_nil, List.foldr_nil]
         rcases cs with _ | ⟨c, cs⟩
-        · simp <;> omega
+        · simp
+          omega
         · rw [hmax ((c :: cs).map fun c => ht c + 1) (by simp)]
           omega
 
