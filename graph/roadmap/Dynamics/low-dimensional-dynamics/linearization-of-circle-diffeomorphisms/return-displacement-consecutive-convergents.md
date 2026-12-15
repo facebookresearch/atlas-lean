@@ -1,12 +1,12 @@
 # Comparison of return displacements at consecutive convergents
 
-Let $f$ be an orientation-preserving $C^k$ diffeomorphism of the circle $\mathbb R/\mathbb Z$, with $k\ge3$ an integer, whose [rotation number](has-rotation-number.md) has an irrational real representative $\alpha$. For consecutive convergents $p/q$ and $P/Q$ of $\alpha$, with $p$ and $P$ integers and $q$ and $Q$ positive integers, and for $x\in\mathbb R/\mathbb Z$, put $m(x)=|f^q(x)-x|$ and $\tilde m(x)=|f^Q(x)-x|$, and put $M=\max_x m(x)$, the maximum over $x\in\mathbb R/\mathbb Z$. Put $a_q=|q\alpha-p|$ and $a_Q=|Q\alpha-P|$. There exists $C>0$, depending only on $f$ and $k$, such that for every pair of consecutive convergents $p/q$, $P/Q$ of $\alpha$ and every $x$,
+Let $f$ be an orientation-preserving $C^k$ diffeomorphism of the circle $\mathbb R/\mathbb Z$, with $k\ge3$ an integer, whose rotation number (the class modulo $\mathbb Z$ of $\lim_{n\to\infty}F^n(0)/n$, for a lift $F:\mathbb R\to\mathbb R$ of $f$) has an irrational real representative $\alpha$. For consecutive convergents $p/q$ and $P/Q$ of $\alpha$, with $p$ and $P$ integers and $q$ and $Q$ positive integers, and for $x\in\mathbb R/\mathbb Z$, put $m(x)=|f^q(x)-x|$ and $\tilde m(x)=|f^Q(x)-x|$, and put $M=\max_x m(x)$, the maximum over $x\in\mathbb R/\mathbb Z$. Put $a_q=|q\alpha-p|$ and $a_Q=|Q\alpha-P|$. There exists $C>0$, depending only on $f$ and $k$, such that for every pair of consecutive convergents $p/q$, $P/Q$ of $\alpha$ and every $x$,
 
 $$|\tilde m(x)-(a_Q/a_q)m(x)|\le C[M^{(k-1)/2}m(x)+M^{1/2}\tilde m(x)].$$
 
 ## Depends on
 
-- [Rotation number of a lift](has-rotation-number.md)
+None.
 
 ## Proof depends on
 
