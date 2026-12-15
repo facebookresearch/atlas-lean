@@ -19,8 +19,10 @@ vertex-labelled normal networks with $k = 1, 2, 3$ reticulation vertices.
 
 ## Implementation notes
 
-The proof is derived here; it reorganises the skeleton-and-pointer method of the paper's
-Sections 3–5 (after Fuchs, Gittenberger and Mansouri's reference [4]) into blocks.
+The proof is derived here; it reorganises into blocks the skeleton-and-pointer method that
+the paper's Sections 3–5 summarise from the authors' earlier paper, "Counting phylogenetic
+networks with few reticulation vertices: tree-child and normal networks", Australasian Journal
+of Combinatorics 73 (2019), 385–423, which is not read here.
 Choose an index for each reticulation $r_i$ and one of its parents as its tree parent $p_i$; the
 other parent is its pointer parent $g_i$. Deleting the edges into the reticulations cuts the
 network into the root block and one block below each reticulation; each block is a
