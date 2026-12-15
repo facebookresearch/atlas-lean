@@ -61,4 +61,4 @@ abéliennes sur les corps de nombres (d'après D. Masser et G. Wüstholz)*, Sém
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Lemma 5.4, p. 41, with the sentence before it on p. 40; the
-  numbering agrees with arXiv:0907.1458v2.
+  numbering agrees with arXiv:0907.1458v2. (not read; unverified)

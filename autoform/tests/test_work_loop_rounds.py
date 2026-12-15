@@ -288,6 +288,8 @@ if step.get("republish"):
     with open(step["republish"], "w") as f:
         json.dump({"items": []}, f)  # the task list, republished without the task
 if step.get("refuse_pushes"):
+    # A git whose init copies no templates makes no hooks/ folder.
+    os.makedirs(os.path.dirname(step["refuse_pushes"]), exist_ok=True)
     with open(step["refuse_pushes"], "w") as f:
         f.write("#!/bin/sh\nexit 1\n")
     os.chmod(step["refuse_pushes"], 0o755)
@@ -727,6 +729,7 @@ def record_board_updates(world) -> Path:
 
     log = world["root"] / "board-updates.log"
     hook = world["remotes"] / "octo" / "claims.git" / "hooks" / "pre-receive"
+    hook.parent.mkdir(parents=True, exist_ok=True)  # a git whose `init` copies no templates makes no hooks/
     hook.write_text(f"#!/bin/sh\ncat >> {log}\n")
     hook.chmod(0o755)
     return log
