@@ -110,11 +110,7 @@ private theorem schurForces_mono {k N M : ℕ} (h : schurForces k N) (hNM : N �
 /-- The classes `{1, 4}` and `{2, 3}` are sum-free. -/
 private theorem not_schurForces_two_four : ¬ schurForces 2 4 := by
   let c (n : ℕ) : Fin 2 := if n = 1 ∨ n = 4 then 0 else 1
-  have h : ∀ x ∈ Icc 1 4, ∀ y ∈ Icc 1 4, x + y ≤ 4 → c x = c y → c y ≠ c (x + y) := by
-    decide
-  intro hf
-  obtain ⟨x, hx, y, hy, _, hz, rfl, hxy, hyz⟩ := hf c
-  exact h x hx y hy (mem_Icc.mp hz).2 hxy hyz
+  exact not_forall_of_exists_not ⟨c, by decide⟩
 
 /-- Every two-colouring of `{1, …, 5}` makes at least one of the sums
 `1 + 1`, `2 + 2`, `1 + 3`, `1 + 4`, or `2 + 3` a monochromatic triple. -/
@@ -130,26 +126,27 @@ private theorem schurForces_two_five : schurForces 2 5 := by
   · exact ⟨1, by decide, 4, by decide, 5, by decide, rfl, h, h'⟩
   · exact ⟨2, by decide, 3, by decide, 5, by decide, rfl, h, h'⟩
 
+/-- For `k ≠ 0`, if `n + 1` forces a monochromatic Schur triple in `k` colours and `n` does
+not, then the Schur number `S(k)` equals `n`. -/
+private theorem schurNumber_eq_of {k n : ℕ} (hk : k ≠ 0) (h1 : schurForces k (n + 1))
+    (h0 : ¬ schurForces k n) : schurNumber k = n := by
+  have hinf : sInf {N | schurForces k N} = n + 1 :=
+    (Nat.sInf_upward_closed_eq_succ_iff (fun _ _ hNM h => schurForces_mono h hNM) n).2 ⟨h1, h0⟩
+  simp [schurNumber, hinf, hk]
+
 /-- **The second Schur number.** The Schur number $S(2)$ equals $4$.
 
 Source: exhaustive check; OEIS A045652; listed in leansolving/SqueezeBench
 `SqueezeBench/Problems/Schur/README.md`. -/
-theorem schurNumber_two : schurNumber 2 = 4 := by
-  have hinf : sInf {N | schurForces 2 N} = 4 + 1 :=
-    (Nat.sInf_upward_closed_eq_succ_iff (fun _ _ hNM h => schurForces_mono h hNM) 4).2
-      ⟨schurForces_two_five, not_schurForces_two_four⟩
-  simp [schurNumber, hinf]
+theorem schurNumber_two : schurNumber 2 = 4 :=
+  schurNumber_eq_of (by decide) schurForces_two_five not_schurForces_two_four
 
 /-- A partition of `[1, 13]` into three sum-free classes. -/
 private theorem not_schurForces_three_thirteen : ¬ schurForces 3 13 := by
   let c (n : ℕ) : Fin 3 :=
     if n ∈ ({1, 4, 10, 13} : Finset ℕ) then 0
     else if n ∈ ({2, 3, 11, 12} : Finset ℕ) then 1 else 2
-  have h : ∀ x ∈ Icc 1 13, ∀ y ∈ Icc 1 13, x + y ≤ 13 → c x = c y → c y ≠ c (x + y) := by
-    decide +kernel
-  intro hf
-  obtain ⟨x, hx, y, hy, _, hz, rfl, hxy, hyz⟩ := hf c
-  exact h x hx y hy (mem_Icc.mp hz).2 hxy hyz
+  exact not_forall_of_exists_not ⟨c, by decide +kernel⟩
 
 /-- All three-colourings of `[1, n]` that avoid a monochromatic Schur triple, in interval order.
 To append colour `a` at `n + 1`, check the summands `i + 1` and `n - i` for each `i < n`.
@@ -187,11 +184,8 @@ private theorem schurForces_three_fourteen : schurForces 3 14 := by
 
 Source: exhaustive check; OEIS A045652; listed in SqueezeBench
 `SqueezeBench/Problems/Schur/README.md`. -/
-theorem schurNumber_three : schurNumber 3 = 13 := by
-  have hinf : sInf {N | schurForces 3 N} = 13 + 1 :=
-    (Nat.sInf_upward_closed_eq_succ_iff (fun _ _ hNM h => schurForces_mono h hNM) 13).2
-      ⟨schurForces_three_fourteen, not_schurForces_three_thirteen⟩
-  simp [schurNumber, hinf]
+theorem schurNumber_three : schurNumber 3 = 13 :=
+  schurNumber_eq_of (by decide) schurForces_three_fourteen not_schurForces_three_thirteen
 
 /-- The six classes of the partition of `{1, …, 537}` into sum-free sets listed in the proof of
 Theorem 1 of Chen, Zhu and Long (arXiv:2610.31362v1), in the paper's order: class `j` here is
