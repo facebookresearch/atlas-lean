@@ -41,53 +41,64 @@ noncomputable section
 
 /-! ## Rossby–Haurwitz waves -/
 
-/-- Iterated derivative `iterDeriv n f = f^{(n)}`: `iterDeriv 0 f = f` and
-`iterDeriv (n + 1) f = (iterDeriv n f)'`. -/
+/-- **Iterated derivative.**
+The $n$-th derivative $f^{(n)}$, defined by $f^{(0)} = f$ and $f^{(n+1)} = (f^{(n)})'$. -/
 def iterDeriv : ℕ → (ℝ → ℝ) → ℝ → ℝ
   | 0, f => f
   | n + 1, f => deriv (iterDeriv n f)
 
-/-- Legendre polynomial via Rodrigues' formula
-`P_n(μ) = (1 / (2^n n!)) d^n/dμ^n (μ^2 - 1)^n`. -/
+/-- **Legendre polynomial.**
+The Legendre polynomial given by Rodrigues' formula
+$P_n(\mu) = \frac{1}{2^n n!} \frac{d^n}{d\mu^n} (\mu^2 - 1)^n$. -/
 def legendreP (n : ℕ) (μ : ℝ) : ℝ :=
   (1 / ((2 : ℝ) ^ n * (n.factorial : ℝ))) * iterDeriv n (fun s : ℝ => (s ^ 2 - 1) ^ n) μ
 
-/-- Associated Legendre function `P_n^m(μ) = (1 - μ^2)^{m/2} d^m/dμ^m P_n(μ)`
+/-- **Associated Legendre function.**
+The associated Legendre function $P_n^m(\mu) = (1 - \mu^2)^{m/2} \frac{d^m}{d\mu^m} P_n(\mu)$
 (without the Condon–Shortley sign). -/
 def assocLegendre (n m : ℕ) (μ : ℝ) : ℝ :=
   Real.sqrt (1 - μ ^ 2) ^ m * iterDeriv m (legendreP n) μ
 
-/-- Real spherical harmonic of degree `n` in longitude `lam` and `μ = sin φ`:
-`Y(lam, μ) = ∑_{m=0}^{n} (A_m cos (m lam) + B_m sin (m lam)) P_n^m(μ)`. -/
+/-- **Real spherical harmonic.**
+A real spherical harmonic of degree $n$ in longitude $\lambda$ and $\mu = \sin\phi$:
+$Y(\lambda, \mu) = \sum_{m=0}^{n} (A_m \cos(m \lambda) + B_m \sin(m \lambda)) P_n^m(\mu)$. -/
 def realSphericalHarmonic (n : ℕ) (A B : ℕ → ℝ) (lam μ : ℝ) : ℝ :=
   ∑ m ∈ Finset.range (n + 1),
     (A m * Real.cos ((m : ℝ) * lam) + B m * Real.sin ((m : ℝ) * lam)) * assocLegendre n m μ
 
-/-- Laplace–Beltrami operator of the sphere of radius `a` in coordinates `(lam, μ)`:
-`Δf = a^{-2} (∂_μ ((1 - μ^2) ∂_μ f) + (1 - μ^2)^{-1} ∂_lam^2 f)`. -/
+/-- **Spherical Laplacian.**
+The Laplace–Beltrami operator of the sphere of radius $a$ in coordinates $(\lambda, \mu)$:
+$\Delta f = a^{-2} (\partial_\mu ((1 - \mu^2) \partial_\mu f) +
+(1 - \mu^2)^{-1} \partial_\lambda^2 f)$. -/
 def sphLaplacian (a : ℝ) (f : ℝ → ℝ → ℝ) (lam μ : ℝ) : ℝ :=
   (1 / a ^ 2) * (deriv (fun s => (1 - s ^ 2) * deriv (fun r => f lam r) s) μ +
     deriv (fun l => deriv (fun l' => f l' μ) l) lam / (1 - μ ^ 2))
 
-/-- Spherical Jacobian `J(A, B) = a^{-2} (∂_lam A ∂_μ B - ∂_μ A ∂_lam B)`. -/
+/-- **Spherical Jacobian.**
+The Jacobian
+$J(A, B) = a^{-2} (\partial_\lambda A \, \partial_\mu B - \partial_\mu A \, \partial_\lambda B)$
+on the sphere of radius $a$. -/
 def sphJacobian (a : ℝ) (A B : ℝ → ℝ → ℝ) (lam μ : ℝ) : ℝ :=
   (1 / a ^ 2) * (deriv (fun l => A l μ) lam * deriv (fun r => B lam r) μ -
     deriv (fun r => A lam r) μ * deriv (fun l => B l μ) lam)
 
-/-- Residual of the barotropic vorticity equation
-`∂_t Δψ + J(ψ, Δψ + 2 Ω μ)` for a stream function `ψ t lam μ`. -/
+/-- **Barotropic vorticity residual.**
+The residual $\partial_t \Delta \psi + J(\psi, \Delta \psi + 2 \Omega \mu)$ of the barotropic
+vorticity equation for a stream function $\psi(t, \lambda, \mu)$. -/
 def barotropicVorticityResidual (a Ω : ℝ) (ψ : ℝ → ℝ → ℝ → ℝ) (t lam μ : ℝ) : ℝ :=
   deriv (fun s => sphLaplacian a (ψ s) lam μ) t +
     sphJacobian a (ψ t) (fun l r => sphLaplacian a (ψ t) l r + 2 * Ω * r) lam μ
 
 /-- **Rossby–Haurwitz spherical wave theorem.**
-For a sphere of radius `a > 0` rotating at `Ω > 0`, an integer `n ≥ 1`, a real `ω₀`, and a real
-spherical harmonic `Y` of degree `n` of arbitrary amplitude:
-1. `ΔY = -n(n+1) a^{-2} Y` and `J(Y, ΔY) = 0` on `-1 < μ < 1`;
-2. `ψ = -a^2 ω₀ μ + Y(lam - ν t, μ)` with `ν = (n(n+1) ω₀ - 2(Ω + ω₀)) / (n(n+1))` solves the
-   barotropic vorticity equation for all `t`;
-3. for `ω₀ = 0`, `1 ≤ m ≤ n`, `P_n^m(μ) cos (m lam - ω t)` with `ω = -2Ωm/(n(n+1))` is an
-   exact solution (westward phase speed `2Ω/(n(n+1))`, independent of amplitude).
+For a sphere of radius $a > 0$ rotating at $\Omega > 0$, an integer $n \ge 1$, a real
+$\omega_0$, and a real spherical harmonic $Y$ of degree $n$ of arbitrary amplitude:
+1. $\Delta Y = -n(n+1) a^{-2} Y$ and $J(Y, \Delta Y) = 0$ on $-1 < \mu < 1$;
+2. $\psi = -a^2 \omega_0 \mu + Y(\lambda - \nu t, \mu)$ with
+   $\nu = (n(n+1) \omega_0 - 2(\Omega + \omega_0)) / (n(n+1))$ solves the barotropic vorticity
+   equation for all $t$;
+3. for $\omega_0 = 0$ and $1 \le m \le n$, $P_n^m(\mu) \cos(m \lambda - \omega t)$ with
+   $\omega = -2 \Omega m / (n(n+1))$ is an exact solution (westward phase speed
+   $2 \Omega / (n(n+1))$, independent of amplitude).
 
 Sources: B. Haurwitz, *The motion of atmospheric disturbances on the spherical earth*, Journal
 of Marine Research 3 (1940); C.-G. Rossby et al., Journal of Marine Research 2 (1939);
@@ -109,14 +120,18 @@ public theorem_wanted rossby_haurwitz_spherical_waves
 
 /-! ## Laplace tidal equations and the Hough spectrum -/
 
-/-- Lamb's parameter `ε = 4 Ω^2 a^2 / (g H)`. -/
+/-- **Lamb's parameter.**
+Lamb's parameter $\varepsilon = 4 \Omega^2 a^2 / (g H)$. -/
 def lambParameter (a Ω g H : ℝ) : ℝ := 4 * Ω ^ 2 * a ^ 2 / (g * H)
 
-/-- Normal mode of Laplace's tidal equations with zonal wavenumber `s` and frequency `σ ≠ 0`:
-complex latitude amplitudes `U, V, Z` of `(u, v, η) = Re((U, V, Z)(φ) e^{i(s lam - σ t)})`,
-`C^1` on `-π/2 < φ < π/2`, bounded there (regularity at the poles), `Z ≢ 0`, satisfying
-`-iσU - 2Ω sin φ V = -(g/(a cos φ)) i s Z`, `-iσV + 2Ω sin φ U = -(g/a) Z'`, and
-`-iσZ + (H/(a cos φ)) (i s U + (V cos φ)') = 0`. -/
+/-- **Tidal normal mode.**
+A normal mode of Laplace's tidal equations with zonal wavenumber $s$ and frequency
+$\sigma \neq 0$: complex latitude amplitudes $U, V, Z$ of
+$(u, v, \eta) = \operatorname{Re}((U, V, Z)(\phi) e^{i(s \lambda - \sigma t)})$, of class $C^1$
+on $-\pi/2 < \phi < \pi/2$, bounded there (regularity at the poles), with $Z \not\equiv 0$,
+satisfying $-i \sigma U - 2 \Omega \sin\phi \, V = -\frac{g}{a \cos\phi} i s Z$,
+$-i \sigma V + 2 \Omega \sin\phi \, U = -\frac{g}{a} Z'$, and
+$-i \sigma Z + \frac{H}{a \cos\phi} (i s U + (V \cos\phi)') = 0$. -/
 def IsTidalNormalMode (a Ω g H : ℝ) (s : ℤ) (σ : ℝ) (U V Z : ℝ → ℂ) : Prop :=
   σ ≠ 0 ∧
   ContDiffOn ℝ 1 U (Ioo (-(Real.pi / 2)) (Real.pi / 2)) ∧
@@ -133,45 +148,57 @@ def IsTidalNormalMode (a Ω g H : ℝ) (s : ℤ) (σ : ℝ) (U V Z : ℝ → ℂ
     -Complex.I * (σ : ℂ) * Z φ + ((H / (a * Real.cos φ) : ℝ) : ℂ) *
         (Complex.I * (s : ℂ) * U φ + deriv (fun p => V p * ((Real.cos p : ℝ) : ℂ)) φ) = 0
 
-/-- Residual of Laplace's tidal equation for `Z(μ)` with `ν = σ/(2Ω)`:
-`(d/dμ)((1-μ^2)/(ν^2-μ^2) Z') - (ν^2-μ^2)^{-1} (-(s/ν)(ν^2+μ^2)/(ν^2-μ^2) + s^2/(1-μ^2)) Z
-+ ε Z`. -/
+/-- **Laplace tidal residual.**
+The residual of Laplace's tidal equation for $Z(\mu)$ with $\nu = \sigma / (2 \Omega)$:
+$\frac{d}{d\mu} \left(\frac{1 - \mu^2}{\nu^2 - \mu^2} Z'\right) - \frac{1}{\nu^2 - \mu^2}
+\left(-\frac{s}{\nu} \frac{\nu^2 + \mu^2}{\nu^2 - \mu^2} + \frac{s^2}{1 - \mu^2}\right) Z +
+\varepsilon Z$. -/
 def laplaceTidalResidual (s : ℤ) (ν ε : ℝ) (Z : ℝ → ℂ) (μ : ℝ) : ℂ :=
   deriv (fun x => (((1 - x ^ 2) / (ν ^ 2 - x ^ 2) : ℝ) : ℂ) * deriv Z x) μ -
     (((1 / (ν ^ 2 - μ ^ 2)) * (-((s : ℝ) / ν) * (ν ^ 2 + μ ^ 2) / (ν ^ 2 - μ ^ 2) +
       (s : ℝ) ^ 2 / (1 - μ ^ 2)) : ℝ) : ℂ) * Z μ + (ε : ℂ) * Z μ
 
-/-- Hough eigenvalue set `{ν = σ/(2Ω) : a tidal normal mode of frequency σ exists}`. -/
+/-- **Hough eigenvalue set.**
+The set of $\nu = \sigma / (2 \Omega)$ such that a tidal normal mode of frequency $\sigma$
+exists. -/
 def tidalSpectrum (a Ω g H : ℝ) (s : ℤ) : Set ℝ :=
   {ν | ∃ U V Z : ℝ → ℂ, IsTidalNormalMode a Ω g H s (2 * Ω * ν) U V Z}
 
-/-- Even part `(f φ + f (-φ)) / 2` of a latitude profile. -/
+/-- **Even part.**
+The even part $(f(\phi) + f(-\phi)) / 2$ of a latitude profile $f$. -/
 def evenPart (f : ℝ → ℂ) (φ : ℝ) : ℂ := (f φ + f (-φ)) / 2
 
-/-- Odd part `(f φ - f (-φ)) / 2` of a latitude profile. -/
+/-- **Odd part.**
+The odd part $(f(\phi) - f(-\phi)) / 2$ of a latitude profile $f$. -/
 def oddPart (f : ℝ → ℂ) (φ : ℝ) : ℂ := (f φ - f (-φ)) / 2
 
-/-- Matsuno equatorial roots for scaled wavenumber `k̂ > 0`: the roots `ω̂ ≠ 0` of
-`ω̂^2 - k̂^2 - k̂/ω̂ = 2n + 1` (`n ∈ ℕ`) other than the spurious `n = 0` root `ω̂ = -k̂`,
-together with the Kelvin root `ω̂ = k̂`. -/
+/-- **Matsuno equatorial roots.**
+For a scaled wavenumber $\hat k > 0$: the roots $\hat\omega \neq 0$ of
+$\hat\omega^2 - \hat k^2 - \hat k / \hat\omega = 2n + 1$ ($n \in \mathbb{N}$) other than the
+spurious $n = 0$ root $\hat\omega = -\hat k$, together with the Kelvin root
+$\hat\omega = \hat k$. -/
 def matsunoRoots (kh : ℝ) : Set ℝ :=
   {w | (w ≠ 0 ∧ ∃ n : ℕ, w ^ 2 - kh ^ 2 - kh / w = 2 * (n : ℝ) + 1 ∧ ¬ (n = 0 ∧ w = -kh)) ∨
     w = kh}
 
 /-- **Laplace tidal equations and the Hough spectrum.**
-For `a, g, H, Ω > 0` and zonal wavenumber `s`:
-(i) every normal mode reduces to Laplace's tidal equation for `Z(arcsin μ)` off `μ^2 = ν^2`;
-conversely a bounded nontrivial `C^1` solution `Z` with smooth `U, V` satisfying the momentum
-equations is a normal mode; even and odd parts of a mode are modes (Hough functions are even or
-odd). (ii) As `Ω → 0⁺` (`ε → 0`), for `n ≥ |s|` there are gravity branches
-`σ = ±√(gHn(n+1))/a - Ωs/(n(n+1)) + o(Ω)` and, for `s ≠ 0`, rotational branches with
-`ν → -s/(n(n+1))`, with Hough functions tending to `P_n^{|s|}`. (iii) For `s ≥ 1`, `ε > 0` the
-spectrum is unbounded above (eastward gravity) and below (westward gravity), has negative
-(planetary) eigenvalues accumulating at `0` and no positive ones near `0`; there are a
-continuous positive Kelvin branch with `ν √ε / s → 1` and a continuous negative Yanai branch
-with `ν ε^{1/4} → -1` as `ε → ∞`. (iv) Along `ε = (s/k̂)^4`, `s → ∞`, the scaled frequencies
-`ν ε^{1/4}` converge exactly to the Matsuno roots, with rescaled Hough functions of `y = ε^{1/4} μ`
-converging to Hermite-type modes `p(y) e^{-y^2/2}`, `deg p ≤ n + 1`.
+For $a, g, H, \Omega > 0$ and zonal wavenumber $s$:
+(i) every normal mode reduces to Laplace's tidal equation for $Z(\arcsin \mu)$ off
+$\mu^2 = \nu^2$; conversely a bounded nontrivial $C^1$ solution $Z$ with smooth $U, V$
+satisfying the momentum equations is a normal mode; even and odd parts of a mode are modes
+(Hough functions are even or odd). (ii) As $\Omega \to 0^+$ ($\varepsilon \to 0$), for
+$n \ge |s|$ there are gravity branches
+$\sigma = \pm \sqrt{g H n(n+1)} / a - \Omega s / (n(n+1)) + o(\Omega)$ and, for $s \neq 0$,
+rotational branches with $\nu \to -s / (n(n+1))$, with Hough functions tending to
+$P_n^{|s|}$. (iii) For $s \ge 1$ and $\varepsilon > 0$ the spectrum is unbounded above
+(eastward gravity) and below (westward gravity), has negative (planetary) eigenvalues
+accumulating at $0$ and no positive ones near $0$; there are a continuous positive Kelvin
+branch with $\nu \sqrt{\varepsilon} / s \to 1$ and a continuous negative Yanai branch with
+$\nu \varepsilon^{1/4} \to -1$ as $\varepsilon \to \infty$. (iv) Along
+$\varepsilon = (s / \hat k)^4$, $s \to \infty$, the scaled frequencies $\nu \varepsilon^{1/4}$
+converge exactly to the Matsuno roots, with rescaled Hough functions of
+$y = \varepsilon^{1/4} \mu$ converging to Hermite-type modes $p(y) e^{-y^2/2}$,
+$\deg p \le n + 1$.
 
 Sources: P.-S. Laplace, *Recherches sur plusieurs points du système du monde* (1775–1776);
 S. S. Hough, Phil. Trans. R. Soc. A 189 (1897), 191 (1898); M. S. Longuet-Higgins, Phil. Trans.
@@ -258,30 +285,37 @@ public theorem_wanted laplace_tidal_equations_hough_spectrum
 
 /-! ## Matsuno–Gill tropical response -/
 
-/-- Kelvin amplitude `q₀(x) = -∫_{-∞}^{x} e^{-ε(x - x')} F(x') dx'`. -/
+/-- **Gill Kelvin amplitude.**
+The Kelvin amplitude $q_0(x) = -\int_{-\infty}^{x} e^{-\varepsilon (x - x')} F(x') \, dx'$. -/
 def gillKelvinAmp (ε : ℝ) (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   -∫ x' in Iic x, Real.exp (-ε * (x - x')) * F x'
 
-/-- Rossby amplitude `q₂(x) = -∫_{x}^{∞} e^{-3ε(x' - x)} F(x') dx'`. -/
+/-- **Gill Rossby amplitude.**
+The Rossby amplitude $q_2(x) = -\int_{x}^{\infty} e^{-3 \varepsilon (x' - x)} F(x') \, dx'$. -/
 def gillRossbyAmp (ε : ℝ) (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   -∫ x' in Ici x, Real.exp (-3 * ε * (x' - x)) * F x'
 
-/-- Gill zonal velocity `u = ½ q₀ e^{-y²/4} + ½ q₂ (y² - 3) e^{-y²/4}`. -/
+/-- **Gill zonal velocity.**
+The zonal velocity $u = \frac{1}{2} q_0 e^{-y^2/4} + \frac{1}{2} q_2 (y^2 - 3) e^{-y^2/4}$. -/
 def gillU (ε : ℝ) (F : ℝ → ℝ) (x y : ℝ) : ℝ :=
   (1 / 2) * gillKelvinAmp ε F x * Real.exp (-(y ^ 2) / 4) +
     (1 / 2) * gillRossbyAmp ε F x * (y ^ 2 - 3) * Real.exp (-(y ^ 2) / 4)
 
-/-- Gill pressure `p = ½ q₀ e^{-y²/4} + ½ q₂ (y² + 1) e^{-y²/4}`. -/
+/-- **Gill pressure.**
+The pressure $p = \frac{1}{2} q_0 e^{-y^2/4} + \frac{1}{2} q_2 (y^2 + 1) e^{-y^2/4}$. -/
 def gillP (ε : ℝ) (F : ℝ → ℝ) (x y : ℝ) : ℝ :=
   (1 / 2) * gillKelvinAmp ε F x * Real.exp (-(y ^ 2) / 4) +
     (1 / 2) * gillRossbyAmp ε F x * (y ^ 2 + 1) * Real.exp (-(y ^ 2) / 4)
 
-/-- Gill meridional velocity `v = (F + 4 ε q₂) y e^{-y²/4}`. -/
+/-- **Gill meridional velocity.**
+The meridional velocity $v = (F + 4 \varepsilon q_2) y e^{-y^2/4}$. -/
 def gillV (ε : ℝ) (F : ℝ → ℝ) (x y : ℝ) : ℝ :=
   (F x + 4 * ε * gillRossbyAmp ε F x) * y * Real.exp (-(y ^ 2) / 4)
 
-/-- The steady damped long-wave equatorial system with heating `Q = F(x) e^{-y²/4}` holds at
-`(x, y)`: `εu - ½yv = -∂ₓp`, `½yu = -∂_y p`, `εp + ∂ₓu + ∂_y v = -Q`. -/
+/-- **Steady equatorial long-wave system.**
+The steady damped long-wave equatorial system with heating $Q = F(x) e^{-y^2/4}$ holds at
+$(x, y)$: $\varepsilon u - \frac{1}{2} y v = -\partial_x p$, $\frac{1}{2} y u = -\partial_y p$,
+and $\varepsilon p + \partial_x u + \partial_y v = -Q$. -/
 def IsGillSolutionAt (ε : ℝ) (F : ℝ → ℝ) (u v p : ℝ → ℝ → ℝ) (x y : ℝ) : Prop :=
   ε * u x y - (1 / 2) * y * v x y = -deriv (fun s => p s y) x ∧
   (1 / 2) * y * u x y = -deriv (fun r => p x r) y ∧
@@ -289,12 +323,13 @@ def IsGillSolutionAt (ε : ℝ) (F : ℝ → ℝ) (u v p : ℝ → ℝ → ℝ) 
     -(F x * Real.exp (-(y ^ 2) / 4))
 
 /-- **Matsuno–Gill tropical response theorem.**
-For `ε > 0` and continuous `F` supported in `[-L, L]`, Gill's fields solve the steady
-long-wave system and are the unique bounded `C^1` solution decaying as `|x| → ∞`; the Kelvin
-part obeys `εq₀ + q₀' = -F`, the gravest Rossby part `3εq₂ - q₂' = -F`; east of the forcing
-only the Kelvin wave remains, decaying like `e^{-εx}`, and west only the Rossby wave, decaying
-like `e^{3εx}`; for `F ≥ 0`, `F ≢ 0`, there are easterlies on the equator east of the heating
-and westerlies west of it.
+For $\varepsilon > 0$ and continuous $F$ supported in $[-L, L]$, Gill's fields solve the steady
+long-wave system and are the unique bounded $C^1$ solution decaying as $|x| \to \infty$; the
+Kelvin part obeys $\varepsilon q_0 + q_0' = -F$, the gravest Rossby part
+$3 \varepsilon q_2 - q_2' = -F$; east of the forcing only the Kelvin wave remains, decaying like
+$e^{-\varepsilon x}$, and west only the Rossby wave, decaying like $e^{3 \varepsilon x}$; for
+$F \ge 0$, $F \not\equiv 0$, there are easterlies on the equator east of the heating and
+westerlies west of it.
 
 Sources: A. E. Gill, *Some simple solutions for heat-induced tropical circulation*,
 Q. J. R. Meteorol. Soc. 106 (1980); T. Matsuno, J. Meteor. Soc. Japan 44 (1966);
@@ -328,31 +363,42 @@ public theorem_wanted matsuno_gill_tropical_response
 
 /-! ## Taylor's Kelvin-wave reflection -/
 
-/-- Decay rate `κ_n = (n²π²/b² - (σ² - f²)/c²)^{1/2}` of the `n`-th Poincaré channel mode. -/
+/-- **Poincaré decay rate.**
+The decay rate $\kappa_n = (n^2 \pi^2 / b^2 - (\sigma^2 - f^2) / c^2)^{1/2}$ of the $n$-th
+Poincaré channel mode. -/
 def poincareDecay (f c b σ : ℝ) (n : ℕ) : ℝ :=
   Real.sqrt ((n : ℝ) ^ 2 * Real.pi ^ 2 / b ^ 2 - (σ ^ 2 - f ^ 2) / c ^ 2)
 
-/-- Evanescent Poincaré channel mode, `n ≥ 1`:
-`η_n = e^{-κ_n x} (cos (nπy/b) - i (f κ_n b / (σ n π)) sin (nπy/b))`. -/
+/-- **Evanescent Poincaré channel mode.**
+The evanescent Poincaré channel mode, $n \ge 1$:
+$\eta_n = e^{-\kappa_n x} (\cos(n \pi y / b) -
+i \frac{f \kappa_n b}{\sigma n \pi} \sin(n \pi y / b))$. -/
 def poincareChannelMode (f c b σ : ℝ) (n : ℕ) (x y : ℝ) : ℂ :=
   (Real.exp (-poincareDecay f c b σ n * x) : ℂ) *
     ((Real.cos ((n : ℝ) * Real.pi * y / b) : ℂ) -
       Complex.I * ((f * poincareDecay f c b σ n * b / (σ * (n : ℝ) * Real.pi) *
         Real.sin ((n : ℝ) * Real.pi * y / b) : ℝ) : ℂ))
 
-/-- Two-Kelvin superposition
-`A e^{-f(b-y)/c} e^{-ikx} + R A e^{-fy/c} e^{ikx}` with `k = σ/c`. -/
+/-- **Two-Kelvin superposition.**
+The superposition $A e^{-f(b - y)/c} e^{-ikx} + R A e^{-f y / c} e^{ikx}$ of an incident and a
+reflected Kelvin wave, with $k = \sigma / c$. -/
 def kelvinPair (f c b σ : ℝ) (A R : ℂ) (x y : ℝ) : ℂ :=
   A * (Real.exp (-f * (b - y) / c) : ℂ) * Complex.exp (-Complex.I * ((σ / c * x : ℝ) : ℂ)) +
     R * A * (Real.exp (-f * y / c) : ℂ) * Complex.exp (Complex.I * ((σ / c * x : ℝ) : ℂ))
 
-/-- Taylor's field `η = kelvinPair + ∑_{n ≥ 1} a_n η_n` (`a m` multiplies mode `m + 1`). -/
+/-- **Taylor's channel field.**
+Taylor's field $\eta$: the two-Kelvin superposition plus $\sum_{n \ge 1} a_n \eta_n$ (the
+coefficient sequence is indexed from zero, so its $m$-th entry multiplies the mode
+$\eta_{m+1}$). -/
 def taylorField (f c b σ : ℝ) (A R : ℂ) (a : ℕ → ℂ) (x y : ℝ) : ℂ :=
   kelvinPair f c b σ A R x y + ∑' m : ℕ, a m * poincareChannelMode f c b σ (m + 1) x y
 
-/-- `(u, v, η)` is a time-harmonic (`e^{-iσt}`) solution of the linear rotating shallow-water
-equations in the channel `x > 0, 0 < y < b` with walls `v = 0` at `y = 0, b` and `u → 0` at the
-closed end `x = 0`: `-iσu - fv = -g∂ₓη`, `-iσv + fu = -g∂_yη`, `-iση + H(∂ₓu + ∂_y v) = 0`. -/
+/-- **Channel tide.**
+$(u, v, \eta)$ is a time-harmonic ($e^{-i \sigma t}$) solution of the linear rotating
+shallow-water equations in the channel $x > 0$, $0 < y < b$ with walls $v = 0$ at $y = 0, b$
+and $u \to 0$ at the closed end $x = 0$: $-i \sigma u - f v = -g \partial_x \eta$,
+$-i \sigma v + f u = -g \partial_y \eta$, and
+$-i \sigma \eta + H (\partial_x u + \partial_y v) = 0$. -/
 def IsChannelTide (f g H b σ : ℝ) (u v η : ℝ → ℝ → ℂ) : Prop :=
   (∀ x > 0, ∀ y ∈ Ioo 0 b,
     -Complex.I * (σ : ℂ) * u x y - (f : ℂ) * v x y = -(g : ℂ) * deriv (fun s => η s y) x ∧
@@ -362,19 +408,21 @@ def IsChannelTide (f g H b σ : ℝ) (u v η : ℝ → ℝ → ℂ) : Prop :=
   (∀ x > 0, ContinuousOn (v x) (Icc 0 b) ∧ v x 0 = 0 ∧ v x b = 0) ∧
   (∀ y ∈ Ioo 0 b, Tendsto (fun x => u x y) (nhdsWithin 0 (Ioi 0)) (nhds 0))
 
-/-- Real Jacobian of a complex field at a point, `Im(conj(∂ₓη) ∂_yη)`; nonzero means a
-nondegenerate zero (phase winds once). -/
+/-- **Jacobian of a complex field.**
+The real Jacobian $\operatorname{Im}(\overline{\partial_x \eta} \, \partial_y \eta)$ of a
+complex field at a point; a nonzero value means a nondegenerate zero (the phase winds
+once). -/
 def complexFieldJacobian (η : ℝ → ℝ → ℂ) (x y : ℝ) : ℝ :=
   (starRingEnd ℂ (deriv (fun s => η s y) x) * deriv (fun r => η x r) y).im
 
 /-- **Taylor's Kelvin-wave reflection and amphidromic-point theorem.**
-In the semi-infinite rotating channel with `σ² < f² + π²c²/b²`, `c = √(gH)`:
-(i) there are `R` and square-summable `(a_n)` making Taylor's field a channel tide with
-`u → 0` at the head; for any such solution (ii) `|R| = 1`; (iii) the field equals the
-two-Kelvin superposition up to `O(e^{-κ₁x})`; (iv) the superposition vanishes exactly at
-`y = b/2`, `x = x₀ + mπc/σ`, `x₀ = (π - arg R) c / (2σ)` (with `σ ≠ f`), each zero
-nondegenerate; and
-the full tide has nondegenerate amphidromic points exponentially close to these.
+In the semi-infinite rotating channel with $\sigma^2 < f^2 + \pi^2 c^2 / b^2$, $c = \sqrt{g H}$:
+(i) there are $R$ and square-summable $(a_n)$ making Taylor's field a channel tide with
+$u \to 0$ at the head; for any such solution (ii) $|R| = 1$; (iii) the field equals the
+two-Kelvin superposition up to $O(e^{-\kappa_1 x})$; (iv) the superposition vanishes exactly at
+$y = b/2$, $x = x_0 + m \pi c / \sigma$, $x_0 = (\pi - \arg R) c / (2 \sigma)$ (with
+$\sigma \neq f$), each zero nondegenerate; and the full tide has nondegenerate amphidromic
+points exponentially close to these.
 
 Sources: G. I. Taylor, *Tidal oscillations in gulfs and rectangular basins*,
 Proc. London Math. Soc. (2) 20 (1922); W. Thomson, Proc. R. Soc. Edinburgh 10 (1879);
@@ -407,26 +455,31 @@ public theorem_wanted taylor_kelvin_wave_reflection_amphidromic
 
 /-! ## Booker–Bretherton critical level -/
 
-/-- Taylor–Goldstein residual with complex phase speed `c`:
-`ŵ'' + (N²/(U - c)² - U''/(U - c) - k²) ŵ`. -/
+/-- **Taylor–Goldstein residual.**
+The Taylor–Goldstein residual with complex phase speed $c$:
+$\hat w'' + \left(\frac{N^2}{(U - c)^2} - \frac{U''}{U - c} - k^2\right) \hat w$. -/
 def taylorGoldsteinResidual (U N2 : ℝ → ℝ) (k : ℝ) (c : ℂ) (w : ℝ → ℂ) (z : ℝ) : ℂ :=
   deriv (deriv w) z +
     ((N2 z : ℂ) / ((U z : ℂ) - c) ^ 2 -
       ((deriv (deriv U) z : ℝ) : ℂ) / ((U z : ℂ) - c) -
       (k : ℂ) ^ 2) * w z
 
-/-- Phase-averaged momentum flux `τ = -(ρ₀/(2k)) Im(conj(ŵ) ŵ')`. -/
+/-- **Wave momentum flux.**
+The phase-averaged momentum flux
+$\tau = -\frac{\rho_0}{2k} \operatorname{Im}(\overline{\hat w} \, \hat w')$. -/
 def momentumFlux (ρ₀ k : ℝ) (w : ℝ → ℂ) (z : ℝ) : ℝ :=
   -(ρ₀ / (2 * k)) * (starRingEnd ℂ (w z) * deriv w z).im
 
 /-- **Booker–Bretherton critical-level attenuation theorem.**
-(i) Eliassen–Palm: on an interval with `U ≠ c`, `τ` is constant for every Taylor–Goldstein
-solution. (ii) At a critical level `U(z_c) = c`, `U'(z_c) ≠ 0`, `Ri_c = N²/U'² > 1/4`,
-`μ = √(Ri_c - 1/4)`, with `U, N²` real-analytic: if `ŵ` is a single Frobenius branch
-`(z - z_c)^{1/2 + iεμ} φ(z)` (`ε = ±1`, `φ` analytic, `φ(z_c) ≠ 0`) continued across `z_c` as
-the causal limit `c + iδ`, `δ → 0⁺`, then the energy flux `ρ₀(c - U)τ` has one direction on both
-sides and the transmitted `|τ|` is `e^{-2πμ}` times the incident `|τ|`, the amplitude ratio
-tending to `e^{-πμ}`.
+(i) Eliassen–Palm: on an interval with $U \neq c$, $\tau$ is constant for every Taylor–Goldstein
+solution. (ii) At a critical level $U(z_c) = c$ with $U'(z_c) \neq 0$,
+$\mathrm{Ri}_c = N^2 / U'^2 > 1/4$ and $\mu = \sqrt{\mathrm{Ri}_c - 1/4}$, with $U, N^2$
+real-analytic: if $\hat w$ is a single Frobenius branch
+$(z - z_c)^{1/2 + i \epsilon \mu} \varphi(z)$ ($\epsilon = \pm 1$, $\varphi$ analytic,
+$\varphi(z_c) \neq 0$) continued across $z_c$ as the causal limit $c + i \delta$,
+$\delta \to 0^+$, then the energy flux $(c - U) \tau$ has one direction on both sides and the
+transmitted $|\tau|$ is $e^{-2 \pi \mu}$ times the incident $|\tau|$, the amplitude ratio
+tending to $e^{-\pi \mu}$.
 
 Sources: J. R. Booker and F. P. Bretherton, *The critical layer for internal gravity waves in a
 shear flow*, J. Fluid Mech. 27 (1967); A. Eliassen and E. Palm, Geofys. Publ. 22 (1961);
@@ -455,8 +508,8 @@ public theorem_wanted booker_bretherton_critical_level_attenuation
         ∀ z ∈ Ioo (zc - r) (zc + r), z ≠ zc →
           Tendsto (fun δ => wδ δ z) (nhdsWithin 0 (Ioi 0)) (nhds (w z))) →
       ∀ zm ∈ Ioo (zc - r) zc, ∀ zp ∈ Ioo zc (zc + r),
-        let Em := ρ₀ * (c - U zm) * momentumFlux ρ₀ k w zm
-        let Ep := ρ₀ * (c - U zp) * momentumFlux ρ₀ k w zp
+        let Em := (c - U zm) * momentumFlux ρ₀ k w zm
+        let Ep := (c - U zp) * momentumFlux ρ₀ k w zp
         (0 < Em ↔ 0 < Ep) ∧ Em ≠ 0 ∧
         (0 < Em → |momentumFlux ρ₀ k w zp| = Real.exp (-2 * Real.pi * μ) *
             |momentumFlux ρ₀ k w zm| ∧
@@ -469,21 +522,29 @@ public theorem_wanted booker_bretherton_critical_level_attenuation
 
 /-! ## Bretherton–Garrett wave action -/
 
-/-- Partial derivative `∂f/∂x_i` of `f : ℝ^d → ℝ`. -/
+/-- **Partial derivative.**
+The partial derivative $\partial f / \partial x_i$ of $f : \mathbb{R}^d \to \mathbb{R}$. -/
 def pderiv {d : ℕ} (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) (i : Fin d) : ℝ :=
   deriv (fun s : ℝ => f (Function.update x i s)) (x i)
 
-/-- Dot product `k · U = ∑ᵢ kᵢ Uᵢ`. -/
+/-- **Dot product.**
+The dot product $k \cdot U = \sum_i k_i U_i$. -/
 def dot {d : ℕ} (k U : Fin d → ℝ) : ℝ := ∑ i, k i * U i
 
 /-- **Bretherton–Garrett wave-action conservation theorem.**
-Linear waves with averaged Lagrangian `L̄ = Ĝ(ω - k·U, k, x, t) a²` (Whitham), phase `θ`,
-`k = ∇θ`, `ω = -∂ₜθ`, on the single branch `ω = Ω = k·U + ω̂(k, x, t)` with `Ĝ(ω̂, …) = 0`,
-`∂_{ω̂}Ĝ ≠ 0`, `ω̂ ≠ 0` (no critical levels), solving the averaged Euler–Lagrange equation
-`∂ₜ(∂L̄/∂ω) - ∇·(∂L̄/∂k) = 0`. With `𝒜 = ∂L̄/∂ω`, `Ê = ω̂ ∂L̄/∂ω̂ - L̄` and
-`c_g = ∇ₖΩ = U + ∇ₖω̂`: `𝒜 = Ê/ω̂`, `∂ₜk + ∇ω = 0`, `∂ₜ𝒜 + ∇·(c_g 𝒜) = 0`, and along rays
-`dx/dt = c_g`, `dk/dt = -∇ₓΩ`, `dω/dt = ∂ₜΩ` (so `ω` is constant along rays in a steady medium).
-This is the leading-order (slow-variable) form of the theorem.
+Linear waves with averaged Lagrangian $\bar L = \hat G(\omega - k \cdot U, k, x, t) a^2$
+(Whitham), phase $\theta$, $k = \nabla \theta$, $\omega = -\partial_t \theta$, on the single
+branch $\omega = \Omega = k \cdot U + \hat\omega(k, x, t)$ with $\hat G(\hat\omega, k, x, t) = 0$,
+$\partial_{\hat\omega} \hat G \neq 0$, $\hat\omega \neq 0$ (no critical levels), solving the
+averaged Euler–Lagrange equation
+$\partial_t (\partial \bar L / \partial \omega) - \nabla \cdot (\partial \bar L / \partial k) = 0$.
+With $\mathcal{A} = \partial \bar L / \partial \omega$,
+$\hat E = \hat\omega \, \partial \bar L / \partial \hat\omega - \bar L$ and
+$c_g = \nabla_k \Omega = U + \nabla_k \hat\omega$: $\mathcal{A} = \hat E / \hat\omega$,
+$\partial_t k + \nabla \omega = 0$, $\partial_t \mathcal{A} + \nabla \cdot (c_g \mathcal{A}) = 0$,
+and along rays $dx/dt = c_g$, $dk/dt = -\nabla_x \Omega$, $d\omega/dt = \partial_t \Omega$ (so
+$\omega$ is constant along rays in a steady medium). This is the leading-order (slow-variable)
+form of the theorem.
 
 Sources: F. P. Bretherton and C. J. R. Garrett, *Wavetrains in inhomogeneous moving media*,
 Proc. R. Soc. Lond. A 302 (1968); G. B. Whitham, J. Fluid Mech. 22 (1965) and *Linear and

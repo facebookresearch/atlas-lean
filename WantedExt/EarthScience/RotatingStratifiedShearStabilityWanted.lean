@@ -47,41 +47,51 @@ namespace WantedExt.EarthScience.RotatingStratifiedShearStabilityWanted
 
 noncomputable section
 
-/-- Euclidean dot product `a · b = a₀ b₀ + a₁ b₁ + a₂ b₂` on `ℝ³ = Fin 3 → ℝ`. -/
+/-- **Euclidean dot product.**
+The dot product $a \cdot b = a_0 b_0 + a_1 b_1 + a_2 b_2$ of two vectors of $\mathbb{R}^3$,
+with coordinates indexed by $0, 1, 2$. -/
 def dot3 (a b : Fin 3 → ℝ) : ℝ :=
   ∑ i : Fin 3, a i * b i
 
-/-- Cross product `a × b = (a₁ b₂ - a₂ b₁, a₂ b₀ - a₀ b₂, a₀ b₁ - a₁ b₀)` on `ℝ³`. -/
+/-- **Cross product.**
+The cross product $a \times b = (a_1 b_2 - a_2 b_1, a_2 b_0 - a_0 b_2, a_0 b_1 - a_1 b_0)$ of two
+vectors of $\mathbb{R}^3$. -/
 def cross3 (a b : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![a 1 * b 2 - a 2 * b 1, a 2 * b 0 - a 0 * b 2, a 0 * b 1 - a 1 * b 0]
 
-/-- Euclidean length `|a| = √(a · a)` of a vector of `ℝ³`. -/
+/-- **Euclidean length.**
+The Euclidean length $|a| = \sqrt{a \cdot a}$ of a vector $a \in \mathbb{R}^3$. -/
 def euclLength3 (a : Fin 3 → ℝ) : ℝ :=
   Real.sqrt (dot3 a a)
 
-/-- Gradient `∇f(x) = (∂₀ f(x), ∂₁ f(x), ∂₂ f(x))` of a scalar field on `ℝ³`, where
-`∂ᵢ f(x) = Df(x) eᵢ` is the derivative in the `i`-th coordinate direction. -/
+/-- **Gradient in three dimensions.**
+The gradient $\nabla f(x) = (\partial_0 f(x), \partial_1 f(x), \partial_2 f(x))$ of a scalar
+field $f$ on $\mathbb{R}^3$, where $\partial_i f(x) = Df(x)\, e_i$ is the derivative of $f$ in
+the $i$-th coordinate direction. -/
 def grad3 (f : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => fderiv ℝ f x (Pi.single i 1)
 
-/-- Divergence `∇ · u(x) = ∑ᵢ ∂ᵢ uᵢ(x)` of a vector field on `ℝ³`. -/
+/-- **Divergence in three dimensions.**
+The divergence $\nabla \cdot u(x) = \sum_i \partial_i u_i(x)$ of a vector field $u$ on
+$\mathbb{R}^3$. -/
 def div3 (u : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : ℝ :=
   ∑ i : Fin 3, fderiv ℝ u x (Pi.single i 1) i
 
 /-- **Taylor–Proudman theorem.**
-Let `D ⊆ ℝ³` be open (coordinates of a frame rotating with constant angular velocity
-`Ω ∈ ℝ³`), `u ∈ C¹(D; ℝ³)` the relative velocity, `p ∈ C²(D)` the pressure, `Φ ∈ C²(D)` the
-geopotential and `ρ` the density. Assume
-1. incompressibility `∇ · u = 0` in `D`;
-2. barotropy: there are an open interval `I ⊇ p(D)` and `F ∈ C¹(I; (0, ∞))` with `ρ = F ∘ p`
-   in `D` (so `ρ > 0`; constant density is the case of constant `F`);
+Let $D \subseteq \mathbb{R}^3$ be open (coordinates of a frame rotating with constant angular
+velocity $\Omega \in \mathbb{R}^3$), $u \in C^1(D; \mathbb{R}^3)$ the relative velocity,
+$p \in C^2(D)$ the pressure, $\Phi \in C^2(D)$ the geopotential and $\rho$ the density. Assume
+1. incompressibility $\nabla \cdot u = 0$ in $D$;
+2. barotropy: there are an open interval $I \supseteq p(D)$ and $F \in C^1(I; (0, \infty))$
+   with $\rho = F \circ p$ in $D$ (so $\rho > 0$; constant density is the case of constant $F$);
 3. the steady inviscid rotating balance with advection neglected (the leading-order balance
-   of the steady Euler equations as the Rossby number tends to `0`):
-   `2 Ω × u = -(1/ρ) ∇p - ∇Φ` in `D`.
+   of the steady Euler equations as the Rossby number tends to $0$):
+   $2\, \Omega \times u = -\frac{1}{\rho} \nabla p - \nabla \Phi$ in $D$.
 
-Then `(Ω · ∇) u = Du(x) Ω = 0` at every `x ∈ D`. Consequently every component of `u` is
-constant along each segment `{x + σ τ Ω : σ ∈ [0, 1]}` parallel to the rotation axis contained
-in `D`; for `Ω = Ω₀ e_z` with `Ω₀ ≠ 0` this is `∂u/∂z = 0`.
+Then $(\Omega \cdot \nabla) u = Du(x)\, \Omega = 0$ at every $x \in D$. Consequently every
+component of $u$ is constant along each segment
+$\{x + \sigma \tau \Omega : \sigma \in [0, 1]\}$ parallel to the rotation axis contained in $D$;
+for $\Omega = \Omega_0 e_z$ with $\Omega_0 \neq 0$ this is $\partial u / \partial z = 0$.
 
 Sources: S. S. Hough, *On the application of harmonic analysis to the dynamical theory of the
 tides. Part I*, Philosophical Transactions of the Royal Society of London A 189 (1897);
@@ -103,23 +113,30 @@ public theorem_wanted taylor_proudman_theorem
     (∀ (x : Fin 3 → ℝ) (τ : ℝ), (∀ σ ∈ Icc (0 : ℝ) 1, x + (σ * τ) • Ω ∈ D) →
       u (x + τ • Ω) = u x)
 
-/-- Line integral `∮_γ w · dx = ∫₀¹ w(γ(s)) · γ'(s) ds` of a vector field `w` on `ℝ³` along a
-parametrized loop `γ : [0, 1] → ℝ³`. -/
+/-- **Line integral along a loop.**
+The line integral $\oint_\gamma w \cdot dx = \int_0^1 w(\gamma(s)) \cdot \gamma'(s)\, ds$ of a
+vector field $w$ on $\mathbb{R}^3$ along a parametrized loop $\gamma : [0, 1] \to \mathbb{R}^3$. -/
 def loopIntegral (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (γ : ℝ → Fin 3 → ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, dot3 (w (γ s)) (deriv γ s)
 
-/-- Material loop `γ_t(s) = X(γ₀(s), t)` transported by a flow map `X(a, t)`. -/
+/-- **Material loop.**
+The loop $\gamma_t(s) = X(\gamma_0(s), t)$ obtained by transporting the loop $\gamma_0$ with a
+flow map $X(a, t)$. -/
 def materialLoop (X : (Fin 3 → ℝ) → ℝ → Fin 3 → ℝ) (γ₀ : ℝ → Fin 3 → ℝ) (t : ℝ) :
     ℝ → Fin 3 → ℝ :=
   fun s => X (γ₀ s) t
 
-/-- Relative circulation `C(t) = ∮_{γ_t} u(·, t) · dx` of the material loop `γ_t`. -/
+/-- **Relative circulation.**
+The relative circulation $C(t) = \oint_{\gamma_t} u(\cdot, t) \cdot dx$ of the material loop
+$\gamma_t$. -/
 def relativeCirculation (u : (Fin 3 → ℝ) → ℝ → Fin 3 → ℝ)
     (X : (Fin 3 → ℝ) → ℝ → Fin 3 → ℝ) (γ₀ : ℝ → Fin 3 → ℝ) (t : ℝ) : ℝ :=
   loopIntegral (fun x => u x t) (materialLoop X γ₀ t)
 
-/-- Signed area `A_e(t) = (1/2) Ω̂ · ∮_{γ_t} x × dx`, `Ω̂ = Ω / |Ω|`, of the projection of the
-material loop `γ_t` onto the equatorial plane (any plane orthogonal to `Ω`). -/
+/-- **Equatorial projected area.**
+The signed area $A_e(t) = \frac{1}{2} \hat\Omega \cdot \oint_{\gamma_t} x \times dx$, with
+$\hat\Omega = \Omega / |\Omega|$, of the projection of the material loop $\gamma_t$ onto the
+equatorial plane (any plane orthogonal to $\Omega$). -/
 def equatorialArea (Ω : Fin 3 → ℝ) (X : (Fin 3 → ℝ) → ℝ → Fin 3 → ℝ)
     (γ₀ : ℝ → Fin 3 → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ s in (0 : ℝ)..1,
@@ -127,22 +144,28 @@ def equatorialArea (Ω : Fin 3 → ℝ) (X : (Fin 3 → ℝ) → ℝ → Fin 3 �
       (cross3 (materialLoop X γ₀ t s) (deriv (materialLoop X γ₀ t) s))
 
 /-- **Bjerknes's baroclinic circulation theorem.**
-Let the frame rotate with constant angular velocity `Ω ≠ 0`, `|Ω|` its Euclidean length. Let
-`V ⊆ ℝ³` be open, `J ⊆ ℝ` an open interval, and `u ∈ C¹(V × J; ℝ³)`, `p ∈ C¹`,
-`ρ ∈ C¹(V × J; (0, ∞))`, `Φ ∈ C¹` satisfy the inviscid rotating momentum equation
-`∂ₜu + (u · ∇)u + 2 Ω × u = -(1/ρ) ∇p - ∇Φ` in `V × J`. Fix `t₀ ∈ J'`, `J' ⊆ J` an open
-interval, a `C¹` closed curve `γ₀ : [0, 1] → V` (`γ₀ 0 = γ₀ 1`), and the flow map `X` of `u`
-along it (`∂ₜ X(γ₀ s, t) = u(X(γ₀ s, t), t)`, `X(γ₀ s, t₀) = γ₀ s`) with the material loop
-`γ_t = X(γ₀(·), t)` in `V` for `t ∈ J'`. Then:
-1. `C(t) = ∮_{γ_t} u · dx` and `A_e(t) = (1/2) Ω̂ · ∮_{γ_t} x × dx` are `C¹` on `J'`;
-2. `dC/dt = -∮_{γ_t} (1/ρ) ∇p · dx - 2 |Ω| dA_e/dt` on `J'`;
-3. (Stokes form) if `p(·, t) ∈ C²(V)` and `γ_t` is the positively oriented boundary of the
-   oriented surface `S : [0, 1]² → V` (`C¹`, `S(s, 0) = γ_t(s)`, `S(0, r) = S(1, r)`,
-   `S(·, 1)` constant, normal `n dS = ∂ₛS × ∂ᵣS ds dr`), then
-   `-∮_{γ_t} (1/ρ) ∇p · dx = ∬ (∇ρ × ∇p) / ρ² · n dS`;
-4. (barotropic case) if `ρ = F(p)` for a positive continuous `F` on an open interval
-   containing the values of `p`, the solenoidal term vanishes and the absolute circulation
-   `C + 2 |Ω| A_e` is constant on `J'`.
+Let the frame rotate with constant angular velocity $\Omega \neq 0$, $|\Omega|$ its Euclidean
+length. Let $V \subseteq \mathbb{R}^3$ be open, $J \subseteq \mathbb{R}$ an open interval, and let
+$u \in C^1(V \times J; \mathbb{R}^3)$, $p \in C^1$, $\rho \in C^1(V \times J; (0, \infty))$ and
+$\Phi \in C^1$ satisfy the inviscid rotating momentum equation
+$\partial_t u + (u \cdot \nabla) u + 2\, \Omega \times u = -\frac{1}{\rho} \nabla p - \nabla \Phi$
+in $V \times J$. Fix an open interval $J' \subseteq J$, a time $t_0 \in J'$, a $C^1$ closed curve
+$\gamma_0 : [0, 1] \to V$ with $\gamma_0(0) = \gamma_0(1)$, and the flow map $X$ of $u$ along it
+($\partial_t X(\gamma_0(s), t) = u(X(\gamma_0(s), t), t)$, $X(\gamma_0(s), t_0) = \gamma_0(s)$)
+with the material loop $\gamma_t = X(\gamma_0(\cdot), t)$ in $V$ for $t \in J'$. Then:
+1. $C(t) = \oint_{\gamma_t} u \cdot dx$ and
+   $A_e(t) = \frac{1}{2} \hat\Omega \cdot \oint_{\gamma_t} x \times dx$ are $C^1$ on $J'$;
+2. $\frac{dC}{dt} = -\oint_{\gamma_t} \frac{1}{\rho} \nabla p \cdot dx - 2 |\Omega| \frac{dA_e}{dt}$
+   on $J'$;
+3. (Stokes form) if $p(\cdot, t) \in C^2(V)$ and $\gamma_t$ is the positively oriented boundary
+   of the oriented surface $S : [0, 1]^2 \to V$ (of class $C^1$, with $S(s, 0) = \gamma_t(s)$,
+   $S(0, r) = S(1, r)$, $S(\cdot, 1)$ constant, and normal
+   $n\, dS = \partial_s S \times \partial_r S\, ds\, dr$), then
+   $-\oint_{\gamma_t} \frac{1}{\rho} \nabla p \cdot dx =
+   \iint \frac{\nabla \rho \times \nabla p}{\rho^2} \cdot n\, dS$;
+4. (barotropic case) if $\rho = F(p)$ for a positive continuous $F$ on an open interval
+   containing the values of $p$, the solenoidal term vanishes and the absolute circulation
+   $C + 2 |\Omega| A_e$ is constant on $J'$.
 
 Sources: V. Bjerknes, *Über einen hydrodynamischen Fundamentalsatz und seine Anwendung
 besonders auf die Mechanik der Atmosphäre und des Weltmeeres*, Kongliga Svenska
@@ -198,12 +221,13 @@ public theorem_wanted bjerknes_baroclinic_circulation_theorem
       ∃ K : ℝ, ∀ t ∈ J',
         relativeCirculation u X γ₀ t + 2 * euclLength3 Ω * equatorialArea Ω X γ₀ t = K)
 
-/-- Taylor–Goldstein normal-mode problem on `[z₁, z₂]`: `φ ∈ C²([z₁, z₂]; ℂ)`,
-`φ(z₁) = φ(z₂) = 0`, and
-`(U - c)(φ'' - k² φ) - U'' φ + N² φ / (U - c) = 0` for the basic velocity `U`, squared buoyancy
-frequency `N²`, wavenumber `k` and complex phase speed `c`. The equation is imposed on the open
-interval; since `φ ∈ C²` up to the endpoints and `U - c ≠ 0` when `Im c ≠ 0`, this is
-equivalent to imposing it on the closed interval. -/
+/-- **Taylor–Goldstein normal-mode problem.**
+The normal-mode problem on $[z_1, z_2]$: $\phi \in C^2([z_1, z_2]; \mathbb{C})$,
+$\phi(z_1) = \phi(z_2) = 0$, and
+$(U - c)(\phi'' - k^2 \phi) - U'' \phi + N^2 \phi / (U - c) = 0$ for the basic velocity $U$,
+squared buoyancy frequency $N^2$, wavenumber $k$ and complex phase speed $c$. The equation is
+imposed on the open interval; since $\phi \in C^2$ up to the endpoints and $U - c \neq 0$ when
+$\operatorname{Im} c \neq 0$, this is equivalent to imposing it on the closed interval. -/
 def IsTaylorGoldsteinMode (U N2 : ℝ → ℝ) (z₁ z₂ k : ℝ) (c : ℂ) (φ : ℝ → ℂ) : Prop :=
   ContDiffOn ℝ 2 φ (Icc z₁ z₂) ∧ φ z₁ = 0 ∧ φ z₂ = 0 ∧
     ∀ z ∈ Ioo z₁ z₂,
@@ -211,13 +235,14 @@ def IsTaylorGoldsteinMode (U N2 : ℝ → ℝ) (z₁ z₂ k : ℝ) (c : ℂ) (φ
           ((deriv (deriv U) z : ℝ) : ℂ) * φ z + (N2 z : ℂ) / ((U z : ℂ) - c) * φ z = 0
 
 /-- **Miles–Howard stability theorem.**
-Let `z₁ < z₂`, `U ∈ C²([z₁, z₂])` the basic velocity of an inviscid, non-diffusive Boussinesq
-fluid between rigid plates, `ρ̄ ∈ C¹([z₁, z₂])` the basic density, `ρ₀ > 0`, `g > 0`, and
-`N² = -(g / ρ₀) dρ̄/dz`. If the Miles–Howard condition `N(z)² ≥ U'(z)² / 4` holds for all
-`z ∈ [z₁, z₂]` (so `N² ≥ 0` and `Ri ≥ 1/4` wherever `U' ≠ 0`), then for every `k > 0` and every
-`c ∈ ℂ` with `Im c ≠ 0`, the only solution of the Taylor–Goldstein problem is `φ ≡ 0`; hence
-there is no exponentially growing normal mode. One-sided derivatives at the endpoints are
-`derivWithin` on `[z₁, z₂]`.
+Let $z_1 < z_2$, $U \in C^2([z_1, z_2])$ the basic velocity of an inviscid, non-diffusive
+Boussinesq fluid between rigid plates, $\bar\rho \in C^1([z_1, z_2])$ the basic density,
+$\rho_0 > 0$, $g > 0$, and $N^2 = -(g / \rho_0)\, d\bar\rho / dz$. If the Miles–Howard condition
+$N(z)^2 \ge U'(z)^2 / 4$ holds for all $z \in [z_1, z_2]$ (so $N^2 \ge 0$ and
+$\mathrm{Ri} \ge 1/4$ wherever $U' \neq 0$), then for every $k > 0$ and every $c \in \mathbb{C}$
+with $\operatorname{Im} c \neq 0$, the only solution of the Taylor–Goldstein problem is
+$\phi \equiv 0$; hence there is no exponentially growing normal mode. Derivatives at the
+endpoints are one-sided, taken within $[z_1, z_2]$.
 
 Sources: J. W. Miles, *On the stability of heterogeneous shear flows*, Journal of Fluid
 Mechanics 10 (1961); L. N. Howard, *Note on a paper of John W. Miles*, Journal of Fluid
@@ -233,12 +258,13 @@ public theorem_wanted miles_howard_stability_theorem
       IsTaylorGoldsteinMode U N2 z₁ z₂ k c φ → ∀ z ∈ Icc z₁ z₂, φ z = 0
 
 /-- **Howard's semicircle theorem.**
-Let `z₁ < z₂`, `U ∈ C²([z₁, z₂])`, `N² ∈ C([z₁, z₂])` with static stability `N² ≥ 0`, and
-`U_min = min U`, `U_max = max U` on `[z₁, z₂]`. If `k > 0`, `c ∈ ℂ` with `Im c > 0`, and
-`φ ≢ 0` solves the Taylor–Goldstein problem, then
-`(Re c - (U_min + U_max)/2)² + (Im c)² ≤ ((U_max - U_min)/2)²`; consequently
-`U_min < Re c < U_max` and `Im c ≤ (U_max - U_min)/2`. The case `N² ≡ 0` is the Rayleigh
-equation.
+Let $z_1 < z_2$, $U \in C^2([z_1, z_2])$, $N^2 \in C([z_1, z_2])$ with static stability
+$N^2 \ge 0$, and $U_{\min} = \min U$, $U_{\max} = \max U$ on $[z_1, z_2]$. If $k > 0$,
+$c = c_r + i c_i \in \mathbb{C}$ with $c_i > 0$, and $\phi \not\equiv 0$ solves the
+Taylor–Goldstein problem, then
+$(c_r - (U_{\min} + U_{\max})/2)^2 + c_i^2 \le ((U_{\max} - U_{\min})/2)^2$; consequently
+$U_{\min} < c_r < U_{\max}$ and $c_i \le (U_{\max} - U_{\min})/2$. The case $N^2 \equiv 0$ is
+the Rayleigh equation.
 
 Sources: L. N. Howard, *Note on a paper of John W. Miles*, Journal of Fluid Mechanics 10
 (1961); J. W. Miles, *On the stability of heterogeneous shear flows*, Journal of Fluid
@@ -254,11 +280,12 @@ public theorem_wanted howard_semicircle_theorem
     (c.re - (Umin + Umax) / 2) ^ 2 + c.im ^ 2 ≤ ((Umax - Umin) / 2) ^ 2 ∧
       Umin < c.re ∧ c.re < Umax ∧ c.im ≤ (Umax - Umin) / 2
 
-/-- Rayleigh–Kuo normal-mode problem on the `β`-plane channel `[y₁, y₂]`:
-`φ ∈ C²([y₁, y₂]; ℂ)`, `φ(y₁) = φ(y₂) = 0`, and `(U - c)(φ'' - k² φ) + (β - U'') φ = 0` for the
-basic zonal flow `U`, wavenumber `k` and complex phase speed `c`. The equation is imposed on
-the open interval, which is equivalent to the closed interval since `φ ∈ C²` up to the
-walls. -/
+/-- **Rayleigh–Kuo normal-mode problem.**
+The normal-mode problem on the $\beta$-plane channel $[y_1, y_2]$:
+$\phi \in C^2([y_1, y_2]; \mathbb{C})$, $\phi(y_1) = \phi(y_2) = 0$, and
+$(U - c)(\phi'' - k^2 \phi) + (\beta - U'') \phi = 0$ for the basic zonal flow $U$, wavenumber
+$k$ and complex phase speed $c$. The equation is imposed on the open interval, which is
+equivalent to the closed interval since $\phi \in C^2$ up to the walls. -/
 def IsRayleighKuoMode (U : ℝ → ℝ) (β y₁ y₂ k : ℝ) (c : ℂ) (φ : ℝ → ℂ) : Prop :=
   ContDiffOn ℝ 2 φ (Icc y₁ y₂) ∧ φ y₁ = 0 ∧ φ y₂ = 0 ∧
     ∀ y ∈ Ioo y₁ y₂,
@@ -266,12 +293,13 @@ def IsRayleighKuoMode (U : ℝ → ℝ) (β y₁ y₂ k : ℝ) (c : ℂ) (φ : �
           ((β - deriv (deriv U) y : ℝ) : ℂ) * φ y = 0
 
 /-- **Kuo's beta-plane barotropic instability criterion.**
-Let `y₁ < y₂`, `β ∈ ℝ` (Coriolis parameter `f = f₀ + β y`; `f₀` does not enter the problem),
-and `U ∈ C²([y₁, y₂])` a basic zonal flow of inviscid nondivergent barotropic flow between rigid
-walls; `β - U''` is the meridional gradient of basic absolute vorticity. If for some `k > 0`
-there are `c` with `Im c ≠ 0` and a solution `φ ≢ 0` of the Rayleigh–Kuo problem, then there
-are `y₊, y₋ ∈ (y₁, y₂)` with `β - U''(y₊) > 0 > β - U''(y₋)`, hence `β - U''(y_s) = 0` for some
-`y_s ∈ (y₁, y₂)`. For `β = 0` this is Rayleigh's inflection-point criterion.
+Let $y_1 < y_2$, $\beta \in \mathbb{R}$ (Coriolis parameter $f = f_0 + \beta y$; $f_0$ does not
+enter the problem), and $U \in C^2([y_1, y_2])$ a basic zonal flow of inviscid nondivergent
+barotropic flow between rigid walls; $\beta - U''$ is the meridional gradient of basic absolute
+vorticity. If for some $k > 0$ there are $c$ with $\operatorname{Im} c \neq 0$ and a solution
+$\phi \not\equiv 0$ of the Rayleigh–Kuo problem, then there are $y_+, y_- \in (y_1, y_2)$ with
+$\beta - U''(y_+) > 0 > \beta - U''(y_-)$, hence $\beta - U''(y_s) = 0$ for some
+$y_s \in (y_1, y_2)$. For $\beta = 0$ this is Rayleigh's inflection-point criterion.
 
 Sources: H.-L. Kuo, *Dynamic instability of two-dimensional nondivergent flow in a barotropic
 atmosphere*, Journal of Meteorology 6 (1949); Lord Rayleigh, *On the stability, or
@@ -287,12 +315,13 @@ public theorem_wanted kuo_barotropic_instability_criterion
     ∃ ys ∈ Ioo y₁ y₂, β - deriv (deriv U) ys = 0
 
 /-- **Fjørtoft's shear instability theorem.**
-Under the hypotheses of Kuo's criterion (`y₁ < y₂`, `β ∈ ℝ`, `U ∈ C²([y₁, y₂])`, `k > 0`,
-`Im c ≠ 0`, and a nontrivial solution `φ` of the Rayleigh–Kuo problem), for every real `γ`
-there is `y ∈ (y₁, y₂)` with `(U(y) - γ)(β - U''(y)) > 0`. In particular, for every
-`y_s ∈ (y₁, y₂)` with `β - U''(y_s) = 0` and `U_s = U(y_s)`, there is `y ∈ (y₁, y₂)` with
-`(U(y) - U_s)(β - U''(y)) > 0`; for `β = 0` this is Fjørtoft's condition `U''(U - U_s) < 0`
-somewhere.
+Under the hypotheses of Kuo's criterion ($y_1 < y_2$, $\beta \in \mathbb{R}$,
+$U \in C^2([y_1, y_2])$, $k > 0$, $\operatorname{Im} c \neq 0$, and a nontrivial solution $\phi$
+of the Rayleigh–Kuo problem), for every real $\gamma$ there is $y \in (y_1, y_2)$ with
+$(U(y) - \gamma)(\beta - U''(y)) > 0$. In particular, for every $y_s \in (y_1, y_2)$ with
+$\beta - U''(y_s) = 0$ and $U_s = U(y_s)$, there is $y \in (y_1, y_2)$ with
+$(U(y) - U_s)(\beta - U''(y)) > 0$; for $\beta = 0$ this is Fjørtoft's condition
+$U''(U - U_s) < 0$ somewhere.
 
 Sources: R. Fjørtoft, *Application of integral theorems in deriving criteria of stability for
 laminar flows and for the baroclinic circular vortex*, Geofysiske Publikasjoner 17 (1950);
