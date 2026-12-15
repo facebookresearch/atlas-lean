@@ -955,14 +955,12 @@ elif "/compare/" in path:
             result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             published = json.loads((root / "site-src" / "graph-tasks.json").read_text())
-            self.assertEqual(published, {"schema": work_tasks.NODES_SCHEMA, "commit": "c" * 40,
+            self.assertEqual(published, {"schema": "atlas-graph-tasks/v1", "commit": "c" * 40,
                                          "commit_date": "2026-11-27", "nodes": [
                                              {"node_id": "Algebra/a", "title": "A",
                                               "page": "roadmap/Algebra/index.html#a"},
                                              {"node_id": "Algebra/c", "title": "C", "page": None},
                                              {"node_id": "Algebra/d", "title": "D", "page": None}]})
-            # work_tasks.py reads what the step writes.
-            self.assertEqual(work_tasks.nodes(published, "c" * 40), ["Algebra/a", "Algebra/c", "Algebra/d"])
             # A cross-pool overlap is rejected before replacing the last usable graph list.
             overlap = dict(nodes[2], status="not_ready", title="B")
             index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [overlap]}))

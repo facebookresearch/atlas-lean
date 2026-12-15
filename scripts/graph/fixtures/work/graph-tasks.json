@@ -1,17 +1,18 @@
 {
- "schema": "atlas-graph-tasks/v1",
- "commit": "cccccccccccccccccccccccccccccccccccccccc",
- "commit_date": "2026-12-15T06:00:00Z",
- "nodes": [
+ "schema": "autoform-work-nodes/v1",
+ "source_revision": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "items": [
   {
+   "article_id": "af_000000000000000000000005",
+   "article_path": "graph/roadmap/Algebra/rings/noetherian.md",
    "node_id": "Algebra/rings/noetherian",
-   "title": "Noetherian rings",
-   "page": null
+   "title": "Noetherian rings"
   },
   {
+   "article_id": "af_000000000000000000000006",
+   "article_path": "graph/roadmap/Combinatorics/graphs/turan, extremal.md",
    "node_id": "Combinatorics/graphs/turan, extremal",
-   "title": "Turan",
-   "page": null
+   "title": "Turan"
   }
  ]
 }

@@ -33,8 +33,8 @@ def ago(**delta) -> str:
 
 
 def tasks_json() -> dict:
-    graph_tasks = dict(json.loads((FIXTURES / "graph-tasks.json").read_text()), commit_date=COMMIT_DATE)
-    return work_tasks.build(json.loads((FIXTURES / "work-list.json").read_text()), graph_tasks, "c" * 40, NOW)
+    return work_tasks.build(json.loads((FIXTURES / "work-list.json").read_text()),
+                            json.loads((FIXTURES / "graph-tasks.json").read_text()), "c" * 40, COMMIT_DATE, NOW)
 
 
 def pr(number, author="viviencabannes", body=f"Tasks: {T1}", draft=False, state="OPEN", created=None, updated=None,

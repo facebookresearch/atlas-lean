@@ -29,8 +29,8 @@ def ago(**delta):
 
 
 def tasks_json():
-    graph_tasks = dict(json.loads((FIXTURES / "graph-tasks.json").read_text()), commit_date=ago(hours=6))
-    return work_tasks.build(json.loads((FIXTURES / "work-list.json").read_text()), graph_tasks, "c" * 40,
+    return work_tasks.build(json.loads((FIXTURES / "work-list.json").read_text()),
+                            json.loads((FIXTURES / "graph-tasks.json").read_text()), "c" * 40, ago(hours=6),
                             NOW - timedelta(minutes=30))
 
 

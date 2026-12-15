@@ -2,18 +2,19 @@
 """Write tasks.json.gz, the job list, from CI's `work-lists`: work-list.json and graph-tasks.json.
 
     python3 scripts/graph/work_tasks.py --list work-list.json --nodes graph-tasks.json --commit SHA \
-        --output tasks.json.gz
+        --commit-date ISO --output tasks.json.gz
     python3 scripts/graph/work_tasks.py --check tasks.json.gz
 
-The CI build of main uploads the two lists (.github/workflows/ci.yml): work-list.json, `autoform work list --json`
-(LIST_SCHEMA), and graph-tasks.json, the nodes still to expand with the commit and commit date they come from
-(NODES_SCHEMA, as blueprint-pages.yml writes it). docs/contributing/picking-work.md#the-job-list gives the output: one
-gzipped JSON object (SCHEMA) with the commit, its date, when it was built, `tasks` (article id, node, phase, Lean
-declarations, area) and `nodes` (node id, area), where an area is the node's folder, its id without the last part.
-The lists are refused, and nothing is written, when one is not of its format, the task list is empty, a task lacks
-its node, article id, ready phase or Lean declarations (only a statement still to write may), an id comes twice, a
-node is in both lists, or the nodes come from another commit. --check reads a written file back and refuses one that
-is not exactly of this format. Standard library only.
+The CI build of main uploads the two lists as Autoform prints them (.github/workflows/ci.yml): work-list.json,
+`autoform work list --json` (LIST_SCHEMA), and graph-tasks.json, `autoform work nodes --json` (NODES_SCHEMA). Neither
+names its commit: --commit and --commit-date give the commit CI built and its date, with its offset. Both lists
+record the graph's `source_revision`, which has to be the same. docs/contributing/picking-work.md#the-job-list gives
+the output: one gzipped JSON object (SCHEMA) with the commit, its date, when it was built, `tasks` (article id, node,
+phase, Lean declarations, area) and `nodes` (node id, area), where an area is the node's folder, its id without the
+last part. The lists are refused, and nothing is written, when one is not of its format, the task list is empty, a
+task lacks its node, article id, ready phase or Lean declarations (only a statement still to write may), an id comes
+twice, a node is in both lists, or the two lists come from different graphs. --check reads a written file back and
+refuses one that is not exactly of this format. Standard library only.
 """
 
 from __future__ import annotations
@@ -26,9 +27,9 @@ import sys
 from datetime import datetime, timezone
 
 SCHEMA = "atlas-work-tasks/v1"
-# The formats of CI's two lists.
+# The formats of CI's two lists, `autoform work list --json` and `autoform work nodes --json`.
 LIST_SCHEMA = "autoform-work/v2"
-NODES_SCHEMA = "atlas-graph-tasks/v1"
+NODES_SCHEMA = "autoform-work-nodes/v1"
 ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
@@ -93,29 +94,30 @@ def load_list(path: str) -> list[dict]:
     return list_items(read_json(path))
 
 
-def nodes(graph_tasks: object, commit: str) -> list[str]:
-    """The node ids of graph-tasks.json, checked to come from *commit*, each on one line and once."""
-    found = graph_tasks.get("nodes") if isinstance(graph_tasks, dict) else None
-    if not isinstance(found, list) or graph_tasks.get("schema") != NODES_SCHEMA \
+def nodes(work_nodes: object) -> list[str]:
+    """The node ids of an `autoform work nodes --json` list, each on one line and once."""
+    found = work_nodes.get("items") if isinstance(work_nodes, dict) else None
+    if not isinstance(found, list) or work_nodes.get("schema") != NODES_SCHEMA \
             or not all(isinstance(node, dict) and node_id(node.get("node_id")) for node in found):
         raise Failure(f"the nodes to expand are not {NODES_SCHEMA}, each with a node id on one line")
-    if graph_tasks.get("commit") != commit:
-        raise Failure("the nodes to expand come from another commit than the task list")
     ids = [node["node_id"] for node in found]
     if len(set(ids)) != len(ids):
         raise Failure("the nodes to expand list one node twice")
     return ids
 
 
-def build(work_list: object, graph_tasks: object, commit: str, built_at: datetime) -> dict:
-    """tasks.json from CI's two lists of *commit*, checked (see the module docstring)."""
+def build(work_list: object, work_nodes: object, commit: str, commit_date: str, built_at: datetime) -> dict:
+    """tasks.json from CI's two lists of *commit*, made at *commit_date*, checked (see the module docstring)."""
     if not COMMIT.fullmatch(commit):
         raise Failure(f"{commit!r} is not a full commit id")
-    items, ids = list_items(work_list), nodes(graph_tasks, commit)
     try:
-        commit_date = stamp(moment(graph_tasks.get("commit_date")))
+        commit_date = stamp(moment(commit_date))
     except ValueError:
-        raise Failure("the nodes to expand give no commit date with its offset") from None
+        raise Failure(f"{commit_date!r} is not a time with its offset") from None
+    items, ids = list_items(work_list), nodes(work_nodes)
+    revisions = {work_list.get("source_revision"), work_nodes.get("source_revision")}
+    if len(revisions) != 1 or not all(isinstance(revision, str) and revision for revision in revisions):
+        raise Failure("the task list and the nodes to expand do not give one graph source_revision")
     if set(ids) & {item["node_id"] for item in items}:
         raise Failure("a node is both a task and a node to expand")
     return {"schema": SCHEMA, "commit": commit, "commit_date": commit_date, "built_at": stamp(built_at),
@@ -168,8 +170,9 @@ def read_json(path: str) -> object:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--list", metavar="FILE", help="work-list.json, `autoform work list --json` output")
-    parser.add_argument("--nodes", metavar="FILE", help=f"graph-tasks.json ({NODES_SCHEMA})")
+    parser.add_argument("--nodes", metavar="FILE", help="graph-tasks.json, `autoform work nodes --json` output")
     parser.add_argument("--commit", help="the commit of main CI built")
+    parser.add_argument("--commit-date", help="that commit's date, with its offset")
     parser.add_argument("--output", metavar="FILE", help="where to write tasks.json.gz")
     parser.add_argument("--check", metavar="FILE", help="only check a written tasks.json.gz")
     args = parser.parse_args(argv)
@@ -178,9 +181,10 @@ def main(argv: list[str] | None = None) -> int:
             tasks = check(read_json(args.check))
             print(f"ok: {len(tasks['tasks'])} tasks and {len(tasks['nodes'])} nodes at {tasks['commit'][:12]}")
             return 0
-        if not all((args.list, args.nodes, args.commit, args.output)):
-            parser.error("--list, --nodes, --commit and --output go together")
-        tasks = check(build(read_json(args.list), read_json(args.nodes), args.commit, datetime.now(timezone.utc)))
+        if not all((args.list, args.nodes, args.commit, args.commit_date is not None, args.output)):
+            parser.error("--list, --nodes, --commit, --commit-date and --output go together")
+        tasks = check(build(read_json(args.list), read_json(args.nodes), args.commit, args.commit_date,
+                            datetime.now(timezone.utc)))
         with open(args.output, "wb") as handle:
             handle.write(dump(tasks))
     except Failure as failure:
