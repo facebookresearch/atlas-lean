@@ -17,7 +17,7 @@ Let $A$ be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring
 
 ## Expansion
 
-- Prove that a power series ring $\Lambda[[x_1, \ldots, x_n]]$ over a field or a Cohen ring $\Lambda$ is a regular local ring.
+- Prove that a Noetherian complete local ring is a quotient of a regular local ring (Stacks, Algebra, Section 10.160, Tag 0323).
 - Prove that if $A \to B$ is a surjective homomorphism of Noetherian rings and $\omega_A^\bullet$ is a dualizing complex, then $R\operatorname{Hom}(B, \omega_A^\bullet)$ is a dualizing complex for $B$ (Stacks, Dualizing Complexes, Tag 0A7I).
 
 ## Sources
