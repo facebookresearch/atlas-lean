@@ -19,7 +19,7 @@ probability unification):
 
 * a finite phenotype/genotype sample and the fixed-effect predictor with pseudo-QTN covariates;
 * a fixed-effect moment model and a supplied marker-specific fit/test interface that does not assert
-  that an identifiable fit exists;
+  fit existence or full column rank;
 * substitution of the smallest available p-value for a pseudo-QTN's own coefficient across eligible
   marker-specific fits, with explicit missing and empty cases;
 * the random-effect moment model `yᵢ = uᵢ + eᵢ`, `E[uᵢ] = 0` and
@@ -52,10 +52,14 @@ namespace Domains.Biology.StatisticalGenetics.FarmCPU
 
 universe u v w
 
-/-- A finite FarmCPU sample: one phenotype and one marker genotype per individual.
+/-- A finite FarmCPU sample: one phenotype per individual and one genotype per individual-marker
+pair.
 
 The typeclass arguments make both the sample and marker index sets finite; no missing-data
 convention is imposed.
+
+Source: [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
+Genome-Wide Association Studies* (Equation (3), p. 17)][liu2016farmcpu].
 -/
 structure Sample (Individual : Type u) (Marker : Type v) [Fintype Individual]
     [Fintype Marker] where
@@ -66,7 +70,11 @@ structure Sample (Individual : Type u) (Marker : Type v) [Fintype Individual]
 
 /-- A supplied test of one fitted coefficient. `estimate` records the coefficient to which the test
 applies, and `pValue_mem` records only the numeric p-value range. This interface does not assert
-calibration or specify a testing procedure. -/
+calibration or specify a testing procedure.
+
+Derived here as a typed input interface for the association tests and p-values in
+[Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
+Genome-Wide Association Studies* (Steps 2–3, p. 17)][liu2016farmcpu]. -/
 structure CoefficientTest where
   /-- Fitted coefficient tested by this result. -/
   estimate : ℝ
@@ -81,8 +89,8 @@ variable {Individual : Type u} {Marker : Type v} [Fintype Individual] [Fintype M
 /-- The fixed part of the FarmCPU fixed-effect model for one tested marker: the sum of the selected
 pseudo-QTN genotype effects plus the tested-marker genotype effect.
 
-The coefficient function is read only at `insert tested pseudoQTNs`. A valid marker-specific fit
-below also requires `tested ∉ pseudoQTNs`, so the tested-marker column is not duplicated.
+The coefficient function is read only at `insert tested pseudoQTNs`. An eligible marker-specific
+`FixedEffectFit` also requires `tested ∉ pseudoQTNs`, so the tested-marker column is not duplicated.
 
 Source: [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
 Genome-Wide Association Studies* (Equation (3), p. 17)][liu2016farmcpu]. -/
@@ -119,8 +127,8 @@ Genome-Wide Association Studies* (Equation (3) and Step 2, p. 17)][liu2016farmcp
 structure FixedEffectMomentModel {Ω : Type w} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (sample : Sample Individual Marker)
     (pseudoQTNs : Finset Marker) (tested : Marker) where
-  /-- The tested marker is not already a pseudo QTN; otherwise its effect is not identifiable in
-  the source's marker-specific fit. -/
+  /-- The tested marker is not already a pseudo QTN, matching the source's eligible Step 2 fits;
+  Step 3 handles a pseudo QTN's unavailable self-test by substitution. -/
   tested_not_mem : tested ∉ pseudoQTNs
   /-- Coefficients; only the pseudo-QTN and tested-marker entries are used. -/
   coefficient : Marker → ℝ
@@ -131,7 +139,10 @@ structure FixedEffectMomentModel {Ω : Type w} [MeasurableSpace Ω]
   /-- The source's residual moment assumptions. -/
   residualMoments : ResidualMomentModel P residual residualVariance
 
-/-- The FarmCPU fixed-effect response `yᵢ` from Equation (3). -/
+/-- The FarmCPU fixed-effect response `yᵢ` from Equation (3).
+
+Source: [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
+Genome-Wide Association Studies* (Equation (3), p. 17)][liu2016farmcpu]. -/
 def FixedEffectMomentModel.response {Ω : Type w} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {sample : Sample Individual Marker}
     {pseudoQTNs : Finset Marker} {tested : Marker}
@@ -139,15 +150,17 @@ def FixedEffectMomentModel.response {Ω : Type w} [MeasurableSpace Ω]
   fun ω i =>
     fixedEffectPredictor sample.genotype pseudoQTNs tested model.coefficient i + model.residual ω i
 
-/-- One supplied, identifiable marker-specific fit of a finite sample. Its fitted coefficients are
-bound to their coefficient tests by `coefficientTest_estimate`. Tests may be absent, and no
-existence, uniqueness, estimation method or p-value calibration is asserted.
+/-- One supplied, eligible marker-specific fit record for a finite sample. Its fitted coefficients
+are bound to their coefficient tests by `coefficientTest_estimate`. Tests may be absent, and neither
+full column rank nor existence, uniqueness, identifiability, an estimation method or p-value
+calibration is asserted.
 
 Source: [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
 Genome-Wide Association Studies* (Equation (3) and Step 2, p. 17)][liu2016farmcpu]. -/
 structure FixedEffectFit (sample : Sample Individual Marker) (pseudoQTNs : Finset Marker)
     (tested : Marker) where
-  /-- Only markers outside the pseudo-QTN set have an identifiable tested-marker coefficient. -/
+  /-- Only markers outside the pseudo-QTN set are eligible for a Step 2 tested-marker fit. This
+  condition does not assert full column rank or coefficient identifiability. -/
   tested_not_mem : tested ∉ pseudoQTNs
   /-- Supplied fitted coefficients; only the design entries are used. -/
   coefficient : Marker → ℝ
@@ -173,7 +186,11 @@ structure FixedEffectScan (sample : Sample Individual Marker) (pseudoQTNs : Fins
   fit : (tested : Marker) → tested ∉ pseudoQTNs → Option (FixedEffectFit sample pseudoQTNs tested)
 
 /-- The own-coefficient p-value for an eligible tested marker. A pseudo QTN has no self-fit and
-returns `none`; an eligible marker also returns `none` if its fit or coefficient test is missing. -/
+returns `none`; an eligible marker also returns `none` if its fit or coefficient test is missing.
+
+Derived here from the eligible Step 2 fits and the Step 3 unavailable-self-test case in
+[Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
+Genome-Wide Association Studies* (Steps 2–3, p. 17)][liu2016farmcpu]. -/
 def FixedEffectScan.markerPValue {sample : Sample Individual Marker}
     {pseudoQTNs : Finset Marker} (scan : FixedEffectScan sample pseudoQTNs)
     (tested : Marker) : Option ℝ :=
@@ -198,7 +215,11 @@ def FixedEffectScan.pseudoQTNPValueAt {sample : Sample Individual Marker}
 
 /-- The finite set of available p-values for pseudo-QTN `q`'s own coefficient across eligible
 supplied marker-specific fits. Repeated values are collapsed, which does not change their
-minimum. -/
+minimum.
+
+Derived here as the finite candidate collection for [Liu et al., *Iterative Usage of Fixed and
+Random Effect Models for Powerful and Efficient Genome-Wide Association Studies* (Step 3,
+p. 17)][liu2016farmcpu]. -/
 noncomputable def FixedEffectScan.substitutionCandidates {sample : Sample Individual Marker}
     {pseudoQTNs : Finset Marker} (scan : FixedEffectScan sample pseudoQTNs)
     (q : Marker) (hq : q ∈ pseudoQTNs) : Finset ℝ := by
@@ -219,13 +240,17 @@ noncomputable def FixedEffectScan.substitutedPValue {sample : Sample Individual 
     some ((scan.substitutionCandidates q hq).min' h)
   else none
 
-/-- A pseudo QTN has no own tested-marker p-value because its self-fit is ineligible. -/
+/-- A pseudo QTN has no own tested-marker p-value because its self-fit is ineligible.
+
+Derived here from `FixedEffectScan.markerPValue`. -/
 @[simp] theorem FixedEffectScan.markerPValue_eq_none_of_mem {sample : Sample Individual Marker}
     {pseudoQTNs : Finset Marker} (scan : FixedEffectScan sample pseudoQTNs)
     {tested : Marker} (h : tested ∈ pseudoQTNs) : scan.markerPValue tested = none := by
   simp [FixedEffectScan.markerPValue, h]
 
-/-- Fits whose tested marker is a pseudo QTN do not contribute a substitution candidate. -/
+/-- Fits whose tested marker is a pseudo QTN do not contribute a substitution candidate.
+
+Derived here from `FixedEffectScan.pseudoQTNPValueAt`. -/
 @[simp] theorem FixedEffectScan.pseudoQTNPValueAt_eq_none_of_mem
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs)
@@ -234,7 +259,9 @@ noncomputable def FixedEffectScan.substitutedPValue {sample : Sample Individual 
   simp [FixedEffectScan.pseudoQTNPValueAt, ht]
 
 /-- A value is a substitution candidate exactly when it is supplied for `q` in some eligible
-marker-specific fit. -/
+marker-specific fit.
+
+Derived here from `FixedEffectScan.substitutionCandidates`. -/
 @[simp] theorem FixedEffectScan.mem_substitutionCandidates_iff
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs) (p : ℝ) :
@@ -243,7 +270,9 @@ marker-specific fit. -/
   classical
   simp [FixedEffectScan.substitutionCandidates]
 
-/-- Substitution returns `none` exactly when its finite candidate set is empty. -/
+/-- Substitution returns `none` exactly when its finite candidate set is empty.
+
+Derived here from `FixedEffectScan.substitutedPValue`. -/
 @[simp] theorem FixedEffectScan.substitutedPValue_eq_none_iff
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs) :
@@ -252,7 +281,9 @@ marker-specific fit. -/
   simp [FixedEffectScan.substitutedPValue]
 
 /-- Substitution returns `p` exactly when `p` is an available candidate no larger than every other
-candidate. This characterizes deterministic ties without selecting a fit. -/
+candidate. This characterizes deterministic ties without selecting a fit.
+
+Derived here from `FixedEffectScan.substitutedPValue` and the finite-set minimum API. -/
 theorem FixedEffectScan.substitutedPValue_eq_some_iff
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs) (p : ℝ) :
@@ -313,7 +344,10 @@ structure RandomEffectMomentModel {Ω : Type w} [MeasurableSpace Ω]
   residualMoments : ResidualMomentModel P residual residualVariance
 
 omit [DecidableEq Marker] in
-/-- The FarmCPU random-effect response `yᵢ = uᵢ + eᵢ` from Equation (4). -/
+/-- The FarmCPU random-effect response `yᵢ = uᵢ + eᵢ` from Equation (4).
+
+Source: [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
+Genome-Wide Association Studies* (Equation (4), p. 17)][liu2016farmcpu]. -/
 def RandomEffectMomentModel.response {Ω : Type w} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {sample : Sample Individual Marker}
     {kinshipFrom : Sample Individual Marker → Finset Marker → Matrix Individual Individual ℝ}
