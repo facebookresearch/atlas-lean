@@ -96,3 +96,6 @@
 - [Symmetric Layer Block Sensitivity](part-02/symmetric-layer-block-sensitivity/README.md)
 - [Tape Service Reversal Frontiers](part-02/tape-service-reversal-frontiers/README.md)
 - [Two Head First Meeting Kernel](part-02/two-head-first-meeting-kernel/README.md)
+- [Turning a three-query verifier into exact three-literal clauses](part-02/three-probe-clause-compilation.md)
+- [Observing selected coordinates projects a product Fourier expansion](part-02/product-fourier-projection.md)
+- [Binary Greater Than](part-02/binary-greater-than/README.md)

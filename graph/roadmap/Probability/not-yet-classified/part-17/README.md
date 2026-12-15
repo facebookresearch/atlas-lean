@@ -60,6 +60,7 @@
 - [Masked Clock Gap Orientation](masked-clock-gap-orientation/README.md)
 - [Mediation Formula](mediation-formula/README.md)
 - [Monotonic](monotonic/README.md)
+- [Noncollision Marginal Flattening](noncollision-marginal-flattening/README.md)
 - [Odds Ratio](odds-ratio/README.md)
 - [Outermost Contour](outermost-contour/README.md)
 - [Paired Conjunction Disjunction Detector](paired-conjunction-disjunction-detector/README.md)

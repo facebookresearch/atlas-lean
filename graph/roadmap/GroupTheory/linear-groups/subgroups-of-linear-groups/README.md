@@ -12,3 +12,4 @@ Frattini, free, maximal and maximal periodic subgroups of linear groups, virtual
 - [Maximal subgroups of linear groups](maximal-subgroups-of-linear-groups/README.md)
 - [Regular subsets of GL(V) together with zero](regular-subsets-of-gl-v-together-with-zero/README.md)
 - [Reflection generators of the monomial groups](monomial-reflection-generators.md)
+- [Kourovka 7.27: diagonal elements outside irreducible subgroups of SL(n, q)](kourovka7-problem27/README.md)

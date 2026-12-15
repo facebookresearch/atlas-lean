@@ -117,6 +117,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Masked Clock Gap Orientation](part-17/masked-clock-gap-orientation/README.md)
 - [Mediation Formula](part-17/mediation-formula/README.md)
 - [Monotonic](part-17/monotonic/README.md)
+- [Noncollision Marginal Flattening](part-17/noncollision-marginal-flattening/README.md)
 - [Odds Ratio](part-17/odds-ratio/README.md)
 - [Outermost Contour](part-17/outermost-contour/README.md)
 - [Paired Conjunction Disjunction Detector](part-17/paired-conjunction-disjunction-detector/README.md)
