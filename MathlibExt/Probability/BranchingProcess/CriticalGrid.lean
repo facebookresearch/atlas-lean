@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Taylor
-import MathlibExt.Analysis.Calculus.LandauKolmogorov
 import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -35,9 +34,28 @@ private lemma two_steps {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (γ z : ℝ) {
       gridGen γ N f z = γ * z / 4 * (iteratedDeriv 2 f u + iteratedDeriv 2 f v) := by
   intro h
   have hp : 0 < h := by dsimp [h]; positivity
-  obtain ⟨u, hu, hplus⟩ := MetaMathlibExt.exists_taylor_eq_add_second_deriv hf z h hp.ne'
-  obtain ⟨v, hv, hminus⟩ :=
-    MetaMathlibExt.exists_taylor_eq_add_second_deriv hf z (-h) (neg_ne_zero.mpr hp.ne')
+  have taylor (k : ℝ) (hk : k ≠ 0) : ∃ ξ ∈ uIoo z (z + k),
+      f (z + k) = f z + k * deriv f z + (k ^ 2 / 2) * deriv (deriv f) ξ := by
+    obtain ⟨ξ, hξ, heq⟩ :=
+      taylor_mean_remainder_lagrange_iteratedDeriv (f := f) (x := z + k) (x₀ := z) (n := 1)
+        (fun hcon => hk (by linarith [hcon])) hf.contDiffOn
+    refine ⟨ξ, hξ, ?_⟩
+    have hdiff : DifferentiableAt ℝ f z := (hf.differentiable (by simp)).differentiableAt
+    have hpoly : taylorWithinEval f 1 (uIcc z (z + k)) z (z + k) = f z + k * deriv f z := by
+      rw [taylorWithinEval_succ, taylor_within_zero_eval, iteratedDerivWithin_one,
+        hdiff.derivWithin
+          ((uniqueDiffOn_uIcc (fun hcon => hk (by linarith [hcon]))).uniqueDiffWithinAt
+            left_mem_uIcc)]
+      simp [smul_eq_mul]
+    have hiter : iteratedDeriv (1 + 1) f ξ = deriv (deriv f) ξ := by
+      rw [iteratedDeriv_succ, iteratedDeriv_one]
+    rw [hpoly, hiter] at heq
+    have hpow : (z + k - z) ^ (1 + 1) = k ^ 2 := by ring
+    have hfact : (Nat.factorial (1 + 1) : ℝ) = 2 := by norm_num [Nat.factorial]
+    rw [hpow, hfact] at heq
+    linarith
+  obtain ⟨u, hu, hplus⟩ := taylor h hp.ne'
+  obtain ⟨v, hv, hminus⟩ := taylor (-h) (neg_ne_zero.mpr hp.ne')
   simp only [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_zero]
   rw [uIoo_of_lt (by linarith)] at hu
   rw [← sub_eq_add_neg, uIoo_of_gt (by linarith)] at hv
