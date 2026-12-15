@@ -10,6 +10,10 @@ For every $n$ there is a nonzero such polynomial $q$ of degree exactly $n + 1$: 
 
 - [Quadrature rule](quadrature-rule.md)
 
+## Proof depends on
+
+- [Spanning all polynomials up to and including a given degree](../../../Algebra/orthogonal-polynomials/polynomial-sequences-as-bases/span-through-a-cutoff.md): after orthogonalizing the monomials through degree $n$, their span is the whole space of polynomials of degree at most $n$.
+
 ## Sources
 
 - D. Levy, *Introduction to Numerical Analysis*, lecture notes, Department of Mathematics, University of Maryland, version of 4 January 2021, Section 4.3.5 (orthogonal polynomials with respect to a weight, constructed by Gram–Schmidt), Section 4.4, and Section 6.7.1, Theorem 6.7 and Example 6.10. <https://www.math.umd.edu/~dlevy/resources/notes.pdf>
