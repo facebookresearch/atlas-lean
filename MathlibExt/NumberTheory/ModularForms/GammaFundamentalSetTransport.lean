@@ -89,9 +89,8 @@ theorem isFundamentalDomain_eff {Γ : Subgroup SL(2, ℤ)} {s : Set ℍ}
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem measurableSet_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] :
+theorem measurableSet_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) :
     MeasurableSet (gammaFundamentalSet Γ) := by
-  have : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
   exact MeasurableSet.iUnion fun q => ModularGroup.measurableSet_smul_fd _
 
 theorem exists_smul_mem_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) :
@@ -104,10 +103,9 @@ theorem exists_smul_mem_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) (τ : ℍ
   rw [Set.mem_smul_set_iff_inv_smul_mem, inv_inv, ← mul_smul, mul_inv_cancel_left]
   exact hh
 
-theorem aedisjoint_smul_gammaFundamentalSet {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
+theorem aedisjoint_smul_gammaFundamentalSet {Γ : Subgroup SL(2, ℤ)}
     (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) {γ : SL(2, ℤ)} (hγ : γ ∈ Γ) (hne : ∃ τ : ℍ, γ • τ ≠ τ) :
     AEDisjoint volume (γ • gammaFundamentalSet Γ) (gammaFundamentalSet Γ) := by
-  have : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
   unfold gammaFundamentalSet
   rw [Set.smul_set_iUnion, AEDisjoint.iUnion_left_iff]
   intro q
