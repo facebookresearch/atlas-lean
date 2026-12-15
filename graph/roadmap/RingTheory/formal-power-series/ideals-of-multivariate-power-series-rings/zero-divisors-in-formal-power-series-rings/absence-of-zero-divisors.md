@@ -8,7 +8,7 @@ No separate $1_R\ne0_R$ assumption is needed. This is a statement about zero pro
 
 ## Related results
 
-- [Power series over a domain form a domain](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/power-series-over-a-domain.md)
+- [Power series over a domain form a domain](../../units-order-and-completion/power-series-over-a-domain.md)
 
 ## Sources
 
