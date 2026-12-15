@@ -15,6 +15,7 @@ Whether some algorithm outputs a non-trivial word of unbounded length from every
 
 ## Proof depends on
 
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [No algorithm discards a finite presentation while preserving a non-trivial group](no-algorithm-discards-a-finite-presentation.md)
 
 ## Expansion
