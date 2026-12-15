@@ -15,6 +15,10 @@ $$
 
 - [Interchange of summation in non-archimedean double series](nonarchimedean-double-series-interchange.md)
 
+## Expansion
+
+- Prove that if $a_{mn} \to 0$ in a complete non-archimedean field $K$ as $\max(m, n) \to \infty$, then the partial diagonal sums $\sum_{\ell=0}^N \sum_{m+n=\ell} a_{mn}$ differ from the square partial sums $\sum_{m=0}^N \sum_{n=0}^N a_{mn}$ by terms of norm bounded by $\sup_{\max(m, n) > N/2} |a_{mn}|$ (Conrad, *Infinite Series in $p$-adic Fields*, Section 2, proof of Corollary 2.10, pp. 6–7).
+
 ## Sources
 
 - Keith Conrad, *Infinite series in $p$-adic fields*, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 2, Corollary 2.10, pp. 6–7.
