@@ -15,7 +15,7 @@ $$
 
 ## Expansion
 
-Prove the first-occurrence exposure estimate $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ for words without a singleton in an explicitly defined exposure probability space for the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md), including the bound $\ell(W)/(2k)$ for each repeated-letter exposure and at most $2^{\ell(W)}$ choices of first-occurrence positions.
+Prove that, for a reduced word $W$ with no singleton letter, the probability that $W$ evaluates to $1_G$ is at most $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ (Alon–Roichman, Section 2.1, equation (4)).
 
 ## Sources
 
