@@ -67,6 +67,15 @@ def continuousInclusionProperty
         (∀ z : ↥O, (F z).Nonempty) ∧
         (∀ z : ↥O, F z ⊆ ψ ↑z) ∧
         IsClosed { p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1) }),
-    fun _ => ⟨Iff.rfl, Iff.rfl⟩⟩
+    fun _ => by
+      -- The statement's instance binders are part of the wanted declaration; the definition
+      -- itself needs only the topologies and the vector-space structure.
+      have _ : IsTopologicalAddGroup X := inferInstance
+      have _ : IsTopologicalAddGroup Y := inferInstance
+      have _ : ContinuousSMul ℝ X := inferInstance
+      have _ : ContinuousSMul ℝ Y := inferInstance
+      have _ : T2Space X := inferInstance
+      have _ : T2Space Y := inferInstance
+      exact ⟨Iff.rfl, Iff.rfl⟩⟩
 
 end MathlibExt.Economics.ContinuousInclusionWanted
