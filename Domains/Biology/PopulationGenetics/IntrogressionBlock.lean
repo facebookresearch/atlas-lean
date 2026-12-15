@@ -264,8 +264,9 @@ private theorem isBlockEquilibrium_blockEquilibrium (hs : 0 < s) (hc : 0 ≤ c) 
     field_simp
     ring
 
-/-- If two sequences `P` and `Q` both make the right side of the block-frequency equation vanish
-at some `y ≥ 1`, with `s > 0` and `c ≥ 0`, and agree at every `y < j ≤ L`, then they agree at `y`. -/
+/-- If two sequences `P` and `Q` both make the right side of the block-frequency equation
+vanish at some `y ≥ 1`, with `s > 0` and `c ≥ 0`, and agree at every `y < j ≤ L`, then they
+agree at `y`. -/
 private theorem eq_of_blockRate_eq_zero (hs : 0 < s) (hc : 0 ≤ c) {m : ℝ} {P Q : ℕ → ℝ} {y : ℕ}
     (hy1 : 1 ≤ y) (hP : blockRate L s c m P y = 0) (hQ : blockRate L s c m Q y = 0)
     (h : ∀ j ∈ Ioc y L, P j = Q j) : P y = Q y := by
