@@ -8,10 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.FirstOrder.ZFAxioms
 
-/-! # ZFC as a first-order theory (wanted) -/
+/-!
+# ZFC as a first-order theory
+
+`ZFCTheory` is the first-order theory ZFC: `ZFTheory` of `CSLibExt.Logics.FirstOrder.ZFAxioms`
+with the object-language axiom of choice `ZFCAxiom.choice` adjoined.
+-/
 
 @[expose] public section
 
@@ -46,7 +50,8 @@ condition is imposed on elements of `y` outside the members of `x`.
 
 Source: Peter Koepke, *Models of Set Theory I*, University of Bonn, summer semester 2013,
 §1, <http://www.math.uni-bonn.de/ag/logik/teaching/2013SS/models_of_set_theory_1/Skript.pdf>. -/
-def_wanted ZFCTheory :
-    {T : Language.graph.Theory // T = insert ZFCAxiom.choice ZFTheory}
+def ZFCTheory :
+    {T : Language.graph.Theory // T = insert ZFCAxiom.choice ZFTheory} :=
+  ⟨insert ZFCAxiom.choice ZFTheory, rfl⟩
 
 end Cslib.Logic.FOL
