@@ -13,7 +13,7 @@ Let $K$ be a set and $\mathcal F$ an [algebra](algebra-of-functions.md) of bound
 
 ## Expansion
 
-Prove that functions from $\mathcal F$ uniformly approximate $c_1f_1+\cdots+c_nf_n$ on $K$.
+Prove that functions from $\mathcal F$ uniformly approximate $c_1f_1+\cdots+c_nf_n$ on $K$ (Lebl, Exercise 9.2.1(b)).
 
 ## Sources
 

@@ -8,7 +8,7 @@ Let $K$ be a set, $f$ a function on $K$, and $\mathcal F$ and $\mathcal G$ sets 
 
 ## Expansion
 
-Prove that functions from $\mathcal F$ uniformly approximate $f$ on $K$.
+Prove that functions from $\mathcal F$ uniformly approximate $f$ on $K$ (Lebl, Exercise 9.2.1(c)).
 
 ## Sources
 

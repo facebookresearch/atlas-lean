@@ -13,7 +13,7 @@ Let $K$ be a set and $\mathcal F$ an [algebra](algebra-of-functions.md) of bound
 
 ## Expansion
 
-Prove that functions from $\mathcal F$ uniformly approximate $f^n$ on $K$ for every integer $n\ge1$.
+Prove that functions from $\mathcal F$ uniformly approximate $f^n$ on $K$ for every integer $n\ge1$ (Lebl, Exercise 9.2.1(a)).
 
 ## Sources
 
