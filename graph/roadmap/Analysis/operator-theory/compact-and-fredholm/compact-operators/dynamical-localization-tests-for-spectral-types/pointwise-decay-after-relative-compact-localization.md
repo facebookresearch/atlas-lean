@@ -1,6 +1,6 @@
 # Pointwise decay after relative compact localization
 
-Let $A$ be self-adjoint on a complex Hilbert space, $E$ its spectral measure and $P^{\rm ac}$ the orthogonal projection onto the subspace of vectors $v$ for which $\|E(\cdot)v\|^2$ is absolutely continuous with respect to Lebesgue measure. Suppose $D(A)\subset D(K)$ and $K(A-iI)^{-1}$ is compact. Then for every $\psi\in D(A)$,
+Let $A$ be self-adjoint on a separable complex Hilbert space, $E$ its spectral measure and $P^{\rm ac}$ the orthogonal projection onto the subspace of vectors $v$ for which $\|E(\cdot)v\|^2$ is absolutely continuous with respect to Lebesgue measure. Write $U(t)=e^{-itA}$. Let $K$ be a linear operator with $D(A)\subseteq D(K)$, and suppose $K(A-iI)^{-1}$ is compact. Then for every $\psi\in D(A)$,
 
 $$\lim_{t\to+\infty}\|K e^{-itA}P^{\rm ac}\psi\|=0.$$
 
@@ -8,6 +8,8 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
 - [Absolute continuity of a vector measure with respect to another](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md)
@@ -28,5 +30,5 @@ Attach the Riemann–Lebesgue lemma for integrable functions on the real line, w
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, coefficient measures and time evolution on p. 151, (5.17), and the second limit of Theorem 5.7, (5.18), p. 152; Lemma 7.7, p. 191.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, coefficient measures and time evolution on p. 151, (5.17), and the second limit of Theorem 5.7, (5.18), p. 152; Lemma 7.7, p. 191. The separability convention is fixed in §1.2, p. 48.
 - The Fourier-decay step for the integrable density is [the Riemann–Lebesgue lemma in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/RiemannLebesgueLemma.lean#L175-L179); the frequency is rescaled by $2\pi$.
