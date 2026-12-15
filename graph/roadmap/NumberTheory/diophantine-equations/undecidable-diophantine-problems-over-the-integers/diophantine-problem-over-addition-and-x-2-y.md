@@ -15,10 +15,18 @@ Conventions: the solutions range over $\mathbb{N}_{>0}$; multiplication of two v
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Diophantine solvability over the natural numbers reduces to solvability above any fixed bound](diophantine-reduction-to-solutions-above-k.md)
+- [The Diophantine problem with all unknowns above any fixed natural-number bound is undecidable](diophantine-problem-above-k-is-undecidable.md)
+- [Divisibility of natural numbers is equivalent to divisibility of their powers of two minus one](divisibility-of-exponents-and-mersenne-numbers.md)
+- [Divisibility is Diophantine definable over the positive integers with addition and x·2^y](divisibility-is-diophantine-over-addition-and-x-2-y.md)
+- [Strict order is Diophantine definable over the positive integers with addition and x·2^y](strict-order-is-diophantine-over-addition-and-x-2-y.md)
+- [The integer binary logarithm is Diophantine definable over the positive integers with addition and x·2^y](binary-logarithm-is-diophantine-over-addition-and-x-2-y.md)
+- [Squaring is Diophantine definable over the positive integers with addition and x·2^y](squaring-is-diophantine-over-addition-and-x-2-y.md)
+- [Multiplication is Diophantine definable over the positive integers with addition and x·2^y](multiplication-is-diophantine-over-addition-and-x-2-y.md)
 
 ## Expansion
 
-For each $k$, solvability of polynomial systems over $\mathbb{N}$ reduces to solvability with all unknowns in $\mathbb{N}_{>k}$, by trying all assignments of the values $0, \dots, k$ to subsets of the unknowns; so Hilbert's tenth problem restricted to solutions greater than $1$ is undecidable. It then suffices to define multiplication of numbers greater than $1$ by a system of equations over $\widetilde{N}$. Divisibility is Diophantine because $m \mid n$ exactly when $2^m - 1 \mid 2^n - 1$, that is, when $2^n + z = z \cdot 2^m + 1$ for some $z$; the strict order is Diophantine through $x + z = y$. Further lemmas define the binary logarithm and squaring, and multiplication follows from $2z + x^2 + y^2 = (x + y)^2$. Rewriting a polynomial system in Skolem form, with equations $x_i = x_j x_k$, $x_i = x_j + x_k$, $x_i = x_j + 1$ and $x_i = x_j$, replacing each multiplication by its definition (Lemma 2.8), and adding the condition $x > 1$ (Diophantine by Lemma 2.5) for every variable that occurs only in equations of the last three types, gives a system over $\widetilde{N}$ equivalent to the original one over $\mathbb{N}_{>1}$ (proof of Theorem 2.9). A good expansion links a page for the undecidability of Hilbert's tenth problem over $\mathbb{N}$, from the DPRM theorem and the undecidability of halting, from which Corollary 2.2 starts, and spells out Lemmas 2.3–2.8.
+- Prove that for every positive integer $x$, $x>1$ if and only if there is a positive integer $z$ with $1+z=x$ (Rybalov, Section 2, Lemma 2.5 and proof of Theorem 2.9).
 
 ## Sources
 
