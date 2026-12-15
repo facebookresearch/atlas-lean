@@ -155,4 +155,132 @@ theorem Kk_eq_zero {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {κ : ℝ} 
 
 end FlowData
 
+/-! ### The radial retraction onto a ball -/
+
+/-- The radial retraction of `ℝˢ` onto `closedBall p R`. -/
+def ballRet (p : EuclideanSpace ℝ (Fin s)) (R : ℝ) (v : EuclideanSpace ℝ (Fin s)) :
+    EuclideanSpace ℝ (Fin s) :=
+  p + shrink R (v - p)
+
+theorem continuous_ballRet (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R) :
+    Continuous (ballRet p R) :=
+  continuous_const.add ((continuous_shrink hR).comp (continuous_id.sub continuous_const))
+
+theorem ballRet_mem (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R)
+    (v : EuclideanSpace ℝ (Fin s)) : ballRet p R v ∈ closedBall p R := by
+  rw [mem_closedBall, dist_eq_norm, ballRet, add_sub_cancel_left]
+  exact norm_shrink_le hR _
+
+theorem ballRet_eq_self {p v : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hR : 0 < R)
+    (hv : v ∈ closedBall p R) : ballRet p R v = v := by
+  rw [ballRet, shrink_of_norm_le hR (by rwa [← dist_eq_norm]), add_sub_cancel]
+
+theorem dist_ballRet_of_not_mem {p v : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hR : 0 < R)
+    (hv : v ∉ closedBall p R) : dist (ballRet p R v) p = R := by
+  rw [mem_closedBall, not_le, dist_eq_norm] at hv
+  rw [dist_eq_norm, ballRet, add_sub_cancel_left, shrink, max_eq_right hv.le, norm_smul,
+    Real.norm_eq_abs, abs_of_pos (div_pos hR (lt_trans hR hv))]
+  exact div_mul_cancel₀ R (lt_trans hR hv).ne'
+
+/-- A point outside the closed ball is moved by `ballRet` along the ray from `p`. -/
+theorem ballRet_sub_of_not_mem {p v : EuclideanSpace ℝ (Fin s)} {R : ℝ}
+    (hv : v ∉ closedBall p R) : ballRet p R v - p = (R / ‖v - p‖) • (v - p) := by
+  rw [mem_closedBall, not_le, dist_eq_norm] at hv
+  rw [ballRet, add_sub_cancel_left, shrink, max_eq_right hv.le]
+
+namespace FlowData
+
+variable (D : FlowData s)
+
+/-- The first homotopy: `(t, v) ↦ J_{T t} (ballRet v)`, with `J_0 = G₀`. -/
+def H1 (T : ℝ) (p : EuclideanSpace ℝ (Fin s)) (R : ℝ)
+    (q : unitInterval × EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
+  if T * (q.1 : ℝ) = 0 then D.G0 (ballRet p R q.2) else D.Jt (T * q.1) (ballRet p R q.2)
+
+theorem continuous_G0 : Continuous D.G0 := by
+  unfold G0
+  exact (continuous_id.sub D.continuous_r).sub (D.continuous_F.comp D.continuous_r)
+
+theorem continuous_H1 {T : ℝ} (hT : 0 < T) (p : EuclideanSpace ℝ (Fin s)) {R : ℝ}
+    (hR : 0 < R) : Continuous (D.H1 T p R) := by
+  have hbr := continuous_ballRet p hR
+  have hg : Continuous fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+      D.G0 (ballRet p R q.2) := D.continuous_G0.comp (hbr.comp continuous_snd)
+  set C := D.r '' closedBall p R with hCdef
+  have hC : IsCompact C := (isCompact_closedBall p R).image D.continuous_r
+  have hCP : C ⊆ D.P := by rintro _ ⟨v, -, rfl⟩; exact D.r_mem v
+  have hmemC : ∀ v, D.r (ballRet p R v) ∈ C := fun v => ⟨_, ballRet_mem p hR v, rfl⟩
+  refine continuous_iff_continuousAt.2 fun q₀ => ?_
+  by_cases ht₀ : T * (q₀.1 : ℝ) = 0
+  · rw [Metric.continuousAt_iff]
+    intro ε hε
+    obtain ⟨τ₀, hτ₀, hsm⟩ := D.small C hC hCP (ε / 2) (by positivity)
+    obtain ⟨η₁, hη₁, h₁⟩ := Metric.continuousAt_iff.1 hg.continuousAt (ε / 2) (by positivity)
+    refine ⟨min η₁ (τ₀ / T), by positivity, fun q hq => ?_⟩
+    have hq₁ : dist q q₀ < η₁ := lt_of_lt_of_le hq (min_le_left _ _)
+    have hq₂ : dist q q₀ < τ₀ / T := lt_of_lt_of_le hq (min_le_right _ _)
+    have hH₀ : D.H1 T p R q₀ = D.G0 (ballRet p R q₀.2) := by simp [H1, ht₀]
+    rw [hH₀]
+    by_cases ht : T * (q.1 : ℝ) = 0
+    · have : D.H1 T p R q = D.G0 (ballRet p R q.2) := by simp [H1, ht]
+      rw [this]
+      exact lt_trans (h₁ hq₁) (by linarith)
+    · have hH : D.H1 T p R q = D.Jt (T * q.1) (ballRet p R q.2) := by simp [H1, ht]
+      rw [hH]
+      set τ : ℝ := T * (q.1 : ℝ)
+      set u := D.r (ballRet p R q.2)
+      have hτ0 : 0 < τ := lt_of_le_of_ne (mul_nonneg hT.le q.1.2.1) (Ne.symm ht)
+      have hq0 : (q₀.1 : ℝ) = 0 := (mul_eq_zero.1 ht₀).resolve_left hT.ne'
+      have hττ₀ : τ ≤ τ₀ := by
+        have hdq : dist (q.1 : ℝ) (q₀.1 : ℝ) ≤ dist q q₀ := by
+          rw [Prod.dist_eq, ← Subtype.dist_eq]; exact le_max_left _ _
+        have h1 : dist (q.1 : ℝ) (q₀.1 : ℝ) < τ₀ / T := lt_of_le_of_lt hdq hq₂
+        rw [hq0, Real.dist_eq, sub_zero, abs_of_nonneg q.1.2.1, lt_div_iff₀ hT] at h1
+        change T * (q.1 : ℝ) ≤ τ₀
+        linarith
+      have hest := hsm τ ⟨hτ0, hττ₀⟩ u (hmemC q.2)
+      have h3 : ‖D.Jt τ (ballRet p R q.2) - D.G0 (ballRet p R q.2)‖ ≤ ε / 2 := by
+        have : D.Jt τ (ballRet p R q.2) - D.G0 (ballRet p R q.2) =
+            -(τ⁻¹ • (D.Φ τ u - u - τ • D.F u)) := by
+          simp only [Jt, G0, u, smul_sub, smul_smul, inv_mul_cancel₀ hτ0.ne', one_smul]
+          abel
+        rw [this, norm_neg, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hτ0)]
+        calc τ⁻¹ * ‖D.Φ τ u - u - τ • D.F u‖ ≤ τ⁻¹ * (ε / 2 * τ) :=
+              mul_le_mul_of_nonneg_left hest (inv_nonneg.2 hτ0.le)
+          _ = ε / 2 := by field_simp
+      calc dist (D.Jt τ (ballRet p R q.2)) (D.G0 (ballRet p R q₀.2))
+          ≤ dist (D.Jt τ (ballRet p R q.2)) (D.G0 (ballRet p R q.2)) +
+            dist (D.G0 (ballRet p R q.2)) (D.G0 (ballRet p R q₀.2)) := dist_triangle _ _ _
+        _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt (by rwa [dist_eq_norm]) (h₁ hq₁)
+        _ = ε := add_halves ε
+  · have hev : D.H1 T p R =ᶠ[𝓝 q₀] fun q => D.Jt (T * q.1) (ballRet p R q.2) := by
+      have : ∀ᶠ q in 𝓝 q₀, T * (q.1 : ℝ) ≠ 0 :=
+        (continuous_const.mul (continuous_subtype_val.comp continuous_fst)).continuousAt.eventually_ne
+          ht₀
+      filter_upwards [this] with q hq
+      simp [H1, hq]
+    refine ContinuousAt.congr ?_ hev.symm
+    have hτpos : 0 < T * (q₀.1 : ℝ) :=
+      lt_of_le_of_ne (mul_nonneg hT.le q₀.1.2.1) (Ne.symm ht₀)
+    have hτc : ContinuousAt (fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+        T * (q.1 : ℝ)) q₀ := by fun_prop
+    have hrc : ContinuousAt (fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+        D.r (ballRet p R q.2)) q₀ := (D.continuous_r.comp (hbr.comp continuous_snd)).continuousAt
+    have hΦc : ContinuousAt (fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+        D.Φ (T * q.1) (D.r (ballRet p R q.2))) q₀ := by
+      have h1 : ContinuousWithinAt (fun q : ℝ × EuclideanSpace ℝ (Fin s) => D.Φ q.1 q.2)
+          (Ici 0 ×ˢ D.P) (T * (q₀.1 : ℝ), D.r (ballRet p R q₀.2)) :=
+        D.continuousOn_Φ _ ⟨hτpos.le, D.r_mem _⟩
+      have h2 : Tendsto (fun q : unitInterval × EuclideanSpace ℝ (Fin s) =>
+          (T * (q.1 : ℝ), D.r (ballRet p R q.2))) (𝓝 q₀)
+          (𝓝[Ici 0 ×ˢ D.P] (T * (q₀.1 : ℝ), D.r (ballRet p R q₀.2))) :=
+        tendsto_nhdsWithin_iff.2 ⟨hτc.prodMk hrc, Eventually.of_forall fun q =>
+          ⟨mul_nonneg hT.le q.1.2.1, D.r_mem _⟩⟩
+      exact h1.tendsto.comp h2
+    unfold Jt
+    exact ((hbr.comp continuous_snd).continuousAt.sub hrc).add
+      ((hτc.inv₀ hτpos.ne').smul (hrc.sub hΦc))
+
+end FlowData
+
 end GlobalDeterminantCriterion
