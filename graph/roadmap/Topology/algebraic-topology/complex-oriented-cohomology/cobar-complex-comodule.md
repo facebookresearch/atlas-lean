@@ -1,6 +1,6 @@
 # Cobar resolution and complex
 
-Let $M$ be a left $\Gamma$-comodule. Write $\bar\Gamma$ for the unit coideal, the cokernel of $\eta_L$. The cobar resolution $D^*_\Gamma(M)$ is defined by $D^s_\Gamma(M)=\Gamma\otimes_A\bar\Gamma^{\otimes s}\otimes_A M$ for all integers $s\ge 0$, including $s=0$ with $D^0_\Gamma(M)=\Gamma\otimes_A M$, with coboundary $d^s\colon D^s_\Gamma(M)\to D^{s+1}_\Gamma(M)$ given by
+Let $(A, \Gamma)$ be a Hopf algebroid with left unit $\eta_L$ and coproduct $\Delta$, and let $M$ be a left $\Gamma$-comodule with coaction $\psi$. Write $\bar\Gamma$ for the unit coideal, the cokernel of $\eta_L$. The cobar resolution $D^*_\Gamma(M)$ is defined by $D^s_\Gamma(M)=\Gamma\otimes_A\bar\Gamma^{\otimes s}\otimes_A M$ for all integers $s\ge 0$, including $s=0$ with $D^0_\Gamma(M)=\Gamma\otimes_A M$, with coboundary $d^s\colon D^s_\Gamma(M)\to D^{s+1}_\Gamma(M)$ given by
 
 $$d^s(\gamma_0\otimes\gamma_1\otimes\cdots\otimes\gamma_s\otimes m)=\sum_{i=0}^s(-1)^i\gamma_0\otimes\cdots\otimes\gamma_{i-1}\otimes\Delta(\gamma_i)\otimes\gamma_{i+1}\otimes\cdots\otimes m+(-1)^{s+1}\gamma_0\otimes\cdots\otimes\gamma_s\otimes\psi(m)$$
 

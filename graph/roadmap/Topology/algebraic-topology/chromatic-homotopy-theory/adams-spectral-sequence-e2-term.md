@@ -14,6 +14,8 @@ Fix a spectrum $E$ satisfying (a) $E$ is a commutative associative ring spectrum
 
 ## Expansion
 
+- Define comodules over the Hopf algebroid $(\pi_*(E), E_*(E))$ (Ravenel, Appendix 1, Definition A1.1.2).
+- Define $\operatorname{Ext}$ of comodules over a Hopf algebroid (Ravenel, Appendix 1, Definition A1.2.3).
 - Prove that the diagram of an $E_*$-Adams resolution yields an exact couple and hence a spectral sequence with $d_r\colon E_r^{s,t}\to E_r^{s+r,t+r-1}$ (Ravenel, Section 2.1, 2.1.6–2.1.8).
 - Prove that the cohomology of $\operatorname{Ext}^0(E_*(K_0))\to\operatorname{Ext}^0(E_*(\Sigma K_1))\to\cdots$ is $\operatorname{Ext}(E_*(X))$ (Ravenel, Appendix 1, A1.2.4).
 
