@@ -5,12 +5,13 @@ Let $M,N$ and $Q$ be topological spaces with atlases of charts, each with a spec
 ## Idea
 
 A map into a product has a component in each factor. The criterion tests these components separately.
+The reverse implication is the pairing rule: two $C^n$ maps with the same source give a $C^n$ map into the product.
 
 ## Statements
 
 - [Testing both components of a map into a product](testing-both-components-of-a-map-into-a-product.md)
 - [Componentwise regularity for finite families](componentwise-regularity-for-finite-families.md)
-- [A regular map defined separately on two summands](a-regular-map-defined-separately-on-two-summands.md)
+- [A regular map defined separately on two summands](a-regular-map-defined-separately-on-two-summands.md) — maps out of a disjoint union are assembled from maps on its summands, just as maps into a product are assembled from their components.
 
 ## Background
 
