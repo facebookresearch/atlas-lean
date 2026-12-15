@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Target-set costs of random inspection orders
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, sampling, p. 24; §2.3.3, first-witness ordering, pp. 29–30. Vadhan uses sampling and the order of witnesses. The expected first-hit cost transform, its inversion and the four-label ambiguity are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.3.1, sampling, p. 24; §2.3.3, first-witness ordering, pp.
+29–30. Vadhan uses sampling and the order of witnesses. This test computes the first-hit bill of
+a single scan; the inverse is in the imported module. -/
 
 open MathlibExt.Probability.FirstHitCostPrefixOccupations
 namespace FirstHitCostPrefixOccupationsTest

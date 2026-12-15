@@ -1,28 +1,20 @@
 # The long exact Tate cohomology sequence of a finite group
 
-Let $G$ be a finite group and $0 \to A \to B \to C \to 0$ an exact sequence of $G$-modules. There are connecting
-homomorphisms $\delta \colon \hat H^n(G, C) \to \hat H^{n+1}(G, A)$ for all $n \in \mathbb{Z}$ between the
-[Tate cohomology groups](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md), and the sequence,
-unbounded in both directions,
+Let $G$ be a finite group, $R$ a commutative ring and $0 \to A \xrightarrow{f} B \xrightarrow{g} C \to 0$ a short exact
+sequence of $R$-linear representations of $G$ (for $R = \mathbb{Z}$, of $G$-modules). For every integer $n$ let
+$\delta \colon \hat H^n(G, C) \to \hat H^{n+1}(G, A)$ be the connecting homomorphism of the short exact sequence of
+Tate complexes, the complete complexes in all degrees $n \in \mathbb{Z}$ obtained by joining the inhomogeneous chains
+and cochains of $G$ by the norm map, whose cohomology in degree $n$ is the
+[Tate cohomology group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md) $\hat H^n(G, -)$. Then the
+sequence, unbounded in both directions,
 
 $$
-\cdots \to \hat H^n(G, A) \to \hat H^n(G, B) \to \hat H^n(G, C) \xrightarrow{\delta} \hat H^{n+1}(G, A) \to \cdots
+\cdots \to \hat H^n(G, A) \xrightarrow{f_*} \hat H^n(G, B) \xrightarrow{g_*} \hat H^n(G, C) \xrightarrow{\delta} \hat H^{n+1}(G, A) \to \cdots
 \qquad (n \in \mathbb{Z})
 $$
 
-is exact. It is obtained as the [long exact cohomology sequence](long-exact-cohomology-sequence.md) is, from the
-complete (unrestricted) standard complex in all degrees $n \in \mathbb{Z}$.
-
-## Depends on
-
-- [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
-  for $\hat H^n(G, -)$
-
-## Proof depends on
-
-- [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
-  for the complex whose short exact sequence of complexes the snake lemma is applied to. Pinned Mathlib has the
-  connecting map `TateCohomology.δ` and the exactness lemmas `TateCohomology.exact₁` and `TateCohomology.exact₃`.
+is exact: for every integer $n$ it is exact at $\hat H^n(G, B)$, at $\hat H^n(G, C)$ and at $\hat H^{n+1}(G, A)$, where
+$f_*$ and $g_*$ are the maps that $f$ and $g$ induce on Tate cohomology.
 
 ## Sources
 
