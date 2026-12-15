@@ -57,7 +57,7 @@ class WorkItem:
     assumes: tuple[str, ...] = ()
     open_statements: bool = False
     #: The article records ``statement: retracted``: a revision retracted its
-    #: statement, so the work starts from ``autoform work impact``.
+    #: statement.
     revision: bool = False
 
     @property
