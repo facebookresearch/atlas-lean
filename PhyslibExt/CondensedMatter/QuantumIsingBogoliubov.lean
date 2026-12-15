@@ -22,7 +22,7 @@ of opposite Fourier momenta admits a canonical mixing of annihilation and
 creation. Half of the argument of its complex band vector supplies normalized
 coefficients, including zero energy and the negative-real-axis chart.
 
-## ii. Main results
+## ii. Key results
 
 * `mixing_normalization`: the Bogoliubov coefficients are normalized.
 * `energy_cos_coordinate`, `energy_sin_coordinate`: the coefficients recover
@@ -69,7 +69,11 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 λ_k. This defines the complex band vector w_k.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing]. -/
+(§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). The band-vector
+formula for odd lengths and arbitrary real J,h is defined here, including zero and
+negative-real-axis band vectors. -/
 noncomputable def bandVector (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ :=
   (2 * (h - J * (modePhase odd k).re) : ℝ) +
     (2 * J * (modePhase odd k).im : ℝ) * Complex.I
@@ -93,7 +97,10 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 negative real number equal to π.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here. -/
+(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here.
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
+arbitrary real J,h and the zero/negative-axis charts are extended here. -/
 noncomputable def mixingCos (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.cos ((bandVector J h odd k).arg / 2)
 
@@ -103,7 +110,10 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 Lean uses arg(0)=0 and negative-real arg=π.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here. -/
+(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here.
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
+arbitrary real J,h and the zero/negative-axis charts are extended here. -/
 noncomputable def mixingSin (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.sin ((bandVector J h odd k).arg / 2)
 
@@ -169,7 +179,10 @@ Jordan–Wigner site fermions c_j. The paired annihilator is η_k = u_k c̃_p + 
 the coefficients at k.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (56), (62), p. 15)][mbeng2024quantumIsing]. -/
+(§3, (56), (62), p. 15)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
+arbitrary real J,h, zero energy and the negative-real-axis chart are derived here. -/
 noncomputable def bogoliubovPartner (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (mixingCos J h odd k : ℂ) •
     fourierAnnihilation (boundaryTwist N odd) (partner odd k) +
@@ -339,7 +352,11 @@ Jordan–Wigner site fermions c_j. The opposite-momentum contribution is H_pair(
 Re(w_k)(c̃_k†c̃_k + c̃_p†c̃_p − I) − i Im(w_k)(c̃_k†c̃_p† − c̃_p c̃_k).
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing]. -/
+(§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). The paired
+Hamiltonian expression for odd lengths and arbitrary real J,h is defined here,
+including zero and negative-real-axis band vectors. -/
 noncomputable def pairedHamiltonian (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   ((bandVector J h odd k).re : ℂ) •
     (fourierCreation (boundaryTwist N odd) k * fourierAnnihilation (boundaryTwist N odd) k +
@@ -799,7 +816,10 @@ a_j b_j + i J ∑_{j=0}^{N−2} b_j a_(j+1) ± i J b_(N−1) a_0 equals H_q, wit
 and − for even spin parity. Here a_j = (∏_{l<j} Z_l)X_j and b_j = (∏_{l<j} Z_l)Y_j.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, (28), p. 10; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. -/
+(§2, (28), p. 10; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
+arbitrary real J,h, zero energy and the negative-real-axis chart are derived here. -/
 theorem sector_hamiltonian_bogoliubov (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd = bogoliubovHamiltonian (N := n + 1) J h odd := by
   rw [sector_hamiltonian_fourier n hn J h odd]
