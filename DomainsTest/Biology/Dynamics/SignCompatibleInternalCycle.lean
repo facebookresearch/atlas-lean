@@ -23,7 +23,9 @@ disjuncts (matching signs at `0` and `1`, a zero sign at `2`). Both cases of
 `A`, `B` and four reactions: the internal conversions `A → B` and `B → A`, an intake of `A` and
 an outtake of `B`. Running both conversions once, `k = ![1, 1, 0, 0]`, is a sign-compatible
 internal cycle of a flux whose two internal coordinates are positive; when they have opposite
-signs neither `k` nor `-k` is one; and a flux with `B → A` inactive is loopless.
+signs neither `k` nor `-k` is one; and a flux with `B → A` inactive is loopless. With every
+reaction internal, a flux fails to be loopless exactly when it satisfies `ContainsLoop`, for any
+matrix and flux.
 -/
 
 namespace DomainsTest.Biology.Dynamics.SignCompatibleInternalCycle
@@ -184,5 +186,34 @@ example : IsLoopless S2 I2 ![1, 0, 1, 1] := by
   · exact h1
   · exact h2
   · exact h3
+
+/-- The clause on an active internal reaction is the sign condition of `ContainsLoop`. -/
+private theorem active_iff_sign (a b : ℝ) :
+    (a ≠ 0 → b ≠ 0 ∧ 0 < a * b) ↔ (Real.sign a = Real.sign b ∨ Real.sign a = 0) := by
+  rcases lt_trichotomy a 0 with ha | rfl | ha <;> rcases lt_trichotomy b 0 with hb | rfl | hb
+  · norm_num [Real.sign_of_neg ha, Real.sign_of_neg hb, ha.ne, hb.ne, mul_pos_of_neg_of_neg ha hb]
+  · norm_num [Real.sign_of_neg ha, ha.ne]
+  · norm_num [Real.sign_of_neg ha, Real.sign_of_pos hb, ha.ne,
+      not_lt.mpr (mul_neg_of_neg_of_pos ha hb).le]
+  · norm_num
+  · norm_num
+  · norm_num
+  · norm_num [Real.sign_of_pos ha, Real.sign_of_neg hb, ha.ne',
+      not_lt.mpr (mul_neg_of_pos_of_neg ha hb).le]
+  · norm_num [Real.sign_of_pos ha, ha.ne']
+  · norm_num [Real.sign_of_pos ha, Real.sign_of_pos hb, ha.ne', hb.ne', mul_pos ha hb]
+
+/-- With every reaction internal, a flux fails to be loopless exactly when it contains a loop in
+the sense of `ContainsLoop`. -/
+example {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ) :
+    ¬ IsLoopless S Set.univ v ↔ ContainsLoop S v := by
+  unfold IsLoopless IsSignCompatibleInternalCycle ContainsLoop
+  rw [not_not]
+  constructor
+  · rintro ⟨k, hk0, -, hSk, hk⟩
+    exact ⟨k, hk0, hSk, fun i => (active_iff_sign (k i) (v i)).mp (hk i (Set.mem_univ i))⟩
+  · rintro ⟨x, hx0, hAx, hx⟩
+    exact ⟨x, hx0, fun r hr => absurd (Set.mem_univ r) hr, hAx,
+      fun r _ => (active_iff_sign (x r) (v r)).mpr (hx r)⟩
 
 end DomainsTest.Biology.Dynamics.SignCompatibleInternalCycle
