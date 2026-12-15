@@ -24,7 +24,7 @@ example : (∑' n : ℕ, Measure.dirac true {x : Bool | ((n + 1 : ℕ) : ℝ≥0
       norm_num [Finset.sum_range_succ]
     _ ≤ _ := sum_le_tsum _
 
--- Below the first integer, the upper estimate permits the contribution from rounding down.
+-- The upper bound holds for every nonnegative function on the two-point space and every measure.
 example (f : Bool → ℝ≥0) (μ : Measure Bool) :
     (∫⁻ x, f x ∂μ) ≤ (∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}) + μ univ :=
   (integer_tail_sum_integral_bounds (f := f) Measurable.of_discrete).2

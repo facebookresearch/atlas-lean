@@ -23,8 +23,9 @@ substituting $X^k$ have no repeated roots.
 
 ## Main results
 
-* `Module.End.exists_eigenbasis_iff_pow_of_isUnit`: an invertible map has a finite eigenbasis
-  exactly when its $k$th power does, provided $k$ is nonzero in the scalar field.
+* `Module.End.exists_eigenbasis_iff_pow_of_isUnit`: over an algebraically closed field, an
+  invertible map has a finite eigenbasis exactly when its $k$th power does, provided $k$ is
+  nonzero in the field.
 -/
 
 public section
