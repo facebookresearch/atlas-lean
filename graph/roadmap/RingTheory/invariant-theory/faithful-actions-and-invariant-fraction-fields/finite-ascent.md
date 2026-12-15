@@ -9,7 +9,7 @@ Integrality is not an additional hypothesis here.
 ## Related results
 
 - [Faithful action with the prescribed fixed base](fixed-base-action.md)
-- [A ring is integral over the fixed subring of a finite group](https://github.com/facebookresearch/atlas-lean/blob/8a08c837ac28a88b42495d51418435fef368aec6/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/integral-over-invariants.md)
+- [A ring is integral over the fixed subring of a finite group](../invariants-of-finite-groups/integral-over-invariants.md)
 - [Passing a faithful action to fraction fields using integrality](integral-ascent.md)
 
 ## Sources

@@ -5,7 +5,7 @@ Let $A\subseteq B$ be domains and write $K=\operatorname{Frac}(A)$ and $L=\opera
 1. $G$ acts faithfully on $B$ and $B^G=A$.
 2. $B$ is integral over $A$, the action of $G$ on $L$ is faithful, and $L^G=K$.
 
-In the second condition, knowing the fixed field is not a substitute for integrality of the upper ring.
+Integrality of the upper ring over the base is a hypothesis of the second condition.
 
 ## Related results
 
