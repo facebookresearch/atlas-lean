@@ -46,14 +46,16 @@ algebra `H`. Then:
   ideal, holds if and only if `F` is proper and membership of `a ⊔ b` implies membership of `a` or
   membership of `b`.
 
-Source's versions: the 1998 lecture notes define a proper filter by `F ≠ H`, while the published
-2006 edition states, “A filter `F` is proper iff `0 ∉ F`.” Both define a prime proper filter by the
-binary-supremum membership condition. The source does not prove either equivalence with Mathlib's
-top-filter and complement-ideal representations; those are the wanted conclusions here.
+Source's versions: both the 1998 lecture notes and the published 2006 edition define a proper
+filter by `F ≠ H`, and define a prime proper filter by the binary-supremum membership condition.
+The source does not prove either equivalence stated here: it neither identifies properness with
+omitting `⊥` nor proves equivalence between its supremum condition and Mathlib's complement-ideal
+predicate.
 
 Source: [M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*
 (1998 lecture notes, Definition 2.5.3, p. 35)][sorensen1998curryhoward] and
-[published edition (Definition 2.5.5, p. 45)][sorensen2006curryhoward]. -/
+[M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*
+(published edition, Definition 2.5.5, p. 45)][sorensen2006curryhoward]. -/
 public theorem_wanted proper_and_prime_characterizations {H : Type*} [HeytingAlgebra H]
     (F : Order.PFilter H) :
     (F ≠ ⊤ ↔ (⊥ : H) ∉ F) ∧
