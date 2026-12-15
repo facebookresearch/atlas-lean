@@ -1,0 +1,104 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Phylogenetics.KestenStigumMaxLikelihood.Distinguishing
+public import Domains.Biology.Phylogenetics.KestenStigumMaxLikelihood.ExistenceOfBatteries
+
+/-!
+# Kesten–Stigum phase transition for maximum-likelihood phylogeny inference
+
+`mlSeqLength_kestenStigum` proves Roch and Sly's phase transition for the number of sites that
+maximum likelihood needs to reconstruct a regular phylogeny: logarithmic below the Kesten–Stigum
+threshold, polynomial above it.
+
+## Proof outline
+
+* The polynomial regime, `solvesWith_pow`: metric-short quartets determine the sides of a tree
+  (`sideSet_eq_of_cherryGood`), a quartet test separates two trees that differ on such a quartet,
+  and a union bound runs over the regular phylogenies.
+* The logarithmic regime reduces, through the blow-up distance, to a test whose errors decay
+  exponentially in that distance (`mlSeqLength_kestenStigum_of_test`, with the neighbourhood
+  count `blowupCount` and positivity `blowupPos`). Batteries of tests give that test
+  (`blowupTest_of_batteries`): they distinguish the two trees (`batteriesDistinguish`, the
+  source's Proposition 1), and they exist with size comparable to the blow-up distance
+  (`batteriesExist_of_pos`, the source's Proposition 3).
+
+## Derived here
+
+The following arguments are derived here rather than taken from the source:
+* the polynomial regime, through metric-short quartets and an induction on cherries;
+* in the proof of Proposition 1, the bound on the peeled terms, which replaces the source's
+  conditional independence;
+* the proof of Proposition 3:
+  * the blow-up distance is at most `2 K (1 + 2 r) + 2 o`, with `r` the number of red vertices,
+    `o` the number of overlap pairs and the explicit constant `K = 2^(2ℓ+1) + 2ℓ + 8`: kept edges
+    realize splits (by a pure-clade lemma and a transfer of quartets), medians of matched leaves
+    have isometric images and separate clusters, candidate edges outside the overlap embed with
+    disjoint single-edge image paths, and the other edges are charged to red, yellow or root
+    vertices within `2ℓ + 1` levels;
+  * a battery from the good red vertices, when they dominate;
+  * sparsification of panels whose roots are shared by few panels, by greedy selection of
+    far-apart roots and cleaving of the test subtrees;
+  * a battery from the overlap pairs otherwise: few full vertices, few realizing edges per pair,
+    at least half of the pairs useful, a cyclic pairing of the clusters crossing an edge, and
+    panels from crossing quartets of witnesses;
+  * with no red vertex and no overlap pair, the two trees have the same leaf distances and so the
+    same splits, by the four-point identity.
+
+## References
+
+* [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based phylogeny
+  inference*][roch2017phase].
+-/
+
+@[expose] public section
+
+namespace WantedExt.Biology.KestenStigumMaxLikelihoodWanted
+
+/-- **Phase transition in the sample complexity of likelihood-based phylogeny inference
+(Roch–Sly, Theorem 1).** Fix a discretization `Δ`, branch-length bounds `f ≤ g` (both
+multiples of `Δ`) and an error tolerance `0 < δ < 1`, with `0 < Δ < f < g* := ln √2`
+where `g*` is the Kesten–Stigum threshold. For every maximum-likelihood estimator `ΨML`
+(a maximizer of the likelihood, that is a minimizer of `negLogLik`, over `𝕐^{(n)}_{f,g}[Δ]`,
+ties broken arbitrarily),
+`⌈κ * log n⌉₊` i.i.d. sites suffice to solve the reconstruction problem at every leaf
+count `n ≥ 2` when `g < g*`, for some constant `κ`, and `n ^ K` sites suffice when
+`g ≥ g*`, for some `K : ℕ`. That `f` and `g` are multiples of `Δ` is the source's standing
+assumption (Definition 2.2); the source fixes a small `δ > 0`, here `0 < δ < 1`.
+Reconstruction success is compared up to unrooted leaf-labelled isomorphism via split
+sets.
+
+Source: S. Roch and A. Sly, "Phase transition in the sample complexity of
+likelihood-based phylogeny inference", arXiv:1508.01964 (2015), Section 1 (prior bounds,
+Steel's conjecture and the Kesten–Stigum threshold), Section 2 (Definitions 2.1–2.4,
+equation (2), Theorem 1), Section 2.3 (combinatorial-vs-statistical distance bound,
+Lemma 1),
+https://doi.org/10.48550/arXiv.1508.01964. Published version: Probability Theory and
+Related Fields 169 (2017), 3–62, https://doi.org/10.1007/s00440-017-0793-x.
+
+The hypotheses `_hfstar`, `_hfΔ` and `_hgΔ` are not used by the proof, which needs only
+`0 < Δ < f ≤ g`. -/
+theorem mlSeqLength_kestenStigum
+    (Δ f g δ : ℝ) (hΔ : 0 < Δ) (hf : Δ < f)
+    (_hfstar : f < kestenStigumThreshold) (hfg : f ≤ g)
+    (_hfΔ : ∃ kf : ℕ, f = (kf : ℝ) * Δ) (_hgΔ : ∃ kg : ℕ, g = (kg : ℝ) * Δ)
+    (hδ : 0 < δ) (hδ1 : δ < 1)
+    (ΨML : ReconMethod) (hML : IsMaxLikelihood ΨML f g Δ) :
+    (g < kestenStigumThreshold →
+      ∃ κ : ℝ, ∀ n : ℕ, 2 ≤ n →
+        SolvesWith ΨML f g Δ δ n ⌈κ * Real.log (n : ℝ)⌉₊) ∧
+    (kestenStigumThreshold ≤ g →
+      ∃ K : ℕ, ∀ n : ℕ, 2 ≤ n →
+        SolvesWith ΨML f g Δ δ n (n ^ K)) := by
+  clear _hfstar _hfΔ _hgΔ
+  exact mlSeqLength_kestenStigum_of_batteries Δ f g δ hΔ hf hfg hδ hδ1 ΨML hML fun hg =>
+    ⟨batteriesDistinguish hΔ hf hfg hg, batteriesExist_of_pos hΔ hf hfg⟩
+
+end WantedExt.Biology.KestenStigumMaxLikelihoodWanted
