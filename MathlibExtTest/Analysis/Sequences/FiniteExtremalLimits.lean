@@ -26,7 +26,7 @@ private lemma up_top : Tendsto (fun n ↦ (up n : EReal)) atTop (𝓝 ⊤) :=
 private lemma down_bot : Tendsto (fun n ↦ (down n : EReal)) atTop (𝓝 ⊥) :=
   EReal.tendsto_coe_nhds_bot_iff.mpr (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop)
 
--- An infinite upper limit excludes an upper bound; an infinite lower limit excludes a lower bound.
+-- A limsup of +∞ excludes an upper bound; a liminf of −∞ excludes a lower bound.
 example : ¬ BddAbove (range up) := by
   intro hb
   have hh := (Real.bddAbove_range_iff_limsup_coe_lt_top up).mp hb
