@@ -45,8 +45,9 @@ squared $L^2$ error divided by $4C$ and $c$, respectively. Hellinger loss here h
 of one half.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Lemma 32.19, p. 623, specialized to finite reference measures on a finite
-alphabet. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, Lemma 32.19, p. 623. Here $f$ and $g$ are densities for the same finite
+reference measure. The squared error uses that measure, the KL term is $D(f\Vert g)$, and
+the Pearson denominator is $g$. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem bounded_density_divergences {A : Type*} [Fintype A] (w f g : A → ℝ) {c C : ℝ}
     (hw : ∀ x, 0 ≤ w x) (hc : 0 < c) (hf : ∀ x, c ≤ f x ∧ f x ≤ C)
     (hg : ∀ x, c ≤ g x ∧ g x ≤ C) (hnf : ∑ x, w x * f x = 1) (hng : ∑ x, w x * g x = 1) :

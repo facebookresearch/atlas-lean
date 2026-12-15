@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Geometric clock calibration from two tagged short gaps
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, repeated independent finite sampling, pp. 24–25. Vadhan uses independent draws. The cropped gap observation, direction errors and calibration are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.3.1, repeated independent finite sampling, pp. 24–25. Vadhan
+uses independent draws. This file checks the two tag masses at gap one for a specific pair of
+rates. -/
 
 open MathlibExt.Probability.MaskedClockGapOrientation
 namespace MaskedClockGapOrientationTest
