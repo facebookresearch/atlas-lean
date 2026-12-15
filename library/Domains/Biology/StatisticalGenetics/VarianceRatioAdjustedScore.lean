@@ -8,10 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.ProximalContamination
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Probability.Moments.Variance
+
+import Batteries.Data.Vector.Lemmas
+
+/-!
+# Variance-ratio adjusted score test in a logistic mixed model
+
+For fixed null-fit inputs of a logistic mixed model with $n$ individuals (fitted means
+$\hat\mu$, working weights $w_i = \hat\mu_i (1 - \hat\mu_i)$ with $W = \operatorname{diag}(w)$,
+working covariance $\Sigma = W^{-1} + \hat\tau \Psi$, its projection $P$ and the covariate-adjusted
+genotype $g$) and a variance-ratio estimate $\hat r$, `adjustedScore` divides the score
+$g^\top (Y - \hat\mu)$ by $\sqrt{\hat r\, g^\top W g}$. For any weights $w$ with $W$ positive
+definite, $\hat r > 0$ and $g^\top W g > 0$, `adjustedScore_sq_eq_mmChiSq` writes its square as the
+mixed-model chi-squared statistic divided by $\hat r$. For $n \ge 1$, $\hat r > 0$ and
+$g^\top W g > 0$, `adjustedScore_null_calibration` states that, given the null score moments (mean
+zero and variance $g^\top P g$), the adjusted score has mean zero and variance $r / \hat r$ with
+$r = g^\top P g / g^\top W g$, so that its variance differs from one by at most $\varepsilon$ when
+$|r / \hat r - 1| \le \varepsilon$; and that `evaluateAdjustedScore` returns it with at most
+$(4 (p + 1) + 9)\, n$ unit arithmetic operations, counted by `sumWithCost` and `dotWithCost`.
+
+## Implementation notes
+
+The cost of `sumWithCost` is the sum of the summands' costs plus one addition per summand, which
+gives the operation count of `evaluateAdjustedScore`.
+-/
 
 @[expose] public section
 
@@ -66,6 +89,28 @@ noncomputable def evaluateAdjustedScore {n p : ℕ}
     (∑ j : Fin (p + 1), (a.get j).2) + (∑ i : Fin n, (g.get i).2) + numerator.2 + denominator.2
       + 3)
 
+/-- Folding pairs by adding values and costs, with one addition per element. -/
+private theorem foldl_cost (l : List (ℝ × ℕ)) (a : ℝ × ℕ) :
+    l.foldl (fun a b => (a.1 + b.1, a.2 + b.2 + 1)) a =
+      (a.1 + (l.map Prod.fst).sum, a.2 + (l.map Prod.snd).sum + l.length) := by
+  induction l generalizing a with
+  | nil => simp
+  | cons b l ih =>
+    rw [List.foldl_cons, ih]
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    ext <;> simp <;> ring
+
+/-- The value of `sumWithCost` is the sum of the values, and its cost the sum of the costs plus
+one per summand. -/
+private theorem sumWithCost_eq {m : ℕ} (f : Fin m → ℝ × ℕ) :
+    sumWithCost f = (∑ i, (f i).1, (∑ i, (f i).2) + m) := by
+  unfold sumWithCost
+  rw [foldl_cost]
+  simp [List.sum_ofFn]
+
+-- The statement's `∀` binders after the `let`s keep the wanted statement's names, which the
+-- statement itself never refers to.
+set_option linter.unusedVariables false in
 /-- **Variance-ratio adjustment for a logistic mixed-model score.** For binary phenotypes and
 allele counts, the null logistic mixed model has `logit μᵢ = Xᵢ α + bᵢ`, with an intercept in
 `X` and Gaussian random effects of covariance `τ Ψ`. PQL and AI-REML fitting provide the fixed
@@ -88,7 +133,7 @@ Source: W. Zhou et al., *Efficiently controlling for case-control imbalance and 
 in large-scale genetic association studies*, Nature Genetics 50 (2018), 1335–1341,
 https://doi.org/10.1038/s41588-018-0184-y, Online Methods, “Generalized linear mixed model for
 binary traits” and “Estimate variance component and other model parameters (Step 1)”. -/
-public theorem_wanted adjustedScore_null_calibration {n p : ℕ} (hn : 0 < n)
+public theorem adjustedScore_null_calibration {n p : ℕ} (hn : 0 < n)
     {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν]
     (Y : Ω → Fin n → ℝ) (G μHat : Fin n → ℝ)
     (X : Matrix (Fin n) (Fin (p + 1)) ℝ) (Ψ : Matrix (Fin n) (Fin n) ℝ)
@@ -121,6 +166,34 @@ public theorem_wanted adjustedScore_null_calibration {n p : ℕ} (hn : 0 < n)
       |ProbabilityTheory.variance Z ν - 1| ≤ ε ∧
       (∀ ω, (evaluateAdjustedScore X B G (Y ω - μHat) w rHat).1 = Z ω) ∧
       (∀ ω, (evaluateAdjustedScore X B G (Y ω - μHat) w rHat).2 ≤
-        (4 * (p + 1) + 9) * n)
+        (4 * (p + 1) + 9) * n) := by
+  have _ : IsProbabilityMeasure ν := inferInstance
+  intro w W Sigma P B g T v vStar r Z _ _ _ _ _ _ _ _ _ hNullMean hNullVariance hNondegenerate
+    hRatio hAccuracy
+  have hc : 0 < rHat * vStar := mul_pos hRatio hNondegenerate
+  have hZ : Z = fun ω => (Real.sqrt (rHat * vStar))⁻¹ * T ω := by
+    funext ω
+    simp only [Z, adjustedScore, T, vStar, W]
+    rw [div_eq_inv_mul]
+  have hvar : ProbabilityTheory.variance Z ν = r / rHat := by
+    rw [hZ, ProbabilityTheory.variance_const_mul, hNullVariance, inv_pow,
+      Real.sq_sqrt hc.le]
+    simp only [r]
+    field_simp
+  have hgi : ∀ i, (G i - ∑ j, X i j * ∑ k, B j k * G k) = g i := fun i => by
+    simp only [g, Pi.sub_apply, Matrix.mulVec, dotProduct]
+  have heval : ∀ ω, (evaluateAdjustedScore X B G (Y ω - μHat) w rHat).1 = Z ω := by
+    intro ω
+    simp only [evaluateAdjustedScore, dotWithCost, sumWithCost_eq, Vector.get_ofFn, hgi]
+    simp only [Z, adjustedScore, dotProduct, Matrix.mulVec_diagonal]
+    congr 3
+    exact Finset.sum_congr rfl fun i _ => by ring
+  refine ⟨?_, hvar, ?_, heval, ?_⟩
+  · rw [hZ, integral_const_mul, hNullMean, mul_zero]
+  · rw [hvar]; exact hAccuracy
+  · intro ω
+    simp only [evaluateAdjustedScore, dotWithCost, sumWithCost_eq, Vector.get_ofFn,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
+    nlinarith
 
 end WantedExt.Biology.StatisticalGenetics.VarianceRatioAdjustedScoreWanted
