@@ -622,6 +622,27 @@ private theorem antitoneOn_Ici_of_hasDerivAt {g g' : ℝ → ℝ} {a : ℝ}
     (f := fun t => -g t) (fun t ht => (hg t ht).neg) (fun t ht => neg_nonneg.2 (hg' t ht.le))
     hx hy hxy)
 
+/-- Integrating factor: if `g` has derivative `g'` with `-a g ≤ g'` at every `t ≥ 0`, then
+`e^{a s} g(s)` is monotone on `[0, ∞)`. -/
+private theorem monotoneOn_exp_mul_of_le_deriv {g g' : ℝ → ℝ} {a : ℝ}
+    (hg : ∀ t, 0 ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, 0 ≤ t → -a * g t ≤ g' t) :
+    MonotoneOn (fun s => exp (a * s) * g s) (Ici 0) :=
+  monotoneOn_Ici_of_hasDerivAt (g' := fun s => exp (a * s) * a * g s + exp (a * s) * g' s)
+    (fun s hs => by
+      have h1 := ((hasDerivAt_id s).const_mul a).exp
+      simp only [mul_one] at h1
+      exact h1.mul (hg s hs))
+    (fun s hs => by nlinarith [exp_pos (a * s), hg' s hs])
+
+/-- Integrating factor: if `g` has derivative `g'` with `g' ≤ -a g` at every `t ≥ 0`, then
+`e^{a s} g(s)` is antitone on `[0, ∞)`. -/
+private theorem antitoneOn_exp_mul_of_deriv_le {g g' : ℝ → ℝ} {a : ℝ}
+    (hg : ∀ t, 0 ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, 0 ≤ t → g' t ≤ -a * g t) :
+    AntitoneOn (fun s => exp (a * s) * g s) (Ici 0) := fun _ hx _ hy hxy => by
+  have := monotoneOn_exp_mul_of_le_deriv (a := a) (g := fun s => -g s) (g' := fun s => -g' s)
+    (fun t ht => (hg t ht).neg) (fun t ht => by linarith [hg' t ht]) hx hy hxy
+  simpa only [mul_neg, neg_le_neg_iff] using this
+
 /-! ### Die-out below the threshold -/
 
 section DieOut
@@ -679,17 +700,7 @@ theorem exp_bound_of_netReproductionNumber_lt_one (hγ : 0 < γ) (hq : ∀ i, 0 
       _ = -κ * Λ s := by rw [hκ]; ring
   -- `Λ(s) ≤ Λ(0) e^{-κ s}`
   have hΛexp : ∀ s, 0 ≤ s → Λ s ≤ Λ 0 * exp (-κ * s) := by
-    have hanti := antitoneOn_Ici_of_hasDerivAt (a := 0) (g := fun s => exp (κ * s) * Λ s)
-      (g' := fun s => exp (κ * s) * κ * Λ s +
-        exp (κ * s) * ∑ j, contactWeight q R j * field γ q R (I s) j)
-      (fun s hs => by
-        have h1 := ((hasDerivAt_id s).const_mul κ).exp
-        simp only [mul_one] at h1
-        exact h1.mul (hI.hasDerivAt_force hs))
-      (fun s hs => by
-        have := hΛ' s hs
-        have he := exp_pos (κ * s)
-        nlinarith)
+    have hanti := antitoneOn_exp_mul_of_deriv_le (g := Λ) (fun _ => hI.hasDerivAt_force) hΛ'
     intro s hs
     have := hanti (mem_Ici.2 le_rfl) (mem_Ici.2 hs) hs
     simp only [mul_zero, exp_zero, one_mul] at this
@@ -700,15 +711,13 @@ theorem exp_bound_of_netReproductionNumber_lt_one (hγ : 0 < γ) (hq : ∀ i, 0 
   refine ⟨(hbox t ht i).1, ?_⟩
   have hγκ : γ - κ = γ * Rn := by rw [hκ]; ring
   set c := γ * R i * Λ 0 / (γ - κ) with hc
-  have hanti := antitoneOn_Ici_of_hasDerivAt (a := 0)
-    (g := fun s => exp (γ * s) * I s i - c * exp ((γ - κ) * s))
-    (g' := fun s => (exp (γ * s) * γ * I s i + exp (γ * s) * field γ q R (I s) i) -
-      c * (exp ((γ - κ) * s) * (γ - κ)))
+  have hanti := antitoneOn_exp_mul_of_deriv_le (a := γ)
+    (g := fun s => I s i - c * exp (-κ * s))
+    (g' := fun s => field γ q R (I s) i - c * (exp (-κ * s) * -κ))
     (fun s hs => by
-      have h1 := ((hasDerivAt_id s).const_mul γ).exp
-      have h2 := ((hasDerivAt_id s).const_mul (γ - κ)).exp
-      simp only [mul_one] at h1 h2
-      exact (h1.mul (hI.hasDerivAt_apply hs i)).sub (h2.const_mul c))
+      have h2 := ((hasDerivAt_id s).const_mul (-κ)).exp
+      simp only [mul_one] at h2
+      exact (hI.hasDerivAt_apply hs i).sub (h2.const_mul c))
     (fun s hs => by
       have hb := hbox s hs i
       have hΛs := hΛexp s hs
@@ -717,38 +726,28 @@ theorem exp_bound_of_netReproductionNumber_lt_one (hγ : 0 < γ) (hq : ∀ i, 0 
         simp only [field, hΛd]
         have := mul_nonneg (mul_nonneg hγ.le (mul_nonneg (hR i).le (hΛ0 s hs))) hb.1
         nlinarith
-      have he := exp_pos (γ * s)
-      have hcκ : c * (exp ((γ - κ) * s) * (γ - κ)) = γ * R i * Λ 0 * exp ((γ - κ) * s) := by
+      have hcκ : c * (γ - κ) * exp (-κ * s) = γ * R i * Λ 0 * exp (-κ * s) := by
         rw [hc]; field_simp [show γ - κ ≠ 0 by rw [hγκ]; positivity]
-      have hsplit : exp ((γ - κ) * s) = exp (γ * s) * exp (-κ * s) := by
-        rw [← exp_add]; ring_nf
-      rw [hcκ, hsplit]
-      have : exp (γ * s) * field γ q R (I s) i ≤
-          exp (γ * s) * (γ * R i * (Λ 0 * exp (-κ * s)) - γ * I s i) := by
-        refine mul_le_mul_of_nonneg_left (hfi.trans ?_) he.le
-        have := mul_le_mul_of_nonneg_left hΛs (mul_nonneg hγ.le (hR i).le)
-        linarith
-      nlinarith)
+      have := mul_le_mul_of_nonneg_left hΛs (mul_nonneg hγ.le (hR i).le)
+      linarith)
   have hle := hanti (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
   simp only [mul_zero, exp_zero, one_mul, mul_one] at hle
-  -- `e^{γ t} I_i(t) ≤ I_i(0) + c e^{(γ - κ) t}`
+  -- `I_i(t) - c e^{-κ t} ≤ e^{-γ t} (I_i(0) - c)`
   have hc0 : 0 ≤ c := by
     rw [hc, hγκ]
     exact div_nonneg (mul_nonneg (mul_nonneg hγ.le (hR i).le) (hΛ0 0 le_rfl))
       (mul_pos hγ hRn0).le
-  have key : exp (γ * t) * I t i ≤ I 0 i + c * exp ((γ - κ) * t) := by linarith
+  have key : I t i - c * exp (-κ * t) ≤ exp (-(γ * t)) * (I 0 i - c) := by
+    rw [exp_neg, ← div_eq_inv_mul, le_div_iff₀' (exp_pos _)]
+    exact hle
   have hexp1 : exp (-(γ * t)) ≤ exp (-κ * t) := by
     apply exp_le_exp.2
     have : κ ≤ γ := by rw [hκ]; nlinarith [hRn0]
     nlinarith
   have hcval : c = R i * Λ 0 / Rn := by
     rw [hc, hγκ]; field_simp
-  calc I t i = exp (-(γ * t)) * (exp (γ * t) * I t i) := by
-        rw [← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
-    _ ≤ exp (-(γ * t)) * (I 0 i + c * exp ((γ - κ) * t)) :=
-        mul_le_mul_of_nonneg_left key (exp_pos _).le
-    _ = exp (-(γ * t)) * I 0 i + c * exp (-κ * t) := by
-        rw [mul_add, mul_left_comm, ← exp_add]; ring_nf
+  calc I t i ≤ exp (-(γ * t)) * I 0 i + c * exp (-κ * t) := by
+        linarith [mul_nonneg (exp_pos (-(γ * t))).le hc0]
     _ ≤ exp (-κ * t) * I 0 i + c * exp (-κ * t) := by
         gcongr
         exact (hbox 0 le_rfl i).1
@@ -785,31 +784,23 @@ private theorem pos_of_ne_zero (hγ : 0 < γ) (hq : ∀ i, 0 < q i) (hR : ∀ i,
           (fun j _ => mul_nonneg (contactWeight_pos hq hR j).le (h0 j).1) (Finset.mem_univ k)
   -- `e^{γ s} Λ(s)` is nondecreasing, so `Λ(s) > 0`
   have hΛpos : ∀ s, 0 ≤ s → 0 < Λ s := by
-    have hmono := monotoneOn_Ici_of_hasDerivAt (a := 0) (g := fun s => exp (γ * s) * Λ s)
-      (g' := fun s => exp (γ * s) * γ * Λ s +
-        exp (γ * s) * ∑ j, contactWeight q R j * field γ q R (I s) j)
+    have hmono := monotoneOn_exp_mul_of_le_deriv (a := γ) (g := Λ)
+      (fun _ => hI.hasDerivAt_force)
       (fun s hs => by
-        have h1 := ((hasDerivAt_id s).const_mul γ).exp
-        simp only [mul_one] at h1
-        exact h1.mul (hI.hasDerivAt_force hs))
-      (fun s hs => by
-        have hsum : -(γ * Λ s) ≤ ∑ j, contactWeight q R j * field γ q R (I s) j := by
-          have hterm : ∀ j, -(γ * (contactWeight q R j * I s j)) ≤
-              contactWeight q R j * field γ q R (I s) j := by
-            intro j
-            have hw := (contactWeight_pos hq hR j).le
-            have hb := hbox s hs j
-            have hΛs : 0 ≤ Λ s := forceOfInfection_nonneg hq hR fun j => (hbox s hs j).1
-            have : 0 ≤ R j * Λ s * (1 - I s j) :=
-              mul_nonneg (mul_nonneg (hR j).le hΛs) (by linarith [hb.2])
-            simp only [field]
-            have := mul_nonneg hw this
-            nlinarith
-          calc -(γ * Λ s) = ∑ j, -(γ * (contactWeight q R j * I s j)) := by
-                simp only [Λ, forceOfInfection, Finset.mul_sum, Finset.sum_neg_distrib]
-            _ ≤ _ := Finset.sum_le_sum fun j _ => hterm j
-        have he := exp_pos (γ * s)
-        nlinarith)
+        have hterm : ∀ j, -(γ * (contactWeight q R j * I s j)) ≤
+            contactWeight q R j * field γ q R (I s) j := by
+          intro j
+          have hw := (contactWeight_pos hq hR j).le
+          have hb := hbox s hs j
+          have hΛs : 0 ≤ Λ s := forceOfInfection_nonneg hq hR fun j => (hbox s hs j).1
+          have : 0 ≤ R j * Λ s * (1 - I s j) :=
+            mul_nonneg (mul_nonneg (hR j).le hΛs) (by linarith [hb.2])
+          simp only [field]
+          have := mul_nonneg hw this
+          nlinarith
+        calc -γ * Λ s = ∑ j, -(γ * (contactWeight q R j * I s j)) := by
+              simp only [Λ, forceOfInfection, neg_mul, Finset.mul_sum, Finset.sum_neg_distrib]
+          _ ≤ _ := Finset.sum_le_sum fun j _ => hterm j)
     intro s hs
     have := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hs) hs
     simp only [mul_zero, exp_zero, one_mul] at this
@@ -817,21 +808,15 @@ private theorem pos_of_ne_zero (hγ : 0 < γ) (hq : ∀ i, 0 < q i) (hR : ∀ i,
     have := mul_nonpos_of_nonneg_of_nonpos (exp_pos (γ * s)).le hle
     linarith
   -- `e^{γ s} I_i(s)` is nondecreasing
-  have hmono := monotoneOn_Ici_of_hasDerivAt (a := 0) (g := fun s => exp (γ * s) * I s i)
-    (g' := fun s => exp (γ * s) * γ * I s i + exp (γ * s) * field γ q R (I s) i)
-    (fun s hs => by
-      have h1 := ((hasDerivAt_id s).const_mul γ).exp
-      simp only [mul_one] at h1
-      exact h1.mul (hI.hasDerivAt_apply hs i))
+  have hmono := monotoneOn_exp_mul_of_le_deriv (a := γ) (fun s hs => hI.hasDerivAt_apply hs i)
     (fun s hs => by
       have hb := hbox s hs i
       have : 0 ≤ R i * Λ s * (1 - I s i) :=
         mul_nonneg (mul_nonneg (hR i).le (hΛpos s hs).le) (by linarith [hb.2])
-      have he := exp_pos (γ * s)
       have hΛd : forceOfInfection q R (I s) = Λ s := rfl
       simp only [field, hΛd]
-      have := mul_nonneg he.le (mul_nonneg hγ.le this)
-      nlinarith)
+      have := mul_nonneg hγ.le this
+      linarith)
   by_contra! hle
   have hti : I t i = 0 := le_antisymm hle (hbox t ht.le i).1
   -- then `I_i = 0` on `[0, t]`, but its derivative there is `γ R_i Λ > 0`
