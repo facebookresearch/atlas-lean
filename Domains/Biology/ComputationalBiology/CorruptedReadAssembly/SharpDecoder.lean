@@ -237,6 +237,165 @@ theorem cut_step {X A B Y : List α} {n L m e a b v m' τ ℓ D sA σA a₀ : �
   simp only [Nat.dist] at hjunc h6
   omega
 
+-- **The adaptive extension invariant.**
+theorem extendRightCut_spec (hLn : L ≤ n) (hmL : m ≤ L)
+    (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
+    (hX : X.length = n) {m' s τ ℓ D g : ℕ} (hL2 : 2 * m + m' + e + 1 ≤ L) (hm' : m' ≤ m)
+    (hsep : Separated m' s X) (hs : τ + 4 * e ≤ s) (hsharp : SharpWindows ℓ D X)
+    (hℓ1 : ℓ + τ + e ≤ m) (hℓ2 : m + τ + e ≤ 2 * ℓ) (hD : 2 * m' + τ + 2 * e ≤ D)
+    (hτ : 4 * e + 2 * g ≤ τ) (hdense : DenseStarts g T) (a₀ C₀ : ℕ) :
+    ∀ (fuel : ℕ) (i : Fin N) (Y : List α) (sA σA : ℕ), a₀ ≤ T i → n - L + 1 ≤ T i + fuel →
+      (editDistance (X.extract sA (T i + L)) ((r i).drop ((r i).length - m))).ret.distance ≤
+        σA → sA ≤ T i + L → σA ≤ e →
+      (L - m - m') * ((editDistance Y (X.extract a₀ (T i + L))).ret.distance + 2 * σA) ≤
+        C₀ + 3 * e * T i →
+      ∃ j : Fin N, T i ≤ T j ∧ n - L + 1 < T j + L - m + g ∧
+        (L - m - m') * (editDistance (extendRightCut (univ.val.map r) m τ fuel (r i) Y)
+          (X.extract a₀ (T j + L))).ret.distance ≤ C₀ + 3 * e * T j := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro i Y _ _ _ hfuel
+    have := (T i).isLt
+    omega
+  | succ k ih =>
+    intro i Y sA σA ha hfuel hsA hsAle hσA hinv
+    have hTi := (T i).isLt
+    rcases hnext : nextRead (univ.val.map r) m τ (r i) with _ | r'
+    · refine ⟨i, le_refl _, ?_, ?_⟩
+      · by_contra hcon
+        rw [not_lt] at hcon
+        obtain ⟨i', hi'1, hi'2⟩ := hdense (T i + L - m) (by omega)
+        have hc := overlapCost_le_of_dist_lt hLn hmL hcor hX (g := g) i i'
+          (by rw [Nat.dist]; omega)
+        rw [nextRead_eq_none_iff] at hnext
+        have := hnext (r i') (Multiset.mem_map_of_mem r (mem_univ i'))
+        omega
+      · rw [extendRightCut_succ_none hnext]
+        have : (L - m - m') * (editDistance Y (X.extract a₀ (T i + L))).ret.distance ≤
+            (L - m - m') * ((editDistance Y (X.extract a₀ (T i + L))).ret.distance + 2 * σA) :=
+          Nat.mul_le_mul_left _ (by omega)
+        omega
+    · obtain ⟨hmem, hc⟩ := mem_and_le_of_nextRead_eq_some hnext
+      obtain ⟨i', -, rfl⟩ := Multiset.mem_map.mp hmem
+      have hTi' := (T i').isLt
+      have hd := dist_lt_of_overlapCost_le' hLn hmL hcor hX hm' hsep hs i i' hc
+      obtain ⟨sB, σB, hsB, hsBle, hσB, hadv, hpot⟩ := cut_step (Y := Y) hX (by omega) (by omega)
+        hmL (hcor i) (hcor i') hL2 hm' hd hc hsharp hℓ1 hℓ2 hD (bestCut_le _ _)
+        (fun v' hv' => ed_bestCut_le _ _ hv') hsA hsAle hσA ha
+      have hinv' : (L - m - m') * ((editDistance (Y ++ (r i').drop
+          (bestCut ((r i).drop ((r i).length - m)) (r i'))) (X.extract a₀ (T i' + L))).ret.distance
+          + 2 * σB) ≤ C₀ + 3 * e * T i' := by
+        have h1 := Nat.mul_le_mul_left (L - m - m') hpot
+        have h2 : 3 * e * (T i + (L - m - m')) ≤ 3 * e * T i' :=
+          Nat.mul_le_mul_left _ hadv.le
+        calc (L - m - m') * ((editDistance (Y ++ (r i').drop
+              (bestCut ((r i).drop ((r i).length - m)) (r i')))
+              (X.extract a₀ (T i' + L))).ret.distance + 2 * σB)
+            ≤ (L - m - m') * ((editDistance Y (X.extract a₀ (T i + L))).ret.distance + 2 * σA +
+                3 * e) := h1
+          _ = (L - m - m') * ((editDistance Y (X.extract a₀ (T i + L))).ret.distance + 2 * σA) +
+                3 * e * (L - m - m') := by ring
+          _ ≤ C₀ + 3 * e * T i + 3 * e * (L - m - m') := by omega
+          _ = C₀ + 3 * e * (T i + (L - m - m')) := by ring
+          _ ≤ C₀ + 3 * e * T i' := by omega
+      obtain ⟨j, hj1, hj2, hj3⟩ := ih i' _ sB σB (by omega) (by omega) hsB hsBle hσB hinv'
+      refine ⟨j, by omega, hj2, ?_⟩
+      rw [extendRightCut_succ_some hnext]
+      exact hj3
+
+-- **The adaptive decoder bound.** With dense starts, separated windows and sharp windows, the
+-- adaptive-cut decoder output `Y` satisfies
+-- `(L - m - m') ed (X, Y) ≤ (L - m - m') (2 (L + g) + 3 e) + 3 e n`.
+theorem cutDecoder_spec (hLn : L ≤ n) (hmL : m ≤ L)
+    (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
+    (hX : X.length = n) {m' s τ ℓ D g : ℕ} (hL2 : 2 * m + m' + e + 1 ≤ L) (hm' : m' ≤ m)
+    (hsep : Separated m' s X) (hs : τ + 4 * e ≤ s) (hsharp : SharpWindows ℓ D X)
+    (hℓ1 : ℓ + τ + e ≤ m) (hℓ2 : m + τ + e ≤ 2 * ℓ) (hD : 2 * m' + τ + 2 * e ≤ D)
+    (hτ : 4 * e + 2 * g ≤ τ) (hdense : DenseStarts g T) (hg1 : 1 ≤ g) (hgG : g ≤ n - L + 1) :
+    (L - m - m') * (editDistance X (cutDecoder (n + 1) m τ (univ.val.map r))).ret.distance ≤
+      (L - m - m') * (2 * (L + g) + 3 * e) + 3 * e * n := by
+  classical
+  obtain ⟨i₀, -⟩ := hdense 0 (by omega)
+  have hex : ∃ r₀ ∈ univ.val.map r, ∀ r'' ∈ univ.val.map r, τ < overlapCost m r'' r₀ := by
+    obtain ⟨imin, -, himin⟩ := Finset.exists_min_image univ (fun i => (T i : ℕ))
+      ⟨i₀, mem_univ i₀⟩
+    refine ⟨r imin, Multiset.mem_map_of_mem r (mem_univ imin), ?_⟩
+    intro r'' hr''
+    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hr''
+    by_contra hcon
+    rw [not_lt] at hcon
+    have hd := dist_lt_of_overlapCost_le' hLn hmL hcor hX hm' hsep hs i imin hcon
+    have := himin i (mem_univ i)
+    rw [Nat.dist] at hd
+    omega
+  unfold cutDecoder
+  simp only [hex, ↓reduceDIte]
+  obtain ⟨hr₀mem, hr₀pred⟩ := Classical.choose_spec hex
+  obtain ⟨i₁, -, hi₁⟩ := Multiset.mem_map.mp hr₀mem
+  have hT1 := (T i₁).isLt
+  have hseed : T i₁ + 1 < L - m + g := by
+    by_contra hcon
+    rw [not_lt] at hcon
+    obtain ⟨i'', hi''1, hi''2⟩ := hdense (T i₁ + 1 - (L - m) - g) (by omega)
+    have hc := overlapCost_le_of_dist_lt hLn hmL hcor hX (g := g) i'' i₁
+      (by rw [Nat.dist]; omega)
+    have := hr₀pred (r i'') (Multiset.mem_map_of_mem r (mem_univ i''))
+    rw [← hi₁] at this
+    omega
+  rw [← hi₁]
+  obtain ⟨k₀, hk₀, hs0⟩ := exists_split_window' (X := X) (B := r i₁) (b := T i₁) (L := L)
+    (by omega) (hcor i₁) ((r i₁).length - m)
+  have hinit : (L - m - m') * ((editDistance (r i₁) (X.extract (T i₁) (T i₁ + L))).ret.distance +
+      2 * (editDistance (X.extract (T i₁ + k₀) (T i₁ + L))
+        ((r i₁).drop ((r i₁).length - m))).ret.distance) ≤
+      (L - m - m') * (3 * e) + 3 * e * T i₁ := by
+    rw [editDistance_comm (r i₁)]
+    have h1 := hcor i₁
+    have : (editDistance (X.extract (T i₁) (T i₁ + L)) (r i₁)).ret.distance +
+        2 * (editDistance (X.extract (T i₁ + k₀) (T i₁ + L))
+          ((r i₁).drop ((r i₁).length - m))).ret.distance ≤ 3 * e := by omega
+    have := Nat.mul_le_mul_left (L - m - m') this
+    omega
+  obtain ⟨j, hj1, hj2, hj3⟩ := extendRightCut_spec hLn hmL hcor hX hL2 hm' hsep hs hsharp hℓ1
+    hℓ2 hD hτ hdense (T i₁) ((L - m - m') * (3 * e)) (n + 1) i₁ (r i₁) (T i₁ + k₀) _
+    (le_refl _) (by omega) (le_refl _) (by omega) (by omega) hinit
+  set Y := extendRightCut (univ.val.map r) m τ (n + 1) (r i₁) (r i₁) with hY
+  have hTj := (T j).isLt
+  have hdecomp : X = X.extract 0 (T i₁) ++ X.extract (T i₁) (T j + L) ++
+      X.extract (T j + L) n := by
+    rw [extract_append_extract X (Nat.zero_le _) (by omega),
+      extract_append_extract X (Nat.zero_le _) (by omega)]
+    simp [List.extract_eq_take_drop, ← hX]
+  have hl1 : (X.extract 0 (T i₁)).length = T i₁ := by
+    rw [length_extract_of_le (X := X) (a := 0) (b := T i₁) (Nat.zero_le _) (by omega)]
+    omega
+  have hl3 : (X.extract (T j + L) n).length = n - (T j + L) := by
+    rw [length_extract_of_le (X := X) (a := T j + L) (b := n) (by omega) (by omega)]
+  have hed : (editDistance X Y).ret.distance ≤
+      T i₁ + (editDistance (X.extract (T i₁) (T j + L)) Y).ret.distance +
+        (n - (T j + L)) := by
+    have h1 := editDistance_append_le (X.extract 0 (T i₁) ++ X.extract (T i₁) (T j + L))
+      (X.extract (T j + L) n) ([] ++ Y) []
+    have h2 := editDistance_append_le (X.extract 0 (T i₁)) (X.extract (T i₁) (T j + L)) [] Y
+    simp only [List.nil_append, List.append_nil, editDistance_nil_right, hl1, hl3] at h1 h2
+    rw [← hdecomp] at h1
+    omega
+  rw [editDistance_comm (X.extract (T i₁) (T j + L))] at hed
+  have hmul := Nat.mul_le_mul_left (L - m - m') hed
+  have hTjn : 3 * e * T j ≤ 3 * e * n := Nat.mul_le_mul_left _ (by omega)
+  calc (L - m - m') * (editDistance X Y).ret.distance
+      ≤ (L - m - m') * (T i₁ + (editDistance Y (X.extract (T i₁) (T j + L))).ret.distance +
+          (n - (T j + L))) := hmul
+    _ = (L - m - m') * (T i₁ + (n - (T j + L))) +
+          (L - m - m') * (editDistance Y (X.extract (T i₁) (T j + L))).ret.distance := by ring
+    _ ≤ (L - m - m') * (2 * (L + g)) + ((L - m - m') * (3 * e) + 3 * e * T j) := by
+        have : T i₁ + (n - (T j + L)) ≤ 2 * (L + g) := by omega
+        exact Nat.add_le_add (Nat.mul_le_mul_left _ this) hj3
+    _ ≤ (L - m - m') * (2 * (L + g) + 3 * e) + 3 * e * n := by
+        rw [Nat.mul_add (L - m - m') (2 * (L + g)) (3 * e)]
+        omega
+
 end Analysis
 
 end Domains.Biology.ComputationalBiology.CorruptedReadAssembly
