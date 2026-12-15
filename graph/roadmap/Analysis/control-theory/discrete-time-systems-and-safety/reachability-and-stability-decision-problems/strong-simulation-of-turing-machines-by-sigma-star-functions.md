@@ -1,6 +1,6 @@
 # Strong simulation of Turing machines by sigma-star functions in dimension two
 
-Let $M$ be a Turing machine in the quintuple model of Section 3, with finite tape alphabet $\Sigma$, finite state set $Q$ and halting state $0$: the machine halts if and only if its internal state is $0$. Let
+Let $M$ be a Turing machine in the quintuple model, with finite tape alphabet $\Sigma$, finite state set $Q$ and halting state $0$: the machine halts if and only if its internal state is $0$. Let
 
 $$
 C = \Sigma^\omega \times \Sigma^\omega \times Q
@@ -30,6 +30,7 @@ $$
 ## Expansion
 
 - Define a Turing machine in the quintuple model: a finite state set $Q$ with halting state $0$, a finite tape alphabet $\Sigma$, a doubly infinite tape, and instructions $[q_i,s_j,s_k,D,q_l]$ (present state, scanned symbol, printed symbol, direction of the tape shift: left, right or none, new state), no two with the same first two entries; the machine halts exactly in state $0$ (Section 3, p. 448).
+- Define the successor function $\vdash$ on configurations: a nonterminal configuration goes to the configuration that results from applying the quintuple for its internal state and scanned symbol, and $\vdash$ is undefined on terminal configurations (Section 3, pp. 448–449).
 - Define the saturation function $\sigma:\mathbb R\to\mathbb R$, $\sigma(x)=x$ for $|x|\le 1$, $\sigma(x)=1$ for $x\ge 1$, $\sigma(x)=-1$ for $x\le -1$, applied componentwise on $\mathbb R^n$ (Section 2, p. 444).
 - Define a $\sigma$-function $\mathbb R^n\to\mathbb R^{n'}$ as a map $x\mapsto\sigma(Ax+b)$ with $A\in\mathbb Q^{n'\times n}$ and $b\in\mathbb Q^{n'}$ (Section 2, p. 444).
 - Define a $\sigma^*$-function as a composition of finitely many $\sigma$-functions (Section 4, p. 451).

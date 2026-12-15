@@ -24,7 +24,7 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 ## Expansion
 
-- Define a $\sigma_0^*$-function as a composition of finitely many maps $x\mapsto\sigma(Ax)$, with $\sigma$ the componentwise saturation function and $A$ a rational matrix (Section 6, p. 455).
+- Define a $\sigma_0^*$-function as a composition of finitely many maps $x\mapsto\mathrm{sat}(Ax)$, with $A$ a rational matrix (Section 6, p. 455).
 - Prove that it is undecidable whether a given $\sigma_0^*$-function $\mathbb R^4\to\mathbb R^4$ is [globally asymptotically stable](global-asymptotic-stability-of-discrete-time-maps.md) (Lemma 6.4(ii), p. 457).
 
 ## Sources
