@@ -24,7 +24,7 @@ Specify the sampling and the feasible core independently of the weight vector, t
 
 ## Sources
 
-- [Comparator statement: `OAI.MatroidProphet.Assigned.hidden_vector`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.lean#L137-L239), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.json).
+- [Claimed statement: `OAI.MatroidProphet.Assigned.hidden_vector`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.lean#L137-L239), in the formal development in the openai/math repository at commit 3344da59, with its [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.json).
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/111.md)
 - M. Babaioff, N. Immorlica, D. Kempe and R. Kleinberg, "Matroid secretary problems", *Journal of the ACM* 65 (2018), <https://doi.org/10.1145/3212512>, abstract.
 - S. Singla, "The Matroid Secretary Conjecture is True", [arXiv:2609.14555](https://arxiv.org/abs/2609.14555) (2026), abstract. The source is a preprint; no published version is listed.

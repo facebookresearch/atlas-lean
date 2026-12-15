@@ -1,8 +1,8 @@
 # The norm of the theta function is invariant under the lattice $\mathbb Z^g + \tau \mathbb Z^g$
 
 **The norm of the theta function is invariant under the lattice
-$\mathbb Z^g + \tau \mathbb Z^g$**: for `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `a, b ∈ ℤ^g`,
-`‖θ‖(τ, z + τa + b) = ‖θ‖(τ, z)`.
+$\mathbb Z^g + \tau \mathbb Z^g$**: for $\tau \in \mathfrak S_g$, $z \in \mathbb C^g$ and
+$a, b \in \mathbb Z^g$, $\|\theta\|(\tau, z + \tau a + b) = \|\theta\|(\tau, z)$.
 
 ## Sources
 

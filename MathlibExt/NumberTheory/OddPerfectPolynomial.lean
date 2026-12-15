@@ -80,28 +80,16 @@ theorem odd_perfect_polynomial_is_square
     simp only [Polynomial.coe_evalRingHom] at hcongr
     rw [hAeval] at hcongr
     simpa only [hterm] using hcongr
-  have hφmonic : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A }, (A / d.val).Monic := by
-    intro d
-    have hd0 : d.val ≠ 0 := d.2.1.ne_zero
-    have hmul : d.val * (A / d.val) = A := EuclideanDomain.mul_div_cancel' hd0 d.2.2
-    have hAm : (d.val * (A / d.val)).Monic := by
-      rw [hmul]
-      exact hAmonic
-    exact d.2.1.of_mul_monic_left hAm
-  have hφdvd : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A }, (A / d.val) ∣ A := by
-    intro d
-    have hd0 : d.val ≠ 0 := d.2.1.ne_zero
-    have hmul : d.val * (A / d.val) = A := EuclideanDomain.mul_div_cancel' hd0 d.2.2
-    have heq : A = A / d.val * d.val := hmul.symm.trans (mul_comm d.val (A / d.val))
-    exact ⟨d.val, heq⟩
+  have hcofactor : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A },
+      A / d.val * d.val = A := fun d =>
+    (mul_comm (A / d.val) d.val).trans (EuclideanDomain.mul_div_cancel' d.2.1.ne_zero d.2.2)
+  have hφmonic : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A }, (A / d.val).Monic :=
+    fun d => d.2.1.of_mul_monic_right ((hcofactor d).symm ▸ hAmonic)
+  have hφdvd : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A }, (A / d.val) ∣ A :=
+    fun d => EuclideanDomain.div_dvd_of_dvd d.2.2
   have hdivinv : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A },
-      A / (A / d.val) = d.val := by
-    intro d
-    have hd0 : d.val ≠ 0 := d.2.1.ne_zero
-    have he0 : A / d.val ≠ 0 := (hφmonic d).ne_zero
-    rw [EuclideanDomain.div_eq_iff_eq_mul_of_dvd _ _ _ he0 (hφdvd d)]
-    have hmul : d.val * (A / d.val) = A := EuclideanDomain.mul_div_cancel' hd0 d.2.2
-    exact hmul.symm.trans (mul_comm d.val (A / d.val))
+      A / (A / d.val) = d.val := fun d =>
+    (EuclideanDomain.eq_div_of_mul_eq_right (hφmonic d).ne_zero (hcofactor d)).symm
   have hex : ∃ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A }, A / d.val = d.val := by
     by_contra hcon
     have hcon' : ∀ d : { d : Polynomial (ZMod 2) // d.Monic ∧ d ∣ A }, A / d.val ≠ d.val :=
