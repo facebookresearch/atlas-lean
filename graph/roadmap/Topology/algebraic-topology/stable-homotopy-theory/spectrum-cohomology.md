@@ -31,17 +31,14 @@ wedge are specified independently on each summand.
 
 ## Proof depends on
 
-- [Smash product of based spaces](smash-product-of-based-spaces.md), for the suspension of based CW complexes.
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), so the quotient represents the homotopy cofiber.
+- [Smash product of based spaces](smash-product-of-based-spaces.md)
+- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
+- [The suspension-loop identification on based homotopy classes](suspension-loop-homotopy-classes.md)
+- [Exactness of the Puppe sequence on based homotopy classes](puppe-sequence-exactness.md)
 
 ## Expansion
 
-Isolate the suspension-loop adjunction on based homotopy classes
-and the identifications induced by the adjoint structure maps.
-For exactness, use the based cofiber sequence of a CW inclusion
-after suspending it, and identify its induced maps into a fixed
-representing space. Check compatibility of this sequence with the
-identifications between levels.
+Prove that the suspension–loop identification and the exactness of the Puppe sequence give the long exact sequence of the theory, with induced maps compatible with the identifications between levels, using the bijection on homotopy classes induced by a weak homotopy equivalence (Hatcher, Proposition 4.22).
 
 ## Sources
 
