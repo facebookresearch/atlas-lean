@@ -209,7 +209,9 @@ private lemma weighted_cell_memLp
   simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg hC]
   exact mul_le_mul_of_nonneg_right (hφC _) (abs_nonneg _)
 
-private lemma orthogonal_sum_bound
+/-- If square-integrable summands are pairwise orthogonal and each has second moment at most
+`A`, their first `m` terms have total second moment at most `m * A`. -/
+theorem integral_sq_sum_le_of_orthogonal
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     (f : ℕ → Ω → ℝ) (hf : ∀ k, MemLp (f k) 2 P) (A : ℝ)
     (hd : ∀ k, ∫ ω, f k ω ^ 2 ∂P ≤ A)
@@ -322,7 +324,7 @@ theorem integral_weightedQVError_sq_le
           simpa only [D, u, Nat.cast_add, Nat.cast_one] using
             (increment_stats hB t n k).2.1
         rw [hz, mul_zero]
-  have hb := orthogonal_sum_bound f hf _ hd hc n
+  have hb := integral_sq_sum_le_of_orthogonal f hf _ hd hc n
   simp only [f, a, D, u, Nat.cast_add, Nat.cast_one] at hb
   change (∫ ω, weightedQVError φ B t n ω ^ 2 ∂P) ≤ _ at hb
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
