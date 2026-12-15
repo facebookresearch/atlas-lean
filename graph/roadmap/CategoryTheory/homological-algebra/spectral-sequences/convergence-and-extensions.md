@@ -23,19 +23,17 @@ A sequence *collapses* at a page if all subsequent differentials vanish. This id
 
 ## Depends on
 
-- [Filtered complexes](filtered-complexes.md): the induced filtration on homology comes from the original filtered subcomplexes.
-- [Spectral sequence pages and indexing](pages-and-indexing.md): the shapes of the complexes specify the possible incoming and outgoing differentials.
+- [Filtered complexes](filtered-complexes.md)
+- [Spectral sequence pages and indexing](pages-and-indexing.md)
 
 ## Proof depends on
 
-- [Exact couples](exact-couples.md): the filtered complex gives a couple whose derived terms encode how earlier filtered homology maps into later filtered homology.
-- [Page Cycles](page-cycles.md)
-- [Page Relations](page-relations.md)
+- [Exact couples](exact-couples.md)
 - [Convergence for finite filtered cochain complexes](finite-filtration-cochain-convergence.md)
 
 ## Expansion
 
-Prove that, for an increasing filtration of a chain complex that is finite in each degree, $E^\infty_{p,n-p}\cong F_pH_n(C)/F_{p-1}H_n(C)$ (Weibel, Chapter 5).
+Prove that, for an increasing filtration of a chain complex that is finite in each degree, $E^\infty_{p,n-p}\cong F_pH_n(C)/F_{p-1}H_n(C)$ (Weibel, Classical Convergence Theorem 5.5.1).
 
 ## Sources
 

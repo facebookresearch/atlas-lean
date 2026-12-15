@@ -14,7 +14,6 @@ Then:
 ## Depends on
 
 - [Filtered complexes](filtered-complexes.md)
-- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 - [Spectral sequence pages and indexing](pages-and-indexing.md)
 
 ## Proof depends on
@@ -23,11 +22,15 @@ Then:
 
 ## Expansion
 
-Define abelian categories (Stacks, Lemma 12.24.11, tag 012W).
+Define abelian categories (Stacks, Section 12.5).
 
 Define a finite filtration: a filtration $F$ on an object $A$ is finite if there exist $n,m$ with $F^nA=A$ and $F^mA=0$ (Stacks, Definition 12.19.1, tag 0121, item (7)).
 
-Define the induced filtration $F^pH^n(K^\bullet)=\operatorname{Im}(H^n(F^pK^\bullet)\to H^n(K^\bullet))$ and $\operatorname{gr}^pH^n(K^\bullet)=\frac{\Ker(d)\cap F^pK^n}{\Ker(d)\cap F^{p+1}K^n+\operatorname{Im}(d)\cap F^pK^n}$ (Stacks, Definition 12.24.5, tag 012P).
+Define the induced filtration $F^pH^n(K^\bullet)=\operatorname{Im}(H^n(F^pK^\bullet)\to H^n(K^\bullet))$ (Stacks, Definition 12.24.5, tag 012P).
+
+Define the graded parts $\operatorname{gr}^pA=F^pA/F^{p+1}A$ of a filtered object $A$ (Stacks, Section 12.19).
+
+Prove that $\operatorname{gr}^pH^n(K^\bullet)=\frac{\Ker(d)\cap F^pK^n}{\Ker(d)\cap F^{p+1}K^n+\operatorname{Im}(d)\cap F^pK^n}$ (stated without proof in Stacks, after Definition 12.24.5, tag 012P).
 
 Define a bounded spectral sequence: for all $n$ there are only finitely many nonzero $E_{r_0}^{p,n-p}$ (Stacks, Definition 12.24.7, tag 0BDU).
 
@@ -35,7 +38,11 @@ Define a spectral sequence bounded below: for all $n$ there is $b=b(n)$ with $E_
 
 Define a regular spectral sequence: for all $p,q$ there is $b=b(p,q)$ with $d_r^{p,q}=0$ for $r\geq b$ (Stacks, Definition 12.24.7, tag 0BDU).
 
-Define $Z_\infty^{p,q}$ and $B_\infty^{p,q}$ (Stacks, proof of Lemma 12.24.6, tag 012Q).
+Define the limit $E_\infty$ of a spectral sequence (Stacks, Section 12.20).
+
+Define $Z_\infty^{p,q}$ (Stacks, proof of Lemma 12.24.6, tag 012Q).
+
+Define $B_\infty^{p,q}$ (Stacks, proof of Lemma 12.24.6, tag 012Q).
 
 Define weak convergence to $H^*(K^\bullet)$: $\operatorname{gr}^pH^n(K^\bullet)=E_\infty^{p,n-p}$ via Lemma 12.24.6 for all $p,n$ (Stacks, Definition 12.24.9, tag 012U).
 
@@ -46,10 +53,6 @@ Define convergence to $H^*(K^\bullet)$: regular and abutment with $H^n(K^\bullet
 Prove that if $Z_\infty^{p,q}$ and $B_\infty^{p,q}$ exist, then the limit $E_\infty$ exists with $E_\infty^{p,q}=Z_\infty^{p,q}/B_\infty^{p,q}$ (Stacks, Lemma 12.24.6(1), tag 012Q).
 
 Prove that $\operatorname{gr}^pH^n(K^\bullet)$ is a subquotient of $E_\infty^{p,n-p}$ (Stacks, Lemma 12.24.6(2), tag 012Q).
-
-Prove that with $n=p+q$, $\Ker(d)\cap F^pK^n+F^{p+1}K^n\subset\bigcap_r(F^pK^n\cap d^{-1}(F^{p+r}K^{n+1})+F^{p+1}K^n)$ (Stacks, proof of Lemma 12.24.6, tag 012Q).
-
-Prove that with $n=p+q$, $\bigcup_r(F^pK^n\cap d(F^{p-r+1}K^{n-1})+F^{p+1}K^n)\subset\operatorname{Im}(d)\cap F^pK^n+F^{p+1}K^n$ (Stacks, proof of Lemma 12.24.6, tag 012Q).
 
 Prove that a bounded spectral sequence is bounded below (Stacks, Lemma 12.24.8(3), tag 0BDV).
 
