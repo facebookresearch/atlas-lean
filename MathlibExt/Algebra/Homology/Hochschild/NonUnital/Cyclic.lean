@@ -661,10 +661,11 @@ Splitting off the last face gives
 b_{n+1} = b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem bComplex_d_eq_bPrime_add_last (n : ℕ) :
     (bComplex k A).d (n + 1) n =
-      ModuleCat.ofHom (R := k)
+      (ModuleCat.ofHom (R := k)
         (X := A ⊗[k] TensorPower k (n + 1) A)
         (Y := A ⊗[k] TensorPower k n A)
-        (((bPrimeComplex k A).d (n + 1) n).hom) +
+        (((bPrimeComplex k A).d (n + 1) n).hom) :
+        chainLevel k A A (n + 1) ⟶ chainLevel k A A n) +
         (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
