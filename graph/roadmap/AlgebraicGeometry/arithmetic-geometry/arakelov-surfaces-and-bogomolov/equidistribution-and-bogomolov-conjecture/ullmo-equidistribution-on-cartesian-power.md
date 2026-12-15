@@ -1,6 +1,6 @@
 # Equidistribution of small points on a Cartesian power of a curve
 
-**Lemma.** Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. In the setting of [generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md), fix a sequence $y_n=(x_{n,1},\ldots,x_{n,g})\in X^g(\overline K)$ given by the [generic small points lemma](ullmo-generic-small-points-on-cartesian-power.md).
+Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. In the setting of [generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md), fix a sequence $y_n=(x_{n,1},\ldots,x_{n,g})\in X^g(\overline K)$ given by the [generic small points lemma](ullmo-generic-small-points-on-cartesian-power.md).
 
 Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, write $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$, and view algebraic points as complex points through $\sigma$. For $1\le i\le g$, let $\pi_i\colon X_{\mathbb C}^g\to X_{\mathbb C}$ be the $i$-th projection. Let $\nu$ be the [canonical Arakelov $(1,1)$-form](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md) on $X_{\mathbb C}$. For each $n$, write $O(y_n)=\operatorname{Gal}(\overline K/K)\cdot y_n$ for the finite, nonempty Galois orbit, $\#O(y_n)$ for its cardinality, and $\delta_\alpha$ for the Dirac probability measure at $\alpha\in X_{\mathbb C}^g$.
 
@@ -33,6 +33,8 @@ Here weak convergence means convergence of the integrals of every continuous rea
 - Ullmo, §4, proof of Lemma 4.1: uniform approximation of these heights using the admissible-metric approximation lemma invoked there.
 
 ## Expansion
+
+Define a number field: a finite field extension of $\mathbb Q$.
 
 - Define Zhang's admissible metrics on the relative dualizing sheaf at every place of $K$ and the resulting admissible dualizing sheaf $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
 - Define the admissible pairing $(\cdot,\cdot)_a$ and the admissible self-intersection $(\omega_a,\omega_a)_a$ (Zhang, Invent. Math. 112 (1993)).

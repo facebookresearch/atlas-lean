@@ -1,6 +1,6 @@
 # The sum map fails the pullback Haar measure identity
 
-**Lemma.** Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, and put $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$. Let $J$ be the [Jacobian](../../../algebraic-curves/jacobians-of-curves/jacobian.md) of $X$ and $J_{\mathbb C}$ its base change to $\mathbb C$. Choose a degree-one divisor class $D_0$ and let $j\colon X_{\mathbb C}\hookrightarrow J_{\mathbb C}$ be its [Abel–Jacobi embedding](../../../algebraic-curves/jacobians-of-curves/of-curve.md). Define
+Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, and put $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$. Let $J$ be the [Jacobian](../../../algebraic-curves/jacobians-of-curves/jacobian.md) of $X$ and $J_{\mathbb C}$ its base change to $\mathbb C$. Choose a degree-one divisor class $D_0$ and let $j\colon X_{\mathbb C}\hookrightarrow J_{\mathbb C}$ be its [Abel–Jacobi embedding](../../../algebraic-curves/jacobians-of-curves/of-curve.md). Define
 
 $$
 s\colon X_{\mathbb C}^g\to J_{\mathbb C},
@@ -38,6 +38,8 @@ the pulled-back top form vanishes at $P$, whereas $\pi_1^*\nu\wedge\cdots\wedge\
 - Ullmo, §4, conclusion of the proof of Theorem 1.1: the Weierstrass-point example and the everywhere strict positivity of the product Arakelov form.
 
 ## Expansion
+
+Define a number field: a finite field extension of $\mathbb Q$.
 
 Proof inputs: the translation-invariant differential and pullback computations, the existence and vanishing property of a Weierstrass point, and the strict positivity of the Arakelov form, as invoked in Ullmo, §4, conclusion of the proof of Theorem 1.1.
 
