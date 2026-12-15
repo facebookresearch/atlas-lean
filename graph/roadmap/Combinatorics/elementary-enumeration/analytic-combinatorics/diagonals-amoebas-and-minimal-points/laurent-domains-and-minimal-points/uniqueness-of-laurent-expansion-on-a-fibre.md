@@ -1,12 +1,12 @@
 # Uniqueness of a Laurent expansion on a log-modulus fibre
 
-Fix $u\in\mathbb R^n$ with $n\ge 1$. If a Laurent series
+Fix $u\in\mathbb R^n$ with $n\ge 1$, and let $\sum_{k\in\mathbb Z^n} b_k z^k$ be a Laurent series with complex coefficients. Suppose there are finite sets $F_1\subseteq F_2\subseteq\cdots$ with union $\mathbb Z^n$ such that the partial sums $\sum_{k\in F_N} b_k z^k$ converge uniformly to zero on the [log-modulus fibre](log-modulus-fibre.md) $T_u$, that is,
 
 $$
-\sum_{k\in\mathbb Z^n} b_k z^k
+\sup_{z\in T_u}\Bigl|\sum_{k\in F_N} b_k z^k\Bigr|\to 0\qquad (N\to\infty).
 $$
 
-converges uniformly to zero on the [log-modulus fibre](log-modulus-fibre.md) $T_u$, then $b_k=0$ for every $k\in\mathbb Z^n$.
+Then $b_k=0$ for every $k\in\mathbb Z^n$.
 
 ## Depends on
 

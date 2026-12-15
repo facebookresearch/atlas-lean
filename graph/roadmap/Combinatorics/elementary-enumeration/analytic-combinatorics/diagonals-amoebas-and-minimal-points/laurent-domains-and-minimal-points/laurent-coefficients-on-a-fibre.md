@@ -1,4 +1,4 @@
-# Laurent coefficient integral on a log-modulus fibre
+# Laurent coefficients from a log-modulus fibre
 
 Fix $u\in\mathbb R^n$ with $n\ge 1$. Suppose $\sum_{k\in\mathbb Z^n} b_k z^k$ is absolutely convergent on the [log-modulus fibre](log-modulus-fibre.md) $T_u$ with sum $g$. For each $m\in\mathbb Z^n$,
 
