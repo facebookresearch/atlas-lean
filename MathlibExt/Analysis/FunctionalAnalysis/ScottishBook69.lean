@@ -80,31 +80,26 @@ private theorem centerSets_subset (E : Type*) [PseudoMetricSpace E] (p q : E) (n
   | zero => exact Set.Subset.rfl
   | succ n ih => exact fun _ hx => ih hx.1
 
-private theorem centerSets_bounded (E : Type*) [PseudoMetricSpace E] (p q : E) (n : ℕ) :
-    Bornology.IsBounded (metricCenterSets E p q n) := by
-  apply Bornology.IsBounded.subset _ (centerSets_subset E p q n)
-  apply Metric.isBounded_iff.mpr
-  refine ⟨2 * dist p q, fun x hx y hy => ?_⟩
+/-- The zeroth metric center set of $p, q$ in a pseudometric space lies in the closed ball
+centered at $p$ with radius $d(p, q)$. -/
+private theorem centerSets_zero_subset_closedBall (E : Type*) [PseudoMetricSpace E] (p q : E) :
+    metricCenterSets E p q 0 ⊆ Metric.closedBall p (dist p q) := by
+  intro x hx
   change dist p x + dist x q = dist p q at hx
-  change dist p y + dist y q = dist p q at hy
-  have h := dist_triangle_left x y p
-  have hx0 := dist_nonneg (x := x) (y := q)
-  have hy0 := dist_nonneg (x := y) (y := q)
-  linarith
+  rw [Metric.mem_closedBall', ← hx]
+  exact le_add_of_nonneg_right dist_nonneg
+
+private theorem centerSets_bounded (E : Type*) [PseudoMetricSpace E] (p q : E) (n : ℕ) :
+    Bornology.IsBounded (metricCenterSets E p q n) :=
+  Metric.isBounded_closedBall.subset
+    ((centerSets_subset E p q n).trans (centerSets_zero_subset_closedBall E p q))
 
 private theorem centerSets_diam_le (E : Type*) [PseudoMetricSpace E] (p q : E) (n : ℕ) :
     Metric.diam (metricCenterSets E p q n) ≤ 2 * dist p q * (1 / 2 : ℝ) ^ n := by
   induction n with
   | zero =>
-    apply Metric.diam_le_of_forall_dist_le (by positivity)
-    intro x hx y hy
-    change dist p x + dist x q = dist p q at hx
-    change dist p y + dist y q = dist p q at hy
-    have h := dist_triangle_left x y p
-    have hx0 := dist_nonneg (x := x) (y := q)
-    have hy0 := dist_nonneg (x := y) (y := q)
-    simp only [pow_zero, mul_one]
-    linarith
+    simpa only [pow_zero, mul_one] using
+      Metric.diam_le_of_subset_closedBall dist_nonneg (centerSets_zero_subset_closedBall E p q)
   | succ n ih =>
     have h : Metric.diam (metricCenterSets E p q (n + 1)) ≤
         Metric.diam (metricCenterSets E p q n) / 2 :=
@@ -281,12 +276,7 @@ private theorem reflection_involutive (c : UpperHalfPlane) :
   apply UpperHalfPlane.coe_injective
   rw [reflection_coe, reflection_coe]
   have hi : (c.im : ℂ) ≠ 0 := by exact_mod_cast c.im_ne_zero
-  have hz : (z : ℂ) - c.re ≠ 0 := by
-    intro h
-    have h' := congrArg Complex.im h
-    simp only [Complex.sub_im, UpperHalfPlane.coe_im, Complex.ofReal_im,
-      sub_zero, Complex.zero_im] at h'
-    exact z.im_ne_zero h'
+  have hz : (z : ℂ) - c.re ≠ 0 := sub_ne_zero.mpr (UpperHalfPlane.ne_ofReal z c.re)
   field_simp
   ring
 
@@ -312,12 +302,7 @@ private theorem exists_reflection (p q : UpperHalfPlane) :
   apply UpperHalfPlane.coe_injective
   rw [reflection_coe]
   change (a : ℂ) - (Real.sqrt B : ℂ) ^ 2 / ((p : ℂ) - a) = (q : ℂ)
-  have hp : (p : ℂ) - a ≠ 0 := by
-    intro h
-    have h' := congrArg Complex.im h
-    simp only [Complex.sub_im, UpperHalfPlane.coe_im, Complex.ofReal_im,
-      sub_zero, Complex.zero_im] at h'
-    exact p.im_ne_zero h'
+  have hp : (p : ℂ) - a ≠ 0 := sub_ne_zero.mpr (UpperHalfPlane.ne_ofReal p a)
   have hsq : (Real.sqrt B : ℂ) ^ 2 = (B : ℂ) := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt hB.le]
   rw [hsq]
