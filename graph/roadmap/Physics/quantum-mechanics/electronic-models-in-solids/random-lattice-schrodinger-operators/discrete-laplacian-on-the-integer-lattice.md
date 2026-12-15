@@ -1,15 +1,19 @@
 # Discrete Laplacian on the integer lattice
 
-Let $d\ge 1$ be an integer, and let $e_1,\ldots,e_d$ be the standard coordinate vectors of $\mathbb Z^d$. The discrete Laplacian $H_0$ on $\ell^2(\mathbb Z^d;\mathbb C)$ is defined by
+Let $d\ge 1$ be an integer, and let $e_1,\ldots,e_d$ be the standard coordinate vectors of $\mathbb Z^d$. The discrete Laplacian $H_0$ on [$\ell^2(\mathbb Z^d;\mathbb C)$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), the space $L^2$ of counting measure on $\mathbb Z^d$ with values in $\mathbb C$, is defined by
 
 $$
 (H_0u)(n)=\sum_{\nu=1}^d\bigl(2u(n)-u(n+e_\nu)-u(n-e_\nu)\bigr),
 \qquad n\in\mathbb Z^d.
 $$
 
-## Expansion
+## Depends on
 
-- Define the Hilbert space $\ell^2(\mathbb Z^d;\mathbb C)$ of square-summable functions $\mathbb Z^d\to\mathbb C$ (Kirsch, §3.1).
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
