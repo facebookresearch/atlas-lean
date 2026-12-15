@@ -10,6 +10,10 @@ If, in addition, $\mathcal T$ is [complete and reversible](automaton-semigroups.
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the orbit $Q^*\circ\alpha$ of an infinite word $\alpha$ under products of states of an S-automaton $(Q,\Sigma,\delta)$ (D'Angeli, Francoeur, Rodaro and Wächter, §2).
