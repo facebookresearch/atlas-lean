@@ -8,7 +8,7 @@ W=\bigcup_{Q\in B_{2r-1}^i(\mathcal F)}Q,
 R=V(G)\setminus\bigcup_{Q\in B_{2r}^i(\mathcal F)}Q.
 $$
 
-Let $\mathcal R$ be the partition of $R$ into the nonempty equivalence classes of
+Let $\mathcal R$ be the [partition](../../../../SetTheory/sets-functions-relations/set-partition.md) of $R$ into the nonempty equivalence classes of
 
 $$
 x\sim y
