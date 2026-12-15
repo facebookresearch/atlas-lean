@@ -22,9 +22,7 @@ $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 
 ## Expansion
 
-- Prove $(J^{[q']})^{[1/q]} = J^{[q'/q]} \subseteq (J^{[1/q]})^{[q']}$ when $q'\geq q$ from the definitions of bracket powers and roots and iteration of bracket powers.
-- Prove $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$ for any ideal $K$ in a regular ring, with $e\geq e'$.
-- Prove $(J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}$ when $q\geq q'$ from minimality in the definition of the root and iteration of bracket powers.
+- Prove $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$ for any ideal $K$ in a regular ring, with $e\geq e'$ (used in Blickle–Mustață–Smith, proof of Lemma 2.4(4), arXiv pp. 4–5).
 
 ## Sources
 

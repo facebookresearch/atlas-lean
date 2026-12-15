@@ -17,12 +17,6 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 - [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
 
-## Expansion
-
-- Prove $I^{[1/q]} = (I^{[q']})^{[1/(qq')]}$ from the comparison between a bracket power and its root.
-- Prove $I^{[q']} \subseteq I^{q'}$: a bracket power lies in the ordinary power of the same exponent.
-- Prove $(I^{[q']})^{[1/(qq')]} \subseteq (I^{q'})^{[1/(qq')]}$ from preservation of inclusion by Frobenius roots.
-
 ## Related results
 
 - [Adding iteration indices composes the Frobenius endomorphisms](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/composition.md)
