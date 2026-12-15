@@ -11,12 +11,12 @@ module
 public import MathlibExt.ModelTheory.UnaryNegationFragment
 
 /-!
-# Extensions of the unary-negation fragment, and conservative reduction classes
+# Extensions of the unary-negation fragment
 
 `MathlibExt.ModelTheory.UnaryNegationFragment` gives the unary-negation fragment UNFO and its
 monadic fixed-point extension UNFP, as the raw syntax `UnaryNegation.Formula` cut down by
 `Formula.WellFormed`. This module gives the three extensions of those logics that the source
-shows to be undecidable, and the notion under which it shows it.
+shows to be undecidable.
 
 * `UnaryNegation.Formula.WellFormedNeq` is UNFO with inequalities, written there
   `UNFO`<sup>`≠`</sup>: negation is allowed on an equality between two free variables, whatever
@@ -26,6 +26,7 @@ shows to be undecidable, and the notion under which it shows it.
 * `UnaryNegation.NonMonadic` is the syntax of UNFP with fixed-point operators of arbitrary arity,
   with `NonMonadic.freeVars`, `NonMonadic.HasPolarity`, `NonMonadic.WellFormed` and
   `NonMonadic.Realize`. Arity one corresponds to the monadic case.
+
 The source states the undecidability of the first two through conservative reduction classes,
 which `CSLibExt.Logics.FirstOrder.ConservativeReduction` defines, since the computability of the
 reduction needs that library's fixed coding of sentences. The undecidability theorems themselves
@@ -91,7 +92,7 @@ carry arities, given by `ar : Fin p → ℕ`, and the fixed-point operator
 its body. Everything else is the syntax of `UnaryNegation.Formula`.
 
 Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 44, the paragraph before
-Theorem 7.2, with the monadic syntax in Section 2.1, p. 3. -/
+Theorem 7.2, with the monadic syntax in Section 2.1, pp. 3-4. -/
 inductive NonMonadic (L : Language) : {p : ℕ} → (Fin p → ℕ) → ℕ → Type _
   | rel {p : ℕ} {ar : Fin p → ℕ} {n k : ℕ} (r : L.Relations k) (xs : Fin k → Fin n) :
       NonMonadic L ar n
@@ -138,7 +139,7 @@ one free element variable, and every bound predicate occurs positively in its fi
 Unlike `Formula.WellFormed`, the bound predicate may have any arity.
 
 Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 44, the paragraph before
-Theorem 7.2, with the monadic conditions in Section 2.1, p. 3. -/
+Theorem 7.2, with the monadic conditions in Section 2.1, pp. 3-4. -/
 def WellFormed : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L ar n → Prop
   | _, _, _, .rel .. => True
   | _, _, _, .equal .. => True
