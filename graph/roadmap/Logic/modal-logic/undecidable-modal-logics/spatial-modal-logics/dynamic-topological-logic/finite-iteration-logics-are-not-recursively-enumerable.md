@@ -19,7 +19,7 @@ On the classes, the source (p. 4; p. 5).
 
 The source's proof (p. 8; p. 11).
 
-The source's claims beyond the statement above. Gabelaia, Kurucz, Wolter and Zakharyaschev, writing of "the satisfiability problem for $\mathcal{ML}^{\circ}_2$-formulas in dynamic topological structures", state: "In [21] it is proved that the problem is *undecidable*, even for models with finite iterations, if we consider DTSs with *homeomorphisms*." (p. 25); their reference [21] is the first source.
+The source's claims beyond the statement above. Gabelaia, Kurucz, Wolter and Zakharyaschev note that, by [21], satisfiability of $\mathcal{ML}^{\circ}_2$-formulas over dynamic topological structures is undecidable when the DTSs carry homeomorphisms, already when the models have finitely many iterations (p. 25); their reference [21] is the first source.
 
 ## Depends on
 
