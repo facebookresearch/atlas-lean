@@ -6,32 +6,25 @@ $$h_i=\sum_{j=1}^N a_{ij}^{q}v_j\quad(a_{ij}\in R).$$
 
 Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th powers. The resulting ideal does not depend on the chosen basis or generating family.
 
-Freeness over the entire subring of $q$th powers is an additional hypothesis.
-
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [The least ideal defining a Frobenius root](least-root.md)
-- [Frobenius power of an ideal](bracket-power.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Faithfully flat module](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
 
 ## Proof depends on
 
-- [Coefficient powers in a containing Frobenius power](coefficient-powers.md)
-- [A Frobenius membership test for the prime exponent](prime-frobenius-membership.md)
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md)
+- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the coordinate functionals of the chosen finite free basis.
 
 ## Expansion
 
-- Prove that the Frobenius map of $R$ is [faithfully flat](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md) (used in Blickle–Mustață–Smith, proof of Proposition 2.5, arXiv pp. 5–6).
-- Prove that, when the Frobenius map of $R$ is faithfully flat, for every [ideal](../../ideal.md) $J$ of $R$, every $u\in R$ and every integer $e\geq1$, $u^{p^e}\in J^{[p^e]}$ if and only if $u\in J$ (used in Blickle–Mustață–Smith, proof of Proposition 2.5, arXiv pp. 5–6).
+The reverse containment uses the coordinate functionals of a dual basis and the faithfully flat Frobenius test that a $q$th power in a bracket power comes from an element of the original ideal.
 
 ## Related results
 
@@ -40,4 +33,4 @@ Freeness over the entire subring of $q$th powers is an additional hypothesis.
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), §2.1, Proposition 2.5, equation (2) and the remark following it, p. 5; proof, pp. 5–6.
+- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), §2.1, Proposition 2.5, equation (2) and the remark following it, p. 5; proof, pp. 5–6. Freeness over the entire subring of $q$th powers is an additional hypothesis.
