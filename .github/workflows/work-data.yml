@@ -102,7 +102,7 @@ jobs:
       group: work-data-in-progress
       cancel-in-progress: false
     runs-on: 16-core-ubuntu
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: read
       pull-requests: read
@@ -129,6 +129,45 @@ jobs:
           name: job-list
           path: build
 
+      # LEGACY: once, the claims today's picker gives the pull requests opened before the cutover
+      # (work_in_progress.LEGACY_CUTOVER), from that picker as main had it at 7a967233, the last commit before it
+      # was replaced: on the first run, or a manual `full` run, while the release has no legacy-claims.json. That
+      # picker reads pull request text with this job's read-only token (about 250 GraphQL points, once); only its
+      # pull request numbers and job-list ids are kept, and they are checked before use and upload. A failure leaves
+      # the list without legacy claims, never stops it. Delete this step with the legacy claims.
+      - name: Make the legacy claims once
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FULL: ${{ inputs.run == 'full' }}
+          RELEASE: https://github.com/${{ github.repository }}/releases/download/work-data
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          if curl -sfIL -o /dev/null "$RELEASE/legacy-claims.json"; then exit 0; fi
+          if [[ "$FULL" != true ]] && curl -sfIL -o /dev/null "$RELEASE/in-progress.json.gz"; then exit 0; fi
+          tasks=build/tasks.json.gz
+          if [[ ! -f "$tasks" ]]; then
+            tasks="$RUNNER_TEMP/tasks.json.gz"
+            curl -sfL -o "$tasks" "$RELEASE/tasks.json.gz"
+          fi
+          old="$RUNNER_TEMP/legacy"
+          mkdir -p "$old/scripts/graph"
+          git fetch -q --depth=1 origin 7a967233c56adaa0269bab4bc9402be164b78ec0
+          git show FETCH_HEAD:scripts/graph/next_task.py > "$old/scripts/graph/next_task.py"
+          # The job list in the old picker's two formats.
+          gunzip -c "$tasks" | jq '{schema: "autoform-work/v2", commit, commit_date, items: [.tasks[]
+            | {node_id: .node, article_id: .id, ready: true, phase,
+               state: (if .phase == "statement" then "can_state" else "can_prove" end),
+               lean_targets: [.lean[] | {declaration: .}]}]}' > "$old/tasks.json"
+          gunzip -c "$tasks" | jq '{schema: "atlas-graph-tasks/v1", commit, commit_date,
+            nodes: [.nodes[] | {node_id: .id}]}' > "$old/graph-tasks.json"
+          python3 -I "$old/scripts/graph/next_task.py" --type author --json -n 1 \
+            --tasks "$old/tasks.json" --graph-tasks "$old/graph-tasks.json" \
+            | jq '{taken_by, graph: {taken_by: .graph.taken_by}}' > "$old/claims.json"
+          mv "$old/claims.json" build/legacy-claims.json
+
       # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids and
       # whether a comment's first line is `Review claim`, and writes the list and its label changes, or nothing
       # when nothing changed since the last run.
@@ -142,6 +181,7 @@ jobs:
           mkdir -p build
           args=(--output build/in-progress.json.gz --labels-out build/labels.json --plan)
           if [[ -f build/tasks.json.gz ]]; then args+=(--tasks build/tasks.json.gz); fi
+          if [[ -f build/legacy-claims.json ]]; then args+=(--legacy build/legacy-claims.json); fi
           if [[ "$FULL" == true ]]; then args+=(--full); fi
           python3 -I scripts/graph/work_in_progress.py "${args[@]}"
           if [[ -f build/in-progress.json.gz ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
@@ -154,6 +194,7 @@ jobs:
           path: |
             build/in-progress.json.gz
             build/labels.json
+            build/legacy-claims.json
           if-no-files-found: error
           retention-days: 3
 
@@ -205,13 +246,16 @@ jobs:
             python3 -I scripts/graph/work_tasks.py --check build/tasks.json.gz
             tasks=build/tasks.json.gz
           fi
-          python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks"
+          legacy=()
+          if [[ -f build/legacy-claims.json ]]; then legacy=(--legacy build/legacy-claims.json); fi
+          python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks" "${legacy[@]}"
           if ! gh release view work-data > /dev/null 2>&1; then
             gh release create work-data --prerelease --target main --title "Work data" \
               --notes "Job list and in-progress list for task picking (docs/contributing/picking-work.md)."
           fi
           if [[ -f build/tasks.json.gz ]]; then gh release upload work-data build/tasks.json.gz --clobber; fi
           gh release upload work-data build/in-progress.json.gz --clobber
+          if [[ -f build/legacy-claims.json ]]; then gh release upload work-data build/legacy-claims.json --clobber; fi
 
   labels:
     name: sync the stage labels
