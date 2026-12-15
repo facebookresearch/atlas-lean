@@ -14,7 +14,7 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 Prove that it suffices to prove the theorem for $D_0=\Omega^1_C/(2g-2)$ (Ullmo, §2, citing Zhang, Invent. Math. 112 (1993), Theorem 5.6).
 
-Prove that, in the notation of [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md) with $X=C$, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k)$ in $C(\overline K)$ with $h_{\omega_a}(t_k)\to0$ (Ullmo, §3, using Ullmo, Lemma 2.2).
+Prove that, in the notation of [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md) with $X=C$, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k)$ in $C(\overline K)$ with $h_{\omega_a}(t_k)\to0$ (Ullmo, §3).
 
 Prove that the sum map $s$ of [The sum map fails the pullback Haar measure identity](ullmo-sum-map-pullback-measure-inequality.md) is generically finite of degree $g!$ (Ullmo, proof of Lemma 4.4).
 

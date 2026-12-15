@@ -7,7 +7,7 @@ s\colon X_{\mathbb C}^g\to J_{\mathbb C},
 \qquad s(P_1,\ldots,P_g)=j(P_1)+\cdots+j(P_g).
 $$
 
-For $1\le i\le g$, let $\pi_i\colon X_{\mathbb C}^g\to X_{\mathbb C}$ be the $i$-th projection. Let $\nu$ be the [canonical Arakelov $(1,1)$-form](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md) on $X_{\mathbb C}$, and let $d\mu_H$ be the normalized [Haar](../../../../MeasureTheory/haar-measure/is-haar-measure.md) probability measure on $J_{\mathbb C}$. Interpret $s^*d\mu_H$ as the measure defined by pulling back the smooth $(g,g)$-form representing $d\mu_H$.
+For $1\le i\le g$, let $\pi_i\colon X_{\mathbb C}^g\to X_{\mathbb C}$ be the $i$-th projection. Let $\nu$ be the [canonical Arakelov $(1,1)$-form](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md) on $X_{\mathbb C}$, and let $d\mu_H$ be the normalized [Haar](../../../../MeasureTheory/haar-measure/is-haar-measure.md) [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $J_{\mathbb C}$. Interpret $s^*d\mu_H$ as the measure defined by pulling back the smooth $(g,g)$-form representing $d\mu_H$.
 
 The measures on $X_{\mathbb C}^g$ satisfy
 
@@ -21,6 +21,7 @@ $$
 - [Abel–Jacobi map](../../../algebraic-curves/jacobians-of-curves/of-curve.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
