@@ -9,6 +9,10 @@ Let $d\ge1$. Let $\mu$ be a [Borel](../../../../MeasureTheory/measurable-spaces/
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §2.2, (2.13), p. 66, and (2.22), p. 68.
