@@ -16,7 +16,8 @@ import Domains.Economics.SupplyChainEconomy
 On the one-link network in which firm `0` buys from firm `1`: the link is a production network;
 summing gross profits cancels every intermediate sale and transfer, leaving the final good
 producer's output minus all labour; and, when the contracted price makes the input unprofitable,
-the labour-only allocation is an outcome for every pair of fixed costs, positive ones included.
+the labour-only allocation is an outcome for every pair of fixed costs that the labour supply
+covers, positive ones included.
 -/
 
 open Domains.Economics.SupplyChain
@@ -42,9 +43,10 @@ example (κ : Contracts 1) (α : Allocation 1) :
 
 /-- If the contracted price makes the input from firm `1` unprofitable for firm `0` (`hF`), the
 allocation in which firm `0` produces `L` units with labour alone, firm `1` is idle and the
-household consumes `L - (c 0 1 + s 0 1)` is an outcome of the one-link network, whatever the fixed
-costs. -/
+household consumes `L - (c 0 1 + s 0 1)` is an outcome of the one-link network, whenever the fixed
+costs on the link do not exceed `L` (`hc`), so that consumption is nonnegative. -/
 example {d : ℕ} (E : SupplyChainEconomy 1 d) (κ : Contracts 1) (hL : 0 ≤ E.L)
+    (hc : E.c 0 1 + E.s 0 1 ≤ E.L)
     (hF : ∀ (I : Finset (Fin (1 + 1))) (L' : ℝ) (X' : Fin (1 + 1) → ℝ),
       (∀ j ∈ I, ((0 : Fin (1 + 1)), j) ∈ oneLink) → 0 ≤ L' → (∀ j, 0 ≤ X' j) →
         E.F 0 I (E.A 0 I) L' (fun j : I => X' j.1) ≤ L' + (κ (0, 1)).1 * X' 1) :
@@ -70,6 +72,7 @@ example {d : ℕ} (E : SupplyChainEconomy 1 d) (κ : Contracts 1) (hL : 0 ≤ E.
       · intro I' L' X' _ hL' _ _ _
         simp +decide [Finset.filter_singleton, hL']
   · unfold HouseholdOptimal
+    refine ⟨by dsimp only; linarith, ?_⟩
     simp +decide [netProfit, grossProfit, Fin.sum_univ_succ, Finset.filter_singleton]
     ring
   · unfold MarketsClear

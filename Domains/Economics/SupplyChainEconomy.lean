@@ -154,16 +154,19 @@ def CostMinimizing (E : SupplyChainEconomy n d) (G : Finset (Fin (n + 1) × Fin 
       α.lab i + ∑ e ∈ G.filter (fun e => e.1 = i), (κ e).1 * α.x e ≤
         L' + ∑ e ∈ G.filter (fun e => e.1 = i), (κ e).1 * X' e.2
 
-/-- **Household optimization.** The household's consumption `Y` meets its budget constraint
-`Y = L + ∑ i, φ i`, where `φ i` is firm `i`'s net profit. The constraint is an equality, so this is
-the only consumption it allows.
+/-- **Household optimization.** The household's consumption `Y` of the final good is nonnegative
+and meets its budget constraint `Y = L + ∑ i, φ i`, where `φ i` is firm `i`'s net profit. The
+constraint is an equality, so this is the only consumption it allows. With consumption
+nonnegative, no outcome exists when the fixed costs exceed what the economy can produce, as the
+source notes.
 
 Source: D. Acemoglu and A. Tahbaz-Salehi, "The Macroeconomics of Supply Chain Disruptions",
 Review of Economic Studies 92(2), 656–695 (2025), §2, the budget constraint with `w = P = 1`,
-p. 662, and §3.1, Definition 1(i), p. 665. -/
+p. 662, §3.1, Definition 1(i), p. 665, and §3.2, the remark that no exogenous network equilibrium
+exists when the fixed costs exceed the total output the economy can produce, p. 666. -/
 def HouseholdOptimal (E : SupplyChainEconomy n d) (G : Finset (Fin (n + 1) × Fin (n + 1)))
     (κ : Contracts n) (α : Allocation n) : Prop :=
-  α.Y = E.L + ∑ i, netProfit E G κ α i
+  0 ≤ α.Y ∧ α.Y = E.L + ∑ i, netProfit E G κ α i
 
 /-- **Market clearing.** Each intermediate good `j ≠ 0` is used as an input by its customers,
 `y j = ∑_{(i, j) ∈ G} x (i, j)`; the final good covers consumption and all fixed costs,
