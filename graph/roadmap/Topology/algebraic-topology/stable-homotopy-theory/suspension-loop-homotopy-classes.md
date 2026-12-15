@@ -7,9 +7,13 @@ Let $X$ and $K$ be [based spaces](based-space.md) that are CW complexes. Write $
 - [Based Space](based-space.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Prove the bijection $\langle\Sigma X,K\rangle=\langle X,\Omega K\rangle$ from the adjunction and the bijection on homotopy classes induced by a weak homotopy equivalence (Hatcher, Section 4.3, pp. 396–397, and Proposition 4.22).
+- Prove that a weak homotopy equivalence $K\to K'$ of based spaces induces a bijection $\langle X,K\rangle\to\langle X,K'\rangle$ for every based CW complex $X$ (Hatcher, Proposition 4.22).
 
 ## Sources
 
