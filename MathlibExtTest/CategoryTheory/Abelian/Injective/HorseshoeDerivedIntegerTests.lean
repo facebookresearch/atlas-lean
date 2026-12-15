@@ -270,17 +270,17 @@ private def twiceLift : Functor.RightDerived.HorseshoeData.Hom H H twiceSequence
   ψ₂ := (2 : ℕ) • 𝟙 H.res₂.cocomplex
   ψ₃ := (2 : ℕ) • 𝟙 H.res₃.cocomplex
   lift₁ := by
-    simpa only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
-      Preadditive.comp_nsmul, Category.comp_id, Category.id_comp] using
-      (Preadditive.nsmul_comp (𝟙 S.X₁) (H.res₁.ι.f 0) 2).symm
+    simp only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f]
+    simp only [two_nsmul, Preadditive.comp_add, Preadditive.add_comp,
+      Category.comp_id, Category.id_comp]
   lift₂ := by
-    simpa only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
-      Preadditive.comp_nsmul, Category.comp_id, Category.id_comp] using
-      (Preadditive.nsmul_comp (𝟙 S.X₂) (H.res₂.ι.f 0) 2).symm
+    simp only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f]
+    simp only [two_nsmul, Preadditive.comp_add, Preadditive.add_comp,
+      Category.comp_id, Category.id_comp]
   lift₃ := by
-    simpa only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
-      Preadditive.comp_nsmul, Category.comp_id, Category.id_comp] using
-      (Preadditive.nsmul_comp (𝟙 S.X₃) (H.res₃.ι.f 0) 2).symm
+    simp only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f]
+    simp only [two_nsmul, Preadditive.comp_add, Preadditive.add_comp,
+      Category.comp_id, Category.id_comp]
   comm_φf := by
     simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
       Category.comp_id, Category.id_comp]
@@ -293,8 +293,9 @@ private def twiceWindow : H.longSequence F 0 1 rfl ⟶ H.longSequence F 0 1 rfl 
 
 private theorem twiceWindow_quotient :
     (twiceWindow.app 2) quotientIdentity = (2 : ℕ) • quotientIdentity := by
-  have hm : twiceWindow.app 2 = (2 : ℕ) • 𝟙 ((F.rightDerived 0).obj Q) := by
-    change (twiceLift.longSequenceHom F 0 1 rfl).app 2 = _
+  have hm : twiceWindow.app 2 = (2 : ℕ) • 𝟙 _ := by
+    change (twiceLift.longSequenceHom F 0 1 rfl).app 2 =
+      (2 : ℕ) • 𝟙 ((F.rightDerived 0).obj S.X₃)
     rw [Functor.RightDerived.HorseshoeData.Hom.longSequenceHom_app_2]
     let G := F.mapHomologicalComplex (ComplexShape.up ℕ) ⋙
       HomologicalComplex.homologyFunctor AddCommGrpCat.{0} (ComplexShape.up ℕ) 0
@@ -303,21 +304,22 @@ private theorem twiceWindow_quotient :
         (2 : ℕ) • 𝟙 (G.obj H.res₃.cocomplex) := by
       rw [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
     have hnat := InjectiveResolution.isoRightDerivedObj_hom_naturality
-      ((2 : ℕ) • (𝟙 Q)) H.res₃ H.res₃ twiceLift.ψ₃ twiceLift.lift₃ F 0
-    change (F.rightDerived 0).map ((2 : ℕ) • (𝟙 Q)) ≫ e.hom =
+      ((2 : ℕ) • (𝟙 S.X₃)) H.res₃ H.res₃ twiceLift.ψ₃ twiceLift.lift₃ F 0
+    change (F.rightDerived 0).map ((2 : ℕ) • (𝟙 S.X₃)) ≫ e.hom =
       e.hom ≫ G.map ((2 : ℕ) • (𝟙 H.res₃.cocomplex)) at hnat
     rw [hmap] at hnat
     apply (cancel_mono e.hom).1
     exact hnat.trans (by
-      simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
+      simp only [two_nsmul, Preadditive.comp_add, Preadditive.add_comp,
         Category.comp_id, Category.id_comp])
-  simpa using congrArg
-    (fun f : (F.rightDerived 0).obj Q ⟶ (F.rightDerived 0).obj Q => f quotientIdentity) hm
+  rw [hm]
+  simp only [two_nsmul, AddCommGrpCat.hom_add_apply, AddCommGrpCat.id_apply]
 
 private theorem twiceWindow_boundary :
     (twiceWindow.app 3) boundaryIdentity = (2 : ℕ) • boundaryIdentity := by
-  have hm : twiceWindow.app 3 = (2 : ℕ) • 𝟙 ((F.rightDerived 1).obj Z) := by
-    change (twiceLift.longSequenceHom F 0 1 rfl).app 3 = _
+  have hm : twiceWindow.app 3 = (2 : ℕ) • 𝟙 _ := by
+    change (twiceLift.longSequenceHom F 0 1 rfl).app 3 =
+      (2 : ℕ) • 𝟙 ((F.rightDerived 1).obj S.X₁)
     rw [Functor.RightDerived.HorseshoeData.Hom.longSequenceHom_app_3]
     let G := F.mapHomologicalComplex (ComplexShape.up ℕ) ⋙
       HomologicalComplex.homologyFunctor AddCommGrpCat.{0} (ComplexShape.up ℕ) 1
@@ -326,16 +328,16 @@ private theorem twiceWindow_boundary :
         (2 : ℕ) • 𝟙 (G.obj H.res₁.cocomplex) := by
       rw [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
     have hnat := InjectiveResolution.isoRightDerivedObj_hom_naturality
-      ((2 : ℕ) • (𝟙 Z)) H.res₁ H.res₁ twiceLift.ψ₁ twiceLift.lift₁ F 1
-    change (F.rightDerived 1).map ((2 : ℕ) • (𝟙 Z)) ≫ e.hom =
+      ((2 : ℕ) • (𝟙 S.X₁)) H.res₁ H.res₁ twiceLift.ψ₁ twiceLift.lift₁ F 1
+    change (F.rightDerived 1).map ((2 : ℕ) • (𝟙 S.X₁)) ≫ e.hom =
       e.hom ≫ G.map ((2 : ℕ) • (𝟙 H.res₁.cocomplex)) at hnat
     rw [hmap] at hnat
     apply (cancel_mono e.hom).1
     exact hnat.trans (by
-      simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
+      simp only [two_nsmul, Preadditive.comp_add, Preadditive.add_comp,
         Category.comp_id, Category.id_comp])
-  simpa using congrArg
-    (fun f : (F.rightDerived 1).obj Z ⟶ (F.rightDerived 1).obj Z => f boundaryIdentity) hm
+  rw [hm]
+  simp only [two_nsmul, AddCommGrpCat.hom_add_apply, AddCommGrpCat.id_apply]
 
 private theorem twiceWindow_delta_square :
     (twiceWindow.app 3) (delta quotientIdentity) =
@@ -350,14 +352,18 @@ private theorem twiceWindow_delta_square :
     f quotientIdentity) hs
 
 private theorem quotient_identity_order_three : (3 : ℕ) • quotientIdentity = 0 := by
-  have hraw : (3 : ℕ) • (𝟙 Q : Q ⟶ Q) = 0 := by
+  have hraw : (3 : ℕ) • (𝟙 Q : F.obj Q) = 0 := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
     change (3 : ℕ) • x = 0
     rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  simpa only [quotientIdentity, hraw, map_zero] using
-    ((F.toRightDerivedZero.app Q).hom.map_nsmul 3 (𝟙 Q : Q ⟶ Q)).symm
+  change (3 : ℕ) • (F.toRightDerivedZero.app Q) (𝟙 Q : F.obj Q) = 0
+  calc
+    _ = (F.toRightDerivedZero.app Q) ((3 : ℕ) • (𝟙 Q : F.obj Q)) :=
+      ((F.toRightDerivedZero.app Q).hom.map_nsmul 3 (𝟙 Q : F.obj Q)).symm
+    _ = (F.toRightDerivedZero.app Q) (0 : F.obj Q) := by rw [hraw]
+    _ = 0 := (F.toRightDerivedZero.app Q).hom.map_zero
 
 private theorem quotient_identity_twice_ne_self :
     (2 : ℕ) • quotientIdentity ≠ quotientIdentity := by
