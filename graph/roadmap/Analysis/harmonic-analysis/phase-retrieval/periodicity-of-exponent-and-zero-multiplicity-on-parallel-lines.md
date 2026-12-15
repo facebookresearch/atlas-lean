@@ -4,11 +4,11 @@ For a nonzero entire function $F \colon \mathbb{C} \to \mathbb{C}$, let $m_F(z)$
 
 ## Expansion
 
-If nonzero entire functions agree in modulus on two distinct parallel lines, the difference $m_F - m_H$ of their zero-counting functions is periodic (Wellershoff 2022, Lemma 2).
+Prove part (2): that equal modulus of nonzero entire functions $F, H$ on two distinct parallel lines $\mathbb{R} + iX$ implies $2i(x - y)$-periodicity of $m_F - m_H$ (Wellershoff 2022, Lemma 2).
 
 ## Proof depends on
 
-- [Schwarz reflection principle](../../complex-analysis/cauchy-theory/schwarz-reflection.md) for part (1).
+- [Schwarz reflection principle](../../complex-analysis/cauchy-theory/schwarz-reflection.md)
 - Periodicity of $m_F - m_H$ in part (2) (Wellershoff 2022, Lemma 2).
 
 ## Sources
