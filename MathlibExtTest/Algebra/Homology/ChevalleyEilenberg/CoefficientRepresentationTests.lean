@@ -242,7 +242,7 @@ example : transportedData.d 1 ≠ differential ℤ Mat 1 := by
 
 private abbrev bundledH0 := coefficientHomologyFunctor ℤ Mat 0
 private abbrev bundledCoinvariants := coefficientCoinvariantsFunctor ℤ Mat
-private def bundledTrace : M ⟶ T := LieModuleCat.ofHom traceMap
+private def bundledTrace : M ⟶ T := LieModuleCat.ofHom ℤ Mat traceMap
 
 private def trivialH0Class (a : ℤ) : bundledH0.obj T :=
   (coefficientComplex ℤ Mat T).isoHomologyι₀.inv
