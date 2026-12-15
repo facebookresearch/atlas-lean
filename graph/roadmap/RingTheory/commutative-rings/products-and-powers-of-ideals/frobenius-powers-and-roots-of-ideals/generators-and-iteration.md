@@ -16,7 +16,7 @@ $$(J^{[q]})^{[q']}=J^{[qq']}.$$
 
 ## Expansion
 
-The proof inputs are additivity of the Frobenius iterate on finite sums and its multiplicativity on a product of a scalar with an ideal generator.
+- Prove that in a commutative ring of prime characteristic $p$, for $q=p^e$ and elements $a_1,\ldots,a_t,u_1,\ldots,u_t$, one has $\bigl(\sum_i a_iu_i\bigr)^q=\sum_i a_i^q u_i^q$ (used without proof in Blickle, Mustață and Smith, §2, p. 3).
 
 ## Related results
 
