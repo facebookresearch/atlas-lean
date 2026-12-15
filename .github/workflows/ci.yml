@@ -264,8 +264,7 @@ jobs:
             git cat-file -e "$GROUP_BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$GROUP_BASE"
             base=(--base "$GROUP_BASE")
           fi
-          uv run --locked --project "$AUTOFORM" --with jsonschema==4.26.0 \
-            python scripts/graph/check_mathgraph_map.py "${base[@]}"
+          uv run --locked --project "$AUTOFORM" python scripts/graph/check_mathgraph_map.py "${base[@]}"
 
       # The commit the two report-only checks below compare with: a merge group's base commit, the commit a push moved
       # main from, or a manual run's first parent, fetched when the checkout lacks it. Without one, they are skipped.
@@ -351,12 +350,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
-      # The graph scripts' unit tests, which blueprint-pages.yml ran until its retirement, with AutoformBot's packages
-      # (jsonschema for the import map's). These read the committed graph data, so they run every time.
+      # The graph scripts' unit tests, which blueprint-pages.yml ran until its retirement, with AutoformBot's locked
+      # packages and nothing else. These read the committed graph data, so they run every time.
       - name: Test the graph scripts
         timeout-minutes: 10
         run: >-
-          uv run --locked --project "$AUTOFORM" --with jsonschema==4.26.0
+          uv run --locked --project "$AUTOFORM"
           python -m unittest
           scripts.graph.test_generate_wiki_navigation
           scripts.graph.test_generate_wiki_docstrings
