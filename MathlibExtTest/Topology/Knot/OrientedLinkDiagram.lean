@@ -12,6 +12,7 @@ import Mathlib.Tactic.NormNum
 
 open MathlibExt.Topology.Knot MathlibExt.Topology.Knot.RegularProjection
 open MathlibExt.Topology.Knot.Euclidean
+open SimpleGraph.PolygonalDrawing.Drawing (cross2)
 
 namespace MathlibExtTest.Topology.Knot.OrientedLinkDiagram
 
@@ -21,23 +22,23 @@ private noncomputable def leftRising : R2 := WithLp.toLp 2 ![(-1 : ℝ), 1]
 private noncomputable def rightFalling : R2 := WithLp.toLp 2 ![(1 : ℝ), -1]
 
 private noncomputable def positive : CrossingFrame :=
-  ⟨rising, leftRising, by norm_num [crossingDet, rising, leftRising]⟩
+  ⟨rising, leftRising, by norm_num [cross2, rising, leftRising]⟩
 
 private noncomputable def negative : CrossingFrame :=
-  ⟨rising, rightFalling, by norm_num [crossingDet, rising, rightFalling]⟩
+  ⟨rising, rightFalling, by norm_num [cross2, rising, rightFalling]⟩
 
 example : positive.sign = 1 := by
-  norm_num [CrossingFrame.sign, positive, crossingDet, rising, leftRising]
+  norm_num [CrossingFrame.sign, positive, cross2, rising, leftRising]
 
 example : negative.sign = -1 := by
-  norm_num [CrossingFrame.sign, negative, crossingDet, rising, rightFalling]
+  norm_num [CrossingFrame.sign, negative, cross2, rising, rightFalling]
 
 -- Local crossing-frame data of a three-crossing positive trefoil diagram. No smooth
 -- parametrization or knot-type recognition for these three frames is asserted.
 private noncomputable def trefoilFrames (_ : Fin 3) : CrossingFrame := positive
 
 private lemma trefoil_writhe : CrossingFrame.writhe trefoilFrames = 3 := by
-  norm_num [CrossingFrame.writhe, CrossingFrame.sign, trefoilFrames, positive, crossingDet,
+  norm_num [CrossingFrame.writhe, CrossingFrame.sign, trefoilFrames, positive, cross2,
     rising, leftRising]
 
 example : CrossingFrame.writhe trefoilFrames = 3 := trefoil_writhe
