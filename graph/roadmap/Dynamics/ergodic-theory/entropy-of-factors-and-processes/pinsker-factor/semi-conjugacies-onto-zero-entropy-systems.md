@@ -17,8 +17,7 @@ The source asks to show that the Pinsker factor "est un facteur d’entropie nul
 
 ## Proof depends on
 
-- [Conditional entropy of pulled-back partitions](entropy-of-finite-partitions/naturality-of-conditional-entropy.md), in its particular case for entropies, applied to $\theta$ and the dynamical refinements of $\{B', {}^cB'\}$.
-- [Dynamical refinement commutes with pullback along a factor map](../../kolmogorov-sinai-entropy/iterate-join-preimage.md), for $\pi = \theta$ and the restrictions of $\phi$ and $\phi'$ to $X_0$ and $X'_0$.
+- [Relative entropy of a pulled-back partition under an a.e. factor map](../../kolmogorov-sinai-entropy/entropy-rel-preimage-of-ae.md), with $T = \phi$, $S = \phi'$ and $\eta = (B', X' \setminus B')$, applied for $B' \ne X'$ to the extension of $\theta$ to $X$ that is constant on $X \setminus X_0$ with its value in $X' \setminus B'$: that extension pulls $\eta$ back to $(\theta^{-1}(B'), X \setminus \theta^{-1}(B'))$, and it commutes with the maps on $X_0$, a set of full measure. For $B' = X'$, $\theta^{-1}(X') = X_0$; as $\phi^{-1}(X_0) = X_0$ and $\mu(X \setminus X_0) = 0$, every dynamical refinement of $\{X_0, X \setminus X_0\}$ has entropy $0$.
 - [Relative entropy is bounded by the Kolmogorov–Sinai entropy](../../kolmogorov-sinai-entropy/entropy-rel-le-ks-entropy.md)
 
 ## Sources

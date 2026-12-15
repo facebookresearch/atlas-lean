@@ -8,7 +8,6 @@ $$h_{\mu|_{\Pi(\phi)}}(\phi) = 0.$$
 
 - [Pinsker algebra of a measure-preserving map](pinsker-algebra.md)
 - [The Pinsker algebra defines a factor through the identity map](pinsker-factor-is-a-factor.md)
-- [Kolmogorov–Sinai entropy](../../kolmogorov-sinai-entropy/ks-entropy.md)
 - [Entropy of a transformation relative to a partition](../../kolmogorov-sinai-entropy/entropy-rel.md)
 
 ## Proof depends on
