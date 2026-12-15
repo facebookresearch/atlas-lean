@@ -48,7 +48,7 @@ normalizing sum is positive; no upper bound on `ρ` is assumed. This is a balanc
 not a stationarity or an arrival-seen probability result.
 
 Source: José Figueroa-O’Farrill, *Mathematics for Informatics 4a*, Lecture 21, slides 4–6. -/
-public theorem erlang_loss_balance_iff (c : ℕ) (_hc : 1 ≤ c) {arrival service : ℝ}
+public theorem erlang_loss_balance_iff (c : ℕ) {arrival service : ℝ}
     (harrival : 0 ≤ arrival) (hservice : 0 < service) (π : Fin (c + 1) → ℝ) :
     let ρ := arrival / service
     let w : Fin (c + 1) → ℝ := fun j ↦ ρ ^ j.val / j.val.factorial
