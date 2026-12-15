@@ -1,6 +1,6 @@
 # Injective module
 
-Let $R$ be a ring and let $J$ be an [$R$-module](../../../../Algebra/modules/module.md). The module $J$ is *injective* if, for every pair
+Let $R$ be a [ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and let $J$ be an [$R$-module](../../../../Algebra/modules/module.md). The module $J$ is *injective* if, for every pair
 of $R$-modules $M$ and $N$, every injective [$R$-linear map](../../../../Algebra/modules/linear-map.md) $u : M \to N$ and every $R$-linear map
 $f : M \to J$, there exists an $R$-linear map $g : N \to J$ such that
 
@@ -12,6 +12,7 @@ $$
 
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Sources
 
