@@ -18,6 +18,8 @@ public import Mathlib.Tactic.Linarith
 /-!
 # Ising Cardy boundary coefficients and boundary entropy
 
+Finite Ising modular data determine Cardy multiplicities, annulus agreement and boundary entropy.
+
 ## i. Overview
 
 The critical Ising model has three primary labels, ordered as identity, energy and spin.
@@ -74,9 +76,14 @@ inductive BoundaryCondition
   deriving DecidableEq
 
 /-- The primary labeling a Cardy boundary: identity for fixed positive, energy for fixed
-negative, and spin for free. Konechny identifies the free/fixed entropy normalization.
+negative, and spin for free. This assignment is derived here: the spin label alone has vacuum
+coefficient one, matching Konechny's free boundary entropy zero. Assigning the identity label
+to the fixed positive sign is a convention. This differs from the boundary-condition reading
+on Cardy's p.14; his displayed states supply the coefficients.
 
-Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((43)–(45), pp.13–14)][cardy2004boundary-v2];
+[A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
 (§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
 def boundaryLabel : BoundaryCondition → Primary
   | .fixedPlus => 0
@@ -142,7 +149,7 @@ lemma sMatrix_symm (a b : Primary) : sMatrix a b = sMatrix b a := by
 lemma sMatrix_vacuum_pos (i : Primary) : 0 < sMatrix 0 i := by
   fin_cases i <;> norm_num [sMatrix]
 
-/-- The prescribed real Ising S matrix squares to the identity.
+/-- The Ising S matrix displayed by Cardy squares to the identity (derived here).
 
 Source: [J. Cardy, *Boundary Conformal Field Theory*
 ((42), p.13)][cardy2004boundary-v2]. -/
@@ -227,13 +234,20 @@ theorem boundaryG_fixedPlus : boundaryG .fixedPlus = 1 / Real.sqrt 2 := by
   nlinarith
 
 /-- The fixed negative boundary has the same vacuum g factor as the fixed positive boundary.
+The coefficients come from Cardy's displayed state; its identification with the named
+boundary condition is derived here using the `boundaryLabel` convention and Konechny's
+free/fixed entropy normalization.
 
 Source: [J. Cardy, *Boundary Conformal Field Theory*
-((44), (50)–(51), pp.13–14)][cardy2004boundary-v2]. -/
+((44), (50)–(51), pp.13–14)][cardy2004boundary-v2];
+[A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
 theorem boundaryG_fixedMinus : boundaryG .fixedMinus = 1 / Real.sqrt 2 := by
   exact boundaryG_fixedPlus
 
 /-- The free boundary has vacuum g factor one.
+The coefficients come from Cardy's displayed state; its identification with the free
+boundary condition is derived here using `boundaryLabel` and Konechny's free entropy zero.
 
 Source: [J. Cardy, *Boundary Conformal Field Theory*
 ((45), (50)–(51), pp.13–14)][cardy2004boundary-v2];
