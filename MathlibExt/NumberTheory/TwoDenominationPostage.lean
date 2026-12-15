@@ -63,7 +63,8 @@ private lemma range_of_first (h r f : ℕ) (hr : 1 ≤ r)
 range equals $h$ for $h\le r-2$ and equals $r(h+3-r)-2$ otherwise.
 
 Source: A. Tripathi, *The Postage Stamp Problem and Arithmetic in Base r*, Corollary 1, p. 3,
-<https://web.iitd.ac.in/~atripath/publications/PSP_base_r.pdf>. -/
+<https://web.iitd.ac.in/~atripath/publications/PSP_base_r.pdf>, which states this for $h\ge1$.
+The case $h=0$ is derived here. -/
 public theorem twoStampRange_eq (h r : ℕ) (hr : 2 ≤ r) :
     twoStampRange h r = if h ≤ r - 2 then h else r * (h + 3 - r) - 2 := by
   split_ifs with H
