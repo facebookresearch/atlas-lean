@@ -1,6 +1,6 @@
 # Order-one-time recovery from the uniform start above the threshold (k − 2)/2
 
-For $k > 2$ and $\lambda = N^\alpha$ with $\alpha > (k-2)/2$, Langevin dynamics and gradient descent for the spiked spherical Hamiltonian, started uniformly on the upper hemisphere, reach correlation $1 - \varepsilon$ with the planted direction in order-one time.
+For $k > 2$ and $\lambda = N^\alpha$ with $\alpha > (k-2)/2$, Langevin dynamics and gradient descent for the spiked spherical Hamiltonian, started uniformly on the upper hemisphere, reach correlation $1 - \varepsilon$ with the planted direction in order-one time, with probability tending to one, $\mathbb P$-almost surely.
 
 **Theorem (Ben Arous–Gheissari–Jagannath, Theorem 2.1(1)).** In the setting of [Langevin dynamics for a spiked isotropic spin-glass Hamiltonian on the sphere](spiked-spherical-langevin-dynamics.md), fix $\xi$, $\beta \in (0, \infty) \cup \{\infty\}$ and an integer $k > 2$, and let $\lambda = N^\alpha$ with $\alpha > (k-2)/2$. Let $\mathrm{vol}^+$ be the normalized volume measure on $\mathcal S^N \cap \{x_1 > 0\}$. Then for every $\varepsilon > 0$ there is a $T_0$ such that for every $T \ge T_0$,
 
@@ -17,7 +17,7 @@ $$\lim_{N\to\infty} \int_{\{x_1 > 0\}} Q_x\Bigl(\min_{t \in [T_0, T]} m_N(X_t^\b
 
 ## Background
 
-- [Spiked Gaussian tensor model and maximum-likelihood landscape](../kac-rice-and-random-landscapes/spiked-tensor-model-and-mle-landscape.md): the spiked Gaussian $p$-tensor landscape, the case $\xi(t) = t^k$ with integer $k$, written on the unit sphere
+- [Spiked Gaussian tensor model and maximum-likelihood landscape](../kac-rice-and-random-landscapes/spiked-tensor-model-and-mle-landscape.md): the spiked Gaussian $p$-tensor landscape $f$ on the unit sphere; for integer $k = p$, $H(x) = -N f(x/\sqrt N)$ is the case $\xi(t) = t^k/2$
 - [Equatorial vanishing obstruction for degree-p rank-one spikes (p >= 3)](spiked-p3-equatorial-band-obstruction.md): the vanishing curvature of the spike near the equator, where the uniform start has correlation of order $N^{-1/2}$
 - [Low-degree hardness of tensor principal component analysis](../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/tensor-pca-low-degree-hardness.md): low-degree polynomial algorithmic threshold $\lambda \asymp N^{(p-2)/4}$ for spiked tensor PCA
 

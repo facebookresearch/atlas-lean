@@ -1,6 +1,6 @@
 # Order-one-time strong recovery under the conditions on initial data
 
-For $k > 2$ and $\lambda = N^\alpha$, Langevin dynamics and gradient descent for the spiked spherical Hamiltonian reach correlation $1 - \varepsilon$ with the planted direction in order-one time from any initial data satisfying Condition 2, as soon as $\alpha > (k-2)/2$ under the weak Condition 1 at level $\infty$, or $\alpha > \alpha_c(n)$ under Condition 1 at level $n$.
+For $k > 2$ and $\lambda = N^\alpha$, Langevin dynamics and gradient descent for the spiked spherical Hamiltonian reach correlation $1 - \varepsilon$ with the planted direction in order-one time, with probability tending to one, $\mathbb P$-almost surely, from any initial data satisfying Condition 2, as soon as $\alpha > (k-2)/2$ under the weak Condition 1 at level $\infty$, or $\alpha > \alpha_c(n)$ under Condition 1 at level $n$.
 
 **Theorem (Ben Arous–Gheissari–Jagannath, Theorem 2.4).** In the setting of [Langevin dynamics for a spiked isotropic spin-glass Hamiltonian on the sphere](spiked-spherical-langevin-dynamics.md), fix $\xi$, $\beta \in (0, \infty) \cup \{\infty\}$ and an integer $k > 2$, let $\lambda = N^\alpha$, and let $\mu_N$ be random probability measures on $\mathcal S^N$ satisfying Condition 2 ([conditions on initial data](spiked-langevin-initial-data-conditions.md)). For $n \ge 1$ let
 
