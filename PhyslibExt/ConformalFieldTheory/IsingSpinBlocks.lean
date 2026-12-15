@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -24,24 +24,30 @@ Explicit real blocks for the spin field of conformal weight `h = 1/16`.
 The reduced chiral four-spin blocks are `H±(x) = sqrt((1 ± sqrt(1-x))/2)`.
 Their physical real cross-ratio domain is `0 < x < 1`. The corresponding BPZ equation is
 `x(1-x)H'' + (1/2-x)H' + H/16 = 0`. We specify the functions and differential operator
-using Mathlib's actual derivatives. This is an explicit block calculation, rather than a
-construction of an Ising VOA or a lattice-to-continuum convergence theorem.
+using Mathlib's actual derivatives and prove both channels solve it. Reflection `x ↦ 1-x`
+acts by the Ising sum/difference matrix with normalization `1/sqrt(2)`. Its branch signs are
+fixed on the closed real interval. The nonzero Wronskian distinguishes the two channels.
+This is an explicit block calculation; an Ising VOA construction and a lattice-to-continuum
+convergence theorem remain separate developments.
 
 ## ii. Key results
 
-The draft specifies the two reduced blocks and their BPZ operator. Derivative and crossing
-proofs are being completed in this contribution.
+- `spinBlock_bpz`: both branches solve the second-order BPZ equation.
+- `blockPlus_crossing`, `blockMinus_crossing`: the real change-of-channel identities.
+- `blockWronskian_eq`, `blockWronskian_pos`: the two channels have nonzero Wronskian.
 
 ## iii. Table of contents
 
 - A. The reduced blocks.
+- B. Derivatives and the BPZ equation.
+- C. Crossing and channel normalizations.
+- D. The two independent channels.
 
 ## iv. References
 
-- [E. Ardonne, *CFT-course fall 2008, exercise set 6*, problems 2–3, pp. 1–2]
-  [ardonne2008cftset6].
-- [P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory*]
-  [difrancesco1997cft].
+- [E. Ardonne, *CFT-course fall 2008, exercise set 6*, problems 2–3,
+  pp. 1–2][ardonne2008cftset6].
+- [P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory*][difrancesco1997cft].
 
 Scope comparison credits Fedor K. Popov and Leonardo Rastelli's LeanVOA project.
 Its Lee–Yang inverse-DS BPZ calculation and Moonshine Ising zero-mode results concern
@@ -70,5 +76,223 @@ noncomputable def blockMinus (x : ℝ) : ℝ := spinBlock (-1) x
 /-- The reduced Ising BPZ operator at conformal weight `h = 1/16`. -/
 noncomputable def bpzOperator (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   x * (1 - x) * deriv (deriv f) x + (1 / 2 - x) * deriv f x + f x / 16
+
+lemma spinBlock_nonneg (σ x : ℝ) : 0 ≤ spinBlock σ x := Real.sqrt_nonneg _
+
+private lemma sqrt_one_sub_lt_one {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
+    Real.sqrt (1 - x) < 1 := by
+  have hsq := Real.sq_sqrt (show 0 ≤ 1 - x by linarith [hx.2])
+  nlinarith [Real.sqrt_nonneg (1 - x), hx.1]
+
+lemma spinBlock_sq {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Icc 0 1) :
+    spinBlock σ x ^ 2 = (1 + σ * Real.sqrt (1 - x)) / 2 := by
+  apply Real.sq_sqrt
+  have hu := Real.sq_sqrt (show 0 ≤ 1 - x by linarith [hx.2])
+  rcases hσ with rfl | rfl <;> nlinarith [Real.sqrt_nonneg (1 - x), hx.1]
+
+lemma spinBlock_pos {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Ioo 0 1) :
+    0 < spinBlock σ x := by
+  apply Real.sqrt_pos.2
+  have hu := sqrt_one_sub_lt_one hx
+  rcases hσ with rfl | rfl <;> nlinarith [Real.sqrt_nonneg (1 - x)]
+
+/-! ## B. Derivatives and the BPZ equation -/
+
+private noncomputable def firstDerivative (σ x : ℝ) : ℝ :=
+  -σ / (8 * Real.sqrt (1 - x) * spinBlock σ x)
+
+private noncomputable def secondDerivative (σ x : ℝ) : ℝ :=
+  -σ / (16 * Real.sqrt (1 - x) ^ 3 * spinBlock σ x) -
+    σ ^ 2 / (64 * Real.sqrt (1 - x) ^ 2 * spinBlock σ x ^ 3)
+
+private lemma hasDerivAt_sqrt_one_sub {x : ℝ} (hx : x < 1) :
+    HasDerivAt (fun y : ℝ => Real.sqrt (1 - y)) (-1 / (2 * Real.sqrt (1 - x))) x := by
+  simpa using ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)).sqrt (by linarith)
+
+lemma hasDerivAt_spinBlock {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Ioo 0 1) :
+    HasDerivAt (spinBlock σ) (-σ / (8 * Real.sqrt (1 - x) * spinBlock σ x)) x := by
+  have hu := hasDerivAt_sqrt_one_sub hx.2
+  have hrad : (1 + σ * Real.sqrt (1 - x)) / 2 ≠ 0 := by
+    have hpos := spinBlock_pos hσ hx
+    exact (Real.sqrt_pos.1 hpos).ne'
+  have h := (((hasDerivAt_const x (1 : ℝ)).add (hu.const_mul σ)).div_const 2).sqrt hrad
+  change HasDerivAt (spinBlock σ) _ x at h
+  refine h.congr_deriv ?_
+  have hu₀ := (Real.sqrt_pos.2 (show 0 < 1 - x by linarith [hx.2])).ne'
+  have hb₀ := (spinBlock_pos hσ hx).ne'
+  change (0 + σ * (-1 / (2 * Real.sqrt (1 - x)))) / 2 / (2 * spinBlock σ x) = _
+  field_simp [hu₀, hb₀]
+  ring
+
+private lemma hasDerivAt_firstDerivative {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1)
+    (hx : x ∈ Set.Ioo 0 1) : HasDerivAt (firstDerivative σ) (secondDerivative σ x) x := by
+  have hu := hasDerivAt_sqrt_one_sub hx.2
+  have hb := hasDerivAt_spinBlock hσ hx
+  have hu₀ := (Real.sqrt_pos.2 (show 0 < 1 - x by linarith [hx.2])).ne'
+  have hb₀ := (spinBlock_pos hσ hx).ne'
+  have hden : 8 * Real.sqrt (1 - x) * spinBlock σ x ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) hu₀) hb₀
+  have h := (hasDerivAt_const x (-σ)).div ((hu.const_mul 8).mul hb) hden
+  change HasDerivAt (firstDerivative σ) _ x at h
+  refine h.congr_deriv ?_
+  dsimp [secondDerivative]
+  field_simp [hu₀, hb₀]
+  ring
+
+private lemma hasDerivAt_deriv_spinBlock {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1)
+    (hx : x ∈ Set.Ioo 0 1) : HasDerivAt (deriv (spinBlock σ)) (secondDerivative σ x) x := by
+  have heq : deriv (spinBlock σ) =ᶠ[𝓝 x] firstDerivative σ := by
+    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
+    exact (hasDerivAt_spinBlock hσ hy).deriv
+  exact (hasDerivAt_firstDerivative hσ hx).congr_of_eventuallyEq heq
+
+lemma differentiableAt_deriv_spinBlock {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1)
+    (hx : x ∈ Set.Ioo 0 1) : DifferentiableAt ℝ (deriv (spinBlock σ)) x :=
+  (hasDerivAt_deriv_spinBlock hσ hx).differentiableAt
+
+private lemma bpz_expression (σ x u b : ℝ) (hu : u ≠ 0) (hb : b ≠ 0)
+    (huSq : u ^ 2 = 1 - x) (hσ : σ ^ 2 = 1) :
+    x * (1 - x) * (-σ / (16 * u ^ 3 * b) - σ ^ 2 / (64 * u ^ 2 * b ^ 3)) +
+        (1 / 2 - x) * (-σ / (8 * u * b)) + b / 16 =
+      (4 * b ^ 4 - 4 * σ * u * b ^ 2 - x) / (64 * b ^ 3) := by
+  have hx : x = 1 - u ^ 2 := by linarith
+  rw [hx, hσ]
+  field_simp [hu, hb]
+  ring
+
+/-- **The reduced Ising BPZ equation.** Both sign branches at `h = 1/16` solve the
+second-order differential equation, with actual first and second derivatives.
+Source: [E. Ardonne, *CFT-course fall 2008, exercise set 6*, problem 3][ardonne2008cftset6]. -/
+theorem spinBlock_bpz {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Ioo 0 1) :
+    bpzOperator (spinBlock σ) x = 0 := by
+  have hu₀ := (Real.sqrt_pos.2 (show 0 < 1 - x by linarith [hx.2])).ne'
+  have hb₀ := (spinBlock_pos hσ hx).ne'
+  have huSq := Real.sq_sqrt (show 0 ≤ 1 - x by linarith [hx.2])
+  have hbSq := spinBlock_sq hσ (show x ∈ Set.Icc 0 1 from ⟨hx.1.le, hx.2.le⟩)
+  have hσSq : σ ^ 2 = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  have hnum : 4 * spinBlock σ x ^ 4 -
+      4 * σ * Real.sqrt (1 - x) * spinBlock σ x ^ 2 - x = 0 := by
+    calc
+      _ = 1 - σ ^ 2 * Real.sqrt (1 - x) ^ 2 - x := by
+        rw [show spinBlock σ x ^ 4 = (spinBlock σ x ^ 2) ^ 2 by ring, hbSq]
+        ring
+      _ = 0 := by rw [hσSq, huSq]; ring
+  rw [bpzOperator, (hasDerivAt_deriv_spinBlock hσ hx).deriv,
+    (hasDerivAt_spinBlock hσ hx).deriv]
+  dsimp [secondDerivative]
+  rw [bpz_expression σ x _ _ hu₀ hb₀ huSq hσSq, hnum]
+  simp
+
+/-! ## C. Crossing and channel normalizations -/
+
+lemma blockPlus_sq {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
+    blockPlus x ^ 2 = (1 + Real.sqrt (1 - x)) / 2 := by
+  simpa [blockPlus] using spinBlock_sq (σ := 1) (Or.inl rfl) hx
+
+lemma blockMinus_sq {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
+    blockMinus x ^ 2 = (1 - Real.sqrt (1 - x)) / 2 := by
+  simpa [blockMinus] using spinBlock_sq (σ := -1) (Or.inr rfl) hx
+
+lemma blockMinus_le_blockPlus {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
+    blockMinus x ≤ blockPlus x := by
+  have hp := blockPlus_sq hx
+  have hm := blockMinus_sq hx
+  nlinarith [spinBlock_nonneg 1 x, spinBlock_nonneg (-1) x, Real.sqrt_nonneg (1 - x)]
+
+lemma two_mul_blockPlus_mul_blockMinus {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
+    2 * blockPlus x * blockMinus x = Real.sqrt x := by
+  have hsq : (2 * blockPlus x * blockMinus x) ^ 2 = x := by
+    calc
+      _ = 4 * blockPlus x ^ 2 * blockMinus x ^ 2 := by ring
+      _ = x := by
+        rw [blockPlus_sq hx, blockMinus_sq hx]
+        nlinarith [Real.sq_sqrt (show 0 ≤ 1 - x by linarith [hx.2])]
+  have hpos : 0 ≤ 2 * blockPlus x * blockMinus x := by
+    exact mul_nonneg (mul_nonneg (by norm_num) (spinBlock_nonneg 1 x))
+      (spinBlock_nonneg (-1) x)
+  nlinarith [Real.sqrt_nonneg x, Real.sq_sqrt hx.1]
+
+/-- **Crossing of the identity channel.** Reflection of the real cross ratio gives the sum
+of the two channels, with the Ising `1/sqrt(2)` normalization. -/
+theorem blockPlus_crossing {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
+    blockPlus (1 - x) = (blockPlus x + blockMinus x) / Real.sqrt 2 := by
+  have hc : 1 - x ∈ Set.Icc 0 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  have h₂ := (Real.sqrt_pos.2 (show (0 : ℝ) < 2 by norm_num))
+  apply (eq_div_iff h₂.ne').2
+  have hs : (blockPlus (1 - x) * Real.sqrt 2) ^ 2 = (blockPlus x + blockMinus x) ^ 2 := by
+    rw [mul_pow, blockPlus_sq hc, Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+    have heq : 1 - (1 - x) = x := by ring
+    rw [heq]
+    nlinarith [blockPlus_sq hx, blockMinus_sq hx, two_mul_blockPlus_mul_blockMinus hx]
+  have hp : 0 ≤ blockPlus (1 - x) * Real.sqrt 2 :=
+    mul_nonneg (spinBlock_nonneg 1 (1 - x)) h₂.le
+  have hq : 0 ≤ blockPlus x + blockMinus x :=
+    add_nonneg (spinBlock_nonneg 1 x) (spinBlock_nonneg (-1) x)
+  nlinarith
+
+/-- **Crossing of the energy channel.** The difference has a fixed nonnegative sign on
+`0 ≤ x ≤ 1`, so the identity specifies the square-root branch as well as its square. -/
+theorem blockMinus_crossing {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
+    blockMinus (1 - x) = (blockPlus x - blockMinus x) / Real.sqrt 2 := by
+  have hc : 1 - x ∈ Set.Icc 0 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  have h₂ := (Real.sqrt_pos.2 (show (0 : ℝ) < 2 by norm_num))
+  apply (eq_div_iff h₂.ne').2
+  have hs : (blockMinus (1 - x) * Real.sqrt 2) ^ 2 = (blockPlus x - blockMinus x) ^ 2 := by
+    rw [mul_pow, blockMinus_sq hc, Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+    have heq : 1 - (1 - x) = x := by ring
+    rw [heq]
+    nlinarith [blockPlus_sq hx, blockMinus_sq hx, two_mul_blockPlus_mul_blockMinus hx]
+  have hp : 0 ≤ blockMinus (1 - x) * Real.sqrt 2 :=
+    mul_nonneg (spinBlock_nonneg (-1) (1 - x)) h₂.le
+  have hq : 0 ≤ blockPlus x - blockMinus x := sub_nonneg.mpr (blockMinus_le_blockPlus hx)
+  nlinarith
+
+@[simp] lemma blockPlus_zero : blockPlus 0 = 1 := by norm_num [blockPlus, spinBlock]
+
+@[simp] lemma blockMinus_zero : blockMinus 0 = 0 := by norm_num [blockMinus, spinBlock]
+
+@[simp] lemma blockPlus_one : blockPlus 1 = 1 / Real.sqrt 2 := by
+  simpa using blockPlus_crossing (x := 0) (by norm_num)
+
+@[simp] lemma blockMinus_one : blockMinus 1 = 1 / Real.sqrt 2 := by
+  simpa using blockMinus_crossing (x := 0) (by norm_num)
+
+/-! ## D. The two independent channels -/
+
+/-- The Wronskian of the identity and energy channels, in that order. -/
+noncomputable def blockWronskian (x : ℝ) : ℝ :=
+  blockPlus x * deriv blockMinus x - blockMinus x * deriv blockPlus x
+
+/-- **The Ising block Wronskian.** It is nonzero throughout the physical open interval. -/
+theorem blockWronskian_eq {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
+    blockWronskian x = 1 / (4 * Real.sqrt x * Real.sqrt (1 - x)) := by
+  have hp := (hasDerivAt_spinBlock (σ := 1) (Or.inl rfl) hx).deriv
+  have hm := (hasDerivAt_spinBlock (σ := -1) (Or.inr rfl) hx).deriv
+  change deriv blockPlus x = -1 / (8 * Real.sqrt (1 - x) * blockPlus x) at hp
+  norm_num at hm
+  change deriv blockMinus x = 1 / (8 * Real.sqrt (1 - x) * blockMinus x) at hm
+  have hu₀ := (Real.sqrt_pos.2 (show 0 < 1 - x by linarith [hx.2])).ne'
+  have hp₀ := (spinBlock_pos (σ := 1) (Or.inl rfl) hx).ne'
+  have hm₀ := (spinBlock_pos (σ := -1) (Or.inr rfl) hx).ne'
+  have hc : x ∈ Set.Icc 0 1 := ⟨hx.1.le, hx.2.le⟩
+  have hsum : blockPlus x ^ 2 + blockMinus x ^ 2 = 1 := by
+    rw [blockPlus_sq hc, blockMinus_sq hc]
+    ring
+  have hden : 8 * Real.sqrt (1 - x) * blockPlus x * blockMinus x =
+      4 * Real.sqrt x * Real.sqrt (1 - x) := by
+    rw [← two_mul_blockPlus_mul_blockMinus hc]
+    ring
+  rw [blockWronskian, hp, hm]
+  calc
+    _ = (blockPlus x ^ 2 + blockMinus x ^ 2) /
+        (8 * Real.sqrt (1 - x) * blockPlus x * blockMinus x) := by
+      field_simp [hu₀, hp₀, hm₀]
+      ring
+    _ = _ := by rw [hsum, hden]
+
+lemma blockWronskian_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 1) : 0 < blockWronskian x := by
+  rw [blockWronskian_eq hx]
+  exact one_div_pos.2 (mul_pos (mul_pos (by norm_num) (Real.sqrt_pos.2 hx.1))
+    (Real.sqrt_pos.2 (by linarith [hx.2])))
 
 end ConformalFieldTheory.Ising
