@@ -29,7 +29,7 @@ $$
 - Prove that $\prod_v L_2(s,\sigma_v,\chi_v)$ converges in a right half-plane (Gelbart and Jacquet, 1978, §3.8)
 - Prove that $L(s,(\sigma\otimes\chi)\times\widetilde\sigma)=L(s,\chi)\prod_v L_2(s,\sigma_v,\chi_v)$ in a right half-plane, where the left-hand side is a global Rankin–Selberg L-function and $L(s,\chi)$ is a Hecke L-function (Gelbart and Jacquet, 1978, §3.8)
 - Prove that all but finitely many $\varepsilon_2(s,\sigma_v,\chi_v;\psi_v)$ equal one (Gelbart and Jacquet, 1978, §3.8)
-- Prove that $\varepsilon(s,(\sigma\otimes\chi)\times\widetilde\sigma)=\varepsilon(s,\chi)\prod_v\varepsilon_2(s,\sigma_v,\chi_v;\psi_v)$, where the left-hand side is the global Rankin–Selberg epsilon factor and $L(s,\chi)$ is the global Hecke L-function (Gelbart and Jacquet, 1978, §3.8)
+- Prove that $\varepsilon(s,(\sigma\otimes\chi)\times\widetilde\sigma)=\varepsilon(s,\chi)\prod_v\varepsilon_2(s,\sigma_v,\chi_v;\psi_v)$, where the left-hand side is the global Rankin–Selberg epsilon factor and $\varepsilon(s,\chi)$ is the global Hecke epsilon factor (Gelbart and Jacquet, 1978, §3.8)
 
 ## Sources
 
