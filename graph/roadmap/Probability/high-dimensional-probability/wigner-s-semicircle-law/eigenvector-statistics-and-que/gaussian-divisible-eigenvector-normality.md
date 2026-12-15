@@ -18,6 +18,8 @@ $$
 
 with $\mathscr{N}^{(1)}_j, \mathscr{N}^{(2)}_j$ independent standard real Gaussians, the scale $2N$ and the limit being those of the complex case throughout the source.
 
+The source states this for the additive flow $H_0 + \sqrt{t}\,U$; since $e^{-t/2}H_0 + (1 - e^{-t})^{1/2}U = e^{-t/2}(H_0 + \sqrt{e^t - 1}\,U)$ has the same eigenvectors and $e^t - 1 = t(1 + O(t))$, the form above follows by rescaling, as the source notes in its proof of Theorem 1.2.
+
 Unlike the statement for a general generalized Wigner matrix, the index set $I$ here ranges over the whole spectrum $\llbracket 1, N\rrbracket$, not only over $\mathbb{T}_N$: the restriction to $\mathbb{T}_N$ enters only when the Gaussian component is removed. The proof is the relaxation of the eigenvector moment flow: the observables of that flow are exactly the moments $\mathbb{E}[\prod_k \langle \mathbf{q}, \mathbf{u}_k(t)\rangle^{2\eta_k} \mid H_0, \boldsymbol{\lambda}]$, over configurations of nonnegative integers $\eta_k$ with finitely many nonzero, conditional on the initial matrix and the eigenvalue path, divided by their Gaussian values, so the maximum-principle relaxation bound of the flow, together with the isotropic local semicircle law, which holds for all times with an arbitrarily small error exponent, gives the displayed estimate.
 
 ## Depends on
