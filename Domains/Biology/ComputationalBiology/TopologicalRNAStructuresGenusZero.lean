@@ -681,8 +681,6 @@ theorem phi_injective {n : ℕ} {σ τ : PartialChordDiagram n} (h : phi σ = ph
   have := congrFun h i
   rwa [phi_fin, phi_fin] at this
 
-theorem ofFun_phi {n : ℕ} (σ : PartialChordDiagram n) : ofFun n (phi σ) (phi_isInvOn σ) = σ :=
-  phi_injective (phi_ofFun _ _ _)
 
 /-! ### The conditions in terms of `phi` -/
 
