@@ -43,7 +43,7 @@ mirabolic subgroup $P_n$ of matrices with last row $(0, \dots, 0, 1)$, which the
 - Define, for an irreducible cuspidal representation $\rho$ of some $G_d$, $\nu = |\det|$ and an integer $k \ge 0$, the segment $[\rho, \nu^k \rho] = \{\rho, \nu\rho, \dots, \nu^k\rho\}$ (Zelevinsky, 1980, Introduction).
 - Define, for a segment $\Delta = [\rho, \nu^k \rho]$, its truncation $\Delta^- = [\rho, \nu^{k-1}\rho]$, which is empty when $k = 0$ (Zelevinsky, 1980, §3.5).
 - Define, for a segment $\Delta = [\rho, \nu^k \rho]$, the representation $\langle \Delta \rangle$ as the unique irreducible subrepresentation of $\rho \times \nu\rho \times \dots \times \nu^k\rho$ (Zelevinsky, 1980, Introduction and §3.1).
-- Define $\langle \emptyset \rangle$, for the empty segment, as the trivial representation of $G_0$ (Zelevinsky, 1980, §3.5).
+- Define $\langle \emptyset \rangle$, for the empty segment, as the trivial representation of $G_0$ (Zelevinsky, 1980, §3.1).
 - Prove that for every segment $\Delta$ exactly one derivative $\langle \Delta \rangle^{(k)}$ with $k > 0$ is nonzero (Zelevinsky, 1980, §3.5, Theorem 3.5).
 - Prove that for every segment $\Delta$ the nonzero derivative $\langle \Delta \rangle^{(k)}$ with $k > 0$ is isomorphic to $\langle \Delta^- \rangle$ (Zelevinsky, 1980, §3.5, Theorem 3.5).
 - Prove that the highest derivative of every irreducible representation of $G_n$ is irreducible (Zelevinsky, 1980, §8.1, Theorem 8.1).
