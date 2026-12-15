@@ -6,6 +6,7 @@ Bounds on the rate of a spherical code can be expressed through optimisation ove
 - [The level rate is a greatest lower bound](is-glb-interlaced-rate-of-nat.md)
 - [The closed rate is a greatest lower bound](is-glb-interlaced-rate-top.md)
 - [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing.md)
+- [A certified level-two exponent at one half, as a statement](certified-level-two-exponent-at-one-half.md)
 - [Strict refinement of a weakly feasible spherical-code tuple, as a statement](strict-refinement-of-a-weakly-feasible-tuple.md)
 - [Spherical code rate bounded by the closed hierarchy, as a statement](closed-hierarchy-upper-bound.md)
 - [Strict decrease of spherical code hierarchy levels, as a statement](strict-decrease-of-spherical-code-hierarchy-levels.md)
