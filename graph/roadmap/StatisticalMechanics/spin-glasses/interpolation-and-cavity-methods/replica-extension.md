@@ -2,7 +2,7 @@
 
 Let $G$ be a random [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) on the unit ball of a separable Hilbert space $H$. Let $(\sigma^\ell)_{\ell\ge1}$ be replicas sampled independently from $G$. Write $\langle\cdot\rangle$ for averaging with respect to $G^{\otimes\infty}$ and $\mathbb E$ for expectation over the randomness of $G$. Set $R_{\ell,\ell'}=\sigma^\ell\cdot\sigma^{\ell'}$ and $R^k=(R_{\ell,\ell'})_{\ell,\ell'\le k}$ for $k\ge1$.
 
-Assume the [Ghirlanda–Guerra identities](ghirlanda-guerra-identities.md) in the following random-measure form: for every integer $m\ge2$, every bounded measurable $u:\mathbb R^{m^2}\to\mathbb R$, and every bounded measurable $\psi:\mathbb R\to\mathbb R$,
+Assume the following form of the Ghirlanda–Guerra identities: for every integer $m\ge2$, every bounded measurable $u:\mathbb R^{m^2}\to\mathbb R$, and every bounded measurable $\psi:\mathbb R\to\mathbb R$,
 
 $$
 \mathbb E\langle u(R^m)\psi(R_{1,m+1})\rangle
@@ -14,7 +14,7 @@ $$
 
 Let $\mu$ be the distribution of $R_{1,2}$ under $\mathbb E G^{\otimes2}$ and $q^*=\sup\operatorname{supp}\mu$, where $\operatorname{supp}$ denotes support. Fix an integer $n\ge2$, a symmetric positive-semidefinite matrix $A=(a_{\ell,\ell'})_{\ell,\ell'\le n}$ with diagonal $q^*$, and $\varepsilon>0$. Use the [replica constraint notation](replica-constraint-matrices.md): $x\approx a$ means $x\in(a-\varepsilon,a+\varepsilon)$, $R^n\approx A$ constrains every off-diagonal overlap, and $a_n^*=\max_{1\le\ell<n}a_{\ell,n}$. Let $I$ denote an indicator.
 
-**Theorem (Panchenko, Theorem 4).** If
+If
 
 $$
 \mathbb E\langle I(R^n\approx A)\rangle>0
@@ -38,20 +38,14 @@ The commas inside $I$ denote conjunction of the listed constraints.
 
 ## Depends on
 
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
 - [Replica constraint matrices](replica-constraint-matrices.md)
-- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
-- [Cluster-weight invariance](cluster-weight-invariance.md): Theorem 3.
+- [Cluster-weight invariance](cluster-weight-invariance.md)
 - [Sphere support under the Ghirlanda–Guerra identities](overlap-sphere-support.md)
-- Panchenko, Section 3, proof of Theorem 4.
-
-## Expansion
-
-Resolve the [sphere-support proof dependency](overlap-sphere-support.md), cited in Section 1 from Theorem 2 of Panchenko's "A connection between Ghirlanda–Guerra identities and ultrametricity".
 
 ## Sources
 

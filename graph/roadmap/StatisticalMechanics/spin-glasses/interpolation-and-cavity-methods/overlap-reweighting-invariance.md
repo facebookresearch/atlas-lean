@@ -2,7 +2,7 @@
 
 Let $G$ be a random [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) on the unit ball of a separable Hilbert space $H$. Let $(\sigma^\ell)_{\ell\ge1}$ be replicas sampled independently from $G$. Write $\langle\cdot\rangle$ for averaging with respect to $G^{\otimes\infty}$ and $\mathbb E$ for expectation over the randomness of $G$. Set $R_{\ell,\ell'}=\sigma^\ell\cdot\sigma^{\ell'}$ and $R^k=(R_{\ell,\ell'})_{\ell,\ell'\le k}$ for $k\ge1$.
 
-Assume the [Ghirlanda–Guerra identities](ghirlanda-guerra-identities.md) in the following random-measure form: for every integer $m\ge2$, every bounded measurable $u:\mathbb R^{m^2}\to\mathbb R$, and every bounded measurable $\psi:\mathbb R\to\mathbb R$,
+Assume the following form of the Ghirlanda–Guerra identities: for every integer $m\ge2$, every bounded measurable $u:\mathbb R^{m^2}\to\mathbb R$, and every bounded measurable $\psi:\mathbb R\to\mathbb R$,
 
 $$
 \mathbb E\langle u(R^m)\psi(R_{1,m+1})\rangle
@@ -14,7 +14,7 @@ $$
 
 Fix an integer $n\ge1$ and bounded [measurable functions](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f_1,\ldots,f_n:\mathbb R\to\mathbb R$. Let $F$ and $F_\ell$ be the [overlap reweighting functions](overlap-reweighting-functions.md).
 
-**Theorem (Panchenko, Theorem 2).** For every bounded measurable $\Phi:\mathbb R^{n^2}\to\mathbb R$,
+For every bounded measurable $\Phi:\mathbb R^{n^2}\to\mathbb R$,
 
 $$
 \mathbb E\langle\Phi(R^n)\rangle
@@ -32,17 +32,10 @@ Here $\langle\cdot\rangle_\sigma$ averages over $\sigma$ with law $G$, keeping $
 
 ## Depends on
 
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
 - [Overlap reweighting functions](overlap-reweighting-functions.md)
-- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-
-## Proof depends on
-
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md), in the bounded measurable form stated above.
-- [Overlap reweighting functions](overlap-reweighting-functions.md)
-- Panchenko, Section 2, proof of Theorem 2.
 
 ## Sources
 

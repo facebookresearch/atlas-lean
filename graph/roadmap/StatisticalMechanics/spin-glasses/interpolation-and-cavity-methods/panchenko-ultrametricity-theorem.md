@@ -18,14 +18,13 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Depends on
 
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): Ghirlanda–Guerra overlap identities
+- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
 
 ## Proof depends on
 
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): conditional replica-overlap law and invariance under random exponential reweighting
-- [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md): the theorem for the random measure that represents the array.
-- [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md): the array as the overlap array of replicas sampled from a random measure.
-- The passage from the power test functions $R_{1,n+1}^p$ in the identities above to bounded measurable test functions, by approximation on $[-1,1]$.
+- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
+- [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md)
+- [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md)
 
 ## Background
 
@@ -33,7 +32,7 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Expansion
 
-Prerequisites: the reduction of this array form to the [random-measure form](random-measure-ultrametricity.md), through the [Dovbysh–Sudakov representation](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md) of the array, whose measure's marginal on the Hilbert-space factor is supported in the unit ball because the array has unit diagonal, and the passage from the power test functions $R_{1,n+1}^p$ to bounded measurable test functions by approximation on $[-1,1]$; and the open dependency of the random-measure form, the [sphere support](overlap-sphere-support.md) cited from Theorem 2 of D. Panchenko, "A connection between Ghirlanda–Guerra identities and ultrametricity", *Annals of Probability* 38 (2010), 327–347.
+- Prove that the identities above for the power test functions $R_{1,n+1}^p$ imply the same identities for bounded measurable test functions of $R_{1,n+1}$ on $[-1,1]$ (not covered in Panchenko 2013, Section 1).
 
 ## Sources
 
