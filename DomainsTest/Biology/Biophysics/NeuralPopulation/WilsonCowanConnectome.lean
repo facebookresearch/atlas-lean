@@ -14,7 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Sigmoid
 /-! Tests for the coupled Wilson–Cowan connectome model. With the logistic function
 `Real.sigmoid` as both gains every hypothesis of the model holds, and for one region without
 coupling, unit weights and time constants, no refractoriness and zero inputs, the field at the
-origin is `(1/2, 1/2)`, since `sigmoid 0 = 1/2`. -/
+origin is `(1/2, 1/2)`, since `sigmoid 0 = 1/2`. The logistic gain of slope `2` and threshold `1`
+meets the gain conditions by `logistic_gain_conditions`. -/
 
 namespace DomainsTest.Biology.Biophysics.NeuralPopulation.WilsonCowanConnectome
 
@@ -41,5 +42,21 @@ example : 1 * (model.1 ((fun _ => 2), (fun _ => 3))).1 0 =
     -2 + (1 - 0 * 2) * Real.sigmoid (1 * 2 - 1 * 3 + 0 * ∑ j, (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 j * 2
       + (0 : Fin 1 → ℝ) 0) :=
   (model.2.1 _ _ 0).1
+
+/-- The same model with the logistic gain of slope `2` and threshold `1` for both populations,
+whose gain conditions `logistic_gain_conditions` supplies. -/
+private noncomputable def logisticModel :=
+  coupled_wilson_cowan_connectome 1 le_rfl 1 1 1 1 1 1 0 0 0
+    zero_le_one zero_le_one zero_le_one zero_le_one one_pos one_pos le_rfl le_rfl le_rfl
+    0 (fun _ _ => le_rfl) 0 0 _ _
+    (logistic_gain_conditions two_pos 1).1 (logistic_gain_conditions two_pos 1).1
+    (logistic_gain_conditions two_pos 1).2.1 (logistic_gain_conditions two_pos 1).2.1
+    (logistic_gain_conditions two_pos 1).2.2 (logistic_gain_conditions two_pos 1).2.2
+
+-- Its excitatory coordinate at the origin is the logistic gain at the origin.
+example : (logisticModel.1 ((fun _ => 0), (fun _ => 0))).1 0 =
+    (1 + Real.exp (-(2 * (0 - 1))))⁻¹ := by
+  rw [logisticModel.2.2.2 rfl rfl 0 0]
+  simp
 
 end DomainsTest.Biology.Biophysics.NeuralPopulation.WilsonCowanConnectome

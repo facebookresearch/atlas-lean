@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Data.Matrix.Mul
+import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # Coupled Wilson–Cowan connectome model
@@ -26,7 +28,11 @@ hypotheses (at least one region; nonnegative weights, refractory constants, coup
 structural matrix; smooth, strictly increasing gains with values in `[0, 1]`) describe the model's
 setting, and the construction does not need them.
 
-The three declarations keep the names and docstrings with which they were stated in `WantedExt`.
+`RegionalState`, `IsTrajectory` and `coupled_wilson_cowan_connectome` keep the names and
+docstrings with which they were stated in `WantedExt`. `logistic_gain_conditions` shows that the
+logistic function `x ↦ (1 + exp (-(a (x - θ))))⁻¹` with `a > 0` meets the three conditions the
+model asks of a gain: it is smooth, strictly increasing and `[0, 1]`-valued (derived here, from
+Mathlib's `Real.sigmoid`).
 
 ## References
 
@@ -141,5 +147,28 @@ noncomputable def coupled_wilson_cowan_connectome (N : ℕ) (hN : 1 ≤ N)
       · exact mul_div_cancel₀ _ hτI.ne'
       · subst hκ0
         simp only [zero_mul, add_zero]⟩
+
+/-- **The logistic function is an admissible gain.** For real numbers `a > 0` and `θ`, the
+logistic function `S x = (1 + exp (-(a * (x - θ))))⁻¹` satisfies the three conditions that
+`coupled_wilson_cowan_connectome` asks of each gain: `S` is smooth (`ContDiff ℝ ∞ S`), strictly
+increasing (`StrictMono S`), and `0 ≤ S u ≤ 1` for every real `u`.
+
+Source: derived here, from Mathlib's logistic function `Real.sigmoid`, of which `S` is the
+composite with the increasing affine map `x ↦ a * (x - θ)`. -/
+theorem logistic_gain_conditions {a : ℝ} (ha : 0 < a) (θ : ℝ) :
+    ContDiff ℝ ∞ (fun x : ℝ => (1 + Real.exp (-(a * (x - θ))))⁻¹) ∧
+      StrictMono (fun x : ℝ => (1 + Real.exp (-(a * (x - θ))))⁻¹) ∧
+      ∀ u : ℝ, 0 ≤ (1 + Real.exp (-(a * (u - θ))))⁻¹ ∧ (1 + Real.exp (-(a * (u - θ))))⁻¹ ≤ 1 := by
+  -- `S` is `Real.sigmoid` after the affine map `x ↦ a * (x - θ)`, which is increasing as `a > 0`.
+  have hS : (fun x : ℝ => (1 + Real.exp (-(a * (x - θ))))⁻¹) =
+      Real.sigmoid ∘ fun x : ℝ => a * (x - θ) := rfl
+  have haff : ContDiff ℝ ω (fun x : ℝ => a * (x - θ)) := by fun_prop
+  have hmono : StrictMono (fun x : ℝ => a * (x - θ)) :=
+    fun x y hxy => mul_lt_mul_of_pos_left (sub_lt_sub_right hxy θ) ha
+  refine ⟨?_, ?_, fun u => ⟨Real.sigmoid_nonneg _, Real.sigmoid_le_one _⟩⟩
+  · rw [hS]
+    exact (contDiff_sigmoid.comp haff).of_le le_top
+  · rw [hS]
+    exact Real.sigmoid_strictMono.comp hmono
 
 end WantedExt.Biology.WilsonCowanConnectomeWanted
