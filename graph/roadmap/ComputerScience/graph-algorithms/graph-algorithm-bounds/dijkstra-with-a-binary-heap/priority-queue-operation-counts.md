@@ -6,13 +6,13 @@ $$
 O\big(m \cdot T_{\mathrm{dec}}(n) + n \cdot (T_{\mathrm{del}}(n) + T_{\mathrm{ins}}(n))\big),
 $$
 
-that is, at most a constant times this quantity, the constant depending neither on the input nor on the queue. Time is counted in the RAM model, which charges one unit per machine instruction.
+that is, at most a constant times this quantity, where the constant does not depend on the input but may depend on the queue and on the constants in the assumptions below. Time is counted in the RAM model, which charges one unit per machine instruction.
 
-The page assumes that setting up the initial tentative distances, the parent pointers and the queue holding $s$ takes time $O(n)$, that a test whether $v \in Q$ takes constant time, and that the edges out of a node can be listed in time proportional to one plus their number.
+The page assumes that setting up the initial tentative distances, the parent pointers and the queue holding $s$ takes time $O(n)$, that a test whether $v \in Q$ takes constant time, and that the edges out of a node can be listed in time proportional to one plus their number. The page also assumes that each edge cost, each tentative distance, each sum $d[u] + c(e)$ that the algorithm forms and $+\infty$ fits in one memory cell, and that each such addition, and each comparison of two of these values, takes constant time.
 
 ## Remarks
 
-The source's analysis (pp. 198–199) charges time $O(n)$ for initializing $d$ and $\mathrm{parent}$ and setting up the queue holding $s$ (p. 198), addresses the queue by nodes through a node array and lists the edges out of each scanned node, but states the cost neither of a test whether $v \in Q$ nor of listing the edges. The page adds the three assumptions, the first for any queue that the algorithm is run with.
+The source's claims beyond the statement above. Mehlhorn and Sanders write: "Initializing the arrays d and parent and setting up a priority queue $Q = \{s\}$ takes time $O(n)$." (Sect. 10.3, p. 198). Of the RAM model, they write: "Our default assumption is that integers bounded by a polynomial in the size of the data being processed can be stored in a single cell." (Sect. 2.2, p. 23), and "We may also assume that there are operations which interpret the bits stored in a register as a floating-point number, i.e., a finite-precision approximation of a real number." (Sect. 2.2, p. 24).
 
 ## Depends on
 
