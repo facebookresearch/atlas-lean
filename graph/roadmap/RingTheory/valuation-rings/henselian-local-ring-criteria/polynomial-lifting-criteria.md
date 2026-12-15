@@ -18,8 +18,6 @@ Relative primality here means that $g_0$ and $h_0$ generate the unit ideal of $k
 
 ## Proof depends on
 
-- [Quasi-finite algebras over Henselian local rings](quasi-finite-algebra-decomposition.md)
-- [Finite flat modules over local rings are finite free](finite-flat-local-free.md)
 - [The finite algebra criterion for a Henselian local ring](finite-algebra-criterion.md)
 - [Sections of étale algebras over Henselian local rings](../henselian-rings-and-hensel-s-lemma/exists-alg-hom-lift-of-etale.md)
 - [Étale neighborhoods splitting quasi-finite algebras](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/exists-etale-is-idempotent-elem-finite-a.md)
@@ -31,6 +29,8 @@ Relative primality here means that $g_0$ and $h_0$ generate the unit ideal of $k
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 - [Double root criterion in divisibility form](../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
+- [Quasi-finite algebras over Henselian local rings](quasi-finite-algebra-decomposition.md)
+- [Finite flat modules over local rings are finite free](finite-flat-local-free.md)
 
 ## Expansion
 
