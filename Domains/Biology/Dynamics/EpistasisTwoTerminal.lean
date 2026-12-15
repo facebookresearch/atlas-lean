@@ -36,8 +36,12 @@ section ReplaceRate
 
 variable {V : Type*} [DecidableEq V]
 
-/-- Replace the rate `a → b` by `z` and the rate `b → a` by `z * w a / w b`, keeping the other
-rates of `r`. -/
+/-- **Replacing one reversible reaction.** For rates `r`, weights `w`, metabolites `a`, `b` and
+`z : ℝ`, the rates equal to `r` except that the rate `a → b` is `z` and the rate `b → a` is
+`z * w a / w b`, so that the equilibrium ratio `w a / w b` of the reaction is kept. For the reduced
+network of a module `I`, `replaceModule k w I a b z` is `replaceRate (reducedRate k I) w a b z`.
+
+Source: derived here. -/
 noncomputable def replaceRate (r : V → V → ℝ) (w : V → ℝ) (a b : V) (z : ℝ) : V → V → ℝ :=
   fun i j => if i = a ∧ j = b then z else if i = b ∧ j = a then z * w a / w b else r i j
 

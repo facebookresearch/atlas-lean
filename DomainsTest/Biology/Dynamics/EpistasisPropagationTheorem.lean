@@ -55,7 +55,7 @@ example (r : Fin 3 → Fin 3 → ℝ) (w : Fin 3 → ℝ) (z : ℝ) :
       replaceRate r w 0 1 z 1 2 = r 1 2 := by
   simp [replaceRate]
 
--- A phenotype equal to its argument: doubling the argument from `2` to `3` (relative change
+-- A phenotype equal to its argument: raising the argument from `2` to `3` (relative change
 -- `1 / 2`) is a relative effect of `1 / 2`.
 example : relativeEffect id 2 (1 / 2) = 1 / 2 := by
   norm_num [relativeEffect]
