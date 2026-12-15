@@ -28,9 +28,11 @@ root regime and the crown age alone.
 * `survivalDivisor`, the divisor `(1 - E_R(t₀))²`.
 * `truncatedForcedShiftSample`, `forcedShiftSurvival` and `forcedShiftCrownSurvival`: the
   branching construction with one shift forced at a fixed age on a continuing crown lineage.
-* `crown_survival_conditioning`: the conditioned likelihood, with the proof that the divisor
-  ignores the augmentation while a forced shift to a regime with a larger death rate strictly
-  lowers the probability that both crown lineages survive.
+* `crown_survival_conditioning`: the conditioned likelihood, with the proof that the divisor ignores
+  the augmentation. With no background shifts, equal birth rates in the root and shifted regimes, a
+  strictly larger death rate in the shifted regime, `0 < a < t₀` and `1 - E_R(t₀) > 0`, a shift
+  forced at age `a` gives a strictly smaller probability of both crown lineages surviving than the
+  unchanged divisor.
 
 ## Implementation notes
 
@@ -1639,16 +1641,11 @@ private lemma measurable_scaleI {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
 /-- On the unit interval, integrating over `[0, c)` is `c` times integrating the rescaled
 function. -/
 private lemma integral_lt_eq_mul_integral_scale {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1)
-    {g : unitInterval → ℝ} (hg : Measurable g) (hgb : ∀ U, |g U| ≤ 1) :
+    {g : unitInterval → ℝ} :
     ∫ U : unitInterval, (if (U : ℝ) < c then g U else 0) =
       c * ∫ U : unitInterval, g (scaleI hc0.le hc1 U) := by
   set G : ℝ → ℝ := fun x => g (Set.projIcc 0 1 zero_le_one x) with hG
-  have hGm : Measurable G := hg.comp (continuous_projIcc.measurable)
   have hgG : ∀ U : unitInterval, g U = G U := fun U => by simp [hG, Set.projIcc_val]
-  have hGb : ∀ x, |G x| ≤ 1 := fun x => hgb _
-  have hGi : ∀ a b : ℝ, IntervalIntegrable G volume a b := fun a b =>
-    (intervalIntegrable_const (c := (1 : ℝ))).mono_fun hGm.aestronglyMeasurable
-      (Filter.Eventually.of_forall fun x => by simpa using hGb x)
   have lhs : ∫ U : unitInterval, (if (U : ℝ) < c then g U else 0) =
       ∫ x in (0 : ℝ)..c, G x := by
     have h1 : ∫ U : unitInterval, (if (U : ℝ) < c then g U else 0) =
@@ -1701,8 +1698,7 @@ private lemma integral_vertex_lt_eq [MeasurableSpace Regime] (ν : Measure Regim
       split_ifs <;> simp [hFb]),
     integral_prod_symm _ (integrable_of_abs_le_one hmeas2 fun x => hFb _), ← integral_const_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-  exact integral_lt_eq_mul_integral_scale hc0 hc1 (hF.comp (measurable_id.prodMk measurable_const))
-    (fun U => hFb _)
+  exact integral_lt_eq_mul_integral_scale hc0 hc1
 
 /-- Almost every clock uniform lies strictly between `0` and `1`. -/
 private lemma ae_vertex_clock [MeasurableSpace Regime] (ν : Measure Regime)
