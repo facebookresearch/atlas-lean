@@ -2118,7 +2118,7 @@ theorem run (x : List Bool) :
     have hEslen : Es.length = 3 * (CircularReduction.edges n bits).length := by
       rw [hEs, List.length_flatMap]
       simp only [CircularReduction.edgeCodes, List.length_cons, List.length_nil]
-      rw [CircularReduction.sum_map_const_nat]
+      rw [List.map_const', List.sum_replicate_nat, Nat.mul_comm]
     obtain ⟨v₅, S₅, r₅, hO₅⟩ := tail_run n (2 * k + 2 * (CircularReduction.edges n bits).length)
       Es hEsb v₄ S₄ hc₄ (by simpa using hX₄) (by simpa using hI₄)
       (by rw [hf₄ .N (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
