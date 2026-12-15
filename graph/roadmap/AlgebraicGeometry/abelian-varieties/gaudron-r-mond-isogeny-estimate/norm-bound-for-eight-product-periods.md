@@ -4,13 +4,12 @@ Let $A$ and $B$ be [abelian varieties](../abelian-schemes/abelian-scheme.md) ove
 
 $$\lVert \varpi_i \rVert_{\sigma_0}^2 \le e^{12.5} b^4 \max(1, h_F(A), h_F(B)),$$
 
-where $h_F$ is the [stable Faltings height](../stable-faltings-height/faltings-height.md).
+where $h_F(C) = [L : \mathbb{Q}]^{-1}(\log \#(\omega / s \mathcal{O}_L) - \sum_{\sigma : L \to \mathbb{C}} \log \|s\|_\sigma)$ is the stable Faltings height of a $d$-dimensional abelian variety $C$ over $k$, computed on a semi-abelian model $\mathcal{C}$ over a finite extension $L/k$ of semistable reduction with $\omega = \varepsilon^* \Omega^d_{\mathcal{C}/\mathcal{O}_L}$, any nonzero $s \in \omega$, and original Faltings metrics $\|s\|_\sigma^2 = 2^{-d} \int_{C_\sigma(\mathbb{C})} |s \wedge \bar s|$.
 
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md)
 - [Dual abelian variety](../dual-abelian-variety.md)
-- [Stable Faltings height](../stable-faltings-height/faltings-height.md)
 - [Zarhin's trick](../zarhin-trick.md)
 - [Polarization](../polarization.md)
 - [The exponential and the lattice of periods of a complex abelian variety](autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md)
@@ -27,8 +26,8 @@ where $h_F$ is the [stable Faltings height](../stable-faltings-height/faltings-h
 
 ## Expansion
 
-- Define number field (used in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
-- Define $k$-simplicity of an abelian variety over $k$ (used in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
+- Define a number field as a finite field extension of $\mathbb{Q}$ (used without definition in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
+- Define a $k$-simple abelian variety over $k$ as a nonzero abelian variety over $k$ having no nonzero proper abelian subvariety defined over $k$ (used without definition in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
 - Prove the numerical inequality $\frac{6 \times 16^2}{(7/8)\pi}(136 + 68\log(16\pi^2)) \le e^{12.5}$ (Gaudron and Rémond 2014, proof of Lemme 8.4, p. 2094).
 
 ## Sources
