@@ -21,9 +21,7 @@ The second part asks what happens when fixed elements are represented by a struc
 
 ## Related results
 
-- [The fixed subring of a group action](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/fixed-subring.md)
-- [Faithful action with the prescribed fixed base](https://github.com/facebookresearch/atlas-lean/blob/25e64440bc6ad1f17f677f57724930cac0aeee1c/graph/roadmap/RingTheory/invariant-theory/faithful-actions-and-invariant-fraction-fields/fixed-base-action.md)
-- [Identifying a faithfully acting scalar semiring with the fixed elements](https://github.com/facebookresearch/atlas-lean/blob/25e64440bc6ad1f17f677f57724930cac0aeee1c/graph/roadmap/RingTheory/invariant-theory/faithful-actions-and-invariant-fraction-fields/fixed-subsemiring-isomorphism.md)
+- [The fixed subring of a group action](../invariants-of-finite-groups/fixed-subring.md)
 
 ## Sources
 
