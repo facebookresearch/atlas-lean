@@ -87,7 +87,7 @@ def OldPtr (mark : Nat) : Ptr → Prop
   | .atom _ => True
   | .cell a => a < mark
 
-/-- Immutability/allocation order ensure that old cells cannot point to new cells. -/
+/-- Every source cell below the mark points only to atoms or cells below the mark. -/
 def OldClosed (src : Heap) (mark : Nat) : Prop :=
   ∀ a p q, a < mark → src a = some (p, q) → OldPtr mark p ∧ OldPtr mark q
 
@@ -150,7 +150,7 @@ theorem collect_frame {src : Heap} {mark : Nat} {h k : Heap} {p q : Ptr}
     refine ⟨extends_trans ihp.1 (extends_trans ihq.1 (write_extends fresh _)), ?_⟩
     intro b hb
     have ne : b ≠ n := by omega
-    simp only [write, if_neg ne]
+    simp only [write, ite_eq_right ne]
     exact (ihq.2 b hb).trans (ihp.2 b hb)
 
 /-- Recursive copying preserves a represented finite tree if old source cells only point to old
@@ -176,13 +176,13 @@ theorem collect_preserves {src : Heap} {mark : Nat}
         (represents_mono (extends_trans (collect_frame rq).1 extension) vp)
         (represents_mono extension vq)
 
-/-- General relocation lemma. The map can change addresses, but must preserve
-atom identifiers and translate the edges of all cells covered by `image`.
-Injectivity/resource safety are additional physical-runtime obligations. -/
+/-- Map cell addresses while retaining atom identifiers. -/
 def mapPtr (f : Nat → Nat) : Ptr → Ptr
   | .atom s => .atom s
   | .cell a => .cell (f a)
 
+/-- Translating every source cell edge along an address map preserves each represented finite
+tree. The edge-image hypothesis suffices; injectivity or physical memory safety is not asserted. -/
 theorem relocation_preserves {h k : Heap} (f : Nat → Nat)
     (image : ∀ a p q, h a = some (p, q) →
       k (f a) = some (mapPtr f p, mapPtr f q))
