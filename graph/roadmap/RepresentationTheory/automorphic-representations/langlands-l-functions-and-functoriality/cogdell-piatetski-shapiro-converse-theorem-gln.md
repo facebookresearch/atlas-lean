@@ -8,10 +8,6 @@ Let $K$ be a number field and let $n \ge 2$ be an integer. Let $\pi = \bigotimes
 
 1. **Full-twist form ($1 \le m \le n - 1$; Cogdell–Piatetski-Shapiro 1994, Theorem 1).** If $L(s, \pi \times \tau)$ is nice for every cuspidal automorphic representation $\tau$ of $\mathrm{GL}_m(\mathbb{A}_K)$ with $1 \le m \le n - 1$, then $\pi$ is a cuspidal automorphic representation of $\mathrm{GL}_n(\mathbb{A}_K)$.
 
-## Expansion
-
-Break into: (1) construction of the mirabolic Fourier–Whittaker candidate $\varphi_W(g)$ invariant under the mirabolic subgroup $P_n(K)$ and the dual candidate $\tilde{\varphi}_W$; (2) identification of the global Rankin–Selberg integral against cusp forms $\tau$ on $\mathrm{GL}_m$ ($1 \le m \le n - 2$) via spectral decomposition on $\mathrm{GL}_{n-1}$; (3) proof of the identity $\varphi_W(g) = \tilde{\varphi}_W(g)$ on the double-coset support via Mellin inversion and the $(n-2)$ functional equations; (4) generation of $\mathrm{GL}_n(K)$ by $P_n(K)$ and the long Weyl element $w_n$ to conclude left $\mathrm{GL}_n(K)$-invariance; and (5) passing from $S \ne \varnothing$ (congruence-level invariance) to an automorphic representation $\Pi$ agreeing outside $S$.
-
 ## Depends on
 
 - [Jacquet–Langlands converse theorem for GL₂](jacquet-langlands-converse-theorem-gl2.md), for the $n = 2$ base case of the converse theorem
@@ -24,6 +20,16 @@ Break into: (1) construction of the mirabolic Fourier–Whittaker candidate $\va
 - [Fourier expansion and global Whittaker models of cusp forms on GLₙ](../automorphic-representations-of-gl-n/whittaker-fourier-expansion.md), for building the mirabolic Fourier expansion $\varphi_W$ from local Whittaker models
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](../automorphic-representations-of-gl-n/rankin-selberg-l-functions-for-gl-n.md), for relating Rankin–Selberg integrals to $L(s, \pi \times \tau)$
 - [Jacquet–Langlands converse theorem for GL₂](jacquet-langlands-converse-theorem-gl2.md), for the inductive Mellin-inversion strategy
+- [Nonvanishing of the mirabolic Fourier–Whittaker candidate](mirabolic-fourier-candidate-nonvanishing.md)
+- [Analytic continuation of the mirabolic Rankin–Selberg integral I(ξ, φ; s)](converse-rankin-selberg-integral-entire.md)
+- [Analytic continuation of the dual mirabolic Rankin–Selberg integral Ĩ(ξ, φ; s)](converse-dual-rankin-selberg-integral-entire.md)
+- [Equality and vertical-strip boundedness of the dual mirabolic Rankin–Selberg integrals](global-converse-rankin-selberg-integral-equality.md)
+- [Vanishing of the dual mirabolic candidate difference on $\mathrm{SL}_{n-1}$](mirabolic-candidate-difference-vanishing-sl-n-minus-1.md)
+
+## Expansion
+
+- Prove that the mirabolic Fourier–Whittaker series $U_\xi(g)$ is cuspidal along the unipotent radical of every standard maximal parabolic subgroup of $\mathrm{GL}_n$ (used without proof in Cogdell and Piatetski-Shapiro 1994, Section 6, Lemma 6.1, p. 177).
+- Prove that the mirabolic subgroup $P_n(K)$, the opposite mirabolic subgroup $P_n'(K) = {}^t P_n(K)^{-1}$, and the center $Z_n(K)$ generate $\mathrm{GL}_n(K)$ (stated without proof in Cogdell and Piatetski-Shapiro 1994, Section 6, p. 189).
 
 ## Sources
 
