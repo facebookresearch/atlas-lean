@@ -14,12 +14,6 @@ In particular, over a Noetherian local ring a sequence in $\mathfrak m$ is regul
 its Koszul complex is a free resolution of $R/(f_1, \ldots, f_r)$. The implication from (1) to
 (2) holds over any ring.
 
-## Expansion
-
-- Define $M$-Koszul-regular and $M$-$H_1$-regular sequences (Stacks Tag 062E).
-- Define $M$-quasi-regular sequences (Stacks Tag 061P).
-- Prove the equivalence using positive-degree exactness of the Koszul complex of an $M$-regular sequence and Stacks Tags 062I and 061S.
-
 ## Depends on
 
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)

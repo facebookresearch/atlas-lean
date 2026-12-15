@@ -15,10 +15,9 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 
 - Define $M$-$H_1$-regular sequences (Stacks Tag 062E).
 - Define $M$-quasi-regular sequences (Stacks Tag 061P).
-- Prove preservation of $M$-$H_1$-regularity when the last element is replaced by a positive power, as cited in the proof of Stacks Tag 062I.
-- Prove preservation of $M$-$H_1$-regularity under flat base change, as cited in the proof of Stacks Tag 062I.
-- Prove invariance of Koszul homology under an invertible change of basis, as cited in the proof of Stacks Tag 062I.
-- Prove the coefficient criterion for quasi-regularity using vanishing first Koszul homology, tensoring with $R/J$ for $J=(f_1,\ldots,f_r)$, powers of the last element, and the change of basis over $R[x_1,\ldots,x_r,1/x_r]$ in the proof of Stacks Tag 062I.
+- Prove that $M$-$H_1$-regularity of $f_1, \ldots, f_{r-1}, f$ and of $f_1, \ldots, f_{r-1}, g$ gives it for $f_1, \ldots, f_{r-1}, fg$ (Stacks Tag 062G).
+- Prove that $M$-$H_1$-regularity is preserved under flat base change (Stacks Tag 062H).
+- Prove that an invertible change of basis of $f_1, \ldots, f_r$ gives an isomorphic Koszul complex (Stacks Tag 0625).
 
 ## Depends on
 
@@ -26,11 +25,9 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 
 ## Proof depends on
 
-- Exactness from vanishing first Koszul homology and tensoring with $R/J$ (Stacks Tag 062I, proof).
-- Preservation of $M$-$H_1$-regularity when the last element is replaced by a positive power (cited in the proof of Stacks Tag 062I).
-- Preservation of $M$-$H_1$-regularity under flat base change (cited in the proof of Stacks Tag 062I).
-- Change of basis for the Koszul complex (cited in the proof of Stacks Tag 062I).
-- The coefficient argument over $R[x_1,\ldots,x_r,1/x_r]$ (Stacks Tag 062I, proof).
+- Products in the last place of an $H_1$-regular sequence (Stacks Tag 062G).
+- Flat base change of $H_1$-regular sequences (Stacks Tag 062H).
+- Change of basis for the Koszul complex (Stacks Tag 0625).
 
 ## Sources
 

@@ -10,9 +10,7 @@ Then $f_1,\ldots,f_c$ is an $M$-[regular sequence](../regular-sequence.md).
 ## Expansion
 
 - Define $M$-quasi-regular sequences (Stacks Tag 061P).
-- Prove Krull's intersection theorem for powers of an ideal on a finite module over a Noetherian local ring, as cited in the proof of Stacks Tag 061S.
-- Prove truncation of quasi-regular sequences, as cited in the proof of Stacks Tag 061S.
-- Prove the result by the nonzerodivisor argument and induction on the sequence length in the proof of Stacks Tag 061S, including length zero.
+- Prove that for an $M$-quasi-regular sequence $f_1, \ldots, f_c$ and any $i$, the images of $f_{i+1}, \ldots, f_c$ form an $M/(f_1, \ldots, f_i)M$-quasi-regular sequence over $R/(f_1, \ldots, f_i)$ (Stacks Tag 061R).
 
 ## Depends on
 
@@ -23,8 +21,8 @@ Then $f_1,\ldots,f_c$ is an $M$-[regular sequence](../regular-sequence.md).
 
 ## Proof depends on
 
-- Krull's intersection theorem for powers of an ideal on a finite module (cited in the proof of Stacks Tag 061S).
-- Truncation of quasi-regular sequences (cited in the proof of Stacks Tag 061S).
+- [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](../krull-intersection-theorem.md)
+- Truncation of quasi-regular sequences (Stacks Tag 061R).
 
 ## Sources
 
