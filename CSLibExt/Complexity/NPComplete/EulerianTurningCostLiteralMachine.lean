@@ -39,6 +39,16 @@ private theorem incBits_length_le (w : List Bool) :
   | nil => decide
   | cons b w ih => cases b <;> simp [BinarySucc.incBits, ih]
 
+/-- Shifting by three increases a canonical input name by at most three bits. -/
+theorem reserveName_length_le (n : ℕ) : (encodeNat (n + 3)).length ≤ (encodeNat n).length + 3 := by
+  have h₁ := incBits_length_le (encodeNat n)
+  have h₂ := incBits_length_le (encodeNat (n + 1))
+  have h₃ := incBits_length_le (encodeNat (n + 2))
+  simp only [BinarySucc.incBits_encodeNat] at h₁ h₂ h₃
+  change (encodeNat (n + 2)).length ≤ (encodeNat (n + 1)).length + 1 at h₂
+  change (encodeNat (n + 3)).length ≤ (encodeNat (n + 2)).length + 1 at h₃
+  omega
+
 /-- The exact shift is realized by actual machine steps with a bound linear in the encoded
 length of the input name; the scratch stack remains empty. -/
 theorem reserveName_run (a tmp : K) (hat : a ≠ tmp) (S : Store K) (n : ℕ)
