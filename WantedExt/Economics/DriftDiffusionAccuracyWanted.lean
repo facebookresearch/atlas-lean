@@ -34,8 +34,10 @@ constant, respectively.
 
 The densities and full support are assumed, as on the page; the source's proof takes the density
 of the decision time as given, and its standing assumptions include full support and finiteness of
-`τ` almost surely (footnote 13). Monotonicity of the continuous `b` on `[0, ∞)` is the same as on
-`(0, ∞)`, where the accuracy is defined.
+`τ` almost surely (footnote 13). Lean does not need the finiteness hypothesis `_hτ`: it follows
+from `hsupp` and `hg`, because an infinite `τ` is read as time `0` and `P(δ, α, b)` puts no mass
+at time `0`. Monotonicity of the continuous `b` on `[0, ∞)` is the same as on `(0, ∞)`, where the
+accuracy is defined.
 
 Source: [D. Fudenberg, P. Strack and T. Strzalecki, *Speed, accuracy, and the optimal timing of
 choices* (Section I.B, p. 3656, Theorem 1, and the Appendix, proof of Theorem
@@ -43,7 +45,7 @@ choices* (Section I.B, p. 3656, Theorem 1, and the Appendix, proof of Theorem
 public theorem_wanted ddm_accuracy_iff_boundary {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     {δ α : ℝ} (hδ : δ ≠ 0) (hα : 0 < α) {b : ℝ≥0 → ℝ} (hb : Continuous b)
-    (hτ : ∀ᵐ ω ∂P, ddmHittingTime B δ α b ω ≠ ⊤)
+    (_hτ : ∀ᵐ ω ∂P, ddmHittingTime B δ α b ω ≠ ⊤)
     (hsupp : (ddmChoiceProcess P B δ α b).IsOpenPosMeasure) {gL gR : ℝ≥0 → ℝ}
     (hg : HasDecisionTimeDensities (ddmChoiceProcess P B δ α b) gL gR) :
     (HasIncreasingAccuracy (accuracy (decide (0 < δ)) gL gR) ↔ Monotone b) ∧

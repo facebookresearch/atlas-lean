@@ -50,16 +50,10 @@ distribution of the decision time, on the choice `l` and on the choice `r`, have
 `gR` on `(0, ∞)`: `Q({l} × s) = ∫_{s ∩ (0, ∞)} gL` and `Q({r} × s) = ∫_{s ∩ (0, ∞)} gR` for every
 measurable `s`, the integrals being taken with respect to Lebesgue measure on `(0, ∞)`.
 
-The source assumes that a choice process has full support so that conditional probabilities given
-the decision time are well defined; the densities, assumed as on the page, are how this statement
-makes them well defined.
-
-The densities are assumed, as on the page; the source's proof also takes a density of the decision
-time as given (Appendix, proof of Theorem 1).
-
 Source: [D. Fudenberg, P. Strack and T. Strzalecki, *Speed, accuracy, and the optimal timing of
 choices* (Section I.A, pp. 3654–3655, choice processes and their decomposition by decision
-time)][fudenberg2018speed]; the density reading is the one the page assumes. -/
+time)][fudenberg2018speed]; the source conditions on the decision time under full support, and the
+densities are assumed here. -/
 def HasDecisionTimeDensities (Q : Measure (Bool × ℝ≥0)) (gL gR : ℝ≥0 → ℝ) : Prop :=
   (∀ t, 0 ≤ gL t) ∧ (∀ t, 0 ≤ gR t) ∧ ContinuousOn gL (Set.Ioi 0) ∧
     ContinuousOn gR (Set.Ioi 0) ∧ (∀ t, 0 < t → 0 < gL t + gR t) ∧
@@ -68,8 +62,10 @@ def HasDecisionTimeDensities (Q : Measure (Bool × ℝ≥0)) (gL gR : ℝ≥0 �
       Q ({false} ×ˢ s) = ∫⁻ x in {x : ℝ | 0 < x ∧ x.toNNReal ∈ s}, ENNReal.ofReal (gR x.toNNReal)
 
 /-- **Accuracy.** For decision-time densities `gL` (choice `l`) and `gR` (choice `r`) and the
-correct alternative `correct` (`true` for `l`), the probability of the correct choice conditional
-on stopping at time `t` is `p(t) = g_correct(t) / (gL(t) + gR(t))`.
+correct alternative `correct` (`true` for `l`), the accuracy is
+`p(t) = g_correct(t) / (gL(t) + gR(t))`, read as `0` where `gL(t) + gR(t) = 0`; for nonnegative
+densities with `gL(t) + gR(t) > 0` it is the probability of the correct choice conditional on
+stopping at `t`.
 
 Source: [D. Fudenberg, P. Strack and T. Strzalecki, *Speed, accuracy, and the optimal timing of
 choices* (Section I.A, p. 3655, the probability p(t) of the correct choice conditional on stopping
@@ -148,8 +144,9 @@ noncomputable def ddmHittingTime (B : ℝ≥0 → Ω → ℝ) (δ α : ℝ) (b :
 
 /-- **Decision time and choice of a DDM.** The decision time is the hitting time `τ` (read as `0`
 where it is infinite, a null event under the source's assumption that the agent stops in finite
-time with probability one), and the choice is `l` if `Z_τ = b(τ)` and `r` otherwise; at the
-hitting time of a continuous signal with `b(τ) ≠ 0`, `Z_τ = -b(τ)` is the only other case.
+time with probability one), and the choice is `l` if `Z_τ = b(τ)` and `r` otherwise. For
+continuous `Z` and `b` and `0 < τ < ∞`, `|Z_τ| = b(τ)`, so where `b(τ) ≠ 0` the only other case is
+`Z_τ = -b(τ)`.
 
 Source: [D. Fudenberg, P. Strack and T. Strzalecki, *Speed, accuracy, and the optimal timing of
 choices* (Section I.B, p. 3656, the decision rule choosing l if Z_τ = b(τ) and r if
