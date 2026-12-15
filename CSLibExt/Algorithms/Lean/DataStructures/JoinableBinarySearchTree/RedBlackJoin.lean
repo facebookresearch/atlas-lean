@@ -1073,6 +1073,7 @@ public theorem bheight_baliR (l : Tree α Color) (a : α) (r : Tree α Color) (h
 
 
 
+omit [LinearOrder α] in
 public theorem set_joinL (l : Tree α Color) (x : α) (r : Tree α Color) :
     set_tree (joinL l x r) = set_tree l ∪ {x} ∪ set_tree r := by
   induction r generalizing l with
@@ -1094,6 +1095,7 @@ public theorem set_joinL (l : Tree α Color) (x : α) (r : Tree α Color) :
         rw [set_RNode, ih]
         ext y; simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
 
+omit [LinearOrder α] in
 public theorem set_joinR (l : Tree α Color) (x : α) (r : Tree α Color) :
     set_tree (joinR l x r) = set_tree l ∪ {x} ∪ set_tree r := by
   induction l generalizing r with
@@ -1686,6 +1688,7 @@ public theorem bheight_joinR (l : Tree α Color) (x : α) (r : Tree α Color)
     (hinvh_l : invh l) (hinvh_r : invh r) (hbh : bheight r ≤ bheight l) :
     bheight (joinR l x r) = bheight l := (invh_bheight_joinR l x r hinvh_l hinvh_r hbh).2
 
+omit [LinearOrder α] in
 /-- Root color of `joinL` (analogue, for these trees, of AFP
 `StronglyJoinableRBT.thy`'s `col_joinL`). -/
 public theorem col_joinL (l : Tree α Color) (x : α) (r : Tree α Color)
@@ -1706,6 +1709,7 @@ public theorem col_joinL (l : Tree α Color) (x : α) (r : Tree α Color)
         simp only [reduceCtorEq, ite_false]
         exact col_RNode _ _ _
 
+omit [LinearOrder α] in
 /-- Root color of `joinR` (analogue, for these trees, of AFP
 `StronglyJoinableRBT.thy`'s `col_joinR`). -/
 public theorem col_joinR (l : Tree α Color) (x : α) (r : Tree α Color)
