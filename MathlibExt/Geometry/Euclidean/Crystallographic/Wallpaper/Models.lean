@@ -45,12 +45,13 @@ section Isometries
 variable {d : ℕ}
 
 /-- An isometry is determined by its affine map. -/
-theorem toAffHom_injective : Function.Injective (toAffHom : EuclideanIsom d →* AffineGroup d) :=
+private theorem toAffHom_injective :
+    Function.Injective (toAffHom : EuclideanIsom d →* AffineGroup d) :=
   AffineIsometryEquiv.toAffineEquiv_injective
 
 /-- If every element of a group `Γ` of affine maps of `E d` has a norm-preserving linear part,
 then `Γ` is the group of affine maps of the group of isometries it consists of. -/
-theorem toAff_comap_toAffHom (Γ : Subgroup (AffineGroup d))
+private theorem toAff_comap_toAffHom (Γ : Subgroup (AffineGroup d))
     (hΓ : ∀ g ∈ Γ, ∀ x, ‖g.linear x‖ = ‖x‖) : toAff (Γ.comap toAffHom) = Γ := by
   refine le_antisymm (Subgroup.map_comap_le _ _) fun g hg ↦ ?_
   exact ⟨⟨g, hΓ g hg⟩, hg, rfl⟩
@@ -111,10 +112,27 @@ private theorem finite_intLattice_inter_closedBall (c : E 2) (R : ℝ) :
   ext i
   fin_cases i <;> simp [ha, hb]
 
-/-- **Conjugating an integral group into a crystallographic group.** If `Γ` is an integral group
-and the linear automorphism `T` of `E 2` makes `T ∘ A ∘ T⁻¹` norm-preserving for every matrix `A`
-of the point group of `Γ`, then the conjugate `T Γ T⁻¹` is the group of affine maps of a
-crystallographic group of isometries. -/
+/-- **Conjugating an integral group into a crystallographic group.** Let $\Gamma$ be an integral
+group of invertible affine maps of $\mathbb{R}^2$ with point group $P$, and let $T$ be a real-linear
+automorphism of $\mathbb{R}^2$ with $\lVert T A T^{-1} x \rVert = \lVert x \rVert$ for every
+$A \in P$ and every $x \in \mathbb{R}^2$. Then there is a crystallographic group $G$ of isometries
+of $\mathbb{R}^2$ whose elements, viewed as affine maps, form exactly the group
+$T \Gamma T^{-1} = \{T g T^{-1} : g \in \Gamma\}$.
+
+A group $\Gamma$ of invertible affine maps of $\mathbb{R}^2$ is integral if the linear part of each
+of its elements is $x \mapsto A x$ for some $A \in \mathrm{GL}_2(\mathbb{Z})$, if it contains the
+translation $x \mapsto x + v$ exactly when $v \in \mathbb{Z}^2$, and if its point group is finite;
+the point group of $\Gamma$ is the set of the $A \in \mathrm{GL}_2(\mathbb{Z})$ such that some
+element of $\Gamma$ has linear part $x \mapsto A x$. A group $G$ of isometries of $\mathbb{R}^2$ is
+crystallographic if for every point $x$ and every $\varepsilon > 0$ only finitely many $g \in G$
+satisfy $\operatorname{dist}(g x, x) \le \varepsilon$, and if $G$ contains the translations by two
+linearly independent vectors. An isometry of $\mathbb{R}^2$ is here an affine bijection of
+$\mathbb{R}^2$ onto itself that preserves the Euclidean distance.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem exists_isCrystallographicGroup_conjBy {Γ : Subgroup (AffineGroup 2)}
     (hΓ : IsIntegralGroup Γ) (T : E 2 ≃ₗ[ℝ] E 2)
     (hT : ∀ A ∈ pointGroup Γ, ∀ x, ‖T (intLinear A (T.symm x))‖ = ‖x‖) :
@@ -201,7 +219,7 @@ private theorem norm_sq_eq (z : E 2) : ‖z‖ ^ 2 = z 0 ^ 2 + z 1 ^ 2 := by
 
 /-- The linear automorphism of `E 2` sending the standard basis to the hexagonal frame `(1, 0)`,
 `(-1/2, √3/2)`. -/
-def hexFrame : E 2 ≃ₗ[ℝ] E 2 where
+private def hexFrame : E 2 ≃ₗ[ℝ] E 2 where
   toFun z := WithLp.toLp 2 ![z 0 - z 1 / 2, √3 / 2 * z 1]
   map_add' z w := by
     ext i
@@ -291,8 +309,19 @@ private theorem PointGroupClass.exists_frame_of_hex {c : PointGroupClass}
   beta_reduce
   linear_combination a ^ 2 * h₁' + b ^ 2 * h₂' + a * b * h₃'
 
-/-- For each of the thirteen point groups there is a linear automorphism `T` of `E 2` turning all
-of its matrices into orthogonal maps. -/
+/-- **Orthogonal frames for the thirteen point groups.** For each of the thirteen point-group labels
+$c$, there is a real-linear automorphism $T$ of $\mathbb{R}^2$ such that
+$\lVert T A T^{-1} x \rVert = \lVert x \rVert$ for every matrix $A$ in the representative subgroup
+of $c$ and every $x \in \mathbb{R}^2$.
+
+A point-group label is one of the thirteen symbols $c_1$, $c_2$, $c_3$, $c_4$, $c_6$, $d_{1p}$,
+$d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$, $d_6$, each with a fixed list of
+$2 \times 2$ integer matrices, its representative. The representative subgroup of a label is the
+subgroup of $\mathrm{GL}_2(\mathbb{Z})$ formed by the matrices of its list.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis. -/
 theorem PointGroupClass.exists_frame (c : PointGroupClass) :
     ∃ T : E 2 ≃ₗ[ℝ] E 2, ∀ A ∈ c.subgroup, ∀ x, ‖T (intLinear A (T.symm x))‖ = ‖x‖ := by
   cases c with
@@ -312,8 +341,35 @@ theorem PointGroupClass.exists_frame (c : PointGroupClass) :
 
 /-! ### The seventeen wallpaper groups as crystallographic groups -/
 
-/-- Every integral wallpaper group is affinely conjugate to the group of affine maps of a
-crystallographic group of isometries of the plane. -/
+/-- **Each integral model comes from a crystallographic group.** For each wallpaper label $w$ there
+are a crystallographic group $G$ of isometries of $\mathbb{R}^2$ and an invertible affine map
+$\varphi$ of $\mathbb{R}^2$ with $\varphi \Gamma \varphi^{-1} = \Gamma_w$, where $\Gamma$ is the
+group of the elements of $G$ viewed as affine maps and $\Gamma_w$ is the integral model of $w$.
+
+The integral model of a wallpaper label $w$ is the group $\Gamma_w$ of the affine maps
+$x \mapsto A x + t_w(A) + n$ of $\mathbb{R}^2$ with $A \in P_w$ and $n \in \mathbb{Z}^2$, where
+$P_w \le \mathrm{GL}_2(\mathbb{Z})$ is the subgroup of the matrices in the representative list of
+the point-group label of $w$ (p1 $\mapsto c_1$, p2 $\mapsto c_2$, pm, pg $\mapsto d_{1p}$, cm
+$\mapsto d_{1c}$, pmm, pmg, pgg $\mapsto d_{2p}$, cmm $\mapsto d_{2c}$, p4 $\mapsto c_4$, p4m, p4g
+$\mapsto d_4$, p3 $\mapsto c_3$, p3m1 $\mapsto d_{3b}$, p31m $\mapsto d_{3a}$, p6 $\mapsto c_6$, p6m
+$\mapsto d_6$), and $t_w \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ sends the matrices of
+determinant $-1$ to $(a/2, b/2)$ and all other matrices to $0$, where $(a, b)$ is $(1, 0)$ for pg
+and pmg, $(1, 1)$ for pgg and p4g, and $(0, 0)$ for the other thirteen labels. A wallpaper label is
+one of the seventeen symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m,
+p6 and p6m. A point-group label is one of the thirteen symbols $c_1$, $c_2$, $c_3$, $c_4$, $c_6$,
+$d_{1p}$, $d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$, $d_6$, each with a fixed list of
+$2 \times 2$ integer matrices, its representative.
+
+A group $G$ of isometries of $\mathbb{R}^2$ is crystallographic if for every point $x$ and every
+$\varepsilon > 0$ only finitely many $g \in G$ satisfy
+$\operatorname{dist}(g x, x) \le \varepsilon$, and if $G$ contains the translations by two linearly
+independent vectors. An isometry of $\mathbb{R}^2$ is here an affine bijection of $\mathbb{R}^2$
+onto itself that preserves the Euclidean distance.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem WallpaperType.exists_isCrystallographicGroup_affConj (w : WallpaperType) :
     ∃ G : Subgroup (EuclideanIsom 2), IsCrystallographicGroup G ∧ AffConj (toAff G) w.intModel := by
   obtain ⟨T, hT⟩ := w.pointGroupClass.exists_frame

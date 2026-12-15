@@ -27,8 +27,9 @@ invariant under conjugation by an affine automorphism, and evaluates them on the
   `v + A v ∈ 2 Λ`, where `Λ` is the translation lattice.
 * `HasProperCoinvariantSubgroup`: all `A v - v` lie in a subgroup that misses some translation.
 
-Each property is shown to be invariant (`MathlibExt.Geometry.Wallpaper.IsConjInvariant`), and is
-evaluated on the models by explicit computations with their matrices, kept private to this file.
+Each property is shown to be invariant (`IsConjInvariant`), and is evaluated on the models by
+explicit computations with their matrices. The properties, their invariance and their values are
+private to this file.
 
 The main result is `MathlibExt.Geometry.Wallpaper.WallpaperType.eq_of_affConj_intModel`: two
 integral models that are conjugate by an affine automorphism have the same wallpaper type.
@@ -75,11 +76,11 @@ private theorem conj_mem_conjBy {φ g : AffineGroup 2} {Γ : Subgroup (AffineGro
 /-! ### Linear predicates -/
 
 /-- `L` is the point reflection `x ↦ -x`. -/
-def IsNegId (L : E 2 ≃ₗ[ℝ] E 2) : Prop :=
+private def IsNegId (L : E 2 ≃ₗ[ℝ] E 2) : Prop :=
   ∀ x, L x = -x
 
 /-- `L` is a linear reflection: an involution other than `1` and `-1`. -/
-def IsRefl (L : E 2 ≃ₗ[ℝ] E 2) : Prop :=
+private def IsRefl (L : E 2 ≃ₗ[ℝ] E 2) : Prop :=
   L ^ 2 = 1 ∧ L ≠ 1 ∧ ¬IsNegId L
 
 /-- A conjugate of `-1` is `-1`. -/
@@ -134,12 +135,12 @@ private theorem isRefl_intLinear_iff (A : GL (Fin 2) ℤ) :
 /-! ### The invariants -/
 
 /-- A property of groups of affine maps preserved by conjugation by affine automorphisms. -/
-def IsConjInvariant (I : Subgroup (AffineGroup 2) → Prop) : Prop :=
+private def IsConjInvariant (I : Subgroup (AffineGroup 2) → Prop) : Prop :=
   ∀ φ Γ, I Γ → I (conjBy φ Γ)
 
 /-- A conjugation-invariant property holds for one of two affinely conjugate groups exactly when
 it holds for the other. -/
-theorem IsConjInvariant.iff {I : Subgroup (AffineGroup 2) → Prop} (hI : IsConjInvariant I)
+private theorem IsConjInvariant.iff {I : Subgroup (AffineGroup 2) → Prop} (hI : IsConjInvariant I)
     {Γ₁ Γ₂ : Subgroup (AffineGroup 2)} (h : AffConj Γ₁ Γ₂) : I Γ₁ ↔ I Γ₂ := by
   obtain ⟨φ, rfl⟩ := h
   refine ⟨hI φ Γ₁, fun h₂ ↦ ?_⟩
@@ -147,12 +148,12 @@ theorem IsConjInvariant.iff {I : Subgroup (AffineGroup 2) → Prop} (hI : IsConj
   rwa [← conjBy_mul, inv_mul_cancel, conjBy_one] at this
 
 /-- Some element has a linear part satisfying `Q`. -/
-def HasLinear (Q : (E 2 ≃ₗ[ℝ] E 2) → Prop) (Γ : Subgroup (AffineGroup 2)) : Prop :=
+private def HasLinear (Q : (E 2 ≃ₗ[ℝ] E 2) → Prop) (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ g ∈ Γ, Q g.linear
 
 /-- `HasLinear Q` is invariant under conjugation when `Q` is invariant under conjugation of
 linear maps. -/
-theorem isConjInvariant_hasLinear {Q : (E 2 ≃ₗ[ℝ] E 2) → Prop}
+private theorem isConjInvariant_hasLinear {Q : (E 2 ≃ₗ[ℝ] E 2) → Prop}
     (hQ : ∀ M L, Q L → Q (M * L * M⁻¹)) : IsConjInvariant (HasLinear Q) := by
   rintro φ Γ ⟨g, hg, hQg⟩
   exact ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj]; exact hQ _ _ hQg⟩
@@ -197,33 +198,33 @@ private theorem linPred_intLinear : ∀ (k : Fin 4) (A : GL (Fin 2) ℤ),
   | 3, A => isRefl_intLinear_iff A
 
 /-- Some element with reflection linear part is an involution. -/
-def HasTrueRefl (Γ : Subgroup (AffineGroup 2)) : Prop :=
+private def HasTrueRefl (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ g ∈ Γ, IsRefl g.linear ∧ g * g = 1
 
 /-- Some reflection linear part is realized by no involution of `Γ`. -/
-def HasGlideOnlyRefl (Γ : Subgroup (AffineGroup 2)) : Prop :=
+private def HasGlideOnlyRefl (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ g ∈ Γ, IsRefl g.linear ∧ ∀ h ∈ Γ, h.linear = g.linear → h * h ≠ 1
 
 /-- For some reflection linear part `A`, `v + A v ∈ 2 Λ` for every translation `v ∈ Λ`. -/
-def HasPrimitiveRefl (Γ : Subgroup (AffineGroup 2)) : Prop :=
+private def HasPrimitiveRefl (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ g ∈ Γ, IsRefl g.linear ∧ ∀ v, AffineEquiv.constVAdd ℝ (E 2) v ∈ Γ →
     ∃ u, AffineEquiv.constVAdd ℝ (E 2) u ∈ Γ ∧ v + g.linear v = u + u
 
 /-- All vectors `A v - v` (`A` a linear part, `v` a translation) lie in a subgroup that misses
 some translation. -/
-def HasProperCoinvariantSubgroup (Γ : Subgroup (AffineGroup 2)) : Prop :=
+private def HasProperCoinvariantSubgroup (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ K : AddSubgroup (E 2), (∀ g ∈ Γ, ∀ v, AffineEquiv.constVAdd ℝ (E 2) v ∈ Γ →
     g.linear v - v ∈ K) ∧ ∃ v, AffineEquiv.constVAdd ℝ (E 2) v ∈ Γ ∧ v ∉ K
 
 /-- `HasTrueRefl` is invariant under affine conjugation. -/
-theorem isConjInvariant_hasTrueRefl : IsConjInvariant HasTrueRefl := by
+private theorem isConjInvariant_hasTrueRefl : IsConjInvariant HasTrueRefl := by
   rintro φ Γ ⟨g, hg, hr, hgg⟩
   refine ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj, isRefl_conj_iff]; exact hr, ?_⟩
   rw [show φ * g * φ⁻¹ * (φ * g * φ⁻¹) = φ * (g * g) * φ⁻¹ by group, hgg, mul_one,
     mul_inv_cancel]
 
 /-- `HasGlideOnlyRefl` is invariant under affine conjugation. -/
-theorem isConjInvariant_hasGlideOnlyRefl : IsConjInvariant HasGlideOnlyRefl := by
+private theorem isConjInvariant_hasGlideOnlyRefl : IsConjInvariant HasGlideOnlyRefl := by
   rintro φ Γ ⟨g, hg, hr, hall⟩
   refine ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj, isRefl_conj_iff]; exact hr,
     fun h hh hlin hsq ↦ ?_⟩
@@ -235,7 +236,7 @@ theorem isConjInvariant_hasGlideOnlyRefl : IsConjInvariant HasGlideOnlyRefl := b
       inv_mul_cancel]
 
 /-- `HasPrimitiveRefl` is invariant under affine conjugation. -/
-theorem isConjInvariant_hasPrimitiveRefl : IsConjInvariant HasPrimitiveRefl := by
+private theorem isConjInvariant_hasPrimitiveRefl : IsConjInvariant HasPrimitiveRefl := by
   rintro φ Γ ⟨g, hg, hr, hall⟩
   refine ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj, isRefl_conj_iff]; exact hr,
     fun v hv ↦ ?_⟩
@@ -246,7 +247,7 @@ theorem isConjInvariant_hasPrimitiveRefl : IsConjInvariant HasPrimitiveRefl := b
     ← huv, map_add, LinearEquiv.apply_symm_apply]
 
 /-- `HasProperCoinvariantSubgroup` is invariant under affine conjugation. -/
-theorem isConjInvariant_hasProperCoinvariantSubgroup :
+private theorem isConjInvariant_hasProperCoinvariantSubgroup :
     IsConjInvariant HasProperCoinvariantSubgroup := by
   rintro φ Γ ⟨K, hK, v, hv, hvK⟩
   refine ⟨K.comap (φ.linear.symm : E 2 →ₗ[ℝ] E 2).toAddMonoidHom, fun g hg u hu ↦ ?_,
@@ -565,8 +566,25 @@ end WallpaperType
 /-! ### Separating the seventeen models -/
 
 open WallpaperType in
-/-- Two integral wallpaper models that are conjugate by an affine automorphism have the same
-type. -/
+/-- **Distinct wallpaper types have integral models that are not affinely conjugate.** Let
+$R_3 = \begin{pmatrix} 0 & -1 \\ 1 & -1 \end{pmatrix}$,
+$R_4 = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$,
+$R_6 = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$,
+$D = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ and
+$S = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, and write $\langle X, Y \rangle$ for the
+subgroup of $\mathrm{GL}_2(\mathbb{Z})$ generated by $X$ and $Y$. Each of the 17 wallpaper types $w$
+has a point group $P_w \subseteq \mathrm{GL}_2(\mathbb{Z})$: $\{1\}$ for p1, $\{\pm 1\}$ for p2,
+$\{1, D\}$ for pm and pg, $\{1, S\}$ for cm, $\{\pm 1, \pm D\}$ for pmm, pmg and pgg,
+$\{\pm 1, \pm S\}$ for cmm, $\langle R_4 \rangle$ for p4, $\langle R_4, D \rangle$ for p4m and p4g,
+$\langle R_3 \rangle$ for p3, $\langle R_3, -S \rangle$ for p3m1, $\langle R_3, S \rangle$ for p31m,
+$\langle R_6 \rangle$ for p6 and $\langle R_6, S \rangle$ for p6m. It also has a glide pair
+$(a, b)$: $(1, 0)$ for pg and pmg, $(1, 1)$ for pgg and p4g, and $(0, 0)$ otherwise. The integral
+model of $w$ is the group of the affine maps $x \mapsto A x + t_w(A) + n$ of $\mathbb{R}^2$ with
+$A \in P_w$ and $n \in \mathbb{Z}^2$, where $t_w(A) = (a/2, b/2)$ if $\det A = -1$ and $t_w(A) = 0$
+otherwise. Call two groups $\Gamma_1$ and $\Gamma_2$ of invertible affine maps of $\mathbb{R}^2$
+affinely conjugate if $\varphi \Gamma_1 \varphi^{-1} = \Gamma_2$ for some invertible affine map
+$\varphi$ of $\mathbb{R}^2$. If the integral models of two wallpaper types $w$ and $w'$ are affinely
+conjugate, then $w = w'$. -/
 theorem WallpaperType.eq_of_affConj_intModel {w w' : WallpaperType}
     (h : AffConj w.intModel w'.intModel) : w = w' := by
   have hs := sig_eq_of_affConj h
