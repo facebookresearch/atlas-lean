@@ -16,10 +16,6 @@ The Bézout matrix records coefficients of a bivariate polynomial built from two
 - [Recovering the monic gcd from trailing-column relations](gcd-from-columns.md)
 - [The monic gcd coefficients give a relation on a Bézout kernel basis](gcd-from-kernel.md)
 
-## Related results
-
-For the different coefficient matrix used to define a resultant, see [Sylvester matrix of two polynomials](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/sylvester-matrix-of-two-polynomials.md).
-
 ## Sources
 
 - Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §§2–4, pp. 2–10.

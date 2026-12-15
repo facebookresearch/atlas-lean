@@ -21,10 +21,6 @@ None; this is a definition.
 
 Local prerequisites still needed are field characteristic, coefficient matrices in a product basis, and division by the difference of the two variables.
 
-## Related results
-
-- [Sylvester matrix of two polynomials](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/sylvester-matrix-of-two-polynomials.md)
-
 ## Sources
 
-- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §1, basic notation, p. 2; §2, Definition 1 and equations (1)–(2), pp. 2–3.
+- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §1, basic notation, p. 2; §2, Definition 1 and equations (1)–(2), pp. 2–3. The source is an unrefereed preprint.

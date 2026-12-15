@@ -24,4 +24,4 @@ A local page on the change matrix between two ordered bases, and one on transpos
 
 ## Sources
 
-- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §2, change-of-basis identity after equation (2), p. 3.
+- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §2, change-of-basis identity after equation (2), p. 3. The source is an unrefereed preprint.

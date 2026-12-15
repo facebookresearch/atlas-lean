@@ -30,8 +30,8 @@ The proof needs the identification of the first trailing-column coefficients wit
 
 ## Related results
 
-- [The greatest common divisor generates the two-element ideal](https://github.com/facebookresearch/atlas-lean/blob/20f373916e0378ad8db601b57425a53a35a9d3bc/graph/roadmap/RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md)
+- [The greatest common divisor generates the two-element ideal](../../../../../RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md)
 
 ## Sources
 
-- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §4.1, Theorem 4, pp. 7–8, and its monic normalization on p. 8. The formula uses the first of the trailing columns.
+- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §4.1, Theorem 4, pp. 7–8, and its monic normalization on p. 8. The formula uses the first of the trailing columns. The source is an unrefereed preprint.

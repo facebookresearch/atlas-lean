@@ -21,4 +21,4 @@ The missing inputs are the column-space description of rank and the monomial-bas
 
 ## Sources
 
-- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §4.1, Theorem 3, p. 7.
+- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §4.1, Theorem 3, p. 7. The source is an unrefereed preprint.

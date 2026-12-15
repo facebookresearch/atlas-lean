@@ -27,10 +27,9 @@ The missing proof inputs are the monomial-basis kernel description in §3.1, The
 
 ## Related results
 
-- [The greatest common divisor generates the two-element ideal](https://github.com/facebookresearch/atlas-lean/blob/20f373916e0378ad8db601b57425a53a35a9d3bc/graph/roadmap/RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md)
-- [Comparing repeated ordinary differentiation with a Hasse derivative](https://github.com/facebookresearch/atlas-lean/blob/2466ec63393c2e6b2a3f10e1414def9d65540cd1/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
-- [Root count with multiplicity detects splitting](https://github.com/facebookresearch/atlas-lean/blob/51e605a71694a8fcfac6d3c2d671fd3b9f623680/graph/roadmap/Algebra/zeros-of-polynomials/polynomials-splitting-into-linear-factors/counting-roots.md)
+- [The greatest common divisor generates the two-element ideal](../../../../../RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md)
+- [Comparing repeated ordinary differentiation with a Hasse derivative](../../hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
 
 ## Sources
 
-- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §3, nonzero and nonproportional convention, p. 3; §3.1, Theorem 1, p. 4, and §3.2, Lemma 1 and Corollary 1, pp. 4–5. The root columns are taken over a field containing the common roots.
+- Gema María Díaz-Toca and Mario Fioravanti, [*The null space of the Bezout matrix in any basis and gcd’s*](https://arxiv.org/pdf/1402.4952v1), arXiv:1402.4952v1 (20 February 2014), §3, nonzero and nonproportional convention, p. 3; §3.1, Theorem 1, p. 4, and §3.2, Lemma 1 and Corollary 1, pp. 4–5. The root columns are taken over a field containing the common roots. The source is an unrefereed preprint.
