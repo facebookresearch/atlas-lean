@@ -22,9 +22,9 @@ For a Krull valuation `v` on a field `K` with value group `Γ_v` and valuation r
 prime ideals of `O_v` are in order-reversing bijection with the convex subgroups of `Γ_v`, by
 `p ↦ Δ_p`, and with the valuation overrings of `O_v`, by `p ↦ (O_v)_p`, whose value group is
 `Γ_v / Δ_p`; convex subgroups and valuation overrings therefore correspond order-preservingly.
-The rank of `v` is the number of nonzero prime ideals of `O_v`, which is the Krull dimension of
-`O_v`, and `v` has rank one exactly when `Γ_v` is nontrivial and Archimedean, equivalently
-embeds order-preservingly into `(ℝ, +)`.
+The rank of `v` is the order type of the set of nonzero prime ideals of `O_v`, whose
+cardinality is the Krull dimension of `O_v`, and `v` has rank one exactly when `Γ_v` is
+nontrivial and Archimedean, equivalently embeds order-preservingly into `(ℝ, +)`.
 -/
 
 @[expose] public section
@@ -100,9 +100,21 @@ abelian group, the trivial one included, and the page gives it as a restatement 
 Archimedean property in part 9.
 
 Source: [A. J. Engler and A. Prestel, *Valued Fields*, Springer Monographs in Mathematics,
-Springer, 2005](https://doi.org/10.1007/3-540-30035-X), Section 2.1, Proposition 2.1.1,
-pp. 26–30, and Section 2.3, Theorem 2.3.4, pp. 42–44 (not read; unverified): the book is behind
-a publisher login, and neither locator was checked against it. -/
+Springer, 2005](https://doi.org/10.1007/3-540-30035-X), Section 2.1, p. 26, whose text is
+public in the publisher's preview of the chapter's first two pages: it defines a convex
+subgroup exactly as above; it defines the rank of an ordered abelian group as the order type of
+the collection of its proper convex subgroups, so that rank one says `{0}` is the only proper
+convex subgroup; it defines an Archimedean ordering in the form `Archimedean Γ` states; it
+records that an Archimedean ordered group has no nontrivial convex subgroup and that every
+subgroup of `(ℝ, +)` is Archimedean; and its Proposition 2.1.1 is that an ordered abelian group
+has rank one exactly when it is order-isomorphic to a nontrivial subgroup of `(ℝ, +)`. Parts 9
+and 10 are that material read through parts 1 to 3, which match the nonzero prime ideals of
+`O_v` with the proper convex subgroups of `Γ_v`; part 10 also covers the trivial group, where
+the zero homomorphism is strictly monotone, and takes an order-isomorphism onto a nontrivial
+subgroup of `(ℝ, +)` as a strictly monotone homomorphism into `(ℝ, +)`. Section 2.3,
+Theorem 2.3.4, pp. 42–44 (not read; unverified), for parts 1 to 8: that section is not public,
+and its text was not read; the book's public table of contents puts Section 2.1 at pp. 25–30
+and Section 2.3, "Dependent Valuations – Induced Topology", at pp. 42–47. -/
 theorem_wanted krull_valuation_rank_and_convex_subgroups
     (v : AddValuation K (WithTop Γ)) (A : ValuationSubring K)
     (hv : ∀ γ : Γ, ∃ x : K, v x = (γ : WithTop Γ)) (hA : ∀ x : K, x ∈ A ↔ 0 ≤ v x) :
