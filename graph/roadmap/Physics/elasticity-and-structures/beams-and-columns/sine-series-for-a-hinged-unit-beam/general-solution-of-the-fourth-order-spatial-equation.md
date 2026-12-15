@@ -12,7 +12,7 @@ for some real constants $A$, $B$, $C$ and $D$.
 
 ## Proof depends on
 
-- [Global existence and uniqueness for homogeneous linear ODEs](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): a solution is determined by its value and first three derivatives at one point.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
 ## Related results
 
