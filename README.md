@@ -7,7 +7,7 @@
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
-> [!IMPORTANT]
+> [!TIP]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
