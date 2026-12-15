@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Basic
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Set
 
 /-!
 # Projection and restriction loops
@@ -80,7 +84,7 @@ theorem projBody_spec (st : State) (P d j MAPB : ℕ) (f : ℕ → ℕ) (hj : j 
       rfl
     have m19 : P / 2 ^ j % 2 % W = 1 := by rw [hb, Nat.mod_eq_of_lt (by omega)]
     have mq : (selSum f P j + f j) % W = selSum f P j + f j := Nat.mod_eq_of_lt (by
-      rw [selSum_succ, if_pos htb] at hs2
+      rw [selSum_succ, ite_eq_left htb] at hs2
       omega)
     simp only [projBody, seqs, Stmt.eval, Stmt.steps, writeWord_apply, Arithmetic.eval, h0, h1,
       h2, h16, h17, h18, h27, h39, hb, htb, m16, m17, m18, m19]

@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Sites
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Best
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Set
 
 /-!
 # Writing the groups of the rows covering a site
@@ -80,21 +82,21 @@ theorem exec_groups (h : IndexedCoverage M rows) (W : ℕ) (s : State) (i : Fin 
       · intro r'
         simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h16, h18, st1, st2, st8,
           hrow, Nat.mod_eq_of_lt (show r.val < W by omega),
-          Nat.mod_eq_of_lt (show 1 + r.val < W by omega), hbit, if_true]
-        rw [List.take_succ, List.getElem?_eq_getElem hk, Option.toList_some, List.mem_append,
+          Nat.mod_eq_of_lt (show 1 + r.val < W by omega), hbit, ite_true]
+        rw [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, List.mem_append,
           List.mem_singleton]
         by_cases hrr : r' = r
         · subst hrr
-          rw [if_pos rfl, if_pos (Or.inr rfl), (h.nodup i).idxOf_getElem k hk]
+          rw [ite_eq_left rfl, ite_eq_left (Or.inr rfl), (h.nodup i).idxOf_getElem k hk]
           split_ifs <;> simp
         · have hne : 1 + r'.val ≠ 1 + r.val := fun e => hrr (Fin.ext (by omega))
-          rw [if_neg hne, hgr r']
+          rw [ite_eq_right hne, hgr r']
           simp only [hrr, or_false]
       · intro a ha
         simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h16, st1, st8, hrow,
           Nat.mod_eq_of_lt (show r.val < W by omega),
-          Nat.mod_eq_of_lt (show 1 + r.val < W by omega), if_true]
-        rw [if_neg (by omega), hout a ha]
+          Nat.mod_eq_of_lt (show 1 + r.val < W by omega), ite_true]
+        rw [ite_eq_right (by omega), hout a ha]
       · intro r' hr'
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr'
         rw [← hfr r' (by simp [hr'])]
@@ -102,7 +104,7 @@ theorem exec_groups (h : IndexedCoverage M rows) (W : ℕ) (s : State) (i : Fin 
       · simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hc, st1]
         simp only [show (17 : ℕ) ≠ 16 by decide, show (17 : ℕ) ≠ 30 by decide,
           show (17 : ℕ) ≠ 18 by decide, show (17 : ℕ) ≠ 19 by decide,
-          show (17 : ℕ) ≠ 32 by decide, if_false, if_true]
+          show (17 : ℕ) ≠ 32 by decide, ite_false, ite_true]
         rw [Nat.mod_eq_of_lt (by omega)]
         omega)
     (s := s₁) ⟨by rw [hreg]; simp, by rw [hreg]; simp,

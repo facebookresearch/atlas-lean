@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Basic
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Set
 
 /-!
 # The setup of the coverage MEC program
@@ -28,8 +30,8 @@ variable (W : ℕ) (rd : InputField → ℕ → ℕ → ℕ)
 def maxDep (j : ℕ) : ℕ := (Finset.range j).sup fun j' => rd .depth j' 0
 
 theorem maxDep_succ (j : ℕ) : maxDep rd (j + 1) = max (maxDep rd j) (rd .depth j 0) := by
-  rw [maxDep, maxDep, Finset.range_succ, Finset.sup_insert, max_comm]
-  rfl
+  simp only [maxDep, Finset.range_add_one, Finset.sup_insert]
+  exact sup_comm _ _
 
 theorem exec_maxDepth (s : State) (N tmax : ℕ) (h0 : s.regs 0 = 0) (h1 : s.regs 1 = 1)
     (h4 : s.regs 4 = N) (hdep : ∀ j, rd .depth j 0 ≤ tmax) (hNW : N + 1 < W)

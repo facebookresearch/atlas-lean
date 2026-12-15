@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Finish
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
 
 /-!
 # A coverage-parameterized dynamic program for minimum error correction
@@ -170,7 +173,7 @@ theorem exec_main_pos (h : IndexedCoverage M rows) (hn : 1 ≤ n) (W : ℕ)
     (by omega)
   have hg₂ : Globals s₂ m n t := hg₁.of_frame hf₂ (by decide)
   have hdp₂ : DPInv M rows s₂.mem B (B + n * T) T 1 := dpInv_one h hn s₂.mem B (B + n * T) T
-    (fun P hP => by rw [hm₂, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left])
+    (fun P hP => by rw [hm₂, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left])
   obtain ⟨s₃, k₃, hex₃, hk₃, hdp₃, -, hg₃⟩ := exec_sites h W s₂ hn hg₂ hdp₂ hW
   obtain ⟨s₄, k₄, Q, hex₄, hk₄, hch, hinv, h0, hmin⟩ := exec_finish h W s₃ hn hg₃ hdp₃ hW
   exact ⟨s₄, k₁ + (k₂ + (k₃ + k₄) + 2), Q,
@@ -211,13 +214,13 @@ theorem outputs_of_chain (h : IndexedCoverage M rows) (hn : 1 ≤ n) {Q : Fin n 
   have hh1 : ∀ j : Fin n, h₁ j = majority M j (maskSet (rows j) (Q j)) := by
     intro j
     show (s.memory (1 + m + (if true = true then n else 0) + j.val) != 0) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact (hhap j (Nat.zero_le _)).2
   have hh0 : ∀ j : Fin n,
       h₀ j = majority M j (coveringRows M j \ maskSet (rows j) (Q j)) := by
     intro j
     show (s.memory (1 + m + (if false = true then n else 0) + j.val) != 0) = _
-    rw [if_neg (by decide), Nat.add_zero]
+    rw [ite_eq_right (by decide), Nat.add_zero]
     exact (hhap j (Nat.zero_le _)).1
   have hpre : ∀ (k : ℕ) (j : Fin n), j.val = k →
       prefixCost M j g h₀ h₁ = maskCost M rows j (Q j) := by

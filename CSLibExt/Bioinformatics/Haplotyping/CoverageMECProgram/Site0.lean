@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Basic
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
+import Mathlib.Tactic.Set
 
 /-!
 # Site zero
@@ -50,7 +54,7 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
     (by rw [hreg₁]; simp [h1]) (by rw [hreg₁]; simp [h2]) (by rw [hreg₁]; simp; omega)
   have e₂ : ∀ r, r ∉ [12, 59] → s₂.regs r = s₁.regs r := hf₂
   rw [hreg₁] at h12
-  simp only [if_true] at h12
+  simp only [ite_true] at h12
   have hinit₃ := exec_eval W rd (seqs [.lit 14 0, movR 15 12])
     (loopFree_seqs _ (by simp [Stmt.LoopFree])) s₂
   set s₃ := (seqs [.lit 14 0, movR 15 12]).eval W rd s₂ with hs₃
@@ -66,8 +70,8 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
   have g3 : ∀ r, r ∉ [8, 10, 12, 14, 15, 59] → s₃.regs r = s.regs r := by
     intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
-    rw [hreg₃, if_neg hr.2.2.2.2.1, if_neg hr.2.2.2.1, e₂ r (by simp [hr]), hreg₁,
-      if_neg hr.2.1, if_neg hr.1]
+    rw [hreg₃, ite_eq_right hr.2.2.2.2.1, ite_eq_right hr.2.2.2.1, e₂ r (by simp [hr]), hreg₁,
+      ite_eq_right hr.2.1, ite_eq_right hr.1]
   obtain ⟨s₄, k₄, hl, hk₄, hI⟩ := exec_loop_count W rd (c := 15) (b := .seq colCost site0Tail)
     (fun k st => st.regs 14 = k ∧
       (∀ a, st.mem a = if B ≤ a ∧ a < B + k then cc rd 0 (a - B) d else s.mem a) ∧
@@ -93,25 +97,25 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
         simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
           ea 7 (by decide), gst 7 (by decide) (by decide), h7, ea 14 (by decide), h14, r26,
           Nat.mod_eq_of_lt (show B + k < W by omega), Nat.mod_eq_of_lt hcc, hma, hmk]
-        simp only [show (30 : ℕ) ≠ 14 by decide, show (30 : ℕ) ≠ 15 by decide, if_false, if_true]
+        simp only [show (30 : ℕ) ≠ 14 by decide, show (30 : ℕ) ≠ 15 by decide, ite_false, ite_true]
         by_cases ha' : a = B + k
         · subst ha'
-          rw [if_pos rfl, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
-        · rw [if_neg ha']
+          rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+        · rw [ite_eq_right ha']
           by_cases hb : B ≤ a ∧ a < B + k
-          · rw [if_pos hb, if_pos ⟨hb.1, by omega⟩]
-          · rw [if_neg hb, if_neg (by omega)]
+          · rw [ite_eq_left hb, ite_eq_left ⟨hb.1, by omega⟩]
+          · rw [ite_eq_right hb, ite_eq_right (by omega)]
       · simp [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, ea 8 (by decide), h8]
       · simp [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, ea 10 (by decide), h10]
       · intro r hr
         have hr' : r ∉ [14, 15, 30] := fun h => hr (by simp [h])
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr'
-        simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, if_neg hr'.1,
-          if_neg hr'.2.1, if_neg hr'.2.2]
+        simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, ite_eq_right hr'.1,
+          ite_eq_right hr'.2.1, ite_eq_right hr'.2.2]
         rw [ea r (fun h => hr (by simp [h])), hst r hr]
       · simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
           ea 15 (by decide), hc, ea 1 (by decide), gst 1 (by decide) (by decide), h1]
-        simp only [show (15 : ℕ) ≠ 14 by decide, if_false, if_true]
+        simp only [show (15 : ℕ) ≠ 14 by decide, ite_false, ite_true]
         rw [Nat.mod_eq_of_lt (by omega)]
         omega)
     (s := s₃) ⟨by rw [hreg₃]; simp, fun a => by rw [hm₃]; split_ifs <;> first | rfl | omega,
@@ -123,7 +127,7 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
     (hk₃ ▸ hinit₃) hl)), ?_, hm₄, h8₄, ?_⟩
   · have : 2 ^ d * (15 * d + 21 + 2) = 2 ^ d * (15 * d + 23) := by ring
     rw [hreg₁] at hk₂
-    simp only [if_true] at hk₂
+    simp only [ite_true] at hk₂
     omega
   · intro r hr
     have h1' : r ∉ colCostRegs ++ [14, 15, 30] := fun h => hr (by

@@ -107,10 +107,10 @@ theorem exec_best (s : State) (B IT pw : ℕ) (V : ℕ → ℕ) (hpw : 1 ≤ pw)
             simp [bestBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hle, hr]
       · by_cases hle : st.regs 42 ≤ V k <;>
           simp only [bestBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, st1, hle,
-            if_true, if_false] <;>
+            ite_true, ite_false] <;>
           simp only [show (15 : ℕ) ≠ 14 by decide, show (15 : ℕ) ≠ 43 by decide,
             show (15 : ℕ) ≠ 42 by decide, show (15 : ℕ) ≠ 30 by decide,
-            show (15 : ℕ) ≠ 28 by decide, show (15 : ℕ) ≠ 25 by decide, if_false, if_true, hc] <;>
+            show (15 : ℕ) ≠ 28 by decide, show (15 : ℕ) ≠ 25 by decide, ite_false, ite_true, hc] <;>
           rw [Nat.mod_eq_of_lt (by omega)] <;> omega)
     (s := s) ⟨rfl, h14, by rw [h43]; exact hpw, by rw [h42, h43], fun P hP => absurd hP (by omega),
       Frame.refl _ _⟩ h15

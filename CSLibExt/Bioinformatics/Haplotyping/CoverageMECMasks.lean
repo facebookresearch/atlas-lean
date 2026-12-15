@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECRecurrence
+public import Mathlib.Algebra.Order.Ring.GeomSum
+public import Mathlib.Data.Nat.Bitwise
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Bit masks of the elements of a list
@@ -52,8 +56,8 @@ theorem sum_two_pow_lt (S : Finset ℕ) {k : ℕ} (hS : ∀ s ∈ S, s < k) :
 theorem testBit_sum_two_pow (S : Finset ℕ) (k : ℕ) :
     (∑ s ∈ S, 2 ^ s).testBit k = decide (k ∈ S) := by
   induction S using Finset.induction_on_max generalizing k with
-  | h0 => simp
-  | step a S hlt ih =>
+  | empty => simp
+  | insert a S hlt ih =>
     have ha : a ∉ S := fun h => lt_irrefl a (hlt a h)
     have hsum : ∑ s ∈ S, 2 ^ s < 2 ^ a := sum_two_pow_lt S hlt
     rw [Finset.sum_insert ha]
@@ -75,7 +79,7 @@ theorem testBit_setMask (l : List α) (S : Finset α) (k : ℕ) :
     (setMask l S).testBit k = decide (∃ h : k < l.length, l[k] ∈ S) := by
   rw [setMask, testBit_sum_two_pow]
   simp only [slotSet, Finset.mem_filter, Finset.mem_range]
-  apply decide_congr
+  apply Bool.decide_congr
   exact ⟨fun h => h.2, fun ⟨h, hk⟩ => ⟨h, h, hk⟩⟩
 
 theorem setMask_lt (l : List α) (S : Finset α) : setMask l S < 2 ^ l.length :=
@@ -107,7 +111,7 @@ theorem setMask_maskSet {l : List α} (hl : l.Nodup) {P : ℕ} (hP : P < 2 ^ l.l
         exact hm.2
       · intro hb
         exact ⟨hk, mem_maskSet.mpr ⟨List.getElem_mem hk, by rw [hl.idxOf_getElem k hk]; exact hb⟩⟩
-    rw [decide_congr e]
+    rw [Bool.decide_congr e]
     simp
   · have hP' : P < 2 ^ k := lt_of_lt_of_le hP (Nat.pow_le_pow_right (by norm_num) (by omega))
     rw [Nat.testBit_eq_false_of_lt hP']

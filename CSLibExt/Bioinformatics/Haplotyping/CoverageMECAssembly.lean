@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECMasks
+import Mathlib.Tactic.Set
 
 /-!
 # The coverage recurrence over bit masks

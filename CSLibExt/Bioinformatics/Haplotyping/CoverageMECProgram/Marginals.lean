@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Proj
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
 
 /-!
 # The marginal minima
@@ -104,7 +107,7 @@ theorem margTail_spec (st : State) (mem0 : ℕ → ℕ) (B IM1T MEB ARGB nq k np
     · have r14 : s₁.regs 14 = k := by rw [e₁ 14 (by decide), h14]
       have r38 : s₁.regs 38 = ARGB := by rw [e₁ 38 (by decide), h38]
       have r27 : s₁.regs 27 = q := by rw [e₁ 27 (by decide), h27]
-      simp only [hs₂, hu, if_false, margUpd, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      simp only [hs₂, hu, ite_false, margUpd, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
         r30, r28, r14, r38, r27, hm₁, Nat.mod_eq_of_lt (show V k + 1 < W by omega),
         Nat.mod_eq_of_lt (show k < W by omega), Nat.mod_eq_of_lt (show ARGB + q < W by omega)]
       simp
@@ -142,8 +145,8 @@ theorem margTail_spec (st : State) (mem0 : ℕ → ℕ) (B IM1T MEB ARGB nq k np
         have hu : s₁.regs 55 ≠ 0 := fun h => ((r55.mp h).1 hz)
         right
         refine ⟨k, by omega, rfl, ?_, ?_, ?_⟩
-        · rw [hupd, if_neg hu, if_neg (by omega), if_pos rfl]
-        · rw [hupd, if_neg hu, if_pos rfl]
+        · rw [hupd, ite_eq_right hu, ite_eq_right (by omega), ite_eq_left rfl]
+        · rw [hupd, ite_eq_right hu, ite_eq_left rfl]
         · intro P hP hkP
           rcases Nat.lt_succ_iff_lt_or_eq.mp hP with hP | hP
           · exact absurd hkP (hnone P hP)
@@ -153,8 +156,8 @@ theorem margTail_spec (st : State) (mem0 : ℕ → ℕ) (B IM1T MEB ARGB nq k np
           have hu : s₁.regs 55 = 0 := r55.mpr ⟨by omega, by omega⟩
           right
           refine ⟨P0, by omega, hkP0, ?_, ?_, ?_⟩
-          · rw [hupd, if_pos hu, hme]
-          · rw [hupd, if_pos hu, harg]
+          · rw [hupd, ite_eq_left hu, hme]
+          · rw [hupd, ite_eq_left hu, harg]
           · intro P hP hkP
             rcases Nat.lt_succ_iff_lt_or_eq.mp hP with hP | hP
             · exact hmin P hP hkP
@@ -166,8 +169,8 @@ theorem margTail_spec (st : State) (mem0 : ℕ → ℕ) (B IM1T MEB ARGB nq k np
             omega
           right
           refine ⟨k, by omega, rfl, ?_, ?_, ?_⟩
-          · rw [hupd, if_neg hu, if_neg (by omega), if_pos rfl]
-          · rw [hupd, if_neg hu, if_pos rfl]
+          · rw [hupd, ite_eq_right hu, ite_eq_right (by omega), ite_eq_left rfl]
+          · rw [hupd, ite_eq_right hu, ite_eq_left rfl]
           · intro P hP hkP
             rcases Nat.lt_succ_iff_lt_or_eq.mp hP with hP | hP
             · have := hmin P hP hkP
@@ -199,14 +202,14 @@ theorem margTail_spec (st : State) (mem0 : ℕ → ℕ) (B IM1T MEB ARGB nq k np
   · simp [margPost, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, s14, s1',
       Nat.mod_eq_of_lt (show k + 1 < W by omega)]
   · simp only [margPost, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, s15, s1']
-    simp only [show (15 : ℕ) ≠ 14 by decide, if_false, if_true]
+    simp only [show (15 : ℕ) ≠ 14 by decide, ite_false, ite_true]
     rw [Nat.mod_eq_of_lt (by omega)]
     omega
   · intro r hr
     simp only [margRegs, projRegs, List.cons_append, List.nil_append, List.mem_cons,
       List.not_mem_nil, or_false, not_or] at hr
     simp only [margPost, seqs, Stmt.eval, writeWord_apply]
-    rw [if_neg (by omega), if_neg (by omega), hregs₂ r (by omega), e₁ r (by simp; omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), hregs₂ r (by omega), e₁ r (by simp; omega)]
 
 theorem exec_marginals (s : State) (mem0 : ℕ → ℕ) (B IM1T MEB ARGB MAPB nq dp npw : ℕ)
     (f V : ℕ → ℕ) (hlay : MEB + nq ≤ ARGB) (hlay2 : ARGB + nq ≤ MAPB)

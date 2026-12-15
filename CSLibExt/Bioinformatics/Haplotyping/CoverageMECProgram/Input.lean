@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECAssembly
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # The input fields of the coverage MEC program

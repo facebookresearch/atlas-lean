@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Basic
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
 
 /-!
 # The slot map
@@ -46,7 +50,7 @@ theorem mapPart_eq_zero_of_inj (ip i s k d : ℕ) (hk : k < d)
   unfold mapPart
   refine Finset.sum_eq_zero fun s' hs' => ?_
   have hs'k := Finset.mem_range.mp hs'
-  rw [if_neg]
+  rw [ite_eq_right]
   intro h
   have := hinj s' (by omega) k hk (h.trans he.symm)
   omega
@@ -91,27 +95,27 @@ theorem slotInner_spec (st : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s k
   by_cases he : rd .row ip s = rd .row i k
   · have hz := mapPart_eq_zero_of_inj rd ip i s k d hk hinj he.symm
     simp only [slotInner, seqs, Stmt.eval, Stmt.steps, writeWord_apply, Arithmetic.eval, h0, h1,
-      h2, h8, h16, h32, h34, h35, h36, h39, h40, he, le_refl, if_true, m33, m34, m35, m36, m1, mpk,
+      h2, h8, h16, h32, h34, h35, h36, h39, h40, he, le_refl, ite_true, m33, m34, m35, m36, m1, mpk,
       ma, mb]
     refine ⟨?_, by simp, by simp, by simp, ?_, by simp⟩
     · funext a
       simp only [hm, innerMem]
-      rw [mapPart_succ, hz, if_pos he.symm]
+      rw [mapPart_succ, hz, ite_eq_left he.symm]
       by_cases ha1 : a = SHB + k
       · have : a ≠ MAPB + s := by omega
-        simp only [ha1, if_true, if_neg (show SHB + k ≠ MAPB + s by omega)]
-        rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+        simp only [ha1, ite_true, ite_eq_right (show SHB + k ≠ MAPB + s by omega)]
+        rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
         simp [shPart, he]
-      · rw [if_neg ha1]
+      · rw [ite_eq_right ha1]
         by_cases ha2 : a = MAPB + s
         · simp [ha2]
-        · rw [if_neg ha2, if_neg ha2, if_neg ha2]
+        · rw [ite_eq_right ha2, ite_eq_right ha2, ite_eq_right ha2]
           congr 1
           by_cases ha3 : MAPB ≤ a ∧ a < MAPB + s
-          · rw [if_pos ha3, if_pos ha3]
-          · rw [if_neg ha3, if_neg ha3]
+          · rw [ite_eq_left ha3, ite_eq_left ha3]
+          · rw [ite_eq_right ha3, ite_eq_right ha3]
             by_cases ha4 : SHB ≤ a ∧ a < SHB + d
-            · rw [if_pos ha4, if_pos ha4]
+            · rw [ite_eq_left ha4, ite_eq_left ha4]
               unfold shPart
               congr 1
               apply propext
@@ -125,7 +129,7 @@ theorem slotInner_spec (st : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s k
                   rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with h1 | h1
                   · exact h1
                   · omega
-            · rw [if_neg ha4, if_neg ha4]
+            · rw [ite_eq_right ha4, ite_eq_right ha4]
     · intro r hr
       simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
       simp [hr]
@@ -137,19 +141,19 @@ theorem slotInner_spec (st : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s k
         ((if rd .row i k ≤ rd .row ip s then 1 else 0) % W) % W = 0 := by
       by_cases ha : rd .row ip s ≤ rd .row i k <;> by_cases hb : rd .row i k ≤ rd .row ip s <;>
         simp_all
-    simp only [h25, if_true]
+    simp only [h25, ite_true]
     refine ⟨?_, by simp, by simp, by simp, ?_, by simp⟩
     · funext a
       simp only [hm, innerMem]
-      rw [mapPart_succ, if_neg (Ne.symm he), Nat.add_zero]
+      rw [mapPart_succ, ite_eq_right (Ne.symm he), Nat.add_zero]
       by_cases ha2 : a = MAPB + s
       · simp [ha2]
-      · rw [if_neg ha2, if_neg ha2]
+      · rw [ite_eq_right ha2, ite_eq_right ha2]
         by_cases ha3 : MAPB ≤ a ∧ a < MAPB + s
-        · rw [if_pos ha3, if_pos ha3]
-        · rw [if_neg ha3, if_neg ha3]
+        · rw [ite_eq_left ha3, ite_eq_left ha3]
+        · rw [ite_eq_right ha3, ite_eq_right ha3]
           by_cases ha4 : SHB ≤ a ∧ a < SHB + d
-          · rw [if_pos ha4, if_pos ha4]
+          · rw [ite_eq_left ha4, ite_eq_left ha4]
             unfold shPart
             congr 1
             apply propext
@@ -163,7 +167,7 @@ theorem slotInner_spec (st : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s k
                 rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with h1 | h1
                 · exact h1
                 · exact absurd (h1 ▸ h2) he
-          · rw [if_neg ha4, if_neg ha4]
+          · rw [ite_eq_right ha4, ite_eq_right ha4]
     · intro r hr
       simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
       simp [hr]
@@ -183,7 +187,7 @@ theorem innerMem_zero (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s : ℕ) (hs : s 
   · subst ha
     simp [mapPart, hmap]
     omega
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     congr 1
 
 theorem innerMem_last (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s : ℕ) (hs : s < dp)
@@ -194,12 +198,12 @@ theorem innerMem_last (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s : ℕ) (hs : s 
   by_cases ha : a = MAPB + s
   · subst ha
     simp
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     by_cases hb : MAPB ≤ a ∧ a < MAPB + s
-    · rw [if_pos hb, if_pos ⟨hb.1, by omega⟩]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_left hb, ite_eq_left ⟨hb.1, by omega⟩]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
       by_cases hc : SHB ≤ a ∧ a < SHB + d
-      · rw [if_pos hc, if_pos hc]
+      · rw [ite_eq_left hc, ite_eq_left hc]
         unfold shPart
         congr 1
         apply propext
@@ -212,7 +216,7 @@ theorem innerMem_last (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s : ℕ) (hs : s 
             · exact Or.inl ⟨t, ht, h⟩
             · exact Or.inr ⟨by omega, ht ▸ h⟩
           · omega
-      · rw [if_neg hc, if_neg hc]
+      · rw [ite_eq_right hc, ite_eq_right hc]
 
 def slotRegs : List ℕ := [16, 17, 25, 30, 32, 33, 34, 35, 36, 53, 54]
 
@@ -283,14 +287,14 @@ theorem exec_slotOuter (st : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp s :
   · simp [hs₃, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, r16, r1,
       Nat.mod_eq_of_lt (show s + 1 < W by omega)]
   · simp only [hs₃, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, r17, r1]
-    simp only [show (17 : ℕ) ≠ 16 by decide, if_false, if_true]
+    simp only [show (17 : ℕ) ≠ 16 by decide, ite_false, ite_true]
     rw [Nat.mod_eq_of_lt (by omega)]
     omega
   · intro r hr
     simp only [slotRegs, List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
     have h1' : r ∉ [25, 30, 33, 34, 35, 36, 53, 54] := by simp [hr]
     have h2' : r ∉ [32, 34, 35, 36] := by simp [hr]
-    simp only [hs₃, seqs, Stmt.eval, writeWord_apply, if_neg hr.1, if_neg hr.2.1]
+    simp only [hs₃, seqs, Stmt.eval, writeWord_apply, ite_eq_right hr.1, ite_eq_right hr.2.1]
     rw [e₂ r h1', e₁ r h2']
 
 theorem exec_slotMap (s : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp : ℕ)
@@ -316,15 +320,15 @@ theorem exec_slotMap (s : State) (mem0 : ℕ → ℕ) (ip i MAPB SHB d dp : ℕ)
   have hout0 : outerMem rd mem0 ip i MAPB SHB d 0 = mem0 := by
     funext a
     unfold outerMem
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     by_cases hc : SHB ≤ a ∧ a < SHB + d
-    · rw [if_pos hc]
+    · rw [ite_eq_left hc]
       have h0a : mem0 a = 0 := by
         have := hsh (a - SHB) (by omega)
         rwa [Nat.add_sub_cancel' hc.1] at this
       rw [h0a]
       simp [shPart]
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
   obtain ⟨s₂, k₂, hl, hk₂, hI⟩ := exec_loop_count W rd (c := 17) (b := slotOuter)
     (fun j sj => sj.mem = outerMem rd mem0 ip i MAPB SHB d j ∧ sj.regs 16 = j ∧
       Frame s sj slotRegs) dp (15 * d + 7)

@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Back
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Set
 
 /-!
 # The finishing phase
@@ -208,7 +211,7 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
   obtain ⟨s₆, k₆, hex₆, hk₆, hinv₆⟩ := exec_back h W s₅ s₅.mem Q hn hg₅ r8 r9
     (by rw [r14]; exact hQlast.symm) hchain.lt hchain.cons
     (fun j j' hjj => by
-      rw [hm₅, if_neg (by omega)]
+      rw [hm₅, ite_eq_right (by omega)]
       exact hptr j j' hjj)
     ⟨fun _ _ => rfl, fun r j hj => absurd hj (by omega), fun j hj => absurd hj (by omega)⟩ hW
   refine ⟨s₆, 3 + (k₂ + (5 + (k₄ + (3 + k₆)))), Q,
@@ -219,7 +222,7 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
     omega
   · obtain ⟨h0, hg', hh⟩ := hinv₆
     refine ⟨fun a ha => rfl, hg', hh⟩
-  · rw [hinv₆.1 0 (Or.inl rfl), hm₅, if_pos rfl, hQlast]
+  · rw [hinv₆.1 0 (Or.inl rfl), hm₅, ite_eq_left rfl, hQlast]
   · intro P hP
     rw [hQlast, ← r42]
     exact hmin P hP

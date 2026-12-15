@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMEC
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Tactic.Tauto
 
 /-!
 # The coverage recurrence for prefix MEC costs
@@ -71,16 +74,16 @@ theorem columnError_eq (j : Fin n) (g : Fin m → Bool) (h₀ h₁ : Fin n → B
   have hsd : coveringRows M j \ restriction g (coveringRows M j) =
       (coveringRows M j).filter (fun r => ¬ g r = true) := by
     ext r
-    simp [restriction]
+    by_cases hg : g r = true <;> simp [restriction, hg]
   unfold columnError
   rw [← Finset.sum_subset (Finset.subset_univ (coveringRows M j)) hout,
     ← Finset.sum_filter_add_sum_filter_not (coveringRows M j) (fun r => g r = true), hsd,
     groupErrors, groupErrors, restriction, Finset.card_filter, Finset.card_filter]
   congr 1
   · refine Finset.sum_congr rfl fun r hr => ?_
-    rw [if_pos (Finset.mem_filter.mp hr).2, entryError_eq]
+    rw [ite_eq_left (Finset.mem_filter.mp hr).2, entryError_eq]
   · refine Finset.sum_congr rfl fun r hr => ?_
-    rw [if_neg (Finset.mem_filter.mp hr).2, entryError_eq]
+    rw [ite_eq_right (Finset.mem_filter.mp hr).2, entryError_eq]
 
 theorem groupErrors_majority (j : Fin n) (G : Finset (Fin m)) :
     groupErrors M j G (majority M j G) = minority M j G := by
@@ -181,8 +184,11 @@ theorem restriction_decide {i : Fin n} {P : Finset (Fin m)} (hP : P ⊆ covering
 theorem mecPrefix_first {i : Fin n} (hi : i.val = 0) {P : Finset (Fin m)}
     (hP : P ⊆ coveringRows M i) : mecPrefix M i P = columnCost M i P := by
   apply le_antisymm
-  · refine (Nat.sInf_le ⟨fun r => decide (r ∈ P), fun _ => majority M i (coveringRows M i \ P),
-      fun _ => majority M i P, restriction_decide M hP, rfl⟩).trans (le_of_eq ?_)
+  · have hmem : prefixCost M i (fun r => decide (r ∈ P)) (fun _ => majority M i (coveringRows M i \ P))
+        (fun _ => majority M i P) ∈ {c | ∃ g h₀ h₁, restriction g (coveringRows M i) = P ∧
+          prefixCost M i g h₀ h₁ = c} :=
+      ⟨_, _, _, restriction_decide M hP, rfl⟩
+    refine (Nat.sInf_le hmem).trans (le_of_eq ?_)
     rw [prefixCost_first M hi]
     exact columnError_majority M i _ _ _ (restriction_decide M hP) rfl rfl
   · refine le_csInf (mecPrefix_nonempty M hP) ?_
@@ -228,11 +234,11 @@ theorem mecPrefix_succ {i j : Fin n} (hij : j.val = i.val + 1) {P : Finset (Fin 
       have hkj : k ≠ j := fun e => by
         rw [e, Fin.le_iff_val_le_val] at hk
         omega
-      simp only [g, h₀, h₁, if_neg hkj]
+      simp only [g, h₀, h₁, ite_eq_right hkj]
       by_cases hr : r ∈ coveringRows M j
       · have hri : r ∈ coveringRows M i :=
           mem_coveringRows_between M (mem_coveringRows_of_isSome M hs) hr hk hij'
-        rw [if_pos hr]
+        rw [ite_eq_left hr]
         have e : decide (r ∈ P) = g' r := by
           have h1 : r ∈ P ↔ r ∈ P ∩ coveringRows M i := by simp [hri]
           have h2 : r ∈ P' ↔ r ∈ P' ∩ coveringRows M j := by simp [hr]
@@ -248,19 +254,26 @@ theorem mecPrefix_succ {i j : Fin n} (hij : j.val = i.val + 1) {P : Finset (Fin 
             · rfl
             · exact absurd (h1.mpr (h2.mp (h3.mpr hg'r))) hp
         rw [e]
-      · rw [if_neg hr]
-    refine (Nat.sInf_le ⟨g, h₀, h₁, hg, rfl⟩).trans (le_of_eq ?_)
+      · rw [ite_eq_right hr]
+    have hmem : prefixCost M j g h₀ h₁ ∈ {c | ∃ g h₀ h₁, restriction g (coveringRows M j) = P ∧
+        prefixCost M j g h₀ h₁ = c} := ⟨g, h₀, h₁, hg, rfl⟩
+    refine (Nat.sInf_le hmem).trans (le_of_eq ?_)
     rw [prefixCost_succ M hij, hpre, hc', hP',
       columnError_majority M j g h₀ h₁ hg (by simp [h₁]) (by simp [h₀]), add_comm]
   · refine le_csInf (mecPrefix_nonempty M hP) ?_
     rintro c ⟨g, h₀, h₁, hg, rfl⟩
-    rw [prefixCost_succ M hij, add_comm, ← hg]
+    rw [prefixCost_succ M hij, Nat.add_comm (prefixCost M i g h₀ h₁), ← hg]
     refine Nat.add_le_add (columnCost_le_columnError M j g h₀ h₁) ?_
-    refine (Nat.sInf_le ⟨restriction g (coveringRows M i), Finset.filter_subset _ _, ?_, rfl⟩).trans
-      (mecPrefix_le M i g h₀ h₁)
-    ext r
-    simp only [restriction, Finset.mem_inter, Finset.mem_filter]
-    tauto
+    have hint : restriction g (coveringRows M i) ∩ coveringRows M j =
+        restriction g (coveringRows M j) ∩ coveringRows M i := by
+      ext r
+      simp only [restriction, Finset.mem_inter, Finset.mem_filter]
+      tauto
+    have hmem : mecPrefix M i (restriction g (coveringRows M i)) ∈ {c | ∃ P' : Finset (Fin m),
+        P' ⊆ coveringRows M i ∧ P' ∩ coveringRows M j =
+          restriction g (coveringRows M j) ∩ coveringRows M i ∧ mecPrefix M i P' = c} :=
+      ⟨restriction g (coveringRows M i), Finset.filter_subset _ _, hint, rfl⟩
+    exact (Nat.sInf_le hmem).trans (mecPrefix_le M i g h₀ h₁)
 
 /-! ### Bounds -/
 
@@ -280,7 +293,7 @@ theorem prefixCost_le (i : Fin n) (g : Fin m → Bool) (h₀ h₁ : Fin n → Bo
         ≤ (Finset.range (i.val + 1)).card := by
           refine Finset.card_le_card_of_injOn (fun j => j.val) (fun j hj => ?_)
             (fun a _ b _ h => Fin.ext h)
-          simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq,
+          simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq,
             Fin.le_iff_val_le_val] at hj
           simp only [Finset.coe_range, Set.mem_Iio]
           omega

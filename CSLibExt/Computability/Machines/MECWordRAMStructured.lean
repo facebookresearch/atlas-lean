@@ -69,8 +69,8 @@ def compile : Stmt → ℕ → List Instruction
 theorem length_compile : ∀ (p : Stmt) (pc : ℕ), (p.compile pc).length = p.size
   | .lit .., _ | .arith .., _ | .load .., _ | .store .., _ | .input .., _ | .skip, _ => rfl
   | .seq p q, pc => by simp [compile, size, length_compile p, length_compile q]
-  | .ite c p q, pc => by simp [compile, size, length_compile p, length_compile q]; omega
-  | .loop c b, pc => by simp [compile, size, length_compile b]; omega
+  | .ite c p q, pc => by simp [compile, size, length_compile p, length_compile q] <;> omega
+  | .loop c b, pc => by simp [compile, size, length_compile b] <;> omega
 
 end Stmt
 
@@ -166,6 +166,7 @@ theorem step_cfg_input {d : ℕ} {f : InputField} {j k : ℕ}
 theorem step_cfg_branch {c z nz : ℕ} (h : prog[pc]? = some (.branch c z nz)) :
     step W prog readInput (cfg pc s) = cfg (if s.regs c = 0 then z else nz) s := by
   simp [step, cfg, h]
+  all_goals first | rfl | (by_cases hc : s.regs c = 0 <;> simp [hc])
 
 end steps
 
@@ -209,33 +210,33 @@ theorem exec_compile {prog : List Instruction} {p : Stmt} {s s' : State} {k : �
     exact cfg_congr (by simp only [Stmt.size] <;> omega)
   | @iteTrue c p q s s' a hc _ ih =>
     intro pc hp
-    simp only [Stmt.compile, List.append_assoc, List.singleton_append, List.cons_append] at hp
+    simp only [Stmt.compile, List.append_assoc, List.cons_append, List.nil_append] at hp
     have h0 := hp.head
     have hrest := hp.tail
     have hp₁ := hrest.append_left
     have hj := hrest.append_right.head
     rw [length_compile] at hj
     rw [show a + 2 = 1 + (a + 1) by omega, Function.iterate_add_apply,
-      Function.iterate_succ_apply (n := a), step_cfg_branch W readInput h0, if_neg hc,
+      Function.iterate_succ_apply (n := a), step_cfg_branch W readInput h0, ite_eq_right hc,
       ih (pc + 1) hp₁, Function.iterate_one, step_cfg_branch W readInput hj, ite_self]
     exact cfg_congr (by simp only [Stmt.size] <;> omega)
   | @iteFalse c p q s s' a hc _ ih =>
     intro pc hp
-    simp only [Stmt.compile, List.append_assoc, List.singleton_append, List.cons_append] at hp
+    simp only [Stmt.compile, List.append_assoc, List.cons_append, List.nil_append] at hp
     have h0 := hp.head
     have hq := hp.tail.append_right.tail
     rw [length_compile, show pc + 1 + p.size + 1 = pc + p.size + 2 by omega] at hq
-    rw [Function.iterate_succ_apply, step_cfg_branch W readInput h0, if_pos hc, ih _ hq]
+    rw [Function.iterate_succ_apply, step_cfg_branch W readInput h0, ite_eq_left hc, ih _ hq]
     exact cfg_congr (by simp only [Stmt.size] <;> omega)
   | @loopDone c b s hc =>
     intro pc hp
-    simp only [Stmt.compile, List.append_assoc, List.singleton_append, List.cons_append] at hp
-    rw [Function.iterate_one, step_cfg_branch W readInput hp.head, if_pos hc]
+    simp only [Stmt.compile, List.append_assoc, List.cons_append, List.nil_append] at hp
+    rw [Function.iterate_one, step_cfg_branch W readInput hp.head, ite_eq_left hc]
     exact cfg_congr (by simp only [Stmt.size] <;> omega)
   | @loopStep c b s s₁ s₂ a k hc _ _ ihb ihl =>
     intro pc hp
     have hp' := hp
-    simp only [Stmt.compile, List.append_assoc, List.singleton_append, List.cons_append] at hp'
+    simp only [Stmt.compile, List.append_assoc, List.cons_append, List.nil_append] at hp'
     have h0 := hp'.head
     have hrest := hp'.tail
     have hb := hrest.append_left
@@ -243,7 +244,7 @@ theorem exec_compile {prog : List Instruction} {p : Stmt} {s s' : State} {k : �
     rw [length_compile] at hj
     rw [show a + 2 + k = k + (1 + (a + 1)) by omega, Function.iterate_add_apply,
       Function.iterate_add_apply, Function.iterate_succ_apply (n := a),
-      step_cfg_branch W readInput h0, if_neg hc, ihb (pc + 1) hb, Function.iterate_one,
+      step_cfg_branch W readInput h0, ite_eq_right hc, ihb (pc + 1) hb, Function.iterate_one,
       step_cfg_branch W readInput hj, ite_self, ihl pc hp]
 
 -- **Running a compiled program to its halt.** For the program `p.compile 0 ++ [.halt]`, if `p`

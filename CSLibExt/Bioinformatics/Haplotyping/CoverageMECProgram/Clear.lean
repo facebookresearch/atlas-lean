@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Basic
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Set
 
 /-!
 # Clearing memory
@@ -43,7 +45,7 @@ theorem exec_clear (base len : ℕ) (hb : base ∉ [16, 17, 30]) (hl : len ∉ [
   have hreg : ∀ r, s₁.regs r = if r = 17 then L else if r = 16 then 0 else s.regs r := by
     intro r
     simp only [hs₁, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h0, Nat.zero_mod,
-      Nat.add_zero, if_neg hl.1, if_neg hl.2.1]
+      Nat.add_zero, ite_eq_right hl.1, ite_eq_right hl.2.1]
     split_ifs <;> simp_all [Nat.mod_eq_of_lt (show L < W by omega)]
   have hm₁ : s₁.mem = s.mem := by simp [hs₁, seqs, Stmt.eval]
   obtain ⟨s₂, k₂, hloop, hk₂, hI⟩ := exec_loop_count W rd (c := 17) (b := clearBody base)
@@ -63,14 +65,14 @@ theorem exec_clear (base len : ℕ) (hb : base ∉ [16, 17, 30]) (hl : len ∉ [
       · simp [clearBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h16, st1, m16]
       · intro a
         simp only [clearBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, stb, h16, st0,
-          ma, Nat.zero_mod, if_true]
+          ma, Nat.zero_mod, ite_true]
         rw [hm a]
         by_cases ha : a = X + j
         · simp [ha]
-        · simp only [ha, if_false]
+        · simp only [ha, ite_false]
           by_cases h' : X ≤ a ∧ a < X + j
-          · rw [if_pos h', if_pos ⟨h'.1, by omega⟩]
-          · rw [if_neg h', if_neg (by omega)]
+          · rw [ite_eq_left h', ite_eq_left ⟨h'.1, by omega⟩]
+          · rw [ite_eq_right h', ite_eq_right (by omega)]
       · intro r hr
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
         rw [← hf r (by simp [hr])]

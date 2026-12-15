@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Groups
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Set
 
 /-!
 # Backtracking
@@ -143,7 +146,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
         q22, q23, q24, m1, mX, mXn, hv57W, hv58W]
       simp
     · simp only [backHap, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, q1, q9]
-      simp only [if_true]
+      simp only [ite_true]
       rw [Nat.mod_eq_of_lt (by split_ifs <;> omega)]
     · intro r hr
       simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
@@ -172,7 +175,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
       simp [Stmt.eval, h25, backPtr, seqs, writeWord_apply, hH1]
   have hT9 : sT.regs 9 = n - (k + 1) := by
     rw [hTeq]
-    simp only [Stmt.eval, writeWord_apply, Arithmetic.eval, if_true, hite9, hite1]
+    simp only [Stmt.eval, writeWord_apply, Arithmetic.eval, ite_true, hite9, hite1]
     exact m9
   have hTf : ∀ r, r ∉ [8, 9, 14, 25, 30, 45, 57, 58] → sT.regs r = s₃.regs r := by
     intro r hr
@@ -186,7 +189,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
       ∀ hk' : k + 1 < n, sT.regs 14 = Q ⟨n - 1 - (k + 1), by omega⟩ := by
     rw [hTeq]
     by_cases hk1 : k + 1 < n
-    · have h25 : sH.regs 25 = 0 := by rw [hH25, if_neg (by omega)]
+    · have h25 : sH.regs 25 = 0 := by rw [hH25, ite_eq_right (by omega)]
       have hH6 : sH.regs 6 = T := by rw [hHf 6 (by decide), hg₃.r6]
       have hH8 : sH.regs 8 = I := by rw [hHf 8 (by decide), s8]
       have hH14 : sH.regs 14 = P := by rw [hHf 14 (by decide), s14]
@@ -195,7 +198,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
       have hval : sH.mem (1 + m + (n + n) + n * T + I * T + P) = Q ⟨n - 1 - (k + 1), by omega⟩ := by
         rw [hHm]
         simp only
-        rw [if_neg (by omega), if_neg (by omega), hm₃, hmem2 _ (by omega),
+        rw [ite_eq_right (by omega), ite_eq_right (by omega), hm₃, hmem2 _ (by omega),
           hinv0 _ (Or.inr (by omega))]
         exact hback j0 ⟨n - 1 - (k + 1), by omega⟩ (by simp [j0, hI]; omega)
       have hQW : Q ⟨n - 1 - (k + 1), by omega⟩ < W := by
@@ -205,15 +208,15 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
           Nat.pow_le_pow_right (by norm_num) this
         omega
       refine ⟨?_, fun _ => ?_⟩ <;>
-        simp only [Stmt.eval, h25, if_true, backPtr, seqs, writeWord_apply, Arithmetic.eval, hH6,
+        simp only [Stmt.eval, h25, ite_true, backPtr, seqs, writeWord_apply, Arithmetic.eval, hH6,
           hH8, hH14, hH41, hH1, Nat.mod_eq_of_lt (show I * T < W by omega),
           Nat.mod_eq_of_lt (show 1 + m + (n + n) + n * T + I * T < W by omega),
           Nat.mod_eq_of_lt hadr, hval, Nat.mod_eq_of_lt hQW] <;> simp
       rw [Nat.mod_eq_of_lt (by omega)]
       omega
-    · have h25 : sH.regs 25 ≠ 0 := by rw [hH25, if_pos (by omega)]; simp
+    · have h25 : sH.regs 25 ≠ 0 := by rw [hH25, ite_eq_left (by omega)]; simp
       refine ⟨?_, fun hk' => absurd hk' hk1⟩
-      simp only [Stmt.eval, h25, if_false, writeWord_apply, if_neg (show (8 : ℕ) ≠ 9 by decide)]
+      simp only [Stmt.eval, h25, ite_false, writeWord_apply, ite_eq_right (show (8 : ℕ) ≠ 9 by decide)]
       rw [hHf 8 (by decide), s8]
       omega
   refine ⟨sT, 1 + (k₂ + (k₃ + backTail.steps W rd s₃)),
@@ -223,7 +226,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
     intro a ha
     rw [hTmem, hHm]
     simp only
-    rw [if_neg (by omega), if_neg (by omega), hm₃]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), hm₃]
     rcases ha with ha | ha
     · rw [hgr₂.2 a (Or.inl ha), hm₁, hinv0 a (Or.inl ha)]
     · rw [hmem2 a (by omega), hinv0 a (Or.inr ha)]
@@ -232,10 +235,10 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
     have hrw : sT.mem (1 + r.val) = s₂.mem (1 + r.val) := by
       rw [hTmem, hHm]
       simp only
-      rw [if_neg (by have := r.isLt; omega), if_neg (by have := r.isLt; omega), hm₃]
+      rw [ite_eq_right (by have := r.isLt; omega), ite_eq_right (by have := r.isLt; omega), hm₃]
     rw [hrw, hgr₂.1 r, List.take_of_length_le le_rfl]
     by_cases hrI : r ∈ rows j0
-    · rw [if_pos hrI]
+    · rw [ite_eq_left hrI]
       have hbit : ((if P.testBit ((rows j0).idxOf r) then 1 else 0) ≠ 0) ↔
           r ∈ maskSet (rows j0) P := by
         rw [mem_maskSet]
@@ -243,7 +246,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
       rw [hbit]
       have hrc : r ∈ coveringRows M j0 := ((h j0).2 r).mp hrI
       exact hcons.mem_iff' h hrc hr
-    · rw [if_neg hrI, hm₁]
+    · rw [ite_eq_right hrI, hm₁]
       have hjI : j.val ≠ I := fun e => by
         have : j = j0 := Fin.ext e
         subst this
@@ -258,12 +261,12 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
       rw [hTmem, hHm]
       simp only [j0]
       refine ⟨?_, ?_⟩
-      · rw [if_neg (by omega), if_pos (by omega), hv57, bne_ite_le, hmaj.2]
-      · rw [if_pos (by omega), hv58, bne_ite_le, hmaj.1]
+      · rw [ite_eq_right (by omega), ite_eq_left (by omega), hv57, bne_ite_le, hmaj.2]
+      · rw [ite_eq_left (by omega), hv58, bne_ite_le, hmaj.1]
     · have hold := hinvh j (by omega)
       rw [hTmem, hHm]
       simp only
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), hm₃,
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), hm₃,
         hmem2 _ (by omega), hmem2 _ (by omega)]
       exact hold
 

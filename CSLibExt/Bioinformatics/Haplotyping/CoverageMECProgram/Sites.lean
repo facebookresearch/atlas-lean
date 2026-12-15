@@ -16,6 +16,10 @@ public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.SlotMap
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Marginals
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Extend
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Site0
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
 
 /-!
 # The dynamic program over the sites
@@ -78,12 +82,12 @@ theorem mapPart_eq_slotPow (h : IndexedCoverage M rows) (j' j : Fin n) (s : ℕ)
     rw [input_row M rows j.isLt hs', input_row M rows j'.isLt hs]
     exact ⟨fun e => Fin.ext e, fun e => congrArg Fin.val e⟩
   by_cases hm : (rows j')[s] ∈ rows j
-  · rw [if_pos hm]
+  · rw [ite_eq_left hm]
     have hi := List.idxOf_lt_length_iff.mpr hm
     rw [Finset.sum_eq_single (List.idxOf (rows j')[s] (rows j))]
-    · rw [if_pos ((hrow _ hi).mpr (List.getElem_idxOf hi))]
+    · rw [ite_eq_left ((hrow _ hi).mpr (List.getElem_idxOf hi))]
     · intro s' hs' hne
-      rw [if_neg]
+      rw [ite_eq_right]
       intro he
       have hs'' := Finset.mem_range.mp hs'
       have e := (hrow s' hs'').mp he
@@ -91,9 +95,9 @@ theorem mapPart_eq_slotPow (h : IndexedCoverage M rows) (j' j : Fin n) (s : ℕ)
       rw [← e, (h.nodup j).idxOf_getElem s' hs'']
     · intro hn
       exact absurd (Finset.mem_range.mpr hi) hn
-  · rw [if_neg hm]
+  · rw [ite_eq_right hm]
     refine Finset.sum_eq_zero fun s' hs' => ?_
-    rw [if_neg]
+    rw [ite_eq_right]
     intro he
     have hs'' := Finset.mem_range.mp hs'
     exact hm ((hrow s' hs'').mp he ▸ List.getElem_mem hs'')
@@ -196,7 +200,7 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
   have g₁ : ∀ r, r ∉ [10, 11, 44] → s₁.regs r = st.regs r := by
     intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
-    rw [hreg₁, if_neg hr.1, if_neg hr.2.1, if_neg hr.2.2]
+    rw [hreg₁, ite_eq_right hr.1, ite_eq_right hr.2.1, ite_eq_right hr.2.2]
   -- the powers of two
   obtain ⟨s₂, k₂, hex₂, hk₂, hm₂, r13, hf₂⟩ := exec_pow2 W rd 13 11 (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) s₁ (by rw [g₁ 0 (by decide), hg.r0])
@@ -231,16 +235,16 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
       Nat.mod_eq_of_lt (show i * T < W by omega)]
   have r46 : s₄.regs 46 = (i - 1) * T := by
     simp only [hs₄, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, s3_8, s3_6,
-      Nat.mod_eq_of_lt (show i * T < W by omega), if_true,
-      show (6 : ℕ) ≠ 45 by decide, if_false]
+      Nat.mod_eq_of_lt (show i * T < W by omega), ite_true,
+      show (6 : ℕ) ≠ 45 by decide, ite_false]
     rw [Nat.mod_eq_of_lt (by omega)]
     omega
   have hm₄ : s₄.mem = st.mem := by simp [hs₄, seqs, Stmt.eval, hm₃, hm₂, hm₁]
   have g₄ : ∀ r, r ∉ [10, 11, 12, 13, 44, 45, 46, 59] → s₄.regs r = st.regs r := by
     intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
-    simp only [hs₄, seqs, Stmt.eval, writeWord_apply, if_neg hr.2.2.2.2.2.1,
-      if_neg hr.2.2.2.2.2.2.1]
+    simp only [hs₄, seqs, Stmt.eval, writeWord_apply, ite_eq_right hr.2.2.2.2.2.1,
+      ite_eq_right hr.2.2.2.2.2.2.1]
     exact g₁₂₃ r (by simp [hr])
   have e₄ : ∀ r, r ∉ [45, 46] → s₄.regs r = s₃.regs r := by
     intro r hr
@@ -270,8 +274,8 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
   -- the slot map
   obtain ⟨s₇, k₇, hex₇, hk₇, hm₇, hf₇⟩ := exec_slotMap W rd s₆ s₆.mem (i - 1) i MAPB SHB d dp
     (by omega)
-    (fun t' ht' => by rw [hm₆, if_neg (by omega), hm₅, if_pos ⟨by omega, by omega⟩])
-    (fun t' ht' => by rw [hm₆, if_pos ⟨by omega, by omega⟩]) rfl
+    (fun t' ht' => by rw [hm₆, ite_eq_right (by omega), hm₅, ite_eq_left ⟨by omega, by omega⟩])
+    (fun t' ht' => by rw [hm₆, ite_eq_left ⟨by omega, by omega⟩]) rfl
     (rows_inj h jc) hg₆.r0 hg₆.r1 hg₆.r2 (by rw [g₆ 8 (by decide), s4_8])
     (by rw [g₆ 10 (by decide), s4_10]) (by rw [g₆ 11 (by decide), s4_11])
     (by rw [g₆ 44 (by decide), s4_44]) hg₆.r39 hg₆.r40 hrow (by omega)
@@ -290,20 +294,20 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
   -- reading memory below the scratch tables
   have hlow8 : ∀ a, a < MEB → s₈.mem a = st.mem a := by
     intro a ha
-    rw [hm₈, if_neg (by omega), hm₇]
+    rw [hm₈, ite_eq_right (by omega), hm₇]
     unfold outerMem
-    rw [if_neg (by omega), if_neg (by omega), hm₆, if_neg (by omega), hm₅, if_neg (by omega),
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), hm₆, ite_eq_right (by omega), hm₅, ite_eq_right (by omega),
       hm₄]
   have hmap8 : ∀ s < dp, s₈.mem (MAPB + s) = mapPart rd (i - 1) i s d := by
     intro s hs
-    rw [hm₈, if_neg (by omega), hm₇]
+    rw [hm₈, ite_eq_right (by omega), hm₇]
     unfold outerMem
-    rw [if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    rw [ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
   have hsh8 : ∀ s < d, s₈.mem (SHB + s) = shPart rd (i - 1) i dp 0 s := by
     intro s hs
-    rw [hm₈, if_neg (by omega), hm₇]
+    rw [hm₈, ite_eq_right (by omega), hm₇]
     unfold outerMem
-    rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
   -- the keys
   have hf_eq : ∀ s < dp, mapPart rd (i - 1) i s d = slotPow (rows jp) (rows jc) s :=
     fun s hs => mapPart_eq_slotPow h jp jc s hs
@@ -323,7 +327,7 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
     MEB ARGB MAPB (2 ^ d) dp (2 ^ dp) (fun s => mapPart rd (i - 1) i s d)
     (maskCost M rows jp) (by omega) (by omega) (by omega)
     (fun P hP => by rw [hkey_eq]; exact setMask_lt _ _) rfl
-    (fun q hq => by rw [hm₈, if_pos ⟨by omega, by omega⟩]) hmap8
+    (fun q hq => by rw [hm₈, ite_eq_left ⟨by omega, by omega⟩]) hmap8
     (fun P hP => by
       rw [hlow8 _ (by omega)]
       have := (hdp jp (by simp [jp]; omega) P hP).1
@@ -411,7 +415,7 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
         intro a ha
         rw [hm₁₀]
         unfold extMem
-        rw [if_neg (by omega), if_neg (by omega), hout₉ _ (Or.inl (by omega)),
+        rw [ite_eq_right (by omega), ite_eq_right (by omega), hout₉ _ (Or.inl (by omega)),
           hlow8 _ (by omega)]
       obtain ⟨h1, h2⟩ := hdp j hj P hP
       refine ⟨by rw [hlow10 _ (Or.inl (by omega)), h1], fun j' hj' => ?_⟩
@@ -429,13 +433,13 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
       refine ⟨?_, fun j' hj' => ?_⟩
       · rw [hm₁₀]
         unfold extMem
-        rw [if_pos ⟨by simp [jc], by simp [jc]; omega⟩]
+        rw [ite_eq_left ⟨by simp [jc], by simp [jc]; omega⟩]
         simp only [jc, Nat.add_sub_cancel_left]
         rw [hg_eq, hme, Nat.add_sub_cancel, hcc, hval]
       · have hj'p : j' = jp := Fin.ext (by simp [jc, jp] at hj' ⊢; omega)
         subst hj'p
         refine ⟨?_, ?_, ?_⟩ <;> rw [hm₁₀] <;> unfold extMem <;>
-          rw [if_neg (by simp [jc]; omega), if_pos ⟨by simp [jc], by simp [jc]; omega⟩] <;>
+          rw [ite_eq_right (by simp [jc]; omega), ite_eq_left ⟨by simp [jc], by simp [jc]; omega⟩] <;>
           simp only [jc, show BB + i * T + P - (BB + i * T) = P by omega] <;> rw [hg_eq, harg]
         · exact hP0
         · exact hk0
@@ -443,7 +447,7 @@ theorem exec_siteStep (h : IndexedCoverage M rows) (W : ℕ) (st : State) (i : �
   · intro a ha
     rw [hm₁₀]
     unfold extMem
-    rw [if_neg (by omega), if_neg (by omega), hout₉ _ (Or.inl (by omega)), hlow8 _ (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), hout₉ _ (Or.inl (by omega)), hlow8 _ (by omega)]
   · intro r hr
     simp only [siteRegs, List.mem_append, not_or] at hr
     obtain ⟨⟨⟨hr1, hr2⟩, hr3⟩, hr4⟩ := hr
@@ -509,7 +513,7 @@ theorem exec_sites (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 �
           simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
           simp [hsb, seqs, Stmt.eval, writeWord_apply, hr]) (by decide)
       · simp only [hsb, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, a9, hga.r1]
-        simp only [show (9 : ℕ) ≠ 8 by decide, if_false, if_true]
+        simp only [show (9 : ℕ) ≠ 8 by decide, ite_false, ite_true]
         rw [Nat.mod_eq_of_lt (by omega)]
         omega)
     (s := s₁) ⟨by rw [hreg]; simp, by rw [hm₁]; exact hdp, fun a _ => by rw [hm₁], hg₁⟩

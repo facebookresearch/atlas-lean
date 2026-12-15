@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Proj
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Set
 
 /-!
 # Extending the cost table by one site
@@ -57,7 +60,7 @@ theorem exec_extend (s : State) (mem0 : ℕ → ℕ) (i d pw B IT BACKB MEB ARGB
   have hhigh : ∀ k a, MEB ≤ a → extMem rd mem0 i d B IT BACKB MEB ARGB g k a = mem0 a := by
     intro k a ha'
     unfold extMem
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   have hinit := exec_eval W rd (seqs [.lit 14 0, movR 15 12])
     (loopFree_seqs _ (by simp [Stmt.LoopFree])) s
   set s₁ := (seqs [.lit 14 0, movR 15 12]).eval W rd s with hs₁
@@ -71,7 +74,7 @@ theorem exec_extend (s : State) (mem0 : ℕ → ℕ) (i d pw B IT BACKB MEB ARGB
   have hext0 : extMem rd mem0 i d B IT BACKB MEB ARGB g 0 = mem0 := by
     funext a
     unfold extMem
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   obtain ⟨s₂, k₂, hl, hk₂, hI⟩ := exec_loop_count W rd (c := 15)
     (b := .seq restr (.seq extMid (.seq colCost extTail)))
     (fun k st => st.regs 14 = k ∧ st.mem = extMem rd mem0 i d B IT BACKB MEB ARGB g k ∧
@@ -98,12 +101,12 @@ theorem exec_extend (s : State) (mem0 : ℕ → ℕ) (i d pw B IT BACKB MEB ARGB
       set sb := extMid.eval W rd sa with hsb
       have r47 : sb.regs 47 = mem0 (MEB + q) - 1 := by
         simp only [hsb, extMid, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval]
-        simp only [show (47 : ℕ) ≠ 48 by decide, show (47 : ℕ) ≠ 30 by decide, if_false,
-          if_true, ga 37 (by decide), h37, ga 1 (by decide), h1, r27,
+        simp only [show (47 : ℕ) ≠ 48 by decide, show (47 : ℕ) ≠ 30 by decide, ite_false,
+          ite_true, ga 37 (by decide), h37, ga 1 (by decide), h1, r27,
           Nat.mod_eq_of_lt (show MEB + q < W by omega), hmeq, Nat.mod_eq_of_lt hMEq]
         rw [Nat.mod_eq_of_lt (by omega)]
       have r48 : sb.regs 48 = mem0 (ARGB + q) := by
-        simp only [hsb, extMid, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, if_true,
+        simp only [hsb, extMid, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, ite_true,
           ga 38 (by decide), h38, r27, Nat.mod_eq_of_lt (show ARGB + q < W by omega), hargq,
           Nat.mod_eq_of_lt hARGq]
         simp
@@ -148,35 +151,35 @@ theorem exec_extend (s : State) (mem0 : ℕ → ℕ) (i d pw B IT BACKB MEB ARGB
           Nat.mod_eq_of_lt (show B + IT + k < W by omega),
           Nat.mod_eq_of_lt (show BACKB + IT < W by omega),
           Nat.mod_eq_of_lt (show BACKB + IT + k < W by omega), Nat.mod_eq_of_lt hARGq]
-        simp only [show (30 : ℕ) ≠ 28 by decide, if_false, if_true]
+        simp only [show (30 : ℕ) ≠ 28 by decide, ite_false, ite_true]
         rw [hmc, hmb, hma, hmk]
         unfold extMem
         by_cases h1a : a = BACKB + IT + k
         · subst h1a
-          rw [if_pos rfl, if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+          rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
           congr 2
           omega
-        · rw [if_neg h1a]
+        · rw [ite_eq_right h1a]
           by_cases h2a : a = B + IT + k
           · subst h2a
-            rw [if_pos rfl, if_pos ⟨by omega, by omega⟩]
+            rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩]
             simp only [Nat.add_sub_cancel_left]
-          · rw [if_neg h2a]
+          · rw [ite_eq_right h2a]
             by_cases h3a : B + IT ≤ a ∧ a < B + IT + k
-            · rw [if_pos h3a, if_pos ⟨h3a.1, by omega⟩]
-            · rw [if_neg h3a, if_neg (by omega)]
+            · rw [ite_eq_left h3a, ite_eq_left ⟨h3a.1, by omega⟩]
+            · rw [ite_eq_right h3a, ite_eq_right (by omega)]
               by_cases h4a : BACKB + IT ≤ a ∧ a < BACKB + IT + k
-              · rw [if_pos h4a, if_pos ⟨h4a.1, by omega⟩]
-              · rw [if_neg h4a, if_neg (by omega)]
+              · rw [ite_eq_left h4a, ite_eq_left ⟨h4a.1, by omega⟩]
+              · rw [ite_eq_right h4a, ite_eq_right (by omega)]
       · intro r hr
         have hr' : r ∉ [14, 15, 28, 30] := fun h => hr (by simp [extRegs] at h ⊢; omega)
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr'
-        simp only [hsd, extTail, seqs, Stmt.eval, writeWord_apply, if_neg hr'.1, if_neg hr'.2.1,
-          if_neg hr'.2.2.1, if_neg hr'.2.2.2]
+        simp only [hsd, extTail, seqs, Stmt.eval, writeWord_apply, ite_eq_right hr'.1, ite_eq_right hr'.2.1,
+          ite_eq_right hr'.2.2.1, ite_eq_right hr'.2.2.2]
         exact gc r hr
       · simp only [hsd, extTail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, c15,
           gc 1 (by decide), h1]
-        simp only [show (15 : ℕ) ≠ 14 by decide, if_false, if_true]
+        simp only [show (15 : ℕ) ≠ 14 by decide, ite_false, ite_true]
         rw [Nat.mod_eq_of_lt (by omega)]
         omega)
     (s := s₁) ⟨by rw [hreg]; simp, by rw [hm₁, hm, hext0],

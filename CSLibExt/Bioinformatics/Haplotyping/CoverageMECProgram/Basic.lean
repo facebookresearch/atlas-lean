@@ -9,6 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Haplotyping.CoverageMECProgram.Defs
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.GeomSum
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Set
 
 /-!
 # Executions of the basic blocks of the coverage MEC program
@@ -83,14 +89,14 @@ theorem exec_pow2 (dst e : ℕ) (hd59 : dst ≠ 59) (hd0 : dst ≠ 0) (hd1 : dst
         have hp : 2 ^ (j + 1) < W :=
           lt_of_le_of_lt (Nat.pow_le_pow_right (by norm_num) (by omega)) hW
         refine ⟨by simp [seqs, Stmt.eval, hm], ?_, ?_⟩
-        · simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, if_neg hd59,
-            eq_self_iff_true, if_true, hd, hst2]
+        · simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, ite_eq_right hd59,
+            eq_self_iff_true, ite_true, hd, hst2]
           rw [← pow_succ, Nat.mod_eq_of_lt hp]
         · intro r hr1 hr2
           simp [seqs, Stmt.eval, writeWord_apply, hr1, hr2, hf r hr1 hr2]
       · have hst1 : st.regs 1 = 1 := by rw [hf 1 hd1.symm (by omega), h1]
-        simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, eq_self_iff_true, if_true,
-          if_neg hd59.symm, if_neg hd1.symm, hc, hst1]
+        simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, eq_self_iff_true, ite_true,
+          ite_eq_right hd59.symm, ite_eq_right hd1.symm, hc, hst1]
         rw [Nat.mod_eq_of_lt (by omega)]
         omega)
     (s := s₁) ⟨hs₁m, by rw [hs₁dst, pow_zero], hs₁f⟩ hs₁59
@@ -243,7 +249,7 @@ theorem colCostTail_spec (st : State) (h1W : 1 < W)
     Nat.mod_eq_of_lt (by omega)
   by_cases ha : st.regs 21 ≤ st.regs 22 <;> by_cases hb : st.regs 23 ≤ st.regs 24 <;>
   · simp only [colCostTail, minReg, seqs, Stmt.eval, Stmt.steps, writeWord_apply,
-      Arithmetic.eval, ha, hb, if_true, if_false, m1, Nat.zero_mod, Nat.add_zero, m21, m22,
+      Arithmetic.eval, ha, hb, ite_true, ite_false, m1, Nat.zero_mod, Nat.add_zero, m21, m22,
       m23, m24]
     refine ⟨rfl, ?_, ?_, ?_⟩
     · simp [min_def, ha, hb, mmin]
