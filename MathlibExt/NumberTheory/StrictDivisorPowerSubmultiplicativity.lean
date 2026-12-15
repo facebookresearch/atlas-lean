@@ -12,7 +12,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic
 
 /-!
-# Strict submultiplicativity of divisor - power sums
+# Strict submultiplicativity of divisor-power sums
 
 ## References
 
@@ -55,7 +55,8 @@ $k\ge0$, one has $\sigma_k(ab)\le\sigma_k(a)\sigma_k(b)$, with equality exactly 
 $a$ and $b$ are coprime. At $k=0$ this includes the divisor-count function.
 
 Source: A. Kumar, [*18.781 Theory of Numbers*, solutions to Problem Set 6](https://ocw.mit.edu/courses/18-781-theory-of-numbers-spring-2012/resources/mit18_781s12_pset6sol/),
-MIT OCW, Spring 2012, problem 3, p. 1. -/
+MIT OCW, Spring 2012, problem 3, p. 1, for the strict inequality when $\gcd(a,b)>1$ (including
+$d=\sigma_0$). The coprime case, equality by multiplicativity of $\sigma_k$, is derived here. -/
 public theorem sigma_mul_le_and_eq_iff_coprime {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (k : ℕ) :
     sigma k (a * b) ≤ sigma k a * sigma k b ∧
       (sigma k (a * b) = sigma k a * sigma k b ↔ a.Coprime b) := by
