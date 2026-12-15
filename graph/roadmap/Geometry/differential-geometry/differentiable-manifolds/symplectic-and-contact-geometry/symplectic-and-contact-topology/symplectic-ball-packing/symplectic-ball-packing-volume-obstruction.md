@@ -1,6 +1,6 @@
 # Volume obstruction for higher-dimensional symplectic ball packing
 
-Fix integers $n\ge3$ and $k\ge1$, and positive real numbers $R,r_1,\ldots,r_k$. In $\mathbb C^n$ use the standard symplectic form $\omega_{\mathrm{std}}$ and the closed capacity balls $B^{2n}(r)$.
+Fix integers $n\ge3$ and $k\ge1$, and positive real numbers $R,r_1,\ldots,r_k$. In $\mathbb C^n$ use the [standard symplectic form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md) $\omega_{\mathrm{std}}$ and the closed capacity balls $B^{2n}(r)$.
 
 Suppose there is a [symplectic packing](symplectic-packing-of-closed-balls.md) of $B^{2n}(r_1),\ldots,B^{2n}(r_k)$ into $\operatorname{int}B^{2n}(R)$. Then
 
@@ -15,6 +15,7 @@ The hypotheses exclude empty packings and zero capacities; when $k=1$, pairwise 
 - [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
 - [Symplectic packings of closed balls](symplectic-packing-of-closed-balls.md).
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md).
+- [Standard Symplectic Form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
 
 ## Proof depends on
 

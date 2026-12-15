@@ -1,6 +1,6 @@
 # Closed symplectic balls and capacity normalization
 
-Let $n\ge1$ be an integer and let $r>0$ be real. Write $z_j=x_j+\mathrm{i}y_j$ for the coordinates on $\mathbb C^n$, and equip $\mathbb C^n$ with the standard symplectic form
+Let $n\ge1$ be an integer and let $r>0$ be real. Write $z_j=x_j+\mathrm{i}y_j$ for the coordinates on $\mathbb C^n$, and equip $\mathbb C^n$ with the [standard symplectic form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
 
 $$
 \omega_{\mathrm{std}}=\sum_{j=1}^{n}dx_j\wedge dy_j.
@@ -21,6 +21,11 @@ $$
 ## Depends on
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md).
+- [Standard Symplectic Form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

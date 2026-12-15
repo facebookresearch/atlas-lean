@@ -1,6 +1,6 @@
 # Gromov's two-ball theorem
 
-Let $n\ge1$ be an integer and let $R_1,R_2,R>0$ be real. In $\mathbb C^n$ use the standard symplectic form $\omega_{\mathrm{std}}$ and the closed capacity balls $B^{2n}(r)$.
+Let $n\ge1$ be an integer and let $R_1,R_2,R>0$ be real. In $\mathbb C^n$ use the [standard symplectic form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md) $\omega_{\mathrm{std}}$ and the closed capacity balls $B^{2n}(r)$.
 
 Suppose $B^{2n}(R_1)$ and $B^{2n}(R_2)$ admit a [symplectic packing](symplectic-packing-of-closed-balls.md) into $\operatorname{int}B^{2n}(R)$. Then
 
@@ -13,6 +13,7 @@ $$
 - [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
 - [Symplectic packings of closed balls](symplectic-packing-of-closed-balls.md).
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md).
+- [Standard Symplectic Form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
 
 ## Proof depends on
 

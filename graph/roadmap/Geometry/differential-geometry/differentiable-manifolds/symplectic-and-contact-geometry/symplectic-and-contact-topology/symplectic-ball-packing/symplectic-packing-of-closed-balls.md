@@ -1,6 +1,6 @@
 # Symplectic packings of closed balls
 
-Fix integers $n\ge1$ and $k\ge1$, and positive real numbers $R,r_1,\ldots,r_k$. Use the closed balls $B^{2n}(r)$ and standard symplectic form $\omega_{\mathrm{std}}$ defined in [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
+Fix integers $n\ge1$ and $k\ge1$, and positive real numbers $R,r_1,\ldots,r_k$. Use the closed balls $B^{2n}(r)$ and [standard symplectic form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md) $\omega_{\mathrm{std}}$ defined in [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
 
 A symplectic packing of these closed source balls into $\operatorname{int}B^{2n}(R)$ consists of open sets $U_i\subset\mathbb C^n$ containing $B^{2n}(r_i)$ and smooth topological embeddings $f_i:U_i\to\mathbb C^n$, for $i=1,\ldots,k$, such that
 
@@ -24,6 +24,11 @@ For $k=1$, disjointness is vacuous. Empty packings and zero capacities are exclu
 
 - [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md).
+- [Standard Symplectic Form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
