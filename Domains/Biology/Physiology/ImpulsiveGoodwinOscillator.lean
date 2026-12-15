@@ -7,12 +7,30 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 
-/-! # Continuously forced impulsive Goodwin oscillator -/
+/-!
+# Continuously forced impulsive Goodwin oscillator
+
+The impulsive Goodwin oscillator of testosterone regulation with a continuous exogenous
+testosterone input. The state is a vector of `Concentrations` (GnRH, LH and testosterone),
+`realState` reads it as a real vector, and `A`, `B`, `C` and `D` are the system, pulse, output
+and input matrices of the model.
+
+## Main definitions
+
+* `continuouslyForcedImpulsiveGoodwinOscillator`: the solution predicate of the model, on
+  trajectories, firing times and pulse weights with an initial time and state, together with
+  its characterization. The predicate is defined as the conjunction that its characterization
+  states, so the characterization holds by `Iff.rfl`.
+
+Source: A. Medvedev, P. Mattsson, Z. T. Zhusubaliyev and V. Avrutin,
+"Nonlinear dynamics and entrainment in a continuously forced pulse-modulated model of
+testosterone regulation", Nonlinear Dynamics 94(2) (2018), 1165–1181,
+Sections 2.1–2.2, Eqs. (1)–(8), https://doi.org/10.1007/s11071-018-4416-6.
+-/
 
 @[expose] public section
 
@@ -37,6 +55,10 @@ def C : Matrix (Fin 1) (Fin 3) ℝ := !![0, 0, 1]
 
 def D : Matrix (Fin 3) (Fin 1) ℝ := C.transpose
 
+-- The signs of the rates, the continuity and sign of the input, and the continuity,
+-- monotonicity and bounds of the modulation functions are hypotheses of the model; the
+-- solution predicate does not use them.
+set_option linter.unusedVariables false in
 /-- The continuously forced impulsive Goodwin oscillator, specified as a predicate on
 concentration trajectories, firing times and pulse weights, with initial time and state.
 The elimination constants are positive, the stimulation gains are nonnegative, and the
@@ -55,7 +77,7 @@ Source: A. Medvedev, P. Mattsson, Z. T. Zhusubaliyev and V. Avrutin,
 "Nonlinear dynamics and entrainment in a continuously forced pulse-modulated model of
 testosterone regulation", Nonlinear Dynamics 94(2) (2018), 1165–1181,
 Sections 2.1–2.2, Eqs. (1)–(8), https://doi.org/10.1007/s11071-018-4416-6. -/
-public def_wanted continuouslyForcedImpulsiveGoodwinOscillator
+def continuouslyForcedImpulsiveGoodwinOscillator
     (b₁ b₂ b₃ g₁ g₂ : ℝ)
     (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hb₃ : 0 < b₃)
     (hg₁ : 0 ≤ g₁) (hg₂ : 0 ≤ g₂)
@@ -80,6 +102,7 @@ public def_wanted continuouslyForcedImpulsiveGoodwinOscillator
             Tendsto (fun t => realState (x t)) (𝓝[>] (τ k))
               (𝓝 (realState (x (τ k)) + B.mulVec ![weights k]))) ∧
           (∀ k : ℕ, τ (k + 1) = τ k + Φ ((C.mulVec (realState (x (τ k)))) 0)) ∧
-          (∀ k : ℕ, weights k = F ((C.mulVec (realState (x (τ k)))) 0)) }
+          (∀ k : ℕ, weights k = F ((C.mulVec (realState (x (τ k)))) 0)) } :=
+  ⟨_, fun _ _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.ImpulsiveGoodwinOscillatorWanted
