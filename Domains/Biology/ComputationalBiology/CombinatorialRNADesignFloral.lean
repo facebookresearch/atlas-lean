@@ -626,7 +626,7 @@ private theorem plain_of_card_eq (L : Layout S bas dep h) (w : Bool) {P : Finset
   subst hqe
   have hlt := struct_lt hP hq
   unfold mpEnd at hqp
-  rw [if_pos hm1] at hqp
+  rw [ite_eq_left hm1] at hqp
   omega
 
 private theorem isMaxArcSet_iff (L : Layout S bas dep h) (w : Bool) {R : Finset (ℕ × ℕ)}
@@ -862,7 +862,7 @@ private theorem core (L : Layout S bas dep h) {M : Finset (ℕ × ℕ)}
       (fun E hEW _ hEadj => hclosed E (fun e he => Finset.mem_range.mp (hEW he)) hEadj)
       _ ((Finset.range h).filter (· % 2 = j % 2))
       ((Finset.range h).filter (· % 2 ≠ j % 2)) rfl ?_ (Finset.filter_subset _ _) ?_ ?_ ?_ ?_
-    · simp only [Finset.mem_filter, Finset.mem_range]; exact ⟨hj, rfl⟩
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj, rfl⟩
     · refine hclosed _ (fun e he => Finset.mem_range.mp (Finset.mem_filter.mp he).1) ?_
       intro a b hab
       have := hAdjlt a b hab
@@ -1083,7 +1083,7 @@ private theorem forest_par (D : Finset ℕ)
     rw [List.map_cons, List.flatten_cons] at hpq
     rcases List.append_eq_append_iff.mp hpq with ⟨as, hp, hrest⟩ | ⟨bs, hc, hxq⟩
     · rw [hp, cnt_append]
-      have := ih' as x q hrest.symm hx
+      have := ih' as x q hrest hx
       have := heven c List.mem_cons_self
       omega
     · cases bs with
@@ -1149,7 +1149,7 @@ private theorem toks_par (h : ℕ) (D : Finset ℕ) (hD : ∀ e ∈ D, e < h)
           have hdD : d ∉ D := hxd ▸ hx
           have has : cnt D as = 0 :=
             hYc as (fun y hy => hY y (by rw [hYeq]; exact List.mem_append_left _ hy)) hdD
-          rw [hp', cnt_append, has, hxd, card_filter_Ico_self, if_neg hdD]
+          rw [hp', cnt_append, has, hxd, card_filter_Ico_self, ite_eq_right hdD]
           omega
         · cases bs with
           | nil =>
@@ -1158,7 +1158,7 @@ private theorem toks_par (h : ℕ) (D : Finset ℕ) (hD : ∀ e ∈ D, e < h)
             have hxY : x ∈ l.2.toList.map (fun y => (y, d)) := by rw [← hxq]; simp
             have hxd := hY x hxY
             have hdD : d ∉ D := hxd ▸ hx
-            rw [← hFeq, hxd, card_filter_Ico_self, if_neg hdD]
+            rw [← hFeq, hxd, card_filter_Ico_self, ite_eq_right hdD]
             omega
           | cons b bs =>
             rw [List.cons_append, List.cons.injEq] at hxq
@@ -1196,7 +1196,7 @@ private theorem toks_count (h : ℕ) (E : Finset ℕ) (hE : ∀ e ∈ E, e < h)
     · rw [hy]
       simp only [Option.toList_some, List.map_cons, List.map_nil, List.countP_cons,
         List.countP_nil, decide_eq_true_eq]
-      cases hm : mustPair l.1 <;> cases hm' : mustPair y <;> simp_all <;> split_ifs <;> omega
+      cases hm : mustPair l.1 <;> cases hm' : mustPair y <;> simp_all
     · have hdE : d ∉ E := fun hm => absurd (hE d hm) (by omega)
       simp [hdE]
 
@@ -1244,7 +1244,7 @@ private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
   set w := toks τ 0 with hw
   have hS : sequence τ = w.map Prod.fst := (map_fst_toks τ 0).symm
   have hlen : (sequence τ).length = w.length := by rw [hS, List.length_map]
-  have hget : ∀ t < w.length, w.getD t (.A, 0) = w[t] := fun t ht =>
+  have hget : ∀ t (ht : t < w.length), w.getD t (.A, 0) = w[t] := fun t ht =>
     getD_eq_of_getElem? (List.getElem?_eq_getElem ht)
   have hfacts : ∀ t < w.length, 0 ≤ (w.getD t (.A, 0)).2 ∧ (w.getD t (.A, 0)).2 ≤ h ∧
       color (w.getD t (.A, 0)).1 = (w.getD t (.A, 0)).2 % 2 ∧
@@ -1255,7 +1255,7 @@ private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
     rw [hlen] at ht
-    show (sequence τ)[t]? = some (w.getD t (.A, 0)).1
+    change (sequence τ)[t]? = some (w.getD t (.A, 0)).1
     rw [hS, List.getElem?_map, List.getElem?_eq_getElem ht, hget t ht]
     rfl
   · intro t ht
@@ -1274,8 +1274,7 @@ private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
     have hpar := (toks_par h D hD τ 0 hok).2 (w.take t) w[t] (w.drop (t + 1)) hsplit
       (by rw [← hget t ht]; exact htD)
     have hbr := card_filter_range_eq_countP w (fun x => x.2 ∈ D) t (by omega)
-    simp only at hbr
-    show ((Finset.range t).filter (fun s => (w.getD s (.A, 0)).2 ∈ D)).card % 2 =
+    change ((Finset.range t).filter (fun s => (w.getD s (.A, 0)).2 ∈ D)).card % 2 =
       bpar D (w.getD t (.A, 0)).2
     rw [hbr]
     unfold bpar
@@ -1292,7 +1291,7 @@ private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
     have h2 := card_filter_range_eq_countP w
       (fun x => x.2 ∈ E ∧ mustPair x.1 = false) w.length le_rfl
     simp only [List.take_length] at h1 h2
-    show ((Finset.range w.length).filter (fun t => (w.getD t (.A, 0)).2 ∈ E ∧
+    change ((Finset.range w.length).filter (fun t => (w.getD t (.A, 0)).2 ∈ E ∧
         mustPair (w.getD t (.A, 0)).1 = true)).card =
       ((Finset.range w.length).filter (fun t => (w.getD t (.A, 0)).2 ∈ E ∧
         mustPair (w.getD t (.A, 0)).1 = false)).card
@@ -1427,8 +1426,8 @@ private theorem read_two_dot {h : ℕ} {w pre post : List (Base × ℕ)} {l : Ba
   set F := (cs.map fun c => toks c (d + 1)).flatten with hF
   have ht := toks_two_dot l cs d hy
   rw [← hF] at ht
-  have hlen : (toks (.node l cs) d).length = F.length + 2 := by
-    rw [ht]; simp only [List.length_cons, List.length_append, List.length_singleton] <;> omega
+  have hlen : (toks (.node l cs) d).length = F.length + 1 + 1 := by
+    rw [ht, List.length_cons, List.length_append, List.length_singleton]
   have hwl : w.length = pre.length + (toks (.node l cs) d).length + post.length := by
     rw [hw]; simp only [List.length_append]
   refine ⟨by omega, by omega, ?_, ?_, ?_⟩
@@ -1464,8 +1463,7 @@ private theorem arcsForest_leaves {h : ℕ} :
 private theorem split_forest (pre post v : List (Base × ℕ)) (rest : List (List (Base × ℕ))) :
     pre ++ (v :: rest).flatten ++ post = pre ++ v ++ (rest.flatten ++ post) ∧
       pre ++ (v :: rest).flatten ++ post = (pre ++ v) ++ rest.flatten ++ post := by
-  simp only [List.flatten_cons, List.append_assoc]
-  exact ⟨rfl, rfl⟩
+  exact ⟨by simp, by simp⟩
 
 /- Every pair of a labelled tree joins complementary bases at equal depth. -/
 private theorem arcs_compl (h : ℕ) (w : List (Base × ℕ))
@@ -1504,17 +1502,17 @@ private theorem arcs_compl (h : ℕ) (w : List (Base × ℕ))
       · have ht := toks_two_dot l cs d hy
         rw [ht] at hw
         refine hforest cs (fun c hc => hc) (pre ++ [(l.1, d)]) ([(y, d)] ++ post) ?_ p ?_
-        · rw [hw]; simp only [List.append_assoc, List.cons_append, List.singleton_append,
-            List.nil_append]
+        · rw [hw]; simp only [List.append_assoc, List.cons_append, List.nil_append]
         · rw [List.length_append, List.length_singleton]; exact hp
       · simp [arcsForest] at hp
     · rcases OK_root_facts hok with ⟨_, y, hy, _, _, _, hpair, _⟩ | ⟨_, rfl, rfl⟩
       · rw [hy] at hp
         simp only [Option.isSome_some, ↓reduceIte, Finset.mem_singleton] at hp
         obtain ⟨_, _, h0, hlast, _⟩ := read_two_dot hok hy hw
-        have hm : (toks (.node l cs) d).length = ((cs.map shape).map numPositions).sum + 2 := by
-          rw [toks_two_dot l cs d hy, forest_length cs (d + 1)]
-          simp only [List.length_cons, List.length_append, List.length_singleton] <;> omega
+        have hm : (toks (.node l cs) d).length =
+            ((cs.map shape).map numPositions).sum + 1 + 1 := by
+          rw [toks_two_dot l cs d hy, forest_length cs (d + 1), List.length_cons,
+            List.length_append, List.length_singleton]
         rw [hp]
         refine ⟨l.1, y, d, h0, ?_, hpair⟩
         rw [show pre.length + 1 + ((cs.map shape).map numPositions).sum =
@@ -1676,9 +1674,10 @@ private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ
     obtain ⟨h2m, hkm, h0, hlast, hint⟩ := read_two_dot hok hy hw
     set k := pre.length with hk
     set m := (toks (.node l cs) d).length with hm
-    have hΣ : ((cs.map shape).map numPositions).sum = m - 2 := by
-      rw [hm, toks_two_dot l cs d hy, forest_length cs (d + 1)]
-      simp only [List.length_cons, List.length_append, List.length_singleton] <;> omega
+    have hsum' : ((cs.map shape).map numPositions).sum + 1 + 1 = m := by
+      rw [hm, toks_two_dot l cs d hy, forest_length cs (d + 1), List.length_cons,
+        List.length_append, List.length_singleton]
+    have hsum : ((cs.map shape).map numPositions).sum = m - 2 := by omega
     -- the root's two positions pair with each other
     have hroot : (k, k + m - 1) ∈ M := by
       obtain ⟨p, hp, hpk⟩ := force_paired H h0 hlt
@@ -1717,15 +1716,15 @@ private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ
     have hwF : w = (pre ++ [(l.1, d)]) ++ (cs.map fun c => toks c (d + 1)).flatten ++
         ([(y, d)] ++ post) := by
       rw [hw, toks_two_dot l cs d hy]
-      simp only [List.append_assoc, List.cons_append, List.singleton_append, List.nil_append]
+      simp only [List.append_assoc, List.cons_append, List.nil_append]
     have hpre1 : (pre ++ [(l.1, d)]).length = k + 1 := by
-      rw [List.length_append, List.length_singleton]
+      rw [List.length_append, List.length_singleton, hk]
     refine Finset.union_subset ?_ ?_
     swap
-    · rw [Finset.singleton_subset_iff, hΣ, show k + 1 + (m - 2) = k + m - 1 by omega]
+    · rw [Finset.singleton_subset_iff, hsum, show k + 1 + (m - 2) = k + m - 1 by omega]
       exact hroot
     by_cases hd1 : d + 1 = h
-    · rw [arcsForest_leaves cs (fun c hc => hd1 ▸ hcs c hc)]
+    · rw [arcsForest_leaves cs (fun c hc => by have := hcs c hc; rwa [hd1] at this)]
       exact Finset.empty_subset _
     obtain ⟨hlen2, horient⟩ := hfloral (by omega)
     rw [List.length_map] at hlen2
@@ -1737,7 +1736,7 @@ private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ
         simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
           List.append_nil]
       have hn : (toks c1 (d + 1)).length = m - 2 := by
-        have := hΣ
+        have := hsum
         simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
           Nat.add_zero] at this
         rw [length_toks]
@@ -1764,7 +1763,7 @@ private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ
         exact hop2 (hiff2.mpr hno)
       have hmn : m = (toks (.node l1 cs1) (d + 1)).length +
           (toks (.node l2 cs2) (d + 1)).length + 2 := by
-        have := hΣ
+        have := hsum
         rw [length_toks, length_toks]
         simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
           Nat.add_zero] at this
@@ -1866,7 +1865,7 @@ private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ
       refine Finset.union_subset hsub1 ?_
       rw [← length_toks (.node l1 cs1) (d + 1)]
       exact hsub2
-    · simp only [List.length_cons] at hlen2
+    · rw [List.length_cons, List.length_cons, List.length_cons] at hlen2
       omega
 
 end Forcing3
@@ -2086,10 +2085,10 @@ private theorem vd_dm_of (H : ℕ) (t : EulerTourTree.Tree α) :
     rw [dm_node]
     rcases mem_vd_node.mp hv with rfl | ⟨c, hc, hv⟩
     · have hvH' : d + 1 < H := hvH
-      rw [if_pos hvH']
+      rw [ite_eq_left hvH']
       exact mem_vd_node.mpr (Or.inl (by simp))
     · have hd := vd_depth_ge c (d + 1) v hv
-      rw [if_pos (show d + 1 < H by omega)]
+      rw [ite_eq_left (show d + 1 < H by omega)]
       refine mem_vd_node.mpr (Or.inr ⟨dm H c (d + 1), List.mem_map.mpr ⟨c, hc, rfl⟩, ?_⟩)
       exact ih c hc (d + 1) v hv hvH
 
@@ -2153,25 +2152,25 @@ private theorem PU_leaf {H : ℕ} {t : EulerTourTree.Tree Bool} (hPU : PU H t H)
 
 private theorem naturalLabel_leaf (H i : ℕ) : naturalLabel H H i = (leafBase H, none) := by
   unfold naturalLabel leafBase
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   by_cases hev : Even H
-  · rw [if_pos hev, if_pos (Nat.even_iff.mp hev)]
-  · rw [if_neg hev, if_neg (fun h => hev (Nat.even_iff.mpr h))]
+  · rw [ite_eq_left hev, ite_eq_left (Nat.even_iff.mp hev)]
+  · rw [ite_eq_right hev, ite_eq_right (fun h => hev (Nat.even_iff.mpr h))]
 
 private theorem naturalLabel_pair {H e i : ℕ} (he : e ≠ H) :
     IsPairLabel e (naturalLabel H e i) := by
   unfold IsPairLabel naturalLabel
-  rw [if_neg he]
+  rw [ite_eq_right he]
   by_cases hev : Even e
-  · rw [if_pos (Nat.even_iff.mp hev), if_pos hev]
+  · rw [ite_eq_left (Nat.even_iff.mp hev), ite_eq_left hev]
     split_ifs <;> simp
-  · rw [if_neg (fun h => hev (Nat.even_iff.mpr h)), if_neg hev]
+  · rw [ite_eq_right (fun h => hev (Nat.even_iff.mpr h)), ite_eq_right hev]
     split_ifs <;> simp
 
 private theorem naturalLabel_opener {H e i : ℕ} (he : e ≠ H) :
     IsOpener (naturalLabel H e i).1 ↔ Even i := by
   unfold naturalLabel IsOpener
-  rw [if_neg he]
+  rw [ite_eq_right he]
   split_ifs <;> simp_all
 
 private noncomputable def nlStep (H : ℕ) (_ : Bool)
@@ -2236,7 +2235,8 @@ private theorem nlKids_leaves (H d : ℕ) (hd : d + 1 = H) :
     rw [hnl]
     obtain ⟨h1, h2⟩ := ih (fun c hc => hcs c (List.mem_cons_of_mem _ hc)) _ _
     refine ⟨by rw [h1]; simp, fun e he => ?_⟩
-    rw [h2 e he, Function.update_of_ne (show e ≠ d + 1 by omega)]
+    rw [h2 e he]
+    exact Function.update_of_ne (show e ≠ d + 1 by omega) _ _
 
 /- The vertices of depth `e` with `d < e ≤ H - 1` already met are `2 ^ (e - d)` times as many as
 those of depth `d`. -/
@@ -2281,14 +2281,14 @@ private theorem nl_perfect (H : ℕ) (t : EulerTourTree.Tree Bool) :
           omega
       subst hbf hcs
       refine ⟨?_, ?_, rfl, fun e he => ?_, fun e h1 h2 => absurd h2 (by omega)⟩
-      · show OK H (.node (naturalLabel H d (s d)) []) d
+      · change OK H (.node (naturalLabel H d (s d)) []) d
         rw [OK_node, hd, naturalLabel_leaf]
         exact ⟨⟨le_refl _, fun h => absurd h (lt_irrefl _), fun _ => ⟨rfl, rfl⟩,
           fun h => absurd h (by omega)⟩, by simp⟩
-      · show shape (.node (naturalLabel H d (s d)) []) = .node false []
+      · change shape (.node (naturalLabel H d (s d)) []) = .node false []
         rw [shape_node, hd, naturalLabel_leaf]
         rfl
-      · show Function.update s d (s d + 1) e = s e
+      · change Function.update s d (s d + 1) e = s e
         exact Function.update_of_ne (by omega) _ _
     have hbt : b = true := by
       cases b
@@ -2304,7 +2304,7 @@ private theorem nl_perfect (H : ℕ) (t : EulerTourTree.Tree Bool) :
       obtain ⟨hk1, hk2⟩ := nlKids_leaves H d hd1 cs hleaves [] (Function.update s d (s d + 1))
       rw [List.nil_append] at hk1
       refine ⟨?_, ?_, rfl, fun e he => ?_, fun e h1 h2 => ?_⟩
-      · show OK H (.node (naturalLabel H d (s d))
+      · change OK H (.node (naturalLabel H d (s d))
           (nlKids H d cs ([], Function.update s d (s d + 1))).1) d
         rw [OK_node, hk1]
         refine ⟨⟨by omega, fun _ => hpair, fun h => absurd h (by omega),
@@ -2313,7 +2313,7 @@ private theorem nl_perfect (H : ℕ) (t : EulerTourTree.Tree Bool) :
         rw [OK_node]
         exact ⟨⟨by omega, fun h => absurd h (by omega), fun _ => ⟨rfl, rfl⟩,
           fun h => absurd h (by omega)⟩, by simp⟩
-      · show shape (.node (naturalLabel H d (s d))
+      · change shape (.node (naturalLabel H d (s d))
           (nlKids H d cs ([], Function.update s d (s d + 1))).1) = .node true cs
         rw [shape_node, hk1, hy]
         have hmap : (cs.map fun _ => (EulerTourTree.Tree.node (leafBase H, none) [] :
@@ -2325,11 +2325,11 @@ private theorem nl_perfect (H : ℕ) (t : EulerTourTree.Tree Bool) :
           simp [shape_node]
         rw [hmap]
         rfl
-      · show (nlKids H d cs ([], Function.update s d (s d + 1))).2 e = s e
+      · change (nlKids H d cs ([], Function.update s d (s d + 1))).2 e = s e
         rw [hk2 e (by omega), Function.update_of_ne (show e ≠ d by omega)]
       · have he : e = d := by omega
         rw [he]
-        show (nlKids H d cs ([], Function.update s d (s d + 1))).2 d = s d + 2 ^ (d - d)
+        change (nlKids H d cs ([], Function.update s d (s d + 1))).2 d = s d + 2 ^ (d - d)
         rw [hk2 d (by omega), Function.update_self, Nat.sub_self, pow_zero]
     · -- two children
       have hcs2 : cs.length = 2 := hlen' (by omega)
@@ -2366,36 +2366,36 @@ private theorem nl_perfect (H : ℕ) (t : EulerTourTree.Tree Bool) :
       have hkids : nlKids H d [c1, c2] ([], s1) =
           ([(nl H c1 (d + 1) s1).1, (nl H c2 (d + 1) s2).1], (nl H c2 (d + 1) s2).2) := rfl
       refine ⟨?_, ?_, rfl, fun e he => ?_, fun e h1 h2 => ?_⟩
-      · show OK H (.node (naturalLabel H d (s d)) (nlKids H d [c1, c2] ([], s1)).1) d
+      · change OK H (.node (naturalLabel H d (s d)) (nlKids H d [c1, c2] ([], s1)).1) d
         rw [hkids, OK_node]
         refine ⟨⟨by omega, fun _ => hpair, fun h => absurd h (by omega),
           fun _ => ⟨by simp, ?_⟩⟩, ?_⟩
         · intro l₁ l₂ hl
           rw [List.map_cons, List.map_cons, List.map_nil] at hl
-          obtain ⟨rfl, hl⟩ := List.cons.inj hl
-          obtain ⟨rfl, -⟩ := List.cons.inj hl
+          have hl1 : (nl H c1 (d + 1) s1).1.root = l₁ := (List.cons.inj hl).1
+          have hl2 : (nl H c2 (d + 1) s2).1.root = l₂ := (List.cons.inj (List.cons.inj hl).2).1
           have hne : d + 1 ≠ H := by omega
-          rw [hr1, hr2, naturalLabel_opener (H := H) (e := d + 1) hne,
+          rw [← hl1, ← hl2, hr1, hr2, naturalLabel_opener (H := H) (e := d + 1) hne,
             naturalLabel_opener (H := H) (e := d + 1) hne,
             hhi1 (d + 1) le_rfl (by omega), hs1e (d + 1) (by omega), hsd1, Nat.sub_self, pow_zero,
             Nat.even_iff, Nat.even_iff]
           omega
         · intro c hc
-          simp only [List.mem_cons, List.mem_singleton] at hc
-          rcases hc with rfl | rfl
+          rcases List.mem_cons.mp hc with rfl | hc
           · exact hok1
-          · exact hok2
-      · show shape (.node (naturalLabel H d (s d)) (nlKids H d [c1, c2] ([], s1)).1) =
+          · rw [List.mem_singleton.mp hc]
+            exact hok2
+      · change shape (.node (naturalLabel H d (s d)) (nlKids H d [c1, c2] ([], s1)).1) =
           .node true [c1, c2]
         rw [hkids, shape_node, hy]
         simp only [Option.isSome_some, List.map_cons, List.map_nil, hsh1, hsh2]
-      · show (nlKids H d [c1, c2] ([], s1)).2 e = s e
+      · change (nlKids H d [c1, c2] ([], s1)).2 e = s e
         rw [hkids]
-        show (nl H c2 (d + 1) s2).2 e = s e
+        change (nl H c2 (d + 1) s2).2 e = s e
         rw [hlo2 e (by omega), hlo1 e (by omega), hs1e e (by omega)]
-      · show (nlKids H d [c1, c2] ([], s1)).2 e = s e + 2 ^ (e - d)
+      · change (nlKids H d [c1, c2] ([], s1)).2 e = s e + 2 ^ (e - d)
         rw [hkids]
-        show (nl H c2 (d + 1) s2).2 e = s e + 2 ^ (e - d)
+        change (nl H c2 (d + 1) s2).2 e = s e + 2 ^ (e - d)
         rcases Nat.eq_or_lt_of_le h1 with rfl | hlt'
         · rw [hlo2 d (by omega), hlo1 d (by omega), hs1d, Nat.sub_self, pow_zero]
         · rw [hhi2 e (by omega) h2, hhi1 e (by omega) h2, hs1e e (by omega),
@@ -2428,8 +2428,11 @@ private theorem fullT_facts (n : ℕ) : ∀ e, ∀ v ∈ vd (fullT n) e,
     rw [fullT] at hv
     rcases mem_vd_node.mp hv with rfl | ⟨c, hc, hv⟩
     · simp
-    · simp only [List.mem_cons, List.mem_singleton, or_self] at hc
-      subst hc
+    · have hc' : c = fullT n := by
+        rcases List.mem_cons.mp hc with hc | hc
+        · exact hc
+        · exact List.mem_singleton.mp hc
+      subst hc'
       have := ih (e + 1) v hv
       refine ⟨by omega, by omega, this.2.2.1, fun h => this.2.2.2 (by omega)⟩
 
@@ -2490,7 +2493,7 @@ private theorem complete_facts (H : ℕ) (t : EulerTourTree.Tree Bool) :
         · simp at hc
     · refine vd_forall_node.mpr ⟨fun hd2 => ?_, fun c hc v hv => ?_⟩
       · have hd2' : d + 2 ≤ H := hd2
-        simp only [List.length_append, List.length_map, if_pos hd2', List.length_replicate]
+        simp only [List.length_append, List.length_map, ite_eq_left hd2', List.length_replicate]
         have := hlen' hd2'
         omega
       · rcases List.mem_append.mp hc with hc | hc
@@ -2522,16 +2525,21 @@ private theorem complete_facts (H : ℕ) (t : EulerTourTree.Tree Bool) :
             simp only [List.map_cons, List.foldr_cons] at this ⊢
             omega
       split_ifs with hd2
-      · simp only [List.map_replicate, List.length_replicate]
+      · simp only [List.map_replicate]
         rw [ht_fullT]
+        have hx : H - 2 - d + 1 = H - 1 - d := by omega
         have hrep : ∀ n : ℕ, (List.replicate n (H - 2 - d + 1)).foldr max 0 =
             if n = 0 then 0 else H - 1 - d := by
           intro n
           induction n with
           | zero => rfl
           | succ n ihn =>
-            rw [List.replicate_succ, List.foldr_cons, ihn]
-            split_ifs <;> omega
+            rw [List.replicate_succ, List.foldr_cons, ihn, ite_eq_right (Nat.add_one_ne_zero n), hx]
+            by_cases hn : n = 0
+            · rw [ite_eq_left hn]
+              exact Nat.max_zero _
+            · rw [ite_eq_right hn]
+              exact Nat.max_self _
         rw [hrep]
         rcases cs with _ | ⟨c, cs⟩
         · simp <;> omega
@@ -2599,7 +2607,6 @@ private theorem isPruning_node {α : Type*} (τ : EulerTourTree.Tree α) (a : α
         List.Forall₂ (fun c q => q c) τ.children qs := by
   unfold IsPruning
   rw [foldTree_node]
-  rfl
 
 private theorem isPruning_prune (t : EulerTourTree.Tree Bool) :
     ∀ σ, IsPruning (prune t σ) σ := by
