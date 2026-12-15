@@ -39,8 +39,9 @@ namespace Arith
 
 open NFO
 
-/-- **Base-$n$ value of a list of vertices**, most significant digit first:
-$\mathrm{tval}([a_1, \dots, a_m]) = \sum_i a_i n^{m - i}$. -/
+/-- **Base-$n$ value of a list of vertices.** For a list $[a_1, \dots, a_m]$ of vertices of
+$\{0, \dots, n - 1\}$, the number $\sum_{i=1}^{m} a_i n^{m - i}$, the most significant digit first.
+-/
 def tval (n : ℕ) (v : List (Fin n)) : ℕ := v.foldl (fun acc a => acc * n + a.val) 0
 
 theorem foldl_tval {n : ℕ} (v : List (Fin n)) (acc : ℕ) :
@@ -235,8 +236,8 @@ def isFirst (lt x fr : ℕ) : NFO := all fr (not (rel lt [fr, x]))
 /-- **Greatest element.** For a relation symbol $<$, a variable $x$ and a variable $z$, the formula
 $\forall z\, \lnot (x < z)$. -/
 def isLast (lt x fr : ℕ) : NFO := all fr (not (rel lt [x, fr]))
-/-- **Successor.** For a relation symbol $<$, variables $x$, $y$ and a variable $z$, the formula $x
-< y \land \forall z\, \lnot (x < z \land z < y)$. -/
+/-- **Successor.** For a relation symbol $<$, variables $x$, $y$ and a variable $z$, the formula
+$x < y \land \forall z\, \lnot (x < z \land z < y)$. -/
 def succV (lt x y fr : ℕ) : NFO :=
   and (rel lt [x, y]) (all fr (not (and (rel lt [x, fr]) (rel lt [fr, y]))))
 
@@ -931,9 +932,9 @@ theorem eval_addAx (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add m : ℕ) 
         omega
 
 /-- **Axioms for multiplication on $m$-digit numbers.** For relation symbols $<$, $+$ and $\times$,
-with $\times$ and $+$ read on the concatenation of three $m$-tuples: the sentence saying that $a
-\times 0 = c$ exactly when $c$ is zero, and that, when $b'$ is the successor of $b$, $a \times b' =
-c'$ exactly when $a \times b = c$ and $c + a = c'$ for some $c$. -/
+with $\times$ and $+$ read on the concatenation of three $m$-tuples: the sentence saying that
+$a \times 0 = c$ exactly when $c$ is zero, and that, when $b'$ is the successor of $b$,
+$a \times b' = c'$ exactly when $a \times b = c$ and $c + a = c'$ for some $c$. -/
 def mulAx (lt add mul m : ℕ) : NFO :=
   and (alls (ablk 0 m) (alls (ablk 1 m) (alls (ablk 2 m)
       (imp (tZero lt (ablk 1 m) (5 * m))
@@ -1141,7 +1142,9 @@ theorem eval_cntAx_iff (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (cnt : ℕ
   simp [cntAx, Eval, eval_isFirst hlt (by norm_num : 0 < 4), eval_isFirst hlt (by norm_num : 2 < 4),
     eval_succV hlt (by norm_num : 0 < 4) (by norm_num : 1 < 4), hlt]
 
-/-- **The counting axioms pin down the binary expansions of $1, \dots, n$.** -/
+/-- **The counting axioms pin down binary counting.** Let the relation symbol $<$ be the standard
+order of $\{0, \dots, n - 1\}$. The axioms for binary counting with the symbol $B$ hold if and only
+if, for all vertices $v$ and $i$, $B(v, i)$ holds exactly when bit $i$ of $v + 1$ is set. -/
 theorem eval_cntAx (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (cnt : ℕ) (ρ : ℕ → Fin n) :
     Eval S (cntAx lt cnt) ρ ↔ ∀ v i : Fin n, S cnt [v, i] ↔ Nat.testBit (v.val + 1) i.val := by
   rw [eval_cntAx_iff hlt]

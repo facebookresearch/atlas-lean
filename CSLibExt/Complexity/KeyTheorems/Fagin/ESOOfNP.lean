@@ -14,11 +14,12 @@ public import CSLibExt.Complexity.KeyTheorems.Fagin.Bounds
 /-!
 # NP classes of graphs are existential second-order definable
 
-The hard half of Fagin's theorem. For an isomorphism-closed class `K` whose canonical encodings
-are in NP, the sentence is a disjunction: for graphs with at least `n₀` vertices, the tableau
-sentence of the verifier (`Sentence.Data.tableau`), which guesses a linear order of the vertices
-and an accepting computation on the canonical encoding of the graph relabelled along that order;
-for the finitely many smaller canonical graphs in `K`, their isomorphism types.
+The hard half of Fagin's theorem. For an isomorphism-closed class `K` such that the bit strings
+decoding to a member `(n, t)` of `K` with `|t| = n²` form a problem in NP, the sentence is a
+disjunction: for graphs with at least `n₀` vertices, the tableau sentence of the verifier
+(`Sentence.Data.tableau`), which guesses a linear order of the vertices and an accepting
+computation on the canonical encoding of the graph relabelled along that order; for the finitely
+many smaller graphs `(n, t)` in `K` with `|t| = n²`, their isomorphism types.
 -/
 
 @[expose] public section
@@ -92,10 +93,10 @@ theorem eval_smallSentences {K : Set FaginGraph} (hK : faginIsoClosed K) (n0 : �
 codes $\mathrm{lab}$, $\mathrm{cell}$, relation $j$ (relation symbol $j + 1$) on lists of vertices
 is: the standard order for $j = 0$; addition and multiplication of base-$n$ values on triples of
 $k_2$-tuples for $j = 1, 2$; for $j = 3$, the pairs $(v, i)$ such that bit $i$ of $v + 1$ is set;
-for $4 \le j < 4 + A_0$, the $k_1$-tuples of value $t$ with $\mathrm{lab}(t) = j - 4$; for $4 + A_0
-\le j < 4 + A_0 + K g$, writing $j - 4 - A_0 = s g + c$ with $c < g$, the concatenations of a
-$k_1$-tuple of value $t$ and a $k_2$-tuple of value $i$ with $\mathrm{cell}(t, s, i) = c$; and empty
-beyond. -/
+for $4 \le j < 4 + A_0$, the $k_1$-tuples of value $t$ with $\mathrm{lab}(t) = j - 4$; for
+$4 + A_0 \le j < 4 + A_0 + K g$, writing $j - 4 - A_0 = s g + c$ with $c < g$, the concatenations of
+a $k_1$-tuple of value $t$ and a $k_2$-tuple of value $i$ with $\mathrm{cell}(t, s, i) = c$; and
+empty beyond. -/
 noncomputable def tabRels (D : Data) (n : ℕ) (lab : ℕ → ℕ) (cell : ℕ → ℕ → ℕ → ℕ) (j : ℕ)
     (l : List (Fin n)) : Prop :=
   if j = 0 then ∃ a b : Fin n, l = [a, b] ∧ a < b
@@ -195,11 +196,11 @@ section Large
 variable {K : Set FaginGraph} {p : Polynomial ℕ} {R : List Bool × List Bool → Bool}
   (V : TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) R)
 
-/-- **Size conditions for the tableau sentence.** For a verifier $V$ with window depth $d$, a
-certificate bound $p$, exponents $k_1$, $k_2$ and a number $n$ of vertices: $n \ge 2$, $k_1 \ge 1$,
-$k_2 \ge 3$, $d < n$, every coefficient of $p$ is below $n$, and, with $X = 2\,\mathrm{size}(n) + 1
-+ 3n^2$, the running time of $V$ on inputs of length $X + 1 + p(X)$ is at most $n^{k_1} - 1$ and $X
-+ 1 + p(X) + n^{k_1} d + 1 \le n^{k_2}$. -/
+/-- **Size conditions for the tableau sentence.** For a verifier $V$ with window depth $d$ and time
+bound $q$, a certificate bound $p$, exponents $k_1$, $k_2$ and a number $n$ of vertices, with
+$X = 2\,\mathrm{size}(n) + 1 + 3n^2$: $n \ge 2$, $k_1 \ge 1$, $k_2 \ge 3$, $d < n$, every
+coefficient of $p$ is below $n$, $q(X + 1 + p(X)) \le n^{k_1} - 1$, and
+$X + 1 + p(X) + n^{k_1} d + 1 \le n^{k_2}$. -/
 structure Params (p : Polynomial ℕ) (k1 k2 n : ℕ) : Prop where
   two_le : 2 ≤ n
   k1_pos : 1 ≤ k1
@@ -227,7 +228,13 @@ theorem Params.cap {k1 k2 n : ℕ} (h : Params V p k1 k2 n) :
   rw [hornerVal_coeffList]
   omega
 
-/-- **Accepted graphs satisfy the tableau sentence.** -/
+/-- **Members of the class satisfy the tableau sentence.** Suppose that the bit strings $x$ that
+decode to a graph $(n, t) \in K$ with $|t| = n^2$ are exactly those for which some certificate $w$
+with $|w| \le p(|x|)$ makes the relation $R$ computed by the verifier $V$ true. If $G \in K$ has an
+edge table of length $n^2$ for its number $n$ of vertices and satisfies the size conditions for
+exponents $k_1$, $k_2$, then for every assignment there are extra relations, empty beyond the number
+of relations of the tableau data of $V$, under which $G$ satisfies the tableau sentence of that data
+with that assignment. -/
 theorem tableau_of_mem (hLR : ∀ x, faginEncodings K x = true ↔
       ∃ w : List Bool, w.length ≤ p.eval x.length ∧ R (x, w) = true)
     {k1 k2 : ℕ} {G : FaginGraph} (hG : G.2.length = G.1 * G.1) (hP : Params V p k1 k2 G.1)
@@ -279,10 +286,11 @@ theorem tableau_of_mem (hLR : ∀ x, faginEncodings K x = true ↔
     exact eq_comm
 
 /-- **Graphs satisfying the tableau sentence are in the class.** Let $K$ be an isomorphism-closed
-class of graphs whose canonical encodings are accepted, with certificates of length at most
-$p(|x|)$, by the relation $R$ that the verifier $V$ computes. If a graph $G$ satisfies the size
-conditions for exponents $k_1$, $k_2$ and satisfies the tableau sentence of the tableau data of $V$
-for some interpretation of the extra relations, then $G \in K$. -/
+class of graphs, and suppose that the bit strings $x$ that decode to a graph $(n, t) \in K$ with
+$|t| = n^2$ are exactly those for which some certificate $w$ with $|w| \le p(|x|)$ makes the
+relation $R$ computed by the verifier $V$ true. If a graph $G$ satisfies the size conditions for
+exponents $k_1$, $k_2$ and satisfies the tableau sentence of the tableau data of $V$ for some
+interpretation of the extra relations, then $G \in K$. -/
 theorem mem_of_tableau (hK : faginIsoClosed K) (hLR : ∀ x, faginEncodings K x = true ↔
       ∃ w : List Bool, w.length ≤ p.eval x.length ∧ R (x, w) = true)
     {k1 k2 : ℕ} {G : FaginGraph} (hP : Params V p k1 k2 G.1)
@@ -363,7 +371,13 @@ end Large
 
 /-! ### The sentence -/
 
-/-- **Isomorphism-closed NP classes of graphs are existential second-order definable.** -/
+/-- **Isomorphism-closed NP classes of graphs are existential second-order definable.** Let $K$ be a
+class of graphs closed under isomorphism such that the decision problem accepting exactly the bit
+strings that decode to a graph $(n, t) \in K$ with $|t| = n^2$ is in NP. Then $K$ is existential
+second-order definable: there are a number $k$ of relations, a first-order formula $\varphi$ and a
+boolean $e$ such that a graph $(n, t)$ with $|t| = n^2$ belongs to $K$ exactly when either $n > 0$
+and some $k$ relations on its vertices, together with its edge relation, make $\varphi$ true, or
+$n = 0$ and $e$ is true. -/
 theorem faginESODefinable_of_mem_NP (K : Set FaginGraph) (hK : faginIsoClosed K)
     (hNP : faginEncodings K ∈ MetaMathlibExt.ComplexityTheory.NP) : faginESODefinable K := by
   classical

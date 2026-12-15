@@ -13,7 +13,8 @@ public import CSLibExt.Complexity.KeyTheorems.Fagin.ESOOfNP
 /-!
 # Fagin's theorem: NP is existential second-order logic
 
-`fagin`: an isomorphism-closed class of finite graphs has its canonical encodings in NP iff it
+`fagin`: for an isomorphism-closed class `K` of finite graphs, the decision problem accepting
+exactly the bit strings that decode to a member `(n, t)` of `K` with `|t| = n²` is in NP iff `K`
 is existential second-order definable. The two directions are
 `faginEncodings_mem_NP_of_definable` and `faginESODefinable_of_mem_NP`.
 

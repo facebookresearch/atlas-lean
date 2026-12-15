@@ -138,7 +138,8 @@ theorem eval_inCell {S : ℕ → List α → Prop} (c : ℕ) :
 
 end NameLemmas
 
-/-- Normalizes the values of the names of the tableau sentence under updates of other names. -/
+/-- **Simplifying name updates in the tableau sentence.** Rewrites the value of each name of the
+tableau sentence under updates of other names to its value before the updates. -/
 syntax "names_simp" (Lean.Parser.Tactic.location)? : tactic
 
 macro_rules
@@ -214,7 +215,12 @@ theorem eval_xDef (hS : Std D S) (hL : Large D (n := n)) (ρ : ℕ → Fin n) :
     · rw [hA2]; names_simp; rw [tval_tup e7, tval_tup e8, tval_tup e9]; omega
     · rw [hA3]; names_simp; rw [tval_tup e9]; omega
 
-/-- **Horner's rule in the sentence**: the formula names the value of the polynomial. -/
+/-- **Horner's rule in the sentence.** Under the standard interpretation and the size assumptions,
+for coefficients below $n$, tuples of variables $\bar x$ and $\bar o$ of length $k_2$ with the
+variables of $\bar x$ below $f$ and those of $\bar o$ distinct and below $f$, and every assignment:
+if the Horner formula of the coefficients holds, the base-$n$ value of $\bar o$ is the Horner value
+of the coefficients at the value of $\bar x$; and if the value of $\bar x$ is at least $1$ and the
+value of $\bar o$ is that Horner value, the Horner formula holds. -/
 theorem eval_horner (hS : Std D S) (hL : Large D (n := n)) (cs : List ℕ)
     (hco : ∀ c ∈ cs, c < n) :
     ∀ (xs out : List ℕ) (f : ℕ), xs.length = D.k2 → out.length = D.k2 → (∀ x ∈ xs, x < f) →
@@ -707,7 +713,14 @@ theorem mul_add_lt_sq {n : ℕ} (a b : Fin n) : a.val * n + b.val < n * n := by
   have := b.isLt
   omega
 
-/-- **The first row, read off the relations.** -/
+/-- **The first row, read off the relations.** Under the standard interpretation, the size
+assumptions and well-formed data, let $(n, t)$ be a graph with $|t| = n^2$ whose edges are given by
+relation symbol $0$, let every coefficient of the certificate bound be below $n$, and let
+$X + p(X) + 2 \le n^{k_2}$ for $X = 2\,\mathrm{size}(n) + 1 + 3n^2$. If the tableau relations are
+functional and the first row with its constants holds, then there is a certificate $y$ with
+$|y| \le p(X)$ such that the label/state code read off the relations at time $0$ is the initial one
+and the cell code at time $0$, stack $s$ and depth $j < n^{k_2}$ is the input-stack code of the
+first row for $(n, t)$ and $y$ on the input stack and $0$ on every other stack. -/
 theorem constPart_sound (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) {t : List Bool}
     (ht : t.length = n * n)
     (hedge : ∀ a b : Fin n, S 0 [a, b] ↔ t.getD (a.val * n + b.val) false = true)
@@ -847,7 +860,14 @@ theorem constPart_sound (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) {t : 
       exact hzero k (by omega) hj
 
 
-/-- **Relations describing the first row satisfy its constraints.** -/
+/-- **Relations describing the first row satisfy its constraints.** Under the standard
+interpretation, the size assumptions and well-formed data, let $(n, t)$ be a graph with $|t| = n^2$
+whose edges are given by relation symbol $0$, let every coefficient of the certificate bound be
+below $n$, let $X + p(X) + 2 \le n^{k_2}$ for $X = 2\,\mathrm{size}(n) + 1 + 3n^2$, and let $y$ be a
+certificate with $|y| \le p(X)$. If at the time step of value $0$ the label/state relations hold
+exactly for the initial code and the cell relations exactly for the input-stack codes of the first
+row for $(n, t)$ and $y$ on the input stack and the empty code on the other stacks, then the first
+row with its constants holds, for every assignment. -/
 theorem constPart_complete (hS : Std D S) (hL : Large D (n := n)) (hW : WF D) {t : List Bool}
     (ht : t.length = n * n)
     (hedge : ∀ a b : Fin n, S 0 [a, b] ↔ t.getD (a.val * n + b.val) false = true)

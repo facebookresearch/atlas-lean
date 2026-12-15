@@ -134,7 +134,7 @@ section Runs
 
 variable {D : ℕ} {L : Type} {M : L → Stmt D L} {ι : FrL → L} {go zero no : L}
 
-/-- **One step, described by its label and stacks.** -/
+-- **One step, described by its label and stacks.**
 theorem step_exists {l l' : L} {v : Bool} {S : Stk D} (P : Stk D → Prop)
     (h1 : (TM2.stepAux (M l) v S).l = some l') (h2 : P (TM2.stepAux (M l) v S).stk) :
     ∃ v' S', Run M 1 ⟨some l, v, S⟩ ⟨some l', v', S'⟩ ∧ P S' := by

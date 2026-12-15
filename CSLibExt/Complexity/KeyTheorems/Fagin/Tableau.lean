@@ -124,12 +124,15 @@ theorem cell_run_le (s : List (M.Γ M.k₀)) (t k j : ℕ) (hk : k < E.KK) :
     simp only [Option.elim_some, E.enc_dec]
     exact n.2
 
-/-- **Code of the initial configuration.** -/
+/-- **Code of the initial configuration.** For every input $s$, the label/state code of the initial
+configuration on $s$ is the code of the main label with the initial state. -/
 theorem code_initList (s : List (M.Γ M.k₀)) :
     E.code (initList M s) = E.lc (some M.main, M.initialState) := rfl
 
-/-- **Cells of the initial configuration**: the input on the input stack, every other stack
-empty. -/
+/-- **Cells of the initial configuration.** For an input $s$, a stack number $k < K$ and a depth
+$j$, the cell code of the initial configuration on $s$ at stack number $k$ and depth $j$ is the code
+of the symbol of $s$ at position $j$, or $0$ if there is none, when $k$ is the number of the input
+stack, and $0$ otherwise. -/
 theorem cell_initList (s : List (M.Γ M.k₀)) (k j : ℕ) (hk : k < E.KK) :
     E.cell (initList M s) k j =
       if k = E.kc M.k₀ then (s[j]?).elim 0 (E.enc M.k₀) else 0 := by
@@ -141,7 +144,10 @@ theorem cell_initList (s : List (M.Γ M.k₀)) (k j : ℕ) (hk : k < E.KK) :
     rw [Enc.initList_ne s _ hne]
     rfl
 
-/-- **Acceptance read from the codes** of a configuration of a run. -/
+/-- **Acceptance read from the codes.** For an input $s$, a time $t$ and an output symbol $a$ that
+is effective for the encoding, the configuration after $t$ steps of the idle-extended run on $s$ is
+accepting for $a$ if and only if its label/state code is the code of the halted label with the
+initial state and its cell code on the output stack at depth $0$ is the code of $a$. -/
 theorem accepts_iff_codes (s : List (M.Γ M.k₀)) (t : ℕ) (acc : M.Γ M.k₁)
     (hacc : ∃ i, E.dec M.k₁ i = acc) :
     Accepts M (runI M (initList M s) t) acc ↔

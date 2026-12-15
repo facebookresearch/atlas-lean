@@ -14,7 +14,8 @@ public import CSLibExt.Complexity.KeyTheorems.Fagin.NP.Verifier
 # Existential second-order classes of graphs are in NP
 
 The easy half of Fagin's theorem: if a class of graphs is definable in existential second-order
-logic, the set of canonical encodings of its members is in NP. The certificate lists the
+logic, the decision problem accepting exactly the bit strings that decode to a member `(n, t)`
+with `|t| = n²` is in NP. The certificate lists the
 quantified relations as tables; the verifier decodes the graph, checks the table has length
 `n * n`, and evaluates the fixed first-order formula.
 -/
@@ -24,8 +25,8 @@ quantified relations as tables; the verifier decodes the graph, checks the table
 namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin
 
 /-- **Existential second-order definable classes are in NP.** If a class $K$ of graphs is
-existential second-order definable, then the set of canonical bitstring encodings of the
-members of $K$ is in NP. -/
+existential second-order definable, then the decision problem that accepts exactly the bit
+strings decoding to a graph $(n, t) \in K$ with $|t| = n^2$ is in NP. -/
 theorem faginEncodings_mem_NP_of_definable (K : Set FaginGraph) (hK : faginESODefinable K) :
     faginEncodings K ∈ MetaMathlibExt.ComplexityTheory.NP := by
   obtain ⟨k, φ, e, hK⟩ := hK

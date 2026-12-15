@@ -317,7 +317,10 @@ def constPart : NFO :=
   exs [D.vlast, D.vtop] (exs D.Bs (exs D.X (exs D.Q (conj [isLast ltS D.vlast D.fr, D.topBit,
     D.baseDef, D.xDef, D.qDef, D.initRow]))))
 
-/-- **The tableau sentence.** -/
+/-- **The tableau sentence.** For tableau data $D$, the conjunction of the strict total order
+axioms, the axioms for addition and multiplication on $k_2$-digit numbers, the axioms for binary
+counting, the functionality of the tableau relations, the steps of the tableau, acceptance in the
+last row, and the first row with its constants. -/
 def tableau : NFO :=
   conj [orderAx ltS, addAx ltS addS D.k2, mulAx ltS addS mulS D.k2, cntAx ltS cntS,
     D.functional, D.stepRows, D.accRow, D.constPart]
