@@ -29,7 +29,7 @@ open Function Set Manifold
 noncomputable section
 
 private theorem immersionInj_iftHomeomorph
-    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [IsRCLikeNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]

@@ -48,7 +48,7 @@ private noncomputable def ksPartialMatrix
     (ω : (i : Fin m) → Fin (s i)) (i : Fin m) : Matrix d d ℂ :=
   if i.val < k then ksOuter (v i (ω i)) else ksCovariance p v i
 
-private lemma ksOuter_posSemidef {d : Type*} [Finite d] (u : d → ℂ) :
+private lemma ksOuter_posSemidef {d : Type*} (u : d → ℂ) :
     (ksOuter u).PosSemidef := by
   exact Matrix.posSemidef_vecMulVec_self_star u
 
