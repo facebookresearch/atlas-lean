@@ -11,7 +11,6 @@ Graduate/research. The theorem underlies density-functional theory; Lieb showed 
 ## Depends on
 
 - [Many-body Schrödinger Hamiltonian](many-body-schrodinger-hamiltonian.md)
-- [Constrained-search variational principle](constrained-search-variational-principle.md)
 - [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
 
 ## Proof depends on

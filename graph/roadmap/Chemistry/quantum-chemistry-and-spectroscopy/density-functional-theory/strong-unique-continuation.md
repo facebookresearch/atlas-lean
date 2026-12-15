@@ -16,7 +16,7 @@ $$
 -\Delta\Psi+V\Psi=0.
 $$
 
-If $\Psi$ vanishes on a set of positive Lebesgue measure, or vanishes to infinite order at a point of $\mathbb R^n$, then $\Psi=0$ almost everywhere.
+If $\Psi$ vanishes on a set of positive Lebesgue measure, or [vanishes to infinite order](vanishing-to-infinite-order.md) at a point of $\mathbb R^n$, then $\Psi=0$ almost everywhere.
 
 ## Depends on
 
@@ -24,7 +24,13 @@ If $\Psi$ vanishes on a set of positive Lebesgue measure, or vanishes to infinit
 
 ## Expansion
 
-- Prove the Carleman estimate with weight $\phi(x)=-\ln|x|+(-\ln|x|)^{-1/2}$ (Garrigue, *Unique continuation for many-body Schrödinger operators and the Hohenberg-Kohn theorem. II. The Pauli Hamiltonian*, Corollary 2.2).
+- Prove that for every $\xi>0$ there are constants $\kappa_{\xi,n}$ and $\tau_0\ge1$ such that for every $s\in[0,1]$, every $\tau\ge\tau_0$ and every $u\in C^\infty_c(B_1\setminus\{0\};\mathbb C)$,
+
+$$
+\tau^{\frac32-2s}\left\|(-\Delta)^{(1-\xi)s}\left(e^{\tau\phi}u\right)\right\|_{L^2(\mathbb R^n)}\le\kappa_{\xi,n}\left\|e^{\tau\phi}\Delta u\right\|_{L^2(B_1)},
+$$
+
+  where $\phi(x)=-\ln|x|+(-\ln|x|)^{-1/2}$ (Garrigue, arXiv:1804.07564v7, §2, Step 3).
 
 ## Sources
 
