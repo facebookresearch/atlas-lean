@@ -180,9 +180,9 @@ lemma choose3_mul_choose2 (t : ℕ) :
 -- 4^t ≤ (2t+1) * C(2t,t).
 /-- **Four-power lower bound for the central binomial coefficient.** For every natural number
 $t$, $4^t \le (2t+1)\binom{2t}{t}$. -/
-@[deprecated "Use `Nat.four_pow_le_two_mul_add_one_mul_central_binom`." (since := "2026-12-15")]
+@[deprecated "Use `Nat.four_pow_le_two_mul_add_one_mul_centralBinom`." (since := "2026-12-15")]
 lemma four_pow_le (t : ℕ) : 4^t ≤ (2*t+1) * Nat.choose (2*t) t :=
-  Nat.four_pow_le_two_mul_add_one_mul_central_binom t
+  Nat.four_pow_le_two_mul_add_one_mul_centralBinom t
 
 -- Key: 2*M(t) ≤ 432^t * (2t+1).
 /-- **Key estimate for the multinomial coefficient $M(t)$.** Let
@@ -209,7 +209,7 @@ lemma M34_key (t : ℕ) (ht : 1 ≤ t) : 2 * M34 t ≤ 432^t * (2*t+1) := by
     have e2 : (3:ℕ)^(3*t) = 27^t := by rw [show (27:ℕ) = 3^3 by norm_num, ← pow_mul]
     rw [e1, e2, ← mul_pow, ← mul_pow]
     congr 1
-  have h4 := Nat.four_pow_le_two_mul_add_one_mul_central_binom t
+  have h4 := Nat.four_pow_le_two_mul_add_one_mul_centralBinom t
   have hM := M34_eq_choose_mul t
   have hmain : 2 * M34 t * Nat.choose (2*t) t ≤ 432^t * (2*t+1) * Nat.choose (2*t) t := by
     calc 2 * M34 t * Nat.choose (2*t) t
