@@ -47,19 +47,32 @@ variable {σ : Type*}
 /-- **PCR clause polynomial.** The product over the literals of a clause, with `1` as true, in
 the doubled variables `σ ⊕ σ`: a positive literal `x` contributes its twin `X (Sum.inr x)` and a
 negative literal `y` contributes `X (Sum.inl y)`, the natural-number variable indices read via
-`label`. The empty product is `1`. -/
+`label`. The empty product is `1`.
+
+Source: M. Mikša and J. Nordström, *A generalized method for proving polynomial calculus degree
+lower bounds*, ECCC TR15-078, Definition 2.1, p. 5 (the clause axiom
+`∏_{x ∈ L⁺} x · ∏_{y ∈ L⁻} ȳ`), with `x` and `x̄` exchanged: the source reads `0` as true (p. 4).
+-/
 noncomputable def pcrPolynomial (F : Type*) [Field F] (label : ℕ → σ) (c : CNFClause) :
     MvPolynomial (σ ⊕ σ) F :=
   (c.map fun lit => if lit.2 then X (Sum.inr (label lit.1)) else X (Sum.inl (label lit.1))).prod
 
 /-- **PC clause polynomial with `0` as true.** A positive literal `x` contributes `X x` and a
-negative literal `y` contributes `1 - X y`. -/
+negative literal `y` contributes `1 - X y`.
+
+Source: M. Mikša and J. Nordström, *A generalized method for proving polynomial calculus degree
+lower bounds*, ECCC TR15-078, Definition 2.1 and the sentence after it, p. 5 (PC encodes each
+negative literal `x̄` as `1 - x`), with `0` read as true (p. 4). -/
 noncomputable def zeroTruePolynomial (F : Type*) [Field F] (label : ℕ → σ) (c : CNFClause) :
     MvPolynomial σ F :=
   (c.map fun lit => if lit.2 then X (label lit.1) else 1 - X (label lit.1)).prod
 
 /-- **PCR clause polynomial with `0` as true.** A positive literal `x` contributes
-`X (Sum.inl x)` and a negative literal `y` contributes its twin `X (Sum.inr y)`. -/
+`X (Sum.inl x)` and a negative literal `y` contributes its twin `X (Sum.inr y)`.
+
+Source: M. Mikša and J. Nordström, *A generalized method for proving polynomial calculus degree
+lower bounds*, ECCC TR15-078, Definition 2.1, p. 5 (the clause axiom), with `0` read as true
+(p. 4). -/
 noncomputable def zeroTruePCRPolynomial (F : Type*) [Field F] (label : ℕ → σ)
     (c : CNFClause) : MvPolynomial (σ ⊕ σ) F :=
   (c.map fun lit => if lit.2 then X (Sum.inl (label lit.1)) else X (Sum.inr (label lit.1))).prod
@@ -83,22 +96,37 @@ namespace Cslib.Logic.LegacyPL.CNF
 
 variable {σ : Type*}
 
-/-- The PCR clause polynomials of a CNF formula, indexed by the positions of its clauses. -/
+/-- **PCR clause polynomials of a CNF formula.** The PCR clause polynomials (`pcrPolynomial`) of
+the clauses of a CNF formula, indexed by the positions of its clauses.
+
+Source: introduced here, indexed as `nullstellensatzEquations` indexes the PC clause polynomials.
+-/
 noncomputable def pcrEquations (F : Type*) [Field F] (label : ℕ → σ) (φ : CNF)
     (j : Fin φ.length) : MvPolynomial (σ ⊕ σ) F :=
   CNFClause.pcrPolynomial F label (φ.get j)
 
-/-- The PC clause polynomials of a CNF formula with `0` as true. -/
+/-- **PC clause polynomials of a CNF formula with `0` as true.** The polynomials
+`zeroTruePolynomial` of the clauses of a CNF formula, indexed by the positions of its clauses.
+
+Source: introduced here, indexed as `nullstellensatzEquations` indexes the PC clause polynomials.
+-/
 noncomputable def zeroTrueEquations (F : Type*) [Field F] (label : ℕ → σ) (φ : CNF)
     (j : Fin φ.length) : MvPolynomial σ F :=
   CNFClause.zeroTruePolynomial F label (φ.get j)
 
-/-- The PCR clause polynomials of a CNF formula with `0` as true. -/
+/-- **PCR clause polynomials of a CNF formula with `0` as true.** The polynomials
+`zeroTruePCRPolynomial` of the clauses of a CNF formula, indexed by the positions of its clauses.
+
+Source: introduced here, indexed as `nullstellensatzEquations` indexes the PC clause polynomials.
+-/
 noncomputable def zeroTruePCREquations (F : Type*) [Field F] (label : ℕ → σ) (φ : CNF)
     (j : Fin φ.length) : MvPolynomial (σ ⊕ σ) F :=
   CNFClause.zeroTruePCRPolynomial F label (φ.get j)
 
-/-- The clause `x₀ ∨ ⋯ ∨ x_{k-1}` together with the unit clauses `¬ x₀, …, ¬ x_{k-1}`. -/
+/-- **A wide clause against its units.** The CNF formula consisting of the clause
+`x₀ ∨ ⋯ ∨ x_{k-1}` and the unit clauses `¬ x₀, …, ¬ x_{k-1}`.
+
+Source: introduced here, for the example of the page *Polynomial calculus*. -/
 def wideClauseWithUnits (k : ℕ) : CNF :=
   ((List.range k).map fun i => (i, true)) :: (List.range k).map fun i => [(i, false)]
 
@@ -108,8 +136,12 @@ namespace Cslib.Logic.PolynomialCalculus
 
 variable {σ F : Type*} [Field F]
 
-/-- `H` has a PC refutation, a derivation of `1`, whose degree is at most `d` and whose size
-(the number of monomials, counted with repetitions) is at most `s`. -/
+/-- **Refutation within a degree and a size.** `H` has a PC refutation, a derivation of `1`,
+whose degree (the largest total degree of a line) is at most `d` and whose size (the number of
+monomials, counted with repetitions) is at most `s`.
+
+Source: M. Mikša and J. Nordström, *A generalized method for proving polynomial calculus degree
+lower bounds*, ECCC TR15-078, Section 2, p. 5 (the size and degree of a refutation). -/
 def RefutableWithin (H : Set (MvPolynomial σ F)) (d s : ℕ) : Prop :=
   ∃ prev, Valid H (prev ++ [1]) ∧ degree (prev ++ [1]) ≤ d ∧ monomialSize (prev ++ [1]) ≤ s
 
@@ -184,11 +216,17 @@ theorem_wanted exists_refutableWithin_zeroTrue_wideClauseWithUnits :
       RefutableWithin
         (Set.range ((LegacyPL.CNF.wideClauseWithUnits k).zeroTrueEquations F id)) d (C * k ^ 2)
 
-/-- A legal next line of multilinear PC from the inputs `H` whose inference has degree at most
-`d`, relative to exactly the preceding lines `prev`. It is one of: an input polynomial in `H`; a
-linear combination `C α * p + C β * q` of two earlier lines `p` and `q` of degree at most `d`;
-or the multilinearization of `X i * p` for an earlier line `p` of degree less than `d`. The
-Boolean axioms are applied implicitly, through the multilinearization. -/
+/-- **Multilinear PC step.** A legal next line of multilinear PC from the inputs `H` whose
+inference has degree at most `d`, relative to exactly the preceding lines `prev`. It is one of:
+an input polynomial in `H`; a linear combination `C α * p + C β * q` of two earlier lines `p` and
+`q` of degree at most `d`; or the multilinearization of `X i * p` for an earlier line `p` of
+degree less than `d`. The Boolean axioms are applied implicitly, through the multilinearization.
+
+Source: M. Alekhnovich and A. A. Razborov, *Lower bounds for polynomial calculus: non-binomial
+case*, full version of September 27, 2000, Definition 2.1 and the paragraph after it, pp. 4–5
+(lines in `S_n(F)`, the addition and multiplication rules and their degrees); M. Mikša and
+J. Nordström, *A generalized method for proving polynomial calculus degree lower bounds*, ECCC
+TR15-078, Section 2, p. 6 (the multilinearized product). -/
 inductive MultilinearStep (H : Set (MvPolynomial σ F)) (d : ℕ) (prev : List (MvPolynomial σ F)) :
     MvPolynomial σ F → Prop where
   /-- An input polynomial. -/
@@ -200,16 +238,25 @@ inductive MultilinearStep (H : Set (MvPolynomial σ F)) (d : ℕ) (prev : List (
   | mulVar (i : σ) {p} : p ∈ prev → p.totalDegree + 1 ≤ d →
       MultilinearStep H d prev (multilinearize (X i * p))
 
-/-- A chronologically ordered sequence of legal multilinear PC lines, every inference of degree at
-most `d`. -/
+/-- **Multilinear PC derivation.** A chronologically ordered sequence of legal multilinear PC
+lines, every inference of degree at most `d`.
+
+Source: M. Alekhnovich and A. A. Razborov, *Lower bounds for polynomial calculus: non-binomial
+case*, full version of September 27, 2000, Definition 2.1 and the paragraph after it, pp. 4–5
+(a proof and its degree, the largest degree of its inferences). -/
 inductive MultilinearValid (H : Set (MvPolynomial σ F)) (d : ℕ) : List (MvPolynomial σ F) → Prop
   where
   | nil : MultilinearValid H d []
   | snoc {prev p} : MultilinearValid H d prev → MultilinearStep H d prev p →
       MultilinearValid H d (prev ++ [p])
 
-/-- `H` has a multilinear PC refutation all of whose inferences have degree at most `d` and whose
-size is at most `s`. -/
+/-- **Multilinear refutation within a degree and a size.** `H` has a multilinear PC refutation,
+a derivation of `1`, all of whose inferences have degree at most `d` and whose size is at most `s`.
+
+Source: M. Alekhnovich and A. A. Razborov, *Lower bounds for polynomial calculus: non-binomial
+case*, full version of September 27, 2000, Definition 2.1 and the paragraph after it, pp. 4–5
+(refutations and their degree); M. Mikša and J. Nordström, *A generalized method for proving
+polynomial calculus degree lower bounds*, ECCC TR15-078, Section 2, p. 5 (size). -/
 def MultilinearRefutableWithin (H : Set (MvPolynomial σ F)) (d s : ℕ) : Prop :=
   ∃ prev, MultilinearValid H d (prev ++ [1]) ∧ monomialSize (prev ++ [1]) ≤ s
 
