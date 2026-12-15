@@ -537,7 +537,7 @@ private theorem mem_of_reflTransGen {W : Type*} {G : Digraph W} {D : Set W}
   | tail _ h ih => exact hD _ _ ih h
 
 /-- **A binary network in which a reticulated cherry fails the uniqueness condition.** Let $N$ be
-the network of Fig. 2 of Bai, Erdős, Semple and Steel (`figTwo`), on the vertices
+the network of Fig. 2 of Bai, Erdős, Semple and Steel, on the vertices
 $v_1, \dots, v_7, x_1, \dots, x_4$, with root $v_1$ and leaves $x_1, \dots, x_4$, and for a leaf
 $y$ let $\gamma(y)$ be the set of non-leaf vertices from which $y$ is reachable. Then:
 - $N$ is a binary phylogenetic network on $\{x_1, x_2, x_3, x_4\}$;
