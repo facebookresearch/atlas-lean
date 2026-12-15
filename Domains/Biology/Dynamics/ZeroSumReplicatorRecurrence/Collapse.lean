@@ -27,10 +27,6 @@ entropy of `z` with respect to an interior solution of the replicator equation s
 decreases, and every strategy outside the support of a Nash equilibrium of maximal support dies
 out.
 
-## Main results
-
-* `Domains.Biology.Dynamics.ZeroSumReplicatorRecurrence.exists_isNash_strictComplementarity`:
-  Tucker's strict complementarity for antisymmetric matrix games.
 * `hasDerivAt_relEntropy_of_strictComplementarity`: the corrected strict decrease of the relative
   entropy.
 * `Domains.Biology.Dynamics.ZeroSumReplicatorRecurrence.tendsto_zero_of_isNash_maximal`:
@@ -52,7 +48,7 @@ namespace Domains.Biology.Dynamics.ZeroSumReplicatorRecurrence
 
 variable {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
 
-/-- For an antisymmetric matrix, `u · A v = -(v · A u)`. -/
+-- For an antisymmetric matrix, `u · A v = -(v · A u)`.
 theorem dotProduct_mulVec_swap (hA : ∀ i j, A i j = -A j i) (u v : Fin n → ℝ) :
     u ⬝ᵥ A *ᵥ v = -(v ⬝ᵥ A *ᵥ u) := by
   simp only [dotProduct, mulVec, Finset.mul_sum, ← Finset.sum_neg_distrib]
@@ -61,14 +57,14 @@ theorem dotProduct_mulVec_swap (hA : ∀ i j, A i j = -A j i) (u v : Fin n → �
   rw [hA j i]
   ring
 
-/-- For an antisymmetric matrix, `u · A u = 0`. -/
+-- For an antisymmetric matrix, `u · A u = 0`.
 theorem dotProduct_mulVec_self (hA : ∀ i j, A i j = -A j i) (u : Fin n → ℝ) :
     u ⬝ᵥ A *ᵥ u = 0 := by
   have h := dotProduct_mulVec_swap hA u u
   linarith
 
-/-- A Nash equilibrium `p` of an antisymmetric matrix game gives every strategy a payoff of at
-most `0`: `(A p)_j ≤ 0`. -/
+-- A Nash equilibrium `p` of an antisymmetric matrix game gives every strategy a payoff of at most
+-- `0`: `(A p)_j ≤ 0`.
 theorem IsNash.mulVec_nonpos (hA : ∀ i j, A i j = -A j i) {p : Fin n → ℝ} (hp : IsNash A p)
     (j : Fin n) : (A *ᵥ p) j ≤ 0 := by
   have h := hp.2 (Pi.single j 1) ⟨fun i => by
@@ -144,15 +140,10 @@ private theorem exists_strict_at (hA : ∀ i j, A i j = -A j i) (k : Fin n) :
     simp only [mulVec, dotProduct]
     linarith
 
-/-- **Tucker's strict complementarity for antisymmetric matrix games.** Let `A` be an
-antisymmetric matrix with at least one strategy. Then there is a Nash equilibrium `z` of the
-symmetric game `A` such that every strategy earns at most `0` against `z`, and every strategy
-`k` is played by `z` (`z k > 0`) or earns strictly less than `0` against it (`(A z)_k < 0`).
-
-Source: introduced here, as the correction of the source's Lemma 3 (Boone and Piliouras,
-arXiv:1910.01334, Section 5), which states the strict decrease for every Nash equilibrium of
-maximal support; the existence of such an equilibrium is Tucker's theorem for skew-symmetric
-matrices, derived here from Farkas' lemma. -/
+-- Let `A` be an antisymmetric matrix with at least one strategy. Then there is a Nash equilibrium
+-- `z` of the symmetric game `A` such that every strategy earns at most `0` against `z`, and every
+-- strategy `k` is played by `z` (`z k > 0`) or earns strictly less than `0` against it (`(A z)_k <
+-- 0`).
 theorem exists_isNash_strictComplementarity [NeZero n] (hA : ∀ i j, A i j = -A j i) :
     ∃ z, IsNash A z ∧ (∀ k, (A *ᵥ z) k ≤ 0) ∧ ∀ k, 0 < z k ∨ (A *ᵥ z) k < 0 := by
   choose x hx0 hxA hxk using exists_strict_at hA
@@ -202,8 +193,8 @@ theorem exists_isNash_strictComplementarity [NeZero n] (hA : ∀ i j, A i j = -A
     · exact Or.inr (mul_neg_of_pos_of_neg (inv_pos.2 hS) h)
     · exact Or.inl (mul_pos (inv_pos.2 hS) (by linarith [hgap k]))
 
-/-- Every Nash equilibrium of an antisymmetric matrix game is supported inside the support of
-a strictly complementary Nash equilibrium. -/
+-- Every Nash equilibrium of an antisymmetric matrix game is supported inside the support of a
+-- strictly complementary Nash equilibrium.
 theorem pos_of_isNash_of_strictComplementarity (hA : ∀ i j, A i j = -A j i) {z p : Fin n → ℝ}
     (hz : IsNash A z) (hzc : ∀ k, 0 < z k ∨ (A *ᵥ z) k < 0) (hp : IsNash A p) {k : Fin n}
     (hk : 0 < p k) : 0 < z k := by
@@ -234,15 +225,11 @@ private theorem relEntropy_nonneg {p y : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i) 
   · simp [← h0]
   · rw [Real.log_div h0.ne' (hy i).ne']
 
-/-- **Strict decrease of the relative entropy (corrected Lemma 3).** Let `A` be antisymmetric
-with no interior Nash equilibrium, and let `z` be a Nash equilibrium such that every strategy is
-played by `z` or earns strictly less than `0` against it. Along a solution `x` of the
-replicator equation of `A` with every frequency positive at time `0`, for every `t ≥ 0` the
-relative entropy `KL(z ‖ x(t))` has derivative `x(t) · A z`, which is strictly negative.
-
-Source: introduced here, as the correction of the source's Lemma 3 (Boone and Piliouras,
-arXiv:1910.01334, Section 5), which claims the strict decrease for every Nash equilibrium of
-maximal support; the source does not prove it for an equilibrium chosen this way. -/
+-- Let `A` be antisymmetric with no interior Nash equilibrium, and let `z` be a Nash equilibrium
+-- such that every strategy is played by `z` or earns strictly less than `0` against it. Along a
+-- solution `x` of the replicator equation of `A` with every frequency positive at time `0`, for
+-- every `t ≥ 0` the relative entropy `KL(z ‖ x(t))` has derivative `x(t) · A z`, which is strictly
+-- negative.
 theorem hasDerivAt_relEntropy_of_strictComplementarity (hA : ∀ i j, A i j = -A j i)
     (hno : ¬ ∃ p, IsNash A p ∧ ∀ i, 0 < p i) {z : Fin n → ℝ} (hz : IsNash A z)
     (hzc : ∀ k, 0 < z k ∨ (A *ᵥ z) k < 0) {x : ℝ → Fin n → ℝ}
@@ -266,15 +253,10 @@ theorem hasDerivAt_relEntropy_of_strictComplementarity (hA : ∀ i j, A i j = -A
     rw [dotProduct, ← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
     nlinarith [hpos k]
 
-/-- **Boundary collapse (Theorem 6, with Lemma 3 corrected).** Let `A` be antisymmetric with no
-interior Nash equilibrium, and let `p` be a vector such that every Nash equilibrium plays only
-strategies that `p` plays, for instance a Nash equilibrium of maximal support. Along a solution
-`x` of the replicator equation of `A` from an interior point of the simplex, `x_k(t) → 0` for
-every strategy `k` outside the support of `p`.
-
-Source: derived here, for Theorem 6 of Boone and Piliouras (arXiv:1910.01334, Section 5), which
-the source attributes to Akin (1984); the source does not prove it as stated, since its Lemma 3
-is false for some equilibria of maximal support. -/
+-- Let `A` be antisymmetric with no interior Nash equilibrium, and let `p` be a vector such that
+-- every Nash equilibrium plays only strategies that `p` plays, for instance a Nash equilibrium of
+-- maximal support. Along a solution `x` of the replicator equation of `A` from an interior point of
+-- the simplex, `x_k(t) → 0` for every strategy `k` outside the support of `p`.
 theorem tendsto_zero_of_isNash_maximal [NeZero n] (hA : ∀ i j, A i j = -A j i)
     (hno : ¬ ∃ p, IsNash A p ∧ ∀ i, 0 < p i) {p : Fin n → ℝ}
     (hmax : ∀ q, IsNash A q → ∀ k, 0 < q k → 0 < p k) {x : ℝ → Fin n → ℝ}

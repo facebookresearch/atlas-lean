@@ -22,9 +22,6 @@ replicator equation from an interior point of the simplex is periodic. Up to swa
 strategies, such a game is the zero game or a rock–paper–scissors game whose payoff matrix has
 determinant `0`, whose interior orbits are closed.
 
-## Main results
-
-* `Domains.Biology.Dynamics.ZeroSumReplicatorRecurrence.periodic_of_antisymm_three`: Theorem 9.
 
 ## References
 
@@ -90,14 +87,9 @@ private theorem periodic_of_rps_orientation {A : Matrix (Fin 3) (Fin 3) ℝ}
   · rw [← hrps]
     exact det_eq_zero_of_antisymm hA
 
-/-- **Periodicity with three strategies (Theorem 9).** Let `A` be an antisymmetric `3 × 3`
-matrix with an interior Nash equilibrium. Then every solution `x` of the replicator equation of
-`A` from an interior point of the simplex is periodic: there is `T > 0` with `x (t + T) = x t`
-for every `t ≥ 0`.
-
-Source: derived here, for Theorem 9 of Boone and Piliouras (arXiv:1910.01334, Section 6), whose
-proof goes through the Poincaré–Bendixson theorem; here the game is reduced, up to swapping two
-strategies, to the zero game or to a rock–paper–scissors game with determinant `0`. -/
+-- Let `A` be an antisymmetric `3 × 3` matrix with an interior Nash equilibrium. Then every solution
+-- `x` of the replicator equation of `A` from an interior point of the simplex is periodic: there is
+-- `T > 0` with `x (t + T) = x t` for every `t ≥ 0`.
 theorem periodic_of_antisymm_three {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : ∀ i j, A i j = -A j i)
     (hnash : ∃ p, IsNash A p ∧ ∀ i, 0 < p i) {x : ℝ → Fin 3 → ℝ}
     (hx : IsSolution (fun y => A *ᵥ y) x) (hx0 : ∀ i, 0 < x 0 i) (hx1 : ∑ i, x 0 i = 1) :
