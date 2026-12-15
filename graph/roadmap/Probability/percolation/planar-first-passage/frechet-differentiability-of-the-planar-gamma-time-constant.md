@@ -14,11 +14,7 @@ Auffinger, Damron and Hanson (2017) record differentiability of the limit shape 
 
 ## Remarks
 
-**The source's version.**
-
-> For independent Gamma edge weights with any fixed shape $\kappa > 0$ and rate $\lambda > 0$, the norm $\mu$ is Fréchet differentiable at every nonzero vector, …
-
-— OpenAI, *Strict convexity and differentiability of the planar exponential first-passage limit shape* (September 24, 2026), Theorem 1.2 (Differentiability for Gamma weights), Section 1.
+**The source's version.** OpenAI, *Strict convexity and differentiability of the planar exponential first-passage limit shape* (September 24, 2026), Theorem 1.2 (Differentiability for Gamma weights), Section 1.
 
 ## Sources
 

@@ -24,11 +24,7 @@ Auffinger, Damron and Hanson (2017) record differentiability of the limit shape 
 
 ## Remarks
 
-**The source's version.**
-
-> For independent Gamma edge weights with any fixed shape $\kappa > 0$ and rate $\lambda > 0$, the norm $\mu$ is Fréchet differentiable at every nonzero vector, and $\partial\mathcal B$ is a $C^1$ curve.
-
-— OpenAI, *Strict convexity and differentiability of the planar exponential first-passage limit shape* (September 24, 2026), Theorem 1.2 (Differentiability for Gamma weights), Section 1, where "Its unit ball $\mathcal B=\{v:\mu(v)\le1\}$ is the limit shape." Lemma 7.1 (Convex boundary regularity), Section 7: "For a norm on $\mathbb R^2$, Fréchet differentiability at every nonzero vector is equivalent to uniqueness of the supporting line at every point of its unit sphere. These conditions are also equivalent to the unit sphere being a regular $C^1$ curve."
+**The source's version.** OpenAI, *Strict convexity and differentiability of the planar exponential first-passage limit shape* (September 24, 2026), Theorem 1.2 (Differentiability for Gamma weights), Section 1. Lemma 7.1 (Convex boundary regularity), Section 7.
 
 ## Sources
 
