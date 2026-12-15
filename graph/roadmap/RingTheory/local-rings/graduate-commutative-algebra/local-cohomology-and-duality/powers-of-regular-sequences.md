@@ -13,6 +13,10 @@ $f_1^{e_1},\ldots,f_r^{e_r}$ is an
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Regular sequence on a module](../../regular-sequence.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that for a short exact sequence of $R$-modules $0 \to M' \to M \to M'' \to 0$, a sequence regular on $M'$ and on $M''$ is regular on $M$ (Stacks Lemma 10.68.8).

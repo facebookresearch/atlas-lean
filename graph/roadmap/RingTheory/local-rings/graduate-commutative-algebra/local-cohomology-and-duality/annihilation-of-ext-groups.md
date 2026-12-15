@@ -11,6 +11,10 @@ integer $i$.
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Ext groups of modules](ext-groups-of-modules.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that homotopic maps of complexes induce the same maps on cohomology (Stacks, Tag 00LR).
