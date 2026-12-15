@@ -7,10 +7,40 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.PolygenicRiskScore
-public import WantedExt.Biology.LocalSNPHeritabilityWanted
 public import Mathlib.Probability.Moments.Covariance
+
+/-!
+# Local genetic correlation between gene expression and a trait
+
+For the SNPs of a gene's cis-region, `localGeneticCorrelation` gives the true local genetic
+correlation between expression and a trait and an estimator of it from a TWAS statistic. The
+inputs are standardized expression and trait genotype designs on disjoint sets of participants,
+of sizes $n_{GE} > 0$ and $n_T > 0$, whose in-sample LD matrices both equal an invertible matrix
+$V$; true effect vectors $\beta_{GE}$ and $\beta_T$ with positive local heritabilities
+$h_{GE} = \beta_{GE}^\top V \beta_{GE}$ and $h_T = \beta_T^\top V \beta_T$; residuals, random
+variables on a probability space, that are square-integrable with zero cross-covariance, and the
+linear phenotype models $y = X \beta + \varepsilon$ of the two designs; estimated expression
+effects $\hat\beta_{GE}$, expression weights $w_{GE} = \hat\beta_{GE}$ with
+$\hat h_{GE} = w_{GE}^\top V w_{GE} > 0$, and trait z-scores $z_T$.
+
+With $\hat\beta_T = V^{-1} z_T / \sqrt{n_T}$, $\hat c = \hat\beta_{GE}^\top V \hat\beta_T$ and
+$z_{\mathrm{TWAS}} = w_{GE}^\top z_T / \sqrt{\hat h_{GE}}$, the value is the correlation
+$\rho = \beta_{GE}^\top V \beta_T / \sqrt{h_{GE} h_T}$ together with, for each positive input
+$h$, the estimate $z_{\mathrm{TWAS}} / \sqrt{n_T h}$ (`correlationEstimator`), which equals
+$\hat c / \sqrt{\hat h_{GE} h}$; and $z_{\mathrm{TWAS}} / \sqrt{n_T} = \hat c / \sqrt{\hat h_{GE}}$.
+If $\hat\beta_{GE} = \beta_{GE}$ and $z_T = \sqrt{n_T}\, V \beta_T$, then $\hat\beta_T = \beta_T$,
+$\hat h_{GE} = h_{GE}$, $z_{\mathrm{TWAS}} / \sqrt{n_T} = \rho \sqrt{h_T}$, and the estimate at
+$h = h_T$ is $\rho$. For an index $\ell$ maximizing $|z_{T, j}|$ and
+$b = z_{T, \ell} / \sqrt{n_T}$ with $b^2 > 0$, the estimate at the lead-SNP input $h = b^2$ is
+$z_{\mathrm{TWAS}} / \sqrt{n_T b^2}$.
+
+## Implementation notes
+
+The covariance identity uses $V V^{-1} = 1$ and the plug-in specialization $V^{-1} V = 1$, both
+from $\det V \ne 0$. The square roots split as $\sqrt{x y} = \sqrt{x} \sqrt{y}$ for $x \ge 0$,
+which holds for $n_T$, $\hat h_{GE}$ and $h_{GE}$.
+-/
 
 @[expose] public section
 
@@ -60,7 +90,7 @@ association statistics to identify genes associated with 30 complex traits", Ame
 of Human Genetics 100 (2017), 473–487, Material and Methods, "Estimating Genetic Correlation
 of Expression and Complex Traits from Summary Data" and "Genetic Correlation between Traits
 at the Level of Predicted Expression", https://doi.org/10.1016/j.ajhg.2017.01.031. -/
-public def_wanted localGeneticCorrelation
+public noncomputable def localGeneticCorrelation
     {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (nGE nT p : ℕ) (hnGE : 0 < nGE) (hnT : 0 < nT)
     (sampleGE : Fin nGE ↪ ι) (sampleT : Fin nT ↪ ι)
@@ -100,6 +130,49 @@ public def_wanted localGeneticCorrelation
         bLead = zT lead / Real.sqrt (nT : ℝ) →
         ∀ (hPositive : 0 < bLead ^ 2),
           result.2 ⟨bLead ^ 2, hPositive⟩ =
-            zTWAS / Real.sqrt ((nT : ℝ) * bLead ^ 2)) }
+            zTWAS / Real.sqrt ((nT : ℝ) * bLead ^ 2)) } :=
+  have hunit : IsUnit V.det := isUnit_iff_ne_zero.2 hV
+  have hsqrtT : Real.sqrt (nT : ℝ) ≠ 0 := (Real.sqrt_pos.2 (Nat.cast_pos.2 hnT)).ne'
+  have hcHat : dotProduct βHatGE (V.mulVec ((Real.sqrt (nT : ℝ))⁻¹ • (V⁻¹).mulVec zT)) =
+      (Real.sqrt (nT : ℝ))⁻¹ * dotProduct wGE zT := by
+    rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit,
+      Matrix.one_mulVec, dotProduct_smul, smul_eq_mul, hWeights]
+  ⟨(dotProduct βGE (V.mulVec βT) /
+      Real.sqrt (V.toQuadraticForm' βGE * V.toQuadraticForm' βT),
+    fun h => correlationEstimator nT h.1
+      (dotProduct wGE zT / Real.sqrt (V.toQuadraticForm' wGE))), by
+    have _ : IsProbabilityMeasure μ := inferInstance
+    have _ := hnGE
+    have _ := hNonoverlap
+    have _ := hXGE
+    have _ := hXT
+    have _ := hLDGE
+    have _ := hLDT
+    have _ := hεGE
+    have _ := hεT
+    have _ := hNoiseCov
+    have _ := hModelGE
+    have _ := hModelT
+    refine ⟨rfl, ?_, fun hTrait hPositive => ⟨rfl, ?_⟩, fun hβ hz => ?_, fun _ _ _ _ _ => rfl⟩
+    · rw [hcHat]
+      ring
+    · change correlationEstimator nT hTrait _ = _
+      rw [correlationEstimator, hcHat, Real.sqrt_mul (Nat.cast_nonneg _),
+        Real.sqrt_mul hWeightVariance.le]
+      ring
+    · subst hz
+      rw [hWeights, hβ]
+      have hsGE : Real.sqrt (V.toQuadraticForm' βGE) ≠ 0 := (Real.sqrt_pos.2 hGE).ne'
+      have hsT : Real.sqrt (V.toQuadraticForm' βT) ≠ 0 := (Real.sqrt_pos.2 hT).ne'
+      refine ⟨?_, rfl, ?_, ?_⟩
+      · rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hunit,
+          Matrix.one_mulVec, smul_smul, inv_mul_cancel₀ hsqrtT, one_smul]
+      · change _ / _ / _ = _ / _ * _
+        rw [dotProduct_smul, smul_eq_mul, Real.sqrt_mul hGE.le]
+        field_simp
+      · change correlationEstimator nT _ _ = _
+        rw [correlationEstimator, dotProduct_smul, smul_eq_mul,
+          Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_mul hGE.le]
+        field_simp⟩
 
 end WantedExt.Biology.LocalGeneticCorrelationWanted
