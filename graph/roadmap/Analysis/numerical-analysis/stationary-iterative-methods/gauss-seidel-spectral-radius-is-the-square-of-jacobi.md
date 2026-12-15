@@ -1,6 +1,6 @@
 # For two-cyclic matrices the Gauss–Seidel spectral radius is the square of the Jacobi one
 
-Let $A = \begin{pmatrix} D_1 & A_{12} \\ A_{21} & D_2 \end{pmatrix}$ be an $n \times n$ matrix whose diagonal blocks $D_1$ and $D_2$ are nonsingular diagonal matrices, as for a matrix with Property A whose unknowns of the first colour are numbered before those of the second. Then the spectral radii of its [Gauss–Seidel and Jacobi iteration matrices](jacobi-and-gauss-seidel-iteration-matrices.md) satisfy
+Let $A = \begin{pmatrix} D_1 & A_{12} \\ A_{21} & D_2 \end{pmatrix}$ be an $n \times n$ matrix whose diagonal blocks $D_1$ and $D_2$ are nonsingular diagonal matrices, as for a matrix with Property A whose unknowns of the first colour are numbered before those of the second. Then the spectral radii of its [Gauss–Seidel](gauss-seidel-iteration.md) and [Jacobi](jacobi-and-gauss-seidel-iteration-matrices.md) iteration matrices satisfy
 
 $$\rho(G_{GS}) = \rho(G_J)^2.$$
 
@@ -8,7 +8,8 @@ So when $0 < \rho(G_J) < 1$, both iterations converge and the asymptotic converg
 
 ## Depends on
 
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Gauss–Seidel iteration](gauss-seidel-iteration.md)
 
 ## Proof depends on
 

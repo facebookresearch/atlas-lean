@@ -6,7 +6,7 @@ Let $A$ be a real $n \times n$ matrix. A pair of real matrices $(M, N)$ with $A 
 
 - [Splitting iteration](../splitting-iteration.md)
 - [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
-- [Jacobi and Gauss–Seidel iteration matrices](../jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](../jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Sources
 

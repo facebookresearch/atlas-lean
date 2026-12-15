@@ -24,7 +24,7 @@ For $\omega = 1$ (plain Jacobi) the eigenvalues are $\cos\frac{j\pi}{N+1}$, and 
 
 ## Related topics
 
-- [Jacobi and Gauss–Seidel iteration matrices](../stationary-iterative-methods/jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](../stationary-iterative-methods/jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Sources
 

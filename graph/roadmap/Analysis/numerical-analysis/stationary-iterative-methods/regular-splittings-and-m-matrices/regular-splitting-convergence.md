@@ -10,7 +10,7 @@ So for a [nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-mat
 
 - [Regular splitting](regular-splitting.md)
 - [Nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
-- [Jacobi and Gauss–Seidel iteration matrices](../jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](../jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Proof depends on
 
