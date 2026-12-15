@@ -18,6 +18,7 @@ $$\partial_i\partial_j\phi(0)=B_{ij}-v_j B_{ik}-v_i B_{jk}+v_iv_j B_{kk}+v_iv_j+
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Second derivatives of an implicit function](../../../../../Analysis/real-functions/multivariable-calculus/second-derivatives-of-an-implicit-function.md)
 
 ## Proof outline
@@ -26,4 +27,4 @@ By the chain rule, as Exercise 8.4 (printed p. 256) asks: "Use the chain rule to
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §7.2, Lemma 7.8 for the smooth critical equations, printed p. 200; §9.1, existence of a pivot $k$ with $r_k\ne0$ and $\partial_kq(w)\ne0$, printed p. 262; §8.4.1, normalized phase and pivot rule in Lemma 8.22, (8.7)–(8.8), and Exercise 8.4, printed p. 256. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §7.2, Lemma 7.8 for the smooth critical equations, printed p. 200; Chapter 9 introduction, the paragraph before Definition 9.2, existence of a pivot $k$ with $r_k\ne0$ and $\partial_kq(w)\ne0$, printed p. 262; §8.4.1, normalized phase and pivot rule in Lemma 8.22, (8.7)–(8.8), and Exercise 8.4, printed p. 256. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
