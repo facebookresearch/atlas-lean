@@ -1,19 +1,10 @@
 # Finite intersections with a common primary radical
 
-Fix a prime ideal $P$ of a commutative ring $A$ with identity. For any nonempty finite family
-$(Q_i)_{i\in E}$ of $P$-primary ideals of $A$, the ideal $\bigcap_{i\in E}Q_i$ is primary
-and its radical is $P$.
-
-## Depends on
-
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
-- [Primary ideals and their specified radicals](primary-ideal.md)
-
-## Proof depends on
-
-- [Primary ideals and their specified radicals](primary-ideal.md)
+Fix a [prime ideal](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md) $P$ of a
+commutative ring $A$ with identity. For any nonempty finite family $(Q_i)_{i\in E}$ of
+[$P$-primary ideals](primary-ideal.md) of $A$, the [ideal](../../commutative-rings/ideal.md)
+$\bigcap_{i\in E}Q_i$ is primary and its
+[radical](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md) is $P$.
 
 ## Remarks
 
