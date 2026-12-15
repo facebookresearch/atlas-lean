@@ -15,6 +15,14 @@ $$
 \le \psi'(x+y)-\psi'(x-y)+U_y(x).
 $$
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Proof
 
 Convexity traps each derivative between its backward and forward secant slopes. Comparing the two pairs of secant slopes and accounting for the three pointwise differences gives the stated upper and lower bounds.

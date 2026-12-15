@@ -17,6 +17,14 @@ $$
 
 In particular, $G^{\otimes n}(A_{n,\varepsilon})\to0$ as $n\to\infty$, uniformly over $H$ and $G$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Proof
 
 Let $q(z)=G\{w:z\cdot w\le-\varepsilon\}$ and $U=\{z:q(z)\ge\gamma\}$. Independence gives

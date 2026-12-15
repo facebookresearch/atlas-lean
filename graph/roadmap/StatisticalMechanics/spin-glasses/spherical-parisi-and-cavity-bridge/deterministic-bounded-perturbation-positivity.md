@@ -23,10 +23,11 @@ $$
 
 ## Depends on
 
-- [Uniform random-perturbation positivity principle](uniform-random-perturbation-positivity-principle.md): uniform average positivity for the random Gaussian perturbation
+None.
 
 ## Proof depends on
 
+- [Uniform random-perturbation positivity principle](uniform-random-perturbation-positivity-principle.md): uniform average positivity for the random Gaussian perturbation
 - [Sudakov–Fernique Gaussian comparison inequality](../gaussian-comparison-and-cgmt/sudakov-fernique-comparison-inequality.md): dimension-uniform bound $\mathbb E\sup_z|g_v(z)|=O(v\sqrt N)$ from the canonical metric
 
 ## Sources

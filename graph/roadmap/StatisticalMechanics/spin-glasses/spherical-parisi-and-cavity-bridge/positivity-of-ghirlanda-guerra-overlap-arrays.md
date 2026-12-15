@@ -19,6 +19,9 @@ $$
 ## Depends on
 
 - [Ghirlanda–Guerra overlap identities](../interpolation-and-cavity-methods/ghirlanda-guerra-identities.md): the exact replica-overlap identity
+
+## Proof depends on
+
 - [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](dovbysh-sudakov-overlap-representation.md): conditional i.i.d. Hilbert-ball representation of off-diagonal overlaps
 - [Negative-overlap star bound for product measures on a Hilbert ball](negative-overlap-star-bound-for-hilbert-ball-measures.md): dimension-free upper bound on a negative-overlap star
 

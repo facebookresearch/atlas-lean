@@ -18,6 +18,14 @@ $$
 
 Write $\langle\cdot\rangle$ for expectation over independent replicas $z^1,z^2,\ldots$ from $\nu_{g_v}$, and write $\mathbb E_g$ and $\mathbb E_x$ for expectation over the Gaussian coefficients and over $(x_p)$, respectively.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. Panchenko, "A note on Talagrand's positivity principle", *Electronic Communications in Probability* 12 (2007), 401–410, equation (1), [doi:10.1214/ECP.v12-1326](https://doi.org/10.1214/ECP.v12-1326).
