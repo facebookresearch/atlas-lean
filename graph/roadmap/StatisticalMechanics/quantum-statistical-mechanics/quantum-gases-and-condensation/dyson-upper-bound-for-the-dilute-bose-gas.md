@@ -20,13 +20,13 @@ $$
 \frac{E_0(N, L)}{N} \;\le\; 4\pi \rho_1 a \Big(1 + C\, \frac{a}{b}\Big).
 $$
 
-Consequently, if $a > 0$, then in the thermodynamic limit and for every boundary condition the ground-state energy per particle $e_0(\rho) = \lim_{L \to \infty} E_0(\rho L^3, L)/(\rho L^3)$ at density $\rho$ satisfies, with $Y = 4\pi \rho a^3/3$ and a constant $C'$,
+Consequently, if $a > 0$, then in the thermodynamic limit and for every boundary condition the ground-state energy per particle $e_0(\rho) = \lim_{L \to \infty} E_0(\rho L^3, L)/(\rho L^3)$ at density $\rho$ satisfies, with $Y = 4\pi \rho a^3/3$ and, for every $c < 1$, a constant $C'$,
 
 $$
-\frac{e_0(\rho)}{4\pi \rho a} \;\le\; 1 + C'\, Y^{1/3} \qquad\text{whenever } Y < 1 .
+\frac{e_0(\rho)}{4\pi \rho a} \;\le\; 1 + C'\, Y^{1/3} \qquad\text{whenever } Y \le c .
 $$
 
-The source states the first bound for all $b > a$ with one constant; its proof gives a constant that is uniform only while $a/b$ stays away from $1$, as stated here. The source writes the energies with $\mu = \hbar^2/(2m)$, so the bounds read $4\pi\mu\rho_1 a(\dots)$ and $e_0(\rho)/(4\pi\mu\rho a)$. Dyson proved the bound for hard spheres with the trial function $\prod_{i} f(t_i)$, where $t_i$ is the distance from $x_i$ to the nearest of $x_1, \dots, x_{i-1}$ and $f$ comes from the zero-energy scattering solution. The source states this theorem as the generalization of Dyson's bound to nonnegative potentials, attributing it to Lieb, Seiringer and Yngvason and to Seiringer.
+The source states both bounds with one constant, for all $b > a$ and all $Y < 1$; its proof gives a constant that is uniform only while $a/b$ stays away from $1$, as stated here (in the limit, $Y^{1/3}$ is the limit of $a/b$). The source writes the energies with $\mu = \hbar^2/(2m)$, so the bounds read $4\pi\mu\rho_1 a(\dots)$ and $e_0(\rho)/(4\pi\mu\rho a)$. Dyson proved the bound for hard spheres with the trial function $\prod_{i} f(t_i)$, where $t_i$ is the distance from $x_i$ to the nearest of $x_1, \dots, x_{i-1}$ and $f$ comes from the zero-energy scattering solution. The source states this theorem as the generalization of Dyson's bound to nonnegative potentials, attributing it to Lieb, Seiringer and Yngvason and to Seiringer.
 
 ## Depends on
 
