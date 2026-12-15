@@ -49,14 +49,16 @@ namespace Cslib.Crypto.Protocols.OfflineMemoryChecking
 variable {Addr Val : Type*} {T : ℕ}
 
 /-- **Latest entry of a memory cell.** Consider a memory whose cells start with initial values
-$\mathrm{init}(a)$ at time $0$, and a run of $T$ steps in which step $s$ writes the value
-$\mathrm{wr}(s)$ to the cell $\mathrm{addr}(s)$ at time $s + 1$. For a cell $a$ and a number $n$,
-the latest entry of $a$ after the first $n$ steps is $(\mathrm{wr}(s), s + 1)$ for the latest step
-$s < n$ with $\mathrm{addr}(s) = a$, and $(\mathrm{init}(a), 0)$ if there is no such step.
+$\mathrm{init}(a)$ at time $0$, and a run of $T$ steps, numbered $s = 0, \dots, T - 1$, in which
+step $s$ writes the value $\mathrm{wr}(s)$ to the cell $\mathrm{addr}(s)$ at time $s + 1$. For a
+cell $a$ and a number $n$, the latest entry of $a$ after the first $n$ steps, the steps $s < n$,
+is $(\mathrm{wr}(s), s + 1)$ for the latest step $s < n$ with $\mathrm{addr}(s) = a$, and
+$(\mathrm{init}(a), 0)$ if there is no such step.
 
 Source: [A. Arun, S. Setty and J. Thaler, *Jolt: SNARKs for Virtual Machines via Lookups*
 (Section 3.2, p. 15)][arun2023jolt], where a read reports the value and time of the most recent
-write to its location. -/
+write to its location. The initial entry $(\mathrm{init}(a), 0)$ is not from the source: it is the
+convention of offline memory checking with a global clock, whose initial entries have time $0$. -/
 def latestEntry [DecidableEq Addr] (init : Addr → Val) (addr : Fin T → Addr) (wr : Fin T → Val)
     (n : ℕ) (a : Addr) : Val × ℕ :=
   let S := Finset.univ.filter fun s : Fin T => s.val < n ∧ addr s = a
@@ -191,21 +193,25 @@ private theorem balance [Fintype Addr] (rd : Fin T → Val × ℕ) :
 end Proofs
 
 /-- **Multiset equality certifies read-correctness of memory.** Consider a memory with a finite
-set of cells, initial values $\mathrm{init}(a)$, and a run of $T$ steps. Step $s$ reads the cell
-$\mathrm{addr}(s)$, which returns a value and a time $\mathrm{rd}(s)$, and writes the value
-$\mathrm{wr}(s)$ back to that cell with the time $s + 1$; at the end, $\mathrm{final}(a)$ is the
-value and time of cell $a$. Offline memory checking with a global clock accepts when every read
-time is at most $s$ and the multiset of the initial entries $(a, \mathrm{init}(a), 0)$ and the
-writes $(\mathrm{addr}(s), \mathrm{wr}(s), s + 1)$ equals the multiset of the reads
+set of cells, initial values $\mathrm{init}(a)$, and a run of $T$ steps, numbered
+$s = 0, \dots, T - 1$. Step $s$ reads the cell $\mathrm{addr}(s)$, which returns a value and a
+time $\mathrm{rd}(s)$, and writes the value $\mathrm{wr}(s)$ back to that cell with the time
+$s + 1$; at the end, $\mathrm{final}(a)$ is the value and time of cell $a$. Offline memory
+checking with a global clock accepts when every read time is at most $s$ and the multiset of the
+initial entries $(a, \mathrm{init}(a), 0)$ and the writes
+$(\mathrm{addr}(s), \mathrm{wr}(s), s + 1)$ equals the multiset of the reads
 $(\mathrm{addr}(s), \mathrm{rd}(s))$ and the final entries $(a, \mathrm{final}(a))$. It accepts
-exactly when every read returns the latest entry of its cell after the first $s$ steps, the value
-and time of the latest earlier write to that cell or its initial entry, and every final entry is
-the latest entry of its cell after all $T$ steps. In particular, an honest memory, which answers
-every read with the latest entry of the cell, is accepted.
+exactly when every read $\mathrm{rd}(s)$ returns the latest entry of its cell after the steps
+before $s$, the value and time of the latest earlier write to that cell or its initial entry, and
+every final entry is the latest entry of its cell after all $T$ steps. For $T = 0$ there are no
+reads, and the check accepts exactly when every final entry is the initial entry with time $0$.
+In particular, an honest memory, which answers every read with the latest entry of the cell and
+whose final snapshot holds the latest entries, is accepted.
 
 Source: [A. Arun, S. Setty and J. Thaler, *Jolt: SNARKs for Virtual Machines via Lookups*
 (Section 3.2, p. 15)][arun2023jolt], where the check is said to pass only if every read is
-consistent with the latest write; the proof is derived here. -/
+consistent with the latest write; the converse, the final-snapshot clause and the proof are
+derived here. -/
 theorem accepts_iff_latestEntry [Fintype Addr] [DecidableEq Addr] (init : Addr → Val)
     (addr : Fin T → Addr) (rd : Fin T → Val × ℕ) (wr : Fin T → Val) (final : Addr → Val × ℕ) :
     Accepts init addr rd wr final ↔
