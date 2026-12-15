@@ -14,3 +14,11 @@ import PhyslibExt.ConformalFieldTheory.ThermalFermionCylinder
 #check ConformalFieldTheory.ThermalFermion.cylinderCoordinate
 #check ConformalFieldTheory.ThermalFermion.halfJacobian
 #check ConformalFieldTheory.ThermalFermion.thermalContraction
+
+#print axioms ConformalFieldTheory.ThermalFermion.hasDerivAt_cylinderCoordinate
+#print axioms ConformalFieldTheory.ThermalFermion.deriv_cylinderCoordinate
+#print axioms ConformalFieldTheory.ThermalFermion.halfJacobian_sq
+#print axioms ConformalFieldTheory.ThermalFermion.cylinderCoordinate_periodic
+#print axioms ConformalFieldTheory.ThermalFermion.halfJacobian_antiperiodic
+#print axioms ConformalFieldTheory.ThermalFermion.thermalContraction_antiperiodic
+#print axioms ConformalFieldTheory.ThermalFermion.thermalContraction_eq_sinh
