@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 namespace WantedExt.Combinatorics.AlgebraicLogarithmicModelWanted
@@ -24,11 +23,14 @@ The domain is represented by `1 - w ∈ Complex.slitPlane`.
 Source: Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed.,
 Cambridge University Press, 2009, §VI.2, Theorem VI.2 and footnote 3, p. 385;
 §VI.4, Eq. (29), p. 393, <https://ac.cs.princeton.edu/home/AC.pdf>. -/
-public def_wanted algebraicLogarithmicModel (a b : ℂ) :
+public noncomputable def algebraicLogarithmicModel (a b : ℂ) :
     let L : ℂ → ℂ := fun w => -Complex.log (1 - w)
     let H : ℂ → ℂ := fun w => if w = 0 then 1 else L w / w
     {M : {w : ℂ // 1 - w ∈ Complex.slitPlane} → ℂ //
       ∀ w, M w = Complex.exp (-a * Complex.log (1 - w.val)) *
-        Complex.exp (b * Complex.log (H w.val))}
+        Complex.exp (b * Complex.log (H w.val))} :=
+  ⟨fun w => Complex.exp (-a * Complex.log (1 - w.val)) *
+      Complex.exp (b * Complex.log (if w.val = 0 then 1 else -Complex.log (1 - w.val) / w.val)),
+    fun _ => rfl⟩
 
 end WantedExt.Combinatorics.AlgebraicLogarithmicModelWanted
