@@ -50,6 +50,13 @@ Theorem 8.13 and Example 8.14).
 - [Cauchy product of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-cauchy-product.md)
 - [Sums and products of convergent non-archimedean power series at a point](absolute-values-on-fields/nonarchimedean-power-series-sum-product.md)
 
+## Expansion
+
+- Prove that if $f(T) = \sum_{m \ge 0} c_m T^m$ and $g(X) = \sum_{n \ge 1} d_n X^n$ are formal power series over a complete non-archimedean field $K$ such that $f(T)$ converges on $|T| \le r$ and $|d_n x^n| \le r$ with $d_n x^n \to 0$, then the composite power series $(f \circ g)(x)$ converges and equals $f(g(x))$ by double-series regrouping (Conrad, *Infinite Series in $p$-adic Fields*, Section 3, Theorem 3.3, pp. 11–12).
+- Prove the formal chain rule and logarithmic-derivative identity for formal power series in $\mathbb{Q}[[X]]$ (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, pp. 12–13).
+- Prove that the formal differential equation $F'(X) = F(X)$ with $F(0) = 1$ in $\mathbb{Q}[[X]]$ has the unique solution $F(X) = \exp(X)$ by coefficient recursion (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, p. 13).
+- Prove the formal power series identities $\exp(\log(1 + X)) = 1 + X$ and $\log(\exp(X)) = X$ in $\mathbb{Q}[[X]]$ (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, pp. 12–13).
+
 ## Sources
 
 - K. Conrad, "Infinite series in p-adic fields", expository notes,
