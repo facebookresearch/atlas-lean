@@ -39,22 +39,18 @@ of the kernel.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the Lie algebra of a smooth group scheme over $\mathcal{O}$, a free module of rank its relative
-  dimension, and $\omega_{\mathcal{A}} = \det(\operatorname{Lie} \mathcal{A})^\vee$;
-- the computation of $\omega_{\mathcal{M}/\mathcal{O}}$ for the locally complete intersection
-  $\mathcal{M} \subset \mathcal{A}^0$ (item 2, *Hauteurs et isogénies*, p. 202);
-- the trace formalism for a finite flat morphism of smooth schemes and its isomorphism
-  $\omega_{X/S} \otimes \omega_{Y/S}^{-1} \cong \mathcal{H}om_{\mathcal{O}_Y}(\mathcal{O}_X,
-  \mathcal{O}_Y)$ (p. 203, which recalls it from the appendix of Mazur and Roberts), for item 3.
+- Prove that for a smooth group scheme $G$ of relative dimension $g$ over a Dedekind domain $\mathcal{O}$, with unit section $\varepsilon$, the $\mathcal{O}$-module $\operatorname{Lie} G$ is locally free of rank $g$ and $\varepsilon^* \omega_{G/\mathcal{O}} \cong \det(\operatorname{Lie} G)^\vee$, where $\omega_{G/\mathcal{O}}$ is the sheaf of relative differential forms of degree $g$ (asserted without proof in Raynaud, *Hauteurs et isogénies*, §1.3, p. 202).
+- Prove that for a finite flat morphism $u \colon X \to Y$ of smooth $S$-schemes of relative dimension $n$, there is an $\mathcal{O}_Y$-linear trace $\operatorname{Tr} \colon u_* \omega_{X/S} \to \omega_{Y/S}$ with $\operatorname{Tr}(f\, u^* \eta) = \operatorname{Tr}_{X/Y}(f)\, \eta$ for local sections $f$ of $\mathcal{O}_X$ and $\eta$ of $\omega_{Y/S}$, and the map $u_* \omega_{X/S} \to \mathcal{H}om_{\mathcal{O}_Y}(u_* \mathcal{O}_X, \omega_{Y/S})$, $\omega \mapsto (f \mapsto \operatorname{Tr}(f \omega))$, is an isomorphism, where $\omega_{X/S}$ and $\omega_{Y/S}$ are the sheaves of relative differential forms of degree $n$ (Raynaud, *Hauteurs et isogénies*, §1.3, p. 203, citing Mazur and Roberts, appendix).
 
 ## Depends on
 
-- [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$,
-  $u^0$, $\mathcal{M}$ and the finite part $\widehat{\mathcal{M}}$
+- [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md)
 - [Néron model of an abelian variety](../../neron-model.md)
-- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
