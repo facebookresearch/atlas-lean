@@ -44,11 +44,11 @@ Theorem 8.13 and Example 8.14).
 ## Proof depends on
 
 - [Partial derivative of the formal exponential](../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/pderiv-exp-of-constant-coeff-zero.md), for $(\exp w)' = w' \exp w$ in the formal identities
-- [Rearrangement invariance of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-power-series/nonarchimedean-series-rearrangement.md)
-- [Interchange of summation in non-archimedean double series](absolute-values-on-fields/nonarchimedean-power-series/nonarchimedean-double-series-interchange.md)
-- [Diagonal summation of non-archimedean double series](absolute-values-on-fields/nonarchimedean-power-series/nonarchimedean-double-series-diagonal.md)
-- [Cauchy product of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-power-series/nonarchimedean-cauchy-product.md)
-- [Sums and products of convergent non-archimedean power series at a point](absolute-values-on-fields/nonarchimedean-power-series/nonarchimedean-power-series-sum-product.md)
+- [Rearrangement invariance of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-series-rearrangement.md)
+- [Interchange of summation in non-archimedean double series](absolute-values-on-fields/nonarchimedean-double-series-interchange.md)
+- [Diagonal summation of non-archimedean double series](absolute-values-on-fields/nonarchimedean-double-series-diagonal.md)
+- [Cauchy product of convergent non-archimedean series](absolute-values-on-fields/nonarchimedean-cauchy-product.md)
+- [Sums and products of convergent non-archimedean power series at a point](absolute-values-on-fields/nonarchimedean-power-series-sum-product.md)
 
 ## Sources
 
