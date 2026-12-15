@@ -1,6 +1,6 @@
 # Convergence criterion using the limit superior and limit inferior
 
-Let $(x_n)_{n\ge1}$ be a bounded real sequence. The sequence converges if and only if
+Let $(x_n)_{n\ge1}$ be a [bounded](bounded.md) [real sequence](real-sequence.md). The sequence [converges](limit.md) if and only if its [limit inferior and limit superior](limsup-liminf.md) agree:
 
 $$
 \liminf_{n\to\infty}x_n=\limsup_{n\to\infty}x_n.
