@@ -22,7 +22,7 @@ This page asserts nothing about the decorated-lattice internal spins' own magnet
 
 The source's claims beyond the statement above.
 
-- "If $J' > J_c = \tfrac12\log(1+\sqrt2) = 0.440686\ldots$, that is, $J > \tfrac12\cosh^{-1}(1+\sqrt2) = 0.764285\ldots \approx 1.73 J_c$, then the modified object system for image-spin configuration $\omega'_{\mathrm{alt}}$ has two distinct Gibbs measures, a "+" phase and a "−" phase (obtainable by using "+" or "−" boundary conditions, respectively)." (Section 4.1.2, Step 1, final paragraph, p. 94)
+- "If $J' > J_c = \tfrac12\log(1+\sqrt2) = 0.440686\ldots$, that is, $J > \tfrac12\cosh^{-1}(1+\sqrt2) = 0.764285\ldots \approx 1.73 J_c$, then the modified object system for image-spin configuration $\omega'_{\mathrm{alt}}$ has two distinct Gibbs measures, a "+" phase and a $-$ phase (obtainable by using "+" or $-$ boundary conditions, respectively)." (Section 4.1.2, Step 1, final paragraph, p. 94)
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let $\Phi$ be an absolutely summable interaction potential on $\mathbb{Z}^d$ wit
 
 **Theorem (quasilocality of absolutely summable Gibbs specifications; van Enter–Fernández–Sokal, Theorem 2.10; proved as Friedli–Velenik, Lemma 6.28).** $\gamma^\Phi$ is *quasilocal*: for every finite $\Lambda \Subset \mathbb{Z}^d$ and every bounded measurable $f$ depending only on the spins in $\Lambda$, the finite-volume conditional expectation $\eta \mapsto \gamma^\Phi_\Lambda(f \mid \eta)$ is a continuous function of the boundary condition $\eta$, in the product topology on $E^{\mathbb{Z}^d \setminus \Lambda}$.
 
-For this finite single-spin space, this continuity condition coincides with the source's own (sup-norm) notion of quasilocality; for an infinite single-spin space the two notions can differ, which is one reason this page restricts to the Ising case (the case this page's dependents need).
+For this finite single-spin space, this continuity condition coincides with van Enter–Fernández–Sokal's own (sup-norm) notion of quasilocality; for an infinite single-spin space the two notions can differ, which is one reason this page restricts to Ising spins (the case this page's dependents need).
 
 Consequently, every Gibbs measure for $\gamma^\Phi$ — every probability measure $\mu$ satisfying the DLR equations $\mu \gamma^\Phi_\Lambda = \mu$ for every finite $\Lambda$ — is quasilocal. Taking the contrapositive: a measure that is essentially discontinuous at some configuration (no version of its finite-volume conditional probabilities can be made continuous there by a modification on a null set) cannot be the Gibbs measure for any absolutely summable interaction.
 
@@ -22,7 +22,7 @@ This direction needs no hypothesis beyond absolute summability of $\Phi$; it is 
 
 The source's claims beyond the statement above.
 
-- "Theorem 2.10. Let $\Phi$ be a uniformly convergent and $\mu^0$-admissible interaction. [In particular this happens if $\Phi$ is absolutely summable, or if $\Phi$ is finite-range and $\mu^0$-admissible.] Then the specification $\Pi^\Phi$ is quasilocal." (p. 31) — van Enter–Fernández–Sokal state this theorem in full generality (an arbitrary, not necessarily finite, single-spin space), but, per their own appendix, do not give a proof of it: "Theorem 2.10 and related results are discussed in [Georgii 1988, Section 2.2]" (p. 175).
+- "Theorem 2.10. Let $\Phi$ be a uniformly convergent and $\mu^0$-admissible interaction. [In particular this happens if $\Phi$ is absolutely summable, or if $\Phi$ is finite-range and $\mu^0$-admissible.] Then the specification $\Pi^\Phi$ is quasilocal." (p. 31) — van Enter–Fernández–Sokal state this theorem in full generality (an arbitrary, not necessarily finite, single-spin space), but, per their own appendix, do not give a proof of it: "Theorem 2.10 and related results are discussed in [157, Section 2.2]" (p. 175) — reference [157] there is H.-O. Georgii's 1988 book *Gibbs Measures and Phase Transitions*.
 - "The proof that (a) $\Rightarrow$ (b) is easy; the nontrivial proof that (b) $\Rightarrow$ (a) is due to Kozlov [222]. The observation that (c) $\Rightarrow$ (b) for finite single-spin space was made by both Sullivan [336] and Kozlov [222]." (Theorem 2.12, p. 32) — the hard converse direction this page does not need is Kozlov's theorem alone; Sullivan's contribution is the separate fact about finite single-spin space.
 
 ## Sources
