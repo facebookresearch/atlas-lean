@@ -31,7 +31,7 @@ open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
 /-- The arcs of a right tail start at or after the left end, and none of them is the arc
 spanning the whole interval. -/
-theorem rtail_degrees {c b : ℕ} {E : Finset (ℕ × ℕ)} (hcb : c < b) (h : RTail c b E) :
+private theorem rtail_degrees {c b : ℕ} {E : Finset (ℕ × ℕ)} (hcb : c < b) (h : RTail c b E) :
     E ⊆ box c b ∧ (degree E (b - 1) = 0 ∨ degree E (b - 1) = 1 ∨ degree E (b - 1) = 2) := by
   have hR : RSatC c b E := (rsatC_iff hcb E).mpr h
   refine ⟨hR.1, ?_⟩
@@ -39,7 +39,9 @@ theorem rtail_degrees {c b : ℕ} {E : Finset (ℕ × ℕ)} (hcb : c < b) (h : R
   rw [capR, ite_eq_left (by omega)] at this
   omega
 
-/-- **Type $A_1$.** -/
+/-- **Type $A_1$.**
+
+Source: derived here. -/
 theorem famA1_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA1 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 0 ∧ (a, b - 1) ∉ D := by
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hL, hT⟩ := h
@@ -88,7 +90,9 @@ theorem famA1_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h 
       simp only at this
       omega
 
-/-- **Type $A_2$.** -/
+/-- **Type $A_2$.**
+
+Source: derived here. -/
 theorem famA2_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA2 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Y, hab3, hY, rfl, hcon⟩ := h
@@ -127,7 +131,9 @@ theorem famA2_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h 
       constructor <;> omega
     rw [degree_insert_self hnotY (_root_.Or.inr rfl), hun (b - 1), hd1, hd2]
 
-/-- **Type $A_3$.** -/
+/-- **Type $A_3$.**
+
+Source: derived here. -/
 theorem famA3_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA3 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∉ D := by
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hL, hT⟩ := h
@@ -192,7 +198,9 @@ theorem famA3_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h :
       simp only at this
       omega
 
-/-- **Type $A_4$.** -/
+/-- **Type $A_4$.**
+
+Source: derived here. -/
 theorem famA4_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA4 a b D) :
     degree D a = 1 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Z, hab3, hZ, rfl, hN⟩ := h
@@ -216,7 +224,9 @@ theorem famA4_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h 
   · rw [degree_insert_self hnotZ (_root_.Or.inl rfl), hz1]
   · rw [degree_insert_self hnotZ (_root_.Or.inr rfl), hz2]
 
-/-- **Type $A_5$.** -/
+/-- **Type $A_5$.**
+
+Source: derived here. -/
 theorem famA5_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 2 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Y, hab3, hY, hnotY, rfl, hcon⟩ := h
@@ -266,7 +276,9 @@ theorem famA5_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h 
       omega
     rw [degree_insert_self hnotY (_root_.Or.inr rfl), hun (b - 1), hun2 (b - 1), hz1, hz2, hd3]
 
-/-- **Type $A_6$.** -/
+/-- **Type $A_6$.**
+
+Source: derived here. -/
 theorem famA6_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA6 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 2 ∧ (a, b - 1) ∉ D := by
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hL, hT⟩ := h
@@ -385,8 +397,8 @@ theorem reflect_degree_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ b
 saturated extended stack if and only if it has one of the six types of Guo, Jin, Sun and Weng
 or is the reflection of one of the first three.
 
-Source: Q. Guo, Y. Jin, L. H. Sun and M. Weng, *A semi-bijective algorithm for saturated
-extended 2-regular simple stacks*, arXiv:2112.13087 (2021), Table 2 and Section 5. -/
+Source: Q. Guo, Y. Jin, L. H. Sun and M. Weng, *A semi-bijective algorithm for saturated extended
+2-regular simple stacks*, arXiv:2112.13087 (2021), §4, Table 2, and §5, equation (5.1). -/
 theorem esatC_iff {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
     ESatC a b D ↔ (FamA1 a b D ∨ Refl FamA1 a b D ∨ FamA2 a b D ∨ Refl FamA2 a b D ∨
       FamA3 a b D ∨ Refl FamA3 a b D ∨ FamA4 a b D ∨ FamA5 a b D ∨ FamA6 a b D) := by

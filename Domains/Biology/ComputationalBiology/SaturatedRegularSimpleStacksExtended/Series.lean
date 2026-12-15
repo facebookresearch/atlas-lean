@@ -33,7 +33,7 @@ open PowerSeries Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStac
 /-! ### Uniqueness of the cut -/
 
 /-- **The cut is unique when the left class spans its interval.** -/
-theorem cutUnique_left_span {P Q : Cls} (hP : ∀ a c D, P a c D → (a, c - 1) ∈ D ∧ a < c)
+private theorem cutUnique_left_span {P Q : Cls} (hP : ∀ a c D, P a c D → (a, c - 1) ∈ D ∧ a < c)
     (_hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique P Q := by
   intro a b c c' D₁ D₂ D₁' D₂' hac hcb hac' hc'b h₁ h₂ h₁' h₂' hp hq hp' hq' heq
   have key : ∀ e e' (E₁ E₂ E₁' E₂' : Finset (ℕ × ℕ)), E₁ ⊆ box a e → E₂ ⊆ box e b →
@@ -58,7 +58,7 @@ theorem cutUnique_left_span {P Q : Cls} (hP : ∀ a c D, P a c D → (a, c - 1) 
   · exact absurd (key c' c D₁' D₂' D₁ D₂ h₁' h₂' h₁ hp' hp heq.symm hgt) (by simp)
 
 /-- **The cut is unique when the right class spans its interval.** -/
-theorem cutUnique_right_span {P Q : Cls} (_hP : ∀ a c D, P a c D → D ⊆ box a c)
+private theorem cutUnique_right_span {P Q : Cls} (_hP : ∀ a c D, P a c D → D ⊆ box a c)
     (hQ : ∀ c b D, Q c b D → (c, b - 1) ∈ D ∧ c + 3 ≤ b) : CutUnique P Q := by
   intro a b c c' D₁ D₂ D₁' D₂' hac hcb hac' hc'b h₁ h₂ h₁' h₂' hp hq hp' hq' heq
   have key : ∀ e e' (E₁ E₂ E₁' E₂' : Finset (ℕ × ℕ)), E₁ ⊆ box a e → E₂ ⊆ box e b →
@@ -84,20 +84,20 @@ theorem cutUnique_right_span {P Q : Cls} (_hP : ∀ a c D, P a c D → D ⊆ box
 
 /-! ### Shift invariance of the types -/
 
-theorem shiftInv_blk : ShiftInv Blk := ShiftInv.wrap shiftInv_isS
+private theorem shiftInv_blk : ShiftInv Blk := ShiftInv.wrap shiftInv_isS
 
-theorem shiftInv_leftTwo : ShiftInv LeftTwo :=
+private theorem shiftInv_leftTwo : ShiftInv LeftTwo :=
   ShiftInv.wrapL (ShiftInv.concat shiftInv_blk shiftInv_isS)
 
-theorem shiftInv_rightTwo : ShiftInv RightTwo :=
+private theorem shiftInv_rightTwo : ShiftInv RightTwo :=
   ShiftInv.wrapR (ShiftInv.concat shiftInv_isS shiftInv_blk)
 
-theorem shiftInv_group : ShiftInv (Or Pt1 Pt2) := ShiftInv.or shiftInv_pt1 shiftInv_pt2
+private theorem shiftInv_group : ShiftInv (Or Pt1 Pt2) := ShiftInv.or shiftInv_pt1 shiftInv_pt2
 
 /-! ### The generating functions -/
 
 /-- The first vertex of a group is visible. -/
-theorem vis_group {c b : ℕ} {D : Finset (ℕ × ℕ)} (h : Or Pt1 Pt2 c b D) :
+private theorem vis_group {c b : ℕ} {D : Finset (ℕ × ℕ)} (h : Or Pt1 Pt2 c b D) :
     c < b ∧ Vis c b D c := by
   have h' : Pt1 c b D ∨ Pt2 c b D := h
   have hD : D = ∅ := by
@@ -112,19 +112,19 @@ theorem vis_group {c b : ℕ} {D : Finset (ℕ × ℕ)} (h : Or Pt1 Pt2 c b D) :
   exact absurd hp (by simp)
 
 /-- A class wrapped with a shared right end contains the arc spanning its interval. -/
-theorem wrapR_arc_mem {P : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : WrapR P a b D) :
+private theorem wrapR_arc_mem {P : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : WrapR P a b D) :
     (a, b - 1) ∈ D ∧ a + 3 ≤ b := by
   obtain ⟨D', hab, -, rfl, -⟩ := h
   exact ⟨Finset.mem_insert_self _ _, hab⟩
 
 /-- Two arcs at the left terminal span the interval. -/
-theorem leftTwo_span {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : LeftTwo a c D) :
+private theorem leftTwo_span {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : LeftTwo a c D) :
     (a, c - 1) ∈ D ∧ a < c := by
   obtain ⟨h1, -, -, -, -, -, -, -, h9⟩ := leftTwo_props h
   exact ⟨h9, by omega⟩
 
 /-- A concatenation lies in the box of its interval. -/
-theorem concat_subset {P Q : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Concat P Q a b D) :
+private theorem concat_subset {P Q : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Concat P Q a b D) :
     D ⊆ box a b := by
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, -, -⟩ := h
   intro p hp
@@ -133,32 +133,33 @@ theorem concat_subset {P Q : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Con
   · exact box_mono hac le_rfl (h₂ hp')
 
 /-- The generating function of a block. -/
-theorem gf_blk : gf Blk = X * C (zz ^ 2) * (gf IsS - 1) :=
+private theorem gf_blk : gf Blk = X * C (zz ^ 2) * (gf IsS - 1) :=
   gf_wrap shiftInv_isS (isS_empty_empty 0)
 
-theorem blk_span {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a c D) : (a, c - 1) ∈ D ∧ a < c := by
+private theorem blk_span {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a c D)
+    : (a, c - 1) ∈ D ∧ a < c := by
   obtain ⟨h1, h2, h3⟩ := blk_bounds h
   exact ⟨h2, by omega⟩
 
-theorem blk_span' {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a c D) :
+private theorem blk_span' {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a c D) :
     (a, c - 1) ∈ D ∧ a + 3 ≤ c := by
   obtain ⟨h1, h2, h3⟩ := blk_bounds h
   exact ⟨h2, h1⟩
 
-theorem cu_blk_left {Q : Cls} (hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique Blk Q :=
+private theorem cu_blk_left {Q : Cls} (hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique Blk Q :=
   cutUnique_left_span (fun _ _ _ h => blk_span h) hQ
 
-theorem cu_leftTwo {Q : Cls} (hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique LeftTwo Q :=
+private theorem cu_leftTwo {Q : Cls} (hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique LeftTwo Q :=
   cutUnique_left_span (fun _ _ _ h => leftTwo_span h) hQ
 
 /-- The generating function of two arcs at the left terminal. -/
-theorem gf_leftTwo : gf LeftTwo = X * C (zz ^ 1) * (gf Blk * gf IsS) := by
+private theorem gf_leftTwo : gf LeftTwo = X * C (zz ^ 1) * (gf Blk * gf IsS) := by
   change gf (WrapL (Concat Blk IsS)) = _
   rw [gf_wrapL (van_concat_left (van_wrap (P := IsS)) : Van 3 (Concat Blk _)),
     gf_concat shiftInv_isS (cu_blk_left (fun _ _ _ h => h.1.1))]
 
 /-- The generating function of two arcs at the right terminal. -/
-theorem gf_rightTwo : gf RightTwo = X * C (zz ^ 1) * (gf IsS * gf Blk) := by
+private theorem gf_rightTwo : gf RightTwo = X * C (zz ^ 1) * (gf IsS * gf Blk) := by
   change gf (WrapR (Concat IsS Blk)) = _
   rw [gf_wrapR (ShiftInv.concat shiftInv_isS shiftInv_blk)
       (van_concat_right (van_wrap (P := IsS)) shiftInv_blk : Van 3 (Concat _ Blk)),
@@ -166,20 +167,20 @@ theorem gf_rightTwo : gf RightTwo = X * C (zz ^ 1) * (gf IsS * gf Blk) := by
       (fun _ _ _ h => blk_span' h))]
 
 /-- **Type $A_1$.** -/
-theorem gf_famA1 : gf FamA1 = gf LeftTwo * (gf IsN * C sz) := by
+private theorem gf_famA1 : gf FamA1 = gf LeftTwo * (gf IsN * C sz) := by
   change gf (Concat LeftTwo (Concat IsN (Or Pt1 Pt2))) = _
   rw [gf_concat (ShiftInv.concat shiftInv_isN shiftInv_group)
       (cu_leftTwo (fun _ _ _ h => concat_subset h)),
     gf_concat shiftInv_group (cutUnique_isN (fun _ _ _ h => vis_group h)), gf_or_pt]
 
 /-- **Type $A_2$.** -/
-theorem gf_famA2 : gf FamA2 = X * C (zz ^ 1) * (gf Blk * gf IsNlast) := by
+private theorem gf_famA2 : gf FamA2 = X * C (zz ^ 1) * (gf Blk * gf IsNlast) := by
   change gf (WrapL (Concat Blk IsNlast)) = _
   rw [gf_wrapL (van_concat_left (van_wrap (P := IsS)) : Van 3 (Concat Blk _)),
     gf_concat shiftInv_isNlast (cu_blk_left (fun _ _ _ h => h.1.1))]
 
 /-- **Type $A_3$.** -/
-theorem gf_famA3 : gf FamA3 = gf LeftTwo * (gf IsN * gf (Wrap IsNlast)) := by
+private theorem gf_famA3 : gf FamA3 = gf LeftTwo * (gf IsN * gf (Wrap IsNlast)) := by
   change gf (Concat LeftTwo (Concat IsN (Wrap IsNlast))) = _
   rw [gf_concat (ShiftInv.concat shiftInv_isN (ShiftInv.wrap shiftInv_isNlast))
       (cu_leftTwo (fun _ _ _ h => concat_subset h)),
@@ -187,11 +188,11 @@ theorem gf_famA3 : gf FamA3 = gf LeftTwo * (gf IsN * gf (Wrap IsNlast)) := by
       (cutUnique_right_span (fun _ _ _ h => h.1.1) (fun _ _ _ h => wrap_arc_mem h))]
 
 /-- **Type $A_4$.** -/
-theorem gf_famA4 : gf FamA4 = X * C (zz ^ 2) * (gf IsN - 1) :=
+private theorem gf_famA4 : gf FamA4 = X * C (zz ^ 2) * (gf IsN - 1) :=
   gf_wrap shiftInv_isN (isN_empty_empty 0)
 
 /-- **Type $A_6$.** -/
-theorem gf_famA6 : gf FamA6 = gf LeftTwo * (gf IsS * gf RightTwo) := by
+private theorem gf_famA6 : gf FamA6 = gf LeftTwo * (gf IsS * gf RightTwo) := by
   change gf (Concat LeftTwo (Concat IsS RightTwo)) = _
   rw [gf_concat (ShiftInv.concat shiftInv_isS shiftInv_rightTwo)
       (cu_leftTwo (fun _ _ _ h => concat_subset h)),
@@ -199,7 +200,7 @@ theorem gf_famA6 : gf FamA6 = gf LeftTwo * (gf IsS * gf RightTwo) := by
       (fun _ _ _ h => wrapR_arc_mem h))]
 
 /-- **Type $A_5$.** -/
-theorem gf_famA5 : gf FamA5 = X * (gf Blk * (gf IsS * gf Blk)) := by
+private theorem gf_famA5 : gf FamA5 = X * (gf Blk * (gf IsS * gf Blk)) := by
   change gf (WrapLR (Concat Blk (Concat IsS Blk))) = _
   rw [gf_wrapLR ?_ (van_concat_left (van_wrap (P := IsS)) : Van 3 (Concat Blk _)),
     gf_concat (ShiftInv.concat shiftInv_isS shiftInv_blk)
@@ -228,7 +229,7 @@ theorem gf_famA5 : gf FamA5 = X * (gf Blk * (gf IsS * gf Blk)) := by
 
 /-- **The six types add up to the series of Guo, Jin, Sun and Weng.** The term $yz^2$ that is
 subtracted would count an arc with an empty interior. -/
-theorem gf_sum_eq :
+private theorem gf_sum_eq :
     gf FamA1 + gf FamA1 + gf FamA2 + gf FamA2 + gf FamA3 + gf FamA3 + gf FamA4 + gf FamA5 +
       gf FamA6 = stackE (gf IsN) (gf IsS) - X * C (zz ^ 2) := by
   have hNl : gf (Wrap IsNlast) = X * C (zz ^ 2) * (gf IsNlast - 1) :=
@@ -239,7 +240,7 @@ theorem gf_sum_eq :
   ring
 
 /-- **The number of saturated extended stacks as a coefficient.** -/
-theorem cnt_esatC_coeff {n k : ℕ} (hn : 6 ≤ n) (hk : 3 ≤ k) :
+private theorem cnt_esatC_coeff {n k : ℕ} (hn : 6 ≤ n) (hk : 3 ≤ k) :
     (cnt ESatC 1 (n + 1) k : ℚ) = coeff n (coeff k (stackE (gf IsN) (gf IsS))) := by
   have hshift : ∀ P : Cls, ShiftInv P → (cnt P 1 (n + 1) k : ℚ) = coeff n (coeff k (gf P)) := by
     intro P hP
@@ -268,7 +269,11 @@ theorem cnt_esatC_coeff {n k : ℕ} (hn : 6 ≤ n) (hk : 3 ≤ k) :
   ring
 
 /-- **The number of saturated extended stacks on an interval of length `n` with `k` arcs is
-the formula of Guo, Jin, Sun and Weng.** -/
+the formula of Guo, Jin, Sun and Weng.**
+
+Source: derived here; `extendedFormula` is the formula of Q. Guo, Y. Jin, L. H. Sun and M. Weng, *A
+semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087 (2021),
+Theorem 1, equation (1.3). -/
 theorem cnt_esatC_eq_extendedFormula {n k : ℕ} (hn : 6 ≤ n) (hk : 3 ≤ k) :
     (cnt ESatC 1 (n + 1) k : ℚ) = extendedFormula n k := by
   rw [cnt_esatC_coeff hn hk]

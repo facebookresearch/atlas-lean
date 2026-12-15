@@ -32,7 +32,7 @@ open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
 open Classical in
 /-- The arcs of `D` that contain the left terminal all start there. -/
-theorem filter_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
+private theorem filter_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
     (D.filter fun p => p.1 = a ∨ p.2 = a) = D.filter fun p => p.1 = a := by
   refine Finset.filter_congr fun p hp => ?_
   have := mem_box.mp (hD hp)
@@ -44,7 +44,7 @@ theorem filter_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
 
 open Classical in
 /-- The arcs of `D` that contain the right terminal all end there. -/
-theorem filter_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (hb : 1 ≤ b) :
+private theorem filter_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (hb : 1 ≤ b) :
     (D.filter fun p => p.1 = b - 1 ∨ p.2 = b - 1) = D.filter fun p => p.2 = b - 1 := by
   refine Finset.filter_congr fun p hp => ?_
   have := mem_box.mp (hD hp)
@@ -55,7 +55,9 @@ theorem filter_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) 
   · exact fun h => _root_.Or.inr h
 
 open Classical in
-/-- **One arc at the left terminal.** -/
+/-- **One arc at the left terminal.**
+
+Source: derived here. -/
 theorem arcs_left_one {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
     (h : degree D a = 1) : ∃ m, (a, m) ∈ D ∧ a + 2 ≤ m ∧ m < b ∧ ∀ r, (a, r) ∈ D → r = m := by
   rw [degree, filter_left hD, Finset.card_eq_one] at h
@@ -73,7 +75,9 @@ theorem arcs_left_one {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
     exact congrArg Prod.snd this
 
 open Classical in
-/-- **Two arcs at the left terminal.** -/
+/-- **Two arcs at the left terminal.**
+
+Source: derived here. -/
 theorem arcs_left_two {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
     (h : degree D a = 2) :
     ∃ p q, p < q ∧ (a, p) ∈ D ∧ (a, q) ∈ D ∧ a + 2 ≤ p ∧ q < b ∧
@@ -106,7 +110,9 @@ theorem arcs_left_two {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
     · exact _root_.Or.inl (by rw [← hey] at h; exact (Prod.mk.injEq _ _ _ _ ▸ h).2)
 
 open Classical in
-/-- **One arc at the right terminal.** -/
+/-- **One arc at the right terminal.**
+
+Source: derived here. -/
 theorem arcs_right_one {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (hb : 1 ≤ b)
     (h : degree D (b - 1) = 1) :
     ∃ m, (m, b - 1) ∈ D ∧ a ≤ m ∧ m + 2 ≤ b - 1 ∧ ∀ r, (r, b - 1) ∈ D → r = m := by
@@ -125,7 +131,9 @@ theorem arcs_right_one {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b
     exact congrArg Prod.fst this
 
 open Classical in
-/-- **Two arcs at the right terminal.** -/
+/-- **Two arcs at the right terminal.**
+
+Source: derived here. -/
 theorem arcs_right_two {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (hb : 1 ≤ b)
     (h : degree D (b - 1) = 2) :
     ∃ r s, r < s ∧ (r, b - 1) ∈ D ∧ (s, b - 1) ∈ D ∧ a ≤ r ∧ s + 2 ≤ b - 1 ∧
@@ -157,7 +165,9 @@ theorem arcs_right_two {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b
     · exact _root_.Or.inr (by rw [← hex] at h; exact (Prod.mk.injEq _ _ _ _ ▸ h).1)
     · exact _root_.Or.inl (by rw [← hey] at h; exact (Prod.mk.injEq _ _ _ _ ▸ h).1)
 
-/-- **A vertex of capacity one lies on at most one arc.** -/
+/-- **A vertex of capacity one lies on at most one arc.**
+
+Source: derived here. -/
 theorem arc_unique_at {D : Finset (ℕ × ℕ)} {p q : ℕ × ℕ} {v : ℕ} (hp : p ∈ D) (hq : q ∈ D)
     (hne : p ≠ q) (hpv : p.1 = v ∨ p.2 = v) (h : degree D v ≤ 1) : ¬ (q.1 = v ∨ q.2 = v) := by
   classical
@@ -172,7 +182,9 @@ theorem arc_unique_at {D : Finset (ℕ × ℕ)} {p q : ℕ × ℕ} {v : ℕ} (hp
 
 /-- **A piece of a saturated extended stack is a stack.** `E` is the part of `D` inside the
 subinterval $[a', b')$; the hypotheses say that no other arc of `D` touches the subinterval,
-that only arcs of `E` cross a pair of its vertices, and that its vertices are not terminals. -/
+that only arcs of `E` cross a pair of its vertices, and that its vertices are not terminals.
+
+Source: derived here. -/
 theorem piece_base {a b a' b' : ℕ} {cap : ℕ → ℕ} {D E : Finset (ℕ × ℕ)} (hE : E ⊆ box a' b')
     (hED : E ⊆ D) (hnc : NoCross D) (hdeg : ∀ v, degree D v ≤ cap v) (hint : IntSat a b D)
     (ha' : a ≤ a') (hb' : b' ≤ b)
@@ -203,7 +215,9 @@ theorem piece_base {a b a' b' : ℕ} {cap : ℕ → ℕ} {D E : Finset (ℕ × �
       · obtain ⟨p, hp, h⟩ := hc
         exact cv ⟨p, hED hp, h⟩
 
-/-- **A covered piece of a saturated extended stack is a saturated stack.** -/
+/-- **A covered piece of a saturated extended stack is a saturated stack.**
+
+Source: derived here. -/
 theorem piece_isS {a b a' b' : ℕ} {cap : ℕ → ℕ} {D E : Finset (ℕ × ℕ)} (hE : E ⊆ box a' b')
     (hED : E ⊆ D) (hnc : NoCross D) (hdeg : ∀ v, degree D v ≤ cap v) (hint : IntSat a b D)
     (ha' : a ≤ a') (hb' : b' ≤ b)

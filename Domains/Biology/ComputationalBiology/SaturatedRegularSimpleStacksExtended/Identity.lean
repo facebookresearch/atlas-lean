@@ -25,7 +25,9 @@ open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
 /-- **The first weight as a sum of Lagrange summands.** For $k \ge 3$ and
 $1 \le t \le k + 1$, the summands of the Lagrange formula that carry the binomial
-$\binom{t}{n-2k-2-t+1}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_1(k,t)$. -/
+$\binom{t}{n-2k-2-t+1}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_1(k,t)$.
+
+Source: derived here. -/
 theorem weight_one {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k + 1) :
     2 / ((k + 1 - 1 : ℕ) : ℚ) * termCoeff (k + 1 - 1) 2 1 t +
       2 / ((k + 1 - 2 : ℕ) : ℚ) * termCoeff (k + 1 - 2) 1 1 t =
@@ -72,7 +74,9 @@ theorem weight_one {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k + 1
 
 /-- **The second weight as a sum of Lagrange summands.** For $k \ge 3$ and
 $1 \le t \le k + 1$, the summands of the Lagrange formula that carry the binomial
-$\binom{t}{n-2k-2-t+2}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_2(k,t)$. -/
+$\binom{t}{n-2k-2-t+2}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_2(k,t)$.
+
+Source: derived here. -/
 theorem weight_two {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k + 1) :
     2 / ((k + 1 - 1 : ℕ) : ℚ) * termCoeff (k + 1 - 1) 2 1 t +
       1 / ((k + 1 - 2 : ℕ) : ℚ) * termCoeff (k + 1 - 2) 0 1 t +
@@ -125,7 +129,9 @@ theorem weight_two {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k + 1
 
 /-- **The third weight as a sum of Lagrange summands.** For $k \ge 3$ and
 $1 \le t \le k + 1$, the summands of the Lagrange formula that carry the binomial
-$\binom{t}{n-2k-2-t+3}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_3(k,t)$. -/
+$\binom{t}{n-2k-2-t+3}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_3(k,t)$.
+
+Source: derived here. -/
 theorem weight_three {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k + 1) :
     2 / ((k + 1 - 2 : ℕ) : ℚ) * termCoeff (k + 1 - 2) 1 1 t +
       (-2) / ((k + 1 - 2 : ℕ) : ℚ) * termCoeff (k + 1 - 2) 2 1 t +
@@ -178,7 +184,9 @@ theorem weight_three {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k +
 
 /-- **The fourth weight as a sum of Lagrange summands.** For $k \ge 3$ and
 $1 \le t \le k + 1$, the summands of the Lagrange formula that carry the binomial
-$\binom{t}{n-2k-2-t+4}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_4(k,t)$. -/
+$\binom{t}{n-2k-2-t+4}$ add up to $\binom{k+1}{t}\binom{2t+k}{t-1}P_4(k,t)$.
+
+Source: derived here. -/
 theorem weight_four {k t : ℕ} (hk : 3 ≤ k) (ht1 : 1 ≤ t) (htk : t ≤ k + 1) :
     1 / ((k + 1 - 0 : ℕ) : ℚ) * termCoeff (k + 1 - 0) 5 0 t +
       1 / ((k + 1 - 1 : ℕ) : ℚ) * termCoeff (k + 1 - 1) 3 0 t +

@@ -33,7 +33,9 @@ open PowerSeries
 /-! ### Splitting a set of arcs at a vertex -/
 
 open Classical in
-/-- **Splitting at a vertex no arc straddles.** -/
+/-- **Splitting at a vertex no arc straddles.**
+
+Source: derived here. -/
 theorem split_at {a b c : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
     (hsep : ∀ p ∈ D, p.2 < c ∨ c ≤ p.1) :
     ∃ D₁ D₂, D₁ ⊆ box a c ∧ D₂ ⊆ box c b ∧ D = D₁ ∪ D₂ ∧
@@ -64,7 +66,7 @@ theorem split_at {a b c : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
       exact ⟨hp, by omega⟩
 
 /-- A vertex of a stack that is neither covered nor an endpoint is visible. -/
-theorem vis_of_not_free {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
+private theorem vis_of_not_free {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
     (h : ¬ Free D a) : ∃ m, (a, m) ∈ D ∧ a + 2 ≤ m ∧ m < b := by
   unfold Free at h
   push Not at h
@@ -95,12 +97,14 @@ theorem isNlast_empty_empty (a : ℕ) : IsNlast a a ∅ :=
 theorem isN_imp_isS {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsN a b D) : IsS a b D :=
   ⟨h.1, fun u _ hu _ _ => h.2 u hu⟩
 
-theorem isN_imp_isNlast {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsN a b D) : IsNlast a b D :=
+private theorem isN_imp_isNlast {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsN a b D) : IsNlast a b D :=
   ⟨h.1, fun v hv => absurd hv (h.2 v)⟩
 
 /-! ### Decomposition of stacks without visible vertices -/
 
-/-- **A stack without visible vertices is a sequence of wrapped saturated stacks.** -/
+/-- **A stack without visible vertices is a sequence of wrapped saturated stacks.**
+
+Source: derived here. -/
 theorem isN_iff (a b : ℕ) (D : Finset (ℕ × ℕ)) :
     IsN a b D ↔ Or Emp (Concat (Wrap IsS) IsN) a b D := by
   constructor
@@ -163,7 +167,9 @@ theorem isN_iff (a b : ℕ) (D : Finset (ℕ × ℕ)) :
     · exact hN.2 v h
 
 /-- **Strong saturation.** In a saturated stack, two free vertices two or more apart are
-separated by an arc. -/
+separated by an arc.
+
+Source: derived here. -/
 theorem isS_strong {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsS a b D) {u v : ℕ} (hu : a ≤ u)
     (hv : v < b) (huv : u + 2 ≤ v) (fu : Free D u) (fv : Free D v) : ∃ p ∈ D, Crosses p u v := by
   rcases h.1.2.2.2 u v hu hv huv fu fv with hc | ⟨cu, cv⟩
@@ -171,11 +177,13 @@ theorem isS_strong {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsS a b D) {u v : 
   · exact absurd huv (fun hw => h.2 u v ⟨hu, by omega, fu, cu⟩ ⟨by omega, hv, fv, cv⟩ hw)
 
 /-- **Strong saturation for stacks without visible vertices.** -/
-theorem isN_strong {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsN a b D) {u v : ℕ} (hu : a ≤ u)
+private theorem isN_strong {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsN a b D) {u v : ℕ} (hu : a ≤ u)
     (hv : v < b) (huv : u + 2 ≤ v) (fu : Free D u) (fv : Free D v) : ∃ p ∈ D, Crosses p u v :=
   isS_strong (isN_imp_isS h) hu hv huv fu fv
 
-/-- **Strong saturation for stacks whose last vertex may be visible.** -/
+/-- **Strong saturation for stacks whose last vertex may be visible.**
+
+Source: derived here. -/
 theorem isNlast_strong {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsNlast a b D) {u v : ℕ}
     (hu : a ≤ u) (hv : v < b) (huv : u + 2 ≤ v) (fu : Free D u) (fv : Free D v) :
     ∃ p ∈ D, Crosses p u v := by
@@ -187,7 +195,9 @@ theorem isNlast_strong {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsNlast a b D)
 
 /-! ### Decomposition of saturated stacks -/
 
-/-- **A saturated stack is a sequence of blocks with at most one group of visible vertices.** -/
+/-- **A saturated stack is a sequence of blocks with at most one group of visible vertices.**
+
+Source: derived here. -/
 theorem isS_iff (a b : ℕ) (D : Finset (ℕ × ℕ)) :
     IsS a b D ↔ Or IsN (Concat IsN (Concat (Or Pt1 Pt2) IsN)) a b D := by
   constructor
@@ -318,7 +328,9 @@ theorem isS_iff (a b : ℕ) (D : Finset (ℕ × ℕ)) :
 
 /-! ### Decomposition of stacks whose last vertex may be visible -/
 
-/-- **A stack whose only visible vertex may be the last.** -/
+/-- **A stack whose only visible vertex may be the last.**
+
+Source: derived here. -/
 theorem isNlast_iff (a b : ℕ) (D : Finset (ℕ × ℕ)) :
     IsNlast a b D ↔ Or IsN (Concat IsN Pt1) a b D := by
   constructor

@@ -31,7 +31,9 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open PowerSeries Finset
 
-/-- The generating function of a class: $\sum_{k, L} c_{k,L}\,y^k z^L$. -/
+/-- **The generating function of a class: $\sum_{k, L} c_{k,L}\,y^k z^L$.**
+
+Source: derived here. -/
 noncomputable def gf (P : Cls) : (ℚ⟦X⟧)⟦X⟧ := mk fun k => mk fun L => (cnt P 0 L k : ℚ)
 
 theorem coeff_gf (P : Cls) (k L : ℕ) : coeff L (coeff k (gf P)) = (cnt P 0 L k : ℚ) := by
@@ -43,7 +45,7 @@ theorem gf_ext {F G : (ℚ⟦X⟧)⟦X⟧} (h : ∀ k L, coeff L (coeff k F) = c
 
 open Classical in
 /-- Nothing lives on the empty interval but the empty set of arcs. -/
-theorem cnt_zero_zero (P : Cls) (k : ℕ) :
+private theorem cnt_zero_zero (P : Cls) (k : ℕ) :
     cnt P 0 0 k = if k = 0 ∧ P 0 0 ∅ then 1 else 0 := by
   classical
   unfold cnt
@@ -71,15 +73,19 @@ theorem cnt_zero_zero (P : Cls) (k : ℕ) :
     rw [Finset.card_empty] at hk
     exact h ⟨hk.symm, hP⟩
 
-/-- The class vanishes on intervals shorter than `m`. -/
+/-- **The class vanishes on intervals shorter than `m`.**
+
+Source: derived here. -/
 def Van (m : ℕ) (P : Cls) : Prop := ∀ L k, L < m → cnt P 0 L k = 0
 
-theorem van_of_le {m m' : ℕ} {P : Cls} (h : Van m P) (hm : m' ≤ m) : Van m' P :=
+private theorem van_of_le {m m' : ℕ} {P : Cls} (h : Van m P) (hm : m' ≤ m) : Van m' P :=
   fun L k hL => h L k (by omega)
 
 /-! ### Sums -/
 
-/-- **Generating function of a disjoint union of classes.** -/
+/-- **Generating function of a disjoint union of classes.**
+
+Source: derived here. -/
 theorem gf_or {P Q : Cls} (h : ∀ a b D, P a b D → Q a b D → False) :
     gf (Or P Q) = gf P + gf Q := by
   refine gf_ext fun k L => ?_
@@ -89,7 +95,9 @@ theorem gf_or {P Q : Cls} (h : ∀ a b D, P a b D → Q a b D → False) :
 
 /-! ### Concatenation -/
 
-/-- **Generating function of a concatenation.** -/
+/-- **Generating function of a concatenation.**
+
+Source: derived here. -/
 theorem gf_concat {P Q : Cls} (hQ : ShiftInv Q) (hU : CutUnique P Q) :
     gf (Concat P Q) = gf P * gf Q := by
   refine gf_ext fun k L => ?_
@@ -108,12 +116,12 @@ theorem coeff_X_mul {F : (ℚ⟦X⟧)⟦X⟧} (k : ℕ) : coeff (k + 1) (X * F) 
 
 theorem coeff_zero_X_mul' {F : (ℚ⟦X⟧)⟦X⟧} : coeff 0 (X * F) = 0 := by simp
 
-theorem coeff_zz_pow_mul (e : ℕ) (f : ℚ⟦X⟧) (L : ℕ) :
+private theorem coeff_zz_pow_mul (e : ℕ) (f : ℚ⟦X⟧) (L : ℕ) :
     coeff L (zz ^ e * f) = if e ≤ L then coeff (L - e) f else 0 :=
   coeff_X_pow_mul' f e L
 
 /-- The coefficients of `1`. -/
-theorem coeff_coeff_one (k L : ℕ) :
+private theorem coeff_coeff_one (k L : ℕ) :
     coeff L (coeff k (1 : (ℚ⟦X⟧)⟦X⟧)) = if k = 0 then (if L = 0 then 1 else 0) else 0 := by
   rw [coeff_one]
   split_ifs with h1 h2
@@ -122,7 +130,9 @@ theorem coeff_coeff_one (k L : ℕ) :
   · rw [map_zero]
 
 open Classical in
-/-- **Generating function of a wrapped class.** -/
+/-- **Generating function of a wrapped class.**
+
+Source: derived here. -/
 theorem gf_wrap {P : Cls} (hP : ShiftInv P) (hE : P 0 0 ∅) :
     gf (Wrap P) = X * C (zz ^ 2) * (gf P - 1) := by
   refine gf_ext fun k L => ?_
@@ -151,7 +161,9 @@ theorem gf_wrap {P : Cls} (hP : ShiftInv P) (hE : P 0 0 ∅) :
   · rw [ite_eq_left hL3, ite_eq_right (show ¬ L - 2 = 0 by omega)]
     simp
 
-/-- **Generating function of a class wrapped with a shared left end.** -/
+/-- **Generating function of a class wrapped with a shared left end.**
+
+Source: derived here. -/
 theorem gf_wrapL {P : Cls} (hV : Van 3 P) : gf (WrapL P) = X * C (zz ^ 1) * gf P := by
   refine gf_ext fun k L => ?_
   rw [mul_assoc]
@@ -168,7 +180,9 @@ theorem gf_wrapL {P : Cls} (hV : Van 3 P) : gf (WrapL P) = X * C (zz ^ 1) * gf P
   · rw [coeff_gf, hV (L - 1) k (by omega)]
   · simp
 
-/-- **Generating function of a class wrapped with a shared right end.** -/
+/-- **Generating function of a class wrapped with a shared right end.**
+
+Source: derived here. -/
 theorem gf_wrapR {P : Cls} (hP : ShiftInv P) (hV : Van 3 P) :
     gf (WrapR P) = X * C (zz ^ 1) * gf P := by
   refine gf_ext fun k L => ?_
@@ -186,7 +200,9 @@ theorem gf_wrapR {P : Cls} (hP : ShiftInv P) (hV : Van 3 P) :
   · rw [coeff_gf, hV (L - 1) k (by omega)]
   · simp
 
-/-- **Generating function of a class wrapped with both ends shared.** -/
+/-- **Generating function of a class wrapped with both ends shared.**
+
+Source: derived here. -/
 theorem gf_wrapLR {P : Cls} (hP : ∀ a b D, P a b D → (a, b - 1) ∉ D) (hV : Van 3 P) :
     gf (WrapLR P) = X * gf P := by
   refine gf_ext fun k L => ?_
@@ -209,19 +225,19 @@ theorem van_wrap {P : Cls} : Van 3 (Wrap P) := by
   obtain ⟨-, h, -, -⟩ := hD
   omega
 
-theorem van_wrapL {P : Cls} : Van 3 (WrapL P) := by
+private theorem van_wrapL {P : Cls} : Van 3 (WrapL P) := by
   intro L k hL
   refine cnt_zero_of_forall fun D _ hD _ => ?_
   obtain ⟨-, h, -, -⟩ := hD
   omega
 
-theorem van_wrapR {P : Cls} : Van 3 (WrapR P) := by
+private theorem van_wrapR {P : Cls} : Van 3 (WrapR P) := by
   intro L k hL
   refine cnt_zero_of_forall fun D _ hD _ => ?_
   obtain ⟨-, h, -, -⟩ := hD
   omega
 
-theorem van_wrapLR {P : Cls} : Van 3 (WrapLR P) := by
+private theorem van_wrapLR {P : Cls} : Van 3 (WrapLR P) := by
   intro L k hL
   refine cnt_zero_of_forall fun D _ hD _ => ?_
   obtain ⟨-, h, -, -, -⟩ := hD

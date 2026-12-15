@@ -31,7 +31,9 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-/-- **Concatenation distributes over a union of classes.** -/
+/-- **Concatenation distributes over a union of classes.**
+
+Source: derived here. -/
 theorem concat_or {P Q R : Cls} (a b : ℕ) (D : Finset (ℕ × ℕ)) :
     Concat P (Or Q R) a b D ↔ Or (Concat P Q) (Concat P R) a b D := by
   constructor
@@ -44,7 +46,9 @@ theorem concat_or {P Q R : Cls} (a b : ℕ) (D : Finset (ℕ × ℕ)) :
 
 /-! ### The structure at the left terminal -/
 
-/-- **The two arcs at the left terminal with their interiors.** -/
+/-- **The two arcs at the left terminal with their interiors.**
+
+Source: derived here. -/
 theorem leftTwo_props {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : LeftTwo a c D) :
     a + 3 ≤ c ∧ D ⊆ box a c ∧ NoCross D ∧ Strong a c D ∧ Closed a c D ∧
       (∀ v, ¬ Vis a c D v) ∧ degree D a = 2 ∧ (∀ v, a < v → degree D v ≤ 1) ∧
@@ -116,7 +120,7 @@ theorem leftTwo_props {a c : ℕ} {D : Finset (ℕ × ℕ)} (h : LeftTwo a c D) 
 /-! ### From the shape to saturation -/
 
 /-- A right tail lives on a nonempty interval. -/
-theorem rtail_lt {c b : ℕ} {E : Finset (ℕ × ℕ)} (h : RTail c b E) : c < b := by
+private theorem rtail_lt {c b : ℕ} {E : Finset (ℕ × ℕ)} (h : RTail c b E) : c < b := by
   have h' : Concat IsN (Or Pt1 Pt2) c b E ∨ Concat IsN (Wrap IsNlast) c b E ∨
       Concat IsS RightTwo c b E := h
   rcases h' with h | h | h
@@ -130,7 +134,9 @@ theorem rtail_lt {c b : ℕ} {E : Finset (ℕ × ℕ)} (h : RTail c b E) : c < b
     obtain ⟨Z, h5, h6, h7, h8⟩ := hW
     omega
 
-/-- **A left terminal with two arcs followed by a right tail is saturated.** -/
+/-- **A left terminal with two arcs followed by a right tail is saturated.**
+
+Source: derived here. -/
 theorem esatC_of_leftTwo_rtail {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)}
     (h : Concat LeftTwo RTail a b D) : ESatC a b D := by
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hL, hRt⟩ := h
@@ -229,7 +235,9 @@ theorem esatC_of_leftTwo_rtail {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
 /-! ### From saturation to the shape -/
 
 /-- **A saturated extended stack with two arcs at the left terminal whose terminals are not
-joined splits into the two arcs and a right tail.** -/
+joined splits into the two arcs and a right tail.**
+
+Source: derived here. -/
 theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)}
     (h : ESatC a b D) (hda : degree D a = 2) (hspan : (a, b - 1) ∉ D) :
     Concat LeftTwo RTail a b D := by
@@ -525,7 +533,9 @@ theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
 
 /-! ### Type `A₅` -/
 
-/-- **The structures of type $A_5$ are saturated extended stacks.** -/
+/-- **The structures of type $A_5$ are saturated extended stacks.**
+
+Source: derived here. -/
 theorem famA5_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
     ESatC a b D := by
   obtain ⟨Y, hab3, hY, hnotY, rfl, hcon⟩ := h
@@ -655,7 +665,9 @@ theorem famA5_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
     omega
 
 /-- **A saturated extended stack with two arcs at each terminal and an arc joining them has
-type $A_5$.** -/
+type $A_5$.**
+
+Source: derived here. -/
 theorem famA5_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : ESatC a b D)
     (hda : degree D a = 2) (hdb : degree D (b - 1) = 2) (hspan : (a, b - 1) ∈ D) :
     FamA5 a b D := by

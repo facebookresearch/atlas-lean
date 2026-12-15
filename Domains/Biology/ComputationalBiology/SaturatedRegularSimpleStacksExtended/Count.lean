@@ -36,61 +36,83 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Finset
 
-/-- A class of sets of arcs on intervals. -/
+/-- **A class of sets of arcs on intervals.**
+
+Source: derived here. -/
 abbrev Cls := ℕ → ℕ → Finset (ℕ × ℕ) → Prop
 
 open Classical in
-/-- The number of sets of `k` arcs of `box a b` in the class `P`. -/
+/-- **The number of sets of `k` arcs of `box a b` in the class `P`.**
+
+Source: derived here. -/
 noncomputable def cnt (P : Cls) (a b k : ℕ) : ℕ :=
   #((box a b).powerset.filter fun D => P a b D ∧ D.card = k)
 
 /-- **Concatenation of classes.** `D` splits at some `c` into a set of class `P` on $[a, c)$
-and a set of class `Q` on $[c, b)$. -/
+and a set of class `Q` on $[c, b)$.
+
+Source: derived here. -/
 def Concat (P Q : Cls) : Cls := fun a b D =>
   ∃ c D₁ D₂, a ≤ c ∧ c ≤ b ∧ D₁ ⊆ box a c ∧ D₂ ⊆ box c b ∧ D = D₁ ∪ D₂ ∧ P a c D₁ ∧ Q c b D₂
 
 /-- **Wrapping in an arc.** `D` is the arc $(a, b-1)$ around a set of class `P` on
-$[a+1, b-1)$. -/
+$[a+1, b-1)$.
+
+Source: derived here. -/
 def Wrap (P : Cls) : Cls := fun a b D =>
   ∃ D', a + 3 ≤ b ∧ D' ⊆ box (a + 1) (b - 1) ∧ D = insert (a, b - 1) D' ∧ P (a + 1) (b - 1) D'
 
 /-- **Wrapping with a shared left end.** `D` is the arc $(a, b-1)$ over a set of class `P` on
-$[a, b-1)$. -/
+$[a, b-1)$.
+
+Source: derived here. -/
 def WrapL (P : Cls) : Cls := fun a b D =>
   ∃ D', a + 3 ≤ b ∧ D' ⊆ box a (b - 1) ∧ D = insert (a, b - 1) D' ∧ P a (b - 1) D'
 
 /-- **Wrapping with a shared right end.** `D` is the arc $(a, b-1)$ over a set of class `P` on
-$[a+1, b)$. -/
+$[a+1, b)$.
+
+Source: derived here. -/
 def WrapR (P : Cls) : Cls := fun a b D =>
   ∃ D', a + 3 ≤ b ∧ D' ⊆ box (a + 1) b ∧ D = insert (a, b - 1) D' ∧ P (a + 1) b D'
 
 /-- **Wrapping with both ends shared.** `D` is the arc $(a, b-1)$ over a set of class `P` on
-$[a, b)$ not containing it. -/
+$[a, b)$ not containing it.
+
+Source: derived here. -/
 def WrapLR (P : Cls) : Cls := fun a b D =>
   ∃ D', a + 3 ≤ b ∧ D' ⊆ box a b ∧ (a, b - 1) ∉ D' ∧ D = insert (a, b - 1) D' ∧ P a b D'
 
-/-- The union of two classes. -/
+/-- **The union of two classes.**
+
+Source: derived here. -/
 def Or (P Q : Cls) : Cls := fun a b D => P a b D ∨ Q a b D
 
-/-- An interval with no vertex. -/
+/-- **An interval with no vertex.**
+
+Source: derived here. -/
 def Emp : Cls := fun a b D => b ≤ a ∧ D = ∅
 
-/-- One free vertex. -/
+/-- **One free vertex.**
+
+Source: derived here. -/
 def Pt1 : Cls := fun a b D => b = a + 1 ∧ D = ∅
 
-/-- Two free vertices. -/
+/-- **Two free vertices.**
+
+Source: derived here. -/
 def Pt2 : Cls := fun a b D => b = a + 2 ∧ D = ∅
 
 /-! ### Boxes -/
 
-theorem disjoint_box {a c b : ℕ} : Disjoint (box a c) (box c b) := by
+private theorem disjoint_box {a c b : ℕ} : Disjoint (box a c) (box c b) := by
   rw [Finset.disjoint_left]
   intro p h1 h2
   have := mem_box.mp h1
   have := mem_box.mp h2
   omega
 
-theorem box_union_subset {a c b : ℕ} (hac : a ≤ c) (hcb : c ≤ b) :
+private theorem box_union_subset {a c b : ℕ} (hac : a ≤ c) (hcb : c ≤ b) :
     box a c ∪ box c b ⊆ box a b := by
   intro p hp
   rcases Finset.mem_union.mp hp with h | h <;>
@@ -104,14 +126,18 @@ theorem box_mono {a b a' b' : ℕ} (ha : a' ≤ a) (hb : b ≤ b') : box a b ⊆
 
 /-! ### Shifts -/
 
-/-- Translation of arcs by `c`. -/
+/-- **Translation of arcs by `c`.**
+
+Source: derived here. -/
 def shiftE (c : ℕ) : ℕ × ℕ ↪ ℕ × ℕ :=
   ⟨fun p => (p.1 + c, p.2 + c), by
     intro p q h
     simp only [Prod.mk.injEq] at h
     exact Prod.ext (by omega) (by omega)⟩
 
-/-- Translation of a set of arcs by `c`. -/
+/-- **Translation of a set of arcs by `c`.**
+
+Source: derived here. -/
 def shift (c : ℕ) (D : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) := D.map (shiftE c)
 
 theorem mem_shift {c : ℕ} {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} :
@@ -134,7 +160,7 @@ theorem shift_mem_shift {c : ℕ} {D : Finset (ℕ × ℕ)} {q : ℕ × ℕ} :
   · intro h
     exact ⟨q, h, rfl⟩
 
-theorem card_shift (c : ℕ) (D : Finset (ℕ × ℕ)) : (shift c D).card = D.card :=
+private theorem card_shift (c : ℕ) (D : Finset (ℕ × ℕ)) : (shift c D).card = D.card :=
   Finset.card_map _
 
 theorem shift_injective (c : ℕ) : Function.Injective (shift c) :=
@@ -150,7 +176,7 @@ theorem shift_insert (c : ℕ) (p : ℕ × ℕ) (D : Finset (ℕ × ℕ)) :
 
 theorem shift_empty (c : ℕ) : shift c ∅ = ∅ := Finset.map_empty _
 
-theorem shift_subset_shift {c : ℕ} {D E : Finset (ℕ × ℕ)} : shift c D ⊆ shift c E ↔ D ⊆ E :=
+private theorem shift_subset_shift {c : ℕ} {D E : Finset (ℕ × ℕ)} : shift c D ⊆ shift c E ↔ D ⊆ E :=
   Finset.map_subset_map
 
 theorem shift_subset_box {a b c : ℕ} {D : Finset (ℕ × ℕ)} :
@@ -187,12 +213,14 @@ theorem exists_eq_shift {a b c : ℕ} {D : Finset (ℕ × ℕ)} (h : D ⊆ box (
       rw [e]
       exact hp'
 
-/-- A class is shift-invariant when translating an interval and its arcs preserves it. -/
+/-- **A class is shift-invariant when translating an interval and its arcs preserves it.**
+
+Source: derived here. -/
 def ShiftInv (P : Cls) : Prop :=
   ∀ a b c D, D ⊆ box a b → (P (a + c) (b + c) (shift c D) ↔ P a b D)
 
 /-- **Counts of shift-invariant classes.** -/
-theorem cnt_shift {P : Cls} (hP : ShiftInv P) (a b c k : ℕ) :
+private theorem cnt_shift {P : Cls} (hP : ShiftInv P) (a b c k : ℕ) :
     cnt P (a + c) (b + c) k = cnt P a b k := by
   classical
   unfold cnt
@@ -220,7 +248,7 @@ theorem cnt_eq_cnt_zero {P : Cls} (hP : ShiftInv P) {a b : ℕ} (hab : a ≤ b) 
 
 /-- **Product rule.** Subsets of a disjoint union `U ∪ V` whose parts in `U` and `V` satisfy
 `P'` and `Q'` are counted by a convolution in the number of arcs. -/
-theorem card_split {U V : Finset (ℕ × ℕ)} (h : Disjoint U V) (P' Q' : Finset (ℕ × ℕ) → Prop)
+private theorem card_split {U V : Finset (ℕ × ℕ)} (h : Disjoint U V) (P' Q' : Finset (ℕ × ℕ) → Prop)
     [DecidablePred P'] [DecidablePred Q'] (k : ℕ) :
     #((U ∪ V).powerset.filter fun D => P' (D ∩ U) ∧ Q' (D ∩ V) ∧ D.card = k) =
       ∑ x ∈ antidiagonal k, #(U.powerset.filter fun D => P' D ∧ D.card = x.1) *
@@ -279,25 +307,29 @@ theorem card_split {U V : Finset (ℕ × ℕ)} (h : Disjoint U V) (P' Q' : Finse
 
 /-! ### Concatenation -/
 
-/-- The cut of a concatenation of `P` and `Q` is unique. -/
+/-- **The cut of a concatenation of `P` and `Q` is unique.**
+
+Source: derived here. -/
 def CutUnique (P Q : Cls) : Prop :=
   ∀ a b c c' D₁ D₂ D₁' D₂', a ≤ c → c ≤ b → a ≤ c' → c' ≤ b → D₁ ⊆ box a c → D₂ ⊆ box c b →
     D₁' ⊆ box a c' → D₂' ⊆ box c' b → P a c D₁ → Q c b D₂ → P a c' D₁' → Q c' b D₂' →
     D₁ ∪ D₂ = D₁' ∪ D₂' → c = c'
 
-theorem inter_box_left {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
+private theorem inter_box_left {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
     (h₂ : D₂ ⊆ box c b) : (D₁ ∪ D₂) ∩ box a c = D₁ := by
   rw [Finset.union_inter_distrib_right, Finset.inter_eq_left.mpr h₁,
     Finset.disjoint_iff_inter_eq_empty.mp (Finset.disjoint_of_subset_left h₂ disjoint_box.symm),
     Finset.union_empty]
 
-theorem inter_box_right {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
+private theorem inter_box_right {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
     (h₂ : D₂ ⊆ box c b) : (D₁ ∪ D₂) ∩ box c b = D₂ := by
   rw [Finset.union_inter_distrib_right, Finset.inter_eq_left.mpr h₂,
     Finset.disjoint_iff_inter_eq_empty.mp (Finset.disjoint_of_subset_left h₁ disjoint_box),
     Finset.empty_union]
 
-/-- **Counting a concatenation.** -/
+/-- **Counting a concatenation.**
+
+Source: derived here. -/
 theorem cnt_concat {P Q : Cls} (hQ : ShiftInv Q) (hU : CutUnique P Q) (L k : ℕ) :
     cnt (Concat P Q) 0 L k = ∑ c ∈ range (L + 1), ∑ x ∈ antidiagonal k,
       cnt P 0 c x.1 * cnt Q 0 (L - c) x.2 := by
@@ -352,7 +384,7 @@ theorem cnt_concat {P Q : Cls} (hQ : ShiftInv Q) (hU : CutUnique P Q) (L k : ℕ
 /-! ### Wrapping -/
 
 /-- **Counting by adding one arc.** -/
-theorem card_filter_insert {S U : Finset (ℕ × ℕ)} {x : ℕ × ℕ} (hxU : x ∉ U)
+private theorem card_filter_insert {S U : Finset (ℕ × ℕ)} {x : ℕ × ℕ} (hxU : x ∉ U)
     (hsub : insert x U ⊆ S) (R P' : Finset (ℕ × ℕ) → Prop) [DecidablePred R] [DecidablePred P']
     (hR : ∀ D, R D ↔ ∃ D', D' ⊆ U ∧ D = insert x D' ∧ P' D') (k : ℕ) :
     #(S.powerset.filter fun D => R D ∧ D.card = k + 1) =
@@ -388,7 +420,9 @@ theorem cnt_zero_of_forall {P : Cls} {a b k : ℕ} (h : ∀ D, D ⊆ box a b →
   intro D hD ⟨hP, hk⟩
   exact h D (Finset.mem_powerset.mp hD) hP hk
 
-/-- **Counting a wrapped class.** -/
+/-- **Counting a wrapped class.**
+
+Source: derived here. -/
 theorem cnt_wrap {P : Cls} (hP : ShiftInv P) (L k : ℕ) :
     cnt (Wrap P) 0 L (k + 1) = if 3 ≤ L then cnt P 0 (L - 2) k else 0 := by
   classical
@@ -413,7 +447,9 @@ theorem cnt_wrap {P : Cls} (hP : ShiftInv P) (L k : ℕ) :
         exact ⟨D', hL, h1, h2, h3⟩
   · exact cnt_zero_of_forall fun D _ ⟨_, h, _⟩ _ => hL (by simpa using h)
 
-/-- **Counting a class wrapped with a shared left end.** -/
+/-- **Counting a class wrapped with a shared left end.**
+
+Source: derived here. -/
 theorem cnt_wrapL {P : Cls} (L k : ℕ) :
     cnt (WrapL P) 0 L (k + 1) = if 3 ≤ L then cnt P 0 (L - 1) k else 0 := by
   classical
@@ -437,7 +473,9 @@ theorem cnt_wrapL {P : Cls} (L k : ℕ) :
         exact ⟨D', hL, h1, h2, h3⟩
   · exact cnt_zero_of_forall fun D _ ⟨_, h, _⟩ _ => hL (by simpa using h)
 
-/-- **Counting a class wrapped with a shared right end.** -/
+/-- **Counting a class wrapped with a shared right end.**
+
+Source: derived here. -/
 theorem cnt_wrapR {P : Cls} (hP : ShiftInv P) (L k : ℕ) :
     cnt (WrapR P) 0 L (k + 1) = if 3 ≤ L then cnt P 0 (L - 1) k else 0 := by
   classical
@@ -462,7 +500,9 @@ theorem cnt_wrapR {P : Cls} (hP : ShiftInv P) (L k : ℕ) :
         exact ⟨D', hL, h1, h2, h3⟩
   · exact cnt_zero_of_forall fun D _ ⟨_, h, _⟩ _ => hL (by simpa using h)
 
-/-- **Counting a class wrapped with both ends shared.** -/
+/-- **Counting a class wrapped with both ends shared.**
+
+Source: derived here. -/
 theorem cnt_wrapLR {P : Cls} (hP : ∀ a b D, P a b D → (a, b - 1) ∉ D) (L k : ℕ) :
     cnt (WrapLR P) 0 L (k + 1) = if 3 ≤ L then cnt P 0 L k else 0 := by
   classical
@@ -492,11 +532,15 @@ theorem cnt_wrapLR {P : Cls} (hP : ∀ a b D, P a b D → (a, b - 1) ∉ D) (L k
       exact ⟨fun p hp => Finset.mem_erase.mpr ⟨fun h => hP 0 L D h2 (h ▸ hp), h1 hp⟩, h2, h3⟩
   · exact cnt_zero_of_forall fun D _ ⟨_, h, _⟩ _ => hL (by simpa using h)
 
-/-- Wrapped classes have no set without arcs. -/
+/-- **Wrapped classes have no set without arcs.**
+
+Source: derived here. -/
 theorem cnt_wrap_zero {P : Cls} {a b : ℕ} (hW : ∀ D, P a b D → D.Nonempty) : cnt P a b 0 = 0 :=
   cnt_zero_of_forall fun D _ h hk => (hW D h).ne_empty (Finset.card_eq_zero.mp hk)
 
-/-- **Counting a disjoint union.** -/
+/-- **Counting a disjoint union.**
+
+Source: derived here. -/
 theorem cnt_or {P Q : Cls} (h : ∀ a b D, P a b D → Q a b D → False) (a b k : ℕ) :
     cnt (Or P Q) a b k = cnt P a b k + cnt Q a b k := by
   classical

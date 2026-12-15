@@ -36,7 +36,7 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 /-- **Ratio of two binomial coefficients.** For $p \le P$ and $q \le Q$,
 $$\binom{p+q}{p}\,(P+Q)_{(P+Q)-(p+q)} = \binom{P+Q}{P}\,(P)_{P-p}\,(Q)_{Q-q},$$
 with $(x)_j$ the falling factorial `Nat.descFactorial`: both sides are $(P+Q)!/(p!\,q!)$. -/
-theorem choose_mul_descFactorial_eq {p q P Q : ℕ} (hp : p ≤ P) (hq : q ≤ Q) :
+private theorem choose_mul_descFactorial_eq {p q P Q : ℕ} (hp : p ≤ P) (hq : q ≤ Q) :
     (p + q).choose p * (P + Q).descFactorial (P + Q - (p + q)) =
       (P + Q).choose P * P.descFactorial (P - p) * Q.descFactorial (Q - q) := by
   have hpos : 0 < p.factorial * q.factorial := Nat.mul_pos p.factorial_pos q.factorial_pos
@@ -64,7 +64,7 @@ theorem choose_mul_descFactorial_eq {p q P Q : ℕ} (hp : p ≤ P) (hq : q ≤ Q
 
 /-- The first factor: $\binom{K}{t}(k+1)_\alpha = \binom{k+1}{t}(k+1-t)_\alpha$ for
 $K = k + 1 - \alpha$ and $t \le k + 1$. -/
-theorem choose_mul_descFactorial_first {k α t : ℕ} (hα : α ≤ k + 1) (ht : t ≤ k + 1) :
+private theorem choose_mul_descFactorial_first {k α t : ℕ} (hα : α ≤ k + 1) (ht : t ≤ k + 1) :
     (k + 1 - α).choose t * (k + 1).descFactorial α =
       (k + 1).choose t * (k + 1 - t).descFactorial α := by
   by_cases htK : t ≤ k + 1 - α
@@ -79,7 +79,7 @@ theorem choose_mul_descFactorial_first {k α t : ℕ} (hα : α ≤ k + 1) (ht :
     simp
 
 /-- The second factor, first part. -/
-theorem choose_mul_descFactorial_second {k α m r t : ℕ} (hm : 1 ≤ m) (hmt : m ≤ t)
+private theorem choose_mul_descFactorial_second {k α m r t : ℕ} (hm : 1 ≤ m) (hmt : m ≤ t)
     (hr : r ≤ α + 1) (hα : α ≤ k) :
     ((k + 1 - α + t + r - 1) + (t - m)).choose (k + 1 - α + t + r - 1) *
         (2 * t + k).descFactorial (α + m - r) =
@@ -94,7 +94,7 @@ theorem choose_mul_descFactorial_second {k α m r t : ℕ} (hm : 1 ≤ m) (hmt :
   rw [← h, Nat.choose_symm_add, Nat.add_comm (k + 1 - α + t + r - 1) (t - m)]
 
 /-- The second factor, second part. -/
-theorem choose_mul_descFactorial_third {k α m r t : ℕ} (hmt : m + 1 ≤ t) (hr : r ≤ α)
+private theorem choose_mul_descFactorial_third {k α m r t : ℕ} (hmt : m + 1 ≤ t) (hr : r ≤ α)
     (hα : α ≤ k) :
     ((k + 1 - α + t + r) + (t - m - 1)).choose (k + 1 - α + t + r) *
         (2 * t + k).descFactorial (α + m - r) =
@@ -112,7 +112,7 @@ theorem choose_mul_descFactorial_third {k α m r t : ℕ} (hmt : m + 1 ≤ t) (h
 $1 \le t \le k + 1$, with $K = k + 1 - \alpha$ and $\delta = \alpha + m - r$,
 $$c_{K,m,r}(t)\,(k+1)_\alpha\,(2t+k)_\delta = \binom{k+1}{t}\binom{2t+k}{t-1}(k+1-t)_\alpha
 \bigl(m\,(t-1)_{m-1}(t+k+1)_{\alpha+1-r} + r\,(t-1)_m(t+k+1)_{\alpha-r}\bigr).$$ -/
-theorem termCoeff_mul_eq {k α m r t : ℕ} (hα : α ≤ k) (hr : r ≤ α) (ht1 : 1 ≤ t)
+private theorem termCoeff_mul_eq {k α m r t : ℕ} (hα : α ≤ k) (hr : r ≤ α) (ht1 : 1 ≤ t)
     (htk : t ≤ k + 1) :
     termCoeff (k + 1 - α) m r t * ((k + 1).descFactorial α : ℚ) *
         ((2 * t + k).descFactorial (α + m - r) : ℚ) =
@@ -167,7 +167,9 @@ theorem termCoeff_mul_eq {k α m r t : ℕ} (hα : α ≤ k) (hr : r ≤ α) (ht
           (r : ℚ) * ((t - 1).descFactorial m : ℚ) * ((t + k + 1).descFactorial (α - r) : ℚ)) *
         h1
 
-/-- The falling factorial as a product: $(a)_b = \prod_{i<b}(a - i)$ in `ℚ`. -/
+/-- **The falling factorial as a product: $(a)_b = \prod_{i<b}(a - i)$ in `ℚ`.**
+
+Source: derived here. -/
 theorem descFactorial_cast (a b : ℕ) :
     (a.descFactorial b : ℚ) = ∏ i ∈ Finset.range b, ((a : ℚ) - i) := by
   induction b with
@@ -183,7 +185,9 @@ theorem descFactorial_cast (a b : ℕ) :
 /-- **A Lagrange summand as a multiple of the hypergeometric term.** For $\alpha \le k$,
 $r \le \alpha$, $1 \le t \le k + 1$ and $2t + k \ge \alpha + m - r$:
 $c_{k+1-\alpha,m,r}(t) = \binom{k+1}{t}\binom{2t+k}{t-1}\,F/D$ with
-$D = (k+1)_\alpha(2t+k)_{\alpha+m-r}$. -/
+$D = (k+1)_\alpha(2t+k)_{\alpha+m-r}$.
+
+Source: derived here. -/
 theorem termCoeff_eq {k α m r t : ℕ} (hα : α ≤ k) (hr : r ≤ α) (ht1 : 1 ≤ t)
     (htk : t ≤ k + 1) (hD : α + m - r ≤ 2 * t + k) :
     termCoeff (k + 1 - α) m r t =

@@ -32,25 +32,37 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-/-- `v` is covered by an arc of `D` that does not start at `a`. -/
+/-- **`v` is covered by an arc of `D` that does not start at `a`.**
+
+Source: derived here. -/
 def CovL (a : ℕ) (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop := ∃ p ∈ D, a < p.1 ∧ p.1 < v ∧ v < p.2
 
-/-- `v` is covered by an arc of `D` that does not end at `b - 1`. -/
+/-- **`v` is covered by an arc of `D` that does not end at `b - 1`.**
+
+Source: derived here. -/
 def CovR (b : ℕ) (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop := ∃ p ∈ D, p.1 < v ∧ v < p.2 ∧ p.2 + 1 < b
 
-/-- `v` is visible from the left terminal: free, and covered by no arc that starts after `a`. -/
+/-- **`v` is visible from the left terminal: free, and covered by no arc that starts after `a`.**
+
+Source: derived here. -/
 def VisL (a b : ℕ) (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop :=
   a ≤ v ∧ v < b ∧ Free D v ∧ ¬ CovL a D v
 
-/-- `v` is visible from the right terminal. -/
+/-- **`v` is visible from the right terminal.**
+
+Source: derived here. -/
 def VisR (a b : ℕ) (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop :=
   a ≤ v ∧ v < b ∧ Free D v ∧ ¬ CovR b D v
 
-/-- No two visible vertices are two or more apart. -/
+/-- **No two visible vertices are two or more apart.**
+
+Source: derived here. -/
 def SatVis (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ u v, Vis a b D u → Vis a b D v → u + 2 ≤ v → False
 
-/-- **The local form of saturation.** -/
+/-- **The local form of saturation.**
+
+Source: derived here. -/
 def ESatLocal (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   D ⊆ box a b ∧ NoCross D ∧ (∀ v, degree D v ≤ capE a b v) ∧
     IntSat a b D ∧ SatVis a b D ∧
@@ -58,7 +70,7 @@ def ESatLocal (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
     (degree D (b - 1) ≤ 1 → ∀ v, VisR a b D v → b ≤ v + 2) ∧
     (degree D a ≤ 1 → degree D (b - 1) ≤ 1 → (a, b - 1) ∈ D)
 
-theorem vis_imp_visL {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} (h : Vis a b D v) :
+private theorem vis_imp_visL {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} (h : Vis a b D v) :
     VisL a b D v := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, h3, fun hc => ?_⟩
@@ -72,7 +84,7 @@ theorem vis_imp_visR {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} (h : Vis a 
   obtain ⟨p, hp, h5, h6, -⟩ := hc
   exact h4 ⟨p, hp, h5, h6⟩
 
-theorem capE_pos (a b v : ℕ) : 0 < capE a b v := by
+private theorem capE_pos (a b v : ℕ) : 0 < capE a b v := by
   unfold capE
   split_ifs <;> omega
 
@@ -84,7 +96,9 @@ theorem capE_right {a b : ℕ} (hb : 1 ≤ b) : capE a b (b - 1) = 2 := by
   unfold capE
   rw [ite_eq_left (_root_.Or.inr (by omega))]
 
-/-- **Saturation is the local condition.** -/
+/-- **Saturation is the local condition.**
+
+Source: derived here. -/
 theorem esatC_iff_local {a b : ℕ} (hab : a + 3 ≤ b) (D : Finset (ℕ × ℕ)) :
     ESatC a b D ↔ ESatLocal a b D := by
   constructor
@@ -182,7 +196,9 @@ theorem esatC_iff_local {a b : ℕ} (hab : a + 3 ≤ b) (D : Finset (ℕ × ℕ)
 
 /-! ### Transfer lemmas for composite structures -/
 
-/-- Adding the arc spanning the interval leaves no vertex visible. -/
+/-- **Adding the arc spanning the interval leaves no vertex visible.**
+
+Source: derived here. -/
 theorem not_vis_of_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hspan : (a, b - 1) ∈ D) (hab : a + 3 ≤ b)
     (v : ℕ) : ¬ Vis a b D v := by
   rintro ⟨h1, h2, h3, h4⟩
@@ -190,7 +206,9 @@ theorem not_vis_of_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hspan : (a, b - 1
   simp only at hf
   exact h4 ⟨(a, b - 1), hspan, by simp only; omega, by simp only; omega⟩
 
-/-- The arc spanning the interval crosses nothing. -/
+/-- **The arc spanning the interval crosses nothing.**
+
+Source: derived here. -/
 theorem noCross_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
     NoCross (insert (a, b - 1) D) ↔ NoCross D := by
   constructor
@@ -207,7 +225,7 @@ theorem noCross_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ bo
     · exact h p hp q hq
 
 /-- Covering by the spanning arc. -/
-theorem covL_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} :
+private theorem covL_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} :
     CovL a (insert (a, b - 1) D) v ↔ CovL a D v := by
   constructor
   · rintro ⟨p, hp, h1, h2, h3⟩
@@ -219,7 +237,7 @@ theorem covL_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} :
     exact ⟨p, Finset.mem_insert_of_mem hp, h⟩
 
 /-- Covering from the right by the spanning arc. -/
-theorem covR_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} (hab : 1 ≤ b) :
+private theorem covR_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} (hab : 1 ≤ b) :
     CovR b (insert (a, b - 1) D) v ↔ CovR b D v := by
   constructor
   · rintro ⟨p, hp, h1, h2, h3⟩
@@ -231,7 +249,7 @@ theorem covR_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} {v : ℕ} (hab : 
     exact ⟨p, Finset.mem_insert_of_mem hp, h⟩
 
 /-- Covering in a union. -/
-theorem covL_union {a : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} {v : ℕ} :
+private theorem covL_union {a : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} {v : ℕ} :
     CovL a (D₁ ∪ D₂) v ↔ CovL a D₁ v ∨ CovL a D₂ v := by
   simp only [CovL, Finset.mem_union]
   constructor
@@ -242,7 +260,7 @@ theorem covL_union {a : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} {v : ℕ} :
     · exact ⟨p, _root_.Or.inl hp, h⟩
     · exact ⟨p, _root_.Or.inr hp, h⟩
 
-theorem covR_union {b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} {v : ℕ} :
+private theorem covR_union {b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} {v : ℕ} :
     CovR b (D₁ ∪ D₂) v ↔ CovR b D₁ v ∨ CovR b D₂ v := by
   simp only [CovR, Finset.mem_union]
   constructor
@@ -254,7 +272,7 @@ theorem covR_union {b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} {v : ℕ} :
     · exact ⟨p, _root_.Or.inr hp, h⟩
 
 /-- Degrees of the set obtained by adding the spanning arc. -/
-theorem degree_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hnot : (a, b - 1) ∉ D) :
+private theorem degree_insert_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hnot : (a, b - 1) ∉ D) :
     degree (insert (a, b - 1) D) a = degree D a + 1 ∧
       degree (insert (a, b - 1) D) (b - 1) = degree D (b - 1) + 1 ∧
       ∀ v, a < v → v + 1 < b → degree (insert (a, b - 1) D) v = degree D v := by

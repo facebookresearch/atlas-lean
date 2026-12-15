@@ -36,16 +36,22 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-/-- The capacity of a vertex: `2` at the two terminal vertices, `1` elsewhere. -/
+/-- **The capacity of a vertex: `2` at the two terminal vertices, `1` elsewhere.**
+
+Source: derived here. -/
 def capE (a b v : ℕ) : ℕ := if v = a ∨ v + 1 = b then 2 else 1
 
 /-- **No arc can be added.** Every arc of $[a, b)$ outside `D` whose endpoints have spare
-capacity crosses an arc of `D`. -/
+capacity crosses an arc of `D`.
+
+Source: derived here. -/
 def NoAdd (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ u v, a ≤ u → u + 2 ≤ v → v < b → (u, v) ∉ D →
     degree D u < capE a b u → degree D v < capE a b v → ∃ p ∈ D, Crosses p u v
 
-/-- **Saturated extended stacks on an interval.** -/
+/-- **Saturated extended stacks on an interval.**
+
+Source: derived here. -/
 def ESatC : Cls := fun a b D =>
   D ⊆ box a b ∧ NoCross D ∧ (∀ v, degree D v ≤ capE a b v) ∧ NoAdd a b D
 
@@ -140,8 +146,8 @@ theorem degree_le_of_subset {D E : Finset (ℕ × ℕ)} (h : D ⊆ E) (v : ℕ) 
 
 /-- An arc of `D` with left endpoint `v`, when the degree of `v` is positive and no arc ends
 at `v`. -/
-theorem exists_arc_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {v : ℕ} (hv : v ≤ a)
-    (h : 0 < degree D v) : ∃ m, (v, m) ∈ D := by
+private theorem exists_arc_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b)
+    {v : ℕ} (hv : v ≤ a) (h : 0 < degree D v) : ∃ m, (v, m) ∈ D := by
   classical
   rw [degree, Finset.card_pos] at h
   obtain ⟨p, hp⟩ := h
@@ -158,7 +164,7 @@ theorem exists_arc_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a 
 
 /-- An arc of `D` with right endpoint `v`, when the degree of `v` is positive and no arc starts
 at `v`. -/
-theorem exists_arc_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {v : ℕ}
+private theorem exists_arc_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {v : ℕ}
     (hv : b ≤ v + 1) (h : 0 < degree D v) : ∃ m, (m, v) ∈ D := by
   classical
   rw [degree, Finset.card_pos] at h
@@ -177,7 +183,9 @@ theorem exists_arc_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a
 /-! ### Reflection -/
 
 open Classical in
-/-- The reflection of a set of arcs of $[a, b)$. -/
+/-- **The reflection of a set of arcs of $[a, b)$.**
+
+Source: derived here. -/
 noncomputable def reflect (a b : ℕ) (D : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   D.image fun p => (a + b - 1 - p.2, a + b - 1 - p.1)
 
@@ -191,7 +199,7 @@ theorem mem_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} :
   · rintro ⟨q, hq, rfl⟩
     exact ⟨q, hq, rfl⟩
 
-theorem reflect_subset_box {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
+private theorem reflect_subset_box {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
     reflect a b D ⊆ box a b := by
   intro p hp
   obtain ⟨q, hq, rfl⟩ := mem_reflect.mp hp
@@ -220,7 +228,7 @@ theorem reflect_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a 
     rw [← he]
     exact reflect_mem (reflect_mem hp)
 
-theorem card_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
+private theorem card_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) :
     (reflect a b D).card = D.card := by
   classical
   refine Finset.card_image_of_injOn fun p hp q hq he => ?_
@@ -229,7 +237,7 @@ theorem card_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) 
   simp only [Prod.mk.injEq] at he
   exact Prod.ext (by omega) (by omega)
 
-theorem noCross_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (h : NoCross D) :
+private theorem noCross_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (h : NoCross D) :
     NoCross (reflect a b D) := by
   intro p hp q hq
   obtain ⟨p', hp', rfl⟩ := mem_reflect.mp hp
@@ -274,14 +282,14 @@ theorem degree_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b
       omega
     · refine Prod.ext ?_ ?_ <;> simp only <;> omega
 
-theorem capE_reflect {a b v : ℕ} (hv : v < b) (hav : a ≤ v) :
+private theorem capE_reflect {a b v : ℕ} (hv : v < b) (hav : a ≤ v) :
     capE a b (a + b - 1 - v) = capE a b v := by
   unfold capE
   by_cases h : v = a ∨ v + 1 = b
   · rw [ite_eq_left (show a + b - 1 - v = a ∨ a + b - 1 - v + 1 = b by omega), ite_eq_left h]
   · rw [ite_eq_right (show ¬(a + b - 1 - v = a ∨ a + b - 1 - v + 1 = b) by omega), ite_eq_right h]
 
-theorem crosses_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {u v : ℕ}
+private theorem crosses_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {u v : ℕ}
     (_hu : a ≤ u) (hv : v < b) :
     (∃ p ∈ reflect a b D, Crosses p (a + b - 1 - v) (a + b - 1 - u)) ↔
       ∃ p ∈ D, Crosses p u v := by
@@ -300,7 +308,9 @@ theorem crosses_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a 
     simp only
     omega
 
-/-- **Reflection preserves saturated extended stacks.** -/
+/-- **Reflection preserves saturated extended stacks.**
+
+Source: derived here. -/
 theorem reflect_esatC {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : ESatC a b D) :
     ESatC a b (reflect a b D) := by
   obtain ⟨hsub, hnc, hdeg, hadd⟩ := h
@@ -342,11 +352,15 @@ theorem reflect_esatC {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : ESatC a b D) :
     rw [he1, he2] at hcr
     exact hcr
 
-/-- The reflection of a class. -/
+/-- **The reflection of a class.**
+
+Source: derived here. -/
 def Refl (P : Cls) : Cls := fun a b D => P a b (reflect a b D)
 
 open Classical in
-/-- **A class and its reflection have the same counts.** -/
+/-- **A class and its reflection have the same counts.**
+
+Source: derived here. -/
 theorem cnt_refl (P : Cls) (a b k : ℕ) : cnt (Refl P) a b k = cnt P a b k := by
   unfold cnt
   refine Finset.card_bij (fun D _ => reflect a b D) ?_ ?_ ?_

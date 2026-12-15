@@ -33,7 +33,7 @@ open PowerSeries
 
 /-- The generating function of a class consisting of the empty set of arcs on an interval of
 one fixed length. -/
-theorem gf_of_point {P : Cls} {m : ℕ} (hP : ∀ L D, (P 0 L D ↔ L = m ∧ D = ∅)) :
+private theorem gf_of_point {P : Cls} {m : ℕ} (hP : ∀ L D, (P 0 L D ↔ L = m ∧ D = ∅)) :
     gf P = C (zz ^ m) := by
   classical
   have hcnt : ∀ L k, cnt P 0 L k = if L = m ∧ k = 0 then 1 else 0 := by
@@ -67,17 +67,17 @@ theorem gf_of_point {P : Cls} {m : ℕ} (hP : ∀ L D, (P 0 L D ↔ L = m ∧ D 
   · rw [ite_eq_right (by simp [hk]), ite_eq_right hk]
     simp
 
-theorem gf_emp : gf Emp = 1 := by
+private theorem gf_emp : gf Emp = 1 := by
   have h := gf_of_point (P := Emp) (m := 0)
     fun L D => ⟨fun h => ⟨by have := h.1; omega, h.2⟩, fun h => ⟨by have := h.1; omega, h.2⟩⟩
   rwa [pow_zero, map_one] at h
 
-theorem gf_pt1 : gf Pt1 = C zz := by
+private theorem gf_pt1 : gf Pt1 = C zz := by
   have h := gf_of_point (P := Pt1) (m := 1)
     fun L D => ⟨fun h => ⟨by have := h.1; omega, h.2⟩, fun h => ⟨by have := h.1; omega, h.2⟩⟩
   rwa [pow_one] at h
 
-theorem gf_pt2 : gf Pt2 = C (zz ^ 2) :=
+private theorem gf_pt2 : gf Pt2 = C (zz ^ 2) :=
   gf_of_point (P := Pt2) (m := 2)
     fun L D => ⟨fun h => ⟨by have := h.1; omega, h.2⟩, fun h => ⟨by have := h.1; omega, h.2⟩⟩
 
@@ -89,21 +89,23 @@ theorem gf_or_pt : gf (Or Pt1 Pt2) = C sz := by
 
 /-! ### The cut of a concatenation is unique -/
 
-/-- A wrapped class contains the arc spanning its interval. -/
+/-- **A wrapped class contains the arc spanning its interval.**
+
+Source: derived here. -/
 theorem wrap_arc_mem {P : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Wrap P a b D) :
     (a, b - 1) ∈ D ∧ a + 3 ≤ b := by
   obtain ⟨D', hab, -, rfl, -⟩ := h
   exact ⟨Finset.mem_insert_self _ _, hab⟩
 
 /-- A wrapped class is a stack. -/
-theorem wrap_base {P : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)}
+private theorem wrap_base {P : Cls} {a b : ℕ} {D : Finset (ℕ × ℕ)}
     (hPbase : ∀ a b D, P a b D → Base a b D)
     (hPvis : ∀ a b D, P a b D → ∀ u v, Vis a b D u → Vis a b D v → u + 2 ≤ v → False)
     (h : Wrap P a b D) : Base a b D := by
   obtain ⟨D', hab, hD', rfl, hP⟩ := h
   exact (base_insert_iff hab hD').mpr ⟨hPbase _ _ _ hP, hPvis _ _ _ hP⟩
 
-theorem cutUnique_wrap {P Q : Cls} (hPbase : ∀ a b D, P a b D → Base a b D)
+private theorem cutUnique_wrap {P Q : Cls} (hPbase : ∀ a b D, P a b D → Base a b D)
     (hPvis : ∀ a b D, P a b D → ∀ u v, Vis a b D u → Vis a b D v → u + 2 ≤ v → False) :
     CutUnique (Wrap P) Q := by
   intro a b c c' D₁ D₂ D₁' D₂' hac hcb hac' hc'b h₁ h₂ h₁' h₂' hP hQ' hP' hQ'' heq
@@ -126,7 +128,7 @@ theorem cutUnique_wrap {P Q : Cls} (hPbase : ∀ a b D, P a b D → Base a b D)
 
 /-- In a concatenation with a visible first vertex on the right, the cut is the smallest
 visible vertex. -/
-theorem vis_cut {Q : Cls} {a b c : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)}
+private theorem vis_cut {Q : Cls} {a b c : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)}
     (hQvis : ∀ a b D, Q a b D → a < b ∧ Vis a b D a) (hac : a ≤ c) (hcb : c ≤ b)
     (h₁ : D₁ ⊆ box a c) (h₂ : D₂ ⊆ box c b) (hN : IsN a c D₁) (hQ : Q c b D₂) :
     Vis a b (D₁ ∪ D₂) c ∧ ∀ w, Vis a b (D₁ ∪ D₂) w → c ≤ w := by
@@ -145,7 +147,7 @@ theorem cutUnique_isN {Q : Cls} (hQvis : ∀ a b D, Q a b D → a < b ∧ Vis a 
   exact le_antisymm (hm1 c' hv2) (hm2 c hv1)
 
 /-- The first vertex of the middle group is visible. -/
-theorem vis_first_group {a b : ℕ} {D : Finset (ℕ × ℕ)}
+private theorem vis_first_group {a b : ℕ} {D : Finset (ℕ × ℕ)}
     (h : Concat (Or Pt1 Pt2) IsN a b D) : a < b ∧ Vis a b D a := by
   obtain ⟨d, Dm, D₂, had, hdb, hm, h₂, rfl, hPt, hN⟩ := h
   have hme : Dm = ∅ := by
@@ -165,7 +167,7 @@ theorem vis_first_group {a b : ℕ} {D : Finset (ℕ × ℕ)}
     have := mem_box.mp (h₂ hp)
     omega
 
-theorem cutUnique_group : CutUnique (Or Pt1 Pt2) IsN := by
+private theorem cutUnique_group : CutUnique (Or Pt1 Pt2) IsN := by
   intro a b c c' Dm D₂ Dm' D₂' hac hcb hac' hc'b hm h₂ hm' h₂' hPt hN hPt' hN' heq
   have hme : Dm = ∅ := by
     rcases hPt with ⟨-, h⟩ | ⟨-, h⟩ <;> exact h
@@ -196,7 +198,7 @@ theorem cutUnique_group : CutUnique (Or Pt1 Pt2) IsN := by
   · exact absurd (key c c' hd hd' hN (hd' ▸ h₂') (by omega)) (by simp)
   · exact absurd (key c' c hd' hd hN' (hd ▸ h₂) (by omega)) (by simp)
 
-theorem cutUnique_pt1 {P : Cls} : CutUnique P Pt1 := by
+private theorem cutUnique_pt1 {P : Cls} : CutUnique P Pt1 := by
   intro a b c c' D₁ D₂ D₁' D₂' hac hcb hac' hc'b h₁ h₂ h₁' h₂' hP hQ hP' hQ' heq
   have := hQ.1
   have := hQ'.1
@@ -205,7 +207,7 @@ theorem cutUnique_pt1 {P : Cls} : CutUnique P Pt1 := by
 /-! ### The equations -/
 
 /-- Classes with the same sets have the same generating function. -/
-theorem gf_congr {P Q : Cls} (h : ∀ a b D, P a b D ↔ Q a b D) : gf P = gf Q := by
+private theorem gf_congr {P Q : Cls} (h : ∀ a b D, P a b D ↔ Q a b D) : gf P = gf Q := by
   classical
   refine gf_ext fun k L => ?_
   rw [coeff_gf, coeff_gf]
@@ -214,9 +216,11 @@ theorem gf_congr {P Q : Cls} (h : ∀ a b D, P a b D ↔ Q a b D) : gf P = gf Q 
   exact Finset.filter_congr fun D _ => by rw [h]
 
 
-theorem base_of_isS {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsS a b D) : Base a b D := h.1
+private theorem base_of_isS {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsS a b D) : Base a b D := h.1
 
-/-- **The equation for stacks without visible vertices.** -/
+/-- **The equation for stacks without visible vertices.**
+
+Source: derived here. -/
 theorem gf_isN_eq : gf IsN = 1 + X * C (zz ^ 2) * (gf IsS - 1) * gf IsN := by
   have hiff : ∀ a b D, IsN a b D ↔ Or Emp (Concat (Wrap IsS) IsN) a b D := isN_iff
   have hgf : gf IsN = gf (Or Emp (Concat (Wrap IsS) IsN)) := gf_congr hiff
@@ -230,7 +234,9 @@ theorem gf_isN_eq : gf IsN = 1 + X * C (zz ^ 2) * (gf IsS - 1) * gf IsN := by
   have := hE.1
   omega
 
-/-- **The equation for saturated stacks.** -/
+/-- **The equation for saturated stacks.**
+
+Source: derived here. -/
 theorem gf_isS_eq : gf IsS = gf IsN + C sz * gf IsN ^ 2 := by
   have hiff : ∀ a b D, IsS a b D ↔ Or IsN (Concat IsN (Concat (Or Pt1 Pt2) IsN)) a b D := isS_iff
   have hgf : gf IsS = gf (Or IsN (Concat IsN (Concat (Or Pt1 Pt2) IsN))) := gf_congr hiff
@@ -244,7 +250,9 @@ theorem gf_isS_eq : gf IsS = gf IsN + C sz * gf IsN ^ 2 := by
     obtain ⟨hv, -⟩ := vis_cut (fun _ _ _ h => vis_first_group h) hac hcb h₁ h₂ hN' hQ
     exact hN.2 _ hv
 
-/-- **The equation for stacks whose last vertex may be visible.** -/
+/-- **The equation for stacks whose last vertex may be visible.**
+
+Source: derived here. -/
 theorem gf_isNlast_eq : gf IsNlast = gf IsN + gf IsN * C zz := by
   have hiff : ∀ a b D, IsNlast a b D ↔ Or IsN (Concat IsN Pt1) a b D := isNlast_iff
   have hgf : gf IsNlast = gf (Or IsN (Concat IsN Pt1)) := gf_congr hiff

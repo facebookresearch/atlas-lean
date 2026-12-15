@@ -32,7 +32,7 @@ open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
 open Classical in
 /-- **Counting a union of two classes disjoint on the interval.** -/
-theorem cnt_or_of {P Q : Cls} {a b : ℕ} (h : ∀ D, D ⊆ box a b → P a b D → Q a b D → False)
+private theorem cnt_or_of {P Q : Cls} {a b : ℕ} (h : ∀ D, D ⊆ box a b → P a b D → Q a b D → False)
     (k : ℕ) : cnt (Or P Q) a b k = cnt P a b k + cnt Q a b k := by
   unfold cnt
   rw [← Finset.card_union_of_disjoint]
@@ -48,7 +48,8 @@ theorem cnt_or_of {P Q : Cls} {a b : ℕ} (h : ∀ D, D ⊆ box a b → P a b D 
 
 open Classical in
 /-- **Classes with the same sets on an interval have the same count there.** -/
-theorem cnt_congr_of {P Q : Cls} {a b : ℕ} (h : ∀ D, D ⊆ box a b → (P a b D ↔ Q a b D)) (k : ℕ) :
+private theorem cnt_congr_of {P Q : Cls} {a b : ℕ} (h : ∀ D, D ⊆ box a b → (P a b D ↔ Q a b D))
+    (k : ℕ) :
     cnt P a b k = cnt Q a b k := by
   unfold cnt
   congr 1
@@ -56,10 +57,10 @@ theorem cnt_congr_of {P Q : Cls} {a b : ℕ} (h : ∀ D, D ⊆ box a b → (P a 
   rw [h D (Finset.mem_powerset.mp hD)]
 
 /-- The signature of a type: the degrees at the two terminals and the joining arc. -/
-def Sig (a b : ℕ) (D : Finset (ℕ × ℕ)) (x y : ℕ) (z : Prop) : Prop :=
+private def Sig (a b : ℕ) (D : Finset (ℕ × ℕ)) (x y : ℕ) (z : Prop) : Prop :=
   degree D a = x ∧ degree D (b - 1) = y ∧ z
 
-theorem sig_refl {P : Cls} {a b x y : ℕ} {z : Prop} {D : Finset (ℕ × ℕ)} (hab : a < b)
+private theorem sig_refl {P : Cls} {a b x y : ℕ} {z : Prop} {D : Finset (ℕ × ℕ)} (hab : a < b)
     (hD : D ⊆ box a b) (hP : Refl P a b D)
     (hsig : ∀ E, P a b E → degree E a = x ∧ degree E (b - 1) = y ∧ ((a, b - 1) ∈ E ↔ z)) :
     degree D a = y ∧ degree D (b - 1) = x ∧ ((a, b - 1) ∈ D ↔ z) := by
@@ -69,13 +70,15 @@ theorem sig_refl {P : Cls} {a b x y : ℕ} {z : Prop} {D : Finset (ℕ × ℕ)} 
   rw [reflect_span hD (by omega)] at h3
   exact ⟨h2, h1, h3⟩
 
-theorem sig_span_clash {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} (h1 : p ∈ D ↔ True)
+private theorem sig_span_clash {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} (h1 : p ∈ D ↔ True)
     (h2 : p ∈ D ↔ False) : False := h2.mp (h1.mpr trivial)
 
 /-! ### The nine counts -/
 
 open Classical in
-/-- **The number of saturated extended stacks by type.** -/
+/-- **The number of saturated extended stacks by type.**
+
+Source: derived here. -/
 theorem cnt_esatC_eq {a b : ℕ} (hab : a + 6 ≤ b) (k : ℕ) :
     cnt ESatC a b k = 2 * (cnt FamA1 a b k + cnt FamA2 a b k + cnt FamA3 a b k) +
       cnt FamA4 a b k + cnt FamA5 a b k + cnt FamA6 a b k := by

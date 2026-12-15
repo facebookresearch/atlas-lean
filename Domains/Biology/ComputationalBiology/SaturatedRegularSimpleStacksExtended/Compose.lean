@@ -31,11 +31,15 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-/-- Two free vertices two or more apart are separated by an arc. -/
+/-- **Two free vertices two or more apart are separated by an arc.**
+
+Source: derived here. -/
 def Strong (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ u v, a ≤ u → u + 2 ≤ v → v < b → Free D u → Free D v → ∃ p ∈ D, Crosses p u v
 
-/-- Every free vertex is covered. -/
+/-- **Every free vertex is covered.**
+
+Source: derived here. -/
 def Closed (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ v, a ≤ v → v < b → Free D v → Cov D v
 
@@ -54,17 +58,19 @@ theorem closed_of_isN {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : IsN a b D) : Cl
   exact h.2 v ⟨h1, h2, h3, hc⟩
 
 /-- **Concatenation and freeness.** -/
-theorem free_union_left {c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₂ : D₂ ⊆ box c b) {v : ℕ}
+private theorem free_union_left {c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₂ : D₂ ⊆ box c b) {v : ℕ}
     (hv : v < c) (h : Free D₁ v) : Free (D₁ ∪ D₂) v := by
   rw [free_union]
   exact ⟨h, free_of_subset_box_of_lt h₂ (_root_.Or.inl hv)⟩
 
-theorem free_union_right {a c : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c) {v : ℕ}
+private theorem free_union_right {a c : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c) {v : ℕ}
     (hv : c ≤ v) (h : Free D₂ v) : Free (D₁ ∪ D₂) v := by
   rw [free_union]
   exact ⟨free_of_subset_box_of_lt h₁ (_root_.Or.inr hv), h⟩
 
-/-- **Arcs of a concatenation do not cross.** -/
+/-- **Arcs of a concatenation do not cross.**
+
+Source: derived here. -/
 theorem noCross_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
     (h₂ : D₂ ⊆ box c b) (n₁ : NoCross D₁) (n₂ : NoCross D₂) : NoCross (D₁ ∪ D₂) := by
   intro p hp q hq
@@ -78,7 +84,9 @@ theorem noCross_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D�
     omega
   · exact n₂ p hp' q hq'
 
-/-- **Internal saturation of a concatenation.** -/
+/-- **Internal saturation of a concatenation.**
+
+Source: derived here. -/
 theorem intSat_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)}
     (h₁ : D₁ ⊆ box a c) (h₂ : D₂ ⊆ box c b) (i₁ : IntSat a c D₁) (i₂ : IntSat c b D₂) :
     IntSat a b (D₁ ∪ D₂) := by
@@ -121,7 +129,9 @@ theorem intSat_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)}
     · exact not_cov_of_subset_box h₁ (_root_.Or.inr (by omega)) h
     · exact cv h
 
-/-- **Strong saturation of a concatenation whose left part is closed.** -/
+/-- **Strong saturation of a concatenation whose left part is closed.**
+
+Source: derived here. -/
 theorem strong_union_left {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
     (_h₂ : D₂ ⊆ box c b) (s₁ : Strong a c D₁) (s₂ : Strong c b D₂) (cl : Closed a c D₁) :
     Strong a b (D₁ ∪ D₂) := by
@@ -138,7 +148,9 @@ theorem strong_union_left {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ 
     have := mem_box.mp (h₁ hp)
     exact ⟨p, Finset.mem_union_left _ hp, _root_.Or.inl ⟨h1, h2, by omega⟩⟩
 
-/-- **Strong saturation of a concatenation whose right part is closed.** -/
+/-- **Strong saturation of a concatenation whose right part is closed.**
+
+Source: derived here. -/
 theorem strong_union_right {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (_h₁ : D₁ ⊆ box a c)
     (h₂ : D₂ ⊆ box c b) (s₁ : Strong a c D₁) (s₂ : Strong c b D₂) (cl : Closed c b D₂) :
     Strong a b (D₁ ∪ D₂) := by
@@ -156,7 +168,7 @@ theorem strong_union_right {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (_h�
     exact ⟨p, Finset.mem_union_right _ hp, _root_.Or.inr ⟨by omega, h1, h2⟩⟩
 
 /-- **A concatenation of closed stacks is closed.** -/
-theorem closed_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (c₁ : Closed a c D₁)
+private theorem closed_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (c₁ : Closed a c D₁)
     (c₂ : Closed c b D₂) : Closed a b (D₁ ∪ D₂) := by
   intro v h1 h2 h3
   obtain ⟨f₁, f₂⟩ := free_union.mp h3
@@ -170,7 +182,7 @@ theorem closed_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (c₁ : Clo
 
 variable {a b : ℕ} {X : Finset (ℕ × ℕ)}
 
-theorem free_insert_span {v : ℕ} (hv : a < v) (hvb : v + 1 < b)
+private theorem free_insert_span {v : ℕ} (hv : a < v) (hvb : v + 1 < b)
     (h : Free X v) : Free (insert (a, b - 1) X) v := by
   rw [free_insert_iff]
   exact ⟨by simp only; omega, by simp only; omega, h⟩
@@ -178,20 +190,24 @@ theorem free_insert_span {v : ℕ} (hv : a < v) (hvb : v + 1 < b)
 theorem free_of_free_insert_span {v : ℕ} (h : Free (insert (a, b - 1) X) v) : Free X v :=
   fun p hp => h p (Finset.mem_insert_of_mem hp)
 
-theorem not_free_insert_span_ends :
+private theorem not_free_insert_span_ends :
     ¬ Free (insert (a, b - 1) X) a ∧ ¬ Free (insert (a, b - 1) X) (b - 1) := by
   constructor <;> intro h
   · exact (h _ (Finset.mem_insert_self _ _)).1 rfl
   · exact (h _ (Finset.mem_insert_self _ _)).2 rfl
 
-/-- **The arc spanning the interval closes the stack.** -/
+/-- **The arc spanning the interval closes the stack.**
+
+Source: derived here. -/
 theorem closed_insert_span (hab : a + 2 ≤ b) : Closed a b (insert (a, b - 1) X) := by
   intro v h1 h2 h3
   obtain ⟨hne1, hne2, -⟩ := free_insert_iff.mp h3
   simp only at hne1 hne2
   exact ⟨(a, b - 1), Finset.mem_insert_self _ _, by simp only; omega, by simp only; omega⟩
 
-/-- **Strong saturation after adding the spanning arc.** -/
+/-- **Strong saturation after adding the spanning arc.**
+
+Source: derived here. -/
 theorem strong_insert_span {a' b' : ℕ} (hs : Strong a' b' X)
     (hin : ∀ v, a < v → v + 1 < b → Free X v → a' ≤ v ∧ v < b') :
     Strong a b (insert (a, b - 1) X) := by
@@ -204,12 +220,16 @@ theorem strong_insert_span {a' b' : ℕ} (hs : Strong a' b' X)
   obtain ⟨p, hp, hc⟩ := hs u v hua huv hvb fu' fv'
   exact ⟨p, Finset.mem_insert_of_mem hp, hc⟩
 
-/-- **Internal saturation after adding the spanning arc.** -/
+/-- **Internal saturation after adding the spanning arc.**
+
+Source: derived here. -/
 theorem intSat_insert_span (hs : Strong a b (insert (a, b - 1) X)) :
     IntSat a b (insert (a, b - 1) X) :=
   fun u v hu hv huv fu fv => _root_.Or.inl (hs u v hu huv hv fu fv)
 
-/-- **No vertex is visible after adding the spanning arc.** -/
+/-- **No vertex is visible after adding the spanning arc.**
+
+Source: derived here. -/
 theorem not_vis_insert_span (hab : a + 2 ≤ b) (v : ℕ) : ¬ Vis a b (insert (a, b - 1) X) v := by
   rintro ⟨h1, h2, h3, h4⟩
   exact h4 (closed_insert_span hab v h1 h2 h3)
@@ -217,7 +237,9 @@ theorem not_vis_insert_span (hab : a + 2 ≤ b) (v : ℕ) : ¬ Vis a b (insert (
 /-! ### Degrees -/
 
 open Classical in
-/-- **Degrees in a concatenation.** -/
+/-- **Degrees in a concatenation.**
+
+Source: derived here. -/
 theorem degree_union {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h₁ : D₁ ⊆ box a c)
     (h₂ : D₂ ⊆ box c b) (v : ℕ) : degree (D₁ ∪ D₂) v = degree D₁ v + degree D₂ v := by
   unfold degree

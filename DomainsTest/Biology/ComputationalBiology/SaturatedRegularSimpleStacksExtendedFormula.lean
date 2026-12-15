@@ -39,4 +39,25 @@ visible vertex. -/
 example (a b : ℕ) (hab : a + 6 ≤ b) (D : Finset (ℕ × ℕ)) (h : FamA4 a b D) : ESatC a b D :=
   famA4_esatC hab h
 
+/-- The formula itself, independently of the count: $ELO(6, 3) = 3$, as in Table 3 of Guo, Jin,
+Sun and Weng. -/
+theorem extendedFormula_six_three : extendedFormula 6 3 = 3 := by
+  rw [extendedFormula, show Finset.Icc 1 (3 + 1) = {1, 2, 3, 4} by decide]
+  simp [extendedP1, extendedP2, extendedP3, extendedP4, intChoose, Nat.descFactorial,
+    Nat.choose]
+  norm_num
+
+/-- $ELO(12, 5) = 444$, as in Table 3 of Guo, Jin, Sun and Weng. -/
+example : extendedFormula 12 5 = 444 := by
+  rw [extendedFormula, show Finset.Icc 1 (5 + 1) = {1, 2, 3, 4, 5, 6} by decide]
+  simp [extendedP1, extendedP2, extendedP3, extendedP4, intChoose, Nat.descFactorial,
+    Nat.choose]
+  norm_num
+
+/-- With the theorem, there are three saturated extended stacks on $[6]$ with three arcs. -/
+example : extendedSaturatedCount 6 3 = 3 := by
+  have h := extendedSaturatedCount_eq_extendedFormula 6 3 (by norm_num) (by norm_num)
+  rw [extendedFormula_six_three] at h
+  exact_mod_cast h
+
 end DomainsTest.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtendedFormula

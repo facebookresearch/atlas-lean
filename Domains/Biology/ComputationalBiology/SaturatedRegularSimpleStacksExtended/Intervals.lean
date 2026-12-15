@@ -39,7 +39,9 @@ an interval in an arc.
 
 namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended
 
-/-- The arcs of length at least `2` inside the half-open interval $[a, b)$. -/
+/-- **The arcs of length at least `2` inside the half-open interval $[a, b)$.**
+
+Source: derived here. -/
 def box (a b : ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.Ico a b) ×ˢ (Finset.Ico a b)).filter fun p => p.1 + 2 ≤ p.2
 
@@ -47,34 +49,50 @@ theorem mem_box {a b : ℕ} {p : ℕ × ℕ} : p ∈ box a b ↔ a ≤ p.1 ∧ p
   simp only [box, Finset.mem_filter, Finset.mem_product, Finset.mem_Ico]
   omega
 
-/-- No two arcs of `D` cross. -/
+/-- **No two arcs of `D` cross.**
+
+Source: derived here. -/
 def NoCross (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ p ∈ D, ∀ q ∈ D, ¬ (p.1 < q.1 ∧ q.1 < p.2 ∧ p.2 < q.2)
 
-/-- No two distinct arcs of `D` share an endpoint. -/
+/-- **No two distinct arcs of `D` share an endpoint.**
+
+Source: derived here. -/
 def Simple (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ p ∈ D, ∀ q ∈ D, p ≠ q → p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2
 
-/-- The vertex `v` is an endpoint of no arc of `D`. -/
+/-- **The vertex `v` is an endpoint of no arc of `D`.**
+
+Source: derived here. -/
 def Free (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop := ∀ p ∈ D, p.1 ≠ v ∧ p.2 ≠ v
 
-/-- Some arc of `D` passes over the vertex `v`. -/
+/-- **Some arc of `D` passes over the vertex `v`.**
+
+Source: derived here. -/
 def Cov (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop := ∃ p ∈ D, p.1 < v ∧ v < p.2
 
-/-- The arc `p` crosses the arc $(u, v)$. -/
+/-- **The arc `p` crosses the arc $(u, v)$.**
+
+Source: derived here. -/
 def Crosses (p : ℕ × ℕ) (u v : ℕ) : Prop :=
   (p.1 < u ∧ u < p.2 ∧ p.2 < v) ∨ (u < p.1 ∧ p.1 < v ∧ v < p.2)
 
-/-- The vertex `v` of $[a, b)$ is free and not covered. -/
+/-- **The vertex `v` of $[a, b)$ is free and not covered.**
+
+Source: derived here. -/
 def Vis (a b : ℕ) (D : Finset (ℕ × ℕ)) (v : ℕ) : Prop := a ≤ v ∧ v < b ∧ Free D v ∧ ¬ Cov D v
 
-/-- Two free vertices of $[a, b)$ at distance at least `2` are separated by an arc of `D` unless
-both are visible. -/
+/-- **Two free vertices of $[a, b)$ at distance at least `2` are separated by an arc of `D` unless
+both are visible.**
+
+Source: derived here. -/
 def IntSat (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   ∀ u v, a ≤ u → v < b → u + 2 ≤ v → Free D u → Free D v →
     (∃ p ∈ D, Crosses p u v) ∨ (¬ Cov D u ∧ ¬ Cov D v)
 
-/-- An internally saturated 2-regular simple stack on $[a, b)$. -/
+/-- **An internally saturated 2-regular simple stack on $[a, b)$.**
+
+Source: derived here. -/
 def Base (a b : ℕ) (D : Finset (ℕ × ℕ)) : Prop :=
   D ⊆ box a b ∧ NoCross D ∧ Simple D ∧ IntSat a b D
 
@@ -121,7 +139,9 @@ section Concat
 
 variable {a c b : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)}
 
-/-- **Internal saturation of a concatenation.** -/
+/-- **Internal saturation of a concatenation.**
+
+Source: derived here. -/
 theorem base_union_iff (hac : a ≤ c) (hcb : c ≤ b) (h₁ : D₁ ⊆ box a c) (h₂ : D₂ ⊆ box c b) :
     Base a b (D₁ ∪ D₂) ↔ Base a c D₁ ∧ Base c b D₂ := by
   have m1 : ∀ p ∈ D₁, a ≤ p.1 ∧ p.1 + 2 ≤ p.2 ∧ p.2 < c := fun p hp => mem_box.mp (h₁ hp)
@@ -224,7 +244,9 @@ theorem base_union_iff (hac : a ≤ c) (hcb : c ≤ b) (h₁ : D₁ ⊆ box a c)
         · exact not_cov_of_subset_box h₁ (Or.inr (by omega)) h
         · exact cv h
 
-/-- **Visible vertices of a concatenation.** -/
+/-- **Visible vertices of a concatenation.**
+
+Source: derived here. -/
 theorem vis_union_iff (hac : a ≤ c) (hcb : c ≤ b) (h₁ : D₁ ⊆ box a c) (h₂ : D₂ ⊆ box c b)
     (v : ℕ) : Vis a b (D₁ ∪ D₂) v ↔ Vis a c D₁ v ∨ Vis c b D₂ v := by
   unfold Vis
@@ -255,13 +277,15 @@ theorem free_insert_iff {p : ℕ × ℕ} {v : ℕ} :
   simp only [Free, Finset.mem_insert, forall_eq_or_imp]
   tauto
 
-theorem cov_insert_iff {p : ℕ × ℕ} {v : ℕ} :
+private theorem cov_insert_iff {p : ℕ × ℕ} {v : ℕ} :
     Cov (insert p D) v ↔ (p.1 < v ∧ v < p.2) ∨ Cov D v := by
   simp only [Cov, Finset.mem_insert, exists_eq_or_imp]
 
 /-- **Internal saturation of a stack wrapped in an arc.** If `D` lives on $[a+1, b-1)$, then
 `D` together with the arc $(a, b-1)$ is internally saturated on $[a, b)$ if and only if `D` is
-internally saturated with no two visible vertices at distance at least `2`. -/
+internally saturated with no two visible vertices at distance at least `2`.
+
+Source: derived here. -/
 theorem base_insert_iff (hab : a + 3 ≤ b) (hD : D ⊆ box (a + 1) (b - 1)) :
     Base a b (insert (a, b - 1) D) ↔
       Base (a + 1) (b - 1) D ∧
@@ -327,7 +351,9 @@ theorem base_insert_iff (hab : a + 3 ≤ b) (hD : D ⊆ box (a + 1) (b - 1)) :
       · exact absurd huv (fun h =>
           hvis u v ⟨by omega, by omega, fu', cu⟩ ⟨by omega, by omega, fv', cv⟩ h)
 
-/-- No vertex of $[a, b)$ is visible once the arc $(a, b-1)$ is added. -/
+/-- **No vertex of $[a, b)$ is visible once the arc $(a, b-1)$ is added.**
+
+Source: derived here. -/
 theorem not_vis_insert (hab : a + 3 ≤ b) (v : ℕ) :
     ¬ Vis a b (insert (a, b - 1) D) v := by
   rintro ⟨hav, hvb, fv, cv⟩

@@ -42,18 +42,18 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-theorem mem_arcs {n : ℕ} {p : ℕ × ℕ} : p ∈ arcs n ↔ 1 ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ n := by
+private theorem mem_arcs {n : ℕ} {p : ℕ × ℕ} : p ∈ arcs n ↔ 1 ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ n := by
   simp only [arcs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
   omega
 
-theorem box_subset_arcs (n : ℕ) : box 1 (n + 1) ⊆ arcs n := by
+private theorem box_subset_arcs (n : ℕ) : box 1 (n + 1) ⊆ arcs n := by
   intro p hp
   have := mem_box.mp hp
   exact mem_arcs.mpr ⟨by omega, by omega, by omega⟩
 
 /-- **The extended stacks of the base module are the arc sets of `box 1 (n + 1)` with no
 crossing and the right degrees.** -/
-theorem isExtended_iff {n : ℕ} (D : Finset (ℕ × ℕ)) :
+private theorem isExtended_iff {n : ℕ} (D : Finset (ℕ × ℕ)) :
     IsExtendedRegularSimpleStack 2 n D ↔
       D ⊆ box 1 (n + 1) ∧ NoCross D ∧ ∀ v, degree D v ≤ capE 1 (n + 1) v := by
   constructor
@@ -93,7 +93,7 @@ theorem isExtended_iff {n : ℕ} (D : Finset (ℕ × ℕ)) :
         rwa [ite_eq_right (by omega)] at this
 
 /-- **Saturation of the base module is saturation of the class.** -/
-theorem isSaturated_iff {n : ℕ} {D : Finset (ℕ × ℕ)} (_hD : D ⊆ box 1 (n + 1)) :
+private theorem isSaturated_iff {n : ℕ} {D : Finset (ℕ × ℕ)} (_hD : D ⊆ box 1 (n + 1)) :
     IsSaturated (IsExtendedRegularSimpleStack 2 n) n D ↔ ESatC 1 (n + 1) D := by
   constructor
   · rintro ⟨hP, hsat⟩
@@ -148,7 +148,9 @@ theorem isSaturated_iff {n : ℕ} {D : Finset (ℕ × ℕ)} (_hD : D ⊆ box 1 (
     · exact hnc' p (Finset.mem_insert_self p D) q (Finset.mem_insert_of_mem hq) ⟨h1, h2, h3⟩
 
 open Classical in
-/-- **The number of saturated extended stacks is the count of the class.** -/
+/-- **The number of saturated extended stacks is the count of the class.**
+
+Source: derived here. -/
 theorem extendedSaturatedCount_eq_cnt (n k : ℕ) :
     extendedSaturatedCount n k = cnt ESatC 1 (n + 1) k := by
   unfold extendedSaturatedCount cnt

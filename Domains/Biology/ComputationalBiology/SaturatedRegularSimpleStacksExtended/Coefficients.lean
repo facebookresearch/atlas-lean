@@ -45,24 +45,25 @@ section Geom
 variable {S : Type*} [CommRing S]
 
 /-- The geometric series $1/(1-u) = \sum_n u^n$. -/
-noncomputable def geom : S⟦X⟧ := mk 1
+private noncomputable def geom : S⟦X⟧ := mk 1
 
 /-- $\frac{1}{1-u}\cdot(1-u) = 1$. -/
-theorem geom_mul_one_sub : (geom : S⟦X⟧) * (1 - X) = 1 := mk_one_mul_one_sub_eq_one S
+private theorem geom_mul_one_sub : (geom : S⟦X⟧) * (1 - X) = 1 := mk_one_mul_one_sub_eq_one S
 
 /-- Coefficients of the powers of the geometric series:
 $[u^n]\,(1-u)^{-(d+1)} = \binom{d+n}{d}$. -/
-theorem coeff_geom_pow (d n : ℕ) : coeff n ((geom : S⟦X⟧) ^ (d + 1)) = ((d + n).choose d : S) := by
+private theorem coeff_geom_pow (d n : ℕ) :
+    coeff n ((geom : S⟦X⟧) ^ (d + 1)) = ((d + n).choose d : S) := by
   rw [geom, mk_one_pow_eq_mk_choose_add, coeff_mk]
 
 /-- The derivative of the geometric series: $(1/(1-u))' = 1/(1-u)^2$. -/
-theorem derivative_geom : d⁄dX (geom : S⟦X⟧) = geom ^ 2 := by
+private theorem derivative_geom : d⁄dX (geom : S⟦X⟧) = geom ^ 2 := by
   ext n
   rw [coeff_derivative, coeff_geom_pow 1 n, geom, coeff_mk]
   simp [add_comm]
 
 /-- Coefficients of $u^p\,(1-u)^{-(d+1)}$. -/
-theorem coeff_X_pow_mul_geom_pow (p d n : ℕ) :
+private theorem coeff_X_pow_mul_geom_pow (p d n : ℕ) :
     coeff n ((X : S⟦X⟧) ^ p * geom ^ (d + 1)) =
       if p ≤ n then (((d + (n - p)).choose d : ℕ) : S) else 0 := by
   rw [coeff_X_pow_mul']
@@ -72,18 +73,22 @@ theorem coeff_X_pow_mul_geom_pow (p d n : ℕ) :
 
 end Geom
 
-/-- The vertex variable $z$ of `ℚ⟦z⟧`. -/
+/-- **The vertex variable $z$ of `ℚ⟦z⟧`.**
+
+Source: derived here. -/
 noncomputable abbrev zz : ℚ⟦X⟧ := X
 
-/-- The weight $s = z + z^2$ of a marked face (one or two free vertices). -/
+/-- **The weight $s = z + z^2$ of a marked face (one or two free vertices).**
+
+Source: derived here. -/
 noncomputable def sz : ℚ⟦X⟧ := zz + zz ^ 2
 
 /-- The Lagrange kernel $\Phi(u) = z^2\,\bigl(s/(1-u)^2 + u/(1-u)\bigr)$ over `ℚ⟦z⟧`. -/
-noncomputable def kernel : (ℚ⟦X⟧)⟦X⟧ := C (zz ^ 2) * (C sz * geom ^ 2 + X * geom)
+private noncomputable def kernel : (ℚ⟦X⟧)⟦X⟧ := C (zz ^ 2) * (C sz * geom ^ 2 + X * geom)
 
 /-- **Powers of the kernel.**
 $\Phi^K = z^{2K}\sum_{t \le K}\binom{K}{t}s^t u^{K-t}(1-u)^{-(K+t)}$. -/
-theorem kernel_pow (K : ℕ) :
+private theorem kernel_pow (K : ℕ) :
     kernel ^ K = ∑ t ∈ Finset.range (K + 1),
       C (zz ^ (2 * K) * sz ^ t * (K.choose t : ℚ⟦X⟧)) * (X ^ (K - t) * geom ^ (K + t)) := by
   rw [kernel, mul_pow, add_pow, Finset.mul_sum]
@@ -100,13 +105,13 @@ theorem kernel_pow (K : ℕ) :
 variable {N A : (ℚ⟦X⟧)⟦X⟧}
 
 /-- The constant coefficient of `A` vanishes when $A = y\,(\dots)$. -/
-theorem constantCoeff_eq_zero_of_eq_X_mul {B : (ℚ⟦X⟧)⟦X⟧} (hA : A = X * B) :
+private theorem constantCoeff_eq_zero_of_eq_X_mul {B : (ℚ⟦X⟧)⟦X⟧} (hA : A = X * B) :
     constantCoeff A = 0 := by
   rw [hA, map_mul, constantCoeff_X, zero_mul]
 
 /-- **The geometric series at `A`.** If $N = 1 + AN$ and $A(0) = 0$, then
 $\frac{1}{1-u}$ evaluated at `A` is `N`. -/
-theorem subst_geom_eq (hN : N = 1 + A * N) (hA0 : constantCoeff A = 0) :
+private theorem subst_geom_eq (hN : N = 1 + A * N) (hA0 : constantCoeff A = 0) :
     subst A (geom : (ℚ⟦X⟧)⟦X⟧) = N := by
   have hs := HasSubst.of_constantCoeff_zero' hA0
   have hC : ∀ c : ℚ⟦X⟧, subst A (C c : (ℚ⟦X⟧)⟦X⟧) = C c := fun c => by
@@ -124,7 +129,7 @@ theorem subst_geom_eq (hN : N = 1 + A * N) (hA0 : constantCoeff A = 0) :
 
 /-- **`A` solves the Lagrange equation.** If $N = 1 + AN$ and $A = y z^2 (AN + sN^2)$, then
 $A = y\,\Phi(A)$. -/
-theorem eq_X_mul_subst_kernel (hN : N = 1 + A * N)
+private theorem eq_X_mul_subst_kernel (hN : N = 1 + A * N)
     (hA : A = X * C (zz ^ 2) * (A * N + C sz * N ^ 2)) :
     A = X * subst A kernel := by
   have hA0 : constantCoeff A = 0 :=
@@ -140,7 +145,7 @@ theorem eq_X_mul_subst_kernel (hN : N = 1 + A * N)
   ring
 
 /-- **The derivative of $u^m(1-u)^{-r}$.** -/
-theorem derivative_X_pow_mul_geom_pow (m r : ℕ) :
+private theorem derivative_X_pow_mul_geom_pow (m r : ℕ) :
     d⁄dX ((X : (ℚ⟦X⟧)⟦X⟧) ^ m * geom ^ r) =
       C (m : ℚ⟦X⟧) * (X ^ (m - 1) * geom ^ r) + C (r : ℚ⟦X⟧) * (X ^ m * geom ^ (r + 1)) := by
   simp only [Derivation.leibniz, smul_eq_mul, derivative_pow, derivative_geom, derivative_X]
@@ -149,14 +154,16 @@ theorem derivative_X_pow_mul_geom_pow (m r : ℕ) :
   · rw [map_natCast, map_natCast, Nat.add_sub_cancel, pow_succ geom (r + 1), pow_two]
     ring
 
-/-- **Coefficient of one summand of the Lagrange formula.** -/
+/-- **Coefficient of one summand of the Lagrange formula.**
+
+Source: derived here. -/
 noncomputable def termCoeff (K m r t : ℕ) : ℚ :=
   (K.choose t : ℚ) *
     ((m : ℚ) * (if m ≤ t then (((K + t + r - 1) + (t - m)).choose (K + t + r - 1) : ℚ) else 0) +
       (r : ℚ) * (if m + 1 ≤ t then (((K + t + r) + (t - m - 1)).choose (K + t + r) : ℚ) else 0))
 
 /-- The coefficient $[u^{K-1}]$ of $(u^m(1-u)^{-r})'\,\Phi^K$ as a sum over `t`. -/
-theorem coeff_derivative_mul_kernel_pow {K : ℕ} (hK : 1 ≤ K) (m r : ℕ) :
+private theorem coeff_derivative_mul_kernel_pow {K : ℕ} (hK : 1 ≤ K) (m r : ℕ) :
     coeff (K - 1) (d⁄dX ((X : (ℚ⟦X⟧)⟦X⟧) ^ m * geom ^ r) * kernel ^ K) =
       ∑ t ∈ Finset.range (K + 1),
         zz ^ (2 * K) * sz ^ t * C (termCoeff K m r t) := by
@@ -207,7 +214,8 @@ theorem coeff_derivative_mul_kernel_pow {K : ℕ} (hK : 1 ≤ K) (m r : ℕ) :
     ring
 
 /-- Coefficients of $(1+z)^t$. -/
-theorem coeff_one_add_X_pow_rat (t j : ℕ) : coeff j ((1 + X : ℚ⟦X⟧) ^ t) = (t.choose j : ℚ) := by
+private theorem coeff_one_add_X_pow_rat (t j : ℕ) :
+    coeff j ((1 + X : ℚ⟦X⟧) ^ t) = (t.choose j : ℚ) := by
   have h : ((1 + X : ℚ⟦X⟧) ^ t) = (((1 + Polynomial.X) ^ t : Polynomial ℚ) : ℚ⟦X⟧) := by
     push_cast
     rfl
@@ -215,7 +223,7 @@ theorem coeff_one_add_X_pow_rat (t j : ℕ) : coeff j ((1 + X : ℚ⟦X⟧) ^ t)
 
 /-- **The vertex coefficients.** $[z^n]\,z^{2K}s^t = \binom{t}{n-2K-t}$, which is `0` when
 $n < 2K + t$. -/
-theorem coeff_zz_pow_mul_sz_pow (K t n : ℕ) :
+private theorem coeff_zz_pow_mul_sz_pow (K t n : ℕ) :
     coeff n (zz ^ (2 * K) * sz ^ t) =
       if 2 * K + t ≤ n then (t.choose (n - (2 * K + t)) : ℚ) else 0 := by
   have h : zz ^ (2 * K) * sz ^ t = X ^ (2 * K + t) * (1 + X) ^ t := by
@@ -231,8 +239,7 @@ $A = y z^2 (AN + sN^2)$, then for $K \ge 1$,
 $$[z^n y^K]\,A^m N^r = \frac{1}{K}\sum_{t=0}^{K} c_{K,m,r}(t)\binom{t}{n-2K-t},$$
 with $c_{K,m,r}(t)$ = `termCoeff K m r t`.
 
-Source: R. P. Stanley, *Enumerative Combinatorics, Volume 2*, Cambridge University Press (1999),
-Theorem 5.4.2. -/
+Source: derived here from the Lagrange–Bürmann coefficient formula `fps_lagrange_burmann_coeff'`. -/
 theorem coeff_coeff_pow_mul_pow (hN : N = 1 + A * N)
     (hA : A = X * C (zz ^ 2) * (A * N + C sz * N ^ 2)) {K : ℕ} (hK : 1 ≤ K) (m r n : ℕ) :
     coeff n (coeff K (A ^ m * N ^ r)) =

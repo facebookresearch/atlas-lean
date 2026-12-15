@@ -29,21 +29,27 @@ All of them, and all classes built from them by `Concat` and the wrappings, are 
 
 namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended
 
-/-- Saturated stacks: no two visible vertices at distance at least `2`. -/
+/-- **Saturated stacks: no two visible vertices at distance at least `2`.**
+
+Source: derived here. -/
 def IsS : Cls := fun a b D =>
   Base a b D ∧ ∀ u v, Vis a b D u → Vis a b D v → u + 2 ≤ v → False
 
-/-- Saturated stacks without visible vertices. -/
+/-- **Saturated stacks without visible vertices.**
+
+Source: derived here. -/
 def IsN : Cls := fun a b D => Base a b D ∧ ∀ v, ¬ Vis a b D v
 
-/-- Saturated stacks in which only the last vertex may be visible. -/
+/-- **Saturated stacks in which only the last vertex may be visible.**
+
+Source: derived here. -/
 def IsNlast : Cls := fun a b D => Base a b D ∧ ∀ v, Vis a b D v → v + 1 = b
 
 /-- Saturated stacks in which the first vertex is visible and only the first two may be. -/
-def IsSfirst : Cls := fun a b D => Base a b D ∧ Vis a b D a ∧ ∀ v, Vis a b D v → v ≤ a + 1
+private def IsSfirst : Cls := fun a b D => Base a b D ∧ Vis a b D a ∧ ∀ v, Vis a b D v → v ≤ a + 1
 
 /-- Internally saturated stacks containing the arc $(a, b-1)$. -/
-def IsArc : Cls := fun a b D => Base a b D ∧ (a, b - 1) ∈ D
+private def IsArc : Cls := fun a b D => Base a b D ∧ (a, b - 1) ∈ D
 
 /-! ### Shift invariance of the primitive notions -/
 
@@ -51,7 +57,7 @@ section Shift
 
 variable {c : ℕ} {D : Finset (ℕ × ℕ)}
 
-theorem free_shift {v : ℕ} : Free (shift c D) (v + c) ↔ Free D v := by
+private theorem free_shift {v : ℕ} : Free (shift c D) (v + c) ↔ Free D v := by
   constructor
   · intro h q hq
     have := h _ (shift_mem_shift.mpr hq)
@@ -63,7 +69,7 @@ theorem free_shift {v : ℕ} : Free (shift c D) (v + c) ↔ Free D v := by
     simp only
     omega
 
-theorem cov_shift {v : ℕ} : Cov (shift c D) (v + c) ↔ Cov D v := by
+private theorem cov_shift {v : ℕ} : Cov (shift c D) (v + c) ↔ Cov D v := by
   constructor
   · rintro ⟨p, hp, h⟩
     obtain ⟨q, hq, rfl⟩ := mem_shift.mp hp
@@ -71,7 +77,7 @@ theorem cov_shift {v : ℕ} : Cov (shift c D) (v + c) ↔ Cov D v := by
   · rintro ⟨q, hq, h⟩
     exact ⟨_, shift_mem_shift.mpr hq, by simp only; omega⟩
 
-theorem crosses_shift_iff {D : Finset (ℕ × ℕ)} {u v : ℕ} :
+private theorem crosses_shift_iff {D : Finset (ℕ × ℕ)} {u v : ℕ} :
     (∃ p ∈ shift c D, Crosses p (u + c) (v + c)) ↔ ∃ p ∈ D, Crosses p u v := by
   constructor
   · rintro ⟨p, hp, h⟩
@@ -80,7 +86,7 @@ theorem crosses_shift_iff {D : Finset (ℕ × ℕ)} {u v : ℕ} :
   · rintro ⟨q, hq, h⟩
     exact ⟨_, shift_mem_shift.mpr hq, by unfold Crosses at h ⊢; simp only; omega⟩
 
-theorem noCross_shift : NoCross (shift c D) ↔ NoCross D := by
+private theorem noCross_shift : NoCross (shift c D) ↔ NoCross D := by
   constructor
   · intro h p hp q hq
     have := h _ (shift_mem_shift.mpr hp) _ (shift_mem_shift.mpr hq)
@@ -93,7 +99,7 @@ theorem noCross_shift : NoCross (shift c D) ↔ NoCross D := by
     simp only
     omega
 
-theorem simple_shift : Simple (shift c D) ↔ Simple D := by
+private theorem simple_shift : Simple (shift c D) ↔ Simple D := by
   constructor
   · intro h p hp q hq hpq
     have := h _ (shift_mem_shift.mpr hp) _ (shift_mem_shift.mpr hq) (by
@@ -110,7 +116,7 @@ theorem simple_shift : Simple (shift c D) ↔ Simple D := by
     simp only
     omega
 
-theorem vis_shift {a b v : ℕ} : Vis (a + c) (b + c) (shift c D) (v + c) ↔ Vis a b D v := by
+private theorem vis_shift {a b v : ℕ} : Vis (a + c) (b + c) (shift c D) (v + c) ↔ Vis a b D v := by
   unfold Vis
   rw [free_shift, cov_shift]
   constructor
@@ -119,7 +125,7 @@ theorem vis_shift {a b v : ℕ} : Vis (a + c) (b + c) (shift c D) (v + c) ↔ Vi
   · rintro ⟨h1, h2, h3, h4⟩
     exact ⟨by omega, by omega, h3, h4⟩
 
-theorem vis_shift' {a b w : ℕ} :
+private theorem vis_shift' {a b w : ℕ} :
     Vis (a + c) (b + c) (shift c D) w ↔ ∃ v, w = v + c ∧ Vis a b D v := by
   constructor
   · intro h
@@ -128,7 +134,7 @@ theorem vis_shift' {a b w : ℕ} :
   · rintro ⟨v, rfl, h⟩
     exact vis_shift.mpr h
 
-theorem intSat_shift {a b : ℕ} : IntSat (a + c) (b + c) (shift c D) ↔ IntSat a b D := by
+private theorem intSat_shift {a b : ℕ} : IntSat (a + c) (b + c) (shift c D) ↔ IntSat a b D := by
   constructor
   · intro h u v hu hv huv fu fv
     have := h (u + c) (v + c) (by omega) (by omega) (by omega) (free_shift.mpr fu)
@@ -140,7 +146,7 @@ theorem intSat_shift {a b : ℕ} : IntSat (a + c) (b + c) (shift c D) ↔ IntSat
     rw [crosses_shift_iff, cov_shift, cov_shift]
     exact h u' v' (by omega) (by omega) (by omega) (free_shift.mp fu) (free_shift.mp fv)
 
-theorem base_shift {a b : ℕ} (hD : D ⊆ box a b) :
+private theorem base_shift {a b : ℕ} (hD : D ⊆ box a b) :
     Base (a + c) (b + c) (shift c D) ↔ Base a b D := by
   unfold Base
   rw [noCross_shift, simple_shift, intSat_shift]
@@ -193,7 +199,7 @@ theorem shiftInv_isNlast : ShiftInv IsNlast := by
     have := h v hv
     omega
 
-theorem shiftInv_isSfirst : ShiftInv IsSfirst := by
+private theorem shiftInv_isSfirst : ShiftInv IsSfirst := by
   intro a b c D hD
   unfold IsSfirst
   rw [base_shift hD, vis_shift]
@@ -206,7 +212,7 @@ theorem shiftInv_isSfirst : ShiftInv IsSfirst := by
     have := h v hv
     omega
 
-theorem shiftInv_isArc : ShiftInv IsArc := by
+private theorem shiftInv_isArc : ShiftInv IsArc := by
   intro a b c D hD
   unfold IsArc
   rw [base_shift hD]
@@ -230,7 +236,7 @@ theorem shiftInv_isArc : ShiftInv IsArc := by
       exact absurd (hq' ▸ hq) hb
   rw [e]
 
-theorem shiftInv_emp : ShiftInv Emp := by
+private theorem shiftInv_emp : ShiftInv Emp := by
   intro a b c D hD
   simp only [Emp]
   constructor
@@ -287,7 +293,7 @@ theorem ShiftInv.concat {P Q : Cls} (hP : ShiftInv P) (hQ : ShiftInv Q) :
       (hQ _ _ _ _ h₂).mpr hQ'⟩
 
 /-- The shifted wrapping arc. -/
-theorem shift_insert_arc (c a b : ℕ) (hab : a + 3 ≤ b) (D : Finset (ℕ × ℕ)) :
+private theorem shift_insert_arc (c a b : ℕ) (hab : a + 3 ≤ b) (D : Finset (ℕ × ℕ)) :
     shift c (insert (a, b - 1) D) = insert (a + c, b + c - 1) (shift c D) := by
   rw [shift_insert]
   congr 2

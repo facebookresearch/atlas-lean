@@ -28,36 +28,68 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-/-- A block: an arc with a nonempty saturated interior. -/
+/-- **A block: an arc with a nonempty saturated interior.**
+
+Source: derived here. -/
 def Blk : Cls := Wrap IsS
 
-/-- Two arcs at the left terminal, the inner one a block, then a saturated stack. -/
+/-- **Two arcs at the left terminal, the inner one a block, then a saturated stack.**
+
+Source: derived here. -/
 def LeftTwo : Cls := WrapL (Concat Blk IsS)
 
-/-- Two arcs at the right terminal. -/
+/-- **Two arcs at the right terminal.**
+
+Source: derived here. -/
 def RightTwo : Cls := WrapR (Concat IsS Blk)
 
-/-- Type $A_1$: two arcs at the left terminal and none at the right. -/
+/-- **Type $A_1$: two arcs at the left terminal and none at the right.**
+
+Source: derived here, after the primary component type $A_1$ of Q. Guo, Y. Jin, L. H. Sun and M.
+Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087
+(2021), §4, Table 2. -/
 def FamA1 : Cls := Concat LeftTwo (Concat IsN (Or Pt1 Pt2))
 
-/-- Type $A_2$: two arcs at the left terminal, one at the right, joined to each other. -/
+/-- **Type $A_2$: two arcs at the left terminal, one at the right, joined to each other.**
+
+Source: derived here, after the primary component type $A_2$ of Q. Guo, Y. Jin, L. H. Sun and M.
+Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087
+(2021), §4, Table 2. -/
 def FamA2 : Cls := WrapL (Concat Blk IsNlast)
 
-/-- Type $A_3$: two arcs at the left terminal, one at the right, not joined. -/
+/-- **Type $A_3$: two arcs at the left terminal, one at the right, not joined.**
+
+Source: derived here, after the primary component type $A_3$ of Q. Guo, Y. Jin, L. H. Sun and M.
+Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087
+(2021), §4, Table 2. -/
 def FamA3 : Cls := Concat LeftTwo (Concat IsN (Wrap IsNlast))
 
-/-- Type $A_4$: one arc at each terminal, joining them. -/
+/-- **Type $A_4$: one arc at each terminal, joining them.**
+
+Source: derived here, after the primary component type $A_4$ of Q. Guo, Y. Jin, L. H. Sun and M.
+Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087
+(2021), §4, Table 2. -/
 def FamA4 : Cls := Wrap IsN
 
-/-- Type $A_5$: two arcs at each terminal, two of them joining the terminals. -/
+/-- **Type $A_5$: two arcs at each terminal, two of them joining the terminals.**
+
+Source: derived here, after the primary component type $A_5$ of Q. Guo, Y. Jin, L. H. Sun and M.
+Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087
+(2021), §4, Table 2. -/
 def FamA5 : Cls := WrapLR (Concat Blk (Concat IsS Blk))
 
-/-- Type $A_6$: two arcs at each terminal, none joining them. -/
+/-- **Type $A_6$: two arcs at each terminal, none joining them.**
+
+Source: derived here, after the primary component type $A_6$ of Q. Guo, Y. Jin, L. H. Sun and M.
+Weng, *A semi-bijective algorithm for saturated extended 2-regular simple stacks*, arXiv:2112.13087
+(2021), §4, Table 2. -/
 def FamA6 : Cls := Concat LeftTwo (Concat IsS RightTwo)
 
 /-! ### Type `A₄` -/
 
-/-- **The structures of type $A_4$ are saturated extended stacks.** -/
+/-- **The structures of type $A_4$ are saturated extended stacks.**
+
+Source: derived here. -/
 theorem famA4_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA4 a b D) :
     ESatC a b D := by
   obtain ⟨D', -, hD', rfl, hN⟩ := h
@@ -121,7 +153,9 @@ theorem famA4_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
     have := mem_box.mp (hD' hp)
     exact hv.2.2.2 ⟨p, Finset.mem_insert_of_mem hp, h1, h2, by omega⟩
 
-/-- **A saturated extended stack with one arc at each terminal has type $A_4$.** -/
+/-- **A saturated extended stack with one arc at each terminal has type $A_4$.**
+
+Source: derived here. -/
 theorem famA4_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : ESatC a b D)
     (hda : degree D a ≤ 1) (hdb : degree D (b - 1) ≤ 1) : FamA4 a b D := by
   classical

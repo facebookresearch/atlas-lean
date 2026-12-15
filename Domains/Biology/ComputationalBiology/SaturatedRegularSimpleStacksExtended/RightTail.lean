@@ -31,19 +31,25 @@ namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExten
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 
-/-- The capacity of a vertex when only the last vertex of the interval is a terminal. -/
+/-- **The capacity of a vertex when only the last vertex of the interval is a terminal.**
+
+Source: derived here. -/
 def capR (b v : ℕ) : ℕ := if v + 1 = b then 2 else 1
 
-/-- **Saturated stacks whose last vertex has capacity `2`.** -/
+/-- **Saturated stacks whose last vertex has capacity `2`.**
+
+Source: derived here. -/
 def RSatC : Cls := fun c b E =>
   E ⊆ box c b ∧ NoCross E ∧ (∀ v, degree E v ≤ capR b v) ∧ IntSat c b E ∧ SatVis c b E ∧
     (degree E (b - 1) ≤ 1 → ∀ v, VisR c b E v → b ≤ v + 2)
 
-/-- The three shapes. -/
+/-- **The three shapes.**
+
+Source: derived here. -/
 def RTail : Cls :=
   Or (Concat IsN (Or Pt1 Pt2)) (Or (Concat IsN (Wrap IsNlast)) (Concat IsS RightTwo))
 
-theorem simple_of_degree_le_one_at_last {b : ℕ} {E : Finset (ℕ × ℕ)}
+private theorem simple_of_degree_le_one_at_last {b : ℕ} {E : Finset (ℕ × ℕ)}
     (hdeg : ∀ v, degree E v ≤ capR b v) (h : degree E (b - 1) ≤ 1) : Simple E := by
   refine simple_iff_degree_le_one.mpr fun v => ?_
   by_cases hv : v + 1 = b
@@ -55,12 +61,13 @@ theorem simple_of_degree_le_one_at_last {b : ℕ} {E : Finset (ℕ × ℕ)}
 
 /-- In a stack whose last vertex has capacity `2`, a visible vertex is visible from the
 right. -/
-theorem visR_of_vis {c b : ℕ} {E : Finset (ℕ × ℕ)} {v : ℕ} (h : Vis c b E v) : VisR c b E v :=
+private theorem visR_of_vis {c b : ℕ} {E : Finset (ℕ × ℕ)} {v : ℕ} (h : Vis c b E v)
+    : VisR c b E v :=
   vis_imp_visR h
 
 /-! ### The shape with no arc at the last vertex -/
 
-theorem rtail_of_degree_zero {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} (h : RSatC c b E)
+private theorem rtail_of_degree_zero {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} (h : RSatC c b E)
     (hd : degree E (b - 1) = 0) : Concat IsN (Or Pt1 Pt2) c b E := by
   obtain ⟨hsub, hnc, hdeg, hint, hsat, hR⟩ := h
   have hsimple : Simple E := simple_of_degree_le_one_at_last hdeg (by omega)
@@ -125,7 +132,7 @@ theorem rtail_of_degree_zero {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)}
 
 /-! ### The shape with one arc at the last vertex -/
 
-theorem rtail_of_degree_one {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} (h : RSatC c b E)
+private theorem rtail_of_degree_one {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} (h : RSatC c b E)
     (hd : degree E (b - 1) = 1) : Concat IsN (Wrap IsNlast) c b E := by
   classical
   obtain ⟨hsub, hnc, hdeg, hint, hsat, hR⟩ := h
@@ -211,7 +218,7 @@ theorem rtail_of_degree_one {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} 
 
 /-! ### The shape with two arcs at the last vertex -/
 
-theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} (h : RSatC c b E)
+private theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} (h : RSatC c b E)
     (hd : degree E (b - 1) = 2) : Concat IsS RightTwo c b E := by
   classical
   obtain ⟨hsub, hnc, hdeg, hint, hsat, hR⟩ := h
@@ -430,7 +437,8 @@ theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} 
 
 /-! ### The three shapes are saturated -/
 
-theorem rsatC_of_shape_one {c b : ℕ} {E : Finset (ℕ × ℕ)} (h : Concat IsN (Or Pt1 Pt2) c b E) :
+private theorem rsatC_of_shape_one {c b : ℕ} {E : Finset (ℕ × ℕ)}
+    (h : Concat IsN (Or Pt1 Pt2) c b E) :
     RSatC c b E := by
   obtain ⟨w, E₁, E₂, hcw, hwb, h₁, h₂, rfl, hN, hPt⟩ := h
   have hE₂ : E₂ = ∅ := by
@@ -468,7 +476,7 @@ theorem rsatC_of_shape_one {c b : ℕ} {E : Finset (ℕ × ℕ)} (h : Concat IsN
     have h6 : b ≤ w + 2 := by rcases hbw with h | h <;> omega
     omega
 
-theorem rsatC_of_shape_two {c b : ℕ} {E : Finset (ℕ × ℕ)}
+private theorem rsatC_of_shape_two {c b : ℕ} {E : Finset (ℕ × ℕ)}
     (h : Concat IsN (Wrap IsNlast) c b E) : RSatC c b E := by
   obtain ⟨r, E₁, E₂, hcr, hrb, h₁, h₂, rfl, hN, hW⟩ := h
   obtain ⟨E₂', hr3, hE₂', rfl, hNl⟩ := hW
@@ -514,12 +522,16 @@ theorem rsatC_of_shape_two {c b : ℕ} {E : Finset (ℕ × ℕ)}
           by have := hb₂' p hp; omega⟩
       · omega
 
-/-- A block is a stack without visible vertices. -/
+/-- **A block is a stack without visible vertices.**
+
+Source: derived here. -/
 theorem blk_isN {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a b D) : IsN a b D := by
   obtain ⟨D', hab, hD', rfl, hS⟩ := h
   exact ⟨(base_insert_iff hab hD').mpr ⟨hS.1, hS.2⟩, not_vis_insert_span (by omega)⟩
 
-/-- A block spans its interval. -/
+/-- **A block spans its interval.**
+
+Source: derived here. -/
 theorem blk_bounds {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a b D) :
     a + 3 ≤ b ∧ (a, b - 1) ∈ D ∧ ∀ p ∈ D, a ≤ p.1 ∧ p.2 < b := by
   obtain ⟨D', hab, hD', rfl, hS⟩ := h
@@ -531,7 +543,7 @@ theorem blk_bounds {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : Blk a b D) :
     omega
 
 /-- **The third shape is saturated.** -/
-theorem rsatC_of_shape_three {c b : ℕ} {E : Finset (ℕ × ℕ)}
+private theorem rsatC_of_shape_three {c b : ℕ} {E : Finset (ℕ × ℕ)}
     (h : Concat IsS RightTwo c b E) : RSatC c b E := by
   obtain ⟨r, E₁, E₂, hcr, hrb, h₁, h₂, rfl, hS, hW⟩ := h
   obtain ⟨Y, hr3, hY, rfl, hcon⟩ := hW
@@ -670,7 +682,9 @@ theorem rsatC_of_shape_three {c b : ℕ} {E : Finset (ℕ × ℕ)}
     rw [h3] at hd
     omega
 
-/-- **The three shapes of a stack whose last vertex has capacity two.** -/
+/-- **The three shapes of a stack whose last vertex has capacity two.**
+
+Source: derived here. -/
 theorem rsatC_iff {c b : ℕ} (hcb : c < b) (E : Finset (ℕ × ℕ)) : RSatC c b E ↔ RTail c b E := by
   constructor
   · intro h
@@ -690,7 +704,9 @@ theorem rsatC_iff {c b : ℕ} (hcb : c < b) (E : Finset (ℕ × ℕ)) : RSatC c 
 
 /-! ### Type `A₂` -/
 
-/-- **The structures of type $A_2$ are saturated extended stacks.** -/
+/-- **The structures of type $A_2$ are saturated extended stacks.**
+
+Source: derived here. -/
 theorem famA2_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA2 a b D) :
     ESatC a b D := by
   obtain ⟨Y, hab3, hY, rfl, hcon⟩ := h
@@ -804,7 +820,9 @@ theorem famA2_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
     omega
 
 /-- **A saturated extended stack with two arcs at the left terminal, one at the right and an
-arc joining them has type $A_2$.** -/
+arc joining them has type $A_2$.**
+
+Source: derived here. -/
 theorem famA2_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : ESatC a b D)
     (hda : degree D a = 2) (hdb : degree D (b - 1) = 1) (hspan : (a, b - 1) ∈ D) :
     FamA2 a b D := by
