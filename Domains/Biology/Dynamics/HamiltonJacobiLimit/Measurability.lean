@@ -90,6 +90,36 @@ theorem measurable_path_prod (q : S → ℝ) (s : ℝ) :
     Measurable fun p : S × (ℕ → (S → S) × ℝ) => JumpHold.path q p.1 p.2 s :=
   measurable_from_prod_countable_right fun x => measurable_path q x s
 
+/-- **The supremum of a right-continuous function on `[0, T]` is a countable supremum.** -/
+theorem iSup_eq_biSup_of_rightContinuous {T : ℝ} (hT : 0 ≤ T) (f : Icc (0 : ℝ) T → ℝ≥0∞)
+    (hf : ∀ a, ContinuousWithinAt f (Ioi a) a) :
+    ⨆ t, f t = ⨆ t ∈ (range fun q : ℚ => projIcc 0 T hT q) ∪ {⟨T, hT, le_rfl⟩}, f t := by
+  set D : Set (Icc (0 : ℝ) T) := (range fun q : ℚ => projIcc 0 T hT q) ∪ {⟨T, hT, le_rfl⟩}
+  refine le_antisymm (iSup_le fun t => ?_) (iSup₂_le fun t _ => le_iSup f t)
+  set c := ⨆ t ∈ D, f t
+  rcases eq_or_lt_of_le t.2.2 with htT | htT
+  · have : t = ⟨T, hT, le_rfl⟩ := Subtype.ext htT
+    rw [this]
+    exact le_iSup₂ (f := fun t (_ : t ∈ D) => f t) _ (Or.inr rfl)
+  · have hcl : t ∈ closure (D ∩ Ioi t) := by
+      rw [Metric.mem_closure_iff]
+      intro ε hε
+      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (lt_min (lt_add_of_pos_right (t : ℝ) hε) htT)
+      have hqT : (q : ℝ) ∈ Icc 0 T :=
+        ⟨t.2.1.trans hq1.le, (hq2.trans_le (min_le_right _ _)).le⟩
+      refine ⟨projIcc 0 T hT q, ⟨Or.inl ⟨q, rfl⟩, ?_⟩, ?_⟩
+      · change t < projIcc 0 T hT q
+        rw [← Subtype.coe_lt_coe, projIcc_of_mem hT hqT]
+        exact hq1
+      · rw [Subtype.dist_eq, projIcc_of_mem hT hqT, Real.dist_eq, abs_sub_comm,
+          abs_of_pos (sub_pos.mpr hq1)]
+        linarith [hq2.trans_le (min_le_left _ _)]
+    have h1 := (hf t).mono (inter_subset_right (s := D)) |>.mem_closure_image hcl
+    have h2 : f '' (D ∩ Ioi t) ⊆ Iic c := by
+      rintro _ ⟨s, ⟨hsD, -⟩, rfl⟩
+      exact le_iSup₂ (f := fun t (_ : t ∈ D) => f t) s hsD
+    exact closure_minimal h2 isClosed_Iic h1
+
 end Measurability
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
