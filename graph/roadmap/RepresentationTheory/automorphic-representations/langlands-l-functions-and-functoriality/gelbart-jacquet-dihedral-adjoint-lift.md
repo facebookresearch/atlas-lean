@@ -2,11 +2,11 @@
 
 Let $K$ be a number field, write $\mathbb A_K$ for its adele ring, and let $\sigma=\bigotimes'_v\sigma_v$ be a [cuspidal automorphic representation](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md) of $\mathrm{GL}_2(\mathbb A_K)$. Suppose that $\sigma\otimes\eta\cong\sigma$ for a nontrivial idele class character $\eta$ of $K$.
 
-The character $\eta$ is quadratic. Let $E/K$ be its associated quadratic extension, let $\theta$ be an idele class quasicharacter of $E$ such that $\sigma\cong\mathrm{AI}_{E/K}(\theta)$, and let $\theta'$ be the conjugate of $\theta$ under the nontrivial element of $\operatorname{Gal}(E/K)$. Write $\pi(\theta(\theta')^{-1})=\mathrm{AI}_{E/K}(\theta(\theta')^{-1})$ for the degree-two automorphic representation attached to that character, allowing it to be noncuspidal. Let $P_{2,1}$ be the standard parabolic subgroup of $\mathrm{GL}_3$ with Levi subgroup $\mathrm{GL}_2\times\mathrm{GL}_1$, and let $\operatorname{Ind}$ denote adelic parabolic induction.
+The character $\eta$ is quadratic. Let $E/K$ be its associated quadratic extension, let $\theta$ be an idele class quasicharacter of $E$ such that $\sigma\cong\mathrm{AI}_{E/K}(\theta)$, and let $\theta'$ be the conjugate of $\theta$ under the nontrivial element of $\operatorname{Gal}(E/K)$. Write $\pi(\theta(\theta')^{-1})=\mathrm{AI}_{E/K}(\theta(\theta')^{-1})$ for the degree-two automorphic representation attached to that character, allowing it to be noncuspidal. Let $P$ be the standard parabolic subgroup of $\mathrm{GL}_3$ with Levi subgroup $\mathrm{GL}_2\times\mathrm{GL}_1$, and let $\operatorname{Ind}$ denote adelic parabolic induction.
 
 There is an automorphic noncuspidal representation
 $$
-A\cong\operatorname{Ind}\bigl(\mathrm{GL}_3(\mathbb A_K),P_{2,1};\pi(\theta(\theta')^{-1}),\eta\bigr)
+A\cong\operatorname{Ind}\bigl(\mathrm{GL}_3(\mathbb A_K),P;\pi(\theta(\theta')^{-1}),\eta\bigr)
 $$
 whose local components $A_v$ are [local adjoint lifts](gelbart-jacquet-local-adjoint-lift.md) of $\sigma_v$ at every place.
 
