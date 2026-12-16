@@ -28,19 +28,6 @@ normally convergent series of holomorphic functions.
 
 open Set Metric Filter Topology ENNReal
 
-/-- **Normal convergence gives summable real sup norms.** Let $E$ be a seminormed additive
-commutative group, $S$ a subset of a type $X$ and $f_n \colon X \to E$ for $n \in \mathbb{N}$.
-If the series $\sum_n f_n$ converges normally on $S$, that is
-$\sum_n \sup_{x \in S} \|f_n(x)\| < \infty$ with the suprema taken in $[0, \infty]$, then the
-sequence of sup norms $\left(\sup_{x \in S} \|f_n(x)\|\right)_n$, viewed as real numbers, is
-summable. -/
-theorem ConvergesNormallyOn.summable_toReal_supNormOn
-    {X E : Type*} [SeminormedAddCommGroup E]
-    {f : ℕ → X → E} {S : Set X}
-    (hf : ConvergesNormallyOn f S) :
-    Summable (fun n => (supNormOn (f n) S).toReal) :=
-  ENNReal.summable_toReal hf
-
 /-- **Pointwise bound by a finite sup norm.** Let $E$ be a seminormed additive commutative
 group, $S$ a subset of a type $X$ and $g \colon X \to E$. If the supremum norm
 $\sup_{y \in S} \|g(y)\|$, taken in $[0, \infty]$, is finite, then for every $x \in S$ the real
@@ -59,7 +46,7 @@ theorem ConvergesNormallyOn.summable_norm
     {X E : Type*} [SeminormedAddCommGroup E]
     {f : Nat → X → E} {S : Set X} (hf : ConvergesNormallyOn f S)
     {x : X} (hx : x ∈ S) : Summable (fun n => norm (f n x)) := by
-  have hsum := hf.summable_toReal_supNormOn
+  have hsum := ENNReal.summable_toReal hf
   exact Summable.of_nonneg_of_le (fun n => norm_nonneg _)
     (fun n => norm_le_toReal_supNormOn (ENNReal.ne_top_of_tsum_ne_top hf n) hx)
     hsum
@@ -90,7 +77,7 @@ theorem ConvergesNormallyOn.tendstoUniformlyOn_tsum_nat
     TendstoUniformlyOn (fun N z => ∑ n ∈ Finset.range N, f n z)
       (fun z => ∑' n, f n z) atTop S := by
   have hsum : Summable (fun n => (supNormOn (f n) S).toReal) :=
-    hf.summable_toReal_supNormOn
+    ENNReal.summable_toReal hf
   exact _root_.tendstoUniformlyOn_tsum_nat hsum
     (fun n z hz => norm_le_toReal_supNormOn (ENNReal.ne_top_of_tsum_ne_top hf n) hz)
 

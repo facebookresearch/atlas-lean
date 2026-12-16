@@ -65,11 +65,6 @@ theorem zrs_rotConfig_monotone : Monotone (kdi_rotConfig) := by
   rw [zrs_rotConfig_apply, zrs_rotConfig_apply]
   exact hle _
 
-/-- Preimages of increasing events under the rotation are increasing. -/
-theorem zrs_rotPreimage_isIncreasing {A : Set (ConfigSpace (Sym2 (Site 2)))}
-    (hA : IsIncreasing A) : IsIncreasing (kdi_rotConfig ⁻¹' A) :=
-  IsUpperSet.preimage hA zrs_rotConfig_monotone
-
 /-- Preimages of measurable events under the rotation are measurable. -/
 theorem zrs_rotPreimage_measurableSet {A : Set (ConfigSpace (Sym2 (Site 2)))}
     (hA : MeasurableSet A) : MeasurableSet (kdi_rotConfig ⁻¹' A) :=
@@ -115,7 +110,8 @@ private theorem zrs_sideFamily_forall {P : Set (ConfigSpace (Sym2 (Site 2))) →
 /-- The rotated copies of an increasing event are increasing. -/
 theorem zrs_sideFamily_isIncreasing {base : Set (ConfigSpace (Sym2 (Site 2)))}
     (hbase : IsIncreasing base) (i : Fin 4) : IsIncreasing (zrs_sideFamily base i) :=
-  zrs_sideFamily_forall (fun _ hA => zrs_rotPreimage_isIncreasing hA) hbase i
+  zrs_sideFamily_forall (P := IsIncreasing)
+    (fun _ hA => IsUpperSet.preimage hA zrs_rotConfig_monotone) hbase i
 
 /-- The rotated copies of a measurable event are measurable. -/
 theorem zrs_sideFamily_measurableSet {base : Set (ConfigSpace (Sym2 (Site 2)))}

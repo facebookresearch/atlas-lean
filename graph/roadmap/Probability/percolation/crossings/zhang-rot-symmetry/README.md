@@ -2,7 +2,7 @@
 
 - [Zrs rot Config apply](zrs-rot-config-apply.md)
 - [Zrs rot Config monotone](zrs-rot-config-monotone.md)
-- [Zrs rot Preimage is Increasing](zrs-rot-preimage-is-increasing.md)
+- [Preimage of an upper set under a monotone map](zrs-rot-preimage-is-increasing.md)
 - [Zrs rot Preimage measurable Set](zrs-rot-preimage-measurable-set.md)
 - [Zrs rot Preimage measure Real](zrs-rot-preimage-measure-real.md)
 - [Zrs rot](zrs-rot.md)
