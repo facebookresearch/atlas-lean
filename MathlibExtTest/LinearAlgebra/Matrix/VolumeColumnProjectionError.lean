@@ -61,7 +61,7 @@ example : mean 0 = 5 ∧ mean 1 = 8 / 5 ∧ mean 2 = 0 := by
       show ({0, 2} : Finset (Fin 3)) ≠ {1, 2} by decide]
   have z₃ : Z 3 = 0 := by norm_num [Z, s₃, weights, Fin.prod_univ_three]
   have f (k : ℕ) (hk : k ≤ A.rank) : mean k = (k + 1 : ℝ) * Z (k + 1) / Z k :=
-    (volume_sampling_column_projection_error A hk).2
+    (volume_sampling_column_projection_error A hk).2.2
   rw [f 0 (by omega), f 1 (by omega), f 2 rankA, z₀, z₁, z₂, z₃]; norm_num
 
 end ColumnVolumeTests
