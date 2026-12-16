@@ -14,15 +14,24 @@ import MathlibExt.Computability.BinaryNatEncoding
 /-!
 # Tests for the canonical code of lists
 
-The code of a list of natural numbers splits at its head (`bitEncode_cons`) and is the
-concatenation of the self-delimiting codes of its elements (`bitEncode_eq_flatMap`), checked
-against its value on `[1, 2]` and on the empty list. The code of a list of bits has three bits
-per bit (`length_bitEncode_list`), on four bits and on the empty list.
+The code of a list splits at its head (`bitEncode_cons`) and is the concatenation of the
+self-delimiting codes of its elements (`bitEncode_eq_flatMap`), for an encoded type in any
+universe; both are checked against the value of the code on `[1, 2]` and on the empty list. The
+code of a list of bits has three bits per bit (`length_bitEncode_list`), on four bits and on the
+empty list.
 -/
 
 namespace CSLibExtTest.Computability.Complexity.PairEncodingConverter
 
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.DenseSAT.Converter
+
+universe u
+
+/-- Both list lemmas apply to an encoded type in any universe. -/
+example {α : Type u} [MetaMathlibExt.BitstringEncoding α] (a : α) (l : List α) :
+    bitEncode (a :: l) = delimit (bitEncode a) ++ bitEncode l ∧
+      bitEncode (a :: l) = (a :: l).flatMap fun b => delimit (bitEncode b) :=
+  ⟨bitEncode_cons a l, bitEncode_eq_flatMap (a :: l)⟩
 
 /-- The code of `[1, 2]` splits at its head. -/
 example : bitEncode ([1, 2] : List ℕ) = delimit (bitEncode (1 : ℕ)) ++ bitEncode ([2] : List ℕ) :=
