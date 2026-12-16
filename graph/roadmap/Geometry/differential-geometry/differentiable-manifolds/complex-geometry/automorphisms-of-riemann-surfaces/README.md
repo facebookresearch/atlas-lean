@@ -9,7 +9,7 @@
 - [Stabilizer Multiplier](stabilizer-multiplier.md)
 - [Stabilizer Multiplier apply](stabilizer-multiplier-apply.md)
 - [The multiplier of a finite stabilizer is injective](stabilizer-multiplier-injective.md)
-- [Finite stabilizers of holomorphic actions are cyclic](is-cyclic-stabilizer.md)
+- [Finite group admitting an injective monoid homomorphism into a domain is cyclic](is-cyclic-stabilizer.md)
 
 ## Automorphism bounds
 

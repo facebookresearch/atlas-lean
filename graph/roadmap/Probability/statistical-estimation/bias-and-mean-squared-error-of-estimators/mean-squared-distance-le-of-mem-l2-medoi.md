@@ -1,3 +1,4 @@
-# Mean Squared Distance le of mem l2 Medoid Set
+# Division by a nonnegative element preserves inequality
 
-An `L²`-medoid has the least mean squared distance to the sample among the sampled points.
+In a group with zero equipped with a compatible partial order, if $a \le b$ and $0 \le c$,
+then $a / c \le b / c$.

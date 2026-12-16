@@ -103,16 +103,6 @@ abbrev GrowthType := Antisymmetrization GrowthFunction (· ≤ ·)
 /-- Send a generalized growth function to its quasi-equivalence class. -/
 def growthType (f : GrowthFunction) : GrowthType := toAntisymmetrization (· ≤ ·) f
 
-/-- Comparison of growth types agrees with quasi-domination of representatives. -/
-theorem growthType_le_iff (f g : GrowthFunction) :
-    growthType f ≤ growthType g ↔ QuasiDominated f g :=
-  toAntisymmetrization_le_toAntisymmetrization_iff
-
-/-- Equality of growth types is exactly quasi-equivalence of representatives. -/
-theorem growthType_eq_iff (f g : GrowthFunction) :
-    growthType f = growthType g ↔ QuasiEquivalent f g :=
-  toAntisymmetrization_eq (· ≤ ·) f g
-
 /-- Extend a discrete growth function by evaluating it at the ceiling of the radius. -/
 noncomputable def ofNatCeil (f : ℕ →o ℕ) : GrowthFunction :=
   ⟨⟨fun r ↦ f ⌈(r : ℝ)⌉₊, fun _ _ hrs ↦ Nat.cast_le.mpr (f.monotone (Nat.ceil_mono hrs))⟩⟩
@@ -219,9 +209,9 @@ at alternate factorial radii; consecutive factorial heights have unbounded ratio
 theorem exists_incomparable_growth_types : ∃ a b : GrowthType, ¬ a ≤ b ∧ ¬ b ≤ a := by
   refine ⟨growthType (staircase 0), growthType (staircase 1), ?_, ?_⟩
   · exact fun h ↦ staircase_not_dominated (by decide : (0 : ℕ) < 2) (by decide : (0 : ℕ) ≠ 1)
-      ((growthType_le_iff _ _).mp h)
+      (toAntisymmetrization_le_toAntisymmetrization_iff.mp h)
   · exact fun h ↦ staircase_not_dominated (by decide : (1 : ℕ) < 2) (by decide : (1 : ℕ) ≠ 0)
-      ((growthType_le_iff _ _).mp h)
+      (toAntisymmetrization_le_toAntisymmetrization_iff.mp h)
 
 /-- **Quasi-domination and quasi-equivalence of growth functions.** Generalized growth functions are
 precisely the nondecreasing maps on the nonnegative reals. For growth functions `f` and `g`, `g`
@@ -254,7 +244,8 @@ theorem quasiDomination_and_quasiEquivalence :
       (∀ r : ℝ≥0, ofNatFloor β r = (β ⌊(r : ℝ)⌋₊ : ℝ≥0)) ∧
       QuasiEquivalent (ofNatCeil β) (ofNatFloor β)) := by
   refine ⟨fun f ↦ ⟨fun hf ↦ ⟨⟨⟨f, hf⟩⟩, rfl⟩, ?_⟩, fun _ _ ↦ Iff.rfl, fun _ _ ↦ Iff.rfl,
-    quasiEquivalent_equivalence, inferInstance, growthType_eq_iff, growthType_le_iff,
+    quasiEquivalent_equivalence, inferInstance, fun f g ↦ toAntisymmetrization_eq (· ≤ ·) f g,
+    fun _ _ ↦ toAntisymmetrization_le_toAntisymmetrization_iff,
     fun a ↦ ⟨ofAntisymmetrization (· ≤ ·) a, toAntisymmetrization_ofAntisymmetrization _ a⟩,
     exists_incomparable_growth_types,
     fun β ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl, ofNatCeil_quasiEquivalent_ofNatFloor β⟩⟩

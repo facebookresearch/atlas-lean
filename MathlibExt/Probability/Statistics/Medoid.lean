@@ -28,8 +28,6 @@ measures of center and dispersion for samples of ranked tree shapes. Nothing is 
 * `l2MedoidSet d T`: the `L²`-medoid set of the sample `T`.
 * `meanSquaredDistance d T x`: the mean squared distance from `x` to the sample.
 * `l2MedoidSet_nonempty`: a nonempty sample has an `L²`-medoid.
-* `meanSquaredDistance_le_of_mem_l2MedoidSet`: an `L²`-medoid has the least mean squared distance
-  to the sample among the sampled points.
 
 ## References
 
@@ -62,11 +60,5 @@ theorem l2MedoidSet_nonempty (d : X → X → ℝ) {s : ℕ} (T : Fin s → X) (
   obtain ⟨k, -, hk⟩ := Finset.exists_min_image univ (fun k => ∑ j, d (T k) (T j) ^ 2)
     (Finset.univ_nonempty_iff.2 ⟨⟨0, hs⟩⟩)
   exact ⟨T k, ⟨k, rfl⟩, fun k' => hk k' (Finset.mem_univ _)⟩
-
-/-- An `L²`-medoid has the least mean squared distance to the sample among the sampled points. -/
-theorem meanSquaredDistance_le_of_mem_l2MedoidSet (d : X → X → ℝ) {s : ℕ} (T : Fin s → X)
-    {x : X} (hx : x ∈ l2MedoidSet d T) (k : Fin s) :
-    meanSquaredDistance d T x ≤ meanSquaredDistance d T (T k) :=
-  div_le_div_of_nonneg_right (hx.2 k) (Nat.cast_nonneg s)
 
 end MathlibExt.Probability.Statistics.Medoid
