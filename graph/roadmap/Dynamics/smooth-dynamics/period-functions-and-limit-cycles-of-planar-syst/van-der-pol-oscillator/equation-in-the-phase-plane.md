@@ -8,16 +8,13 @@ Its phase point records position $x$ and velocity $v=x'$. In these coordinates t
 
 $$x'=v,\qquad v'=\mu(1-x^2)v-x.$$
 
-A periodic orbit is the image of a nonconstant periodic solution in this plane. A trajectory approaches such an orbit if its distance from the orbit as a set tends to zero. This does not specify a phase on the orbit.
 
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivatives are with respect to real time.
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): the parametrizing solution has a common positive period for position and velocity.
 
 ## Related topics
 
-- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): the distance used for orbital attraction is the infimum of the distances to the points of the orbit.
 
 ## Sources
 

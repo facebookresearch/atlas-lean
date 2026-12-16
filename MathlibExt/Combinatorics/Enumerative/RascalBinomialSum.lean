@@ -52,27 +52,33 @@ private theorem ascents_cons_replicate (b a n : ℕ) :
   change (if b < a then 1 else 0) + wordAscents (replicate (n + 1) a) = _
   rw [ascents_replicate, Nat.add_zero]
 
+/-- If `w₀ ∈ exactWords b z k r` and `w₀` is the only binary word of length `z + k` with `k`
+ones, then `exactWords b z k i` has one element when `i = r` and none otherwise. -/
+private theorem card_exactWords_of_unique {b z k i r : ℕ} {w₀ : List ℕ}
+    (hw₀ : w₀ ∈ exactWords b z k r)
+    (huniq : ∀ w, w.length = z + k → Binary w → w.count 1 = k → w = w₀) :
+    (exactWords b z k i).card = if i = r then 1 else 0 := by
+  have he : exactWords b z k i = if i = r then {w₀} else ∅ := by
+    ext w
+    constructor
+    · intro hw
+      obtain ⟨hlen, hbin, hk, rfl⟩ := mem_exactWords.1 hw
+      obtain rfl := huniq w hlen hbin hk
+      obtain ⟨-, -, -, hr⟩ := mem_exactWords.1 hw₀
+      simp [hr]
+    · split <;> simp_all
+  rw [he]
+  split <;> simp
+
 private theorem card_exactWords_zero_ones (b z i : ℕ) :
     (exactWords b z 0 i).card = if i = 0 then 1 else 0 := by
   have ascent : wordAscents (b :: replicate z 0) = 0 := by
     cases z <;> simp [ascents_cons_replicate, wordAscents]
-  have mem (w : List ℕ) : w ∈ exactWords b z 0 i ↔ w = replicate z 0 ∧ i = 0 := by
-    rw [mem_exactWords]
-    constructor
-    · rintro ⟨hlen, hw, hk, hi⟩
-      have he : w = replicate z 0 := by
-        rw [← show w.length = z by simpa using hlen]
-        exact eq_replicate_of_mem fun x hx => (hw x hx).resolve_right fun h =>
-          not_mem_of_count_eq_zero hk (h ▸ hx)
-      exact ⟨he, hi.symm.trans (he ▸ ascent)⟩
-    · rintro ⟨rfl, rfl⟩
-      simp [Binary, ascent, count_replicate]
-  have he : exactWords b z 0 i = if i = 0 then {replicate z 0} else ∅ := by
-    ext w
-    rw [mem]
-    split <;> simp_all
-  rw [he]
-  split <;> simp
+  refine card_exactWords_of_unique (w₀ := replicate z 0)
+    (by simp [mem_exactWords, Binary, ascent, count_replicate]) fun w hlen hw hk => ?_
+  rw [← show w.length = z by simpa using hlen]
+  exact eq_replicate_of_mem fun x hx => (hw x hx).resolve_right fun h =>
+    not_mem_of_count_eq_zero hk (h ▸ hx)
 
 private theorem card_exactWords_zero_zeros (b k i : ℕ) :
     (exactWords b 0 k i).card = if i = (if k = 0 then 0 else if b < 1 then 1 else 0)
@@ -81,22 +87,10 @@ private theorem card_exactWords_zero_zeros (b k i : ℕ) :
   change (exactWords b 0 k i).card = if i = r then 1 else 0
   have ascent : wordAscents (b :: replicate k 1) = r := by
     cases k <;> simp [r, ascents_cons_replicate, wordAscents]
-  have mem (w : List ℕ) : w ∈ exactWords b 0 k i ↔ w = replicate k 1 ∧ i = r := by
-    rw [mem_exactWords]
-    constructor
-    · rintro ⟨hlen, _, hk, hi⟩
-      have he : w = replicate k 1 := by
-        rw [← hk]
-        exact (replicate_count_eq_of_count_eq_length (hk.trans (by simpa using hlen.symm))).symm
-      exact ⟨he, hi.symm.trans (he ▸ ascent)⟩
-    · rintro ⟨rfl, rfl⟩
-      simp [Binary, ascent]
-  have he : exactWords b 0 k i = if i = r then {replicate k 1} else ∅ := by
-    ext w
-    rw [mem]
-    split <;> simp_all
-  rw [he]
-  split <;> simp
+  refine card_exactWords_of_unique (w₀ := replicate k 1)
+    (by simp [mem_exactWords, Binary, ascent]) fun w hlen _ hk => ?_
+  rw [← hk]
+  exact (replicate_count_eq_of_count_eq_length (hk.trans (by simpa using hlen.symm))).symm
 
 private def consBit (b : ℕ) : List ℕ ↪ List ℕ :=
   ⟨(b :: ·), fun _ _ h => (List.cons.inj h).2⟩

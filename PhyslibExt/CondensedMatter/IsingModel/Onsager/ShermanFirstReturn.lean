@@ -134,33 +134,33 @@ private lemma ons_val_one_add : ((1 : Fin (n + m)).val) = 1 := by
 
 /-! ## C. Concatenation -/
 
+/-- For nonzero `k`, in `Fin k` the cyclic successor of the last index `i`
+(with `i.val + 1 = k`) is `0`. -/
+private lemma ons_fin_add_one_eq_zero {k : ℕ} [NeZero k] {i : Fin k} (h : i.val + 1 = k) :
+    i + 1 = 0 := by
+  cases k with
+  | zero => exact i.elim0
+  | succ k =>
+    have hlast : i = Fin.last k := Fin.eq_last_of_not_lt (by omega)
+    rw [hlast, Fin.last_add_one]
+
 lemma ons_append_succ_left (u : Fin n → E) (w : Fin m → E) (hw : w 0 = u 0) (i : Fin n) :
     Fin.append u w ((Fin.castAdd m i) + 1) = u (i + 1) := by
   have hn := NeZero.pos n
   have hm := NeZero.pos m
   have : NeZero (n + m) := ⟨by omega⟩
   have hi : i.val < n := i.isLt
-  have hsval : ((Fin.castAdd m i) + 1 : Fin (n + m)).val = i.val + 1 := by
-    rw [Fin.val_add, Fin.val_castAdd, ons_val_one_add]
-    exact Nat.mod_eq_of_lt (by omega)
+  have hsval : ((Fin.castAdd m i) + 1 : Fin (n + m)).val = i.val + 1 :=
+    Fin.val_add_one_of_lt' (by rw [Fin.val_castAdd]; omega)
   by_cases hlt : i.val + 1 < n
   · have he : ((Fin.castAdd m i) + 1 : Fin (n + m)) = Fin.castAdd m ⟨i.val + 1, hlt⟩ := by
       apply Fin.ext; rw [hsval, Fin.val_castAdd]
-    have hi1 : (i + 1 : Fin n) = ⟨i.val + 1, hlt⟩ := by
-      apply Fin.ext
-      rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (show 1 < n by omega)]
-      exact Nat.mod_eq_of_lt (by omega)
+    have hi1 : (i + 1 : Fin n) = ⟨i.val + 1, hlt⟩ := Fin.ext (Fin.val_add_one_of_lt' hlt)
     rw [he, Fin.append_left, hi1]
   · have hin : i.val + 1 = n := by omega
     have he : ((Fin.castAdd m i) + 1 : Fin (n + m)) = Fin.natAdd n (0 : Fin m) := by
       apply Fin.ext; rw [hsval, Fin.val_natAdd, Fin.val_zero]; omega
-    have hi1 : (i + 1 : Fin n) = 0 := by
-      apply Fin.ext
-      rw [Fin.val_zero, Fin.val_add, Fin.val_one']
-      rcases eq_or_lt_of_le (Nat.one_le_iff_ne_zero.mpr (NeZero.ne n)) with h1 | h1
-      · subst h1; simp
-      · rw [Nat.mod_eq_of_lt h1, hin, Nat.mod_self]
-    rw [he, Fin.append_right, hi1, hw]
+    rw [he, Fin.append_right, ons_fin_add_one_eq_zero hin, hw]
 
 lemma ons_append_succ_right (u : Fin n → E) (w : Fin m → E) (hw : w 0 = u 0) (i : Fin m) :
     Fin.append u w ((Fin.natAdd n i) + 1) = w (i + 1) := by
@@ -169,30 +169,15 @@ lemma ons_append_succ_right (u : Fin n → E) (w : Fin m → E) (hw : w 0 = u 0)
   have : NeZero (n + m) := ⟨by omega⟩
   have hi : i.val < m := i.isLt
   by_cases hlt : i.val + 1 < m
-  · have hsval : ((Fin.natAdd n i) + 1 : Fin (n + m)).val = n + i.val + 1 := by
-      rw [Fin.val_add, Fin.val_natAdd, ons_val_one_add]
-      exact Nat.mod_eq_of_lt (by omega)
-    have he : ((Fin.natAdd n i) + 1 : Fin (n + m)) = Fin.natAdd n ⟨i.val + 1, hlt⟩ := by
-      apply Fin.ext; rw [hsval, Fin.val_natAdd]; rfl
-    have hi1 : (i + 1 : Fin m) = ⟨i.val + 1, hlt⟩ := by
+  · have he : ((Fin.natAdd n i) + 1 : Fin (n + m)) = Fin.natAdd n ⟨i.val + 1, hlt⟩ := by
       apply Fin.ext
-      rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (show 1 < m by omega)]
-      exact Nat.mod_eq_of_lt (by omega)
+      rw [Fin.val_add_one_of_lt' (by rw [Fin.val_natAdd]; omega), Fin.val_natAdd]; rfl
+    have hi1 : (i + 1 : Fin m) = ⟨i.val + 1, hlt⟩ := Fin.ext (Fin.val_add_one_of_lt' hlt)
     rw [he, Fin.append_right, hi1]
   · have him : i.val + 1 = m := by omega
-    have hsval : ((Fin.natAdd n i) + 1 : Fin (n + m)).val = 0 := by
-      rw [Fin.val_add, Fin.val_natAdd, ons_val_one_add]
-      have : n + i.val + 1 = n + m := by omega
-      rw [this, Nat.mod_self]
     have he : ((Fin.natAdd n i) + 1 : Fin (n + m)) = Fin.castAdd m (0 : Fin n) := by
-      apply Fin.ext; rw [hsval, Fin.val_castAdd, Fin.val_zero]
-    have hi1 : (i + 1 : Fin m) = 0 := by
-      apply Fin.ext
-      rw [Fin.val_zero, Fin.val_add, Fin.val_one']
-      rcases eq_or_lt_of_le (Nat.one_le_iff_ne_zero.mpr (NeZero.ne m)) with h1 | h1
-      · subst h1; simp
-      · rw [Nat.mod_eq_of_lt h1, him, Nat.mod_self]
-    rw [he, Fin.append_left, hi1, hw]
+      rw [ons_fin_add_one_eq_zero (by rw [Fin.val_natAdd]; omega)]; rfl
+    rw [he, Fin.append_left, ons_fin_add_one_eq_zero him, hw]
 
 lemma ons_loopWeight_concat [Fintype E] [DecidableEq E] (Λ : Matrix E E ℂ)
     (u : Fin n → E) (w : Fin m → E) (hw : w 0 = u 0) :
