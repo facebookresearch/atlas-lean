@@ -15,10 +15,9 @@ For the [spill everywhere problem](the-spill-everywhere-problem.md) without hole
 
 ## Expansion
 
-This page becomes ready once these prerequisites of part 2 are stated, each a proof prerequisite:
-
-- a $0/1$ matrix with the consecutive-ones property in each column, such as the point-interval incidence matrix of a family of intervals, is totally unimodular (cited by Bouchez, Darte and Rastello to Berge in the proof of Theorem 2);
-- linear programs with rational data can be solved in polynomial time (for instance by the ellipsoid method of Khachiyan, 1979).
+- Prove that a $0/1$ matrix with the consecutive-ones property in each column, such as the point-interval incidence matrix of a family of intervals, is totally unimodular (used without proof in Bouchez, Darte and Rastello, 2007, proof of Theorem 2, citing C. Berge, *Graphs and Hypergraphs*, 1973).
+- Prove that a matrix obtained from a totally unimodular matrix by appending rows of an identity matrix is totally unimodular (stated without proof in Bouchez, Darte and Rastello, 2007, proof of Theorem 2).
+- Prove that linear programs with rational data can be solved in polynomial time (used without proof in Bouchez, Darte and Rastello, 2007, Section 3).
 
 ## Sources
 
