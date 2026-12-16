@@ -28,15 +28,16 @@ the links over all feasible allocations.
 Utilities and costs take values in the extended reals `EReal`. The source's example of
 proportional fairness needs this: there every utility is the logarithm, and the cost of a link is
 `0` below its capacity and `+∞` from the capacity on. A logarithmic utility also needs a value at
-the rate `0`, which the source does not give; the tests take `-∞`, this module's choice. With
-`Real.log`, which is `0` at `0`, a zero rate would instead look better than a small positive one.
+the rate `0`: the source allows `log 0 = -∞` when it proves that the proportionally fair allocation
+exists (§1.2.2, proof of Theorem 1.2.6, p. 14), and the tests use this value. With `Real.log`,
+which is `0` at `0`, a zero rate would instead look better than a small positive one.
 The objective is computed with `EReal`'s operations: a sum with a term `⊥` is `⊥`, otherwise a sum
 with a term `⊤` is `⊤`, and `a - b = a + -b`.
 
 ## References
 
 * [J.-Y. Le Boudec, *Rate Adaptation, Congestion Control and Fairness: A Tutorial*
-  (§1.2.3)][leboudec2021rate]
+  (§§1.2.2 and 1.2.3)][leboudec2021rate]
 -/
 
 @[expose] public section
