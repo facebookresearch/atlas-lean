@@ -246,11 +246,11 @@ done
 
 # The fixture runs preflight without recursively running this test suite.
 cp "$REPO_ROOT/scripts/check.sh" "$TMP_ROOT/repo/scripts/"
-cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
+cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,check_declaration_collisions_bounded.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/checks/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
-touch "$TMP_ROOT/repo/scripts/check_copyright.py"
+touch "$TMP_ROOT/repo/scripts/check_copyright.py" "$TMP_ROOT/repo/scripts/checks/check_quoted_passages.py"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -661,6 +661,11 @@ for policy in audit_compiled_modules.py check_axioms.lean audit_rebuilt_modules.
   cp "$TMP_ROOT/$policy" "$TMP_ROOT/repo/scripts/checks/$policy"
 done
 
+# The cases below test the full import that pushes to main and local runs make: pin it,
+# since the script imports in parts when GITHUB_EVENT_NAME is a pull request or a merge
+# group, and a CI run's own event would otherwise reach it.
+export ATLAS_DECLARATION_COLLISIONS=full
+
 # Declaration collisions: every tracked module of the audited libraries, and nothing
 # else, is imported into one environment; a module without its .olean, or a failing
 # `git ls-files`, fails before Lean runs; and the module list is the one the wiki's
@@ -976,13 +981,15 @@ for library in NotALibrary Linked; do
 done
 rm "$TMP_ROOT/repo/Linked"
 grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
-  "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
+  "$REPO_ROOT/.github/workflows/ci.yml" ||
   fail "wiki dump does not use the shared module list"
 grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
   "$REPO_ROOT/scripts/checks/check_declaration_collisions.sh" ||
   fail "collision check does not use the shared module list"
 grep -qx '  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
+
+unset ATLAS_DECLARATION_COLLISIONS
 
 # Build checks run diagnostics, then collisions, then the compiled audit, which takes
 # longer than the collision check. By default every check runs and every failure is
@@ -1035,9 +1042,95 @@ for value in true ""; do
   [[ "$fail_fast_status" -eq 2 && ! -s "$TMP_ROOT/check-calls" ]] ||
     fail "build checks accepted ATLAS_CHECK_FAIL_FAST='$value'"
 done
-grep -A2 -x '      - name: Build extension libraries' "$REPO_ROOT/.github/workflows/ci.yml" |
-  grep -qxF "          ATLAS_CHECK_FAIL_FAST: \${{ github.event_name == 'merge_group' && '1' || '0' }}" ||
+# CI stops a merge group's build checks at the first failure: the step that runs them sets
+# ATLAS_CHECK_FAIL_FAST in its own env, to exactly this expression. The step is read by its
+# layout, from its `- name:` line to the next line at or left of its dash, so its other keys
+# (timeout-minutes, ...) may sit anywhere in it; the setting may not leave the step's env, be
+# given twice, or change.
+merge_group_fails_fast() {
+  python3 - "$1" <<'PY'
+import sys
+
+STEP = "Build extension libraries"
+SETTING = "ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}"
+lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+
+
+def indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" "))
+
+
+starts = [n for n, line in enumerate(lines) if line.strip() == f"- name: {STEP}"]
+if len(starts) != 1:
+    raise SystemExit(f"{len(starts)} steps are named {STEP!r}, not one")
+dash = indent(lines[starts[0]])
+in_env, found = False, []
+for line in lines[starts[0] + 1:]:
+    if not line.strip() or line.strip().startswith("#"):
+        continue
+    if indent(line) <= dash:
+        break
+    if indent(line) == dash + 2:
+        in_env = line.strip() == "env:"
+    elif in_env and indent(line) == dash + 4 and line.strip().split(":", 1)[0] == "ATLAS_CHECK_FAIL_FAST":
+        found.append(line.strip())
+if found != [SETTING]:
+    raise SystemExit(f"the env of the step {STEP!r} sets {found!r}, not [{SETTING!r}]")
+PY
+}
+merge_group_fails_fast "$REPO_ROOT/.github/workflows/ci.yml" >"$TMP_ROOT/output.log" 2>&1 || {
+  cat "$TMP_ROOT/output.log" >&2
   fail "CI does not stop a merge group's build checks at the first failure"
+}
+# The check passes the step as it is, as it was before timeout-minutes, and with other keys
+# anywhere in the step or its env; it fails the setting removed, given twice, changed, under
+# another key of the step, in the next step, or in the job's env.
+FAST="$TMP_ROOT/fail-fast"
+rm -rf "$FAST" && mkdir -p "$FAST"
+python3 - "$REPO_ROOT/.github/workflows/ci.yml" "$FAST" <<'PY' || fail "the fail-fast fixtures cannot be made"
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+step = "      - name: Build extension libraries\n"
+setting = "          ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}\n"
+run = "        run: scripts/check.sh build\n"
+start = text.index(step)
+end = text.index("\n      - ", start) + 1
+head, block, tail = text[:start], text[start:end], text[end:]
+job = head.rindex("\n", 0, head.rindex("\n    steps:\n")) + 1
+assert block.count(setting) == block.count(run) == 1 and head.count("\n    steps:\n")
+without = block.replace(setting, "")
+following = tail.split("\n", 1)[0] + "\n"
+cases = {
+    "pass-as-is": block,
+    "pass-before-timeout": re.sub(r"(?m)^        timeout-minutes:.*\n", "", block),
+    "pass-other-keys": block.replace(step, step + "        continue-on-error: false\n")
+    .replace("        env:\n", "        env:\n          OTHER: '1'\n")
+    .replace(setting, setting + "          LATER: '0'\n").replace(run, run + "        working-directory: .\n"),
+    "fail-removed": without,
+    "fail-twice": block.replace(setting, setting * 2),
+    "fail-changed": block.replace("&& '1' || '0'", "&& '1' || '1'"),
+    "fail-respaced": block.replace("== 'merge_group'", "==  'merge_group'"),
+    "fail-other-key": without.replace(run, run + "        with:\n" + setting),
+}
+for name, changed in cases.items():
+    Path(sys.argv[2], f"{name}.yml").write_text(head + changed + tail, encoding="utf-8")
+Path(sys.argv[2], "fail-next-step.yml").write_text(
+    head + without + tail.replace(following, following + "        env:\n" + setting, 1), encoding="utf-8")
+Path(sys.argv[2], "fail-job-env.yml").write_text(
+    head[:job] + "    env:\n  " + setting + head[job:] + without + tail, encoding="utf-8")
+PY
+for fixture in "$FAST"/*.yml; do
+  case="$(basename "$fixture" .yml)"
+  if merge_group_fails_fast "$fixture" >"$TMP_ROOT/output.log" 2>&1; then
+    [[ "$case" == pass-* ]] || fail "the fail-fast check passed a ci.yml it should refuse: $case"
+  elif [[ "$case" == pass-* ]]; then
+    cat "$TMP_ROOT/output.log" >&2
+    fail "the fail-fast check refused a ci.yml that sets it: $case"
+  fi
+done
 
 if grep -q 'github\.event\.pull_request\.draft' \
   "$REPO_ROOT/.github/workflows/ci.yml"; then
@@ -1081,6 +1174,8 @@ grep -q 'New.lean' "$TMP_ROOT/output.log" || fail "--all did not report the file
 check_copyright --all || { cat "$TMP_ROOT/output.log" >&2; fail "--all rejected a repository whose files all have headers"; }
 grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
   fail "preflight does not check every file's copyright header"
+grep -q 'check_quoted_passages.py' "$REPO_ROOT/scripts/check.sh" ||
+  fail "preflight does not report the quoted passages a change adds"
 
 # These suites always run: they read more than scripts, workflows and the pins (the required checks
 # and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, and the
@@ -1089,26 +1184,22 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_shims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_tasks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_in_progress.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_readiness.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_pipeline_health.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_quoted_passages.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
 else

@@ -6,3 +6,7 @@
 - [The time-scaled heat solution is smooth for exponentially growing data](heat-solution-cont-diff-on-scaled-of-exp.md)
 - [Initial trace of the time-scaled heat solution for exponentially growing data](heat-solution-tendsto-zero-scaled-of-exp.md)
 - [Initial trace of the spatial derivative for exponentially growing data](heat-solution-deriv-tendsto-zero-scaled.md)
+
+## Polynomial initial data
+
+- [Gaussian heat evolution of a polynomial on the line](gaussian-heat-evolution-of-a-polynomial-on-the-line.md)

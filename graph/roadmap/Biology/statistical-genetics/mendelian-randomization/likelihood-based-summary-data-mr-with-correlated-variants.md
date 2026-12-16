@@ -13,11 +13,11 @@ Estimates of $\beta_L$ follow by maximizing the likelihood (or by Bayesian metho
 
 $$\hat\beta_{\mathrm{IVW}} = \frac{\sum_k X_k Y_k \sigma_{Yk}^{-2}}{\sum_k X_k^2 \sigma_{Yk}^{-2}}.$$
 
-Burgess et al. (2015), "Estimation of the causal effect": "When the genetic associations with the risk factor are precisely estimated, both approaches give similar estimates."
+Burgess et al. (2015), "Estimation of the causal effect": if the risk factor's genetic associations carry little estimation error, the two approaches yield close estimates.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Burgess et al. (2015), "Estimation of the causal effect", "Genetic variants uncorrelated (linkage equilibrium)": "When there is considerable imprecision in the estimates, causal effect estimates from the inverse-variance weighted method are over-precise, while the likelihood-based method gives appropriately-sized confidence intervals." "Genetic variants correlated (linkage disequilibrium)": "If the genetic variants are correlated, then estimates from the inverse-variance weighted method will overstate precision."
+**The source's claims beyond the statement above.** Burgess et al. (2015), "Estimation of the causal effect", "Genetic variants uncorrelated (linkage equilibrium)": when the estimates are substantially imprecise, the inverse-variance weighted method gives causal effect estimates that are too precise, whereas the likelihood-based method yields confidence intervals of the right width. "Genetic variants correlated (linkage disequilibrium)": with correlated genetic variants, the estimates of the inverse-variance weighted method overstate their precision.
 
 ## Depends on
 

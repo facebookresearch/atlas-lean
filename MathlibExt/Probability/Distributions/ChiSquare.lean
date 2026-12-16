@@ -102,17 +102,9 @@ Gaussian measure on $\mathbb{R}$ (mean $0$, variance $1$). For every real $t < 1
 function $x \mapsto e^{t x^2}$ is integrable with respect to $\gamma$. -/
 theorem integrable_exp_mul_sq_stdGaussian {t : ℝ} (ht : t < 1 / 2) :
     Integrable (fun x : ℝ => Real.exp (t * x ^ 2)) (gaussianReal 0 1) := by
-  rw [gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : NNReal) ≠ 0)]
-  rw [integrable_withDensity_iff_integrable_smul'
-    (measurable_gaussianPDF 0 1) (ae_of_all _ fun _ => gaussianPDF_lt_top)]
-  simp only [toReal_gaussianPDF, smul_eq_mul, gaussianPDFReal,
-    NNReal.coe_one, mul_one, sub_zero]
-  have hb : 0 < (1 / 2 : ℝ) - t := by linarith
-  convert (integrable_exp_neg_mul_sq hb).const_mul (Real.sqrt (2 * Real.pi))⁻¹ using 1
-  funext x
-  rw [mul_assoc, ← Real.exp_add]
-  congr 1
-  ring_nf
+  rw [← mgf_pos_iff, mgf_sq_stdGaussian]
+  have h : 0 < 1 - 2 * t := by linarith
+  exact inv_pos.mpr (Real.sqrt_pos.2 h)
 
 /-- **Exponential moments of the law of the square of a standard normal.** Let $\gamma$ be the
 standard Gaussian measure on $\mathbb{R}$ (mean $0$, variance $1$) and let $\nu$ be its image under

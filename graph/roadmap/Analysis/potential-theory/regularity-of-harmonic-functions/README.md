@@ -10,10 +10,13 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
+- [Dirichlet energy of a harmonic extension on a half-annulus](energy-of-dirichlet-data-on-a-half-annulus.md)
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
+- [Exact tip gradient and integrability threshold for a harmonic slit-disk solution](tip-gradient-of-the-harmonic-slit-disk-solution.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
+- [A square-root mode where Dirichlet and conormal data meet on a straight edge](square-root-mode-at-a-dirichlet-conormal-junction.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
 - [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
 

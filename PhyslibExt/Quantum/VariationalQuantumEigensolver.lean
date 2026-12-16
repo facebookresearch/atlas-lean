@@ -214,7 +214,7 @@ private lemma x_component_nonzero (i : Fin 2) :
     fin_cases j <;> assumption
   exact px_hermitian.eigenvectorBasis.orthonormal.ne_zero i hz
 
-private lemma eigenvalue_square {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℂ)
+private lemma eigenvalue_square {n : ℕ} (H : Matrix (Fin n) (Fin n) ℂ)
     (hH : H.IsHermitian) (c : ℝ) (hs : H * H = (c : ℂ) • 1) (i : Fin n) :
     hH.eigenvalues i ^ 2 = c := by
   let v : Fin n → ℂ := (hH.eigenvectorBasis i).ofLp
