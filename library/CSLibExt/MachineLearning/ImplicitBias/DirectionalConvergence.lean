@@ -1954,8 +1954,10 @@ condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \si
 
 Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
 Gradient Descent on Separable Data* (Theorem 3)][soudry2018implicit], where the residual is bounded
-for almost every dataset; positive dual weights on the support vectors are the condition behind
-that. -/
+for almost every dataset. The condition of positive dual weights on the support vectors is from [D.
+Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of Gradient Descent
+on Separable Data* (Section 2, "Degenerate and Non-Degenerate Data Sets"; Lemma 12 in Appendix
+B)][soudry2018implicit]. -/
 theorem exists_norm_smul_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional ℝ V] (z : Fin n → V)
     {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ} (h : IsSmoothTailLoss φ φ' β c a μp μm up um)
     {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
@@ -2095,8 +2097,10 @@ condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \si
 
 Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
 Gradient Descent on Separable Data* (Theorem 5)][soudry2018implicit], which gives the rate
-$O(1 / \log t)$ for almost every dataset; here it is proved under the dual-weight condition above.
--/
+$O(1 / \log t)$ for almost every dataset; here it is proved under the dual-weight condition above,
+which is from [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Section 2, "Degenerate and Non-Degenerate Data Sets"; Lemma 12
+in Appendix B)][soudry2018implicit]. -/
 theorem exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional ℝ V]
     (z : Fin n → V) {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ}
     (h : IsSmoothTailLoss φ φ' β c a μp μm up um) {L : ℝ}
