@@ -25,10 +25,13 @@ uses only preceding inputs, including the empty history for the initial output.
 
 Sources: A. Pnueli and R. Rosner, "On the synthesis of a reactive module", POPL 1989;
 R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", Journal of Computer and System Sciences 78(3):911–938 (2012), §§2.3–2.3.1;
-O. Kupferman and M. Y. Vardi, "Synthesizing distributed systems", LICS 2001, §1
-(earlier-input convention); W. Thomas, "Church's problem and a tour through automata
-theory", Pillars of Computer Science, LNCS 4800 (2008). -/
+designs", Journal of Computer and System Sciences 78(3):911–938 (2012), §§2.3–2.3.1.
+
+Source: [E. Filiot, N. Jin and J.-F. Raskin, *An Antichain Algorithm for LTL Realizability*
+(CAV 2009, §2, each output is chosen before the corresponding input)][filiot2009antichain].
+
+Source: W. Thomas, "Church's problem and a tour through automata theory", Pillars of
+Computer Science, LNCS 4800 (2008). -/
 public theorem_wanted omega_realizability_iff {I O : Type*} [Finite I] [Finite O]
     (Φ : ωLanguage (Set I × Set O)) :
     (OmegaRealizable Φ ↔
