@@ -32,11 +32,11 @@ Write $G = U_r \Sigma_r V_r^{\mathsf{T}}$ for a compact singular value decomposi
 ## Informally uses
 
 - [Real singular value decomposition](../../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md):
-  mathematical prerequisite: a thin decomposition gives a minimizer $U V^{\mathsf T}$; at full
-  rank ($r=k$), the compact product $U_r V_r^{\mathsf T}$ is the unique minimizer.
+  mathematical prerequisite: thin forms give minimizers by part (2) of `nearest_semi_orthogonal`;
+  $P(G)$ is a minimizer when $r = k$ by part (4).
 - [Duality of the spectral and nuclear norms](../../singular-value-decomposition/duality-of-the-spectral-and-nuclear-norms/spectral-norm-dual-nuclear-norm.md):
-  mathematical prerequisite, the bound $\langle A, G \rangle \le \sigma_1 + \dots + \sigma_k$ for
-  matrices $A$ of spectral norm at most $1$.
+  mathematical prerequisite, the bound $\langle A, G \rangle \le \sigma_1 + \dots + \sigma_k$, which
+  item 2 proves for semi-orthogonal $A$ and every thin singular value decomposition.
 
 ## Sources
 

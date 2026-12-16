@@ -23,7 +23,7 @@ alphabet, a word $u$ can move across the boundary if there are words $x,y$ such 
 $x$ and $xu$ lie in $A$, and both $y$ and $uy$ lie in $B$. Juxtaposition joins words in order.
 The definition allows $u$ to be empty; only nonempty transfers change the cut position.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Exercise 1(d), p. 9,
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Exercise 1(d), p. 9,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the question
 about the size of a product of languages. The boundary test is formulated here. -/
 def BoundaryTransfer (A B : Set (List α)) (u : List α) : Prop :=
@@ -34,7 +34,7 @@ same alphabet. Different pairs $(x,y)\in A\times B$ always give different words 
 only if there is no nonempty word $u$ for which $x,xu\in A$ and $y,uy\in B$ for some $x,y$.
 Neither the alphabet nor the languages need be finite.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Exercise 1(d), p. 9,
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Exercise 1(d), p. 9,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for counting distinct
 concatenations. The necessary and sufficient condition is proved here. -/
 theorem injOn_append_iff_no_boundaryTransfer (A B : Set (List α)) :

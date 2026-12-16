@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # A single optional bias in a prefix tree
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, independent and prefix-dependent bit probabilities, pp. 170–171. Vadhan bounds conditional bit biases and contrasts them with independence. The one-use timing constraint, gain recursion and strict example are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, independent and prefix-dependent bit probabilities, pp.
+170–171. Vadhan bounds conditional bit biases and contrasts them with independence. This file
+evaluates the gain at one fork; the optimality proof is in the imported module. -/
 
 namespace SingleUsePrefixBiasOptionTest
 open MathlibExt.Probability.SingleUsePrefixBiasOption

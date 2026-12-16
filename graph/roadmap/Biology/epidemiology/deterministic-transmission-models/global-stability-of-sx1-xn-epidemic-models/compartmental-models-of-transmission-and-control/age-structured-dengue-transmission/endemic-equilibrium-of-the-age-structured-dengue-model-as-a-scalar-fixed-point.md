@@ -16,7 +16,7 @@ and the **basic reproductive number** is $\mathcal{R}_0 = \iint_\Omega k(x,s)\,d
 
 *(1)* For $Q > 0$ the profile satisfies $0 < w(x;Q) < 1$ for $x > 0$, $w(0) = 0$, and necessarily $Q < 1$.
 
-*(2)* If $0 < \mathcal{R}_0 \le 1$, only the disease-free solution $Q = 0$ exists. If $\mathcal{R}_0 > 1$, there is additionally a unique endemic solution $Q^* \in (0,1)$, and
+*(2)* If $0<\mathcal R_0\le1$, $Q=0$ is the only nonnegative solution. If $\mathcal{R}_0 > 1$, there is additionally a unique endemic solution $Q^* \in (0,1)$, and
 
 $$ 0 < Q^* < \frac{\mathcal{R}_0 - 1}{\frac{\gamma}{\gamma + \theta_{\max}} + \mathcal{R}_0 - 1} \longrightarrow 0 \quad (\mathcal{R}_0 \to 1^+). $$
 

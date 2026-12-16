@@ -285,9 +285,8 @@ lemma bc38_armAdjSpanning_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
   intro a _b _hconn
   exact absurd (tfc_mem_trifFinset.mp a.2).2 (hno a.1 (tfc_mem_trifFinset.mp a.2).1)
 
-set_option linter.unusedVariables false in
 lemma bc38_armAdjSpanning_of_threePath (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {x₀ m g : Site d} (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
+    {x₀ m g : Site d}
     (hthree : ∀ x, x ∈ tfc_trifFinset ω n → x = x₀ ∨ x = m ∨ x = g)
     (hx0T : x₀ ∈ tfc_trifFinset ω n) (hmT : m ∈ tfc_trifFinset ω n) (hgT : g ∈ tfc_trifFinset ω n)
     (hadj_x0m : bc37_ArmAdjacent ω n x₀ m) (hadj_mg : bc37_ArmAdjacent ω n m g) :
