@@ -3,7 +3,7 @@
 Let $f$ be a continuous complex function on $\mathbb T=\mathbb R/(2\pi\mathbb Z)$. For the kernels $K_n(x)=c_n(1+\cos x)^n$, the functions
 
 $$
-T_nf(x)=\int_{-\pi}^{\pi}K_n(x-y)f(y)\,dy
+T_nf(x)=\int_{-\pi}^{\pi}K_n(y)f(x-y)\,dy
 $$
 
 are trigonometric polynomials: $T_nf(x)=\sum_{k=-n}^n b_{n,k}e^{ikx}$, where
@@ -26,7 +26,6 @@ Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous functio
 - [Concentration of the cosine-power kernels](concentration-of-the-cosine-power-kernels.md)
 - [Uniform approximation by positive circle kernels](uniform-approximation-by-positive-circle-kernels.md)
 - [Binomial modes of the cosine-power kernel](binomial-modes-of-the-cosine-power-kernel.md)
-- [Fourier characters at a difference](../fej-r-kernel-and-fej-r-s-theorem/fourier-sub-eq.md)
 - [Convolution of a function with a Fourier character](../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md): the single-character identity uses Haar probability; multiplying both sides by $2\pi$ converts it to length measure.
 
 ## Sources
