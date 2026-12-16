@@ -1,6 +1,6 @@
 # Bernoulli shift over a countable group
 
-Let $G$ be a countable [group](../../../GroupTheory/group-basics/group.md) and let $(L,\lambda)$ be a [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md). The Bernoulli shift over $G$ with base $(L,\lambda)$ is the product probability space $(L^G,\lambda^G)$ with the left [action](../../../GroupTheory/permutation-groups/group-actions/group-action.md) $G\curvearrowright L^G$ defined by
+Let $G$ be a countable [group](../../../GroupTheory/group-basics/group.md) and let $(L,\lambda)$ be a standard [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md). The Bernoulli shift over $G$ with base $(L,\lambda)$ is the product probability space $(L^G,\lambda^G)$ with the left [action](../../../GroupTheory/permutation-groups/group-actions/group-action.md) $G\curvearrowright L^G$ defined by
 
 $$
 (g\cdot x)(t)=x(g^{-1}t)

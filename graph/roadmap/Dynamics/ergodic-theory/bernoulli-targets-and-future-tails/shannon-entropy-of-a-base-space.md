@@ -1,6 +1,6 @@
 # Shannon entropy of a base space
 
-Let $(L,\lambda)$ be a [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md). Its Shannon entropy $\mathrm H(L,\lambda)$ is
+Let $(L,\lambda)$ be a standard [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md). Its Shannon entropy $\mathrm H(L,\lambda)$ is
 
 $$
 \mathrm H(L,\lambda)=\sum_{\ell\in L}-\lambda(\{\ell\})\log\lambda(\{\ell\})

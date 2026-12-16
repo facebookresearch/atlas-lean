@@ -2,7 +2,7 @@
 
 Let $G$ be a countably infinite [group](../../../GroupTheory/group-basics/group.md) and let $G\curvearrowright(X,\mu)$ be a free ergodic probability-measure-preserving [action](../../../GroupTheory/permutation-groups/group-actions/group-action.md) on a [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md) $(X,\mu)$.
 
-Let $(L,\lambda)$ be a probability space, write $h_G(X,\mu)$ for the action's Rokhlin entropy, and let $\mathrm H(L,\lambda)$ be its [base Shannon entropy](shannon-entropy-of-a-base-space.md). If
+Let $(L,\lambda)$ be a standard probability space, write $h_G(X,\mu)$ for the action's Rokhlin entropy, and let $\mathrm H(L,\lambda)$ be its [base Shannon entropy](shannon-entropy-of-a-base-space.md). If
 
 $$
 \mathrm H(L,\lambda)\leq h_G(X,\mu),
