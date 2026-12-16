@@ -33,8 +33,7 @@ convention, parametrising quotients of `V` rather than subspaces.
   is nonzero.
 * `exteriorPower.mem_span_iff_ιMulti_cons_eq_zero`.
 * `exteriorPower.finrank_range_map_subtype`: `⋀ᵏ W ⊆ ⋀ᵏ V` is a line when `dim W = k`.
-* `exteriorPower.pluckerMap`, `exteriorPower.submodule_pluckerMap` and
-  `exteriorPower.pluckerMap_injective`.
+* `exteriorPower.pluckerMap` and `exteriorPower.pluckerMap_injective`.
 
 ## References
 
@@ -151,17 +150,12 @@ noncomputable def pluckerMap (k : ℕ) :
 
 variable {K V}
 
-/-- The Plücker line of `W` is the image of `⋀ᵏ W` in `⋀ᵏ V`. -/
-theorem submodule_pluckerMap {k : ℕ} (W : {W : Submodule K V // Module.finrank K W = k}) :
-    (pluckerMap K V k W).submodule = LinearMap.range (map k W.1.subtype) :=
-  Projectivization.submodule_mk'' _ _
-
 /-- **The Plücker map is injective**: a `k`-dimensional subspace of `V` is determined by its
 Plücker line in `⋀ᵏ V`. -/
 theorem pluckerMap_injective (k : ℕ) : Function.Injective (pluckerMap K V k) := by
   intro W W' h
   have hr := congrArg Projectivization.submodule h
-  rw [submodule_pluckerMap, submodule_pluckerMap] at hr
+  simp only [pluckerMap, Projectivization.submodule_mk''] at hr
   exact Subtype.ext (le_antisymm (le_of_range_map_subtype_eq W.2 W'.2 hr)
     (le_of_range_map_subtype_eq W'.2 W.2 hr.symm))
 

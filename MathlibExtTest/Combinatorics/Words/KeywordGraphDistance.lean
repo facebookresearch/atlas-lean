@@ -20,7 +20,7 @@ example (b : Fin 2 → Bool) (f : Equiv.Perm (Fin 2 → Bool)) (σ : Equiv.Perm 
   let zeroWord : Fin 2 → Bool := fun _ => false
   rw [← keywordGraph_edist_eq_of_intertwining zeroWord b f σ hf]
   apply SimpleGraph.edist_eq_one_iff_adj.mpr
-  refine (keywordGraph_adj ..).mpr ⟨by decide, Or.inl ⟨0, ?_⟩⟩
+  refine (SimpleGraph.fromRel_adj _ _ _).mpr ⟨by decide, Or.inl ⟨0, ?_⟩⟩
   have ha : KeywordApplicable zeroWord 0 zeroWord := ⟨by decide, Or.inl (fun _ => rfl)⟩
   funext j
   rw [keywordSimpleMap_apply_of_applicable zeroWord 0 zeroWord ha]
@@ -35,7 +35,7 @@ example (a b : Fin 3 → Bool) (f : Equiv.Perm (Fin 2 → Bool)) (σ : Equiv.Per
   have empty : keywordGraph a 2 = ⊥ := by
     apply SimpleGraph.eq_bot_iff_forall_not_adj.mpr
     intro x y
-    simp [keywordGraph_adj, fixed, eq_comm]
+    simp [keywordGraph, SimpleGraph.fromRel_adj, fixed, eq_comm]
   rw [empty]
   exact SimpleGraph.edist_bot_of_ne hne
 

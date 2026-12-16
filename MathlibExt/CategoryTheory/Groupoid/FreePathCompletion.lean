@@ -49,11 +49,6 @@ theorem unit_toQuiverGroupoid :
     FreeGroupoid.of (Paths V) ⋙ toQuiverGroupoid V = pathToQuiverGroupoid V :=
   FreeGroupoid.lift_spec _
 
-/-- Every SAME original generator retains its actual completed singleton path. -/
-theorem generators_toPathGroupoid :
-    (Quiver.FreeGroupoid.of V).comp (toPathGroupoid V).toPrefunctor = generatorsToPathGroupoid V :=
-  Quiver.FreeGroupoid.lift_spec _
-
 /-- The two original full path functors agree on EVERY complete original path. -/
 theorem pathToQuiver_toPath :
     pathToQuiverGroupoid V ⋙ toPathGroupoid V = FreeGroupoid.of (Paths V) := by
@@ -62,7 +57,7 @@ theorem pathToQuiver_toPath :
   change (toPathGroupoid V).map ((Paths.lift (Quiver.FreeGroupoid.of V)).map a.toPath) =
     (FreeGroupoid.of (Paths V)).map a.toPath
   rw [Paths.lift_toPath]
-  have h := Prefunctor.congr_hom (generators_toPathGroupoid V) a
+  have h := Prefunctor.congr_hom (Quiver.FreeGroupoid.lift_spec (generatorsToPathGroupoid V)) a
   exact eq_of_heq ((Quiver.homOfEq_heq _ _ _).symm.trans (heq_of_eq h))
 
 /-- Both full native completion functors recover EVERY original completed path morphism. -/
@@ -74,7 +69,8 @@ theorem toQuiver_toPath : toQuiverGroupoid V ⋙ toPathGroupoid V = 𝟭 (FreeGr
 theorem toPath_toQuiver : toPathGroupoid V ⋙ toQuiverGroupoid V = 𝟭 (Quiver.FreeGroupoid V) := by
   apply (Quiver.FreeGroupoid.lift_unique (Quiver.FreeGroupoid.of V) _ ?_).trans
     (Quiver.FreeGroupoid.lift_unique (Quiver.FreeGroupoid.of V) (𝟭 _) (by rfl)).symm
-  rw [← Functor.toPrefunctor_comp, ← Prefunctor.comp_assoc, generators_toPathGroupoid]
+  rw [← Functor.toPrefunctor_comp, ← Prefunctor.comp_assoc, toPathGroupoid,
+    Quiver.FreeGroupoid.lift_spec]
   change (Paths.of V).comp (FreeGroupoid.of (Paths V) ⋙ toQuiverGroupoid V).toPrefunctor =
     Quiver.FreeGroupoid.of V
   rw [unit_toQuiverGroupoid]

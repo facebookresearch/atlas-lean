@@ -27,7 +27,7 @@ example (W W' : {W : Submodule ℚ (Fin 4 → ℚ) // Module.finrank ℚ W = 2})
 example {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {k : ℕ}
     (W : {W : Submodule K V // Module.finrank K W = k}) :
     (pluckerMap K V k W).submodule = LinearMap.range (map k W.1.subtype) :=
-  submodule_pluckerMap W
+  Projectivization.submodule_mk'' _ _
 
 /-! The wedge of the standard basis vectors `e₀ ∧ e₁` of `K²` is nonzero. -/
 

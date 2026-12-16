@@ -58,7 +58,8 @@ public theorem keywordGraph_edist_eq_of_intertwining {m n : ℕ}
     { toEquiv := f
       map_rel_iff' := by
         intro x y
-        rw [keywordGraph_adj, keywordGraph_adj, f.injective.ne_iff]
+        rw [keywordGraph, keywordGraph, SimpleGraph.fromRel_adj, SimpleGraph.fromRel_adj,
+          f.injective.ne_iff]
         exact and_congr_right fun hne => ((step hne).or (step hne.symm)).symm }
   exact (iso.edist_eq u v).symm
 

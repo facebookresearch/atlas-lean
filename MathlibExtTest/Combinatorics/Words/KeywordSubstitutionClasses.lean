@@ -27,7 +27,7 @@ private theorem flip_suffix : keywordSimpleMap keyword 1 before = after := by
 
 example : ∃ c : (keywordGraph keyword 3).Coloring (Fin 2), c before ≠ c after := by
   obtain ⟨c⟩ := keywordGraph_isBipartite keyword 3
-  exact ⟨c, c.valid ((keywordGraph_adj ..).mpr ⟨by decide, Or.inl ⟨1, flip_suffix⟩⟩)⟩
+  exact ⟨c, c.valid ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨by decide, Or.inl ⟨1, flip_suffix⟩⟩)⟩
 
 example : KeywordEquiv keyword before after :=
   Relation.ReflTransGen.single ⟨1, flip_suffix⟩

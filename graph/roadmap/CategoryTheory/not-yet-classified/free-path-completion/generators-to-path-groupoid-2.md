@@ -1,3 +1,5 @@
-# Generators to Path Groupoid
+# Universal property of the lift from the free groupoid on a quiver
 
-Every SAME original generator retains its actual completed singleton path.
+Let $V$ be a quiver, $V'$ a groupoid, and $\varphi \colon V \to V'$ a prefunctor. Composing the
+canonical inclusion of $V$ into its free groupoid with the underlying prefunctor of the lifted
+functor $\mathrm{lift}(\varphi)$ recovers $\varphi$.
