@@ -31,7 +31,7 @@ None.
 
 ## Expansion
 
-- Define positive-semidefinite real symmetric matrices (used without definition in Panchenko 2013, Section 3).
+- Define a real symmetric $n\times n$ matrix $Q$ to be positive semidefinite when $v^{\top}Qv\ge0$ for every $v\in\mathbb R^n$ (used without definition in Panchenko 2013, Section 3).
 
 ## Sources
 
