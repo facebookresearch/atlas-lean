@@ -22,10 +22,16 @@ large one, after an initial run of large entries starting with `m + 1`. We follo
 block by block. The first pass keeps `m + 1` at the bottom of its stack, with at most one small
 and one large entry above it. West's pass then holds at most one small entry above one large
 entry.
+
+The lemmas in the namespace `CyclicSortingMachine321` follow both passes one entry at a time and
+compute superimpositions of short sequences.
 -/
 
 namespace MetaMathlibExt
-namespace cyclicSortingMachine_321_superimpose
+
+namespace CyclicSortingMachine321
+
+@[expose] public section
 
 -- The number of entries popped before pushing `x`, as computed by `restrictedStackSortAux`.
 private def popCount (bad : List ℕ → Prop) [DecidablePred bad] (x : ℕ) (st : List ℕ) : ℕ :=
@@ -39,7 +45,10 @@ private theorem popCount_cons (bad : List ℕ → Prop) [DecidablePred bad] (x y
   simp only [List.drop_zero, List.drop_succ_cons, Function.comp_def]
   split_ifs <;> simp_all
 
-private theorem run_pop {bad : List ℕ → Prop} [DecidablePred bad] {x y : ℕ} {xs st : List ℕ}
+/-- If the stack `x :: y :: st`, read from top to bottom, is bad, then the restricted
+stack-sorting map with stack `y :: st` and next entry `x` outputs `y` and continues with the
+stack `st`. -/
+theorem run_pop {bad : List ℕ → Prop} [DecidablePred bad] {x y : ℕ} {xs st : List ℕ}
     (hb : bad (x :: y :: st)) :
     restrictedStackSortAux bad (x :: xs) (y :: st) =
       y :: restrictedStackSortAux bad (x :: xs) st := by
@@ -49,7 +58,9 @@ private theorem run_pop {bad : List ℕ → Prop} [DecidablePred bad] {x y : ℕ
       restrictedStackSortAux bad xs (x :: st.drop (popCount bad x st)))
   simp [popCount_cons, hb]
 
-private theorem run_push {bad : List ℕ → Prop} [DecidablePred bad] {x : ℕ} {xs st : List ℕ}
+/-- If the stack `x :: st`, read from top to bottom, is not bad, then the restricted
+stack-sorting map pushes the next entry `x` onto the stack `st` without popping. -/
+theorem run_push {bad : List ℕ → Prop} [DecidablePred bad] {x : ℕ} {xs st : List ℕ}
     (hg : ¬bad (x :: st)) :
     restrictedStackSortAux bad (x :: xs) st = restrictedStackSortAux bad xs (x :: st) := by
   have hz : popCount bad x st = 0 := by
@@ -60,22 +71,28 @@ private theorem run_push {bad : List ℕ → Prop} [DecidablePred bad] {x : ℕ}
     restrictedStackSortAux bad xs (x :: st.drop (popCount bad x st)) = _
   simp [hz]
 
-private theorem run_nil {bad : List ℕ → Prop} [DecidablePred bad] (st : List ℕ) :
+/-- Once the input is exhausted, the restricted stack-sorting map outputs the stack from top
+to bottom. -/
+theorem run_nil {bad : List ℕ → Prop} [DecidablePred bad] (st : List ℕ) :
     restrictedStackSortAux bad [] st = st := rfl
 
--- The stack of `s_[321]`, read from top to bottom, contains a rotation of `321` as a pattern.
-private def cbad (st : List ℕ) : Prop :=
+/-- The stack `st`, read from top to bottom, contains a rotation of `321` as a pattern: the bad
+stacks of the cyclic-pattern-avoiding stack-sorting map `s_[321]`. -/
+def cbad (st : List ℕ) : Prop :=
   ∃ p ∈ ([3, 2, 1] : List ℕ).cyclicPermutations, ContainsPatternSeq st p
 
-private instance decidableCbad : DecidablePred cbad := fun st => by
+/-- Whether a stack contains a rotation of `321` as a pattern is decidable. -/
+instance decidableCbad : DecidablePred cbad := fun st => by
   unfold cbad
   infer_instance
 
--- The stack of West's map, read from top to bottom, contains the pattern `21`.
-private def wbad (st : List ℕ) : Prop :=
+/-- The stack `st`, read from top to bottom, contains the pattern `21`: the bad stacks of
+West's stack-sorting map. -/
+def wbad (st : List ℕ) : Prop :=
   ContainsPatternSeq st [2, 1]
 
-private instance decidableWbad : DecidablePred wbad := fun st => by
+/-- Whether a stack contains the pattern `21` is decidable. -/
+instance decidableWbad : DecidablePred wbad := fun st => by
   unfold wbad
   infer_instance
 
@@ -86,11 +103,14 @@ local notation "runW" => restrictedStackSortAux wbad
 private theorem rotations :
     ([3, 2, 1] : List ℕ).cyclicPermutations = [[3, 2, 1], [2, 1, 3], [1, 3, 2]] := by decide
 
-private theorem cbad_of_sublist {s w : List ℕ} (h : s.Sublist w) (hs : cbad s) : cbad w := by
+/-- If `s` is a sublist of `w` and `s` contains a rotation of `321` as a pattern, then so
+does `w`. -/
+theorem cbad_of_sublist {s w : List ℕ} (h : s.Sublist w) (hs : cbad s) : cbad w := by
   obtain ⟨p, hp, t, ht, ho⟩ := hs
   exact ⟨p, hp, t, List.mem_sublists.mpr ((List.mem_sublists.mp ht).trans h), ho⟩
 
-private theorem not_cbad_of_length_le {st : List ℕ} (h : st.length ≤ 2) : ¬cbad st := by
+/-- A stack of at most two entries contains no rotation of `321` as a pattern. -/
+theorem not_cbad_of_length_le {st : List ℕ} (h : st.length ≤ 2) : ¬cbad st := by
   rintro ⟨p, hp, s, hs, ho⟩
   have hlen := (List.mem_sublists.mp hs).length_le
   have hl := ho.1
@@ -107,8 +127,10 @@ private theorem contains_three_iff (a b c : ℕ) {p : List ℕ} (hp : p.length =
     rwa [(List.mem_sublists.mp hs).eq_of_length hlen] at ho
   · exact fun ho => ⟨_, List.mem_sublists.mpr (List.Sublist.refl _), ho⟩
 
--- A list of three entries contains a rotation of `321` exactly when it is one.
-private theorem cbad_three (a b c : ℕ) :
+/-- The stack `[a, b, c]` contains a rotation of `321` as a pattern exactly when its entries are
+in the relative order of `321` (`b < a` and `c < b`), of `213` (`b < a` and `a < c`) or of `132`
+(`a < c` and `c < b`). -/
+theorem cbad_three (a b c : ℕ) :
     cbad [a, b, c] ↔ (b < a ∧ c < b) ∨ (b < a ∧ a < c) ∨ (a < c ∧ c < b) := by
   simp only [cbad, rotations, List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp,
     exists_eq_left]
@@ -124,24 +146,30 @@ private theorem contains_two_iff (a b : ℕ) {p : List ℕ} (hp : p.length = 2) 
     rwa [(List.mem_sublists.mp hs).eq_of_length hlen] at ho
   · exact fun ho => ⟨_, List.mem_sublists.mpr (List.Sublist.refl _), ho⟩
 
-private theorem wbad_pair (a b : ℕ) : wbad [a, b] ↔ b < a := by
+/-- The stack `[a, b]` contains the pattern `21` exactly when `b < a`. -/
+theorem wbad_pair (a b : ℕ) : wbad [a, b] ↔ b < a := by
   rw [wbad, contains_two_iff _ _ rfl]
   simp [SameRelativeOrder, Nat.forall_lt_succ_right]
   omega
 
-private theorem not_wbad_single (a : ℕ) : ¬wbad [a] := by
+/-- A stack of one entry does not contain the pattern `21`. -/
+theorem not_wbad_single (a : ℕ) : ¬wbad [a] := by
   rintro ⟨s, hs, ho⟩
   have := (List.mem_sublists.mp hs).length_le
   have := ho.1
   simp_all
 
-private theorem wbad_cons_cons {a b : ℕ} (st : List ℕ) (h : b < a) : wbad (a :: b :: st) := by
+/-- A stack whose top entry `a` is larger than the entry `b` below it contains the pattern
+`21`. -/
+theorem wbad_cons_cons {a b : ℕ} (st : List ℕ) (h : b < a) : wbad (a :: b :: st) := by
   obtain ⟨s, hs, ho⟩ := (wbad_pair a b).mpr h
   refine ⟨s, List.mem_sublists.mpr ((List.mem_sublists.mp hs).trans ?_), ho⟩
   exact ((List.nil_sublist st).cons_cons b).cons_cons a
 
--- An increasing run above the bottom entry: each new entry pops the previous one.
-private theorem runC_run {b c : ℕ} (hbc : b < c) (l : ℕ) (ys : List ℕ) :
+/-- With the stack `[c, b]`, where `b < c`, the map `s_[321]` reads the increasing run
+`c + 1, …, c + l` by popping each top entry as the next one arrives: it outputs
+`c, …, c + l - 1` and continues with the stack `[c + l, b]`. -/
+theorem runC_run {b c : ℕ} (hbc : b < c) (l : ℕ) (ys : List ℕ) :
     runC (List.range' (c + 1) l ++ ys) [c, b] = List.range' c l ++ runC ys [c + l, b] := by
   induction l generalizing c with
   | zero => simp
@@ -150,6 +178,68 @@ private theorem runC_run {b c : ℕ} (hbc : b < c) (l : ℕ) (ys : List ℕ) :
       run_pop ((cbad_three _ _ _).mpr (Or.inl ⟨by omega, hbc⟩)),
       run_push (not_cbad_of_length_le (by simp)), ih (by omega), List.range'_succ]
     simp [Nat.add_right_comm, Nat.add_assoc]
+
+/-- An entry `w` larger than every entry of the stack `W` makes West's map pop the whole stack:
+it outputs `W` and continues with the stack `[w]`. -/
+theorem runW_pop_all {w : ℕ} (zs : List ℕ) :
+    ∀ {W : List ℕ}, (∀ x ∈ W, x < w) → runW (w :: zs) W = W ++ runW zs [w]
+  | [], _ => run_push (not_wbad_single w)
+  | x :: W, h => by
+    rw [run_pop (wbad_cons_cons _ (h x (by simp))),
+      runW_pop_all zs (fun y hy => h y (by simp [hy]))]
+    rfl
+
+/-- With the stack `[c]`, West's map reads the increasing run `c + 1, …, c + l` by popping each
+top entry as the next one arrives: it outputs `c, …, c + l - 1` and continues with the stack
+`[c + l]`. -/
+theorem runW_run (c l : ℕ) (zs : List ℕ) :
+    runW (List.range' (c + 1) l ++ zs) [c] = List.range' c l ++ runW zs [c + l] := by
+  induction l generalizing c with
+  | zero => simp
+  | succ l ih =>
+    rw [List.range'_succ, List.cons_append, runW_pop_all _ (by simp), ih, List.range'_succ]
+    simp [Nat.add_right_comm, Nat.add_assoc]
+
+/-- With no entries in the first sequence, `superimposePush` returns the second sequence. -/
+theorem superimposePush_nil_left (b : List ℕ) : superimposePush [] b = b := by
+  cases b <;> simp [superimposePush]
+
+/-- Superimposing the empty sequence and `σ` gives `σ`. -/
+theorem superimpose_nil_left (σ : List ℕ) : superimpose [] σ = σ := by
+  simp [superimpose, superimposePush_nil_left]
+
+/-- Superimposing `σ` and the empty sequence gives `σ`. -/
+theorem superimpose_nil_right (σ : List ℕ) : superimpose σ [] = σ := by
+  simp [superimpose, superimposePush]
+
+/-- Appending two entries `u, v` to the first sequence and one entry `w` to the second appends
+`u, v, w` to their superimposition. -/
+theorem superimpose_snoc (σ₁ σ₂ : List ℕ) (u v w : ℕ) :
+    superimpose (σ₁ ++ [u, v]) (σ₂ ++ [w]) = superimpose σ₁ σ₂ ++ [u, v, w] := by
+  simp [superimpose, superimposePush]
+
+/-- Superimposing the one-entry sequence `[u]` and `σ ++ [w]` gives `σ ++ [u, w]`. -/
+theorem superimpose_single (u : ℕ) (σ : List ℕ) (w : ℕ) :
+    superimpose [u] (σ ++ [w]) = σ ++ [u, w] := by
+  simp [superimpose, superimposePush, superimposePush_nil_left]
+
+/-- From the empty stack, West's map reads the increasing run `c, …, c + r`: it outputs
+`c, …, c + r - 1` and continues with the stack `[c + r]`. -/
+theorem runW_initial (c r : ℕ) (zs : List ℕ) :
+    runW (List.range' c r ++ (c + r) :: zs) [] = List.range' c r ++ runW zs [c + r] := by
+  rw [← List.singleton_append, ← List.append_assoc, ← List.range'_1_concat, List.range'_succ,
+    List.cons_append, run_push (not_wbad_single c), runW_run]
+
+end
+
+end CyclicSortingMachine321
+
+namespace cyclicSortingMachine_321_superimpose
+
+open CyclicSortingMachine321
+
+local notation "runC" => restrictedStackSortAux cbad
+local notation "runW" => restrictedStackSortAux wbad
 
 -- A small entry pushed on a large one and the bottom entry pops the large one.
 private theorem runC_small_large {u ℓ b : ℕ} (hub : u < b) (hbℓ : b < ℓ) (ys : List ℕ) :
@@ -181,24 +271,6 @@ private theorem runC_block {ℓ t u w b : ℕ} (htu : t < u) (hub : u + 1 < b) (
     runC_small_small (by omega) hub, List.cons_append, List.nil_append, runC_large hub hbw]
   rfl
 
--- Pushing an entry larger than the whole stack pops the whole stack.
-private theorem runW_pop_all {w : ℕ} (zs : List ℕ) :
-    ∀ {W : List ℕ}, (∀ x ∈ W, x < w) → runW (w :: zs) W = W ++ runW zs [w]
-  | [], _ => run_push (not_wbad_single w)
-  | x :: W, h => by
-    rw [run_pop (wbad_cons_cons _ (h x (by simp))),
-      runW_pop_all zs (fun y hy => h y (by simp [hy]))]
-    rfl
-
--- An increasing run: each new entry pops the previous one.
-private theorem runW_run (c l : ℕ) (zs : List ℕ) :
-    runW (List.range' (c + 1) l ++ zs) [c] = List.range' c l ++ runW zs [c + l] := by
-  induction l generalizing c with
-  | zero => simp
-  | succ l ih =>
-    rw [List.range'_succ, List.cons_append, runW_pop_all _ (by simp), ih, List.range'_succ]
-    simp [Nat.add_right_comm, Nat.add_assoc]
-
 -- One block `w, k, k + 1` of the output of the first pass.
 private theorem runW_block {w k : ℕ} {W : List ℕ} (hW : ∀ x ∈ W, x < w) (hk : k + 1 < w)
     (zs : List ℕ) : runW ([w, k, k + 1] ++ zs) W = W ++ [k] ++ runW zs [k + 1, w] := by
@@ -206,30 +278,6 @@ private theorem runW_block {w k : ℕ} {W : List ℕ} (hW : ∀ x ∈ W, x < w) 
     run_push (by rw [wbad_pair]; omega), List.cons_append,
     run_pop (wbad_cons_cons _ (by omega)), run_push (by rw [wbad_pair]; omega)]
   simp
-
-private theorem superimposePush_nil_left (b : List ℕ) : superimposePush [] b = b := by
-  cases b <;> simp [superimposePush]
-
-private theorem superimpose_nil_left (σ : List ℕ) : superimpose [] σ = σ := by
-  simp [superimpose, superimposePush_nil_left]
-
-private theorem superimpose_nil_right (σ : List ℕ) : superimpose σ [] = σ := by
-  simp [superimpose, superimposePush]
-
--- The superimposition grows at its right end by two entries of the first run and one of the second.
-private theorem superimpose_snoc (σ₁ σ₂ : List ℕ) (u v w : ℕ) :
-    superimpose (σ₁ ++ [u, v]) (σ₂ ++ [w]) = superimpose σ₁ σ₂ ++ [u, v, w] := by
-  simp [superimpose, superimposePush]
-
-private theorem superimpose_single (u : ℕ) (σ : List ℕ) (w : ℕ) :
-    superimpose [u] (σ ++ [w]) = σ ++ [u, w] := by
-  simp [superimpose, superimposePush, superimposePush_nil_left]
-
--- The first entries of the output of the first pass form an increasing run.
-private theorem runW_initial (c r : ℕ) (zs : List ℕ) :
-    runW (List.range' c r ++ (c + r) :: zs) [] = List.range' c r ++ runW zs [c + r] := by
-  rw [← List.singleton_append, ← List.append_assoc, ← List.range'_1_concat, List.range'_succ,
-    List.cons_append, run_push (not_wbad_single c), runW_run]
 
 -- After the prefix `si((1, …, k), (m + 1, …, m + j))` of the input, the first pass has the stack
 -- `m + j, k, m + 1`; the second pass has emitted `O` and holds `W`, all below the next large entry.
@@ -353,7 +401,7 @@ end cyclicSortingMachine_321_superimpose
 
 -- The hypothesis `4 ≤ n` is kept from the source statement; the proof does not use it.
 set_option linter.unusedVariables false in
-open cyclicSortingMachine_321_superimpose in
+open CyclicSortingMachine321 cyclicSortingMachine_321_superimpose in
 /-- **One pass of $SC_{[321]}$ on superimposed increasing runs.** Let $n \ge 4$ and
 $1 \le m < \lceil (2n-1)/3 \rceil = \lfloor (2n+1)/3 \rfloor$. Then the cyclic avoidance machine
 $SC_{[321]}$ maps the superimposition $\mathrm{si}((1, \dots, m), (m+1, \dots, n))$ to
