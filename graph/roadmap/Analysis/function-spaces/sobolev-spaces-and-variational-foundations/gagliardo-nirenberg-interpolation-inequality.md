@@ -29,11 +29,12 @@ The page assumes $u \in W^{m,r}(\mathbb{R}^n)$ and states only the range $1 \le 
 
 ## Expansion
 
-- Prove that, for given $j < m$ with $m - j < n/r$, the inequality for every $\theta \in [j/m, 1]$ follows from its two extreme cases $\theta = j/m$ and $\theta = 1$ (stated without proof in Nirenberg, Lecture II, p. 126).
-- Prove that the case $\theta = 1$ for every $j < m$ with $m - j < n/r$ follows from the case $j = 0$, $m = 1$ (stated without proof in Nirenberg, Lecture II, p. 126).
-- Prove that the case $\theta = j/m$ for every $j < m$ follows from the case $j = 1$, $m = 2$ by induction on $m$ (stated without proof in Nirenberg, Lecture II, p. 129).
-- Prove that for $j = 0$, $m = 1$, $r = n \ge 2$ and $1 \le q \le p < \infty$ there is a constant $C$ depending only on $n$, $q$ and $p$ such that every $u \in L^q(\mathbb{R}^n)$ with $D u \in L^n(\mathbb{R}^n)$ satisfies $\|u\|_{L^p(\mathbb{R}^n)} \le C \|D u\|_{L^n(\mathbb{R}^n)}^{1-q/p} \|u\|_{L^q(\mathbb{R}^n)}^{q/p}$ (stated without proof in Nirenberg, Lecture II, p. 129).
-- Prove the inequality for $m - j \ge n/r$ and every $\theta$ in the stated range (stated without proof in Nirenberg, Lecture II, p. 125).
+- Prove that, for given $j < m$ with $m - j < n/r$, the inequality for every $\theta \in [j/m, 1]$ follows from its two extreme cases $\theta = j/m$ and $\theta = 1$ (stated without proof in Nirenberg, 1959, Lecture II, p. 126).
+- Prove that the case $\theta = 1$ for every $j < m$ with $m - j < n/r$ follows from the case $j = 0$, $m = 1$ (stated without proof in Nirenberg, 1959, Lecture II, p. 126).
+- Prove that the case $\theta = j/m$ for every $j < m$ follows from the case $j = 1$, $m = 2$ (stated without proof in Nirenberg, 1959, Lecture II, p. 129).
+- Prove that for $j = 0$, $m = 1$, $r = n \ge 2$ and $1 \le q \le p < \infty$ there is a constant $C$ depending only on $n$, $q$ and $p$ such that every $u \in L^q(\mathbb{R}^n)$ with $D u \in L^n(\mathbb{R}^n)$ satisfies $\|u\|_{L^p(\mathbb{R}^n)} \le C \|D u\|_{L^n(\mathbb{R}^n)}^{1-q/p} \|u\|_{L^q(\mathbb{R}^n)}^{q/p}$ (stated without proof in Nirenberg, 1959, Lecture II, p. 129).
+
+A complete decomposition requires separate pages for: (1) the one-dimensional ($n = 1$) derivative interpolation inequalities via Taylor expansion and scale optimization; (2) the base first-order case ($j = 0, m = 1$) combining the Gagliardo–Nirenberg–Sobolev inequality on $\mathbb{R}^n$ with Hölder interpolation; (3) induction on derivative order $m$ and intermediate order $j$ via integration by parts and the base cases; and (4) the critical/exceptional endpoint analysis when $m - j - n/r \in \mathbb{N}_0$ ($1 < r < \infty$).
 
 ## Sources
 

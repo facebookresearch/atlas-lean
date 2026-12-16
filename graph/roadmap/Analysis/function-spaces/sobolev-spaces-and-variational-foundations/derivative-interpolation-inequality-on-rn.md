@@ -6,7 +6,7 @@ $$
 \frac{1}{p} = \frac{1}{2}\left(\frac{1}{r} + \frac{1}{q}\right),
 $$
 
-with $1 \le p \le \infty$. Then there exists an absolute constant $c > 0$ such that for every $u \in L^q(\mathbb{R}^n)$ in the Sobolev space $W^{2,r}(\mathbb{R}^n)$,
+with $1 \le p \le \infty$. Then there exists an absolute constant $c > 0$ such that for every $u$ in the [space](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) $L^q(\mathbb{R}^n)$ and in the [Sobolev space](../sobolev-embedding-theorem/mem-sobolev-wk.md) $W^{2,r}(\mathbb{R}^n)$,
 
 $$
 \|D u\|_{L^p(\mathbb{R}^n)} \le c \|D^2 u\|_{L^r(\mathbb{R}^n)}^{1/2} \|u\|_{L^q(\mathbb{R}^n)}^{1/2},
@@ -16,16 +16,12 @@ where $\|D u\|_{L^p(\mathbb{R}^n)}$ is the largest $L^p$ norm of a first-order p
 
 ## Depends on
 
-None.
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-sobolev-wk.md)
 
 ## Proof depends on
 
 - [One-dimensional first-derivative interpolation inequality](one-dimensional-derivative-interpolation-inequality.md)
-
-## Expansion
-
-- Prove that for $q < \infty$ and $1 < r < \infty$ the inequality follows from the [one-dimensional first-derivative interpolation inequality](one-dimensional-derivative-interpolation-inequality.md) by integrating in the other variables and applying Hölder's inequality (stated without proof in Nirenberg, Lecture II, p. 129).
-- Prove the inequality in the cases $q = \infty$, $r = 1$ and $r = \infty$ (stated without proof in Nirenberg, Lecture II, p. 129).
 
 ## Sources
 
