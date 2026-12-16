@@ -34,11 +34,6 @@ $$
 - [Regret decomposition for stochastic bandits](../../reinforcement-learning/multi-armed-bandits/regret-decomposition-for-stochastic-bandits.md)
 - [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 
-The source obtains the bound from its Eq. (1), which writes the regret through the expected pull counts, and from its
-Theorem 2, which bounds the expected pull count of each suboptimal arm and is proved with its Proposition 1 (Eq. (1),
-p. 1; Theorem 2 and Proposition 1, p. 4). The proof links the Beta posteriors to binomial laws (p. 3) and uses
-Hoeffding's inequality for a bounded martingale difference sequence (p. 6).
-
 ## Sources
 
 - E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: Section 1, the Bernoulli arms and Eq. (1) (p. 1), the divergence $K(p, q)$ and Thompson sampling with a uniform prior (p. 2), Theorem 1 (p. 3), and Section 2, the assumption, made for the rest of the paper, that the first action is the only optimal one, and the Beta posteriors (p. 3). Its divergence $K(\mu_a, \mu^*)$ is finite when $\mu^* < 1$, as here. Theorem 1 does not state a range of horizons; the page takes $T \ge 2$, since $\ln \ln T$ is undefined at $T = 1$.

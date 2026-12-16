@@ -24,7 +24,7 @@ and the cumulative regret at round $n$ is $R_n = \sum_{t=1}^n (\mu^* - \mu_{I_t}
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 

@@ -30,9 +30,7 @@ $$
 
 ## Proof depends on
 
-None. The source obtains the bound from its Theorem 1, for one-parameter exponential families, whose proof is in its
-supplemental article, through its Lemma 1, which compares the moment generating function of a law on $[0, 1]$ with that
-of the Bernoulli law of equal mean (Section 6.1, p. 17).
+None.
 
 ## Sources
 

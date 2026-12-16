@@ -30,7 +30,7 @@ indices.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 
