@@ -34,10 +34,12 @@ point fails the pole condition at `O`. This file defines:
   the composite `WeierstrassCurve.Isogeny.comp` and the rational map
   `WeierstrassCurve.Isogeny.zsmulPoint` of multiplication by an integer.
 
-The relation `MapsPoint` is the map on points of the morphism that the rational map `(f, g)`
-defines on the smooth curve `W₁` (Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed.,
-Proposition II.2.1, cited as stated): where `f` and `g` are regular the morphism is
-`P ↦ (f(P), g(P))`, and elsewhere it takes the value `O`.
+The relation `MapsPoint` is meant as the map on points of the morphism that the rational map
+`(f, g)` defines: a rational map between elliptic curves is a morphism (Steven D. Galbraith,
+*Mathematics of Public Key Cryptography*, extended and corrected version 2.0 of Chapter 9,
+author's copy, proof of Corollary 9.2.3, p. 168, which refers to its Lemma 7.3.6). Its reading
+of that morphism as `P ↦ (f(P), g(P))` where `f` and `g` are regular, and as `O` elsewhere, is
+this file's encoding; this file does not prove that it agrees with the morphism.
 
 ## Main results
 
@@ -236,7 +238,7 @@ theorem MapsPoint.unique {φ : Isogeny W₁ W₂} {P : W₁.toAffine.Point} {Q Q
 /-- **The map on points of an isogeny.** For an isogeny $\varphi : W_1 \to W_2$ of elliptic curves
 over a field $F$ and a point $P \in W_1(F)$, the point $\varphi(P)$ is a point $Q \in W_2(F)$ to
 which $\varphi$ sends $P$, in the sense of the image of a point defined above, chosen by the axiom
-of choice among such points, which exist by the theorem above.
+of choice among such points.
 
 Source: derived here, as an encoding of the map on points of an isogeny in Steven D. Galbraith,
 *Mathematics of Public Key Cryptography*, Cambridge University Press (2012); extended and corrected
@@ -251,8 +253,8 @@ theorem mapsPoint_pointMap (φ : Isogeny W₁ W₂) (P : W₁.toAffine.Point) :
 /-- **The map on points of an isogeny is its image relation.** Let $\varphi : W_1 \to W_2$ be an
 isogeny of elliptic curves over a field $F$, let $P \in W_1(F)$ and $Q \in W_2(F)$. Then
 $\varphi(P) = Q$ exactly when $\varphi$ sends $P$ to $Q$, in the sense of the image of a point
-defined above: every point $P$ has exactly one image. So, for $\varphi$ given by the point
-$(f, g)$ of $W_2$ over $F(W_1)$: $\varphi(O) = O$; if $\varphi = 0$, $\varphi(P) = O$; if
+defined above; that is, for $\varphi$ given by the point $(f, g)$ of $W_2$ over $F(W_1)$:
+$\varphi(O) = O$; if $\varphi = 0$, $\varphi(P) = O$; if
 $\varphi \ne 0$ and $P = (a, b)$, then $\varphi(P) = (f(P), g(P))$ when $f$ and $g$ are regular
 at $P$ with values $f(P)$ and $g(P)$, and $\varphi(P) = O$ otherwise.
 
@@ -340,8 +342,8 @@ the composite $\hat\varphi \circ \varphi$ (the point giving $\hat\varphi$, pulle
 $\varphi^*$, and $0$ when $\varphi = 0$) is the multiple $(\deg \varphi) \cdot (x, y)$ of the
 generic point $(x, y)$ of $W_1$ in the group of points of $W_1$ over $F(W_1)$, where
 $\deg \varphi$ is the degree of $\varphi$: the dimension of $F(W_1)$ over $\varphi^* F(W_2)$,
-taken as $0$ for the zero isogeny and for an infinite extension. For $\varphi = 0$ both sides
-are $0$, so every $\hat\varphi$ is a dual of $0$ in this sense.
+taken as $0$ for the zero isogeny and for an infinite extension. In the degenerate case
+$\varphi = 0$, every $\hat\varphi$ is a dual of $\varphi$ in this sense.
 
 Source: Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press
 (2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the extended

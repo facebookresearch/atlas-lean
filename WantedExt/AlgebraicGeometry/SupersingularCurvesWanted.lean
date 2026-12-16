@@ -63,7 +63,7 @@ $\epsilon \in \{0, 1, 2\}$ such that the set of supersingular $j$-invariants in
 $\overline{\mathbb{F}}_p$, an algebraic closure of $\mathbb{Z}/p\mathbb{Z}$
 (the $j$ such that every elliptic curve over $\overline{\mathbb{F}}_p$ with $j$-invariant $j$ is
 supersingular, that is, has no point $P \ne O$ with $pP = O$), has exactly
-$\lfloor p/12 \rfloor + \epsilon$ elements; in particular the set is finite.
+$\lfloor p/12 \rfloor + \epsilon$ elements.
 
 Source: Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press
 (2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the extended
@@ -80,7 +80,7 @@ homomorphism:
 $$\varphi(P + Q) = \varphi(P) + \varphi(Q) \quad \text{for all }
 P, Q \in E(\overline{\mathbb{F}}_p).$$
 The hypothesis $\varphi \ne 0$ restricts the statement to isogenies in the sense of a non-constant
-map; the zero isogeny, which sends every point to $O$, satisfies the conclusion as well.
+map.
 
 Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
 Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
@@ -98,7 +98,7 @@ algebraic closure of $\mathbb{Z}/p\mathbb{Z}$ (separability includes $\varphi \n
 $$\deg \varphi = |\ker \varphi|,$$
 where $\deg \varphi$ is the dimension of the function field of $E$ over the pullback of the
 function field of $E'$, and $|\ker \varphi| \in \mathbb{N} \cup \{\infty\}$ is the number of
-points $P$ with $\varphi(P) = O$; in particular the kernel is finite.
+points $P$ with $\varphi(P) = O$.
 
 Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
 Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
@@ -119,8 +119,7 @@ $$\hat\varphi \circ \varphi = [\deg \varphi]$$
 as rational maps, in the sense of dual isogenies: the point of $E$ over its function field that
 gives the composite $\hat\varphi \circ \varphi$ is the point $(\deg \varphi) \cdot (x, y)$, where
 $(x, y)$ is the generic point. The hypothesis $\varphi \ne 0$ restricts the statement
-to isogenies in the sense of a non-constant map; for $\varphi = 0$ both sides are $0$ for every
-$\hat\varphi$.
+to isogenies in the sense of a non-constant map.
 
 Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
 Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
@@ -154,8 +153,8 @@ public theorem_wanted exists_isSeparable_kernel_eq {p : ℕ} [Fact p.Prime]
 $p$ be a prime, let $E$, $E_1$ and $E_2$ be elliptic curves over $\overline{\mathbb{F}}_p$, an
 algebraic closure of $\mathbb{Z}/p\mathbb{Z}$, and let $\varphi_1 : E \to E_1$ and
 $\varphi_2 : E \to E_2$ be separable isogenies with the same kernel,
-$\ker \varphi_1 = \ker \varphi_2$, such as two separable isogenies with kernel a given finite
-subgroup $G$. Then $\varphi_2 = \lambda \circ \varphi_1$ for an isomorphism $\lambda : E_1 \to E_2$:
+$\ker \varphi_1 = \ker \varphi_2$. Then $\varphi_2 = \lambda \circ \varphi_1$ for an isomorphism
+$\lambda : E_1 \to E_2$:
 there is a variable change $C = (u, r, s, t)$ over $\overline{\mathbb{F}}_p$ with
 $C \cdot E_2 = E_1$ such that $\varphi_2(P) = \lambda(\varphi_1(P))$ for every
 $P \in E(\overline{\mathbb{F}}_p)$, where $\lambda$ is the bijection
@@ -229,7 +228,7 @@ public theorem_wanted exists_isSeparable_kernel_eq_velu {p : ℕ} [Fact p.Prime]
 $p$ be a prime and $\overline{\mathbb{F}}_p$ an algebraic closure of $\mathbb{Z}/p\mathbb{Z}$. Time
 is counted in field operations: a straight-line program over $\overline{\mathbb{F}}_p$ performs one
 addition, subtraction or multiplication of $\overline{\mathbb{F}}_p$ per step, each charged one tick
-by its run, while constants and reading inputs are free; it has no division, so it returns a
+by its run, while constants and reading inputs are free; it has no division and returns a
 quotient as a numerator and a denominator. There are, for each $m \in \mathbb{N}$, straight-line
 programs $C_m$ and $I_m$ over $\overline{\mathbb{F}}_p$ whose total number of steps is bounded by a
 polynomial in $m$, with the following property. Let $E$ be an elliptic curve over
@@ -244,8 +243,8 @@ and the coordinates $x(P), y(P)$, returns $n_x, d_x, n_y, d_y$ with
 $$d_x \ne 0, \qquad d_y \ne 0, \qquad x(\varphi(P)) = n_x / d_x, \qquad
 y(\varphi(P)) = n_y / d_y.$$
 The programs depend only on $m$, and in any way: the family $m \mapsto (C_m, I_m)$ need not be
-computable and its constants are arbitrary elements of $\overline{\mathbb{F}}_p$, so this is a
-non-uniform bound, weaker than a polynomial-time algorithm; bit complexity is not stated.
+computable and its constants are arbitrary elements of $\overline{\mathbb{F}}_p$. Bit complexity
+is not stated.
 
 Source: Luca De Feo, *Mathematics of Isogeny Based Cryptography*, lecture notes,
 arXiv:1711.04062v1 (2017), Section 12, Problem 1 and the paragraph after it, for curves
