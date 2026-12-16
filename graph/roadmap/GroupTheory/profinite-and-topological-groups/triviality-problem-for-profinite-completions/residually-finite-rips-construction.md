@@ -22,9 +22,9 @@ where $N$ is a $2$-generator group.
 
 ## Expansion
 
-- Define the metric small cancellation condition $C'(1/6)$ for a group presentation: after replacing the relators by all cyclic permutations of the cyclically reduced relators and their inverses, every piece, that is, every common prefix of two distinct such words, has length less than one sixth of the length of each of the two words (used without definition in Bridson and Wilton, 2015, Section 8, proof of Theorem 8.2).
+- Define the metric small cancellation condition $C'(1/6)$ for a group presentation: after replacing the relators by all cyclic permutations of the cyclically reduced relators and their inverses, every piece, that is, every common prefix of two distinct such words, has length less than one sixth of the length of each of the two words (used without proof in Bridson and Wilton, 2015, Section 8, proof of Theorem 8.2).
 - Prove that from a finite presentation of a group $G$ an algorithm produces a short exact sequence $1\to N\to\Gamma\to G\to1$ in which $N$ is a $2$-generator group and $\Gamma$ is torsion-free, hyperbolic and given by a finite $C'(1/6)$ presentation (used without proof in Bridson and Wilton, 2015, Section 8, proof of Theorem 8.2, citing Rips, *Subgroups of small cancellation groups*, 1982).
-- Prove that every group given by a finite $C'(1/6)$ presentation is the fundamental group of a compact non-positively curved cube complex (used without proof in Bridson and Wilton, 2015, Section 8, proof of Theorem 8.2, citing Wise, *Cubulating small cancellation groups*, 2004).
+- Prove that every torsion-free group given by a finite $C'(1/6)$ presentation is the fundamental group of a compact non-positively curved cube complex (used without proof in Bridson and Wilton, 2015, Section 8, proof of Theorem 8.2, citing Wise, *Cubulating small cancellation groups*, 2004).
 
 ## Sources
 

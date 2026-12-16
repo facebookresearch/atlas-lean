@@ -17,10 +17,10 @@ $$
 
 ## Expansion
 
-- Prove that if $\widehat{G}\not\cong 1$, then $G$ maps onto either $\mathbb{Z}/p$ for some prime $p$ or a nontrivial finite perfect group (stated without proof in Bridson–Wilton, Section 8, proof of Lemma 8.1).
-- Prove that a group acting freely on a tree is free (used without proof in Bridson–Wilton, Section 8, proof of Lemma 8.1).
-- Prove that if a group $L$ maps onto a finite group $F$, then $\hat d(L)$ is at least the minimum number of generators of $F$ (stated without proof in Bridson–Wilton, Section 8, proof of Lemma 8.1).
-- Prove that every nontrivial finite perfect group $S$ has $|S|\ge60$ (stated without proof in Bridson–Wilton, Section 8, proof of Lemma 8.1).
+- Prove that if $\widehat{G}\not\cong 1$, then $G$ maps onto either $\mathbb{Z}/p$ for some prime $p$ or a nontrivial finite perfect group (used without proof in Bridson and Wilton, 2015, Section 8, proof of Lemma 8.1).
+- Prove that a group acting freely on a tree is free (used without proof in Bridson and Wilton, 2015, Section 8, proof of Lemma 8.1).
+- Prove that if a group $L$ maps onto a finite group $F$, then $\hat d(L)$ is at least the minimum number of generators of $F$ (used without proof in Bridson and Wilton, 2015, Section 8, proof of Lemma 8.1).
+- Prove that every nontrivial finite perfect group $S$ has $|S|\ge60$ (stated without proof in Bridson and Wilton, 2015, Section 8, proof of Lemma 8.1).
 
 ## Sources
 
