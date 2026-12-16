@@ -71,7 +71,7 @@ lemma ons_decWalkExternalDarts_cons_external
   simp [ons_decWalkExternalDarts, ons_decDartIsExternal]
 
 lemma ons_decWalkExternalDarts_head
-    {L : ℕ} {d : ons_Dart L}
+    {L : ℕ} [Fact (2 < L)] {d : ons_Dart L}
     (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle)
     (hsnd : q.snd = ons_dartRev L d) :
     (ons_decWalkExternalDarts q).head? = some d := by
@@ -118,7 +118,7 @@ lemma ons_externalEdge_mem_edges_of_mem_decWalkExternalDarts
   exact Or.inl ⟨rfl, haext⟩
 
 lemma ons_decWalkExternalDarts_image_portEdge
-    {L : ℕ} {u v : ons_Dart L}
+    {L : ℕ} [Fact (2 < L)] {u v : ons_Dart L}
     (p : (ons_decGraph L).Walk u v) :
     (ons_decWalkExternalDarts p).toFinset.image (ons_portEdge L) =
       ons_walkOriginalEdges p := by

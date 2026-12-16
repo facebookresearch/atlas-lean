@@ -95,7 +95,7 @@ private theorem scalarExt_chart_mem {n : ℕ} {M : Type} [TopologicalSpace M]
 /-- Holomorphic functions extend to real-smooth functions on their open. -/
 private theorem contMDiffOn_scalarExt {n : ℕ} {M : Type} [TopologicalSpace M]
     [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
-    (U : Opens M)
+    [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] (U : Opens M)
     (f : HolomorphicScalars (n := n) U) :
     ContMDiffOn 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ) ∞ (scalarExt U f) ↑U := by
   apply contMDiffOn_of_locally_contMDiffOn

@@ -106,7 +106,7 @@ private lemma ons_mir_add_one {n : ℕ} [NeZero n] {l m k : Fin n} (hlk : l ≤ 
   · apply Fin.ext
     rw [Fin.val_add_one_of_lt' (by rw [hsig]; omega), hsig, ons_mir_val hlk hkm.le]; omega
 
-lemma ons_KW_surgery_sign {L : ℕ} [NeZero L]
+lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
     {n : ℕ} [NeZero n] (x ω : ℂ) (hω : ω ^ 2 = Complex.I)
     (e : ons_Dart L) (v : Fin n → ons_Dart L)
     (hv : v ∈ ons_loopSetBoth (n := n) e (ons_dartRev L e)) :
