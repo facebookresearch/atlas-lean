@@ -11,10 +11,8 @@ $$
 its value when read as a number in base $3$ with the digits $0$ and $1$; the empty word $\varepsilon$ has $\mathrm{int}(\varepsilon) = 0$. Let
 
 $$
-M(w) = \begin{pmatrix} 3^{|w|} & 0 \\ \mathrm{int}(w) & 1 \end{pmatrix} \in \mathbb{N}^{2 \times 2} ,
+M(w) = \begin{pmatrix} 3^{|w|} & 0 \\ \mathrm{int}(w) & 1 \end{pmatrix} \in \mathbb{N}^{2 \times 2} .
 $$
-
-so that $M(\varepsilon)$ is the identity matrix.
 
 Let $P = ((u_1, v_1), \dots, (u_k, v_k))$, with $k \ge 1$, be a list of [dominoes](../../../../undecidable-problems/post-correspondence-problem/domino.md) over $\{0, 1\}$ with [nonempty words](../../../../undecidable-problems/post-correspondence-problem/nonempty-words.md). Its matrices are the following $6 \times 6$ matrices over $\mathbb{N}$, written in $2 \times 2$ blocks:
 
@@ -28,7 +26,7 @@ $$
 U_1 = \begin{pmatrix} \mathrm{int}(u_1) & 1 \\ \mathrm{int}(u_1) & 1 \end{pmatrix}, \qquad V_1 = \begin{pmatrix} \mathrm{int}(v_1) & 1 \\ \mathrm{int}(v_1) & 1 \end{pmatrix},
 $$
 
-and the matrix $C$ whose only nonzero entries are $C_{3,1} = C_{5,1} = 1$. The construction assigns to $P$ the set $\mathcal{M}_P = \{A_1, \dots, A_k, B, C\}$. Only $B$ depends on which pair of $P$ comes first.
+and the matrix $C$ whose only nonzero entries are $C_{3,1} = C_{5,1} = 1$. The construction assigns to $P$ the set $\mathcal{M}_P = \{A_1, \dots, A_k, B, C\}$.
 
 ## Sources
 
