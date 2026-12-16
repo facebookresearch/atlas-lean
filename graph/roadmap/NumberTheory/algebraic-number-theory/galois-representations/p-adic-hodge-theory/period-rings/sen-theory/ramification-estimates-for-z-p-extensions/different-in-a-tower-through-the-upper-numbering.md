@@ -6,10 +6,6 @@ $$v_K(\mathfrak{D}_{L/M}) = \int_{-1}^{\infty} \left( \frac{1}{|\operatorname{Ga
 
 The proof applies (1.54) to $L/K$ and to $M/K$ and uses the transitivity of the different, $\mathfrak{D}_{L/K} = \mathfrak{D}_{L/M}\,\mathfrak{D}_{M/K}$ (Fontaine–Ouyang, Corollary 1.78).
 
-## Remarks
-
-See also on main: [An element of trace one with denominator bounded by the different](../../../exists-trace-eq-one-mem-zpow.md).
-
 ## Depends on
 
 - [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{L/M}$
@@ -18,10 +14,6 @@ See also on main: [An element of trace one with denominator bounded by the diffe
 ## Proof depends on
 
 - [The different through the ramification groups](../../../../../../../RingTheory/ramification/decomposition-and-inertia-groups/different-ramification-properties-of-sep.md), for (1.54) for $L/K$ and for $M/K$
-
-## Expansion
-
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Serre, *Local Fields* (locator to be checked), of which no readable copy is written on main.
 
 ## Sources
 

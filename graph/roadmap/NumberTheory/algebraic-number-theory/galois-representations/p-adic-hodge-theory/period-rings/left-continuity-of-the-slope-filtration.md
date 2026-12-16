@@ -7,9 +7,7 @@ Let $k$ be a perfect field of characteristic $p$, $W = W(k)$, $K_0 = W[1/p]$, le
 3. if $\mu = d/h$ with $d \in \mathbb{Z}$, $h \ge 1$, $l = \dim_{K_0} D^\mu \ge 1$ and $D^\mu = D^{>\mu}$, then $D^\mu = D^{\mu'}$ for $\mu' = (ld + 1)/(lh)$;
 4. if $D \ne 0$, then $a = \sup\{\lambda \in \mathbb{Q} : D^\lambda = D\}$ is a rational number and $D^a = D$.
 
-## Remarks
-
-See also on main: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
+See also: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
 
 ## Depends on
 
@@ -22,7 +20,7 @@ See also on main: [Newton Number eq add of exact](../newton-number-eq-add-of-exa
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked).
 
 ## Sources
 

@@ -23,7 +23,7 @@ Clause 1 follows from clause 2 by the transitivity of traces, $\operatorname{Tr}
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Tate's 1967 paper in the Driebergen proceedings on local fields (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by J. Tate, "p-Divisible groups", Proc. Conf. on Local Fields (T. A. Springer, ed.), Springer, 1967, 158–183 (locator to be checked).
 
 ## Sources
 

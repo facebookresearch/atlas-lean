@@ -24,7 +24,7 @@ Fontaine–Ouyang print the right-hand side of (1.60) with $u_{G/G[p]}$; their p
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, "Ramification in p-adic Lie extensions", Invent. Math. 17 (1972), 44–50 (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 17 (1972), 44–50 (locator to be checked).
 
 ## Sources
 

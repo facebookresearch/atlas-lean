@@ -8,9 +8,7 @@ Let $k$ be a perfect field of characteristic $p$, $W = W(k)$, $K_0 = W[1/p]$ wit
 
 2. if $k$ is algebraically closed, a $\varphi$-module $D$ pure of slope $\mu = d/h$ satisfies $D \cong K_0 \otimes_{\mathbb{Q}_{p^h}} D^{\varphi^h = p^d}$, and every short exact sequence of $\varphi$-modules over $K_0$ splits.
 
-## Remarks
-
-See also on main: [Of Phi](../of-phi.md).
+See also: [Of Phi](../of-phi.md).
 
 ## Depends on
 
@@ -24,8 +22,8 @@ See also on main: [Of Phi](../of-phi.md).
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine's Exposé III in Astérisque 223 (1994), Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63, or Y. Manin, "Theory of commutative formal groups over fields of finite characteristic", Russian Math. Surveys 18 (1963), 1–83 (locators to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine's Exposé III in Astérisque 223 (1994), Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63, or Y. Manin, "Theory of commutative formal groups over fields of finite characteristic", Russian Math. Surveys 18 (1963), 1–83 (locators to be checked). For item 1, the first source to check is Y. Ding and Y. Ouyang, "A simple proof of Dieudonné-Manin classification Theorem", Acta Math. Sin. (Engl. Ser.) 28 (2012), no. 8, 1553–1558, whose proof of Theorem 8.25 Fontaine–Ouyang follow (§8.2.2, p. 201).
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §8.2.1, Definition 8.14 and Remark 8.15 (a), p. 197; §8.2.2, Definitions 8.20, Propositions 8.21–8.22, p. 199; Definition 8.23, Remark 8.24, Theorem 8.25, p. 200; Corollary 8.26, p. 201; the proof of Theorem 8.25, pp. 205–206 ("as given in Ding-Ouyang"). Fontaine–Ouyang attribute the theorem to Dieudonné and to Y. Manin, "Theory of commutative formal groups over fields of finite characteristic", Russian Math. Surveys 18 (1963), 1–83, and attribute the proof they give to Y. Ding and Y. Ouyang, "A simple proof of Dieudonné-Manin classification Theorem", Acta Math. Sin. (Engl. Ser.) 28 (2012), 1553–1558 (their Preface, item (d) of "Attention", and the proof of Theorem 8.25, p. 205).
+- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §8.2.1, Definition 8.14 and Remark 8.15 (a), p. 197; §8.2.2, Definitions 8.20, Propositions 8.21–8.22, p. 199; Definition 8.23, Remark 8.24, Theorem 8.25, p. 200; Corollary 8.26, p. 201; the proof of Theorem 8.25, pp. 205–206. Fontaine–Ouyang attribute the theorem to Dieudonné and to Y. Manin, "Theory of commutative formal groups over fields of finite characteristic", Russian Math. Surveys 18 (1963), 1–83, and attribute the proof they give to Y. Ding and Y. Ouyang, "A simple proof of Dieudonné-Manin classification Theorem", Acta Math. Sin. (Engl. Ser.) 28 (2012), 1553–1558 (§8.2.2, p. 201).

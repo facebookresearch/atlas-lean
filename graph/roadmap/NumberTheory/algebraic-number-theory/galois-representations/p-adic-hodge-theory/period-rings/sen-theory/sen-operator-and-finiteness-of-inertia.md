@@ -13,7 +13,7 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Sen, "Continuous cohomology and p-adic Galois representations", Invent. Math. 62 (1980), 89–116 (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
 
 ## Sources
 

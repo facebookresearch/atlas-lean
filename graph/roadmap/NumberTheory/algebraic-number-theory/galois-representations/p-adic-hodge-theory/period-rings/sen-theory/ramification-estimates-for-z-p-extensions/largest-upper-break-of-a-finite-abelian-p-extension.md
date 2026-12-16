@@ -9,10 +9,6 @@ and define $v_{G/H}$ in the same way for the group $G/H$ of the fixed field $L^H
 1. if $v_G \le \frac{p}{p-1}e_G$, then $v_G \ge p^m v_{G/G[p^m]}$ for all $m \ge 1$;
 2. if $v_G > \frac{p}{p-1}e_G$, then $v_G = v_{G/G[p]} + e_G$.
 
-## Remarks
-
-See also on main: [The largest upper break of a finite abelian `p`-extension](../../../upper-break-upper-ramification-group.md).
-
 ## Depends on
 
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for the groups $G^v$
@@ -24,7 +20,7 @@ See also on main: [The largest upper break of a finite abelian `p`-extension](..
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Serre, *Local Fields* (locator to be checked), of which no readable copy is written on main.
+The implication from (1.59) to both clauses is proved in Lean: [The largest upper break of a finite abelian p-extension](../../../upper-break-upper-ramification-group.md) proves them with (1.59) as a hypothesis. The input that still lacks a settling source is (1.59) itself, Fontaine–Ouyang's Proposition 1.85, stated on [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md). The source to check for it is S. Sen, Invent. Math. 17 (1972), 44–50: Fontaine–Ouyang say that their §1.4.1, which contains Proposition 1.85 and Corollary 1.87, follows that paper (p. 32).
 
 ## Sources
 

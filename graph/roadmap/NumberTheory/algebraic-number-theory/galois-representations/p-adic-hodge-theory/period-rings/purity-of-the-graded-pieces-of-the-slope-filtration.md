@@ -18,7 +18,7 @@ is pure of slope $\mu$.
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 or Fontaine's Exposé III in Astérisque 223 (1994) (locators to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 or Fontaine's Exposé III in Astérisque 223 (1994) (locators to be checked).
 
 ## Sources
 
