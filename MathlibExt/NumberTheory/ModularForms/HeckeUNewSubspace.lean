@@ -34,14 +34,10 @@ normalizes `H`. Multiplied by the index `[Γ₀(N) : H]`, each side is `p` copie
 
 ## References
 
-* A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970), 134–160,
+* A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
   doi:10.1007/BF01359701 (open copy:
-  https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf). Lemma 11,
-  p. 139: if `(p, m) = 1`, `q ∣ m` and `f` is on `Γ₀(m)`, then
-  `(f | T_p*) | W_q = (f | W_q) | T_p*`, for the operator `W_q` of a prime power `q^α ∥ m`
-  ((2.3), Lemma 9, p. 139); by p. 141 it holds for their `T_p`, which at their `k = 1`
-  (weight two, p. 135) is the `T_ℓ` here. The note after Lemma 9, p. 139:
-  `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`", the matrix of `W_N`.
+  https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf) (p. 135;
+  (2.3), Lemmas 9 and 11, p. 139; p. 141).
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), §11.1: the operators
   `U^N_d` (p. 94), the old and new subspaces (Definitions 11.1.2 and 11.1.6, pp. 95–96) and the
   Atkin–Lehner operators `W^M_q` (p. 96).
@@ -273,14 +269,10 @@ University Press, 1997, online edition, §2.4, pp. 18–19, for `W_N` with matri
 acting by `(f ∣ M)(z) = (ad - bc)(cz + d)⁻² f(Mz)`, and its commutation with the `T_p`, `p ∤ N`,
 on `S₂(Γ₀(N))`.
 
-Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
-134–160, doi:10.1007/BF01359701, for the commutation of `W_N` with the `T_ℓ`: Lemma 11, p. 139,
-`(f | T_p*) | W_q = (f | W_q) | T_p*` for `(p, m) = 1`, `q ∣ m` and `f` on `Γ₀(m)`, with `W_q`
-as in (2.3), Lemma 9, p. 139; by p. 141 Lemma 11 holds for their `T_p`, which at their `k = 1`
-(weight two, p. 135) is the `T_ℓ` here; and the note after Lemma 9, p. 139, that
-`∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`", the matrix of `W_N`.
-The composition of Lemma 11 over the `W_q` into the commutation for `W_N` is derived here. No
-source cited here states this step. -/
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
+doi:10.1007/BF01359701 (p. 135; (2.3), Lemmas 9 and 11, p. 139; p. 141). The composition of
+Lemma 11 over the `W_q` into the commutation for `W_N` is derived here. No source cited here
+states this step. -/
 theorem heckeULin_fricke_mem_newSubmoduleGamma0 [NeZero N] :
     (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), ∀ f ∈ newSubmoduleGamma0 N 2,
       heckeULin 2 hpN f ∈ newSubmoduleGamma0 N 2) ∧
