@@ -8,6 +8,7 @@ $$
 
 ## Depends on
 
+- [Isolated singularity, removable singularity, pole and essential singularity](../isolated-singularity-and-its-types.md)
 - [Entire functions](../../../entire-functions/growth-of-entire-functions-along-continua/entire.md): the extension is holomorphic on the whole complex plane.
 
 ## Proof depends on

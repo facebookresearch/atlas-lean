@@ -15,6 +15,7 @@ Its principal part, the sum of the negative-power terms, is $1/z$.
 
 ## Proof depends on
 
+- [Laurent-series classification of isolated singularities](../laurent-series-classification-of-isolated-singularities.md)
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): subtract the constant term of the exponential series before dividing by the square.
 - [Uniqueness of Laurent coefficients](../../laurent-series/ext-of-tsum-eq.md): the series converges on the punctured unit disc, so its sum there determines its Laurent coefficients at zero.
 
