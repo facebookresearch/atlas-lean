@@ -14,6 +14,7 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Maximal solutions and global existence](maximal-solutions-and-global-existence/README.md)
 - [Linear systems and fundamental matrices](linear-systems-and-fundamental-matrices/README.md)
 - [One-parameter groups of matrices](one-parameter-groups-of-matrices/README.md)
+- [Periodic linear systems and Floquet theory](periodic-linear-systems-and-floquet-theory/README.md)
 - [Picard iteration](picard-iteration/README.md)
 - [Sturm–Liouville Dirichlet problem](sturm-liouville-dirichlet-problem/README.md)
 - [Cauchy–Peano existence theorem](cauchy-peano-exists.md)

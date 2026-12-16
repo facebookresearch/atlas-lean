@@ -1,6 +1,6 @@
 # Normal Hessian condition with prescribed boundary value
 
-Let $u$ be smooth up to the boundary of a smooth bounded domain and stationary for the squared Hessian energy. On a relatively open smooth patch $\Gamma$ suppose the value of $u$ is prescribed, but its normal derivative is free. Then the additional boundary condition is
+Let $u$ be smooth up to the boundary of a smooth bounded domain and stationary for the squared Hessian energy under smooth variations vanishing on the prescribed patch and supported away from the rest of the boundary. On a relatively open smooth patch $\Gamma$ suppose the value of $u$ is prescribed, but its normal derivative is free. Then the additional boundary condition is
 
 $$\nu^{\mathsf T}(D^2u)\nu=\sum_{i,j=1}^n \nu_i\nu_j\partial_i\partial_j u=0\qquad\text{on }\Gamma.$$
 
@@ -17,7 +17,7 @@ It is a contraction of the **ambient** Hessian with the unit normal twice; no fl
 - [Boundary pairing for a biharmonic field](boundary-pairing-for-a-biharmonic-stationary-field.md): for a trace-zero variation, only the first term survives; its gradient is normal on the patch.
 - [Has Smooth Boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md): in a defining-function chart use the defining function times a smooth localized factor as the variation; its normal derivative on the patch is that factor times a nonvanishing smooth coefficient.
 - [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): take a squared cutoff supported in the patch and equal to one near a point where the normal Hessian would have fixed strict sign.
-- [Integral of a compactly supported top form](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md): surface integration in the boundary chart detects a nonzero fixed-sign component.
+- [Integral of a compactly supported top form](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md): surface integration in the boundary chart detects a nonzero fixed-sign component.
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiate the zero trace along boundary curves to eliminate all tangent derivatives.
 
 ## Sources

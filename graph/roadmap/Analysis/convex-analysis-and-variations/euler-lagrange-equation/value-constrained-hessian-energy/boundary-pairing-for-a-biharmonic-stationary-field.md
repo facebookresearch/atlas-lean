@@ -16,8 +16,7 @@ Both the value and the gradient of the variation appear before any trace conditi
 
 ## Proof depends on
 
-- [Biharmonic equation from the full Hessian energy](biharmonic-equation-from-the-full-hessian-energy.md): the bulk term vanishes under the stated biharmonicity hypothesis.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply Stokes first to $\sum_{ij}u_{ij}\eta_j$ as a flux in index $i$ (sum over $j$ for each $i$), then to $\eta\nabla\Delta u$. Their signs reverse on passing to the inward normal.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply Stokes first to $\sum_{ij}u_{ij}\eta_j$ as a flux in index $i$ (sum over $j$ for each $i$), then to $\eta\nabla\Delta u$. Their signs reverse on passing to the inward normal.
 - [Symmetry of the Hessian](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md)
 
 ## Sources
