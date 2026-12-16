@@ -45,7 +45,6 @@ open scoped BigOperators
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -55,12 +54,13 @@ open ConfigSpace StatMech.Lattice
 
 /-! ## A. Averaging estimates -/
 
-lemma adc_absavg_estimate {ι : Type*} [DecidableEq ι] (E I : Finset ι) (hIE : I ⊆ E)
+lemma adc_absavg_estimate {ι : Type*} (E I : Finset ι) (hIE : I ⊆ E)
     (f : ι → ℝ) (L δ : ℝ)
     (hf0 : ∀ e ∈ E, 0 ≤ f e) (hf1 : ∀ e ∈ E, f e ≤ 1) (hL0 : 0 ≤ L) (hL1 : L ≤ 1)
     (hδ : 0 ≤ δ) (hin : ∀ e ∈ I, |f e - L| ≤ δ) (hE : 0 < E.card) :
     |(1 / (E.card : ℝ)) * (∑ e ∈ E, f e) - L|
       ≤ δ + ((E.card - I.card : ℝ) / E.card) := by
+  classical
   have hEcard : (0 : ℝ) < (E.card : ℝ) := by exact_mod_cast hE
   have hsum : (∑ e ∈ E, f e) - L * E.card = ∑ e ∈ E, (f e - L) := by
     rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]; ring
@@ -107,7 +107,7 @@ lemma adc_absavg_estimate {ι : Type*} [DecidableEq ι] (E I : Finset ι) (hIE :
             _ = δ * E.card := by ring
         · rw [one_div, ← div_eq_inv_mul]
 
-lemma adc_absavg_tendsto {ι : ℕ → Type*} [∀ n, DecidableEq (ι n)]
+lemma adc_absavg_tendsto {ι : ℕ → Type*}
     (En In : (n : ℕ) → Finset (ι n)) (fn : (n : ℕ) → ι n → ℝ) (L : ℝ) (δ : ℕ → ℝ)
     (hIE : ∀ n, In n ⊆ En n)
     (hf0 : ∀ n, ∀ e ∈ En n, 0 ≤ fn n e) (hf1 : ∀ n, ∀ e ∈ En n, fn n e ≤ 1)
