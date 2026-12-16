@@ -24,7 +24,7 @@ Let $X$ and $A$ be the finite nonempty state and action sets of a Markov decisio
 
 Here $I$ is the identity matrix and $(I - \gamma P^{\pi_n})^{-1}$ is the inverse of $I - \gamma P^{\pi_n}$.
 
-The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, with $P^{\pi_n} P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_1}$ in place of $P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_0}$ in its last term, and the lower bound (4.3) with $P^{\pi_n} \cdots P^{\pi_1}$ in place of $P^{\pi_{n-1}} \cdots P^{\pi_0}$. The statement here corrects these index slips: the source's proof obtains (4.3) inductively from $V^* - V_{k+1} \ge \gamma P^{\pi_k}(V^* - V_k) + \varepsilon_k$, which gives $V^* - V_n \ge \sum_{k=0}^{n-1} \gamma^{n-k-1} P^{\pi_{n-1}} \cdots P^{\pi_{k+1}} \varepsilon_k + \gamma^n P^{\pi_{n-1}} \cdots P^{\pi_0}(V^* - V_0)$, and (4.4) follows from (4.2), this (4.3) and $V^* - V^{\pi_n} \le \gamma (I - \gamma P^{\pi_n})^{-1}(P^{\pi^*} - P^{\pi_n})(V^* - V_n)$, as in the source.
+The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, with $P^{\pi_n} P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_1}$ in place of $P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_0}$ in its last term, and the lower bound (4.3) with $P^{\pi_n} \cdots P^{\pi_1}$ in place of $P^{\pi_{n-1}} \cdots P^{\pi_0}$. The statement here corrects these index slips, as the source's own derivation of (4.3) and (4.4) gives (manuscript pp. 6–7).
 
 ## Depends on
 
