@@ -21,7 +21,7 @@ Let $\Delta$ be a bitableau and let $\sum x_\Sigma\Sigma$ be its standard repres
 
 ## Expansion
 
-- Prove that straightening does not decrease shape, from Theorem 1.1(b) and (c) (asserted in Bruns–Conca, §1, after Remark 1.4).
+- Prove that straightening does not decrease shape (stated without proof in Bruns and Conca, 2003, §1, after Remark 1.4).
 
 ## Sources
 

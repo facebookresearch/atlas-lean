@@ -26,9 +26,8 @@ None.
 
 ## Expansion
 
-- Prove (a) spanning in Bruns–Conca, §1, Theorem 1.1: every element of $R$ is a $K$-linear combination of standard bitableaux, via the Plücker relations (Lemma 1.2).
-- Prove (a) linear independence: the standard bitableaux are linearly independent over $K$, via the KRS correspondence (§4) or the alternatives in Remark 1.4.
-- Prove (b) the straightening relations for a nonstandard product of two minors, and (c) that the standard representation can be found by successive application of the relations in (b).
+- Prove that every element of $R$ is a $K$-linear combination of standard bitableaux (Bruns and Conca, 2003, §1, proof of Theorem 1.1).
+- Prove that the standard bitableaux are linearly independent over $K$ (Bruns and Conca, 2003, §1, proof of Theorem 1.1).
 
 ## Sources
 
