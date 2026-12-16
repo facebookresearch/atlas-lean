@@ -8,6 +8,7 @@ $$\operatorname{Ass}_R\bigl(\operatorname{Hom}_R(M,N)\bigr)=\operatorname{Supp}_
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 - [Noetherian ring](../../noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
@@ -16,6 +17,8 @@ $$\operatorname{Ass}_R\bigl(\operatorname{Hom}_R(M,N)\bigr)=\operatorname{Supp}_
 
 ## Proof depends on
 
+- [Associated primes after localization over a Noetherian ring](../associated-primes-localization-noetherian.md)
+- [Testing an associated prime by embedding a cyclic quotient](../cyclic-submodule-test.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md), applied to $R_{\mathfrak p}$.
@@ -24,7 +27,7 @@ $$\operatorname{Ass}_R\bigl(\operatorname{Hom}_R(M,N)\bigr)=\operatorname{Supp}_
 
 ## Expansion
 
-The remaining inputs are the cyclic embedding test and localization criterion for associated primes, exactness of localization, and localization of Hom for a finitely presented source (finite modules over a Noetherian ring are finitely presented). The proof identifies the residue field at $\mathfrak p$ with the localization of $R/\mathfrak p$ and uses a nonzero functional on the residue vector space.
+The remaining inputs are exactness of localization and localization of Hom for a finitely presented source (finite modules over a Noetherian ring are finitely presented). The proof identifies the residue field at $\mathfrak p$ with the localization of $R/\mathfrak p$ and uses a nonzero functional on the residue vector space.
 
 ## Sources
 

@@ -10,7 +10,7 @@ $$\mathfrak p\in\operatorname{Ass}_R(M/xM)\quad\Longleftrightarrow\quad\mathfrak
 
 - [Noetherian ring](../../noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../zero-divisors-associated-primes.md), for zero divisors on a module and its associated primes over a Noetherian ring.
 
