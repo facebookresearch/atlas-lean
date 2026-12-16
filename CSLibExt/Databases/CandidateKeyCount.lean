@@ -28,9 +28,9 @@ This file extends `CSLibExt.Databases.FunctionalDependencies` without changing i
 ## References
 
 * J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta Cybernetica 4
-  (1979), 247–252, Section 4 (Lemmas 1 and 2, Theorem 2).
+  (1979), 247–252, Section 3 (p. 248) and Section 4 (Lemmas 1 and 2, Theorem 2, p. 250).
 * J. Demetrovics, *On the number of candidate keys*, Information Processing Letters 7 (1978),
-  266–269.
+  266–269 (not read; unverified).
 -/
 
 @[expose] public section
@@ -40,7 +40,9 @@ namespace Cslib.Databases
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
 /-- **Candidate keys.** For a finite set $F$ of functional dependencies over a finite set of
-attributes, the finite set of all candidate keys of $F$. -/
+attributes, the finite set of all candidate keys of $F$.
+
+Source: derived here. -/
 def candidateKeys (F : Finset (FD A)) : Finset (Finset A) :=
   Finset.univ.filter (IsCandidateKey F)
 
@@ -48,8 +50,13 @@ theorem mem_candidateKeys {F : Finset (FD A)} {K : Finset A} :
     K ∈ candidateKeys F ↔ IsCandidateKey F K := by
   simp [candidateKeys]
 
-/-- **Candidate keys form an antichain.** For a finite set $F$ of functional dependencies, no
-candidate key of $F$ is contained in a different candidate key of $F$. -/
+/-- **Candidate keys form an antichain.** For a finite set $F$ of functional dependencies over a
+finite set of attributes, no candidate key of $F$ is contained in a different candidate key of $F$.
+
+Source: J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
+Cybernetica 4 (1979), 247–252 (§3, p. 248), which observes that the candidate keys of a relation
+form a Sperner system unless the whole set of attributes is the only one; the version for sets of
+functional dependencies is derived here. -/
 theorem isAntichain_candidateKeys (F : Finset (FD A)) :
     IsAntichain (· ⊆ ·) (candidateKeys F : Set (Finset A)) := by
   intro K hK K' hK' hne hsub
@@ -58,20 +65,28 @@ theorem isAntichain_candidateKeys (F : Finset (FD A)) :
 
 /-- **At most $\binom{n}{\lfloor n/2 \rfloor}$ candidate keys.** For a finite set $F$ of
 functional dependencies over $n$ attributes, $F$ has at most $\binom{n}{\lfloor n/2 \rfloor}$
-candidate keys. Compare Demetrovics, *On the equivalence of candidate keys with Sperner systems*,
-Acta Cybernetica 4 (1979), Lemma 1 and Theorem 2, p. 250, which bound the candidate keys of a
+candidate keys.
+
+Source: J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
+Cybernetica 4 (1979), 247–252 (Lemma 1 and Theorem 2, p. 250), which bound the candidate keys of a
 relation; the version for sets of functional dependencies is derived here. -/
 theorem card_candidateKeys_le (F : Finset (FD A)) :
     (candidateKeys F).card ≤ (Fintype.card A).choose (Fintype.card A / 2) :=
   (isAntichain_candidateKeys F).sperner
 
-/-- **The uniform key dependencies.** For $k \in \mathbb{N}$, the functional dependencies
-$K \to A$ for all sets $K$ of $k$ attributes. -/
+/-- **The uniform key dependencies.** Let $A$ be a finite set of attributes. For $k \in \mathbb{N}$,
+the uniform key dependencies of size $k$ are the functional dependencies $K \to A$ for all subsets
+$K \subseteq A$ with $k$ elements.
+
+Source: derived here. -/
 def uniformKeyFDs (k : ℕ) : Finset (FD A) :=
   (Finset.univ.powersetCard k).image fun K => ⟨K, Finset.univ⟩
 
-/-- For $k$ at most the number of attributes, a set of attributes is a superkey for the uniform
-key dependencies of size $k$ exactly when it has at least $k$ attributes. -/
+/-- **Superkeys of the uniform key dependencies.** Let $A$ be a finite set of attributes and
+$k \le |A|$. A set $K \subseteq A$ is a superkey for the uniform key dependencies of size $k$
+exactly when $K$ has at least $k$ elements.
+
+Source: derived here. -/
 theorem isSuperkey_uniformKeyFDs_iff {k : ℕ} (hk : k ≤ Fintype.card A) {K : Finset A} :
     IsSuperkey (uniformKeyFDs k) K ↔ k ≤ K.card := by
   constructor
@@ -116,8 +131,11 @@ theorem isSuperkey_uniformKeyFDs_iff {k : ℕ} (hk : k ≤ Fintype.card A) {K : 
       Finset.mem_image.mpr ⟨L, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hLc⟩, rfl⟩
     exact IsSuperkey.mono (Derives.mem hmem) hLK
 
-/-- For $k$ at most the number of attributes, the candidate keys of the uniform key dependencies
-of size $k$ are exactly the sets of $k$ attributes. -/
+/-- **Candidate keys of the uniform key dependencies.** Let $A$ be a finite set of attributes and
+$k \le |A|$. The candidate keys of the uniform key dependencies of size $k$ are exactly the
+subsets of $A$ with $k$ elements.
+
+Source: derived here. -/
 theorem isCandidateKey_uniformKeyFDs_iff {k : ℕ} (hk : k ≤ Fintype.card A) {K : Finset A} :
     IsCandidateKey (uniformKeyFDs k) K ↔ K.card = k := by
   rw [isCandidateKey_iff, isSuperkey_uniformKeyFDs_iff hk]
@@ -141,11 +159,13 @@ theorem candidateKeys_uniformKeyFDs {k : ℕ} (hk : k ≤ Fintype.card A) :
   rw [mem_candidateKeys, isCandidateKey_uniformKeyFDs_iff hk, Finset.mem_powersetCard]
   simp only [Finset.subset_univ, true_and]
 
-/-- **The bound is attained.** Over $n$ attributes, the functional dependencies $K \to A$ for
-all sets $K$ of $\lfloor n/2 \rfloor$ attributes have exactly $\binom{n}{\lfloor n/2 \rfloor}$
-candidate keys. Compare Demetrovics, *On the equivalence of candidate keys with Sperner
-systems*, Acta Cybernetica 4 (1979), Theorem 2, p. 250, which shows that the bound is attained
-by some relation; the attainment by this family of dependencies is derived here. -/
+/-- **The bound is attained.** Let $A$ be a finite set of $n$ attributes. The functional
+dependencies $K \to A$ for all subsets $K \subseteq A$ with $\lfloor n/2 \rfloor$ elements have
+exactly $\binom{n}{\lfloor n/2 \rfloor}$ candidate keys.
+
+Source: J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
+Cybernetica 4 (1979), 247–252 (Theorem 2, p. 250), which shows that some relation attains the
+bound; the attainment by this family of dependencies is derived here. -/
 theorem card_candidateKeys_uniformKeyFDs :
     (candidateKeys (uniformKeyFDs (A := A) (Fintype.card A / 2))).card =
       (Fintype.card A).choose (Fintype.card A / 2) := by
