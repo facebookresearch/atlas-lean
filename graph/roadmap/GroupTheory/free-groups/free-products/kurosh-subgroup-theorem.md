@@ -14,11 +14,18 @@ The isomorphism is induced by the inclusions of these subgroups into $H$. Trivia
 
 ## Proof depends on
 
-The prerequisites to separate are described under Expansion.
+- [Kurosh systems exist](kurosh-systems-exist.md)
+- [Elements associated to a Kurosh system](kurosh-system-elements.md)
+- [Wreath homomorphism associated to a Kurosh system](kurosh-wreath-homomorphism.md)
+- [Naturality of the wreath homomorphism of a Kurosh system](kurosh-wreath-homomorphism-naturality.md)
+- [Standard embedding from a Kurosh system](kurosh-standard-embedding.md)
 
 ## Expansion
 
-Separate the Kurosh system of double-coset representatives, its existence, the free generators of the remaining factor, and the universal-property proof that the displayed map is an isomorphism.
+- Define the *permutational wreath product* $A\wr G$ of a group $A$ by a group $G$ acting on a set $\Sigma$ on the right as the semidirect product $A^\Sigma\rtimes G$, where $A^\Sigma$ is the group of functions $\Sigma\to A$ under pointwise multiplication and $G$ acts on it by $({}^g f)(s)=f(sg)$ (Ribes and Steinberg, 2010, §2.2, pp. 51–52).
+- Prove that evaluation at $H$ defines a group homomorphism $\pi_K:K\wr\rho(H)\to K$ for every group $K$ (used without proof in Ribes and Steinberg, 2010, §4.3, proof of Theorem 4.3.5, citing Lemma 2.3.4).
+- Prove that the function coordinates of a homomorphism $\Psi:G\to K\wr\rho(G)$, written $\Psi(g)=(f_g,\rho(g))$, satisfy $f_{ab}(s)=f_a(s)f_b(sa)$ for $a,b\in G$ and $s\in H\backslash G$ (used without proof in Ribes and Steinberg, 2010, §4.3, proofs of Lemma 4.3.3 and Theorem 4.3.5).
+- Prove that the function coordinates of a homomorphism $\Psi:G\to K\wr\rho(G)$, written $\Psi(g)=(f_g,\rho(g))$, satisfy $f_{g^{-1}}(s)=f_g(sg^{-1})^{-1}$ for $g\in G$ and $s\in H\backslash G$ (used without proof in Ribes and Steinberg, 2010, §4.3, proof of Theorem 4.3.5).
 
 ## Sources
 
