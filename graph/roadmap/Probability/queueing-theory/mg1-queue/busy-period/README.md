@@ -9,7 +9,7 @@ Watch the first service. Each arrival during that service brings not just its ow
 ## Statements
 
 - [Kendall–Takács equation for the busy-period transform](kendall-takacs-equation.md)
-- [Branching decomposition at the first service](branching-decomposition.md)
+- [Decomposition of the busy period into sub-busy periods](decomposition-into-sub-busy-periods.md)
 - [Uniqueness of the real transform root](unique-transform-root.md)
 - [Variance of the M/G/1 busy period](busy-period-variance.md)
 - [Busy-period transform with exponential service](mm1-quadratic-solution.md): the special case of exponential service, where the equation is solved explicitly.

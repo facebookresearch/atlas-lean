@@ -18,7 +18,7 @@ Given a first service of length $t$ and $n$ arrivals during it, the branching de
 
 ## Proof depends on
 
-- [Branching decomposition at the first service](branching-decomposition.md)
+- [Decomposition of the busy period into sub-busy periods](decomposition-into-sub-busy-periods.md)
 - [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md)
 - [Uniqueness of the real transform root](unique-transform-root.md)
 
