@@ -22,7 +22,11 @@ Let $f:X\to X$ be continuous on an infinite metric space $(X,d)$. Assume that $f
 
 ## Expansion
 
-Attach the finite intersection of inverse images of balls used to control the remaining iterates up to a multiple of the period in the proof of Lemma 11.3, p. 297.
+- Define, for $\delta>0$, a periodic point $q\in X$ and a positive integer $n$, the set $V=\bigcap_{i=0}^{n-1}(f^i)^{-1}(B_\delta(f^i(q)))$, where $f^i$ is the $i$-th iterate of $f$, with $f^0=\mathrm{id}_X$, and $B_\delta(a)$ is the [open ball](../../../Topology/metric-spaces/metric-open-ball.md) of radius $\delta$ about $a\in X$ (Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
+- Prove that $f^i:X\to X$ is [continuous](../../../Topology/topological-spaces/continuous-map.md) for every integer $i\ge0$ (Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
+- Prove that $(f^i)^{-1}(B_\delta(f^i(q)))$ is open in $X$ for every integer $i$ with $0\le i<n$ (Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
+- Prove that $V$ is open in $X$ (Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
+- Prove that $q\in V$ (Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
 
 ## Sources
 
