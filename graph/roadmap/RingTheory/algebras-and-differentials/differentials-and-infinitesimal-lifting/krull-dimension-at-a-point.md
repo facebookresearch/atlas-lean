@@ -1,6 +1,6 @@
 # Krull dimension at a point
 
-Let $X$ be a [topological space](../../../Topology/topological-spaces/topological-space.md). A chain of irreducible [closed](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) subsets of $X$ is a sequence $Z_0 \subset Z_1 \subset \ldots \subset Z_n \subset X$ with each $Z_i$ closed and irreducible and $Z_i \neq Z_{i+1}$ for $i = 0, \ldots, n - 1$. The length of such a chain is the integer $n$. The dimension, more precisely the Krull dimension, $\dim(X)$ of $X$ is the element of $\{-\infty, 0, 1, 2, \ldots, \infty\}$ defined by
+Let $X$ be a [topological space](../../../Topology/topological-spaces/topological-space.md). A closed subset $Z\subseteq X$ is irreducible if it is nonempty and is not the union of two closed subsets of $X$ each different from $Z$. A chain of irreducible [closed](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) subsets of $X$ is a sequence $Z_0 \subset Z_1 \subset \ldots \subset Z_n \subset X$ with each $Z_i$ closed and irreducible and $Z_i \neq Z_{i+1}$ for $i = 0, \ldots, n - 1$. The length of such a chain is the integer $n$. The dimension, more precisely the Krull dimension, $\dim(X)$ of $X$ is the element of $\{-\infty, 0, 1, 2, \ldots, \infty\}$ defined by
 
 $$\dim(X) = \sup\{ \text{lengths of chains of irreducible closed subsets} \}.$$
 
@@ -21,7 +21,6 @@ None.
 
 ## Expansion
 
-- Define irreducible closed subsets of a topological space.
 
 ## Sources
 

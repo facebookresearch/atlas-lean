@@ -1,7 +1,7 @@
 # Standard smooth algebra
 
 Let $R$ be a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). Given integers $n \geq c \geq 0$ and
-$f_1, \ldots, f_c \in R[x_1, \ldots, x_n]$ we say
+$f_1, \ldots, f_c$ in the [polynomial ring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) $R[x_1, \ldots, x_n]$ we say
 $$
 R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)
 $$
@@ -27,7 +27,7 @@ g =
 \end{matrix}
 \right)
 $$
-maps to an invertible element in $R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$.
+maps to an invertible element in $R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$. Here $\partial/\partial x_i$ is the formal partial derivative, the $R$-linear map with $\partial(x_1^{a_1}\cdots x_n^{a_n})/\partial x_i=a_ix_1^{a_1}\cdots x_i^{a_i-1}\cdots x_n^{a_n}$ (and $0$ when $a_i=0$), and the determinant of a $c\times c$ matrix $(m_{jk})$ over a commutative ring is $\sum_{\sigma}\operatorname{sgn}(\sigma)\prod_{j=1}^cm_{j\sigma(j)}$, the sum running over the permutations $\sigma$ of $\{1,\ldots,c\}$.
 We say an $R$-algebra $S$ is *standard smooth* or that
 the ring map $R \to S$ is *standard smooth* if there exist
 $n \geq c \geq 0$ and $f_1, \ldots, f_c \in R[x_1, \ldots, x_n]$
@@ -38,6 +38,7 @@ $R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ as an $R$-algebra.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 
 ## Proof depends on
 
@@ -45,9 +46,6 @@ None.
 
 ## Expansion
 
-- Define polynomial rings in finitely many variables over a ring.
-- Define the formal partial derivatives of a polynomial in several variables.
-- Define the determinant of a square matrix over a commutative ring.
 
 ## Sources
 
