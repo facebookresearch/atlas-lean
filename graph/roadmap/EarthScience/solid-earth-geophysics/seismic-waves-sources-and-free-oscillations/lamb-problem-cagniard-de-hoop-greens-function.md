@@ -34,6 +34,6 @@ Let $\hat f(s)=\int_0^\infty f(t)e^{-st}\,dt$ for $s>0$, and let $z\ge0$ be dept
 
 ## Sources
 
-- H. Lamb, On the propagation of tremors over the surface of an elastic solid, *Philosophical Transactions of the Royal Society of London A* 203 (1904), pp. 1–42, [DOI:10.1098/rsta.1904.0013](https://doi.org/10.1098/rsta.1904.0013), for items 2 and 3 (not read; unverified).
-- A. T. de Hoop, A modification of Cagniard's method for solving seismic pulse problems, *Applied Scientific Research B* 8 (1960), pp. 349–356, [DOI:10.1007/bf02920068](https://doi.org/10.1007/bf02920068), for item 1 (not read; unverified).
+- H. Lamb, On the propagation of tremors over the surface of an elastic solid, *Philosophical Transactions of the Royal Society of London A* 203 (1904), pp. 1–42, [DOI:10.1098/rsta.1904.0013](https://doi.org/10.1098/rsta.1904.0013), credited for items 2 and 3, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §6.3, pp. 209–218, and §6.4, pp. 218–235 (not read; unverified).
+- A. T. de Hoop, A modification of Cagniard's method for solving seismic pulse problems, *Applied Scientific Research B* 8 (1960), pp. 349–356, [DOI:10.1007/bf02920068](https://doi.org/10.1007/bf02920068), credited for the contour modification in item 1, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §6.4, pp. 218–235 (not read; unverified).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §6.4, pp. 218–235, for items 1 to 3, and §6.3, pp. 209–218, for the Rayleigh pole in item 3 (not read; unverified).

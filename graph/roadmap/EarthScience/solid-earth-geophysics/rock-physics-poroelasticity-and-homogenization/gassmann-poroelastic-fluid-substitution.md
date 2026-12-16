@@ -29,5 +29,5 @@ None.
 
 ## Sources
 
-- F. Gassmann, Über die Elastizität poröser Medien, *Vierteljahrsschrift der Naturforschenden Gesellschaft in Zürich* 96 (1951), pp. 1–23, for the formulas for $K_{\mathrm{sat}}$ and $\mu_{\mathrm{sat}}$ (not read; unverified).
+- F. Gassmann, Über die Elastizität poröser Medien, *Vierteljahrsschrift der Naturforschenden Gesellschaft in Zürich* 96 (1951), pp. 1–23, credited for the formulas for $K_{\mathrm{sat}}$ and $\mu_{\mathrm{sat}}$, as presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.3, pp. 273–282 (not read; unverified).
 - G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.3, pp. 273–282, for the formulas for $K_{\mathrm{sat}}$ and $\mu_{\mathrm{sat}}$, the bounds on $K_{\mathrm{sat}}$ and the wave speeds (not read; unverified).

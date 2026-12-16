@@ -32,5 +32,5 @@ $$\psi_0=\frac12\arcsin\!\left(\frac{\sin\alpha'}{\sin\phi}\right)-\frac{\alpha'
 
 ## Sources
 
-- D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges, *Journal of Geophysical Research* 88(B2) (1983), pp. 1153–1172, [DOI:10.1029/jb088ib02p01153](https://doi.org/10.1029/jb088ib02p01153), for items 2 and 3 (not read; unverified).
-- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, *Journal of Geophysical Research* 89(B12) (1984), pp. 10125–10133, [DOI:10.1029/jb089ib12p10125](https://doi.org/10.1029/jb089ib12p10125), for item 1 (not read; unverified).
+- D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges, *Journal of Geophysical Research* 88(B2) (1983), pp. 1153–1172, [DOI:10.1029/jb088ib02p01153](https://doi.org/10.1029/jb088ib02p01153), the theoretical analysis section deriving the small-angle critical-taper balance (item 2) and the submarine wedge correction with fluid buoyancy (item 3) (not read; unverified).
+- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, *Journal of Geophysical Research* 89(B12) (1984), pp. 10125–10133, [DOI:10.1029/jb089ib12p10125](https://doi.org/10.1029/jb089ib12p10125), the exact noncohesive wedge solution section deriving the principal-stress angles $\psi_0$ and $\psi_b$ and the exact taper relation $\alpha+\beta=\psi_b-\psi_0$ (item 1) (not read; unverified).

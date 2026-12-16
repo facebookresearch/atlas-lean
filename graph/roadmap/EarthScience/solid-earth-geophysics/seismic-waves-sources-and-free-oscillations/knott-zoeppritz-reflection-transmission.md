@@ -24,7 +24,7 @@ with the branch taking $\mathrm{Im}\ge0$ when the radicand is negative. The inci
 
     $$R_{PP}=\frac{Z_2-Z_1}{Z_2+Z_1},\qquad T_{PP}=\frac{2Z_1}{Z_1+Z_2},\qquad R_{PP}^2+\frac{Z_2}{Z_1}T_{PP}^2=1.$$
 
-5. (Other incident waves) The same conclusions hold, with the obvious changes, for an incident SV wave. For an incident SH wave the problem decouples into a $2\times2$ system.
+5. (Other incident waves) For an incident SV wave with $p\in[0,1/\beta_1)$, the same four continuity conditions determine $(R_{SP},R_{SS},T_{SP},T_{SS})$, the flux-partition weights divide by the incident vertical shear flux $\rho_1\beta_1^2\eta_1$ instead of $\rho_1\alpha_1^2\xi_1$, and normal incidence ($p=0$) decouples with shear impedances $Z_{S,j}=\rho_j\beta_j$. For an incident SH wave the interface conditions decouple into a $2\times 2$ system for $(R_{SH},T_{SH})$.
 
 ## Depends on
 
@@ -40,6 +40,6 @@ with the branch taking $\mathrm{Im}\ge0$ when the radicand is negative. The inci
 
 ## Sources
 
-- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications, *Philosophical Magazine* (5) 48 (1899), pp. 64–97, [DOI:10.1080/14786449908621305](https://doi.org/10.1080/14786449908621305), for items 1 to 3 (not read; unverified).
-- K. Zoeppritz, Erdbebenwellen VII. VIIb. Über Reflexion und Durchgang seismischer Wellen durch Unstetigkeitsflächen, *Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1919), pp. 66–84, for items 1 and 2 (not read; unverified).
+- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications, *Philosophical Magazine* (5) 48 (1899), pp. 64–97, [DOI:10.1080/14786449908621305](https://doi.org/10.1080/14786449908621305), credited for items 1 to 3, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §5.2.1, p. 128, §5.2.4, pp. 139–145, and §5.2.5, pp. 145–147 (not read; unverified).
+- K. Zoeppritz, Erdbebenwellen VII. VIIb. Über Reflexion und Durchgang seismischer Wellen durch Unstetigkeitsflächen, *Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1919), pp. 66–84, credited for items 1 and 2, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §5.2.1, p. 128, and §5.2.4, pp. 139–145 (not read; unverified).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §5.2.1, p. 128, and §5.2.4, pp. 139–145, for items 1, 2, 4 and 5, §5.2.5, pp. 145–147, for item 3, and §5.2.3, pp. 136–139, for the SH case in item 5 (not read; unverified).

@@ -32,5 +32,5 @@ and let $\varepsilon^c=\frac12(\nabla u+\nabla u^{\mathsf T})$ be the constraine
 
 ## Sources
 
-- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related problems, *Proceedings of the Royal Society of London A* 241 (1957), pp. 376–396, [DOI:10.1098/rspa.1957.0133](https://doi.org/10.1098/rspa.1957.0133), for items 1 to 3 (not read; unverified).
+- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related problems, *Proceedings of the Royal Society of London A* 241 (1957), pp. 376–396, [DOI:10.1098/rspa.1957.0133](https://doi.org/10.1098/rspa.1957.0133), the ellipsoidal inclusion sections (uniform interior strain and sphere Eshelby tensor in items 1 and 2, also presented in Mavko, Mukerji and Dvorkin 2009, §2.9, pp. 56–68) and the ellipsoidal inhomogeneity section (equivalent-inclusion equation in item 3) (not read; unverified).
 - G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §2.9, pp. 56–68, for items 1 and 2 (not read; unverified).
