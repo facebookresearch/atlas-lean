@@ -417,8 +417,7 @@ private theorem knTight_has_level {n : ℕ} (σ : Finset (Finset (Bool × Fin n)
   obtain ⟨x, hx, hxj⟩ := Finset.mem_image.mp hmem
   exact ⟨x, hx, hxj⟩
 
-private theorem knTight_empty_iff {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (h : knTight σ L) {j : ℕ}
+private theorem knTight_empty_iff {n : ℕ} (σ : Finset (Finset (Bool × Fin n))) {j : ℕ}
     (hj : σ.image Finset.card = (Finset.range ((knTop σ).card + 1)).erase j) :
     (∅ ∈ σ) ↔ j ≠ 0 := by
   classical
@@ -915,7 +914,7 @@ private theorem knTight_degree {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     have hout : knOut σ L = {∅} :=
       knTight_out_zero σ L ⟨hhappy, hcard⟩ hjeq hj0
     have hempty : ∅ ∉ σ := by
-      have hiff := knTight_empty_iff σ L ⟨hhappy, hcard⟩ hjeq
+      have hiff := knTight_empty_iff σ hjeq
       intro hcon
       have hne := hiff.mp hcon
       rw [hj0] at hne
@@ -927,7 +926,7 @@ private theorem knTight_degree {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
     have hout : (knOut σ L).card = 2 :=
       knTight_out_two σ L ⟨hhappy, hcard⟩ hjeq hjle hjge
     have hempty : ∅ ∈ σ := by
-      have hiff := knTight_empty_iff σ L ⟨hhappy, hcard⟩ hjeq
+      have hiff := knTight_empty_iff σ hjeq
       apply hiff.mpr
       omega
     rw [hdeg, hout]

@@ -4163,7 +4163,7 @@ private lemma ntK_zero_empty {n : ℕ} (hj : 0 + 1 ≤ n) :
       omega
 
 /-- Generic elements from `inc5`: packaging `E`, pattern and non-`K` facts. -/
-private lemma ntMemG_of_inc5 {m : ℕ} (hm : 5 ≤ m) {σ : Equiv.Perm (Fin (m + 2))}
+private lemma ntMemG_of_inc5 {m : ℕ} {σ : Equiv.Perm (Fin (m + 2))}
     (hE : σ ∈ ntE (m + 1)) (hinc : ntInc5 (m + 2) σ) : σ ∈ ntG (m + 1) := by
   refine ⟨hE, ntInc5_pat hinc, ?_⟩
   intro j hj hmem
@@ -4296,7 +4296,7 @@ private lemma ntEven_memG {m : ℕ} (hm : 5 ≤ m) : ntEven (m + 2) ∈ ntG (m +
     · simp only [hid, Fin.lt_def]; omega
     · simp only [hid, Fin.lt_def]; omega
     · simp only [hid, Fin.lt_def]; omega
-  exact ntMemG_of_inc5 hm hE hinc
+  exact ntMemG_of_inc5 hE hinc
 
 /-- The odd reference permutation is generic. -/
 private lemma ntOdd_memG {m : ℕ} (hm : 5 ≤ m) : ntOdd m ∈ ntG (m + 1) := by
@@ -4345,7 +4345,7 @@ private lemma ntOdd_memG {m : ℕ} (hm : 5 ≤ m) : ntOdd m ∈ ntG (m + 1) := b
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
-  exact ntMemG_of_inc5 hm hE hinc
+  exact ntMemG_of_inc5 hE hinc
 
 /-- Same-sign generic elements are related under the induction hypothesis. -/
 private lemma ntG_sameSign {m : ℕ}
@@ -4427,7 +4427,7 @@ private lemma ntG_id_ins {m : ℕ} (hm : 5 ≤ m) (y' v' : Fin (m + 2))
     (hne : (y' ≠ 0 ∨ v' ≠ Fin.last (m + 1)) ∧
       (y' ≠ Fin.last (m + 1) ∨ v' ≠ 0)) :
     ntIns y' v' 1 ∈ ntG (m + 1) :=
-  ntMemG_of_inc5 hm (ntIns_memE y' v' 1 rfl hne) (ntInc5_id_ins hm y' v')
+  ntMemG_of_inc5 (ntIns_memE y' v' 1 rfl hne) (ntInc5_id_ins hm y' v')
 
 /-- Insertions into the `2-3` swap at non-inert positions are generic. -/
 private lemma ntG_swap23_ins {m : ℕ} (hm : 5 ≤ m) (y' v' : Fin (m + 2))
@@ -4439,7 +4439,7 @@ private lemma ntG_swap23_ins {m : ℕ} (hm : 5 ≤ m) (y' v' : Fin (m + 2))
   have hμ0 : μ 0 = 0 := by
     rw [hμ]
     exact ntSwap_fix_vals _ _ _ (by simp) (by simp)
-  exact ntMemG_of_inc5 hm (ntIns_memE _ _ _ hμ0 hne)
+  exact ntMemG_of_inc5 (ntIns_memE _ _ _ hμ0 hne)
     (ntInc5_swap23_ins hm y' v' μ hμ)
 
 /-- The even reference lifts through `0`-insertion. -/
@@ -4731,7 +4731,7 @@ private lemma ntIns_closeLast_odd {m : ℕ} (hm : 5 ≤ m)
       · rw [hfix _ (by simp), Equiv.swap_apply_right]
         change 3 < m - 1
         omega
-    exact ntMemG_of_inc5 hm hE hinc
+    exact ntMemG_of_inc5 hE hinc
   have hs'sign : Equiv.Perm.sign s' = -1 := by
     rw [hs'swap]
     apply Equiv.Perm.sign_swap
@@ -4853,7 +4853,7 @@ private lemma ntIns_branch2 {m : ℕ} (hm : 5 ≤ m)
       have hinc : ntInc5 (m + 2) (ntIns (Fin.last (m + 1)) (Fin.last (m + 1))
           (Equiv.swap (⟨2, by omega⟩ : Fin (m + 1)) ⟨3, by omega⟩)) :=
         ntInc5_swap23_ins hm _ _ _ rfl
-      exact ntMemG_of_inc5 hm hE hinc
+      exact ntMemG_of_inc5 hE hinc
     have hsign' : Equiv.Perm.sign (ntIns (Fin.last (m + 1)) (Fin.last (m + 1))
         (Equiv.swap (⟨2, by omega⟩ : Fin (m + 1)) ⟨3, by omega⟩)) = -1 := by
       have e : ntIns (Fin.last (m + 1)) (Fin.last (m + 1))
@@ -5042,7 +5042,7 @@ private lemma ntSwap01_memG {m : ℕ} (hm : 5 ≤ m) :
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
-  exact ntMemG_of_inc5 hm hE hinc
+  exact ntMemG_of_inc5 hE hinc
 
 /-- Even inner permutation for the `(1, n-1)` witness. -/
 private lemma ntMuP1e {m : ℕ} (hm : 5 ≤ m) :
@@ -5155,7 +5155,7 @@ private lemma ntMuP1e {m : ℕ} (hm : 5 ≤ m) :
         omega
       · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
       · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
-    exact ntMemG_of_inc5 hm hE hinc
+    exact ntMemG_of_inc5 hE hinc
   · rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap d01, Equiv.Perm.sign_swap d02]
     decide
   · exact hfix
@@ -5186,7 +5186,7 @@ private lemma ntMuP1o {m : ℕ} (hm : 5 ≤ m)
     · exact hxm
     · exact hxm1
   constructor
-  · apply ntMemG_of_inc5 hm
+  · apply ntMemG_of_inc5
     · constructor
       · rw [Equiv.Perm.mul_apply,
           Sfix _ (by change 0 ≠ m; omega) (by change 0 ≠ m + 1; omega)]
@@ -5747,20 +5747,20 @@ private lemma ntPair1o_step {m : ℕ} (hm : 5 ≤ m)
   rw [ntHeqP1o hm hyvv f0 f1 f2 hfix] at hmove
   exact Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ hmove)
 
-private lemma ntG_symm_of_inc5 {m : ℕ} (hm : 5 ≤ m)
+private lemma ntG_symm_of_inc5 {m : ℕ}
     {σ : Equiv.Perm (Fin (m + 2))} (hG : σ ∈ ntG (m + 1))
     (hinc : ntInc5 (m + 2) σ) : σ.symm ∈ ntG (m + 1) :=
-  ntMemG_of_inc5 hm (ntE_symm hG.1) (ntInc5_symm hinc)
+  ntMemG_of_inc5 (ntE_symm hG.1) (ntInc5_symm hinc)
 
-private lemma ntG_rc_of_inc5 {m : ℕ} (hm : 5 ≤ m)
+private lemma ntG_rc_of_inc5 {m : ℕ}
     {σ : Equiv.Perm (Fin (m + 2))} (hG : σ ∈ ntG (m + 1))
     (hinc : ntInc5 (m + 2) σ) : ntRC σ ∈ ntG (m + 1) :=
-  ntMemG_of_inc5 hm (ntE_rc hG.1) (ntInc5_rc hinc)
+  ntMemG_of_inc5 (ntE_rc hG.1) (ntInc5_rc hinc)
 
-private lemma ntG_rc_symm_of_inc5 {m : ℕ} (hm : 5 ≤ m)
+private lemma ntG_rc_symm_of_inc5 {m : ℕ}
     {σ : Equiv.Perm (Fin (m + 2))} (hG : σ ∈ ntG (m + 1))
     (hinc : ntInc5 (m + 2) σ) : ntRC σ.symm ∈ ntG (m + 1) :=
-  ntG_rc_of_inc5 hm (ntG_symm_of_inc5 hm hG hinc) (ntInc5_symm hinc)
+  ntG_rc_of_inc5 (ntG_symm_of_inc5 hG hinc) (ntInc5_symm hinc)
 
 private lemma ntIns_parity_transfer {m : ℕ}
     (hIH : ∀ ρ ∈ ntG (m + 1),
@@ -5852,8 +5852,8 @@ private lemma ntInsertion_pair3 {m : ℕ} (hm : 5 ≤ m)
   have hso : Equiv.Perm.sign μo = -1 := (ntMuP1o hm f0 f1 f2 hse hfix).2
   have hince := ntMuP1e_inc hm f1 f2 hfix
   have hinco := ntMuP1o_inc hm f1 f2 hfix
-  have hμes : μe.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hm hμe hince
-  have hμos : μo.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hm hμo hinco
+  have hμes : μe.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hμe hince
+  have hμos : μo.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hμo hinco
   have hses : Equiv.Perm.sign μe.symm = 1 := by
     rw [Equiv.Perm.sign_symm, hse]
   have hsos : Equiv.Perm.sign μo.symm = -1 := by
@@ -5918,8 +5918,8 @@ private lemma ntInsertion_pair2 {m : ℕ} (hm : 5 ≤ m)
   have hso : Equiv.Perm.sign μo = -1 := (ntMuP1o hm f0 f1 f2 hse hfix).2
   have hince := ntMuP1e_inc hm f1 f2 hfix
   have hinco := ntMuP1o_inc hm f1 f2 hfix
-  have hμer : ntRC μe ∈ ntG (m + 1) := ntG_rc_of_inc5 hm hμe hince
-  have hμor : ntRC μo ∈ ntG (m + 1) := ntG_rc_of_inc5 hm hμo hinco
+  have hμer : ntRC μe ∈ ntG (m + 1) := ntG_rc_of_inc5 hμe hince
+  have hμor : ntRC μo ∈ ntG (m + 1) := ntG_rc_of_inc5 hμo hinco
   have hser : Equiv.Perm.sign (ntRC μe) = 1 := by rw [ntRC_sign, hse]
   have hsor : Equiv.Perm.sign (ntRC μo) = -1 := by rw [ntRC_sign, hso]
   have hr1 : (⟨1, by omega⟩ : Fin (m + 3)).rev =
@@ -5997,8 +5997,8 @@ private lemma ntInsertion_pair4 {m : ℕ} (hm : 5 ≤ m)
   have hso : Equiv.Perm.sign μo = -1 := (ntMuP1o hm f0 f1 f2 hse hfix).2
   have hince := ntMuP1e_inc hm f1 f2 hfix
   have hinco := ntMuP1o_inc hm f1 f2 hfix
-  have hμers : ntRC μe.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hm hμe hince
-  have hμors : ntRC μo.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hm hμo hinco
+  have hμers : ntRC μe.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hμe hince
+  have hμors : ntRC μo.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hμo hinco
   have hsers : Equiv.Perm.sign (ntRC μe.symm) = 1 := by
     rw [ntRC_sign, Equiv.Perm.sign_symm, hse]
   have hsors : Equiv.Perm.sign (ntRC μo.symm) = -1 := by
