@@ -8,7 +8,7 @@
 - [Add Valuation algebra Map](add-valuation-algebra-map.md)
 - [Add Valuation algebra Map nonneg](add-valuation-algebra-map-nonneg.md)
 - [Add Valuation algebra Map unit](add-valuation-algebra-map-unit.md)
-- [Add Valuation eq top iff](add-valuation-eq-top-iff.md)
+- [Additive valuation attains infinity if and only if the argument is zero](add-valuation-eq-top-iff.md)
 - [Add Valuation p](add-valuation-p.md)
 - [Add Valuation p pow](add-valuation-p-pow.md)
 - [Add Valuation p zpow](add-valuation-p-zpow.md)

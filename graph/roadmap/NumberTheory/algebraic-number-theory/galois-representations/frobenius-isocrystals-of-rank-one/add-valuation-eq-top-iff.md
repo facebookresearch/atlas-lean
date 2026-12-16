@@ -1,4 +1,5 @@
-# Add Valuation eq top iff
+# Additive valuation attains infinity if and only if the argument is zero
 
-For a prime `p`, a perfect field `k` of characteristic `p` and `x : K(p, k)`, the `p`-adic
-additive valuation of `x` is `⊤` if and only if `x = 0`.
+Let $K$ be a ring, $\Gamma_0$ a nontrivial linearly ordered additive commutative monoid with top
+element $\top$, $v \colon K \to \Gamma_0$ an additive valuation, and $x \in K$. Then
+$v(x) = \top$ if and only if $x = 0$.

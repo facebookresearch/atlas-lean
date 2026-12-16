@@ -68,7 +68,7 @@ log-Sobolev constant of a finite chain are the best constants (when the optimisa
 - [Closed forms are closable](is-closable-of-is-closed.md)
 - [The unit clamp is $1$-Lipschitz](lipschitz-with-unit-clamp.md)
 - [Unit contraction on $L^2$](unit-contraction-lp.md)
-- [The unit contraction on $L^2$ is pointwise](unit-contraction-lp-ae-eq.md)
+- [Composition of an $L^p$ function with a Lipschitz map acts pointwise almost everywhere](unit-contraction-lp-ae-eq.md)
 - [The unit contraction does not increase the $L^2$ norm](norm-unit-contraction-lp-le.md)
 - [The unit contraction operates on a form](unit-contraction-operates.md)
 - [Dirichlet form](is-dirichlet-form.md)

@@ -4,7 +4,7 @@
 
 - [Cyclic Total Periodicity](cyclic-total-periodicity.md)
 - [Coe cyclic Total Periodicity apply](coe-cyclic-total-periodicity-apply.md)
-- [Cyclic Total Periodicity injective](cyclic-total-periodicity-injective.md)
+- [Inclusion of a submodule into a larger submodule is injective](cyclic-total-periodicity-injective.md)
 - [Mem range cyclic Total Periodicity iff](mem-range-cyclic-total-periodicity-iff.md)
 
 ## The projection onto column zero

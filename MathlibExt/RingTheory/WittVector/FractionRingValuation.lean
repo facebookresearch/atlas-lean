@@ -95,12 +95,6 @@ theorem FractionRing.addValuation_algebraMap_unit (u : (𝕎 k)ˣ) :
   rw [FractionRing.addValuation_algebraMap, IsDiscreteValuationRing.addVal_eq_zero_of_unit]
   simp
 
-/-- For a prime `p`, a perfect field `k` of characteristic `p` and `x : K(p, k)`, the `p`-adic
-additive valuation of `x` is `⊤` if and only if `x = 0`. -/
-theorem FractionRing.addValuation_eq_top_iff {x : K(p, k)} :
-    FractionRing.addValuation p k x = ⊤ ↔ x = 0 :=
-  AddValuation.top_iff _
-
 /-- For a prime `p` and a perfect field `k` of characteristic `p`, the `p`-adic additive
 valuation of `K(p, k)` takes the value `1` at `p`. -/
 @[simp]

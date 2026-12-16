@@ -54,7 +54,7 @@ asks the unit contraction condition in both orders; see M. Röckner and B. Schmu
 
 * `SymmetricForm.isClosable_of_le`: a form with a closed extension is closable (FOT §1.1).
 * `SymmetricForm.isClosable_of_isClosed`: closed forms are closable.
-* `unitContractionLp_ae_eq`, `norm_unitContractionLp_le`.
+* `norm_unitContractionLp_le`.
 -/
 
 @[expose] public section
@@ -191,18 +191,12 @@ Takeda, *Dirichlet Forms and Symmetric Markov Processes*, 2nd ed., 2011, §1.1, 
 noncomputable def unitContractionLp (u : Lp ℝ 2 m) : Lp ℝ 2 m :=
   lipschitzWith_unitClamp.compLp (by simp) u
 
-/-- **The unit contraction on `L²` is pointwise.** `(0 ∨ u) ∧ 1` is a.e. equal to
-`x ↦ max 0 (min (u x) 1)`. -/
-theorem unitContractionLp_ae_eq (u : Lp ℝ 2 m) :
-    unitContractionLp u =ᵐ[m] fun x => max 0 (min (u x) 1) :=
-  LipschitzWith.coeFn_compLp _ _ u
-
 /-- **The unit contraction does not increase the `L²` norm.** `‖(0 ∨ u) ∧ 1‖₂ ≤ ‖u‖₂`, since
 `|(0 ∨ t) ∧ 1| ≤ |t|` pointwise. -/
 theorem norm_unitContractionLp_le (u : Lp ℝ 2 m) : ‖unitContractionLp u‖ ≤ ‖u‖ := by
   refine Lp.norm_le_norm_of_ae_le ?_
-  filter_upwards [unitContractionLp_ae_eq u] with x hx
-  rw [hx, Real.norm_eq_abs, Real.norm_eq_abs, abs_le]
+  filter_upwards [lipschitzWith_unitClamp.coeFn_compLp (by simp) u] with x hx
+  rw [unitContractionLp, hx, Function.comp_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_le]
   constructor
   · linarith [le_max_left 0 (min (u x) 1), abs_nonneg (u x)]
   · exact max_le (abs_nonneg _) ((min_le_left _ _).trans (le_abs_self _))
