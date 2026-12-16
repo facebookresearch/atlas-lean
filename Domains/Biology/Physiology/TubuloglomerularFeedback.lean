@@ -16,11 +16,11 @@ public import PhyslibExt.FluidDynamics.Hydraulics.PoiseuilleSeries
 /-!
 # Tubuloglomerular feedback with a compliant thick ascending limb
 
-A short-loop nephron is modelled from the loop bend to the end of the collecting duct. Pressure,
+A short-loop nephron is modelled from its loop bend to its collecting-duct outlet. Pressure,
 flow and radius obey Poiseuille flow along a compliant tube, chloride is transported along the
-thick ascending limb, and the inflow pressure is set by a delayed feedback on the chloride
-concentration at the macula densa. This file defines, for any data, which fields solve that
-model, and realizes the wanted specification `compliantTGFModel` from that definition.
+thick ascending limb, and a delayed feedback on the macula-densa chloride level sets the inflow
+pressure. This file defines, for any data, which fields solve that model, and realizes the wanted
+specification `compliantTGFModel` from that definition.
 
 ## Main definitions
 
@@ -104,11 +104,13 @@ Spatial derivatives are taken within the closed intervals. A time derivative, an
 derivative of the concentration within $[0, L]$, is zero at a point where the function is not
 differentiable, and a division by zero gives zero.
 
-Source: [A. T. Layton, *Feedback-mediated dynamics in a model of a compliant thick ascending
-limb* (Section 2.1, equations (1)–(5))][layton2010feedback], for the model, in which the target
-$C_{op}$ is the steady concentration at the macula densa; the regularity and positivity
-conditions are those of the page "Tubuloglomerular feedback model with a compliant thick
-ascending limb", whose assumptions on the data are dropped here. -/
+Source: introduced here, for the model of [A. T. Layton, *Feedback-mediated dynamics in a model
+of a compliant thick ascending limb* (Section 2.1, equations (1)–(5))][layton2010feedback], which
+is stated there for a thick ascending limb $[0, L]$ inside the tubule $[0, L_0]$ with
+$L \le L_0$, base-case parameter values given in its Table 1, and the target $C_{op}$ the steady
+concentration at the macula densa when $P(0, t) = P_0$; the regularity and positivity conditions
+are those of the page "Tubuloglomerular feedback model with a compliant thick ascending limb",
+whose assumptions on the data are dropped here. -/
 def compliantTGFSolution (μ α L L₀ Rₒ Vmax KM κ Cₒ P₀ P₁ K₁ K₂ τ Cₒₚ : ℝ) (Pₑ β Cₑ : ℝ → ℝ)
     (hμ : 0 < μ) (hL₀ : 0 < L₀) :
     (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → Prop :=
