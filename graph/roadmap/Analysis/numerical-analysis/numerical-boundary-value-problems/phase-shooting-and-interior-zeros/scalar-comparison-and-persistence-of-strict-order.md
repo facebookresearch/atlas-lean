@@ -22,6 +22,7 @@ Then $x(t)\leq y(t)$ for every $t\in[t_0,T)$. Moreover, if $x(s)<y(s)$ for some 
 ## Proof depends on
 
 - [Local Lipschitz continuity uniformly in the first argument](uniform-local-lipschitz-condition.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
 
