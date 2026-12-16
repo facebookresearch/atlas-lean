@@ -31,7 +31,9 @@ variable {R G : Type u} [CommRing R] [Group G] [Fintype G] (A : Rep R G)
 and $A$ a representation of $G$ over $R$. This is the short complex
 $A \to A \to \operatorname{Map}(G, A)$ of $R$-modules formed by the norm map
 $a \mapsto \sum_{g \in G} g a$ and the differential from degree $0$ to degree $1$ of the
-inhomogeneous cochains of $A$. Its homology is the Tate cohomology $\hat{H}^0(G, A)$. -/
+inhomogeneous cochains of $A$. Its homology is the Tate cohomology $\hat{H}^0(G, A)$.
+
+Source: derived here. -/
 noncomputable abbrev zeroSC : ShortComplex (ModuleCat R) :=
   ShortComplex.mk A.norm.asHom.toModuleCatHom
     (groupCohomology.d₀₁ A) (Rep.norm_comp_d_eq_zero A)
@@ -44,7 +46,9 @@ and $1$ of the Tate complex of $A$ is isomorphic to the norm short complex
 $A \to A \to \operatorname{Map}(G, A)$ in degree zero, formed by the norm map and the differential
 from degree $0$ to degree $1$ of the inhomogeneous cochains, through the identifications of the
 inhomogeneous chains of degree $0$ with $A$ and of the inhomogeneous cochains of degrees $0$ and $1$
-with $A$ and $\operatorname{Map}(G, A)$. -/
+with $A$ and $\operatorname{Map}(G, A)$.
+
+Source: derived here. -/
 noncomputable def zeroNormIso :
     (tateComplex A).sc' (-1) 0 1 ≅ zeroSC A :=
   ShortComplex.isoMk (groupHomology.chainsIso₀ A)
@@ -60,7 +64,9 @@ noncomputable def zeroNormIso :
 group and $A$ a representation of $G$ over $R$. The Tate cohomology $\hat{H}^0(G, A)$ is isomorphic
 to the homology of the short complex $A \to A \to \operatorname{Map}(G, A)$ formed by the norm map
 $a \mapsto \sum_{g \in G} g a$ and the differential from degree $0$ to degree $1$ of the
-inhomogeneous cochains of $A$. -/
+inhomogeneous cochains of $A$.
+
+Source: derived here. -/
 noncomputable def zeroBridge :
     tateCohomology A 0 ≅ (zeroSC A).homology :=
   ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).trans

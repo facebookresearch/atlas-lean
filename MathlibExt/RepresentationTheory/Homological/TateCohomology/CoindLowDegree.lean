@@ -36,7 +36,7 @@ connecting homomorphisms `TateCohomology.δ`. Degrees `≥ 1` are `TateCohomolog
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
-  edition 2.3: Chapter I, §6, the Remark after Proposition (1.6.4), p. 63.
+  edition 2.3: Chapter I, §6, the Remark after Proposition (1.6.4), p. 63 (not read; unverified).
 -/
 
 -- The isomorphism is assembled from private helpers, so the definitions here are not exposed.
@@ -165,9 +165,9 @@ from $B$. Under the identifications of $\hat{H}^0$ with the invariants modulo th
 map, it is induced by evaluating a $G$-invariant function $f \in \operatorname{Coind}_H^G B$ at $1$.
 
 Source: J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
-edition, version 2.3 (May 2020), Chapter I, §6, the Remark after Proposition (1.6.4), p. 63, which
-states Shapiro's isomorphism in every degree $n \in \mathbb{Z}$ for finite $G$; the description in
-degree $0$ through invariants and norms is derived here. -/
+edition, version 2.3 (May 2020), Chapter I, §6, the Remark after Proposition (1.6.4),
+p. 63 (not read; unverified), which states Shapiro's isomorphism in every degree $n \in \mathbb{Z}$
+for finite $G$; the description in degree $0$ through invariants and norms is derived here. -/
 noncomputable def coindIsoZero :
     tateCohomology (coind H.subtype B) 0 ≅ tateCohomology B 0 :=
   zeroBridge (coind H.subtype B) ≪≫ (zeroSC _).moduleCatHomologyIso ≪≫
