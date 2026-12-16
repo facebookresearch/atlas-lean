@@ -16,7 +16,7 @@ $$
 -xK_n(x;p,N) = p(N-n)K_{n+1}(x;p,N) - \left[p(N-n)+n(1-p)\right]K_n(x;p,N) + n(1-p)K_{n-1}(x;p,N),
 $$
 
-and write in the Remarks of Section 1.10, p. 47: "The Krawtchouk polynomials are self-dual, which means that $K_n(x;p,N) = K_x(n;p,N)$, $n, x \in \{0, 1, 2, \ldots, N\}$."
+and state in the Remarks of Section 1.10, p. 47, that these polynomials are self-dual: $K_n(x;p,N) = K_x(n;p,N)$ for all $n, x \in \{0, 1, 2, \ldots, N\}$.
 
 ## Sources
 
