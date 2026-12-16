@@ -375,17 +375,17 @@ private theorem formulaHoldsAux_iff (I : FiniteInterpretation ConceptName RoleNa
 end
 
 /-- **ALCSCC++ semantics over any signature.** For arbitrary sets $N_C$ of concept names and
-$N_R$ of role names, not necessarily finite, there is an assignment of an extension $C^I$ to every
-extended concept $C$ in every finite interpretation $I$ such that an ALC concept has its ALC
+$N_R$ of role names, not necessarily finite, this is the assignment of an extension $C^I$ to every
+extended concept $C$ in every finite interpretation $I$ in which an ALC concept has its ALC
 extension, $(C \sqcap D)^I = C^I \cap D^I$, $(C \sqcup D)^I = C^I \cup D^I$,
 $(\neg C)^I = \Delta^I \setminus C^I$, and $\mathrm{sat}(\varphi)^I$ is the set of elements $d$
 at which the formula $\varphi$ holds when every concept stands for its extension and every role
-term for the set of its successors of $d$.
+term $r$ for the set of $r$-successors of $d$.
 
 Source: derived here, for the semantics of [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability
 and query answering in description logics with global and local cardinality constraints*
-(§2, pp. 4–5)][baader2020cardinality], which fixes finite sets of concept and role names
-(Definition 1, p. 4). -/
+(§2, pp. 4–5; §5, p. 21, for inverse roles)][baader2020cardinality], which fixes finite sets of
+concept and role names (Definition 1, p. 4). -/
 def semanticsOfSignature (ConceptName RoleName : Type) (inverseRoles : Bool) :
     Semantics ConceptName RoleName inverseRoles :=
   { extension := fun I C => extensionAux I C
