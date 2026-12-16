@@ -111,7 +111,7 @@
 - [Equal spacing minimizes the chance of any reversal among three jittered packets](jittered-packet-reorder-spacing.md)
 - [Inverse apparent radii of planar sphere sections have divergent second moments](planar-section-inverse-radius.md)
 - [When a floor in the binary log score rewards reporting certainty](floored-binary-log-score-frontier.md)
-- [Law of large numbers for information density](information-density-tendsto-in-measure.md)
+- [Law of large numbers for information density](../../channel-coding/law-of-large-numbers-for-information-density.md)
 - [Maximum-likelihood syndrome decoding for additive noise](exists-ml-syndrome-decoder.md)
 - [Minimum distance from parity checks](min-dist-of-parity-check-eq-min-card-dep.md)
 - [Bit and block error rates](bit-error-rate-le-block-error-rate.md)

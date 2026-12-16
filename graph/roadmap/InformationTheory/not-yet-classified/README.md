@@ -119,7 +119,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Equal spacing minimizes the chance of any reversal among three jittered packets](part-02/jittered-packet-reorder-spacing.md)
 - [Inverse apparent radii of planar sphere sections have divergent second moments](part-02/planar-section-inverse-radius.md)
 - [When a floor in the binary log score rewards reporting certainty](part-02/floored-binary-log-score-frontier.md)
-- [Law of large numbers for information density](part-02/information-density-tendsto-in-measure.md)
+- [Law of large numbers for information density](../channel-coding/law-of-large-numbers-for-information-density.md)
 - [Maximum-likelihood syndrome decoding for additive noise](part-02/exists-ml-syndrome-decoder.md)
 - [Minimum distance from parity checks](part-02/min-dist-of-parity-check-eq-min-card-dep.md)
 - [Bit and block error rates](part-02/bit-error-rate-le-block-error-rate.md)
