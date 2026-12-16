@@ -13,11 +13,9 @@ For $x'=kx(M-x)-h$ with $k,M>0$ and $h\ge0$, let $h_*=kM^2/4$. The real equilibr
 
 ## Proof depends on
 
+- [A double positive root of a real quadratic](../../../../../Algebra/zeros-of-polynomials/set-of-pos-quadratic-eq-zero-eq-singleto.md)
+- [Two positive roots of a real quadratic](../../../../../Algebra/zeros-of-polynomials/set-of-pos-quadratic-eq-zero-eq-pair.md)
 - [Number of positive roots of a real quadratic](../../../../../Algebra/zeros-of-polynomials/ncard-set-of-pos-quadratic-eq-zero.md): apply the discriminant count to $ks^2-kMs+h$; when $h=0$, the zero equilibrium is additional to the positive root.
-
-## Expansion
-
-Attach the quadratic formula identifying the actual roots, rather than just counting positive roots, in Lebl’s calculation of $A$ and $B$ (§1.6, p. 53).
 
 ## Related topics
 
