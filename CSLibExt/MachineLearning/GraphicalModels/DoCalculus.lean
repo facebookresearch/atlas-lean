@@ -529,7 +529,7 @@ theorem edge_cutOut_iff {α : Type*} {n : ℕ} (b : BayesNet α n) (Z : Finset (
 Pearl 2009, Theorem 3.4.1): if `Y` and `Z` are d-separated by `X ∪ W` in `G_{\bar X}` (the
 graph of `b.mutilateSet X x`), then `P(y | do(x), z, w) = P(y | do(x), w)`, wherever both
 conditional probabilities are defined. All values are read off the single assignment `x`. -/
-theorem doCalculus_rule1 {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n : ℕ}
+theorem doCalculus_rule1 {α : Type*} [Fintype α] [Nonempty α] {n : ℕ}
     (b : BayesNet α n) {X Y Z W : Finset (Fin n)} (x : Fin n → α)
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hXW : Disjoint X W) (hYZ : Disjoint Y Z)
     (hYW : Disjoint Y W) (hZW : Disjoint Z W)

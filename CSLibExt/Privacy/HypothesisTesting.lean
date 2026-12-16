@@ -101,7 +101,7 @@ private lemma mul_ne_top_real {x y : ℝ≥0∞} (hx : x ≠ ⊤) (hy : y ≠ �
     x * y ≠ ⊤ := by
   exact ENNReal.mul_ne_top hx hy
 
-private lemma pmf_ne_top (Ω : Type*) (P : PMF Ω) (w : Ω) :
+private lemma pmf_ne_top (Ω : Type*) [Fintype Ω] (P : PMF Ω) (w : Ω) :
     (P w : ℝ≥0∞) ≠ ⊤ := by
   exact PMF.apply_ne_top P w
 
