@@ -26,8 +26,8 @@ The state space and parameters of the two-dose SVEIR model, admissible parameter
 feasible region, the vector field, the disease-free state, the next-generation matrices and the
 reproduction number, and the normalized sensitivity index. The disease-free threshold theorem
 relates this spectral radius to the nonlinear dynamics on the closed feasible region. Below
-threshold the linearization is Hurwitz; above threshold a positive weighted sum of the exposed
-and infectious compartments grows until the trajectory leaves a fixed neighborhood.
+threshold the linearization is Hurwitz. Above threshold, there are feasible initial states
+arbitrarily close to the disease-free equilibrium whose trajectories leave a fixed neighborhood.
 
 ## References
 
