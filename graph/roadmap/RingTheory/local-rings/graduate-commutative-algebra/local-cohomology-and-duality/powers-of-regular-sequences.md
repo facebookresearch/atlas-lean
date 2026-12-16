@@ -19,10 +19,10 @@ None.
 
 ## Expansion
 
-- Prove that for a short exact sequence of $R$-modules $0 \to M' \to M \to M'' \to 0$, a sequence regular on $M'$ and on $M''$ is regular on $M$ (Stacks Lemma 10.68.8).
-- Prove that a power of a nonzerodivisor on $M$ is a nonzerodivisor on $M$ (Stacks Lemma 10.68.9, proof).
-- Prove that a divisor of a nonzerodivisor on $M$ is a nonzerodivisor on $M$ (Stacks Lemma 10.68.9, proof).
+- Prove that for a short exact sequence of $R$-modules $0 \to M' \to M \to M'' \to 0$, a sequence regular on $M'$ and on $M''$ is regular on $M$ (stated without proof in The Stacks project authors, 2026, Tag 0AUH, Lemma 10.68.8).
+- Prove that a power of a nonzerodivisor on $M$ is a nonzerodivisor on $M$ (stated without proof in The Stacks project authors, 2026, Tag 0AUH, proof of Lemma 10.68.9).
+- Prove that a divisor of a nonzerodivisor on $M$ is a nonzerodivisor on $M$ (stated without proof in The Stacks project authors, 2026, Tag 0AUH, proof of Lemma 10.68.9).
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.68 (Regular sequences), Lemma 10.68.9.
+- The Stacks Project, read 16 December 2026, Tag 0AUH (Section 10.68, Regular sequences), Lemma 10.68.9.

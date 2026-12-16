@@ -27,8 +27,8 @@ None.
 
 ## Expansion
 
-- Prove that every $R$-module has a free resolution (Stacks Lemma 10.71.1).
+- Prove that every $R$-module has a free resolution (stated without proof in The Stacks project authors, 2026, Tag 00LO, Lemma 10.71.1).
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.71 (Ext groups), definition of $\operatorname{Ext}^i_R(M,N)$.
+- The Stacks Project, read 16 December 2026, Tag 00LO (Section 10.71, Ext groups), definition of $\operatorname{Ext}^i_R(M,N)$.

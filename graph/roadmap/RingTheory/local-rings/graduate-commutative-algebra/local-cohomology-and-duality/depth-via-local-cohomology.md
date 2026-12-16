@@ -9,7 +9,8 @@ with $IM \ne M$. Then the following three integers are equal:
 
 ## Expansion
 
-- Prove that a short exact sequence $0\to N'\to N\to N''\to 0$ of $R$-modules gives a long exact sequence of the groups $\operatorname{Ext}^i_R(M,-)$ (used without proof in Stacks, proof of Lemma 47.11.1).
+- Prove that a short exact sequence $0\to N'\to N\to N''\to 0$ of $R$-modules gives a long exact sequence of the groups $\operatorname{Ext}^i_R(M,-)$ (The Stacks project authors, 2026, Tag 00LO, Lemma 10.71.6).
+- Prove that $\operatorname{depth}_I(M)=\operatorname{depth}_{I^n}(M)$ for every $n\geq1$ (The Stacks project authors, 2026, Tag 0AVY, proof of Lemma 47.11.1).
 
 ## Depends on
 

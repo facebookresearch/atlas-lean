@@ -17,8 +17,8 @@ None.
 
 ## Expansion
 
-- Prove that homotopic maps of complexes induce the same maps on cohomology (Stacks, Tag 00LR).
+- Prove that homotopic maps of complexes induce the same maps on cohomology (stated without proof in The Stacks project authors, 2026, Tag 00LR, Lemma 10.71.3).
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.71 (Ext groups), Lemma 10.71.8.
+- The Stacks Project, read 16 December 2026, Tag 00LO (Section 10.71, Ext groups), Lemma 10.71.8.
