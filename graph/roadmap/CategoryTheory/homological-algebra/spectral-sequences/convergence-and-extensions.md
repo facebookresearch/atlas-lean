@@ -33,7 +33,7 @@ A sequence *collapses* at a page if all subsequent differentials vanish. This id
 
 ## Expansion
 
-- Prove that reindexing an increasing filtration $F_pC$ of a chain complex that is finite in each degree as the decreasing filtration $F^pC^n=F_{-p}C_{-n}$ of the cochain complex $C^n=C_{-n}$ identifies $E^\infty_{p,n-p}$ with $E_\infty^{-p,p-n}$ and $F_pH_n(C)/F_{p-1}H_n(C)$ with $F^{-p}H^{-n}(C)/F^{-p+1}H^{-n}(C)$ (not covered in Stacks, Section 12.24).
+- Prove that reindexing an increasing filtration $F_pC$ of a chain complex that is finite in each degree as the decreasing filtration $F^pC^n=F_{-p}C_{-n}$ of the cochain complex $C^n=C_{-n}$ identifies $E^\infty_{p,n-p}$ with $E_\infty^{-p,p-n}$ and $F_pH_n(C)/F_{p-1}H_n(C)$ with $F^{-p}H^{-n}(C)/F^{-p+1}H^{-n}(C)$ (not covered in The Stacks Project, Section 12.24).
 
 ## Sources
 
