@@ -26,6 +26,10 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 - [Analytic sets are universally measurable](analytic-sets-are-universally-measurable.md)
 - [Projection and measurable selection for Suslin sets over the universal σ-algebra](projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
 
+- [Analyticity of measure superlevel sets of analytic sets](analyticity-of-measure-superlevel-sets.md)
+- [Closure properties of lower semianalytic functions](closure-properties-of-lower-semianalytic-functions.md)
+- [Lower semianalyticity of the integral functional on probability measures](lower-semianalyticity-of-integral-functional.md)
+
 ## Sources
 
 - D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete Time Case*, Academic Press, 1978 (republished by Athena Scientific, 1996), <https://web.mit.edu/dimitrib/www/soc.html>: Chapter 7, Sections 7.6–7.7.
