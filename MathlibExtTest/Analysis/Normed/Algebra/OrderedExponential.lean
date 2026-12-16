@@ -51,7 +51,7 @@ exponential is `exp (s A)` up to `t₁` and `exp (t₁ A) * exp ((s - t₁) B)` 
 example (A B : 𝔸) {t₁ t : ℝ} (h₁ : 0 ≤ t₁) :
     IsOrderedExp (fun s => if s < t₁ then A else B)
       (fun s => if s ≤ t₁ then exp (s • A) else exp (t₁ • A) * exp ((s - t₁) • B)) t := by
-  apply _root_.NormedSpace.isOrderedExp_piecewise <;> assumption
+  apply _root_.NormedSpace.isOrderedExp_piecewise; assumption
 
 /-- **Acceptance, constant `Y`:** `∏_{g < t M} (1 + M⁻¹ A) → exp (t A)`. -/
 example (A : 𝔸) {t : ℝ} (ht : 0 ≤ t) :
