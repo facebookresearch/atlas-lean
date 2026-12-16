@@ -35,10 +35,14 @@ For general $L^2$ input the kernel integral is interpreted by an $L^2$ limit.
 - [Fourier transform of a Gaussian on a real inner product space](../../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md)
+- [Bounded pointwise convergence for spectral integrals](bounded-pointwise-convergence-for-spectral-calculus.md)
 
 ## Expansion
 
-Attach the bounded pointwise convergence rule for the spectral calculus used to remove the Gaussian regularization (Teschl, §3.1, Theorem 3.1, p. 102; §7.4, (7.39)–(7.41), pp. 199–200).
+- Prove that for real $t$, $\varepsilon > 0$, and $f_\varepsilon(\lambda) = e^{-(it + \varepsilon)\lambda}$ on $[0, \infty)$, the operators $f_\varepsilon(H_0)$ converge strongly to $e^{-itH_0}$ on $L^2(\mathbb R^n)$ as $\varepsilon \downarrow 0$ (Teschl, 2014, Section 7.4, Equation (7.39), p. 199).
+- Prove that for every $u \in L^1(\mathbb R^n) \cap L^2(\mathbb R^n)$, $t \in \mathbb R$, and $\varepsilon > 0$, $(f_\varepsilon(H_0)u)(x) = (4\pi(it + \varepsilon))^{-n/2} \int_{\mathbb R^n} \exp\bigl(-|x - y|^2 / (4(it + \varepsilon))\bigr) u(y)\, dy$ (Teschl, 2014, Section 7.4, Equation (7.40), p. 199).
+- Prove that for $t \ne 0$ and $u \in L^1(\mathbb R^n) \cap L^2(\mathbb R^n)$, the Gaussian-regularized integral in $(f_\varepsilon(H_0)u)(x)$ converges pointwise as $\varepsilon \downarrow 0$ to $(4\pi it)^{-n/2} \int_{\mathbb R^n} q_t(x - y) u(y)\, dy$ (Teschl, 2014, Section 7.4, Equation (7.41), pp. 199–200).
+- Prove that for $t \ne 0$ and $u \in L^1(\mathbb R^n) \cap L^2(\mathbb R^n)$, $(4\pi it)^{-n/2} \int_{\mathbb R^n} q_t(x - y) u(y)\, dy = (2it)^{-n/2} q_t(x)\, \widehat{q_t u}(x / (2t))$ (Teschl, 2014, Section 7.4, Equation (7.43), p. 200).
 
 ## Sources
 
