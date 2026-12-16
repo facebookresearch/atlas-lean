@@ -4,7 +4,7 @@ Let $q \in (0, 1]$ be rational, let $\otimes$ be a t-norm that $q$-starts with t
 
 ## Remarks
 
-The source states: "Theorem 6. The instance $\mathcal{P}$ of the PCP has a solution iff the ontology $\mathcal{O}'_{\mathcal{P}}$ is not witnessed consistent." (p. 12), after assuming "w.l.o.g. that there is no pair $v_i, w_i$ where both words are empty" (p. 9) and, "For the rest of the paper", "that $\otimes$ $q$-starts with $\Pi$ for some arbitrary but fixed rational number $q \in [0, 1]$" (p. 8). Definition 2 takes "a number $q \in (0, 1]$" (p. 6).
+Theorem 6 of the source (p. 12): the PCP instance $\mathcal{P}$ is solvable exactly when $\mathcal{O}'_{\mathcal{P}}$ has no witnessed model. Earlier the source assumes, without loss of generality, that no pair $v_i, w_i$ consists of two empty words (p. 9), and from p. 8 on it fixes an arbitrary rational $q \in [0, 1]$ such that $\otimes$ $q$-starts with $\Pi$. Its Definition 2 takes $q \in (0, 1]$ (p. 6).
 
 ## Depends on
 
