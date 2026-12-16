@@ -321,7 +321,7 @@ private lemma scan_optimal {α : Type u} [AddCommMonoid α] [LinearOrder α]
 
 
 private lemma firstCuts_optimal {α : Type u} [AddCommMonoid α] [LinearOrder α]
-    [IsOrderedAddMonoid α] {n : Nat} (prices : Vector α n) (j : Nat)
+    {n : Nat} (prices : Vector α n) (j : Nat)
     (hjn : j ≤ n) (hpos : 0 < j) (best : α)
     (hattain : ∃ i : Fin j, ∃ parts : Composition (j - (i.val + 1)),
       prices[i.val]'(by omega) + compositionRevenue prices parts (by omega) = best)

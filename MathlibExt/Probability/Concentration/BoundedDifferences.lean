@@ -278,7 +278,6 @@ private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype
 /-- Chernoff bound for the upper tail: for every `s ≥ 0`, the tail is at
 most `exp (-s * t)` times the moment generating function of `f - μ`. -/
 private theorem tail_le_exp_mul_mgf {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i)]
-    [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (f : (∀ i, α i) → ℝ) (s : ℝ) (hs : 0 ≤ s) (t : ℝ) :
     (∑ x ∈ Finset.univ.filter

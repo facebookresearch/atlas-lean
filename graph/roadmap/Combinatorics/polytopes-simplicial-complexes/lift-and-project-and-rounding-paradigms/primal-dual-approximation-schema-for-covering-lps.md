@@ -24,16 +24,6 @@ $$
 
 where $\mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{IP}}$ are the infima of $c^\top z$ over the vectors $z\in\mathbb R^n_{\ge0}$, respectively $z\in\mathbb Z^n_{\ge0}$, with $Az\ge b$. The dimensions $m$ and $n$ may be zero.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
-
-Proof prerequisites:
-
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
-
 ## Sources
 
 - M. X. Goemans and D. P. Williamson, "A general approximation technique for constrained forest problems", *SIAM Journal on Computing* 24(2) (1995), 296–317, <https://doi.org/10.1137/S0097539793242618>

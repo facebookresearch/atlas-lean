@@ -14,14 +14,23 @@ permissions:
   contents: read
   pull-requests: read
 
-concurrency:
-  group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
-  cancel-in-progress: false
-
 jobs:
   public-references:
+    # Only what can change the content a pull request would publish: a new or changed head, or an edit of its title
+    # or body. A closed pull request's events, and an edit that only retargets the base (whose new commits in range
+    # are already on a branch of this repository), run nothing: after a big landing they come by the hundred.
+    if: >-
+      github.event_name == 'merge_group'
+      || (github.event.pull_request.state == 'open'
+          && (github.event.action != 'edited' || github.event.changes.title || github.event.changes.body))
+    # On the job, so that a run this condition skips takes no slot and cancels no scan.
+    concurrency:
+      group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The targeted scanner-history fetch can take 11 to 13 minutes (December 2026).
+    # Allow up to 20 minutes for it, with time left for checkout and range scans.
+    timeout-minutes: 30
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       GIT_TERMINAL_PROMPT: "0"
@@ -137,10 +146,10 @@ jobs:
           import re
           import subprocess
 
-          def git(*args):
+          def git(*args, timeout=180):
               return subprocess.run(
                   ["git", "-c", "core.hooksPath=/dev/null", *args],
-                  check=True, capture_output=True, timeout=180,
+                  check=True, capture_output=True, timeout=timeout,
               ).stdout.decode("utf-8").strip()
 
           def require(condition):
@@ -161,7 +170,7 @@ jobs:
               require(shallow in ("true", "false"))
               if shallow == "true":
                   git("fetch", "--no-tags", "--no-recurse-submodules",
-                      "--unshallow", "origin", scanner)
+                      "--unshallow", "origin", scanner, timeout=1200)
                   require(git("rev-parse", "FETCH_HEAD") == scanner)
               require(git("rev-parse", "--is-shallow-repository") == "false")
               require(git("rev-parse", "HEAD") == scanner)

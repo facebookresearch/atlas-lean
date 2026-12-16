@@ -103,6 +103,19 @@ class WorkflowShape(unittest.TestCase):
             or "cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}" in source
         )
 
+    def test_only_events_that_change_the_published_content_run_the_scan(self):
+        # A new or changed head, or an edit of the title or body, on an open pull request; a merge group always. A
+        # closed pull request's events and a base-only retarget skip the job, whose concurrency group is its own, so
+        # that a skipped run cancels no scan.
+        source = WORKFLOW.read_text()
+        job = source.split("jobs:\n", 1)[1]
+        self.assertIn("    types: [opened, synchronize, reopened, edited, ready_for_review]", source)
+        self.assertIn("github.event_name == 'merge_group'", job)
+        self.assertIn("github.event.pull_request.state == 'open'", job)
+        self.assertIn("github.event.action != 'edited' || github.event.changes.title || github.event.changes.body", job)
+        self.assertNotIn("\nconcurrency:", source)
+        self.assertIn("    concurrency:\n      group: public-references-", job)
+
     def test_checkout_permissions_and_workflow_trust_are_explicit(self):
         source = WORKFLOW.read_text()
         checkout = step("Check out trusted base")
@@ -131,6 +144,11 @@ class WorkflowShape(unittest.TestCase):
 
 
 class TrustedScannerHistory(unittest.TestCase):
+    def test_history_fetch_fits_job_budget(self):
+        source = WORKFLOW.read_text()
+        self.assertIn("    timeout-minutes: 30\n", source)
+
+
     def exercise(self, shallow=True, fault=None, environment=None):
         calls = []
         fetched = False
@@ -142,8 +160,8 @@ class TrustedScannerHistory(unittest.TestCase):
             calls.append(args)
             self.assertEqual(args[:3], ["git", "-c", "core.hooksPath=/dev/null"])
             self.assertTrue(kwargs["check"])
-            self.assertEqual(kwargs["timeout"], 180)
             command = args[3:]
+            self.assertEqual(kwargs["timeout"], 1200 if command[0] == "fetch" else 180)
             if command == ["remote", "get-url", "origin"]:
                 value = (
                     "https://example.invalid/other" if fault == "origin"
@@ -171,7 +189,7 @@ class TrustedScannerHistory(unittest.TestCase):
                 if fault == "fetch":
                     raise subprocess.CalledProcessError(1, args)
                 if fault == "timeout":
-                    raise subprocess.TimeoutExpired(args, 180)
+                    raise subprocess.TimeoutExpired(args, kwargs["timeout"])
                 fetched = True
                 value = ""
             elif command == ["rev-parse", "FETCH_HEAD"]:

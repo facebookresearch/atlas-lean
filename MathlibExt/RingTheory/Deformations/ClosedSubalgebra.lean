@@ -281,12 +281,12 @@ variable [IsLocalRing 𝓞] [Finite (ResidueField 𝓞)] {A : ProartinianCat �
 /-- **Trace algebra.** For a local ring `𝓞` with finite residue field, the trace algebra of `ρ`:
 its trace subalgebra, as an object of `ProartinianCat 𝓞`. -/
 noncomputable def obj (ρ : G →ₜ* GL n A) : ProartinianCat 𝓞 :=
-  closedSubalgebraObj (traceSubalgebra 𝓞 ρ) (isClosed_traceSubalgebra ρ)
+  closedSubalgebraObj (traceSubalgebra 𝓞 ρ) (Subalgebra.isClosed_topologicalClosure _)
 
 /-- **Inclusion of the trace algebra.** For a local ring `𝓞` with finite residue field, the
 inclusion of the trace algebra of `ρ` into `A`. -/
 noncomputable def ι (ρ : G →ₜ* GL n A) : obj ρ ⟶ A :=
-  closedSubalgebraι (traceSubalgebra 𝓞 ρ) (isClosed_traceSubalgebra ρ)
+  closedSubalgebraι (traceSubalgebra 𝓞 ρ) (Subalgebra.isClosed_topologicalClosure _)
 
 end TraceAlgebra
 

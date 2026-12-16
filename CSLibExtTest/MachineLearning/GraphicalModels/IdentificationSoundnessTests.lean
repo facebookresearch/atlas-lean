@@ -62,7 +62,7 @@ end Empty
 
 /-- Soundness through line 1, for every network: the observed marginal is the effect of the
 empty intervention (the base case `x = ∅` of Shpitser and Pearl, AAAI 2006, Theorem 5). -/
-theorem observed_marginal_eq_doMarginal_empty {α : Type*} [Fintype α] [DecidableEq α]
+theorem observed_marginal_eq_doMarginal_empty {α : Type*} [Fintype α]
     [Nonempty α] {n : ℕ} (b : BayesNet α n) (L : Finset (Fin n)) (Y : Finset {i : Fin n // i ∉ L})
     (v : {i : Fin n // i ∉ L} → α) :
     marginal (b.observedLaw L) (↑(univ \ Y))ᶜ v = b.doMarginal L ∅ Y v := by

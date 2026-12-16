@@ -138,7 +138,7 @@ private lemma trimRN_strong_toReal {Ω : Type*} {m m₀ : MeasurableSpace Ω}
 
 /-- The trimmed density is a.e. finite w.r.t. the full mixture measure. -/
 private lemma trimRN_ae_lt_top {Ω : Type*} {m m₀ : MeasurableSpace Ω}
-    {Pθ Q : Measure[m₀] Ω} [IsFiniteMeasure Pθ] [IsFiniteMeasure Q] (hm : m ≤ m₀) :
+    {Pθ Q : Measure[m₀] Ω} [IsFiniteMeasure Pθ] (hm : m ≤ m₀) :
     ∀ᵐ x ∂Q, trimRN Pθ Q hm x < ∞ := by
   have hmeas : MeasurableSet[m] {x | trimRN Pθ Q hm x = ∞} := by
     have h : MeasurableSet[m] (trimRN Pθ Q hm ⁻¹' {∞}) :=
