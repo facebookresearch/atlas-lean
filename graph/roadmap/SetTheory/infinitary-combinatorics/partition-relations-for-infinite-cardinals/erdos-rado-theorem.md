@@ -6,13 +6,7 @@ For $n = 2$ this is $(2^\kappa)^+ \to (\kappa^+)^2_\kappa$, for example $(2^{\al
 
 ## Informally uses
 
-- [Erdős–Rado closure set](erdos-rado-closure-set.md), claim (1) in Monk's proof of Theorem 24.7 (p. 450): with it, a sequence $\langle x_\alpha : \alpha < (2^\kappa_{n-1})^+ \rangle$ in $A$ on which $f$ depends only on the lower $n$ points, to which the inductive hypothesis applies
-
-## Remarks
-
-The paragraph below was this page's list of proof prerequisites under `## Expansion`. The step page above now states the closure construction, and, as `docs/graph/maintaining.md` (ll. 405–408) says, `## Expansion` goes with the last pending prerequisite; the paragraph is kept here unchanged.
-
-Monk, Theorem 24.7, uses regularity of the successor cardinal in the inductive step, a bound on the number of colourings of the smaller configurations, and the pigeonhole principle at $\kappa^+$ for the base case. The cardinal power calculation and the closure construction at the successor are separate proof inputs, not part of the partition relation being defined.
+- [Erdős–Rado closure set](erdos-rado-closure-set.md), claim (1) in Monk's proof of Theorem 24.7 (p. 450): in the step from $n$ to $n+1$, for $f : [(2^\kappa_n)^+]^{n+1} \to \kappa$, it gives a sequence $\langle x_\alpha : \alpha < (2^\kappa_{n-1})^+ \rangle$ in $A$ on which the colour of each $(n+1)$-element set depends only on its $n$ members of smaller index, so that the case $n$ applies
 
 ## Sources
 
