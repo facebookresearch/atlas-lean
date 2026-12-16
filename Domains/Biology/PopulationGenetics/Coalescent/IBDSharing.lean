@@ -643,7 +643,7 @@ namespace IsSiteModel
 
 variable {P : Measure Ω} {π : ℝ → ℝ} {T X Y : Ω → ℝ}
 
-private lemma measureReal_lt_T [IsProbabilityMeasure P] (h : IsSiteModel P π T X Y) {Ne : ℝ}
+private lemma measureReal_lt_T (h : IsSiteModel P π T X Y) {Ne : ℝ}
     (hNe : 0 < Ne) (hπN : ∀ t, 0 < t → π t = Real.exp (-t / Ne) / Ne) {s : ℝ} (hs : 0 ≤ s) :
     P.real {ω | s < T ω} = Real.exp (-(s / Ne)) := by
   have hj := h.joint (Ioi s) univ measurableSet_Ioi MeasurableSet.univ
