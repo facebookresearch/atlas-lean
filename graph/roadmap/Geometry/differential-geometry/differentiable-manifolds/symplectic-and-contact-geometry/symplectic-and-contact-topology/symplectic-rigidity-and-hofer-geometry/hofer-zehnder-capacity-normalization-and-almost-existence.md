@@ -22,6 +22,7 @@ Let $n \ge 1$.
 ## Proof depends on
 
 - [Hofer–Zehnder capacity](hofer-zehnder-capacity.md)
+- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../../../Analysis/real-functions/differential-calculus/monotone-differentiable-almost-everywhere.md)
 
 ## Expansion
 
@@ -30,6 +31,7 @@ An expansion into self-contained steps separates:
 - **Explicit radial slow Hamiltonians on $B^{2n}(r)$:** verifying $c_{\mathrm{HZ}}(B^{2n}(r)) \ge \pi r^2$;
 - **Variational minimax on $H^{1/2}(S^1, \mathbb R^{2n})$:** proving that every smooth Hamiltonian supported in $Z^{2n}(r)$ with maximum strictly greater than $\pi r^2$ admits a nonconstant periodic orbit of period $T \in (0, 1]$, establishing $c_{\mathrm{HZ}}(Z^{2n}(r)) \le \pi r^2$ (Hofer–Zehnder, Chapter 3);
 - **Thickened-hypersurface monotonicity argument:** applying Lebesgue differentiation to the monotone function $t \mapsto c_{\mathrm{HZ}}(\{H < t\})$ to produce a fast periodic orbit on $H^{-1}(c)$ at every point of differentiability (Hofer–Zehnder, Chapter 4).
+- Prove that every non-decreasing function $f\colon\mathbb R\to\mathbb R$ is differentiable at almost every point of $\mathbb R$ ([Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../../../Analysis/real-functions/differential-calculus/monotone-differentiable-almost-everywhere.md)).
 
 ## Sources
 
