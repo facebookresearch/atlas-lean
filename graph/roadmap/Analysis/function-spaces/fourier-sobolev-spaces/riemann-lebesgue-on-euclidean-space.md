@@ -25,10 +25,13 @@ is an injective bounded linear map into $C_\infty(\mathbb R^n)$. Its supremum no
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [L¹ integral upper bound of a character Fourier value](../../harmonic-analysis/continuous-character-fourier-integrals/norm-fourier-integral-le-integral-norm.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Schwartz functions are dense in $L^1(\mathbb R^n)$](schwartz-density-in-l1.md)
+- [Completeness of continuous functions vanishing at infinity](../../banach-spaces/interpolation-of-banach-couples/complex-interpolation/vanishing-functions-completeness.md)
+- [Vanishing after every compactly supported smooth test](../../distributions/smooth-tests-detect-almost-everywhere-vanishing/vanishing-after-every-compactly-supported-smooth.md): a locally integrable function that is zero against every smooth compactly supported function is zero almost everywhere
 
 ## Expansion
 
-Attach density of the Schwartz subspace in $L^1$, completeness of $C_\infty$ in the supremum norm, and separation of locally integrable functions by smooth compactly supported tests (Teschl, §7.1, pp. 187, 190–191, Problem 7.5, p. 194, and Lemma 0.41, p. 36).
+- Prove that every function in complex $L^1(\mathbb R^n)$ is integrable on a neighbourhood of every point (used without proof in Teschl, 2014, §7.1, proof of Lemma 7.7, p. 191).
 
 ## Sources
 
