@@ -52,9 +52,11 @@ topological sort that it does not fix.
 ## References
 
 * Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*,
-  Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-  pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-  nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4.
+  arXiv:2407.03155v4 (2026), the version read: Section 2 and Tables 1 and 2 (syntax and
+  semantics), the opening of Section 3 (the satisfiability problem) and Theorem 1 in Section 3.1
+  (undecidability). It revises and extends their paper in Runtime Verification (RV 2024), Lecture
+  Notes in Computer Science 15191, Springer, 2024, pp. 174–191,
+  https://doi.org/10.1007/978-3-031-74234-7_11.
 -/
 
 @[expose] public section
@@ -69,9 +71,9 @@ numbers labeled by $\eta$. We write $\mathrm{id}(i) = \eta$, $\mathrm{start}(i) 
 $\mathrm{end}(i) = e$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2, p. 3 (intervals, with their identifier, start and end).
+That version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in
+Computer Science 15191, Springer, 2024, pp. 174–191. -/
 structure Interval extends NonemptyInterval ℕ where
   /-- The identifier labeling the interval. -/
   id : ℕ
@@ -79,9 +81,9 @@ structure Interval extends NonemptyInterval ℕ where
 /-- **Pools.** A pool is a set of intervals.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2, p. 3 (pools). That version revises and extends their
+paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
+pp. 174–191. -/
 abbrev Pool : Type := Set Interval
 
 /-- **Clock predicates of inclusive rules.** The eight clock predicates $\mathsf{before}$,
@@ -89,9 +91,9 @@ $\mathsf{meet}$, $\mathsf{during}$, $\mathsf{coincide}$, $\mathsf{start}$, $\mat
 $\mathsf{overlap}$ and $\mathsf{slice}$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (the clock predicates of inclusive rules). That
+version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer
+Science 15191, Springer, 2024, pp. 174–191. -/
 inductive InclusivePredicate
   /-- The clock predicate $\mathsf{before}$. -/
   | before
@@ -136,9 +138,9 @@ constraint $\oplus(i, i_1, i_2)$ of an inclusive clock predicate $\oplus$ is:
   $\mathrm{end}(i) = \min(\mathrm{end}(i_1), \mathrm{end}(i_2))$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Table 1, p. 4. That version revises and extends their paper in
+Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp.
+174–191. -/
 def Holds : InclusivePredicate → Interval → Interval → Interval → Prop
   | before, i, i₁, i₂ => i₁.snd < i₂.fst ∧ i.fst = i₁.fst ∧ i.snd = i₂.snd
   | meet, i, i₁, i₂ => i₁.snd = i₂.fst ∧ i.fst = i₁.fst ∧ i.snd = i₂.snd
@@ -180,9 +182,9 @@ end InclusivePredicate
 $\mathsf{follow}$ and $\mathsf{contain}$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (the clock predicates of exclusive rules). That
+version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer
+Science 15191, Springer, 2024, pp. 174–191. -/
 inductive ExclusivePredicate
   /-- The clock predicate $\mathsf{after}$. -/
   | after
@@ -201,9 +203,9 @@ constraint $\ominus(i_1, i_2)$ of an exclusive clock predicate $\ominus$ is:
   $\mathrm{end}(i_2) \le \mathrm{end}(i_1)$, that is, $i_2$ lies within $i_1$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Table 2, p. 4. That version revises and extends their paper in
+Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp.
+174–191. -/
 def Holds : ExclusivePredicate → Interval → Interval → Prop
   | after, i₁, i₂ => i₂.snd < i₁.fst
   | follow, i₁, i₂ => i₁.fst = i₂.snd
@@ -235,9 +237,9 @@ rule $\eta \leftarrow \eta_1 \;\mathsf{unless}\; \ominus\; \eta_2$, with an excl
 predicate $\ominus$, where $\eta, \eta_1, \eta_2 \in \mathbb{N}$ are identifiers.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (inclusive and exclusive rules). That version
+revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science
+15191, Springer, 2024, pp. 174–191. -/
 inductive Rule
   /-- The inclusive rule $\eta \leftarrow \eta_1 \oplus \eta_2$. -/
   | inclusive (η η₁ : ℕ) (op : InclusivePredicate) (η₂ : ℕ)
@@ -251,9 +253,9 @@ $\eta \leftarrow \eta_1 \oplus \eta_2$ or $\eta \leftarrow \eta_1 \;\mathsf{unle
 \eta_2$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (the left-hand side of a rule). That version
+revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science
+15191, Springer, 2024, pp. 174–191. -/
 def lhs : Rule → ℕ
   | inclusive η _ _ _ => η
   | exclusive η _ _ _ => η
@@ -263,9 +265,9 @@ right-hand side of the rule $\eta \leftarrow \eta_1 \oplus \eta_2$ or
 $\eta \leftarrow \eta_1 \;\mathsf{unless}\; \ominus\; \eta_2$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (the right-hand side of a rule). That version
+revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science
+15191, Springer, 2024, pp. 174–191. -/
 def rhs : Rule → List ℕ
   | inclusive _ η₁ _ η₂ => [η₁, η₂]
   | exclusive _ η₁ _ η₂ => [η₁, η₂]
@@ -274,9 +276,9 @@ def rhs : Rule → List ℕ
 $\eta \leftarrow \eta_1 \;\mathsf{unless}\; \ominus\; \eta_2$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (exclusive rules). That version revises and
+extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191,
+Springer, 2024, pp. 174–191. -/
 def IsExclusive : Rule → Prop
   | inclusive _ _ _ _ => False
   | exclusive _ _ _ _ => True
@@ -293,9 +295,9 @@ $R[\![\delta]\!]\pi$:
   $\mathrm{id}(i_2) = \eta_2$ and $\ominus(i_1, i_2)$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, the semantics $R$ of inclusive rules (p. 3) and of
+exclusive rules (p. 4). That version revises and extends their paper in Runtime Verification (RV
+2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191. -/
 def apply : Rule → Pool → Pool
   | inclusive η η₁ op η₂, π =>
     {i | ∃ i₁ ∈ π, ∃ i₂ ∈ π, i.id = η ∧ i₁.id = η₁ ∧ i₂.id = η₂ ∧ op.Holds i i₁ i₂}
@@ -351,8 +353,10 @@ theorem apply_mono {δ : Rule} (hδ : ¬δ.IsExclusive) {α β : Pool} (h : α �
 $\eta \leftarrow \eta_1 \oplus \eta_2$ to $(\eta, \eta_1, \oplus, \eta_2)$ in the left summand and
 the exclusive rule $\eta \leftarrow \eta_1 \;\mathsf{unless}\; \ominus\; \eta_2$ to
 $(\eta, \eta_1, \ominus, \eta_2)$ in the right summand of
-$(\mathbb{N} \times \mathbb{N} \times \mathrm{InclusivePredicate} \times \mathbb{N}) \sqcup
-(\mathbb{N} \times \mathbb{N} \times \mathrm{ExclusivePredicate} \times \mathbb{N})$. -/
+$(\mathbb{N} \times \mathbb{N} \times C_{\mathrm{inc}} \times \mathbb{N}) \sqcup
+(\mathbb{N} \times \mathbb{N} \times C_{\mathrm{exc}} \times \mathbb{N})$, where
+$C_{\mathrm{inc}}$ is the set of the eight inclusive clock predicates and $C_{\mathrm{exc}}$ the
+set of the three exclusive ones. -/
 def equivSum :
     Rule ≃ (ℕ × ℕ × InclusivePredicate × ℕ) ⊕ (ℕ × ℕ × ExclusivePredicate × ℕ) where
   toFun
@@ -377,9 +381,9 @@ $S[\![\delta_1 \cdots \delta_n]\!]\pi = S[\![\delta_2 \cdots \delta_n]\!](\pi \c
 R[\![\delta_1]\!]\pi)$ for $n > 0$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (the semantics $S$ of a list of rules). That
+version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer
+Science 15191, Springer, 2024, pp. 174–191. -/
 def applyRules : List Rule → Pool → Pool
   | [], π => π
   | δ :: δs, π => applyRules δs (π ∪ δ.apply π)
@@ -388,9 +392,10 @@ def applyRules : List Rule → Pool → Pool
 $\bigcup_{n \in \mathbb{N}} S[\![B]\!]^n \pi$ of the iterates of $S[\![B]\!]$ on $\pi$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (each component is iterated until a fixed point
+is reached, in the definition of the semantics $T$). That version revises and extends their paper in
+Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp.
+174–191. -/
 def saturate (B : List Rule) (π : Pool) : Pool :=
   ⋃ n : ℕ, (applyRules B)^[n] π
 
@@ -589,9 +594,9 @@ theorem saturate_eq_of_mem_iff {P P' : List Rule} (hP : ∀ δ ∈ P, ¬δ.IsExc
 /-- **Specifications.** A data-free nfer specification is a finite list of rules.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.1, p. 3 (a specification is a finite list of rules).
+That version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in
+Computer Science 15191, Springer, 2024, pp. 174–191. -/
 abbrev Specification : Type := List Rule
 
 namespace Specification
@@ -602,9 +607,9 @@ exactly when the identifier on the left-hand side of $\delta_j$ appears on the r
 $\delta_k$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (the graph $G(D)$ of a specification). That
+version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer
+Science 15191, Springer, 2024, pp. 174–191. -/
 def DependencyEdge (D : Specification) (j k : Fin D.length) : Prop :=
   (D.get j).lhs ∈ (D.get k).rhs
 
@@ -614,9 +619,9 @@ of $D$ there is no path of positive length from $j$ to $j$ in $G(D)$ (a self-loo
 path).
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (after Example 1: exclusive rules may not lie on
+cycles). That version revises and extends their paper in Runtime Verification (RV 2024), Lecture
+Notes in Computer Science 15191, Springer, 2024, pp. 174–191. -/
 def WellFormed (D : Specification) : Prop :=
   ∀ j, (D.get j).IsExclusive → ¬Relation.TransGen D.DependencyEdge j j
 
@@ -632,9 +637,10 @@ $D$ is an evaluation order of $D$ when:
 The order of the positions inside each $B_a$ is arbitrary.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (the strongly connected components of $G(D)$ in
+topological order, in the definition of the semantics $T$). That version revises and extends their
+paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
+pp. 174–191. -/
 def IsEvaluationOrder (D : Specification) (L : List (List (Fin D.length))) : Prop :=
   L.flatten.Perm (List.finRange D.length) ∧
     (∀ B ∈ L, B ≠ [] ∧ ∀ j ∈ B, ∀ k, k ∈ B ↔
@@ -647,9 +653,9 @@ $\pi_{a + 1} = \bigcup_{n \in \mathbb{N}} S[\![D_a]\!]^n \pi_a$, where $D_a$ lis
 at the positions in $B_a$, in the order of $B_a$; the evaluation is $\pi_{\ell + 1}$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (the semantics $T$ of a specification). That
+version revises and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer
+Science 15191, Springer, 2024, pp. 174–191. -/
 def evaluate (D : Specification) : List (List (Fin D.length)) → Pool → Pool
   | [], π => π
   | B :: L, π => D.evaluate L (saturate (B.map D.get) π)
@@ -889,9 +895,9 @@ end Specification
 timestamp $t \in \mathbb{N}$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2, p. 3 (events). That version revises and extends their
+paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
+pp. 174–191. -/
 structure Event where
   /-- The identifier $\eta$ of the event. -/
   id : ℕ
@@ -902,9 +908,9 @@ structure Event where
 trace when its timestamps are nondecreasing: $t_a \le t_b$ for all $a < b$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2, p. 3 (traces). That version revises and extends their
+paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
+pp. 174–191. -/
 def IsTrace (τ : List Event) : Prop :=
   τ.Pairwise fun e e' ↦ e.time ≤ e'.time
 
@@ -912,9 +918,9 @@ def IsTrace (τ : List Event) : Prop :=
 $(\eta, t)$ of a finite sequence of events $\tau$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5 (a trace is turned into the pool of the
+intervals $(\eta, t, t)$). That version revises and extends their paper in Runtime Verification (RV
+2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191. -/
 def initialPool (τ : List Event) : Pool :=
   {i | ∃ e ∈ τ, i.id = e.id ∧ i.fst = e.time ∧ i.snd = e.time}
 
@@ -925,9 +931,9 @@ evaluation of $D$ along $L$ from the pool of $\tau$ contains an interval $i$ wit
 $\mathrm{id}(i) = \eta_T$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Section 3, p. 5 (the satisfiability problem). That version revises
+and extends their paper in Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191,
+Springer, 2024, pp. 174–191. -/
 def Specification.Satisfiable (D : Specification) (inputs : List ℕ) (target : ℕ) : Prop :=
   ∃ τ : List Event, τ ≠ [] ∧ IsTrace τ ∧ (∀ e ∈ τ, e.id ∈ inputs) ∧
     ∀ L, D.IsEvaluationOrder L → ∃ i ∈ D.evaluate L (initialPool τ), i.id = target
