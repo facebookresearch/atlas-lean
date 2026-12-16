@@ -1,17 +1,17 @@
 # (Residually finite)-by-finite groups are residually finite
 
-If $\mathcal{A}$ and $\mathcal{B}$ are two properties of [groups](../../group-basics/group.md), then a group $G$ is $\mathcal{A}$-by-$\mathcal{B}$ if it admits a [normal subgroup](../../group-basics/normal-subgroup.md) $N$ satisfying $\mathcal{A}$ such that the [quotient group](../../group-basics/quotient-group.md) $G/N$ satisfies $\mathcal{B}$. A group is (residually finite)-by-finite when it has a normal [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md) subgroup $N$ with $G/N$ finite. Let $G$ be such a group. Then $G$ is residually finite.
+If $\mathcal{A}$ and $\mathcal{B}$ are two properties of [groups](../../group-basics/group.md), then a group $G$ is $\mathcal{A}$-by-$\mathcal{B}$ if it admits a [normal subgroup](../../group-basics/normal-subgroup.md) $N$ satisfying $\mathcal{A}$ such that the [quotient group](../../group-basics/quotient-group.md) $G/N$ satisfies $\mathcal{B}$. A group is (residually finite)-by-finite when it has a normal [residually finite](../../profinite-and-topological-groups/profinite-groups-and-residual-finiteness/residually-finite-group.md) subgroup $N$ with $G/N$ finite. Let $G$ be such a group. Then $G$ is residually finite.
 
 ## Depends on
 
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 - [Group](../../group-basics/group.md)
-- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Residually finite group](../../profinite-and-topological-groups/profinite-groups-and-residual-finiteness/residually-finite-group.md)
 
 ## Proof depends on
 
-- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+None.
 
 ## Expansion
 
