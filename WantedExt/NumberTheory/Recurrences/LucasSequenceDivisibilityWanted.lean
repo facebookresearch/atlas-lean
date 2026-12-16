@@ -61,9 +61,9 @@ namespace MetaMathlibExt
 
 /-! ### Super pseudoprimes and examples from Section 3
 
-The super pseudoprime predicate (Definition 3.13 of the source), the rank of appearance and the
-other pseudoprime notions are imported from `MathlibExt`; this section keeps only the examples and
-the remaining wanted statements. -/
+The super pseudoprime predicate (generalising Definition 3.13 of the source), the rank of
+appearance and the other pseudoprime notions are imported from `MathlibExt`; this section keeps
+only the examples and the remaining wanted statements. -/
 
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime
@@ -142,16 +142,6 @@ public theorem isSuperPseudoprime_one_five_nine :
     | (exfalso; revert hd; norm_num)
 
 /-! ### Statements -/
-
-/-- **Strong Lucas pseudoprimes are Euler–Lucas pseudoprimes.** Let $P$ and $Q \ne 0$ be
-integers. Every strong Lucas pseudoprime with parameters $P$ and $Q$ is an Euler–Lucas
-pseudoprime with parameters $P$ and $Q$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 3.12 (`integers-2025-A107-thm-3-12`). -/
-public theorem_wanted isEulerLucasPseudoprime_of_isStrongLucasPseudoprime
-    (L : LucasSequenceParams) (N : ℕ) (h : IsStrongLucasPseudoprime L N) :
-    IsEulerLucasPseudoprime L N
 
 /-- **Strong Lucas pseudoprimes via the $2$-adic valuation of ranks.** Let $P, Q$ be integers
 such that the Lucas pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and let $\rho(m)$ be the
