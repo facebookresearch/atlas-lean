@@ -31,7 +31,7 @@ defines a measure on $(X,\mathcal A)$ satisfying $\mu(T^{-1}A)=\mu(A)$ for every
 
 ## Proof depends on
 
-None.
+- [Which part of a system can wander?](wandering-and-conservative-parts.md)
 
 ## Sources
 
