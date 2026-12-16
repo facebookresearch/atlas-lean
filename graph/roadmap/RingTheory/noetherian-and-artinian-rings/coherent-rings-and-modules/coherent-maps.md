@@ -8,6 +8,7 @@ If $R$ is a commutative ring with identity and $u:N\to M$ is $R$-linear with bot
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
+- [Kernel of a linear map as a submodule of its source](../../../Algebra/modules/kernel-linear-map.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)
 - [Coherent module over a commutative ring](coherent-module.md)
@@ -19,7 +20,7 @@ If $R$ is a commutative ring with identity and $u:N\to M$ is $R$-linear with bot
 
 ## Expansion
 
-The argument uses the kernel as a submodule of the coherent source, together with finiteness of this kernel. A local statement defining the kernel of a module map is still needed.
+The argument uses the kernel as a submodule of the coherent source, together with finiteness of this kernel.
 
 ## Sources
 
