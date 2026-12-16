@@ -126,10 +126,6 @@ def ringHomOfPowEq {R : Type} [CommRing R] (ζ : R) (hζ : ζ ^ l = 1) :
     rootsOfUnityAlgebra l →+* R :=
   AdjoinRoot.lift (Int.castRingHom R) ζ (by simp [hζ])
 
-lemma ringHomOfPowEq_root {R : Type} [CommRing R] (ζ : R) (hζ : ζ ^ l = 1) :
-    ringHomOfPowEq ζ hζ (rootT l) = ζ :=
-  AdjoinRoot.lift_root _
-
 /-- The `X`-morphism `U → X ×_ℤ Spec ℤ[t]/(tˡ - 1)` given by a section `ζ` of `U` with
 `ζ ^ l = 1`, not necessarily a unit. -/
 def homOfRootOfUnity (U : Over X) (ζ : Γ(U.left, ⊤)) (hζ : ζ ^ l = 1) :
@@ -143,7 +139,7 @@ lemma homOfRootOfUnity_coordinate (U : Over X) (ζ : Γ(U.left, ⊤)) (hζ : ζ 
   rw [show (homOfRootOfUnity U ζ hζ).left = rootsOfUnitySchemeLift U.hom
     (U.left.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (ringHomOfPowEq ζ hζ))) from rfl,
     appTop_coordinate, rootsOfUnitySchemeLift_snd, toSpecΓ_comp_appTop, CommRingCat.hom_ofHom,
-    ringHomOfPowEq_root]
+    ringHomOfPowEq, rootT, AdjoinRoot.lift_root]
 
 -- An `X`-morphism to `μ_{l,X}` is determined by the pullback of the coordinate.
 lemma hom_eq_homOfRootOfUnity {U : Over X} (φ : U ⟶ rootsOfUnityOver X l)
@@ -158,7 +154,8 @@ lemma hom_eq_homOfRootOfUnity {U : Over X} (φ : U ⟶ rootsOfUnityOver X l)
     congr 2
     ext1
     refine AdjoinRoot.ringHom_ext (RingHom.ext_int _ _) ?_
-    rw [CommRingCat.hom_ofHom, ringHomOfPowEq_root, appTop_coordinate, CommRingCat.comp_apply]
+    rw [CommRingCat.hom_ofHom, ringHomOfPowEq, AdjoinRoot.lift_root, appTop_coordinate,
+      CommRingCat.comp_apply]
 
 variable (X l) [NeZero l]
 

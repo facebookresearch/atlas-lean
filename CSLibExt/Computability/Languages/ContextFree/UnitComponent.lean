@@ -50,16 +50,6 @@ form construction, step 4, printed p. 17 (PDF p. 98),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def unitComponent (g : ContextFreeGrammar T) : g.NT → UnitComponent g := Quotient.mk _
 
-/-- **When two component names agree.** The images of two nonterminals coincide precisely
-when each can reach the other by unit rules in the original grammar.
-
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Chomsky normal
-form construction, step 4, printed p. 17 (PDF p. 98),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
-theorem unitComponent_eq_iff {A B : g.NT} :
-    unitComponent g A = unitComponent g B ↔ UnitSteps g A B ∧ UnitSteps g B A :=
-  Quotient.eq
-
 /-- **Grammar on unit components.** Replace the start symbol and both sides of every rule
 by their component images, leaving terminal letters untouched. Discard a translated rule
 exactly when its output is the singleton containing its own input as a nonterminal.
@@ -114,11 +104,11 @@ private theorem lift_component_path {X Y : UnitComponent g}
   induction h with
   | refl =>
     intro A B hA hB
-    exact (unitComponent_eq_iff.mp (hA.trans hB.symm)).1
+    exact (Quotient.eq.mp (hA.trans hB.symm)).1
   | tail _ edge ih =>
     intro A B hA hB
     obtain ⟨_, C, D, hC, hD, hr⟩ := mem_unitComponentGrammar_unit_iff.mp edge
-    exact ((ih hA hC).tail hr).trans (unitComponent_eq_iff.mp (hD.trans hB.symm)).1
+    exact ((ih hA hC).tail hr).trans (Quotient.eq.mp (hD.trans hB.symm)).1
 
 /-- **Unit paths survive contraction and lift back.** One class can reach another by unit
 rules in the quotient precisely when a unit path in the original grammar connects the
@@ -154,7 +144,8 @@ theorem unitComponentGrammar_acyclic (X : UnitComponent g) :
   obtain ⟨Y, path, edge⟩ := Relation.TransGen.tail'_iff.mp cycle
   obtain ⟨hne, A, B, hA, hB, hr⟩ := mem_unitComponentGrammar_unit_iff.mp edge
   have back : UnitSteps g B A := lift_component_path path hB hA
-  have same := unitComponent_eq_iff.mpr ⟨Relation.ReflTransGen.single hr, back⟩
+  have same : unitComponent g A = unitComponent g B :=
+    Quotient.sound ⟨Relation.ReflTransGen.single hr, back⟩
   exact hne (hA.symm.trans (same.trans hB))
 
 /-- **Contracting unit components preserves terminal words.** A context-free grammar and
