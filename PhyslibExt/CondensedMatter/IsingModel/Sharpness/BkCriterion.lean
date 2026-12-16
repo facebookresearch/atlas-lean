@@ -63,7 +63,7 @@ variable {E : Type*}
 
 /-! ## A. The BK criterion -/
 
-lemma bk_triple [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
+lemma bk_triple [Fintype E] {p : ℝ≥0} (hp : p ≤ 1)
     {P Q R : Set (ConfigSpace E)} (hP : IsIncreasing P) (hQ : IsIncreasing Q)
     (hR : IsIncreasing R) :
     (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence P (disjointOccurrence Q R))
@@ -82,7 +82,7 @@ lemma bk_triple [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
 P_p(P_i) P_p(Q_i) P_p(R_i)` for the Bernoulli product measure. Reference: J. van den Berg, H.
 Kesten, "Inequalities with applications to percolation and reliability", J. Appl. Probab. 22 (1985)
 556–569. -/
-theorem bk_criterion {ι : Type*} [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
+theorem bk_criterion {ι : Type*} [Fintype E] {p : ℝ≥0} (hp : p ≤ 1)
     (s : Finset ι) (P Q R : ι → Set (ConfigSpace E))
     (hP : ∀ i ∈ s, IsIncreasing (P i)) (hQ : ∀ i ∈ s, IsIncreasing (Q i))
     (hR : ∀ i ∈ s, IsIncreasing (R i))
@@ -156,7 +156,7 @@ lemma isIncreasing_edgeOpenEvent (x y : V) : IsIncreasing (edgeOpenEvent (V := V
   rw [hω] at hb
   exact le_antisymm le_top hb
 
-lemma bk_criterion_conn {ι : Type*} [Fintype V] [DecidableEq V]
+lemma bk_criterion_conn {ι : Type*} [Fintype V]
     {p : ℝ≥0} (hp : p ≤ 1) (G : SimpleGraph V)
     (A S B : Set V) (u : V)
     (s : Finset ι) (boundaryPair : ι → V × V)
