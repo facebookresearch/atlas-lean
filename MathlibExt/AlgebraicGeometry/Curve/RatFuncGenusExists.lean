@@ -821,7 +821,7 @@ private theorem range_lSpaceQuotientToAdeleBddQuotient {D₁ D₂ : Divisor K F}
       rw [← hsum, hfδ]; ring
     rw [hβsub]; exact (adeleBdd D₁).neg_mem hγ
 
-private theorem finrank_adeleBddSup_quotient [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem finrank_adeleBddSup_quotient [IsCurveOver K F]
     {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂) [hL : FiniteDimensional K (LSpace D₂)] :
     Module.Finite K (↥(adeleBdd D₂ ⊔ globalSub K F)
         ⧸ (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂ ⊔ globalSub K F).subtype) ∧
@@ -890,7 +890,7 @@ private theorem finrank_adeleBddSup_quotient [IsCurveOver K F] [Nonempty (Place 
 
 section Index
 
-variable [IsCurveOver K F] [Nonempty (Place K F)]
+variable [IsCurveOver K F]
 
 private theorem adeleBddSup_eq_of_degree_sub_ell_eq {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂)
     [FiniteDimensional K (LSpace D₂)]
@@ -1361,7 +1361,7 @@ private theorem stichtenothGenusExists_of_bounded
     StichtenothGenusExists K F :=
   ⟨‹_›, ‹_›, exists_riemannGenusReachedAt_of_bounded hbdd⟩
 
-private theorem indexOfSpecialty_sub_of_ge [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem indexOfSpecialty_sub_of_ge [IsCurveOver K F]
     {D₀ D : Divisor K F} (hD : D₀ ≤ D)
     [FiniteDimensional K (LSpace D)]
     [hfin : Module.Finite K (adeleSpace K F ⧸ adeleBddPrincipal K F D₀)] :
@@ -1405,7 +1405,7 @@ private theorem indexOfSpecialty_sub_of_ge [IsCurveOver K F] [Nonempty (Place K 
       rw [hiD, hi0]; exact_mod_cast hdimCA
     linarith [hdimBA, hcast]
 
-private theorem degreeSub_ell_le_of_indexFinite [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem degreeSub_ell_le_of_indexFinite [IsCurveOver K F]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     {D₀ : Divisor K F}
     (hfin : Module.Finite K (adeleSpace K F ⧸ adeleBddPrincipal K F D₀))
@@ -1422,7 +1422,7 @@ private theorem degreeSub_ell_le_of_indexFinite [IsCurveOver K F] [Nonempty (Pla
   have hi0 : (0 : ℤ) ≤ indexOfSpecialty (D ⊔ D₀) := Int.natCast_nonneg _
   linarith
 
-private theorem riemannGenusBounded_of_indexFinite [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem riemannGenusBounded_of_indexFinite [IsCurveOver K F]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (hfin : IndexOfSpecialtyFinite K F) :
     RiemannGenusBounded K F := by
@@ -1464,7 +1464,7 @@ private theorem gate_indexOfSpecialty_engine_at_witness [IsCurveOver K F] [Nonem
     (indexOfSpecialty D₀ : ℤ) = 0 := by
   exact_mod_cast indexOfSpecialty_eq_zero_of_genusReached h
 
-private theorem gate_stichtenothGenus_le_of_indexFinite [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem gate_stichtenothGenus_le_of_indexFinite [IsCurveOver K F]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     {D₀ : Divisor K F}
     (hfin : Module.Finite K (adeleSpace K F ⧸ adeleBddPrincipal K F D₀))
@@ -1586,7 +1586,6 @@ end PoleDivisorPackage
 namespace PoleDivisorPackage
 open scoped _root_.AlgebraicCurve.PoleDivisorPackage in
 private theorem _root_.AlgebraicCurve.PoleDivisorPackage.degree_sub_ell_le [IsCurveOver K F]
-    [Nonempty (Place K F)]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (P : PoleDivisorPackage K F) (D : Divisor K F) :
     Divisor.degree D - ell D ≤ (P.n : ℤ) * (P.c - 1) := by
@@ -1633,7 +1632,7 @@ private theorem _root_.AlgebraicCurve.PoleDivisorPackage.degree_sub_ell_le [IsCu
 
 end PoleDivisorPackage
 
-private theorem riemannGenusBounded_of_poleDivisorPackage [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem riemannGenusBounded_of_poleDivisorPackage [IsCurveOver K F]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (P : PoleDivisorPackage K F) :
     RiemannGenusBounded K F :=
@@ -1667,7 +1666,7 @@ private theorem stichtenothGenusExists_of_hasPoleDivisorPackage [IsCurveOver K F
   stichtenothGenusExists_of_poleDivisorPackage h.some
 
 private theorem gate_stichtenothGenus_le_of_poleDivisorPackage [IsCurveOver K F]
-    [Nonempty (Place K F)] [FiniteDimensional K (LSpace (0 : Divisor K F))]
+    [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (P : PoleDivisorPackage K F)
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀) :
     γ ≤ (P.n : ℤ) * (P.c - 1) + 1 := by
@@ -1911,7 +1910,7 @@ private theorem gate_degree_pullback_single_of_deg_eq (v : Place K E) (d : ℕ) 
   rw [Divisor.degree_pullback, Divisor.degree_single, hd]; ring
 
 private theorem gate_stichtenothGenus_le_of_transcendenceTower [IsCurveOver K F]
-    [Nonempty (Place K F)] [FiniteDimensional K (LSpace (0 : Divisor K F))]
+    [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (T : TranscendenceTower K E F) (IB : IntegralBasisInLSpace T)
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀) :
     γ ≤ (Module.finrank E F : ℤ) * (IB.c - 1) + 1 :=
@@ -2372,7 +2371,6 @@ private theorem indexOfSpecialtyFinite (hC : ConstantsAreBase K F) :
   indexOfSpecialtyFinite_of_stichtenothGenusExists (stichtenothGenusExists_port K F hC)
 
 private theorem riemannGenusBounded (hC : ConstantsAreBase K F) : RiemannGenusBounded K F :=
-  haveI := nonempty_place_of_ratFunc_tower K F
   haveI := finiteDimensional_lSpace_zero_of_constantsAreBase K F hC
   riemannGenusBounded_of_poleDivisorPackage (hasPoleDivisorPackage_of_ratFunc_tower K F).some
 

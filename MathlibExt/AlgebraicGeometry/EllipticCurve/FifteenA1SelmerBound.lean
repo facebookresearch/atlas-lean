@@ -88,7 +88,7 @@ private theorem negY_shortW (X Y : ℚ) : shortW.negY X Y = -Y := by
 
 private theorem isSqClass_self (a : ℚ) : IsSqClass a a := ⟨1, one_ne_zero, by ring⟩
 
-private theorem isSqClass_symm {d a : ℚ} (_hd : d ≠ 0) (h : IsSqClass d a) : IsSqClass a d := by
+private theorem isSqClass_symm {d a : ℚ} (h : IsSqClass d a) : IsSqClass a d := by
   obtain ⟨c, hc, rfl⟩ := h
   refine ⟨c⁻¹, inv_ne_zero hc, ?_⟩
   rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hc, one_pow, mul_one]
@@ -328,8 +328,8 @@ private theorem deltaPairHom (P Q : shortW.Point) :
       rw [Point.add_of_Y_eq rfl hy]
       rw [deltaPair_zero_fst, deltaPair_zero_snd, deltaPair_some_fst, deltaPair_some_fst,
         deltaPair_some_snd, deltaPair_some_snd]
-      exact ⟨isSqClass_symm one_ne_zero (isSqClass_one_mul_self (dFst_ne_zero x₁)),
-        isSqClass_symm one_ne_zero (isSqClass_one_mul_self (dSnd_ne_zero x₁))⟩
+      exact ⟨isSqClass_symm (isSqClass_one_mul_self (dFst_ne_zero x₁)),
+        isSqClass_symm (isSqClass_one_mul_self (dSnd_ne_zero x₁))⟩
     · rw [Point.add_some hxy]
       rw [deltaPair_some_fst, deltaPair_some_fst, deltaPair_some_fst,
         deltaPair_some_snd, deltaPair_some_snd, deltaPair_some_snd]
@@ -411,11 +411,11 @@ private theorem not_isSqClass_one_three : ¬ IsSqClass 1 3 := by
   omega
 
 private theorem not_isSqClass_two_of_isSqClass_one {a : ℚ} (ha : IsSqClass 1 a) : ¬ IsSqClass 2 a :=
-  fun h => not_isSqClass_one_two (isSqClass_trans ha (isSqClass_symm (by norm_num) h))
+  fun h => not_isSqClass_one_two (isSqClass_trans ha (isSqClass_symm h))
 
 private theorem not_isSqClass_three_of_isSqClass_one {a : ℚ} (ha : IsSqClass 1 a) :
     ¬ IsSqClass 3 a :=
-  fun h => not_isSqClass_one_three (isSqClass_trans ha (isSqClass_symm (by norm_num) h))
+  fun h => not_isSqClass_one_three (isSqClass_trans ha (isSqClass_symm h))
 
 private theorem zmod_nine_key :
     ∀ x y z : ZMod 9, x ^ 2 - 3 * y ^ 2 + 16 * z ^ 2 = 0 →
