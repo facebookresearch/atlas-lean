@@ -42,7 +42,8 @@ all linear subspaces of $C$ of dimension $r$, each occurring once rather than on
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156 (uniform subcode family). -/
+version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156, poses a mean-support question
+for a uniformly sampled subcode. -/
 noncomputable def family (C : LinearCode F I) (r : ℕ) : Finset (Submodule F C) := by
   classical
   let : Fintype (Submodule F C) := Fintype.ofFinite _
@@ -64,7 +65,8 @@ has a nonzero entry. Taking $D=C$ inside itself gives the effective length of th
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156 (support size). -/
+version of August 26, 2025, §7.6, p. 156: Exercise 7.15 defines support; Exercise 7.16(1)
+asks about its mean size. -/
 noncomputable def supportSize (C : LinearCode F I) (D : Submodule F C) : ℕ := by
   classical
   exact #{i | ¬D ≤ (coord C i).ker}
@@ -75,7 +77,8 @@ for which a word $w$ in $D$ has $w_i\ne0$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156 (support convention). -/
+version of August 26, 2025, §7.6, p. 156: the support convention in Exercise 7.15 is used in
+the mean-support problem posed in Exercise 7.16(1). -/
 theorem supportSize_eq (C : LinearCode F I) (D : Submodule F C) :
     open scoped Classical in supportSize C D = #{i | ∃ w : C, w ∈ D ∧ w.val i ≠ 0} := by
   classical
@@ -183,7 +186,8 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156, asks for an exact mean with the
 full block length $n$. As proved here for $1\le r\le k$, it is the effective length that enters
-the formula. The printed expression follows for full-support codes. -/
+the formula. For a full-support code of dimension $k$ over a field of size $q$, substituting
+$|C|=q^k$ gives the printed expression. -/
 theorem mean_support (C : LinearCode F I) {r : ℕ} (hr : 0 < r) (hk : r ≤ finrank F C) :
     let q : ℝ := Fintype.card F
     let k := finrank F C

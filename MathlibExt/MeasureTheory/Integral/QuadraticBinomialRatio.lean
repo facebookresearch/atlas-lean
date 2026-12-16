@@ -44,10 +44,10 @@ private lemma weight_tendsto {u : ℝ} (hu : 0 < u) :
     simp only [r, inv_pow, div_eq_mul_inv]; ring
   · simp
 
-/-- **Binomial weights retain exactly the zero-set part of a dominated sequence in L¹.**
+/-- **The integral of the absolute binomial-weight error from the zero-set part tends to zero.**
 Let $q$ be a nonnegative measurable real function on a measure space. Suppose the real tests
 $g_n$ are almost everywhere measurable and each $|g_n|$ is bounded almost everywhere by the
-same integrable function. The integral of the absolute difference between
+same integrable function. The Bochner integral of the absolute difference between
 $g_n(1+nq)/(1+q)^n$ and $g_n\mathbf{1}_{\{q=0\}}$ tends to zero as $n\to\infty$.
 The tests themselves need not converge.
 

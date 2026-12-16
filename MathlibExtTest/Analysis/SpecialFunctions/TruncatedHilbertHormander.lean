@@ -11,7 +11,7 @@ import MathlibExt.Analysis.SpecialFunctions.TruncatedHilbertHormander
 
 open MeasureTheory Real TruncatedHilbertHormander
 
--- With $\varepsilon=1$ and $N=3$: inside the shell the kernel is $1/(\pi x)$; outside it vanishes.
+-- With $\varepsilon=1$ and $N=3$: inside $1<|x|<3$ the kernel is $1/(\pi x)$; outside it vanishes.
 example : truncatedHilbertKernel 1 3 2 = (π * 2)⁻¹ := by
   rw [truncatedHilbertKernel, Set.indicator_of_mem]
   norm_num [abs_of_pos]

@@ -144,7 +144,7 @@ a body of length $l+r$ whose polynomial is the systematic CRC encoding, divisibl
 After the start and body, the parser has buffered every bit, its register is zero, and it has
 emitted nothing. The end token returns it to idle and emits the original payload exactly once,
 including leading zeros. Empty payloads are allowed. The generator degree is assumed positive,
-as implicitly in the source; the proof does not use this hypothesis.
+as is implicit in Peterson and Davie, §2.4.2; the proof does not use this hypothesis.
 
 Sources: ATLAS, "A fixed-length CRC frame parser recovers every encoded payload";
 A. S. Tanenbaum and D. J. Wetherall, *Computer Networks*, 5th ed., Pearson, 2011,

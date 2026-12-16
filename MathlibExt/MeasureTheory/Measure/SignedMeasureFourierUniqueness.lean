@@ -14,10 +14,7 @@ public import Mathlib.MeasureTheory.VectorMeasure.Integral
 /-!
 # Fourier transforms determine finite signed measures
 
-Let $E$ be a complete second-countable real inner product space with its Borel σ-algebra. For a
-finite signed measure $s$ on $E$, write
-$\hat s(u)=\int e^{i\langle u,x\rangle}\,ds^+(x)-\int e^{i\langle u,x\rangle}\,ds^-(x)$, the
-difference of the characteristic functions of the two parts of its Jordan decomposition. If
+Let $E$ be a complete second-countable real inner product space with its Borel σ-algebra. If
 finite measures $\mu_1,\mu_2,\nu_1,\nu_2$ on $E$ satisfy
 $\varphi_{\mu_1}-\varphi_{\mu_2}=\varphi_{\nu_1}-\varphi_{\nu_2}$, where
 $\varphi_\mu(u)=\int e^{i\langle u,x\rangle}\,d\mu(x)$ is the characteristic function, then the

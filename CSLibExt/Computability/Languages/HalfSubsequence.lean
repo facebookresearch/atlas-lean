@@ -72,7 +72,7 @@ alphabet. The words formed by retaining positions in increasing order from a wor
 with exactly $2|w|$ letters in $y$ for the output $w$, form a context-free language.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4,
-Exercise 6(w), pp. 18–19 of Lecture 4 (PDF pp. 77–78),
+Exercise 6(w), p. 19 of Lecture 4 (PDF p. 78),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The regularity question is posed for this operation on regular source languages. This theorem
 proves the context-free upper bound for finite alphabets. The separate result

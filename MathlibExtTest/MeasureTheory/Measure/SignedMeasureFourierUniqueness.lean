@@ -23,8 +23,8 @@ example {s t : SignedMeasure (EuclideanSpace ℝ (Fin 3))}
       ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•t) : s = t :=
   SignedMeasureFourierUniqueness.eq_of_integral_exp_eq h
 
--- If `δ₀ - μ` and `δ₀ - ν` have the same Fourier transform on `ℝ`, then `μ = ν`
--- as signed measures.
+-- For finite measures `μ` and `ν` on `ℝ`, if subtracting their characteristic functions from
+-- that of `δ₀` gives equal functions, the associated signed measures agree.
 example {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ u, charFun (Measure.dirac 0) u - charFun μ u =
       charFun (Measure.dirac 0) u - charFun ν u) :

@@ -27,17 +27,18 @@ namespace MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
-/-- **Lower Lebesgue sum on finite cells.** For a measure $\mu$, a function
+/-- **Lower Lebesgue sum on a finite family of cells.** For a measure $\mu$, a function
 $f:X\to[0,\infty]$, and a finite collection $P$ of subsets of $X$, the lower sum is
 $\sum_{A\in P}(\inf_{x\in A}f(x))\,\mu(A)$. An empty cell has infimum $\infty$ and contributes
 zero. For a cell not assumed measurable, $\mu(A)$ denotes its outer measure.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: defined here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def lowerLebesgueSum (μ : Measure X) (f : X → ℝ≥0∞) (P : Finset (Set X)) : ℝ≥0∞ :=
   ∑ s ∈ P, (⨅ x ∈ s, f x) * μ s
 
-/-- **Integral of weighted indicators without a disjointness condition.** On a measure space
-$X$, let $E_i$ be measurable for every $i$ in a finite index set $J$ and let $c_i\in[0,\infty]$.
+/-- **Integral of weighted indicators without a disjointness condition.** On a measurable space
+$X$ with measure $\mu$, let $E_i$ be measurable for $i$ in a finite index set $J$, with
+$c_i\in[0,\infty]$.
 The integral of $\sum_{i\in J} c_i\mathbf 1_{E_i}$ is $\sum_{i\in J}c_i\mu(E_i)$, with zero
 times infinity taken as zero.
 
@@ -65,9 +66,9 @@ private lemma step_eq {P : Finset (Set X)} {s : Set X} {x : X} (f : X → ℝ≥
   exact indicator_of_notMem (fun h ↦ Set.disjoint_left.mp (hd ht hs hne) h hx) _
 
 /-- **A disjoint lower sum bounds the lower integral from below.** For $f:X\to[0,\infty]$ on
-a measure space and a finite collection $P$ of pairwise disjoint measurable cells, its lower
-sum is at most $\int_X f\,d\mu$, interpreted as the lower Lebesgue integral. The cells need
-not cover $X$.
+a measurable space with measure $\mu$ and a finite family $P$ of pairwise disjoint measurable
+cells, its lower sum is at most the lower Lebesgue integral $\int_X f\,d\mu$. The cells need not
+cover $X$.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerLebesgueSum_le_lintegral (f : X → ℝ≥0∞) {P : Finset (Set X)}

@@ -322,7 +322,7 @@ schedule $\beta_k = k / K$; derived here for the samples and schedules above. -/
 theorem integral_steppingStoneEstimate [IsProbabilityMeasure π] (hL : Measurable L)
     (hL0 : ∀ θ, 0 ≤ L θ) (hLi : Integrable L π) {β : ℕ → ℝ} {K : ℕ} (hβ0 : β 0 = 0)
     (hβK : β K = 1) (hβ : ∀ k < K, β k ≤ β (k + 1)) {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} (hn : n ≠ 0) {X : ℕ → ℕ → Ω → Θ}
+    {μ : Measure Ω} {n : ℕ} (hn : n ≠ 0) {X : ℕ → ℕ → Ω → Θ}
     (hX : ∀ k m, Measurable (X k m))
     (hlaw : ∀ k < K, ∀ m < n, μ.map (X k m) = powerPosterior π L (β k))
     (hind : iIndepFun (fun (k : Fin K) ω (m : Fin n) ↦ X k m ω) μ) :
