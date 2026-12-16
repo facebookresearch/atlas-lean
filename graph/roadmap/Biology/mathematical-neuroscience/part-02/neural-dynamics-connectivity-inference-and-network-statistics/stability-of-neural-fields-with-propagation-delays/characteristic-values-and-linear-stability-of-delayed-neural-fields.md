@@ -24,7 +24,7 @@ The spectrum of $\mathcal A$ is linked to that of the family $L_\lambda = -L_0 +
 
 ## Remarks
 
-The source's claims beyond the statement above. Corollary 3.5 claims finiteness in the entire open half-plane to the right of $-\min_i l_i$, without the positive margin used in part 3. In Section 3.1.2, just before Corollary 3.7, the authors discuss attainment of the full spectral bound in Eq. (5). Corollaries 3.7 and 3.8 state the criterion using a maximum over the point spectrum. That maximum is undefined when there are no characteristic values, which part 4 allows.
+The source's claims beyond the statement above. Corollary 3.5 claims finiteness in the entire open half-plane to the right of $-\min_i l_i$, without the positive margin used in part 3. In Section 3.1.2, just before Corollary 3.7, the authors claim that, by Corollary 3.5, the supremum in Eq. (5) is attained, so that it is a maximum. Corollaries 3.7 and 3.8 state the criterion using a maximum over the point spectrum.
 
 ## Sources
 
