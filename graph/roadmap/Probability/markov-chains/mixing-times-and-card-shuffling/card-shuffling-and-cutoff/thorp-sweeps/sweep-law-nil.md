@@ -1,4 +1,5 @@
-# Empty sweep
+# Pushforward of a probability mass function along a constant map
 
-In every dimension the full permutation law for an empty coordinate list
-is the point mass at the identity.
+Let $\alpha$ and $\beta$ be types, $p$ a probability mass function on $\alpha$, and $b \in \beta$.
+Then pushing $p$ forward along the constant function $\alpha \to \beta$ with value $b$ yields the
+Dirac point mass at $b$.

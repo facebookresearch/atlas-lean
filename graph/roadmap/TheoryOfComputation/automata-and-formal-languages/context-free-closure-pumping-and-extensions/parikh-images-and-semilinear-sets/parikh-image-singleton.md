@@ -1,8 +1,4 @@
-# Parikh image of a singleton language
+# Image of a singleton set under a function
 
-The Parikh image of a singleton language is the singleton of the
-Parikh vector.
-
-## Sources
-
-- R. J. Parikh, "On context-free languages", *Journal of the ACM* 13 (1966), 570–581.
+Let $\alpha$ and $\beta$ be types, $f \colon \alpha \to \beta$ a function, and $a \in \alpha$.
+Then the image of the singleton set $\{a\}$ under $f$ equals the singleton set $\{f(a)\}$.

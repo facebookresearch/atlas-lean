@@ -113,11 +113,6 @@ def imageIso (i : I) :
   Subobject.isoOfMkEqMk (Sheaf.imageι (p i))
     (Sheaf.imageι (S.arrows (S.index i))) (S.image_eq i)
 
-/-- The forward image-domain isomorphism commutes with the inclusions into `X`. -/
-theorem imageIso_hom_comp (i : I) :
-    (S.imageIso i).hom ≫ Sheaf.imageι (S.arrows (S.index i)) = Sheaf.imageι (p i) := by
-  exact Subobject.ofMkLEMk_comp (S.image_eq i).le
-
 /-- The inverse image-domain isomorphism commutes with the inclusions into `X`. -/
 theorem imageIso_inv_comp (i : I) :
     (S.imageIso i).inv ≫ Sheaf.imageι (p i) = Sheaf.imageι (S.arrows (S.index i)) := by
@@ -137,8 +132,10 @@ theorem hom_ext
         Sheaf.imageι (S.arrows (S.index i)) ≫ g := by
     apply (cancel_epi (Sheaf.toImage (S.arrows (S.index i)))).1
     simpa only [← Category.assoc, Sheaf.toImage_ι] using hfg (S.index i)
+  have hhom : (S.imageIso i).hom ≫ Sheaf.imageι (S.arrows (S.index i)) = Sheaf.imageι (p i) :=
+    Subobject.ofMkLEMk_comp (S.image_eq i).le
   have himage : Sheaf.imageι (p i) ≫ f = Sheaf.imageι (p i) ≫ g := by
-    simpa only [← Category.assoc, imageIso_hom_comp] using
+    simpa only [← Category.assoc, hhom] using
       congrArg (fun h ↦ (S.imageIso i).hom ≫ h) hselected
   simpa only [← Category.assoc, Sheaf.toImage_ι] using
     congrArg (fun h ↦ Sheaf.toImage (p i) ≫ h) himage

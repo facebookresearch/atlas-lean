@@ -236,7 +236,9 @@ example :
 example (i : I) :
     (Sheaf.toImage (p i) ≫ (S.imageIso i).hom) ≫
         Sheaf.imageι (S.arrows (S.index i)) = p i := by
-  simp only [Category.assoc, S.imageIso_hom_comp, Sheaf.toImage_ι]
+  have hhom : (S.imageIso i).hom ≫ Sheaf.imageι (S.arrows (S.index i)) = Sheaf.imageι (p i) :=
+    Subobject.ofMkLEMk_comp (S.image_eq i).le
+  simp only [Category.assoc, hhom, Sheaf.toImage_ι]
 
 example (i : I) :
     (Sheaf.toImage (S.arrows (S.index i)) ≫ (S.imageIso i).inv) ≫
