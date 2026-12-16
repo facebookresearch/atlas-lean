@@ -6,7 +6,7 @@ A *GBI-algebra* (generalized bunched implication algebra) is an algebra $(A, \we
 
 1. $(A, \wedge, \vee, \to, \top, \bot)$ is a [Heyting algebra](../../intuitionistic-propositional-logic/heyting-algebra-semantics-of-ipc.md), with lattice order $\le$, greatest element $\top$ and least element $\bot$;
 2. $(A, \cdot, 1)$ is a monoid: $\cdot$ is associative and $1 \cdot x = x = x \cdot 1$ for all $x \in A$; the multiplication need not be commutative;
-3. $\backslash$ and $/$ are the left and right divisions of $\cdot$: for all $x, y, z \in A$,
+3. $\backslash$ is the left division and $/$ the right division of $\cdot$, that is, for all $x, y, z \in A$,
 
     $$
     x \cdot y \le z \iff y \le x \backslash z \iff x \le z / y.
@@ -14,7 +14,7 @@ A *GBI-algebra* (generalized bunched implication algebra) is an algebra $(A, \we
 
 ## Remarks
 
-The source defines: "A GBI-algebra is an algebra of the form $\mathbf A = (A, \wedge, \vee, \to, \top, \bot, \cdot, \backslash, /, 1)$ where $(A, \wedge, \vee, \to, \top, \bot)$ is a Heyting algebra, $(A, \cdot, 1)$ is a monoid, and $\backslash, /$ are the left and right divisions of $\cdot$; that is, for all $x, y, z \in A$, $x \cdot y \le z$ iff $y \le x\backslash z$ iff $x \le z/y$." (Definition 4, p. 46:4), after "The algebraic semantics of GBI-logic is given by residuated Heyting algebras, i.e., bounded residuated lattices with a Heyting implication (hence the underlying lattice is distributive). These algebras are called GBI-algebras" (p. 46:2).
+The definition is Definition 4 of the source (p. 46:4). The source introduces GBI-algebras as the algebras of the algebraic semantics of GBI-logic, the residuated Heyting algebras, that is, bounded residuated lattices equipped with a Heyting implication, whose lattice reduct is then distributive (p. 46:2).
 
 ## Depends on
 

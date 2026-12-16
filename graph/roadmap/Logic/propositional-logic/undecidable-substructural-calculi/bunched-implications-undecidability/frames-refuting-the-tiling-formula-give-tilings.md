@@ -14,7 +14,7 @@ If some [disjointive associative frame](disjointive-associative-frames.md) [refu
 
 ## Remarks
 
-The source states: "Lemma 23. Let $\mathcal W$ be a finite set of tiles and $\mathfrak F$ a disjointive associative frame. If $\mathfrak F \nvDash \phi_{\mathcal W}$, then $\mathcal W$ tiles $\mathbb N^2$." (p. 46:12), where "Given a finite set $\mathcal W$ of tiles, we say that a function $\tau : \mathbb N^2 \to \mathcal W$ is a tiling (of $\mathbb N^2$ with $\mathcal W$), if $\tau$ assigns matching colors to the common sides of adjacent tiles, i.e., if for all $(m, n) \in \mathbb N^2$, $U(\tau(m, n)) = D(\tau(m, n + 1))$ and $R(\tau(m, n)) = L(\tau(m + 1, n))$." (Definition 6, p. 46:5). Its proof notes: "Actually, we will not define a point $\langle 0, 0\rangle$. We could have included it, either by making $\phi_{\mathcal W}$ more complicated, or by changing our construction/naming convention. Anyhow, tiling all but $(0, 0)$ is obviously equivalent to tiling the full quadrant." (footnote 4, p. 46:12). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
+The statement is Lemma 23 of the source (p. 46:12), with tilings as in its Definition 6 (p. 46:5). Its proof leaves out a point $\langle 0, 0\rangle$, which a more complicated $\phi_{\mathcal W}$ or another naming convention could have supplied, and notes that tiling the quadrant without $(0, 0)$ is equivalent to tiling all of it (footnote 4, p. 46:12). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
 
 ## Depends on
 

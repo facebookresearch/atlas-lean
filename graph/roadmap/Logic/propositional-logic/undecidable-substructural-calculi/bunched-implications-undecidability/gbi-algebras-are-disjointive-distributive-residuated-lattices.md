@@ -6,7 +6,7 @@ Let $(A, \wedge, \vee, \to, \top, \bot, \cdot, \backslash, /, 1)$ be a [GBI-alge
 
 ## Remarks
 
-The source states: "Observe that (G)BI-algebras (or their appropriate reducts, which we will conflate when harmless) are, in particular, disjointive distributive residuated lattices." (p. 46:5), after "In Heyting algebras – the additive part of (G)BI-algebras – the intuitionistic negation is defined by $\neg x := x \to \bot$ and satisfies the laws of a pseudocomplement, i.e., $x \wedge y \le \bot$ iff $y \le \neg x$." (p. 46:4).
+The statement is an observation of the source (p. 46:5), which identifies (G)BI-algebras with their reducts when no confusion can arise. The negation is the intuitionistic negation $\neg x := x \to \bot$ of the Heyting algebra reduct, which satisfies the pseudocomplement law $x \wedge y \le \bot$ iff $y \le \neg x$ (p. 46:4).
 
 ## Depends on
 

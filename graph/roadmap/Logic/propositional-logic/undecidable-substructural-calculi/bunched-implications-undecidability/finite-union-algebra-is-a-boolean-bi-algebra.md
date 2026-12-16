@@ -6,7 +6,7 @@ The algebra $\mathcal P_\omega(\mathbb N)^+ = (\mathcal P(\mathcal P_\omega(\mat
 
 ## Remarks
 
-The source states: "That $\mathcal P_\omega(\mathbb N)^+$ is a BBI-algebra follows from the fact that it has a Boolean reduct and it is the powerset algebra of a commutative monoid, so residuation holds (cf., e.g., Theorem 3.32 of [10])." (Remark 3, p. 46:4), where "[10] Nikolaos Galatos, Peter Jipsen, Tomasz Kowalski, and Hiroakira Ono. Residuated Lattices: An Algebraic Glimpse at Substructural Logics. Number 151 in Studies in Logic and the Foundations of Mathematics. Elsevier, 2007." (p. 46:22), and "A BBI-algebra is a BI-algebra where the underlying Heyting algebra is Boolean." (Definition 2, p. 46:3).
+The statement is part of Remark 3 of the source, which derives it from two facts: the Heyting reduct of $\mathcal P_\omega(\mathbb N)^+$ is Boolean, and $\mathcal P_\omega(\mathbb N)^+$ is the algebra of all subsets of a commutative monoid, which gives residuation, for which the source refers to Theorem 3.32 of its reference [10] (p. 46:4), N. Galatos, P. Jipsen, T. Kowalski and H. Ono, *Residuated Lattices: An Algebraic Glimpse at Substructural Logics*, Studies in Logic and the Foundations of Mathematics 151, Elsevier, 2007 (p. 46:22). By Definition 2 of the source, a BBI-algebra is a BI-algebra whose Heyting algebra reduct is Boolean (p. 46:3).
 
 ## Depends on
 

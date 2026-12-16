@@ -14,7 +14,7 @@ The page assumes the two codings.
 
 ## Remarks
 
-The source states: "In brief, we computably associate to each finite set of tiles $\mathcal W$ a formula $\phi_{\mathcal W}$, and show that $\mathcal W$ tiles $\mathbb N^2$ iff $\mathsf{BI} \nvDash \phi_{\mathcal W}$." (p. 46:6). The source fixes no coding of tile sets or of formulas; the page adds both codings. The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
+The statement is the computability claim in the overview of the source, which computably attaches a formula $\phi_{\mathcal W}$ to every finite tile set $\mathcal W$ and proves that $\mathsf{BI} \nvDash \phi_{\mathcal W}$ holds exactly when $\mathcal W$ tiles $\mathbb N^2$ (p. 46:6). The source fixes no coding of tile sets or of formulas; the page adds both codings. The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
 
 ## Depends on
 

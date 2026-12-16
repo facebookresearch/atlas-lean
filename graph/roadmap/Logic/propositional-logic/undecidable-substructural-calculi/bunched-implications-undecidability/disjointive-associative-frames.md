@@ -2,7 +2,7 @@
 
 A disjointive associative frame is defined as a set with an associative set-valued binary composition and an operation on subsets that sends every subset to a set disjoint from it; a model adds a valuation of the propositional letters.
 
-A *disjointive associative frame* is a triple $\mathfrak F = (S, \circ, N)$ of a set $S$, a map $\circ : S \times S \to \mathcal P(S)$ and a map $N : \mathcal P(S) \to \mathcal P(S)$ such that, for all $x, y, z \in S$ and all $X \subseteq S$,
+A triple $\mathfrak F = (S, \circ, N)$ of a set $S$, a map $\circ : S \times S \to \mathcal P(S)$ and a map $N : \mathcal P(S) \to \mathcal P(S)$ is a *disjointive associative frame* when, for all $x, y, z \in S$ and all $X \subseteq S$,
 
 $$
 (x \circ y) \circ z = x \circ (y \circ z) \qquad \text{and} \qquad X \cap N(X) = \varnothing,
@@ -14,7 +14,7 @@ A *disjointive associative model* is a pair $\mathfrak M = (\mathfrak F, V)$ of 
 
 ## Remarks
 
-The source defines: "A (disjointive associative) frame is a triple $\mathfrak F = (S, \circ, N)$ where $\circ : S^2 \to \mathcal P(S)$ is associative and $N : \mathcal P(S) \to \mathcal P(S)$ is disjointive, i.e., for all $x, y, z \in S$ and $X \subseteq S$, $(x \circ y) \circ z = x \circ (y \circ z)$ and $X \cap N(X) = \varnothing$. Here, $X \circ Z = \bigcup\{x \circ z \mid x \in X, z \in Z\}$, $X \circ z = X \circ \{z\}$ and $x \circ Z = \{x\} \circ Z$ for $X, Z \subseteq S$." and "A (disjointive associative) model is a pair $\mathfrak M = (\mathfrak F, V)$ where $\mathfrak F = (S, \circ, N)$ is a frame and $V$ is a valuation on $S$, i.e., a function $V : P \to \mathcal P(S)$." (Definition 15, p. 46:7), with "Note that the notation $z \in x \circ y$ is equivalent to (and more convenient than) the more traditional ternary relation notation $R(x, y, z)$." (p. 46:7).
+The definitions are those of Definition 15 of the source (p. 46:7), which also notes that writing $z \in x \circ y$ amounts to the usual ternary relation $R(x, y, z)$ and is more convenient (p. 46:7).
 
 ## Depends on
 

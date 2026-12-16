@@ -14,7 +14,7 @@ Read $\mathcal P_\omega(\mathbb N)^+$ as the disjointive distributive residuated
 
 ## Remarks
 
-The source states: "Lemma 8. Let $\mathcal W$ be a finite set of tiles. If $\mathcal W$ tiles $\mathbb N^2$, then $\mathcal P_\omega(\mathbb N)^+ \nvDash \phi_{\mathcal W}$." (p. 46:6), where "Given a finite set $\mathcal W$ of tiles, we say that a function $\tau : \mathbb N^2 \to \mathcal W$ is a tiling (of $\mathbb N^2$ with $\mathcal W$), if $\tau$ assigns matching colors to the common sides of adjacent tiles, i.e., if for all $(m, n) \in \mathbb N^2$, $U(\tau(m, n)) = D(\tau(m, n + 1))$ and $R(\tau(m, n)) = L(\tau(m + 1, n))$." (Definition 6, p. 46:5), and "Hence, to prove Lemma 8, it is enough to show that if $\mathcal W$ tiles $\mathbb N^2$ then $(\mathcal P_\omega(\mathbb N), \cup, {}^c) \nvDash \phi_{\mathcal W}$. We show this in Lemma 22 (which thereby is an equivalent, relational formulation of Lemma 8)." (p. 46:8). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
+The statement is Lemma 8 of the source (p. 46:6), with tilings as in its Definition 6 (p. 46:5). The source reduces it to the claim that the union frame $(\mathcal P_\omega(\mathbb N), \cup, {}^c)$ refutes $\phi_{\mathcal W}$ whenever $\mathcal W$ tiles $\mathbb N^2$, which is its Lemma 22, a relational form of Lemma 8 equivalent to it (p. 46:8). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
 
 ## Depends on
 

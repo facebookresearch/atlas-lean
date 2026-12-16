@@ -12,7 +12,7 @@ where $\mathfrak F^+$ refutes $\varphi$ when some assignment $h$ of elements of 
 
 ## Remarks
 
-The source states: "Also, note that valuations $V : P \to \mathcal P(S)$ on the frame are in bijective correspondence with homomorphisms $h$ from the formula algebra to the complex algebra (given $V$, define $h$ by $p \mapsto V(p) = \|p\|$; and, vice versa, given $h$ define $V$ by $p \mapsto h(p)$), and we have $h(\varphi) = \|\varphi\|$ for all formulas $\varphi$ in the language $\{\wedge, \vee, \neg, \backslash, /\}$. It follows that $\mathfrak F^+ \nvDash \varphi$ iff $\mathfrak F \nvDash \varphi$; i.e., the pointwise satisfaction relation $\Vdash$ simply reflects the algebraic satisfaction of the complex algebra." (Remark 17, p. 46:8). Its notion of refutation by an algebra is: "For brevity, we write $\mathbf A \nvDash \varphi$ if $\mathbf A \nvDash \top \le \varphi$, and we say that the BI-algebra $\mathbf A$ refutes the formula $\varphi$" (p. 46:4), where "$\mathbf A \models \varphi \le \psi$ ... means that for all homomorphisms $h$ from the BI-formula (term) algebra to $\mathbf A$, it holds that $h(\varphi) \le h(\psi)$" (p. 46:4).
+The statement is part of Remark 17 of the source (p. 46:8), which matches the valuations on the frame with the homomorphisms of the formula algebra into the complex algebra and concludes that pointwise satisfaction mirrors satisfaction in the complex algebra. The source's refutation of $\varphi$ by an algebra $\mathbf A$, written $\mathbf A \nvDash \varphi$, means that $\top \le h(\varphi)$ fails for some homomorphism $h$ of the formula algebra into $\mathbf A$ (p. 46:4).
 
 ## Depends on
 

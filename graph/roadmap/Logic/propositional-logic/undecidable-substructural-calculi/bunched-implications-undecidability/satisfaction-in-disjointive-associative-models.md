@@ -18,7 +18,7 @@ The model $\mathfrak M$ *refutes* $\varphi$ when $\|\varphi\|_{\mathfrak M} \ne 
 
 ## Remarks
 
-The source defines: "For models $\mathfrak M = (S, \circ, N, V)$ and formulas $\varphi$ of the language $\{\wedge, \vee, \neg, \backslash, /\}$, we define the satisfaction set of $\varphi$ (w.r.t. $\mathfrak M$), written $\|\varphi\|_{\mathfrak M}$ or just $\|\varphi\|$, recursively as follows." (Definition 16, p. 46:7), followed by the clauses displayed above and their pointwise form, and "A model $\mathfrak M$ is said to refute a formula $\varphi$ or that $\varphi$ fails in $\mathfrak M$, written $\mathfrak M \nvDash \varphi$, if $\|\varphi\|_{\mathfrak M} \ne S$, i.e., if there is $s \in S$ such that $\mathfrak M, s \nVdash \varphi$. We say that a frame $\mathfrak F$ refutes a formula $\varphi$, or that $\varphi$ fails in $\mathfrak F$, and we write $\mathfrak F \nvDash \varphi$, if there is a valuation $V$ such that $(\mathfrak F, V) \nvDash \varphi$." and "Take note that the definition of negation in terms of a disjointive operation precisely ensures that $\mathfrak M, s \Vdash \neg\varphi$ implies $\mathfrak M, s \nVdash \varphi$." (p. 46:8).
+The definitions are those of Definition 16 of the source, with the recursive clauses for the satisfaction set $\|\varphi\|_{\mathfrak M}$ (p. 46:7) and the notions of refutation by a model and by a frame, written $\mathfrak M \nvDash \varphi$ and $\mathfrak F \nvDash \varphi$ (p. 46:8). The source remarks that defining negation through a disjointive operation is exactly what makes $\mathfrak M, s \Vdash \neg\varphi$ imply $\mathfrak M, s \nVdash \varphi$ (p. 46:8).
 
 ## Depends on
 

@@ -2,7 +2,7 @@
 
 A disjointive distributive residuated lattice is defined as a bounded distributive lattice with an associative multiplication residuated on both sides by two divisions and with a unary operation whose meet with its argument is always the least element.
 
-A *disjointive distributive residuated lattice* is an algebra $(A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ such that
+An algebra $(A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ is a *disjointive distributive residuated lattice* if
 
 1. $(A, \wedge, \vee, \top, \bot)$ is a bounded distributive lattice: $\wedge$ and $\vee$ are the meet and join of a lattice order $\le$ on $A$ (with $x \le y$ exactly when $x \wedge y = x$), each distributes over the other, $\top$ is the greatest element and $\bot$ the least element;
 2. $(A, \cdot)$ is a semigroup: $(x \cdot y) \cdot z = x \cdot (y \cdot z)$ for all $x, y, z \in A$; no unit element is required;
@@ -16,7 +16,7 @@ A *disjointive distributive residuated lattice* is an algebra $(A, \wedge, \vee,
 
 ## Remarks
 
-The source defines: "A disjointive distributive residuated lattice is an algebra of the form $(A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ where $(A, \wedge, \vee, \top, \bot)$ is a bounded distributive lattice, $(A, \cdot)$ is a semigroup, $\backslash, /$ residuate $\cdot$, and $\neg$ is a disjointive operation, i.e., for all $x \in A$, $x \wedge \neg x = \bot$." (Definition 5, p. 46:5), and writes "As the equation $x \wedge \neg x = \bot$ corresponds to the fact that a set is disjoint from its complement, we refer to it as the disjointive equation." (p. 46:5). Its residuation law, stated for GBI-algebras, reads "$x \cdot y \le z$ iff $y \le x\backslash z$ iff $x \le z/y$" (Definition 4, p. 46:4).
+The definition is Definition 5 of the source (p. 46:5), which explains the name: the equation $x \wedge \neg x = \bot$ mirrors the disjointness of a set and its complement, and the source calls it the disjointive equation (p. 46:5). The residuation law is the one that Definition 4 states for GBI-algebras (p. 46:4).
 
 ## Depends on
 

@@ -8,7 +8,7 @@ The page assumes that terms and equations are coded by natural numbers through c
 
 ## Remarks
 
-The source states: "Similarly, since $\mathcal P_\omega(\mathbb N)^+$ is a BBI-algebra, we attain a proof that BBI (Boolean Bunched Implication Logic) is undecidable, a result earlier achieved in [22, 5, 23, 19]." and "Theorem 13. BBI is undecidable." (p. 46:6), where "A BBI-algebra is a BI-algebra where the underlying Heyting algebra is Boolean." (Definition 2, p. 46:3). The page adds the codings.
+The statement is Theorem 13 of the source (p. 46:6), obtained in the same way because $\mathcal P_\omega(\mathbb N)^+$ is a BBI-algebra; the source notes that the undecidability of BBI, Boolean bunched implication logic, was proved earlier in its references [22, 5, 23, 19] (p. 46:6). By Definition 2 of the source, a BBI-algebra is a BI-algebra whose Heyting algebra reduct is Boolean (p. 46:3). The page adds the codings.
 
 ## Depends on
 

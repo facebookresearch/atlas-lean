@@ -8,7 +8,7 @@ The page assumes that terms and equations are coded by natural numbers through c
 
 ## Remarks
 
-The source states: "Further, as GBI-algebras are disjointive distributive residuated lattices, and $\mathcal P_\omega(\mathbb N)^+$ – as a BI-algebra – is a GBI-algebra, Theorem 10 also entails undecidability of the equational theory of GBI." and "Theorem 12. GBI is undecidable." (p. 46:6), after "The resulting algebras, called GBI-algebras (generalized bunched implication algebras), form a variety $\mathsf{GBI}$" (p. 46:4). The page adds the codings.
+The statement is Theorem 12 of the source (p. 46:6), which follows from Theorem 10 because every GBI-algebra is a disjointive distributive residuated lattice and $\mathcal P_\omega(\mathbb N)^+$, a BI-algebra, is a GBI-algebra (p. 46:6); the GBI-algebras form the variety $\mathsf{GBI}$ (p. 46:4). The page adds the codings.
 
 ## Depends on
 

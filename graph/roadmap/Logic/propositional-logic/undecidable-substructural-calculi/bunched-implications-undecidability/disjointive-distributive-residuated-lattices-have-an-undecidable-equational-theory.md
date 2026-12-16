@@ -8,7 +8,7 @@ The page assumes that terms and equations are coded by natural numbers through c
 
 ## Remarks
 
-The source states: "In contrast, from Theorem 10, it follows that the variety of disjointive distributive residuated lattices (with or without a multiplicative unit 1) has an undecidable equational theory." and "Theorem 14. The variety of disjointive distributive residuated lattices has an undecidable equational theory." (p. 46:7). The page states the case without unit, the signature of the source's Definition 5, and adds the codings.
+The statement is Theorem 14 of the source (p. 46:7), which the source derives from Theorem 10 for the class of all disjointive distributive residuated lattices, a variety, with or without a multiplicative unit $1$ (p. 46:7). The page states the case without unit, the signature of the source's Definition 5, and adds the codings.
 
 ## Depends on
 
