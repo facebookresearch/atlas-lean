@@ -30,15 +30,6 @@ $$
 
 and the matrix $C$ whose only nonzero entries are $C_{3,1} = C_{5,1} = 1$. The construction assigns to $P$ the set $\mathcal{M}_P = \{A_1, \dots, A_k, B, C\}$. Only $B$ depends on which pair of $P$ comes first.
 
-## Depends on
-
-- [Domino (Post correspondence problem)](../../../../undecidable-problems/post-correspondence-problem/domino.md)
-- [Instances with nonempty words](../../../../undecidable-problems/post-correspondence-problem/nonempty-words.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Iván, "Synchronizing weighted automata", in Z. Ésik and Z. Fülöp (eds.), *Proceedings 14th International Conference on Automata and Formal Languages (AFL 2014)*, Electronic Proceedings in Theoretical Computer Science 151, 2014, pp. 301–313, doi:[10.4204/EPTCS.151.21](https://doi.org/10.4204/EPTCS.151.21); numbering of arXiv:1403.5729v3: proof of Theorem 2, p. 308 ($\mathrm{int}$ and the matrices $M(u)$, $A_i$, $B$ and $C$) and p. 310 (the blocks $U_1$ and $V_1$).
