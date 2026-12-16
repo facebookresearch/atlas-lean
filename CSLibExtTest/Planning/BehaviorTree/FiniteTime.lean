@@ -26,7 +26,7 @@ private theorem countdown_stateAt (x k : ℕ) : (countdown δ).stateAt x k = x -
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [Tree.stateAt_succ, ih]
+    rw [Tree.stateAt, Function.iterate_succ_apply', ← Tree.stateAt, ih]
     change x - k - 1 = x - (k + 1)
     omega
 
