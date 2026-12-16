@@ -171,9 +171,10 @@ private lemma reindex_op {ι κ S : Type*} [Fintype ι] [DecidableEq ι] [Fintyp
       (T.toMatrix b b).submatrix e e := by
   apply Matrix.ext; intro i j; simp [LinearMap.toMatrix_apply]
 
-/-- **Removing a common factor from a companion matrix.** Let $G,z$ be monic over a
-commutative ring $R$, put $g=Gz$ and $f=Fz$, and let $C_p$ be the companion
-with first row $(-p_{n-1},\ldots,-p_0)$ for $n=\deg p>0$ and ones
+/-- **Removing a common factor from a polynomial in a companion matrix.** Let $R$ be a
+commutative ring, let $G,z\in R[t]$ be monic and $F\in R[t]$ arbitrary, and put $g=Gz$ and
+$f=Fz$, so that $z$ is a common factor of $f$ and $g$ with cofactors $F$ and $G$. Let $C_p$
+be the companion matrix with first row $(-p_{n-1},\ldots,-p_0)$ for $n=\deg p>0$ and ones
 on the subdiagonal. Independent unimodular left and right multipliers over $R$ take
 $f(C_g)$ to $F(C_G)\oplus 0_{\deg z}$. The common factor need not be maximal. This is
 matrix equivalence, not similarity.
