@@ -70,7 +70,7 @@ exact core *and* at least `n` extensions is its occurrence probability times the
 theorem measureReal_fst_eq_and_le_extensionCount_eq_mul_poissonBinomialTail
     {μ : Measure Ω} [IsProbabilityMeasure μ] (Z : Ω → Core k × (Fin m → Profile k))
     (ν : Measure (Core k))
-    [IsProbabilityMeasure ν] (ρ : Fin m → Measure (Profile k)) [∀ j, IsProbabilityMeasure (ρ j)]
+    (ρ : Fin m → Measure (Profile k)) [∀ j, IsProbabilityMeasure (ρ j)]
     (hZ : HasLaw Z (ν.prod (Measure.pi ρ)) μ) (c : Core k) (B : Finset (Profile k)) (n : ℕ) :
     μ.real {ω | (Z ω).1 = c ∧ n ≤ extensionCount B (Z ω).2} =
       μ.real {ω | (Z ω).1 = c} * poissonBinomialTail (fun j => (ρ j).real (B : Set _)) n := by
@@ -95,7 +95,7 @@ core is `c` and `t ≤ excess l N` equals the core probability times the exact t
 valid only when that probability is positive. -/
 theorem measureReal_fst_eq_and_le_excess_eq_mul_poissonBinomialTail_ceil
     (Z : Ω → Core k × (Fin m → Profile k)) (ν : Measure (Core k))
-    [IsProbabilityMeasure ν] (ρ : Fin m → Measure (Profile k)) [∀ j, IsProbabilityMeasure (ρ j)]
+    (ρ : Fin m → Measure (Profile k)) [∀ j, IsProbabilityMeasure (ρ j)]
     (hZ : HasLaw Z (ν.prod (Measure.pi ρ)) μ) (c : Core k) (B : Finset (Profile k)) (t : ℝ)
     (hl : 0 < ∑ j, (ρ j).real (B : Set _)) :
     μ.real {ω | (Z ω).1 = c ∧
@@ -116,7 +116,7 @@ count whose exact Poisson-binomial tail is at most `a`. Its probability is at mo
 tail inequalities. The accepted profiles and the candidate laws can differ from site to site. -/
 theorem measureReal_exists_poissonBinomialTail_le_le_expectedCount_mul
     (Z : ι → Ω → Core k × (Fin m → Profile k))
-    (ν : ι → Measure (Core k)) [∀ i, IsProbabilityMeasure (ν i)]
+    (ν : ι → Measure (Core k))
     (ρ : ι → Fin m → Measure (Profile k)) [∀ i j, IsProbabilityMeasure (ρ i j)]
     (hZ : ∀ i, HasLaw (Z i) ((ν i).prod (Measure.pi (ρ i))) μ)
     (c : ι → Core k) (B : ι → Finset (Profile k)) {a : ℝ} (ha : 0 ≤ a) :
@@ -169,7 +169,7 @@ that estimate. One may refine each position into its compatible exact core state
 disjoint there and their weights add, without mixing their Bernoulli laws. -/
 theorem measureReal_exists_scoreAtLeast_le_expectedCount_mul_exp_neg {V : Type*}
     (G : Ω → V → V → Bool) (u : ι → (Fin k ⊕ Fin m) ≃ V) (c : ι → Core k) (H : Core k)
-    (q : Profile k) (ν : ι → Measure (Core k)) [∀ i, IsProbabilityMeasure (ν i)]
+    (q : Profile k) (ν : ι → Measure (Core k))
     (ρ : ι → Fin m → Measure (Profile k)) [∀ i j, IsProbabilityMeasure (ρ i j)]
     (hG : ∀ i, HasLaw (fun ω => readSite (u i) (G ω)) ((ν i).prod (Measure.pi (ρ i))) μ)
     (s : ℝ)
