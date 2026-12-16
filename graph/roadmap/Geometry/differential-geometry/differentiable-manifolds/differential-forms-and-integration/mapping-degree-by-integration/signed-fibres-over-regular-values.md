@@ -10,10 +10,10 @@ $$
 
 ## Expansion
 
-- **Find the whole stack of sheets.** The fibre is closed in compact $M$, and it is discrete by local inversion, hence finite. Around its points choose pairwise disjoint open sets $U_i$ on which $f$ is a diffeomorphism onto an open neighbourhood of $y$. The compact set $M\setminus\bigcup_i U_i$ has closed image missing $y$. Take a coordinate ball $V$ about $y$ inside all the image neighbourhoods and disjoint from that closed image. Now $f^{-1}(V)$ consists exactly of the sheets $U_i\cap f^{-1}(V)$, each mapped diffeomorphically onto $V$. For an empty fibre choose $V$ disjoint from the compact image of $M$.
-- **Integrate on each sheet.** Choose a smooth top form $\eta$ of integral one supported compactly inside $V$. On a sheet the Jacobian in positive coordinates has constant sign, since it never vanishes and the sheet is connected. Pullback uses the determinant; substitution in the coordinate integral uses its absolute value. The sheet therefore contributes $\epsilon_x$ to the integral of $f^*\eta$, and the complement of the sheets contributes zero.
-- **Pass to arbitrary forms.** On the connected target, $\omega-(\int_N\omega)\eta$ has integral zero and is therefore exact. Its pullback is exact and integrates to zero by Stokes. This gives the displayed formula, including for forms of integral zero. Testing with $\eta$ identifies the sum with the integral multiplier $D(f)$. Thus even regular values in different components of the regular-value set give the same sum; a missed value gives the empty sum, zero.
-- **Get a value when none was specified.** Equal-dimensional Sard gives dense regular values already for $C^1$ maps. On a compact coordinate cube, uniform continuity of the derivative bounds the first-order remainder on subcubes of side $r$ by $o(r)$, uniformly as $r$ tends to zero. For a subcube meeting the critical set, expand at a critical point: the image lies within $o(r)$ of an affine hyperplane and has diameter $O(r)$. Its outer volume is $o(r^n)$; summing over $O(r^{-n})$ subcubes gives zero in the limit. Countably many chart patches suffice, so critical values are null in target coordinates. A nonempty open ball cannot consist of critical values. This supplies existence and hence integrality of $D(f)$ for the smooth map above; it is not a hypothesis in the calculation at a specified regular value.
+- Prove that there exists a smooth real top form $\eta$ on $N$ with compact support contained in $V$ and integral equal to $1$ (used without proof in Paulin, 2006–07, proof of Thm. 6.58).
+- Prove that the support of $f^*\eta$ is contained in $f^{-1}(V)$ (used without proof in Paulin, 2006–07, proof of Thm. 6.58).
+- Prove that for each $x\in F$, the integral of $(f|_{V_x})^*\eta$ over $V_x$ equals $\epsilon_x$ times the integral of $\eta$ over $V$ (Paulin, 2006–07, proof of Thm. 6.58, pp. 272–273).
+- Prove that on a connected closed oriented manifold, a top form with integral zero is exact (Sadun, 2016, ch. 6 §4, Thm. 4.1).
 
 ## Depends on
 
@@ -25,6 +25,8 @@ $$
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md), applied in source and target coordinates.
 - [Sard's theorem on open subsets of finite-dimensional spaces](../../differential-topology/sard-s-theorem/sard-euclidean-open.md) gives existence of a regular value in the smooth case by applying it in charts. The signed count at a specified regular value needs no Sard theorem; Paulin’s equal-dimensional existence argument needs only one continuous derivative.
 - The signed substitution rule in oriented coordinates, the characterisation of exact top forms by zero integral on the target, and boundaryless Stokes on the source.
+- [Finite regular fibre with disjoint diffeomorphic sheets](finite-regular-fibre-sheets.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 
