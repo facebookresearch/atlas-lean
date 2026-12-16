@@ -20,7 +20,12 @@ For a bounded simply connected domain $\Omega\subseteq\mathbb C$ and a conformal
 
 ## Expansion
 
-Attach the two-arc boundary-limit theorem (Theorem 2.6.5) for the bounded inverse on this Jordan region and the small-arc contradiction for the two distinct local components on pp. 22–23.
+- Prove that if $f$ has the same limit $\omega\in\partial\mathbb D$ along representatives of two distinct accesses, then representatives $\gamma,\gamma'$ of these accesses can be chosen to start at one interior point and to have no other common point (stated without proof in Beliaev, 2015, §2.6, proof of Theorem 2.6.3, p. 22).
+- Prove that for such $\gamma,\gamma'$ the images $f(\gamma)$ and $f(\gamma')$ together form a Jordan curve whose only common point with the unit circle is $\omega$ and which bounds a subdomain $D$ of $\mathbb D$ (stated without proof in Beliaev, 2015, §2.6, proof of Theorem 2.6.3, p. 22).
+- Prove that a bounded analytic function on a domain bounded by a Jordan curve, continuous on the boundary except at one point $\zeta_0$ and with limits $\alpha$ and $\beta$ along the two boundary arcs determined by $\zeta_0$ and another boundary point, has $\alpha=\beta$ and is continuous at $\zeta_0$ (used without proof in Beliaev, 2015, §2.6, Theorem 2.6.5 (Lindelöf), p. 21, citing Nevanlinna and Paatero, *Introduction to complex analysis*, 1969, Section 11.21).
+- Prove that $f^{-1}$ restricted to $D$ is continuous at $\omega$ (Beliaev, 2015, §2.6, proof of Theorem 2.6.3, p. 22).
+- Prove that $\gamma$ and $\gamma'$ end at the same boundary point $\zeta$ (stated without proof in Beliaev, 2015, §2.6, proof of Theorem 2.6.3, p. 22).
+- Prove that if $r_0>0$ is so small that the tails of $\gamma$ and $\gamma'$ lie in distinct components of $\Omega\cap B(\zeta,r_0)$, then every curve in $\Omega$ joining a point of one tail to a point of the other leaves $B(\zeta,r_0)$ (stated without proof in Beliaev, 2015, §2.6, proof of Theorem 2.6.3, p. 23).
 
 ## Sources
 
