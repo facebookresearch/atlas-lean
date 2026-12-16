@@ -29,19 +29,12 @@ round with a correct coordinator.
 ## Implementation notes
 
 * Positions in $L$ are counted from $0$, so the coordinator of round $r$ is `L[r % L.length]`.
-  With $L = [1, 2, \ldots, n]$ this is the process $(r \bmod n) + 1$ of the processes numbered
-  from $1$ to $n$.
 * Both facts follow from one observation: the positions $(s + k) \bmod n$ of the rounds
   $s + k$ with $k < n$ are pairwise distinct. The first fact then picks the round of a given
   position; the second compares the $t + 1$ distinct coordinators of a window with the at most
   $t$ faulty processes.
 * The faulty processes form an arbitrary `Finset` of at most $t$ elements of the type of
   processes; it need not be contained in $L$.
-
-## References
-
-* [T. D. Chandra and S. Toueg, *Unreliable failure detectors for reliable distributed systems*
-  (§6.2, Figure 6)][chandra1996unreliable].
 -/
 
 @[expose] public section
@@ -74,10 +67,7 @@ with $s \le r < s + n$. Moreover, let $t < n$ be a natural number and let $F$ be
 at most $t$ processes, the faulty ones. Then, for every $s \in \mathbb{N}$, some round $r$ with
 $s \le r < s + t + 1$ has a coordinator that is not in $F$.
 
-Source: derived here, for the rotating coordinator of [T. D. Chandra and S. Toueg, *Unreliable
-failure detectors for reliable distributed systems* (§6.2, Figure 6)][chandra1996unreliable],
-stated there with the processes numbered from $1$ to $n$ and the coordinator of round $r$ being
-process $(r \bmod n) + 1$. -/
+Source: derived here. -/
 theorem coordinators_reach_every_process_and_avoid_faulty {P : Type*} (L : List P)
     (hL : L.Nodup) (hn : 0 < L.length) :
     (∀ p ∈ L, ∀ s : ℕ, ∃ r, s ≤ r ∧ r < s + L.length ∧
