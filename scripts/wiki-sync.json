@@ -36750,7 +36750,7 @@
 "Cslib.Bioinformatics.Assembly.ForkedReadGraph.variantFrequency_pathFlow": "c782137c0acf51ff",
 "Cslib.Bioinformatics.Assembly.ForkedReadGraph.variantPath": "b12cb4ec86304c47",
 "Cslib.Bioinformatics.Assembly.ForkedReadGraph.window": "f044df3ba8f2b014",
-"Cslib.Bioinformatics.Assembly.HiCBestBuddy.bestBuddyWeight": "acac147703ae3955",
+"Cslib.Bioinformatics.Assembly.HiCBestBuddy.bestBuddyWeight": "b195c97d9b3a55cd",
 "Cslib.Bioinformatics.Assembly.HiCBestBuddy.bestBuddyWeight_spec": "b1720dd79a7918eb",
 "Cslib.Bioinformatics.Assembly.KmerEvaluation.HasReliableThreshold": "8cd0aae0a9283e19",
 "Cslib.Bioinformatics.Assembly.KmerEvaluation.accuracy": "289c3d06cbe70b09",
