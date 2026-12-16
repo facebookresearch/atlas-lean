@@ -6,6 +6,8 @@ Their masses obey distinct statements: for each fixed $x>0$, $\int_0^\infty G_D(
 
 ## Depends on
 
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Heat data at the left end of a half-line](heat-data-at-the-left-end-of-a-half-line.md)
 - [Reflected heat kernels on the positive half-line](reflected-heat-kernels-on-the-positive-half-line.md)
 - [Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
