@@ -1,6 +1,6 @@
 # A Frobenius membership test for the prime exponent
 
-Let $R$ be a [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$. Assume that its Frobenius endomorphism $F:R\to R$, given by $F(u)=u^p$, is [faithfully flat](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md). For every [ideal](../../ideal.md) $J$ of $R$ and every $u\in R$,
+Let $R$ be a [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$ (that is, $p$ is a [prime number](../../../../NumberTheory/primes-primality/prime-number.md) and $p\cdot1=0$ in $R$). Assume that its Frobenius endomorphism $F:R\to R$, given by $F(u)=u^p$, is [faithfully flat](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md). For every [ideal](../../ideal.md) $J$ of $R$ and every $u\in R$,
 
 $$
 u^p\in J^{[p]}\quad\Longleftrightarrow\quad u\in J.
@@ -10,6 +10,7 @@ Here $J^{[p]}$ is the [Frobenius power](bracket-power.md) of $J$. The quantifier
 
 ## Depends on
 
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [Frobenius power of an ideal](bracket-power.md)
