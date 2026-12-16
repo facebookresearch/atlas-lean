@@ -170,6 +170,7 @@ private noncomputable def glueUnits : (B ⧸ 𝔠)ˣ →* (Submodule A B)ˣ wher
             rw [Units.mul_inv_cancel_right]
     · exact glueSubmodule_mul_le 𝔠 _ _
 
+omit [FaithfulSMul A B] in
 @[scoped simp] private theorem val_glueUnits (u : (B ⧸ 𝔠)ˣ) :
     (glueUnits h𝔠 u : Submodule A B) = glueSubmodule 𝔠 (u : B ⧸ 𝔠) := rfl
 
@@ -202,7 +203,6 @@ private theorem glueSubmodule_eq_span_of_eq (u : B ⧸ 𝔠) (s : Bˣ) (a : (A �
   constructor
   · rintro ⟨c, hc⟩
     rw [hu, ← ha₀, Ideal.quotientMap_mk] at hc
-
     have hc' : Ideal.Quotient.mk 𝔠 ((s : B) * x) =
         Ideal.Quotient.mk 𝔠 (algebraMap A B (a₁ * c)) := by
       have := congrArg (fun z => Ideal.Quotient.mk 𝔠 (algebraMap A B a₁) * z) hc

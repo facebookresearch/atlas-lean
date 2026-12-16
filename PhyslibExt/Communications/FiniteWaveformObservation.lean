@@ -235,7 +235,7 @@ theorem projectionObservation_hasLaw_pi {Ω ι : Type*} [Fintype ι] [DecidableE
 /-- Law of the projection vector as the canonical multivariate
 Gaussian with mean `a` and covariance `(N0/2) • 1`. -/
 theorem projectionObservation_hasLaw_multivariateGaussian {Ω ι : Type*} [Fintype ι]
-    [DecidableEq ι] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ)
+    [DecidableEq ι] [MeasurableSpace Ω] (P : Measure Ω) (T : ℝ)
     (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
     (a : ι → ℝ) (Z : ι → Ω → ℝ) (N0 : ℝ) (hN0 : 0 < N0)
@@ -274,7 +274,7 @@ signal coefficient plus the noise coordinate, and the projection
 vector has independent `N(a j, N0/2)` coordinates, equivalently the
 multivariate Gaussian with mean `a` and covariance `(N0/2) • 1`. -/
 theorem orthonormalObservation_correct {Ω ι : Type*} [Fintype ι] [DecidableEq ι]
-    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (T : ℝ)
+    [MeasurableSpace Ω] (P : Measure Ω) (T : ℝ)
     (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
     (a : ι → ℝ) (Z : ι → Ω → ℝ) (N0 : ℝ) (hN0 : 0 < N0)

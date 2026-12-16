@@ -345,7 +345,7 @@ private lemma blockScore_integrable [Countable α] [MeasurableSingletonClass α]
   constructor <;> nlinarith
 
 private lemma blockScore_integral_eq [Countable α] [MeasurableSingletonClass α]
-    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α)
+    (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
     (hZ : IIDLetters P Z) (μ δ : ℝ) (i n : ℕ) :
     (∫ ω, blockScore μ δ Z i n ω ∂P) = ∫ ω, globalScore μ δ Z n ω ∂P := by
   have h : IdentDistrib (sampleLetters Z i n) (sampleLetters Z 0 n) P P :=

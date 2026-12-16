@@ -237,7 +237,7 @@ theorem pow_succ_mulVec_apply {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Applying `P` to the Neumann candidate shifts each coordinate series forward. -/
 theorem neumann_mulVec_apply {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     (i : S) :
     (P *ᵥ (fun j => (1 - α) * ∑' k : ℕ, α ^ k * (((P ^ k) *ᵥ v) j))) i
@@ -285,7 +285,7 @@ theorem neumann_mulVec_apply {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Existence: the Google matrix has a stationary probability vector. -/
 theorem googleMatrix_exists_stationary {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ π : S → ℝ, IsProbVec π ∧ googleMatrix P v α *ᵥ π = π := by
   have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := isProbVec_pow_mulVec hP hv
@@ -370,7 +370,7 @@ theorem googleMatrix_exists_stationary {S : Type*} [Fintype S] [DecidableEq S]
 /-- Uniqueness: the Google matrix has at most one stationary probability
 vector. -/
 theorem googleMatrix_stationary_unique {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     {π π' : S → ℝ} (hπ : IsProbVec π) (hπ' : IsProbVec π')
     (hstat : googleMatrix P v α *ᵥ π = π)
@@ -410,7 +410,7 @@ theorem googleMatrix_stationary_unique {S : Type*} [Fintype S] [DecidableEq S]
 /-- Power-iteration rate: from any probability vector `x₀`, the `k`-th
 iterate satisfies `‖Gᵏ x₀ - π‖₁ ≤ αᵏ ‖x₀ - π‖₁`. -/
 theorem googleMatrix_pow_rate {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
+    {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     {π x₀ : S → ℝ} (hπ : IsProbVec π) (hx₀ : IsProbVec x₀)
     (hstat : googleMatrix P v α *ᵥ π = π) (k : ℕ) :
