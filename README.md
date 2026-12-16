@@ -1,4 +1,4 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="website/theme/assets/atlas-mark-dark.svg"><img src="website/theme/assets/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
 
 <p align="center">The Graph of Mathematics to accelerate Science and Engineering</p>
 
