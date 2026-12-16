@@ -233,16 +233,17 @@ public theorem uniform_iff_across [Finite V] (bi : G.IsBipartite) {M : G.Subgrap
   have := cert_size p h hi; have := cert_size p h hj
   exact equinum (by omega)
 
-/-- **Matched-pair relation on one side.** Index the left vertices by themselves and
-the right vertices by their matched partners. Read the adjacency entry from left `i` to
-right `j` as a binary relation on those indices.
+/-- **Matched-pair relation on one side.** For a set `L` of vertices and a perfect matching `M`
+(with proof `p`), `pairRel L p i j` holds for `i`, `j` in `L` when `i` is adjacent to the vertex
+matched with `j` in `M`.
 
 Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public def pairRel (L : Set V) {M : G.Subgraph} (p : M.IsPerfectMatching) (i j : L) : Prop :=
     G.Adj i (mate p j)
 
-/-- **The diagonal of the indexed relation.** Every index is related to itself because
-the corresponding diagonal edge belongs to the given perfect matching.
+-- This holds because the edge from `i` to its partner belongs to the perfect matching.
+/-- **The diagonal of the indexed relation.** For a set `L` of vertices and a perfect matching `M`
+(with proof `p`), every `i` in `L` satisfies `pairRel L p i i`.
 
 Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public theorem pairRel_refl (L : Set V) {M : G.Subgraph} (p : M.IsPerfectMatching) (i : L) :
@@ -283,8 +284,8 @@ public noncomputable def rightLabel {L R : Set V} (bi : G.IsBipartiteWith L R) {
   left_inv x := Subtype.ext (inv p x)
   right_inv y := Subtype.ext (inv p y)
 
-/-- **The right label identifies the matched edge.** The indexing bijection and the
-relation on indices refer to the given graph and its actual matched pairs.
+/-- **The right label identifies the matched edge.** For a graph bipartite with parts `L` and `R`
+and a perfect matching `M`, each `i` in `L` is matched in `M` with `rightLabel bi p i`.
 
 Source: Villarreal, [Theorem 1.1(a), p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public theorem matched_label {L R : Set V} (bi : G.IsBipartiteWith L R) {M : G.Subgraph} (p :
@@ -349,8 +350,8 @@ public theorem uniform_iff_labeling [Finite V] {L R : Set V} (bi : G.IsBipartite
       rfl)).trans (left v)
     simpa only [pairRel, lab] using trans i j k
 
-/-- **One leaf on every matched edge.** At least one of the two endpoints has no other
-neighbor in the original graph. On the two-vertex tree both endpoints qualify.
+/-- **One leaf on every matched edge.** `Pendant M` holds when, for each edge `xy` of `M`, at least
+one of `x` and `y` has no neighbor in the original graph other than the other endpoint.
 
 Source: Villarreal, [Corollary 1.2, pp. 2–3](https://arxiv.org/pdf/math/0606479v2#page=2), degree-one endpoints. -/
 @[expose] public def Pendant (M : G.Subgraph) : Prop := ∀ ⦃x y⦄, M.Adj x y →
@@ -511,10 +512,10 @@ private lemma base_tree {W : Type*} {H : SimpleGraph W} (tree : G.IsTree) (e : c
   refine ⟨⟨fun x y => shrink ((t.connected (x, false) (y, false)).some)⟩, t.isAcyclic.comap core
     (fun _ _ eq => congrArg Prod.fst eq)⟩
 
-/-- **Corona classification of well-covered trees.** A finite tree with at least two
-vertices is well-covered exactly when it is isomorphic to a tree with one private leaf
-adjoined to each vertex. The core is exhibited as an induced subtree of the given tree;
-no particular labeling or canonical choice at the two-vertex tree is required.
+-- No particular labeling or canonical choice at the two-vertex tree is required.
+/-- **Corona classification of well-covered trees.** A finite tree `G` with at least two vertices is
+well-covered exactly when, for some set `C` of its vertices inducing a subtree, `G` is isomorphic to
+the corona of that induced subtree, obtained by adjoining one new leaf to each vertex.
 
 Source: derived from Villarreal, [Corollary 1.2, pp. 2–3](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public theorem tree_iff_corona [Finite V] [Nontrivial V] (tree : G.IsTree) : Uniform G ↔ ∃ C :
