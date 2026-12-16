@@ -11,7 +11,7 @@ Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Consider a p
 ## Proof depends on
 
 - [A subspace polynomial relative to a finite field](subspace-polynomial.md), for divisibility by $X^{q^n}-X$ in the specified polynomial ring.
-- [Alg equiv of card eq](../../../FieldTheory/finite-fields/nonempty-alg-equiv-of-card-eq.md), for the fact used there that every element of a finite field of cardinality $Q$ is a root of $X^Q-X$.
+- [Every element of a field with $q$ elements satisfies $a^q = a$](../../../FieldTheory/finite-fields/structure-of-finite-fields/every-element-is-a-root-of-x-pow-q-sub-x.md), for vanishing of $X^Q-X$ on the field of cardinality $Q$.
 - [Double root criterion](../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), since the derivative of $X^{q^n}-X$ is $-1$.
 
 ## Expansion

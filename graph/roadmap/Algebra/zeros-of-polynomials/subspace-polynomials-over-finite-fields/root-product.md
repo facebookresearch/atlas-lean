@@ -21,7 +21,7 @@ This is the unique subspace polynomial relative to $F$ whose root set is $V$. Th
 
 ## Expansion
 
-The ingredients are the linearized form of the product over a finite vector space, and recovery of a monic split polynomial from its roots with multiplicity.
+One input still needs to be supplied: for a finite $\mathbb F_q$-subspace $V$, the product over $V$ has only powers $X^{q^j}$. The uniqueness step then uses the factorization of a monic polynomial with the prescribed simple roots.
 
 ## Related results
 
@@ -29,4 +29,5 @@ The ingredients are the linearized form of the product over a finite vector spac
 
 ## Sources
 
-- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), IEEE Trans. Inform. Theory 62 (2016), 1157–1165; arXiv:1404.7739v3, §II, paragraph after Definition 1 and paragraph before Lemma 2, and Lemma 2, p. 3. The paper recalls linearization of the root product and identifies it with the unique subspace polynomial for the root set.
+- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), IEEE Trans. Inform. Theory 62 (2016), 1157–1165; locators in arXiv:1404.7739v3, §II, paragraphs after Definition 1 and before Lemma 2, and Lemma 2, p. 3. Before Lemma 2 the authors use the linearized form of the root product, which they attribute to MacWilliams and Sloane; Lemma 2 identifies a subspace by its polynomial.
+- F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*, North-Holland, p. 118, as cited in Ben-Sasson–Etzion–Gabizon–Raviv, arXiv:1404.7739v3, §II, p. 3. (not read; unverified)
