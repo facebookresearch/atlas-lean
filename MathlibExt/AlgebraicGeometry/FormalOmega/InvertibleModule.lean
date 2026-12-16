@@ -53,7 +53,7 @@ universe u v w
 
 open scoped TensorProduct
 
-/-- If `Q` is finite projective, the set of primes `x` with `range f ≤ x • ⊤` is closed. -/
+/-- If `Q` is projective, the set of primes `x` with `range f ≤ x • ⊤` is closed. -/
 theorem Module.isClosed_setOf_range_le_smul_top
     {R : Type*} [CommRing R] {P Q : Type*} [AddCommGroup P] [Module R P] [AddCommGroup Q]
     [Module R Q] [Module.Projective R Q] (f : P →ₗ[R] Q) :
