@@ -7,7 +7,7 @@ For a commutative algebra over a field $k$, geometric reducedness means that no 
 - [Geometric reducedness of an algebra over a commutative ring](geometric-reducedness-of-an-algebra.md)
 - [Testing geometric reducedness over a field using its algebraic closure](testing-after-algebraic-closure.md)
 
-## Descent and finite generation
+## Descent over a field
 
 - [Geometric reducedness descends along an injective algebra map over a field](descent-through-an-injection.md)
 
@@ -24,5 +24,5 @@ For a commutative algebra over a field $k$, geometric reducedness means that no 
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Definition 10.43.1, §10.43](https://stacks.math.columbia.edu/tag/05DS), geometric reducedness for commutative algebras over fields.
+- The Stacks Project, [Definition 10.43.1 (Tag 030S)](https://stacks.math.columbia.edu/tag/030S), individual tag page of 16 December 2026, for geometric reducedness over a field.
 - The Stacks Project, *Commutative Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 10.44.4, Tag 030V](https://stacks.math.columbia.edu/tag/030V), conditions (4) and (5).
