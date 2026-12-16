@@ -39,14 +39,14 @@ variable {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K]
 
 /-- **Commutators of two idempotent matrices.**
 
-A matrix in this set has the form $PQ-QP$ with $P^2=P$ and $Q^2=Q$. Neither idempotent is
-required to be self-adjoint.
+For a finite index type $I$, this is the set of all $PQ-QP$ with $P,Q$ idempotent complex
+$I\times I$ matrices ($P^2=P$, $Q^2=Q$). Neither idempotent is required to be self-adjoint.
 
 Source: L. W. Marcoux, H. Radjavi and Y. Zhang, *Around the closures of the set of commutators
 and the set of differences of idempotent elements of B(H)*,
 J. Operator Theory 91 (2024), no. 1, 97–124,
 [DOI](https://doi.org/10.7900/jot.2022feb07.2396), read in
-[arXiv:2205.09043v1](https://arxiv.org/pdf/2205.09043v1#page=1), §1.1, pp. 1–2 (the set
+[arXiv:2205.09043v1](https://arxiv.org/pdf/2205.09043v1#page=2), §1.2, p. 2 (the set
 $\mathcal C_{\mathcal E}$). -/
 @[expose] public def commutators (I : Type*) [Fintype I] : Set (Matrix I I ℂ) :=
   {A | ∃ P Q : Matrix I I ℂ, P * P = P ∧ Q * Q = Q ∧ P * Q - Q * P = A}
@@ -97,7 +97,8 @@ private lemma blocks (A : M I) (B : M K) (a : exactC A) (b : exactC B) :
 
 /-- **An exact commutator of idempotents is conjugate to its negative by an involution.**
 
-For $A=PQ-QP$, the matrix $2P-I$ squares to the identity and anticommutes with $A$.
+If a complex square matrix $A$ equals $PQ-QP$ for idempotents $P,Q$, then some invertible
+$S$ with $S^2=I$ satisfies $SAS^{-1}=-A$.
 
 Source: L. W. Marcoux, H. Radjavi and Y. Zhang, *Around the closures of the set of commutators
 and the set of differences of idempotent elements of B(H)*,
@@ -306,10 +307,6 @@ For a complex $n\times n$ matrix $T$, let $\chi_T(z)=\det(zI-T)$. In the Euclide
 norm, $T$ belongs to the closure of $\{PQ-QP:P^2=P,\ Q^2=Q\}$ exactly when
 
 $$\chi_T(-z)=(-1)^n\chi_T(z)\qquad\text{for every }z\in\mathbb C.$$
-
-Nonzero eigenvalues occur in opposite pairs with equal algebraic multiplicities. Their
-geometric multiplicities need not match, since this characterizes limits, not just exact
-commutators.
 
 Source: L. W. Marcoux, H. Radjavi and Y. Zhang, *Around the closures of the set of commutators
 and the set of differences of idempotent elements of B(H)*,
