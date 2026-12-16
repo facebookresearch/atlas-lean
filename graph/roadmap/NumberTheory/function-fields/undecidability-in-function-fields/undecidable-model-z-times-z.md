@@ -14,9 +14,10 @@ The existential theory of $\mathcal{S}$, the set of existential first-order sent
 
 ## Expansion
 
-- Define the positive-existential theory of a structure: the set of existential first-order sentences without negation in its language that are true in it (used without proof in Eisentraeger, 2004, proof of Proposition 2.2).
-- Prove that the positive-existential theory of the integers with addition and multiplication is undecidable (used without proof in Eisentraeger, 2004, proof of Proposition 2.2).
+- Define the positive-existential theory of a structure: the set of existential first-order sentences without negation in its language that are true in it (used without proof in Eisentraeger, 2006, arXiv:math/0609540v1, proof of Proposition 2.2).
+- Prove that the positive-existential theory of the integers with addition and multiplication is undecidable (used without proof in Eisentraeger, 2006, arXiv:math/0609540v1, proof of Proposition 2.2).
 
 ## Sources
 
 - Kirsten Eisenträger (Eisentraeger), *Hilbert's tenth problem for function fields of varieties over $\mathbb{C}$*, Int. Math. Res. Not. 2004, no. 59, 3191–3205, https://doi.org/10.1155/S1073792804141354, arXiv:math/0609540v1, Proposition 2.2 and its proof.
+- arXiv:math/0609540v1 (2006), read; published as Kirsten Eisenträger, *International Mathematics Research Notices* 2004, no. 59, 3191–3205.
