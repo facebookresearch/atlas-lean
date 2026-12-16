@@ -17,9 +17,9 @@ public import Mathlib.Algebra.Group.Conj
 # Realizing the nilpotent Jordan forms of two products
 
 For equal block sizes take a nilpotent Jordan block and an identity matrix. For adjacent sizes,
-combine the projection dropping the first coordinate with the inclusion omitting the last. The
-resulting two rectangular matrices yield the superdiagonal shift in both orders. These choices
-can be made independently on each matched pair of blocks.
+combine the projection dropping the first coordinate with the inclusion that appends a zero last
+coordinate. The resulting two rectangular matrices yield the superdiagonal shift in both orders.
+These choices can be made independently on each matched pair of blocks.
 -/
 
 public section
@@ -72,9 +72,9 @@ be paired with a missing block. Each similarity uses the coordinates of its own 
 Source: R. A. Lippert and G. Strang, *The Jordan forms of AB and BA*, Electron. J. Linear
 Algebra 18 (2009), 281–288 (https://doi.org/10.13001/1081-3810.1313), Theorem 3.3 and its
 construction, pp. 286–287, and Corollary 3.4, p. 287, for transport by separate similarities
-(https://journals.uwyo.edu/index.php/ela/article/download/627/627#page=6). The formulation for
-arbitrarily labeled matched blocks, including empty families, over any field with the displayed
-Jordan forms is derived here. -/
+(https://journals.uwyo.edu/index.php/ela/article/download/627/627#page=6), over any field. The
+formulation for any finite labeling of matched blocks, rather than sorted partitions, including
+empty families, is derived here. -/
 theorem exists_mul_swap_of_nilpotent_jordan_blocks {ι m n : Type*}
     [Finite ι] [DecidableEq ι] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (p q : ι → ℕ) (h : ∀ i, p i ≤ q i + 1 ∧ q i ≤ p i + 1)
