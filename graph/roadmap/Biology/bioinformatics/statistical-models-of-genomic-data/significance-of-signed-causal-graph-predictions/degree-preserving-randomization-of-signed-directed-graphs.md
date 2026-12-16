@@ -9,11 +9,13 @@
 - a *strong quadrilateral*: edges $(a, b)$, $(c, d)$ of one sign together with edges $(a, d)$, $(c, b)$ of the opposite sign; swapping all four signs stays in $\mathcal F(G)$ but neither single switch is legal, since each would create a parallel edge;
 - a *strong triangle*: a 3-cycle $(a, b), (b, c), (c, a)$ of one sign together with the reversed 3-cycle of the opposite sign; flipping both stays in $\mathcal F(G)$ but neither single flip is legal.
 
-If, however, there are three same-sign edges $(a_1, a_2)$, $(b_1, b_2)$, $(c_1, c_2)$ disjoint from each other and from $\{a, b, c\}$, a strong triangle on $a, b, c$ can be flipped by a sequence of legal same-sign moves: three switches that open the triangle using the auxiliary edges, one triangle flip, three switches that close it, and two switches that restore the auxiliary edges.
-
 ## Proof sketch
 
-The obstructions arise because the sign constraint forbids exactly the intermediate states that an unsigned chain would pass through: in a strong quadrilateral the opposite-sign edges occupy the targets of both switches. In large sparse networks auxiliary disjoint edges are abundant, so local obstructions can be bypassed, which motivates the practical sampler: repeatedly draw two edges uniformly, reject if their signs differ, perform an edge switch if they share no endpoint, or a triangle flip if they share one endpoint and lie on a directed triangle, rejecting illegal moves. Connectedness is global and costly to check, so it is verified only every $K$ steps, reverting to the last connected state on failure and adapting $K$ multiplicatively. The sampler's uniformity rests on the assumption that these moves connect $\mathcal F(G)$ in the sparse regime; the obstructions show that this is not automatic.
+Each switch on a strong quadrilateral is blocked because its two replacement arcs already have edges of the opposite sign. The source uses the prospect of getting around obstructions like this to motivate a sampler: draw two edges uniformly, then try a switch if they are disjoint or a triangle flip if they are on a directed triangle, requiring matching signs. The sampler checks connectivity in batches, rolls back after a failed check and adjusts the batch size multiplicatively (Results, “Causal Graph Randomization”, Algorithm). The sampler's uniformity rests on the assumption that these moves connect $\mathcal F(G)$ in the sparse regime; the obstructions show that this is not automatic.
+
+## Remarks
+
+The source's claims beyond the statement above. Chindelevitch et al. suggest that auxiliary edges can often help bypass local obstructions in large sparse graphs. For a strong triangle they illustrate a sequence that uses three disjoint auxiliary edges, away from the triangle and of the same sign as one of its cycles. Three switches remove that cycle, a triangle flip reverses the other, and five more switches install the first cycle with its orientation reversed and restore the auxiliary edges (Results, “Causal Graph Randomization”, challenges and Figure 6).
 
 ## Sources
 
