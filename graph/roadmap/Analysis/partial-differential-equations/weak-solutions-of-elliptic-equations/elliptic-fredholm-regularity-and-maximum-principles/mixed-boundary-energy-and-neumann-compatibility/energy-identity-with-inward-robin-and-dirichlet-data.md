@@ -18,7 +18,7 @@ The unknown normal derivative on the Dirichlet portion is not replaced by Robin 
 
 ## Proof depends on
 
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply the Euclidean divergence formula to $u\nabla u$; the outward boundary flux is $-u\partial_\nu u$. Substituting the two different boundary conditions gives the displayed terms.
+- [Green's first identity](../../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): the normal in this problem points inward, opposite to the outward flux.
 
 ## Sources
 
