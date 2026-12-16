@@ -23,8 +23,8 @@ These are identities in $L^2(\mathbb R^3)$; the derivative is taken in that spac
 ## Expansion
 
 - Prove that for $M > 0$ the function $g_M = \mathcal F^{-1}\bigl[\tfrac{\sin(|\xi| t)}{|\xi|} 1_{|\xi| \le M}\bigr]$ on $\mathbb R^3$ is $g_M(x) = (2\pi)^{-3/2} \tfrac{\pi}{|x|} k_M(|x|)$, where $k_M(r) = \int_{-M}^{M} [\cos((t - r)\alpha) - \cos((t + r)\alpha)]\, d\alpha$ (Driver, 2003, first proof of Theorem 47.4, pp. 977–978).
-- Prove that $\mathcal F^{-1}\bigl[\tfrac{\sin(|\xi| t)}{|\xi|} \hat h\bigr] = \lim_{M \to \infty} g_M * h$ (Driver, 2003, first proof of Theorem 47.4, p. 978).
-- Prove that $(g_M * h)(x) = \tfrac{1}{2\pi} \operatorname{Re} \int_{-M}^{M} \int_{-\infty}^{\infty} e^{i(t - \rho)\alpha} \rho (M_\rho h)(x)\, d\rho\, d\alpha$ (Driver, 2003, first proof of Theorem 47.4, p. 978).
+- Prove that $\mathcal F^{-1}\bigl[\tfrac{\sin(|\xi| t)}{|\xi|} \hat h\bigr] = \lim_{M \to \infty} (2\pi)^{-3/2}\, g_M * h$, where $*$ is the convolution $(g * h)(x) = \int_{\mathbb R^3} g(x - y) h(y)\, dy$ (Driver, 2003, first proof of Theorem 47.4, p. 978).
+- Prove that $(2\pi)^{-3/2} (g_M * h)(x) = \tfrac{1}{2\pi} \operatorname{Re} \int_{-M}^{M} \int_{-\infty}^{\infty} e^{i(t - \rho)\alpha} \rho (M_\rho h)(x)\, d\rho\, d\alpha$ (Driver, 2003, first proof of Theorem 47.4, p. 978).
 - Prove that this expression tends to $t (M_t h)(x)$ as $M \to \infty$ (Driver, 2003, first proof of Theorem 47.4, p. 978).
 
 ## Sources
