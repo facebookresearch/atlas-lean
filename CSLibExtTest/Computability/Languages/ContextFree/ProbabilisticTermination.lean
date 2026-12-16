@@ -221,7 +221,8 @@ private theorem test_membership :
     (fun a : List Bool => decide (a.length ≠ 1)) ∈ eventualTermination ∧
       MeasurableSet (eventualTermination ∩ BinaryTreeAddressLaw.branchAt []) := by
   refine ⟨terminationByDepth_subset_eventualTermination 2 ?_,
-    measurableSet_eventualTermination.inter (BinaryTreeAddressLaw.measurableSet_branchAt [])⟩
+    (MeasurableSet.iUnion measurableSet_terminationByDepth).inter
+      (BinaryTreeAddressLaw.measurableSet_branchAt [])⟩
   exact Or.inr ⟨⟨rfl, Or.inl rfl⟩, Or.inl rfl⟩
 
 
