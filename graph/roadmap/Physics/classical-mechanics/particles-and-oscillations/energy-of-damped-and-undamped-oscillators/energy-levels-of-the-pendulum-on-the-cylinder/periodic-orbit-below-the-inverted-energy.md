@@ -16,7 +16,6 @@ For each energy $0<E<2$, the full level $H^{-1}(E)$ on the pendulum phase cylind
 
 - Prove that solving the energy equation for the velocity gives $H^{-1}(E)=\lbrace([\theta],v):v=\pm\sqrt{2(E-1+\cos\theta)}\rbrace$ (Teschl, 2012, Section 6.7, (6.45) and (6.47), p. 203).
 - Prove that for $0<E<2$ the two graphs $v=\pm\sqrt{2(E-1+\cos\theta)}$ over the closed arc $\lbrace\theta:1-\cos\theta\le E\rbrace$ meet exactly at its two turning points, where $v=0$ (not covered in Teschl, 2012, Section 6.7).
-- Prove that for $0<E<2$ the level $H^{-1}(E)$ is homeomorphic to a circle (stated without proof in Teschl, 2012, Section 6.7, p. 205).
 - Prove that an invariant set homeomorphic to a circle that contains no equilibrium is the orbit of one nonconstant periodic solution (used without proof in Teschl, 2012, Section 6.7, p. 205).
 
 ## Sources
