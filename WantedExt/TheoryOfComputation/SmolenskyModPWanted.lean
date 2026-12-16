@@ -32,8 +32,8 @@ namespace Cslib.Complexity.Classes
 /-- **Razborov–Smolensky: $\mathrm{MOD}_p$ is not in $\mathsf{ACC}^0(q)$.** For distinct primes
 $p$ and $q$, the decision problem $\mathrm{MOD}_p$, which accepts a bitstring exactly when the
 number of its true entries is not divisible by $p$, is not in
-$\mathsf{ACC}^0(q) = \mathsf{AC}^0[q]$ (`AC0Mod q`). That is, there are no depth bound $d$,
-polynomial $P$ with natural-number coefficients and family $(C_n)$ of well-formed flat Boolean
+$\mathsf{ACC}^0(q) = \mathsf{AC}^0[q]$. That is, there are no depth bound $d$, polynomial $P$
+with natural-number coefficients and family $(C_n)$ of well-formed flat Boolean
 circuits, $C_n$ on $n$ inputs, built from input, constant and NOT gates, unbounded fan-in AND and
 OR gates and mod gates of modulus $q$, such that for every $n$, $C_n$ has at most $P(n)$ gates and
 depth at most $d$, and for every bitstring $x$ of length $n$, $\mathrm{MOD}_p(x)$ is true if and
@@ -41,8 +41,8 @@ only if $C_n$ has a last gate and its value on $x$ is true. The family need not 
 gate of modulus $q$ is true exactly when the number of its true inputs, counted with multiplicity,
 is divisible by $q$.
 
-Its case $p = 2$, $q = 3$ is `MetaMathlibExt.Complexity.KeyTheorems.Smolensky.smolensky`, as
-$\mathrm{MOD}_2$ is the parity language (`modDec_two`).
+Its case $p = 2$, $q = 3$ says that the parity language is not in $\mathsf{AC}^0[3]$, as
+$\mathrm{MOD}_2$ is the parity language.
 
 Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of
 2007-01-08, Section 13.2: Theorem 13.5 and its proof for parity versus $\mathsf{ACC}^0(3)$
