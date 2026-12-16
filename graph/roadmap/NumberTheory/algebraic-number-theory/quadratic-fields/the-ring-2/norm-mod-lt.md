@@ -1,4 +1,4 @@
-# The remainder is smaller than the divisor in $\mathbb{Z}(\sqrt{-2})$
+# The remainder is smaller than the divisor in $\mathbb{Z}[\sqrt{-2}]$
 
 Let $x, y$ be
 elements of $\mathbb{Z}[\sqrt{-2}]$ with $y \ne 0$, and let $N(a + b\sqrt{-2}) = a^2 + 2b^2$ be

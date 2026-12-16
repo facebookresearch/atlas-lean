@@ -435,11 +435,10 @@ $\prod_{j < n} \varphi_G(s / 2^j)^{2^j}$ converge as $n \to \infty$.
 
 Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
 read in the preprint arXiv:1511.07506v1, Theorem 4.3 (iii) and Remark 4.4 (pp. 11–12), which give
-this convergence on $\mathbb{R}$, with $A > 0$ and $p \le 2$, from the bound
-$|\ln \varphi_G(s)| \le A |s|^p$ for $|s| \le s_0$, and by Remark 4.4 from the same bound on
-$\varphi_G - 1$; the proof follows the source's, the factors $\varphi_G(s / 2^j)^{2^j}$ differing
-from $1$ by amounts summable in $j$, and the statement for every $p > 1$, on every real inner
-product space and for every real $A$ is derived here. -/
+this convergence on $\mathbb{R}$, with $A > 0$, from the bound $|\ln \varphi_G(s)| \le A |s|^p$
+for $|s| \le s_0$, and by Remark 4.4 from the same bound on $\varphi_G - 1$; the proof follows the
+source's, the factors $\varphi_G(s / 2^j)^{2^j}$ differing from $1$ by amounts summable in $j$, and
+the statement on every real inner product space and for every real $A$ is derived here. -/
 theorem exists_tendsto_prod_charFun_of_norm_le {G : ProbabilityMeasure E} {A p t₀ : ℝ}
     (hp : 1 < p) (ht₀ : 0 < t₀)
     (hbound : ∀ t : E, t ≠ 0 → ‖t‖ ≤ t₀ → ‖1 - charFun (G : Measure E) t‖ ≤ A * ‖t‖ ^ p)

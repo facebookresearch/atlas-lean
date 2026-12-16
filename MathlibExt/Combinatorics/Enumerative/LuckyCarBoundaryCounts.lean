@@ -12,7 +12,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import MathlibExt.Combinatorics.Enumerative.LuckyCars
 import MathlibExt.Combinatorics.Enumerative.MeteredParkingShuffleCount
-import MathlibExt.Combinatorics.Enumerative.PollakPartialParkingFunctions
+public import MathlibExt.Combinatorics.Enumerative.PollakPartialParkingFunctions
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.List.GetD
@@ -47,8 +47,8 @@ namespace MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
 
 open MetaMathlibExt MetaMathlibExt.PollakPartialParking Finset
 
-/-- Counting a filter through an enumeration of a set that contains it. -/
-private theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a ≃ ↥s)
+-- Counting a filter through an enumeration of a set that contains it.
+public theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a ≃ ↥s)
     (p : Fin b → Prop) [DecidablePred p] (hp : ∀ i, p i → i ∈ s) :
     (univ.filter fun i => p (e i)).card = (univ.filter p).card := by
   refine card_nbij (fun i => (e i).val) ?_ ?_ ?_
@@ -196,7 +196,8 @@ private theorem replay {n : ℕ} (f : Fin n → Fin n) (hf : LinSuccess n n f) (
     exact replay f hf i (j + 1) (by omega) _ (linOccAux_succ_some _ _ _ _ _ ho _ b take)
 termination_by i.val - j
 
-private theorem spot_assign {n : ℕ} (f : Fin n → Fin n) (hf : LinSuccess n n f) (i : Fin n) :
+-- For a successful linear run, the list-based greedy outcome is the linear assignment.
+public theorem spot_assign {n : ℕ} (f : Fin n → Fin n) (hf : LinSuccess n n f) (i : Fin n) :
     parkSpots f i = linAssign n n f hf i := by
   simpa [parkSpots] using replay f hf i 0 (Nat.zero_le _) ⟨∅, by simp⟩ rfl
 
@@ -409,7 +410,9 @@ private theorem zero_fiber_card {m : ℕ} (Z : Finset (Fin (m + 1))) :
         rw [← hval, put_e, Fin.succ_pred]
     exact ⟨a, (mem_filter_univ _).mpr ((good a).mp (by rw [he]; exact hp)), he⟩
 
-private theorem partial_rat (a m : ℕ) (ham : a ≤ m) :
+-- The count of partial parking functions (as reported in Butler et al., Proposition 8, a
+-- generalization of Pollak's count) in `ℚ`, with an integer exponent.
+public theorem partial_rat (a m : ℕ) (ham : a ≤ m) :
     (Nat.card {f : Fin a → Fin m // IsPartialParkingFunction a m f} : ℚ) =
       ((m + 1 : ℚ) - a) * (m + 1 : ℚ) ^ ((a : ℤ) - 1) := by
   rw [Nat.card_eq_fintype_card, card_partial a m ham]
@@ -465,7 +468,8 @@ private theorem left_fibers (m : ℕ) (i : Fin (m + 1)) :
   rw [e, Nat.cast_sub htm]
   congr 1; ring
 
-private theorem subset_moments {α : Type*} (s : Finset α) (x : ℚ) :
+-- The binomial sums over the subsets of `s` with weight `x` per element, and their derivative.
+public theorem subset_moments {α : Type*} (s : Finset α) (x : ℚ) :
     (∑ t ∈ s.powerset, x ^ t.card) = (1 + x) ^ s.card ∧
       (∑ t ∈ s.powerset, (t.card : ℚ) * x ^ t.card) =
         s.card * x * (1 + x) ^ (s.card - 1) := by

@@ -1,6 +1,6 @@
 # A holomorphic universal cover factors through another holomorphic cover
 
-Suppose $p:E\to B$ and $q:X\to B$ are holomorphic covering maps of plane domains and $X$ is simply connected. There exists a holomorphic covering map $s:X\to E$ such that $q=p\circ s$. The conclusion is a covering projection onto $E$, not merely a holomorphic map into one local sheet.
+Let $E,B,X$ be plane domains. Suppose $p:E\to B$ and $q:X\to B$ are holomorphic covering maps of plane domains and $X$ is simply connected. There exists a holomorphic covering map $s:X\to E$ such that $q=p\circ s$. The conclusion is a covering projection onto $E$, not merely a holomorphic map into one local sheet.
 
 ## Depends on
 
@@ -10,6 +10,7 @@ Suppose $p:E\to B$ and $q:X\to B$ are holomorphic covering maps of plane domains
 
 ## Proof depends on
 
+- [Global extension of a continuable function element](../analytic-continuation-and-monodromy/global-extension-of-a-function-element.md)
 - [Every local inverse sheet continues along every path in the base](unrestricted-continuation-of-inverse-branches.md): the exercise points to unrestricted continuation of local inverses of the intermediate covering map.
 
 ## Expansion
