@@ -86,10 +86,10 @@ theorem exists_contracting_sequence_to_boundary {s : Set X} {z : X} (hz : z ∈ 
     · simp
     · simpa only [dist_comm (u (j+1)) (u (i+1)),dist_comm (u j) (u i)] using forward h
 
-/-- **An incomplete metric space contains an arbitrarily small closed contracting orbit.**
-For every positive $D$ and $0<K<1$ there is a closed subspace of pairwise distances less
-than $D$, enumerated bijectively by the natural numbers, whose successor map is
-$K$-Lipschitz. Thus the map has no fixed point, and every point lies on one forward orbit.
+/-- **An incomplete metric space contains arbitrarily small closed sets with a contracting shift.**
+Let $X$ be a metric space that is not complete. For every $D>0$ and $0<K<1$ there is a closed
+subspace of $X$ of pairwise distances less than $D$, enumerated bijectively by the natural numbers,
+whose successor map is $K$-Lipschitz.
 
 Source: proved here. -/
 theorem exists_closed_contracting_shift (hX : ¬ CompleteSpace X) {K : ℝ≥0} (hK : 0 < K)
