@@ -50,7 +50,7 @@ Source: T. Sarver, "Anticipating regret: why fewer options may be better",
 _Econometrica_ 76(2) (2008), 263–305,
 https://doi.org/10.1111/j.1468-0262.2008.00834.x, Appendix A, Lemma 6 (p. 289).
 Part 1 is Lemma 6, part 2 (cited by Sarver to Rockafellar (1970) and Schneider
-(1993, Theorem 1.7.5)); part 2 is used by Sarver in Appendix C.4. -/
+(1993, Theorem 1.7.5)); part 2 is used by Sarver in Appendix C.4. (not read; unverified) -/
 theorem_wanted menuSupportFunctions_mixture_union_singleton_ball
     (Z : Type*) [Fintype Z]
     (hcard : 2 ≤ Fintype.card Z)
