@@ -42,17 +42,18 @@ non-identity components of its special fibre.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- abstract integral Weierstrass models over $R$ and the freeness of
-  $H^0(\mathcal{W}^{\mathrm{sm}}, \Omega^1_{\mathcal{W}^{\mathrm{sm}}/R})$ (Conrad, Theorem 2.6), with
-  the Jacobian-criterion computation that $\omega_W$ is a generator, for item 3;
-- the criterion for minimality of a Weierstrass model through $R$-rational maps between Weierstrass
-  models, and an integral Weierstrass model $\mathcal{W}'$ with an open immersion
-  $\mathcal{E}^0 \hookrightarrow \mathcal{W}'^{\mathrm{sm}}$ (Conrad, Corollary 4.6 and Corollary 4.8,
-  as used in the proof of Theorem 5.5), for item 1;
-- the geometry of singular Weierstrass cubics over a field, for item 2 and for the type of the special
-  fibre of $\mathcal{E}^0$ (Conrad, proof of Theorem 5.5).
+- Define an abstract integral Weierstrass model of $E$ over $R$ as a pair $(\mathcal{W},i)$ of a proper flat $R$-scheme $\mathcal{W}$ and an isomorphism $i$ from its generic fibre to $E$, such that $\mathcal{W}$ is normal and its special fibre is one-dimensional, geometrically irreducible and smooth at the reduction of the $R$-point extending the identity of $E$ (Conrad, 2015, Section 2, Definition 2.4).
+- Prove that for an abstract integral Weierstrass model $X$ of $E$, with $R$-smooth locus $X^{\mathrm{sm}}$, the invertible sheaf $\Omega^1_{X^{\mathrm{sm}}/R}$ has a global generator (Conrad, 2015, Theorem 2.6).
+- Prove that for an abstract integral Weierstrass model $X$ of $E$, with $R$-smooth locus $X^{\mathrm{sm}}$, $H^0(X^{\mathrm{sm}},\mathcal{O}_{X^{\mathrm{sm}}})=R$ (Conrad, 2015, Theorem 2.6, proof).
+- Prove that for an abstract integral Weierstrass model $X$ of $E$, with $R$-smooth locus $X^{\mathrm{sm}}$, the $R$-module $H^0(X^{\mathrm{sm}},\Omega^1_{X^{\mathrm{sm}}/R})$ is free of rank one (Conrad, 2015, Theorem 2.6).
+- Prove that the Jacobian criterion identifies $dx/(2y+a_1x+a_3)$ as a generator of $\Omega^1_{\mathcal{W}^{\mathrm{sm}}/R}$ on the smooth locus of the integral Weierstrass equation (not covered in Conrad, 2015, Sections 2 and 5).
+- Prove that for integral Weierstrass models $\mathcal{W},\mathcal{W}'$ of $E$ with discriminants $\Delta,\Delta'$, the $R$-line of [invariant differentials](../weierstrass-curves/invariant-differential.md) of $\mathcal{W}^{\mathrm{sm}}$ is contained in that of $\mathcal{W}'^{\mathrm{sm}}$ inside $H^0(E,\Omega^1_{E/K})$ if and only if $\operatorname{ord}(\Delta)\le\operatorname{ord}(\Delta')$, with equality of orders exactly when $\mathcal{W}$ and $\mathcal{W}'$ are isomorphic as models of $E$ (Conrad, 2015, Corollary 4.6).
+- Prove that there exists an integral [Weierstrass model](../reduction-of-elliptic-curves/weierstrass-model.md) $\mathcal{W}'$ of $E$ with an [open immersion](../../../Geometry/ringed-spaces/open-immersions/open-immersions-of-presheafed-spaces/open-immersion.md) $\mathcal{E}^0\hookrightarrow\mathcal{W}'^{\mathrm{sm}}$ extending the identity on $E$ (Conrad, 2015, Corollary 4.8).
+- Prove that an integral Weierstrass model $\mathcal{W}'$ of $E$ whose smooth locus contains $\mathcal{E}^0$ as an open subscheme, as models of $E$, is minimal (stated without proof in Conrad, 2015, proof of Theorem 5.5).
+- Prove that the $R$-rational map $\mathcal{W}\dashrightarrow\mathcal{W}'$ induced by $\mathcal{W}^{\mathrm{sm}}\to\mathcal{E}^0\hookrightarrow\mathcal{W}'^{\mathrm{sm}}$ extends to an isomorphism when $\mathcal{W}'$ is minimal (used without proof in Conrad, 2015, Theorem 5.5).
+- Prove that the special fibre of an integral Weierstrass model is smooth exactly when its Weierstrass discriminant is a unit of $R$ (not covered in Conrad, 2015, Example 5.3 and proof of Theorem 5.5).
+- Prove that the smooth locus of a singular Weierstrass cubic over an algebraically closed field, with identity the point at infinity, is isomorphic as an algebraic group to $\mathbb{G}_a$ in the cuspidal case (not covered in Conrad, 2015, proof of Theorem 5.5).
+- Prove that the smooth locus of a singular Weierstrass cubic over an algebraically closed field, with identity the point at infinity, is isomorphic as an algebraic group to $\mathbb{G}_m$ in the nodal case (not covered in Conrad, 2015, proof of Theorem 5.5).
 
 ## Sources
 
