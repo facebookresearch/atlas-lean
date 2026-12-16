@@ -38,10 +38,13 @@ evenly over that window.
 ## Conventions
 
 Where this description leaves a choice open, the choices of Michael A. Bender, Erik D. Demaine,
-Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM Journal on Computing 35(2) (2005), Section
+Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section
 2.3, are made:
 
-* the implicit tree is perfect: there are $2^h$ segments, all of $s$ slots;
+* the implicit tree is perfect: the number of segments is a power of $2$, here $2^h$ (that source
+  asks for segments of $\Theta(\log P)$ slots each, $P$ the size of the array, without saying that
+  they all have the same size; that every segment has the same number $s$ of slots is this
+  module's choice);
 * the thresholds satisfy that source's
   $0 < \rho_{\mathrm{leaf}} < \rho_{\mathrm{root}} < \tau_{\mathrm{root}} < \tau_{\mathrm{leaf}}$
   with $\tau_{\mathrm{leaf}} = 1$, the upper threshold at the leaves;
@@ -80,10 +83,10 @@ repeat). Segment $j$, for $j < 2^h$, is the run of slots $j s, \dots, (j + 1) s 
 array has $\Theta(N)$ slots and segments of $\Theta(\log N)$ slots, for $N$ the number of held
 elements, is a condition on families of arrays, defined separately.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 structure PackedMemoryArray (α : Type*) [LinearOrder α] (s h : ℕ) where
   /-- The content of each slot: `none` for a gap, `some a` for a slot holding `a`. -/
   slot : Fin (s * 2 ^ h) → Option α
@@ -98,10 +101,10 @@ variable {α : Type*} [LinearOrder α] {s h : ℕ}
 $A$ are the elements its slots hold, read from left to right with the gaps skipped, as a list. Its
 length is the number $N$ of elements that $A$ stores.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def elements (A : PackedMemoryArray α s h) : List α :=
   (List.ofFn A.slot).reduceOption
 
@@ -110,10 +113,10 @@ height $h$ over $2^h$ segments of $s$ slots, the capacity of a node of depth $d$
 $s \cdot 2^{h - d}$, the number of slots of its window, with truncated subtraction ($h - d = 0$
 when $d \ge h$).
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def capacity (s h d : ℕ) : ℕ := s * 2 ^ (h - d)
 
 /-- **Window of a node of a packed memory array.** The implicit complete binary tree of height $h$
@@ -122,10 +125,10 @@ The window of node $(d, i)$ is the set of slot indices $p$ with $i w \le p < (i 
 $w = s \cdot 2^{h - d}$ is its capacity. The root $(0, 0)$ has the whole array as its window, and
 the leaves $(h, j)$ have the segments.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def window (s h d i : ℕ) : Finset ℕ :=
   Finset.Ico (i * capacity s h d) ((i + 1) * capacity s h d)
 
@@ -133,10 +136,9 @@ def window (s h d i : ℕ) : Finset ℕ :=
 with $2^h$ segments of $s$ slots and a finite set $r$ of natural numbers, the occupancy of $r$ is
 the number of slots $p < s \cdot 2^h$ with $p \in r$ that hold an element of $A$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+Source: derived here, after Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 8 of the copy
+its authors post, which counts the elements held in the window of a node of its tree. -/
 def occupancy (A : PackedMemoryArray α s h) (r : Finset ℕ) : ℕ :=
   (Finset.univ.filter fun p : Fin (s * 2 ^ h) => (p : ℕ) ∈ r ∧ (A.slot p).isSome).card
 
@@ -144,10 +146,10 @@ def occupancy (A : PackedMemoryArray α s h) (r : Finset ℕ) : ℕ :=
 $2^h$ segments of $s$ slots, the count of node $(d, i)$ is the number of slots of its window that
 hold an element of $A$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def count (A : PackedMemoryArray α s h) (d i : ℕ) : ℕ :=
   A.occupancy (window s h d i)
 
@@ -156,10 +158,10 @@ segments of $s$ slots, a node of depth $d$ whose window holds $c$ elements has d
 $c / (s \cdot 2^{h - d})$, its number of elements divided by its capacity, a real number; it is
 $0$ when $s = 0$, by the convention $x / 0 = 0$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 noncomputable def density (s h d c : ℕ) : ℝ := (c : ℝ) / capacity s h d
 
 /-- **Density thresholds of a packed memory array.** Density thresholds are real numbers
@@ -168,14 +170,17 @@ the leaves and at the root and the upper threshold at the root, with
 $0 < \rho_{\mathrm{leaf}} < \rho_{\mathrm{root}} < \tau_{\mathrm{root}} < 1$. The upper threshold
 at the leaves is $1$. These are the conditions
 $0 < \rho_d < \rho_0 < \tau_0 < \tau_d = 1$ of the source, whose $\rho_d$ and $\tau_d$ are the
-thresholds at the leaves, of depth $d$, and $\rho_0$ and $\tau_0$ those at the root. The lower
-thresholds are the source's addition: it names them as its main difference from the structure of
-Itai, Konheim and Rodeh.
+thresholds at the leaves, of depth $d$, and $\rho_0$ and $\tau_0$ those at the root.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source claims: The source presents the lower thresholds as what chiefly sets its structure apart
+from that of Itai, Konheim and Rodeh (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post).
+
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 structure Thresholds where
   /-- The lower density threshold $\rho_{\mathrm{leaf}}$ at the leaves. -/
   lowerLeaf : ℝ
@@ -199,12 +204,17 @@ the lower density threshold of a node of depth $d$ in the implicit tree of heigh
 $\rho(d) = \rho_{\mathrm{root}} + \frac{d}{h} (\rho_{\mathrm{leaf}} - \rho_{\mathrm{root}})$,
 linear in $d$: $\rho(0) = \rho_{\mathrm{root}}$ at the root and, when $h > 0$,
 $\rho(h) = \rho_{\mathrm{leaf}}$ at the leaves. When $h = 0$ the single node, both root and
-leaf, gets $\rho_{\mathrm{root}}$, by the convention $x / 0 = 0$. Lower thresholds are the
-source's addition: it names them as its main difference from the structure of Itai, Konheim and
-Rodeh.
+leaf, gets $\rho_{\mathrm{root}}$, by the convention $x / 0 = 0$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy its authors post. -/
+Source claims: The source presents the lower thresholds as what chiefly sets its structure apart
+from that of Itai, Konheim and Rodeh (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post).
+
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
+Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy its authors post, for $h > 0$;
+the value for $h = 0$ is derived here, after that section, whose formulas divide by the depth of the
+leaves. -/
 noncomputable def Thresholds.lower (T : Thresholds) (h d : ℕ) : ℝ :=
   AffineMap.lineMap T.lowerRoot T.lowerLeaf ((d : ℝ) / h)
 
@@ -215,24 +225,27 @@ $\tau(0) = \tau_{\mathrm{root}}$ at the root and, when $h > 0$, $\tau(h) = 1$ at
 $h = 0$ the single node, both root and leaf, gets $\tau_{\mathrm{root}}$, by the convention
 $x / 0 = 0$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
+Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy its authors post, for $h > 0$;
+the value for $h = 0$ is derived here, after that section, whose formulas divide by the depth of the
+leaves. -/
 noncomputable def Thresholds.upper (T : Thresholds) (h d : ℕ) : ℝ :=
   AffineMap.lineMap T.upperRoot 1 ((d : ℝ) / h)
 
 /-- **Node of a packed memory array within its thresholds.** For density thresholds $T$, a node
 of depth $d$ in the implicit tree of height $h$ over segments of $s$ slots, holding $c$ elements,
 is within its thresholds when $\rho(d) \le c / (s \cdot 2^{h - d}) \le \tau(d)$, where $\rho(d)$
-and $\tau(d)$ are its lower and upper density thresholds and the middle term is its density. The
-lower thresholds are the source's addition: it names them as its main difference from the
-structure of Itai, Konheim and Rodeh.
+and $\tau(d)$ are its lower and upper density thresholds and the middle term is its density.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source claims: The source presents the lower thresholds as what chiefly sets its structure apart
+from that of Itai, Konheim and Rodeh (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post).
+
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def WithinThresholds (T : Thresholds) (s h d c : ℕ) : Prop :=
   T.lower h d ≤ density s h d c ∧ density s h d c ≤ T.upper h d
 
@@ -241,10 +254,9 @@ ancestor of depth $d \le h$ of segment $j$, the leaf $(h, j)$, is the node
 $(d, \lfloor j / 2^{h - d} \rfloor)$. This declaration is its index
 $\lfloor j / 2^{h - d} \rfloor$ among the nodes of depth $d$, which is $j$ for $d = h$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+Source: derived here, after Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 8 of the copy
+its authors post, which builds a perfect binary tree with the segments as its leaves. -/
 def ancestor (h d j : ℕ) : ℕ := j / 2 ^ (h - d)
 
 /-- **Segment of an element in a packed memory array.** For a packed memory array $A$ with $2^h$
@@ -253,10 +265,9 @@ fits in segment $j$ in sorted order: every element held by a slot $p < j s$ is a
 every element held by a slot $p \ge (j + 1) s$ is at least $x$. Several segments may be segments
 of $x$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+Source: derived here, after Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post, whose insertion first locates the leaf that is to receive the new element. -/
 def IsSegmentOf (A : PackedMemoryArray α s h) (x : α) (j : ℕ) : Prop :=
   j < 2 ^ h ∧ ∀ (p : Fin (s * 2 ^ h)) (a : α), A.slot p = some a →
     ((p : ℕ) < j * s → a ≤ x) ∧ ((j + 1) * s ≤ (p : ℕ) → x ≤ a)
@@ -265,8 +276,7 @@ def IsSegmentOf (A : PackedMemoryArray α s h) (x : α) (j : ℕ) : Prop :=
 $A$ a packed memory array with $2^h$ segments of $s$ slots, $j$ a segment and $d$ a depth, and for
 each depth $e \le h$ let $c_e$ be the number of elements of $A$ in the window of the ancestor of
 depth $e$ of segment $j$. Placing a new element in segment $j$ rebalances the ancestor of depth $d$
-of segment $j$ when one of the following holds, each density counting the new element (the source
-tests the ancestors before placing the element):
+of segment $j$ when one of the following holds, each density counting the new element:
 
 * $d = h$, and segment $j$ does not exceed its upper threshold: $(c_h + 1) / s \le \tau(h)$, with
   $x / 0 = 0$ when $s = 0$;
@@ -274,16 +284,21 @@ tests the ancestors before placing the element):
   depth $d$ holding $c_d + 1$ elements is within its thresholds; and for no depth $e$ with
   $d < e < h$ is the ancestor of depth $e$ holding $c_e + 1$ elements within its thresholds.
 
-In the first case the segment itself is rebalanced, as the source does for a leaf with
-free space; when $h > 0$ and $s > 0$, so that $\tau(h) = 1$, that case is $c_h < s$: the segment
-has a free slot. In the second case the nearest ancestor window within its thresholds is
-rebalanced. When segment $j$ exceeds its upper threshold and no ancestor of depth $d < h$ is
-within its thresholds, no depth is rebalanced.
+In the first case the segment itself is rebalanced; when $h > 0$ and $s > 0$, so that $\tau(h) = 1$,
+that case is $c_h < s$: the segment has a free slot. In the second case the nearest ancestor window
+within its thresholds is rebalanced. When segment $j$ exceeds its upper threshold and no ancestor of
+depth $d < h$ is within its thresholds, no depth is rebalanced.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source claims: The source rebalances a leaf that has a free slot by spreading its elements and the
+new one evenly over it; for a full leaf, it looks for the ancestor to rebalance, and rebalances it,
+before it places the new element (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post).
+
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def IsRebalanceDepth (T : Thresholds) (A : PackedMemoryArray α s h) (j d : ℕ) : Prop :=
   (d = h ∧ density s h h (A.count h j + 1) ≤ T.upper h h) ∨
     (T.upper h h < density s h h (A.count h j + 1) ∧ d < h ∧
@@ -296,15 +311,11 @@ which has $w = s \cdot 2^{h - d}$ slots starting at slot $i w$, when every run o
 slots of the window holds its proportional share of the $k$ elements up to less than one element:
 for all $a \le b \le w$, the number of slots among $i w + a, \dots, i w + b - 1$ that hold an
 element of $A$ differs from $(b - a) k / w$ by less than $1$. When $s = 0$, so that $w = 0$, the
-condition always holds. The source says only that the elements are spread evenly; this
-condition makes that precise. It rejects some layouts whose gaps between consecutive elements
-differ by at most one, such as four elements in the slots $0$, $3$, $6$ and $8$ of a window of ten
-slots.
+condition always holds.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+Source: derived here, after Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post, which asks for the elements to be spread evenly but gives no precise condition. -/
 def EvenlySpread (A : PackedMemoryArray α s h) (d i k : ℕ) : Prop :=
   ∀ a b : ℕ, a ≤ b → b ≤ capacity s h d →
     |(A.occupancy (Finset.Ico (i * capacity s h d + a) (i * capacity s h d + b)) : ℝ) -
@@ -326,17 +337,20 @@ stored elements of $A$, and there are a segment $j$ of $x$ in $A$ and a depth $d
 As a packed memory array, $A'$ holds its elements in sorted order, and it has the segments of $A$:
 the array is not resized. When, for every segment $j$ of $x$, segment $j$ holding $x$ exceeds its
 upper threshold and none of its ancestors of depth less than $h$, holding $x$, is within its
-thresholds, no array results from inserting $x$ into $A$. When the segment receiving $x$ has no
-free slot, the source instead tests its ancestors before placing $x$, spreads the elements
-of the ancestor it finds evenly over that ancestor's window, and then spreads $x$ and the elements
-of the segment evenly over the segment; the array it produces need not result from inserting $x$
-into $A$ as defined here. The source rebuilds the structure in a new array whenever the
-number of elements changes by a constant factor; that rebuilding is not modelled.
+thresholds, no array results from inserting $x$ into $A$.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
+Source claims: When the segment receiving the new element has no free slot, the source first goes up
+the tree to the nearest ancestor within its thresholds, spreads the elements of that ancestor evenly
+over its window, and then spreads the new element and the elements of the segment evenly over the
+segment. The source also rebuilds the structure in a new array each time the number of elements
+grows or shrinks by a constant factor (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
+its authors post).
+
+Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
 Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Implementation of Priority Queues* (ICALP 1981). -/
 def IsInsertion (T : Thresholds) (A : PackedMemoryArray α s h) (x : α)
     (A' : PackedMemoryArray α s h) : Prop :=
   A'.elements.Perm (x :: A.elements) ∧ ∃ j d, A.IsSegmentOf x j ∧ IsRebalanceDepth T A j d ∧
@@ -354,10 +368,10 @@ a two-sided bound up to constant factors that holds for all indices $i$ with $N_
 (eventually as $N_i \to \infty$). A family whose
 $N_i$ are bounded always qualifies, since an $N_0$ above them leaves no index to check.
 
-Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, "Cache-Oblivious B-Trees", SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, "A Sparse Table
-Implementation of Priority Queues" (ICALP 1981). -/
+Source: derived here, after Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+*Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 8 of the copy
+its authors post, which takes an array of size $P = cN$ for a constant $c$ and segments of
+$\Theta(\log P)$ slots. -/
 def IsThetaSized {ι : Type*} {s h : ι → ℕ} (A : (i : ι) → PackedMemoryArray α (s i) (h i)) :
     Prop :=
   (fun i => ((s i * 2 ^ h i : ℕ) : ℝ))
