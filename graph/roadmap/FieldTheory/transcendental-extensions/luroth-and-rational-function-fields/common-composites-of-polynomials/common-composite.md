@@ -15,6 +15,10 @@ for some nonconstant polynomials $u,v\in K[T]$.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Robert M. Beals, Joseph L. Wetherell and Michael E. Zieve, [*Polynomials with a common composite*](https://doi.org/10.1007/s11856-009-0105-y), *Israel Journal of Mathematics* **174** (2009), 93–117. Definition in §1, p. 1 of [arXiv:0707.1552v2](https://arxiv.org/pdf/0707.1552v2).
