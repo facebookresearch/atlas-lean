@@ -69,6 +69,33 @@ universe u
 
 /-! ## One stage -/
 
+/-- On a finite type, let `a, b, c : Ω → ℝ` with `0 ≤ a`, `∑ a = 1` and
+`∑ b = ∑ c`, and let `0 ≤ s` with `0 ≤ s * a w + b w - c w` for every `w`.
+Then `w ↦ a w + (b w - c w) / s` is the real mass function of some `PMF` on `Ω`
+(for `s = 0` this is `a`). -/
+private theorem exists_pmf_toReal_eq_add_sub_div {Ω : Type*} [Fintype Ω]
+    (a b c : Ω → ℝ) (s : ℝ) (ha0 : ∀ w, 0 ≤ a w) (ha : ∑ w, a w = 1)
+    (hbc : ∑ w, b w = ∑ w, c w) (hs : 0 ≤ s)
+    (hnum : ∀ w, 0 ≤ s * a w + b w - c w) :
+    ∃ T : PMF Ω, ∀ w, (T w).toReal = a w + (b w - c w) / s := by
+  have hnn : ∀ w, 0 ≤ a w + (b w - c w) / s := by
+    intro w
+    rcases hs.eq_or_lt with hs0 | hspos
+    · rw [← hs0, div_zero, add_zero]
+      exact ha0 w
+    · have heq : a w + (b w - c w) / s = (s * a w + b w - c w) / s := by
+        field_simp
+        ring
+      rw [heq]
+      exact div_nonneg (hnum w) hspos.le
+  have hsum : ∑ w, (a w + (b w - c w) / s) = 1 := by
+    rw [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_sub_distrib, hbc,
+      sub_self, zero_div, add_zero, ha]
+  have hTsum : ∑ w, ENNReal.ofReal (a w + (b w - c w) / s) = 1 := by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun w _ => hnn w), hsum, ENNReal.ofReal_one]
+  exact ⟨PMF.ofFintype (fun w => ENNReal.ofReal (a w + (b w - c w) / s)) hTsum,
+    fun w => ENNReal.toReal_ofReal (hnn w)⟩
+
 /-- Kairouz-Oh-Viswanath, Theorem 2.5 with the four-outcome pair of their
 supplementary material, Section 5.1: for `0 ≤ eps` and `0 ≤ delta ≤ 1`, a
 pair of laws on a finite type satisfying `KOVpair` at `(eps, delta)` is the
@@ -160,160 +187,23 @@ theorem rr_exists_channel_of_kovpair (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
     ((Q0 w).toReal - (P0 w).toReal) / (Real.exp eps - 1) with hm2def
   set m3 : Ω → ℝ := fun w =>
     (Q0 w).toReal + ((Q w).toReal - (Q0 w).toReal) / delta with hm3def
-  have hm0_nonneg : ∀ w, 0 ≤ m0 w := by
-    intro w
-    by_cases hδ : delta = 0
-    · simp only [hm0def, hδ, div_zero, add_zero]
-      exact ENNReal.toReal_nonneg
-    · have hδpos : (0 : ℝ) < delta := lt_of_le_of_ne hδ0 (Ne.symm hδ)
-      have hnum : (0 : ℝ) ≤ (P w).toReal - (1 - delta) * (P0 w).toReal := by
-        linarith [hdomP w]
-      have heq : m0 w
-          = ((P w).toReal - (1 - delta) * (P0 w).toReal) / delta := by
-        simp only [hm0def]
-        field_simp
-        ring
-      rw [heq]
-      exact div_nonneg hnum hδpos.le
-  have hm3_nonneg : ∀ w, 0 ≤ m3 w := by
-    intro w
-    by_cases hδ : delta = 0
-    · simp only [hm3def, hδ, div_zero, add_zero]
-      exact ENNReal.toReal_nonneg
-    · have hδpos : (0 : ℝ) < delta := lt_of_le_of_ne hδ0 (Ne.symm hδ)
-      have hnum : (0 : ℝ) ≤ (Q w).toReal - (1 - delta) * (Q0 w).toReal := by
-        linarith [hdomQ w]
-      have heq : m3 w
-          = ((Q w).toReal - (1 - delta) * (Q0 w).toReal) / delta := by
-        simp only [hm3def]
-        field_simp
-        ring
-      rw [heq]
-      exact div_nonneg hnum hδpos.le
-  have hm1_nonneg : ∀ w, 0 ≤ m1 w := by
-    intro w
-    by_cases hE : Real.exp eps = 1
-    · simp only [hm1def, hE, sub_self, div_zero, add_zero]
-      exact ENNReal.toReal_nonneg
-    · have hEgt : (1 : ℝ) < Real.exp eps :=
-        lt_of_le_of_ne hE1 (Ne.symm hE)
-      have hdenom : (0 : ℝ) < Real.exp eps - 1 := sub_pos.mpr hEgt
-      have hne : Real.exp eps - 1 ≠ 0 := sub_ne_zero.mpr hE
-      have hnum : (0 : ℝ) ≤ Real.exp eps * (P0 w).toReal - (Q0 w).toReal := by
-        linarith [hmaxQP w]
-      have heq : m1 w = (Real.exp eps * (P0 w).toReal - (Q0 w).toReal)
-          / (Real.exp eps - 1) := by
-        simp only [hm1def]
-        field_simp
-        ring
-      rw [heq]
-      exact div_nonneg hnum hdenom.le
-  have hm2_nonneg : ∀ w, 0 ≤ m2 w := by
-    intro w
-    by_cases hE : Real.exp eps = 1
-    · simp only [hm2def, hE, sub_self, div_zero, add_zero]
-      exact ENNReal.toReal_nonneg
-    · have hEgt : (1 : ℝ) < Real.exp eps :=
-        lt_of_le_of_ne hE1 (Ne.symm hE)
-      have hdenom : (0 : ℝ) < Real.exp eps - 1 := sub_pos.mpr hEgt
-      have hne : Real.exp eps - 1 ≠ 0 := sub_ne_zero.mpr hE
-      have hnum : (0 : ℝ) ≤ Real.exp eps * (Q0 w).toReal - (P0 w).toReal := by
-        linarith [hmaxPQ w]
-      have heq : m2 w = (Real.exp eps * (Q0 w).toReal - (P0 w).toReal)
-          / (Real.exp eps - 1) := by
-        simp only [hm2def]
-        field_simp
-        ring
-      rw [heq]
-      exact div_nonneg hnum hdenom.le
-  have hm0_sum : ∑ w, m0 w = 1 := by
-    simp only [hm0def]
-    rw [Finset.sum_add_distrib]
-    have hdiv : ∑ w, ((P w).toReal - (P0 w).toReal) / delta
-        = (∑ w, ((P w).toReal - (P0 w).toReal)) / delta := by
-      rw [← Finset.sum_div]
-    rw [hdiv]
-    have hsub : ∑ w, ((P w).toReal - (P0 w).toReal) = 0 := by
-      rw [Finset.sum_sub_distrib, hsumP, hsumP0, sub_self]
-    rw [hsub, zero_div, add_zero]
-    exact hsumP0
-  have hm3_sum : ∑ w, m3 w = 1 := by
-    simp only [hm3def]
-    rw [Finset.sum_add_distrib]
-    have hdiv : ∑ w, ((Q w).toReal - (Q0 w).toReal) / delta
-        = (∑ w, ((Q w).toReal - (Q0 w).toReal)) / delta := by
-      rw [← Finset.sum_div]
-    rw [hdiv]
-    have hsub : ∑ w, ((Q w).toReal - (Q0 w).toReal) = 0 := by
-      rw [Finset.sum_sub_distrib, hsumQ, hsumQ0, sub_self]
-    rw [hsub, zero_div, add_zero]
-    exact hsumQ0
-  have hm1_sum : ∑ w, m1 w = 1 := by
-    simp only [hm1def]
-    rw [Finset.sum_add_distrib]
-    have hdiv : ∑ w, ((P0 w).toReal - (Q0 w).toReal) / (Real.exp eps - 1)
-        = (∑ w, ((P0 w).toReal - (Q0 w).toReal)) / (Real.exp eps - 1) := by
-      rw [← Finset.sum_div]
-    rw [hdiv]
-    have hsub : ∑ w, ((P0 w).toReal - (Q0 w).toReal) = 0 := by
-      rw [Finset.sum_sub_distrib, hsumP0, hsumQ0, sub_self]
-    rw [hsub, zero_div, add_zero]
-    exact hsumP0
-  have hm2_sum : ∑ w, m2 w = 1 := by
-    simp only [hm2def]
-    rw [Finset.sum_add_distrib]
-    have hdiv : ∑ w, ((Q0 w).toReal - (P0 w).toReal) / (Real.exp eps - 1)
-        = (∑ w, ((Q0 w).toReal - (P0 w).toReal)) / (Real.exp eps - 1) := by
-      rw [← Finset.sum_div]
-    rw [hdiv]
-    have hsub : ∑ w, ((Q0 w).toReal - (P0 w).toReal) = 0 := by
-      rw [Finset.sum_sub_distrib, hsumQ0, hsumP0, sub_self]
-    rw [hsub, zero_div, add_zero]
-    exact hsumQ0
-  have hT0sum : ∑ w, ENNReal.ofReal (m0 w) = 1 := by
-    have hnn : ∀ i ∈ Finset.univ, 0 ≤ m0 i := fun i _ => hm0_nonneg i
-    have h := ENNReal.ofReal_sum_of_nonneg hnn
-    simpa [hm0_sum] using h.symm
-  have hT1sum : ∑ w, ENNReal.ofReal (m1 w) = 1 := by
-    have hnn : ∀ i ∈ Finset.univ, 0 ≤ m1 i := fun i _ => hm1_nonneg i
-    have h := ENNReal.ofReal_sum_of_nonneg hnn
-    simpa [hm1_sum] using h.symm
-  have hT2sum : ∑ w, ENNReal.ofReal (m2 w) = 1 := by
-    have hnn : ∀ i ∈ Finset.univ, 0 ≤ m2 i := fun i _ => hm2_nonneg i
-    have h := ENNReal.ofReal_sum_of_nonneg hnn
-    simpa [hm2_sum] using h.symm
-  have hT3sum : ∑ w, ENNReal.ofReal (m3 w) = 1 := by
-    have hnn : ∀ i ∈ Finset.univ, 0 ≤ m3 i := fun i _ => hm3_nonneg i
-    have h := ENNReal.ofReal_sum_of_nonneg hnn
-    simpa [hm3_sum] using h.symm
-  set T0 : PMF Ω := PMF.ofFintype (fun w => ENNReal.ofReal (m0 w)) hT0sum
-    with hT0def
-  set T1 : PMF Ω := PMF.ofFintype (fun w => ENNReal.ofReal (m1 w)) hT1sum
-    with hT1def
-  set T2 : PMF Ω := PMF.ofFintype (fun w => ENNReal.ofReal (m2 w)) hT2sum
-    with hT2def
-  set T3 : PMF Ω := PMF.ofFintype (fun w => ENNReal.ofReal (m3 w)) hT3sum
-    with hT3def
-  have hT0 : ∀ w, (T0 w).toReal = m0 w := by
-    intro w
-    have h : (T0 w : ENNReal) = ENNReal.ofReal (m0 w) := rfl
-    rw [h]
-    exact ENNReal.toReal_ofReal (hm0_nonneg w)
-  have hT1 : ∀ w, (T1 w).toReal = m1 w := by
-    intro w
-    have h : (T1 w : ENNReal) = ENNReal.ofReal (m1 w) := rfl
-    rw [h]
-    exact ENNReal.toReal_ofReal (hm1_nonneg w)
-  have hT2 : ∀ w, (T2 w).toReal = m2 w := by
-    intro w
-    have h : (T2 w : ENNReal) = ENNReal.ofReal (m2 w) := rfl
-    rw [h]
-    exact ENNReal.toReal_ofReal (hm2_nonneg w)
-  have hT3 : ∀ w, (T3 w).toReal = m3 w := by
-    intro w
-    have h : (T3 w : ENNReal) = ENNReal.ofReal (m3 w) := rfl
-    rw [h]
-    exact ENNReal.toReal_ofReal (hm3_nonneg w)
+  have hE1' : (0 : ℝ) ≤ Real.exp eps - 1 := sub_nonneg.mpr hE1
+  obtain ⟨T0, hT0⟩ : ∃ T : PMF Ω, ∀ w, (T w).toReal = m0 w :=
+    exists_pmf_toReal_eq_add_sub_div (fun w => (P0 w).toReal) (fun w => (P w).toReal)
+      (fun w => (P0 w).toReal) delta (fun _ => ENNReal.toReal_nonneg) hsumP0
+      (hsumP.trans hsumP0.symm) hδ0 (fun w => by linarith [hdomP w])
+  obtain ⟨T1, hT1⟩ : ∃ T : PMF Ω, ∀ w, (T w).toReal = m1 w :=
+    exists_pmf_toReal_eq_add_sub_div (fun w => (P0 w).toReal) (fun w => (P0 w).toReal)
+      (fun w => (Q0 w).toReal) (Real.exp eps - 1) (fun _ => ENNReal.toReal_nonneg)
+      hsumP0 (hsumP0.trans hsumQ0.symm) hE1' (fun w => by linarith [hmaxQP w])
+  obtain ⟨T2, hT2⟩ : ∃ T : PMF Ω, ∀ w, (T w).toReal = m2 w :=
+    exists_pmf_toReal_eq_add_sub_div (fun w => (Q0 w).toReal) (fun w => (Q0 w).toReal)
+      (fun w => (P0 w).toReal) (Real.exp eps - 1) (fun _ => ENNReal.toReal_nonneg)
+      hsumQ0 (hsumQ0.trans hsumP0.symm) hE1' (fun w => by linarith [hmaxPQ w])
+  obtain ⟨T3, hT3⟩ : ∃ T : PMF Ω, ∀ w, (T w).toReal = m3 w :=
+    exists_pmf_toReal_eq_add_sub_div (fun w => (Q0 w).toReal) (fun w => (Q w).toReal)
+      (fun w => (Q0 w).toReal) delta (fun _ => ENNReal.toReal_nonneg) hsumQ0
+      (hsumQ.trans hsumQ0.symm) hδ0 (fun w => by linarith [hdomQ w])
   have hadd : rrC eps delta + Real.exp eps * rrC eps delta = 1 - delta :=
     rrC_add_exp_mul eps delta
   have hδm0 : ∀ w, delta * m0 w
@@ -448,6 +338,170 @@ private noncomputable def kfoldSim {A : ℕ → Type u}
   | n + 1, p => ((kfoldSim Tch n p.1).bind fun u =>
       ((Tch n u p.2).bind fun b => PMF.pure (u, b)))
 
+/-- Stage-by-stage simulation for one input: assume `0 ≤ delta ≤ 1`. If, for
+every `n < k` and every transcript `u`, the channel `Tch n u` maps the stage
+law `rrStage eps delta hδ0 hδ1 x` to `K n u d0`, then for every `n ≤ k`,
+`kfoldSim Tch n` maps `n` stages of the four-outcome mechanism on `x` to the
+`n`-fold composition on `d0`. -/
+private theorem rrKfold_bind_kfoldSim {D : Type*} {A : ℕ → Type u}
+    (K : (n : ℕ) → Transcript A n → D → PMF (A n)) (d0 : D)
+    (Tch : ∀ (i : ℕ), Transcript A i → Fin 4 → PMF (A i))
+    (eps delta : ℝ) (hδ0 : 0 ≤ delta) (hδ1 : delta ≤ 1) (x : Bool) (k : ℕ)
+    (hch : ∀ n < k, ∀ u, (rrStage eps delta hδ0 hδ1 x).bind (Tch n u) = K n u d0) :
+    ∀ n ≤ k, (rrKfold eps delta hδ0 hδ1 n x).bind (kfoldSim Tch n)
+      = kfoldCompose K n d0 := by
+  intro n
+  induction n with
+  | zero =>
+    intro _
+    have h1 : (rrKfold eps delta hδ0 hδ1 0 x).bind (kfoldSim Tch 0)
+        = PMF.pure PUnit.unit :=
+        PMF.pure_bind PUnit.unit (kfoldSim Tch 0)
+    have h2 : kfoldCompose K 0 d0 = PMF.pure PUnit.unit := rfl
+    exact h1.trans h2.symm
+  | succ n ih =>
+    intro hnk
+    have hn_lt : n < k := by omega
+    have ih0 := ih (by omega)
+    have step1 : ((rrKfold eps delta hδ0 hδ1 (n + 1) x).bind
+          (kfoldSim Tch (n + 1)) : PMF (Transcript A (n + 1)))
+        = (((rrKfold eps delta hδ0 hδ1 n x).bind fun t =>
+            (((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+              PMF.pure (t, a))).bind (kfoldSim Tch (n + 1)))
+          : PMF (Transcript A (n + 1))) :=
+        PMF.bind_bind _ _ _
+    have step2 : ∀ t : Transcript (fun _ => Fin 4) n,
+        (((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+          PMF.pure (t, a))).bind (kfoldSim Tch (n + 1))
+        = (rrStage eps delta hδ0 hδ1 x).bind fun a =>
+          kfoldSim Tch (n + 1) (t, a) := by
+      intro t
+      have e1 : ((((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+            PMF.pure (t, a)))).bind (kfoldSim Tch (n + 1))
+          = ((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+            ((PMF.pure (t, a)).bind (kfoldSim Tch (n + 1)))) :=
+        PMF.bind_bind _ _ _
+      have e2 : (fun a : Fin 4 => (PMF.pure (t, a)).bind
+            (kfoldSim Tch (n + 1)))
+          = (fun a : Fin 4 => kfoldSim Tch (n + 1) (t, a)) := by
+        apply funext
+        intro a
+        exact PMF.pure_bind _ _
+      have e3 := congrArg
+        ((rrStage eps delta hδ0 hδ1 x).bind) e2
+      exact e1.trans e3
+    have step3 : ((rrKfold eps delta hδ0 hδ1 (n + 1) x).bind
+          (kfoldSim Tch (n + 1)))
+        = (rrKfold eps delta hδ0 hδ1 n x).bind fun t =>
+          (rrStage eps delta hδ0 hδ1 x).bind fun a =>
+            kfoldSim Tch (n + 1) (t, a) := by
+      have hcon := congrArg
+        ((rrKfold eps delta hδ0 hδ1 n x).bind)
+        (funext step2)
+      exact step1.trans hcon
+    have hSn1 : ∀ (t : Transcript (fun _ => Fin 4) n) (a : Fin 4),
+        kfoldSim Tch (n + 1) (t, a)
+        = ((kfoldSim Tch n t).bind fun u =>
+          ((Tch n u a).bind fun b => PMF.pure (u, b))) :=
+      fun t a => rfl
+    have step4 : ((rrKfold eps delta hδ0 hδ1 (n + 1) x).bind
+          (kfoldSim Tch (n + 1)))
+        = (rrKfold eps delta hδ0 hδ1 n x).bind fun t =>
+          (rrStage eps delta hδ0 hδ1 x).bind fun a =>
+            ((kfoldSim Tch n t).bind fun u =>
+              ((Tch n u a).bind fun b => PMF.pure (u, b))) := by
+      have hcon_inner : ∀ t : Transcript (fun _ => Fin 4) n,
+          (fun a : Fin 4 => kfoldSim Tch (n + 1) (t, a))
+          = (fun a : Fin 4 => ((kfoldSim Tch n t).bind fun u =>
+            ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
+        intro t
+        exact funext (fun a => hSn1 t a)
+      have hcon_mid : (fun t : Transcript (fun _ => Fin 4) n =>
+            (rrStage eps delta hδ0 hδ1 x).bind fun a =>
+              kfoldSim Tch (n + 1) (t, a))
+          = (fun t : Transcript (fun _ => Fin 4) n =>
+            (rrStage eps delta hδ0 hδ1 x).bind fun a =>
+              ((kfoldSim Tch n t).bind fun u =>
+                ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
+        apply funext
+        intro t
+        exact congrArg
+          ((rrStage eps delta hδ0 hδ1 x).bind) (hcon_inner t)
+      have hcon := congrArg
+        ((rrKfold eps delta hδ0 hδ1 n x).bind) hcon_mid
+      exact step3.trans hcon
+    have step5t : ∀ t : Transcript (fun _ => Fin 4) n,
+        (rrStage eps delta hδ0 hδ1 x).bind (fun a =>
+          ((kfoldSim Tch n t).bind fun u =>
+            ((Tch n u a).bind fun b => PMF.pure (u, b))))
+        = (kfoldSim Tch n t).bind fun u =>
+          ((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+            ((Tch n u a).bind fun b => PMF.pure (u, b))) := by
+      intro t
+      exact PMF.bind_comm _ _ _
+    have step5 : ((rrKfold eps delta hδ0 hδ1 (n + 1) x).bind
+          (kfoldSim Tch (n + 1)))
+        = (rrKfold eps delta hδ0 hδ1 n x).bind fun t =>
+          ((kfoldSim Tch n t).bind fun u =>
+            ((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+              ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
+      have hcon := congrArg
+        ((rrKfold eps delta hδ0 hδ1 n x).bind) (funext step5t)
+      exact step4.trans hcon
+    have step6u : ∀ u : Transcript A n,
+        (rrStage eps delta hδ0 hδ1 x).bind (fun a =>
+          ((Tch n u a).bind fun b => PMF.pure (u, b)))
+        = (K n u d0).bind fun b => PMF.pure (u, b) := by
+      intro u
+      have e1 : (rrStage eps delta hδ0 hδ1 x).bind (fun a =>
+            ((Tch n u a).bind fun b => PMF.pure (u, b)))
+          = (((rrStage eps delta hδ0 hδ1 x).bind (Tch n u)).bind
+            fun b => PMF.pure (u, b)) :=
+        (PMF.bind_bind _ _ _).symm
+      have e3 : (((rrStage eps delta hδ0 hδ1 x).bind (Tch n u)).bind
+            fun b => PMF.pure (u, b))
+          = ((K n u d0).bind fun b => PMF.pure (u, b)) :=
+        congrArg
+          (fun P : PMF (A n) => P.bind fun b => PMF.pure (u, b))
+          (hch n hn_lt u)
+      exact e1.trans e3
+    have step6 : ((rrKfold eps delta hδ0 hδ1 (n + 1) x).bind
+          (kfoldSim Tch (n + 1)))
+        = (rrKfold eps delta hδ0 hδ1 n x).bind fun t =>
+          ((kfoldSim Tch n t).bind fun u =>
+            ((K n u d0).bind fun b => PMF.pure (u, b))) := by
+      have hcon_t : ∀ t : Transcript (fun _ => Fin 4) n,
+          ((kfoldSim Tch n t).bind fun u =>
+            ((rrStage eps delta hδ0 hδ1 x).bind fun a =>
+              ((Tch n u a).bind fun b => PMF.pure (u, b))))
+          = ((kfoldSim Tch n t).bind fun u =>
+            ((K n u d0).bind fun b => PMF.pure (u, b))) := by
+        intro t
+        exact congrArg ((kfoldSim Tch n t).bind) (funext step6u)
+      have hcon := congrArg
+        ((rrKfold eps delta hδ0 hδ1 n x).bind) (funext hcon_t)
+      exact step5.trans hcon
+    have step7 : (rrKfold eps delta hδ0 hδ1 n x).bind (fun t =>
+          ((kfoldSim Tch n t).bind fun u =>
+            ((K n u d0).bind fun b => PMF.pure (u, b))))
+        = (((rrKfold eps delta hδ0 hδ1 n x).bind
+          (kfoldSim Tch n)).bind fun u =>
+          ((K n u d0).bind fun b => PMF.pure (u, b))) :=
+      (PMF.bind_bind _ _ _).symm
+    have step8 : (((rrKfold eps delta hδ0 hδ1 n x).bind
+          (kfoldSim Tch n)).bind fun u =>
+          ((K n u d0).bind fun b => PMF.pure (u, b)))
+        = kfoldCompose K (n + 1) d0 := by
+      have hcon := congrArg
+        (fun P : PMF (Transcript A n) => P.bind fun u =>
+          ((K n u d0).bind fun b => PMF.pure (u, b))) ih0
+      have hfin : (((kfoldCompose K n d0).bind fun u =>
+          ((K n u d0).bind fun b => PMF.pure (u, b))))
+          = kfoldCompose K (n + 1) d0 :=
+        rfl
+      exact hcon.trans hfin
+    exact step6.trans (step7.trans step8)
+
 /-- Stage-by-stage simulation (Kairouz-Oh-Viswanath, supplementary material,
 Section 5.2): for `0 ≤ eps` and `0 ≤ delta ≤ 1`, if at every stage before `k`
 and after every transcript the two output laws on `d` and `d'` satisfy
@@ -481,338 +535,9 @@ theorem rrKfold_exists_channel {D : Type*} {A : ℕ → Type u}
       (K i t d) (K i t d') eps delta hε hδ0 hδ1 (hK i h t))
     simp only [hTchdef, dite_eq_left h]
     exact hspec.2
-  have hRR : ∀ (n : ℕ) (b : Bool),
-      rrKfold eps delta hδ0 hδ1 (n + 1) b =
-        (((rrKfold eps delta hδ0 hδ1 n b).bind fun t =>
-          (((rrStage eps delta hδ0 hδ1 b).bind fun a =>
-            PMF.pure (t, a))))) := fun n b => rfl
-  have hK : ∀ (n : ℕ) (d0 : D),
-      kfoldCompose K (n + 1) d0 =
-        ((((kfoldCompose K n d0).bind fun t =>
-          (((K n t d0).bind fun b => PMF.pure (t, b)))))) :=
-    fun n d0 => rfl
-  have hRR0 : ∀ b : Bool,
-      rrKfold eps delta hδ0 hδ1 0 b = PMF.pure PUnit.unit := fun b => rfl
-  have hK0 : ∀ d0 : D, kfoldCompose K 0 d0 = PMF.pure PUnit.unit :=
-    fun d0 => rfl
-  have hS0 : ∀ p : Transcript (fun _ => Fin 4) 0,
-      kfoldSim Tch 0 p = PMF.pure PUnit.unit := fun p => rfl
-  have hSn : ∀ (n : ℕ) (t : Transcript (fun _ => Fin 4) n) (a : Fin 4),
-      kfoldSim Tch (n + 1) (t, a) = (((kfoldSim Tch n t).bind fun u =>
-        (((Tch n u a).bind fun b => PMF.pure (u, b))))) :=
-    fun n t a => rfl
-  have hch0 : ∀ (n : ℕ) (h : n < k) (u : Transcript A n),
-      (rrStage eps delta hδ0 hδ1 false).bind (Tch n u) = K n u d :=
-    fun n h u => hTch0 n h u
-  have hch1 : ∀ (n : ℕ) (h : n < k) (u : Transcript A n),
-      (rrStage eps delta hδ0 hδ1 true).bind (Tch n u) = K n u d' :=
-    fun n h u => hTch1 n h u
-  have key : ∀ (n : ℕ), n ≤ k →
-      (rrKfold eps delta hδ0 hδ1 n false).bind (kfoldSim Tch n)
-        = kfoldCompose K n d ∧
-      (rrKfold eps delta hδ0 hδ1 n true).bind (kfoldSim Tch n)
-        = kfoldCompose K n d' := by
-    intro n
-    induction n with
-    | zero =>
-      intro _
-      constructor
-      · have h1 : (rrKfold eps delta hδ0 hδ1 0 false).bind (kfoldSim Tch 0)
-            = PMF.pure PUnit.unit :=
-            PMF.pure_bind PUnit.unit (kfoldSim Tch 0)
-        have h2 : kfoldCompose K 0 d = PMF.pure PUnit.unit := rfl
-        exact h1.trans h2.symm
-      · have h1 : (rrKfold eps delta hδ0 hδ1 0 true).bind (kfoldSim Tch 0)
-            = PMF.pure PUnit.unit :=
-            PMF.pure_bind PUnit.unit (kfoldSim Tch 0)
-        have h2 : kfoldCompose K 0 d' = PMF.pure PUnit.unit := rfl
-        exact h1.trans h2.symm
-    | succ n ih =>
-      intro hnk
-      have hn_lt : n < k := by omega
-      have hn_le : n ≤ k := by omega
-      obtain ⟨ih0, ih1⟩ := ih hn_le
-      constructor
-      · -- false / d side
-        have step1 : ((rrKfold eps delta hδ0 hδ1 (n + 1) false).bind
-              (kfoldSim Tch (n + 1)) : PMF (Transcript A (n + 1)))
-            = (((rrKfold eps delta hδ0 hδ1 n false).bind fun t =>
-                (((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                  PMF.pure (t, a))).bind (kfoldSim Tch (n + 1)))
-              : PMF (Transcript A (n + 1))) :=
-            PMF.bind_bind _ _ _
-        have step2 : ∀ t : Transcript (fun _ => Fin 4) n,
-            (((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-              PMF.pure (t, a))).bind (kfoldSim Tch (n + 1))
-            = (rrStage eps delta hδ0 hδ1 false).bind fun a =>
-              kfoldSim Tch (n + 1) (t, a) := by
-          intro t
-          have e1 : ((((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                PMF.pure (t, a)))).bind (kfoldSim Tch (n + 1))
-              = ((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                ((PMF.pure (t, a)).bind (kfoldSim Tch (n + 1)))) :=
-            PMF.bind_bind _ _ _
-          have e2 : (fun a : Fin 4 => (PMF.pure (t, a)).bind
-                (kfoldSim Tch (n + 1)))
-              = (fun a : Fin 4 => kfoldSim Tch (n + 1) (t, a)) := by
-            apply funext
-            intro a
-            exact PMF.pure_bind _ _
-          have e3 := congrArg
-            ((rrStage eps delta hδ0 hδ1 false).bind) e2
-          exact e1.trans e3
-        have step3 : ((rrKfold eps delta hδ0 hδ1 (n + 1) false).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n false).bind fun t =>
-              (rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                kfoldSim Tch (n + 1) (t, a) := by
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n false).bind)
-            (funext step2)
-          exact step1.trans hcon
-        have hSn1 : ∀ (t : Transcript (fun _ => Fin 4) n) (a : Fin 4),
-            kfoldSim Tch (n + 1) (t, a)
-            = ((kfoldSim Tch n t).bind fun u =>
-              ((Tch n u a).bind fun b => PMF.pure (u, b))) :=
-          fun t a => hSn n t a
-        have step4 : ((rrKfold eps delta hδ0 hδ1 (n + 1) false).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n false).bind fun t =>
-              (rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                ((kfoldSim Tch n t).bind fun u =>
-                  ((Tch n u a).bind fun b => PMF.pure (u, b))) := by
-          have hcon_inner : ∀ t : Transcript (fun _ => Fin 4) n,
-              (fun a : Fin 4 => kfoldSim Tch (n + 1) (t, a))
-              = (fun a : Fin 4 => ((kfoldSim Tch n t).bind fun u =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
-            intro t
-            exact funext (fun a => hSn1 t a)
-          have hcon_mid : (fun t : Transcript (fun _ => Fin 4) n =>
-                (rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                  kfoldSim Tch (n + 1) (t, a))
-              = (fun t : Transcript (fun _ => Fin 4) n =>
-                (rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                  ((kfoldSim Tch n t).bind fun u =>
-                    ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
-            apply funext
-            intro t
-            exact congrArg
-              ((rrStage eps delta hδ0 hδ1 false).bind) (hcon_inner t)
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n false).bind) hcon_mid
-          exact step3.trans hcon
-        have step5t : ∀ t : Transcript (fun _ => Fin 4) n,
-            (rrStage eps delta hδ0 hδ1 false).bind (fun a =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b))))
-            = (kfoldSim Tch n t).bind fun u =>
-              ((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b))) := by
-          intro t
-          exact PMF.bind_comm _ _ _
-        have step5 : ((rrKfold eps delta hδ0 hδ1 (n + 1) false).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n false).bind fun t =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                  ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n false).bind) (funext step5t)
-          exact step4.trans hcon
-        have step6u : ∀ u : Transcript A n,
-            (rrStage eps delta hδ0 hδ1 false).bind (fun a =>
-              ((Tch n u a).bind fun b => PMF.pure (u, b)))
-            = (K n u d).bind fun b => PMF.pure (u, b) := by
-          intro u
-          have e1 : (rrStage eps delta hδ0 hδ1 false).bind (fun a =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b)))
-              = (((rrStage eps delta hδ0 hδ1 false).bind (Tch n u)).bind
-                fun b => PMF.pure (u, b)) :=
-            (PMF.bind_bind _ _ _).symm
-          have e3 : (((rrStage eps delta hδ0 hδ1 false).bind (Tch n u)).bind
-                fun b => PMF.pure (u, b))
-              = ((K n u d).bind fun b => PMF.pure (u, b)) :=
-            congrArg
-              (fun P : PMF (A n) => P.bind fun b => PMF.pure (u, b))
-              (hch0 n hn_lt u)
-          exact e1.trans e3
-        have step6 : ((rrKfold eps delta hδ0 hδ1 (n + 1) false).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n false).bind fun t =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((K n u d).bind fun b => PMF.pure (u, b))) := by
-          have hcon_t : ∀ t : Transcript (fun _ => Fin 4) n,
-              ((kfoldSim Tch n t).bind fun u =>
-                ((rrStage eps delta hδ0 hδ1 false).bind fun a =>
-                  ((Tch n u a).bind fun b => PMF.pure (u, b))))
-              = ((kfoldSim Tch n t).bind fun u =>
-                ((K n u d).bind fun b => PMF.pure (u, b))) := by
-            intro t
-            exact congrArg ((kfoldSim Tch n t).bind) (funext step6u)
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n false).bind) (funext hcon_t)
-          exact step5.trans hcon
-        have step7 : (rrKfold eps delta hδ0 hδ1 n false).bind (fun t =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((K n u d).bind fun b => PMF.pure (u, b))))
-            = (((rrKfold eps delta hδ0 hδ1 n false).bind
-              (kfoldSim Tch n)).bind fun u =>
-              ((K n u d).bind fun b => PMF.pure (u, b))) :=
-          (PMF.bind_bind _ _ _).symm
-        have step8 : (((rrKfold eps delta hδ0 hδ1 n false).bind
-              (kfoldSim Tch n)).bind fun u =>
-              ((K n u d).bind fun b => PMF.pure (u, b)))
-            = kfoldCompose K (n + 1) d := by
-          have hcon := congrArg
-            (fun P : PMF (Transcript A n) => P.bind fun u =>
-              ((K n u d).bind fun b => PMF.pure (u, b))) ih0
-          have hfin : (((kfoldCompose K n d).bind fun u =>
-              ((K n u d).bind fun b => PMF.pure (u, b))))
-              = kfoldCompose K (n + 1) d :=
-            (hK n d).symm
-          exact hcon.trans hfin
-        exact step6.trans (step7.trans step8)
-      · -- true / d' side
-        have step1 : ((rrKfold eps delta hδ0 hδ1 (n + 1) true).bind
-              (kfoldSim Tch (n + 1)) : PMF (Transcript A (n + 1)))
-            = (((rrKfold eps delta hδ0 hδ1 n true).bind fun t =>
-                (((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                  PMF.pure (t, a))).bind (kfoldSim Tch (n + 1)))
-              : PMF (Transcript A (n + 1))) :=
-            PMF.bind_bind _ _ _
-        have step2 : ∀ t : Transcript (fun _ => Fin 4) n,
-            (((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-              PMF.pure (t, a))).bind (kfoldSim Tch (n + 1))
-            = (rrStage eps delta hδ0 hδ1 true).bind fun a =>
-              kfoldSim Tch (n + 1) (t, a) := by
-          intro t
-          have e1 : ((((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                PMF.pure (t, a)))).bind (kfoldSim Tch (n + 1))
-              = ((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                ((PMF.pure (t, a)).bind (kfoldSim Tch (n + 1)))) :=
-            PMF.bind_bind _ _ _
-          have e2 : (fun a : Fin 4 => (PMF.pure (t, a)).bind
-                (kfoldSim Tch (n + 1)))
-              = (fun a : Fin 4 => kfoldSim Tch (n + 1) (t, a)) := by
-            apply funext
-            intro a
-            exact PMF.pure_bind _ _
-          have e3 := congrArg
-            ((rrStage eps delta hδ0 hδ1 true).bind) e2
-          exact e1.trans e3
-        have step3 : ((rrKfold eps delta hδ0 hδ1 (n + 1) true).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n true).bind fun t =>
-              (rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                kfoldSim Tch (n + 1) (t, a) := by
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n true).bind)
-            (funext step2)
-          exact step1.trans hcon
-        have hSn1 : ∀ (t : Transcript (fun _ => Fin 4) n) (a : Fin 4),
-            kfoldSim Tch (n + 1) (t, a)
-            = ((kfoldSim Tch n t).bind fun u =>
-              ((Tch n u a).bind fun b => PMF.pure (u, b))) :=
-          fun t a => hSn n t a
-        have step4 : ((rrKfold eps delta hδ0 hδ1 (n + 1) true).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n true).bind fun t =>
-              (rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                ((kfoldSim Tch n t).bind fun u =>
-                  ((Tch n u a).bind fun b => PMF.pure (u, b))) := by
-          have hcon_inner : ∀ t : Transcript (fun _ => Fin 4) n,
-              (fun a : Fin 4 => kfoldSim Tch (n + 1) (t, a))
-              = (fun a : Fin 4 => ((kfoldSim Tch n t).bind fun u =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
-            intro t
-            exact funext (fun a => hSn1 t a)
-          have hcon_mid : (fun t : Transcript (fun _ => Fin 4) n =>
-                (rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                  kfoldSim Tch (n + 1) (t, a))
-              = (fun t : Transcript (fun _ => Fin 4) n =>
-                (rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                  ((kfoldSim Tch n t).bind fun u =>
-                    ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
-            apply funext
-            intro t
-            exact congrArg
-              ((rrStage eps delta hδ0 hδ1 true).bind) (hcon_inner t)
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n true).bind) hcon_mid
-          exact step3.trans hcon
-        have step5t : ∀ t : Transcript (fun _ => Fin 4) n,
-            (rrStage eps delta hδ0 hδ1 true).bind (fun a =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b))))
-            = (kfoldSim Tch n t).bind fun u =>
-              ((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b))) := by
-          intro t
-          exact PMF.bind_comm _ _ _
-        have step5 : ((rrKfold eps delta hδ0 hδ1 (n + 1) true).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n true).bind fun t =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                  ((Tch n u a).bind fun b => PMF.pure (u, b)))) := by
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n true).bind) (funext step5t)
-          exact step4.trans hcon
-        have step6u : ∀ u : Transcript A n,
-            (rrStage eps delta hδ0 hδ1 true).bind (fun a =>
-              ((Tch n u a).bind fun b => PMF.pure (u, b)))
-            = (K n u d').bind fun b => PMF.pure (u, b) := by
-          intro u
-          have e1 : (rrStage eps delta hδ0 hδ1 true).bind (fun a =>
-                ((Tch n u a).bind fun b => PMF.pure (u, b)))
-              = (((rrStage eps delta hδ0 hδ1 true).bind (Tch n u)).bind
-                fun b => PMF.pure (u, b)) :=
-            (PMF.bind_bind _ _ _).symm
-          have e3 : (((rrStage eps delta hδ0 hδ1 true).bind (Tch n u)).bind
-                fun b => PMF.pure (u, b))
-              = ((K n u d').bind fun b => PMF.pure (u, b)) :=
-            congrArg
-              (fun P : PMF (A n) => P.bind fun b => PMF.pure (u, b))
-              (hch1 n hn_lt u)
-          exact e1.trans e3
-        have step6 : ((rrKfold eps delta hδ0 hδ1 (n + 1) true).bind
-              (kfoldSim Tch (n + 1)))
-            = (rrKfold eps delta hδ0 hδ1 n true).bind fun t =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((K n u d').bind fun b => PMF.pure (u, b))) := by
-          have hcon_t : ∀ t : Transcript (fun _ => Fin 4) n,
-              ((kfoldSim Tch n t).bind fun u =>
-                ((rrStage eps delta hδ0 hδ1 true).bind fun a =>
-                  ((Tch n u a).bind fun b => PMF.pure (u, b))))
-              = ((kfoldSim Tch n t).bind fun u =>
-                ((K n u d').bind fun b => PMF.pure (u, b))) := by
-            intro t
-            exact congrArg ((kfoldSim Tch n t).bind) (funext step6u)
-          have hcon := congrArg
-            ((rrKfold eps delta hδ0 hδ1 n true).bind) (funext hcon_t)
-          exact step5.trans hcon
-        have step7 : (rrKfold eps delta hδ0 hδ1 n true).bind (fun t =>
-              ((kfoldSim Tch n t).bind fun u =>
-                ((K n u d').bind fun b => PMF.pure (u, b))))
-            = (((rrKfold eps delta hδ0 hδ1 n true).bind
-              (kfoldSim Tch n)).bind fun u =>
-              ((K n u d').bind fun b => PMF.pure (u, b))) :=
-          (PMF.bind_bind _ _ _).symm
-        have step8 : (((rrKfold eps delta hδ0 hδ1 n true).bind
-              (kfoldSim Tch n)).bind fun u =>
-              ((K n u d').bind fun b => PMF.pure (u, b)))
-            = kfoldCompose K (n + 1) d' := by
-          have hcon := congrArg
-            (fun P : PMF (Transcript A n) => P.bind fun u =>
-              ((K n u d').bind fun b => PMF.pure (u, b))) ih1
-          have hfin : (((kfoldCompose K n d').bind fun u =>
-              ((K n u d').bind fun b => PMF.pure (u, b))))
-              = kfoldCompose K (n + 1) d' :=
-            (hK n d').symm
-          exact hcon.trans hfin
-        exact step6.trans (step7.trans step8)
-  obtain ⟨h0, h1⟩ := key k (le_refl k)
-  exact ⟨kfoldSim Tch k, h0, h1⟩
+  exact ⟨kfoldSim Tch k,
+    rrKfold_bind_kfoldSim K d Tch eps delta hδ0 hδ1 false k hTch0 k le_rfl,
+    rrKfold_bind_kfoldSim K d' Tch eps delta hδ0 hδ1 true k hTch1 k le_rfl⟩
 
 /-- Dominance under composition: for `0 ≤ eps` and `0 ≤ delta ≤ 1`, on `[0, 1]`
 the tradeoff of `k` stages of the four-outcome mechanism lies below the

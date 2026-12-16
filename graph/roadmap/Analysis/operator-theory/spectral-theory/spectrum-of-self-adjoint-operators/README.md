@@ -7,7 +7,4 @@
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
-
-## Periodic differential operators
-
-- [Stationary Floquet band edges](stationary-floquet-band-edges/README.md)
+- [Free-band rigidity for a whole-line discrete Schrödinger operator](free-band-rigidity-for-a-discrete-schrodinger-operator.md)

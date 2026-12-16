@@ -225,6 +225,13 @@ theorem sum_stationaryState (hnonneg : ∀ i j, 0 ≤ e i j) (hrow : ∀ i, ∑ 
       Finset.sum_add_distrib, ← Finset.mul_sum, sum_sum_mul hrow]
   linarith
 
+/-- Over a finite index type, if every entry of `e` is nonnegative, then
+`|∑_j e_ji x_j| ≤ ∑_j e_ji |x_j|`. -/
+private theorem abs_sum_mul_le (hnonneg : ∀ i j, 0 ≤ e i j) (x : V → ℝ) (i : V) :
+    |∑ j, e j i * x j| ≤ ∑ j, e j i * |x j| :=
+  (Finset.abs_sum_le_sum_abs (fun j => e j i * x j) Finset.univ).trans
+    (le_of_eq (Finset.sum_congr rfl fun j _ => by rw [abs_mul, abs_of_nonneg (hnonneg j i)]))
+
 -- The sum of the absolute values of the stationary state is at most that of the state.
 theorem sum_abs_stationaryState_le (hnonneg : ∀ i j, 0 ≤ e i j) (hrow : ∀ i, ∑ j, e i j = 1)
     (hlam : 0 ≤ lam) (s : V → ℝ) : ∑ i, |stationaryState e lam s i| ≤ ∑ i, |s i| := by
@@ -238,8 +245,7 @@ theorem sum_abs_stationaryState_le (hnonneg : ∀ i j, 0 ≤ e i j) (hrow : ∀ 
       _ ≤ |s i| + lam * ∑ j, e j i * |ψ j| := by
         rw [abs_mul, abs_of_nonneg hlam]
         gcongr
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-        exact Finset.sum_congr rfl fun j _ => by rw [abs_mul, abs_of_nonneg (hnonneg j i)]
+        exact abs_sum_mul_le hnonneg ψ i
   have hsum : (1 + lam) * ∑ i, |ψ i| ≤ ∑ i, |s i| + lam * ∑ i, |ψ i| := by
     calc (1 + lam) * ∑ i, |ψ i| = ∑ i, (1 + lam) * |ψ i| := Finset.mul_sum _ _ _
       _ ≤ ∑ i, (|s i| + lam * ∑ j, e j i * |ψ j|) := Finset.sum_le_sum fun i _ => h i
@@ -282,11 +288,15 @@ private theorem sum_abs_pow_mulVec_le [DecidableEq V] (hnonneg : ∀ i j, 0 ≤ 
     rw [pow_succ', ← Matrix.mulVec_mulVec]
     refine le_trans ?_ ih
     calc ∑ i, |(eᵀ *ᵥ (eᵀ ^ n *ᵥ v)) i| ≤ ∑ i, ∑ j, e j i * |(eᵀ ^ n *ᵥ v) j| :=
-          Finset.sum_le_sum fun i _ => by
-            simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply]
-            refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-            exact Finset.sum_congr rfl fun j _ => by rw [abs_mul, abs_of_nonneg (hnonneg j i)]
+          Finset.sum_le_sum fun i _ => abs_sum_mul_le hnonneg (eᵀ ^ n *ᵥ v) i
       _ = ∑ j, |(eᵀ ^ n *ᵥ v) j| := sum_sum_mul hrow _
+
+/-- The sup norm of a real vector over a finite index type is at most the sum `∑_i |v_i|` of
+its absolute values. -/
+private theorem norm_le_sum_abs (v : V → ℝ) : ‖v‖ ≤ ∑ i, |v i| :=
+  (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _)).mpr fun i => by
+    rw [Real.norm_eq_abs]
+    exact Finset.single_le_sum (f := fun j => |v j|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
 
 -- The Neumann series: the stationary state is `∑_n λⁿ (1 + λ)⁻ⁿ⁻¹ (eᵀ)ⁿ s`.
 theorem hasSum_stationaryState [DecidableEq V] (hnonneg : ∀ i j, 0 ≤ e i j)
@@ -298,10 +308,6 @@ theorem hasSum_stationaryState [DecidableEq V] (hnonneg : ∀ i j, 0 ≤ e i j)
   have hz0 : 0 ≤ z := div_nonneg hlam h1.le
   have hz1 : z < 1 := (div_lt_one h1).mpr (by linarith)
   set C := ∑ i, |s i|
-  have hC : 0 ≤ C := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hbound (n : ℕ) (i : V) : |(eᵀ ^ n *ᵥ s) i| ≤ C :=
-    (Finset.single_le_sum (f := fun i => |(eᵀ ^ n *ᵥ s) i|) (fun _ _ => abs_nonneg _)
-      (Finset.mem_univ i)).trans (sum_abs_pow_mulVec_le hnonneg hrow s n)
   have hcoef (n : ℕ) : lam ^ n / (1 + lam) ^ (n + 1) = z ^ n / (1 + lam) := by
     rw [hz, div_pow, pow_succ]
     field_simp
@@ -312,7 +318,7 @@ theorem hasSum_stationaryState [DecidableEq V] (hnonneg : ∀ i j, 0 ≤ e i j)
     rw [hf, norm_smul, hcoef, Real.norm_eq_abs,
       abs_of_nonneg (div_nonneg (pow_nonneg hz0 n) h1.le)]
     have : ‖eᵀ ^ n *ᵥ s‖ ≤ C :=
-      (pi_norm_le_iff_of_nonneg hC).mpr fun i => by rw [Real.norm_eq_abs]; exact hbound n i
+      (norm_le_sum_abs (eᵀ ^ n *ᵥ s)).trans (sum_abs_pow_mulVec_le hnonneg hrow s n)
     calc z ^ n / (1 + lam) * ‖eᵀ ^ n *ᵥ s‖ ≤ z ^ n / (1 + lam) * C := by gcongr
       _ = C / (1 + lam) * z ^ n := by ring
   have hS : Summable f := hnorm.of_norm
@@ -410,12 +416,10 @@ theorem tendsto_stationaryState_nhdsGT_zero (hnonneg : ∀ i j, 0 ≤ e i j)
     set ψ := stationaryState e lam s
     have hrec := stationaryState_recurrence hnonneg hrow hlam.le s i
     have hl1 := sum_abs_stationaryState_le hnonneg hrow hlam.le s
-    have hψi : |ψ i| ≤ ∑ j, |ψ j| :=
-      Finset.single_le_sum (f := fun j => |ψ j|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
-    have hsum : |∑ j, e j i * ψ j| ≤ ∑ j, |ψ j| := by
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-      rw [abs_mul, abs_of_nonneg (hnonneg j i)]
-      exact mul_le_of_le_one_left (abs_nonneg _) (entry_le_one hnonneg hrow j i)
+    have hψi : |ψ i| ≤ ∑ j, |ψ j| := (norm_le_pi_norm ψ i).trans (norm_le_sum_abs ψ)
+    have hsum : |∑ j, e j i * ψ j| ≤ ∑ j, |ψ j| :=
+      (abs_sum_mul_le hnonneg ψ i).trans (Finset.sum_le_sum fun j _ =>
+        mul_le_of_le_one_left (abs_nonneg _) (entry_le_one hnonneg hrow j i))
     have heq : ψ i - s i = lam * (∑ j, e j i * ψ j - ψ i) := by linarith
     rw [heq, abs_mul, abs_of_pos hlam]
     calc lam * |∑ j, e j i * ψ j - ψ i| ≤ lam * (|∑ j, e j i * ψ j| + |ψ i|) := by
@@ -528,11 +532,8 @@ theorem tendsto_stationaryState_atTop (hnonneg : ∀ i j, 0 ≤ e i j) (hsymm : 
         rw [sum_stationaryState hnonneg hrow hlam.le s, hm]
         field_simp
         ring
-    have hψ : ‖ψ‖ ≤ C := (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _)).mpr
-      fun i => by
-        rw [Real.norm_eq_abs]
-        exact (Finset.single_le_sum (f := fun j => |ψ j|) (fun _ _ => abs_nonneg _)
-          (Finset.mem_univ i)).trans (sum_abs_stationaryState_le hnonneg hrow hlam.le s)
+    have hψ : ‖ψ‖ ≤ C :=
+      (norm_le_sum_abs ψ).trans (sum_abs_stationaryState_le hnonneg hrow hlam.le s)
     have hle := hK.le_mul_norm (map_zero Φ) (ψ - fun _ => m)
     rw [hΦu] at hle
     refine hle.trans ?_

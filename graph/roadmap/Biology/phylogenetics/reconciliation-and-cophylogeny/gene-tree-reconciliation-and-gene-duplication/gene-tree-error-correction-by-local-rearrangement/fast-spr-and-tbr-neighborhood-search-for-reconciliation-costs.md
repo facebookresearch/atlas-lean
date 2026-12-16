@@ -15,9 +15,10 @@ move away from $G$; $n$ is the number of taxa.
 
 **Theorem.**
 
-1. For a fixed pruned subtree $G_v$, the trees $\mathrm{SPR}_G(v)$, joined when they are one nearest
-   neighbor interchange apart, form a rooted full binary tree $\mathcal{X}$ whose root regrafts $G_v$ above
-   the root of $G$.
+1. For a fixed pruned subtree $G_v$, the trees $\mathrm{SPR}_G(v)$ are the nodes of a rooted full binary
+   tree $\mathcal{X}$ of regraft positions, whose root regrafts $G_v$ above the root of $G$ and whose
+   parent–child edges are single nearest neighbor interchanges (moving the regraft point one edge down);
+   the full NNI-adjacency graph on $\mathrm{SPR}_G(v)$ contains $\mathcal{X}$ but can have further edges.
 2. Along an edge of $\mathcal{X}$ only the two vertices $x, y$ touched by the interchange change their LCA
    mapping or local cost, so the cost difference is
    $\Gamma_e = \sum_{g \in \{x, y\}} \bigl(C_\Gamma(G'', S, g) - C_\Gamma(G', S, g)\bigr)$, computable in

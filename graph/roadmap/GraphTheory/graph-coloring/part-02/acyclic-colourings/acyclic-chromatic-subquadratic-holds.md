@@ -1,8 +1,10 @@
-# Resolution of Erdős Problem 797
+# Subquadratic acyclic chromatic number
 
-For every real $\varepsilon > 0$ and all sufficiently large natural numbers $d$, every simple graph on $\{0, \dots, n-1\}$, for every $n$, with maximum degree at most $d$ has an acyclic colouring with $\lfloor \varepsilon d^2 \rfloor$ colours, a proper colouring in which no cycle uses only two colours; that is, the largest acyclic chromatic number of a graph of maximum degree $d$ is $o(d^2)$. That is, the proposition [Erdős Problem 797 (acyclic chromatic number and maximum degree)](acyclic-chromatic-subquadratic.md) holds.
+For every $\varepsilon>0$ and all sufficiently
+large $d$, every finite graph of maximum degree at most $d$ has a proper coloring with
+$\lfloor\varepsilon d^2\rfloor$ colors in which each pair of color classes induces a forest.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #797, https://www.erdosproblems.com/797.
-- N. Alon, C. McDiarmid and B. Reed, Acyclic coloring of graphs, Random Structures Algorithms 2 (1991), 277–288, Theorem 1.1.
+- N. Alon, C. McDiarmid and B. Reed, *Acyclic coloring of graphs*, Random Structures & Algorithms 2 (1991), 277–288, authors' copy, [§1, Theorem 1.1, p. 278](https://web.math.princeton.edu/~nalon/PDFS/Publications2/Acyclic%20colouring%20of%20graphs.pdf#page=2), which proves the stronger upper bound $O(d^{4/3})$. The theorem above is proved here by the counting argument described in the module docstring.
+- Erdős Problems, Problem 797 (not read; unverified), which asks whether the least such number of colours $f(d)$ is $o(d^2)$ and records the bounds $d^{4/3}/(\log d)^{1/3}\ll f(d)\ll d^{4/3}$ of Alon, McDiarmid and Reed.
