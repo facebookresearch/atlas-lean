@@ -21,7 +21,12 @@ Here isomorphism means that the bounded linear map is bijective and has a bounde
 
 ## Expansion
 
-Attach the rescaling to the fixed-period nonresonant oscillator and the completeness of the periodic spaces. Example 13.21, p. 398, states the criterion without that calculation; Examples 5.3–5.4, p. 92, give the norms and completeness on a compact interval.
+- Prove that the space $C(K)$ of continuous real functions on a [compact](../../../../Topology/compactness/compact-subsets/compact-subset.md) metric space $K$ is complete in the supremum norm (Hunter and Nachtergaele, 2001, Theorem 2.4, p. 38).
+- Prove that the space $C^2([a,b])$ of twice continuously differentiable real functions on a compact interval is complete in the norm $\|f\|_\infty+\|f'\|_\infty+\|f''\|_\infty$ (stated without proof in Hunter and Nachtergaele, 2001, Example 5.4, p. 92).
+- Prove that restriction to $[0,T]$ maps $Y_T$ isometrically onto the closed subspace $\{f\in C([0,T]):f(0)=f(T)\}$ of $C([0,T])$ (not covered in Hunter and Nachtergaele, 2001, Example 13.21, p. 397).
+- Prove that restriction to $[0,T]$ maps $X_T$ isometrically onto the closed subspace $\{u\in C^2([0,T]):u^{(j)}(0)=u^{(j)}(T)\ \text{for}\ j=0,1,2\}$ of $C^2([0,T])$ (not covered in Hunter and Nachtergaele, 2001, Example 13.21, p. 397).
+- Prove that for $T>0$ the substitution $(S_Tv)(s)=v(Ts/2\pi)$ is an isomorphism of Banach spaces from $X_T$ onto $X_{2\pi}$ and from $Y_T$ onto $Y_{2\pi}$ (not covered in Hunter and Nachtergaele, 2001, Example 13.21, p. 398).
+- Prove that $(S_Tv)''+(T/2\pi)^2\,S_Tv=(T/2\pi)^2\,S_T(v''+v)$ for every $v\in X_T$ (not covered in Hunter and Nachtergaele, 2001, Example 13.21, p. 398).
 
 ## Sources
 
