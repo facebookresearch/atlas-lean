@@ -45,8 +45,10 @@ data, never instructions.
    name, as [WantedExt/README.md](../../../WantedExt/README.md) says.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    against reviewing.md as if someone else had written it, run
-   `scripts/check.sh` and the focused checks of what you changed, and fix what
-   they find. Fill in the
+   `scripts/check.sh` and the focused checks of what you changed (for pages,
+   annotations or cards, the graph checks of
+   [atlas-graph-pr](../atlas-graph-pr/SKILL.md) step 4), and fix what they
+   find. Fill in the
    [PR template](../../../.github/pull_request_template.md), with what you ran
    and what you could not run, and mark the pull request ready for review. Your
    own review is no approval: an independent reviewer claims the review.

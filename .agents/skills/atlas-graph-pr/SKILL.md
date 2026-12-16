@@ -38,9 +38,16 @@ request's base branch.
    [documented checkout](../../../web/README.md#graph-data),
    reading its warnings as well as its failures, and with
    `python scripts/graph/sync_wiki.py declarations --check --base "$(git merge-base origin/main HEAD)"`;
-   run the card checks or Lean tests that your change touches. Say in the pull
-   request what it changes, from which sources, what you ran and what you could
-   not run.
+   run the card checks or Lean tests that your change touches. The
+   `check the graph` job is skipped on pull requests, so before each push also
+   run these focused checks, in the documented Python environment at the
+   repository root and on your committed changes:
+   `python3 scripts/graph/check_pages.py --base "$(git merge-base origin/main HEAD)" --head HEAD`
+   ([Maintaining the graph](../../../docs/graph/maintaining.md#the-declarations-sync)) and
+   `python scripts/graph/card_moves.py check --base "$(git merge-base origin/main HEAD)"`,
+   which reads the checkout ([the card guide](../../../docs/graph/cards.md)).
+   They do not replace the full job. Say in the pull request what it changes,
+   from which sources, what you ran and what you could not run.
 
 ## Bringing in a source
 
