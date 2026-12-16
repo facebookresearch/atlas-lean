@@ -1,6 +1,6 @@
 # Reflection from one real-analytic boundary arc to another
 
-Let $U\subseteq\mathbb C$ be open and $C\subseteq\partial U$ an analytic arc with chart $\varphi:V\to\mathbb C$ as above. Assume $\varphi(V_+)\subseteq U$ and $\varphi(V_-)\cap U=\varnothing$. If $f:U\cup C\to\mathbb C$ is continuous, holomorphic on $U$, and maps $C$ into a real-analytic arc $D$, then for some open neighborhood $W$ of $C$ there is a holomorphic $F:U\cup W\to\mathbb C$ equal to $f$ on $U\cup C$.
+Let $U\subseteq\mathbb C$ be open and $C\subseteq\partial U$ a real-analytic arc. Take an injective holomorphic chart $\varphi$ on a plane domain $V$, with $V\cap\mathbb R=(a,b)$ and $\varphi((a,b))=C$. Write $V_+$ and $V_-$ for the portions of $V$ above and below the real axis. Assume $\varphi(V_+)\subseteq U$ and $\varphi(V_-)\cap U=\varnothing$. If $f:U\cup C\to\mathbb C$ is continuous, holomorphic on $U$, and maps $C$ into a real-analytic arc $D$, then for some open neighborhood $W$ of $C$ there is a holomorphic $F:U\cup W\to\mathbb C$ equal to $f$ on $U\cup C$.
 
 ## Depends on
 
