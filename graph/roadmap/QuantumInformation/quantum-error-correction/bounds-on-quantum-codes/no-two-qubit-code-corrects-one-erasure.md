@@ -3,7 +3,7 @@
 Let $\mathbb C^2$ be the one-qubit
 [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 over the complex numbers.
-There is no two-dimensional complex linear subspace $C\subseteq\mathbb C^2\otimes\mathbb C^2$
+There is no two-dimensional complex [linear subspace](../../../Algebra/modules/submodule.md) $C\subseteq\mathbb C^2\otimes\mathbb C^2$
 with the following property: for each $j\in\{1,2\}$, the family of all operators acting on
 qubit $j$ and as the identity on the other qubit is
 [correctable](../knill-laflamme-conditions/is-correctable.md) on $C$ by a recovery channel
@@ -13,6 +13,7 @@ that may depend on $j$.
 
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Correctable errors on a quantum code](../knill-laflamme-conditions/is-correctable.md)
+- [Submodule](../../../Algebra/modules/submodule.md)
 
 ## Proof depends on
 

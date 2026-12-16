@@ -3,7 +3,7 @@
 Let $\mathbb C^2$ be the one-qubit
 [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 over the complex numbers.
-For every two-dimensional complex linear subspace $V\subseteq\mathbb C^2\otimes\mathbb C^2$,
+For every two-dimensional complex [linear subspace](../../../Algebra/modules/submodule.md) $V\subseteq\mathbb C^2\otimes\mathbb C^2$,
 there is a basis $\{|\pi\rangle,|\omega\rangle\}$ of $V$ with
 
 $$
@@ -15,6 +15,11 @@ for nonzero vectors $|\pi_1\rangle,|\pi_2\rangle\in\mathbb C^2$.
 ## Depends on
 
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Submodule](../../../Algebra/modules/submodule.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

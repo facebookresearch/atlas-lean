@@ -18,7 +18,7 @@ code state has it in all (their Theorem 1); every two-dimensional subspace of tw
 ## Expansion
 
 - Prove that if every unit vector of a code $C$ of $n$ qubits that corrects one erasure has the form $|\theta_0\rangle\otimes|\psi\rangle$ at a fixed position, then the vectors $|\psi\rangle$ span a code of $n-1$ qubits of the same dimension that corrects one erasure (Grassl, Beth and Pellizzari, Section III.C, Corollary 1).
-- Prove that for $n\in\{0,1\}$ no two-dimensional subspace of the $n$-qubit space corrects one erasure.
+- Prove that for $n\in\{0,1\}$ no two-dimensional subspace of the $n$-qubit space corrects one erasure (not covered in Grassl, Beth and Pellizzari, Section III.C).
 
 ## Depends on
 

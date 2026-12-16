@@ -2,7 +2,7 @@
 
 Let $n$ be a positive integer, let $\mathcal H_n=(\mathbb C^2)^{\otimes n}$ be the $n$-qubit
 [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md),
-with $\mathcal H_0=\mathbb C$, and let $C\subseteq\mathcal H_n$ be a quantum code that
+with $\mathcal H_0=\mathbb C$, and let $C\subseteq\mathcal H_n$ be a [quantum code](../distance-of-a-quantum-code/n-k-d-quantum-code.md) that
 corrects at least one erasure:
 all errors on any one known qubit position are
 [correctable](../knill-laflamme-conditions/is-correctable.md).
@@ -21,6 +21,7 @@ $$
 
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Correctable errors on a quantum code](../knill-laflamme-conditions/is-correctable.md)
+- [$[[n, k, d]]$ quantum code](../distance-of-a-quantum-code/n-k-d-quantum-code.md)
 
 ## Proof depends on
 
