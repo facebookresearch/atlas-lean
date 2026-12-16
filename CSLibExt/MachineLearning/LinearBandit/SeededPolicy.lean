@@ -72,7 +72,9 @@ variable {d : ℕ}
 /-- A history of $t$ rounds of a $d$-dimensional linear bandit: the actions
 $a_1, \dots, a_t \in \mathbb{R}^d$ and the rewards $x_1, \dots, x_t \in \mathbb{R}$, as a sequence
 of $t$ pairs whose entry $s$, for $s = 0, \dots, t - 1$, is the pair $(a_{s+1}, x_{s+1})$ of round
-$s + 1$. It carries the product of the Borel σ-algebras. -/
+$s + 1$. It carries the product of the Borel σ-algebras.
+
+Source: derived here. -/
 abbrev History (d t : ℕ) : Type := Fin t → (Fin d → ℝ) × ℝ
 
 /-- **Seeded linear-bandit policy.** Fix a dimension $d$, a measurable space $\Omega$ of seeds and
@@ -109,7 +111,12 @@ $g(t, h) \in \mathbb{R}^d$ is the action of round $t + 1$ after a history $h$ of
 $\theta \in \mathbb{R}^d$ and let $\eta_1, \eta_2, \dots \in \mathbb{R}$ be noise values. The run of
 $g$ for $n$ rounds is the history of $n$ rounds in which round $t + 1$ plays the action
 $a = g(t, h)$, where $h$ is the history of the first $t$ rounds, and receives the reward
-$\langle \theta, a \rangle + \eta_{t+1}$; for $n = 0$ it is the empty history. -/
+$\langle \theta, a \rangle + \eta_{t+1}$; for $n = 0$ it is the empty history.
+
+Source: derived here, as the history of an interaction in the reward model of
+[H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
+*Replicable Bandits* (Section 5, p. 7)][esfandiari2023replicable], where the reward of round $t$ is
+the inner product of the unknown parameter with the action plus a noise term. -/
 noncomputable def run (g : (t : ℕ) → History d t → Fin d → ℝ) (θ : Fin d → ℝ) (η : ℕ → ℝ) :
     (n : ℕ) → History d n
   | 0 => default
