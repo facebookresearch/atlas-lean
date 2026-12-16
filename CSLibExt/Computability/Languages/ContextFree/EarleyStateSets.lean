@@ -64,25 +64,26 @@ namespace Cslib.Language
 variable {T : Type*} {g : ContextFreeGrammar T}
 
 /-- **Earley state set.** Let $g$ be a context-free grammar, $w$ an input word and
-$i \in \mathbb{N}$. The state set $S_i$ of the Earley recognizer of $g$ on $w$ is the set of items
-$s$ of the Earley chart of $g$ for $w$ (`Cslib.Language.EarleyChartItem g w s`) whose input
-before the origin and recognized input have total length $i$:
-$|s.\mathrm{pre}| + |s.\mathrm{consumed}| = i$.
+$i \in \mathbb{N}$. An Earley item $s$ consists of a production $A \to \alpha$, a dot position in
+$\alpha$, the input $u_s$ before its origin and the input $v_s$ that the part of $\alpha$ before
+the dot recognizes; its origin is $|u_s|$. The state set $S_i$ of the Earley recognizer of $g$ on
+$w$ is the set of items $s$ of the Earley chart of $g$ for $w$ whose input before the origin and
+recognized input have total length $i$: $|u_s| + |v_s| = i$.
 
 Source: D. Grune and C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*, Ellis Horwood,
 Chichester, 1990, Sections 7.2.1 and 7.2.1.1, pp. 151–152, for the parser without empty
 productions: for $i \ge 1$, the set $S_i$ is the union of the sets $\mathit{completed}_i$,
 $\mathit{active}_i$ and $\mathit{predicted}_i$ built after the $i$-th input symbol, and $S_0$ is
-$\mathit{itemset}_0$; an item with origin $f$ ($|s.\mathrm{pre}| = f$) is written there with the
-marker $@(f + 1)$. Section 7.2.4, pp. 157–159, extends the parser to empty productions. The
+$\mathit{itemset}_0$; an item with origin $f$ ($|u_s| = f$) is written there with the marker
+$@(f + 1)$. Section 7.2.4, pp. 157–159, extends the parser to empty productions. The
 authors' posting is at <https://dickgrune.com/Books/PTAPG_1st_Edition/BookBody.pdf>. -/
 def earleyStateSet (g : ContextFreeGrammar T) (w : List T) (i : ℕ) :
     Set (EarleyItem T g.NT) :=
   {s | EarleyChartItem g w s ∧ s.pre.length + s.consumed.length = i}
 
-/-- **Item added by the completer.** For Earley items $s$ and $s'$, the item `s.completeWith s'`
-has the production of $s$, the dot of $s$ plus one, the input before the origin of $s$, and as
-recognized input the recognized input of $s$ followed by that of $s'$.
+/-- **Item added by the completer.** For Earley items $s$ and $s'$, the item that the completer
+adds from $s$ and $s'$ has the production of $s$, the dot of $s$ plus one, the input before the
+origin of $s$, and as recognized input the recognized input of $s$ followed by that of $s'$.
 
 Source: D. Grune and C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*, Ellis Horwood,
 Chichester, 1990, Section 7.2.1.1, p. 152 (the Completer); the authors' posting at
@@ -91,11 +92,11 @@ def EarleyItem.completeWith {N : Type*} (s s' : EarleyItem T N) : EarleyItem T N
   ⟨s.rule, s.dot + 1, s.pre, s.consumed ++ s'.consumed⟩
 
 /-- **Completer steps of an Earley state set.** Let $g$ be a context-free grammar, $w$ an input
-word and $i \in \mathbb{N}$. A completer step of the state set $S_i$ (`earleyStateSet g w i`) is a
-pair $(s, s')$ of Earley items such that: $s$ is an item of the Earley chart of $g$ for $w$; $s'$
-lies in $S_i$ and is completed, its dot being at the end of its production $A \to \alpha$; the
-input before the origin of $s$ followed by the input recognized by $s$ is the input before the
-origin of $s'$; and the symbol right after the dot of $s$ is the nonterminal $A$.
+word and $i \in \mathbb{N}$. A completer step of the state set $S_i$ of the Earley recognizer of
+$g$ on $w$ is a pair $(s, s')$ of Earley items such that: $s$ is an item of the Earley chart of
+$g$ for $w$; $s'$ lies in $S_i$ and is completed, its dot being at the end of its production
+$A \to \alpha$; the input before the origin of $s$ followed by the input recognized by $s$ is the
+input before the origin of $s'$; and the symbol right after the dot of $s$ is the nonterminal $A$.
 
 Source: D. Grune and C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*, Ellis Horwood,
 Chichester, 1990, Section 7.2.1.1, p. 152 (the Completer); the authors' posting at
@@ -148,9 +149,9 @@ theorem prefix_of_earleyChart {w : List T} {r : ContextFreeRule T g.NT} {k : ℕ
 
 /-- **An item of a state set is determined by its production, dot and origin.** Let $g$ be a
 context-free grammar, $w$ an input word and $i \in \mathbb{N}$. Every item $s$ of the state set
-$S_i$ of the Earley recognizer of $g$ on $w$, with origin $f = |s.\mathrm{pre}|$, has the first
-$f$ letters of $w$ as input before its origin and the next $i - f$ letters of $w$ as recognized
-input.
+$S_i$ of the Earley recognizer of $g$ on $w$, with origin $f$ (the length of its input before the
+origin), has the first $f$ letters of $w$ as input before its origin and the next $i - f$ letters
+of $w$ as recognized input.
 
 Source: derived here. -/
 theorem eq_of_mem_earleyStateSet {w : List T} {i : ℕ} {s : EarleyItem T g.NT}
@@ -165,7 +166,9 @@ theorem eq_of_mem_earleyStateSet {w : List T} {i : ℕ} {s : EarleyItem T g.NT}
 
 /-- **A completer step adds an item of the state set.** Let $g$ be a context-free grammar, $w$ an
 input word and $i \in \mathbb{N}$. For every completer step $(s, s')$ of the state set $S_i$ of the
-Earley recognizer of $g$ on $w$, the item `s.completeWith s'` lies in $S_i$.
+Earley recognizer of $g$ on $w$, the item that the completer adds from $s$ and $s'$ lies in $S_i$:
+the item with the production, the input before the origin and the dot plus one of $s$, and as
+recognized input that of $s$ followed by that of $s'$.
 
 Source: derived here. -/
 theorem completeWith_mem_earleyStateSet {w : List T} {i : ℕ} {s s' : EarleyItem T g.NT}
@@ -186,7 +189,8 @@ theorem completeWith_mem_earleyStateSet {w : List T} {i : ℕ} {s s' : EarleyIte
 productions, and let $I = \sum_{A \to \alpha} (|\alpha| + 1)$, the sum over the productions of
 $g$, be the number of its dotted productions. For every input word $w$ and every
 $i \in \mathbb{N}$, the state set $S_i$ of the Earley recognizer of $g$ on $w$ has at most
-$I (i + 1)$ items, counted with `Set.encard`.
+$I (i + 1)$ items. The number of items is taken in $\mathbb{N} \cup \{\infty\}$, so the bound also
+says that $S_i$ is finite.
 
 Source: derived here. D. Grune and C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*, Ellis
 Horwood, Chichester, 1990, Section 7.2.1.3, p. 155, bound by $I \times (p + 1)$, with this $I$,
@@ -215,10 +219,10 @@ theorem encard_earleyStateSet_le (w : List T) (i : ℕ) :
     _ = _ := by simp [F, Finset.card_product, Finset.card_sigma]
 
 /-- **Completer steps of one completed item, against a state set.** Let $g$ be a context-free
-grammar, $w$ an input word, $i \in \mathbb{N}$ and $s'$ an Earley item with origin
-$f = |s'.\mathrm{pre}|$. The items $s$ such that $(s, s')$ is a completer step of the state set
-$S_i$ of the Earley recognizer of $g$ on $w$ are at most as many as the items of $S_f$, both
-numbers counted with `Set.encard`.
+grammar, $w$ an input word, $i \in \mathbb{N}$ and $s'$ an Earley item whose origin $f$ is the
+length of its input before the origin. The items $s$ such that $(s, s')$ is a completer step of
+the state set $S_i$ of the Earley recognizer of $g$ on $w$ are at most as many as the items of
+$S_f$, both numbers taken in $\mathbb{N} \cup \{\infty\}$.
 
 Source: derived here. -/
 theorem encard_setOf_mem_earleyCompleterSteps_le_encard {w : List T} {i : ℕ}
@@ -235,7 +239,8 @@ theorem encard_setOf_mem_earleyCompleterSteps_le_encard {w : List T} {i : ℕ}
 empty productions, and let $I = \sum_{A \to \alpha} (|\alpha| + 1)$, the sum over the productions
 of $g$. For every input word $w$, every $i \in \mathbb{N}$ and every Earley item $s'$, there are at
 most $I (i + 1)$ items $s$ such that $(s, s')$ is a completer step of the state set $S_i$ of the
-Earley recognizer of $g$ on $w$, counted with `Set.encard`.
+Earley recognizer of $g$ on $w$. The number of items is taken in $\mathbb{N} \cup \{\infty\}$, so
+the bound also says that there are finitely many.
 
 Source: derived here. -/
 theorem encard_setOf_mem_earleyCompleterSteps_le {w : List T} {i : ℕ} (s' : EarleyItem T g.NT) :
@@ -255,7 +260,8 @@ theorem encard_setOf_mem_earleyCompleterSteps_le {w : List T} {i : ℕ} (s' : Ea
 or without empty productions, with $m$ productions, and let
 $I = \sum_{A \to \alpha} (|\alpha| + 1)$, the sum over the productions of $g$. For every input
 word $w$ and every $i \in \mathbb{N}$, the state set $S_i$ of the Earley recognizer of $g$ on $w$
-has at most $I \, m \, (i + 1)^2$ completer steps, counted with `Set.encard`.
+has at most $I \, m \, (i + 1)^2$ completer steps. The number of steps is taken in
+$\mathbb{N} \cup \{\infty\}$, so the bound also says that there are finitely many.
 
 Source: derived here. D. Grune and C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*, Ellis
 Horwood, Chichester, 1990, Section 7.2.1.3, p. 155, say that constructing the set at position $p$

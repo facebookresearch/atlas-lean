@@ -270,8 +270,7 @@ $1 \le j \le n$, and every other register, the accumulator and the program count
 the program counter is at least the length of $P$, so that $P$ has halted, and the accumulator
 is $1$ if $L(w)$ holds and $0$ if it does not.
 
-Source: Aho–Hopcroft–Ullman, *The Design and Analysis of Computer Algorithms*, 1974, §1.2, for the
-machine. -/
+Source: chosen here, for the random-access machine of this library. -/
 def RAMDecidesWithin {T : Type*} (e : T → ℕ) (prog : List RAMInstr) (L : List T → Prop)
     (B : List T → ℕ) : Prop :=
   ∀ w : List T, ∃ t ≤ B w,
