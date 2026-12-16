@@ -13,11 +13,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Mean fitness is linear in the inbreeding coefficient
+# Mean fitness is affine in the inbreeding coefficient
 
-At a biallelic locus with genotype frequencies `p² + F p q`, `2 p q (1 - F)` and `q² + F p q`, the
-population mean of genotype values is linear in the inbreeding coefficient `F`, with slope
-`-p q (2 w_Aa - w_AA - w_aa)` (`meanFitness_inbreeding`).
+For real numbers $p$ and $F$, with $q = 1 - p$, weight the genotypes $AA$, $Aa$, $aa$ by
+$p^2 + Fpq$, $2pq(1 - F)$ and $q^2 + Fpq$; when $0 \le p \le 1$ and $F$ is a biological inbreeding
+coefficient, these are the genotype frequencies of a biallelic locus. The weighted mean of genotype
+values is affine in $F$, with slope $-pq(2w_{Aa} - w_{AA} - w_{aa})$ (`meanFitness_inbreeding`).
 
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section V.14, equation (V-48),
 p. 244)][felsenstein2019teg].
@@ -27,17 +28,23 @@ p. 244)][felsenstein2019teg].
 
 namespace Domains.Biology.PopulationGenetics.InbreedingMeanFitness
 
-/-- **Mean fitness is linear in the inbreeding coefficient.** At a biallelic locus with allele
-frequency `p` (`q = 1 - p`), let the genotypes `AA`, `Aa`, `aa` have frequencies
-`p² + F p q`, `2 p q (1 - F)`, `q² + F p q` and values `w_AA`, `w_Aa`, `w_aa`, so that the
-population mean is
-`w̄(F) = (p² + F p q) w_AA + 2 p q (1 - F) w_Aa + (q² + F p q) w_aa`. Then:
+/-- **Mean fitness is affine in the inbreeding coefficient.** Let $p$ and $F$ be real numbers,
+$q = 1 - p$, and give the genotypes $AA$, $Aa$, $aa$ the formal weights $p^2 + Fpq$, $2pq(1 - F)$
+and $q^2 + Fpq$; when $0 \le p \le 1$ and $F$ is a biological inbreeding coefficient, they are the
+genotype frequencies at a biallelic locus with allele frequency $p$. For real genotype values
+$w_{AA}$, $w_{Aa}$, $w_{aa}$ let
+$\bar w(F) = (p^2 + Fpq)\,w_{AA} + 2pq(1 - F)\,w_{Aa} + (q^2 + Fpq)\,w_{aa}$. Then:
 
-1. `w̄(F) = w̄(0) - F p q (2 w_Aa - w_AA - w_aa)`;
-2. for `0 < p < 1` and `F > 0`, `w̄(F) < w̄(0)` exactly when `w_Aa > (w_AA + w_aa) / 2`;
-3. with genotypic values `a`, `d`, `-a`, `w̄(0) - w̄(F) = 2 p q d F`;
-4. with fitnesses `1`, `1 - h s`, `1 - s`, `w̄(F) = w̄(0) - F p q s (1 - 2 h)`, and for
-   `0 < p < 1`, `F > 0` and `s > 0`, `w̄(F) < w̄(0)` exactly when `h < 1/2`.
+1. for all real $F$, $\bar w(F) = \bar w(0) - F\,pq\,(2w_{Aa} - w_{AA} - w_{aa})$, so $\bar w$ is
+   affine in $F$;
+2. if $0 < p < 1$ and $F > 0$, then $\bar w(F) < \bar w(0)$ if and only if
+   $w_{Aa} > (w_{AA} + w_{aa})/2$;
+3. with genotypic values $a$, $d$, $-a$, $\bar w(0) - \bar w(F) = 2pqdF$ for all real $F$, $a$, $d$;
+4. with fitnesses $1$, $1 - hs$, $1 - s$, $\bar w(F) = \bar w(0) - F\,pq\,s(1 - 2h)$ for all real
+   $F$, $h$, $s$; and if $0 < p < 1$, $F > 0$ and $s > 0$, then $\bar w(F) < \bar w(0)$ if and only
+   if $h < 1/2$.
+
+The identities need none of the inequalities.
 
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section V.14, equation (V-48),
 p. 244)][felsenstein2019teg], for items 1 and 2; items 3 and 4 are derived here from (V-48) by

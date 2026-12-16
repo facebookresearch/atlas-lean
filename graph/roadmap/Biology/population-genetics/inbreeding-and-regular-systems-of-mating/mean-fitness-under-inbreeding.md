@@ -12,13 +12,15 @@ where $\bar w(0) = p^2 w_{AA} + 2pq\,w_{Aa} + q^2 w_{aa}$. The mean is linear in
 $0 < p < 1$ and $F > 0$, decreases with inbreeding exactly when the heterozygote exceeds the average of
 the homozygotes. In particular:
 
-- with genotypic values $a$, $d$, $-a$, the inbreeding depression is
+- with Falconer's genotypic values $a$, $d$, $-a$, the inbreeding depression is
   $\bar w(0) - \bar w(F) = 2pqdF$;
 - with fitnesses $1$, $1 - hs$, $1 - s$, $\bar w(F) = \bar w(0) - F\,pq\,s(1 - 2h)$, so for $s > 0$
   inbreeding lowers mean fitness iff $h < 1/2$.
 
-The identities hold for every real $F$, and the comparisons for every real $F > 0$, not only for $F \in [0, 1]$.
+## Depends on
+
+- [Genotype frequencies of an inbred individual](genotype-frequencies-under-inbreeding.md)
 
 ## Sources
 
-- J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section V.14 "The Effects of Inbreeding", equation (V-48), p. 244, for the general identity and the sign of the change; the two special cases are derived here from (V-48) by substituting their genotype values.
+- J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section V.14 "The Effects of Inbreeding", equation (V-48), p. 244.
