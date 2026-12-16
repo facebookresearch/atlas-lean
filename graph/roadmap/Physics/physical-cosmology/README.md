@@ -12,3 +12,5 @@ Applied general relativity: physical models of gravitation, horizons, gravitatio
 - [Relativistic stellar collapse](relativistic-stellar-collapse/README.md)
 - [Rotating black holes](rotating-black-holes/README.md)
 - [No outward crossing of the Schwarzschild gravitational radius](no-outward-crossing.md)
+- [Global dynamics of homogeneous and anisotropic cosmologies](homogeneous-and-anisotropic-cosmologies/README.md)
+- [Cosmological perturbations, inflation observables and the CMB](cosmological-perturbations-and-cmb/README.md)
