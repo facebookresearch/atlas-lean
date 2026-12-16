@@ -549,51 +549,51 @@ theorem IsAcyclic.coveredReversal {V : Type*} [DecidableEq V] {Pa Pa' : V → Fi
 
 /-- Off the covered edge, `Pa'` agrees with `Pa`. -/
 private theorem pa'_of_coveredReversal_ne {V : Type*} [DecidableEq V]
-    {Pa Pa' : V → Finset V}
-    (x y : V)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {w : V} (hwx : w ≠ x) (hwy : w ≠ y) : Pa' w = Pa w := by
   rw [hPa', Function.update_of_ne hwx, Function.update_of_ne hwy]
 
 /-- After the reversal, `y` has the parents `x` used to have. -/
 private theorem pa'_of_coveredReversal_y {V : Type*} [DecidableEq V]
-    {Pa Pa' : V → Finset V}
-    (x y : V) (hxy : x ≠ y)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) :
     Pa' y = Pa x := by
   rw [hPa', Function.update_of_ne (Ne.symm hxy), Function.update_self]
 
 /-- After the reversal, `x` gains `y` as a parent and keeps its old parents. -/
 private theorem pa'_of_coveredReversal_x {V : Type*} [DecidableEq V]
-    {Pa Pa' : V → Finset V}
-    (x y : V)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) :
     Pa' x = insert y (Pa x) := by
   rw [hPa', Function.update_self]
 
 /-- Membership version of `pa'_of_coveredReversal_ne`. -/
 private theorem mem_pa'_of_coveredReversal_ne {V : Type*} [DecidableEq V]
-    {Pa Pa' : V → Finset V}
-    (x y : V)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {u w : V} (hwx : w ≠ x) (hwy : w ≠ y) : u ∈ Pa' w ↔ u ∈ Pa w := by
-  rw [pa'_of_coveredReversal_ne x y hPa' hwx hwy]
+  rw [pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' hwx hwy]
 
 /-- Membership version of `pa'_of_coveredReversal_y`. -/
 private theorem mem_pa'_of_coveredReversal_y {V : Type*} [DecidableEq V]
-    {Pa Pa' : V → Finset V}
-    (x y : V) (hxy : x ≠ y)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {u : V} : u ∈ Pa' y ↔ u ∈ Pa x := by
-  rw [pa'_of_coveredReversal_y x y hxy hPa']
+  rw [pa'_of_coveredReversal_y h hc x y hxy hPay hPa']
 
 /-- Membership version of `pa'_of_coveredReversal_x`. -/
 private theorem mem_pa'_of_coveredReversal_x {V : Type*} [DecidableEq V]
-    {Pa Pa' : V → Finset V}
-    (x y : V)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {u : V} : u ∈ Pa' x ↔ u = y ∨ u ∈ Pa x := by
-  rw [pa'_of_coveredReversal_x x y hPa', Finset.mem_insert]
+  rw [pa'_of_coveredReversal_x h hc x y hxy hPay hPa', Finset.mem_insert]
 
 /-- Descendants of a node off the covered edge agree before and after the reversal. -/
 private theorem isDescendantPa_iff_of_coveredReversal_off {V : Type*} [DecidableEq V]
@@ -605,11 +605,11 @@ private theorem isDescendantPa_iff_of_coveredReversal_off {V : Type*} [Decidable
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   have eNe : ∀ {u v : V}, v ≠ x → v ≠ y → (u ∈ Pa' v ↔ u ∈ Pa v) :=
-    fun h1 h2 => mem_pa'_of_coveredReversal_ne x y hPa' h1 h2
+    fun h1 h2 => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' h1 h2
   have eY : ∀ {u : V}, u ∈ Pa' y ↔ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_y x y hxy hPa'
+    fun {u} => mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   have eX : ∀ {u : V}, u ∈ Pa' x ↔ u = y ∨ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_x x y hPa'
+    fun {u} => mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa'
   constructor
   · intro hpd
     have key : ∀ {d : V},
@@ -686,14 +686,14 @@ private theorem isDescendantPa_y_iff_of_coveredReversal {V : Type*} [DecidableEq
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   have hyPa' : y ∈ Pa' x := by
-    rw [pa'_of_coveredReversal_x x y hPa']
+    rw [pa'_of_coveredReversal_x h hc x y hxy hPay hPa']
     exact Finset.mem_insert_self y (Pa x)
   have eNe : ∀ {u v : V}, v ≠ x → v ≠ y → (u ∈ Pa' v ↔ u ∈ Pa v) :=
-    fun h1 h2 => mem_pa'_of_coveredReversal_ne x y hPa' h1 h2
+    fun h1 h2 => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' h1 h2
   have eY : ∀ {u : V}, u ∈ Pa' y ↔ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_y x y hxy hPa'
+    fun {u} => mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   have eX : ∀ {u : V}, u ∈ Pa' x ↔ u = y ∨ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_x x y hPa'
+    fun {u} => mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa'
   constructor
   · intro hpd
     have key : ∀ {d : V}, Relation.ReflTransGen (fun u v => u ∈ Pa' v) y d →
@@ -749,11 +749,11 @@ private theorem isDescendantPa_y_of_coveredReversal {V : Type*} [DecidableEq V]
     {d : V} : IsDescendantPa Pa y d → IsDescendantPa Pa' y d := by
   intro hpd
   have eNe : ∀ {u v : V}, v ≠ x → v ≠ y → (u ∈ Pa' v ↔ u ∈ Pa v) :=
-    fun h1 h2 => mem_pa'_of_coveredReversal_ne x y hPa' h1 h2
+    fun h1 h2 => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' h1 h2
   have eY : ∀ {u : V}, u ∈ Pa' y ↔ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_y x y hxy hPa'
+    fun {u} => mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   have eX : ∀ {u : V}, u ∈ Pa' x ↔ u = y ∨ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_x x y hPa'
+    fun {u} => mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa'
   have key : ∀ {d : V}, Relation.ReflTransGen (fun u v => u ∈ Pa v) y d →
       Relation.ReflTransGen (fun u v => u ∈ Pa' v) y d := by
     intro d h'
@@ -788,9 +788,9 @@ private theorem coveredReversal_symm_data {V : Type*} [DecidableEq V]
     (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
     (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) :
     CoveredReversal Pa' Pa := by
-  have eY : Pa' y = Pa x := pa'_of_coveredReversal_y x y hxy hPa'
+  have eY : Pa' y = Pa x := pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   have eX : Pa' x = insert y (Pa x) :=
-    pa'_of_coveredReversal_x x y hPa'
+    pa'_of_coveredReversal_x h hc x y hxy hPay hPa'
   refine ⟨y, x, Ne.symm hxy, ?_, ?_⟩
   · rw [eX, eY]
   · funext w
@@ -801,7 +801,7 @@ private theorem coveredReversal_symm_data {V : Type*} [DecidableEq V]
       · subst hwy
         rw [Function.update_self, eY, hPay]
       · rw [Function.update_of_ne hwy, Function.update_of_ne hwx,
-          pa'_of_coveredReversal_ne x y hPa' hwx hwy]
+          pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' hwx hwy]
 
 /-- A covered reversal preserves adjacency. -/
 private theorem adjacent_of_coveredReversal {V : Type*} [DecidableEq V]
@@ -813,11 +813,11 @@ private theorem adjacent_of_coveredReversal {V : Type*} [DecidableEq V]
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   have eNe : ∀ {u v : V}, v ≠ x → v ≠ y → (u ∈ Pa' v ↔ u ∈ Pa v) :=
-    fun h1 h2 => mem_pa'_of_coveredReversal_ne x y hPa' h1 h2
+    fun h1 h2 => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' h1 h2
   have eY : ∀ {u : V}, u ∈ Pa' y ↔ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_y x y hxy hPa'
+    fun {u} => mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   have eX : ∀ {u : V}, u ∈ Pa' x ↔ u = y ∨ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_x x y hPa'
+    fun {u} => mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa'
   have key : ∀ {u w : V},
       u ∈ Pa' w ↔ (u = y ∧ w = x) ∨ (u ∈ Pa w ∧ ¬(u = x ∧ w = y)) := by
     intro u w
@@ -895,9 +895,9 @@ private theorem blockedAtPa_of_coveredReversal_ne {V : Type*} [DecidableEq V]
     {Z : Set V} {u m w : V} (hmx : m ≠ x) (hmy : m ≠ y) :
     BlockedAtPa Pa' Z u m w ↔ BlockedAtPa Pa Z u m w := by
   have e1 : u ∈ Pa' m ↔ u ∈ Pa m :=
-    mem_pa'_of_coveredReversal_ne x y hPa' hmx hmy
+    mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' hmx hmy
   have e2 : w ∈ Pa' m ↔ w ∈ Pa m :=
-    mem_pa'_of_coveredReversal_ne x y hPa' hmx hmy
+    mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' hmx hmy
   have e3 : ∀ d, IsDescendantPa Pa' m d ↔ IsDescendantPa Pa m d :=
     fun d => isDescendantPa_iff_of_coveredReversal_off h hc x y hxy hPay hPa' hmx hmy
   unfold BlockedAtPa
@@ -920,9 +920,9 @@ private theorem isDescendantPa_x_iff_of_coveredReversal {V : Type*} [DecidableEq
       d = x ∨ ∃ v, v ≠ x ∧ v ≠ y ∧ x ∈ Pa v ∧ IsDescendantPa Pa v d := by
   have hxx : x ∉ Pa x := fun hx => h x (Relation.TransGen.single hx)
   have eNe : ∀ {u v : V}, v ≠ x → v ≠ y → (u ∈ Pa' v ↔ u ∈ Pa v) :=
-    fun h1 h2 => mem_pa'_of_coveredReversal_ne x y hPa' h1 h2
+    fun h1 h2 => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa' h1 h2
   have eY : ∀ {u : V}, u ∈ Pa' y ↔ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_y x y hxy hPa'
+    fun {u} => mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   constructor
   · intro hpd
     have key : ∀ {d : V}, Relation.ReflTransGen (fun u v => u ∈ Pa' v) x d →
@@ -1166,8 +1166,9 @@ private theorem exists_shorter_unblocked_of_shortcut {V : Type*} (Pa : V → Fin
 
 /-- An unblocked path through a covered `x, y` with a shortcut `x ~ w` shortens. -/
 private theorem exists_shorter_unblocked_of_x_y_w {V : Type*} [DecidableEq V]
-    {Pa : V → Finset V} (h : IsAcyclic Pa)
-    (x y : V) (hPay : Pa y = insert x (Pa x))
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
+    (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {Z : Set V} {a b w : V} {p : List V}
     (hpath : IsPathPa Pa a b p) (hunblocked : ¬ PathBlockedPa Pa Z p)
     (hwx : w ∈ Pa x) (hyZ : y ∈ Z)
@@ -1202,8 +1203,9 @@ private theorem exists_shorter_unblocked_of_x_y_w {V : Type*} [DecidableEq V]
 
 /-- An unblocked path through a covered `x, y` with a shortcut `u ~ x` shortens. -/
 private theorem exists_shorter_unblocked_of_u_y_x {V : Type*} [DecidableEq V]
-    {Pa : V → Finset V} (h : IsAcyclic Pa)
-    (x y : V) (hPay : Pa y = insert x (Pa x))
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
+    (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {Z : Set V} {a b u : V} {p : List V}
     (hpath : IsPathPa Pa a b p) (hunblocked : ¬ PathBlockedPa Pa Z p)
     (hux : u ∈ Pa x) (hyZ : y ∈ Z)
@@ -1238,8 +1240,9 @@ private theorem exists_shorter_unblocked_of_u_y_x {V : Type*} [DecidableEq V]
 
 /-- The covered child `y` is not a parent of `x`. -/
 private theorem y_not_mem_pa_x_of_coveredReversal {V : Type*} [DecidableEq V]
-    {Pa : V → Finset V} (h : IsAcyclic Pa)
-    (x y : V) (hPay : Pa y = insert x (Pa x)) :
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
+    (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) :
     y ∉ Pa x := by
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
@@ -1248,8 +1251,9 @@ private theorem y_not_mem_pa_x_of_coveredReversal {V : Type*} [DecidableEq V]
 
 /-- Parents of `x` have neither `x` nor `y` as a parent. -/
 private theorem not_mem_pa_of_mem_pa_x_of_coveredReversal {V : Type*} [DecidableEq V]
-    {Pa : V → Finset V} (h : IsAcyclic Pa)
-    (x y : V) (hPay : Pa y = insert x (Pa x))
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
+    (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
+    (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {u : V} (hux : u ∈ Pa x) : x ∉ Pa u ∧ y ∉ Pa u := by
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
@@ -1283,9 +1287,9 @@ private theorem exists_shorter_unblocked_of_y_x_w {V : Type*} [DecidableEq V]
       exact hold (Or.inr ⟨hnc', hyZ⟩)
   · intro r hold hb
     have hxw : x ∉ Pa w :=
-      (not_mem_pa_of_mem_pa_x_of_coveredReversal h x y hPay hwx).1
+      (not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hwx).1
     have hyw : y ∉ Pa w :=
-      (not_mem_pa_of_mem_pa_x_of_coveredReversal h x y hPay hwx).2
+      (not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hwx).2
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨hyw', -, -⟩ | ⟨-, hwZ⟩
     · exact hyw hyw'
@@ -1309,9 +1313,9 @@ private theorem exists_shorter_unblocked_of_u_x_y {V : Type*} [DecidableEq V]
   refine exists_shorter_unblocked_of_shortcut Pa hpath hunblocked hinfix (Or.inl huyPa) ?_ ?_
   · intro l hold hb
     have hxu : x ∉ Pa u :=
-      (not_mem_pa_of_mem_pa_x_of_coveredReversal h x y hPay hux).1
+      (not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hux).1
     have hyu : y ∉ Pa u :=
-      (not_mem_pa_of_mem_pa_x_of_coveredReversal h x y hPay hux).2
+      (not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hux).2
     unfold BlockedAtPa at hb hold
     rcases hb with ⟨-, hyu', -⟩ | ⟨-, huZ⟩
     · exact hyu hyu'
@@ -1350,7 +1354,7 @@ private theorem replace_x_with_y_unblocked {V : Type*} [DecidableEq V]
   have hfv : ∀ {v : V}, v ≠ x → f v = v := fun hv => by simp [hf, hv]
   have hlen : (p.map f).length = p.length := List.length_map f
   have eY : ∀ {u : V}, u ∈ Pa' y ↔ u ∈ Pa x :=
-    fun {u} => mem_pa'_of_coveredReversal_y x y hxy hPa'
+    fun {u} => mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa'
   constructor
   · unfold IsPathPa
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -1468,10 +1472,10 @@ private theorem replace_x_with_y_unblocked {V : Type*} [DecidableEq V]
         have hsuc_eq : j + 1 = i + 1 := by omega
         have hsuc' : p[j + 1] ∈ Pa x := by simp only [hsuc_eq]; exact hsuc
         have eNe_succ : ∀ {u : V}, u ∈ Pa' p[j + 1] ↔ u ∈ Pa p[j + 1] :=
-          fun {u} => mem_pa'_of_coveredReversal_ne x y hPa'
+          fun {u} => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa'
             hmid_ne_x hmid_ne_y
         have hL1 : x ∉ Pa p[j + 1] ∧ y ∉ Pa p[j + 1] :=
-          not_mem_pa_of_mem_pa_x_of_coveredReversal h x y hPay hsuc'
+          not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hsuc'
         have hold : ¬ BlockedAtPa Pa Z x p[j + 1] p[j + 2] := by
           intro hcon
           simp only [← hleft'] at hcon
@@ -1493,10 +1497,10 @@ private theorem replace_x_with_y_unblocked {V : Type*} [DecidableEq V]
           have hmid_eq : j + 1 = i - 1 := by omega
           have hpre' : p[j + 1] ∈ Pa x := by simp only [hmid_eq]; exact hpre
           have eNe_pred : ∀ {u : V}, u ∈ Pa' p[j + 1] ↔ u ∈ Pa p[j + 1] :=
-            fun {u} => mem_pa'_of_coveredReversal_ne x y hPa'
+            fun {u} => mem_pa'_of_coveredReversal_ne h hc x y hxy hPay hPa'
               hmid_ne_x hmid_ne_y
           have hL1 : x ∉ Pa p[j + 1] ∧ y ∉ Pa p[j + 1] :=
-            not_mem_pa_of_mem_pa_x_of_coveredReversal h x y hPay hpre'
+            not_mem_pa_of_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa' hpre'
           have hold : ¬ BlockedAtPa Pa Z p[j] p[j + 1] x := by
             intro hcon
             simp only [← hright'] at hcon
@@ -1629,7 +1633,7 @@ private theorem isPathPa_take_drop {V : Type*} (Pa : V → Finset V) {a b : V} {
 
 /-- Every triple of a take/drop splice is an old triple or a crossing triple. -/
 private theorem splice_triple_transfer {V : Type*} (p : List V) (k₁ k₂ : ℕ)
-    (hk : k₁ < k₂) (hk₂ : k₂ < p.length)
+    (hk : k₁ < k₂) (hk₂ : k₂ < p.length) (hk₁pos : 1 ≤ k₁)
     (t : ℕ) (ht : t + 2 < (p.take k₁ ++ p.drop k₂).length)
     (hk₁ : k₁ ≤ p.length := by omega)
     (hqlen : (p.take k₁ ++ p.drop k₂).length = k₁ + (p.length - k₂) :=
@@ -1680,11 +1684,13 @@ private theorem splice_triple_transfer {V : Type*} (p : List V) (k₁ k₂ : ℕ
 
 /-- A collider at `x` with `y` elsewhere on an unblocked path shortens it. -/
 private theorem exists_shorter_unblocked_of_collider_x_y_mem {V : Type*} [DecidableEq V]
-    {Pa : V → Finset V} (h : IsAcyclic Pa)
+    {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa')
     (x y : V) (hxy : x ≠ y) (hPay : Pa y = insert x (Pa x))
+    (hPa' : Pa' = Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)))
     {Z : Set V} {a b u w : V} {p : List V}
     (hpath : IsPathPa Pa a b p) (hunblocked : ¬ PathBlockedPa Pa Z p)
     (hinfix : List.IsInfix [u, x, w] p)
+    (hux : u ∈ Pa x) (hwx : w ∈ Pa x)
     (huy : u ≠ y) (hwy : w ≠ y)
     (hxZ : x ∉ Z)
     (hwit : ∃ d, d ∈ Z ∧ IsDescendantPa Pa y d)
@@ -1694,7 +1700,7 @@ private theorem exists_shorter_unblocked_of_collider_x_y_mem {V : Type*} [Decida
   have hxyPa : x ∈ Pa y := by
     rw [hPay]; exact Finset.mem_insert_self x (Pa x)
   have hynx : y ∉ Pa x :=
-    y_not_mem_pa_x_of_coveredReversal h x y hPay
+    y_not_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa'
   obtain ⟨i, hi, hiu, hix, hiw⟩ := infix_triple_getElem hinfix
   obtain ⟨j, hjlen, hjy⟩ := List.getElem_of_mem hyp
   have hji : j ≠ i := by
@@ -1727,7 +1733,7 @@ private theorem exists_shorter_unblocked_of_collider_x_y_mem {V : Type*} [Decida
     refine ⟨p.take (j + 1) ++ p.drop (i + 1), hpathQ, ?_, hqlen⟩
     intro hblocked
     obtain ⟨t, ht, hb⟩ := hblocked
-    obtain htrans := splice_triple_transfer p (j + 1) (i + 1) hk (by omega) t ht
+    obtain htrans := splice_triple_transfer p (j + 1) (i + 1) hk (by omega) (by omega) t ht
     rcases htrans with ⟨k, hkk, e0, e1, e2⟩ | ⟨ht1, _hmid, e0, e1, e2⟩ | ⟨ht2, e0, e1, e2⟩
     · rw [e0, e1, e2] at hb
       exact hunblocked ⟨k, hkk, hb⟩
@@ -1769,7 +1775,7 @@ private theorem exists_shorter_unblocked_of_collider_x_y_mem {V : Type*} [Decida
     refine ⟨p.take (i + 2) ++ p.drop j, hpathQ, ?_, hqlen⟩
     intro hblocked
     obtain ⟨t, ht, hb⟩ := hblocked
-    obtain htrans := splice_triple_transfer p (i + 2) j hk hjlen t ht
+    obtain htrans := splice_triple_transfer p (i + 2) j hk hjlen (by omega) t ht
     rcases htrans with ⟨k, hkk, e0, e1, e2⟩ | ⟨ht1, hj1lt, e0, e1, e2⟩ | ⟨ht2, e0, e1, e2⟩
     · rw [e0, e1, e2] at hb
       exact hunblocked ⟨k, hkk, hb⟩
@@ -1830,7 +1836,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
         have hxyPa : x ∈ Pa y := by
           rw [hPay]; exact Finset.mem_insert_self x (Pa x)
         have hynx : y ∉ Pa x :=
-          y_not_mem_pa_x_of_coveredReversal h x y hPay
+          y_not_mem_pa_x_of_coveredReversal h hc x y hxy hPay hPa'
         have hxx : x ∉ Pa x := fun hx => h x (Relation.TransGen.single hx)
         have hpath0 := hpath
         obtain ⟨hnodup, -, -, -⟩ := hpath
@@ -1857,7 +1863,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
               exact hnotblocked_at (Or.inr ⟨fun hcon => hynx hcon.1, hxZ'⟩)
             rcases hblocked_at' with ⟨-, hwx', -⟩ | ⟨-, hxZ'⟩
             · have hwx : w ∈ Pa x := by
-                rcases (mem_pa'_of_coveredReversal_x x y hPa').mp hwx'
+                rcases (mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa').mp hwx'
                   with heq | h
                 · exact absurd heq.symm hne_uw
                 · exact h
@@ -1873,7 +1879,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                 exact hnotblocked_at (Or.inr ⟨fun hcon => hynx hcon.2, hxZ'⟩)
               rcases hblocked_at' with ⟨hux', -, -⟩ | ⟨-, hxZ'⟩
               · have hux : u ∈ Pa x := by
-                  rcases (mem_pa'_of_coveredReversal_x x y hPa').mp hux'
+                  rcases (mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa').mp hux'
                     with heq | h
                   · exact absurd heq hne_uw
                   · exact h
@@ -1883,14 +1889,14 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                 exact ih q (by omega) hqpath hqunblocked
               · exact (hxZ hxZ').elim
             · have eux : u ∈ Pa' x ↔ u ∈ Pa x := by
-                rw [mem_pa'_of_coveredReversal_x x y hPa']
+                rw [mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa']
                 constructor
                 · rintro (heq | h)
                   · exact absurd heq (Ne.symm huy)
                   · exact h
                 · intro h; exact Or.inr h
               have ewx : w ∈ Pa' x ↔ w ∈ Pa x := by
-                rw [mem_pa'_of_coveredReversal_x x y hPa']
+                rw [mem_pa'_of_coveredReversal_x h hc x y hxy hPay hPa']
                 constructor
                 · rintro (heq | h)
                   · exact absurd heq (Ne.symm hwy)
@@ -1927,8 +1933,8 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                     have hwit : ∃ d, d ∈ Z ∧ IsDescendantPa Pa y d := ⟨d, hdZ, hrest⟩
                     by_cases hyp : y ∈ p
                     · obtain ⟨q, hqpath, hqunblocked, hqlen⟩ :=
-                        exists_shorter_unblocked_of_collider_x_y_mem h x y hxy hPay
-                          hpath0 hunblocked hinfix (Ne.symm huy)
+                        exists_shorter_unblocked_of_collider_x_y_mem h hc x y hxy hPay
+                          hPa' hpath0 hunblocked hinfix hux hwx (Ne.symm huy)
                           (Ne.symm hwy) hxZ hwit hyp
                       exact ih q (by omega) hqpath hqunblocked
                     · have hpre : p[i + 1 - 1] ∈ Pa x := by
@@ -1955,7 +1961,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
             by_cases hux : x = u
             · subst hux
               have hxny' : x ∉ Pa' y := by
-                rw [mem_pa'_of_coveredReversal_y x y hxy hPa']
+                rw [mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa']
                 exact hxx
               have hyZ : y ∈ Z := by
                 rcases hblocked_at' with ⟨h1, -, -⟩ | ⟨-, hyZ⟩
@@ -1963,7 +1969,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                 · exact hyZ
               by_cases hwx : w ∈ Pa x
               · obtain ⟨q, hqpath, hqunblocked, hqlen⟩ :=
-                  exists_shorter_unblocked_of_x_y_w h x y hPay hpath0
+                  exists_shorter_unblocked_of_x_y_w h hc x y hxy hPay hPa' hpath0
                     hunblocked hwx hyZ hinfix
                 exact ih q (by omega) hqpath hqunblocked
               · have hwx' : w ≠ x := Ne.symm hne_uw
@@ -1979,7 +1985,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
             · by_cases hwx : x = w
               · subst hwx
                 have hxny' : x ∉ Pa' y := by
-                  rw [mem_pa'_of_coveredReversal_y x y hxy hPa']
+                  rw [mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa']
                   exact hxx
                 have hyZ : y ∈ Z := by
                   rcases hblocked_at' with ⟨-, h2, -⟩ | ⟨-, hyZ⟩
@@ -1987,7 +1993,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                   · exact hyZ
                 by_cases huxm : u ∈ Pa x
                 · obtain ⟨q, hqpath, hqunblocked, hqlen⟩ :=
-                    exists_shorter_unblocked_of_u_y_x h x y hPay hpath0
+                    exists_shorter_unblocked_of_u_y_x h hc x y hxy hPay hPa' hpath0
                       hunblocked huxm hyZ hinfix
                   exact ih q (by omega) hqpath hqunblocked
                 · have hux' : u ≠ x := hne_uw
@@ -2001,7 +2007,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                     exact hnotblocked_at (Or.inr ⟨fun hcon => huy hcon.1, hyZ'⟩)
                   exact (hyZn hyZ).elim
               · have euy : u ∈ Pa' y ↔ u ∈ Pa y := by
-                  rw [mem_pa'_of_coveredReversal_y x y hxy hPa', hPay,
+                  rw [mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa', hPay,
                     Finset.mem_insert]
                   constructor
                   · intro h'; exact Or.inr h'
@@ -2009,7 +2015,7 @@ private theorem exists_unblocked_transport {V : Type*} [DecidableEq V]
                     · exact absurd heq (Ne.symm hux)
                     · exact h'
                 have ewy : w ∈ Pa' y ↔ w ∈ Pa y := by
-                  rw [mem_pa'_of_coveredReversal_y x y hxy hPa', hPay,
+                  rw [mem_pa'_of_coveredReversal_y h hc x y hxy hPay hPa', hPay,
                     Finset.mem_insert]
                   constructor
                   · intro h'; exact Or.inr h'
