@@ -1,17 +1,25 @@
 # A proof roadmap for a planar unit-distance power saving
 
-The [classical incidence bound](point-unit-circle-incidences.md) and the [strict power-saving question](strict-power-saving-target.md) are different statements. The September 23, 2026 preprint [*A power saving for planar unit distances*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-planar-unit-distances-September-23-2026/paper.pdf) claims a strict saving in its Theorem 1.1. The outline below describes the argument proposed in that unrefereed source and the hypotheses it uses. It does not assert that the preprint settles the question.
+The [classical incidence bound](point-unit-circle-incidences.md) and the [strict power-saving bound](strict-planar-unit-distance-power-saving.md) are different statements. The [fixed public Lean proof](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Geometry/UnitDistances/Main.lean#L129-L134) proves the strict bound for the same unordered planar count. The five pages below follow its formulation and separate the reduction to a dense algebraic sequence from the argument that rules that sequence out.
 
-Source of the outline: OpenAI, "A power saving for planar unit distances", OpenAI Math Release preprint, September 23, 2026, openai/math commit 3344da59991ed94f9ba711217b29c1d760badfa6, Theorem 1.1 (Section 1). The source is an unrefereed preprint: each step below is the preprint's claim, and as of 9 December 2026 no refereed source proves its Theorem 1.1.
+The September 23, 2026 preprint [*A power saving for planar unit distances*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-planar-unit-distances-September-23-2026/paper.pdf) states the same top-level bound as Theorem 1.1. The historical outline below describes what that unrefereed source claims, not a theorem-by-theorem identification of its intermediate claims with the Lean formalization. In particular, its exposition is not the evidence that the bound has a checked proof.
 
-- [Is there a power saving over the four-thirds planar unit-distance bound?](strict-power-saving-target.md)
+The [classical $n^{4/3}$ upper bound](../unit-distance-upper-bound.md) is due to Spencer, Szemerédi and Trotter (1984), with a shorter proof by Székely. In the section "The Erdős Unit Distance Conjecture", Huang writes: "The best known upper bound, $O(n^{4/3})$, was proved by Spencer et al. in 1984 (4), with a subsequent shorter proof by Székely (5)". Huang's separate discussion of [the superlinear lower bound](../erdos-unit-distance-conjecture-false.md) concerns Erdős's $n^{1+o(1)}$ upper-bound conjecture, not this strict improvement to the upper exponent $4/3$.
+
+- Y. Huang, "Autonomous disproofs of the Erdős unit distance conjecture with GPT-5.5 Pro", *Proceedings of the National Academy of Sciences of the United States of America* 123(44) (2026), e2621541123, [section "The Erdős Unit Distance Conjecture"](https://doi.org/10.1073/pnas.2621541123) (PMC13732072); reference 4 is J. Spencer, E. Szemerédi and W. T. Trotter, "Unit distances in the Euclidean plane" (1984).
+
+- [The extremal unit-distance count is attained](extremal-unit-distance-count-is-attained.md)
+- [Algebraic configurations preserve a lower bound on unit pairs](algebraic-configurations-preserve-unit-pairs.md)
+- [Failure of a strict saving gives a dense algebraic sequence](failure-of-unit-distance-saving-gives-dense-sequence.md)
+- [No algebraic unit-incidence sequence has near-four-thirds growth](no-near-four-thirds-unit-incidence-sequence.md)
+- [A strict power saving for planar unit distances](strict-planar-unit-distance-power-saving.md)
 - [An incidence bound for points and unit circles](point-unit-circle-incidences.md)
 
 ## The classical argument
 
 For the classical $O(n^{4/3})$ bound, Székely’s proof of Theorem 4 draws a unit circle centered at each given point and joins consecutive points on each circle by arcs. It discards circles with at most two of the given points and retains one arc per pair of endpoints before applying the crossing-number bound. The edges in this auxiliary drawing are circular arcs; the original count is of pairs of points one unit apart.
 
-This is Theorem 4 (p. 354) and its proof (p. 355) in L. A. Székely, [*Crossing Numbers and Hard Erdős Problems in Discrete Geometry*](https://doi.org/10.1017/S0963548397002976), *Combinatorics, Probability and Computing* 6(3) (1997), 353–358. This source proves the classical exponent $4/3$, not a strict saving. The separate superlinear construction gives a lower bound, not an improvement in the upper exponent.
+This is Theorem 4 (p. 354) and its proof (p. 355) in L. A. Székely, [*Crossing Numbers and Hard Erdős Problems in Discrete Geometry*](https://doi.org/10.1017/S0963548397002976), *Combinatorics, Probability and Computing* 6(3) (1997), 353–358. This source proves the classical exponent $4/3$, not a strict saving. A [university copy](https://www.math.tau.ac.il/~michas/szekely.pdf) is also available. The separate superlinear construction gives a lower bound, not an improvement in the upper exponent.
 
 ## What the preprint's route would need
 
