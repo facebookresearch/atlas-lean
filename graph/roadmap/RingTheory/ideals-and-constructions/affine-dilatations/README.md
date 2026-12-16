@@ -16,6 +16,7 @@ The Rees algebra records the powers of an ideal in positive degrees together wit
 - [Affine dilatations along finitely generated ideals are of finite type](finite-type-of-fg.md)
 - [Fractions representing elements of an affine blowup chart](chart-fractions.md)
 - [The chart parameter generates the extended ideal](parameter-and-extended-ideal.md)
+- [Tensor product of modules and base change of rings](tensor-product-and-base-change.md)
 - [Changing the base ring of an affine blowup chart](base-change-of-charts.md)
 - [An affine chart of the coordinate ideal](coordinate-chart-presentation.md)
 - [Relations for a chart on a finitely generated ideal](finite-chart-presentation.md)

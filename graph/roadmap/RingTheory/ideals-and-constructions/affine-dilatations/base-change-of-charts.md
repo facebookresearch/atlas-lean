@@ -14,6 +14,7 @@ Here $b$ acts through $S\to D$; the power that annihilates $z$ need not be chose
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Affine dilatation ring](ring.md)
 - [Saturation of a submodule at a submonoid](../localization-of-ideals-and-submodules/localized-at.md)
+- [Tensor product of modules and base change of rings](tensor-product-and-base-change.md)
 
 ## Proof depends on
 
@@ -21,10 +22,6 @@ Here $b$ acts through $S\to D$; the power that annihilates $z$ need not be chose
 - [Fractions representing elements of an affine blowup chart](chart-fractions.md)
 - [The chart parameter generates the extended ideal](parameter-and-extended-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-
-## Expansion
-
-The statement uses the tensor product $S\otimes_R R[I/a]$ of commutative $R$-algebras, which has no statement page yet.
 
 ## Sources
 
