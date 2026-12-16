@@ -1,6 +1,6 @@
 # Separable states
 
-Let $X$ and $Y$ be finite-dimensional complex Euclidean spaces, and write $D(Z)$ for the set of [density matrices](density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on a space $Z$. A density matrix $\rho \in D(X \otimes Y)$ is **separable** if there are a finite nonempty indexing set $A$, real numbers $w_a > 0$, and density matrices $\rho'_a \in D(X)$ and $\rho''_a \in D(Y)$ for each $a \in A$, such that
+Let $X$ and $Y$ be finite-dimensional complex Euclidean spaces, and write $D(Z)$ for the set of [density matrices](density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on a space $Z$. A density matrix $\rho \in D(X \otimes Y)$ is *separable* if there are a finite nonempty indexing set $A$, real numbers $w_a > 0$, and density matrices $\rho'_a \in D(X)$ and $\rho''_a \in D(Y)$ for each $a \in A$, such that
 
 $$
 \sum_{a \in A} w_a = 1,
@@ -12,6 +12,10 @@ $$
 
 - [Density matrices, pure states and reduced states](density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 - [Tensor products of density matrices](../quantum-foundations/states-and-measurements-on-operator-algebras/density-tensor-product.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
