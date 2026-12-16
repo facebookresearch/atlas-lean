@@ -36,15 +36,18 @@ private theorem mark_fibers {ι R : Type*} [CommSemiring R] (S : Finset ι) (c :
   rw [(Finset.mem_filter.mp ha).2, mul_comm]
 
 /-- **Reweighting fixed-cycle classes.** Let $R$ be a commutative rational algebra, $x,q\in R$,
-and $P_n$ any family of permutations of $n$ elements. Suppose the excedance generating
-function of members of $P_n$ with exactly $k$ cycles, taken over all $n$, is $L(u)^k/k!$ for
-every $k$, where $L(0)=0$. Then marking each cycle with weight $q$, including fixed points,
-gives the exponential generating function $\exp(qL(u))$.
+and $P_n$ any family of permutations of $n$ elements. Write $e(\sigma)$ for the number of
+excedances of $\sigma$ and $c(\sigma)$ for its number of cycles, fixed points included. Suppose
+$L(0)=0$ and, for every $k$,
+$\sum_{n\ge0}\frac{u^n}{n!}\sum_{\sigma\in P_n,\,c(\sigma)=k}x^{e(\sigma)}=L(u)^k/k!$. Then
+$\sum_{n\ge0}\frac{u^n}{n!}\sum_{\sigma\in P_n}x^{e(\sigma)}q^{c(\sigma)}=\exp(qL(u))$.
 
 Source: I.-N. M. Rakotoson and F. Rakotondrajao, *Associated Stirling Eulerian Numbers and
 Their q-Analogues*, [Corollaries 43–44, (40)–(41), p. 20](https://cs.uwaterloo.ca/journals/JIS/VOL28/Rakotoson/rakoto12.pdf#page=20),
-give the fixed-cycle and cycle-weighted formulas for all permutations. The implication for a
-family satisfying the fixed-cycle identities is derived here. -/
+give the fixed-cycle and cycle-weighted formulas for all permutations, and
+[Theorem 35 and its proof, p. 18](https://cs.uwaterloo.ca/journals/JIS/VOL28/Rakotoson/rakoto12.pdf#page=18)
+give the same argument for $r^+$-cycle permutations. Only its statement for an arbitrary
+family is new here. -/
 public theorem permExcedanceCycleEGF_eq_exp_of_fixed_cycles {R : Type*} [CommRing R] [Algebra ℚ R]
     (P : ∀ n, Equiv.Perm (Fin n) → Prop) [∀ n, DecidablePred (P n)] (x q : R)
     (L : PowerSeries R) (hL0 : constantCoeff L = 0)
