@@ -22,8 +22,8 @@ None.
 - Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is irreducible (used without proof in Benkart, Klivans and Reiner, 2018, §3.3(b), p. 10).
 - Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is crystallographic (used without proof in Benkart, Klivans and Reiner, 2018, §3.3(b), p. 10).
 - Prove that the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ form a choice of simple roots for $\Phi^\vee$ (used without proof in Benkart, Klivans and Reiner, 2018, §3.3(b), p. 10).
-- Prove that $(\lambda,\alpha^\vee)\le(\lambda,\widetilde\alpha(\Phi^\vee))$ for every dominant weight $\lambda$ and every $\alpha\in\Phi^+$ (used without proof in Benkart, Klivans and Reiner, 2018, §3.5, Proposition 3.10(a), p. 12, citing Bourbaki, Exer. VI.1.24, and Humphreys, Exer. III.13.13).
-- Prove that every coefficient $c_j$ of $\widetilde\alpha(\Phi^\vee)$ in the simple coroots is a positive integer (used without proof in Benkart, Klivans and Reiner, 2018, §3.5, Proposition 3.10(a), p. 12, citing Bourbaki, Exer. VI.1.24, and Humphreys, Exer. III.13.13).
+- Prove that $(\lambda,\alpha^\vee)\le(\lambda,\widetilde\alpha(\Phi^\vee))$ for every dominant weight $\lambda$ and every $\alpha\in\Phi^+$ (not covered in Benkart, Klivans and Reiner, 2018, §3.5, p. 12).
+- Prove that every coefficient $c_j$ of $\widetilde\alpha(\Phi^\vee)$ in the simple coroots is a positive integer (not covered in Benkart, Klivans and Reiner, 2018, §3.5, p. 12).
 
 
 ## Sources
