@@ -1,34 +1,22 @@
 # Maximal ideals and residue fields in completions
 
-Completing a ring at an ideal and assuming the ring is already complete are different starting points. The first two results do not assume a local ring. For the map from a local ring to its maximal-ideal completion, finite generation of that one ideal suffices to identify the new maximal ideal and compare residue fields. The generator-count statement below assumes the ring is Noetherian.
+Let $R$ be a commutative local ring with finitely generated maximal ideal $\mathfrak m$. Let $\widehat R$ be its $\mathfrak m$-adic completion, with maximal ideal $\mathfrak n$. The completion map induces an isomorphism $R/\mathfrak m\to\widehat R/\mathfrak n$ on residue fields. This identifies each residue with the class of its image, not just with some element of an isomorphic field.
 
-## Starting with a maximal ideal
+## Idea
 
-- [Completeness at a maximal ideal forces locality](complete-at-a-maximal-ideal.md)
-- [A maximal ideal above the ideal of completion stays maximal](extending-a-maximal-ideal.md)
+The first residue of a compatible sequence of residues in the completion lies in $R/\mathfrak m$. Finite generation of $\mathfrak m$ identifies the kernel of this reduction with the extended maximal ideal. Thus passing to the residue field discards exactly the additional higher-precision data.
 
-## The completed local ring
+Related reading: [Adically complete modules](../adically-complete-module.md), [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md), [Isomorphism of maximal ideal power quotients of a ring and its completion](../kernels-of-evaluation-maps-out-of-adic-completio/quotient-maximal-ideal-pow-alg-equiv.md), [The residue field map of a local homomorphism](../../local-rings-and-residue-fields/induced-map-of-residue-fields.md), [The kernel of reduction for a finitely generated ideal of definition](../functoriality-of-adic-completions/kernel-of-reduction-for-a-finitely-generated-ideal.md).
 
-- [The completion of a local ring at its finitely generated maximal ideal is local](locality-of-the-completion.md)
-- [The completed local ring has the extended maximal ideal](which-ideal-is-maximal.md)
+## Statements
 
-## The map and its effect on the residue field
-
-- [The map to the maximal-ideal completion reflects units](locality-of-the-map.md)
 - [Completion at a finitely generated maximal ideal preserves the residue field](the-residue-map.md)
-
-## Counting generators
-
-- [Completion preserves the minimal number of maximal-ideal generators](number-of-generators.md)
-
-## Related results
-
-- [Adically complete modules](../adically-complete-module.md)
-- [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
-- [Isomorphism of maximal ideal power quotients of a ring and its completion](../kernels-of-evaluation-maps-out-of-adic-completio/quotient-maximal-ideal-pow-alg-equiv.md)
-- [The residue field map of a local homomorphism](https://github.com/facebookresearch/atlas-lean/blob/dcb090755ae946e85fafcb4f4b58eb670ee55f6a/graph/roadmap/RingTheory/local-rings/local-rings-and-residue-fields/induced-map-of-residue-fields.md)
-- [The kernel of reduction for a finitely generated ideal of definition](https://github.com/facebookresearch/atlas-lean/blob/7976a2c83bc163251c39895e26ea62bf18609d46/graph/roadmap/RingTheory/local-rings/adic-completion/functoriality-of-adic-completions/kernel-of-reduction-for-a-finitely-generated-ideal.md)
-- [Every residue at a fixed level lifts to the adic completion](https://github.com/facebookresearch/atlas-lean/blob/dd4361edcc8c5157f6e089308b0b8eacee7e4219/graph/roadmap/RingTheory/local-rings/adic-completion/cauchy-representatives-for-adic-completion/projection-onto-one-quotient.md)
+- [Completeness at a maximal ideal forces locality](complete-at-a-maximal-ideal.md) — explains the different situation in which the starting ring is already complete.
+- [A maximal ideal above the ideal of completion stays maximal](extending-a-maximal-ideal.md) — addresses a maximal ideal containing the ideal of completion.
+- [The completion of a local ring at its finitely generated maximal ideal is local](locality-of-the-completion.md) — establishes that the completed ring is local.
+- [The completed local ring has the extended maximal ideal](which-ideal-is-maximal.md) — identifies its maximal ideal with the extension of the original one.
+- [The map to the maximal-ideal completion reflects units](locality-of-the-map.md) — compares units under the completion homomorphism.
+- [Completion preserves the minimal number of maximal-ideal generators](number-of-generators.md) — adds the Noetherian hypothesis to compare generator counts.
 
 ## Sources
 
