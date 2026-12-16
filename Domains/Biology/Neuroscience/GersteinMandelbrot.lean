@@ -29,8 +29,8 @@ law, then differentiate it on positive times. This does not assume eventual firi
 ## References
 
 * [G. L. Gerstein and B. Mandelbrot, *Random walk models for the spike activity of a single
-  neuron*][gerstein1964randomwalk] gives the model and its interspike density. Here positive
-  drift is toward the threshold, rather than away from it.
+  neuron* (Eq. (9), p. 52; driftless case Eq. (6), p. 50)][gerstein1964randomwalk] gives the model
+  and its interspike density. Here positive drift is toward the threshold, rather than away from it.
 -/
 
 namespace WantedExt.Biology.Neuroscience.GersteinMandelbrotWanted
