@@ -52,8 +52,10 @@ the token is part of the state of the ring (`TokenRing.IsRun`):
 These rules make the informal token rings of the source's Section 2.1 precise. The passing
 condition and the initial holder are those of the source's encoding in Section 4.2; that
 encoding schedules only the receiver in a token-passing step, whereas here the holder is
-scheduled too, as Section 2.1's rule that an unscheduled process keeps its state requires. The
-model has three consequences that the source's encoding avoids:
+scheduled too, as Section 2.1's rule that an unscheduled process keeps its state requires. Every
+step schedules a system process, as in that encoding; Section 2.1's rule, under which at most one
+system process changes state in a step, also admits steps that schedule none. The model has three
+consequences that the source's encoding avoids:
 * the word of a run records the variables, not the holder, so specifications cannot mention the
   token (the source's encoding has a token variable `tok i` that specifications read);
 * in `ParamTokenRing.ring` a process reads only its own scheduling variable, so a sender takes
@@ -65,7 +67,9 @@ model has three consequences that the source's encoding avoids:
 
 An implementation has fair token passing (`TokenRing.FairTokenPassing`) when, in every run in
 which every system process is scheduled infinitely often, the token is passed infinitely often.
-The source uses this notion without defining it; the definition is chosen here.
+The source uses this notion without defining it; the definition is chosen here. In a ring the
+token is passed infinitely often exactly when every process receives it infinitely often, which
+is how the source's Sections 5.1 and 5.3 describe fair token passing for token-passing networks.
 
 ## Main definitions
 
@@ -300,14 +304,14 @@ a token ring, a global state $x$ and a token holder $h$, the delivered outputs a
 $o(x)$ of the system processes except the outputs $\mathit{send}_i$ of the processes $i \ne h$
 that do not hold the token: $o(x) \setminus \{\mathit{send}_i \mid i \ne h\}$.
 
-This makes precise the rule of the source's Section 2.1 that only the holder can pass the token.
-Here a process without the token may raise $\mathit{send}_i$, but it is not delivered; the
-source's encoding in Section 4.2 instead forbids a process without the token to raise it.
+Source claims: In the source's token rings, the process that holds the token can pass it to the
+next process by raising its token output (arXiv:1401.3588v2, Section 2.1, p. 4), and the
+source's encoding of token rings forbids a process without the token to raise that output
+(Section 4.2, pp. 12–13).
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous
-systems, token rings) and Section 4.2 (adaption to token rings). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (token rings) and Section 4.2 (adaption to token rings). -/
 def deliveredLabel {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i)))
     (x : (i : Fin k) → T i) (h : Fin k) : Set V :=
@@ -319,13 +323,9 @@ moves by its own transition function on its inputs, reading the delivered output
 defined above: the successor state has the components
 $\delta_i(x_i, (d(x, h) \cup e) \cap I_i)$.
 
-This makes the composition of the source's Section 2.1 precise for token rings, with the
-delivered outputs in place of $o(x)$.
-
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous
-systems, token rings). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (composition, token rings). -/
 def step {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i)))
     (x : (i : Fin k) → T i) (h : Fin k) (e : Set V) : (i : Fin k) → T i :=
@@ -336,14 +336,13 @@ holder $h$ under an environment output $e$ passes the token when $h$ raises
 $\mathit{send}_h$ and the next process $h + 1$ is scheduled: $\mathit{send}_h \in o(x)$ and
 $s_{h+1} \in e$.
 
-This makes precise the token passing of the source's Section 2.1; the condition is that of the
-source's encoding in Section 4.2: if process $i$ wants to send the token and process $i + 1$ is
-scheduled, then process $i + 1$ has the token in the next state.
+Source claims: In the source's encoding of token rings, a step that schedules process $i + 1$
+while process $i$ raises its token output moves the token from $i$ to $i + 1$
+(arXiv:1401.3588v2, Section 4.2, pp. 12–13).
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous
-systems, token rings) and Section 4.2 (adaption to token rings). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (token rings) and Section 4.2 (adaption to token rings). -/
 def PassesToken {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i)))
     (x : (i : Fin k) → T i) (h : Fin k) (e : Set V) : Prop :=
@@ -354,19 +353,17 @@ a global state $x$ with token holder $h$ when it schedules one system process $j
 in a token-passing step: there is $j$ such that for every system process $i$, $s_i \in e$ if
 and only if $i = j$, or $i = h$, $\mathit{send}_h \in o(x)$ and $j = h + 1$.
 
-This makes precise the rule of the source's Section 2.1 that in every step only one system
-process changes its state, except in token-passing steps, in which both processes involved
-change their state: as a process keeps its state in steps in which its scheduling variable is
-false, the holder is scheduled too in a token-passing step. The source's encoding in Section 4.2
-instead schedules only the receiver and lets the sender move as an exception. Every step
-schedules a system process, as in that encoding, which schedules exactly one system process with
-the environment; Section 2.1's rule that only one system process may change its state also
-admits steps that schedule none.
+Source claims: In every step at most one system process changes its state, except in a
+token-passing step, where both processes involved change their state, and a process whose
+scheduling variable is false keeps its state (arXiv:1401.3588v2, Section 2.1, p. 4). The
+source's encoding of token rings schedules exactly one system process in each step, together
+with the environment, and in a token-passing step schedules only the receiver, the sender
+changing its state as an exception (Section 4.2, pp. 12–13).
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous
-systems, token rings) and Section 4.2 (adaption to token rings). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (asynchronous systems, token rings) and Section 4.2
+(adaption to token rings). -/
 def Admissible {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i)))
     (x : (i : Fin k) → T i) (h : Fin k) (e : Set V) : Prop :=
@@ -380,14 +377,12 @@ $e_t \subseteq O_{env}$ admissible at $(x_t, h_t)$, as defined above; $x_{t+1}$ 
 transition of $x_t$ with holder $h_t$ under $e_t$; and $h_{t+1} = h_t + 1$ if the step passes
 the token, $h_{t+1} = h_t$ otherwise.
 
-This makes the token rings of the source's Section 2.1 precise: the token is part of the run,
-not of the states of the processes. That it starts at process $1$ is the source's assumption,
-without loss of generality, in its encoding of Section 4.2.
+Source claims: In its encoding of token rings, the source assumes, without loss of generality,
+that process $1$ holds the token initially (arXiv:1401.3588v2, Section 4.2, p. 13).
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous
-systems, token rings) and Section 4.2 (adaption to token rings). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (token rings) and Section 4.2 (adaption to token rings). -/
 structure IsRun {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i)))
     (x : ℕ → (i : Fin k) → T i) (h : ℕ → Fin k) (e : ℕ → Set V) : Prop where
@@ -410,14 +405,15 @@ structure IsRun {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v
 processes of a token ring satisfy an LTL formula $\varphi$ over $V$ when the word
 $t \mapsto o(x_t) \cup e_t$ of every run satisfies $\varphi$.
 
-The word records only the variables, not the token holders $h_t$, so a formula over $V$ cannot
-mention the token; the source's encoding in Section 4.2 instead has a token variable
-$\mathit{tok}_i$ that specifications read.
+Source claims: In the source's encoding of token rings, each process has a label
+$\mathit{tok}_i$ that is true exactly when process $i$ holds the token (arXiv:1401.3588v2,
+Section 4.2, p. 12), and the formula that the source adds to specifications for fair token
+passing refers to it (p. 14).
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous
-systems, token rings) and Section 4.2 (adaption to token rings). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (satisfaction of LTL formulas, token rings) and
+Section 4.2 (adaption to token rings). -/
 def Satisfies {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i)))
     (φ : Formula V) : Prop :=
@@ -428,21 +424,20 @@ def Satisfies {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
 fair token passing when in every run in which every scheduling variable $s_j$ is true
 infinitely often, infinitely many steps pass the token.
 
-The source uses fair token passing in Theorem 3.2 without defining it, and the definition is
-chosen here. The source's Section 5.1 glosses it, for token-passing networks, as every process
-receiving the token infinitely often in every execution, and its Section 5.3 writes it, for
-networks, as $\mathit{fair\_token} \equiv \forall i.\ \mathbf{G}\mathbf{F}\,\mathit{tok}_i$; in a
-ring, passing the token infinitely often is the same as every process receiving it infinitely
-often, and here only the runs that schedule every process infinitely often count. The source's
-Section 4.2, which notes that fair token passing necessitates fair scheduling, instead adds
+Source claims: The source assumes fair token passing in Theorem 3.2 (arXiv:1401.3588v2,
+Section 3.2, p. 6) without defining it. For token-passing networks it describes fair token
+passing as every process receiving the token infinitely often in every execution (Section 5.1,
+p. 15) and writes it as
+$\mathit{fair\_token} \equiv \forall i.\ \mathbf{G}\mathbf{F}\,\mathit{tok}_i$ (Section 5.3,
+p. 20). For token rings it adds
 $\forall i.\,\mathit{fair\_scheduling} \to \mathbf{G}(\mathit{tok}_i \to \mathbf{F}\mathit{send}_i)$
-to the specification.
+to the specification and notes that fair token passing needs fair scheduling (Section 4.2,
+p. 14).
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Theorem 3.2 (Emerson and Namjoshi), Corollary 3.3, Section 4.2
-(adaption to token rings), Section 5.1 (token-passing networks) and Section 5.3 (parameterized
-synthesis in token networks). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Theorem 3.2, Section 4.2 (adaption to token rings), Section 5.1
+(token-passing networks) and Section 5.3 (parameterized synthesis in token networks). -/
 def FairTokenPassing {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     (M : (i : Fin k) → Implementation (T i) (R.inputs i) (R.outputs (some i))) : Prop :=
   ∀ (x : ℕ → (i : Fin k) → T i) (h : ℕ → Fin k) (e : ℕ → Set V), R.IsRun M x h e →
@@ -687,12 +682,8 @@ process reads, indexed by its own index, and the scheduling variable $s \in \mat
 Its ring $\Pi(n)$ has the system processes $1, \dots, n$ and the variables $a_i = (a, i)$ for
 $a \in E \sqcup O$ and $i < n$: every environment output is indexed with all values, process
 $i$ has the outputs $O_i = \{o_i \mid o \in O\}$ and the inputs
-$I_i = \{\mathit{send}_{i-1}\} \cup \{e_i \mid e \in \mathit{envIn}\}$, so all processes have
-isomorphic input and output sets, indexed by $i$.
-
-A process reads only its own scheduling variable, not that of its successor, so in a
-token-passing step the holder takes the same transition as in a step that schedules it alone
-with the same other environment outputs: it cannot tell that it passed the token.
+$I_i = \{\mathit{send}_{i-1}\} \cup \{e_i \mid e \in \mathit{envIn}\}$, copies indexed by $i$ of
+the same template sets.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -830,10 +821,6 @@ the copy of $\mathcal{T}$ at every process, the word $t \mapsto o(x_t) \cup e_t$
 the token ring $\Pi(n)$ satisfies $\Phi$, its quantifiers ranging over the processes of
 $\Pi(n)$.
 
-All copies start in the initial state of $\mathcal{T}$, so at time $0$ every process raises its
-token output if the initial holder does, although only the holder's is delivered to its
-successor.
-
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
 arXiv:1401.3588v2: Section 3.1 (parameterized token rings and specifications, isomorphic and
@@ -850,13 +837,13 @@ $\mathcal{T}$ at the processes of $\Pi(n)$ have fair token passing in the token 
 $\Pi(n)$: in every run in which every process is scheduled infinitely often, the token is passed
 infinitely often.
 
-As for fair token passing in a token ring, the source uses this notion in Theorem 3.2 without
-defining it, and the definition is chosen here.
+Source claims: The source assumes in Theorem 3.2 that the implementation ensures fair token
+passing (arXiv:1401.3588v2, Section 3.2, p. 6), without defining the notion.
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Theorem 3.2 (Emerson and Namjoshi), Corollary 3.3, Section 4.2
-(adaption to token rings) and Section 5.1 (token-passing networks). -/
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Theorem 3.2, Section 4.2 (adaption to token rings) and Section 5.1
+(token-passing networks). -/
 def FairTokenPassing {E O : Type u} (P : ParamTokenRing E O) {S : Type u}
     (M : Implementation S (Option P.envIn) O) : Prop :=
   ∀ n : ℕ, (P.ring n).FairTokenPassing ((P.copies n).copy M)

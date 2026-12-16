@@ -473,22 +473,18 @@ second output, such that:
   $\forall i.\ \varphi(i)$ in $\Pi(3)$;
 * in particular, $\forall i.\ \varphi(i)$ is not parameterized realizable in $\Pi$.
 
-So for $\Pi$ and $\forall i.\ \varphi(i)$, isomorphic realizability in the rings of size at most
-$2$ by an implementation with fair token passing does not imply parameterized realizability.
-This holds in the token-ring semantics of the runs of a token ring defined here, where a
-token-passing step schedules both processes involved, as Section 2.1 of the source requires
-(an unscheduled process keeps its state, and both processes of a token-passing step change their
-state), and where every step schedules a system process, as in the source's encoding in
-Section 4.2 (Section 2.1 also admits steps that schedule none); it does not cover that encoding,
-which schedules only the receiver in a token-passing step.
-Derived here; it refutes, for bodies that read the scheduling variable and in this semantics,
-the reduction that the source states for specifications of the form $\forall i.\ \varphi(i)$.
+The runs of the rings $\Pi(n)$ are those of a token ring as defined here: every step schedules
+one system process, and a step that passes the token also schedules its holder.
 
-Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
-Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
-arXiv:1401.3588v2: Theorem 3.2 (Emerson and Namjoshi), Corollary 3.3, Section 2.1
-(architectures, implementations, composition, asynchronous systems, token rings) and
-Section 4.2 (adaption to token rings). -/
+Source claims: In the source's token rings, a process whose scheduling variable is false keeps
+its state, and both processes of a token-passing step change their state (arXiv:1401.3588v2,
+Section 2.1, p. 4). The source's encoding of token rings schedules exactly one system process in
+each step and, in a token-passing step, only the receiver (Section 4.2, pp. 12–13).
+
+Source: derived here, after S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods
+in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the
+version arXiv:1401.3588v2: Section 2.1 (token rings), Section 3.1 (parameterized token rings and
+specifications) and Theorem 3.2 (form (a)). -/
 public theorem exists_forallOne_cutoff_counterexample :
     ∃ (R : ParamTokenRing Unit Bool) (φ : Formula (Unit ⊕ Bool)), Word.NextFree φ ∧
       (∃ (S : Type) (M : Implementation S (Option R.envIn) Bool),
