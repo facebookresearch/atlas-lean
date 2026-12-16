@@ -846,7 +846,8 @@ public theorem set_sblacken (t : Tree α (Color × ℕ)) : set_tree (sblacken t)
         rw [h1]
 
 /-- `bst` for `sblacken` (Isabelle `bst_blacken`). -/
-public theorem bst_sblacken [LinearOrder α] (t : Tree α (Color × ℕ)) : bst (sblacken t) = bst t := by
+public theorem bst_sblacken [LinearOrder α] (t : Tree α (Color × ℕ)) :
+    bst (sblacken t) = bst t := by
   cases t with
   | Leaf => rfl
   | Node l kv r =>
