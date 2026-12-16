@@ -5,14 +5,18 @@ $h(X) = -\int f \log f$ well defined in $[-\infty, \infty)$. Then $h(X) \le \tfr
 is Gaussian with variance $P$ (any mean). Under the second-moment constraint $\mathbb{E}[X^2] \le P$ instead, the same bound
 holds, with equality if and only if $X \sim \mathcal{N}(0, P)$. The bound uses the logarithm base of $h$.
 
+## Depends on
+
+- [Differential entropy](../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/differential-entropy.md)
+
+## Proof depends on
+
+- [Divergence of probability measures vanishes only for equal measures](divergence-of-probability-measures-vanishes-only-for-equal-measures.md)
+- [Differential entropy of a centred normal law](../entropy-and-mutual-information/gaussian-entropy/gauss-entropy-eq.md)
+
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under
-the dependency sections.
-
-- Statement prerequisite: Differential entropy of a real random variable with a density, with values in $[-\infty, \infty)$.
-- Proof prerequisite: Nonnegativity of the Kullback–Leibler divergence of probability measures, zero only for equal
-  measures.
+- Define the differential entropy of a real random variable $X$ with Lebesgue density $f$ as $h(X) = -\int f \log f$, with $0 \log 0 = 0$ and a logarithm of a fixed base, defined when $\int \max(0, -f \log f) < \infty$ and then valued in $[-\infty, \infty)$ (Polyanskiy–Wu, 2025, Definition 2.6 and the warning after (2.18)).
 
 ## Related topics
 
