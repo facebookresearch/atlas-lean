@@ -140,7 +140,7 @@ lemma cov_coordI_nonneg (hν : IsProbWeight ν) {g : ConfigSpace E → ℝ} (hg 
 /-- Covariance lower bound for an increasing event computed by a family of decision
 trees: the covariance is bounded below by the revealment-weighted coordinate
 covariances, divided by the maximal total revealment. -/
-theorem cov_lower_bound {κ : Type*} [Fintype κ]
+theorem cov_lower_bound {κ : Type*} [Fintype κ] [Nonempty κ]
     (hν : IsProbWeight ν) {A : Set (ConfigSpace E)} (hA : IsIncreasing A)
     {f : ConfigSpace E → ℝ} (hf : f = A.indicator (fun _ => (1 : ℝ)))
     (T : κ → DecisionTree E) (hT : ∀ k, (T k).evalR = f)
@@ -186,7 +186,7 @@ theorem cov_lower_bound {κ : Type*} [Fintype κ]
     _ = D * (c₀ * ∑ e, infl ν f e) := by ring
     _ ≤ D * ∑ e, cov ν (coordI e) f := mul_le_mul_of_nonneg_left hcov_ge hDnn
 
-theorem cov_lower_bound_div {κ : Type*} [Fintype κ]
+theorem cov_lower_bound_div {κ : Type*} [Fintype κ] [Nonempty κ]
     (hν : IsProbWeight ν) {A : Set (ConfigSpace E)} (hA : IsIncreasing A)
     {f : ConfigSpace E → ℝ} (hf : f = A.indicator (fun _ => (1 : ℝ)))
     (T : κ → DecisionTree E) (hT : ∀ k, (T k).evalR = f)
