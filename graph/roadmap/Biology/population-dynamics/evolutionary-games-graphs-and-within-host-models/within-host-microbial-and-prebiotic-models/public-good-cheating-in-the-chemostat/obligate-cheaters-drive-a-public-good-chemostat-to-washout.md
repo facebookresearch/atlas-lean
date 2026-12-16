@@ -17,32 +17,43 @@ $$\begin{aligned}
 (H2) $D$ and $S_0$ are continuous, with $0 < \underline{D} \le D(t) \le \overline{D}$ and
 $0 < \underline{S}_0 \le S_0(t) \le \overline{S}_0$ for all $t \ge 0$.
 
-**Theorem (tragedy of the commons).** Under (H1) and (H2), if $X_2(0) > 0$ then
+**Theorem (tragedy of the commons).** Under (H1) and (H2), for every solution on $[0,\infty)$ with a nonnegative
+initial state and $X_2(0) > 0$,
 
-$$\bigl(P(t), E(t), X_1(t), X_2(t)\bigr) \to (0, 0, 0, 0) \quad (t \to \infty):$$
+$$\bigl(P(t), E(t), X_1(t), X_2(t)\bigr) \to (0, 0, 0, 0) \quad (t \to \infty).$$
 
-cheaters take over and the whole population, cheaters included, washes out. The conclusion persists
-when the enzymatic step goes through intermediate enzyme-substrate complexes
-$S + E \rightleftharpoons C \to P + E$ with mass-action rates.
+**Enzyme-substrate complex.** Suppose instead that the enzyme acts through one intermediate complex
+$C$, $S + E \rightleftharpoons C \to P + E$, with nonnegative mass-action rate constants $k_1$ and
+$k_{-1}$ for the reversible step and $k_2$ for the second step. In the scaled variables $s = S$,
+$p = P$, $e = E / \gamma$, $x_1 = X_1 / \gamma$, $x_2 = X_2 / \gamma$, with the complex
+concentration $c$ and $f = F$, the model is
+
+$$\begin{aligned}
+\dot{s} &= D(t)\bigl(S_0(t) - s\bigr) - k_1 e s + k_{-1} c, &
+\dot{p} &= k_2 c - (x_1 + x_2) f(p) - D(t) p, \\
+\dot{e} &= (1 - q) x_1 f(p) - k_1 e s + k_{-1} c + k_2 c - D(t) e, &
+\dot{c} &= k_1 e s - k_{-1} c - k_2 c - D(t) c, \\
+\dot{x}_1 &= x_1 \bigl(q f(p) - D(t)\bigr), &
+\dot{x}_2 &= x_2 \bigl(f(p) - D(t)\bigr).
+\end{aligned}$$
+
+If $f$ satisfies the conditions on $F$ in (H1) and (H2) holds, then for every solution on
+$[0,\infty)$ with a nonnegative initial state and $x_2(0) > 0$,
+
+$$\bigl(p(t), e(t), c(t), x_1(t), x_2(t)\bigr) \to (0, 0, 0, 0, 0) \quad (t \to \infty).$$
 
 ## Depends on
 
-- [Chemostat equilibria and the washout threshold](../../../chemostat/chemostat-equilibria-and-washout.md)
+None.
 
 ## Expansion
 
-The ratio $X_1 / X_2$ satisfies $\frac{d}{dt} \ln(X_1 / X_2) = -(1 - q) F(P) \le 0$, so cooperators
-can only lose ground, and they lose it at a rate proportional to the resource they consume. Boundedness
-comes from conservation of nutrient mass through the processing reaction and the bounded
-operating conditions. If the
-cooperator density stayed bounded away from zero, $F(P)$ would have to be persistently positive, and
-then the ratio would decay to zero, a contradiction; once cooperators vanish, enzyme decays at rate at
-least $\underline{D}$, processing stops, $P \to 0$, and the cheater, whose growth needs $P$, is diluted
-out. No payoff matrix or Prisoner's Dilemma assumption is needed: the collapse follows from mass
-balance alone.
+In the scaled variables of S1 Appendix, the total mass $m=s+p+e+x_1+x_2$ satisfies $\dot m=D(t)(S_0(t)-m)$, so the nonnegative concentrations are bounded. With $x_2(0)>0$, $x_2$ stays positive and $x_1/x_2^q$ decays at rate $(1-q)D(t)$, including the case where this ratio starts at zero. Thus $x_1\to0$. The difference $(1-q)x_1/q-e$ decays at rate $D(t)$, so $e\to0$. Comparison in the processed-nutrient equation and then the cheater equation gives $p,x_2\to0$.
+
+For the model with one complex, the same mass comparison uses $m=s+p+e+2c+x_1+x_2$, and the difference uses $e+c$ in place of $e$. Both $e$ and $c$ tend to zero because they are nonnegative and their sum tends to zero (S2 Appendix).
 
 ## Sources
 
 - M. Schuster, E. Foxall, D. Finch, H. Smith, P. De Leenheer, "Tragedy of the commons in the
-  chemostat", PLoS ONE 12 (2017) e0186119, Eqs. 1-11 and Theorem 1 (proofs in S1 and S2 Appendices),
+  chemostat", PLoS ONE 12 (2017) e0186119, Eqs. 1-11 and Theorem 1 (proofs in S1 and S2 Appendices; the scaled variables in S1 Appendix),
   <https://doi.org/10.1371/journal.pone.0186119> (PMC5737893).
