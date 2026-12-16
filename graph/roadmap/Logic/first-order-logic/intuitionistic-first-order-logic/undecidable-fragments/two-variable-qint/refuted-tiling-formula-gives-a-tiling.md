@@ -10,7 +10,7 @@ for all $i, j \in \mathbb{N}$, that is, the [quadrant tiling problem](../../../.
 
 ## Remarks
 
-The source states: "We claim that $\varphi_T \notin \mathbf{QInt(2)}$ iff $T$ tiles $\mathbb{N} \times \mathbb{N}$." (p. 4), where $T$ tiles $\mathbb{N} \times \mathbb{N}$ "in the sense that there exists a function (called a *tiling*) $\tau$ from $\mathbb{N} \times \mathbb{N}$ to $T$ such that, for all $i, j \in \mathbb{N}$, $\mathit{up}(\tau(i, j)) = \mathit{down}(\tau(i, j + 1))$ and $\mathit{right}(\tau(i, j)) = \mathit{left}(\tau(i + 1, j))$." (p. 3). Its proof of the direction stated here begins with condition (7) and property (8) at a world $w$ (p. 4) and ends: "Now, by (4) and (8), there exist $a_{i,j} \in \delta(w)$ ($i, j \in \mathbb{N}$) such that $\mathit{succ}^w_H(a_{i,j}, a_{i+1,j})$ and $\mathit{succ}^w_V(a_{i,j}, a_{i,j+1})$ hold for all $i, j \in \mathbb{N}$. So, by (1)–(3), the function $\tau$ defined by taking $\tau(i, j) = t$ iff $P^w_t(a_{i,j})$ is a tiling of $\mathbb{N} \times \mathbb{N}$." (p. 4).
+The source claims that $\varphi_T \notin \mathbf{QInt(2)}$ holds exactly when $T$ tiles $\mathbb{N} \times \mathbb{N}$ (proof of Theorem 1, p. 4); the page states the first direction, and the source's tilings are those of the statement (p. 3). Its proof of that direction uses (4) and (8), at a world $w$ satisfying (7), to find elements $a_{i,j} \in \delta(w)$ linked as a grid by $\mathit{succ}^w_H$ and $\mathit{succ}^w_V$, and reads the tiling off the letters $P_t$ that hold of them, using (1)–(3) (p. 4).
 
 ## Depends on
 

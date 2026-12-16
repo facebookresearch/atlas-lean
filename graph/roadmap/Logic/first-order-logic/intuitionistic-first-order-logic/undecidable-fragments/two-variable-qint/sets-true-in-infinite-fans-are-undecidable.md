@@ -6,7 +6,7 @@ The page assumes that the formulas of the language of [$\mathbf{QInt}$](../quant
 
 ## Remarks
 
-The source states, after the proof of Theorem 1: "It may be worth noting that in fact we have proved a statement somewhat more general than Theorem 1." and "Now let $\Sigma$ be a set of two-variable formulas such that $\mathbf{QInt(2)} \subseteq \Sigma$ and all formulas in $\Sigma$ are true in all infinite fans. Then $\Sigma$ is undecidable." (p. 5), where "We say that a formula $\varphi$ is *true in* $\mathfrak{M}$ if $(\mathfrak{M}, w) \models^{\mathfrak{a}} \varphi$ holds for every world $w \in W$ and every assignment $\mathfrak{a}$ in $\Delta$ such that $\mathfrak{a}(x) \in \delta(w)$ for all individual variables $x$." (p. 3). The page reads truth under every assignment into $\delta(w)$ as forcing under every assignment of elements of the domain to the free variables. The source fixes no coding of formulas; the page adds the coding and reads "undecidable" as the predicate on codes not being decidable by a multi-stack machine.
+The source states this result after the proof of Theorem 1 and notes that this proof in fact establishes it, a result that goes beyond Theorem 1 (p. 5). The page reads the source's truth in a model, which requires the formula to hold at every world $w$ under every assignment that sends all individual variables into $\delta(w)$ (Section 2, p. 3), as forcing under every assignment of elements of the domain to the free variables. The source fixes no coding of formulas; the page adds the coding and reads undecidability as the predicate on codes not being decidable by a multi-stack machine.
 
 ## Depends on
 

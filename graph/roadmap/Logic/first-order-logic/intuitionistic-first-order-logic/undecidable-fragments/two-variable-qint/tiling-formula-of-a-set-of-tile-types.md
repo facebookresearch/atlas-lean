@@ -40,7 +40,7 @@ The sentences (1)–(6) have no individual variables other than $x$ and $y$, so 
 
 ## Remarks
 
-The source takes "a finite set $T$ of *tile types* that are four-tuples of colours $t = (\mathit{left}(t), \mathit{right}(t), \mathit{up}(t), \mathit{down}(t))$" (p. 3) and states: "To this end, given a finite set $T$ of tile types, define a formula $\psi_T$ to be the conjunction the following sentences (1)–(6):" (p. 4), displaying (1)–(6) as above, and "Now, let $\varphi_T = \psi_T \to \exists x\, (D(x) \to \bot)$." (p. 4). Its reduction goes "to the complement of $\mathbf{QInt(2)}$, that is, to the set of two-variable formulas that are refutable in some first-order intuitionistic Kripke models" (p. 3). The page reads the source's tile types as Wang tiles, with left, right, up and down for west, east, north and south. The source does not fix the predicate symbols; the page adds the colors as natural numbers, the choice of letters, the listing of $T$, the order and bracketing of conjunctions and disjunctions, the readings of empty conjunctions and disjunctions, and the conventions on the scope of quantifiers and connectives.
+The source reduces the tiling problem to the two-variable formulas outside $\mathbf{QInt(2)}$, namely those refuted by some first-order intuitionistic Kripke model (proof of Theorem 1, p. 3). The page reads the source's tile types as Wang tiles, with left, right, up and down for west, east, north and south. The source does not fix the predicate symbols; the page adds the colors as natural numbers, the choice of letters, the listing of $T$, the order and bracketing of conjunctions and disjunctions, the readings of empty conjunctions and disjunctions, and the conventions on the scope of quantifiers and connectives.
 
 ## Depends on
 

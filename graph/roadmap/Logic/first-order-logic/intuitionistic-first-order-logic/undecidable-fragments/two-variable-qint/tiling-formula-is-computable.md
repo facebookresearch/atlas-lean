@@ -12,7 +12,7 @@ The page assumes the two codings.
 
 ## Remarks
 
-The source states: "Our proof uses a simple reduction of an infinite tiling problem." (Section 1, p. 2), and, in the proof of Theorem 1, "We reduce this tiling problem to the complement of $\mathbf{QInt(2)}$, that is, to the set of two-variable formulas that are refutable in some first-order intuitionistic Kripke models." (p. 3), before defining $\varphi_T$ from $T$ (p. 4). The source fixes no coding of sets of tile types or of formulas. The page reads "reduce" as a reduction by the map $T \mapsto \varphi_T$, adds the two codings, and states the computability of that map from the listing, on which the formula of the linked page depends.
+The source describes its proof as a reduction, which it calls simple, from a tiling problem on an infinite grid (Section 1, p. 2), and in the proof of Theorem 1 it reduces the tiling problem for $\mathbb{N} \times \mathbb{N}$ to the two-variable formulas outside $\mathbf{QInt(2)}$, namely those refuted by some first-order intuitionistic Kripke model (p. 3), before defining $\varphi_T$ from $T$ (p. 4). The source fixes no coding of sets of tile types or of formulas. The page reads the source's reduction as one by the map $T \mapsto \varphi_T$, adds the two codings, and states the computability of that map from the listing, on which the formula of the linked page depends.
 
 ## Depends on
 
