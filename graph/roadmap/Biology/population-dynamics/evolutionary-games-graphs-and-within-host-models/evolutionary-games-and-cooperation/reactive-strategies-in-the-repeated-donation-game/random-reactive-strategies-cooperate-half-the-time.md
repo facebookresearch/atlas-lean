@@ -20,4 +20,4 @@ using $1 - p_1 + \varrho_1 = 1 - q_1$ and $p_2 = q_2 + \varrho_2$. Hence $C(s_1,
 
 ## Sources
 
-- J. Tkadlec, C. Hilbe, M. A. Nowak, "Mutation enhances cooperation in direct reciprocity", Proceedings of the National Academy of Sciences of the USA (2023), <https://doi.org/10.1073/pnas.2221080120> (PMC10193978): SI Appendix, Supplementary Note 2, Theorem 1 and its proof (the strategies of two players are independent draws) and Lemma 2.
+- J. Tkadlec, C. Hilbe, M. A. Nowak, "Mutation enhances cooperation in direct reciprocity", Proceedings of the National Academy of Sciences of the USA (2023), <https://doi.org/10.1073/pnas.2221080120> (PMC10193978): main text, Results, "Model Framework" (the two update schemes), and Materials and Methods, "Case u = 1 (No Selection)"; SI Appendix, Supplementary Note 2, Theorem 1 and its proof (the strategies of two players are independent draws) and Lemma 2.
