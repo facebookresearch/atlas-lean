@@ -29,7 +29,7 @@
 - [A restricted maximizer solves the restricted likelihood equation](nb-joint-shape-score-eq-zero-of-is-max-o.md)
 - [The negative binomial log mass function is nonpositive](nb-log-pmf-nonpos.md)
 - [The profile is attained at a section maximizer](nb-profile-log-lik-eq-of-is-max-on.md)
-- [The profile log-likelihood is nonpositive](nb-profile-log-lik-nonpos.md)
+- [Upper bound on an indexed supremum in a conditionally complete lattice](nb-profile-log-lik-nonpos.md)
 - [Profile log-likelihood of the negative binomial shape](nb-profile-log-lik.md)
 - [Scaled coefficient score at a null point](nb-reg-coef-score.md)
 - [The composite likelihood-ratio statistic as a difference](nb-reg-composite-lrstat-eq-sub.md)

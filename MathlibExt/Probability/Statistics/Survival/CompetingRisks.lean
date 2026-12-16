@@ -121,13 +121,10 @@ theorem atRisk_eq (j : Fin k) : D.atRisk j = ∑ l with j ≤ l, (D.totalEvents 
 theorem survivalBefore_eq (j : Fin k) :
     D.survivalBefore j = ∏ l with l < j, (1 - (D.totalEvents l : ℝ) / D.atRisk l) := rfl
 
-/-- The failures from one cause are among the failures from any cause. -/
-theorem events_le_totalEvents (j : Fin k) (c : Fin r) : D.events j c ≤ D.totalEvents j :=
-  single_le_sum (f := D.events j) (fun _ _ => Nat.zero_le _) (mem_univ c)
-
 /-- The failures from one cause at a time are among those at risk. -/
 theorem events_le_atRisk (j : Fin k) (c : Fin r) : D.events j c ≤ D.atRisk j :=
-  (D.events_le_totalEvents j c).trans (D.toCensoredData.deaths_le_atRisk j)
+  (single_le_sum (f := D.events j) (fun _ _ => Nat.zero_le _) (mem_univ c)).trans
+    (D.toCensoredData.deaths_le_atRisk j)
 
 /-- The overall survival before a time is non-negative. -/
 theorem survivalBefore_nonneg (j : Fin k) : 0 ≤ D.survivalBefore j :=

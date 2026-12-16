@@ -1,4 +1,5 @@
-# The first meeting time is at most the horizon
+# A hitting time on a bounded interval does not exceed the upper endpoint
 
-For a reward sequence with [Snell envelope](snell-envelope.md) of horizon $N$, the [first meeting
-time](snell-stopping-time.md) satisfies $\tau^*(\omega) \le N$ for every $\omega$.
+Let $u$ be a stochastic process indexed by a conditionally complete linear order, $s$ a target set,
+and $n, m$ two indices. Then the hitting time of $s$ by $u$ between $n$ and $m$ is at most $m$ at
+every sample point $\omega$.
