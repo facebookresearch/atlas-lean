@@ -2502,7 +2502,7 @@ private theorem bu_down_tight {n : ℕ} {L : (Fin n → ℤ) → Bool × Fin n}
 
 /-- Loose chains covered by `S` have no up-neighbors (signs would grow). -/
 private theorem bu_up_loose_eq {n m : ℕ} {L : (Fin n → ℤ) → Bool × Fin n}
-    {σ : Finset (Fin n → ℤ)} (hσ : bu_tkHappy m L σ)
+    {σ : Finset (Fin n → ℤ)}
     (hc : σ.card = (bu_tkS σ).card + 1) (himg : σ.image L = bu_tkS σ) :
     bu_upFin m L σ = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
@@ -3025,7 +3025,7 @@ private theorem bu_down_singleton {n : ℕ} {L : (Fin n → ℤ) → Bool × Fin
 /-- For loose chains with a new label, up-neighbors gain exactly `ℓ`. -/
 private theorem bu_upFin_loose_new_card {n m : ℕ} {L : (Fin n → ℤ) → Bool × Fin n}
     {σ : Finset (Fin n → ℤ)} {ℓ : Bool × Fin n}
-    (hchainσ : bu_tkChain σ) (hc : σ.card = (bu_tkS σ).card + 1)
+    (hc : σ.card = (bu_tkS σ).card + 1)
     (himg : σ.image L = insert ℓ (bu_tkS σ)) (hℓ : ℓ ∉ bu_tkS σ) :
     (bu_upFin m L σ).card = (bu_tkUpL m σ ℓ).card := by
   have hfilter : ((bu_tkBox n m).filter fun v =>
@@ -3146,7 +3146,7 @@ private theorem bu_degree_singleton {n m : ℕ} {L : (Fin n → ℤ) → Bool ×
       exact bu_zero_mem_tkBox
     calc (bu_upFin m L σ.val).card = (bu_upFin m L {0}).card := by rw [hval]
       _ = (bu_tkUpL m {0} (L 0)).card := by
-          exact bu_upFin_loose_new_card hchain0 hc0 himg0 hℓ0
+          exact bu_upFin_loose_new_card hc0 himg0 hℓ0
       _ = 1 := bu_loose_upL_card hm hsub0 hchain0 hc0 hℓ0 hℓn0
   have hdown : (bu_downFin L σ.val).card = 0 := by
     rw [hval, bu_down_singleton, Finset.card_empty]
@@ -3182,7 +3182,7 @@ private theorem bu_degree_loose_eq {n m : ℕ} {L : (Fin n → ℤ) → Bool × 
     (himg : σ.val.image L = bu_tkS σ.val) (hne : σ.val ≠ ({0} : Finset (Fin n → ℤ))) :
     (bu_tkG n m L hm).degree σ = 2 := by
   have hup0 : (bu_upFin m L σ.val).card = 0 := by
-    rw [bu_up_loose_eq hσ hc himg, Finset.card_empty]
+    rw [bu_up_loose_eq hc himg, Finset.card_empty]
   have hSne : bu_tkS σ.val ≠ ∅ := by
     intro hcon
     exact hne ((bu_happy_empty_iff hσ.2.1).mp hcon)
@@ -3207,7 +3207,7 @@ private theorem bu_degree_loose_new {n m : ℕ} {L : (Fin n → ℤ) → Bool ×
     (bu_tkG n m L hm).degree σ = 2 := by
   obtain ⟨hℓn, _⟩ := bu_happy_loose_neg hσ hN hℓnot himg
   have hup1 : (bu_upFin m L σ.val).card = 1 := by
-    rw [bu_upFin_loose_new_card hσ.2.1 hc himg hℓnot,
+    rw [bu_upFin_loose_new_card hc himg hℓnot,
       bu_loose_upL_card hm hσ.1 hσ.2.1 hc hℓnot hℓn]
   have h1pos : 1 ≤ σ.val.card := Finset.card_pos.mpr hσ.2.1.1
   have h2 : 2 ≤ σ.val.card := by

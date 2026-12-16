@@ -1606,8 +1606,7 @@ private lemma gridAnnulus_obstacle_count_steps {d : ℕ} {ω : ℝ → ℝ} (hct
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
     {F : ℝ → EuclideanSpace ℝ (Fin d)}
     (hF : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, |s - t| ≤ ω (dist (F s) (F t)))
-    {w v : ℝ} (hw : 0 < w) (hv : 0 < v) (s : Finset ℤ) {i k : ℤ}
-    (hs : ∀ j ∈ s, 0 ≤ j ∧ (j : ℝ) * v ≤ w) :
+    {w v : ℝ} (hv : 0 < v) (s : Finset ℤ) {i k : ℤ} :
     (∑ j ∈ s, if (gridAnnulus ω F w v i j ∩ gridCell ω F v k).Nonempty
       then (1 : ℝ≥0∞) else 0) ≤ 6 := by
   have h1 := count_integer_strips s hv (α := (i : ℝ) * w - (k + 2 : ℝ) * v)
@@ -1671,7 +1670,7 @@ private lemma gridAnnulus_obstacle_count {d : ℕ} {ω : ℝ → ℝ} (hct : Con
       intro j hj
       simp [hni j hj]
     _ ≤ ∑ _i ∈ U, (6 : ℝ≥0∞) := Finset.sum_le_sum (fun i hi =>
-      gridAnnulus_obstacle_count_steps hct hm hc hz hF hw hv t ht)
+      gridAnnulus_obstacle_count_steps hct hm hc hz hF hv t)
     _ ≤ 36 := by
       simp only [Finset.sum_const, nsmul_eq_mul]
       have hh : (U.card : ℝ≥0∞) ≤ 6 := by exact_mod_cast hcard
@@ -1798,7 +1797,7 @@ private lemma annuli_in_parent {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn 
     (F : ℝ → EuclideanSpace ℝ (Fin d)) {a b w v : ℝ}
     (hw : 0 < w) (hv : 0 < v) (hvw : v ≤ w) {i j : ℤ}
     (ha : a + 2 * w ≤ (i : ℝ) * w) (hb : (i + 3 : ℝ) * w ≤ b)
-    (hj0 : 0 ≤ j) (hjw : (j : ℝ) * v ≤ w) :
+    (hjw : (j : ℝ) * v ≤ w) :
     gridAnnulus ω F w v i j ⊆ labelCell ω F a b := by
   apply (gridAnnulus_wide hct hm hc hz hanti F hw hv hvw hjw).trans
   apply labelCell_mono hct hm hc hz F <;> linarith
@@ -1807,7 +1806,7 @@ private lemma annuli_interior_obstacle {d : ℕ} {ω : ℝ → ℝ} (hct : Conti
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
     {F : ℝ → EuclideanSpace ℝ (Fin d)}
     (hF : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, |s - t| ≤ ω (dist (F s) (F t)))
-    {a b w v : ℝ} (hw : 0 < w) (hv : 0 < v) (hvw : 4 * v ≤ w) {i j k : ℤ}
+    {a b w v : ℝ} (hv : 0 < v) (hvw : 4 * v ≤ w) {i j k : ℤ}
     (ha : a + 2 * w ≤ (i : ℝ) * w) (hb : (i + 3 : ℝ) * w ≤ b)
     (hj0 : 0 ≤ j) (hjw : (j : ℝ) * v ≤ w)
     (h : (gridAnnulus ω F w v i j ∩ gridCell ω F v k).Nonempty) :
@@ -2019,7 +2018,7 @@ private lemma grid_pair_estimate {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
     rintro ⟨i,j⟩ hij
     have hi := (interiorGrid_mem hw).mp (Finset.mem_product.mp hij).1
     have hj := hJ j (Finset.mem_product.mp hij).2
-    exact annuli_in_parent hct hm hc hz hanti F hw hv hvm hi.1 hi.2 hj.1 hj.2
+    exact annuli_in_parent hct hm hc hz hanti F hw hv hvm hi.1 hi.2 hj.2
   have hU : G \ ⋃ j ∈ ti, gridCell ω F v j ⊇
       G \ ⋃ j ∈ t, gridCell ω F v j := by
     exact sdiff_subset_sdiff (subset_refl _)
@@ -2036,7 +2035,7 @@ private lemma grid_pair_estimate {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
       obtain ⟨⟨i,j⟩, hij, hxd⟩ := mem_iUnion₂.mp hx
       have hi := (interiorGrid_mem hw).mp (Finset.mem_product.mp hij).1
       have hj := hJ j (Finset.mem_product.mp hij).2
-      have hki := annuli_interior_obstacle hct hm hc hz hF hw hv hvw hi.1 hi.2 hj.1 hj.2 ⟨x,hxd,hxk⟩
+      have hki := annuli_interior_obstacle hct hm hc hz hF hv hvw hi.1 hi.2 hj.1 hj.2 ⟨x,hxd,hxk⟩
       exact hn ⟨k, Finset.mem_inter.mpr ⟨hk, (interiorGrid_mem hv).mpr hki⟩, hxk⟩
     · rintro ⟨hx, hn⟩
       refine ⟨hx, ?_⟩
@@ -2853,7 +2852,7 @@ private lemma inverseRoot_dyadic {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
   congr 1
   ring
 
-private lemma dyadic_integral_bounds {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
+private lemma dyadic_integral_bounds {d : ℕ} {ω : ℝ → ℝ}
     (hct : ContinuousOn ω (Ici 0)) (hm : StrictMonoOn ω (Ici 0))
     (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0) (n : ℕ) :
     ENNReal.ofReal ((2 : ℝ) ^ ((n : ℝ) / d) * (dyadicRadius ω n - dyadicRadius ω (n + 1))) ≤
@@ -2914,7 +2913,7 @@ private lemma dyadic_integral_series {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
     have hlow : ∑' n, ENNReal.ofReal (q ^ n * (r n - r (n + 1))) < ∞ := by
       apply lt_of_le_of_lt (tsum_le_tsum _) hfin
       intro n
-      simpa only [hpow] using (dyadic_integral_bounds hd hct hm hc hz n).1
+      simpa only [hpow] using (dyadic_integral_bounds hct hm hc hz n).1
     have hs := ENNReal.summable_toReal hlow.ne
     have hs' : Summable (fun n => q ^ n * (r n - r (n + 1))) := by
       convert hs using 1
@@ -2934,9 +2933,9 @@ private lemma dyadic_integral_series {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
     rw [heq]
     apply lt_of_le_of_lt (tsum_le_tsum _) hs''.tsum_ofReal_lt_top
     intro n
-    simpa only [hpow] using (dyadic_integral_bounds hd hct hm hc hz n).2
+    simpa only [hpow] using (dyadic_integral_bounds hct hm hc hz n).2
 
-private lemma inverseRoot_integral_cutoff {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
+private lemma inverseRoot_integral_cutoff {d : ℕ} {ω : ℝ → ℝ}
     (hm : StrictMonoOn ω (Ici 0)) (hz : ω 0 = 0) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (∫⁻ r in Ioc 0 a, ENNReal.ofReal (inverseRoot d ω r)) < ∞ ↔
       (∫⁻ r in Ioc 0 b, ENNReal.ofReal (inverseRoot d ω r)) < ∞ := by
@@ -2964,7 +2963,7 @@ private lemma integral_criterion_iff_series {d : ℕ} (hd : 0 < d) {ω : ℝ →
     (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0) :
     (∫⁻ r in Ioc (0 : ℝ) 1, ENNReal.ofReal (inverseRoot d ω r)) = ∞ ↔
       ¬ Summable (fun n : ℕ => (2 : ℝ) ^ ((n : ℝ) / d) * dyadicRadius ω n) := by
-  have h := (inverseRoot_integral_cutoff hd hm hz zero_lt_one (dyadicRadius_pos hct hm hc hz 0)).trans
+  have h := (inverseRoot_integral_cutoff hm hz zero_lt_one (dyadicRadius_pos hct hm hc hz 0)).trans
     (dyadic_integral_series hd hct hm hc hz)
   simpa only [not_lt_top_iff] using not_congr h
 

@@ -54,7 +54,7 @@ then `f` is bounded by `C` almost everywhere: along an almost-everywhere
 convergent subsequence the bound passes to the limit. -/
 private lemma ae_norm_le_of_tendstoInMeasure_of_forall_ae_norm_le
     {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
-    {G : Type*} [NormedAddCommGroup G]
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {F : ℕ → α → G} {f : α → G} {C : ℝ}
     (h_bound : ∀ n, ∀ᵐ a ∂μ, ‖F n a‖ ≤ C)
     (h_lim : TendstoInMeasure μ F atTop f) :

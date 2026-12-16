@@ -584,7 +584,7 @@ private lemma carleman_taylor_remainder_bound {E : Type*} [NormedAddCommGroup E]
       ring
 
 private lemma carleman_normalizedDeriv_growth {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (f : ℝ → E) (M : ℕ → ℝ)
+    [NormedSpace ℝ E] (f : ℝ → E) (M : ℕ → ℝ)
     (hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     (hbound : ∀ n x, ‖iteratedDeriv n f x‖ ≤ M n) {q : ℕ}
@@ -669,7 +669,7 @@ private lemma carleman_normalizedDeriv_growth {E : Type*} [NormedAddCommGroup E]
         ring
 
 private lemma carleman_bang_growth {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (f : ℝ → E) (M : ℕ → ℝ)
+    [NormedSpace ℝ E] (f : ℝ → E) (M : ℕ → ℝ)
     (hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     (hbound : ∀ n x, ‖iteratedDeriv n f x‖ ≤ M n) {q : ℕ} {x y : ℝ}
@@ -799,7 +799,7 @@ private lemma carleman_level_sequence (B : ℝ → ℝ) (hB : Continuous B) (hB0
 
 /-- A Denjoy--Carleman uniqueness theorem for globally bounded iterated derivatives. -/
 private theorem carleman_eq_zero_of_iteratedDeriv_bound {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (f : ℝ → E) (M : ℕ → ℝ)
+    [NormedSpace ℝ E] (f : ℝ → E) (M : ℕ → ℝ)
     (hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     (hbound : ∀ n x, ‖iteratedDeriv n f x‖ ≤ M n)
@@ -1198,7 +1198,7 @@ private lemma carleman_momentMajorant_odd {ρ : Measure ℝ} {n : ℕ} (hn : Odd
       ((∫ x, |x| ^ (n - 1) ∂ρ) * ∫ x, |x| ^ (n + 1) ∂ρ) := by
   simp [carlemanMomentMajorant, Nat.not_even_iff_odd.mpr hn]
 
-private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ} [IsFiniteMeasure ρ]
+private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) :
     ∀ n, carlemanMomentMajorant ρ (n + 1) ^ 2 ≤
       carlemanMomentMajorant ρ n * carlemanMomentMajorant ρ (n + 2) := by
@@ -1262,7 +1262,7 @@ private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ} [IsFiniteMeas
           _ = _ := by ring
 
 private lemma carleman_integral_abs_pow_le_momentMajorant
-    {ρ : Measure ℝ} [IsFiniteMeasure ρ]
+    {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) (n : ℕ) :
     (∫ x, |x| ^ n ∂ρ) ≤ carlemanMomentMajorant ρ n := by
   rcases Nat.even_or_odd n with hn | hn
