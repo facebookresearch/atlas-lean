@@ -18,8 +18,8 @@ import Domains.Economics.InstrumentalQuantileTreatmentEffects
   `D = δ(Z, X, V)` almost surely.
 * For latent data in the model whose two ranks coincide, the observed outcome is almost surely the
   quantile treatment response of the received treatment at that common rank.
-* When the treatment is always `1` and the selection rule always gives `0`, no latent data are in
-  the model: the selection equation would fail almost surely, on a probability space.
+* When the treatment is always `1`, no latent data whose selection rule always gives `0` lie in the
+  model: the selection equation would fail almost surely, on a probability space.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -56,7 +56,7 @@ example (model : IVQRLatentData Ω C I n) (hU : model.U 1 = model.U 0)
   congr 1
   ring
 
--- If the treatment is always `1` but the selection rule always gives `0`, the model is empty.
+-- With the treatment always `1`, latent data whose selection rule is constantly `0` are excluded.
 example (U : Fin 2 → Ω → ℝ) (V : Ω → (Fin n → ℝ)) :
     (⟨U, V, fun _ _ _ => 0⟩ : IVQRLatentData Ω C I n) ∉
       (instrumentalQuantileTreatmentEffectsModel P n (fun _ => 1) X Z Yp Y measurable_const hX

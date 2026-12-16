@@ -14,10 +14,11 @@ public import Mathlib.Probability.Kernel.CondDistrib
 /-!
 # The instrumental quantile treatment effects model
 
-The IVQR model of Chernozhukov and Hansen describes how a binary treatment changes the quantiles
-of an outcome when the treatment a unit receives may depend on its potential outcomes. Given the
-covariates, each potential outcome is its conditional quantile function evaluated at a rank
-variable with the uniform law on `(0, 1)`. The instrument leaves the joint law of the two ranks
+The IVQR model of Chernozhukov and Hansen describes how a treatment changes the quantiles of an
+outcome when the treatment a unit receives may depend on its potential outcomes; this module
+states it for a binary treatment, the case of the source's Section 2. Given the covariates, each
+potential outcome is its conditional quantile function evaluated at a rank variable with the
+uniform law on $(0, 1)$. The instrument leaves the joint law of the two ranks
 given the covariates unchanged, the treatment is a function of the instrument, the covariates and
 a selection vector, and the two ranks either coincide or have the same conditional law given the
 selection information. `instrumentalQuantileTreatmentEffectsModel` is the set of latent data
