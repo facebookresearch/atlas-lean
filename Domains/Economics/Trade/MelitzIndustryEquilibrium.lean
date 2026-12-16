@@ -29,14 +29,16 @@ firms, aggregate revenue and profit, and the market-clearing conditions.
 
 * `cesDemandShift`, `cesDemand`, `melitzProfitShift`, `melitzLabor`, `melitzPrice` and
   `melitzProfit`: the demand shifter, demand, profit shifter, input requirement, price and
-  profit of a firm, kept undocumented as in `main`.
-* `melitzIndustryEquilibrium`: the equilibrium predicate.
+  profit of a firm. They have no docstrings, so they get no pages of their own.
+* `melitzEquilibriumConditions`: the equilibrium conditions, for every value of the parameters
+  and every measure $G$.
+* `melitzIndustryEquilibrium`: the equilibrium predicate of the statement.
 
 ## Implementation notes
 
-The predicate is the conjunction of the conditions, so its characterization holds by
-`Iff.rfl`. The hypotheses on the parameters and on $G$ are part of the statement, and the
-definition does not need them.
+`melitzIndustryEquilibrium` is `melitzEquilibriumConditions`, so its characterization holds by
+`Iff.rfl`. Its hypotheses on the parameters and on $G$ are fixed by the statement; the
+conditions do not depend on them, so the declaration silences the unused-variable linters.
 
 ## References
 
@@ -81,6 +83,60 @@ noncomputable def melitzPrice (σ w φ : ℝ) : ℝ :=
 noncomputable def melitzProfit (B w f σ φ : ℝ) : ℝ :=
   B * φ ^ (σ - 1) - w * f
 
+/-- **Equilibrium conditions of the Melitz model.** For a sector with elasticity of
+substitution $\sigma$, input price $w$, spending $X$, price index $P$, fixed production cost $f$,
+entry cost $f_E$ and productivity law $G$, a candidate cutoff $c$ and entrant mass $M_E$ meet the
+equilibrium conditions, with active mass $M$, input supply $L$, aggregate revenue $R$ and
+aggregate profit $\Pi$, exactly when the following hold. Let $A = XP^{\sigma-1}$,
+$B = (\sigma-1)^{\sigma-1}w^{1-\sigma}A/\sigma^\sigma$, $p(\varphi) = \sigma w/((\sigma-1)\varphi)$,
+$q(\varphi) = Ap(\varphi)^{-\sigma}$, $r(\varphi) = p(\varphi)q(\varphi)$,
+$\pi(\varphi) = B\varphi^{\sigma-1} - wf$ and $T = [c, \infty)$.
+
+- For every $\varphi > 0$, $\pi(\varphi) = r(\varphi) - w(f + q(\varphi)/\varphi)$, and
+  $\varphi \ge c$ exactly when $\pi(\varphi) \ge 0$.
+- $Bc^{\sigma-1} = wf$ and $\int_T \pi\,dG = wf_E$.
+- $P^{1-\sigma} = M_E\int_T p^{1-\sigma}\,dG$ and $M = (1 - G((-\infty, c)))M_E$.
+- $R = M_E\int_T r\,dG$, $\Pi = M_E\int_T \pi\,dG$, $R = X$ and $L = (R - \Pi)/w + M_E f_E$.
+
+The conditions are defined for every real value of the parameters and every measure $G$. There,
+$x/0$ is read as $0$; $0^0$ as $1$, $0^y$ as $0$ for $y \ne 0$, and $x^y$ as
+$e^{y\log|x|}\cos(\pi y)$ for $x < 0$; an infinite $G(S)$ as $0$; and the integral of a
+function that is not $G$-integrable as $0$.
+
+Source: introduced here. For $\sigma > 1$, positive $w$, $X$, $P$, $f$ and $f_E$, and a
+productivity law $G$ with a density that vanishes on $(-\infty, 0]$ and a finite
+$(\sigma-1)$-moment, these are the equilibrium conditions of
+[M. J. Melitz and S. J. Redding, *Heterogeneous firms and trade* (§3, pp. 5–9; §4.1,
+pp. 10–11)][melitz2014heterogeneous]. -/
+def melitzEquilibriumConditions (σ w X P f fE : ℝ) (G : Measure ℝ)
+    (φstar ME M L R Prof : ℝ) : Prop :=
+  (∀ φ ∈ Set.Ioi 0,
+    melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φ =
+      melitzPrice σ w φ *
+          cesDemand (cesDemandShift X P σ) σ (melitzPrice σ w φ) -
+        w * melitzLabor f
+          (cesDemand (cesDemandShift X P σ) σ (melitzPrice σ w φ)) φ) ∧
+  (melitzProfitShift σ w (cesDemandShift X P σ) * φstar ^ (σ - 1) = w * f) ∧
+  ((∫ φ in Set.Ici φstar,
+    melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φ ∂G) =
+    w * fE) ∧
+  (∀ φ ∈ Set.Ioi 0,
+    (φstar ≤ φ ↔
+      0 ≤ melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ))
+        w f σ φ)) ∧
+  (P ^ (1 - σ) =
+    ME * ∫ φ in Set.Ici φstar, (melitzPrice σ w φ) ^ (1 - σ) ∂G) ∧
+  (M = (1 - G.real (Set.Iio φstar)) * ME) ∧
+  (R = ME * ∫ φ in Set.Ici φstar,
+    (melitzPrice σ w φ *
+      cesDemand (cesDemandShift X P σ) σ (melitzPrice σ w φ)) ∂G) ∧
+  (Prof = ME * ∫ φ in Set.Ici φstar,
+    melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φ ∂G) ∧
+  (R = X) ∧
+  (L = (R - Prof) / w + ME * fE)
+
+-- The statement fixes these hypotheses; `melitzEquilibriumConditions` does not use them.
+set_option linter.unusedVariables false in
 /-- **Industry equilibrium with heterogeneous firms (Melitz model).**
 Consider one monopolistically competitive sector in a closed economy. Its input price, spending and
 CES price index are $w,X,P>0$, and its elasticity of substitution is $\sigma>1$. A firm takes
@@ -111,6 +167,7 @@ E. Helpman and K. Rogoff (eds.), Handbook of International Economics, Vol. 4, El
 condition (3) and free entry (4)) and Section 4.1 (the mass of active firms and
 factor-market clearing). The model stated here is the survey chapter's restatement, not
 the original definitions of Melitz (2003), https://doi.org/10.1111/1468-0262.00467. -/
+@[nolint unusedArguments]
 noncomputable def melitzIndustryEquilibrium
     (σ w X P f fE : ℝ)
     (hσ : 1 < σ) (hw : 0 < w) (hX : 0 < X) (hP : 0 < P)
@@ -148,8 +205,6 @@ noncomputable def melitzIndustryEquilibrium
           melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φ ∂G) ∧
         (R = X) ∧
         (L = (R - Prof) / w + ME * fE) } :=
-  ⟨_, (have _ := hσ; have _ := hw; have _ := hX; have _ := hP; have _ := hf; have _ := hfE;
-    have _ := (inferInstance : IsProbabilityMeasure G); have _ := hgMeas; have _ := hG;
-    have _ := hg; have _ := hmoment; have _ := hφ; have _ := hME; Iff.rfl)⟩
+  ⟨melitzEquilibriumConditions σ w X P f fE G φstar ME M L R Prof, Iff.rfl⟩
 
 end WantedExt.Economics.MelitzIndustryEquilibriumWanted

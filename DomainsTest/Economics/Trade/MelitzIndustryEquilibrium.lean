@@ -13,10 +13,10 @@ import Domains.Economics.Trade.MelitzIndustryEquilibrium
 /-!
 # Tests for the Melitz industry equilibrium
 
-The profit identity of the equilibrium predicate holds at every positive productivity, since
-revenue net of the variable input cost is `r(φ) / σ = B φ^(σ - 1)`. In an equilibrium the firm
-at the cutoff makes zero profit and aggregate revenue equals spending, so the predicate fails
-whenever revenue differs from spending.
+The profit identity of the equilibrium conditions holds at every positive productivity, since
+revenue net of the variable input cost is `r(φ) / σ = B φ^(σ - 1)`. Under the equilibrium
+conditions the firm at the cutoff makes zero profit and aggregate revenue equals spending, so the
+conditions fail whenever revenue differs from spending.
 -/
 
 open MeasureTheory
@@ -70,34 +70,25 @@ theorem profit_identity (σ w A f φ : ℝ) (hσ : 1 < σ) (hw : 0 < w) (hφ : 0
 
 section Equilibrium
 
-variable (σ w X P f fE : ℝ) (hσ : 1 < σ) (hw : 0 < w) (hX : 0 < X) (hP : 0 < P) (hf : 0 < f)
-  (hfE : 0 < fE) (G : Measure ℝ) [IsProbabilityMeasure G] (g : ℝ → ℝ≥0∞)
-  (hgMeas : AEMeasurable g volume) (hG : G = volume.withDensity g)
-  (hg : ∀ φ : ℝ, φ ≤ 0 → g φ = 0) (hmoment : Integrable (fun φ : ℝ => φ ^ (σ - 1)) G)
-  (φstar ME M L R Prof : ℝ) (hφ : 0 < φstar) (hME : 0 ≤ ME)
+variable (σ w X P f fE : ℝ) (G : Measure ℝ) (φstar ME M L R Prof : ℝ)
 
-/-- The first condition of the predicate, the profit identity, holds for every parameter. -/
-example : ∀ φ ∈ Set.Ioi (0 : ℝ),
+/-- The first condition, the profit identity, holds for every parameter with `1 < σ` and
+`0 < w`. -/
+example (hσ : 1 < σ) (hw : 0 < w) : ∀ φ ∈ Set.Ioi (0 : ℝ),
     melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φ =
       melitzPrice σ w φ * cesDemand (cesDemandShift X P σ) σ (melitzPrice σ w φ) -
         w * melitzLabor f (cesDemand (cesDemandShift X P σ) σ (melitzPrice σ w φ)) φ :=
   fun φ hφ' => profit_identity σ w _ f φ hσ hw hφ'
 
-/-- In an equilibrium, the firm at the cutoff makes zero profit. -/
-example (h : (melitzIndustryEquilibrium σ w X P f fE hσ hw hX hP hf hfE G g hgMeas hG hg
-      hmoment φstar ME M L R Prof hφ hME).1) :
+/-- Under the equilibrium conditions, the firm at the cutoff makes zero profit. -/
+example (h : melitzEquilibriumConditions σ w X P f fE G φstar ME M L R Prof) :
     melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φstar = 0 := by
-  obtain ⟨-, hzp, -⟩ := (melitzIndustryEquilibrium σ w X P f fE hσ hw hX hP hf hfE G g hgMeas
-    hG hg hmoment φstar ME M L R Prof hφ hME).2.mp h
+  obtain ⟨-, hzp, -⟩ := h
   rw [melitzProfit, hzp, sub_self]
 
-/-- When aggregate revenue differs from spending, the predicate fails. -/
-example (hR : R ≠ X) :
-    ¬(melitzIndustryEquilibrium σ w X P f fE hσ hw hX hP hf hfE G g hgMeas hG hg hmoment
-      φstar ME M L R Prof hφ hME).1 := fun h => by
-  obtain ⟨-, -, -, -, -, -, -, -, hRX, -⟩ := (melitzIndustryEquilibrium σ w X P f fE hσ hw hX hP
-    hf hfE G g hgMeas hG hg hmoment φstar ME M L R Prof hφ hME).2.mp h
-  exact hR hRX
+/-- When aggregate revenue differs from spending, the equilibrium conditions fail. -/
+example (hR : R ≠ X) : ¬melitzEquilibriumConditions σ w X P f fE G φstar ME M L R Prof :=
+  fun h => hR h.2.2.2.2.2.2.2.2.1
 
 end Equilibrium
 
