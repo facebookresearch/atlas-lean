@@ -5,6 +5,8 @@ For a matrix of independent variables, a diagonal term order makes the main diag
 - [Minors give a Gröbner basis in a diagonal term order](diagonal-initial-ideal.md)
 - [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md)
 - [A Gröbner basis for a symbolic power from products of minors](products-giving-a-groebner-basis.md)
+- [Schensted's theorem on insertion tableaux and increasing subsequences](schensted-theorem.md)
+- [Rows of the Knuth–Robinson–Schensted two-line array](krs-two-line-array-rows.md)
 
 ## Related results
 
