@@ -340,6 +340,8 @@ lemma site_majorana_product (j : ZMod N) :
 
 /-! ## C. Site contractions and connected matrix traces -/
 
+/-- For N ≥ 1 and real J, the critical γ and γ† coefficients of the actual
+site Majorana Aⱼ=c†ⱼ+cⱼ, with the finite Fourier twist retained. -/
 noncomputable def aCoefficients (J : ℝ) (j : ZMod N) : Coefficients N :=
   (fun k => starRingEnd ℂ (fourierCoefficient (boundaryTwist N false) k j) *
       ((mixingCos J J false k : ℂ) + Complex.I * (mixingSin J J false k : ℂ)),
@@ -587,6 +589,9 @@ lemma odd_cosine_sum (r : ℤ) :
 
 /-! ## E. Finite mixed contraction and both seam signs -/
 
+/-- For N ≥ 1 and sites i,j, rewrite each twisted Fourier contribution to
+the mixed A/B contraction as the odd-angle exponential, retaining the
+integer representative difference and its antiperiodic seam sign. -/
 lemma mixed_phase_kernel (i j k : ZMod N) :
     (starRingEnd ℂ (fourierCoefficient (boundaryTwist N false) k i) *
       fourierCoefficient (boundaryTwist N false) k j) *
