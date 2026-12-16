@@ -164,7 +164,7 @@ The complex-linear endomorphism for an arbitrary exact divisor and integral weig
 constructed here.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160
-(p. 138; Lemma 8, p. 138).
+(p. 138; Lemma 8, p. 138) (not read; unverified).
 
 Source: C. Delaunay, *Critical and ramification points of the modular parametrization of an
 elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for the Atkin–Lehner
