@@ -1,3 +1,3 @@
-# Tailor le
+# Minimum of two elements is at most the left element
 
-Tailoring never raises the curve.
+For any two elements $a$ and $b$ of a linearly ordered type, $\min(a, b) \le a$.

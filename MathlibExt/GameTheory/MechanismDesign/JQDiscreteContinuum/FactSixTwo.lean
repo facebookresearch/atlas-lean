@@ -93,11 +93,6 @@ theorem valueLaw_real_Iio_eq_one_of_le (hs : ConcaveOn ℝ (Icc 0 1) s)
 
 /-! ### The dilated virtual law -/
 
-/-- Scaling the curve by `1/c` scales every virtual value by `1/c`. -/
-theorem rightSlope_div (r : ℝ → ℝ) (c u : ℝ) :
-    rightSlope (fun q => r q / c) u = rightSlope r u / c :=
-  derivWithin_div_const r c
-
 /-- **Algorithm 1, line 2 (globally divided curve).** For `c > 0`, `r` concave on `[0, 1]`, and
 any `x`, the virtual-value CDF of the globally divided curve `q ↦ r q / c` equals `D(c * x)`. -/
 theorem virtualLaw_div_real_Iio (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
@@ -110,7 +105,7 @@ theorem virtualLaw_div_real_Iio (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (x
   have hset : virtualSet (fun q => r q / c) x = virtualSet r (c * x) := by
     unfold virtualSet
     ext u
-    simp only [mem_ofPred_eq, rightSlope_div]
+    simp only [mem_ofPred_eq, rightSlope, derivWithin_div_const]
     constructor
     · rintro ⟨hu, h⟩; exact ⟨hu, by rwa [le_div_iff₀ hc, mul_comm] at h⟩
     · rintro ⟨hu, h⟩; exact ⟨hu, by rwa [le_div_iff₀ hc, mul_comm]⟩
@@ -156,14 +151,14 @@ theorem dilateCurve_zero (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 0 
 
 /-- For `c > 0` and any quantile `q`, `c * dilateCurve r c u a q ≤ r q`. -/
 theorem mul_dilateCurve_le (hc : 0 < c) {q : ℝ} : c * dilateCurve r c u a q ≤ r q := by
-  have h : dilateCurve r c u a q ≤ r q / c := (tailor_le q).trans (min_le_left _ _)
+  have h : dilateCurve r c u a q ≤ r q / c := (min_le_left _ _).trans (min_le_left _ _)
   rw [le_div_iff₀ hc] at h
   linarith
 
 /-- For any quantile `q`, the dilated curve obeys the linear cap `dilateCurve r c u a q ≤ u *
 q`. -/
 theorem dilateCurve_le_cap {q : ℝ} : dilateCurve r c u a q ≤ u * q :=
-  (tailor_le q).trans (min_le_right _ _)
+  (min_le_left _ _).trans (min_le_right _ _)
 
 /-! ### Lemma 13 for an instance of revenue curves -/
 

@@ -479,7 +479,7 @@
 - [Fact 6.2, the comparison used in Lemma 13](value-law-real-iio-le-of-mul-le.md)
 - [Value Law real Iio pos](value-law-real-iio-pos.md)
 - [Value Law real Iio eq one of le](value-law-real-iio-eq-one-of-le.md)
-- [Right Slope div](right-slope-div.md)
+- [Derivative within a set commutes with division by a constant](right-slope-div.md)
 - [Algorithm 1, line 2 (globally divided curve)](virtual-law-div-real-iio.md)
 - [Dilate Curve](dilate-curve.md)
 - [Concave On dilate Curve](concave-on-dilate-curve.md)
