@@ -21,6 +21,11 @@ import Mathlib.Tactic.Ring
 
 We solve the endpoint occupation equation for the transient Fermi chain. The cost separates
 into a geometric-sum factor and a harmonic number plus a weighted average of reciprocals.
+
+## References
+
+- [M. H. Duong and T. A. Han, *Cost efficiency of institutional incentives for promoting
+  cooperation in finite populations* (§2(b) and Theorem 3.1(I)–(III))][duonghan2021incentives].
 -/
 
 namespace WantedExt.Biology.InstitutionalIncentiveCostWanted
