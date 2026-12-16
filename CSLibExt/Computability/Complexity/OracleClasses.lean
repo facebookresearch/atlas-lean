@@ -52,11 +52,11 @@ $N$, $i$ and $j$ be natural numbers, and let $s \in \{0, \dots, 2^N - 1\}$ be a 
 Write $s_k = \lfloor s / 2^k \rfloor \bmod 2$ for the binary digit of $s$ at position $k$ and
 $y = (s_i, s_{i+1}, \dots, s_{j-1})$ for the list of the digits at the positions
 $i, \dots, j - 1$, read as booleans with $1$ as true ($y$ is empty when $j \le i$). The oracle
-flip of $s$ is `QuantumGates.flipBit N j s`, the index $(s \oplus 2^j) \bmod 2^N$ with $\oplus$
-the bitwise exclusive or, if $O(y)$ is true, and $s$ otherwise.
+flip of $s$ is the index $(s \oplus 2^j) \bmod 2^N$, with $\oplus$ the bitwise exclusive or, if
+$O(y)$ is true, and $s$ otherwise.
 
-Source: R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 2.4 (the
-query `|i, b⟩ ↦ |i, b ⊕ xᵢ⟩`). -/
+Source: R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 2.4, p. 17
+(the query $|i, b\rangle \mapsto |i, b \oplus x_i\rangle$). -/
 def oracleFlip (O : List Bool → Bool) (N i j : ℕ) (s : Fin (2 ^ N)) : Fin (2 ^ N) :=
   if O ((List.range (j - i)).map fun k => decide (qBit (i + k) s.val = 1)) then
     QuantumGates.flipBit N j s
@@ -65,20 +65,20 @@ def oracleFlip (O : List Bool → Bool) (N i j : ℕ) (s : Fin (2 ^ N)) : Fin (2
 /-- **Applying an oracle gate to a state.** For a function $O$ from bitstrings to booleans,
 natural numbers $N$, $i$ and $j$ and a state vector $\psi$ on $N$ qubits, a function from
 $\{0, \dots, 2^N - 1\}$ to $\mathbb{C}$, the state whose amplitude at each basis index $s$ is
-$\psi(s')$, where $s'$ is the oracle flip `oracleFlip O N i j s` of $s$: the index $s$ with its
+$\psi(s')$, where $s'$ is the oracle flip of $s$ for $O$, $N$, $i$ and $j$: the index $s$ with its
 binary digit at position $j$ flipped when $j < N$ and $O$ is true at the digits
 $(s_i, \dots, s_{j-1})$ of $s$, and $s$ itself otherwise.
 
-Source: R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 2.4 (the
-query `|i, b⟩ ↦ |i, b ⊕ xᵢ⟩`). -/
+Source: R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 2.4, p. 17
+(the query $|i, b\rangle \mapsto |i, b \oplus x_i\rangle$). -/
 def applyOracleGate (O : List Bool → Bool) (N i j : ℕ) (ψ : Fin (2 ^ N) → ℂ) :
     Fin (2 ^ N) → ℂ :=
   fun s => ψ (oracleFlip O N i j s)
 
 /-- **The oracle flip is an involution.** For every function $O$ from bitstrings to booleans,
 all natural numbers $N$, $i$, $j$ and every basis index $s \in \{0, \dots, 2^N - 1\}$, applying
-the oracle flip `oracleFlip O N i j` twice to $s$ gives back $s$: flipping the digit at position
-$j$ leaves the digits at the positions $i, \dots, j - 1$ that $O$ reads unchanged. -/
+the oracle flip for $O$, $N$, $i$ and $j$ twice to $s$ gives back $s$: flipping the digit at
+position $j$ leaves the digits at the positions $i, \dots, j - 1$ that $O$ reads unchanged. -/
 theorem oracleFlip_oracleFlip (O : List Bool → Bool) (N i j : ℕ) (s : Fin (2 ^ N)) :
     oracleFlip O N i j (oracleFlip O N i j s) = s := by
   have hquery : ((List.range (j - i)).map fun k =>
@@ -99,9 +99,9 @@ theorem oracleFlip_oracleFlip (O : List Bool → Bool) (N i j : ℕ) (s : Fin (2
 
 /-- **An oracle gate maps basis states to basis states.** For every function $O$ from bitstrings
 to booleans, all natural numbers $N$, $i$, $j$ and every basis index
-$t \in \{0, \dots, 2^N - 1\}$, applying the oracle gate `applyOracleGate O N i j` to the basis
+$t \in \{0, \dots, 2^N - 1\}$, applying the oracle gate for $O$, $N$, $i$ and $j$ to the basis
 state $|t\rangle$, the vector with entry $1$ at $t$ and $0$ elsewhere, gives the basis state
-$|t'\rangle$ of the oracle flip $t'$ = `oracleFlip O N i j t` of $t$. -/
+$|t'\rangle$, where $t'$ is the oracle flip of $t$ for $O$, $N$, $i$ and $j$. -/
 theorem applyOracleGate_single (O : List Bool → Bool) (N i j : ℕ) (t : Fin (2 ^ N)) :
     applyOracleGate O N i j (Pi.single t 1) = Pi.single (oracleFlip O N i j t) 1 := by
   funext s
@@ -116,8 +116,8 @@ theorem applyOracleGate_single (O : List Bool → Bool) (N i j : ℕ) (t : Fin (
 
 /-- **An oracle gate preserves the squared norm.** For every function $O$ from bitstrings to
 booleans, all natural numbers $N$, $i$, $j$ and every state vector $\psi$ on $N$ qubits, the
-squared norm $\sum_s |\psi(s)|^2$ of the state obtained by applying the oracle gate
-`applyOracleGate O N i j` to $\psi$ equals that of $\psi$. -/
+squared norm $\sum_s |\psi(s)|^2$ of the state obtained by applying the oracle gate for $O$, $N$,
+$i$ and $j$ to $\psi$ equals that of $\psi$. -/
 theorem sqNorm_applyOracleGate (O : List Bool → Bool) (N i j : ℕ) (ψ : Fin (2 ^ N) → ℂ) :
     sqNorm (applyOracleGate O N i j ψ) = sqNorm ψ := by
   have hinv : Function.Involutive (oracleFlip O N i j) := oracleFlip_oracleFlip O N i j
@@ -133,8 +133,8 @@ $i, i + 1, \dots, j - 1$ and answer qubit $j$, and $e$ is not used. -/
 abbrev OracleCircuitGate := Bool × QGate
 
 /-- **Well-formed gate of a quantum oracle circuit.** On $N$ qubits, a gate $(\mathrm{false}, g)$
-is well-formed when the 2-local gate $g = (i, j, e)$ is (`QGateWellFormed N g`: $i < j < N$ and the
-$4 \times 4$ matrix $U$ encoded by $e$ satisfies $U^* U = I$), and an oracle gate
+is well-formed when the 2-local gate $g = (i, j, e)$ is, that is, when $i < j < N$ and the
+$4 \times 4$ matrix $U$ encoded by $e$ satisfies $U^* U = I$, and an oracle gate
 $(\mathrm{true}, (i, j, e))$ is well-formed when $i \le j < N$. -/
 def OracleCircuitGateWellFormed (N : ℕ) (g : OracleCircuitGate) : Prop :=
   if g.1 then g.2.1 ≤ g.2.2.1 ∧ g.2.2.1 < N else QGateWellFormed N g.2
@@ -142,9 +142,9 @@ def OracleCircuitGateWellFormed (N : ℕ) (g : OracleCircuitGate) : Prop :=
 /-- **Applying a quantum oracle circuit to a state.** For a function $O$ from bitstrings to
 booleans, a state vector $\psi$ on $N$ qubits and a list of oracle-circuit gates
 $g_1, \dots, g_k$, the state obtained by applying $g_1$ to $\psi$, then $g_2$ to the result, and
-so on up to $g_k$, where a gate $(\mathrm{false}, g)$ acts as the 2-local gate $g$
-(`applyGate N g`) and a gate $(\mathrm{true}, (i, j, e))$ acts as the oracle gate
-`applyOracleGate O N i j`. For the empty list it is $\psi$ itself. -/
+so on up to $g_k$, where a gate $(\mathrm{false}, g)$ acts as the 2-local gate $g$ on $N$
+qubits and a gate $(\mathrm{true}, (i, j, e))$ acts as the oracle gate for $O$, $N$, $i$ and $j$
+defined above. For the empty list it is $\psi$ itself. -/
 def applyOracleCircuit (O : List Bool → Bool) (N : ℕ) (gates : List OracleCircuitGate)
     (ψ : Fin (2 ^ N) → ℂ) : Fin (2 ^ N) → ℂ :=
   gates.foldl
@@ -187,9 +187,10 @@ applied in order to the state with $x$ in the computational basis on the $n$ low
 $a(n)$ ancilla qubits in state $0$, the probability that qubit $0$ measures $1$ is at least $2/3$
 if $L(x)$ is true and at most $1/3$ if $L(x)$ is false.
 
-Source: R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 2.4 (the
-query `|i, b⟩ ↦ |i, b ⊕ xᵢ⟩`, which the oracle gate makes); the gates, the initial state and the
-acceptance condition are otherwise those of `Cslib.Complexity.Classes.BQP`. -/
+Source: R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 2.4, p. 17
+(the query $|i, b\rangle \mapsto |i, b \oplus x_i\rangle$, which the oracle gate makes); the
+gates, the initial state and the acceptance condition are otherwise those of the class
+$\mathrm{BQP}$ without an oracle. -/
 def BQPWithOracle (O : List Bool → Bool) : DecisionComplexityClass :=
   {L | ∃ a s : Polynomial ℕ, ∃ gates : List Bool → List OracleCircuitGate,
     IsPolyTime gates ∧
@@ -208,21 +209,21 @@ def BQPWithOracle (O : List Bool → Bool) : DecisionComplexityClass :=
 
 /-- **Average-case polynomial time relative to an oracle.** For a function $O$ from bitstrings to
 booleans, the class $\mathrm{AvgP}^O$ consists of the decision problems $L$ for which there is a
-decision problem $L'$ in $\mathrm{P}^O$ (`PWithOracle O`) such that the fraction
+decision problem $L'$ in $\mathrm{P}^O$ such that the fraction
 $|\{x \in \{0,1\}^n : L(x) \ne L'(x)\}| / 2^n$ of the bitstrings $x$ of length $n$ with
 $L(x) \ne L'(x)$ tends to $0$ as $n \to \infty$. That is, some polynomial-time algorithm with
 oracle $O$ solves a $1 - o(1)$ fraction of the instances of size $n$.
 
 Source: Scott Aaronson, Andris Ambainis, "The need for structure in quantum speedups", Theory of
-Computing 10 (2014), Section 1.1; arXiv:0911.0996. -/
+Computing 10 (2014), article 6, published version, Section 1.1, p. 137; arXiv:0911.0996. -/
 def AvgPWithOracle (O : List Bool → Bool) : DecisionComplexityClass :=
   {L | ∃ L' ∈ PWithOracle O, Filter.Tendsto
     (fun n : ℕ => (Set.ncard {x : Fin n → Bool | L (List.ofFn x) ≠ L' (List.ofFn x)} : ℝ) / 2 ^ n)
     Filter.atTop (nhds 0)}
 
 /-- **Polynomial time relative to an oracle is contained in average-case polynomial time.** For
-every function $O$ from bitstrings to booleans, every decision problem in $\mathrm{P}^O$
-(`PWithOracle O`) is in $\mathrm{AvgP}^O$ (`AvgPWithOracle O`). -/
+every function $O$ from bitstrings to booleans, every decision problem in $\mathrm{P}^O$ is in
+$\mathrm{AvgP}^O$. -/
 theorem pWithOracle_subset_avgPWithOracle (O : List Bool → Bool) :
     PWithOracle O ⊆ AvgPWithOracle O := by
   intro L hL
