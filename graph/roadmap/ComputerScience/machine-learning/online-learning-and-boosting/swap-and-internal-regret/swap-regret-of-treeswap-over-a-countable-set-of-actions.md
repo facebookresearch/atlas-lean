@@ -53,5 +53,5 @@ TreeSwap's construction in Lean, the pathwise bound is
 
 ## Sources
 
-- Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0: an efficient reduction for large action spaces*, STOC 2024; the full version, arXiv:2310.19786v4 (the version read), with its printed page numbers: Section 2.1, the countable action set, the utilities and Definitions 2.1 and 2.2 (pp. 9–10), and Section 3, Assumption 1 and Theorem 3.1 (p. 12), Algorithm 1 (p. 13) and the proof of Theorem 3.1 (pp. 13–14). <https://arxiv.org/abs/2310.19786v4>
+- Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0: an efficient reduction for large action spaces*, STOC 2024 (not read; unverified); the full version, arXiv:2310.19786v4 (the version read), with its printed page numbers: Section 2.1, the countable action set, the utilities and Definitions 2.1 and 2.2 (pp. 9–10), and Section 3, Assumption 1 and Theorem 3.1 (p. 12), Algorithm 1 (p. 13) and the proof of Theorem 3.1 (pp. 13–14). <https://arxiv.org/abs/2310.19786v4>
   - **The depth.** Theorem 3.1 takes $T, M, d \in \mathbb N$ with $M \ge 2$ and $M^{d-1} \le T \le M^d$; the page takes $d \ge 1$.

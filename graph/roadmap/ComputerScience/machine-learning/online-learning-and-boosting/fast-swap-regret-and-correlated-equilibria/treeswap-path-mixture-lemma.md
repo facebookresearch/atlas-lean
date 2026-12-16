@@ -37,4 +37,4 @@ adversaries is the [expected form of the lemma](tree-swap-has-expected-swap-regr
 
 ## Sources
 
-- Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0: an efficient reduction for large action spaces*, STOC 2024, Theorem 1.1 (for $T=M^d$) and Algorithm 1; the full version, arXiv:2310.19786v4 (the version read): Section 3, Assumption 1, Algorithm 1 and Theorem 3.1 with its proof.
+- Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0: an efficient reduction for large action spaces*, STOC 2024 (not read; unverified); the full version, arXiv:2310.19786v4 (the version read), with its printed page numbers: Theorem 1.1, the informal form for $T = M^d$ (p. 3), and Section 3, Assumption 1 and Theorem 3.1 (p. 12), Algorithm 1 (p. 13) and the proof of Theorem 3.1 (pp. 13–14). <https://arxiv.org/abs/2310.19786v4>
