@@ -22,9 +22,9 @@ normalized eigenform (`CuspForm.IsGamma0Newform.isNormalizedEigenform`).
 `CuspForm.IsGamma0Newform.heckeULin_eigen` states both. The Fricke sign `f ∣ W_N = -ε f`,
 `ε = ±1`, is `CuspForm.IsGamma0Newform.exists_fricke_eq_neg_smul`.
 
-The form `U_p f` is new (`CuspForm.heckeULin_mem_newSubmoduleGamma0`) and has the
-`T_ℓ`-eigenvalues of `f`, since `U_p` commutes with every `T_ℓ`, `ℓ ∤ N`
-(`CuspForm.heckeTLin_heckeULin_comm`). By multiplicity one
+The form `U_p f` belongs to the new subspace (`CuspForm.heckeULin_mem_newSubmoduleGamma0`).
+For every prime `ℓ ∤ N` it satisfies `T_ℓ (U_p f) = a_ℓ (U_p f)`, by
+`CuspForm.heckeTLin_heckeULin_comm` and the eigenform equation for `f`. By multiplicity one
 (`CuspForm.IsGamma0Newform.eq_smul_of_mem_newSubmoduleGamma0_of_heckeTLin_eq`) it is `c f` with
 `c = a₁(U_p f)`, and comparing first coefficients (`ModularFormClass.heckeU_eq_smul_iff`) gives
 `c = a_p`.

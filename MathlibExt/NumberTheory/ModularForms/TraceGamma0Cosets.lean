@@ -19,7 +19,7 @@ If `s i ∈ ℋ` meet each right coset `𝒢 h` exactly once, the trace is `∑�
 (`SlashInvariantForm.coe_trace_eq_sum_slash`; for Mathlib's `CuspForm.trace`,
 `CuspForm.coe_trace_eq_sum_slash`).
 
-For a prime `p` and `N = pM`, with `L_j = !![1, 0; -M j, 1]` (`0 ≤ j < p`):
+For a prime `p`, `M ≥ 1` and `N = pM`, with `L_j = !![1, 0; -M j, 1]` (`0 ≤ j < p`):
 
 * if `p ∣ M`, the `L_j` are representatives of `Γ₀(N) \ Γ₀(M)`
   (`CuspForm.coe_trace_Gamma0_of_dvd_div`);
