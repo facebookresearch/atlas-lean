@@ -16,10 +16,8 @@ Let $G$ be a finite group acting transitively on a finite set $X$ with $|X|\ge 2
 - [Frobenius reciprocity for characters](../../induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md) — Webb, proof of Proposition 5.2.3, p. 78.
 - [An orbit is in bijection with the cosets of the stabilizer](../../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md) — Webb, proof of Proposition 5.2.3, p. 78.
 - [Orbits on ordered pairs and multiplicities in a permutation character](rank-and-character-multiplicities.md) — Cameron, §5, p. 8, for the implication from double transitivity.
-
-## Expansion
-
-Prerequisites to attach: Mackey’s restriction formula and the point-stabilizer criterion for multiple transitivity (Webb, Theorem 5.2.1 and Lemma 5.2.2, p. 77).
+- [Mackey decomposition formula](mackey-decomposition-formula.md)
+- [Point-stabilizer criterion for multiple transitivity](point-stabilizer-criterion-for-multiple-transitivity.md)
 
 ## Sources
 
