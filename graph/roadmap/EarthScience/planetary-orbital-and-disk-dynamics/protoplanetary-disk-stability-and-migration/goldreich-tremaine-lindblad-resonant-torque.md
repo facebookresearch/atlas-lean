@@ -18,15 +18,12 @@ This value is the same in the limit of weak dissipation whether the angular mome
 
 ## Depends on
 
-- [Toomre–Safronov disk gravitational instability criterion](toomre-safronov-disk-gravitational-instability.md)
 - [Vis-viva equation](../../../Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/vis-viva.md)
 
 ## Proof depends on
 
-- [Toomre–Safronov disk gravitational instability criterion](toomre-safronov-disk-gravitational-instability.md)
+None.
 
 ## Sources
 
-- P. Goldreich and S. Tremaine, The excitation of density waves at the Lindblad and corotation resonances by an external potential, The Astrophysical Journal (1979), pp. 857, [DOI:10.1086/157448](https://doi.org/10.1086/157448).
-- J. Binney and S. Tremaine, *Galactic Dynamics*, 2nd edition, Princeton University Press, 2008, [DOI:10.1515/9781400828722](https://doi.org/10.1515/9781400828722).
-- P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press, 2020.
+- P. Goldreich and S. Tremaine, The excitation of density waves at the Lindblad and corotation resonances by an external potential, *The Astrophysical Journal* 233 (1979), no. 3, pp. 857-871, [DOI:10.1086/157448](https://doi.org/10.1086/157448), credited for the Lindblad-resonance torque formula and its signs at inner and outer resonances, as presented in P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press (2020), Sections 7.1.2 (Physics of Gas Disk Torques) and 7.1.3 (Torque Formulae), pp. 251-257, [DOI:10.1017/9781108344227](https://doi.org/10.1017/9781108344227) (not read; unverified).

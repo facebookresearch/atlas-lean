@@ -12,13 +12,13 @@ Consider the three-body problem with a star of mass $m_0$ and planets of masses 
     R_{H,m}=\left(\frac{m_1+m_2}{3m_0}\right)^{1/3}\frac{a_1+a_2}{2}.
     $$
 
-The Hill-stability condition of part 1 is satisfied if and only if $\Delta$ exceeds a critical separation $\Delta_{\mathrm{crit}}$ with
+    The Hill-stability condition of part 1 is satisfied if and only if $\Delta$ exceeds a critical separation $\Delta_{\mathrm{crit}}$ with
 
-$$
-\frac{\Delta_{\mathrm{crit}}}{a_1}=2\cdot3^{1/6}(\mu_1+\mu_2)^{1/3}+O\left((\mu_1+\mu_2)^{2/3}\right)\quad\text{as}\quad\mu_1+\mu_2\to0
-$$
+    $$
+    \frac{\Delta_{\mathrm{crit}}}{a_1}=2\cdot3^{1/6}(\mu_1+\mu_2)^{1/3}+O\left((\mu_1+\mu_2)^{2/3}\right)\quad\text{as}\quad\mu_1+\mu_2\to0
+    $$
 
-with the ratio $\mu_1/\mu_2$ fixed. To leading order the criterion is $\Delta>2\sqrt{3}\,R_{H,m}\approx3.46\,R_{H,m}$.
+    with the ratio $\mu_1/\mu_2$ fixed. To leading order the criterion is $\Delta>2\sqrt{3}\,R_{H,m}\approx3.46\,R_{H,m}$.
 
 ## Depends on
 
@@ -31,6 +31,5 @@ with the ratio $\mu_1/\mu_2$ fixed. To leading order the criterion is $\Delta>2\
 
 ## Sources
 
-- C. Marchal and G. Bozis, Hill stability and distance curves for the general three-body problem, Celestial Mechanics (1982), pp. 311-333, [DOI:10.1007/bf01230725](https://doi.org/10.1007/bf01230725).
-- B. Gladman, Dynamics of systems of two close planets, Icarus (1993).
-- S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.
+- C. Marchal and G. Bozis, Hill stability and distance curves for the general three-body problem, *Celestial Mechanics* 26 (1982), no. 3, pp. 311-333, [DOI:10.1007/bf01230725](https://doi.org/10.1007/bf01230725), credited for the Hill-stability criterion of part 1, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 3.5 (Stability of two-planet systems), pp. 197-204 (not read; unverified).
+- B. Gladman, Dynamics of systems of two close planets, *Icarus* 106 (1993), no. 1, pp. 247-263, [DOI:10.1006/icar.1993.1169](https://doi.org/10.1006/icar.1993.1169), credited for the critical separation of part 2, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 3.5 (Stability of two-planet systems), pp. 197-204 (not read; unverified).

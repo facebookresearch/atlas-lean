@@ -44,7 +44,6 @@ Let $\Lambda_j=m_jn_ja_j^2$ and $\Lambda=\mathrm{diag}(\Lambda_1,\dots,\Lambda_N
 
 ## Sources
 
-- J.-L. Lagrange, Sur l'altération des moyens mouvements des planètes, Nouveaux Mémoires de l'Académie Royale des Sciences de Berlin (1776).
-- P.-S. Laplace, memoir on the secular inequalities of the planets, Mémoires de l'Académie Royale des Sciences de Paris (1784).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).
-- S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.
+- J.-L. Lagrange, Théorie des variations séculaires des éléments des planètes, Parts I and II, *Nouveaux Mémoires de l'Académie Royale des Sciences et Belles-Lettres de Berlin* (années 1781 and 1782), credited for the linear secular equations, as presented in C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 7 (Secular Perturbations), Sections 7.2 and 7.7, pp. 274-320, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read; unverified).
+- P.-S. Laplace, Mémoire sur les inégalités séculaires des planètes et des satellites, *Mémoires de l'Académie Royale des Sciences de Paris* (année 1784), credited for the conserved weighted sums and the resulting bounds on eccentricities and inclinations, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 5.2 (Lagrange–Laplace theory), pp. 267-276 (not read; unverified).
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 7 (Secular Perturbations), Section 7.7 (Generalised secular perturbations), pp. 274-320, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817), for the coefficients $A_{jk}$ and $B_{jk}$ of the N-planet system (not read; unverified).

@@ -34,7 +34,6 @@ and $a$ is constant. Then:
 
 ## Sources
 
-- H. von Zeipel, Sur l'application des séries de M. Lindstedt à l'étude du mouvement des comètes périodiques, Astronomische Nachrichten (1910), pp. 345-418, [DOI:10.1002/asna.19091832202](https://doi.org/10.1002/asna.19091832202).
-- M. L. Lidov, The evolution of orbits of artificial satellites of planets under the action of gravitational perturbations of external bodies, Planetary and Space Science (1962).
-- Y. Kozai, Secular perturbations of asteroids with high inclination and eccentricity, The Astronomical Journal (1962).
-- S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.
+- H. von Zeipel, Sur l'application des séries de M. Lindstedt à l'étude du mouvement des comètes périodiques, *Astronomische Nachrichten* 183 (1910), no. 22-24, pp. 345-418, [DOI:10.1002/asna.19091832202](https://doi.org/10.1002/asna.19091832202), as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 5.4 (ZLK oscillations), pp. 292-297 (not read; unverified).
+- M. L. Lidov, The evolution of orbits of artificial satellites of planets under the action of gravitational perturbations of external bodies, *Planetary and Space Science* 9 (1962), no. 10, pp. 719-759, [DOI:10.1016/0032-0633(62)90129-0](https://doi.org/10.1016/0032-0633(62)90129-0), as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 5.4 (ZLK oscillations), pp. 292-297 (not read; unverified).
+- Y. Kozai, Secular perturbations of asteroids with high inclination and eccentricity, *The Astronomical Journal* 67 (1962), pp. 591-598, [DOI:10.1086/108790](https://doi.org/10.1086/108790), as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 5.4 (ZLK oscillations), pp. 292-297 (not read; unverified).

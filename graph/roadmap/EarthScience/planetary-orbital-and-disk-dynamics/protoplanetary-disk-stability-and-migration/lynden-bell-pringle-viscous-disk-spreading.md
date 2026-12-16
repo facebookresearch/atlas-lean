@@ -38,5 +38,4 @@ None.
 
 ## Sources
 
-- D. Lynden-Bell and J. E. Pringle, The evolution of viscous discs and the origin of the nebular variables, Monthly Notices of the Royal Astronomical Society (1974), pp. 603-637, [DOI:10.1093/mnras/168.3.603](https://doi.org/10.1093/mnras/168.3.603).
-- P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press, 2020.
+- D. Lynden-Bell and J. E. Pringle, The evolution of viscous discs and the origin of the nebular variables, *Monthly Notices of the Royal Astronomical Society* 168 (1974), no. 3, pp. 603-637, [DOI:10.1093/mnras/168.3.603](https://doi.org/10.1093/mnras/168.3.603), credited for the self-similar solution with power-law viscosity, as presented in P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press (2020), Section 3.2.2 (Solutions to the Disk Evolution Equation), pp. 91-95, [DOI:10.1017/9781108344227](https://doi.org/10.1017/9781108344227) (not read; unverified).
