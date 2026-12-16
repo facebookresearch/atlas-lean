@@ -17,8 +17,8 @@ $$
 
 ## Expansion
 
-- Prove that if $\sum_{n \ge 0} a_n$ and $\sum_{n \ge 0} b_n$ converge in $K$, then $\sum_{n \ge 0} (a_n + b_n)$ converges in $K$ to $\sum_{n \ge 0} a_n + \sum_{n \ge 0} b_n$ (Conrad, *Infinite series in $p$-adic fields*, Section 2, Theorem 2.2, p. 2).
+- Prove that if $\sum_{n \ge 0} a_n$ and $\sum_{n \ge 0} b_n$ converge in $K$, then $\sum_{n \ge 0} (a_n + b_n)$ converges in $K$ to $\sum_{n \ge 0} a_n + \sum_{n \ge 0} b_n$ (Conrad, 2025, Section 2, Theorem 2.2, p. 2).
 
 ## Sources
 
-- Keith Conrad, *Infinite series in $p$-adic fields*, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 3, Theorem 3.1, p. 8.
+- Keith Conrad, 2025, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 3, Theorem 3.1, p. 8.

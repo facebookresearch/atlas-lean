@@ -52,11 +52,11 @@ Theorem 8.13 and Example 8.14).
 
 ## Expansion
 
-- Prove that if $f(T) = \sum_{m \ge 0} c_m T^m$ and $g(X) = \sum_{n \ge 1} d_n X^n$ are formal power series over a complete non-archimedean field $K$ such that $f(T)$ converges on $|T| \le r$ and $|d_n x^n| \le r$ with $d_n x^n \to 0$, then the substitution composite power series $(f \circ g)(x)$ converges and equals $f(g(x))$ (Conrad, *Infinite Series in $p$-adic Fields*, Section 3, Theorem 3.3, pp. 11–12).
-- Prove the formal chain rule $(f \circ g)'(X) = (f' \circ g)(X) \cdot g'(X)$ for $f, g \in \mathbb{Q}[[X]]$ with $g(0) = 0$ (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, pp. 12–13).
-- Prove the formal logarithmic-derivative identity $(\log(1 + g(X)))' = g'(X) / (1 + g(X))$ for $g \in \mathbb{Q}[[X]]$ with $g(0) = 0$ (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, pp. 12–13).
-- Prove that the formal differential equation $F'(X) = F(X)$ with $F(0) = 1$ in $\mathbb{Q}[[X]]$ has the unique solution $F(X) = \exp(X)$ (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, p. 13).
-- Prove the formal power series identities $\exp(\log(1 + X)) = 1 + X$ and $\log(\exp(X)) = X$ in $\mathbb{Q}[[X]]$ (stated without proof in Conrad, *Infinite Series in $p$-adic Fields*, Section 3, pp. 12–13).
+- Prove that if $f(T) = \sum_{m \ge 0} c_m T^m$ and $g(X) = \sum_{n \ge 1} d_n X^n$ are formal power series over a complete non-archimedean field $K$ such that $f(T)$ converges on $|T| \le r$ and $|d_n x^n| \le r$ with $d_n x^n \to 0$, then the substitution composite power series $(f \circ g)(x)$ converges and equals $f(g(x))$ (used without proof in Conrad, 2025, Section 8, before the proof of Theorem 8.13, p. 31, citing F. Q. Gouvêa, *p-adic Numbers*, pp. 99–101).
+- Prove the formal chain rule $(f \circ g)'(X) = (f' \circ g)(X) \cdot g'(X)$ for $f, g \in \mathbb{Q}[[X]]$ with $g(0) = 0$ (not covered in Conrad, 2025, Sections 3 and 8).
+- Prove the formal logarithmic-derivative identity $(\log(1 + g(X)))' = g'(X) / (1 + g(X))$ for $g \in \mathbb{Q}[[X]]$ with $g(0) = 0$ (not covered in Conrad, 2025, Sections 3 and 8).
+- Prove that the formal differential equation $F'(X) = F(X)$ with $F(0) = 1$ in $\mathbb{Q}[[X]]$ has the unique solution $F(X) = \exp(X)$ (not covered in Conrad, 2025, Sections 3 and 8).
+- Prove the formal power series identities $\exp(\log(1 + X)) = 1 + X$ and $\log(\exp(X)) = X$ in $\mathbb{Q}[[X]]$ (not covered in Conrad, 2025, Sections 3 and 8).
 
 ## Sources
 
