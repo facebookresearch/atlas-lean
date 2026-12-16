@@ -90,36 +90,7 @@ theorem law_of_one_price_of_no_arbitrage
   have hprice : ∀ a : A, p a = ∑ ω : Ω, ψ ω * X a ω := by
     intro a
     have hspec := hpricing (Pi.single (M := fun _ => ℝ) a 1)
-    have hRHS : ∑ a' : A, Pi.single (M := fun _ => ℝ) a 1 a' * p a' = p a := by
-      have h0 : ∀ b ∈ (Finset.univ : Finset A), b ≠ a →
-          Pi.single (M := fun _ => ℝ) a 1 b * p b = 0 := by
-        intro b _ hb
-        rw [Pi.single_eq_of_ne (M := fun _ => ℝ) hb 1, zero_mul]
-      have h1 : a ∉ (Finset.univ : Finset A) →
-          Pi.single (M := fun _ => ℝ) a 1 a * p a = 0 :=
-        fun h => absurd (Finset.mem_univ a) h
-      have hsum := Finset.sum_eq_single (a := a) (s := Finset.univ) h0 h1
-      simp only [Pi.single_eq_same, one_mul] at hsum
-      exact hsum
-    have hinner : ∀ ω : Ω, ∑ a' : A, Pi.single (M := fun _ => ℝ) a 1 a' * X a' ω = X a ω := by
-      intro ω
-      have h0 : ∀ b ∈ (Finset.univ : Finset A), b ≠ a →
-          Pi.single (M := fun _ => ℝ) a 1 b * X b ω = 0 := by
-        intro b _ hb
-        rw [Pi.single_eq_of_ne (M := fun _ => ℝ) hb 1, zero_mul]
-      have h1 : a ∉ (Finset.univ : Finset A) →
-          Pi.single (M := fun _ => ℝ) a 1 a * X a ω = 0 :=
-        fun h => absurd (Finset.mem_univ a) h
-      have hsum := Finset.sum_eq_single (a := a) (s := Finset.univ) h0 h1
-      simp only [Pi.single_eq_same, one_mul] at hsum
-      exact hsum
-    calc p a = ∑ a' : A, Pi.single (M := fun _ => ℝ) a 1 a' * p a' := hRHS.symm
-      _ = ∑ ω : Ω, ψ ω * (∑ a' : A, Pi.single (M := fun _ => ℝ) a 1 a' * X a' ω) :=
-          hspec.symm
-      _ = ∑ ω : Ω, ψ ω * X a ω := by
-          apply Finset.sum_congr rfl
-          intro ω _
-          rw [hinner ω]
+    simpa [Pi.single_apply] using hspec.symm
   exact law_of_one_price X p ψ hprice hpay
 
 end MathlibExt.Probability.Finance.LawOfOnePrice
