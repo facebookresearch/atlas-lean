@@ -11,3 +11,5 @@ Cohomology of schemes and p-adic formal schemes in characteristic p and mixed ch
 - [Deligne–Illusie](deligne-illusie.md)
 - [Hodge–Tate comparison for proper smooth schemes over the p-adic numbers](hodge-tate-comparison/README.md)
 - [The de Rham complex of a scheme over the field with p elements](prime-field-de-rham/README.md)
+- [Global differentials of an abelian variety embed into the Hodge–Tate periods of its Tate module](injection-of-differentials-into-hodge-tate-periods.md)
+- [Hodge–Tate dimensions of the Tate module of an abelian variety](hodge-tate-dimensions-of-the-tate-module-of-an-abelian-variety.md)
