@@ -13,7 +13,7 @@ So if the model $M(W)$ promises much more than its policy $\pi_W$ achieves, then
 ## Depends on
 
 - [Optimistic version-space algorithm for linear combinations of base models](optimistic-version-space-algorithm-for-model-ensembles.md)
-- [Linear combination of base models](linear-combination-of-base-models.md)
+- [Linear combination of base models with feature-dependent weights](linear-combination-of-base-models.md)
 
 ## Proof depends on
 

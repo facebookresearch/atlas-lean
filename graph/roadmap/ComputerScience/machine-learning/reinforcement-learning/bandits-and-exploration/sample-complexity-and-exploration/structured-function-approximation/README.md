@@ -20,7 +20,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [One-step recursion for the norm of a noise sum in the inverse Gram matrix](self-normalized-norm-recursion.md)
 - [Regret of UCRL-VTR+ in linear mixture MDPs](regret-of-ucrl-vtr-plus.md)
 - [Regret lower bound for linear mixture MDPs](regret-lower-bound-for-linear-mixture-mdps.md)
-- [Linear combination of base models](linear-combination-of-base-models.md)
+- [Linear combination of base models with feature-dependent weights](linear-combination-of-base-models.md)
 - [Optimistic version-space algorithm for linear combinations of base models](optimistic-version-space-algorithm-for-model-ensembles.md)
 - [The value gap of an optimistic model as a linear function of the mixing weights](value-gap-of-an-optimistic-model-as-a-linear-function.md)
 - [The version-space algorithm with accurate estimates stops after few iterations](iterations-of-the-version-space-algorithm-with-accurate-estimates.md)

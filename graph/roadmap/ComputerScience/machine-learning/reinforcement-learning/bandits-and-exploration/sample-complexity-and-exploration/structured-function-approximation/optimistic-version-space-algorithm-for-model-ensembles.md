@@ -1,6 +1,12 @@
 # Optimistic version-space algorithm for linear combinations of base models
 
-**Setting.** Take base models $M_1,\dots,M_K$, a feature map $\phi$, the parameter set $\mathcal W_0$, the models $M(W)$ and the true environment $M^\ast$ with approximation error $\theta$, attained at $W^\ast$, as on the page on [linear combinations of base models](linear-combination-of-base-models.md), with finite sets $\mathcal S$ and $\mathcal A$ and horizon $H\ge1$. Assume that for $M^\ast$ and for every $M(W)$ the total reward $\sum_{h=1}^Hr_h$ is in $[0,1]$ almost surely, for every policy and every initial state.
+**Setting.** Let $\mathcal S$ and $\mathcal A$ be finite sets and $H\ge1$. An episodic MDP $(\mathcal S,\mathcal A,P,R,H,P_1)$ has a transition kernel $P:\mathcal S\times\mathcal A\to\Delta(\mathcal S)$, a reward law $R:\mathcal S\times\mathcal A\to\Delta([0,1])$, horizon $H$ and initial distribution $P_1$. The learner is given base models $M_1,\dots,M_K$ sharing $\mathcal S,\mathcal A,H,P_1$ and differing in $(P^k,R^k)$, and a feature map $\phi:\mathcal S\times\mathcal A\to\Delta_{d-1}$, the probability simplex in $\mathbb R^d$. For $W$ in the [parameter set](../combination-params.md) $\mathcal W_0$, the model $M(W)$ has the laws $P^W(\cdot\mid s,a)=\sum_{k=1}^K[W\phi(s,a)]_kP^k(\cdot\mid s,a)$ and $R^W(\cdot\mid s,a)=\sum_{k=1}^K[W\phi(s,a)]_kR^k(\cdot\mid s,a)$, the [linear combinations of the base laws with feature-dependent weights](linear-combination-of-base-models.md), which are [probability laws](../is-probability-measure-combined-law.md). The *approximation error* of the models $M(W)$ for the true environment $M^\ast=(P^\ast,R^\ast)$ is
+
+$$
+\theta=\min_{W\in\mathcal W_0}\sup_{(s,a)}\Bigl(\lVert P^\ast(\cdot\mid s,a)-P^W(\cdot\mid s,a)\rVert_1+\lVert R^\ast(\cdot\mid s,a)-R^W(\cdot\mid s,a)\rVert_1\Bigr),
+$$
+
+attained at $W^\ast$ ([approximation error of a linear combination of base models](../combination-error.md); for $K\ge1$ the minimum [is attained](../exists-is-min-on-combination-objective.md)). Assume that for $M^\ast$ and for every $M(W)$ the total reward $\sum_{h=1}^Hr_h$ is in $[0,1]$ almost surely, for every policy and every initial state. For the $M(W)$ this [does not follow from the same bound for the base models](../exists-not-is-normalized-episodic-mdp-co.md).
 
 For $W\in\mathcal W_0$ let $V_{W,h}$ be the optimal value function of $M(W)$ at step $h$, with $V_{W,H+1}=0$, let $\pi_W$ be a deterministic optimal policy of $M(W)$, and $v_W=\mathbb E_{s\sim P_1}V_{W,1}(s)$. For a policy $\pi$ let $v^\pi$ be its value in $M^\ast$, and let $v^\ast$ be the optimal value of $M^\ast$. Let $\bar V_{W,h}(s,a)\in\mathbb R^K$ be the vector with the entries
 
@@ -31,7 +37,13 @@ Step 1 is an optimization over the version space. The algorithm takes it as give
 
 ## Depends on
 
-- [Linear combination of base models](linear-combination-of-base-models.md)
+- [Linear combination of base models with feature-dependent weights](linear-combination-of-base-models.md)
+- [Parameter set of a linear combination of base models](../combination-params.md)
+- [Laws of a linear combination of base models are probability measures](../is-probability-measure-combined-law.md)
+- [Linear combinations of base models need not keep the total reward in the unit interval](../exists-not-is-normalized-episodic-mdp-co.md)
+- [Approximation error of a linear combination of base models](../combination-error.md)
+- [Approximation error of a linear combination of base models is attained](../exists-is-min-on-combination-objective.md)
+- [Episodic MDP with total reward in the unit interval](../is-normalized-episodic-mdp.md)
 
 ## Proof depends on
 
