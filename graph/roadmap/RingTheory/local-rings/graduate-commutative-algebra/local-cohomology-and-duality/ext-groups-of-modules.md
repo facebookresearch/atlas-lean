@@ -1,8 +1,8 @@
 # Ext groups of modules
 
 Let $R$ be a [ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and let $M$ and $N$ be [$R$-modules](../../../../Algebra/modules/module.md). Fix a free resolution
-$F_\bullet$ of $M$. For every integer $i \geq 0$, define
-$\operatorname{Ext}^i_R(M,N)$ to be the $i$th cohomology group of the
+$F_\bullet$ of $M$, that is, an exact sequence $\cdots\to F_2\to F_1\to F_0\to M\to0$ of $R$-module maps in which every $F_j$ is a [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) $R$-module. For every integer $i \geq 0$, define
+$\operatorname{Ext}^i_R(M,N)$ to be the $i$th cohomology group, the kernel of the outgoing map at $\operatorname{Hom}_R(F_i,N)$ modulo the image of the incoming one, of the
 [cohomological complex](../../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
 
 $$
@@ -19,6 +19,7 @@ For every integer $i < 0$, set $\operatorname{Ext}^i_R(M,N)=0$.
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Cochain complexes](../../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
@@ -26,8 +27,6 @@ None.
 
 ## Expansion
 
-- Define free resolutions of an $R$-module (Stacks Section 10.71).
-- Define the cohomology groups of a cochain complex of $R$-modules (used without definition in Stacks Section 10.71).
 - Prove that every $R$-module has a free resolution (Stacks Lemma 10.71.1).
 
 ## Sources
