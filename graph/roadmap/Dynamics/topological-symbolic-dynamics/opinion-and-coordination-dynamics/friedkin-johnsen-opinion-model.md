@@ -10,7 +10,7 @@ where $W x(t)$ is one step of [DeGroot opinion dynamics](de-groot/degroot-opinio
 
 ## Remarks
 
-The source's claims beyond the statement above. Parsegov, Proskurnikov, Tempo and Friedkin: "The model (1) naturally extends DeGroot’s iterative scheme of opinion pooling [18] where Λ = In." and "Definition 2: (Stubborness and oblivion). We call the ith agent stubborn if λii < 1 and totally stubborn if λii = 0." (Section III of the version read).
+The source's claims beyond the statement above. Parsegov, Proskurnikov, Tempo and Friedkin present model (1) as a natural generalization of DeGroot's iterated pooling of opinions, which is its case $\Lambda = I_n$; and their Definition 2 (stubbornness and oblivion) calls agent $i$ stubborn when $\lambda_{ii} < 1$, and totally stubborn when $\lambda_{ii} = 0$ (Section III of the version read).
 
 ## Sources
 

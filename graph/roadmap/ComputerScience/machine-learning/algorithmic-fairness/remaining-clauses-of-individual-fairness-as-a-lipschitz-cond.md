@@ -46,7 +46,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Proof depends on
 
 - [Classifier-level earthmover bound](tv-dist-vec-mul-le-earthmover.md), for item 1
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md), for item 2
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md), for item 2
 - [Earthmover distance as a minimum-cost flow](../../../MeasureTheory/optimal-transport/wasserstein-distances/earthmover-distance-as-a-minimum-cost-flow.md) (Lemma 3.2 of Dwork et al.), for item 2
 
 ## Sources
