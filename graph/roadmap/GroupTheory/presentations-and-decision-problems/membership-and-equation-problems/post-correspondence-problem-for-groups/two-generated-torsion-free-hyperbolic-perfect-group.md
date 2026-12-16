@@ -14,12 +14,12 @@ None.
 
 ## Expansion
 
-- Define the metric small cancellation condition $C'(1/6)$ for a group presentation (used without definition in Ciobanu–Levine–Logan, proof of Lemma 3.2).
-- Prove that the presentation $\mathcal P=\langle a,b \mid a=[a,b][a^2,b^2]\cdots[a^{100},b^{100}],\ b=[b,a][b^2,a^2]\cdots[b^{100},a^{100}]\rangle$ satisfies $C'(1/6)$ (used without proof in Ciobanu–Levine–Logan, proof of Lemma 3.2, citing Kapovich–Wise, page 2).
-- Prove that a finite presentation satisfying $C'(1/6)$ defines a hyperbolic group (used without proof in Ciobanu–Levine–Logan, proof of Lemma 3.2).
-- Prove that $\mathcal P$ defines a group with trivial abelianisation (stated without proof in Ciobanu–Levine–Logan, proof of Lemma 3.2).
-- Prove that neither of the two relators of $\mathcal P$ is a proper power (stated without proof in Ciobanu–Levine–Logan, proof of Lemma 3.2).
-- Prove that a $C'(1/6)$ presentation none of whose relators is a proper power defines a torsion-free group (used without proof in Ciobanu–Levine–Logan, proof of Lemma 3.2, citing Huebschmann, Theorems 3 and 4).
+- Define the metric small cancellation condition $C'(1/6)$ for a finite presentation: after replacing the relators by all cyclic permutations of the cyclically reduced relators and their inverses, every piece, that is, every common prefix of two distinct such words, has length less than one sixth of the length of each of the two words (used without definition in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
+- Prove that the presentation $\mathcal P=\langle a,b \mid a=[a,b][a^2,b^2]\cdots[a^{100},b^{100}],\ b=[b,a][b^2,a^2]\cdots[b^{100},a^{100}]\rangle$ satisfies $C'(1/6)$ (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2, citing Kapovich and Wise, The equivalence of some residual properties of word-hyperbolic groups, 2000, p. 2).
+- Prove that a finite presentation satisfying $C'(1/6)$ defines a hyperbolic group (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
+- Prove that $\mathcal P$ defines a group with trivial abelianisation (stated without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
+- Prove that neither of the two relators of $\mathcal P$ is a proper power (stated without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
+- Prove that a $C'(1/6)$ presentation none of whose relators is a proper power defines a torsion-free group (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2, citing Huebschmann, Cohomology theory of aspherical groups and of small cancellation groups, 1979, Theorems 3 and 4).
 
 ## Sources
 
