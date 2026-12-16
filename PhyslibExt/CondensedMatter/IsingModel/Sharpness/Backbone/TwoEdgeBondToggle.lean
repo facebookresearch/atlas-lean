@@ -148,6 +148,7 @@ lemma copy_eq_first_or_second
     simp [twoUnitFlux, unitFlux, hie] at hj
     omega
 
+omit [LinearOrder V] in
 lemma copy_univ_eq_pair
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     (univ : Finset (Copy G (twoUnitFlux G e f))) =
@@ -156,6 +157,7 @@ lemma copy_univ_eq_pair
   simp only [mem_univ, mem_insert, mem_singleton, true_iff]
   exact copy_eq_first_or_second G e f hne i
 
+omit [LinearOrder V] in
 lemma subset_eq_of_twoUnitFlux
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f)
     (T : Finset (Copy G (twoUnitFlux G e f))) :
@@ -358,6 +360,7 @@ lemma secondEdge_mem_delete
   intro hfe
   exact hne (Subtype.ext hfe.symm)
 
+omit [LinearOrder V] in
 /-- The edge `f` as an edge of the residual graph after deleting the first segment `e`. -/
 noncomputable def residualEdge
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset) (hne : e ≠ f) :
@@ -432,6 +435,7 @@ lemma extendFlux_residual_unitFlux
       exact (hg (secondEdge_mem_delete d e f hne)).elim
     · simp [hgf]
 
+omit [LinearOrder V] in
 lemma firstEndpoints_ne_secondEndpoints
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -454,6 +458,7 @@ lemma firstEndpoints_ne_secondEndpoints
   rw [Finset.mem_insert, Finset.mem_singleton] at ha
   exact ha.elim hastart hpath.2
 
+omit [LinearOrder V] in
 lemma firstEndpoints_ne_pairBoundary
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -483,6 +488,7 @@ lemma firstEndpoints_ne_pairBoundary
   rw [← heq] at hmem
   exact hnotFirst hmem
 
+omit [LinearOrder V] in
 lemma secondEndpoints_ne_pairBoundary
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -638,6 +644,7 @@ omit [LinearOrder V] in
   funext g
   simp [profileFlux]
 
+omit [LinearOrder V] in
 @[simp] lemma profileFlux_firstCopy
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     profileFlux G (twoUnitFlux G e f) {firstCopy G e f hne} =
@@ -647,6 +654,7 @@ omit [LinearOrder V] in
   simp [firstCopy, unitFlux, eq_comm]
   by_cases h : e = g <;> simp [h]
 
+omit [LinearOrder V] in
 @[simp] lemma profileFlux_secondCopy
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     profileFlux G (twoUnitFlux G e f) {secondCopy G e f hne} =
@@ -656,6 +664,7 @@ omit [LinearOrder V] in
   simp [secondCopy, unitFlux, eq_comm]
   by_cases h : f = g <;> simp [h]
 
+omit [LinearOrder V] in
 @[simp] lemma profileFlux_bothCopies
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     profileFlux G (twoUnitFlux G e f)
@@ -667,6 +676,7 @@ omit [LinearOrder V] in
   simp [firstCopy, secondCopy, twoUnitFlux, unitFlux, eq_comm]
   rfl
 
+omit [LinearOrder V] in
 @[simp] lemma empty_symmDiff_secondCopy
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     (∅ : Finset (Copy G (twoUnitFlux G e f))) ∆
@@ -678,6 +688,7 @@ omit [LinearOrder V] in
   rcases copy_eq_first_or_second G e f hne i with rfl | rfl <;>
     simp [Finset.mem_symmDiff, firstCopy_ne_secondCopy G e f hne]
 
+omit [LinearOrder V] in
 @[simp] lemma firstCopy_symmDiff_secondCopy
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     ({firstCopy G e f hne} : Finset (Copy G (twoUnitFlux G e f))) ∆
@@ -690,6 +701,7 @@ omit [LinearOrder V] in
   rcases copy_eq_first_or_second G e f hne i with rfl | rfl <;>
     simp [Finset.mem_symmDiff, firstCopy_ne_secondCopy G e f hne, hfe]
 
+omit [LinearOrder V] in
 @[simp] lemma secondCopy_symmDiff_self
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     ({secondCopy G e f hne} : Finset (Copy G (twoUnitFlux G e f))) ∆
@@ -699,6 +711,7 @@ omit [LinearOrder V] in
   rcases copy_eq_first_or_second G e f hne i with rfl | rfl <;>
     simp
 
+omit [LinearOrder V] in
 @[simp] lemma bothCopies_symmDiff_secondCopy
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
     ({firstCopy G e f hne, secondCopy G e f hne} :
@@ -828,6 +841,7 @@ lemma extendFlux_zero
   funext g
   simp [extendFlux]
 
+omit [LinearOrder V] in
 lemma liftedPredicate_zero_iff
     (d : shb_ExplorationDomain V) (e : d.graph.edgeFinset)
     (P : ((d.graph.deleteEdges
@@ -889,6 +903,7 @@ lemma not_lifted_twoUnit
   simp [extendFlux, firstEdge_not_mem_delete d e, twoUnitFlux,
     unitFlux, hne] at heq
 
+omit [LinearOrder V] in
 lemma vacuum_zero
     (d : shb_ExplorationDomain V) (e : d.graph.edgeFinset) :
     (residualVacuumRunSpec d (canonicalEdgeSegment d.graph e)).Event d.graph 0 := by

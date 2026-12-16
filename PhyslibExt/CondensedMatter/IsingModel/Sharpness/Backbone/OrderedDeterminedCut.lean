@@ -311,6 +311,7 @@ def FluxEventOutsideCut
     outsideCopies G m cut S = outsideCopies G m cut T ->
       (Q (profileFlux G m S) <-> Q (profileFlux G m T))
 
+omit [LinearOrder V] in
 lemma fluxEvent_toggle_iff
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
     (Q : (G.edgeFinset -> Nat) -> Prop)

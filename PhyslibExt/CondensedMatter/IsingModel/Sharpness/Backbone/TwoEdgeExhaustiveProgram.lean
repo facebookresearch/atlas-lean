@@ -133,6 +133,7 @@ lemma program_complete_nil_iff
     · simpa [program, BackboneTwoEdgeBondProgram.program] using hbase.1
     · exact ⟨hbase.2, trivial⟩
 
+omit [LinearOrder V] in
 lemma program_complete_singleton_iff_base
     (d : shb_ExplorationDomain V) (s : shb_ExplorationSegment V)
     (m : d.graph.edgeFinset -> Nat) :

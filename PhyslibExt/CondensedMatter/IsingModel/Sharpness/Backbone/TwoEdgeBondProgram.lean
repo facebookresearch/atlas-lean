@@ -191,6 +191,7 @@ lemma scan_firstAdmissible_ne_diagonal
     simp [SimpleGraph.mem_edgeFinset] at hedge
   exact d.graph.loopless.irrefl x hadj
 
+omit [LinearOrder V] in
 /-- A complete run of the two-edge program cannot carry a word whose encoding is the loop
 `[s(x, x)]`, since the scan only admits edges of the (loopless) domain graph. -/
 private lemma program_complete_encode_loop_false
@@ -327,6 +328,7 @@ lemma program_complete_pair_data
             d.graph m]
           exact hterminal.2.2.2.2
 
+omit [LinearOrder V] in
 lemma program_complete_three_cons_false
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (s t u : shb_ExplorationSegment V)
@@ -336,6 +338,7 @@ lemma program_complete_three_cons_false
   exact program_complete_encode_loop_false d m (s :: t :: u :: rest) s.1
     (by simp [encode]) h
 
+omit [LinearOrder V] in
 lemma program_complete_word_shape
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (word : List (shb_ExplorationSegment V))
@@ -363,6 +366,7 @@ lemma canonicalEdgeSegment_start_ne_end
   rw [← e.1.out_eq, Sym2.mk_isDiag_iff]
   exact h
 
+omit [LinearOrder V] in
 lemma canonicalPair_boundary_ne_empty
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -413,6 +417,7 @@ noncomputable def canonicalPairPath
   refine ⟨w, ?_⟩
   simp [w, hab, hbc, houter]
 
+omit [LinearOrder V] in
 lemma canonicalPairPath_edges
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
