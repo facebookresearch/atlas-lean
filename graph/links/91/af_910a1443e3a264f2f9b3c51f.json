@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/frobenius-and-perfection/perfect-scheme-models/is-perfect.md"}], "id": "af_910a1443e3a264f2f9b3c51f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PerfectSchemeModels.IsPerfect"}}]}

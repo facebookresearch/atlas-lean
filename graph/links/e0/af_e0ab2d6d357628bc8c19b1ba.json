@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/gotoh-tab-eq-nw-score.md"}], "id": "af_e0ab2d6d357628bc8c19b1ba", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.Gotoh.gotohTab_eq_nwScore"}}]}

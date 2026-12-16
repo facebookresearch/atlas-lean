@@ -6,6 +6,7 @@ Classes of prenex first-order sentences, given by quantifier prefix and vocabula
 - [Sentences with one universal quantifier and two unary functions or one binary function are undecidable](one-universal-quantifier-with-function-symbols.md)
 - [The Gödel class with equality is undecidable](the-goedel-class-with-equality-is.md)
 - [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
+- [Sentences with one binary relation symbol and no equality are undecidable](sentences-with-one-binary-relation-are-undecidable.md)
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective.md)
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective-2.md)
 - [Quantify Prefix](quantify-prefix.md)

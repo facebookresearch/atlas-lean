@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/to-action-encode-action.md"}], "id": "af_449506e3780ed975e586fabf", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.toAction_encodeAction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/base-change-map.md"}], "id": "af_82693e0ec102261067218b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeneralStableMapFamilies.baseChangeMap"}}]}

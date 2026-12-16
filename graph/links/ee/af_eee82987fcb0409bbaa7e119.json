@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/partial-totals-and-their-filtration/first-coordinate-partial-total-complexes/partial-total.md"}], "id": "af_eee82987fcb0409bbaa7e119", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.partialTotal"}}]}

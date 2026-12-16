@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/summable-sequence-equiv-norm.md"}], "id": "af_c7f5310b40f4b16f3616a18a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.summableSequenceEquiv_norm"}}]}

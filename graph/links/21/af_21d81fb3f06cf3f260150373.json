@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pump-power.md"}], "id": "af_21d81fb3f06cf3f260150373", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PoiseuilleSeries.pumpPower"}}]}

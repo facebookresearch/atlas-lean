@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/expected-shortfall/feasible-lift.md"}], "id": "af_87444bee7fd7565efb248451", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.ExpectedShortfall.feasibleLift"}}]}

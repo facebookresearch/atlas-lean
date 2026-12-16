@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/mixed-payoff.md"}], "id": "af_0f92c3d88361edebf5b9104f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BestReplyAlternative.mixedPayoff"}}]}

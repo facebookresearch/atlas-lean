@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/is-float-in-fl.md"}], "id": "af_2b78fe8bb018545c89497d30", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.isFloatIn_fl"}}]}

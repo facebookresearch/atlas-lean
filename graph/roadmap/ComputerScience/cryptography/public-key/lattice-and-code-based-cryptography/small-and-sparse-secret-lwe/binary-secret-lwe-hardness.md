@@ -24,9 +24,8 @@ Micciancio's Theorem 3.1 defines an efficient transformation $\varphi$ that maps
 
 A good expansion adds pages for:
 
-- Micciancio's gadget-matrix lemma (Lemma 2.7);
-- the discrete Gaussian convolution lemma (Micciancio, Lemma 2.5);
-- the hybrid lemma from vector to matrix secrets (Micciancio, Lemma 2.9).
+- Micciancio's gadget-matrix construction, including its discrete Gaussian projection guarantee (Lemma 2.7);
+- the discrete Gaussian convolution lemma (Micciancio, Lemma 2.5).
 
 ## Depends on
 
@@ -38,7 +37,9 @@ A good expansion adds pages for:
 
 ## Proof depends on
 
+
 - [Binary and sign secrets give equivalent LWE problems for odd moduli](binary-and-sign-secret-lwe-equivalence.md)
+- [Decision LWE with a vector secret reduces to decision LWE with a matrix secret](vector-to-matrix-lwe-hybrid.md)
 
 ## Sources
 

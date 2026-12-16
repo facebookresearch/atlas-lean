@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/counting-frames-of-a-concrete-list-nat-input/prog.md"}], "id": "af_ff4945c314b12e6b019d1f2e", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.ListCount.prog"}}]}

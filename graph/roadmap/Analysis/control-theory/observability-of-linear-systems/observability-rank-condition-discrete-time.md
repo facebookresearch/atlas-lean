@@ -25,7 +25,7 @@ Since the rank of a matrix equals that of its conjugate transpose, and also that
 ## Proof depends on
 
 - [Reachability and null-controllability of discrete-time linear systems](../controllability-of-linear-systems/kalman-rank-condition-discrete-time.md): $N$-step reachability of the conjugate-transposed pair, for part 2.
-- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): the conditions $C A^k x = 0$ with $k \ge n$ follow from those with $k < n$ (part 3).
+- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): the conditions $C A^k x = 0$ with $k \ge n$ follow from those with $k < n$ (part 3).
 
 ## Sources
 

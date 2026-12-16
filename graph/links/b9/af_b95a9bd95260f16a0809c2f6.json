@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/admissible-representations-for-a-regular-ring-of/tensor-mul-apply.md"}], "id": "af_b95a9bd95260f16a0809c2f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.tensorMul_apply"}}]}

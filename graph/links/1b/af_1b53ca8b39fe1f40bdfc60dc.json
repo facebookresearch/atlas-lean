@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/noise.md"}], "id": "af_1b53ca8b39fe1f40bdfc60dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteOccupancy.noise"}}]}

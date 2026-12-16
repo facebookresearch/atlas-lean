@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/infer-is-some-iff.md"}], "id": "af_c47ed0a50fb6c42e78051feb", "object": [{"location": {"declaration": "Cslib.HindleyMilner.infer_isSome_iff"}}]}

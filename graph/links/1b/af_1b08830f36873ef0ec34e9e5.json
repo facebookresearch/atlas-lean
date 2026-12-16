@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/finite-tate-coefficient-towers/tate-tower.md"}], "id": "af_1b08830f36873ef0ec34e9e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteTateCoefficientTowers.TateTower"}}]}

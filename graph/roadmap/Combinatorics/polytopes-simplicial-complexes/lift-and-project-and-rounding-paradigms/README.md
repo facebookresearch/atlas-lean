@@ -6,6 +6,8 @@ Integer programming, semidefinite programming, and approximation paradigms: Jain
 - [Laminar basis uncrossing lemma for survivable network design](laminar-basis-uncrossing-lemma.md)
 - [Jain's extreme-point 1/2-edge lemma for survivable network design](jain-half-integrality-lemma.md)
 - [Jain's iterative rounding 2-approximation for survivable network design](jain-iterative-rounding-sndp-theorem.md)
+- [Value of a covering linear program](relaxation-value.md)
+- [Value of a covering integer program](optimum.md)
 - [Primal–dual approximation schema for covering linear programs](primal-dual-approximation-schema-for-covering-lps.md)
 - [Negative-type metrics and the Goemans–Linial SDP relaxation](negative-type-metric-and-goemans-linial-sdp.md)
 - [Arora–Rao–Vazirani structure theorem for negative-type metrics](arv-structure-theorem-for-negative-type-metrics.md)
@@ -26,4 +28,4 @@ Integer programming, semidefinite programming, and approximation paradigms: Jain
 - [Primal–dual method for constrained forests](../../../ComputerScience/approximation-algorithms/primal-dual-method-for-constrained-forests/README.md): Goemans–Williamson primal–dual 2-approximation for proper cut requirements.
 - [Extended formulations and extension complexity](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/README.md): Yannakakis' factorization theorem and exponential lower bounds.
 - [Theta function of a graph](../../../GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/README.md): Lovász's theta body and sandwich theorem.
-- [Semialgebraic proof systems](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/README.md): proof-complexity counterparts of Sherali–Adams, Lovász–Schrijver, and Sums-of-Squares.
+- [Semialgebraic proof systems](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/README.md): proof-complexity counterparts of Sherali–Adams, Lovász–Schrijver, and Sums-of-Squares.

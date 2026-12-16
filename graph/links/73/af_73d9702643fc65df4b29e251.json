@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bimodule/int-is-scalar-tower.md"}], "id": "af_73d9702643fc65df4b29e251", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Bimodule.int_isScalarTower"}}]}

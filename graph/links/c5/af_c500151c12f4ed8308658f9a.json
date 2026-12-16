@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/sin-nat-mul-eq-half-mul-prod.md"}], "id": "af_c500151c12f4ed8308658f9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.sin_nat_mul_eq_half_mul_prod"}}]}

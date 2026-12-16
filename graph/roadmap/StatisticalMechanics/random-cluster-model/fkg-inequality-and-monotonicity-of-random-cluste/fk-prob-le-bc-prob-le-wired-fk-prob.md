@@ -4,4 +4,4 @@ Let $G = (V, E)$ be a finite simple graph and $\partial \subseteq V$ a set of bo
 
 $$\phi_{G,p,q}(A) \le \phi^C_{G,p,q}(A) \le \phi^w_{G,\partial,p,q}(A),$$
 
-where $\mu(A) = \sum_{\omega \in A} \mu(\omega)$, $\phi_{G,p,q}$ is the [random-cluster probability](../random-cluster-measures-on-finite-graphs/fk-prob.md), $\phi^C_{G,p,q}$ the [random-cluster probability with boundary wiring $C$](bc-prob.md), and $\phi^w_{G,\partial,p,q}$ the [wired random-cluster probability](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/wired-fk-prob.md).
+where $\mu(A) = \sum_{\omega \in A} \mu(\omega)$, $\phi_{G,p,q}$ is the [random-cluster probability](../random-cluster-measures-on-finite-graphs/fk-prob.md), $\phi^C_{G,p,q}$ the [random-cluster probability with boundary wiring $C$](bc-prob.md), and $\phi^w_{G,\partial,p,q}$ the [wired random-cluster probability](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/wired-fk-prob.md).
