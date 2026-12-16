@@ -68,8 +68,8 @@ open Cslib.Complexity.Algebraic
 
 @[expose] public section
 
-/-- **Side of an incoming edge.** The label *left* (`left`) or *right* (`right`) of one of the
-two incoming edges of a gate.
+/-- **Side of an incoming edge.** The label *left* or *right* of one of the two incoming edges
+of a gate.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -94,7 +94,7 @@ def gateOperand {E A : Type*} {n : ℕ} : ArithmeticGate E A n → Side → Arit
   | .mul x _, .left => x
   | .mul _ y, .right => y
 
-/-- **Gate label.** The label $+$ (`plus`) or $\times$ (`times`) of a node of in-degree two.
+/-- **Gate label.** The label $+$ or $\times$ of a node of in-degree two.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -106,14 +106,14 @@ inductive GateLabel
   deriving DecidableEq
 
 /-- **Label of a gate.** The label of a gate is $+$ if it adds and $\times$ if it multiplies; a
-gate that subtracts has neither label (`none`). -/
+gate that subtracts has neither label. -/
 def gateLabel {E A : Type*} {n : ℕ} : ArithmeticGate E A n → Option GateLabel
   | .add _ _ => some .plus
   | .sub _ _ => none
   | .mul _ _ => some .times
 
-/-- **Leaf label.** The label of a node of in-degree zero: a variable $x \in V$ (`var x`) or an
-element $a \in \mathbb F$ (`const a`).
+/-- **Leaf label.** The label of a node of in-degree zero: a variable $x \in V$ or an element
+$a \in \mathbb F$.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -135,7 +135,8 @@ def mapOperand {E E' A A' : Type*} {n n' : ℕ} (fE : E → E') (fA : A → A')
 
 /-- **Renaming the references of a gate.** Given maps $f_E$, $f_A$ and $f_N$ on constants,
 inputs and node indices, a gate keeps its operation (addition, subtraction or multiplication)
-and both of its operands are renamed by `mapOperand`. -/
+and both of its operands are renamed as for an operand: constants by $f_E$, inputs by $f_A$
+and node references by $f_N$. -/
 def mapGate {E E' A A' : Type*} {n n' : ℕ} (fE : E → E') (fA : A → A') (fN : Fin n → Fin n') :
     ArithmeticGate E A n → ArithmeticGate E' A' n'
   | .add x y => .add (mapOperand fE fA fN x) (mapOperand fE fA fN y)
@@ -145,7 +146,7 @@ def mapGate {E E' A A' : Type*} {n n' : ℕ} (fE : E → E') (fA : A → A') (fN
 /-- **Pre-circuit.** A pre-circuit over $\mathbb F$ with variables in $V$ consists of a
 number $n$ of leaf nodes $\ell_0, \dots, \ell_{n-1}$, a label for each leaf (a variable in $V$
 or an element of $\mathbb F$), and an arithmetic circuit with inputs $\ell_0, \dots, \ell_{n-1}$,
-no constants (constant type `Empty`) and one output. Its nodes are the leaves and the gates
+no constants and one output. Its nodes are the leaves and the gates
 $g_0, \dots, g_{s-1}$ of that arithmetic circuit. An operand of the gate $g_i$ that is the input
 $\ell$, respectively a reference to the gate $g_j$ (where $j < i$), is an edge from $\ell$,
 respectively from $g_j$, to $g_i$, labelled *left* if it is the first operand and *right* if it
@@ -164,7 +165,8 @@ namespace PreCircuit
 variable {𝔽 : Type u} {V : Type v}
 
 /-- **Nodes.** The nodes of a pre-circuit $F$ with $n$ leaves and $s$ gates: its leaves
-$\ell_0, \dots, \ell_{n-1}$ (`Sum.inl ℓ`) and its gates $g_0, \dots, g_{s-1}$ (`Sum.inr i`). -/
+$\ell_0, \dots, \ell_{n-1}$ and its gates $g_0, \dots, g_{s-1}$, kept apart as two kinds of
+node. -/
 abbrev Node (F : PreCircuit 𝔽 V) : Type :=
   Fin F.leaves ⊕ Fin F.graph.size
 
@@ -246,8 +248,8 @@ of the systems). -/
 noncomputable def depth (F : PreCircuit 𝔽 V) : ℕ :=
   sSup {k | ∃ p : Fin (k + 1) → F.Node, ∀ t : Fin k, F.Edge (p t.castSucc) (p t.succ)}
 
-/-- **Gates over a ring.** The arithmetic circuit of $F$ with constants in $R$ instead of none
-(constant type `Empty`): the same inputs, gates, operands and output operand. -/
+/-- **Gates over a ring.** The arithmetic circuit of $F$ read as an arithmetic circuit that may
+use constants from $R$ (it uses none): the same inputs, gates, operands and output operand. -/
 def graphOver (R : Type*) (F : PreCircuit 𝔽 V) : ArithmeticCircuit R (Fin F.leaves) Unit where
   size := F.graph.size
   gate i := mapGate Empty.elim id id (F.graph.gate i)
@@ -284,11 +286,11 @@ def leaf (z : LeafLabel 𝔽 V) : PreCircuit 𝔽 V where
       gate := fun i => i.elim0
       output := fun _ => .input 0 }
 
-/-- **Combining disjoint copies.** For pre-circuits $F, G$ and a way `op` to build a gate from two
-operands, the pre-circuit with the leaves of $F$ followed by those of $G$, with their labels;
-then the gates of $F$, the gates of $G$ with their references renumbered, and one last gate,
-its output node, built by `op` from the output operand of $F$ and the renumbered output operand
-of $G$. -/
+/-- **Combining disjoint copies.** For pre-circuits $F, G$ and a way $\mathrm{op}$ to build a
+gate from two operands, the pre-circuit with the leaves of $F$ followed by those of $G$, with
+their labels; then the gates of $F$, the gates of $G$ with their references renumbered, and one
+last gate, its output node, built by $\mathrm{op}$ from the output operand of $F$ and the
+renumbered output operand of $G$. -/
 def combine (F G : PreCircuit 𝔽 V)
     (op : ArithmeticOperand Empty (Fin (F.leaves + G.leaves)) (F.graph.size + G.graph.size) →
       ArithmeticOperand Empty (Fin (F.leaves + G.leaves)) (F.graph.size + G.graph.size) →
@@ -319,9 +321,9 @@ of the systems). -/
 instance instAdd : Add (PreCircuit 𝔽 V) :=
   ⟨fun F G => F.combine G ArithmeticGate.add⟩
 
-/-- **Product of disjoint copies.** $F \cdot G$ (`F * G`) consists of disjoint copies of $F$ and
-$G$, the nodes of $F$ numbered first, and a multiplication gate, its output node, whose left
-operand is the output of $F$ and whose right operand is the output of $G$.
+/-- **Product of disjoint copies.** $F \cdot G$ consists of disjoint copies of $F$ and $G$, the
+nodes of $F$ numbered first, and a multiplication gate, its output node, whose left operand is
+the output of $F$ and whose right operand is the output of $G$.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -472,7 +474,8 @@ inductive RuleStep (earlier : List (Equation 𝔽 V)) : Equation 𝔽 V → Prop
 /-- **Axioms C1 and C2.** The equations C1 $F_1 \oplus F_2 = F_1 + F_2$ and
 C2 $F_1 \otimes F_2 = F_1 \cdot F_2$: the left side is any pre-circuit whose output gate adds,
 respectively multiplies, the outputs of the possibly shared subcircuits $F_1$ and $F_2$
-(`IsJoin`), and the right side uses disjoint copies of $F_1$ and $F_2$.
+(a shared sum or product, as defined above), and the right side uses disjoint copies of $F_1$
+and $F_2$.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -576,8 +579,8 @@ def PcProves [Semiring 𝔽] (F G : PreCircuit 𝔽 V) : Prop :=
   ∃ π : List (Equation 𝔽 V), IsPcProofOf π F G
 
 /-- **Extension axiom.** Given a list of earlier equations, an extension axiom is an equation
-$z_i = F_i$ whose left side is the single-node formula labelled by the extension variable $z_i$
-(`Sum.inr i`), where $z_i$ occurs neither in $F_i$ nor in any of the earlier equations.
+$z_i = F_i$ whose left side is the single-node formula labelled by the extension variable $z_i$,
+where $z_i$ occurs neither in $F_i$ nor in any of the earlier equations.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -589,7 +592,7 @@ def ExtensionAxiom (earlier : List (Equation 𝔽 (V ⊕ ℕ))) (e : Equation �
 
 /-- **Extended $\mathbb P_f(\mathbb F)$ proof.** For a semiring $\mathbb F$, a
 $\mathbb P_f(\mathbb F)$ proof over the variables $V$ and the extension variables $z_i$
-(`Sum.inr i`, $i \in \mathbb N$) that may also use extension axioms: a sequence of equations
+($i \in \mathbb N$) that may also use extension axioms: a sequence of equations
 between formulas in which every equation is one of the axioms A1–A10, is an extension axiom
 $z_i = F_i$ with $z_i$ occurring neither in $F_i$ nor in any earlier equation, or follows by one
 of the rules R1–R4 from earlier equations; and whose last equation contains no extension
@@ -608,7 +611,8 @@ def IsExtPfProof [Semiring 𝔽] (π : List (Equation 𝔽 (V ⊕ ℕ))) : Prop 
 /-- **Extended $\mathbb P_f(\mathbb F)$ proof of an equation.** For a semiring $\mathbb F$ and
 pre-circuits $F, G$ with variables in $V$, an extended $\mathbb P_f(\mathbb F)$ proof of $F = G$
 is an extended $\mathbb P_f(\mathbb F)$ proof whose last equation is $F = G$, with the variables
-of $F$ and $G$ read among the variables $V \oplus \mathbb N$ (`relabel Sum.inl`). -/
+of $F$ and $G$ read among the variables $V \oplus \mathbb N$: each variable $x \in V$ of $F$ and
+$G$ is renamed to its copy in $V \oplus \mathbb N$, which is not an extension variable. -/
 def IsExtPfProofOf [Semiring 𝔽] (π : List (Equation 𝔽 (V ⊕ ℕ))) (F G : PreCircuit 𝔽 V) :
     Prop :=
   IsExtPfProof π ∧ π.getLast? = some (F.relabel Sum.inl, G.relabel Sum.inl)
