@@ -31,6 +31,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.DiscriminantPowers
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeModularity
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.LevelOneHauptmodul
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPTorsionQExpansion
@@ -52,6 +53,7 @@ namespace FrickeFunctions.FrickeOrbit
 noncomputable section
 
 open Complex Real
+open FrickeFunctions.DiscriminantPowers (IsBoundedAtImInfty.mul_discPow_mono)
 namespace Aux
 open Aux
 
@@ -760,29 +762,6 @@ open scoped MatrixGroups Manifold
 
 private def PoleBounded (f : ℍ → ℂ) : Prop :=
   MDiff f ∧ ∃ m : ℕ, IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)
-
-private lemma isBoundedAtImInfty_discriminant : IsBoundedAtImInfty (⇑CuspForm.discriminant : ℍ →
-    ℂ) :=
-  (CuspFormClass.zero_at_infty CuspForm.discriminant).boundedAtFilter
-
-private lemma isBoundedAtImInfty_discPow (n : ℕ) :
-    IsBoundedAtImInfty (⇑CuspForm.discriminant ^ n : ℍ → ℂ) := by
-  induction n with
-  | zero => exact pow_zero (⇑CuspForm.discriminant : ℍ → ℂ) ▸ const_boundedAtFilter _ (1 : ℂ)
-  | succ k ih =>
-    rw [pow_succ]
-    exact ih.mul isBoundedAtImInfty_discriminant
-
-private lemma IsBoundedAtImInfty.mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
-    (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
-    IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  rw [hshape]
-  exact h.mul (isBoundedAtImInfty_discPow (m' - m))
 
 private lemma poleBounded_algebraMap (r : ℂ) : PoleBounded (algebraMap ℂ (ℍ → ℂ) r) := by
   refine ⟨mdifferentiable_const, 0, ?_⟩

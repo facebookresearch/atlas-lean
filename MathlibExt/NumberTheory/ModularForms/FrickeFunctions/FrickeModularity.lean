@@ -31,6 +31,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.DiscriminantPowers
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPTorsionQExpansion
 
 /-!
@@ -66,6 +67,7 @@ namespace FrickeFunctions.FrickeModularity
 noncomputable section
 
 open Complex Real
+open FrickeFunctions.DiscriminantPowers (analyticAt_cuspFunction_zero_of qExpansion_coeff_width)
 namespace Aux
 
 section B1_homogeneity
@@ -308,13 +310,6 @@ private theorem isBoundedAtImInfty_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N
       ModularForm.E₆)).mul
     (isBoundedAtImInfty_wpNorm ha₁ ha₂ h0)
 
-private theorem qExpansion_coeff_width (f : ℍ → ℂ) {N : ℕ} (hN : N ≠ 0)
-    (hper : Function.Periodic (f ∘ ofComplex) 1) (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f)
-    (hbd : IsBoundedAtImInfty f) (n : ℕ) :
-    (qExpansion N f).coeff n =
-      if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 :=
-  (r2_package hN).2.2.2.1 f hper hhol hbd n
-
 private theorem periodic_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨
     a₂ ≠ 0) :
     Function.Periodic (frickeH N a₁ a₂ ∘ ofComplex) N := by
@@ -349,12 +344,6 @@ private theorem qExpansion_one_E4_rat (n : ℕ) :
 private theorem qExpansion_one_E6_rat (n : ℕ) :
     ∃ q : ℚ, (qExpansion 1 (⇑ModularForm.E₆ : ℍ → ℂ)).coeff n = (q : ℂ) :=
   (r2_package one_ne_zero).2.2.2.2.2.1 n
-
-private lemma analyticAt_cuspFunction_zero_of {N : ℕ} [NeZero N] {g : ℍ → ℂ}
-    (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) (hper : Function.Periodic (g ∘ ofComplex) N)
-    (hbd : IsBoundedAtImInfty g) :
-    AnalyticAt ℂ (cuspFunction N g) 0 :=
-  analyticAt_cuspFunction_zero (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)) hper hhol hbd
 
 end R4aFloor
 
