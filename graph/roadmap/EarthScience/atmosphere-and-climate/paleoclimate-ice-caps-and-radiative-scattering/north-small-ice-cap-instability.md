@@ -14,9 +14,9 @@ $$
 Q(x_s)=\frac{T_s+A/B}{\big(\mathcal{G}[S\,a(\cdot;x_s)]\big)(x_s)}.
 $$
 
-1. (Small ice-cap instability.) There is $x_c\in(0,1)$, depending on $D/B$, $S$, $a_0$ and $a_1$, such that $Q$ is strictly decreasing on $(x_c,1)$. The cause is that the temperature response at the cap edge, per unit cap area, grows like $\log\big(1/(1-x_s)\big)$ as the cap shrinks to the pole. This reflects the logarithmic Green's function of the locally two-dimensional diffusion operator there, and it eventually dominates the bounded slope of the ice-free response. By the slope-stability theorem, an equilibrium with $dQ/dx_s<0$ is unstable. Hence every equilibrium whose cap is smaller than the polar cap $x>x_c$ is unstable.
+1. (Small ice-cap instability.) There is $x_0\in(0,1)$, depending on $D/B$, $S$, $a_0$ and $a_1$, such that $Q$ is strictly decreasing on $(x_0,1)$. By the slope-stability theorem, an equilibrium with $dQ/dx_s<0$ is unstable. Hence every equilibrium whose cap is smaller than the polar cap $x>x_0$ is unstable.
 
-2. (Discontinuous transitions.) Assume in addition that $D/B$ is small enough that $Q$ has a branch with $dQ/dx_s>0$, and let $x_c$ be the largest local maximum point of $Q$ in $(0,1)$. The largest stable small-cap state sits at this local maximum $Q_c=Q(x_c)$, and $Q_c>Q(1)$. As $Q$ increases through $Q_c$, the stable cap of edge $x_c$ merges with the unstable branch and disappears, and the climate jumps to the ice-free branch. Conversely, as $Q$ decreases on the ice-free branch, the polar temperature reaches $T_s$ at $Q=Q(1)$, but no stable infinitesimal cap exists, so the climate jumps to a cap of finite size. The model therefore has a hysteresis loop of width $Q_c-Q(1)>0$ that vanishes only in the non-diffusive limit $D\to0$.
+2. (Discontinuous transitions.) Assume in addition that $D/B$ is small enough that $Q$ has a branch with $dQ/dx_s>0$, and let $x_c$ be the largest local maximum point of $Q$ in $(0,1)$. The largest stable small-cap state sits at this local maximum $Q_c=Q(x_c)$, and $Q_c>Q(1)$. As $Q$ increases through $Q_c$, the stable cap of edge $x_c$ merges with the unstable branch and disappears, and the climate jumps to the ice-free branch. Conversely, as $Q$ decreases on the ice-free branch, the polar temperature reaches $T_s$ at $Q=Q(1)$, but no stable infinitesimal cap exists, so the climate jumps to a cap of finite size. The model therefore has a hysteresis loop of width $Q_c-Q(1)>0$.
 
 ## Depends on
 
@@ -30,5 +30,4 @@ $$
 
 ## Sources
 
-- G. R. North, The small ice cap instability in diffusive climate models, *Journal of the Atmospheric Sciences* 41 (1984), pp. 3390-3395, [DOI:10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2](https://doi.org/10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2).
-- R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press, 2010.
+- G. R. North, The small ice cap instability in diffusive climate models, *Journal of the Atmospheric Sciences* 41 (1984), no. 23, pp. 3390-3395, [DOI:10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2](https://doi.org/10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2), at the abstract and the sections that solve the model through the influence function of a point heat sink, for item 1, and the discussion of the resulting jumps between ice-free and finite-cap states, for item 2 (not read; unverified).

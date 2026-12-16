@@ -44,7 +44,7 @@ Assume that initially $q\equiv q_0>0$ is uniform. Set $N^2=q_0/f$. Assume the in
     J(X,Z,T)=\frac{\partial x}{\partial X}=1-\frac{1}{f^2}\frac{\partial^2\Phi}{\partial X^2}=\frac{f}{f+\partial_xv_g}
     $$
 
-    satisfies $J\to1$ as $|X|\to\infty$ and is harmonic in the stretched variables $(X,NZ/f)$. Its minimum over the closed strip is therefore attained on a lid.
+    satisfies $J\to1$ as $|X|\to\infty$.
 
 4. (Frontogenesis.) Let $T^*=\sup\{T\ge0:\ J>0\text{ on }\mathbb{R}\times[0,H]\times[0,T]\}$. Then $T^*<\infty$. For $0\le T<T^*$ the map $X\mapsto x$ is a diffeomorphism and the solution in physical space is smooth. As $T\uparrow T^*$, $J$ tends to zero at a point on $Z=0$ or $Z=H$, and there the relative vorticity $\partial_xv_g$ and the cross-front buoyancy gradient $\partial_xb=(\partial_Xb)/J$ become unbounded. A surface front, that is, a discontinuity of $b$ and $v_g$ along a lid, forms in finite time, while the solution in geostrophic coordinates stays smooth.
 
@@ -61,6 +61,4 @@ Assume that initially $q\equiv q_0>0$ is uniform. Set $N^2=q_0/f$. Assume the in
 
 ## Sources
 
-- B. J. Hoskins and F. P. Bretherton, Atmospheric frontogenesis models: mathematical formulation and solution, *Journal of the Atmospheric Sciences* 29 (1972), pp. 11-37, [DOI:10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2](https://doi.org/10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2).
-- M. J. P. Cullen, *A Mathematical Theory of Large-Scale Atmosphere/Ocean Flow*, Imperial College Press, 2006, [DOI:10.1142/p375](https://doi.org/10.1142/p375).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- B. J. Hoskins and F. P. Bretherton, Atmospheric frontogenesis models: mathematical formulation and solution, *Journal of the Atmospheric Sciences* 29 (1972), no. 1, pp. 11-37, [DOI:10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2](https://doi.org/10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2), at the abstract and the section on the horizontal deformation-field model of a Boussinesq, uniform-potential-vorticity fluid, which gives the geostrophic coordinates, the exact solution and the finite-time surface discontinuity, for items 1-4 (not read; unverified).

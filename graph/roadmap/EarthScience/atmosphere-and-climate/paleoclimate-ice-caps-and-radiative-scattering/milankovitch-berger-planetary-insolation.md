@@ -50,6 +50,5 @@ where $h_0\in[0,\pi]$ is the sunset hour angle, given by $\cos h_0=-\tan\varphi\
 
 ## Sources
 
-- M. Milankovitch, *Kanon der Erdbestrahlung und seine Anwendung auf das Eiszeitenproblem*, Royal Serbian Academy, Belgrade, 1941.
-- A. L. Berger, Long-term variations of daily insolation and Quaternary climatic changes, *Journal of the Atmospheric Sciences* 35 (1978), pp. 2362-2367, [DOI:10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2](https://doi.org/10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2).
-- R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press, 2010.
+- M. Milankovitch, *Kanon der Erdbestrahlung und seine Anwendung auf das Eiszeitenproblem*, Königlich Serbische Akademie, Special Publications 133, Belgrade, 1941, at the chapters on the annual insolation and on the caloric half-years, for items 1-3 (not read; unverified).
+- A. L. Berger, Long-term variations of daily insolation and Quaternary climatic changes, *Journal of the Atmospheric Sciences* 35 (1978), no. 12, pp. 2362-2367, [DOI:10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2](https://doi.org/10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2), at the second part of the note, on the computation of daily insolation, for the daily-insolation formula in the preamble (not read; unverified).

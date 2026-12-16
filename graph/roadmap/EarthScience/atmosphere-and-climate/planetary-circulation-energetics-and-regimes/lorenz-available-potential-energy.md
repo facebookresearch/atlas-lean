@@ -46,5 +46,4 @@ None.
 
 ## Sources
 
-- E. N. Lorenz, Available potential energy and the maintenance of the general circulation, *Tellus* 7 (1955), pp. 157-167, [DOI:10.1111/j.2153-3490.1955.tb01148.x](https://doi.org/10.1111/j.2153-3490.1955.tb01148.x).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- E. N. Lorenz, Available potential energy and the maintenance of the general circulation, *Tellus* 7 (1955), no. 2, pp. 157-167, [DOI:10.1111/j.2153-3490.1955.tb01148.x](https://doi.org/10.1111/j.2153-3490.1955.tb01148.x), at the abstract and the sections that define available potential energy, express it in isentropic coordinates, and derive its generation and conversion, for items 1-3 (not read; unverified).

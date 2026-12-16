@@ -37,5 +37,4 @@ Here $\kappa>0$ is the Ekman damping, $\psi^*$ is a zonal forcing profile, and $
 
 ## Sources
 
-- J. G. Charney and J. G. DeVore, Multiple flow equilibria in the atmosphere and blocking, *Journal of the Atmospheric Sciences* 36 (1979), pp. 1205-1216, [DOI:10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2](https://doi.org/10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- J. G. Charney and J. G. DeVore, Multiple flow equilibria in the atmosphere and blocking, *Journal of the Atmospheric Sciences* 36 (1979), no. 7, pp. 1205-1216, [DOI:10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2](https://doi.org/10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2), at the abstract and the section on the highly truncated spectral barotropic channel model with topographic forcing, its equilibria and their stability, for items 1-3 (not read; unverified).

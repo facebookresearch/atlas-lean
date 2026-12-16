@@ -20,19 +20,9 @@ while $|\bar u|<c$. The resting state $\bar u\equiv0$ is a steady solution, beca
     \partial_tu=\mathcal{L}_\mu u:=\nu\,\partial_z^2u+\mu\,\partial_z\Big(e^{-\lambda z}\int_0^zu(z',t)\,dz'\Big),\qquad u(0,t)=u(D,t)=0.
     $$
 
-    Where $u>0$, the eastward wave ($+c$) is damped more strongly and the westward wave ($-c$) more weakly. Net eastward momentum is deposited there, so the wave drag reinforces the perturbation.
+2. (Instability for strong forcing.) $\mathcal{L}_\mu$ has compact resolvent on $L^2(0,D)$. For fixed $\nu$, $\lambda$ and $D$, there is a finite critical $\mu_c$ such that $\mathcal{L}_\mu$ has an eigenvalue with positive real part for $\mu>\mu_c$. The resting atmosphere is then unstable to a growing mean-flow shear.
 
-2. (Stability for weak forcing.) If
-
-    $$
-    \mu<\frac{\sqrt2\,\pi\,\nu}{D^2},
-    $$
-
-    then every solution of the linearized problem decays exponentially in $L^2(0,D)$, so the resting state is linearly stable.
-
-3. (Instability for strong forcing.) $\mathcal{L}_\mu$ has compact resolvent on $L^2(0,D)$. For fixed $\nu$, $\lambda$ and $D$, there is a finite critical $\mu_c$ such that $\mathcal{L}_\mu$ has an eigenvalue with positive real part for $\mu>\mu_c$. The resting atmosphere is then unstable to a growing mean-flow shear.
-
-4. (Finite-amplitude oscillation.) Beyond the critical forcing, Plumb's solutions of the full nonlinear problem settle into a self-sustained periodic oscillation. Shear zones of alternating sign form aloft and descend toward $z=0$, where diffusion destroys them. Wave absorption at the critical levels $\bar u=\pm c$ drives the reversals, with a period set by $F_0$, $\alpha$, $c$ and $\nu$ rather than by any periodic forcing.
+3. (Finite-amplitude oscillation.) Beyond the critical forcing, Plumb's solutions of the full nonlinear problem settle into a self-sustained periodic oscillation. Shear zones of alternating sign form aloft and descend toward $z=0$, where diffusion destroys them. Wave absorption at the critical levels $\bar u=\pm c$ drives the reversals, with a period set by $F_0$, $\alpha$, $c$ and $\nu$ rather than by any periodic forcing.
 
 ## Depends on
 
@@ -44,6 +34,5 @@ None.
 
 ## Sources
 
-- J. R. Holton and R. S. Lindzen, An updated theory for the quasi-biennial cycle of the tropical stratosphere, *Journal of the Atmospheric Sciences* 29 (1972), pp. 1076-1080, [DOI:10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2](https://doi.org/10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2).
-- R. A. Plumb, The interaction of two internal waves with the mean flow: implications for the theory of the quasi-biennial oscillation, *Journal of the Atmospheric Sciences* 34 (1977), pp. 1847-1858, [DOI:10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2](https://doi.org/10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- J. R. Holton and R. S. Lindzen, An updated theory for the quasi-biennial cycle of the tropical stratosphere, *Journal of the Atmospheric Sciences* 29 (1972), no. 6, pp. 1076-1080, [DOI:10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2](https://doi.org/10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2), at the abstract and the section that sets up the mean-flow equation forced by two thermally damped waves, for the model equations (not read; unverified).
+- R. A. Plumb, The interaction of two internal waves with the mean flow: implications for the theory of the quasi-biennial oscillation, *Journal of the Atmospheric Sciences* 34 (1977), no. 12, pp. 1847-1858, [DOI:10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2](https://doi.org/10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2), at the abstract and the sections on the instability of the steady two-wave solution and on the numerical solutions with small viscosity, for items 1-3 (not read; unverified).
