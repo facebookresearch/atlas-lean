@@ -25,4 +25,5 @@
 - [Abel’s identity for solutions of a scalar linear equation](abel-identity-for-scalar-solutions.md)
 - [Testing independence of solutions at one point](independence-of-solutions-from-one-wronskian.md)
 - [Recovering a differential expression from an augmented Wronskian](augmented-wronskian-recovers-the-differential-expression.md)
+- [Second-order expansion of an augmented Wronskian](second-order-wronskian-expansion.md)
 - [Second-order coefficients from two independent solutions](second-order-coefficients-from-two-solutions.md)
