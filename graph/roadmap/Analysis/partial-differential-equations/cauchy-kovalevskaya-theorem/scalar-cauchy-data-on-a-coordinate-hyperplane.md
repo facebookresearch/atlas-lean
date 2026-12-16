@@ -1,17 +1,10 @@
 # Scalar Cauchy data on a coordinate hyperplane
 
-In the scalar analytic Cauchy problem of order $m\ge1$, write $(t,x)\in\mathbb R\times\mathbb R^d$, with the initial hypersurface $t=0$. Its Cauchy data are the analytic functions $g_0,\ldots,g_{m-1}$ of the spatial variable near the initial point, prescribed by
+Let $d$ and $m$ be natural numbers, write $(t,x)\in\mathbb R\times\mathbb R^d$ with the initial hypersurface $t=0$, let $u:\mathbb R\times\mathbb R^d\to\mathbb R$, fix $x_0\in\mathbb R^d$, and let $g_0,\ldots,g_{m-1}:\mathbb R^d\to\mathbb R$. The functions $g_j$ are the Cauchy data of $u$ at $x_0$ exactly when $m\ge1$, every $g_j$ is real analytic at $x_0$, and for every $x$ in some neighbourhood of $x_0$ the slice $t\mapsto u(t,x)$ is $m-1$ times continuously differentiable at $t=0$ and
 
 $$\partial_t^j u(0,x)=g_j(x),\qquad 0\le j<m.$$
 
-Here the zeroth derivative is the value of $u$. The transverse direction is the fixed coordinate direction $\partial_t$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
-- [Mixed Partial](../../distributions/spaces-of-test-functions/mixed-partial.md)
+Here $\partial_t^j u(0,x)$ is the $j$-th derivative of the slice $t\mapsto u(t,x)$ at $t=0$, and the zeroth derivative is the value $u(0,x)$.
 
 ## Sources
 
