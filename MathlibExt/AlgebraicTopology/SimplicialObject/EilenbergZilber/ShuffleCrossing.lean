@@ -133,7 +133,7 @@ private theorem inversionNumber_eq_crossingNumber (s : Shuffle p q) :
 
 private theorem shuffleSign_eq_neg_one_pow_inversionNumber (s : Shuffle p q) :
     shuffleSign s = (-1 : ℤˣ) ^ inversionNumber s := by
-  rw [shuffleSign_eq_prod_prod_Iio]
+  rw [shuffleSign, Equiv.Perm.sign_eq_prod_prod_Iio]
   have hinner : ∀ i : Fin (p + q),
       (∏ j ∈ Finset.Iio i, (if s.perm j < s.perm i then (1 : ℤˣ) else -1)) =
         (-1 : ℤˣ) ^ ((Finset.univ.filter fun j => j < i ∧ s.perm i < s.perm j).card) := by
