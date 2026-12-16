@@ -1,6 +1,6 @@
 # Nowhere density is equivalent to superflatness
 
-A class of simple undirected graphs is nowhere dense if and only if it is superflat. No closure assumption is needed.
+A class of finite simple undirected graphs is nowhere dense if and only if it is superflat. No closure assumption is needed.
 
 ## Proof
 
