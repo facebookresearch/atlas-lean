@@ -7,6 +7,8 @@ from sphere cells. Spectra also
 represent generalized cohomology theories. Complex $K$-theory gives a basic
 example in which a class on the two-sphere makes the theory periodic.
 
+- [Spectra and the stable homotopy category](spectra-and-the-stable-homotopy-category/README.md)
+- [Generalized homology and cohomology theories](generalized-homology-and-cohomology-theories/README.md)
 - [Based Space](based-space.md)
 - [Coordinate wedge of based spaces](wedge.md)
 - [Is Based At Vertex](is-based-at-vertex.md)
@@ -14,10 +16,8 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Smash Product Data](smash-product-data.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 - [The smash product of pointed simplicial sets](smash-product-of-pointed-simplicial-sets.md)
-- [Spectra and the stable homotopy category](spectra-and-the-stable-homotopy-category/README.md)
 - [Homotopy ring spectra](homotopy-ring-spectra.md)
 - [Ring spectra](ring-spectra.md)
-- [Generalized homology and cohomology theories](generalized-homology-and-cohomology-theories/README.md)
 - [Complex topological $K$-theory in degree zero](complex-k-theory.md)
 - [Complex Bott periodicity](bott-periodicity.md)
 - [Unstable-to-stable homotopy and Serre finiteness](unstable-to-stable-and-serre-finiteness/README.md)
