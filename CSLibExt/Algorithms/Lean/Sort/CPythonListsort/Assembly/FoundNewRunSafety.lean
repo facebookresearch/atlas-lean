@@ -371,7 +371,6 @@ private theorem foundNewRunLoopTraced_safe
     (hpowered : PoweredPrefix state)
     (hsplit : state.pending.toList = before ++ [top])
     (hnewBase : newRun.base = state.basekeys + scanned)
-    (hnewNonnegative : newRun.len.Nonnegative)
     (hnewPositive : 0 < newRun.len.toNat)
     (hnewWithin : scanned + newRun.len.toNat ≤ state.listlen.toNat)
     (hpower : power =
@@ -896,7 +895,7 @@ private theorem foundNewRun_safe_core
         rw [hnewLen]
       rcases foundNewRunLoopTraced_safe state.pending.size state scanned
           before top newRun powered.result rfl hmax hlayout hpowered hsplit
-          hnewBase hnewNonnegative hnewPositive hnewWithin hpower hInv hLive
+          hnewBase hnewPositive hnewWithin hpower hInv hLive
           hMode with ⟨result, hloop⟩
       have hresult :
           (foundNewRunTraced? state newRun.len.toNat).result = some result := by
