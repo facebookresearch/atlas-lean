@@ -8,7 +8,7 @@ Let $\mathbb P$ be a finite list of [dominoes](../../../../TheoryOfComputation/u
 
 ## Remarks
 
-The source states: "Lemma 8. Let $\mathbb P$ be a PCP. Then every finite model $\mathcal I$ of $\mathcal K_{\mathbb P}$ with $\mathcal I \not\models \{\mathfrak q_1, \mathfrak q_2\}$ is isomorphic to a solution model of $\mathbb P$." (p. 251). The source does not define isomorphic interpretations, and its solution models (Definition 6, p. 250) fix only the names listed there; the page adds the notion of isomorphism above, on those names.
+The page states Lemma 8 of the source (p. 251). The source does not define isomorphic interpretations, and its solution models (Definition 6, p. 250) fix only the names listed there; the page adds the notion of isomorphism above, on those names.
 
 ## Depends on
 

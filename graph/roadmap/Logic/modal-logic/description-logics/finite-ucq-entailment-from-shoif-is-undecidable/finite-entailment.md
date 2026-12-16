@@ -4,7 +4,7 @@ Let $\mathcal K$ be a [SHOIF knowledge base](shoif-knowledge-bases.md) or a [SRO
 
 ## Remarks
 
-Definition 1 of the source reads, in part: "Likewise we say $\mathcal K$ finitely entails a conjunctive query $q$ (or a union of conjunctive queries $Q$) and write $\mathcal K \models_{\mathrm{fin}} q$ ($\mathcal K \models_{\mathrm{fin}} Q$), if for every interpretation $\mathcal I = (\Delta^{\mathcal I}, \cdot^{\mathcal I})$ with $\mathcal I \models \mathcal K$ and finite $\Delta^{\mathcal I}$ holds $\mathcal I \models q$ ($\mathcal I \models Q$)." (p. 249). It is stated in the preliminaries on SHOIF, and the source applies it to a SROIF⁻ knowledge base in Theorem 12: "Then the answer to $\mathbb P$ is "yes" if and only if $\mathcal K'_{\mathbb P} \not\models_{\mathrm{fin}} \{\mathit{badcycle}(x, x)\}$." (p. 253).
+The page states the part of Definition 1 of the source (p. 249) that concerns finite entailment of conjunctive queries and of unions of conjunctive queries. The source gives Definition 1 in its preliminaries on SHOIF and applies it to a SROIF⁻ knowledge base in Theorem 12 (p. 253), by which $\mathcal K'_{\mathbb P}$ fails to finitely entail the query $\{\mathit{badcycle}(x, x)\}$ exactly when $\mathbb P$ has a solution.
 
 ## Depends on
 

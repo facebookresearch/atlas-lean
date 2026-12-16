@@ -1,10 +1,10 @@
-# Finite entailment of two-way regular path queries from ALCOIF knowledge bases is undecidable
+# The finite 2RPQ entailment problem for ALCOIF knowledge bases is undecidable
 
 With the names and the coding of the [finite 2RPQ entailment problem for ALCOIF](finite-2rpq-entailment-problem-alcoif.md), the set of codes of the pairs $(\mathcal K, \varphi)$ of a finite [ALCOIF knowledge base](alcoif-knowledge-bases.md) $\mathcal K$ and a [two-way regular path query](two-way-regular-path-queries.md) $\varphi$ such that $\mathcal K$ [finitely entails](two-way-regular-path-queries.md) $\varphi$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
-The source states: "Corollary 16. Finite entailment of two-way regular path queries from $\mathcal{ALCOIF}$ knowledge bases is undecidable." (p. 253), directly after Theorem 15, with no separate proof. The page states the corollary with the names and the coding that the [finite 2RPQ entailment problem for ALCOIF](finite-2rpq-entailment-problem-alcoif.md) adds.
+The page states Corollary 16 of the source (p. 253), which follows Theorem 15 with no separate proof, with the names and the coding that the [finite 2RPQ entailment problem for ALCOIF](finite-2rpq-entailment-problem-alcoif.md) adds.
 
 ## Depends on
 

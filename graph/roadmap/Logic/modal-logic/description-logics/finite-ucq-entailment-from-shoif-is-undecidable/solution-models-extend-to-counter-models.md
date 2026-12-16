@@ -4,7 +4,7 @@ Let $\mathbb P$ be a finite list of [dominoes](../../../../TheoryOfComputation/u
 
 ## Remarks
 
-The source states: "Lemma 7. Let $\mathbb P$ be a PCP instance, and let $\mathcal I$ be a corresponding solution model. Then $\mathcal I$ can be extended into a model $\mathcal I'$ of $\mathcal K_{\mathbb P}$ such that $\mathcal I' \not\models \{\mathfrak q_1, \mathfrak q_2\}$." (p. 251). The page reads "extended" as keeping the domain of $\mathcal I$ and the interpretation of the names that Definition 6 fixes.
+The page states Lemma 7 of the source (p. 251), reading the extension of $\mathcal I$ to $\mathcal I'$ as keeping the domain of $\mathcal I$ and the interpretation of the names that Definition 6 fixes.
 
 ## Depends on
 

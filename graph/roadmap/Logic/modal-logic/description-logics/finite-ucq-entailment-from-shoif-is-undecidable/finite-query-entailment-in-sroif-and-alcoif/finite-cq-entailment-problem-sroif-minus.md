@@ -6,7 +6,7 @@ The *finite CQ entailment problem* for SROIF⁻ is the set of codes of the pairs
 
 ## Remarks
 
-The source fixes no sets of names and no coding of instances, and requires neither knowledge bases nor conjunctive queries to be finite: "A $\mathcal{SHOIF}$ knowledge base is a set of $\mathcal{SHOIF}$ axioms." (p. 249), "A conjunctive query (CQ) is a non-empty set of atoms." (p. 249), and "The description logic $\mathcal{SROIF}^-$ is obtained from $\mathcal{SHOIF}$ by allowing so called complex role inclusion axioms" (p. 253). The page adds the finiteness of knowledge bases and conjunctive queries and the coding.
+The source fixes no sets of names and no coding of instances, and requires neither knowledge bases nor conjunctive queries to be finite: any set of SHOIF axioms counts as a SHOIF knowledge base, and any nonempty set of atoms as a conjunctive query (p. 249), and SROIF⁻ extends SHOIF by complex role inclusion axioms (p. 253). The page adds the finiteness of knowledge bases and conjunctive queries and the coding.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ The source fixes no sets of names and no coding of instances, and requires neith
 
 ## Sources
 
-- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the preliminaries, p. 249, and the section "Finite CQ Entailment in SROIF⁻", p. 253.
+- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the preliminaries, p. 249, and the section *Finite CQ Entailment in SROIF⁻*, p. 253.

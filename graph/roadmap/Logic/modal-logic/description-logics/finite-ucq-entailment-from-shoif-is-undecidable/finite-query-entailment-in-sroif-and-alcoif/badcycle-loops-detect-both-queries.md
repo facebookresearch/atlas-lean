@@ -4,7 +4,7 @@ Let $\mathbb P$ be a finite list of [dominoes](../../../../../TheoryOfComputatio
 
 ## Remarks
 
-The source's argument for Theorem 12 is the sentence: "Obviously, in order to ensure that an interpretation matches neither $\mathfrak q_1$ nor $\mathfrak q_2$, we just have to forbid $\mathit{badcycle}$-loops, i.e., we must require that the one-atom CQ $\{\mathit{badcycle}(x, x)\}$ is not satisfied." (p. 253). The page reads this sentence as the equivalence above between the two finite non-entailments.
+The source's argument for Theorem 12 is a single sentence (p. 253): it calls it evident that excluding $\mathit{badcycle}$-loops, that is, requiring that the one-atom conjunctive query $\{\mathit{badcycle}(x, x)\}$ be unsatisfied, is what it takes for an interpretation to satisfy neither $\mathfrak q_1$ nor $\mathfrak q_2$. The page reads this sentence as the equivalence above between the two finite non-entailments.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ The source's argument for Theorem 12 is the sentence: "Obviously, in order to en
 
 ## Sources
 
-- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the section "Finite CQ Entailment in SROIF⁻", p. 253.
+- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the section *Finite CQ Entailment in SROIF⁻*, p. 253.

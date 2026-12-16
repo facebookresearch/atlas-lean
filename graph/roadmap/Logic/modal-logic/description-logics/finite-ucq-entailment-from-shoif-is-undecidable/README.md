@@ -1,6 +1,6 @@
 # Finite query entailment in SHOIF, SROIF⁻ and ALCOIF
 
-A knowledge base finitely entails a query when the query holds in every model of the knowledge base with a finite domain. For the description logic SHOIF, with nominals, inverse roles, functionality axioms, role inclusions and transitivity axioms, finite entailment of unions of conjunctive queries is undecidable (Rudolph). So are finite entailment of conjunctive queries from SROIF⁻ knowledge bases, which add complex role inclusion axioms, and finite entailment of two-way regular path queries from ALCOIF knowledge bases, which have no role inclusions and no transitivity axioms. Each proof reduces the Post correspondence problem: the finite models of a knowledge base built from an instance that satisfy none of the queries are chains that spell one word both as a concatenation of the instance's first words and as a concatenation of its second words, with a role that matches the boundaries of the two concatenations one to one; the queries detect cycles of the chain and crossings of that role.
+A knowledge base finitely entails a query when the query holds in every model of the knowledge base with a finite domain. For the description logic SHOIF, with nominals, inverse roles, functionality axioms, role inclusions and transitivity axioms, the finite entailment problem for unions of conjunctive queries is undecidable (Rudolph). So are the finite entailment problem for conjunctive queries over SROIF⁻ knowledge bases, which add complex role inclusion axioms, and the finite entailment problem for two-way regular path queries over ALCOIF knowledge bases, which have no role inclusions and no transitivity axioms. Each proof reduces the Post correspondence problem: the finite models of a knowledge base built from an instance that satisfy none of the queries are chains that spell one word both as a concatenation of the instance's first words and as a concatenation of its second words, with a role that matches the boundaries of the two concatenations one to one; the queries detect cycles of the chain and crossings of that role.
 
 Finite and unrestricted entailment differ: the SHOIF knowledge base with the axioms $\top \sqsubseteq \exists r.\top$, $r \sqsubseteq r'$ and $\mathrm{Trans}(r')$ does not entail the conjunctive query $\{r'(x, x)\}$, but finitely entails it.
 
@@ -17,7 +17,7 @@ Finite and unrestricted entailment differ: the SHOIF knowledge base with the axi
 - [Every solution model extends to a model of the SHOIF knowledge base that satisfies neither query](solution-models-extend-to-counter-models.md)
 - [Every finite model of the SHOIF knowledge base that satisfies neither query is isomorphic to a solution model](finite-counter-models-are-solution-models.md)
 - [A Post correspondence instance has a solution if and only if its SHOIF knowledge base does not finitely entail its two queries](pcp-reduces-to-finite-ucq-non-entailment.md)
-- [Finite entailment of unions of conjunctive queries from SHOIF knowledge bases is undecidable](finite-ucq-entailment-is-undecidable.md)
+- [The finite UCQ entailment problem for SHOIF knowledge bases is undecidable](finite-ucq-entailment-is-undecidable.md)
 - [Finite query entailment in SROIF⁻ and ALCOIF](finite-query-entailment-in-sroif-and-alcoif/README.md)
 
 ## Sources

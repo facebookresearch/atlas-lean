@@ -6,7 +6,7 @@ The *finite 2RPQ entailment problem* for ALCOIF is the set of codes of the pairs
 
 ## Remarks
 
-The source fixes no sets of names and no coding of instances, and does not require knowledge bases to be finite: "A $\mathcal{SHOIF}$ knowledge base is a set of $\mathcal{SHOIF}$ axioms." (p. 249) and "Furthermore, we recall that an $\mathcal{ALCOIF}$ knowledge base is a $\mathcal{SHOIF}$ knowledge base that does not have role inclusions nor transitivity axioms." (p. 253). The page adds the finiteness of knowledge bases and the coding.
+The source fixes no sets of names and no coding of instances, and does not require knowledge bases to be finite: any set of SHOIF axioms counts as a SHOIF knowledge base (p. 249), and the ALCOIF knowledge bases are the SHOIF knowledge bases that contain no role inclusion and no transitivity axiom (p. 253). The page adds the finiteness of knowledge bases and the coding.
 
 ## Depends on
 
@@ -16,4 +16,4 @@ The source fixes no sets of names and no coding of instances, and does not requi
 
 ## Sources
 
-- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the preliminaries, p. 249, and the section "Finite 2RPQ Entailment from ALCOIF KBs", p. 253.
+- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the preliminaries, p. 249, and the section *Finite 2RPQ Entailment from ALCOIF KBs*, p. 253.

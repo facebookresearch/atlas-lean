@@ -10,7 +10,7 @@ Then $\mathcal K'_{\mathbb P}$ meets the simplicity and regularity constraints, 
 
 ## Remarks
 
-The source introduces the axioms with: "So we can define a new role $\mathit{badcycle}$ that spans role chains which, if we identified their first and their last elements would lead to $\mathfrak q_1$ or $\mathfrak q_2$ being satisfied." (p. 253), and continues after Axioms (23) and (24): "Note that these axioms are in accordance with the mentioned global constraints." (p. 253). Its Theorem 12 calls $\mathcal K'_{\mathbb P}$ "the $\mathcal{SROIF}^-$ KB consisting of Axioms 1–24" (p. 253). The page adds that $\mathit{badcycle}$ is a non-simple role name distinct from $\mathit{word}$, which the simplicity constraint requires for Axiom (24).
+The source introduces $\mathit{badcycle}$ as a new role that holds between the two ends of each role chain which would give a match of $\mathfrak q_1$ or of $\mathfrak q_2$ if its first and last elements coincided (p. 253). The statement of the page is the source's remark after Axioms (23) and (24) (p. 253), and its Theorem 12 treats $\mathcal K'_{\mathbb P}$, the knowledge base of Axioms (1)–(24), as a SROIF⁻ knowledge base (p. 253). The page adds that $\mathit{badcycle}$ is a non-simple role name distinct from $\mathit{word}$, which the simplicity constraint requires for Axiom (24).
 
 ## Depends on
 
@@ -21,4 +21,4 @@ The source introduces the axioms with: "So we can define a new role $\mathit{bad
 
 ## Sources
 
-- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the section "Finite CQ Entailment in SROIF⁻", Axioms (23) and (24) and Theorem 12, p. 253.
+- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the section *Finite CQ Entailment in SROIF⁻*, Axioms (23) and (24) and Theorem 12, p. 253.
