@@ -488,46 +488,36 @@ private lemma segment_endpoints_norm_le_add_two
         exact add_le_add hright hpoint
       _ = R + 2 := by ring
 
+/-- Let `f : V → ℂ` place the vertices so that each closed ball `‖f v‖ ≤ R` contains only
+finitely many of them, and let every pair related by `Adj` be at distance at most `2`. Then a
+compact set `K` meets the straight segments `[f x, f y]` of only finitely many pairs `(x, y)` with
+`Adj x y`. -/
+private lemma straightSegment_locallyFinite {V : Type*}
+    (Adj : V -> V -> Prop) (f : V -> Complex)
+    (hbdd : ∀ R : Real, {v | ‖f v‖ <= R}.Finite)
+    (hlen : ∀ {x y : V}, Adj x y -> dist (f x) (f y) <= 2)
+    (K : Set Complex) (hK : IsCompact K) :
+    {xy : V × V | ∃ _ : Adj xy.1 xy.2,
+      (Set.range (Path.segment (f xy.1) (f xy.2)) ∩ K).Nonempty}.Finite := by
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : Complex)
+  apply ((hbdd (R + 2)).prod (hbdd (R + 2))).subset
+  rintro ⟨x, y⟩ ⟨hxy, q, ⟨t, rfl⟩, hqK⟩
+  have hpoint : ‖Path.segment (f x) (f y) t‖ <= R := by
+    simpa [Metric.mem_closedBall, dist_zero_right] using hR hqK
+  exact segment_endpoints_norm_le_add_two (f x) (f y) t R hpoint (hlen hxy)
+
 lemma triangularStraightEdgeArc_locallyFinite
     (K : Set Complex) (hK : IsCompact K) :
     {xy : Site 2 × Site 2 | ∃ hxy : triangularGraph.Adj xy.1 xy.2,
-      (Set.range (triangularStraightEdgeArc hxy) ∩ K).Nonempty}.Finite := by
-  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : Complex)
-  let B : Set (Site 2) :=
-    {x | ‖(triangularPlaneVertex x : Complex)‖ <= R + 2}
-  have hB : B.Finite := triangularPlaneVertex_bounded_finite (R + 2)
-  apply (hB.prod hB).subset
-  rintro ⟨x, y⟩ ⟨hxy, q, hqArc, hqK⟩
-  obtain ⟨t, rfl⟩ := hqArc
-  have hpoint :
-      ‖triangularStraightEdgeArc hxy t‖ <= R := by
-    have hmem := hR hqK
-    simpa [Metric.mem_closedBall, dist_zero_right] using hmem
-  have hend := segment_endpoints_norm_le_add_two
-    (triangularPlaneVertex x) (triangularPlaneVertex y) t R
-    (by simpa [triangularStraightEdgeArc] using hpoint)
-    (triangularStraightEdge_length_le_two hxy)
-  exact hend
+      (Set.range (triangularStraightEdgeArc hxy) ∩ K).Nonempty}.Finite :=
+  straightSegment_locallyFinite triangularGraph.Adj triangularPlaneVertex
+    triangularPlaneVertex_bounded_finite triangularStraightEdge_length_le_two K hK
 
 lemma hexagonalStraightEdgeArc_locallyFinite
     (K : Set Complex) (hK : IsCompact K) :
     {uv : HexVertex × HexVertex | ∃ huv : hexagonalGraph.Adj uv.1 uv.2,
-      (Set.range (hexagonalStraightEdgeArc huv) ∩ K).Nonempty}.Finite := by
-  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : Complex)
-  let B : Set HexVertex :=
-    {u | ‖(hexagonalPlaneVertex u : Complex)‖ <= R + 2}
-  have hB : B.Finite := hexagonalPlaneVertex_bounded_finite (R + 2)
-  apply (hB.prod hB).subset
-  rintro ⟨u, v⟩ ⟨huv, q, hqArc, hqK⟩
-  obtain ⟨t, rfl⟩ := hqArc
-  have hpoint :
-      ‖hexagonalStraightEdgeArc huv t‖ <= R := by
-    have hmem := hR hqK
-    simpa [Metric.mem_closedBall, dist_zero_right] using hmem
-  have hend := segment_endpoints_norm_le_add_two
-    (hexagonalPlaneVertex u) (hexagonalPlaneVertex v) t R
-    (by simpa [hexagonalStraightEdgeArc] using hpoint)
-    (hexagonalStraightEdge_length_le_two huv)
-  exact hend
+      (Set.range (hexagonalStraightEdgeArc huv) ∩ K).Nonempty}.Finite :=
+  straightSegment_locallyFinite hexagonalGraph.Adj hexagonalPlaneVertex
+    hexagonalPlaneVertex_bounded_finite hexagonalStraightEdge_length_le_two K hK
 
 end StatMech.FK.PeriodicPlanar

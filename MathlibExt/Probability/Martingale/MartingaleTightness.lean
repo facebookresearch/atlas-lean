@@ -838,6 +838,14 @@ private lemma sum_Ico_eq_sum_indicator (c : ℕ → Ω → ℝ) (σ : Ω → ℕ
   simp only [Finset.mem_Ico, Finset.mem_filter, Finset.mem_range]
   omega
 
+/-- **Markov's inequality** in `ℝ≥0∞` form: for an a.e. nonnegative integrable `g` on a finite
+measure space and a level `c > 0`, `μ {c ≤ g} ≤ ofReal ((∫ g) / c)`. -/
+private lemma measure_ge_le_ofReal_integral_div {m : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsFiniteMeasure μ] {g : Ω → ℝ} (hg0 : 0 ≤ᵐ[μ] g) (hg : Integrable g μ) {c : ℝ}
+    (hc : 0 < c) : μ {ω | c ≤ g ω} ≤ ENNReal.ofReal ((∫ ω, g ω ∂μ) / c) := by
+  rw [← ofReal_measureReal]
+  exact ENNReal.ofReal_le_ofReal ((le_div_iff₀' hc).2 (mul_meas_ge_le_integral_of_nonneg hg0 hg c))
+
 /-- **Lenglart-type bound for a martingale difference row.** For stopping times `σ ≤ ρ ≤ n`,
 `P(|S ρ - S σ| ≥ ε) ≤ P(∑_{σ ≤ j < ρ} E[x j² | f j] > η₀) + η₀ / ε²`.
 Proof: truncate the transform `∑ 1_{σ ≤ i < ρ} x i` predictably once the summed conditional
@@ -905,13 +913,10 @@ private lemma measure_abs_sub_ge_le {m : MeasurableSpace Ω} {μ : Measure Ω}
   have hYint : Integrable (fun ω => Y ω ^ 2) μ :=
     (memLp_finsetSum _ fun i _ => (hL2 i).indicator
       (f.le i _ (hAmeas i)).nullMeasurableSet).integrable_sq
-  have hcheb : μ {ω | ε ^ 2 ≤ Y ω ^ 2} ≤ ENNReal.ofReal (η₀ / ε ^ 2) := by
-    have h := mul_meas_ge_le_integral_of_nonneg (Eventually.of_forall fun ω => sq_nonneg (Y ω))
-      hYint (ε ^ 2)
-    rw [← ofReal_measureReal]
-    refine ENNReal.ofReal_le_ofReal ?_
-    rw [le_div_iff₀ (by positivity), mul_comm]
-    exact h.trans hY2
+  have hcheb : μ {ω | ε ^ 2 ≤ Y ω ^ 2} ≤ ENNReal.ofReal (η₀ / ε ^ 2) :=
+    (measure_ge_le_ofReal_integral_div (Eventually.of_forall fun ω => sq_nonneg (Y ω)) hYint
+      (by positivity)).trans
+      (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right hY2 (by positivity)))
   calc μ {ω | ε ≤ |∑ i ∈ Finset.range (ρ ω), x i ω - ∑ i ∈ Finset.range (σ ω), x i ω|}
       ≤ μ ({ω | η₀ < ∑ j ∈ Finset.Ico (σ ω) (ρ ω), c j ω} ∪ {ω | ε ^ 2 ≤ Y ω ^ 2}) := by
         refine measure_mono_ae ?_
@@ -1102,8 +1107,6 @@ theorem tendsto_measure_exists_abs_gt_of_lindeberg {m : MeasurableSpace Ω} {μ 
         by_cases h : ε < |ξ n i ω| <;> simp [h]
       rw [this]
       exact (hL2 n i).integrable_sq.indicator (hset n i)
-    have h := mul_meas_ge_le_integral_of_nonneg (Eventually.of_forall fun ω =>
-      mul_nonneg (sq_nonneg (ξ n i ω)) (Set.indicator_nonneg (by simp) ω)) hint (ε ^ 2)
     have hsub : {ω | ε < |ξ n i ω|} ⊆
         {ω | ε ^ 2 ≤ (ξ n i ω) ^ 2 * Set.indicator {ω' | ε < |ξ n i ω'|} 1 ω} := by
       intro ω hω
@@ -1111,14 +1114,9 @@ theorem tendsto_measure_exists_abs_gt_of_lindeberg {m : MeasurableSpace Ω} {μ 
       rw [Set.indicator_of_mem (show ω ∈ {ω' | ε < |ξ n i ω'|} from hω), Pi.one_apply,
         mul_one]
       exact (pow_le_pow_left₀ hε.le hω.le 2).trans (sq_abs _).le
-    calc μ {ω | ε < |ξ n i ω|} ≤ μ {ω | ε ^ 2 ≤
-          (ξ n i ω) ^ 2 * Set.indicator {ω' | ε < |ξ n i ω'|} 1 ω} := measure_mono hsub
-      _ = ENNReal.ofReal (μ.real {ω | ε ^ 2 ≤
-          (ξ n i ω) ^ 2 * Set.indicator {ω' | ε < |ξ n i ω'|} 1 ω}) := (ofReal_measureReal).symm
-      _ ≤ ENNReal.ofReal (a n i / ε ^ 2) := by
-          refine ENNReal.ofReal_le_ofReal ?_
-          rw [le_div_iff₀ (by positivity), mul_comm]
-          exact h
+    exact (measure_mono hsub).trans (measure_ge_le_ofReal_integral_div (Eventually.of_forall
+      fun ω => mul_nonneg (sq_nonneg (ξ n i ω)) (Set.indicator_nonneg (by simp) ω)) hint
+      (by positivity))
   have hupper : ∀ n, μ {ω | ∃ i < n, ε < |ξ n i ω|} ≤
       ENNReal.ofReal ((∑ i ∈ Finset.range n, a n i) / ε ^ 2) := by
     intro n
