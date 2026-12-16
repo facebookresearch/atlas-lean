@@ -34,9 +34,6 @@ interval $[-a, a]$. It is empty when $a < 0$. -/
 noncomputable def symmetricInterval (a : ℝ) : Set (EuclideanSpace ℝ (Fin 1)) :=
   lineIsometry.symm ⁻¹' Set.Icc (-a) a
 
-theorem symmetricInterval_measurable (a : ℝ) : MeasurableSet (symmetricInterval a) :=
-  measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable
-
 theorem symmetricInterval_convex (a : ℝ) : Convex ℝ (symmetricInterval a) :=
   (convex_Icc (-a) a).linear_preimage lineIsometry.symm.toLinearMap
 
@@ -47,8 +44,9 @@ theorem symmetricInterval_convex (a : ℝ) : Convex ℝ (symmetricInterval a) :=
 
 theorem symmetricInterval_volume (a : ℝ) : volume (symmetricInterval a) =
     ENNReal.ofReal (2 * a) := by
-  rw [← lineIsometry.measurePreserving.measure_preimage
-    (symmetricInterval_measurable a).nullMeasurableSet]
+  have hms : MeasurableSet (symmetricInterval a) :=
+    measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable
+  rw [← lineIsometry.measurePreserving.measure_preimage hms.nullMeasurableSet]
   rw [lineIsometry_preimage_symmetricInterval, Real.volume_Icc]
   congr 1
   ring
@@ -143,7 +141,8 @@ theorem uniformInterval_logConcave {a : ℝ} (ha : 0 < a) :
     IsLogConcaveDensity ((symmetricInterval a).indicator
       (fun _ => (volume (symmetricInterval a))⁻¹.toReal)) := by
   apply isLogConcaveDensity_indicator_const
-    (symmetricInterval_convex a) (symmetricInterval_measurable a)
+    (symmetricInterval_convex a)
+    (measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable)
   rw [symmetricInterval_volume, ENNReal.toReal_inv,
     ENNReal.toReal_ofReal (by positivity)]
   positivity
@@ -162,7 +161,8 @@ theorem uniformInterval_sqrt_three_isIsotropicLogConcave :
     exact ne_of_gt (by positivity)
   refine ⟨uniformInterval_probability ha,
     ⟨_, uniformInterval_logConcave ha,
-      cond_eq_withDensity_indicator volume (symmetricInterval_measurable _) hv⟩,
+      cond_eq_withDensity_indicator volume
+        (measurableSet_Icc.preimage lineIsometry.symm.continuous.measurable) hv⟩,
     ?_, ?_⟩
   · intro i
     exact ⟨uniformInterval_integrable_coord ha i, uniformInterval_mean ha.le i⟩
