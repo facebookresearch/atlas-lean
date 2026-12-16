@@ -45,7 +45,7 @@ theorem limitPost_toProduct :
       H.map (sequentialLimitToProduct A) ≫ piComparison H (fun m : ℕ => A.obj (op m)) := by
   apply Pi.hom_ext
   intro m
-  rw [Category.assoc, sequentialLimitToProduct_π, limit.post_π,
+  erw [Category.assoc, sequentialLimitToProduct_π, limit.post_π,
     Category.assoc, piComparison_comp_π, ← H.map_comp, sequentialLimitToProduct_π]
 
 end ProductFace
