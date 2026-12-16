@@ -33,12 +33,15 @@ namespace Cslib.Algorithms.Lean.UndirectedDepthFirstSearch
 
 universe u
 
-/-- **The procedure DFS carries out left-first depth-first search.** Let $V$ be a set with
-decidable equality and a hash function, let $G$ be a connected simple graph on $V$, let $A$ be a
-directed adjacency graph on $V$ that is an adjacency structure of $G$, and let $s \in V$. Then the
-depth-first search of $A$ from $s$ has a result, and every result $\tau$ satisfies the following
-two conditions, in which the left-first search is the left-first depth-first search of $A$ from
-the list of roots consisting of $s$ alone.
+/-- **The procedure DFS and left-first depth-first search.** Hopcroft and Tarjan state that the
+procedure DFS performs a depth-first search of any undirected graph, and that on a connected
+undirected graph with $n$ vertices it numbers the vertices $1, 2, \dots, n$ in the order in which
+the search reaches them; in the form stated here: let $V$ be a set with decidable equality and a
+hash function, let $G$ be a connected simple graph on $V$, let $A$ be a directed adjacency graph on
+$V$ that is an adjacency structure of $G$, and let $s \in V$; then the depth-first search of $A$
+from $s$ has a result, and every result $\tau$ satisfies the following two conditions, in which
+the left-first search is the left-first depth-first search of $A$ from the list of roots
+consisting of $s$ alone.
 
 1. Every $v \in V$ occurs in the list of the vertices in the order in which the left-first search
    discovers them, and $\mathrm{NUMBER}(v) = k + 1$ for the numbering $\mathrm{NUMBER}$ of
