@@ -17,7 +17,7 @@ This node covers the inversion step in the proof of the uniform local normal app
 
 ## Expansion
 
-- Define, for real $y$, the probability $p_{n,y}$ in the local-limit bound (81) as $p_{n,\lfloor y\rfloor}$ (used without definition in Flajolet and Sedgewick, 2009, Section IX.9, Definition IX.4, Eq. (81), p. 695).
+- Define, for real $y$, the probability $p_{n,y}$ in the local-limit bound (81) as $p_{n,\lfloor y\rfloor}$ (used without proof in Flajolet and Sedgewick, 2009, Section IX.9, Definition IX.4, Eq. (81), p. 695).
 - Prove that $p_{n,k}=\frac1{2\pi}\int_{-\pi}^{\pi}p_n(e^{it})e^{-ikt}\,dt$ for every integer $k\ge0$ (stated without proof in Flajolet and Sedgewick, 2009, Section IX.9, Eq. (83), p. 696).
 - Prove that the [mean and variance](quasi-power-moments.md) of $X_n$ satisfy $\mu_n=\beta_nm(B)+m(A)+O(\kappa_n^{-1})$ and $\sigma_n^2=\beta_nv(B)+v(A)+O(\kappa_n^{-1})$ (Flajolet and Sedgewick, 2009, Section IX.5, Theorem IX.8, Eq. (29), p. 645).
 - Prove that $\left|\frac1{2\pi}\int_{\theta_0\le|t|\le\pi}p_n(e^{it})e^{-ikt}\,dt\right|\le K^{-\beta_n}$ for every integer $k$ (stated without proof in Flajolet and Sedgewick, 2009, Section IX.9, proof of Theorem IX.14, p. 696).
