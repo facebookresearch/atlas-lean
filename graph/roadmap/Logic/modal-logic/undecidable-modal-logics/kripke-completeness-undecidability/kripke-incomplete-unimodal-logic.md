@@ -4,9 +4,7 @@ Let $i$ be a positive integer and $\mathcal L_{\{i\}}$ the set of formulas of [n
 
 ## Remarks
 
-The source states: "If $m \geqslant 3$, let $\gamma \in \mathrm{Fla}_{\{m\}}$ be such that $K_{\{m\}}(\gamma)$ is incomplete ([1], [5])." (Thomason, p. 344).
-
-Holliday and Litak state: "Kripke incompleteness was first demonstrated with a bimodal logic [Thomason, 1972], shortly thereafter with complicated unimodal logics [Fine, 1974, Thomason, 1974a]" (p. 2), and "**Theorem 2.4** (van Benthem 1979). The logic vB is Kripke incomplete." (p. 10), for [van Benthem's logic](../completeness-undecidability/van-benthem-logic.md).
+The source's claims beyond the statement above. Holliday and Litak recall that the first Kripke incomplete logic to be found was bimodal [Thomason, 1972] and that complicated unimodal examples soon followed [Fine, 1974, Thomason, 1974a] (p. 2), and they give van Benthem's theorem that the logic vB, [van Benthem's logic](../completeness-undecidability/van-benthem-logic.md), is Kripke incomplete (Theorem 2.4, p. 10).
 
 ## Depends on
 
@@ -19,7 +17,7 @@ None.
 
 ## Expansion
 
-A good expansion links a page for one such formula $\gamma$ and the proof of its Kripke incompleteness. Thomason cites the logics of K. Fine and of S. K. Thomason in *Theoria* 40 (1974), which were not read. Holliday and Litak prove that [van Benthem's logic](../completeness-undecidability/van-benthem-logic.md) is Kripke incomplete (Theorem 2.4, p. 10), from Lemma 2.1 (p. 8: every Kripke frame that validates vB validates $\Box\Diamond\top \to \Box\bot$) and Lemma 2.3 (p. 10: on the [van Benthem general frame](../completeness-undecidability/van-benthem-frame-logic.md) the vB-axiom is valid and $\Box\Diamond\top \to \Box\bot$ is not); they define Kripke completeness as $L = \mathrm{Log}(\mathcal F)$ for some class $\mathcal F$ of Kripke frames (p. 7).
+A good expansion links a page for one such formula $\gamma$ and the proof of its Kripke incompleteness. Thomason cites the logics of K. Fine and of S. K. Thomason in *Theoria* 40 (1974), which were not read. Holliday and Litak prove that [van Benthem's logic](../completeness-undecidability/van-benthem-logic.md) is Kripke incomplete (Theorem 2.4, p. 10), from Lemma 2.1 (p. 8: $\Box\Diamond\top \to \Box\bot$ is valid on each Kripke frame on which vB is valid) and Lemma 2.3 (p. 10: on the [van Benthem general frame](../completeness-undecidability/van-benthem-frame-logic.md) the vB-axiom is valid and $\Box\Diamond\top \to \Box\bot$ is not); they define Kripke completeness as $L = \mathrm{Log}(\mathcal F)$ for some class $\mathcal F$ of Kripke frames (p. 7).
 
 ## Sources
 

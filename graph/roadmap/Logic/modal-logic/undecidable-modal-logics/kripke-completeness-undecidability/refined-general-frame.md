@@ -6,8 +6,6 @@ The page assumes that $S$ is finite.
 
 ## Remarks
 
-The source states: "A general frame $(W, P)$ is *connected* if the smallest equivalence relation containing all the $\prec_i$'s is $W \times W$, and *refined* if $P$ is the basis of a Hausdorff topology on $W$ such that each $\prec_i$ is closed in $W \times W$ (cf. [4] for a more explicit definition)." (Thomason, p. 342).
-
 The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
 
 ## Depends on

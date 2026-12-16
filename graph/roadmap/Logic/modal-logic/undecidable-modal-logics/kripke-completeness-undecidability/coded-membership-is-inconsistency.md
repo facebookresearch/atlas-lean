@@ -1,6 +1,6 @@
 # Under the coding conditions, n ∈ C exactly when β ∧ ¬αₙ axiomatizes an inconsistent logic
 
-Let $\mathcal L_2$ be the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $\{1, 2\}$, write $\mathbf K_2$ for $\mathbf K_{\{1, 2\}}$, and write $\mathbf K_2 \oplus \{\beta\}$ for the least normal modal logic in this signature that contains $\beta \in \mathcal L_2$. Let $C$ be a recursively enumerable set of positive integers, $\beta \in \mathcal L_2$, and $\alpha_1, \alpha_2, \ldots$ a computable sequence of formulas of $\mathcal L_2$ such that:
+Let $\mathcal L_2$ be the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $\{1, 2\}$, write $\mathbf K_2$ for $\mathbf K_{\{1, 2\}}$, and write $\mathbf K_2 \oplus \{\beta\}$ for the least normal modal logic in this signature that contains $\beta \in \mathcal L_2$. Let $C$ be a recursively enumerable set of positive integers, $\beta \in \mathcal L_2$, and $\alpha_1, \alpha_2, \ldots$ a computable sequence in $\mathcal L_2$ with the following two properties:
 
 1. for every positive integer $n$, $n \in C$ if and only if $\alpha_n$ is a thesis of $\mathbf K_2 \oplus \{\beta\}$;
 2. for every [connected](connected-general-frame.md), [refined](refined-general-frame.md) [general frame](general-frames-for-polymodal-logics.md) $(\mathbf W, P)$ for $\mathbf K_2$ on which $\beta$ is valid, and every positive integer $n$, $\alpha_n$ is valid on $(\mathbf W, P)$ or $\neg\alpha_n$ is valid on $(\mathbf W, P)$.
@@ -11,9 +11,9 @@ The page assumes that formulas are coded by natural numbers through a Gödel num
 
 ## Remarks
 
-The source states: "Let $C$ be any recursively enumerable set and let $\beta, \alpha_1, \alpha_2, \ldots$ be as in the lemma. If $n \in C$, then $K_2(\beta) \vdash \alpha_n$ so $K_2(\beta \wedge \neg\alpha_n)$ is inconsistent and $\beta \wedge \neg\alpha_n \notin A_2$. Conversely, if $n \notin C$, then $\neg K_2(\beta) \vdash \alpha_n$, so there is a connected, refined, general frame $(W, P)$ such that $(W, P) \models \beta$ but $\neg(W, P) \models \alpha_n$. Because of (\*\*), $(W, P) \models \beta \wedge \neg\alpha_n$, so $K_2(\beta \wedge \neg\alpha_n)$ is consistent and $\beta \wedge \neg\alpha_n \in A_2$. Thus $(\forall n)(n \in C \Leftrightarrow \beta \wedge \neg\alpha_n \notin A_2)$." (Thomason, p. 344), with "$A_m = \{\beta \in \mathrm{Fla}_m \mid K_m(\beta) \text{ is consistent}\}$" (p. 343). Conditions 1 and 2 are the source's (\*) and (\*\*) for $m = 2$ (p. 343), which the lemma provides: [a bimodal axiom and a computable sequence of formulas that code a recursively enumerable set](bimodal-coding-of-recursively-enumerable-sets.md).
+The source's claims beyond the statement above. The source draws this conclusion in its proof of part (a) of the Theorem, arguing as follows (Thomason, p. 344). If $n \in C$, then $\alpha_n$ is a thesis of $\mathbf K_2 \oplus \{\beta\}$, so $\mathbf K_2 \oplus \{\beta \wedge \neg\alpha_n\}$ is inconsistent. If $n \notin C$, some connected, refined general frame validates $\beta$ but not $\alpha_n$; by condition 2 it then validates $\beta \wedge \neg\alpha_n$, so $\mathbf K_2 \oplus \{\beta \wedge \neg\alpha_n\}$ is consistent. Conditions 1 and 2 are the source's (\*) and (\*\*) for $m = 2$ (p. 343), which the lemma provides: [a bimodal axiom and a computable sequence of formulas that code a recursively enumerable set](bimodal-coding-of-recursively-enumerable-sets.md).
 
-The page adds the coding of formulas and the readings of "recursively enumerable" and of a recursive sequence through multi-stack machines.
+The page adds the coding of formulas and the readings of recursive enumerability and of computable sequences through multi-stack machines.
 
 ## Depends on
 

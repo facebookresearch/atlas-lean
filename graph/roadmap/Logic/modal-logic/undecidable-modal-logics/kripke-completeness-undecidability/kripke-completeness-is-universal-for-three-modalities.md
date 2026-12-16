@@ -6,9 +6,9 @@ The page assumes that formulas are coded by natural numbers through a Gödel num
 
 ## Remarks
 
-The source states: "Let $A_m = \{\beta \in \mathrm{Fla}_m \mid K_m(\beta) \text{ is consistent}\}$ and $B_m = \{\beta \in \mathrm{Fla}_m \mid K_m(\beta) \text{ is complete}\}$. Our main result is the following. THEOREM. (a) $A_1$ is recursive, but $A_m$ is co-universal for all $m \geqslant 2$. (b) $B_m$ is universal for all $m \geqslant 3$." (Thomason, p. 343), where "A set $C$ is *reducible* (or *many-one reducible*, in the usual terminology) to another set $D$ if there is a recursive (that is, effectively calculable) function $f$ such that $(\forall n)(n \in C \Leftrightarrow f(n) \in D)$, and $D$ is *universal* (respectively, *co-universal*) if every recursively enumerable set is reducible to $D$ (respectively, to the complement of $D$)." (p. 342), and "We identify formulas with natural numbers via a suitable Gödel numbering of $\mathrm{Fla}_N$." (p. 343). Its proof of part (b) ends: "Thus we have $n \in C \Leftrightarrow (\beta \wedge \neg\alpha_n \wedge \gamma) \in B_m$, and $C$ is reducible to $B_m$." (p. 344). The page states part (b); part (a) for $m \geqslant 2$ is [consistency of finitely axiomatized polymodal logics is undecidable](../completeness-undecidability/consistency-of-finitely-axiomatized-logics.md).
+The source's claims beyond the statement above. Part (a) of the same Theorem says that $A_1$ is recursive while $A_m$ is co-universal for every $m \geqslant 2$, where $A_m$ is the set of $\beta \in \mathcal L_m$ with $\mathbf K_m \oplus \{\beta\}$ consistent (Thomason, p. 343); for $m \geqslant 2$ this is [consistency of finitely axiomatized polymodal logics is undecidable](../completeness-undecidability/consistency-of-finitely-axiomatized-logics.md). The source identifies formulas with natural numbers through a Gödel numbering that it leaves unspecified (p. 343).
 
-The page adds the coding of formulas and the readings of "recursively enumerable" and "recursive function" through multi-stack machines.
+The page adds the coding of formulas and the readings of recursive enumerability and of recursive functions through multi-stack machines.
 
 ## Depends on
 

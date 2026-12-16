@@ -6,13 +6,11 @@ $$
 W \setminus X \in P, \qquad X \cup Y \in P, \qquad \{w \in W : v \in X \text{ for every } v \in W \text{ with } w \prec_i v\} \in P.
 $$
 
-A *valuation for* $(\mathbf W, P)$ is a valuation $\theta$ for $\mathbf W$, as on [Kripke frames for normal polymodal logics](kripke-frames-for-polymodal-logics.md), such that $\theta(\alpha) \in P$ for every $\alpha \in \mathcal L_S$. A formula $\beta \in \mathcal L_S$ is *valid* on $(\mathbf W, P)$, written $(\mathbf W, P) \models \beta$, if $\theta(\beta) = W$ for every valuation $\theta$ for $(\mathbf W, P)$.
+A *valuation for* $(\mathbf W, P)$ means a valuation $\theta$ for $\mathbf W$, as on [Kripke frames for normal polymodal logics](kripke-frames-for-polymodal-logics.md), with $\theta(\alpha) \in P$ for every $\alpha \in \mathcal L_S$. A formula $\beta \in \mathcal L_S$ is *valid* on $(\mathbf W, P)$, written $(\mathbf W, P) \models \beta$, if $\theta(\beta) = W$ for every valuation $\theta$ for $(\mathbf W, P)$.
 
 The page assumes that $S$ is finite.
 
 ## Remarks
-
-The source states: "A *general frame* $(W, P)$ for $K_S$ consists of a Kripke frame $W$ together with a non-empty family $P \subseteq P(W)$ such that $X \in P \Rightarrow W - X \in P$, $X, Y \in P \Rightarrow X \cup Y \in P$, $X \in P \Rightarrow \{w \mid (\forall v)(w \prec_i v \Rightarrow v \in X)\} \in P$ $(i \in S)$. A valuation for $(W, P)$ is a valuation $\theta$ for $W$ such that $\theta(\alpha) \in P$ for each $\alpha \in \mathrm{Fla}_S$, and $(W, P) \models \beta$ if $\theta(\beta) = W$ for every such $\theta$." (Thomason, p. 342).
 
 The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
 
