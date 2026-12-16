@@ -21,14 +21,18 @@ returns from skilled labour, which moves towards the region that pays the higher
 Shipping a manufactured good to the other region costs a fixed fraction of it (an iceberg cost).
 For a given share of the skilled workers in the first region, an instantaneous equilibrium solves
 six equations for the regions' incomes, price indices and skilled wages, and a steady state is an
-instantaneous equilibrium at which no one migrates. `krugmanCorePeripheryModel` gives these data,
-in Robert-Nicoud's normalization, with their specification.
+instantaneous equilibrium at which no one migrates.
+`Domains.Economics.KrugmanCorePeriphery.modelData` gives these data, in Robert-Nicoud's
+normalization, for any real parameters, and `krugmanCorePeripheryModel` gives them with their
+specification for the parameters of the source.
 
 ## Main definitions
 
-* `krugmanCorePeripheryModel μ σ T γ hμ hσ hT hγ`: the model's data for the expenditure share
-  `μ`, the elasticity of substitution `σ`, the iceberg cost `T` and the migration speed `γ`, with
-  their specification.
+* `Domains.Economics.KrugmanCorePeriphery.modelData μ σ T γ`: the model's data for the expenditure
+  share `μ`, the elasticity of substitution `σ`, the iceberg cost `T` and the migration speed `γ`,
+  any real numbers.
+* `krugmanCorePeripheryModel μ σ T γ hμ hσ hT hγ`: the same data with their specification, for
+  `0 < μ < 1`, `σ > 1`, `T > 1` and `γ > 0`.
 
 ## References
 
@@ -44,8 +48,8 @@ open scoped Interval
 namespace WantedExt.Economics.KrugmanCorePeripheryWanted
 
 -- The variables of an instantaneous equilibrium: the two regions' incomes, price indices and
--- skilled wages. It has no docstring, and so no page of its own: the docstring of
--- `krugmanCorePeripheryModel` states it.
+-- skilled wages. It has no docstring, and so no page of its own: the docstrings of
+-- `Domains.Economics.KrugmanCorePeriphery.modelData` and `krugmanCorePeripheryModel` state it.
 @[nolint docBlame]
 structure InstantaneousData where
   income₁ : ℝ
@@ -61,8 +65,8 @@ attribute [nolint docBlame] InstantaneousData.income₁ InstantaneousData.income
   InstantaneousData.wage₂
 
 -- The data of the model: its functional forms, normalizations, populations, equilibrium
--- conditions, migration and steady states. The docstring of `krugmanCorePeripheryModel`
--- states them.
+-- conditions, migration and steady states. The docstrings of
+-- `Domains.Economics.KrugmanCorePeriphery.modelData` and `krugmanCorePeripheryModel` state them.
 @[nolint docBlame]
 structure ModelData where
   utility : ℝ → ℝ → ℝ
@@ -93,6 +97,92 @@ attribute [nolint docBlame] ModelData.utility ModelData.compositeConsumption
   ModelData.agriculturalTradeCost ModelData.manufacturingCost ModelData.IsInstantaneous
   ModelData.realWage ModelData.migration ModelData.IsSteadyState ModelData.equalWageShares
 
+end WantedExt.Economics.KrugmanCorePeripheryWanted
+
+namespace Domains.Economics.KrugmanCorePeriphery
+
+open WantedExt.Economics.KrugmanCorePeripheryWanted
+
+/-- **Data of Krugman's core–periphery model.** Let $\mu$, $\sigma$, $T$ and $\gamma$ be real
+numbers: the expenditure share of manufactures, the elasticity of substitution between varieties,
+the iceberg trade cost and the speed of migration. The data of the two-region core–periphery model
+with these parameters are the following; all powers are real powers, and an integral whose
+integrand is not integrable is read as $0$.
+
+- Utility is $U(C_A, C_M) = C_A^{1-\mu} C_M^{\mu}$, and the composite consumption of a
+  consumption profile $c$ over the varieties $i$ from $0$ to $n$ is
+  $\left(\int_0^n c(i)^{1-1/\sigma}\, di\right)^{1/(1-1/\sigma)}$.
+- The variable and fixed labour requirements are $r = 1 - 1/\sigma$ and $F = \mu/\sigma$, skilled
+  labour is $L = \mu$, unskilled labour is $L_U = 1 - \mu$, and the mass of varieties is $1$.
+- When a share $\lambda$ of the skilled workers lives in region $1$, the skilled populations of
+  the two regions are $\mu\lambda$ and $\mu(1-\lambda)$; the unskilled populations are $L_U/2$
+  each.
+- Agricultural output equals the labour input, agricultural wages and prices are $1$ in both
+  regions, and the agricultural trade factor is $1$.
+- A manufacturing firm that pays the wage $w$ and produces $x$ has cost $w(F + r x)$.
+- An instantaneous equilibrium at a share $\lambda$ consists of incomes $Y_1, Y_2$, price indices
+  $G_1, G_2$ and wages $w_1, w_2$ such that $\lambda \in [0, 1]$, $w_1, w_2, G_1, G_2 > 0$ and
+  $Y_1 = \mu\lambda w_1 + (1-\mu)/2$, $Y_2 = \mu(1-\lambda) w_2 + (1-\mu)/2$,
+  $G_1^{1-\sigma} = \lambda w_1^{1-\sigma} + (1-\lambda)(T w_2)^{1-\sigma}$,
+  $G_2^{1-\sigma} = \lambda (T w_1)^{1-\sigma} + (1-\lambda) w_2^{1-\sigma}$,
+  $w_1^{\sigma} = Y_1 G_1^{\sigma-1} + T^{1-\sigma} Y_2 G_2^{\sigma-1}$ and
+  $w_2^{\sigma} = T^{1-\sigma} Y_1 G_1^{\sigma-1} + Y_2 G_2^{\sigma-1}$.
+- The real wage of a wage $w$ at a price index $G$ is $w G^{-\mu}$. Migration at a share
+  $\lambda$ is $\gamma\lambda(1-\lambda)(v_1 - v_2)$, where $v_j = w_j G_j^{-\mu}$ is the real
+  wage in region $j$.
+- A steady state is an instantaneous equilibrium at which migration is $0$, and $\mathcal L_0$ is
+  the set of shares $\lambda \in [0, 1]$ at which some instantaneous equilibrium has $v_1 = v_2$.
+
+Source: [F. Robert-Nicoud, *The structure of simple 'New Economic Geography' models (or, On
+identical twins)* (§§2.1–2.5, (1), (2), (11), (12), (14) and (15))][robertnicoud2005structure],
+stated there for $0 < \mu < 1$, $\sigma > 1$, $T > 1$ and $\gamma > 0$; here the parameters are
+any real numbers. -/
+noncomputable def modelData (μ σ T γ : ℝ) : ModelData :=
+  let inst : ℝ → InstantaneousData → Prop := fun lam e =>
+    lam ∈ Set.Icc 0 1 ∧
+    0 < e.wage₁ ∧ 0 < e.wage₂ ∧ 0 < e.priceIndex₁ ∧ 0 < e.priceIndex₂ ∧
+    e.income₁ = μ * lam * e.wage₁ + (1 - μ) / 2 ∧
+    e.income₂ = μ * (1 - lam) * e.wage₂ + (1 - μ) / 2 ∧
+    e.priceIndex₁ ^ (1 - σ) =
+      lam * e.wage₁ ^ (1 - σ) + (1 - lam) * (T * e.wage₂) ^ (1 - σ) ∧
+    e.priceIndex₂ ^ (1 - σ) =
+      lam * (T * e.wage₁) ^ (1 - σ) + (1 - lam) * e.wage₂ ^ (1 - σ) ∧
+    e.wage₁ ^ σ = e.income₁ * e.priceIndex₁ ^ (σ - 1) +
+      T ^ (1 - σ) * e.income₂ * e.priceIndex₂ ^ (σ - 1) ∧
+    e.wage₂ ^ σ = T ^ (1 - σ) * e.income₁ * e.priceIndex₁ ^ (σ - 1) +
+      e.income₂ * e.priceIndex₂ ^ (σ - 1)
+  let realWage : ℝ → ℝ → ℝ := fun w G => w * G ^ (-μ)
+  let migration : ℝ → InstantaneousData → ℝ := fun lam e =>
+    γ * lam * (1 - lam) * (realWage e.wage₁ e.priceIndex₁ - realWage e.wage₂ e.priceIndex₂)
+  { utility := fun C_A C_M => C_A ^ (1 - μ) * C_M ^ μ
+    compositeConsumption := fun n c =>
+      (∫ i in (0 : ℝ)..n, c i ^ (1 - 1 / σ)) ^ (1 / (1 - 1 / σ))
+    marginalLabor := 1 - 1 / σ
+    fixedLabor := μ / σ
+    skilledLabor := μ
+    unskilledLabor := 1 - μ
+    varietyMass := 1
+    skilledPopulation := fun lam => (μ * lam, μ * (1 - lam))
+    unskilledPopulation := ((1 - μ) / 2, (1 - μ) / 2)
+    agriculturalOutput := fun l => l
+    agriculturalWage := (1, 1)
+    agriculturalPrice := (1, 1)
+    agriculturalTradeCost := 1
+    manufacturingCost := fun w x => w * (μ / σ + (1 - 1 / σ) * x)
+    IsInstantaneous := inst
+    realWage := realWage
+    migration := migration
+    IsSteadyState := fun lam e => inst lam e ∧ migration lam e = 0
+    equalWageShares := {lam : ℝ | lam ∈ Set.Icc 0 1 ∧
+      ∃ e : InstantaneousData, inst lam e ∧
+        realWage e.wage₁ e.priceIndex₁ = realWage e.wage₂ e.priceIndex₂} }
+
+end Domains.Economics.KrugmanCorePeriphery
+
+namespace WantedExt.Economics.KrugmanCorePeripheryWanted
+
+-- `hμ`, `hσ`, `hT` and `hγ` belong to the statement; `modelData` needs none of them.
+set_option linter.unusedVariables false in
 /-- **Krugman's core–periphery model.** For `0 < μ < 1`, `1 < σ`, iceberg cost
 `T > 1` and migration speed `γ > 0`, the definition specifies a two-region reduced-form
 model. Agricultural output equals labor input `l` for `l ≥ 0`; agricultural wages
@@ -133,6 +223,7 @@ Intended source: F. Robert-Nicoud, "The structure of simple ‘New Economic Geog
 (or, On identical twins)", Journal of Economic Geography 5(2):201–234 (2005),
 https://doi.org/10.1093/jnlecg/lbh037, published version, Sections 2.1–2.5,
 equations (1), (2), (11), (12), (14) and (15). -/
+@[nolint unusedArguments]
 noncomputable def krugmanCorePeripheryModel (μ σ T γ : ℝ)
     (hμ : μ ∈ Set.Ioo 0 1) (hσ : 1 < σ) (hT : 1 < T) (hγ : 0 < γ) :
     { data : ModelData //
@@ -178,53 +269,9 @@ noncomputable def krugmanCorePeripheryModel (μ σ T γ : ℝ)
       (data.equalWageShares = {lam : ℝ | lam ∈ Set.Icc 0 1 ∧
         ∃ e : InstantaneousData, data.IsInstantaneous lam e ∧
           data.realWage e.wage₁ e.priceIndex₁ = data.realWage e.wage₂ e.priceIndex₂}) } :=
-  let inst : ℝ → InstantaneousData → Prop := fun lam e =>
-    lam ∈ Set.Icc 0 1 ∧
-    0 < e.wage₁ ∧ 0 < e.wage₂ ∧ 0 < e.priceIndex₁ ∧ 0 < e.priceIndex₂ ∧
-    e.income₁ = μ * lam * e.wage₁ + (1 - μ) / 2 ∧
-    e.income₂ = μ * (1 - lam) * e.wage₂ + (1 - μ) / 2 ∧
-    e.priceIndex₁ ^ (1 - σ) =
-      lam * e.wage₁ ^ (1 - σ) + (1 - lam) * (T * e.wage₂) ^ (1 - σ) ∧
-    e.priceIndex₂ ^ (1 - σ) =
-      lam * (T * e.wage₁) ^ (1 - σ) + (1 - lam) * e.wage₂ ^ (1 - σ) ∧
-    e.wage₁ ^ σ = e.income₁ * e.priceIndex₁ ^ (σ - 1) +
-      T ^ (1 - σ) * e.income₂ * e.priceIndex₂ ^ (σ - 1) ∧
-    e.wage₂ ^ σ = T ^ (1 - σ) * e.income₁ * e.priceIndex₁ ^ (σ - 1) +
-      e.income₂ * e.priceIndex₂ ^ (σ - 1)
-  let realWage : ℝ → ℝ → ℝ := fun w G => w * G ^ (-μ)
-  let migration : ℝ → InstantaneousData → ℝ := fun lam e =>
-    γ * lam * (1 - lam) * (realWage e.wage₁ e.priceIndex₁ - realWage e.wage₂ e.priceIndex₂)
-  ⟨{ utility := fun C_A C_M => C_A ^ (1 - μ) * C_M ^ μ
-     compositeConsumption := fun n c =>
-       (∫ i in (0 : ℝ)..n, c i ^ (1 - 1 / σ)) ^ (1 / (1 - 1 / σ))
-     marginalLabor := 1 - 1 / σ
-     fixedLabor := μ / σ
-     skilledLabor := μ
-     unskilledLabor := 1 - μ
-     varietyMass := 1
-     skilledPopulation := fun lam => (μ * lam, μ * (1 - lam))
-     unskilledPopulation := ((1 - μ) / 2, (1 - μ) / 2)
-     agriculturalOutput := fun l => l
-     agriculturalWage := (1, 1)
-     agriculturalPrice := (1, 1)
-     agriculturalTradeCost := 1
-     manufacturingCost := fun w x => w * (μ / σ + (1 - 1 / σ) * x)
-     IsInstantaneous := inst
-     realWage := realWage
-     migration := migration
-     IsSteadyState := fun lam e => inst lam e ∧ migration lam e = 0
-     equalWageShares := {lam : ℝ | lam ∈ Set.Icc 0 1 ∧
-       ∃ e : InstantaneousData, inst lam e ∧
-         realWage e.wage₁ e.priceIndex₁ = realWage e.wage₂ e.priceIndex₂} },
-    by
-      -- The statement keeps the parameter ranges, though the definition itself does not need
-      -- them.
-      have _ := hμ
-      have _ := hσ
-      have _ := hT
-      have _ := hγ
-      exact ⟨fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩,
-        fun _ _ => rfl, ⟨rfl, fun _ _ => rfl, rfl, rfl, rfl⟩, fun _ _ _ _ => rfl,
-        fun _ _ => Iff.rfl, fun _ _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ => Iff.rfl, rfl⟩⟩
+  ⟨Domains.Economics.KrugmanCorePeriphery.modelData μ σ T γ,
+    ⟨fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, fun _ _ => rfl,
+      ⟨rfl, fun _ _ => rfl, rfl, rfl, rfl⟩, fun _ _ _ _ => rfl, fun _ _ => Iff.rfl,
+      fun _ _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ => Iff.rfl, rfl⟩⟩
 
 end WantedExt.Economics.KrugmanCorePeripheryWanted

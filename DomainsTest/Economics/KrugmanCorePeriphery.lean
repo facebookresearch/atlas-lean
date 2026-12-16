@@ -27,9 +27,15 @@ For expenditure share `0 < μ < 1`, elasticity `σ > 1`, iceberg cost `T > 1` an
 * at a corner share, `0` or `1`, every instantaneous equilibrium is a steady state, as migration
   vanishes there;
 * there is no instantaneous equilibrium at the share `2`, which lies outside `[0, 1]`.
+
+For the general data `modelData`, outside those parameter ranges:
+
+* for any `μ` and `γ`, any `σ ≠ 1` and any `T > 0`, the even split is a share at which real wages
+  are equal, by the same symmetric instantaneous equilibrium;
+* with migration speed `γ = 0`, every instantaneous equilibrium is a steady state.
 -/
 
-open WantedExt.Economics.KrugmanCorePeripheryWanted
+open WantedExt.Economics.KrugmanCorePeripheryWanted Domains.Economics.KrugmanCorePeriphery
 
 namespace DomainsTest.Economics.KrugmanCorePeriphery
 
@@ -88,5 +94,34 @@ example (e : InstantaneousData) :
   rw [hinst]
   rintro ⟨⟨-, h⟩, -⟩
   norm_num at h
+
+-- For any `μ` and `γ`, any `σ ≠ 1` and any `T > 0`, the even split is a share at which real wages
+-- are equal: wages `1`, incomes `1/2` and price indices `G` with
+-- `G ^ (1 - σ) = (1 + T ^ (1 - σ)) / 2` form an instantaneous equilibrium of the general data.
+example (σ T : ℝ) (hσ : σ ≠ 1) (hT : 0 < T) :
+    (1 / 2 : ℝ) ∈ (modelData μ σ T γ).equalWageShares := by
+  have ha0 : 0 < (1 + T ^ (1 - σ)) / 2 := by positivity
+  have hs : (1 - σ) ≠ 0 := sub_ne_zero.mpr (Ne.symm hσ)
+  set a : ℝ := (1 + T ^ (1 - σ)) / 2 with ha
+  set G : ℝ := a ^ (1 / (1 - σ)) with hG
+  have hG0 : 0 < G := Real.rpow_pos_of_pos ha0 _
+  have hG1 : G ^ (1 - σ) = a := by
+    rw [hG, ← Real.rpow_mul ha0.le, one_div_mul_cancel hs, Real.rpow_one]
+  have hG2 : G ^ (σ - 1) = a⁻¹ := by
+    rw [hG, ← Real.rpow_mul ha0.le,
+      show 1 / (1 - σ) * (σ - 1) = -1 by field_simp; ring, Real.rpow_neg_one]
+  dsimp only [modelData]
+  rw [Set.mem_ofPred_eq]
+  refine ⟨⟨by norm_num, by norm_num⟩, ⟨1 / 2, 1 / 2, G, G, 1, 1⟩, ?_, rfl⟩
+  simp only [Real.one_rpow, mul_one, hG1, hG2]
+  refine ⟨⟨by norm_num, by norm_num⟩, one_pos, one_pos, hG0, hG0, by ring, by ring,
+    by rw [ha]; ring, by rw [ha]; ring, ?_, ?_⟩ <;> field_simp <;> ring
+
+-- With migration speed `γ = 0`, every instantaneous equilibrium of the general data is a steady
+-- state.
+example (σ T lam : ℝ) (e : InstantaneousData) (he : (modelData μ σ T 0).IsInstantaneous lam e) :
+    (modelData μ σ T 0).IsSteadyState lam e := by
+  dsimp only [modelData] at he ⊢
+  exact ⟨he, by ring⟩
 
 end DomainsTest.Economics.KrugmanCorePeriphery
