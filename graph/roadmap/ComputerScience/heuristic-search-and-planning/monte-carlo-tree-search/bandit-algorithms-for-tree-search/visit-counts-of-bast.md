@@ -32,6 +32,8 @@ $N_i$ times in the first $n$ rounds.
 
 - [Conditional Hoeffding lemma](../../../../Probability/concentration-inequalities/azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
 - [Partial sums of conditionally sub-Gaussian increments are sub-Gaussian](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/has-subgaussian-mgf-sum-range-add-one-of.md)
+- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
+- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 
 The source works on the event that, for every node $i$ and every $s \ge 1$, the mean of the rewards of the first $s$
 rounds through $i$ is within $c_s$ of the average value of the leaves those rounds reach, which Azuma's
@@ -46,13 +48,13 @@ The source's claims beyond the statement above. Coquelin and Munos state the cou
 $N_i = \frac{6}{\Delta_i^2} \log\frac{4N}{\beta \Delta_i^2}$ for a leaf and
 $\frac{6}{(\Delta_i - \delta_{d_i})^2} \log\frac{4N}{\beta (\Delta_i - \delta_{d_i})^2}$ in place of
 $n_0(\Delta_i - \delta_{d_i})$ (Theorem 3, p. 6), passing to these forms through an upper bound on $n_0$ that they give
-without proof (p. 6). They expect a node $i$ of $I$ to be visited at most of order $1/(\Delta_i - \delta_{d_i})^2$ times, up
-to logarithmic factors, whatever the number of leaves below it (p. 7).
+without proof (p. 6). The source states this without proof. They expect a node $i$ of $I$ to be visited at most of order
+$1/(\Delta_i - \delta_{d_i})^2$ times, up to logarithmic factors, whatever the number of leaves below it (p. 7).
 
 ## Sources
 
 - P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 5, Assumption A* (p. 6), Theorem 3 (p. 6) and its proof (pp. 6–7), and Proposition 1, Azuma's inequality (p. 4).
-  - **The assumption.** Assumption A* asks, for each depth $d < D$, for one optimal node of depth $d$ whose leaves are all within $\delta_d$ of $\mu^*$ (p. 6). The proof needs these nodes to form a path from the root, as the source's text before the assumption says ("along an optimal path"), and it uses the coefficients $\delta_d$ of BAST's bounds, which the assumption then constrains; as printed, "there exists $\delta_d > 0$" would hold with $\delta_d = 1$. The page states that reading.
+  - **The assumption.** Assumption A* asks, for each depth $d < D$, for one optimal node of depth $d$ whose leaves are all within $\delta_d$ of $\mu^*$ (p. 6). The proof needs these nodes to form a path from the root, and the source's text before the assumption speaks of the optimal path that the proof follows. The proof also uses the coefficients $\delta_d$ of BAST's bounds, which the assumption then constrains; as printed, the assumption only asks that some positive $\delta_d$ exist, which $\delta_d = 1$ always satisfies. The page states that reading.
   - **The counts.** The page states the bound that the proof establishes, before its closed forms.
   - **Proposition 1.** The conference version states Azuma's inequality for increments with $0 \le Y_t \le d_t$, which together with a zero conditional mean forces $Y_t = 0$. The inequality holds, and the proof uses it, for increments that lie in an interval of length $d_t$ fixed by the past, here $d_t = 1$.
   - **Ties.** The proof uses only that each chosen child has a largest bound, so the bound holds for every rule among tied children.

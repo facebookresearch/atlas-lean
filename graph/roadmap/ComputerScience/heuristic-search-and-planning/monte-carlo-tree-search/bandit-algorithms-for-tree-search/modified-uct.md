@@ -39,7 +39,7 @@ seen at a node are not independent draws from one law, as the leaves reached bel
 there, so UCT's bounds need not exceed the values of the nodes (equation (1), p. 2, and Section 2, p. 4). The
 coefficients $k_d$ and $k'_d$ grow with the remaining depth $D - d$, which makes the bounds of modified UCT exceed the
 values of all nodes with high probability; the price is that the search does not adapt to smoothness in the tree, such
-as branches whose leaves all have the same value (Section 3, p. 5).
+as branches whose leaves all have the same value (Section 3, p. 5). The source states this last point without proof.
 
 ## Sources
 
