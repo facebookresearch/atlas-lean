@@ -123,7 +123,6 @@
 - [Midpoint Median Majority](two-copy-majority-median-failure.md)
 - [Maximal couplings realize statistical distance](maximal-discrete-coupling.md)
 - [Sharp quarter bound for a fair binomial split](integral-min-sub-of-has-law-fair-binomia.md)
-- [Laplace limit of the Erlang C integral](erlang-c-integral-limit.md)
 - [Curtate lifetime as a tail sum, for any measure](lintegral-curtate-eq-tsum.md)
 - [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests.md)
 - [Convergence of types for real random variables](convergence-of-types.md)
@@ -134,4 +133,3 @@
 - [Coupling inequality for functions of one sample](sample-coupling-inequality.md)
 - [Mean-one exponential Poisson martingale](exponential-martingale.md)
 - [Measurable functions of disjoint blocks preserve mutual independence](i-indep-fun-block-functions.md)
-- [The Erlang C formula for real server counts](erlang-c-real-server-formula.md)
