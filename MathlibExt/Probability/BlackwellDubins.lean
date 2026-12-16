@@ -34,7 +34,7 @@ open MathlibExt.Probability.TotalVariationDistance
 open scoped ENNReal ProbabilityTheory
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]
-    [mE : MeasurableSpace E] [StandardBorelSpace E]
+    [mE : MeasurableSpace E]
     {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
 
 private abbrev d (Q P : Measure Ω) (ω : Ω) := (Q.rnDeriv P ω).toReal
@@ -43,18 +43,27 @@ private abbrev distance (g : Ω → E) (P Q : Measure Ω)
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (ω : Ω) := totalVariationDist (K g Q (g ω)) (K g P (g ω))
 
-private lemma density (g : Ω → E) (hg : Measurable g) : ∀ᵐ a ∂P.map g, ∀ᵐ y ∂K g P a,
+private lemma density (hQP : Q ≪ P) (g : Ω → E) (hg : Measurable g) :
+    ∀ᵐ a ∂P.map g, ∀ᵐ y ∂K g P a,
     d Q P y = d (Q.map g) (P.map g) a * d (K g Q a) (K g P a) y := by
-  -- The joint observation/outcome map loses no information: its second projection is id.
+  -- The joint observation/outcome map `j` loses no information: its second projection is id.
+  -- Since `Q = P.withDensity (dQ/dP)`, the image `Q.map j` has density `(dQ/dP) ∘ Prod.snd`
+  -- against `P.map j`; no measurable embedding (hence no standard Borel `E`) is needed.
   let j (ω : Ω) := (g ω, ω)
-  have hj : MeasurableEmbedding j := (hg.prodMk measurable_id).measurableEmbedding
-    (fun _ _ h ↦ congrArg Prod.snd h)
-  have hQP (μ : Measure Ω) [IsProbabilityMeasure μ] : (μ.map g) ⊗ₘ K g μ = μ.map j :=
+  have hjm : Measurable j := hg.prodMk measurable_id
+  have hcomp (μ : Measure Ω) [IsProbabilityMeasure μ] : (μ.map g) ⊗ₘ K g μ = μ.map j :=
     compProd_map_condDistrib hg.aemeasurable aemeasurable_id
+  have hdm : Measurable fun p : E × Ω ↦ Q.rnDeriv P p.2 :=
+    (Measure.measurable_rnDeriv Q P).comp measurable_snd
+  have hwd : Q.map j = (P.map j).withDensity (fun p ↦ Q.rnDeriv P p.2) := by
+    ext s hs
+    rw [Measure.map_apply hjm hs, withDensity_apply _ hs, setLIntegral_map hs hdm hjm]
+    conv_lhs => rw [← Measure.withDensity_rnDeriv_eq Q P hQP]
+    rw [withDensity_apply _ (hjm hs)]
   have h := rnDeriv_measure_compProd (Q.map g) (P.map g) (K g Q) (K g P)
   have hmap : ∀ᵐ p ∂(P.map g) ⊗ₘ K g P,
       ((Q.map g) ⊗ₘ K g Q).rnDeriv ((P.map g) ⊗ₘ K g P) p = Q.rnDeriv P p.2 := by
-    rw [hQP, hQP]; exact hj.ae_map_iff.2 (hj.rnDeriv_map Q P)
+    rw [hcomp, hcomp, hwd]; exact Measure.rnDeriv_withDensity _ hdm
   have h' := Measure.ae_ae_of_ae_compProd (p := fun p : E × Ω ↦ Q.rnDeriv P p.2 =
       (Q.map g).rnDeriv (P.map g) p.1 * (K g Q).rnDeriv (K g P) p.1 p.2)
     (hmap.and h |>.mono fun x hx ↦ hx.1.symm.trans hx.2)
@@ -86,7 +95,7 @@ private lemma bayes (hQP : Q ≪ P) (g : Ω → E) (hg : Measurable g) :
       compProd_map_condDistrib hg.aemeasurable aemeasurable_id]
     exact hQP.map (hg.prodMk measurable_id)
   have hac' := Measure.ae_rnDeriv_ne_zero_imp_of_ae (P.map g) hac.kernel_of_compProd
-  filter_upwards [htz, hcond, ae_of_ae_map hg.aemeasurable (density (P := P) (Q := Q) g hg),
+  filter_upwards [htz, hcond, ae_of_ae_map hg.aemeasurable (density hQP g hg),
     ae_of_ae_map hg.aemeasurable hac'] with ω hz hω hh ha
   rw [← hz, hω]; change 2 * t (g ω) * totalVariationDist _ _ = ∫ y, |d Q P y - t (g ω)| ∂K g P (g ω)
   -- Use the multiplied form even where the marginal likelihood vanishes.
@@ -152,7 +161,7 @@ private lemma deviation_limit (ℱ : Filtration ℕ mΩ) (hgen : ⨆ n, ℱ n = 
       hh.eventually_lt_const (by linarith : e k ω + e k ω < b)] with n hn hω
     exact (hbound k n hn).trans_lt hω
 
-omit [StandardBorelSpace Ω] [Nonempty Ω] [StandardBorelSpace E] in
+omit [StandardBorelSpace Ω] [Nonempty Ω] in
 private lemma zpos (hQP : Q ≪ P) (g : Ω → E) (hg : Measurable g) :
     ∀ᵐ ω ∂Q, 0 < Z (d Q P) P (mE.comap g) ω := by
   have ha := hQP.map hg
@@ -163,8 +172,8 @@ private lemma zpos (hQP : Q ≪ P) (g : Ω → E) (hg : Measurable g) :
   exact lt_of_lt_of_eq (ENNReal.toReal_pos hp.ne' ht.ne) hz
 
 /-- **Posterior total variation as a conditional likelihood error.** Let $Q\ll P$ be laws
-on a standard Borel space. For a measurable observation $G$ taking values in a standard Borel
-space, put $L=dQ/dP$,
+on a nonempty standard Borel space. For a measurable observation $G$ taking values in any
+measurable space, put $L=dQ/dP$,
 $Z=E_P[L\mid G]$, and let $D$ be the total variation distance (supremum over events) of
 the two conditional laws of the full outcome given $G$. Then $2ZD=E_P[|L-Z|\mid G]$
 $P$-almost surely and $2E_Q[D]=E_P[|L-Z|]$.
@@ -178,7 +187,7 @@ Sources:
   holds $P$-almost surely, including on $Z=0$, for a single measurable observation. -/
 public theorem _root_.ProbabilityTheory.posterior_tv_likelihood_identity
     {Ω E : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]
-    [mE : MeasurableSpace E] [StandardBorelSpace E] (P Q : Measure Ω)
+    [mE : MeasurableSpace E] (P Q : Measure Ω)
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (hQP : Q ≪ P)
     (g : Ω → E) (hg : Measurable g) :
     let f (ω : Ω) := (Q.rnDeriv P ω).toReal
@@ -309,7 +318,11 @@ Sources:
 - E. Kalai and E. Lehrer, *Weak and Strong Merging of Opinions*,
   [Definition 1, p. 4](https://www.econstor.eu/bitstream/10419/221341/1/cmsems-dp0983.pdf#page=8) and [Theorem 2, p. 11](https://www.econstor.eu/bitstream/10419/221341/1/cmsems-dp0983.pdf#page=15) of the
   1992 discussion paper, give the converse for generating finite or countable partitions with
-  local domination. Here the finite-history observation may have uncountably many values.
+  local domination; their Theorem 2 is stated for the multiplicative closeness of their
+  Definition 2. Proposition 2 of the January 1993 revision of their Discussion Paper 983,
+  working-paper pp. 9–11, relates multiplicative closeness on a set of high mass to the
+  event-supremum distance used here. The extension to finite-history observations with
+  possibly uncountably many values is derived here.
 - L. Pomatto, N. Al-Najjar and A. Sandroni, *Merging and Testing Opinions*,
   [§3, Definition 5 and Proposition 1, pp. 5–6](https://arxiv.org/pdf/1405.7481v1#page=6), give a converse
   on binary sequences for merging in probability when every finite cylinder has positive
