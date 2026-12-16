@@ -71,7 +71,7 @@ structure RandomMarket (S C : Type*) [DecidableEq S] [Fintype C] where
   k : ℕ
   one_le_k : 1 ≤ k
   k_le_card : k ≤ Fintype.card C
-  /-- The distribution from which students draw colleges. -/
+  /-- The law of each draw of a college. -/
   dist : PMF C
   dist_ne_zero : ∀ c, dist c ≠ 0
 
@@ -324,9 +324,10 @@ induces a market by drawing each student's preference list, independently across
 * step $t \le k$: draw colleges independently from $\mathcal D$ until one appears that was not drawn
   in steps $1, \dots, t - 1$, and rank it $t$-th.
 
-The student finds these $k$ colleges acceptable, ranks them in the order drawn, and finds every
-other college unacceptable: for lists $(L_s)_{s \in S}$, the induced market keeps the colleges' side
-and gives each student $s$ the list $L_s$, ranking the colleges of $L_s$ by their positions in
+The source takes any positive integer $k$; the bound $k \le |C|$ makes the draws end. A student's
+list makes exactly the $k$ colleges drawn acceptable to her, ranked in the order drawn; every other
+college is unacceptable to her. For lists $(L_s)_{s \in S}$, the induced market keeps the colleges'
+side and gives each student $s$ the list $L_s$, ranking the colleges of $L_s$ by their positions in
 $L_s$, above remaining unmatched, and every other college below it.
 
 The law of a student's first $t$ colleges is the point mass at the empty list for $t = 0$, and for
