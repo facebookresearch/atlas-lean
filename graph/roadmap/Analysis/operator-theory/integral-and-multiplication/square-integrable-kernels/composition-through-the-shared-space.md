@@ -14,9 +14,9 @@ Thus Fubini's theorem applies at almost every $x$, without requiring integrabili
 ## Expansion
 
 - Prove that $K(x,\cdot)\in L^2(Y,\nu)$ for $\mu$-almost every $x\in X$ (stated without proof in Paulin, 2018–2019, §1.4, example (3), p. 36).
-- Prove that $L(\cdot,z)\in L^2(Y,\nu)$ for $\rho$-almost every $z\in Z$ (not covered in Paulin, 2018–2019, §1.4, example (3), p. 36).
+- Prove that $L(\cdot,z)\in L^2(Y,\nu)$ for $\rho$-almost every $z\in Z$ (used without proof in Paulin, 2018–2019, §1.4, Exercise E.9, p. 37).
 - Prove that for $f\in L^2(Y,\nu)$ and every $x$ with $K(x,\cdot)\in L^2(Y,\nu)$, the product $K(x,\cdot)f$ is $\nu$-integrable and $\bigl|\int_Y K(x,y)f(y)\,d\nu(y)\bigr|\le\|K(x,\cdot)\|_2\|f\|_2$ (stated without proof in Paulin, 2018–2019, §1.4, example (3), p. 36).
-- Prove that the function equal to $\int_Y K(x,y)L(y,z)\,d\nu(y)$ where $K(x,\cdot)$ and $L(\cdot,z)$ lie in $L^2(Y,\nu)$, and to $0$ elsewhere, is $\mu\otimes\rho$-measurable (not covered in Paulin, 2018–2019, §1.4, Exercise E.9, p. 37).
+- Prove that the function equal to $\int_Y K(x,y)L(y,z)\,d\nu(y)$ where $K(x,\cdot)$ and $L(\cdot,z)$ lie in $L^2(Y,\nu)$, and to $0$ elsewhere, is $\mu\otimes\rho$-measurable (stated without proof in Paulin, 2018–2019, §1.4, Exercise E.9, p. 37).
 - Prove that $\|M\|_2\le\|K\|_2\|L\|_2$ in $L^2(X\times Z,\mu\otimes\rho)$ (not covered in Paulin, 2018–2019, §1.4, Exercise E.9, p. 37).
 - Prove that a kernel in $L^2(X\times Z,\mu\otimes\rho)$ is determined almost everywhere by the operator $L^2(Z,\rho)\to L^2(X,\mu)$ it defines (Garrett, 2017, §6.5, pp. 8–9).
 
