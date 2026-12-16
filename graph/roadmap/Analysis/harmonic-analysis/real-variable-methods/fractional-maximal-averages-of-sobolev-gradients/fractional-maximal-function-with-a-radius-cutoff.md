@@ -6,7 +6,7 @@ $$
 M_{\alpha,R}f(x)=\sup_{0<r<R}\frac{r^\alpha}{|B(x,r)|}\int_{B(x,r)}|f(z)|\,dz.
 $$
 
-The balls are open and centered at $x$, and $|B(x,r)|$ is their Lebesgue volume. The supremum may be infinite. Write $M_\alpha=M_{\alpha,\infty}$ for the operator over all positive radii. In particular $M_0$ is the centered Hardy–Littlewood maximal function. The integrand is the magnitude of $f$ itself, with no ball mean subtracted.
+The balls are open Euclidean balls centered at $x$, and $|B(x,r)|$ is their Lebesgue volume. The supremum may be infinite. Write $M_\alpha=M_{\alpha,\infty}$ for the operator over all positive radii. In particular $M_0$ is the centered Hardy–Littlewood maximal function. The integrand is the magnitude of $f$ itself, with no ball mean subtracted.
 
 ## Depends on
 
