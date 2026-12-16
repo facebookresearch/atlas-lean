@@ -203,7 +203,8 @@ ONE 20(1) (2025), e0316650, section "The parameter", which relates the log odds 
 row-column interaction parameter of log-linear models on a $2 \times 2$ table; the identities and
 their proofs are derived here.
 
-Source: A. Agresti, *Categorical Data Analysis*, 2nd ed., Wiley (2002), Section 8.1 (not read). -/
+Source: A. Agresti, *Categorical Data Analysis*, 2nd ed., Wiley (2002), Section 8.1
+(not read; unverified). -/
 theorem logLinear_odds_ratio {p₁ p₂ s₁ s₂ : ℝ} (h₁ : 0 < p₁) (h₁' : p₁ < 1) (h₂ : 0 < p₂)
     (h₂' : p₂ < 1) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) :
     log (oddsRatio ![![s₁ * p₁, s₁ * (1 - p₁)], ![s₂ * p₂, s₂ * (1 - p₂)]]) =
