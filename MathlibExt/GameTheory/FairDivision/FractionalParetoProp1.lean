@@ -60,7 +60,7 @@ def IsFractionallyParetoOptimal [Fintype γ] [DecidableEq ι] (v : ι → γ →
 
 /-- **Fractional Pareto optimality implies Pareto optimality.** Let agents form a type $\iota$ and
 items a finite type $\gamma$, with utilities $v_i(o) \in \mathbb{R}$. If a complete allocation
-$A : \gamma \to \iota$ is fractionally Pareto optimal for $v$, as defined above, then it is Pareto
+$A : \gamma \to \iota$ is fractionally Pareto optimal for $v$, then it is Pareto
 optimal for $v$: no complete allocation $B : \gamma \to \iota$ has $v_i(A_i) \le v_i(B_i)$ for every
 agent $i$ with strict inequality for some agent $i$, where $A_i$ and $B_i$ are the sets of items
 that $A$ and $B$ give to agent $i$ and $v_i(S) = \sum_{o \in S} v_i(o)$.
@@ -100,7 +100,7 @@ def IsWeightedPROP1 [Fintype γ] [DecidableEq ι] (v : ι → γ → ℝ) (w : �
 /-- **Weighted PROP1 adds a good or removes a chore.** Let agents form a type $\iota$ and items
 a finite type $\gamma$, with utilities $v_i(o) \in \mathbb{R}$, $v_i(S) = \sum_{o \in S} v_i(o)$,
 and entitlements $w : \iota \to \mathbb{R}$. A complete allocation $A : \gamma \to \iota$, giving
-agent $i$ the bundle $A_i$, is weighted PROP1, as defined above, if and only if every agent $i$,
+agent $i$ the bundle $A_i$, is weighted PROP1 if and only if every agent $i$,
 with share $w_i \, v_i(\gamma)$ for the set $\gamma$ of all items, satisfies one of the
 following: $w_i \, v_i(\gamma) \le v_i(A_i)$;
 $w_i \, v_i(\gamma) \le v_i(A_i \cup \{o\})$ for some item $o \notin A_i$ with $v_i(o) > 0$;
