@@ -39,8 +39,10 @@ Source: Broersma et al., [§1.1, p. 2](https://arxiv.org/pdf/1301.5953v1#page=2)
 @[expose] public def Cover (G : SimpleGraph V) (P : List (List V)) :=
     (∀ p ∈ P, p ≠ [] ∧ p.IsChain G.Adj) ∧ P.flatten.Nodup ∧ ∀ x, x ∈ P.flatten
 
-/-- **Number of components surviving a vertex deletion.** Use the graph induced on the
-remaining labels, so that deleted vertices do not contribute isolated components.
+-- Using the induced graph means deleted vertices do not contribute isolated components.
+/-- **Number of components surviving a vertex deletion.** `surviving G X` is `Nat.card` of the
+connected components of the graph induced on the vertices not in `X`; if infinitely many components
+remain, the value is `0`, as for `Nat.card`.
 
 Source: Broersma et al., [§1.1, p. 3](https://arxiv.org/pdf/1301.5953v1#page=3), component term in the scattering number. -/
 @[expose] public noncomputable def surviving (G : SimpleGraph V) (X : Finset V) := Nat.card
@@ -211,9 +213,11 @@ Source: Ćustić and Lendl, [§3, p. 3](https://arxiv.org/pdf/1802.08577v1#page=
     obtain ⟨x, hx, least⟩ := S.exists_min_image r h; exact ⟨x, mem_filter.mpr ⟨hx, least⟩⟩
   exact ⟨B.min' non, mem_filter.mp (B.min'_mem non)⟩
 
-/-- **Tail of a greedy path from its tip.** The remaining vertices must have right
-endpoints at or beyond the current left endpoint. The eligible next labels are then
-exactly those whose left endpoint is at most the current right endpoint.
+-- When the remaining vertices have right endpoints at or beyond the current left endpoint, the
+-- labels in N are exactly the remaining neighbors of the tip.
+/-- **Tail of a greedy path from its tip.** Let `N` be the labels `z ∈ U` with `l z ≤ r a`. If `N`
+is empty, `extend l r a U` is `[]`. Otherwise it is `b :: extend l r b (U.erase b)`, where
+`b = firstEnding r N` is the label of `N` with least right endpoint, the least label on ties.
 
 Source: Ćustić and Lendl, [§3, p. 3](https://arxiv.org/pdf/1802.08577v1#page=3), path extension. -/
 @[expose] public def extend [LinearOrder V] [LinearOrder A] (l r : V → A) (a : V) (U :
@@ -231,10 +235,12 @@ private lemma peel_lt [DecidableEq V] (U : Finset V) {a : V} (m : a ∈ U) (xs :
   apply card_lt_card; refine Finset.ssubset_iff_subset_ne.mpr ⟨sdiff_subset, ?_⟩; intro eq
   have bad : a ∈ U \ (a :: xs).toFinset := eq.symm ▸ m; exact (mem_sdiff.mp bad).2 (by simp)
 
-/-- **Greedy path cover of a finite interval family.** Start with a least right endpoint.
-Continue with the unused neighbor having the least right endpoint, and restart when none
-remains. Ties in endpoint values are decided by the order on vertex labels, not by a
-perturbation of the intervals. The input set allows the same routine on induced subgraphs.
+-- Each path continues with the remaining label z with l z ≤ r a of least right endpoint, and
+-- restarts when none remains. Ties are decided by the order on labels; the input set allows the
+-- same routine on induced subgraphs.
+/-- **Greedy path cover of a finite interval family.** If `U` is empty, `greedy l r U` is `[]`.
+Otherwise let `a = firstEnding r U` (least right endpoint, least label on ties) and
+`p = a :: extend l r a (U.erase a)`; then `greedy l r U` is `p :: greedy l r (U \ p)`.
 
 Source: Ćustić and Lendl, [§3, pp. 3–5](https://arxiv.org/pdf/1802.08577v1#page=3), iteration of the greedy path algorithm. -/
 @[expose] public def greedy [LinearOrder V] [LinearOrder A] (l r : V → A) (U : Finset V) : List
@@ -350,10 +356,11 @@ private lemma construct [Finite V] [LinearOrder V] [LinearOrder A] {G : SimpleGr
 termination_by U.card
 decreasing_by exact shrink
 
-/-- **An interval cover with a separator of matching size.** Greedily extend each path by
-a remaining neighbor with least right endpoint. Long intervals that separate successive
-pieces certify that the component count after deletion is at least the number of paths
-plus the number of deleted labels.
+-- Greedily extend each path by a remaining neighbor with least right endpoint; long intervals that
+-- separate successive pieces form X.
+/-- **An interval cover with a separator of matching size.** Let `G` be a graph on a finite vertex
+set with closed interval model `(l, r)` (`Model G l r`). There are a path cover `P` of `G` and a
+vertex set `X` such that deleting `X` leaves at least `|P| + |X|` components.
 
 Source: Ćustić and Lendl, [§3, pp. 3–5](https://arxiv.org/pdf/1802.08577v1#page=3), greedy path and decomposition into covers and islands; ordinary all-vertices case. -/
 public theorem exists_certificate [Finite V] [LinearOrder A] {G : SimpleGraph V} {l r : V → A}
@@ -427,11 +434,13 @@ private lemma cover_bound [DecidableEq V] (G : SimpleGraph V) (X : Finset V) (P 
     have le := Finset.card_union_le (hit G X p) (hit G X P.flatten)
     rw [List.flatten_cons, eq, List.countP_append, List.length_cons]; omega
 
-/-- **Every vertex separator bounds any path cover.** Removing a vertex from a simple path
-adds at most one surviving run. Therefore the remaining graph has at most `|X|+|P|`
-components. This direction does not require intervals, connectivity, or an optimal cover.
+-- Removing a vertex from a simple path adds at most one surviving run. This direction does not
+-- require intervals, connectivity, or an optimal cover.
+/-- **Every vertex separator bounds any path cover.** For a graph `G` on a finite vertex set, a path
+cover `P` of `G` and any vertex set `X`, deleting `X` leaves at most `|P| + |X|` components.
 
-Source: Ćustić and Lendl, [Prop. 1, p. 3](https://arxiv.org/pdf/1802.08577v1#page=3), all-vertices case. -/
+Source: Ćustić and Lendl, [Prop. 1, p. 3](https://arxiv.org/pdf/1802.08577v1#page=3), stated there
+for cutsets; the version for every vertex set is derived here. -/
 public theorem separator_bound [Finite V] {G : SimpleGraph V} {P : List (List V)} (h :
     Cover G P) (X : Finset V) : surviving G X ≤ P.length + X.card := by
   classical
@@ -450,10 +459,11 @@ public theorem separator_bound [Finite V] {G : SimpleGraph V} {P : List (List V)
   rw [full, Finset.card_univ, del, ← Nat.card_eq_fintype_card] at bd
   exact bd.trans_eq (Nat.add_comm ..)
 
-/-- **Optimal path cover and tight separating set.** The displayed cover minimizes the number
-of paths. Its number of paths is exactly the number of surviving components minus the
-size of the displayed deletion, and no other deletion gives a larger difference. The
-subtraction-free equality holds even for the empty graph.
+-- The subtraction-free equality holds even for the empty graph.
+/-- **Optimal path cover and tight separating set.** Let `G` be a graph on a finite vertex set with
+closed interval model `(l, r)` (`Model G l r`). There are a path cover `P` and a vertex set `X` such
+that deleting `X` leaves exactly `|P| + |X|` components, every path cover has at least `|P|` paths,
+and deleting any vertex set `Y` leaves at most `|P| + |Y|` components.
 
 Source: Broersma et al., [Theorem 1(i), p. 4](https://arxiv.org/pdf/1301.5953v1#page=4), Hung–Chang's path-cover characterization; here all vertex sets, including the empty set, are admitted. -/
 public theorem min_max [Finite V] [LinearOrder A] {G : SimpleGraph V} {l r : V → A}
@@ -466,9 +476,12 @@ public theorem min_max [Finite V] [LinearOrder A] {G : SimpleGraph V} {l r : V �
   · intro Q hQ; have b := separator_bound hQ X; omega
   · intro Y; have b := separator_bound ok Y; omega
 
-/-- **The computed greedy cover is optimal.** Its paths partition the original vertices,
-and a single vertex set proves that no cover can use fewer paths. The vertex order only
-breaks ties: it need not be an interval order or an ordering supplied by a recognition algorithm.
+-- The vertex order only breaks ties: it need not be an interval order or an ordering supplied by a
+-- recognition algorithm.
+/-- **The computed greedy cover is optimal.** Let `G` be a graph on a finite vertex set with a
+linear order on its labels and closed interval model `(l, r)` (`Model G l r`), and let
+`P = greedy l r univ`. Then `P` is a path cover of `G`, deleting some vertex set `X` leaves exactly
+`|P| + |X|` components, and every path cover has at least `|P|` paths.
 
 Source: Ćustić and Lendl, [Theorem 5, p. 5](https://arxiv.org/pdf/1802.08577v1#page=5), all intervals required. -/
 public theorem greedy_optimal [Fintype V] [LinearOrder V] [LinearOrder A] {G : SimpleGraph V}
@@ -484,12 +497,14 @@ public theorem greedy_optimal [Fintype V] [LinearOrder V] [LinearOrder A] {G : S
   refine ⟨cp, ⟨X, by have b := separator_bound cp X; omega⟩, ?_⟩
   intro Q h; have b := separator_bound h X; omega
 
-/-- **Path-cover feasibility from vertex deletions.** At most `k` ordinary disjoint paths
-suffice if and only if every deletion leaves at most `k` more components than deleted
-vertices. Unlike scattering number defined only over cuts with two or more components,
-this formulation also counts the empty deletion and works at `k = 0`.
+/-- **Path-cover feasibility from vertex deletions.** Let `G` be a graph on a finite vertex set with
+a closed interval model. For every natural number `k`, `G` has a path cover with at most `k` paths
+if and only if deleting any vertex set `X` leaves at most `k + |X|` components.
 
-Source: Broersma et al., [Theorem 1(i), p. 4](https://arxiv.org/pdf/1301.5953v1#page=4); the all-deletions convention includes empty and complete graphs. -/
+Source: Broersma et al., [Theorem 1(i), p. 4](https://arxiv.org/pdf/1301.5953v1#page=4), stated
+there for `k ≥ 1` in terms of the scattering number, which is defined only over cuts with two or
+more components; the all-deletions form, including the empty deletion and `k = 0`, is derived
+here. -/
 public theorem cover_iff [Finite V] [LinearOrder A] {G : SimpleGraph V} {l r : V → A}
     (model : Model G l r) (k : ℕ) : (∃ P, Cover G P ∧ P.length ≤ k) ↔
       ∀ X : Finset V, surviving G X ≤ k + X.card := by
@@ -545,9 +560,11 @@ Source: Ćustić and Lendl, [Prop. 1 and Theorem 5, pp. 3–5](https://arxiv.org
     (P : List (List V)) (X : Finset V) : Bool := decide ((∀ p ∈ P, p ≠ [] ∧ p.IsChain G.Adj) ∧
       P.flatten.Nodup ∧ (∀ x, x ∈ P.flatten) ∧ count G X = P.length + X.card)
 
-/-- **Soundness and completeness of a tight-pair check.** The Boolean accepts exactly
-covers meeting the component bound at the offered deletion. Consequently a passing cover
-is optimal even when no interval representation is known.
+-- Consequently a passing cover is optimal even when no interval representation is known
+-- (`optimal_of_check`).
+/-- **Soundness and completeness of a tight-pair check.** For a graph on a finite vertex set,
+`check G P X` is true exactly when `P` is a path cover of `G` and deleting `X` leaves exactly
+`|P| + |X|` components.
 
 Source: Ćustić and Lendl, [Prop. 1, p. 3](https://arxiv.org/pdf/1802.08577v1#page=3), universal bound used for certification. -/
 public theorem check_iff [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -573,9 +590,11 @@ public theorem tightCuts_nonempty [Fintype V] [LinearOrder V] [LinearOrder A] {G
   obtain ⟨ok, ⟨X, eq⟩, _⟩ := greedy_optimal model
   exact ⟨X, mem_filter.mpr ⟨mem_powerset.mpr (subset_univ _), (check_iff ..).mpr ⟨ok, eq⟩⟩⟩
 
-/-- **Certificate optimality without intervals.** An accepted pair certifies both that no
-other cover has fewer paths and that no other cut has greater component excess. The
-interval hypothesis is needed to guarantee attainment, not to verify witnesses.
+-- Existence of a passing pair on interval graphs is `tightCuts_nonempty`.
+/-- **Certificate optimality without intervals.** For a graph on a finite vertex set, with no
+interval model assumed, if `check G P X` is true then every path cover has at least `|P|` paths and
+no vertex set `Y` has a larger component excess (components after deleting `Y`, minus `|Y|`) than
+`X`.
 
 Source: Ćustić and Lendl, [Prop. 1, p. 3](https://arxiv.org/pdf/1802.08577v1#page=3); tightness in the component bound. -/
 public theorem optimal_of_check [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
