@@ -15,9 +15,19 @@ open Real ProbabilityTheory
 open MathlibExt.Probability.Statistics.PoissonLikelihood
 open scoped Nat
 
-/-! ### The Poisson weights sum to one
+/-! ### The Poisson weights: the recursion in product form and the sum
 
 The weights are the repository's `poissonLik`, whose own lemmas are tested with it. -/
+
+/-- The recursion holds for a negative `r` too: `2 w(2) = -w(1)` for `r = -1`. -/
+example : 2 * poissonLik (-1) 2 = -poissonLik (-1) 1 := by
+  have h := succ_mul_poissonLik_succ (-1) 1
+  norm_num at h
+  exact h
+
+/-- With `n = 0` it reads `w(1) = r w(0)`, that is `e^{-r} r = r e^{-r}`. -/
+example (r : ℝ) : poissonLik r 1 = r * poissonLik r 0 := by
+  simpa using succ_mul_poissonLik_succ r 0
 
 /-- For a negative `r` the weights still sum to `1`, although some of them are negative. -/
 example : HasSum (poissonLik (-3)) 1 :=
@@ -43,15 +53,14 @@ private theorem evens_mem (n : ℕ) : evens n ∈ Set.Icc (0 : ℝ) 1 := by
 example : Summable fun n => poissonLik 3 n * evens n :=
   summable_poissonLik_mul (by norm_num) evens_mem
 
-/-- With mean `3`, the terms of the Poisson mean of `evens` below `2` add up to `e^{-3}`, which
-lies between `0` and `P(Z < 2) = 4 e^{-3}`. -/
-example : ∑ v ∈ Finset.range 2, poissonLik 3 v * evens v = exp (-3) ∧
-    ∑ v ∈ Finset.range 2, poissonLik 3 v = 4 * exp (-3) ∧
-    ∑ v ∈ Finset.range 2, poissonLik 3 v * evens v ∈
-      Set.Icc 0 (∑ v ∈ Finset.range 2, poissonLik 3 v) := by
-  refine ⟨?_, ?_, sum_range_poissonLik_mul_mem_Icc (by norm_num) evens_mem 2⟩
+/-- With mean `3`, the terms of the Poisson mean of `evens` up to `1` add up to `e^{-3}`, which
+lies between `0` and `P(Z ≤ 1) = 4 e^{-3}`. -/
+example : ∑ v ∈ Finset.range (1 + 1), poissonLik 3 v * evens v = exp (-3) ∧
+    poissonCDF 3 1 = 4 * exp (-3) ∧
+    ∑ v ∈ Finset.range (1 + 1), poissonLik 3 v * evens v ∈ Set.Icc 0 (poissonCDF 3 1) := by
+  refine ⟨?_, ?_, sum_range_poissonLik_mul_mem_Icc (by norm_num) evens_mem 1⟩
   · simp [Finset.sum_range_succ, poissonLik, evens]
-  · simp [Finset.sum_range_succ, poissonLik]
+  · simp [Finset.sum_range_succ, poissonCDF]
     ring
 
 /-- For any function with values in `[0, 1]`, the tail beyond `0` of its Poisson mean is at most
@@ -77,9 +86,8 @@ example : (5 ! : ℝ) ≤ exp 1 * √(5 : ℕ) * ((5 : ℕ) / exp 1) ^ 5 :=
 /-! ### Tails of the Poisson law -/
 
 /-- With mean `2` and `k = 1`: `(2 - 1) P(Z ≤ 1) ≤ 2 P(Z = 1)`. -/
-example : ((2 : ℝ) - (1 : ℕ)) * ∑ n ∈ Finset.range (1 + 1), poissonLik 2 n ≤
-    2 * poissonLik 2 1 :=
-  sub_mul_sum_range_poissonLik_le zero_le_two 1
+example : ((2 : ℝ) - (1 : ℕ)) * poissonCDF 2 1 ≤ 2 * poissonLik 2 1 :=
+  sub_mul_poissonCDF_le zero_le_two 1
 
 /-- With mean `0` the upper tail vanishes, so the upper-tail inequality reads `0 ≤ 0`. -/
 example (k : ℕ) : ((k : ℝ) + 1 - 0) * ∑' n, poissonLik 0 (n + (k + 1)) ≤
@@ -92,9 +100,8 @@ private theorem min_one_div_sqrt_four : min 1 (1.4 / √(4 : ℝ)) = 0.7 := by
   norm_num
 
 /-- With mean `4` and `k = 4`, near the mean: `P(Z ≤ 4) P(Z > 4) ≤ 0.7 · 4 P(Z = 4)`. -/
-example : (∑ n ∈ Finset.range (4 + 1), poissonLik 4 n) * ∑' n, poissonLik 4 (n + (4 + 1)) ≤
-    0.7 * (4 * poissonLik 4 4) := by
-  have h := sum_range_poissonLik_mul_tsum_le (r := 4) (by norm_num) 4
+example : poissonCDF 4 4 * ∑' n, poissonLik 4 (n + (4 + 1)) ≤ 0.7 * (4 * poissonLik 4 4) := by
+  have h := poissonCDF_mul_tsum_le (r := 4) (by norm_num) 4
   rwa [min_one_div_sqrt_four] at h
 
 /-! ### The solution of the Stein equation -/

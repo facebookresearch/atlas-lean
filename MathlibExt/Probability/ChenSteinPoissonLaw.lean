@@ -69,16 +69,16 @@ open scoped ENNReal
 
 section Analytic
 
-/-- `λ F(k - 1) ≤ k (F(k) - P(Z = 0))`, for `Z` Poisson of mean `λ` and `F(j) = P(Z ≤ j)`. -/
-private theorem lam_mul_sum_range_le_sub {l : ℝ} (hl : 0 ≤ l) (k : ℕ) :
-    l * ∑ i ∈ Finset.range k, poissonLik l i ≤
-      k * (∑ i ∈ Finset.range (k + 1), poissonLik l i - poissonLik l 0) := by
-  rw [Finset.sum_range_succ', add_sub_cancel_right, Finset.mul_sum, Finset.mul_sum]
+/-- `λ F(k) ≤ (k + 1) (F(k + 1) - P(Z = 0))`, for `Z` Poisson of mean `λ` and
+`F(j) = P(Z ≤ j)`. -/
+private theorem lam_mul_poissonCDF_le {l : ℝ} (hl : 0 ≤ l) (k : ℕ) :
+    l * poissonCDF l k ≤ ((k : ℝ) + 1) * (poissonCDF l (k + 1) - poissonLik l 0) := by
+  change l * ∑ i ∈ Finset.range (k + 1), poissonLik l i ≤
+    ((k : ℝ) + 1) * (∑ i ∈ Finset.range (k + 1 + 1), poissonLik l i - poissonLik l 0)
+  rw [Finset.sum_range_succ' _ (k + 1), add_sub_cancel_right, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun i hi => ?_
-  have h : ((i : ℝ) + 1) * poissonLik l (i + 1) = l * poissonLik l i := by
-    rw [poissonLik_succ]
-    field_simp
-  have hik : (i : ℝ) + 1 ≤ k := by exact_mod_cast Finset.mem_range.mp hi
+  have h := succ_mul_poissonLik_succ l i
+  have hik : (i : ℝ) + 1 ≤ k + 1 := by exact_mod_cast Finset.mem_range.mp hi
   nlinarith [poissonLik_nonneg hl (i + 1)]
 
 /-- `0 ≤ 1_A(i) ≤ 1`. -/
@@ -139,7 +139,7 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
   have hsum := (hasSum_poissonLik l).summable.sum_add_tsum_nat_add (k + 2)
   rw [(hasSum_poissonLik l).tsum_eq] at hsum
   obtain ⟨hr0, hrG⟩ := tsum_poissonLik_mul_nat_add_mem_Icc hl.le hu (k + 2)
-  obtain ⟨hx0, hxF⟩ := sum_range_poissonLik_mul_mem_Icc hl.le hu (k + 1)
+  obtain ⟨hx0, hxF⟩ := sum_range_poissonLik_mul_mem_Icc hl.le hu k
   obtain ⟨he0, he1⟩ := hu (k + 1)
   have hnum : ∀ (c : ℝ) (m : ℕ),
       ∑ i ∈ Finset.range m, (A.indicator 1 i - c) * poissonLik l i =
@@ -160,7 +160,8 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
   set r := ∑' i, poissonLik l (i + (k + 2)) * A.indicator 1 (i + (k + 2))
   have hc' : c = x + e * poissonLik l (k + 1) + r := htail.symm
   have hE1 : l * F' ≤ (k + 1 : ℕ) * (F' + poissonLik l (k + 1)) := by
-    have h := sub_mul_sum_range_poissonLik_le hl.le (k + 1)
+    have h := sub_mul_poissonCDF_le hl.le (k + 1)
+    change (l - ((k + 1 : ℕ) : ℝ)) * ∑ i ∈ Finset.range (k + 1 + 1), poissonLik l i ≤ _ at h
     rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at h
     push_cast at h ⊢
     linarith
@@ -168,11 +169,11 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
     have h := sub_mul_tsum_poissonLik_le hl.le (k + 1)
     push_cast at h ⊢
     linarith
-  have hP5 := lam_mul_sum_range_le_sub hl.le (k + 1)
+  have hP5 := lam_mul_poissonCDF_le hl.le k
+  change l * F' ≤
+    ((k : ℝ) + 1) * (∑ i ∈ Finset.range (k + 1 + 1), poissonLik l i - poissonLik l 0) at hP5
   rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at hP5
-  have hlK : ((k : ℝ) + 1) * poissonLik l (k + 1) = l * poissonLik l k := by
-    rw [poissonLik_succ]
-    field_simp
+  have hlK := succ_mul_poissonLik_succ l k
   have hpk : poissonLik l 0 = Real.exp (-l) := by simp [poissonLik]
   rw [← hpk, hc']
   push_cast at hE1 hE2 hP5 hlK ⊢

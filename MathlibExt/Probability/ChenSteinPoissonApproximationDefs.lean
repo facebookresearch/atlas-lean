@@ -218,10 +218,11 @@ end ENatSums
 section ConditionalMeans
 
 /-- **The mean of a product with a bounded factor that is measurable for a sub-σ-algebra.** Let
-$P$ be a finite measure on a measurable space $(\Omega, \mathcal F)$, let
-$\mathcal G \subseteq \mathcal F$ be a sub-σ-algebra, let $\varphi$ be a real function on $\Omega$
-that is measurable for $\mathcal G$ with $|\varphi(\omega)| \le C$ for every $\omega$, and let
-$\psi$ be a real function on $\Omega$ that is integrable with respect to $P$. Then
+$(\Omega, \mathcal F)$ be a measurable space, let $\mathcal G \subseteq \mathcal F$ be a
+sub-σ-algebra, let $P$ be a measure on $\mathcal F$ whose restriction to $\mathcal G$ is σ-finite
+(for example a finite measure), let $\varphi$ be a real function on $\Omega$ that is measurable
+for $\mathcal G$ with $|\varphi(\omega)| \le C$ for every $\omega$, and let $\psi$ be a real
+function on $\Omega$ that is integrable with respect to $P$. Then
 
 $$\Bigl\lvert \int \varphi \, \psi \, dP \Bigr\rvert \le
 C \int \bigl\lvert E(\psi \mid \mathcal G) \bigr\rvert \, dP,$$
@@ -229,7 +230,7 @@ C \int \bigl\lvert E(\psi \mid \mathcal G) \bigr\rvert \, dP,$$
 where $E(\psi \mid \mathcal G)$ is the conditional expectation of $\psi$ given $\mathcal G$ under
 $P$, and the right side is a lower Lebesgue integral with values in $[0, \infty]$. -/
 theorem eNorm_integral_mul_le_lintegral_condExp {Ω : Type*} {m mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} [IsFiniteMeasure P] (hm : m ≤ mΩ) {φ ψ : Ω → ℝ}
+    {P : Measure Ω} (hm : m ≤ mΩ) [SigmaFinite (P.trim hm)] {φ ψ : Ω → ℝ}
     (hφ : StronglyMeasurable[m] φ) {C : ℝ} (hφC : ∀ ω, |φ ω| ≤ C) (hψ : Integrable ψ P) :
     ‖∫ ω, φ ω * ψ ω ∂P‖ₑ ≤ ENNReal.ofReal C * ∫⁻ ω, ‖P[ψ | m] ω‖ₑ ∂P := by
   have hφψ : Integrable (φ * ψ) P :=
