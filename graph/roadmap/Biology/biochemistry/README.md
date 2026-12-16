@@ -6,7 +6,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 
 The subfields run in course order: protein structure and function, then bioenergetics and carbohydrate metabolism, lipid metabolism, nitrogen metabolism, the integration of metabolism, nutrition, and the storage and expression of genetic information; further topics come last, followed by the research subfields.
 
-- [Protein structure and function](protein-structure-and-function/README.md): amino-acid and drug ionization, secondary structure, folding thermodynamics, ligand binding, cooperativity and allostery.
+- [Protein structure and function](protein-structure-and-function/README.md): amino-acid and drug ionization, stereochemistry, secondary structure, folding thermodynamics, ligand binding, cooperativity and allostery.
 - [Bioenergetics and carbohydrate metabolism](bioenergetics-and-carbohydrate-metabolism/README.md): carbohydrate stereochemistry, the energy state of the cell, oxidative phosphorylation, glycolysis, the citric acid cycle, gluconeogenesis, glycogen, the pentose phosphate pathway and the polyol pathway.
 - [Lipid metabolism](lipid-metabolism/README.md): fatty acid oxidation, glycerolipid synthesis, cholesterol synthesis, ketone bodies, bile salts and lipoproteins.
 - [Nitrogen metabolism](nitrogen-metabolism/README.md): transamination, the urea cycle, compounds made from amino acids, and purine and pyrimidine synthesis.
