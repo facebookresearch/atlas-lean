@@ -11,13 +11,12 @@ The decision version of the [spill everywhere problem](the-spill-everywhere-prob
 
 ## Proof depends on
 
+- [Perfect elimination orders and chordal graphs](perfect-elimination-orders-and-chordal-graphs.md)
 - [EXACT COVER BY 3-SETS is NP-complete](../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
 
 ## Expansion
 
-This page becomes ready once this prerequisite is stated:
-
-- a graph has a perfect elimination order, that is, it is [chordal](perfect-elimination-orders-and-chordal-graphs.md), if and only if it is the intersection graph of a family of subtrees of a tree (F. Gavril, "The intersection graphs of subtrees in trees are exactly the chordal graphs", *Journal of Combinatorial Theory, Series B* 16(1):47–56, 1974), a proof prerequisite.
+- Prove that a graph has a perfect elimination order, that is, it is [chordal](perfect-elimination-orders-and-chordal-graphs.md), if and only if it is the intersection graph of a family of subtrees of a tree, as shown by F. Gavril, *The intersection graphs of subtrees in trees are exactly the chordal graphs*, Journal of Combinatorial Theory, Series B 16(1):47–56, 1974 (used without proof in Bouchez, Darte and Rastello, 2007, Section 1.1 and the proof of Theorem 6, citing M. C. Golumbic, *Algorithmic Graph Theory and Perfect Graphs*, 1980, Theorem 4.8 and p. 92).
 
 ## Sources
 
