@@ -1,6 +1,6 @@
 # Latent-factor Poisson neighbourhood regression
 
-Let $X = (X_1, \dots, X_p)$ be the expression levels of $p$ genes and $G = (V, E)$ an undirected graph on $V = \{1, \dots, p\}$. A distribution of $X$ is **Markov** with respect to $G$ if $X_s$ and $X_t$ are conditionally independent given all other variables whenever $\{s, t\} \notin E$. **Neighbourhood estimation** estimates the neighbourhood $N(s)$ of each node $s$ by a regression of $X_s$ on the other variables and takes $\hat E = \bigcup_{s} \{(s, t) : t \in \hat N(s)\}$.
+Let $X = (X_1, \dots, X_p)$ be the expression levels of $p$ genes and $G = (V, E)$ an undirected graph on $V = \{1, \dots, p\}$. A distribution of $X$ is **Markov** with respect to $G$ if $X_s$ and $X_t$ are conditionally independent given all other variables whenever $\{s, t\} \notin E$. **Neighbourhood estimation** estimates the neighbourhood $N(s) = \{t : \{s, t\} \in E\}$ of each node $s$ by a regression of $X_s$ on the other variables and takes $\hat E = \bigcup_{s} \{(s, t) : t \in \hat N(s)\}$.
 
 **Latent-factor Poisson neighbourhood model.** Fix a rank $r$. Each gene $s$ has a latent factor $u_s \in \mathbb{R}^r$ (its membership in $r$ latent components), and $W \in \mathbb{R}^{r \times r}$ encodes interactions between components. For each gene $s$, fix a real intercept $\theta_s$. For each vector of nonnegative integer counts at the other genes, specify a separate Poisson law for $X_s$:
 
@@ -14,7 +14,7 @@ where $U = [u_1, \dots, u_p]$, $P(X_s = \cdot \mid X_{V\setminus s})$ is the Poi
 
 $$\mathrm{Reg}(A) = \sum_j \Big(\frac{1-\lambda}{2}\,\lVert a_j\rVert_2^2 + \lambda\,\lVert a_j\rVert_1\Big).$$
 
-Here $\lambda\in[0,1]$ is the mixing weight. This is the columnwise elastic-net convention of `LatentFactorPoissonNetwork.objective`; it is not a literal expansion of the penalty display in Žitnik and Zupan, Section 3.4 after Eq. (8).
+Here $\lambda\in[0,1]$ is the mixing weight. Read literally, the penalty display in Žitnik and Zupan, Section 3.4 after Eq. (8), squares $\lVert U\rVert_{2,1}$, which the source defines as $\sum_s \lVert u_s\rVert_2^2$, and so would give the square of a sum of squared column norms; the page keeps the unsquared sum, which makes $\mathrm{Reg}$ an elastic-net penalty in the sense of Zou and Hastie (2005, Section 2.1), a weighted combination of the squared $2$-norm and the $1$-norm.
 
 ## Remarks
 
@@ -32,4 +32,5 @@ The source's claims beyond the statement above. Žitnik and Zupan (§3.1.3, Eq. 
 ## Sources
 
 - M. Žitnik and B. Zupan, "Gene network inference by fusing data from diverse distributions", Bioinformatics 31(12) (2015), i230–i239, Section 3.1 (Markov networks, exponential family, Eqs. (1)–(3)), Section 3.2 (Eqs. (4)–(5)), Sections 3.3–3.4 (Eqs. (6)–(9)), <https://doi.org/10.1093/bioinformatics/btv258> (PMC4542780).
-- E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear models", Advances in Neural Information Processing Systems 25 (2012), Section 2, Proposition 2 and Eqs. (4)–(7); Poisson normalizability, p. 5.
+- E. Yang, P. Ravikumar, G. I. Allen and Z. Liu, "Graphical models via generalized linear models", Advances in Neural Information Processing Systems 25 (2012), Section 2, Proposition 2 and Eqs. (4)–(7).
+- H. Zou and T. Hastie, "Regularization and variable selection via the elastic net", Journal of the Royal Statistical Society, Series B 67(2) (2005), 301–320, Section 2.1, Eqs. (3)–(5).
