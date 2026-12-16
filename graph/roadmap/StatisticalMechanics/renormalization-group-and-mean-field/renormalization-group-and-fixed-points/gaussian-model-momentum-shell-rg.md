@@ -2,7 +2,7 @@
 
 Integrating out the Fourier modes of an $n$-component Gaussian model in the shell $\Lambda/b < q < \Lambda$, rescaling momenta by $b$ and renormalizing the field gives a Gaussian Hamiltonian again; when the field factor keeps the gradient coefficient fixed, $t \mapsto b^2 t$ and $h \mapsto b^{1 + d/2} h$, so that $y_t = 2$ and $y_h = 1 + d/2$.
 
-Let $d \ge 1$ and $n \ge 1$ be integers, let $\Lambda > 0$ be a momentum cutoff and $b > 1$ a rescaling factor. The *Gaussian model* keeps only the quadratic terms of the Landau–Ginzburg expansion: for an $n$-component field $\vec m(\mathbf x) \in \mathbb R^n$ in a system of volume $V$, with couplings $t \ge 0$, $K > 0$, $L$, … and a uniform field $\vec h \in \mathbb R^n$,
+Let $d \ge 1$ and $n \ge 1$ be integers, let $\Lambda > 0$ be a momentum cutoff and $b > 1$ a rescaling factor. The *Gaussian model* truncates the Landau–Ginzburg expansion after its quadratic terms: for an $n$-component field $\vec m(\mathbf x) \in \mathbb R^n$ in a system of volume $V$, with couplings $t \ge 0$, $K > 0$, $L$, … and a uniform field $\vec h \in \mathbb R^n$,
 
 $$
 \beta H[\vec m] = \int d^d x \left[\frac t2\, \vec m^2 + \frac K2\, (\nabla \vec m)^2 + \frac L2\, (\nabla^2 \vec m)^2 + \cdots - \vec h \cdot \vec m\right].
@@ -14,7 +14,7 @@ $$
 Z = \int \mathcal D \vec m(\mathbf q)\, \exp\left[-\int_0^{\Lambda} \frac{d^d q}{(2\pi)^d}\, \frac{t + K q^2 + L q^4 + \cdots}{2}\, |\vec m(\mathbf q)|^2 + \vec h \cdot \vec m(\mathbf 0)\right],
 $$
 
-where $q = |\mathbf q|$ and $\int d^d q / (2\pi)^d$ stands for $V^{-1} \sum_{\mathbf q}$ over the modes of the system in the limit of infinite size. One step of the *momentum-shell renormalization group* with factor $b$ consists of:
+where $q = |\mathbf q|$ and $\int d^d q / (2\pi)^d$ stands for the $V \to \infty$ limit of $V^{-1} \sum_{\mathbf q}$ over the modes of the system. One step of the *momentum-shell renormalization group* with factor $b$ consists of:
 
 1. *coarse-graining:* split the modes into $\tilde{\vec m}(\mathbf q)$ with $q < \Lambda/b$ and $\vec \sigma(\mathbf q)$ with $\Lambda/b \le q \le \Lambda$, and integrate out the $\vec \sigma$;
 2. *rescaling:* set $\mathbf q' = b\, \mathbf q$, which restores the cutoff to $\Lambda$;
