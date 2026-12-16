@@ -1,6 +1,6 @@
 # Pointwise smooth majorants for extended-valued plurisubharmonic data
 
-Suppose $U\subseteq\mathbb C^n$ is open and $f:U\to\mathbb R\cup\{-\infty\}$ is upper semicontinuous ($\{f<c\}$ is open for every real $c$) and subharmonic on each affine complex line where defined: for all $a,b\in\mathbb C^n$, the function $v(\xi)=f(a+b\xi)$ satisfies $v(\xi_0)\le\frac1{2\pi}\int_0^{2\pi}v(\xi_0+re^{i\theta})\,d\theta$ whenever the closed disc of radius $r$ about $\xi_0$ lies in $\{\xi:a+b\xi\in U\}$, the integral taking values in $[-\infty,\infty)$. For every $\varepsilon>0$ there is a real-valued smooth plurisubharmonic $f_\varepsilon$ on the set $U_\varepsilon$ of points at distance greater than $\varepsilon$ from the boundary (all of $U$ when $U=\mathbb C^n$) such that
+Suppose $U\subseteq\mathbb C^n$ is open and $f:U\to\mathbb R\cup\{-\infty\}$ is upper semicontinuous ($\{f<c\}$ is open for every real $c$) and subharmonic on each affine complex line where defined: for all $a,b\in\mathbb C^n$, the function $v(\xi)=f(a+b\xi)$ satisfies $v(\xi_0)\le\frac1{2\pi}\int_0^{2\pi}v(\xi_0+re^{i\theta})\,d\theta$ whenever the closed disc of radius $r$ about $\xi_0$ lies in $\{\xi:a+b\xi\in U\}$, the integral taking values in $[-\infty,\infty)$. Let $U_\varepsilon$ be the points at distance greater than $\varepsilon$ from the boundary (all of $U$ when $U=\mathbb C^n$). There exists a family $(f_\varepsilon)_{\varepsilon>0}$, each a smooth real-valued plurisubharmonic function on $U_\varepsilon$, such that
 
 $$ f_\varepsilon(z)\ge f(z)\quad(z\in U_\varepsilon),\qquad \lim_{\varepsilon\downarrow0} f_\varepsilon(z)=f(z)\quad(z\in U). $$
 
@@ -9,12 +9,12 @@ For fixed $z$ the limit uses sufficiently small radii, for which $z\in U_\vareps
 ## Depends on
 
 - [Mollifier Domain](../../../../function-spaces/sobolev-spaces-and-variational-foundations/mollifier-domain.md)
-- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): the continuous real-valued line-test predicate describes only a special case; the input here may take the value $-\infty$.
 
 ## Proof depends on
 
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): local neighborhoods for the approximation estimate.
 - [Radial mollification gives a smooth plurisubharmonic majorant](radial-mollification-preserves-the-complex-line-submean-inequality.md): apply the locally bounded construction at scale $\varepsilon$ to $u=\max(f,-1/\varepsilon)$. This finite maximum is plurisubharmonic by the line test and is locally bounded because $f$ is locally bounded above. Thus $f_\varepsilon\ge u\ge f$.
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): fix $z$ and a real $b>f(z)$. By upper semicontinuity $f<b$ in a neighborhood of $z$. For small $\varepsilon$ that neighborhood contains the sampled ball and $-1/\varepsilon<b$, so the normalized nonnegative average is at most $b$. Together with the lower bound this gives the limit, also when $f(z)=-\infty$.
 
