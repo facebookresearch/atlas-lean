@@ -83,8 +83,10 @@ multivariate power series over `ℚ` in `x = X 0` and `y = X 1`.
   $LO_k(n) = R_s(n, \lfloor (n - 1)/2 \rfloor - k; 2)$, and $LO_k(n) = 0$ for larger $k$.
 * `kSaturatedCount_small`: $LO_0(0) = 1$ and $LO_1(n) = 0$ for $n \le 4$.
 
-The coefficient formula for $R_s(n, k; m)$, its binomial form for $m = 2$, the closed forms of
-$LO_0$ and $LO_1$ (except `kSaturatedCount_zero_of_odd`, which is proved in
+The binomial formula for $m = 2$ is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksBinomial`.
+The coefficient formula for $R_s(n, k; m)$, the closed forms of $LO_0$ and $LO_1$ (except
+`kSaturatedCount_zero_of_odd`, which is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd`, and
 the closed form of $LO_0$ for even $n$, which is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`),
