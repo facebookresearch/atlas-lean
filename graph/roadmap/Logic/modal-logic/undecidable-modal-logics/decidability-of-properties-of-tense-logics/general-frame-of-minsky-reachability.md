@@ -1,6 +1,6 @@
 # The general frame of the configurations a Minsky program reaches
 
-Let $M$ be a [deterministic two-register Minsky program](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) and $\langle s, n, m\rangle \in \mathbb{N}^3$ a configuration, and let
+Let $M$ be a [deterministic two-register Minsky program](../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) and $\langle s, n, m\rangle \in \mathbb{N}^3$ a configuration, and let
 
 $$
 \mathrm{Reach} = \{\langle t, k, l\rangle \in \mathbb{N}^3 : M : \langle s, n, m\rangle \to \langle t, k, l\rangle\}
@@ -34,7 +34,7 @@ The source states: "Let $\mathsf{M}$ be a Minsky machine and $\langle s, n, m\ra
 
 ## Depends on
 
-- [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
+- [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [General frames for tense logic](general-frames-for-tense-logic.md)
 
 ## Proof depends on

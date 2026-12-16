@@ -18,7 +18,7 @@ For L/U-PTAs the problem is decidable, and PSPACE-complete. Cycle-existence empt
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion

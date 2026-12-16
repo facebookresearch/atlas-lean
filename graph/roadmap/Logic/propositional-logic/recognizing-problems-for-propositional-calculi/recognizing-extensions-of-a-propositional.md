@@ -16,7 +16,7 @@ The source states clause 1 for every fixed calculus; for the calculus with no ax
 
 ## Proof depends on
 
-- [Tag systems emulate Turing machines](../../../TheoryOfComputation/equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
+- [Tag systems emulate Turing machines](../../../TheoryOfComputation/computability/equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
 
 ## Expansion
 

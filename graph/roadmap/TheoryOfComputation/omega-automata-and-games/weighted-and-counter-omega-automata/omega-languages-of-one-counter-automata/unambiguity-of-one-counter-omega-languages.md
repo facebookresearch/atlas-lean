@@ -9,7 +9,7 @@ The same holds for context-free $\omega$-languages given by Büchi pushdown auto
 ## Depends on
 
 - [Real-time Büchi one-counter automata](real-time-buchi-one-counter-automata.md)
-- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../../../computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Proof depends on
 

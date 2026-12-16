@@ -16,7 +16,7 @@ Consider [discounted-sum automata with multiple discount factors](discounted-sum
 ## Proof depends on
 
 - [Reduction from 0-halting two-counter machines to comparison of discounted-sum automata](reduction-from-two-counter-machines-to-nmda-comparison.md)
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Remarks
 

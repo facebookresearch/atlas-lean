@@ -7,7 +7,7 @@ In Gasarch's index for $G$, one program decides membership in $V$. A second tota
 ## Depends on
 
 - [Recursive graphs](recursive-graphs.md)
-- [Turing computable equals recursive](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
+- [Turing computable equals recursive](../../../TheoryOfComputation/computability/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
 
 ## Proof depends on
 

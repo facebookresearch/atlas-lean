@@ -2,14 +2,14 @@
 
 If a set of sequents lies between action logic and infinitary action logic and is recursively enumerable, it is $\Sigma^0_1$-complete. In particular action logic is $\Sigma^0_1$-complete.
 
-**Theorem (Kuznetsov).** Let $\mathcal{L}$ be a set of sequents in the language of [action logic](action-logic-and-infinitary-action-logic.md) with $\mathbf{ACT} \subseteq \mathcal{L} \subseteq \mathbf{ACT}_\omega$. If $\mathcal{L}$ is recursively enumerable, then $\mathcal{L}$ is [$\Sigma^0_1$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-complete: every recursively enumerable set many-one reduces to it. In particular $\mathbf{ACT}$ is $\Sigma^0_1$-complete.
+**Theorem (Kuznetsov).** Let $\mathcal{L}$ be a set of sequents in the language of [action logic](action-logic-and-infinitary-action-logic.md) with $\mathbf{ACT} \subseteq \mathcal{L} \subseteq \mathbf{ACT}_\omega$. If $\mathcal{L}$ is recursively enumerable, then $\mathcal{L}$ is [$\Sigma^0_1$](../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-complete: every recursively enumerable set many-one reduces to it. In particular $\mathbf{ACT}$ is $\Sigma^0_1$-complete.
 
 Since $\mathbf{ACT}_\omega$ is $\Pi^0_1$-complete (Buszkowski and Palka), the hypothesis that $\mathcal{L}$ is recursively enumerable cannot be dropped.
 
 ## Depends on
 
 - [Action logic and infinitary action logic](action-logic-and-infinitary-action-logic.md)
-- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on

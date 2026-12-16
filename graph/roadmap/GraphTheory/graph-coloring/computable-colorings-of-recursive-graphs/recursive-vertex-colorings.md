@@ -4,7 +4,7 @@ Let $G=(V,E)$ have $V\subseteq\mathbb{N}$, and let $k\ge 1$ be an integer. A $k$
 
 ## Depends on
 
-- [Turing computable equals recursive](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
+- [Turing computable equals recursive](../../../TheoryOfComputation/computability/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
 
 ## Proof depends on
 

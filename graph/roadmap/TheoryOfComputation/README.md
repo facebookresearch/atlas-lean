@@ -19,8 +19,8 @@ equivalence of grammars with [pushdown automata](automata-and-formal-languages/c
 the pumping and Ogden lemmas, and [decision procedures](decision-procedures/README.md) decide emptiness and
 equivalence of finite automata and emptiness of context-free grammars.
 
-[Turing machines](turing-machines/README.md), from single-tape and multi-tape machines to universal ones, compute
-exactly the recursive functions ([equivalence of models](equivalence-of-models/README.md)).
+[Turing machines](computability/turing-machines/README.md), from single-tape and multi-tape machines to universal ones, compute
+exactly the recursive functions ([equivalence of models](computability/equivalence-of-models/README.md)).
 [Computability](computability/README.md) has Rice's theorem and the
 [undecidability of the halting problem](computability/halting-problem-and-rice-s-theorem/README.md), Kleene's
 [recursion theorem](computability/kleene-s-recursion-theorem/README.md) and the
@@ -37,10 +37,7 @@ lower bounds, but only a constant number with shared random bits, and
 turns lower bounds against a fixed input distribution into lower bounds for randomized
 algorithms.
 
-- [Turing machines](turing-machines/README.md)
-- [Equivalence of models of computation](equivalence-of-models/README.md)
-- [Computability and undecidability](computability/README.md)
-- [Degrees of unsolvability and the arithmetical hierarchy](degrees-and-hierarchies/README.md)
+- [Computability and models of computation](computability/README.md)
 - [Undecidable problems](undecidable-problems/README.md)
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
 - [Automata and formal languages](automata-and-formal-languages/README.md)
