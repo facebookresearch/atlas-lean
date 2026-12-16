@@ -2,7 +2,7 @@
 
 For every elliptic curve $E$ over $\mathbb{Q}$, the adelic Galois representation $\rho_{E,\infty} \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(\widehat{\mathbb{Z}})$ is never surjective: its image has index at least $2$ in $\mathrm{GL}_2(\widehat{\mathbb{Z}})$, either at level $2$ (when $\Delta_E$ is a rational square) or via an entanglement between the $2$-division field and cyclotomic fields.
 
-**Theorem (Serre, 1972, Proposition 22 — Index-two obstruction).** Let $E$ be an elliptic curve over $\mathbb{Q}$ with discriminant $\Delta_E \in \mathbb{Q}^\times$. Then the image of the adelic Galois representation $\rho_{E, \infty} \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(\widehat{\mathbb{Z}})$ satisfies
+**Theorem (Serre, 1972, §5.5; Jones, 2010, §5 — Index-two obstruction).** Let $E$ be an elliptic curve over $\mathbb{Q}$ with discriminant $\Delta_E \in \mathbb{Q}^\times$. Then the image of the adelic Galois representation $\rho_{E, \infty} \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(\widehat{\mathbb{Z}})$ satisfies
 
 $$
 \bigl[\mathrm{GL}_2(\widehat{\mathbb{Z}}) : \rho_{E, \infty}(G_{\mathbb{Q}})\bigr] \ge 2.
@@ -24,5 +24,5 @@ On a Weierstrass model $y^2 = f(x)$ of $E/\mathbb{Q}$ with monic cubic $f(x)$ of
 
 ## Sources
 
-- Jean-Pierre Serre, *Propriétés galoisiennes des points d'ordre fini des courbes elliptiques*, Inventiones Mathematicae 15 (1972), no. 4, 259–331, §5.5, Proposition 22, <https://doi.org/10.1007/BF01405086>.
+- Jean-Pierre Serre, *Propriétés galoisiennes des points d'ordre fini des courbes elliptiques*, Inventiones Mathematicae 15 (1972), no. 4, 259–331, §5.5 (discussion around Proposition 22), <https://doi.org/10.1007/BF01405086>.
 - Nathan Jones, *Almost all elliptic curves are Serre curves*, Transactions of the American Mathematical Society 362 (2010), no. 3, 1547–1570, §3 and §5, <https://doi.org/10.1090/S0002-9947-09-04804-1>.

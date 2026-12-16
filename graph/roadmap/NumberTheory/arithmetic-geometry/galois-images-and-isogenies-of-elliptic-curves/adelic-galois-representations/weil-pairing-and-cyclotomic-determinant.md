@@ -12,7 +12,7 @@ satisfying:
 
 1. (**Bilinearity and alternation**) $e_N$ is $\mathbb{Z}/N\mathbb{Z}$-bilinear and alternating ($e_N(P, P) = 1$ for all $P \in E(\overline{K})[N]$);
 2. (**Nondegeneracy**) If $e_N(P, Q) = 1$ for all $Q \in E(\overline{K})[N]$, then $P = O$;
-3. (**Galois equivariance and compatibility**) For all $\sigma \in G_K$ and $P, Q \in E(\overline{K})[N]$, $e_N(\sigma P, \sigma Q) = \sigma(e_N(P, Q)) = e_N(P, Q)^{\chi_{\mathrm{cyc}, N}(\sigma)}$, and $e_{MN}(P, Q)^M = e_N(MP, MQ)$ for all $M, N \ge 1$;
+3. (**Galois equivariance and compatibility**) For all $\sigma \in G_K$ and $P, Q \in E(\overline{K})[N]$, $e_N(\sigma P, \sigma Q) = \sigma(e_N(P, Q)) = e_N(P, Q)^{\chi_{\mathrm{cyc}, N}(\sigma)}$; moreover, for all $M, N \ge 1$ and $P, Q \in E(\overline{K})[MN]$, $e_{MN}(P, Q)^M = e_N(MP, MQ)$;
 4. (**Determinant identity**) Under any choice of basis of $T(E)$, the determinant of the adelic Galois representation equals the adelic cyclotomic character $\chi_{\mathrm{cyc}} \colon G_K \to \widehat{\mathbb{Z}}^\times$:
 
 $$

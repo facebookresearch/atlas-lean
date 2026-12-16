@@ -18,7 +18,7 @@ $$
 $$
 
 which is nonzero whenever $n > 1$ (i.e. $N \ge 11$, $N \ne 13$), has purely toric reduction at $N$, and has finite Mordell–Weil group $\widetilde{J}(\mathbb{Q})$ (Mazur 1977, Chapter III, Theorem 3.1, proved by Eisenstein descent).
-3. (**Winding quotient**) Let $\mathbf{e} = \{0, \infty\} \in H_1(X_0(N), \mathbb{Q})$ be the **winding element**, and let $I_{\mathbf{e}} := \operatorname{Ann}_{\mathbb{T}}(\mathbf{e}) \subset \mathbb{T}$ be its annihilator in the Hecke algebra. The **winding quotient** (Merel 1996, §1) is the abelian variety quotient $J_{\mathbf{e}} := J_0(N) / I_{\mathbf{e}} J_0(N)$, whose simple newform factors are precisely those with $L(f, 1) \ne 0$ (and hence $\operatorname{rk} J_{\mathbf{e}}(\mathbb{Q}) = 0$ by Kolyvagin–Logachëv).
+3. (**Winding quotient**) Let $\mathbf{e} = \{0, \infty\} \in H_1(X_0(N), \mathbb{Q})$ be the **winding element**, and let $I_{\mathbf{e}} := \operatorname{Ann}_{\mathbb{T}}(\mathbf{e}) \subset \mathbb{T}$ be its annihilator in the Hecke algebra. The **winding quotient** (Merel 1996, §1) is the abelian variety quotient $J_{\mathbf{e}} := J_0(N) / I_{\mathbf{e}} J_0(N)$, whose simple newform factors are precisely those with $L(f, 1) \ne 0$ (and hence $\operatorname{rk} J_{\mathbf{e}}(\mathbb{Q}) = 0$ by Merel 1996, §1, citing Kolyvagin–Logachëv, and Kato 2004, Corollary 14.3).
 
 ## Depends on
 
@@ -34,3 +34,4 @@ which is nonzero whenever $n > 1$ (i.e. $N \ge 11$, $N \ne 13$), has purely tori
 
 - Barry Mazur, *Modular curves and the Eisenstein ideal*, Publications Mathématiques de l'IHÉS 47 (1977), 33–186, Chapter II (§9–§10) and Chapter III (§1–§3), <https://doi.org/10.1007/BF02684339>.
 - Loïc Merel, *Bornes pour la torsion des courbes elliptiques sur les corps de nombres*, Inventiones Mathematicae 124 (1996), no. 1–3, 437–449, §1, <https://doi.org/10.1007/s002220050059>.
+- Kazuya Kato, *$p$-adic Hodge theory and values of zeta functions of modular forms*, Astérisque 295 (2004), 117–290, Corollary 14.3, <https://doi.org/10.24033/ast.639>.

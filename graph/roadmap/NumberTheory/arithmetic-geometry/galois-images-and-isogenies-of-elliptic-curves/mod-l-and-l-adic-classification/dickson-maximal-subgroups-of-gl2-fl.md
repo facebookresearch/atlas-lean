@@ -1,4 +1,4 @@
-# Dickson's classification of maximal subgroups of GL_2(F_l)
+# Dickson's classification of subgroups of GL_2(F_l)
 
 For every prime $\ell \ge 5$, every proper subgroup $G \subsetneq \mathrm{GL}_2(\mathbb{F}_\ell)$ whose determinant map is surjective is either contained in a Borel subgroup, contained in the normalizer of a split or non-split Cartan subgroup, or has projective image isomorphic to $A_4$, $S_4$, or $A_5$.
 

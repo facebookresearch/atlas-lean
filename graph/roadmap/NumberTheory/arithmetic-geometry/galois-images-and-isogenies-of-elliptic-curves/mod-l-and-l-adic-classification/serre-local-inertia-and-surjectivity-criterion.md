@@ -20,12 +20,12 @@ A formalizable breakdown requires:
 ## Depends on
 
 - [Adelic Galois representation of an elliptic curve](../adelic-galois-representations/adelic-galois-representation-of-elliptic-curve.md)
-- [Dickson's classification of maximal subgroups of GL_2(F_l)](dickson-maximal-subgroups-of-gl2-fl.md)
+- [Dickson's classification of subgroups of GL_2(F_l)](dickson-maximal-subgroups-of-gl2-fl.md)
 - [Supersingularity and divisibility of the Frobenius trace](../../../../AlgebraicGeometry/elliptic-curves/hasse-invariant-and-the-legendre-curve/supersingular-iff-frobenius-trace-divisible.md)
 
 ## Proof depends on
 
-- [Dickson's classification of maximal subgroups of GL_2(F_l)](dickson-maximal-subgroups-of-gl2-fl.md)
+- [Dickson's classification of subgroups of GL_2(F_l)](dickson-maximal-subgroups-of-gl2-fl.md)
 - [Weil pairing and cyclotomic determinant of the Galois representation](../adelic-galois-representations/weil-pairing-and-cyclotomic-determinant.md)
 
 ## Sources

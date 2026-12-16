@@ -19,7 +19,7 @@ A formalizable expansion into elementary steps requires:
 
 - main theorem of complex multiplication (Shimura–Taniyama) relating the Galois action on $E_{\mathrm{tors}}$ to the Artin reciprocity map on ideles $\mathbb{A}_L^\times$ and the Hecke Grössencharacter $\psi_{E/L}$;
 - verification that $T(E)$ is locally free of rank $1$ over $\mathcal{O} \otimes \widehat{\mathbb{Z}}$;
-- open-image proof for the Grössencharacter $\psi_{E/L}$ on $\mathbb{A}_L^\times \to (\mathcal{O} \otimes \widehat{\mathbb{Z}})^\times$ (Serre 1968, *Abelian $\ell$-adic Representations*, Ch. II; Serre 1972, §4.5).
+- open-image proof for the Grössencharacter $\psi_{E/L}$ on $\mathbb{A}_L^\times \to (\mathcal{O} \otimes \widehat{\mathbb{Z}})^\times$ (Serre 1998, Chapter II, §2.8; Serre 1972, §4.5).
 
 ## Depends on
 
@@ -37,4 +37,5 @@ A formalizable expansion into elementary steps requires:
 ## Sources
 
 - Jean-Pierre Serre, *Propriétés galoisiennes des points d'ordre fini des courbes elliptiques*, Inventiones Mathematicae 15 (1972), no. 4, 259–331, §4.5, <https://doi.org/10.1007/BF01405086>.
+- Jean-Pierre Serre, *Abelian $\ell$-adic Representations and Elliptic Curves*, 2nd ed., A K Peters, 1998, Chapter II, §2.8, <https://doi.org/10.1201/9781439863862>.
 - Joseph H. Silverman, *Advanced Topics in the Arithmetic of Elliptic Curves*, Graduate Texts in Mathematics 151, Springer, 1994, Chapter II, §8, <https://doi.org/10.1007/978-1-4612-0851-8>.
