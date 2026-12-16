@@ -19,7 +19,10 @@ Its initial displacement and velocity as functions of the radius are $U(0,r)=M_r
 
 ## Expansion
 
-Attach the divergence theorem on a ball and the polar integration formula used in the second proof of Theorem 47.6 (Driver, p. 981).
+- Prove that for a $C^1$ vector field $Z$ on a neighborhood of a closed ball $B$ in $\mathbb R^n$, the flux of $Z$ through the sphere bounding $B$ equals $\int_B \nabla \cdot Z\, dx$ (Driver, 2003, Theorem 22.25, p. 530).
+- Prove that for a nonnegative [measurable](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) function $f$ on $\mathbb R^n$, $\int_{\mathbb R^n} f\, dm = \int_{[0,\infty) \times S^{n-1}} f(r\omega)\, r^{n-1}\, dr\, d\sigma(\omega)$ (Driver, 2003, Theorem 22.14, (22.3), p. 519).
+- Prove that $\partial_r U(t, r) = \frac{1}{\sigma(S^{n-1})\, r^{n-1}} \int_{|y| \le r} \Delta u(t, x + y)\, dy$ for $r > 0$ (Driver, 2003, second proof of Theorem 47.6, p. 981).
+- Prove that $\frac{1}{r^{n-1}} \partial_r\bigl(r^{n-1} \partial_r U(t, r)\bigr)$ is the mean of $\Delta u(t, \cdot)$ over the sphere of radius $r$ about $x$ (Driver, 2003, second proof of Theorem 47.6, p. 981).
 
 ## Sources
 
