@@ -29,12 +29,13 @@ import Mathlib.Tactic.Tauto
 /-!
 # Extreme displacements in a uniform permutation
 
-Plot the dots $(i,\sigma(i))$ of one uniform permutation on $n$ labels. Their least distances
-in the taxicab metric from the bottom-left and top-right corners are the deficits from the
-largest possible negative and positive displacements. Strict triangular hit windows give
-weak inequalities for the survival events. For a window of width $k$, the survival probability
-is $(n-k)^k/(n)_k$. Two opposite windows of widths $k$ and $l$ with $k+l\le n$ use disjoint
-rows and columns, but their hit counts need not be independent in a uniform bijection.
+Plot the dots $(i,\sigma(i))$ of one uniform permutation on $n$ labels in matrix orientation, row
+$i$ counted from the top and column $\sigma(i)$ from the left. Their least distances in the taxicab
+metric from the bottom-left and top-right corners are the deficits from the largest possible
+negative and positive displacements. Strict triangular hit windows give weak inequalities for the
+survival events. For a window of width $k$, the survival probability is $(n-k)^k/(n)_k$. Two
+opposite windows of widths $k$ and $l$ with $k+l\le n$ use disjoint rows and columns, but their hit
+counts need not be independent in a uniform bijection.
 
 The base hit-number identity expresses the joint void as a sum over rook placements.
 The triangular row recurrence yields both the Stirling coefficients and the factorial-weighted
@@ -47,9 +48,8 @@ $\lambda\mu e^{-\lambda-\mu}/n$. Its proof retains the change made by deleting t
 rows and columns before passing to the limit; factorial domination allows summation of
 these changes over all orders of inclusion-exclusion.
 
-Source: Alan Frieze and Michał Karoński, *Introduction to Random Graphs*,
-[§21.1, printed p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489), authors' PDF dated
-December 12, 2026, for the uniform permutation model only. The corner counts and limits are
+Source: Alan Frieze and Michał Karoński, *Introduction to Random Graphs*, authors' PDF dated
+14 December 2026, §21.1 "Permutations", [§21.1, p. 481](https://www.math.cmu.edu/~af1p/Book.pdf#page=491), for the uniform permutation model only. The corner counts and limits are
 derived here using the rook numbers and hit numbers of `RookTheory`.
 -/
 
@@ -64,8 +64,8 @@ private abbrev perm (n : ℕ) := Equiv.Perm (Fin n)
 $(n-1-i)+j$; for `false` the upward deficit is $i+(n-1-j)$. The board contains the cells
 with deficit strictly less than $k$, so the survival event includes equality at $k$.
 
-Source: defined here for the uniform permutation model of Frieze–Karoński,
-[§21.1](https://www.math.cmu.edu/~af1p/Book.pdf#page=489). -/
+Source: defined here for the uniform permutation model of Frieze–Karoński, authors' PDF dated
+14 December 2026, [§21.1, p. 481](https://www.math.cmu.edu/~af1p/Book.pdf#page=491). -/
 @[expose] public def corner (n k : ℕ) (down : Bool) :=
   (univ : Finset (Fin n × Fin n)).filter (fun p ↦
     if down then p.1.rev.val + p.2.val < k else p.1.val + p.2.rev.val < k)
@@ -1194,17 +1194,21 @@ private lemma extensions {n} {s : Board n} (h : valid s) :
     _ = _ := by
       rw [card_perms_of_finset, card_compl, Fintype.card_fin, h.1]
 
-/-- **Corner hits.** Count the dots of the given permutation whose signed displacement
-is within the specified strict deficit window. The base `RookTheory.hitNumber` groups
-permutations by this count.
+-- The base `RookTheory.hitNumber` groups permutations by this count.
+/-- **Corner hits.** `hits σ k down` is the number of $i$ with $(i,\sigma(i))$ in `corner n k down`.
 
-Source: defined here for the uniform model of Frieze–Karoński §21.1. -/
+Source: defined here for the uniform permutation model of Frieze–Karoński, authors' PDF dated
+14 December 2026, [§21.1, p. 481](https://www.math.cmu.edu/~af1p/Book.pdf#page=491). -/
 @[expose] public def hits {n} (σ : Equiv.Perm (Fin n)) (k : ℕ) (down : Bool) :=
   ((corner n k down).filter (fun p ↦ σ p.1 = p.2)).card
 
-/-- **Mixed binomial moments of the two hit counts.** When the corner widths sum to at
-most $n$, the marked cells use disjoint rows and columns. Each pair of rook placements
-extends in $(n-i-j)!$ ways. The sum divided by $n!$ is the mixed binomial moment.
+-- The two corners use disjoint rows and columns, and each pair of rook placements extends in
+-- (n-i-j)! ways; dividing the sum by n! gives the mixed binomial moment.
+/-- **Mixed binomial moments of the two hit counts.** If $k+l\le n$, then for all $i$, $j$, the sum
+over all permutations $\sigma$ of $n$ labels of $\binom{H_-}{i}\binom{H_+}{j}$ equals
+$r_i(C_-)\,r_j(C_+)\,(n-i-j)!$, where $H_-$ is `hits σ k true`, $H_+$ is `hits σ l false`, and
+$r_i(C_-)$, $r_j(C_+)$ are the numbers of placements of $i$ and $j$ nonattacking rooks in
+`corner n k true` and `corner n l false`.
 
 Source: derived here using `RookTheory.rookNumber` and permutation extension counts. -/
 public theorem mixed_hits {n k l : ℕ} (fit : k + l ≤ n) (i j : ℕ) :
@@ -1250,19 +1254,21 @@ public theorem mixed_hits {n k l : ℕ} (fit : k + l ≤ n) (i j : ℕ) :
   rw [← mul_assoc]
   rfl
 
-/-- **Deficit of the most extreme displacement in one direction.** This is the minimum
-distance of a permutation dot from the bottom-left (`true`) or top-right (`false`) corner,
-using zero-based coordinates. For the empty permutation the deficit is zero.
+/-- **Deficit of the most extreme displacement in one direction.** For $n>0$, `deficit σ true`
+$=\min_i\big((n-1-i)+\sigma(i)\big)=(n-1)-\max_i(i-\sigma(i))$, the deficit of the largest downward
+displacement, and `deficit σ false` $=\min_i\big(i+(n-1-\sigma(i))\big)=(n-1)-\max_i(\sigma(i)-i)$.
+For $n=0$ it is $0$.
 
-Source: defined here for the uniform permutation model of Frieze–Karoński §21.1. -/
+Source: defined here for the uniform permutation model of Frieze–Karoński, authors' PDF dated
+14 December 2026, [§21.1, p. 481](https://www.math.cmu.edu/~af1p/Book.pdf#page=491). -/
 @[expose] public def deficit {n : ℕ} (σ : Equiv.Perm (Fin n)) (down : Bool) : ℕ :=
   if hn : 0 < n then univ.inf' ⟨⟨0, hn⟩, mem_univ _⟩ (fun i : Fin n ↦
     if down then i.rev.val + (σ i).val else i.val + (σ i).rev.val) else 0
 
 /-- **Uniform permutation probability.** All $n!$ labeled bijections have equal mass.
 
-Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§21.1, printed p. 479](https://www.math.cmu.edu/~af1p/Book.pdf#page=489), model only. -/
+Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, authors' PDF dated
+14 December 2026, [§21.1, p. 481](https://www.math.cmu.edu/~af1p/Book.pdf#page=491), model only. -/
 @[expose] public def probability (n : ℕ) (q : Equiv.Perm (Fin n) → Prop) : ℝ :=
   (Nat.card {σ : Equiv.Perm (Fin n) // q σ} : ℝ) / n.factorial
 
@@ -1316,17 +1322,17 @@ private lemma pr_two {n k l} (fit : k + l ≤ n) :
   simp only [mem_union, not_or, forall_and]
   tauto
 
-/-- **Rook numbers of a displacement corner.** The number of ways to place $j$ nonattacking
-rooks in a width-$k$ corner is the second-kind Stirling number $S(k+1,k+1-j)$ for $j\le k$.
+/-- **Rook numbers of a displacement corner.** For $j\le k\le n$, the number of ways to place $j$
+nonattacking rooks in `corner n k b` is the second-kind Stirling number $S(k+1,k+1-j)$.
 
 Source: derived here by adjoining one row to the triangular board. -/
 public theorem staircase_rooks {n k j} (fit : k ≤ n) (small : j ≤ k) (b : Bool) :
     RookTheory.rookNumber (corner n k b) j = Nat.stirlingSecond (k + 1) (k + 1 - j) :=
   (corner_rook fit b j).trans (r_stir small)
 
-/-- **Exact one-corner survival.** The probability that the extreme displacement in one
-direction misses the largest possible value by at least $k$ is $(n-k)^k/(n)_k$, where
-$(n)_k$ is the falling factorial. The threshold zero has probability one.
+-- The threshold zero has probability one.
+/-- **Exact one-corner survival.** For $k\le n$, the probability that a uniform permutation $\sigma$
+of $n$ labels has `k ≤ deficit σ b` is $(n-k)^k/(n)_k$, where $(n)_k$ is the falling factorial.
 
 Source: derived here from the rook avoidance identity for a staircase. -/
 public theorem one_corner {n k : ℕ} (fit : k ≤ n) (b : Bool) :
@@ -1334,9 +1340,12 @@ public theorem one_corner {n k : ℕ} (fit : k ≤ n) (b : Bool) :
   rw [pr_one fit b, mass, countOne, div_fac fit]
   field_simp
 
-/-- **Exact two-corner survival.** For nonoverlapping row and column supports, marking $j$
-hits in the opposite corner reduces the available square to size $n-j$ but leaves the
-first staircase intact. Inclusion-exclusion uses the actual board rook numbers.
+-- Marking j hits in the opposite corner reduces the available square to size n - j but leaves the
+-- first staircase intact; inclusion-exclusion uses the actual board rook numbers.
+/-- **Exact two-corner survival.** If $k+l\le n$, then for a uniform permutation $\sigma$ of $n$
+labels, $\Pr(k\le D_-,\ l\le D_+)=\frac{1}{n!}\sum_{j=0}^{l}(-1)^j\,r_j(C_+)\,(n-j-k)^k\,(n-j-k)!$,
+where $D_-$ is `deficit σ true`, $D_+$ is `deficit σ false`, and $r_j(C_+)$ is the number of
+placements of $j$ nonattacking rooks in `corner n l false`.
 
 Source: derived here using `RookTheory.hitNumber_zero_eq_sum`. -/
 public theorem two_corners {n k l : ℕ} (fit : k + l ≤ n) :
@@ -1354,8 +1363,9 @@ private lemma pr_one_lim {k : ℕ → ℕ} {a : ℝ} (h : Tendsto (fun n ↦ (k 
   filter_upwards [fits (scale_small h) (scale_small h)] with n hn
   exact (pr_one (by omega) b).symm
 
-/-- **Rayleigh law for each extreme.** At widths $k/\sqrt{n}\to a$, the one-sided
-survival probability tends to $e^{-a^2/2}$ in either direction.
+/-- **Rayleigh law for each extreme.** For a uniform permutation $\sigma$ of $n$ labels, if
+$k(n)/\sqrt n\to a$, then the probability that `k n ≤ deficit σ b` tends to $e^{-a^2/2}$, for either
+value of `b`.
 
 Source: derived here by bounding the logarithm of the exact one-corner product. -/
 public theorem marginal_limit {k : ℕ → ℕ} {a : ℝ}
@@ -1363,10 +1373,11 @@ public theorem marginal_limit {k : ℕ → ℕ} {a : ℝ}
     Tendsto (fun n ↦ probability n (fun σ ↦ k n ≤ deficit σ b)) atTop (𝓝 (Real.exp (-a ^ 2 / 2))) :=
   pr_one_lim h b
 
-/-- **Dependence remaining between opposite extremes.** The joint survival tends to the
-product of the Rayleigh survivals. At finite $n$ use the *actual marginal probabilities*:
-$n$ times the difference between the joint survival and their product tends to
-$\lambda\mu e^{-\lambda-\mu}$, where $\lambda=a^2/2$, $\mu=b^2/2$.
+/-- **Dependence remaining between opposite extremes.** For a uniform permutation $\sigma$ of $n$
+labels, write $D_-$ for `deficit σ true` and $D_+$ for `deficit σ false`. If $k(n)/\sqrt n\to a$ and
+$l(n)/\sqrt n\to b$, let $\lambda=a^2/2$, $\mu=b^2/2$ and $Q_n=\Pr(k(n)\le D_-,\ l(n)\le D_+)$. Then
+$Q_n\to e^{-\lambda-\mu}$ and
+$n\big(Q_n-\Pr(k(n)\le D_-)\Pr(l(n)\le D_+)\big)\to\lambda\mu e^{-\lambda-\mu}$.
 
 Source: derived here by deleting the marked rows and columns and summing the change
 in the one-corner product with a summable factorial bound. -/
@@ -1419,9 +1430,9 @@ private lemma abs_event {n k : ℕ} (kn : k ≤ n - 1) (σ : perm n) :
   unfold Nat.dist
   omega
 
-/-- **Largest absolute displacement.** Its deficit from $n-1$ is the smaller one-sided
-deficit. On the square-root scale the probability that it is at least $k$ tends to
-$e^{-a^2}$, not the single-corner survival.
+-- The deficit of the largest absolute displacement from n - 1 is the smaller one-sided deficit.
+/-- **Largest absolute displacement.** For a uniform permutation $\sigma$ of $n$ labels, if
+$k(n)/\sqrt n\to a$, then $\Pr\big(k(n)\le n-1-\max_i|\sigma(i)-i|\big)\to e^{-a^2}$.
 
 Source: derived here by taking equal widths in the joint survival law. -/
 public theorem absolute_limit {k : ℕ → ℕ} {a : ℝ}
