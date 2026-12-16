@@ -12,13 +12,13 @@ The *coin problem* with bias $\varepsilon$ asks to distinguish $N$ independent b
 
 ## Expansion
 
-Take $t=\lceil 2^{0.49n}\rceil$ and biases $p_i=0.01+0.49\,i/t$ for $0\le i\le t$, with product distributions $\mu_i$ and expected circuit sizes $s_i$. Lupanov's estimates give $s_t\ge0.9\cdot2^n/n$ and $s_0\le0.1\cdot2^n/n$, so some consecutive pair has $s_{i+1}-s_i\ge\Omega(2^{0.51n}/n)$, far above the concentration window $\sqrt{N}\,n^2$. With threshold $s^*=(s_i+s_{i+1})/2$, $\mathrm{MCSP}(\cdot,s^*)$ separates $\mu_i$ from $\mu_{i+1}$ with constant advantage. Randomly zeroing coordinates turns this into a coin-problem solver of the same size and depth with $\varepsilon=\Theta(N^{-0.49})$, and the coin-problem lower bound finishes the proof.
-
-
-Known unstated proof prerequisites needed before this node is ready for formalization:
-
-- Coin-problem lower bound for AC0[p] (Golovnev et al. Theorem 2.6)
-- Explicit Shannon–Lupanov circuit-size bounds $s_t \ge 0.9\cdot 2^n/n$ and $s_0 \le 0.1\cdot 2^n/n$ (Golovnev et al. Theorems 2.1 and 2.2)
+- Prove that, with $t=\lceil 2^{0.49n}\rceil$, $p_i=0.01+0.49\,i/t$ for $0\le i\le t$, $\mu_i$ the product distribution on $\{0,1\}^N$ with each bit $1$ with probability $p_i$, and $s_i$ the expected circuit size of a truth table drawn from $\mu_i$, one has $s_t\ge 0.9\cdot 2^n/n$ (used without proof in Golovnev et al., 2019, proof of Theorem 4.1, citing O. B. Lupanov, "On the synthesis of switching circuits", 1958, as Theorem 2.1).
+- Prove that $s_0\le 0.1\cdot 2^n/n$ (used without proof in Golovnev et al., 2019, proof of Theorem 4.1, citing the Chernoff bound and O. B. Lupanov, "On a certain approach to the synthesis of control systems — the principle of local coding", 1965, as Theorem 2.2).
+- Prove that some $0\le i<t$ has $s_{i+1}\ge s_i+\Omega(2^{0.51n}/n)$ (Golovnev et al., 2019, proof of Theorem 4.1).
+- Prove that, for such $i$ and $s^*=(s_i+s_{i+1})/2$, the function $x\mapsto\mathrm{MCSP}(x,s^*)$ distinguishes $\mu_i$ from $\mu_{i+1}$ with constant probability (Golovnev et al., 2019, proof of Theorem 4.1).
+- Prove that if a circuit of size $S$ solves the $p(1-\varepsilon)$ versus $p$ coin problem on $N$-bit inputs with advantage $\alpha$, then for every $q$ with $p\le q<1$ a circuit of size at most $S$, obtained by fixing some inputs to $0$, solves the $q(1-\varepsilon)$ versus $q$ coin problem with advantage at least $\alpha$ (Golovnev et al., 2019, Claim 2.4).
+- Prove that every depth-$d$ $\mathrm{AC}^0[p]$ circuit that distinguishes, with constant probability, uniformly random $N$-bit strings from $N$-bit strings whose bits are independently $1$ with probability $1/2-\varepsilon$ has size at least $\exp(\Omega((1/\varepsilon)^{1/(d-1)}))$ (used without proof in Golovnev et al., 2019, Theorem 2.6, citing N. Limaye, K. Sreenivasaiah, S. Srinivasan, U. Tripathi and S. Venkitesh, "The Coin Problem in Constant Depth: Sample Complexity and Parity Gates").
+- Prove that $\varepsilon=1-p_i/p_{i+1}=\Theta(N^{-0.49})$ (Golovnev et al., 2019, proof of Theorem 4.1).
 
 ## Depends on
 
