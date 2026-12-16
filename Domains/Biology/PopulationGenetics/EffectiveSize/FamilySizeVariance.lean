@@ -313,7 +313,6 @@ private theorem sum_card_offDiag_filter_parent :
 private theorem integral_contributionVariance (hN : 0 < N) :
     ∫ parent, contributionVariance parent ∂(uniformOn (Set.univ : Set (Fin (2 * N) → Fin N))) =
       2 - 2 / N := by
-  have : NeZero N := ⟨hN.ne'⟩
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have hV : ∀ parent : Fin (2 * N) → Fin N, contributionVariance parent =
       ((#{p ∈ (univ : Finset (Fin (2 * N))).offDiag | parent p.1 = parent p.2} : ℝ) + 2 * N) /
@@ -343,7 +342,6 @@ private theorem integral_contributionVariance (hN : 0 < N) :
 private theorem integral_sameParentProb (hN : 0 < N) :
     ∫ parent, sameParentProb parent ∂(uniformOn (Set.univ : Set (Fin (2 * N) → Fin N))) =
       1 / N := by
-  have : NeZero N := ⟨hN.ne'⟩
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have h2N : (2 * N - 1 : ℝ) ≠ 0 := by
     have : (1 : ℝ) ≤ N := by exact_mod_cast hN

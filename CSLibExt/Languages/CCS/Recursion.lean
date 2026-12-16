@@ -300,6 +300,7 @@ theorem guarded_prefix (action : Label Name) (continuation : Process Name Consta
     Guarded (.prefix action continuation) :=
   (guardedUnder_prefix false action continuation).2 (guardedUnder_true continuation)
 
+omit [DecidableEq Name] in
 theorem not_guarded_constant (constant : Constant) :
     ¬Guarded (.constant constant : Process Name Constant) := by
   simp [Guarded]

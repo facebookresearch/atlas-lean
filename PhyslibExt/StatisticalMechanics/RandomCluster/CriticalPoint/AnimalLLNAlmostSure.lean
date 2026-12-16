@@ -199,7 +199,7 @@ lemma animalLimit_integrable [IsProbabilityMeasure ρ] (hρ : Integrable (id : �
     Integrable (animalLimit ρ) (Measure.infinitePi (fun _ : ℤ => ρ)) :=
   integrable_kingmanLimit (animalCocycle hρ) (fun n => animalValue_nonneg_ae n)
 
-lemma animalLimit_nonneg_ae [IsProbabilityMeasure ρ] :
+lemma animalLimit_nonneg_ae :
     0 ≤ᵐ[Measure.infinitePi (fun _ : ℤ => ρ)] animalLimit ρ :=
   kingmanLimit_nonneg_ae (T := shiftEnv) (fun n => animalValue_nonneg_ae n)
 
