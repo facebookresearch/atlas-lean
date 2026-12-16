@@ -22,7 +22,13 @@ $$
 
 ## Expansion
 
-A good expansion establishes the finite-height step used in the reduction (Lemma 3.4) for the relevant instances. In a finite-height tree countermodel, keep a path from the root to a terminal world. Record the preservation of $\square0$, $\square p$, and $\lozenge p$ for $p\in\{x,y,z\}$ under this restriction: at each nonterminal world, formula (1) makes the successor values of $p$ equal. These are the only modal subformulas to preserve.
+- Prove that $\Gamma_P\vdash_{K_{\mathsf A}}\varphi_P$ implies $\Gamma_P\vdash_{\mathcal L_{\mathsf A}}\varphi_P$ (Vidal, 2022, proof of Lemma 3.8).
+- Prove that if a [safe $A$-Kripke model](safe-kripke-model.md) $M$ on a directed tree with root $u$, $A \in \mathsf A$, satisfies $\Gamma_P$ at every world and has $e(u,\varphi_P) < 1$, then $u$ has finite height (Vidal, 2022, Lemma 3.4).
+- Define, for such a model $M$, the path submodel $M'$: its worlds are $v_1 = u$ and, for each $i$, $v_{i+1}$ a successor of $v_i$ if $v_i$ has one and $v_{i+1} = v_i$ otherwise, with the accessibility relation and the evaluation of $M$ restricted to them (Vidal, 2022, proof of Lemma 3.8).
+- Prove that the frame of $M'$ is isomorphic to a [finite successor-path frame](successor-path-frames.md) (Vidal, 2022, proof of Lemma 3.8).
+- Prove that at every world of $M$ with successors, the formulas $\neg\square 0\to(\square p\leftrightarrow\lozenge p)$ of $\Gamma_P$ give each variable $p \in \{x,y,z\}$ one common value at all of its successors (Vidal, 2022, proof of Lemma 3.8).
+- Prove that the formulas $\square 0$, $\square p$ and $\lozenge p$, $p \in \{x,y,z\}$, take the same value at each world of $M'$ as in $M$ (Vidal, 2022, proof of Lemma 3.8).
+- Prove that every subformula of $\Gamma_P \cup \{\varphi_P\}$ takes the same value at each world of $M'$ as in $M$ (Vidal, 2022, proof of Lemma 3.8).
 
 ## Sources
 
