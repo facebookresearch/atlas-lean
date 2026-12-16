@@ -15,3 +15,4 @@ Algebraic branches of generating functions, local expansions, and coefficient ex
 - [Excursion series from the small kernel roots](excursion-series-from-small-roots.md)
 - [Bridge series from logarithmic derivatives of kernel roots](bridge-series-from-small-roots.md)
 - [Coefficient integrals on a local algebraic branch](coefficient-integral-on-local-algebraic-branch.md)
+- [Coefficient expansions of algebraic branches](algebraic-branch-coefficient-expansions.md)

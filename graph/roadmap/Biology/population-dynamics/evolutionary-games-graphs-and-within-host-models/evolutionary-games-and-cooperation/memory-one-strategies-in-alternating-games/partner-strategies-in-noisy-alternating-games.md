@@ -27,11 +27,11 @@ Consequences:
 
 ## Remarks
 
-The bound $0 < \varepsilon < 1/2$ is that of the Supplementary Information (Supplementary Note 2, "Alternating games with implementation errors": errors occur "with $0 < \epsilon < \frac{1}{2}$"), where the effective strategies lie in $[\varepsilon, 1-\varepsilon]^4$; the main text leaves it implicit, in calling $\varepsilon$ the probability of a mistake and in placing a player's effective cooperation probability "between $\varepsilon$ and $1 - \varepsilon$" (Results, "Model description").
+The bound $0 < \varepsilon < 1/2$ is that of the Supplementary Information (Supplementary Note 2, "Alternating games with implementation errors": errors occur with $0 < \epsilon < \frac{1}{2}$), where the effective strategies lie in $[\varepsilon, 1-\varepsilon]^4$; the main text leaves it implicit, in calling $\varepsilon$ the probability of a mistake and in placing a player's effective cooperation probability between $\varepsilon$ and $1 - \varepsilon$ (Results, "Model description").
 
-The definition of partners is the source's (Supplementary Note 2, before Theorem 3): "We call a memory-1 strategy q self-cooperative if it yields the mutual cooperation payoff against itself as errors become rare, $\epsilon \to 0$ (in particular, it must satisfy $q_{CC} = 1$). … Partners are again those Nash equilibria that are self-cooperative".
+The definition of partners is the source's (Supplementary Note 2, before Theorem 3): a memory-1 strategy q is self-cooperative when, against itself, it earns the payoff of mutual cooperation in the limit of rare errors, $\epsilon \to 0$ (which forces $q_{CC} = 1$), and the partners are, as before, the self-cooperative Nash equilibria.
 
-Their Theorem 3 calls the strategies with the conditions above the partners: "It is a partner if and only if" they hold (Supplementary Note 2, Theorem 3, condition (34)). Its proof derives the conditions only for strategies with $q_{CC} = q_{DC} = 1$, and for a Nash equilibrium whose reactive marginalization is fully stochastic concludes only that it is an equalizer (Supplementary Note 4, proof of Theorem 3, cases (ii) and (i)). The "only if" fails; see the Expansion.
+Their Theorem 3 calls the strategies with the conditions above the partners: such a strategy is a partner exactly when they hold (Supplementary Note 2, Theorem 3, condition (34)). Its proof derives the conditions only for strategies with $q_{CC} = q_{DC} = 1$, and for a Nash equilibrium whose reactive marginalization is fully stochastic concludes only that it is an equalizer (Supplementary Note 4, proof of Theorem 3, cases (ii) and (i)). The "only if" fails; see the Expansion.
 
 ## Proof sketch
 
