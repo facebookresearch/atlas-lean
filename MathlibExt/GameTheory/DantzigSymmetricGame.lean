@@ -94,6 +94,9 @@ theorem isSymmetricZeroSumSolution_dantzigMatrix_iff (A : Matrix M N K) (b : M �
   simp only [Pi.le_def, Sum.forall, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, sub_nonneg,
     Pi.smul_apply, smul_eq_mul, forall_const, and_assoc]
 
+-- The value is the payoff matrix over the actions `(M ⊕ N) ⊕ Unit`, built with
+-- `Matrix.fromBlocks`; a mixed strategy is a `StdSimplex` and a solution an
+-- `IsSymmetricZeroSumSolution`.
 /-- **Dantzig's symmetric game of a linear program.** Let $K$ be a linearly ordered field, and
 let $A \in K^{M \times N}$, $b \in K^M$ and $c \in K^N$ for finite index sets $M$ and $N$: the
 data of the primal program $\min\{c^{\mathsf T}x : Ax \ge b,\ x \ge 0\}$ and its dual
@@ -111,22 +114,20 @@ $$
 which is skew-symmetric: $P^{\mathsf T} = -P$. A mixed strategy $(y, x, t)$ solves it exactly
 when $tb \le Ax$, $y^{\mathsf T}A \le tc^{\mathsf T}$ and $c^{\mathsf T}x \le y^{\mathsf T}b$.
 
-Here the value is the payoff matrix over the actions `(M ⊕ N) ⊕ Unit`, built with
-`Matrix.fromBlocks`. A mixed strategy is a `StdSimplex`, whose weights on the three blocks are
-$y$, $x$ and $t$; a solution is an `IsSymmetricZeroSumSolution`; and the vector inequalities are
-componentwise.
+A mixed strategy is a vector of nonnegative weights summing to $1$, with weights $y$, $x$ and $t$
+on the three blocks; the vector inequalities are componentwise.
 
-Source's version: Adler writes this matrix as his (4) for the primal–dual pair (1)–(2), over
+Source claims: Adler writes this matrix as his (4) for the primal–dual pair (1)–(2), over
 $\mathbb R$ and with numbered actions, and the conditions on a solution $(\bar y, \bar x, \bar t)$
 as his (5): the block form of $Pz \ge 0$, with $z \ge 0$ and $e^{\mathsf T}z = 1$, where a
-solution of a symmetric game is a vector satisfying his (3). The expansion of $Pz \ge 0$ into the
-three inequalities is derived here. He attributes the game to Dantzig (1951).
+solution of a symmetric game is a vector satisfying his (3). He attributes the game to Dantzig
+(1951).
 
 Source: I. Adler, *The equivalence of linear programs and zero-sum games*, International Journal
 of Game Theory 42(1) (2013), 165–177, equations (3)–(5) (p. 166), read in the copy on the
 author's page; G. B. Dantzig, *A proof of the equivalence of the programming problem and the game
 problem*, in T. C. Koopmans (ed.), *Activity Analysis of Production and Allocation*, Wiley, 1951
-(not read). -/
+(not read). The expansion of $Pz \ge 0$ into the three inequalities is derived here. -/
 def dantzigGame (A : Matrix M N K) (b : M → K) (c : N → K) :
     {P : Matrix ((M ⊕ N) ⊕ Unit) ((M ⊕ N) ⊕ Unit) K //
       P = fromBlocks (fromBlocks 0 A (-Aᵀ) 0) (of fun i _ => Sum.elim (-b) c i)
