@@ -191,7 +191,7 @@ theorem fk_q2_subcritical_decay_of_cov {E : Type*} [Fintype E]
 
 /-- `fk_q2_subcritical_decay_of_cov` paired with the mean-field bound `meanField_lower`; the second
 part takes its own convergence hypotheses and is independent of the first. -/
-theorem fk_q2_sharp_differential_of_cov {E : Type*} [Fintype E] [Nonempty E]
+theorem fk_q2_sharp_differential_of_cov {E : Type*} [Fintype E]
     (θ θ' : ℕ → ℝ → ℝ) (J : E → ℝ) (Cov : ℕ → ℝ → E → ℝ) (Sgn : ℕ → ℝ → ℝ)
     (cRf : ℕ → ℝ → ℝ)
     (α δ β M : ℝ) (N : ℕ)
