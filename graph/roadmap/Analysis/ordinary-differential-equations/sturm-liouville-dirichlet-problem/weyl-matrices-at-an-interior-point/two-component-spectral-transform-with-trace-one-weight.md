@@ -9,14 +9,14 @@ is a unitary spectral transform onto the matrix-weighted $L^2$ space and sends t
 ## Depends on
 
 - [Opposite-end Weyl coefficients at an interior point](opposite-end-weyl-coefficients-at-an-interior-point.md)
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
-- [Positive operator on a real or complex inner product space](../../../bounded-operators/positive-operator-hilbert.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Positive operator on a real or complex inner product space](../../../operator-theory/bounded-operators/positive-operator-hilbert.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Integrating against a Radon–Nikodym derivative](../../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md): express both scalar channel measures as densities relative to their sum before changing the solution basis.
+- [Integrating against a Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md): express both scalar channel measures as densities relative to their sum before changing the solution basis.
 
 ## Expansion
 

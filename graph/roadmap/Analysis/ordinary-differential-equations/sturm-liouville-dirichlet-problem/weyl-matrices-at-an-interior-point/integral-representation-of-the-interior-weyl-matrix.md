@@ -3,6 +3,7 @@
 For nonreal $z$, let $R(\lambda)\,d\mu(\lambda)$ be the matrix spectral measure for the real fundamental pair normalized at the chosen interior point. Then
 
 $$M(z)=D+\int_{\mathbb R}\left(\frac1{\lambda-z}-\frac{\lambda}{1+\lambda^2}\right)R(\lambda)\,d\mu(\lambda),$$
+
 $$D=\operatorname{Re}M(i),\qquad \int_{\mathbb R}\frac{R(\lambda)}{1+\lambda^2}\,d\mu(\lambda)=\operatorname{Im}M(i).$$
 
 Here the integrals are entrywise; $D$ has real entries, and the real and imaginary parts of a matrix $B$ mean $(B+B^*)/2$ and $(B-B^*)/(2i)$ respectively.
@@ -11,8 +12,8 @@ Here the integrals are entrywise; $D$ has real entries, and the real and imagina
 
 - [Matrix from the left and right Weyl coefficients](matrix-from-the-left-and-right-weyl-coefficients.md)
 - [Two-component spectral transform with trace-one weight](two-component-spectral-transform-with-trace-one-weight.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 

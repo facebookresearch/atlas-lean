@@ -10,7 +10,7 @@ The derivatives in this formula are evaluated on the off-diagonal expressions an
 
 - [Opposite-end Weyl coefficients at an interior point](opposite-end-weyl-coefficients-at-an-interior-point.md)
 - [Matrix from the left and right Weyl coefficients](matrix-from-the-left-and-right-weyl-coefficients.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Matrix spectral density of the free line
 
-For $-d^2/dx^2$ on the whole line, choose the real fundamental pair normalized at an interior point. Write $k=\sqrt{-z}$ with $\operatorname{Re}k>0$ for $z\notin[0,\infty)$. In this basis the Weyl matrix and its matrix spectral measure are diagonal:
+For $-d^2/dx^2$ on the whole line, choose the real fundamental pair normalized at an interior point. Write $k=\sqrt{-z}$ with $\operatorname{Re}k>0$ for nonreal $z$. In this basis the Weyl matrix and its matrix spectral measure are diagonal:
 
 $$M(z)=\tfrac12\begin{pmatrix}k^{-1}&0\\0&-k\end{pmatrix},\qquad R(\lambda)\,d\mu(\lambda)=\frac{1}{2\pi}\begin{pmatrix}\lambda^{-1/2}&0\\0&\lambda^{1/2}\end{pmatrix}\,d\lambda\quad(\lambda>0).$$
 
@@ -14,7 +14,7 @@ The displayed density describes the free positive-energy measure; no pointwise v
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the two free solutions decaying at opposite infinities have quasi-derivatives with opposite signs at the base point.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the two free solutions decaying at opposite infinities have quasi-derivatives with opposite signs at the base point.
 - [Integral representation of the interior Weyl matrix](integral-representation-of-the-interior-weyl-matrix.md): the diagonal measure is recovered using the upper-half-plane boundary values of the two diagonal entries.
 
 ## Sources

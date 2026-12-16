@@ -1,8 +1,8 @@
 # Matrix from the left and right Weyl coefficients
 
-At a nonreal spectral parameter $z$, abbreviate the left and right Weyl coefficients at the same interior point by $l=m_a(z)$ and $h=m_b(z)$. The Weyl matrix in the ordered basis $(c,s)$ and its determinant are
+At a nonreal spectral parameter $z$, abbreviate the left and right Weyl coefficients at the same interior point by $l=m_a(z)$ and $h=m_b(z)$. The Weyl matrix in the ordered basis $(c,s)$ is
 
-$$M(z)=\frac{1}{l+h}\begin{pmatrix}-1&(l-h)/2\\(l-h)/2&lh\end{pmatrix},\qquad \det M(z)=-\tfrac14.$$
+$$M(z)=\frac{1}{l+h}\begin{pmatrix}-1&(l-h)/2\\(l-h)/2&lh\end{pmatrix}.$$
 
 The opposite signs in the two endpoint normalizations are part of this convention.
 
