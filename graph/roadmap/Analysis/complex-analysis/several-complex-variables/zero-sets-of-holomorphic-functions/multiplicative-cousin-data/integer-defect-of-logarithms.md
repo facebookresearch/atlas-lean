@@ -4,18 +4,21 @@ After refining the open cover for multiplicative Cousin data so that the open se
 
 $$b_{ij}+b_{jk}+b_{ki}=2\pi i\,m_{ijk}$$
 
-for an integer constant on that component. For these logarithms to be additive Cousin data, every such triple sum must be zero.
+for an integer constant on that component.
 
 ## Depends on
 
 - [Multiplicative Cousin data and holomorphic splittings](multiplicative-difference-data.md)
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Simply connected space](../../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 
 ## Proof depends on
 
-- [Exponential sheaf sequence and the first Chern class](../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): on a simply connected overlap a nowhere-vanishing holomorphic function has a logarithm. Choose opposite logarithms for a reversed pair (and zero for a diagonal pair). The product relation makes the exponential of the triple sum one; a continuous function with values in the discrete lattice $2\pi i\mathbb Z$ is constant on each component.
+
+## Expansion
+
+Attach the existence of a holomorphic logarithm of a nowhere-zero holomorphic function on a simply connected overlap; the local exponential sequence alone does not supply a global lift.
 
 ## Sources
 
