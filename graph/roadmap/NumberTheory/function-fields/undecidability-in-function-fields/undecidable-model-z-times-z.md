@@ -2,7 +2,7 @@
 
 Let $\mathcal{S} = \langle \mathbb{Z} \times \mathbb{Z}, +, \mid, \mathcal{Z}, \mathcal{W} \rangle$ where $+$ denotes component-wise addition of pairs of integers, $\mid$ denotes a binary relation such that for all $n,m,s \in \mathbb{Z}$, $(n,1) \mid (m,s)$ if and only if $m = ns$, $\mathcal{Z}$ denotes a unary predicate such that for all $n,m \in \mathbb{Z}$, $\mathcal{Z}(n,m)$ if and only if $m = 0$, and $\mathcal{W}$ denotes a binary predicate such that for all $m,n,r,s \in \mathbb{Z}$, $\mathcal{W}((m,n),(r,s))$ if and only if $m = s$ and $n = r$.
 
-The existential theory of $\mathcal{S}$ is [undecidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The existential theory of $\mathcal{S}$, the set of existential first-order sentences in its language that are true in $\mathcal{S}$, is [undecidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Depends on
 
@@ -14,9 +14,8 @@ The existential theory of $\mathcal{S}$ is [undecidable](../../../TheoryOfComput
 
 ## Expansion
 
-- Define the existential theory of a structure: the set of existential first-order sentences in its language that are true in it (used without definition in Eisentraeger, Proposition 2.2).
-- Define the positive-existential theory of a structure: the set of existential first-order sentences without negation in its language that are true in it (used without definition in Eisentraeger, proof of Proposition 2.2).
-- Prove that the positive-existential theory of the integers with addition and multiplication is undecidable (stated without proof in Eisentraeger, proof of Proposition 2.2).
+- Define the positive-existential theory of a structure: the set of existential first-order sentences without negation in its language that are true in it (used without definition in Eisentraeger, 2004, proof of Proposition 2.2).
+- Prove that the positive-existential theory of the integers with addition and multiplication is undecidable (stated without proof in Eisentraeger, 2004, proof of Proposition 2.2).
 
 ## Sources
 
