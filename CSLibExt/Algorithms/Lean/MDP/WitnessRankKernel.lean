@@ -242,9 +242,6 @@ $\lVert u_i \rVert_2 \lVert v_j \rVert_2 \le \beta$, and $\infty$ when there is 
 rank is $\infty$ when $\mathcal{N}_{\kappa,h}$ is empty. The rank is bounded, not the ordinary
 one.
 
-In Lean the levels are `level : X → Fin (H + 1)`, the step is `h : Fin H`, the policies are
-`pol : Model X A → X → A`, and the rank is `Matrix.boundedFactorizationRank`.
-
 Source claims: Sun and coauthors describe $\mathcal{W}(M, M', h; \mathcal{F})$ as an integral
 probability metric between two laws on $\mathcal{X} \times \mathcal{A} \times \mathcal{R} \times
 \mathcal{X}$ with a common marginal on context-action pairs, the law of those pairs when the
