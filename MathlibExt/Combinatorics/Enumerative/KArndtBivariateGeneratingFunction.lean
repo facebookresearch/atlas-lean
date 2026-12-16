@@ -17,7 +17,8 @@ import Mathlib.Tactic.LinearCombination
 
 The empty composition and singletons account for the terms of length less than two. All other
 compositions split into an admissible first pair and a shorter composition. Clearing the pair
-series denominator gives the two cases of Checa and Ramírez, Theorem 11 (p. 15).
+series denominator gives the two cases of Checa and Ramírez, Theorem 11 (p. 15) (not read;
+unverified).
 -/
 
 namespace MetaMathlibExt

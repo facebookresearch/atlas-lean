@@ -105,8 +105,8 @@ private lemma valid_cons (k : ℤ) {m a b : ℕ} {c : Fin m → ℕ} :
           (by simp only [Fin.val_succ] at hj; omega)
 
 /-- **Admissible first pairs of a $k$-Arndt composition.** For an integer $k$ and $s \ge 0$,
-`kArndtPairCount k s` is the number of pairs $(a, b)$ of positive integers with $a + b = s$ and
-$a > b + k$, that is, the number of second parts $b$ with $1 \le b < s$ and $2b < s - k$. -/
+`kArndtPairCount k s` is the smaller of $\max(s - 1, 0)$ and
+$\max(\lfloor (s - k - 1)/2 \rfloor, 0)$. -/
 def _root_.MetaMathlibExt.kArndtPairCount (k : ℤ) (s : ℕ) : ℕ :=
   min (s - 1) (((s : ℤ) - k - 1) / 2).toNat
 
@@ -174,7 +174,8 @@ theorem _root_.MetaMathlibExt.kArndtCompositionCount_add_two (k : ℤ) (n m : �
           simp [join, split] <;> omega
 
 /-- **No $k$-Arndt compositions with more parts than weight.** For an integer $k$ and
-$n < m$, $a_k(n, m) = 0$, since every part is positive. -/
+$n < m$, $a_k(n, m) = 0$, where $a_k(n, m)$ is `kArndtCompositionCount k n m`, since every part is
+positive. -/
 theorem _root_.MetaMathlibExt.kArndtCompositionCount_eq_zero_of_lt (k : ℤ) {n m : ℕ}
     (h : n < m) :
     kArndtCompositionCount k n m = 0 := by
