@@ -919,7 +919,7 @@ private structure Inv {α : Type*} [DecidableEq α] (S L T : List (List α)) : P
   free : SubstringFree L
   cover : ∀ s ∈ S, ∃ z, (z ∈ L ∨ z ∈ T) ∧ s <:+: z
   prefL : ∀ x ∈ L, ∃ f ∈ S, f <+: x ∧ ∀ z ∈ L, overlap z x ≤ f.length
-  prefT : ∀ t ∈ T, ∃ f ∈ S, f <:+: t ∧ overlap t t ≤ f.length
+  prefT : ∀ t ∈ T, ∃ f ∈ S, f <+: t ∧ overlap t t ≤ f.length
   compatL : ∀ t ∈ T, ∀ y ∈ L, ¬ Compat t y
   compatT : T.Pairwise (fun a b => ¬ Compat b a)
 
@@ -1014,7 +1014,7 @@ private theorem inv_finish {α : Type*} [DecidableEq α] {S T : List (List α)} 
     rcases ht with ht | ht
     · rw [ht]
       obtain ⟨f, hf, hfx, hov⟩ := hI.prefL x hx
-      exact ⟨f, hf, hfx.isInfix, hov x hx⟩
+      exact ⟨f, hf, hfx, hov x hx⟩
     · exact hI.prefT t ht
   · intro t ht y hy
     simp only [List.mem_cons] at ht
@@ -1039,6 +1039,14 @@ private theorem run_inv {α : Type*} [DecidableEq α] {S L T R : List (List α)}
     have hmax' := forall_mem_of_forall_get hmax
     exact ih (inv_finish (hI.perm hp) fun a ha b hb =>
       hmax' a (hp.symm.subset ha) b (hp.symm.subset hb))
+
+/-- The finished strings are distinct: each fits its own periodic pattern. -/
+private theorem Inv.nodup_fin {α : Type*} [DecidableEq α] {S L T : List (List α)}
+    (hI : Inv S L T) : T.Nodup := by
+  refine hI.compatT.imp ?_
+  intro a b h hab
+  subst hab
+  exact h (compat_self a)
 
 /-! ### Distinct cycles share no long factor, and the final count -/
 
@@ -1097,6 +1105,16 @@ private theorem window_infix {α : Type*} {x F : List α} {a s e : ℕ}
       min_eq_left (by omega)]
   rw [← h]
   exact (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix
+
+/-- An infix of `x` starts at some position `a` of `x`. -/
+private theorem exists_window_of_infix {α : Type*} {f x : List α} (h : f <:+: x) :
+    ∃ a, (x.drop a).take f.length = f ∧ a + f.length ≤ x.length := by
+  obtain ⟨P, Q, hPQ⟩ := h
+  refine ⟨P.length, ?_, ?_⟩
+  · rw [← hPQ, List.append_assoc, List.drop_left, List.take_left]
+  · rw [← hPQ]
+    simp only [List.length_append]
+    omega
 
 /-- **Interval packing**: if each `r` has a representative `F r ∈ S` occurring at `A r` in `x`,
 and representatives of distinct `r` share no factor of length `per r + per r'`, then the
@@ -1199,24 +1217,11 @@ public theorem mgreedy_le_four_opt_of_nodup (S : List (List α)) (hnd : S.Nodup)
       (List.infix_of_mem_flatten (hT'.symm.subset (hz.resolve_left List.not_mem_nil)))
   obtain ⟨x, hx, hxlen⟩ := exists_opt S
   have hW := wt_le_length hT hnd hfree hx
-  have hTnd : T.Nodup := by
-    refine hI.compatT.imp ?_
-    intro a b h hab
-    subst hab
-    exact h (compat_self a)
   choose! F hFS hFT hFov using hI.prefT
-  have hocc : ∀ r ∈ T, ∃ a, (x.drop a).take (F r).length = F r ∧
-      a + (F r).length ≤ x.length := by
-    intro r hr
-    obtain ⟨P, Q, hPQ⟩ := hx (F r) (hFS r hr)
-    refine ⟨P.length, ?_, ?_⟩
-    · rw [← hPQ, List.append_assoc, List.drop_left, List.take_left]
-    · rw [← hPQ]
-      simp only [List.length_append]
-      omega
-  choose! A hA using hocc
-  have hpack := packing hfree hTnd x F A hFS hA fun r hr r' hr' hrr u hu hu' =>
-    common_lt hI.compatT hr hr' hrr (hu.trans (hFT r hr)) (hu'.trans (hFT r' hr'))
+  choose! A hA using fun r (hr : r ∈ T) => exists_window_of_infix (hx (F r) (hFS r hr))
+  have hpack := packing hfree hI.nodup_fin x F A hFS hA fun r hr r' hr' hrr u hu hu' =>
+    common_lt hI.compatT hr hr' hrr (hu.trans (hFT r hr).isInfix)
+      (hu'.trans (hFT r' hr').isInfix)
   have hlen : T'.flatten.length = (T.map List.length).sum := by
     rw [List.length_flatten]
     exact (hT'.map _).sum_eq

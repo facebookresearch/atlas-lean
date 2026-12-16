@@ -33,8 +33,9 @@ the proof of `mgreedy_le_four_opt`, and three more steps.
   `π` into an ordering of the new list that loses at most `2 ov(u, v)`.
 * A finished string never becomes a factor of a later working string: if it occurred across the
   junction of the merge of `u` and `v`, its period would give `u` and `v` an overlap larger than
-  `ov(u, v)`. So `T` is substring-free and has no repetition, and each `t ∈ T` starts with a
-  string `f_t` of `S` with `ov(t, t) ≤ |f_t|`.
+  `ov(u, v)`. So `T` is substring-free. The invariant of the proof of `mgreedy_le_four_opt` also
+  gives that `T` has no repetition and that each `t ∈ T` starts with a string `f_t` of `S` with
+  `ov(t, t) ≤ |f_t|`.
 * Order `T` by the positions `a_t` of occurrences of the `f_t` in `x`. The last `ov(t, t)` letters
   of `t` repeat its first ones, which are those of `f_t`, so consecutive strings `t, t'` overlap by
   at least `a_t + ov(t, t) - a_{t'}`. Summing, `Σ_{t ∈ T} |t| ≤ OPT(S) + W + pathOv(π)`, which
@@ -468,28 +469,21 @@ private theorem Inv.not_infix_fin {α : Type*} [DecidableEq α] {S L T : List (L
   fun h => hI.compatL t ht z hz ((compat_self t).infix h)
 
 /-- What a run of MGREEDY from `S`, with working list `L` and finished list `T`, keeps true about
-`T` beyond the invariant `Inv` of the proof of `mgreedy_le_four_opt`: each finished string starts
-with a string of `S` at least as long as its self-overlap, the finished strings are distinct and
+`T` beyond the invariant `Inv` of the proof of `mgreedy_le_four_opt`: the finished strings are
 substring-free, no finished string is a factor of a working string, and the overlaps of a finished
 string with a working string, either way, are at most the self-overlap of the finished string. -/
 private structure TInv {α : Type*} [DecidableEq α] (S L T : List (List α)) : Prop where
-  prefT : ∀ t ∈ T, ∃ f ∈ S, f <+: t ∧ overlap t t ≤ f.length
-  tnodup : T.Nodup
   tfree : SubstringFree T
   finL : ∀ t ∈ T, ∀ z ∈ L, ¬ t <:+: z
   ovT : ∀ t ∈ T, ∀ z ∈ L, overlap t z ≤ overlap t t ∧ overlap z t ≤ overlap t t
 
 private theorem tinv_nil {α : Type*} [DecidableEq α] (S L : List (List α)) : TInv S L [] where
-  prefT _ ht := absurd ht List.not_mem_nil
-  tnodup := List.nodup_nil
   tfree _ hs := absurd hs List.not_mem_nil
   finL _ ht := absurd ht List.not_mem_nil
   ovT _ ht := absurd ht List.not_mem_nil
 
 private theorem TInv.perm {α : Type*} [DecidableEq α] {S L L' T : List (List α)}
     (hJ : TInv S L T) (h : L.Perm L') : TInv S L' T where
-  prefT := hJ.prefT
-  tnodup := hJ.tnodup
   tfree := hJ.tfree
   finL t ht z hz := hJ.finL t ht z (h.symm.subset hz)
   ovT t ht z hz := hJ.ovT t ht z (h.symm.subset hz)
@@ -501,7 +495,7 @@ private theorem tinv_merge {α : Type*} [DecidableEq α] {S T : List (List α)} 
   have hy : y ∈ x :: y :: rest := List.mem_cons_of_mem _ List.mem_cons_self
   have hr : ∀ z ∈ rest, z ∈ x :: y :: rest := fun z hz =>
     List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz)
-  refine ⟨hJ.prefT, hJ.tnodup, hJ.tfree, ?_, ?_⟩
+  refine ⟨hJ.tfree, ?_, ?_⟩
   · intro t ht w hw
     rcases List.mem_cons.mp hw with hw | hw
     · rw [hw]
@@ -526,14 +520,7 @@ private theorem tinv_finish {α : Type*} [DecidableEq α] {S T : List (List α)}
   have hx : x ∈ x :: rest := List.mem_cons_self
   have hr : ∀ z ∈ rest, z ∈ x :: rest := fun z hz => List.mem_cons_of_mem _ hz
   have hxr : x ∉ rest := (List.nodup_cons.mp hI.nodup).1
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro t ht
-    rcases List.mem_cons.mp ht with ht | ht
-    · rw [ht]
-      obtain ⟨f, hf, hfx, hov⟩ := hI.prefL x hx
-      exact ⟨f, hf, hfx, hov x hx⟩
-    · exact hJ.prefT t ht
-  · exact List.nodup_cons.mpr ⟨fun hxT => hJ.finL x hxT x hx (List.infix_refl x), hJ.tnodup⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro s hs t ht hst
     rcases List.mem_cons.mp hs with hs | hs <;> rcases List.mem_cons.mp ht with ht | ht
     · rw [hs, ht]
@@ -687,17 +674,8 @@ public theorem tgreedy_le_three_opt_of_nodup (S : List (List α)) (hnd : S.Nodup
   have hW := wt_le_length hT hnd hfree hx
   have h4 := (mgreedy_le_four_opt_of_nodup S hnd hfree T hT T (List.Perm.refl T)).2
   rw [List.length_flatten] at h4
-  choose! F hFS hFT hFov using hJ.prefT
-  have hocc : ∀ t ∈ T, ∃ a, (x.drop a).take (F t).length = F t ∧
-      a + (F t).length ≤ x.length := by
-    intro t ht
-    obtain ⟨P, Q, hPQ⟩ := hx (F t) (hFS t ht)
-    refine ⟨P.length, ?_, ?_⟩
-    · rw [← hPQ, List.append_assoc, List.drop_left, List.take_left]
-    · rw [← hPQ]
-      simp only [List.length_append]
-      omega
-  choose! A hA using hocc
+  choose! F hFS hFT hFov using hI.prefT
+  choose! A hA using fun t (ht : t ∈ T) => exists_window_of_infix (hx (F t) (hFS t ht))
   have key : ∀ π : List (List α), π.Perm T → π.Pairwise (fun a b => A a ≤ A b) →
       tlen T ≤ x.length + wt T + pathOv π := by
     intro π hp hs
@@ -705,7 +683,7 @@ public theorem tgreedy_le_three_opt_of_nodup (S : List (List α)) (hnd : S.Nodup
     cases π with
     | nil => simp [tlen]
     | cons t₀ l =>
-      have := sorted_path hfree hJ.tfree hFS hFT hFov hA l t₀ hs (hp.nodup_iff.mpr hJ.tnodup)
+      have := sorted_path hfree hJ.tfree hFS hFT hFov hA l t₀ hs (hp.nodup_iff.mpr hI.nodup_fin)
         fun t ht => hp.subset ht
       rw [tlen_eq_wt_add]
       omega
