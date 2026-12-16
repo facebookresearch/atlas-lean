@@ -21,7 +21,11 @@ section `{x | (ω, x) ∈ s}` is null-measurable for Lebesgue measure. The join
 intersections of a realization of `π` with a realization of `π'`; the trivial
 signal `π̲` has the single realization `Ω × [0, 1]`. The strengthening `P̄` of a
 relation `P` on signals holds of `(π, π')` when `P` holds of `(π ∨ π̂, π' ∨ π̂)`
-for every signal `π̂`.
+for every signal `π̂`. For the strengthened comparisons, the module also defines
+the posterior after a realization and the experiment of a signal, Blackwell
+equivalence, sufficiency, martingale dominance over interior priors, the belief
+coarsening that pools realizations with equal posteriors, and Lehmann's class of
+monotone decision problems for a linear order on `Ω`.
 
 ## References
 
@@ -29,6 +33,10 @@ for every signal `π̂`.
   American Economic Review 114(9) (2024), 2981–3006,
   https://doi.org/10.1257/aer.20230430: Section I (signals, realizations,
   the join) and Section IV (strengthening).
+* [B. Brooks, A. Frankel and E. Kamenica, *Comparisons of signals* (§2, p. 6;
+  §4.1–4.3, pp. 11–16; Appendix A.2, pp. 27–28)][brooks2024comparisonsauthors]: the
+  authors' version of March 2024, which numbers its sections differently from the
+  journal version above. The definitions for the strengthened comparisons follow it.
 -/
 
 @[expose] public section

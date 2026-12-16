@@ -4,7 +4,7 @@ In [signals and their comparisons](signals-as-partitions-and-strengthened-compar
 
 1. $\pi\, S\, \pi'$ if and only if $\pi \vee \pi' \sim \pi$;
 2. $O \subseteq \overline B \subseteq S \subseteq M \subseteq B$;
-3. if $\mathcal P$ is a relation on signals with $O \subseteq \mathcal P \subseteq V_{\mathbb D}$ for some discriminating $\mathbb D$, then $\overline{\mathcal P} = O$; in particular $\overline S = \overline M = \overline B = O$, and $\overline L = O$ when Lehmann's class is discriminating;
+3. if $\mathcal P$ is a relation on signals with $O \subseteq \mathcal P \subseteq V_{\mathbb D}$ for some discriminating $\mathbb D$, then $\overline{\mathcal P} = O$; in particular $\overline S = \overline M = \overline B = O$, and Lehmann's class is discriminating, so $\overline L = O$;
 4. $\pi\, M\, \pi'$ if and only if $C(\pi)\, S\, \pi'$.
 
 ## Proof sketch
@@ -15,7 +15,7 @@ $$
 \overline{V_{\mathbb D}} = O \subseteq \mathcal P \subseteq V_{\mathbb D},
 $$
 
-and [the strengthening lemma](signals-as-partitions-and-strengthened-comparisons.md) gives $\overline{\mathcal P} = O$; item 2 places $S$, $M$ and $B$ between $O$ and $B = V_{\mathbb D}$ for the discriminating class of all decision problems. The proof above covers items 1 to 3, using for item 2 that a refinement with the same experiment has almost surely the same posterior.
+and [the strengthening lemma](signals-as-partitions-and-strengthened-comparisons.md) gives $\overline{\mathcal P} = O$; item 2 places $S$, $M$ and $B$ between $O$ and $B = V_{\mathbb D}$ for the discriminating class of all decision problems. Lehmann's class is discriminating when $\Omega$ is linearly ordered: for states $\omega_1 < \omega_2$, the problem with two actions, paying $1$ on $\{\omega \le \omega_1\}$ and on its complement respectively, is monotone, and its optimal actions at $\omega_1$ and $\omega_2$ differ, so the general clause gives $\overline L = O$. The proof above covers items 1 to 3, using for item 2 that a refinement with the same experiment has almost surely the same posterior.
 
 ## Depends on
 

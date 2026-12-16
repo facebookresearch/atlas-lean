@@ -45,8 +45,8 @@ never raises its payoff in that state. Then:
 1. `π S π'` if and only if `π ∨ π' ∼ π`;
 2. `O ⊆ B̄ ⊆ S ⊆ M ⊆ B`;
 3. if `P` is a relation on signals with `O ⊆ P ⊆ V_𝒟` for some discriminating class `𝒟`, then
-   `P̄ = O`; in particular `S̄ = M̄ = B̄ = O`, and for each linear order on `Ω` for which
-   Lehmann's class is discriminating, the strengthening of value dominance in that class is `O`;
+   `P̄ = O`; in particular `S̄ = M̄ = B̄ = O`, and, for each linear order on `Ω`, Lehmann's class
+   is discriminating and the strengthening of value dominance in Lehmann's class is `O`;
 4. `π M π'` if and only if `C(π) S π'`.
 
 Source: [B. Brooks, A. Frankel and E. Kamenica, *Comparisons of signals* (§2, p. 6; §3.2,
@@ -72,8 +72,8 @@ theorem_wanted strengthenedComparisons_coincide
       strengthening Ω (sufficient Ω μ) = revealOrRefine Ω μ ∧
       strengthening Ω (martingaleDominates Ω) = revealOrRefine Ω μ ∧
       strengthening Ω (blackwellDominates Ω μ) = revealOrRefine Ω μ ∧
+      (∀ (le : Ω → Ω → Prop), IsLinearOrder Ω le → IsDiscriminating Ω (lehmannClass Ω le)) ∧
       (∀ (le : Ω → Ω → Prop), IsLinearOrder Ω le →
-        IsDiscriminating Ω (lehmannClass Ω le) →
         strengthening Ω (valueDominates Ω μ (lehmannClass Ω le)) = revealOrRefine Ω μ)) ∧
     (∀ π π' : Signal Ω,
       martingaleDominates Ω π π' ↔ sufficient Ω μ (Signal.beliefCoarsening Ω μ π) π')
