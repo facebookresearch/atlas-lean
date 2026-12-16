@@ -381,10 +381,9 @@ private lemma normal {e n h m} (A : M (F := F) (B (h + 1) m ⊕ B e n) (B (e + 1
   convert post using 1; apply Matrix.ext; intro i j
   cases i <;> cases j <;> simp [pad, submatrix_apply, Matrix.one_apply]
 
-/-- **Unimodular equivalence over the polynomial ring.** Two equally shaped polynomial
-matrices are equivalent if multiplication on the left and right by square polynomial
-matrices with unit determinants takes one to the other. In particular neither multiplier
-can introduce a polynomial denominator.
+/-- **Unimodular equivalence over the polynomial ring.** Two equally shaped matrices over
+$F[X]$, for a field $F$, are equivalent if multiplication on the left and right by square
+matrices over $F[X]$ with unit determinants takes one to the other.
 
 Source: F. M. Dopico, P. W. Lawrence, J. Pérez and P. Van Dooren, *Block Kronecker
 linearizations of matrix polynomials and their backward errors*, Numer. Math. 140 (2018),
@@ -395,11 +394,12 @@ no. 2, 373–426, DOI: 10.1007/s00211-018-0969-z, read in
       IsUnit U.det ∧ IsUnit V.det ∧ U * A * V = D
 
 /-- **Strong linearization by a block Kronecker pencil.** For any constant body coefficients
-$M_0,M_1$ over a field, put $K$ equal to the block Kronecker pencil and $Q$ equal to its
-compressed polynomial. With $s=\epsilon n+\eta m$ and $d=\epsilon+\eta+1$, polynomial
-unimodular multipliers reduce $K$ to $I_s\oplus Q$ and reduce the grade-one reversal of $K$
-to $I_s\oplus\operatorname{rev}_d Q$. The reversals act entrywise at the specified grades,
-not at the actual degrees. No nonsingularity or squareness of $Q$ is required.
+$M_0,M_1$ over a field (the arguments `A` and `D`, with `e` $=\epsilon$ and `h` $=\eta$), put $K$
+equal to the block Kronecker pencil and $Q$ equal to its compressed polynomial. With
+$s=\epsilon n+\eta m$ and $d=\epsilon+\eta+1$, every entry of $Q$ has degree at most $d$, and
+polynomial unimodular multipliers reduce $K$ to $I_s\oplus Q$ and reduce the grade-one reversal
+of $K$ to $I_s\oplus\operatorname{rev}_d Q$. The reversals act entrywise at the specified
+grades, not at the actual degrees. No nonsingularity or squareness of $Q$ is required.
 
 Source: F. M. Dopico, P. W. Lawrence, J. Pérez and P. Van Dooren, *Block Kronecker
 linearizations of matrix polynomials and their backward errors*, Numer. Math. 140 (2018),
