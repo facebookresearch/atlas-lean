@@ -77,7 +77,9 @@ value $c$: $(a, b)$ satisfies the Weierstrass equation $W(a, b) = 0$, and there 
 polynomials $u, v \in F[X][Y]$ with
 $$v(a, b) \ne 0, \qquad h \cdot [v] = [u], \qquad u(a, b) = c \cdot v(a, b),$$
 where $[u]$ is the image in $F(W)$ of the class of $u$ in the coordinate ring
-$F[X, Y] / (W(X, Y))$ of $W$. For $(a, b)$ off the curve it is false. -/
+$F[X, Y] / (W(X, Y))$ of $W$. For $(a, b)$ off the curve it is false.
+
+Source: derived here. -/
 def HasValueAt (W : Affine F) (h : W.FunctionField) (a b c : F) : Prop :=
   W.Equation a b ∧ ∃ u v : F[X][Y], v.evalEval a b ≠ 0 ∧
     h * algebraMap W.CoordinateRing W.FunctionField (CoordinateRing.mk W v) =
@@ -85,8 +87,9 @@ def HasValueAt (W : Affine F) (h : W.FunctionField) (a b c : F) : Prop :=
     u.evalEval a b = c * v.evalEval a b
 
 /-- Let $W$ be a Weierstrass curve over a field $F$. A polynomial in $F[X][Y]$ whose class
-vanishes in the function field of $W$ vanishes at every point $(a, b)$ of $W$: the class vanishes
-in the coordinate ring, so the polynomial is a multiple of the Weierstrass polynomial. -/
+vanishes in the function field of $W$ vanishes at every point $(a, b)$ of $W$.
+
+Source: derived here. -/
 theorem evalEval_eq_zero_of_algebraMap_mk_eq_zero {W : Affine F} {a b : F} (hab : W.Equation a b)
     {T : F[X][Y]}
     (hT : algebraMap W.CoordinateRing W.FunctionField (CoordinateRing.mk W T) = 0) :
@@ -99,7 +102,9 @@ theorem evalEval_eq_zero_of_algebraMap_mk_eq_zero {W : Affine F} {a b : F} (hab 
 
 /-- **A function has at most one value at a point of the curve.** Let $W$ be a Weierstrass curve
 over a field $F$ and $h$ an element of its function field. If $h$ is regular at a point $(a, b)$
-of $W$ with values $c$ and $c'$, then $c = c'$. -/
+of $W$ with values $c$ and $c'$, then $c = c'$.
+
+Source: derived here. -/
 theorem HasValueAt.unique {W : Affine F} {h : W.FunctionField} {a b c c' : F}
     (hc : W.HasValueAt h a b c) (hc' : W.HasValueAt h a b c') : c = c' := by
   obtain ⟨hab, u, v, hv, hh, huv⟩ := hc
@@ -129,7 +134,11 @@ $P \in W_1(F)$ to $Q \in W_2(F)$ is defined by cases:
   regular at $P$ with value $c$ and $g$ is regular at $P$ with value $d$, in the sense of the
   value of a function at an affine point defined above;
 * $P = (a, b)$ and $Q = (c, d)$ affine: $\varphi \ne 0$, $f$ is regular at $P$ with value
-  $f(P) = c$, and $g$ is regular at $P$ with value $g(P) = d$. -/
+  $f(P) = c$, and $g$ is regular at $P$ with value $g(P) = d$.
+
+Source: derived here, as an encoding of the map on points of an isogeny in Steven D. Galbraith,
+*Mathematics of Public Key Cryptography*, Cambridge University Press (2012); extended and corrected
+version 2.0 of Chapter 9, author's copy (numbering of the extended version), Definition 9.6.1. -/
 def MapsPoint (φ : Isogeny W₁ W₂) : W₁.toAffine.Point → W₂.toAffine.Point → Prop
   | 0, Q => Q = 0
   | .some a b _, 0 =>
@@ -141,7 +150,9 @@ def MapsPoint (φ : Isogeny W₁ W₂) : W₁.toAffine.Point → W₂.toAffine.P
 
 /-- If the coordinates $(f, g)$ of a nonzero isogeny $\varphi : W_1 \to W_2$ of elliptic curves
 over a field are regular at an affine point of $W_1$ with values $c$ and $d$, then $(c, d)$ is a
-nonsingular point of $W_2$. -/
+nonsingular point of $W_2$.
+
+Source: derived here. -/
 theorem nonsingular_of_hasValueAt {φ : Isogeny W₁ W₂} (hφ : φ ≠ 0) {a b c d : F}
     (hc : (Affine.baseChange W₁ F).HasValueAt φ.point.xc a b c)
     (hd : (Affine.baseChange W₁ F).HasValueAt φ.point.yc a b d) :
@@ -183,7 +194,9 @@ theorem nonsingular_of_hasValueAt {φ : Isogeny W₁ W₂} (hφ : φ ≠ 0) {a b
 /-- **Every point has an image under an isogeny.** For every isogeny $\varphi : W_1 \to W_2$ of
 elliptic curves over a field $F$ and every point $P$ of $W_1$ over $F$, there is a point $Q$ of
 $W_2$ over $F$ such that $\varphi$ sends $P$ to $Q$, in the sense of the image of a point defined
-above. -/
+above.
+
+Source: derived here. -/
 theorem exists_mapsPoint (φ : Isogeny W₁ W₂) (P : W₁.toAffine.Point) : ∃ Q, φ.MapsPoint P Q := by
   rcases P with _ | ⟨a, b, _⟩
   · exact ⟨0, rfl⟩
@@ -197,7 +210,9 @@ theorem exists_mapsPoint (φ : Isogeny W₁ W₂) (P : W₁.toAffine.Point) : �
 
 /-- **A point has at most one image under an isogeny.** Let $\varphi : W_1 \to W_2$ be an isogeny
 of elliptic curves over a field $F$ and $P$ a point of $W_1$ over $F$. If $\varphi$ sends $P$ both
-to $Q$ and to $Q'$, in the sense of the image of a point defined above, then $Q = Q'$. -/
+to $Q$ and to $Q'$, in the sense of the image of a point defined above, then $Q = Q'$.
+
+Source: derived here. -/
 theorem MapsPoint.unique {φ : Isogeny W₁ W₂} {P : W₁.toAffine.Point} {Q Q' : W₂.toAffine.Point}
     (hQ : φ.MapsPoint P Q) (hQ' : φ.MapsPoint P Q') : Q = Q' := by
   rcases P with _ | ⟨a, b, _⟩
@@ -221,7 +236,11 @@ theorem MapsPoint.unique {φ : Isogeny W₁ W₂} {P : W₁.toAffine.Point} {Q Q
 /-- **The map on points of an isogeny.** For an isogeny $\varphi : W_1 \to W_2$ of elliptic curves
 over a field $F$ and a point $P \in W_1(F)$, the point $\varphi(P)$ is a point $Q \in W_2(F)$ to
 which $\varphi$ sends $P$, in the sense of the image of a point defined above, chosen by the axiom
-of choice among such points, which exist by the theorem above. -/
+of choice among such points, which exist by the theorem above.
+
+Source: derived here, as an encoding of the map on points of an isogeny in Steven D. Galbraith,
+*Mathematics of Public Key Cryptography*, Cambridge University Press (2012); extended and corrected
+version 2.0 of Chapter 9, author's copy (numbering of the extended version), Definition 9.6.1. -/
 def pointMap (φ : Isogeny W₁ W₂) (P : W₁.toAffine.Point) : W₂.toAffine.Point :=
   Classical.choose (φ.exists_mapsPoint P)
 
@@ -235,17 +254,23 @@ $\varphi(P) = Q$ exactly when $\varphi$ sends $P$ to $Q$, in the sense of the im
 defined above: every point $P$ has exactly one image. So, for $\varphi$ given by the point
 $(f, g)$ of $W_2$ over $F(W_1)$: $\varphi(O) = O$; if $\varphi = 0$, $\varphi(P) = O$; if
 $\varphi \ne 0$ and $P = (a, b)$, then $\varphi(P) = (f(P), g(P))$ when $f$ and $g$ are regular
-at $P$ with values $f(P)$ and $g(P)$, and $\varphi(P) = O$ otherwise. -/
+at $P$ with values $f(P)$ and $g(P)$, and $\varphi(P) = O$ otherwise.
+
+Source: derived here. -/
 theorem pointMap_eq_iff {φ : Isogeny W₁ W₂} {P : W₁.toAffine.Point} {Q : W₂.toAffine.Point} :
     φ.pointMap P = Q ↔ φ.MapsPoint P Q :=
   ⟨fun h => h ▸ φ.mapsPoint_pointMap P, (φ.mapsPoint_pointMap P).unique⟩
 
-/-- An isogeny sends the origin to the origin. -/
+/-- An isogeny sends the origin to the origin.
+
+Source: derived here. -/
 @[simp]
 theorem pointMap_zero (φ : Isogeny W₁ W₂) : φ.pointMap 0 = 0 :=
   pointMap_eq_iff.mpr rfl
 
-/-- The zero isogeny sends every point to the origin. -/
+/-- The zero isogeny sends every point to the origin.
+
+Source: derived here. -/
 @[simp]
 theorem zero_pointMap (P : W₁.toAffine.Point) : (0 : Isogeny W₁ W₂).pointMap P = 0 := by
   refine pointMap_eq_iff.mpr ?_
@@ -253,7 +278,9 @@ theorem zero_pointMap (P : W₁.toAffine.Point) : (0 : Isogeny W₁ W₂).pointM
   · rfl
   · exact Or.inl rfl
 
-/-- **The identity isogeny is the identity on points.** -/
+/-- **The identity isogeny is the identity on points.**
+
+Source: derived here. -/
 @[simp]
 theorem pointMap_id (W : WeierstrassCurve F) [W.IsElliptic] (P : W.toAffine.Point) :
     (id W).pointMap P = P := by
@@ -273,7 +300,11 @@ theorem pointMap_id (W : WeierstrassCurve F) [W.IsElliptic] (P : W.toAffine.Poin
 /-- **The kernel of an isogeny.** For an isogeny $\varphi : W_1 \to W_2$ of elliptic curves over
 a field $F$,
 $$\ker \varphi = \{P \in W_1(F) \mid \varphi(P) = O\},$$
-with $\varphi(P)$ the image of $P$ under the map on points defined above. -/
+with $\varphi(P)$ the image of $P$ under the map on points defined above.
+
+Source: Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press
+(2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the extended
+version), Definition 9.6.1, with the map on points defined above. -/
 def kernel (φ : Isogeny W₁ W₂) : Set W₁.toAffine.Point :=
   {P | φ.pointMap P = 0}
 
@@ -287,7 +318,13 @@ theorem zero_mem_kernel (φ : Isogeny W₁ W₂) : (0 : W₁.toAffine.Point) ∈
 /-- **Separable isogeny.** An isogeny $\varphi : W_1 \to W_2$ of elliptic curves over a field $F$
 is separable when $\varphi \ne 0$ and the function field $F(W_1)$ is a separable algebraic
 extension of the image $\varphi^* F(W_2)$ of the pullback $\varphi^* : F(W_2) \to F(W_1)$, which
-is defined for $\varphi \ne 0$. -/
+is defined for $\varphi \ne 0$.
+
+Source: Luca De Feo, *Mathematics of Isogeny Based Cryptography*, lecture notes, arXiv:1711.04062v1
+(2017), Definition 24, item 2, for separability as separability of the extension of function fields;
+Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press (2012);
+extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the extended version),
+Definition 9.6.1, which defines separability for nonzero isogenies. -/
 def IsSeparable (φ : Isogeny W₁ W₂) : Prop :=
   ∃ hφ : φ ≠ 0,
     Algebra.IsSeparable (φ.pullback hφ).fieldRange (Affine.baseChange W₁ F).FunctionField
@@ -304,7 +341,13 @@ $\varphi^*$, and $0$ when $\varphi = 0$) is the multiple $(\deg \varphi) \cdot (
 generic point $(x, y)$ of $W_1$ in the group of points of $W_1$ over $F(W_1)$, where
 $\deg \varphi$ is the degree of $\varphi$: the dimension of $F(W_1)$ over $\varphi^* F(W_2)$,
 taken as $0$ for the zero isogeny and for an infinite extension. For $\varphi = 0$ both sides
-are $0$, so every $\hat\varphi$ is a dual of $0$ in this sense. -/
+are $0$, so every $\hat\varphi$ is a dual of $0$ in this sense.
+
+Source: Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press
+(2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the extended
+version), Theorem 9.6.21 and Definition 9.6.23, for a nonzero isogeny $\varphi$ and its unique dual;
+the relation for an arbitrary $\hat\varphi$, its form as an identity of points over $F(W_1)$ and the
+case $\varphi = 0$ are derived here. -/
 def IsDual [DecidableEq F] (φ : Isogeny W₁ W₂) (ψ : Isogeny W₂ W₁) : Prop :=
   (ψ.comp φ).point = zsmulPoint W₁ φ.degree
 

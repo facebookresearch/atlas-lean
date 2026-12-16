@@ -67,7 +67,7 @@ $\lfloor p/12 \rfloor + \epsilon$ elements; in particular the set is finite.
 
 Source: Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press
 (2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the extended
-version), Theorem 9.11.12, item 1; Luca De Feo, "Mathematics of Isogeny Based Cryptography",
+version), Theorem 9.11.12, item 1; Luca De Feo, *Mathematics of Isogeny Based Cryptography*,
 lecture notes, arXiv:1711.04062v1 (2017), Theorem 47, item 2, for $p \ge 5$. -/
 public theorem_wanted exists_encard_ssJSet_eq (p : ℕ) [Fact p.Prime] :
     ∃ ε ∈ ({0, 1, 2} : Set ℕ), (ModularCurve.ssJSet p).encard = ((p / 12 + ε : ℕ) : ℕ∞)
@@ -82,8 +82,8 @@ P, Q \in E(\overline{\mathbb{F}}_p).$$
 The hypothesis $\varphi \ne 0$ restricts the statement to isogenies in the sense of a non-constant
 map; the zero isogeny, which sends every point to $O$, satisfies the conclusion as well.
 
-Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
-Elliptic Curve Isogenies", PQCrypto (2011), Section 2 (numbering of the authors' report
+Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
 CACR 2011-32); Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University
 Press (2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the
 extended version), Theorem 9.2.1. -/
@@ -100,11 +100,11 @@ where $\deg \varphi$ is the dimension of the function field of $E$ over the pull
 function field of $E'$, and $|\ker \varphi| \in \mathbb{N} \cup \{\infty\}$ is the number of
 points $P$ with $\varphi(P) = O$; in particular the kernel is finite.
 
-Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
-Elliptic Curve Isogenies", PQCrypto (2011), Section 2 (numbering of the authors' report
+Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
 CACR 2011-32); Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University
 Press (2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the
-extended version), Lemma 9.6.4; Luca De Feo, "Mathematics of Isogeny Based Cryptography", lecture
+extended version), Lemma 9.6.4; Luca De Feo, *Mathematics of Isogeny Based Cryptography*, lecture
 notes, arXiv:1711.04062v1 (2017), Definition 24, item 3. -/
 public theorem_wanted encard_kernel_eq_degree {p : ℕ} [Fact p.Prime]
     {E E' : WeierstrassCurve (AlgebraicClosure (ZMod p))} [E.IsElliptic] [E'.IsElliptic]
@@ -122,11 +122,11 @@ $(x, y)$ is the generic point. The hypothesis $\varphi \ne 0$ restricts the stat
 to isogenies in the sense of a non-constant map; for $\varphi = 0$ both sides are $0$ for every
 $\hat\varphi$.
 
-Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
-Elliptic Curve Isogenies", PQCrypto (2011), Section 2 (numbering of the authors' report
+Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
 CACR 2011-32); Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University
 Press (2012); extended and corrected version 2.0 of Chapter 9, author's copy (numbering of the
-extended version), Theorem 9.6.21; Luca De Feo, "Mathematics of Isogeny Based Cryptography",
+extended version), Theorem 9.6.21; Luca De Feo, *Mathematics of Isogeny Based Cryptography*,
 lecture notes, arXiv:1711.04062v1 (2017), Theorem 26. -/
 public theorem_wanted exists_isDual {p : ℕ} [Fact p.Prime]
     {E E' : WeierstrassCurve (AlgebraicClosure (ZMod p))} [E.IsElliptic] [E'.IsElliptic]
@@ -140,8 +140,8 @@ curve $E'$ over $\overline{\mathbb{F}}_p$ and a separable isogeny $\varphi : E \
 (separability includes $\varphi \ne 0$) with kernel $\ker \varphi = G$, the set of points $P$ with
 $\varphi(P) = O$.
 
-Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
-Elliptic Curve Isogenies", PQCrypto (2011), Section 2 (numbering of the authors' report
+Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
 CACR 2011-32); Andrew V. Sutherland, *18.783 Elliptic Curves*, MIT lecture notes, Spring 2021,
 Lecture 5: Isogeny kernels and division polynomials, Theorem 5.11. -/
 public theorem_wanted exists_isSeparable_kernel_eq {p : ℕ} [Fact p.Prime]
@@ -162,8 +162,8 @@ $P \in E(\overline{\mathbb{F}}_p)$, where $\lambda$ is the bijection
 $E_1(\overline{\mathbb{F}}_p) \to E_2(\overline{\mathbb{F}}_p)$ of $C$, which fixes $O$ and sends
 $(x, y)$ to $(u^2 x + r, u^3 y + u^2 s x + t)$.
 
-Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
-Elliptic Curve Isogenies", PQCrypto (2011), Section 2 (numbering of the authors' report
+Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies*, PQCrypto (2011), Section 2 (numbering of the authors' report
 CACR 2011-32); Andrew V. Sutherland, *18.783 Elliptic Curves*, MIT lecture notes, Spring 2021,
 Lecture 5: Isogeny kernels and division polynomials, Theorem 5.11 and its proof sketch. -/
 public theorem_wanted exists_variableChange_of_kernel_eq {p : ℕ} [Fact p.Prime]
@@ -247,12 +247,12 @@ The programs depend only on $m$, and in any way: the family $m \mapsto (C_m, I_m
 computable and its constants are arbitrary elements of $\overline{\mathbb{F}}_p$, so this is a
 non-uniform bound, weaker than a polynomial-time algorithm; bit complexity is not stated.
 
-Source: Luca De Feo, "Mathematics of Isogeny Based Cryptography", lecture notes,
+Source: Luca De Feo, *Mathematics of Isogeny Based Cryptography*, lecture notes,
 arXiv:1711.04062v1 (2017), Section 12, Problem 1 and the paragraph after it, for curves
 $y^2 = x^3 + ax + b$; Steven D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge
 University Press (2012); extended and corrected version 2.0 of Chapter 25, author's copy
-(numbering of the extended version), Theorem 25.1.6; David Jao, Luca De Feo, "Towards
-Quantum-Resistant Cryptosystems from Supersingular Elliptic Curve Isogenies", PQCrypto (2011),
+(numbering of the extended version), Theorem 25.1.6; David Jao, Luca De Feo, *Towards
+Quantum-Resistant Cryptosystems from Supersingular Elliptic Curve Isogenies*, PQCrypto (2011),
 Sections 4.2 and 4.3 (numbering of the authors' report CACR 2011-32). The sources do not prove
 this statement: they count the field operations of an algorithm, divisions included, and state no
 bound on straight-line programs. -/
