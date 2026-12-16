@@ -511,7 +511,6 @@ theorem cocycle_map_inv {z : Gamma0 N → V} (hz : z ∈ cocycles₁ (Rep.of ρ)
   rw [← map_mul, inv_mul_cancel, map_one, h0] at h1
   exact eq_neg_of_add_eq_zero_right h1.symm
 
-omit [NeZero ℓ] in
 theorem out_mul_transferAux (g : Gamma0 N) (q : Gamma0 N ⧸ U) :
     (g • q).out * (transferAux U g q : Gamma0 N) = g * q.out := by
   rw [coe_transferAux, mul_inv_cancel_left]
@@ -708,7 +707,6 @@ theorem heckeUpper_le_right (hm : m = ℓ * ℓ') : heckeUpper N m ≤ heckeUppe
   have h : (ℓ' : ℤ) ∣ (m : ℤ) := ⟨(ℓ : ℤ), by rw [hm]; push_cast; ring⟩
   exact h.trans hw
 
-omit [NeZero ℓ'] [NeZero m] in
 theorem mem_heckeUpper_mul_iff (hm : m = ℓ * ℓ') (u : ↥(heckeUpper N ℓ)) :
     (u : Gamma0 N) ∈ heckeUpper N m ↔ heckeConj N ℓ u ∈ heckeUpper N ℓ' := by
   rw [mem_heckeUpper, mem_heckeUpper, conj_apply01]
@@ -720,11 +718,9 @@ theorem mem_heckeUpper_mul_iff (hm : m = ℓ * ℓ') (u : ↥(heckeUpper N ℓ))
 def toLeft (hm : m = ℓ * ℓ') (w : ↥(heckeUpper N m)) : ↥(heckeUpper N ℓ) :=
   ⟨w, heckeUpper_le_left N ℓ ℓ' m hm w.2⟩
 
-omit [NeZero ℓ] [NeZero ℓ'] [NeZero m] in
 @[scoped simp] theorem coe_toLeft (hm : m = ℓ * ℓ') (w : ↥(heckeUpper N m)) :
     ((toLeft N ℓ ℓ' m hm w : ↥(heckeUpper N ℓ)) : Gamma0 N) = w := rfl
 
-omit [NeZero ℓ'] [NeZero m] in
 theorem conj_toLeft_mem (hm : m = ℓ * ℓ') (w : ↥(heckeUpper N m)) :
     heckeConj N ℓ (toLeft N ℓ ℓ' m hm w) ∈ heckeUpper N ℓ' :=
   (mem_heckeUpper_mul_iff N ℓ ℓ' m hm _).mp w.2
@@ -822,7 +818,6 @@ theorem exists_heckeConj_eq (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (x : Gamma
     ring
   · rfl
 
-omit [NeZero ℓ'] in
 theorem exists_mul_mem_dvd (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (γ : Gamma0 N) (k : ℤ)
     (he : ¬ (ℓ : ℤ) ∣ (γ : SL(2, ℤ)) 1 0 * k * (ℓ' : ℤ) + (γ : SL(2, ℤ)) 1 1) :
     ∃ u'' : ↥(heckeUpper N ℓ'), (ℓ : ℤ) ∣ ((γ : Gamma0 N) * u'' : SL(2, ℤ)) 1 0 := by
@@ -877,7 +872,6 @@ theorem exists_mul_mem_dvd (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (γ : Gamma
     rw [he_def, Int.cast_add, Int.cast_mul, Int.cast_mul]
   linear_combination hX - (((N : ℤ) : ZMod ℓ) * Y) * he'
 
-omit [NeZero ℓ'] in
 theorem exists_conj_mul_eq (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (hℓℓ' : ¬ ℓ ∣ ℓ') (γ : Gamma0 N) :
     ∃ (u : ↥(heckeUpper N ℓ)) (u' : ↥(heckeUpper N ℓ')),
       (heckeConj N ℓ u : Gamma0 N) * u' = γ := by
@@ -930,7 +924,6 @@ variable (hσ : ∀ q', ((heckeConj N ℓ (σ q') : Gamma0 N) : Gamma0 N ⧸ hec
 def sP (q' : Gamma0 N ⧸ heckeUpper N ℓ') : Gamma0 N := heckeConj N ℓ (σ q')
 
 include hσ in
-omit [NeZero ℓ'] in
 theorem sP_coe (q' : Gamma0 N ⧸ heckeUpper N ℓ') :
     ((sP σ q' : Gamma0 N) : Gamma0 N ⧸ heckeUpper N ℓ') = q' := hσ q'
 
@@ -941,7 +934,6 @@ def tP (h : Gamma0 N) (q' : Gamma0 N ⧸ heckeUpper N ℓ') : ↥(heckeUpper N �
     change h • q' = h • ((sP σ q' : Gamma0 N) : Gamma0 N ⧸ heckeUpper N ℓ')
     rw [sP_coe σ hσ]⟩
 
-omit [NeZero ℓ'] in
 @[scoped simp] theorem coe_tP (h : Gamma0 N) (q' : Gamma0 N ⧸ heckeUpper N ℓ') :
     ((tP σ hσ h q' : ↥(heckeUpper N ℓ')) : Gamma0 N) = (sP σ (h • q'))⁻¹ * (h * sP σ q') := rfl
 
@@ -966,7 +958,6 @@ noncomputable def PsiFun (x : (Gamma0 N ⧸ heckeUpper N ℓ) × (Gamma0 N ⧸ h
 
 variable (hm : m = ℓ * ℓ')
 
-omit [NeZero ℓ'] [NeZero m] in
 include hσ hm in
 theorem PsiFun_injective : Function.Injective (PsiFun (m := m) σ) := by
   rintro ⟨q₁, q₁'⟩ ⟨q₂, q₂'⟩ h
@@ -998,7 +989,6 @@ theorem PsiFun_injective : Function.Injective (PsiFun (m := m) σ) := by
   rw [sP_coe σ hσ, sP_coe σ hσ] at hq'
   rw [hq']
 
-omit [NeZero ℓ'] [NeZero m] in
 include hσ hm in
 theorem PsiFun_surjective : Function.Surjective (PsiFun (m := m) σ) := by
   intro Q
@@ -1048,7 +1038,6 @@ theorem heckeConj_wU (g : Gamma0 N) (q : Gamma0 N ⧸ heckeUpper N ℓ)
   rw [wU, map_mul, map_mul, map_inv, coe_tP, mul_assoc]
   rfl
 
-omit [NeZero m] in
 include hσ hm in
 theorem wU_mem (g : Gamma0 N) (q : Gamma0 N ⧸ heckeUpper N ℓ) (q' : Gamma0 N ⧸ heckeUpper N ℓ') :
     ((wU σ g q q' : ↥(heckeUpper N ℓ)) : Gamma0 N) ∈ heckeUpper N m := by
@@ -1056,7 +1045,6 @@ theorem wU_mem (g : Gamma0 N) (q : Gamma0 N ⧸ heckeUpper N ℓ) (q' : Gamma0 N
   rw [heckeConj_wU σ hσ]
   exact (tP σ hσ _ q').2
 
-omit [NeZero ℓ'] in
 theorem coe_wU (g : Gamma0 N) (q : Gamma0 N ⧸ heckeUpper N ℓ) (q' : Gamma0 N ⧸ heckeUpper N ℓ') :
     ((wU σ g q q' : ↥(heckeUpper N ℓ)) : Gamma0 N) =
       ((σ ((heckeConj N ℓ (transferAux (heckeUpper N ℓ) g q) : Gamma0 N) • q') :

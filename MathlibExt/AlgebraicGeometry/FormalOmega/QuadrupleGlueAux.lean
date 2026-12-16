@@ -217,10 +217,9 @@ section Lift
 
 variable {𝒪 : Type} [CommRing 𝒪] {B : Type} [CommRing B] [Algebra 𝒪 B]
 
-omit [Algebra 𝒪 B] in
 /-- Algebra maps out of a localization of `B` that agree on `B` are equal. -/
 theorem algHom_ext_of_isLocalization (S : Submonoid B) {A : Type} [CommRing A] [Algebra 𝒪 A]
-    [Algebra B A] [IsLocalization S A] {D : Type} [CommRing D]
+    [Algebra B A] [IsScalarTower 𝒪 B A] [IsLocalization S A] {D : Type} [CommRing D]
     [Algebra 𝒪 D] [Algebra B D] (φ ψ : A →ₐ[𝒪] D)
     (hφ : ∀ b, φ (algebraMap B A b) = algebraMap B D b)
     (hψ : ∀ b, ψ (algebraMap B A b) = algebraMap B D b) : φ = ψ := by
@@ -260,7 +259,6 @@ variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] {π
   {D : Type} [CommRing D] [Algebra 𝒪 D] [Algebra B D] [Algebra C₂ D]
   [IsScalarTower B C₂ D] [IsScalarTower 𝒪 C₂ D]
 
-omit [IsScalarTower 𝒪 B A] in
 /-- Two routes `A → D` through `C₁` and `C₂` agree when `A` is a localization of `B`. -/
 theorem comp_eq_of_isLocalization (S : Submonoid B) [IsLocalization S A] (h : C₁ →ₐ[𝒪] D)
     (hh : ∀ b, h (algebraMap B C₁ b) = algebraMap B D b) :
@@ -668,7 +666,7 @@ theorem not_mem_of_comap_eq {A : Type} [CommRing A] [Algebra B A] (g : B)
   rwa [PrimeSpectrum.localization_away_comap_range _ g] at this
 
 /-- `comap` of a point under a tower. -/
-theorem comap_pointUnder {𝒪 : Type} [CommRing 𝒪] {A : Type} [CommRing A]
+theorem comap_pointUnder {𝒪 : Type} [CommRing 𝒪] [Algebra 𝒪 B] {A : Type} [CommRing A]
     [Algebra 𝒪 A] [Algebra B A] {C : Type} [CommRing C] [Algebra 𝒪 C] [Algebra B C] [Algebra A C]
     [IsScalarTower B A C] [IsScalarTower 𝒪 A C] (w : PrimeSpectrum C) :
     PrimeSpectrum.comap (algebraMap B A) (pointUnder (IsScalarTower.toAlgHom 𝒪 A C) w) =
