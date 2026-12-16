@@ -1,6 +1,6 @@
 # Free-space fundamental solution of the negative Laplacian
 
-Let $s_{n-1}$ denote the surface area of the unit sphere in $\mathbb R^n$, with $n\ge1$. The radial function $\Phi$ used as the free-space fundamental solution for $-\Delta$ is defined, at $z\ne0$, by
+Let $s_{n-1}$ denote the surface area of the unit sphere in $\mathbb R^n$, with $n\ge1$. The radial function $\Phi$ is defined, at $z\ne0$, by
 
 $$
 \Phi(z)=\begin{cases}
