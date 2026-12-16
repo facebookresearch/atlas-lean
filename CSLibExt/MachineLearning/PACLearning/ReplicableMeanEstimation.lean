@@ -25,7 +25,6 @@ return different values only when a cut point falls between their empirical mean
 
 ## Main definitions
 
-* `empiricalMean φ S`: the average of `φ` over the points of a sample `S : Fin m → X`.
 * `regionMidpoint α u v`: the midpoint of the region of `v` when `[0, 1]` is cut at `u + iα`.
 * `regionWidth τ ρ δ`: the width `2τ / (ρ + 1 - 2δ)`.
 * `offsetLaw α`: the uniform law on `[0, α]`.
@@ -45,6 +44,8 @@ return different values only when a cut point falls between their empirical mean
 The regions are `[0, u)`, the cells `[u + kα, u + (k + 1)α)` of the grid `u + αℤ` cut to
 `[0, 1]`, and a last region that ends at `1` and contains `1`: an empirical mean can equal `1`.
 The midpoint of the region of `v` is computed from the index `k = ⌊(v - u) / α⌋` of its cell.
+The empirical mean of `φ` on a sample `S : Fin m → X` is Mathlib's average `𝔼 i, φ (S i)`
+(`Finset.expect`), which is `0` for `m = 0`.
 The uniform law on `[0, α]` is Mathlib's conditional measure `volume[|Icc 0 α]`; it equals the
 law `volume[|Ico 0 α]` of `Cslib.MachineLearning.PACLearning.ReplicableRounding`, whose bound on
 the probability that two reals fall in different cells gives replicability. Accuracy uses
@@ -59,40 +60,50 @@ Hoeffding's inequality for the coordinates of a product measure.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
+open scoped BigOperators
 
 namespace Cslib.MachineLearning.PACLearning.ReplicableMeanEstimation
 
 variable {X : Type*}
 
-/-- **Empirical mean.** For a function $\varphi : X \to \mathbb{R}$ and a sample
-$S = (S_0, \dots, S_{m-1})$ of $m$ points of $X$, the empirical mean of $\varphi$ on $S$ is
-$\frac{1}{m} \sum_{i < m} \varphi(S_i)$; it is $0$ when $m = 0$. -/
-noncomputable def empiricalMean {m : ℕ} (φ : X → ℝ) (S : Fin m → X) : ℝ :=
-  (∑ i, φ (S i)) / m
-
 /-- **Region midpoint.** For a width $\alpha$, an offset $u$ and a real $v$, let
-$k = \lfloor (v - u)/\alpha \rfloor$, so that $u + k\alpha \le v < u + (k + 1)\alpha$ when
+$k = \lfloor (v - u)/\alpha \rfloor$, with the convention $x/0 = 0$ (so $k = 0$ when
+$\alpha = 0$), so that $u + k\alpha \le v < u + (k + 1)\alpha$ when
 $\alpha > 0$. The region of $v$ is the interval from $\max(0, u + k\alpha)$ to
-$\min(1, u + (k + 1)\alpha)$, and the returned number is its midpoint. -/
+$\min(1, u + (k + 1)\alpha)$, and the returned number is its midpoint.
+
+Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
+(Algorithm 1, p. 6)][impagliazzo2022reproducibility], for the offset $\alpha_{\mathrm{off}} = u$
+and $v \in [0, 1]$. The source's last region is open at $1$; here the region of $1$ ends at $1$ and
+contains it. -/
 noncomputable def regionMidpoint (α u v : ℝ) : ℝ :=
   (max 0 (u + ⌊(v - u) / α⌋ * α) + min 1 (u + (⌊(v - u) / α⌋ + 1) * α)) / 2
 
 /-- **Region width.** For reals $\tau$, $\rho$ and $\delta$, the width is
-$\alpha = 2\tau / (\rho + 1 - 2\delta)$. -/
+$\alpha = 2\tau / (\rho + 1 - 2\delta)$, with the convention $x/0 = 0$: $\alpha = 0$ when
+$\rho + 1 = 2\delta$.
+
+Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
+(Algorithm 1, p. 6)][impagliazzo2022reproducibility]. -/
 noncomputable def regionWidth (τ ρ δ : ℝ) : ℝ :=
   2 * τ / (ρ + 1 - 2 * δ)
 
 /-- **Offset law.** For $\alpha > 0$, the uniform probability measure on $[0, \alpha]$; for
-$\alpha \le 0$, the point mass at $0$ (for $\alpha = 0$ the uniform law on $[0, 0]$). -/
+$\alpha \le 0$, the point mass at $0$ (for $\alpha = 0$ the uniform law on $[0, 0]$).
+
+Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
+(Algorithm 1, p. 6)][impagliazzo2022reproducibility], for $\alpha > 0$; the point mass
+for $\alpha \le 0$ is introduced here. -/
 noncomputable def offsetLaw (α : ℝ) : ProbabilityMeasure ℝ :=
   if h : 0 < α then
     (⟨volume[|Icc 0 α], cond_isProbabilityMeasure_of_finite
       (by simp [Real.volume_Icc, h]) (by simp [Real.volume_Icc])⟩ : ProbabilityMeasure ℝ)
   else (⟨Measure.dirac 0, inferInstance⟩ : ProbabilityMeasure ℝ)
 
-theorem empiricalMean_mem_Icc {m : ℕ} {φ : X → ℝ} (hφ01 : ∀ x, φ x ∈ Icc (0 : ℝ) 1)
-    (S : Fin m → X) : empiricalMean φ S ∈ Icc (0 : ℝ) 1 := by
-  unfold empiricalMean
+-- The average of `m` values in `[0, 1]` lies in `[0, 1]`; it is `0` when `m = 0`.
+theorem expect_mem_Icc {m : ℕ} {φ : X → ℝ} (hφ01 : ∀ x, φ x ∈ Icc (0 : ℝ) 1)
+    (S : Fin m → X) : (𝔼 i, φ (S i)) ∈ Icc (0 : ℝ) 1 := by
+  rw [Finset.expect_eq_sum_div_card, Finset.card_univ, Fintype.card_fin]
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp
   have hm' : (0 : ℝ) < m := Nat.cast_pos.2 hm
@@ -104,9 +115,9 @@ theorem empiricalMean_mem_Icc {m : ℕ} {φ : X → ℝ} (hφ01 : ∀ x, φ x �
 
 variable [MeasurableSpace X]
 
-theorem measurable_empiricalMean {m : ℕ} {φ : X → ℝ} (hφ : Measurable φ) :
-    Measurable (empiricalMean (m := m) φ) := by
-  unfold empiricalMean
+theorem measurable_expect {m : ℕ} {φ : X → ℝ} (hφ : Measurable φ) :
+    Measurable fun S : Fin m → X => 𝔼 i, φ (S i) := by
+  simp_rw [Finset.expect_eq_sum_div_card, Finset.card_univ, Fintype.card_fin]
   exact (Finset.measurable_sum _ fun i _ => hφ.comp (measurable_pi_apply i)).div_const _
 
 theorem measurable_regionMidpoint (α : ℝ) :
@@ -125,24 +136,28 @@ sample $S$ of $m$ points, it computes the empirical mean $v$ of $\varphi$ on $S$
 into the regions $[0, \alpha_{\mathrm{off}})$,
 $[\alpha_{\mathrm{off}} + i\alpha, \alpha_{\mathrm{off}} + (i + 1)\alpha)$ for $i \ge 0$, and a
 last region that ends at $1$ and contains $1$, and returns the midpoint of the region that
-contains $v$. When $\varphi$ takes values in $[0, 1]$, as in the results below, so does $v$; for
-other $v$ the same formula (`regionMidpoint`) still returns a number.
+contains $v$. For every $v$ the returned number is
+$\frac{1}{2}\big(\max(0, \alpha_{\mathrm{off}} + k\alpha) +
+\min(1, \alpha_{\mathrm{off}} + (k + 1)\alpha)\big)$ with
+$k = \lfloor (v - \alpha_{\mathrm{off}})/\alpha \rfloor$ (where $x/0 = 0$), which for
+$v \in [0, 1]$ is the midpoint of the region of $v$.
 
 Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
 (Algorithm 1, p. 6)][impagliazzo2022reproducibility], whose last region is open at $1$; here it
-contains $1$, which an empirical mean can equal. -/
+contains $1$, which an empirical mean can equal. The offset $0$ for $\alpha \le 0$ is introduced
+here. -/
 noncomputable def rstat (φ : X → ℝ) (hφ : Measurable φ) (τ ρ δ : ℝ) (m : ℕ) :
     SeededSampleAlgorithm X ℝ ℝ m where
   seedLaw := offsetLaw (regionWidth τ ρ δ)
   outputKernel := Kernel.deterministic
-    (fun p : ℝ × (Fin m → X) => regionMidpoint (regionWidth τ ρ δ) p.1 (empiricalMean φ p.2))
+    (fun p : ℝ × (Fin m → X) => regionMidpoint (regionWidth τ ρ δ) p.1 (𝔼 i, φ (p.2 i)))
     ((measurable_regionMidpoint _).comp
-      (measurable_fst.prodMk ((measurable_empiricalMean hφ).comp measurable_snd)))
+      (measurable_fst.prodMk ((measurable_expect hφ).comp measurable_snd)))
 
 /-! ### Rounding to the midpoint of a region -/
 
-/-- For $\alpha > 0$, every offset $u$ and every $v \in [0, 1]$, the midpoint of the region of
-$v$ is within $\alpha / 2$ of $v$. -/
+-- For `α > 0`, every offset `u` and every `v ∈ [0, 1]`, the midpoint of the region of `v` is
+-- within `α / 2` of `v`.
 theorem abs_regionMidpoint_sub_le {α : ℝ} (hα : 0 < α) (u : ℝ) {v : ℝ}
     (hv : v ∈ Icc (0 : ℝ) 1) : |regionMidpoint α u v - v| ≤ α / 2 := by
   set k : ℝ := ((⌊(v - u) / α⌋ : ℤ) : ℝ) with hk
@@ -164,14 +179,13 @@ theorem abs_regionMidpoint_sub_le {α : ℝ} (hα : 0 < α) (u : ℝ) {v : ℝ}
   rw [← hk, abs_le]
   constructor <;> linarith
 
-/-- Two reals in the same cell of the grid $u + \alpha\mathbb{Z}$ have the same region
-midpoint. -/
+-- Two reals in the same cell of the grid `u + αℤ` have the same region midpoint.
 theorem regionMidpoint_eq_of_floor_eq {α u v₁ v₂ : ℝ}
     (h : ⌊(v₁ - u) / α⌋ = ⌊(v₂ - u) / α⌋) : regionMidpoint α u v₁ = regionMidpoint α u v₂ := by
   unfold regionMidpoint
   rw [h]
 
-/-- For $\alpha > 0$, the uniform law on $[0, \alpha]$ is the uniform law on $[0, \alpha)$. -/
+-- For `α > 0`, the uniform law on `[0, α]` is the uniform law on `[0, α)`.
 theorem coe_offsetLaw {α : ℝ} (hα : 0 < α) :
     (offsetLaw α : Measure ℝ) = volume[|Ico 0 α] := by
   simp only [offsetLaw, hα, ↓reduceDIte]
@@ -185,14 +199,14 @@ section Parameters
 
 variable {τ ρ δ : ℝ}
 
-/-- The width is positive. -/
+-- For `τ > 0` and `2δ < ρ`, the width `2τ / (ρ + 1 - 2δ)` is positive.
 theorem regionWidth_pos (hτ : 0 < τ) (hρδ : 2 * δ < ρ) : 0 < regionWidth τ ρ δ := by
   unfold regionWidth
   have : 0 < ρ + 1 - 2 * δ := by linarith
   positivity
 
-/-- The accuracy `τ' = τ (ρ - 2δ) / (ρ + 1 - 2δ)` of the empirical mean and half the width add
-up to `τ`. -/
+-- For `2δ < ρ`, the accuracy `τ' = τ (ρ - 2δ) / (ρ + 1 - 2δ)` of the empirical mean and half the
+-- width add up to `τ`.
 theorem add_regionWidth_div_two (hρδ : 2 * δ < ρ) :
     τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ) + regionWidth τ ρ δ / 2 = τ := by
   unfold regionWidth
@@ -200,7 +214,7 @@ theorem add_regionWidth_div_two (hρδ : 2 * δ < ρ) :
   field_simp
   ring
 
-/-- Twice the accuracy `τ'` over the width is `ρ - 2δ`. -/
+-- For `τ > 0` and `2δ < ρ`, twice the accuracy `τ'` over the width is `ρ - 2δ`.
 theorem two_mul_div_regionWidth (hτ : 0 < τ) (hρδ : 2 * δ < ρ) :
     2 * (τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ)) / regionWidth τ ρ δ = ρ - 2 * δ := by
   unfold regionWidth
@@ -212,19 +226,16 @@ end Parameters
 
 /-! ### Accuracy -/
 
-/-- **The empirical mean is accurate.** Let $\varphi : X \to [0, 1]$ be measurable and
-$0 < \tau$, $0 < \delta$, $2\delta < \rho \le 1$. For a sample of size
-$m \ge 2 \log(2/\delta) / (\tau^2 (\rho - 2\delta)^2)$ drawn i.i.d. from a probability measure
-$D$ on $X$, the empirical mean of $\varphi$ is more than
-$\tau' = \tau(\rho - 2\delta)/(\rho + 1 - 2\delta)$ away from $\mathbb{E}_D \varphi$ with
-probability at most $\delta$. -/
-theorem measure_pi_lt_abs_empiricalMean_sub_le {φ : X → ℝ} (hφ : Measurable φ)
+-- For measurable `φ : X → [0, 1]`, `0 < τ`, `0 < δ`, `2δ < ρ ≤ 1` and a sample of size
+-- `m ≥ 2 log(2/δ) / (τ² (ρ - 2δ)²)` drawn i.i.d. from `D`, the empirical mean of `φ` is more than
+-- `τ' = τ (ρ - 2δ) / (ρ + 1 - 2δ)` away from the mean of `φ` with probability at most `δ`.
+theorem measure_pi_lt_abs_expect_sub_le {φ : X → ℝ} (hφ : Measurable φ)
     (hφ01 : ∀ x, φ x ∈ Icc (0 : ℝ) 1) {τ ρ δ : ℝ} (hτ : 0 < τ) (hδ : 0 < δ) (hρ : ρ ≤ 1)
     (hρδ : 2 * δ < ρ) {m : ℕ} (hm : 2 * Real.log (2 / δ) / (τ ^ 2 * (ρ - 2 * δ) ^ 2) ≤ m)
     (D : ProbabilityMeasure X) :
     (Measure.pi fun _ : Fin m => (D : Measure X))
         {S | τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ) <
-          |empiricalMean φ S - ∫ x, φ x ∂(D : Measure X)|} ≤ ENNReal.ofReal δ := by
+          |(𝔼 i, φ (S i)) - ∫ x, φ x ∂(D : Measure X)|} ≤ ENNReal.ofReal δ := by
   set τ' := τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ) with hτ'
   set μ := ∫ x, φ x ∂(D : Measure X) with hμ
   have hc : 0 < ρ + 1 - 2 * δ := by linarith
@@ -245,12 +256,13 @@ theorem measure_pi_lt_abs_empiricalMean_sub_le {φ : X → ℝ} (hφ : Measurabl
       rwa [div_le_iff₀ (by positivity)] at hm
     nlinarith
   -- the event lies in a Hoeffding event for the sum of the centred values
-  have hsub : {S : Fin m → X | τ' < |empiricalMean φ S - μ|} ⊆
+  have hsub : {S : Fin m → X | τ' < |(𝔼 i, φ (S i)) - μ|} ⊆
       {S | m * τ' ≤ |∑ c ∈ Finset.univ, (φ (S c) - ∫ y, φ y ∂(D : Measure X))|} := by
     intro S hS
     simp only [Set.mem_ofPred_eq] at hS ⊢
-    have hsum : ∑ c ∈ Finset.univ, (φ (S c) - μ) = m * (empiricalMean φ S - μ) := by
-      rw [Finset.sum_sub_distrib, empiricalMean]
+    have hsum : ∑ c ∈ Finset.univ, (φ (S c) - μ) = m * ((𝔼 i, φ (S i)) - μ) := by
+      rw [Finset.sum_sub_distrib, Finset.expect_eq_sum_div_card, Finset.card_univ,
+        Fintype.card_fin]
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp
     rw [← hμ, hsum, abs_mul, abs_of_pos hmpos]
@@ -280,6 +292,11 @@ $0 < \tau$, $0 < \delta$, $2\delta < \rho \le 1$. For every sample size
 $m \ge 2 \log(2/\delta) / (\tau^2 (\rho - 2\delta)^2)$ and every probability measure $D$ on $X$,
 rSTAT run on $m$ points drawn i.i.d. from $D$ returns a value outside
 $[\mathbb{E}_D \varphi - \tau, \mathbb{E}_D \varphi + \tau]$ with probability at most $\delta$.
+Here rSTAT draws an offset $\alpha_{\mathrm{off}}$ uniformly from $[0, \alpha]$, with
+$\alpha = 2\tau/(\rho + 1 - 2\delta)$, cuts $[0, 1]$ at the points
+$\alpha_{\mathrm{off}} + i\alpha$ for integers $i \ge 0$ into regions, the last of which contains
+$1$, and returns the midpoint of the region that contains the empirical mean of $\varphi$ on its
+sample.
 
 Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
 (Theorem 2.3 and its proof, pp. 6–7)][impagliazzo2022reproducibility]. -/
@@ -293,9 +310,9 @@ theorem isEstimator_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x,
   set α := regionWidth τ ρ δ with hα
   have hαpos : 0 < α := regionWidth_pos hτ hρδ
   set μ := ∫ x, φ x ∂(D : Measure X) with hμ
-  set g : ℝ × (Fin m → X) → ℝ := fun p => regionMidpoint α p.1 (empiricalMean φ p.2) with hg
+  set g : ℝ × (Fin m → X) → ℝ := fun p => regionMidpoint α p.1 (𝔼 i, φ (p.2 i)) with hg
   have hgm : Measurable g := (measurable_regionMidpoint _).comp
-    (measurable_fst.prodMk ((measurable_empiricalMean hφ).comp measurable_snd))
+    (measurable_fst.prodMk ((measurable_expect hφ).comp measurable_snd))
   have hlaw : ((rstat φ hφ τ ρ δ m).outputLaw D : Measure ℝ) =
       Measure.map g (((rstat φ hφ τ ρ δ m).seedLaw : Measure ℝ).prod
         (Measure.pi fun _ : Fin m => (D : Measure X))) := by
@@ -303,46 +320,46 @@ theorem isEstimator_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x,
     exact Measure.deterministic_comp_eq_map hgm
   rw [hlaw, Measure.map_apply hgm measurableSet_Icc.compl]
   have hsub : g ⁻¹' (Icc (μ - τ) (μ + τ))ᶜ ⊆ univ ×ˢ
-      {S | τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ) < |empiricalMean φ S - μ|} := by
+      {S | τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ) < |(𝔼 i, φ (S i)) - μ|} := by
     rintro ⟨u, S⟩ hp
     simp only [mem_preimage, mem_compl_iff, mem_Icc, not_and_or, not_le] at hp
     refine ⟨mem_univ _, ?_⟩
     simp only [Set.mem_ofPred_eq]
-    have hround := abs_regionMidpoint_sub_le hαpos u (empiricalMean_mem_Icc hφ01 S)
+    have hround := abs_regionMidpoint_sub_le hαpos u (expect_mem_Icc hφ01 S)
     have hsum := add_regionWidth_div_two (τ := τ) hρδ
     rw [← hα] at hsum
-    change |regionMidpoint α u (empiricalMean φ S) - empiricalMean φ S| ≤ α / 2 at hround
+    change |regionMidpoint α u (𝔼 i, φ (S i)) - (𝔼 i, φ (S i))| ≤ α / 2 at hround
     rw [abs_le] at hround
     rw [lt_abs]
-    change regionMidpoint α u (empiricalMean φ S) < μ - τ ∨
-      μ + τ < regionMidpoint α u (empiricalMean φ S) at hp
+    change regionMidpoint α u (𝔼 i, φ (S i)) < μ - τ ∨
+      μ + τ < regionMidpoint α u (𝔼 i, φ (S i)) at hp
     rcases hp with hp | hp
     · right; linarith
     · left; linarith
   refine (measure_mono hsub).trans ?_
   rw [Measure.prod_prod, measure_univ, one_mul]
-  exact measure_pi_lt_abs_empiricalMean_sub_le hφ hφ01 hτ hδ hρ hρδ hm D
+  exact measure_pi_lt_abs_expect_sub_le hφ hφ01 hτ hδ hρ hρδ hm D
 
 /-! ### Replicability -/
 
-/-- At an offset $u$ and a sample $S$, rSTAT returns the midpoint of the region of the empirical
-mean of $\varphi$ on $S$, with no further randomness. -/
+-- At an offset `u` and a sample `S`, rSTAT returns the midpoint of the region of the empirical
+-- mean of `φ` on `S`, with no further randomness.
 theorem outputKernel_rstat_apply {φ : X → ℝ} (hφ : Measurable φ) (τ ρ δ : ℝ) (m : ℕ)
     (p : ℝ × (Fin m → X)) :
     (rstat φ hφ τ ρ δ m).outputKernel p =
-      Measure.dirac (regionMidpoint (regionWidth τ ρ δ) p.1 (empiricalMean φ p.2)) :=
+      Measure.dirac (regionMidpoint (regionWidth τ ρ δ) p.1 (𝔼 i, φ (p.2 i))) :=
   rfl
 
-/-- For each offset $u$, the output law of rSTAT is the image of the law of the sample under
-rounding its empirical mean to the midpoint of its region. -/
+-- For each offset `u`, the output law of rSTAT is the image of the law of the sample under
+-- rounding its empirical mean to the midpoint of its region.
 theorem outputLawGivenSeed_rstat {φ : X → ℝ} (hφ : Measurable φ) (τ ρ δ : ℝ) (m : ℕ)
     (D : ProbabilityMeasure X) (u : ℝ) :
     (rstat φ hφ τ ρ δ m).outputLawGivenSeed D u =
-      Measure.map (fun S => regionMidpoint (regionWidth τ ρ δ) u (empiricalMean φ S))
+      Measure.map (fun S => regionMidpoint (regionWidth τ ρ δ) u (𝔼 i, φ (S i)))
         (Measure.pi fun _ : Fin m => (D : Measure X)) := by
   have hgu : Measurable fun S : Fin m → X =>
-      regionMidpoint (regionWidth τ ρ δ) u (empiricalMean φ S) :=
-    (measurable_regionMidpoint _).comp (measurable_const.prodMk (measurable_empiricalMean hφ))
+      regionMidpoint (regionWidth τ ρ δ) u (𝔼 i, φ (S i)) :=
+    (measurable_regionMidpoint _).comp (measurable_const.prodMk (measurable_expect hφ))
   rw [SeededSampleAlgorithm.outputLawGivenSeed_apply]
   ext s hs
   rw [Measure.bind_apply hs (Kernel.measurable _).aemeasurable, Measure.map_apply hgu hs]
@@ -355,7 +372,11 @@ $0 < \tau$, $0 < \delta$, $2\delta < \rho \le 1$. For every sample size
 $m \ge 2 \log(2/\delta) / (\tau^2 (\rho - 2\delta)^2)$ and every probability measure $D$ on $X$,
 two runs of rSTAT with the same offset, on two samples of $m$ points drawn i.i.d. from $D$
 independently of each other and of the offset, return different values with probability at most
-$\rho$.
+$\rho$. Here rSTAT draws an offset $\alpha_{\mathrm{off}}$ uniformly from $[0, \alpha]$, with
+$\alpha = 2\tau/(\rho + 1 - 2\delta)$, cuts $[0, 1]$ at the points
+$\alpha_{\mathrm{off}} + i\alpha$ for integers $i \ge 0$ into regions, the last of which contains
+$1$, and returns the midpoint of the region that contains the empirical mean of $\varphi$ on its
+sample.
 
 Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
 (Theorem 2.3 and its proof, pp. 6–7)][impagliazzo2022reproducibility]. -/
@@ -370,20 +391,20 @@ theorem isReplicable_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x
   set μ := ∫ x, φ x ∂(D : Measure X) with hμ
   set τ' := τ * (ρ - 2 * δ) / (ρ + 1 - 2 * δ) with hτ'
   set P := Measure.pi fun _ : Fin m => (D : Measure X) with hP
-  have hvm : Measurable (empiricalMean (m := m) φ) := measurable_empiricalMean hφ
+  have hvm : Measurable fun S : Fin m → X => 𝔼 i, φ (S i) := measurable_expect hφ
   have hdiag : MeasurableSet {y : ℝ × ℝ | y.1 ≠ y.2} :=
     (measurableSet_eq_fun measurable_fst measurable_snd).compl
   rw [SeededSampleAlgorithm.sharedSeedOutputLaw_apply _ _ hdiag]
   -- the offsets that put the two empirical means in different cells
   set E : Set (ℝ × ((Fin m → X) × (Fin m → X))) :=
-    {p | ⌊(empiricalMean φ p.2.1 - p.1) / α⌋ ≠ ⌊(empiricalMean φ p.2.2 - p.1) / α⌋} with hE
+    {p | ⌊((𝔼 i, φ (p.2.1 i)) - p.1) / α⌋ ≠ ⌊((𝔼 i, φ (p.2.2 i)) - p.1) / α⌋} with hE
   have hEm : MeasurableSet E := by
     have h1 : Measurable fun p : ℝ × ((Fin m → X) × (Fin m → X)) =>
-        ⌊(empiricalMean φ p.2.1 - p.1) / α⌋ :=
+        ⌊((𝔼 i, φ (p.2.1 i)) - p.1) / α⌋ :=
       Measurable.floor (((hvm.comp (measurable_fst.comp measurable_snd)).sub
         measurable_fst).div_const α)
     have h2 : Measurable fun p : ℝ × ((Fin m → X) × (Fin m → X)) =>
-        ⌊(empiricalMean φ p.2.2 - p.1) / α⌋ :=
+        ⌊((𝔼 i, φ (p.2.2 i)) - p.1) / α⌋ :=
       Measurable.floor (((hvm.comp (measurable_snd.comp measurable_snd)).sub
         measurable_fst).div_const α)
     exact (measurableSet_eq_fun h1 h2).compl
@@ -393,7 +414,7 @@ theorem isReplicable_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x
         ((rstat φ hφ τ ρ δ m).outputLawGivenSeed D u)) {y | y.1 ≠ y.2} ≤
         (P.prod P) (Prod.mk u ⁻¹' E) := by
     intro u
-    have hgu : Measurable fun S : Fin m → X => regionMidpoint α u (empiricalMean φ S) :=
+    have hgu : Measurable fun S : Fin m → X => regionMidpoint α u (𝔼 i, φ (S i)) :=
       (measurable_regionMidpoint _).comp (measurable_const.prodMk hvm)
     rw [outputLawGivenSeed_rstat, Measure.map_prod_map _ _ hgu hgu,
       Measure.map_apply (hgu.prodMap hgu) hdiag]
@@ -402,15 +423,15 @@ theorem isReplicable_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x
     exact fun hfl => hS (regionMidpoint_eq_of_floor_eq hfl)
   -- the sample pairs where both empirical means are accurate
   set G : Set ((Fin m → X) × (Fin m → X)) :=
-    {y | |empiricalMean φ y.1 - μ| ≤ τ' ∧ |empiricalMean φ y.2 - μ| ≤ τ'} with hG
+    {y | |(𝔼 i, φ (y.1 i)) - μ| ≤ τ' ∧ |(𝔼 i, φ (y.2 i)) - μ| ≤ τ'} with hG
   have hGm : MeasurableSet G :=
     (measurableSet_le (continuous_abs.measurable.comp ((hvm.comp measurable_fst).sub_const μ))
       measurable_const).inter
       (measurableSet_le (continuous_abs.measurable.comp ((hvm.comp measurable_snd).sub_const μ))
         measurable_const)
-  set B : Set (Fin m → X) := {S | τ' < |empiricalMean φ S - μ|} with hB
+  set B : Set (Fin m → X) := {S | τ' < |(𝔼 i, φ (S i)) - μ|} with hB
   have hBle : P B ≤ ENNReal.ofReal δ :=
-    measure_pi_lt_abs_empiricalMean_sub_le hφ hφ01 hτ hδ hρ hρδ hm D
+    measure_pi_lt_abs_expect_sub_le hφ hφ01 hτ hδ hρ hρδ hm D
   have hGc : (P.prod P) Gᶜ ≤ 2 * ENNReal.ofReal δ := by
     have hsub : Gᶜ ⊆ B ×ˢ univ ∪ univ ×ˢ B := by
       rintro ⟨S₁, S₂⟩ hy
@@ -431,13 +452,13 @@ theorem isReplicable_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x
     by_cases hy : y ∈ G
     · rw [indicator_of_notMem (Set.notMem_compl_iff.mpr hy), add_zero]
       have hpre : (fun u => (u, y)) ⁻¹' E =
-          {u | ⌊(empiricalMean φ y.1 - u) / α⌋ ≠ ⌊(empiricalMean φ y.2 - u) / α⌋} := rfl
+          {u | ⌊((𝔼 i, φ (y.1 i)) - u) / α⌋ ≠ ⌊((𝔼 i, φ (y.2 i)) - u) / α⌋} := rfl
       have hlaw : ((rstat φ hφ τ ρ δ m).seedLaw : Measure ℝ) = volume[|Ico 0 α] :=
         coe_offsetLaw hαpos
       rw [hpre, hlaw, ← ofReal_measureReal (measure_ne_top _ _)]
       refine ENNReal.ofReal_le_ofReal ((ReplicableRounding.measureReal_floor_sub_div_ne_le hαpos
         _ _).trans ?_)
-      have hclose : |empiricalMean φ y.1 - empiricalMean φ y.2| ≤ 2 * τ' := by
+      have hclose : |(𝔼 i, φ (y.1 i)) - (𝔼 i, φ (y.2 i))| ≤ 2 * τ' := by
         have h1 := hy.1
         have h2 := hy.2
         rw [abs_le] at h1 h2 ⊢
@@ -471,8 +492,11 @@ theorem isReplicable_rstat {φ : X → ℝ} (hφ : Measurable φ) (hφ01 : ∀ x
 
 /-- **Replicable estimation of a bounded mean.** Let $X$ be a measurable space,
 $\varphi : X \to [0, 1]$ measurable, and $\tau, \delta, \rho$ reals with $0 < \tau$, $0 < \delta$
-and $2\delta < \rho \le 1$. Run rSTAT with the width $\alpha = 2\tau/(\rho + 1 - 2\delta)$ on a
-sample of size $m \ge 2 \log(2/\delta)/(\tau^2 (\rho - 2\delta)^2)$, which is
+and $2\delta < \rho \le 1$. The algorithm rSTAT draws an offset $\alpha_{\mathrm{off}}$ uniformly
+from $[0, \alpha]$, with $\alpha = 2\tau/(\rho + 1 - 2\delta)$, cuts $[0, 1]$ at the points
+$\alpha_{\mathrm{off}} + i\alpha$ for integers $i \ge 0$ into regions, the last of which contains
+$1$, and returns the midpoint of the region that contains the empirical mean of $\varphi$ on its
+sample. Run it on a sample of size $m \ge 2 \log(2/\delta)/(\tau^2 (\rho - 2\delta)^2)$, which is
 $\tilde O\big(1/(\tau^2 (\rho - 2\delta)^2)\big)$. Then, for every probability measure $D$ on
 $X$:
 * two runs with the same offset, on two independent samples drawn i.i.d. from $D$, return
@@ -493,12 +517,16 @@ theorem isReplicable_and_isEstimator_rstat {φ : X → ℝ} (hφ : Measurable φ
   ⟨isReplicable_rstat hφ hφ01 hτ hδ hρ hρδ hm, isEstimator_rstat hφ hφ01 hτ hδ hρ hρδ hm⟩
 
 /-- **Replicable estimation of the bias of a coin.** Let $\tau, \delta, \rho$ be reals with
-$0 < \tau$, $0 < \delta$ and $2\delta < \rho \le 1$, and $m \ge
-2 \log(2/\delta)/(\tau^2 (\rho - 2\delta)^2)$. Run rSTAT with $\varphi$ the indicator of
-$\mathrm{true}$ on samples of $m$ flips of a coin, a probability measure $D$ on
-$\{\mathrm{true}, \mathrm{false}\}$. For every coin, two runs with the same offset return
-different values with probability at most $\rho$, and the returned value lies within $\tau$ of
-the bias $D(\{\mathrm{true}\})$ except with probability at most $\delta$.
+$0 < \tau$, $0 < \delta$ and $2\delta < \rho \le 1$, and
+$m \ge 2 \log(2/\delta)/(\tau^2 (\rho - 2\delta)^2)$. A coin is a probability measure $D$ on
+$\{\mathrm{true}, \mathrm{false}\}$, and a sample is $m$ flips of it. The algorithm rSTAT draws an
+offset $\alpha_{\mathrm{off}}$ uniformly from $[0, \alpha]$, with
+$\alpha = 2\tau/(\rho + 1 - 2\delta)$, cuts $[0, 1]$ at the points
+$\alpha_{\mathrm{off}} + i\alpha$ for integers $i \ge 0$ into regions, the last of which contains
+$1$, and returns the midpoint of the region that contains the fraction of flips that come up
+$\mathrm{true}$. For every coin, two runs with the same offset return different values with
+probability at most $\rho$, and the returned value lies within $\tau$ of the bias
+$D(\{\mathrm{true}\})$ except with probability at most $\delta$.
 
 Source: [R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, *Reproducibility in Learning*
 (Algorithm 1 and Theorem 2.3, pp. 6–7)][impagliazzo2022reproducibility], applied to the
