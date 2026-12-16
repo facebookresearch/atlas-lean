@@ -1,32 +1,34 @@
 # Large-population limit of an individual-based immunotherapy model
 
-**Model.** Cancer cells carry a genotype $g \in \mathcal{G}$ and a phenotype $p \in \mathcal{P}$; T cells have types $z \in \mathcal{Z}$ and cytokines types $w \in \mathcal{W}$. In a population scaled by a carrying-capacity parameter $K$, each individual reproduces, dies, switches or is killed at rates that depend linearly on the rescaled abundances $V_K(t)$ (counts divided by $K$):
-- a cancer cell of type $(g,p)$ has reproduction rate $b(p)$ reduced by competition, $b(p) - \sum c_b(p,\tilde p)\,\mathfrak{n}_{(\tilde g,\tilde p)}$ (a negative value acts as extra death), natural death $d(p)$, competitive death $\sum c(p,\tilde p)\,\mathfrak{n}_{(\tilde g,\tilde p)}$, killing by T cells $\sum_z t(z,p)\,\mathfrak{n}_z$, and phenotypic switching to $\tilde p$ at rate $s^g(p,\tilde p) + \sum_w s^g_w(p,\tilde p)\,\mathfrak{n}_w$ (cytokine-induced plasticity without change of genotype); a birth is mutant with probability $\mu_g$, with offspring type law $m$;
-- T cells of type $z$ grow at rate $b(z) - d(z) + \sum_{(g,p)} b(z,p)\,\mathfrak{n}_{(g,p)}$ (stimulated by the cancer cells they recognize);
-- cytokines decay at rate $d(w)$ and are produced in amounts $\ell^{\mathrm{kill}}_w(z,p)$ and $\ell^{\mathrm{prod}}_w(z,p)$ per T-cell killing event and T-cell stimulation event.
+Let $\mathcal G$, $\mathcal P$, $\mathcal Z$ and $\mathcal W$ be finite sets of cancer genotypes, cancer phenotypes, T-cell types and cytokine types. The species are the cancer types $(g,p) \in \mathcal G \times \mathcal P$, the T-cell types $z \in \mathcal Z$ and the cytokine types $w \in \mathcal W$. A state $x$ assigns a real number to each species, written $x_{(g,p)}$, $x_z$ and $x_w$, and $\delta_i$ is the unit vector of species $i$.
 
-**Proposition (deterministic limit).** If $V_K(0) \to v(0)$ almost surely, then for every $T > 0$,
+The parameters are nonnegative real numbers: cancer birth rates $b(p)$, birth-competition coefficients $c_b(p,q)$, natural death rates $d(p)$, death-competition coefficients $c(p,q)$, killing rates $t(z,p)$, switching rates $s^g(p,q)$, cytokine-induced switching rates $s^g_w(p,q)$, mutation probabilities $\mu_g \le 1$, an offspring law $m(a,b)$ on cancer types with $\sum_b m(a,b) = 1$ and $m(a,a) = 0$, T-cell birth and death rates $b(z)$ and $d(z)$, stimulation rates $b(z,p)$ and cytokine decay rates $d(w)$; the cytokine releases $\ell^{\mathrm{kill}}_w(z,p)$ and $\ell^{\mathrm{prod}}_w(z,p)$ are natural numbers. For a state $x$ put $B_p(x) = b(p) - \sum_{(h,q)} c_b(p,q)\,x_{(h,q)}$, $B_p^+ = \max(B_p, 0)$, $B_p^- = \max(-B_p, 0)$ and $S^g_{pq}(x) = s^g(p,q) + \sum_w s^g_w(p,q)\,x_w$.
+
+There are nine kinds of events $e$, each with a rate $r_e(x)$ and a change $\Delta_e$ of the counts:
+
+- clonal birth of $(g,p)$: rate $x_{(g,p)}(1-\mu_g)B_p^+$, change $\delta_{(g,p)}$;
+- mutant birth of type $(h,q)$ from $(g,p)$: rate $x_{(g,p)}\,\mu_g\,m((g,p),(h,q))\,B_p^+$, change $\delta_{(h,q)}$;
+- death of $(g,p)$: rate $x_{(g,p)}\bigl(d(p) + \sum_{(h,q)} c(p,q)\,x_{(h,q)} + B_p^-\bigr)$, change $-\delta_{(g,p)}$;
+- switching of $(g,p)$ to $(g,q)$: rate $x_{(g,p)}\,S^g_{pq}(x)$, change $\delta_{(g,q)} - \delta_{(g,p)}$;
+- killing of $(g,p)$ by $z$: rate $x_{(g,p)}\,t(z,p)\,x_z$, change $-\delta_{(g,p)} + \sum_w \ell^{\mathrm{kill}}_w(z,p)\,\delta_w$;
+- T-cell birth of $z$: rate $x_z\,b(z)$, change $\delta_z$;
+- T-cell death of $z$: rate $x_z\,d(z)$, change $-\delta_z$;
+- stimulation of $z$ by $(g,p)$: rate $x_z\,b(z,p)\,x_{(g,p)}$, change $\delta_z + \sum_w \ell^{\mathrm{prod}}_w(z,p)\,\delta_w$;
+- decay of $w$: rate $x_w\,d(w)$, change $-\delta_w$.
+
+The mean drift is $F(x) = \sum_e r_e(x)\,\Delta_e$.
+
+On one probability space, for each capacity $K \in \mathbb N$ let $(Y_{K,e})_e$ be unit-rate Poisson processes, one per event: each starts at $0$ almost surely, has nondecreasing right-continuous paths, independent increments, and Poisson increments of mean $t - s$ over $[s,t]$. For each $K$ these processes are independent of one another and of the initial counts $X_K(0)$; nothing is assumed across different capacities. The counts $X_K(t)$, one natural number per species, are measurable at each fixed time, and for $K > 0$ almost every path is measurable and right-continuous on $[0,\infty)$, has event rates $s \mapsto K\,r_e(X_K(s)/K)$ integrable on every $[0,T]$, and satisfies, for all $t \ge 0$,
 
 $$
-\mathbb{P}\Bigl(\lim_{K\to\infty}\sup_{0 \le t \le T} |V_K(t) - \mathfrak{n}(t)| = 0\Bigr) = 1,
+X_K(t) = X_K(0) + \sum_e Y_{K,e}\Bigl(\int_0^t K\,r_e\bigl(X_K(s)/K\bigr)\,ds\Bigr)\,\Delta_e .
 $$
 
-where $\mathfrak{n}$ is the unique solution with $\mathfrak{n}(0) = v(0)$ of the quadratic system in which, for example,
+Let $v_0$ be a state with nonnegative entries such that $X_K(0)/K \to v_0$ almost surely as $K \to \infty$. Then there is a function $\mathfrak n$ with $\mathfrak n(0) = v_0$, $\mathfrak n(t) \ge 0$ and $\mathfrak n'(t) = F(\mathfrak n(t))$ for all $t \ge 0$ (the right derivative at $0$); every other such function agrees with $\mathfrak n$ for $t \ge 0$; and for every $T > 0$, almost surely
 
 $$
-\frac{d\mathfrak{n}_z}{dt} = \mathfrak{n}_z\Bigl(b(z) - d(z) + \sum_{(g,p)} b(z,p)\,\mathfrak{n}_{(g,p)}\Bigr), \qquad
-\frac{d\mathfrak{n}_w}{dt} = -d(w)\,\mathfrak{n}_w + \sum_{(g,p)}\mathfrak{n}_{(g,p)}\sum_{z}\bigl(\ell^{\mathrm{kill}}_w(z,p)\,t(z,p) + \ell^{\mathrm{prod}}_w(z,p)\,b(z,p)\bigr)\mathfrak{n}_z,
+\lim_{K\to\infty}\ \sup_{0 \le t \le T}\ \max_i \bigl|X_K(t)_i/K - \mathfrak n(t)_i\bigr| = 0 .
 $$
-
-and each $\mathfrak{n}_{(g,p)}$ follows the corresponding birth–death–switching–killing balance, with mutational influx $\mathfrak{n}_{(\tilde g,\tilde p)}\,\mu_{\tilde g}\, m((\tilde g,\tilde p),(g,p))\,\bigl\lfloor b(\tilde p) - \sum c_b(\tilde p, \cdot)\,\mathfrak{n}\bigr\rfloor_+$.
-
-## Proof sketch
-
-The model is a multitype Markov jump process whose jump rates are Lipschitz functions of the rescaled state, with jumps of size $1/K$; the classical law of large numbers for density-dependent population processes (Ethier–Kurtz) then gives almost-sure uniform convergence on compact time intervals to the ODE obtained by replacing each rate by its mean drift. The novel ingredients relative to standard individual-based models are environment-dependent phenotype switching driven by cytokines, therapy-induced T-cell killing with cytokine release, and a competition term that lowers reproduction rather than raising death. For finite $K$ the stochastic system can show tumour extinction or relapse from small residual populations, which the deterministic limit cannot.
-
-## Related topics
-
-- [Lotka–Volterra predator–prey model](../../../../population-dynamics/lotka-volterra-predator-prey-model/README.md)
 
 ## Sources
 
