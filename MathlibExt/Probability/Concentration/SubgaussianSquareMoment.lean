@@ -140,7 +140,7 @@ Cambridge University Press (2014), Lemma B.7 (p. 426), Hoeffding's lemma, and th
 Theorem 31.1 (pp. 416–417), which bounds the same exponential moment by `m`; `√m` is at most `m`,
 and smaller for `m ≥ 2`. -/
 theorem subgaussian_empirical_mean_deviation {A : Type*} [MeasurableSpace A]
-    {D : Measure A} [IsProbabilityMeasure D] {m : ℕ} (hm : 0 < m)
+    {D : Measure A} {m : ℕ} (hm : 0 < m)
     (S : Fin m → Ω → A) (hind : iIndepFun S μ) (hLaw : ∀ i, HasLaw (S i) D μ)
     {f : A → ℝ} (hf : Measurable f) (h01 : ∀ a, f a ∈ Set.Icc 0 1) :
     let Δ : Ω → ℝ := fun ω ↦ (∫ a, f a ∂D) - (∑ i, f (S i ω)) / (m : ℝ)
