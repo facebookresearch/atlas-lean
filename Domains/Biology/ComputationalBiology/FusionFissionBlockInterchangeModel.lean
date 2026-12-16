@@ -844,7 +844,7 @@ theorem natCard_connectedComponent_chromosomeGraph (α β : Perm E) :
       | h x => exact ⟨G.connectedComponentMk (.inl (Quotient.mk _ x)), rfl⟩
   exact Nat.card_eq_of_bijective F hF
 
-theorem chromosomeGraph_connected_iff [Finite E] (α β : Perm E) :
+theorem chromosomeGraph_connected_iff (α β : Perm E) :
     (chromosomeGraph α β).Connected ↔ componentCount α β = 1 := by
   rw [← SimpleGraph.card_connectedComponent_eq_one_iff,
     natCard_connectedComponent_chromosomeGraph]

@@ -10,7 +10,7 @@ Its expected cost on $\sigma$ is defined by backward recursion over the requests
 ## Depends on
 
 - [Online request-serving problem and competitive ratio](online-problem-and-competitive-ratio.md)
-- [Las Vegas and Monte Carlo algorithms](../../randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](../../randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
 
 ## Sources
 

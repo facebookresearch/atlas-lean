@@ -718,12 +718,12 @@ theorem primrec_symFits :
     Primrec fun x : (List T × List ℕ) × (List ℕ × (ℕ ⊕ T)) × ℕ =>
       symFits x.1.1 x.1.2 x.2.1.1 x.2.1.2 x.2.2 := by
   refine (Primrec.sumCasesOn (Primrec.snd.comp (Primrec.fst.comp Primrec.snd))
-    (Cslib.Decidability.primrec_list_any
+    (Primrec.list_any
+      (Primrec.fst.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)))
       (primrec_memB.comp₂ (Primrec.snd.comp₂ (Primrec.fst.comp₂ (Primrec.fst.comp₂ Primrec₂.left)))
         (Primrec₂.natPair.comp₂ (Primrec.snd.comp₂ Primrec₂.left)
           (Primrec₂.natPair.comp₂ (Primrec.snd.comp₂ (Primrec.snd.comp₂ (Primrec.fst.comp₂
-            Primrec₂.left))) Primrec₂.right)))
-      (Primrec.fst.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)))).to₂
+            Primrec₂.left))) Primrec₂.right)))).to₂
     (Primrec.and.comp₂
       (primrec_memB.comp₂ (Primrec.fst.comp₂ (Primrec.fst.comp₂ (Primrec.snd.comp₂ Primrec₂.left)))
         (Primrec.succ.comp₂ (Primrec.snd.comp₂ (Primrec.snd.comp₂ Primrec₂.left))))
@@ -1063,9 +1063,9 @@ theorem primrec_terminals : Primrec (terminals (T := T)) := by
       (Primrec.listFilterMap (Primrec.snd.comp Primrec.snd) (hr.comp₂ Primrec₂.right)).to₂
   exact Primrec.list_foldr hraw (Primrec.const [])
     (Primrec.cond
-      (primrec_list_any (Primrec.eq.decide.comp₂ Primrec₂.right
-          (Primrec.fst.comp₂ (Primrec.snd.comp₂ Primrec₂.left)))
-        (Primrec.snd.comp Primrec.snd))
+      (Primrec.list_any (Primrec.snd.comp Primrec.snd)
+        (Primrec.eq.decide.comp₂ Primrec₂.right
+          (Primrec.fst.comp₂ (Primrec.snd.comp₂ Primrec₂.left))))
       (Primrec.snd.comp Primrec.snd)
       (Primrec.list_cons.comp (Primrec.fst.comp Primrec.snd)
         (Primrec.snd.comp Primrec.snd))).to₂
@@ -1090,12 +1090,11 @@ theorem primrec_wordsOver : Primrec₂ (wordsOver (T := T)) :=
         (Primrec.list_cons.comp Primrec.snd (Primrec.snd.comp Primrec.fst)).to₂).to₂).to₂).to₂
 
 theorem primrec_infiniteB : Primrec (infiniteB (T := T)) :=
-  primrec_list_any
-    (primrec_list_any (primrec_memLanguageB.comp₂ (Primrec.fst.comp₂ Primrec₂.left)
-        Primrec₂.right)
+  Primrec.list_any (Primrec.list_range.comp primrec_pumpBound)
+    (Primrec.list_any
       (primrec_wordsOver.comp (primrec_terminals.comp Primrec.fst)
-        (Primrec.nat_add.comp (primrec_pumpBound.comp Primrec.fst) Primrec.snd))).to₂
-    (Primrec.list_range.comp primrec_pumpBound)
+        (Primrec.nat_add.comp (primrec_pumpBound.comp Primrec.fst) Primrec.snd))
+      (primrec_memLanguageB.comp₂ (Primrec.fst.comp₂ Primrec₂.left) Primrec₂.right)).to₂
 
 /-- **Infiniteness of context-free languages is decidable.** For every alphabet $T$ with decidable
 equality and a primitive recursive encoding, the property of an encoded context-free grammar $g$

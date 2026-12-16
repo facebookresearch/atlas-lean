@@ -492,7 +492,7 @@ private theorem cycleLength_pos {R : ℕ → Ω → ℝ} (hR : ∀ ω, StrictMon
   sub_pos.2 (hR ω (Nat.lt_succ_self k))
 
 omit [MeasurableSpace σ] in
-private theorem integrable_cycleReward [IsProbabilityMeasure P] {R : ℕ → Ω → ℝ}
+private theorem integrable_cycleReward {R : ℕ → Ω → ℝ}
     (hB : ∀ x, |f x| ≤ B)
     (hR : ∀ ω, StrictMono (R · ω)) (hLint : Integrable (cycleLength R 0) P)
     (hWm : AEMeasurable (cycleReward X R f 0) P) : Integrable (cycleReward X R f 0) P := by

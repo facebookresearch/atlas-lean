@@ -10,7 +10,7 @@ where $\delta$ is the Kronecker delta.
 
 ## Remarks
 
-The sources' claims beyond the statement above. Luecken and Theis (2019), "Clustering" section: "This graph representation is obtained using a *K*‐Nearest Neighbour approach (KNN graph). Cells are represented as nodes in the graph. Each cell is connected to its *K* most similar cells, which are typically obtained using Euclidean distances on the PC‐reduced expression space."
+The sources' claims beyond the statement above. Luecken and Theis (2019), "Clustering" section: the graph is built by a *K*‐nearest-neighbour approach (a KNN graph), with one node per cell and edges joining each cell with the *K* cells most similar to it, usually found from Euclidean distances in the PC‐reduced expression space.
 
 ## Sources
 

@@ -249,7 +249,7 @@ private lemma residual_coeff (f : ℝ → ℂ) (a b : ℝ) (hab : a < b)
   split <;> simp_all
 
 private lemma integral_fourier_residual (f : ℝ → ℂ) (a b : ℝ) (hab : a < b)
-    [Fact (0 < b - a)] (hf : MemLp f 2 (volume.restrict (Ioc a b))) (s : Finset ℤ) :
+    (hf : MemLp f 2 (volume.restrict (Ioc a b))) (s : Finset ℤ) :
     (∫ t in a..b, ‖f t - ∑ j ∈ s,
       fourierCoeffOn hab f j * fourier j (t : AddCircle (b - a))‖ ^ 2) =
       (b - a) * ∑' n : ℤ, (if n ∈ s then 0 else ‖fourierCoeffOn hab f n‖ ^ 2) := by
