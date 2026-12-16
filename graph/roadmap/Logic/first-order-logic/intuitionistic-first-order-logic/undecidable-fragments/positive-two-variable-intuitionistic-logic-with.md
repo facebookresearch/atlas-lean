@@ -19,7 +19,7 @@ Remark 3.10 of the source states that the results of its Section 3 also hold for
 
 ## Expansion
 
-- Prove that for every positive formula $\varphi$ whose predicate letters are monadic, the translation $\varphi^*$ of the embedding into one monadic letter introduces no new individual variables (stated without proof in Rybakov and Shkatov, Section 3.2).
+- Prove that for every positive formula $\varphi$ whose predicate letters are monadic, the translation $\varphi^*$ of the embedding into one monadic letter introduces no new individual variables (stated without proof in Rybakov and Shkatov, 2019, Section 3.2).
 
 ## Sources
 

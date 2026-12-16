@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-- Prove that $\mathbf{QInt}$ is closed under uniform substitution of formulas for predicate letters (stated without proof in Rybakov and Shkatov, proof of Lemma 3.3).
+- Prove that $\mathbf{QInt}$ is closed under uniform substitution of formulas for predicate letters (stated without proof in Rybakov and Shkatov, 2019, proof of Lemma 3.3).
 
 ## Sources
 

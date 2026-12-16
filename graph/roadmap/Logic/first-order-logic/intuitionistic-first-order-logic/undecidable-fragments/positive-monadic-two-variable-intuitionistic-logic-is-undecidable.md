@@ -15,7 +15,7 @@ The set of positive first-order formulas (without $\bot$) in two individual vari
 
 ## Expansion
 
-- Prove that replacing a propositional variable $q$ by $\exists x\, Q(x)$ with a fresh monadic letter $Q$ keeps a positive formula outside $\mathbf{QInt}$ exactly when it was outside it (stated without proof in Rybakov and Shkatov, Section 3.2).
+- Prove that replacing a propositional variable $q$ by $\exists x\, Q(x)$ with a fresh monadic letter $Q$ keeps a positive formula outside $\mathbf{QInt}$ exactly when it was outside it (stated without proof in Rybakov and Shkatov, 2019, Section 3.2).
 
 ## Sources
 
