@@ -85,19 +85,17 @@ private theorem natCard_monoidHom_units_le (G : Type*) [CommGroup G] [Finite G]
 
 section Pairing
 
-variable {P : Type*} [AddCommGroup P] [Finite P] {K : Type*} [Field K]
+variable {P : Type*} [AddCommGroup P] {K : Type*} [Field K]
   (e : P → P → Kˣ)
   (hadd₁ : ∀ x x' y, e (x + x') y = e x y * e x' y)
   (hadd₂ : ∀ x y y', e x (y + y') = e x y * e x y')
 
-omit [Finite P] in
 include hadd₁ in
 private theorem e_zero_left (y : P) : e 0 y = 1 := by
   have h := hadd₁ 0 0 y
   rw [add_zero] at h
   exact (mul_eq_left.mp h.symm)
 
-omit [Finite P] in
 include hadd₂ in
 private theorem e_zero_right (x : P) : e x 0 = 1 := by
   have h := hadd₂ x 0 0
@@ -153,7 +151,7 @@ private theorem mem_pairingAnn {S : AddSubgroup P} {y : P} :
   Iff.rfl
 
 include hadd₁ hadd₂ in
-private theorem natCard_pairingAnn_mul_natCard
+private theorem natCard_pairingAnn_mul_natCard [Finite P]
     (hleft : ∀ x, (∀ y, e x y = 1) → x = 0)
     (hright : ∀ y, (∀ x, e x y = 1) → y = 0)
     (hsurj : ∀ χ : Multiplicative P →* Kˣ, ∃ y,
