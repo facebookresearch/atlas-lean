@@ -27,14 +27,14 @@ alternating Gibbs step, and the collapsed independence Metropolis–Hastings ste
 of one segment at a fixed variance is an instance of the mixed-model response law.
 
 The proof factors the joint density in both orders on the continuous slab and handles the atom
-separately. Reweighting by the likelihood changes the effect marginal but not the conditional
-variance given effects. Symmetry of the accepted probability flow gives stationarity for the
-collapsed sampler.
+separately. The likelihood reweights the effect marginal and leaves the conditional law of the
+variance parameter given the effects unchanged. Symmetry of the accepted probability flow gives
+stationarity for the collapsed sampler.
 
 ## References
 
 * [T. H. E. Meuwissen, B. J. Hayes and M. E. Goddard, *Prediction of Total Genetic Value Using
-  Genome-Wide Dense Marker Maps* (BayesA and BayesB, pp. 1819–1829)][meuwissen2001prediction].
+  Genome-Wide Dense Marker Maps*][meuwissen2001prediction].
 -/
 
 @[expose] public section
@@ -446,14 +446,12 @@ private lemma compProd_density {A B : Type*} [MeasurableSpace A] [MeasurableSpac
 -- Densities factorizing in both orders give the same joint measure after exchanging coordinates.
 private lemma swap_density {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
     (μ : Measure A) (ρ : Measure B) [SFinite μ] [SFinite ρ]
-    (f : A × B → ℝ≥0∞) (hf : Measurable f) :
+    (f : A × B → ℝ≥0∞) :
     ((ρ.prod μ).withDensity (fun z => f z.swap)).map Prod.swap = (μ.prod ρ).withDensity f := by
-  refine Measure.ext_of_lintegral _ fun u hu => ?_
-  rw [lintegral_map hu measurable_swap, lintegral_withDensity_eq_lintegral_mul _
-    (show Measurable (fun z : B × A => f z.swap) from hf.comp measurable_swap)
-    (show Measurable (fun z : B × A => u z.swap) from hu.comp measurable_swap),
-    lintegral_withDensity_eq_lintegral_mul _ hf hu]
-  exact lintegral_prod_swap (fun z => f z * u z)
+  calc
+    _ = ((ρ.prod μ).map Prod.swap).withDensity f :=
+      map_withDensity_measurableEquiv MeasurableEquiv.prodComm (ρ.prod μ) (g := fun z => f z.swap)
+    _ = _ := by rw [Measure.prod_swap]
 
 private lemma reverse_bind {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
     (μ : Measure B) [SFinite μ] (K : Kernel B A) [IsSFiniteKernel K] :
@@ -533,7 +531,7 @@ private lemma slab_joint (d : ℕ) (ν s2 : ℝ) (hν : 0 < ν) (hs2 : 0 < s2) :
     dsimp [M,H,D,G]
     rw [← ENNReal.ofReal_mul hM0, ← ENNReal.ofReal_mul hD0, conjugate_factor d ν s2 z.1 hν hs2]
   simp_rw [hfac]
-  exact (swap_density volume volume (fun z => D z.1 * G z) ((hD.comp measurable_fst).mul hG)).symm
+  exact (swap_density volume volume (fun z => D z.1 * G z)).symm
 
 private noncomputable def reverseKernel (d : ℕ) (ν s2 p : ℝ) (hν : 0 < ν) :
     Kernel (EuclideanSpace ℝ (Fin d)) ℝ :=
