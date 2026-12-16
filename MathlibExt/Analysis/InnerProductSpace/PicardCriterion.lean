@@ -22,9 +22,10 @@ onto the orthogonal complement of the kernel.
 
 ## References
 
-* [Clason][clason2021regularization], §3.1, Definition 3.2, Lemma 3.4, Theorem 3.5, Corollary 3.8;
-  §3.2, Theorem 3.10, (3.13)–(3.14), and pp. 23–24.
-* [Jin][jin2024computational2], Lecture 2, slides 5–7.
+* [C. Clason, *Regularization of Inverse Problems* (§3.1, Definition 3.2, Lemma 3.4,
+  Theorem 3.5 and Corollary 3.8; §3.2, Theorem 3.10, (3.13)–(3.14),
+  pp. 23–24)][clason2021regularization].
+* [B. Jin, *Computational Inverse Problems* (Lecture 2, slides 5–7)][jin2024computational2].
 -/
 
 open Filter Topology
