@@ -1,4 +1,4 @@
-# Number of elements of $\mathbb{Z}(\sqrt{-2})$ of a given norm
+# Number of elements of $\mathbb{Z}[\sqrt{-2}]$ of a given norm
 
 For a natural number $t$,
 the representation count of $t$ is the number of elements $z = a + b\sqrt{-2}$ of

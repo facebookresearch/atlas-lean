@@ -12,6 +12,7 @@ The series and disc assertion do not require a spectral point to exist. The ineq
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the domain, not necessarily the whole space, is part of the operator.
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the norm and the series are taken in the space of bounded operators on the Hilbert space.
 - [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): when the spectrum is nonempty its distance is the infimum of distances to its points.
