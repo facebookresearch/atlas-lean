@@ -20,8 +20,10 @@ $$
 
 ## Expansion
 
-- Prove that $2(d+3)d^{2r}+\pi_G\bigl(2(d+3)d^{2r-1}\bigr)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is not constant (Toruńczyk, 2023, Appendix G.1).
-- Prove that $\mathrm{fw}_r(G)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is constant (not covered in Toruńczyk, 2023, Appendix G.1).
+- Prove that $\mathrm{fw}_r(G)\le 2(d+3)d^{2r}+\pi_G\bigl(2(d+3)d^{2r-1}\bigr)$ (Toruńczyk, 2023, Appendix G.1).
+- Prove that $\mathrm{fw}_r(G)\le t$, where $t=|\{N_G(v):v\in V(G)\}|$ (not covered in Toruńczyk, 2023, Appendix G.1).
+- Prove that $\pi_G(n+1)\ge\pi_G(n)+1$ for every integer $n\ge0$ with $\pi_G(n)<t$ (not covered in Toruńczyk, 2023, Appendix G.1).
+- Prove that $d^{7r}\ge 2(d+3)d^{2r}+2(d+3)d^{2r-1}$ for all integers $d\ge2$ and $r\ge1$ (not covered in Toruńczyk, 2023, Appendix G.1).
 
 ## Sources
 

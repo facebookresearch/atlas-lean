@@ -29,6 +29,7 @@ $$
 - [Flip-width](../flip-width.md)
 - [Partition flips of a graph](../flip-width-partition-flips.md)
 - [Red balls and neighborhood classes of an uncontraction sequence](twin-width-red-ball-notation.md)
+- [Partition of a set](../../../../SetTheory/sets-functions-relations/set-partition.md)
 
 ## Proof depends on
 
@@ -37,7 +38,7 @@ $$
 
 ## Expansion
 
-- Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (Toruńczyk, 2023, Appendix G.1).
+- Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (stated without proof in Toruńczyk, 2023, Appendix G.1, Claim G.2).
 
 ## Sources
 

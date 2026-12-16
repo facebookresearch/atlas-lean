@@ -16,7 +16,7 @@ $$
 
 ## Proof depends on
 
-None.
+- [Red balls across one split](twin-width-red-balls-across-split.md)
 
 ## Expansion
 

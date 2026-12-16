@@ -28,10 +28,11 @@ $$
 ## Proof depends on
 
 - [Neighborhood types around red balls](twin-width-neighborhood-types.md)
+- [Red balls across one split](twin-width-red-balls-across-split.md)
 
 ## Expansion
 
-- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (Toruńczyk, 2023, Appendix G.1, display after Claim G.2).
+- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (stated without proof in Toruńczyk, 2023, Appendix G.1, display after Claim G.2).
 
 ## Sources
 

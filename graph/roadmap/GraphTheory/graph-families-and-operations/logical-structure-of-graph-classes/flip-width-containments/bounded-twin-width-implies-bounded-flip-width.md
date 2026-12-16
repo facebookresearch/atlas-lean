@@ -24,8 +24,8 @@ The flipper follows an uncontraction sequence of red degree at most $d$. After t
 
 ## Expansion
 
-- Prove that $\mathrm{fw}_r(G)\le k(r,d)$ when $r=0$ or $d\le 1$ (Toruńczyk, 2023, Theorem 7.1).
-- Define the twin-width of the graph with no vertices to be $0$ (not covered in Toruńczyk, 2023).
+- Prove that a graph of twin-width at most $d\le1$ has twin-width at most $2$ (not covered in Toruńczyk, 2023, Theorem 7.1).
+- Prove that $\mathrm{fw}_0(G)\le 3$ for every graph $G$ (not covered in Toruńczyk, 2023, Theorem 7.1).
 
 ## Sources
 
