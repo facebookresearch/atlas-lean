@@ -1,6 +1,6 @@
 # Nash equilibrium of a two-fleet fishery with quadratic harvesting
 
-**Setting.** A fish stock $N$ grows logistically with intrinsic rate $r$ and carrying capacity $K$ and is harvested with the nonlinear (quadratic) harvest function $H = qEN^2$, where $E$ is fishing effort and $q$ the catchability:
+**Setting.** Let $r, K, q, P, C > 0$. A fish stock $N$ grows logistically with intrinsic rate $r$ and carrying capacity $K$ and is harvested with the nonlinear (quadratic) harvest function $H = qEN^2$, where $E \ge 0$ is fishing effort and $q$ the catchability:
 
 $$\frac{dN}{dt} = rN\Big(1 - \frac{N}{K}\Big) - qEN^2 = rN\Big(1 - \frac{N}{K_0}\Big), \qquad K_0 = \frac{rK}{r + qEK}.$$
 
@@ -14,8 +14,12 @@ $$U_j(E_1,E_2) = \frac{qP\,r^2K^2\,E_j}{\big(r + q(E_1+E_2)K\big)^2} - C\,E_j .$
 
 $$E_1^3 + 3\beta E_1^2 + (3\beta^2 + A)E_1 = A\beta - \beta^3,$$
 
-given by Cardano's formula $E_1^\circ = \big(A(\beta + \sqrt{\beta^2 + A/27})\big)^{1/3} + \big(A(\beta - \sqrt{\beta^2 + A/27})\big)^{1/3} - \beta$; otherwise the best response is $E_1 = 0$. The same holds for fleet 2 by symmetry, and Nash equilibria are the intersections of the two best-response curves.
-3. (Inefficiency.) For $r = P = 1$, $q = C = 1/\sqrt{27}$, $K = \sqrt{27}$, $(E_1^\ast,E_2^\ast) = (1,1)$ is the symmetric Nash equilibrium (the source finds numerically that it is the only one), with total harvest $H(2) = 2\sqrt{27}/9 \approx 1.15$. The same total harvest is obtained with total effort $1/2$, so the noncooperative equilibrium spends four times the effort needed; an agreement on reduced effort makes both fleets better off. (The source prints the numerical values $\approx 0.49$ and $\approx 2.03$ for the equal-harvest efforts and a waste factor $\approx 1.54$; the exact values $1/2$, $2$ and four follow from its (2.3), see the Expansion.)
+given by Cardano's formula $E_1^\circ = \big(A(\beta + \sqrt{\beta^2 + A/27})\big)^{1/3} + \big(A(\beta - \sqrt{\beta^2 + A/27})\big)^{1/3} - \beta$, where $(\cdot)^{1/3}$ is the real cube root (the second radicand is negative); otherwise the best response is $E_1 = 0$. The same holds for fleet 2 by symmetry, and Nash equilibria are the intersections of the two best-response curves.
+3. (Inefficiency.) For $r=P=1$, $q=C=1/\sqrt{27}$ and $K=\sqrt{27}$, the unique Nash equilibrium is $(E_1^*,E_2^*)=(1,1)$, with total harvest $H(2)=2\sqrt{27}/9\approx1.15$. The nonnegative total efforts giving this harvest are exactly $1/2$ and $2$. The Nash equilibrium uses four times the smaller effort. Both fleets earn more at $(1/4,1/4)$ than at $(1,1)$.
+
+## Remarks
+
+The source's claims beyond the statement above. Sorouri et al. (Section 2, pp. 78–79; arXiv:1905.05823v1, pp. 7–8) report a numerical solution near $(1,1)$ and approximate equal-harvest efforts of $0.49$ and $2.03$. Their estimate $1.54$ subtracts those efforts; it is not a ratio.
 
 ## Expansion
 
