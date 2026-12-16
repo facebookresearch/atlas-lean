@@ -7,13 +7,9 @@ $$
 S_k(\mathcal L)=\bigl\{x\in\mathbb R^3:\bigl|\{\ell\in\mathcal L:x\in\ell\}\bigr|\ge k\bigr\}.
 $$
 
+## Sources
+
 Source: L. Guth and N. H. Katz, *On the Erdős distinct distance problem in the plane*,
 [§1, Theorem 1.2](https://arxiv.org/pdf/1011.4105v3#page=2), and
 [§4, Theorem 4.5](https://arxiv.org/pdf/1011.4105v3#page=21)
 (the set counted by the estimates).
-
-## Expansion
-
-Statement prerequisites:
-
-- [Lines in $\mathbb R^3$](is-line.md)
