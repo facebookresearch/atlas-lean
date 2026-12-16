@@ -333,7 +333,7 @@ private theorem edgeIntegral_reducedIntegral
         (fun z ↦ H.edgeIntegral d (F z))
 
 private theorem intervalIntegral_intervalIntegral_swap_of_continuousOn
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {F : ℝ → ℝ → E} {a b c d : ℝ}
     (hF : ContinuousOn (Function.uncurry F)
       (Set.uIcc a b ×ˢ Set.uIcc c d)) :
