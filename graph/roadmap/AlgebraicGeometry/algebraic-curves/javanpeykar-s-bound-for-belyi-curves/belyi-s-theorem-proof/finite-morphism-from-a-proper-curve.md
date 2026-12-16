@@ -18,8 +18,8 @@ None.
 
 ## Expansion
 
-- Prove that $f$ is proper (Stacks Project, proof of Lemma 53.2.4, Tag 0CCL, citing Morphisms, Lemma, Tag 01W6).
-- Prove that $f$ is finite over an open neighbourhood of each point $y \in Y$ that is the image of a closed point of $X$ (Stacks Project, proof of Lemma 53.2.4, Tag 0CCL, citing More on Morphisms, Lemma, Tag 02UP).
+- Prove that $f$ is proper (Stacks Project, proof of Lemma 53.2.4, Tag 0CCL).
+- Prove that $f$ is finite over an open neighbourhood of each point $y \in Y$ that is the image of a closed point of $X$ (Stacks Project, proof of Lemma 53.2.4, Tag 0CCL).
 
 ## Sources
 
