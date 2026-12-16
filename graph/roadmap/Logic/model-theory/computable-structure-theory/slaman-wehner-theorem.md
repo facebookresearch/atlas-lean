@@ -34,9 +34,15 @@ and $\mathcal W = G^\infty_{\mathcal F}$. Then $\operatorname{DgSp}(\mathcal W)$
 
 ## Expansion
 
-- Proof prerequisite not yet a page: Kleene's recursion theorem in the form ‘for every total computable g there is n with W_{g(n)} = W_n’ (the existing pages under TheoryOfComputation/computability/kleene-s-recursion-theorem state quine variants, not this fixed-point form).
-- Proof prerequisite not yet a page: the bouquet-graph coding (Observation V.25 of the source): X computes a copy of G^∞_S iff X can enumerate S.
-- Proof prerequisite not yet a page: for non-computable X, the set X ⊕ (ℕ∖X) is not c.e.
+- Prove that for every total computable function $g$ there is $n$ with $W_{g(n)} = W_n$ (stated without proof in Montalbán, 2019, Notation and Conventions, p. xiv).
+- Prove that if $X$ is not computable then $X \oplus (\mathbb N \setminus X)$ is not computably enumerable (stated without proof in Montalbán, 2019, proof of Theorem V.26).
+- Prove that an oracle $X$ computes a copy of $G^\infty_{\mathcal S}$ if and only if $X$ can enumerate $\mathcal S$ (Montalbán, 2019, Observation V.25).
+- Prove that a computable enumeration of $\mathcal F$ would yield a total computable $g$ with $W_{g(n)} \ne W_n$ for every $n$ (Montalbán, 2019, proof of Theorem V.26).
+- Define $W_n[t]$ as the finite set of elements enumerated into $W_n$ by stage $t$ of the standard enumeration (Montalbán, 2019, proof of Theorem V.26).
+- Define, for $n \in \mathbb N$, a finite set $F$, $s \in \mathbb N$ and $Y = X \oplus (\mathbb N \setminus X)$, the sets $R_{F,s}[t]$: $R_{F,s}[t] = F$ for $t \le s$, and for $t \ge s$, $R_{F,s}[t+1]$ adds to $R_{F,s}[t]$ the least element of $Y$ not in it when $R_{F,s}[t] = W_n[t]$, and equals $R_{F,s}[t]$ otherwise; $R_{F,s} = \bigcup_t R_{F,s}[t]$ (Montalbán, 2019, proof of Theorem V.26).
+- Prove that if $Y$ is not c.e., each $R_{F,s}$ is finite and different from $W_n$ (Montalbán, 2019, proof of Theorem V.26).
+- Prove that for every finite $F \ne W_n$ there is $s$ with $R_{F,s} = F$ (Montalbán, 2019, proof of Theorem V.26).
+- Prove that every non-computable $X$ can enumerate $\mathcal F$ (Montalbán, 2019, proof of Theorem V.26).
 
 ## Sources
 
