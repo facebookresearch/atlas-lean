@@ -8,13 +8,41 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+
+/-!
+# Industry equilibrium with heterogeneous firms (Melitz model)
+
+One monopolistically competitive sector of a closed economy, with CES demand, a fixed cost of
+production, a sunk cost of entry and productivities drawn from a distribution $G$ after entry.
+The equilibrium predicate collects the conditions that a productivity cutoff, a mass of
+entrants and the sector's aggregates must satisfy: the profit identity and the selection of the
+producing firms, zero profit at the cutoff, free entry, the price index, the mass of active
+firms, aggregate revenue and profit, and the market-clearing conditions.
+
+## Main definitions
+
+* `cesDemandShift`, `cesDemand`, `melitzProfitShift`, `melitzLabor`, `melitzPrice` and
+  `melitzProfit`: the demand shifter, demand, profit shifter, input requirement, price and
+  profit of a firm, kept undocumented as in `main`.
+* `melitzIndustryEquilibrium`: the equilibrium predicate.
+
+## Implementation notes
+
+The predicate is the conjunction of the conditions, so its characterization holds by
+`Iff.rfl`. The hypotheses on the parameters and on $G$ are part of the statement, and the
+definition does not need them.
+
+## References
+
+* [M. J. Melitz and S. J. Redding, *Heterogeneous firms and trade* (§3, pp. 5–9; §4.1,
+  pp. 10–11)][melitz2014heterogeneous]
+-/
 
 @[expose] public section
 
@@ -23,21 +51,33 @@ open scoped ENNReal
 
 namespace WantedExt.Economics.MelitzIndustryEquilibriumWanted
 
+-- The demand shifter `A = X P^(σ - 1)` that every firm takes as given.
+@[nolint docBlame]
 noncomputable def cesDemandShift (X P σ : ℝ) : ℝ :=
   X * P ^ (σ - 1)
 
+-- The CES demand `A p^(-σ)` at price `p`.
+@[nolint docBlame]
 noncomputable def cesDemand (A σ p : ℝ) : ℝ :=
   A * p ^ (-σ)
 
+-- The profit shifter `B = (σ - 1)^(σ - 1) / σ^σ · w^(1 - σ) · A`.
+@[nolint docBlame]
 noncomputable def melitzProfitShift (σ w A : ℝ) : ℝ :=
   (σ - 1) ^ (σ - 1) / σ ^ σ * w ^ (1 - σ) * A
 
+-- The input `f + q / φ` needed to produce `q` at productivity `φ`.
+@[nolint docBlame]
 noncomputable def melitzLabor (f q φ : ℝ) : ℝ :=
   f + q / φ
 
+-- The price `σ / (σ - 1) · (w / φ)` of a producing firm with productivity `φ`.
+@[nolint docBlame]
 noncomputable def melitzPrice (σ w φ : ℝ) : ℝ :=
   σ / (σ - 1) * (w / φ)
 
+-- The profit `B φ^(σ - 1) - w f` from producing at productivity `φ`.
+@[nolint docBlame]
 noncomputable def melitzProfit (B w f σ φ : ℝ) : ℝ :=
   B * φ ^ (σ - 1) - w * f
 
@@ -71,7 +111,7 @@ E. Helpman and K. Rogoff (eds.), Handbook of International Economics, Vol. 4, El
 condition (3) and free entry (4)) and Section 4.1 (the mass of active firms and
 factor-market clearing). The model stated here is the survey chapter's restatement, not
 the original definitions of Melitz (2003), https://doi.org/10.1111/1468-0262.00467. -/
-def_wanted melitzIndustryEquilibrium
+noncomputable def melitzIndustryEquilibrium
     (σ w X P f fE : ℝ)
     (hσ : 1 < σ) (hw : 0 < w) (hX : 0 < X) (hP : 0 < P)
     (hf : 0 < f) (hfE : 0 < fE)
@@ -107,6 +147,9 @@ def_wanted melitzIndustryEquilibrium
         (Prof = ME * ∫ φ in Set.Ici φstar,
           melitzProfit (melitzProfitShift σ w (cesDemandShift X P σ)) w f σ φ ∂G) ∧
         (R = X) ∧
-        (L = (R - Prof) / w + ME * fE) }
+        (L = (R - Prof) / w + ME * fE) } :=
+  ⟨_, (have _ := hσ; have _ := hw; have _ := hX; have _ := hP; have _ := hf; have _ := hfE;
+    have _ := (inferInstance : IsProbabilityMeasure G); have _ := hgMeas; have _ := hG;
+    have _ := hg; have _ := hmoment; have _ := hφ; have _ := hME; Iff.rfl)⟩
 
 end WantedExt.Economics.MelitzIndustryEquilibriumWanted
