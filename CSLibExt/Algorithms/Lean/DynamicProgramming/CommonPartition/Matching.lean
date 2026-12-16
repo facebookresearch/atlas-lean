@@ -28,9 +28,10 @@ private theorem read_range (Q : List (List ℕ)) : pieces Q (List.range Q.length
   · simp [pieces]
   · intro i _ h; simp [pieces,List.getElem?_eq_getElem h]
 
-/-- **Any permutation of all target occurrences yields exactly the same block multiset.**
+/-- **Any permutation of all target occurrences yields exactly the same block multiset.** If `l` is
+a permutation of `0, …, Q.length - 1`, then `pieces Q l` is a permutation of `Q`.
 
-Source: mapping labeled permutations through block lookup. -/
+Source: derived here (mapping labeled permutations through block lookup). -/
 theorem pieces_perm {Q : List (List ℕ)} {l} (h : l.Perm (List.range Q.length)) :
     (pieces Q l).Perm Q := (h.map (fun i => Q.getD i [])).trans (List.Perm.of_eq (read_range Q))
 
@@ -47,8 +48,10 @@ private theorem decorate {α β : Type*} (f : α → β) (P : List β) (ids : Li
     obtain ⟨q,p,eq⟩ := ih (a++b) ((perm.trans (slide.map f)).cons_inv)
     exact ⟨x::q,(p.cons x).trans slide.symm,by simp [eq]⟩
 
-/-- **Lift a permutation of possibly repeated equal block words to occurrence IDs.**
-Two copies of an equal word cannot be matched to the same target occurrence.
+-- Two copies of an equal word cannot be matched to the same target occurrence.
+/-- **Lift a permutation of possibly repeated equal block words to occurrence IDs.** If `P` is a
+permutation of `Q`, there are indices `ids`, a permutation of `0, …, Q.length - 1`, with
+`pieces Q ids = P`.
 
 Source: consume-and-relabel argument for the repository's block permutation relation. -/
 theorem occurrence_lift {P Q : List (List ℕ)} (h : P.Perm Q) :
@@ -65,19 +68,20 @@ private theorem labels_iff {l : List ℕ} {n} : l.Perm (List.range n) ↔
     simpa only [List.mem_toFinset,mem_range,List.mem_range] using
       (show i ∈ l.toFinset ↔ i ∈ range n by rw [eq])
 
-/-- **Can this destination tiling spell the entire source with each block used exactly
-once?** The extra equality check rejects matches of just a proper source prefix.
+/-- **Can this destination tiling spell the entire source with each block used exactly once?**
+`matchOne A Q` is the entry for `range Q.length` in `layer A Q (range Q.length) Q.length` (or
+`none`), kept only if its blocks concatenate to exactly `A`.
 
 Source: full-subset lookup and final whole-word check, developed here. -/
 def matchOne (A : List ℕ) (Q : List (List ℕ)) :=
   let U := range Q.length
   (((layer A Q U Q.length).lookup U).getD none).filter (fun ids => (pieces Q ids).flatten == A)
 
-/-- **Presence and content of a fixed-tiling match.** Every success reconstructs the
-original source with a permutation of target occurrence IDs, and every value-level
-common partition using these target cuts implies success.
+/-- **Presence and content of a fixed-tiling match.** `matchOne A Q` returns a value exactly when
+some permutation `P` of `Q` has `P.flatten = A`, and every returned `ids` is a permutation of
+`0, …, Q.length - 1` with `(pieces Q ids).flatten = A`.
 
-Source: occurrence lifting, same-prefix dominance and the table invariant. -/
+Source: derived here (occurrence lifting, same-prefix dominance and the table invariant). -/
 theorem matchOne_spec (A : List ℕ) (Q : List (List ℕ)) :
     ((matchOne A Q).isSome ↔ ∃ P : List (List ℕ), P.Perm Q ∧ P.flatten = A) ∧
     ∀ ids, matchOne A Q = some ids →

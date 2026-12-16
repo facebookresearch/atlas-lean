@@ -24,18 +24,22 @@ public section
 namespace Cslib.Algorithms.Lean.CommonPartition
 open List.WordTiling
 
-/-- **Paired original positions for a source block.** The return value is
-`(sourceStart, targetStart, length)` in zero-based coordinates. This merely reads the supplied
-witness: a repeated target ID reuses an interval, and an out-of-range ID has length zero.
-The positivity, bounds and disjointness theorems require `Represents`.
+-- This merely reads the supplied witness: a repeated target ID reuses an interval. The positivity,
+-- bounds and disjointness theorems require `Represents`.
+/-- **Paired original positions for a source block.** For the source position `j` with
+`i = w.order[j]`, `span w j` is the triple
+`(offset (pieces w.target w.order) j, offset w.target i, len)` (source start, target start, length,
+zero-based), where `len` is the length of block `i` of `w.target`, or `0` when
+`i ≥ w.target.length`.
 
-Source: cumulative cut lengths evaluated at the occurrence IDs of the certificate. -/
+Source: defined here (cumulative cut lengths evaluated at the occurrence IDs of the certificate). -/
 @[expose] def span (w : Witness) (j : Fin w.order.length) : ℕ × ℕ × ℕ :=
   let i := w.order.get j
   (offset (pieces w.target w.order) j.val,offset w.target i,(w.target.getD i []).length)
 
-/-- **List of paired half-open intervals, in source order.** No pair needs a tie
-breaker on repeated block *values* once its target occurrence ID is known.
+-- No pair needs a tie breaker on repeated block values once its target occurrence ID is known.
+/-- **List of paired half-open intervals, in source order.** `spans w` lists `span w j` for
+`j = 0, …, w.order.length - 1`.
 
 Source: offset reconstruction from the matched cuts here. -/
 @[expose] def spans (w : Witness) := List.ofFn (span w)
@@ -43,8 +47,10 @@ Source: offset reconstruction from the matched cuts here. -/
 private theorem target_bound {A B w} (h : Represents A B w) (j : Fin w.order.length) :
     w.order.get j < w.target.length := List.mem_range.mp (h.2.1.mem_iff.mp (List.get_mem ..))
 
-/-- **Each matched pair has positive length, lies fully inside both original strings,
-and extracts identical words there.** No equality of symbols alone is used as an ID.
+/-- **Each matched pair has positive length, lies fully inside both original strings, and extracts
+identical words there.** For a witness `w` with `Represents A B w` and each source position `j`, if
+`span w j = (a, b, len)`, then `0 < len`, `a + len ≤ A.length`, `b + len ≤ B.length`, and `A` and
+`B` have the same `len` letters starting at `a` and at `b` respectively.
 
 Source: `WordTiling.slice` at both positions of the occurrence certificate. -/
 theorem span_spec {A B w} (h : Represents A B w) (j : Fin w.order.length) :
@@ -67,11 +73,13 @@ theorem span_spec {A B w} (h : Represents A B w) (j : Fin w.order.length) :
   rw [read,show P.flatten = A from h.2.2] at qa src; rw [h.1.1] at qb dst
   exact ⟨pos,qa,qb,src.trans dst.symm⟩
 
-/-- **For a represented pair of words, different source blocks use disjoint target intervals.** This
-does not follow from checking equal substrings independently without an occurrence
-permutation. Intervals may touch at their half-open endpoints.
+-- This does not follow from checking equal substrings independently without an occurrence
+-- permutation.
+/-- **For a represented pair of words, different source blocks use disjoint target intervals.** For
+a witness `w` with `Represents A B w` and source positions `j ≠ k`, the target intervals
+`[b, b + len)` of `span w j` and `span w k` are disjoint; they may touch at their endpoints.
 
-Source: distinct target IDs and cumulative block boundaries. -/
+Source: derived here (distinct target IDs and cumulative block boundaries). -/
 theorem target_disjoint {A B w} (h : Represents A B w) {j k : Fin w.order.length} (ne : j ≠ k) :
     let (_,a,len) := span w j; let (_,b,wid) := span w k
     a+len ≤ b ∨ b+wid ≤ a := by

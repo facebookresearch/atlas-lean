@@ -22,30 +22,36 @@ public section
 namespace Cslib.Algorithms.Lean.CommonPartition
 open List.WordTiling MetaMathlibExt.Complexity.NPComplete.MinimumCommonStringPartition
 
-/-- **Verify the specified block count, the target tiling, and the source assignment
-of each original target occurrence.** This certifies attainment, not minimality alone.
+/-- **Verify the specified block count, the target tiling, and the source assignment of each
+original target occurrence.** `verify A B k w` decides whether `Represents A B w` holds and
+`w.target` has `k` blocks; it does not certify minimality.
 
-Source: direct verifier for the normalized occurrence witness. -/
+Source: defined here (direct verifier for the normalized occurrence witness). -/
 def verify (A B : List ℕ) (k : ℕ) (w : Witness) :=
   @decide (Represents A B w ∧ w.target.length = k) (by unfold Represents Tiles; infer_instance)
 
-/-- **Direct witness verification is equivalent to the literal cut and occurrence
-requirements**, even when several blocks have identical spellings.
+/-- **Direct witness verification is equivalent to the literal cut and occurrence requirements.**
+`verify A B k w` holds exactly when `Represents A B w` holds and `w.target` has `k` blocks.
 
-Source: verifier specification by unfolding the checked conditions. -/
+Source: derived here (verifier specification by unfolding the checked conditions). -/
 theorem verify_iff {A B k w} : verify A B k w ↔ Represents A B w ∧ w.target.length = k := by
   simp [verify]
 
-/-- **An actual differing letter with its two occurrence counts**, if one exists.
-Only letters present in one of the two strings need to be checked.
+/-- **An actual differing letter with its two occurrence counts.** `imbalance A B` is
+`(x, A.count x, B.count x)` for the first letter `x` of `A ++ B` with `A.count x ≠ B.count x`, or
+`none` if there is none.
 
-Source: relatedness condition in Goldstein–Kolman–Zheng (2005), §1 p. 2. -/
+Source: relatedness of two strings in A. Goldstein, P. Kolman and J. Zheng, *Minimum Common String
+Partition Problem: Hardness and Approximations*, authors' preprint (August 2004), §1, p. 2 and §1.1,
+p. 3. -/
 @[expose] def imbalance (A B : List ℕ) :=
   ((A++B).find? (fun x => A.count x != B.count x)).map (fun x => (x,A.count x,B.count x))
 
+-- A reported certificate contains the actual counts of one letter, not a failed internal subset
+-- state; budget rejection for two anagrams is separate.
 /-- **The solver fails exactly when the imbalance checker finds an obstruction.**
-A reported certificate contains the actual counts of the same letter, not merely a
-failed internal subset state. Budget rejection for two anagrams is separate.
+`imbalance A B = none` exactly when `solve A B` returns a value, and if
+`imbalance A B = some (x, a, b)`, then `A.count x = a`, `B.count x = b` and `a ≠ b`.
 
 Source: `List.perm_iff_count` and full-input success of `solve`. -/
 theorem imbalance_spec (A B : List ℕ) : (imbalance A B = none ↔ (solve A B).isSome) ∧
@@ -61,8 +67,11 @@ theorem imbalance_spec (A B : List ℕ) : (imbalance A B = none ↔ (solve A B).
   · intro x a b h; obtain ⟨y,found,eq⟩ := Option.map_eq_some_iff.mp h
     obtain ⟨rfl,rfl,rfl⟩ := Prod.mk.inj eq; have ok := List.find?_some found; simpa using ok
 
-/-- **The existing bit-level MCSP decision on a decoded instance is exactly the budget
-test on the returned optimum.** Successful matching already implies relatedness.
+-- Successful matching already implies relatedness.
+/-- **The existing bit-level MCSP decision on a decoded instance is exactly the budget test on the
+returned optimum.** If the bit string `bits` decodes to `(A, B, K)`, then
+`minimumCommonStringPartitionDec bits` holds if and only if `solve A B` returns some `(k, w)` with
+`k ≤ K`.
 
 Source: repository `minimumCommonStringPartitionDec`, unchanged. -/
 theorem decision_iff {bits A B K} (decoded : MetaMathlibExt.BitstringEncoding.bitDecode

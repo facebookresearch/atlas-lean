@@ -24,9 +24,10 @@ public section
 namespace Cslib.Algorithms.Lean.CommonPartition
 open Finset
 
-/-- **Exact presence and soundness for a prefix-table record.**
+/-- **Exact presence and soundness for a prefix-table record.** `Exact A Q S o` holds when `o` is
+`some` exactly when some `l` satisfies `Fits A Q S l`, and every `l` with `o = some l` satisfies it.
 
-Source: source-prefix and disjoint-occurrence invariant. -/
+Source: defined here (source-prefix and disjoint-occurrence invariant). -/
 @[expose] def Exact (A : List ℕ) (Q : List (List ℕ)) (S : Finset ℕ) (o : Option (List ℕ)) :=
   (o.isSome ↔ ∃ l, Fits A Q S l) ∧ ∀ l, o = some l → Fits A Q S l
 
@@ -35,16 +36,20 @@ private def attempt (A : List ℕ) (Q : List (List ℕ)) (S : Finset ℕ)
   let l ← prev (S.erase x)
   if (pieces Q l).flatten ++ Q.getD x [] <+: A then some (l++[x]) else none
 
-/-- **Try appending one unused target block and keep the first successful occurrence
-order.** This works on original block IDs, not on a finite set of distinct block values.
+-- This works on original block IDs, not on a finite set of distinct block values.
+/-- **Try appending one unused target block and keep the first successful occurrence order.**
+`update A Q S prev` tries the elements `x` of `S` in increasing order; when
+`prev (S.erase x) = some l` and the blocks of `l` followed by block `x` form a prefix of `A`, the
+candidate is `l ++ [x]`. It returns the first candidate, or `none`.
 
-Source: last-block recurrence on the matched source prefix. -/
+Source: defined here (last-block recurrence on the matched source prefix). -/
 def update (A : List ℕ) (Q : List (List ℕ)) (S : Finset ℕ) (prev) :=
   (S.sort.filterMap (attempt A Q S prev)).head?
 
-/-- **A single nonempty-subset update is exact.** In the completeness direction an
-arbitrary witness can have a different preceding occurrence order from the table row.
-Both read the same prefix, so the very same last block still fits.
+-- In the completeness direction a witness can have a different preceding occurrence order from the
+-- table row; both read the same prefix, so the same last block still fits.
+/-- **A single nonempty-subset update is exact.** If `S` is nonempty and `prev (S.erase x)` is an
+exact record for `S.erase x` for every `x ∈ S`, then `update A Q S prev` is an exact record for `S`.
 
 Source: `prefix_agree` and the last-block decomposition proved here. -/
 theorem update_exact (A : List ℕ) (Q : List (List ℕ)) (S : Finset ℕ) (ne : S.Nonempty) (prev)
@@ -76,14 +81,17 @@ theorem update_exact (A : List ℕ) (Q : List (List ℕ)) (S : Finset ℕ) (ne :
     have ok := sound (show a ∈ ls from e ▸ List.mem_cons_self ..)
     exact ⟨⟨fun _ => ⟨a,ok⟩,fun _ => rfl⟩,fun _ h => Option.some.inj h ▸ ok⟩
 
-/-- **Group the target-block subsets by cardinality.** Only one order is retained per
-subset; the solver never tries all permutations of a particular tiling.
+-- Only one order is retained per subset; the solver never tries all permutations of a particular
+-- tiling.
+/-- **Group the target-block subsets by cardinality.** `keys U k` lists the sets of entries of the
+length-`k` sublists of `U.sort`, in the order that `List.sublistsLen` gives.
 
 Source: `List.sublistsLen` of the sorted original target-block indices. -/
 @[expose] def keys (U : Finset ℕ) (k : ℕ) := (U.sort.sublistsLen k).map List.toFinset
 
-/-- **The number of rows in a cardinality layer is binomial.** This counts records,
-not the time of list lookup or checking a matching substring.
+-- This counts records, not the time of list lookup or of checking a matching substring.
+/-- **The number of rows in a cardinality layer is binomial.** `keys U k` has `U.card.choose k`
+entries.
 
 Source: Mathlib `List.length_sublistsLen`. -/
 theorem keys_length (U : Finset ℕ) (k) : (keys U k).length = U.card.choose k := by
@@ -98,10 +106,12 @@ private theorem has_key {S U : Finset ℕ} (sub : S ⊆ U) : S ∈ keys U S.card
   have len : l.length = S.card := by rw [← same,List.toFinset_card_of_nodup nd]
   exact List.mem_map.mpr ⟨l,List.mem_sublistsLen.mpr ⟨List.filter_sublist,len⟩,same⟩
 
-/-- **Compute the subset layer for a single destination tiling.** The preceding
-layer is evaluated once before its rows are read by any extension.
+-- The preceding layer is evaluated once before its rows are read by any extension.
+/-- **Compute the subset layer for a single destination tiling.** `layer A Q U 0 = [(∅, some [])]`,
+and `layer A Q U (k + 1)` pairs each `S` in `keys U (k + 1)` with `update A Q S prev`, where
+`prev T` is the entry for `T` in `layer A Q U k`, or `none`.
 
-Source: cardinality tabulation of the proved prefix recurrence. -/
+Source: defined here (cardinality tabulation of the proved prefix recurrence). -/
 def layer (A : List ℕ) (Q : List (List ℕ)) (U : Finset ℕ) : ℕ → List (Finset ℕ × Option (List ℕ))
   | 0 => [(∅,some [])]
   | k+1 => let prev := layer A Q U k
@@ -118,9 +128,10 @@ private theorem lookup_key (ks : List (Finset ℕ)) (f : Finset ℕ → Option (
     · have neq := beq_eq_false_iff_ne.mpr (Ne.symm e)
       simpa [List.lookup_cons,neq] using ih ((List.mem_cons.mp m).resolve_left (Ne.symm e))
 
-/-- **Every genuine in-layer lookup gives the exact prefix-placement answer.**
+/-- **Every genuine in-layer lookup gives the exact prefix-placement answer.** For `S ⊆ U` with `k`
+elements, the entry for `S` in `layer A Q U k` (or `none`) is an exact record for `S`.
 
-Source: induction over original target-block subset lookups. -/
+Source: derived here (induction over original target-block subset lookups). -/
 theorem layer_exact (A : List ℕ) (Q : List (List ℕ)) (U : Finset ℕ) (k S) (sub : S ⊆ U)
     (sz : S.card = k) : Exact A Q S (((layer A Q U k).lookup S).getD none) := by
   induction k generalizing S with

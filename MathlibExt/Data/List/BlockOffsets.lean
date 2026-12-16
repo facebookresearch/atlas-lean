@@ -24,15 +24,16 @@ are disjoint, and successive intervals meet without gaps.
 namespace List.WordTiling
 variable {α : Type*}
 
-/-- **Start offset of block `i`, measured in symbols of the flattened word.** At the
-one-past-end index the offset is the full word length.
+/-- **Start offset of block `i`, measured in symbols of the flattened word.** `offset Q i` is the
+total length of the first `i` blocks of `Q`, which is the whole flattened length when
+`i ≥ Q.length`.
 
-Source: cumulative block lengths for a contiguous partition. -/
+Source: defined here (cumulative block lengths for a contiguous partition). -/
 def offset (Q : List (List α)) (i : ℕ) := (Q.take i).flatten.length
 
 /-- **Adjacent block boundaries differ by the length of that occurrence.**
 
-Source: prefix lengths of the list of blocks. -/
+Source: derived here (prefix lengths of the list of blocks). -/
 theorem offset_succ (Q : List (List α)) (i : ℕ) (h : i < Q.length) :
     offset Q (i+1) = offset Q i + Q[i].length := by
   induction Q generalizing i with
@@ -43,7 +44,7 @@ theorem offset_succ (Q : List (List α)) (i : ℕ) (h : i < Q.length) :
 
 /-- **Offsets increase monotonically, even when some competing block lengths vanish.**
 
-Source: nesting of list prefixes and their flattened lengths. -/
+Source: derived here (nesting of list prefixes and their flattened lengths). -/
 theorem offset_mono (Q : List (List α)) {i j : ℕ} (h : i ≤ j) : offset Q i ≤ offset Q j := by
   induction Q generalizing i j with
   | nil => simp [offset]
@@ -56,7 +57,7 @@ theorem offset_mono (Q : List (List α)) {i j : ℕ} (h : i ≤ j) : offset Q i 
 /-- **Recover the exact block from its original text interval.** This reads by the
 starting position and length, so it remains correct for repeated equal block words.
 
-Source: direct cut replay on the flattened list. -/
+Source: derived here (direct cut replay on the flattened list). -/
 theorem slice (Q : List (List α)) (i : ℕ) (h : i < Q.length) :
     (Q.flatten.drop (offset Q i)).take Q[i].length = Q[i] := by
   induction Q generalizing i with
@@ -71,7 +72,7 @@ theorem slice (Q : List (List α)) (i : ℕ) (h : i < Q.length) :
 
 /-- **The interval of a genuine occurrence stays within the original word.**
 
-Source: the succeeding boundary and monotonicity of cumulative lengths. -/
+Source: derived here (the succeeding boundary and monotonicity of cumulative lengths). -/
 theorem endpoint_le (Q : List (List α)) (i : ℕ) (h : i < Q.length) :
     offset Q i + Q[i].length ≤ Q.flatten.length := by
   rw [← offset_succ _ _ h]; simpa [offset] using (offset_mono Q (i := i+1) (j := Q.length) h)

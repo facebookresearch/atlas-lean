@@ -34,8 +34,9 @@ private def addFront (x : α) (Q : List (List α)) :=
   ([x]::Q)::(match Q with | [] => [] | b::bs => [(x::b)::bs])
 
 /-- **Enumerate the cuts of one word, not permutations of its letters or pieces.**
-Starting a fresh block or extending the first block records exactly one choice at each
-internal boundary.
+`tilings [] = [[]]`, and `tilings (x :: xs)` replaces each entry of `tilings xs` by the tiling that
+starts with a new block `[x]` and, when there is a first block, also by the tiling that prepends `x`
+to that block.
 
 Source: cut/no-cut recursion for contiguous tilings, proved here. -/
 def tilings : List α → List (List (List α))
@@ -45,7 +46,7 @@ def tilings : List α → List (List (List α))
 /-- **Exact membership in the cut enumeration.** The empty word and one-letter words
 need no exceptional definition of a zero-length block.
 
-Source: induction over the first symbol and first nonempty block. -/
+Source: derived here (induction over the first symbol and first nonempty block). -/
 theorem mem_tilings (s : List α) (Q : List (List α)) : Q ∈ tilings s ↔ Tiles s Q := by
   induction s generalizing Q with
   | nil =>
@@ -81,11 +82,12 @@ theorem mem_tilings (s : List α) (Q : List (List α)) : Q ∈ tilings s ↔ Til
             · simp
             · exact ne _ (.tail _ m)
 
-/-- **Delete empty blocks from any partition.** This preserves the flattened word
-and cannot increase the number of pieces. The same filter preserves a permutation
-between two block lists, even when equal blocks repeat.
+-- The same filter preserves a permutation between two block lists, even when equal blocks repeat
+-- (`List.Perm.filter`).
+/-- **Delete empty blocks from any partition.** Removing the empty blocks of `Q` gives a tiling of
+`Q.flatten` into nonempty blocks with at most as many blocks as `Q`.
 
-Source: normalization of the list-based common-partition predicate. -/
+Source: derived here (normalization of the list-based common-partition predicate). -/
 theorem trim (Q : List (List α)) : Tiles Q.flatten (Q.filter (fun b => !b.isEmpty)) ∧
     (Q.filter (fun b => !b.isEmpty)).length ≤ Q.length := by
   refine ⟨⟨?_,fun b m => by simpa using (mem_filter.mp m).2⟩,length_filter_le ..⟩
@@ -107,9 +109,9 @@ private theorem front_mass (t : ℕ) (x : α) (qs : List (List (List α)))
       simp only [flatMap_cons,map_append,sum_append,next,map_cons,sum_cons,Nat.add_mul]
       congr 1
 
-/-- **Cut polynomial of a nonempty word.** Weight a `k`-block tiling by `t^k`. The
-sum is `t*(t+1)^(n-1)`, in particular `2^(n-1)` cut patterns at `t=1` and
-`2*3^(n-1)` cut/subset combinations at `t=2`. This is not a wall-clock bound.
+/-- **Cut polynomial of a nonempty word.** For a word `x :: xs` with `n` letters, the sum of `t^k`
+over the entries of the list `tilings (x :: xs)`, where `k` is the number of blocks of each entry,
+is `t*(t+1)^(n-1)`; at `t=1` the list has `2^(n-1)` entries.
 
 Source: two choices at each internal boundary, counted with their block weights here. -/
 theorem cut_polynomial (t : ℕ) (x : α) (xs : List α) :

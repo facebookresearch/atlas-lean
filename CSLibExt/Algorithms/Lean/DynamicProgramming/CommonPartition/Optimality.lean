@@ -30,11 +30,14 @@ private theorem gluable {α : Type*} {a b c d : List (List α)} {u v : List α}
   have rest : (a++b).Perm (c++d) := mid.cons_inv.cons_inv
   exact (List.perm_middle.trans (rest.cons (u++v))).trans List.perm_middle.symm
 
-/-- **An optimal common partition has no shared ordered pair of consecutive block
-words.** This is necessary, not a claim that every locally unmergeable partition is
-globally optimal. No distinctness of the block spellings is assumed.
+-- This is necessary, not a claim that every locally unmergeable partition is optimal; no
+-- distinctness of the block spellings is assumed.
+/-- **The partition returned by `solve` has no shared ordered pair of consecutive block words.** If
+`solve A B = some (k, w)`, then no pair of words `u`, `v` occurs consecutively both in the source
+blocks `pieces w.target w.order` and in the target blocks `w.target`.
 
-Source: simultaneous two-block gluing argument for the minimum-partition objective. -/
+Source: derived here (simultaneous two-block gluing argument for the minimum-partition
+objective). -/
 theorem no_common_duo {A B k w} (ret : solve A B = some (k, w))
     {a b c d : List (List ℕ)} {u v : List ℕ} (left : pieces w.target w.order = a ++ u :: v :: b)
     (right : w.target = c ++ u :: v :: d) : False := by
@@ -47,11 +50,14 @@ theorem no_common_duo {A B k w} (ret : solve A B = some (k, w))
   have n := (pieces_perm ids).length_eq.trans size; rw [left] at n
   simp only [List.length_append,List.length_cons] at le n; omega
 
-/-- **Swapping the input strings preserves the attained optimum, including failure.**
-A witness for either orientation supplies a competitor with the two block lists swapped.
-The chosen occurrence IDs themselves need not be invariant under the swap.
+-- A witness for either orientation supplies a competitor with the two block lists swapped; the
+-- chosen occurrence IDs need not be invariant under the swap.
+/-- **Swapping the input strings preserves the attained optimum, including failure.** For all `A`
+and `B`, the block count returned by `solve A B` equals that returned by `solve B A`, and one fails
+exactly when the other does.
 
-Source: symmetry of the common-partition objective and the proved two-sided optimum. -/
+Source: derived here (symmetry of the common-partition objective and the proved two-sided
+optimum). -/
 theorem score_symmetric (A B : List ℕ) : (solve A B).map Prod.fst = (solve B A).map Prod.fst := by
   by_cases related : A.Perm B
   · obtain ⟨⟨k,w⟩,h⟩ := Option.isSome_iff_exists.mp ((solve_spec A B).1.mpr related)
@@ -64,9 +70,9 @@ theorem score_symmetric (A B : List ℕ) : (solve A B).map Prod.fst = (solve B A
     have none := (solve_spec B A).1.not.mpr (fun h => related h.symm)
     cases eq : solve A B <;> cases e : solve B A <;> simp_all
 
-/-- **Number of internal adjacent-symbol links retained by a nonempty-block tiling.**
-A tiling into `k` pieces leaves exactly `length - k` within-block adjacencies, all
-matched consecutively under an occurrence-resolved common partition.
+/-- **Number of internal adjacent-symbol links retained by a nonempty-block tiling.** If `Q` tiles
+`s` into nonempty blocks, the sum of `b.length - 1` over the blocks `b` of `Q`, plus the number of
+blocks, equals `s.length`.
 
 Source: sum of `block.length - 1` over the nonempty pieces of a word. -/
 theorem internal_links {s : List ℕ} {Q : List (List ℕ)} (tiles : Tiles s Q) :

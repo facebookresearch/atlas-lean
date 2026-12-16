@@ -25,25 +25,28 @@ public section
 namespace Cslib.Algorithms.Lean.CommonPartition
 open List.WordTiling MetaMathlibExt.Complexity.NPComplete.MinimumCommonStringPartition
 
-/-- **A common partition with a specified matching of block occurrences.** `target` is
-in target order; `order` lists its block indices in source order.
+/-- **Candidate certificate data for a common partition.** A list `target` of words and a list
+`order` of indices, with no condition imposed; `Represents A B w` is what makes `w` a common
+partition of `A` and `B`.
 
-Source: occurrence-resolved witness for the common-partition model. -/
+Source: defined here (occurrence-resolved witness for the common-partition model). -/
 structure Witness where
-  /-- **Contiguous block words in the original target's order.**
+  /-- **Block words, intended as the cut of the target in its order.**
 
-Source: target cut in the occurrence certificate. -/
+Source: defined here (target cut in the occurrence certificate). -/
   target : List (List ℕ)
-  /-- **Target block IDs in the order they are used to spell the original source.**
+  /-- **Block indices, intended as the order in which the target blocks spell the source.**
 
-Source: block occurrence matching in the certificate. -/
+Source: defined here (block occurrence matching in the certificate). -/
   order : List ℕ
   deriving DecidableEq, Repr
 
-/-- **Exact input-level interpretation of a certificate.** The destination cut is
-nonempty-block normalized and its occurrence IDs are used bijectively by the source.
+/-- **Exact input-level interpretation of a certificate.** `Represents A B w` holds when `w.target`
+consists of nonempty words concatenating to `B` (`Tiles B w.target`), `w.order` is a permutation of
+`0, …, w.target.length - 1`, and the blocks of `w.target` read in the order `w.order` concatenate to
+`A`.
 
-Source: refinement of the existing block-list common-partition predicate. -/
+Source: defined here (refinement of the existing block-list common-partition predicate). -/
 @[expose] def Represents (A B : List ℕ) (w : Witness) :=
   Tiles B w.target ∧ w.order.Perm (List.range w.target.length) ∧
     (pieces w.target w.order).flatten = A
@@ -51,13 +54,16 @@ Source: refinement of the existing block-list common-partition predicate. -/
 private def options (A B : List ℕ) := (tilings B).filterMap fun Q =>
   (matchOne A Q).map (fun ids => Witness.mk Q ids)
 
-/-- **Compute a minimum number of blocks and both matched cuts, or report `none` for
-unrelated strings.** One part of the answer is a permutation of *indices*, not merely
-a block multiset. The empty pair has the zero-block partition.
+-- One part of the answer is a permutation of indices, not merely a block multiset; the empty pair
+-- has the zero-block partition.
+/-- **Compute a minimum number of blocks and both matched cuts, or report `none` for unrelated
+strings.** If `A` is a permutation of `B`, `solve A B` returns `(k, w)` for a candidate `w` with
+least number of blocks `k = w.target.length` among the tilings `Q` of `B` into nonempty blocks for
+which `matchOne A Q` succeeds, with `w.order` the indices it returns; otherwise it returns `none`.
 
-Source: A. Goldstein, P. Kolman and J. Zheng, *Minimum Common String Partition Problem:
-Hardness and Approximations* (2005), abstract p. 1 and §1 p. 2,
-https://doi.org/10.37236/1947 (objective); exact cut/subset search proved here. -/
+Source: A. Goldstein, P. Kolman and J. Zheng, *Minimum Common String Partition Problem: Hardness and
+Approximations*, authors' preprint (August 2004), abstract; §1, p. 2, for the objective; also in
+*Electronic Journal of Combinatorics* (2005). The exact cut/subset search is derived here. -/
 def solve (A B : List ℕ) : Option (ℕ × Witness) :=
   if A.Perm B then
     ((options A B).minOn? (fun w => w.target.length)).map (fun w => (w.target.length,w))
@@ -79,9 +85,13 @@ private theorem compare {A B : List ℕ} {P Q : List (List ℕ)} (pa : P.flatten
   refine ⟨⟨D,ids⟩,List.mem_filterMap.mpr ⟨D,(mem_tilings ..).mpr dt,by simp [h]⟩,?_⟩
   exact cp.length_eq.symm.le.trans (trim P).2
 
-/-- **Existence, attainment and global minimality against arbitrary common partitions.**
-Even competitors with empty blocks are included in the comparison: deleting their
-empty blocks preserves both words and matching multiplicities while never raising cost.
+-- Competitors with empty blocks are included: deleting their empty blocks preserves both words and
+-- the matching multiplicities while never raising the cost.
+/-- **Existence, attainment and global minimality against arbitrary common partitions.** `solve A B`
+returns a value exactly when `A` is a permutation of `B`. If it returns `(k, w)`, then
+`Represents A B w`, `w.target` has `k` blocks, and every pair of block lists `P`, `Q` with
+`P.flatten = A`, `Q.flatten = B` and `Q` a permutation of `P` (empty blocks allowed) has at least
+`k` blocks.
 
 Source: `MinimumCommonStringPartitionFeasible` and exact fixed-tiling matching here. -/
 theorem solve_spec (A B : List ℕ) : ((solve A B).isSome ↔ A.Perm B) ∧
@@ -100,9 +110,11 @@ theorem solve_spec (A B : List ℕ) : ((solve A B).isSome ↔ A.Perm B) ∧
     exact (List.apply_minOn_le_of_mem (f := fun w : Witness => w.target.length) m).trans le
   · simp [solve,eq]
 
-/-- **Thresholding the attained number of blocks gives the actual repository decision
-predicate.** A common partition itself implies the anagram condition, so no extra
-well-formedness assumption is needed for the equivalence.
+-- A common partition itself implies the anagram condition, so no extra well-formedness assumption
+-- is needed.
+/-- **Thresholding the attained number of blocks gives the feasibility predicate.** For all `A`, `B`
+and `K`, `solve A B` returns some `(k, w)` with `k ≤ K` if and only if
+`MinimumCommonStringPartitionFeasible (A, B, K)` holds.
 
 Source: `CSLibExt/Complexity/NPComplete/MinimumCommonStringPartitionDefs.lean`. -/
 theorem budget_iff (A B : List ℕ) (K : ℕ) : (∃ k w, solve A B = some (k,w) ∧ k ≤ K) ↔
