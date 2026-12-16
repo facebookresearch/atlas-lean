@@ -1,6 +1,6 @@
 # Tensoring with an algebra preserves a finite product of algebras
 
-Let $R$ and $S$ be commutative semirings, with $S$ an $R$-algebra. Let $A$ be a unital associative semiring with compatible $R$- and $S$-algebra structures: restricting its $S$-scalars along $R\to S$ gives its specified $R$-scalars. Let $I$ be a finite index set with a given enumeration of its elements and decidable equality. For each $i\in I$, let $B_i$ be a unital associative $R$-algebra. Scalar multiplication by $S$ on each tensor product is through $A$.
+Let $R$ and $S$ be commutative semirings, with $S$ an $R$-algebra. Let $A$ be a unital associative semiring with compatible $R$- and $S$-algebra structures: restricting its $S$-scalars along $R\to S$ gives its specified $R$-scalars. Let $I$ be a finite index set with decidable equality. For each $i\in I$, let $B_i$ be a unital associative $R$-algebra. Scalar multiplication by $S$ on each tensor product is through $A$.
 
 The map induced by the coordinate projections is an isomorphism of $S$-algebras:
 
