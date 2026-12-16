@@ -3,6 +3,9 @@
 Continuous-time Lévy processes, multivariate Lévy–Khintchine uniqueness, Poisson random measures of jumps, the Lévy–Itô path decomposition, subordinators, $\alpha$-stable processes, Skorokhod-space functional limit theorems, and Wiener–Hopf factorization.
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
+- [A compound Poisson process is a Lévy process](compound-poisson-process-is-a-levy-process.md)
+- [A sum of independent Lévy processes is a Lévy process](sum-of-independent-levy-processes.md)
+- [Strong Markov property of a Lévy process](strong-markov-property-of-a-levy-process.md)
 - [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
 - [Poisson random measure of jumps of a Lévy process](poisson-random-measure-of-levy-jumps.md)
 - [Lévy–Itô path decomposition](levy-ito-path-decomposition.md)

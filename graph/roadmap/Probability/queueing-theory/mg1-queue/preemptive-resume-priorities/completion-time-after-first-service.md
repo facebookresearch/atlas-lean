@@ -16,12 +16,9 @@ $$
 ## Proof depends on
 
 - [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md)
-
-## Expansion
-
-- State the strong Markov property for the independent Poisson streams with their service marks: after an almost surely finite stopping time for the joint input history, the shifted marked arrivals are independent of the stopped history and have their original joint law.
+- [Fresh start of the marked Poisson input after a stopping time](fresh-start-of-the-marked-poisson-input.md), which makes the higher-priority work arriving during a service an independent copy of the input.
+- [Wald's equation](../../../martingales/wald-s-equations/wald-s-equation/wald-equation.md), for the mean $\lambda_jE[L]E[B_j]$ of the class-$j$ work arriving during an interval whose length $L$ is fixed at a stopping time, so that the successive portions have means $\sigma_{i-1}^kE[B_i]$ and the total interrupting work during $C_i$ has mean $\sigma_{i-1}E[C_i]$.
 
 ## Sources
 
 - I. Adan and J. Resing, [*Queueing Systems*](https://iadan.win.tue.nl/queueing.pdf), March 26, 2015, §9.2, p. 92 (generalized service time immediately before eq. (9.5)), applying the successive portions of higher-priority work in §9.1, pp. 90–91, eq. (9.2).
-- R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), 2016 course notes, Theorems 3.4 and 4.12 (a compound Poisson process is a Lévy process; its increments after a stopping time are fresh). Here the joint input records each class's count and its cumulative arriving service requirement.
