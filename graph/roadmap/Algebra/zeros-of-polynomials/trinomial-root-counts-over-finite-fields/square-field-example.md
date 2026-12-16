@@ -26,7 +26,6 @@ Formalize the exact root count by identifying the fiber of the linear map in Kel
 
 ## Related results
 
-- [Subspace polynomials over finite fields](https://github.com/facebookresearch/atlas-lean/blob/79383ce606882d0fa339590c7b66a76c84b6e166/graph/roadmap/Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/README.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
 
 ## Sources
