@@ -106,7 +106,15 @@ def IsPolyTimeFamilyWithOracle {γ : Type} [BitstringEncoding γ] (O : List Bool
 coefficients, $f_n$ in $n$ variables, this oracle answers each bitstring with an integer: if the
 bitstring decodes, under the canonical bitstring encoding of lists of integers, to a list
 $(y_1, \dots, y_n)$, the answer is $f_n(y_1, \dots, y_n)$; otherwise the answer is $0$. The
-canonical encoding writes an integer as its sign and the binary expansion of its absolute value. -/
+canonical encoding writes an integer as its sign and the binary expansion of its absolute value.
+
+Source: Russell Impagliazzo, Valentine Kabanets and Antonina Kolokolova, "An Axiomatic Approach to
+Algebrization", *Proceedings of the 41st ACM Symposium on Theory of Computing (STOC 2009)*, 2009,
+https://doi.org/10.1145/1536414.1536509 (Section 2, Definition 2.1), for the polynomial families
+this oracle applies to. The source also uses such families as oracles (Section 2, Theorem 2.3) but
+does not fix how a machine queries them; this convention, an encoded list of integers in and the
+value of the family there out, with the answer $0$ on a bitstring that encodes no list, is derived
+here. -/
 noncomputable def familyOracle (f : (n : ℕ) → MvPolynomial (Fin n) ℤ) (s : List Bool) : ℤ :=
   match bitDecode (α := List ℤ) s with
   | some y => MvPolynomial.eval y.get (f y.length)
