@@ -70,8 +70,8 @@ $$
 
 ## Expansion
 
-- Prove that $\mu(g(t_k), r_k^2) \le \mathcal W_\Phi(g(t_k), \Phi_k, r_k^2)$ by approximating the nonnegative Lipschitz cutoff $\Phi_k$ with positive smooth admissible functions (Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
-- Prove that the bound $|\operatorname{Rm}| \le r_k^{-2}$ on $B_k$ implies scalar-curvature and Ricci-curvature bounds giving the radial estimate $\mathcal W_\Phi(g(t_k), \Phi_k, r_k^2) \le C + c_k$ (Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
+- Prove that for a nonnegative Lipschitz $\Phi$ with $(4\pi\tau)^{-n/2}\int\Phi^2\,dV=1$ there are smooth normalized functions $f_j$ with $\mathcal W(g,f_j,\tau)\to\mathcal W_\Phi(g,\Phi,\tau)$ (Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
+- Prove that $|\operatorname{Rm}|\le r^{-2}$ on a ball of radius $r$ implies $|R|\le n(n-1)r^{-2}$ and $\operatorname{Ric}\ge-(n-1)r^{-2}$ there (Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
 
 ## Sources
 
