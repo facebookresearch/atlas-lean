@@ -88,6 +88,7 @@ theorem measureReal_fst_eq_and_le_extensionCount_eq_mul_poissonBinomialTail
           block {x | n ≤ extensionCount B x}
     _ = _ := by rw [hc, measureReal_le_extensionCount_eq_poissonBinomialTail]
 
+omit [IsProbabilityMeasure μ] in
 /-- The real relative-excess event on a positive-mean exact core uses the *ceiling* of the
 real count threshold, including at equality. With `l = ∑ⱼ ρⱼ(B) > 0`, the probability that the
 core is `c` and `t ≤ excess l N` equals the core probability times the exact tail at
