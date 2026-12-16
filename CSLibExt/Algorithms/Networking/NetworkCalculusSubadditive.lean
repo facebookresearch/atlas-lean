@@ -247,10 +247,9 @@ $f(0) = 0$; equivalently, if $f(0) = 0$ and $f \otimes f = f$, or if $f = \bar f
 $\varepsilon$, equal to $0$ on $(-\infty, 0)$ and $+\infty$ on $[0, \infty)$, satisfies
 $\varepsilon \otimes \varepsilon = \varepsilon$ but is not good, and $\bar\varepsilon = \delta_0$.
 
-Here the value is the tuple of the sub-additivity predicate, the convolution powers, the closure
-and the goodness predicate on `ExtendedCurve`, with `ExtendedCurve.conv` as $\otimes$; the
-closure is the pointwise infimum in `ℝ≥0∞`. Curves need not be left-continuous or vanish at time
-zero.
+Here the value is the tuple of the sub-additivity predicate, the convolution powers, the closure and
+the goodness predicate on these curves, with min-plus convolution as $\otimes$; the closure is the
+pointwise infimum in $[0, +\infty]$. Curves need not be left-continuous or vanish at time zero.
 
 Source's version: Le Boudec and Thiran define the sub-additive functions and sequences of their
 set $\mathcal F$ (Definition 3.1.11), whose functions of continuous time are also left-continuous
