@@ -17,7 +17,7 @@ is compact for the distance $\|x-y\|_2=(\sum_n|x_n-y_n|^2)^{1/2}$.
 
 - [Squared $\ell^2$ norm as a sum of squared coordinates](../../function-spaces/rellich-kondrachov-theorem/norm-sq-eq-tsum.md): every coordinate has $|x_n-y_n|\le\|x-y\|_2$, so the coordinate constraints are closed and hence so is their intersection. The squared norm on the cube is bounded by $\sum_{n\ge1}1/n^2$.
 - [Tail norm identity for $\ell^2$ truncation](../../function-spaces/rellich-kondrachov-theorem/norm-sub-lp-trunc-sq-eq.md): for every element of the cube the squared error after its first $N$ coordinates is at most $\sum_{n>N}1/n^2\le 1/N$, by comparison with $1/(n-1)-1/n$ for $n\ge2$.
-- [Uniform coefficient tails of precompact Hilbert-space sets](uniform-coefficient-tails-of-precompact-hilbert-space-sets.md): these uniform tails in the standard basis and boundedness give precompactness. The cube equals its closure, so it is compact.
+- [Riesz–Fréchet–Kolmogorov relative compactness criterion in $\ell^p$](../../banach-spaces/sequence-spaces/compactness-in-p/is-compact-closure-iff-bounded-and-unifo.md): use uniform decay of the standard coordinate tails in ℓ².
 
 ## Sources
 
