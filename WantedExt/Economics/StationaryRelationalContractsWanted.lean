@@ -18,15 +18,16 @@ Stationary contracts, and the continuation of a contract after a public history,
 relational contracts of `WantedExt.Economics.RelationalContractWanted`. A contract is stationary
 if, almost surely on the path of play, the agent accepts at every date, the total payment is
 $w + b(\varphi)$ for the date's performance signal $\varphi$ and the effort is $e(\theta)$ for the
-date's cost parameter $\theta$, for fixed $w$, $b$ and $e$; as in the source, a contract that never
-trades is not stationary. The wanted statements say that an optimal contract can be taken
-stationary when some optimal contract has the agent accept the first offer, and that every
-optimal stationary contract has a stationary counterpart with the same equilibrium play whose
-continuation after every public history is optimal.
+date's cost parameter $\theta$, for fixed $w$, $b$ and $e$. In particular, a contract that never
+trades is not stationary. The two definitions are private: they serve only to state the wanted
+statements, which say that an optimal contract can be taken stationary when some optimal contract
+has the agent accept the first offer, and that every optimal stationary contract has a stationary
+counterpart with the same equilibrium play whose continuation after every public history is
+optimal.
 
 ## References
 
-* [J. Levin, *Relational incentive contracts*][levin2003relational]
+* [J. Levin, *Relational incentive contracts*][levin2003relational] (not read; unverified)
 -/
 
 @[expose] public noncomputable section
@@ -48,14 +49,13 @@ the model makes the cost parameter observable and $e_n$ if it makes effort obser
 $e_n = e(\theta_n)$. A contract is a public plan together with the realization of play it
 induces. No measurability is required of $b$ or $e$.
 
-So on almost every path the agent accepts at every date, and a contract that never trades is not
-stationary. This is the source's reading: there the cost parameter, effort, performance outcome
-and total payment of a date exist only once the agent accepts the offer, and a stationary contract
-pays $W(\varphi) = w + b(\varphi)$ and has effort $e(\theta)$ in every period.
-
 Source: [J. Levin, *Relational incentive contracts* (Section II, Definition 1,
-p. 840)][levin2003relational]. -/
-def IsStationary (M : Agency) (C : PublicPlan M × Realization M) : Prop :=
+p. 840)][levin2003relational] (not read; unverified). In the source, the cost parameter, effort,
+performance outcome and total payment of a date exist only once the agent accepts the offer
+(Section I, pp. 838–839) (not read; unverified), and a stationary contract pays
+$W(\varphi) = w + b(\varphi)$ and has effort $e(\theta)$ in every period (Section II,
+p. 840) (not read; unverified). -/
+private def IsStationary (M : Agency) (C : PublicPlan M × Realization M) : Prop :=
   ∃ (w : ℝ) (b : Signal M → ℝ) (e : Theta M → Effort M),
     ∀ᵐ x ∂trajectory M C.2 [], ∀ n : ℕ, ∀ r ∈ (x (n + 1)).getLast?,
       ∃ v ∈ r.2.1, r.2.2 = w + b (signal M v.1 v.2.1 v.2.2) ∧ v.2.1 = e v.1
@@ -69,8 +69,8 @@ $h h'$ after the same rounds; and its law of play for the period at $h'$ is that
 $h h'$.
 
 Source: [J. Levin, *Relational incentive contracts* (Section II, the definition of a strongly
-optimal contract, p. 841)][levin2003relational]. -/
-def continuation (M : Agency) (C : PublicPlan M × Realization M) (h : History M) :
+optimal contract, p. 841)][levin2003relational] (not read; unverified). -/
+private def continuation (M : Agency) (C : PublicPlan M × Realization M) (h : History M) :
     PublicPlan M × Realization M where
   fst.offer h' := C.1.offer (h ++ h')
   fst.accept h' := C.1.accept (h ++ h')
@@ -102,11 +102,11 @@ offer there), then some optimal contract is stationary: on almost every path of 
 accepts at every date, and the total payment and the effort follow fixed rules $w + b(\varphi)$ and
 $e(\theta)$ of the date's performance signal $\varphi$ and cost parameter $\theta$.
 
-The source's Theorem 2 has no hypothesis on the offer at the empty public history; it is added
-here. The source's proof starts from an optimal contract whose initial offer is accepted.
-
 Source: [J. Levin, *Relational incentive contracts* (Section II, Theorem 2, p. 840, with the proof
-in Appendix A, Lemma 1, pp. 847–849)][levin2003relational]. -/
+in Appendix A, Lemma 1, pp. 847–849)][levin2003relational] (not read; unverified). The source does
+not state the hypothesis on the offer at the empty public history, which is added here, and its
+proof starts from an optimal contract whose initial offer is accepted (Section II, Theorem 2,
+p. 840; Appendix A, pp. 847–849) (not read; unverified). -/
 public theorem_wanted exists_optimal_isStationary_of_accepts (M : Agency) (hM : IsAgency M) :
     (∃ C ∈ (❰relationalContract❱ M hM).val.2.2, C.1.accept [] (C.1.offer []) = true) →
       ∃ C ∈ (❰relationalContract❱ M hM).val.2.2, IsStationary M C
@@ -133,7 +133,7 @@ cost parameter, effort and benefit if the offer is accepted, and the transfer.
 
 Source: [J. Levin, *Relational incentive contracts* (Section II, the definition of a strongly
 optimal contract and Corollary 1, p. 841, with the proof in Appendix A,
-pp. 849–850)][levin2003relational]. -/
+pp. 849–850)][levin2003relational] (not read; unverified). -/
 public theorem_wanted exists_stronglyOptimal_isStationary (M : Agency) (hM : IsAgency M) :
     ∀ C ∈ (❰relationalContract❱ M hM).val.2.2, IsStationary M C →
       ∃ C' : PublicPlan M × Realization M, IsStationary M C' ∧
