@@ -718,21 +718,6 @@ section
 
 open Set SimpleGraph Finset
 
-theorem degree_pos_of_two_vertices {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
-    {x y : V} (hxy : x ≠ y) : 1 ≤ G.degree x :=
-  SimpleGraph.Reachable.degree_pos_left hxy (hG.preconnected x y)
-
-theorem degree_pos_of_reachable_ne {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {x y : V}
-    (hr : G.Reachable x y) (hxy : x ≠ y) : 1 ≤ G.degree x :=
-  SimpleGraph.Reachable.degree_pos_left hxy hr
-
-theorem degree_le_of_subgraph {V : Type*} [Fintype V]
-    {F G : SimpleGraph V} [DecidableRel F.Adj] [DecidableRel G.Adj]
-    (hFG : F ≤ G) (x : V) : F.degree x ≤ G.degree x :=
-  SimpleGraph.degree_le_of_le hFG
-
 /-- Let `F ≤ G` be graphs on a finite vertex type, both with decidable adjacency, and let
 `p : Fin 3 → V` be injective with `G.degree (p i) = 1` for every `i`. If `F.Reachable (p i) (p j)`
 for all `i j`, then `F.degree (p i) = 1` for every `i`. -/
@@ -742,10 +727,10 @@ private theorem degree_eq_one_of_le_of_reachable {V : Type*} [Fintype V]
     (hreach : ∀ i j, F.Reachable (p i) (p j)) (i : Fin 3) : F.degree (p i) = 1 := by
   obtain ⟨j, hji⟩ := exists_ne i
   have hpne : p i ≠ p j := fun h => hji (hpinj h).symm
-  have hlo : 1 ≤ F.degree (p i) := degree_pos_of_reachable_ne F (hreach i j) hpne
+  have hlo : 1 ≤ F.degree (p i) := SimpleGraph.Reachable.degree_pos_left hpne (hreach i j)
   have hhi : F.degree (p i) ≤ 1 := by
     rw [← hpdeg i]
-    exact degree_le_of_subgraph hFG (p i)
+    exact SimpleGraph.degree_le_of_le hFG
   omega
 
 theorem three_pendant_vertices_have_tripod {V : Type*} [Fintype V]

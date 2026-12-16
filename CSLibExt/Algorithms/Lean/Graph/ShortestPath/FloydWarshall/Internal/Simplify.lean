@@ -35,7 +35,7 @@ lemma negativeCycle_or_simplifies {n : Nat} (weight : Fin n → Fin n → WithTo
   induction hpath using List.IsChainFromTo.head_induction_on with
   | h_refl =>
       right
-      refine ⟨[_], weightedPath_singleton weight _, by simp, ?_, by simp⟩
+      refine ⟨[_], List.isChainFromTo_singleton, by simp, ?_, by simp⟩
       exact le_rfl
   | @h_head first second last rest hedge chain induction =>
       rcases induction with hnegative | ⟨simplified, hsimple, hnodup, hweight, hsubset⟩

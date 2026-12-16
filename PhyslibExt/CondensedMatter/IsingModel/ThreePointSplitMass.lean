@@ -159,13 +159,6 @@ lemma hnw_conn_trans_ox (m : Current V) {o x y : V}
     connP (oddEdges G.edgeFinset m) o x :=
   Relation.ReflTransGen.trans hoy (connP_symm _ hxy)
 
-omit [DecidableEq V] in
-/-- Odd-edge connectivity of `x` to `y` and of `o` to `x` gives `o` to `y`. -/
-lemma hnw_conn_trans_oy (m : Current V) {o x y : V}
-    (hxy : connP (oddEdges G.edgeFinset m) x y) (hox : connP (oddEdges G.edgeFinset m) o x) :
-    connP (oddEdges G.edgeFinset m) o y :=
-  Relation.ReflTransGen.trans hox hxy
-
 /-- For distinct sites `o, x, y` in the all-connected pattern, the gap is `-2 · mass(A)` for every
 `A`. -/
 lemma hnw_gap_allConn (β : ℝ) (J : Sym2 V → ℝ) (m : Current V) (A : Finset V)
@@ -217,7 +210,7 @@ lemma hnw_gap_exactlyOne (β : ℝ) (J : Sym2 V → ℝ) (m : Current V)
     by_cases oox : connP (oddEdges G.edgeFinset m) o x
   · exact absurd ⟨oxy, ooy, oox⟩ hnotall
   · exact absurd (hnw_conn_trans_ox G m oxy ooy) oox
-  · exact absurd (hnw_conn_trans_oy G m oxy oox) ooy
+  · exact absurd (Relation.ReflTransGen.trans oox oxy) ooy
   · rw [hnw_switching G β J m hxy oxy A,
         hnw_mass_vanish G β J m hnd A hm hoy (fun h => ooy (coy.mpr h)),
         hnw_mass_vanish G β J m hnd A hm hox (fun h => oox (cox.mpr h))]
