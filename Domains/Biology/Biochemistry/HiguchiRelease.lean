@@ -23,9 +23,9 @@ In Higuchi's planar moving-front model, the cumulative release per unit area
 `M(t) = (A - C_s / 2) h(t)` with `M(0) = 0` and `dM/dt = D C_s / h(t)` is
 `M(t) = √((2 A - C_s) C_s D t)` (`higuchi_release`).
 
-Source: C. Mircioiu et al., "Mathematical Modeling of Release Kinetics from Supramolecular Drug
-Delivery Systems", Pharmaceutics 11(3) (2019), 140, Section 3.1.2, Eq. (29),
-https://doi.org/10.3390/pharmaceutics11030140.
+Source: [C. Mircioiu et al., *Mathematical Modeling of Release Kinetics from Supramolecular Drug
+Delivery Systems* (Section 3.1.2, Eq. (29))][mircioiu2019release]; the formula is derived here from
+the two relations above.
 -/
 
 @[expose] public section
@@ -34,17 +34,16 @@ namespace Domains.Biology.Biochemistry.HiguchiRelease
 
 open Set
 
-/-- **Higuchi pseudo-steady-state release from a planar matrix.** In the planar case of Higuchi's
-pseudo-steady-state moving-front model, with loading `A > C_s > 0` and diffusivity `D`, let
-the receding dissolution front `h` be continuous on `[0, T]` with `h(0) = 0` and `h(t) > 0` for
-`t ∈ (0, T]`, and let the cumulative drug released per unit area,
-`M(t) = (A - C_s / 2) h(t)`, satisfy `dM/dt = D C_s / h(t)` on `(0, T)`. Then for every
-`t ∈ [0, T]`, `M(t) = √((2 A - C_s) C_s D t)`.
+/-- **Higuchi pseudo-steady-state release from a planar matrix.** Let $A$, $C_s$, $D$ and $T$ be
+real numbers with $A > C_s > 0$, and let $h$ be a real function, continuous on $[0, T]$, with
+$h(0) = 0$ and $h(t) > 0$ for $t \in (0, T]$. Write $M(t) = (A - C_s/2)\,h(t)$, and suppose that
+$M$ is differentiable at every $t \in (0, T)$ with $M'(t) = D C_s / h(t)$. Then
+$M(t) = \sqrt{(2 A - C_s) C_s D t}$ for every $t \in [0, T]$.
 
-Source: C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta,
-R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular
-Drug Delivery Systems", Pharmaceutics 11(3) (2019), 140, Section 3.1.2 "Steady-State Higuchi's
-Moving Boundary Model", Eq. (29), https://doi.org/10.3390/pharmaceutics11030140. -/
+Source: [C. Mircioiu et al., *Mathematical Modeling of Release Kinetics from Supramolecular Drug
+Delivery Systems* (Section 3.1.2, Eq. (29))][mircioiu2019release]. Eq. (29) is the conclusion; the
+relations $M = (A - C_s/2)\,h$ and $dM/dt = D C_s/h$ assumed here are not stated there, and the
+formula is derived here from them. -/
 public theorem higuchi_release (A C_s D T : ℝ) (hA : C_s < A) (hC_s : 0 < C_s)
     (h : ℝ → ℝ) (hcont : ContinuousOn h (Icc 0 T)) (h0 : h 0 = 0)
     (hpos : ∀ t ∈ Ioc 0 T, 0 < h t)
