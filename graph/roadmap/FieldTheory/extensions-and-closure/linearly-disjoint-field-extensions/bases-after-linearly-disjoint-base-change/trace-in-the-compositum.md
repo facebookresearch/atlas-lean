@@ -8,7 +8,7 @@ where $\iota_{B,E}$ and $\iota_{F,A}$ denote the field inclusions. Both sides ar
 
 ## Related results
 
-- [Trace of an element of a commutative algebra](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 
 ## Sources
 

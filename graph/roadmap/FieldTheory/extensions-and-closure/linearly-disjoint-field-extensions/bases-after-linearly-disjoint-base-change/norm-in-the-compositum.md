@@ -8,7 +8,7 @@ The norm on the left is taken down to $A$, not down to $F$. The element may be z
 
 ## Related results
 
-- [Norm of an element of an algebra](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-norm.md)
+- [Norm of an element of an algebra](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-norm.md)
 
 ## Sources
 
