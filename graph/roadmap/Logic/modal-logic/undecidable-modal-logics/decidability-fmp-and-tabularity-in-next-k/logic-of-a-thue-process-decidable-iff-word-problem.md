@@ -6,11 +6,7 @@ Here $\Lambda(\mathfrak T)$ is *decidable* when the set of codes of its members 
 
 ## Remarks
 
-The source states: "Proposition 57 (Grefe) $\Lambda(\mathfrak T) = \mathsf{Th}\,\mathfrak{Sgr}(\mathfrak T) = \mathsf{Th}\,\langle\mathfrak{Sgr}(\mathfrak T), [\epsilon]\rangle$. $\Lambda(\mathfrak T)$ is decidable iff $\mathfrak T$ is decidable. $\Lambda(\mathfrak T)$ is tabular iff $\mathfrak T$ presents a finite semigroup." (Kracht and Wolter, p. 42). The page states the second claim; the first is [the logic of the frame](logic-of-a-thue-process-is-the-logic-of-its-frame.md). After proving the first claim the source's proof states: "It follows that if $\mathfrak T$ is undecidable, so is $\Lambda(\mathfrak T)$. And if $\mathfrak T$ is decidable, so is $\Lambda(\mathfrak T)$." (p. 42).
-
-The source states: "The word problem of $\mathfrak T$ is the problem to decide whether in the semigroup presented by $\mathfrak T$ the equation $\vec x \approx \vec y$ holds for arbitrary given $\vec x, \vec y \in A^*$." (p. 40), and "Let us note that the above theorem would be false if $A$ had only one symbol. In that case, every Thue process is decidable." (p. 40).
-
-The page adds the reading of "$\mathfrak T$ is decidable" as "$\mathfrak T$ has a decidable word problem", and the assumptions on the variables and the codings.
+The source's claims beyond the statement above. Kracht and Wolter's Proposition 57, credited to Grefe, also says that $\Lambda(\mathfrak T)$ is the theory of $\mathfrak{Sgr}(\mathfrak T)$ and of $\mathfrak{Sgr}(\mathfrak T)$ rooted at $[\epsilon]$, and that $\Lambda(\mathfrak T)$ is tabular exactly when $\mathfrak T$ presents a finite semigroup (§12, p. 42). The page states the second claim; the first is [the logic of the frame](logic-of-a-thue-process-is-the-logic-of-its-frame.md). Their proof derives the claim on decidability, in both directions, from the first claim (p. 42). They define the word problem of $\mathfrak T$ as the question whether two given words $\vec x, \vec y \in A^*$ are equal in the semigroup presented by $\mathfrak T$, and remark that over a one-letter alphabet each Thue process is decidable (p. 40). The page reads the source's decidability of $\mathfrak T$ as decidability of its word problem, and adds the assumptions on the variables and the codings.
 
 ## Depends on
 

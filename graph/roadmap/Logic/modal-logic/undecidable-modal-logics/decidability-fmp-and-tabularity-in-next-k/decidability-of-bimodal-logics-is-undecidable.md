@@ -6,9 +6,7 @@ Here formulas and $\mathbf K_2 \oplus \chi$, the least normal bimodal logic cont
 
 ## Remarks
 
-The source states, in the proof of Theorem 58: "By the Simulation Theorem and the fact that these properties are undecidable for bimodal logics. That they are undecidable for bimodal logic we will show now. Local decidability is undecidable by Theorem 55 and Proposition 57, likewise tabularity." (Kracht and Wolter, p. 42), where Theorem 58 concerns properties "undecidable for finitely axiomatizable monomodal logics on the basis of a finite axiomatization" and its first item is "local decidability" (p. 42). The page states the bimodal case for decidability; the cases for [tabularity](tabularity-of-bimodal-logics-is-undecidable.md) and [the finite model property](fmp-of-bimodal-logics-is-undecidable.md) are separate pages.
-
-The page adds the reading of "local decidability" as decidability of membership in the logic, the formulation by one axiom, and the assumptions on the variables and the coding.
+The source's claims beyond the statement above. Theorem 58 of Kracht and Wolter concerns finitely axiomatizable monomodal logics presented by a finite axiomatization and lists local decidability as its first item. Its proof derives the monomodal results from the Simulation Theorem and the bimodal case, which it then establishes, invoking Theorem 55 and Proposition 57 for local decidability and for tabularity (§12, p. 42). The page states the bimodal case for decidability; the cases for [tabularity](tabularity-of-bimodal-logics-is-undecidable.md) and [the finite model property](fmp-of-bimodal-logics-is-undecidable.md) are separate pages. The page adds the reading of local decidability as decidability of membership in the logic, the formulation by one axiom, and the assumptions on the variables and the coding.
 
 ## Depends on
 

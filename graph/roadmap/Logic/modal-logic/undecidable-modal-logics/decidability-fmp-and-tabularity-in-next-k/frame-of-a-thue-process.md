@@ -12,11 +12,7 @@ The relations do not depend on the chosen representatives, because $\approx_{\ma
 
 ## Remarks
 
-The source states: "Now take a Thue–process $\mathfrak T$. Denote by $\mathfrak{Fr}_{SG}(A)/\mathfrak T$ the semigroup presented by $\mathfrak T$. Then this semigroup can be turned into a kripke frame as follows. Let $\vec x \approx_{\mathfrak T} \vec y$ if the equation $\vec x \approx \vec y$ is derivable in $\mathfrak T$. Furthermore, let $[\vec x] := \{\vec y : \vec y \approx_{\mathfrak T} \vec x\}$. Put $[\vec x] \triangleleft [\vec y]$ iff $\vec x \cdot w \in [\vec y]$ (iff $\forall\vec v \in [\vec x] : \vec v \cdot w \in [\vec y]$), and $[\vec x] \blacktriangleleft [\vec y]$ iff $\vec x \cdot b \in [\vec y]$ (iff $\forall\vec v \in [\vec x] : \vec v \cdot b \in [\vec y]$). We denote by $\mathfrak{Sgr}(\mathfrak T)$ the frame $\langle\{[\vec x] | \vec x \in A^*\}, \triangleleft, \blacktriangleleft\rangle$." (Kracht and Wolter, p. 41).
-
-The source states: "A kripke $n$–frame is a pair $\mathfrak f := \langle f, \langle\triangleleft_i | i < n\rangle\rangle$, where $f$ is a set and $\triangleleft_i \subseteq f^2$ a binary relation over $f$ for each $i < n$." (p. 5), and identifies $b$ with $\blacktriangleleft$ and $w$ with $\triangleleft$ (p. 41).
-
-The page adds the assumption on derivability in $\mathfrak T$.
+The source's claims beyond the statement above. Kracht and Wolter write $\mathfrak{Fr}_{SG}(A)/\mathfrak T$ for the semigroup presented by $\mathfrak T$, and they note that each relation of $\mathfrak{Sgr}(\mathfrak T)$ holds between two classes exactly when it holds for every representative of the first class (§12, p. 41). Their Kripke $n$-frames consist of a set together with one binary relation on it for each $i < n$ (§3.2, p. 5). The page adds the assumption on derivability in $\mathfrak T$.
 
 ## Depends on
 

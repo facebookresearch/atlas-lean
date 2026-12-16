@@ -6,9 +6,7 @@ Here a Thue process over $A$ is a finite set of equations $u \approx v$ with $u,
 
 ## Remarks
 
-The source states, in the argument for item 5 of Theorem 55: "With $\mathfrak T$ given, decide whether it presents an infinite semigroup. If yes, then that semigroup is not the one–element semigroup. If not, $\mathfrak T$ is decidable. For the set of equations derivable from $\mathfrak T$ is recursively enumerable. Its complement is now also recursively enumerable, since an equation fails in $\mathfrak T$ iff it fails in a finite semigroup validating all equations of $\mathfrak T$." (Kracht and Wolter, p. 40).
-
-The page adds the uniform form of the procedure, which the source's argument gives, the reading of "the semigroup presented by $\mathfrak T$" as the monoid presented by $\mathfrak T$, and the assumptions on the codings.
+The source's claims beyond the statement above. In their argument for item 5 of Theorem 55, Kracht and Wolter observe that a Thue process presenting a finite semigroup is decidable: the equations derivable from it form a recursively enumerable set, and so do the remaining equations, because an equation fails in $\mathfrak T$ exactly when some finite semigroup satisfying every equation of $\mathfrak T$ refutes it (§12, p. 40). The page adds the uniform form of the procedure, which the source's argument gives, the reading of the semigroup the source attaches to $\mathfrak T$ as the monoid presented by $\mathfrak T$, and the assumptions on the codings.
 
 ## Depends on
 

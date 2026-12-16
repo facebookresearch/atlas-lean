@@ -4,9 +4,7 @@ Let $\mathfrak T$ be a Thue process over $A = \{w, b\}$ and $\Lambda(\mathfrak T
 
 ## Remarks
 
-The source states, in the proof of Theorem 58: "Now, by Proposition 57, $\mathfrak T$ is trivial exactly when $\Diamond p \leftrightarrow p \in \Lambda(\mathfrak T)$ as well as $\blacklozenge p \leftrightarrow p \in \Lambda(\mathfrak T)$." (Kracht and Wolter, p. 43), where Theorem 55 calls a Thue process trivial when "it presents the one–element semigroup" (p. 40).
-
-The page adds the reading of "the semigroup presented by $\mathfrak T$" as the monoid presented by $\mathfrak T$, and writes the source's variable $p$ as $p_0$.
+The source's claims beyond the statement above. Kracht and Wolter derive this equivalence from Proposition 57, in the proof of Theorem 58 (§12, p. 43), and in Theorem 55 they define triviality of a Thue process as presenting the semigroup with one element (p. 40). The page adds the reading of the semigroup the source attaches to $\mathfrak T$ as the monoid presented by $\mathfrak T$, and writes the source's variable $p$ as $p_0$.
 
 ## Depends on
 
