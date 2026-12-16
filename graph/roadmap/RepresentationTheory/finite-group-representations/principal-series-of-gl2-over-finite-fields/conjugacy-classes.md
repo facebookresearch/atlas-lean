@@ -25,3 +25,5 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Fi
 ## Sources
 
 - P. Etingof et al., *Introduction to representation theory*, §5.25.1, pp. 136–137.
+- A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), §2.1, pp. 7–8, Table 1 (the four types, sizes and counts; the elliptic representative there is a companion matrix).
+- E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §4.6.4, (4.44) and Remark 4.6.8(1), p. 174; Remark 4.6.12(2), p. 181, applies here to fields of odd order. Formula (4.44) uses the opposite basis order and the same sign identification.

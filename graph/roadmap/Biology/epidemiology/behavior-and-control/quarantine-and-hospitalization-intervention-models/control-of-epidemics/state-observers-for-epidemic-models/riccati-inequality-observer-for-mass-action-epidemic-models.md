@@ -34,11 +34,11 @@ If $\|f(Hx(t)) - f(v(t))\|_V^2 \le \|(H - KC)e(t)\|_W^2$ for all $t \ge 0$, then
 
 ## Remarks
 
-The source's claims beyond the statement above. On the systems it covers: "All the epidemic models mentioned above belong to a specific class of nonlinear systems described by $\dot x = Ax + Gf(Hx)$, $y = Cx$ (1)", and "The nonlinearity $f : \mathcal X \to \mathbb R^{n_f}$ is of polynomial type; therefore, it is continuously differentiable and Lipschitz continuous on a bounded domain $\mathcal X$." (Section II-A).
+The source's claims beyond the statement above. The source places all the epidemic models it discusses in the class of nonlinear systems $\dot x = Ax + Gf(Hx)$, $y = Cx$, its (1), and notes that their nonlinearity $f : \mathcal X \to \mathbb R^{n_f}$, being polynomial, is continuously differentiable and Lipschitz on a bounded domain $\mathcal X$ (Section II-A).
 
-Its Theorem 1 holds "Subject to the Lipschitz property (13)" (Section V-A), (13) being the bound $\|\tilde{f}\|\leq\ell\|(H-KC)e\|$ with $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section IV-B). Its Theorems 1 and 3 conclude "then the error dynamics (16) is asymptotically stable", (16) being the equation for $\dot e$ above (Section V).
+Its Theorem 1 holds under the Lipschitz bound (13) (Section V-A), (13) being the bound $\|\tilde{f}\|\leq\ell\|(H-KC)e\|$ with $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section IV-B). Its Theorems 1 and 3 conclude that (16), the error dynamics, is asymptotically stable, (16) being the equation for $\dot e$ above (Section V).
 
-Its proof of Theorem 3 reads "By using Lemma 2 in (18), it is straightforward to see that $\dot{V}<0$ if (22) holds", where its Lemma 2 states $2\xi^{\top}\Gamma^{\top}\tilde{f}\leq\|\Gamma\xi\|_{V^{-1}}^{2}+\|\xi\|_{W}^{2}$ for $\xi=H(x-\hat{x})$, $\tilde{f}=f(Hx)-f(H\hat{x})$ and $x,\hat{x}\in\mathcal{X}$, and (18) is $\dot V=e^{\top}(M^{\top}P+PM)e+2e^{\top}PNG\tilde{f}$ with $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section V).
+Its proof of Theorem 3 argues that applying Lemma 2 to (18) readily gives $\dot{V}<0$ whenever (22) holds, where its Lemma 2 states $2\xi^{\top}\Gamma^{\top}\tilde{f}\leq\|\Gamma\xi\|_{V^{-1}}^{2}+\|\xi\|_{W}^{2}$ for $\xi=H(x-\hat{x})$, $\tilde{f}=f(Hx)-f(H\hat{x})$ and $x,\hat{x}\in\mathcal{X}$, and (18) is $\dot V=e^{\top}(M^{\top}P+PM)e+2e^{\top}PNG\tilde{f}$ with $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section V).
 
 ## Sources
 

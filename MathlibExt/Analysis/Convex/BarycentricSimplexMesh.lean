@@ -96,7 +96,7 @@ are affinely independent, so are the means of the first $1,\ldots,n+1$ of them.
 Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 §5.4, Exercise 5.c(1), p. 110, poses affine independence of the prefix barycenters in a
-geometric subdivision as an exercise. The independence proof for an affinely independent
+barycentric subdivision as an exercise. The independence proof for an affinely independent
 family in a real vector space is supplied here. -/
 theorem affineIndependent_prefix_centroids {v : Fin (n + 1) → E} (hv : AffineIndependent ℝ v) :
     AffineIndependent ℝ (fun j => (Finset.Iic j).centroid ℝ v) := by

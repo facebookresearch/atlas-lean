@@ -32,6 +32,7 @@ with finite-dimensional fibres. No countability assumption enters the cut constr
 
 * J. Cochoy and S. Oudot, *Decomposition of exact pfd persistence bimodules*,
   [arXiv:1605.09726v4](https://arxiv.org/pdf/1605.09726v4), §3, equation (4), p. 6; Lemma 3.1, p. 7;
+  the sentence before equation (5), pp. 7–8;
   Corollary 3.5, p. 10. The source treats coordinate cuts and rectangle transport for bimodules;
   the local chain-condition versions over an arbitrary linear order are derived here.
 -/

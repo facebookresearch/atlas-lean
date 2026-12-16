@@ -7,7 +7,7 @@ $$G(n)/G(n+r) \xrightarrow{\ \log\ } p^n\mathcal{L}/p^{n+r}\mathcal{L} \xrightar
 ## Depends on
 
 - [Lie filtration of a p-adic Lie group](lie-filtration-of-a-p-adic-lie-group.md), for $(G(n))$
-- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), for $p$-adic Lie groups
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for $p$-adic Lie groups
 
 ## Proof depends on
 
