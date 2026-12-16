@@ -8,4 +8,4 @@ $a_n=2^{n^2}$), the real `limsup` falls back to $0$ rather than $+\infty$.
 
 ## Sources
 
-- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint. https://cdn.openai.com/pdf/ten-proofs-oai.pdf
+- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint (not read; unverified). https://cdn.openai.com/pdf/ten-proofs-oai.pdf
