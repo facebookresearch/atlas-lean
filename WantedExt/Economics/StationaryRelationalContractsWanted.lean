@@ -38,12 +38,15 @@ namespace WantedExt.Economics.RelationalContracts
 open MeasureTheory
 
 /-- **Stationary relational contract.** A contract $C$ is stationary if there are $w \in \mathbb R$,
-$b : \Phi \to \mathbb R$ and $e : \Theta \to \mathcal E$, where $\Phi$ is the set `Signal M` of
-performance signals, such that for almost every path $x$ of play from the empty public history
-(under `trajectory M C.2 []`) and every date $n$, the last round of $x(n + 1)$, which is the round
-played at date $n$, is accepted, with some cost parameter $\theta_n$, effort $e_n$ and benefit
-$y_n$, and has total payment $W_n = w + b(\varphi_n)$, where $\varphi_n$ is the performance signal
-`signal M θₙ eₙ yₙ`, and effort $e_n = e(\theta_n)$. No measurability is required of $b$ or $e$.
+$b : \Phi \to \mathbb R$ and $e : \Theta \to \mathcal E$, where $\Phi$ is the set of performance
+signals, $\Theta$ the set of cost parameters and $\mathcal E$ the set of admissible efforts, such
+that for almost every path of play from the empty public history, under the law of play that $C$
+induces, and every date $n$, the round played at date $n$ is accepted, with some cost parameter
+$\theta_n$, effort $e_n$ and benefit $y_n$, and has total payment $W_n = w + b(\varphi_n)$, where
+$\varphi_n$ is the performance signal of that round (its benefit $y_n$, together with $\theta_n$ if
+the model makes the cost parameter observable and $e_n$ if it makes effort observable), and effort
+$e_n = e(\theta_n)$. A contract is a public plan together with the realization of play it
+induces. No measurability is required of $b$ or $e$.
 
 So on almost every path the agent accepts at every date, and a contract that never trades is not
 stationary. This is the source's reading: there the cost parameter, effort, performance outcome
@@ -59,10 +62,11 @@ def IsStationary (M : Agency) (C : PublicPlan M × Realization M) : Prop :=
 
 /-- **Continuation of a relational contract.** The continuation of a contract $C$ after a public
 history $h$ is the contract that prescribes at each public history $h'$ what $C$ prescribes at the
-public history `h ++ h'`: the offer, acceptance, effort and payment decisions of its plan at $h'$
-are those of the plan `C.1` at `h ++ h'`; its strategies at $h'$, after any rounds played since
-$h'$, are those of `C.2.profile` at `h ++ h'` after the same rounds; and its period kernel at
-$h'$ is `C.2.period (h ++ h')`.
+public history $h h'$, the history $h$ followed by $h'$: the offer, acceptance, effort and payment
+decisions of its public plan at $h'$ are those of the public plan of $C$ at $h h'$; the strategies
+of the principal and the agent at $h'$, after any rounds played since $h'$, are those of $C$ at
+$h h'$ after the same rounds; and its law of play for the period at $h'$ is that of $C$ at
+$h h'$.
 
 Source: [J. Levin, *Relational incentive contracts* (Section II, the definition of a strongly
 optimal contract, p. 841)][levin2003relational]. -/
@@ -83,11 +87,20 @@ def continuation (M : Agency) (C : PublicPlan M × Realization M) (h : History M
   snd.period_eq h' := C.2.period_eq (h ++ h')
 
 /-- **Optimal relational contracts can be taken stationary.** Let $M$ be a model of relational
-contracts satisfying `IsAgency M`, and call a contract optimal if it lies in the optimal-contract
-set of `relationalContract M hM` (its third component), the set of contracts $C$ with
-`IsOptimal M C`. If some optimal contract $C$ has the agent accept the principal's offer at the
-empty public history, `C.1.accept [] (C.1.offer []) = true`, then some optimal contract is
-stationary (`IsStationary`).
+contracts between a principal and an agent satisfying the model's standing assumptions (a discount
+factor $\delta \in [0, 1)$; cost parameters in an interval $\Theta = [\underline\theta, \bar\theta]$
+and benefits in an interval $[\underline y, \bar y]$; admissible efforts forming a measurable subset
+of $[0, \bar e]$ that contains $0$; a jointly measurable cost that is nondecreasing in effort and
+vanishes at zero effort; a benefit distribution for each effort, given by a Markov kernel; a
+distribution of the cost parameter giving positive mass to every nonempty open set; and, for each
+cost parameter, a greatest surplus over efforts that exceeds the sum $\bar u + \bar\pi$ of the
+outside options, while zero effort gives surplus at most $\bar u + \bar\pi$), and call a contract
+optimal if it lies in the model's set of optimal contracts: the self-enforcing contracts whose
+initial joint payoff no self-enforcing contract exceeds. If some optimal contract $C$ has the agent
+accept the principal's offer at the empty public history (the public plan of $C$ accepts its own
+offer there), then some optimal contract is stationary: on almost every path of play the agent
+accepts at every date, and the total payment and the effort follow fixed rules $w + b(\varphi)$ and
+$e(\theta)$ of the date's performance signal $\varphi$ and cost parameter $\theta$.
 
 The source's Theorem 2 has no hypothesis on the offer at the empty public history; it is added
 here. The source's proof starts from an optimal contract whose initial offer is accepted.
@@ -98,14 +111,24 @@ public theorem_wanted exists_optimal_isStationary_of_accepts (M : Agency) (hM : 
     (∃ C ∈ (❰relationalContract❱ M hM).val.2.2, C.1.accept [] (C.1.offer []) = true) →
       ∃ C ∈ (❰relationalContract❱ M hM).val.2.2, IsStationary M C
 
-/-- **Optimal stationary relational contracts can be taken strongly optimal.** Let $M$ be a model
-of relational contracts satisfying `IsAgency M`, and call a contract optimal if it lies in the
-optimal-contract set of `relationalContract M hM` (its third component), the set of contracts $C$
-with `IsOptimal M C`. For every optimal stationary (`IsStationary`) contract $C$ there is a
-stationary contract $C'$ that is strongly optimal, that is, its continuation `continuation M C' h`
-after every public history $h$ is optimal, and that has the same equilibrium behavior as $C$: the
-paths of play from the empty public history under $C'$ and under $C$ have the same law,
-`trajectory M C'.2 [] = trajectory M C.2 []`, where a path records at each date the offer, the
+/-- **Optimal stationary relational contracts can be taken strongly optimal.** Let $M$ be a model of
+relational contracts between a principal and an agent satisfying the model's standing assumptions (a
+discount factor $\delta \in [0, 1)$; cost parameters in an interval
+$\Theta = [\underline\theta, \bar\theta]$ and benefits in an interval $[\underline y, \bar y]$;
+admissible efforts forming a measurable subset of $[0, \bar e]$ that contains $0$; a jointly
+measurable cost that is nondecreasing in effort and vanishes at zero effort; a benefit distribution
+for each effort, given by a Markov kernel; a distribution of the cost parameter giving positive mass
+to every nonempty open set; and, for each cost parameter, a greatest surplus over efforts that
+exceeds the sum $\bar u + \bar\pi$ of the outside options, while zero effort gives surplus at most
+$\bar u + \bar\pi$), and call a contract optimal if it lies in the model's set of optimal contracts:
+the self-enforcing contracts whose initial joint payoff no self-enforcing contract exceeds. For
+every optimal stationary contract $C$ (on almost every path of play the agent accepts at every date,
+and the total payment and the effort follow fixed rules $w + b(\varphi)$ and $e(\theta)$ of the
+date's performance signal $\varphi$ and cost parameter $\theta$) there is a stationary contract $C'$
+that is strongly optimal, that is, its continuation after every public history $h$ (the contract
+that prescribes at each public history $h'$ what $C'$ prescribes at $h$ followed by $h'$) is
+optimal, and that has the same equilibrium behavior as $C$: the paths of play from the empty public
+history under $C'$ and under $C$ have the same law, where a path records at each date the offer, the
 cost parameter, effort and benefit if the offer is accepted, and the transfer.
 
 Source: [J. Levin, *Relational incentive contracts* (Section II, the definition of a strongly
