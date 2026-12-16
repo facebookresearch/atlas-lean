@@ -400,6 +400,7 @@ def semanticsOfSignature (ConceptName RoleName : Type) (inverseRoles : Bool) :
       exact Iff.of_eq (congrArg (fun σ => @Formula.Holds _ _ I.finite_domain σ con)
         (funext fun v => by cases v <;> rfl)) }
 
+-- `semanticsOfSignature` needs no finiteness of the signature; the page's statement fixes it.
 /-- The description logic ALCSCC++ (`inverseRoles = false`) and its inverse-role extension
 ALCISCC++ (`inverseRoles = true`), over finite concept-name and role-name signatures.
 The wanted data assign extensions obeying `Semantics`' equations: unchanged ALC semantics,
@@ -414,7 +415,6 @@ Source: Baader, Bednarczyk and Rudolph, "Satisfiability and query answering in d
 logics with global and local cardinality constraints", ECAI 2020,
 doi:10.3233/FAIA200146, [arXiv:2002.06072v1](https://arxiv.org/abs/2002.06072v1),
 Sections 2, 5 and 6. -/
--- `semanticsOfSignature` needs no finiteness of the signature; the page's statement fixes it.
 @[nolint unusedArguments]
 def semantics (ConceptName RoleName : Type) [Finite ConceptName] [Finite RoleName]
     (inverseRoles : Bool) : Semantics ConceptName RoleName inverseRoles :=
