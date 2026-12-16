@@ -28,7 +28,7 @@ Section II.8, equation (II-119); Chapter II, Exercise 14; Section V.14, equation
 
 @[expose] public section
 
-namespace MathlibExt.Biology.PopulationGenetics.SegregationalLoad
+namespace Domains.Biology.PopulationGenetics.SegregationalLoad
 
 /-- **Segregational load at an overdominant equilibrium.** Let the genotypes `AA`, `Aa`, `aa`
 have viabilities `1 - s`, `1`, `1 - t` with `0 < s, t ≤ 1`, and let `p_e = t / (s + t)` be the
@@ -73,4 +73,4 @@ public theorem segregationalLoad (s t : ℝ) (hs : 0 < s) (hs1 : s ≤ 1) (ht : 
     field_simp
     ring
 
-end MathlibExt.Biology.PopulationGenetics.SegregationalLoad
+end Domains.Biology.PopulationGenetics.SegregationalLoad

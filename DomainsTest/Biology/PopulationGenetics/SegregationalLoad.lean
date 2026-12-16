@@ -20,7 +20,7 @@ complete inbreeding doubles it to `1`.
 
 namespace DomainsTest.Biology.PopulationGenetics.SegregationalLoad
 
-open MathlibExt.Biology.PopulationGenetics.SegregationalLoad
+open Domains.Biology.PopulationGenetics.SegregationalLoad
 
 example : (1 : ℝ) * 1 / (1 + 1) = 1 / 2 := by norm_num
 
