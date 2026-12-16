@@ -62,9 +62,10 @@ Section 2, p. 2, in the numbering of that version. -/
 def IsRightLinear (G : ContextFreeGrammar T) : Prop :=
   ∀ r ∈ G.rules, ∀ s ∈ r.output.dropLast, ∃ a : T, s = Symbol.terminal a
 
-/-- **A prefix grammar generates a prefix-free language.** If $G$ is a prefix grammar, then the
-language $L(G)$ that $G$ generates from its initial nonterminal is prefix-free: whenever
-$u, v \in L(G)$ and $u$ is a prefix of $v$, then $u = v$.
+/-- **A prefix grammar generates a prefix-free language.** Let $G$ be a context-free grammar with
+terminals $T$. If $G$ is a prefix grammar, then the language $L(G)$ that $G$ generates from its
+initial nonterminal is prefix-free: whenever $u, v \in L(G)$ and $u$ is a prefix of $v$, then
+$u = v$.
 
 Source: derived here, from the definitions of prefix grammars and of the language of a grammar in
 Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing Letters*
