@@ -68,7 +68,7 @@ theorem hurwitz_half_le_of_even {i j : ℕ}
   omega
 
 theorem hurwitz_pred_half_le_of_odd {i j : ℕ}
-    (h : ¬2 * j + 2 ≤ i) (_ho : i % 2 ≠ 0) : (i - 1) / 2 ≤ j := by
+    (h : ¬2 * j + 2 ≤ i) : (i - 1) / 2 ≤ j := by
   omega
 
 theorem hurwitzTransform_zero (a b : ℕ → R) :
