@@ -185,7 +185,7 @@ private lemma flipCrossTripleProb_coord_marginal_extendDecisionTreeTriple
               rw [iho (insert q F) (Function.update driver q true)
                 (Function.update seed q true) t (Function.update known q true)
                 (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F other q hqF
+              have hchain := condMass_chain_step mu hpos F other q
               rw [condProbBit_eq_closed_or_one_sub mu hpos F other q] at hchain
               have hcoordMean : Lindeberg.cExp mu F (Lindeberg.coord q) seed =
                   1 - condProbClosed mu F seed q := by
