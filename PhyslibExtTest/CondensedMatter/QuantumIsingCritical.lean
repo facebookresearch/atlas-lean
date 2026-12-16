@@ -84,5 +84,6 @@ end PhyslibExtTest.CondensedMatter.QuantumIsingCritical
 
 #print axioms PhyslibExtTest.CondensedMatter.QuantumIsingCritical.two_site_ground_independent
 #print axioms PhyslibExtTest.CondensedMatter.QuantumIsingCritical.two_site_periodic_independent
-#print axioms PhyslibExtTest.CondensedMatter.QuantumIsingCritical.three_site_closing_bond_independent
+#print axioms
+  PhyslibExtTest.CondensedMatter.QuantumIsingCritical.three_site_closing_bond_independent
 #print axioms PhyslibExtTest.CondensedMatter.QuantumIsingCritical.zero_spin_hamiltonian_independent
