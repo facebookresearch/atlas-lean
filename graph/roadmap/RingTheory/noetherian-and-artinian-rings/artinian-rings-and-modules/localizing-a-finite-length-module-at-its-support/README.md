@@ -7,10 +7,9 @@ The support lists the places where a composition factor survives. Local length r
 
 ## Related results
 
+- [Length of a module](../../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md)
 - [Structure theorem: an Artinian ring is a finite product of Artinian local rings](../artinian-product-of-local-rings.md)
-- [Counting the steps of a composition series](https://github.com/facebookresearch/atlas-lean/blob/d9ac0d677fa8b48788be8319be3c55e8e615225c/graph/roadmap/RingTheory/local-rings/length-of-modules/length-from-a-composition-series.md)
-- [The annihilator of a semimodule](https://github.com/facebookresearch/atlas-lean/blob/a04b86069779655c9f3f2ac27f55c007ff525bde/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/supports-and-annihilators/annihilator.md)
-- [Support in a short exact sequence of modules](https://github.com/facebookresearch/atlas-lean/blob/a04b86069779655c9f3f2ac27f55c007ff525bde/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/supports-and-annihilators/short-exact-sequence.md)
+- [The annihilator of a semimodule](../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/annihilator.md)
 
 ## Sources
 
