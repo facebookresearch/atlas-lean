@@ -27,9 +27,9 @@ with maps defined by composition with the maps above. The sets are groups starti
 
 ## Expansion
 
-- Prove that for a based CW complex $A$ and a based space $K$, $\langle\Sigma A,K\rangle$ is a group under concatenation in the suspension coordinate (used without proof in Hatcher, §4.3).
-- Prove that the group $\langle\Sigma^2A,K\rangle$ is abelian (used without proof in Hatcher, §4.3).
-- Prove that the maps of the Puppe sequence induce homomorphisms between the groups $\langle\Sigma^nA,K\rangle$, $\langle\Sigma^nX,K\rangle$ and $\langle\Sigma^n(X/A),K\rangle$ for $n\ge1$ (used without proof in Hatcher, §4.3).
+- Prove that for a based CW complex $A$ and a based space $K$, $\langle\Sigma A,K\rangle$ is a group under concatenation in the suspension coordinate (used without proof in Hatcher, 2002, §4.3, p. 395).
+- Prove that the group $\langle\Sigma^2A,K\rangle$ is abelian (used without proof in Hatcher, 2002, §4.3, p. 396).
+- Prove that the maps of the Puppe sequence induce homomorphisms between the groups $\langle\Sigma^nA,K\rangle$, $\langle\Sigma^nX,K\rangle$ and $\langle\Sigma^n(X/A),K\rangle$ for $n\ge1$ (used without proof in Hatcher, 2002, §4.3, p. 398).
 
 ## Sources
 
