@@ -67,12 +67,12 @@ $$
 
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Bishop–Gromov relative volume comparison theorem](../../riemannian-volume/volume-comparison/bishop-gromov-volume-comparison.md)
-- The positive approximation and Lipschitz smoothing steps in Kleiner–Lott §13, proof of Theorem 13.3.
-- The scalar-curvature and Ricci-curvature bounds and radial cutoff estimates used in that proof.
 
 ## Expansion
 
-Give separate results for the positive approximation and smoothing steps that permit use of the nonnegative Lipschitz cutoff in the smooth variational problem. Give separate results for the curvature bounds and radial estimates used in Kleiner–Lott §13. The cutoff itself is not a globally smooth admissible function $f=-2\log\Phi_k$.
+Prove that $\mu(g(t_k), r_k^2) \le \mathcal W_\Phi(g(t_k), \Phi_k, r_k^2)$ by approximating the nonnegative Lipschitz cutoff $\Phi_k$ with positive smooth admissible functions (Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
+
+Prove that the bound $|\operatorname{Rm}| \le r_k^{-2}$ on $B_k$ implies scalar-curvature and Ricci-curvature bounds giving the radial estimate $\mathcal W_\Phi(g(t_k), \Phi_k, r_k^2) \le C + c_k$ (Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
 
 ## Sources
 

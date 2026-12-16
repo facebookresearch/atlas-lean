@@ -19,13 +19,14 @@ where $dV_g$ is Riemannian volume and $\mathcal W$ is Perelman's W-functional.
 ## Proof depends on
 
 - [Perelman's W-entropy in nonnegative density variables](perelman-w-entropy-nonnegative-densities.md)
-- The change of variables $\Phi=e^{-f/2}$ in the normalized variational problem, given in Kleiner–Lott §12.
-- Rothaus (1981), §1, cited in Kleiner–Lott §12 for finiteness of the infimum and existence of a positive continuous minimizer in the variable $\Phi=e^{-f/2}$.
-- The elliptic regularity step invoked in Kleiner–Lott §12 to obtain a smooth positive minimizer $\Phi$ and a smooth function $f=-2\log\Phi$.
 
 ## Expansion
 
-State the result from Rothaus (1981), §1, cited in Kleiner–Lott §12, and the elliptic regularity result used there. These cited prerequisites are unresolved.
+Prove that the substitution $\Phi = e^{-f/2}$ recasts the normalized variational problem for $\mu(g, \tau)$ as an equivalent problem in $\Phi$ (Kleiner–Lott, 2008, §12, minimizer existence passage).
+
+Prove that $\mu(g, \tau)$ is finite and is attained by a positive continuous $\Phi$ in the normalized variational problem (used without proof in Kleiner–Lott, 2008, §12, citing Rothaus, 1981, §1).
+
+Prove that a positive continuous minimizer $\Phi$ is smooth, so $f = -2\log\Phi$ is smooth (used without proof in Kleiner–Lott, 2008, §12, minimizer existence passage).
 
 ## Sources
 

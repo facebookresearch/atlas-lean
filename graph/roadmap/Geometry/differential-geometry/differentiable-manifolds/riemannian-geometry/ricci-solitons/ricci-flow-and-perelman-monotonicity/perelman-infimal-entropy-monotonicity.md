@@ -24,11 +24,10 @@ $$
 
 - [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
-- The passage from W-monotonicity to the variational infimum stated in Kleiner–Lott §12.
 
 ## Expansion
 
-Resolve the cited prerequisites for smooth minimizer existence. Give a separate result for the variational step from W-monotonicity to the infimal-entropy inequality stated in Kleiner–Lott §12.
+Prove that monotonicity of $\mathcal W$ implies $\mu(g(t_2), t_0 - t_2) \ge \mu(g(t_1), t_0 - t_1)$ whenever $0 \le t_1 < t_2 < T$ and $t_2 < t_0$ (Kleiner–Lott, 2008, §12, monotonicity of the infimal entropy).
 
 ## Sources
 

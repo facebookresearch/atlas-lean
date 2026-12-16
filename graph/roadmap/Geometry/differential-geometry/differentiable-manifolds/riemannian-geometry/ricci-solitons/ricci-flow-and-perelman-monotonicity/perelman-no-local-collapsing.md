@@ -29,12 +29,12 @@ This rules out finite-time collapsed singularity models and provides the injecti
 - [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
 - [Monotonicity of Perelman's infimal entropy](perelman-infimal-entropy-monotonicity.md)
 - [Entropy estimate from cutoffs on collapsed balls](collapsed-balls-entropy-estimate.md)
-- Continuity of $\tau\mapsto\mu(g(0),\tau)$ for $\tau>0$, used in Kleiner–Lott §13.
-- The extraction of a uniform constant depending on $g(0)$, $T$, and $\rho$ from the proof of Theorem 13.3, stated at the end of Kleiner–Lott §13.
 
 ## Expansion
 
-Resolve the open prerequisites of the minimizer, monotonicity, cutoff-estimate, and sequence-form pages, including continuity of the initial-metric infimal entropy. Give a separate result for the uniform extraction stated at the end of Kleiner–Lott §13.
+Prove that $\tau \mapsto \mu(g(0), \tau)$ is continuous on $(0, \infty)$ (used without proof in Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
+
+Prove that sequence-form noncollapsing implies a uniform $\kappa = \kappa(g(0), T, \rho) > 0$ such that each ball of radius $r \le \rho$ with $|\operatorname{Rm}| \le r^{-2}$ has volume at least $\kappa r^n$ (Kleiner–Lott, 2008, §13, end of proof of Theorem 13.3).
 
 ## Sources
 

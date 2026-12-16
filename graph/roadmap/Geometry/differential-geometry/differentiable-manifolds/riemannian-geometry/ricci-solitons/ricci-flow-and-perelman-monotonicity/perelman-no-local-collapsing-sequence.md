@@ -13,11 +13,10 @@ Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge 2$, and let $g(t)$ 
 - [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
 - [Monotonicity of Perelman's infimal entropy](perelman-infimal-entropy-monotonicity.md)
 - [Entropy estimate from cutoffs on collapsed balls](collapsed-balls-entropy-estimate.md)
-- Continuity of $\tau\mapsto\mu(g(0),\tau)$ for $\tau>0$, used in Kleiner–Lott §13, proof of Theorem 13.3.
 
 ## Expansion
 
-Provide a result establishing continuity of $\tau\mapsto\mu(g(0),\tau)$ for positive $\tau$. Kleiner–Lott §13 uses this fact to bound the initial-metric entropy below on the compact positive range of $t_k+r_k^2$, but does not establish it there as a separate result. Resolve the open prerequisites of the minimizer, monotonicity, and cutoff-estimate pages.
+Prove that $\tau \mapsto \mu(g(0), \tau)$ is continuous on $(0, \infty)$ (used without proof in Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
 
 ## Sources
 
