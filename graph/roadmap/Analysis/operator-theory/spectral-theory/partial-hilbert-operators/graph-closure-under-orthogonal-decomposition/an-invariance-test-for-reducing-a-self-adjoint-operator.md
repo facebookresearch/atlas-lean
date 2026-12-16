@@ -1,6 +1,6 @@
 # An invariance test for reducing a self-adjoint operator
 
-Let $A$ be self-adjoint on a complex Hilbert space $H$, let $H_1$ be a closed subspace, and let $P$ be the orthogonal projection onto $H_1$. Suppose $PD(A)\subseteq D(A)$ and $APu\in H_1$ for every $u\in D(A)$. Then $H_1$ reduces $A$: one has $PAu=APu$ for every $u\in D(A)$. In particular it is not enough here merely to specify the image subspace; the projection must preserve the operator domain.
+Let $A$ be self-adjoint on a complex Hilbert space $H$, let $H_1$ be a closed subspace, and let $P$ be the orthogonal projection onto $H_1$. Suppose $PD(A)\subseteq D(A)$ and $APu\in H_1$ for every $u\in D(A)$. Then $H_1$ reduces $A$: one has $PAu=APu$ for every $u\in D(A)$.
 
 ## Depends on
 

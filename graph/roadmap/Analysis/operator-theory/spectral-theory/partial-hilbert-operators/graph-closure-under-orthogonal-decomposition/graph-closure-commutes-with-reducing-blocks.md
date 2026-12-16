@@ -1,6 +1,6 @@
 # Graph closure commutes with reducing blocks
 
-Let $A$ be a densely defined closable operator on the separable complex Hilbert space $H=\bigoplus_j H_j$. Closability means that the closure of the graph of $A$ in $H\times H$ is the graph of an operator $\overline A$. Suppose each orthogonal projection $P_j$ maps $D(A)$ into itself and $AP_j=P_jA$ on $D(A)$. Write $A_j$ for the part of $A$ in $H_j$, with domain $D(A)\cap H_j$.
+Let $A$ be a closable operator on the separable complex Hilbert space $H=\bigoplus_j H_j$. Closability means that the closure of the graph of $A$ in $H\times H$ is the graph of an operator $\overline A$. Suppose each orthogonal projection $P_j$ maps $D(A)$ into itself and $AP_j=P_jA$ on $D(A)$. Write $A_j$ for the part of $A$ in $H_j$, with domain $D(A)\cap H_j$.
 
 Each $P_j$ preserves $D(\overline A)$ and commutes with $\overline A$ on that domain. The operators $A_j$ are closable in their respective Hilbert spaces, and their graph closures satisfy
 
@@ -10,8 +10,8 @@ The equality includes the domains; on the right the image sequence $(\overline{A
 
 ## Depends on
 
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Domain of a countable orthogonal sum of operators](domain-of-a-countable-orthogonal-sum-of-operators.md)
-- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Closedness of a partial linear map](../closed-partial-linear-map.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 
