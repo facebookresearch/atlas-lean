@@ -1,32 +1,24 @@
 # Ring maps from compatible adic reductions
 
-How much of a map into $S$ can one recover by reducing its values modulo smaller and smaller ideal powers? If $S$ is complete and separated for the $I$-adic topology, a compatible family of ring maps to its quotients determines a unique map into $S$. The source is not being completed. One can also keep a strictly increasing sequence of powers: successive compatibility is enough, and reducing the lift at a selected power returns the map prescribed there.
+Let $R$ be a unital semiring, not necessarily associative or commutative under multiplication, and $S$ a commutative ring with identity. Let $I$ be an ideal such that $S\to\varprojlim_n S/I^n$ is bijective. Suppose $f_n:R\to S/I^n$ are unital homomorphisms for $n\ge0$ and agree under the transition maps from $S/I^n$ to $S/I^m$ whenever $m\le n$, with $I^0=S$. Then the lift $R\to S$ is the only unital homomorphism whose reduction at every level $n$ is $f_n$.
 
-## All powers: construction, reductions and uniqueness
+## Idea
 
-- [Building a ring map from its adic reductions](ring-map-from-all-levels.md)
-- [Reducing the lifted ring map recovers each prescribed map](reduction-of-the-ring-map.md)
+For each input, the proposed images in the quotients form a compatible sequence. Completeness supplies an element with those residues; separation says another choice cannot have the same residues. This is a property of the target ring, not a completeness condition on the source.
+
+Related reading: [Adically complete modules](../../adic-completion/adically-complete-module.md), [The adic completion of a module as compatible residues](../../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md).
+
+## Statements
+
 - [A ring map with the prescribed reductions is the lift](uniqueness-of-the-ring-map.md)
-
-## Keeping the base algebra structure
-
-- [Lifting compatible maps of algebras over a fixed base](lifting-over-the-base-ring.md)
-- [The algebra lift recovers the prescribed maps over the base](reduction-of-the-algebra-map.md)
-
-## A strictly increasing sequence of powers
-
-- [Adjacent compatibility implies compatibility between all chosen powers](adjacent-transitions.md)
-- [Building a ring map from strictly increasing powers](ring-map-from-selected-levels.md)
-- [Reduction at a selected power returns the original map](reducing-at-selected-levels.md)
-- [The chosen reductions uniquely determine the lifted ring map](uniqueness-at-selected-levels.md)
-
-## Related results
-
-- [Adically complete modules](../../adic-completion/adically-complete-module.md)
-- [The adic completion of a module as compatible residues](https://github.com/facebookresearch/atlas-lean/blob/7976a2c83bc163251c39895e26ea62bf18609d46/graph/roadmap/RingTheory/local-rings/adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md)
-- [Building a linear map into a completion from compatible quotient maps](https://github.com/facebookresearch/atlas-lean/blob/dd4361edcc8c5157f6e089308b0b8eacee7e4219/graph/roadmap/RingTheory/local-rings/adic-completion/cauchy-representatives-for-adic-completion/compatible-linear-maps-into-completion.md)
-- [Cofinal residues detect equality of functions into a separated module](https://github.com/facebookresearch/atlas-lean/blob/dd4361edcc8c5157f6e089308b0b8eacee7e4219/graph/roadmap/RingTheory/local-rings/adic-completion/cauchy-representatives-for-adic-completion/cofinal-residue-tests-for-equality.md)
-- [Completeness at a maximal ideal forces locality](https://github.com/facebookresearch/atlas-lean/blob/13b6af8e632be894161bb4ec30a27860798200d8/graph/roadmap/RingTheory/local-rings/adic-completion/maximal-ideals-and-residue-fields-in-completions/complete-at-a-maximal-ideal.md)
+- [Building a ring map from its adic reductions](ring-map-from-all-levels.md) — constructs the lift value by value.
+- [Reducing the lifted ring map recovers each prescribed map](reduction-of-the-ring-map.md) — checks the required projection at each power.
+- [Lifting compatible maps of algebras over a fixed base](lifting-over-the-base-ring.md) — retains a fixed base-algebra structure while lifting.
+- [The algebra lift recovers the prescribed maps over the base](reduction-of-the-algebra-map.md) — checks the projection equations as algebra maps.
+- [Adjacent compatibility implies compatibility between all chosen powers](adjacent-transitions.md) — reduces compatibility on a subsequence to adjacent levels.
+- [Building a ring map from strictly increasing powers](ring-map-from-selected-levels.md) — uses a strictly increasing sequence of powers instead of all powers.
+- [Reduction at a selected power returns the original map](reducing-at-selected-levels.md) — checks projection at each chosen level.
+- [The chosen reductions uniquely determine the lifted ring map](uniqueness-at-selected-levels.md) — shows the selected levels already determine the lift.
 
 ## Sources
 
