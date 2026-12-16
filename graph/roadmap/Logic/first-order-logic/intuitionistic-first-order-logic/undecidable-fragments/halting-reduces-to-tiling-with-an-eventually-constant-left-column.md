@@ -23,5 +23,5 @@ None.
 
 ## Expansion
 
-- Prove that there is a unique $T_M$-tiling $f$ satisfying (T1), (T2) and (T3) (Rybakov, 2026, Lemma 10.1).
-- Prove that for every $k \in \mathbb{N}$ the $k$th configuration $C_k$ of the computation of $M$ on the blank tape is the sequence of top colours $U(f(0,k))\,U(f(1,k))\,U(f(2,k))\dots$ of the unique $T_M$-tiling $f$ satisfying (T1), (T2) and (T3) (Rybakov, 2026, Lemma 10.1).
+- Prove that there is a unique $T_M$-tiling $f$ satisfying (T1), (T2) and (T3) (Rybakov, 2025, arXiv:2505.00531v2, Lemma 10.1).
+- Prove that for every $k \in \mathbb{N}$ the $k$th configuration $C_k$ of the computation of $M$ on the blank tape is the sequence of top colours $U(f(0,k))\,U(f(1,k))\,U(f(2,k))\dots$ of the unique $T_M$-tiling $f$ satisfying (T1), (T2) and (T3) (Rybakov, 2025, arXiv:2505.00531v2, Lemma 10.1).
