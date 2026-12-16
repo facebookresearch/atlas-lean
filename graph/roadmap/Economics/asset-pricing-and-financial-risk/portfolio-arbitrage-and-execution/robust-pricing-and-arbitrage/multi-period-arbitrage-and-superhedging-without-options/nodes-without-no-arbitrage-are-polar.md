@@ -22,6 +22,15 @@ is [universally measurable](../../../../../MeasureTheory/measures/analytic-and-u
 
 A proof needs Rockafellar (1976), Proposition 1A, for measurability of a set defined by the polar cone; and a universally measurable Castaing representation of a closed-valued map together with the Borel graph of a Borel closed-valued map (Aliprantis and Border, *Infinite Dimensional Analysis*, Corollary 18.14 and Theorem 18.6), each on its own page linked here. Until these are in place, this page is not ready.
 
+- Prove that, with $X^\omega = S_{t+1}(\omega, \cdot) - S_t(\omega)$, $\Lambda(\omega) = \operatorname{supp}_{\mathcal P_t(\omega)}(X^\omega)$ and $\Lambda^\circ(\omega)$ its polar cone, $\mathrm{NA}(\mathcal P_t(\omega))$ holds if and only if $\Lambda^\circ(\omega) = -\Lambda^\circ(\omega)$ (Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, p. 21).
+- Prove that $N_t$ is universally measurable, from that description and the universal measurability of $\Lambda^\circ$ (Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, p. 21).
+- Prove that a universally measurable map into $\mathbb R^d$ with nonempty closed values has a universally measurable Castaing representation (used without proof in Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, p. 21, citing C. D. Aliprantis and K. C. Border, 2006, Corollary 18.14).
+- Prove that a Borel map into $\mathbb R^d$ with nonempty closed values has a Borel graph (used without proof in Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, p. 21, citing C. D. Aliprantis and K. C. Border, 2006, Theorem 18.6).
+- Prove that for $P_* \in \mathcal P$ there is a Borel map $\Lambda^\circ_*$ with nonempty closed values and $\Lambda^\circ_* = \Lambda^\circ$ $P_*$-almost surely (Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, p. 21).
+- Prove that $\psi(\omega, P, y) = E_P[y X^\omega]$ is Borel and that $\Phi(\omega) = \{(y, P) \in \Lambda^\circ_*(\omega) \times \mathcal P_t(\omega) : E_P[y X^\omega] > 0\}$ has analytic graph (Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, pp. 21–22).
+- Prove that if $P_*(N_t) > 0$ for some $P_* \in \mathcal P$, a universally measurable selection $(y(\cdot), P(\cdot))$ of $\Phi$ gives a strategy $H$ with $H \bullet S_T \ge 0$ $\mathcal P$-quasi surely and $P^*\{H \bullet S_T > 0\} > 0$ for $P^* = P_*|_{\Omega_t} \otimes P \otimes \tilde P_{t+1} \otimes \cdots \otimes \tilde P_{T-1} \in \mathcal P$, contradicting $\mathrm{NA}(\mathcal P)$ (Bouchard and Nutz, 2015, arXiv:1305.6008v3, proof of Lemma 4.6, p. 22).
+
 ## Sources
 
 - B. Bouchard and M. Nutz, "Arbitrage and duality in nondominated discrete-time models", *The Annals of Applied Probability* 25(2):823–859, 2015, <https://doi.org/10.1214/14-AAP1011>: Section 4.2, Lemma 4.6 and its proof (PDF pp. 21–22).
+- arXiv:1305.6008v3 (2015), read; published as B. Bouchard and M. Nutz, *The Annals of Applied Probability* 25(2):823–859, 2015. The step locators follow this version.
