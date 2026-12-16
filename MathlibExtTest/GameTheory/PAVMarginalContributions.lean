@@ -48,7 +48,7 @@ represented voters, which is `2`. -/
 theorem test_removal_eq_two :
     (∑ w ∈ testCommittee, (pavScore testBallots testCommittee -
       pavScore testBallots (testCommittee.erase w))) = 2 := by
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide)
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
     testCommittee rfl).1
   rw [h]
   have hcard : (Finset.univ.filter fun i : Fin 3 =>
@@ -61,7 +61,7 @@ voters. -/
 theorem test_card_le :
     (Finset.univ.filter fun i : Fin 3 =>
       (testBallots i ∩ testCommittee).Nonempty).card ≤ Fintype.card (Fin 3) := by
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide)
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
     testCommittee rfl).2.1
   exact h
 
@@ -71,7 +71,7 @@ theorem test_addition_c2 :
     pavScore testBallots (insert (2 : Fin 4) testCommittee) -
       pavScore testBallots testCommittee = 4 / 3 := by
   have hmem : (2 : Fin 4) ∉ testCommittee := by decide
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide)
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
     testCommittee rfl).2.2 (2 : Fin 4) hmem
   rw [h]
   have hfilter : Finset.univ.filter (fun i : Fin 3 => (2 : Fin 4) ∈ testBallots i) =
@@ -88,7 +88,7 @@ theorem test_addition_c3 :
     pavScore testBallots (insert (3 : Fin 4) testCommittee) -
       pavScore testBallots testCommittee = 1 := by
   have hmem : (3 : Fin 4) ∉ testCommittee := by decide
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide)
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
     testCommittee rfl).2.2 (3 : Fin 4) hmem
   rw [h]
   have hfilter : Finset.univ.filter (fun i : Fin 3 => (3 : Fin 4) ∈ testBallots i) =

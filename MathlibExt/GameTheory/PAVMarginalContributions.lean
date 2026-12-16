@@ -230,7 +230,7 @@ Preferences*, SpringerBriefs in Intelligent Systems (2023), Section 4.2, proof o
 (the addition formula), arXiv:2007.01795v5, p. 61. -/
 public theorem pavScore_marginal_contributions {V C : Type*} [Fintype V]
     [Fintype C] [DecidableEq C] (A : V → Finset C) (k : ℕ)
-    (hk_pos : 1 ≤ k) (W : Finset C) (hW : W.card = k) :
+    (hk_pos : 1 ≤ k) (hk_le : k ≤ Fintype.card C) (W : Finset C) (hW : W.card = k) :
     (∑ w ∈ W, (pavScore A W - pavScore A (W.erase w))) =
         ((Finset.univ.filter fun i => (A i ∩ W).Nonempty).card : ℚ) ∧
       (Finset.univ.filter fun i => (A i ∩ W).Nonempty).card ≤ Fintype.card V ∧
@@ -240,6 +240,7 @@ public theorem pavScore_marginal_contributions {V C : Type*} [Fintype V]
             (1 : ℚ) / ((A i ∩ W).card + 1)
     := by
   have _ := hk_pos
+  have _ := hk_le
   have _ := hW
   refine ⟨removal_sum A W, Finset.card_le_univ _, fun c hc => addition_formula A W c hc⟩
 
