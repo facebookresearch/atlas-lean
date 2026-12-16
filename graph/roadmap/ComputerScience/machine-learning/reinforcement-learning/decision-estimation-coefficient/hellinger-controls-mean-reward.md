@@ -6,7 +6,7 @@ $$
 \big|\mathbb{E}_P[r] - \mathbb{E}_Q[r]\big| \le d_{\mathrm{TV}}(P, Q) \le D_H(P, Q).
 $$
 
-In particular, for models $M, M'$ and a decision $\pi$, $|f^M(\pi) - f^{M'}(\pi)| \le D_H(M(\pi), M'(\pi))$, which is the inequality used to compare regret on alternative models with estimation error in the DEC.
+In particular, for models $M, M'$ whose rewards lie in $[0,1]$ and a decision $\pi$, $|f^M(\pi) - f^{M'}(\pi)| \le D_H(M(\pi), M'(\pi))$, which is the inequality used to compare regret on alternative models with estimation error in the DEC.
 
 ## Proof sketch
 
