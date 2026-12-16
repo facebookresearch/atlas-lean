@@ -812,29 +812,57 @@ jobs:
       # this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from that build.
       # Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first,
       # from the dependency dump of the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose
-      # Lean files lean-facts leaves out. Pull requests and merge groups skip these steps. They can neither fail this
-      # job nor hold it past its limit: they start only when the sum of their limits (148 minutes) and 10 minutes for
-      # the end of the job still fit in the job's 360, and when one fails or they are skipped, the run uploads no
-      # `work-lists` artifact and work-data.yml keeps the last job list.
-      - name: Decide whether the work lists fit in the job's time
-        id: fit
+      # Lean files lean-facts leaves out. Pull requests and merge groups skip these steps. A push runs them only when
+      # the last published job list is LIST_AGE_HOURS old and something they read has changed since its commit, or
+      # when that list cannot be read; a dispatch from main always runs them. They can neither fail this job nor hold
+      # it past its limit: they start only when the sum of their limits (148 minutes) and 10 minutes for the end of
+      # the job still fit in the job's 360. When one fails or they are skipped, the run uploads no `work-lists`
+      # artifact and work-data.yml keeps the last job list.
+      - name: Decide whether the work lists run
+        id: decide
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         continue-on-error: true
-        timeout-minutes: 1
+        timeout-minutes: 5
         env:
+          EVENT: ${{ github.event_name }}
+          JOB_LIST: https://github.com/facebookresearch/atlas-lean/releases/download/work-data/tasks.json.gz
+          LIST_AGE_HOURS: 4
           NEEDED_MINUTES: 158
         run: |
-          set -euo pipefail
-          used=$(( ($(date +%s) - ${JOB_STARTED:?the job did not note when it started}) / 60 ))
-          if (( 360 - used >= NEEDED_MINUTES )); then
-            echo "fit=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice title=work lists skipped::$used of the job's 360 minutes are used; the work lists need $NEEDED_MINUTES"
+          set -uo pipefail
+          skip() { echo "::notice title=work lists skipped::$1"; exit 0; }
+          # What the steps below read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
+          # GRAPH_FOLDERS), the v2 libraries and their pins, AutoformBot, their scripts and this file.
+          inputs=(graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl
+                  scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains WantedExt
+                  lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph
+                  scripts/checks/list_v2_modules.sh .github/workflows/ci.yml)
+          # The last published job list's commit and that commit's date, read without a token.
+          if [[ "$EVENT" != workflow_dispatch ]] \
+              && curl -fsSL --retry 1 --max-time 30 -o "$RUNNER_TEMP/tasks.json.gz" "$JOB_LIST" \
+              && last="$(gunzip -c "$RUNNER_TEMP/tasks.json.gz" | jq -r '"\(.commit) \(.commit_date)"')" \
+              && commit="${last%% *}" && made="${last#* }" \
+              && [[ "$commit" =~ ^[0-9a-f]{40}$ ]] \
+              && [[ "$made" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+              && made_at="$(date -d "$made" +%s)" && age=$(( ($(date +%s) - made_at) / 3600 )) \
+              && (( age >= 0 ))  # a date that does not parse, or one in the future, runs them
+          then
+            (( age >= LIST_AGE_HOURS )) \
+              || skip "the last job list, from ${commit:0:12}, is $age h old; the next is due at $LIST_AGE_HOURS h"
+            # A failed fetch or diff runs them.
+            if timeout 60 git fetch --quiet --depth=1 --no-tags origin "$commit" \
+                && git diff --quiet "$commit" HEAD -- "${inputs[@]}"; then
+              skip "nothing the work lists read has changed since ${commit:0:12}, the last job list's commit"
+            fi
           fi
+          used=$(( ($(date +%s) - ${JOB_STARTED:?the job did not note when it started}) / 60 ))
+          (( 360 - used >= NEEDED_MINUTES )) \
+            || skip "$used of the job's 360 minutes are used; the work lists need $NEEDED_MINUTES"
+          echo "run=true" >> "$GITHUB_OUTPUT"
 
       - name: Install uv
         id: uv
-        if: success() && steps.fit.outputs.fit == 'true'
+        if: success() && steps.decide.outputs.run == 'true'
         continue-on-error: true
         timeout-minutes: 5
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
