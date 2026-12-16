@@ -22,10 +22,6 @@ for some real constants $A$, $B$, $C$ and $D$. The identically zero function is 
 
 - [Mode Family](../beam-modes-simply-supported-mode-and-clamped-fre/mode-family.md)
 
-## Expansion
-
-Prove that, for real $\omega>0$, every four times differentiable function $X$ on $(0,1)$ with $X^{(4)}=\omega^4X$ there satisfies $X(x)=Ae^{\omega x}+Be^{-\omega x}+C\sin(\omega x)+D\cos(\omega x)$ on $(0,1)$ for some real constants $A$, $B$, $C$ and $D$ (Lebl, §5.2, p. 283, which states the general solution without proof).
-
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.2, p. 283.
