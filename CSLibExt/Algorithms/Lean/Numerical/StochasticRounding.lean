@@ -64,8 +64,9 @@ probability $1 - p$. Otherwise $\lfloor x \rfloor = \lceil x \rceil = x$, which 
 when $x \in F$, and the law is the point mass at $x$.
 
 Source: M. P. Connolly, N. J. Higham and T. Mary, *Stochastic rounding and its probabilistic
-backward error analysis*, SIAM J. Sci. Comput. 43(1) (2021), A566–A585, Section 1, definition
-(1.2) (mode 2), where $F$ is a set of floating-point numbers. -/
+backward error analysis*, SIAM J. Sci. Comput. 43(1) (2021), A566–A585; read as MIMS EPrint
+2020.12, https://eprints.maths.manchester.ac.uk/2763/1/paper.pdf, Section 1, definition (1.2)
+(mode 2), where $F$ is a set of floating-point numbers. -/
 public noncomputable def law (b : Neighbors F x) : Measure ℝ :=
   bernoulliMeasure b.upper b.lower b.probabilityUp
 

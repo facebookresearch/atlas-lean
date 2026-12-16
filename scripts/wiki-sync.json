@@ -30040,7 +30040,7 @@
 "Cslib.Algorithms.Lean.Numerical.ShiftedSoftmax.roundedWeight": "7b059d5330593b75",
 "Cslib.Algorithms.Lean.Numerical.ShiftedSoftmax.roundedWeight_eq": "ec51ed76e5eabb34",
 "Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors": "af929c2f88802788",
-"Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors.law": "7682a49b8d9f9c91",
+"Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors.law": "3f762528165aaafa",
 "Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors.law_eq_bernoulli": "d58966e8bdc76a92",
 "Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors.law_eq_dirac_of_mem": "5e393f26ab7aa70e",
 "Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors.probabilityUp": "9c9d227c11ba94e9",
