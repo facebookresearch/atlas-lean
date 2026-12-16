@@ -31,7 +31,7 @@ None.
 
 ## Expansion
 
-- Define positive-semidefinite real symmetric matrices.
+- Define positive-semidefinite real symmetric matrices (used without definition in Panchenko 2013, Section 3).
 
 ## Sources
 

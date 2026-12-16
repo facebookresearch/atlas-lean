@@ -4,7 +4,7 @@ Let $G$ be a random [probability measure](../../../Probability/foundations/proba
 
 Fix an integer $n\ge1$ and bounded [measurable functions](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f_1,\ldots,f_n:\mathbb R\to\mathbb R$. Let $F$ be the [overlap reweighting function](overlap-reweighting-functions.md).
 
-Let $\mathcal A$ be a finite index set. Given $\sigma^1,\ldots,\sigma^n$, let $(B_\alpha)_{\alpha\in\mathcal A}$ be a partition of $H$ such that each indicator $I_{B_\alpha}(\sigma)=I(\sigma\in B_\alpha)$ is a measurable function of $R^n$ and $(\sigma\cdot\sigma^\ell)_{\ell\le n}$. Here $I$ denotes an indicator. The partition hypothesis requires the sets to be pairwise disjoint and their union to equal $H$; it cannot hold for $\mathcal A=\varnothing$.
+Let $\mathcal A$ be a finite index set. Given $\sigma^1,\ldots,\sigma^n$, let $(B_\alpha)_{\alpha\in\mathcal A}$ be a [partition](../../../SetTheory/sets-functions-relations/set-partition.md) of $H$ such that each indicator $I_{B_\alpha}(\sigma)=I(\sigma\in B_\alpha)$ is a measurable function of $R^n$ and $(\sigma\cdot\sigma^\ell)_{\ell\le n}$. Here $I$ denotes an indicator. The partition hypothesis requires the sets to be pairwise disjoint and their union to equal $H$; it cannot hold for $\mathcal A=\varnothing$.
 
 Define the weights and their transformation by
 
@@ -33,6 +33,7 @@ The average $\langle\cdot\rangle_\sigma$ is over $\sigma$ with law $G$, for fixe
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../SetTheory/sets-functions-relations/set-partition.md)
 
 ## Proof depends on
 
