@@ -1,6 +1,11 @@
 # Undecidability in real algebraic geometry
 
 Positivity and satisfiability questions for families of real polynomials, matrix evaluations and trace polynomials in which a size parameter is unbounded, and their undecidability.
+- [Polynomial associated with a tensor](tensor-associated-polynomial.md)
+- [Cyclic tensor family from local integer vectors](cyclic-tensor-family.md)
+- [Polynomial family from cyclic products of local polynomials](cyclic-polynomial-family.md)
+- [Tensor entrywise nonnegativity corresponds to polynomial positivity](tensor-polynomial-positivity-correspondence.md)
+- [Entrywise nonnegativity of cyclic tensors for all sizes is undecidable](cyclic-tensor-positivity-for-all-sizes-undecidable.md)
 
 - [Free formulas and their truth at a matrix size](free-formulas-on-hermitian-matrix-tuples.md)
 - [Undecidability of nontrivial finite-dimensional unitary representations for finitely presented groups](bridson-wilton-sequence-for-unitary-representations.md)
