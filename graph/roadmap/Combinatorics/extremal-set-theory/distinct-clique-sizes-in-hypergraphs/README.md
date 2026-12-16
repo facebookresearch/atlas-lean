@@ -1,4 +1,4 @@
-# Erdos Problem775
+# Distinct clique sizes in hypergraphs
 
 ## Erdos Problem775 Wanted
 

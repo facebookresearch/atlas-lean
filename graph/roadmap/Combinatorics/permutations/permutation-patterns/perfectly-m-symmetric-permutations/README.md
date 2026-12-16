@@ -1,4 +1,4 @@
-# Perfectly MSymmetric Permutations
+# Perfectly m-symmetric permutations
 
 - [Is Pattern Occurrence](is-pattern-occurrence.md)
 - [Pattern Count](pattern-count.md)

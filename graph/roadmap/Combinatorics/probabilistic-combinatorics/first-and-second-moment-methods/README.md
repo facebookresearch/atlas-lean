@@ -11,6 +11,7 @@ The first moment method shows that a nonnegative integer count $X$ is $0$ with h
 - [Correlation sum over dependent pairs](dependent-pair-sum.md)
 - [Variance of a count of events with a dependency graph](variance-sum-indicator-le.md)
 - [Second moment method for counts of events](measure-real-forall-not-mem-le.md)
+- [Relation Cover](exists-relation-cover-of-card-mul-pow-lt.md)
 
 ## Related topics
 

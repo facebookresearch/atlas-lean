@@ -14,3 +14,4 @@
 - [Uniform Occurrence Measure superset](uniform-occurrence-measure-superset.md)
 - [Is Rel Spread iff uniform Occurrence Measure](is-rel-spread-iff-uniform-occurrence-mea.md)
 - [Spread families contain many pairwise disjoint members](exists-pairwise-disjoint-of-is-rel-sprea.md)
+- [Spread Lemma](spread-lemma/README.md)

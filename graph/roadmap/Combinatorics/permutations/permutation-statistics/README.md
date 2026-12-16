@@ -21,3 +21,4 @@ Descents, peaks, major index, left-to-right maxima, fixed points and derangement
 - [Integral convolution and parameter signs](integral-convolution-and-parameter-signs/README.md)
 - [A sum rule for derangements](sum-mul-num-derangements-eq-floor.md)
 - [Zagier's formula for products of two cyclic permutations](zagier-probability-product-two-cyclic-pe.md)
+- [Fixed Points](tendsto-card-fixed-points-eq-div-factori.md)

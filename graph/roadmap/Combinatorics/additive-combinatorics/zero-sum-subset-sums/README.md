@@ -12,3 +12,4 @@ Davenport and weighted Davenport constants, zero-sum subsequences and cross numb
 - [Weighted Davenport constant](weighted-davenport-constant/README.md)
 - [Zero subset sums in cyclic groups](zero-subset-sums-in-cyclic-groups/README.md)
 - [Zero-sum subsequences of small cross number](zero-sum-subsequences-of-small-cross-number/README.md)
+- [Random subset sums in finite abelian groups](random-subset-sums-in-finite-abelian-groups/README.md)

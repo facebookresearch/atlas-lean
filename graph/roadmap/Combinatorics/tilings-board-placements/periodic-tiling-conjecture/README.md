@@ -11,3 +11,5 @@
 - [Aperiodic continuous tiling equations in high-dimensional Euclidean space](corollary-1-7.md)
 
 - [An aperiodic translational tile in dimension three and lattice minimality](aperiodic-translational-tile-dimension-three.md)
+- [Integer Periodicity](integer-periodicity/README.md)
+- [Periodic Z2](exists-periodic-tiling.md)

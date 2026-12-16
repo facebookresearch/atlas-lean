@@ -24,3 +24,4 @@ Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommervil
 - [Local Spectral High-Dimensional Expanders](local-spectral-high-dimensional-expanders/README.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-neural-codes/README.md)
 - [Polyhedral combinatorics and linear programming](polyhedral-combinatorics-and-linear-programming/README.md)
+- [Normal pseudomanifolds](normal-pseudomanifolds/README.md)

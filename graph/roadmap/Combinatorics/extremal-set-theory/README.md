@@ -11,3 +11,4 @@ Largest or smallest families of finite sets under intersection, union or contain
 - [The VC dimension is at most the size of the ground set](vc-dim-le-card.md)
 - [Failure of polynomial removal for an explicit ordered binary matrix](ordered-binary-matrix-polynomial-removal-failure.md)
 - [Spread Families, Robust Sunflowers and Encoding Proofs](spread-families-and-robust-sunflowers/README.md)
+- [Distinct clique sizes in hypergraphs](distinct-clique-sizes-in-hypergraphs/README.md)

@@ -38,3 +38,4 @@
 - [Restricted signed fourfold sumsets when no gap equals twice the least element, the first and third gaps agree, and the last two gaps do not sum to twice the least element](card-restricted-signed-sumset-four-ge-of-5.md)
 - [Restricted signed fourfold sumsets when no gap equals twice the least element, the first and third gaps agree, and the last two gaps sum to twice the least element](card-restricted-signed-sumset-four-ge-of-6.md)
 - [Restricted signed 4-fold sumsets when no gap equals twice the minimum](card-restricted-signed-sumset-four-ge-of-7.md)
+- [Restricted Sumset](restricted-sumset-2/README.md)
