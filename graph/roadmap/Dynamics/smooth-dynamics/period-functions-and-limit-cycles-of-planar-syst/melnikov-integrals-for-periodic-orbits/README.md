@@ -5,6 +5,7 @@ Which periodic orbits of a planar system survive a small autonomous perturbation
 - [Return time to a transversal hypersurface](return-time-to-a-transversal-hypersurface.md)
 - [Period annulus of a planar system](period-annulus-of-a-planar-system.md)
 - [Transverse coefficient of the planar variational equation](transverse-coefficient-of-the-variational-equation.md)
+- [Tangent-vector transport identity](tangent-vector-transport-identity.md)
 - [Divergence formula for transverse transport](divergence-formula-for-transverse-transport.md)
 - [Melnikov integral for an autonomous planar perturbation](melnikov-integral-for-an-autonomous-planar-perturbation.md)
 - [Normal displacement after one return](normal-displacement-after-one-return.md)
