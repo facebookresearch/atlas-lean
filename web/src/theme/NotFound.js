@@ -16,13 +16,13 @@ import { oldSiteTarget } from '@site/src/redirects';
 export default function NotFound() {
   const base = useBaseUrl('/');
   const mapData = useBaseUrl(`/${pin.data}`);
-  const { repo } = useDocusaurusContext().siteConfig.customFields;
+  const { repo, sections } = useDocusaurusContext().siteConfig.customFields;
   // An address of the old public site goes to where its content is now; a roadmap page the roadmap has since moved
   // goes to its new id.
   useEffect(() => {
     const { pathname, hash, origin } = window.location;
     if (!pathname.startsWith(base)) return;
-    const target = oldSiteTarget(pathname.slice(base.length), hash, repo);
+    const target = oldSiteTarget(pathname.slice(base.length), hash, repo, sections);
     if (!target) return;
     if (target.href) window.location.replace(target.href);
     else if (target.to) window.location.replace(`${base}${target.to.slice(1)}`);
@@ -31,7 +31,7 @@ export default function NotFound() {
         window.location.replace(`${base}wiki/${movedTo(moved, target.page) || target.page}${target.hash}`);
       });
     }
-  }, [base, mapData, repo]);
+  }, [base, mapData, repo, sections]);
   return (
     <Page
       title="Page not found"

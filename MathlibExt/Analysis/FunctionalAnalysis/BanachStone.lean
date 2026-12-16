@@ -23,7 +23,7 @@ section
 namespace MathlibExt.Analysis.FunctionalAnalysis.BanachStoneWanted
 
 private lemma one_midpoint_unique
-    {X : Type*} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
+    {X : Type*} [TopologicalSpace X] [CompactSpace X]
     {f g : C(X, ℝ)} (hf : ‖f‖ ≤ 1) (hg : ‖g‖ ≤ 1)
     (hfg : (2 : ℝ)⁻¹ • (f + g) = 1) : f = g := by
   ext x
@@ -40,7 +40,7 @@ private lemma one_midpoint_unique
   linarith
 
 private lemma square_eq_one_of_midpoint_unique
-    {X : Type*} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
+    {X : Type*} [TopologicalSpace X] [CompactSpace X]
     (u : C(X, ℝ)) (hu : ‖u‖ = 1)
     (hext : ∀ {f g : C(X, ℝ)}, ‖f‖ ≤ 1 → ‖g‖ ≤ 1 →
       (2 : ℝ)⁻¹ • (f + g) = u → f = g) : u * u = 1 := by
@@ -77,7 +77,7 @@ private lemma square_eq_one_of_midpoint_unique
 
 private lemma exists_continuousMap_of_unital_abs
     {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [T2Space X] [Nonempty X]
-    [TopologicalSpace Y] [CompactSpace Y] [T2Space Y] [Nonempty Y]
+    [TopologicalSpace Y] [CompactSpace Y]
     (T : C(X, ℝ) ≃ₗᵢ[ℝ] C(Y, ℝ)) (hT1 : T 1 = 1)
     (hpos : ∀ (f : C(X, ℝ)), 0 ≤ f → 0 ≤ T f)
     (habs : ∀ f : C(X, ℝ), T |f| = |T f|) :
