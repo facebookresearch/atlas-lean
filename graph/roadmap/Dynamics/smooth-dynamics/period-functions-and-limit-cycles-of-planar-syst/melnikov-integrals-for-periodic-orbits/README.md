@@ -8,7 +8,6 @@ Which periodic orbits of a planar system survive a small autonomous perturbation
 - [Divergence formula for transverse transport](divergence-formula-for-transverse-transport.md)
 - [Melnikov integral for an autonomous planar perturbation](melnikov-integral-for-an-autonomous-planar-perturbation.md)
 - [Normal displacement after one return](normal-displacement-after-one-return.md)
-- [Epsilon-derivative of the perturbed flow solves the variational equation](epsilon-derivative-of-the-perturbed-flow.md)
 - [Transverse component of the variational solution after one period](transverse-component-of-the-variational-solution.md)
 - [Epsilon-derivative of the return point](epsilon-derivative-of-the-return-point.md)
 - [First variation of the normal return displacement](first-variation-of-normal-return-displacement.md)
