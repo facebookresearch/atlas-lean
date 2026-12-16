@@ -23,9 +23,9 @@ The proof: $K^\times$ is cyclic of order $q^2 - 1 = (q - 1)(q + 1)$, so it holds
 $(q + 1)$-th root of unity, and then the equation $\beta^{q + 1} = 1$ has exactly $q + 1$ solutions
 (`IsPrimitiveRoot.card_nthRootsFinset`).
 
-This is the statement "$\mathbb{F}_{q^2}$ contains $q + 1$ norm-1 elements" of the proof of
-Lemma 2.3 of B. Poonen, "Characterizing integers among rational numbers with a
-universal-existential formula", Amer. J. Math. 131 (2009), 675–682.
+This is the count of norm-one elements of $\mathbb{F}_{q^2}$ used in [B. Poonen, *Characterizing
+integers among rational numbers with a universal-existential formula* (proof of Lemma 2.3,
+p. 3)][poonen2009characterizing].
 -/
 
 set_option autoImplicit false
@@ -42,10 +42,10 @@ For the quadratic extension $K \supseteq \mathbb{F}_q$, $\beta^{q+1}$ is the nor
 (`FiniteField.card_norm_eq_one_of_card_eq_sq` states the count with `Algebra.norm`). The source
 takes $q$ to be a prime power; that follows from $\# K = q^2$, so it is not a hypothesis here.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, read in the author's version
-with the corrections of April 15, 2019, p. 3: "Since $\mathbb{F}_{q^2}$ contains $q + 1$ norm-1
-elements, $U_q \neq \emptyset$", with $N$ the norm for $\mathbb{F}_{q^2}/\mathbb{F}_q$. -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which deduces that $U_q$ is
+nonempty from the fact that $\mathbb{F}_{q^2}$ has $q + 1$ elements of norm one, with $N$ the norm
+for $\mathbb{F}_{q^2}/\mathbb{F}_q$. -/
 theorem card_pow_add_one_eq_one_of_card_eq_sq {K : Type*} [Field K] [Fintype K] [DecidableEq K]
     {q : ℕ} (hK : Fintype.card K = q ^ 2) :
     (Finset.univ.filter fun β : K => β ^ (q + 1) = 1).card = q + 1 := by
@@ -85,10 +85,9 @@ norm $N_{L/K}(\beta) = 1$.
 The norm is $\beta^{q+1}$ (`FiniteField.algebraMap_norm_eq_pow`), so this is
 `FiniteField.card_pow_add_one_eq_one_of_card_eq_sq`.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, read in the author's version
-with the corrections of April 15, 2019, p. 3: "Since $\mathbb{F}_{q^2}$ contains $q + 1$ norm-1
-elements, $U_q \neq \emptyset$". -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which deduces that $U_q$ is
+nonempty from the fact that $\mathbb{F}_{q^2}$ has $q + 1$ elements of norm one. -/
 theorem card_norm_eq_one_of_card_eq_sq {K L : Type*} [Field K] [Field L] [Fintype K] [Fintype L]
     [DecidableEq K] [Algebra K L] {q : ℕ} (hK : Fintype.card K = q)
     (hL : Fintype.card L = q ^ 2) :
