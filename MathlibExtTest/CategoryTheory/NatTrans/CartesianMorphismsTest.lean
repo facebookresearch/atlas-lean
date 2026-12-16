@@ -160,7 +160,7 @@ example {x y : Fin 4} (f : x ⟶ y)
 example : unit.cartesianMorphisms (homOfLE (by decide : (0 : Fin 4) ≤ 3)) :=
   have : IsIso (unit.app 0) := isIso_of_le _ (by decide)
   have : IsIso (unit.app 3) := isIso_of_le _ (by decide)
-  NatTrans.cartesianMorphisms_of_isIso_app unit _
+  IsPullback.of_vert_isIso ⟨unit.naturality _⟩
 
 -- The unit is not equifibered, while the identity transformation of `closure` is.
 example : ¬ NatTrans.Equifibered unit := fun h ↦

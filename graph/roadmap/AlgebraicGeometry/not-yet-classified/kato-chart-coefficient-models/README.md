@@ -7,4 +7,4 @@
 - [Coefficient](coefficient.md)
 - [Ring Map](ring-map.md)
 - [Scheme Map](scheme-map.md)
-- [Ring Map generator](ring-map-generator.md)
+- [Evaluation of a lifted monoid-algebra homomorphism on a generator](ring-map-generator.md)

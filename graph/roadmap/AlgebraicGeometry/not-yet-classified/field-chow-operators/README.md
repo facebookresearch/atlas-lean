@@ -13,4 +13,4 @@
 - [From Complex Family](from-complex-family.md)
 - [Complex Relations eq](complex-relations-eq.md)
 - [Complex Chow Equiv](complex-chow-equiv.md)
-- [Complex Chow Equiv mk](complex-chow-equiv-mk.md)
+- [Quotient equivalence from equal submodules on cosets](complex-chow-equiv-mk.md)

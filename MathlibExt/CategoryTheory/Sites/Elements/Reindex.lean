@@ -70,18 +70,6 @@ noncomputable def pullbackObjEquiv :
     (isLimitOfHasPullbackOfPreservesLimit
       (sheafToPresheaf J (Type w) ⋙ (evaluation Cᵒᵖ (Type w)).obj Y) f g)
 
-/-- The first coordinate of `pullbackObjEquiv f g Y z` is `(pullback.fst f g).hom.app Y z`. -/
-@[simp]
-lemma pullbackObjEquiv_apply_fst (z : (pullback f g).obj.obj Y) :
-    (pullbackObjEquiv f g Y z).1.1 = (pullback.fst f g).hom.app Y z :=
-  PullbackCone.IsLimit.equivPullbackObj_apply_fst _ _
-
-/-- The second coordinate of `pullbackObjEquiv f g Y z` is `(pullback.snd f g).hom.app Y z`. -/
-@[simp]
-lemma pullbackObjEquiv_apply_snd (z : (pullback f g).obj.obj Y) :
-    (pullbackObjEquiv f g Y z).1.2 = (pullback.snd f g).hom.app Y z :=
-  PullbackCone.IsLimit.equivPullbackObj_apply_snd _ _
-
 /-- The point `(pullbackObjEquiv f g Y).symm x` has first projection `x.1.1`. -/
 @[simp]
 lemma fst_pullbackObjEquiv_symm_apply (x : Types.PullbackObj (f.hom.app Y) (g.hom.app Y)) :
@@ -99,9 +87,14 @@ lemma snd_pullbackObjEquiv_symm_apply (x : Types.PullbackObj (f.hom.app Y) (g.ho
 /-- Two points of `(pullback f g).obj.obj Y` with the same two projections are equal. -/
 lemma pullbackObj_ext {z z' : (pullback f g).obj.obj Y}
     (h₁ : (pullback.fst f g).hom.app Y z = (pullback.fst f g).hom.app Y z')
-    (h₂ : (pullback.snd f g).hom.app Y z = (pullback.snd f g).hom.app Y z') : z = z' :=
-  (pullbackObjEquiv f g Y).injective
-    (Subtype.ext (Prod.ext (by simpa using h₁) (by simpa using h₂)))
+    (h₂ : (pullback.snd f g).hom.app Y z = (pullback.snd f g).hom.app Y z') : z = z' := by
+  let hc := isLimitOfHasPullbackOfPreservesLimit
+    (sheafToPresheaf J (Type w) ⋙ (evaluation Cᵒᵖ (Type w)).obj Y) f g
+  exact (pullbackObjEquiv f g Y).injective (Subtype.ext (Prod.ext
+    ((PullbackCone.IsLimit.equivPullbackObj_apply_fst hc z).trans
+      (h₁.trans (PullbackCone.IsLimit.equivPullbackObj_apply_fst hc z').symm))
+    ((PullbackCone.IsLimit.equivPullbackObj_apply_snd hc z).trans
+      (h₂.trans (PullbackCone.IsLimit.equivPullbackObj_apply_snd hc z').symm))))
 
 end PullbackObj
 

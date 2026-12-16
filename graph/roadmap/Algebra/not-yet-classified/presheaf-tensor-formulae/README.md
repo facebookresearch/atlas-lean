@@ -7,7 +7,7 @@
 - [Tensor Lift tmul](tensor-lift-tmul.md)
 - [Tensor ext](tensor-ext.md)
 - [Tensor Restrict Map tmul](tensor-restrict-map-tmul.md)
-- [Smul tmul restrict Scalars](smul-tmul-restrict-scalars.md)
+- [Left scalar multiplication on a pure tensor](smul-tmul-restrict-scalars.md)
 - [Tmul smul restrict Scalars](tmul-smul-restrict-scalars.md)
 
 ## Presheaf Of Modules

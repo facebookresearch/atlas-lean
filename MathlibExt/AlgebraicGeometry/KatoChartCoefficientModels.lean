@@ -107,9 +107,4 @@ def monoidScheme (P : CommMonCat.{0}) : Scheme.{0} := Spec (.of (MonoidAlgebra �
 def schemeMap : X.scheme ⟶ monoidScheme C.monoid :=
   X.scheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (ringMap D C))
 
-/-- Each original monoid-algebra generator has the computed alpha coefficient. -/
-theorem ringMap_generator (p : C.monoid) :
-    ringMap D C (MonoidAlgebra.of ℤ C.monoid p) = coefficient D C p :=
-  MonoidAlgebra.lift_of (coefficientMap D C) p
-
 end MathlibExt.AlgebraicGeometry.KatoChartCoefficientModels

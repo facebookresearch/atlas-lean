@@ -175,12 +175,6 @@ def complexChowEquiv :
     RelativeCurveClasses.ChowGroup X d ≃ₗ[ℚ] GeometricChow.ChowGroup X d :=
   Submodule.quotEquivOfEq _ _ (complexRelations_eq X d)
 
-/-- The comparison sends the actual quotient cycle to that same cycle. -/
-theorem complexChowEquiv_mk (c : CycleGroup X.left d) :
-    complexChowEquiv X d ((relations X d).mkQ c) =
-      (GeometricChow.rationalEquivalences X d).mkQ c :=
-  Submodule.quotEquivOfEq_mk _ _ (complexRelations_eq X d) c
-
 end ComplexComparison
 
 end MathlibExt.AlgebraicGeometry.FieldChowOperators

@@ -71,12 +71,6 @@ theorem equifibered_iff_cartesianMorphisms_eq_top :
       exact MorphismProperty.top_apply f
     exact hf
 
-/-- If `α.app X` and `α.app Y` are isomorphisms, then every `f : X ⟶ Y` lies in
-`α.cartesianMorphisms`. -/
-theorem cartesianMorphisms_of_isIso_app {X Y : C} (f : X ⟶ Y) [IsIso (α.app X)]
-    [IsIso (α.app Y)] : α.cartesianMorphisms f :=
-  IsPullback.of_vert_isIso ⟨α.naturality f⟩
-
 /-- The identities lie in `α.cartesianMorphisms`, and the class is closed under composition. -/
 instance cartesianMorphisms_isMultiplicative : α.cartesianMorphisms.IsMultiplicative where
   id_mem X := by
