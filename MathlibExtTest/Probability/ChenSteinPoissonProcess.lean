@@ -34,6 +34,12 @@ private theorem integral_eq_pr {I : Type*} (X : I → Bool → ℕ) (a : I) :
     (ae_of_all _ fun ω => ENNReal.natCast_lt_top _)]
   simp
 
+/-- On the coin, a variable with values in `ℕ` minus its mean has mean `0`. -/
+private theorem integral_sub_pr {I : Type*} (X : I → Bool → ℕ) (a : I) :
+    ∫ ω, ((X a ω : ℝ) - (pr P X a).toReal) ∂P = 0 := by
+  rw [integral_sub Integrable.of_finite (integrable_const _), integral_const, integral_eq_pr,
+    probReal_univ, one_smul, sub_self]
+
 /-! ### One indicator, heads, with the whole index set as its neighbourhood -/
 
 private def X (_ : Unit) (ω : Bool) : ℕ := if ω then 1 else 0
@@ -68,11 +74,8 @@ private theorem b₂_eq : b₂ P X B = 0 := by
 
 private theorem b₃_eq : b₃ P X B = 0 := by
   have hσ : outsideSigma X B () = ⊥ := by simp [outsideSigma, B]
-  have hmean : ∫ ω, ((X () ω : ℝ) - (pr P X ()).toReal) ∂P = 0 := by
-    rw [integral_sub Integrable.of_finite (integrable_const _), integral_const, integral_eq_pr,
-      probReal_univ, one_smul, sub_self]
   simp only [b₃, tsum_fintype, Finset.univ_unique, Finset.sum_singleton, hσ, condExp_bot,
-    hmean]
+    integral_sub_pr X ()]
   simp
 
 /-- **Theorem 2** on this example: the law of the indicator, a process with one coordinate, and
@@ -118,15 +121,12 @@ private theorem b₃₂_eq : b₃ P X₂ B₂ = 0 := by
       funext ω
       simp [X₂]
     simp [outsideSigma, B₂, hX]
-  have hmean : ∫ ω, ((X₂ true ω : ℝ) - (pr P X₂ true).toReal) ∂P = 0 := by
-    rw [integral_sub Integrable.of_finite (integrable_const _), integral_const, integral_eq_pr,
-      probReal_univ, one_smul, sub_self]
   have hzero : (fun ω => (X₂ false ω : ℝ) - (pr P X₂ false).toReal) = 0 := by
     funext ω
     simp [X₂, pr₂_false]
   simp only [b₃, tsum_fintype, Fintype.univ_bool, Finset.mem_singleton, Bool.true_eq_false,
-    not_false_eq_true, Finset.sum_insert, Finset.sum_singleton, hσ, condExp_bot, hmean, hzero,
-    condExp_zero]
+    not_false_eq_true, Finset.sum_insert, Finset.sum_singleton, hσ, condExp_bot,
+    integral_sub_pr X₂ true, hzero, condExp_zero]
   simp
 
 /-- The general form on this example: the same bound `1/25` holds. -/

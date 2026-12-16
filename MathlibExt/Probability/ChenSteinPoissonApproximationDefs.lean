@@ -25,12 +25,13 @@ setting (`ProbabilityTheory.ChenStein.BernoulliSetting`): the sum of the means `
 them, and sit in a proved library so that proofs of those statements can use them too.
 
 The module also proves, in the namespace `ProbabilityTheory.ChenStein`, the facts about the setting
-that those proofs share: a mean `p_α` of a variable with values in `{0, 1}` is at most `1`
-(`pr_le_one`) and finite (`pr_ne_top`), the index set of the setting is countable
-(`BernoulliSetting.countable`), and three facts about a countable sum of natural numbers taken in
-`ℕ∞`: its cast to `ℝ≥0∞` (`toENNReal_tsum`), its value through `ENat.toNat` as a real number
-(`toNat_tsum_natCast`), and its measurability as a function of the sample point
-(`measurable_tsum_natCast`).
+that those proofs share: a mean `p_α` of a variable with values in `{0, 1}` is at most `1` under a
+measure of total mass `0` or `1` (`pr_le_one`) and finite under a finite measure (`pr_ne_top`), the
+index set of the setting is countable (`BernoulliSetting.countable`), and three facts about sums
+taken in `ℕ∞`: the cast to `ℝ≥0∞` of a sum of elements of `ℕ∞` (`toENNReal_tsum`), the value
+through `ENat.toNat`, as a real number, of a sum of natural numbers (`toNat_tsum_natCast`), and the
+measurability, as a function of the sample point, of a countable sum of measurable functions with
+values in `ℕ` (`measurable_tsum_natCast`).
 
 ## References
 
@@ -87,9 +88,10 @@ section Setting
 
 variable {Ω I : Type*} [MeasurableSpace Ω]
 
-/-- **Means of variables with values in $\{0, 1\}$ are at most one.** Let $P$ be a measure with
-total mass $0$ or $1$, and let $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in
-the natural numbers such that $X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then
+/-- **Means of variables with values in $\{0, 1\}$ are at most one.** Let $P$ be a measure on a
+measurable space $\Omega$ with total mass $0$ or $1$, let $I$ be a set, and let $X_\alpha$,
+$\alpha \in I$, be functions on $\Omega$ with values in the natural numbers such that
+$X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then
 every mean $p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral with values in
 $[0, \infty]$, satisfies $p_\alpha \le 1$. No measurability of the $X_\alpha$ is assumed. -/
 theorem pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω → ℕ}
@@ -99,9 +101,10 @@ theorem pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω 
     _ = P Set.univ := by simp
     _ ≤ 1 := prob_le_one
 
-/-- **Means of variables with values in $\{0, 1\}$ are finite.** Let $P$ be a finite measure, and
-let $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in the natural numbers such
-that $X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then every mean
+/-- **Means of variables with values in $\{0, 1\}$ are finite.** Let $P$ be a finite measure on a
+measurable space $\Omega$, let $I$ be a set, and let $X_\alpha$, $\alpha \in I$, be functions on
+$\Omega$ with values in the natural numbers such that $X_\alpha(\omega) \le 1$ for every $\alpha$
+and every $\omega$. Then every mean
 $p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral with values in $[0, \infty]$, is finite:
 $p_\alpha \ne \infty$. No measurability of the $X_\alpha$ is assumed. -/
 theorem pr_ne_top {P : Measure Ω} [IsFiniteMeasure P] {X : I → Ω → ℕ}
@@ -111,9 +114,10 @@ theorem pr_ne_top {P : Measure Ω} [IsFiniteMeasure P] {X : I → Ω → ℕ}
       _ ≤ ∫⁻ _, 1 ∂P := lintegral_mono fun ω => by exact_mod_cast hle a ω
       _ = P Set.univ := by simp
 
-/-- **The index set of the dependent Bernoulli setting is countable.** Let $P$ be a measure on
-$\Omega$, let $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in the natural
-numbers, and let $B_\alpha \subseteq I$ for every $\alpha \in I$. Suppose that they form the
+/-- **The index set of the dependent Bernoulli setting is countable.** Let $P$ be a measure on a
+measurable space $\Omega$, let $I$ be a set, let $X_\alpha$, $\alpha \in I$, be functions on
+$\Omega$ with values in the natural numbers, and let $B_\alpha \subseteq I$ for every
+$\alpha \in I$. Suppose that they form the
 dependent Bernoulli setting: $I$ is nonempty, every $X_\alpha$ is measurable with values in
 $\{0, 1\}$, every mean $p_\alpha = \int X_\alpha \, dP$ (a lower Lebesgue integral) is positive,
 $\sum_{\alpha \in I} p_\alpha < \infty$, and $\alpha \in B_\alpha$ for every $\alpha$. Then $I$ is
@@ -152,8 +156,9 @@ theorem toNat_tsum_natCast {ι : Type*} (n : ι → ℕ) :
   cases (∑' i, (n i : ℕ∞)) using ENat.recTopCoe <;> simp
 
 /-- **A countable sum of measurable functions with values in the natural numbers is
-measurable.** Let $\iota$ be countable and let $f_i$, $i \in \iota$, be measurable functions on
-$\Omega$ with values in the natural numbers (every subset of which is measurable). Then the
+measurable.** Let $\iota$ be a countable set, let $\Omega$ be a measurable space, and let $f_i$,
+$i \in \iota$, be measurable functions on $\Omega$ with values in the natural numbers (every
+subset of which is measurable). Then the
 function $\omega \mapsto \sum_i f_i(\omega)$, with values in $\mathbb{N} \cup \{\infty\}$ (every
 subset of which is measurable), is measurable. -/
 theorem measurable_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Countable ι]

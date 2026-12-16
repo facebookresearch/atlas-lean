@@ -549,18 +549,31 @@ section Main
 
 variable {Ω I : Type*} [MeasurableSpace Ω]
 
-/-- **Poisson process approximation for countably many indicators.** Let `I` be countable, `P` a
-probability measure and `X_α`, `α ∈ I`, measurable with values in `{0, 1}`, whose means
-`p_α = E X_α` (`ProbabilityTheory.ChenStein.pr`) have a finite sum `λ = ∑_α p_α`, and let
-`α ∈ B_α ⊆ I` for every `α`. Then the law of the process `(X_α)_{α ∈ I}` and the law of independent
-Poisson variables `(Y_α)` of means `p_α` satisfy `‖L(X) - L(Y)‖ ≤ 2(2b₁ + 2b₂ + b₃)`, where
-`‖μ - ν‖` is Mathlib's total variation distance `MeasureTheory.tvDist`, which takes values in
-`[0, 2]` on probability measures, and the coefficients `b₁`, `b₂`, `b₃` lie in `[0, ∞]`. Unlike
-the dependent Bernoulli setting, `I` may be empty and some means may be `0`.
+/-- **Poisson process approximation for countably many indicators.** Let $I$ be a countable set,
+possibly empty, let $P$ be a probability measure on a measurable space $\Omega$, and for each
+$\alpha \in I$ let $X_\alpha$ be a measurable function on $\Omega$ with values in $\{0, 1\}$ and
+mean $p_\alpha = E X_\alpha$, where some $p_\alpha$ may be $0$, such that
+$\lambda = \sum_{\alpha \in I} p_\alpha < \infty$. For each $\alpha$ let $B_\alpha \subseteq I$
+contain $\alpha$, and let
+
+$$b_1 = \sum_\alpha \sum_{\beta \in B_\alpha} p_\alpha p_\beta, \qquad
+b_2 = \sum_\alpha \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta),$$
+
+$$b_3 = \sum_\alpha
+E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert,$$
+
+each in $[0, \infty]$. If $(Y_\alpha)_{\alpha \in I}$ are independent Poisson variables with means
+$p_\alpha$, the laws of $(X_\alpha)_{\alpha \in I}$ and $(Y_\alpha)_{\alpha \in I}$ satisfy
+
+$$\|\mathcal L(X) - \mathcal L(Y)\| \le 2 (2 b_1 + 2 b_2 + b_3),$$
+
+where $\|\mu - \nu\|$ is the total variation of $\mu - \nu$, that is
+$2 \sup_A \lvert \mu(A) - \nu(A) \rvert$ over measurable sets $A$, at most $2$.
 
 Source: [R. Arratia, L. Goldstein and L. Gordon, *Two Moments Suffice for Poisson Approximations:
-The Chen-Stein Method* (Theorem 2, p. 11)][arratia1989two], for positive means and `λ > 0`; the
-extension to an empty `I` and to means equal to `0` is derived here. -/
+The Chen-Stein Method* (Theorem 2, p. 11)][arratia1989two], for a nonempty index set and positive
+means, so that $\lambda > 0$; the extension to an empty index set and to means equal to $0$ is
+derived here. -/
 public theorem tvDist_process_le_of_countable [Countable I] (P : Measure Ω)
     [IsProbabilityMeasure P] (X : I → Ω → ℕ) (B : I → Set I) (hmeas : ∀ a, Measurable (X a))
     (hle : ∀ a ω, X a ω ≤ 1) (hsum : ∑' a, pr P X a ≠ ⊤) (hmem : ∀ a, a ∈ B a) :
