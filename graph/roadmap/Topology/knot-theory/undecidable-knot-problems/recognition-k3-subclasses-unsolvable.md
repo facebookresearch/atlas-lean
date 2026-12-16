@@ -14,10 +14,10 @@ Work in the PL category with locally flat embeddings. For $n \ge 0$, an $n$-knot
 
 ## Expansion
 
-- Prove that the set of finite presentations of groups in $\mathcal{K}_3$ is recursively enumerable (González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.8).
+- Prove that the set of [finite presentations](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of groups in $\mathcal{K}_3$ is recursively enumerable (González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.8).
 - Prove that a [finitely presented group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) $G$ lies in $\mathcal{K}_3$ if and only if $H_1(G) \cong \mathbb{Z}$, $H_2(G) = 0$ and $G$ is the normal closure of one of its elements (used without proof in González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.1, citing Kervaire).
 - Prove that if a group $K$ has [commutator subgroup](../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md) $K'$ with $H_1(K'; \mathbb{Q}) = 0$ and $H_2(K'; \mathbb{Q}) \neq 0$, then $K \notin \mathcal{K}_2$ (used without proof in González-Acuña, Gordon and Simon, 2010, Section 3, proof of Theorem 3.6, citing Farber, Hillman and Milnor).
-- Prove that there is a computable function that takes a finite presentation of a group $G$ and produces a finite presentation of a group $K \in \mathcal{K}_3$ with $K \cong \mathbb{Z}$ if $G$ is trivial and $K \notin \mathcal{K}_2$ if $G$ is nontrivial (González-Acuña, Gordon and Simon, 2010, Section 3, Theorem 3.6).
+- Prove that there is a computable function that takes a [finite presentation](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a group $G$ and produces a [finite presentation](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a group $K \in \mathcal{K}_3$ with $K \cong \mathbb{Z}$ if $G$ is trivial and $K \notin \mathcal{K}_2$ if $G$ is nontrivial (González-Acuña, Gordon and Simon, 2010, Section 3, Theorem 3.6).
 
 ## Sources
 

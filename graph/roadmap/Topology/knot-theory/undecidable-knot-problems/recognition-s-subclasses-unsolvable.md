@@ -16,9 +16,9 @@ Work in the PL category with locally flat embeddings. For $n \ge 0$, an $n$-knot
 
 ## Expansion
 
-- Prove that the set of finite presentations of groups in $\mathcal{S}$ is recursively enumerable (González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.8).
-- Prove that a [finitely presented group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) $G$ lies in $\mathcal{S}$ if and only if $H_1(G) \cong \mathbb{Z}$ and $G$ has a Wirtinger presentation, that is, a finite presentation in which every relator has the form $x_i^{-1} w^{-1} x_j w$ for generators $x_i, x_j$ and a word $w$ (used without proof in González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.3, citing Simon).
-- Prove that there is a computable function that takes a finite presentation of a group $G$ and produces a finite presentation of a group $K \in \mathcal{S}$ with $K \cong \mathbb{Z}$ if $G$ is trivial and $K \notin \mathcal{K}_3$ if $G$ is nontrivial (González-Acuña, Gordon and Simon, 2010, Section 3, Theorem 3.8).
+- Prove that the set of [finite presentations](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of groups in $\mathcal{S}$ is recursively enumerable (González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.8).
+- Prove that a [finitely presented group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) $G$ lies in $\mathcal{S}$ if and only if $H_1(G) \cong \mathbb{Z}$ and $G$ has a Wirtinger presentation, that is, a [finite presentation](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) in which every relator has the form $x_i^{-1} w^{-1} x_j w$ for generators $x_i, x_j$ and a word $w$ (used without proof in González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.3, citing Simon).
+- Prove that there is a computable function that takes a [finite presentation](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a group $G$ and produces a [finite presentation](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a group $K \in \mathcal{S}$ with $K \cong \mathbb{Z}$ if $G$ is trivial and $K \notin \mathcal{K}_3$ if $G$ is nontrivial (González-Acuña, Gordon and Simon, 2010, Section 3, Theorem 3.8).
 
 ## Sources
 
