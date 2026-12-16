@@ -18,8 +18,8 @@ For an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q` at an exact d
 * `ModularForm.AtkinLehnerDatum.sqSL W`: the matrix
   `γ₀ = !![q a² + R b, b (a + 1); N (a + 1), R b + q]` of `SL(2, ℤ)`;
 * `ModularForm.AtkinLehnerDatum.sqSL_mem`: `γ₀ ∈ Γ₀(N)`;
-* `ModularForm.AtkinLehnerDatum.alGL_mul_alGL`: in `GL(2, ℝ)`, the square of the matrix of `W` is
-  `γ₀` times the scalar `q`.
+* `ModularForm.AtkinLehnerDatum.alGL_mul_alGL`: if `N ≥ 1`, then in `GL(2, ℝ)` the square of
+  `W.alGL` is the image of `W.sqSL` times the scalar `q`.
 
 It also shows that a datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`
 (`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`).
