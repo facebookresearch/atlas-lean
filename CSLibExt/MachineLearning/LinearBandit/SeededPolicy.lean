@@ -69,18 +69,20 @@ namespace Cslib.MachineLearning.LinearBandit
 
 variable {d : ℕ}
 
-/-- A history of `t` rounds of a `d`-dimensional linear bandit: the actions `a_1, …, a_t ∈ ℝ^d`
-and the rewards `x_1, …, x_t ∈ ℝ`, as a map `Fin t → (Fin d → ℝ) × ℝ` whose coordinate `s` holds
-round `s + 1`, the pair `(a_{s+1}, x_{s+1})`. It carries the product of the Borel σ-algebras. -/
+/-- A history of $t$ rounds of a $d$-dimensional linear bandit: the actions
+$a_1, \dots, a_t \in \mathbb{R}^d$ and the rewards $x_1, \dots, x_t \in \mathbb{R}$, as a sequence
+of $t$ pairs whose entry $s$, for $s = 0, \dots, t - 1$, is the pair $(a_{s+1}, x_{s+1})$ of round
+$s + 1$. It carries the product of the Borel σ-algebras. -/
 abbrev History (d t : ℕ) : Type := Fin t → (Fin d → ℝ) × ℝ
 
-/-- **Seeded linear-bandit policy.** Fix a dimension `d`, a measurable space `Ω` and an action set
-`𝒜 ⊆ ℝ^d`. A seeded policy on `𝒜` is a probability measure `ξ` on `Ω` (`seedLaw`), the law of the
-seed, together with an action `action r t h ∈ 𝒜` for each seed `r ∈ Ω`, each round `t + 1` and
-each history `h` of the first `t` rounds, such that for every `t` the map `(r, h) ↦ action r t h`
-is measurable for the product σ-algebra on `Ω × History d t`. An execution draws a seed `r` from
-`ξ` once and then plays, at round `t + 1`, the action `action r t h`, where `h` is the history of
-its first `t` rounds. Vectors of `ℝ^d` are maps `Fin d → ℝ`.
+/-- **Seeded linear-bandit policy.** Fix a dimension $d$, a measurable space $\Omega$ of seeds and
+an action set $\mathcal{A} \subseteq \mathbb{R}^d$. A seeded policy on $\mathcal{A}$ is a
+probability measure $\xi$ on $\Omega$, the law of the seed, together with an action
+$a_r(t, h) \in \mathcal{A}$ for each seed $r \in \Omega$, each round $t + 1$ and each history $h$
+of the first $t$ rounds, such that for every $t$ the map $(r, h) \mapsto a_r(t, h)$ is measurable
+for the product σ-algebra on pairs of a seed and a history of $t$ rounds. An execution draws a seed
+$r$ from $\xi$ once and then plays, at round $t + 1$, the action $a_r(t, h)$, where $h$ is the
+history of its first $t$ rounds.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Definition 1, p. 2, and Section 5, p. 7)][esfandiari2023replicable], where
@@ -102,12 +104,12 @@ structure SeededPolicy (Ω : Type*) [MeasurableSpace Ω] (d : ℕ) (𝒜 : Set (
 
 attribute [instance] SeededPolicy.isProbabilityMeasure_seedLaw
 
-/-- **Run of an action rule on a linear bandit.** Let `g` be an action rule, where `g t h ∈ ℝ^d`
-is the action of round `t + 1` after a history `h` of `t` rounds, let `θ ∈ ℝ^d` and let
-`η_1, η_2, … ∈ ℝ` be noise values. Then `run g θ η n` is the history of `n` rounds in which round
-`t + 1` plays the action `a = g t h`, where `h` is the history of the first `t` rounds, and
-receives the reward `⟨θ, a⟩ + η_{t+1}`; for `n = 0` it is the empty history. In Lean, `η t` is the
-noise of round `t + 1` and `⟨θ, a⟩` is `θ ⬝ᵥ a`. -/
+/-- **Run of an action rule on a linear bandit.** Let $g$ be an action rule, where
+$g(t, h) \in \mathbb{R}^d$ is the action of round $t + 1$ after a history $h$ of $t$ rounds, let
+$\theta \in \mathbb{R}^d$ and let $\eta_1, \eta_2, \dots \in \mathbb{R}$ be noise values. The run of
+$g$ for $n$ rounds is the history of $n$ rounds in which round $t + 1$ plays the action
+$a = g(t, h)$, where $h$ is the history of the first $t$ rounds, and receives the reward
+$\langle \theta, a \rangle + \eta_{t+1}$; for $n = 0$ it is the empty history. -/
 noncomputable def run (g : (t : ℕ) → History d t → Fin d → ℝ) (θ : Fin d → ℝ) (η : ℕ → ℝ) :
     (n : ℕ) → History d n
   | 0 => default
@@ -178,22 +180,27 @@ theorem run_apply_fst_mem (θ : Fin d → ℝ) (η : ℕ → ℝ) (r : Ω) (n : 
   rw [run_apply_fst]
   exact π.action_mem r u _
 
-/-- **Replicability on a linear bandit.** Let `π` be a seeded policy on `𝒜 ⊆ ℝ^d` with seed law
-`ξ`, let `θ ∈ ℝ^d`, let `N_1, N_2, …` be measures on `ℝ`, let `n` be a horizon and let `ρ ∈ ℝ`.
-Let `N^∞ = ⊗_t N_t` be the law of a noise sequence `η = (η_1, η_2, …)` with independent
-coordinates `η_t ~ N_t` (`Measure.infinitePi N`), and for a seed `r` let `a_t(r, η)` be the action
-of round `t` of `run (π.action r) θ η n`, the execution with the seed `r` on the linear bandit with
-parameter `θ`, which gives the reward `⟨θ, a⟩ + η_t` to the action `a` played at round `t`. The
-policy is `ρ`-replicable at horizon `n` on this bandit when
+/-- **Replicability on a linear bandit.** Let $\pi$ be a seeded policy on
+$\mathcal{A} \subseteq \mathbb{R}^d$ with seed law $\xi$ and actions $a_r(t, h)$, let
+$\theta \in \mathbb{R}^d$, let $N_1, N_2, \dots$ be measures on $\mathbb{R}$, let $n$ be a horizon
+and let $\rho \in \mathbb{R}$. Let $N^\infty = \bigotimes_t N_t$ be the law of a noise sequence
+$\eta = (\eta_1, \eta_2, \dots)$ with independent coordinates $\eta_t \sim N_t$, and for a seed $r$
+let $a_t(r, \eta)$ be the action of round $t$ of the run of the action rule
+$(t, h) \mapsto a_r(t, h)$ for $n$ rounds, the execution with the seed $r$ on the linear bandit
+with parameter $\theta$, which gives the reward $\langle \theta, a \rangle + \eta_t$ to the action
+$a$ played at round $t$. The policy is $\rho$-replicable at horizon $n$ on this bandit when
 
-`1 - ρ ≤ ∫ (N^∞ ⊗ N^∞) {(η, η') : a_t(r, η) = a_t(r, η') for t = 1, …, n} dξ(r)`:
+$$
+1 - \rho \le \int (N^\infty \otimes N^\infty)\bigl\{(\eta, \eta') : a_t(r, \eta) = a_t(r, \eta')
+\text{ for } t = 1, \dots, n\bigr\}\, d\xi(r):
+$$
 
-two executions that share the seed `r ~ ξ`, but see independent noise sequences `η, η' ~ N^∞`,
-play the same actions in rounds `1, …, n` with probability at least `1 - ρ`. The integral is the
-lower Lebesgue integral of `[0, ∞]`-valued functions (`lintegral`), and the left side is
-`ENNReal.ofReal (1 - ρ)`, which is `0` for `ρ ≥ 1`. `Measure.infinitePi N` is the product measure
-when every `N_t` is a probability measure, and the zero measure otherwise. In Lean, `N t` is the
-law of the noise of round `t + 1`.
+two executions that share the seed $r \sim \xi$, but see independent noise sequences
+$\eta, \eta' \sim N^\infty$, play the same actions in rounds $1, \dots, n$ with probability at least
+$1 - \rho$. The integral is the lower Lebesgue integral of functions with values in $[0, \infty]$,
+and the left side is read in $[0, \infty]$ as $\max(1 - \rho, 0)$, which is $0$ for $\rho \ge 1$.
+The measure $N^\infty$ is the product measure when every $N_t$ is a probability measure, and the
+zero measure otherwise.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Definition 1, p. 2, and Section 5, p. 7)][esfandiari2023replicable]:
@@ -203,21 +210,28 @@ def IsReplicable (θ : Fin d → ℝ) (N : ℕ → Measure ℝ) (n : ℕ) (ρ : 
   ENNReal.ofReal (1 - ρ) ≤ ∫⁻ r, ((Measure.infinitePi N).prod (Measure.infinitePi N))
     {p | ∀ t, (run (π.action r) θ p.1 n t).1 = (run (π.action r) θ p.2 n t).1} ∂π.seedLaw
 
-/-- **Expected regret on a linear bandit.** Let `π` be a seeded policy on `𝒜 ⊆ ℝ^d` with seed law
-`ξ`, let `θ ∈ ℝ^d`, let `N_1, N_2, …` be measures on `ℝ` and let `n` be a horizon. With
-`N^∞ = ⊗_t N_t` (`Measure.infinitePi N`) and `a_t(r, η)` the action of round `t` of
-`run (π.action r) θ η n`, the expected regret of `π` at horizon `n` is
+/-- **Expected regret on a linear bandit.** Let $\pi$ be a seeded policy on
+$\mathcal{A} \subseteq \mathbb{R}^d$ with seed law $\xi$, let $\theta \in \mathbb{R}^d$, let
+$N_1, N_2, \dots$ be measures on $\mathbb{R}$ and let $n$ be a horizon. With
+$N^\infty = \bigotimes_t N_t$ and $a_t(r, \eta)$ the action of round $t$ of the execution with the
+seed $r$ and the noise sequence $\eta$, as for replicability on a linear bandit, the expected regret
+of $\pi$ at horizon $n$ is
 
-`n sup_{a ∈ 𝒜} ⟨θ, a⟩ - ∫ ∫ ∑_{t=1}^n ⟨θ, a_t(r, η)⟩ dN^∞(η) dξ(r)`,
+$$
+n \sup_{a \in \mathcal{A}} \langle \theta, a \rangle - \int \int \sum_{t=1}^n
+\langle \theta, a_t(r, \eta) \rangle \, dN^\infty(\eta)\, d\xi(r),
+$$
 
-the expectation being over the seed `r ~ ξ` and, independently, the noise sequence `η ~ N^∞`. The
-supremum is `sSup` in `ℝ`, which is `0` for an empty set or a set that is not bounded above, and
-the integrals are Bochner integrals. `Measure.infinitePi N` is the product measure when every `N_t`
-is a probability measure, and the zero measure otherwise.
+the expectation being over the seed $r \sim \xi$ and, independently, the noise sequence
+$\eta \sim N^\infty$. The supremum is taken in $\mathbb{R}$ with the convention that it is $0$ for
+an empty set or a set that is not bounded above, and the integrals are Bochner integrals. The
+measure $N^\infty$ is the product measure when every $N_t$ is a probability measure, and the zero
+measure otherwise.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Section 5, p. 7)][esfandiari2023replicable], which writes the expected
-regret as `𝔼[R_T] = T sup_{a ∈ 𝒜} ⟨θ⋆, a⟩ - 𝔼[∑_{t=1}^T ⟨θ⋆, a_t⟩]`. -/
+regret as $\mathbb{E}[R_T] = T \sup_{a \in \mathcal{A}} \langle \theta^\star, a \rangle -
+\mathbb{E}\bigl[\sum_{t=1}^T \langle \theta^\star, a_t \rangle\bigr]$. -/
 noncomputable def expectedRegret (θ : Fin d → ℝ) (N : ℕ → Measure ℝ) (n : ℕ) : ℝ :=
   n * sSup ((fun b ↦ θ ⬝ᵥ b) '' 𝒜) -
     ∫ r, ∫ η, ∑ t : Fin n, θ ⬝ᵥ (run (π.action r) θ η n t).1 ∂Measure.infinitePi N ∂π.seedLaw
@@ -233,12 +247,13 @@ theorem IsReplicable.mono {π : SeededPolicy Ω d 𝒜} {θ : Fin d → ℝ} {N 
     {ρ ρ' : ℝ} (h : π.IsReplicable θ N n ρ) (hρ : ρ ≤ ρ') : π.IsReplicable θ N n ρ' :=
   (ENNReal.ofReal_le_ofReal (by linarith)).trans h
 
-/-- **Seeded linear-bandit policies whose actions ignore the history are replicable.** Let `π` be
-a seeded policy on `𝒜 ⊆ ℝ^d` whose action at each round depends only on the seed and the round, not
-on the history: `action r t h = action r t h'` for every seed `r`, round `t + 1` and histories `h`,
-`h'` of the first `t` rounds. Then for every `θ ∈ ℝ^d`, all probability measures `N_1, N_2, …` on
-`ℝ` and every horizon `n`, `π` is `0`-replicable (`IsReplicable`): two executions that share the
-seed play the same actions, whatever the noise.
+/-- **Seeded linear-bandit policies whose actions ignore the history are replicable.** Let $\pi$ be
+a seeded policy on $\mathcal{A} \subseteq \mathbb{R}^d$ whose action at each round depends only on
+the seed and the round, not on the history: $a_r(t, h) = a_r(t, h')$ for every seed $r$, round
+$t + 1$ and histories $h$, $h'$ of the first $t$ rounds. Then for every $\theta \in \mathbb{R}^d$,
+all probability measures $N_1, N_2, \dots$ on $\mathbb{R}$ and every horizon $n$, $\pi$ is
+$0$-replicable on the linear bandit with parameter $\theta$ and noise laws $N_t$: two executions
+that share the seed play the same actions, whatever the noise.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Section 1, p. 2)][esfandiari2023replicable], which remarks, for multi-armed

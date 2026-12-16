@@ -66,19 +66,19 @@ open MeasureTheory ProbabilityTheory Finset
 
 namespace Cslib.MachineLearning.Bandit
 
-/-- **Seeded bandit policy.** Fix `k` arms and a measurable space `Ω`. A seeded policy is a
-probability measure `ξ` on `Ω` (`seedLaw`), the law of the seed, together with an arm
-`arm r t h ∈ Fin k` for each seed `r ∈ Ω`, each round `t + 1` and each history `h` of the first
-`t` rounds, such that for every `t` the map `(r, h) ↦ arm r t h` is measurable for the product
-σ-algebra on `Ω × History k t`. An execution draws a seed `r` from `ξ` once and then pulls, at
-round `t + 1`, the arm `arm r t h`, where `h` is the history of its first `t` rounds. In Lean,
-arms and rounds are counted from `0`, as in `History`.
+/-- **Seeded bandit policy.** Fix $k$ arms, numbered $0, \dots, k - 1$, and a measurable space
+$\Omega$ of seeds. A seeded policy is a probability measure $\xi$ on $\Omega$, the law of the seed,
+together with an arm $A_r(t, h)$ for each seed $r \in \Omega$, each round $t + 1$ and each history
+$h$ of the first $t$ rounds (their arms and rewards), such that for every $t$ the map
+$(r, h) \mapsto A_r(t, h)$ is measurable for the product σ-algebra on pairs of a seed and a history
+of $t$ rounds. An execution draws a seed $r$ from $\xi$ once and then pulls, at round $t + 1$, the
+arm $A_r(t, h)$, where $h$ is the history of its first $t$ rounds.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
-*Replicable Bandits* (Definition 1, p. 2)][esfandiari2023replicable], where the arm of round `t`
-is `A(a_1, r_1, …, a_{t-1}, r_{t-1}; ξ)`, a function of the earlier arms `a_s` and rewards `r_s`
-and of the internal randomness, which the source writes `ξ` and which is the seed here, not its
-law. The source puts no σ-algebra on the internal randomness; the joint measurability is added
+*Replicable Bandits* (Definition 1, p. 2)][esfandiari2023replicable], where the arm of round $t$
+is $A(a_1, r_1, \dots, a_{t-1}, r_{t-1}; \xi)$, a function of the earlier arms $a_s$ and rewards
+$r_s$ and of the internal randomness, which the source writes $\xi$ and which is the seed here, not
+its law. The source puts no σ-algebra on the internal randomness; the joint measurability is added
 here. -/
 structure SeededPolicy (Ω : Type*) [MeasurableSpace Ω] (k : ℕ) where
   /-- The law `ξ` of the seed. -/
@@ -101,9 +101,10 @@ variable {Ω : Type*} [MeasurableSpace Ω] {k : ℕ} (π : SeededPolicy Ω k)
 theorem measurable_arm_apply (r : Ω) (t : ℕ) : Measurable (π.arm r t) :=
   (π.measurable_arm t).comp measurable_prodMk_left
 
-/-- **The policy of a seed.** For a seeded policy `π` and a seed `r`, `π.policy r` is the policy
-of the canonical bandit model whose kernel at round `t + 1` maps each history `h` of the first `t`
-rounds to the point mass at the arm `arm r t h` (`Kernel.deterministic`). -/
+/-- **The policy of a seed.** For a seeded policy with arms $A_r(t, h)$ and a seed $r$, the
+policy of the canonical bandit model whose kernel at round $t + 1$ maps each history $h$ of the
+first $t$ rounds to the point mass at the arm $A_r(t, h)$: the deterministic policy that follows
+the seed $r$. -/
 noncomputable def policy (r : Ω) : Policy k where
   kernel t := Kernel.deterministic (π.arm r t) (π.measurable_arm_apply r t)
   isMarkovKernel_kernel t := Kernel.isMarkovKernel_deterministic (π.measurable_arm_apply r t)
@@ -112,40 +113,47 @@ theorem policy_kernel (r : Ω) (t : ℕ) :
     (π.policy r).kernel t = Kernel.deterministic (π.arm r t) (π.measurable_arm_apply r t) :=
   rfl
 
-/-- **Replicability on a stochastic bandit.** Let `π` be a seeded policy with seed law `ξ`, let
-`ν` be a stochastic `k`-armed bandit, let `n` be a horizon and let `ρ ∈ ℝ`. For a seed `r`, let
-`ℙ_r = canonicalLaw ν (π.policy r) n` be the law of the history of `n` rounds of the policy of
-the seed `r` on `ν`. The policy is `ρ`-replicable at horizon `n` on `ν` when
+/-- **Replicability on a stochastic bandit.** Let $\pi$ be a seeded policy with seed law $\xi$,
+let $\nu$ be a stochastic bandit with $k$ arms, let $n$ be a horizon and let $\rho \in \mathbb{R}$.
+For a seed $r$, let $\mathbb{P}_r$ be the law of the history of $n$ rounds of the policy of the seed
+$r$ on $\nu$, in the canonical bandit model. The policy is $\rho$-replicable at horizon $n$ on $\nu$
+when
 
-`1 - ρ ≤ ∫ (ℙ_r ⊗ ℙ_r) {(h, h') : A_t(h) = A_t(h') for t = 1, …, n} dξ(r)`,
+$$
+1 - \rho \le \int (\mathbb{P}_r \otimes \mathbb{P}_r)\bigl\{(h, h') : a_t(h) = a_t(h')
+\text{ for } t = 1, \dots, n\bigr\}\, d\xi(r),
+$$
 
-where `A_t(h)` is the arm of round `t` of a history `h` and `ℙ_r ⊗ ℙ_r` is the product measure:
-two executions of `n` rounds that share the seed `r ~ ξ`, and are independent given the seed,
-pull the same sequence of arms with probability at least `1 - ρ`. The integral is the lower
-Lebesgue integral of `[0, ∞]`-valued functions (`lintegral`), and the left side is
-`ENNReal.ofReal (1 - ρ)`, which is `0` for `ρ ≥ 1`.
+where $a_t(h)$ is the arm of round $t$ of a history $h$ and $\mathbb{P}_r \otimes \mathbb{P}_r$ is
+the product measure: two executions of $n$ rounds that share the seed $r \sim \xi$, and are
+independent given the seed, pull the same sequence of arms with probability at least $1 - \rho$.
+The integral is the lower Lebesgue integral of functions with values in $[0, \infty]$, and the left
+side is read in $[0, \infty]$ as $\max(1 - \rho, 0)$, which is $0$ for $\rho \ge 1$.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Definition 1, p. 2)][esfandiari2023replicable], which asks this, for
-`ρ ∈ [0, 1]`, on every stochastic bandit whose reward laws are supported on `[0, 1]`. -/
+$\rho \in [0, 1]$, on every stochastic bandit whose reward laws are supported on $[0, 1]$. -/
 def IsReplicable (ν : StochasticBandit k) (n : ℕ) (ρ : ℝ) : Prop :=
   ENNReal.ofReal (1 - ρ) ≤ ∫⁻ r, ((canonicalLaw ν (π.policy r) n).prod
     (canonicalLaw ν (π.policy r) n)) {p | ∀ t, (p.1 t).1 = (p.2 t).1} ∂π.seedLaw
 
-/-- **Expected regret of a seeded policy.** Let `π` be a seeded policy with seed law `ξ`, let `ν`
-be a stochastic bandit with `k ≥ 1` arms and let `n` be a horizon. The expected regret of `π` at
-horizon `n` on `ν` is
+/-- **Expected regret of a seeded policy.** Let $\pi$ be a seeded policy with seed law $\xi$, let
+$\nu$ be a stochastic bandit with $k \ge 1$ arms and let $n$ be a horizon. The expected regret of
+$\pi$ at horizon $n$ on $\nu$ is
 
-`∫ R_n(ν, π_r) dξ(r)`,
+$$
+\int R_n(\nu, \pi_r)\, d\xi(r),
+$$
 
-the average over the seed `r ~ ξ` of the regret `R_n(ν, π_r) = n μ* - 𝔼_{ν,π_r}[∑_{t ≤ n} X_t]`
-(`regret`) of the policy `π_r = π.policy r` of the seed, where `μ*` is the largest mean of the
-arms and `X_t` is the reward of round `t`. The integral over the seed is a Bochner integral, as
-are the means and the expectation in `regret`.
+the average over the seed $r \sim \xi$ of the regret
+$R_n(\nu, \pi_r) = n\mu^* - \mathbb{E}_{\nu, \pi_r}\bigl[\sum_{t \le n} X_t\bigr]$ of the policy
+$\pi_r$ of the seed $r$, where $\mu^*$ is the largest mean of the arms and $X_t$ is the reward of
+round $t$. The integral over the seed is a Bochner integral, as are the means and the expectation
+in the regret.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Section 1, pp. 2–3)][esfandiari2023replicable], which writes the expected
-regret as `𝔼[R_T] = T max_a μ_a - 𝔼[∑_{t=1}^T μ_{a_t}]`. -/
+regret as $\mathbb{E}[R_T] = T \max_a \mu_a - \mathbb{E}\bigl[\sum_{t=1}^T \mu_{a_t}\bigr]$. -/
 noncomputable def expectedRegret [NeZero k] (ν : StochasticBandit k) (n : ℕ) : ℝ :=
   ∫ r, regret ν (π.policy r) n ∂π.seedLaw
 
@@ -177,12 +185,11 @@ theorem IsReplicable.mono {π : SeededPolicy Ω k} {ν : StochasticBandit k} {n 
     (h : π.IsReplicable ν n ρ) (hρ : ρ ≤ ρ') : π.IsReplicable ν n ρ' :=
   (ENNReal.ofReal_le_ofReal (by linarith)).trans h
 
-/-- **Seeded policies whose arms ignore the history are replicable.** Let `π` be a seeded policy
-for `k` arms whose arm at each round depends only on the seed and the round, not on the history:
-`arm r t h = arm r t h'` for every seed `r`, round `t + 1` and histories `h`, `h'` of the first `t`
-rounds. Then `π` is `0`-replicable (`IsReplicable`) at every horizon `n` on every stochastic
-`k`-armed bandit `ν`: two executions that share the seed pull the same sequence of arms almost
-surely.
+/-- **Seeded policies whose arms ignore the history are replicable.** Let $\pi$ be a seeded policy
+for $k$ arms whose arm at each round depends only on the seed and the round, not on the history:
+$A_r(t, h) = A_r(t, h')$ for every seed $r$, round $t + 1$ and histories $h$, $h'$ of the first
+$t$ rounds. Then $\pi$ is $0$-replicable at every horizon $n$ on every stochastic bandit $\nu$ with
+$k$ arms: two executions that share the seed pull the same sequence of arms almost surely.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Section 1, p. 2)][esfandiari2023replicable], which remarks that an algorithm
