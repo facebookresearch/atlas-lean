@@ -81,7 +81,7 @@ private theorem tensorMap_integralClosure_mem_bot (R K : Type u) [CommRing R]
     exact add_mem ha hb
 
 private theorem smooth_integrallyClosed_in_genericFibre (R K : Type u) [CommRing R]
-    [IsDomain R] [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S] :
     integralClosure S (S ⊗[R] K) = ⊥ := by
   refine le_antisymm ?_ bot_le
@@ -95,7 +95,7 @@ private theorem smooth_integrallyClosed_in_genericFibre (R K : Type u) [CommRing
   exact tensorMap_integralClosure_mem_bot R K S y
 
 private theorem exists_algebraMap_eq_of_isIntegral_genericFibre (R K : Type u) [CommRing R]
-    [IsDomain R] [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S]
     {x : S ⊗[R] K} (hx : IsIntegral S x) : ∃ s : S, algebraMap S (S ⊗[R] K) s = x := by
   have hmem : x ∈ integralClosure S (S ⊗[R] K) :=
