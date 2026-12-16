@@ -88,7 +88,11 @@ forecasts $p_t$ in a finite set $P$ and bits $y_t \in \{0, 1\}$ in the rounds $t
 the $\ell_1$ calibration error
 $\frac{1}{T} \sum_{v} \big| \sum_{t < T,\ p_t = v} (y_t - v) \big|$ (the outer sum over the
 distinct forecasts $v$ that occur) equals $\sum_{v \in P} |m_v - v n_v|$, where $n_v$ is the
-number of rounds $t$ with $p_t = v$ and $m_v$ the number of those with $y_t = 1$. -/
+number of rounds $t$ with $p_t = v$ and $m_v$ the number of those with $y_t = 1$.
+
+Source: derived here. The right side is the calibration error, with forecasts in a finite set,
+of [M. Qiao, G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*
+(§1.1)][qiao2021sidestepping]. -/
 theorem mul_l1CalibrationError_eq_sum {T : ℕ} (P : Finset ℝ) {p : Fin T → ℝ}
     (hp : ∀ t, p t ∈ P) (y : Fin T → Bool) :
     T * l1CalibrationError p y =
