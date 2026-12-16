@@ -24,11 +24,6 @@ In $A_{i-1}[T]$, divide the image of $f_i(T)$ by $T-u_i$ to obtain the residual 
 
 Use root adjunction for a monic polynomial, exact division by the corresponding linear factor, and extension of a map one stage at a time for a given complete ordered factorization.
 
-## Related results
-
-- [Maps from the universal ring classify ordered factorizations](https://github.com/facebookresearch/atlas-lean/blob/f5861ab4cc2345418a431bf9987f1606c836ef60/graph/roadmap/RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/universal-factorization-rings/maps-and-factorizations.md)
-- [The universal factorization ring for a fixed monic polynomial](https://github.com/facebookresearch/atlas-lean/blob/f5861ab4cc2345418a431bf9987f1606c836ef60/graph/roadmap/RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/universal-factorization-rings/factorization-ring.md)
-
 ## Sources
 
 - T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75; arXiv:math/0211125v1, §1.7, pp. 4–5, for the descending construction and its universal property.
