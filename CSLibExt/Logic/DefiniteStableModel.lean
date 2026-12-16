@@ -33,7 +33,7 @@ interpretation.
 - M. Gelfond and V. Lifschitz, "The stable model semantics for logic programming", in
   *Logic Programming: Proceedings of the Fifth International Conference and Symposium*,
   MIT Press, 1988, pp. 1070–1080, https://www.cs.utexas.edu/~vl/papers/stable.ps,
-  Sections 2 and 3.
+  Sections 2 and 3 (not read; unverified).
 -/
 
 @[expose] public section
