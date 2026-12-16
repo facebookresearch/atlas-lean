@@ -79,11 +79,58 @@ class TitleLead(unittest.TestCase):
         for body in ("**Hasse bound**: the bound holds.\n", "**Hasse bound:** the bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
 
+    def test_a_bold_title_wrapped_over_the_lines_of_its_paragraph_goes_whole(self) -> None:
+        # As generate_wiki reads a bold title (BOLD_RUN); a blank line leaves the run unclosed, as the site reads it.
+        for body in ("**Hasse\nbound.** The bound holds.\n", "**Hasse\n    bound**: the bound holds.\n"):
+            self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
+        body = "**Hasse\n\nbound.** The bound holds.\n"
+        self.assertEqual(sync.without_title_lead("Hasse bound", body), body)
+
     def test_anything_else_stays_as_written(self) -> None:
         for title, body in (("Hasse bound", "**Hasse bound** is a bound.\n"), ("Hasse bound", "**Weil bound.** It holds.\n"),
                             ("Hasse bound", "**Hasse bound.** and more.\n"), ("Hasse bound", "**Hasse bound.**\n\n## Sources\n"),
                             ("Hasse bound", "The bound holds.\n")):
             self.assertEqual(sync.without_title_lead(title, body), body, body)
+
+
+# A title whose formula holds brackets and a LaTeX environment, as on a page of NumberTheory/modular-forms-q-series.
+HECKE = r"Agreement of $[\Gamma_0(N) \begin{pmatrix}1 & 0\\ 0 & p\end{pmatrix} \Gamma_0(N)]_k$"
+
+
+class MaskedItems(unittest.TestCase):
+    def test_a_bracket_in_a_formula_or_a_code_span_ends_no_label(self) -> None:
+        # The site reads a label's code spans and formulas before its link (masked_item), and so does own_page.
+        for item, page in (("- [On $(0,1]$](half.md)", "half.md"),
+                           ("- [On $[0,1]$ and \\[3\\]](closed.md)", "closed.md"),
+                           ("- [Inside \\((0,1]\\)](more.md)", "more.md"), ("- [In `C([0,1])`](code.md)", "code.md"),
+                           ("- [Agreement of $[\\Gamma \\begin{pmatrix}a\\end{pmatrix} \\Gamma]_k$](hecke.md)",
+                            "hecke.md")):
+            self.assertEqual(sync.own_page(item), page, item)
+        # A dollar sign that opens no formula leaves the item as written.
+        self.assertEqual(sync.masked_item("- [Costs $5 and $6](costs.md)"), "- [Costs $5 and $6](costs.md)")
+
+    def test_matched_brackets_in_a_label_open_no_link_of_their_own(self) -> None:
+        # Brackets an editor wrote in matched pairs, with no "(" right after, are the link's text, as the site reads
+        # them (ITEM_LABEL); a link inside a label is still the item's link, and a lone or escaped bracket ends nothing.
+        for item, page in (("- [The minimal maximum modulus of a monic polynomial on [-1, 1]](p.md)", "p.md"),
+                           ("- [The map α ↦ [M] ⌢ α](cap.md)", "cap.md"),
+                           ("- [[0,1]-valued scores](scores.md)", "scores.md"),
+                           ("- [x [y](y.md) z](on.md)", "y.md"), ("- [a] [b](b.md)", None), ("- [A\\](a.md)", None)):
+            self.assertEqual(sync.own_page(item), page, item)
+
+    def test_an_item_whose_formulas_or_code_hold_brackets_is_simple(self) -> None:
+        # simple_item reads an item as own_page does (masked_item): a folder page whose labels keep the brackets of
+        # their formulas and code stays a page the sync edits within. Read as written (a part list's copy), with no
+        # code read, such an item is still no simple one.
+        items = ["- [On $(0,1]$](half.md)", "- [Below $[0, n)$](open.md)", f"- [{HECKE}](hecke.md)",
+                 "- [In `C([0,1])`](code.md)", "- [Plain](plain.md)"]
+        self.assertTrue(sync.simple_page("# Topic\n\nProse.\n\n" + "\n".join(items), code=True))
+        self.assertEqual([sync.simple_item(item, code=True).group(2) for item in items],
+                         ["half.md", "open.md", "hecke.md", "code.md", "plain.md"])
+        self.assertEqual([bool(sync.simple_item(item)) for item in items], [False, False, False, False, True])
+        # A backtick run left open, or a backslash before a backtick, still keeps an item from being simple.
+        for item in ("- [On `(0,1]](half.md)", "- [On \\`$(0,1]$`](half.md)"):
+            self.assertIsNone(sync.simple_item(item, code=True), item)
 
 
 class CitationKeys(unittest.TestCase):
@@ -181,48 +228,6 @@ class Vault(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         return path
-
-
-class Seed(Vault):
-    def test_facts_move_to_annotations_and_text_stays(self) -> None:
-        article = wiki.ROADMAP / "Algebra" / "groups" / "lagrange.md"
-        wanted = wiki.ROADMAP / "Algebra" / "groups" / "conjecture.md"
-        field = wiki.ROADMAP / "Algebra" / "groups" / "README.md"
-        files = {
-            article: "---\narticle_id: af_000000000000000000000001\ndeclaration: theorem\norigin: cited\n"
-            "statement: formalized\nproof: formalized\nlean: Ext.lagrange\n---\n\n# Lagrange's theorem\n\nIt divides.\n\n"
-            "## Depends on\n\n- [Conjecture](conjecture.md)\n\n## Sources\n\n- [Book](https://example.org)\n",
-            wanted: "---\ndeclaration: theorem\n---\n\n# Conjecture\n\nOpen.\n\n## Depends on\n\nThis node has no prerequisites.\n",
-            field: "---\nnavigation: module\n---\n\n# Groups\n\n- [Lagrange's theorem](lagrange.md)\n",
-            wiki.VAULT / "atlas.json": "{}\n",
-            wiki.PAGE_MAP: "{}\n",
-        }
-        targets = [
-            SimpleNamespace(path=article, lean="Ext.lagrange", module=("Ext", "Groups"), names=["Ext.lagrange"]),
-            SimpleNamespace(path=wanted, lean=None, module=("Ext", "Groups"), names=["conjecture"]),
-        ]
-
-        def generate(titles, dependency_file, out):
-            out.extend(targets)
-            return files
-
-        with patch.object(wiki, "generate", generate):
-            pages, annotations = sync.seed({}, Path("deps.json"))
-        self.assertEqual(pages[article], "# Lagrange's theorem\n\nIt divides.\n\n## Sources\n\n- [Book](https://example.org)\n")
-        self.assertEqual(pages[wanted], "# Conjecture\n\nOpen.\n")
-        self.assertEqual(pages[field], "# Groups\n\n- [Lagrange's theorem](lagrange.md)\n")
-        self.assertNotIn(wiki.PAGE_MAP, pages)
-        self.assertEqual(pages[wiki.VAULT / "atlas.json"], "{}\n")
-        rows = annotations[sync.LINKS / "Algebra.jsonl"]
-        self.assertEqual(rows, [
-            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/README.md"}],
-             "extensions": {"org.autoform": {"navigation": "module"}}},
-            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/conjecture.md"}]},
-            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/lagrange.md"}],
-             "object": [{"location": {"declaration": "Ext.lagrange"}}],
-             "id": "af_000000000000000000000001",
-             "extensions": {"org.autoform": {"origin": "cited"}}},
-        ])
 
 
 class LeanFacts(Vault):
@@ -1964,6 +1969,56 @@ class Declarations(Vault):
             self.assertRegex(article_id, r"^af_[0-9a-f]{24}$")
         self.assertEqual(len(set(added + ["af_000000000000000000000001"])), 3)
 
+    def test_a_title_with_brackets_in_a_formula_is_listed_once_and_a_second_run_writes_nothing(self) -> None:
+        # A title's label keeps the brackets of its formulas as written (generate_wiki.link_text), and the sync reads
+        # them as the site does (own_page): each new page is listed once, in a folder the run makes and in one it has,
+        # and a second run writes nothing.
+        self.page("Algebra/groups/README.md", "# Groups\n\nProse.\n\n- [Old](old.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.page("Algebra/README.md", "# Algebra\n\n- [Groups](groups/README.md)\n")
+        self.annotate([self.about("Algebra/README.md"), self.about("Algebra/groups/README.md"),
+                       self.about("Algebra/groups/old.md", object=[{"location": {"declaration": "Ext.old"}}])])
+        targets = [declaration("Ext.old", "old", "Old", "Text."),
+                   declaration("Ext.closed", "closed", "On $[0,1]$ and [3]", "A statement."),
+                   declaration("Ext.half", "half", "On $(0,1]$", "A statement."),
+                   declaration("Other.open", "open", "Below $[0, n)$", "A statement.", module=("Other", "Open")),
+                   declaration("Other.more", "more", "Inside \\((0,1]\\)", "A statement.", module=("Other", "Open"))]
+        index = SimpleNamespace(declarations={target.lean: None for target in targets})
+        report = sync.apply_declarations(targets, index)
+        self.assertEqual(len(report["added"]), 4, report["added"])
+        written = {path: path.read_bytes() for path in sorted(wiki.VAULT.rglob("*")) if path.is_file()}
+        for added in report["added"]:
+            page = wiki.ROADMAP / added.split(" -> ")[1]
+            readme = page.parent / "README.md"
+            items = [line for line in readme.read_text().splitlines() if line.endswith(f"]({page.name})")]
+            self.assertEqual(len(items), 1, (added, readme.read_text()))
+            self.assertIn(page.name, sync.listed_links(readme))
+        self.assertEqual(sync.apply_declarations(targets, index)["added"], [])
+        self.assertEqual({path: path.read_bytes() for path in sorted(wiki.VAULT.rglob("*")) if path.is_file()}, written)
+
+    def test_a_folder_page_whose_labels_keep_brackets_takes_a_new_item_in_order(self) -> None:
+        # Labels keep the brackets of their formulas and code (generate_wiki.link_text), and the page stays simple
+        # (simple_item): a new page's item goes in source order among them, not at the page's end for an editor.
+        readme = ("# Groups\n\nProse.\n\n- [On $(0,1]$](half.md)\n- [In `C([0,1])`](code.md)\n"
+                  f"- [{HECKE}](hecke.md)\n")
+        self.page("Algebra/groups/README.md", readme)
+        self.page("Algebra/README.md", "# Algebra\n\n- [Groups](groups/README.md)\n")
+        names = ("half", "code", "hecke")
+        for name in names:
+            self.page(f"Algebra/groups/{name}.md", f"# {name}\n\nText.\n")
+        self.annotate([self.about("Algebra/README.md"), self.about("Algebra/groups/README.md"),
+                       *(self.about(f"Algebra/groups/{name}.md", object=[{"location": {"declaration": f"Ext.{name}"}}])
+                         for name in names)])
+        targets = [declaration("Ext.half", "half", "On $(0,1]$", "Text."),
+                   declaration("Ext.new", "new", "Below $[0, n)$", "A statement."),
+                   declaration("Ext.code", "code", "In `C([0,1])`", "Text."),
+                   declaration("Ext.hecke", "hecke", HECKE, "Text.")]
+        index = SimpleNamespace(declarations={target.lean: None for target in targets})
+        report = sync.apply_declarations(targets, index)
+        self.assertEqual((report["added"], report["appended"]), (["Ext.new -> Algebra/groups/new.md"], []))
+        self.assertEqual((wiki.ROADMAP / "Algebra" / "groups" / "README.md").read_text(),
+                         readme.replace("- [In `C", "- [Below $[0, n)$](new.md)\n- [In `C"))
+
     def test_a_new_page_never_joins_a_card(self) -> None:
         # A card holds only the statements its editors placed in it (docs/graph/cards.md): a new declaration whose module's
         # pages sit in a card goes beside the card, and the run lists it for an editor.
@@ -2551,6 +2606,31 @@ class Declarations(Vault):
         self.assertEqual((wiki.ROADMAP / "Algebra" / "fields" / "README.md").read_text(),
                          f"# Fields\n\nProse.\n\n- [Galois](galois.md)\n\n{related}")
 
+    def test_a_module_whose_heading_changed_keeps_its_folder(self) -> None:
+        # generate_wiki names a module's folder by its heading. A heading the changes rewrite moves no page: a new page
+        # of the module goes beside the module's other pages, and no folder of the new heading's slug is made.
+        groups = wiki.ROADMAP / "Algebra" / "groups"
+        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old heading](old-heading/README.md)\n")
+        self.page("Algebra/groups/old-heading/README.md", "# Old heading\n\n- [First](first.md)\n")
+        self.page("Algebra/groups/old-heading/first.md", "# First\n")
+        self.annotate([self.about("Algebra/groups/old-heading/first.md", object=[{"location": {"declaration": "Ext.first"}}])])
+        first = declaration("Ext.first", "first", "First", "First.", module=("Ext", "Heading"))
+        first.path = groups / "new-heading" / "first.md"
+        second = declaration("Ext.second", "second", "Second", "Second.", module=("Ext", "Heading"))
+        second.path = groups / "new-heading" / "second.md"
+        generated = {
+            groups / "README.md": "# Groups\n\n- [New heading](new-heading/README.md)\n",
+            groups / "new-heading" / "README.md": "# New heading\n\n- [First](first.md)\n- [Second](second.md)\n",
+        }
+        index = SimpleNamespace(declarations={"Ext.first": None, "Ext.second": None})
+        report = sync.apply_declarations([first, second], index, generated)
+        self.assertEqual(report["added"], ["Ext.second -> Algebra/groups/old-heading/second.md"])
+        self.assertEqual(report["folders"], [])
+        self.assertFalse((groups / "new-heading").exists())
+        self.assertEqual((groups / "README.md").read_text(), "# Groups\n\n- [Old heading](old-heading/README.md)\n")
+        self.assertEqual((groups / "old-heading" / "README.md").read_text(),
+                         "# Old heading\n\n- [First](first.md)\n- [Second](second.md)\n")
+
     def test_a_flat_folder_stays_flat_and_each_topic_keeps_its_folder(self) -> None:
         # generate_wiki splits a folder of more than MAX_CHILDREN entries into parts, numbered afresh as it grows. A
         # folder the wiki has keeps its layout, so no page moves: no part folder goes beside its entries, and a topic
@@ -2854,12 +2934,12 @@ class Declarations(Vault):
         self.assertEqual((groups / "README.md").read_text(), text)
 
     def test_a_page_that_is_not_simple_takes_a_new_page_at_its_end(self) -> None:
-        # A code span hiding a bracket, a backtick left open, a note after one blank line or several, a loose item, or
-        # another kind of list item: the page is never edited within; the new page goes at its end, after "Related
-        # topics", where it is a list item of its own, and is reported for an editor to place.
+        # A backtick left open, a note after one blank line or several, a loose item, or another kind of list item: the
+        # page is never edited within; the new page goes at its end, after "Related topics", where it is a list item of
+        # its own, and is reported for an editor to place. (A code span holding a bracket hides nothing of the link,
+        # as own_page reads it: see test_a_folder_page_whose_labels_keep_brackets_takes_a_new_item_in_order.)
         related = "## Related topics\n\n- [Rings](../rings/README.md): rings.\n"
-        for name, listed in (("code span hiding a bracket", "- [`a]b`](old.md)\n- [Late](late.md)\n"),
-                             ("backtick left open", "- [The ` sign](old.md)\n"),
+        for name, listed in (("backtick left open", "- [The ` sign](old.md)\n"),
                              ("note after a blank line", "- [Old](old.md)\n\n  Note about Old.\n"),
                              ("note after several blank lines", "- [Old](old.md)\n\n\n\n  Note belonging to Old.\n"),
                              ("loose item", "- [Old](old.md): first\n\n  second with [Late](late.md)\n"),
@@ -3736,6 +3816,147 @@ class UnindexedDeclarations(Vault):
         self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
         self.assertTrue(described["plain_fact"].startswith("**Plain fact.**"))
 
+    def test_square_brackets_in_a_title_from_a_docstrings_first_words_show_as_written(self) -> None:
+        # A docstring that opens with no bold title, of a declaration whose name gives none (written with a universe,
+        # as `CountableSubsets.{u}`), titles its page by its first words (first_words): their square brackets, in prose
+        # or in a formula, are the title's, in its page's heading and in its folder page's item.
+        from autoform_cli import markdown as site
+
+        docstrings = {"CountableSubsets": "[α]^ω or P_{ω₁}(α) is the set of countable subsets of α",
+                      "TopologicalCone": "Let X be a topological space and give\n    [0,1]⊆ℝ the subspace topology. "
+                                         "Form the cone.",
+                      "UnitMap": "The map on $[0, 1]$ is continuous. It holds."}
+        text = "namespace MetaMathlibExt\n" + "".join(
+            f"/-- {doc} -/\ndef {name}.{{u}} (α : Type u) : Type u := α\n" for name, doc in docstrings.items()) \
+            + "end MetaMathlibExt\n"
+        source = self.tmp / "MathlibExt" / "Algebra" / "Fallback.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(text)
+        path = Path("MathlibExt/Algebra/Fallback.lean")
+        lines = {name: number for number, line in enumerate(text.splitlines(), 1) for name in docstrings
+                 if line.startswith(f"def {name}.")}
+        index = SimpleNamespace(declarations={
+            f"MetaMathlibExt.{name}": SimpleNamespace(path=path, line=line, keyword="def",
+                                                      name=f"MetaMathlibExt.{name}")
+            for name, line in lines.items()})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        titles = {"CountableSubsets": "[α]^ω or P_{ω₁}(α) is the set of countable subsets of α",
+                  "TopologicalCone": "Let X be a topological space and give [0,1]⊆ℝ the subspace...",
+                  "UnitMap": "The map on $[0, 1]$ is continuous"}
+        self.assertEqual({target.lean.removeprefix("MetaMathlibExt."): target.title for target in targets}, titles)
+        shown = {**titles, "UnitMap": r"The map on \([0, 1]\) is continuous"}
+        pages = {}
+        for target in targets:
+            name = target.lean.removeprefix("MetaMathlibExt.")
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.path] = wiki.render_target(target, None)
+            heading = re.search(r"(?m)^# (.+)$", pages[target.path]).group(1)
+            with self.subTest(name=name):
+                self.assertEqual(heading, titles[name])
+                self.assertEqual(site.page_title(f"# {heading}\n\nIt holds.\n"), shown[name])
+        folder = wiki.Container("Algebra", "Algebra", targets)
+        folder.path = wiki.ROADMAP / "Algebra" / "README.md"
+        written = sync.folder_page(folder.path, wiki.render_container(folder, None).split("---\n\n")[-1],
+                                   lambda page: sync.page_heading(pages[page]) if page in pages else None)
+        for readme in (wiki.render_container(folder, None), written):
+            items = [line for line in readme.splitlines() if line.startswith("- ")]
+            self.assertEqual(len(items), len(titles))
+            for item, target in zip(items, targets):
+                with self.subTest(item=item):
+                    tree = site.render_tree(item + "\n")
+                    links = list(tree.iter("a"))
+                    self.assertEqual([link.get("href") for link in links], [target.path.name])
+                    self.assertEqual("".join(links[0].itertext()), shown[target.lean.removeprefix("MetaMathlibExt.")])
+                    self.assertEqual(sync.own_page(item), target.path.name)
+
+    def test_square_brackets_in_a_title_show_as_written_in_its_heading_and_its_labels(self) -> None:
+        # A bold title's square brackets are the title's: "[a, b]" is not "(a, b)", in prose, in code and in a formula,
+        # a half-open "[0, n)" included. Its page's heading shows them as written, escaped only where they could open a
+        # link or an Obsidian wikilink ("[[7, 1, 3]]"); a link to a URL stays one. A folder page's item, as a run
+        # writes it from the title (render_container) or from the page's heading (folder_page), is one link to its
+        # page, showing the title as written.
+        from autoform_cli import markdown as site
+
+        titles = {"costs": "Regret for costs in `[a, b]`", "unit": "Lengths lie in $[0,1]$",
+                  "comparators": "Comparators inside $[0, n)$ keep it inside $[0, n)$",
+                  "compact": "The interval [a, b] is compact", "steane": "The [[7, 1, 3]] code",
+                  "word": "The word `R[w]` is reduced",
+                  "hoeffding": "Bound on [0, 1] ([Hoeffding](https://example.org/h))"}
+        source = self.tmp / "MathlibExt" / "Algebra" / "Brackets.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace Brackets\n" + "".join(
+            f"/-- **{title}.** It holds. -/\ntheorem {name} : True := trivial\n" for name, title in titles.items())
+            + "end Brackets\n")
+        path = Path("MathlibExt/Algebra/Brackets.lean")
+        index = SimpleNamespace(declarations={
+            f"Brackets.{name}": SimpleNamespace(path=path, line=2 * number + 3, keyword="theorem",
+                                                name=f"Brackets.{name}")
+            for number, name in enumerate(titles)})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        self.assertEqual({t.lean.removeprefix("Brackets."): t.title for t in targets}, titles)
+        shown = {"costs": "Regret for costs in [a, b]", "unit": r"Lengths lie in \([0,1]\)",
+                 "comparators": r"Comparators inside \([0, n)\) keep it inside \([0, n)\)",
+                 "compact": "The interval [a, b] is compact", "steane": "The [[7, 1, 3]] code",
+                 "word": "The word R[w] is reduced", "hoeffding": "Bound on [0, 1] (Hoeffding)"}
+        headings = {"steane": "The \\[\\[7, 1, 3\\]\\] code"}
+        pages = {}
+        for target in targets:
+            name = target.lean.removeprefix("Brackets.")
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.path] = wiki.render_target(target, None)
+            heading = re.search(r"(?m)^# (.+)$", pages[target.path]).group(1)
+            with self.subTest(name=name):
+                self.assertEqual(heading, headings.get(name, titles[name]))
+                self.assertEqual(site.page_title(f"# {heading}\n\nIt holds.\n"), shown[name])
+        folder = wiki.Container("Algebra", "Algebra", targets)
+        folder.path = wiki.ROADMAP / "Algebra" / "README.md"
+        written = sync.folder_page(folder.path, wiki.render_container(folder, None).split("---\n\n")[-1],
+                                   lambda page: sync.page_heading(pages[page]) if page in pages else None)
+        for readme in (wiki.render_container(folder, None), written):
+            items = [line for line in readme.splitlines() if line.startswith("- ")]
+            self.assertEqual(len(items), len(titles))
+            for item, target in zip(items, targets):
+                name = target.lean.removeprefix("Brackets.")
+                with self.subTest(item=item):
+                    tree = site.render_tree(item + "\n")
+                    links = list(tree.iter("a"))
+                    # One link, to the page, holding all the item says; a link in the title shows as written.
+                    self.assertEqual([link.get("href") for link in links], [target.path.name])
+                    self.assertEqual("".join(links[0].itertext()), "".join(next(tree.iter("li")).itertext()))
+                    self.assertEqual("".join(links[0].itertext()), shown[name] if name != "hoeffding"
+                                     else "Bound on [0, 1] ([Hoeffding](https://example.org/h))")
+
+    def test_a_bold_title_that_wraps_shows_once_the_same_in_its_heading_and_its_label(self) -> None:
+        # A bold title that wraps over the lines of its paragraph is joined (BOLD_RUN), and the page leaves it out of
+        # its statement (page_text), as it does one on a single line: the title shows once, in the heading, and a
+        # folder page's item shows the same text. A bold run that a blank line breaks is no title: the site shows it
+        # as no bold run, and the page keeps it as written.
+        source = self.tmp / "MathlibExt" / "Algebra" / "Wrapped.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace Wrapped\n/-- **A bound whose title wraps\n    over two lines.** It holds. -/\n"
+                          "theorem wraps : True := trivial\n/-- **Not a title\n\nat all.** It holds. -/\n"
+                          "theorem broken : True := trivial\nend Wrapped\n")
+        path = Path("MathlibExt/Algebra/Wrapped.lean")
+        index = SimpleNamespace(declarations={
+            f"Wrapped.{name}": SimpleNamespace(path=path, line=line, keyword="theorem", name=f"Wrapped.{name}")
+            for name, line in (("wraps", 4), ("broken", 8))})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        by_name = {target.lean.removeprefix("Wrapped."): target for target in targets}
+        self.assertEqual({name: target.title for name, target in by_name.items()},
+                         {"wraps": "A bound whose title wraps over two lines", "broken": "Broken"})
+        pages = {}
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.path] = sync.page_text(target)[0]
+        self.assertEqual(pages[by_name["wraps"].path], "# A bound whose title wraps over two lines\n\nIt holds.\n")
+        self.assertEqual(pages[by_name["broken"].path], "# Broken\n\n**Not a title\n\nat all.** It holds.\n")
+        folder = wiki.Container("Algebra", "Algebra", targets)
+        folder.path = wiki.ROADMAP / "Algebra" / "README.md"
+        written = sync.folder_page(folder.path, wiki.render_container(folder, None).split("---\n\n")[-1],
+                                   lambda page: sync.page_heading(pages[page]) if page in pages else None)
+        for readme in (wiki.render_container(folder, None), written):
+            self.assertIn(f"- [A bound whose title wraps over two lines]({by_name['wraps'].path.name})\n", readme)
+
     def test_a_verdict_title_meets_its_folder_and_a_lonely_module(self) -> None:
         # The fallback compares with the module folder's own title (its placement's, or its name's), spaces and case
         # aside; a module with one article still takes its own title, as any undocumented-title article does.
@@ -4333,6 +4554,122 @@ class ScopedRun(unittest.TestCase):
                "--withhold=Ext.lagrange")
         self.assertEqual((status, report["missing"], report["fix"]), (1, ["Ext.third"], fix), out + err)
         self.assertIn(f"  {fix}\n", out)
+
+    # What row_changes says of a page that is not the one its declaration's docstring gives.
+    NOT_ITS_DOCSTRING = "its text is not the page its declaration's docstring gives"
+
+    def fed_base(self) -> None:
+        """A base whose Lagrange row is marked as taken from its docstring, as is the row of the page the sync writes
+        for a new declaration, Ext.fresh; both pages are what their docstrings give."""
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        self.assertEqual(self.run_sync()[0], 0)
+        self.mark("Ext.lagrange")
+        self.base = self.commit("rows taken from docstrings")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["row_changes"]), (0, []), out + err)
+
+    def mark(self, name: str, marked: bool = True) -> None:
+        """Mark the row crediting *name* as taken from its docstring, or take the mark away."""
+        links = self.root / "graph/links/Algebra.jsonl"
+        rows = [json.loads(line) for line in links.read_text().splitlines()]
+        for row in rows:
+            if sync.lean_name(row) == name:
+                if marked:
+                    row["extensions"] = {"org.atlas-wiki": {"from": "docstring"}}
+                else:
+                    row.pop("extensions")
+        links.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    def test_two_docstring_rows_swapped_name_both_pages(self) -> None:
+        # Each row now credits the other's declaration: neither page is what its new declaration's docstring gives,
+        # though no docstring changed.
+        self.fed_base()
+        links = self.root / "graph/links/Algebra.jsonl"
+        text = links.read_text().replace('"Ext.lagrange"', '"Ext.swap"').replace('"Ext.fresh"', '"Ext.lagrange"')
+        links.write_text(text.replace('"Ext.swap"', '"Ext.fresh"'))
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["changed"], [])
+        self.assertEqual(report["row_changes"], [
+            f"Ext.lagrange (Algebra/groups/group-basics/fresh.md; its row re-pointed: {self.NOT_ITS_DOCSTRING})",
+            f"Ext.fresh (Algebra/groups/group-basics/lagrange.md; its row re-pointed: {self.NOT_ITS_DOCSTRING})"])
+        self.assertIn("which are not the page the docstring gives, to check: 2\n", out)
+
+    def test_an_added_or_moved_docstring_row_names_a_page_its_docstring_does_not_give(self) -> None:
+        self.fed_base()
+        folder = self.root / "graph/roadmap/Algebra/groups/group-basics"
+        links = self.root / "graph/links/Algebra.jsonl"
+        # Added: a page by hand for Ext.backlog, marked as taken from its docstring.
+        self.write("graph/roadmap/Algebra/groups/group-basics/backlog.md", "# Backlog\n\nWritten by hand.\n")
+        (folder / "README.md").write_text((folder / "README.md").read_text() + "- [Backlog](backlog.md)\n")
+        row = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/backlog.md"}],
+               "id": "af_" + "b" * 24, "object": [{"location": {"declaration": "Ext.backlog"}}],
+               "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
+        links.write_text(links.read_text() + json.dumps(row) + "\n")
+        # Moved: Fresh's page and row to another name, its text edited on the way; Lagrange's page, edited in place, is
+        # no row's change.
+        (folder / "fresh.md").rename(folder / "fresh-result.md")
+        (folder / "fresh-result.md").write_text("# Fresh\n\nA new result, edited.\n")
+        (folder / "README.md").write_text((folder / "README.md").read_text().replace("(fresh.md)", "(fresh-result.md)"))
+        links.write_text(links.read_text().replace("group-basics/fresh.md", "group-basics/fresh-result.md"))
+        (folder / "lagrange.md").write_text("# Lagrange\n\nEdited by hand.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [
+            f"Ext.backlog (Algebra/groups/group-basics/backlog.md; its row added: {self.NOT_ITS_DOCSTRING})",
+            f"Ext.fresh (Algebra/groups/group-basics/fresh-result.md; its row moved: {self.NOT_ITS_DOCSTRING})"])
+        # The page a moved row names, unedited, is what its docstring gives: nothing to check.
+        (folder / "fresh-result.md").write_text("# Fresh\n\nA new result.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [
+            f"Ext.backlog (Algebra/groups/group-basics/backlog.md; its row added: {self.NOT_ITS_DOCSTRING})"])
+
+    def test_a_moved_docstring_row_names_its_page_only_once_the_move_changes_it(self) -> None:
+        # A docstring page may already differ from what its docstring gives (an editor's hand, an older renderer): a
+        # row that only moves, to another page or another links file, names nothing unless the move changes the page's
+        # text, and then only when the page is not what its docstring gives.
+        self.fed_base()
+        folder = self.root / "graph/roadmap/Algebra/groups/group-basics"
+        (folder / "lagrange.md").write_text("# Lagrange\n\nEdited by hand.\n")
+        self.base = self.commit("an edited docstring page")
+        links = self.root / "graph/links/Algebra.jsonl"
+        moved = ("Ext.lagrange (Algebra/groups/group-basics/lagrange-theorem.md; its row moved: "
+                 f"{self.NOT_ITS_DOCSTRING})")
+        (folder / "lagrange.md").rename(folder / "lagrange-theorem.md")
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text().replace("(lagrange.md)", "(lagrange-theorem.md)"))
+        links.write_text(links.read_text().replace("group-basics/lagrange.md", "group-basics/lagrange-theorem.md"))
+        self.assertEqual(self.run_sync("--check")[3]["row_changes"], [])
+        (folder / "lagrange-theorem.md").write_text("# Lagrange\n\nEdited again.\n")
+        self.assertEqual(self.run_sync("--check")[3]["row_changes"], [moved])
+
+    def test_a_docstring_row_moved_to_another_links_file_alone_names_nothing(self) -> None:
+        # Its page already differs from what its docstring gives, and stays as it was.
+        self.fed_base()
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md", "# Lagrange\n\nEdited by hand.\n")
+        self.base = self.commit("an edited docstring page")
+        links = self.root / "graph/links/Algebra.jsonl"
+        rows = links.read_text().splitlines()
+        links.write_text("".join(f"{row}\n" for row in rows if '"Ext.lagrange"' not in row))
+        self.write("graph/links/Extra.jsonl", "".join(f"{row}\n" for row in rows if '"Ext.lagrange"' in row))
+        self.assertEqual(self.run_sync("--check")[3]["row_changes"], [])
+
+    def test_a_row_newly_marked_as_taken_from_a_docstring_names_its_page(self) -> None:
+        # The base's Lagrange row has no mark; the changes add it to a page an editor wrote.
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md", "# Lagrange\n\nEdited by hand.\n")
+        self.mark("Ext.lagrange")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md; its row newly "
+                                                 f"marked as taken from a docstring: {self.NOT_ITS_DOCSTRING})"])
+
+    def test_an_unchanged_or_unmarked_docstring_row_is_not_compared(self) -> None:
+        # An edit to a page whose row the changes leave as it was is not compared with its docstring's page, nor is the
+        # page of a row the changes take the mark from: it is an editor's.
+        self.fed_base()
+        self.write("graph/roadmap/Algebra/groups/group-basics/lagrange.md", "# Lagrange\n\nEdited by hand.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [])
+        self.mark("Ext.lagrange", marked=False)
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["row_changes"], [])
 
     def test_a_docstring_edit_rewrites_its_digest_and_names_its_page(self) -> None:
         self.groups(lagrange="The order of a subgroup divides the order of a finite group.")
@@ -6362,12 +6699,9 @@ class BuildPath(Vault):
         # The links folder's defaults name Local.p, so the row `object: [{}]` credits it as Autoform reads it, by no
         # link of its own, and so does a row whose end with role `states` takes Local.p from the defaults while another
         # end, with role `uses` or with no role, names it as a reference, in either order. Its duplicates list is
-        # refused before anything is written by each reader of the lists: the v2 extraction, the Mathlib layer's
-        # bridge, which reads them as the extraction does, and a registry's check (sync_wiki.registry_problems), which
-        # lean-facts and the cards run. With a link of its own, beside an inherited reference too, the list is read.
-        from scripts.website import extract_mathlib_graph as graph
-        from scripts.website.test_extract_mathlib_graph import row as dump_row, write_dump
-
+        # refused before anything is written by each reader of the lists: the v2 extraction and a registry's check
+        # (sync_wiki.registry_problems), which lean-facts and the cards run. With a link of its own, beside an
+        # inherited reference too, the list is read.
         self.page("Algebra/README.md", "# Algebra\n\n- [P](p.md)\n")
         self.page("Algebra/p.md", "# P\n\nA statement.\n")
         self.links_folder()
@@ -6381,19 +6715,15 @@ class BuildPath(Vault):
                                "mathlib_rev": None, "requested": 0,
                                "aliases_sha256": extract.aliases_digest({"Local.p_again": "Local.p"}),
                                "format": sync.REGISTRY_FORMAT}}
-        dump, output, out = self.tmp / "dump.jsonl", self.tmp / "lean-dependencies.json", self.tmp / "bridge"
+        dump, output = self.tmp / "dump.jsonl", self.tmp / "lean-dependencies.json"
         dump.write_text(json.dumps({"name": "Local.p", "module": "Local", "kind": "theorem", "private": False,
                                     "doc": True, "type": [], "value": []}) + "\n")
-        bridge = ["bridge", str(write_dump(self.tmp, [dump_row("Local.p", module="Local")], "v2.jsonl.gz")), str(out),
-                  "--mathlib-dump", str(write_dump(self.tmp, [dump_row("X")], "mathlib.jsonl.gz"))]
         named = {"location": {"declaration": "Local.p"}}
         for ends, refused in (([{}], True), ([{"role": "states"}, {"role": "uses", **named}], True),
                               ([{"role": "uses", **named}, {"role": "states"}], True),
                               ([{"role": "states"}, named], True), ([named], False),
                               ([{"role": "uses"}, {"role": "states", **named}], False)):
-            with self.subTest(ends=ends), patch.object(extract, "BLUEPRINT", wiki.VAULT), \
-                    patch.object(graph.v2, "article_manifest", extract.article_manifest), \
-                    patch.object(graph.v2, "article_aliases", extract.article_aliases):
+            with self.subTest(ends=ends), patch.object(extract, "BLUEPRINT", wiki.VAULT):
                 self.annotate([self.about("Algebra/README.md", object=[]),
                                self.about("Algebra/p.md", object=ends, extensions=listed)])
                 self.assertEqual(sync.page_owner(sync.read_annotations()[sync.LINKS / "Algebra.jsonl"][1])[:2],
@@ -6410,11 +6740,7 @@ class BuildPath(Vault):
                         redirect_stderr(io.StringIO()) as errors, redirect_stdout(io.StringIO()):
                     self.assertEqual(extract.main(), 1)
                 self.assertIn(problem, errors.getvalue())
-                with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()), \
-                        self.assertRaises(SystemExit) as raised:
-                    graph.main(bridge)
-                self.assertIn(problem, str(raised.exception.code))
-                self.assertEqual((output.exists(), out.exists()), (False, False))
+                self.assertFalse(output.exists())
 
     def test_lean_facts_names_a_duplicates_entry_the_lean_left_stale(self) -> None:
         # The Lean deleted Ext.gone, which Lagrange's row lists: lean-facts writes the page's facts and warns.
@@ -6696,12 +7022,32 @@ class CommittedAnnotations(unittest.TestCase):
                                                  "in a disposable checkout, and commit none of its output")
 
 
-class Titles(unittest.TestCase):
-    def test_openings_are_compared_without_line_breaks(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "titles.jsonl"
-            path.write_text(json.dumps({"file": "A.lean", "name": "f", "opening": "The  map\nf.", "title": "The map"}) + "\n")
-            self.assertEqual(sync.load_titles(path), {("A.lean", "f"): [("The map", "The map f.")]})
+class SiteMarkdownCopy(unittest.TestCase):
+    """The sync renders a page with the graph's own list of the site's Markdown extensions,
+    scripts/graph/site_markdown.yml; a run reads no file of a site's theme or hooks."""
+
+    @staticmethod
+    def extensions(text: str) -> list:
+        """The `markdown_extensions` of the YAML *text*, a `!!python/name:` tag read as the name it gives."""
+        import yaml
+
+        class Loader(yaml.SafeLoader):
+            pass
+
+        Loader.add_multi_constructor("tag:yaml.org,2002:python/name:", lambda loader, name, node: f"python:{name}")
+        return yaml.load(text, Loader=Loader)["markdown_extensions"]
+
+    def test_the_sync_renders_with_the_graphs_copy(self) -> None:
+        self.assertEqual(sync.SITE, wiki.ROOT / "scripts" / "graph" / "site_markdown.yml")
+        self.assertEqual(sync.SITE_PATH, "scripts/graph/site_markdown.yml")
+        copy = self.extensions(sync.SITE.read_text(encoding="utf-8"))
+        self.assertIn("pymdownx.arithmatex", [next(iter(entry)) if isinstance(entry, dict) else entry for entry in copy])
+
+    def test_a_run_reads_the_copy_and_no_file_of_the_site(self) -> None:
+        self.assertTrue(sync.read_by_sync("scripts/graph/site_markdown.yml"))
+        for path in ("website/mkdocs.yml", "website/hooks/card_pages.py", "website/theme/main.html"):
+            with self.subTest(path=path):
+                self.assertFalse(sync.read_by_sync(path))
 
 
 if __name__ == "__main__":

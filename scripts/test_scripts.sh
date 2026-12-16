@@ -246,11 +246,11 @@ done
 
 # The fixture runs preflight without recursively running this test suite.
 cp "$REPO_ROOT/scripts/check.sh" "$TMP_ROOT/repo/scripts/"
-cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
+cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,check_declaration_collisions_bounded.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/checks/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
-touch "$TMP_ROOT/repo/scripts/check_copyright.py"
+touch "$TMP_ROOT/repo/scripts/check_copyright.py" "$TMP_ROOT/repo/scripts/checks/check_quoted_passages.py"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -661,6 +661,11 @@ for policy in audit_compiled_modules.py check_axioms.lean audit_rebuilt_modules.
   cp "$TMP_ROOT/$policy" "$TMP_ROOT/repo/scripts/checks/$policy"
 done
 
+# The cases below test the full import that pushes to main and local runs make: pin it,
+# since the script imports in parts when GITHUB_EVENT_NAME is a pull request or a merge
+# group, and a CI run's own event would otherwise reach it.
+export ATLAS_DECLARATION_COLLISIONS=full
+
 # Declaration collisions: every tracked module of the audited libraries, and nothing
 # else, is imported into one environment; a module without its .olean, or a failing
 # `git ls-files`, fails before Lean runs; and the module list is the one the wiki's
@@ -976,13 +981,15 @@ for library in NotALibrary Linked; do
 done
 rm "$TMP_ROOT/repo/Linked"
 grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
-  "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
+  "$REPO_ROOT/.github/workflows/ci.yml" ||
   fail "wiki dump does not use the shared module list"
 grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
   "$REPO_ROOT/scripts/checks/check_declaration_collisions.sh" ||
   fail "collision check does not use the shared module list"
 grep -qx '  run_check "declaration collisions" scripts/checks/check_declaration_collisions.sh' \
   "$REPO_ROOT/scripts/check.sh" || fail "build checks do not run the collision check"
+
+unset ATLAS_DECLARATION_COLLISIONS
 
 # Build checks run diagnostics, then collisions, then the compiled audit, which takes
 # longer than the collision check. By default every check runs and every failure is
@@ -1167,6 +1174,8 @@ grep -q 'New.lean' "$TMP_ROOT/output.log" || fail "--all did not report the file
 check_copyright --all || { cat "$TMP_ROOT/output.log" >&2; fail "--all rejected a repository whose files all have headers"; }
 grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
   fail "preflight does not check every file's copyright header"
+grep -q 'check_quoted_passages.py' "$REPO_ROOT/scripts/check.sh" ||
+  fail "preflight does not report the quoted passages a change adds"
 
 # These suites always run: they read more than scripts, workflows and the pins (the required checks
 # and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, and the
@@ -1175,26 +1184,22 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_shims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_tasks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_in_progress.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_readiness.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_pipeline_health.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_quoted_passages.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
 else

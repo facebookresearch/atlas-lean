@@ -1,5 +1,6 @@
 # Solvability by radicals
 
+- [Radical towers and solvable equations](radical-towers-and-solvable-equations/README.md)
 - [Abel–Ruffini, contrapositive form](not-solvable-by-rad-of-gal-iso-perm.md)
 - [Abel–Ruffini for $S_5$](not-solvable-by-rad-of-gal-iso-s5.md)
 - [Abel–Ruffini theorem](abel-ruffini.md)
