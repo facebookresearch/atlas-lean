@@ -17,27 +17,30 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Return-based off-policy operators
 
 The return-based operators of Munos, Stepleton, Harutyunyan and Bellemare (2016): for a target
-policy `π`, a behaviour policy `μ` and a causal trace `c`,
-`𝓡Q(x, a) = Q(x, a) + ∑_{t ≥ 0} γ^t 𝔼^μ_{x,a}[(∏_{s=1}^t c_s) δ_t]`, with the temporal
-differences `δ_t = r_t + γ (𝔼_π Q)(x_{t+1}) - Q(x_t, a_t)`, the expectation at time `t` being over
-the law of the trajectories `(x_0, a_0, …, x_{t+1})` from `x_0 = x` with the forced first action
-`a_0 = a` and `a_s ∼ μ(· | x_s)` for `s ≥ 1`.
+policy $\pi$, a behaviour policy $\mu$ and a causal trace $c$,
+
+$$\mathcal{R}Q(x, a) = Q(x, a) + \sum_{t \ge 0} \gamma^t\,
+  \mathbb{E}^\mu_{x,a}\Bigl[\Bigl(\prod_{s=1}^t c_s\Bigr) \delta_t\Bigr],$$
+
+with the temporal differences $\delta_t = r_t + \gamma\, (\mathbb{E}_\pi Q)(x_{t+1}) - Q(x_t, a_t)$,
+the expectation at time $t$ being over the law of the trajectories $(x_0, a_0, \dots, x_{t+1})$
+from $x_0 = x$ with the forced first action $a_0 = a$ and $a_s \sim \mu(\cdot \mid x_s)$ for
+$s \ge 1$.
 
 ## Main definitions
 
-* `HistoryPolicy.forcedFirst μ a`: the history-dependent policy that takes `a` at the initial
-  state and then draws its actions from `μ`.
-* `CausalTrace.massTerm`, `CausalTrace.traceMass`, `CausalTrace.HasFiniteMass`: the expectations
-  `𝔼^μ_{x,a}[∏_{s=1}^t c_s]`, the expected discounted trace mass `C(x, a)` and its finiteness.
-* `CausalTrace.returnOperator`: the return-based operator `𝓡`.
-* `CausalTrace.constant`: the constant trace `c = λ`.
+* The history-dependent policy that takes the action $a$ at the initial state and then draws its
+  actions from $\mu$.
+* The expectations $\mathbb{E}^\mu_{x,a}[\prod_{s=1}^t c_s]$, the expected discounted trace mass
+  $C(x, a)$ and its finiteness.
+* The return-based operator $\mathcal{R}$.
+* The constant trace $c = \lambda$.
 
 ## Main statements
 
-* `CausalTrace.summable_abs_tdTerm`: with a finite trace mass, the series of `𝓡` converges
-  absolutely.
-* `CausalTrace.returnOperator_affine`: `Q ↦ 𝓡Q` is affine.
-* `CausalTrace.pow_mul_tdTerm_constant`: without a bound on the trace mass the series can diverge.
+* With a finite trace mass, the series of $\mathcal{R}$ converges absolutely.
+* The map $Q \mapsto \mathcal{R}Q$ is affine.
+* Without a bound on the trace mass the series can diverge.
 
 ## References
 
@@ -196,14 +199,7 @@ $$
 where the $t$-th expectation is over the histories $(x_0, a_0, \dots, x_t, a_t, x_{t+1})$ of
 length $t + 1$.
 
-In Lean the law is `HistoryPolicy.law M hM (HistoryPolicy.forcedFirst μ a) x`, for
-`hM : M.Stochastic`, and the histories of length $t + 1$ are the triples $(h_t, a_t, x_{t+1})$ of
-`History X A t × (A × X)`. The $t$-th expectations are `massTerm` and `tdTerm`, the trace mass is
-`traceMass`, the absolute convergence of its series at every pair is `HasFiniteMass`, a hypothesis
-of the operator that the `tsum` itself does not need (a divergent `tsum` is $0$): it is kept,
-unused, because the definition makes the finiteness of $C$ part of it; the products
-$\prod_{s=1}^t c_s$ are `CausalTrace.traceProd`, and the sums are `tsum`s. The sets of states and
-actions need not be nonempty.
+The sets of states and actions may be empty.
 
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 2, equation (3) (p. 3), for the
