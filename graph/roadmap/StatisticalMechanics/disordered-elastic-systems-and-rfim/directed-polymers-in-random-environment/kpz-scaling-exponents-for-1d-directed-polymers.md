@@ -32,7 +32,7 @@ For the log-gamma polymer, these exponents satisfy the $1+1$D KPZ scaling relati
 
 ## Background
 
-- [1:2:3 scaling invariance of the KPZ fixed point](../../../Probability/stochastic-processes/stochastic-heat-equation-and-kpz/kpz-fixed-point-123-scaling-invariance.md): continuum 1:2:3 scaling invariance of the KPZ fixed point
+- [1:2:3 scaling invariance of the KPZ fixed point](../../../Probability/stochastic-processes/stochastic-heat-equation-and-kpz/kpz-fixed-point-scaling-invariance/kpz-fixed-point-123-scaling-invariance.md): continuum 1:2:3 scaling invariance of the KPZ fixed point
 - [Wiener chaos series of the multiplicative SHE started from a point](../../../Probability/stochastic-processes/stochastic-heat-equation-and-kpz/she-chaos-series-from-a-point.md): continuum directed polymer partition function via the multiplicative SHE Wiener chaos series
 
 ## Expansion
