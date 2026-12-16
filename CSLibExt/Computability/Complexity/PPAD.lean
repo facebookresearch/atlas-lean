@@ -58,7 +58,9 @@ each a triple $(o, a, b)$ of natural numbers, and a list $w$ of output wires, na
 Evaluation reads the gates as this library's CIRCUIT SAT instances do: a gate is the AND
 ($o = 0$) or the OR ($o = 1$) of the wires $a$ and $b$, the NOT ($o = 2$) of the wire $a$, the
 input bit $a$ ($o = 3$), or the constant true ($o = 4$) or false ($o \ge 5$); on $k$ input
-bits, wire $v$ is input bit $v$ if $v < k$ and gate $v - k$ of $G$ otherwise. -/
+bits, wire $v$ is input bit $v$ if $v < k$ and gate $v - k$ of $G$ otherwise.
+
+Source: derived here. -/
 abbrev BoolCircuitCode := List (ℕ × ℕ × ℕ) × List ℕ
 
 namespace BoolCircuitCode
@@ -66,7 +68,9 @@ namespace BoolCircuitCode
 /-- **Evaluating a Boolean circuit code.** On the input bits $x = (x_0, \dots, x_{k-1})$, the
 circuit code $(G, w)$ outputs the list of the values of its output wires $w_0, w_1, \dots$, in
 order: wire $v$ carries $x_v$ if $v < k$, and otherwise the value under $x$ of gate $v - k$ of
-$G$, as CIRCUIT SAT evaluates it, or false if $G$ has no such gate. -/
+$G$, as CIRCUIT SAT evaluates it, or false if $G$ has no such gate.
+
+Source: derived here. -/
 def eval (C : BoolCircuitCode) (x : List Bool) : List Bool :=
   C.2.map (CircuitRef x (EvalCircuit x C.1))
 
@@ -74,13 +78,17 @@ def eval (C : BoolCircuitCode) (x : List Bool) : List Bool :=
 bits and $k$ output bits when $k$ input bits and the gates $G$ form a well-formed CIRCUIT SAT
 instance (every gate's operation code is at most $5$, and every input bit or gate that a gate
 reads is an input bit or an earlier gate), $w$ has exactly $k$ wires, and every wire $v$ in $w$
-is an input bit or a gate of $G$, that is, $v < k + |G|$. -/
+is an input bit or a gate of $G$, that is, $v < k + |G|$.
+
+Source: derived here. -/
 def WellFormed (k : ℕ) (C : BoolCircuitCode) : Prop :=
   MetaMathlibExt.Complexity.NPComplete.CircuitSat.WellFormed (k, C.1) ∧ C.2.length = k ∧
     ∀ v ∈ C.2, v < k + C.1.length
 
 /-- **Circuits from $\{0,1\}^k$ output $k$ bits.** If $C$ is a circuit code from $\{0,1\}^k$ to
-$\{0,1\}^k$, its output on every list of input bits has length $k$. -/
+$\{0,1\}^k$, its output on every list of input bits has length $k$.
+
+Source: derived here. -/
 theorem length_eval {k : ℕ} {C : BoolCircuitCode} (hC : C.WellFormed k) (x : List Bool) :
     (C.eval x).length = k := by
   simp [eval, hC.2.1]
@@ -93,27 +101,39 @@ namespace EndOfLine
 
 /-- **END-OF-THE-LINE instance codes.** An instance code is a triple $(k, S, P)$ of a number $k$
 of bits and two Boolean circuit codes, the successor candidate $S$ and the predecessor
-candidate $P$. -/
+candidate $P$.
+
+Source: derived here, as codes of the instances of END OF THE LINE, pairs of circuits from
+$\{0,1\}^n$ to $\{0,1\}^n$, in [C. Daskalakis, P. W. Goldberg and C. H. Papadimitriou, *The
+Complexity of Computing a Nash Equilibrium* (§3.1, p. 202)][daskalakis2009nash]. -/
 abbrev Instance := ℕ × BoolCircuitCode × BoolCircuitCode
 
 namespace Instance
 
 /-- **Valid END-OF-THE-LINE instances.** The instance code $(k, S, P)$ is valid when $S$ and $P$
 are circuits from $\{0,1\}^k$ to $\{0,1\}^k$, as defined above, with $P(0^k) = 0^k$ and
-$S(0^k) \ne 0^k$. -/
+$S(0^k) \ne 0^k$.
+
+Source: [C. Daskalakis, P. W. Goldberg and C. H. Papadimitriou, *The Complexity of Computing a
+Nash Equilibrium* (§3.1, p. 202)][daskalakis2009nash], whose instances are the pairs of circuits
+with $P(0^n) = 0^n \ne S(0^n)$; the codes are defined here. -/
 def Valid (I : Instance) : Prop :=
   I.2.1.WellFormed I.1 ∧ I.2.2.WellFormed I.1 ∧
     I.2.2.eval (List.replicate I.1 false) = List.replicate I.1 false ∧
     I.2.1.eval (List.replicate I.1 false) ≠ List.replicate I.1 false
 
 /-- **Solutions of END-OF-THE-LINE.** A solution of the instance code $(k, S, P)$ is a list $x$
-of $k$ bits with $P(S(x)) \ne x$, or with $S(P(x)) \ne x$ and $x \ne 0^k$. -/
+of $k$ bits with $P(S(x)) \ne x$, or with $S(P(x)) \ne x$ and $x \ne 0^k$.
+
+Source: [C. Daskalakis, P. W. Goldberg and C. H. Papadimitriou, *The Complexity of Computing a
+Nash Equilibrium* (§3.1, p. 202)][daskalakis2009nash]; the codes are defined here. -/
 def IsSolution (I : Instance) (x : List Bool) : Prop :=
   x.length = I.1 ∧ (I.2.2.eval (I.2.1.eval x) ≠ x ∨
     (I.2.1.eval (I.2.2.eval x) ≠ x ∧ x ≠ List.replicate I.1 false))
 
-/-- **Valid instances have at least one bit.** If $(k, S, P)$ is valid then $k \ge 1$: on
-$\{0,1\}^0$ the circuit $S$ would send $0^0$ to the only vertex $0^0$. -/
+/-- **Valid instances have at least one bit.** If $(k, S, P)$ is valid then $k \ge 1$.
+
+Source: derived here. -/
 theorem pos_of_valid {I : Instance} (hI : I.Valid) : 0 < I.1 := by
   refine Nat.pos_of_ne_zero fun hk => hI.2.2.2 ?_
   have h := BoolCircuitCode.length_eval hI.1 (List.replicate I.1 false)
@@ -122,11 +142,10 @@ theorem pos_of_valid {I : Instance} (hI : I.Valid) : 0 < I.1 := by
 
 /-- **Every valid END-OF-THE-LINE instance has a solution.** For a valid instance code
 $(k, S, P)$, some list $x$ of $k$ bits has $P(S(x)) \ne x$, or $S(P(x)) \ne x$ and $x \ne 0^k$.
-Derived here from the totality of END-OF-THE-LINE for maps of a finite set, applied to the maps
-that $S$ and $P$ induce on $\{0,1\}^k$ and to the vertex $0^k$.
 
-Source: [C. Daskalakis, P. W. Goldberg and C. H. Papadimitriou, *The Complexity of Computing a
-Nash Equilibrium* (§3.1, p. 202)][daskalakis2009nash]. -/
+Source: derived here, for the totality of END OF THE LINE in [C. Daskalakis, P. W. Goldberg and
+C. H. Papadimitriou, *The Complexity of Computing a Nash Equilibrium* (§3.1,
+p. 202)][daskalakis2009nash]. -/
 theorem exists_isSolution {I : Instance} (hI : I.Valid) : ∃ x, I.IsSolution x := by
   obtain ⟨hS, hP, hP0, hS0⟩ := hI
   let S' : List.Vector Bool I.1 → List.Vector Bool I.1 :=
@@ -159,9 +178,7 @@ noncomputable def endOfLine : SearchRel :=
   decodedSearch EndOfLine.Instance.Valid fun _ I (x : List Bool) => I.IsSolution x
 
 /-- **The END-OF-THE-LINE search relation is total.** Every bitstring has an answer in the
-END-OF-THE-LINE search relation: a valid instance code $(k, S, P)$ has a list $x$ of $k$ bits
-with $P(S(x)) \ne x$, or with $S(P(x)) \ne x$ and $x \ne 0^k$, by the theorem above, and every
-other bitstring has the empty answer.
+END-OF-THE-LINE search relation.
 
 Source: derived here, for the totality of END OF THE LINE in [C. Daskalakis, P. W. Goldberg and
 C. H. Papadimitriou, *The Complexity of Computing a Nash Equilibrium* (§3.1,

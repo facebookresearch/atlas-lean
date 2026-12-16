@@ -65,14 +65,18 @@ open Cslib.SearchProblemsWanted (SearchRel)
 
 /-- **Entries of a matrix code.** For a matrix given as a list $M$ of rows of rational codes, the
 value of its entry in row $i$ and column $j$: the rational number that the code there stands
-for, or $0$ if $M$ has no such entry. -/
+for, or $0$ if $M$ has no such entry.
+
+Source: derived here. -/
 noncomputable def entryValue (M : List (List RatCode)) (i j : ℕ) : ℝ :=
   ratValue ((M.getD i []).getD j ((0, 0), 1))
 
 /-- **Codes of mixed strategies.** A list $c$ of rational codes is a code of the mixed strategy
 $x$ over the pure strategies $0, \dots, k - 1$ when $c$ has length $k$, every code
 $((a, b), q)$ in $c$ has a positive denominator $q$, and the probability $x_i$ of every pure
-strategy $i$ is the value of the code $c_i$, the entry $i$ of $c$. -/
+strategy $i$ is the value of the code $c_i$, the entry $i$ of $c$.
+
+Source: derived here. -/
 def IsStrategyCode {k : ℕ} (c : List RatCode) (x : StdSimplex ℝ (Fin k)) : Prop :=
   c.length = k ∧ (∀ q ∈ c, 0 < q.2) ∧ ∀ i : Fin k, x.weights i = ratValue (c.getD i ((0, 0), 1))
 
@@ -81,31 +85,45 @@ def IsStrategyCode {k : ℕ} (c : List RatCode) (x : StdSimplex ℝ (Fin k)) : P
 /-- **Bimatrix game codes.** A bimatrix game code is a tuple $(m, n, A, B)$ of the number $m$ of
 pure strategies (rows) of player 1, the number $n$ of pure strategies (columns) of player 2 and
 the payoff matrices $A$ of player 1 and $B$ of player 2, each a list of rows of rational
-codes. -/
+codes.
+
+Source: derived here, as codes of the bimatrix games, pairs of $m \times n$ payoff matrices, of
+[X. Chen, X. Deng and S.-H. Teng, *Settling the Complexity of Computing Two-Player Nash
+Equilibria* (§2, p. 10)][chen2007settling]. -/
 abbrev BimatrixCode := ℕ × ℕ × List (List RatCode) × List (List RatCode)
 
 namespace BimatrixCode
 
 /-- **Well-formed bimatrix game codes.** The code $(m, n, A, B)$ is well formed when $m \ge 1$,
 $n \ge 1$, and $A$ and $B$ are $m \times n$ matrices of rational codes with positive
-denominators. -/
+denominators.
+
+Source: derived here. -/
 def WellFormed (G : BimatrixCode) : Prop :=
   0 < G.1 ∧ 0 < G.2.1 ∧ IsMatrix G.1 G.2.1 G.2.2.1 ∧ IsMatrix G.1 G.2.1 G.2.2.2
 
 /-- **Payoff matrix of player 1.** For the code $(m, n, A, B)$, the payoff of player 1 at the
 pure profile $(i, j)$, with $i < m$ and $j < n$, is the value of the entry of $A$ in row $i$
-and column $j$. -/
+and column $j$.
+
+Source: derived here. -/
 noncomputable def rowPayoff (G : BimatrixCode) (i : Fin G.1) (j : Fin G.2.1) : ℝ :=
   entryValue G.2.2.1 i j
 
 /-- **Payoff matrix of player 2.** For the code $(m, n, A, B)$, the payoff of player 2 at the
 pure profile $(i, j)$, with $i < m$ and $j < n$, is the value of the entry of $B$ in row $i$
-and column $j$. -/
+and column $j$.
+
+Source: derived here. -/
 noncomputable def colPayoff (G : BimatrixCode) (i : Fin G.1) (j : Fin G.2.1) : ℝ :=
   entryValue G.2.2.2 i j
 
 /-- **Positively normalized bimatrix game codes.** The code $(m, n, A, B)$ is positively
-normalized when the value of every entry of $A$ and of $B$ lies in $[0, 1]$. -/
+normalized when the value of every entry of $A$ and of $B$ lies in $[0, 1]$.
+
+Source: [X. Chen, X. Deng and S.-H. Teng, *Settling the Complexity of Computing Two-Player Nash
+Equilibria* (§2, p. 11)][chen2007settling], for bimatrix games whose payoff matrices have all
+their entries in $[0, 1]$; the codes are defined here. -/
 def PositivelyNormalized (G : BimatrixCode) : Prop :=
   ∀ M ∈ [G.2.2.1, G.2.2.2], ∀ row ∈ M, ∀ q ∈ row, 0 ≤ ratValue q ∧ ratValue q ≤ 1
 
@@ -172,33 +190,43 @@ noncomputable def unaryApproxBimatrixNash : SearchRel :=
 /-- **Game codes.** A game code is a pair $(n, u)$ of a list $n$ of numbers of pure strategies,
 $n_i$ for player $i$, and a list $u$ of payoff tables, $u_i$ listing as rational codes the
 payoffs of player $i$ at the pure strategy profiles, in the lexicographic order of profiles
-defined below. -/
+defined below.
+
+Source: derived here. -/
 abbrev GameCode := List ℕ × List (List RatCode)
 
 namespace GameCode
 
 /-- **Well-formed $r$-player game codes.** The code $(n, u)$ is a well-formed code of a game with
 $r$ players when the lists $n$ and $u$ have length $r$, every entry of $n$ is at least $1$, and
-every table in $u$ lists $n_0 n_1 \cdots n_{r-1}$ rational codes with positive denominators. -/
+every table in $u$ lists $n_0 n_1 \cdots n_{r-1}$ rational codes with positive denominators.
+
+Source: derived here. -/
 def WellFormed (r : ℕ) (G : GameCode) : Prop :=
   G.1.length = r ∧ (∀ n ∈ G.1, 0 < n) ∧ G.2.length = r ∧
     ∀ t ∈ G.2, t.length = G.1.prod ∧ ∀ q ∈ t, 0 < q.2
 
 /-- **Pure strategies of a player.** Player $i$ of the code $(n, u)$ has the pure strategies
-$0, \dots, n_i - 1$, and none if the list $n$ has no entry $i$. -/
+$0, \dots, n_i - 1$, and none if the list $n$ has no entry $i$.
+
+Source: derived here. -/
 abbrev Strategy (G : GameCode) {r : ℕ} (i : Fin r) : Type :=
   Fin (G.1.getD i 0)
 
 /-- **Lexicographic position of a pure profile.** In the code $(n, u)$, the pure profile $s$ of
 the players $0, \dots, r - 1$ has the position
 $(\cdots((s_0 n_1 + s_1) n_2 + s_2) \cdots) n_{r-1} + s_{r-1}$, where $n_i$ is the entry $i$ of
-the list $n$. -/
+the list $n$.
+
+Source: derived here. -/
 def profileIndex (G : GameCode) {r : ℕ} (s : ∀ i : Fin r, G.Strategy i) : ℕ :=
   (List.ofFn fun i : Fin r => ((s i : ℕ), G.1.getD i 0)).foldl (fun a t => a * t.2 + t.1) 0
 
 /-- **Payoffs of a game code.** In the code $(n, u)$, player $i$ receives at the pure profile $s$
 the value of the entry of its table $u_i$ at the lexicographic position of $s$, or $0$ if there
-is no such entry. -/
+is no such entry.
+
+Source: derived here. -/
 noncomputable def payoff (G : GameCode) {r : ℕ} (i : Fin r) (s : ∀ j : Fin r, G.Strategy j) :
     ℝ :=
   ratValue ((G.2.getD i []).getD (G.profileIndex s) ((0, 0), 1))
@@ -207,7 +235,9 @@ end GameCode
 
 /-- **Codes of mixed profiles.** A list $c$ is a code of the mixed profile $\sigma$ of the $r$
 players of a game code when $c$ has length $r$ and, for every player $i$, its entry $c_i$ is a
-code of the mixed strategy $\sigma_i$. -/
+code of the mixed strategy $\sigma_i$.
+
+Source: derived here. -/
 def IsProfileCode (G : GameCode) {r : ℕ} (c : List (List RatCode))
     (σ : ∀ i : Fin r, StdSimplex ℝ (G.Strategy i)) : Prop :=
   c.length = r ∧ ∀ i : Fin r, IsStrategyCode (c.getD i []) (σ i)
