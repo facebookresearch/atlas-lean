@@ -194,7 +194,7 @@ and 3. His `ε` is the negative of the `ε` here.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
 doi:10.1007/BF01359701 (p. 135; (3.1), p. 141; Lemma 18, p. 145; (4.1) and Lemma 21, p. 146;
-Theorem 3, p. 147), for items 1 and 2.
+Theorem 3, p. 147) (not read; unverified), for items 1 and 2.
 
 Source: W. Stein, *Newforms and Euler
 Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10, p. 96 (statement only; here
