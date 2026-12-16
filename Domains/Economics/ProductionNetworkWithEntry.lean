@@ -22,20 +22,28 @@ consumption among all feasible ones.
 ## Main definitions
 
 * `ProductionNetworkData`: a record of these five pieces of data.
-* `productionNetworkWithEntry`: the production network with entry of given parameters, each
-  field defined by the formula its law states.
+* `cesProductionNetworkWithEntry`: these data for arbitrary real parameters, each field defined
+  by the formula its law states.
+* `productionNetworkWithEntry`: the production network with entry of parameters satisfying the
+  model's sign and range conditions; it is `cesProductionNetworkWithEntry` of the same
+  parameters.
 
 ## Implementation notes
 
-* The definition keeps the name, binders, statement and docstring of the placeholder it
-  realizes, so that its page keeps its link; the structure `ProductionNetworkData` moves here
-  unchanged, and its fields carry no docstrings, as before.
-* Each field is defined as the right-hand side of its law, so the five laws hold by `rfl` and
-  `Iff.rfl`. The feasibility and efficiency conditions are defined through the output and
-  consumption functions, as the laws state them.
-* The sign and range hypotheses on the parameters are part of the model and are not needed by
-  the formulas; the proof mentions each of them once, which keeps the unused-variables linter
-  quiet.
+* `productionNetworkWithEntry` keeps the name, binders, statement and docstring of the
+  placeholder it realizes, so that its page keeps its link; the structure
+  `ProductionNetworkData` moves here unchanged, and its fields carry no docstrings, as before.
+* Each field of `cesProductionNetworkWithEntry` is defined as the right-hand side of its law,
+  so the five laws hold by `rfl` and `Iff.rfl`. The feasibility and efficiency conditions are
+  defined through the output and consumption functions, as the laws state them.
+* The formulas need none of the sign and range hypotheses of `productionNetworkWithEntry`,
+  which belong to the model; that definition keeps them, with the unused-variables linter off
+  for it.
+
+## References
+
+* [M. Taschereau-Dumouchel, *Cascades and fluctuations in an economy with an endogenous
+  production network* (§§2–3)][taschereaudumouchel2026cascades].
 -/
 
 @[expose] public section
@@ -55,38 +63,40 @@ attribute [nolint docBlame] ProductionNetworkData ProductionNetworkData.consumpt
   ProductionNetworkData.output ProductionNetworkData.Active ProductionNetworkData.Feasible
   ProductionNetworkData.IsEfficient
 
-/-- **Production network with entry and its efficient allocation.**
-Firms `Fin n` (the page's `N = {1, …, n}`), each produce a differentiated
-good from labor and intermediate inputs. A representative household supplies one unit of
-labor inelastically and consumes the CES aggregate
-`C(c) = (∑ j, β_j ^ (1/σ) * c_j ^ ((σ-1)/σ)) ^ (σ/(σ-1))` with `σ > 1` and `β_j ≥ 0`.
-Firm `j` operates (`θ_j = 1`) only by paying the fixed labor cost `f_j ≥ 0`, else `θ_j = 0`;
-operating output is
-`y_j = A / (α_j ^ α_j * (1 - α_j) ^ (1 - α_j)) * z_j * θ_j
-  * (∑ i, Ω_ij ^ (1/ε_j) * x_ij ^ ((ε_j-1)/ε_j)) ^ (ε_j/(ε_j-1) * α_j) * l_j ^ (1 - α_j)`
-with `Ω_ij ≥ 0`, `∑ i, Ω_ij > 0`, `ε_j > 1`, `0 < 1 - α_j < 1`, and `A, z_j > 0`.
-The matrix `Ω` is the network of potential connections; `(i, j)` is active when `Ω_ij > 0`
-and both firms operate. An allocation is efficient when it solves the planner's problem:
-it maximizes `C` over `c, x, l ≥ 0` and `θ ∈ {0, 1}^n` subject to `c_j + ∑ k, x_jk ≤ y_j`
-for every good and `∑ j, l_j + ∑ j, θ_j * f_j ≤ 1`. Real powers are `Real.rpow`.
-No characterization of labor productivities or GDP (Lemmas 1 and 2 of the source) is stated.
+/-- **Production network with entry for arbitrary parameters.** Let $n \in \mathbb{N}$ be the
+number of firms, indexed by $j \in \{0, \ldots, n - 1\}$, and let $\beta_j$, $\sigma$, $f_j$,
+$\Omega_{ij}$, $\varepsilon_j$, $\alpha_j$, $A$ and $z_j$ be real numbers, with no sign or range
+conditions; real powers $x^y$ are those of `Real.rpow`, defined for all real $x$ and $y$. The
+record has five components. The consumption aggregate of $c \in \mathbb{R}^n$ is
 
-Source: M. Taschereau-Dumouchel, "Cascades and fluctuations in an economy with an endogenous
-production network", Review of Economic Studies 93(2):1354–1392, 2026 (advance access
-22 May 2025), https://doi.org/10.1093/restud/rdaf036: Section 2 (preferences (1), fixed
-costs, the production function (2), potential and active connections, operating cycles) and
-Section 3 (the planner's problem (3)–(5) and Lemmas 1 and 2). -/
-noncomputable def productionNetworkWithEntry
-    (n : ℕ)
-    (β : Fin n → ℝ) (hβ : ∀ j, 0 ≤ β j)
-    (σ : ℝ) (hσ : 1 < σ)
-    (f : Fin n → ℝ) (hf : ∀ j, 0 ≤ f j)
-    (Ω : Fin n → Fin n → ℝ) (hΩ : ∀ i j, 0 ≤ Ω i j)
-    (hΩpos : ∀ j, 0 < ∑ i, Ω i j)
-    (ε : Fin n → ℝ) (hε : ∀ j, 1 < ε j)
-    (α : Fin n → ℝ) (hα : ∀ j, 0 < 1 - α j ∧ 1 - α j < 1)
-    (A : ℝ) (hA : 0 < A)
-    (z : Fin n → ℝ) (hz : ∀ j, 0 < z j) :
+$$
+C(c) = \Bigl(\sum_j \beta_j^{1/\sigma} c_j^{(\sigma - 1)/\sigma}\Bigr)^{\sigma/(\sigma - 1)}.
+$$
+
+The output of firm $j$ from the amounts $x_i$ of the goods $i$ it uses as inputs, labour $l$
+and operating level $\theta_j$ is
+
+$$
+y_j = \frac{A}{\alpha_j^{\alpha_j} (1 - \alpha_j)^{1 - \alpha_j}}\, z_j\, \theta_j
+  \Bigl(\sum_i \Omega_{ij}^{1/\varepsilon_j} x_i^{(\varepsilon_j - 1)/\varepsilon_j}\Bigr)^{
+  \frac{\varepsilon_j}{\varepsilon_j - 1} \alpha_j} l^{1 - \alpha_j}.
+$$
+
+Under an operating vector $\theta \in \mathbb{R}^n$, the connection $(i, j)$ is active when
+$\Omega_{ij} > 0$ and $\theta_i = \theta_j = 1$. An allocation $(c, x, l, \theta)$, where
+$x_{ij}$ is the amount of good $i$ used by firm $j$, is feasible when $c$, $x$ and $l$ are
+nonnegative, every $\theta_j$ is $0$ or $1$, $c_j + \sum_k x_{jk} \le y_j$ for every $j$, with
+$y_j$ the output of firm $j$ from the inputs $(x_{ij})_i$, labour $l_j$ and operating level
+$\theta_j$, and $\sum_j l_j + \sum_j \theta_j f_j \le 1$. It is efficient when it is feasible
+and no feasible allocation has a larger consumption aggregate.
+
+Source: [M. Taschereau-Dumouchel, *Cascades and fluctuations in an economy with an endogenous
+production network* (§2, (1) and (2), p. 1358; §3, (3)–(5),
+p. 1360)][taschereaudumouchel2026cascades], stated there for $\sigma > 1$, $\beta_j \ge 0$,
+$f_j \ge 0$, $\Omega_{ij} \ge 0$ with $\sum_i \Omega_{ij} > 0$, $\varepsilon_j > 1$,
+$0 < 1 - \alpha_j < 1$ and $A, z_j > 0$. -/
+noncomputable def cesProductionNetworkWithEntry (n : ℕ) (β : Fin n → ℝ) (σ : ℝ) (f : Fin n → ℝ)
+    (Ω : Fin n → Fin n → ℝ) (ε : Fin n → ℝ) (α : Fin n → ℝ) (A : ℝ) (z : Fin n → ℝ) :
     { data : ProductionNetworkData n //
       (∀ c : Fin n → ℝ,
         data.consumption c =
@@ -130,17 +140,72 @@ noncomputable def productionNetworkWithEntry
      Feasible := Feasible
      IsEfficient := fun c x l θ =>
        Feasible c x l θ ∧ ∀ c' x' l' θ', Feasible c' x' l' θ' → consumption c' ≤ consumption c },
-    by
-      have _ := hβ
-      have _ := hσ
-      have _ := hf
-      have _ := hΩ
-      have _ := hΩpos
-      have _ := hε
-      have _ := hα
-      have _ := hA
-      have _ := hz
-      exact ⟨fun _ => rfl, fun _ _ _ _ => rfl, fun _ _ _ => Iff.rfl, fun _ _ _ _ => Iff.rfl,
-        fun _ _ _ _ => Iff.rfl⟩⟩
+    fun _ => rfl, fun _ _ _ _ => rfl, fun _ _ _ => Iff.rfl, fun _ _ _ _ => Iff.rfl,
+    fun _ _ _ _ => Iff.rfl⟩
+
+-- The sign and range hypotheses belong to the model, but the formulas do not use them: the
+-- construction is `cesProductionNetworkWithEntry`, which takes only the parameters. The
+-- unused-variables linter is off for this reason.
+set_option linter.unusedVariables false in
+/-- **Production network with entry and its efficient allocation.**
+Firms `Fin n` (the page's `N = {1, …, n}`), each produce a differentiated
+good from labor and intermediate inputs. A representative household supplies one unit of
+labor inelastically and consumes the CES aggregate
+`C(c) = (∑ j, β_j ^ (1/σ) * c_j ^ ((σ-1)/σ)) ^ (σ/(σ-1))` with `σ > 1` and `β_j ≥ 0`.
+Firm `j` operates (`θ_j = 1`) only by paying the fixed labor cost `f_j ≥ 0`, else `θ_j = 0`;
+operating output is
+`y_j = A / (α_j ^ α_j * (1 - α_j) ^ (1 - α_j)) * z_j * θ_j
+  * (∑ i, Ω_ij ^ (1/ε_j) * x_ij ^ ((ε_j-1)/ε_j)) ^ (ε_j/(ε_j-1) * α_j) * l_j ^ (1 - α_j)`
+with `Ω_ij ≥ 0`, `∑ i, Ω_ij > 0`, `ε_j > 1`, `0 < 1 - α_j < 1`, and `A, z_j > 0`.
+The matrix `Ω` is the network of potential connections; `(i, j)` is active when `Ω_ij > 0`
+and both firms operate. An allocation is efficient when it solves the planner's problem:
+it maximizes `C` over `c, x, l ≥ 0` and `θ ∈ {0, 1}^n` subject to `c_j + ∑ k, x_jk ≤ y_j`
+for every good and `∑ j, l_j + ∑ j, θ_j * f_j ≤ 1`. Real powers are `Real.rpow`.
+No characterization of labor productivities or GDP (Lemmas 1 and 2 of the source) is stated.
+
+Source: M. Taschereau-Dumouchel, "Cascades and fluctuations in an economy with an endogenous
+production network", Review of Economic Studies 93(2):1354–1392, 2026 (advance access
+22 May 2025), https://doi.org/10.1093/restud/rdaf036: Section 2 (preferences (1), fixed
+costs, the production function (2), potential and active connections, operating cycles) and
+Section 3 (the planner's problem (3)–(5) and Lemmas 1 and 2). -/
+@[nolint unusedArguments]
+noncomputable def productionNetworkWithEntry
+    (n : ℕ)
+    (β : Fin n → ℝ) (hβ : ∀ j, 0 ≤ β j)
+    (σ : ℝ) (hσ : 1 < σ)
+    (f : Fin n → ℝ) (hf : ∀ j, 0 ≤ f j)
+    (Ω : Fin n → Fin n → ℝ) (hΩ : ∀ i j, 0 ≤ Ω i j)
+    (hΩpos : ∀ j, 0 < ∑ i, Ω i j)
+    (ε : Fin n → ℝ) (hε : ∀ j, 1 < ε j)
+    (α : Fin n → ℝ) (hα : ∀ j, 0 < 1 - α j ∧ 1 - α j < 1)
+    (A : ℝ) (hA : 0 < A)
+    (z : Fin n → ℝ) (hz : ∀ j, 0 < z j) :
+    { data : ProductionNetworkData n //
+      (∀ c : Fin n → ℝ,
+        data.consumption c =
+          Real.rpow (∑ j, Real.rpow (β j) (1 / σ) * Real.rpow (c j) ((σ - 1) / σ))
+            (σ / (σ - 1))) ∧
+      (∀ j : Fin n, ∀ x : Fin n → ℝ, ∀ l θv : ℝ,
+        data.output j x l θv =
+          A / (Real.rpow (α j) (α j) * Real.rpow (1 - α j) (1 - α j)) * z j * θv *
+            Real.rpow
+              (∑ i, Real.rpow (Ω i j) (1 / ε j) * Real.rpow (x i) ((ε j - 1) / ε j))
+              (ε j / (ε j - 1) * α j) * Real.rpow l (1 - α j)) ∧
+      (∀ θ : Fin n → ℝ, ∀ i j : Fin n,
+        data.Active θ i j ↔ Ω i j > 0 ∧ θ i = 1 ∧ θ j = 1) ∧
+      (∀ c : Fin n → ℝ, ∀ x : Fin n → Fin n → ℝ, ∀ l θ : Fin n → ℝ,
+        data.Feasible c x l θ ↔
+          (∀ j, 0 ≤ c j) ∧
+          (∀ i j, 0 ≤ x i j) ∧
+          (∀ j, 0 ≤ l j) ∧
+          (∀ j, θ j = 0 ∨ θ j = 1) ∧
+          (∀ j, c j + ∑ k, x j k ≤ data.output j (fun i => x i j) (l j) (θ j)) ∧
+          (∑ j, l j + ∑ j, θ j * f j ≤ 1)) ∧
+      (∀ c : Fin n → ℝ, ∀ x : Fin n → Fin n → ℝ, ∀ l θ : Fin n → ℝ,
+        data.IsEfficient c x l θ ↔
+          data.Feasible c x l θ ∧
+          ∀ c' : Fin n → ℝ, ∀ x' : Fin n → Fin n → ℝ, ∀ l' θ' : Fin n → ℝ,
+            data.Feasible c' x' l' θ' → data.consumption c' ≤ data.consumption c) } :=
+  cesProductionNetworkWithEntry n β σ f Ω ε α A z
 
 end WantedExt.Economics.ProductionNetworkWithEntryWanted
