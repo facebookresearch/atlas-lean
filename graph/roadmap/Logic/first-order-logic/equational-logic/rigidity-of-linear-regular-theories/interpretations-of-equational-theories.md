@@ -10,7 +10,7 @@ for $f \in L_k$ and $t_1, \dots, t_k \in \mathcal{T}r(L, \vec x_n)$, the term ob
 
 ## Remarks
 
-The source defines: "A morphism of equational theories, an interpretation, $I : T \to T' = (L', A')$, is a set of functions $I_n : L_n \to \mathcal{T}r(L', \vec x_n)$ for $n \in \omega$. Moreover, we require that $I$ preserves the equations, i.e. for any $t = s : \vec x_n$ in $A$ we have $A' \vdash \bar I(t) = \bar I(s) : \vec x_n$" and "$\bar I$ is the extension of $I_n$'s to functions $\bar I_n : \mathcal{T}r(L, \vec x_n) \to \mathcal{T}r(L', \vec x_n)$ for $n \in \omega$ as follows. We usually drop index $n$ in $\bar I_n$. $\bar I(x_i : \vec x_n) = x_i : \vec x_n$ for $i = 1, \dots, n$, $n \in \omega$ and $\bar I(f(t_1, \dots, t_k) : \vec x_n) = I(f)(x_1 \backslash \bar I(t_1), \dots, x_k \backslash \bar I(t_k)) : \vec x_n$ for $f \in L_k$ and $t_i \in \mathcal{T}r(L, \vec x_n)$ for $i = 1, \dots, k$. On the right-hand side, we have a simultaneous substitution of terms $t_i$'s for variables $x_i$'s." (p. 2). It continues: "We identify two such interpretations $I$ and $I' : (L, A) \to (L', A')$ iff they interpret all function symbols as provably equivalent terms, i.e. $A' \vdash I(f) = I'(f) : \vec x_n$ for any $n \in \omega$ and $f \in L_n$." (p. 2).
+The source's claims beyond the statement above. The source identifies two interpretations $I, I' : (L, A) \to (L', A')$ when $A' \vdash I(f) = I'(f) : \vec x_n$ for every $n \in \omega$ and every $f \in L_n$ (p. 2).
 
 ## Depends on
 

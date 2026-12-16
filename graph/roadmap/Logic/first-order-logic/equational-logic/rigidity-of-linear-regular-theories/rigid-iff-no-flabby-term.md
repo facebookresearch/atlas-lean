@@ -1,10 +1,10 @@
-# A linear-regular theory is rigid if and only if it has no flabby term
+# A linear-regular theory is rigid exactly when it has no flabby term
 
 Let $T = (L, A)$ be an [equational theory](linear-regular-equational-theories.md). The page assumes that $T$ is a [linear-regular theory](linear-regular-equational-theories.md). Then $T$ is [rigid](rigid-equational-theories.md) if and only if no term of $L$ is [flabby](flabby-terms.md) in $T$.
 
 ## Remarks
 
-The source states, right after its definition of flabby terms: "A theory is rigid iff it does not contain flabby terms." (p. 3). Its definition of rigid theories requires them to be linear-regular: "A theory $T = (L, A)$ is a rigid theory iff it is linear-regular and for any linear-regular term in context $t : \vec x_n$ whenever $A \vdash t = \sigma \cdot t : \vec x_n$ then $\sigma$ is the identity permutation." (p. 2), and Section 3 opens on finitely axiomatizable linear-regular theories (pp. 2–3). The page adds the assumption that $T$ is linear-regular.
+The source's claims beyond the statement above. The source states the equivalence right after its definition of flabby terms, for theories without further qualification (p. 3); its definition of rigid theories requires them to be linear-regular (p. 2), and Section 3 opens with finitely axiomatizable linear-regular theories (pp. 2–3). The page adds the assumption that $T$ is linear-regular.
 
 ## Depends on
 

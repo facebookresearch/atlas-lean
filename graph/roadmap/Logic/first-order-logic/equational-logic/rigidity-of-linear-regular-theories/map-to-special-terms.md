@@ -10,10 +10,6 @@ Let $T$ be the [theory of an instance](theory-of-a-word-problem-instance.md) of 
 
 Here $T \vdash$ is provability in the [equational theory](linear-regular-equational-theories.md) $T$, and an instance holds when $u$ and $v$ are equivalent under its Thue system.
 
-## Remarks
-
-The source defines: "The function $\widehat{(-)} : \mathcal{T}r(T) \to \mathcal{S}p(T)$ is defined, for $t = t(x_1, \dots, x_n) \in \mathcal{T}r(T)$ as follows", with the five cases "$x_i$ if $t = x_i$", "$\widehat{t'}$ if $t = g(t')$ where $g \in G \cup \{\alpha\}$", "$m(u\alpha(\widehat{t_1}), \widehat{t_2})$ if $t = m(w\alpha(t_1), t_2)$ and $T \vdash u(x) = w(x)$", "$m(v\alpha(\widehat{t_1}), \widehat{t_2})$ if $t = m(w\alpha(t_1), t_2)$ and $T \vdash v(x) = w(x)$ and not (2)" and "$m(\widehat{t_1}, \widehat{t_2})$ if $t = m(t_1, t_2)$, and none of the above applies." (p. 5).
-
 ## Depends on
 
 - [The equational theory of an instance of the word problem for monoids](theory-of-a-word-problem-instance.md)

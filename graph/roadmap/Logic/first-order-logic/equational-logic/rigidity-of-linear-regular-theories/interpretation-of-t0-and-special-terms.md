@@ -8,10 +8,6 @@ $$
 
 and let $\bar I$ be its [extension to terms](interpretations-of-equational-theories.md) of $T_0$: $\bar I(x_i) = x_i$, $\bar I(l(s_1, s_2)) = m(u(\alpha(\bar I(s_1))), \bar I(s_2))$, $\bar I(r(s_1, s_2)) = m(v(\alpha(\bar I(s_1))), \bar I(s_2))$ and $\bar I(m(s_1, s_2)) = m(\bar I(s_1), \bar I(s_2))$. A term of $T$ is *special* if it is $\bar I(s)$ for some term $s$ of $T_0$; $\mathcal{S}p(T)$ is the set of special terms.
 
-## Remarks
-
-The source defines: "Now we define a linear-regular interpretation $I : T_0 \to T$ as follows $I(l) = m(u\alpha(x_1), x_2)$, $I(r) = m(v\alpha(x_1), x_2)$, $I(m) = m(x_1, x_2)$." (p. 5), and "Special terms of $T$ are terms in the image of the function $\bar I : \mathcal{T}r(T_0) \to \mathcal{T}r(T)$. The set of special terms is denoted by $\mathcal{S}p(T)$." (p. 5).
-
 ## Depends on
 
 - [The equational theory of an instance of the word problem for monoids](theory-of-a-word-problem-instance.md)

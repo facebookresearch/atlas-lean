@@ -2,10 +2,6 @@
 
 An [interpretation](interpretations-of-equational-theories.md) $I : T \to T'$ of an [equational theory](linear-regular-equational-theories.md) $T = (L, A)$ in an equational theory $T' = (L', A')$ is *linear-regular* if it interprets every function symbol by a linear-regular term: for every $n \in \omega$ and every $f \in L_n$, the term in context $I(f) : \vec x_n$ is [linear-regular](linear-regular-terms-and-equations.md), so that each of $x_1, \dots, x_n$ occurs in $I(f)$ exactly once.
 
-## Remarks
-
-The source defines: "An interpretation is a linear-regular interpretation iff it interprets function symbols as linear-regular terms." (p. 2).
-
 ## Depends on
 
 - [Interpretations of equational theories](interpretations-of-equational-theories.md)

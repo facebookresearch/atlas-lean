@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source states: "The following Lemma makes simple but useful observations concerning the derivations in theory $T$." and "Lemma 3.3. 1. For any two words $w_1, w_2$ over $G$ we have $\bigwedge_{i \in m} u_i = v_i \vdash w_1 = w_2$ iff $T \vdash w_1(x_1) = w_2(x_1)$ (7) where $\vdash$ on the left is the consequence relation in the theory of monoids." (p. 4). The page writes the consequence relation in the theory of monoids as equivalence under the Thue system of the pairs $(u_i, v_i)$, as on the page on the theory of an instance.
+The source's claims beyond the statement above. The source states this as item 1 of Lemma 3.3, one of several easy observations on derivations in $T$ that it records without proof, with consequence in the theory of monoids on the left of (7) (p. 4); the page writes that consequence relation as equivalence under the Thue system of the pairs $(u_i, v_i)$, as on the page on the theory of an instance.
 
 ## Depends on
 

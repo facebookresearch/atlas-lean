@@ -6,11 +6,11 @@ $$
 T \vdash m(u(\alpha(x_1)), x_2) = m(u(\alpha(x_2)), x_1),
 $$
 
-and $T$ is not [rigid](rigid-equational-theories.md).
+and hence $T$ is not [rigid](rigid-equational-theories.md).
 
 ## Remarks
 
-The source states: "Lemma 3.4. If (2) holds then $T$ is not rigid." (p. 4), with the proof "Let $t(x_1, x_2) = m(u\alpha(x_1), x_2)$. Then, using (6), (2), and 7, we have in $T$ $t(x_1, x_2) = m(u\alpha(x_1), x_2) = m(v\alpha(x_2), x_1) = m(u\alpha(x_2), x_1) = t(x_2, x_1)$ i.e. $t$ is flabby in $T$, and $T$ is not rigid." (p. 5).
+The source's claims beyond the statement above. The source's proof (p. 5) takes $t(x_1, x_2) = m(u\alpha(x_1), x_2)$ and derives in $T$, from (6), (2) and (7), the chain $t(x_1, x_2) = m(u\alpha(x_1), x_2) = m(v\alpha(x_2), x_1) = m(u\alpha(x_2), x_1) = t(x_2, x_1)$.
 
 ## Depends on
 

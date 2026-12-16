@@ -4,7 +4,7 @@ Let $T$ be the [theory of an instance](theory-of-a-word-problem-instance.md) of 
 
 ## Remarks
 
-The source states: "Lemma 3.5. $I : T_0 \to T$ is a linear-regular interpretation. It is conservative iff (2) does not hold." (p. 5). The page states the direction of the equivalence that the proof of Theorem 3.1 uses.
+The source's claims beyond the statement above. Lemma 3.5 of the source also states the converse: if $I$ is conservative, then (2) fails (p. 5). The page states only the direction that the proof of Theorem 3.1 uses.
 
 ## Depends on
 

@@ -4,7 +4,7 @@ Let $T$ be the [theory of an instance](theory-of-a-word-problem-instance.md) of 
 
 ## Remarks
 
-The source states: "Lemma 3.3. … 2. The symbol $\alpha$ does not take part in any rewrite step over $T$ concerning unary symbols." (p. 4). The page reads a rewrite step concerning unary symbols as a rewrite step by one of the equations (5), whose two sides consist of letters of $G$ and the variable $x_1$.
+The source's claims beyond the statement above. The source states this as item 2 of Lemma 3.3, for the rewrite steps over $T$ that concern unary symbols (p. 4); the page reads these as the rewrite steps by one of the equations (5), whose two sides consist of letters of $G$ and the variable $x_1$.
 
 ## Depends on
 
