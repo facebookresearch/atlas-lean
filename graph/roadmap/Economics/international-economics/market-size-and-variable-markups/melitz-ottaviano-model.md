@@ -8,16 +8,6 @@ over a homogeneous numeraire good $0$ and the differentiated varieties $\omega$ 
 
 Differentiated varieties are produced under monopolistic competition with constant returns: an entrant pays a sunk cost of $f_E > 0$ units of labor and draws its unit labor requirement $c$ from a distribution $G$ on $[0, c_M]$; exporting from $i$ to $n \ne i$ requires shipping $\tau_{ni} > 1$ units per unit delivered; markets are segmented and each firm maximizes its profits market by market. Since the marginal utility of a variety is finite at zero consumption, demand has a choke price, above which demand for a variety is zero; firms whose delivered cost exceeds a market's choke price do not sell there, and the *zero-profit cost cutoff* $c_{Di}$ of country $i$ is the cost of the domestic firm that is just indifferent. Entry is free: an entrant's expected profit equals the sunk cost $f_E$.
 
-## Expansion
-
-Statement prerequisites:
-
-No page: the statement is self-contained.
-
-Proof prerequisites:
-
-No page: a definition has no proof.
-
 ## Sources
 
 - M. J. Melitz and S. J. Redding, "Heterogeneous firms and trade", in G. Gopinath, E. Helpman and K. Rogoff (eds.), *Handbook of International Economics*, Vol. 4, Elsevier, 2014, pp. 1–54, <https://doi.org/10.1016/B978-0-444-54314-1.00001-X> (read in the authors' copy of the typeset chapter), Section 8 (preferences, inverse demand (26), the choke price (27), technology, entry and trade costs).
