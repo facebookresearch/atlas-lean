@@ -7,6 +7,8 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 
 These are the ramification estimates on which [Tate's normalized traces](tate-normalized-traces.md) and Sen's almost étale descent are built; the folder [Ramification estimates for totally ramified Z_p-extensions](ramification-estimates-for-z-p-extensions/README.md) states the others: the different through the upper numbering, Sen's filtration theorem, Tate's trace theorem and the almost étale condition, and Tate's trace estimate.
 
+See also: [Upper Break](../../upper-break.md) and [The largest upper break of a finite abelian `p`-extension](../../upper-break-upper-ramification-group.md).
+
 ## Depends on
 
 - [Upper numbering of an infinite Galois extension of a local field](../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-an-infinite-galois-extension.md), for the upper numbering $\Gamma^v$ of the infinite Galois extension $K_\infty/K$
@@ -16,11 +18,6 @@ These are the ramification estimates on which [Tate's normalized traces](tate-no
 
 - [Upper ramification breaks of a totally ramified Z_p-extension](ramification-estimates-for-z-p-extensions/upper-breaks-of-a-totally-ramified-z-p-extension.md), for $w_{n+1} = w_n + e$ for $n \ge n_1$, where $w_n = \inf\{v \ge 0 : \operatorname{Gal}(K_n/K)^v = 1\}$, which equals $v_n$ by clause 2
 - [Upper numbering of an infinite Galois extension under subgroups and quotients](../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-infinite-extensions-under-subgroups-and-quotients.md), for $(G/H)^v = G^vH/H$ for the closed normal subgroup $H = \Gamma_n$ of $G = \Gamma$ (Fontaine–Ouyang, Proposition 1.74 (2), the form of Herbrand's theorem for infinite extensions), which gives clause 2
-
-## Remarks
-
-- See also on main: [Upper Break](../../upper-break.md).
-- See also on main: [The largest upper break of a finite abelian `p`-extension](../../upper-break-upper-ramification-group.md).
 
 ## Sources
 
