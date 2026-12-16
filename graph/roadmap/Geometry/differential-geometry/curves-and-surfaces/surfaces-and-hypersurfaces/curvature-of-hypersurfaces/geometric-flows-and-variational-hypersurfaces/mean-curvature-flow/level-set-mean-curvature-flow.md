@@ -14,12 +14,12 @@ understood in the Crandall–Ishii–Lions viscosity sense (using the upper and 
 ## Depends on
 
 - [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
-- [Mean curvature of a level set](../../level-set-mean-curvature.md)
+- [Mean curvature of a level set](../../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 
 ## Proof depends on
 
 - [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
-- [Mean curvature of a level set](../../level-set-mean-curvature.md)
+- [Mean curvature of a level set](../../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 
 ## Expansion
 
