@@ -26,7 +26,7 @@ A good expansion states and links:
 - Proposition 7.31: $\mathbb{Q}_{p^h} \otimes_{\mathbb{Q}_p} B_e \cong {}^h B_e$ and $\operatorname{Fil}^0\, {}^h B_e = \mathbb{Q}_{p^h}$, with Lemma 7.30 ($P_0 \otimes_{\mathbb{Q}_p} B_e \to B_{\mathrm{cris}}$ is injective), which Lemma 7.33 uses
 - Proposition 7.39, the analogue of Theorem 7.28 for $P_{h,d}^+$ and the fundamental exact sequence (7.39) of $B_{e,h}$ (Definition 7.38), proved "by the same method"
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, "Courbes et fibrés vectoriels en théorie de Hodge p-adique" (locator to be checked) and Lubin and Tate's 1965 Annals paper, of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, *Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 406 (2018) (locator to be checked), and J. Lubin and J. Tate, Ann. of Math. 81 (1965), 380–387.
 
 ## Sources
 

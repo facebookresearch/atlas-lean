@@ -6,9 +6,7 @@ $$A_{\mathrm{cris}} = \Bigl\{\sum_{n \ge 0} a_n \gamma_n(\xi) : a_n \in W(R),\ a
 
 (the expression of an element in this form not being unique). The restriction of $\theta \colon B_{\mathrm{dR}}^+ \to C$ maps $A_{\mathrm{cris}}$ onto $\mathcal{O}_C$. Both $\ker(\theta \colon A_{\mathrm{cris}} \to \mathcal{O}_C)$ and $\ker(\bar\theta \colon A_{\mathrm{cris}} \to \mathcal{O}_C/p) = (\ker \theta, p)$ are divided power ideals: for $a$ in either ideal and $m \ge 1$, $a^m/m! \in A_{\mathrm{cris}}$, and $a^m/m!$ lies in the same ideal. For $C = \mathbb{C}_p$, [Crystalline Completion](../../../fontaine-s-crystalline-period-ring/crystalline-completion.md) defines this completion and [Exists injective crystalline Completion b De Rham Plus](../../../fontaine-s-crystalline-period-ring/exists-injective-crystalline-completion.md) and [To BDe Rham Plus injective](../../../fontaine-s-crystalline-period-ring/to-bde-rham-plus-injective.md) give its injection into $B_{\mathrm{dR}}^+$ with the image described above.
 
-## Remarks
-
-See also on main: [`A_cris` inside `B_dR^+`](../../../fontaine-s-crystalline-period-ring/a-cris.md).
+See also: [`A_cris` inside `B_dR^+`](../../../fontaine-s-crystalline-period-ring/a-cris.md).
 
 ## Depends on
 
@@ -23,7 +21,7 @@ See also on main: [`A_cris` inside `B_dR^+`](../../../fontaine-s-crystalline-per
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II, §§2.3.3 and 4.1.2 (as cited on main), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II, §§2.3.3 and 4.1.2 (as cited on main).
 
 ## Sources
 

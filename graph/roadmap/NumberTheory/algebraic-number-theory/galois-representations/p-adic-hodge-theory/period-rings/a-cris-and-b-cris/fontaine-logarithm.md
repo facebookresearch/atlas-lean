@@ -11,13 +11,7 @@ Let $K$, $C$, $R$ and its unit groups $U_R^1 \subset U_R^+ \subset R^\times$ be 
 
 For $x \in (\operatorname{Frac} R)^\times$ with $v_R(x) = r/s$, $s \ge 1$, one has $y = x^s/\varpi^r \in R^\times$ and $\log[x] = s^{-1}(r u + \log[y])$. The map is injective on $U_R^1$; it commutes with $G_K$, that is, $g(\log[x]) = \log[g(x)]$; and $\varphi(\log[x]) = \log[x^p] = p\log[x]$ for $x \in U_R^+$, with $\varphi$ as in [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md). In particular $\log[\varepsilon] = t$.
 
-## Remarks
-
-See also on main: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-one-add.md).
-
-See also on main: [`log (ε)`](../../../fontaine-s-map-and-de-rham-period-rings/log-teichmuller.md).
-
-See also on main: [`log (p̃)`](../../../fontaine-s-map-and-de-rham-period-rings/log-ptilde.md).
+See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-one-add.md), [`log (ε)`](../../../fontaine-s-map-and-de-rham-period-rings/log-teichmuller.md) and [`log (p̃)`](../../../fontaine-s-map-and-de-rham-period-rings/log-ptilde.md).
 
 ## Depends on
 
@@ -36,7 +30,7 @@ See also on main: [`log (p̃)`](../../../fontaine-s-map-and-de-rham-period-rings
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
 
 ## Sources
 

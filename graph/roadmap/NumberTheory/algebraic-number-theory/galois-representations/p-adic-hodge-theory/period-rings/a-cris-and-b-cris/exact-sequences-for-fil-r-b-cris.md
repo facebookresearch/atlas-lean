@@ -21,7 +21,7 @@ All maps are $G_K$-equivariant. For $r = 0$, (2) gives $\{x \in \operatorname{Fi
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II, 5.3.7 (as cited by Brinon–Conrad, Theorem 9.1.10, p. 134, for the case $r = 0$ of (2)), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II, 5.3.7 (as cited by Brinon–Conrad, Theorem 9.1.10, p. 134, for the case $r = 0$ of (2)).
 
 ## Sources
 

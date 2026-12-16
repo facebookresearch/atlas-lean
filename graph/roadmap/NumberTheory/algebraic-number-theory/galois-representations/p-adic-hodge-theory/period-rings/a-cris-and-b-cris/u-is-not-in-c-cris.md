@@ -2,9 +2,7 @@
 
 Let $u = \log[\varpi] = -\sum_{n \ge 1} \xi^n/(np^n) \in B_{\mathrm{dR}}^+$ be as in [Fontaine's logarithm log[·] on (Frac R)^×](fontaine-logarithm.md), and let $C_{\mathrm{cris}} = \operatorname{Frac} B_{\mathrm{cris}} = \operatorname{Frac} A_{\mathrm{cris}} \subset B_{\mathrm{dR}}$, with $B_{\mathrm{cris}}$ as in [The element t lies in A_cris, and the ring B_cris](t-in-a-cris.md). Then $u \notin C_{\mathrm{cris}}$. More precisely, with $\beta = \xi/p$ and $S = W(R)[[\beta]] \subset B_{\mathrm{dR}}^+$, one has $\alpha u \notin S$ for every nonzero $\alpha \in S$.
 
-## Remarks
-
-See also on main: [Fontaine's Lemme 4.3.1](../../../fontaine-s-crystalline-and-semistable-period-rin/mul-algebra-map-log-ptilde-ne-of-mem-b-c.md).
+See also: [Fontaine's Lemme 4.3.1](../../../fontaine-s-crystalline-and-semistable-period-rin/mul-algebra-map-log-ptilde-ne-of-mem-b-c.md).
 
 ## Depends on
 
@@ -20,7 +18,7 @@ See also on main: [Fontaine's Lemme 4.3.1](../../../fontaine-s-crystalline-and-s
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II, Lemme 4.3.1, p. 87 (as cited on main), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II, Lemme 4.3.1, p. 87 (as cited on main).
 
 ## Sources
 
