@@ -18,7 +18,7 @@ $$\varphi_{H^{(\infty)}}(s) = e^{i m\cdot s}\lim_{n\to\infty}\prod_{j=0}^{n-1}\B
 
 ## Remarks
 
-The source's claims beyond the statement above. "Under the assumption of Eq. (9) with $\varepsilon = 0$, the characteristic function $\varphi_G$, for a symmetric $G$, satisfies the following limit behaviour $\lim_{n\to\infty} \big(\varphi_G(\tfrac{s}{n})\big)^n = \exp(-C\pi|s|)$, for all $s \in \mathbb{R}$." (Corollary 5.3, p. 15 of arXiv:1511.07506v1, given without proof with a reference to Borovkov (1972) and Feller (1966); Eq. (9), p. 14, is the tail asymptotics $G(-\infty,-x] = Cx^{-(1+\varepsilon)} + o(x^{-(1+\varepsilon)})$ and $G[x,\infty) = Cx^{-(1+\varepsilon)} + o(x^{-(1+\varepsilon)})$ as $x \to \infty$, with $C > 0$.)
+The source's claims beyond the statement above. Bartoszek, Domsta and Pułka, *Centred quadratic stochastic operators* ([arXiv:1511.07506v1](https://arxiv.org/abs/1511.07506v1), 2015), Corollary 5.3 (p. 15), give a separate limit for symmetric $G$ whose two tails are each $C/x + o(1/x)$ as $x\to\infty$, with $C>0$ (Eq. (9), p. 14, at $\varepsilon=0$). For each real $s$, the powers $(\varphi_G(s/n))^n$ converge to $\exp(-C\pi|s|)$. The preprint cites Borovkov (1972) and Feller (1966) for the claim rather than giving a proof. The journal article, *Weak stability of centred quadratic stochastic operators*, Bull. Malays. Math. Sci. Soc. 42 (2019), gives the same limit in [Proposition 5, using Eq. (13)](https://doi.org/10.1007/s40840-017-0575-8).
 
 ## Proof depends on
 
