@@ -49,9 +49,9 @@ None.
 
 A good expansion links pages for the two results the source's proof (Section A.3, pp. 34–37) rests on:
 
-- Freedman's tail bound for martingales whose increments are bounded above, in its general measure-theoretic form,
-  Result (1.6) of D. A. Freedman, "On tail probabilities for martingales", *The Annals of Probability* 3(1) (1975),
-  100–118, as the source cites and applies it in the proof of its Lemma 5 (p. 34). The graph's
+- Freedman's tail bound for martingales, Result (1.6) of D. A. Freedman, "On tail probabilities for martingales",
+  *The Annals of Probability* 3(1) (1975), 100–118 (not read; unverified), which the source applies in the proof of its Lemma 5
+  (p. 34) to sums of independent variables bounded above, with any law. The graph's
   [Freedman's maximal inequality for adaptive supermartingales](../adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
   covers processes whose steps have discrete laws only;
 - the source's Lemma 5 (Section A.3, pp. 34–35): for independent copies $U_1, \dots, U_n$ of a variable bounded

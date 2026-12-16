@@ -29,11 +29,11 @@ None.
 A good expansion links pages for the results that the proof (Section 3.3, pp. 8–11) uses:
 
 - the source's Lemma 3, on the samples of the optimal arm (p. 9), proved in Section 3.4 (pp. 11–12);
-- Lemma 4, which the source adapts from Lemma 2 of S. Agrawal and N. Goyal, "Analysis of Thompson sampling for the
-  multi-armed bandit problem", COLT 2012 (p. 9);
+- Lemma 4 (p. 9), which the source adapts from Lemma 2 of S. Agrawal and N. Goyal, "Analysis of Thompson sampling
+  for the multi-armed bandit problem", COLT 2012 (not read; unverified);
 - the expression of the distribution function of a beta law with integer parameters through a binomial tail, which the
-  source recalls from that paper and from E. Kaufmann, A. Garivier and O. Cappé, "On Bayesian
-  upper confidence bounds for bandit problems", AISTATS 2012 (Section 2, p. 3), and uses in the proof of
+  source recalls (Section 2, p. 3) from that paper (not read; unverified) and from E. Kaufmann, O. Cappé and A. Garivier,
+  "On Bayesian upper confidence bounds for bandit problems", AISTATS 2012 (not read; unverified), and uses in the proof of
   Lemma 3;
 - the median of a binomial law with $j$ trials and parameter $y$, which is $\lfloor jy \rfloor$ or $\lceil jy \rceil$,
   used in the proof of Lemma 3 (p. 12).

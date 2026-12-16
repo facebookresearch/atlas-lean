@@ -43,15 +43,15 @@ $$
 A good expansion links pages for the results that the proof (Section 3.2, pp. 4–7) takes from other papers:
 
 - the expression of the distribution function of a beta law with integer parameters through a binomial tail, which the
-  source recalls from S. Agrawal and N. Goyal, "Analysis of Thompson sampling for the multi-armed bandit problem",
-  COLT 2012, and from E. Kaufmann, A. Garivier and O. Cappé, "On Bayesian
-  upper confidence bounds for bandit problems", AISTATS 2012 (Section 2, p. 3);
-- the comparison of the Bayes-UCB and KL-UCB indices, $q_{a,t} < u_{a,t}$, taken from the latter paper (Section 2,
-  p. 3);
-- the bound $D(\varepsilon, \mu_1, \mu_a)$ on the last sum of the proof of Lemma 2, taken from O.-A. Maillard, R. Munos
-  and G. Stoltz, "A finite-time analysis of multi-armed bandits problems with Kullback–Leibler divergences", COLT 2011
-  (p. 7).
+  source recalls (Section 2, p. 3) from S. Agrawal and N. Goyal, "Analysis of Thompson sampling for the multi-armed
+  bandit problem", COLT 2012 (not read; unverified), and from E. Kaufmann, O. Cappé and A. Garivier, "On Bayesian upper
+  confidence bounds for bandit problems", AISTATS 2012 (not read; unverified);
+- the comparison of the Bayes-UCB and KL-UCB indices, $q_{a,t} < u_{a,t}$, which the source takes (Section 2, p. 3)
+  from the latter paper (not read; unverified);
+- the bound $D(\varepsilon, \mu_1, \mu_a)$ on the last sum of the proof of Lemma 2, which the source takes (p. 7) from
+  O.-A. Maillard, R. Munos and G. Stoltz, "A finite-time analysis of multi-armed bandits problems with Kullback–Leibler
+  divergences", COLT 2011 (not read; unverified).
 
 ## Sources
 
-- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: the divergence $K(p, q)$ (p. 2), Section 2, the numbering of the arms, the uniform priors, the beta–binomial relation and the comparison of the indices (p. 3), and Section 3.1, Theorem 2 (p. 4), proved in Section 3.2 (pp. 4–7), whose constants are those of its Proposition 1 (p. 4). Theorem 2 does not state a range of horizons; the page takes $T \ge 2$. The page assumes $\mu_1 < 1$.
+- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: the divergence $K(p, q)$ (p. 2), Section 2, the numbering of the arms, the uniform priors, the beta–binomial relation and the comparison of the indices (p. 3), and Section 3.1, Theorem 2 (p. 4), proved in Section 3.2 (pp. 4–7), whose constants are those of its Proposition 1 (p. 4). Theorem 2 takes $b$ and $C_b$ from Proposition 1; the page takes any pair with that summability, which is all the proof (pp. 5–7) uses. Theorem 2 does not state a range of horizons; the page takes $T \ge 2$. The page assumes $\mu_1 < 1$.
