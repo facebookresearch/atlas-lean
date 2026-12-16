@@ -49,7 +49,7 @@ private theorem isSmooth_local {n : ℕ} {M : Type} [TopologicalSpace M]
   simp only [chartForm, dite_eq_left hw, dite_eq_left hwU]
 
 private def formLocalPredicate {n : ℕ} {M : Type} [TopologicalSpace M]
-    [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
+    [ChartedSpace (Coordinates n) M]
     [CotangentSectionCalculus (n := n) (M := M)] (p : ℕ) :
     TopCat.LocalPredicate (X := TopCat.of M)
       (fun x => TangentSpace 𝓘(ℂ, Coordinates n) x [⋀^Fin p]→L[ℂ] ℂ) where

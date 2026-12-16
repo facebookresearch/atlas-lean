@@ -229,7 +229,7 @@ private theorem no_between {y s : ℝ} (hs : s ∈ cantorSet)
   · exact absurd (le_lo hs h) (not_le.mpr h1)
   · exact absurd (hi_le hs h) (not_le.mpr h2)
 
-private theorem lo_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀) (hy1 : y₀ ≤ 1)
+private theorem lo_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀)
     (hya : lo y₀ < y) (hyb : y < hi y₀) : lo y = lo y₀ := by
   have hy0' : 0 ≤ y := le_trans (cantorSet_subset_unitInterval (lo_cantor hy0)).1 hya.le
   refine le_antisymm ?_ (le_lo (lo_cantor hy0) hya.le)
@@ -237,7 +237,7 @@ private theorem lo_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀) (hy1 : y₀ ≤ 1)
   push Not at hc
   exact no_between (lo_cantor hy0') hc (lt_of_le_of_lt (lo_le hy0') hyb)
 
-private theorem hi_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀) (hy1 : y₀ ≤ 1)
+private theorem hi_const {y₀ y : ℝ} (hy1 : y₀ ≤ 1)
     (hya : lo y₀ < y) (hyb : y < hi y₀) : hi y = hi y₀ := by
   have hy1' : y ≤ 1 := le_trans hyb.le (cantorSet_subset_unitInterval (hi_cantor hy1)).2
   refine le_antisymm (hi_le (hi_cantor hy1) hyb.le) ?_
@@ -371,8 +371,8 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
         gval f y = Fext f (lo y₀)
           + (Fext f (hi y₀) - Fext f (lo y₀)) * ((y - lo y₀) / (hi y₀ - lo y₀)) := by
       intro y hy
-      have hc1 := lo_const hy0 hy1 hy.1 hy.2
-      have hc2 := hi_const hy0 hy1 hy.1 hy.2
+      have hc1 := lo_const hy0 hy.1 hy.2
+      have hc2 := hi_const hy1 hy.1 hy.2
       unfold gval frac
       rw [hc1, hc2, ite_eq_right (fun e => (ne_of_lt (lt_trans hay hyb)) e.symm)]
     have hcont : ContinuousAt (fun y : ℝ =>
