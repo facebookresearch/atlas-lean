@@ -37,6 +37,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [A congruence that identifies a negative element with 1 contains the relation of its powers](congruences-identifying-a-negative-element-with-one.md)
 - [Principal congruences of commutative residuated lattices](congruences-of-commutative-residuated-lattices.md)
 - [Deduction theorem for negatively potent commutative residuated lattices](deduction-theorem-for-negatively-potent-crl.md)
+- [The equational theory of a negatively n-potent variety containing a machine algebra is at least as hard as acceptance](equational-theory-at-least-as-hard-as-machine-acceptance.md)
 - [Expansive spineless extensions of FLe have undecidable theoremhood](expansive-spineless-extensions-of-fle-have.md)
 - [The positive relevant logics TWJ⁺, C⁺, T⁺, E⁺ and R⁺](positive-relevant-logics-and-routley-meyer-frames.md)
 - [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](positive-relevant-logics-above-twj-are.md)

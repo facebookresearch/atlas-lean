@@ -4,6 +4,8 @@ Let $\Gamma$ be a set of [simple equations](simple-and-spineless-equations-over.
 
 $$(x \wedge 1)^n = (x \wedge 1)^{n+1}.$$
 
+The *negative cone* of a residuated lattice $\mathbf{A}$ is $A^- = \{a \in A : a \leq 1\}$; the equation says that $a^n = a^{n+1}$ for every $a$ in the negative cone of every algebra in the variety. A variety is called *expansive* if it satisfies an expansive equation.
+
 ## Depends on
 
 - [Simple and spineless equations over commutative residuated lattices](simple-and-spineless-equations-over.md)
