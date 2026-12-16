@@ -17,5 +17,4 @@ $w$ in $T$: it is reached from $w$ by zero or more tree arcs.
 
 - R. E. Tarjan, "Depth-first search and linear graph algorithms", *SIAM Journal on Computing*
   1(2) (1972), 146–160, <https://doi.org/10.1137/0201010>; the published article, read in the
-  publisher's PDF: §2, proof of Theorem 1, p. 150 ("all vertices numbered during execution of
-  DFS (w,-) are descendants of w").
+  publisher's PDF: §2, proof of Theorem 1, p. 150.
