@@ -4,9 +4,7 @@ Consider a finite-horizon periodic-review inventory problem with full backloggin
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- If $h$ is convex then $y \mapsto E[h(y - w)]$ is convex for integrable $w$ with $E|h(y - w)| < \infty$.
+- Prove that if $h:\mathbb R\to\mathbb R$ is convex and $w$ is a real random variable with $E|h(y-w)|<\infty$ for every real $y$, then $y\mapsto E[h(y-w)]$ is convex on $\mathbb R$ (stated without proof in Le Ny, 2009, §3.2, Exercise 6, p. 30).
 
 ## Sources
 
