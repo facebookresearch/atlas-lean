@@ -79,9 +79,6 @@ structure FanoData (X : ComplexVariety) (n : ℕ) where
 def anticanonicalVolume {X : ComplexVariety} {n : ℕ} (F : FanoData X n) : ℝ≥0∞ :=
   ENNReal.ofReal ((n.factorial : ℝ) * (F.hilbert.leadingCoeff : ℝ))
 
-theorem anticanonicalVolume_ne_top {X : ComplexVariety} {n : ℕ} (F : FanoData X n) :
-    anticanonicalVolume F ≠ ⊤ := ENNReal.ofReal_ne_top
-
 theorem anticanonicalVolume_pos {X : ComplexVariety} {n : ℕ} (F : FanoData X n) :
     0 < anticanonicalVolume F := by
   apply ENNReal.ofReal_pos.mpr

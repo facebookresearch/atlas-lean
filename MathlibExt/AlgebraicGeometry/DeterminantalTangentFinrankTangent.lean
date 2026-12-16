@@ -71,7 +71,7 @@ private theorem dualMatrix_transform {k M N L P : Type*} [Field k] [Fintype M] [
   rw [dualMatrix_mul, dualMatrix_mul]
   simp only [Matrix.zero_mul, Matrix.mul_zero, zero_add, add_zero]
 
-private theorem dualMatrix_fromBlocks {k M₁ M₂ N₁ N₂ : Type*} [Field k]
+private theorem dualMatrix_fromBlocks {k M₁ M₂ N₁ N₂ : Type*}
     (A E : Matrix M₁ N₁ k) (B F : Matrix M₁ N₂ k)
     (C G : Matrix M₂ N₁ k) (D H : Matrix M₂ N₂ k) :
     dualMatrix (Matrix.fromBlocks A B C D) (Matrix.fromBlocks E F G H) =

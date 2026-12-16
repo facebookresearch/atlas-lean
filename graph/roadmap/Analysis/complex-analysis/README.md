@@ -5,6 +5,7 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Complex integration, residues and singularities](cauchy-theory/README.md)
 - [Entire and meromorphic functions](entire-functions/README.md)
 - [Geometric function theory](geometric-function-theory/README.md)
+- [Möbius transformations and the Riemann sphere](mobius-transformations/README.md)
 - [Polynomials in the complex plane](zeros-of-polynomials/README.md)
 - [Several complex variables](several-complex-variables/README.md)
 - [Spaces of analytic functions](analytic-function-spaces/README.md)

@@ -8,16 +8,15 @@ A `theorem_wanted` states its target; it neither proves nor assumes it. A `theor
 named `*_holds` or `*_refuted` names its target statement (for `*_refuted`, the negation of
 the named proposition), not that statement's status: the name does not say that the statement
 has been proved or refuted. Where a docstring states a status, it attributes it to a source and
-that source's date. Renaming is optional: owners may rename such a declaration when they next
-change its file.
+that source's date.
 
 Use `theorem_wanted` for propositions and `def_wanted` for missing data or
 constructions. Every module using either command must directly import
 `Batteries.Util.ProofWanted`. Do not use `sorry`, `sorryAx`, `admit`, custom
-axioms, or `native_decide` here. Modules may import `MathlibExt`, `CSLibExt`,
-`PhyslibExt`, and `Domains`, but not any test library. Reuse the proved models'
-definitions rather than duplicating them here. No proved library or test
-library may import `WantedExt`.
+axioms, or `native_decide` here. Reuse the proved models' definitions rather
+than duplicating them here.
+[Library roles](../docs/contributing/reviewing.md#library-roles) says what
+WantedExt may import, and what may import it.
 
 Proved results leave WantedExt. A pull request that proves a wanted statement,
 under any name, deletes the `theorem_wanted` and puts a theorem with the same
