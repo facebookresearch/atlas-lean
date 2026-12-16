@@ -14,7 +14,7 @@ $U$ of $x$.
 
 ## Expansion
 
-- Prove that a relative global complete intersection $k[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ over a field $k$ has dimension $n - c$ at every point of its spectrum (Stacks, proof of Lemma 10.140.3).
+- Prove that a relative global complete intersection $k[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ over a field $k$ has dimension $n - c$ at every point of its spectrum (used without proof in Stacks, proof of Lemma 10.140.3).
 - Prove that for a finite type algebra $S$ over a field $k$, a field extension $K/k$ and a prime of $S_K = K \otimes_k S$ lying over the prime $\mathfrak q$ of $S$, the dimension of $\operatorname{Spec}(S_K)$ at that prime equals the dimension of $\operatorname{Spec}(S)$ at $\mathfrak q$ (Stacks, Tag 00P4).
 - Prove that for a finite type algebra $S$ over a field and a maximal ideal $\mathfrak m$ of $S$, the dimension of $\operatorname{Spec}(S)$ at $\mathfrak m$ equals $\dim(S_{\mathfrak m})$ (Stacks, Tag 00OU).
 - Prove that for ring maps $R \to R'$ and $R \to S$, the canonical map $\Omega_{S/R} \otimes_R R' \to \Omega_{S \otimes_R R'/R'}$ is an isomorphism (Stacks, Tag 00RV).
@@ -28,6 +28,8 @@ $U$ of $x$.
 - [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md)
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
 - [Finitely generated algebra](../finitely-generated-algebra.md)
+- [Spectrum of a ring](spectrum-of-a-ring.md)
+- [Krull dimension at a point](krull-dimension-at-a-point.md)
 
 ## Proof depends on
 
@@ -35,8 +37,6 @@ $U$ of $x$.
 - [Differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
 - [Relative global complete intersection](relative-global-complete-intersection.md)
 - [Nakayama's lemma for finitely generated submodules](../../local-rings/nakayama-lemma.md)
-- [Spectrum of a ring](spectrum-of-a-ring.md)
-- [Krull dimension at a point](krull-dimension-at-a-point.md)
 
 ## Remarks
 

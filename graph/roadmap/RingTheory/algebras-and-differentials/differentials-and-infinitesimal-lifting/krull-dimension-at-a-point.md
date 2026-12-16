@@ -19,9 +19,6 @@ the minimum of $\dim(U)$ where $U$ runs over the open neighbourhoods of $x$ in $
 
 None.
 
-## Expansion
-
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 5.10 (Krull dimension), Definition 5.10.1, <https://stacks.math.columbia.edu/tag/0055>.

@@ -12,9 +12,6 @@ Let $R \to S$ be a ring map. Then $R \to S$ is a relative global complete inters
 
 None.
 
-## Expansion
-
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.136, Definition 10.136.5, <https://stacks.math.columbia.edu/tag/00SP>.

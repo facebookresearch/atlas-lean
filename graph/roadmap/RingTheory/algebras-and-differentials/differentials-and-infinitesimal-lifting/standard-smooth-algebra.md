@@ -44,9 +44,6 @@ $R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ as an $R$-algebra.
 
 None.
 
-## Expansion
-
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.137, Definition 10.137.1, <https://stacks.math.columbia.edu/tag/00T6>.
