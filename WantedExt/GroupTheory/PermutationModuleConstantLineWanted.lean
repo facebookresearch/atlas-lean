@@ -29,7 +29,8 @@ intertwining the trivial representation with this action. The augmentation submo
 exactly of the functions $f$ with $\sum_{x \in X} f(x) = 0$, is $G$-invariant, and satisfies
 $\mathbb C[X] = L \oplus A$.
 
-Sources: D. Chua, [Part II — Representation Theory](https://dec41.user.srcf.net/notes/II_L/representation_theory.pdf),
+Sources: D. Chua, [Part II — Representation Theory](
+https://dec41.user.srcf.net/notes/II_L/representation_theory.pdf),
 Lent 2016, notes based on lectures by S. Martin, §7, p. 32; A. Singh, Representation Theory of
 Finite Groups, arXiv:1001.0462v2, Exercise 12.14(3), p. 61. -/
 public theorem_wanted permutationModuleConstantLine_isCompl_augmentation
