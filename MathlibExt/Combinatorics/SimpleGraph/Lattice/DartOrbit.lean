@@ -79,7 +79,7 @@ theorem neg_rot90Fun_dartDir_ne_dartDir (e : Dart) : -rot90Fun e.dir ≠ e.dir :
   rw [rot90Fun_rot90Fun, rot90Fun_neg, hr, neg_neg] at h2
   exact dartDir_ne_zero e (neg_eq_self.mp h2)
 
-theorem dartNext_ne_self (K : Set (Site 2)) (e : Dart) (_he : IsBoundaryDart K e) :
+theorem dartNext_ne_self (K : Set (Site 2)) (e : Dart) :
     dartNext K e ≠ e := by
   classical
   by_cases hA : e.head + (-rot90Fun e.dir) ∈ K
@@ -134,7 +134,7 @@ theorem dartNextSub_iterate_val (K : Set (Site 2)) (e : {e : Dart // IsBoundaryD
 theorem dartNextSub_ne_self (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e}) :
     dartNextSub K a ≠ a := by
   intro h
-  exact dartNext_ne_self K a.1 a.2 (congrArg Subtype.val h)
+  exact dartNext_ne_self K a.1 (congrArg Subtype.val h)
 
 theorem dartNext_periodic (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) :

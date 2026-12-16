@@ -10,6 +10,7 @@ into irreducibles are unique up to order and unit factors.
 - [A natural-number Euclidean function on an integral domain](euclidean-division.md)
 - [The Euclidean algorithm for a pair of elements](euclidean-algorithm.md)
 - [Euclidean division in the Gaussian integers](gaussian-euclidean.md)
+- [Minimal Euclidean function of the Gaussian integers](minimal-euclidean-function-of-gaussian-integers/README.md)
 - [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
 
 ## Principal ideals and gcds

@@ -22,7 +22,11 @@ coin. Averaging a binary-history strategy on the past coins preserves the decide
 loss, but the expert selected in hindsight may benefit from rounding. The binary and $[0,1]$
 games have the same minimax regret, written as the infimum of worst-case regret.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), author copy dated 13 December 2016, §18.5.1, Theorem 18.5.1 and Corollary 18.5.3, pp. 323–324. The finite-prefix measure identity used in the formalization is proved here.
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory,
+Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), author copy dated
+13 December 2016, §18.5.1, Theorem 18.5.1 and Corollary 18.5.3, pp. 323–324. The minimax
+comparison here assumes a positive number of experts; the finite-prefix measure identity is
+proved here.
 -/
 
 @[expose] public section

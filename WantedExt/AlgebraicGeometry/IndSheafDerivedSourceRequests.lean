@@ -15,6 +15,7 @@ public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBo
 public import MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 public import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedTensorSource
 
 /-!
 # Source constructions for actual derived and enhanced Ind primitives
@@ -43,8 +44,7 @@ open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
 open MathlibExt.AlgebraicGeometry.BorderedRealSpaceModels
 open MathlibExt.AlgebraicGeometry.BorderedIndDerivedModels
 
-local instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
-    [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive
+attribute [local instance] sourceAbelianPreadditive
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -57,13 +57,6 @@ theorem_wanted actual_tensor_cochain_source (k : Type) [Field k] (X : TopCat.{0}
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
     (S : CompactTensorSource k X) (D : IndTensorSource k X S) : TensorCochainSource k X S D
-
-/-- Native totals of two bounded Ind complexes are literally bounded. -/
-theorem_wanted actual_bounded_tensor_source (k : Type) [Field k] (X : TopCat.{0})
-    [CompactSheafSource k X]
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
-    (S : CompactTensorSource k X) (D : IndTensorSource k X S) [TensorCochainSource k X S D] :
-    BoundedTensorSource k X S D
 
 /-- The actual field-coefficient bounded tensor inverts its source bounded quasi-isomorphisms. -/
 theorem_wanted actual_derived_tensor_source (k : Type) [Field k] (X : TopCat.{0})
