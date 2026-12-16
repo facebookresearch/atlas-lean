@@ -41,9 +41,10 @@ cut leave the graph connected. The bond indicators have `RandomSubset.randomSubs
 reachability is in `ProductBondPercolation.openSubgraph` of `SimpleGraph.cycleGraph`.
 
 Source: Alan Frieze and Michał Karoński, *Introduction to Random Graphs*, authors' PDF
-dated December 12, 2026, [§6.5, printed p. 115](https://www.math.cmu.edu/~af1p/Book.pdf#page=125),
-for independent edge retention only. The largest-component law is derived here, not a
-specialization of Theorem 6.11 about a host graph with large minimum degree.
+dated December 14, 2026, [§6.5, pp. 116–117](https://www.math.cmu.edu/~af1p/Book.pdf#page=126),
+for independent edge retention only; their $p$ is the retention probability, while $p$ here is
+the cut probability. The largest-component law is derived here, not a specialization of
+Theorem 6.11 about a host graph with large minimum degree.
 -/
 
 open Fin.NatCast
@@ -63,15 +64,16 @@ public def retained {n : ℕ} (b : Fin n → Bool) := ProductBondPercolation.ope
   (fun e ↦ decide (∃ a, b a = false ∧ s(prev a, a) = e))
 
 open scoped Classical in
-/-- **Largest component size.** Maximize the number of reachable vertices, counting the
-starting vertex. An uncut cycle and a cycle with a single deletion both have size $n$.
+/-- **Largest component size.** The largest, over vertices $a$, of the number of vertices
+reachable from $a$ in `retained b`, counting $a$ itself.
 
 Source: defined here for independent retention on the cycle. -/
 @[expose] public noncomputable def largest {n : ℕ} (b : Fin n → Bool) :=
   univ.sup (fun a ↦ (univ.filter (fun v ↦ (retained b).Reachable a v)).card)
 
-/-- **Starts of long gaps.** A deleted bond is followed clockwise by at least $m$ retained
-bonds. A component with exactly $m$ vertices does not qualify.
+/-- **Starts of long gaps.** `starts b m` is the set of vertices $a$ whose entering bond
+$\{a-1,a\}$ is cut ($b(a)$ true) and such that the next $m$ bonds clockwise,
+$\{a,a+1\},\dots,\{a+m-1,a+m\}$, are retained ($b(a+1),\dots,b(a+m)$ all false).
 
 Source: derived here for the edge-deletion model. -/
 @[expose] public def starts {n} [NeZero n] (b : Fin n → Bool) (m : ℕ) :=
@@ -165,8 +167,9 @@ private lemma closed {n} [NeZero n] (b : Fin n → Bool) {a : Fin n} (cut : b a 
         contradiction
     omega
 
-/-- **Vertices of a component started by a cut.** From its first vertex $a$ it extends up
-to, but not including, the next cut. With only one cut this includes all $n$ vertices.
+/-- **Vertices of a component started by a cut.** For $n\ge3$, if the bond entering $a$ is cut,
+then $v$ is reachable from $a$ in `retained b` if and only if $b(a+j)$ is false for every
+$0<j\le(v-a)\bmod n$: the component extends from $a$ up to, but not including, the next cut.
 
 Source: derived here by tracing open bonds in `SimpleGraph.cycleGraph`. -/
 public theorem reachable_from_cut {n} [NeZero n] (hn : 3 ≤ n)
@@ -296,8 +299,9 @@ private lemma start_iff {n m} [NeZero n] (hm : m < n) (b : Fin n →
   · intro le i
     exact inside b a (by omega) (by have := i.isLt; omega)
 
-/-- **Largest component test.** Below the cycle size the event occurs exactly if there is
-at least one cut and none of the cuts starts a gap longer than the threshold.
+/-- **Largest component test.** For $n\ge3$ and $m<n$, the largest component has at most $m$
+vertices if and only if at least one bond is cut and no cut bond is followed clockwise by $m$
+retained bonds (`starts b m = ∅`).
 
 Source: derived here from reachability on the retained cycle. -/
 public theorem largest_le_iff {n m} [NeZero n] (hn : 3 ≤ n) (hm : m < n) (b : Fin n → Bool) :
@@ -751,8 +755,11 @@ private abbrev law (n : ℕ) (p : I) := randomSubsetLaw (fun _ : Fin n ↦ p)
 
 private abbrev weight {n} (p : I) (b : Ω n) := (law n p).real {b}
 
-/-- **Largest-component distribution.** Each clockwise bond is cut with probability $p$,
-independently. Count the mass of configurations with largest component at most $m$ vertices.
+/-- **Largest-component distribution.** `cdf n m p` is the probability, for independent bits
+$b(a)$ each true with probability $p$, that `largest b ≤ m`, where bit $a$ cuts the bond
+$\{a-1,a\}$ of the cycle graph on $n$ vertices. For $n\ge3$ this is $\Pr(L\le m)$ for the
+largest component $L$ of the cycle with each bond cut independently with probability $p$. For
+$n=2$ both bits govern the single edge of `cycleGraph 2`, which survives unless both are cut.
 
 Source: Frieze–Karoński, §6.5, for independent edge retention only. -/
 @[expose] public noncomputable def cdf (n m : ℕ) (p : I) := (randomSubsetLaw (fun _ : Fin n ↦
@@ -875,9 +882,13 @@ private lemma moment {n m} [NeZero n] (hm : m < n) (p : I) (r : ℕ) : E p (fun 
   field_simp
   linear_combination (p : ℝ) ^ (r + 1) * (1 - (p : ℝ)) ^ ((r + 1) * m) * ct
 
-/-- **Exact long-gap binomial moments.** For $j=r+1$, the number of possible sets of
-$j$ mutually compatible starts is $(n/j)\binom{n-1-jm}{j-1}$. Each forces $j$ cuts and
-$jm$ distinct retained bonds. The count is zero if those bonds do not fit.
+-- The number of sets of $j$ mutually compatible starts is $(n/j)\binom{n-1-jm}{j-1}$, and each
+-- forces $j$ cuts and $jm$ distinct retained bonds.
+/-- **Exact long-gap binomial moments.** Let $m<n$, cut each bond independently with
+probability $p$, and let $Y_m$ be the number of elements of `starts b m`. For every $r$, with
+$j=r+1$,
+$\mathbb E\binom{Y_m}{j}=\frac nj\binom{n-1-jm}{j-1}p^j(1-p)^{jm}$, where $n-1-jm$ is truncated
+at $0$.
 
 Source: derived here by distinguishing one of the cyclic starts. -/
 public theorem gap_moments {n m : ℕ} [NeZero n] (hm : m < n) (p : I) (r : ℕ) :
@@ -937,9 +948,10 @@ private lemma no_start {n m} [NeZero n] (hm : m < n) (p : I) :
   intro b _
   ring
 
-/-- **Exact largest-component distribution.** For a cycle on `n ≥ 3` vertices and `m < n`,
-subtract the zero-cut probability from the probability of no long-gap starts. Without cuts
-the largest component has all `n` vertices. At `m = n` the CDF is one instead.
+-- Subtract the zero-cut probability from the probability of no long-gap starts.
+/-- **Exact largest-component distribution.** For $n\ge3$ and $m<n$,
+$\Pr(L\le m)=1-(1-p)^n+\sum_{j=1}^{n}(-1)^j\frac nj\binom{n-1-jm}{j-1}p^j(1-p)^{jm}$, where
+$n-1-jm$ is truncated at $0$, so that a term with $j(m+1)>n$ is zero.
 
 Source: derived here for independent edge cuts on the fixed cycle. -/
 public theorem exact_cdf {n m : ℕ} [NeZero n] (hn : 3 ≤ n) (hm : m < n) (p : I) :
@@ -969,9 +981,9 @@ public theorem exact_cdf {n m : ℕ} [NeZero n] (hn : 3 ≤ n) (hm : m < n) (p :
   ring
 
 open scoped Classical in
-/-- **Counting actual large components.** If at least one bond is cut, long-gap starts
-count the distinct reachable vertex sets of size strictly greater than $m$. Taking an
-image of vertex sets counts each component only once, not once per vertex.
+/-- **Counting actual large components.** For $n\ge3$ and $m<n$, if at least one bond is cut,
+the number of elements of `starts b m` equals the number of distinct reachable vertex sets of
+`retained b` with more than $m$ vertices, each component counted once.
 
 Source: derived here by locating the unique entering cut of each component. -/
 public theorem large_components {n m} [NeZero n] (hn : 3 ≤ n) (hm : m < n)
@@ -1041,8 +1053,9 @@ private lemma trunc {n m} [NeZero n] (hn : 3 ≤
       omega
     rw [zero_term (by omega) e p, mul_zero]
 
-/-- **Upper half of the distribution.** For $n/2\le m < n$ two components larger than $m$
-cannot coexist. The zero-cut correction remains necessary.
+-- Two components with more than $m$ vertices cannot coexist when $n\le 2m$.
+/-- **Upper half of the distribution.** For $n\ge3$ and $n/2\le m<n$,
+$\Pr(L\le m)=1-(1-p)^n-np(1-p)^m$.
 
 Source: derived here from the disjoint-start count. -/
 public theorem upper_half {n m : ℕ} [NeZero n] (hn : 3 ≤ n) (hm : m < n)
@@ -1059,8 +1072,8 @@ private lemma bounded {n} (b : Ω n) : largest b ≤ n := by
   intro a _
   simpa using card_le_univ (univ.filter (fun v ↦ (retained b).Reachable a v))
 
-/-- **Atom at the full vertex count.** Zero cuts and one cut both leave the graph connected.
-Two or more distinct cuts do not. In particular the atom is not just the zero-cut mass.
+/-- **Atom at the full vertex count.** For $n\ge3$, the probability that the largest component
+has all $n$ vertices is $(1-p)^n+np(1-p)^{n-1}$.
 
 Source: derived here for independent edge retention. -/
 public theorem full_atom {n : ℕ} [NeZero n] (hn : 3 ≤ n) (p : I) :
@@ -1232,9 +1245,10 @@ private lemma rare_cut_aux {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
     exact ne.trans_le (Nat.mul_le_mul (by omega) (by omega))
   exact (trunc size hn (p n) rr gt).symm
 
-/-- **Largest component under rare cuts.** Let $np_n\to\lambda$ and $m_n/n\to z\in(0,1)$.
-The limiting CDF is a finite alternating sum. The cutoff can include a vanishing term.
- At a reciprocal breakpoint with $jz=1$ and $j\ge2$, the $j$th term is zero.
+-- The cutoff can include a vanishing term: at $jz=1$ with $j\ge2$ the $j$th term is zero.
+/-- **Largest component under rare cuts.** If $np_n\to\lambda$ and $m_n/n\to z\in(0,1)$, then
+$\Pr(L_n\le m_n)\to1-e^{-\lambda}+\sum_{j=1}^{\lfloor1/z\rfloor+1}(-1)^j\frac{\lambda^j}{j!}
+\max(1-jz,0)^{j-1}e^{-j\lambda z}$.
 
 Source: derived here from the finite disjoint-start formula, including the uncut case. -/
 public theorem rare_cut_cdf {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
@@ -1249,8 +1263,7 @@ public theorem rare_cut_cdf {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
   exact (div_lt_iff₀ hz).mp (Nat.lt_floor_add_one (1 / z))
 
 /-- **Upper half of the rare-cut CDF.** If $np_n\to\lambda$ and $m_n/n\to z$ with
-$1/2\le z<1$, the limit is $1-e^{-\lambda}-\lambda e^{-\lambda z}$. As $z$ increases to one
-this gives the left limit, not the value of the CDF at one.
+$1/2\le z<1$, the limit is $1-e^{-\lambda}-\lambda e^{-\lambda z}$.
 
 Source: derived here from the rare-cut distribution. -/
 public theorem rare_cut_upper_half {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
@@ -1266,8 +1279,7 @@ public theorem rare_cut_upper_half {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
   rw [neg_mul, sub_eq_add_neg (1 - Real.exp (-u))]
 
 /-- **Mass at full size in the rare-cut regime.** On $n$ vertices, $np_n\to\lambda$ gives
-limiting probability $(1+\lambda)e^{-\lambda}$ that all vertices are connected. This is
-also the jump from the upper-half CDF at its right endpoint.
+limiting probability $(1+\lambda)e^{-\lambda}$ that all vertices are connected.
 
 Source: derived here from the zero- and one-cut probabilities. -/
 public theorem full_atom_limit {p : ℕ → I} {u : ℝ}
