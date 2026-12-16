@@ -21,8 +21,9 @@ import CSLibExt.Computability.Complexity.SatVerifierSpec
 /-!
 # GRAPH K-COLORABILITY belongs to NP for every fixed K
 
-This module proves `fixedKColorability_mem_NP`: for every fixed number of colors `k`, the decision
-problem `fixedKColorabilityDec k` belongs to NP.
+This module proves `fixedKColorabilityDec_mem_NP`: for every fixed number of colors `k`, the
+decision problem `fixedKColorabilityDec k` belongs to NP. The wanted theorem
+`fixedKColorability_mem_NP`, stated for `k ≥ 4`, follows from it.
 
 An instance of the problem for `k` colors is a GRAPH COLORING instance `(n, E, K)` whose number of
 colors `K` is `k`. So a certificate for GRAPH COLORING, checked by the polynomial-time verifier of
@@ -187,9 +188,16 @@ private theorem fixedKColorabilityDec_eq (k : ℕ) (x : List Bool) :
       decide_eq_true_iff, decide_eq_true_iff, WellFormed]
     tauto
 
-/-- **GRAPH K-COLORABILITY belongs to NP for every fixed `K ≥ 4`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem fixedKColorability_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+/-- **GRAPH $k$-COLORABILITY belongs to NP for every number of colors $k$.** Let $k$ be a natural
+number. An instance is a finite simple graph $G = (V, E)$, encoded as a bit string together with
+the number of colors, which must equal $k$; every other bit string is a no-instance. The instance
+is a yes-instance when $G$ is $k$-colorable: some map $f : V \to \{1, \dots, k\}$ has
+$f(u) \ne f(v)$ for every edge $\{u, v\} \in E$. This decision problem belongs to NP: a
+yes-instance has a polynomially bounded certificate checkable in polynomial time. This holds for
+every $k$, including $k \le 3$.
+
+Source: derived here. -/
+public theorem fixedKColorabilityDec_mem_NP (k : ℕ) :
     fixedKColorabilityDec k ∈ Cslib.Complexity.NP := by
   obtain ⟨p, R, hR, hiff⟩ := GraphColoring.Verification.graphColoringDec_mem_NP
   refine ⟨p, fun q => R q && colorsTest k q.1,
@@ -201,5 +209,13 @@ public theorem fixedKColorability_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
   · rintro ⟨w, hw, h⟩
     rw [Bool.and_eq_true] at h
     exact ⟨⟨w, hw, h.1⟩, h.2⟩
+
+-- `_hk` is kept from the wanted statement, whose page is about `K ≥ 4`; the proof does not need
+-- it, as `fixedKColorabilityDec_mem_NP` holds for every `k`.
+/-- **GRAPH K-COLORABILITY belongs to NP for every fixed `K ≥ 4`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem fixedKColorability_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    fixedKColorabilityDec k ∈ Cslib.Complexity.NP :=
+  fixedKColorabilityDec_mem_NP k
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability
