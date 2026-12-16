@@ -525,14 +525,11 @@ $P_1 \notin \ell_1$, $P_2 \notin \ell_2$ and $\ell_1 \not\parallel \ell_2$ (wher
 as parallel), some line $m$ is both a fold placing $P_1$ onto $\ell_1$ and a fold placing $P_2$ onto
 $\ell_2$.
 
-The source does not state this; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5), (H*6), the relation Closer, Definitions 10
-and 12). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 9 ((H*5), (H*6), the relation Closer, Definitions 10 and 12). -/
 theorem axiomH6_iff (S : WuStructure Pt Ln) :
     S.AxiomH6 ↔ ∀ (P₁ P₂ : Pt) (ℓ₁ ℓ₂ : Ln), ¬ S.Inc P₁ ℓ₁ → ¬ S.Inc P₂ ℓ₂ →
       ¬ S.Parallel ℓ₁ ℓ₂ → ∃ m : Ln, S.IsFoldOnto m P₁ ℓ₁ ∧ S.IsFoldOnto m P₂ ℓ₂ :=
@@ -542,15 +539,12 @@ theorem axiomH6_iff (S : WuStructure Pt Ln) :
 /-- **No metric Wu plane satisfies the printed infinity schema.** No metric Wu plane satisfies
 the schema (InfLines) as the source prints it, without the hypothesis $BC \parallel \ell$.
 
-The source does not state this; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 2, on axiomatic geometry (the vocabularies, the axioms and Definitions 1–3, with the
+symmetric-point, midpoint and symmetric-axis constructions). -/
 theorem IsMetricWuPlane.not_printedInfLines {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) :
     ¬ S.PrintedInfLines := by
   -- For non-collinear `A`, `B`, `A₁`, let `C` be the fourth vertex of the parallelogram
@@ -1059,15 +1053,12 @@ private theorem ne_of_cross_ne_zero {P Q : F × F} (w₁ w₂ : F)
 /-- **Symmetric points in the plane over a field.** In the plane over a field $F$, the point $C$ is
 the symmetric point of $A$ with respect to $B$ if and only if $C = 2B - A$.
 
-The source does not state this; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 2, on axiomatic geometry (the vocabularies, the axioms and Definitions 1–3, with the
+symmetric-point, midpoint and symmetric-axis constructions). -/
 theorem coordinatePlane_isSymmetricPoint_iff {A B C : F × F} :
     (coordinatePlane F).IsSymmetricPoint A B C ↔ C = (2 : F) • B - A := by
   constructor
@@ -1163,15 +1154,12 @@ theorem coordinatePlane_isSymmetricPoint_iff {A B C : F × F} :
 /-- **Midpoints in the plane over a field.** In the plane over a field $F$ in which $2 \ne 0$, the
 point $M$ is the midpoint of $A$ and $B$ if and only if $2M = A + B$.
 
-The source does not state this; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 2, on axiomatic geometry (the vocabularies, the axioms and Definitions 1–3, with the
+symmetric-point, midpoint and symmetric-axis constructions). -/
 theorem coordinatePlane_isMidpoint_iff (h2 : (2 : F) ≠ 0) {A B M : F × F} :
     (coordinatePlane F).IsMidpoint A B M ↔ (2 : F) • M = A + B := by
   constructor
@@ -1257,15 +1245,12 @@ theorem coordinatePlane_isMidpoint_iff (h2 : (2 : F) ≠ 0) {A B M : F × F} :
 $2 \ne 0$, with $\ell$ the line $y = 0$, the point $B$ is the symmetric point of $A$ with respect to
 $\ell$, $\mathit{Sym}(B, \ell, A)$, if and only if $B = (A_1, -A_2)$.
 
-The source does not state this; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 2, on axiomatic geometry (the vocabularies, the axioms and Definitions 1–3, with the
+symmetric-point, midpoint and symmetric-axis constructions). -/
 theorem coordinatePlane_sym_xAxis_iff (h2 : (2 : F) ≠ 0) {A B : F × F} :
     (coordinatePlane F).Sym B (CoordinateLine.ofEquation 0 1 0 (Or.inr one_ne_zero)) A ↔
       B = (A.1, -A.2) := by
@@ -1337,15 +1322,12 @@ Points $A_1$, $A_2$, $A_3$ follow the construction of (InfLines) (with $A_0 = A$
 lies on $\ell$ and on a line through $C$ parallel to a line through $A_n$ and $B$) if and only if
 $A_1 = (1, 0)$, $A_2 = (0, 0)$ and $A_3 = (1, 0)$.
 
-The source does not state this example; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 2, on axiomatic geometry (the vocabularies, the axioms and Definitions 1–3, with the
+symmetric-point, midpoint and symmetric-axis constructions). -/
 theorem realPlane_infLinesStep_cycle {ℓ : CoordinateLine ℝ}
     (hℓ : ∀ P : ℝ × ℝ, realPlane.Inc P ℓ ↔ P.2 = 0) (a : ℕ → ℝ × ℝ) :
     (realPlane.InfLinesStep ℓ (1, 1) (0, -1) (0, 0) (a 1) ∧
@@ -1387,15 +1369,12 @@ $BC \parallel \ell$). A sequence $a(1), a(2), \dots$ of points follows the const
 and $B$, and $a(n+1)$ lies on $\ell$ and on a line through $C$ parallel to a line through $a(n)$ and
 $B$ for every $n \ge 1$, if and only if $a(n) = A + n (C - B)$ for every $n \ge 1$.
 
-The source does not state this; it is derived here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here, after L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami
+planes", in *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R.
+Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
+doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>:
+Section 2, on axiomatic geometry (the vocabularies, the axioms and Definitions 1–3, with the
+symmetric-point, midpoint and symmetric-axis constructions). -/
 theorem coordinatePlane_infLinesStep_iff {F : Type*} [Field F] {A B C : F × F}
     {ℓ m : CoordinateLine F} (hABC : ¬ (coordinatePlane F).Collinear A B C)
     (hAℓ : (coordinatePlane F).Inc A ℓ) (hBℓ : ¬ (coordinatePlane F).Inc B ℓ)

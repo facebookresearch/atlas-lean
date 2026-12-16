@@ -32,17 +32,12 @@ namespace WuPlane
 are both symmetric points of $A$ with respect to $B$ (possibly through different choices of the
 point $E$ and of the auxiliary lines), then $C = C'$.
 
-The source states this without proof, as a consequence of Desargues' axioms, for the
-construction it takes from W.-T. Wu, *Mechanical Theorem Proving in Geometries*, Springer, 1994,
-page 22, Definition 3; that book was not read here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
+Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
+read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 8 (the construction
+of the symmetric point, whose independence of the choices the source attributes to Desargues'
+axioms). The source does not prove it. -/
 public theorem_wanted WuStructure.IsMetricWuPlane.isSymmetricPoint_unique {Pt Ln : Type*}
     {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {A B C C' : Pt}
     (hC : S.IsSymmetricPoint A B C) (hC' : S.IsSymmetricPoint A B C') : C = C'
@@ -51,17 +46,11 @@ public theorem_wanted WuStructure.IsMetricWuPlane.isSymmetricPoint_unique {Pt Ln
 both midpoints of $A$ and $B$ (possibly through different choices of the line $\ell'$, the point
 $M'$ and the auxiliary lines), then $M_1 = M_2$.
 
-The source states this without proof, for the construction it takes from W.-T. Wu,
-*Mechanical Theorem Proving in Geometries*, Springer, 1994, page 23, Definition 4; that book was
-not read here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
+Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
+read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 8 (the construction
+of the midpoint and its independence of the choices). The source does not prove it. -/
 public theorem_wanted WuStructure.IsMetricWuPlane.isMidpoint_unique {Pt Ln : Type*}
     {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {A B M₁ M₂ : Pt}
     (hM₁ : S.IsMidpoint A B M₁) (hM₂ : S.IsMidpoint A B M₂) : M₁ = M₂
@@ -71,16 +60,11 @@ public theorem_wanted WuStructure.IsMetricWuPlane.isMidpoint_unique {Pt Ln : Typ
 points of $\ell_1$ lie on a unique line: some line $\ell_2$ is the symmetric line of $\ell_1$ with
 respect to $\ell$.
 
-The source states this without proof, citing W.-T. Wu, *Mechanical Theorem Proving in
-Geometries*, Springer, 1994, page 76, Property 1; that book was not read here.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
+Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
+read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 9 (the symmetric
+line of a line with respect to a non-isotropic line). The source does not prove it. -/
 public theorem_wanted WuStructure.IsMetricWuPlane.exists_isSymmetricLine {Pt Ln : Type*}
     {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {ℓ : Ln} (hℓ : ¬ S.IsIsotropic ℓ)
     (ℓ₁ : Ln) : ∃ ℓ₂ : Ln, S.IsSymmetricLine ℓ₁ ℓ ℓ₂
@@ -89,18 +73,15 @@ public theorem_wanted WuStructure.IsMetricWuPlane.exists_isSymmetricLine {Pt Ln 
 $\Pi_\mathbb{R}$ (the plane over $\mathbb{R}$ with strict betweenness) is an ordered origami
 plane.
 
-The source does not prove this with the corrected schema. Its Theorem 8 (i) (Section 9, p. 27)
-gives the conclusion for the coordinate plane over every Vieta field (by its Definition 11, p. 26,
-a Euclidean field all of whose elements have cube roots; $\mathbb{R}$ is one), but that theorem is
-stated for (InfLines) as the source prints it, and for its own reading of (H*6), both of which the
-definition of ordered origami planes corrects.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5), (H*6), the relation Closer, Definitions
-10–12 and Theorem 8 (i)). -/
+Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
+Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
+read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5), (H*6), the
+relation Closer, Definitions 10–12 and Theorem 8 (i)). The source does not prove it with the
+corrected schema: its Theorem 8 (i) (p. 27) gives the conclusion for the coordinate plane over every
+Vieta field (by its Definition 11, p. 26, a Euclidean field all of whose elements have cube roots;
+$\mathbb{R}$ is one), but that theorem is stated for (InfLines) as the source prints it, and for its
+own reading of (H*6), both of which the definition of ordered origami planes corrects. -/
 public theorem_wanted realPlane_isOrderedOrigamiPlane : realPlane.IsOrderedOrigamiPlane
 
 end WuPlane
