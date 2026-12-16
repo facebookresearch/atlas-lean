@@ -23,8 +23,9 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
 ## Expansion
 
-- Prove that the statement's model, independent uniform generators and the symmetric Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges (used without proof in Alon and Roichman, 1994, Section 3).
-- Prove that the estimates of the proof of Theorem 1 remain valid with the rounded number $k=\lceil c(\delta)\log_2 n\rceil$ of generators in place of $c(\delta)\log_2 n$ (not covered in Alon and Roichman, 1994, Section 2.1).
+- Prove that independent uniform generators are almost surely distinct, so that the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements, holds for independent uniform generators (stated without proof in Alon and Roichman, 1994, Section 3).
+- Prove that the bound holds for the symmetric Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) the generators span as well as for the Cayley graph with unordered edges, for which Theorem 1 is proved (not covered in Alon and Roichman, 1994, Sections 2.1 and 3).
+- Prove that the estimates of the proof of Theorem 1 remain valid with the rounded number $k=\lceil c(\delta)\log_2 n\rceil$ of generators in place of $c(\delta)\log_2 n$ (stated without proof in Alon and Roichman, 1994, Section 2.1).
 - Prove that $c(\delta)$ can be enlarged so that $\mathbb{E}[\lambda(X(G,S))]\le 1-\delta$ also holds for every group of each of the finitely many orders $n\ge 2$ below the threshold beyond which the estimates of the proof of Theorem 1 give it (not covered in Alon and Roichman, 1994, Section 2.1).
 
 ## Sources

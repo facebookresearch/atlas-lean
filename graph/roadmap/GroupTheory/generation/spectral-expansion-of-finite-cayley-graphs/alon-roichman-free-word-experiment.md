@@ -31,7 +31,7 @@ None.
 
 ## Expansion
 
-- Define the probability law of the group-assignment step: $(x_1,\ldots,x_k)$ is [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) on the $k$-tuples of pairwise distinct elements of $G$, independently of the word $U$ (used without definition in Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, step c).
+- Define the probability law of the group-assignment step: $(x_1,\ldots,x_k)$ is [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) on the $k$-tuples of pairwise distinct elements of $G$, independently of the word $U$ (used without proof in Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, step c).
 
 ## Sources
 

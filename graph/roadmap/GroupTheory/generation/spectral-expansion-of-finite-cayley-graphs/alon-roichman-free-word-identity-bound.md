@@ -16,10 +16,8 @@ $$
 
 None.
 
-## Expansion
-
-- Prove that $\Pr(U\text{ is an identity sequence})\le (2/d)^t$ (used without proof in Alon and Roichman, 1994, Section 2.1, Fact in the proof of Lemma 1, citing Broder and Shamir, 1987, or Lubotzky's book, Section 4.5).
-
 ## Sources
 
 - N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, Random Structures & Algorithms 5(2) (1994), 271–284, Section 2.1, Fact in the proof of Lemma 1, [DOI: 10.1002/rsa.3240050203](https://doi.org/10.1002/rsa.3240050203).
+- A. Broder and E. Shamir, *On the second eigenvalue of random regular graphs*, Proc. 28th IEEE FOCS (1987), 286–294 (not read; unverified), cited by Alon and Roichman for the Fact.
+- A. Lubotzky, *Discrete Groups, Expanding Graphs and Invariant Measures*, §4.5 (not read; unverified), cited by Alon and Roichman for the Fact.
