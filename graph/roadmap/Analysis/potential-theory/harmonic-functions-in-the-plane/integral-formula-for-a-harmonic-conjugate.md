@@ -23,10 +23,7 @@ Here $u_y(t)$ is evaluated at the point $t+0i$ on the real axis.
 - [Differentiation under the integral sign](../../../Probability/stochastic-calculus/fokker-planck-equation/integral-has-deriv-at.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
-
-## Expansion
-
-Link the sufficient Cauchy–Riemann criterion for complex differentiability from continuous coordinate partial derivatives (§2.3, Theorem 2.3.1(b), pp. 29–30).
+- [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/cauchy-riemann-sufficient-condition.md)
 
 ## Sources
 
