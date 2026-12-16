@@ -4,12 +4,12 @@ Let $U\subseteq\mathbb C^n$ be open and let $(U_i)_{i\in I}$ be open subsets wit
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 
 ## Related topics
 
-- [Hermitian holomorphic line bundles in local frames](../../../AlgebraicGeometry/arakelov-geometry/hermitian-lines.md): its nonzero changes of frame satisfy a multiplicative cocycle identity, but its metric compatibility is not an assumption on Cousin data, and it does not assert that all such data split.
+- [Hermitian holomorphic line bundles in local frames](../../../../../AlgebraicGeometry/arakelov-geometry/hermitian-lines.md): its nonzero changes of frame satisfy a multiplicative cocycle identity, but its metric compatibility is not an assumption on Cousin data, and it does not assert that all such data split.
 
 ## Sources
 
