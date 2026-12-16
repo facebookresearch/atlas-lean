@@ -94,10 +94,10 @@ def Line.alternations (L : Line) : ℕ :=
 /-- **Rules of alternation-trading proofs.** Let $c$ be a real number, the exponent of the
 hypothesis $\mathrm{SAT} \in \mathrm{DTS}(n^c)$; the source fixes $c > 1$, and the rules are
 defined here for every real $c$. A line $L'$ follows from a line $L$ by one step when the
-inclusion $L \subseteq L'$ is an instance of one of the rules below. In them, $\cdots$ is an
-arbitrary, possibly empty, prefix of quantifier blocks, the same on both sides, and $b_k$ is the
+inclusion $L \subseteq L'$ is an instance of one of the rules below. In them, $\cdots$ stands for
+any sequence of quantifier blocks, empty or not, that is the same on both sides, and $b_k$ is the
 superscript in front of the innermost block: the second exponent of the block before it, or the
-leading superscript $b_1 = 1$ when the prefix is empty.
+leading superscript $b_1 = 1$ when that sequence is empty.
 
 * **R0, initial speedup:** ${}^{1}\mathrm{DTS}(n^a) \subseteq
   {}^{1}(\exists n^x)^{\max\{x, 1\}} (\forall n^0)^1\, \mathrm{DTS}(n^{a - x})$ for $0 < x \le a$.
@@ -106,7 +106,7 @@ leading superscript $b_1 = 1$ when the prefix is empty.
   (\exists n^0)^{b_{k+1}} \mathrm{DTS}(n^{a_{k+1} - x})$ for $0 < x \le a_{k+1}$.
 * **R2, slowdown:** $\cdots {}^{b_k}(\forall n^{a_k})^{b_{k+1}} \mathrm{DTS}(n^{a_{k+1}})
   \subseteq \cdots {}^{b_k}\mathrm{DTS}(n^{\max\{c b_k, c a_k, c b_{k+1}, c a_{k+1}\}})$.
-* The dual forms of R1 and R2, with $\exists$ and $\forall$ interchanged.
+* The dual forms of R1 and R2, which exchange the roles of $\exists$ and $\forall$.
 
 The quantifiers of a line depend only on its number $k$ of blocks, so R0 applies to the lines with
 no block, R1 and R2 to those with an even $k \ge 2$, and their dual forms to those with an odd
@@ -144,9 +144,9 @@ inductive Step (c : ℝ) (L L' : Line) : Prop
 /-- **Alternation-trading derivation.** For a real number $c$ (the source fixes $c > 1$; the
 definition is stated for every real $c$), a list of lines $L_0, L_1, \dots, L_m$ is a derivation
 when each line $L_j$ with $1 \le j \le m$ follows from $L_{j-1}$ by one step, a rule R0, R1 or R2
-or a dual form of R1 or R2 for the exponent $c$, and only the first and last lines may have zero
-quantifiers: every line $L_j$ with $0 < j < m$ has at least one quantifier block. The empty list
-and every one-line list are derivations.
+or a dual form of R1 or R2 for the exponent $c$, and every line $L_j$ with $0 < j < m$ has at least
+one quantifier block, while $L_0$ and $L_m$ may have none. The empty list and every one-line list
+are derivations.
 
 Source: Sam Buss, Ryan Williams, "Limits on alternation-trading proofs for time-space lower
 bounds", *Computational Complexity*, 2015, doi:10.1007/s00037-015-0104-9 (Section 2.1, rules R0
