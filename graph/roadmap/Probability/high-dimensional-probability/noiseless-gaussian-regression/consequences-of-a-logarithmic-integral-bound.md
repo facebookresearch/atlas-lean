@@ -1,7 +1,5 @@
 # Consequences of a logarithmic integral bound
 
-The following is claimed in the openai/math noiseless Gaussian regression formal development (revision 3344da59).
-
 Let $\mu$ be a measure on a measurable space $A$ and $f\colon A\to[0,\infty]$ a measurable function. For $x\in[0,\infty]$ write $\bar x$ for its real value, with $\bar\infty=0$, and put
 
 $$
