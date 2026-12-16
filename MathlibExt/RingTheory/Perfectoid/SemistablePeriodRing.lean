@@ -101,10 +101,6 @@ theorem bCrisPlus_le_bCris : bCrisPlus p ≤ bCris p :=
 theorem bCris_le_bSt : bCris p ≤ bSt p :=
   Algebra.adjoin_mono Set.subset_union_left
 
-/-- The image of `A_cris` in `B_dR` lies in `B_cris^+`. -/
-theorem algebraMap_mem_bCrisPlus {y : 𝔹⁺} (hy : y ∈ aCris p) : algebraMap 𝔹⁺ 𝔹 y ∈ bCrisPlus p :=
-  Algebra.subset_adjoin ⟨y, hy, rfl⟩
-
 /-- `1/t ∈ B_cris`. -/
 theorem inv_logTeichmuller_epsilon_mem_bCris :
     (algebraMap 𝔹⁺ 𝔹 (logTeichmuller p (untilt_epsilon p)))⁻¹ ∈ bCris p :=
@@ -262,7 +258,7 @@ theorem galoisBDeRham_mem_bSt (σ : Gal(PadicAlgCl p/ℚ_[p])) {x : 𝔹} (hx : 
         (bCris_le_bSt p (inv_logTeichmuller_epsilon_mem_bCris p))
     · rw [SetLike.mem_coe, Subalgebra.mem_comap, galoisBDeRham_algebraMap_logPTilde]
       exact (bSt p).add_mem (algebraMap_logPTilde_mem_bSt p) (bCris_le_bSt p
-        (bCrisPlus_le_bCris p (algebraMap_mem_bCrisPlus p (logTeichmuller_mem_aCris p _))))
+        (bCrisPlus_le_bCris p (Algebra.subset_adjoin ⟨_, logTeichmuller_mem_aCris p _, rfl⟩)))
   exact hle hx
 
 /-! ### `B_cris ⊆ B_max` and the transcendence of `log [p̃]` over `B_cris` -/
