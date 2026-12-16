@@ -104,15 +104,13 @@ theorem nbVariance_pos {α m : ℝ} (hα : 0 ≤ α) (hm : 0 < m) : 0 < nbVarian
 /-- The log-link mean `μ_t(β) = exp ⟪x t, β⟫` at occasion `t`. -/
 noncomputable def countMean (β : E) (x : T → E) (t : T) : ℝ := Real.exp ⟪x t, β⟫
 
-theorem countMean_pos (β : E) (x : T → E) (t : T) : 0 < countMean β x t := Real.exp_pos _
-
 /-- The working weight `w_t = v(μ_t)^{-1/2}`, the diagonal entry of `A^{-1/2}`. -/
 noncomputable def nbInvSqrtVar (α : ℝ) (β : E) (x : T → E) (t : T) : ℝ :=
   (√(nbVariance α (countMean β x t)))⁻¹
 
 theorem sqrt_nbVariance_mul_nbInvSqrtVar {α : ℝ} (hα : 0 ≤ α) (β : E) (x : T → E) (t : T) :
     √(nbVariance α (countMean β x t)) * nbInvSqrtVar α β x t = 1 :=
-  mul_inv_cancel₀ (Real.sqrt_pos.2 (nbVariance_pos hα (countMean_pos β x t))).ne'
+  mul_inv_cancel₀ (Real.sqrt_pos.2 (nbVariance_pos hα (Real.exp_pos _))).ne'
 
 /-- **Coefficients of the count generalized estimating equation score.** For an inverse working
 correlation $Q$, a dispersion $\alpha$, coefficients $\beta$ and covariate vectors $x_t$ in a real
@@ -136,7 +134,7 @@ theorem differentiableAt_countGEECoeff {α : ℝ} (hα : 0 ≤ α) (Q : Matrix T
     have hv : DifferentiableAt ℝ (fun b => nbVariance α (countMean b x r)) β := by
       unfold nbVariance
       exact (hm r).add (((hm r).pow 2).const_mul α)
-    have hpos := nbVariance_pos hα (countMean_pos β x r)
+    have hpos := nbVariance_pos hα (Real.exp_pos ⟪x r, β⟫)
     exact (hv.sqrt hpos.ne').inv (Real.sqrt_pos.2 hpos).ne'
   unfold countGEECoeff
   exact (((differentiableAt_const _).mul (hw s)).mul (hw t)).mul (hm s)
