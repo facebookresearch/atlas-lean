@@ -49,7 +49,8 @@ origami planes*.
 * `WuPlane.WuStructure.IsMetricWuPlane.not_printedInfLines`: no metric Wu plane satisfies the schema
   as the source prints it.
 * `WuPlane.realPlane_infLinesStep_cycle`: in the real plane, the construction of the printed
-  schema returns to its first point.
+  schema returns to its first point, in a configuration where $BC$ is not parallel to $\ell$, so
+  that the printed schema applies to it and the corrected one does not.
 * `WuPlane.coordinatePlane_infLinesStep_iff` and `WuPlane.coordinatePlane_infLines_iff_charZero`:
   in the plane over a field, the construction of (InfLines) gives $A_n = A + n (C - B)$, and the
   schema holds exactly when the field has characteristic $0$.
@@ -171,13 +172,13 @@ disjoint union of the points and the lines in which the incidence symbol holds o
 when $x$ is a point $P$, $y$ is a line $\ell$ and $P \in \ell$, and the orthogonality symbol holds
 of $(x, y)$ exactly when $x$ and $y$ are lines $\ell$ and $m$ with $\ell \perp m$.
 
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
-*Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
-F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
-doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 2, on axiomatic geometry (the
-vocabularies, the axioms and Definitions 1–3, with the symmetric-point, midpoint and
-symmetric-axis constructions). -/
+Source: derived here (the encoding on the disjoint union, with both relation symbols false
+across the sorts), as a reading of L. Beklemishev, A. Dmitrieva and J. A. Makowsky,
+"Axiomatizing origami planes", in *Dick de Jongh on Intuitionistic and Provability Logics*
+(eds. N. Bezhanishvili, R. Iemhoff and F. Yang), Outstanding Contributions to Logic, Springer,
+2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
+<https://arxiv.org/abs/2012.03250v2>: Section 2, p. 6 (the remark that a language with sorts for
+points and lines may be read as a language with one sort). -/
 @[instance_reducible]
 def WuStructure.languageStructure (S : WuStructure Pt Ln) : language.Structure (Pt ⊕ Ln) where
   funMap f := Empty.elim f
@@ -238,8 +239,8 @@ def IsIsotropic (S : WuStructure Pt Ln) (ℓ : Ln) : Prop :=
 /-- **A step of the construction in the infinity schema.** For a line $\ell$ and points $B$,
 $C$, $P$, $Q$ of a $\tau_{wu}$-structure, the step from $P$ to $Q$ holds if $Q \in \ell$ and
 there are lines $k$ and $m$ with $C \in k$, $Q \in k$, $P \in m$, $B \in m$ and
-$k \parallel m$. In the schema, $P$ is $A$ or $A_n$, $Q$ is $A_1$ or $A_{n+1}$, and the step
-says that $Q$ lies on $\ell$ and on a line through $C$ parallel to a line through $P$ and $B$.
+$k \parallel m$. That is, $Q$ lies on $\ell$ and on a line through $C$ parallel to a line through
+$P$ and $B$.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -259,8 +260,7 @@ through $C$ parallel to a line through $A$ and $B$ and, for $1 \le n < j$, $A_{n
 and on a line through $C$ parallel to a line through $A_n$ and $B$, we have $A_i \ne A_j$. The
 points $A_n$ are the values $a(n)$ of a sequence $a$ of points, whose other values do not matter.
 
-The source prints the schema without the hypothesis $BC \parallel \ell$; no metric Wu plane
-satisfies that printed version, as is shown here.
+The source prints the schema without the hypothesis $BC \parallel \ell$.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -406,7 +406,7 @@ $Y \in \ell$.
 * (ParAx): for every line $\ell$ and point $A \notin \ell$, exactly one line through $A$ has no
   point in common with $\ell$.
 * (InfLines): the infinity axiom schema (InfLines), with the hypothesis $BC \parallel \ell$ that
-  the schema as the source prints it lacks; no metric Wu plane satisfies the printed schema.
+  the schema as the source prints it lacks.
 * (De-1): for triangles $ABC$ and $A'B'C'$ with $A \ne A'$, $B \ne B'$ and $C \ne C'$, if
   $AB \parallel A'B'$, $AC \parallel A'C'$ and $BC \parallel B'C'$, then the lines $AA'$, $BB'$,
   $CC'$ are pairwise parallel or have a common point.
@@ -500,13 +500,14 @@ $\ell_1 \not\parallel \ell_2$, and $P_1 \ne P_2$ or $\ell_1 \ne \ell_2$, some li
 fold placing $P_1$ onto $\ell_1$ and a fold placing $P_2$ onto $\ell_2$. Here two lines
 are parallel ($\parallel$) when they are equal or have no common point.
 
-So $\ell_1 \not\parallel \ell_2$ already gives $\ell_1 \ne \ell_2$, and the clause
-"$P_1 \ne P_2$ or $\ell_1 \ne \ell_2$" adds nothing, as is shown here. The source's (H*6) has the
-same words, but its (O-3), whose clause names $\ell_2 \parallel \ell_3$ and $\ell_2 = \ell_3$ as
-separate alternatives, suggests that its $\parallel$ excludes equal lines; its Section 4 is not
-consistent with this, as its definition of slopes and its Lemma 3 (i) count equal lines as
-parallel. Read with a $\parallel$ that excludes equal lines, its (H*6) also applies when
+Read with a $\parallel$ that excludes equal lines, the source's (H*6) also applies when
 $\ell_1 = \ell_2$ and $P_1 \ne P_2$, a case this axiom leaves out.
+
+Source claims: the source words (H*6) with the same conditions as here (Section 9, p. 26). Its
+(O-3) (Section 2, p. 7) offers $\ell_2 \parallel \ell_3$ and $\ell_2 = \ell_3$ as two separate
+alternatives, which points to a $\parallel$ that excludes equal lines. Its Section 4 (p. 12)
+instead counts equal lines as parallel, both in its definition of slopes and in its Lemma 3 (i),
+by which two lines have the same slope exactly when they are parallel.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -538,8 +539,8 @@ theorem axiomH6_iff (S : WuStructure Pt Ln) :
   ⟨fun h P₁ P₂ ℓ₁ ℓ₂ h₁ h₂ h₁₂ ↦ h P₁ P₂ ℓ₁ ℓ₂ h₁ h₂ h₁₂ (Or.inr fun e ↦ h₁₂ (Or.inl e)),
     fun h P₁ P₂ ℓ₁ ℓ₂ h₁ h₂ h₁₂ _ ↦ h P₁ P₂ ℓ₁ ℓ₂ h₁ h₂ h₁₂⟩
 
-/-- **The printed infinity schema has no model.** No metric Wu plane satisfies the schema
-(InfLines) as the source prints it, without the hypothesis $BC \parallel \ell$.
+/-- **No metric Wu plane satisfies the printed infinity schema.** No metric Wu plane satisfies
+the schema (InfLines) as the source prints it, without the hypothesis $BC \parallel \ell$.
 
 The source does not state this; it is derived here.
 
@@ -1056,8 +1057,7 @@ private theorem ne_of_cross_ne_zero {P Q : F × F} (w₁ w₂ : F)
   simp at h
 
 /-- **Symmetric points in the plane over a field.** In the plane over a field $F$, the point $C$ is
-the symmetric point of $A$ with respect to $B$ if and only if $C = 2B - A$. In particular the
-construction gives the same point for every choice of the point $E$ and of the auxiliary lines.
+the symmetric point of $A$ with respect to $B$ if and only if $C = 2B - A$.
 
 The source does not state this; it is derived here.
 
@@ -1161,8 +1161,7 @@ theorem coordinatePlane_isSymmetricPoint_iff {A B C : F × F} :
       ring
 
 /-- **Midpoints in the plane over a field.** In the plane over a field $F$ in which $2 \ne 0$, the
-point $M$ is the midpoint of $A$ and $B$ if and only if $2M = A + B$. In particular the construction
-gives the same point for every choice of the line $\ell'$, the point $M'$ and the auxiliary lines.
+point $M$ is the midpoint of $A$ and $B$ if and only if $2M = A + B$.
 
 The source does not state this; it is derived here.
 
@@ -1336,9 +1335,7 @@ end CoordinatePlane
 $\Pi_\mathbb{R}$, let $\ell$ be the line $y = 0$, $A = (0, 0)$, $B = (1, 1)$ and $C = (0, -1)$.
 Points $A_1$, $A_2$, $A_3$ follow the construction of (InfLines) (with $A_0 = A$, each $A_{n+1}$
 lies on $\ell$ and on a line through $C$ parallel to a line through $A_n$ and $B$) if and only if
-$A_1 = (1, 0)$, $A_2 = (0, 0)$ and $A_3 = (1, 0)$. Here $BC$, the line $2x - y - 1 = 0$, is not
-parallel to $\ell$, so the configuration satisfies the hypotheses of the infinity schema as the
-source prints it, but not those of the corrected schema.
+$A_1 = (1, 0)$, $A_2 = (0, 0)$ and $A_3 = (1, 0)$.
 
 The source does not state this example; it is derived here.
 
@@ -1424,8 +1421,8 @@ theorem coordinatePlane_infLinesStep_iff {F : Type*} [Field F] {A B C : F × F}
 infinity axiom schema (InfLines) if and only if $F$ has characteristic $0$.
 
 The source asserts that the infinity axiom holds in the plane over a field of characteristic $0$
-(proof of Theorem 1 (i), Section 5), for the schema as it prints it, which has no model, as is shown
-here. For the corrected schema the equivalence is derived here.
+(proof of Theorem 1 (i), Section 5), for the schema as it prints it. For the corrected schema the
+equivalence is derived here.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
