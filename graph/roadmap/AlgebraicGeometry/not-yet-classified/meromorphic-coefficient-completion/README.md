@@ -6,7 +6,7 @@
 - [Punctured Map coefficients](punctured-map-coefficients.md)
 - [Meromorphic Image](meromorphic-image.md)
 - [Completed Coefficient Map](completed-coefficient-map.md)
-- [Completed parameter unit](completed-parameter-unit.md)
+- [Localization away from an element maps that element to a unit](completed-parameter-unit.md)
 - [Completed Map](completed-map.md)
 - [Image Equivalence](image-equivalence.md)
 - [Image Completion](image-completion.md)

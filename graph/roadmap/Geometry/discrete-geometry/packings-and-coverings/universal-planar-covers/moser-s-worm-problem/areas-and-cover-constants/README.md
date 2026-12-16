@@ -15,7 +15,7 @@ Moser’s two cover constants are infima of areas, with or without a convexity r
 - [Nonconvex worm cover constant](nonconvex-worm-cover-constant.md)
 - [Moser's convex worm cover constant](convex-worm-cover-constant.md)
 - [Nonnegativity of the nonconvex worm cover constant](nonconvex-worm-cover-constant-nonneg.md)
-- [The convex worm cover constant is nonnegative](convex-worm-cover-constant-nonneg.md)
+- [Real conversion of an extended nonnegative real is nonnegative](convex-worm-cover-constant-nonneg.md)
 - [The nonconvex worm cover constant is at most the convex one](nonconvex-le-convex.md)
 - [Covers give upper bounds on the nonconvex worm cover constant](nonconvex-upper-bound-of-cover.md)
 - [Covers give upper bounds on the convex worm cover constant](convex-upper-bound-of-cover.md)
