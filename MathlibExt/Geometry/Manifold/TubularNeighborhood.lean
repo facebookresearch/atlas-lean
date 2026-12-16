@@ -338,7 +338,7 @@ private theorem exists_smooth_implicit_unique_on_ball
 open Manifold Topology
 
 private theorem chartRep_of_isSmoothEmbedding
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -470,6 +470,7 @@ private theorem tubular_smoothRetraction_aux
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+    [T2Space M] [SecondCountableTopology M]
     {n : ℕ}
     (e : M → EuclideanSpace ℝ (Fin n))
     (he : IsSmoothEmbedding I (𝓘(ℝ, EuclideanSpace ℝ (Fin n))) (⊤ : ℕ∞) e)
