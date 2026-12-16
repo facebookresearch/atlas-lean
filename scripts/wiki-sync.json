@@ -21705,6 +21705,7 @@
 "CliffordAlgebra.evenOdd_eq_parityPiece": "8168d6d60e02adaa",
 "CliffordAlgebra.gradeInvolution_evenOdd": "d5b5dd6466c59835",
 "CliffordAlgebra.grade_decomposition": "deb80d65c5358aca",
+"ClockHole.threshold": "a7fc3bc626c527e9",
 "ClosedStarIdeal": "bc382e2078af213a",
 "ClosedStarIdeal.CompressionPair": "beba52004a9f6b1a",
 "ClosedStarIdeal.CompressionPair.ofProjection": "c9469d256de1384c",
