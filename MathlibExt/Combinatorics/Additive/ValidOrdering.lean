@@ -4598,7 +4598,7 @@ private noncomputable def SignedConfig.negate {p R : ℕ} {A : Finset (ZMod p)} 
 private lemma SignedConfig.absorb {p R : ℕ} [Fact p.Prime] {A : Finset (ZMod p)}
     (c : SignedConfig p A R) (H : Finset (ZMod p)) (rest : List (Finset (ZMod p)))
     (hblocks : c.blocks = H :: rest) (Bp Bq : Finset ℤ) (hBp : Bp ⊆ c.P) (hBq : Bq ⊆ c.Q)
-    (M : ℕ) (hM : 0 < M) (hMR : M ≤ R)
+    (M : ℕ) (hMR : M ≤ R)
     (hHsize : 2 ^ (Bp.card + Bq.card) * M ≤ H.card) :
     ∃ c' : SignedConfig p A M,
       c'.P = c.P \ Bp ∧ c'.Q = c.Q \ Bq ∧ c'.d = c.d + Bp.sum id - Bq.sum id ∧ c'.blocks ≠ [] := by
@@ -4866,9 +4866,8 @@ private lemma SignedConfig.large_ends_ordering {p R K : ℕ} [Fact p.Prime] {A :
     have hexp : 2 ^ (Bp.card + Bq.card) ≤ 2048 := by
       have hbc : Bp.card + Bq.card ≤ 11 := by omega
       exact (Nat.pow_le_pow_right (by omega : 0 < 2) hbc).trans (by norm_num)
-    have hRp : 0 < R := by nlinarith
     obtain ⟨c', hP', hQ', hd', hb'⟩ := c.absorb H rest hblocks Bp Bq hBp hBq (16 * R)
-      (by omega) (by omega) (by nlinarith [Nat.mul_le_mul_right (16 * R) hexp])
+      (by omega) (by nlinarith [Nat.mul_le_mul_right (16 * R) hexp])
     dsimp only at hrest
     have hPne := hrest.1
     have hdz := hrest.2.1
