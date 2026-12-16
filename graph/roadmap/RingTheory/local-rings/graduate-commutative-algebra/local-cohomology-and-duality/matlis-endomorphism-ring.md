@@ -13,11 +13,20 @@ $\operatorname{Hom}(E_n, E_n) = R/\mathfrak m^n$, and $\operatorname{Hom}_R(E, E
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings; the $\mathfrak m$-adic completion of a local ring. It also links, under Proof depends on, the results its proof uses that have no page of their own: the description $E = \bigcup_n E[\mathfrak m^n]$ with $E[\mathfrak m^n]$ the injective hull of $\kappa$ over $R/\mathfrak m^n$ (Stacks Lemmas 47.7.1 and 47.7.3); the Artinian case $\operatorname{Hom}(E_n, E_n) = R/\mathfrak m^n$.
+- Prove that $R/\mathfrak m^n$ is an Artinian local ring with residue field $\kappa$ for every $n \ge 1$, where the proof of Stacks Lemma 47.7.5 applies Lemma 47.6.2 to it.
 
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 - [Injective hull of a module](injective-hull.md)
+- [The adic completion of a module as compatible residues](../../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md)
+
+## Proof depends on
+
+- [Injective hull over a quotient local ring](injective-hull-over-a-quotient-local-ring.md)
+- [Power-annihilator filtration of the injective hull](injective-hull-as-union-of-power-annihilators.md)
+- [Evaluation duality over an Artinian local ring](evaluation-duality-over-an-artinian-local-ring.md)
 
 ## Sources
 
