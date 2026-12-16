@@ -16,13 +16,13 @@ with each $F_i$ finite free. In particular $R$ has [global dimension](global-dim
 
 ## Proof depends on
 
-None.
+- [Every regular local ring is Cohen-Macaulay](../../local-rings/regular-local-rings/regular-local-cohen-macaulay.md)
 
 ## Expansion
 
-- Prove that a maximal Cohen–Macaulay module over a regular local ring is free (The Stacks Project, Lemma 10.106.6, tag 00NT).
-- Prove that a finite module of depth $e$ over a Noetherian local ring of dimension $d$ has a maximal Cohen–Macaulay syzygy after $d - e$ steps (The Stacks Project, Lemma 10.104.9, tag 00NG).
-- Prove that a Noetherian ring has global dimension at most $d$ if every finite module has a finite free resolution of length at most $d$ (The Stacks Project, Lemma 10.109.12, tag 065T).
+- Prove that a maximal Cohen–Macaulay module over a regular local ring is free (The Stacks project authors, 2026, Tag 00NT, Lemma 10.106.6).
+- Prove that a finite module of depth $e$ over a Noetherian local Cohen–Macaulay ring of dimension $d$ has a maximal Cohen–Macaulay syzygy after $d - e$ steps (The Stacks project authors, 2026, Tag 00NG, Lemma 10.104.9).
+- Prove that a Noetherian ring has global dimension at most $d$ if every finite module has a finite free resolution of length at most $d$ (The Stacks project authors, 2026, Tag 065T, Lemma 10.109.12).
 
 ## Sources
 
