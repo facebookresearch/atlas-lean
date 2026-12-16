@@ -237,7 +237,7 @@ theorem at both laws,
 ofReal ((log (det T / det S) - n + trace (T⁻¹ S) + (m - q)ᵀ T⁻¹ (m - q)) / 2)`.
 -/
 private theorem klDiv_multivariateGaussian_of_density {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (m q : EuclideanSpace ℝ ι) (S T : Matrix ι ι ℝ) (hS : S.PosDef) (hT : T.PosDef)
+    [Nonempty ι] (m q : EuclideanSpace ℝ ι) (S T : Matrix ι ι ℝ) (hS : S.PosDef) (hT : T.PosDef)
     (hdS : multivariateGaussian m S =
       volume.withDensity fun x =>
         ENNReal.ofReal (MetaMathlibExt.multivariateGaussianPDFReal m S x))

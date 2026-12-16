@@ -639,7 +639,6 @@ private theorem alh_prod_infinitePlace_pow_mult_eq_prod_embeddings
 -- Multiplicative height at the generator is the Mahler measure.
 private theorem alh_mulHeight₁_gen_eq_mahlerMeasure
     {K : Type*} [Field K] [CharZero K] {x : K} (hx : IsIntegral ℚ x)
-    [FiniteDimensional ℚ ↥(IntermediateField.adjoin ℚ {x})]
     [NumberField ↥(IntermediateField.adjoin ℚ {x})] :
     Height.mulHeight₁ (IntermediateField.AdjoinSimple.gen ℚ x)
       = Polynomial.mahlerMeasure
