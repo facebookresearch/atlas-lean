@@ -93,7 +93,7 @@ private theorem onestep_le (p disc : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
 
 /-- The error sequence bounds the pointwise error at every node. -/
 private theorem pointwise_le (p disc ε : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (hdisc : 0 < disc) (g : List Bool → ℝ)
+    (hdisc : 0 < disc) (_hε : 0 ≤ ε) (g : List Bool → ℝ)
     (E V : ℕ → List Bool → ℝ) (hE0 : E 0 = g)
     (hEsucc : ∀ k s, E (k + 1) s =
       max (g s) (disc * (p * E k (true :: s) + (1 - p) * E k (false :: s))))
@@ -177,7 +177,7 @@ theorem finite_tree_error_bound (p disc ε : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1
               Finset.sum_range_reflect (fun j => disc ^ j) N
             rw [hrefl]
   calc |E N s - V N s| ≤ err disc ε N :=
-        pointwise_le p disc ε hp0 hp1 hdisc g E V hE0 hEsucc hV0 hVerr N s
+        pointwise_le p disc ε hp0 hp1 hdisc hε g E V hE0 hEsucc hV0 hVerr N s
       _ ≤ ε * ∑ j ∈ Finset.range N, disc ^ j := by
           rw [← hsum]
           exact hgr

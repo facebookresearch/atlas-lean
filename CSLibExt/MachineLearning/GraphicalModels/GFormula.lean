@@ -264,7 +264,7 @@ private theorem gf_aux_histT_iff {Ω 𝓛 𝓐 : Type*} {K : ℕ} (M : POModel �
       rw [hjk]
       exact hAk
 
-private theorem gf_aux_histT_conj {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 K)
+private theorem gf_aux_histT_conj {Ω 𝓛 𝓐 : Type*} {K : ℕ} (M : POModel Ω 𝓛 𝓐 K)
     (a : Fin (K + 1) → 𝓐) (k : Fin (K + 1)) (l : Fin (K + 1) → 𝓛) (y : ℝ) (ω : Ω) :
     (M.HistT k l a ω ∧ M.Ycf a ω = y) ↔
       (M.Hist k l a ω ∧ M.Ycf a ω = y ∧ M.A k ω = a k) := by
