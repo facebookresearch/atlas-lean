@@ -285,8 +285,8 @@ $\ell$ has zero variance.
 
 Source: M. Hairer, *An Introduction to Stochastic PDEs*,
 [§4, Exercise 4.38, (4.13), p. 29](https://hairer.org/notes/SPDEs.pdf#page=29).
-The unit-covariance-ball characterization is posed as an exercise there; the homogeneous
-criterion and its equivalence to the translation dichotomy are proved here. -/
+This definition says that the supremum in (4.13) is finite, written with a constant $C$ in
+place of the unit covariance ball. -/
 @[expose] public def _root_.ProbabilityTheory.IsCameronMartinDirection
     (μ : Measure E) (h : E) : Prop :=
   ∃ C : ℝ, ∀ L : StrongDual ℝ E, |L h| ≤ C * √(Var[L; μ])
@@ -301,7 +301,8 @@ density $\exp(G-v/2)$ with respect to the original measure; the two have the sam
 Source: M. Hairer, *An Introduction to Stochastic PDEs*,
 [§4, Proposition 4.40, p. 30](https://hairer.org/notes/SPDEs.pdf#page=30) and
 [Theorem 4.44, formula (4.15), p. 31](https://hairer.org/notes/SPDEs.pdf#page=31); the
-unit-ball norm formula is posed as an exercise in [Exercise 4.38, p. 29](https://hairer.org/notes/SPDEs.pdf#page=29). -/
+unit-ball norm formula is posed as an exercise in [Exercise 4.38, p. 29](https://hairer.org/notes/SPDEs.pdf#page=29).
+That $\sqrt v$ is the least constant in the covariance bound is derived here. -/
 public theorem _root_.ProbabilityTheory.IsCameronMartinDirection.translation_density
     {μ : Measure E} [IsGaussian μ] (hc : (∫ x, x ∂μ) = 0) {h : E}
     (hh : IsCameronMartinDirection μ h) :
@@ -347,13 +348,14 @@ public theorem _root_.ProbabilityTheory.IsCameronMartinDirection.translation_den
 /-- **Gaussian translation dichotomy.** For a centered Gaussian probability on a real
 separable Banach space, translation by $h$ is absolutely continuous exactly in the
 Cameron–Martin directions. For every other $h$, the translated measure and the original are
-mutually singular, including when the Gaussian measure is degenerate.
+mutually singular, including when the Gaussian measure is degenerate. Translation by a
+Cameron–Martin direction is never singular.
 
 Source: M. Hairer, *An Introduction to Stochastic PDEs*,
 [§4, Theorem 4.44 and its proof, p. 31](https://hairer.org/notes/SPDEs.pdf#page=31), for $h$
-in the Cameron–Martin space. Its identification with the covariance-bound directions is posed
-as an exercise in [Exercise 4.38, p. 29](https://hairer.org/notes/SPDEs.pdf#page=29) and is
-proved here. -/
+in the Cameron–Martin space. The statement in covariance-bound form is derived here from the
+characterization of the Cameron–Martin space posed as
+[Exercise 4.38, p. 29](https://hairer.org/notes/SPDEs.pdf#page=29). -/
 public theorem _root_.ProbabilityTheory.IsGaussian.translation_dichotomy
     (hc : (∫ x, x ∂μ) = 0) (h : E) :
     (μ.map (· + h) ≪ μ ↔ IsCameronMartinDirection μ h) ∧
@@ -379,9 +381,8 @@ belongs to every Borel linear subspace of full measure. The subspaces need not b
 
 Source: M. Hairer, *An Introduction to Stochastic PDEs*,
 [§4, Proposition 4.45, first assertion, p. 31](https://hairer.org/notes/SPDEs.pdf#page=31).
-The identification of the Cameron–Martin space with the covariance-bound directions is posed
-as an exercise in [Exercise 4.38, p. 29](https://hairer.org/notes/SPDEs.pdf#page=29) and is
-proved here. -/
+The statement in covariance-bound form is derived here from the characterization of the
+Cameron–Martin space posed as [Exercise 4.38, p. 29](https://hairer.org/notes/SPDEs.pdf#page=29). -/
 public theorem _root_.ProbabilityTheory.IsGaussian.cameronMartin_iff_mem_full_subspaces
     (hc : (∫ x, x ∂μ) = 0) (h : E) : IsCameronMartinDirection μ h ↔
       ∀ S : Submodule ℝ E, MeasurableSet (S : Set E) → (∀ᵐ x ∂μ, x ∈ S) → h ∈ S := by
