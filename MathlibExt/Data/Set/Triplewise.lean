@@ -114,7 +114,8 @@ protected theorem Triplewise.insert (hs : s.Triplewise r)
     (insert x s).Triplewise r :=
   Set.triplewise_insert.mpr ⟨hs, h⟩
 
-protected theorem Triplewise.insert_of_pairwise (hs : s.Triplewise r)
+@[deprecated Set.Triplewise.insert +typeChanged (since := "2026-12-16")]
+protected theorem Triplewise.insert_of_not_mem (hs : s.Triplewise r)
     (h : ∀ y ∈ s, ∀ z ∈ s, y ≠ z → r x y z ∧ r y x z ∧ r y z x) :
     (insert x s).Triplewise r :=
   hs.insert fun y hy z hz _ _ hyz ↦ h y hy z hz hyz
