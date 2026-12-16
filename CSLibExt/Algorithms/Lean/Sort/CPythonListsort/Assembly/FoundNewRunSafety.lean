@@ -440,15 +440,13 @@ private theorem foundNewRunLoopTraced_safe
             have hmergeSuccess :
                 merged.returnCode = 0 ∧ !merged.fuelExhausted := by
               exact ⟨hmerge.returnCode, by simp [hmerge.resultFuel]⟩
-            have houtside : newRun ∉ state.pending.toList :=
-              newRun_not_mem_of_layout hlayout hnewBase
             have hpolicy := mergeTop_preserves_poweredPrefix
               state scanned older preceding top newRun precedingPower power
               merged hmax hlayout hpowered
               (by simpa [hbefore, List.append_assoc] using hsplit)
-              hnewBase hnewNonnegative hnewPositive hnewWithin houtside
+              hnewBase hnewPositive hnewWithin
               (by simpa [precedingPower] using hprecedingPower) rfl hpower
-              hguard hmergeRaw hmerge.returnCode hmerge.resultFuel
+              hguard hmergeRaw
             let mergedTop : PendingRun :=
               { preceding with len := preceding.len + top.len }
             have hmergedSplit : merged.state.pending.toList =
@@ -771,11 +769,9 @@ private theorem foundNewRun_safe_core
     have hraw : foundNewRun? state newRun.len.toNat = some result := by
       rw [← hexact]
       exact hresult
-    have houtside : newRun ∉ state.pending.toList :=
-      newRun_not_mem_of_layout hlayout hnewBase
     have hready := foundNewRun_preserves_readyToPush state scanned newRun
       result hmax hlayout hpowered hnewBase hnewNonnegative hnewPositive
-      hnewWithin houtside hraw rfl rfl
+      hnewWithin hraw rfl rfl
     have hpure : MovementTraceSafe
         (TraceResult.pure (foundNewRunSuccessResult state)) :=
       MovementTraceSafe.pure _
@@ -950,11 +946,9 @@ private theorem foundNewRun_safe_core
       have hraw : foundNewRun? state newRun.len.toNat = some result := by
         rw [← hexact]
         exact hresult
-      have houtside : newRun ∉ state.pending.toList :=
-        newRun_not_mem_of_layout hlayout hnewBase
       have hready := foundNewRun_preserves_readyToPush state scanned newRun
         result hmax hlayout hpowered hnewBase hnewNonnegative hnewPositive
-        hnewWithin houtside hraw hloop.returnCode hloop.resultFuel
+        hnewWithin hraw hloop.returnCode hloop.resultFuel
       refine ⟨result, ?_⟩
       exact
         { resultEq := hresult
