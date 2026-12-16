@@ -469,21 +469,6 @@ def _project_edges(
     return _edges(edge_counts), internal_counts
 
 
-def informal_project_links(graph: Graph) -> dict[tuple[str, str], int]:
-    """Count the ``## Informally uses`` links between two top-level scopes, keyed (user scope, used scope).
-
-    Scopes are the project view's node ids. Status never reads these links, so the project view's edges leave them out.
-    """
-    children = _containment_children(graph)
-    counts: dict[tuple[str, str], int] = defaultdict(int)
-    for node in graph.nodes.values():
-        for target in node.informal_dependencies:
-            user, used = _top_scope(graph, node.id, children), _top_scope(graph, target, children)
-            if user != used:
-                counts[(_scope_node_id(user), _scope_node_id(used))] += 1
-    return dict(sorted(counts.items()))
-
-
 def _relations(graph: Graph):
     """Yield source, target, proof-only for every fine graph relation."""
     for target in graph.nodes.values():
@@ -558,11 +543,6 @@ def display_status_key(node: Node, node_status: NodeStatus) -> str:
 def display_state(node: Node, node_status: NodeStatus) -> State:
     """Return the state a node is named by: a catalog's inventory state, otherwise its own."""
     return _inventory_state(node, node_status) or node_status.state
-
-
-def kind_label(node: Node) -> str:
-    """Name what a node is: a module inventory, or what it declares, or its kind."""
-    return "module inventory" if node.catalog == "module" else node.declaration or node.kind
 
 
 def scope_target_statuses(graph: Graph, statuses: dict[str, NodeStatus]) -> dict[str, NodeStatus]:
@@ -827,7 +807,6 @@ __all__ = [
     "group_title",
     "inventory_counts",
     "is_scope_target",
-    "kind_label",
     "project_view",
     "scope_target_statuses",
     "scope_view",

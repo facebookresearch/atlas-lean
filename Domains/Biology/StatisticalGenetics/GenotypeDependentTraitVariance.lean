@@ -85,7 +85,7 @@ private lemma measurable_indicator_singleton (g : ℝ) :
 /-- Expectation of a product with the genotype-event indicator factors when the other
 factor is a function of a random variable independent of `G`. -/
 private lemma integral_indicator_mul_genotype {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (μ : Measure Ω)
     (G X : Ω → ℝ) (φ : ℝ → ℝ) (g : ℝ)
     (hGm : Measurable G) (hX : Measurable X) (hφ : Measurable φ)
     (hind : IndepFun X G μ) :
@@ -197,7 +197,7 @@ private lemma integral_cond_genotype_mul {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The noise `ε` is independent of `G`, since it is independent of `(G, E)`. -/
 private lemma indepFun_noise_genotype {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (μ : Measure Ω)
     (G E ε : Ω → ℝ)
     (hεindep : IndepFun ε (fun ω => (G ω, E ω)) μ) :
     IndepFun ε G μ :=
@@ -205,7 +205,7 @@ private lemma indepFun_noise_genotype {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The noise `ε ~ N(0, 1)` has variance `1`. -/
 private lemma variance_noise_eq_one {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (μ : Measure Ω)
     (ε : Ω → ℝ) (hεm : Measurable ε) (hε : μ.map ε = gaussianReal 0 1) :
     Var[ε; μ] = 1 := by
   have h : Var[ε; μ] = Var[id; μ.map ε] := (variance_id_map hεm.aemeasurable).symm
@@ -238,7 +238,7 @@ private lemma variance_affine_uncorrelated {Ω : Type*} [MeasurableSpace Ω]
 /-- On the genotype event `{G = g}`, the trait equals `a + b * E + ε` with
 `a = β₀ + βG * g` and `b = βE + βGE * g`, hence almost surely under the conditioned law. -/
 private lemma traitOutcome_ae_eq {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (μ : Measure Ω)
     (G E ε : Ω → ℝ) (β₀ βG βE βGE : ℝ) (g : ℝ)
     (hGm : Measurable G) :
     traitOutcome β₀ βG βE βGE G E ε

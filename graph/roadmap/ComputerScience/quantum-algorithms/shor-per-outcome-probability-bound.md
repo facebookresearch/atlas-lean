@@ -12,7 +12,7 @@ This is an asymptotic statement, as in the source: the threshold $N_0$ is not gi
 
 ## Remarks
 
-The source's claims beyond the statement above. Shor writes that the probability "that we see any particular state c, x^k (mod n) with {rc}_q ≤ r/2 … is thus asymptotically bounded below by 4/(π²r²), and so is at least 1/3r² for sufficiently large n" (Section 5, before (5.11)).
+The source's claims beyond the statement above. Shor shows that each particular state c, x^k (mod n) with {rc}_q ≤ r/2 is observed with probability asymptotically at least 4/(π²r²), hence at least 1/3r² once n is large enough (Section 5, before (5.11)).
 
 ## Sources
 
