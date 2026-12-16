@@ -15,9 +15,18 @@ Let $G$ be a word-hyperbolic group and let $g\in G$ have infinite order. Then th
 
 The prerequisites to separate are described under Expansion.
 
+- [Hyperbolicity does not depend on the finite generating set](is-delta-hyperbolic-of-is-hyperbolic.md)
+- [Geodesic triangles in a hyperbolic space are thin](../../metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/triangles-thin-2.md)
+
 ## Expansion
 
-Separate the existence of homogeneous quasi-geodesic lines $n\mapsto g^n$ in hyperbolic groups (Löh, Theorem 6.5.9), the fellow-travelling of $h\langle g\rangle$ with $\langle g\rangle$ for $h\in C_G(g)$ by stability of quasi-geodesics, and the resulting bound on coset representatives of $\langle g\rangle$ in $C_G(g)$.
+- Define, for $c>0$ and $b\ge0$, a $(c,b)$-quasi-geodesic in a metric space $X$ as a $(c,b)$-quasi-isometric embedding of a closed interval into $X$ (Löh, 2022, Definition 4.3.4).
+- Define a triangle of three $(c,b)$-quasi-geodesics $\gamma_0,\gamma_1,\gamma_2$, each ending where the next one starts and $\gamma_2$ ending where $\gamma_0$ starts, to be $\delta$-slim if the image of each $\gamma_j$ lies within distance $\delta$ of the union of the images of the other two (Löh, 2022, Definition 6.2.5).
+- Prove that if $G$ is word-hyperbolic, $S$ is a finite generating set and $c\ge1$, then there is $\delta\ge0$ such that every triangle of $(c,c)$-quasi-geodesics in $(G,d_S)$ is $\delta$-slim (not covered in Löh, 2022, §6.3).
+- Prove that for $g\in G$ of infinite order the map $\mathbb Z\to(G,d_S)$, $n\mapsto g^n$, is a [quasi-isometric embedding](../../metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometric-embedding.md) (Löh, 2022, Theorem 6.5.9).
+- Prove that for such $g$ there is $\Delta>0$ such that every $k\in G$ with $\sup_{n\in\mathbb Z} d_S(kg^nk^{-1},g^{\varepsilon n})<\infty$ for some $\varepsilon\in\{-1,1\}$ satisfies $d_S(k,\langle g\rangle)\le\Delta$ (Löh, 2022, Lemma 6.5.14).
+- Prove that every $h\in C_G(g)$ satisfies $d_S(h,\langle g\rangle)\le\Delta$ (Löh, 2022, proof of Theorem 6.5.10).
+- Prove that if a [subgroup](../../../GroupTheory/group-basics/subgroup.md) $A$ of a subgroup $C$ of $G$ has every element of $C$ within $d_S$-distance $\Delta$ of $A$, then $A$ has finite index in $C$ (stated without proof in Löh, 2022, proof of Theorem 6.5.10).
 
 ## Sources
 
