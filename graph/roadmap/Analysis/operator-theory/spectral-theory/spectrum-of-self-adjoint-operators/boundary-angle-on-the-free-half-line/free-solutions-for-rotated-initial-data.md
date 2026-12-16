@@ -9,6 +9,8 @@ Changing the sign of $t$ leaves both expressions unchanged. At $z=0$, the factor
 
 ## Depends on
 
+- [Complex sine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
+- [Complex cosine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-cosine.md)
 - [Boundary normalization of the free Weyl coefficient](boundary-normalization-of-the-free-weyl-coefficient.md)
 
 ## Proof depends on

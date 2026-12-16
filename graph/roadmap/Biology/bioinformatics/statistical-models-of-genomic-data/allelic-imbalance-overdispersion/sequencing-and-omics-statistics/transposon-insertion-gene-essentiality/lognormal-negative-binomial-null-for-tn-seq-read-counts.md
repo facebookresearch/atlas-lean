@@ -16,9 +16,9 @@ where $n^*_{N_g}$ has the null distribution for genes with $N_g$ sites; p-values
 
 ## Remarks
 
-**The source's version.** Poulsen et al.'s Materials and Methods say: "For each Tn-Seq dataset, a lognormal − negative binomial distribution was conservatively fit using genes with a median number of TA sites and the top 75% of reads per gene (nonessential genes) to identify parameters $(\mu,\sigma)$." ("Determining Essential Genes from Tn-Seq Data Using FiTnEss"). Their Results describe the selection differently: "we are conservative in including nonessential genes: We take only genes from the extreme right side of the distribution (top 75% of genes with the most reads, with 10 TA sites)." ("FiTnEss: A Statistical Model to Identify Essential Genes"). The statement follows the Materials and Methods.
+**The source's version.** Poulsen et al.'s Materials and Methods say that, for every Tn-Seq dataset, the parameters $(\mu,\sigma)$ were found by a conservative fit of a lognormal − negative binomial distribution to the genes whose number of TA sites is the median and whose read counts per gene are in the top 75%, taken as nonessential ("Determining Essential Genes from Tn-Seq Data Using FiTnEss"). Their Results describe the selection differently: they include nonessential genes conservatively, keeping only genes at the far right of the distribution, the top 75% of genes by read count with 10 TA sites ("FiTnEss: A Statistical Model to Identify Essential Genes"). The statement follows the Materials and Methods.
 
-Poulsen et al. write that "The distribution of nonessential genes can be well fit by a model in which the read counts at TA sites in a gene follow a geometric distribution with probability pg, with 1/pg drawn from a log-normal distribution" (Results, "FiTnEss: A Statistical Model to Identify Essential Genes"); this fails for $\sigma \ne 0$, see the Expansion.
+Poulsen et al. write that a good fit to the nonessential genes' distribution is given by a model where the TA-site read counts of a gene are geometric with probability pg and 1/pg is log-normally distributed (Results, "FiTnEss: A Statistical Model to Identify Essential Genes"); this fails for $\sigma \ne 0$, see the Expansion.
 
 ## Expansion
 
