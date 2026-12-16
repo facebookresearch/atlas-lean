@@ -77,7 +77,7 @@ example : ![1 / 2, 1 / 2] ∈ C.1.1 ![1] ![1, 1] := by
 
 -- With `l = 1`, `x = (1, 0)`, `y = 1` and `s = (1, 1)` form a self-dual weighted analytic center.
 private theorem selfDual : (![1, 0], ![1], ![1, 1]) ∈ C.1.2 := by
-  rw [C.2.2.1]
+  rw [C.2.2]
   refine ⟨fun j hj => ?_, fun j hj => ?_, ?_, ?_, ?_, ?_⟩
   · have : j = 0 := Fin.ext (by omega)
     subst this
@@ -103,7 +103,7 @@ example (x' : Fin 2 → ℝ) (hx' : A *ᵥ x' = ![1]) (hx'0 : 0 ≤ x') (h0 : 0 
       fun j : Fin 2 => if (j : ℕ) < 1 then (1 : ℝ≥0) else 0 := by
     ext j
     fin_cases j <;> simp
-  obtain ⟨-, hc⟩ := C.2.2.2 _ _ _ selfDual
+  obtain ⟨-, hc⟩ := weightedAnalyticCenter_of_selfDual A rank_A 1 le_rfl le_rfl _ _ _ selfDual
   have hmem := hc ![1, 0] (fun j hj => by
       have : j = 0 := Fin.ext (by omega)
       subst this
@@ -130,7 +130,7 @@ example (x' : Fin 2 → ℝ) (hx' : A *ᵥ x' = ![1]) (hx'0 : 0 ≤ x') (h0 : 0 
 
 -- The triple `x = (1/2, 1/2)`, `y = 0`, `s = 0` is a self-dual weighted analytic center too.
 example : (![1 / 2, 1 / 2], ![0], ![0, 0]) ∈ C.1.2 := by
-  rw [C.2.2.1]
+  rw [C.2.2]
   refine ⟨fun j hj => ?_, fun j hj => ?_, ?_, ?_, ?_, ?_⟩
   · have : j = 0 := Fin.ext (by omega)
     subst this

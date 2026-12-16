@@ -21,9 +21,20 @@ For an `m × n` real matrix `A`, a vector `b` and nonnegative weights `w`, a wei
 center is an optimal solution of `maximize ∑_{j : w_j > 0} w_j log x_j` subject to `A x = b`,
 `x ≥ 0`. With `b = (e, 0)` for the vector `e` of `l` ones, a self-dual weighted analytic center is
 a triple `(x, y, s)` with `s_j x_j = y_j` for `j < l`, `s_j x_j = 0` for `j ≥ l`, `s = Aᵀ y`,
-`A x = b` and `x, s ≥ 0`: the Karush–Kuhn–Tucker conditions of the program whose weights are the
-multipliers `y_j` of the first `l` constraints. Those conditions are sufficient: `x` is then a
-weighted analytic center for these weights (`weightedAnalyticCenter`).
+`A x = b` and `x, s ≥ 0`: in the source's reading, the Karush–Kuhn–Tucker conditions of the
+program whose weights are the multipliers `y_j` of the first `l` constraints. Those conditions are
+sufficient: `x` is then a weighted analytic center for these weights.
+
+## Main definitions
+
+* `Domains.Economics.weightedAnalyticCenter`: the weighted analytic centers and the self-dual
+  weighted analytic centers.
+
+## Main results
+
+* `Domains.Economics.weightedAnalyticCenter_of_selfDual`: a self-dual weighted analytic center has
+  nonnegative multipliers on the first `l` constraints, and is a weighted analytic center for the
+  weights given by them.
 
 ## Implementation notes
 
@@ -133,15 +144,8 @@ with $y \in \mathbb{R}^m$ and $s \in \mathbb{R}^n$ such that
 $$s_j x_j = y_j \ (j \le l), \qquad s_j x_j = 0 \ (j > l), \qquad s = A^{\top} y, \qquad Ax = b,
 \qquad x, s \ge 0.$$
 
-These are the Karush–Kuhn–Tucker conditions of the program above with $b = (e, 0)$ and the weights
-$w_j = y_j$ for $j \le l$ and $w_j = 0$ for $j > l$, with $y$ the multipliers of the equality
-constraints and $s = A^{\top} y$ the slacks of the dual program: the weights equal the multipliers
-of the first $l$ constraints. They are sufficient for optimality: for every self-dual weighted
-analytic center $(x, y, s)$, the multipliers $y_1, \dots, y_l$ are nonnegative, and $x$ is a
-weighted analytic center for $b = (e, 0)$ and these weights.
-
 Here the value is the pair of the map taking $b$ and $w$ to the set of weighted analytic centers
-and of the set of self-dual weighted analytic centers $(x, y, s)$, with the properties above.
+and of the set of self-dual weighted analytic centers $(x, y, s)$.
 The construction uses neither the full row rank of $A$ nor $l \ge 1$, which the statement keeps
 from the page.
 
@@ -153,10 +157,7 @@ the definition after Theorem 4 and conditions (17), p. 15, and the conditions fo
 weighted analytic center, p. 18, which the source notes are homogeneous in $(y, s)$, with the remark
 that the normalization $\sum_{j \le l} y_j = 1$ may be added), which are stated there for an
 $m \times n$ matrix $A$ of full row rank, $b \in \mathbb{R}^m$ and nonnegative weights (p. 5), and
-for $b = (e, 0)$ with $l \le m$ (p. 15). The source states conditions (17) as necessary and
-sufficient when the feasible set is bounded and has a nonempty relative interior; in the self-dual
-case $w_j = y_j$, the case stated here, their sufficiency without these assumptions is derived
-here. -/
+for $b = (e, 0)$ with $l \le m$ (p. 15). -/
 def weightedAnalyticCenter (A : Matrix (Fin m) (Fin n) ℝ) (_hA : A.rank = m) (l : ℕ)
     (_hl : 1 ≤ l) (hlm : l ≤ m) :
     {C : ((Fin m → ℝ) → (Fin n → ℝ≥0) → Set (Fin n → ℝ)) ×
@@ -169,12 +170,7 @@ def weightedAnalyticCenter (A : Matrix (Fin m) (Fin n) ℝ) (_hA : A.rank = m) (
       (∀ (x : Fin n → ℝ) (y : Fin m → ℝ) (s : Fin n → ℝ), (x, y, s) ∈ C.2 ↔
         (∀ (j : Fin n) (h : (j : ℕ) < l), s j * x j = y ⟨j, h.trans_le hlm⟩) ∧
         (∀ j : Fin n, l ≤ (j : ℕ) → s j * x j = 0) ∧ s = Aᵀ *ᵥ y ∧
-        A *ᵥ x = (fun i : Fin m => if (i : ℕ) < l then (1 : ℝ) else 0) ∧ 0 ≤ x ∧ 0 ≤ s) ∧
-      ∀ (x : Fin n → ℝ) (y : Fin m → ℝ) (s : Fin n → ℝ), (x, y, s) ∈ C.2 →
-        (∀ (j : Fin n) (h : (j : ℕ) < l), 0 ≤ y ⟨j, h.trans_le hlm⟩) ∧
-        ∀ w : Fin n → ℝ≥0, (∀ (j : Fin n) (h : (j : ℕ) < l), (w j : ℝ) = y ⟨j, h.trans_le hlm⟩) →
-          (∀ j : Fin n, l ≤ (j : ℕ) → w j = 0) →
-          x ∈ C.1 (fun i : Fin m => if (i : ℕ) < l then (1 : ℝ) else 0) w} :=
+        A *ᵥ x = (fun i : Fin m => if (i : ℕ) < l then (1 : ℝ) else 0) ∧ 0 ≤ x ∧ 0 ≤ s)} :=
   ⟨(fun b w => {x | A *ᵥ x = b ∧ 0 ≤ x ∧ (∀ j, 0 < w j → 0 < x j) ∧
         ∀ x' : Fin n → ℝ, A *ᵥ x' = b → 0 ≤ x' → (∀ j, 0 < w j → 0 < x' j) →
           ∑ j with 0 < w j, (w j : ℝ) * Real.log (x' j) ≤
@@ -184,12 +180,40 @@ def weightedAnalyticCenter (A : Matrix (Fin m) (Fin n) ℝ) (_hA : A.rank = m) (
         (∀ j : Fin n, l ≤ (j : ℕ) → p.2.2 j * p.1 j = 0) ∧ p.2.2 = Aᵀ *ᵥ p.2.1 ∧
         A *ᵥ p.1 = (fun i : Fin m => if (i : ℕ) < l then (1 : ℝ) else 0) ∧ 0 ≤ p.1 ∧
           0 ≤ p.2.2}),
-    fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl, fun x y s h => by
-      obtain ⟨h1, h2, h3, h4, hx, hs⟩ := h
-      dsimp only at h1 h2 h3 h4 hx hs
-      refine ⟨fun j hj => ?_, fun w hw1 hw2 =>
-        isWeightedAnalyticCenter_of_selfDual A hlm h1 h2 h3 h4 hx hs w hw1 hw2⟩
-      rw [← h1 j hj]
-      exact mul_nonneg (hs j) (hx j)⟩
+    fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl⟩
+
+/-- **Self-dual weighted analytic centers are weighted analytic centers.** Let $A$ be an
+$m \times n$ real matrix of full row rank, let $1 \le l \le m$ and $b = (e, 0)$, with
+$e \in \mathbb{R}^l$ the vector of ones, and let $x, s \in \mathbb{R}^n$ and $y \in \mathbb{R}^m$
+satisfy
+
+$$s_j x_j = y_j \ (j \le l), \qquad s_j x_j = 0 \ (j > l), \qquad s = A^{\top} y, \qquad Ax = b,
+\qquad x, s \ge 0.$$
+
+Then $y_1, \dots, y_l \ge 0$, and for the weights $w_j = y_j$ ($j \le l$) and $w_j = 0$ ($j > l$),
+$x$ is a weighted analytic center: $x_j > 0$ whenever $w_j > 0$, and
+$\sum_{j : w_j > 0} w_j \log x'_j \le \sum_{j : w_j > 0} w_j \log x_j$ for every $x'$ with
+$Ax' = b$, $x' \ge 0$ and $x'_j > 0$ whenever $w_j > 0$. The full row rank of $A$ and $l \ge 1$
+are not used.
+
+Source: derived here, for the self-dual weighted analytic centers of Y. Ye, "A path to the
+Arrow–Debreu competitive market equilibrium", in the numbering of the author's manuscript of
+July 15, 2005, Section 3.1, p. 18, where Corollary 3 states these conditions, without the second
+one, as necessary and sufficient when the feasible set is bounded and has a nonempty interior and
+$A^{\top} y \ge 0$ implies $y_1, \dots, y_l \ge 0$; the sufficiency is derived here without these
+assumptions. -/
+theorem weightedAnalyticCenter_of_selfDual (A : Matrix (Fin m) (Fin n) ℝ) (hA : A.rank = m)
+    (l : ℕ) (hl : 1 ≤ l) (hlm : l ≤ m) (x : Fin n → ℝ) (y : Fin m → ℝ) (s : Fin n → ℝ)
+    (h : (x, y, s) ∈ (weightedAnalyticCenter A hA l hl hlm).1.2) :
+    (∀ (j : Fin n) (h : (j : ℕ) < l), 0 ≤ y ⟨j, h.trans_le hlm⟩) ∧
+      ∀ w : Fin n → ℝ≥0, (∀ (j : Fin n) (h : (j : ℕ) < l), (w j : ℝ) = y ⟨j, h.trans_le hlm⟩) →
+        (∀ j : Fin n, l ≤ (j : ℕ) → w j = 0) →
+        x ∈ (weightedAnalyticCenter A hA l hl hlm).1.1
+          (fun i : Fin m => if (i : ℕ) < l then (1 : ℝ) else 0) w := by
+  obtain ⟨h1, h2, h3, h4, hx, hs⟩ := ((weightedAnalyticCenter A hA l hl hlm).2.2 x y s).1 h
+  refine ⟨fun j hj => ?_, fun w hw1 hw2 => ((weightedAnalyticCenter A hA l hl hlm).2.1 _ w x).2
+    (isWeightedAnalyticCenter_of_selfDual A hlm h1 h2 h3 h4 hx hs w hw1 hw2)⟩
+  rw [← h1 j hj]
+  exact mul_nonneg (hs j) (hx j)
 
 end Domains.Economics
