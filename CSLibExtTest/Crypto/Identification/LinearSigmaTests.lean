@@ -15,7 +15,10 @@ import Mathlib.Tactic.NormNum.Prime
 /-!
 # Tests for the generic linear Sigma protocol
 
-Check the Schnorr, Okamoto and Chaum–Pedersen maps in additive coordinates over `ZMod 7`.
+Check the Schnorr, Okamoto and Chaum–Pedersen maps in additive coordinates over `ZMod 7`, and
+apply `linearSigma_complete_specialSound_specialHVZK`: extraction from two Schnorr conversations,
+accepting simulated conversations for a Chaum–Pedersen statement with no witness, and, for one
+fair coin and `ZMod 2`, statistical zero knowledge with error `0`.
 -/
 
 namespace Cslib.Crypto.Identification
@@ -104,5 +107,48 @@ noncomputable example {q : ℕ} [Fact q.Prime] {Y V W : Type*} [Fintype V]
     [AddCommGroup V] [Module (ZMod q) V] [AddCommGroup W] [Module (ZMod q) W] [DecidableEq W]
     (ψ : Y → V →ₗ[ZMod q] W) (target : Y → W) (y : Y) (x : V) : PMF (W × ZMod q × V) :=
   (linearSigma ψ target).transcript y x
+
+/- Special soundness: the accepting Schnorr conversations `(1, 5, 5)` and `(1, 0, 4)` for the
+statement `6` give the witness `(5 - 0)⁻¹ • (5 - 4) = 3`. -/
+example : (linearSigma schnorrMap id).Rel 6 ((5 - 0 : F)⁻¹ • (5 - 4)) :=
+  (linearSigma_complete_specialSound_specialHVZK schnorrMap id).2.1 6 1 5 5 0 4 (by decide)
+    (by rw [linearSigma_verify_eq_true_iff]; decide)
+    (by rw [linearSigma_verify_eq_true_iff]; decide)
+
+example : (5 - 0 : F)⁻¹ • (5 - 4 : F) = 3 := by
+  rw [show (5 - 0 : F) = 5 by decide, show (5 - 4 : F) = 1 by decide, smul_eq_mul, mul_one]
+  exact inv_eq_of_mul_eq_one_right (by decide)
+
+/- The simulator's conversations are accepting even for the Chaum–Pedersen statement `(6, 3)`,
+which has no witness. -/
+example : ¬ ∃ x, (linearSigma chaumPedersenMap id).Rel (6, 3) x := by
+  simp only [linearSigma_rel_iff, not_exists]
+  decide
+
+example {az : (F × F) × F} (h : az ∈ (linearSigmaSim chaumPedersenMap id id (6, 3) 5).support) :
+    (linearSigma chaumPedersenMap id).verify (6, 3) az.1 5 az.2 = true :=
+  (linearSigma_complete_specialSound_specialHVZK chaumPedersenMap id).2.2.2.1 (6, 3) 5 az h
+
+/- One fair coin gives an exactly uniform nonce in `ZMod 2`, so the protocol with that nonce is
+statistically zero knowledge with error `2 * 0 = 0`. -/
+private def coinNonce (b : Fin 1 → Bool) : ZMod 2 := if b 0 then 1 else 0
+
+private def coinEquiv : (Fin 1 → Bool) ≃ ZMod 2 where
+  toFun := coinNonce
+  invFun z _ := decide (z = 1)
+  left_inv := by decide
+  right_inv := by decide
+
+private def idMap (_ : ZMod 2) : ZMod 2 →ₗ[ZMod 2] ZMod 2 := LinearMap.id
+
+open scoped Cslib.Probability.PMF in
+example : (linearSigmaSampled idMap id coinNonce).StatHVZK
+    (SigmaProtocol.uniformChallengeSim (linearSigmaSim idMap id coinNonce)) 0 := by
+  have h := ((linearSigma_complete_specialSound_specialHVZK idMap id).2.2.2.2 1 coinNonce 0
+    (by
+      rw [show ((Cslib.Probability.PMF.uniformOfFintype (Fin 1 → Bool)).map coinNonce) =
+          Cslib.Probability.PMF.uniformOfFintype (ZMod 2) from
+        Cslib.Probability.PMF.uniformOfFintype_map_equiv coinEquiv, dist_self])).2
+  simpa using h
 
 end Cslib.Crypto.Identification
