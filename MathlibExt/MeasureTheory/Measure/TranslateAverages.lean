@@ -62,8 +62,9 @@ Let $\mu$ be a finite Borel measure on the real line. Suppose that for every bou
 integrable real $f$, the equality $f(x)=\int f(x+t)\,d\mu(t)$ holds for Lebesgue-almost every
 $x$. Then $\mu(\{0\})=1$.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.10, p. 156, hint p. 441. -/
+Source: posed as Exercise 15.10 in R. F. Bass, *Real Analysis for Graduate Students*, version 5.0,
+§15.5, p. 156; the hint on p. 441 tests indicators of shrinking intervals, while the proof here
+derives the result from `eq_iff_ae_translate_averages`. -/
 theorem mass_zero_eq_one_of_ae_translate_identity (μ : Measure ℝ) [IsFiniteMeasure μ]
     (h : ∀ f : ℝ → ℝ, (∃ B : ℝ, ∀ x, |f x| ≤ B) → Integrable f volume →
       f =ᵐ[volume] fun x ↦ ∫ t, f (x + t) ∂μ) : μ {0} = 1 := by
