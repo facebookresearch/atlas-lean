@@ -17,8 +17,9 @@ public import Mathlib.MeasureTheory.Measure.Hausdorff
 # The Fourier extension operator of a compact smooth hypersurface
 
 For a measure `σ` on `ℝ^d`, the Fourier extension of a function `g : ℝ^d → ℂ` is the function on
-`ℝ^d` whose value at `x` is the integral of `g(ξ) e^{2πi⟪x, ξ⟫}` against `σ`, the inverse Fourier
-transform of the measure `g σ` (`MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure`). For the
+`ℝ^d` whose value at `x` is the integral of `g(ξ) e^{2πi⟪x, ξ⟫}` against `σ`, read as `0` when the
+integrand is not integrable; for a `σ`-integrable `g` it is the inverse Fourier transform of the
+complex measure `g σ` (`MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure`). For the
 finite smooth surface measure `σ` of a compact smooth hypersurface `S = Set.range ι` of `ℝ^d`
 (`d ≥ 2`), it is the Fourier extension operator of `S` on `σ`-integrable functions
 (`fourierExtension`). That operator is the adjoint of the operator that restricts the Fourier
@@ -32,12 +33,13 @@ form of Fourier restriction estimates.
 * `fourierExtension`: the Fourier extension operator of a compact smooth hypersurface, given by
   the general one, with its specification.
 
-## Main results
+## Implementation notes
 
-* `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_apply`: its defining formula.
-* `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_eq_fourierIntegral`: it is Mathlib's
-  `VectorFourier.fourierIntegral` with the character `Real.fourierChar` and the bilinear form
-  `-innerₗ`, the convention of the inverse Fourier transform `𝓕⁻`.
+* `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_apply` gives the defining formula, and
+  `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_eq_fourierIntegral` identifies the
+  general definition with Mathlib's `VectorFourier.fourierIntegral` for the character
+  `Real.fourierChar` and the bilinear form `-innerₗ`, the convention of the inverse Fourier
+  transform `𝓕⁻`. Neither has a docstring, so neither gets a page.
 
 ## References
 
@@ -59,9 +61,10 @@ $\sigma$ be a measure on the Euclidean space $\mathbb R^d$, and let $g$ be a fun
 $\mathbb R^d$ to the complex numbers. The Fourier extension of $g$ against $\sigma$ is the
 function $E_\sigma g$ on $\mathbb R^d$ given by
 $E_\sigma g(x) = \int g(\xi)\, e^{2\pi i \langle x, \xi \rangle}\, d\sigma(\xi)$ for every
-$x \in \mathbb R^d$, where $\langle x, \xi \rangle$ is the Euclidean inner product: the inverse
-Fourier transform of the measure $g\,\sigma$. The integral is read as $0$ when its integrand is not
-integrable with respect to $\sigma$.
+$x \in \mathbb R^d$, where $\langle x, \xi \rangle$ is the Euclidean inner product. The integral
+is read as $0$ when its integrand is not integrable with respect to $\sigma$. When $g$ is
+integrable with respect to $\sigma$, $E_\sigma g$ is the inverse Fourier transform of the complex
+measure $g\,\sigma$.
 
 Source: [T. Tao, *Some recent progress on the Restriction conjecture* (§3, p. 4, the formula
 after (5))][tao2003restriction], where it is written $(F\,d\sigma)^\vee$ for a smooth function $F$
