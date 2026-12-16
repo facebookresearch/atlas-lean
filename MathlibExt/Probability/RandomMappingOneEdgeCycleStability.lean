@@ -638,11 +638,11 @@ private lemma per_iter {V} {f : V → V} {z : V} (hz : z ∈ periodicPts f) (i :
 
 -- Every directed cycle survives taking images; conversely a path of $n$ steps on $n$ labels has
 -- already repeated some vertex, so its final vertex is periodic.
-/-- **Periodic vertices are the image after $n$ steps.** For a self-map $f$ of a finite type
-$V$, the periodic points of $f$ are exactly the image of $f^{|V|}$.
+/-- **Periodic vertices are the image after $n$ steps.** For a self-map $f$ of a finite type $V$,
+the periodic points of $f$ are exactly the image of $f^{|V|}$.
 
-Source: the cycle-and-in-trees decomposition in Frieze–Karoński,
-[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
+Source: the cycle-and-in-trees decomposition in Frieze–Karoński, authors' PDF dated 14 December
+2026, [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 public theorem periodic_set_eq_image {V : Type*} [Fintype V] (f : V → V) :
     periodicPts f = Set.range (f^[Fintype.card V]) := by
   let n := Fintype.card V
@@ -722,12 +722,12 @@ public theorem periodic_set_changed {V} [DecidableEq V] (f : V → V) (x y : V) 
 -- Every theorem with an origin `x : Fin n` has $n>0$.
 /-- **Coupled expectation on a nonempty label set.** `coupled F` is the sum of `F f y` over all
 endofunctions $f$ of `Fin n` and all labels $y$, divided by $n^n\cdot n$. For $n>0$ this is the
-expectation when $f$ and a fresh target $y$ are sampled independently and uniformly; the old
-target can be drawn again. On zero labels there is no target to sample: the raw expression is
-zero even for a constant-one statistic, not an expectation under a probability law.
+expectation when $f$ and a fresh target $y$ are sampled independently and uniformly; the old target
+can be drawn again. On zero labels there is no target to sample: the raw expression is zero even for
+a constant-one statistic, not an expectation under a probability law.
 
-Source: the one-edge experiment defined here for the mapping model of Frieze–Karoński,
-[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
+Source: the one-edge experiment defined here for the mapping model of Frieze–Karoński, authors' PDF
+dated 14 December 2026, [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def coupled {n : ℕ} (F : (Fin n → Fin n) → Fin n → ℝ) :=
   (∑ f, ∑ y, F f y) / ((n : ℝ) ^ n * n)
 
@@ -789,9 +789,10 @@ private lemma am {n} (a : ℝ) (F : Map n → ℝ) : av (fun f ↦ a * F f) = a 
 private abbrev frac {n} (x : V n) (f : Map n) := (basinSize f x : ℝ) / n
 
 open scoped Classical in
-/-- **Two-snapshot cyclicity table given the cut basin.** The test function takes the basin
-size $K$ (`basinSize f x`) and two flags: whether $x$ is periodic for $f$, and whether it is
-periodic for $f$ with $f(x)$ replaced by the fresh target. Given $K$, the flags are independent
+/-- **Two-snapshot cyclicity table given the basin size.** For a uniform endofunction $f$ of `Fin n`
+and an independent uniform label $y$ replacing $f(x)$ (computed with `coupled`), the test function
+takes the basin size $K$ (`basinSize f x`) and two flags: whether $x$ is periodic for $f$, and
+whether it is periodic for $f$ with $f(x)$ replaced by $y$. Given $K$, the flags are independent
 Bernoulli with parameter $K/n$.
 
 Source: derived here using uniform replacement at the origin. -/
@@ -872,9 +873,10 @@ public theorem fixed_cut_change {n} (f : Fin n → Fin n) (x : Fin n) :
 open scoped Classical in
 -- A fresh target in the basin changes the set if the old target was outside; if the old target
 -- was inside, every different target changes it; the diagonal correction is $K/n^2$.
-/-- **Probability that the periodic set changes.** Write $K_f$ for `basinSize f x` and
-$p_f=K_f/n$. When the image of $x$ is replaced by an independent uniform label, the probability
-that the set of periodic points changes is the average over all $f$ of $2p_f-p_f^2-p_f/n$.
+/-- **Probability that the periodic set changes.** For a uniform endofunction $f$ of `Fin n`, write
+$K_f$ for `basinSize f x` and $p_f=K_f/n$. When the image of $x$ is replaced by an independent
+uniform label, the probability that the set of periodic points changes is the average over all $f$
+of $2p_f-p_f^2-p_f/n$.
 
 Source: derived here from the deterministic equality criterion. -/
 public theorem change_formula {n} (x : Fin n) :
@@ -945,13 +947,15 @@ private lemma av_weight {n} (x : Fin n) (G : ℕ → ℝ) :
   norm_num only [Nat.cast_zero, zero_add]
   field_simp
 open scoped Classical in
-/-- **Mass of the marked basin when the origin is cyclic.** Weight a statistic of its size
-by old cyclicity. At positive size $k$ the joint mass is
+/-- **Mass of the marked basin when the origin is cyclic.** For a uniform endofunction $f$ of
+`Fin n` (computed with `coupled`), write $K$ for `basinSize f x`. For every statistic $G$, the
+expectation of $G(K)$ on the event that $x$ is periodic for $f$ is
+$\sum_{k=1}^{n}\binom nk(k/n)^k(1-k/n)^{n-k}G(k)/n$; that is, at positive size $k$ the joint mass is
 $\binom nk(k/n)^k(1-k/n)^{n-k}/n$, including $k=n$.
 
 Source: derived here by size-biasing by $k/n$ the singleton basin law, which is the uniform case
-($p_j=1/n$, $R=\{x\}$) of the predecessor-set law in Frieze–Karoński,
-[Theorem 21.10, p. 489](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
+($p_j=1/n$, $R=\{x\}$) of the predecessor-set law in Frieze–Karoński, authors' PDF dated 14 December
+2026, [Theorem 21.10, p. 489](https://www.math.cmu.edu/~af1p/Book.pdf#page=499). -/
 public theorem marked_law {n} (x : Fin n) (G : ℕ → ℝ) :
     coupled (fun f _ ↦ if x ∈ periodicPts f then G (basinSize f x) else 0) =
     (∑ i ∈ range n, let k := i + 1; (n.choose k : ℝ) * ((k : ℝ) / n) ^ k * (((n - k : ℕ) : ℝ) /
@@ -973,10 +977,11 @@ public theorem marked_law {n} (x : Fin n) (G : ℕ → ℝ) :
     dsimp [F, frac]
     ring
 open scoped Classical in
-/-- **Baseline cyclicity.** For a uniform endofunction $f$ of `Fin n` (computed with
-`coupled`), the probability that $x$ is periodic for $f$.
+/-- **Baseline cyclicity.** For a uniform endofunction $f$ of `Fin n` (computed with `coupled`), the
+probability that $x$ is periodic for $f$.
 
-Source: the uniform mapping model, Frieze–Karoński, [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
+Source: the uniform mapping model, Frieze–Karoński, authors' PDF dated 14 December 2026,
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def cycleProb {n} (x : Fin n) :=
   coupled (fun f _ ↦ if x ∈ periodicPts f then (1 : ℝ) else 0)
 open scoped Classical in
@@ -1048,9 +1053,11 @@ private lemma weighted_sum {n} (hn : 0 < n) :
   linear_combination h / (n : ℝ)
 
 -- The last subtraction removes a repeated target inside the first-hit basin.
-/-- **Exact persistence and global change.** The persistence mass is half the baseline
-cyclicity probability plus $1/(2n)$. If $c$ is old cyclicity, $b$ both-snapshot cyclicity,
-and $s$ the probability of a changed periodic set, then $2b=c+1/n$ and $s=2c-b-c/n$.
+/-- **Exact persistence and global change.** For a uniform endofunction $f$ of `Fin n` and an
+independent uniform label $y$, let $c$ = `cycleProb x` be the probability that $x$ is periodic for
+$f$, $b$ = `bothProb x` the probability that $x$ is periodic both for $f$ and for $f$ with $f(x)$
+replaced by $y$, and $s$ = `changeProb x` the probability that these two maps have different sets of
+periodic points. Then $2b=c+1/n$ and $s=2c-b-c/n$.
 
 Source: derived here from symmetry of the size-biased basin weights away from the endpoints. -/
 public theorem coupled_identities {n} (x : Fin n) :
@@ -1449,9 +1456,10 @@ private lemma prob_lim (x : (m : ℕ) → Fin (m + 1)) :
     sumW n (fun _ ↦ 1)) ∘ (fun a : ℕ ↦ a + 1) by funext m; simp only [comp_apply, cycleW]]
   exact L
 open scoped Classical in
-/-- **Arcsine law seen from a cyclic origin.** Conditional on old cyclicity, the basin fraction
-`basinSize f (x m) / (m + 1)` converges against every continuous real test function to the standard
-arcsine law `arcsineMeasure`, equivalently `betaMeasure (1/2) (1/2)`. The origin can vary with size.
+/-- **Arcsine law seen from a cyclic origin.** For a uniform endofunction $f$ of `Fin (m + 1)`,
+conditional on `x m` being periodic for $f$, the basin fraction `basinSize f (x m) / (m + 1)`
+converges against every continuous real test function to the standard arcsine law `arcsineMeasure`,
+equivalently `betaMeasure (1/2) (1/2)`. The origin can vary with size.
 
 Source: derived here by Stirling approximation to the size-biased basin law. -/
 public theorem conditional_arcsine (x : (m : ℕ) → Fin (m + 1)) (h : ℝ → ℝ) (hc : Continuous h) :
@@ -1470,15 +1478,16 @@ public theorem conditional_arcsine (x : (m : ℕ) → Fin (m + 1)) (h : ℝ → 
   push_cast
   rfl
 
-/-- **Cyclicity, persistence and global stability.** On $n=m+1$ labels the baseline
-cyclicity probability is asymptotic to $\sqrt{\pi/2}/\sqrt n$. Given that the origin was
-cyclic, its probability of
-remaining cyclic tends to $1/2$. The probability of any change in the periodic set is
-asymptotic to $3\sqrt{\pi/2}/(2\sqrt n)$.
+/-- **Cyclicity, persistence and global stability.** For a uniform endofunction $f$ of `Fin n` with
+$n=m+1$ and an independent uniform label $y$ replacing the image of the origin `x m`: the
+probability `cycleProb (x m)` that the origin is periodic for $f$ is asymptotic to
+$\sqrt{\pi/2}/\sqrt n$; the conditional probability `bothProb (x m) / cycleProb (x m)` that it is
+still periodic after the replacement tends to $1/2$; and the probability `changeProb (x m)` that the
+set of periodic points changes is asymptotic to $3\sqrt{\pi/2}/(2\sqrt n)$.
 
-Source: derived here from the exact coupled identities and the normalized weights. The first
-limit matches the expected number of cyclic vertices, about $\sqrt{\pi n/2}$, given in
-Frieze–Karoński, [p. 486](https://www.math.cmu.edu/~af1p/Book.pdf#page=496). -/
+Source: derived here from the exact coupled identities and the normalized weights. The first limit
+matches the expected number of cyclic vertices, about $\sqrt{\pi n/2}$, given in Frieze–Karoński,
+authors' PDF dated 14 December 2026, [p. 486](https://www.math.cmu.edu/~af1p/Book.pdf#page=496). -/
 public theorem stability_limits (x : (m : ℕ) → Fin (m + 1)) :
     Tendsto (fun m ↦ Real.sqrt (m + 1 : ℕ) * cycleProb (x m)) atTop (𝓝 (Real.sqrt (Real.pi / 2))) ∧
     Tendsto (fun m ↦ bothProb (x m) / cycleProb (x m)) atTop (𝓝 (1 / 2 : ℝ)) ∧
