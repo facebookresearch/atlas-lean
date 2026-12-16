@@ -27,11 +27,13 @@ them, and sit in a proved library so that proofs of those statements can use the
 The module also proves, in the namespace `ProbabilityTheory.ChenStein`, the facts about the setting
 that those proofs share: a mean `p_α` of a variable with values in `{0, 1}` is at most `1` under a
 measure of total mass `0` or `1` (`pr_le_one`) and finite under a finite measure (`pr_ne_top`), the
-index set of the setting is countable (`BernoulliSetting.countable`), and three facts about sums
+index set of the setting is countable (`BernoulliSetting.countable`), and five facts about sums
 taken in `ℕ∞`: the cast to `ℝ≥0∞` of a sum of elements of `ℕ∞` (`toENNReal_tsum`), the value
-through `ENat.toNat`, as a real number, of a sum of natural numbers (`toNat_tsum_natCast`), and the
+through `ENat.toNat`, as a real number, of a sum of natural numbers (`toNat_tsum_natCast`), the
 measurability, as a function of the sample point, of a countable sum of measurable functions with
-values in `ℕ` (`measurable_tsum_natCast`).
+values in `ℕ` (`measurable_tsum_natCast`), and, when these functions have finite total mean, the
+almost sure finiteness of their sum (`ae_tsum_natCast_ne_top`) and the integrability of its value
+through `ENat.toNat` (`integrable_toNat_tsum_natCast`).
 
 ## References
 

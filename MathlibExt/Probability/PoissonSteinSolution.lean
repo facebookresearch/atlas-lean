@@ -419,7 +419,7 @@ every natural number $k$, with $w_r(n) = e^{-r} r^n / n!$,
 $$\Bigl(\sum_{n = 0}^{k} w_r(n)\Bigr) \Bigl(\sum_{n > k} w_r(n)\Bigr) \le
 \min\bigl(1, 1.4 / \sqrt{r}\bigr) \, r \, w_r(k);$$
 
-that is, $P(Z \le k) \, P(Z > k) \le (1 \wedge 1.4 r^{-1/2}) \, r P(Z = k)$ for $Z$ Poisson of
+that is, $P(Z \le k) \, P(Z > k) \le \min(1, 1.4 r^{-1/2}) \, r P(Z = k)$ for $Z$ Poisson of
 mean $r$. -/
 theorem sum_range_poissonWeight_mul_tsum_le {r : ℝ} (hr : 0 < r) (k : ℕ) :
     (∑ n ∈ range (k + 1), poissonWeight r n) * ∑' n, poissonWeight r (n + (k + 1)) ≤
@@ -509,7 +509,7 @@ $$|f(x)| \le \min\bigl(1, 1.4 / \sqrt{r}\bigr).$$
 Source: [R. Arratia, L. Goldstein and L. Gordon, *Two Moments Suffice for Poisson
 Approximations: The Chen-Stein Method* (Lemma 1, p. 20)][arratia1989two]. Its Lemma 1 bounds the
 supremum of the absolute value of the solution of the equation with the opposite sign, which is
-$-f$, by $1 \wedge 1.4 r^{-1/2}$; this theorem is that bound, and the proof is derived here. The
+$-f$, by $\min(1, 1.4 r^{-1/2})$; this theorem is that bound, and the proof is derived here. The
 same lemma also bounds the differences $f(x + 1) - f(x)$, which this theorem does not state. -/
 theorem abs_poissonSteinSolution_le {r : ℝ} (hr : 0 < r) {u : ℕ → ℝ}
     (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (x : ℕ) :
