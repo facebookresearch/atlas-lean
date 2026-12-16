@@ -67,16 +67,19 @@ variable {V : Type*} [Countable V] [DecidableEq V]
 
 /-! ## A. Forcing edges open -/
 
+omit [Countable V] in
 @[simp] lemma forceOpenFinset_of_mem {F : Finset (Sym2 V)} {e : Sym2 V}
     (he : e ∈ F) (omega : ConfigSpace (Sym2 V)) :
     forceOpenFinset F omega e = true := by
   simp [forceOpenFinset, he]
 
+omit [Countable V] in
 @[simp] lemma forceOpenFinset_of_notMem {F : Finset (Sym2 V)} {e : Sym2 V}
     (he : e ∉ F) (omega : ConfigSpace (Sym2 V)) :
     forceOpenFinset F omega e = omega e := by
   simp [forceOpenFinset, he]
 
+omit [Countable V] in
 lemma forceOpenFinset_le (F : Finset (Sym2 V))
     (omega : ConfigSpace (Sym2 V)) : omega <= forceOpenFinset F omega := by
   intro e
@@ -111,6 +114,7 @@ lemma PeriodicGraph.cluster_mono (P : PeriodicGraph V)
 def finiteOpenAnchors (F : Finset (Sym2 V)) : Set V :=
   {x | ∃ e ∈ F, x ∈ e}
 
+omit [Countable V] [DecidableEq V] in
 lemma finiteOpenAnchors_finite (F : Finset (Sym2 V)) :
     (finiteOpenAnchors F).Finite := by
   have hsub : finiteOpenAnchors F ⊆ ⋃ e ∈ F, {x | x ∈ e} := by
@@ -127,6 +131,7 @@ lemma finiteOpenAnchors_finite (F : Finset (Sym2 V)) :
           (Sym2.mem_iff.mp hz)
       exact Set.Finite.subset ((Set.finite_singleton y).insert x) hsubxy
 
+omit [Countable V] in
 lemma PeriodicGraph.adj_forceOpenFinset_cases (P : PeriodicGraph V)
     (F : Finset (Sym2 V)) (omega : ConfigSpace (Sym2 V)) {x y : V}
     (h : (P.openSubgraph (forceOpenFinset F omega)).Adj x y) :
@@ -138,6 +143,7 @@ lemma PeriodicGraph.adj_forceOpenFinset_cases (P : PeriodicGraph V)
     rw [P.openSubgraph_adj]
     exact ⟨h.1, by simpa [forceOpenFinset, he] using h.2⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.forceOpen_reachable_anchor (P : PeriodicGraph V)
     (F : Finset (Sym2 V)) (omega : ConfigSpace (Sym2 V)) (x z : V)
     (h : (P.openSubgraph (forceOpenFinset F omega)).Reachable x z) :
@@ -154,6 +160,7 @@ lemma PeriodicGraph.forceOpen_reachable_anchor (P : PeriodicGraph V)
       · exact Or.inr ⟨z, ⟨s(y, z), he, Sym2.mem_mk_right y z⟩,
           SimpleGraph.Reachable.refl z⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.exists_old_infinite_cluster_in_forceOpen
     (P : PeriodicGraph V) (F : Finset (Sym2 V))
     (omega : ConfigSpace (Sym2 V)) (x : V)
@@ -279,6 +286,7 @@ def PeriodicGraph.distinctInfinitePairEvent
     (P.cluster omega y).Infinite ∧
       P.cluster omega x ≠ P.cluster omega y}
 
+omit [Countable V] in
 lemma PeriodicGraph.exists_distinctInfinitePair_of_two_le
     (P : PeriodicGraph V) {omega : ConfigSpace (Sym2 V)}
     (h : 2 <= P.numInfiniteClusters omega) :
@@ -293,7 +301,7 @@ lemma PeriodicGraph.exists_distinctInfinitePair_of_two_le
 
 lemma PeriodicGraph.exists_distinctInfinitePair_pos
     (P : PeriodicGraph V) (mu : Measure (ConfigSpace (Sym2 V)))
-    [IsProbabilityMeasure mu] {k : ℕ∞}
+    {k : ℕ∞}
     (hk : mu {omega | P.numInfiniteClusters omega = k} = 1)
     (hk2 : 2 <= k) :
     ∃ x y, 0 < mu (P.distinctInfinitePairEvent x y) := by
@@ -316,6 +324,7 @@ lemma PeriodicGraph.exists_distinctInfinitePair_pos
   rw [hunion0] at hone
   exact one_ne_zero (le_antisymm hone bot_le)
 
+omit [Countable V] in
 lemma PeriodicGraph.exists_forceOpen_walk
     (P : PeriodicGraph V) (hconn : P.graph.Connected) (x y : V) :
     ∃ F : Finset (Sym2 V), ∀ omega,
