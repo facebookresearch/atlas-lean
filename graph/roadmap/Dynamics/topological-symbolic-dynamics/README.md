@@ -17,3 +17,4 @@ Topological dynamics studies continuous maps of topological spaces through orbit
 - [Decision problems for subshifts of finite type](decision-problems-for-subshifts-of-finite-type/README.md)
 - [Self-organized criticality and multiscale emergence](self-organized-criticality-and-emergence/README.md)
 - [Opinion and coordination dynamics](opinion-and-coordination-dynamics/README.md)
+- [Conley index and Morse decompositions](conley-index-and-morse-decompositions/README.md)

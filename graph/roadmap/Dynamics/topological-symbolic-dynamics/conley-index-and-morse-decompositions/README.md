@@ -1,0 +1,26 @@
+# Conley index and Morse decompositions
+
+Conley index theory studies a flow or a homeomorphism through its isolating neighborhoods: compact sets whose largest invariant subset avoids their boundary. Such neighborhoods survive small perturbations, which makes them computable from rigorous numerics. The isolated invariant sets they enclose split into attractor–repeller pairs and, more generally, into Morse decompositions with Lyapunov functions that decrease off the Morse sets; for continuous maps of compact metric spaces, Conley's fundamental theorem gives a complete Lyapunov function adapted to the chain recurrent set. For a flow, the Conley index is the homotopy type of an index pair with its exit set collapsed to a point; for a map, the index must also keep the map induced on that quotient. The index extends Ważewski's principle: a nontrivial index forces a nonempty invariant set and persists under continuation. Connection maps and connection matrices turn the homology indices of a Morse decomposition into algebraic evidence of connecting orbits, and for homeomorphisms the cohomological index records the cohomology of an index pair together with the automorphism induced by the map.
+
+- [Isolating neighborhood and isolated invariant set](isolating-neighborhood.md)
+- [Robustness of isolating neighborhoods under perturbation](robustness-of-isolating-neighborhoods.md)
+- [Ważewski's principle](wazewski-principle.md)
+- [Attractor–repeller pair of an isolated invariant set](attractor-repeller-pair.md)
+- [Attractor–repeller decomposition and its Lyapunov function](attractor-repeller-decomposition.md)
+- [Morse decomposition of an isolated invariant set](morse-decomposition.md)
+- [Lyapunov function for a Morse decomposition](lyapunov-function-for-a-morse-decomposition.md)
+- [Attractor filtration of an ordered Morse decomposition](attractor-filtration.md)
+- [Continuation of attractor–repeller pairs and Morse decompositions](continuation-of-morse-decompositions.md)
+- [Chain recurrent set of a continuous map](chain-recurrent-set-of-a-map.md)
+- [Attractors of a continuous map and the chain recurrent set](attractors-and-chain-recurrence-for-maps.md)
+- [Lyapunov function for an attractor of a continuous map](lyapunov-function-for-an-attractor-of-a-map.md)
+- [Conley's fundamental theorem of dynamical systems for continuous maps](fundamental-theorem-of-dynamical-systems.md)
+- [Index pair for an isolated invariant set of a flow](index-pair.md)
+- [Existence of index pairs](existence-of-index-pairs.md)
+- [Index pairs of the same isolated invariant set have homotopy equivalent quotients](independence-of-the-index-pair.md)
+- [Homotopy and homology Conley index](conley-index.md)
+- [Ważewski property and continuation of the Conley index](wazewski-property-and-continuation.md)
+- [Index filtration of an attractor filtration](index-filtration.md)
+- [Connection map of an adjacent pair of Morse sets](connection-map.md)
+- [Connection matrix of an ordered Morse decomposition](connection-matrix.md)
+- [Cohomological Conley index of an isolated invariant set of a homeomorphism](cohomological-conley-index-of-a-map.md)
