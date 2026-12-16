@@ -1,7 +1,7 @@
 # Alternating sum of shifted binomial coefficients
 
 Let $\ell$, $n$, $j$ and $s$ be natural
-numbers with $1 \le \ell \le n$, $j \ge 1$ and $\ell j + s \le n$. Then
+numbers with $\ell \le n$ and $j \ge 1$. Then
 
 $$\sum_{i=0}^{\ell} (-1)^i \binom{\ell}{i} \binom{n-i}{\ell j+s} = \binom{n-\ell}{\ell(j-1)+s}.$$
 
