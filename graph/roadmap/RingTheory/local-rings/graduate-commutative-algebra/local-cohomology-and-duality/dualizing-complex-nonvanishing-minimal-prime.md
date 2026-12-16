@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-- Define the derived hom $R\operatorname{Hom}_A(K, L)$ of objects of $D(A)$ as the derived Hom of complexes (Stacks, More on Algebra, Section 15.75, Tag 0A5W).
+- Define the derived hom $R\operatorname{Hom}_A(K, L)$ of objects of $D(A)$ as the complex $\operatorname{Hom}^\bullet(K, I^\bullet)$ for a K-injective complex $I^\bullet$ quasi-isomorphic to $L$ (Stacks, More on Algebra, Section 15.75, Tag 0A5W).
 - Define $\operatorname{Ext}^i_A(M, \omega_A^\bullet) = H^i(R\operatorname{Hom}_A(M, \omega_A^\bullet))$ (Stacks, More on Algebra, Section 15.75, Tag 0A5W).
 - Prove that for a ring map $R \to R'$ and $K, M$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(R)$ the map $R\operatorname{Hom}_R(K, M) \otimes_R^{\mathbf L} R'$ (with $\otimes_R^{\mathbf L}$ the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)) $\to R\operatorname{Hom}_{R'}(K \otimes_R^{\mathbf L} R', M \otimes_R^{\mathbf L} R')$ is an isomorphism when $R \to R'$ is flat, $K$ is pseudo-coherent and $M \in D^+(R)$ (Stacks, More on Algebra, Tag 0A6A).
 - Prove that if $(A, \mathfrak m, \kappa)$ is a Noetherian local ring with normalized dualizing complex $\omega_A^\bullet$ and $A \to B$ is surjective, then $R\operatorname{Hom}_A(B, \omega_A^\bullet)$ is a normalized dualizing complex for $B$ (Stacks, Dualizing Complexes, Tag 0A7N).
