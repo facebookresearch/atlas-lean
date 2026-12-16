@@ -83,16 +83,16 @@ private theorem finiteDimensional_of_isIntegral_genericX_genericY (W : Weierstra
   rw [htop] at hfin
   exact (IntermediateField.topEquiv (F := K)).toLinearEquiv.finiteDimensional
 
--- The function field of an elliptic curve is algebraic over `F(x)`; public for reuse by the
+-- The function field of a Weierstrass curve is algebraic over `F(x)`; public for reuse by the
 -- invariant differential in the function field.
-theorem isAlgebraic_adjoin_genericX (W : WeierstrassCurve F) [W.IsElliptic] :
+theorem isAlgebraic_adjoin_genericX (W : WeierstrassCurve F) :
     Algebra.IsAlgebraic F⟮Affine.genericX W F⟯ (Affine.baseChange W F).FunctionField := by
   have := finiteDimensional_of_isIntegral_genericX_genericY W F⟮Affine.genericX W F⟯
     (isIntegral_algebraMap (x := AdjoinSimple.gen F (Affine.genericX W F))) (isIntegral_genericY W)
   exact Algebra.IsAlgebraic.of_finite _ _
 
-/-- The function field of an elliptic curve has transcendence degree at most `1`. -/
-private theorem trdeg_le_one (W : WeierstrassCurve F) [W.IsElliptic] :
+/-- The function field of a Weierstrass curve has transcendence degree at most `1`. -/
+private theorem trdeg_le_one (W : WeierstrassCurve F) :
     Algebra.trdeg F (Affine.baseChange W F).FunctionField ≤
       Cardinal.mk PUnit.{u + 1} := by
   set x := Affine.genericX W F
@@ -104,7 +104,7 @@ private theorem trdeg_le_one (W : WeierstrassCurve F) [W.IsElliptic] :
 
 -- A function with a pole at the origin generates a subfield over which the function field is
 -- algebraic.
-theorem isAlgebraic_adjoin_of_one_lt (W : WeierstrassCurve F) [W.IsElliptic]
+theorem isAlgebraic_adjoin_of_one_lt (W : WeierstrassCurve F)
     {t : (Affine.baseChange W F).FunctionField} (ht : 1 < W.valuationAtInfinity t) :
     Algebra.IsAlgebraic F⟮t⟯ (Affine.baseChange W F).FunctionField := by
   have hi : AlgebraicIndependent F (fun _ : PUnit.{u + 1} => t) :=
