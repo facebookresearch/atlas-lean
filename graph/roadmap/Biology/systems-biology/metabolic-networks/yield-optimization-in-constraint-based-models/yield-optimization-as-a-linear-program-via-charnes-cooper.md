@@ -1,20 +1,14 @@
 # Substrate uptake at yield-optimal and rate-optimal states
 
-Let $P = \{ x \in \mathbb{R}^n : A x \le b \}$ be a nonempty flux polyhedron (steady state $Sx = 0$, irreversibilities and any further linear constraints such as uptake bounds, written as inequalities) and let $c, d \in \mathbb{R}^n$. The **yield**
+Let $m, n \in \mathbb N$, $A \in \mathbb{R}^{m\times n}$ and $b \in \mathbb{R}^m$, let $P = \{ x \in \mathbb{R}^n : A x \le b \}$ be nonempty, and let $c, d \in \mathbb{R}^n$. Write $P_{>} = \{ x \in P : d^{\mathsf T} x > 0 \}$ and, for $x$ with $d^{\mathsf T}x > 0$, let the **yield** be
 
-$$Y(x) = \frac{c^{\mathsf T} x}{d^{\mathsf T} x}$$
+$$Y(x) = \frac{c^{\mathsf T} x}{d^{\mathsf T} x}.$$
 
-is defined on $D = \{ x : d^{\mathsf T} x > 0 \}$; typically $c$ weights product fluxes and $d$ substrate uptake fluxes. **Yield optimization** is the linear-fractional program (LFP)
-
-$$\max_{x \in P_{>}} Y(x), \qquad P_{>} = \{ x \in P : d^{\mathsf T} x > 0 \},$$
-
-in contrast to rate optimization $\max_{x \in P} c^{\mathsf T} x$ (flux balance analysis).
-
-A **rate-optimal** solution is a maximizer $x^*_r$ of $c^{\mathsf T}x$ over $P$, and a **yield-optimal** solution is a maximizer $x^*_y$ of $Y$ over $P_{>}$. If $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$ and $Y(x^*_y) \ge Y(x^*_r) > 0$, then $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$: the substrate uptake in yield-optimal states is never larger than the substrate uptake in rate-optimal states.
+Let $x^*_r, x^*_y \in P$ with $d^{\mathsf T}x^*_r > 0$ and $d^{\mathsf T}x^*_y > 0$, where $x^*_r$ is **rate-optimal**, a maximizer of $c^{\mathsf T}x$ over $P$, and $x^*_y$ is **yield-optimal**, a maximizer of $Y$ over $P_{>}$. If $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$ and $Y(x^*_y) \ge Y(x^*_r) > 0$, then $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$.
 
 ## Remarks
 
-**The source's version.** Klamt, Müller, Regensburger and Zanghellini (2018), Section 2.2.1, after Equation (12): for a rate-optimal solution $x^*_r$ and a yield-optimal solution $x^*_y$, the inequalities $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$ and $Y(x^*_y) \ge Y(x^*_r) > 0$ imply $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$; biologically, yield-optimal states never take up more substrate than rate-optimal states.
+The source's claims beyond the statement above. In constraint-based models of metabolism, the polyhedron $P$ collects the steady-state condition $Sx = 0$, the irreversibilities and further linear constraints such as uptake bounds, written as inequalities; $c$ typically weights product fluxes and $d$ substrate uptake fluxes. Yield optimization, maximizing $Y$ over $P_{>}$, is a linear-fractional program, in contrast to rate optimization, maximizing $c^{\mathsf T}x$ over $P$ (flux balance analysis). In biological terms the inequality says that the substrate uptake in yield-optimal states is never larger than in rate-optimal states (Klamt, Müller, Regensburger and Zanghellini, 2018, Section 2.2, Eq. (5), and Section 2.2.1, Eqs. (7)–(12) and the paragraph after Eq. (12)).
 
 ## Related topics
 
