@@ -15,13 +15,11 @@ In other words, $M_{\mathfrak p}\ne0$ exactly when $\mathfrak p$ contains an ass
 
 ## Proof depends on
 
+- [Localizing a Noetherian commutative semiring preserves Noetherianity](../../noetherian-modules-and-rings-basics/localizations.md)
+- [Associated primes after localization over a Noetherian ring](../associated-primes-localization-noetherian.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](../associated-primes-nonempty.md), applied to a nonzero localized module over the localized Noetherian ring.
-
-## Expansion
-
-The remaining inputs are that $R_{\mathfrak p}$ is Noetherian and the localization criterion for associated primes: extension and contraction at $R\setminus\mathfrak p$ identify the relevant associated primes (Altman–Kleiman (16.7), (17.10) and (17.13)).
 
 ## Sources
 

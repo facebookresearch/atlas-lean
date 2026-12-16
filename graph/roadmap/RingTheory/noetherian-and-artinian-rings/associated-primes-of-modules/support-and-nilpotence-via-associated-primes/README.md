@@ -9,9 +9,9 @@ The union below is a set of prime ideals. The intersections, by contrast, are id
 ## Related results
 
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../zero-divisors-associated-primes.md)
-- [Associated primes after localization over a Noetherian ring](https://github.com/facebookresearch/atlas-lean/blob/d9015a04fe702962065967711e7249500500fc99/graph/roadmap/RingTheory/noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-localization-noetherian.md)
-- [The annihilator of a semimodule](https://github.com/facebookresearch/atlas-lean/blob/a04b86069779655c9f3f2ac27f55c007ff525bde/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/supports-and-annihilators/annihilator.md)
-- [The annihilator cuts out the support of a finite module](https://github.com/facebookresearch/atlas-lean/blob/a04b86069779655c9f3f2ac27f55c007ff525bde/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/supports-and-annihilators/finite-module.md)
+- [Associated primes after localization over a Noetherian ring](../associated-primes-localization-noetherian.md)
+- [The annihilator of a semimodule](../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/annihilator.md)
+- [The annihilator cuts out the support of a finite module](../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/finite-module.md)
 
 ## Sources
 
