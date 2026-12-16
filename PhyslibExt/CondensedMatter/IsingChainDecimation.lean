@@ -49,9 +49,9 @@ point at a positive finite coupling, and every nonnegative coupling flows to `0`
   Spring 2014, Lecture 13, "Position space renormalization group", §V.B "Exact treatment in
   d = 1", pp. 78–80
 - D. R. Nelson and M. E. Fisher, "Soluble renormalization groups and scaling fields for
-  low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274 (not read)
+  low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274 (not read; unverified)
 - J. Cardy, *Scaling and Renormalization in Statistical Physics*, Cambridge University Press, 1996,
-  §3.1 (not read)
+  §3.1 (not read; unverified)
 -/
 
 @[expose] public section
@@ -245,11 +245,11 @@ private lemma tendsto_iterate_renormalized {K : ℝ} (hK : 0 ≤ K) :
 
 /-- **Exact decimation renormalization group of the 1D Ising chain.** For a coupling $K$, let
 $Z_N(K) = \sum_{\sigma \in \{-1, +1\}^N} \exp\big(K \sum_j \sigma_j \sigma_{j+1}\big)$ be the
-partition function of the zero-field Ising chain on the periodic ring of $N \ge 1$ sites
-(`chainZ N K 1 0`, at coupling $K$ and inverse temperature $1$), where $j$ runs over the $N$ sites
-and $\sigma_{N+1} = \sigma_1$: for $N = 1$ the single bond joins the spin to itself, and for
-$N = 2$ the two spins are joined by two bonds. Let $f(K)$ be its free energy per spin
-(`freeEnergy K (1, 0)`), the limit of $-M^{-1} \log Z_M(K)$ (item 2), and let
+partition function of the periodic Ising chain on $N \ge 1$ sites at coupling $K$, inverse
+temperature $1$ and zero field, where $j$ runs over the $N$ sites and $\sigma_{N+1} = \sigma_1$:
+for $N = 1$ the single bond joins the spin to itself, and for $N = 2$ the two spins are joined by
+two bonds. Let $f(K)$ be the free energy per spin of that chain at inverse temperature $1$ and
+zero field, the limit of $-M^{-1} \log Z_M(K)$ (item 2), and let
 $R(K) = \tfrac12 \log \cosh 2K$.
 
 1. For every $K > 0$:
@@ -274,9 +274,9 @@ fixed points $K^* = 0$, stable, and $K^* \to \infty$, unstable, with every finit
 to $0$, and the form $\tanh K' = (\tanh K)^2$ of the recursion (p. 80). The
 identity on periodic rings, the recursion of the free energy and the bounds $0 < R(K) < K$ are
 derived here. The page also cites D. R. Nelson and M. E. Fisher, "Soluble renormalization groups
-and scaling fields for low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274,
-and J. Cardy, *Scaling and Renormalization in Statistical Physics* (1996), §3.1, neither of
-which was read. -/
+and scaling fields for low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274
+(not read; unverified), and J. Cardy, *Scaling and Renormalization in Statistical Physics* (1996),
+§3.1 (not read; unverified). -/
 theorem ising_chain_decimation_rg :
     let R : ℝ → ℝ := fun K => Real.log (Real.cosh (2 * K)) / 2
     (∀ K : ℝ, 0 < K →
