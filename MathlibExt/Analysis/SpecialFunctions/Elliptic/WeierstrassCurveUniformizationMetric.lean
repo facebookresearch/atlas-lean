@@ -41,9 +41,9 @@ parametrization `z ↦ (℘(z), ℘'(z)/2)`, which pulls `dx/(2y)` back to `dz`,
 
 ## Main results
 
-* `PeriodPair.covolume_eq` (`covol(Λ) = |Im(conj ω₁ · ω₂)|`), `PeriodPair.covolume_pos`,
-  `PeriodPair.covolume_ofTau`, `PeriodPair.covolume_eq_of_lattice_eq_smul` (`covol(cΛ) =
-  |c|² covol(Λ)` for `c ≠ 0`, for any period pairs with these lattices).
+* `PeriodPair.covolume_eq` (`covol(Λ) = |Im(conj ω₁ · ω₂)|`), `PeriodPair.covolume_ofTau`,
+  `PeriodPair.covolume_eq_of_lattice_eq_smul` (`covol(cΛ) = |c|² covol(Λ)` for `c ≠ 0`, for any
+  period pairs with these lattices).
 * `PeriodPair.weierstrassCurve_Δ`, `PeriodPair.isElliptic_weierstrassCurve` (the curve of a
   lattice is elliptic, by `PeriodPair.discriminant_ne_zero`),
   `PeriodPair.equation_weierstrassP_derivWeierstrassP` (for `z ∉ Λ`, the point
