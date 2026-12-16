@@ -19,7 +19,7 @@ The question does not assume any particular bound.
 
 ## Expansion
 
-The [bounds by dimension](README.md) separate the planar and three-dimensional upper bounds from the quadratic construction in dimension four. Improving an estimate in one dimension does not give an exact extremum in that dimension, and counting distinct distances instead of unit pairs changes the problem.
+The [bounds by dimension](README.md) separate the planar and three-dimensional upper bounds from the quadratic construction in dimension four. For each fixed $d\ge4$, the [leading term](leading-term-in-four-or-more-dimensions.md) is known. In dimension four, the [exact value for $n\ge5$](exact-ordered-unit-distance-maximum-in-four-dimensions.md) is known as well. Keep the remaining work on dimensions two and three separate: a bound in one dimension does not determine the maximum in another, and counting distinct distances instead of unit pairs changes the problem.
 
 ## Sources
 
