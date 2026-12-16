@@ -68,8 +68,8 @@ def continuousInclusionProperty
         (∀ z : ↥O, F z ⊆ ψ ↑z) ∧
         IsClosed { p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1) }),
     fun _ => by
-      -- The statement's instance binders are part of the wanted declaration; the definition
-      -- itself needs only the topologies and the vector-space structure.
+      -- The statement keeps these instance binders, though the definition itself needs only the
+      -- topologies and the vector-space structure.
       have _ : IsTopologicalAddGroup X := inferInstance
       have _ : IsTopologicalAddGroup Y := inferInstance
       have _ : ContinuousSMul ℝ X := inferInstance
