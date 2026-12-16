@@ -80,18 +80,14 @@ are special cases). -/
 noncomputable def fSpace (P : Type*) : Submodule ℝ ((P → ℝ) → ℝ) :=
   Submodule.span ℝ (Set.range fun q : P × P × P × P => f4Form q.1 q.2.1 q.2.2.1 q.2.2.2)
 
-/-- Every `f4Form` lies in `V_F`. -/
-theorem f4Form_mem_fSpace (A B C D : P) : f4Form A B C D ∈ fSpace P :=
-  Submodule.subset_span ⟨(A, B, C, D), rfl⟩
-
 /-- Every `f2Form` lies in `V_F`. -/
 theorem f2Form_mem_fSpace (A B : P) : f2Form A B ∈ fSpace P := by
   rw [f2Form_eq_f4Form]
-  exact f4Form_mem_fSpace A B A B
+  exact Submodule.subset_span ⟨(A, B, A, B), rfl⟩
 
 /-- Every `f3Form` lies in `V_F`. -/
 theorem f3Form_mem_fSpace (C A B : P) : f3Form C A B ∈ fSpace P :=
-  f4Form_mem_fSpace C A C B
+  Submodule.subset_span ⟨(C, A, C, B), rfl⟩
 
 /-- The `f4` statistic is the integral of the `f4` form of the frequency vector. -/
 theorem f4_eq_integral_f4Form {Ω : Type*} {m : MeasurableSpace Ω} (μ : Measure Ω)
