@@ -1,13 +1,16 @@
 """Tests of scripts/graph/work_tasks.py, the writer of tasks.json.gz. No network."""
 
+import contextlib
 import copy
 import gzip
+import io
 import json
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import work_tasks  # noqa: E402
@@ -88,6 +91,13 @@ class Command(unittest.TestCase):
             self.assertEqual(out.read_bytes()[4:8], b"\0\0\0\0")  # no time in the gzip header
             out.write_bytes(gzip.compress(b'{"schema": "atlas-work-tasks/v1"}'))
             self.assertEqual(work_tasks.main(["--check", str(out)]), 1)
+            # In GitHub Actions the failure shows as an annotation too.
+            printed, said = io.StringIO(), io.StringIO()
+            with mock.patch.dict(work_tasks.os.environ, {"GITHUB_ACTIONS": "true"}), \
+                    contextlib.redirect_stdout(printed), contextlib.redirect_stderr(said):
+                self.assertEqual(work_tasks.main(["--check", str(out)]), 1)
+            message = said.getvalue().removeprefix("error: ").rstrip("\n")
+            self.assertEqual(printed.getvalue(), f"::error title=work-tasks::{message}\n")
 
 
 if __name__ == "__main__":
