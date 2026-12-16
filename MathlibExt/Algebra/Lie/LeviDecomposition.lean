@@ -327,7 +327,7 @@ private theorem levi_codim_one_action_mem
   rfl
 
 private theorem levi_exists_isCompl_of_trivial_action
-    {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    {K L M : Type*} [Field K] [LieRing L]
     [AddCommGroup M] [Module K M] [LieRingModule L M]
     (htriv : ∀ (x : L) (m : M), ⁅x, m⁆ = 0) (W : LieSubmodule K L M) :
     ∃ U : LieSubmodule K L M, IsCompl W U := by
@@ -351,7 +351,7 @@ private def leviZeroFitting
     exact Module.End.mapsTo_maxGenEigenspace_of_comm (hc x) 0 hm
 
 private theorem levi_finrank_quotient_comap
-    {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    {K L M : Type*} [Field K] [LieRing L]
     [AddCommGroup M] [Module K M] [LieRingModule L M]
     (V W : LieSubmodule K L M) (hVW : V ⊔ W = ⊤) :
     Module.finrank K (V ⧸ W.comap V.incl) = Module.finrank K (M ⧸ W) := by
@@ -385,7 +385,7 @@ private theorem levi_finrank_quotient_comap
         (LinearMap.range_eq_top.mpr hsurj)).finrank_eq
 
 private theorem levi_isCompl_map_of_isCompl_comap
-    {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
+    {K L M : Type*} [CommRing K] [LieRing L]
     [AddCommGroup M] [Module K M] [LieRingModule L M]
     (V W : LieSubmodule K L M) (hVW : V ⊔ W = ⊤)
     (U : LieSubmodule K L V) (hU : IsCompl (W.comap V.incl) U) :
@@ -610,7 +610,7 @@ private def leviHomScalarMaps
       simpa only [zero_smul] using levi_lie_mem_HomVanishing_of_scalar W ha x w⟩
 
 private theorem levi_scalar_unique
-    {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    {K L M : Type*} [Field K] [LieRing L]
     [AddCommGroup M] [Module K M] [LieRingModule L M]
     (W : LieSubmodule K L M) (hW : W ≠ ⊥) {a b : K}
     (h : ∀ w : W, a • w = b • w) : a = b := by
