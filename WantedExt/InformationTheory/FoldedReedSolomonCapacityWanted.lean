@@ -34,8 +34,8 @@ is the block length and tends to infinity along the family. The asymptotic bound
 ## References
 
 * Venkatesan Guruswami, Atri Rudra, "Explicit codes achieving list decoding capacity:
-  error-correction with optimal redundancy", IEEE Transactions on Information Theory 54(1)
-  (2008), STOC (2006).
+  error-correction with optimal redundancy", arXiv:cs/0511072v2 (version of 8 October 2007),
+  Theorems 4.3 and 4.4.
 -/
 
 namespace Cslib.CodingTheory.FoldedReedSolomon
@@ -69,12 +69,12 @@ Here $\langle y \rangle$ is the list of the $n_i$ blocks of $y$, each written as
 numbers that $e_i$ gives its $s$ entries, and $\Delta(y, x)$ is the number of blocks in which
 $y$ and $x$ differ. Powers with real exponents are real powers. As $x / 0 = 0$, the rate bound
 forces $n_i s > 0$, so if $1 - R - \varepsilon < 0$, no codeword meets the distance bound. The
-machine (Mathlib's `Turing.TM2ComputableInTime`) halts on every input $u$ within $T(\ell)$
-steps, where $\ell$ is the length of the encoding of $u$, with the encoding of
-$\mathrm{dec}(u)$ as its output. Inputs and outputs are bit strings in the library's canonical
-encoding: a natural number in binary, a pair as the self-delimited encoding of its first
-component followed by the encoding of its second, and a list as the concatenation of the
-self-delimited encodings of its entries.
+machine, a multi-stack Turing machine in Mathlib's model of computation within a time bound,
+halts on every input $u$ within $T(\ell)$ steps, where $\ell$ is the length of the encoding of
+$u$, with the encoding of $\mathrm{dec}(u)$ as its output. Inputs and outputs are bit strings in
+the library's canonical encoding: a natural number in binary, a pair as the self-delimited
+encoding of its first component followed by the encoding of its second, and a list as the
+concatenation of the self-delimited encodings of its entries.
 
 The source does not prove the exponents of the running time and of the list size uniformly in
 $R$, nor the lower bound on $s(\varepsilon)$: its main theorem (arXiv:cs/0511072v2,
@@ -83,8 +83,10 @@ alphabet size by $(N/\varepsilon^2)^{O(1/\varepsilon^2)}$, for block length $N$,
 takes the folding parameter $O(1/\varepsilon^2)$.
 
 Source: Venkatesan Guruswami, Atri Rudra, "Explicit codes achieving list decoding capacity:
-error-correction with optimal redundancy", IEEE Transactions on Information Theory 54(1)
-(2008), STOC (2006). -/
+error-correction with optimal redundancy", arXiv:cs/0511072v2, version of 8 October 2007
+(Theorem 4.4: codes of rate at least $R$ list decoded from a $1 - R - \varepsilon$ fraction of
+errors, with the bounds recalled above; Theorem 4.3: the folded codes and bounds that its proof
+instantiates). -/
 public theorem_wanted achieves_list_decoding_capacity :
     ∃ (s : ℝ → ℕ) (a b c : ℝ → ℝ),
       (fun ε => (s ε : ℝ)) =Θ[𝓝[>] 0] (fun ε => 1 / ε ^ 2) ∧
