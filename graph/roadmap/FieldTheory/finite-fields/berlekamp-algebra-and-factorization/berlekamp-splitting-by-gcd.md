@@ -29,6 +29,14 @@ Take the representative $h$ of $M(\beta)$ of degree below $\deg(f)$ (allowing $h
 - [Half the elements of a finite field of characteristic two have trace zero](characteristic-two-trace-zero-count.md)
 - [Count of roots of the half-power splitting polynomial in odd characteristic](odd-characteristic-half-power-zero-count.md)
 
+## Expansion
+
+Let $f=\prod_{i=1}^r f_i$ with distinct monic irreducible polynomials $f_i$, and let $b_1,\ldots,b_r\in F$ be the coordinates of $\beta$, which are mutually independent and [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md) over $F$. The gcd is $1$ or $f$ exactly when the $M(b_i)$ are all nonzero or all zero. The bounds on this probability remain:
+
+- Prove that when $p=2$ and $r\ge2$, the probability that the $M(b_i)$ are all $0$ or all $1$ is at most $1/2$ (stated without proof in Shoup, 2008, Section 20.4.2, pp. 532–533).
+- Prove that when $p>2$ and $r=2$, the probability that $M(b_1)$ and $M(b_2)$ are both zero or both nonzero is at most $5/9$ (Shoup, 2008, Section 20.4.2, p. 536).
+- Prove that when $p>2$, for every $r\ge2$, the probability that the $M(b_i)$ are all zero or all nonzero is at most its value for $r=2$ (stated without proof in Shoup, 2008, Section 20.4.2, p. 536).
+
 ## Sources
 
 - Victor Shoup, [*A Computational Introduction to Number Theory and Algebra*](https://shoup.net/ntb/ntb-v2.pdf), version 2 (16 June 2008), §20.5, Stage 2, pp. 540–541; §20.4.2, equations (20.4)–(20.5) and the probability calculation, pp. 532–536.
