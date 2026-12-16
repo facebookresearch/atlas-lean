@@ -22,7 +22,7 @@ None.
 
 ## Expansion
 
-- Prove that $P^{N_0}(w)=0$ for every compact open subgroup $N_0$ of $N$ containing $N_1$ and every $w\in V(N_1)$ (used without proof in Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, proof of Theorem 4.1.2).
+- Prove that $P^{N_0}(w)=0$ for every compact open subgroup $N_0$ of $N$ containing $N_1$ and every $w\in V(N_1)$ (used without proof in Casselman, 1995, proof of Theorem 4.1.2).
 
 ## Sources
 
