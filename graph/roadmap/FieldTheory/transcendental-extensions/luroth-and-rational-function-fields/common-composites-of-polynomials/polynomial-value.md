@@ -1,6 +1,6 @@
 # A reduced fraction with polynomial value has constant denominator
 
-Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md), let $x$ and $T$ be indeterminates over $K$, and let $h\in K[x]$ be nonconstant. Let $a,b\in K[T]$ satisfy $b\ne 0$ and $\gcd(a,b)=1$. The expressions $a(h)$ and $b(h)$ denote substitution, and $a(h)/b(h)$ is viewed in the rational function field $K(x)$.
+Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md), let $x$ and $T$ be indeterminates over $K$, and let $h\in K[x]$ be nonconstant. Let $a,b\in K[T]$ satisfy $b\ne 0$ and $\gcd(a,b)=1$. The expressions $a(h)$ and $b(h)$ denote substitution, and $a(h)/b(h)$ is viewed in the rational function field $K(x)$ (the field of fractions of the polynomial ring $K[x]$).
 
 If
 
@@ -23,7 +23,6 @@ then $b$ is a nonzero constant [polynomial](../../../../Algebra/polynomials/univ
 ## Expansion
 
 - Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$ (used without proof in the first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2).
-- Define the rational function field $K(x)$ in an indeterminate $x$ over a field $K$ (used without definition in Beals–Wetherell–Zieve, §1, p. 1 of arXiv:0707.1552v2).
 
 ## Sources
 
