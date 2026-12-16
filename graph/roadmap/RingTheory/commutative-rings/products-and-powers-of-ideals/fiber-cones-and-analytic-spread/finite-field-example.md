@@ -4,6 +4,7 @@ Let $k=\mathbb F_2$ and $R=k[[X,Y]]/(XY(X+Y))$. Write $x,y$ for the images of th
 
 ## Depends on
 
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
 - [Minimal reductions and basic ideals](minimal-reduction.md)
@@ -20,10 +21,6 @@ Let $k=\mathbb F_2$ and $R=k[[X,Y]]/(XY(X+Y))$. Write $x,y$ for the images of th
 ## Expansion
 
 The example tests the three nonzero linear forms over the two-element field. A separate computation in the displayed quotient is needed for the fiber and for the quadratic generator reducing the square.
-
-## Related results
-
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 

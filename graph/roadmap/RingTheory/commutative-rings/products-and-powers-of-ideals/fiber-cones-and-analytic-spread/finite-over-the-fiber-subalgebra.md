@@ -8,6 +8,7 @@ The finiteness on the right is for the whole fiber cone of $I$, not just its deg
 
 ## Depends on
 
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
@@ -25,7 +26,6 @@ The proof uses module-finiteness over the subring of degrees divisible by $n$, t
 
 ## Related results
 
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The Rees algebra of a finitely generated ideal is of finite type](https://github.com/facebookresearch/atlas-lean/blob/9e885141780c33ec7d8293980028f6a70223e872/graph/roadmap/RingTheory/ideals-and-constructions/affine-dilatations/finite-type-rees-algebra.md)
 
 ## Sources

@@ -22,7 +22,7 @@ The proof first lifts a basis of the image of $J$ in $I/\mathfrak m I$, using th
 
 ## Related results
 
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 

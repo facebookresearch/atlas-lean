@@ -4,6 +4,7 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Depends on
 
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Minimal reductions and basic ideals](minimal-reduction.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
@@ -20,10 +21,6 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 ## Expansion
 
 Choose an image of least vector-space dimension in $I/\mathfrak m I$ among reductions contained in $J$. The proof needs invariance of the reduction condition modulo $\mathfrak m I$ and Nakayama’s lemma for containment to become equality.
-
-## Related results
-
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 

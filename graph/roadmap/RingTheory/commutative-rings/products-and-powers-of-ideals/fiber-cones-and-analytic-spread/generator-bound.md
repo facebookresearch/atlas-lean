@@ -8,6 +8,7 @@ The bound is on generators of the reduction, and does not require that the resid
 
 ## Depends on
 
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Ideal of a ring](../../ideal.md)
@@ -20,10 +21,6 @@ The bound is on generators of the reduction, and does not require that the resid
 ## Expansion
 
 Use dimension preservation for the finite extension from the degree-one subalgebra and the bound on the dimension of a field algebra by the number of its algebra generators.
-
-## Related results
-
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 
