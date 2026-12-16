@@ -18,7 +18,8 @@ $$
 
 ## Expansion
 
-- Prove that under the identification of SU(2) with the unit sphere of the quaternions, the normalised round surface measure is invariant under left and right multiplication (used without proof in Teleman, 2005, proof of Theorem 20.9, p. 49).
+- Prove that under the identification of SU(2) with the unit sphere of the quaternions, the normalised round surface measure is invariant under left and right multiplication (used without proof in Teleman, 2005, §20, before Theorem 20.9, p. 49).
+- Prove that the conjugacy classes of $\mathrm{SU}(2)$ are the spheres of constant latitude in the unit sphere of the quaternions, and that the normalised volume of the slice between latitudes $\phi$ and $\phi+d\phi$ is $\frac{2}{\pi}\sin^{2}\phi\,d\phi$ (stated without proof in Teleman, 2005, proof of Theorem 20.9, p. 50).
 
 ## Sources
 
