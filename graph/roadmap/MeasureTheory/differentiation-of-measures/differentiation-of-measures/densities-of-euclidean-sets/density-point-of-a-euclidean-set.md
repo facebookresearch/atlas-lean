@@ -12,7 +12,6 @@ The point $x$ is a **density point** of $A$ if $\lim_{r\downarrow0}q_A(x,r)=1$.
 
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Metric outer measure](../../../geometric-measure-theory/hausdorff-measure/metric-outer-measure/is-metric.md)
 
 ## Sources
 
