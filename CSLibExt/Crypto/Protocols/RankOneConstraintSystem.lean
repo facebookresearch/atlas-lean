@@ -103,7 +103,9 @@ abbrev Witness (S : R1CS F) : Type _ :=
   Fin (S.n - S.ℓ - 1) → F
 
 /-- **Length of $(W, 1, x)$.** For every R1CS structure $(m, n, \ell, A, B, C)$,
-$n = (n - \ell - 1) + (\ell + 1)$, since $\ell < n$. -/
+$n = (n - \ell - 1) + (\ell + 1)$, since $\ell < n$.
+
+Source: derived here. -/
 theorem n_eq_sub_add (S : R1CS F) : S.n = S.n - S.ℓ - 1 + (S.ℓ + 1) := by
   have := S.ℓ_lt_n
   omega
@@ -123,14 +125,18 @@ def z [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) : Fin S.n → F :=
 
 /-- **Witness entries of $z$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
 instance $x$, a witness $W$ and an index $i < n - \ell - 1$, the entry $i$ of $z = (W, 1, x)$ is
-$W_i$. -/
+$W_i$.
+
+Source: derived here. -/
 theorem z_apply_of_lt [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i : Fin S.n)
     (h : (i : ℕ) < S.n - S.ℓ - 1) : S.z x W i = W ⟨i, h⟩ := by
   have hi : Fin.cast S.n_eq_sub_add i = Fin.castAdd (S.ℓ + 1) ⟨i, h⟩ := Fin.ext rfl
   simp only [z, Function.comp_apply, hi, Fin.append_left]
 
 /-- **The entry $1$ of $z$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
-instance $x$ and a witness $W$, the entry $n - \ell - 1$ of $z = (W, 1, x)$ is $1$. -/
+instance $x$ and a witness $W$, the entry $n - \ell - 1$ of $z = (W, 1, x)$ is $1$.
+
+Source: derived here. -/
 theorem z_apply_eq_one [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i : Fin S.n)
     (h : (i : ℕ) = S.n - S.ℓ - 1) : S.z x W i = 1 := by
   have hi : Fin.cast S.n_eq_sub_add i = Fin.natAdd (S.n - S.ℓ - 1) (0 : Fin (S.ℓ + 1)) :=
@@ -139,7 +145,9 @@ theorem z_apply_eq_one [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i 
 
 /-- **Instance entries of $z$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
 instance $x$, a witness $W$ and $j < \ell$, the entry $n - \ell + j$ of $z = (W, 1, x)$ is
-$x_j$. -/
+$x_j$.
+
+Source: derived here. -/
 theorem z_apply_eq_instance [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (j : Fin S.ℓ)
     (i : Fin S.n) (h : (i : ℕ) = S.n - S.ℓ + j) : S.z x W i = x j := by
   have := S.ℓ_lt_n
@@ -161,7 +169,10 @@ def IsSatisfying [NonAssocSemiring F] (S : R1CS F) (x : S.Instance) (W : S.Witne
 
 /-- **Satisfying pairs, entry by entry.** For an R1CS structure $(m, n, \ell, A, B, C)$ over
 $F$, an instance $x$ and a witness $W$, the pair $(x, W)$ is satisfying iff
-$(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$, where $z = (W, 1, x)$. -/
+$(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$, where $z = (W, 1, x)$.
+
+Source: derived here (the entrywise form of the satisfaction condition of Kothapalli,
+Setty and Tzialla, Section 4.1, Definition 10, p. 371). -/
 theorem isSatisfying_iff [NonAssocSemiring F] (S : R1CS F) (x : S.Instance) (W : S.Witness) :
     S.IsSatisfying x W ↔
       ∀ i, (S.A *ᵥ S.z x W) i * (S.B *ᵥ S.z x W) i = (S.C *ᵥ S.z x W) i :=
@@ -173,7 +184,9 @@ instance [NonAssocSemiring F] [DecidableEq F] (S : R1CS F) (x : S.Instance) (W :
 
 /-- **Code tuples of R1CS.** The tuples $(m, n, \ell, A', B', C', x')$ of three natural numbers
 $m, n, \ell$, three lists $A', B', C'$ of lists of natural numbers and one list $x'$ of natural
-numbers. The code of an R1CS structure with an instance is such a tuple. -/
+numbers. The code of an R1CS structure with an instance is such a tuple.
+
+Source: derived here. -/
 abbrev Code : Type :=
   ℕ × ℕ × ℕ × List (List ℕ) × List (List ℕ) × List (List ℕ) × List ℕ
 
@@ -182,7 +195,9 @@ $e : F \hookrightarrow \mathbb{N}$ of the elements of $F$, the code of an R1CS s
 $(m, n, \ell, A, B, C)$ over $F$ with an instance $x \in F^{\ell}$ is the tuple
 $(m, n, \ell, A', B', C', x')$ with $x' = (e(x_0), \dots, e(x_{\ell - 1}))$ and, for each
 $M \in \{A, B, C\}$, $M'$ the list of the $m$ rows of $M$ in order, row $i$ being the list
-$(e(M_{i,0}), \dots, e(M_{i,n-1}))$. -/
+$(e(M_{i,0}), \dots, e(M_{i,n-1}))$.
+
+Source: derived here. -/
 def code (e : F ↪ ℕ) (S : R1CS F) (x : S.Instance) : Code :=
   (S.m, S.n, S.ℓ, List.ofFn (fun i => List.ofFn fun j => e (S.A i j)),
     List.ofFn (fun i => List.ofFn fun j => e (S.B i j)),

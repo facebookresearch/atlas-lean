@@ -23,10 +23,11 @@ R1CS satisfiability over a finite field `F` is the decision problem
 numbers by a fixed injective encoding `e : F ↪ ℕ`, and a bitstring is accepted exactly when it
 decodes to the code of an R1CS structure over `F` with an instance that some witness satisfies.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `r1csSatDec e` in `Cslib.Complexity.NP`, and a
-polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `r1csSatDec e` from
-SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+NP-completeness is split into the two statements that `WantedExt/README.md` describes in its
+section on splitting an NP-completeness proof: membership of `r1csSatDec e` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction
+(`Cslib.Complexity.PolyManyOneRed`) to `r1csSatDec e` from SAT (`Cslib.CookLevin.satDec`),
+which is already proved NP-complete.
 `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction
 into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
