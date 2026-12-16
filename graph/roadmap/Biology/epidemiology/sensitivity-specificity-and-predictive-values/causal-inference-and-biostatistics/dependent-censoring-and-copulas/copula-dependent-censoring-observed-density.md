@@ -18,4 +18,4 @@ For the Archimedean construction, let $\psi : \mathbb R \to \mathbb R$ be contin
 
 ## Sources
 
-- C. Czado and I. Van Keilegom, "Dependent censoring based on parametric copulas", *Biometrika* 110 (2023), 721–738, <https://doi.org/10.1093/biomet/asac067>. Locators in the open preprint arXiv:2104.06872v1: §2, Eqs. (2.1)–(2.4) and the Appendix derivation; §3, Eq. (3.1) and the ensuing interior derivative formulas. The tie example, the real-time and endpoint generalizations and the exact hypotheses above are supplied by the linked result.
+- C. Czado and I. Van Keilegom, "Dependent censoring based on parametric copulas", *Biometrika* 110 (2023), 721–738, <https://doi.org/10.1093/biomet/asac067>. Locators in the open preprint arXiv:2104.06872v1, titled "Dependent censoring based on copulas": §2, Eqs. (2.1)–(2.4) and the Appendix derivation; §3, Eq. (3.1) and the ensuing interior derivative formulas. The tie example, the absence of ties under a joint density, the reduction under independence, the real-time and endpoint generalizations and the exact hypotheses above are supplied by the linked result.
