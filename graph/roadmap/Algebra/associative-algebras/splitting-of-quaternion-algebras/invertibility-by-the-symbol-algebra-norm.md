@@ -17,7 +17,7 @@ Let $F$ be a field of characteristic different from two and $a,b\in F^\times$. L
 
 ## Expansion
 
-The two-sided inverse argument uses the identity $\overline q\,q=q\overline q=N(q)$ in the two-parameter algebra, with $N(q)$ identified with the coordinate reduced norm. A statement page for this two-sided identity would supply this proof input; scalarity alone is not its full conclusion.
+- Prove the two-sided identity $\overline q\,q=q\overline q=N(q)$: for $q=x_0+x_1i+x_2j+x_3k$ in $(a,b)_F$, with conjugate $\overline q=x_0-x_1i-x_2j-x_3k$, one has $q\overline q=\overline q\,q=x_0^2-ax_1^2-bx_2^2+abx_3^2\in F$ (stated without proof in Conrad, 2025, §3, equation (3.1) and the sentence after it, p. 7).
 
 ## Sources
 
