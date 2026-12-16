@@ -136,16 +136,16 @@ private theorem revenue_run_truncated_append_singleton_sub_nonneg
   · exact le_min (hrow j) (hrem j)
   · exact le_rfl
 
-/-- **Greedy is 1/2-competitive for AdWords.** Let `I` be an AdWords instance with budgets
-$B_j > 0$ and bids $0 \le b_{tj} \le B_j$, the queries arriving in index order
-(`List.ofFn I.bid`), and let `policy` be run on them in the truncated-spend model, where a query
-assigned to bidder $j$ pays $\min(b_{tj}, r_j)$, with $r_j$ the remaining budget of $j$. Suppose
-`policy` is greedy: on every prefix of the input, the revenue it collects on the next query is at
-least $\min(b_{tj}, r_j)$ for every bidder $j$, that is, it proposes a bidder maximizing this
-effective payment, or no bidder when every effective payment is zero. Then for all pairwise
-disjoint sets $A_j$ of queries (`A j`), its revenue is at least
-$\frac12 \sum_j \min(B_j, \sum_{t \in A_j} b_{tj})$, half the revenue of the offline assignment of
-the queries in $A_j$ to bidder $j$ in the same model. No small-bid assumption is needed.
+/-- **Greedy is 1/2-competitive for AdWords.** Let $I$ be an AdWords instance with $q$ queries,
+$b$ bidders, budgets $B_j > 0$ and bids $0 \le b_{tj} \le B_j$, the queries arriving in the order
+of their indices $t = 0, 1, \dots, q - 1$, and let a policy be run on them in the truncated-spend
+model, where a query assigned to bidder $j$ pays $\min(b_{tj}, r_j)$, with $r_j$ the remaining
+budget of $j$. Suppose the policy is greedy: on every prefix of the input, the revenue it
+collects on the next query is at least $\min(b_{tj}, r_j)$ for every bidder $j$, that is, it
+proposes a bidder maximizing this effective payment, or no bidder when every effective payment
+is zero. Then for all pairwise disjoint sets $A_j$ of queries, its revenue is at least
+$\frac12 \sum_j \min(B_j, \sum_{t \in A_j} b_{tj})$, half the revenue of the offline assignment
+of the queries in $A_j$ to bidder $j$ in the same model. No small-bid assumption is needed.
 
 The cap $b_{tj} \le B_j$ is not used: the bound holds for all nonnegative bids.
 
