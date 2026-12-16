@@ -25,20 +25,24 @@ namespace MathlibExt.RepresentationTheory.ConjugateRepresentation
 
 open scoped Pointwise
 
-variable {R G V : Type*} [CommRing R] [Group G] [AddCommGroup V] [Module R V]
+variable {R G V : Type*} [Semiring R] [Group G] [AddCommMonoid V] [Module R V]
 
 /-- **Conjugate representation on a conjugate subgroup.** Let $H$ be a subgroup of a group $G$,
-let $\rho$ be a representation of $H$ on a module $V$ over a commutative ring $R$ with identity,
-and fix $g \in G$. The conjugate representation ${}^g V$ of the conjugate subgroup
-$gHg^{-1}$ has the same underlying $R$-module as $V$, and an element $x \in gHg^{-1}$ acts on it
-by $\rho(g^{-1} x g)$.
+let $\rho$ be a representation of $H$ on a module $V$ over a semiring $R$, and fix $g \in G$.
+The conjugate representation ${}^g V$ of the conjugate subgroup $gHg^{-1}$ has the same
+underlying $R$-module as $V$, and an element $x \in gHg^{-1}$ acts on it by $\rho(g^{-1} x g)$.
 
-Source: [P. Webb, A Course in Finite Group Representation Theory][webb2016course], §5.2,
-opening paragraph, p. 76, where $G$ is finite; §5.1, p. 75, for the convention
-${}^g H = gHg^{-1}$. -/
+Source: [P. Webb, *A Course in Finite Group Representation Theory* (§5.2, p. 76; §5.1,
+p. 75)][webb2016course]. The source takes $G$ finite and $R$ a commutative ring with identity,
+and fixes the convention ${}^g H = gHg^{-1}$ in §5.1. -/
 noncomputable def conjRepresentation (H : Subgroup G) (ρ : Representation R H V) (g : G) :
     Representation R (MulAut.conj g • H : Subgroup G) V :=
   ρ.comp (Subgroup.equivSMul (MulAut.conj g) H).symm.toMonoidHom
+
+-- The conjugate `g h g⁻¹` of `h ∈ H` lies in `gHg⁻¹`.
+theorem conj_mem (H : Subgroup G) (g h : G) (hh : h ∈ H) :
+    g * h * g⁻¹ ∈ (MulAut.conj g • H : Subgroup G) :=
+  Subgroup.smul_mem_pointwise_smul h (MulAut.conj g) H hh
 
 -- The element `g⁻¹ x g` of `H` for `x` in the conjugate subgroup `gHg⁻¹`.
 theorem conj_inv_mul_mem (H : Subgroup G) (g : G) (x : (MulAut.conj g • H : Subgroup G)) :
