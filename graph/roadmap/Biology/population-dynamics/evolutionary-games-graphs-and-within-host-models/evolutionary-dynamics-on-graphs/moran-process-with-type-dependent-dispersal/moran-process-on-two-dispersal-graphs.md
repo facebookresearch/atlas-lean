@@ -11,7 +11,7 @@ Adding edges to $G_A$ can lower $\rho(G_A, K_N)$ (on 6 sites, a cycle with a pen
 
 ## Remarks
 
-The source's claims beyond the statement above. "We find that, generally speaking, increased motility potential (that is, living on a graph with more edges) tends to increase the fixation probability of the mutant." (Section 2.3) "In general, fixation probability $\rho(G)$ tends to be higher for graphs $G$ with more edges. However, this is only a rule of thumb." (Section 3.3, where $\rho(G) = \rho(G, K_N)$) Of two regular graphs with the same number of edges and different values of $\rho(\cdot, K_N)$: "Thus, the isothermal theorem [12] does not generalize to the setting with two different graphs." (Section 3.5; its reference [12] is Lieberman, Hauert and Nowak 2005)
+The source's claims beyond the statement above. In the small graphs they compared, Tkadlec et al. (2023, [Section 2.3](https://pmc.ncbi.nlm.nih.gov/articles/PMC10684346/#s2c)) found that mutants tended to fix more often on dispersal graphs with higher edge counts. With a complete graph for residents, this is also the usual pattern for $\rho(G_A,K_N)$, but adding edges can reverse it ([Section 3.3](https://pmc.ncbi.nlm.nih.gov/articles/PMC10684346/#s3c)). The equal-degree examples show why the single-graph isothermal theorem of Lieberman, Hauert and Nowak (2005) does not extend to this two-graph setting ([Section 3.5](https://pmc.ncbi.nlm.nih.gov/articles/PMC10684346/#s3e), reference [12] in Tkadlec et al.).
 
 ## Proof depends on
 
