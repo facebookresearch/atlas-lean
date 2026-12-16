@@ -29449,7 +29449,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.optimalValueSteps": "8ac90086a6a2c695",
 "Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.stepLaw": "5926758f6a17dbc1",
 "Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.witnessMatrices": "a1bac0fd34ac131a",
-"Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.witnessRank": "40f0355e9b904d5b",
+"Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.witnessRank": "2710b898e9162fae",
 "Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.witnessRank_characterization": "8bdb7199d48fd319",
 "Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.witnessedLaw": "98ccf66f75c4c302",
 "Cslib.Algorithms.Lean.MarkovDecision.WitnessRank.witnessedMisfit": "6731c50e425b0f67",

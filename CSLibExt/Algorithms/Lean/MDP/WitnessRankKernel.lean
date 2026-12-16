@@ -245,44 +245,37 @@ one.
 In Lean the levels are `level : X → Fin (H + 1)`, the step is `h : Fin H`, the policies are
 `pol : Model X A → X → A`, and the rank is `Matrix.boundedFactorizationRank`.
 
-Source claims: Sun and coauthors write: "$\mathcal{W}(M, M', h; \mathcal{F})$ is the IPM between
-two distributions over $\mathcal{X} \times \mathcal{A} \times \mathcal{R} \times \mathcal{X}$ with
-the same marginal over $\mathcal{X} \times \mathcal{A}$ but two different conditionals over
-$(r, x')$, according to $M'$ and the true model $M^\star$, respectively. The marginal over
-$\mathcal{X} \times \mathcal{A}$ is the distribution over context-action pairs when $\pi_M$, the
-optimal policy of another candidate model $M$, is executed in the true environment." (Section 4,
-p. 6). No source settles this claim for a class $\mathcal{F}$ that is not symmetric. They
-continue: "When $\mathcal{F} = \{f : \lVert f \rVert_\infty \le 1\}$, the witnessed
-model misfit becomes $\mathcal{W}(M, M', h; \mathcal{F}) = \mathbb{E}\big[\lVert R'_{x_h,a_h} \circ
-P'_{x_h,a_h} - R^\star_{x_h,a_h} \circ P^\star_{x_h,a_h} \rVert_{TV} \mid x_h \sim \pi_M,
-a_h \sim \pi_{M'}\big]$, (3) where $R_{x,a} \circ P_{x,a}$ is the distribution over
-$\mathcal{R} \times \mathcal{X}$ with $r \sim R_{x,a}$, $x' \sim P_{x,a}$ independently."
-(Section 4, p. 6). The source states this without proof. Their witness rank comes after their
-Assumption 2: "$\mathcal{F}$ is symmetric, finite in size, $\forall f \in \mathcal{F} :
-\lVert f \rVert_\infty \le 2$, and the witnessed model misfit (2) satisfies
-$\forall M, M' \in \mathcal{M} : \mathcal{W}(M, M', h; \mathcal{F}) \ge
-\mathcal{E}_B(Q_M, Q_{M'}, h)$." (Section 4, p. 7), and "So far, we have imposed realizability
-and expressivity assumptions (Assumption 1 and Assumption 2) on $\mathcal{M}$ and
-$\mathcal{F}$." (Section 5.2, p. 9); Definition 5 takes "$\kappa \in (0, 1]$" (p. 9). In that
-setting they write: "We typically suppress the dependence on $\beta$ because it appears only
-logarithmically in our sample complexity bounds." (Section 5.2, p. 9), "To build intuition for
-the definition, first consider the extreme where $A(M, M') = \mathcal{W}(M, M', h)$. The rank of
-this matrix corresponds to the number of context distributions required to verify non-zero
-witnessed model misfit for all incorrect models. This follows from the fact that there are at most
-$\mathrm{rank}(\mathcal{W})$ linearly independent rows (context distributions), so any non-zero
-column (an incorrect model) must have a non-zero in at least one of these rows." (Section 5.2,
-p. 9) and "At the other extreme, we have $A(M, M') = \kappa \mathcal{E}_B(M, M', h)$, the Bellman
-error matrix. The rank of this matrix, called Bellman rank, provides an upper bound on the
-witness rank by construction, and is known to be small for many natural RL settings, including
-tabular and low-rank MDPs, reactive POMDPs, and reactive PSRs (see Section 2 of Jiang et al.
-(2017) for details)." (Section 5.2, p. 9). No source settles this claim for a model class
-without Bellman domination.
+Source claims: Sun and coauthors describe $\mathcal{W}(M, M', h; \mathcal{F})$ as an integral
+probability metric between two laws on $\mathcal{X} \times \mathcal{A} \times \mathcal{R} \times
+\mathcal{X}$ with a common marginal on context-action pairs, the law of those pairs when the
+optimal policy $\pi_M$ of a candidate model $M$ runs in the true environment, and with the
+conditional laws of $(r, x')$ given by $M'$ and by the true model $M^\star$ (Section 4, p. 6). No
+source settles this claim for a class $\mathcal{F}$ that is not symmetric. They add that for the
+unit ball $\mathcal{F} = \{f : \lVert f \rVert_\infty \le 1\}$ the misfit is the expected
+total-variation distance
+$\mathbb{E}\big[\lVert R'_{x_h,a_h} \circ P'_{x_h,a_h} - R^\star_{x_h,a_h} \circ
+P^\star_{x_h,a_h} \rVert_{TV}\big]$ over $x_h \sim \pi_M$ and $a_h \sim \pi_{M'}$, where
+$R_{x,a} \circ P_{x,a}$ draws $r \sim R_{x,a}$ and $x' \sim P_{x,a}$ independently (their
+Eq. (3), Section 4, p. 6). The source states this without proof. Their witness rank is defined
+after their Assumption 2, which takes $\mathcal{F}$ finite, symmetric and bounded by $2$ in the
+sup norm, with $\mathcal{W}(M, M', h; \mathcal{F}) \ge \mathcal{E}_B(Q_M, Q_{M'}, h)$ for all
+$M, M' \in \mathcal{M}$ (Section 4, p. 7); they recall that their Assumptions 1 and 2 hold
+(Section 5.2, p. 9), and Definition 5 takes $\kappa \in (0, 1]$ (p. 9). In that setting they
+remark (Section 5.2, p. 9) that $\beta$ is usually left out of the notation, as their sample
+complexity bounds depend on it only logarithmically; that for $A(M, M') = \mathcal{W}(M, M', h)$
+the rank counts the context distributions needed to detect a nonzero misfit of every incorrect
+model, since at most $\mathrm{rank}(\mathcal{W})$ rows are linearly independent and each nonzero
+column has a nonzero entry in one of them; and that for the Bellman error matrix
+$A(M, M') = \kappa \mathcal{E}_B(M, M', h)$ the rank, the Bellman rank, bounds the witness rank
+from above by construction and is small in many settings, among them tabular and low-rank MDPs
+and reactive POMDPs and PSRs, referring to Section 2 of Jiang et al. (2017). No source settles
+this claim for a model class without Bellman domination.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
 Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 3 (Eq. (2)), Eq. (4)
 and Definition 5, for a contextual decision process whose rewards lie in $[0, 1]$ with total
-reward at most $1$, a model class containing the true model (their Assumption 1), $\pi_M$ the
+reward at most $1$, a model class that includes the true model (their Assumption 1), $\pi_M$ the
 optimal policy of $M$, a finite symmetric test class bounded by $2$ with
 $\mathcal{W} \ge \mathcal{E}_B$ (their Assumption 2), $\kappa \in (0, 1]$ and $h \in [H]$
 numbered $h + 1$; Definition 5 writes the infimum as a minimum. -/
