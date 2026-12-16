@@ -15,10 +15,10 @@ Let $X$ be a [topological space](../../../Topology/topological-spaces/topologica
 
 ## Expansion
 
-- Define K-injective complex (Spaltenstein, Introduction, Definition before Theorem C).
-- Define K-injective resolution (Spaltenstein, Introduction, Definition before Theorem C).
-- Define acyclic complex (used without definition in Spaltenstein, Introduction).
-- Define quasi-isomorphism (Spaltenstein, Introduction).
+- Define a complex $I$ in an abelian category $\mathcal A$ to be K-injective when the complex of abelian groups $\operatorname{Hom}^\bullet(X,I)$, with $\operatorname{Hom}^n(X,I)=\prod_p\operatorname{Hom}(X^p,I^{p+n})$, is acyclic for every acyclic complex $X$ (Spaltenstein, 1988, Introduction, Definition before Theorem C).
+- Define a K-injective resolution of a complex $X$ as a quasi-isomorphism $X\to I$ with $I$ K-injective (Spaltenstein, 1988, Introduction, Definition before Theorem C).
+- Define a complex $X$ in an abelian category to be acyclic when $H^n(X)=0$ for every $n$ (used without definition in Spaltenstein, 1988, Introduction).
+- Define a morphism of complexes $f:X\to Y$ in an abelian category to be a quasi-isomorphism when the induced maps $H^n(X)\to H^n(Y)$ are isomorphisms for every $n$ (Spaltenstein, 1988, Introduction).
 
 ## Sources
 
