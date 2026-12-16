@@ -195,6 +195,7 @@ lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] 
     fkZ ((K₀.comap g).comap f) p q = fkZ (K₀.comap h) p q :=
   fsm_fkZ_iso _ _ (qp_comapComapIso K₀ g f h hgf hh hr) p q
 
+omit [DecidableRel K₀.Adj] in
 /-- The left part of the restriction to `insert τ S`, split by tag `τ`, has the partition function
 of the block of `τ`. -/
 lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
@@ -210,6 +211,7 @@ lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
     · rintro ⟨v, rfl⟩
       exact ⟨⟨⟨v.1, by rw [v.2]; exact Finset.mem_insert_self τ S⟩, v.2⟩, rfl⟩
 
+omit [DecidableRel K₀.Adj] in
 /-- The right part of the restriction to `insert τ S`, split by tag `τ`, has the partition
 function of the restriction to `S`. -/
 lemma qp_right_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
