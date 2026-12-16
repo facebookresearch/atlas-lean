@@ -150,18 +150,19 @@ theorem jes_path_coe_acyclic {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp 
     p.toSubgraph.coe.IsAcyclic :=
   (jes_path_coe_isTree p hp).isAcyclic
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_path_coe_nullity_zero {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.IsPath) :
     nullity p.toSubgraph.coe = 0 :=
   nullity_eq_zero_of_isAcyclic (jes_path_coe_acyclic p hp)
 
+omit [Finite V] in
 theorem jes_path_coe_boundedRegionCount_zero {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.IsPath) :
     jes_boundedRegionCount p.toSubgraph.coe = 0 :=
   jes_path_coe_nullity_zero p hp
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem jes_path_coe_faceCount_one {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (hp : p.IsPath) :
     faceCount p.toSubgraph.coe = 1 := by
