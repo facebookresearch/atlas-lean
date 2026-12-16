@@ -62,7 +62,7 @@
 - [Law of the wildtype limit](wild-limit-law.md)
 - [The clock gaps are nonnegative](clock-gap-nonneg.md)
 - [Counting mutations between clock arrivals](mutation-count-eq.md)
-- [Total size is reached no later than wildtype size](total-hitting-time-le-wild-hitting-time.md)
+- [Antitonicity of infima in a conditionally complete lattice](total-hitting-time-le-wild-hitting-time.md)
 - [Mixture form of the summand law](wild-limit-factor-law-eq.md)
 - [The atom of one summand of the wildtype limit](wild-limit-factor-law-singleton-zero.md)
 - [The law of the wildtype limit is a probability measure](is-probability-measure-wild-limit-law.md)
