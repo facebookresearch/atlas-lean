@@ -21,8 +21,10 @@ import MathlibExt.LinearAlgebra.Matrix.StrictConvexQuadratic
 # Gauss–Seidel sweeps for ridge regression with an intercept
 
 For fixed positive variances, completing a square gives both the coordinate minimizer and
-its exact decrease in the objective. Equality across a complete sweep forces every coordinate
-to be stationary. Compactness then gives convergence even when successive permutations differ.
+its exact decrease in the objective. For a nonempty sample, fixed positive variances, and an
+initial state whose stored residual equals the regression residual, an unchanged objective after a
+complete sweep implies that every coordinate is stationary. Compactness then gives convergence even
+when successive permutations differ.
 
 ## References
 
