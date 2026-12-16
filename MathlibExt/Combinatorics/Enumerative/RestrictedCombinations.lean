@@ -537,6 +537,21 @@ private theorem card_filter_prepend (b : Bool) (n : ℕ)
     obtain ⟨s, hs, rfl⟩ := recover_prepend (hfull t ht) hbit
     exact hb ((hprepend s hs).1 ht).1
 
+/-- For a decidable proposition `c`, if `f 0 = 1` and `f (n + 1) = g n + (if c then h n else 0)`
+for every `n`, then the integer power series with coefficients `f` equals
+`1 + X * (G + if c then H else 0)`, where `G` and `H` are the power series with coefficients `g`
+and `h`. -/
+private theorem mk_eq_one_add_X_mul {f g h : ℕ → ℕ} {c : Prop} [Decidable c] (h0 : f 0 = 1)
+    (hs : ∀ n, f (n + 1) = g n + if c then h n else 0) :
+    PowerSeries.mk (fun n => (f n : ℤ)) = 1 + PowerSeries.X *
+      (PowerSeries.mk (fun n => (g n : ℤ)) +
+        if c then PowerSeries.mk (fun n => (h n : ℤ)) else 0) := by
+  conv_lhs => rw [PowerSeries.eq_X_mul_shift_add_const (PowerSeries.mk fun n => (f n : ℤ))]
+  rw [PowerSeries.constantCoeff_mk, h0, Nat.cast_one, map_one, add_comm]
+  congr 2
+  ext n
+  by_cases hc : c <;> simp [hs, hc]
+
 end RestrictedTransfer
 
 namespace OneFour
@@ -595,21 +610,11 @@ private theorem mem_words {w : Window} {n : ℕ} {s : Finset ℕ} :
 
 private theorem total_eq_card_words (n : ℕ) :
     restrictedCombinationTotal {1, 4} n = (words zeroWindow n).card := by
-  unfold restrictedCombinationTotal restrictedCombinationCount
-  have hcard : (↑(words zeroWindow n) : Set (Finset ℕ)).MapsTo
-      Finset.card (Finset.range (n + 1)) := by
-    intro s hs
-    have hle := Finset.card_le_card (mem_words.mp hs).1
-    simp only [Nat.card_Icc, Nat.add_sub_cancel] at hle
-    exact Finset.mem_range.mpr (by omega)
-  rw [Finset.card_eq_sum_card_fiberwise hcard]
-  apply Finset.sum_congr rfl
-  intro k _
+  rw [restrictedCombinationTotal_eq_card_filter]
   congr 1
   ext s
-  simp only [restrictedCombinations, Finset.mem_filter, Finset.mem_powersetCard, mem_words,
-    Compatible, zeroWindow, Bool.false_eq_true, false_implies, and_true, separated_iff]
-  tauto
+  simp only [Finset.mem_filter, Finset.mem_powerset, mem_words, Compatible, zeroWindow,
+    Bool.false_eq_true, false_implies, and_true, separated_iff]
 
 private theorem separated_prepend {b : Bool} {s : Finset ℕ} (hs : 0 ∉ s) :
     Separated (prepend b s) ↔ Separated s ∧ (b = true → 1 ∉ s ∧ 4 ∉ s) := by
@@ -675,14 +680,8 @@ private noncomputable def series (w : Window) : PowerSeries ℤ :=
 open PowerSeries in
 private theorem series_eq (w : Window) :
     series w = 1 + X * (series (w.shift false) +
-      if w.allows true then series (w.shift true) else 0) := by
-  ext n
-  cases n with
-  | zero => simp [series, card_words_zero]
-  | succ n =>
-    simp only [map_add, coeff_one, Nat.succ_ne_zero, ite_false, zero_add, coeff_succ_X_mul,
-      series, coeff_mk, card_words_succ, Nat.cast_add]
-    split <;> simp_all
+      if w.allows true then series (w.shift true) else 0) :=
+  mk_eq_one_add_X_mul (card_words_zero w) (card_words_succ w)
 
 end OneFour
 
@@ -749,21 +748,10 @@ private theorem mem_words {Q B : Finset ℕ} {n : ℕ} {s : Finset ℕ} :
 
 private theorem total_eq_card_words (Q : Finset ℕ) (n : ℕ) :
     restrictedCombinationTotal Q n = (words Q ∅ n).card := by
-  unfold restrictedCombinationTotal restrictedCombinationCount
-  have hcard : (↑(words Q ∅ n) : Set (Finset ℕ)).MapsTo
-      Finset.card (Finset.range (n + 1)) := by
-    intro s hs
-    have hle := Finset.card_le_card (mem_words.mp hs).1
-    simp only [Nat.card_Icc, Nat.add_sub_cancel] at hle
-    exact Finset.mem_range.mpr (by omega)
-  rw [Finset.card_eq_sum_card_fiberwise hcard]
-  apply Finset.sum_congr rfl
-  intro k _
+  rw [restrictedCombinationTotal_eq_card_filter]
   congr 1
   ext s
-  simp only [restrictedCombinations, Finset.mem_filter, Finset.mem_powersetCard, mem_words,
-    Compatible, Finset.notMem_empty, Separated]
-  tauto
+  simp [mem_words, Compatible, Separated]
 
 /-- Drop the first position and decrease the remaining blocked positions by one. -/
 private def advance (B : Finset ℕ) : Finset ℕ :=
@@ -855,14 +843,8 @@ private noncomputable def series (Q B : Finset ℕ) : PowerSeries ℤ :=
 open PowerSeries in
 private theorem series_eq (Q B : Finset ℕ) :
     series Q B = 1 + X * (series Q (advance B) +
-      if 1 ∉ B then series Q (advance B ∪ Q) else 0) := by
-  ext n
-  cases n with
-  | zero => simp [series, card_words_zero]
-  | succ n =>
-    simp only [map_add, coeff_one, Nat.succ_ne_zero, ite_false, zero_add, coeff_succ_X_mul,
-      series, coeff_mk, card_words_succ, Nat.cast_add]
-    split <;> simp_all
+      if 1 ∉ B then series Q (advance B ∪ Q) else 0) :=
+  mk_eq_one_add_X_mul (card_words_zero Q B) (card_words_succ Q B)
 
 open PowerSeries in
 private theorem series_eq_of_free {Q B B₀ B₁ : Finset ℕ} (h : 1 ∉ B)
@@ -1182,17 +1164,23 @@ private def decode (p q : ℕ) : List ℕ → Finset ℕ
   | [] => ∅
   | b :: l => hits p q b ∪ (({b} : Finset ℕ) + (decode p q l))
 
+/-- For `0 < p`, `0 < q`, `q < 2 * p` and an allowed part `b` (either `1` or `q + 1 + j * p`),
+the positions `hits p q b` form a valid configuration of length `b`. -/
+private theorem hits_valid {p q b : ℕ} (hp : 0 < p) (hq : 0 < q) (hqp : q < 2 * p)
+    (hb : Part p q b) : Valid p q b (hits p q b) := by
+  rcases hb with rfl | ⟨j, rfl⟩
+  · simp [hits_one, Valid]
+  · rw [hits_run hp hq]
+    exact run_valid hqp
+
 private theorem decode_valid {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (hqp : q < 2 * p)
     (l : List ℕ) (hl : ∀ b ∈ l, Part p q b) : Valid p q l.sum (decode p q l) := by
   induction l with
   | nil => simp [Valid, decode]
   | cons b l ih =>
     rw [decode, List.sum_cons]
-    refine valid_append ?_ (ih fun a ha => hl a (List.mem_cons_of_mem _ ha))
-    rcases hl b List.mem_cons_self with rfl | ⟨j, rfl⟩
-    · simp [hits_one, Valid]
-    · rw [hits_run hp hq]
-      exact run_valid hqp
+    exact valid_append (hits_valid hp hq hqp (hl b List.mem_cons_self))
+      (ih fun a ha => hl a (List.mem_cons_of_mem _ ha))
 
 private theorem suffix_union_shift {p q b m : ℕ} {s t : Finset ℕ}
     (hs : Valid p q b s) (ht : Valid p q m t) : suffix b (s ∪ (({b} : Finset ℕ) + t)) = t := by
@@ -1284,11 +1272,7 @@ private theorem decode_inj {p q : ℕ} (hp : 0 < p) (hpq : p < q) (hqp : q < 2 *
       have hbc := first_part_unique hp hpq (hl b List.mem_cons_self) (hl' c List.mem_cons_self)
         hv hv' he
       subst c
-      have hh : Valid p q b (hits p q b) := by
-        rcases hl b List.mem_cons_self with rfl | ⟨i, rfl⟩
-        · simp [hits_one, Valid]
-        · rw [hits_run hp hn]
-          exact run_valid hqp
+      have hh := hits_valid hp hn hqp (hl b List.mem_cons_self)
       have he' := congrArg (suffix b) he
       rw [suffix_union_shift hh hv, suffix_union_shift hh hv'] at he'
       simp only [List.sum_cons, Nat.add_right_inj] at hsum
