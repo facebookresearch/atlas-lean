@@ -1,11 +1,15 @@
 """Tests of scripts/graph/work_in_progress.py, the indexer of in-progress.json.gz, against a fake GitHub. No network."""
 
+import ast
 import contextlib
 import copy
 import gzip
 import io
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -601,19 +605,102 @@ class CIWorkLists(unittest.TestCase):
         noted = names.index("Note when the job started")  # right after the checkout and its annotation
         self.assertEqual(names[noted - 1], "Annotate the merge commit tested")
         self.assertIn('echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"', steps[noted])
-        decide = names.index("Decide whether the work lists fit in the job's time")
+        decide = names.index("Decide whether the work lists run")
         chain = steps[decide + 1:names.index("Upload the work lists") + 1]
         limits = [int(re.search(r"(?m)^        timeout-minutes: (\d+)$", step).group(1)) for step in chain]
         needed = int(re.search(r"(?m)^          NEEDED_MINUTES: (\d+)$", steps[decide]).group(1))
         self.assertEqual(needed, sum(limits) + 10)
         self.assertIn("(( 360 - used >= NEEDED_MINUTES ))", steps[decide])
         self.assertIn("timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}", build)
-        self.assertIn(f"job nor hold it past its limit: they start only when the sum of their limits ({sum(limits)} "
-                      "minutes)", build)
+        self.assertIn(f"they start only when the sum of their limits ({sum(limits)} minutes)",
+                      " ".join(build.replace("#", " ").split()))
         # The first of them waits on the decision, each later one on the one before, and none can fail the job.
-        self.assertIn("if: success() && steps.fit.outputs.fit == 'true'", chain[0])
+        self.assertIn("if: success() && steps.decide.outputs.run == 'true'", chain[0])
         for step in [steps[decide]] + chain:
             self.assertIn("continue-on-error: true", step)
+
+
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("bash", "jq", "gunzip", "timeout"))
+                         and subprocess.run(["date", "-d", "2026-12-15T00:00:00Z", "+%s"], capture_output=True,
+                                            check=False).returncode == 0, "needs bash, jq, gunzip, timeout, GNU date")
+    def test_the_decision_runs_them_when_due_and_always_on_a_dispatch_or_an_unreadable_list(self):
+        step = CI.read_text().split("      - name: Decide whether the work lists run\n", 1)[1]
+        env = dict(re.findall(r"(?m)^          (LIST_AGE_HOURS|NEEDED_MINUTES): (\d+)$", step))
+        self.assertEqual(env, {"LIST_AGE_HOURS": "4", "NEEDED_MINUTES": "158"})
+        lines = []
+        for line in step.split("        run: |\n", 1)[1].split("\n"):
+            if line.strip() and not line.startswith(" " * 10):
+                break
+            lines.append(line[10:])
+        script = "\n".join(lines)
+        commit = "c" * 40
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "bin").mkdir()
+            for name, body in (("curl", 'echo "curl" >> "$FAKE_LOG"\nwhile (( $# )); do [[ $1 == -o ]] && out=$2; '
+                                        'shift; done\n[[ -n "${FAKE_LIST:-}" ]] || exit 22\ncp "$FAKE_LIST" "$out"'),
+                               ("git", 'echo "git $*" >> "$FAKE_LOG"\ncase $1 in fetch) exit "${FAKE_FETCH:-0}";; '
+                                       'diff) exit "${FAKE_DIFF:-1}";; esac\nexit 2')):
+                (root / "bin" / name).write_text("#!/bin/bash\n" + body + "\n")
+                (root / "bin" / name).chmod(0o755)
+
+            def listed(hours_old: float) -> str:
+                made = work_in_progress.stamp(datetime.now(timezone.utc) - timedelta(hours=hours_old))
+                answer = json.dumps({"commit": commit, "commit_date": made}).encode()
+                (root / "list.gz").write_bytes(gzip.compress(answer))
+                return str(root / "list.gz")
+
+            def decide(event="push", used=20, **fake):
+                for name in ("log", "out"):
+                    (root / name).write_text("")
+                started = int(datetime.now(timezone.utc).timestamp()) - used * 60
+                done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False, env={
+                    **{k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "GIT"))}, **env,
+                    "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "EVENT": event,
+                    "JOB_LIST": "https://example.invalid",
+                    "RUNNER_TEMP": temp, "GITHUB_OUTPUT": str(root / "out"), "JOB_STARTED": str(started),
+                    "FAKE_LOG": str(root / "log"), **fake})
+                return ((root / "out").read_text() == "run=true\n", done.stdout, (root / "log").read_text())
+
+            # Always run: a dispatch (no download), a job list that cannot be read, and a failed fetch.
+            self.assertEqual(decide(event="workflow_dispatch"), (True, "", ""))
+            self.assertEqual(decide()[0], True)  # no job list published
+            (root / "junk.gz").write_bytes(b"not gzip")
+            self.assertEqual(decide(FAKE_LIST=str(root / "junk.gz"))[0], True)
+            self.assertEqual(decide(FAKE_LIST=listed(5), FAKE_FETCH="1")[0], True)
+            # Due: 4 hours old and changed since its commit; the inputs are exactly what the steps read.
+            ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
+            self.assertTrue(ran)
+            inputs = ("graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl "
+                      "scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains "
+                      "WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
+                      "scripts/checks/list_v2_modules.sh .github/workflows/ci.yml")
+            self.assertIn(f"git diff --quiet {commit} HEAD -- {inputs}\n", log)
+            # The graph's files outside graph/, as sync_wiki.py names them, are among them, so the two cannot drift.
+            names = {}
+            for node in ast.parse((HERE / "sync_wiki.py").read_text()).body:
+                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) in ("GRAPH_FILES",
+                                                                                            "GRAPH_FOLDERS"):
+                    names[node.targets[0].id] = ast.literal_eval(node.value)
+            self.assertEqual(set(names), {"GRAPH_FILES", "GRAPH_FOLDERS"})
+            self.assertLessEqual({path.rstrip("/") for paths in names.values() for path in paths},
+                                 set(inputs.split()))
+            # A commit date in the future (clock skew), or one that does not parse, runs them.
+            self.assertEqual(decide(FAKE_LIST=listed(-2), FAKE_DIFF="0")[:2], (True, ""))
+            (root / "bad.gz").write_bytes(gzip.compress(json.dumps(
+                {"commit": commit, "commit_date": "2026-02-30T25:61:61Z"}).encode()))
+            self.assertEqual(decide(FAKE_LIST=str(root / "bad.gz"), FAKE_DIFF="0")[:2], (True, ""))
+            # Skipped, saying why: a younger job list, nothing changed, or too little time left.
+            ran, said, log = decide(FAKE_LIST=listed(1), FAKE_DIFF="1")
+            self.assertEqual((ran, "git" in log), (False, False))
+            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, is 1 h old; the next is due "
+                          "at 4 h", said)
+            ran, said, _ = decide(FAKE_LIST=listed(5), FAKE_DIFF="0")
+            self.assertEqual(ran, False)
+            self.assertIn("nothing the work lists read has changed since", said)
+            ran, said, _ = decide(event="workflow_dispatch", used=203)
+            self.assertEqual(ran, False)
+            self.assertIn("203 of the job's 360 minutes are used; the work lists need 158", said)
 
 
 @unittest.skipUnless(WORKFLOW.exists(), "the workflow lands through its own route (github.patch)")
