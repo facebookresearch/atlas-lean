@@ -14,11 +14,15 @@ $$\lVert \mathcal{M}_c(0) \rVert < \varepsilon, \qquad \lVert D\mathcal{M}_c(h) 
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Prove the computer-verified mean-elimination and differentiability claim: existence of Fourier polynomials $p_0, p_1 \in \mathcal{F}_0$ ($Q(p_1, p_1) = 1$), open interval $J$, and constants $c_0 = 0.4703363082\ldots$, $R > 0$ such that every $g \in B_R(p_0)$ determines a unique $\bar g \in J$ satisfying $\langle \gamma f(g + \bar g) - (g + \bar g) \rangle = 0$ and $(c, g) \mapsto \mathcal{N}_c(g)$ is differentiable near $I \times B_R(p_0)$ (Arioli and Koch 2015, Section 5.1; Ada packages `Fouriers1`, `Fouriers1.Periodic`, and `FHN_Periodic` in preprint `mp_arc 13-91` and `ftp://ftp.ma.utexas.edu/pub/papers/koch/fhn/index.html`).
-- Prove the computer-verified sign-change check that $c \mapsto Q(\mathcal{N}_c(g), p_1)$ changes sign on $I = [c_0 - 2^{-60}, c_0 + 2^{-60}]$ for every $g \in B_r(p_0)$ (Arioli and Koch 2015, Section 5.1; Ada packages `Fouriers1.Periodic` and `FHN_Periodic` in `mp_arc 13-91` and `ftp://ftp.ma.utexas.edu/pub/papers/koch/fhn/index.html`).
-- Prove the computer-verified quasi-Newton contraction bounds $\lVert \mathcal{M}_c(0) \rVert < \varepsilon$ and $\lVert D\mathcal{M}_c(h) \rVert < K$ for $h \in B_r(0)$ with $\varepsilon + Kr < r$ and $\lVert A \rVert r \le R$, via the finite-mode operator-norm enclosure Eq. (5.1) (Arioli and Koch 2015, Section 5.1; Ada packages `Fouriers1.Periodic` and `FHN_Periodic` in `mp_arc 13-91` and `ftp://ftp.ma.utexas.edu/pub/papers/koch/fhn/index.html`).
+- Prove that there exist Fourier polynomials $p_0, p_1 \in \mathcal{F}_0$ with $Q(p_1, p_1) = 1$, an open interval $J$, and constants $c_0 = 0.4703363082\ldots$, $R > 0$ such that every $g \in B_R(p_0)$ determines a unique $\bar g \in J$ satisfying $\langle \gamma f(g + \bar g) - (g + \bar g) \rangle = 0$ and $(c, g) \mapsto \mathcal{N}_c(g)$ is Fréchet differentiable on an open neighborhood of $I \times B_R(p_0)$ (Arioli and Koch 2015, Section 5.1).
+- Prove that $c \mapsto Q(\mathcal{N}_c(g), p_1)$ changes sign on $I = [c_0 - 2^{-60}, c_0 + 2^{-60}]$ for every $g \in B_r(p_0)$ (Arioli and Koch 2015, Section 5.1).
+- Prove that there exist a bounded linear operator $A$ on $\mathcal{F}_0$ and positive constants $K, r, \varepsilon$ with $\varepsilon + Kr < r$ and $\lVert A \rVert r \le R$ such that $\lVert \mathcal{M}_c(0) \rVert < \varepsilon$ and $\lVert D\mathcal{M}_c(h) \rVert < K$ for every $c \in I$ and $h \in B_r(0)$ (Arioli and Koch 2015, Section 5.1, Equation (5.1)).
 
 ## Sources
 
