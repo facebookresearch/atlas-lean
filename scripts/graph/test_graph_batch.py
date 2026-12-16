@@ -7200,9 +7200,8 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return None if result.stdout.strip() == "None" else result.stdout.strip()
 class PageMarkupCopy(unittest.TestCase):
-    """page_markup, which math_findings reads a page with, is the graph's own copy of what the site's check,
-    scripts/website/check_blueprint_site.py, reads of a built page: while that check exists, each definition is its
-    own there, word for word, and the batch tool imports no code of the site."""
+    """page_markup, which math_findings reads a page with, holds what the site's check read of a built page, and the
+    batch tool imports no code of the site."""
 
     NAMES = ("VERBATIM", "DELIMITER", "ESCAPED", "LITERAL_DOLLAR", "DOLLAR_REFERENCES", "VOID", "BLOCK", "BOUNDARY",
              "PageParser")
@@ -7223,12 +7222,6 @@ class PageMarkupCopy(unittest.TestCase):
     def test_the_copy_holds_the_site_checks_definitions(self) -> None:
         copy = self.definitions((SCRIPTS / "page_markup.py").read_text(encoding="utf-8"))
         self.assertEqual(sorted(copy), sorted(self.NAMES))
-        site_check = ROOT / "scripts" / "website" / "check_blueprint_site.py"
-        if site_check.is_file():  # until the old site is retired, which takes its check with it
-            site = self.definitions(site_check.read_text(encoding="utf-8"))
-            for name in self.NAMES:
-                with self.subTest(name=name):
-                    self.assertEqual(copy[name], site[name])
 
     def test_the_batch_tool_reads_pages_with_the_copy(self) -> None:
         self.assertEqual(Path(batch.page_markup.__file__).resolve(), SCRIPTS / "page_markup.py")
