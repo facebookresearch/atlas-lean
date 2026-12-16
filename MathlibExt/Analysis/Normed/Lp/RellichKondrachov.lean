@@ -106,14 +106,6 @@ theorem norm_sq_eq_tsum (x : ℓ²(ℕ, 𝕜)) :
     (show (0 : ℝ) < (2 : ℝ≥0∞).toReal by norm_num) x
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using h
 
-theorem summable_weighted {x : ℓ²(ℕ, 𝕜)} {M : ℝ} (hx : memRellichBall x M) :
-    Summable fun n => rellichWeight n * ‖(x : ℕ → 𝕜) n‖ ^ 2 :=
-  summable_of_sum_le (fun n => mul_nonneg (rellichWeight_nonneg n) (sq_nonneg _)) hx
-
-theorem tsum_weighted_le {x : ℓ²(ℕ, 𝕜)} {M : ℝ} (hx : memRellichBall x M) :
-    ∑' n, rellichWeight n * ‖(x : ℕ → 𝕜) n‖ ^ 2 ≤ M ^ 2 :=
-  Real.tsum_le_of_sum_le (fun n => mul_nonneg (rellichWeight_nonneg n) (sq_nonneg _)) hx
-
 theorem norm_sq_le_of_memRellichBall {x : ℓ²(ℕ, 𝕜)} {M : ℝ} (hx : memRellichBall x M) :
     ‖x‖ ^ 2 ≤ M ^ 2 := by
   rw [norm_sq_eq_tsum]
@@ -167,7 +159,7 @@ theorem norm_sub_lpTrunc_sq_le {x : ℓ²(ℕ, 𝕜)} {M : ℝ} (hx : memRellich
     (N : ℕ) : ‖x - lpTrunc 2 N x‖ ^ 2 ≤ M ^ 2 / rellichWeight N := by
   rw [norm_sub_lpTrunc_sq_eq]
   have hw : Summable fun n => rellichWeight n * ‖(x : ℕ → 𝕜) n‖ ^ 2 :=
-    summable_weighted hx
+    summable_of_sum_le (fun n => mul_nonneg (rellichWeight_nonneg n) (sq_nonneg _)) hx
   have hinj : Function.Injective (· + N : ℕ → ℕ) := fun a b h => Nat.add_right_cancel h
   have hshift : Summable fun n => rellichWeight (n + N) * ‖(x : ℕ → 𝕜) (n + N)‖ ^ 2 :=
     hw.comp_injective hinj
@@ -189,7 +181,8 @@ theorem norm_sub_lpTrunc_sq_le {x : ℓ²(ℕ, 𝕜)} {M : ℝ} (hx : memRellich
     have hfin : 0 ≤ ∑ i ∈ Finset.range N,
         rellichWeight i * ‖(x : ℕ → 𝕜) i‖ ^ 2 :=
       Finset.sum_nonneg fun i _ => mul_nonneg (rellichWeight_nonneg i) (sq_nonneg _)
-    have htot := tsum_weighted_le hx
+    have htot := Real.tsum_le_of_sum_le
+      (fun n => mul_nonneg (rellichWeight_nonneg n) (sq_nonneg _)) hx
     linarith
   exact hle1.trans hle2
 
