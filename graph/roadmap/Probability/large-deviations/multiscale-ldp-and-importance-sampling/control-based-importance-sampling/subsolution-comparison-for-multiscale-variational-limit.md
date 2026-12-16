@@ -34,10 +34,12 @@ $$
 
 ## Expansion
 
-1. Define the effective drift $r$ and diffusion $q$ of the locally periodic multiscale small-noise diffusion in Regime 1 (Section 3.1).
-2. Define the cell corrector $\chi$ and the invariant measure $\mu(dy|x)$ of the fast process (Section 3.1).
-3. Define the controlled multiscale diffusion with diffusion coefficient $\sigma$ and control $\bar{u}$ (Section 4).
-4. Define $Q^\varepsilon(t, x; \bar{u})$ (Section 4, Lemma 4.3).
+- Define, for each $x$, $\mu(dy|x)$ as the unique invariant probability measure on the torus $\mathbb T^d=[0,\lambda]^d$ of the operator $\mathcal L_xf(y)=\langle b(x,y),\nabla f(y)\rangle+\frac12\operatorname{tr}\bigl[\sigma(x,y)\sigma(x,y)^T\nabla\nabla f(y)\bigr]$ with periodic boundary conditions (Dupuis, Spiliopoulos and Wang, 2012, Section 3.1, Condition 3.2).
+- Define the cell corrector $\chi=(\chi_1,\ldots,\chi_d)$, where $\chi_\ell(x,\cdot)$ is the twice differentiable $\lambda$-periodic solution of $\mathcal L_x\chi_\ell(x,y)=b_\ell(x,y)$ with $\int_{\mathbb T^d}\chi_\ell(x,y)\,\mu(dy|x)=0$ (Dupuis, Spiliopoulos and Wang, 2012, Section 3.1).
+- Define the effective drift $r(x)=\int_{\mathbb T^d}\bigl(I+\frac{\partial\chi}{\partial y}\bigr)(x,y)\,c(x,y)\,\mu(dy|x)$ and the effective diffusion $q(x)=\int_{\mathbb T^d}\bigl(I+\frac{\partial\chi}{\partial y}\bigr)(x,y)\,\sigma(x,y)\sigma(x,y)^T\bigl(I+\frac{\partial\chi}{\partial y}\bigr)(x,y)^T\mu(dy|x)$ (Dupuis, Spiliopoulos and Wang, 2012, Section 3.1).
+- Define, for a subsolution $\bar U$, the control $\bar u(s,x,y)=-\sigma(x,y)^T\bigl(I+\frac{\partial\chi}{\partial y}(x,y)\bigr)^T\nabla_x\bar U(s,x)$ (Dupuis, Spiliopoulos and Wang, 2012, Section 3.2).
+- Define the controlled multiscale diffusion $\bar X^\varepsilon$ by $\bar X^\varepsilon(t)=x$ and $d\bar X^\varepsilon(s)=\bigl[\frac{\varepsilon}{\delta}b+c\bigr]\bigl(\bar X^\varepsilon(s),\bar X^\varepsilon(s)/\delta\bigr)ds+\sigma\bigl(\bar X^\varepsilon(s),\bar X^\varepsilon(s)/\delta\bigr)\bigl[\sqrt\varepsilon\,dW(s)-\bar u\bigl(s,\bar X^\varepsilon(s),\bar X^\varepsilon(s)/\delta\bigr)ds\bigr]$ (Dupuis, Spiliopoulos and Wang, 2012, Section 4, Lemma 4.3).
+- Define $Q^\varepsilon(t,x;\bar u)=\bar{\mathrm E}^\varepsilon\bigl[\exp\bigl\{-\frac{2}{\varepsilon}h(X^\varepsilon(T))\bigr\}\bigl(\frac{d\mathrm P}{d\bar{\mathrm P}^\varepsilon}(X^\varepsilon)\bigr)^2\bigr]$ (Dupuis, Spiliopoulos and Wang, 2012, Section 2.1).
 
 ## Sources
 
