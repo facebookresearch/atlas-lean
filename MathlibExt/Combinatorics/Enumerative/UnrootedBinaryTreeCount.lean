@@ -377,6 +377,28 @@ theorem isBinaryHierarchy_filter {α : Type u} [DecidableEq α] {S D : Finset α
     · exact (hu ▸ Finset.subset_union_left).trans hC.2
     · exact (hu ▸ Finset.subset_union_right).trans hC.2
 
+/-- In a binary hierarchy, a member `C` contained in the union of two disjoint members `D₁` and
+`D₂` is that union or lies inside `D₁` or inside `D₂`. -/
+private theorem eq_union_or_subset_of_subset_union {α : Type*} [DecidableEq α] {S : Finset α}
+    {H : Finset (Finset α)} (hH : IsBinaryHierarchy S H) {C D₁ D₂ : Finset α} (hC : C ∈ H)
+    (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hCs : C ⊆ D₁ ∪ D₂) :
+    C = D₁ ∪ D₂ ∨ C ⊆ D₁ ∨ C ⊆ D₂ := by
+  obtain ⟨-, hsub, -, hlam, -⟩ := hH
+  obtain ⟨x, hx⟩ := (hsub C hC).1
+  rcases hlam C hC D₁ h₁ with hc | hc | hc
+  · exact Or.inr (Or.inl hc)
+  · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
+    · obtain ⟨y, hy⟩ := (hsub D₁ h₁).1
+      exact absurd (hc' (hc hy)) (Finset.disjoint_left.mp hd hy)
+    · exact Or.inl (le_antisymm hCs (Finset.union_subset hc hc'))
+    · exact Or.inr (Or.inl (hc'.left_le_of_le_sup_right hCs))
+  · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
+    · exact Or.inr (Or.inr hc')
+    · exact Or.inr (Or.inr (hc.left_le_of_le_sup_left hCs))
+    · rcases Finset.mem_union.mp (hCs hx) with hx' | hx'
+      · exact absurd hx' (Finset.disjoint_left.mp hc hx)
+      · exact absurd hx' (Finset.disjoint_left.mp hc' hx)
+
 /-- Every binary hierarchy is the cluster set of a drawing. -/
 private theorem exists_drawing {α : Type u} [DecidableEq α] (n : ℕ) :
     ∀ (S : Finset α) (H : Finset (Finset α)), S.card = n → IsBinaryHierarchy S H →
@@ -401,8 +423,6 @@ private theorem exists_drawing {α : Type u} [DecidableEq α] (n : ℕ) :
     obtain ⟨t₂, ht₂, hc₂'⟩ := ih _ hc₂ D₂ _ rfl (isBinaryHierarchy_filter hH h₂)
     have hl₁ : leafSet t₁ = D₁ := by simp [leafSet, ht₁]
     have hl₂ : leafSet t₂ = D₂ := by simp [leafSet, ht₂]
-    have hleft : ∀ {C A B : Finset α}, C ⊆ A ∪ B → Disjoint C B → C ⊆ A := fun hC hd y hy =>
-      (Finset.mem_union.mp (hC hy)).resolve_right (Finset.disjoint_left.mp hd hy)
     refine ⟨.node t₁ t₂, ?_, ?_⟩
     · simp only [PlaneTree.leaves, ht₁, ht₂]
       rw [← hu, ← Finset.disjUnion_eq_union D₁ D₂ hd]
@@ -417,20 +437,10 @@ private theorem exists_drawing {α : Type u} [DecidableEq α] (n : ℕ) :
         · exact h.1
       · intro hC
         have hCS : C ⊆ D₁ ∪ D₂ := hu ▸ (hsub C hC).2
-        obtain ⟨x, hx⟩ := (hsub C hC).1
-        rcases hlam C hC D₁ h₁ with hc | hc | hc
-        · exact Or.inr (Or.inl ⟨hC, hc⟩)
-        · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
-          · obtain ⟨y, hy⟩ := hne₁
-            exact absurd (hc' (hc hy)) (Finset.disjoint_left.mp hd hy)
-          · exact Or.inl (le_antisymm (hu ▸ hCS) (hu ▸ Finset.union_subset hc hc'))
-          · exact Or.inr (Or.inl ⟨hC, hleft hCS hc'⟩)
-        · rcases hlam C hC D₂ h₂ with hc' | hc' | hc'
-          · exact Or.inr (Or.inr ⟨hC, hc'⟩)
-          · exact Or.inr (Or.inr ⟨hC, hleft (Finset.union_comm D₁ D₂ ▸ hCS) hc⟩)
-          · rcases Finset.mem_union.mp (hCS hx) with hx' | hx'
-            · exact absurd hx' (Finset.disjoint_left.mp hc hx)
-            · exact absurd hx' (Finset.disjoint_left.mp hc' hx)
+        rcases eq_union_or_subset_of_subset_union hH hC h₁ h₂ hd hCS with h | h | h
+        · exact Or.inl (h.trans hu)
+        · exact Or.inr (Or.inl ⟨hC, h⟩)
+        · exact Or.inr (Or.inr ⟨hC, h⟩)
   · obtain ⟨a, rfl⟩ : ∃ a, S = {a} := by
       rw [← Finset.card_eq_one]
       have := hSne.card_pos; omega
@@ -555,6 +565,13 @@ private theorem ancestor_unique {V : Type} {G : SimpleGraph V} (hG : G.IsTree) {
     subst hc
     exact parent_unique (s := s) hG hax.symm hay.symm (by omega) (by omega)
 
+/-- A neighbor `v` of `u` one step farther from `s` than `u` lies beyond `u` seen from `s`. -/
+private theorem beyond_of_adj_succ {V : Type} {G : SimpleGraph V} {s u v : V} (h : G.Adj u v)
+    (hd : G.dist s v = G.dist s u + 1) : Beyond G s u v := by
+  unfold Beyond
+  rw [SimpleGraph.dist_eq_one_iff_adj.mpr h]
+  omega
+
 private theorem exists_ancestor {V : Type} {G : SimpleGraph V} (hG : G.Connected) (s : V) :
     ∀ n y, G.dist s y = n → ∀ k ≤ n, ∃ z, G.dist s z = k ∧ Beyond G s z y := by
   intro n
@@ -566,10 +583,7 @@ private theorem exists_ancestor {V : Type} {G : SimpleGraph V} (hG : G.Connected
     · have hys : y ≠ s := by rintro rfl; simp at hy
       obtain ⟨p, hp, hdp⟩ := SimpleGraph.exists_parent hG hys
       obtain ⟨z, hz, hzb⟩ := ih p (by omega) k (by omega)
-      refine ⟨z, hz, beyond_trans hG hzb ?_⟩
-      unfold Beyond
-      rw [SimpleGraph.dist_comm (u := p), SimpleGraph.dist_eq_one_iff_adj.mpr hp]
-      omega
+      exact ⟨z, hz, beyond_trans hG hzb (beyond_of_adj_succ hp.symm hdp.symm)⟩
     · exact ⟨y, by omega, beyond_self G s y⟩
 
 private theorem beyond_chain {V : Type} {G : SimpleGraph V} (hG : G.IsTree) {s x y w : V}
@@ -705,12 +719,8 @@ private theorem exists_leaf_beyond {V : Type} [Fintype V] {G : SimpleGraph V}
   refine ⟨w, ?_, hws, hw.2⟩
   by_contra h1
   obtain ⟨c₁, c₂, hne, ha₁, -, hd₁, -, -⟩ := two_children hG (hdeg w h1) hws
-  have := hmax c₁ (by
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, beyond_trans hG.connected hw.2 ?_⟩
-    unfold Beyond
-    rw [SimpleGraph.dist_eq_one_iff_adj.mpr ha₁]
-    omega)
+  have := hmax c₁ (Finset.mem_filter.mpr
+    ⟨Finset.mem_univ _, beyond_trans hG.connected hw.2 (beyond_of_adj_succ ha₁ hd₁)⟩)
   omega
 
 
@@ -761,6 +771,36 @@ private theorem exists_root_nbr {X : Type} [Fintype X] [DecidableEq X]
       exact this
     exact this ▸ hzb
 
+private theorem cluster_nonempty {X : Type} [Fintype X] [DecidableEq X]
+    (T : UnrootedBinaryTree X) (a : X) {v : T.V} (hv : v ≠ T.label a) :
+    (cluster T a v).Nonempty := by
+  obtain ⟨u, hu1, hus, hub⟩ := exists_leaf_beyond T.isTree T.degree_eq_three hv
+  obtain ⟨x, rfl⟩ := exists_label T hu1
+  exact ⟨x, (cluster_mem T a v x).mpr ⟨fun h => hus (by rw [h]), hub⟩⟩
+
+private theorem cluster_mono {X : Type} [Fintype X] [DecidableEq X]
+    (T : UnrootedBinaryTree X) (a : X) {u v : T.V} (h : Beyond T.G (T.label a) u v) :
+    cluster T a v ⊆ cluster T a u := by
+  intro y hy
+  rw [cluster_mem] at hy ⊢
+  exact ⟨hy.1, beyond_trans T.isTree.connected h hy.2⟩
+
+/-- Two vertices whose clusters meet are comparable. -/
+private theorem beyond_of_meet {X : Type} [Fintype X] [DecidableEq X]
+    (T : UnrootedBinaryTree X) (a : X) {u v : T.V} {x : X} (hu : x ∈ cluster T a u)
+    (hv : x ∈ cluster T a v) (hd : T.G.dist (T.label a) u ≤ T.G.dist (T.label a) v) :
+    Beyond T.G (T.label a) u v := by
+  rw [cluster_mem] at hu hv
+  exact beyond_chain T.isTree hu.2 hv.2 hd
+
+private theorem exists_cluster_ne_root {X : Type} [Fintype X] [DecidableEq X]
+    (T : UnrootedBinaryTree X) (a : X) (v : T.V) :
+    ∃ w : T.V, w ≠ T.label a ∧ cluster T a w = cluster T a v := by
+  obtain ⟨r, hra, hr⟩ := exists_root_nbr T a
+  by_cases hv : v = T.label a
+  · exact ⟨r, hra.ne.symm, by rw [hr, hv, cluster_root]⟩
+  · exact ⟨v, hv, rfl⟩
+
 /-- The clusters of a tree seen from a leaf form a binary hierarchy on the other taxa
 (Semple & Steel 2003, Section 3.1). -/
 theorem isBinaryHierarchy_clusterSet {X : Type} [Fintype X] [DecidableEq X]
@@ -768,29 +808,19 @@ theorem isBinaryHierarchy_clusterSet {X : Type} [Fintype X] [DecidableEq X]
     IsBinaryHierarchy (Finset.univ.erase a) (clusterSet T a) := by
   have hG := T.isTree
   set s : T.V := (T.label a : T.V)
-  obtain ⟨r, hra, hr⟩ := exists_root_nbr T a
-  have hrs : r ≠ s := hra.ne.symm
+  obtain ⟨r, -, hr⟩ := exists_root_nbr T a
   have hmem : ∀ C, C ∈ clusterSet T a ↔ ∃ v, cluster T a v = C := by
     intro C; simp [clusterSet]
   have hsub : ∀ v, cluster T a v ⊆ Finset.univ.erase a := by
     intro v x hx
     rw [cluster_mem] at hx
     exact Finset.mem_erase.mpr ⟨hx.1, Finset.mem_univ _⟩
-  -- every cluster is the cluster of a vertex other than the root
-  have hnr : ∀ v, ∃ w, w ≠ s ∧ cluster T a w = cluster T a v := by
-    intro v
-    by_cases hv : v = s
-    · exact ⟨r, hrs, by rw [hr, hv, cluster_root]⟩
-    · exact ⟨v, hv, rfl⟩
   refine ⟨(hmem _).mpr ⟨r, hr⟩, ?_, ?_, ?_, ?_⟩
   · intro C hC
     obtain ⟨v, rfl⟩ := (hmem C).mp hC
-    obtain ⟨w, hws, hw⟩ := hnr v
+    obtain ⟨w, hws, hw⟩ := exists_cluster_ne_root T a v
     rw [← hw]
-    refine ⟨?_, hsub w⟩
-    obtain ⟨u, hu1, hus, hub⟩ := exists_leaf_beyond hG T.degree_eq_three hws
-    obtain ⟨x, rfl⟩ := exists_label T hu1
-    exact ⟨x, (cluster_mem T a w x).mpr ⟨fun h => hus (by rw [h]), hub⟩⟩
+    exact ⟨cluster_nonempty T a hws, hsub w⟩
   · intro x hx
     exact (hmem _).mpr ⟨_, cluster_label T (Finset.ne_of_mem_erase hx)⟩
   · intro C hC D hD
@@ -798,24 +828,15 @@ theorem isBinaryHierarchy_clusterSet {X : Type} [Fintype X] [DecidableEq X]
     obtain ⟨v, rfl⟩ := (hmem D).mp hD
     by_cases hcommon : ∃ x, x ∈ cluster T a u ∧ x ∈ cluster T a v
     · obtain ⟨x, hxu, hxv⟩ := hcommon
-      rw [cluster_mem] at hxu hxv
       rcases le_total (T.G.dist s u) (T.G.dist s v) with hd | hd
-      · have huv := beyond_chain hG hxu.2 hxv.2 hd
-        right; left
-        intro y hy
-        rw [cluster_mem] at hy ⊢
-        exact ⟨hy.1, beyond_trans hG.connected huv hy.2⟩
-      · have hvu := beyond_chain hG hxv.2 hxu.2 hd
-        left
-        intro y hy
-        rw [cluster_mem] at hy ⊢
-        exact ⟨hy.1, beyond_trans hG.connected hvu hy.2⟩
+      · exact Or.inr (Or.inl (cluster_mono T a (beyond_of_meet T a hxu hxv hd)))
+      · exact Or.inl (cluster_mono T a (beyond_of_meet T a hxv hxu hd))
     · right; right
       rw [Finset.disjoint_left]
       exact fun x hxu hxv => hcommon ⟨x, hxu, hxv⟩
   · intro C hC hcard
     obtain ⟨v₀, rfl⟩ := (hmem C).mp hC
-    obtain ⟨v, hvs, hv⟩ := hnr v₀
+    obtain ⟨v, hvs, hv⟩ := exists_cluster_ne_root T a v₀
     rw [← hv] at hcard ⊢
     have hv3 : T.G.degree v = 3 := by
       apply T.degree_eq_three
@@ -850,28 +871,6 @@ theorem isBinaryHierarchy_clusterSet {X : Type} [Fintype X] [DecidableEq X]
 
 
 
-private theorem cluster_nonempty {X : Type} [Fintype X] [DecidableEq X]
-    (T : UnrootedBinaryTree X) (a : X) {v : T.V} (hv : v ≠ T.label a) :
-    (cluster T a v).Nonempty := by
-  obtain ⟨u, hu1, hus, hub⟩ := exists_leaf_beyond T.isTree T.degree_eq_three hv
-  obtain ⟨x, rfl⟩ := exists_label T hu1
-  exact ⟨x, (cluster_mem T a v x).mpr ⟨fun h => hus (by rw [h]), hub⟩⟩
-
-private theorem cluster_mono {X : Type} [Fintype X] [DecidableEq X]
-    (T : UnrootedBinaryTree X) (a : X) {u v : T.V} (h : Beyond T.G (T.label a) u v) :
-    cluster T a v ⊆ cluster T a u := by
-  intro y hy
-  rw [cluster_mem] at hy ⊢
-  exact ⟨hy.1, beyond_trans T.isTree.connected h hy.2⟩
-
-/-- Two vertices whose clusters meet are comparable. -/
-private theorem beyond_of_meet {X : Type} [Fintype X] [DecidableEq X]
-    (T : UnrootedBinaryTree X) (a : X) {u v : T.V} {x : X} (hu : x ∈ cluster T a u)
-    (hv : x ∈ cluster T a v) (hd : T.G.dist (T.label a) u ≤ T.G.dist (T.label a) v) :
-    Beyond T.G (T.label a) u v := by
-  rw [cluster_mem] at hu hv
-  exact beyond_chain T.isTree hu.2 hv.2 hd
-
 /-- The cluster of a child is a proper subset of the cluster of its parent. -/
 private theorem cluster_child_ne {X : Type} [Fintype X] [DecidableEq X]
     (T : UnrootedBinaryTree X) (a : X) {u c : T.V} (hus : u ≠ T.label a)
@@ -891,8 +890,7 @@ private theorem cluster_child_ne {X : Type} [Fintype X] [DecidableEq X]
     · exact ⟨c₁, hne, ha₁, hd₁⟩
   intro heq
   obtain ⟨x, hx⟩ := cluster_nonempty T a (hcs hd')
-  have hxu : x ∈ cluster T a u :=
-    cluster_mono T a (by unfold Beyond; rw [SimpleGraph.dist_eq_one_iff_adj.mpr ha']; omega) hx
+  have hxu : x ∈ cluster T a u := cluster_mono T a (beyond_of_adj_succ ha' hd') hx
   rw [← heq] at hxu
   rw [cluster_mem] at hx hxu
   exact hc'ne (ancestor_unique hG _ c' c rfl hx.2 hxu.2 (hd'.trans hd.symm))
@@ -908,18 +906,8 @@ private theorem cluster_injective {X : Type} [Fintype X] [DecidableEq X]
   by_contra hne
   obtain ⟨c, hc, hdc, hcb⟩ := exists_child_toward T.isTree.connected huv hne
   have h1 := cluster_mono T a hcb
-  have h2 := cluster_mono T a
-    (by unfold Beyond; rw [SimpleGraph.dist_eq_one_iff_adj.mpr hc]; omega :
-      Beyond T.G (T.label a) u c)
+  have h2 := cluster_mono T a (beyond_of_adj_succ hc hdc)
   exact cluster_child_ne T a hu hc hdc (le_antisymm h2 (h ▸ h1))
-
-private theorem exists_cluster_ne_root {X : Type} [Fintype X] [DecidableEq X]
-    (T : UnrootedBinaryTree X) (a : X) (v : T.V) :
-    ∃ w : T.V, w ≠ T.label a ∧ cluster T a w = cluster T a v := by
-  obtain ⟨r, hra, hr⟩ := exists_root_nbr T a
-  by_cases hv : v = T.label a
-  · exact ⟨r, hra.ne.symm, by rw [hr, hv, cluster_root]⟩
-  · exact ⟨v, hv, rfl⟩
 
 /-- No cluster lies strictly between the clusters of a parent and a child. -/
 private theorem no_cluster_between {X : Type} [Fintype X] [DecidableEq X]
@@ -1005,8 +993,7 @@ private theorem matchVertex_adj {X : Type} [Fintype X] [DecidableEq X]
   set v' := matchVertex T T' a h v
   have hu's : u' ≠ T'.label a := fun e => hu (hu'.mp e)
   have hv's : v' ≠ T'.label a := fun e => hv (hv'.mp e)
-  have hsub : cluster T a v ⊆ cluster T a u :=
-    cluster_mono T a (by unfold Beyond; rw [SimpleGraph.dist_eq_one_iff_adj.mpr huv]; omega)
+  have hsub : cluster T a v ⊆ cluster T a u := cluster_mono T a (beyond_of_adj_succ huv hd)
   have hne : cluster T a v ≠ cluster T a u := cluster_child_ne T a hu huv hd
   obtain ⟨x, hx⟩ := cluster_nonempty T a hv
   have hb : Beyond T'.G (T'.label a) u' v' := by
@@ -1029,7 +1016,7 @@ private theorem matchVertex_adj {X : Type} [Fintype X] [DecidableEq X]
   have h₁ : cluster T a v ⊆ cluster T a w := by rw [hw, ← hcv]; exact cluster_mono T' a hcb'
   have h₂ : cluster T a w ⊆ cluster T a u := by
     rw [hw, ← hcu]
-    exact cluster_mono T' a (by unfold Beyond; rw [SimpleGraph.dist_eq_one_iff_adj.mpr hc']; omega)
+    exact cluster_mono T' a (beyond_of_adj_succ hc' hdc')
   have h₁' : cluster T a v ≠ cluster T a w := by
     rw [hw, ← hcv]; exact fun e => hcv' (cluster_injective T' a hc's hv's e.symm)
   have h₂' : cluster T a w ≠ cluster T a u := by
@@ -1233,7 +1220,7 @@ private theorem isChild_iff_split {X : Type} [DecidableEq X] {S : Finset X}
     {H : Finset (Finset X)} (hH : IsBinaryHierarchy S H) {C D₁ D₂ : Finset X} (hC : C ∈ H)
     (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hu : D₁ ∪ D₂ = C) {D : Finset X}
     (hD : D ∈ H) : IsChild H D C ↔ D = D₁ ∨ D = D₂ := by
-  obtain ⟨-, hsub, -, hlam, -⟩ := hH
+  have ⟨_, hsub, _, hlam, _⟩ := hH
   have child : ∀ {A B : Finset X}, A ∈ H → B ∈ H → Disjoint A B → A ∪ B = C →
       IsChild H A C := by
     intro A B hA hB hAB hABC
@@ -1244,33 +1231,20 @@ private theorem isChild_iff_split {X : Type} [DecidableEq X] {S : Finset X}
     · have : y ∈ A := he ▸ hABC ▸ Finset.mem_union_right _ hy
       exact Finset.disjoint_left.mp hAB this hy
     · rcases hlam E hE C hC with h | h | h
-      · rcases hlam E hE B hB with h' | h' | h'
+      · rcases eq_union_or_subset_of_subset_union hH hE hA hB hAB (hABC ▸ h) with h' | h' | h'
+        · exact (h'.trans hABC).ge
+        · exact absurd (hAE.trans_le h') (lt_irrefl _)
         · exact absurd (h' (hAE.1 hz)) (Finset.disjoint_left.mp hAB hz)
-        · rw [← hABC]; exact Finset.union_subset hAE.1 h'
-        · have hEA : E ⊆ A := by
-            intro w hw
-            have := h hw
-            rw [← hABC, Finset.mem_union] at this
-            exact this.resolve_right (Finset.disjoint_left.mp h' hw)
-          exact absurd (hAE.trans_le hEA) (lt_irrefl _)
       · exact h
       · exact absurd (hABC ▸ Finset.mem_union_left _ hz) (Finset.disjoint_left.mp h (hAE.1 hz))
   have hc₁ := child h₁ h₂ hd hu
   have hc₂ := child h₂ h₁ hd.symm (Finset.union_comm D₂ D₁ ▸ hu)
   constructor
   · intro hc
-    obtain ⟨x, hx⟩ := (hsub D hD).1
-    rcases hlam D hD D₁ h₁ with h | h | h
+    rcases eq_union_or_subset_of_subset_union hH hD h₁ h₂ hd (hu ▸ hc.1.1) with h | h | h
+    · exact absurd (h.trans hu) hc.1.ne
     · exact Or.inl (isChild_unique hc hc₁ hD h₁ (Or.inl h))
-    · exact Or.inl (isChild_unique hc hc₁ hD h₁ (Or.inr h))
-    · rcases hlam D hD D₂ h₂ with h' | h' | h'
-      · exact Or.inr (isChild_unique hc hc₂ hD h₂ (Or.inl h'))
-      · exact Or.inr (isChild_unique hc hc₂ hD h₂ (Or.inr h'))
-      · have := hc.1.1 hx
-        rw [← hu, Finset.mem_union] at this
-        rcases this with h'' | h''
-        · exact absurd h'' (Finset.disjoint_left.mp h hx)
-        · exact absurd h'' (Finset.disjoint_left.mp h' hx)
+    · exact Or.inr (isChild_unique hc hc₂ hD h₂ (Or.inl h))
   · rintro (rfl | rfl)
     · exact hc₁
     · exact hc₂
@@ -1495,13 +1469,11 @@ private theorem hier_subset_beyond {X : Type} [DecidableEq X] {S : Finset X}
   have hpd : hierPar hH (some D) = some P := (hierPar_some_eq_some hH P D).mpr hPc
   have hadj : (parGraph none (hierPar hH)).Adj (some P) (some D) :=
     (parGraph_adj hpar).mpr (Or.inr ⟨Option.some_ne_none D, hpd⟩)
-  have h2 : Beyond (parGraph none (hierPar hH)) none (some P) (some D) := by
-    unfold Beyond
-    rw [SimpleGraph.dist_eq_one_iff_adj.mpr hadj, hdist, hdist]
-    have := hpar (some D) (Option.some_ne_none D)
-    rw [hpd] at this
-    omega
-  exact beyond_trans hG h1 h2
+  have hd : (parGraph none (hierPar hH)).dist none (some D) =
+      (parGraph none (hierPar hH)).dist none (some P) + 1 := by
+    rw [hdist, hdist, ← hpd]
+    exact (hpar (some D) (Option.some_ne_none D)).symm
+  exact beyond_trans hG h1 (beyond_of_adj_succ hadj hd)
 
 /-- Every binary hierarchy on the taxa other than `a` is the cluster set, seen from the leaf
 `a`, of some unrooted binary phylogenetic tree (vertices: the leaf `a` and the members of the

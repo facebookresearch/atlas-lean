@@ -14,7 +14,7 @@ Where $S(t) > 0$, the posterior hazard is the mixture $\lambda(t) = w(t)\,\lambd
 
 ## Remarks
 
-The source's claims beyond the statement above. Nuel, Lefebvre and Bouaziz (2017), Section 2.2, after Theorem 1: "Using Theorem 1, it is therefore possible to obtain $\mathbb P(\mathrm{FH})$ and *all* $\mathbb P(X_i\mid\mathrm{FH})$ by just recursively computing once all forward and backward quantities."
+The source's claims beyond the statement above. Nuel, Lefebvre and Bouaziz (2017), Section 2.2, after Theorem 1: by Theorem 1, one recursive pass that computes every forward and every backward quantity once yields $\mathbb P(\mathrm{FH})$ together with *all* the $\mathbb P(X_i\mid\mathrm{FH})$.
 
 ## Sources
 
