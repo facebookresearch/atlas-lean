@@ -32,7 +32,7 @@ At such a state, substituting this force into the two edge laws gives the edge v
 
 ## Remarks
 
-The source's claims beyond the statement above. Assume the stiffness-ratio condition of Lemma 1, so that $h$ has stable zeros $\omega_{10} > \omega_{30}$, let $f_{stress}$ be continuously differentiable with bounded positive derivative, and let $f_{mem}$, $\mu_A v L$ and the Lipschitz constant of $f_{stress}$ be small enough. The authors then report four stable steady states, with $(\omega, \hat\omega)$ equal to $(\omega_{CL}, \omega_{CL})$, $(\omega_{MY}, \omega_{MY})$, $(\omega_{CL}, \omega_{MY})$ or $(\omega_{MY}, \omega_{CL})$, where $\omega_{CL} = \omega_{10} + O(f_{mem} + \mu_A v L)$ and $\omega_{MY} = \omega_{30} + O(f_{mem} + \mu_A v L)$. By the edge speeds above, the two symmetric states are stationary and the two others are polarized and move (Section 6, Theorem 3 and Eqs. (21)–(26)).
+The source's claims beyond the statement above. Under the stiffness-ratio condition of Lemma 1, $h$ has stable zeros $\omega_{10} > \omega_{30}$. The theorem requires $f_{stress}\in C^1$ with $0<f'_{stress}\le C$ for some finite $C$, and takes the membrane force, $\mu_A vL$, and a Lipschitz bound for $f_{stress}$ all to be small. Under these assumptions the authors find four stable steady states, whose angle pairs $(\omega, \hat\omega)$ are $(\omega_{CL}, \omega_{CL})$, $(\omega_{MY}, \omega_{MY})$, $(\omega_{CL}, \omega_{MY})$ or $(\omega_{MY}, \omega_{CL})$, where $\omega_{CL} = \omega_{10} + O(f_{mem} + \mu_A v L)$ and $\omega_{MY} = \omega_{30} + O(f_{mem} + \mu_A v L)$. By the edge speeds above, for $v>0$, the unequal-angle states move; the equal-angle states are stationary (Section 6, Theorem 3 and Eqs. (21)–(26)).
 
 ## Depends on
 
