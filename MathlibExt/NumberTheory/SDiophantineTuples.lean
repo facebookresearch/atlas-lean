@@ -55,26 +55,35 @@ private theorem eq_pow_padicValNat_mul_pow_padicValNat {p q n : ℕ} (hp : p.Pri
       n.factorization.prod_of_support_subset hs (· ^ ·) (fun _ _ ↦ pow_zero _)
     _ = _ := Finset.prod_pair hpq
 
+private theorem lt_upper_product_quotient {a b c m u v : ℕ} (hab : a < b) (hc : 0 < c)
+    (hu : a * c + 1 = m * u) (hv : b * c + 1 = m * v) : c < v := by
+  have huv : u < v := by
+    have h := Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_right hab hc) 1
+    rw [hu, hv] at h
+    exact Nat.lt_of_mul_lt_mul_left h
+  have hcop : c.Coprime m := Nat.Coprime.of_dvd_right ⟨u, hu⟩ (by simp)
+  have hdvd : c ∣ v - u := by
+    apply hcop.dvd_of_dvd_mul_left
+    rw [Nat.mul_sub, ← hv, ← hu, Nat.add_sub_add_right, ← Nat.sub_mul]
+    exact Nat.dvd_mul_left c (b - a)
+  have hu' : 0 < u := by
+    cases u with
+    | zero => simp at hu
+    | succ u => exact Nat.succ_pos u
+  exact (Nat.le_of_dvd (Nat.sub_pos_of_lt huv) hdvd).trans_lt (by omega)
+
+-- The quotient bound is sharp: (1 * 4 + 1) / 5 = 1 and (6 * 4 + 1) / 5 = 5.
+example : 4 < 5 :=
+  lt_upper_product_quotient (a := 1) (b := 6) (c := 4) (m := 5) (u := 1) (v := 5)
+    (by decide) (by decide) rfl rfl
+
 -- Only the five products that occur in the ratio and divisibility estimates are needed.
 private theorem caseIV_bound_of_products {a b c d G T U : ℕ} (ha : 0 < a) (hbc : b < c)
     (hcd : c < d) (hT : 0 < T) (hs₁ : 35 ≤ a * b + 1) (hs₂ : a * c + 1 = (a * b + 1) * T)
     (hs₃ : 125 ≤ a * d + 1) (hs₅ : b * d + 1 = G * T) (hs₆ : c * d + 1 = G * U) :
     (b : ℝ) < 1042 / 1000 * T := by
   -- Cancel the common divisor G from cd + 1 and bd + 1: it is coprime to their shared d.
-  have hUT : T < U := by
-    have h : b * d + 1 < c * d + 1 := by
-      exact Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_right hbc (by omega)) 1
-    rw [hs₅, hs₆] at h
-    exact Nat.lt_of_mul_lt_mul_left h
-  have hG : G ∣ b * d + 1 := hs₅ ▸ dvd_mul_right G T
-  have hcop : d.Coprime G := Nat.Coprime.of_dvd_right hG (by simp)
-  have hdvd : d ∣ U - T := by
-    apply hcop.dvd_of_dvd_mul_left
-    rw [Nat.mul_sub, ← hs₆, ← hs₅, Nat.add_sub_add_right, ← Nat.sub_mul]
-    exact dvd_mul_left d (c - b)
-  have hdU : d < U := by
-    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hUT) hdvd
-    omega
+  have hdU : d < U := lt_upper_product_quotient hbc (by omega) hs₅ hs₆
   -- Cross-multiply both estimates for c / b, without introducing division.
   have har : 0 < (a : ℝ) := by exact_mod_cast ha
   have hTr : 0 < (T : ℝ) := by exact_mod_cast hT
@@ -193,28 +202,6 @@ public theorem sDiophantine_quadruple_caseIV_bound {p q a b c d : ℕ} (hp : p.P
     exact mul_right_comm _ _ _
   have hT : 0 < T := pow_pos hq.pos _
   simpa only [T, Nat.cast_pow] using caseIV_bound_of_products ha hbc hcd hT hs₁ hs₂ hs₃ hs₅ hs₆
-
-private theorem lt_upper_product_quotient {a b c m u v : ℕ} (hab : a < b) (hc : 0 < c)
-    (hu : a * c + 1 = m * u) (hv : b * c + 1 = m * v) : c < v := by
-  have huv : u < v := by
-    have h := Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_right hab hc) 1
-    rw [hu, hv] at h
-    exact Nat.lt_of_mul_lt_mul_left h
-  have hcop : c.Coprime m := Nat.Coprime.of_dvd_right ⟨u, hu⟩ (by simp)
-  have hdvd : c ∣ v - u := by
-    apply hcop.dvd_of_dvd_mul_left
-    rw [Nat.mul_sub, ← hv, ← hu, Nat.add_sub_add_right, ← Nat.sub_mul]
-    exact Nat.dvd_mul_left c (b - a)
-  have hu' : 0 < u := by
-    cases u with
-    | zero => simp at hu
-    | succ u => exact Nat.succ_pos u
-  exact (Nat.le_of_dvd (Nat.sub_pos_of_lt huv) hdvd).trans_lt (by omega)
-
--- The quotient bound is sharp: (1 * 4 + 1) / 5 = 1 and (6 * 4 + 1) / 5 = 5.
-example : 4 < 5 :=
-  lt_upper_product_quotient (a := 1) (b := 6) (c := 4) (m := 5) (u := 1) (v := 5)
-    (by decide) (by decide) rfl rfl
 
 private theorem caseIII_impossible_of_products {a b c d P B K M L : ℕ}
     (ha : 0 < a) (hab : a < b) (hbc : b < c) (hcd : c < d) (hP : 0 < P) (hB : 2 ≤ B)

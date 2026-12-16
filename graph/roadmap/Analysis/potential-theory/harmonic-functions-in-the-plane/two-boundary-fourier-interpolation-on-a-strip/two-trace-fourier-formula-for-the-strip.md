@@ -1,6 +1,6 @@
 # Two-trace Fourier formula for the strip
 
-For a strip of width $b>0$, let $G(\xi),H(\xi)$ be the lower and upper tangential Dirichlet data. For $0\le y\le b$ and $k=|\xi|>0$, the height mode interpolating the two data is
+Fix $b>0$, a nonzero real frequency $\xi$ and $k=|\xi|$. Suppose $U(\xi,\cdot)$ is continuous on $[0,b]$, twice differentiable on $(0,b)$, satisfies $U_{yy}=k^2U$ there and has endpoint values $G(\xi),H(\xi)\in\mathbb C$ at $0,b$. Then at each $0\le y\le b$,
 
 $$U(\xi,y)=\frac{\sinh(k(b-y))}{\sinh(kb)}G(\xi)+\frac{\sinh(ky)}{\sinh(kb)}H(\xi).$$
 

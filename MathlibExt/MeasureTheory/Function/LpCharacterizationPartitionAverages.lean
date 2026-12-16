@@ -94,6 +94,11 @@ private theorem endpoints {n : ℕ} {t : Fin (n + 1) → ℝ} (ht : IsPartition0
   · rw [← ht.1]; exact ht.2.2.monotone (Fin.zero_le _)
   · rw [← ht.2.1]; exact ht.2.2.monotone (Fin.le_last _)
 
+/-- Each cell of a partition of [0, 1] is contained in Ioc 0 1. -/
+private theorem cell_subset_Ioc {n : ℕ} {t : Fin (n + 1) → ℝ} (ht : IsPartition01 t) (i : Fin n) :
+    cell t i ⊆ Ioc 0 1 :=
+  Set.Ioc_subset_Ioc (endpoints ht i).1 (endpoints ht i).2.2
+
 private theorem pairwise_cell {n : ℕ} {t : Fin (n + 1) → ℝ} (ht : IsPartition01 t) :
     Pairwise (Function.onFun Disjoint (cell t)) := by
   have h {i j : Fin n} (hij : i < j) : Disjoint (cell t i) (cell t j) := by
@@ -110,9 +115,7 @@ private theorem iUnion_cell {n : ℕ} {t : Fin (n + 1) → ℝ} (ht : IsPartitio
   classical
   ext x
   constructor
-  · intro hx
-    obtain ⟨i, hi⟩ := mem_iUnion.mp hx
-    exact ⟨(endpoints ht i).1.trans_lt hi.1, hi.2.trans (endpoints ht i).2.2⟩
+  · exact fun hx => iUnion_subset (cell_subset_Ioc ht) hx
   · intro hx
     let s := Finset.univ.filter fun i : Fin (n + 1) => x ≤ t i
     have hm (i : Fin (n + 1)) : i ∈ s ↔ x ≤ t i := by simp [s]
@@ -205,9 +208,6 @@ private theorem steps_integral (f : ℝ → ℝ) (p : ℝ) (n : ℕ) :
     (∫⁻ x in Ioc 0 1, steps f p n x) =
       ENNReal.ofReal (∑ i : Fin (n + 1),
         (uniform n i.succ - uniform n i.castSucc) * (avg f (uniform n) i) ^ p) := by
-  have hs (i : Fin (n + 1)) : cell (uniform n) i ⊆ Ioc 0 1 :=
-    fun _ hx => ⟨(endpoints (uniform_partition n) i).1.trans_lt hx.1,
-      hx.2.trans (endpoints (uniform_partition n) i).2.2⟩
   simp only [steps]
   rw [lintegral_finsetSum (f := fun (i : Fin (n + 1)) x => (cell (uniform n) i).indicator
       (fun _ => ENNReal.ofReal ((avg f (uniform n) i) ^ p)) x) _
@@ -219,8 +219,8 @@ private theorem steps_integral (f : ℝ → ℝ) (p : ℝ) (n : ℕ) :
   apply Finset.sum_congr rfl
   intro i _
   have hmeas : MeasurableSet (cell (uniform n) i) := measurableSet_Ioc
-  rw [lintegral_indicator_const hmeas, Measure.restrict_apply hmeas, inter_eq_left.mpr (hs i),
-    cell, Real.volume_Ioc,
+  rw [lintegral_indicator_const hmeas, Measure.restrict_apply hmeas,
+    inter_eq_left.mpr (cell_subset_Ioc (uniform_partition n) i), cell, Real.volume_Ioc,
     ENNReal.ofReal_mul (sub_nonneg.mpr (endpoints (uniform_partition n) i).2.1.le), mul_comm]
 
 private theorem ae_steps_tendsto {f : ℝ → ℝ} {p : ℝ} (hp : 0 ≤ p)
@@ -310,13 +310,11 @@ theorem memLp_iff_bddAbove_partitionAverageSum
       simpa only [Real.norm_eq_abs, ENNReal.toReal_ofReal hp0.le] using
         (integrable_norm_rpow_iff h.aestronglyMeasurable hpne ENNReal.ofReal_ne_top).mpr h
     refine ⟨∫ x in Ioc 0 1, |f x| ^ p, fun n t ht => ?_⟩
-    have hsub (i : Fin n) : cell t i ⊆ Ioc 0 1 :=
-      fun _ hx => ⟨(endpoints ht i).1.trans_lt hx.1, hx.2.trans (endpoints ht i).2.2⟩
-    have hcell (i : Fin n) := hpint.mono_set (hsub i)
+    have hcell (i : Fin n) := hpint.mono_set (cell_subset_Ioc ht i)
     calc
       _ ≤ ∑ i : Fin n, ∫ x in cell t i, |f x| ^ p := by
         refine Finset.sum_le_sum fun i _ => jensen_cell ht hp.le i ?_ (hcell i)
-        exact hf.mono_set ((hsub i).trans Ioc_subset_Icc_self)
+        exact hf.mono_set ((cell_subset_Ioc ht i).trans Ioc_subset_Icc_self)
       _ = ∫ x in Ioc 0 1, |f x| ^ p := by
         rw [← integral_iUnion_fintype
           (fun i => (show MeasurableSet (cell t i) from measurableSet_Ioc))
