@@ -164,7 +164,7 @@ private theorem aux_restrict_normal
 
 /-- Eigenspaces of a continuous operator are closed. -/
 private theorem aux_eigenspace_closed
-    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (T : E →L[ℂ] E) (μ : ℂ) :
     IsClosed (Module.End.eigenspace (T : E →ₗ[ℂ] E) μ : Set E) := by
   have heq : Module.End.eigenspace (T : E →ₗ[ℂ] E) μ
@@ -180,7 +180,7 @@ private theorem aux_eigenspace_closed
 
 /-- The restriction of `T` to the orthogonal complement of all eigenspaces has no eigenvalues. -/
 private theorem aux_restrict_noEigen
-    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (T : E →L[ℂ] E)
     (hTK : ∀ x ∈ (⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)ᗮ,
       T x ∈ (⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)ᗮ) :

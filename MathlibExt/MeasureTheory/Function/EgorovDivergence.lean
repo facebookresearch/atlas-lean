@@ -45,7 +45,7 @@ $\varepsilon>0$ there is a measurable $E$ whose complement has measure less than
 and such that, for each real $t>0$, some $N$ satisfies $f_n(x)>t$ for all $n\ge N$ and
 $x\in E$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_uniformly_gt_on_of_tendsto_atTop {f : ℕ → X → ℝ} (hm : ∀ n, Measurable (f n))
     (h : ∀ x, Tendsto (fun n ↦ f n x) atTop atTop) {ε : ℝ} (hε : 0 < ε) :
     ∃ E : Set X, MeasurableSet E ∧ μ Eᶜ < ENNReal.ofReal ε ∧
@@ -68,7 +68,7 @@ $\varepsilon>0$, there is a measurable $E$ with $\mu(X\setminus E)<\varepsilon$ 
 for every negative real $t$ all sufficiently late $f_n$ are strictly below $t$ everywhere
 on $E$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_uniformly_lt_on_of_tendsto_atBot {f : ℕ → X → ℝ} (hm : ∀ n, Measurable (f n))
     (h : ∀ x, Tendsto (fun n ↦ f n x) atTop atBot) {ε : ℝ} (hε : 0 < ε) :
     ∃ E : Set X, MeasurableSet E ∧ μ Eᶜ < ENNReal.ofReal ε ∧
@@ -84,7 +84,7 @@ On the natural numbers with counting measure, the functions $f_n(k)=\mathbf 1_{\
 converge pointwise to zero. On no set whose complement has counting measure less than one
 does this convergence hold uniformly.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem counting_measure_not_almost_uniform :
     (∀ x : ℕ, Tendsto (fun n : ℕ ↦ ({n} : Set ℕ).indicator (fun _ ↦ (1 : ℝ)) x) atTop (𝓝 0)) ∧
       ∀ E : Set ℕ, Measure.count Eᶜ < 1 → ¬ TendstoUniformlyOn

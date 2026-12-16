@@ -83,7 +83,8 @@ private theorem inverse_singularValues {n : ℕ} (e : E ≃ₗ[𝕜] E) (hn : fi
 
 /-- **Singular values of the inverse in decreasing order.** For an invertible real or complex
 square matrix $A$ of size $n$, the singular value of $A^{-1}$ at zero-based index $i<n$ is
-$1/s_{n-1-i}(A)$. Each occurrence of a repeated singular value is included.
+$1/s_{n-1-i}(A)$, where $s_k(A)$ is the singular value of $A$ at zero-based index $k$
+in nonincreasing order, counting multiplicity.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024),
 §7E, Exercise 10, p. 279 (https://linear.axler.net/LADR4e.pdf#page=293), for the reversed

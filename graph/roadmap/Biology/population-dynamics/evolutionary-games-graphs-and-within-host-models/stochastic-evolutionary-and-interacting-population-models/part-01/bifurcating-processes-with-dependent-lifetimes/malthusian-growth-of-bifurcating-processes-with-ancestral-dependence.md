@@ -36,7 +36,7 @@ $$
 2L(\nu) = 1, \qquad \mathbb{E}[W] = C = -\frac{\alpha(\nu)}{4\nu L'(\nu)}, \qquad \alpha(\nu) = \int \alpha(\nu,u)\,\mu(du).
 $$
 
-**Comparison.** Under the hypotheses of Theorem 2.1 (a birth-stationary process with $\nu$ and $C$ positive and finite), if the lineage lifetimes $(T_{0^n})_{n\ge1}$ are associated (positively dependent) and $\nu^*, C^*$ are the parameters for independent lifetimes with the same marginals, then $\nu^* \le \nu$ and $C \le C^*$; for negatively associated lifetimes the inequalities reverse.
+**Comparison.** Under the hypotheses of Theorem 2.1 (a birth-stationary process with $\nu$ and $C$ positive and finite), if the lineage lifetimes $(T_{0^n})_{n\ge1}$ are associated (positively dependent) and $\nu^*, C^*$ are the parameters for independent lifetimes with the same marginals, then $\nu^* \le \nu$; the source also states $C\le C^*$ (and the reverse inequalities for negatively associated lifetimes), but $C\le C^*$ fails (root lifetime $1$, lineage lifetimes $X, X, 1, 1, \dots$ with $X$ uniform on $\{1,2\}$: $\nu=\nu^*=\log2$, $C=\tfrac5{16\nu}>C^*=\tfrac9{32\nu}$).
 
 In the i.i.d. case $L(\gamma) = \mathbb{E}[e^{-\gamma T}]$, $\alpha \equiv 1$, and the theorem reduces to the classical formulas.
 
