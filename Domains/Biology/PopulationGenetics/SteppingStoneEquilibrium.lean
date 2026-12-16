@@ -167,20 +167,21 @@ private lemma decaying_solution {α β l₂ l₄ m₂ m₄ : ℝ} (hβ : 0 < β)
 end Helpers
 
 /-- **Equilibrium correlations and variance of the stepping-stone model for any real mean.**
-Let $m_1 > 0$ and $m_\infty > 0$ with $m_1 + m_\infty \le 1$, and put $\alpha = 1 - m_1 - m_\infty$,
-$\beta = m_1 / 2$, $R_1 = \sqrt{(1 + \alpha)^2 - (2 \beta)^2}$,
-$R_2 = \sqrt{(1 - \alpha)^2 - (2 \beta)^2}$, $\lambda_2 = ((1 - \alpha) - R_2) / (2 \beta)$ and
-$\lambda_4 = -((1 + \alpha) - R_1) / (2 \beta)$. Then $0 < \lambda_2 < 1$ and $-1 < \lambda_4 < 0$.
-A real sequence $(r_k)_{k \ge 0}$ with $r_0 = 1$ and $r_k \to 0$ as $k \to \infty$ that satisfies
+Let the nearest-neighbor and long-range migration rates $m_1 > 0$ and $m_\infty > 0$ satisfy
+$m_1 + m_\infty \le 1$, and put $\alpha = 1 - m_1 - m_\infty$, $\beta = m_1 / 2$,
+$R_1 = \sqrt{(1 + \alpha)^2 - (2 \beta)^2}$, $R_2 = \sqrt{(1 - \alpha)^2 - (2 \beta)^2}$,
+$\lambda_2 = ((1 - \alpha) - R_2) / (2 \beta)$ and $\lambda_4 = -((1 + \alpha) - R_1) / (2 \beta)$.
+Then $0 < \lambda_2 < 1$ and $-1 < \lambda_4 < 0$. A real correlation sequence $(r_k)_{k \ge 0}$
+with $r_0 = 1$ and $r_k \to 0$ as $k \to \infty$ that satisfies the interior equilibrium equation
 $(\alpha^2 + 2 \beta^2 - 1) r_k + 2 \alpha \beta (r_{k+1} + r_{k-1}) +
-\beta^2 (r_{k+2} + r_{k-2}) = 0$ for every $k \ge 2$ and
+\beta^2 (r_{k+2} + r_{k-2}) = 0$ for every $k \ge 2$ and the boundary equation
 $(\alpha^2 + 2 \beta^2 - 1) r_1 + 2 \alpha \beta (r_2 + 1) + \beta^2 (r_3 + r_1) = 0$ is
 $r_k = C_2 \lambda_2^k + C_4 \lambda_4^k$ for every $k$, with $C_2 = R_1 / (R_1 + R_2)$ and
-$C_4 = R_2 / (R_1 + R_2)$. For such a sequence, any $N_e > 0$ and any real numbers $\bar p$ and
-$V_p$ with
-$V_p (1 - \alpha^2 - 4 \alpha \beta r_1 - 2 \beta^2 (1 + r_2) + 1 / (2 N_e)) =
-\bar p (1 - \bar p) / (2 N_e)$ satisfy $V_p = \bar p (1 - \bar p) / (1 + 2 N_e C_0)$, where
-$C_0 = 2 R_1 R_2 / (R_1 + R_2)$; no bound on $\bar p$ is needed.
+$C_4 = R_2 / (R_1 + R_2)$. For such a sequence, an effective population size $N_e > 0$, a mean
+allele frequency $\bar p$, here any real number, and a variance $V_p$ that satisfy the variance
+equation $V_p (1 - \alpha^2 - 4 \alpha \beta r_1 - 2 \beta^2 (1 + r_2) + 1 / (2 N_e)) =
+\bar p (1 - \bar p) / (2 N_e)$ have $V_p = \bar p (1 - \bar p) / (1 + 2 N_e C_0)$, where
+$C_0 = 2 R_1 R_2 / (R_1 + R_2)$.
 
 Source: [M. Kimura and G. H. Weiss, *The stepping stone model of population structure and the
 decrease of genetic correlation with distance* (Genetics 49 (1964), pp. 563–564, equations
