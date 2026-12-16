@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/scheme-module-linear/base-ring-to-sections.md"}], "id": "af_d08ded367967c87f1600df58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SchemeModuleLinear.baseRingToSections"}}]}

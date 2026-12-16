@@ -1,0 +1,218 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+public import MathlibExt.NumberTheory.MockThetaCoefficients
+public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
+public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
+
+/-!
+# Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
+
+Statements from Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of
+Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
+`eulerProduct_p_dissection` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`, the statement
+`eulerProduct_cube_p_dissection` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, the statement
+`mockThetaV_coeff_six_mul_add_five_mod_three` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`, and the
+statement `mockThetaV_six_mul_add_five_eq_sum_regular` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular`.
+
+`f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
+Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
+identities between them are stated with denominators cleared. The paper's restricted
+partition functions `b_k^r(n)` and `p̄_r(n)` are, by its equations (7) and (8), the
+coefficients of `(f_k / f_1)^r` and `(f_2 / f_1^2)^r`, and are written that way. A
+congruence `F ≡ G (mod M)` of power series is stated coefficientwise.
+-/
+
+open PowerSeries
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+local notation "𝔣" => qEulerProduct
+
+/-- **Generating function for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the
+coefficient of $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
+$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
+$f_1 f_2 \sum_{n \ge 0} P_v(2n+1) q^n = f_4^3$, that is,
+$\sum_{n \ge 0} P_v(2n+1) q^n = f_4^3 / (f_1 f_2)$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 1 (`integers-2025-A72-thm-1`). -/
+public theorem_wanted mockThetaV_odd_generatingFunction :
+    𝔣 1 * 𝔣 2 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaV) = 𝔣 4 ^ 3
+
+/-- **Infinite family of congruences modulo 2 for $v(q)$.** Let $P_v(n)$ be the coefficient of
+$q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
+$f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 3$ be a prime whose Legendre symbol
+$\left(\frac{-2}{p}\right)$ equals $-1$, and let $\alpha \ge 0$ be an integer. Then the integer
+power series $f_1 \sum_{n \ge 0} P_v\bigl(2 p^{2\alpha} n + (3 p^{2\alpha} + 1)/4\bigr) q^n$ and
+$f_2 f_4^2$ have congruent coefficients modulo $2$. Moreover, for every $n \ge 0$ and every $j$
+with $1 \le j \le p - 1$,
+$P_v\bigl(2 p^{2\alpha+2} n + 2 p^{2\alpha+1} j + (3 p^{2\alpha+2} + 1)/4\bigr) \equiv 0 \pmod 2$.
+
+The divisions by $4$ are exact since $p^2 \equiv 1 \pmod 8$. Since $f_1$ has an inverse with
+integer coefficients, the first congruence says that
+$\sum_{n \ge 0} P_v(2 p^{2\alpha} n + (3 p^{2\alpha} + 1)/4) q^n \equiv \psi(q) \psi(q^2) \pmod 2$,
+where $\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$, so that $\psi(q) \psi(q^2) = f_2 f_4^2 / f_1$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 2 (ii), Equations (21) and (22)
+(`integers-2025-A72-thm-2`). -/
+public theorem_wanted mockThetaV_congruences_mod_two (p α : ℕ) [Fact p.Prime] (hp : 3 ≤ p)
+    (hleg : legendreSym p (-2) = -1) :
+    (∀ i, coeff i (𝔣 1 * PowerSeries.mk (fun n =>
+        coeff (2 * p ^ (2 * α) * n + (3 * p ^ (2 * α) + 1) / 4) mockThetaV)) ≡
+      coeff i (𝔣 2 * 𝔣 4 ^ 2) [ZMOD 2]) ∧
+    ∀ j n, 1 ≤ j → j ≤ p - 1 →
+      coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j + (3 * p ^ (2 * α + 2) + 1) / 4)
+        mockThetaV ≡ 0 [ZMOD 2]
+
+/-- **Infinite family of congruences modulo 6 for $v(q)$.** Let $P_v(n)$ be the coefficient of
+$q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
+$f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime whose Legendre symbol
+$\left(\frac{-18}{p}\right)$ equals $-1$, and let $\alpha \ge 0$ be an integer. Then for every
+$n \ge 0$, $P_v\bigl(6 p^{2\alpha} n + (19 p^{2\alpha} + 1)/4\bigr)$ is congruent modulo $6$ to
+the coefficient of $q^n$ in $3 f_1 f_6^3$. Moreover, for every $n \ge 0$ and every $j$ with
+$1 \le j \le p - 1$,
+$P_v\bigl(6 p^{2\alpha+2} n + 6 p^{2\alpha+1} j + (19 p^{2\alpha+2} + 1)/4\bigr) \equiv 0 \pmod 6$.
+
+The divisions by $4$ are exact since $p^2 \equiv 1 \pmod 8$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 2 (iii), Equations (23) and (24)
+(`integers-2025-A72-thm-2`). -/
+public theorem_wanted mockThetaV_congruences_mod_six (p α : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
+    (hleg : legendreSym p (-18) = -1) :
+    (∀ i, coeff (6 * p ^ (2 * α) * i + (19 * p ^ (2 * α) + 1) / 4) mockThetaV ≡
+      coeff i (3 * 𝔣 1 * 𝔣 6 ^ 3) [ZMOD 6]) ∧
+    ∀ j n, 1 ≤ j → j ≤ p - 1 →
+      coeff (6 * p ^ (2 * α + 2) * n + 6 * p ^ (2 * α + 1) * j +
+        (19 * p ^ (2 * α + 2) + 1) / 4) mockThetaV ≡ 0 [ZMOD 6]
+
+/-- **Sum formula for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the coefficient
+of $q^n$ in the eighth-order mock theta function $v(q)$, for $k \ge 1$ let
+$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_4^1(k)$ be the coefficient of $q^k$ in the
+integer power series $f_4 / f_1$. Then for every $n \ge 0$,
+$P_v(2n+1) = \sum_{m \ge 0,\ m(m+1) \le n} b_4^1\bigl(n - m(m+1)\bigr)$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 3 (`integers-2025-A72-thm-3`). -/
+public theorem_wanted mockThetaV_odd_eq_sum_regular (n : ℕ) :
+    coeff (2 * n + 1) mockThetaV =
+      ∑ m ∈ (Finset.range (n + 1)).filter (fun m => m * (m + 1) ≤ n),
+        coeff (n - m * (m + 1)) (𝔣 4 * invOfUnit (𝔣 1) 1)
+
+/-- **Generating function for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$
+be the coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, and for
+$k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
+$f_1^2 f_3 \sum_{n \ge 0} P_\sigma(2n+1) q^n = f_2^2 f_6^2$, that is,
+$\sum_{n \ge 0} P_\sigma(2n+1) q^n = f_2^2 f_6^2 / (f_1^2 f_3)$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 5 (`integers-2025-A72-thm-5`). -/
+public theorem_wanted mockThetaSigma_odd_generatingFunction :
+    𝔣 1 ^ 2 * 𝔣 3 * PowerSeries.mk (fun n => coeff (2 * n + 1) mockThetaSigma) =
+      𝔣 2 ^ 2 * 𝔣 6 ^ 2
+
+/-- **Congruences modulo 2 for the mock theta function $\sigma$.** Write
+$\sigma(q) = \sum_{n \ge 0} P_\sigma(n) q^n$ for the sixth-order mock theta function $\sigma$ and
+let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol
+$\left(\frac{-2}{p}\right) = -1$ and let $\alpha \ge 0$ be an integer. Then, coefficientwise,
+$$
+f_3 \sum_{n \ge 0} P_\sigma\Bigl(2 p^{2\alpha} n + \frac{11 p^{2\alpha} + 1}{12}\Bigr) q^n
+\equiv f_2 f_6^2 \pmod 2,
+$$
+and for all integers $n \ge 0$ and all integers $j$ with $1 \le j \le p - 1$,
+$$
+P_\sigma\Bigl(2 p^{2\alpha+2} n + 2 p^{2\alpha+1} j + \frac{11 p^{2\alpha+2} + 1}{12}\Bigr)
+\equiv 0 \pmod 2.
+$$
+
+Since $f_2 f_6^2 / f_3 = f_2 \psi(q^3)$ with $\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$, the first
+congruence says that the series of $P_\sigma(2 p^{2\alpha} n + (11 p^{2\alpha} + 1)/12)$ is
+congruent to $f_2 \psi(q^3)$ modulo $2$. The division by $12$ is exact since
+$p^2 \equiv 1 \pmod{24}$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 6 (`integers-2025-A72-thm-6`). -/
+public theorem_wanted mockThetaSigma_congruences_mod_two (p α : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
+    (hleg : legendreSym p (-2) = -1) :
+    (∀ i, coeff i (𝔣 3 * PowerSeries.mk (fun n =>
+        coeff (2 * p ^ (2 * α) * n + (11 * p ^ (2 * α) + 1) / 12) mockThetaSigma)) ≡
+      coeff i (𝔣 2 * 𝔣 6 ^ 2) [ZMOD 2]) ∧
+    ∀ j n, 1 ≤ j → j ≤ p - 1 →
+      coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j +
+        (11 * p ^ (2 * α + 2) + 1) / 12) mockThetaSigma ≡ 0 [ZMOD 2]
+
+/-- **Sum formula for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$ be the
+coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, for $k \ge 1$ let
+$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_2^2(k)$ be the coefficient of $q^k$ in the
+integer power series $(f_2 / f_1)^2$. Then for every $n \ge 0$,
+$P_\sigma(2n+1) = \sum_{m \ge 0,\ (3m^2+3m)/2 \le n} b_2^2\bigl(n - (3m^2+3m)/2\bigr)$.
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 7 (`integers-2025-A72-thm-7`). -/
+public theorem_wanted mockThetaSigma_odd_eq_sum_regular (n : ℕ) :
+    coeff (2 * n + 1) mockThetaSigma =
+      ∑ m ∈ (Finset.range (n + 1)).filter (fun m => (3 * m ^ 2 + 3 * m) / 2 ≤ n),
+        coeff (n - (3 * m ^ 2 + 3 * m) / 2) ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 2)
+
+/-- **Even-index coefficients of the mock theta function $\lambda$.** Write
+$\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
+let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_2^3(m)$ be the coefficient of $q^m$ in
+$(f_2/f_1)^3$. Then for every $n \ge 0$,
+$$
+P_\lambda(2n) = b_2^3(n) + 2 \sum_{k \ge 1,\ 3k^2 \le n} (-1)^k b_2^3(n - 3k^2).
+$$
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 8 (`integers-2025-A72-thm-8`). -/
+public theorem_wanted mockThetaLambda_even_eq_sum_regular (n : ℕ) :
+    coeff (2 * n) mockThetaLambda =
+      coeff n ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3) +
+        2 * ∑ k ∈ (Finset.Icc 1 n).filter (fun k => 3 * k ^ 2 ≤ n),
+          (-1) ^ k * coeff (n - 3 * k ^ 2) ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3)
+
+/-- **Coefficients of the mock theta function $\lambda$ at indices $6n+2$.** Write
+$\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
+let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $\overline{p}_3(j)$ be the coefficient of
+$q^j$ in $(f_2/f_1^2)^3$. Then for every $n \ge 0$,
+$$
+P_\lambda(6n+2) = 3 \sum_{m \ge 0,\ 3m(m+1)/2 \le n} (-1)^m (2m+1)\,
+\overline{p}_3\bigl(n - 3m(m+1)/2\bigr) +
+6 \sum_{m \ge 0} \sum_{k \ge 1,\ 3k^2 + 3m(m+1)/2 \le n} (-1)^{m+k} (2m+1)\,
+\overline{p}_3\bigl(n - 3k^2 - 3m(m+1)/2\bigr).
+$$
+
+Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
+Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 9 (`integers-2025-A72-thm-9`). -/
+public theorem_wanted mockThetaLambda_six_mul_add_two_eq_sum_overpartition (n : ℕ) :
+    coeff (6 * n + 2) mockThetaLambda =
+      3 * ∑ m ∈ (Finset.range (n + 1)).filter (fun m => 3 * m * (m + 1) / 2 ≤ n),
+          (-1) ^ m * (2 * m + 1 : ℤ) *
+            coeff (n - 3 * m * (m + 1) / 2) ((𝔣 2 * invOfUnit (𝔣 1 ^ 2) 1) ^ 3) +
+        6 * ∑ m ∈ Finset.range (n + 1), ∑ k ∈ (Finset.Icc 1 n).filter
+            (fun k => 3 * k ^ 2 + 3 * m * (m + 1) / 2 ≤ n),
+          (-1) ^ (m + k) * (2 * m + 1 : ℤ) *
+            coeff (n - 3 * k ^ 2 - 3 * m * (m + 1) / 2) ((𝔣 2 * invOfUnit (𝔣 1 ^ 2) 1) ^ 3)
+
+end
+
+end MetaMathlibExt

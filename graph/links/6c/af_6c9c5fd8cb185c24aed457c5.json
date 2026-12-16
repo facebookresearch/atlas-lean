@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/hahn-series/expansion-and-decimation-of-laurent-series/expand.md"}], "id": "af_6c9c5fd8cb185c24aed457c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentSeries.expand"}}]}

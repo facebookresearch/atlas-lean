@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/observed-pmf.md"}], "id": "af_64ce18ce05dd060c57e8f5d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.PairedSample.Experiment.observedPMF"}}]}

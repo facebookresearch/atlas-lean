@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-macs/duf-reduction.md"}], "id": "af_bd4533fb110531376983c873", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.dufReduction"}}]}

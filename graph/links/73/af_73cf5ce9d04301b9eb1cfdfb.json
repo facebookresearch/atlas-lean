@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/stability-of-equilibria/is-locally-attracting.md"}], "id": "af_73cf5ce9d04301b9eb1cfdfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.DelayEquilibriumStability.IsLocallyAttracting"}}]}

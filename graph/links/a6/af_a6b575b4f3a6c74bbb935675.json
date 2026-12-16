@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/explicit-bounds-for-the-nth-prime/nth-prime-lt-mul-log-nth-prime.md"}], "id": "af_a6b575b4f3a6c74bbb935675", "object": [{"location": {"declaration": "MetaMathlibExt.nthPrime_lt_mul_log_nthPrime"}}]}

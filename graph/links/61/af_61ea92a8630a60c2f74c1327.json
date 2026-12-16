@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/igusa-scheme/is-integral.md"}], "id": "af_61ea92a8630a60c2f74c1327", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.IgusaScheme.isIntegral"}}]}

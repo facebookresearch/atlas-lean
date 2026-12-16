@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measurable-spaces/measurable-spaces-of-matrices/measurable-matrix-inv.md"}], "id": "af_11a65649e63c69a81133374f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Matrix.Measurable.measurable_matrix_inv"}}]}

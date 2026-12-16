@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/factorial-prime-power-comparison/pow-factorization-factorial-lt-of-sq-le.md"}], "id": "af_4e88946e6702e3a3fe122fa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.pow_factorization_factorial_lt_of_sq_le"}}]}

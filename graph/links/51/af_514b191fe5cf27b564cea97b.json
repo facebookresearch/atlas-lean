@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-extend-scalars.md"}], "id": "af_514b191fe5cf27b564cea97b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IntermediateField.normal_extendScalars"}}]}

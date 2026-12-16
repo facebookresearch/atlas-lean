@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/compact-operator/adjoint.md"}], "id": "af_d87f68c09c68711c67b16fb4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCompactOperator.adjoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/disguised-toric-locus/toric-steady-states/sigma-map-apply.md"}], "id": "af_181fde9ca7d228085bc0b76b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.sigmaMap_apply"}}]}

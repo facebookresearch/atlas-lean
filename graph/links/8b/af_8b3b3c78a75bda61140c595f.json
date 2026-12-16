@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-02/lengths-of-pierce-and-engel-expansions/log2-sub-one-le-max-length.md"}], "id": "af_8b3b3c78a75bda61140c595f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EngelExpansion.log2_sub_one_le_maxLength"}}]}

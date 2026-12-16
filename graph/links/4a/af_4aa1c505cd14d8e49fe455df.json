@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/inequivalence-of-simple-functions/is-expr.md"}], "id": "af_4aa1c505cd14d8e49fe455df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.InequivalenceOfSimpleFunctions.IsExpr"}}]}

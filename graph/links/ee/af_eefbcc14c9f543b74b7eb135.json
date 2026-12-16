@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/tendsto-extinction-rate.md"}], "id": "af_eefbcc14c9f543b74b7eb135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.tendsto_extinctionRate"}}]}

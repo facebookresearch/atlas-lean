@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/fisher-yates-shuffle/randomly-permute.md"}], "id": "af_df3a03ab9c00a0000adc1dae", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.randomlyPermute"}}]}

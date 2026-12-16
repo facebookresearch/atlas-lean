@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/real-functions/absolutely-continuous-functions/mul-tent-ge.md"}], "id": "af_2ae55767b1f236ff89400026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Tent.mul_tent_ge"}}]}
