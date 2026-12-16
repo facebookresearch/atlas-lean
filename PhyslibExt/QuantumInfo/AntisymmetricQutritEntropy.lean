@@ -131,7 +131,7 @@ private lemma local_kernel : Dᴴ * D.submatrix twist id = (1 / 2 : ℂ) • P :
 private abbrev T (n : ℕ) := powMat (zip (Equiv.refl (R n)) (Equiv.refl (R n))) (Equiv.refl _) V
 private lemma T_iso (n) : (T n)ᴴ * T n = 1 := by rw [T, pow_adj, pow_mul, V_iso, pow_id]
 /-- **Tensor power of the antisymmetric qutrit space.** The space is the complex span of
-all products of the three normalized skew qutrit-pair basis vectors. Its amplitudes are
+all products of the three normalized antisymmetric qutrit-pair basis vectors. Its amplitudes are
 indexed by Alice's word and Bob's word; arbitrary superpositions across sites are allowed.
 
 Source: F. Yura, *Entanglement Cost of Three-Level Antisymmetric States*, J. Phys. A 36
@@ -150,8 +150,9 @@ private lemma iso_length {α β : Type*} [Fintype α] [Fintype β] [DecidableEq 
     (A : Matrix β α ℂ) (h : Aᴴ * A = 1) (v : α → ℂ) :
     ∑ j, ‖(A *ᵥ v) j‖ ^ 2 = ∑ i, ‖v i‖ ^ 2 := by
   apply Complex.ofReal_injective; rw [← vv, ← vv, transport]; dsimp only [quad]; rw [h, one_mulVec]
-/-- **Antisymmetric encoding.** On a single logical qutrit the isometry sends
-$V|i\rangle=(|i+1,i+2\rangle-|i+2,i+1\rangle)/\sqrt{2}$, with labels modulo three.
+/-- **Antisymmetric encoding.** On a single logical qutrit the isometry $V$ sends
+$|i\rangle$ to $(|i+1,i+2\rangle-|i+2,i+1\rangle)/\sqrt{2}$, with labels modulo three and
+the first label being Alice's qutrit.
 The many-site encoding is $V^{\otimes n}$, regrouped with all Alice indices first.
 
 Source: F. Yura, J. Phys. A 36 (2003), no. 15, L237–L242,
@@ -167,9 +168,9 @@ private lemma from_space {n} (ψ : Ket (R n × R n)) (h : ψ.vec ∈ antisymmetr
   change T n *ᵥ v = ψ.vec at hv
   exact ⟨⟨v, by rw [← iso_length _ (T_iso n) v, hv]; exact ψ.normalized'⟩, Ket.ext (congrFun hv)⟩
 
-/-- **Logical parametrization of the antisymmetric space.** Each normalized physical ket in
-this space is the encoding of a normalized ket on the logical qutrits. The logical ket need
-not be a product across the sites.
+/-- **Logical parametrization of the antisymmetric space.** A normalized ket on $n$ qutrit
+pairs lies in the $n$-fold antisymmetric space if and only if it is the encoding of a
+normalized ket on $n$ logical qutrits. The logical ket need not be a product across the sites.
 
 Source: F. Yura, J. Phys. A 36 (2003), no. 15, L237–L242,
 [DOI](https://doi.org/10.1088/0305-4470/36/15/104), read in
@@ -373,9 +374,9 @@ private lemma product_reduced {n} (z : Fin n → Ket Q) :
   change _ = ∏ i, localMarginal (z i) (a i) (c i)
   simp_rw [← one_entry, Fintype.prod_sum]
 /-- **Sharpness on products of antisymmetric pairs.** For an independent logical ket at
-each site, Alice's marginal has only $0$ and $2^{-n}$ as possible eigenvalues; its purity
-is $2^{-n}$ and its entropy is $n\ln 2$. In particular, taking a computational basis ket
-at each site achieves both bounds.
+each site, the encoded ket lies in the $n$-fold antisymmetric space, and Alice's marginal
+has only $0$ and $2^{-n}$ as possible eigenvalues; its purity is $2^{-n}$ and its entropy is
+$n\ln 2$. In particular, this holds when each site carries a computational basis ket.
 
 Source: F. Yura, J. Phys. A 36 (2003), no. 15, L237–L242,
 [DOI](https://doi.org/10.1088/0305-4470/36/15/104), read in
@@ -400,8 +401,8 @@ public theorem product_attains {n : ℕ} (z : Fin n → Ket (Fin 3)) :
   obtain ⟨e, p, h⟩ := flat ρ _ eq
   exact ⟨in_space _, e, p, h.trans (log_half n)⟩
 
-/-- **One antisymmetric qutrit pair.** Every normalized ket in the single-pair space has
-marginal spectrum $(1/2,1/2,0)$, in some order, purity $1/2$ and entropy $\ln 2$.
+/-- **One antisymmetric qutrit pair.** For every normalized ket in the single-pair space,
+Alice's marginal has spectrum $(1/2,1/2,0)$, in some order, purity $1/2$ and entropy $\ln 2$.
 
 Source: F. Yura, J. Phys. A 36 (2003), no. 15, L237–L242,
 [DOI](https://doi.org/10.1088/0305-4470/36/15/104), read in
@@ -455,8 +456,7 @@ private lemma sym_avg (a : Q × Q) (f : Q × Q → ℂ) :
     Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 /-- **Two logical sites.** For any pure ket $z$ on two logical qutrits, the physical
 Alice marginal of its antisymmetric encoding has purity $(1+\operatorname{tr}\tau^2)/8$,
-where $\tau$ is the first logical qutrit's marginal. Product inputs attain $1/4$;
-entanglement between the logical sites makes the purity smaller.
+where $\tau$ is the first logical qutrit's marginal. Product inputs attain $1/4$.
 
 Source: F. Yura, J. Phys. A 36 (2003), no. 15, L237–L242,
 [DOI](https://doi.org/10.1088/0305-4470/36/15/104), read in
