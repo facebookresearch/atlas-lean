@@ -19,7 +19,7 @@ the `j`-function and the Fricke functions. -/
 private theorem exactSource (N : ℕ) [NeZero N] :
     jFunction ∈ levelNAlgebra N ∧
       ∀ v : Fin 2 → ZMod N, v ≠ 0 → frickeFunction N v ∈ levelNAlgebra N :=
-  ⟨Algebra.subset_adjoin (Or.inl rfl), fun _ hv => Algebra.subset_adjoin (Or.inr ⟨_, hv, rfl⟩)⟩
+  ⟨jFunction_mem_levelNAlgebra N, fun _ hv => frickeFunction_mem_levelNAlgebra N hv⟩
 
 /-- The Fricke generators of `levelNAlgebra N` are the Fricke functions at the labels in
 `nonzeroTorsionLabels N`, so the two label checks below constrain the generating set. -/

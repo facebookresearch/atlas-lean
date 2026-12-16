@@ -81,12 +81,6 @@ namespace AlgebraicCurve
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-namespace Place
-
-variable (v : Place K F)
-
-end Place
-
 namespace Divisor
 
 /-- The degree of the divisor `P - Q` of two places is the difference of their degrees. -/

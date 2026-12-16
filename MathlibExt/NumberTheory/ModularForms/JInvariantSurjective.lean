@@ -236,10 +236,10 @@ complex-differentiable on the upper half-plane (as a map of complex manifolds).
 
 Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
 Lecture 15, Theorem 15.8, p. 5 ("The j-function is holomorphic on H"). Here this is
-`WLight.mdifferentiable_of_mem_levelNAlgebra` for `jFunction ∈ levelNAlgebra 1`, not the
+`WLight.mdifferentiable_of_mem_levelNAlgebra` for `WLight.jFunction_mem_levelNAlgebra 1`, not the
 locally uniform convergence of the series for $g_2$, $g_3$. -/
 theorem mdifferentiable_jFunction : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jFunction :=
-  mdifferentiable_of_mem_levelNAlgebra (N := 1) (Algebra.subset_adjoin (Or.inl rfl))
+  mdifferentiable_of_mem_levelNAlgebra (N := 1) (jFunction_mem_levelNAlgebra 1)
 
 /-- **The $j$-function as an analytic function on $\{\operatorname{Im} z > 0\} \subseteq
 \mathbb{C}$.** `WLight.jFunction ∘ UpperHalfPlane.ofComplex` is analytic at every point of the
