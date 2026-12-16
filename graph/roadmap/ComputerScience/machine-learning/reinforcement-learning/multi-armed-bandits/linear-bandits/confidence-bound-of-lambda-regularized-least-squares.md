@@ -33,6 +33,7 @@ $$
 
 ## Proof depends on
 
+- [Inversion reverses the order of positive invertible elements of a C⋆-algebra](../../../../../Analysis/operator-algebras/powers-and-square-roots-of-positive-operators/inv-le-inv.md)
 - [Self-normalized bound for vector-valued martingales](../../sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [The information matrix is positive definite](../../../../../Analysis/control-theory/recursive-least-squares/pos-def-rls-information.md)
@@ -40,6 +41,6 @@ $$
 ## Sources
 
 - M. Valko, R. Munos, B. Kveton and T. Kocák, "Spectral bandits for smooth graph functions", in *Proceedings of the 31st International Conference on Machine Learning (ICML 2014)*, PMLR 32, 2014; the version read is hal-00986818v3, with the supplementary material, whose PDF pages are used here, <https://inria.hal.science/hal-00986818v3>: Section 2, the rewards and the noise (p. 3), Section 4, the estimate $\hat\alpha_t$ (p. 5), Lemmas 1 and 3 (p. 6), and the proof of Lemma 3 (p. 11).
-  - **The order of the quantifiers.** Lemma 3 states the bound for a fixed $x$ and a fixed $t$, with probability at least $1 - \delta$. Its proof gives it on the event of Lemma 1, which holds for all $t$ at once, and for every $x$ on that event. The proof of Theorem 1 uses that form, at the data-dependent $x_t$ for every $t$ (p. 7), and the page states it.
-  - **The noise.** The source takes $\varepsilon_t$ to be $R$-sub-Gaussian (p. 3). Its Lemma 1 is Theorem 1 of Y. Abbasi-Yadkori, D. Pál and Cs. Szepesvári, "Improved Algorithms for Linear Stochastic Bandits", NIPS 2011, which needs the conditional form above with $x_t$ measurable for $\mathcal{F}_{t-1}$; the page assumes it, as the proof does.
+  - **The order of the quantifiers.** Lemma 3 states the bound for a fixed $x$ and a fixed $t$, with probability at least $1 - \delta$. The page states it for all $t$ and all $x$ at once, the form the proof of Theorem 1 uses (p. 7).
+  - **The noise.** The source takes $\varepsilon_t$ to be $R$-sub-Gaussian (p. 3). Its Lemma 1 is Theorem 1 of Y. Abbasi-Yadkori, D. Pál and Cs. Szepesvári, "Improved Algorithms for Linear Stochastic Bandits", NIPS 2011, and the page assumes the conditional form above with $x_t$ measurable for $\mathcal{F}_{t-1}$.
   - **The Gram matrix.** The source writes $V_t = X_{t-1} X_{t-1}^{\mathsf T} + \Lambda$, where $X_{t-1}$ stacks the earlier vectors as rows (p. 6); the matrix it uses is the sum $\Lambda + \sum_{s < t} x_s x_s^{\mathsf T}$, as here, and as its Lemmas 4 and 5 write it (p. 6).
