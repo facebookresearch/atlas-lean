@@ -125,8 +125,8 @@ private lemma snoc_mem {n k j : ℕ} (hk : k % 2 = 0) (c : Fin k → ℕ) :
         exact ⟨fun h ↦ by dsimp [t] at h; omega, fun _ ↦ hl ▸ hj⟩
 
 /-- **Appending a peak to an even-length down/up composition.** For even $k$, the number
-of down/up compositions of weight $p+j$ and length $k+1$ ending in $j$ is the sum, over
-$0\le a<j$, of the numbers of length-$k$ compositions of $p$ ending in $a$. The empty
+of down/up compositions of weight $n+j$ and length $k+1$ ending in $j$ is the sum, over
+$0\le a<j$, of the numbers of length-$k$ down/up compositions of $n$ ending in $a$. The empty
 composition has weight zero and last part zero.
 
 Source: M. L. Nadji, M. Ahmia, D. F. Checa and J. L. Ramírez, *Arndt Compositions with
