@@ -407,7 +407,7 @@ private theorem best_worst_bounds {X : Type*} [Finite X]
 
 private theorem seg_gt_W {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
-    (_hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
+    (hI : SatisfiesIndependence R)
     (B W : StdSimplex ℝ X)
     (hbounds : ∀ p, R B p ∧ R p W)
     (hstrict : R B W ∧ ¬ R W B) :
@@ -427,7 +427,7 @@ private theorem seg_gt_W {X : Type*} [Finite X]
 
 private theorem seg_lt_B {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
-    (_hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
+    (hI : SatisfiesIndependence R)
     (B W : StdSimplex ℝ X)
     (hbounds : ∀ p, R B p ∧ R p W)
     (hstrict : R B W ∧ ¬ R W B) :
@@ -450,7 +450,7 @@ private theorem seg_lt_B {X : Type*} [Finite X]
 
 private theorem seg_strict_mono {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
-    (hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
+    (hI : SatisfiesIndependence R)
     (B W : StdSimplex ℝ X)
     (hbounds : ∀ p, R B p ∧ R p W)
     (hstrict : R B W ∧ ¬ R W B) :
@@ -464,7 +464,7 @@ private theorem seg_strict_mono {X : Type*} [Finite X]
   have hμ1 : (b - a) / (1 - a) ≤ 1 := by
     rw [div_le_one h1a]
     linarith
-  have hBmid := seg_lt_B R hR hI B W hbounds hstrict a ha0 ha1 ha1'
+  have hBmid := seg_lt_B R hI B W hbounds hstrict a ha0 ha1 ha1'
   have hkey := mix_mono_key a b ha0 ha1 hb0 hb1 hab B W
   constructor
   · have h := (hI B (mix a ha0 ha1 B W) (mix a ha0 ha1 B W)
@@ -514,7 +514,7 @@ private theorem seg_upper_cont {X : Type*} [Finite X]
       exact hpW ⟨(hbounds p).2, hc⟩
     have ha2 : (0 : ℝ) < a / 2 := by linarith
     have ha2le : a / 2 ≤ 1 := by linarith
-    have hseg := seg_gt_W R hR hI B W hbounds hstrict (a / 2) ha2.le ha2le ha2
+    have hseg := seg_gt_W R hI B W hbounds hstrict (a / 2) ha2.le ha2le ha2
     refine ⟨a / 2, ha2.le, ha2le, by linarith, ?_⟩
     constructor
     · exact hR.2 _ _ _ hseg.1 hWp
@@ -557,7 +557,7 @@ private theorem seg_lower_cont {X : Type*} [Finite X]
       exact hBp ⟨(hbounds p).1, hc⟩
     have ha2 : (a + 1) / 2 < 1 := by linarith
     have ha2ge : (0 : ℝ) ≤ (a + 1) / 2 := by linarith
-    have hseg := seg_lt_B R hR hI B W hbounds hstrict ((a + 1) / 2) ha2ge ha2.le ha2
+    have hseg := seg_lt_B R hI B W hbounds hstrict ((a + 1) / 2) ha2ge ha2.le ha2
     refine ⟨(a + 1) / 2, ha2ge, ha2.le, by linarith, ?_⟩
     constructor
     · exact hR.2 _ _ _ hpB hseg.1
@@ -584,7 +584,7 @@ private theorem exists_calibration {X : Type*} [Finite X]
     rcases eq_or_lt_of_le hle with heq | hlt
     · subst heq
       exact pref_refl R hR _
-    · exact (seg_strict_mono R hR hI B W hbounds hstrict a' a ha0' ha1' ha0 ha1 hlt).1
+    · exact (seg_strict_mono R hI B W hbounds hstrict a' a ha0' ha1' ha0 ha1 hlt).1
   have h0mem : (0 : ℝ) ∈ L := by
     change ∃ (h0 : (0 : ℝ) ≤ 0) (h1 : (0 : ℝ) ≤ 1), R p (mix 0 h0 h1 B W)
     refine ⟨le_rfl, zero_le_one, ?_⟩
@@ -620,7 +620,7 @@ private theorem exists_calibration {X : Type*} [Finite X]
     obtain ⟨hb0, hb1, hbp⟩ := hb
     by_contra hlt
     have hlt' : b < a := lt_of_not_ge hlt
-    have hst := seg_strict_mono R hR hI B W hbounds hstrict b a hb0 hb1 ha0 ha1 hlt'
+    have hst := seg_strict_mono R hI B W hbounds hstrict b a hb0 hb1 ha0 ha1 hlt'
     exact hst.2 (hR.2 _ _ _ hbp hpa)
   have hsup_le : sSup L ≤ sInf U := by
     apply csSup_le hLne
@@ -709,7 +709,7 @@ private theorem seg_mono_le {X : Type*} [Finite X]
   rcases eq_or_lt_of_le hle with heq | hlt
   · subst heq
     exact pref_refl R hR _
-  · exact (seg_strict_mono R hR hI B W hbounds hstrict a' a ha0' ha1' ha0 ha1 hlt).1
+  · exact (seg_strict_mono R hI B W hbounds hstrict a' a ha0' ha1' ha0 ha1 hlt).1
 
 /-- Expected utility of a point mass is the utility of that outcome. -/
 theorem expectedUtility_single {X : Type*} [Fintype X] (u : X → ℝ) (x : X) :
@@ -793,7 +793,7 @@ theorem exists_isExpectedUtilityRepresentation {X : Type*} [Fintype X]
         · intro hpq
           by_contra hlt
           have hlt' : γ p < γ q := lt_of_not_ge hlt
-          have hst := seg_strict_mono R hR hI B W hbounds hstrict (γ p) (γ q)
+          have hst := seg_strict_mono R hI B W hbounds hstrict (γ p) (γ q)
             (hγ0 p) (hγ1 p) (hγ0 q) (hγ1 q) hlt'
           have htrans : R (mix (γ p) (hγ0 p) (hγ1 p) B W)
               (mix (γ q) (hγ0 q) (hγ1 q) B W) :=
