@@ -51,6 +51,7 @@ example : ringCorrelationSusceptibility 2 (Real.log 2 / 2) 1 = (8 / 5 : ℝ) := 
   norm_num [coupling_log_two] at h0 h1
   unfold ringCorrelationSusceptibility
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_mul]
+  simp only [Nat.cast_zero, Nat.cast_one]
   rw [h0, h1]
   norm_num
 
