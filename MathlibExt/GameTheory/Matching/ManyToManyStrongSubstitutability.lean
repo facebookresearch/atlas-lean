@@ -32,7 +32,7 @@ a worse one. Substitutability (`IsSubstitutable`) asks this only of a set and it
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read).
+  Theoretical Economics 1 (2006), 233–273 (the published version) (not read; unverified).
 -/
 
 @[expose] public section
@@ -60,7 +60,7 @@ substitutable if every agent's preference is.
 
 Source: introduced here, for the strongly substitutable preferences of F. Echenique and J. Oviedo,
 *A theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006),
-233–273 (the published version, open access, the version read), Section 6.2, Definition 6.2
+233–273 (the published version) (not read; unverified), Section 6.2, Definition 6.2
 (p. 246), which is stated there for the subsets of a finite set of partners, and for preference
 profiles. -/
 def IsStronglySubstitutable (P : StrictTotalOrder (Finset α)) : Prop :=
@@ -152,7 +152,7 @@ $b \in \mathrm{Ch}(S \cup \{b\}, P(a))$.
 
 Source: derived here, for the discussion of strong substitutability in Section 6.3 (p. 247) of F.
 Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*, Theoretical
-Economics 1 (2006), 233–273 (the published version, open access, the version read), which
+Economics 1 (2006), 233–273 (the published version) (not read; unverified), which
 states, for agents without quotas and the subsets of a finite set of partners, that separability
 implies strong substitutability, and omits the proof. -/
 theorem isStronglySubstitutable_of_separable {P : StrictTotalOrder (Finset α)}
@@ -176,7 +176,7 @@ $b$, $b \in \mathrm{Ch}(S' \cup \{b\}, P(a))$ implies $b \in \mathrm{Ch}(S \cup 
 
 Source: derived here, for Proposition 6.3 and its proof in Section 6.2 (p. 246) of F. Echenique
 and J. Oviedo, *A theory of stability in many-to-many matching markets*, Theoretical Economics 1
-(2006), 233–273 (the published version, open access, the version read), which are stated there
+(2006), 233–273 (the published version) (not read; unverified), which are stated there
 for the subsets of a finite set of partners. -/
 theorem IsStronglySubstitutable.isSubstitutable {P : StrictTotalOrder (Finset α)}
     (h : IsStronglySubstitutable P) : IsSubstitutable P := by
