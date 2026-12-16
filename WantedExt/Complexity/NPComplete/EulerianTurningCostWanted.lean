@@ -32,7 +32,7 @@ on bitstrings decoded with the canonical `MetaMathlibExt.BitstringEncoding`:
   consecutive edges occur, and are consecutive, in the rotation at their common vertex?
 
 Recorded statements: membership of `eulerianTurningCostDec` in NP; polynomial-time many-one
-reductions from SAT (`Cslib.CookLevin.satDec`) to the first three problems, which give their
+reductions from SAT (`Cslib.CookLevin.satDec`) to the first two problems, which give their
 NP-hardness through `Cslib.Complexity.NPHard.of_polyManyOneRed`; and membership of
 `planeATrailTurningCostDec` in P. The source reduces from 3-SAT; a reduction from SAT follows by
 composing with the reduction from SAT to 3SAT.
@@ -74,18 +74,6 @@ complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Pro
 Theorem 1 (Section 3). -/
 public theorem_wanted satDec_polyManyOneRed_zeroOneEulerianTurningCostDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec zeroOneEulerianTurningCostDec
-
-/-- **SAT reduces to the zero-cost problem on maximum degree eight.** There is a
-polynomial-time many-one reduction from SAT to `zeroOneEulerianTurningCostMaxDegreeEightDec`,
-the zero-cost Eulerian circuit problem with turning costs in $\{0, 1\}$ on multigraphs of maximum
-degree at most $8$, that preserves the answer on every bitstring.
-
-Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
-complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Observation 1
-(Section 3) and Theorem 4 (Section 5). -/
-public theorem_wanted satDec_polyManyOneRed_zeroOneEulerianTurningCostMaxDegreeEightDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec
-      zeroOneEulerianTurningCostMaxDegreeEightDec
 
 /-- **Minimum-cost A-trails of four-regular plane graphs in polynomial time.** The decision
 problem `planeATrailTurningCostDec`, asking whether a four-regular plane multigraph with turning

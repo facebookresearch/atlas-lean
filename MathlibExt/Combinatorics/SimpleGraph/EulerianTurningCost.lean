@@ -1339,6 +1339,126 @@ theorem turningCost_eq_sum_transitionSystem [Fintype V] [DecidableEq V] [Decidab
   · intro t ht t' ht' h
     exact Prod.ext ((Finset.mem_filter.mp ht).2.trans (Finset.mem_filter.mp ht').2.symm) h
 
+/-- **An Eulerian circuit has zero cost exactly when all its transitions are free.**
+An Eulerian circuit on finitely many vertices has zero turning cost exactly when each of its
+transition pairs has zero cost, since every summand in the turning cost is nonnegative.
+
+Source: derived here. -/
+theorem turningCost_eq_zero_iff_transitionSystem [Finite V] [DecidableEq V] [DecidableEq E]
+    (w : TurningCosts V E) {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) :
+    p.turningCost w = 0 ↔ ∀ v, ∀ s ∈ p.transitionSystem v, w v s = 0 := by
+  let _ := Fintype.ofFinite V
+  rw [turningCost_eq_sum_transitionSystem w hp]
+  constructor
+  · intro h v s hs
+    have hv := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => zero_le)).mp h v (Finset.mem_univ v)
+    exact (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => zero_le)).mp hv s hs
+  · intro h
+    exact Finset.sum_eq_zero fun v _ => Finset.sum_eq_zero (h v)
+
+/-- **An Eulerian circuit has a constant edge label when every turn preserves it.**
+If an edge label is preserved at every transition of an Eulerian circuit, it is constant on
+all edges. In particular, no proper nonempty subset of edges can be closed under its transitions.
+The label formulation is derived here; the source uses the fact that the Eulerian circuit of the
+replacement graph cannot have more than one component.
+
+Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
+turning costs* (§5.2, proof of Theorem 4, p. 11)][ellisMonaghan2013turningCosts]. -/
+theorem edgeLabel_eq_of_transitionSystem [DecidableEq V] [DecidableEq E] {α : Type*}
+    {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) (label : E → α)
+    (h : ∀ (v : V) (e f : E), s(e, f) ∈ p.transitionSystem v → label e = label f)
+    (e f : E) : label e = label f := by
+  have hs (j : ℕ) (hj : j + 1 < p.edges.length) :
+      label (p.edges.getD j e) = label (p.edges.getD (j + 1) e) := by
+    apply h (p.support.getD ((j + 1) % p.edges.length) u)
+    refine (mem_transitionSystem_iff p e _ _).mpr ⟨j, by omega, rfl, ?_⟩
+    rw [Nat.mod_eq_of_lt (by omega : j < p.edges.length), Nat.mod_eq_of_lt hj]
+  have hconst (j : ℕ) (hj : j < p.edges.length) :
+      label (p.edges.getD j e) = label (p.edges.getD 0 e) := by
+    induction j with
+    | zero => rfl
+    | succ j ih => exact (hs j hj).symm.trans (ih (by omega))
+  have hlabel (a : E) : label a = label (p.edges.getD 0 e) := by
+    obtain ⟨j, hj, hja⟩ := List.mem_iff_getElem.mp (hp.2 a)
+    simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, hja] using hconst j hj
+  exact (hlabel e).trans (hlabel f).symm
+
+/-- **A closed parallel pair obstructs an Eulerian circuit using other edges.**
+If two parallel edges are paired at both ends and another edge exists, their turns would form
+an isolated two-edge circuit. They cannot both occur as such a pair in an Eulerian circuit.
+This two-edge criterion is derived here; the source rules out a disconnected circuit in its
+argument for the variable replacement.
+
+Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
+turning costs* (§5.2, proof of Theorem 4, p. 11)][ellisMonaghan2013turningCosts]. -/
+theorem false_of_closed_parallelPair [DecidableEq V] [DecidableEq E]
+    {u x y : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) {e f g : E}
+    (he : M.ends e = s(x, y)) (hf : M.ends f = s(x, y)) (hge : g ≠ e) (hgf : g ≠ f)
+    (hx : s(e, f) ∈ p.transitionSystem x) (hy : s(e, f) ∈ p.transitionSystem y) : False := by
+  have guard (v : V) (a b : E) (ht : s(a, b) ∈ p.transitionSystem v) (ha : a = e ∨ a = f) :
+      b = e ∨ b = f := by
+    have hT := isTransitionSystem_transitionSystem hp v
+    have haInc : M.Inc v a := by
+      obtain ⟨c, d, hcd, -, hc, hd⟩ := hT.1 _ ht
+      rcases Sym2.eq_iff.mp hcd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hc
+      · exact hd
+    have haEnds : M.ends a = s(x, y) := ha.elim (fun h => h ▸ he) (fun h => h ▸ hf)
+    have hv := (M.inc_iff v a).mp haInc
+    rw [haEnds, Sym2.mem_iff] at hv
+    have hpair : s(e, f) ∈ p.transitionSystem v := hv.elim (fun h => h ▸ hx) (fun h => h ▸ hy)
+    obtain ⟨t, -, huniq⟩ := hT.2 a haInc
+    have hsame := (huniq _ ⟨ht, Sym2.mem_mk_left _ _⟩).trans
+      (huniq _ ⟨hpair, Sym2.mem_iff.mpr ha⟩).symm
+    exact Sym2.mem_iff.mp (hsame ▸ Sym2.mem_mk_right a b)
+  have hpreserve (v : V) (a b : E) (ht : s(a, b) ∈ p.transitionSystem v) :
+      (a = e ∨ a = f) = (b = e ∨ b = f) := by
+    refine propext ⟨guard v a b ht, guard v b a ?_⟩
+    rwa [Sym2.eq_swap]
+  have hlabel := edgeLabel_eq_of_transitionSystem hp (fun a => a = e ∨ a = f) hpreserve e g
+  exact (Eq.mp hlabel (Or.inl rfl)).elim hge hgf
+
+/-- **Each incident edge has a mate in an Eulerian transition system.**
+A transition system induces an involution on the incident edges by taking each edge to its
+unique mate at the vertex. The mate is a different edge and the matched pair belongs to the
+transition system.
+
+Source: derived here. -/
+theorem exists_transitionMate {v : V} {T : Finset (Sym2 E)}
+    (hT : M.IsTransitionSystem v T) :
+    ∃ mate : {e // M.Inc v e} → {e // M.Inc v e}, Function.Involutive mate ∧
+      ∀ e, mate e ≠ e ∧ s(e.val, (mate e).val) ∈ T := by
+  classical
+  have hex (e : {e // M.Inc v e}) :
+      ∃! f : {e // M.Inc v e}, f ≠ e ∧ s(e.val, f.val) ∈ T := by
+    obtain ⟨t, ⟨ht, he⟩, huniq⟩ := hT.2 e.val e.prop
+    obtain ⟨a, b, rfl, hab, ha, hb⟩ := hT.1 t ht
+    have hmate : ∃ f : {e // M.Inc v e}, f ≠ e ∧ s(e.val, f.val) ∈ T := by
+      rcases Sym2.mem_iff.mp he with h | h
+      · refine ⟨⟨b, hb⟩, ?_, ?_⟩
+        · intro hbe
+          exact hab ((congrArg Subtype.val hbe).trans h).symm
+        · rwa [h]
+      · refine ⟨⟨a, ha⟩, ?_, ?_⟩
+        · intro hae
+          exact hab ((congrArg Subtype.val hae).trans h)
+        · rwa [h, Sym2.eq_swap]
+    obtain ⟨f, hf⟩ := hmate
+    refine ⟨f, hf, fun g hg => ?_⟩
+    have hfg := (huniq _ ⟨hg.2, Sym2.mem_mk_left _ _⟩).trans
+      (huniq _ ⟨hf.2, Sym2.mem_mk_left _ _⟩).symm
+    rcases Sym2.eq_iff.mp hfg with ⟨-, h⟩ | ⟨-, h⟩
+    · exact Subtype.ext h
+    · exact (hg.1 (Subtype.ext h)).elim
+  let mate := fun e => Classical.choose (hex e)
+  have hmate (e : {e // M.Inc v e}) := Classical.choose_spec (hex e)
+  refine ⟨mate, ?_, fun e => (hmate e).1⟩
+  intro e
+  apply ((hmate (mate e)).2 e ?_).symm
+  refine ⟨(hmate e).1.1.symm, ?_⟩
+  rw [Sym2.eq_swap]
+  exact (hmate e).1.2
+
 end Transitions
 
 /-- **The twice-subdivided multigraph has no parallel edges.** For every edge-indexed multigraph,
