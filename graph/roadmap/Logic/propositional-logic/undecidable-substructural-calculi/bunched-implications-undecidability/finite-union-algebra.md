@@ -2,7 +2,7 @@
 
 The algebra $\mathcal P_\omega(\mathbb N)^+$ is defined on the sets of finite sets of natural numbers: the Boolean operations of the powerset, with pointwise union as multiplication, its residual, and the set containing only the empty set as unit.
 
-Let $\mathcal P_\omega(\mathbb N) = \{X \subseteq \mathbb N : X \text{ is finite}\}$ be the set of finite sets of natural numbers. The algebra
+Write $\mathcal P_\omega(\mathbb N) = \{X \subseteq \mathbb N : X \text{ is finite}\}$ for the set of all finite subsets of $\mathbb N$. The algebra
 
 $$
 \mathcal P_\omega(\mathbb N)^+ = \big(\mathcal P(\mathcal P_\omega(\mathbb N)), \cap, \cup, \to, \mathcal P_\omega(\mathbb N), \varnothing, \ast, \mathrel{-\!\!\ast}, \{\varnothing\}\big)
@@ -18,7 +18,7 @@ where $X^c = \mathcal P_\omega(\mathbb N) \setminus X$.
 
 ## Remarks
 
-The source defines: "To define it, let $\mathcal P_\omega(\mathbb N) := \{X \subseteq \mathbb N \mid X \text{ is finite}\}$ be the set of finite sets of natural numbers. Taking its powerset $\mathcal P(\mathcal P_\omega(\mathbb N))$, we form the algebra $\mathcal P_\omega(\mathbb N)^+$ by equipping it with operations as follows" (Remark 3, p. 46:3), and lists, after the display of the algebra, "$\to$ is Boolean implication, i.e., $X \to Y := X^c \cup Y$", "$\ast$ is point-wise union, i.e., $X \ast Y := \{x \cup y \mid x \in X, y \in Y\}$" and "$\mathrel{-\!\!\ast}$ is the residual of $\ast$, i.e., $X \mathrel{-\!\!\ast} Y := \{z \mid \text{for all } x \in X: z \cup x \in Y\}$" (p. 46:4).
+The definition is that of Remark 3 of the source (pp. 46:3–46:4), which calls $\to$ the Boolean implication, $\ast$ pointwise union and $\mathrel{-\!\!\ast}$ the residual of $\ast$ (p. 46:4).
 
 ## Depends on
 

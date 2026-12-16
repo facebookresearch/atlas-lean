@@ -6,7 +6,7 @@ Let $A = (A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ be a [disjoi
 
 ## Remarks
 
-The source states: "Lemma 18. If a formula in the language $\{\wedge, \vee, \neg, \backslash, /\}$ is refuted by a disjointive distributive residuated lattice, then it fails in a disjointive associative frame." (p. 46:8), and in its proof, "Now let $\varphi$ be a formula in the language $\{\wedge, \vee, \neg, \backslash, /\}$, and assume $\mathbf A \nvDash \varphi$, i.e., that there is a homomorphism $h$ from the formula algebra to $\mathbf A$ such that $h(\varphi) \ne \top$." (p. 46:20). The frame of the proof has as points the prime filters of the lattice reduct of $A$, "$X_{\mathbf A}$ is the set of prime filters of the lattice reduct of $\mathbf A$" (p. 46:19); the proof argues "since the function $A \ni a \mapsto \{x \in X_{\mathbf A} \mid a \in x\}$ is injective by the prime filter theorem" and "will apply Zorn's lemma to obtain the desired prime filter $v$" (p. 46:19).
+The statement is Lemma 18 of the source (p. 46:8), whose proof starts from a homomorphism $h$ of the formula algebra into $\mathbf A$ with $h(\varphi) \ne \top$ (p. 46:20). The points of the frame of the proof, the set $X_{\mathbf A}$, are the prime filters of the underlying lattice of $\mathbf A$ (p. 46:19); the proof uses the prime filter theorem for the injectivity of the map $a \mapsto \{x \in X_{\mathbf A} \mid a \in x\}$ and Zorn's lemma to obtain a prime filter $v$ (p. 46:19).
 
 ## Depends on
 

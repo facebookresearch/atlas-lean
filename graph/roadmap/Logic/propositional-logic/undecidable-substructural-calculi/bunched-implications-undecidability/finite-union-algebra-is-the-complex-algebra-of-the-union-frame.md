@@ -2,7 +2,7 @@
 
 The finite sets of natural numbers, composed by union and with complementation as the disjointive operation, form a disjointive associative frame whose complex algebra is the algebra $\mathcal P_\omega(\mathbb N)^+$ with Boolean complement as negation and the multiplicative implication as both divisions.
 
-Let $\mathcal P_\omega(\mathbb N)$ be the set of finite sets of natural numbers, and define $\circ : \mathcal P_\omega(\mathbb N) \times \mathcal P_\omega(\mathbb N) \to \mathcal P(\mathcal P_\omega(\mathbb N))$ and $N : \mathcal P(\mathcal P_\omega(\mathbb N)) \to \mathcal P(\mathcal P_\omega(\mathbb N))$ by
+Write $\mathcal P_\omega(\mathbb N)$ for the set of all finite subsets of $\mathbb N$, and define $\circ : \mathcal P_\omega(\mathbb N) \times \mathcal P_\omega(\mathbb N) \to \mathcal P(\mathcal P_\omega(\mathbb N))$ and $N : \mathcal P(\mathcal P_\omega(\mathbb N)) \to \mathcal P(\mathcal P_\omega(\mathbb N))$ by
 
 $$
 s \circ t = \{s \cup t\}, \qquad N(X) = X^c = \mathcal P_\omega(\mathbb N) \setminus X,
@@ -18,7 +18,7 @@ where $\to$, $\ast$ and $\mathrel{-\!\!\ast}$ are the operations of the algebra 
 
 ## Remarks
 
-The source states: "In particular, the algebra $\mathcal P_\omega(\mathbb N)^+$ of Remark 3 arises as the complex algebra of the disjointive associative frame $(\mathcal P_\omega(\mathbb N), \cup, {}^c)$, where $\circ$ is defined as $\cup$ and $N$ is the complementation operation ${}^c$, so $u \in s \circ t \iff u = s \cup t$, and $N(X) = X^c$." (Remark 17, p. 46:8). The page states the identification for the reduct of $\mathcal P_\omega(\mathbb N)^+$ in the signature of the complex algebra, as the source's "(or their appropriate reducts, which we will conflate when harmless)" (p. 46:5) indicates.
+The statement is the last part of Remark 17 of the source (p. 46:8), which obtains the algebra $\mathcal P_\omega(\mathbb N)^+$ of Remark 3 as the complex algebra of the frame $(\mathcal P_\omega(\mathbb N), \cup, {}^c)$, with $\circ$ given by union and $N$ by complementation. The page states the identification for the reduct of $\mathcal P_\omega(\mathbb N)^+$ in the signature of the complex algebra, since the source identifies algebras with suitable reducts when no confusion can arise (p. 46:5).
 
 ## Depends on
 

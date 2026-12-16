@@ -14,7 +14,7 @@ Let $A$ be a [disjointive distributive residuated lattice](disjointive-distribut
 
 ## Remarks
 
-The source states: "Lemma 9. Let $\mathcal W$ be a finite set of tiles, and $\mathbf A$ a disjointive distributive residuated lattice. If $\mathbf A \nvDash \phi_{\mathcal W}$, then $\mathcal W$ tiles $\mathbb N^2$." (p. 46:6), where "Given a finite set $\mathcal W$ of tiles, we say that a function $\tau : \mathbb N^2 \to \mathcal W$ is a tiling (of $\mathbb N^2$ with $\mathcal W$), if $\tau$ assigns matching colors to the common sides of adjacent tiles, i.e., if for all $(m, n) \in \mathbb N^2$, $U(\tau(m, n)) = D(\tau(m, n + 1))$ and $R(\tau(m, n)) = L(\tau(m + 1, n))$." (Definition 6, p. 46:5), and "To prove Lemma 9, it therefore suffices to show that for every set of tiles $\mathcal W$, if $\phi_{\mathcal W}$ fails in a disjointive associative frame, then $\mathcal W$ tiles $\mathbb N^2$. This is precisely the content of Lemma 23." (p. 46:8). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
+The statement is Lemma 9 of the source (p. 46:6), with tilings as in its Definition 6 (p. 46:5). The source reduces it to the claim that a set of tiles whose formula $\phi_{\mathcal W}$ fails in some disjointive associative frame tiles $\mathbb N^2$, which is its Lemma 23 (p. 46:8). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
 
 ## Depends on
 

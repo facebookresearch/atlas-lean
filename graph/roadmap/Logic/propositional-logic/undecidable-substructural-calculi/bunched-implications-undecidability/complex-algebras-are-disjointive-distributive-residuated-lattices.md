@@ -18,7 +18,7 @@ Then $\mathfrak F^+$ is a [disjointive distributive residuated lattice](disjoint
 
 ## Remarks
 
-The source states: "Observe that if $\mathfrak F = (S, \circ, N)$ is a disjointive associative frame, then $\mathfrak F^+ := (\mathcal P(S), \cap, \cup, S, \varnothing, \neg, \cdot, \backslash, /)$ is a disjointive distributive residuated lattice, where $X \cdot Y := X \circ Y$, $X\backslash Y := \{z \mid X \circ z \subseteq Y\}$, $Y/X := \{z \mid z \circ X \subseteq Y\}$, and $\neg X := N(X)$ (see, e.g., Section 3.4.10 of [10])" and "we call this the complex algebra of $\mathfrak F$" (Remark 17, p. 46:8), where "[10] Nikolaos Galatos, Peter Jipsen, Tomasz Kowalski, and Hiroakira Ono. Residuated Lattices: An Algebraic Glimpse at Substructural Logics. Number 151 in Studies in Logic and the Foundations of Mathematics. Elsevier, 2007." (p. 46:22).
+The statement is the first part of Remark 17 of the source, which names $\mathfrak F^+$ the complex algebra of $\mathfrak F$ and refers to Section 3.4.10 of its reference [10] (p. 46:8), N. Galatos, P. Jipsen, T. Kowalski and H. Ono, *Residuated Lattices: An Algebraic Glimpse at Substructural Logics*, Studies in Logic and the Foundations of Mathematics 151, Elsevier, 2007 (p. 46:22).
 
 ## Depends on
 

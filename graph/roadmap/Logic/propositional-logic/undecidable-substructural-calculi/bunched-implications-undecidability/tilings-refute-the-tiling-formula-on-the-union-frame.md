@@ -14,7 +14,7 @@ If $\mathcal W$ tiles $\mathbb N^2$, then the [union frame](finite-union-algebra
 
 ## Remarks
 
-The source states: "Lemma 22. Let $\mathcal W$ be a finite set of tiles. If $\mathcal W$ tiles $\mathbb N^2$, then $(\mathcal P_\omega(\mathbb N), \cup, {}^c) \nvDash \phi_{\mathcal W}$." (p. 46:10), and in its proof "We proceed to show that $(\mathcal P_\omega(\mathbb N), \cup, {}^c, V), \varnothing \nVdash \phi_{\mathcal W}$." (p. 46:11), where "Given a finite set $\mathcal W$ of tiles, we say that a function $\tau : \mathbb N^2 \to \mathcal W$ is a tiling (of $\mathbb N^2$ with $\mathcal W$), if $\tau$ assigns matching colors to the common sides of adjacent tiles, i.e., if for all $(m, n) \in \mathbb N^2$, $U(\tau(m, n)) = D(\tau(m, n + 1))$ and $R(\tau(m, n)) = L(\tau(m + 1, n))$." (Definition 6, p. 46:5), and "We say that a finite set of tiles $\mathcal W$ is a (Wang) tiling or that $\mathcal W$ tiles $\mathbb N^2$, if there is a tiling function $\tau : \mathbb N^2 \to \mathcal W$" (p. 46:5). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
+The statement is Lemma 22 of the source (p. 46:10), with tilings as in its Definition 6 (p. 46:5); its proof shows that, for a suitable valuation $V$, the point $\varnothing$ of $(\mathcal P_\omega(\mathbb N), \cup, {}^c, V)$ does not satisfy $\phi_{\mathcal W}$ (p. 46:11). The page states the lemma for nonempty $\mathcal W$, for which the source's tiling formula is defined.
 
 ## Depends on
 

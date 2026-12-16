@@ -8,7 +8,7 @@ Conversely, let $(A, \wedge, \vee, \to, \top, \bot, \cdot, \backslash, /, 1)$ be
 
 ## Remarks
 
-The source states: "Observe that if $\cdot$ is commutative, then $x\backslash y = y/x$, whence BI-algebras are precisely the commutative GBI-algebras." (p. 46:4), after defining "A BI-algebra is an algebra of the form $\mathbf A = (A, \wedge, \vee, \to, \top, \bot, \ast, \mathrel{-\!\!\ast}, 1)$ where $(A, \wedge, \vee, \to, \top, \bot)$ is a Heyting algebra, $(A, \ast, 1)$ is a commutative monoid, and $\ast$ is residuated by $\mathrel{-\!\!\ast}$; that is, for all $x, y, z \in A$, $x \ast y \le z$ iff $y \le x \mathrel{-\!\!\ast} z$" (Definition 2, p. 46:3). The page adds the explicit identification of $\mathrel{-\!\!\ast}$ with $\backslash$ and, arguments exchanged, with $/$.
+The statement is the observation that follows Definition 4 of the source, which derives it from $x\backslash y = y/x$ for commutative $\cdot$ (p. 46:4); BI-algebras are those of its Definition 2 (p. 46:3). The page adds the explicit identification of $\mathrel{-\!\!\ast}$ with $\backslash$ and, arguments exchanged, with $/$.
 
 ## Depends on
 
