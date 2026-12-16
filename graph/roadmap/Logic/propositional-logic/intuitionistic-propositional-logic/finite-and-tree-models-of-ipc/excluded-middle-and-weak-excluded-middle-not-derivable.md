@@ -15,4 +15,4 @@ For a propositional variable $P$, neither $P \vee \neg P$ nor $\neg P \vee \neg\
 
 ## Sources
 
-- J. Moschovakis, “Intuitionistic Logic”, *The Stanford Encyclopedia of Philosophy* (Summer 2024 Edition), E. N. Zalta and U. Nodelman (eds.), <https://plato.stanford.edu/archives/sum2024/entries/logic-intuitionistic/> (substantive revision of 16 December 2022), Section 5.1, the example in the paragraph that begins “Propositional Kripke semantics is particularly simple”: the three-state model and the two formulas it shows unprovable in IPC.
+- J. Moschovakis, *Intuitionistic Logic*, *The Stanford Encyclopedia of Philosophy* (Summer 2024 Edition), E. N. Zalta and U. Nodelman (eds.), <https://plato.stanford.edu/archives/sum2024/entries/logic-intuitionistic/> (substantive revision of 16 December 2022), Section 5.1, the example in the paragraph on propositional Kripke semantics: the three-state model and the two formulas it shows unprovable in IPC.
