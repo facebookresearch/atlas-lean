@@ -48,7 +48,7 @@ namespace Lattice
 def jcx_IsEven {V : Type*} (K : SimpleGraph V) : Prop :=
   ∀ v : V, Even (Nat.card (K.neighborSet v))
 
-theorem jcx_isEven_of_isCycles {V : Type*} {K : SimpleGraph V} (hcyc : K.IsCycles) :
+theorem jcx_isEven_of_isCycles {V : Type*} [Finite V] {K : SimpleGraph V} (hcyc : K.IsCycles) :
     jcx_IsEven K :=
   fun v => jvp_isCycles_even hcyc v
 

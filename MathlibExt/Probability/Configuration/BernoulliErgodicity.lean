@@ -123,7 +123,7 @@ lemma shift_preimage_cylinder [DecidableEq E] (g : G) (t : Finset E)
   simp only [cylinder, Set.mem_preimage]
   rfl
 
-lemma bernoulli_mixing_cylinder [Infinite G]
+lemma bernoulli_mixing_cylinder [Countable E] [Infinite G]
     (hfin : ∀ a b : E, {g : G | g • a = b}.Finite)
     (p : ℝ≥0) (hp : p ≤ 1) (s t : Finset E)
     (S : Set (Π _i : s, Bool)) (T : Set (Π _i : t, Bool))
@@ -156,7 +156,7 @@ lemma bernoulli_mixing_cylinder [Infinite G]
 
 /-! ## C. Approximation by cylinders -/
 
-lemma exists_cylinder_symmDiff_lt (p : ℝ≥0) (hp : p ≤ 1)
+lemma exists_cylinder_symmDiff_lt [Countable E] (p : ℝ≥0) (hp : p ≤ 1)
     {A : Set (ConfigSpace E)} (hA : MeasurableSet A) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ C ∈ measurableCylinders (fun _ : E => Bool),
       bernoulliProductMeasure (E := E) p hp (C ∆ A) < ε := by
