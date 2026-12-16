@@ -6,7 +6,7 @@ The page assumes that the function symbols of $L$ are drawn from a fixed set $\{
 
 ## Remarks
 
-The source states: "Theorem 3.1. The problem whether an equational theory $T = (L, A)$ in finite language $L$ with a finite set of linear-regular axioms $A$ is rigid is undecidable." (p. 3), with the proof opening "The word problem for monoids is undecidable; (cf. [M], [P]). We shall show that it reduces to our problem." (p. 3), and calls its main result the statement that "even if we restrict ourselves to finitely axiomatizable linear-regular theories it is still undecidable whether such theories are rigid or not." (pp. 2–3). It defines neither a coding of theories nor undecidability; the page adds the set of function symbols, the coding and the reading of undecidability above.
+The source's claims beyond the statement above. The source proves Theorem 3.1 by reducing the word problem for monoids, whose undecidability it cites from Markov [M] and Post [P], to rigidity (p. 3). It defines neither a coding of theories nor undecidability; the page adds the set of function symbols, the coding and the reading of undecidability above.
 
 ## Depends on
 

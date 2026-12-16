@@ -6,10 +6,6 @@ $$
 T' \vdash \bar I(s) = \bar I(t) : \vec x_n \quad \text{implies} \quad T \vdash s = t : \vec x_n.
 $$
 
-## Remarks
-
-The source defines: "An interpretation $I : T \to T'$ is conservative iff for any equation in context $s = t : \vec x_n$ in $T$ if $T' \vdash \bar I(s) = \bar I(t) : \vec x_n$ then $T \vdash s = t : \vec x_n$." (p. 2).
-
 ## Depends on
 
 - [Interpretations of equational theories](interpretations-of-equational-theories.md)

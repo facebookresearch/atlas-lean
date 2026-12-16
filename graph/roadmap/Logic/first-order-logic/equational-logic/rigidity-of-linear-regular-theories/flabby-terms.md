@@ -1,16 +1,12 @@
 # Flabby terms
 
-Let $T = (L, A)$ be an [equational theory](linear-regular-equational-theories.md). A term $t(x_1, \dots, x_n)$ of $L$ is *flabby* in $T$ if it is [linear-regular](linear-regular-terms-and-equations.md) in the context $x_1, \dots, x_n$ and
+Let $T = (L, A)$ be an [equational theory](linear-regular-equational-theories.md). A term $t(x_1, \dots, x_n)$ of $L$ is *flabby* in $T$ when it is [linear-regular](linear-regular-terms-and-equations.md) in the context $x_1, \dots, x_n$ and
 
 $$
 T \vdash t(x_1, \dots, x_n) = t(x_{\sigma(1)}, \dots, x_{\sigma(n)})
 $$
 
 for some permutation $\sigma$ in the [symmetric group](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) $S_n$ other than the identity, where $t(x_{\sigma(1)}, \dots, x_{\sigma(n)})$ is the term obtained from $t$ by replacing every occurrence of each variable $x_i$ by $x_{\sigma(i)}$. A flabby term therefore has at least two variables.
-
-## Remarks
-
-The source defines: "A term $t(x_1, \dots, x_n)$ is flabby in $T$ if it is linear-regular in variables $x_1, \dots, x_n$ such that $T \vdash t(x_1, \dots, x_n) = t(x_{\sigma(1)}, \dots, x_{\sigma(n)})$ (1) for a non-identity permutation $\sigma \in S_n$." (p. 3).
 
 ## Depends on
 

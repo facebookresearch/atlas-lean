@@ -6,10 +6,6 @@ $$
 l(x_1, x_2) = r(x_2, x_1) : \vec x_2 . \qquad (4)
 $$
 
-## Remarks
-
-The source defines: "The theory $T_0$ contains three binary symbols $l, r, m$ and one equation $l(x_1, x_2) = r(x_2, x_1)$ (4)" (p. 4).
-
 ## Depends on
 
 - [Linear-regular equational theories](linear-regular-equational-theories.md)

@@ -4,7 +4,7 @@ Let $T$ be the [theory of an instance](theory-of-a-word-problem-instance.md) of 
 
 ## Remarks
 
-The source states: "Lemma 3.6. We have … 4. if $T \vdash t = t'$ then $T \vdash \hat t = \widehat{t'}$, for any terms $t, t'$ in $T$." and "We shall show 4. by induction on the complexity of the term $t$." (p. 6).
+The source's claims beyond the statement above. The source proves item 4 of Lemma 3.6 by induction on the complexity of $t$ (p. 6).
 
 ## Depends on
 

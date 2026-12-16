@@ -4,7 +4,7 @@ Let $T = (L, A)$ be an [equational theory](linear-regular-equational-theories.md
 
 ## Remarks
 
-The source states: "If we find a linear-regular set of axioms of an equational theory $T$ we can be sure that $T$ is linear-regular, (cf. [SZ])." (p. 2). Its reference [SZ] defines linear-regular theories in the same words ("An equational theory $T = (L, A)$ is a regular (linear-regular) theory iff every equation $s = t : \vec x_n$ that is a consequence of the theory $T$ is a consequence of the set of regular (linear-regular) consequences of $T$.") and states: "On the other hand, if the theory has linear-regular axioms then it is linear-regular." ([SZ], p. 5).
+The source's claims beyond the statement above. The source refers to [SZ] for this fact (p. 2); [SZ] defines linear-regular theories as the source does and states the fact itself ([SZ], p. 5).
 
 ## Depends on
 

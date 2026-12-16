@@ -6,9 +6,7 @@ $T$ is a *linear-regular theory* if every consequence of $T$ is a consequence of
 
 ## Remarks
 
-The source defines: "By an equational theory we mean a pair of sets $T = (L, A)$, $L = \bigcup_{n \in \omega} L_n$ and $L_n$ is the set of $n$-ary operations. The sets of operations of different arities are disjoint." (p. 1), and refers to "the provability in the equational logic from axioms in the set of axioms $A'$ (or theory $T'$)" (p. 2), with "A derivation consists of a finite number of rewrite steps. One rewrite step replaces a part of a term tree that matches a substitution of one side of an equation in $T$ by the same substitution of the other side of that equation." (p. 2). It defines: "An equational theory $T = (L, A)$ is a linear-regular theory iff all the consequences of $T$ are consequences of linear-regular consequences of $T$." (p. 2). The page reads provability in context, $A \vdash s = t : \vec x_n$, as derivability of $s \approx t$ in the equational calculus.
-
-The source's claims beyond the statement above. "For example the theory of monoids, commutative monoids, and monoids with anti-involution are linear-regular." (p. 1). The source gives no proof of this claim.
+The source's claims beyond the statement above. The source takes provability from a set of axioms to be provability in equational logic (p. 2) and describes a derivation as a finite sequence of rewrite steps, each of which replaces, inside a term, a substitution instance of one side of an axiom by the corresponding instance of the other side (p. 2). The page reads provability in context, $A \vdash s = t : \vec x_n$, as derivability of $s \approx t$ in the equational calculus. The source gives the theories of monoids, of commutative monoids and of monoids with an anti-involution as examples of linear-regular theories, without proof (p. 1).
 
 ## Depends on
 

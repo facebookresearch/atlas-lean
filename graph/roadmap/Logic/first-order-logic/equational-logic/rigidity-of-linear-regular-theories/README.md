@@ -7,7 +7,7 @@ Linear-regular and rigid equational theories, flabby terms and interpretations b
 - [An equational theory with linear-regular axioms is linear-regular](linear-regular-axioms-give-a-linear-regular-theory.md)
 - [Rigid equational theories](rigid-equational-theories.md)
 - [Flabby terms](flabby-terms.md)
-- [A linear-regular theory is rigid if and only if it has no flabby term](rigid-iff-no-flabby-term.md)
+- [A linear-regular theory is rigid exactly when it has no flabby term](rigid-iff-no-flabby-term.md)
 - [Interpretations of equational theories](interpretations-of-equational-theories.md)
 - [Conservative interpretations](conservative-interpretations.md)
 - [Linear-regular interpretations](linear-regular-interpretations.md)

@@ -9,7 +9,7 @@ In particular, if $s \leftrightarrow_E^* s'$, then $s$ and $s'$ have the same nu
 
 ## Remarks
 
-The source states: "Lemma 3.3. … 3. Each rewrite step over $T$ concerns only unary symbols or it is performed on a subterm with the root labeled $m$. In particular, no derivation changes the number of symbols $m$." and "Remark. Last property says that in the derivations in $T$ we can trace the identity of each symbol $m$. We are going to use it when arguing about derivations." (p. 4).
+The source's claims beyond the statement above. The source states this as item 3 of Lemma 3.3 and remarks that it lets one follow each occurrence of $m$ through a derivation in $T$, a fact that its later arguments about derivations use (p. 4).
 
 ## Depends on
 
