@@ -216,9 +216,9 @@ Sources:
   [§8, Theorem 8.2, p. 19](https://arxiv.org/pdf/1008.2199#page=19), for the fractional
   chromatic number of a vertex-transitive graph.
 - J. Gimbel, A. Kündgen and M. Molloy, *Fractional cocoloring of graphs*,
-  [§2, p. 2, before Example 1](https://arxiv.org/pdf/1906.05504#page=2), for the equality of the
-  fractional chromatic number with the maximum weight of a fractional clique, and for
-  $\chi_f=|V(G)|/\alpha(G)$ for vertex-transitive graphs, and
+  [§2, p. 2](https://arxiv.org/pdf/1906.05504#page=2), before Example 1 for the equality of the
+  fractional chromatic number with the maximum weight of a fractional clique, and in the paragraph
+  before Proposition 1 for $\chi_f=|V(G)|/\alpha(G)$ for vertex-transitive graphs, and
   [p. 3, proof before Theorem 3](https://arxiv.org/pdf/1906.05504#page=3), for the uniform
   incidence weighting of maximum independent sets in the independent-set case of their
   cocoloring bound. The explicit constant-$1/\alpha(G)$ fractional clique, and the proof of
