@@ -6,8 +6,11 @@ $$n(\Gamma;a)=\frac{1}{2\pi i}\int_\Gamma\frac{dz}{z-a}.$$
 
 The cycle is homologous to zero **in $U$** when this index is zero for every $a\notin U$. This imposes no restriction to index zero or one for points in $U$ off the trace.
 
+For a parametrized path $\gamma:[a,b]\to\mathbb C$ the underlying line integral is $\int_a^b f(\gamma(t))\gamma^{\prime}(t)\,dt$, summed piecewise when necessary (Lebl, Definition 3.1.3, p. 53).
+
 ## Depends on
 
+- [Cauchy-type integral of a continuous density](../../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md)
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)

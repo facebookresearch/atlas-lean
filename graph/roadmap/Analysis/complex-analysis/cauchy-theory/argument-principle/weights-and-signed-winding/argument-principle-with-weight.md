@@ -8,18 +8,21 @@ Sum over the zeros and poles with nonzero index; there are only finitely many su
 
 ## Depends on
 
+- [Holomorphic function](../../cauchy-riemann-equations/holomorphic-function.md)
 - [Winding number and null homology for a planar cycle](null-homologous-plane-cycle.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Meromorphic functions in the unit disc](../../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): test meromorphicity locally; the weight is holomorphic even at the zeros and poles.
+- [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
 
 ## Proof depends on
 
+- [The residue as a circle integral](../../residue-theorem/residue-eq-circle-integral.md)
+- [Cauchy's theorem for cycles](../../the-general-cauchy-theorem-and-integral-formula/sum-curve-integral-eq-zero.md)
 - [Residue of a holomorphically weighted logarithmic derivative](residue-of-a-weighted-logarithmic-derivative.md): each local residue is the signed order multiplied by the weight.
 - [Winding numbers vanish near infinity](../../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md): each closed path has zero winding sufficiently far away.
 
 ## Expansion
 
-Attach the finite-set reduction stated before the proof of Theorem 5.4.1: finiteness at nonzero index and passage to a smaller open set are posed as Exercises 5.4.1–2 (p. 138); Theorem 5.3.2 (p. 132) gives the signed-cycle residue sum on the reduced set.
+Attach the finite-set reduction stated before the proof of Theorem 5.4.1: finiteness at nonzero index and passage to a smaller open set are posed as Exercises 5.4.1–2 (p. 138); Theorem 5.3.2 (p. 132) gives the signed-cycle residue sum on the reduced set. Attach the residue theorem for a cycle homologous to zero (Lebl, Theorem 5.3.2, p. 132).
 
 ## Related topics
 
