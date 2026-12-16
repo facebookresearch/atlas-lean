@@ -434,7 +434,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Manifold Graph Connectivity](manifold-graph-connectivity/README.md)
 - [Parametrized Additive Cochains](parametrized-additive-cochains/README.md)
 - [Pseudomanifold](pseudomanifold/README.md)
-- [Ward Continuity](ward-continuity/README.md)
 - [The compactly generated CW product topology](compactly-generated-prod-eq.md)
 - [Weak Hausdorffness after collapsing a closed subspace](weak-hausdorff-space-of-collapse.md)
 - [Exterior Presentation](exterior-presentation/README.md)
