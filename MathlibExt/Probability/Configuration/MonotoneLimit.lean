@@ -127,7 +127,7 @@ theorem le_real_of_weakLimit
     {μ : ℕ → ProbabilityMeasure (ConfigSpace E)} {ν : ProbabilityMeasure (ConfigSpace E)}
     {ρ : Measure (ConfigSpace E)}
     (h : WeakConvergesTo μ ν)
-    {A : Set (ConfigSpace E)} (hAclopen : IsClopen A)
+    {A : Set (ConfigSpace E)} (hAclopen : IsClopen A) (_hAinc : IsIncreasing A)
     (hbound : ∀ n, ρ.real A ≤ (μ n : Measure (ConfigSpace E)).real A) :
     ρ.real A ≤ (ν : Measure (ConfigSpace E)).real A :=
   ge_of_tendsto (h.tendsto_real_of_isClopen hAclopen)
@@ -154,7 +154,7 @@ theorem dominated_weakLimit_of_forall_dominated
     (hdom : ∀ n, ρ ≼ (μ n : Measure (ConfigSpace E)))
     {A : Set (ConfigSpace E)} (hAclopen : IsClopen A) (hAinc : IsIncreasing A) :
     ρ.real A ≤ (ν : Measure (ConfigSpace E)).real A :=
-  le_real_of_weakLimit h hAclopen
+  le_real_of_weakLimit h hAclopen hAinc
     (fun n => (hdom n).real A (hAclopen.isOpen.measurableSet) hAinc)
 
 /-- If `μₙ ≼ ρ` for all `n` and `μₙ → ν` weakly, then `ν(A) ≤ ρ(A)` for every increasing clopen
