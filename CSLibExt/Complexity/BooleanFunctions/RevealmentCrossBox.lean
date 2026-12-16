@@ -346,8 +346,6 @@ theorem snd_saturated_of_fixpoint (endU endV : E → V) (o : V) (ω : ConfigSpac
   rw [hfix] at h
   exact h
 
-omit [Fintype E] [DecidableEq E] [DecidableEq V] in
-
 theorem pairFixpoint_iterate {W : Type*}
     (f : (Finset W × Finset W) → (Finset W × Finset W)) (U : Finset W)
     (hinfl1 : ∀ s, s.1 ⊆ (f s).1) (hinfl2 : ∀ s, s.2 ⊆ (f s).2)
@@ -355,7 +353,6 @@ theorem pairFixpoint_iterate {W : Type*}
     (hb2 : ∀ s, s.1 ⊆ U → s.2 ⊆ U → (f s).2 ⊆ U)
     (s₀ : Finset W × Finset W) (h01 : s₀.1 ⊆ U) (h02 : s₀.2 ⊆ U) :
     f (f^[2 * U.card] s₀) = f^[2 * U.card] s₀ := by
-  classical
   -- Encode a pair of sets as one set in `W ⊕ W`, whose cardinality is the sum of the two,
   -- and apply the single-set fixpoint bound `fixpoint_iterate_card` to the encoded map.
   let decode : Finset (W ⊕ W) ≃o Finset W × Finset W := Finset.sumEquiv
