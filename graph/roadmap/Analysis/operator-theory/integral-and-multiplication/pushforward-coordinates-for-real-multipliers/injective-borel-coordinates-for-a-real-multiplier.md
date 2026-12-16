@@ -15,7 +15,7 @@ is unitary, with arbitrary values off the image modulo $\nu$-null sets. It inter
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-theory/separable-unbounded-spectral-multiplication.md): multiplication domains are tested with the coordinate weight: the pullback is an isometry for the ordinary norm by (3.68), and the same formula with the extra squared coordinate gives the graph-domain equivalence. Injectivity gives an inverse on the Borel image.
+None.
 
 ## Expansion
 
