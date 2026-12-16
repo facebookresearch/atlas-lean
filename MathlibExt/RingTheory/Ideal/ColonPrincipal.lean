@@ -27,18 +27,19 @@ The product `J * (I : J)` always lies in `I`. Conversely, if `J = (a)` and `x �
 
 ## References
 
-* The Stacks Project, Lemma 10.28.1 (Tag 05K8), https://stacks.math.columbia.edu/tag/05K8.
+* [The Stacks project authors, *The Stacks project* (Lemma 10.28.1, Tag 05K8)][stacksproject]
 -/
 
 @[expose] public section
 
 namespace Ideal
 
-/-- **An ideal inside a principal ideal is that ideal times a colon.** Let `R` be a commutative
-ring, `J` a principal ideal of `R` and `I` an ideal with `I ≤ J`. Then `I = J * (I : J)`, where
-`(I : J) = Submodule.colon I J` is the ideal of `x ∈ R` with `x J ⊆ I`.
+/-- **An ideal inside a principal ideal is that ideal times a colon.** Let $R$ be a commutative
+ring, let $J$ be a principal ideal of $R$, and let $I$ be an ideal of $R$ with $I \subseteq J$.
+Then $I = J\,(I : J)$, where $(I : J) = \{x \in R : xJ \subseteq I\}$ is the colon ideal and
+$J\,(I : J)$ is the product of ideals.
 
-Source: The Stacks Project, Lemma 10.28.1 (Tag 05K8), https://stacks.math.columbia.edu/tag/05K8,
+Source: [The Stacks project authors, *The Stacks project* (Lemma 10.28.1, Tag 05K8)][stacksproject],
 with its proof. -/
 theorem eq_mul_colon_of_le_of_isPrincipal {R : Type*} [CommRing R] {I J : Ideal R}
     (hJ : J.IsPrincipal) (hIJ : I ≤ J) : I = J * I.colon (J : Set R) := by

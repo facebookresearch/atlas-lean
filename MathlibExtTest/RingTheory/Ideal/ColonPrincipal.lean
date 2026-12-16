@@ -10,8 +10,8 @@ module
 
 public import MathlibExt.RingTheory.Ideal.ColonPrincipal
 
-/-- Every ideal of a principal ideal ring contained in `(a)` is `(a)` times a colon. -/
-example {R : Type*} [CommRing R] [IsPrincipalIdealRing R] (a : R) (I : Ideal R)
+/-- Every ideal contained in `(a)` is `(a)` times a colon. -/
+example {R : Type*} [CommRing R] (a : R) (I : Ideal R)
     (h : I ≤ Ideal.span {a}) :
     I = Ideal.span {a} * I.colon ((Ideal.span {a} : Ideal R) : Set R) :=
   Ideal.eq_mul_colon_of_le_of_isPrincipal ⟨a, rfl⟩ h
