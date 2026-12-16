@@ -274,12 +274,10 @@ private theorem I_le_one : I π Onr 1 ≤ Ideal.span {algebraMap 𝒪 Onr π} :=
 
 section residue
 
-omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] [CharZero Onr] in
 private theorem pi_mem_ker (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap 𝒪 Onr π}) : algebraMap 𝒪
   Onr π ∈ RingHom.ker ρ₁ := by
   rw [hker]; exact Ideal.mem_span_singleton_self _
 
-omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] [CharZero Onr] in
 private theorem I_le_ker (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap 𝒪 Onr π}) (N : ℕ) : I π
   Onr (N + 1) ≤ RingHom.ker ρ₁ := by
   refine Ideal.span_le.2 ?_
