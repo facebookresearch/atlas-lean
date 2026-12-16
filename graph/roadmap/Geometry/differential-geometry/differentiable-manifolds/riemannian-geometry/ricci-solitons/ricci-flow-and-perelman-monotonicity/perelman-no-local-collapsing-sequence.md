@@ -16,7 +16,7 @@ Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge 2$, and let $g(t)$ 
 
 ## Expansion
 
-Prove that $\tau \mapsto \mu(g(0), \tau)$ is continuous on $(0, \infty)$ (used without proof in Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
+- Prove that $\tau \mapsto \mu(g(0), \tau)$ is continuous on $(0, \infty)$ (used without proof in Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
 
 ## Sources
 
