@@ -8,10 +8,6 @@ A (temporal) *knowledge base* is a pair $(\mathcal T, \mathcal A)$ of a [TEL◯-
 
 One writes $\mathfrak J \models \alpha$ when $\mathfrak J$ is a model of $\alpha$. A TBox $\mathcal T$ *entails* a concept inclusion $\alpha$, written $\mathcal T \models \alpha$, if every model of $\mathcal T$ is a model of $\alpha$; a knowledge base $(\mathcal T, \mathcal A)$ *entails* a fact $\alpha$, written $(\mathcal T, \mathcal A) \models \alpha$, if every model of $(\mathcal T, \mathcal A)$ is a model of $\alpha$.
 
-## Remarks
-
-The source states: "A *(temporal) knowledge base (KB)* is a pair $(\mathcal T,\mathcal A)$." (Section 2.1, p. 2), "The interpretation $\mathfrak J$ is a *model* of a fact $A(a,n)$ (resp. $r(a,b,n)$) if $a\in A^{\mathfrak J,n}$ (resp. $(a,b)\in r^{\mathfrak J,n}$), and of a concept inclusion $C\sqsubseteq D$ if $C^{\mathfrak J,i}\subseteq D^{\mathfrak J,i}$ for every $i\in\mathbb Z$. It is a model of an ABox $\mathcal A$ (resp. a TBox $\mathcal T$) if it is a model of all facts in $\mathcal A$ (resp. all concept inclusions in $\mathcal T$), and of a KB $(\mathcal T,\mathcal A)$ if it is a model of $\mathcal T$ and $\mathcal A$." (p. 2), and "A TBox $\mathcal T$ *entails* a concept inclusion $\alpha$, written $\mathcal T\models\alpha$, if $\mathfrak J\models\mathcal T$ implies $\mathfrak J\models\alpha$, and a KB $(\mathcal T,\mathcal A)$ entails a fact $\alpha$, $(\mathcal T,\mathcal A)\models\alpha$, if $\mathfrak J\models(\mathcal T,\mathcal A)$ implies $\mathfrak J\models\alpha$." (p. 2).
-
 ## Depends on
 
 - [TBoxes of the temporal description logic TEL◯](tel-next-tbox.md)

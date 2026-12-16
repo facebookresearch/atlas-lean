@@ -10,7 +10,7 @@ where $L_{G_{\mathcal T}}(N_{AB})$ is the language of the nonterminal $N_{AB}$ a
 
 ## Remarks
 
-The source states: "Theorem 10 (TBoxes to Grammars). For every $\mathcal{TEL}^{\bigcirc}_{\mathit{future}}$-TBox $\mathcal T$, one can construct in polynomial time a unary conjunctive grammar $G_{\mathcal T} = (N, \{c\}, R)$ such that for any $A, B \in \mathsf{N_C}(\mathcal T)$, there is $N_{AB} \in N$ such that $c^n \in L_{G_{\mathcal T}}(N_{AB})$ iff $\mathcal T \models A \sqsubseteq \bigcirc^n B$." (Section 3, p. 4), and, on grammars: "When the start symbol is not specified, we write $G = (N, \Sigma, R)$." (Section 2.2, p. 3).
+The source's claims beyond the statement above. The source writes a grammar as $G = (N, \Sigma, R)$ when it specifies no start symbol (Section 2.2, p. 3), and it states Theorem 10 for a grammar $G_{\mathcal T} = (N, \{c\}, R)$ written in this way (Section 3, p. 4).
 
 ## Depends on
 
@@ -24,4 +24,4 @@ The source states: "Theorem 10 (TBoxes to Grammars). For every $\mathcal{TEL}^{\
 
 ## Sources
 
-- C. Bourgaux, A. Gnatenko and M. Thomazo, "Analysing temporal reasoning in description logics using formal grammars", in *ECAI 2025*, Frontiers in Artificial Intelligence and Applications, IOS Press, 2025, doi:[10.3233/FAIA251004](https://doi.org/10.3233/FAIA251004); read in its extended version [arXiv:2508.00575v1](https://arxiv.org/abs/2508.00575v1), whose numbering and page numbers are used: Theorem 10, Lemma 11 and Definition 12, Section 3, p. 4, with the proofs in Appendix D.1, pp. 11–13. The authors' extended abstract in *Proceedings of IJCAI 2026*, pp. 8232–8236, doi:[10.24963/ijcai.2026/918](https://doi.org/10.24963/ijcai.2026/918), which assumes throughout that all role names in TBoxes are rigid (Section 3, p. 8234), states the case of TBoxes without local role names as Theorem 2, p. 8234.
+- C. Bourgaux, A. Gnatenko and M. Thomazo, "Analysing temporal reasoning in description logics using formal grammars", in *ECAI 2025*, Frontiers in Artificial Intelligence and Applications, IOS Press, 2025, doi:[10.3233/FAIA251004](https://doi.org/10.3233/FAIA251004); read in its extended version [arXiv:2508.00575v1](https://arxiv.org/abs/2508.00575v1), whose numbering and page numbers are used: Theorem 10, Lemma 11 and Definition 12, Section 3, p. 4, with the proofs in Appendix D.1, pp. 11–13. The authors' extended abstract in *Proceedings of IJCAI 2026*, pp. 8232–8236, doi:[10.24963/ijcai.2026/918](https://doi.org/10.24963/ijcai.2026/918), which assumes throughout that every role name of a TBox is rigid (Section 3, p. 8234), states the case of TBoxes without local role names as Theorem 2, p. 8234.

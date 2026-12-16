@@ -17,7 +17,7 @@ The temporal description logic TEL◯ combines the lightweight description logic
 - [From unary conjunctive grammars to future TEL◯-TBoxes](unary-conjunctive-grammar-to-future-tbox.md)
 - [Some TBox of the future fragment of TEL◯ is not ultimately periodic](future-tbox-not-ultimately-periodic.md)
 - [Semilinearity of the entailed time shifts of future TEL◯-TBoxes is undecidable](semilinearity-of-entailed-shifts-is-undecidable.md)
-- [Atomic query answering in TEL◯ is undecidable](atomic-query-answering-is-undecidable.md)
+- [Atomic query answering with TEL◯-TBoxes is undecidable](atomic-query-answering-is-undecidable.md)
 - [Atomic query answering in future TEL◯ with rigid concept names is undecidable](future-rigid-atomic-query-answering-is-undecidable.md)
 - [Atomic query answering in future TEL◯ is PTIME-complete](future-atomic-query-answering-is-ptime-complete.md)
 
