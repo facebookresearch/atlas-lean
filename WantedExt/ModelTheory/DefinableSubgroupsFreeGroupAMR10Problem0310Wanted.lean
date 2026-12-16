@@ -27,7 +27,7 @@ namespace MathlibExt.ModelTheory.DefinableSubgroupsFreeGroupAMR10Problem0310Want
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 3.10 (Zlil Sela),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100310
-(`AMR-010-0310`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0310`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The language of groups is MathlibExt's `groupLanguage` (function symbols `1`, `⁻¹`, `*`, no
 relations) with its canonical structure `groupLanguageStructure`; a subgroup is definable if some

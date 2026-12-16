@@ -161,6 +161,13 @@ theorem runProbabilisticOracle_bind {Y : Type*} (k : X → (WithSample Smp P).Fr
     exact congrArg (PMF.bind (h s q)) (funext fun p =>
       runProbabilisticOracle_bind k (f p.1) p.2)
 
+-- Mapping the output of a program maps the output of its run.
+theorem runProbabilisticOracle_map {Y : Type*} (f : X → Y) (c : (WithSample Smp P).FreeM X)
+    (s : σ) : runProbabilisticOracle h (c.map f) s =
+      (runProbabilisticOracle h c s).map (Prod.map f id) := by
+  rw [← PFunctor.FreeM.bind_pure_comp, runProbabilisticOracle_bind, ← PMF.bind_pure_comp]
+  rfl
+
 /-- **Stateless interpretation.** For an oracle that ignores and preserves the state, the joint
 law is the existing stateless evaluation paired with the initial state. In particular this models
 an ordinary stateless oracle using a singleton state space. -/

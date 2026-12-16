@@ -133,21 +133,29 @@ private lemma entry17_base_summable :
 private def entry17Ti2 (t : ℝ) : ℝ :=
   ∑' k : ℕ, (-1 : ℝ) ^ k * t ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)
 
-private lemma entry17Ti2_norm_le (t : ℝ) (ht : ‖t‖ ≤ 1) (k : ℕ) :
-    ‖(-1 : ℝ) ^ k * t ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)‖ ≤
+/-- If `|u| ≤ 1` and `|c| ≤ 1`, then for every `k : ℕ` the series term
+`u ^ (2k+1) * c / (2k+1)^2` has norm at most `1 / (2k+1)^2`. -/
+private lemma entry17_odd_term_norm_le {u c : ℝ} (hu : |u| ≤ 1) (hc : |c| ≤ 1)
+    (k : ℕ) :
+    ‖u ^ (2 * k + 1) * c / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)‖ ≤
       (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
   have hDpos : (0 : ℝ) < ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by positivity
   rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hDpos]
-  have ht1 : |t| ≤ 1 := by rwa [Real.norm_eq_abs] at ht
-  have hpow : |t| ^ (2 * k + 1) ≤ 1 := pow_le_one₀ (abs_nonneg t) ht1
-  have hnum : |(-1 : ℝ) ^ k * t ^ (2 * k + 1)| ≤ 1 := by
-    have heq : |(-1 : ℝ) ^ k * t ^ (2 * k + 1)|
-        = |(-1 : ℝ)| ^ k * |t| ^ (2 * k + 1) := by
-      rw [abs_mul, abs_pow, abs_pow]
-    have hneg : |(-1 : ℝ)| ^ k = 1 := by simp
-    rw [heq, hneg, one_mul]
-    exact hpow
+  have hpow : |u| ^ (2 * k + 1) ≤ 1 := pow_le_one₀ (abs_nonneg u) hu
+  have hnum : |u ^ (2 * k + 1) * c| ≤ 1 := by
+    rw [abs_mul, abs_pow]
+    calc |u| ^ (2 * k + 1) * |c| ≤ 1 * 1 :=
+          mul_le_mul hpow hc (abs_nonneg _) zero_le_one
+      _ = 1 := mul_one 1
   exact div_le_div_of_nonneg_right hnum (le_of_lt hDpos)
+
+private lemma entry17Ti2_norm_le (t : ℝ) (ht : ‖t‖ ≤ 1) (k : ℕ) :
+    ‖(-1 : ℝ) ^ k * t ^ (2 * k + 1) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)‖ ≤
+      (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
+  have ht1 : |t| ≤ 1 := by rwa [Real.norm_eq_abs] at ht
+  have hneg : |(-1 : ℝ) ^ k| ≤ 1 := by simp
+  rw [mul_comm ((-1 : ℝ) ^ k) (t ^ (2 * k + 1))]
+  exact entry17_odd_term_norm_le ht1 hneg k
 
 private lemma entry17Ti2_summable (t : ℝ) (ht : ‖t‖ ≤ 1) :
     Summable (fun k : ℕ =>
@@ -295,6 +303,14 @@ private lemma entry17_tan_mem_Ioo_pos {x : ℝ}
     rwa [Real.tan_pi_div_four] at h
   exact ⟨h1, h2⟩
 
+/-- For `0 < t ≤ π/4`, both `sin t` and `cos t` are positive. -/
+private lemma entry17_sin_cos_pos {t : ℝ} (ht : t ∈ Set.Ioc 0 (Real.pi / 4)) :
+    0 < Real.sin t ∧ 0 < Real.cos t := by
+  have hpi := Real.pi_pos
+  rw [Set.mem_Ioc] at ht
+  exact ⟨Real.sin_pos_of_pos_of_lt_pi ht.1 (by linarith),
+    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩⟩
+
 private lemma entry17_L_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun y : ℝ => entry17Ti2 (Real.tan y))
       (x / (Real.sin x * Real.cos x)) x := by
@@ -307,18 +323,15 @@ private lemma entry17_L_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
     rw [Real.norm_eq_abs, abs_lt]
     constructor <;> linarith [htan.1, htan.2]
   have htan0 : Real.tan x ≠ 0 := ne_of_gt htan.1
-  have hcos : Real.cos x ≠ 0 :=
-    ne_of_gt (Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩)
+  obtain ⟨hsin, hcos⟩ := entry17_sin_cos_pos (Set.Ioo_subset_Ioc_self hmem)
   have houter := entry17Ti2_hasDerivAt_arctan_div hnorm htan0
-  have hinner := Real.hasDerivAt_tan hcos
+  have hinner := Real.hasDerivAt_tan (ne_of_gt hcos)
   have hcomp := houter.comp x hinner
   have harctan : Real.arctan (Real.tan x) = x :=
     Real.arctan_tan (by linarith) (by linarith)
   rw [harctan] at hcomp
   have htan_eq : Real.tan x = Real.sin x / Real.cos x :=
     Real.tan_eq_sin_div_cos x
-  have hsin0 : Real.sin x ≠ 0 :=
-    ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith))
   have hsimp : (x / Real.tan x) * (1 / Real.cos x ^ 2)
       = x / (Real.sin x * Real.cos x) := by
     rw [htan_eq]
@@ -362,17 +375,10 @@ private lemma entry17_L_zero : entry17Ti2 (Real.tan 0) = 0 := by
 
 private lemma entry17_sinc_pos_of_mem_Icc {θ : ℝ}
     (hθ : θ ∈ Set.Icc 0 (Real.pi / 4)) : 0 < Real.sinc θ := by
-  by_cases h0 : θ = 0
-  · subst h0
-    rw [Real.sinc_zero]
-    norm_num
-  · rw [Real.sinc_of_ne_zero h0]
-    have hpi := Real.pi_pos
-    rw [Set.mem_Icc] at hθ
-    have hpos : 0 < θ := lt_of_le_of_ne hθ.1 (Ne.symm h0)
-    have hsin : 0 < Real.sin θ :=
-      Real.sin_pos_of_pos_of_lt_pi hpos (by linarith)
-    exact div_pos hsin hpos
+  rcases Set.mem_Icc.mp hθ with ⟨hθ0, hθ4⟩
+  apply Real.sinc_pos
+  rw [abs_of_nonneg hθ0]
+  linarith [Real.pi_pos]
 
 private lemma entry17_sin_eq_mul_sinc (θ : ℝ) :
     Real.sin θ = θ * Real.sinc θ := by
@@ -426,11 +432,7 @@ private lemma entry17_X_eq_XG_on (x : ℝ) (hx : x ∈ Set.Icc 0 (Real.pi / 4)) 
     unfold chapter9XLogAbsTan entry17XG
     simp
   · have hpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm h0)
-    have hpi := Real.pi_pos
-    have hsin : 0 < Real.sin x :=
-      Real.sin_pos_of_pos_of_lt_pi hpos (by linarith)
-    have hcos : 0 < Real.cos x :=
-      Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+    obtain ⟨hsin, hcos⟩ := entry17_sin_cos_pos ⟨hpos, hx.2⟩
     have htan : 0 < Real.tan x := by
       rw [Real.tan_eq_sin_div_cos]
       exact div_pos hsin hcos
@@ -456,16 +458,11 @@ private lemma entry17_X_continuousOn :
 private lemma entry17_X_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt chapter9XLogAbsTan
       (Real.log (Real.tan x) + x / (Real.sin x * Real.cos x)) x := by
-  have hpi := Real.pi_pos
   have hmem := hx
-  rw [Set.mem_Ioo] at hx
   have htanmem := entry17_tan_mem_Ioo_pos hmem
   rw [Set.mem_Ioo] at htanmem
   have htan0 : Real.tan x ≠ 0 := ne_of_gt htanmem.1
-  have hcos : Real.cos x ≠ 0 :=
-    ne_of_gt (Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩)
-  have hsin0 : Real.sin x ≠ 0 :=
-    ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith))
+  obtain ⟨hsin, hcos⟩ := entry17_sin_cos_pos (Set.Ioo_subset_Ioc_self hmem)
   have hEq : chapter9XLogAbsTan =ᶠ[𝓝 x]
       (fun y : ℝ => y * Real.log (Real.tan y)) := by
     have hnhds : Set.Ioo (0 : ℝ) (Real.pi / 4) ∈ 𝓝 x :=
@@ -477,7 +474,7 @@ private lemma entry17_X_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
     have hy0 : y ≠ 0 := ne_of_gt (Set.mem_Ioo.mp hymem).1
     simp only [hy0, ite_false, abs_of_pos htanmem_y.1]
   have htan : HasDerivAt Real.tan (1 / Real.cos x ^ 2) x :=
-    Real.hasDerivAt_tan hcos
+    Real.hasDerivAt_tan (ne_of_gt hcos)
   have hlogtan : HasDerivAt (fun y : ℝ => Real.log (Real.tan y))
       ((Real.tan x)⁻¹ * (1 / Real.cos x ^ 2)) x :=
     (Real.hasDerivAt_log htan0).comp x htan
@@ -692,20 +689,11 @@ private lemma entry17Sr_norm_le (r x : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     ‖r ^ (2 * k + 1) * Real.sin (2 * ((2 * k + 1 : ℕ) : ℝ) * x)
         / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)‖ ≤
       (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by
-  have hDpos : (0 : ℝ) < ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by positivity
-  rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hDpos]
   have hr1' : |r| ≤ 1 := by
     rw [abs_of_nonneg hr0]
     exact hr1
-  have hpow : |r| ^ (2 * k + 1) ≤ 1 := pow_le_one₀ (abs_nonneg r) hr1'
   have hsin := Real.abs_sin_le_one (2 * ((2 * k + 1 : ℕ) : ℝ) * x)
-  have hnum : |r ^ (2 * k + 1) * Real.sin (2 * ((2 * k + 1 : ℕ) : ℝ) * x)|
-      ≤ 1 := by
-    rw [abs_mul, abs_pow]
-    calc |r| ^ (2 * k + 1) * |Real.sin (2 * ((2 * k + 1 : ℕ) : ℝ) * x)|
-        ≤ 1 * 1 := mul_le_mul hpow hsin (abs_nonneg _) zero_le_one
-      _ = 1 := mul_one 1
-  exact div_le_div_of_nonneg_right hnum (le_of_lt hDpos)
+  exact entry17_odd_term_norm_le hr1' hsin k
 
 private lemma entry17Sr_summable (r x : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     Summable (fun k : ℕ => r ^ (2 * k + 1)
@@ -948,15 +936,7 @@ private lemma entry17DrClosed_tendsto (t : ℝ)
     (ht : t ∈ Set.Ioc 0 (Real.pi / 4)) :
     Tendsto (fun n : ℕ => entry17DrClosed (entry17rho n) t) atTop
       (𝓝 (-Real.log (Real.tan t))) := by
-  have hpi := Real.pi_pos
-  rw [Set.mem_Ioc] at ht
-  have hsin : 0 < Real.sin t :=
-    Real.sin_pos_of_pos_of_lt_pi ht.1 (by linarith)
-  have hcos : 0 < Real.cos t :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
-  have htan : 0 < Real.tan t := by
-    rw [Real.tan_eq_sin_div_cos]
-    exact div_pos hsin hcos
+  obtain ⟨hsin, hcos⟩ := entry17_sin_cos_pos ht
   have hN : (1 : ℝ) + 2 * 1 * Real.cos (2 * t) + 1 ^ 2
       = 4 * Real.cos t ^ 2 := by
     rw [Real.cos_two_mul]
@@ -1020,9 +1000,8 @@ private lemma entry17DrClosed_bound (r t : ℝ) (hr0 : (1 / 2 : ℝ) ≤ r)
     (hr1 : r ≤ 1) (ht : t ∈ Set.Ioc 0 (Real.pi / 4)) :
     ‖entry17DrClosed r t‖ ≤ Real.log 2 - Real.log (Real.sin t) := by
   have hpi := Real.pi_pos
+  have hsin : 0 < Real.sin t := (entry17_sin_cos_pos ht).1
   rw [Set.mem_Ioc] at ht
-  have hsin : 0 < Real.sin t :=
-    Real.sin_pos_of_pos_of_lt_pi ht.1 (by linarith)
   have hsin1 : Real.sin t ≤ 1 := Real.sin_le_one t
   have hcos2 : Real.cos (2 * t) ≤ 1 := Real.cos_le_one _
   have hcos2nn : 0 ≤ Real.cos (2 * t) := by
@@ -1273,13 +1252,9 @@ private lemma entry17_neglogtan_intervalIntegrable {x : ℝ}
     intro t ht
     rw [Set.uIoc_of_le hx.1] at ht
     rw [Set.mem_Ioc] at ht
-    have hsin0 : Real.sin t ≠ 0 := ne_of_gt
-      (Real.sin_pos_of_pos_of_lt_pi ht.1 (by linarith [Real.pi_pos, ht.2, hx.2]))
-    have hcos0 : Real.cos t ≠ 0 := ne_of_gt (Real.cos_pos_of_mem_Ioo
-      ⟨by linarith [Real.pi_pos, ht.1, ht.2, hx.2],
-        by linarith [Real.pi_pos, ht.2, hx.2]⟩)
+    obtain ⟨hsin0, hcos0⟩ := entry17_sin_cos_pos ⟨ht.1, ht.2.trans hx.2⟩
     simp only [Pi.sub_apply, Function.comp_apply]
-    rw [Real.tan_eq_sin_div_cos, Real.log_div hsin0 hcos0]
+    rw [Real.tan_eq_sin_div_cos, Real.log_div (ne_of_gt hsin0) (ne_of_gt hcos0)]
     ring
   exact (intervalIntegrable_congr heq).mp hsub
 

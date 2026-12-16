@@ -302,19 +302,26 @@ private lemma partPos_lt_iff (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1))
     have hh := cutVal_mono N r i hi (show z.1.val + 1 ≤ t by omega)
     omega
 
+/-- Let `i` be monotone, and let `z` and `z'` be block-offset pairs with each offset
+less than the length of its block. If `z` has position at most that of `z'`, then
+the block index of `z` is at most that of `z'`. -/
+private lemma block_le_of_partPos_le (N r : ℕ) (i : Fin (N - 1) → Fin (r + 1))
+    (hi : Monotone i)
+    (z z' : (j : Fin N) × Fin (cutVal N r i (j.val + 1) - cutVal N r i j))
+    (h : (partPos N r i hi z : ℕ) ≤ partPos N r i hi z') : z.1 ≤ z'.1 := by
+  by_contra hn
+  have hz' := (partPos_lt_iff N r i hi z' z.1.val).mpr (lt_of_not_ge hn)
+  change cutVal N r i z.1 + z.2.val ≤ _ at h
+  omega
+
 private lemma partPos_bijective (N r : ℕ) (hN : 0 < N)
     (i : Fin (N - 1) → Fin (r + 1)) (hi : Monotone i) :
     Function.Bijective (partPos N r i hi) := by
   constructor
   · intro a b hab
     have hv := congrArg Fin.val hab
-    have hj : a.1 = b.1 := by
-      apply Fin.ext
-      have ha := partPos_lt_iff N r i hi a (b.1.val + 1)
-      have hb := partPos_lt_iff N r i hi b (a.1.val + 1)
-      have haa := partPos_lt_iff N r i hi a (a.1.val + 1)
-      have hbb := partPos_lt_iff N r i hi b (b.1.val + 1)
-      omega
+    have hj : a.1 = b.1 := le_antisymm (block_le_of_partPos_le N r i hi a b hv.le)
+      (block_le_of_partPos_le N r i hi b a hv.ge)
     obtain ⟨a, ta⟩ := a
     obtain ⟨b, tb⟩ := b
     dsimp at hj
@@ -401,36 +408,18 @@ private noncomputable def concatenate (N p r : ℕ) (hN : 0 < N) (c : Cut N r)
   let f : Fin r → Fin p := fun u => (b (E.symm u).1).val (E.symm u).2
   refine ⟨f, ?_, ?_⟩
   · intro u v huv
-    let a := E.symm u
-    let d := E.symm v
-    have hua : cutVal N r c.val a.1 + a.2.val = u.val :=
-      congrArg Fin.val (E.apply_symm_apply u)
-    have hvd : cutVal N r c.val d.1 + d.2.val = v.val :=
-      congrArg Fin.val (E.apply_symm_apply v)
-    have hj : a.1 ≤ d.1 := by
-      by_contra h
-      have hx := partPos_lt_iff N r c.val c.property d a.1.val
-      have ha := a.2.isLt
-      have hh := partPos_lt_iff N r c.val c.property a a.1.val
-      have hd : d.1.val < a.1.val := by exact lt_of_not_ge h
-      have hx' := hx.mpr hd
-      change cutVal N r c.val d.1 + d.2.val < cutVal N r c.val a.1 at hx'
-      have huv' : u.val < v.val := huv
-      omega
-    change (b a.1).val a.2 < (b d.1).val d.2
+    obtain ⟨⟨aj, ta⟩, rfl⟩ := E.surjective u
+    obtain ⟨⟨dj, td⟩, rfl⟩ := E.surjective v
+    have hj : aj ≤ dj :=
+      block_le_of_partPos_le N r c.val c.property ⟨aj, ta⟩ ⟨dj, td⟩ huv.le
+    simp only [f]
+    rw [E.symm_apply_apply, E.symm_apply_apply]
     rcases lt_or_eq_of_le hj with h | h
-    · exact interval_order N p a.1.val d.1.val _ _ h
-        ((b a.1).property.2 a.2).2 ((b d.1).property.2 d.2).1
-    · have ht : a.2.val < d.2.val := by
-        have huv' : u.val < v.val := huv
-        have he : cutVal N r c.val a.1 = cutVal N r c.val d.1 :=
-          congrArg (fun j : Fin N => cutVal N r c.val j) h
-        omega
-      obtain ⟨aj, ta⟩ := a
-      obtain ⟨dj, td⟩ := d
-      dsimp at h
-      subst dj
-      exact (b aj).property.1 ht
+    · exact interval_order N p aj.val dj.val _ _ h
+        ((b aj).property.2 ta).2 ((b dj).property.2 td).1
+    · subst dj
+      change cutVal N r c.val aj + ta.val < cutVal N r c.val aj + td.val at huv
+      exact (b aj).property.1 (Nat.lt_of_add_lt_add_left huv)
   · intro u
     have h := ((b (E.symm u).1).property.2 (E.symm u).2).1
     change 0 < ((b (E.symm u).1).val (E.symm u).2 : ℕ)

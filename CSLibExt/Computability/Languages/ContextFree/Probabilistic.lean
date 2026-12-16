@@ -100,25 +100,42 @@ inductive PDerivTree (NT T : Type*) where
   | node : NT → NT → NT → PDerivTree NT T → PDerivTree NT T → PDerivTree NT T
 deriving DecidableEq
 
-/-- The root nonterminal of a derivation tree. -/
+/-- **Root of a derivation tree.**
+A derivation tree is either a leaf labelled by a nonterminal $A$ and a terminal $a$, or a node
+labelled by nonterminals $A, B, C$ with two subtrees. Its root is the nonterminal $A$ in both cases.
+-/
 def PDerivTree.rootOf {NT T : Type*} (t : PDerivTree NT T) : NT :=
   match t with
   | .leaf A _ => A
   | .node A _ _ _ _ => A
 
-/-- The word a derivation tree yields. -/
+/-- **Yield of a derivation tree.**
+A derivation tree is either a leaf labelled by a nonterminal $A$ and a terminal $a$, or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree. Its yield is the one-letter word
+$a$ for a leaf, and the concatenation of the yields of the left and right subtrees, in that order,
+for a node. -/
 def PDerivTree.yieldOf {NT T : Type*} (t : PDerivTree NT T) : List T :=
   match t with
   | .leaf _ a => [a]
   | .node _ _ _ l r => l.yieldOf ++ r.yieldOf
 
-/-- The depth of a derivation tree: leaves have depth one. -/
+/-- **Depth of a derivation tree.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. The depth of a derivation
+tree is $1$ for a leaf, and one more than the larger of the depths of its two subtrees for a node.
+-/
 def PDerivTree.depthOf {NT T : Type*} (t : PDerivTree NT T) : ℕ :=
   match t with
   | .leaf _ _ => 1
   | .node _ _ _ l r => 1 + max l.depthOf r.depthOf
 
-/-- The weight of a derivation tree: the product of its rule weights. -/
+/-- **Weight of a derivation tree.**
+For weights $q$ on context-free rules, the weight of a binary derivation tree is the product of the
+weights of the rules it uses: a leaf for the rule $A \to a$ has weight $q(A \to a)$, and a node for
+the rule $A \to B\,C$ with subtrees $l$ and $r$ has weight $q(A \to B\,C)\, w(l)\, w(r)$. -/
 def PDerivTree.weightOf {NT T : Type*} (q : ContextFreeRule T NT → ℝ) (t : PDerivTree NT T) :
     ℝ :=
   match t with
@@ -127,7 +144,13 @@ def PDerivTree.weightOf {NT T : Type*} (q : ContextFreeRule T NT → ℝ) (t : P
       q ⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ *
         l.weightOf q * r.weightOf q
 
-/-- Every derivation tree yields a nonempty word. -/
+/-- **Every derivation tree yields a nonempty word.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. The yield of every derivation
+tree is a nonempty word. -/
 theorem PDerivTree.yieldOf_ne_nil {NT T : Type*} (t : PDerivTree NT T) : t.yieldOf ≠ [] := by
   induction t with
   | leaf _ _ => simp [PDerivTree.yieldOf]
@@ -136,7 +159,14 @@ theorem PDerivTree.yieldOf_ne_nil {NT T : Type*} (t : PDerivTree NT T) : t.yield
         not_and_or]
       exact Or.inl ihl
 
-/-- A derivation tree is no deeper than its yield is long. -/
+/-- **A derivation tree is no deeper than its yield is long.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. The depth of a leaf is $1$,
+and the depth of a node is one more than the larger depth of its subtrees. For every derivation
+tree, its depth is at most the length of its yield. -/
 theorem PDerivTree.depthOf_le_length {NT T : Type*} (t : PDerivTree NT T) :
     t.depthOf ≤ t.yieldOf.length := by
   induction t with
@@ -149,19 +179,27 @@ theorem PDerivTree.depthOf_le_length {NT T : Type*} (t : PDerivTree NT T) :
       simp only [PDerivTree.depthOf, PDerivTree.yieldOf, List.length_append]
       omega
 
-/-- Rule weights are nonnegative on the rules of `g`. -/
+/-- **Rule weights.**
+A weighting $q$ of the rules of a context-free grammar $g$ is a rule weight when $q(r) \ge 0$ for
+every rule $r$ of $g$. -/
 def IsRuleWeight (T : Type*) (g : ContextFreeGrammar T)
     (q : ContextFreeRule T g.NT → ℝ) : Prop :=
   ∀ r ∈ g.rules, 0 ≤ q r
 
-/-- A PCFG is normalized when weights are nonnegative and sum to one per
-nonterminal (Chi and Geman, 1998). -/
+/-- **Normalized PCFG.**
+Rule weights $q$ on a context-free grammar are normalized if $q(r) \ge 0$ for every rule $r$ of the
+grammar and, for every nonterminal $A$, the weights of the grammar's rules with left side $A$ sum to
+one (Chi and Geman, 1998). -/
 def IsNormalized (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) : Prop :=
   IsRuleWeight T g q ∧
     ∀ A : g.NT, ∑ r ∈ g.rules.filter (fun r => r.input = A), q r = 1
 
-/-- The binary rule bodies with input `A`, as nonterminal pairs. -/
+/-- **Binary rule bodies of a nonterminal.**
+For a context-free grammar whose terminals and nonterminals have decidable equality, and a
+nonterminal $A$, the binary rule bodies of $A$ form the finite set of pairs $(B, C)$ of nonterminals
+such that $A \to B\,C$ is a rule of the grammar. Rules of $A$ with other right-hand sides contribute
+nothing. -/
 def binRules (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (A : g.NT) : Finset (g.NT × g.NT) :=
   (g.rules.filter (fun r => r.input = A)).biUnion fun r =>
@@ -169,8 +207,15 @@ def binRules (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     | [Symbol.nonterminal B, Symbol.nonterminal C] => {(B, C)}
     | _ => ∅
 
-/-- The leaf trees contributing to `inside`: at most the tree for `A -> a`
-when `w = [a]`. -/
+/-- **Leaf trees contributing to the inside value.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. For a nonterminal $A$ and a
+word $w$, the set of leaf trees is the singleton containing the leaf for $A \to a$ when $w$ is the
+one-letter word $a$ and $A \to a$ is a rule of the grammar, and is empty in every other case
+(including the empty word and words of length at least two). -/
 def leafTrees (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (A : g.NT) (w : List T) :
     Finset (PDerivTree g.NT T) :=
@@ -180,7 +225,10 @@ def leafTrees (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
       else ∅
   | _ => ∅
 
-/-- The leaf summand of the inside recurrence. -/
+/-- **Leaf weight in the inside recurrence.**
+For a context-free grammar, real rule weights $q$, a nonterminal $A$ and a word $w$, the leaf weight
+of $A$ on $w$ is $q(A \to a)$ if $w$ is the one-letter word $a$ and $A \to a$ is a rule of the
+grammar, and $0$ otherwise. -/
 def leafWeight (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) (A : g.NT)
     (w : List T) : ℝ :=
@@ -191,9 +239,16 @@ def leafWeight (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
       else 0
   | _ => 0
 
-/-- The inside recurrence (CYK-shaped sum): terminal rules plus, for each
-binary rule body and each split of `w` into nonempty parts, the rule weight
-times the inside values of the parts. -/
+/-- **Inside recurrence.**
+For a context-free grammar with rule weights $q$, the inside value $\beta_d(A, w)$ of a nonterminal
+$A$ on a string $w$ at depth bound $d$ is defined by $\beta_0 = 0$ and
+
+$$\beta_{d+1}(A, w) = [w = a,\ A \to a \text{ a rule}]\, q(A \to a) + \sum_{A \to B\,C} \ \sum_{w =
+u v,\ u, v \ne \varepsilon} q(A \to B\,C)\, \beta_d(B, u)\, \beta_d(C, v),$$
+
+where the first term is present only when $w$ is a single terminal $a$ and $A \to a$ is a rule of
+the grammar, and the sum runs over the binary rules of the grammar with left side $A$ and the splits
+of $w$ into two nonempty parts. -/
 def inside (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) : ℕ → g.NT →
     List T → ℝ
@@ -207,7 +262,12 @@ def inside (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
               inside T g q d p.1 (w.take k) *
                 inside T g q d p.2 (w.drop k)
 
-/-- Unfolding `inside` at successor depth. -/
+/-- **Inside recurrence at successor depth.**
+For a context-free grammar with rule weights $q$, a nonterminal $A$ and a word $w$, the
+depth-$(d+1)$ inside weight is $\beta_{d+1}(A, w) = \ell(A, w) + \sum_{A \to B C} \sum_{k=0}^{|w|}
+q(A \to BC)\, \beta_d(B, w_{<k})\, \beta_d(C, w_{\ge k})$, where the $k$ terms with $w_{<k}$ or
+$w_{\ge k}$ empty are $0$, and the leaf weight $\ell(A, w)$ is $q(A \to a)$ when $w$ is a single
+terminal $a$ with that rule in the grammar, and $0$ otherwise. -/
 theorem inside_succ (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) (d : ℕ) (A : g.NT)
     (w : List T) :
@@ -219,8 +279,15 @@ theorem inside_succ (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
             inside T g q d p.1 (w.take k) *
             inside T g q d p.2 (w.drop k)) := rfl
 
-/-- The trees built from one binary rule body at one split position, from
-explicit left and right subtree sets. -/
+/-- **Trees for one binary rule at one split position.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. For nonterminals $A, B, C$, a
+word $w$, a split point $k$ and finite sets $L$ and $R$ of trees, the trees at split $k$ form the
+empty set if the prefix $w_{<k}$ or the suffix $w_{\ge k}$ is empty, and otherwise the set of nodes
+for $A \to B\,C$ with left subtree in $L$ and right subtree in $R$. -/
 def splitTreeAt (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (A B C : g.NT) (w : List T) (k : ℕ)
     (L R : Finset (PDerivTree g.NT T)) : Finset (PDerivTree g.NT T) :=
@@ -228,7 +295,21 @@ def splitTreeAt (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
   else
     (L ×ˢ R).image fun p => PDerivTree.node A B C p.1 p.2
 
-/-- Valid trees of depth at most `d` with yield `w` rooted at `A`. -/
+/-- **Valid trees of bounded depth with given root and yield.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. The bounded
+tree set for a depth bound $d$, a nonterminal $A$ and a word $w$ is defined by recursion on $d$: it
+is empty for $d = 0$, and for $d + 1$ it is the union of the leaf for $A \to a$ (when $w$ is the
+single terminal $a$ and $A \to a$ is a rule) with all nodes for rules $A \to B\,C$ of the grammar,
+over all split points $k$ of $w$ into a nonempty prefix $w_{<k}$ and a nonempty suffix $w_{\ge k}$,
+whose left subtree lies in the set for $d$, $B$ and $w_{<k}$ and whose right subtree lies in the set
+for $d$, $C$ and $w_{\ge k}$. -/
 def treesUpTo (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] : ℕ → g.NT → List T → Finset (PDerivTree g.NT T)
   | 0, _, _ => ∅
@@ -240,7 +321,21 @@ def treesUpTo (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
               (treesUpTo T g d p.1 (w.take k))
               (treesUpTo T g d p.2 (w.drop k))
 
-/-- The trees built from one binary rule body and one split position. -/
+/-- **Trees for one binary rule over all split positions.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. For a depth bound $d$, nonterminals $A, B, C$ and
+a word $w$, the split trees form the union over all split points $0 \le k \le |w|$ with nonempty
+prefix $w_{<k}$ and nonempty suffix $w_{\ge k}$ of the nodes for $A \to B\,C$ whose left subtree
+lies in the bounded tree set of $B$ on $w_{<k}$ and whose right subtree lies in that of $C$ on
+$w_{\ge k}$. -/
 def splitTrees (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (d : ℕ) (A B C : g.NT) (w : List T) :
     Finset (PDerivTree g.NT T) :=
@@ -248,19 +343,54 @@ def splitTrees (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     splitTreeAt T g A B C w k (treesUpTo T g d B (w.take k))
       (treesUpTo T g d C (w.drop k))
 
-/-- The binary trees contributing to `inside`: over rule bodies and splits. -/
+/-- **Branch trees contributing to the inside value.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. For a depth bound $d$, a nonterminal $A$ and a
+word $w$, the branch trees form the union, over all rules $A \to B\,C$ of the grammar and all split
+points $0 \le k \le |w|$ with the prefix $w_{<k}$ and the suffix $w_{\ge k}$ both nonempty, of the
+trees for $A \to B\,C$ whose left subtree is a valid tree of depth at most $d$ with root $B$ and
+yield $w_{<k}$ and whose right subtree is one with root $C$ and yield $w_{\ge k}$. -/
 def branchTrees (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T) :
     Finset (PDerivTree g.NT T) :=
   (binRules T g A).biUnion fun p => splitTrees T g d A p.1 p.2 w
 
-/-- The bounded-depth sum of derivation weights. -/
+/-- **Total weight of the bounded tree set.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a real
+weight $q(r)$ on each rule $r$, the weight of a leaf $A \to a$ is $q(A \to a)$, and the weight of a
+node is $q(A \to B\,C)$ times the weights of its two subtrees. For a depth bound $d$, a nonterminal
+$A$ and a word $w$, the bounded tree set is the finite set of valid trees of depth at most $d$ with
+root $A$ and yield $w$. The bounded tree sum for $d$, $A$ and $w$ is the sum of the weights of all
+trees in the bounded tree set: the valid trees of depth at most $d$ with root $A$ and yield $w$. -/
 def treeSum (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) (d : ℕ) (A : g.NT)
     (w : List T) : ℝ :=
   ∑ t ∈ treesUpTo T g d A w, t.weightOf q
 
-/-- Validity of a derivation tree against the rules of `g`. -/
+/-- **Valid derivation trees.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A leaf for $A \to a$ is valid
+when $A \to a$ is a rule of the grammar. A node for $A \to B\,C$ is valid when $A \to B\,C$ is a
+rule of the grammar, its left subtree has root $B$, its right subtree has root $C$, and both
+subtrees are valid. -/
 def IsValidTree (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] : PDerivTree g.NT T → Prop
   | .leaf A a => ⟨A, [Symbol.terminal a]⟩ ∈ g.rules
@@ -268,7 +398,10 @@ def IsValidTree (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
       ⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩ ∈ g.rules ∧
         l.rootOf = B ∧ r.rootOf = C ∧ IsValidTree T g l ∧ IsValidTree T g r
 
-/-- Reading a rule back out of `binRules` membership. -/
+/-- **Binary rule bodies are exactly the binary rules.**
+For a context-free grammar whose terminals and nonterminals have decidable equality and nonterminals
+$A, B, C$, the pair $(B, C)$ is a binary rule body of $A$ if and only if $A \to B\,C$ is a rule of
+the grammar. -/
 theorem mem_binRules_iff (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (A : g.NT) (B C : g.NT) :
     (B, C) ∈ binRules T g A ↔
@@ -323,8 +456,22 @@ theorem mem_binRules_iff (T : Type*) (g : ContextFreeGrammar T)
       exact ⟨h, rfl⟩
     · exact Finset.mem_singleton_self _
 
-/-- Inverting membership in `branchTrees`: the rule body, the split and the
-subtrees. -/
+/-- **Characterization of branch trees.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. A tree $t$ is a branch tree of $A$ on $w$ at depth
+bound $d$ if and only if there are nonterminals $B, C$, a split point $0 \le k \le |w|$ and trees
+$l, r$ such that $A \to B\,C$ is a rule of the grammar, the prefix $w_{<k}$ and the suffix $w_{\ge
+k}$ are both nonempty, $l$ lies in the bounded tree set of $B$ on $w_{<k}$ at depth $d$, $r$ lies in
+the bounded tree set of $C$ on $w_{\ge k}$ at depth $d$, and $t$ is the node for $A \to B\,C$ with
+subtrees $l$ and $r$. -/
 theorem mem_branchTrees_iff (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T)
     (t : PDerivTree g.NT T) :
@@ -359,40 +506,105 @@ theorem mem_branchTrees_iff (T : Type*) (g : ContextFreeGrammar T)
     rw [Finset.mem_image]
     exact ⟨⟨l, r⟩, Finset.mem_product.mpr ⟨hl, hr⟩, rfl⟩
 
-/-- Unfolding `treesUpTo` at depth zero. -/
+/-- **The bounded tree set at depth zero is empty.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. For every nonterminal $A$ and word $w$, the
+bounded tree set at depth $0$ is empty, since every tree has depth at least $1$. -/
 theorem treesUpTo_zero (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (A : g.NT) (w : List T) :
     treesUpTo T g 0 A w = ∅ := rfl
 
-/-- Unfolding `treesUpTo` at successor depth. -/
+/-- **The bounded tree set at depth d + 1.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. For every $d$, $A$ and $w$, the bounded tree set
+at depth $d + 1$ is the union of the leaf trees of $A$ on $w$ (the leaf for $A \to a$ when $w$ is
+the single terminal $a$ and $A \to a$ is a rule, and none otherwise) and the branch trees of $A$ on
+$w$ at depth $d$ (the nodes for rules $A \to B\,C$ over splits of $w$ into nonempty parts, with
+subtrees from the bounded tree sets at depth $d$). -/
 theorem treesUpTo_succ (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T) :
     treesUpTo T g (d + 1) A w =
       leafTrees T g A w ∪ branchTrees T g d A w := rfl
 
-/-- Unfolding `leafTrees` on the empty word. -/
+/-- **No leaf tree yields the empty word.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. For a nonterminal $A$ and a
+word $w$, the leaf trees are the leaf for $A \to a$ when $w$ is the single terminal $a$ and $A \to
+a$ is a rule of the grammar, and nothing otherwise. For the empty word the set of leaf trees is
+empty. -/
 theorem leafTrees_nil (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (A : g.NT) :
     leafTrees T g A [] = ∅ := rfl
 
-/-- Unfolding `leafTrees` on a singleton word. -/
+/-- **Leaf trees of a one-letter word.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. For a nonterminal $A$ and a
+terminal $a$, the set of leaf trees of $A$ on the one-letter word $a$ is the singleton containing
+the leaf for $A \to a$ if $A \to a$ is a rule of the grammar, and is empty otherwise. -/
 theorem leafTrees_singleton (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (A : g.NT) (a : T) :
     leafTrees T g A [a] =
       if ⟨A, [Symbol.terminal a]⟩ ∈ g.rules then {PDerivTree.leaf A a}
       else ∅ := rfl
 
-/-- Unfolding `leafTrees` on a word of length at least two. -/
+/-- **No leaf tree yields a word of length two or more.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. For a nonterminal $A$ and a
+word $w$, the leaf trees are the leaf for $A \to a$ when $w$ is the single terminal $a$ and $A \to
+a$ is a rule of the grammar, and nothing otherwise. For a word with at least two letters, the set of
+leaf trees is empty. -/
 theorem leafTrees_cons_cons (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (A : g.NT) (a b : T)
     (rest : List T) : leafTrees T g A (a :: b :: rest) = ∅ := rfl
 
-/-- Unfolding `inside` at depth zero. -/
+/-- **The inside value at depth zero.**
+Consider a context-free grammar whose terminals and nonterminals have decidable equality. Given real
+rule weights $q$, the inside value $I_d(A, w)$ is defined by recursion on $d$: $I_0(A, w) = 0$, and
+$I_{d+1}(A, w)$ is the leaf weight of $A$ on $w$ (which is $q(A \to a)$ if $w$ is a single terminal
+$a$ and $A \to a$ is a rule, and $0$ otherwise) plus the sum, over all rules $A \to B\,C$ of the
+grammar and all split points $0 \le k \le |w|$ for which the prefix $w_{<k}$ and the suffix $w_{\ge
+k}$ are both nonempty, of $q(A \to B\,C)\, I_d(B, w_{<k})\, I_d(C, w_{\ge k})$. Rules of other
+shapes contribute nothing. For every nonterminal $A$ and word $w$, $I_0(A, w) = 0$. -/
 theorem inside_zero (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) (A : g.NT)
     (w : List T) : inside T g q 0 A w = 0 := rfl
 
-/-- Membership in `treesUpTo` unfolds to validity, depth, yield and root. -/
+/-- **Membership in the bounded tree set.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. A tree
+belongs to the bounded tree set for depth bound $d$, nonterminal $A$ and word $w$ if and only if it
+is valid, its depth is at most $d$, its yield is $w$ and its root is $A$. -/
 theorem mem_treesUpTo_iff (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T)
     (t : PDerivTree g.NT T) :
@@ -494,7 +706,17 @@ theorem mem_treesUpTo_iff (T : Type*) (g : ContextFreeGrammar T)
             · rw [hdrop]
               exact (ih _ _ _).mpr ⟨hVr, hdr, rfl, hCr⟩
 
-/-- The leaf summand equals the leaf tree sum. -/
+/-- **The leaf weight is the total weight of the leaf trees.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. For a real weight $q(r)$ on
+each rule $r$, the weight of a leaf $A \to a$ is $q(A \to a)$, and the weight of a node is $q(A \to
+B\,C)$ times the weights of its two subtrees. The leaf weight of $A$ on $w$ is $q(A \to a)$ if $w$
+is a single terminal $a$ and $A \to a$ is a rule, and $0$ otherwise. For all real rule weights,
+nonterminals $A$ and words $w$, the leaf weight equals the sum of the weights of the leaf trees of
+$A$ on $w$. -/
 theorem leafWeight_eq_sum (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
     (A : g.NT) (w : List T) :
@@ -523,7 +745,20 @@ theorem leafWeight_eq_sum (T : Type*) (g : ContextFreeGrammar T)
             simp [leafWeight]
           rw [leafTrees_cons_cons T g A a b rest, hW, Finset.sum_empty]
 
-/-- Every tree in `splitTrees` is a node with the given labels. -/
+/-- **Split trees are nodes with the given labels.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. The split trees for nonterminals $A, B, C$, a
+depth bound $d$ and a word $w$ are the trees for $A \to B\,C$ obtained from a split of $w$ into
+nonempty prefix and suffix and trees from the bounded tree sets of $B$ on the prefix and $C$ on the
+suffix. Every split tree is a node labelled $A, B, C$ with some left and right subtrees. -/
 theorem mem_splitTrees_node (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A B C : g.NT) (w : List T)
     (t : PDerivTree g.NT T) (ht : t ∈ splitTrees T g d A B C w) :
@@ -537,7 +772,21 @@ theorem mem_splitTrees_node (T : Type*) (g : ContextFreeGrammar T)
     obtain ⟨⟨l, r⟩, -, rfl⟩ := hmem
     exact ⟨l, r, rfl⟩
 
-/-- Splits at different positions give disjoint tree sets. -/
+/-- **Splits at different positions give disjoint trees.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. For nonterminals $A, B, C$, a depth bound $d$, a
+word $w$ and a split point $k \le |w|$, the trees at split $k$ are the nodes for $A \to B\,C$ whose
+left subtree lies in the bounded tree set of $B$ on $w_{<k}$ and whose right subtree lies in that of
+$C$ on $w_{\ge k}$, or none if the prefix or the suffix is empty. For two different split points
+$k_1 \ne k_2$, both at most $|w|$, the two sets of trees are disjoint. -/
 theorem splitTreeAt_disjoint (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A B C : g.NT) (w : List T)
     (k₁ k₂ : ℕ) (h₁ : k₁ ∈ Finset.range (w.length + 1))
@@ -573,7 +822,43 @@ theorem splitTreeAt_disjoint (T : Type*) (g : ContextFreeGrammar T)
         Nat.min_eq_left hk2] at hlen
       exact hne hlen
 
-/-- One split position contributes the factored product of inside values. -/
+/-- Let `α` have decidable equality, let the map `(l, r) ↦ node l r` be injective on
+pairs, and let `f (node l r) = c * f l * f r` hold for every `l` and `r`. Then the sum
+of `f` over the image of `L ×ˢ R` under `(l, r) ↦ node l r` factors as
+`c * (∑ l ∈ L, f l) * (∑ r ∈ R, f r)`. -/
+private theorem sum_image_node_mul {α : Type*} [DecidableEq α] (node : α → α → α)
+    (hnode : Function.Injective2 node) (f : α → ℝ) (c : ℝ)
+    (hf : ∀ l r, f (node l r) = c * f l * f r) (L R : Finset α) :
+    ∑ t ∈ (L ×ˢ R).image (fun p => node p.1 p.2), f t =
+      c * (∑ l ∈ L, f l) * (∑ r ∈ R, f r) := by
+  rw [Finset.sum_image (g := fun p : α × α => node p.1 p.2) hnode.uncurry.injOn,
+    Finset.sum_product]
+  simp only [hf]
+  rw [← Finset.sum_mul_sum, ← Finset.mul_sum]
+
+/-- **One split position contributes the product of inside values.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a real
+weight $q(r)$ on each rule $r$, the weight of a leaf $A \to a$ is $q(A \to a)$, and the weight of a
+node is $q(A \to B\,C)$ times the weights of its two subtrees. For a depth bound $d$, a nonterminal
+$A$ and a word $w$, the bounded tree set is the finite set of valid trees of depth at most $d$ with
+root $A$ and yield $w$. Given real rule weights $q$, the inside value $I_d(A, w)$ is defined by
+recursion on $d$: $I_0(A, w) = 0$, and $I_{d+1}(A, w)$ is the leaf weight of $A$ on $w$ (which is
+$q(A \to a)$ if $w$ is a single terminal $a$ and $A \to a$ is a rule, and $0$ otherwise) plus the
+sum, over all rules $A \to B\,C$ of the grammar and all split points $0 \le k \le |w|$ for which the
+prefix $w_{<k}$ and the suffix $w_{\ge k}$ are both nonempty, of $q(A \to B\,C)\, I_d(B, w_{<k})\,
+I_d(C, w_{\ge k})$. Rules of other shapes contribute nothing. Suppose that at depth $d$ the inside
+value equals the total weight of the bounded tree set for every nonterminal and every word. Then,
+for nonterminals $A, B, C$, a word $w$ and a split point $k$, the term $q(A \to B\,C)\, I_d(B,
+w_{<k})\, I_d(C, w_{\ge k})$ (taken to be $0$ if $w_{<k}$ or $w_{\ge k}$ is empty) equals the total
+weight of the trees at split $k$, the nodes for $A \to B\,C$ with left subtree in the bounded tree
+set of $B$ on $w_{<k}$ and right subtree in that of $C$ on $w_{\ge k}$. -/
 theorem splitTreeAt_sum (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
     (d : ℕ) (A B C : g.NT) (w : List T) (k : ℕ)
@@ -591,28 +876,22 @@ theorem splitTreeAt_sum (T : Type*) (g : ContextFreeGrammar T)
   · simp only [h, ite_false, splitTreeAt, ite_false]
     rw [hIH B (w.take k), hIH C (w.drop k)]
     simp only [treeSum]
-    have hnode_inj : Function.Injective
-        (fun p : PDerivTree g.NT T × PDerivTree g.NT T =>
-          PDerivTree.node A B C p.1 p.2) := by
-      intro x y hxy
-      obtain ⟨a₁, b₁⟩ := x
-      obtain ⟨a₂, b₂⟩ := y
-      have h2 : PDerivTree.node A B C a₁ b₁ =
-        PDerivTree.node A B C a₂ b₂ := hxy
-      cases h2
-      rfl
-    have hinj : Set.InjOn
-        (fun p : PDerivTree g.NT T × PDerivTree g.NT T =>
-          PDerivTree.node A B C p.1 p.2)
-        ↑((treesUpTo T g d B (w.take k)) ×ˢ
-          (treesUpTo T g d C (w.drop k))) := by
-      intro x _ y _ heq
-      exact hnode_inj heq
-    rw [Finset.sum_image hinj, Finset.sum_product]
-    simp only [PDerivTree.weightOf]
-    rw [← Finset.sum_mul_sum, ← Finset.mul_sum]
+    have hnode_inj : Function.Injective2 (PDerivTree.node (T := T) A B C) := by
+      intro _ _ _ _ h
+      cases h
+      exact ⟨rfl, rfl⟩
+    rw [sum_image_node_mul (PDerivTree.node A B C) hnode_inj (PDerivTree.weightOf q)
+      (q ⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩) (fun _ _ => rfl)
+      (treesUpTo T g d B (w.take k)) (treesUpTo T g d C (w.drop k))]
 
-/-- Leaf trees have the expected form. -/
+/-- **Shape of the leaf trees.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. If $t$ is a leaf tree of $A$
+on $w$, then there is a terminal $a$ such that $w$ is the one-letter word $a$, $t$ is the leaf for
+$A \to a$, and $A \to a$ is a rule of the grammar. -/
 theorem mem_leafTrees_form (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (A : g.NT) (w : List T)
     (t : PDerivTree g.NT T) (ht : t ∈ leafTrees T g A w) :
@@ -634,7 +913,17 @@ theorem mem_leafTrees_form (T : Type*) (g : ContextFreeGrammar T)
           rw [leafTrees_cons_cons] at ht
           exact absurd ht (Finset.notMem_empty _)
 
-/-- Leaf and branch trees are disjoint. -/
+/-- **Leaf trees and branch trees are disjoint.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. For a
+nonterminal $A$ and a word $w$, the leaf trees are the leaf for $A \to a$ when $w$ is the single
+terminal $a$ and $A \to a$ is a rule, and nothing otherwise; the branch trees at depth bound $d$ are
+trees whose root is a node. For every $d$, $A$ and $w$, the two sets are disjoint. -/
 theorem leaf_branch_disjoint (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T) :
     Disjoint (leafTrees T g A w) (branchTrees T g d A w) := by
@@ -645,7 +934,21 @@ theorem leaf_branch_disjoint (T : Type*) (g : ContextFreeGrammar T)
   obtain ⟨B, C, k, l, r, -, -, -, -, -, -, hEq⟩ := ht2
   cases hEq
 
-/-- Binary trees for different rule bodies are disjoint. -/
+/-- **Branch trees for different rule bodies are disjoint.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. For a depth bound $d$, a nonterminal $A$, a word
+$w$ and a binary rule body $(B, C)$ of $A$, the split trees are the trees $A \to B\,C$ whose left
+subtree lies in the bounded tree set of $B$ on a nonempty prefix of $w$ and whose right subtree lies
+in the bounded tree set of $C$ on the complementary nonempty suffix. Split trees for different
+binary rule bodies of $A$ are pairwise disjoint. -/
 theorem branchTrees_pairwise (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T) :
     Set.PairwiseDisjoint (↑(binRules T g A) : Set (g.NT × g.NT))
@@ -661,10 +964,13 @@ theorem branchTrees_pairwise (T : Type*) (g : ContextFreeGrammar T)
   cases hEq₂
   exact hne rfl
 
-/-- The inside recurrence equals the sum of derivation weights (Collins,
-Section 3): `inside d A w` is the sum of `weightOf` over valid trees of
-depth at most `d` with yield `w` rooted at `A`. This is purely algebraic:
-no normalization is assumed. -/
+/-- **Inside values equal sums of derivation weights.**
+For a context-free grammar with terminal and binary rules and any real rule weights $q$ (no
+normalization assumed), the inside value of nonterminal $A$, word $w$ and depth bound $d$ equals the
+sum, over all valid derivation trees of depth at most $d$ rooted at $A$ with yield $w$, of the
+product of the weights of the rules used.
+
+Source: Collins, Section 3. -/
 theorem inside_eq_treeSum (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
     (d : ℕ) (A : g.NT) (w : List T) :
@@ -690,8 +996,19 @@ theorem inside_eq_treeSum (T : Type*) (g : ContextFreeGrammar T)
         · intro k₁ hk₁ k₂ hk₂ hne
           exact splitTreeAt_disjoint T g d A B C w k₁ k₂ hk₁ hk₂ hne
 
-/-- Trees for `w` all have depth at most `|w|`, so the tree set stabilizes
-once `d >= |w|`. -/
+/-- **The bounded tree set stabilizes at the length of the word.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. Since a tree with yield $w$ has depth at most
+$|w|$, for every $d \ge |w|$ the bounded tree set for $d$, $A$ and $w$ equals the bounded tree set
+for $|w|$, $A$ and $w$. -/
 theorem treesUpTo_stable (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T)
     (hd : w.length ≤ d) :
@@ -707,10 +1024,16 @@ theorem treesUpTo_stable (T : Type*) (g : ContextFreeGrammar T)
   · rintro ⟨hV, hdw, hy, hroot⟩
     exact ⟨hV, by omega, hy, hroot⟩
 
-/-- The inside recurrence stabilizes once `d >= |w|`: depth `|w|` already
-sums the weights of every valid `PDerivTree` for `w`. Only terminal rules
-`A -> a` and binary rules `A -> B C` have trees; rules of other shapes add
-nothing to `inside`. -/
+/-- **The inside recurrence stabilizes at the length of the word.**
+Consider a context-free grammar whose terminals and nonterminals have decidable equality. Given real
+rule weights $q$, the inside value $I_d(A, w)$ is defined by recursion on $d$: $I_0(A, w) = 0$, and
+$I_{d+1}(A, w)$ is the leaf weight of $A$ on $w$ (which is $q(A \to a)$ if $w$ is a single terminal
+$a$ and $A \to a$ is a rule, and $0$ otherwise) plus the sum, over all rules $A \to B\,C$ of the
+grammar and all split points $0 \le k \le |w|$ for which the prefix $w_{<k}$ and the suffix $w_{\ge
+k}$ are both nonempty, of $q(A \to B\,C)\, I_d(B, w_{<k})\, I_d(C, w_{\ge k})$. Rules of other
+shapes contribute nothing. For every nonterminal $A$, every word $w$ and every $d \ge |w|$, $I_d(A,
+w) = I_{|w|}(A, w)$: depth $|w|$ already sums the weights of all derivation trees for $w$, since a
+tree of yield $w$ has depth at most $|w|$. -/
 theorem inside_stable (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
     (d : ℕ) (A : g.NT) (w : List T) (hd : w.length ≤ d) :
@@ -718,7 +1041,17 @@ theorem inside_stable (T : Type*) (g : ContextFreeGrammar T)
   rw [inside_eq_treeSum, inside_eq_treeSum, treeSum, treeSum,
     treesUpTo_stable T g d A w hd]
 
-/-- Weights of valid trees are nonnegative under a rule-weight hypothesis. -/
+/-- **Valid trees have nonnegative weight under nonnegative rule weights.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. For a real
+weight $q(r)$ on each rule $r$, the weight of a leaf $A \to a$ is $q(A \to a)$, and the weight of a
+node is $q(A \to B\,C)$ times the weights of its two subtrees. If $q(r) \ge 0$ for every rule $r$ of
+the grammar, then every valid tree has nonnegative weight. -/
 theorem weightOf_nonneg_of_valid (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
     (h : IsRuleWeight T g q) (t : PDerivTree g.NT T)
@@ -737,7 +1070,18 @@ theorem weightOf_nonneg_of_valid (T : Type*) (g : ContextFreeGrammar T)
         exact mul_nonneg (mul_nonneg (h _ hr) (ihl hVl)) (ihr hVr)
   exact aux t hV
 
-/-- Valid trees give Mathlib derivations from their root. -/
+/-- **Valid trees give grammar derivations.**
+For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
+a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
+labelled by nonterminals $A, B, C$ with a left and a right subtree (standing for the rule $A \to
+B\,C$). The root of a tree is $A$ in both cases, and its yield is the word $a$ for a leaf and the
+concatenation of the yields of the left and right subtrees for a node. A tree is valid for the
+grammar when every leaf's rule $A \to a$ and every node's rule $A \to B\,C$ is a rule of the grammar
+and, at every node, the left subtree has root $B$ and the right subtree has root $C$. The depth of a
+leaf is $1$, and the depth of a node is one more than the larger depth of its subtrees. For a depth
+bound $d$, a nonterminal $A$ and a word $w$, the bounded tree set is the finite set of valid trees
+of depth at most $d$ with root $A$ and yield $w$. If a tree lies in the bounded tree set for some
+depth bound $d$, nonterminal $A$ and word $w$, then the grammar derives $w$ from $A$. -/
 theorem tree_yields_of_mem (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A : g.NT) (w : List T)
     (t : PDerivTree g.NT T) (ht : t ∈ treesUpTo T g d A w) :
@@ -760,8 +1104,16 @@ theorem tree_yields_of_mem (T : Type*) (g : ContextFreeGrammar T)
   rw [hmem.2.2.1, hmem.2.2.2] at h
   exact h
 
-/-- Positive inside weight implies CYK acceptance: a tree witnesses the
-derivation, and `mem_cykCell_iff` turns it into a cell entry. -/
+/-- **A positive inside value implies acceptance by the CYK table.**
+Let a context-free grammar in Chomsky normal form have terminals and nonterminals with decidable
+equality, and let $q$ be any real rule weights. Given real rule weights $q$, the inside value
+$I_d(A, w)$ is defined by recursion on $d$: $I_0(A, w) = 0$, and $I_{d+1}(A, w)$ is the leaf weight
+of $A$ on $w$ (which is $q(A \to a)$ if $w$ is a single terminal $a$ and $A \to a$ is a rule, and
+$0$ otherwise) plus the sum, over all rules $A \to B\,C$ of the grammar and all split points $0 \le
+k \le |w|$ for which the prefix $w_{<k}$ and the suffix $w_{\ge k}$ are both nonempty, of $q(A \to
+B\,C)\, I_d(B, w_{<k})\, I_d(C, w_{\ge k})$. Rules of other shapes contribute nothing. If $w$ is a
+nonempty word and $I_d(A, w) > 0$ for some $d$, then $A$ belongs to the cell of the CYK table for
+the whole word $w$. -/
 theorem mem_cykCell_of_inside_pos (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (hg : IsChomskyNormalForm g)
     (q : ContextFreeRule T g.NT → ℝ) (d : ℕ) (A : g.NT) (w : List T)
@@ -776,8 +1128,9 @@ theorem mem_cykCell_of_inside_pos (T : Type*) (g : ContextFreeGrammar T)
     exact (mem_cykCell_iff hg w.length hw le_rfl).mpr
       (tree_yields_of_mem T g d A w t ht)
 
-/-- The two-rule ambiguous grammar `A -> A A`, `A -> a` over one
-nonterminal and one terminal. -/
+/-- **The ambiguous two-rule grammar.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. -/
 def ambG : ContextFreeGrammar Unit where
   NT := Unit
   initial := ()
@@ -787,7 +1140,11 @@ def ambG : ContextFreeGrammar Unit where
 /-- Decidable equality on the nonterminals of the example grammar. -/
 instance : DecidableEq ambG.NT := inferInstanceAs (DecidableEq Unit)
 
-/-- Right-associated tree `a (a a)` for `a a a`. -/
+/-- **The right-associated parse of aaa.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Its right-associated derivation tree for $a\,a\,a$ is
+the node for $A \to A\,A$ whose left subtree is a leaf $A \to a$ and whose right subtree is the node
+for $A \to A\,A$ with two leaves $A \to a$; it groups the word as $a\,(a\,a)$. -/
 def ambT₁ : PDerivTree ambG.NT Unit :=
   PDerivTree.node ambG.initial ambG.initial ambG.initial
     (PDerivTree.leaf ambG.initial ())
@@ -795,7 +1152,11 @@ def ambT₁ : PDerivTree ambG.NT Unit :=
       (PDerivTree.leaf ambG.initial ())
       (PDerivTree.leaf ambG.initial ()))
 
-/-- Left-associated tree `(a a) a` for `a a a`. -/
+/-- **The left-associated parse of aaa.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Its left-associated derivation tree for $a\,a\,a$ is
+the node for $A \to A\,A$ whose left subtree is the node for $A \to A\,A$ with two leaves $A \to a$,
+and whose right subtree is a leaf $A \to a$; it groups the word as $(a\,a)\,a$. -/
 def ambT₂ : PDerivTree ambG.NT Unit :=
   PDerivTree.node ambG.initial ambG.initial ambG.initial
     (PDerivTree.node ambG.initial ambG.initial ambG.initial
@@ -803,14 +1164,25 @@ def ambT₂ : PDerivTree ambG.NT Unit :=
       (PDerivTree.leaf ambG.initial ()))
     (PDerivTree.leaf ambG.initial ())
 
-/-- The two trees for `a a a` are distinct. -/
+/-- **The two parses of aaa are different.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Its right-associated derivation tree for $a\,a\,a$,
+grouping it as $a\,(a\,a)$, and its left-associated derivation tree, grouping it as $(a\,a)\,a$, are
+different trees. -/
 theorem ambT_ne : ambT₁ ≠ ambT₂ := by decide
 
-/-- Both trees yield `a a a`. -/
+/-- **Both parses yield aaa.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Both the right-associated tree, grouping $a\,(a\,a)$,
+and the left-associated tree, grouping $(a\,a)\,a$, have yield exactly the three-letter word
+$a\,a\,a$. -/
 theorem ambT_yield : ambT₁.yieldOf = [(), (), ()] ∧
     ambT₂.yieldOf = [(), (), ()] := by decide
 
-/-- Both trees are valid derivations of depth three. -/
+/-- **Both parses of aaa have depth at most any d ≥ 3.**
+Consider the grammar $A \to A A$, $A \to a$ and its two derivation trees for $aaa$: $a (a a)$ and
+$(a a) a$. For every $d \ge 3$, both are valid derivation trees rooted at $A$ with yield $aaa$ and
+depth at most $d$. -/
 theorem ambT_mem (d : ℕ) (hd : 3 ≤ d) :
     ambT₁ ∈ treesUpTo Unit ambG d ambG.initial [(), (), ()] ∧
       ambT₂ ∈ treesUpTo Unit ambG d ambG.initial [(), (), ()] := by
@@ -825,8 +1197,18 @@ theorem ambT_mem (d : ℕ) (hd : 3 ≤ d) :
     exact ⟨hV, by omega, hy, hroot⟩
   exact ⟨e1 h1, e1 h2⟩
 
-/-- Boundary: an ambiguous string sums two trees. Under nonnegative rule
-weights, the inside value counts both derivations. -/
+/-- **The inside value of an ambiguous word counts both parses.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. For a real weight $q(r)$ on each rule $r$, the weight
+of a leaf $A \to a$ is $q(A \to a)$, and the weight of a node is $q(A \to B\,C)$ times the weights
+of its two subtrees. Given real rule weights $q$, the inside value $I_d(A, w)$ is defined by
+recursion on $d$: $I_0(A, w) = 0$, and $I_{d+1}(A, w)$ is the leaf weight of $A$ on $w$ (which is
+$q(A \to a)$ if $w$ is a single terminal $a$ and $A \to a$ is a rule, and $0$ otherwise) plus the
+sum, over all rules $A \to B\,C$ of the grammar and all split points $0 \le k \le |w|$ for which the
+prefix $w_{<k}$ and the suffix $w_{\ge k}$ are both nonempty, of $q(A \to B\,C)\, I_d(B, w_{<k})\,
+I_d(C, w_{\ge k})$. Rules of other shapes contribute nothing. If $q$ is nonnegative on the rules of
+the grammar, then the weight of the right-associated tree for $a\,a\,a$ plus the weight of the
+left-associated tree is at most $I_3(A, a\,a\,a)$. -/
 theorem amb_two_trees_le (q : ContextFreeRule Unit ambG.NT → ℝ)
     (h : IsRuleWeight Unit ambG q) :
     ambT₁.weightOf q + ambT₂.weightOf q ≤
@@ -849,12 +1231,16 @@ theorem amb_two_trees_le (q : ContextFreeRule Unit ambG.NT → ℝ)
       ((mem_treesUpTo_iff Unit ambG 3 () [(), (), ()] i).mp hi).1
     exact weightOf_nonneg_of_valid Unit ambG q h i hiV
 
-/-- A constant-one weight function on the two-rule grammar. -/
+/-- **The constant-one weights on the example grammar.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The constant-one weight function gives every rule the
+weight $1$. -/
 def badWeightFun : ContextFreeRule Unit ambG.NT → ℝ := fun _ => 1
 
-/-- Boundary: the constant-one weights have per-nonterminal total two instead
-of one. `inside_eq_treeSum` still applies to them, since it assumes no
-normalization. -/
+/-- **The constant-one weights sum to two.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Under the constant-one weight function, the weights of
+the rules with left-hand side $A$ sum to $2$, not $1$. -/
 theorem badWeight_sum :
     ∑ r ∈ ambG.rules.filter (fun r => r.input = ambG.initial), badWeightFun r = 2 := by
   have hF : ambG.rules.filter (fun r => r.input = ambG.initial) = ambG.rules := by
@@ -862,14 +1248,22 @@ theorem badWeight_sum :
   rw [hF]
   simp [ambG, badWeightFun]
 
-/-- The constant-one weights are not a probability: the total is two. -/
+/-- **The constant-one weights are not normalized.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Rule weights are normalized when they are nonnegative
+on the rules and, for every nonterminal, the weights of the rules with that left-hand side sum to
+$1$. The constant-one weights are not normalized: the two rules for $A$ have total weight $2$. -/
 theorem badWeight_not_normalized : ¬ IsNormalized Unit ambG badWeightFun := by
   intro h
   have hsum := h.2 ambG.initial
   rw [badWeight_sum] at hsum
   norm_num at hsum
 
-/-- The example grammar is in Chomsky normal form. -/
+/-- **The ambiguous example grammar is in Chomsky normal form.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. It is in Chomsky normal form: every rule has the form
+$X \to Y\,Z$ for nonterminals $Y, Z$ or $X \to b$ for a terminal $b$ (no rule has an empty
+right-hand side). -/
 theorem ambG_cnf : IsChomskyNormalForm ambG := by
   have hrules : ambG.rules =
       {⟨(), [Symbol.nonterminal (), Symbol.nonterminal ()]⟩,
@@ -889,43 +1283,74 @@ theorem ambG_cnf : IsChomskyNormalForm ambG := by
 
 open Filter Topology
 
-/-- One-nonterminal derivation trees: branching (`node`) expands each `A`
-by one rule, termination is finiteness of the tree itself. -/
+/-- **One-nonterminal derivation trees.**
+A one-nonterminal tree is a finite binary tree: either a leaf, standing for the rule $A \to a$, or a
+node with a left and a right subtree, standing for the rule $A \to A\,A$. Every such tree is finite,
+which is how termination of a derivation is represented. -/
 inductive CGTree where
   | leaf : CGTree
   | node : CGTree → CGTree → CGTree
 deriving DecidableEq
 
-/-- Depth of a one-nonterminal tree; leaves have depth one. -/
+/-- **Depth of a one-nonterminal tree.**
+For a one-nonterminal binary tree, the depth is $1$ for a leaf, and one more than the larger of the
+depths of its two subtrees for a node. -/
 def CGTree.depth : CGTree → ℕ
   | .leaf => 1
   | .node l r => 1 + max l.depth r.depth
 
-/-- Weight of a one-nonterminal tree: `q` at leaves, `p` at nodes. -/
+/-- **Weight of a one-nonterminal tree.**
+For reals $p$ and $q$, the weight of a one-nonterminal binary tree is $q$ for a leaf, and $p$ times
+the weights of its two subtrees for a node. -/
 def CGTree.weight (p q : ℝ) : CGTree → ℝ
   | .leaf => q
   | .node l r => p * l.weight p q * r.weight p q
 
-/-- All one-nonterminal trees of depth at most `h`. -/
+/-- **The binary trees of depth at most h.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. The finite set of trees of depth at most $h$ is defined by recursion: it is empty for $h
+= 0$, and for $h + 1$ it consists of the leaf and all nodes whose two subtrees lie in the set for
+$h$. -/
 def cgTrees : ℕ → Finset CGTree
   | 0 => ∅
   | (h + 1) => {CGTree.leaf} ∪
       ((cgTrees h) ×ˢ (cgTrees h)).image fun p => CGTree.node p.1 p.2
 
-/-- Total weight of one-nonterminal trees of depth at most `h`. -/
+/-- **Total weight of one-nonterminal trees of bounded depth.**
+A one-nonterminal tree is either a leaf or a node with two subtrees; its weight for real numbers $p$
+and $q$ is $q$ for a leaf and $p$ times the weights of the two subtrees for a node. For a natural
+number $h$, the total weight is the sum of the weights of all one-nonterminal trees of depth at most
+$h$. -/
 def cgTotal (p q : ℝ) (h : ℕ) : ℝ :=
   ∑ t ∈ cgTrees h, t.weight p q
 
-/-- Unfolding `cgTrees` at depth zero. -/
+/-- **No binary tree has depth zero.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. The set of one-nonterminal trees of depth at most $0$ is empty, since every tree has
+depth at least $1$. -/
 theorem cgTrees_zero : cgTrees 0 = ∅ := rfl
 
-/-- Unfolding `cgTrees` at successor depth. -/
+/-- **Binary trees of depth at most h + 1.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. For every $h$, the set of one-nonterminal trees of depth at most $h + 1$ consists of the
+leaf together with all nodes whose two subtrees are trees of depth at most $h$. -/
 theorem cgTrees_succ (h : ℕ) :
     cgTrees (h + 1) = {CGTree.leaf} ∪
       ((cgTrees h) ×ˢ (cgTrees h)).image
         fun p => CGTree.node p.1 p.2 := rfl
 
-/-- Membership in `cgTrees` is a depth bound. -/
+/-- **Membership in the bounded binary trees is a depth bound.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. A one-nonterminal tree belongs to the set of trees of depth at most $h$ if and only if
+its depth is at most $h$. -/
 theorem mem_cgTrees_iff (h : ℕ) (t : CGTree) :
     t ∈ cgTrees h ↔ t.depth ≤ h := by
   induction h generalizing t with
@@ -973,7 +1398,11 @@ theorem mem_cgTrees_iff (h : ℕ) (t : CGTree) :
               ⟨⟨l, r⟩, Finset.mem_product.mpr ⟨(ih l).mpr hl,
                 (ih r).mpr hr⟩, rfl⟩)
 
-/-- Weights of one-nonterminal trees are nonnegative. -/
+/-- **Binary tree weights are nonnegative.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. If $p \ge 0$ and $q \ge 0$, then every one-nonterminal tree has nonnegative weight. -/
 theorem cgWeight_nonneg (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (t : CGTree) :
     0 ≤ t.weight p q := by
   induction t with
@@ -984,14 +1413,23 @@ theorem cgWeight_nonneg (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (t : CGTree) :
       simp only [CGTree.weight]
       exact mul_nonneg (mul_nonneg hp ihl) ihr
 
-/-- The tree sets grow with depth. -/
+/-- **Bounded-depth binary trees grow with the bound.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. For every $h$, every one-nonterminal tree of depth at most $h$ also has depth at most $h
++ 1$: the finite set of trees of depth at most $h$ is contained in the set for $h + 1$. -/
 theorem cgTrees_mono_subset (h : ℕ) : cgTrees h ⊆ cgTrees (h + 1) := by
   intro t ht
   rw [mem_cgTrees_iff h t] at ht
   rw [mem_cgTrees_iff (h + 1) t]
   omega
 
-/-- The total weight grows with depth. -/
+/-- **The total tree weight grows with the depth bound.**
+A one-nonterminal tree is either a leaf or a node with two subtrees; its weight for real numbers $p$
+and $q$ is $q$ for a leaf and $p$ times the weights of the two subtrees for a node. Write $W_h$ for
+the sum of the weights of all one-nonterminal trees of depth at most $h$. If $p \ge 0$ and
+$q \ge 0$, then $W_h \le W_{h+1}$ for every $h$. -/
 theorem cgTotal_mono (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (h : ℕ) :
     cgTotal p q h ≤ cgTotal p q (h + 1) := by
   simp only [cgTotal]
@@ -999,8 +1437,12 @@ theorem cgTotal_mono (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (h : ℕ) :
   intro t _ _
   exact cgWeight_nonneg p q hp hq t
 
-/-- The Chi-Geman recurrence from the tree sum:
-`cgTotal (h+1) = q + p * (cgTotal h)^2`. -/
+/-- **Recurrence for the total weight of bounded-depth binary trees.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. Let $T_h$ be the total weight of the one-nonterminal trees of depth at most $h$. For all
+reals $p, q$ and every $h$, $T_{h+1} = q + p\,T_h^2$. -/
 theorem cgTotal_succ (p q : ℝ) (h : ℕ) :
     cgTotal p q (h + 1) = q + p * (cgTotal p q h) ^ 2 := by
   have hdisj : Disjoint ({CGTree.leaf} : Finset CGTree)
@@ -1014,47 +1456,49 @@ theorem cgTotal_succ (p q : ℝ) (h : ℕ) :
     subst ht1
     have hEq2 : CGTree.node l r = CGTree.leaf := hEq
     cases hEq2
-  have hnode_inj : Function.Injective
-      (fun p : CGTree × CGTree => CGTree.node p.1 p.2) := by
-    intro x y hxy
-    obtain ⟨a₁, b₁⟩ := x
-    obtain ⟨a₂, b₂⟩ := y
-    have h2 : CGTree.node a₁ b₁ = CGTree.node a₂ b₂ := hxy
-    cases h2
-    rfl
-  have hinj : ∀ x ∈ (cgTrees h) ×ˢ (cgTrees h),
-      ∀ y ∈ (cgTrees h) ×ˢ (cgTrees h),
-      (fun p => CGTree.node p.1 p.2) x =
-        (fun p => CGTree.node p.1 p.2) y → x = y := by
-    intro x _ y _ heq
-    exact hnode_inj heq
+  have hnode_inj : Function.Injective2 CGTree.node := by
+    intro _ _ _ _ h
+    cases h
+    exact ⟨rfl, rfl⟩
   rw [cgTotal, cgTrees_succ h, Finset.sum_union hdisj]
   simp only [Finset.sum_singleton, CGTree.weight]
   congr 1
-  rw [Finset.sum_image hinj, Finset.sum_product]
-  simp only [CGTree.weight, cgTotal]
-  rw [← Finset.sum_mul_sum, ← Finset.mul_sum]
+  rw [sum_image_node_mul CGTree.node hnode_inj (CGTree.weight p q) p (fun _ _ => rfl)
+    (cgTrees h) (cgTrees h)]
+  simp only [cgTotal]
   ring
 
-/-- The Chi-Geman total-weight sequence: `S 0 = S 1 = 0` and the recurrence
-for higher indices. -/
+/-- **The Chi–Geman total-weight sequence.**
+For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+$S_{n+2} = q + p\, S_{n+1}^2$. -/
 def chiGemanS (p q : ℝ) : ℕ → ℝ
   | 0 => 0
   | (n + 1) => if n = 0 then 0 else q + p * (chiGemanS p q n) ^ 2
 
-/-- `S 0 = 0`. -/
+/-- **The Chi–Geman sequence starts at zero.**
+For real numbers $p$ and $q$, the Chi\u2013Geman sequence ($S_0 = S_1 = 0$,
+$S_{n+2} = q + p\, S_{n+1}^2$) satisfies $S_0 = 0$. -/
 theorem chiGemanS_zero (p q : ℝ) : chiGemanS p q 0 = 0 := rfl
 
-/-- `S 1 = 0`: no tree has depth at most zero (index shift: `S (h + 1)` sums trees of
-depth at most `h`; leaves have depth one). -/
+/-- **The first cutoff sums vanish.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For all reals $p, q$, $S_1 = 0$: no tree has depth at most $0$, since
+leaves have depth $1$. -/
 theorem chiGemanS_one (p q : ℝ) : chiGemanS p q 1 = 0 := rfl
 
-/-- The recurrence step. -/
+/-- **Recurrence of the Chi–Geman sequence.**
+For real numbers $p$ and $q$ and every natural number $n$, the Chi\u2013Geman sequence satisfies
+$S_{n+2} = q + p\, S_{n+1}^2$. -/
 theorem chiGemanS_succ_succ (p q : ℝ) (n : ℕ) :
     chiGemanS p q (n + 1 + 1) =
       q + p * (chiGemanS p q (n + 1)) ^ 2 := rfl
 
-/-- `S (h + 1)` is the total weight of trees of depth at most `h`. -/
+/-- **Cutoff sums are total weights of bounded-depth trees.**
+A one-nonterminal tree is a finite binary tree: either a leaf or a node with a left and a right
+subtree. Its depth is $1$ for a leaf and one more than the larger depth of the subtrees for a node.
+For reals $p$ and $q$, its weight is $q$ for a leaf and $p$ times the weights of the two subtrees
+for a node. Define $S_0 = S_1 = 0$ and $S_{h+1} = q + p\,S_h^2$ for $h \ge 1$. For all reals $p, q$
+and every $h$, $S_{h+1}$ equals the total weight of the trees of depth at most $h$. -/
 theorem chiGemanS_link (p q : ℝ) (h : ℕ) :
     chiGemanS p q (h + 1) = cgTotal p q h := by
   induction h with
@@ -1063,7 +1507,9 @@ theorem chiGemanS_link (p q : ℝ) (h : ℕ) :
   | succ h ih =>
       rw [chiGemanS_succ_succ p q h, cgTotal_succ p q h, ih]
 
-/-- The sequence stays nonnegative. -/
+/-- **The Chi–Geman sequence is nonnegative.**
+For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+$S_{n+2} = q + p\, S_{n+1}^2$. If $p \ge 0$ and $q \ge 0$, then $S_h \ge 0$ for every $h$. -/
 theorem chiGemanS_nonneg (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (h : ℕ) :
     0 ≤ chiGemanS p q h := by
   have pair : ∀ n, 0 ≤ chiGemanS p q n ∧ 0 ≤ chiGemanS p q (n + 1) := by
@@ -1082,7 +1528,10 @@ theorem chiGemanS_nonneg (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (h : ℕ) :
         exact add_nonneg hq (mul_nonneg hp hsq)
   exact (pair h).1
 
-/-- Any post-fixed point of `x ↦ q + p * x ^ 2` bounds the sequence. -/
+/-- **Post-fixed points bound the Chi–Geman sequence.**
+For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+$S_{n+2} = q + p\, S_{n+1}^2$. Let $p \ge 0$ and $q \ge 0$, and let $b$ be a real number with
+$q + p\, b^2 \le b$. Then $S_h \le b$ for every $h$. -/
 theorem chiGemanS_le_bound (p q b : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
     (hb : q + p * b ^ 2 ≤ b) (h : ℕ) : chiGemanS p q h ≤ b := by
   have hnn : ∀ m, 0 ≤ chiGemanS p q m := chiGemanS_nonneg p q hp hq
@@ -1116,7 +1565,9 @@ theorem chiGemanS_le_bound (p q b : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
           _ ≤ b := hb
   exact (pair h).1
 
-/-- The sequence is nondecreasing. -/
+/-- **The Chi–Geman sequence is nondecreasing.**
+For real numbers $p$ and $q$, the Chi\u2013Geman sequence is defined by $S_0 = S_1 = 0$ and
+$S_{n+2} = q + p\, S_{n+1}^2$. If $p \ge 0$ and $q \ge 0$, then $S_n \le S_{n+1}$ for every $n$. -/
 theorem chiGemanS_mono (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (n : ℕ) :
     chiGemanS p q n ≤ chiGemanS p q (n + 1) := by
   cases n with
@@ -1155,38 +1606,41 @@ private theorem exists_tendsto_chiGemanS_fixedPoint (p q b : ℝ) (hp : 0 ≤ p)
   rw [heq] at h2
   exact tendsto_nhds_unique h2 h3
 
-/-- Main bound (Chi and Geman, 1998): for `p = 2 / 3` every cutoff sum `S h`
-is at most `1 / 2` (`S (h + 1)` is the total weight of the trees of depth at
-most `h`, `chiGemanS_link`), since `1 / 3 + (2 / 3) * (1 / 2)^2 = 1 / 2`. -/
+/-- **The Chi and Geman bound: cutoff sums stay at most one half.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = 2/3$ and $q = 1/3$, every cutoff sum satisfies $S_h \le 1/2$,
+because $\tfrac13 + \tfrac23 \cdot (\tfrac12)^2 = \tfrac12$. (Chi and Geman, 1998). -/
 theorem chiGeman_main_half (h : ℕ) :
     chiGemanS (2 / 3) (1 / 3) h ≤ 1 / 2 := by
   apply chiGemanS_le_bound _ _ _ (by norm_num) (by norm_num) ?_ h
   norm_num
 
-/-- Uncaptured mass at cutoff `h`: `1 - S h >= 1 / 2`. This bounds the weight
-missing from each finite cutoff sum; it is not identified with the probability
-of an infinite derivation, since no probability space on derivations is
-constructed here. -/
+/-- **Missing mass in the Chi-Geman example.**
+Let $S_0 = S_1 = 0$ and $S_{n+1} = \tfrac13 + \tfrac23 S_n^2$ for $n \ge 1$. Then $1 - S_h \ge 1/2$
+for every $h \in \mathbb N$. -/
 theorem chiGeman_missing_mass (h : ℕ) :
     1 / 2 ≤ 1 - chiGemanS (2 / 3) (1 / 3) h := by
   have hle := chiGeman_main_half h
   linarith
 
-/-- Boundary `p = 1 / 2`: the cutoff sums stay at most one. This is an upper
-bound only; their limit is `tendsto_chiGemanS_half`. -/
+/-- **Cutoff sums for p = 1/2 stay at most one.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = q = 1/2$, every cutoff sum satisfies $S_h \le 1$. -/
 theorem chiGemanS_half_le_one (h : ℕ) :
     chiGemanS (1 / 2) (1 / 2) h ≤ 1 := by
   apply chiGemanS_le_bound _ _ _ (by norm_num) (by norm_num) ?_ h
   norm_num
 
-/-- Boundary `p = 1 / 3`: the cutoff sums stay at most one. This is an upper
-bound only; their limit is `tendsto_chiGemanS_third`. -/
+/-- **Cutoff sums for p = 1/3 stay at most one.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = 1/3$ and $q = 2/3$, every cutoff sum satisfies $S_h \le 1$. -/
 theorem chiGemanS_third_le_one (h : ℕ) :
     chiGemanS (1 / 3) (2 / 3) h ≤ 1 := by
   apply chiGemanS_le_bound _ _ _ (by norm_num) (by norm_num) ?_ h
   norm_num
 
-/-- Boundary `p = 1 / 2`: one is the unique fixed point. -/
+/-- **The recurrence for p = 1/2 has the unique fixed point one.**
+Every real $x$ with $x = \tfrac12 + \tfrac12 x^2$ is equal to $1$. -/
 theorem chiGeman_unique_half (x : ℝ) (h : x = 1 / 2 + (1 / 2) * x ^ 2) :
     x = 1 := by
   have h2 : (x - 1) ^ 2 = 0 := by linarith [h]
@@ -1195,7 +1649,8 @@ theorem chiGeman_unique_half (x : ℝ) (h : x = 1 / 2 + (1 / 2) * x ^ 2) :
     exact pow_ne_zero 2 hne h2
   linarith
 
-/-- Boundary `p = 1 / 3`: every fixed point is one or two. -/
+/-- **Fixed points of the recurrence for p = 1/3.**
+Every real $x$ with $x = \tfrac23 + \tfrac13 x^2$ is equal to $1$ or to $2$. -/
 theorem chiGeman_fixed_third (x : ℝ) (h : x = 2 / 3 + (1 / 3) * x ^ 2) :
     x = 1 ∨ x = 2 := by
   have h2 : (x - 1) * (x - 2) = 0 := by linarith [h]
@@ -1205,15 +1660,20 @@ theorem chiGeman_fixed_third (x : ℝ) (h : x = 2 / 3 + (1 / 3) * x ^ 2) :
   · right
     linarith
 
-/-- Boundary `p = 1 / 2` (tight case): the cutoff sums tend to one. -/
+/-- **Cutoff sums for p = 1/2 tend to one.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = q = 1/2$, the sequence $S_h$ converges to $1$ as $h \to \infty$.
+-/
 theorem tendsto_chiGemanS_half :
     Tendsto (chiGemanS (1 / 2) (1 / 2)) atTop (𝓝 1) := by
   obtain ⟨L, -, hL, hT⟩ := exists_tendsto_chiGemanS_fixedPoint (1 / 2) (1 / 2) 1
     (by norm_num) (by norm_num) (by norm_num)
   rwa [chiGeman_unique_half L hL] at hT
 
-/-- Boundary `p = 1 / 3` (tight case): the cutoff sums tend to one, the smaller
-of the two fixed points of `x ↦ 2 / 3 + (1 / 3) * x ^ 2`. -/
+/-- **Cutoff sums for p = 1/3 tend to one.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = 1/3$ and $q = 2/3$, the sequence $S_h$ converges to $1$ as $h \to
+\infty$. -/
 theorem tendsto_chiGemanS_third :
     Tendsto (chiGemanS (1 / 3) (2 / 3)) atTop (𝓝 1) := by
   obtain ⟨L, hL1, hL, hT⟩ := exists_tendsto_chiGemanS_fixedPoint (1 / 3) (2 / 3) 1
@@ -1222,24 +1682,35 @@ theorem tendsto_chiGemanS_third :
   · rwa [h] at hT
   · linarith
 
-/-- The first nontrivial value: `S 2 = q`. -/
+/-- **The second cutoff sum for the Chi and Geman weights.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = 2/3$ and $q = 1/3$, $S_2 = q = 1/3$: the only tree of depth at
+most $1$ is the leaf. -/
 theorem chiGemanS_two : chiGemanS (2 / 3) (1 / 3) 2 = 1 / 3 := by
   change chiGemanS (2 / 3) (1 / 3) (0 + 1 + 1) = 1 / 3
   rw [chiGemanS_succ_succ, chiGemanS_one]
   norm_num
 
-/-- The next value: `S 3 = q + p * q ^ 2 = 11 / 27`. -/
+/-- **The third cutoff sum for the Chi and Geman weights.**
+For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
+p\,S_h^2$ for $h \ge 1$. For $p = 2/3$ and $q = 1/3$, $S_3 = q + p\,q^2 = 11/27$. -/
 theorem chiGemanS_three : chiGemanS (2 / 3) (1 / 3) 3 = 11 / 27 := by
   change chiGemanS (2 / 3) (1 / 3) (1 + 1 + 1) = 11 / 27
   rw [chiGemanS_succ_succ, show (1 + 1 : ℕ) = 2 from rfl, chiGemanS_two]
   norm_num
 
-/-- The Chi-Geman weights on the two-rule grammar. -/
+/-- **The Chi and Geman weights on the example grammar.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The Chi and Geman weight function gives weight $1/3$
+to every rule whose right-hand side is a single terminal, so to $A \to a$, and weight $2/3$ to every
+other rule, so to $A \to A\,A$. -/
 noncomputable def cgWeightFun : ContextFreeRule Unit ambG.NT → ℝ
   | ⟨_, [Symbol.terminal _]⟩ => 1 / 3
   | _ => 2 / 3
 
-/-- The Chi-Geman weights are normalized per nonterminal. -/
+/-- **Chi-Geman weights on the ambiguous grammar are normalized.**
+On the grammar with one nonterminal $A$ and rules $A \to AA$ and $A \to a$, the weights $q(A \to AA)
+= 2/3$ and $q(A \to a) = 1/3$ are nonnegative and sum to $1$ over the rules of $A$. -/
 theorem cgWeightFun_normalized : IsNormalized Unit ambG cgWeightFun := by
   have hrules : ambG.rules =
       {⟨(), [Symbol.nonterminal (), Symbol.nonterminal ()]⟩,
@@ -1274,7 +1745,10 @@ theorem cgWeightFun_normalized : IsNormalized Unit ambG cgWeightFun := by
 
 /-! ## The Chi-Geman cutoff sums are the grammar's tree masses -/
 
-/-- Every nonterminal of `ambG` is its initial nonterminal. -/
+/-- **The example grammar has a single nonterminal.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Every nonterminal of this grammar equals its start
+symbol $A$. -/
 theorem ambG_NT_eq_initial (A : ambG.NT) : A = ambG.initial := by
   cases A
   rfl
@@ -1290,8 +1764,11 @@ private theorem ambG_binary_mem :
       ContextFreeRule Unit ambG.NT) ∈ ambG.rules := by
   decide
 
-/-- Every `ambG` derivation tree is valid: both rule shapes it can use are rules of
-`ambG`. -/
+/-- **Every derivation tree of the example grammar is valid.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Every derivation tree whose labels are this grammar's
+nonterminal and terminal is valid for the grammar: its only possible leaf rule $A \to a$ and its
+only possible node rule $A \to A\,A$ are both rules of the grammar, and all roots are $A$. -/
 theorem isValidTree_ambG (t : PDerivTree ambG.NT Unit) : IsValidTree Unit ambG t := by
   induction t with
   | leaf A a =>
@@ -1302,23 +1779,40 @@ theorem isValidTree_ambG (t : PDerivTree ambG.NT Unit) : IsValidTree Unit ambG t
       rw [ambG_NT_eq_initial A, ambG_NT_eq_initial B, ambG_NT_eq_initial C]
       exact ⟨ambG_binary_mem, ambG_NT_eq_initial _, ambG_NT_eq_initial _, ihl, ihr⟩
 
-/-- The shape of an `ambG` derivation tree as a one-nonterminal tree. -/
+/-- **Shape of an example derivation tree.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The shape of a derivation tree of this grammar is the
+one-nonterminal binary tree obtained recursively: a leaf becomes a leaf, and a node becomes a node
+whose subtrees are the shapes of its subtrees; the labels are forgotten. -/
 def toCGTree : PDerivTree ambG.NT Unit → CGTree
   | .leaf _ _ => .leaf
   | .node _ _ _ l r => .node (toCGTree l) (toCGTree r)
 
-/-- The `ambG` derivation tree with the shape of a one-nonterminal tree. -/
+/-- **The example derivation tree with a given shape.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. A one-nonterminal binary tree is turned into a
+derivation tree of this grammar recursively: a leaf becomes the leaf for $A \to a$, and a node with
+subtrees $l$ and $r$ becomes the node for $A \to A\,A$ whose subtrees are the derivation trees for
+$l$ and $r$. -/
 def ofCGTree : CGTree → PDerivTree ambG.NT Unit
   | .leaf => .leaf ambG.initial ()
   | .node l r => .node ambG.initial ambG.initial ambG.initial (ofCGTree l) (ofCGTree r)
 
-/-- `toCGTree` is a left inverse of `ofCGTree`. -/
+/-- **Shape of the example tree of a binary tree.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Turning a one-nonterminal binary tree into the
+derivation tree of this grammar of the same shape, and then taking the shape of that derivation
+tree, gives back the original binary tree. -/
 theorem toCGTree_ofCGTree (t : CGTree) : toCGTree (ofCGTree t) = t := by
   induction t with
   | leaf => rfl
   | node l r ihl ihr => exact congrArg₂ CGTree.node ihl ihr
 
-/-- `ofCGTree` is a left inverse of `toCGTree`, so the two are inverse bijections. -/
+/-- **Shapes and example derivation trees are in bijection.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Turning a derivation tree of this grammar into its
+shape as a one-nonterminal binary tree and then back into a derivation tree gives the original tree.
+-/
 theorem ofCGTree_toCGTree (t : PDerivTree ambG.NT Unit) : ofCGTree (toCGTree t) = t := by
   induction t with
   | leaf A a =>
@@ -1328,20 +1822,32 @@ theorem ofCGTree_toCGTree (t : PDerivTree ambG.NT Unit) : ofCGTree (toCGTree t) 
       rw [ambG_NT_eq_initial A, ambG_NT_eq_initial B, ambG_NT_eq_initial C]
       exact congrArg₂ (PDerivTree.node ambG.initial ambG.initial ambG.initial) ihl ihr
 
-/-- `ofCGTree` is injective. -/
+/-- **One-nonterminal trees embed injectively as derivation trees.**
+Map each one-nonterminal binary tree to the derivation tree of the grammar $A \to A A$, $A \to a$
+with the same shape: a leaf goes to the leaf $A \to a$, and a node with subtrees $l$ and $r$ goes to
+an application of $A \to A A$ to the images of $l$ and $r$. This map is injective. -/
 theorem ofCGTree_injective : Function.Injective ofCGTree :=
   Function.LeftInverse.injective toCGTree_ofCGTree
 
-/-- `ofCGTree` preserves depth. -/
+/-- **Turning a binary tree into an example derivation tree preserves depth.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. Every one-nonterminal binary tree becomes a derivation
+tree of this grammar of the same shape, with leaves $A \to a$ and nodes $A \to A\,A$. Depths of both
+kinds of tree are $1$ for a leaf and one more than the larger subtree depth for a node. For every
+binary tree, the depth of the corresponding derivation tree equals its own depth. -/
 theorem depthOf_ofCGTree (t : CGTree) : (ofCGTree t).depthOf = t.depth := by
   induction t with
   | leaf => rfl
   | node l r ihl ihr =>
       simp only [ofCGTree, PDerivTree.depthOf, CGTree.depth, ihl, ihr]
 
-/-- `ofCGTree` turns the one-nonterminal weight into the derivation weight: under rule
-weights giving `p` to `A -> A A` and `q` to `A -> a`, the weight of `ofCGTree t` is
-`t.weight p q`. -/
+/-- **Example derivation trees carry the binary tree weight.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. For a real weight $q(r)$ on each rule $r$, the weight
+of a leaf $A \to a$ is $q(A \to a)$, and the weight of a node is $q(A \to B\,C)$ times the weights
+of its two subtrees. Let the rule weights give $p$ to $A \to A\,A$ and $q$ to $A \to a$. For every
+one-nonterminal binary tree, the weight of the derivation tree of the same shape equals the binary
+tree's weight, which is $q$ for a leaf and $p$ times the weights of the two subtrees for a node. -/
 theorem weightOf_ofCGTree (w : ContextFreeRule Unit ambG.NT → ℝ) (p q : ℝ)
     (hp : w ⟨ambG.initial, [Symbol.nonterminal ambG.initial,
       Symbol.nonterminal ambG.initial]⟩ = p)
@@ -1352,12 +1858,20 @@ theorem weightOf_ofCGTree (w : ContextFreeRule Unit ambG.NT → ℝ) (p q : ℝ)
   | node l r ihl ihr =>
       simp only [ofCGTree, PDerivTree.weightOf, CGTree.weight, hp, ihl, ihr]
 
-/-- The valid `ambG` derivation trees of depth at most `h`, of any yield
-(`mem_ambTreesUpTo_iff`). -/
+/-- **Bounded-depth trees of the example grammar.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The depth of a leaf is $1$, and the depth of a node is
+one more than the larger depth of its subtrees. For a natural number $h$, the bounded set of example
+trees is obtained by turning each one-nonterminal binary tree of depth at most $h$ into the
+derivation tree of the same shape. -/
 def ambTreesUpTo (h : ℕ) : Finset (PDerivTree ambG.NT Unit) :=
   (cgTrees h).map ⟨ofCGTree, ofCGTree_injective⟩
 
-/-- Membership in `ambTreesUpTo h` is validity plus the depth bound. -/
+/-- **Membership in the bounded example trees.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The depth of a leaf is $1$, and the depth of a node is
+one more than the larger depth of its subtrees. A derivation tree belongs to the bounded set of
+example trees for $h$ if and only if it is valid for the grammar and its depth is at most $h$. -/
 theorem mem_ambTreesUpTo_iff (h : ℕ) (t : PDerivTree ambG.NT Unit) :
     t ∈ ambTreesUpTo h ↔ IsValidTree Unit ambG t ∧ t.depthOf ≤ h := by
   constructor
@@ -1374,9 +1888,12 @@ theorem mem_ambTreesUpTo_iff (h : ℕ) (t : PDerivTree ambG.NT Unit) :
     rw [← depthOf_ofCGTree, ofCGTree_toCGTree]
     exact hd
 
-/-- **Cutoff sums are tree masses.** Under rule weights giving `p` to `A -> A A` and `q` to
-`A -> a`, the valid `ambG` derivation trees of depth at most `h` have total weight
-`S (h + 1) = chiGemanS p q (h + 1)`. -/
+/-- **Cutoff sums are the total weights of bounded example trees.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The depth of a leaf is $1$, and the depth of a node is
+one more than the larger depth of its subtrees. Let real rule weights give $p$ to $A \to A\,A$ and
+$q$ to $A \to a$, and define $S_0 = S_1 = 0$ and $S_{h+1} = q + p\,S_h^2$ for $h \ge 1$. For every
+$h$, the valid derivation trees of the grammar of depth at most $h$ have total weight $S_{h+1}$. -/
 theorem sum_ambTreesUpTo_weightOf (w : ContextFreeRule Unit ambG.NT → ℝ) (p q : ℝ)
     (hp : w ⟨ambG.initial, [Symbol.nonterminal ambG.initial,
       Symbol.nonterminal ambG.initial]⟩ = p)
@@ -1385,9 +1902,12 @@ theorem sum_ambTreesUpTo_weightOf (w : ContextFreeRule Unit ambG.NT → ℝ) (p 
   rw [ambTreesUpTo, Finset.sum_map, chiGemanS_link, cgTotal]
   exact Finset.sum_congr rfl fun t _ => weightOf_ofCGTree w p q hp hq t
 
-/-- **The Chi-Geman bound for the normalized grammar.** Under the normalized weights
-`cgWeightFun` (`cgWeightFun_normalized`), the valid `ambG` derivation trees of depth at most
-`h` carry total weight at most `1 / 2`, for every `h`. -/
+/-- **The Chi and Geman bound for the normalized example grammar.**
+The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
+and the two rules $A \to A\,A$ and $A \to a$. The depth of a leaf is $1$, and the depth of a node is
+one more than the larger depth of its subtrees. Give $A \to a$ the weight $1/3$ and $A \to A\,A$ the
+weight $2/3$. Then for every $h$, the valid derivation trees of the grammar of depth at most $h$
+have total weight at most $1/2$. -/
 theorem sum_ambTreesUpTo_cgWeightFun_le_half (h : ℕ) :
     ∑ t ∈ ambTreesUpTo h, t.weightOf cgWeightFun ≤ 1 / 2 := by
   rw [sum_ambTreesUpTo_weightOf cgWeightFun (2 / 3) (1 / 3) rfl rfl h]

@@ -69,6 +69,18 @@ theorem rename_weaken {Base : Type u} {A B : Ty Base} {Γ Δ : List (Ty Base)} (
     intro C x
     rfl
 
+/-- Lifting commutes with renaming the images of a substitution: for a substitution $\sigma$
+from $\Gamma$ to $\Delta$, a renaming $\rho$ from $\Delta$ to $\Xi$ and a variable $x$ of
+$A :: \Gamma$, renaming the lift of $\sigma$ at $x$ by the lift of $\rho$ gives the lift, at $x$,
+of the substitution that sends each $y$ to $\sigma(y)$ renamed by $\rho$. -/
+private theorem rename_lift_apply {Base : Type u} {A B : Ty Base} {Γ Δ Ξ : List (Ty Base)}
+    (σ : Sub Γ Δ) (ρ : Ren Δ Ξ) (x : Var (A :: Γ) B) :
+    rename (Var.lift ρ) (Sub.lift σ x) = Sub.lift (fun y ↦ rename ρ (σ y)) x :=
+  by
+    cases x with
+    | zero => rfl
+    | succ x => exact rename_weaken ρ (σ x)
+
 /-- **Renaming after substitution.** Let $\sigma$ be a substitution from $\Gamma$ to $\Delta$,
 $\rho$ a renaming from $\Delta$ to $\Xi$ and $t$ a term of type $A$ in $\Gamma$. Renaming by
 $\rho$ the result of applying $\sigma$ to $t$ gives the result of applying to $t$ the
@@ -82,11 +94,7 @@ theorem rename_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (
         simp only [subst, rename]
         rw [ih (ρ := Var.lift ρ) (σ := Sub.lift σ)]
         congr 1
-        apply subst_congr
-        intro C x
-        cases x with
-        | zero => rfl
-        | succ x => exact rename_weaken ρ (σ x)
+        exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
     | app f a ihf iha => simp only [subst, rename, ihf, iha]
     | unit => rfl
     | pair a b iha ihb => simp only [subst, rename, iha, ihb]
@@ -97,17 +105,7 @@ theorem rename_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (
     | case s l r ihs ihl ihr =>
         simp only [subst, rename]
         rw [ihs, ihl (ρ := Var.lift ρ) (σ := Sub.lift σ), ihr (ρ := Var.lift ρ) (σ := Sub.lift σ)]
-        congr 1
-        · apply subst_congr
-          intro C x
-          cases x with
-          | zero => rfl
-          | succ x => exact rename_weaken ρ (σ x)
-        · apply subst_congr
-          intro C x
-          cases x with
-          | zero => rfl
-          | succ x => exact rename_weaken ρ (σ x)
+        congr 1 <;> exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
     | tt => rfl
     | ff => rfl
     | ite c t e ihc iht ihe => simp only [subst, rename, ihc, iht, ihe]
@@ -115,11 +113,7 @@ theorem rename_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (
         simp only [subst, rename]
         rw [iha, ihb (ρ := Var.lift ρ) (σ := Sub.lift σ)]
         congr 1
-        apply subst_congr
-        intro C x
-        cases x with
-        | zero => rfl
-        | succ x => exact rename_weaken ρ (σ x)
+        exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
 
 /-- **Substitution after renaming.** Let $\rho$ be a renaming from $\Gamma$ to $\Delta$, $\sigma$
 a substitution from $\Delta$ to $\Xi$ and $t$ a term of type $A$ in $\Gamma$. Renaming $t$ by
@@ -179,6 +173,17 @@ theorem subst_lift_weaken {Base : Type u} {A B : Ty Base} {Γ Δ : List (Ty Base
     intro C x
     rfl
 
+/-- Lifting commutes with composition of substitutions: for substitutions $\sigma$ from $\Gamma$
+to $\Delta$ and $\tau$ from $\Delta$ to $\Xi$ and a variable $x$ of $A :: \Gamma$, the composite
+of the lifts of $\sigma$ and $\tau$ agrees at $x$ with the lift of `Sub.comp σ τ`. -/
+private theorem comp_lift_apply {Base : Type u} {A B : Ty Base} {Γ Δ Ξ : List (Ty Base)}
+    (σ : Sub Γ Δ) (τ : Sub Δ Ξ) (x : Var (A :: Γ) B) :
+    Sub.comp (Sub.lift σ) (Sub.lift τ) x = Sub.lift (Sub.comp σ τ) x :=
+  by
+    cases x with
+    | zero => rfl
+    | succ x => exact subst_lift_weaken τ (σ x)
+
 /-- **Composition of substitutions on terms.** Let $\sigma$ be a substitution from $\Gamma$ to
 $\Delta$, $\tau$ a substitution from $\Delta$ to $\Xi$, and $t$ a term of type $A$ in $\Gamma$.
 Applying $\sigma$ to $t$ and then applying $\tau$ gives the same term as applying to $t$ the
@@ -192,11 +197,7 @@ theorem subst_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (�
         simp only [subst]
         rw [ih (σ := Sub.lift σ) (τ := Sub.lift τ)]
         congr 1
-        apply subst_congr
-        intro C x
-        cases x with
-        | zero => rfl
-        | succ x => exact subst_lift_weaken τ (σ x)
+        exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
     | app f a ihf iha => simp only [subst, ihf, iha]
     | unit => rfl
     | pair a b iha ihb => simp only [subst, iha, ihb]
@@ -207,17 +208,7 @@ theorem subst_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (�
     | case s l r ihs ihl ihr =>
         simp only [subst]
         rw [ihs, ihl (σ := Sub.lift σ) (τ := Sub.lift τ), ihr (σ := Sub.lift σ) (τ := Sub.lift τ)]
-        congr 1
-        · apply subst_congr
-          intro C x
-          cases x with
-          | zero => rfl
-          | succ x => exact subst_lift_weaken τ (σ x)
-        · apply subst_congr
-          intro C x
-          cases x with
-          | zero => rfl
-          | succ x => exact subst_lift_weaken τ (σ x)
+        congr 1 <;> exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
     | tt => rfl
     | ff => rfl
     | ite c t e ihc iht ihe => simp only [subst, ihc, iht, ihe]
@@ -225,11 +216,7 @@ theorem subst_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (�
         simp only [subst]
         rw [iha, ihb (σ := Sub.lift σ) (τ := Sub.lift τ)]
         congr 1
-        apply subst_congr
-        intro C x
-        cases x with
-        | zero => rfl
-        | succ x => exact subst_lift_weaken τ (σ x)
+        exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
 
 end Tm
 

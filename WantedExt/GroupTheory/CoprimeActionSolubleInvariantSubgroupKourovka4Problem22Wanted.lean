@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.CoprimeActionSolubleInvariantSubgroupKourovka4P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.22 (G.
-Glauberman). UnsolvedMath record UM-00700232 (`KOU-4.22`), dataset ulamai/UnsolvedMath v1.8.0.
+Glauberman). UnsolvedMath record UM-00700232 (`KOU-4.22`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `A` is a subgroup of `MulAut G`; `A`-invariant means `α(H) ⊆ H` for `α ∈ A`, and `C_A(H) = 1` means
 that only the identity of `A` fixes `H` elementwise.

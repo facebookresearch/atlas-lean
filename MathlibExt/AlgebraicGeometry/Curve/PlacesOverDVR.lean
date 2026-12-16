@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -333,20 +333,24 @@ section Bijection
 
 variable {v : Place K F}
 
+omit [Algebra K F'] [IsScalarTower K F F'] in
+/-- Let `F'/F` be a finite separable extension and `v` a place of `F` over `K`. The image in `F'`
+of an element of the valuation ring of `v` lies in the valuation ring of every height-one prime
+`P` of the integral closure of that ring in `F'`. -/
+private theorem algebraMap_mem_valuationSubringAtPrime
+    (P : HeightOneSpectrum (integralClosureAt F' v)) (r : v.toValuationSubring) :
+    algebraMap F F' (algebraMap v.toValuationSubring F r) ∈
+      HeightOneSpectrum.valuationSubringAtPrime F' P := by
+  rw [HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring,
+    Valuation.mem_valuationSubring_iff, ← IsScalarTower.algebraMap_apply,
+    IsScalarTower.algebraMap_apply v.toValuationSubring (integralClosureAt F' v) F']
+  exact P.valuation_le_one _
+
 def placeOfPrime (P : HeightOneSpectrum (integralClosureAt F' v)) : Place K F' where
   toValuationSubring := HeightOneSpectrum.valuationSubringAtPrime F' P
   algebraMap_mem' := fun a => by
-    rw [HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring,
-      Valuation.mem_valuationSubring_iff]
-    have h1 : algebraMap K F' a = algebraMap (integralClosureAt F' v) F'
-        (algebraMap v.toValuationSubring (integralClosureAt F' v)
-          (algebraMap K v.toValuationSubring a)) := by
-      rw [← IsScalarTower.algebraMap_apply,
-        IsScalarTower.algebraMap_apply v.toValuationSubring F F',
-        ← IsScalarTower.algebraMap_apply K v.toValuationSubring F,
-        ← IsScalarTower.algebraMap_apply K F F']
-    rw [h1]
-    exact P.valuation_le_one _
+    rw [IsScalarTower.algebraMap_apply K F F']
+    exact algebraMap_mem_valuationSubringAtPrime P (algebraMap K v.toValuationSubring a)
   ne_top' := by
     rw [HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring]
     simp only [ne_eq, Valuation.valuationSubring_eq_top_iff, not_not]
@@ -365,16 +369,8 @@ theorem restrict_placeOfPrime (P : HeightOneSpectrum (integralClosureAt F' v)) :
   have hle : v.toValuationSubring ≤ ((placeOfPrime P).restrict F).toValuationSubring := by
     intro g hg
     rw [restrict_toValuationSubring, ValuationSubring.mem_comap,
-      placeOfPrime_toValuationSubring,
-      HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring,
-      Valuation.mem_valuationSubring_iff]
-    have h1 : algebraMap F F' g = algebraMap (integralClosureAt F' v) F'
-        (algebraMap v.toValuationSubring (integralClosureAt F' v) ⟨g, hg⟩) := by
-      rw [← IsScalarTower.algebraMap_apply,
-        IsScalarTower.algebraMap_apply v.toValuationSubring F F']
-      rfl
-    rw [h1]
-    exact P.valuation_le_one _
+      placeOfPrime_toValuationSubring]
+    exact algebraMap_mem_valuationSubringAtPrime P ⟨g, hg⟩
   exact (Place.ext (ValuationSubring.eq_of_le_of_ne_top _ hle
     ((placeOfPrime P).restrict F).ne_top')).symm
 
@@ -419,14 +415,21 @@ theorem fiberEquiv_apply (w : {w : Place K F' // w.restrict F = v}) :
 theorem fiberEquiv_symm_apply (P : HeightOneSpectrum (integralClosureAt F' v)) :
     ((fiberEquiv F' v).symm P : Place K F') = placeOfPrime P := rfl
 
+/-- Let `F'/F` be a finite separable extension, `v` a place of `F` over `K` and `w` a place of
+`F'` over `K` restricting to `v`. The ideal of the center of `w` is one of the primes of
+`integralClosureAt F' v` lying over the maximal ideal of the valuation ring of `v`. -/
+private theorem fiberCenter_asIdeal_mem_primesOverFinset {w : Place K F'} (hw : w.restrict F = v) :
+    (fiberCenter F' v hw).asIdeal ∈
+      primesOverFinset (maximalIdeal v.toValuationSubring) (integralClosureAt F' v) := by
+  rw [mem_primesOverFinset_iff (maximalIdeal_ne_bot v)]
+  exact ⟨(fiberCenter F' v hw).isPrime, fiberCenter_liesOver hw⟩
+
 theorem finite_setOf_restrict_eq : {w : Place K F' | w.restrict F = v}.Finite := by
   classical
   let c : {w : Place K F' | w.restrict F = v} →
       (IsDedekindDomain.primesOverFinset (IsLocalRing.maximalIdeal v.toValuationSubring)
         (integralClosureAt F' v) : Set (Ideal (integralClosureAt F' v))) :=
-    fun w => ⟨(fiberCenter F' v w.2).asIdeal, by
-      rw [Finset.mem_coe, IsDedekindDomain.mem_primesOverFinset_iff (maximalIdeal_ne_bot v)]
-      exact ⟨(fiberCenter F' v w.2).isPrime, fiberCenter_liesOver w.2⟩⟩
+    fun w => ⟨(fiberCenter F' v w.2).asIdeal, fiberCenter_asIdeal_mem_primesOverFinset v w.2⟩
   have hc : Function.Injective c := fun w w' h =>
     Subtype.ext (eq_of_fiberCenter_eq w.2 w'.2 (HeightOneSpectrum.ext (congrArg Subtype.val h)))
   have : Finite {w : Place K F' | w.restrict F = v} := Finite.of_injective c hc
@@ -458,24 +461,16 @@ theorem card_fiberOver_eq :
   classical
   refine Finset.card_bij (fun w hw => (fiberCenter F' v ((mem_fiberOver v).mp hw)).asIdeal) ?_ ?_ ?_
   · intro w hw
-    rw [IsDedekindDomain.mem_primesOverFinset_iff (maximalIdeal_ne_bot v)]
-    exact ⟨(fiberCenter F' v _).isPrime, fiberCenter_liesOver _⟩
+    exact fiberCenter_asIdeal_mem_primesOverFinset v ((mem_fiberOver v).mp hw)
   · intro w hw w' hw' h
     exact eq_of_fiberCenter_eq ((mem_fiberOver v).mp hw) ((mem_fiberOver v).mp hw')
       (HeightOneSpectrum.ext h)
   · intro P hP
     rw [IsDedekindDomain.mem_primesOverFinset_iff (maximalIdeal_ne_bot v)] at hP
-    obtain ⟨hP1, hP2⟩ := hP
-    have hPne : P ≠ ⊥ := by
-      intro h
-      apply maximalIdeal_ne_bot v
-      have h2 := hP2.over
-      rw [h, Ideal.under_def, Ideal.comap_bot_of_injective _
-        (algebraMap_integralClosureAt_injective v)] at h2
-      exact h2
-    exact ⟨placeOfPrime ⟨P, hP1, hPne⟩, (mem_fiberOver v).mpr (restrict_placeOfPrime _),
-      congrArg HeightOneSpectrum.asIdeal (fiberCenter_placeOfPrime (⟨P, hP1, hPne⟩ :
-        HeightOneSpectrum (integralClosureAt F' v)))⟩
+    let Q : HeightOneSpectrum (integralClosureAt F' v) :=
+      ⟨P, hP.1, Ideal.ne_bot_of_mem_primesOver (maximalIdeal_ne_bot v) hP⟩
+    exact ⟨placeOfPrime Q, (mem_fiberOver v).mpr (restrict_placeOfPrime Q),
+      congrArg HeightOneSpectrum.asIdeal (fiberCenter_placeOfPrime Q)⟩
 
 theorem fiber_eq_fiberOver [HasPrincipalDivisors K F'] : v.fiber F' = v.fiberOver F' :=
   Finset.ext fun w => by rw [mem_fiber, mem_fiberOver]

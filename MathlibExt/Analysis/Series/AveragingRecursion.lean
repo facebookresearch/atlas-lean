@@ -30,6 +30,8 @@ such path.
 * `MetaMathlibExt.tendsto_zero_of_averaging`: inputs tending to `0` give iterates tending to `0`.
 * `MetaMathlibExt.tendsto_zero_of_averaging_of_tendsto_sum`: a convergent weighted noise series
   gives iterates tending to `0`.
+* `MetaMathlibExt.frequently_pos_of_tendsto_sum`: if the partial sums of a real sequence tend to
+  infinity, then infinitely many terms are positive.
 
 ## Implementation notes
 
@@ -49,6 +51,28 @@ follows the same recursion with inputs `l - S t`, which tend to `0`.
 open Filter Topology
 
 namespace MetaMathlibExt
+
+/-- **Divergent sums have infinitely many positive terms.** If the partial sums of a real
+sequence `a` tend to infinity, then `0 < a t` for infinitely many `t`. -/
+theorem frequently_pos_of_tendsto_sum {a : ℕ → ℝ}
+    (ha : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop) :
+    ∃ᶠ t in atTop, 0 < a t := by
+  by_contra hcon
+  rw [Filter.not_frequently] at hcon
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hcon
+  have hle : ∀ t, N ≤ t → a t ≤ 0 := fun t ht => not_lt.mp (hN t ht)
+  have hbound : ∀ m, N ≤ m → ∑ t ∈ Finset.range m, a t ≤ ∑ t ∈ Finset.range N, a t := by
+    intro m hm
+    induction m, hm using Nat.le_induction with
+    | base => exact le_rfl
+    | succ m hm ih =>
+        rw [Finset.sum_range_succ]
+        exact add_le_of_le_of_nonpos ih (hle m hm)
+  obtain ⟨M, hM⟩ :=
+    Filter.eventually_atTop.mp (ha.eventually_gt_atTop (∑ t ∈ Finset.range N, a t))
+  have h1 := hM (max N M) (le_max_right N M)
+  have h2 := hbound (max N M) (le_max_left N M)
+  exact absurd h2 (not_le_of_gt h1)
 
 private theorem eventually_abs_le_two_mul_of_averaging {a z x : ℕ → ℝ}
     (ha : ∀ t, a t ∈ Set.Icc (0 : ℝ) 1)

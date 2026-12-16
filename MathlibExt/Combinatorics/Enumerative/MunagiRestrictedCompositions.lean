@@ -217,29 +217,27 @@ private theorem mod_parseAux (k cur : ℕ) (s : List ℕ) :
         exact hcur
       exact ih (cur + y) hcur' hmem' p hp
 
-/-- Consuming a run of `k`s into the open part of a cut-before-`1` parse. -/
-private theorem parseAux_leadK (k : ℕ) (hk : 2 ≤ k) (cur t : ℕ) (s : List ℕ) :
-    parseAux 1 cur (List.replicate t k ++ s) = parseAux 1 (cur + t * k) s := by
+/-- Consuming a run of `t` copies of a letter `m ≠ X` adds `t * m` to the open part of a
+cut-before-`X` parse. -/
+private theorem parseAux_replicate_append (X m : ℕ) (hm : m ≠ X) (cur t : ℕ) (s : List ℕ) :
+    parseAux X cur (List.replicate t m ++ s) = parseAux X (cur + t * m) s := by
   induction t generalizing cur with
   | zero => simp
   | succ t ih =>
-    have hkk : k ≠ 1 := by omega
-    simp only [List.replicate_succ, List.cons_append, parseAux, ite_eq_right hkk]
+    simp only [List.replicate_succ, List.cons_append, parseAux, ite_eq_right hm]
     rw [ih]
-    have h : (cur + k) + t * k = cur + (t + 1) * k := by ring
+    have h : (cur + m) + t * m = cur + (t + 1) * m := by ring
     rw [h]
+
+/-- Consuming a run of `k`s into the open part of a cut-before-`1` parse. -/
+private theorem parseAux_leadK (k : ℕ) (hk : 2 ≤ k) (cur t : ℕ) (s : List ℕ) :
+    parseAux 1 cur (List.replicate t k ++ s) = parseAux 1 (cur + t * k) s :=
+  parseAux_replicate_append 1 k (by omega) cur t s
 
 /-- Consuming a run of `1`s into the open part of a cut-before-`k` parse. -/
 private theorem parseAux_lead1 (k : ℕ) (hk : 2 ≤ k) (cur t : ℕ) (s : List ℕ) :
     parseAux k cur (List.replicate t 1 ++ s) = parseAux k (cur + t) s := by
-  induction t generalizing cur with
-  | zero => simp
-  | succ t ih =>
-    have h11 : (1 : ℕ) ≠ k := by omega
-    simp only [List.replicate_succ, List.cons_append, parseAux, ite_eq_right h11]
-    rw [ih]
-    have h : (cur + 1) + t = cur + (t + 1) := by ring
-    rw [h]
+  rw [parseAux_replicate_append k 1 (by omega) cur t s, mul_one]
 
 /-- A replicate block followed by a single element collapses. -/
 private theorem rep_append_cons (m a : ℕ) (l : List ℕ) :
@@ -311,80 +309,43 @@ private theorem expandA_parseAux (k : ℕ) (hk : 2 ≤ k) (cur : ℕ) (s : List 
         rw [e, Nat.add_mul_div_right _ _ hk0]
       simp only [hdiv, List.replicate_succ, List.cons_append, rep_append_cons]
 
+/-- Parsing at `X` inverts a block expansion `E` with `E [] = []` that sends each part `a` to
+`X` followed by `f a` copies of a letter `m ≠ X`, on lists all of whose parts satisfy
+`X + f a * m = a`. -/
+private theorem parseBefore_expand (X m : ℕ) (hm : m ≠ X) (f : ℕ → ℕ) (E : List ℕ → List ℕ)
+    (hnil : E [] = []) (hcons : ∀ a as, E (a :: as) = X :: (List.replicate (f a) m ++ E as))
+    (l : List ℕ) (hl : ∀ a ∈ l, X + f a * m = a) : parseBefore X (E l) = l := by
+  induction l with
+  | nil => rw [hnil]; rfl
+  | cons a as ih =>
+    rw [hcons, parseBefore_cons, parseAux_replicate_append X m hm, hl a List.mem_cons_self]
+    have hIH := ih (fun b hb => hl b (List.mem_cons_of_mem a hb))
+    cases as with
+    | nil => rw [hnil]; rfl
+    | cons a' as' =>
+      rw [hcons, parseAux_cons, ite_eq_left rfl, ← parseBefore_cons, ← hcons, hIH]
+
 /-- Parsing inverts `expandB`: blocks starting with `k` followed by `1`s. -/
 private theorem parseAux_expandB (k : ℕ) (hk : 2 ≤ k) (l : List ℕ) :
     (∀ b ∈ l, k ≤ b) → parseBefore k (expandB k l) = l := by
-  induction l with
-  | nil => intro _; rfl
-  | cons b bs ih =>
-    intro hmem
-    have hb : k ≤ b := hmem b List.mem_cons_self
-    have hmem' : ∀ x ∈ bs, k ≤ x :=
-      fun x hx => hmem x (List.mem_cons_of_mem b hx)
-    have hX : expandB k (b :: bs) =
-        k :: (List.replicate (b - k) 1 ++ expandB k bs) := rfl
-    have hP : parseBefore k (expandB k (b :: bs)) =
-        parseAux k k (List.replicate (b - k) 1 ++ expandB k bs) := by
-      rw [hX]; rfl
-    rw [hP, parseAux_lead1 k hk k (b - k) (expandB k bs)]
-    have e2 : k + (b - k) = b := by omega
-    rw [e2]
-    cases bs with
-    | nil => rfl
-    | cons b' bs' =>
-      have hIH := ih hmem'
-      have hX2 : expandB k (b' :: bs') =
-          k :: (List.replicate (b' - k) 1 ++ expandB k bs') := rfl
-      have hP2 : parseBefore k (expandB k (b' :: bs')) =
-          parseAux k k (List.replicate (b' - k) 1 ++ expandB k bs') := by
-        rw [hX2]; rfl
-      rw [hX2, parseAux_cons, ite_eq_left rfl]
-      have hgoal : parseAux k k (List.replicate (b' - k) 1 ++ expandB k bs') =
-          b' :: bs' := by
-        rw [← hP2]
-        exact hIH
-      exact congrArg (b :: ·) hgoal
+  intro hmem
+  refine parseBefore_expand k 1 (by omega) (fun b => b - k) (expandB k) (expandB_nil k)
+    (expandB_cons k) l (fun b hb => ?_)
+  have hb : k ≤ b := hmem b hb
+  omega
 
 /-- Parsing inverts `expandA`: blocks starting with `1` followed by `k`s. -/
 private theorem parseAux_expandA (k : ℕ) (hk : 2 ≤ k) (l : List ℕ) :
     (∀ a ∈ l, a % k = 1 % k) → (∀ a ∈ l, 0 < a) →
       parseBefore 1 (expandA k l) = l := by
-  induction l with
-  | nil => intro _ _; rfl
-  | cons a as ih =>
-    intro hmem hpos
-    have ha : a % k = 1 % k := hmem a List.mem_cons_self
-    have hapos : 0 < a := hpos a List.mem_cons_self
-    have hmem' : ∀ x ∈ as, x % k = 1 % k :=
-      fun x hx => hmem x (List.mem_cons_of_mem a hx)
-    have hpos' : ∀ x ∈ as, 0 < x :=
-      fun x hx => hpos x (List.mem_cons_of_mem a hx)
-    have hdvd : k ∣ a - 1 :=
-      Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq ha)
-    have e : (a - 1) / k * k = a - 1 := Nat.div_mul_cancel hdvd
-    have hX : expandA k (a :: as) =
-        1 :: (List.replicate ((a - 1) / k) k ++ expandA k as) := rfl
-    have hP : parseBefore 1 (expandA k (a :: as)) =
-        parseAux 1 1 (List.replicate ((a - 1) / k) k ++ expandA k as) := by
-      rw [hX]; rfl
-    rw [hP, parseAux_leadK k hk 1 ((a - 1) / k) (expandA k as)]
-    have e2 : 1 + (a - 1) / k * k = a := by omega
-    rw [e2]
-    cases as with
-    | nil => rfl
-    | cons a' as' =>
-      have hIH := ih hmem' hpos'
-      have hX2 : expandA k (a' :: as') =
-          1 :: (List.replicate ((a' - 1) / k) k ++ expandA k as') := rfl
-      have hP2 : parseBefore 1 (expandA k (a' :: as')) =
-          parseAux 1 1 (List.replicate ((a' - 1) / k) k ++ expandA k as') := by
-        rw [hX2]; rfl
-      rw [hX2, parseAux_cons, ite_eq_left rfl]
-      have hgoal : parseAux 1 1 (List.replicate ((a' - 1) / k) k ++ expandA k as') =
-          a' :: as' := by
-        rw [← hP2]
-        exact hIH
-      exact congrArg (a :: ·) hgoal
+  intro hmem hpos
+  refine parseBefore_expand 1 k (by omega) (fun a => (a - 1) / k) (expandA k) (expandA_nil k)
+    (expandA_cons k) l (fun a ha => ?_)
+  have hapos : 0 < a := hpos a ha
+  have hdvd : k ∣ a - 1 :=
+    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq (hmem a ha))
+  have e : (a - 1) / k * k = a - 1 := Nat.div_mul_cancel hdvd
+  omega
 
 private theorem expandA_parseBefore (k : ℕ) (hk : 2 ≤ k) (s : List ℕ) :
     (∀ y ∈ s, y = 1 ∨ y = k) → expandA k (parseBefore 1 (1 :: s)) = 1 :: s := by

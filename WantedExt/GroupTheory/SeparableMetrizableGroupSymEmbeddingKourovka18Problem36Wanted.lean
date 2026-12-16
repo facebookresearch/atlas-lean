@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.SeparableMetrizableGroupSymEmbeddingKourovka18P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.36 (J. D. Dixon). UnsolvedMath record
-UM-00701465 (`KOU-18.36`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701465 (`KOU-18.36`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A metric making `G` a separable topological group is a topology on `G` that is metrizable, separable
 and makes `G` a topological group; abstract embeddability is an injective homomorphism to

@@ -31,7 +31,8 @@ indicators of disjoint blocks of columns.
 
 namespace MathlibExt.Combinatorics.PolysizeColoringListWanted
 
-/-! Source record `AIM-COMBINATORICS-0047__20000922`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0047`), CC BY 4.0. -/
 
 open scoped BigOperators
 
@@ -179,10 +180,10 @@ private theorem exists_block_count (b k q : ℕ) (hq : 0 < q) :
   exact_mod_cast (div_lt_one (pow_pos hq' r)).mp hr'
 
 /--
-**The polynomial-size colouring list conjecture is false.** There do not exist a real number
-$C > 0$ and a natural number $k$ such that for all positive integers $n$ and $m$ and every real
-$n \times m$ matrix $A$ there is a set $L$ of at most $m^k$ sign vectors in $\{-1, 1\}^m$ with
-the following property: for every set $S$ of columns of $A$ some $\varepsilon \in L$ satisfies
+**Negation of the polynomial-size colouring list conjecture, as a statement.** There do not exist a
+real number $C > 0$ and a natural number $k$ such that for all positive integers $n$ and $m$ and
+every real $n \times m$ matrix $A$ there is a set $L$ of at most $m^k$ sign vectors in $\{-1, 1\}^m$
+with the following property: for every set $S$ of columns of $A$ some $\varepsilon \in L$ satisfies
 $\left|\sum_{j \in S} A_{ij} \varepsilon_j\right| \le C \operatorname{herdisc}(A)$ for every row
 $i$, where $\operatorname{herdisc}(A)$ is the hereditary discrepancy of $A$.
 
@@ -190,6 +191,10 @@ The AIM problem list records this negative answer: for the $0/1$ matrix with $m$
 $\sqrt{m}$ rows are the indicators of disjoint sets of $\sqrt{m}$ columns, the hereditary
 discrepancy is $1$, yet for fixed $C$ and lists of polynomial size some set of columns has
 discrepancy above $C$ under every listed colouring.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: AIM Problem Lists,
 Hereditary discrepancy and factorization norms, Problem 1.85 (Polysize list of colorings),

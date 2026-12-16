@@ -405,13 +405,7 @@ theorem tendstoInDistribution_bootstrap_of_hasStrictDerivAt (x : ℕ → ℝ) {v
     rw [hfun, gaussianReal_map_const_mul, Measure.map_id, mul_zero]
     congr 2
     exact NNReal.eq (by simp)
-  refine ⟨hd.forall_aemeasurable, measurable_id.aemeasurable, ?_⟩
-  have hlim : (⟨(gaussianReal 0 (‖g'‖₊ ^ 2 * v)).map id, inferInstance⟩ :
-      ProbabilityMeasure ℝ) = ⟨(gaussianReal 0 v).map
-        (fun ω => ContinuousLinearMap.toSpanSingleton ℝ g' (id ω)), inferInstance⟩ :=
-    Subtype.ext hlaw.symm
-  rw [hlim]
-  exact hd.tendsto
+  exact tendstoInDistribution_of_map_limit_eq hd measurable_id.aemeasurable hlaw
 
 /-- The plug-in sample variance is the mean of squares minus the squared mean. -/
 theorem empiricalVar_eq {x : ℕ → ℝ} {n : ℕ} (hn : n ≠ 0) :
@@ -513,6 +507,17 @@ section IID
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
+omit [IsProbabilityMeasure P] in
+/-- Strong law for a measurable `f` of pairwise independent, identically distributed `X i` with
+`f ∘ X 0` integrable: almost surely `n⁻¹ ∑_{i < n} f (X i) → 𝔼[f (X 0)]`. -/
+private theorem ae_tendsto_runningMean_comp {β : Type*} [MeasurableSpace β] (X : ℕ → Ω → β)
+    {f : β → ℝ} (hf : Measurable f) (hfint : Integrable (fun ω => f (X 0 ω)) P)
+    (hindep : Pairwise ((· ⟂ᵢ[P] ·) on X)) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) :
+    ∀ᵐ ω ∂P, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n, f (X i ω)) atTop
+      (𝓝 P[fun ω => f (X 0 ω)]) :=
+  (strong_law_ae_real (fun i ω => f (X i ω)) hfint (fun i j hij => (hindep hij).comp hf hf)
+    (fun i => (hident i).comp hf)).mono fun ω h => h.congr fun n => by simp [div_eq_inv_mul]
+
 /-- For iid square-integrable data, almost every sample path has convergent sample means,
 convergent running means of squares, and plug-in variances converging to the variance. -/
 private theorem ae_data_limits (X : ℕ → Ω → ℝ) (hint : MemLp (X 0) 2 P)
@@ -522,18 +527,14 @@ private theorem ae_data_limits (X : ℕ → Ω → ℝ) (hint : MemLp (X 0) 2 P)
         (𝓝 P[fun ω => X 0 ω ^ 2]) ∧
       Tendsto (empiricalVar (fun i => X i ω)) atTop (𝓝 (variance (X 0) P)) := by
   have hmean := strong_law_ae_real X (hint.integrable one_le_two) hindep hident
-  have hsq := strong_law_ae_real (fun i ω => X i ω ^ 2) hint.integrable_sq
-    (fun i j hij => (hindep hij).comp (measurable_id.pow_const 2) (measurable_id.pow_const 2))
-    (fun i => (hident i).comp (measurable_id.pow_const 2))
+  have hsq := ae_tendsto_runningMean_comp X (measurable_id.pow_const 2) hint.integrable_sq
+    hindep hident
   filter_upwards [hmean, hsq] with ω h1 h2
   have h1' : Tendsto (fun n : ℕ => sampleMean (fun i => X i ω) (range n)) atTop (𝓝 P[X 0]) :=
     h1.congr fun n => by simp [sampleMean_range, div_eq_inv_mul]
-  have h2' : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω ^ 2) atTop
-      (𝓝 P[fun ω => X 0 ω ^ 2]) :=
-    h2.congr fun n => by simp [div_eq_inv_mul]
-  refine ⟨h1', h2', ?_⟩
+  refine ⟨h1', h2, ?_⟩
   rw [variance_eq_sub hint]
-  exact tendsto_empiricalVar h1' h2'
+  exact tendsto_empiricalVar h1' h2
 
 /-- **Almost-sure bootstrap validity for the mean (Bickel–Freedman 1981).** Let `X 0, X 1, …`
 be iid (pairwise independence suffices) square-integrable real observations with variance
@@ -698,12 +699,7 @@ private theorem ae_vec_data_limits (X : ℕ → Ω → E) (hint : MemLp (X 0) 2 
       (continuous_id.inner continuous_const)).measurable
   have hQint : ∀ p, Integrable (fun ω => Q p (X 0 ω)) P := fun p =>
     (hint.inner_const (b p.1)).integrable_mul (hint.inner_const (b p.2))
-  have hQlaw : ∀ p, ∀ᵐ ω ∂P, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n, Q p (X i ω))
-      atTop (𝓝 P[fun ω => Q p (X 0 ω)]) := fun p =>
-    (strong_law_ae_real (fun i ω => Q p (X i ω)) (hQint p)
-      (fun i j hij => (hindep hij).comp (hQm p) (hQm p))
-      (fun i => (hident i).comp (hQm p))).mono fun ω h =>
-      h.congr fun n => by simp [div_eq_inv_mul]
+  have hQlaw := fun p => ae_tendsto_runningMean_comp X (hQm p) (hQint p) hindep hident
   filter_upwards [strong_law_ae X (hint.integrable one_le_two) hindep hident,
     ae_all_iff.2 hQlaw] with ω hmean hQω
   refine ⟨hmean, fun t => ?_⟩

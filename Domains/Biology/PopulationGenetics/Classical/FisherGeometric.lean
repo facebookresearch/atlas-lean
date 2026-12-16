@@ -364,6 +364,24 @@ private theorem one_sub_cdf_gaussianReal (x : ℝ) :
     1 - cdf (gaussianReal 0 1) x = (gaussianReal 0 1).real (Set.Ioi x) := by
   rw [cdf_eq_real, ← Set.compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ]
 
+/-- Sandwich off a deviation event: for a finite measure `μ` on `E`, functions
+`Y s : E → ℝ`, `x > 0` and any `δ`, write `D = {G | δ ≤ |s G - 1|}`. Then the event
+`x * s G < Y G` has mass at most that of `x * (1 - δ) < Y G` plus the mass of `D`, and the
+event `x * (1 + δ) < Y G` has mass at most that of `x * s G < Y G` plus the mass of `D`. -/
+private theorem measureReal_lt_mul_sandwich {E : Type*} [MeasurableSpace E] (μ : Measure E)
+    [IsFiniteMeasure μ] (Y s : E → ℝ) {x : ℝ} (hx : 0 < x) (δ : ℝ) :
+    μ.real {G | x * s G < Y G} ≤
+        μ.real {G | x * (1 - δ) < Y G} + μ.real {G | δ ≤ |s G - 1|} ∧
+      μ.real {G | x * (1 + δ) < Y G} ≤
+        μ.real {G | x * s G < Y G} + μ.real {G | δ ≤ |s G - 1|} := by
+  have hs (G : E) (hGD : ¬δ ≤ |s G - 1|) : 1 - δ < s G ∧ s G < 1 + δ := by
+    obtain ⟨h1, h2⟩ := abs_lt.1 (not_le.1 hGD)
+    constructor <;> linarith
+  constructor <;> refine (measureReal_mono fun G hG => ?_).trans (measureReal_union_le _ _) <;>
+    refine or_iff_not_imp_right.2 fun hGD => ?_
+  · exact (mul_lt_mul_of_pos_left (hs G hGD).1 hx).trans hG
+  · exact (mul_lt_mul_of_pos_left (hs G hGD).2 hx).trans hG
+
 /-- **Large-dimension limit.** Fix the distance `z > 0` to the optimum and
 `x > 0`; in dimension `n + 1`, along mutation sizes
 `rₙ = 2 z x / √(n + 1)` (that is, `x = rₙ √(n + 1) / (2z)`), the beneficial
@@ -401,32 +419,9 @@ theorem tendsto_beneficialProb {z x : ℝ} (hz : 0 < z) (hx : 0 < x)
       (gaussianReal 0 1).real (Set.Ioi c) :=
     (measurePreserving_coord (m := n + 1) 0).measureReal_preimage
       measurableSet_Ioi.nullMeasurableSet
-  have hup : (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | x * (‖G‖ / Real.sqrt (n + 1)) < G 0} ≤
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real {G | x * (1 - δ) < G 0} +
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|} := by
-    refine (measureReal_mono fun G hG => ?_).trans (measureReal_union_le _ _)
-    by_cases hGD : δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|
-    · exact Or.inr hGD
-    · left
-      simp only [Set.mem_ofPred_eq] at hG ⊢
-      have h1 : 1 - δ < ‖G‖ / Real.sqrt (n + 1) := by
-        linarith [(abs_lt.1 (not_le.1 hGD)).1]
-      exact (mul_lt_mul_of_pos_left h1 hx).trans hG
-  have hlow : (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real {G | x * (1 + δ) < G 0} ≤
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | x * (‖G‖ / Real.sqrt (n + 1)) < G 0} +
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|} := by
-    refine (measureReal_mono fun G hG => ?_).trans (measureReal_union_le _ _)
-    by_cases hGD : δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|
-    · exact Or.inr hGD
-    · left
-      simp only [Set.mem_ofPred_eq] at hG ⊢
-      have h1 : ‖G‖ / Real.sqrt (n + 1) < 1 + δ := by
-        linarith [(abs_lt.1 (not_le.1 hGD)).2]
-      exact (mul_lt_mul_of_pos_left h1 hx).trans hG
+  obtain ⟨hup, hlow⟩ := measureReal_lt_mul_sandwich
+    (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))) (fun G => G 0)
+    (fun G => ‖G‖ / Real.sqrt (n + 1)) hx δ
   rw [hlaw (x * (1 - δ))] at hup
   rw [hlaw (x * (1 + δ))] at hlow
   have hL1 := gaussianReal_real_Ioi_le (a := x * (1 - δ)) (b := x) (by nlinarith)

@@ -178,21 +178,7 @@ private theorem row_sum_fixed {α : Type*} [Fintype α] [DecidableEq α]
   have hcard : ∀ s : Finset α,
       (∑ j, (if j ∈ s then (1 : ℝ) else 0)) = (s.card : ℝ) := by
     intro s
-    have hsub : (∑ j, (if j ∈ s then (1 : ℝ) else 0)) = ∑ j ∈ s, (1 : ℝ) := by
-      have hcongr : ∀ j ∈ s, (if j ∈ s then (1 : ℝ) else 0) = (1 : ℝ) := by
-        intro j hj
-        simp [hj]
-      calc (∑ j, (if j ∈ s then (1 : ℝ) else 0))
-          = ∑ j ∈ s, (if j ∈ s then (1 : ℝ) else 0) := by
-            symm
-            apply Finset.sum_subset (Finset.subset_univ s)
-            intro j _ hjs
-            simp [hjs]
-        _ = ∑ j ∈ s, (1 : ℝ) := Finset.sum_congr rfl hcongr
-    rw [hsub, Finset.card_eq_sum_ones, Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp
+    rw [Fintype.sum_ite_mem, Finset.sum_const, nsmul_one]
   have hae : ∀ s : Finset α, (p s).toReal
       * (((if i ∈ s then (1 : ℝ) else 0) - inclusionProbability p i)
         * ((s.card : ℝ) - (n : ℝ))) = 0 := by
@@ -243,33 +229,21 @@ private theorem row_sum_fixed {α : Type*} [Fintype α] [DecidableEq α]
     have hpt3 : ∀ s : Finset α, (p s).toReal
         * ((((if i ∈ s then (1 : ℝ) else 0) - inclusionProbability p i)
         * (if j ∈ s then (1 : ℝ) else 0)))
-        = (p s).toReal * ((if i ∈ s then (1 : ℝ) else 0)
-          * (if j ∈ s then (1 : ℝ) else 0))
-          - inclusionProbability p i
-          * ((p s).toReal * (if j ∈ s then (1 : ℝ) else 0)) := by
+        = (p s).toReal * (((if i ∈ s then (1 : ℝ) else 0)
+          - inclusionProbability p i)
+          * ((if j ∈ s then (1 : ℝ) else 0) - inclusionProbability p j))
+          + inclusionProbability p j
+          * ((p s).toReal * ((if i ∈ s then (1 : ℝ) else 0)
+          - inclusionProbability p i)) := by
       intro s
       ring
-    simp only [hpt3, Finset.sum_sub_distrib, sum_mul_indicator_mul_eq,
-      sum_mul_indicator_eq, ← Finset.mul_sum]
+    rw [Finset.sum_congr rfl (fun s _ => hpt3 s), Finset.sum_add_distrib,
+      ← Finset.mul_sum, indicator_cov p i j, hcenter, mul_zero, add_zero]
   rw [step1, hcenter, mul_zero, sub_zero] at h0
   simp only [hC1] at h0
-  have hsplit : (∑ j, ((if i = j then inclusionProbability p i
-      else pairInclusionProbability p i j)
-      - inclusionProbability p i * inclusionProbability p j))
-      = (inclusionProbability p i - inclusionProbability p i
-        * inclusionProbability p i)
-        + ∑ j ∈ Finset.univ.erase i,
-          (pairInclusionProbability p i j
-          - inclusionProbability p i * inclusionProbability p j) := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    congr 1
-    · simp only [ite_true]
-    · apply Finset.sum_congr rfl
-      intro j hj
-      rw [Finset.mem_erase] at hj
-      have hnij : i ≠ j := fun h => hj.1 h.symm
-      rw [ite_eq_right hnij]
-  rw [hsplit] at h0
+  simp only [ite_sub] at h0
+  rw [Finset.sum_ite, Finset.filter_eq, Finset.filter_ne, ite_eq_left (Finset.mem_univ i),
+    Finset.sum_singleton] at h0
   have hrew : (inclusionProbability p i - inclusionProbability p i
       * inclusionProbability p i)
       = inclusionProbability p i * (1 - inclusionProbability p i) := by
@@ -282,42 +256,9 @@ private theorem sum_erase_swap {α : Type*} [Fintype α] [DecidableEq α]
     (F : α → α → ℝ) :
     (∑ i, ∑ j ∈ Finset.univ.erase i, F i j)
       = ∑ j, ∑ i ∈ Finset.univ.erase j, F i j := by
-  have h1 : ∀ i, (∑ j ∈ Finset.univ.erase i, F i j)
-      = ∑ j, (if j ≠ i then F i j else 0) := by
-    intro i
-    calc (∑ j ∈ Finset.univ.erase i, F i j)
-        = ∑ j ∈ Finset.univ.erase i, (if j ≠ i then F i j else 0) := by
-          apply Finset.sum_congr rfl
-          intro j hj
-          rw [Finset.mem_erase] at hj
-          exact (ite_eq_left hj.1).symm
-      _ = ∑ j, (if j ≠ i then F i j else 0) := by
-          apply Finset.sum_subset (Finset.erase_subset i Finset.univ)
-          intro x _ hx
-          have hxi : ¬ x ≠ i := fun hne =>
-            hx (Finset.mem_erase.mpr ⟨hne, Finset.mem_univ x⟩)
-          simp [hxi]
-  have h2 : ∀ j, (∑ i, (if j ≠ i then F i j else 0))
-      = ∑ i ∈ Finset.univ.erase j, F i j := by
-    intro j
-    calc (∑ i, (if j ≠ i then F i j else 0))
-        = ∑ i ∈ Finset.univ.erase j, (if j ≠ i then F i j else 0) := by
-            symm
-            apply Finset.sum_subset (Finset.erase_subset j Finset.univ)
-            intro x _ hx
-            have hxj : ¬ j ≠ x := fun h =>
-              hx (Finset.mem_erase.mpr ⟨Ne.symm h, Finset.mem_univ x⟩)
-            simp [hxj]
-      _ = ∑ i ∈ Finset.univ.erase j, F i j := by
-            apply Finset.sum_congr rfl
-            intro k hk
-            rw [Finset.mem_erase] at hk
-            exact ite_eq_left (Ne.symm hk.1)
-  simp only [h1]
+  simp only [← Finset.filter_ne', Finset.sum_filter]
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  exact h2 j
+  simp_rw [ne_comm]
 
 /-- General Horvitz-Thompson variance identity (Shalabh, Ch. 7, total form):
     the mean-squared error about the population total splits into a diagonal
@@ -343,19 +284,8 @@ theorem variance_horvitzThompsonTotal {α : Type*} [Fintype α] [DecidableEq α]
     have e1 : (∑ i ∈ s, y i / inclusionProbability p i)
         = ∑ i, (y i / inclusionProbability p i)
           * (if i ∈ s then (1 : ℝ) else 0) := by
-      have hcongr : ∀ i ∈ s, y i / inclusionProbability p i
-          = (y i / inclusionProbability p i)
-            * (if i ∈ s then (1 : ℝ) else 0) := by
-        intro i hi
-        simp [hi]
-      have hsub := Finset.sum_subset (Finset.subset_univ s)
-        (f := fun i => (y i / inclusionProbability p i)
-          * (if i ∈ s then (1 : ℝ) else 0))
-        (by
-          intro i _ his
-          simp [his])
-      rw [Finset.sum_congr rfl hcongr]
-      exact hsub
+      simp_rw [mul_ite, mul_one, mul_zero]
+      exact (Fintype.sum_ite_mem s _).symm
     have e2 : (∑ i, y i)
         = ∑ i, (y i / inclusionProbability p i)
           * inclusionProbability p i := by
@@ -407,20 +337,17 @@ theorem variance_horvitzThompsonTotal {α : Type*} [Fintype α] [DecidableEq α]
   intro i _
   rw [Finset.sum_comm]
   simp only [hfac]
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+  simp only [ite_sub, mul_ite]
+  rw [Finset.sum_ite, Finset.filter_eq, Finset.filter_ne, ite_eq_left (Finset.mem_univ i),
+    Finset.sum_singleton]
+  have hni := hne i
   congr 1
-  · have hni := hne i
-    simp only [ite_true]
-    field_simp
+  · field_simp
   · apply Finset.sum_congr rfl
-    intro j hj
-    rw [Finset.mem_erase] at hj
-    have hnij : i ≠ j := fun h => hj.1 h.symm
-    have hni := hne i
+    intro j _
     have hnj := hne j
     have hnijm : inclusionProbability p i * inclusionProbability p j ≠ 0 :=
       mul_ne_zero hni hnj
-    rw [ite_eq_right hnij]
     field_simp
 
 /-- Yates-Grundy form for fixed-size designs (Yates and Grundy (1953);
@@ -579,54 +506,12 @@ theorem integral_senYatesGrundyEstimate {α : Type*} [Fintype α]
     (hpij : ∀ i j, i ≠ j → 0 < pairInclusionProbability p i j) :
     ∫ s, senYatesGrundyEstimate p y s ∂p.toMeasure
       = senYatesGrundyVariance p y := by
-  have hinner : ∀ (F : α → α → ℝ) (s : Finset α) (i : α), i ∈ s →
-      (∑ j ∈ s.erase i, F i j)
-      = ∑ j ∈ Finset.univ.erase i,
-        (if i ∈ s ∧ j ∈ s then F i j else 0) := by
-    intro F s i hi
-    calc (∑ j ∈ s.erase i, F i j)
-        = ∑ j ∈ s.erase i, (if i ∈ s ∧ j ∈ s then F i j else 0) := by
-          apply Finset.sum_congr rfl
-          intro j hj
-          rw [Finset.mem_erase] at hj
-          simp [hi, hj.2]
-      _ = ∑ j ∈ Finset.univ.erase i,
-          (if i ∈ s ∧ j ∈ s then F i j else 0) := by
-          apply Finset.sum_subset
-            (Finset.erase_subset_erase i (Finset.subset_univ s))
-          intro j hj hjn
-          rw [Finset.mem_erase] at hj hjn
-          by_cases hjs : j ∈ s
-          · exfalso
-            exact hjn ⟨hj.1, hjs⟩
-          · simp [hjs]
-  have houter : ∀ (G : α → ℝ) (s : Finset α),
-      (∑ i ∈ s, G i) = ∑ i, (if i ∈ s then G i else 0) := by
-    intro G s
-    calc (∑ i ∈ s, G i) = ∑ i ∈ s, (if i ∈ s then G i else 0) := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          simp [hi]
-      _ = ∑ i, (if i ∈ s then G i else 0) :=
-          Finset.sum_subset (Finset.subset_univ s) (by
-            intro i _ his
-            simp [his])
   have hconv1 : ∀ (F : α → α → ℝ) (s : Finset α),
       (∑ i ∈ s, ∑ j ∈ s.erase i, F i j)
       = ∑ i, ∑ j ∈ Finset.univ.erase i,
         (if i ∈ s ∧ j ∈ s then F i j else 0) := by
     intro F s
-    rw [houter]
-    apply Finset.sum_congr rfl
-    intro i _
-    by_cases hi : i ∈ s
-    · rw [ite_eq_left hi]
-      exact hinner F s i hi
-    · rw [ite_eq_right hi]
-      symm
-      apply Finset.sum_eq_zero
-      intro j _
-      simp [hi]
+    simp [ite_and, Finset.sum_ite_irrel, Finset.sum_ite_mem, Finset.erase_inter]
   have hper : ∀ i j, i ≠ j →
       (∑ s, (p s).toReal * (if i ∈ s ∧ j ∈ s
         then (((inclusionProbability p i * inclusionProbability p j

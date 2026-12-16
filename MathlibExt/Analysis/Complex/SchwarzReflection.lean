@@ -70,22 +70,15 @@ private theorem schwarzExt_of_not_pos (f : ℂ → ℂ)
 private theorem schwarzExt_symm (f : ℂ → ℂ)
     (h3 : ∀ z : ℂ, z.im = 0 → (f z).im = 0) (z : ℂ) :
     schwarzExt f (star z) = star (schwarzExt f z) := by
-  have him : (star z).im = -z.im := star_im z
-  by_cases h : 0 ≤ z.im
-  · by_cases h0 : z.im = 0
-    · have hzz : star z = z := star_eq_self_of_im_eq_zero z h0
-      rw [hzz, schwarzExt_of_nonneg f z h]
-      exact (schwarzExt_conj_of_im_eq_zero f h3 z h0).symm
-    · have hpos : 0 < z.im := lt_of_le_of_ne h (Ne.symm h0)
-      have hneg : ¬ 0 ≤ (star z).im := by
-        rw [him]
-        exact not_le.mpr (neg_lt_zero.mpr hpos)
-      rw [schwarzExt_of_neg f (star z) hneg, star_star, schwarzExt_of_nonneg f z h]
-  · have hpos : 0 < (star z).im := by
-      rw [him]
-      exact neg_pos.mpr (lt_of_not_ge h)
-    rw [schwarzExt_of_nonneg f (star z) (le_of_lt hpos), schwarzExt_of_neg f z h,
-      star_star]
+  by_cases h : 0 < z.im
+  · have h' : ¬ 0 < (star z).im := by
+      rw [star_im]
+      exact not_lt.mpr (neg_nonpos.mpr h.le)
+    rw [schwarzExt_of_not_pos f h3 (star z) h', star_star, schwarzExt_of_nonneg f z h.le]
+  · have h' : 0 ≤ (star z).im := by
+      rw [star_im]
+      exact neg_nonneg.mpr (not_lt.mp h)
+    rw [schwarzExt_of_nonneg f (star z) h', schwarzExt_of_not_pos f h3 z h, star_star]
 
 private theorem schwarzExt_continuousOn_upper (f : ℂ → ℂ)
     (hf2 : ContinuousOn f {z | 0 ≤ z.im}) :
@@ -213,7 +206,7 @@ private theorem boundary_lower (f : ℂ → ℂ)
     rw [e, intervalIntegral.intervalIntegral_conj]
   have hvert : ∀ s c d : ℝ, c ≤ 0 → d ≤ 0 →
       (∫ y : ℝ in c..d, schwarzExt f (↑s + ↑y * Complex.I)) =
-      ((starRingEnd ℂ) (∫ y : ℝ in -d..-c, f (↑s + ↑y * Complex.I))) := by
+      -((starRingEnd ℂ) (∫ y : ℝ in -c..-d, f (↑s + ↑y * Complex.I))) := by
     intro s c d hc hd
     have e1 : (∫ y : ℝ in c..d, schwarzExt f (↑s + ↑y * Complex.I)) =
         (∫ y : ℝ in c..d, (starRingEnd ℂ) (f (↑s + ↑(-y) * Complex.I))) := by
@@ -225,9 +218,9 @@ private theorem boundary_lower (f : ℂ → ℂ)
         · exact le_trans h2 hd
         · exact le_trans h2 hc
       rw [hpt s y hy0, Complex.star_def]
-    rw [e1, intervalIntegral.intervalIntegral_conj]
-    congr 1
-    exact intervalIntegral.integral_comp_neg (fun u => f (↑s + ↑u * Complex.I))
+    rw [e1, intervalIntegral.intervalIntegral_conj,
+      intervalIntegral.integral_comp_neg (fun u => f (↑s + ↑u * Complex.I)),
+      intervalIntegral.integral_symm (-c) (-d), map_neg]
   have T1eq : (∫ x : ℝ in a.re..b.re, schwarzExt f (↑x + ↑a.im * Complex.I)) =
       ((starRingEnd ℂ) (∫ x : ℝ in (star a).re..(star b).re,
         f (↑x + ↑(star a).im * Complex.I))) := by
@@ -242,20 +235,12 @@ private theorem boundary_lower (f : ℂ → ℂ)
       -((starRingEnd ℂ) (∫ y : ℝ in (star a).im..(star b).im,
         f (↑(star b).re + ↑y * Complex.I))) := by
     rw [star_im a, star_im b, star_re b]
-    have e2 := hvert b.re a.im b.im ha hb
-    have esym : (∫ y : ℝ in -a.im..-b.im, f (↑b.re + ↑y * Complex.I)) =
-        -(∫ y : ℝ in -b.im..-a.im, f (↑b.re + ↑y * Complex.I)) :=
-      intervalIntegral.integral_symm _ _
-    rw [e2, esym, map_neg, neg_neg]
+    exact hvert b.re a.im b.im ha hb
   have T4eq : (∫ y : ℝ in a.im..b.im, schwarzExt f (↑a.re + ↑y * Complex.I)) =
       -((starRingEnd ℂ) (∫ y : ℝ in (star a).im..(star b).im,
         f (↑(star a).re + ↑y * Complex.I))) := by
     rw [star_im a, star_im b, star_re a]
-    have e2 := hvert a.re a.im b.im ha hb
-    have esym : (∫ y : ℝ in -a.im..-b.im, f (↑a.re + ↑y * Complex.I)) =
-        -(∫ y : ℝ in -b.im..-a.im, f (↑a.re + ↑y * Complex.I)) :=
-      intervalIntegral.integral_symm _ _
-    rw [e2, esym, map_neg, neg_neg]
+    exact hvert a.re a.im b.im ha hb
   have star_smul_I : ∀ S : ℂ, (starRingEnd ℂ) (Complex.I • S) =
       Complex.I • (-(starRingEnd ℂ) S) := by
     intro S

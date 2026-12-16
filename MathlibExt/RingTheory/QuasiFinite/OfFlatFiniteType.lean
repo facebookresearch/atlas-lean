@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -55,6 +55,7 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {K : Type v} [Field K] [Algebra R K] [IsFractionRing R K]
   {S : Type w} [CommRing S] [Algebra R S]
 
+omit [IsDomain R] in
 private theorem includeRight_injective [Module.Flat R S] :
     Function.Injective (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S) := by
   have h1 : Function.Injective ((Algebra.linearMap R K).rTensor S) :=

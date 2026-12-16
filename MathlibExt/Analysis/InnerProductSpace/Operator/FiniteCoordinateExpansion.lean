@@ -82,24 +82,9 @@ theorem proj_comp_proj_eq_sum_rankOne
       ∑ j ∈ t, ∑ i ∈ s,
         inner 𝕜 (bF j) (T (bE i)) •
           InnerProductSpace.rankOne 𝕜 (bF j) (bE i) := by
-  have hE : bE.toUnconditionalSchauderBasis.proj s =
-      ∑ i ∈ s, InnerProductSpace.rankOne 𝕜 (bE i) (bE i) := by
-    apply ContinuousLinearMap.ext
-    intro x
-    rw [GeneralSchauderBasis.proj_apply]
-    change (∑ i ∈ s, inner 𝕜 (bE i) x • bE i) =
-      (∑ i ∈ s, InnerProductSpace.rankOne 𝕜 (bE i) (bE i)) x
-    simp only [sum_apply, InnerProductSpace.rankOne_apply]
-  have hF : bF.toUnconditionalSchauderBasis.proj t =
-      ∑ j ∈ t, InnerProductSpace.rankOne 𝕜 (bF j) (bF j) := by
-    apply ContinuousLinearMap.ext
-    intro x
-    rw [GeneralSchauderBasis.proj_apply]
-    change (∑ j ∈ t, inner 𝕜 (bF j) x • bF j) =
-      (∑ j ∈ t, InnerProductSpace.rankOne 𝕜 (bF j) (bF j)) x
-    simp only [sum_apply, InnerProductSpace.rankOne_apply]
-  rw [hF, hE]
-  exact InnerProductSpace.sum_rankOne_comp_sum_rankOne bE bF T s t
+  have h := InnerProductSpace.sum_rankOne_comp_sum_rankOne bE bF T s t
+  simp only [GeneralSchauderBasis.proj, InnerProductSpace.rankOne_def] at h ⊢
+  exact h
 
 end HilbertBasis
 

@@ -10,6 +10,9 @@ module
 
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.RingTheory.MvPowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.Data.Set.Card
+import Mathlib.RingTheory.MvPowerSeries.Equiv
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.RingTheory.MvPowerSeries.PiTopology
@@ -25,6 +28,9 @@ series that counts multifold partition diamonds by fold sum and link sum.
 `multifoldPartitionDiamond_genFun` proves the varying-fold product formula. A link increment
 raises every subsequent part, so the proof separates the initial link and then removes each
 block measured from its lower link. `partitionDiamond_genFun` is its equal-fold specialization.
+For Schmidt weights, only links count: stable sorting in each fold gives the Eulerian numerator.
+A positive link at index k contributes at least k + 1 to the weight, so only finitely many
+blocks enter in each degree.
 
 ## References
 
@@ -1696,6 +1702,392 @@ public theorem partitionDiamond_genFun (d M : ℕ) (hd : 1 ≤ d) (hM : 1 ≤ M)
     rw [show M + 1 - k - 1 = M - k by omega, show M - k + 1 = M + 1 - k by omega]
   rw [hD, hN] at h
   exact h
+
+section SchmidtBlocks
+
+open MvPowerSeries
+
+-- The second degree alone records the link weight. Keeping the first degree zero avoids
+-- evaluating a formal power series at a unit, which is not a formal substitution.
+private noncomputable def linkBlockWeight (m : ℕ) {d : ℕ} (p : LocalBlock d) : Weight :=
+  degree 0 (m * p.1.1)
+
+private lemma finite_linkBlockWeight {m d : ℕ} (hm : 0 < m) :
+    FiniteWeightFibers (@linkBlockWeight m d) := by
+  intro e
+  have bound (p : {z : LocalBlock d // linkBlockWeight m z = e}) : p.val.1.1 ≤ e 1 := by
+    have h := congrArg (fun f : Weight => f 1) p.property
+    simp only [linkBlockWeight, degree_one] at h
+    exact h ▸ Nat.le_mul_of_pos_left _ hm
+  apply Finite.of_injective (fun p : {z : LocalBlock d // linkBlockWeight m z = e} =>
+    ((⟨p.val.1.1, Nat.lt_succ_of_le (bound p)⟩ : Fin (e 1 + 1)),
+      fun j : Fin d => (⟨p.val.1.2 j,
+        Nat.lt_succ_of_le ((p.val.2 j).trans (bound p))⟩ : Fin (e 1 + 1))))
+  intro x y h
+  apply Subtype.ext
+  apply Subtype.ext
+  apply Prod.ext
+  · exact congrArg (fun z => (z.1 : ℕ)) h
+  · funext j
+    exact congrArg (fun z => (z.2 j : ℕ)) h
+
+private lemma linkBlock_gaps {m d : ℕ} (τ : Equiv.Perm (Fin d)) (g : Fin (d + 1) → ℕ) :
+    linkBlockWeight m ((blockGaps d).symm (τ, g)) =
+      degree 0 (m * permDes τ) + ∑ j, g j • degree 0 m := by
+  ext a
+  have ha : a = 0 ∨ a = 1 := by fin_cases a <;> decide
+  rcases ha with rfl | rfl
+  · simp [linkBlockWeight, degree_nsmul]
+  · simp [linkBlockWeight, degree_nsmul, blockGaps_symm_upper,
+      Nat.mul_add, Finset.mul_sum, mul_comm]
+
+private lemma linkPerm_series (m d : ℕ) :
+    weightEnum (fun τ : Equiv.Perm (Fin d) => degree 0 (m * permDes τ)) =
+      eulerMahonian WeightSeries d (X 1 ^ m) 1 := by
+  rw [weightEnum_fintype, eulerMahonian]
+  refine Finset.sum_congr rfl fun τ _ => ?_
+  rw [monomial_eq_X_pow_mul]
+  simp [pow_mul]
+
+private lemma link_local_series (m d : ℕ) (hm : 0 < m) :
+    (1 - X (1 : Fin 2) ^ m) ^ (d + 1) * weightEnum (linkBlockWeight m (d := d)) =
+      eulerMahonian WeightSeries d (X 1 ^ m) 1 := by
+  let e := degree 0 m
+  let G := weightEnum (fun j : ℕ => j • e)
+  have he : 0 < e 1 := by simpa [e] using hm
+  have HG : (1 - X (1 : Fin 2) ^ m) * G = 1 := by
+    simpa [G, e, monomial_eq_X_pow_mul] using one_sub_monomial_mul_weightEnum_nsmul e he
+  have fac : weightEnum (linkBlockWeight m (d := d)) =
+      weightEnum (fun τ : Equiv.Perm (Fin d) => degree 0 (m * permDes τ)) *
+        ∏ _ : Fin (d + 1), G := by
+    rw [← weightEnum_pi (fun (_ : Fin (d + 1)) (j : ℕ) => j • e)
+      (fun _ => finiteWeightFibers_nsmul e he)]
+    rw [← weightEnum_prod _ _ (fun _ => inferInstance)
+      (finiteWeightFibers_pi _ (fun _ => finiteWeightFibers_nsmul e he))]
+    apply weightEnum_equiv (blockGaps d)
+    intro z
+    simpa [e] using linkBlock_gaps (m := m) ((blockGaps d) z).1 ((blockGaps d) z).2
+  rw [fac, linkPerm_series]
+  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  rw [mul_left_comm, ← mul_pow, HG, one_pow, mul_one]
+
+private def linkVal (d : ℕ) (a : ℕ →₀ ℕ) (k : ℕ) : ℕ := a (k * (d + 1))
+
+private def linkOrdered (d : ℕ) (a : ℕ →₀ ℕ) : Prop :=
+  ∀ k f : ℕ, 1 ≤ f → f ≤ d →
+    a (k * (d + 1) + f) ≤ linkVal d a k ∧ linkVal d a (k + 1) ≤ a (k * (d + 1) + f)
+
+private def linkSum (d : ℕ) (a : ℕ →₀ ℕ) : ℕ :=
+  (a.support.filter fun p => p % (d + 1) = 0).sum a
+
+private lemma link_antitone {d : ℕ} (hd : 1 ≤ d) {a : ℕ →₀ ℕ} (ha : linkOrdered d a) :
+    Antitone (linkVal d a) := antitone_nat_of_succ_le fun k =>
+  (ha k 1 le_rfl hd).2.trans (ha k 1 le_rfl hd).1
+
+private lemma link_sum_range {d N : ℕ} (a : ℕ →₀ ℕ) (hout : ∀ k, N ≤ k → linkVal d a k = 0) :
+    linkSum d a = ∑ k ∈ Finset.range N, linkVal d a k := by
+  classical
+  let s := (Finset.range N).image (fun k => k * (d + 1))
+  have hsub : (a.support.filter fun p => p % (d + 1) = 0) ⊆ s := by
+    intro p hp
+    obtain ⟨hs, hmod⟩ := Finset.mem_filter.mp hp
+    let k := p / (d + 1)
+    have he : k * (d + 1) = p := by
+      simpa [k, hmod] using Nat.mod_add_div' p (d + 1)
+    have hk : k < N := by
+      by_contra! hn
+      have h := hout k hn
+      exact Finsupp.mem_support_iff.mp hs (he ▸ h : a p = 0)
+    exact Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr hk, he⟩
+  calc
+    linkSum d a = ∑ p ∈ s, a p := by
+      apply Finset.sum_subset hsub
+      intro p hp h
+      obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hp
+      by_contra! hn
+      exact h (Finset.mem_filter.mpr ⟨Finsupp.mem_support_iff.mpr hn, by simp⟩)
+    _ = _ := Finset.sum_image (fun x _ y _ h => Nat.eq_of_mul_eq_mul_right (by omega) h)
+
+private lemma link_zero_after {d : ℕ} (hd : 1 ≤ d) {a : ℕ →₀ ℕ} (ha : linkOrdered d a)
+    {N : ℕ} (hw : linkSum d a ≤ N) {k : ℕ} (hk : N ≤ k) : linkVal d a k = 0 := by
+  classical
+  by_contra! hn
+  have hpos (j : ℕ) (hj : j ∈ Finset.range (k + 1)) : 1 ≤ linkVal d a j :=
+    (Nat.pos_of_ne_zero hn).trans_le (link_antitone hd ha (by simpa using hj))
+  have hle : k + 1 ≤ ∑ j ∈ Finset.range (k + 1), linkVal d a j := by
+    simpa using Finset.sum_le_sum hpos
+  have limage : (Finset.range (k + 1)).image (fun j => j * (d + 1)) ⊆
+      a.support.filter (fun p => p % (d + 1) = 0) := by
+    intro p hp
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hp
+    exact Finset.mem_filter.mpr ⟨Finsupp.mem_support_iff.mpr (Nat.ne_of_gt (hpos j hj)), by simp⟩
+  have hn' : ∑ j ∈ Finset.range (k + 1), linkVal d a j ≤ linkSum d a := by
+    unfold linkVal linkSum
+    have heq : ∑ j ∈ (Finset.range (k + 1)).image (fun j => j * (d + 1)), a j =
+        ∑ j ∈ Finset.range (k + 1), a (j * (d + 1)) :=
+      Finset.sum_image (fun x _ y _ h => Nat.eq_of_mul_eq_mul_right (by omega) h)
+    rw [← heq]
+    exact Finset.sum_le_sum_of_subset_of_nonneg limage (by intros; omega)
+  omega
+
+private abbrev Blocks (N d : ℕ) := Fin N → LocalBlock d
+
+private def tailLink {d N : ℕ} (b : Blocks N d) (k : ℕ) :=
+  ∑ j : Fin N, if k ≤ (j : ℕ) then (b j).1.1 else 0
+
+private lemma tailLink_out {d N k : ℕ} (b : Blocks N d) (h : N ≤ k) : tailLink b k = 0 := by
+  refine Finset.sum_eq_zero fun j _ => ?_
+  exact ite_eq_right (by omega)
+
+private lemma tailLink_succ {d N : ℕ} (b : Blocks N d) (k : Fin N) :
+    tailLink b k = (b k).1.1 + tailLink b ((k : ℕ) + 1) := by
+  unfold tailLink
+  have one : (b k).1.1 = ∑ j : Fin N, if k = j then (b j).1.1 else 0 := by simp
+  conv_rhs => rw [one, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  by_cases h : k = j
+  · subst j; simp
+  · have hne : k.val ≠ j.val := fun he => h (Fin.ext he)
+    by_cases hlt : k.val ≤ j.val <;>
+      simp [h, hlt, show (k.val + 1 ≤ j.val) ↔ (k.val ≤ j.val) by omega]
+
+private def blockEntry {d N : ℕ} (b : Blocks N d) (p : ℕ) :=
+  let k := p / (d + 1)
+  let r := p % (d + 1)
+  if hk : k < N then
+    if hr : r = 0 then tailLink b k
+    else tailLink b (k + 1) + (b ⟨k, hk⟩).1.2 ⟨r - 1, by
+      dsimp [r]; have := Nat.mod_lt p (by omega : 0 < d + 1); omega⟩
+  else 0
+
+private noncomputable def encodeBlocks {d N : ℕ} (b : Blocks N d) : ℕ →₀ ℕ :=
+  Finsupp.onFinset (Finset.range (N * (d + 1))) (blockEntry b) (by
+    intro p h; rw [Finset.mem_range, ← Nat.div_lt_iff_lt_mul (by omega : 0 < d + 1)]
+    by_contra! hl; exact h (by simp [blockEntry, hl.not_gt]))
+
+private lemma enc_link {d N : ℕ} (b : Blocks N d) (k : ℕ) :
+    linkVal d (encodeBlocks b) k = tailLink b k := by
+  by_cases h : k < N
+  · simp [linkVal, encodeBlocks, blockEntry, h]
+  · simp [linkVal, encodeBlocks, blockEntry, h, tailLink_out b (Nat.le_of_not_gt h)]
+
+private lemma enc_fold {d N : ℕ} (b : Blocks N d) (k : Fin N) (j : Fin d) :
+    encodeBlocks b ((k : ℕ) * (d+1) + ((j : ℕ)+1)) =
+      tailLink b ((k : ℕ)+1) + (b k).1.2 j := by
+  have hr : (j : ℕ)+1 < d+1 := by omega
+  have hdiv : ((k : ℕ)*(d+1)+(j+1)) / (d+1) = k := by
+    rw [Nat.mul_comm (k : ℕ) (d + 1), Nat.mul_add_div (by omega : 0 < d + 1),
+      Nat.div_eq_of_lt hr, Nat.add_zero]
+  have hmod : ((k : ℕ)*(d+1)+(j+1)) % (d+1) = (j:ℕ)+1 := by simp [Nat.mod_eq_of_lt hr]
+  simp [encodeBlocks, blockEntry, hdiv, hmod, k.isLt]
+
+private def decodeBlocks (d N : ℕ) (a : ℕ →₀ ℕ) (ha : linkOrdered d a) : Blocks N d :=
+  fun k => ⟨(linkVal d a k - linkVal d a (k+1), fun f =>
+    a (k.val * (d+1) + (f.val+1)) - linkVal d a (k+1)), fun f =>
+      Nat.sub_le_sub_right (ha k (f.val+1) (by omega) (by omega)).1 _⟩
+
+private def blockTotal {d N : ℕ} (b : Blocks N d) : ℕ := ∑ k : Fin N, ((k : ℕ) + 1) * (b k).1.1
+
+private lemma tailLink_total {d N : ℕ} (b : Blocks N d) :
+    (∑ k ∈ Finset.range N, tailLink b k) = blockTotal b := by
+  unfold tailLink blockTotal
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have eq : (Finset.range N).filter (fun k => k ≤ j.val) = Finset.range (j.val+1) := by
+    ext k; simp; omega
+  rw [← Finset.sum_filter, eq, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  rfl
+
+private lemma enc_ordered {d N : ℕ} (b : Blocks N d) : linkOrdered d (encodeBlocks b) := by
+  intro k f hf hfd
+  by_cases hk : k < N
+  · let u : Fin N := ⟨k,hk⟩
+    let j : Fin d := ⟨f-1, by omega⟩
+    have h := enc_fold b u j
+    have hj : (j : ℕ) + 1 = f := by dsimp [j]; omega
+    change encodeBlocks b (k * (d+1) + ((j:ℕ)+1)) = tailLink b (k+1) + (b u).1.2 j at h
+    rw [hj] at h
+    rw [h,enc_link,enc_link]
+    have htail := tailLink_succ b u
+    change tailLink b k = (b u).1.1 + tailLink b (k+1) at htail
+    rw [htail]
+    have := (b u).2 j
+    omega
+  · have hdiv : (k*(d+1)+f) / (d+1) = k := by
+      rw [Nat.mul_comm k (d+1), Nat.mul_add_div (by omega : 0 < d+1),
+        Nat.div_eq_of_lt (by omega), Nat.add_zero]
+    rw [enc_link,enc_link,tailLink_out b (by omega : N ≤ k),tailLink_out b (by omega : N ≤ k+1)]
+    simp [encodeBlocks, blockEntry, hdiv, hk]
+
+private lemma enc_weight {d N : ℕ} (b : Blocks N d) :
+    linkSum d (encodeBlocks b) = blockTotal b := by
+  rw [link_sum_range (N := N) _ (fun k hk => (enc_link b k).trans (tailLink_out b hk))]
+  simpa only [enc_link] using tailLink_total b
+
+private lemma dec_tail {d N : ℕ} (hd : 1 ≤ d) {a : ℕ →₀ ℕ} (ha : linkOrdered d a)
+    (hw : linkSum d a ≤ N) (k : ℕ) :
+    tailLink (decodeBlocks d N a ha) k = linkVal d a k := by
+  by_cases hk : N ≤ k
+  · rw [tailLink_out _ hk, link_zero_after hd ha hw hk]
+  · let u : Fin N := ⟨k, by omega⟩
+    have htail := tailLink_succ (decodeBlocks d N a ha) u
+    change tailLink (decodeBlocks d N a ha) k =
+      linkVal d a k - linkVal d a (k+1) + tailLink (decodeBlocks d N a ha) (k+1) at htail
+    rw [htail, dec_tail hd ha hw (k+1), Nat.sub_add_cancel (link_antitone hd ha (Nat.le_succ _))]
+termination_by N-k
+
+private lemma enc_dec {d N : ℕ} (hd : 1 ≤ d) {a : ℕ →₀ ℕ} (ha : linkOrdered d a)
+    (hw : linkSum d a ≤ N) : encodeBlocks (decodeBlocks d N a ha) = a := by
+  ext p
+  let k := p / (d+1)
+  let f := p % (d+1)
+  have he : k*(d+1)+f = p := Nat.div_add_mod' p (d+1)
+  have hf : f < d+1 := Nat.mod_lt p (by omega)
+  by_cases hf0 : f = 0
+  · rw [hf0, Nat.add_zero] at he
+    rw [← he]; exact (enc_link _ k).trans (dec_tail hd ha hw k)
+  · by_cases hk : k < N
+    · let u : Fin N := ⟨k,hk⟩
+      let j : Fin d := ⟨f-1, by omega⟩
+      have hj : (j:ℕ)+1 = f := by dsimp [j];omega
+      have h := enc_fold (decodeBlocks d N a ha) u j
+      change encodeBlocks _ (k*(d+1) + (j.val+1)) = tailLink _ (k+1) +
+        (a (k*(d+1)+(j.val+1)) - linkVal d a (k+1)) at h
+      rw [hj,he,dec_tail hd ha hw] at h
+      rw [h, Nat.add_sub_of_le (he ▸ (ha k f (by omega) (by omega)).2)]
+    · have h0 := link_zero_after hd ha hw (Nat.le_of_not_gt hk)
+      have hx := (ha k f (by omega) (by omega)).1
+      rw [he,h0] at hx
+      have hex : encodeBlocks (decodeBlocks d N a ha) p = 0 := by
+        simp [encodeBlocks, blockEntry, show ¬p / (d+1) < N from hk]
+      exact hex.trans (Nat.eq_zero_of_le_zero hx).symm
+
+private lemma dec_enc {d N : ℕ} (b : Blocks N d) :
+    decodeBlocks d N (encodeBlocks b) (enc_ordered b) = b := by
+  funext k
+  apply Subtype.ext
+  apply Prod.ext
+  · change linkVal d (encodeBlocks b) k.val - linkVal d (encodeBlocks b) (k.val+1) = _
+    rw [enc_link,enc_link,tailLink_succ, Nat.add_sub_cancel]
+  · funext j
+    change encodeBlocks b (k.val*(d+1)+(j.val+1)) - linkVal d (encodeBlocks b) (k.val+1) = _
+    rw [enc_fold,enc_link,Nat.add_sub_cancel_left]
+
+private noncomputable def sumWeight {d N : ℕ} (b : Blocks N d) : Weight :=
+  ∑ k : Fin N, linkBlockWeight ((k:ℕ)+1) (b k)
+
+private lemma sumWeight_eq {d N : ℕ} (b : Blocks N d) : sumWeight b = degree 0 (blockTotal b) := by
+  ext a
+  have ha : a = 0 ∨ a = 1 := by fin_cases a <;> decide
+  rcases ha with rfl | rfl <;> simp [sumWeight,linkBlockWeight,blockTotal]
+
+private lemma block_card {d N w : ℕ} (hd : 1 ≤ d) (hw : w ≤ N) :
+    Set.ncard {a : ℕ →₀ ℕ | linkOrdered d a ∧ linkSum d a = w} =
+      Nat.card {b : Blocks N d // sumWeight b = degree 0 w} := by
+  let E : {a : ℕ →₀ ℕ // linkOrdered d a ∧ linkSum d a = w} ≃
+      {b : Blocks N d // sumWeight b = degree 0 w} := {
+    toFun a := ⟨decodeBlocks d N a.1 a.2.1, by
+      rw [sumWeight_eq, ← enc_weight, enc_dec hd a.2.1 (a.2.2.trans_le hw), a.2.2]⟩
+    invFun b := ⟨encodeBlocks b.1, enc_ordered _, by
+      have h := congrArg (fun e : Weight => e 1) (b.property)
+      rw [sumWeight_eq, degree_one, degree_one] at h
+      exact (enc_weight b.1).trans h⟩
+    left_inv a := Subtype.ext (enc_dec hd a.2.1 (a.2.2.trans_le hw))
+    right_inv b := Subtype.ext (dec_enc b.1) }
+  rw [Set.ncard_ofPred]
+  exact Nat.card_congr E
+
+private def linkAxis : Unit ↪ Fin 2 := ⟨fun _ => 1, fun _ _ _ => Subsingleton.elim ..⟩
+
+private noncomputable def projectLink : WeightSeries →ₐ[ℤ] PowerSeries ℤ :=
+  MvPowerSeries.killCompl linkAxis
+
+private lemma proj_X : projectLink (X (1 : Fin 2)) = PowerSeries.X :=
+  MvPowerSeries.killCompl_X (e := linkAxis) ()
+
+private lemma projected_coeff (F : WeightSeries) (w : ℕ) :
+    PowerSeries.coeff w (projectLink F) = MvPowerSeries.coeff (degree 0 w) F := by
+  change MvPowerSeries.coeff (Finsupp.single () w) (MvPowerSeries.killCompl linkAxis F) = _
+  rw [MvPowerSeries.coeff_killCompl]
+  rw [Finsupp.embDomain_single]
+  simp [degree,linkAxis]
+  rfl
+
+private lemma product_blocks (d N : ℕ) :
+    (∏ j : Fin N, (1 - X (1 : Fin 2) ^ (j.val+1)) ^ (d+1)) *
+        weightEnum (@sumWeight d N) =
+      ∏ j : Fin N, eulerMahonian WeightSeries d (X 1 ^ (j.val+1)) 1 := by
+  unfold sumWeight
+  rw [weightEnum_pi (fun (j : Fin N) (p : LocalBlock d) => linkBlockWeight (j.val+1) p)
+    (fun j => finite_linkBlockWeight (Nat.succ_pos j.val)),
+    ← Finset.prod_mul_distrib]
+  exact Finset.prod_congr rfl fun j _ => link_local_series _ d (Nat.succ_pos j.val)
+
+private lemma prod_Icc_eq_fin {R : Type*} [CommMonoid R] (N : ℕ) (f : ℕ → R) :
+    ∏ i ∈ Finset.Icc 1 N, f i = ∏ j : Fin N, f (j.val + 1) := by
+  rw [Fin.prod_univ_eq_prod_range (fun i => f (i+1)) N]
+  refine Finset.prod_bij (fun a _ => a - 1) ?_ ?_ ?_ ?_
+  · intro a ha; have := Finset.mem_Icc.mp ha; apply Finset.mem_range.mpr;omega
+  · intro a ha b hb h; have := Finset.mem_Icc.mp ha;have := Finset.mem_Icc.mp hb; omega
+  · intro b hb; exact ⟨b+1, Finset.mem_Icc.mpr ⟨by omega, by simpa using hb⟩, by omega⟩
+  · intro a ha; have := Finset.mem_Icc.mp ha; congr 1; omega
+
+private lemma coeff_congr_le (N : ℕ) (A B C : PowerSeries ℤ)
+    (h : ∀ w ≤ N, PowerSeries.coeff w B = PowerSeries.coeff w C) (n : ℕ) (hn : n ≤ N) :
+    PowerSeries.coeff n (A * B) = PowerSeries.coeff n (A * C) := by
+  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [h p.2 (by have := Finset.mem_antidiagonal.mp hp; omega)]
+/-- **Generating function of Schmidt type $d$-fold partition diamonds.** Let $d \ge 1$. A Schmidt
+type $d$-fold partition diamond is a finitely supported sequence $(a_p)_{p \ge 0}$ of natural
+numbers such that $a_{k(d+1)} \ge a_{k(d+1)+f} \ge a_{(k+1)(d+1)}$ for all $k \ge 0$ and all
+$f$ with $1 \le f \le d$; its weight is the sum of its links $a_{k(d+1)}$, $k \ge 0$. Let
+$s_d(w)$ be the number of such diamonds of weight $w$, and let
+$S_d(q) = \sum_{w \ge 0} s_d(w) q^w \in \mathbb{Z}[[q]]$. Then for all natural numbers $n \le N$,
+the coefficient of $q^n$ in $S_d(q) \prod_{m=1}^{N} (1 - q^m)^{d+1}$ equals the coefficient of
+$q^n$ in $\prod_{m=1}^{N} E_d(q^m, 1)$, where $E_d$ is the Euler–Mahonian polynomial.
+
+Since every factor $E_d(q^m, 1)/(1 - q^m)^{d+1}$ with $m > N$ is $1$ modulo $q^{N+1}$, the
+statement for all $N$ is equivalent to $S_d(q) = \prod_{m \ge 1} E_d(q^m, 1)/(1 - q^m)^{d+1}$.
+
+Source: Matthias Beck and Kobe Wijesekera, *MacMahon's Double Vision: Partition Diamonds
+Revisited*, INTEGERS 26 (2026), Article A13, Corollary 1 (`integers-2026-A13-cor-1`), quoting
+Dockery-Jameson-Sellers-Wilson. -/
+public theorem schmidtPartitionDiamond_genFun (d : ℕ) (hd : 1 ≤ d) (N n : ℕ)
+    (hn : n ≤ N) :
+    PowerSeries.coeff n
+        ((∏ m ∈ Finset.Icc 1 N, (1 - PowerSeries.X ^ m) ^ (d + 1)) *
+          PowerSeries.mk fun w => ((Set.ncard {a : ℕ →₀ ℕ |
+            (∀ k f : ℕ, 1 ≤ f → f ≤ d →
+              a (k * (d + 1) + f) ≤ a (k * (d + 1)) ∧
+                a ((k + 1) * (d + 1)) ≤ a (k * (d + 1) + f)) ∧
+            (a.support.filter fun p => p % (d + 1) = 0).sum a = w} : ℕ) : ℤ)) =
+      PowerSeries.coeff n
+        (∏ m ∈ Finset.Icc 1 N, eulerMahonian (PowerSeries ℤ) d (PowerSeries.X ^ m) 1) := by
+  classical
+  let S := PowerSeries.mk fun w => ((Set.ncard {a : ℕ →₀ ℕ |
+    linkOrdered d a ∧ linkSum d a = w} : ℕ) : ℤ)
+  let G := projectLink (weightEnum (@sumWeight d N))
+  let A := ∏ j : Fin N, (1 - PowerSeries.X ^ (j.val + 1) : PowerSeries ℤ) ^ (d+1)
+  have hweight : ∀ w ≤ N, PowerSeries.coeff w S = PowerSeries.coeff w G := by
+    intro w hw
+    dsimp only [S,G]
+    have hf : FiniteWeightFibers (@sumWeight d N) :=
+      finiteWeightFibers_pi (fun (j : Fin N) (p : LocalBlock d) => linkBlockWeight (j.val+1) p)
+        (fun j => finite_linkBlockWeight (Nat.succ_pos j.val))
+    rw [PowerSeries.coeff_mk, projected_coeff, coeff_weightEnum (@sumWeight d N) hf,
+      block_card hd hw]
+  have H := congrArg (fun F => projectLink F) (product_blocks d N)
+  have hom_E (x y : WeightSeries) : projectLink (eulerMahonian WeightSeries d x y) =
+      eulerMahonian (PowerSeries ℤ) d (projectLink x) (projectLink y) := by
+    simp [eulerMahonian]
+  simp only [map_mul, map_prod, map_pow, map_sub, map_one, proj_X, hom_E] at H
+  change PowerSeries.coeff n ((∏ m ∈ Finset.Icc 1 N, (1-PowerSeries.X^m)^(d+1)) * S) = _
+  rw [prod_Icc_eq_fin,prod_Icc_eq_fin]
+  exact (coeff_congr_le N A S G hweight n hn).trans (congrArg (PowerSeries.coeff n) H)
+
+end SchmidtBlocks
 
 end
 

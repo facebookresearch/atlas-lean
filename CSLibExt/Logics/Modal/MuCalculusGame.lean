@@ -70,8 +70,9 @@ Main results:
 
 The full correctness theorem — `VerifierWins` iff satisfaction for arbitrary
 formulas, including alternating fixpoints — is *not* proved here: it needs
-parity determinacy (positional determinacy of finite parity games), which is
-`WantedExt` (`WantedExt/TheoryOfComputation/ParityDeterminacyWanted.lean`), and
+parity determinacy (positional determinacy of finite parity games,
+`Cslib.Games.ParityGame.mem_winningRegion_or_mem_winningRegion_opponent` in
+`CSLibExt.Computability.Games.ParityDeterminacy`), and
 the unfolding/approximant argument for alternating fixpoints. It is stated
 explicitly as out of scope for this file. The corrected binder priorities in
 this file are the ones that argument must use: the least binder priority
@@ -87,7 +88,7 @@ occurring infinitely often, with priorities increasing with nesting depth.
   Chapter 6 (the μ-calculus game).
 - W. Zielonka, "Infinite games on finitely coloured graphs with applications to
   automata on infinite trees", *Theoretical Computer Science* 200 (1998), 135-183
-  (parity games; determinacy is `WantedExt`).
+  (parity games and their positional determinacy).
 -/
 
 @[expose] public section

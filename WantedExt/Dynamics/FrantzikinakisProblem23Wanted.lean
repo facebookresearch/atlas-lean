@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Dynamics.FrantzikinakisProblem23Wanted
 
-/-! Source record `AMR-047-0023__4800023`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-047-0023`), CC BY 4.0. -/
 
 open scoped BigOperators
 

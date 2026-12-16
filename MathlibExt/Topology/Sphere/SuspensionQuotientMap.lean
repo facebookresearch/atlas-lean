@@ -86,36 +86,29 @@ theorem sphereSuspensionVector_mem_sphere (m : ℕ)
           WithLp.toLp 2 (fun _ : Fin 1 => 2 * p.2.1 - 1)))
     fun_prop
 
+/-- At an endpoint parameter `t` with `t * (1 - t) = 0`, the suspension vector is the
+point of the last coordinate axis with last coordinate `2 * t - 1`. -/
+private theorem sphereSuspensionVector_eq_single_of_mul_eq_zero (m : ℕ)
+    (x : EuclideanSpace ℝ (Fin (m + 1))) {t : ℝ} (ht : t * (1 - t) = 0) :
+    sphereSuspensionVector m x t = EuclideanSpace.single (Fin.last (m + 1)) (2 * t - 1) := by
+  apply EuclideanSpace.finAddEquivProd.injective
+  ext i <;> simp [sphereSuspensionVector, ht, Fin.fin_one_eq_zero,
+    EuclideanSpace.finAddEquivProd, EuclideanSpace.sumEquivProd]
+
 @[simp] theorem sphereSuspensionQuotientMap_zero (m : ℕ)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
     sphereSuspensionQuotientMap m (x, (0 : unitInterval)) = southPt (m + 1) := by
   apply Subtype.ext
-  apply EuclideanSpace.finAddEquivProd.injective
-  apply Prod.ext
-  · apply PiLp.ext
-    intro i
-    simp [sphereSuspensionQuotientMap, southPt,
-      EuclideanSpace.finAddEquivProd, EuclideanSpace.sumEquivProd]
-  · apply PiLp.ext
-    intro i
-    fin_cases i
-    norm_num [sphereSuspensionQuotientMap, southPt, EuclideanSpace.finAddEquivProd,
-      EuclideanSpace.sumEquivProd]
+  change sphereSuspensionVector m x.1 0 = EuclideanSpace.single (Fin.last (m + 1)) (-1)
+  rw [sphereSuspensionVector_eq_single_of_mul_eq_zero m x.1 (by norm_num)]
+  norm_num
 
 @[simp] theorem sphereSuspensionQuotientMap_one (m : ℕ)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
     sphereSuspensionQuotientMap m (x, (1 : unitInterval)) = northPt (m + 1) := by
   apply Subtype.ext
-  apply EuclideanSpace.finAddEquivProd.injective
-  apply Prod.ext
-  · apply PiLp.ext
-    intro i
-    simp [sphereSuspensionQuotientMap, northPt,
-      EuclideanSpace.finAddEquivProd, EuclideanSpace.sumEquivProd]
-  · apply PiLp.ext
-    intro i
-    fin_cases i
-    norm_num [sphereSuspensionQuotientMap, northPt, EuclideanSpace.finAddEquivProd,
-      EuclideanSpace.sumEquivProd]
+  change sphereSuspensionVector m x.1 1 = EuclideanSpace.single (Fin.last (m + 1)) 1
+  rw [sphereSuspensionVector_eq_single_of_mul_eq_zero m x.1 (by norm_num)]
+  norm_num
 
 end AlgebraicTopology

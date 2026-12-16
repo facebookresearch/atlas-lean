@@ -13,12 +13,12 @@ public import Mathlib.Data.Int.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Algebra.Order.GroupWithZero.Basic
 import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import MathlibExt.NumberTheory.ArithmeticFunction.SigmaTwoPow
 
 /-!
 # Two-near perfect numbers of the forms `2 ^ k * p` and `2 ^ k * p ^ 2`
@@ -99,8 +99,7 @@ public theorem strong_two_near_perfect_two_pow_mul_prime_form {k p : ℕ}
     ∃ a ≤ k, (p : ℤ) * (1 + 2 ^ (k - a)) = 2 ^ (k + 1) - 2 ^ a - 1 := by
   obtain ⟨d, hdvd, hσ⟩ := hstrong
   have htwo : sigma 1 (2 ^ k) + 1 = 2 * 2 ^ k := by
-    rw [sigma_one_apply_prime_pow Nat.prime_two]
-    simpa only [one_add_one_eq_two, mul_one, pow_succ'] using geom_sum_mul_add (1 : ℕ) (k + 1)
+    rw [sigma_two_pow_add_one, pow_succ']
   have hprime : sigma 1 p = 1 + p := by
     have h := sigma_one_apply_prime_pow (i := 1) hp
     rw [pow_one] at h
@@ -133,8 +132,7 @@ public theorem not_two_near_perfect_two_pow_mul_prime_sq_case_two {k p i m : ℕ
     ArithmeticFunction.sigma 1 (2 ^ k * p ^ 2) ≠ 2 * (2 ^ k * p ^ 2) + 2 ^ i + p ^ m := by
   intro hσ
   have htwo : sigma 1 (2 ^ k) + 1 = 2 * 2 ^ k := by
-    rw [sigma_one_apply_prime_pow Nat.prime_two]
-    simpa only [one_add_one_eq_two, mul_one, pow_succ'] using geom_sum_mul_add (1 : ℕ) (k + 1)
+    rw [sigma_two_pow_add_one, pow_succ']
   have hsquare : sigma 1 (p ^ 2) = 1 + p + p ^ 2 := by
     simp [sigma_one_apply_prime_pow hp, Finset.sum_range_succ]
   rw [isMultiplicative_sigma.map_mul_of_coprime
@@ -142,30 +140,21 @@ public theorem not_two_near_perfect_two_pow_mul_prime_sq_case_two {k p i m : ℕ
   have heq : (p + 1) * (2 * 2 ^ k) = p ^ 2 + p + 1 + 2 ^ i + p ^ m := by
     nlinarith only [hσ, congrArg (fun t => t * (1 + p + p ^ 2)) htwo]
   have hpow : 2 ^ i ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) hi
-  have hpos : 0 < (2 : ℤ) ^ i := pow_pos (by decide) i
   have hpcast : (2 : ℤ) ≤ p := by exact_mod_cast hp.two_le
   zify at heq hpow
   rcases hm with rfl | rfl
   · simp only [pow_one] at heq
     have hfactor : ((p : ℤ) + 1) * (2 * 2 ^ k - p - 1) = 2 ^ i := by
       nlinarith only [heq]
-    have hy : 1 ≤ (2 : ℤ) * 2 ^ k - p - 1 := by
-      by_contra h
-      have hmul := mul_nonpos_of_nonneg_of_nonpos
-        (show 0 ≤ (p : ℤ) + 1 by omega)
-        (show (2 : ℤ) * 2 ^ k - p - 1 ≤ 0 by omega)
-      nlinarith only [hfactor, hpos, hmul]
+    have hy : 0 < (2 : ℤ) * 2 ^ k - p - 1 :=
+      pos_of_mul_pos_right (by rw [hfactor]; positivity) (by omega)
     have hmul := mul_nonneg (show 0 ≤ (p : ℤ) by omega)
       (show 0 ≤ (2 : ℤ) * 2 ^ k - p - 2 by omega)
     nlinarith only [hfactor, hpow, hmul, hy, hpcast]
   · have hfactor : ((p : ℤ) + 1) * (2 * 2 ^ k - 2 * p + 1) = 2 ^ i + 2 := by
       nlinarith only [heq]
-    have hy : 1 ≤ (2 : ℤ) * 2 ^ k - 2 * p + 1 := by
-      by_contra h
-      have hmul := mul_nonpos_of_nonneg_of_nonpos
-        (show 0 ≤ (p : ℤ) + 1 by omega)
-        (show (2 : ℤ) * 2 ^ k - 2 * p + 1 ≤ 0 by omega)
-      nlinarith only [hfactor, hpos, hmul]
+    have hy : 0 < (2 : ℤ) * 2 ^ k - 2 * p + 1 :=
+      pos_of_mul_pos_right (by rw [hfactor]; positivity) (by omega)
     have hy' : (2 : ℤ) * 2 ^ k - 2 * p + 1 ≤ 1 := by
       by_contra h
       have hmul := mul_nonneg (show 0 ≤ (p : ℤ) by omega)

@@ -36,6 +36,7 @@ public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNeg
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNonneg
 public import MathlibExt.Combinatorics.Enumerative.ReducedAntiPalindromicGeneratingFunction
 public import WantedExt.Combinatorics.Enumerative.ArndtCompositionsWanted
+public import MathlibExt.Combinatorics.Enumerative.ArndtCompositionsGeneratingFunctionsArndtCompositionExpectedPartsIsEquivalent
 
 namespace MetaMathlibExt
 
@@ -115,24 +116,6 @@ public theorem_wanted arndtCompositionCount_holonomic_recurrence (n m : ℕ) :
     ((m : ℤ) - n - 2 + (m / 2 : ℕ)) * arndtCompositionCount (fun _ => True) (n + 2) m +
         ((m : ℤ) - (m / 2 : ℕ)) * arndtCompositionCount (fun _ => True) (n + 1) m +
           (n : ℤ) * arndtCompositionCount (fun _ => True) n m = 0
-
-/-- **Expected number of parts of an Arndt composition.** Let $a(n, m)$ be the number of Arndt
-compositions of $n$ with $m$ parts, and $F_n$ the $n$-th Fibonacci number ($F_0 = 0$, $F_1 = 1$).
-Then
-$$\frac{1}{F_n} \sum_{m=0}^{n} m\, a(n, m) \sim \left(\frac{3}{\sqrt 5} - 1\right) n
-\quad (n \to \infty).$$
-
-Since there are $F_n$ Arndt compositions of $n$ for $n \ge 1$, the left side is the expected
-number of parts of a uniformly random Arndt composition of $n$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 5 (`integers-2024-A35-thm-5`). -/
-public theorem_wanted arndtComposition_expected_parts_isEquivalent :
-    Asymptotics.IsEquivalent Filter.atTop
-      (fun n : ℕ =>
-        (∑ m ∈ Finset.range (n + 1), (m * arndtCompositionCount (fun _ => True) n m : ℝ)) /
-          (Nat.fib n : ℝ))
-      (fun n : ℕ => (3 / Real.sqrt 5 - 1) * n)
 
 /-- **Generating function of $k$-Arndt compositions for $k \ge 0$.** Let $k \ge 0$ be an
 integer, let $a_k(n, m)$ be the number of $k$-Arndt compositions of $n$ with $m$ parts, and let

@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.SingularBraidDesingularizationAMR10Problem1223W
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 12.23 (Birman's
 conjecture), https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record
-UM-01101223 (`AMR-010-1223`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-01101223 (`AMR-010-1223`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Bₙ` is the Artin group (MathlibExt `CoxeterMatrix.ArtinGroup`) of the Coxeter matrix of type
 `A_{n-1}`: the group on `σ₁, …, σ_{n-1}` (indexed by `Fin (n - 1)`) with Artin's relations, as in

@@ -95,6 +95,40 @@ theorem IsCostMinimizingAt.hasFDerivAt {c : ℝ × ℝ → ℝ} {aL aK : ℝ} {x
   rw [← heq]
   exact hc.hasFDerivAt
 
+/-- Differentiated zero-profit conditions: if the unit bundles `(aLᵢ, aKᵢ)` are
+cost-minimizing for `cᵢ` at `f p₀`, `c₁`, `c₂` are differentiable at `f p₀`, `f` is
+differentiable at `p₀`, and `c₁ (f p) = p₁`, `c₂ (f p) = p₂` near `p₀`, then for every
+direction `v = (v₁, v₂)` of goods-price change the factor-price response
+`(ẇ, ṙ) = fderiv ℝ f p₀ v` satisfies `aL₁ ẇ + aK₁ ṙ = v₁` and `aL₂ ẇ + aK₂ ṙ = v₂`. -/
+private lemma jacobian_rows {c₁ c₂ : ℝ × ℝ → ℝ} {aL₁ aK₁ aL₂ aK₂ : ℝ}
+    {f : ℝ × ℝ → ℝ × ℝ} {p₀ : ℝ × ℝ}
+    (h₁ : IsCostMinimizingAt c₁ aL₁ aK₁ (f p₀)) (h₂ : IsCostMinimizingAt c₂ aL₂ aK₂ (f p₀))
+    (hc₁ : DifferentiableAt ℝ c₁ (f p₀)) (hc₂ : DifferentiableAt ℝ c₂ (f p₀))
+    (hf : DifferentiableAt ℝ f p₀)
+    (hzero : ∀ᶠ p in 𝓝 p₀, c₁ (f p) = p.1 ∧ c₂ (f p) = p.2) (v : ℝ × ℝ) :
+    aL₁ * (fderiv ℝ f p₀ v).1 + aK₁ * (fderiv ℝ f p₀ v).2 = v.1 ∧
+      aL₂ * (fderiv ℝ f p₀ v).1 + aK₂ * (fderiv ℝ f p₀ v).2 = v.2 := by
+  have hcomp := ((h₁.hasFDerivAt hc₁).prodMk (h₂.hasFDerivAt hc₂)).comp p₀ hf.hasFDerivAt
+  have heq : (fun p : ℝ × ℝ => (c₁ (f p), c₂ (f p))) =ᶠ[𝓝 p₀] id :=
+    hzero.mono fun p hp => Prod.ext hp.1 hp.2
+  have hCLM := hcomp.unique ((hasFDerivAt_id p₀).congr_of_eventuallyEq heq)
+  have happ := congrArg (fun L : (ℝ × ℝ) →L[ℝ] ℝ × ℝ => L v) hCLM
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply, add_apply,
+    smul_apply, smul_eq_mul, ContinuousLinearMap.id_apply] at happ
+  exact Prod.ext_iff.mp happ
+
+/-- Zero-profit at `p₀`: if `c₁ (f p) = p₁`, `c₂ (f p) = p₂` near `p₀` and the unit
+bundles `(aLᵢ, aKᵢ)` are cost-minimizing for `cᵢ` at `f p₀ = (w, r)`, then each goods
+price equals the cost of its unit bundle, `p₁ = w aL₁ + r aK₁` and
+`p₂ = w aL₂ + r aK₂`. -/
+private lemma unit_cost_identities {c₁ c₂ : ℝ × ℝ → ℝ} {aL₁ aK₁ aL₂ aK₂ : ℝ}
+    {f : ℝ × ℝ → ℝ × ℝ} {p₀ : ℝ × ℝ}
+    (h₁ : IsCostMinimizingAt c₁ aL₁ aK₁ (f p₀)) (h₂ : IsCostMinimizingAt c₂ aL₂ aK₂ (f p₀))
+    (hzero : ∀ᶠ p in 𝓝 p₀, c₁ (f p) = p.1 ∧ c₂ (f p) = p.2) :
+    p₀.1 = (f p₀).1 * aL₁ + (f p₀).2 * aK₁ ∧ p₀.2 = (f p₀).1 * aL₂ + (f p₀).2 * aK₂ := by
+  have hp0 := hzero.self_of_nhds
+  exact ⟨by rw [← hp0.1, h₁.eq_bundle_cost], by rw [← hp0.2, h₂.eq_bundle_cost]⟩
+
 /-- Stolper–Samuelson, response to the price of the labor-intensive good 1.
 Goods prices `p = (p₁, p₂)` determine factor prices `f p = (w, r)` through both
 zero-profit conditions `c₁ (f p) = p₁`, `c₂ (f p) = p₂` near `p₀` (locally
@@ -114,47 +148,12 @@ theorem wage_magnified_rental_falls {c₁ c₂ : ℝ × ℝ → ℝ} {aL₁ aK�
     (haK₁ : 0 < aK₁) (haL₂ : 0 < aL₂) (haK₂ : 0 < aK₂)
     (hint : aL₂ * aK₁ < aL₁ * aK₂) :
     (f p₀).1 < p₀.1 * (fderiv ℝ f p₀ (1, 0)).1 ∧ (fderiv ℝ f p₀ (1, 0)).2 < 0 := by
-  have hS1 : fderiv ℝ c₁ (f p₀) =
-      aL₁ • ContinuousLinearMap.fst ℝ ℝ ℝ + aK₁ • ContinuousLinearMap.snd ℝ ℝ ℝ :=
-    (h₁.hasFDerivAt hc₁).fderiv
-  have hS2 : fderiv ℝ c₂ (f p₀) =
-      aL₂ • ContinuousLinearMap.fst ℝ ℝ ℝ + aK₂ • ContinuousLinearMap.snd ℝ ℝ ℝ :=
-    (h₂.hasFDerivAt hc₂).fderiv
-  have hcomp1 : HasFDerivAt (fun p : ℝ × ℝ => c₁ (f p))
-      ((fderiv ℝ c₁ (f p₀)).comp (fderiv ℝ f p₀)) p₀ :=
-    HasFDerivAt.comp p₀ hc₁.hasFDerivAt hf.hasFDerivAt
-  have hcomp2 : HasFDerivAt (fun p : ℝ × ℝ => c₂ (f p))
-      ((fderiv ℝ c₂ (f p₀)).comp (fderiv ℝ f p₀)) p₀ :=
-    HasFDerivAt.comp p₀ hc₂.hasFDerivAt hf.hasFDerivAt
-  have heq1 : (fun p : ℝ × ℝ => c₁ (f p)) =ᶠ[𝓝 p₀] Prod.fst :=
-    hzero.mono fun p hp => hp.1
-  have heq2 : (fun p : ℝ × ℝ => c₂ (f p)) =ᶠ[𝓝 p₀] Prod.snd :=
-    hzero.mono fun p hp => hp.2
-  have hderiv1 : HasFDerivAt (fun p : ℝ × ℝ => c₁ (f p))
-      (ContinuousLinearMap.fst ℝ ℝ ℝ) p₀ :=
-    hasFDerivAt_fst.congr_of_eventuallyEq heq1
-  have hderiv2 : HasFDerivAt (fun p : ℝ × ℝ => c₂ (f p))
-      (ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ :=
-    hasFDerivAt_snd.congr_of_eventuallyEq heq2
-  have hCLM1 : (fderiv ℝ c₁ (f p₀)).comp (fderiv ℝ f p₀) =
-      ContinuousLinearMap.fst ℝ ℝ ℝ :=
-    hcomp1.fderiv.symm.trans hderiv1.fderiv
-  have hCLM2 : (fderiv ℝ c₂ (f p₀)).comp (fderiv ℝ f p₀) =
-      ContinuousLinearMap.snd ℝ ℝ ℝ :=
-    hcomp2.fderiv.symm.trans hderiv2.fderiv
-  rw [hS1] at hCLM1
-  rw [hS2] at hCLM2
-  have app1 := congrArg (fun L : (ℝ × ℝ) →L[ℝ] ℝ => L (1, 0)) hCLM1
-  have app2 := congrArg (fun L : (ℝ × ℝ) →L[ℝ] ℝ => L (1, 0)) hCLM2
-  simp only [ContinuousLinearMap.comp_apply, add_apply, smul_apply, smul_eq_mul] at app1 app2
-  have eq1 : aL₁ * (fderiv ℝ f p₀ (1, 0)).1 + aK₁ * (fderiv ℝ f p₀ (1, 0)).2 = 1 := app1
-  have eq2 : aL₂ * (fderiv ℝ f p₀ (1, 0)).1 + aK₂ * (fderiv ℝ f p₀ (1, 0)).2 = 0 := app2
+  obtain ⟨eq1, eq2⟩ :
+      aL₁ * (fderiv ℝ f p₀ (1, 0)).1 + aK₁ * (fderiv ℝ f p₀ (1, 0)).2 = 1 ∧
+        aL₂ * (fderiv ℝ f p₀ (1, 0)).1 + aK₂ * (fderiv ℝ f p₀ (1, 0)).2 = 0 :=
+    jacobian_rows h₁ h₂ hc₁ hc₂ hf hzero (1, 0)
   have hD : 0 < aL₁ * aK₂ - aL₂ * aK₁ := sub_pos.mpr hint
-  have hp0 := hzero.self_of_nhds
-  have hp1 : p₀.1 = (f p₀).1 * aL₁ + (f p₀).2 * aK₁ := by
-    rw [← hp0.1, h₁.eq_bundle_cost]
-  have hp2 : p₀.2 = (f p₀).1 * aL₂ + (f p₀).2 * aK₂ := by
-    rw [← hp0.2, h₂.eq_bundle_cost]
+  obtain ⟨hp1, hp2⟩ := unit_cost_identities h₁ h₂ hzero
   have hDdw : (aL₁ * aK₂ - aL₂ * aK₁) * (fderiv ℝ f p₀ (1, 0)).1 = aK₂ := by
     linear_combination aK₂ * eq1 - aK₁ * eq2
   have hDdr : (aL₁ * aK₂ - aL₂ * aK₁) * (fderiv ℝ f p₀ (1, 0)).2 = -aL₂ := by
@@ -197,47 +196,12 @@ theorem rental_magnified_wage_falls {c₁ c₂ : ℝ × ℝ → ℝ} {aL₁ aK�
     (haK₁ : 0 < aK₁) (haL₂ : 0 < aL₂) (haK₂ : 0 < aK₂)
     (hint : aL₂ * aK₁ < aL₁ * aK₂) :
     (f p₀).2 < p₀.2 * (fderiv ℝ f p₀ (0, 1)).2 ∧ (fderiv ℝ f p₀ (0, 1)).1 < 0 := by
-  have hS1 : fderiv ℝ c₁ (f p₀) =
-      aL₁ • ContinuousLinearMap.fst ℝ ℝ ℝ + aK₁ • ContinuousLinearMap.snd ℝ ℝ ℝ :=
-    (h₁.hasFDerivAt hc₁).fderiv
-  have hS2 : fderiv ℝ c₂ (f p₀) =
-      aL₂ • ContinuousLinearMap.fst ℝ ℝ ℝ + aK₂ • ContinuousLinearMap.snd ℝ ℝ ℝ :=
-    (h₂.hasFDerivAt hc₂).fderiv
-  have hcomp1 : HasFDerivAt (fun p : ℝ × ℝ => c₁ (f p))
-      ((fderiv ℝ c₁ (f p₀)).comp (fderiv ℝ f p₀)) p₀ :=
-    HasFDerivAt.comp p₀ hc₁.hasFDerivAt hf.hasFDerivAt
-  have hcomp2 : HasFDerivAt (fun p : ℝ × ℝ => c₂ (f p))
-      ((fderiv ℝ c₂ (f p₀)).comp (fderiv ℝ f p₀)) p₀ :=
-    HasFDerivAt.comp p₀ hc₂.hasFDerivAt hf.hasFDerivAt
-  have heq1 : (fun p : ℝ × ℝ => c₁ (f p)) =ᶠ[𝓝 p₀] Prod.fst :=
-    hzero.mono fun p hp => hp.1
-  have heq2 : (fun p : ℝ × ℝ => c₂ (f p)) =ᶠ[𝓝 p₀] Prod.snd :=
-    hzero.mono fun p hp => hp.2
-  have hderiv1 : HasFDerivAt (fun p : ℝ × ℝ => c₁ (f p))
-      (ContinuousLinearMap.fst ℝ ℝ ℝ) p₀ :=
-    hasFDerivAt_fst.congr_of_eventuallyEq heq1
-  have hderiv2 : HasFDerivAt (fun p : ℝ × ℝ => c₂ (f p))
-      (ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ :=
-    hasFDerivAt_snd.congr_of_eventuallyEq heq2
-  have hCLM1 : (fderiv ℝ c₁ (f p₀)).comp (fderiv ℝ f p₀) =
-      ContinuousLinearMap.fst ℝ ℝ ℝ :=
-    hcomp1.fderiv.symm.trans hderiv1.fderiv
-  have hCLM2 : (fderiv ℝ c₂ (f p₀)).comp (fderiv ℝ f p₀) =
-      ContinuousLinearMap.snd ℝ ℝ ℝ :=
-    hcomp2.fderiv.symm.trans hderiv2.fderiv
-  rw [hS1] at hCLM1
-  rw [hS2] at hCLM2
-  have app1 := congrArg (fun L : (ℝ × ℝ) →L[ℝ] ℝ => L (0, 1)) hCLM1
-  have app2 := congrArg (fun L : (ℝ × ℝ) →L[ℝ] ℝ => L (0, 1)) hCLM2
-  simp only [ContinuousLinearMap.comp_apply, add_apply, smul_apply, smul_eq_mul] at app1 app2
-  have eq1 : aL₁ * (fderiv ℝ f p₀ (0, 1)).1 + aK₁ * (fderiv ℝ f p₀ (0, 1)).2 = 0 := app1
-  have eq2 : aL₂ * (fderiv ℝ f p₀ (0, 1)).1 + aK₂ * (fderiv ℝ f p₀ (0, 1)).2 = 1 := app2
+  obtain ⟨eq1, eq2⟩ :
+      aL₁ * (fderiv ℝ f p₀ (0, 1)).1 + aK₁ * (fderiv ℝ f p₀ (0, 1)).2 = 0 ∧
+        aL₂ * (fderiv ℝ f p₀ (0, 1)).1 + aK₂ * (fderiv ℝ f p₀ (0, 1)).2 = 1 :=
+    jacobian_rows h₁ h₂ hc₁ hc₂ hf hzero (0, 1)
   have hD : 0 < aL₁ * aK₂ - aL₂ * aK₁ := sub_pos.mpr hint
-  have hp0 := hzero.self_of_nhds
-  have hp1 : p₀.1 = (f p₀).1 * aL₁ + (f p₀).2 * aK₁ := by
-    rw [← hp0.1, h₁.eq_bundle_cost]
-  have hp2 : p₀.2 = (f p₀).1 * aL₂ + (f p₀).2 * aK₂ := by
-    rw [← hp0.2, h₂.eq_bundle_cost]
+  obtain ⟨hp1, hp2⟩ := unit_cost_identities h₁ h₂ hzero
   have haL₁ : 0 < aL₁ := by
     have hpos : 0 < aL₁ * aK₂ :=
       lt_of_le_of_lt (le_of_lt (mul_pos haL₂ haK₁)) hint

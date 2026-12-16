@@ -17,8 +17,9 @@ Copyright 2026 Lean FRO, LLC.
 Authors: David Ledvinka (lean-eval submission).
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
-The adapted portions are the binomial subset measure, the definition of a small family, and
-the statement of the selector-process theorem. ATLAS moved these declarations here from
+The adapted portions are the binomial subset measure, the definition of a small family, the
+empirical averages, and the statements of the selector-process theorem and of the theorem on
+positive empirical processes. ATLAS moved these declarations here from
 `WantedExt/Analysis/SupremumOfSelectorProcessesWanted.lean` with the same names and statements.
 
 Unless required by applicable law or agreed to in writing, software distributed under the
@@ -31,19 +32,28 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Distributions.SetBernoulli
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Topology.MetricSpace.Polish
 
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Finset.Sigma
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 import Mathlib.Topology.Order.Compact
+import MathlibExt.Probability.PositiveEmpiricalProcess.Discretization
 
 /-!
-# The Park–Pham theorem on selector processes
+# The Park–Pham theorems on selector processes and positive empirical processes
 
 A tail at a universal multiple of the expected supremum of a selector process is a small
 family. The proof constructs a cover using minimal fragments of weight witnesses,
 counts the fragments under an enlarged Bernoulli sample, and applies Markov's inequality.
+
+The tail of the supremum of a positive empirical process at a universal multiple of its
+expectation is covered by half-space events of small total probability. The proof, in the
+modules `MathlibExt.Probability.PositiveEmpiricalProcess.*`, runs the same argument on count
+multisets.
 -/
 
 open Finset MeasureTheory ProbabilityTheory unitInterval
@@ -387,13 +397,16 @@ section Probability
 open MeasureTheory _root_.ProbabilityTheory Measure unitInterval
 open scoped NNReal ENNReal
 
+omit [Fintype X] [DecidableEq X] in
+/-- The binomial random subset distribution is a probability measure. -/
+private instance (p : I) : IsProbabilityMeasure (binomialSetDistribution X p) :=
+  inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
+
 omit [DecidableEq X] in
 private lemma sum_mass (p : I) (B : Finset (Finset X)) :
     ∑ W ∈ B, mass (p : ℝ) W =
       (binomialSetDistribution X p).real (⋃ W ∈ B, {(W : Set X)}) := by
   classical
-  let : IsProbabilityMeasure (binomialSetDistribution X p) :=
-    inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
   rw [measureReal_biUnion_finset (fun a _ b _ hab ↦ ?_) fun W _ ↦ measurableSet_singleton _]
   · refine sum_congr rfl fun W _ ↦ ?_
     rw [binomialSetDistribution, setBernoulli_real_singleton p (Set.subset_univ _) Set.finite_univ]
@@ -442,8 +455,6 @@ private lemma map_nonempty (p : I) :
       bernoulliMeasure True False (boosted p 32) := by
   classical
   let μ := binomialSetDistribution (Fin 32) p
-  let : IsProbabilityMeasure μ :=
-    inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
   let ν := μ.map (fun s ↦ s.Nonempty)
   have hm : Measurable (fun s : Set (Fin 32) ↦ s.Nonempty) := measurable_of_finite _
   let : IsProbabilityMeasure ν := inferInstanceAs (IsProbabilityMeasure (μ.map _))
@@ -510,6 +521,20 @@ private lemma score_union_le (Λ : Set (X → ℝ≥0)) (A : Fin 32 → Set X) :
         (fun _ _ ↦ zero_le) (mem_univ j))
   · simp [hi]
 
+omit [DecidableEq X] in
+/-- If a measurable predicate `g` on subsets of `Fin 32` is Bernoulli with parameter `q` under
+the binomial law with parameter `p`, then for a finite type `X`, applying `g` to each coordinate
+of an `X`-indexed independent family of binomial subsets of `Fin 32` with parameter `p` gives a
+binomial subset of `X` with parameter `q`. -/
+private lemma map_infinitePi_binomial (p q : I) {g : Set (Fin 32) → Prop} (hg : Measurable g)
+    (h : (binomialSetDistribution (Fin 32) p).map g = bernoulliMeasure True False q) :
+    (infinitePi fun _ : X ↦ binomialSetDistribution (Fin 32) p).map (fun ω ↦ {i | g (ω i)}) =
+      binomialSetDistribution X q := by
+  change (infinitePi _).map ((fun t : X → Prop ↦ {i | t i}) ∘ fun ω i ↦ g (ω i)) = _
+  rw [← map_map measurable_setOfPred (measurable_of_finite _),
+    infinitePi_map_pi _ (fun _ ↦ hg), h, binomialSetDistribution, setBernoulli_eq_map]
+  simp only [Set.mem_univ]
+
 -- Each coordinate independently records the draws in which it is selected.
 -- The union has the boosted law while each individual draw has the original law.
 omit [DecidableEq X] in
@@ -518,25 +543,13 @@ private lemma boosted_expectation (p : I) (Λ : Set (X → ℝ≥0)) :
       32 * ∫⁻ S, score Λ S ∂binomialSetDistribution X p := by
   classical
   let μ := binomialSetDistribution (Fin 32) p
-  let : IsProbabilityMeasure μ :=
-    inferInstanceAs (IsProbabilityMeasure (setBernoulli Set.univ p))
   let P : Measure (X → Set (Fin 32)) := infinitePi fun _ ↦ μ
   let A (j : Fin 32) (ω : X → Set (Fin 32)) : Set X := {i | j ∈ ω i}
-  have hlaw (j : Fin 32) : P.map (A j) = binomialSetDistribution X p := by
-    change P.map ((fun t : X → Prop ↦ {i | t i}) ∘ fun ω i ↦ j ∈ ω i) = _
-    dsimp only [P]
-    rw [← map_map measurable_setOfPred (measurable_of_finite _),
-      infinitePi_map_pi _ (fun _ ↦ measurable_set_mem j), binomialSetDistribution,
-      setBernoulli_eq_map]
-    simp only [μ, map_membership, Set.mem_univ]
+  have hlaw (j : Fin 32) : P.map (A j) = binomialSetDistribution X p :=
+    map_infinitePi_binomial p p (measurable_set_mem j) (map_membership p j)
   let B (ω : X → Set (Fin 32)) : Set X := {i | (ω i).Nonempty}
-  have hB : P.map B = binomialSetDistribution X (boosted p 32) := by
-    change P.map ((fun t : X → Prop ↦ {i | t i}) ∘ fun ω i ↦ (ω i).Nonempty) = _
-    dsimp only [P]
-    rw [← map_map measurable_setOfPred (measurable_of_finite _),
-      infinitePi_map_pi _ (fun _ ↦ measurable_of_finite _), binomialSetDistribution,
-      setBernoulli_eq_map]
-    simp only [μ, map_nonempty, Set.mem_univ]
+  have hB : P.map B = binomialSetDistribution X (boosted p 32) :=
+    map_infinitePi_binomial p (boosted p 32) (measurable_of_finite _) (map_nonempty p)
   have hBA ω : B ω = ⋃ j, A j ω := by ext i; simp [A, B, Set.Nonempty]
   calc
     _ = ∫⁻ ω, score Λ (B ω) ∂P := by
@@ -593,8 +606,6 @@ public theorem theorem_1_2 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (p : I), 0 < p → p
   intro hE hEtop
   let q := boosted p 32
   let μ := binomialSetDistribution X q
-  let : IsProbabilityMeasure μ :=
-    inferInstanceAs (IsProbabilityMeasure (_root_.ProbabilityTheory.setBernoulli Set.univ q))
   let tail : Set (Set X) := {s | 64 * E ≤ score Λ s}
   have htail : μ.real tail ≤ 1 / 2 := by
     have hmul : (64 * E) * μ tail ≤ 32 * E :=
@@ -695,6 +706,53 @@ public theorem theorem_1_2 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (p : I), 0 < p → p
       _ ≤ _ := by
         rw [sum_image coe_injective.injOn]
         simpa [one_div] using hcost
+
+/-- **Empirical averages.** Given random variables $Y_1, \dots, Y_N$ on $\Omega$ with values in
+$\mathbb{T}$ and a function $f : \mathbb{T} \to [0, \infty)$, $Z_N(f)$ is the random variable
+$Z_N(f)(\omega) = \frac{1}{N} \sum_{i=1}^{N} f(Y_i(\omega))$, which is $0$ when $N = 0$.
+
+When $Y_1, \dots, Y_N$ are i.i.d., $Z_N(f)$ is called an empirical process. -/
+@[expose] public noncomputable def Z {Ω 𝕋 : Type*} (N : ℕ) (Y : Fin N → Ω → 𝕋) (f : 𝕋 → ℝ≥0)
+    (ω : Ω) : ℝ≥0 :=
+  (N : ℝ≥0)⁻¹ * ∑ i : Fin N, f (Y i ω)
+
+local macro "𝔼⁻[" X:term "; " P:term "]" : term => `(∫⁻ ω, ↑($X ω) ∂$P)
+
+open Classical in
+/--
+**Park–Pham theorem on positive empirical processes.** There is a real number $L > 0$ with the
+following property. Let $N > 0$, let $\mathbb{T}$ be a Polish space with its Borel
+$\sigma$-algebra and a probability measure $\nu$, and let $Y_1, \dots, Y_N$ be independent random
+variables on a measure space $(\Omega, P)$ with values in $\mathbb{T}$, each with law $\nu$. For
+$f : \mathbb{T} \to [0, \infty)$ let $Z_f = \frac{1}{N} \sum_{i=1}^{N} f(Y_i)$. Let
+$\mathcal{F}$ be a finite set of measurable functions from $\mathbb{T}$ to $[0, \infty)$ that are
+essentially bounded with respect to $\nu$, and write
+$E = \mathbb{E}\bigl[\sup_{f \in \mathcal{F}} Z_f\bigr]$, computed in $[0, \infty]$. If
+$0 < E < \infty$, then there is a finite collection $\mathcal{C}$ of pairs $(g, t)$, where
+$g : \mathbb{T} \to [0, \infty)$ is measurable and $t > 0$ is real, such that every $\omega$
+with $\sup_{f \in \mathcal{F}} Z_f(\omega) \ge L E$ satisfies $Z_g(\omega) \ge t$ for some
+$(g, t) \in \mathcal{C}$, and $\sum_{(g, t) \in \mathcal{C}} P(Z_g \ge t) \le 1/2$.
+
+The source does not state that $\mathcal{C}$ is finite or that $g$ is measurable.
+
+Source: J. Park and H. T. Pham, `On a conjecture of Talagrand on selector processes and a
+consequence on positive empirical processes`, Annals of Math, 199 (3) 2024, Theorem 1.3. Statement
+taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+AnnalsChallenge/AnnalsOfMathematics/2024-199-3-SupremumOfSelectorProcesses.lean Via
+leanprover/lean-eval@38361be, problem `annals_supremum_of_selector_processes`.
+-/
+public theorem theorem_1_3 : ∃ L : ℝ≥0, 0 < L ∧ ∀ (N : ℕ), 0 < N →
+    ∀ (𝕋 : Type*) [TopologicalSpace 𝕋] [PolishSpace 𝕋]
+    [MeasurableSpace 𝕋] [BorelSpace 𝕋] (ν : Measure 𝕋) [IsProbabilityMeasure ν]
+    (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) (Y : Fin N → Ω → 𝕋),
+    iIndepFun Y P → (∀ i, HasLaw (Y i) ν P) →
+    ∀ (𝓕 : Set {f : 𝕋 → ℝ≥0 // Measurable f ∧ MemLp f ∞ ν}), Finite 𝓕 →
+    0 < 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P] → 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P] < ∞ →
+    ∃ 𝓒 : Finset ({g : 𝕋 → ℝ≥0 // Measurable g} × {t : ℝ≥0 | t > 0}),
+      {ω | ⨆ f ∈ 𝓕, Z N Y f ω ≥ L * 𝔼⁻[⨆ f ∈ 𝓕, (Z N Y f ·); P]} ⊆ ⋃ c ∈ 𝓒, {ω | c.2 ≤ Z N Y c.1 ω}
+      ∧ ∑ c : 𝓒, P {ω | c.val.2 ≤ Z N Y c.val.1 ω} ≤ 2⁻¹ :=
+  ⟨1025, by norm_num, fun _ hN _ _ _ _ _ _ _ _ _ _ _ hind hlaw _ _ hpos htop ↦
+    MathlibExt.PositiveEmpiricalProcess.exists_halfSpace_cover hN hind hlaw hpos htop⟩
 
 end SupremumOfSelectorProcesses
 end MathlibExt.Analysis.SupremumOfSelectorProcessesWanted

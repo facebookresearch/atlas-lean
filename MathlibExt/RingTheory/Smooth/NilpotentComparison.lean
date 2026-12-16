@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -105,13 +105,24 @@ private theorem bijective_of_forall_sub_mem (hI : IsNilpotent I) (θ : A →ₐ[
       rw [h]
       exact Submodule.neg_mem _ hstep
 
+/-- Let `I` be a nilpotent ideal and `g : A →ₐ[R] A₀` have kernel the extension of `I`
+to `A`. Then every `R`-algebra endomorphism `θ` of `A` with `g ∘ θ = g` is bijective. -/
+private theorem bijective_of_comp_eq (hI : IsNilpotent I) {A₀ : Type*} [CommRing A₀]
+    [Algebra R A₀] (g : A →ₐ[R] A₀) (hk : RingHom.ker g = I.map (algebraMap R A))
+    (θ : A →ₐ[R] A) (hθ : g.comp θ = g) : Function.Bijective θ := by
+  refine bijective_of_forall_sub_mem I hI θ (fun a => ?_)
+  rw [← hk, RingHom.mem_ker, map_sub, sub_eq_zero, ← AlgHom.comp_apply, hθ]
+
 end SmoothNilpotentComparison
 
 namespace Algebra.FormallySmooth
 
-/-- Two formally smooth algebras with surjective maps to a common algebra,
-whose kernels are the extension of the same nilpotent ideal, are isomorphic
-over that common algebra. -/
+/--
+**Formally smooth lifts of the same algebra modulo a fixed nilpotent base ideal are isomorphic.**
+Let `R` be a commutative ring and `I` a nilpotent ideal of `R`. Let `A` and `A'` be formally smooth
+`R`-algebras with surjective `R`-algebra maps `g : A → A₀` and `g' : A' → A₀` to a common
+`R`-algebra `A₀`, whose kernels are the extensions `I A` and `I A'` of `I`. Then there is an
+`R`-algebra isomorphism `e : A ≃ A'` with `g' ∘ e = g`. -/
 public theorem exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     {R : Type u} [CommRing R] (I : Ideal R) (hI : IsNilpotent I)
     {A : Type v} {A' : Type w} {A₀ : Type x} [CommRing A] [CommRing A'] [CommRing A₀]
@@ -122,30 +133,18 @@ public theorem exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     (hkg : RingHom.ker g = I.map (algebraMap R A))
     (hkg' : RingHom.ker g' = I.map (algebraMap R A')) :
     ∃ e : A ≃ₐ[R] A', g'.comp (e : A →ₐ[R] A') = g := by
-  have hI₀ := hI
-  obtain ⟨n, hn⟩ := hI
   have hnil : IsNilpotent (RingHom.ker (g : A →+* A₀)) := by
-    refine ⟨n, ?_⟩
-    rw [RingHom.ker_coe_toRingHom, hkg, ← Ideal.map_pow, hn]
-    simp
+    rw [RingHom.ker_coe_toRingHom, hkg]; exact hI.map (Ideal.mapHom (algebraMap R A))
   have hnil' : IsNilpotent (RingHom.ker (g' : A' →+* A₀)) := by
-    refine ⟨n, ?_⟩
-    rw [RingHom.ker_coe_toRingHom, hkg', ← Ideal.map_pow, hn]
-    simp
+    rw [RingHom.ker_coe_toRingHom, hkg']; exact hI.map (Ideal.mapHom (algebraMap R A'))
   let φ : A →ₐ[R] A' := Algebra.FormallySmooth.liftOfSurjective g g' hg' hnil'
   have hφ : g'.comp φ = g := Algebra.FormallySmooth.comp_liftOfSurjective g g' hg' hnil'
   let ψ : A' →ₐ[R] A := Algebra.FormallySmooth.liftOfSurjective g' g hg hnil
   have hψ : g.comp ψ = g' := Algebra.FormallySmooth.comp_liftOfSurjective g' g hg hnil
-  have h1 : Function.Bijective (ψ.comp φ) := by
-    refine SmoothNilpotentComparison.bijective_of_forall_sub_mem I hI₀ _ (fun a => ?_)
-    rw [← hkg, RingHom.mem_ker, map_sub, sub_eq_zero, AlgHom.comp_apply]
-    change (g.comp ψ) (φ a) = g a
-    rw [hψ, ← AlgHom.comp_apply, hφ]
-  have h2 : Function.Bijective (φ.comp ψ) := by
-    refine SmoothNilpotentComparison.bijective_of_forall_sub_mem I hI₀ _ (fun a => ?_)
-    rw [← hkg', RingHom.mem_ker, map_sub, sub_eq_zero, AlgHom.comp_apply]
-    change (g'.comp φ) (ψ a) = g' a
-    rw [hφ, ← AlgHom.comp_apply, hψ]
+  have h1 := SmoothNilpotentComparison.bijective_of_comp_eq I hI g hkg (ψ.comp φ)
+    (by rw [← AlgHom.comp_assoc, hψ, hφ])
+  have h2 := SmoothNilpotentComparison.bijective_of_comp_eq I hI g' hkg' (φ.comp ψ)
+    (by rw [← AlgHom.comp_assoc, hφ, hψ])
   have hφbij : Function.Bijective φ :=
     ⟨Function.Injective.of_comp (f := ψ) h1.1, Function.Surjective.of_comp (g := ψ) h2.2⟩
   exact ⟨AlgEquiv.ofBijective φ hφbij, hφ⟩

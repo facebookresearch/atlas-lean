@@ -13,6 +13,7 @@ import MathlibExt.Probability.DiversityStatistics
 import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.NormNum.RealSqrt
 
 open MathlibExt.Probability.DiversityStatisticsWanted
 
@@ -105,3 +106,29 @@ example :
   · norm_num [Fin.sum_univ_two]
   · rw [Set.range_const]
     exact ⟨by simp, fun _ hx => (Set.mem_singleton_iff.mp hx).le⟩
+
+-- Two vectors with J = 11/27 attain opposite ends of the same nondegenerate interval.
+-- In the equal-tail vector, two copies of its largest entry would exceed total mass one.
+example :
+    let u : Fin 3 → ℝ := ![4 / 9, 1 / 9, 4 / 9]
+    let v : Fin 3 → ℝ := ![2 / 9, 5 / 9, 2 / 9]
+    (∑ i, u i ^ 2) = 11 / 27 ∧ (∑ i, v i ^ 2) = 11 / 27 ∧
+      diversityMmin (∑ i, u i ^ 2) = u 2 ∧ diversityMmax 3 (∑ i, v i ^ 2) = v 1 := by
+  dsimp only
+  have hc : ⌈(11 / 27 : ℝ)⁻¹⌉ = 3 := Int.ceil_eq_iff.mpr (by norm_num)
+  norm_num [Fin.sum_univ_succ, diversityMmin, diversityMmax, hc, Real.sqrt_div]
+
+-- The reciprocal-integer breakpoint with a zero cell: the lower endpoint is still sharp.
+example : diversityMmin (1 / 2) = 1 / 2 ∧ diversityMmax 3 (1 / 2) = 2 / 3 := by
+  norm_num [diversityMmin, diversityMmax]
+
+-- Apply the public theorem when the first cell is empty and two other cells tie for the maximum.
+example : diversityMmin (1 / 2) ≤ 1 / 2 ∧ 1 / 2 ≤ diversityMmax 3 (1 / 2) := by
+  let p : Fin 3 → ℝ := ![0, 1 / 2, 1 / 2]
+  have h := diversityMmin_le_max_le_diversityMmax (by decide : 2 ≤ 3) p
+    (by intro i; fin_cases i <;> norm_num [p]) (by norm_num [p, Fin.sum_univ_succ])
+    ⟨1, 2, by decide, by norm_num [p], by norm_num [p]⟩ (1 / 2) (by
+      refine ⟨⟨1, by norm_num [p]⟩, ?_⟩
+      rintro _ ⟨i, rfl⟩
+      fin_cases i <;> norm_num [p])
+  convert h using 2 <;> norm_num [p, Fin.sum_univ_succ]

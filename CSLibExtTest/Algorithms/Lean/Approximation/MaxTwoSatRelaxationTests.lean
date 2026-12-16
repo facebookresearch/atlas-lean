@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatRelaxation
+import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatSignedObjective
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the weighted MAX-2SAT relaxation -/
@@ -57,3 +57,13 @@ example (ε : ℝ) : ¬ duplicateClause.EpsilonOptimal ε (fun _ => 0) := by
   intro h
   have hn := h.1 none
   simp at hn
+
+/-- The relaxation value of `duplicateClause` is attained and bounds the assignment weight `10`. -/
+example : IsGreatest duplicateClause.relaxationValues duplicateClause.relaxationValue ∧
+    10 ≤ duplicateClause.relaxationValue := by
+  obtain ⟨hgr, hub⟩ := duplicateClause.relaxationValue_isGreatest_and_upper_bound
+  refine ⟨hgr, ?_⟩
+  have hsat : duplicateClause.satisfiedWeight (fun i => i == 1) = 10 := by
+    classical
+    norm_num [Instance.satisfiedWeight, clauseSat, duplicateClause, Fin.sum_univ_two]
+  simpa [hsat] using hub (fun i => i == 1)
