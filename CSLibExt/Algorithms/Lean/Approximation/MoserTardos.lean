@@ -96,18 +96,16 @@ def VariableModel.dependencyGraph (M : VariableModel V E X) : SimpleGraph E wher
 
 /-- **Lopsidependence.** Events $i$ and $j$ of a variable model $M$ are lopsidependent if there
 are assignments $f$ and $g$ of all the variables with $f(v) = g(v)$ for every variable $v$
-outside $\mathrm{vbl}(i) \cap \mathrm{vbl}(j)$ (`M.vbl i ∩ M.vbl j`), such that $i$ holds at $f$,
-$j$ holds at $g$, and $j$ does not hold at $f$ or $i$ does not hold at $g$. Here
-$\mathrm{vbl}(i)$ is the designated variable set of $i$, which need not be minimal.
+outside $\mathrm{vbl}(i) \cap \mathrm{vbl}(j)$, such that $i$ holds at $f$, $j$ holds at $g$, and
+$j$ does not hold at $f$ or $i$ does not hold at $g$. Here $\mathrm{vbl}(i)$ is the designated
+variable set of $i$, which need not be minimal.
 
-Moser and Tardos define lopsidependence with the minimal set of variables determining each event
-in place of its designated set; the source does not consider non-minimal designated sets.
+Moser and Tardos define lopsidependence (§6, p. 9) with the minimal set of variables determining
+each event (§1, p. 2) in place of its designated set; the source does not consider non-minimal
+designated sets.
 
-Sources:
-- [Robin A. Moser and Gábor Tardos, *A Constructive Proof of the General Lovász Local Lemma*,
-  Journal of the ACM 57(2), 2010][moser2010constructive]
-- [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local Lemma*,
-  arXiv:0903.0544v3 (§6)][moser2009constructive] -/
+Source: [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local
+Lemma*, arXiv:0903.0544v3 (§6, p. 9)][moser2009constructive] -/
 def VariableModel.Lopsidependent (M : VariableModel V E X) (i j : E) : Prop :=
   ∃ f g : (v : V) → X v, (∀ v ∉ (M.vbl i : Set V) ∩ M.vbl j, f v = g v) ∧
     M.Holds f i ∧ M.Holds g j ∧ (¬M.Holds f j ∨ ¬M.Holds g i)
@@ -116,14 +114,11 @@ def VariableModel.Lopsidependent (M : VariableModel V E X) (i j : E) : Prop :=
 the designated variable sets $\mathrm{vbl}(i)$ and $\mathrm{vbl}(j)$ of events $i$ and $j$ are
 disjoint, then $i$ and $j$ are not lopsidependent.
 
-Moser and Tardos remark this for their minimal variable sets; for designated variable sets,
-which need not be minimal, it is derived here.
+Moser and Tardos remark this for their minimal variable sets (§6, p. 9); for designated variable
+sets, which need not be minimal, it is derived here.
 
-Sources:
-- [Robin A. Moser and Gábor Tardos, *A Constructive Proof of the General Lovász Local Lemma*,
-  Journal of the ACM 57(2), 2010][moser2010constructive]
-- [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local Lemma*,
-  arXiv:0903.0544v3 (§6)][moser2009constructive] -/
+Source: [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local
+Lemma*, arXiv:0903.0544v3 (§6, p. 9)][moser2009constructive] -/
 theorem VariableModel.not_lopsidependent_of_disjoint (M : VariableModel V E X) {i j : E}
     (h : Disjoint (M.vbl i) (M.vbl j)) : ¬M.Lopsidependent i j := by
   rintro ⟨f, g, hfg, hfi, hgj, hn⟩
