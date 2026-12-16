@@ -52,6 +52,7 @@ def coefficientIdentity {U V : X.Etale} (f : V ⟶ U) (T : Over V.left) :
     change 𝟙 T.left ≫ ((T.hom ≫ f.left) ≫ U.hom) = T.hom ≫ V.hom
     simp only [Category.id_comp, Category.assoc, MorphismProperty.Over.w f])
 
+omit [∀ (Y Z : Scheme.{0}) (f : Y ⟶ Z), HasInverseImage f] in
 theorem positiveWeight_eq {U V : X.Etale} (f : V ⟶ U) (b : B.obj.obj (op U)) :
     (weightMap ((B.obj.map f.op).hom)).obj (positiveWeight U b) =
       positiveWeight V ((B.obj.map f.op).hom b) :=

@@ -41,7 +41,9 @@ open scoped Computability
 
 variable {Symbol : Type*}
 
-/-- Repeat the middle word `y` in the decomposition `x ++ y ++ z` exactly `i` times. -/
+/-- **Pumping a word decomposition.**
+For words $x, y, z$ over an alphabet and a natural number $i$, the pumped word is $x y^i z$: the
+word $x$, followed by $i$ copies of $y$, followed by $z$. For $i = 0$ it is $xz$. -/
 def pump (x y z : List Symbol) (i : ℕ) : List Symbol :=
   x ++ (List.replicate i y).flatten ++ z
 
@@ -57,9 +59,12 @@ theorem pump_succ (x y z : List Symbol) (i : ℕ) :
     pump x y z (i + 1) = x ++ y ++ (List.replicate i y).flatten ++ z := by
   simp [pump, List.replicate_succ, List.append_assoc]
 
-/-- `n` is a pumping length for `l` if every word in `l` of length at least `n` has a nonempty
-middle part, contained in its first `n` symbols, that can be repeated any number of times while
-remaining in `l`. -/
+/-- **Pumping lengths of a language.**
+Words are finite lists over an alphabet, and a language is a set of words. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ of length at least $n$ can be written as
+$w = xyz$ with $|x| + |y| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$,
+where $y^i$ is $y$ repeated $i$ times. In particular the nonempty middle part $y$ lies within the
+first $n$ letters of $w$. -/
 def IsPumpingLength (l : Language Symbol) (n : ℕ) : Prop :=
   ∀ w ∈ l, n ≤ w.length →
     ∃ x y z,
@@ -68,7 +73,13 @@ def IsPumpingLength (l : Language Symbol) (n : ℕ) : Prop :=
       y ≠ [] ∧
       ∀ i, pump x y z i ∈ l
 
-/-- Any larger number is also a pumping length. -/
+/-- **A larger number is again a pumping length.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. If $n$ is a
+pumping length for $L$ and $n \le m$, then $m$ is a pumping length for $L$. -/
 theorem IsPumpingLength.mono {l : Language Symbol} {n m : ℕ}
     (hn : IsPumpingLength l n) (hnm : n ≤ m) : IsPumpingLength l m := by
   intro w hw hlen
@@ -82,14 +93,27 @@ theorem isPumpingLength_iff_forall_ge {l : Language Symbol} {n : ℕ} :
   · exact fun hn m hnm ↦ hn.mono hnm
   · exact fun h ↦ h n le_rfl
 
-/-- A bound strictly above the lengths of all words in a language is vacuously a pumping length. -/
+/-- **A strict bound on all word lengths is a pumping length.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. If every
+word of $L$ has length less than $n$, then $n$ is a pumping length for $L$, vacuously. -/
 theorem IsPumpingLength.of_forall_length_lt {l : Language Symbol} {n : ℕ}
     (h : ∀ w ∈ l, w.length < n) : IsPumpingLength l n := by
   intro w hw hlen
   exfalso
   exact (Nat.not_succ_le_self w.length) ((h w hw).trans_le hlen)
 
-/-- Zero is a pumping length exactly for the empty language. -/
+/-- **Zero is a pumping length only for the empty language.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. For every
+language $L$, $0$ is a pumping length for $L$ if and only if $L$ is empty: the condition $|xy| \le
+0$ forces $y$ to be empty, so no word can be decomposed. -/
 theorem isPumpingLength_zero_iff {l : Language Symbol} :
     IsPumpingLength l 0 ↔ l = 0 := by
   constructor
@@ -102,7 +126,11 @@ theorem isPumpingLength_zero_iff {l : Language Symbol} :
   · rintro rfl
     exact IsPumpingLength.of_forall_length_lt (by simp)
 
-/-- The automaton pumping decomposition yields membership of every explicitly pumped word. -/
+/-- **Pumped words lie in a language containing x y* z.**
+Words are finite lists over an alphabet, and a language is a set of words. If a language $L$
+contains every word of the form $x y^k z$, that is, the concatenation of the single word $x$, any
+number $k \ge 0$ of copies of $y$, and the single word $z$, then $x y^i z \in L$ for every $i \ge
+0$. -/
 theorem mem_of_pumping_language_le {l : Language Symbol} {x y z : List Symbol}
     (h : {x} * ({y} : Language Symbol)∗ * {z} ≤ l) (i : ℕ) : pump x y z i ∈ l := by
   apply h
@@ -122,26 +150,54 @@ theorem IsRegular.exists_isPumpingLength {l : Language Symbol} (hl : l.IsRegular
   obtain ⟨x, y, z, hxyz, hprefix, hy, hpump⟩ := M.pumping_lemma hw hlen
   exact ⟨x, y, z, hxyz, hprefix, hy, fun i ↦ mem_of_pumping_language_le hpump i⟩
 
-/-- The least pumping length of a regular language, selected from the nonempty set supplied by the
-pumping lemma. -/
+/-- **Least pumping length of a regular language.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. Since every
+regular language has a pumping length, the least pumping length of a regular language $L$ is the
+smallest natural number that is a pumping length for $L$. -/
 noncomputable def IsRegular.pumpingLength {l : Language Symbol} (hl : l.IsRegular) : ℕ :=
   by
     classical
     exact Nat.find (IsRegular.exists_isPumpingLength hl)
 
-/-- The selected least pumping length is a pumping length. -/
+/-- **The least pumping length is a pumping length.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. For every
+regular language $L$, its least pumping length, the smallest natural number that is a pumping length
+for $L$, is itself a pumping length for $L$. -/
 theorem IsRegular.pumpingLength_spec {l : Language Symbol} (hl : l.IsRegular) :
     IsPumpingLength l (IsRegular.pumpingLength hl) := by
   classical
   exact Nat.find_spec (IsRegular.exists_isPumpingLength hl)
 
-/-- No smaller number than `pumpingLength` is a pumping length. -/
+/-- **Nothing below the least pumping length is a pumping length.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. The least
+pumping length of a regular language is the smallest of its pumping lengths. For every regular
+language $L$ and every $n$ smaller than its least pumping length, $n$ is not a pumping length for
+$L$. -/
 theorem IsRegular.not_isPumpingLength_of_lt {l : Language Symbol} (hl : l.IsRegular) {n : ℕ}
     (hn : n < IsRegular.pumpingLength hl) : ¬IsPumpingLength l n := by
   classical
   exact Nat.find_min (IsRegular.exists_isPumpingLength hl) hn
 
-/-- A regular language has least pumping length zero exactly when it is empty. -/
+/-- **The least pumping length is zero exactly for the empty language.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. The least
+pumping length of a regular language is the smallest of its pumping lengths. For every regular
+language $L$, its least pumping length is $0$ if and only if $L$ is empty. -/
 theorem IsRegular.pumpingLength_eq_zero_iff {l : Language Symbol} (hl : l.IsRegular) :
     IsRegular.pumpingLength hl = 0 ↔ l = 0 := by
   classical
@@ -154,7 +210,13 @@ theorem IsRegular.pumpingLength_eq_zero_iff {l : Language Symbol} (hl : l.IsRegu
     apply Nat.find_min'
     exact isPumpingLength_zero_iff.mpr hlzero
 
-/-- A convenient elimination form of the pumping lemma for regular languages. -/
+/-- **The pumping lemma for regular languages.**
+Words are finite lists over an alphabet, and a language is regular when it is recognized by a
+deterministic finite automaton. For every regular language $L$ there is a natural number $n$ such
+that every word $w \in L$ with $|w| \ge n$ can be written as $w = xyz$ with $|x| + |y| \le n$ and
+$y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$.
+
+Equivalently, every regular language has a pumping length: a number $n$ with the property above. -/
 theorem IsRegular.pumping {l : Language Symbol} (hl : l.IsRegular) :
     ∃ n, ∀ w ∈ l, n ≤ w.length →
       ∃ x y z,
@@ -164,8 +226,15 @@ theorem IsRegular.pumping {l : Language Symbol} (hl : l.IsRegular) :
         ∀ i, pump x y z i ∈ l :=
   IsRegular.exists_isPumpingLength hl
 
-/-- If every proposed pumping length has a long word such that every legal decomposition can be
-pumped outside the language, then the language is not regular. -/
+/-- **The pumping criterion for non-regularity.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. Let $L$ be a
+language such that for every $n$ there is a word $w \in L$ with $|w| \ge n$ such that every
+decomposition $w = xyz$ with $|x| + |y| \le n$ and $y$ nonempty has some $i \ge 0$ with $x y^i z
+\notin L$. Then $L$ is not regular. -/
 theorem not_isRegular_of_pumping {l : Language Symbol}
     (h : ∀ n, ∃ w ∈ l, n ≤ w.length ∧
       ∀ x y z,
@@ -181,8 +250,15 @@ theorem not_isRegular_of_pumping {l : Language Symbol}
   obtain ⟨i, hi⟩ := hbad x y z hxyz hprefix hy
   exact hi (hpump i)
 
-/-- It suffices to choose one fixed pump count for each proposed pumping length and legal
-decomposition. -/
+/-- **Non-regularity from one fixed pumping exponent per length.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. Let $L$ be a
+language such that for every $n$ there are a word $w \in L$ with $|w| \ge n$ and an exponent $i \ge
+0$ such that, for every decomposition $w = xyz$ with $|x| + |y| \le n$ and $y$ nonempty, the word $x
+y^i z$ is not in $L$. Then $L$ is not regular. -/
 theorem not_isRegular_of_fixed_pump {l : Language Symbol}
     (h : ∀ n, ∃ w ∈ l, n ≤ w.length ∧ ∃ i,
       ∀ x y z,
@@ -196,7 +272,15 @@ theorem not_isRegular_of_fixed_pump {l : Language Symbol}
   obtain ⟨w, hw, hlen, i, hi⟩ := h n
   exact ⟨w, hw, hlen, fun x y z hxyz hprefix hy ↦ ⟨i, hi x y z hxyz hprefix hy⟩⟩
 
-/-- The common special case in which deleting the middle part always leaves the language. -/
+/-- **Non-regularity by deleting the middle part.**
+Words are finite lists over an alphabet, and a language is a set of words. A language is regular
+when it is recognized by a deterministic finite automaton. For words $x, y, z$ and $i \ge 0$,
+pumping gives the word $x y^i z$, in which $y$ is repeated $i$ times. A natural number $n$ is a
+pumping length for a language $L$ when every word $w \in L$ with $|w| \ge n$ can be written as $w =
+xyz$ with $|xy| \le n$ and $y$ nonempty, such that $x y^i z \in L$ for every $i \ge 0$. Let $L$ be a
+language such that for every $n$ there is a word $w \in L$ with $|w| \ge n$ such that, for every
+decomposition $w = xyz$ with $|x| + |y| \le n$ and $y$ nonempty, the word $xz$ is not in $L$. Then
+$L$ is not regular. -/
 theorem not_isRegular_of_pump_zero {l : Language Symbol}
     (h : ∀ n, ∃ w ∈ l, n ≤ w.length ∧
       ∀ x y z,

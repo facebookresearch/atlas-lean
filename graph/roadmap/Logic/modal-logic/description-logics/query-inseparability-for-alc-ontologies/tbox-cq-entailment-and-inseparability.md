@@ -8,7 +8,7 @@ Let $\mathcal{Q}$ be one of CQ and rCQ.
 
 ## Remarks
 
-The source states: "Theorem 43. (i) The problem whether an $\mathcal{EL}$ TBox $\Theta$-$\mathcal{Q}$ entails an $\mathcal{ALC}$ TBox is undecidable for $\mathcal{Q} \in \{CQ, rCQ\}$. (ii) $\Theta$-$\mathcal{Q}$ inseparability between $\mathcal{EL}$ and $\mathcal{ALC}$ TBoxes is undecidable for $\mathcal{Q} \in \{CQ, rCQ\}$. (iii) For CQs, (i) and (ii) hold for full ABox signatures and for $\Theta = (\Sigma_1, \Sigma_2)$ with $\Sigma_1 = \Sigma_2$." (p. 29). Before it, the source states: "The proofs re-use the TBoxes constructed in the undecidability proofs for KBs in Theorems 20 and 22. We also show that, for CQs, these problems are still undecidable in the full ABox signature case or if one assumes that the signatures for the ABoxes and CQs coincide. It remains open whether rCQ-entailment or inseparability are still undecidable in those cases." (p. 29).
+Theorem 43 of the source (p. 29) has three parts. (i) For $\mathcal{Q} \in \{CQ, rCQ\}$, one cannot decide whether an $\mathcal{EL}$ TBox $\Theta$-$\mathcal{Q}$ entails an $\mathcal{ALC}$ TBox. (ii) For the same $\mathcal{Q}$, $\Theta$-$\mathcal{Q}$ inseparability of an $\mathcal{EL}$ and an $\mathcal{ALC}$ TBox is likewise undecidable. (iii) For CQs, (i) and (ii) remain true both with full ABox signatures and with $\Theta = (\Sigma_1, \Sigma_2)$ where $\Sigma_1 = \Sigma_2$. Introducing it (p. 29), the source explains that its proofs recycle the TBoxes built for the knowledge-base results, Theorems 20 and 22, that for CQs it also handles the full ABox signature case and the case of equal ABox and query signatures, and that it leaves open whether rCQ entailment and inseparability stay undecidable in those two cases.
 
 ## Depends on
 

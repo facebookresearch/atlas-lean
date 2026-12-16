@@ -17,4 +17,4 @@ For instance, for a relator $xyz$ the subspaces for $x^{(2)},y^{(1)},z^{(3)}$ sp
 
 ## Sources
 
-- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definition 4.3 (line-intersection condition); Proposition 4.4, its displayed block matrix and the relator calculation in its proof, using Lemma 3.6(b).
+- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definition 4.3 (line-intersection condition); Proposition 4.4, its displayed block matrix and the relator calculation in its proof, using Lemma 3.6(b). (not read; unverified)
