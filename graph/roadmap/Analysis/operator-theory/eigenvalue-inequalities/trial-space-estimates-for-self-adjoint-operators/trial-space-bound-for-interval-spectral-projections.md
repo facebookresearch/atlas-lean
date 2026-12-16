@@ -24,10 +24,7 @@ Then $\dim\operatorname{Ran}P_A((a,b))\ge k$.
 - [Trial-space bound for half-line spectral projections](trial-space-bound-for-half-line-spectral-projections.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md)
-
-## Expansion
-
-Attach the form and spectral projection identities for the shifted square used in the proof of Theorem 4.15(ii) (Teschl, §3.1, (3.30), p. 104, and §3.2, (3.69), p. 113).
+- [Spectral projection and form of a shifted square](spectral-data-of-a-shifted-square.md)
 
 ## Related topics
 
