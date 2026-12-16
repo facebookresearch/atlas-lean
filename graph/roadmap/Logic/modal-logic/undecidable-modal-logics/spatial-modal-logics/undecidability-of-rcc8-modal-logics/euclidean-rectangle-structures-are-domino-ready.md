@@ -4,9 +4,9 @@ For every $n \geq 1$ and every set $U$ of nonempty [regular closed](../topologic
 
 ## Remarks
 
-The source states: "Lemma 12. Each region structure $\mathfrak{R}(\mathbb{R}^n, U)$ with $n > 0$ and $\mathbb{R}^n_{\mathsf{rect}} \subseteq U$ is domino ready." (p. 20), and admits as regions "any non-empty set of non-empty regular closed sets" (p. 6); the page writes that condition on $U$ out.
+The page states Lemma 12 of the source (p. 20), whose regions may form any nonempty family of regular closed sets, each of them nonempty (p. 6); the page writes that condition on $U$ out.
 
-The source's claims beyond the statement above. "Note that we can also prove this lemma if we admit only bounded rectangles of $\mathbb{R}^n$ as regions: the construction from Lemma 12 can easily be modified so that the sequence of $a \wedge b$-rectangles converges against a finite rectangle, rather than against $\mathbb{R}^n$." (p. 21).
+The source's claims beyond the statement above. The lemma also holds when only bounded rectangles of $\mathbb{R}^n$ are regions: the construction of Lemma 12 is easily adapted so that the $a \wedge b$-rectangles of the construction converge to a finite rectangle instead of exhausting $\mathbb{R}^n$ (p. 21).
 
 ## Depends on
 

@@ -6,7 +6,7 @@ The page assumes that the formulas of $\mathcal{L}_{\mathrm{RCC8}}$, over the va
 
 ## Remarks
 
-The source states: "Concerning the logics introduced in Section 4, we thus obtain the following: Corollary 6. The logics $L_{\mathsf{RCC8}}(\mathcal{S})$ and $L^{\mathsf{S}}_{\mathsf{RCC8}}(\mathcal{S})$ are undecidable, for $\mathcal{S}$ one of $\mathcal{RS}$, $\mathcal{TOP}$, $\mathfrak{R}(\mathbb{R}^n, \mathbb{R}^n_{\mathsf{reg}})$, $\mathfrak{R}(\mathbb{R}^n, \mathbb{R}^n_{\mathsf{conv}})$, and $\mathfrak{R}(\mathbb{R}^n, \mathbb{R}^n_{\mathsf{rect}})$, with $n > 0$." (p. 13), with "$\mathcal{TOP}$ denotes the class of all region structures $\mathfrak{R}(\mathfrak{T}, \mathfrak{T}_{\mathsf{reg}})$." (p. 6) and "If $\mathcal{S} = \{\mathfrak{R}(\mathfrak{T}, U_{\mathfrak{T}})\}$ for some topological space $\mathfrak{T}$ with regions $U_{\mathfrak{T}}$, then we abbreviate $L_{\mathsf{RCC8}}(\mathcal{S})$ by writing $L_{\mathsf{RCC8}}(\mathfrak{T}, U_{\mathfrak{T}})$." (p. 9). As the source admits as regions "any non-empty set of non-empty regular closed sets" (p. 6), the page writes out that the spaces in $\mathcal{TOP}$ are nonempty. The source defines neither a coding of formulas nor undecidability; the page adds the coding and the reading of undecidability above.
+The page states Corollary 6 of the source (p. 13), which the source draws from Theorem 5 for the logics of Section 4, with $\mathcal{TOP}$ the class of the region structures $\mathfrak{R}(\mathfrak{T}, \mathfrak{T}_{\mathsf{reg}})$ (p. 6) and $L_{\mathsf{RCC8}}(\mathfrak{T}, U_{\mathfrak{T}})$ its shorthand for $L_{\mathsf{RCC8}}(\{\mathfrak{R}(\mathfrak{T}, U_{\mathfrak{T}})\})$ (p. 9). As the source lets regions form any nonempty family of regular closed sets, each of them nonempty (p. 6), the page writes out that the spaces in $\mathcal{TOP}$ are nonempty. The source defines neither a coding of formulas nor undecidability; the page adds the coding and the reading of undecidability above.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ The source states: "Concerning the logics introduced in Section 4, we thus obtai
 ## Proof depends on
 
 - [The logic of a class containing a region structure of ℝⁿ with all closed hyper-rectangles is undecidable](classes-with-all-rectangles-have-undecidable-logics.md)
-- [Every concrete region structure is a general region structure](concrete-region-structures-are-general.md)
+- [Concrete region structures are general region structures](concrete-region-structures-are-general.md)
 
 ## Sources
 

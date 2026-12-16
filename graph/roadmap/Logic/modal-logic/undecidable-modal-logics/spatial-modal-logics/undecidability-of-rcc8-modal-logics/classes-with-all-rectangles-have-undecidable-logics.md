@@ -6,7 +6,7 @@ The page assumes that the formulas of $\mathcal{L}_{\mathrm{RCC8}}$, over the va
 
 ## Remarks
 
-The source states: "Theorem 5. Let $\mathcal{S} \subseteq \mathcal{RS}$ and suppose there exists $n > 0$ and a set $U \subseteq \mathbb{R}^n_{\mathsf{reg}}$ such that $\mathbb{R}^n_{\mathsf{rect}} \subseteq U$ and $\mathfrak{R}(\mathbb{R}^n, U) \in \mathcal{S}$. Then $L_{\mathsf{RCC8}}(\mathcal{S})$ is undecidable." (p. 12), and derives it from Theorem 11: "We now show that this theorem implies Theorem 5." (p. 20). It defines neither a coding of formulas nor undecidability; the page adds the coding and the reading of undecidability above.
+The page states Theorem 5 of the source (p. 12), which the source derives from Theorem 11 and Lemma 12 (p. 20). It defines neither a coding of formulas nor undecidability; the page adds the coding and the reading of undecidability above.
 
 ## Depends on
 

@@ -1,12 +1,12 @@
 # Logics of substructures of region structures
 
-Let $\mathfrak{R}$ be a [region structure](general-region-structures.md) with set of regions $W$. The page assumes that a *substructure* of $\mathfrak{R}$ is the structure on a nonempty subset $W' \subseteq W$ whose eight relations are those of $\mathfrak{R}$ restricted to $W'$. For a class $\mathcal{S}$ of region structures, $L^{\mathsf{S}}_{\mathrm{RCC8}}(\mathcal{S})$ is the logic of the class of all substructures of structures in $\mathcal{S}$: the set of formulas of $\mathcal{L}_{\mathrm{RCC8}}$ that are true at every region of every region model on a substructure of a member of $\mathcal{S}$.
+Let $\mathfrak{R}$ be a [region structure](general-region-structures.md) with set of regions $W$. The page assumes that a *substructure* of $\mathfrak{R}$ is the structure on a nonempty subset $W' \subseteq W$ whose eight relations are those of $\mathfrak{R}$ restricted to $W'$. For a class $\mathcal{S}$ of region structures, $L^{\mathsf{S}}_{\mathrm{RCC8}}(\mathcal{S})$ is the logic of the class of the substructures of members of $\mathcal{S}$: the set of formulas of $\mathcal{L}_{\mathrm{RCC8}}$ that are true at every region of every region model on a substructure of a member of $\mathcal{S}$.
 
 ## Remarks
 
-The source defines: "given a class $\mathcal{S}$ of region structures, we use $L^{\mathsf{S}}_{\mathsf{RCC8}}(\mathcal{S})$ to denote the logic determined by the class of all substructures of structures in $\mathcal{S}$." (p. 11), and describes substructures as region structures that keep only some regions: "for example, we may admit region structures in which only some, but not all hyper-rectangles of $\mathbb{R}^n$ are regions." (p. 2). It does not define a substructure; the page adds the induced substructures as its reading.
+The page states the source's definition of $L^{\mathsf{S}}_{\mathsf{RCC8}}(\mathcal{S})$ (p. 11). The source describes substructures only by example, as region structures that keep some of the regions, such as structures in which only part of the hyper-rectangles of $\mathbb{R}^n$ serve as regions (p. 2), and does not define them; the page adds the induced substructures as its reading.
 
-The source's claims beyond the statement above. "Note that the class $\mathcal{RS}$ is closed under substructures by definition, and thus we have $L_{\mathsf{RCC8}}(\mathcal{RS}) = L^{\mathsf{S}}_{\mathsf{RCC8}}(\mathcal{RS})$." (p. 11).
+The source's claims beyond the statement above. Every substructure of a general region structure is again one, as the source notes, so the two logics of $\mathcal{RS}$ coincide: $L_{\mathsf{RCC8}}(\mathcal{RS}) = L^{\mathsf{S}}_{\mathsf{RCC8}}(\mathcal{RS})$ (p. 11).
 
 ## Depends on
 

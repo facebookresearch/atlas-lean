@@ -4,7 +4,7 @@ Let $\mathfrak{R}$ be a [domino-ready](domino-ready-region-structures.md) [regio
 
 ## Remarks
 
-The source states: "Lemma 10. Let $\mathfrak{R} = \langle W, \mathsf{dc}, \mathsf{ec}, \dots \rangle$ be a region structure that is domino ready. If the domino system $\mathcal{D}$ has a solution, then the formula $\varphi_{\mathcal{D}}$ is satisfiable in a region model based on $\mathfrak{R}$." (p. 20).
+The page states Lemma 10 of the source (p. 20).
 
 ## Depends on
 
