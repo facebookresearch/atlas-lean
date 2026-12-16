@@ -9,7 +9,7 @@ where the circle is oriented counterclockwise.
 ## Depends on
 
 - [Geometrically distinct zeros on a vertical slice](zeros-on-a-vertical-slice.md)
-- [Is Regular In Z1](../../weierstrass-division-theorem/is-regular-in-z1.md)
+- [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity as a zero of the one-variable slice.
 - [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md): $D=a+r\mathbb D$ with $r>0$; a polydisc is a Cartesian product of such discs.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
