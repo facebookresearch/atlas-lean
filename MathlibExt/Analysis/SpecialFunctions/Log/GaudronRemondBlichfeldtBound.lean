@@ -50,7 +50,7 @@ $t \ge 4$. The proof shows $1 + t \le (\pi/2)^t$ by induction from $(\pi/2)^4 > 
 $\pi > 3.141592$.
 
 Source: [É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies* (the end
-of the proof of Proposition 4.4, p. 13, where this bound for $t \ge 4$ concludes the
+of the proof of Proposition 4.4, p. 13, where this bound for t ≥ 4 concludes the
 proof)][gaudronremond2014periodes]. -/
 theorem one_add_rpow_one_div_le_pi_div_two (t : ℕ) (ht : 4 ≤ t) :
     (1 + t : ℝ) ^ (1 / (t : ℝ)) ≤ π / 2 := by
