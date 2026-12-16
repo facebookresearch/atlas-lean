@@ -108,22 +108,18 @@ attributes $v_{i,b}$, without the markers $m_i$.
 Source: derived here. -/
 def retained (n : ℕ) : Finset (Attr n) := insert (goal n) (visibleAttrs n)
 
-private theorem derives_of_forall {A : Type*} [DecidableEq A] {F H : Finset (FD A)}
-    (hH : ∀ g ∈ F, Derives H g) : ∀ {f : FD A}, Derives F f → Derives H f
-  | _, .mem h => hH _ h
-  | _, .refl h => .refl h
-  | _, .augment Z h => .augment Z (derives_of_forall hH h)
-  | _, .trans h₁ h₂ => .trans (derives_of_forall hH h₁) (derives_of_forall hH h₂)
-
 /-- A set of dependencies over `S` equivalent to the projection of `F` onto `S` derives exactly
 the dependencies over `S` that `F` derives. -/
 private theorem derives_iff_of_equivalent {A : Type*} [Fintype A] [DecidableEq A]
     {F G : Finset (FD A)} {S : Finset A} (hE : Equivalent G (projectFDs F S)) {g : FD A}
     (hl : g.lhs ⊆ S) (hr : g.rhs ⊆ S) : Derives G g ↔ Derives F g := by
   constructor
-  · refine derives_of_forall fun g' hg' => derives_of_forall (fun p hp => ?_) (hE.2 g' hg')
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
-    exact (Finset.mem_filter.mp hq).2
+  · intro h
+    refine derives_iff_entails.mpr fun V r hr => ?_
+    have hP : Satisfies r (projectFDs F S) := fun p hp => by
+      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+      exact (Finset.mem_filter.mp hq).2.sound hr
+    exact h.sound fun g' hg' => (hE.2 g' hg').sound hP
   · intro h
     refine hE.1 g (Finset.mem_image.mpr ⟨(g.lhs, g.rhs), Finset.mem_filter.mpr ⟨?_, h⟩, rfl⟩)
     exact Finset.mem_product.mpr ⟨Finset.mem_powerset.mpr hl, Finset.mem_powerset.mpr hr⟩
