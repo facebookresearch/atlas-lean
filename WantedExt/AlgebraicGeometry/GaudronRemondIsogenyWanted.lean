@@ -20,9 +20,10 @@ An explicit form of the isogeny theorem of Masser and Wüstholz: two isogenous a
 over a number field are related by isogenies whose degree is bounded explicitly in terms of the
 dimension, the degree of the number field and the stable Faltings height.
 
-Reference: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, Théorème 1.4, p. 2060, with $\kappa(A)$ defined on p. 2058,
-<https://doi.org/10.1215/00127094-2782528>.
+## References
+
+* [É. Gaudron and G. Rémond, *Polarisations et isogénies* (Théorème 1.4, p. 2060, with $\kappa(A)$
+  defined on p. 2058)][gaudronremond2014polarisations]
 -/
 
 @[expose] public noncomputable section
@@ -67,9 +68,9 @@ $\varphi_2 : A'_K \to A_K$ over $K$ whose degrees are at most $\kappa(A)$. The d
 isogeny is the rank of the finite flat morphism, which the statement bounds at every point of
 the target.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, Théorème 1.4, p. 2060, with $\kappa(A)$ defined on p. 2058 and the degree of a pair
-of isogenies on p. 2059, <https://doi.org/10.1215/00127094-2782528>. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (Théorème 1.4, p. 2060, with
+$\kappa(A)$ defined on p. 2058 and the degree of a pair of isogenies
+on p. 2059)][gaudronremond2014polarisations]. -/
 public theorem_wanted exists_isogenies_degree_le_kappa (k : Type u) [Field k] [NumberField k]
     (A A' : AbelianScheme (Spec (CommRingCat.of k))) (g : ℕ) (hg : 1 ≤ g)
     [SmoothOfRelativeDimension g A.model.hom] (K : Type u) [Field K] [Algebra k K]
