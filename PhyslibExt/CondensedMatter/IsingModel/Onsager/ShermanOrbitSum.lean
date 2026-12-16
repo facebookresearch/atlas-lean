@@ -91,7 +91,6 @@ lemma ons_cyclicShift_iterate_eq_id :
   funext v
   exact ons_cyclicShift_iterate_self v
 
-omit [Fintype E] [DecidableEq E] in
 lemma ons_cyclicShift_iterate_mul_self (v : Fin n → E) (j : ℕ) :
     ons_cyclicShift^[n * j] v = v := by
   have h : ons_cyclicShift^[n * j] = (id : (Fin n → E) → Fin n → E) := by
