@@ -28,9 +28,7 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 
 ## Related results
 
-- [Hasse differentiation of order $k$](https://github.com/facebookresearch/atlas-lean/blob/c605a479d4a56120230d32215c8943153ae10832/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/definition.md), a specific family on polynomials.
-- [Local nilpotence of a derivation](https://github.com/facebookresearch/atlas-lean/blob/b48341a96c02b99f18ea4db662d8a03510382586/graph/roadmap/RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/locally-nilpotent-derivations-and-slices/local-nilpotence.md), for vanishing of iterates of one ordinary derivation.
-- [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/2f7d547e71644717aa39fdd977b581a5c80da18c/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md), for its ordinary first-order counterpart.
+- [Hasse differentiation of order $k$](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/definition.md), a specific family on polynomials.
 - [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md), for binomial weights on ordinary iterates.
 
 ## Sources

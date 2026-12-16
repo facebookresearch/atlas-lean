@@ -2,9 +2,9 @@
 
 Let $A$ be a commutative algebra over a commutative ring of prime characteristic $p$, and let $I\subseteq A$. Assume that $I$ is an ideal and that for some $a\geq1$ the logarithmically integrable first-component modules agree at $M-1$ and $M$ for every $1<M<p^a$ which is not a power of $p$. Fix integers $e\geq1$ and $1\leq s\leq a$. Suppose $D$ has length $ep^s$, satisfies $D_i=0$ for $1\leq i<e$, and preserves $I$ through degree $ep^s-1$. There exists a length-$p^s$ integral $E$ of $D_e$, preserving $I$ through degree $p^s-1$, such that
 
-$$E_{p^s}=D_{ep^s}+H$$
+$$\left(E_{p^s}-D_{ep^s}\right)(I)\subseteq I.$$
 
-for an $I$-preserving differential operator $H$ over the base ring. Neither top component is assumed to preserve $I$.
+Neither top component is assumed to preserve $I$.
 
 ## Depends on
 
