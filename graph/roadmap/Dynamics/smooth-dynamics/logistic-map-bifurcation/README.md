@@ -27,6 +27,10 @@ Let $x_{n+1}=f_r(x_n)=rx_n(1-x_n)$ with $0\le x_0\le1$ and $0\le r\le4$. Since $
 - [Geometric decay of logistic iterates below parameter one](geometric-decay-below-one.md)
 - [One-step error at the positive logistic fixed point](one-step-error-at-the-positive-fixed-point.md)
 - [Two-step error at the positive logistic fixed point](two-step-error-at-the-positive-fixed-point.md)
+- [Convergence of logistic iterates with one-step ratios in $(-1,1)$](convergence-from-one-step-ratios.md)
+- [Points in $[2/r,1]$ are mapped below the positive fixed point](upper-interval-maps-below-fixed-point.md)
+- [Orbits below the positive fixed point reach $[1/r,p]$](lower-orbits-reach-reciprocal-interval.md)
+- [Convergence of logistic iterates starting in $(1/r,p)$](convergence-from-reciprocal-interval.md)
 - [Limits of logistic iterates for $1<r\le 3$](limits-above-one-through-three.md)
 
 **At $r=2.8=14/5$**, $p_r=9/14$ and its multiplier is $-4/5$. Sufficiently near iterates alternate sides and converge (unless they land on the point). In a cobweb diagram, move vertically from $y=x$ to $y=f_r(x)$, then horizontally back to $y=x$. The cobweb suggests the alternating approach; the slope bound proves local convergence.
