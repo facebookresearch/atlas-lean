@@ -80,7 +80,7 @@ theorem hartogs_posLog_norm_le_circleAverage {c : ℂ} {R : ℝ} {f : ℂ → �
     (fun z _ ↦ by rw [Real.posLog_apply]; exact le_max_right _ _))
 
 private theorem hartogs_exists_interior_uniform_bound
-    {E F : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [TopologicalSpace F] {f : E → F → ℂ} {K : Set F} (hK : IsCompact K)
     (hz : ∀ w ∈ K, Continuous (fun z ↦ f z w))
     (hw : ∀ z, ContinuousOn (f z) K) :
@@ -652,7 +652,7 @@ theorem norm_cauchyCoefficient_le
       field_simp [Real.pi_ne_zero]
 
 private lemma disk_integral_eq_polar {u : ℂ → ℝ} (hu : Continuous u)
-    {R : ℝ} :
+    {R : ℝ} (_hR : 0 ≤ R) :
     ∫ z in closedBall (0 : ℂ) R, u z =
       ∫ r in Ioc 0 R, ∫ θ in Ioo (-Real.pi) Real.pi,
         r * u (Complex.polarCoord.symm (r, θ)) := by
@@ -721,7 +721,7 @@ private lemma disk_integral_eq_polar_closed {u : ℂ → ℝ} (hu : Continuous u
     ∫ z in closedBall (0 : ℂ) R, u z =
       ∫ r in Ioc 0 R, ∫ θ in Icc (-Real.pi) Real.pi,
         r * u (Complex.polarCoord.symm (r, θ)) := by
-  rw [disk_integral_eq_polar hu]
+  rw [disk_integral_eq_polar hu hR]
   congr 1
   funext r
   exact MeasureTheory.setIntegral_congr_set Ioo_ae_eq_Icc
