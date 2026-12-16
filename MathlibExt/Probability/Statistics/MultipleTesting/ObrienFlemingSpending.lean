@@ -37,7 +37,6 @@ open ProbabilityTheory
 
 namespace MathlibExt.Probability.Statistics.MultipleTesting
 
-set_option linter.unusedVariables false in
 /-- **Lan–DeMets O'Brien–Fleming-type alpha-spending function.** Let `Φ` be the standard
 normal cdf. For `oneSided = false` and `0 < α < 1`, set `z = Φ⁻¹(1 - α / 2)` and define
 `f(0) = 0` and `f(t) = 2 - 2 * Φ(z / √t)` for `0 < t ≤ 1`. For `oneSided = true` and
@@ -51,7 +50,6 @@ Sources: K. K. G. Lan and D. L. DeMets, "Discrete sequential boundaries for clin
 Biometrika 70(3) (1983), 659–663, Section 3, https://doi.org/10.1093/biomet/70.3.659;
 C. Jennison and B. W. Turnbull, *Group Sequential Methods with Applications to Clinical Trials*
 (2000), Chapter 7, https://doi.org/10.1201/9780367805326. -/
-@[nolint unusedArguments]
 noncomputable def obrienFlemingSpending (oneSided : Bool) (α : ℝ)
     (hα : α ∈ Set.Ioo (0 : ℝ) (if oneSided then 1 / 2 else 1)) :
     let Φ := cdf (gaussianReal 0 1)
@@ -63,6 +61,6 @@ noncomputable def obrienFlemingSpending (oneSided : Bool) (α : ℝ)
   let z := cdfQuantile (gaussianReal 0 1) (if oneSided then 1 - α else 1 - α / 2)
   ⟨fun t => if t ≤ 0 then 0 else
       if oneSided then 1 - Φ (z / Real.sqrt t) else 2 - 2 * Φ (z / Real.sqrt t),
-    ite_eq_left le_rfl, fun _ ht => ite_eq_right (not_le.mpr ht.1)⟩
+    (have _ := hα; ite_eq_left le_rfl), fun _ ht => ite_eq_right (not_le.mpr ht.1)⟩
 
 end MathlibExt.Probability.Statistics.MultipleTesting
