@@ -4,24 +4,24 @@ A localization may contain fractions missing from the original ring. For a selec
 
 ## Intersection inside a fraction field
 
-- [Intersections of integrally closed intermediate rings](intersection.md)
-- [Recovering an integrally closed base from intermediate rings](recovering-the-base.md)
+- [Intersections of integrally closed intermediate rings](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalProperties/IntegrallyClosed.lean#L31 "IsIntegrallyClosed.iInf")
+- [Recovering an integrally closed base from intermediate rings](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalProperties/IntegrallyClosed.lean#L42 "IsIntegrallyClosed.of_iInf_eq_bot")
 
 ## Families of localizations
 
-- [Testing integral closedness with a family of denominator sets](multiplicative-sets.md)
-- [Testing integral closedness at a selected set of primes](selected-primes.md)
+- [Testing integral closedness with a family of denominator sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalProperties/IntegrallyClosed.lean#L48 "IsIntegrallyClosed.of_localization_submonoid")
+- [Testing integral closedness at a selected set of primes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalProperties/IntegrallyClosed.lean#L58 "IsIntegrallyClosed.of_localization")
 
 ## Maximal ideals
 
 - [Integral closedness can be tested at the nonzero maximal ideals](nonzero-maximal-ideals.md)
-- [Testing integral closedness with chosen models of the local rings](chosen-maximal-localizations.md)
+- [Testing integral closedness with chosen models of the local rings](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalProperties/IntegrallyClosed.lean#L91 "IsIntegrallyClosed.of_isLocalization_maximal")
 
 ## Related results
 
-- [Normal domain](https://github.com/facebookresearch/atlas-lean/blob/a128260e9f1199514a1ca5128e81b18d946569ab/graph/roadmap/RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md)
-- [Integral closure commutes with localization](https://github.com/facebookresearch/atlas-lean/blob/a128260e9f1199514a1ca5128e81b18d946569ab/graph/roadmap/RingTheory/integral-extensions/krull-cohen-seidenberg-theory/integral-closure-commutes-with-localization.md)
-- [A ring integrally closed in an ambient field is integrally closed in its fraction field](https://github.com/facebookresearch/atlas-lean/blob/dd254c0d3607bb3cfe60f85d9a602c6a5ae8920f/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/normality-of-integral-closure-in-an-algebraic-field-extension.md)
+- [Normality of a domain is a local property](../../krull-cohen-seidenberg-theory/normality-is-local.md)
+- [Normal domain](../../krull-cohen-seidenberg-theory/normal-domain.md)
+- [Integral closure commutes with localization](../../krull-cohen-seidenberg-theory/integral-closure-commutes-with-localization.md)
 
 ## Sources
 
