@@ -1,10 +1,10 @@
 # Radial equation for a biharmonic angular mode
 
-For $0<r<a$ and $n\in\mathbb Z$, write an angular mode as $u(r,\theta)=R(r)e^{in\theta}$. Set
+For $0<r<a$ and $n\in\mathbb Z$, take $R\in C^4((0,a);\mathbb C)$ and write an angular mode as $u(r,\theta)=R(r)e^{in\theta}$. Set
 
 $$L_n R=R''+r^{-1}R'-n^2r^{-2}R.$$
 
-On this mode $\Delta^2u=0$ reduces to $L_n(L_n R)=0$. The second application acts on the whole radial function $L_nR$, including its variable coefficients.
+On $0<r<a$ one has $\Delta^2u=L_n(L_nR)e^{in\theta}$, so the biharmonic equation is $L_n(L_nR)=0$. The second application acts on the whole radial function $L_nR$, including its variable coefficients.
 
 ## Depends on
 
@@ -13,6 +13,9 @@ On this mode $\Delta^2u=0$ reduces to $L_n(L_n R)=0$. The second application act
 
 ## Proof depends on
 
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): two angular differentiations of $e^{in\theta}$ supply $-n^2$.
 
 ## Sources

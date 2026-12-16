@@ -1,6 +1,6 @@
 # Indicial powers for the biharmonic mode
 
-For the $n$th angular mode on $r>0$, the radial power $R(r)=r^k$ solves the biharmonic radial equation precisely when
+For the $n$th angular mode on $r>0$, the radial power $R(r)=r^k$ with real $k$ solves the biharmonic radial equation precisely when
 
 $$(k^2-n^2)((k-2)^2-n^2)=0.$$
 
