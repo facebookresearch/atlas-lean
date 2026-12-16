@@ -48,8 +48,9 @@ definite. The first argument is conjugate-linear and the second is linear.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6A, Exercise 30(a–b), p. 194](https://linear.axler.net/LADR4e.pdf#page=208), for the
-complexified inner product and its squared norm. Uniqueness in the tensor-product formulation
-is derived here. -/
+complexified inner product and its squared norm. Axler uses $V\times V$ with a form linear in
+the first argument; here that argument is conjugate-linear on $\mathbb C\otimes_{\mathbb R}V$.
+Uniqueness in this tensor-product formulation is derived here. -/
 theorem existsUnique_complexification_hermitian :
     ∃! H : (ℂ ⊗[ℝ] E) →ₗ⋆[ℂ] (ℂ ⊗[ℝ] E) →ₗ[ℂ] ℂ,
       (∀ u v : E, H (1 ⊗ₜ[ℝ] u) (1 ⊗ₜ[ℝ] v) = (inner ℝ u v : ℂ)) ∧ H.IsSymm ∧

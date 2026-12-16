@@ -39,9 +39,8 @@ example : eval (genotypeProb coupled) (splitWeight (true, true)) = 3/8 ∧
 -- Unbiasedness at the first eligible sample size with nonzero D and six absent genotype cells.
 example : ∑ N ∈ piAntidiag univ 4, squaredLDEstimator 4 N *
     multinomialReal 4 (genotypeProb coupled) N = 1/16 := by
-  have hpos (h : Bool × Bool) : 0 ≤ coupled h := by unfold coupled; split <;> norm_num
   have hsum : ∑ h, coupled h = 1 := by norm_num [coupled, Fintype.sum_prod_type]
-  rw [unbiased_squaredLD le_rfl hpos hsum]
+  rw [unbiased_squaredLD le_rfl hsum]
   norm_num [linkageDiseq, coupled]
 
 -- For three individuals Lean's totalized estimator is zero, not unbiased at the coupled law.

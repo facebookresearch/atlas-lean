@@ -27,7 +27,7 @@ A sound expansion has separate pages for:
 
 ## Remarks
 
-**The source's version.** Telgarsky's Theorem 15.2 (Dudley) reads: "Let $U\subseteq [-1,+1]^n$ be given with $0\in U$. $\textrm{URad}(U) \leq \inf_{N \in \mathbb{Z}_{\geq 1}} \left( n \cdot 2^{-N+1} + 6\sqrt{n} \sum_{i=1}^{N-1} 2^{-i} \sqrt{\ln \mathcal{N}(U, 2^{-i}\sqrt{n}, \|\cdot\|_2[)]} \right) \leq \inf_{\alpha > 0} \left( 4\alpha \sqrt{n} + 12\int_{\alpha}^{\sqrt{n}/2} \sqrt{\ln \mathcal{N}(U, \beta , \|\cdot\|_2[)]} \mathrm{d}\beta \right)$." Square brackets supply a closing parenthesis that the source omits. Its Definition 15.1 reads: "Given a set $U$, scale $\epsilon$, norm $\|\cdot\|$, $V\subseteq U$ is a **(proper) cover** when $\sup_{a\in U} \inf_{b\in V} \|a-b\| \leq \epsilon$. Let $\mathcal{N}(U,\epsilon,\|\cdot\|)$ denote the **covering number**: the minimum cardinality (proper) cover."
+**The source's version.** Telgarsky's Theorem 15.2 (Dudley): for $U\subseteq [-1,+1]^n$ with $0\in U$, $\textrm{URad}(U) \leq \inf_{N \in \mathbb{Z}_{\geq 1}} \left( n \cdot 2^{-N+1} + 6\sqrt{n} \sum_{i=1}^{N-1} 2^{-i} \sqrt{\ln \mathcal{N}(U, 2^{-i}\sqrt{n}, \|\cdot\|_2[)]} \right) \leq \inf_{\alpha > 0} \left( 4\alpha \sqrt{n} + 12\int_{\alpha}^{\sqrt{n}/2} \sqrt{\ln \mathcal{N}(U, \beta , \|\cdot\|_2[)]} \mathrm{d}\beta \right)$. Square brackets supply a closing parenthesis that the source omits. Its Definition 15.1: for a set $U$, a scale $\epsilon$ and a norm $\|\cdot\|$, a subset $V\subseteq U$ is a **(proper) cover** if $\sup_{a\in U} \inf_{b\in V} \|a-b\| \leq \epsilon$, and the **covering number** $\mathcal{N}(U,\epsilon,\|\cdot\|)$ is the least cardinality of a (proper) cover.
 
 ## Sources
 

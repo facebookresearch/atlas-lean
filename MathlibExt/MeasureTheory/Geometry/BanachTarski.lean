@@ -402,6 +402,18 @@ private theorem btRotY_iterate (t : ℝ) (n : ℕ) (x : btE) :
     have hcast : ((n + 1 : ℕ) : ℝ) * t = t + (n : ℝ) * t := by push_cast; ring
     rw [hcast]
 
+/-- If `(a, b) ≠ (0, 0)` satisfies `c * a - s * b = a` and `s * a + c * b = b` (it is fixed by
+the map `(a, b) ↦ (c * a - s * b, s * a + c * b)`), then `c = 1`. -/
+private theorem btCos_eq_one_of_fix (c s a b : ℝ) (hne : (a, b) ≠ (0, 0))
+    (h1 : c * a - s * b = a) (h2 : s * a + c * b = b) : c = 1 := by
+  have hS : a ^ 2 + b ^ 2 ≠ 0 := by
+    intro hz
+    obtain ⟨ha, hb⟩ := sq_add_sq_eq_zero.mp hz
+    exact hne (by rw [ha, hb])
+  have hcomb : c * (a ^ 2 + b ^ 2) = 1 * (a ^ 2 + b ^ 2) := by
+    linear_combination a * h1 + b * h2
+  exact mul_right_cancel₀ hS hcomb
+
 /-- A vector fixed by the y-rotation with `(u 0, u 2) ≠ (0, 0)` forces `cos θ = 1`. -/
 private theorem btRotY_fix_cos (θ : ℝ) (u : Fin 3 → ℝ)
     (h : Matrix.mulVec (btRotY θ : Matrix (Fin 3) (Fin 3) ℝ) u = u)
@@ -413,24 +425,7 @@ private theorem btRotY_fix_cos (θ : ℝ) (u : Fin 3 → ℝ)
   simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_fin_one, Matrix.cons_val_one, zero_mul, add_zero,
     Matrix.cons_val, neg_mul] at h0 h2
-  have hS : u 0 ^ 2 + u 2 ^ 2 ≠ 0 := by
-    intro hz
-    have e1 : u 0 ^ 2 = 0 := by
-      have h1 : 0 ≤ u 0 ^ 2 := sq_nonneg _
-      have h2 : 0 ≤ u 2 ^ 2 := sq_nonneg _
-      linarith
-    have e2 : u 2 ^ 2 = 0 := by
-      have h1 : 0 ≤ u 0 ^ 2 := sq_nonneg _
-      have h2 : 0 ≤ u 2 ^ 2 := sq_nonneg _
-      linarith
-    rw [sq_eq_zero_iff] at e1 e2
-    exact hne (by rw [e1, e2])
-  have hcomb : Real.cos θ * (u 0 ^ 2 + u 2 ^ 2) = u 0 ^ 2 + u 2 ^ 2 := by
-    linear_combination u 0 * h0 + u 2 * h2
-  have hcomb2 : Real.cos θ * (u 0 ^ 2 + u 2 ^ 2)
-      = 1 * (u 0 ^ 2 + u 2 ^ 2) := by
-    rw [hcomb, one_mul]
-  exact mul_right_cancel₀ hS hcomb2
+  exact btCos_eq_one_of_fix (Real.cos θ) (Real.sin θ) (u 0) (u 2) hne (by linarith) h2
 
 /-- A vector fixed by the z-rotation with `(u 0, u 1) ≠ (0, 0)` forces `cos θ = 1`. -/
 private theorem btRotZ_fix_cos (θ : ℝ) (u : Fin 3 → ℝ)
@@ -443,24 +438,7 @@ private theorem btRotZ_fix_cos (θ : ℝ) (u : Fin 3 → ℝ)
   simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_fin_one, Matrix.cons_val_one, zero_mul, add_zero,
     Matrix.cons_val, neg_mul] at h0 h1
-  have hS : u 0 ^ 2 + u 1 ^ 2 ≠ 0 := by
-    intro hz
-    have e1 : u 0 ^ 2 = 0 := by
-      have h1 : 0 ≤ u 0 ^ 2 := sq_nonneg _
-      have h2 : 0 ≤ u 1 ^ 2 := sq_nonneg _
-      linarith
-    have e2 : u 1 ^ 2 = 0 := by
-      have h1 : 0 ≤ u 0 ^ 2 := sq_nonneg _
-      have h2 : 0 ≤ u 1 ^ 2 := sq_nonneg _
-      linarith
-    rw [sq_eq_zero_iff] at e1 e2
-    exact hne (by rw [e1, e2])
-  have hcomb : Real.cos θ * (u 0 ^ 2 + u 1 ^ 2) = u 0 ^ 2 + u 1 ^ 2 := by
-    linear_combination u 0 * h0 + u 1 * h1
-  have hcomb2 : Real.cos θ * (u 0 ^ 2 + u 1 ^ 2)
-      = 1 * (u 0 ^ 2 + u 1 ^ 2) := by
-    rw [hcomb, one_mul]
-  exact mul_right_cancel₀ hS hcomb2
+  exact btCos_eq_one_of_fix (Real.cos θ) (Real.sin θ) (u 0) (u 1) hne (by linarith) h1
 
 /-! ## Free group generators and the integer model -/
 
@@ -1512,6 +1490,57 @@ private def btQ₃ : Set btE :=
 private def btQ₄ : Set btE :=
   {x | ∃ h : x ∈ btOmega, btGamma ⟨x, h⟩ ∈ btP₄}
 
+/-- If `P` and `P'` are disjoint and left multiplication by `g` maps `P'` onto `Pᶜ`, then
+the union of the pieces of `btOmega` whose orbit codes `btGamma` lie in `P` and in `P'` is
+congruent to `btOmega`: the `P`-piece stays fixed and `g` moves the `P'`-piece onto the rest. -/
+private theorem btCongr_piece_union (g : FreeGroup (Fin 2)) (P P' : Set (FreeGroup (Fin 2)))
+    (hdisj : Disjoint P P') (himg : (fun w => g * w) '' P' = Pᶜ) :
+    btCongr ({x | ∃ h : x ∈ btOmega, btGamma ⟨x, h⟩ ∈ P} ∪
+      {x | ∃ h : x ∈ btOmega, btGamma ⟨x, h⟩ ∈ P'}) btOmega := by
+  set Q : Set btE := {x | ∃ h : x ∈ btOmega, btGamma ⟨x, h⟩ ∈ P}
+  set Q' : Set btE := {x | ∃ h : x ∈ btOmega, btGamma ⟨x, h⟩ ∈ P'}
+  have himgQ : btAct g '' Q' = btOmega \ Q := by
+    ext y
+    simp only [Set.mem_image]
+    constructor
+    · rintro ⟨x, ⟨hxO, hxP⟩, rfl⟩
+      have hyO : btAct g x ∈ btOmega := btOmega_invariant _ _ hxO
+      have hgam : btGamma ⟨btAct g x, hyO⟩ = g * btGamma ⟨x, hxO⟩ :=
+        btGamma_act g ⟨x, hxO⟩ hyO
+      refine ⟨hyO, ?_⟩
+      rintro ⟨_, hP⟩
+      rw [hgam] at hP
+      have hcompl : g * btGamma ⟨x, hxO⟩ ∈ Pᶜ := by
+        rw [← himg]
+        exact ⟨btGamma ⟨x, hxO⟩, hxP, rfl⟩
+      exact hcompl hP
+    · rintro ⟨hyO, hyQ⟩
+      have hP : btGamma ⟨y, hyO⟩ ∉ P := fun hP => hyQ ⟨hyO, hP⟩
+      have hmem : btGamma ⟨y, hyO⟩ ∈ (fun w => g * w) '' P' := by
+        rw [himg]
+        exact hP
+      obtain ⟨u, huP', hu_eq⟩ := hmem
+      have hxO : btAct g⁻¹ y ∈ btOmega := btOmega_invariant _ _ hyO
+      have hgamx : btGamma ⟨btAct g⁻¹ y, hxO⟩ = g⁻¹ * btGamma ⟨y, hyO⟩ :=
+        btGamma_act g⁻¹ ⟨y, hyO⟩ hxO
+      have hu_eq2 : g⁻¹ * btGamma ⟨y, hyO⟩ = u := by
+        rw [← hu_eq, inv_mul_cancel_left]
+      refine ⟨btAct g⁻¹ y, ⟨hxO, ?_⟩, ?_⟩
+      · rw [hgamx, hu_eq2]
+        exact huP'
+      · rw [← btAct_mul, mul_inv_cancel, btAct_one]
+  have h1 := btCongr_refl Q
+  have h2 := btCongr_self_image (btAct g) Q'
+  rw [himgQ] at h2
+  have dA : Disjoint Q Q' := by
+    rw [Set.disjoint_left]
+    rintro x ⟨_, hxP⟩ ⟨_, hxP'⟩
+    exact Set.disjoint_left.mp hdisj hxP hxP'
+  have hun := btCongr_union h1 h2 dA Set.disjoint_sdiff_right
+  have hsub : Q ⊆ btOmega := fun x hx => hx.1
+  rw [Set.union_sdiff_cancel hsub] at hun
+  exact hun
+
 /-- The free locus duplicates: each half is congruent to the whole. -/
 private theorem btOmega_halves :
     btCongr (btQ₁ ∪ btQ₂) btOmega ∧
@@ -1579,144 +1608,10 @@ private theorem btOmega_halves :
     simp only [btQ₄, Set.mem_ofPred_eq] at hx
     exact hx.1
   obtain ⟨d12, d13, d14, d23, d24, d34, hunion⟩ := btFree_pieces
-  have himg2 : btAct (FreeGroup.of (0 : Fin 2)) '' btQ₂ = btOmega \ btQ₁ := by
-    ext y
-    simp only [Set.mem_image]
-    constructor
-    · rintro ⟨x, hxQ2, rfl⟩
-      simp only [btQ₂, Set.mem_ofPred_eq] at hxQ2
-      obtain ⟨hxO, hxP⟩ := hxQ2
-      have hyO : btAct (FreeGroup.of 0) x ∈ btOmega :=
-        btOmega_invariant _ _ hxO
-      have hgam : btGamma ⟨btAct (FreeGroup.of 0) x, hyO⟩ =
-          FreeGroup.of 0 * btGamma ⟨x, hxO⟩ :=
-        btGamma_act (FreeGroup.of 0) ⟨x, hxO⟩ hyO
-      refine ⟨hyO, ?_⟩
-      intro hyQ1
-      have hP1 : btGamma ⟨btAct (FreeGroup.of 0) x, hyO⟩ ∈ btP₁ :=
-        (hQ1 _ hyO).mp hyQ1
-      rw [hgam] at hP1
-      have hcompl : FreeGroup.of (0 : Fin 2) * btGamma ⟨x, hxO⟩ ∈ btP₁ᶜ := by
-        rw [← btFree_image_P2]
-        exact ⟨btGamma ⟨x, hxO⟩, hxP, rfl⟩
-      exact hcompl hP1
-    · rintro ⟨hyO, hyQ1⟩
-      have hP1 : btGamma ⟨y, hyO⟩ ∉ btP₁ :=
-        fun hP => hyQ1 ((hQ1 y hyO).mpr hP)
-      have himg : btGamma ⟨y, hyO⟩ ∈
-          (fun w => FreeGroup.of (0 : Fin 2) * w) '' btP₂ := by
-        rw [btFree_image_P2]
-        exact hP1
-      obtain ⟨u, huP2, hu_eq⟩ := himg
-      have hxO : btAct (FreeGroup.of (0 : Fin 2))⁻¹ y ∈ btOmega :=
-        btOmega_invariant _ _ hyO
-      have hgamx : btGamma ⟨btAct (FreeGroup.of (0 : Fin 2))⁻¹ y, hxO⟩ =
-          (FreeGroup.of (0 : Fin 2))⁻¹ * btGamma ⟨y, hyO⟩ :=
-        btGamma_act (FreeGroup.of (0 : Fin 2))⁻¹ ⟨y, hyO⟩ hxO
-      have hu_eq2 : (FreeGroup.of (0 : Fin 2))⁻¹ * btGamma ⟨y, hyO⟩ = u := by
-        rw [← hu_eq, inv_mul_cancel_left]
-      have hxQ2 : btAct (FreeGroup.of (0 : Fin 2))⁻¹ y ∈ btQ₂ := by
-        rw [hQ2 _ hxO, hgamx, hu_eq2]
-        exact huP2
-      refine ⟨btAct (FreeGroup.of (0 : Fin 2))⁻¹ y, hxQ2, ?_⟩
-      rw [← btAct_mul, mul_inv_cancel, btAct_one]
-  have himg4 : btAct (FreeGroup.of (1 : Fin 2)) '' btQ₄ = btOmega \ btQ₃ := by
-    ext y
-    simp only [Set.mem_image]
-    constructor
-    · rintro ⟨x, hxQ4, rfl⟩
-      simp only [btQ₄, Set.mem_ofPred_eq] at hxQ4
-      obtain ⟨hxO, hxP⟩ := hxQ4
-      have hyO : btAct (FreeGroup.of 1) x ∈ btOmega :=
-        btOmega_invariant _ _ hxO
-      have hgam : btGamma ⟨btAct (FreeGroup.of 1) x, hyO⟩ =
-          FreeGroup.of 1 * btGamma ⟨x, hxO⟩ :=
-        btGamma_act (FreeGroup.of 1) ⟨x, hxO⟩ hyO
-      refine ⟨hyO, ?_⟩
-      intro hyQ3
-      have hP3 : btGamma ⟨btAct (FreeGroup.of 1) x, hyO⟩ ∈ btP₃ :=
-        (hQ3 _ hyO).mp hyQ3
-      rw [hgam] at hP3
-      have hcompl : FreeGroup.of (1 : Fin 2) * btGamma ⟨x, hxO⟩ ∈ btP₃ᶜ := by
-        rw [← btFree_image_P4]
-        exact ⟨btGamma ⟨x, hxO⟩, hxP, rfl⟩
-      exact hcompl hP3
-    · rintro ⟨hyO, hyQ3⟩
-      have hP3 : btGamma ⟨y, hyO⟩ ∉ btP₃ :=
-        fun hP => hyQ3 ((hQ3 y hyO).mpr hP)
-      have himg : btGamma ⟨y, hyO⟩ ∈
-          (fun w => FreeGroup.of (1 : Fin 2) * w) '' btP₄ := by
-        rw [btFree_image_P4]
-        exact hP3
-      obtain ⟨u, huP4, hu_eq⟩ := himg
-      have hxO : btAct (FreeGroup.of (1 : Fin 2))⁻¹ y ∈ btOmega :=
-        btOmega_invariant _ _ hyO
-      have hgamx : btGamma ⟨btAct (FreeGroup.of (1 : Fin 2))⁻¹ y, hxO⟩ =
-          (FreeGroup.of (1 : Fin 2))⁻¹ * btGamma ⟨y, hyO⟩ :=
-        btGamma_act (FreeGroup.of (1 : Fin 2))⁻¹ ⟨y, hyO⟩ hxO
-      have hu_eq2 : (FreeGroup.of (1 : Fin 2))⁻¹ * btGamma ⟨y, hyO⟩ = u := by
-        rw [← hu_eq, inv_mul_cancel_left]
-      have hxQ4 : btAct (FreeGroup.of (1 : Fin 2))⁻¹ y ∈ btQ₄ := by
-        rw [hQ4 _ hxO, hgamx, hu_eq2]
-        exact huP4
-      refine ⟨btAct (FreeGroup.of (1 : Fin 2))⁻¹ y, hxQ4, ?_⟩
-      rw [← btAct_mul, mul_inv_cancel, btAct_one]
-  have hunion1 : btQ₁ ∪ (btOmega \ btQ₁) = btOmega := by
-    ext x
-    simp only [Set.mem_union, Set.mem_sdiff]
-    constructor
-    · rintro (hx | ⟨hxO, -⟩)
-      · exact hsub1 hx
-      · exact hxO
-    · intro hxO
-      by_cases hx : x ∈ btQ₁
-      · exact Or.inl hx
-      · exact Or.inr ⟨hxO, hx⟩
-  have hunion3 : btQ₃ ∪ (btOmega \ btQ₃) = btOmega := by
-    ext x
-    simp only [Set.mem_union, Set.mem_sdiff]
-    constructor
-    · rintro (hx | ⟨hxO, -⟩)
-      · exact hsub3 hx
-      · exact hxO
-    · intro hxO
-      by_cases hx : x ∈ btQ₃
-      · exact Or.inl hx
-      · exact Or.inr ⟨hxO, hx⟩
-  have dA : Disjoint btQ₁ btQ₂ := by
-    rw [Set.disjoint_left]
-    intro x hx1 hx2
-    have hxO : x ∈ btOmega := hsub1 hx1
-    exact Set.disjoint_left.mp d12 ((hQ1 x hxO).mp hx1) ((hQ2 x hxO).mp hx2)
-  have dC : Disjoint btQ₃ btQ₄ := by
-    rw [Set.disjoint_left]
-    intro x hx3 hx4
-    have hxO : x ∈ btOmega := hsub3 hx3
-    exact Set.disjoint_left.mp d34 ((hQ3 x hxO).mp hx3) ((hQ4 x hxO).mp hx4)
-  have hcongr12 : btCongr (btQ₁ ∪ btQ₂) btOmega := by
-    have h1 := btCongr_refl btQ₁
-    have h2 := btCongr_self_image (btAct (FreeGroup.of (0 : Fin 2))) btQ₂
-    rw [himg2] at h2
-    have dB : Disjoint btQ₁ (btOmega \ btQ₁) := by
-      rw [Set.disjoint_left]
-      intro x hx1 hxD
-      obtain ⟨-, hnQ1⟩ := hxD
-      exact hnQ1 hx1
-    have hun := btCongr_union h1 h2 dA dB
-    rw [hunion1] at hun
-    exact hun
-  have hcongr34 : btCongr (btQ₃ ∪ btQ₄) btOmega := by
-    have h1 := btCongr_refl btQ₃
-    have h2 := btCongr_self_image (btAct (FreeGroup.of (1 : Fin 2))) btQ₄
-    rw [himg4] at h2
-    have dB : Disjoint btQ₃ (btOmega \ btQ₃) := by
-      rw [Set.disjoint_left]
-      intro x hx3 hxD
-      obtain ⟨-, hnQ3⟩ := hxD
-      exact hnQ3 hx3
-    have hun := btCongr_union h1 h2 dC dB
-    rw [hunion3] at hun
-    exact hun
+  have hcongr12 : btCongr (btQ₁ ∪ btQ₂) btOmega :=
+    btCongr_piece_union (FreeGroup.of 0) btP₁ btP₂ d12 btFree_image_P2
+  have hcongr34 : btCongr (btQ₃ ∪ btQ₄) btOmega :=
+    btCongr_piece_union (FreeGroup.of 1) btP₃ btP₄ d34 btFree_image_P4
   refine ⟨hcongr12, hcongr34, ?_, ?_⟩
   · rw [Set.disjoint_left]
     intro x hx12 hx34
