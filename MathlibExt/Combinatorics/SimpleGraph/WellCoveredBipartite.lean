@@ -169,10 +169,11 @@ private lemma neighborhoods [Finite V] (bi : G.IsBipartite) (u : Uniform G) {M :
   · exact apart hI.1 hx ab.1 xa
   · exact apart hI.1 hy ab.2 yb
 
-/-- **Every maximal independent set meets exactly half the vertices.** A perfect matching
-with complete neighborhoods forces each maximal independent set to contain exactly one
-endpoint of every matched edge. In particular this certificate suffices even without a
-separate bipartiteness assumption.
+-- Each maximal independent set contains exactly one endpoint of every matched edge; no
+-- bipartiteness assumption is needed.
+/-- **Every maximal independent set meets exactly half the vertices.** In a finite graph with a
+perfect matching `M` such that, for each matched edge `xy`, every neighbor of `x` is adjacent to
+every neighbor of `y`, every maximal independent set contains exactly half of the vertices.
 
 Source: Villarreal, [proof of Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2), counting one vertex per matched edge. -/
 public theorem cert_size [Finite V] {M : G.Subgraph} (p : M.IsPerfectMatching) (h :
@@ -188,9 +189,11 @@ public theorem cert_size [Finite V] {M : G.Subgraph} (p : M.IsPerfectMatching) (
   have same := congrArg Set.ncard (Set.Subset.antisymm (image_sub p hi.1) onto)
   rw [Set.ncard_image_of_injective _ (inj p)] at same; have := Set.ncard_add_ncard_compl I; omega
 
-/-- **Maximal independent sets are matching transversals.** With a certifying perfect
-matching, an independent set is maximal exactly when it meets every matched edge. It cannot
-meet an edge twice, so this characterizes the sets themselves and not just their size.
+-- It cannot meet an edge twice, so this characterizes the sets themselves and not just their size.
+/-- **Maximal independent sets are matching transversals.** In a finite graph with a perfect
+matching `M` such that, for each matched edge `xy`, every neighbor of `x` is adjacent to every
+neighbor of `y`, an independent set is maximal exactly when it contains an endpoint of every edge of
+`M`.
 
 Source: Villarreal, [proof of Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2), one endpoint per pair. -/
 public theorem maximal_iff_hits [Finite V] {M : G.Subgraph} (p : M.IsPerfectMatching) (h :
@@ -201,11 +204,14 @@ public theorem maximal_iff_hits [Finite V] {M : G.Subgraph} (p : M.IsPerfectMatc
   exact (all (mate_edge p x)).resolve_right (fun hy => apart hj hx (sub hy) (M.adj_sub
     (mate_edge p x)))
 
-/-- **Perfect-matching characterization of well-covered bipartite graphs.** Without isolated
-vertices, uniform cardinality of maximal independent sets is equivalent to a perfect matching
-with complete neighborhoods at each matched edge. The empty graph on no vertices is allowed.
+-- The empty graph on no vertices is allowed.
+/-- **Perfect-matching characterization of well-covered bipartite graphs.** A finite bipartite graph
+without isolated vertices is well-covered if and only if it has a perfect matching such that, for
+each matched edge `xy`, every neighbor of `x` is adjacent to every neighbor of `y`.
 
-Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
+Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1 and the paragraph after its
+proof, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2), stated there for unmixed graphs, which
+are the well-covered graphs by the complementation remark on p. 1. -/
 public theorem uniform_iff [Finite V] (bi : G.IsBipartite) (full : ∀ v, ∃ w, G.Adj v w) :
     Uniform G ↔ ∃ M : G.Subgraph, M.IsPerfectMatching ∧ CompleteAcross M := by
   refine ⟨fun h => ?_, ?_⟩
@@ -213,10 +219,11 @@ public theorem uniform_iff [Finite V] (bi : G.IsBipartite) (full : ∀ v, ∃ w,
   · rintro ⟨M, p, h⟩ I J hi hj
     have := cert_size p h hi; have := cert_size p h hj; exact equinum (by omega)
 
-/-- **Any perfect matching tests well-coveredness in a finite bipartite graph.** Once a
-perfect matching is given, the graph is well-covered if and only if the neighborhoods
-across each of its matched edges are completely joined. The forward implication needs
-bipartiteness: a complete graph on four vertices is well-covered but fails that test.
+-- The forward implication needs bipartiteness: a complete graph on four vertices is well-covered
+-- but fails that test.
+/-- **Any perfect matching tests well-coveredness in a finite bipartite graph.** For a finite
+bipartite graph with a perfect matching `M`, the graph is well-covered if and only if, for each
+matched edge `xy`, every neighbor of `x` is adjacent to every neighbor of `y`.
 
 Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public theorem uniform_iff_across [Finite V] (bi : G.IsBipartite) {M : G.Subgraph} (p :
@@ -241,9 +248,11 @@ Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1, p. 2](ht
 public theorem pairRel_refl (L : Set V) {M : G.Subgraph} (p : M.IsPerfectMatching) (i : L) :
     pairRel L p i i := M.adj_sub (mate_edge p i)
 
-/-- **The indexed adjacency relation is a preorder exactly in the well-covered case.**
-Reflexivity is automatic. Transitivity closes two successive cross edges into the third;
-no antisymmetry or uniqueness of the perfect matching is asserted.
+-- Reflexivity is the separate `pairRel_refl`; no antisymmetry or uniqueness of the perfect matching
+-- is asserted.
+/-- **The indexed adjacency relation is transitive exactly in the well-covered case.** Let `G` be a
+finite graph, bipartite with parts `L` and `R`, and `p` a proof that `M` is a perfect matching. Then
+`pairRel L p` is transitive exactly when `G` is well-covered.
 
 Source: Rafael H. Villarreal, [*Unmixed bipartite graphs*, Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public theorem uniform_iff_transitive [Finite V] {L R : Set V} (bi : G.IsBipartiteWith L R) {M :
@@ -296,12 +305,15 @@ private def ofPartner (f : V → V) (invf : Function.Involutive f) (edge : ∀ v
   adj_sub := fun {x _} eq => eq ▸ edge x
   edge_vert := fun _ => trivial
 
-/-- **Villarreal's labeling criterion.** For a bipartition without isolated vertices,
-well-coveredness means that the right part can be labeled bijectively by the left part,
-with all diagonal edges present and the indexed adjacency relation transitive. Repeated
-indices need not be excluded: their implications follow from the diagonal or are tautologies.
+-- Repeated indices need not be excluded: their implications follow from the diagonal or are
+-- tautologies.
+/-- **Villarreal's labeling criterion.** Let `G` be a finite graph, bipartite with parts `L` and
+`R`, without isolated vertices. Then `G` is well-covered exactly when there is a bijection `e` from
+`L` to `R` such that every `i` is adjacent to `e i`, and whenever `i` is adjacent to `e j` and `j`
+to `e k`, `i` is adjacent to `e k`.
 
-Source: Villarreal, [Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
+Source: Villarreal, [Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2), stated there
+for unmixed graphs, which are the well-covered graphs by the complementation remark on p. 1. -/
 public theorem uniform_iff_labeling [Finite V] {L R : Set V} (bi : G.IsBipartiteWith L R) (full :
     ∀ v, ∃ w, G.Adj v w) : Uniform G ↔ ∃ e : L ≃ R, (∀ i : L, G.Adj i (e i)) ∧
       ∀ i j k : L, G.Adj i (e j) → G.Adj j (e k) → G.Adj i (e k) := by
@@ -360,9 +372,11 @@ private lemma across_pendant (ac : G.IsAcyclic) {M : G.Subgraph} (h : CompleteAc
     (M.adj_sub xy))
   have len := congrArg (fun q : G.Path x y => q.val.length) eq; change 3 = 1 at len; omega
 
-/-- **Well-covered trees are precisely the trees with a pendant perfect matching.** For a
-tree on at least two vertices, no matched edge can have additional neighbors at both ends:
-completing those neighborhoods would create a second simple path between the endpoints.
+-- In a well-covered tree no matched edge can have further neighbors at both ends: completing those
+-- neighborhoods would create a second simple path between the endpoints.
+/-- **Well-covered trees are precisely the trees with a pendant perfect matching.** A finite tree
+with at least two vertices is well-covered exactly when it has a perfect matching each of whose
+edges has an endpoint with no other neighbor.
 
 Source: Villarreal, [Corollary 1.2, pp. 2–3](https://arxiv.org/pdf/math/0606479v2#page=2), including the two-vertex tree here. -/
 public theorem tree_iff_pendant [Finite V] [Nontrivial V] (tree : G.IsTree) : Uniform G ↔ ∃ M :
@@ -406,8 +420,10 @@ private lemma stalks_pendant (H : SimpleGraph V) : Pendant (stalks H) := by
   · exact Or.inl (fun _ => leaf)
   · exact (ne rfl).elim
 
-/-- **Every leaf corona is well-covered.** Its pendant perfect matching pairs each core
-vertex with its own new leaf. This direction does not require the core to be a tree.
+-- Its pendant perfect matching pairs each core vertex with its own new leaf; the core need not be a
+-- tree.
+/-- **Every leaf corona is well-covered.** For every graph `H` on a finite vertex type, `corona H`
+is well-covered.
 
 Source: derived from the matched-neighborhood argument in Villarreal, [p. 2](https://arxiv.org/pdf/math/0606479v2#page=2). -/
 public theorem corona_uniform [Finite V] (H : SimpleGraph V) : Uniform (corona H) := by
@@ -539,10 +555,11 @@ public theorem uniform_iff_minimum [Finite V] : Uniform G ↔ ∀ ⦃C D :
     have := Set.ncard_add_ncard_compl I
     have := Set.ncard_add_ncard_compl J; exact equinum (by omega)
 
-/-- **The obstruction from a missing cross edge.** In a finite graph with a perfect
-matching, nonadjacent neighbors at opposite ends of a matched edge extend to a maximal
-independent set missing that edge and containing fewer than half the vertices. This size
-bound does not require bipartiteness and alone need not disprove well-coveredness.
+-- This size bound does not require bipartiteness and alone need not disprove well-coveredness.
+/-- **The obstruction from a missing cross edge.** In a finite graph with a perfect matching `M`, if
+`xy` is an edge of `M`, `x` is adjacent to `a`, `y` is adjacent to `b`, and `a` and `b` are not
+adjacent, then some maximal independent set contains `a` and `b`, contains neither `x` nor `y`, and
+has fewer than half of the vertices.
 
 Source: Villarreal, [proof of Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2), extending the nonadjacent pair. -/
 public theorem small_of_missing [Finite V] {M : G.Subgraph} (p : M.IsPerfectMatching) {x y a b :
@@ -559,18 +576,20 @@ public theorem small_of_missing [Finite V] {M : G.Subgraph} (p : M.IsPerfectMatc
   have bound := Set.ncard_lt_ncard strict; rw [Set.ncard_image_of_injective _ (inj p)] at bound
   have := Set.ncard_add_ncard_compl I; omega
 
-/-- **Finite local test for a supplied matching.** Check all four vertex labels, without
-enumerating maximal independent sets. Only quadruples whose three required edges are
-present can invalidate the test.
+-- It does not enumerate maximal independent sets.
+/-- **Finite local test for a supplied matching.** For a finite vertex type, `checkAcross M` is
+`true` exactly when, for all vertices `x`, `y`, `a`, `b` such that `xy` is an edge of `M`, `x` is
+adjacent to `a` and `y` is adjacent to `b`, also `a` is adjacent to `b`; that is, it decides
+`CompleteAcross M`.
 
 Source: Villarreal, [Theorem 1.1 and the discussion of Ravindra's criterion, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2); finite verification. -/
 @[expose] public def checkAcross [Fintype V] [DecidableRel G.Adj] (M :
     G.Subgraph) [DecidableRel M.Adj] : Bool := decide (∀ x y a b : V, M.Adj x y → G.Adj x a →
       G.Adj y b → G.Adj a b)
 
-/-- **Correctness of the matching test.** For a bipartite graph with any supplied perfect
-matching, the finite local test succeeds exactly when every maximal independent set is
-maximum. The matching is a genuine graph subgraph, not an assumed ordering of its edges.
+-- The matching is a genuine graph subgraph, not an assumed ordering of its edges.
+/-- **Correctness of the matching test.** For a finite bipartite graph with a perfect matching `M`,
+`checkAcross M` is `true` exactly when the graph is well-covered.
 
 Source: Villarreal, [Theorem 1.1, p. 2](https://arxiv.org/pdf/math/0606479v2#page=2); consequence for the executable criterion. -/
 public theorem checkAcross_iff [Fintype V] [DecidableRel G.Adj] {M :
