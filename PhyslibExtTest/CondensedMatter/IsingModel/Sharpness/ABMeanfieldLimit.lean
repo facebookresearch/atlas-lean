@@ -28,12 +28,12 @@ open _root_.StatMech _root_.StatMech.Sharpness
 
 -- Constant magnetizations.
 example : 1 - (fun _ : ℝ => (1 : ℝ)) 1 ≤ 1 * deriv (fun _ : ℝ => (1 : ℝ)) 1 :=
-  abml_meanfield_limit (fun _ _ => 1) (fun _ => 1) 1 one_pos (fun _ _ _ => by simp)
+  abml_meanfield_limit (fun _ _ => 1) (fun _ => 1) 1 (fun _ _ _ => by simp)
     (fun _ _ => differentiableAt_const _) (fun _ _ => tendsto_const_nhds) (differentiableAt_const _)
 
 -- The identity sequence: `1 - b ≤ b · 1` for `b ≥ 1`.
 example : 1 - (fun b : ℝ => b) 1 ≤ 1 * deriv (fun b : ℝ => b) 1 :=
-  abml_meanfield_limit (fun _ b => b) (fun b => b) 1 one_pos
+  abml_meanfield_limit (fun _ b => b) (fun b => b) 1
     (fun _ b hb => by simp only [deriv_id'', mul_one]; linarith)
     (fun _ _ => differentiableAt_id) (fun _ _ => tendsto_const_nhds) differentiableAt_id
 
