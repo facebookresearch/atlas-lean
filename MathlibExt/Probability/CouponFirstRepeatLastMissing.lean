@@ -116,12 +116,14 @@ public theorem cover_iff {n t : ℕ} {Ω : Type*} (X : ℕ → Ω → Fin n) (ω
   · intro h
     exact ⟨t, le_rfl, h⟩
 
-/-- **Transport to an independent uniform stream.** Let $X_0,\ldots,X_{t-1}$ be independent,
-a.e.-measurable and uniform on $n$ labels. The probability that the first $k$ draws (all $t$
-draws if $k\ge t$) are pairwise distinct and exactly $m$ labels are missing is `joint n k t m`.
+/-- **Transport to an independent uniform stream.** Let $\mu$ be a measure under which
+$X_0,\ldots,X_{t-1}$ are independent, a.e.-measurable and uniform on $n$ labels; by
+`iIndepFun.isProbabilityMeasure`, $\mu$ is then a probability measure. The probability that the
+first $k$ draws (all $t$ draws if $k\ge t$) are pairwise distinct and exactly $m$ labels are
+missing is `joint n k t m`.
 
 Source: `BallsIntoBins.map_eq_uniformOn` for independent uniform placements. -/
-public theorem iid_joint {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+public theorem iid_joint {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n t : ℕ} (X : Fin t → Ω → Fin n) (hX : ∀ i, AEMeasurable (X i) μ) (hi : iIndepFun X μ)
     (hu : ∀ i, μ.map (X i) = uniformOn Set.univ) (k m : ℕ) :
     μ.real {ω | fresh k (fun i ↦ X i ω) ∧ missing (fun i ↦ X i ω) = m} = joint n k t m := by
@@ -1041,13 +1043,14 @@ public theorem prefix_survival {n k t : ℕ} (hn : 0 < n) (le : k ≤ t) :
     div_self (show (n : ℝ) ≠ 0 by positivity), one_pow] at h
   exact h
 
-/-- **Same-stream cover event.** Let $X_0,X_1,\ldots$ be labels whose first $t$ draws
-$X_0,\ldots,X_{t-1}$ are independent, a.e.-measurable and uniform on $n$ labels. The probability
-that the first $\min(k,t)$ draws are pairwise distinct and `collectionTime X ≤ t` is
+/-- **Same-stream cover event.** Let $X_0,X_1,\ldots$ be labels and $\mu$ a measure under which
+the first $t$ draws $X_0,\ldots,X_{t-1}$ are independent, a.e.-measurable and uniform on $n$
+labels; by `iIndepFun.isProbabilityMeasure`, $\mu$ is then a probability measure. The
+probability that the first $\min(k,t)$ draws are pairwise distinct and `collectionTime X ≤ t` is
 `joint n k t 0`.
 
 Source: derived here from `CouponCollector.collectionTime` and the uniform word law. -/
-public theorem iid_cover {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+public theorem iid_cover {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n t : ℕ} (X : ℕ → Ω → Fin n) (hx : ∀ i : Fin t, AEMeasurable (X i) μ)
     (hi : iIndepFun (fun i : Fin t ↦ X i) μ) (hu : ∀ i : Fin t, μ.map (X i) =
         uniformOn Set.univ) (k : ℕ) :
