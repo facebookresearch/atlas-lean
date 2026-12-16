@@ -3,7 +3,6 @@
 Concept satisfiability under a global ontology for the modal free description logics over the description logic ALCO with the universal role, whose individual names may designate different objects, or none, at different worlds, with constant domains: for these logics over all frames with n accessibility relations, n at least 1, and over frames with n equivalence relations, n at least 2, the problem is undecidable. The route goes through the one-variable first-order modal logic with the elsewhere quantifier, whose satisfiability reduces in polynomial time to these logics when the elsewhere quantifier is expressed by a non-rigid nominal.
 
 - [Concepts of the one-variable modal logic with the elsewhere quantifier](ml-diff-concepts.md)
-- [The elsewhere quantifier expressed by a non-rigid nominal](elsewhere-quantifier-via-non-rigid-nominal.md)
 - [Global-ontology satisfiability of ML_Diff reduces to modal ALCO with the universal role](ml-diff-reduces-to-modal-alco-u.md)
 - [Global-ontology satisfiability of ML_Diff over Kⁿ frames with constant domains is undecidable](ml-diff-global-ontology-undecidable-over-k-n.md)
 - [Global-ontology satisfiability for modal ALCO with the universal role over Kⁿ frames is undecidable](k-n-alco-u-global-ontology-undecidable.md)
