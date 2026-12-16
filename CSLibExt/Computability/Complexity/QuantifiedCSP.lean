@@ -76,9 +76,8 @@ for $\forall$) and a structure $X = (\sigma', n', R')$ such that:
   below $n'$;
 * $X$ has the signature of $A$, $\sigma' = \sigma$, and exactly $n$ elements, $n' = n$;
 * the sentence $q_0 x_0 \, q_1 x_1 \cdots q_{n-1} x_{n-1} \bigwedge X$ is true in $A$, with the
-  quantifiers ranging over $D$, in the sense of the truth of a quantified conjunction of atoms
-  above, with first variable $x_0$ and starting from the assignment that sends every variable
-  to $0$.
+  quantifiers ranging over $D$, in the sense of the truth of a quantified conjunction of atoms,
+  with first variable $x_0$ and starting from the assignment that sends every variable to $0$.
 
 The element $j$ of $X$ is the variable $x_j$, and a tuple $(v_1, \dots, v_r)$ that $X$ lists for
 a symbol of $\sigma$ is an atom applying that symbol's relation in $A$ to
@@ -108,7 +107,7 @@ def addIsolatedElement (A : FinRelStruct) : FinRelStruct :=
   (A.1, A.2.1 + 1, A.2.2)
 
 /-- **Γ + 1 is a template.** If $A$ is a well-formed template, then so is $A + 1$, the template
-$A$ with one more domain element that no relation uses.
+$A$ with one more domain element.
 
 Source: derived here. -/
 theorem templateWellFormed_addIsolatedElement {A : FinRelStruct} (hA : TemplateWellFormed A) :
