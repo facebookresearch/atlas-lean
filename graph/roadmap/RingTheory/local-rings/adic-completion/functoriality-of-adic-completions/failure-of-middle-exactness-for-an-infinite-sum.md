@@ -32,6 +32,12 @@ The construction uses the indexed direct sum of modules (Altman–Kleiman, (4.15
 
 The last step also needs left exactness of inverse limits to identify the kernel with the image of the induced-filtration completion (Altman–Kleiman, (22.7.1), p. 132), and the distinction between the countable direct sum and the uncountable product in the solution to (22.19)(3), p. 235.
 
+- Prove that the intrinsic $p$-adic completion of $A$ is $A$ itself (Altman and Kleiman, 2013, solution to Exercise (22.19)(1), p. 235).
+- Prove that the completion of $A$ for the filtration $A_k=i^{-1}(p^kB)$ induced from the $p$-adic filtration of $B$ is $\prod_{n\ge1}\mathbb Z/p\mathbb Z$ (Altman and Kleiman, 2013, solution to Exercise (22.19)(2), p. 235).
+- Prove that the completions form an exact sequence $0\to\prod_{n\ge1}\mathbb Z/p\mathbb Z\to\widehat B\xrightarrow{\widehat q}\widehat{B/i(A)}$, the first term completed for the induced filtration (Altman and Kleiman, 2013, solution to Exercise (22.19)(3), p. 235).
+- Prove that $A$ is countable (stated without proof in Altman and Kleiman, 2013, solution to Exercise (22.19)(3), p. 235).
+- Prove that $\prod_{n\ge1}\mathbb Z/p\mathbb Z$ is uncountable (stated without proof in Altman and Kleiman, 2013, solution to Exercise (22.19)(3), p. 235).
+
 ## Sources
 
 - A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Exercise (22.19)(1)–(3), pp. 134–135, and solution p. 235, for the indicated groups, maps and failure of exactness.
