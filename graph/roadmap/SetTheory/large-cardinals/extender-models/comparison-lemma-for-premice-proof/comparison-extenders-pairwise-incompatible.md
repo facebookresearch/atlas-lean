@@ -4,8 +4,6 @@ Let $k \le \omega$, let $\mathcal M$ and $\mathcal N$ be $k$-sound premice of ca
 
 Call two extenders $E$ and $F$ *compatible* if for some $\eta$, $E$ is the trivial completion of $F \restriction \eta$ or $F$ is the trivial completion of $E \restriction \eta$. Then, for all $\alpha$ and $\beta$ below $\theta^+$ at which the trees use extenders, $E^{\mathcal T}_\alpha$ and $E^{\mathcal U}_\beta$ are incompatible.
 
-**Proof.** Suppose $E = E^{\mathcal T}_\alpha$ is the trivial completion of $F \restriction \eta$ for $F = E^{\mathcal U}_\beta$. The two cannot be used at the same stage, since extenders used at one stage have the same length and would then be equal, while the process applies only extenders at which the two models disagree. So $E$ is used at an earlier stage and $\operatorname{lh}(E) < \operatorname{lh}(F)$. The agreement of models makes $\operatorname{lh}(E)$ a cardinal of the model on the $\mathcal U$ side that agrees below $\operatorname{lh}(F)$. The initial segment condition puts $E$ into that model below $\operatorname{lh}(F)$, where $E$ collapses its length: a contradiction.
-
 ## Depends on
 
 - [Iteration trees and iteration strategies for premice](../iteration-trees-and-iteration-strategies.md)
