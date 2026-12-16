@@ -1,10 +1,10 @@
 # Spectral multiplicity of a projection-valued measure
 
-For a projection-valued measure $P$ on a nonzero separable complex Hilbert space, its spectral multiplicity is the minimum cardinality of a spectral basis for $P$. Multiplicity one is called simple spectrum.
+For a projection-valued measure $P$ on a separable complex Hilbert space, its spectral multiplicity is the minimum cardinality of a spectral basis for $P$. A spectral basis exists by Teschl, Lemma 3.4, p. 106, so the minimum is defined. The zero space has multiplicity zero; multiplicity one is called simple spectrum.
 
 ## Depends on
 
-- [Spectral basis of a projection-valued measure](spectral-bases-and-minimal-generator-count.md)
+- [Spectral basis of a projection-valued measure](spectral-basis.md)
 
 ## Sources
 
