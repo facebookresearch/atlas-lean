@@ -26,7 +26,7 @@ where $u_0 \in H^1_0(\Omega)$ solves $-\Delta u_0 = f$.
 ## Proof depends on
 
 - [Tian–Du abstract Galerkin theorem for asymptotic compatibility](tian-du-abstract-ac-galerkin-theorem.md)
-- [Bourgain–Brezis–Mironescu local limit theorem](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
+- [Bourgain–Brezis–Mironescu local limit theorem](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/nonlocal-vector-calculus-and-peridynamics/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
 
 ## Sources
 

@@ -27,12 +27,12 @@ $$
 ## Depends on
 
 - [Nonlocal diffusion operator and energy bilinear form](nonlocal-diffusion-operator-and-bilinear-form.md)
-- [Nonlocal Poincaré–Friedrichs inequality](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
+- [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 
 ## Proof depends on
 
 - [Nonlocal diffusion operator and energy bilinear form](nonlocal-diffusion-operator-and-bilinear-form.md)
-- [Nonlocal Poincaré–Friedrichs inequality](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
+- [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 
 ## Sources
 

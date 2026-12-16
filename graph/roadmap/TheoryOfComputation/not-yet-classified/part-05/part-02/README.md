@@ -179,3 +179,7 @@
 - [Suffix Witness](suffix-witness/README.md)
 - [Weighted Threshold Nand](weighted-threshold-nand/README.md)
 - [Xor Affine](xor-affine/README.md)
+- [Exact learning with unrestricted labels](unrestricted-exact-recovery.md)
+- [First-level Fourier bound for bit-query algorithms](first-level-fourier-query-bound.md)
+- [Optimal expected queries for Boolean disjunction](optimal-disjunction-queries.md)
+- [Occurrence Count Residues](occurrence-count-residues/README.md)

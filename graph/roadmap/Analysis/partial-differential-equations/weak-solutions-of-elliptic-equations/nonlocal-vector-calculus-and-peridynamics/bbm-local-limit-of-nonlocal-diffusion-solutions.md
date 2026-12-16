@@ -32,14 +32,14 @@ $$
 
 - [Well-posedness of nonlocal volume-constrained boundary-value problems](nonlocal-volume-constrained-bvp-well-posedness.md)
 - [Existence and uniqueness of weak solutions of the Dirichlet problem for Poisson's equation](../exists-unique-weak-solution-poisson.md)
-- [Bourgain–Brezis–Mironescu local limit theorem](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
+- [Bourgain–Brezis–Mironescu local limit theorem](nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
 
 ## Proof depends on
 
 - [Well-posedness of nonlocal volume-constrained boundary-value problems](nonlocal-volume-constrained-bvp-well-posedness.md)
 - [Existence and uniqueness of weak solutions of the Dirichlet problem for Poisson's equation](../exists-unique-weak-solution-poisson.md)
-- [Bourgain–Brezis–Mironescu local limit theorem](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
-- [Nonlocal Poincaré–Friedrichs inequality](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
+- [Bourgain–Brezis–Mironescu local limit theorem](nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
+- [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 
 ## Sources
 

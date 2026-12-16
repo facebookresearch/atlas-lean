@@ -37,14 +37,14 @@ $$
 ## Depends on
 
 - [Nonlocal diffusion operator and energy bilinear form](nonlocal-diffusion-operator-and-bilinear-form.md)
-- [Nonlocal Poincaré–Friedrichs inequality](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
+- [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 - [Existence and uniqueness of weak solutions of the abstract Poisson problem](../exists-unique-weak-solution.md)
 
 ## Proof depends on
 
 - [Nonlocal diffusion operator and energy bilinear form](nonlocal-diffusion-operator-and-bilinear-form.md)
 - [Nonlocal Gauss divergence and Green identities](nonlocal-gauss-and-green-identities.md)
-- [Nonlocal Poincaré–Friedrichs inequality](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
+- [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 - [Existence and uniqueness of weak solutions of the abstract Poisson problem](../exists-unique-weak-solution.md)
 - [Dirichlet's principle](../is-min-on-energy-iff.md)
 - [Coercive bounded operators on a real Hilbert space are surjective](../../../convex-analysis-and-variations/stampacchia-s-theorem/exists-eq-of-coercive.md)

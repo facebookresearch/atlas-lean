@@ -32,7 +32,7 @@ By the nonlocal first Green's identity, whenever $v = 0$ a.e. on $\Omega_{\mathc
 
 - [Nonlocal divergence and gradient operators](nonlocal-divergence-and-gradient-operators.md)
 - [Nonlocal Gauss divergence and Green identities](nonlocal-gauss-and-green-identities.md)
-- [Nonlocal energy space and volume-constrained subspace](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
+- [Nonlocal energy space and volume-constrained subspace](nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
 
 ## Proof depends on
 

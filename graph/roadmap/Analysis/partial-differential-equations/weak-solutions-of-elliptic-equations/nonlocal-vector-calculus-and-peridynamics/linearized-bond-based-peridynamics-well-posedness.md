@@ -43,12 +43,12 @@ $$
 ## Depends on
 
 - [Bond-based peridynamic model](bond-based-peridynamic-model.md)
-- [Nonlocal energy space and volume-constrained subspace](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
+- [Nonlocal energy space and volume-constrained subspace](nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
 
 ## Proof depends on
 
 - [Bond-based peridynamic model](bond-based-peridynamic-model.md)
-- [Nonlocal Poincaré–Friedrichs inequality](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
+- [Nonlocal Poincaré–Friedrichs inequality](nonlocal-and-fractional-sobolev-spaces/nonlocal-poincare-friedrichs-inequality.md)
 - [Coercive bounded operators on a real Hilbert space are surjective](../../../convex-analysis-and-variations/stampacchia-s-theorem/exists-eq-of-coercive.md)
 
 ## Sources

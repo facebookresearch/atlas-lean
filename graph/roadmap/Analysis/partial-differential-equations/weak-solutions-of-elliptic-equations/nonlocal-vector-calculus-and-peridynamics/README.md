@@ -15,8 +15,8 @@ Abstract Hilbert-space coercivity and variational existence build on the Lax–M
 - [Well-posedness of linearized bond-based peridynamics](linearized-bond-based-peridynamics-well-posedness.md)
 - [State-based peridynamics and force states](state-based-peridynamics-and-force-state.md)
 - [Local Navier-elasticity limit and brittle fracture energy in peridynamics](peridynamic-navier-limit-and-fracture-energy.md)
+- [Nonlocal and fractional Sobolev spaces](nonlocal-and-fractional-sobolev-spaces/README.md)
 
 ## Related topics
 
-- [Nonlocal and fractional Sobolev spaces](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/README.md)
 - [Asymptotically compatible nonlocal schemes](../../../numerical-analysis/numerical-boundary-value-problems/asymptotically-compatible-nonlocal-schemes/README.md)

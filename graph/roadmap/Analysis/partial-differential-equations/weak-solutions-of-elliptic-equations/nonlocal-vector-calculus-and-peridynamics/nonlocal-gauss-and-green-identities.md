@@ -37,12 +37,12 @@ $$
 ## Depends on
 
 - [Nonlocal divergence and gradient operators](nonlocal-divergence-and-gradient-operators.md)
-- [Nonlocal energy space and volume-constrained subspace](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
+- [Nonlocal energy space and volume-constrained subspace](nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
 
 ## Proof depends on
 
 - [Nonlocal divergence and gradient operators](nonlocal-divergence-and-gradient-operators.md)
-- [Nonlocal energy space and volume-constrained subspace](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
+- [Nonlocal energy space and volume-constrained subspace](nonlocal-and-fractional-sobolev-spaces/nonlocal-energy-space-and-volume-constraints.md)
 
 ## Sources
 

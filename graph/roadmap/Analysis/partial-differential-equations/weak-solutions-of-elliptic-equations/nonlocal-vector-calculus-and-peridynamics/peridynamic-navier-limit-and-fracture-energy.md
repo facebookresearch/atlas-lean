@@ -18,13 +18,13 @@ where $\mathcal{E}(\mathbf{u})$ is the symmetric strain tensor $(\nabla \mathbf{
 
 - [State-based peridynamics and force states](state-based-peridynamics-and-force-state.md)
 - [Well-posedness of linearized bond-based peridynamics](linearized-bond-based-peridynamics-well-posedness.md)
-- [Bourgain–Brezis–Mironescu local limit theorem](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
+- [Bourgain–Brezis–Mironescu local limit theorem](nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
 
 ## Proof depends on
 
 - [State-based peridynamics and force states](state-based-peridynamics-and-force-state.md)
 - [Well-posedness of linearized bond-based peridynamics](linearized-bond-based-peridynamics-well-posedness.md)
-- [Bourgain–Brezis–Mironescu local limit theorem](../../../function-spaces/nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
+- [Bourgain–Brezis–Mironescu local limit theorem](nonlocal-and-fractional-sobolev-spaces/bourgain-brezis-mironescu-limit-theorem.md)
 
 ## Expansion
 
