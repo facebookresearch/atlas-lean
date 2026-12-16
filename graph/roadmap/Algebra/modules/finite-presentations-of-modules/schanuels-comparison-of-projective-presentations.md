@@ -23,7 +23,13 @@ Here $(q_1,0)$ sends $(x,y)$ to $q_1(x)$ and $(0,q_2)$ sends it to $q_2(y)$. Thu
 
 ## Expansion
 
-The statement uses binary direct sums of modules. The proof uses automorphisms of the sum of the two projectives obtained from lifts, and their restrictions to the kernels (Altman–Kleiman, proof of (5.25), pp. 28–29).
+- Define the direct sum $N_1\oplus N_2$ of two $R$-modules as the set of pairs $(n_1,n_2)$ with $n_j\in N_j$, with componentwise addition and scalar multiplication (Altman and Kleiman, 2013, (4.15), p. 21).
+- Define, for $R$-linear maps $f_j:N_j\to N_j'$, the map $f_1\oplus f_2:N_1\oplus N_2\to N_1'\oplus N_2'$ by $(n_1,n_2)\mapsto(f_1(n_1),f_2(n_2))$ (used without definition in Altman and Kleiman, 2013, (5.25), p. 28).
+- Prove that there is an $R$-linear map $\pi:P_2\to P_1$ with $q_2=q_1\circ\pi$ (Altman and Kleiman, 2013, (5.25), p. 28).
+- Prove that $\theta(x,y)=(x+\pi(y),y)$ is an automorphism of $P_1\oplus P_2$ with inverse $(x,y)\mapsto(x-\pi(y),y)$ (Altman and Kleiman, 2013, (5.25), p. 29).
+- Prove that $(q_1,0)\circ\theta=(q_1,q_2)$, where $(q_1,q_2)(x,y)=q_1(x)+q_2(y)$ (Altman and Kleiman, 2013, (5.25), p. 29).
+- Prove that $\theta$ maps $\ker(q_1,q_2)$ isomorphically onto $\ker(q_1,0)=i_1(K_1)\oplus P_2$ (Altman and Kleiman, 2013, (5.25), p. 29).
+- Prove that, with the roles of the two sequences exchanged, there is an automorphism $\theta'$ of $P_1\oplus P_2$ with $(0,q_2)\circ\theta'=(q_1,q_2)$ that maps $\ker(q_1,q_2)$ isomorphically onto $\ker(0,q_2)=P_1\oplus i_2(K_2)$ (Altman and Kleiman, 2013, (5.25), p. 29).
 
 ## Sources
 

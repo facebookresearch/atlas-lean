@@ -19,7 +19,13 @@ Let $R$ be a commutative ring with identity, and let $P$ and $N$ be finitely gen
 
 ## Expansion
 
-The proof uses a splitting of a finite free cover of the source and the description of maps out of a finite direct sum (Altman–Kleiman, solution to (5.24), pp. 177–178).
+- Prove that there is a surjective $R$-linear map $\alpha:R^m\to P$ for some $m$ (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 177).
+- Prove that, with $K=\ker\alpha$, the exact sequence $0\to K\to R^m\xrightarrow{\alpha}P\to0$ splits (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 177).
+- Prove that $\operatorname{Hom}_R(R^m,N)\cong\operatorname{Hom}_R(P,N)\oplus\operatorname{Hom}_R(K,N)$ (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 177).
+- Prove that $\operatorname{Hom}_R(R^m,N)\cong N^m$ (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 177).
+- Prove that $\operatorname{Hom}_R(P,N)$ is a [quotient](../quotient-module.md) of $\operatorname{Hom}_R(R^m,N)$ (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 178).
+- Prove that a finite presentation $F_2\to F_1\to N\to0$ gives an exact sequence $\operatorname{Hom}_R(R^m,F_2)\to\operatorname{Hom}_R(R^m,F_1)\to\operatorname{Hom}_R(R^m,N)\to0$ (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 178).
+- Prove that $\operatorname{Hom}_R(R^m,F)$ is free of finite rank when $F$ is free of finite rank (Altman and Kleiman, 2013, solution to Exercise (5.24), p. 178).
 
 ## Sources
 
