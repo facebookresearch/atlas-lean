@@ -33,6 +33,7 @@ subsolutions, uniqueness on bounded domains, and the one-dimensional Cauchy prob
 - [Uniqueness of the Gaussian heat solution in the exponential-growth class](eq-heat-solution-of-exp-growth.md)
 - [The Gaussian heat solution has exponential growth on every strip](heat-solution-has-exp-growth-on-strip.md)
 - [Fick diffusion](fick-diffusion/README.md)
+- [Heat equation on Euclidean space](heat-equation-on-euclidean-space/README.md)
 
 ## Related topics
 

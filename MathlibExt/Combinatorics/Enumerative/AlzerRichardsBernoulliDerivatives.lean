@@ -122,6 +122,21 @@ public theorem iteratedDeriv_inv_one_sub_exp_div_self_zero {f : ℝ → ℝ} (hf
     apply mul_left_cancel₀ hk
     linear_combination hB - hR
 
+/-- **Derivatives at zero of $x^m F(x)$.** Let $F : \mathbb{R} \to \mathbb{R}$ be $C^r$ at $0$.
+Then the $r$-th derivative of $x \mapsto x^m F(x)$ at $0$ equals
+$\binom{r}{m} m! F^{(r-m)}(0)$; in particular it is $0$ when $r < m$. -/
+private theorem iteratedDeriv_pow_mul_zero (F : ℝ → ℝ) (m r : ℕ) (hF : ContDiffAt ℝ r F 0) :
+    iteratedDeriv r (fun x => x ^ m * F x) 0 =
+      (r.choose m : ℝ) * (m.factorial : ℝ) * iteratedDeriv (r - m) F 0 := by
+  -- In the Leibniz sum, only the order-`m` derivative of `x^m` is nonzero at `0`.
+  have hxpow : ContDiffAt ℝ r (fun x : ℝ => x ^ m) 0 := contDiffAt_id.pow m
+  rw [iteratedDeriv_fun_mul hxpow hF, sum_eq_single m]
+  · rw [iteratedDeriv_fun_pow_zero, ite_eq_left rfl]
+  · intro j _ hj
+    simp only [iteratedDeriv_fun_pow_zero, ite_eq_right hj, Nat.cast_zero, mul_zero, zero_mul]
+  · intro hm
+    rw [Nat.choose_eq_zero_of_lt (by simpa using hm), Nat.cast_zero, zero_mul, zero_mul]
+
 /-- **Derivatives at zero of powers of $(1 - e^x)/x$.** Write $S(n, k)$ for the Stirling numbers
 of the second kind. Let $f : \mathbb{R} \to \mathbb{R}$ satisfy $f(0) = -1$ and
 $f(x) = (1 - e^x)/x$ for every $x \ne 0$. Then for all natural numbers $k$ and $r$, the $r$-th
@@ -143,26 +158,15 @@ public theorem iteratedDeriv_pow_one_sub_exp_div_self_zero {f : ℝ → ℝ} (hf
       · rw [hf x hx, mul_comm x, div_mul_cancel₀ _ hx]
     funext x
     rw [← mul_pow, hxmul]
-  -- In the Leibniz sum, only the order-`k` derivative of `x^k` is nonzero at `0`.
-  have hxpow : ContDiffAt ℝ (r + k : ℕ) (fun x : ℝ => x ^ k) 0 := contDiffAt_id.pow k
-  have h : ∑ j ∈ range (r + k + 1), ((r + k).choose j : ℝ) *
-      iteratedDeriv j (fun x : ℝ => x ^ k) 0 * iteratedDeriv (r + k - j) (fun x => f x ^ k) 0 =
-        iteratedDeriv (r + k) (fun x : ℝ => x ^ k * f x ^ k) 0 :=
-    (iteratedDeriv_fun_mul hxpow (hfa.pow k).contDiffAt).symm
+  have h := iteratedDeriv_pow_mul_zero (fun x => f x ^ k) k (r + k) (hfa.pow k).contDiffAt
   have hExp := (iteratedDeriv_one_sub_exp_pow k (r + k) 0).1
-  rw [hprod, hExp.1.trans hExp.2] at h
-  rw [sum_eq_single k] at h
-  · rw [iteratedDeriv_fun_pow_zero, ite_eq_left rfl, show r + k - k = r by omega] at h
-    have hk : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hc : ((r + k).choose k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_ne_zero (Nat.le_add_left k r))
-    apply (eq_div_iff hc).2
-    apply mul_right_cancel₀ hk
-    simpa only [mul_assoc, mul_comm, mul_left_comm] using h
-  · intro j _ hj
-    simp only [iteratedDeriv_fun_pow_zero, ite_eq_right hj, Nat.cast_zero, mul_zero, zero_mul]
-  · intro hk
-    exact (hk (mem_range.mpr (by omega))).elim
+  rw [hprod, hExp.1.trans hExp.2, Nat.add_sub_cancel] at h
+  have hk : (k.factorial : ℝ) ≠ 0 := by positivity
+  have hc : ((r + k).choose k : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.choose_ne_zero (Nat.le_add_left k r))
+  apply (eq_div_iff hc).2
+  apply mul_right_cancel₀ hk
+  simpa only [mul_assoc, mul_comm, mul_left_comm] using h.symm
 
 /-- **Derivatives at zero of $(1 + (1 - e^x)/x)^{n+1}$.** Let $f : \mathbb{R} \to \mathbb{R}$
 satisfy $f(0) = -1$ and $f(x) = (1 - e^x)/x$ for every $x \ne 0$, and let $n$ be a natural
@@ -192,20 +196,11 @@ public theorem iteratedDeriv_one_add_one_sub_exp_div_self_pow_zero {f : ℝ → 
       simpa only [sub_zero, smul_eq_mul, g] using
         sub_smul_dslope_of_zero (f := fun y => 1 + f y) (a := 0) (by simp [hf0]) x
     rw [← mul_pow, hx]
-  -- Up to order `n + 1`, only the last summand in Leibniz's rule can survive.
-  have hderiv (r : ℕ) (hr : r ≤ n + 1) :
-      iteratedDeriv r (fun x => (1 + f x) ^ (n + 1)) 0 =
-        iteratedDeriv r (fun x : ℝ => x ^ (n + 1)) 0 * g 0 ^ (n + 1) := by
-    have hxpow : ContDiffAt ℝ r (fun x : ℝ => x ^ (n + 1)) 0 := contDiffAt_id.pow _
-    have hgpow : ContDiffAt ℝ r (fun x => g x ^ (n + 1)) 0 := (hga.pow (n + 1)).contDiffAt
-    rw [hprod, iteratedDeriv_fun_mul hxpow hgpow, sum_range_succ,
-      sum_eq_zero (fun i hi => ?_), zero_add]
-    · simp
-    · have hi' : i ≠ n + 1 := (lt_of_lt_of_le (mem_range.mp hi) hr).ne
-      simp only [iteratedDeriv_fun_pow_zero, ite_eq_right hi', Nat.cast_zero, mul_zero, zero_mul]
+  have hgpow (r : ℕ) : ContDiffAt ℝ r (fun x => g x ^ (n + 1)) 0 := (hga.pow (n + 1)).contDiffAt
   refine ⟨fun r hr => ?_, ?_⟩
-  · rw [hderiv r (Nat.le_succ_of_le hr), iteratedDeriv_fun_pow_zero,
-      ite_eq_right (Nat.lt_succ_of_le hr).ne, Nat.cast_zero, zero_mul]
-  · rw [hderiv (n + 1) le_rfl, iteratedDeriv_fun_pow_zero, ite_eq_left rfl, hg0, mul_comm]
+  · rw [hprod, iteratedDeriv_pow_mul_zero (fun x => g x ^ (n + 1)) (n + 1) r (hgpow r),
+      Nat.choose_eq_zero_of_lt (Nat.lt_succ_of_le hr), Nat.cast_zero, zero_mul, zero_mul]
+  · rw [hprod, iteratedDeriv_pow_mul_zero (fun x => g x ^ (n + 1)) (n + 1) (n + 1) (hgpow (n + 1)),
+      Nat.choose_self, Nat.sub_self, iteratedDeriv_zero, hg0, Nat.cast_one, one_mul, mul_comm]
 
 end MetaMathlibExt

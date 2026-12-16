@@ -8,6 +8,7 @@ In the harmonic solution with zero disk integral, the coefficient pair multiplyi
 
 ## Depends on
 
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Increasing-radius derivative on a circle](increasing-radius-derivative-on-a-circle.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 

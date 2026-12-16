@@ -77,19 +77,11 @@ theorem op_ancestralRel_iff (s t : h.ι) : h.op.AncestralRel s t ↔ h.Ancestral
 
 instance oppositeCoreProper [h.IsProper] : h.op.IsProper where
   isUniquelyCodimOneFace s := by
-    have h₂ : (h.op.type₂ s).toS = S.opEquiv.symm (h.type₂ s).toS :=
-      congrArg (fun z : A.op.N => z.toS) (h.op_type₂ s)
-    have h₁ : (h.op.type₁ s).toS = S.opEquiv.symm (h.type₁ s).toS :=
-      congrArg (fun z : A.op.N => z.toS) (h.op_type₁ s)
-    exact (congrArg₂ S.IsUniquelyCodimOneFace h₂ h₁).mpr (h.isUniquelyCodimOneFace s).op
+    rw [h.op_type₂ s, h.op_type₁ s]
+    exact (h.isUniquelyCodimOneFace s).op
 
 instance oppositeCoreRegular [h.IsRegular] : h.op.IsRegular where
-  wf := by
-    have he : h.op.AncestralRel = h.AncestralRel := by
-      funext s t
-      exact propext (h.op_ancestralRel_iff s t)
-    rw [he]
-    exact IsRegular.wf h
+  wf := Subrelation.wf (fun {s t} hst => (h.op_ancestralRel_iff s t).mp hst) (IsRegular.wf h)
 
 variable {Y : SSet.{u}} {B : Y.Subcomplex} (e : Y ≅ X) (hA : A.preimage e.hom = B)
 
@@ -158,19 +150,11 @@ theorem ofIso_ancestralRel_iff (s t : h.ι) :
 
 instance isoCoreProper [h.IsProper] : (h.ofIso e hA).IsProper where
   isUniquelyCodimOneFace s := by
-    have h₂ : ((h.ofIso e hA).type₂ s).toS = (S.equivOfIso e).symm (h.type₂ s).toS :=
-      congrArg (fun z : B.N => z.toS) (h.ofIso_type₂ e hA s)
-    have h₁ : ((h.ofIso e hA).type₁ s).toS = (S.equivOfIso e).symm (h.type₁ s).toS :=
-      congrArg (fun z : B.N => z.toS) (h.ofIso_type₁ e hA s)
-    exact (congrArg₂ S.IsUniquelyCodimOneFace h₂ h₁).mpr
-      ((h.isUniquelyCodimOneFace s).of_iso e.symm)
+    rw [h.ofIso_type₂ e hA s, h.ofIso_type₁ e hA s]
+    exact (h.isUniquelyCodimOneFace s).of_iso e.symm
 
 instance isoCoreRegular [h.IsRegular] : (h.ofIso e hA).IsRegular where
-  wf := by
-    have he : (h.ofIso e hA).AncestralRel = h.AncestralRel := by
-      funext s t
-      exact propext (h.ofIso_ancestralRel_iff e hA s t)
-    rw [he]
-    exact IsRegular.wf h
+  wf := Subrelation.wf (fun {s t} hst => (h.ofIso_ancestralRel_iff e hA s t).mp hst)
+    (IsRegular.wf h)
 
 end SSet.Subcomplex.PairingCore

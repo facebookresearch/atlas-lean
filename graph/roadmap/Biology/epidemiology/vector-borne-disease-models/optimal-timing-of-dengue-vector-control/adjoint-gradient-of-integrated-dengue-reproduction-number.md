@@ -22,7 +22,7 @@ One forward solve of the mosquito model and one backward adjoint solve therefore
 
 ## Remarks
 
-The source's claims beyond the statement above. Vajdi, Cohnstaedt, Scoglio and Shakeri (arXiv:2605.12441, Appendix, Theorem A.1): "Assume that $h$ is continuously differentiable with respect to $(x,\dot{x},p)$, that the initial condition does not depend on $p$, and that the objective $F(p)=\int_{0}^{T}R_{0}(x(t;p),t)\,dt$ is continuously differentiable with respect to $x$. Let $\lambda$ solve the adjoint system $\dot{\lambda}^{T}\partial_{\dot{x}}h=\lambda^{T}\big(\partial_{x}h-d_{t}(\partial_{\dot{x}}h)\big)+\partial_{x}R_{0},\qquad\lambda(T)=0$. Then $\frac{dF}{dp}=\int_{0}^{T}\lambda(t)^{T}\,\partial_{p}h(x,\dot{x},p,t)\,dt$." (displays set inline)
+The source's claims beyond the statement above. Vajdi, Cohnstaedt, Scoglio and Shakeri (arXiv:2605.12441, Appendix, Theorem A.1): if $h$ is continuously differentiable in $(x,\dot{x},p)$, the initial data are independent of $p$, and the objective $F(p)=\int_{0}^{T}R_{0}(x(t;p),t)\,dt$ is continuously differentiable in $x$, and if $\lambda$ solves the adjoint system $\dot{\lambda}^{T}\partial_{\dot{x}}h=\lambda^{T}\big(\partial_{x}h-d_{t}(\partial_{\dot{x}}h)\big)+\partial_{x}R_{0},\qquad\lambda(T)=0$, then $\frac{dF}{dp}=\int_{0}^{T}\lambda(t)^{T}\,\partial_{p}h(x,\dot{x},p,t)\,dt$ (displays set inline).
 
 ## Sources
 
