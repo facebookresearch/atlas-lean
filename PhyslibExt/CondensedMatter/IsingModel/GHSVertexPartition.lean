@@ -563,6 +563,7 @@ lemma ghsvp_someSet_weight_eq (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-! ## E. The subset weight -/
 
+omit [DecidableEq V] in
 lemma ghsvp_wJ_negField_flip (E : Finset (Sym2 V)) (J : Sym2 V -> Real)
     (hf : V -> Real) (s : ConfigSpace V) :
     wJ E J (fun x => -hf x) (FieldGhostDict.flipV s) = wJ E J hf s := by
