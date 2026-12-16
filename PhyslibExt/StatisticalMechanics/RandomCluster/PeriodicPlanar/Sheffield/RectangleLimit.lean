@@ -259,7 +259,6 @@ lemma PeriodicGraph.exists_common_pairMergeRadius
   exact ⟨radius, hradius⟩
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 /-- Under a.s. existence and uniqueness of the infinite cluster, radii `radius n ≥ n` making the
 ball merge errors of `(L n, R n i)` smaller than `1/(n+1)` for all `i` in a finite index type. -/
@@ -267,7 +266,7 @@ lemma PeriodicGraph.exists_uniform_pairMergeRadius
     (P : PeriodicGraph V)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ι : Type*} [Fintype ι]
     (L : Nat -> Finset V) (R : Nat -> ι -> Finset V) :
     ∃ radius : Nat -> Nat, ∀ n,
       n ≤ radius n ∧ ∀ i,

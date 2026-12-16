@@ -213,6 +213,7 @@ noncomputable local instance shb_bondwiseDecidableAdj (H : SimpleGraph V) :
 
 /-! ## C. Flux bit configurations and suffix events -/
 
+omit [LinearOrder V] in
 /-- Two copy sets with the same copies outside a cut give the same flux on edges outside the cut. -/
 lemma profileFlux_eq_of_outsideCopies_eq
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
