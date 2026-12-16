@@ -612,7 +612,7 @@ and the intersection number of `L` and the curve at the point is `3`
 
 Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §1, p. 8 (multiplicity, tangent lines,
 nodes) and Remark 1.12, p. 11 (cusps); Chapter II, Theorem 2.4(a), p. 52 (the curve is
-nonsingular if and only if `Δ ≠ 0`); Chapter II, §3, pp. 57–59)][milne2021elliptic]. There, p. 58
+nonsingular if and only if Δ ≠ 0); Chapter II, §3, pp. 57–59)][milne2021elliptic]. There, p. 58
 notes that the point `(0 : 1 : 0)` is nonsingular on every such curve, and p. 59 that the singular
 point is a cusp when `c4 = 0` and a node when `c4 ≠ 0`, citing J. Tate, Invent. Math. 23 (1974),
 p. 182. -/
