@@ -20,7 +20,9 @@ In particular, every eigenspace listed here is one-dimensional; there is no nega
 
 ## Expansion
 
-Attach the sine-zero criterion `Real.sin_eq_zero_iff`, the hyperbolic nonvanishing test `Real.sinh_ne_zero`, and the general negative-parameter solution pair used with the two zero slopes in Lebl’s Example 4.1.4, pp. 191–192.
+- Prove that $\sin x=0$ if and only if $x=n\pi$ for some integer $n$, for every real $x$ (Mathlib, `Real.sin_eq_zero_iff`).
+- Prove that $\sinh x\ne0$ if and only if $x\ne0$, for every real $x$ (Mathlib, `Real.sinh_ne_zero`).
+- Prove that for $\lambda<0$ every solution of $y''+\lambda y=0$ on $[0,\pi]$ has the form $y(t)=A\cosh(\sqrt{-\lambda}\,t)+B\sinh(\sqrt{-\lambda}\,t)$ with real constants $A$ and $B$ (stated without proof in Lebl, 2026, Example 4.1.4, p. 191).
 
 ## Related topics
 
