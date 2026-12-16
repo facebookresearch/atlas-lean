@@ -109,12 +109,6 @@ def values (S : SLSys α) : List (List α) :=
 def sol (S : SLSys α) : ℕ → List α :=
   fun i => (values S).getD i []
 
-/-- Lookup with a proof of the bound is the `getElem` value. -/
-@[deprecated "Use `List.getD_eq_getElem`." (since := "2026-11-12")]
-theorem getD_eq_of_lt {l : List (List α)} {n : ℕ} (h : n < l.length) :
-    l.getD n [] = l[n]'h :=
-  List.getD_eq_getElem _ _ h
-
 /-- The fold preserves its initial segment. -/
 theorem foldl_take (defs : List (Term α ℕ)) (acc : List (List α)) :
     (defs.foldl slStep acc).take acc.length = acc := by
@@ -152,13 +146,6 @@ theorem getD_take_of_lt {l : List (List α)} {n m : ℕ} (h : n < m) (hl : n < l
   rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; exact Nat.lt_min.mpr ⟨h, hl⟩),
     List.getD_eq_getElem _ _ hl]
   exact List.getElem_take (h := by rw [List.length_take]; exact Nat.lt_min.mpr ⟨h, hl⟩)
-
-/-- Lookup in an appended list agrees with lookup below the prefix length. -/
-@[deprecated "Use `List.getD_append`." (since := "2026-11-12")]
-theorem getD_append_of_lt {acc : List (List α)} {x : List α} {j : ℕ}
-    (hj : j < acc.length) :
-    (acc ++ [x]).getD j [] = acc.getD j [] :=
-  List.getD_append _ _ _ _ hj
 
 /-- Lookup in a folded list agrees with lookup in the starting list
 below its length. -/
