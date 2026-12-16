@@ -13,7 +13,7 @@ The *uniform rarity question for large pinned distance fibers* asks whether $F_n
 
 ## Remarks
 
-**Erdős Problem 604.** The question is posed here in the terms of OpenAI's preprint below, not in Erdős's. Erdős Problem 604 asks whether $n$ distinct points $A\subset\mathbb{R}^2$ must always include a point $x\in A$ with $\#\{ d(x,y) : y \in A\} \gg n^{1-o(1)}$, or even with $\gg n/\sqrt{\log n}$, and names it the pinned distance problem, which strengthens [89]. It records that the best bound known is $\gg n^{c-o(1)}$, obtained by Katz and Tardos [KaTa04], with $c=\frac{48-14e}{55-16e}=0.864137\cdots$. The preprint's Corollary 1.2, quoted below, derives from a positive answer for every $s\gt0$ a pin with at least $n^{1-\varepsilon}$ distinct nonzero distances in every sufficiently large $n$-point planar set.
+**Erdős Problem 604.** The question is posed here in the terms of OpenAI's preprint below, not in Erdős's. Erdős Problem 604 asks whether $n$ distinct points $A\subset\mathbb{R}^2$ must always include a point $x\in A$ with $\#\{ d(x,y) : y \in A\} \gg n^{1-o(1)}$, or even with $\gg n/\sqrt{\log n}$, and names it the pinned distance problem, which strengthens [89]. It records that the best bound known is $\gg n^{c-o(1)}$, obtained by Katz and Tardos [KaTa04], with $c=\frac{48-14e}{55-16e}=0.864137\cdots$.
 
 **Known results.**
 
@@ -21,7 +21,7 @@ The *uniform rarity question for large pinned distance fibers* asks whether $F_n
 - Katz and Tardos (Abstract): their note draws together methods from two previous papers, [T] and [K], to improve the lower bound in Erdős's old problem (see e.g. [E],[M],[SzT], and [CSzT]) asking how few distinct distances $n$ distinct points of the plane can determine. Erdős Problem 604 credits them with its best known bound, stated above.
 - Guth and Katz (Abstract): any $N$ points of $\mathbf{R}^2$ determine $c\,\frac{N}{\log N}$ or more distinct distances, which yields the optimal exponent for a question of Erdős. Their count is of the distinct distances between all pairs of points, not of those from one point.
 
-**Unrefereed claims.** OpenAI's preprint "The weak pinned planar distance theorem" (23 September 2026) defines $k_P$ and $F_n(s)$ as above, with $D_x(P)=\{\lVert y-x\rVert_2:y\in P\setminus\{x\}\}$ for a point $x\in P$ (Section 1). Its abstract reads: "We prove the weak pinned Erdős distinct-distance conjecture. For every fixed $\varepsilon\gt0$, all but $o(n)$ points of any $n$-point planar set determine at least $n^{1-\varepsilon}$ distinct nonzero distances." Its Theorem 1.1 reads: "For every fixed $s\gt0$, one has $F_n(s)\longrightarrow0$ as $n\longrightarrow\infty$." Its Corollary 1.2 reads: "For every fixed $\varepsilon\gt0$, $\sup_{P\subset\mathbb{R}^2,\,|P|=n}\frac{|\{x\in P:|D_x(P)|\lt n^{1-\varepsilon}\}|}{n}\longrightarrow0$. In particular, every sufficiently large $n$-point planar set has a pin determining at least $n^{1-\varepsilon}$ distinct nonzero distances." The source is an unrefereed preprint.
+**Unrefereed claims.** OpenAI's preprint "The weak pinned planar distance theorem" (23 September 2026) defines $k_P$ and $F_n(s)$ as above, with $D_x(P)=\{\lVert y-x\rVert_2:y\in P\setminus\{x\}\}$ for a point $x\in P$ (Section 1). The source is an unrefereed preprint.
 
 ## Sources
 

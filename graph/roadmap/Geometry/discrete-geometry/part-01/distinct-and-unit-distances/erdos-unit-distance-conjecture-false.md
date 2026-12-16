@@ -8,7 +8,7 @@ with at least $n^{1+\delta}$ unordered pairs of points of $P$ at distance exactl
 
 **The source's claims beyond the statement above.**
 
-OpenAI, *Planar Point Sets with Many Unit Distances* (2026, unrefereed), abstract: "For a finite planar set $P$, let $\nu(P)$ be the number of unordered unit-distance pairs in $P$, and let $\nu(n)$ be the maximum of $\nu(P)$ over all $n$-point planar sets." Theorem 1.1 (Section 1): "There exists an absolute constant $\delta > 0$ and infinitely many positive integers $n$ for which …" (formulas elided; stated below): $\nu(n) \ge n^{1+\delta}$.
+OpenAI, *Planar Point Sets with Many Unit Distances* (2026, unrefereed), abstract. Theorem 1.1 (Section 1).
 
 PNAS Brief Report (Y. Huang, Proc. Natl. Acad. Sci. USA 123(44), issue date 3 November 2026), "The Erdős Unit Distance Conjecture.": the OpenAI proof (6) disproved the conjecture, showing that some absolute constant $\delta>0$ gives $u(n) \ge n^{1+\delta}$ for an infinite set of positive integers $n$. "Performance and Efficiency": in each of eight separate trials the agent's proofs were fully correct, or nearly so. "AI Use Statement.": the author checked every proof independently and answers for the paper in full.
 
