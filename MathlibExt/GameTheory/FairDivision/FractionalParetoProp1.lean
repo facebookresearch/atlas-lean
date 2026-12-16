@@ -104,7 +104,11 @@ agent $i$ the bundle $A_i$, is weighted PROP1, as defined above, if and only if 
 with share $w_i \, v_i(\gamma)$ for the set $\gamma$ of all items, satisfies one of the
 following: $w_i \, v_i(\gamma) \le v_i(A_i)$;
 $w_i \, v_i(\gamma) \le v_i(A_i \cup \{o\})$ for some item $o \notin A_i$ with $v_i(o) > 0$;
-$w_i \, v_i(\gamma) \le v_i(A_i \setminus \{o\})$ for some item $o \in A_i$ with $v_i(o) < 0$. -/
+$w_i \, v_i(\gamma) \le v_i(A_i \setminus \{o\})$ for some item $o \in A_i$ with $v_i(o) < 0$.
+
+Source: derived here, for weighted PROP1 as defined in [H. Aziz, H. Moulin, F. Sandomirskiy,
+*A polynomial-time algorithm for computing a Pareto optimal and almost proportional allocation*
+(§2, p. 3, numbered as in arXiv:1909.00740v2)][aziz2020pareto]. -/
 theorem isWeightedPROP1_iff [Fintype γ] [DecidableEq ι] [DecidableEq γ] {v : ι → γ → ℝ}
     {w : ι → ℝ} {A : γ → ι} :
     IsWeightedPROP1 v w A ↔ ∀ i, w i * bundleValue v i Finset.univ ≤ value v A i ∨
