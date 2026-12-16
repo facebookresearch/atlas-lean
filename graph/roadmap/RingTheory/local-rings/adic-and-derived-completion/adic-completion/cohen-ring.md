@@ -7,6 +7,10 @@ A *Cohen ring* is a discrete valuation ring $\Lambda$ that is complete and has u
 - [Discrete valuation rings](discrete-valuation-ring.md)
 - [Complete discrete valuation rings with a specified uniformizer](complete-discrete-valuation-ring.md)
 
+## Proof depends on
+
+None.
+
 ## Remarks
 
 - If $\Lambda$ is a Cohen ring with uniformizer $p$, its residue field $\Lambda/p\Lambda$ has characteristic $p$.
