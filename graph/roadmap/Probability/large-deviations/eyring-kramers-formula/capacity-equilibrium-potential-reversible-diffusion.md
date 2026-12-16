@@ -1,6 +1,6 @@
 # Capacity and equilibrium potential of a reversible diffusion
 
-Let $\Omega \subseteq \mathbb{R}^d$ be open and $F \in C^2(\Omega)$, and let $\varepsilon > 0$. The generator is the linear elliptic operator $L_\varepsilon = -\varepsilon e^{F/\varepsilon} \nabla \cdot e^{-F/\varepsilon} \nabla = -\varepsilon \Delta + (\nabla F, \nabla)$, with initial domain $C^2(\Omega)$. It is symmetric on $L^2(\Omega, e^{-F/\varepsilon}\,dx)$ with Dirichlet boundary conditions, so $e^{-F/\varepsilon}\,dx$ is the reversible invariant measure with respect to Lebesgue measure. Call a set regular when its complement is a region with continuously differentiable boundary.
+Let $\Omega \subseteq \mathbb{R}^d$ be open and $F \in C^2(\Omega)$, and let $\varepsilon > 0$. The generator is the [linear](../../../Algebra/modules/linear-map.md) elliptic operator $L_\varepsilon = -\varepsilon e^{F/\varepsilon} \nabla \cdot e^{-F/\varepsilon} \nabla = -\varepsilon \Delta + (\nabla F, \nabla)$, with initial domain $C^2(\Omega)$. It is symmetric on $L^2(\Omega, e^{-F/\varepsilon}\,dx)$ with Dirichlet boundary conditions, so $e^{-F/\varepsilon}\,dx$ is the reversible invariant measure with respect to Lebesgue measure. Call a set regular when its complement is a region with continuously differentiable boundary.
 
 For $\lambda \in \mathbb{C}$, the Dirichlet Green function $G^{\Omega}_\lambda(x, y)$ is the kernel of the inverse of $L_\varepsilon - \lambda$ with Dirichlet boundary conditions, so that for compactly supported continuous $g$ the solution of $(L_\varepsilon - \lambda)f = g$ in $\Omega$ with $f = 0$ on $\Omega^c$ is $f(x) = \int_\Omega G^{\Omega}_\lambda(x, y) g(y)\,dy$.
 
@@ -8,7 +8,7 @@ Let $A, D \subset \mathbb{R}^d$ be regular with $(A \cup D)^c \subset \mathrm{do
 
 ## Depends on
 
-None.
+- [Linear map](../../../Algebra/modules/linear-map.md)
 
 ## Proof depends on
 
