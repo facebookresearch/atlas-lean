@@ -16,10 +16,6 @@ Then $f \circ g$ is a Möbius transformation of $\hat{\mathbb{C}}$, with coeffic
 
 - [Matrix of a Möbius transformation on the projective line](matrix-of-a-mobius-transformation-on-the-projective-line.md)
 
-## Expansion
-
-Prove that $f \circ g$ is the Möbius transformation with coefficient matrix $M_f M_g$ (Lebl, §1.4, which leaves it to the exercises).
-
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=23), v1.10, §1.4, pp. 23–24, the sentence that every invertible $2 \times 2$ matrix corresponds to an LFT and the paragraph that LFTs form a group under composition (the Möbius group).
