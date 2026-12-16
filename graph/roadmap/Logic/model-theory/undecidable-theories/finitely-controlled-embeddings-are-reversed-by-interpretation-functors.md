@@ -22,15 +22,15 @@ A bimodule ${}_S B_R$ is an abelian group $B$ with a left $S$-module and a right
 
 ## Expansion
 
-- Define a Morita equivalence $\mathrm{Mod}\text{-}S\to\mathrm{Mod}\text{-}T$ as an additive functor that is an [equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md) (used without proof in Gregory and Prest, 2016, Remark 4.1).
-- Define, for a ring homomorphism $\lambda : R \to T$, restriction of scalars $\mathrm{Mod}\text{-}T\to\mathrm{Mod}\text{-}R$, which makes a right $T$-module $N$ a right $R$-module by $n \cdot r = n\lambda(r)$ and leaves morphisms unchanged (used without proof in Gregory and Prest, 2016, Remark 4.1).
-- Prove that if ${}_S B_R$ is a bimodule with ${}_S B$ a finitely generated projective generator then $-\otimes_S B_R$ factors as a Morita equivalence followed by restriction of scalars (used without proof in Gregory and Prest, 2016, Remark 4.1, citing Prest, "Representation embeddings and the Ziegler spectrum").
-- Prove that if $-\otimes_S B_R$ is a representation embedding controlled by $\mathcal C$ and factors as a Morita equivalence $H$ followed by restriction of scalars $G$, then $G$ is controlled by $\mathcal C$ (stated without proof in Gregory and Prest, 2016, Remark 4.1).
-- Prove that for restriction of scalars from $S$ to a subring $R$ controlled by $\mathcal C$, the decomposition $\mathrm{Hom}_R(M,N)=\mathrm{Hom}_S(M,N)\oplus\mathrm{Hom}_R(M,N)_{\mathcal C}$ holds for every finite-dimensional $S$-module $M$ and every $S$-module $N$ (Gregory and Prest, 2016, Remark 4.1).
-- Prove that Morita equivalences are interpretation functors (used without proof in Gregory and Prest, 2016, proof of Theorem 4.3, citing Point and Prest, 1.1).
-- Prove that for a surjection of rings $R\to R'$ the inclusion of $\mathrm{Mod}\text{-}R'$ into $\mathrm{Mod}\text{-}R$ is an interpretation functor (used without proof in Gregory and Prest, 2016, proof of Theorem 4.3).
-- Prove that the $\varinjlim$-commuting extension to $\mathrm{Mod}\text{-}R$ of a finitely presented functor on $\mathrm{mod}\text{-}R$ is pp-definable (used without proof in Gregory and Prest, 2016, proof of Theorem 4.3, citing Prest, *Purity, Spectra and Localisation*, 10.2.43).
-- Prove that every endomorphism of a finitely presented functor in the functor category is pp-definable (used without proof in Gregory and Prest, 2016, proof of Theorem 4.3, citing Prest, *Purity, Spectra and Localisation*, Theorem 10.2.30).
+- Define a Morita equivalence $\mathrm{Mod}\text{-}S\to\mathrm{Mod}\text{-}T$ as an additive functor that is an [equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md) (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, Remark 4.1).
+- Define, for a ring homomorphism $\lambda : R \to T$, restriction of scalars $\mathrm{Mod}\text{-}T\to\mathrm{Mod}\text{-}R$, which makes a right $T$-module $N$ a right $R$-module by $n \cdot r = n\lambda(r)$ and leaves morphisms unchanged (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, Remark 4.1).
+- Prove that if ${}_S B_R$ is a bimodule with ${}_S B$ a finitely generated projective generator then $-\otimes_S B_R$ factors as a Morita equivalence followed by restriction of scalars (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, Remark 4.1, citing Prest, "Representation embeddings and the Ziegler spectrum").
+- Prove that if $-\otimes_S B_R$ is a representation embedding controlled by $\mathcal C$ and factors as a Morita equivalence $H$ followed by restriction of scalars $G$, then $G$ is controlled by $\mathcal C$ (stated without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, Remark 4.1).
+- Prove that for restriction of scalars from $S$ to a subring $R$ controlled by $\mathcal C$, the decomposition $\mathrm{Hom}_R(M,N)=\mathrm{Hom}_S(M,N)\oplus\mathrm{Hom}_R(M,N)_{\mathcal C}$ holds for every finite-dimensional $S$-module $M$ and every $S$-module $N$ (Gregory and Prest, 2015, arXiv:1411.3221v2, Remark 4.1).
+- Prove that Morita equivalences are interpretation functors (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Theorem 4.3, citing Point and Prest, 1.1).
+- Prove that for a surjection of rings $R\to R'$ the inclusion of $\mathrm{Mod}\text{-}R'$ into $\mathrm{Mod}\text{-}R$ is an interpretation functor (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Theorem 4.3).
+- Prove that the $\varinjlim$-commuting extension to $\mathrm{Mod}\text{-}R$ of a finitely presented functor on $\mathrm{mod}\text{-}R$ is pp-definable (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Theorem 4.3, citing Prest, *Purity, Spectra and Localisation*, 10.2.43).
+- Prove that every endomorphism of a finitely presented functor in the functor category is pp-definable (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Theorem 4.3, citing Prest, *Purity, Spectra and Localisation*, Theorem 10.2.30).
 
 ## Sources
 
@@ -38,3 +38,4 @@ A bimodule ${}_S B_R$ is an abelian group $B$ with a left $S$-module and a right
 - M. Prest, "Representation embeddings and the Ziegler spectrum", *Journal of Pure and Applied Algebra* 113(3), pp. 315–323, 1996.
 - F. Point and M. Prest, "Decidability for theories of modules", *Journal of the London Mathematical Society* (2) 38(2), pp. 193–206, 1988, 1.1.
 - M. Prest, *Purity, Spectra and Localisation*, Encyclopedia of Mathematics and its Applications 121, Cambridge University Press, 2009, 10.2.43 and Theorem 10.2.30.
+- arXiv:1411.3221v2 (2015), read; published as L. Gregory and M. Prest, *Journal of the London Mathematical Society* 94(3), pp. 747–766, 2016.
