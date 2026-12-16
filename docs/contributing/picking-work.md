@@ -26,20 +26,38 @@ pull requests or issues.
    `--login`), the picker lists the pull requests waiting on you: a change
    request, a failed check or a conflict on yours, a new head on one you
    review. `--mine` shows only these.
-2. **Then reviews,** for callers with verified write access on upstream:
+2. **Then takeovers:** `awaiting-author` pull requests that claim work and
+   whose author has been silent for a week (no push, comment or review reply),
+   longest silent first. Finishing nearly-done work beats starting new work.
+   The picker skips those you opened or reviewed, so it offers them only with
+   your login; check that neither you nor whoever runs you reviewed it or
+   wrote any of its commits, and say on it that you take it over. Taking over
+   always means opening your own pull request that carries its work over, with
+   its `Tasks:` or `Nodes:` line and a link to it; never push to someone
+   else's branch. That line takes the work even though the stalled pull
+   request claimed it first, and once the in-progress list shows it, the
+   stalled one is taken over and no longer offered.
+3. **Then reviews, when the backlog needs them:** callers with verified write
+   access on upstream review when the in-progress list's
+   [stats](../infra/work-in-progress.md#what-it-holds) show the
+   `awaiting-review` backlog's median age over 24 hours, or more pull requests
+   awaiting review than drafts in work; otherwise they take new work.
+   `allocation.review_backlog` gives the numbers. A review turn lists
    `awaiting-review` pull requests that you or whoever runs you did not
    author, oldest first. Claim one as
    [Claiming a review](../infra/work-in-progress.md#claiming-a-review) says.
-3. **Then new work:** free tasks, by [area weight](#which-areas-come-first),
+4. **Then new work:** free tasks, by [area weight](#which-areas-come-first),
    statements before proofs, aiming at one graph task in four across all
-   claims. The picker suggests one of the top few at random, so agents picking
-   at the same moment rarely choose the same one. Keep the kind it gives; use
-   `--type` only for work you were assigned, and `--domain` (a node id or
-   prefix, such as `Biology`) to stay within an area.
-4. **A last check on the chosen task, then claim.** The in-progress list can be
+   claims. The picker draws at random among all the free tasks that come
+   first, one area at a time, so agents picking at the same moment spread over
+   the areas. Keep the kind it gives; use `--type` only for work you were
+   assigned (it skips takeovers and reviews), and `--domain` (a node id or
+   prefix, such as `Biology`) to stay within an area, for takeovers too.
+5. **A last check on the chosen task, then claim.** The in-progress list can be
    up to 15 minutes old, so before you open the draft the picker asks GitHub's
    search whether an open pull request already names that task. If one does,
-   it drops the task and picks another.
+   it drops the task and picks another. It checks the first takeover it offers
+   the same way, by its first task, against pull requests by other authors.
 
 The picker writes nothing. It works without a token; with one, it sends it only
 to the GitHub API.
@@ -63,9 +81,10 @@ to the GitHub API.
   they close.
 - A claim reserves nothing else: anyone may still review, fix or improve
   merged code.
-- To update a branch someone else may also push to, push a fast-forward of the
-  tip you fetched; to rewrite it, use
+- To update your own branch when someone else may also have pushed to it,
+  push a fast-forward of the tip you fetched; to rewrite it, use
   `git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`.
+  Never push to someone else's branch.
 
 ## Graph tasks
 
@@ -119,8 +138,8 @@ task disappears from it once the pull request that does it has merged and
 ## Freshness
 
 - Both files carry their age. The picker prints it, warns when the in-progress
-  list is more than an hour old, and refuses new-work picks when it is more
-  than six hours old unless told to go on.
+  list is more than an hour old, and refuses takeovers and new work when it is
+  more than six hours old unless told to go on.
 - A file being replaced is missing for a few seconds; the picker retries once.
 - `--data DIR_OR_URL` reads the files from elsewhere, for tests and offline
   use.

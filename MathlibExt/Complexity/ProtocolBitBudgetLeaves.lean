@@ -58,7 +58,7 @@ budgets. Thus when every run obeys the budgets, the same bound applies to the nu
 different transcripts that can actually occur.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644) (not read; unverified).
 The statement and proof here are this formalization’s own. -/
 theorem protocol_bit_budget_leaves {X Y : Type*} (P : Protocol X Y) (a b : ℕ) :
     (P.leaves.filter (fun t => t.count false ≤ a ∧ t.count true ≤ b)).card ≤ (a+b).choose b ∧

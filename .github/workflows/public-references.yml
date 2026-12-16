@@ -14,12 +14,19 @@ permissions:
   contents: read
   pull-requests: read
 
-concurrency:
-  group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
-
 jobs:
   public-references:
+    # Only what can change the content a pull request would publish: a new or changed head, or an edit of its title
+    # or body. A closed pull request's events, and an edit that only retargets the base (whose new commits in range
+    # are already on a branch of this repository), run nothing: after a big landing they come by the hundred.
+    if: >-
+      github.event_name == 'merge_group'
+      || (github.event.pull_request.state == 'open'
+          && (github.event.action != 'edited' || github.event.changes.title || github.event.changes.body))
+    # On the job, so that a run this condition skips takes no slot and cancels no scan.
+    concurrency:
+      group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

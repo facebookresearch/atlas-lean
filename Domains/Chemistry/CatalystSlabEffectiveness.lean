@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Domains.Chemistry.Transport.CatalystSlab
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 
 /-!
 # Internal effectiveness factor of a first-order catalyst slab
@@ -187,39 +188,13 @@ private lemma g_bounds (φ : ℝ) (hφ : 0 < φ) :
   rw [div_mul_cancel₀ _ hφ.ne'] at hmul
   exact sub_pos.mp hmul
 
-private lemma tanh_atTop : Tendsto Real.tanh atTop (𝓝 1) := by
-  have h21 : Tendsto (fun x : ℝ ↦ 2 * x) atTop atTop :=
-    tendsto_id.const_mul_atTop two_pos
-  have he : Tendsto (fun x : ℝ ↦ Real.exp (2 * x)) atTop atTop :=
-    Real.tendsto_exp_atTop.comp h21
-  have he1 : Tendsto (fun x : ℝ ↦ Real.exp (2 * x) + 1) atTop atTop :=
-    tendsto_atTop_add_const_right atTop 1 he
-  have h0 : Tendsto (fun x : ℝ ↦ 2 / (Real.exp (2 * x) + 1)) atTop (𝓝 0) :=
-    he1.const_div_atTop 2
-  have h1 : Tendsto (fun x : ℝ ↦ 1 - 2 / (Real.exp (2 * x) + 1)) atTop (𝓝 1) := by
-    have h := (tendsto_const_nhds (x := (1:ℝ))).sub h0
-    simpa using h
-  have heq : (fun x : ℝ ↦ 1 - 2 / (Real.exp (2 * x) + 1)) =ᶠ[atTop] Real.tanh := by
-    apply Eventually.of_forall
-    intro x
-    simp only [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, Real.exp_neg]
-    rw [show (2:ℝ) * x = x + x by ring, Real.exp_add]
-    have hE : Real.exp x ≠ 0 := (Real.exp_pos x).ne'
-    have hsum : Real.exp x + (Real.exp x)⁻¹ ≠ 0 :=
-      ne_of_gt (add_pos (Real.exp_pos x) (inv_pos.mpr (Real.exp_pos x)))
-    have hexp1 : Real.exp x * Real.exp x + 1 ≠ 0 :=
-      ne_of_gt (add_pos (mul_pos (Real.exp_pos x) (Real.exp_pos x)) zero_lt_one)
-    field_simp [hE, hsum, hexp1]
-    ring
-  exact Tendsto.congr' heq h1
-
 private lemma phi_mul_g : Tendsto (fun φ : ℝ ↦ φ * (Real.tanh φ / φ)) atTop (𝓝 1) := by
   have heq : Real.tanh =ᶠ[atTop] (fun φ : ℝ ↦ φ * (Real.tanh φ / φ)) := by
     filter_upwards [eventually_ne_atTop (0:ℝ)] with φ hφ
     have hcalc : φ * (Real.tanh φ / φ) = Real.tanh φ := by
       rw [mul_comm, div_mul_cancel₀ _ hφ]
     exact hcalc.symm
-  exact Tendsto.congr' heq tanh_atTop
+  exact Tendsto.congr' heq tendsto_tanh_atTop
 
 private lemma g_isEquiv :
     Asymptotics.IsEquivalent atTop (fun φ : ℝ ↦ Real.tanh φ / φ) (fun φ : ℝ ↦ 1 / φ) := by
@@ -230,17 +205,10 @@ private lemma g_isEquiv :
     have hφ' : (1:ℝ) / φ ≠ 0 := one_div_ne_zero hφ
     simp only [Pi.div_apply]
     rw [eq_div_iff hφ', mul_one_div]
-  exact Tendsto.congr' heq tanh_atTop
-
-private lemma hasDeriv_tanh_one : HasDerivAt Real.tanh 1 0 := by
-  have h := (Real.hasDerivAt_sinh 0).div (Real.hasDerivAt_cosh 0) (ne_of_gt (Real.cosh_pos 0))
-  rw [Real.sinh_zero, Real.cosh_zero] at h
-  simp only [mul_one, mul_zero, sub_zero, one_pow, div_one] at h
-  exact h.congr_of_eventuallyEq (Eventually.of_forall fun x ↦
-    (Real.tanh_eq_sinh_div_cosh x).trans (Pi.div_apply _ _ _).symm)
+  exact Tendsto.congr' heq tendsto_tanh_atTop
 
 private lemma g_nhdsNE : Tendsto (fun φ : ℝ ↦ Real.tanh φ / φ) (𝓝[≠] (0:ℝ)) (𝓝 1) := by
-  have h := hasDeriv_tanh_one.tendsto_slope
+  have h := (show HasDerivAt Real.tanh 1 0 by simpa using hasDerivAt_tanh 0).tendsto_slope
   have heq : (slope Real.tanh 0) =ᶠ[𝓝[≠] (0:ℝ)] (fun φ : ℝ ↦ Real.tanh φ / φ) := by
     filter_upwards [self_mem_nhdsWithin] with φ hφ
     simp only [slope, Real.tanh_zero, sub_zero]

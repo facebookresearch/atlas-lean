@@ -118,9 +118,6 @@ theorem chapter8Phi_eq_entry12Qgammaintegers (x : ℂ) :
     chapter8PhiTerm_eq_entry12Qgammaintegers]
 
 private lemma chapter8PhiTermNormBound (x : ℂ) (hx0 : x ≠ 0)
-    (hpoles : ∀ k : ℕ,
-      x ≠ 1 / ((k + 1 : ℕ) : ℂ) ∧
-        x ≠ -(1 / ((k + 1 : ℕ) : ℂ)))
     (j : ℕ)
     (hbig : (2 : ℝ) ≤ ((((j + 1 : ℕ)) : ℝ) * ‖x‖) ^ 2) :
     ‖chapter8PhiTerm x j‖ ≤ (4 / ‖x‖ ^ 3) * (1 / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
@@ -140,33 +137,6 @@ private lemma chapter8PhiTermNormBound (x : ℂ) (hx0 : x ≠ 0)
     rw [hcdef, norm_mul, Complex.norm_natCast]
   have hkRpos : (0 : ℝ) < kR := by linarith
   have hcpos : (0 : ℝ) < ‖c‖ := by rw [hcnorm]; positivity
-  have hDne : (c ^ 3 - c) ≠ 0 := by
-    have hk : ((j + 1 : ℕ) : ℂ) ≠ 0 := hkC
-    have h1 := (hpoles j).1
-    have h2 := (hpoles j).2
-    have hc0 : c ≠ 0 := mul_ne_zero hk hx0
-    have hc1 : c ≠ 1 := by
-      intro h
-      apply h1
-      have : x = 1 / kC := by
-        rw [hcdef] at h
-        field_simp at h ⊢
-        linear_combination h
-      rwa [hkdef] at this
-    have hcm1 : c ≠ -1 := by
-      intro h
-      apply h2
-      have : x = -(1 / kC) := by
-        rw [hcdef] at h
-        field_simp at h ⊢
-        linear_combination h
-      rwa [hkdef] at this
-    have hfac : c ^ 3 - c = c * (c - 1) * (c + 1) := by ring
-    have hsub : c - 1 ≠ 0 := by intro h; apply hc1; linear_combination h
-    have hadd : c + 1 ≠ 0 := by intro h; apply hcm1; linear_combination h
-    rw [hfac]
-    exact mul_ne_zero (mul_ne_zero hc0 hsub) hadd
-  have hDpos : (0 : ℝ) < ‖c ^ 3 - c‖ := norm_pos_iff.mpr hDne
   have hnorm2 : ‖(2 : ℂ) / (c ^ 3 - c)‖ = 2 / ‖c ^ 3 - c‖ := by
     rw [norm_div]
     norm_num
@@ -207,10 +177,7 @@ private lemma chapter8PhiTermNormBound (x : ℂ) (hx0 : x ≠ 0)
               _ = kR ^ 3 := by ring
           exact this
 
-private lemma chapter8PhiSummable (x : ℂ) (hx0 : x ≠ 0)
-    (hpoles : ∀ k : ℕ,
-      x ≠ 1 / ((k + 1 : ℕ) : ℂ) ∧
-        x ≠ -(1 / ((k + 1 : ℕ) : ℂ))) :
+private lemma chapter8PhiSummable (x : ℂ) (hx0 : x ≠ 0) :
     Summable (chapter8PhiTerm x) := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx0
   set C : ℝ := 4 / ‖x‖ ^ 3 with hCdef
@@ -246,7 +213,7 @@ private lemma chapter8PhiSummable (x : ℂ) (hx0 : x ≠ 0)
       apply mul_le_mul_of_nonneg_right hle (le_of_lt hr)
     apply pow_le_pow_left₀ (by positivity) hle2 2
   have hbig : (2 : ℝ) ≤ ((((j + 1 : ℕ)) : ℝ) * ‖x‖) ^ 2 := le_trans hN0 hmono
-  simpa [hCdef] using chapter8PhiTermNormBound x hx0 hpoles j hbig
+  simpa [hCdef] using chapter8PhiTermNormBound x hx0 j hbig
 
 private lemma chapter8GammaOneDivAvoid (x : ℂ) (hx0 : x ≠ 0)
     (hpoles : ∀ k : ℕ,
@@ -763,7 +730,7 @@ theorem ramanujan_part1_ch8_entry11_qgammafunctional_digamma
       Complex.Gamma (1 - 1 / x) ≠ 0 ∧
       Complex.digamma (1 / x) + Complex.digamma (1 - 1 / x) =
         -2 * (Real.eulerMascheroniConstant : ℂ) - x * chapter8Phi x := by
-  refine ⟨chapter8PhiSummable x hx0 hpoles, ?_, ?_, ?_⟩
+  refine ⟨chapter8PhiSummable x hx0, ?_, ?_, ?_⟩
   · exact Complex.Gamma_ne_zero (fun m => chapter8GammaOneDivAvoid x hx0 hpoles m)
   · exact Complex.Gamma_ne_zero (fun m => chapter8GammaOneSubAvoid x hpoles m)
   · have hzU : (1 / x : ℂ) ∈ U := z_mem_U x hx0 hpoles
@@ -778,7 +745,7 @@ theorem ramanujan_part1_ch8_entry11_qgammafunctional_digamma
         = (fun j : ℕ => -x * chapter8PhiTerm x j) :=
       funext hterm_eq
     rw [hfun_eq] at hcomb
-    have hPhiSum := chapter8PhiSummable x hx0 hpoles
+    have hPhiSum := chapter8PhiSummable x hx0
     have hPhiHas := hPhiSum.hasSum
     have hMul := hPhiHas.mul_left (-x)
     have hEq : digF (1 / x) + digF (-(1 / x))
