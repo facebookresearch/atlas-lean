@@ -31,7 +31,7 @@ are the real numbers `n uᵢ`, so the formula holds at every such `k`.
 ## References
 
 * [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
-  (§2.1, p. 33, and Definition 2.28, pp. 61–62)][pemantle2024analytic]
+  (§2.1, p. 33, and Definition 2.28, pp. 61–62)][pemantle2024acsv]
 -/
 
 @[expose] public section
