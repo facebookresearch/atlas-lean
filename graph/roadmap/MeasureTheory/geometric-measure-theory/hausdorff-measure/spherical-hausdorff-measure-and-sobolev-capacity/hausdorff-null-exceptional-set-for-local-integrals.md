@@ -10,6 +10,7 @@ has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal
 
 ## Depends on
 
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md): defines the real powers appearing in the statement.
 - [Spherical Hausdorff measure from ball radii](spherical-hausdorff-measure-from-ball-radii.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
