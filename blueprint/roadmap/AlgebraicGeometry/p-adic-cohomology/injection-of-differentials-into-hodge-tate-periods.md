@@ -34,6 +34,4 @@ Théorème 1′); and its injectivity (3.5–3.7). 3.3 refers to an embedding $X
 
 - J.-M. Fontaine, *Formes différentielles et modules de Tate des variétés abéliennes sur les corps locaux*,
   Invent. Math. 65 (1982), 379–409, <https://gdz.p.sub.uni-goettingen.de/en/id/PPN356556735_0065>:
-  Théorème 2′, 3.2, p. 388, which places the construction of $\rho^0_X$ in 3.3–3.4 and its injectivity in
-  3.5–3.7; 0.1 and 0.3–0.4, pp. 379–380; §1.1, p. 381; §3, p. 387. Fontaine's $K$ is more general (0.1);
-  this page states the case of a finite extension of $\mathbb{Q}_p$.
+  Théorème 2′ and 3.2, p. 388; 3.3–3.7; 0.1 and 0.3–0.4, pp. 379–380; §1.1, p. 381; §3, p. 387.
