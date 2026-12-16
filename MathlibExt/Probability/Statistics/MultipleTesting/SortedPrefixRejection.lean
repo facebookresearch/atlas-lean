@@ -13,39 +13,39 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
-# The pooled local-index-of-significance procedure
+# The sorted-prefix rejection set and its false discovery rate
 
-In a genome-wide association study whose chromosomes are split into regions, each region with its
-own hidden Markov model of the association states of its SNPs, the *local index of significance*
-(LIS) of a SNP is the posterior probability that the SNP is not associated with the disease. The
-pooled procedure ranks the LIS values of all SNPs of all regions and chromosomes together and
-rejects the longest nonempty initial run of the ranking whose mean LIS is at most the level
-$\alpha$, and nothing when there is none (`pooledLISRejections`). When each LIS is the conditional
-probability, given all z-values, that its hypothesis is null, the procedure controls the false
-discovery rate at every level $\alpha \ge 0$
-(`integral_falseDiscoveryProportion_pooledLISRejections_le`).
+Given real numbers $\mathrm{LIS}_1, \dots, \mathrm{LIS}_L$ attached to $L$ hypotheses, typically
+local indices of significance (the posterior probabilities that the hypotheses are null), the
+sorted-prefix rule ranks the values increasingly and rejects the longest nonempty initial run of the
+ranking whose mean value is at most the level $\alpha$, and nothing when there is none
+(`sortedPrefixRejections`). When each value is the conditional probability, given the data, that
+its hypothesis is null, the rule controls the false discovery rate at every level $\alpha \ge 0$,
+under any joint law of the hypotheses and the data
+(`integral_falseDiscoveryProportion_sortedPrefixRejections_le`). This is the cutoff step of the
+pooled local-index-of-significance procedures of genome-wide association studies, which pool the
+indices of the hypotheses of all regions and chromosomes before ranking them.
 
 ## Main definitions
 
-* `pooledLISRejections lis α`: the hypotheses that the pooled procedure rejects at level $\alpha$
-  from the indices of significance `lis`.
+* `sortedPrefixRejections lis α`: the hypotheses that the sorted-prefix rule rejects at level
+  $\alpha$ from the values `lis`.
 
 ## Main results
 
-* `integral_falseDiscoveryProportion_pooledLISRejections_le`: if each index of significance is a
-  version of the conditional probability, given the data, that its hypothesis is null, then the
-  expected false discovery proportion of the pooled procedure is at most $\alpha$, for every
-  $\alpha \ge 0$.
+* `integral_falseDiscoveryProportion_sortedPrefixRejections_le`: if each value is a version of the
+  conditional probability, given the data, that its hypothesis is null, then the expected false
+  discovery proportion of the sorted-prefix rule is at most $\alpha$, for every $\alpha \ge 0$.
 
 ## Implementation notes
 
-* The hypotheses of all regions and chromosomes are pooled into `Fin L`. Tied values are ranked in
-  increasing order of index (`Tuple.sort`).
+* Tied values are ranked in increasing order of index (`Tuple.sort`).
 * The length of the rejected run is `bayesFDRCount` applied to the values $1 - \mathrm{LIS}$ of the
   ranked hypotheses: the largest $i \ge 1$ such that the first $i$ hypotheses of the ranking have
-  mean index of significance at most $\alpha$, or $0$ when there is none.
+  mean value at most $\alpha$, or $0$ when there is none.
 * The data take values in any measurable space, and the law of the hypotheses and the data is any
-  law; the hidden Markov models of the regions enter only through the conditional probabilities.
+  law; models of the data, such as the hidden Markov models of the regions in the source, enter
+  only through the conditional probabilities.
 * Not stated here: the source's claim, in its Theorem 1, on the global false non-discovery rate of
   the procedure.
 
@@ -59,32 +59,31 @@ discovery rate at every level $\alpha \ge 0$
 
 @[expose] public section
 
-namespace Domains.Biology.StatisticalGenetics.AssociationTests.PooledLocalIndexOfSignificance
+namespace MathlibExt.Probability.Statistics.MultipleTesting
 
-open MeasureTheory Finset MathlibExt.Probability.Statistics.MultipleTesting
+open MeasureTheory Finset
 
 variable {L : ℕ}
 
-/-- **Pooled local-index-of-significance procedure.** Let $\mathrm{LIS}_1, \dots, \mathrm{LIS}_L$
-be the local indices of significance of $L$ hypotheses $H_1, \dots, H_L$, pooled over all regions
-and chromosomes, and let $\alpha$ be a level. Rank the values increasingly,
-$\mathrm{LIS}_{(1)} \le \dots \le \mathrm{LIS}_{(L)}$, tied values in increasing order of their
-index, with hypotheses $H_{(1)}, \dots, H_{(L)}$. The procedure rejects $H_{(1)}, \dots, H_{(l)}$,
-where $l$ is the largest $i$ with $1 \le i \le L$ and
-$\frac1i \sum_{j=1}^{i} \mathrm{LIS}_{(j)} \le \alpha$, and rejects nothing when there is no such
-$i$.
+/-- **Sorted-prefix rejection set.** Let $\mathrm{LIS}_1, \dots, \mathrm{LIS}_L$ be real numbers
+attached to $L$ hypotheses $H_1, \dots, H_L$ (in applications, their local indices of significance,
+the posterior probabilities that they are null), and let $\alpha$ be a level. Rank the values
+increasingly, $\mathrm{LIS}_{(1)} \le \dots \le \mathrm{LIS}_{(L)}$, tied values in increasing order
+of their index, with hypotheses $H_{(1)}, \dots, H_{(L)}$. The rejection set is
+$\{H_{(1)}, \dots, H_{(l)}\}$, where $l$ is the largest $i$ with $1 \le i \le L$ and
+$\frac1i \sum_{j=1}^{i} \mathrm{LIS}_{(j)} \le \alpha$, and it is empty when there is no such $i$.
 
 Source: J. Xiao, W. Zhu and J. Guo, *BMC Bioinformatics* 14 (2013), 282, Methods, the pooled FDR
-control procedure, Steps 2 and 3, which state it for the plug-in indices of significance of all
-regions of all chromosomes; here the indices are any real numbers, and the order of tied values is
-fixed here. -/
-noncomputable def pooledLISRejections (lis : Fin L → ℝ) (α : ℝ) : Finset (Fin L) :=
+control procedure, Steps 2 and 3, where the procedure is stated for the plug-in local indices of
+significance of all regions of all chromosomes; here the values are any real numbers, and the order
+of tied values is fixed here. -/
+noncomputable def sortedPrefixRejections (lis : Fin L → ℝ) (α : ℝ) : Finset (Fin L) :=
   (firstCalls L (bayesFDRCount (fun i => 1 - lis (Tuple.sort lis i)) α)).map
     (Tuple.sort lis).toEmbedding
 
 -- The rejected hypotheses have total index of significance at most `α` times their number.
-private theorem sum_le_mul_card (lis : Fin L → ℝ) {α : ℝ} (hα : 0 ≤ α) :
-    ∑ j ∈ pooledLISRejections lis α, lis j ≤ α * (pooledLISRejections lis α).card := by
+private theorem sum_sortedPrefixRejections_le_mul_card (lis : Fin L → ℝ) {α : ℝ} (hα : 0 ≤ α) :
+    ∑ j ∈ sortedPrefixRejections lis α, lis j ≤ α * (sortedPrefixRejections lis α).card := by
   set σ := Tuple.sort lis
   set p : Fin L → ℝ := fun i => 1 - lis (σ i) with hpdef
   have hp : Antitone p := fun i j hij => by
@@ -95,11 +94,11 @@ private theorem sum_le_mul_card (lis : Fin L → ℝ) {α : ℝ} (hα : 0 ≤ α
   have h := (bayesFDRCount_spec hp hα).1
   set k := bayesFDRCount p α with hkdef
   have hk : k ≤ L := Nat.findGreatest_le L
-  have hsum : ∑ j ∈ pooledLISRejections lis α, lis j = ∑ i ∈ firstCalls L k, lis (σ i) := by
-    simp only [pooledLISRejections, sum_map, Equiv.toEmbedding_apply]
+  have hsum : ∑ j ∈ sortedPrefixRejections lis α, lis j = ∑ i ∈ firstCalls L k, lis (σ i) := by
+    simp only [sortedPrefixRejections, sum_map, Equiv.toEmbedding_apply]
     rfl
-  have hcard : (pooledLISRejections lis α).card = k := by
-    simp only [pooledLISRejections, card_map]
+  have hcard : (sortedPrefixRejections lis α).card = k := by
+    simp only [sortedPrefixRejections, card_map]
     exact card_firstCalls hk
   rw [hsum, hcard]
   unfold posteriorExpectedFDR at h
@@ -111,7 +110,7 @@ private theorem sum_le_mul_card (lis : Fin L → ℝ) {α : ℝ} (hα : 0 ≤ α
   · rwa [div_le_iff₀ (by exact_mod_cast hpos)] at h
 
 -- The rankings with a given order are a measurable set.
-private theorem measurableSet_sort_eq (σ : Equiv.Perm (Fin L)) :
+private theorem measurableSet_tupleSort_eq (σ : Equiv.Perm (Fin L)) :
     MeasurableSet {v : Fin L → ℝ | Tuple.sort v = σ} := by
   have hset : {v : Fin L → ℝ | Tuple.sort v = σ} =
       {v | (∀ i j, i ≤ j → v (σ i) ≤ v (σ j)) ∧
@@ -145,9 +144,9 @@ private theorem measurableSet_bayesFDRCount_eq (σ : Equiv.Perm (Fin L)) (α : �
     (Measurable.forall fun n => measurable_const.imp (measurable_const.imp (hP n).not)))
 
 -- Each possible rejection set is taken on a measurable set of values.
-private theorem measurableSet_pooledLISRejections_eq (α : ℝ) (S : Finset (Fin L)) :
-    MeasurableSet {v : Fin L → ℝ | pooledLISRejections v α = S} := by
-  have hset : {v : Fin L → ℝ | pooledLISRejections v α = S} =
+private theorem measurableSet_sortedPrefixRejections_eq (α : ℝ) (S : Finset (Fin L)) :
+    MeasurableSet {v : Fin L → ℝ | sortedPrefixRejections v α = S} := by
+  have hset : {v : Fin L → ℝ | sortedPrefixRejections v α = S} =
       ⋃ σ : Equiv.Perm (Fin L), ⋃ k : ℕ, ({v : Fin L → ℝ | Tuple.sort v = σ} ∩
         {v | bayesFDRCount (fun i => 1 - v (σ i)) α = k} ∩
           {_v | (firstCalls L k).map σ.toEmbedding = S}) := by
@@ -160,45 +159,45 @@ private theorem measurableSet_pooledLISRejections_eq (α : ℝ) (S : Finset (Fin
       change Tuple.sort v = σ at hσ
       change bayesFDRCount (fun i => 1 - v (σ i)) α = k at hk
       change (firstCalls L k).map σ.toEmbedding = S at hS
-      change pooledLISRejections v α = S
+      change sortedPrefixRejections v α = S
       subst hσ
       rw [← hS, ← hk]
       rfl
   rw [hset]
   exact MeasurableSet.iUnion fun σ => MeasurableSet.iUnion fun k =>
-    ((measurableSet_sort_eq σ).inter (measurableSet_bayesFDRCount_eq σ α k)).inter
+    ((measurableSet_tupleSort_eq σ).inter (measurableSet_bayesFDRCount_eq σ α k)).inter
       (MeasurableSet.const _)
 
 -- A real function of the rejection set is a measurable function of the values.
-private theorem measurable_comp_pooledLISRejections (α : ℝ) (h : Finset (Fin L) → ℝ) :
-    Measurable fun v : Fin L → ℝ => h (pooledLISRejections v α) := by
+private theorem measurable_comp_sortedPrefixRejections (α : ℝ) (h : Finset (Fin L) → ℝ) :
+    Measurable fun v : Fin L → ℝ => h (sortedPrefixRejections v α) := by
   classical
-  have hfun : (fun v : Fin L → ℝ => h (pooledLISRejections v α)) = fun v =>
-      ∑ S : Finset (Fin L), {w : Fin L → ℝ | pooledLISRejections w α = S}.indicator
+  have hfun : (fun v : Fin L → ℝ => h (sortedPrefixRejections v α)) = fun v =>
+      ∑ S : Finset (Fin L), {w : Fin L → ℝ | sortedPrefixRejections w α = S}.indicator
         (fun _ => h S) v := by
     funext v
-    rw [Finset.sum_eq_single (pooledLISRejections v α)]
-    · exact (Set.indicator_of_mem (f := fun _ : Fin L → ℝ => h (pooledLISRejections v α))
-        (show v ∈ {w : Fin L → ℝ | pooledLISRejections w α = pooledLISRejections v α} from
+    rw [Finset.sum_eq_single (sortedPrefixRejections v α)]
+    · exact (Set.indicator_of_mem (f := fun _ : Fin L → ℝ => h (sortedPrefixRejections v α))
+        (show v ∈ {w : Fin L → ℝ | sortedPrefixRejections w α = sortedPrefixRejections v α} from
           rfl)).symm
     · intro S _ hS
       exact Set.indicator_of_notMem (f := fun _ : Fin L → ℝ => h S)
-        (show v ∉ {w : Fin L → ℝ | pooledLISRejections w α = S} from
-          fun (hv : pooledLISRejections v α = S) => hS hv.symm)
+        (show v ∉ {w : Fin L → ℝ | sortedPrefixRejections w α = S} from
+          fun (hv : sortedPrefixRejections v α = S) => hS hv.symm)
     · simp
   rw [hfun]
   exact Finset.measurable_sum _ fun S _ =>
-    measurable_const.indicator (measurableSet_pooledLISRejections_eq α S)
+    measurable_const.indicator (measurableSet_sortedPrefixRejections_eq α S)
 
-/-- **The pooled local-index-of-significance procedure controls the false discovery rate.** Let
-$\mu$ be a probability measure on a space of outcomes $\omega$, let the data $Z$ (the z-values of
-$L$ hypotheses $H_1, \dots, H_L$) be a measurable map from the outcomes to a measurable space, whose
-points we write $z$, and let $H_0(\omega) \subseteq \{1, \dots, L\}$ be the set of true null
-hypotheses, with every event $\{j \in H_0\}$ measurable. Let the indices of significance
-$\mathrm{LIS}(z) = (\mathrm{LIS}_1(z), \dots, \mathrm{LIS}_L(z)) \in \mathbb R^L$ depend measurably
-on $z$, with $\mathrm{LIS}_j(Z)$ a version of the conditional probability $\mu(j \in H_0 \mid Z)$
-for every $j$. For a level $\alpha \ge 0$, let $R(\omega)$ be the set of hypotheses that the pooled
-procedure rejects from $\mathrm{LIS}(Z(\omega))$: rank the indices increasingly,
+/-- **The sorted-prefix rejection set controls the false discovery rate.** Let $\mu$ be a
+probability measure on a space of outcomes $\omega$, let the data $Z$ be a measurable map from the
+outcomes to a measurable space, whose points we write $z$, and let
+$H_0(\omega) \subseteq \{1, \dots, L\}$ be the set of true null hypotheses among $L$ hypotheses
+$H_1, \dots, H_L$, with every event $\{j \in H_0\}$ measurable. Let the local indices of
+significance $\mathrm{LIS}(z) = (\mathrm{LIS}_1(z), \dots, \mathrm{LIS}_L(z)) \in \mathbb R^L$
+depend measurably on $z$, with $\mathrm{LIS}_j(Z)$ a version of the conditional probability
+$\mu(j \in H_0 \mid Z)$ for every $j$. For a level $\alpha \ge 0$, let $R(\omega)$ be the
+sorted-prefix rejection set of $\mathrm{LIS}(Z(\omega))$: rank the indices increasingly,
 $\mathrm{LIS}_{(1)} \le \dots \le \mathrm{LIS}_{(L)}$, tied values in increasing order of their
 index, with hypotheses $H_{(1)}, \dots, H_{(L)}$, and reject $H_{(1)}, \dots, H_{(l)}$, where $l$ is
 the largest $i$ with $1 \le i \le L$ and $\frac1i \sum_{k=1}^{i} \mathrm{LIS}_{(k)} \le \alpha$, or
@@ -207,21 +206,22 @@ $\mathbb E_\mu\big[|R \cap H_0| / \max(|R|, 1)\big] \le \alpha$, where $\mathbb 
 expectation under $\mu$ and $|\cdot|$ counts elements.
 
 Source: J. Xiao, W. Zhu and J. Guo, *BMC Bioinformatics* 14 (2013), 282, Methods, Theorem 1,
-which states that the procedure controls the global FDR at level $\alpha$ for its multi-region
-hidden Markov model with known change points and numbers of components, and Additional file 1, the
-proof of the validity part of Theorem 1, which conditions on all z-values. Here the law of the
-hypotheses and the data is any law. Not stated here: the procedure applied to the indices of
-significance of each region given only the z-values of that region, as in the source's Step 1. -/
-theorem integral_falseDiscoveryProportion_pooledLISRejections_le {Ω 𝒵 : Type*}
+which states that the pooled procedure controls the global FDR at level $\alpha$ for its
+multi-region hidden Markov model with known change points and numbers of components, and
+Additional file 1, the proof of the validity part of Theorem 1, which conditions on all z-values.
+Here the law of the hypotheses and the data is any law. Not stated here: the procedure applied to
+the indices of significance of each region given only the z-values of that region, as in the
+source's Step 1. -/
+theorem integral_falseDiscoveryProportion_sortedPrefixRejections_le {Ω 𝒵 : Type*}
     [mΩ : MeasurableSpace Ω] [mZ : MeasurableSpace 𝒵] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (Z : Ω → 𝒵) (hZ : Measurable Z) (H0 : Ω → Finset (Fin L))
     (hH0 : ∀ j, MeasurableSet {ω | j ∈ H0 ω}) (lis : 𝒵 → Fin L → ℝ) (hlis : Measurable lis)
     (hcond : ∀ j, μ[{ω | j ∈ H0 ω}.indicator (fun _ => (1 : ℝ)) | mZ.comap Z] =ᵐ[μ]
       fun ω => lis (Z ω) j)
     {α : ℝ} (hα : 0 ≤ α) :
-    ∫ ω, falseDiscoveryProportion (H0 ω) (pooledLISRejections (lis (Z ω)) α) ∂μ ≤ α := by
+    ∫ ω, falseDiscoveryProportion (H0 ω) (sortedPrefixRejections (lis (Z ω)) α) ∂μ ≤ α := by
   classical
-  set R : Ω → Finset (Fin L) := fun ω => pooledLISRejections (lis (Z ω)) α with hRdef
+  set R : Ω → Finset (Fin L) := fun ω => sortedPrefixRejections (lis (Z ω)) α with hRdef
   set w : Finset (Fin L) → Fin L → ℝ :=
     fun S j => (if j ∈ S then (1 : ℝ) else 0) / max (S.card : ℝ) 1 with hwdef
   set g : Fin L → Ω → ℝ := fun j => {ω | j ∈ H0 ω}.indicator (fun _ => (1 : ℝ)) with hgdef
@@ -238,7 +238,7 @@ theorem integral_falseDiscoveryProportion_pooledLISRejections_le {Ω 𝒵 : Type
     refine sum_congr rfl fun j _ => ?_
     by_cases hj : j ∈ H0 ω <;> by_cases hjR : j ∈ R ω <;> simp [g, w, hj, hjR]
   have hw_meas : ∀ j, StronglyMeasurable[mZ.comap Z] fun ω => w (R ω) j := fun j =>
-    (((measurable_comp_pooledLISRejections α fun S => w S j).comp hlis).comp
+    (((measurable_comp_sortedPrefixRejections α fun S => w S j).comp hlis).comp
       (comap_measurable Z)).stronglyMeasurable
   have hw_bound : ∀ j ω, ‖w (R ω) j‖ ≤ 1 := fun j ω => by
     have hle : (1 : ℝ) ≤ max ((R ω).card : ℝ) 1 := le_max_right _ _
@@ -282,7 +282,7 @@ theorem integral_falseDiscoveryProportion_pooledLISRejections_le {Ω 𝒵 : Type
     rcases (R ω).eq_empty_or_nonempty with hR | hR
     · simp [hR, hα]
     · rw [max_eq_left (by exact_mod_cast hR.card_pos), div_le_iff₀ (by exact_mod_cast hR.card_pos)]
-      exact sum_le_mul_card (lis (Z ω)) hα
+      exact sum_sortedPrefixRejections_le_mul_card (lis (Z ω)) hα
   calc ∫ ω, falseDiscoveryProportion (H0 ω) (R ω) ∂μ
       = ∫ ω, ∑ j, g j ω * w (R ω) j ∂μ := integral_congr_ae (ae_of_all _ hfdp)
     _ = ∑ j, ∫ ω, g j ω * w (R ω) j ∂μ := integral_finsetSum _ fun j _ => hint1 j
@@ -292,4 +292,4 @@ theorem integral_falseDiscoveryProportion_pooledLISRejections_le {Ω 𝒵 : Type
         (integrable_const α) hpt
     _ = α := by simp
 
-end Domains.Biology.StatisticalGenetics.AssociationTests.PooledLocalIndexOfSignificance
+end MathlibExt.Probability.Statistics.MultipleTesting
