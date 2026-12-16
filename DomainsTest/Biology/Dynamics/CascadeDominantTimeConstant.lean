@@ -20,7 +20,7 @@ response is `e^{-t} - e^{-2t}`, and its ratio to `e^{-t}` tends to `1`.
 
 namespace DomainsTest.Biology.Dynamics.CascadeDominantTimeConstant
 
-open MathlibExt.Biology.Dynamics.LinearCascade Filter Finset
+open Domains.Biology.Dynamics.LinearCascade Filter Finset
 open scoped Topology
 
 example : StrictAnti (![2, 1] : Fin 2 → ℝ) := by
