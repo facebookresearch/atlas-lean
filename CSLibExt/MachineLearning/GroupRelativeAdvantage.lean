@@ -115,9 +115,6 @@ every function, measurable or not, converted to a real number, so $0$ when that 
 infinite. The integral $\mu_{\alpha,r}(x)$ is the Bochner integral, $0$ when
 $r(x, \cdot)$ is not integrable against $\alpha_x$; $\sqrt{t} = 0$ for $t < 0$, and $t / 0 = 0$.
 
-In Lean the family is `α : X → Measure Y`, the reward `r : X → Y → ℝ`, the variance is Mathlib's
-`variance (r x) (α x)` and $\sigma_{\alpha,r,\varepsilon}(x)$ is `normalizer α r ε x`.
-
 Source: Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil,
 J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights into On-Policy and
 Off-Policy Training*, ICLR 2026, Section 3, equation (2), for the distributions
@@ -180,9 +177,6 @@ the group mean and the empirical variance with divisor $G$; $\sqrt{t} = 0$ for $
 and both are $0$ for an empty group. In group relative policy optimization the rewards are
 $r_i = r(x, y_i)$ for $G \ge 2$ responses $y_1, \dots, y_G$ to a prompt $x$, drawn independently
 from the distribution $\alpha(\cdot \mid x)$ of a sampling policy.
-
-In Lean the rewards are `r : ι → ℝ`, the group mean is `sampleMean r` and the empirical variance
-`sampleVar r`.
 
 Source: Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil,
 J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights into On-Policy and
