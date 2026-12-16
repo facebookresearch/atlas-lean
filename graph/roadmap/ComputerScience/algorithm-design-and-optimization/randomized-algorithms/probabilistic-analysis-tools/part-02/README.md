@@ -1,5 +1,7 @@
-# Probabilistic analysis tools (part 2 of 3)
+# Part 2 of 3
 
+- [Expected cut weight of pairwise independent fair bits](integral-cut-weight-of-pairwise.md)
+- [Expected cut weight of independent fair bits](integral-cut-weight-of-i-indep-fun.md)
 - [The random cut is a 1/2-approximation in expectation](max-cut-weight-le-two-mul-integral.md)
 - [Equal bits cut nothing](integral-cut-weight-const.md)
 - [Expected cut weight under the fair law](integral-cut-weight-fair-law.md)
@@ -18,5 +20,3 @@
 - [Timeout one Sided](timeout-one-sided.md)
 - [Timeout error mul le](timeout-error-mul-le.md)
 - [Timeout error le inv](timeout-error-le-inv.md)
-- [Truncate at budget](truncate-at-budget.md)
-- [Timeout at floor](timeout-at-floor.md)

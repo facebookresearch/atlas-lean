@@ -1,5 +1,7 @@
-# Probabilistic analysis tools (part 3 of 3)
+# Part 3 of 3
 
+- [Truncate at budget](truncate-at-budget.md)
+- [Timeout at floor](timeout-at-floor.md)
 - [Las Vegas to monte Carlo](las-vegas-to-monte-carlo.md)
 - [Retry Prefix mass](retry-prefix-mass.md)
 - [Retry eventually](retry-eventually.md)

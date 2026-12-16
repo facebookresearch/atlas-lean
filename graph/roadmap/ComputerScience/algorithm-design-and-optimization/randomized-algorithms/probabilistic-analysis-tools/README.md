@@ -4,7 +4,9 @@
 
 - [Error amplification by independent repetition](part-01/error-amplification-by-independent-repetition.md)
 - [Distributional Johnson–Lindenstrauss lemma](part-01/distributional-johnsonlindenstrauss-lemma.md)
-- [Las Vegas and Monte Carlo algorithms](part-01/las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](part-01/las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
+- [Las Vegas computation at a fixed input](part-01/las-vegas-and-monte-carlo-algorithms.md)
+- [Monte Carlo computation at a fixed input](part-01/monte-carlo-computation-at-a-fixed-input.md)
 - [The coordinates of a random subset are independent](part-01/i-indep-fun-random-subset-law.md)
 - [Marginals of a random subset](part-01/random-subset-law-real-eval-eq-true.md)
 - [The fair random subset](part-01/fair-law.md)
@@ -20,11 +22,11 @@
 - [Chi Square Ratio measure le one sub](part-01/chi-square-ratio-measure-le-one-sub.md)
 - [Chi Square Ratio measure ge one add](part-01/chi-square-ratio-measure-ge-one-add.md)
 - [Linearity for the random cut weight](part-01/integral-cut-weight.md)
-- [Expected cut weight of pairwise independent fair bits](part-01/integral-cut-weight-of-pairwise.md)
-- [Expected cut weight of independent fair bits](part-01/integral-cut-weight-of-i-indep-fun.md)
 
 ## [Part 2 of 3](part-02/README.md)
 
+- [Expected cut weight of pairwise independent fair bits](part-02/integral-cut-weight-of-pairwise.md)
+- [Expected cut weight of independent fair bits](part-02/integral-cut-weight-of-i-indep-fun.md)
 - [The random cut is a 1/2-approximation in expectation](part-02/max-cut-weight-le-two-mul-integral.md)
 - [Equal bits cut nothing](part-02/integral-cut-weight-const.md)
 - [Expected cut weight under the fair law](part-02/integral-cut-weight-fair-law.md)
@@ -43,11 +45,11 @@
 - [Timeout one Sided](part-02/timeout-one-sided.md)
 - [Timeout error mul le](part-02/timeout-error-mul-le.md)
 - [Timeout error le inv](part-02/timeout-error-le-inv.md)
-- [Truncate at budget](part-02/truncate-at-budget.md)
-- [Timeout at floor](part-02/timeout-at-floor.md)
 
 ## [Part 3 of 3](part-03/README.md)
 
+- [Truncate at budget](part-03/truncate-at-budget.md)
+- [Timeout at floor](part-03/timeout-at-floor.md)
 - [Las Vegas to monte Carlo](part-03/las-vegas-to-monte-carlo.md)
 - [Retry Prefix mass](part-03/retry-prefix-mass.md)
 - [Retry eventually](part-03/retry-eventually.md)

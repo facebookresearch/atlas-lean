@@ -1,8 +1,10 @@
-# Probabilistic analysis tools (part 1 of 3)
+# Part 1 of 3
 
 - [Error amplification by independent repetition](error-amplification-by-independent-repetition.md)
 - [Distributional Johnson–Lindenstrauss lemma](distributional-johnsonlindenstrauss-lemma.md)
-- [Las Vegas and Monte Carlo algorithms](las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
+- [Las Vegas computation at a fixed input](las-vegas-and-monte-carlo-algorithms.md)
+- [Monte Carlo computation at a fixed input](monte-carlo-computation-at-a-fixed-input.md)
 - [The coordinates of a random subset are independent](i-indep-fun-random-subset-law.md)
 - [Marginals of a random subset](random-subset-law-real-eval-eq-true.md)
 - [The fair random subset](fair-law.md)
@@ -18,5 +20,3 @@
 - [Chi Square Ratio measure le one sub](chi-square-ratio-measure-le-one-sub.md)
 - [Chi Square Ratio measure ge one add](chi-square-ratio-measure-ge-one-add.md)
 - [Linearity for the random cut weight](integral-cut-weight.md)
-- [Expected cut weight of pairwise independent fair bits](integral-cut-weight-of-pairwise.md)
-- [Expected cut weight of independent fair bits](integral-cut-weight-of-i-indep-fun.md)
