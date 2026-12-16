@@ -72,7 +72,7 @@ example : key.encrypt (61 * 3) = key.encrypt 61 * key.encrypt 3 := key.encrypt_m
 
 /-- Decryption is multiplicative too. -/
 example : key.decrypt (2790 * 1752) = key.decrypt 2790 * key.decrypt 1752 :=
-  key.decrypt_mul 2790 1752
+  mul_pow (2790 : ZMod key.n) 1752 key.d
 
 /-- Mauling the ciphertext `2790` of `65` with the public encryption of `2` gives a ciphertext
 that decrypts to `130`. -/

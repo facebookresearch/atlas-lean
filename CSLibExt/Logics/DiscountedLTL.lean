@@ -111,11 +111,6 @@ theorem witnessScore_le_untilScore (weight left right : ℕ → unitInterval) (n
     witnessScore weight left right n ≤ untilScore weight left right :=
   le_iSup (witnessScore weight left right) n
 
-/-- A bound on every witness score is a bound on the aggregate score. -/
-theorem untilScore_le (weight left right : ℕ → unitInterval) {b : unitInterval}
-    (h : ∀ n, witnessScore weight left right n ≤ b) : untilScore weight left right ≤ b :=
-  iSup_le h
-
 /-- With an immediate witness, only the right operand's weighted value matters. -/
 theorem witnessScore_zero (weight left right : ℕ → unitInterval) :
     witnessScore weight left right 0 = weight 0 * right 0 := by
@@ -184,7 +179,7 @@ theorem untilScore_truthValue (l r : ℕ → Prop) :
     rw [← hs]
     exact witnessScore_le_untilScore _ _ _ n
   · rw [truthValue_false h]
-    refine le_antisymm (untilScore_le _ _ _ fun n => ?_) bot_le
+    refine le_antisymm (iSup_le fun n => ?_) bot_le
     rw [witnessScore, one_mul]
     by_cases hr : r n
     · have hl : ¬∀ j : Fin n, l j := fun hall => h ⟨n, hr, hall⟩

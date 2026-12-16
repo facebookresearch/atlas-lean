@@ -15,7 +15,7 @@
 - [Interior centered Simplex nonempty](interior-centered-simplex-nonempty.md)
 - [Interior lattice points](interior-lattice-points.md)
 - [Membership in the interior lattice points](mem-interior-lattice-points.md)
-- [Positive real volume](volume-real-pos-of-is-compact-of-nonempt.md)
+- [Real conversion of a positive finite extended nonnegative real is positive](volume-real-pos-of-is-compact-of-nonempt.md)
 - [Coordinate formula for the barycenter](set-average-id-apply.md)
 - [Lattice-centered body](is-lattice-centered-body.md)
 - [Lattice-centered bodies by first moments](is-lattice-centered-body-iff.md)

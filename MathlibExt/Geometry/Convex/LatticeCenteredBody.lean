@@ -59,12 +59,6 @@ def interiorLatticePoints {n : ℕ} (K : Set (Fin n → ℝ)) : Set (Fin n → �
 @[simp] theorem mem_interiorLatticePoints {n : ℕ} {K : Set (Fin n → ℝ)} {z : Fin n → ℤ} :
     z ∈ interiorLatticePoints K ↔ (fun i => (z i : ℝ)) ∈ interior K := Iff.rfl
 
-/-- **Positive real volume.** A compact set $K \subseteq \mathbb{R}^n$ with nonempty interior
-has strictly positive real Lebesgue volume. -/
-theorem volume_real_pos_of_isCompact_of_nonempty_interior {n : ℕ} {K : Set (Fin n → ℝ)}
-    (hK : IsCompact K) (hInt : (interior K).Nonempty) : 0 < volume.real K :=
-  ENNReal.toReal_pos (Measure.measure_pos_of_nonempty_interior volume hInt).ne' hK.measure_lt_top.ne
-
 /-- **Coordinate formula for the barycenter.** For a compact set $K \subseteq \mathbb{R}^n$, the
 $i$th coordinate of the Lebesgue set average of the identity is $V(K)^{-1}\int_K x_i\,dx$, where
 $V(K)$ is the real Lebesgue volume. If $V(K)=0$, the inverse and the resulting coordinate are zero.
@@ -101,8 +95,10 @@ theorem isLatticeCenteredBody_iff {n : ℕ} {K : Set (Fin n → ℝ)} :
     refine ⟨hConv, hComp, hInt, fun i => ?_, hLattice⟩
     have hi := congrFun hCenter i
     rw [setAverage_id_apply hComp, Pi.zero_apply] at hi
-    exact (mul_eq_zero.mp hi).resolve_left
-      (inv_ne_zero (volume_real_pos_of_isCompact_of_nonempty_interior hComp hInt).ne')
+    have hvol : 0 < volume.real K :=
+      ENNReal.toReal_pos (Measure.measure_pos_of_nonempty_interior volume hInt).ne'
+        hComp.measure_lt_top.ne
+    exact (mul_eq_zero.mp hi).resolve_left (inv_ne_zero hvol.ne')
   · rintro ⟨hConv, hComp, hInt, hMoments, hLattice⟩
     refine ⟨hConv, hComp, hInt, funext fun i => ?_, hLattice⟩
     rw [setAverage_id_apply hComp, hMoments i, mul_zero, Pi.zero_apply]

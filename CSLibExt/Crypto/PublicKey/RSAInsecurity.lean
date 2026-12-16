@@ -21,7 +21,6 @@ This file records two standard reasons why it is not a secure encryption scheme.
   `encrypt (m₁ * m₂) = encrypt m₁ * encrypt m₂` in `ZMod n`, for every pair of messages, including
   messages not coprime to `n`. Hence anyone holding only the public key can turn a ciphertext of
   an unknown `m` into a ciphertext of `m * r` for any chosen `r` (`Key.decrypt_mul_encrypt`).
-  `Key.decrypt_mul` is the same statement for decryption.
 * **Textbook RSA is not eavesdropping-secure** (Katz and Lindell, Section 11.2.1).
   The generic eavesdropping experiment for deterministic public-key encryption and the
   re-encryption adversary live in `CSLibExt.Crypto.PublicKey.DeterministicEav`; that adversary
@@ -68,11 +67,6 @@ multiplicative, `(m₁ m₂) ^ e = m₁ ^ e m₂ ^ e` in `ZMod n`, for all messa
 theorem encrypt_mul (m₁ m₂ : ZMod key.n) :
     key.encrypt (m₁ * m₂) = key.encrypt m₁ * key.encrypt m₂ :=
   mul_pow m₁ m₂ key.e
-
-/-- Decryption of textbook RSA is multiplicative as well (Katz and Lindell, Section 11.5.1). -/
-theorem decrypt_mul (c₁ c₂ : ZMod key.n) :
-    key.decrypt (c₁ * c₂) = key.decrypt c₁ * key.decrypt c₂ :=
-  mul_pow c₁ c₂ key.d
 
 /-- **Mauling a ciphertext** (Katz and Lindell, Section 11.5.1): multiplying a ciphertext `c` of
 `m` by the encryption of a chosen `r`, which needs only the public key, gives a ciphertext that

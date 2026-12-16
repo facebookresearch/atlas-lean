@@ -3,7 +3,7 @@
 ## Malleability
 
 - [Malleability of textbook RSA](encrypt-mul.md)
-- [RSA decryption is multiplicative](decrypt-mul.md)
+- [Power of a product in a commutative monoid](decrypt-mul.md)
 - [Mauling a ciphertext](decrypt-mul-encrypt.md)
 
 ## Textbook RSA is not eavesdropping-secure

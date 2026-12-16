@@ -1,4 +1,4 @@
-# Positive real volume
+# Real conversion of a positive finite extended nonnegative real is positive
 
-A compact set $K \subseteq \mathbb{R}^n$ with nonempty interior
-has strictly positive real Lebesgue volume.
+For any extended nonnegative real number $a \in [0, \infty]$ with $a \ne 0$ and $a \ne \infty$,
+its real value is strictly positive.
