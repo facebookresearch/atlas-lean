@@ -2,10 +2,6 @@
 
 A [model](increasing-domain-models.md) $\mathcal{M} = (W, D, \delta, R, \rho)$ for B-FOML is a *constant domain model* if $\delta(w) = D$ for every world $w \in W$.
 
-## Remarks
-
-The source writes: "A *constant domain* model is one where $D_w = D^{\mathcal{M}}$ for any $w \in W^{\mathcal{M}}$. Note that constant domain models are special cases of increasing domain models." (p. 43:5).
-
 ## Depends on
 
 - [Increasing domain models for B-FOML](increasing-domain-models.md)
