@@ -335,8 +335,8 @@ A job produces $x$ and pays its wage $w$, and an unemployed worker gets $z$, for
 $z$. A job ends at rate $s \ge 0$, and every worker, employed or not, meets a firm at rate
 $\lambda \ge 0$. The wage of the firm met follows a probability law $\mu$ on $\mathbb R$ that
 gives no mass outside $[w_{\min}, w_{\max}]$, and a worker moves to that firm whenever its wage is
-at least the worker's current wage. Let $F(w) = \mu((-\infty, w])$ be the law's distribution function and
-$F(w^-) = \mu((-\infty, w))$ its left limit, and let
+at least the worker's current wage. Let $F(w) = \mu((-\infty, w])$ be the law's distribution
+function and $F(w^-) = \mu((-\infty, w))$ its left limit, and let
 $$\Delta(w) = \int_z^w \frac{dt}{r + s + \lambda (1 - F(t))}$$
 for every real $w$, an oriented integral that is negative for $w < z$; the rate in it is at
 least $r$. The construction gives the value of an unemployed worker,
