@@ -47,7 +47,7 @@ private theorem sum_prod_univ {α : Type*} [Fintype α] {n : ℕ}
   have hh := Finset.sum_prod_piFinset (Finset.univ : Finset α) g
   rwa [Fintype.piFinset_univ] at hh
 
-private theorem weight_sum {α : Type*} [Fintype α] [DecidableEq α] (p : PMF α) {n : ℕ} :
+private theorem weight_sum {α : Type*} [Fintype α] (p : PMF α) {n : ℕ} :
     ∑ x : Fin n → α, ∏ i, (p (x i)).toReal = 1 := by
   have h := sum_prod_univ (fun _ : Fin n => fun b => (p b).toReal)
   calc ∑ x : Fin n → α, ∏ i, (p (x i)).toReal
@@ -59,7 +59,7 @@ private theorem weight_nonneg {α : Type*} (p : PMF α) {n : ℕ}
     (x : Fin n → α) : 0 ≤ ∏ i, (p (x i)).toReal :=
   Finset.prod_nonneg (fun _ _ => ENNReal.toReal_nonneg)
 
-private theorem sum_weighted_factor {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
+private theorem sum_weighted_factor {α : Type*} [Fintype α] {n : ℕ}
     (f : Fin n → α → ℝ) (j : Fin n) (h : α → ℝ) :
     ∑ x : Fin n → α, (∏ k, f k (x k)) * h (x j)
       = (∑ b, f j b * h b) * ∏ k ∈ Finset.univ.erase j, (∑ b, f k b) := by

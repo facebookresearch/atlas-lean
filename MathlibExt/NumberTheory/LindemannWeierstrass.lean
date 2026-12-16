@@ -501,7 +501,6 @@ private theorem lw_reflect {K : IntermediateField ℚ ℂ}
 open Classical in
 /-- Integer weights on the support. -/
 private theorem lw_weights {K : IntermediateField ℚ ℂ}
-    [FiniteDimensional ℚ K] [IsGalois ℚ K]
     (E₄ : AddMonoidAlgebra ℚ K) (hev : lw_evQ E₄ = 0)
     (hinv : ∀ τ : (K ≃ₐ[ℚ] K),
       AddMonoidAlgebra.mapDomainRingHom ℚ (τ : K →+ K) E₄ = E₄)

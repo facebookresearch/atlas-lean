@@ -490,7 +490,7 @@ theorem biot_existsUnique {n m : Type*} [Fintype n] [Fintype m]
 `C = 0`, `df = 0`), a solution forces the source `s` to lie in
 the range of `H`. -/
 theorem biot_source_mem_range_of_no_dynamics {n m : Type*}
-    [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
+    [Fintype n] [Fintype m]
     {K : Matrix n n ℝ} {H : Matrix m m ℝ}
     {s : m → ℝ} {u : ℝ → n → ℝ} {p : ℝ → m → ℝ}
     (hsat : SatisfiesBiotRateSystem K 0 0 H 0 s u p) :
