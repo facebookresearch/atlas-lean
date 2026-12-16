@@ -15,3 +15,6 @@ For an observing sequence, start with a [parallax distance](stellar-observables/
 - [Hydrostatic reduction for degenerate stars](hydrostatic-reduction-for-degenerate-stars/README.md)
 - [Ideal white dwarf mass scaling](ideal-white-dwarf-mass-scaling/README.md)
 - [Gravitational lensing](gravitational-lensing/README.md)
+- [Astrophysical fluid dynamics, accretion and blast waves](astrophysical-fluids-and-accretion/README.md)
+- [Astrophysical magnetohydrodynamics, dynamos and shock acceleration](magnetohydrodynamics-and-particle-acceleration/README.md)
+- [Astrophysical radiative transfer and high-energy processes](radiative-transfer-and-high-energy/README.md)
