@@ -24,9 +24,10 @@ open scoped ComplexConjugate
 
 variable {n : ℕ}
 
-/-- **Independent Takagi blocks.** For a given nonnegative diagonal $d$, choose a complex
-unitary on the indices where $d_i=0$, and a real orthogonal matrix on each positive level
-set. If a level set is empty its block is the unique empty matrix. -/
+/-- **Independent Takagi blocks.** For a real vector $d=(d_1,\ldots,d_n)$: a complex unitary
+matrix indexed by $\{i : d_i=0\}$ and, for each real $t>0$, a real orthogonal matrix indexed by
+$\{i : d_i=t\}$. Indices with $d_i<0$ carry no block. When no index has $d_i=t$, the block is
+the unique empty matrix. -/
 @[ext] public structure TakagiBlocks (d : Fin n → ℝ) where
   /-- The complex unitary block on the zero level set. -/
   zeroBlock : unitaryGroup {i // d i = 0} ℂ
@@ -143,9 +144,10 @@ private lemma blocks_unit (B : TakagiBlocks d) (t : ℝ) :
     · simp [blocks, h, hp, cast_orth]
     · simp [blocks, h, hp]
 
-/-- **Matrix assembled from the Takagi blocks.** Place each chosen block on its own level set
-and use zero entries between distinct level sets. Real orthogonal entries are cast to complex
-numbers. The diagonal is assumed nonnegative in the classification theorem. -/
+/-- **Matrix assembled from the Takagi blocks.** The complex $n\times n$ matrix $Q$ with
+$Q_{ij}=0$ when $d_i\ne d_j$. When $d_i=d_j=0$, $Q_{ij}$ is the $(i,j)$ entry of the unitary
+block. When $d_i=d_j>0$, it is the $(i,j)$ entry of the real orthogonal block of level $d_i$, as
+a complex number. When $d_i=d_j<0$, where no block is chosen, $Q_{ij}=0$. -/
 @[expose] public noncomputable def matrix (B : TakagiBlocks d) : Matrix (Fin n) (Fin n) ℂ := by
   classical exact of fun i j => if h : d j = d i then
     (if hz : d i = 0 then B.zeroBlock ⟨i, hz⟩ ⟨j, h.trans hz⟩ else
@@ -272,9 +274,11 @@ public theorem takagiFactor_iff_unique_blocks (d : Fin n → ℝ) (hd : ∀ i, 0
     change act (U * Q) D = act U D
     rw [act_mul]; exact congrArg (act U) ((condition Q d hd).mpr (matrix_good B))
 
-/-- **Column signs for simple positive Takagi data.** For pairwise distinct strictly positive
-singular values and unitary factors $U,V$, the two ordered Takagi products agree if and only
-if each column of $V$ is independently the corresponding column of $U$ or its negative.
+/-- **Column signs for simple positive Takagi data.** Let $d_1,\ldots,d_n$ be pairwise distinct
+positive reals, in any order, and $D=\operatorname{diag}(d_1,\ldots,d_n)$. For unitary $U,V$,
+$VDV^{\mathsf T}=UDU^{\mathsf T}$ if and only if $V=U\operatorname{diag}(s_1,\ldots,s_n)$ with
+every $s_i\in\{1,-1\}$, that is, each column of $V$ is the corresponding column of $U$ or its
+negative.
 
 Source: L. Dieci, A. Papini and A. Pugliese, *Takagi Factorization of Matrices Depending on
 Parameters and Locating Degeneracies of Singular Values*, SIAM J. Matrix Anal. Appl. 43 (2022),
@@ -314,10 +318,13 @@ public theorem takagiFactor_simple_iff_signs (d : Fin n → ℝ) (hp : ∀ i, 0 
     · subst j; rw [diagonal_apply_eq]; rcases hs i with h | h <;> simp [h]
     · rw [diagonal_apply_ne _ e]; rfl
 
-/-- **Parametrization of ordered Takagi factors.** Every complex symmetric matrix admits a
-unitary Takagi factor $U$ for its descending singular values. With this $U$ fixed, the full
-set of ordered factors is parametrized without duplication by independent real orthogonal
-matrices on positive singular-value fibers and one complex unitary on the kernel labels.
+/-- **Parametrization of ordered Takagi factors.** Let $A$ be a complex symmetric $n\times n$
+matrix with singular values $\sigma_1\ge\cdots\ge\sigma_n$, and let
+$D=\operatorname{diag}(\sigma_1,\ldots,\sigma_n)$. Some unitary $U$ satisfies
+$A=UDU^{\mathsf T}$. For this $U$, a matrix $V$ is unitary with $VDV^{\mathsf T}=A$ if and only
+if $V=UQ$, where $Q$ is assembled in the original coordinates from a unique choice of a real
+orthogonal matrix on each set $\{i:\sigma_i=t\}$ with $t>0$ and a complex unitary matrix on
+$\{i:\sigma_i=0\}$.
 
 Source: L. Dieci, A. Papini and A. Pugliese, *Takagi Factorization of Matrices Depending on
 Parameters and Locating Degeneracies of Singular Values*, SIAM J. Matrix Anal. Appl. 43 (2022),
