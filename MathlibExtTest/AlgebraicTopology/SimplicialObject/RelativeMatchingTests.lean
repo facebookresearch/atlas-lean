@@ -21,12 +21,43 @@ set_option autoImplicit false
 
 noncomputable section
 
-universe u
+universe v u
 
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory CategoryTheory.Limits CategoryTheory.SimplicialObject Opposite
 open scoped Simplicial
 
 namespace MathlibExtTest.SimplicialObjectRelativeMatching
+
+section Objectwise
+
+variable {C : Type u} [Category.{v} C] {X Y : SimplicialObject C} (f : X ⟶ Y) (n : ℕ)
+  [HasLimit (matchingDiagram X n)] [HasLimit (matchingDiagram Y n)]
+  [HasPullback (limit.lift (matchingDiagram Y n) (matchingCone Y n))
+    (limMap ((matchingDiagramFunctor n).map f))]
+
+example : relativeMatchingMapOfHasLimits f n ≫
+    pullback.fst (limit.lift (matchingDiagram Y n) (matchingCone Y n))
+      (limMap ((matchingDiagramFunctor n).map f)) = f.app (op ⦋n⦌) :=
+  relativeMatchingMapOfHasLimits_fst f n
+
+example : relativeMatchingMapOfHasLimits f n ≫
+    pullback.snd (limit.lift (matchingDiagram Y n) (matchingCone Y n))
+      (limMap ((matchingDiagramFunctor n).map f)) =
+    limit.lift (matchingDiagram X n) (matchingCone X n) :=
+  relativeMatchingMapOfHasLimits_snd f n
+
+end Objectwise
+
+section Compatibility
+
+variable {C : Type u} [Category.{v} C] {X Y : SimplicialObject C} (f : X ⟶ Y) (n : ℕ)
+  [HasLimitsOfShape (matchingIndex n) C]
+  [HasPullback (matchingMap Y n) ((matchingObjectFunctor n).map f)]
+
+example : relativeMatchingMap f n =
+    pullback.lift (f.app (op ⦋n⦌)) (matchingMap X n) (matchingMap_naturality n f) := rfl
+
+end Compatibility
 
 variable {X Y : SimplicialObject (Type u)} (f : X ⟶ Y) (n : ℕ)
 
