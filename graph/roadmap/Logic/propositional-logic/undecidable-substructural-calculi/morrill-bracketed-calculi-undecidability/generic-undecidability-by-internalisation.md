@@ -14,7 +14,7 @@ Let $L$ be a calculus that is [$\pi_q$-sound](pi-q-projection-and-soundness.md) 
 
 ## Expansion
 
-- Prove that there is an [unrestricted grammar](../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/csgrammar.md) whose productions have nonempty left-hand sides and whose language is undecidable (used without proof in Kanovich, Kuznetsov and Scedrov, Theorem 4, citing Markov and Post).
+- Prove that there is an [unrestricted grammar](../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/csgrammar.md) whose productions have nonempty left-hand sides and whose language is undecidable (used without proof in Kanovich, Kuznetsov and Scedrov, Theorem 4).
 
 ## Sources
 

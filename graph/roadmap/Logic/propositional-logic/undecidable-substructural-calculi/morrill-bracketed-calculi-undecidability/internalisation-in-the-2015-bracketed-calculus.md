@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-- Define the calculus $!^{2015}_{\mathbf b}\mathbf{MALC}^* \mathbf b$, the version of $!^{2015}_{\mathbf b}\mathbf{MALC}^* \mathbf b(\mathrm{st})$ without stoups (Kanovich, Kuznetsov and Scedrov, Section 7).
+- Define ${!}^{2015}_{\mathbf b}\mathbf L^* \mathbf b$ as the calculus on formulas without additive connectives whose meta-formulas have empty stoups, with the axiom and the rules for $\backslash$, $/$, $\cdot$, $\mathbf 1$, $[]^{-1}$ and $\langle\rangle$ of [Morrill's calculi](../morrill-s-calculi-with-brackets-and-a.md) restricted to empty stoups, and these rules for ${!}$: from $\Xi(\Delta_1, A, \Delta_2) \Rightarrow C$ infer $\Xi(\Delta_1, {!}A, \Delta_2) \Rightarrow C$; from $\Xi(\Delta_1, {!}A, \Phi, \Delta_2) \Rightarrow C$ infer $\Xi(\Delta_1, \Phi, {!}A, \Delta_2) \Rightarrow C$, and conversely, for a sequence $\Phi$ of tree terms; for $n \ge 1$, from ${!}A_1, \ldots, {!}A_n \Rightarrow B$ infer ${!}A_1, \ldots, {!}A_n \Rightarrow {!}B$; and for $n \ge 1$, from $\Xi({!}A_1, \ldots, {!}A_n, \Gamma_1, [{!}A_1, \ldots, {!}A_n, \Gamma_2], \Gamma_3) \Rightarrow C$ infer $\Xi({!}A_1, \ldots, {!}A_n, \Gamma_1, \Gamma_2, \Gamma_3) \Rightarrow C$ (Kanovich, Kuznetsov and Scedrov, Section 7).
 
 ## Sources
 
