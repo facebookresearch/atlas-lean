@@ -14,7 +14,7 @@ This node is still to be broken down. Let $K$ be a complete discretely valued fi
 
 A good expansion states and links:
 
-1. local class field theory over a complete discretely valued field with quasi-finite residue field: the reciprocity map $\omega \colon K^\times \to \operatorname{Gal}(L/K)$ of a finite abelian extension, a surjective homomorphism with kernel the norm group of $L$; [Local class field theory: the local Artin map](../../../../../../p-adic-numbers/local-class-field-theory.md) states the reciprocity law over finite extensions of $\mathbb{Q}_p$ only;
+1. local class field theory over a complete discretely valued field with quasi-finite residue field: the reciprocity map $\omega \colon K^\times \to \operatorname{Gal}(L/K)$ of a finite abelian extension, a surjective homomorphism with kernel the norm group of $L$; [Local class field theory: the local Artin map](../../../../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md) states the reciprocity law over finite extensions of $\mathbb{Q}_p$ only;
 2. the image of $U_K^n$ under $\omega$ is the upper ramification group $G^n$;
 3. the upper breaks of a finite abelian extension are integers (the Hasse–Arf theorem), so that $G^v = G^{\lceil v \rceil}$ for real $v \ge -1$, which the use of this lemma at real $v$ in Fontaine–Ouyang's proof of Proposition 1.85 needs.
 

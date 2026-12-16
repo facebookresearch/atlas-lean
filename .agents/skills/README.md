@@ -8,4 +8,5 @@
 | [atlas-solve-issue](atlas-solve-issue/SKILL.md) | Taking a task or an issue from claim to merge |
 | [atlas-graph-pr](atlas-graph-pr/SKILL.md) | Changing the graph: expanding nodes, moving pages, editing annotations or links |
 | [atlas-review-pr](atlas-review-pr/SKILL.md) | Reviewing a pull request from claim to merge |
+| [atlas-merge-task](atlas-merge-task/SKILL.md) | Landing approved pull requests through the merge queue under a merge task: holding areas, preflight |
 | [atlas-orchestrate-fleet](atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents, or one machine of it |

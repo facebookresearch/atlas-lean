@@ -4,3 +4,7 @@
 - [The heat solution is smooth at positive times](heat-solution-cont-diff-at.md)
 - [The time-scaled heat solution is smooth at positive times](heat-solution-cont-diff-on-scaled.md)
 - [The heat solution is smooth on positive-time rectangles](heat-solution-cont-diff-on-rectangle.md)
+
+## Spatial analyticity at positive time
+
+- [Spatial analyticity of heat solutions on the line](spatial-analyticity-of-heat-solutions-on-the-line.md)

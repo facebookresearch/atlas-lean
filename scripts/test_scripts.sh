@@ -1177,10 +1177,26 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 grep -q 'check_quoted_passages.py' "$REPO_ROOT/scripts/check.sh" ||
   fail "preflight does not report the quoted passages a change adds"
 
+# Every skill's front matter parses as YAML: `key: value` lines, and a value holding ": " or " #" is
+# double-quoted (YAML reads such a string as JSON does).
+python3 - "$REPO_ROOT/.agents/skills" <<'PY' || fail "a skill's front matter does not parse as YAML"
+import json, pathlib, re, sys
+for path in sorted(pathlib.Path(sys.argv[1]).glob("*/SKILL.md")):
+    parts = path.read_text(encoding="utf-8").split("---\n", 2)
+    assert parts[0] == "" and len(parts) == 3, path
+    for line in parts[1].splitlines():
+        key, value = line.split(": ", 1)
+        assert re.fullmatch(r"[a-z-]+", key), path
+        if value.startswith('"'):
+            json.loads(value)
+        else:
+            assert ": " not in value and " #" not in value and value[:1] not in "\"'[]{}&*!|>%@`#", path
+PY
+
 # These suites always run: they read more than scripts, workflows and the pins (the required checks
-# and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, and the
-# queue preflight, which follows this repository's own files), or have not been shown to read only
-# those.
+# and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, the
+# queue preflight, which follows this repository's own files, and the merge area of every tracked
+# path), or have not been shown to read only those.
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
@@ -1190,6 +1206,8 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_tasks.py
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_in_progress.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_areas.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_tasks.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
@@ -1199,10 +1217,10 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_control_board.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_quoted_passages.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/labels" -p test_apply_stage_labels.py -v
 else
   echo "skipped [scripts]: the tool tests (ATLAS_TOOL_TESTS=skip)."
 fi

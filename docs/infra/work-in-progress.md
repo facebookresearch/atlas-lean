@@ -25,7 +25,8 @@ hold GitHub metadata only, never titles, bodies or comments:
  "pushed": "2026-12-14T20:30:00Z", "claims": {"tasks": ["af_…"], "nodes": []},
  "reviewers": [{"login": "akiezun", "claimed": "2026-12-14T21:02:00Z", "acted": "2026-12-14T23:33:00Z",
                 "verdict": "changes_requested", "at": "0dc6f382…"}],
- "checks_failed": ["build"], "checks_pending": false, "conflict": false, "labels": ["awaiting-author"],
+ "checks_failed": [], "checks_pending": false, "checks_missing": [], "conflict": false, "queued": false,
+ "labels": ["awaiting-author"],
  "stage": "awaiting-author", "since": "2026-12-14T23:33:00Z", "waiting_on": ["neelsomani"],
  "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382…"},
  "lapsed": false, "author_acted": "2026-12-14T20:30:00Z", "takeover": false, "taken_over_by": null}
@@ -33,15 +34,23 @@ hold GitHub metadata only, never titles, bodies or comments:
 
 A run recomputes every stage from the rows alone, so they keep what that needs:
 `updated`, the review claimants (`reviewers`: first claim, last comment or
-verdict, verdict and its commit), `checks_pending`, `conflict` and the stage
-`labels` GitHub showed. Heads are full commit ids; `base` is `main` or
-`other`; `review` is `null` when no claim is live; `lapsed` concerns a draft's
-claims. GitHub's API gives no push time, so `pushed` is the head commit's
-committer date, no earlier than the creation and no later than the last
-update. A pull request opened before the cutover may carry `legacy` claims.
-The header also gives `built_at`, `cursor`, `pending`, `legacy_open` and
-`stats`; rows also keep `verified_at`, when they were last read; a merged row
-keeps `pr`, `author`, `created`, `merged` and `claims`.
+verdict, verdict and its commit), `checks_pending`, `checks_missing`,
+`conflict`, `queued` (in GitHub's merge queue) and the stage `labels` GitHub
+showed. Heads are full commit ids; `base` is `main` or `other`; `review` is
+`null` when no claim is live; `lapsed` concerns a draft's claims. GitHub's API
+gives no push time, so `pushed` is the head commit's committer date, no earlier
+than the creation and no later than the last update. A pull request opened
+before the cutover may carry `legacy` claims. The header also gives `built_at`,
+`cursor`, `pending`, `legacy_open`, `merge_tasks` and `stats`; rows also keep
+`verified_at`, when they were last read; a merged row keeps `pr`, `author`,
+`created`, `merged` and `claims`.
+
+A pull request opened from a [merge task](merging.md#merge-tasks)'s branch,
+and never closed, also has `merge_task`, `{"areas": [...]}`, the areas its
+branch names; it claims no task. `merge_tasks` gives, for each merge area, its
+holder, the earliest live merge task naming it (`{"pr", "author", "since"}`,
+`since` being when it was opened), or `null`: candidates as of the run, which
+asks no one's permissions; preflight decides, live, at each enqueue.
 
 `author_acted` is when the author last pushed, commented or replied to a
 review, never earlier than the list can prove from the last 20 comments and
@@ -82,57 +91,53 @@ Each open pull request has one stage, the first that applies:
 
 | Stage | Meaning | Waiting on |
 | --- | --- | --- |
-| `in-work` | A draft | the author |
-| `merging` | In the frozen merge batch (`cut.json`) | maintainers |
+| `merging` | A live merge task, or in GitHub's merge queue | maintainers |
+| `in-work` | A draft, or a lapsed merge task, which its author closes | the author |
 | `awaiting-dependency` | Base is not `main`, or it merges after another pull request | another pull request |
 | `awaiting-author` | A change request at the head, a failed required check, or a conflict | the author |
-| `needs-maintainer` | Held, or blocked on a step only maintainers can take (`cut.json`) | maintainers |
-| `ready-to-merge` | Approved at the head by an approval that counts, checks green | maintainers |
+| `needs-maintainer` | Held, or blocked on a step only maintainers can take (`cut.json`); or approved with no guard run, which a maintainer starts or approves | maintainers |
+| `ready-to-merge` | Approved at the head by an approval that counts, no failed check, a guard run | maintainers |
 | `ongoing-review` | A live review claim, no verdict yet at this head | the reviewer |
 | `awaiting-review` | Ready, unclaimed | any eligible reviewer |
 
 An approval counts when it is at the head and comes from a login that
 `.github/CODEOWNERS` names, other than the author's; the same file names the
-onboarded authors. A required check
-([GitHub CI](github-ci.md#required-checks)) has failed when a result at the
-head failed and none passed; one still running holds nothing back. A conflict
-is GitHub's `CONFLICTING` (`UNKNOWN` counts as none). `waiting_on` lists logins
-only, so it is empty when the move is the maintainers', any reviewer's or
-another pull request's.
+onboarded authors. Pull requests run one of the [required
+checks](github-ci.md#required-checks), `guard`; the other four run on `main`
+and in merge groups, and a result of one at a pull request's head, an old run's
+or a manual one's, counts as nothing, neither failed nor passed. `guard` has
+failed when a result at the head failed and none passed; a skipped run is
+finished, but passes nothing. A guard run is a result at the head that passed,
+was skipped or is still running, what GitHub's merge queue lets through or may
+yet; without one (none at all, or only a stale one) `checks_missing` names
+`guard`. A row an older list wrote without `checks_missing` is never
+`ready-to-merge`: it is read again on the next run. GitHub may show a pull
+request's joining the merge queue only at its next read. A conflict is GitHub's
+`CONFLICTING` (`UNKNOWN` counts as none). `waiting_on` lists logins only, so it
+is empty when the move is the maintainers', any reviewer's or another pull
+request's.
 
 `since` records when the pull request entered its stage. The stage of a task
 is the stage of the pull request that claims it; a task with no live claim is
 free. `waiting_on` is how an agent finds what waits on it
 (`next_task.py --mine`).
 
-```mermaid
-flowchart LR
-  draft["in-work<br/>draft: author works"] -->|"marked ready"| ar["awaiting-review"]
-  ar -->|"Review claim"| or["ongoing-review"]
-  or -->|"change requested"| aa["awaiting-author"]
-  aa -->|"new head"| or
-  or -->|"approved, checks green"| rm["ready-to-merge"]
-  rm -->|"batch frozen"| m["merging"]
-  m -->|"lands"| main(("main"))
-  m -->|"dropped from the batch"| aa
-  rm -.->|"held"| nm["needs-maintainer"]
-```
+[The workflow](../contributing/workflow.md) shows the path through these
+stages, step by step.
 
 `cut.json`, a small file the maintainers' landing route publishes in the same
-release, lists the rows of the merge batch now frozen, the holds and the
-recorded merge-after orders: the stages GitHub itself cannot show.
+release, lists the holds and the recorded merge-after orders: the stages
+GitHub itself cannot show.
 
 ```json
-{"schema": "atlas-cut/v1", "updated": "2026-12-15T12:00:00Z",
- "frozen": [{"pr": 123, "head": "<40 hex digits>"}], "holds": [456],
+{"schema": "atlas-cut/v1", "updated": "2026-12-15T12:00:00Z", "holds": [456],
  "merge_after": [{"pr": 789, "after": [790, 791]}]}
 ```
 
-`frozen` rows are `merging` while their head is the one frozen, and none is
-once `updated` is more than 12 hours old; `holds` are `needs-maintainer`;
-`merge_after` keeps a pull request `awaiting-dependency` while one of `after`
-is open. Keys other than `schema` and `updated` may be left out, and a
-malformed file is ignored, with a warning in the run's log.
+`holds` are `needs-maintainer`; `merge_after` keeps a pull request
+`awaiting-dependency` while one of `after` is open. Keys other than `schema`
+and `updated` may be left out, and a malformed file is ignored, with a warning
+in the run's log.
 
 ## Stage labels
 
@@ -140,12 +145,14 @@ The labels on GitHub are the list's stages, shown where people look, so the
 pull request list can be filtered by stage (`in-work` has none: drafts carry no
 label). They are redundant with the list on purpose:
 
-- the same CI run writes them, right after it publishes the list, only for the
-  pull requests whose stage changed or that it read again, so they lag exactly
-  as much;
-- nothing reads them back: the list is computed from GitHub's facts, never
-  from labels, and a hand edit is reverted when the pull request is next read,
-  within about a day;
+- only the scheduled runs write them, right after they publish the list, a
+  bounded number of writes each (`LABEL_WRITES` in
+  `scripts/graph/work_in_progress.py` says how many and why), the most
+  actionable stages first (`merging`, `ready-to-merge`, `awaiting-author`, …)
+  and the longest waiting first; later runs take the rest, so under heavy
+  churn `awaiting-review` labels can lag with no bound;
+- a refusal stops the writer, and the next scheduled run goes on; nothing reads
+  the labels to compute a stage, and a later run reverts a hand edit;
 - they are written only while the repository variable `WORK_DATA_LABELS` is
   `true`; a manual run cannot turn them on.
 
@@ -154,9 +161,9 @@ label). They are redundant with the list on purpose:
 The facts are GitHub's (pull requests, reviews, checks, comments, drafts),
 `cut.json` and the build of `main`. The list is a cache computed from them,
 and the labels a display of the list. Neither is edited by hand, and neither
-decides anything that matters: `ready-to-merge` is a display, and the merge
-batch's own selection, on GitHub's live state at the exact head, decides what
-lands.
+decides anything that matters: `ready-to-merge` is a display, and a merge
+task's own checks, on GitHub's live state at the exact head, decide what lands
+([Merge tasks](merging.md#merge-tasks)).
 
 ## How CI builds it
 
@@ -164,8 +171,8 @@ lands.
 
 - **When:** every 15 minutes (at off-peak minutes), after each update of the
   job list, and on demand. A maintainer tool
-  that posts a verdict or a review claim, or freezes a merge batch, starts a
-  run at once (`workflow_dispatch`), so those show within a minute or two.
+  that posts a verdict or a review claim starts a run at once
+  (`workflow_dispatch`), so those show within a minute or two.
   Other changes show on the next scheduled run.
 - **What a run reads:** the previous list; GitHub's pull requests sorted by
   last update, newest first, down to `indexed_through` (whatever changed in the
@@ -192,10 +199,11 @@ lands.
   pull request's comments before claiming it anyway, so the list's lag cannot
   cause a double review.
 - **Untrusted text stays inert:** a read-only job reads the metadata, keeps
-  only the `Tasks:`, `Nodes:` and `Review claim` lines, and checks every id
-  against the job list; a separate job with write access only publishes that
-  checked output and syncs the labels. Labels written with the workflow's own
-  token trigger no workflow.
+  only the `Tasks:`, `Nodes:` and `Review claim` lines and the merge areas a
+  head branch names, and checks every id against the job list and every area
+  against `main`'s `.github/merge-areas.json`; a separate job with write access
+  only publishes that checked output and syncs the labels. Labels written with
+  the workflow's own token trigger no workflow.
 
 ## Freshness
 
@@ -205,3 +213,16 @@ lands.
   is in [Freshness](../contributing/picking-work.md#freshness). A failed run
   shows in GitHub's Actions tab, and the next run catches up from where the
   last good one stopped.
+
+## The control board
+
+The control board, `https://facebookresearch.github.io/atlas-lean/board.html`,
+shows the list to people: who is reviewing what, whose pull requests wait on
+their author and why, what is ready to merge or merging, each author's pull
+requests by stage, and a search over them. The release's downloads allow no
+cross-origin reads, so after each publish `work-data.yml` also puts the two
+files it checked on the branch `work-data-files`, as one commit with no parent,
+and the page reads them there through raw.githubusercontent.com; nothing builds
+or runs on that branch. `scripts/graph/control_board.py` makes the page (the
+website's build runs it); with `--out board.html` alone it embeds the release's
+current files instead, a snapshot that needs no network.

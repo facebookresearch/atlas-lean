@@ -20,4 +20,5 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Circle bound for coefficients of large powers](large-power-coefficient-bound.md)
 - [Uniform asymptotic expansion for large-power coefficients](large-power-coefficient-expansion.md)
 - [Gaussian central window for large-power coefficients](large-power-central-window.md)
+- [Large-power saddle radius and height near the mean](central-saddle-radius-and-height.md)
 - [One outgoing ray at a double saddle](cubic-saddle-on-ray.md)

@@ -6,7 +6,7 @@ Here normal modal logics in a finite signature and finite axiomatizability are a
 
 ## Remarks
 
-The source states: "Theorem 3. $L$ is not finitely axiomatizable." (p. 2), for "any set of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$" (p. 2), and: "Theorem 3 follows from Theorem 2, since if $L$ were finitely axiomatizable then there would be a recursive test for finite frames being frames for $L$." (p. 3).
+The source's Theorem 3 says that $L$ is not finitely axiomatizable (p. 2), for any set $L$ of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$ (p. 2), and the source derives it from Theorem 2: a finite axiomatization of $L$ would give a recursive test of whether a finite frame is a frame for $L$ (p. 3).
 
 Kurucz states, as Theorem 25, that for $n \ge 3$ no $n$-modal logic $L$ with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$ is finitely axiomatisable, and that it is undecidable whether a finite $n$-frame is a frame for such an $L$ (Kurucz, Section 3.3, Handbook pp. 884–889, Theorem 25, p. 20 of the author's copy). In the chapter an $n$-modal logic is a set of $n$-modal formulas that contains the classical tautologies and the axioms $\Box_i(p \to q) \to (\Box_i p \to \Box_i q)$ and is closed under substitution, modus ponens and necessitation; such a logic is axiomatised by $\Sigma$ when it is the smallest such logic containing $\Sigma$, and finitely axiomatisable when $\Sigma$ can be chosen finite (Kurucz, Section 1, Handbook pp. 869–872, p. 3 of the author's copy).
 

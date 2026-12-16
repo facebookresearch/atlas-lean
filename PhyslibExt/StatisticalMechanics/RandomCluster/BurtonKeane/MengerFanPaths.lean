@@ -211,7 +211,7 @@ noncomputable def bc19_glueFans [Fintype V] {A B S RA RB : Set V} (hS : S.ncard 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
-lemma bc19_aFan_extract [Fintype V] {A B S : Set V}
+lemma bc19_aFan_extract {A B S : Set V}
     (hmin : ∀ C, bc16_IsSeparator G A B C → k ≤ C.ncard)
     (hSsep : bc16_IsSeparator G A B S)
     (hH : bc17_HardDir (bc17_restr G (bc18_AReach G A S)) A S) :

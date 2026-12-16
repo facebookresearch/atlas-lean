@@ -21,12 +21,22 @@ cut.json (the release asset) move without GitHub noticing. When nothing changed,
 
 Only GitHub metadata is kept: no title, body, comment or review text is stored, printed or logged. From a body the
 script keeps only its `Tasks:` and `Nodes:` lines outside HTML comments, and only the ids on them that tasks.json
-lists (an article id for a task, a node id compared as a whole string). From a comment it keeps only whether its
-first line is `Review claim`. An author not onboarded (not named in .github/CODEOWNERS) claims at most OUTSIDER_CAP
+lists (an article id for a task, a node id compared as a whole string). A pull request opened from a branch
+`merge/<area>[+<area>...]/<suffix>` keeps those areas when main's .github/merge-areas.json names them
+(`merge_task`): by an onboarded author it is a merge task (docs/infra/merging.md#merge-tasks), live for MERGE_LAPSE
+from its creation, and each area's holder, in the header's `merge_tasks`, is the earliest live merge task naming it,
+then the lowest number. A merge task closed once holds nothing, even reopened, and its row claims no task. A live
+merge task's row is `merging`, a lapsed one's `in-work` (its author closes it), and a pull request GitHub says is in
+the merge queue (`queued`) is `merging`; a cached row whose
+areas main's map no longer names drops them. From a comment it keeps only whether its first line is `Review claim`.
+An author not onboarded (not named in .github/CODEOWNERS) claims at most OUTSIDER_CAP
 ids per pull request, the first in the body. A verdict review is an approval or a change request. An approval counts
 when it is at the head and comes from a login CODEOWNERS names, other than the author's. The required checks are
-REQUIRED_CHECKS (docs/infra/checks.md). `pushed` is the head commit's committer date, no earlier than the pull
-request's creation and no later than its last update: GitHub's API gives no push time. An awaiting-author pull
+REQUIRED_CHECKS (docs/infra/github-ci.md); pull requests skip SKIPPED_ON_PRS, whose results at a head count as
+nothing, so only guard can fail one. An approved pull request whose guard has no result at the head that
+passed, was skipped or is still running (`checks_missing`) needs a maintainer, who starts or approves the run.
+`pushed` is the head commit's committer date, no earlier than the pull request's creation and no later than its
+last update: GitHub's API gives no push time. An awaiting-author pull
 request whose author has neither pushed nor commented nor reviewed for AUTHOR_LAPSE can be taken over
 (`takeover`) when it claims work. Its claims stop counting for precedence: once another author's pull request, open
 or merged since the job list's commit, claims one of its tasks or nodes, it is taken over (`taken_over_by`), no
@@ -40,15 +50,20 @@ default the release asset legacy-claims.json): that picker's `--type author --js
 makes once, with the picker as main had it before this script. LEGACY: delete
 LEGACY_CUTOVER, load_legacy and the `legacy` field once `legacy_open` in the list's header is 0.
 
---labels-out writes the stage label changes (the seven LABELS; drafts carry none) for the pull requests whose stage
-changed or that were read this run, which reverts hand edits; --plan prints them. --sync-labels makes them with
-GITHUB_TOKEN, one a second, touching no other label, and stops at the first refusal. Standard library only.
+--labels-out writes the label plan (the seven LABELS; drafts carry none): every pull request whose stage labels, as
+last read, are not its stage's, with the label it should carry, in LABEL_ORDER, as many as LABEL_WRITES writes put
+right; --plan prints it. --sync-labels applies it with GITHUB_TOKEN, touching no other label: it reads each pull
+request's labels first and sends only what is still to change, one write a second; a refusal fails it, and it stops,
+passing, once the repository's REST budget falls below half. work-data.yml runs it on the first attempt of a scheduled
+run alone, one writer at a time. Standard library only.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import gzip
+import importlib.util
 import json
 import os
 import re
@@ -71,19 +86,28 @@ CHECKOUT = Path(__file__).resolve().parents[2]
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
 LABELS = STAGES[1:]
+# The order the label writes go in when a run cannot make them all: the stages someone acts on first, then the
+# drafts that lose theirs.
+LABEL_ORDER = ("merging", "ready-to-merge", "awaiting-author", "ongoing-review", "needs-maintainer",
+               "awaiting-dependency", "awaiting-review", "in-work")
+# Label writes per scheduled run at most, each a request that adds or removes a label. GitHub allows one token about
+# 500 content-creating requests an hour; only the four scheduled runs an hour write labels, one writer at a time, so
+# about 360 an hour.
+LABEL_WRITES = 90
 REQUIRED_CHECKS = ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")
 FAILED = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
-PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
-# CI skips these four on pull requests (merge groups still run them), so a run of one cancelled or never started
-# counts as skipped, not failed; guard keeps every conclusion.
+PASSED = {"SUCCESS", "NEUTRAL"}
+FINISHED = FAILED | PASSED | {"SKIPPED", "STALE"}  # skipped or stale, a run is finished, and neither passes nor fails
+# CI skips these four on pull requests and runs them on main and in merge groups, whose results do not attach to a
+# pull request's head: a result of one there is an old run's or a manual one's, and counts as nothing, neither failed
+# nor passed. Only guard can fail a pull request.
 SKIPPED_ON_PRS = {"build", "check the graph", "repository integrity", "source-diagnostics"}
-INFRA = {"CANCELLED", "STARTUP_FAILURE", "STALE"}
 DRAFT_LAPSE = timedelta(days=7)
 AUTHOR_LAPSE = timedelta(days=7)  # an awaiting-author pull request whose author is silent this long can be taken over
 WINDOW = 20  # the comments and reviews FIELDS reads, the last ones
 REVIEW_LAPSE = timedelta(hours=24)
 OVERLAP = timedelta(minutes=10)
-FROZEN_MAX = timedelta(hours=12)  # a cut.json older than this freezes nothing: its route has stopped
+MERGE_LAPSE = timedelta(hours=24)  # a merge task holds its areas this long after it was opened, at most
 OUTSIDER_CAP = 5
 REVIEW_CLAIMS_MAX = 3  # open review claims a login not named in CODEOWNERS holds at once; later ones do not count
 LEGACY_CUTOVER = datetime(2026, 12, 16, tzinfo=timezone.utc)  # LEGACY: see the module docstring
@@ -104,7 +128,9 @@ BODY_MAX = 65536
 HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 # What a row is computed from, and the cheap listing that says which pull requests to read again: one whose only
 # change since the last run is the label this workflow wrote is not read again.
-FIELDS = """number state isDraft createdAt updatedAt mergedAt baseRefName headRefOid mergeable author { login } body
+FIELDS = """number state isDraft createdAt updatedAt mergedAt baseRefName headRefName headRefOid isInMergeQueue
+mergeable author { login } body
+reopened: timelineItems(itemTypes: [REOPENED_EVENT], first: 1) { totalCount }
 labels(first: 100) { pageInfo { hasNextPage } nodes { name } }
 commits(last: 1) { nodes { commit { committedDate statusCheckRollup { contexts(first: 100) {
   pageInfo { hasNextPage } nodes {
@@ -135,6 +161,10 @@ def detail_query(numbers: list[int]) -> str:
 
 class Failure(Exception):
     """Why the run stops; it then publishes nothing and the previous progress stays."""
+
+
+class Paused(Exception):
+    """Why the label writer stops early on purpose: the next scheduled run takes what is left."""
 
 
 def need(condition: object) -> None:
@@ -170,8 +200,10 @@ class SameOriginRedirects(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(SameOriginRedirects)
 
 
-def request(url: str, token: str | None = None, data: bytes | None = None, method: str | None = None) -> bytes:
-    """The body *url* answers with; only the GitHub API gets *token* (downloads go without one)."""
+def request(url: str, token: str | None = None, data: bytes | None = None, method: str | None = None,
+            received: dict | None = None) -> bytes:
+    """The body *url* answers with; only the GitHub API gets *token* (downloads go without one). *received*, when
+    given, gets the answer's headers by their names in lower case."""
     headers = {"User-Agent": "atlas-in-progress", "Accept": "application/vnd.github+json"}
     if token and url.startswith(API + "/"):
         headers["Authorization"] = f"Bearer {token}"
@@ -179,6 +211,8 @@ def request(url: str, token: str | None = None, data: bytes | None = None, metho
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     with OPENER.open(req, timeout=120) as answer:
+        if received is not None:
+            received.update((name.lower(), value) for name, value in answer.headers.items())
         return answer.read()
 
 
@@ -213,6 +247,24 @@ def owners(path: Path) -> set[str]:
     return found
 
 
+@functools.lru_cache(maxsize=None)
+def merge_areas():
+    """scripts/landing/merge_areas.py of this checkout, loaded by its path."""
+    spec = importlib.util.spec_from_file_location("merge_areas", CHECKOUT / "scripts" / "landing" / "merge_areas.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def main_areas() -> tuple[dict[str, str], set[str]]:
+    """Main's merge areas, from this checkout (main's): each entry with its area, and the area names."""
+    try:
+        entries = merge_areas().load((CHECKOUT / ".github" / "merge-areas.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise Failure(f".github/merge-areas.json: {type(error).__name__}: {error}") from None
+    return entries, set(entries.values()) | {"other"}
+
+
 def load_tasks(tasks: object) -> tuple[dict, set[str], set[str]]:
     if not isinstance(tasks, dict) or tasks.get("schema") != TASKS_SCHEMA or not isinstance(tasks.get("tasks"), list) \
             or not isinstance(tasks.get("nodes"), list) or not isinstance(tasks.get("commit_date"), str):
@@ -241,22 +293,18 @@ def claims_of(body: object, task_ids: set[str], node_ids: set[str], cap: int | N
     return {"tasks": [i for k, i in kept if k == "tasks"], "nodes": [i for k, i in kept if k == "nodes"]}
 
 
-def checks(commit: dict) -> tuple[list[str], bool]:
-    """The required checks that failed at the head (a result failed and none passed), and whether one is pending."""
+def checks(commit: dict) -> tuple[list[str], bool, list[str]]:
+    """guard's results at the head, the one required check that pull requests run (those of SKIPPED_ON_PRS count as
+    nothing): whether it failed (a result failed and none passed); whether a result is unfinished, whatever its
+    others say (a run that finishes does not change the pull request's update time); and whether, not failed, it has
+    no result that passed, was skipped or is unfinished, which GitHub's merge rules would let through or may yet."""
     contexts = (((commit or {}).get("statusCheckRollup") or {}).get("contexts") or {}).get("nodes") or []
-    results: dict[str, set[str]] = {}
-    for context in contexts:
-        if not isinstance(context, dict):
-            continue
-        run = context.get("__typename") == "CheckRun"
-        name = context.get("name") if run else context.get("context")
-        result = (context.get("conclusion") if run else context.get("state")) or "PENDING"
-        if name in SKIPPED_ON_PRS and result in INFRA:
-            result = "SKIPPED"
-        if name in REQUIRED_CHECKS:
-            results.setdefault(name, set()).add(result)
-    failed = sorted(name for name, seen in results.items() if seen & FAILED and not seen & PASSED)
-    return failed, any(not seen & (FAILED | PASSED) for seen in results.values())
+    seen = {((c.get("conclusion") if c.get("__typename") == "CheckRun" else c.get("state")) or "PENDING")
+            for c in contexts if isinstance(c, dict)
+            and (c.get("name") if c.get("__typename") == "CheckRun" else c.get("context")) == "guard"}
+    failed, pending = bool(seen & FAILED and not seen & PASSED), bool(seen - FINISHED)
+    missing = not failed and not pending and not seen & (PASSED | {"SKIPPED"})
+    return ["guard"] * failed, pending, ["guard"] * missing
 
 
 def reviewers_of(node: dict, author: str | None, previous: list[dict]) -> list[dict]:
@@ -303,8 +351,10 @@ def author_acted(node: dict, author: str | None, pushed: datetime) -> datetime:
     return acted
 
 
-def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None, now: datetime) -> dict:
-    """The facts a row keeps about an open pull request, before its stage."""
+def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None, now: datetime,
+           entries: dict[str, str] | None = None) -> dict:
+    """The facts a row keeps about an open pull request, before its stage; with main's merge areas (`entries`), the
+    areas its head branch names, if it names some."""
     _, task_ids, node_ids = tasks
     author = login(node.get("author"))
     commit = (node["commits"]["nodes"] or [{}])[-1].get("commit") or {}
@@ -315,38 +365,44 @@ def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None,
         raise Failure("GitHub's GraphQL API gave a pull request without its number or head")
     cap = None if author and author.lower() in onboarded else OUTSIDER_CAP
     pushed = min(max(created, committed), updated)
-    failed, pending = checks(commit)
+    failed, pending, missing = checks(commit)
     contexts = ((commit.get("statusCheckRollup") or {}).get("contexts") or {})
     cut_short = any((part.get("pageInfo") or {}).get("hasNextPage") is not False
                     for part in (contexts, node["latestOpinionatedReviews"], node["labels"]) if part)
-    return {"pr": node["number"], "author": author, "draft": node["isDraft"] is True,
-            "base": node["baseRefName"] if node.get("baseRefName") == "main" else "other",
-            "head": head, "created": stamp(created), "updated": stamp(updated),
-            "pushed": stamp(pushed), "author_acted": stamp(author_acted(node, author, pushed)),
-            "claims": claims_of(node.get("body"), task_ids, node_ids, cap),
-            "reviewers": reviewers_of(node, author, (previous or {}).get("reviewers", [])),
-            "checks_failed": failed, "checks_pending": pending, "conflict": node.get("mergeable") == "CONFLICTING",
-            "labels": sorted({label.get("name") for label in node["labels"]["nodes"]} & set(LABELS)),
-            "truncated": cut_short, "verified_at": stamp(now)}
+    row = {"pr": node["number"], "author": author, "draft": node["isDraft"] is True,
+           "base": node["baseRefName"] if node.get("baseRefName") == "main" else "other",
+           "head": head, "created": stamp(created), "updated": stamp(updated),
+           "pushed": stamp(pushed), "author_acted": stamp(author_acted(node, author, pushed)),
+           "claims": claims_of(node.get("body"), task_ids, node_ids, cap),
+           "reviewers": reviewers_of(node, author, (previous or {}).get("reviewers", [])),
+           "checks_failed": failed, "checks_pending": pending, "checks_missing": missing,
+           "conflict": node.get("mergeable") == "CONFLICTING", "queued": node.get("isInMergeQueue") is True,
+           "labels": sorted({label.get("name") for label in node["labels"]["nodes"]} & set(LABELS)),
+           "truncated": cut_short, "verified_at": stamp(now)}
+    # A merge task closed once holds nothing, even reopened; an onboarded author's merge task claims no task.
+    areas = merge_areas().task_areas(node.get("headRefName"), entries) \
+        if entries and not (node.get("reopened") or {}).get("totalCount") else None
+    if not areas:
+        return row
+    return dict(row, merge_task={"areas": areas}, **({"claims": {"tasks": [], "nodes": []}} if cap is None else {}))
 
 
-def load_cut(cut: object, now: datetime) -> dict:
+def load_cut(cut: object) -> dict:
     """cut.json (docs/infra/work-in-progress.md gives its format), or nothing when it is absent or malformed."""
-    empty = {"frozen": {}, "holds": set(), "after": {}}
+    empty = {"holds": set(), "after": {}}
     if cut is None:
         return empty
     try:
         need(isinstance(cut, dict) and cut["schema"] == CUT_SCHEMA)
-        updated = moment(cut["updated"])
-        frozen = {entry["pr"]: entry["head"] for entry in cut.get("frozen", [])}
+        moment(cut["updated"])
         holds = set(cut.get("holds", []))
         after = {entry["pr"]: set(entry["after"]) for entry in cut.get("merge_after", [])}
-        numbers = list(frozen) + list(holds) + list(after) + [n for ns in after.values() for n in ns]
-        need(all(type(n) is int and n > 0 for n in numbers) and all(map(OID.fullmatch, frozen.values())))
+        numbers = list(holds) + list(after) + [n for ns in after.values() for n in ns]
+        need(all(type(n) is int and n > 0 for n in numbers))
     except (KeyError, TypeError, ValueError, AttributeError):
         print("::warning::cut.json is malformed, so the in-progress list reads no cut", file=sys.stderr)
         return empty
-    return {"frozen": frozen if now - updated <= FROZEN_MAX else {}, "holds": holds, "after": after}
+    return {"holds": holds, "after": after}
 
 
 def load_legacy(report: object, tasks: tuple) -> dict[int, dict]:
@@ -403,24 +459,27 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
              excluded: set[str] = frozenset()) -> dict:
     """The row with its stage, the logins whose move it is, its review holder, whether its claims lapsed and whether
     it can be taken over: the first stage of docs/infra/work-in-progress.md that applies. The claims of *excluded* do
-    not count; a row read from a cut-short answer is never ready-to-merge."""
+    not count; a row read from a cut-short answer is never ready-to-merge, nor one whose guard results an older list
+    did not keep (`checks_missing` None), which is read again on the next run (`checks_pending`)."""
     head, author = row["head"], row["author"]
     pushed = moment(row["pushed"])
     live = [r for r in live_claims(row, now) if r["login"] not in excluded]
     holder = live[0] if live else None
     at_head = [r for r in row["reviewers"] if r["at"] == head]
-    if row["draft"]:
-        stage, waiting = "in-work", [author]
-    elif cut["frozen"].get(row["pr"]) == head:
+    approved = not row["truncated"] and any(r["verdict"] == "approved" and r["login"].lower() in onboarded
+                                            for r in at_head)
+    task = "merge_task" in row and (author or "").lower() in onboarded
+    if row["queued"] or (task and now - moment(row["created"]) < MERGE_LAPSE):
         stage, waiting = "merging", []
+    elif row["draft"] or task:  # a lapsed merge task is its author's to close: never offered for review
+        stage, waiting = "in-work", [author]
     elif row["base"] != "main" or cut["after"].get(row["pr"], set()) & open_numbers:
         stage, waiting = "awaiting-dependency", []
     elif any(r["verdict"] == "changes_requested" for r in at_head) or row["checks_failed"] or row["conflict"]:
         stage, waiting = "awaiting-author", [author]
-    elif row["pr"] in cut["holds"]:
+    elif row["pr"] in cut["holds"] or (approved and row["checks_missing"] != []):  # a maintainer runs guard
         stage, waiting = "needs-maintainer", []
-    elif not row["truncated"] and any(r["verdict"] == "approved" and r["login"].lower() in onboarded
-                                      for r in at_head):
+    elif approved:
         stage, waiting = "ready-to-merge", []
     elif holder is not None and holder["at"] != head:
         stage, waiting = "ongoing-review", [holder["login"]]
@@ -429,6 +488,7 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
     review = ({"claimed_by": holder["login"], "verdict": holder["verdict"], "at": holder["at"]}
               if holder else None)
     return dict(row, stage=stage, waiting_on=[name for name in waiting if name], review=review,
+                checks_pending=row["checks_pending"] or (approved and row["checks_missing"] is None),
                 lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE,
                 takeover=stage == "awaiting-author" and bool(claimed_ids(row))
                 and now - moment(row["author_acted"]) >= AUTHOR_LAPSE)
@@ -437,6 +497,19 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
 def claimed_ids(row: dict) -> set[str]:
     """The task and node ids a row claims, legacy claims included."""
     return {i for part in (row["claims"], row.get("legacy", {})) for ids in part.values() for i in ids}
+
+
+def merge_holders(rows, names: set[str], onboarded: set[str], now: datetime) -> dict[str, dict | None]:
+    """Each merge area's holder: the earliest live merge task naming it, then the lowest number (a row with
+    `merge_task`, by an onboarded author, opened less than MERGE_LAPSE ago), or None."""
+    holders: dict[str, dict | None] = dict.fromkeys(sorted(names))
+    for row in sorted(rows, key=lambda row: (row["created"], row["pr"])):
+        if "merge_task" in row and (row["author"] or "").lower() in onboarded \
+                and now - moment(row["created"]) < MERGE_LAPSE:
+            for area in row["merge_task"]["areas"]:
+                if holders.get(area, "unknown") is None:
+                    holders[area] = row
+    return holders
 
 
 def hand_over(rows: list[dict], merged: list[dict]) -> None:
@@ -553,9 +626,9 @@ def label_only(node: dict, previous: dict | None, since: datetime) -> bool:
 
 
 def index(api, tasks_json: object, previous: object, cut_json: object, legacy_json: object, onboarded: set[str],
-          now: datetime, full: bool = False) -> dict:
-    """The new in-progress list (see the module docstring); *api* answers one GraphQL query with the repository
-    part."""
+          now: datetime, full: bool = False, entries: dict[str, str] | None = None) -> dict:
+    """The new in-progress list (see the module docstring), with main's merge areas (`entries`, as
+    scripts/landing/merge_areas.py loads them); *api* answers one GraphQL query with the repository part."""
     tasks = load_tasks(tasks_json)
     commit_date = moment(tasks[0]["commit_date"])
     old = previous if isinstance(previous, dict) and previous.get("schema") == SCHEMA else None
@@ -569,7 +642,7 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     def take(node: dict) -> None:
         number = node["number"]
         if node["state"] == "OPEN":
-            rows[number] = row_of(node, tasks, onboarded, before.get(number), now)
+            rows[number] = row_of(node, tasks, onboarded, before.get(number), now, entries)
             reread.add(number)
             return
         rows.pop(number, None)
@@ -613,11 +686,20 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     wanted += [number for _, number in stale[:min(MAX_REFRESH, len(rows) // 80 + 1)]]
     for node in details(api, wanted):
         take(node)
-    cut = load_cut(cut_json, now)
-    for row in rows.values():  # rows of a list written before these fields, read again within a day
+    cut = load_cut(cut_json)
+    names = set(entries.values()) | {"other"} if entries else set()
+    # Rows of an older list, until each is read again within a day: the fields it lacked, and the failures of checks
+    # that count as nothing now (SKIPPED_ON_PRS).
+    for row in rows.values():
         row.setdefault("truncated", False)
         row.setdefault("author_acted", row["updated"])  # never earlier than the author's last action
+        row["checks_failed"] = [name for name in row["checks_failed"] if name not in SKIPPED_ON_PRS]
+        row.setdefault("checks_missing", None)  # unknown until it is read again: never ready-to-merge meanwhile
+        row.setdefault("queued", False)
+        if not set(row.get("merge_task", {}).get("areas", [])) <= names:  # main's map no longer names an area
+            row.pop("merge_task")
     excluded = over_cap(list(rows.values()), onboarded, now)
+    holders = merge_holders(rows.values(), names, onboarded, now)
     out = []
     for number in sorted(rows):
         row = rows[number]
@@ -649,36 +731,37 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
             "legacy_open": sum(moment(row["created"]) < LEGACY_CUTOVER for row in out),
             "pending": [row["pr"] for row in out if row["checks_pending"] and not row["draft"]],
+            "merge_tasks": {area: {"pr": row["pr"], "author": row["author"], "since": row["created"]} if row else None
+                            for area, row in holders.items()},
             "stats": stats(out, now), "rows": out, "merged": kept}
 
 
-def label_plan(progress: dict, previous: object) -> list[dict]:
-    """The stage label changes, for the pull requests whose stage changed since *previous* or that were read this run
-    (which reverts hand edits): each gets its stage's label and loses the other stage labels; a draft loses them
-    all."""
-    before = {row["pr"]: row["stage"] for row in previous["rows"]} \
-        if isinstance(previous, dict) and previous.get("schema") == SCHEMA else {}
-    plan = []
-    for row in progress["rows"]:
-        if before.get(row["pr"]) == row["stage"] and row["verified_at"] != progress["indexed_through"]:
-            continue
+def label_plan(progress: dict) -> list[dict]:
+    """The pull requests whose stage labels, as last read, are not their stage's, each with the stage label it should
+    carry (`label`, None for a draft), in LABEL_ORDER, the longest in its stage first, as many as LABEL_WRITES writes
+    put right; later runs take the rest, and any hand edit."""
+    plan, writes = [], 0
+    for row in sorted(progress["rows"], key=lambda row: (LABEL_ORDER.index(row["stage"]), row["since"], row["pr"])):
         want = None if row["stage"] == "in-work" else row["stage"]
-        add = [want] if want and want not in row["labels"] else []
-        remove = [label for label in row["labels"] if label != want]
-        if add or remove:
-            plan.append({"pr": row["pr"], "add": add, "remove": remove})
+        # One request adds its label, one removes each other.
+        cost = (want is not None and want not in row["labels"]) + sum(label != want for label in row["labels"])
+        if writes + cost > LABEL_WRITES:
+            break
+        if cost:
+            plan.append({"pr": row["pr"], "label": want})
+            writes += cost
     return plan
 
 
 def unchanged(progress: dict, previous: object) -> bool:
     """Whether *progress* says nothing *previous* did not: then the run publishes nothing."""
-    keys = ("tasks_commit", "cursor", "legacy_open", "pending", "rows", "merged")
+    keys = ("tasks_commit", "cursor", "legacy_open", "pending", "merge_tasks", "rows", "merged")
     return isinstance(previous, dict) and all(progress[key] == previous.get(key) for key in keys)
 
 
-def check(progress: object, tasks: object | None = None) -> dict:
-    """*progress* when it holds only what an in-progress list may: metadata of the shapes above, and claims of
-    known ids."""
+def check(progress: object, tasks: object | None = None, names: set[str] = frozenset()) -> dict:
+    """*progress* when it holds only what an in-progress list may: metadata of the shapes above, claims of known ids,
+    and the merge areas main names (`names`, `other` among them)."""
     def ok_time(text: object) -> bool:
         try:
             return isinstance(text, str) and moment(text).tzinfo is not None
@@ -698,15 +781,20 @@ def check(progress: object, tasks: object | None = None) -> dict:
     def ok_login(name: object, empty: bool = False) -> bool:
         return (empty and name is None) or (isinstance(name, str) and LOGIN.fullmatch(name) is not None)
     row_keys = {"pr", "author", "draft", "base", "head", "created", "updated", "pushed", "claims", "reviewers",
-                "checks_failed", "checks_pending", "conflict", "labels", "stage", "since", "waiting_on", "review",
-                "lapsed", "verified_at", "truncated", "author_acted", "takeover", "taken_over_by"}
+                "checks_failed", "checks_pending", "checks_missing", "conflict", "queued", "labels", "stage", "since",
+                "waiting_on", "review", "lapsed", "verified_at", "truncated", "author_acted", "takeover",
+                "taken_over_by"}
     try:
         good = (isinstance(progress, dict) and progress["schema"] == SCHEMA and ok_time(progress["indexed_through"])
                 and ok_time(progress["built_at"]) and OID.fullmatch(progress["tasks_commit"])
                 and type(progress["legacy_open"]) is int and all(type(n) is int for n in progress["pending"])
                 and (progress["cursor"] is None or CURSOR.fullmatch(progress["cursor"]))
                 and set(progress) == {"schema", "indexed_through", "tasks_commit", "built_at", "cursor",
-                                      "legacy_open", "pending", "stats", "rows", "merged"}
+                                      "legacy_open", "pending", "merge_tasks", "stats", "rows", "merged"}
+                and set(progress["merge_tasks"]) <= names and all(
+                    holder is None or (set(holder) == {"pr", "author", "since"} and type(holder["pr"]) is int
+                                       and ok_login(holder["author"]) and ok_time(holder["since"]))
+                    for holder in progress["merge_tasks"].values())
                 and set(progress["stats"]) == {"count", "median_age_hours", "takeover"}
                 and set(progress["stats"]["count"]) == set(progress["stats"]["median_age_hours"]) == set(STAGES)
                 and all(type(n) is int and n >= 0 for n in progress["stats"]["count"].values())
@@ -714,7 +802,10 @@ def check(progress: object, tasks: object | None = None) -> dict:
                         for age in progress["stats"]["median_age_hours"].values())
                 and type(progress["stats"]["takeover"]) is int)
         for row in progress["rows"]:
-            good = good and (set(row) - {"legacy"} == row_keys and type(row["pr"]) is int and row["pr"] > 0
+            good = good and (set(row) - {"legacy", "merge_task"} == row_keys and type(row["pr"]) is int
+                             and row["pr"] > 0 and (row.get("merge_task") is None or (
+                                 set(row["merge_task"]) == {"areas"} and isinstance(row["merge_task"]["areas"], list)
+                                 and row["merge_task"]["areas"] and set(row["merge_task"]["areas"]) <= names))
                              and ok_login(row["author"], True) and type(row["draft"]) is bool
                              and row["base"] in ("main", "other") and OID.fullmatch(row["head"])
                              and all(ok_time(row[k]) for k in ("created", "updated", "pushed", "since",
@@ -725,7 +816,10 @@ def check(progress: object, tasks: object | None = None) -> dict:
                                      and r["verdict"] in (None, "approved", "changes_requested")
                                      and (r["at"] is None or OID.fullmatch(r["at"])) for r in row["reviewers"])
                              and all(name in REQUIRED_CHECKS for name in row["checks_failed"])
+                             and (row["checks_missing"] is None or all(name in REQUIRED_CHECKS
+                                                                       for name in row["checks_missing"]))
                              and type(row["conflict"]) is bool and type(row["checks_pending"]) is bool
+                             and type(row["queued"]) is bool
                              and type(row["truncated"]) is bool
                              and all(label in LABELS for label in row["labels"])
                              and row["stage"] in STAGES and all(ok_login(name) for name in row["waiting_on"])
@@ -745,37 +839,72 @@ def check(progress: object, tasks: object | None = None) -> dict:
     return progress
 
 
+def budget_low(headers: dict) -> str | None:
+    """Why the label writer should stop when GitHub's REST budget for its token, which every workflow of the
+    repository shares, is below half its limit after an answer with these headers (x-ratelimit-*); else None."""
+    try:
+        remaining, limit = int(headers["x-ratelimit-remaining"]), int(headers["x-ratelimit-limit"])
+    except (KeyError, ValueError):
+        return None
+    return f"GitHub's REST budget is below half ({remaining} of {limit} left)" if remaining < limit / 2 else None
+
+
 def sync_labels(plan: object, token: str) -> int:
-    """Make the label changes of *plan*, stage labels only, one a second; stop at the first refusal."""
-    if not isinstance(plan, list) or not all(
-            isinstance(entry, dict) and type(entry.get("pr")) is int and entry["pr"] > 0
-            and all(isinstance(entry.get(k), list) and set(entry[k]) <= set(LABELS) for k in ("add", "remove"))
-            for entry in plan):
+    """Give each pull request of *plan* its stage label and take its other stage labels off, touching no other label.
+    Its labels are read first, in one read of 100 (a full page, which may not hold them all, counts as a refusal), so
+    that only what is still to change is sent, whatever another run wrote since the list read them; then each write,
+    success or not, is followed by a second's pause, LABEL_WRITES at most. The writes made; Failure at the first
+    refusal or malformed read, saying how many were made before it; Paused, sending nothing more, once an answer shows
+    the REST budget below half (budget_low)."""
+    if not isinstance(plan, list) or len(plan) > LABEL_WRITES or not all(
+            isinstance(entry, dict) and set(entry) == {"pr", "label"} and type(entry["pr"]) is int and entry["pr"] > 0
+            and (entry["label"] is None or entry["label"] in LABELS) for entry in plan):
         raise Failure("the label plan is malformed")
     writes = 0
     for entry in plan:
         issue = f"{API}/repos/{REPOSITORY}/issues/{entry['pr']}/labels"
-        calls = [(issue, json.dumps({"labels": entry["add"]}).encode(), "POST")] if entry["add"] else []
-        calls += [(f"{issue}/{urllib.parse.quote(label)}", None, "DELETE") for label in entry["remove"]]
+        headers: dict = {}
+        try:
+            answer = json.loads(request(f"{issue}?per_page=100", token, received=headers))
+            need(isinstance(answer, list) and len(answer) < 100
+                 and all(isinstance(label, dict) and isinstance(label.get("name"), str) for label in answer))
+        except (OSError, ValueError) as error:  # an HTTP error is an OSError; a malformed answer, a ValueError
+            why = f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else \
+                "a malformed answer" if isinstance(error, ValueError) else type(error).__name__
+            raise Failure(f"#{entry['pr']}'s labels could not be read ({why}) after {writes} label writes") from None
+        if why := budget_low(headers):
+            raise Paused(f"{why}: stopped after {writes} label writes; the next scheduled run goes on")
+        have = {label["name"] for label in answer} & set(LABELS)
+        calls = [(issue, json.dumps({"labels": [entry["label"]]}).encode(), "POST")] \
+            if entry["label"] and entry["label"] not in have else []
+        calls += [(f"{issue}/{urllib.parse.quote(label)}", None, "DELETE") for label in sorted(have - {entry["label"]})]
         for url, data, method in calls:
-            try:
-                request(url, token, data, method)
-            except urllib.error.HTTPError as error:
-                if error.code == 404 and method == "DELETE":
-                    continue
-                print(f"labels: GitHub answered HTTP {error.code} on #{entry['pr']}; stopping", file=sys.stderr)
+            if writes == LABEL_WRITES:
                 return writes
+            headers = {}
+            try:
+                request(url, token, data, method, headers)
+            except urllib.error.HTTPError as error:
+                if error.code != 404 or method != "DELETE":  # a label already gone is no refusal
+                    raise Failure(f"GitHub answered HTTP {error.code} on #{entry['pr']} after {writes} label "
+                                  "writes") from None
+                headers = {name.lower(): value for name, value in (error.headers or {}).items()}
+            except OSError as error:
+                raise Failure(f"#{entry['pr']}: {type(error).__name__} after {writes} label writes") from None
             writes += 1
             time.sleep(1)
+            if why := budget_low(headers):
+                raise Paused(f"{why}: stopped after {writes} label writes; the next scheduled run goes on")
     return writes
 
 
-def annotate(message: str) -> None:
-    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
-    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+def annotate(message: str, level: str = "error") -> None:
+    """In GitHub Actions, *message* as an annotation too (an error, or *level*), escaped as GitHub reads one: anyone
+    can read a check run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request
+    text."""
     if os.environ.get("GITHUB_ACTIONS") == "true":
         escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print(f"::error title=work-in-progress::{escaped}")
+        print(f"::{level} title=work-in-progress::{escaped}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -797,7 +926,7 @@ def main(argv: list[str] | None = None) -> int:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     try:
         if args.check:
-            progress = check(download(args.check), download(args.tasks) if args.tasks else None)
+            progress = check(download(args.check), download(args.tasks) if args.tasks else None, main_areas()[1])
             if args.legacy and args.tasks:
                 load_legacy(download(args.legacy), load_tasks(download(args.tasks)))
             print(f"ok: {len(progress['rows'])} open and {len(progress['merged'])} merged pull requests, "
@@ -806,7 +935,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.sync_labels:
             if not token:
                 raise Failure("syncing labels needs GITHUB_TOKEN")
-            print(f"labels: {sync_labels(download(args.sync_labels), token)} writes")
+            try:
+                print(f"labels: {sync_labels(download(args.sync_labels), token)} writes")
+            except Paused as pause:  # the step passes, with a notice: the next scheduled run goes on
+                print(f"labels: {pause}")
+                annotate(str(pause), "notice")
+            except Failure as stop:  # the step fails, with a warning: the next scheduled run goes on
+                print(f"error: {stop}", file=sys.stderr)
+                annotate(str(stop), "warning")
+                return 1
             return 0
         if not args.output or not token:
             parser.error("indexing needs --output and GITHUB_TOKEN")
@@ -815,22 +952,22 @@ def main(argv: list[str] | None = None) -> int:
             print("no job list yet: nothing to index")
             return 0
         previous = download(args.previous)
+        entries, names = main_areas()
         progress = index(lambda query, variables: graphql(token, query, variables), tasks, previous,
                          download(RELEASE + "cut.json"), download(args.legacy or RELEASE + "legacy-claims.json"),
                          owners(CHECKOUT / ".github" / "CODEOWNERS"),
-                         datetime.now(timezone.utc).replace(microsecond=0), full=args.full)
-        check(progress, tasks)
+                         datetime.now(timezone.utc).replace(microsecond=0), full=args.full, entries=entries)
+        check(progress, tasks, names)
         if unchanged(progress, previous):
             print(f"no change since {previous['indexed_through']}: nothing to publish")
             return 0
-        plan = label_plan(progress, previous)
+        plan = label_plan(progress)
         Path(args.output).write_bytes(gzip.compress(json.dumps(progress, separators=(",", ":")).encode(), mtime=0))
         if args.labels_out:
             Path(args.labels_out).write_text(json.dumps(plan), encoding="utf-8")
         if args.plan:
             for entry in plan:
-                changes = [f"+{x}" for x in entry["add"]] + [f"-{x}" for x in entry["remove"]]
-                print(f"#{entry['pr']}: " + " ".join(changes))
+                print(f"#{entry['pr']}: {entry['label'] or 'no stage label'}")
     except Failure as failure:
         print(f"error: {failure}", file=sys.stderr)
         annotate(str(failure))
