@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C$ be open and $f:U\to\mathbb C$ continuous. If $f$ is ho
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on

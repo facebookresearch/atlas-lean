@@ -1,6 +1,6 @@
 # Local circle submeans characterize extended-real subharmonicity
 
-Let $U\subseteq\mathbb C$ be open and $u:U\to[-\infty,\infty)$ upper semicontinuous. Then $u$ is subharmonic if and only if every $p\in U$ has a radius $R_p>0$ with $\Delta_{R_p}(p)\subseteq U$ such that for every $0<r<R_p$,
+Let $U\subseteq\mathbb C$ be open and $u:U\to[-\infty,\infty)$ upper semicontinuous. Then $u$ is subharmonic if and only if every $p\in U$ has a radius $R_p>0$ with the open disc $\Delta_{R_p}(p)=\{z:|z-p|<R_p\}$ contained in $U$ such that for every $0<r<R_p$,
 
 $$u(p)\le\frac1{2\pi}\int_{-\pi}^{\pi}u(p+re^{i\theta})\,d\theta.$$
 
