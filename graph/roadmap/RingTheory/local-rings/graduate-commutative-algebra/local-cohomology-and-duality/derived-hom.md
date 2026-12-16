@@ -32,10 +32,9 @@ None.
 
 ## Expansion
 
-- Define a complex $I^\bullet$ of $R$-modules to be *K-injective* if every morphism of complexes, up to homotopy, from an acyclic complex to $I^\bullet$ is zero: $\operatorname{Hom}_{K(R)}(X^\bullet,I^\bullet)=0$ for every complex $X^\bullet$ of $R$-modules with zero cohomology (The Stacks Project, Tag 070H).
-- Prove that every object of $D(R)$ is represented by a K-injective complex (used without proof in The Stacks Project, Section 15.73, opening paragraph).
+- Define a complex $I^\bullet$ of $R$-modules to be *K-injective* if every morphism of complexes, up to homotopy, from an acyclic complex to $I^\bullet$ is zero: $\operatorname{Hom}_{K(R)}(X^\bullet,I^\bullet)=0$ for every complex $X^\bullet$ of $R$-modules with zero cohomology (The Stacks project authors, 2026, Tag 070H).
+- Prove that every object of $D(R)$ is represented by a K-injective complex (used without proof in The Stacks project authors, 2026, Tag 0A5W, opening paragraph).
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 15.73 (Derived hom), opening
-  paragraph, <https://stacks.math.columbia.edu>; Tag 070H, <https://stacks.math.columbia.edu/tag/070H>.
+- The Stacks Project, read 16 December 2026, <https://stacks.math.columbia.edu>: Tag 0A5W (Section 15.75, Derived hom), opening paragraph, <https://stacks.math.columbia.edu/tag/0A5W>; Tag 070H (Definition 13.31.1), <https://stacks.math.columbia.edu/tag/070H>.

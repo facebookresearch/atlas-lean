@@ -20,5 +20,5 @@ None.
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 12.27 (Injectives), definition of
+- The Stacks Project, read 16 December 2026, Tag 0134 (Section 12.27, Injectives), definition of
   an injective object, <https://stacks.math.columbia.edu>.
