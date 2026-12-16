@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.Defs
@@ -84,7 +83,7 @@ R. Robere, “Stabbing planes”, ITCS 2018, https://arxiv.org/abs/1710.03219.
 Source: N. Fleming, P. Kothari, T. Pitassi, “Semialgebraic proofs and efficient algorithm design”,
 Foundations and Trends in Theoretical Computer Science 14 (2019),
 https://doi.org/10.1561/0400000086. -/
-public def_wanted stabbing_planes_refutation (n : ℕ)
+public def stabbing_planes_refutation (n : ℕ)
     (F : Finset ((Fin n → ℤ) × ℤ)) :
     { P : (SPTree n → Prop) × (SPTree n → ℕ) × (SPTree n → ℕ) × (SPTree n → ℕ) //
       (∃ Aux : SPTree n → Prop,
@@ -100,6 +99,20 @@ public def_wanted stabbing_planes_refutation (n : ℕ)
         ∀ T, P.1 T ↔ rootIneqs T = F ∧ Aux T) ∧
       (∀ T, P.2.1 T = treeSize T) ∧
       (∀ T, P.2.2.1 T = treeDepth T) ∧
-      ∀ T, P.2.2.2 T = treeCoeffSize T }
+      ∀ T, P.2.2.2 T = treeCoeffSize T } :=
+  ⟨(fun T => rootIneqs T = F ∧ refutes T, treeSize, treeDepth, treeCoeffSize),
+    ⟨refutes, fun _ => Iff.rfl, fun _ _ _ _ _ => Iff.rfl, fun _ => Iff.rfl⟩,
+    fun _ => rfl, fun _ => rfl, fun _ => rfl⟩
+where
+  refutes : SPTree n → Prop
+    | .leaf S =>
+      ∃ w0 w1 : Fin n → ℝ, ∃ wS : ↥S → ℝ,
+        (∀ i, 0 ≤ w0 i) ∧ (∀ i, 0 ≤ w1 i) ∧ (∀ s, 0 ≤ wS s) ∧
+        (∀ i, w0 i - w1 i + ∑ s, wS s * (s.val.1 i : ℝ) = 0) ∧
+        (-(∑ j, w1 j) + ∑ s, wS s * (s.val.2 : ℝ) ≥ 1)
+    | .node S a b L R =>
+      rootIneqs L = Insert.insert (a, b) S ∧
+        rootIneqs R = Insert.insert (-a, 1 - b) S ∧
+        refutes L ∧ refutes R
 
 end MathlibExt.Logic.StabbingPlanesProofSystemWanted
