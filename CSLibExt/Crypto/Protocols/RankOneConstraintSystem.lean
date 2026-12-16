@@ -38,9 +38,8 @@ as the list of its rows.
 ## References
 
 * Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-* Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550.
+  from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR
+  posts for CRYPTO 2022.
 -/
 
 set_option autoImplicit false
@@ -55,11 +54,12 @@ open Matrix
 $(m, n, \ell, A, B, C)$ of natural numbers $m, n, \ell$ with $\ell < n$ and matrices
 $A, B, C \in F^{m \times n}$.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 4.1, Definition 10, p. 371. There the three matrices are square,
+$A, B, C \in F^{m \times m}$ with $m > \ell$, over a finite field, and the source's $n$ is a bound
+on the number of nonzero entries of each matrix; the shape $F^{m \times n}$ with $\ell < n$ is
+chosen here. -/
 structure R1CS (F : Type*) where
   /-- The number $m$ of constraints, the rows of $A$, $B$ and $C$. -/
   m : ℕ
@@ -83,11 +83,10 @@ variable {F : Type*}
 /-- **R1CS instance.** An instance of an R1CS structure $(m, n, \ell, A, B, C)$ over $F$ is a
 vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 4.1, Definition 10, p. 371, where an instance is likewise a vector
+$x \in F^{\ell}$. -/
 abbrev Instance (S : R1CS F) : Type _ :=
   Fin S.ℓ → F
 
@@ -95,11 +94,11 @@ abbrev Instance (S : R1CS F) : Type _ :=
 vector $W \in F^{n - \ell - 1}$, given by its entries $W_i \in F$ for $i < n - \ell - 1$. Since
 $\ell < n$, the natural-number difference $n - \ell - 1$ is not truncated.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 4.1, Definition 10, p. 371, where a witness lies in $F^{m - \ell - 1}$ for the
+size $m$ of the square matrices; with matrices of size $m \times n$ here, it lies in
+$F^{n - \ell - 1}$. -/
 abbrev Witness (S : R1CS F) : Type _ :=
   Fin (S.n - S.ℓ - 1) → F
 
@@ -115,11 +114,10 @@ $z = (W, 1, x) \in F^n$ lists the entries of $W$, then the entry $1$, then the e
 with indices from $0$, $z_i = W_i$ for $i < n - \ell - 1$, $z_{n - \ell - 1} = 1$ and
 $z_{n - \ell + j} = x_j$ for $j < \ell$.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 4.1, Definition 10, p. 371, where the vector is $Z = (W, x, 1)$; the order
+$(W, 1, x)$ is chosen here. -/
 def z [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) : Fin S.n → F :=
   Fin.append W (Fin.cons 1 x) ∘ Fin.cast S.n_eq_sub_add
 
@@ -154,11 +152,10 @@ $x \in F^{\ell}$ and a witness $W \in F^{n - \ell - 1}$, the pair $(x, W)$ is sa
 $(Az) \circ (Bz) = Cz$ for $z = (W, 1, x)$, where $\circ$ is the entrywise (Hadamard) product,
 that is, $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 4.1, Definition 10, p. 371, which states this condition for $Z = (W, x, 1)$;
+the order $(W, 1, x)$ of $z$ is chosen here. -/
 def IsSatisfying [NonAssocSemiring F] (S : R1CS F) (x : S.Instance) (W : S.Witness) : Prop :=
   (S.A *ᵥ S.z x W) * (S.B *ᵥ S.z x W) = S.C *ᵥ S.z x W
 
@@ -390,14 +387,13 @@ instance: a witness $W \in F^{m}$ makes $(a, W)$ satisfying if and only if $W_t$
 at $a$ of the gate $\sigma(t)$ for every $t < m$; and the outputs of $c$ at $a$ are $O z$ for
 $z = (W, 1, a)$ with that witness $W$.
 
-Kothapalli, Setty and Tzialla describe R1CS as generalizing arithmetic circuit satisfiability;
-this form of the correspondence, with its count of wires, is derived here.
+Kothapalli, Setty and Tzialla describe R1CS as generalizing arithmetic circuit satisfiability
+(Section 1, p. 361, and Section 4.1, p. 371) and state no such correspondence; this form of it,
+with its count of wires, is derived here.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 1, p. 361, and Section 4.1, p. 371. -/
 theorem exists_of_arithmeticCircuit (c : ArithmeticCircuit F (Fin k) ι) {m : ℕ}
     (hm : Nat.card {i : Fin c.size // ∃ x y, c.gate i = .mul x y} = m) :
     ∃ (S : R1CS F) (h : S.ℓ = k)
@@ -480,11 +476,10 @@ $(e(M_{i,0}), \dots, e(M_{i,n-1}))$. Every other bitstring is rejected, includin
 not decode and one that decodes to a tuple that is the code of no R1CS structure with an
 instance.
 
-Sources:
-- Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO (2022), IACR ePrint 2021/370.
-- Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup",
-  CRYPTO (2020), IACR ePrint 2019/550. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 4.1, Definition 10, p. 371, for R1CS structures, instances and satisfying
+pairs; their encoding as a decision problem on bitstrings is chosen here. -/
 noncomputable def r1csSatDec {F : Type*} [NonAssocSemiring F] (e : F ↪ ℕ) :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun s =>
   match MetaMathlibExt.BitstringEncoding.bitDecode (α := R1CS.Code) s with
