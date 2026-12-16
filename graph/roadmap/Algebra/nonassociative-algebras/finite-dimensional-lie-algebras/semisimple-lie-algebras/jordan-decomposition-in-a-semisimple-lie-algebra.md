@@ -16,6 +16,11 @@ Let $k$ be an algebraically closed field of characteristic $0$ and $\mathfrak g$
 - [The adjoint map identifies a semisimple Lie algebra with its derivations](derivations-of-a-semisimple-lie-algebra-are-inner.md)
 - [Additive Jordan decomposition of an endomorphism over a perfect field](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/additive-jordan-decomposition-of-an-endomorphism.md)
 
+## Expansion
+
+- Prove that a semisimple Lie subalgebra of $\mathfrak{gl}_V$, for $V$ a finite-dimensional vector space over a field of characteristic $0$, contains the semisimple and nilpotent parts of each of its elements (Milne, 2013, Chapter I, Proposition 5.26, pp. 54–55).
+- Prove that if $\alpha=\alpha_s+\alpha_n$ is the Jordan decomposition of an endomorphism $\alpha$ of a finite-dimensional vector space $V$ over a perfect field, then $\operatorname{ad}(\alpha)=\operatorname{ad}(\alpha_s)+\operatorname{ad}(\alpha_n)$ is the Jordan decomposition of $\operatorname{ad}(\alpha)\colon\operatorname{End}(V)\to\operatorname{End}(V)$ (Milne, 2013, Chapter I, Proposition 1.24, p. 21).
+
 ## Sources
 
 Source: J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00, Chapter I, Proposition 1.22 and proof, pp. 20–21 (the endomorphism parts are polynomials in the operator); Definition 5.27 and Theorem 5.28 with proof, pp. 55–56 (the unique internal decomposition, detected by the faithful adjoint representation).

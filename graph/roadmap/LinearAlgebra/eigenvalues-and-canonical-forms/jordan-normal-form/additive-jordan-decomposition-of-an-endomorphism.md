@@ -19,13 +19,15 @@ Moreover, each of $\alpha_s$ and $\alpha_n$ is a [polynomial](../../../Algebra/p
 
 - [Chinese remainder theorem for pairwise comaximal ideals](../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
 - [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Eigenvalues of a linear map](../eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
+- [Characteristic polynomial of an operator](../characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 
 ## Expansion
 
 - Define the primary space of $\alpha$ for an [eigenvalue](../eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) $a$ as $V^a=\{v\in V : (\alpha-a)^m v=0 \text{ for some integer } m\ge 1\}$ (Milne, 2013, 1.21).
-- Define $V$ to be the internal direct sum of subspaces $V_1,\ldots,V_r$ if every $v\in V$ can be written in exactly one way as $v=v_1+\cdots+v_r$ with $v_i\in V_i$ for each $i$ (used without definition in Milne, 2013, 1.21).
-- Define a finite extension $L$ of a field $k$ to be Galois if $k$ is the set of elements of $L$ fixed by every automorphism of $L$ over $k$ (used without definition in Milne, 2013, proof of Proposition 1.22).
-- Prove that if the [characteristic polynomial](../characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) of $\alpha$ is a product of linear factors over $k$, then $V$ is the internal direct sum of the primary spaces of $\alpha$ (used without proof in Milne, 2013, 1.21).
+- Define $V$ to be the internal direct sum of subspaces $V_1,\ldots,V_r$ if every $v\in V$ can be written in exactly one way as $v=v_1+\cdots+v_r$ with $v_i\in V_i$ for each $i$ (used without proof in Milne, 2013, 1.21).
+- Define a finite extension $L$ of a field $k$ to be Galois if $k$ is the set of elements of $L$ fixed by every automorphism of $L$ over $k$ (used without proof in Milne, 2013, proof of Proposition 1.22).
+- Prove that if the [characteristic polynomial](../characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) of $\alpha$ is a product of linear factors over $k$, then $V$ is the internal direct sum of the primary spaces of $\alpha$ (used without proof in Milne, 2013, 1.21, citing J. S. Milne, *Algebraic Groups*, 2017, X, 2.1).
 - Prove that if the characteristic polynomial of $\alpha$ is a product of linear factors over $k$, then a decomposition of $\alpha$ satisfying conditions 1 to 3 is unique (used without proof in Milne, 2013, proof of Proposition 1.22).
 - Prove that, for $k$ perfect, the characteristic polynomial of $\alpha$ is a product of linear factors over some finite Galois extension of $k$ (used without proof in Milne, 2013, proof of Proposition 1.22).
 
