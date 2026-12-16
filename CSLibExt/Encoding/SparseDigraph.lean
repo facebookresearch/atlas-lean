@@ -172,17 +172,6 @@ theorem permutationMatching_adj_iff {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤
     ((permutationMatching hn hd π).1).Adj u v ↔
       ∃ i : Fin m, u.val = i.val ∧ v.val = m + (π i).val := Iff.rfl
 
-/-- **Factorial obstruction to fixed-width coding.** For $2m ≤ n$, even degree-one matchings
-force any $b$-bit encoding of the loopless total-degree-$d$ class ($d ≥ 1$) to satisfy
-$m! ≤ 2^b$.
-
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The factorial lower bound from degree-one
-matchings is proved here. -/
-theorem factorial_le_pow_of_embedding {m n d b : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d)
-    (E : Bounded n d ↪ (Fin b → Bool)) : m.factorial ≤ 2 ^ b := by
-  simpa [Fintype.card_perm] using Fintype.card_le_of_embedding ((permutationMatching hn hd).trans E)
-
 /-- **Finite lower bit budget.** For $n ≥ 4$ and total degree bound $d ≥ 1$, an injective
 fixed-width encoding on $n$ labels uses at least $r * ⌊log₂ r⌋$ bits, where $r = ⌊n/4⌋$.
 
@@ -199,7 +188,9 @@ theorem lower_bits {n d b : ℕ} (hn : 4 ≤ n) (hd : 1 ≤ d) (E : Bounded n d 
     _ ≤ (r + 1) ^ r := Nat.pow_le_pow_left ((Nat.pow_log_le_self 2 hr).trans r.le_succ) _
     _ ≤ r.factorial * (r + 1) ^ r := Nat.le_mul_of_pos_left _ (Nat.factorial_pos _)
     _ ≤ (r + r).factorial := Nat.factorial_mul_pow_le_factorial
-    _ ≤ 2 ^ b := factorial_le_pow_of_embedding (by dsimp [r]; omega) hd E
+    _ ≤ 2 ^ b := by
+      simpa [Fintype.card_perm] using
+        Fintype.card_le_of_embedding ((permutationMatching (by dsimp [r]; omega) hd).trans E)
 
 /-- **Insufficient width at degree ten.** For every $n ≥ 4096$, the loopless digraphs of total
 degree at most ten on $\{0,\ldots,n-1\}$ do not embed into words of $⌊n log₂ n / 1000⌋ + 1000$ bits.
