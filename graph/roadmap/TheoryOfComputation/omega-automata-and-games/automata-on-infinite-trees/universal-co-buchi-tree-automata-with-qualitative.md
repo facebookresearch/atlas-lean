@@ -13,7 +13,7 @@ As consequences, the MSO+$\forall^{=1}_{\mathrm{path}}$ theory of the infinite b
 
 ## Proof depends on
 
-- [Value-1 problem for probabilistic automata](../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/value-1-problem-for-probabilistic-automata.md)
+- [Value-1 problem for probabilistic automata](../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
 

@@ -41,7 +41,7 @@ public import Mathlib.Algebra.GCDMonoid.IntegrallyClosed
 namespace PowerSeries
 
 private theorem map_algebraMap_injective
-    {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K] :
+    {R K : Type*} [CommRing R] [Field K] [Algebra R K] [IsFractionRing R K] :
     Function.Injective (PowerSeries.map (algebraMap R K)) := by
   intro a b h
   ext n

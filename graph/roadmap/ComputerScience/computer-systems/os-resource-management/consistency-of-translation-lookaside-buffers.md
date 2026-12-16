@@ -15,7 +15,7 @@ The machine moves by three kinds of step:
 
 R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, chapter 19, Section 19.5, state (paraphrased) that a TLB holding the entries of two processes without address-space identifiers, with virtual page 10 mapped to frame 100 for one process and to frame 170 for the other, cannot tell which entry belongs to which process.
 
-The source's claims beyond the statement above. Black, Rashid, Golub, Hill and Baron, Section 3: "it is necessary to stall remote processors during updates of physical maps"; Section 4: "Invoking a shootdown guarantees that any inconsistent TLB entries caused by this operation will not be used after the operation completes."
+The source's claims beyond the statement above. Black, Rashid, Golub, Hill and Baron explain that remote processors have to be stalled while physical maps are being updated (Section 3), and that a shootdown ensures no TLB entry made inconsistent by the operation is used once the operation has finished (Section 4).
 
 ## Sources
 

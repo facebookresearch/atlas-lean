@@ -51,10 +51,6 @@ $\alpha_i$ are the complex roots of $f$ counted with multiplicity. -/
 noncomputable def intMahlerMeasure (f : Polynomial ℤ) : ℝ :=
   f.mapMahlerMeasure (Int.castRingHom ℂ)
 
-theorem intMahlerMeasure_nonneg (f : Polynomial ℤ) :
-    0 ≤ intMahlerMeasure f :=
-  Polynomial.mahlerMeasure_nonneg _
-
 /-- **Nonzero integer polynomials have Mahler measure at least one.** If
 $f \in \mathbb{Z}[X]$ is a nonzero polynomial, then its Mahler measure satisfies $M(f) \ge 1$.
 
