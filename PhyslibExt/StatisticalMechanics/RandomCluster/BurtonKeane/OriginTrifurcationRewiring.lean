@@ -130,8 +130,7 @@ lemma bc12_canonicalTrif_of_trifurcation (n : ℕ) (h : bc12_BoxOriginTrifurcati
   bc9_canonicalTrif_of_boxOriginReach n (bc12_boxOriginReach_of_trifurcation n h) ω hω
 
 lemma bc12_origin_openIncidence_of_trifurcation (ω : ConfigSpace (Sym2 (Site d)))
-    (htri : IsEncounterPoint d ω 0) (W : Finset (Sym2 (Site d)))
-    (_hW0 : ∀ e ∈ W, (0 : Site d) ∉ e) :
+    (htri : IsEncounterPoint d ω 0) (W : Finset (Sym2 (Site d))) :
     ∃ a₁ a₂ a₃ : Site d,
       (a₁ ≠ a₂ ∧ a₁ ≠ a₃ ∧ a₂ ≠ a₃) ∧
       (a₁ ≠ 0 ∧ a₂ ≠ 0 ∧ a₃ ≠ 0) ∧

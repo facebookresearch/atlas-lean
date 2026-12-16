@@ -64,7 +64,7 @@ def ons_validRootedList (e r : E) (w : List E) : Prop :=
 def ons_validFactorList (e r : E) (ss : List (List E)) : Prop :=
   ∀ s ∈ ss, ons_isFirstReturnSegment e s ∧ ∀ x ∈ s, x ≠ r
 
-omit [Fintype E] in
+omit [Fintype E] [DecidableEq E] in
 private lemma mem_glue_of_mem_segment (e : E) (ss : List (List E))
     (hfirst : ∀ s ∈ ss, ons_isFirstReturnSegment e s)
     {s : List E} (hs : s ∈ ss) {x : E} (hx : x ∈ s) :
