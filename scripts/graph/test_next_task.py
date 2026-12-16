@@ -169,6 +169,13 @@ class Offline(Picker):
     def test_malformed_data_stops(self):
         self.write({"schema": "atlas-in-progress/v1", "rows": [{"pr": "1"}]})
         self.assertEqual(self.pick()[0], 1)
+        # In GitHub Actions the failure shows as an annotation too, with the same words.
+        os.environ["GITHUB_ACTIONS"] = "true"
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(next_task.main(["--data", str(self.data), "--json"]), 1)
+        message = next(line for line in err.getvalue().splitlines() if line.startswith("error: "))[7:]
+        self.assertEqual(out.getvalue(), f"::error title=next-task::{message}\n")
 
 
 class Mine(Picker):

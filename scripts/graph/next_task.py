@@ -477,6 +477,14 @@ def domain(text: str) -> str:
     return text
 
 
+def annotate(message: str) -> None:
+    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
+    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=next-task::{escaped}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-n", "--count", type=positive, default=5,
@@ -505,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         priorities = load_priorities(PRIORITIES) if PRIORITIES.is_file() else None
     except Failure as failure:
         print(f"error: {shown(failure)}", file=sys.stderr)
+        annotate(shown(failure))
         return 1
     age = {"tasks": now - moment(tasks["built_at"]), "progress": now - moment(progress["indexed_through"])}
     minutes = {name: int(value.total_seconds() // 60) for name, value in age.items()}
