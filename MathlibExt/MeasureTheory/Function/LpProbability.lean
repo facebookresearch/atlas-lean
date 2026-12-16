@@ -118,10 +118,4 @@ noncomputable def lpInclusion {q : ℝ≥0∞} [Fact (1 ≤ q)] (hqp : q ≤ p) 
       rw [eLpNorm_congr_ae (MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hqp))]
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_le_eLpNorm_of_exponent_le hqp)
 
--- **The inclusion between Lebesgue spaces keeps the function.** `lpInclusion f = f` almost
--- everywhere.
-theorem coeFn_lpInclusion {q : ℝ≥0∞} [Fact (1 ≤ q)] (hqp : q ≤ p) (f : Lp ℝ p μ) :
-    lpInclusion hqp f =ᵐ[μ] f :=
-  MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hqp)
-
 end MathlibExt.MeasureTheory.LpProbability
