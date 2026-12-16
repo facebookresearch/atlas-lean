@@ -26,9 +26,9 @@ import MathlibExt.Probability.Statistics.LinearModel.Inference
 /-!
 # A truncated Gaussian pivot for changepoint selection
 
-Conditioning a Gaussian contrast on a polyhedral selection event truncates its law to an
-interval determined by the orthogonal projection. Under the null, the upper-tail probability
-within that interval is uniform.
+Given both a polyhedral selection event and the projection of the data orthogonal to the
+contrast, the contrast has a Gaussian law truncated to an interval determined by that projection.
+Under the null, the resulting upper-tail probability is uniform conditional on selection.
 
 ## References
 

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CancerGenomics.TruncatedGaussianPivot
+import MathlibExt.Probability.Statistics.TruncatedGaussianPivot
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 
