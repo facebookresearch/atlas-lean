@@ -196,10 +196,6 @@ theorem bddBelow_seshadriRatios (x : Fin 10 → AffinePoint) :
     BddBelow (seshadriRatios x) :=
   ⟨0, fun _ hr => seshadriRatios_nonneg hr⟩
 
-theorem affineSeshadriConstant_nonneg (x : Fin 10 → AffinePoint) :
-    0 ≤ affineSeshadriConstant x :=
-  Real.sInf_nonneg (fun _ hr => seshadriRatios_nonneg hr)
-
 /-- **The affine Seshadri constant is at most one.** For every configuration
 $x = (x_0, \dots, x_9)$ of ten points of $\mathbb{C}^2$, not necessarily distinct, the
 affine Seshadri constant of $x$ is at most $1$.
@@ -283,7 +279,7 @@ theorem zero_le_genericSeshadriConstant : 0 ≤ genericSeshadriConstant := by
       {r | ∃ x : Fin 10 → AffinePoint, Function.Injective x ∧
         r = affineSeshadriConstant x} :=
     ⟨standardPoints, standardPoints_injective, rfl⟩
-  exact (affineSeshadriConstant_nonneg standardPoints).trans
+  exact (Real.sInf_nonneg (fun _ hr => seshadriRatios_nonneg hr)).trans
     (le_csSup bddAbove_genericSeshadriSet hmem)
 
 theorem seshadriConstant10_nonneg : 0 ≤ seshadriConstant10 :=
