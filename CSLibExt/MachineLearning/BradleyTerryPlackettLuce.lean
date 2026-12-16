@@ -128,8 +128,11 @@ theorem bradleyTerry_add_bradleyTerry (r : X × Y → ℝ) (x : X) (y₁ y₂ : 
 /-- **Preferences that follow the Bradley–Terry model.** Let $X$ be a type of prompts and $Y$ a
 type of responses. A preference $p : X \to Y \to Y \to \mathbb{R}$, whose value $p(x, y_1, y_2)$
 stands for the preference $p(y_1 \succ y_2 \mid x)$ of $y_1$ over $y_2$ at the prompt $x$, follows
-the Bradley–Terry model if $p = p_{r^*}$, the Bradley–Terry preference with reward $r^*$, for
-some latent reward $r^* : X \times Y \to \mathbb{R}$.
+the Bradley–Terry model if there is a latent reward $r^* : X \times Y \to \mathbb{R}$ with
+
+$$p(x, y_1, y_2) = \frac{e^{r^*(x,y_1)}}{e^{r^*(x,y_1)} + e^{r^*(x,y_2)}}$$
+
+for every prompt $x$ and responses $y_1, y_2$.
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023, Section 3,
