@@ -25,7 +25,7 @@ with $d^0$ the identity. Taking the zeroth coefficient gives the natural bijecti
 ## Expansion
 
 - Define a *differential ring homomorphism* $(R,d)\to(S,\partial)$ as a ring homomorphism $\varphi:R\to S$ with $\varphi(d(a))=\partial(\varphi(a))$ for all $a\in R$ (Ng, 2026, §2, arXiv v3, p. 3).
-- Prove that the coefficient of index $n$ of a Hurwitz series $x$ is the zeroth coefficient of $D^n(x)$ (Keigher and Srinivasan, 2011, §1, arXiv p. 2).
+- Prove that the coefficient of index $n$ of a Hurwitz series $x$ is the zeroth coefficient of $D^n(x)$ (not covered in Keigher and Srinivasan, 2011, §1).
 - Prove that a differential ring homomorphism $F:(R,d)\to(H(S),D)$ satisfies $(F(r))_n=(F(d^n(r)))_0$ for all $r$ and $n$ (used without proof in Keigher and Srinivasan, 2011, Proposition 1.1, arXiv p. 2, citing W. F. Keigher, *On the ring of Hurwitz series*, Comm. Algebra 25 (1997), 1845–1859).
 
 ## Sources
