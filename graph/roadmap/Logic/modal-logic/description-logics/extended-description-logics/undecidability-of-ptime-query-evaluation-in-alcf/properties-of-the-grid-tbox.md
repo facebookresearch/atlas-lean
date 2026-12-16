@@ -21,7 +21,15 @@ The source's claims beyond the statement above. The proof of Point (3) derives i
 - [ABoxes and their models under the standard name assumption](aboxes-under-the-standard-name-assumption.md)
 - [Certain answers to a query over a TBox and an ABox](certain-answers-over-a-tbox-and-an-abox.md)
 
+## Proof depends on
+
+None.
+
+## Expansion
+
+The source proves the lemma by a sketch (pp. 38–39) that rests on the analysis of $\mathcal T_{\mathfrak P}$ by Baader, Bienvenu, Lutz and Wolter, the second source below. That analysis is their Lemma 20 (p. 20) with its proof in Appendix B (pp. 44–48); it concerns their TBox, which lacks the CIs of the last line of $\mathcal T_{\mathfrak P}$, and its statement gives neither Point (2) nor Point (3). The proof of Point (2) also uses that Horn-$\mathcal{ALCF}$-TBoxes are unraveling tolerant (a case of the source's Theorem 4.3 on Horn-$\mathcal{ALCFI}$-TBoxes, p. 23) and obtains the rewriting by adapting the construction in the proof of the source's Theorem 4.6 (p. 26), after three rules that add $I_x$, $I_y$ and $C$ to the ABox (p. 38). A good expansion links pages for the properties of $\mathcal T_{\mathfrak P}$ that the proof takes from the earlier paper, for Horn-$\mathcal{ALCF}$-TBoxes and their unraveling tolerance, and for the monadic $\mathrm{Datalog}^{\neq}$-rewriting of inconsistency w.r.t. such TBoxes.
+
 ## Sources
 
-- C. Lutz and F. Wolter, "The data complexity of description logic ontologies", *Logical Methods in Computer Science* 13(4), Paper 7, pp. 1–46, 2017, doi:10.23638/LMCS-13(4:7)2017; read as [arXiv:1611.02453v3](https://arxiv.org/abs/1611.02453v3), the journal's typeset article with its page numbers: Section 7, pp. 38–39 (containment, Lemma 7.1, its proof and the remark after it).
+- C. Lutz and F. Wolter, "The data complexity of description logic ontologies", *Logical Methods in Computer Science* 13(4), Paper 7, pp. 1–46, 2017, doi:10.23638/LMCS-13(4:7)2017; read as [arXiv:1611.02453v3](https://arxiv.org/abs/1611.02453v3), the journal's typeset article with its page numbers: Section 7, pp. 38–39 (containment, Lemma 7.1, its proof and the remark after it), and Section 4, pp. 23 and 26 (Theorems 4.3 and 4.6).
 - F. Baader, M. Bienvenu, C. Lutz and F. Wolter, "Query and predicate emptiness in ontology-based data access", *Journal of Artificial Intelligence Research* 56, pp. 1–59, 2016, doi:10.1613/jair.4866: Lemma 20, p. 20, with its proof in Appendix B, pp. 44–48, the analysis of the TBox on which the proof of Lemma 7.1 relies.

@@ -20,6 +20,10 @@ The source's claims beyond the statement above. The proof reduces from Schaerf's
 - [Polynomial many-one reductions also reduce complements](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/compl.md)
 - [Transitivity of polynomial-time many-one reductions](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/poly-many-one-red-trans.md)
 
+## Expansion
+
+The proof reduces 2+2-SAT, which the source defines on p. 16: the satisfiability problem for finite conjunctions of clauses with two positive and two negative literals, each literal built on a propositional variable or on one of the constants $0$ and $1$. For its NP-completeness the source cites, on the same page, an article of A. Schaerf in the *Journal of Intelligent Information Systems* 2 (1993). A good expansion links pages for 2+2-SAT and its NP-completeness, from a source that proves it.
+
 ## Sources
 
 - C. Lutz and F. Wolter, "The data complexity of description logic ontologies", *Logical Methods in Computer Science* 13(4), Paper 7, pp. 1–46, 2017, doi:10.23638/LMCS-13(4:7)2017; read as [arXiv:1611.02453v3](https://arxiv.org/abs/1611.02453v3), the journal's typeset article with its page numbers: Section 3.2, pp. 16–18 (Theorem 3.11 and its proof, and the remark after it).
