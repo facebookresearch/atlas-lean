@@ -128,7 +128,7 @@ private lemma mix_covariance {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   simp [smul_smul, mul_comm]
 
 private lemma mix_gaussian {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (m : ℕ) (V Z : Ω → EuclideanSpace ℝ (Fin m))
+    (m : ℕ) (V Z : Ω → EuclideanSpace ℝ (Fin m))
     (hV : HasGaussianLaw V P) (hZ : HasGaussianLaw Z P) (hind : IndepFun V Z P)
     (r s : ℝ) : HasGaussianLaw (fun ω => (V ω + r • Z ω, V ω + s • Z ω)) P := by
   let fst := ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin m)) (EuclideanSpace ℝ (Fin m))
@@ -136,7 +136,7 @@ private lemma mix_gaussian {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   exact (hind.hasGaussianLaw hV hZ).map_fun ((fst + r • snd).prod (fst + s • snd))
 
 private lemma gaussian_of_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (m : ℕ) (V : Ω → EuclideanSpace ℝ (Fin m))
+    (m : ℕ) (V : Ω → EuclideanSpace ℝ (Fin m))
     (hV : Measurable V) (μ : EuclideanSpace ℝ (Fin m)) (S : Matrix (Fin m) (Fin m) ℝ)
     (hlV : P.map V = multivariateGaussian μ S) : HasGaussianLaw V P :=
   (show HasLaw V (multivariateGaussian μ S) P from ⟨hV.aemeasurable, hlV⟩).hasGaussianLaw
@@ -216,7 +216,7 @@ private lemma ld_psd (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) :
   exact hg.smul (inv_nonneg.mpr (Nat.cast_nonneg n))
 
 private lemma estimator_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ)
+    (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ)
     (hX : LDScore.IsStandardized X) (β : Fin m → ℝ)
     (ε : Ω → EuclideanSpace ℝ (Fin n)) (hε : Measurable ε)
     (hlε : P.map ε = multivariateGaussian 0 1) :
@@ -250,7 +250,7 @@ private lemma estimator_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     MetaMathlibExt.map_add_multivariateGaussian, map_zero, add_zero, hcov]
 
 private lemma sqrt_law {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (m : ℕ) (D : Matrix (Fin m) (Fin m) ℝ) (hD : D.PosSemidef)
+    (m : ℕ) (D : Matrix (Fin m) (Fin m) ℝ) (hD : D.PosSemidef)
     (G : Ω → EuclideanSpace ℝ (Fin m)) (hG : Measurable G)
     (hlG : P.map G = multivariateGaussian 0 1) :
     P.map (fun ω => toEuclideanLin (CFC.sqrt D) (G ω)) = multivariateGaussian 0 D := by
