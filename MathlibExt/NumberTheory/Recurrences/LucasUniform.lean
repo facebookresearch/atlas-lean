@@ -373,7 +373,7 @@ public theorem lucasU_uniform_of_prime_dvd_discr (params : LucasSequenceParams)
       ha.collide
   · intro h5 i hi
     have h2 : p ≠ 2 := by omega
-    have rank := rank_odd params p hp h2 hpb hpD (Or.inl h5)
+    have rank := rank_odd params p hp hpb hpD (Or.inl h5)
     rw [he, ha.restricted hp i hi, rank i hi]
     exact ⟨rfl, ha.uniform_odd hp h2 hpb rank i hi⟩
   · intro h2
@@ -388,7 +388,7 @@ public theorem lucasU_uniform_of_prime_dvd_discr (params : LucasSequenceParams)
       convert dvd_add hpD (dvd_mul_right (3 : ℤ) params.q) using 1
       ring
     refine ⟨hd, fun h9 i hi => ?_⟩
-    have rank := rank_odd params 3 hp (by decide) hpb hpD (Or.inr ⟨rfl, h9⟩)
+    have rank := rank_odd params 3 hp hpb hpD (Or.inr ⟨rfl, h9⟩)
     rw [he]
     exact ⟨(ha.restricted hp i hi).trans (rank i hi),
       (ha.uniform_odd hp (by decide) hpb rank i hi).2⟩
