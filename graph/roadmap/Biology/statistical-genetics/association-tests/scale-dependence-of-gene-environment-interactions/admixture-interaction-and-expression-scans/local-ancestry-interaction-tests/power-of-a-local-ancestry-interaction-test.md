@@ -1,4 +1,4 @@
-# Power of a local-ancestry interaction test
+# Null law of the local-ancestry interaction test
 
 **Model.** Let two unlinked loci in a two-way admixed population carry causal variants $G_1, G_2$ (standardized genotypes) that act on a quantitative trait with main effects and an interaction,
 
@@ -8,7 +8,12 @@ Let $L_1, L_2 \in \{0, 1, 2\}$ be the local ancestries (number of chromosomes of
 
 $$Y = \beta_{L_1} L_1 + \beta_{L_2} L_2 + \beta_{\mathrm{int}L}\, L_1 L_2 + \varepsilon' .$$
 
-**Statement** (Aschard, Gusev, Brown and Pasaniuc 2015, Methods, eqs. (1)–(4)). In the large-sample Wald approximation, the one-degree-of-freedom Wald statistic for $\beta_{\mathrm{int}L} = 0$ in the second regression, and likewise the one for $\beta_{\mathrm{int}G} = 0$ in the first, has null law $\chi^2_1$, so the test at level $\alpha$ rejects when the statistic exceeds the upper quantile $\chi^2_{1, 1 - \alpha, 0}$.
+**Statement** (Aschard, Gusev, Brown and Pasaniuc 2015, Methods, "A single major causal SNP per segment", eqs. (3) and (4) and the paragraph after them). Let the data be $N$ independent copies of $(Y, G_1, G_2, L_1, L_2)$, where the two loci are independent, neither $L_1$ nor $L_2$ is almost surely constant, and $\varepsilon$ is independent of $(G_1, G_2, L_1, L_2)$ with mean $0$ and finite positive variance. Each Wald statistic below is the squared least-squares estimate of the coefficient divided by its usual least-squares variance estimate. As $N \to \infty$:
+
+- if $\beta_{\mathrm{int}G} = 0$, the Wald statistic for $\beta_{\mathrm{int}G} = 0$ in the first regression converges in law to $\chi^2_1$;
+- under the null of no association, $\beta_{G_1} = \beta_{G_2} = \beta_{\mathrm{int}G} = 0$ (so that $Y = \varepsilon$), the Wald statistic for $\beta_{\mathrm{int}L} = 0$ in the second regression converges in law to $\chi^2_1$.
+
+So each test at level $\alpha$ rejects when its statistic exceeds the upper quantile $\chi^2_{1, 1 - \alpha, 0}$, and its size tends to $\alpha$.
 
 ## Depends on
 
@@ -21,7 +26,7 @@ The source's claims beyond the statement above. For its analytical power compari
 
 $$S_S = N \rho^2(Y, G_1 G_2), \qquad S_L = S_S\, \rho_{LC}^2, \qquad S_G = S_S\, \rho_{GC}^2,$$
 
-where $N$ is the number of individuals, $\rho$ is ordinary correlation, $\rho_{LC}^2=\rho^2(G_1G_2,L_1L_2)$ and $\rho_{GC}^2=\rho^2(G_1G_2,G_1^*G_2^*)$, and the interaction terms $G_1G_2$, $L_1L_2$ and $G_1^*G_2^*$ are raw, uncentred products. These are working values, not the leading-order noncentralities of the Wald tests above, which adjust for the main terms of their regressions. For its power comparison, the source inserts these working values into the noncentral chi-square power formula
+where $N$ is the number of individuals, $\rho$ is ordinary correlation, $\rho_{LC}^2=\rho^2(G_1G_2,L_1L_2)$ and $\rho_{GC}^2=\rho^2(G_1G_2,G_1^*G_2^*)$, and the interaction terms $G_1G_2$, $L_1L_2$ and $G_1^*G_2^*$ are raw, uncentred products. For its power comparison, the source inserts these working values into the noncentral chi-square power formula
 
 $$\mathrm{Power} = 1 - F\!\left(\chi^2_{1, 1 - \alpha, 0}\ \middle|\ 1,\ S_\cdot\right),$$
 
