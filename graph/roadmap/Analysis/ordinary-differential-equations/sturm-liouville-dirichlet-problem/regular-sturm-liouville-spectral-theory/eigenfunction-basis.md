@@ -23,6 +23,9 @@ Then $\|S_N f-f\|_r\to0$ for every $f\in H_0$. For $f\in D(L)$ the convergence t
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Linear map](../../../../Algebra/modules/linear-map.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 
 ## Expansion
 
