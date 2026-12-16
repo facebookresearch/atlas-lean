@@ -21,7 +21,7 @@ The product on the right is an ordinary ideal product; the assertion is an inclu
 
 ## Expansion
 
-- Prove that the [Frobenius power](bracket-power.md) of a product of ideals satisfies $(IJ)^{[q]}=I^{[q]}J^{[q]}$ for all ideals $I$ and $J$ of $R$ (Blickle, Mustață and Smith, §2.1, proof of Lemma 2.4(3)).
+- Prove that the [Frobenius power](bracket-power.md) of a product of ideals satisfies $(IJ)^{[q]}=I^{[q]}J^{[q]}$ for all ideals $I$ and $J$ of $R$ (used without proof in Blickle, Mustață and Smith, 2007, §2.1, proof of Lemma 2.4(3)).
 
 ## Related results
 
