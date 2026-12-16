@@ -46,7 +46,8 @@ theorem tendsto_exp_div_nat_div_nat (x : ℝ) :
 $e^{x/n}/n$, indexed by $n\ge1$, do not converge to $0$ uniformly on $\mathbb R$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
-6.1.2(b), p. 232, https://www.jirka.org/ra/. -/
+6.1.2(b), p. 232, https://www.jirka.org/ra/. The book asks whether the convergence is uniform;
+the answer, no, is derived here. -/
 theorem not_tendstoUniformly_exp_div_nat_div_nat :
     ¬ TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ exp (x / ((n : ℝ) + 1)) / ((n : ℝ) + 1)) 0
       atTop := by
@@ -62,7 +63,8 @@ theorem not_tendstoUniformly_exp_div_nat_div_nat :
 $e^{x/n}/n$, indexed by $n\ge1$, converge to $0$ uniformly on $[0,1]$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
-6.1.2(c), p. 232, https://www.jirka.org/ra/. -/
+6.1.2(c), p. 232, https://www.jirka.org/ra/. The book asks whether the convergence is uniform;
+the answer, yes, is derived here. -/
 theorem tendstoUniformlyOn_exp_div_nat_div_nat_Icc :
     TendstoUniformlyOn (fun (n : ℕ) (x : ℝ) ↦ exp (x / ((n : ℝ) + 1)) / ((n : ℝ) + 1)) 0
       atTop (Icc 0 1) := by
@@ -81,12 +83,12 @@ theorem tendstoUniformlyOn_exp_div_nat_div_nat_Icc :
 
 /-- **Products of uniformly convergent sequences need not converge uniformly.** There are
 sequences $f_n\to f$ and $g_n\to g$ converging uniformly on $\mathbb R$ such that $f_ng_n$ does not
-converge uniformly to $fg$ on $\mathbb R$; for instance $f_n(x)=g_n(x)=x+1/n$ and
-$f(x)=g(x)=x$, indexed by $n\ge1$.
+converge uniformly to $fg$ on $\mathbb R$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
-6.1.6, p. 232, https://www.jirka.org/ra/; the witness follows the hint of the exercise. The hint
-specifies the common identity limit, not the explicit perturbation by 1/n, which is derived here. -/
+6.1.6, p. 232, https://www.jirka.org/ra/. The proof takes $f_n(x)=g_n(x)=x+1/n$ and
+$f(x)=g(x)=x$, indexed by $n\ge1$, following the hint of the exercise. The hint specifies the
+common identity limit, not the explicit perturbation by 1/n, which is derived here. -/
 theorem exists_tendstoUniformly_not_tendstoUniformly_mul :
     ∃ (f g : ℕ → ℝ → ℝ) (F G : ℝ → ℝ), TendstoUniformly f F atTop ∧
       TendstoUniformly g G atTop ∧
