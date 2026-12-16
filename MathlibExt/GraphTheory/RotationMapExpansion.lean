@@ -171,7 +171,7 @@ open Finset Filter Set MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
 
 /-- **Reachability by labelled edges.** A finite chain of labelled steps connects the start
-and end vertices. The empty chain is allowed, and each step can be reversed.
+and end vertices. The empty chain is allowed.
 
 Source: D. Levin and Y. Peres, *Markov Chains and Mixing Times*, second edition,
 [§1.3, p. 7](https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf#page=23), for reachability
@@ -296,9 +296,11 @@ theorem stationary_component_iff [Fintype V] [Nonempty V] [DecidableEq V] (p : P
 
 variable [DecidableEq V]
 
-/-- **Hitting probability by a finite horizon.** Starting at $x$, this is the probability of
-visiting a target set $B$ by step $n$, counting the starting state. A hit is absorbing for
-this calculation; otherwise one follows a uniformly chosen edge label.
+/-- **Hitting probability by a finite horizon.** The finite-horizon hitting recursion for a
+target set $B$: `hitBy B n x` is $1$ when $x\in B$; otherwise it is $0$ for $n=0$ and, for
+$n+1$, the average over edge labels of `hitBy B n` at the neighbour along that label.
+`target_visit_probability` identifies it with the probability, starting at $x$, of a visit to
+$B$ by time $n$, counting time zero.
 
 Source: Levin and Peres, *Markov Chains and Mixing Times*, second edition,
 [§1.5.2, p. 10](https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf#page=26), for hitting
@@ -615,10 +617,11 @@ private theorem expected_tail (B : Finset V) (x : V) :
 open scoped Classical in
 /-- **Return-time identity for several targets, component by component.** The sum of the
 expected positive return times over starting vertices in $B$ equals the number of vertices
-in components meeting $B$. Thus for a nonempty $B$, starting uniformly on $B$ gives mean
-return time equal to that number divided by $|B|$. At finite horizon $n$, summing the
-truncated return tails over $B$ gives the summed probability, from every vertex, of hitting
-$B$ by $n$. Non-hits have infinite time; no conditioning on return is imposed.
+in components meeting $B$. At finite horizon $n$, the sum over $x\in B$ and $j\le n$ of the
+probability that the first return from $x$ to $B$ comes after step $j$ equals
+$\sum_v$ `hitBy B n v`; by `target_visit_probability` this is the summed probability, from
+every vertex, of visiting $B$ by time $n$. Non-hits have infinite time; no conditioning on
+return is imposed.
 
 Source: Levin and Peres, *Markov Chains and Mixing Times*, second edition,
 [Lemma 21.12, Eq. (21.6), p. 296](https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf#page=312), for the stationary
