@@ -1,6 +1,6 @@
 # A regular $F$-finite local ring is free over its $q$th powers
 
-Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/regular-local-ring.md) [$F$-finite](f-finite.md) [commutative](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) of prime characteristic $p$, and let $q=p^e$ with $e\geq1$. Write $R^q=\{r^q\mid r\in R\}$ for its $q$th-power [subring](../../../../Algebra/rings-and-fields/subring-with-identity.md). Then $R$ is [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) as a module over $R^q$.
+Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/regular-local-ring.md) [$F$-finite](f-finite.md) [commutative](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) of prime characteristic $p$, that is, $p$ is a [prime number](../../../../NumberTheory/primes-primality/prime-number.md) and $p\cdot1=0$ in $R$, and let $q=p^e$ with $e\geq1$. Write $R^q=\{r^q\mid r\in R\}$ for its $q$th-power [subring](../../../../Algebra/rings-and-fields/subring-with-identity.md). Then $R$ is [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) as a module over $R^q$.
 
 ## Depends on
 
@@ -10,6 +10,7 @@ Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/re
 - [An $F$-finite ring](f-finite.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Proof depends on
 
@@ -17,11 +18,9 @@ Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/re
 
 ## Expansion
 
-- Prove that the Frobenius map of a regular ring of prime characteristic is flat (used without proof in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
-- Prove that if the Frobenius map of $R$ is finite and flat then $R$ is a [finitely generated](../../../modules/finitely-generated-module.md) projective module over $R^p$ (Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
+- Prove that the Frobenius map of a regular ring $R$ of prime characteristic makes $R$ a flat module over itself, that is, tensoring with $R$ through $F$ preserves injective maps of $R$-modules (used without proof in Blickle, Mustață and Smith, 2007, §2, standing notation, arXiv p. 3).
+- Prove that if the Frobenius map of $R$ is finite and flat then $R$ is a [finitely generated](../../../modules/finitely-generated-module.md) projective module over $R^p$, that is, a direct summand of a free $R^p$-module (stated without proof in Blickle, Mustață and Smith, 2007, §2, standing notation, arXiv p. 3).
 - Prove that if $R$ has a finite basis $v_1,\ldots,v_N$ over $R^p$, then the products $v_{i_0}v_{i_1}^{p}\cdots v_{i_{e-1}}^{p^{e-1}}$ with $1\le i_0,\ldots,i_{e-1}\le N$ form a basis of $R$ over $R^{p^e}$ (used without proof in Blickle–Mustață–Smith, proof of Lemma 2.7(2), arXiv p. 6).
-- Define flat ring maps (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
-- Define projective modules (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
 
 ## Sources
 
