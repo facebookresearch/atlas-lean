@@ -131,7 +131,9 @@ theorem playLaw_succ (n : ℕ) :
 /-- **The law of the play is a product of the players' conditional laws.** For a forecaster $F$
 and an adaptive adversary $A$, the probability under the law of the play $\mu_{n+1}$ that the
 first $n$ rounds are $h$ and that round $n$ has forecast $p$ and bit $y$ is
-$\mu_n(h) \cdot F_n(h)(p) \cdot A_n(h)(y)$, with the forecasts of $h$ read as real numbers. -/
+$\mu_n(h) \cdot F_n(h)(p) \cdot A_n(h)(y)$, with the forecasts of $h$ read as real numbers.
+
+Source: derived here. -/
 theorem playLaw_succ_snoc (n : ℕ) (h : Fin n → F.allowed × Bool) (p : F.allowed) (y : Bool) :
     F.playLaw A (n + 1) (Fin.snoc h (p, y)) =
       F.playLaw A n h * F.forecast n (Prod.map Subtype.val id ∘ h) p *
@@ -150,7 +152,9 @@ theorem playLaw_succ_snoc (n : ℕ) (h : Fin n → F.allowed × Bool) (p : F.all
 of a forecaster $F$ against an adaptive adversary $A$ after $T$ rounds is the sum, over the
 sequences $h = ((p_0, y_0), \dots, (p_{T-1}, y_{T-1}))$ of allowed forecasts and bits, of
 $\mu_T(h) \cdot \sum_{v} \big| \sum_{t < T,\ p_t = v} (y_t - v) \big|$, where $\mu_T$ is the
-law of the play. -/
+law of the play.
+
+Source: derived here. -/
 theorem expectedCalibrationError_eq_sum (T : ℕ) :
     F.expectedCalibrationError A T = ∑ h, (F.playLaw A T h).toReal *
       ((T : ℝ) * l1CalibrationError (fun t ↦ ((h t).1 : ℝ)) (fun t ↦ (h t).2)) := by
