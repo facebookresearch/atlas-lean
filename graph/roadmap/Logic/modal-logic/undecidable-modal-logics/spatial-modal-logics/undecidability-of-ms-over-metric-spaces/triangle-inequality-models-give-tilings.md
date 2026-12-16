@@ -16,7 +16,7 @@ for all $n, m \in \mathbb{N}$. In particular $\tau$ is a solution of the [quadra
 
 ## Remarks
 
-The source states: "LEMMA 3.3. Suppose that a model $\mathfrak{B}$ based on a space $\langle W, d \rangle \in \mathcal{D}_{tr}$ satisfies the conjunction of $\{\neg(\chi_{0,0} \sqsubseteq \bot)\} \cup \Gamma$. Then there exists a function $f : \mathbb{N} \times \mathbb{N} \to W$ such that, for all $i, j \le 4$ and $k_1, k_2 \in \mathbb{N}$, (a) $f(5k_1 + i, 5k_2 + j) \in \chi_{i,j}^{\mathfrak{B}}$; (b) $d(f(k_1, k_2), f(k_1 + 1, k_2)) \le 20$ and $d(f(k_1 + 1, k_2), f(k_1, k_2)) \le 20$; (c) $d(f(k_1, k_2), f(k_1, k_2 + 1)) \le 20$ and $d(f(k_1, k_2 + 1), f(k_1, k_2)) \le 20$. The map $\tau : \mathbb{N} \times \mathbb{N} \to T$ defined by taking $\tau(n, m) = T_k$ iff $f(n, m) \in Z_k^{\mathfrak{B}}$, for all $k \le l$ and all $n, m \in \mathbb{N}$, is a tiling." (p. 274), where $\mathcal{D}_{tr}$ is "the class of all distance spaces satisfying the triangular inequality, (2)" (p. 266), that is, "$d(x, z) \le d(x, y) + d(y, z)$" (p. 261). The page adds that the rule defines a map, which the source's "defined by taking" presupposes.
+The source states this result as Lemma 3.3 (p. 274), for models based on spaces in its class $\mathcal{D}_{tr}$ of distance spaces with the triangle inequality (pp. 261 and 266), as the second of the two steps of the proof of its Theorem 3.1 (p. 273). The page adds that the rule defines a map, which the source's wording presupposes.
 
 ## Depends on
 
