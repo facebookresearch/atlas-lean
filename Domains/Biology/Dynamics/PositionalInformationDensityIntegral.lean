@@ -117,7 +117,7 @@ in bits", PNAS 110(41) (2013), 16301–16308, Eqs. (1)–(4), https://doi.org/10
 Source: G. Tkačik and T. Gregor, "The many bits of positional information", Development 148(2)
 (2021), dev176065, Box 1, https://doi.org/10.1242/dev.176065. -/
 public theorem positionalInformation_eq_densityIntegral (k : ℕ) (hk : 1 ≤ k)
-    (L : ℝ) (pX : ℝ → ℝ) (pCond : ℝ → (Fin k → ℝ) → ℝ)
+    (L : ℝ) (hL : 0 < L) (pX : ℝ → ℝ) (pCond : ℝ → (Fin k → ℝ) → ℝ)
     (μ : ProbabilityMeasure (ℝ × (Fin k → ℝ)))
     (hpX : Measurable pX)
     (hpCond : Measurable (fun z : ℝ × (Fin k → ℝ) => pCond z.1 z.2))
@@ -163,8 +163,8 @@ public theorem positionalInformation_eq_densityIntegral (k : ℕ) (hk : 1 ≤ k)
           Real.logb 2 L - (1 / L) * ∫ x in Set.Icc 0 L, Real.logb 2
             (Real.sqrt (2 * Real.pi * Real.exp 1) * positionalError mean noise x)
     := by
-  have _ := And.intro hk
-    (And.intro hPrior_integrable (And.intro hPrior_normalized hConditional_normalized))
+  have _ := And.intro hk (And.intro hL
+    (And.intro hPrior_integrable (And.intro hPrior_normalized hConditional_normalized)))
   let ξ : Measure (ℝ × (Fin k → ℝ)) := (volume.restrict (Set.Icc 0 L)).prod volume
   let ν := productMarginals k μ
   have hνprob : IsProbabilityMeasure ν := by
