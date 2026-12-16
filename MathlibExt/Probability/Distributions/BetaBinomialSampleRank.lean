@@ -477,27 +477,38 @@ private theorem card_fiber_le {S S' : Finset (Fin (m + 1 + N))} (hS : S.card = S
     simp only [Equiv.trans_apply, Equiv.symm_apply_apply] at this
     rw [this]
 
+/-- Any two sets `S`, `S₀` of `m + 1` positions carry the same number of labellings. -/
+private theorem card_fiber_eq {S S₀ : Finset (Fin (m + 1 + N))} (hS : S.card = m + 1)
+    (hS₀ : S₀.card = m + 1) :
+    (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) => realPositions τ = S).card =
+      (univ.filter fun τ => realPositions τ = S₀).card :=
+  le_antisymm (card_fiber_le (hS.trans hS₀.symm)) (card_fiber_le (hS₀.trans hS.symm))
+
+/-- For a decidable predicate `p` on sets of positions and a set `S₀` of `m + 1` positions, the
+number of labellings whose real positions satisfy `p` is the number of sets of `m + 1` positions
+satisfying `p` times the number of labellings with real positions `S₀`. -/
+private theorem card_filter_realPositions_eq (p : Finset (Fin (m + 1 + N)) → Prop)
+    [DecidablePred p] {S₀ : Finset (Fin (m + 1 + N))} (hS₀ : S₀.card = m + 1) :
+    (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) => p (realPositions τ)).card =
+      ((Finset.powersetCard (m + 1) (univ : Finset (Fin (m + 1 + N)))).filter p).card *
+        (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) =>
+          realPositions τ = S₀).card := by
+  set T := (Finset.powersetCard (m + 1) (univ : Finset (Fin (m + 1 + N)))).filter p
+  rw [Finset.filter_congr (q := fun τ => realPositions τ ∈ T) fun τ _ => by
+      simp [T, Finset.mem_powersetCard, card_realPositions],
+    ← Finset.sum_card_fiberwise_eq_card_filter,
+    Finset.sum_const_nat fun S hS =>
+      card_fiber_eq (Finset.mem_powersetCard.1 (Finset.mem_filter.1 hS).1).2 hS₀]
+
 /-- Every set of `m + 1` positions carries the same number `c₀` of labellings, and
 `C(m + 1 + N, m + 1) c₀ = (m + 1 + N)!`. -/
 private theorem choose_mul_card_fiber {S₀ : Finset (Fin (m + 1 + N))} (hS₀ : S₀.card = m + 1) :
     (m + 1 + N).choose (m + 1) *
       (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) => realPositions τ = S₀).card =
       (m + 1 + N).factorial := by
-  have htot := Finset.card_eq_sum_card_fiberwise
-    (s := (univ : Finset (Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N))))
-    (t := Finset.powersetCard (m + 1) (univ : Finset (Fin (m + 1 + N))))
-    (f := realPositions) (fun τ _ => Finset.mem_powersetCard.2
-      ⟨Finset.subset_univ _, card_realPositions τ⟩)
-  have hconst : ∀ S ∈ Finset.powersetCard (m + 1) (univ : Finset (Fin (m + 1 + N))),
-      (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) => realPositions τ = S).card =
-      (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) =>
-        realPositions τ = S₀).card := by
-    intro S hS
-    have hc := (Finset.mem_powersetCard.1 hS).2
-    exact le_antisymm (card_fiber_le (hc.trans hS₀.symm)) (card_fiber_le (hS₀.trans hc.symm))
-  rw [Finset.sum_congr rfl hconst, Finset.sum_const, Finset.card_powersetCard, Finset.card_fin,
-    smul_eq_mul, Finset.card_univ,
-    Fintype.card_equiv (finSumFinEquiv : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N)),
+  have htot := card_filter_realPositions_eq (fun _ => True) hS₀
+  rw [Finset.filter_true, Finset.filter_true, Finset.card_powersetCard, Finset.card_fin,
+    Finset.card_univ, Fintype.card_equiv (finSumFinEquiv : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N)),
     Fintype.card_sum, Fintype.card_fin, Fintype.card_fin] at htot
   exact htot.symm
 
@@ -510,33 +521,8 @@ private theorem card_rankCount_eq {r j : ℕ} {S₀ : Finset (Fin (m + 1 + N))}
           fun S => gapCount r S = j).card *
         (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) =>
           realPositions τ = S₀).card := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := realPositions)
-    (t := Finset.powersetCard (m + 1) (univ : Finset (Fin (m + 1 + N))))
-    (fun τ _ => Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, card_realPositions τ⟩)]
-  have hterm : ∀ S ∈ Finset.powersetCard (m + 1) (univ : Finset (Fin (m + 1 + N))),
-      ((univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) => rankCount r τ = j).filter
-          fun τ => realPositions τ = S).card =
-        if gapCount r S = j then
-          (univ.filter fun τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N) =>
-            realPositions τ = S₀).card else 0 := by
-    intro S hS
-    have hc := (Finset.mem_powersetCard.1 hS).2
-    split_ifs with hg
-    · rw [← le_antisymm (card_fiber_le (hc.trans hS₀.symm)) (card_fiber_le (hS₀.trans hc.symm))]
-      congr 1
-      ext τ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · exact fun h => h.2
-      · intro h
-        exact ⟨by rw [rankCount_eq_gapCount, h, hg], h⟩
-    · rw [Finset.card_eq_zero]
-      ext τ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false,
-        not_and]
-      intro h h'
-      exact hg (by rw [← h', ← rankCount_eq_gapCount, h])
-  rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
+  rw [← card_filter_realPositions_eq (fun S => gapCount r S = j) hS₀,
+    Finset.filter_congr fun τ _ => by rw [rankCount_eq_gapCount]]
 
 open Classical in
 /-- For distinct scores, the number of coordinate permutations giving sample rank `j` does not

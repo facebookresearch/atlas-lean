@@ -168,19 +168,22 @@ private theorem coe_offDiag_univ :
   ext p
   simp
 
+/-- Let `α` be a finite type with decidable equality and a measurable space in which singletons
+are measurable. For a finset `S` and a decidable predicate `q`, the real measure of `{x | q x}`
+under `uniformOn (S : Set α)` is `#(S.filter q) / #S`. -/
+private theorem uniformOn_real_setOf {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (S : Finset α) (q : α → Prop) [DecidablePred q] :
+    (uniformOn (S : Set α)).real {x | q x} = #(S.filter q) / #S := by
+  rw [← coe_filter_univ, measureReal_def, uniformOn_apply_finset, ENNReal.toReal_div,
+    ENNReal.toReal_natCast, ENNReal.toReal_natCast, inter_filter, inter_univ]
+
 /-- `P = ∑ n_i (n_i - 1) / (2N (2N - 1))`. -/
 private theorem sameParentProb_eq_sum (parent : Fin (2 * N) → Fin N) :
     sameParentProb parent =
       (∑ i, (gameteContribution parent i : ℝ) * (gameteContribution parent i - 1)) /
         (2 * N * (2 * N - 1)) := by
-  have ht : {p : Fin (2 * N) × Fin (2 * N) | parent p.1 = parent p.2} =
-      ((univ.filter fun p : Fin (2 * N) × Fin (2 * N) => parent p.1 = parent p.2 :
-        Finset _) : Set _) := by
-    ext p
-    simp
-  rw [sameParentProb, ← coe_offDiag_univ, ht, measureReal_def, uniformOn_apply_finset,
-    ENNReal.toReal_div, ENNReal.toReal_natCast, ENNReal.toReal_natCast, inter_filter,
-    inter_univ, card_offDiag_filter_parent_real, card_offDiag_univ_real]
+  rw [sameParentProb, ← coe_offDiag_univ, uniformOn_real_setOf, card_offDiag_filter_parent_real,
+    card_offDiag_univ_real]
 
 /-- `∑ n_i ^ 2 = N (V_n + 4)`. -/
 private theorem sum_sq_gameteContribution (hN : 0 < N) (parent : Fin (2 * N) → Fin N) :
@@ -233,12 +236,6 @@ private theorem sameParentalGeneProb_eq (hN : 0 < N) (parent : Fin (2 * N) → F
       (((univ : Finset (Fin (2 * N) → Fin 2)) ×ˢ D : Finset _) : Set _) := by
     ext x
     simp [D]
-  have hE : {x : (Fin (2 * N) → Fin 2) × Fin (2 * N) × Fin (2 * N) |
-      (parent x.2.1, x.1 x.2.1) = (parent x.2.2, x.1 x.2.2)} =
-      ((univ.filter fun x : (Fin (2 * N) → Fin 2) × Fin (2 * N) × Fin (2 * N) =>
-        (parent x.2.1, x.1 x.2.1) = (parent x.2.2, x.1 x.2.2) : Finset _) : Set _) := by
-    ext x
-    simp
   have hfib : ∀ p ∈ D, #{s : Fin (2 * N) → Fin 2 | (parent p.1, s p.1) = (parent p.2, s p.2)} =
       if parent p.1 = parent p.2 then 2 ^ (2 * N - 1) else 0 := by
     intro p hp
@@ -257,9 +254,8 @@ private theorem sameParentalGeneProb_eq (hN : 0 < N) (parent : Fin (2 * N) → F
     rw [card_product, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   have h2 : (2 : ℝ) ^ (2 * N) = 2 * 2 ^ (2 * N - 1) := by
     rw [← pow_succ', Nat.sub_add_cancel (by omega)]
-  rw [sameParentalGeneProb, hX, hE, measureReal_def, uniformOn_apply_finset, ENNReal.toReal_div,
-    ENNReal.toReal_natCast, ENNReal.toReal_natCast, inter_filter, inter_univ, hnum, hden,
-    sameParentProb_eq_sum, ← card_offDiag_filter_parent_real, ← card_offDiag_univ_real]
+  rw [sameParentalGeneProb, hX, uniformOn_real_setOf, hnum, hden, sameParentProb_eq_sum,
+    ← card_offDiag_filter_parent_real, ← card_offDiag_univ_real]
   push_cast
   rw [h2]
   have hD : (#D : ℝ) ≠ 0 := by
@@ -289,7 +285,7 @@ private theorem exists_gameteContribution_eq (n : Fin N → ℕ) (hn : ∑ i, n 
 /-! ### Wright–Fisher sampling -/
 
 /-- The expectation under the uniform law on a finite type is the average. -/
-private theorem integral_uniformOn_univ {Ω : Type*} [Fintype Ω] [Nonempty Ω] [MeasurableSpace Ω]
+private theorem integral_uniformOn_univ {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] (g : Ω → ℝ) :
     ∫ x, g x ∂(uniformOn Set.univ) = (∑ x, g x) / Fintype.card Ω := by
   rw [integral_fintype Integrable.of_finite, sum_div]
@@ -317,7 +313,6 @@ private theorem sum_card_offDiag_filter_parent :
 private theorem integral_contributionVariance (hN : 0 < N) :
     ∫ parent, contributionVariance parent ∂(uniformOn (Set.univ : Set (Fin (2 * N) → Fin N))) =
       2 - 2 / N := by
-  have : NeZero N := ⟨hN.ne'⟩
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have hV : ∀ parent : Fin (2 * N) → Fin N, contributionVariance parent =
       ((#{p ∈ (univ : Finset (Fin (2 * N))).offDiag | parent p.1 = parent p.2} : ℝ) + 2 * N) /
@@ -347,7 +342,6 @@ private theorem integral_contributionVariance (hN : 0 < N) :
 private theorem integral_sameParentProb (hN : 0 < N) :
     ∫ parent, sameParentProb parent ∂(uniformOn (Set.univ : Set (Fin (2 * N) → Fin N))) =
       1 / N := by
-  have : NeZero N := ⟨hN.ne'⟩
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have h2N : (2 * N - 1 : ℝ) ≠ 0 := by
     have : (1 : ℝ) ≤ N := by exact_mod_cast hN
