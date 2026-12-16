@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/shared-gaussian-scores-for-matched-views/sample-law.md"}], "id": "af_c68a567447c6d693c3ccafe4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.LatentVariable.SharedGaussianScores.Model.sampleLaw"}}]}

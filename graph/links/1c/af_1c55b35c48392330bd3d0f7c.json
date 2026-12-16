@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/functor-presentability/component-cone-right-app.md"}], "id": "af_1c55b35c48392330bd3d0f7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.FunctorPresentability.componentCone_right_app"}}]}

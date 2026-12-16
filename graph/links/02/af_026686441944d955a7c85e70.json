@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/cached-max.md"}], "id": "af_026686441944d955a7c85e70", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.cachedMax?"}}]}

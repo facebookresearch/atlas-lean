@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/phi-shift-apply.md"}], "id": "af_ac01a0d1d28170beaef68160", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PermutedHadamardProduct.phiShift_apply"}}]}

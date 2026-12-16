@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/lindelof-hypothesis/conjecture-holds.md"}], "id": "af_b2d84bc48b8e5132f74f83f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LindelofHypothesisWanted.conjecture_holds"}}]}

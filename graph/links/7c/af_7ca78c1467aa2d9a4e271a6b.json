@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/valid.md"}], "id": "af_7ca78c1467aa2d9a4e271a6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.MsiTrace.Valid"}}]}

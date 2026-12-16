@@ -19,8 +19,9 @@ $-X$, it says that no such strategy turns a supermartingale, an unfavourable gam
 - [Martingales, submartingales and supermartingales](martingale.md)
 - [Predictable sequence](predictable-sequence.md): predictable sequences, the strategies of the gambling picture
 - [Bounded nonnegative predictable transforms of a submartingale](sum-mul-sub.md): a basic fact: betting a bounded nonnegative predictable amount on a submartingale gives a submartingale
+- [Martingales indexed by a preordered set](martingale-indexed-by-a-preorder.md): the definition for any preordered index set, in the form Mathlib states it
 
 ## Background
 
-- [Conditional expectation given a σ-field](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/README.md): conditional expectation
+- [Conditional expectation given a σ-field](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/README.md): conditional expectation
 - [Expected value](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/README.md): expected values

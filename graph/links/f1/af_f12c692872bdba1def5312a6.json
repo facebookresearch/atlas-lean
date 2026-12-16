@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/two-sided-geometric-apply.md"}], "id": "af_f12c692872bdba1def5312a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.twoSidedGeometric_apply"}}]}

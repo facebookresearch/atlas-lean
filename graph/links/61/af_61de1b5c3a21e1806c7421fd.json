@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/has-deriv-at-freundlich-uptake.md"}], "id": "af_61de1b5c3a21e1806c7421fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.FreundlichIsotherm.hasDerivAt_freundlichUptake"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/quasigeostrophic-energy-and-enstrophy/periodic-seam.md"}], "id": "af_d8ada3d4b08bc2347ba21266", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.QGChannel.PeriodicSeam"}}]}

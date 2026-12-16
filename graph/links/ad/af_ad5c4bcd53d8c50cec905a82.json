@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/r-nyi-divergence/renyi-moment-of-not-ac.md"}], "id": "af_ad5c4bcd53d8c50cec905a82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RenyiDivergence.renyiMoment_of_not_ac"}}]}

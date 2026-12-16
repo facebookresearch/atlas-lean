@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/brownian-self-integral/self-trapezoid-sum.md"}], "id": "af_eefd18d7f0cab73e64063746", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.selfTrapezoidSum"}}]}

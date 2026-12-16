@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/is-approx-nash-neg-eps.md"}], "id": "af_cfefda8e70c92d33afe925e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitGame.isApproxNash_neg_eps"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/exists-prices-perm-mem-demand.md"}], "id": "af_88c01eccb28d477819455b3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RentalHarmony.exists_prices_perm_mem_demand"}}]}

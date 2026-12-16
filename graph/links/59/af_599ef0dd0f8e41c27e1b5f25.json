@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choice-laws-for-matching-with-contracts/step.md"}], "id": "af_599ef0dd0f8e41c27e1b5f25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.PreMarket.step"}}]}

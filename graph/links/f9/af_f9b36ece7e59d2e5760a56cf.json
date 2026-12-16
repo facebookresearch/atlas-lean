@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-tensor-projection-maps/projection.md"}], "id": "af_f9b36ece7e59d2e5760a56cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeTensorProjectionMaps.projection"}}]}

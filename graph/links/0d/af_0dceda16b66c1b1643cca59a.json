@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/rank-two-seq.md"}], "id": "af_0dceda16b66c1b1643cca59a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.rankTwoSeq"}}]}

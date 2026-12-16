@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/optimality-certificates-for-dc-economic-dispatch/rat-laplacian.md"}], "id": "af_9739564a89670c300a0005f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchCertificate.ratLaplacian"}}]}

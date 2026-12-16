@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/matching-pursuit/norm-sq-eq-sum-add-norm-sq-residue.md"}], "id": "af_561f2ef0993e18b5e90c91e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.MatchingPursuit.norm_sq_eq_sum_add_norm_sq_residue"}}]}

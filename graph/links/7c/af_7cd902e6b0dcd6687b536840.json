@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/flatness-and-faithfully-flat-descent/flat-closure/flat-closure-is-torsion-free.md"}], "id": "af_7cd902e6b0dcd6687b536840", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "flatClosure_isTorsionFree"}}]}

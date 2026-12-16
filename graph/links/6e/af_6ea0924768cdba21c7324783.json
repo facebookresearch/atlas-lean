@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/is-finitely-axiomatizable-coe-finset.md"}], "id": "af_6ea0924768cdba21c7324783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.isFinitelyAxiomatizable_coe_finset"}}]}

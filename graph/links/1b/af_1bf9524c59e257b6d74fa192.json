@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allele-specific-reporter-assays/log-fold-change.md"}], "id": "af_1bf9524c59e257b6d74fa192", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.AlleleSpecificReporter.Design.log_foldChange"}}]}

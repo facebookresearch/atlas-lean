@@ -10,7 +10,7 @@ $$\|u\|_{L^{p'}(\mu)} \le C \|Du\|_{L^p(\mu)}.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Evans, §5.6.1, Theorem 1 (Gagliardo–Nirenberg–Sobolev inequality): "Assume $1 \le p < n$. There exists a constant $C$, depending only on $p$ and $n$, such that $\|u\|_{L^{p^*}(\mathbb{R}^n)} \le C \|Du\|_{L^p(\mathbb{R}^n)}$ for all $u \in C^1_c(\mathbb{R}^n)$", where the source's Sobolev conjugate of $p$ is "$p^* := \frac{np}{n-p}$".
+The source's claims beyond the statement above. Evans, §5.6.1, Theorem 1 (Gagliardo–Nirenberg–Sobolev inequality): for $1 \le p < n$, some constant $C$ depending only on $p$ and $n$ gives $\|u\|_{L^{p^*}(\mathbb{R}^n)} \le C \|Du\|_{L^p(\mathbb{R}^n)}$ for every $u \in C^1_c(\mathbb{R}^n)$, the source's Sobolev conjugate of $p$ being $p^* := \frac{np}{n-p}$.
 
 ## Sources
 

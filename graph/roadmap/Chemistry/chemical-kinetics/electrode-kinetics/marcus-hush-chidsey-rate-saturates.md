@@ -16,7 +16,7 @@ Research-level electrode kinetics. A Tafel plot approaching a reaction-limited c
 
 ## Proof depends on
 
-- [Dominated convergence theorem for nonnegative functions](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem for nonnegative functions](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 - [Gaussian integral as a lower Lebesgue integral](../../../Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/lintegral-exp-neg-mul-sq.md)
 - [Detailed balance and reciprocity of Marcus–Hush–Chidsey rates](marcus-hush-chidsey-detailed-balance.md)
 

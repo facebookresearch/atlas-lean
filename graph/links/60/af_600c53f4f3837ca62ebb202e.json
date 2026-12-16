@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/cond-distrib-mixed-model-response.md"}], "id": "af_600c53f4f3837ca62ebb202e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.MixedModel.condDistrib_mixedModel_response"}}]}

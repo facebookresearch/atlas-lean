@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/mem-lp-of-continuous-on-ioc.md"}], "id": "af_7e2e6854583e93baf7eae4c2", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.memLp_of_continuousOn_Ioc"}}]}

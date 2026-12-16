@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/zeros-of-random-sign-polynomials/sign-poly.md"}], "id": "af_e8ede490710c2b36f1398a84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.AMR22Problem4015Wanted.signPoly"}}]}
