@@ -18,6 +18,10 @@ If $R$ is a commutative ring with identity and $u:N\to M$ is $R$-linear with bot
 - [Maps from a finite module into a coherent module](finite-source.md)
 - [Finitely generated submodules of a coherent module](finite-submodule.md)
 
+## Expansion
+
+The argument uses the kernel as a submodule of the coherent source, together with finiteness of this kernel.
+
 ## Sources
 
 - The Stacks Project, *Algebra*, [Tag 05CW](https://stacks.math.columbia.edu/tag/05CW), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, part (3), with the deduction from parts (1) and (2).
