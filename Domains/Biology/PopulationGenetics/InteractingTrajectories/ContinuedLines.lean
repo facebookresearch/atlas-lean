@@ -558,12 +558,6 @@ theorem tops_succ_of_lt (ℓ : ℕ → Line) {k : ℕ} {s : ℝ} (h : (ℓ (k + 
     · exact absurd h2 h.ne
   · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
 
--- A line below the envelope does not change its right slope.
-theorem envSlope_succ_of_lt (ℓ : ℕ → Line) {k : ℕ} {s : ℝ}
-    (h : (ℓ (k + 1)).eval s < env ℓ k s) : envSlope ℓ (k + 1) s = envSlope ℓ k s := by
-  unfold envSlope
-  exact Finset.sup'_congr _ (tops_succ_of_lt ℓ h) fun _ _ => rfl
-
 namespace Inv
 
 variable {S : State} (hI : Inv (t := t) (a := a) n S)
@@ -658,7 +652,7 @@ private theorem Inv.step_inv (ht : IsOrderedInput n t a) {S : State}
   have hSl' : envSlope (line t a) (if IsBirthAt n t S τ' then S.born + 1 else S.born) τ' =
       envSlope (line t a) S.born τ' := by
     split_ifs with hB
-    · exact envSlope_succ_of_lt _ (hnewlt hB)
+    · exact Finset.sup'_congr _ (tops_succ_of_lt _ (hnewlt hB)) fun _ _ => rfl
     · rfl
   -- the new top slope
   have hrT : r ∈ topSet S τ' := by
