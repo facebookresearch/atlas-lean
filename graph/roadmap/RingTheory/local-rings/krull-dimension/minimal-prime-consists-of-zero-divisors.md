@@ -8,4 +8,4 @@ Let $R$ be a commutative ring with identity and let $\mathfrak p$ be a minimal p
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, author-hosted at https://web.mit.edu/18.705/www/13Ed.pdf, Section 14 (Krull–Cohen–Seidenberg Theory), Lemma (14.10) and its proof; Definition (2.1) for zero divisors and Exercise (3.18) for minimal primes.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, author-hosted at https://web.mit.edu/18.705/www/13Ed.pdf, Section 14 (Krull–Cohen–Seidenberg Theory), Lemma (14.10) and its proof. Definition (2.1) gives the zero-divisor convention; the wording of Exercise (3.18), p. 13, defines a minimal prime.

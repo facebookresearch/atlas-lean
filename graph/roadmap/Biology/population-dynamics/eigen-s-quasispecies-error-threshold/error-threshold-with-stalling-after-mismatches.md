@@ -15,7 +15,7 @@ $$L < L_S^* = \frac{\ln\bigl(r + \mu S (r-1)\bigr)}{\mu}.$$
 
 ## Remarks
 
-**The source's version.** Rajamani et al. write that "$q$ is the probability of replicating without errors (i.e., $q = (1 - \mu)^L$, where $\mu$ is the mutation rate per base and $L$ is the number of functionally informative sites)", that in the classical model "the master sequence can survive only if $L$ is less than a critical $L^* = (\ln r)/\mu$ (Supporting Information)", and that "this equation is often approximated as $L^* \approx 1/\mu$ (corresponding to $r = e$) or roughly one error per replication" (Introduction). For the stalling model they write: "We obtained a new expression for the maximum genome information corresponding to the condition that [X] > 0 in the stationary state, namely that $L^*_s = \ln[r + \mu S(r - 1)]/\mu$ (Figure 3a)." (Results, "Modified Error Threshold Including the Effect of Stalling after Mutation").
+**The source's version.** In Rajamani et al., $q$ is the probability that replication makes no error, $q = (1 - \mu)^L$, with $\mu$ the per-base mutation rate and $L$ the number of sites carrying functional information; in the classical model the master sequence persists only for $L$ below a critical value $L^* = (\ln r)/\mu$ (Supporting Information), commonly replaced by the approximation $L^* \approx 1/\mu$ (the case $r = e$), about one error in each replication (Introduction). For the stalling model they derive a fresh formula for the largest amount of genome information, the value that corresponds to the stationary-state condition [X] > 0: $L^*_s = \ln[r + \mu S(r - 1)]/\mu$ (Figure 3a) (Results, "Modified Error Threshold Including the Effect of Stalling after Mutation").
 
 ## Sources
 
