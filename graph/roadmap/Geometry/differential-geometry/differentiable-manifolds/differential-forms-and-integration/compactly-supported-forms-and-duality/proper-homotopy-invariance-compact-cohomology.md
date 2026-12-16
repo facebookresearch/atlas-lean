@@ -10,8 +10,10 @@ Let $M$ and $N$ be smooth, Hausdorff and second countable manifolds without boun
 
 ## Proof depends on
 
-None.
+## Expansion
+
+- Prove that there is a linear map $K$ from the forms on $M\times\mathbb R$ whose support projects to a compact subset of $M$ to $\Omega_c(M)$, of degree $-1$, with $d\circ K+K\circ d=J_1^*-J_0^*$ (stated without proof in Paulin, 2006–07, §6.4, Proposition 6.44, pp. 261–262).
 
 ## Sources
 
-- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2026, §6.4, Théorème 6.43, pp. 260–261.
+- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07, §6.4, Théorème 6.43 and Proposition 6.44, p. 261.

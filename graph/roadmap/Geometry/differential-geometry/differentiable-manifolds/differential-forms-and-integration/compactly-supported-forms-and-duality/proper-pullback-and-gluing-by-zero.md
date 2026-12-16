@@ -4,17 +4,16 @@ Compact support gives two ways to move a form: pull it back when inverse images 
 
 ## Expansion
 
-- Define $\Omega_c^q(M)$ as the smooth $q$-forms on $M$ with compact support (Paulin, 2006–07, §6.4, p. 259).
-- Prove that $d$ preserves $\Omega_c(M)$ (stated without proof in Paulin, 2006–07, §6.4, p. 259).
-- Define $H_c^q(M)$ as the closed compactly supported $q$-forms modulo $d\Omega_c^{q-1}(M)$ (Paulin, 2006–07, §6.4, p. 259).
-- Prove that $\Omega_c(M)=\Omega(M)$ when $M$ is compact (stated without proof in Paulin, 2006–07, §6.4, p. 259).
-- Prove that $H_c^*(M)=H^*(M)$ when $M$ is compact (stated without proof in Paulin, 2006–07, §6.4, p. 259).
-- Prove that $\operatorname{supp}(f^*\omega)\subseteq f^{-1}(\operatorname{supp}\omega)$ for smooth proper $f:M\to N$ (Paulin, 2006–07, §6.4, p. 260).
-- Prove that $f^*(\Omega_c(N))\subset\Omega_c(M)$ for smooth proper $f:M\to N$ (Paulin, 2006–07, §6.4, p. 260).
-- Prove that $f^*$ induces $f^*:H_c^*(N)\to H_c^*(M)$ by $[\alpha]\mapsto[f^*\alpha]$ for smooth proper $f:M\to N$ (Paulin, 2006–07, §6.4, p. 260).
-- Prove that the restriction to an open subset of a compactly supported form need not have compact support (stated without proof in Paulin, 2006–07, §6.4, p. 262).
-- Prove that extension by zero gives $\Omega_c(A)\to\Omega_c(B)$ for open $A\subset B$ (stated without proof in Paulin, 2006–07, §6.4, p. 262).
-- Prove that extension by zero commutes with $d$ (stated without proof in Paulin, 2006–07, §6.4, p. 262).
+- Define $\Omega_c^q(M)$ as the smooth $q$-forms on $M$ with compact support (Paulin, 2006–07, §6.4, p. 260).
+- Prove that $d$ preserves $\Omega_c(M)$ (stated without proof in Paulin, 2006–07, §6.4, p. 260).
+- Define $H_c^q(M)$ as the closed compactly supported $q$-forms modulo $d\Omega_c^{q-1}(M)$ (Paulin, 2006–07, §6.4, p. 260).
+- Prove that $\Omega_c(M)=\Omega(M)$ when $M$ is compact (stated without proof in Paulin, 2006–07, §6.4, p. 260).
+- Prove that $H_c^*(M)=H^*(M)$ when $M$ is compact (stated without proof in Paulin, 2006–07, §6.4, p. 260).
+- Prove that $\operatorname{supp}(f^*\omega)\subseteq f^{-1}(\operatorname{supp}\omega)$ for smooth proper $f:M\to N$ (Paulin, 2006–07, §6.4, p. 261).
+- Prove that $f^*(\Omega_c(N))\subset\Omega_c(M)$ for smooth proper $f:M\to N$ (Paulin, 2006–07, §6.4, p. 261).
+- Prove that $f^*$ induces $f^*:H_c^*(N)\to H_c^*(M)$ by $[\alpha]\mapsto[f^*\alpha]$ for smooth proper $f:M\to N$ (Paulin, 2006–07, §6.4, p. 261).
+- Prove that extension by zero gives $\Omega_c(A)\to\Omega_c(B)$ for open $A\subset B$ (stated without proof in Paulin, 2006–07, §6.4, p. 263).
+- Prove that extension by zero commutes with $d$ (stated without proof in Paulin, 2006–07, §6.4, p. 263).
 
 ## Depends on
 

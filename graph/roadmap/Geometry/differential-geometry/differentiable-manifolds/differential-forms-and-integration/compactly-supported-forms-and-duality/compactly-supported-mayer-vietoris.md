@@ -14,4 +14,4 @@ Let $M$ be a smooth, Hausdorff and second countable manifold without boundary, w
 
 ## Sources
 
-- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2026, §6.4, Théorème 6.46, p. 262.
+- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07, §6.4, Théorème 6.46, p. 263.
