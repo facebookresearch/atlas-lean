@@ -18,6 +18,11 @@ nonzero).
 - [Depth under localization](depth-under-localization.md)
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](depth-at-most-dimension.md)
 
+## Expansion
+
+- Prove that it suffices to prove the statement for a prime $\mathfrak p\neq\mathfrak m$ such that no prime ideal lies strictly between $\mathfrak p$ and the maximal ideal $\mathfrak m$ (The Stacks project authors, 2026, Lemma 10.103.11, Tag 00N2).
+- Prove that if no prime ideal lies strictly between $\mathfrak p$ and $\mathfrak m$ and $M_{\mathfrak p}\neq0$, then $\dim(\operatorname{Supp}(M_{\mathfrak p}))\leq\dim(\operatorname{Supp}(M))-1$ (The Stacks project authors, 2026, Lemma 10.103.11, Tag 00N2).
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.103 (Cohen-Macaulay modules), Lemma 10.103.11, <https://stacks.math.columbia.edu/tag/00N2>.
