@@ -60,7 +60,7 @@ of a known partition of the vertices into `k` parts of size `n / k`.
 
 * M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
   Leakage", COLT (2020), read in arXiv:2005.08099v2: Section 2 and Conjecture 2.3, p. 12 (the
-  problem and the conjecture), Section 3, p. 13, and Section 6.2, pp. 35–36 (solving a detection
+  problem and the conjecture), Section 3, p. 13, and Section 6.2, pp. 36–37 (solving a detection
   problem, randomized polynomial time).
 -/
 
@@ -99,14 +99,14 @@ def partiteCliqueVertices (n k : ℕ) (σ : Fin k → Fin (n / k)) : Finset (Fin
 $p \in [0, 1]$, with $m = \lfloor n / k \rfloor$ ($m = 0$ when $k = 0$): if $m > 0$, draw
 $\sigma : \{0, \dots, k - 1\} \to \{0, \dots, m - 1\}$ uniformly at random and, independently,
 $H$ from the binomial random $s$-uniform hypergraph on $\{0, \dots, n - 1\}$ with hyperedge
-probability $p$ (defined above), and output $H \cup \{\, e \subseteq S : |e| = s \,\}$, where
-$S = \{\, i m + \sigma(i) : 0 \le i < k \,\}$ is the set of clique vertices of $\sigma$ defined
-above. If $m = 0$, the law is that of the binomial random $s$-uniform hypergraph alone.
+probability $p$, and output $H \cup \{\, e \subseteq S : |e| = s \,\}$, where
+$S = \{\, i m + \sigma(i) : 0 \le i < k \,\}$ is the set of clique vertices of $\sigma$. If
+$m = 0$, the law is that of the binomial random $s$-uniform hypergraph alone.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
 Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 2, p. 12 (the hypothesis $H_1$ of
 $k\text{-HPC}^s(n, k, 1/2)$, defined before Conjecture 2.3), which is the case $p = 1/2$, and
-Section 12.1, p. 86 (the clique vertex set drawn uniformly among the sets with one vertex in
+Section 12.1, p. 87 (the clique vertex set drawn uniformly among the sets with one vertex in
 each part). -/
 noncomputable def plantedPartiteClique (n k s : ℕ) (p : unitInterval) :
     PMF (Set (Finset (Fin n))) :=
@@ -139,7 +139,7 @@ coefficients and $a \in \alpha$, the law of $A(a, r)$, where $r$ is a uniformly 
 $q(\ell)$ booleans and $\ell$ is the length of the bitstring encoding of $a$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 6.2, pp. 35–36 (randomized
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 6.2, pp. 36–37 (randomized
 polynomial-time algorithms have access to polynomially many independent random bits). -/
 noncomputable def runWithCoins {α β : Type} [BitstringEncoding α] (A : α × List Bool → β)
     (q : Polynomial ℕ) (a : α) : PMF β :=
@@ -157,12 +157,11 @@ $$\Pr_{a \sim P_0(t)}[R(a, r) = \mathrm{true}] + \Pr_{a \sim P_1(t)}[R(a, r) = \
 \le 1 - \varepsilon,$$
 
 where $r$ is a uniformly random list of $q(\ell)$ booleans, independent of $a$, and $\ell$ is the
-length of the bitstring encoding of $a$, as in the output law of a randomized algorithm defined
-above.
+length of the bitstring encoding of $a$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
 Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 3, p. 13 (solving a hypothesis
-testing problem: Type I plus Type II error bounded away from $1$) and Section 6.2, pp. 35–36
+testing problem: Type I plus Type II error bounded away from $1$) and Section 6.2, pp. 36–37
 (randomized polynomial time). -/
 def SolvableInRandomizedPolyTime {α : Type} [BitstringEncoding α] (P₀ P₁ : ℕ → PMF α) : Prop :=
   ∃ (R : α × List Bool → Bool) (q : Polynomial ℕ), IsPolyTime R ∧ ∃ ε : ℝ, 0 < ε ∧
@@ -172,13 +171,12 @@ def SolvableInRandomizedPolyTime {α : Type} [BitstringEncoding α] (P₀ P₁ :
 /-- **The $k$-partite hypergraph planted clique conjecture.** For every natural number
 $s \ge 3$ and all sequences $n, k : \mathbb{N} \to \mathbb{N}$ with $n_t \to \infty$,
 $k_t \mid n_t$ for every $t$ and $k_t = o(\sqrt{n_t})$ as $t \to \infty$, the following
-sequence of detection problems is not solvable in randomized polynomial time, in the sense
-defined above. At index $t$, the null law is that of the encoded instance $(n_t, k_t, b)$,
-as defined above, of a hypergraph drawn from the binomial random $s$-uniform hypergraph on
-$n_t$ vertices with hyperedge probability $1/2$, and the planted law is that of the encoded
-instance of a hypergraph drawn from the same hypergraph with a planted $k_t$-clique that has
-one uniformly random vertex in each of the $k_t$ blocks of $n_t / k_t$ consecutive vertices,
-or the null law when $n_t = 0$.
+sequence of detection problems is not solvable in randomized polynomial time. At index $t$, the
+null law is that of the encoded instance $(n_t, k_t, b)$ of a hypergraph drawn from the binomial
+random $s$-uniform hypergraph on $n_t$ vertices with hyperedge probability $1/2$, and the planted
+law is that of the encoded instance of a hypergraph drawn from the same hypergraph with a planted
+$k_t$-clique that has one uniformly random vertex in each of the $k_t$ blocks of $n_t / k_t$
+consecutive vertices, or the null law when $n_t = 0$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
 Leakage", COLT (2020), read in arXiv:2005.08099v2, Conjecture 2.3, part 4 (p. 12), with the
