@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
 import MathlibExt.Probability.PoissonSteinSolution
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+import MathlibExt.InformationTheory.MeasurePinsker
 import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 import Mathlib.Topology.Instances.ENNReal.ENatENNReal
 
@@ -56,8 +56,8 @@ Write `c = 1 ∧ 1.4 (min_j λ_j)^{-1/2}` and `e_k` for the `k`-th unit vector o
    `c E|E(X_α - p_α | σ(X_β : β ∉ B_α))|`; and of `E(X_α (G_k(V_α + e_k) - G_k(W)))`, at most
    `2c ∑_{β ∈ B_α \ {α}} E(X_α X_β)`.
 4. *Conclusion.* Summing over the indices gives `|P(W ∈ A) - P(Z ∈ A)| ≤ c(2b₁ + 2b₂ + b₃)`
-   for every set `A`, and a Hahn decomposition turns this into the bound on
-   `MeasureTheory.tvDist`.
+   for every set `A`; as `MeasureTheory.tvDist` is twice the supremum of these differences
+   (`MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`), this is the bound on it.
 
 ## Implementation notes
 
@@ -83,6 +83,8 @@ namespace WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWa
 
 open MeasureTheory ProbabilityTheory
 open ProbabilityTheory.ChenStein
+open MathlibExt.Probability.Statistics.PoissonLikelihood
+open MathlibExt.InformationTheory.MeasurePinsker (tvDist_eq_two_mul_totalVariationDist)
 open scoped ENNReal NNReal
 
 section Analytic
@@ -90,12 +92,12 @@ section Analytic
 open Real Finset
 
 private theorem toReal_lintegral_poissonMeasure (r : ℝ≥0) {g : ℕ → ℝ≥0∞} (hg : ∀ n, g n ≤ 1) :
-    (∫⁻ n, g n ∂poissonMeasure r).toReal = ∑' n, poissonWeight r n * (g n).toReal := by
+    (∫⁻ n, g n ∂poissonMeasure r).toReal = ∑' n, poissonLik r n * (g n).toReal := by
   have hfin : ∀ n, g n * poissonMeasure r {n} ≠ ⊤ := fun n =>
     ENNReal.mul_ne_top (ne_top_of_le_ne_top ENNReal.one_ne_top (hg n)) (measure_ne_top _ _)
   rw [lintegral_countable', ENNReal.tsum_toReal_eq hfin]
   refine tsum_congr fun n => ?_
-  rw [ENNReal.toReal_mul, ← measureReal_def, ← poissonWeight_eq_measureReal, mul_comm]
+  rw [ENNReal.toReal_mul, ← measureReal_def, poissonMeasure_real_singleton, mul_comm, poissonLik]
 
 /-- **One coordinate of the Stein decomposition.** For `r > 0`, a coordinate `k` and `g ≤ 1` on
 `ℕ^ι`, some `G` with `|G| ≤ 1 ∧ 1.4 r^{-1/2}` satisfies
@@ -405,24 +407,11 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
   -- Second term: the conditional mean.
   have hT₂ : ‖∫ ω, f₂ ω ∂P‖ₑ ≤
       ENNReal.ofReal c * ∫⁻ ω, ‖P[g | outsideSigma X B a] ω‖ₑ ∂P := by
-    have hYsm : StronglyMeasurable[outsideSigma X B a] Y := hYm'.stronglyMeasurable
-    have hgi : Integrable g P := Integrable.of_bound hgm.aestronglyMeasurable 1 (ae_of_all _ hgle)
-    have hYgi : Integrable (Y * g) P :=
-      Integrable.of_bound (hYm.mul hgm).aestronglyMeasurable c (ae_of_all _ hYg)
-    have h1 : ∫ ω, (Y * g) ω ∂P = ∫ ω, (Y * P[g | outsideSigma X B a]) ω ∂P := by
-      rw [← integral_condExp hm_le]
-      exact integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hYsm hYgi hgi)
-    have h2 : ∫ ω, f₂ ω ∂P = -∫ ω, (Y * g) ω ∂P := by
+    have h2 : ∫ ω, f₂ ω ∂P = -∫ ω, Y ω * g ω ∂P := by
       rw [← integral_neg]
-      rfl
-    rw [h2, eNorm_neg, h1]
-    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun ω => ?_
-    rw [Pi.mul_apply, eNorm_mul]
-    gcongr
-    rw [Real.eNorm_eq_ofReal_abs]
-    exact ENNReal.ofReal_le_ofReal (hG _)
+    rw [h2, eNorm_neg]
+    exact eNorm_integral_mul_le_lintegral_condExp hm_le hYm'.stronglyMeasurable (fun ω => hG _)
+      (Integrable.of_bound hgm.aestronglyMeasurable 1 (ae_of_all _ hgle))
   -- Third term.
   have hT₃ : ‖∫ ω, f₃ ω ∂P‖ₑ ≤ ENNReal.ofReal (2 * c) *
       ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P := by
@@ -690,22 +679,17 @@ public theorem tvDist_blockSums_le_of_countable [Countable I] (P : Measure Ω)
           rw [← tsum_fiberwise (fun a => indexBound P X B c a) part, tsum_fintype]
           rfl
       _ = ENNReal.ofReal c * S := tsum_indexBound P X B c
-  -- A Hahn decomposition turns the set bound into the bound on `tvDist`.
-  obtain ⟨s, hs⟩ := exists_isHahnDecomposition L μ
-  rw [hs.tvDist_eq]
-  have h1 := key s
-  have h2 := key sᶜ
-  rw [Real.eNorm_eq_ofReal_abs] at h1 h2
-  calc ENNReal.ofReal (μ.real s - L.real s + (L.real sᶜ - μ.real sᶜ))
-      ≤ ENNReal.ofReal (|L.real s - μ.real s| + |L.real sᶜ - μ.real sᶜ|) := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        have := neg_le_abs (L.real s - μ.real s)
-        have := le_abs_self (L.real sᶜ - μ.real sᶜ)
-        linarith
-    _ = ENNReal.ofReal |L.real s - μ.real s| + ENNReal.ofReal |L.real sᶜ - μ.real sᶜ| :=
-        ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _)
-    _ ≤ ENNReal.ofReal c * S + ENNReal.ofReal c * S := add_le_add h1 h2
-    _ = 2 * ENNReal.ofReal c * S := by ring
+  -- `tvDist` is twice the largest gap over measurable sets.
+  have : IsProbabilityMeasure L := inferInstanceAs (IsProbabilityMeasure (P.map (blockSums X part)))
+  rw [tvDist_eq_two_mul_totalVariationDist, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat,
+    mul_assoc]
+  gcongr
+  rcases eq_or_ne (ENNReal.ofReal c * S) ⊤ with hR | hR
+  · rw [hR]
+    exact le_top
+  rw [ENNReal.ofReal_le_iff_le_toReal hR]
+  exact ciSup_le fun A => (ENNReal.ofReal_le_iff_le_toReal hR).1
+    ((Real.eNorm_eq_ofReal_abs _).symm.trans_le (key A.1))
 
 /-- **Finite-dimensional process bound** (Arratia, Goldstein and Gordon 1989, equation (2)): in
 the dependent Bernoulli setting under a probability measure (nonempty countable `I`, measurable

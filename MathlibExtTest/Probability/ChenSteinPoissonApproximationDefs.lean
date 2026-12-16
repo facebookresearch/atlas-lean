@@ -109,4 +109,24 @@ example : ¬ ∀ᵐ _ω ∂(Measure.dirac ()), ∑' _ : ℕ, ((1 : ℕ) : ℝ≥
   rw [ae_dirac_iff MeasurableSet.of_discrete]
   simp
 
+/-! ### A bounded factor measurable for a sub-σ-algebra -/
+
+/-- With the trivial σ-algebra the conditional expectation is the mean, so for a constant factor
+`c` the bound reads `|∫ c ψ dP| ≤ |c| |∫ ψ dP|`. -/
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {ψ : Ω → ℝ}
+    (hψ : Integrable ψ P) (c : ℝ) :
+    ‖∫ ω, c * ψ ω ∂P‖ₑ ≤ ENNReal.ofReal |c| * ‖∫ ω, ψ ω ∂P‖ₑ := by
+  have h := eNorm_integral_mul_le_lintegral_condExp (m := ⊥) bot_le
+    (stronglyMeasurable_const (b := c)) (fun _ => le_rfl) hψ
+  simpa [condExp_bot] using h
+
+/-- With the whole σ-algebra the conditional expectation is the function itself, and the bound is
+`|∫ φ ψ dP| ≤ C ∫ |ψ| dP`. -/
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P] {φ ψ : Ω → ℝ}
+    (hφ : StronglyMeasurable φ) {C : ℝ} (hφC : ∀ ω, |φ ω| ≤ C) (hψm : StronglyMeasurable ψ)
+    (hψ : Integrable ψ P) :
+    ‖∫ ω, φ ω * ψ ω ∂P‖ₑ ≤ ENNReal.ofReal C * ∫⁻ ω, ‖ψ ω‖ₑ ∂P := by
+  have h := eNorm_integral_mul_le_lintegral_condExp le_rfl hφ hφC hψ
+  rwa [condExp_of_stronglyMeasurable le_rfl hψm hψ] at h
+
 end MathlibExtTest.Probability.ChenSteinPoissonApproximationDefs

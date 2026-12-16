@@ -14,6 +14,7 @@ public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.ProductMeasure
 
 import MathlibExt.Probability.PoissonSteinSolution
+import MathlibExt.Probability.Statistics.PoissonRateMLE
 import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 
 /-!
@@ -68,6 +69,7 @@ namespace WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWa
 
 open MeasureTheory ProbabilityTheory
 open ProbabilityTheory.ChenStein
+open MathlibExt.Probability.Statistics.PoissonLikelihood
 open scoped ENNReal NNReal
 
 /-- For `r ≥ 0` and `h : ℕ → [0, 1]`, the mean of `h` under the Poisson law of mean `r` differs by
@@ -76,9 +78,9 @@ at most `r²` from `(1 - r) h(0) + r h(1)`, its mean under the Bernoulli law of 
 private theorem abs_integral_poissonMeasure_sub_le (r : ℝ≥0) (h : ℕ → ℝ) (h0 : ∀ n, 0 ≤ h n)
     (h1 : ∀ n, h n ≤ 1) :
     |∫ n, h n ∂poissonMeasure r - ((1 - r) * h 0 + r * h 1)| ≤ (r : ℝ) ^ 2 := by
-  set w : ℕ → ℝ := poissonWeight r with hw
-  have hw0 : ∀ n, 0 ≤ w n := poissonWeight_nonneg r.2
-  have hsum : HasSum w 1 := hasSum_poissonWeight r
+  set w : ℕ → ℝ := poissonLik r with hw
+  have hw0 : ∀ n, 0 ≤ w n := poissonLik_nonneg r.2
+  have hsum : HasSum w 1 := hasSum_poissonLik r
   have hle : ∀ n, w n * h n ≤ w n := fun n => mul_le_of_le_one_right (hw0 n) (h1 n)
   have hs : Summable fun n => w n * h n :=
     hsum.summable.of_nonneg_of_le (fun n => mul_nonneg (hw0 n) (h0 n)) hle
@@ -93,8 +95,8 @@ private theorem abs_integral_poissonMeasure_sub_le (r : ℝ≥0) (h : ℕ → �
     rfl
   rw [hint, ← hs.sum_add_tsum_nat_add 2]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at hT ⊢
-  have e0 : w 0 = Real.exp (-r) := by simp [hw, poissonWeight]
-  have e1 : w 1 = Real.exp (-r) * r := by simp [hw, poissonWeight]
+  have e0 : w 0 = Real.exp (-r) := by simp [hw, poissonLik]
+  have e1 : w 1 = Real.exp (-r) * r := by simp [hw, poissonLik]
   rw [e0, e1] at hT ⊢
   have hexp : 1 - (r : ℝ) ≤ Real.exp (-r) := Real.one_sub_le_exp_neg r
   have hr : (0 : ℝ) ≤ r := r.2
@@ -161,25 +163,11 @@ private theorem eNorm_resample_sub_le_aux {Ω : Type*} {m mΩ : MeasurableSpace 
   -- The `m`-measurable part is controlled by the conditional mean of `ξ - r`.
   have hcond : ‖∫ ω, ((ξ ω : ℝ) - r) * d ω ∂P‖ₑ ≤
       ∫⁻ ω, ‖P[fun ω => (ξ ω : ℝ) - r | m] ω‖ₑ ∂P := by
-    have hdf : Integrable (d * fun ω => (ξ ω : ℝ) - r) P := by
-      refine hint_f0d.congr (ae_of_all _ fun ω => ?_)
-      simp [mul_comm]
-    have h1 : ∫ ω, ((ξ ω : ℝ) - r) * d ω ∂P =
-        ∫ ω, (d * P[fun ω => (ξ ω : ℝ) - r | m]) ω ∂P := by
-      calc ∫ ω, ((ξ ω : ℝ) - r) * d ω ∂P
-          = ∫ ω, (d * fun ω => (ξ ω : ℝ) - r) ω ∂P := by
-            congr 1; ext ω; simp [mul_comm]
-        _ = ∫ ω, P[d * fun ω => (ξ ω : ℝ) - r | m] ω ∂P := (integral_condExp hm).symm
-        _ = _ := integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hd hdf hint_f0)
-    rw [h1]
-    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ω => ?_)
-    rw [Pi.mul_apply, eNorm_mul]
-    have : ‖d ω‖ₑ ≤ 1 := by
-      rw [Real.eNorm_eq_ofReal_abs]
-      exact ENNReal.ofReal_le_one.2 (hd1 ω)
-    calc ‖d ω‖ₑ * ‖P[fun ω => (ξ ω : ℝ) - r | m] ω‖ₑ
-        ≤ 1 * ‖P[fun ω => (ξ ω : ℝ) - r | m] ω‖ₑ := by gcongr
-      _ = _ := one_mul _
+    have h := eNorm_integral_mul_le_lintegral_condExp hm hd hd1 hint_f0
+    rw [ENNReal.ofReal_one, one_mul] at h
+    calc ‖∫ ω, ((ξ ω : ℝ) - r) * d ω ∂P‖ₑ = ‖∫ ω, d ω * ((ξ ω : ℝ) - r) ∂P‖ₑ := by
+          congr 2; ext ω; ring
+      _ ≤ _ := h
   -- The rest is the Poisson–Bernoulli error plus the error made in replacing `h ω 0 - h ω 1`.
   have hrest : ‖∫ ω, ((∫ j, h ω j ∂poissonMeasure r) - h ω (ξ ω) -
       ((ξ ω : ℝ) - r) * d ω) ∂P‖ₑ ≤

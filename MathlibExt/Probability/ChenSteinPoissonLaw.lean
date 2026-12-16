@@ -13,7 +13,8 @@ public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
 import MathlibExt.Probability.PoissonSteinSolution
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+import MathlibExt.Probability.Statistics.PoissonRateMLE
+import MathlibExt.InformationTheory.MeasurePinsker
 import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 import Mathlib.Topology.Instances.ENNReal.ENatENNReal
 
@@ -30,8 +31,10 @@ The proof is the Chen–Stein argument. For a set `A ⊆ ℕ`, the solution `f` 
 `|f(k + 1) - f(k)| ≤ (1 - e^{-λ})/λ` for `k ≥ 1`, as Lemma 1 gives for `h = 1_A`. Then
 `P(W ∈ A) - P(Z ∈ A) = ∑_α E(p_α f(W + 1) - X_α f(W))`, and splitting each term at
 `V_α = ∑_{β ∉ B_α} X_β`, a regrouping of the decomposition (12) in the proof of Theorem 1, bounds
-it by the `α`-terms of `b₁`, `b₂` and `b₃'`. A Hahn decomposition turns the bound for sets into
-the bound for `tvDist`, where the source takes the supremum over functions `h` with `‖h‖ = 1`.
+it by the `α`-terms of `b₁`, `b₂` and `b₃'`. As `tvDist` is twice the supremum of
+`|P(W ∈ A) - P(Z ∈ A)|` over sets (`MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`), the
+bound for sets gives the bound for `tvDist`, where the source takes the supremum over functions
+`h` with `‖h‖ = 1`.
 
 ## Main statement
 
@@ -60,19 +63,23 @@ namespace WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWa
 
 open MeasureTheory ProbabilityTheory
 open ProbabilityTheory.ChenStein
+open MathlibExt.Probability.Statistics.PoissonLikelihood
+open MathlibExt.InformationTheory.MeasurePinsker (tvDist_eq_two_mul_totalVariationDist)
 open scoped ENNReal
 
 section Analytic
 
 /-- `λ F(k - 1) ≤ k (F(k) - P(Z = 0))`, for `Z` Poisson of mean `λ` and `F(j) = P(Z ≤ j)`. -/
 private theorem lam_mul_sum_range_le_sub {l : ℝ} (hl : 0 ≤ l) (k : ℕ) :
-    l * ∑ i ∈ Finset.range k, poissonWeight l i ≤
-      k * (∑ i ∈ Finset.range (k + 1), poissonWeight l i - poissonWeight l 0) := by
+    l * ∑ i ∈ Finset.range k, poissonLik l i ≤
+      k * (∑ i ∈ Finset.range (k + 1), poissonLik l i - poissonLik l 0) := by
   rw [Finset.sum_range_succ', add_sub_cancel_right, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun i hi => ?_
-  have h := succ_mul_poissonWeight_succ l i
+  have h : ((i : ℝ) + 1) * poissonLik l (i + 1) = l * poissonLik l i := by
+    rw [poissonLik_succ]
+    field_simp
   have hik : (i : ℝ) + 1 ≤ k := by exact_mod_cast Finset.mem_range.mp hi
-  nlinarith [poissonWeight_nonneg hl (i + 1)]
+  nlinarith [poissonLik_nonneg hl (i + 1)]
 
 /-- `0 ≤ 1_A(i) ≤ 1`. -/
 private theorem indicator_mem_Icc (A : Set ℕ) (i : ℕ) :
@@ -128,46 +135,48 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
         poissonSteinSolution l (A.indicator 1) (k + 1)| ≤ (1 - Real.exp (-l)) / l := by
   have hu := indicator_mem_Icc A
   -- the partial sums and the tail beyond `k + 1` of the mean of `1_A`, and of the weights
-  have htail := (summable_poissonWeight_mul hl.le hu).sum_add_tsum_nat_add (k + 2)
-  have hsum := (hasSum_poissonWeight l).summable.sum_add_tsum_nat_add (k + 2)
-  rw [(hasSum_poissonWeight l).tsum_eq] at hsum
-  obtain ⟨hr0, hrG⟩ := tsum_poissonWeight_mul_nat_add_mem_Icc hl.le hu (k + 2)
-  obtain ⟨hx0, hxF⟩ := sum_range_poissonWeight_mul_mem_Icc hl.le hu (k + 1)
+  have htail := (summable_poissonLik_mul hl.le hu).sum_add_tsum_nat_add (k + 2)
+  have hsum := (hasSum_poissonLik l).summable.sum_add_tsum_nat_add (k + 2)
+  rw [(hasSum_poissonLik l).tsum_eq] at hsum
+  obtain ⟨hr0, hrG⟩ := tsum_poissonLik_mul_nat_add_mem_Icc hl.le hu (k + 2)
+  obtain ⟨hx0, hxF⟩ := sum_range_poissonLik_mul_mem_Icc hl.le hu (k + 1)
   obtain ⟨he0, he1⟩ := hu (k + 1)
   have hnum : ∀ (c : ℝ) (m : ℕ),
-      ∑ i ∈ Finset.range m, (A.indicator 1 i - c) * poissonWeight l i =
-        ∑ i ∈ Finset.range m, poissonWeight l i * A.indicator 1 i -
-          c * ∑ i ∈ Finset.range m, poissonWeight l i := fun c m => by
+      ∑ i ∈ Finset.range m, (A.indicator 1 i - c) * poissonLik l i =
+        ∑ i ∈ Finset.range m, poissonLik l i * A.indicator 1 i -
+          c * ∑ i ∈ Finset.range m, poissonLik l i := fun c m => by
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
   simp only [poissonSteinSolution]
   rw [hnum, hnum]
-  rw [Finset.sum_range_succ (fun i => poissonWeight l i * A.indicator 1 i) (k + 1)] at htail ⊢
-  rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at hsum ⊢
-  rw [mul_comm (poissonWeight l (k + 1)) (A.indicator 1 (k + 1))] at htail ⊢
-  set c := ∑' n, poissonWeight l n * A.indicator 1 n
-  set x := ∑ i ∈ Finset.range (k + 1), poissonWeight l i * A.indicator 1 i
-  set F' := ∑ i ∈ Finset.range (k + 1), poissonWeight l i
-  set G := ∑' i, poissonWeight l (i + (k + 2))
+  rw [Finset.sum_range_succ (fun i => poissonLik l i * A.indicator 1 i) (k + 1)] at htail ⊢
+  rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at hsum ⊢
+  rw [mul_comm (poissonLik l (k + 1)) (A.indicator 1 (k + 1))] at htail ⊢
+  set c := ∑' n, poissonLik l n * A.indicator 1 n
+  set x := ∑ i ∈ Finset.range (k + 1), poissonLik l i * A.indicator 1 i
+  set F' := ∑ i ∈ Finset.range (k + 1), poissonLik l i
+  set G := ∑' i, poissonLik l (i + (k + 2))
   set e := A.indicator (1 : ℕ → ℝ) (k + 1)
-  set r := ∑' i, poissonWeight l (i + (k + 2)) * A.indicator 1 (i + (k + 2))
-  have hc' : c = x + e * poissonWeight l (k + 1) + r := htail.symm
-  have hE1 : l * F' ≤ (k + 1 : ℕ) * (F' + poissonWeight l (k + 1)) := by
-    have h := sub_mul_sum_range_poissonWeight_le hl.le (k + 1)
-    rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at h
+  set r := ∑' i, poissonLik l (i + (k + 2)) * A.indicator 1 (i + (k + 2))
+  have hc' : c = x + e * poissonLik l (k + 1) + r := htail.symm
+  have hE1 : l * F' ≤ (k + 1 : ℕ) * (F' + poissonLik l (k + 1)) := by
+    have h := sub_mul_sum_range_poissonLik_le hl.le (k + 1)
+    rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at h
     push_cast at h ⊢
     linarith
-  have hE2 : ((k + 1 : ℕ) + 1) * G ≤ l * (poissonWeight l (k + 1) + G) := by
-    have h := sub_mul_tsum_poissonWeight_le hl.le (k + 1)
+  have hE2 : ((k + 1 : ℕ) + 1) * G ≤ l * (poissonLik l (k + 1) + G) := by
+    have h := sub_mul_tsum_poissonLik_le hl.le (k + 1)
     push_cast at h ⊢
     linarith
   have hP5 := lam_mul_sum_range_le_sub hl.le (k + 1)
-  rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at hP5
-  have hlK := succ_mul_poissonWeight_succ l k
-  have hpk : poissonWeight l 0 = Real.exp (-l) := by simp [poissonWeight]
+  rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at hP5
+  have hlK : ((k : ℝ) + 1) * poissonLik l (k + 1) = l * poissonLik l k := by
+    rw [poissonLik_succ]
+    field_simp
+  have hpk : poissonLik l 0 = Real.exp (-l) := by simp [poissonLik]
   rw [← hpk, hc']
   push_cast at hE1 hE2 hP5 hlK ⊢
-  exact abs_delta_aux hl (by positivity) (poissonWeight_pos hl _) hlK.symm hx0 hxF he0 he1 hr0
+  exact abs_delta_aux hl (by positivity) (poissonLik_pos hl _) hlK.symm hx0 hxF he0 he1 hr0
     hrG hsum hE1 hE2 hP5
 
 end Analytic
@@ -211,7 +220,7 @@ private theorem lawWToNat_real {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
       (measurable_of_countable _).aestronglyMeasurable]
 
 private theorem hasSum_poissonMeasure_real {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) :
-    HasSum (fun i => poissonWeight l i * A.indicator 1 i)
+    HasSum (fun i => poissonLik l i * A.indicator 1 i)
       ((poissonMeasure l.toNNReal).real A) := by
   have hi : Integrable (A.indicator (1 : ℕ → ℝ)) (poissonMeasure l.toNNReal) :=
     (integrable_const (1 : ℝ)).indicator MeasurableSet.of_discrete
@@ -389,26 +398,12 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
     have : Measurable[outsideSumSigma X B a] fun ω => f (V ω + 1) :=
       (measurable_of_countable fun s : ℕ∞ => f (s.toNat + 1)).comp (comap_measurable Vf)
     exact this.stronglyMeasurable
-  have hce := condExp_stronglyMeasurable_mul_of_bound hm hφm hψi 1
-    (ae_of_all _ fun ω => (Real.norm_eq_abs _).trans_le (hf _))
-  have hT2 : ∫ ω, (p - X a ω) * f (V ω + 1) ∂P =
-      -∫ ω, f (V ω + 1) * P[ψ | outsideSumSigma X B a] ω ∂P := by
-    calc ∫ ω, (p - X a ω) * f (V ω + 1) ∂P
-        = -∫ ω, ((fun ω => f (V ω + 1)) * ψ) ω ∂P := by
-          rw [← integral_neg]; congr 1; ext ω; simp only [Pi.mul_apply, ψ]; ring
-      _ = -∫ ω, P[(fun ω => f (V ω + 1)) * ψ | outsideSumSigma X B a] ω ∂P := by
-          rw [integral_condExp hm]
-      _ = -∫ ω, f (V ω + 1) * P[ψ | outsideSumSigma X B a] ω ∂P := by
-          rw [integral_congr_ae hce]; rfl
   have hbV : ‖∫ ω, (p - X a ω) * f (V ω + 1) ∂P‖ₑ ≤
       ENNReal.ofReal c₂ * ∫⁻ ω, ‖P[ψ | outsideSumSigma X B a] ω‖ₑ ∂P := by
-    rw [hT2, eNorm_neg]
-    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun ω => ?_
-    rw [eNorm_mul, Real.eNorm_eq_ofReal_abs (f _)]
-    gcongr
-    exact hf₂ _
+    have h : ∫ ω, (p - X a ω) * f (V ω + 1) ∂P = -∫ ω, f (V ω + 1) * ψ ω ∂P := by
+      rw [← integral_neg]; congr 1; ext ω; simp only [ψ]; ring
+    rw [h, eNorm_neg]
+    exact eNorm_integral_mul_le_lintegral_condExp hm hφm (fun ω => hf₂ _) hψi
   rw [hdec]
   exact (eNorm_add_le _ _).trans (add_le_add ((eNorm_add_le _ _).trans (add_le_add hbU hbY)) hbV)
 
@@ -427,7 +422,7 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
         b₃' P X B * ENNReal.ofReal (min 1 (1.4 / Real.sqrt (lam P X))) := by
   have : Countable I := hX.countable
   have hl : 0 < lam P X := lam_pos hX
-  have hcu : ∑' n, poissonWeight (lam P X) n * A.indicator 1 n =
+  have hcu : ∑' n, poissonLik (lam P X) n * A.indicator 1 n =
       (poissonMeasure (lam P X).toNNReal).real A :=
     (hasSum_poissonMeasure_real hl.le A).tsum_eq
   set c := (poissonMeasure (lam P X).toNNReal).real A
@@ -536,24 +531,19 @@ public theorem tvDist_lawWToNat_poisson_le (P : Measure Ω) [IsProbabilityMeasur
         2 * (b₁ P X B + b₂ P X B + b₃ P X B) := by
   have hl : 0 < lam P X := lam_pos hX
   refine ⟨?_, ?_⟩
-  · have : IsProbabilityMeasure (lawWToNat P X) := by unfold lawWToNat; infer_instance
-    obtain ⟨s, hs⟩ :=
-      exists_isHahnDecomposition (lawWToNat P X) (poissonMeasure (lam P X).toNNReal)
-    have h1 := ofReal_abs_lawWToNat_sub_le hX s
-    have h2 := ofReal_abs_lawWToNat_sub_le hX sᶜ
-    rw [hs.tvDist_eq]
+  · -- `tvDist` is twice the largest gap over measurable sets.
+    have : IsProbabilityMeasure (lawWToNat P X) := by unfold lawWToNat; infer_instance
     set R := (b₁ P X B + b₂ P X B) * ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) +
       b₃' P X B * ENNReal.ofReal (min 1 (1.4 / Real.sqrt (lam P X)))
-    set μ := lawWToNat P X
-    set ν := poissonMeasure (lam P X).toNNReal
-    calc ENNReal.ofReal (ν.real s - μ.real s + (μ.real sᶜ - ν.real sᶜ))
-        ≤ ENNReal.ofReal (|μ.real s - ν.real s| + |μ.real sᶜ - ν.real sᶜ|) := by
-          refine ENNReal.ofReal_le_ofReal (add_le_add ?_ (le_abs_self _))
-          rw [abs_sub_comm]; exact le_abs_self _
-      _ = ENNReal.ofReal |μ.real s - ν.real s| + ENNReal.ofReal |μ.real sᶜ - ν.real sᶜ| :=
-          ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _)
-      _ ≤ R + R := add_le_add h1 h2
-      _ = 2 * R := (two_mul R).symm
+    rw [tvDist_eq_two_mul_totalVariationDist, ENNReal.ofReal_mul zero_le_two,
+      ENNReal.ofReal_ofNat]
+    gcongr
+    rcases eq_or_ne R ⊤ with hR | hR
+    · rw [hR]
+      exact le_top
+    rw [ENNReal.ofReal_le_iff_le_toReal hR]
+    exact ciSup_le fun A =>
+      (ENNReal.ofReal_le_iff_le_toReal hR).1 (ofReal_abs_lawWToNat_sub_le hX A.1)
   · have h₁ : ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) ≤ 1 := by
       rw [ENNReal.ofReal_le_one, div_le_one hl]
       linarith [Real.add_one_le_exp (-lam P X)]

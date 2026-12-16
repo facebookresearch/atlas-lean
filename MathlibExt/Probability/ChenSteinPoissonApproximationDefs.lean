@@ -12,6 +12,7 @@ public import MathlibExt.Probability.ChenSteinConditionalMeans
 public import Mathlib.Topology.Instances.ENNReal.ENatENNReal
 
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
 # Chen–Stein Poisson approximation: the count, its mean and two coefficients
@@ -33,7 +34,10 @@ through `ENat.toNat`, as a real number, of a sum of natural numbers (`toNat_tsum
 measurability, as a function of the sample point, of a countable sum of measurable functions with
 values in `ℕ` (`measurable_tsum_natCast`), and, when these functions have finite total mean, the
 almost sure finiteness of their sum (`ae_tsum_natCast_ne_top`) and the integrability of its value
-through `ENat.toNat` (`integrable_toNat_tsum_natCast`).
+through `ENat.toNat` (`integrable_toNat_tsum_natCast`). Finally, for a bounded factor `φ` that is
+measurable for a sub-σ-algebra `m`, `|E(φ ψ)| ≤ sup |φ| · E|E(ψ | m)|`
+(`eNorm_integral_mul_le_lintegral_condExp`), the step that brings the conditional means `b₃` and
+`b₃'` into the proofs.
 
 ## References
 
@@ -210,5 +214,39 @@ theorem integrable_toNat_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Coun
   exact h.trans_lt (by rw [lintegral_tsum fun i => (hm i).aemeasurable]; exact hsum.lt_top)
 
 end ENatSums
+
+section ConditionalMeans
+
+/-- **The mean of a product with a bounded factor that is measurable for a sub-σ-algebra.** Let
+$P$ be a finite measure on a measurable space $(\Omega, \mathcal F)$, let
+$\mathcal G \subseteq \mathcal F$ be a sub-σ-algebra, let $\varphi$ be a real function on $\Omega$
+that is measurable for $\mathcal G$ with $|\varphi(\omega)| \le C$ for every $\omega$, and let
+$\psi$ be a real function on $\Omega$ that is integrable with respect to $P$. Then
+
+$$\Bigl\lvert \int \varphi \, \psi \, dP \Bigr\rvert \le
+C \int \bigl\lvert E(\psi \mid \mathcal G) \bigr\rvert \, dP,$$
+
+where $E(\psi \mid \mathcal G)$ is the conditional expectation of $\psi$ given $\mathcal G$ under
+$P$, and the right side is a lower Lebesgue integral with values in $[0, \infty]$. -/
+theorem eNorm_integral_mul_le_lintegral_condExp {Ω : Type*} {m mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsFiniteMeasure P] (hm : m ≤ mΩ) {φ ψ : Ω → ℝ}
+    (hφ : StronglyMeasurable[m] φ) {C : ℝ} (hφC : ∀ ω, |φ ω| ≤ C) (hψ : Integrable ψ P) :
+    ‖∫ ω, φ ω * ψ ω ∂P‖ₑ ≤ ENNReal.ofReal C * ∫⁻ ω, ‖P[ψ | m] ω‖ₑ ∂P := by
+  have hφψ : Integrable (φ * ψ) P :=
+    hψ.bdd_mul (c := C) (hφ.mono hm).aestronglyMeasurable
+      (ae_of_all _ fun ω => (Real.norm_eq_abs _).trans_le (hφC ω))
+  have h1 : ∫ ω, φ ω * ψ ω ∂P = ∫ ω, φ ω * P[ψ | m] ω ∂P :=
+    calc ∫ ω, φ ω * ψ ω ∂P = ∫ ω, P[φ * ψ | m] ω ∂P := (integral_condExp hm).symm
+      _ = ∫ ω, φ ω * P[ψ | m] ω ∂P :=
+        integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hφ hφψ hψ)
+  rw [h1]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_mono fun ω => ?_
+  rw [eNorm_mul, Real.eNorm_eq_ofReal_abs (φ ω)]
+  gcongr
+  exact hφC ω
+
+end ConditionalMeans
 
 end ProbabilityTheory.ChenStein
