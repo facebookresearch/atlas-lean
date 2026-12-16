@@ -8,8 +8,6 @@
 - [Is Equivalence Relation](is-equivalence-relation.md)
 - [Of Is Equivalence Relation](of-is-equivalence-relation.md)
 - [Quotient Sheaf](quotient-sheaf.md)
-- [Quotient sheaf of a pre-relation](quotient-sheaf-of-a-pre-relation.md)
-- [A scheme representing a quotient sheaf](representing-a-quotient-sheaf.md)
 - [Atlas](atlas.md)
 - [Relation Comparison](relation-comparison.md)
 - [Map Descent Data](map-descent-data.md)
