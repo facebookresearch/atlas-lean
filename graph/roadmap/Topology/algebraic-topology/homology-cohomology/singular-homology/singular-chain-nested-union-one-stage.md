@@ -1,6 +1,6 @@
 # A singular chain with compact image in a nested union of opens lies in one stage
 
-Let $Y$ be a topological space and $U_1\subseteq U_2\subseteq\cdots$ a nested sequence of open subsets with union $Y$. Let $\beta$ be a finite linear combination of singular simplices with image in $Y$, in the [singular chain complex](../singular-chain-complex-functor.md). Then $\beta$ is a chain in $U_m$ for some $m\ge1$.
+Let $Y$ be a [topological space](../../../topological-spaces/topological-space.md) and $U_1\subseteq U_2\subseteq\cdots$ a nested sequence of open subsets with union $Y$. Let $\beta$ be a finite linear combination of singular simplices with image in $Y$, in the [singular chain complex](../singular-chain-complex-functor.md). Then $\beta$ is a chain in $U_m$ for some $m\ge1$.
 
 ## Depends on
 

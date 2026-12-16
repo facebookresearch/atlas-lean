@@ -49,9 +49,9 @@ For a knot $K\subset S^3$, take $n=3$ and $k=1$. Its **complement** has $H_0(S^3
 
 ## Expansion
 
-- Prove that the reduced Mayer–Vietoris sequence for an open cover follows from the unreduced one by adjoining the augmentation row (stated without proof in Hatcher, §2.B, pp. 169–170).
+- Prove that for open sets $A,B\subseteq X$ with $A\cup B=X$ and $A\cap B\neq\emptyset$ there is a long exact Mayer–Vietoris sequence in reduced homology with coefficients in $R$ (stated without proof in Hatcher, 2002, §2.B, pp. 169–170).
 - Prove that $\widetilde H_j(S^m;R)$ is $R$ for $j=m$ and zero otherwise, for any coefficient module $R$ and $m\ge0$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
-- Prove that $H_0(X;R)$ is a direct sum of copies of $R$, one for each path component of $X$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
+- Prove that $H_0(X;R)$ is a direct sum of copies of $R$, one for each [path component](../../../general-topology/path-component.md) of $X$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
 
 ## Sources
 
