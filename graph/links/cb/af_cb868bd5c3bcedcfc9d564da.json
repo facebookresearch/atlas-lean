@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/hull-chop-eq-on-self.md"}], "id": "af_cb868bd5c3bcedcfc9d564da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.hullChop_eqOn_self"}}]}

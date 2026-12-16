@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/kneser-graphs/kneser-lovasz.md"}], "id": "af_cb5ebc4541fb9b05c90fc0fc", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted.kneser_lovasz"}}]}

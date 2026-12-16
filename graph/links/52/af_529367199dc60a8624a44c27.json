@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/is-envy-free-allocation.md"}], "id": "af_529367199dc60a8624a44c27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.Run.IsLegal.isEnvyFree_allocation"}}]}

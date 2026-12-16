@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/continuous-borel/level-equivariant-map.md"}], "id": "af_b3628a9446322531153e0fda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.ContinuousBorel.levelEquivariantMap"}}]}

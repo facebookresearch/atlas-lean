@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/nested-kingman-coalescent/transitions.md"}], "id": "af_79b65e9360e89fbc2f56bba3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.NestedKingman.transitions"}}]}

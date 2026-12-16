@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/spatial-lambda-fleming-viot-pair-coalescence/laplace-test.md"}], "id": "af_9e8ce4fbe61f88b078bf618a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.SpatialLFVPairwiseCoalescence.laplaceTest"}}]}

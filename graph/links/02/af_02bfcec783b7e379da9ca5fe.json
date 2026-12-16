@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/left-quotient-set.md"}], "id": "af_02bfcec783b7e379da9ca5fe", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.leftQuotientSet"}}]}

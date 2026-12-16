@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/function/hilbert-samuel-function.md"}], "id": "af_e162ef238faae67b0d21d3dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.hilbertSamuelFunction"}}]}

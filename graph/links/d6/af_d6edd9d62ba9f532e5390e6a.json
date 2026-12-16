@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/prime-to-ell-alterations/surjective.md"}], "id": "af_d6edd9d62ba9f532e5390e6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrimeToEllAlterations.PrimeToEllAlteration.surjective"}}]}

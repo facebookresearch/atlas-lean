@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-exit-face-loop-is-cycle.md"}], "id": "af_cb9ded516d7efea0f8b00de1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_exitFaceLoop_isCycle"}}]}

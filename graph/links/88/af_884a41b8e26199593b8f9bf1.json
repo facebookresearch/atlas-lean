@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/bondareva-shapley-theorem/is-closed-set-of-is-core-allocation.md"}], "id": "af_884a41b8e26199593b8f9bf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BondarevaShapleyWanted.isClosed_setOf_isCoreAllocation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/apply-eigen.md"}], "id": "af_47a97fac101c05d3717f6ab7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.ActsByModalODE.apply_eigen"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/explorer-director-path/nonadaptive-sweep.md"}], "id": "af_05d7bf19bf3a32c5000d0c34", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplorerDirectorPath.nonadaptive_sweep"}}]}

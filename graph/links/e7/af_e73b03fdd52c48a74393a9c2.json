@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/bpz-c11-aux-words.md"}], "id": "af_e73b03fdd52c48a74393a9c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted.bpzC11AuxWords"}}]}

@@ -7,7 +7,7 @@ Let $R$ be a commutative ring with identity. It is a **coherent ring** when its 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Coherent module over a commutative ring](coherent-module.md)
 
 ## Proof depends on
@@ -20,7 +20,7 @@ The remaining prerequisite is a local statement defining finite presentation of 
 
 ## Related results
 
-- [Finite presentation of a module](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Sources
 

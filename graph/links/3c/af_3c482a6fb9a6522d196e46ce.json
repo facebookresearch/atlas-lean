@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/sharp-restart/sharp-restart-optimality.md"}], "id": "af_3c482a6fb9a6522d196e46ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Restart.sharp_restart_optimality"}}]}

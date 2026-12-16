@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/single-peakedness-and-borda/majority-prefers-of-not.md"}], "id": "af_01d576516c35addf7e27f414", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.majorityPrefers_of_not"}}]}

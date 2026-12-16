@@ -45,6 +45,14 @@ saying so.
   embedding in the public site's book pages, the reading pane's fetch of a result's page in the
   book, MathJax, and the public page's own styles. Colours come from the site's palette, and the
   legend and progress bars take theirs from the stylesheet.
+- 2026-12-14: Display › Syllabus (off by default, `syllabus=on`) ports atlas-lean PR #38242 "Syllabus" by
+  Deicyde, head 8fdd3fc11057248153affb3637f1248e52d2732d on b0456edc: `layout.js` gains
+  `partDag` (DAG_IN 3, DAG_SHARE 0.25), `packLayered` (LAYERS_FROM 4, LAYERS_READ 0.9), `clearRoutes`,
+  `routeZoom`, trunks in `routeThroughGaps` and the layered `focusCamera`; `engine.js` gains
+  `drawPartRoutes` (at-rest routes, 1 to 3 px, 8 px heads; a picked part's arrows replace its routes and
+  turn the others faint). Changed here: the fewest columns that hold the widest layer win among those
+  that read as well (a chain takes the width); titles keep two lines (BAND2); Edges off does not hide
+  the routes; the routes carry no flowing dots; the legend names them only with Syllabus on.
 
 ## License
 

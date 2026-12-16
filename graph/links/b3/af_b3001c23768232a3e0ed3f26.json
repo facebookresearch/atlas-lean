@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/statics-of-force-systems/exists-joint-balance-iff-rank.md"}], "id": "af_b3001c23768232a3e0ed3f26", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EngineeringStatics.exists_jointBalance_iff_rank"}}]}

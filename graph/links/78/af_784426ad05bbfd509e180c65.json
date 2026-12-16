@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/lp-norm-pairing/exists-integral-mul-eq-lp-norm.md"}], "id": "af_784426ad05bbfd509e180c65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.MemLp.exists_integral_mul_eq_lpNorm"}}]}

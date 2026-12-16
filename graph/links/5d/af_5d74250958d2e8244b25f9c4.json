@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/growth-balance-analysis/fraction-turnover.md"}], "id": "af_5d74250958d2e8244b25f9c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.FluxFractionGrowthBalanceWanted.fractionTurnover"}}]}
