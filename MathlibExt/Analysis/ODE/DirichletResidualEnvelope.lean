@@ -96,11 +96,11 @@ theorem abs_le_cosh_dirichlet_envelope {r k M : ℝ} (hr : 0 < r) (hk : 0 < k) (
     change -B x ≤ u x; linarith
   · exact upper u hu hs hl hh (fun y hy => (abs_le.mp (he y hy)).1)
 
-/-- **Best uniform Dirichlet residual constant over positive potentials.** Let $r,k>0$. For
-all real potentials $q\ge k^2$ on $(-r,r)$ and all $u$ continuous on $[-r,r]$, twice
-continuously differentiable inside, zero at both endpoints and satisfying $|u''-qu|\le1$
-inside, the bound $|u(x)|\le C$ holds throughout $[-r,r]$ if and only if
-$C\ge(1-1/\cosh(kr))/k^2$.
+/-- **Best uniform Dirichlet residual constant over positive potentials.**
+Let $r,k>0$ and $C\in\mathbb{R}$. Then $|u(x)|\le C$ for every real potential $q$ with $q\ge k^2$ on
+$(-r,r)$, every $u$ that is continuous on $[-r,r]$, twice continuously differentiable on $(-r,r)$,
+zero at both endpoints and satisfies $|u''-qu|\le1$ on $(-r,r)$, and every $x\in[-r,r]$, if and only
+if $C\ge(1-1/\cosh(kr))/k^2$.
 
 Source: proved here. -/
 theorem dirichlet_uniform_bound_iff {r k : ℝ} (hr : 0 < r) (hk : 0 < k) (C : ℝ) :
