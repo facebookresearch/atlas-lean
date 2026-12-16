@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.JosefsonNissenzweigWanted
 private theorem jn_rclike_of_real
     {𝕜 : Type*} [RCLike 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
-    [IsScalarTower ℝ 𝕜 E]
+    [IsScalarTower ℝ 𝕜 E] [CompleteSpace E]
     (hInf : ¬ FiniteDimensional 𝕜 E)
     (hreal : ¬ FiniteDimensional ℝ E →
       ∃ (φ : ℕ → StrongDual ℝ E), (∀ n, ‖φ n‖ = 1) ∧
@@ -1573,7 +1573,7 @@ private noncomputable def jnL1Extension
   exact jn_l1SignFunctional_apply hc hx m i
 
 private theorem jn_real
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (hInf : ¬ FiniteDimensional ℝ E) :
     ∃ (ψ : ℕ → StrongDual ℝ E), (∀ n, ‖ψ n‖ = 1) ∧
       ∀ x : E, Filter.Tendsto (fun n => (ψ n) x) Filter.atTop (nhds (0 : ℝ)) := by

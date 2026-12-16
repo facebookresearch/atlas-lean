@@ -1153,7 +1153,7 @@ private theorem wprep_analyticAt_moment_line
 
 /-- Base values of the moments vanish. -/
 private theorem wprep_moment_base_zero
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {E : Type*} [NormedAddCommGroup E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ) :
@@ -1178,7 +1178,7 @@ private theorem wprep_moment_base_zero
 
 /-- Base value of the quotient integral. -/
 private theorem wprep_quotient_base
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {E : Type*} [NormedAddCommGroup E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ) :
@@ -1226,7 +1226,7 @@ private theorem wprep_slice_differentiableOn
 
 /-- Coordinate form of the vanishing base moments. -/
 private theorem wprep_moment_base_zero_coord
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ)
@@ -1258,7 +1258,7 @@ private theorem wprep_moment_pointwise
 
 /-- Value of the linearized map at `t = 0`. -/
 private theorem wprep_moment_line_value_zero
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {E : Type*} [NormedAddCommGroup E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ)
@@ -1320,7 +1320,7 @@ private theorem wprep_moment_line_value_zero
 
 /-- The moment line equals a scalar multiple of the linearized map near `t = 0`. -/
 private theorem wprep_moment_line_eventuallyEq
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r))
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
@@ -1375,7 +1375,7 @@ private theorem wprep_moment_line_eventuallyEq
 
 /-- Derivative of the moment map along a line through the base point. -/
 private theorem wprep_hasDerivAt_moment_line
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r))
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
@@ -1422,7 +1422,7 @@ private theorem wprep_hasDerivAt_moment_line
 
 /-- Formula for the Jacobian applied to a vector. -/
 private theorem wprep_jacobian_apply
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r))
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
@@ -1531,7 +1531,7 @@ private theorem wprep_jacobian_injective
 
 /-- Invertibility of the partial Jacobian in the `b` variable. -/
 private theorem wprep_jacobian_isInvertible
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r))
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
