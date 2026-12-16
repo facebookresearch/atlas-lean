@@ -14,9 +14,21 @@ Let $G$ be a word-hyperbolic group and let $S$ be a non-empty finite generating 
 
 The prerequisites to separate are described under Expansion.
 
+- [Hyperbolicity does not depend on the finite generating set](is-delta-hyperbolic-of-is-hyperbolic.md)
+- [Geodesic triangles in a hyperbolic space are thin](../../metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/triangles-thin-2.md)
+
 ## Expansion
 
-Separate the short-cut lemma for cycles in a $\delta$-hyperbolic Cayley graph (Löh, Lemma 6.4.8: every cycle of positive length has a non-geodesic subpath of length at most $8\delta$), local geodesics in hyperbolic spaces (Löh, Lemma 6.4.10), and the choice of the pairs as all $(u,v)$ with $|u|\le\lceil8\delta\rceil+2$ and $v$ a geodesic word, shorter than $u$, representing the same element.
+- Define a geodesic triangle in a metric space to be $\delta$-slim if each of its sides lies within distance $\delta$ of the union of the other two (Löh, 2022, Definition 6.2.1).
+- Prove that if $G$ is word-hyperbolic, then for every non-empty finite generating set $S$ there is $\delta>0$ such that every geodesic triangle in the geometric realisation of $\mathrm{Cay}(G,S)$ is $\delta$-slim (not covered in Löh, 2022, §6.3).
+- Define, for $c>0$, a $c$-local geodesic in a metric space $X$ as a path $\gamma\colon[0,\ell]\to X$ with $d(\gamma(t),\gamma(t'))=|t-t'|$ whenever $|t-t'|\le c$ (Löh, 2022, Lemma 6.4.10).
+- Prove that if every geodesic triangle in a geodesic space $X$ is $\delta$-slim and $c>8\delta$, then every $c$-local geodesic in $X$ lies within distance $2\delta$ of every geodesic with the same endpoints (stated without proof in Löh, 2022, Lemma 6.4.10).
+- Prove that if every geodesic triangle in the geometric realisation of $\mathrm{Cay}(G,S)$ is $\delta$-slim with $\delta>0$, then the realisation $\gamma\colon[0,n]\to|\mathrm{Cay}(G,S)|$ of a graph-theoretic cycle of length $n>0$ is not a $c$-local geodesic for any $c>8\delta$ (Löh, 2022, proof of Lemma 6.4.8).
+- Prove that such a $\gamma$ has a restriction $\gamma|_{[t,t']}$ of length at most $8\delta$ that is not geodesic (Löh, 2022, Lemma 6.4.8).
+- Define the finite set of pairs $(u,v)$ of words over $S\cup S^{-1}$ with $|u|\le\lceil 8\delta\rceil+2$, $|u|>d_S(e,\pi(u))$, $\pi(v)=\pi(u)$ and $|v|=d_S(e,\pi(u))$, where $\pi$ maps a word to the element it represents (Löh, 2022, proof of Theorem 6.4.7).
+- Prove that for letters $s,t\in S\cup S^{-1}$ with $\pi(st)=e$, the pair $(st,\varepsilon)$ is among these pairs (Löh, 2022, proof of Theorem 6.4.7).
+- Prove that a non-empty word $w$ with $\pi(w)=e$ and no subword $st$ of two letters with $\pi(st)=e$ has a non-empty subword whose path in $\mathrm{Cay}(G,S)$ is a graph-theoretic cycle (Löh, 2022, proof of Theorem 6.4.7).
+- Prove that such a word decomposes as $w=w'uw''$ with $d_S(e,\pi(u))<|u|\le\lceil 8\delta\rceil+2$ (Löh, 2022, proof of Theorem 6.4.7).
 
 ## Background
 
