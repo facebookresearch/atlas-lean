@@ -1,5 +1,6 @@
 # Smooth maps between manifolds
 
+- [Smooth map between manifolds](smooth-map-between-manifolds/README.md)
 - [Cont MDiff Homotopic Rel](cont-mdiff-homotopic-rel.md)
 - [Refl](refl.md)
 - [Eq On](eq-on.md)

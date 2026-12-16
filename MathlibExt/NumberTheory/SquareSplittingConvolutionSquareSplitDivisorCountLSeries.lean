@@ -363,35 +363,51 @@ private theorem hasSum_local {p : ℕ} (hp : p.Prime) {s : ℂ} (hs : 1 < s.re) 
     (f := fun k : ℕ => tauStar (p ^ k) * ((p : ℂ) ^ (-(k * s)))) he ho
   rwa [hval2] at h
 
-/-- Absolute convergence of the `H` factor series for `Re s > 1/2`. -/
-private theorem hSumm_half {s : ℂ} (hs : 1 / 2 < s.re) :
+/-- For `Re s₀ > 1/2`, the real majorant `3 p^(-2 Re s₀) + 2 p^(-3 Re s₀)` is summable
+over the primes. -/
+private theorem hmajor_summable {s₀ : ℂ} (h : 1 / 2 < s₀.re) :
     Summable (fun p : Nat.Primes =>
-      ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s)) + 2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖) := by
-  have h2σ : (1 : ℝ) < 2 * s.re := by linarith
-  have hsum2 : Summable (fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-(2 * s.re))) := by
-    have hN : Summable (fun n : ℕ => (n : ℝ) ^ (-(2 * s.re))) :=
-      Real.summable_nat_rpow.mpr (by linarith)
-    exact hN.comp_injective Nat.Primes.coe_nat_injective
-  have hsum3 : Summable (fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-(3 * s.re))) := by
-    have hN : Summable (fun n : ℕ => (n : ℝ) ^ (-(3 * s.re))) :=
-      Real.summable_nat_rpow.mpr (by linarith)
-    exact hN.comp_injective Nat.Primes.coe_nat_injective
-  have hf : Summable (fun p : Nat.Primes =>
-      3 * ((p : ℕ) : ℝ) ^ (-(2 * s.re)) + 2 * ((p : ℕ) : ℝ) ^ (-(3 * s.re))) :=
-    (hsum2.mul_left 3).add (hsum3.mul_left 2)
-  refine hf.of_nonneg_of_le (fun p => norm_nonneg _) ?_
-  intro p
-  have e2 : (-(2 * s) : ℂ).re = -(2 * s.re) := by simp
-  have e3 : (-(3 * s) : ℂ).re = -(3 * s.re) := by simp
-  have n2 : ‖((p : ℕ) : ℂ) ^ (-(2 * s))‖ = ((p : ℕ) : ℝ) ^ (-(2 * s.re)) := by
-    rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero p.2.ne_zero), e2]
-  have n3 : ‖((p : ℕ) : ℂ) ^ (-(3 * s))‖ = ((p : ℕ) : ℝ) ^ (-(3 * s.re)) := by
-    rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero p.2.ne_zero), e3]
+      3 * ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) + 2 * ((p : ℕ) : ℝ) ^ (-(3 * s₀.re))) := by
+  have hsum2 : Summable (fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-(2 * s₀.re))) :=
+    Nat.Primes.summable_rpow.mpr (by linarith)
+  have hsum3 : Summable (fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-(3 * s₀.re))) :=
+    Nat.Primes.summable_rpow.mpr (by linarith)
+  exact (hsum2.mul_left 3).add (hsum3.mul_left 2)
+
+/-- For `Re s₀ ≤ Re s` and a prime `p`, the `H` summand at `s` is bounded in norm by
+`3 p^(-2 Re s₀) + 2 p^(-3 Re s₀)`. -/
+private theorem hterm_norm_le {s s₀ : ℂ} (hσs : s₀.re ≤ s.re) (p : Nat.Primes) :
+    ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s)) + 2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖ ≤
+      3 * ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) + 2 * ((p : ℕ) : ℝ) ^ (-(3 * s₀.re)) := by
+  have e2 : (-(2 * s) : ℂ).re ≤ -(2 * s₀.re) := by
+    have e : (-(2 * s) : ℂ).re = -(2 * s.re) := by simp
+    rw [e]
+    linarith
+  have e3 : (-(3 * s) : ℂ).re ≤ -(3 * s₀.re) := by
+    have e : (-(3 * s) : ℂ).re = -(3 * s.re) := by simp
+    rw [e]
+    linarith
+  have n2 : ‖((p : ℕ) : ℂ) ^ (-(2 * s))‖ ≤ ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) := by
+    rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero p.2.ne_zero)]
+    exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast p.2.one_lt.le) e2
+  have n3 : ‖((p : ℕ) : ℂ) ^ (-(3 * s))‖ ≤ ((p : ℕ) : ℝ) ^ (-(3 * s₀.re)) := by
+    rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero p.2.ne_zero)]
+    exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast p.2.one_lt.le) e3
   calc ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s)) + 2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖
       ≤ ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s))‖ + ‖2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖ :=
         norm_add_le _ _
-    _ = 3 * ((p : ℕ) : ℝ) ^ (-(2 * s.re)) + 2 * ((p : ℕ) : ℝ) ^ (-(3 * s.re)) := by
-        simp [n2, n3]
+    _ = 3 * ‖((p : ℕ) : ℂ) ^ (-(2 * s))‖ + 2 * ‖((p : ℕ) : ℂ) ^ (-(3 * s))‖ := by
+        simp
+    _ ≤ 3 * ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) + 2 * ((p : ℕ) : ℝ) ^ (-(3 * s₀.re)) :=
+        add_le_add (mul_le_mul_of_nonneg_left n2 (by norm_num))
+          (mul_le_mul_of_nonneg_left n3 (by norm_num))
+
+/-- Absolute convergence of the `H` factor series for `Re s > 1/2`. -/
+private theorem hSumm_half {s : ℂ} (hs : 1 / 2 < s.re) :
+    Summable (fun p : Nat.Primes =>
+      ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s)) + 2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖) :=
+  (hmajor_summable hs).of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun p => hterm_norm_le le_rfl p)
 
 /-- The `LSeries` term at a prime power in `HasSum` form. -/
 private theorem hterm_eq {p : Nat.Primes} (s : ℂ) (k : ℕ) :
@@ -525,45 +541,10 @@ private theorem hDiff : DifferentiableOn ℂ hFun {s | 1 / 2 < s.re} := by
     · obtain ⟨s₀, hs₀K, -, hmin⟩ :=
         hK.exists_sInf_image_eq_and_le hne Complex.continuous_re.continuousOn
       have hσ : 1 / 2 < s₀.re := hKU hs₀K
-      have h2σ : (1 : ℝ) < 2 * s₀.re := by linarith
-      have hsum2 : Summable (fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-(2 * s₀.re))) := by
-        have hN : Summable (fun n : ℕ => (n : ℝ) ^ (-(2 * s₀.re))) :=
-          Real.summable_nat_rpow.mpr (by linarith)
-        exact hN.comp_injective Nat.Primes.coe_nat_injective
-      have hsum3 : Summable (fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-(3 * s₀.re))) := by
-        have hN : Summable (fun n : ℕ => (n : ℝ) ^ (-(3 * s₀.re))) :=
-          Real.summable_nat_rpow.mpr (by linarith)
-        exact hN.comp_injective Nat.Primes.coe_nat_injective
-      have hu : Summable (fun p : Nat.Primes =>
-          3 * ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) + 2 * ((p : ℕ) : ℝ) ^ (-(3 * s₀.re))) :=
-        (hsum2.mul_left 3).add (hsum3.mul_left 2)
-      refine Summable.hasProdUniformlyOn_one_add hK hu ?_ ?_
+      refine Summable.hasProdUniformlyOn_one_add hK (hmajor_summable hσ) ?_ ?_
       · apply Filter.Eventually.of_forall
         intro p s hsK
-        have hσs : s₀.re ≤ s.re := hmin s hsK
-        have e2 : (-(2 * s) : ℂ).re ≤ -(2 * s₀.re) := by
-          have e : (-(2 * s) : ℂ).re = -(2 * s.re) := by simp
-          rw [e]
-          linarith
-        have e3 : (-(3 * s) : ℂ).re ≤ -(3 * s₀.re) := by
-          have e : (-(3 * s) : ℂ).re = -(3 * s.re) := by simp
-          rw [e]
-          linarith
-        have n2 : ‖((p : ℕ) : ℂ) ^ (-(2 * s))‖ ≤ ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) := by
-          rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero p.2.ne_zero)]
-          exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast p.2.one_lt.le) e2
-        have n3 : ‖((p : ℕ) : ℂ) ^ (-(3 * s))‖ ≤ ((p : ℕ) : ℝ) ^ (-(3 * s₀.re)) := by
-          rw [Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero p.2.ne_zero)]
-          exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast p.2.one_lt.le) e3
-        calc ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s)) + 2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖
-            ≤ ‖-3 * ((p : ℕ) : ℂ) ^ (-(2 * s))‖ + ‖2 * ((p : ℕ) : ℂ) ^ (-(3 * s))‖ :=
-              norm_add_le _ _
-          _ = 3 * ‖((p : ℕ) : ℂ) ^ (-(2 * s))‖ + 2 * ‖((p : ℕ) : ℂ) ^ (-(3 * s))‖ := by
-              simp
-          _ ≤ 3 * ((p : ℕ) : ℝ) ^ (-(2 * s₀.re)) +
-              2 * ((p : ℕ) : ℝ) ^ (-(3 * s₀.re)) :=
-              add_le_add (mul_le_mul_of_nonneg_left n2 (by norm_num))
-                (mul_le_mul_of_nonneg_left n3 (by norm_num))
+        exact hterm_norm_le (hmin s hsK) p
       · intro p
         exact (hA_diff p).continuous.continuousOn
   have hDf : ∀ᶠ n : Finset Nat.Primes in Filter.atTop, DifferentiableOn ℂ
