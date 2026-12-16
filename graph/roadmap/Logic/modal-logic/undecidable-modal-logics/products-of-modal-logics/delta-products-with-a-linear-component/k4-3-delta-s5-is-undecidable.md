@@ -6,7 +6,7 @@ Here $\mathbf{K4.3}$ is the source's name for [the unimodal logic of strict line
 
 ## Remarks
 
-The source states: "**Corollary 3.** $\mathbf{K4.3} \times^\delta \mathbf{S5}$ and $\mathbf{K4.3} \times^\delta \mathbf K$ are both undecidable." (p. 475), after Theorem 4; the page states its first half. The source's claims beyond the statement above: "(ii) $\mathbf{K4.3} \times^\delta \mathbf{S5}$ is undecidable (while $\mathbf{K4.3} \times \mathbf{S5}$ is decidable in 2ExpTime [31])." (p. 457), where [31] is M. Reynolds, "A decidable temporal logic of parallelism", *Notre Dame Journal of Formal Logic* 38 (1997), 419–436.
+The source states the undecidability of $\mathbf{K4.3} \times^\delta \mathbf{S5}$ and of $\mathbf{K4.3} \times^\delta \mathbf K$ together, as Corollary 3, right after Theorem 4 (p. 475); the page states the first half. The source's claims beyond the statement above: it contrasts the result with the product without the diagonal, $\mathbf{K4.3} \times \mathbf{S5}$, which it reports to be decidable in 2EXPTIME, citing its reference [31], M. Reynolds, *A decidable temporal logic of parallelism*, Notre Dame Journal of Formal Logic 38 (1997), 419–436 (p. 457).
 
 The source fixes neither the propositional variables nor a coding of formulas; the page adds the assumption on the variables and the coding.
 
@@ -24,4 +24,4 @@ The source fixes neither the propositional variables nor a coding of formulas; t
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 1, p. 457, the comparison with $\mathbf{K4.3} \times \mathbf{S5}$; Section 6, p. 475, Corollary 3.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 1, p. 457, the comparison with $\mathbf{K4.3} \times \mathbf{S5}$; Section 6, p. 475, Corollary 3.

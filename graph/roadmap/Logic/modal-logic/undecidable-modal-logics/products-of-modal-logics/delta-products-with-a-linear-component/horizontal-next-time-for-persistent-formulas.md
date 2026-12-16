@@ -10,9 +10,9 @@ $$
 
 ## Remarks
 
-The source states: "As $R_h$ is transitive, we do not have a general ‘horizontal next-time’ operator in our grid, like we had in (8). However, because of Claim 4.1(iii) and (iv), we still can have the following: For any formula $\psi$ and any $w \in W_v$, if $\psi$ is such that $\mathfrak M, \langle x_{n+1}, w\rangle \models \psi \to \Box_h\psi$, then $\mathfrak M, \langle x_n, w\rangle \models \Box_h\psi$ iff $\mathfrak M, \langle x_{n+1}, w\rangle \models \psi$, for all $n < \omega$. (22)" (pp. 475–476). The page adds the reading that the final "for all $n < \omega$" also binds the $n$ of the hypothesis.
+The source notes that, $R_h$ being transitive, this grid has no general horizontal next-time operator like the one given by its formula (8) in Section 5 (p. 469), and it obtains (22), the statement above, from items (iii) and (iv) of Claim 4.1 (pp. 475–476). The page adds the reading that the quantifier over $n < \omega$ at the end of (22) also binds the $n$ of its hypothesis.
 
-The source states (22) in the proof of Theorem 4, for the points of Claim 4.1 in a model "based on the δ-product of a frame $\mathfrak F_h = \langle W_h, R_h\rangle$ for $L_h$ (so $R_h$ is transitive and weakly connected), and some frame $\mathfrak F_v = \langle W_v, R_v\rangle$ for $L_v$" (p. 475); the page states it for any two unimodal frames whose horizontal relation is transitive and weakly connected.
+The source states (22) for the points of Claim 4.1 within the proof of Theorem 4, for a model over $\mathfrak F_h \times^\delta \mathfrak F_v$, where $\mathfrak F_h = \langle W_h, R_h\rangle$ is a frame for $L_h$, whose relation $R_h$ the source notes to be transitive and weakly connected, and $\mathfrak F_v = \langle W_v, R_v\rangle$ is a frame for $L_v$ (p. 475); the page states it for any two unimodal frames whose horizontal relation is transitive and weakly connected.
 
 ## Depends on
 
@@ -26,4 +26,4 @@ None.
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 6, pp. 475–476, formula (22) and the sentence introducing it.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 6, pp. 475–476, formula (22) and the sentence introducing it.

@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. "In order to utilise this, for each counter $i < N$ of $M$, we introduce two pairs of propositional variables: $\mathsf{In}^\circ_i$, $\mathsf{Out}^\circ_i$ for emulating lossy behaviour, and $\mathsf{In}^\bullet_i$, $\mathsf{Out}^\bullet_i$ for emulating insertion-error behaviour. The following formula ensures that the condition in (22) hold for each of these variables, at all the relevant points in $\mathfrak M$" (p. 476), where (22) is the statement of the page on [horizontal next-time for persistent formulas](horizontal-next-time-for-persistent-formulas.md).
+The source's claims beyond the statement above. To apply (22), the statement of the page on [horizontal next-time for persistent formulas](horizontal-next-time-for-persistent-formulas.md), the source gives each counter $i < N$ two pairs of variables, $\mathsf{In}^\circ_i$ and $\mathsf{Out}^\circ_i$ to emulate lossy behaviour, and $\mathsf{In}^\bullet_i$ and $\mathsf{Out}^\bullet_i$ to emulate insertion-error behaviour, and says that $\xi_M$ makes the hypothesis of (22) true for each of them at every point of the model that the construction uses (p. 476).
 
 ## Depends on
 
@@ -22,4 +22,4 @@ None.
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 6, p. 476, the variables $\mathsf{In}^\circ_i$, $\mathsf{Out}^\circ_i$, $\mathsf{In}^\bullet_i$, $\mathsf{Out}^\bullet_i$ and the formula $\xi_M$.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 6, p. 476, the variables $\mathsf{In}^\circ_i$, $\mathsf{Out}^\circ_i$, $\mathsf{In}^\bullet_i$, $\mathsf{Out}^\bullet_i$ and the formula $\xi_M$.

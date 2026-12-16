@@ -4,7 +4,7 @@ The unimodal logic of strict linear orders is the set of unimodal formulas, the 
 
 ## Remarks
 
-The source writes "here $\mathbf K$ is the unimodal logic of all frames, and $\mathbf{K4.3}$ is the unimodal logic of linear orders" (p. 457), and names reflexive linear orders apart: "S4.3, the unimodal logic of all reflexive linear orders" (p. 480). The page adds the reading of the source's linear orders as strict linear orders.
+The source describes $\mathbf{K4.3}$ by its frames, the linear orders, in the same parenthesis in which it describes $\mathbf K$ by all frames (p. 457), and it treats reflexive linear orders separately, as the frames of $\mathbf{S4.3}$ (p. 480). The page adds the reading of the source's linear orders as strict linear orders.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 1, p. 457, the description of $\mathbf{K4.3}$; Section 6, p. 480, the description of $\mathbf{S4.3}$.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 1, p. 457, the description of $\mathbf{K4.3}$; Section 6, p. 480, the description of $\mathbf{S4.3}$.

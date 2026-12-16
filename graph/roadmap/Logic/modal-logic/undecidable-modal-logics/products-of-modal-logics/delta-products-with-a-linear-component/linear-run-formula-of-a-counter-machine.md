@@ -40,7 +40,7 @@ The page assumes that an empty conjunction is $\neg\bot$ and an empty disjunctio
 
 ## Remarks
 
-The source prints the first formula as "$\widehat{\mathsf S}_{q_{\mathsf{ini}}} \wedge \Box^+_v(\neg\mathsf{In}^\circ_i \wedge \neg\mathsf{Out}^\circ_i \wedge \neg\mathsf{In}^\bullet_i \wedge \neg\mathsf{Out}^\bullet_i)$, (24)" (p. 478), with $i$ not bound, and uses it in the proof of Lemma 4.3 as "As $\vec c^{\,\circ}(0) = \vec c^{\,\bullet}(0) = \vec 0$ by (24), the lemma will follow." (p. 478), which concerns every counter. It introduces "a fresh propositional variable $\mathsf S_q$" for "each state $q \in Q$" and defines "the formula $\widehat{\mathsf S}_q$ as in (9)" (p. 477), formula (9) being on p. 470. The page adds the reading of $i$ in (24) and the conventions for empty conjunctions and disjunctions.
+The source prints the first formula, its (24), as $\widehat{\mathsf S}_{q_{\mathsf{ini}}} \wedge \Box^+_v(\neg\mathsf{In}^\circ_i \wedge \neg\mathsf{Out}^\circ_i \wedge \neg\mathsf{In}^\bullet_i \wedge \neg\mathsf{Out}^\bullet_i)$ (p. 478), with $i$ not bound, and the proof of Lemma 4.3 uses (24) to obtain $\vec c^{\,\circ}(0) = \vec c^{\,\bullet}(0) = \vec 0$ (p. 478), a claim about every counter. The source takes a new propositional variable $\mathsf S_q$ for every state $q \in Q$ and defines $\widehat{\mathsf S}_q$ by its formula (9) (p. 477), which is on p. 470. The page adds the reading of $i$ in (24) and the conventions for empty conjunctions and disjunctions.
 
 ## Depends on
 
@@ -56,4 +56,4 @@ None.
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 5, p. 470, formula (9); Section 6, p. 477, the formulas $\mathsf{lin\_do}^\circ(\alpha)$ and $\mathsf{lin\_do}^\bullet(\alpha)$ and the variables $\mathsf S_q$; p. 478, formulas (24), (25) and (26), the formula $\psi_M$, and the use of (24) in the proof of Lemma 4.3.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 5, p. 470, formula (9); Section 6, p. 477, the formulas $\mathsf{lin\_do}^\circ(\alpha)$ and $\mathsf{lin\_do}^\bullet(\alpha)$ and the variables $\mathsf S_q$; p. 478, formulas (24), (25) and (26), the formula $\psi_M$, and the use of (24) in the proof of Lemma 4.3.

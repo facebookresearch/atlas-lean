@@ -24,7 +24,7 @@ for the insertion-error run.
 
 ## Remarks
 
-The source's claims beyond the statement above. It introduces the formulas with "For each $i < N$, the following formulas force the possible changes in the counters during the lossy and insertion-error runs, respectively:" (p. 476).
+The source's claims beyond the statement above. The source presents the first three formulas as governing how counter $c_i$ may change in the lossy run, and the other three as governing how it may change in the insertion-error run (p. 476).
 
 ## Depends on
 
@@ -39,4 +39,4 @@ None.
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 6, p. 476, the formulas $\mathsf{lin\_fix}^\circ_i$, $\mathsf{lin\_inc}^\circ_i$, $\mathsf{lin\_dec}^\circ_i$, $\mathsf{lin\_fix}^\bullet_i$, $\mathsf{lin\_inc}^\bullet_i$ and $\mathsf{lin\_dec}^\bullet_i$.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 6, p. 476, the formulas $\mathsf{lin\_fix}^\circ_i$, $\mathsf{lin\_inc}^\circ_i$, $\mathsf{lin\_dec}^\circ_i$, $\mathsf{lin\_fix}^\bullet_i$, $\mathsf{lin\_inc}^\bullet_i$ and $\mathsf{lin\_dec}^\bullet_i$.

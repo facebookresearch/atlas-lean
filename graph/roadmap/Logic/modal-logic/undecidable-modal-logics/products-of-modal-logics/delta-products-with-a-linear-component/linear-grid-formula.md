@@ -19,4 +19,4 @@ None.
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 2, p. 460, the abbreviations $\Diamond_i$, $\Diamond^+_i$ and $\Box^+_i$; Section 6, p. 475, the formula $\mathsf{lingrid}$.
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 2, p. 460, the abbreviations $\Diamond_i$, $\Diamond^+_i$ and $\Box^+_i$; Section 6, p. 475, the formula $\mathsf{lingrid}$.

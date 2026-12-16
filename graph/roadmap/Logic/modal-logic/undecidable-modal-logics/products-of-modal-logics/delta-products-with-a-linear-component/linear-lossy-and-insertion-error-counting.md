@@ -9,20 +9,20 @@ $$
 \end{aligned}
 $$
 
-Then for all $n < \omega$ and $i < N$:
+Then the following six implications hold for every $n < \omega$ and every $i < N$:
 
-- (i) if $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_fix}^\circ_i$, then $\Delta^\circ_i(n+1) \subseteq \Delta^\circ_i(n)$;
-- (ii) if $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_inc}^\circ_i$, then $\Delta^\circ_i(n+1) \subseteq \Delta^\circ_i(n) \cup \{x_n\}$;
-- (iii) if $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_dec}^\circ_i$, then $\Delta^\circ_i(n+1) \subseteq \Delta^\circ_i(n) - \{z\}$ for some $z \in \Delta^\circ_i(n)$;
-- (iv) if $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_fix}^\bullet_i$, then $\Delta^\bullet_i(n+1) \supseteq \Delta^\bullet_i(n)$;
-- (v) if $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_inc}^\bullet_i$, then there is $z$ with $x_0 \mathrel{R^+_v} z$ and $z \notin \Delta^\bullet_i(n)$ such that $\Delta^\bullet_i(n+1) \supseteq \Delta^\bullet_i(n) \cup \{z\}$;
-- (vi) if $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_dec}^\bullet_i$, then $\Delta^\bullet_i(n+1) \supseteq \Delta^\bullet_i(n) - \{x_n\}$.
+- (i) $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_fix}^\circ_i$ implies $\Delta^\circ_i(n+1) \subseteq \Delta^\circ_i(n)$;
+- (ii) $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_inc}^\circ_i$ implies $\Delta^\circ_i(n+1) \subseteq \Delta^\circ_i(n) \cup \{x_n\}$;
+- (iii) $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_dec}^\circ_i$ implies that some $z \in \Delta^\circ_i(n)$ satisfies $\Delta^\circ_i(n+1) \subseteq \Delta^\circ_i(n) - \{z\}$;
+- (iv) $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_fix}^\bullet_i$ implies $\Delta^\bullet_i(n+1) \supseteq \Delta^\bullet_i(n)$;
+- (v) $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_inc}^\bullet_i$ implies that some $z$ with $x_0 \mathrel{R^+_v} z$ and $z \notin \Delta^\bullet_i(n)$ satisfies $\Delta^\bullet_i(n+1) \supseteq \Delta^\bullet_i(n) \cup \{z\}$;
+- (vi) $\mathfrak M, \langle x_n, x_0\rangle \models \mathsf{lin\_dec}^\bullet_i$ implies $\Delta^\bullet_i(n+1) \supseteq \Delta^\bullet_i(n) - \{x_n\}$.
 
 ## Remarks
 
-The source states the six items as "**Claim 4.2.** (lossy and insertion-error counting) Suppose that $\mathfrak M, \langle r_h, r_v\rangle \models \mathsf{lingrid} \wedge \xi_M$. Then for all $n < \omega$, $i < N$:" (p. 476), with the sets $\Delta^\circ_i(n)$ and $\Delta^\bullet_i(n)$ defined on the same page for the points $x_n$ of Claim 4.1. Its proof begins "We show items (iii) and (vi). The proofs of the other items are similar and left to the reader." (p. 477). The source's claims beyond the statement above: "At each moment $n$ of time, the actual content of counter $c_i$ during the lossy run will be represented by the set of points $\Delta^\circ_i(n)$" (p. 476).
+The source states the six items as Claim 4.2, under the hypothesis that $\mathsf{lingrid} \wedge \xi_M$ holds at $\langle r_h, r_v\rangle$ (pp. 476–477), with the sets $\Delta^\circ_i(n)$ and $\Delta^\bullet_i(n)$ defined on p. 476 for the points $x_n$ of Claim 4.1. Its proof treats items (iii) and (vi) and leaves the other four to the reader as similar (p. 477). The source's claims beyond the statement above: $\Delta^\circ_i(n)$ represents the content of counter $c_i$ at time $n$ of the lossy run, and $\Delta^\bullet_i(n)$ its content at time $n$ of the insertion-error run (p. 476).
 
-The source states the claim in the proof of Theorem 4, for a model "based on the δ-product of a frame $\mathfrak F_h = \langle W_h, R_h\rangle$ for $L_h$ (so $R_h$ is transitive and weakly connected), and some frame $\mathfrak F_v = \langle W_v, R_v\rangle$ for $L_v$" (p. 475); the page states it for any two unimodal frames whose horizontal relation is transitive and weakly connected.
+The source states the claim within the proof of Theorem 4, for a model over $\mathfrak F_h \times^\delta \mathfrak F_v$, where $\mathfrak F_h = \langle W_h, R_h\rangle$ is a frame for $L_h$, whose relation $R_h$ the source notes to be transitive and weakly connected, and $\mathfrak F_v = \langle W_v, R_v\rangle$ is a frame for $L_v$ (p. 475); the page states it for any two unimodal frames whose horizontal relation is transitive and weakly connected.
 
 ## Depends on
 
@@ -39,4 +39,4 @@ The source states the claim in the proof of Theorem 4, for a model "based on the
 
 ## Sources
 
-- C. Hampson, S. Kikot and A. Kurucz, "The decision problem of modal product logics with a diagonal, and faulty counter machines", *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 2, p. 462, the notation $R^+$ for the reflexive closure; Section 6, p. 476, the sets $\Delta^\circ_i(n)$ and $\Delta^\bullet_i(n)$ and Claim 4.2, items (i)–(iv); p. 477, items (v) and (vi) and the proof, which uses formula (22).
+- C. Hampson, S. Kikot and A. Kurucz, *The decision problem of modal product logics with a diagonal, and faulty counter machines*, *Studia Logica* 104(3):455–486, 2016, [doi:10.1007/s11225-015-9647-7](https://doi.org/10.1007/s11225-015-9647-7); read in the publisher's open-access version, whose page numbers are used: Section 2, p. 462, the notation $R^+$ for the reflexive closure; Section 6, p. 476, the sets $\Delta^\circ_i(n)$ and $\Delta^\bullet_i(n)$ and Claim 4.2, items (i)–(iv); p. 477, items (v) and (vi) and the proof, which uses formula (22).
