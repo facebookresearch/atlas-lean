@@ -364,6 +364,14 @@ lemma ratPrimal_feasible_iff (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
       rw [← hm, ← hr] at this
       exact_mod_cast this
 
+/-- For rational-valued functions `w` and `y` on a finite index type, the weighted sum of `y`
+with weights `w` equals the weighted sum of its positive part minus the weighted sum of its
+negative part. -/
+private lemma sum_mul_eq_posPart_sub_negPart {ι : Type*} [Fintype ι] (w y : ι → ℚ) :
+    ∑ i, w i * y i = ∑ i, w i * max (y i) 0 - ∑ i, w i * max (-y i) 0 := by
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl (fun i _ => by rw [← mul_sub, max_zero_sub_max_neg_zero_eq_self])
+
 /-- The dual vector passes the dual checks exactly when the dual witness
 is dual feasible. -/
 lemma dualVector_feasible_iff (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
@@ -395,12 +403,7 @@ lemma dualVector_feasible_iff (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
       Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton, Matrix.zero_apply, zero_mul,
       Finset.sum_const_zero, add_zero, ratReferenceRow, Matrix.mulVec, dotProduct,
       Matrix.transpose_apply, Pi.sub_apply]
-    have e1 : ∑ i, ratLaplacian nN nE tail head b i v * lam i =
-        ∑ x, ratLaplacian nN nE tail head b x v * max (lam x) 0 -
-          ∑ x, ratLaplacian nN nE tail head b x v * max (-lam x) 0 := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun w _ => ?_)
-      rw [← mul_sub, max_zero_sub_max_neg_zero_eq_self]
+    have e1 := sum_mul_eq_posPart_sub_negPart (fun w => ratLaplacian nN nE tail head b w v) lam
     have e2 : ∑ i, ratBranchFlowMatrix nN nE tail head b i v * (ηhi i - ηlo i) =
         ∑ x, ratBranchFlowMatrix nN nE tail head b x v * ηhi x -
           ∑ x, ratBranchFlowMatrix nN nE tail head b x v * ηlo x := by
@@ -489,10 +492,7 @@ lemma ratLpRhs_dotProduct_dualVector (nN nE nG : ℕ) (d : Fin nN → ℚ)
     (μhi μlo : Fin nG → ℚ) (ηhi ηlo : Fin nE → ℚ) :
     ratLpRhs nN nE nG d pmin pmax fmin fmax ⬝ᵥ dualVector nN nE nG lam ρ μhi μlo ηhi ηlo =
       -dualLowerBound nN nE nG d pmin pmax fmin fmax lam μhi μlo ηhi ηlo := by
-  have e1 : ∑ v, d v * lam v = ∑ v, d v * max (lam v) 0 - ∑ v, d v * max (-lam v) 0 := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl (fun v _ => ?_)
-    rw [← mul_sub, max_zero_sub_max_neg_zero_eq_self]
+  have e1 := sum_mul_eq_posPart_sub_negPart d lam
   simp only [dotProduct, Fin.sum_univ_add, ratLpRhs, dualVector, Fin.append_left, Fin.append_right]
   simp [dualLowerBound, dotProduct, e1]
   ring
@@ -501,11 +501,7 @@ lemma ratLpRhs_dotProduct_dualVector (nN nE nG : ℕ) (d : Fin nN → ℚ)
 lemma ratLpObjective_dotProduct_ratEncode (nN nG : ℕ) (cost : Fin nG → ℚ)
     (pg : Fin nG → ℚ) (θ : Fin nN → ℚ) :
     ratLpObjective nN nG cost ⬝ᵥ ratEncode nN nG pg θ = -(cost ⬝ᵥ pg) := by
-  have e1 : ∑ g, cost g * pg g =
-      ∑ g, cost g * max (pg g) 0 - ∑ g, cost g * max (-pg g) 0 := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl (fun g _ => ?_)
-    rw [← mul_sub, max_zero_sub_max_neg_zero_eq_self]
+  have e1 := sum_mul_eq_posPart_sub_negPart cost pg
   simp only [dotProduct, Fin.sum_univ_add, ratLpObjective, ratEncode, Fin.append_left,
     Fin.append_right]
   simp [e1]
@@ -688,29 +684,16 @@ theorem dispatch_certificate_correct (nN nE nG : ℕ) (tail head : Fin nE → Fi
     intro pg' θ' hf
     obtain ⟨hz, hAz⟩ := encode_feasible nN nE nG tail head (castVec b) gbus (castVec d) ref
       (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax) pg' θ' hf
-    have w1 : lpObjective nN nG (castVec cost) ⬝ᵥ encode nN nG pg' θ' ≤
-        (Matrix.transpose (lpMatrix nN nE nG tail head (castVec b) gbus ref) *ᵥ
-          castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo)) ⬝ᵥ encode nN nG pg' θ' :=
-      Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_right (hc i) (hz i))
-    have w2 : (Matrix.transpose (lpMatrix nN nE nG tail head (castVec b) gbus ref) *ᵥ
-          castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo)) ⬝ᵥ encode nN nG pg' θ' =
-        castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) ⬝ᵥ
-          (lpMatrix nN nE nG tail head (castVec b) gbus ref *ᵥ encode nN nG pg' θ') := by
-      rw [Matrix.mulVec_transpose, Matrix.dotProduct_mulVec]
-    have w3 : castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) ⬝ᵥ
-          (lpMatrix nN nE nG tail head (castVec b) gbus ref *ᵥ encode nN nG pg' θ') ≤
-        castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) ⬝ᵥ
-          lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin)
-            (castVec fmax) :=
-      Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hAz j) (hy j))
-    have w4 : castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) ⬝ᵥ
-          lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin)
-            (castVec fmax) =
+    have key := MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality
+      (lpMatrix nN nE nG tail head (castVec b) gbus ref)
+      (lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax))
+      (lpObjective nN nG (castVec cost)) hz hAz
+      (y := castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo)) hy hc
+    have w4 : lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin)
+          (castVec fmax) ⬝ᵥ castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) =
         -((dualLowerBound nN nE nG d pmin pmax fmin fmax lam μhi μlo ηhi ηlo : ℚ) : ℝ) := by
-      rw [← castVec_ratLpRhs, dotProduct_comm, ← hdot, ratLpRhs_dotProduct_dualVector,
-        Rat.cast_neg]
+      rw [← castVec_ratLpRhs, ← hdot, ratLpRhs_dotProduct_dualVector, Rat.cast_neg]
     have w5 := lpObjective_encode nN nG (castVec cost) pg' θ'
-    have key := w1.trans (w2 ▸ w3)
     rw [w4, w5] at key
     exact neg_le_neg_iff.mp key
   have hg0R : (0 : ℝ) ≤ dispatchCost nG (castVec cost) (castVec pg) -

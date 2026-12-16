@@ -385,6 +385,34 @@ theorem lpObjective_encode (nN nG : ℕ) (cost : Fin nG → ℝ) (pg : Fin nG �
 
 /-! ## E. Feasibility in both directions -/
 
+/-- Row block by row block, `lpMatrix *ᵥ x ≤ lpRhs` says that the decoded
+generation `pg` and angles `θ` of `x` satisfy `-Cgen pg + L_b θ ≤ -d`,
+`Cgen pg - L_b θ ≤ d`, `θ ref ≤ 0`, `-θ ref ≤ 0`, `pg ≤ pmax`, `-pg ≤ -pmin`,
+`f ≤ fmax` and `-f ≤ -fmin` for the DC branch flow `f` of `θ`. -/
+private lemma lpMatrix_mulVec_le_lpRhs_iff (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
+    (b : Fin nE → ℝ) (gbus : Fin nG → Fin nN) (d : Fin nN → ℝ) (ref : Fin nN)
+    (pmin pmax : Fin nG → ℝ) (fmin fmax : Fin nE → ℝ) (x : Fin (numVars nN nG) → ℝ) :
+    (∀ j, (lpMatrix nN nE nG tail head b gbus ref *ᵥ x) j ≤
+        lpRhs nN nE nG d pmin pmax fmin fmax j) ↔
+      (∀ v, -((generatorIncidence nN nG gbus *ᵥ decodeGeneration nN nG x) v) +
+          (weightedLaplacian nN nE tail head b *ᵥ decodeAngle nN nG x) v ≤ -(d v)) ∧
+      (∀ v, (generatorIncidence nN nG gbus *ᵥ decodeGeneration nN nG x) v +
+          -((weightedLaplacian nN nE tail head b *ᵥ decodeAngle nN nG x) v) ≤ d v) ∧
+      decodeAngle nN nG x ref ≤ 0 ∧ -(decodeAngle nN nG x ref) ≤ 0 ∧
+      (∀ g, decodeGeneration nN nG x g ≤ pmax g) ∧
+      (∀ g, -(decodeGeneration nN nG x g) ≤ -(pmin g)) ∧
+      (∀ e, dcBranchFlow nN nE tail head b (decodeAngle nN nG x) e ≤ fmax e) ∧
+      (∀ e, -(dcBranchFlow nN nE tail head b (decodeAngle nN nG x) e) ≤ -(fmin e)) := by
+  rw [lpMatrix_mulVec]
+  rw [forall_fin_add, forall_fin_add, forall_fin_add, forall_fin_add,
+    forall_fin_add, forall_fin_add, forall_fin_add]
+  conv_lhs =>
+    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row, Fin.append_left,
+      Fin.append_right, lpRhs, freeRows_dotProduct, neg_row_dot, zero_dot, one_dot,
+      neg_one_dot, refRow_dot, neg_refRow_dot, zero_add, add_zero, Pi.zero_apply,
+      forall_const, and_assoc]
+  exact Iff.rfl
+
 /-- A feasible dispatch encodes to a feasible point of the canonical LP. -/
 theorem encode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fin nE → ℝ)
     (gbus : Fin nG → Fin nN) (d : Fin nN → ℝ) (ref : Fin nN)
@@ -402,76 +430,23 @@ theorem encode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fi
         dcBranchFlow nN nE tail head b θ e ≤ fmax e) := h
   obtain ⟨hbal, href, hgen, hflow⟩ := h'
   refine ⟨fun i => encode_nonneg _ _ _ _ i, ?_⟩
-  rw [lpMatrix_mulVec, freePart_encode]
-  rw [forall_fin_add, forall_fin_add, forall_fin_add, forall_fin_add,
-    forall_fin_add, forall_fin_add, forall_fin_add]
-  refine ⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  rw [lpMatrix_mulVec_le_lpRhs_iff, decodeGeneration_encode, decodeAngle_encode]
+  have hbalv : ∀ v, (weightedLaplacian nN nE tail head b *ᵥ θ) v =
+      (generatorIncidence nN nG gbus *ᵥ pg) v - d v := fun v => congrFun hbal v
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro v
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [neg_row_dot, row_dot]
-    simp only [Pi.neg_apply]
-    have hbalv := congrFun hbal v
-    simp only [Pi.sub_apply] at hbalv
-    linarith
+    linarith [hbalv v]
   · intro v
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [neg_row_dot, row_dot]
-    have hbalv := congrFun hbal v
-    simp only [Pi.sub_apply] at hbalv
-    linarith
-  · intro u
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [zero_dot, refRow_dot, zero_add]
-    have h0 : ((0 : Fin 1 → ℝ) u) = 0 := rfl
-    rw [h0]
-    linarith
-  · intro u
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [zero_dot, neg_refRow_dot, zero_add]
-    have h0 : ((0 : Fin 1 → ℝ) u) = 0 := rfl
-    rw [h0]
-    linarith
+    linarith [hbalv v]
+  · linarith
+  · linarith
   · intro g
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [one_dot, zero_dot, add_zero]
     exact (hgen g).2
   · intro g
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [neg_one_dot, zero_dot, add_zero]
-    simp only [Pi.neg_apply]
     exact neg_le_neg (hgen g).1
   · intro e
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [zero_dot, row_dot, zero_add, branchFlowMatrix_mulVec]
     exact (hflow e).2
   · intro e
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_right, lpRhs]
-    rw [freeRows_dotProduct]
-    simp only [Fin.append_left, Fin.append_right]
-    rw [zero_dot, neg_row_dot, zero_add, branchFlowMatrix_mulVec]
-    simp only [Pi.neg_apply]
     exact neg_le_neg (hflow e).1
 
 /-- A feasible point of the canonical LP decodes to a feasible dispatch. -/
@@ -483,72 +458,8 @@ theorem decode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fi
       lpRhs nN nE nG d pmin pmax fmin fmax j) :
     IsDispatchFeasible nN nE nG tail head b gbus d ref pmin pmax fmin fmax
       (decodeGeneration nN nG x) (decodeAngle nN nG x) := by
-  rw [lpMatrix_mulVec] at hAx
-  rw [forall_fin_add, forall_fin_add, forall_fin_add, forall_fin_add,
-    forall_fin_add, forall_fin_add, forall_fin_add] at hAx
-  obtain ⟨⟨⟨⟨⟨⟨⟨hAx0, hAx1⟩, hAx2⟩, hAx3⟩, hAx4⟩, hAx5⟩, hAx6⟩, hAx7⟩ := hAx
-  have h0 : ∀ v : Fin nN, -((generatorIncidence nN nG gbus *ᵥ decodeGeneration nN nG x) v) +
-      ((weightedLaplacian nN nE tail head b *ᵥ decodeAngle nN nG x) v) ≤ -(d v) := by
-    intro v
-    have hv := hAx0 v
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, lpRhs] at hv
-    rw [freeRows_dotProduct, neg_row_dot, row_dot] at hv
-    simp only [Pi.neg_apply] at hv
-    exact hv
-  have h1 : ∀ v : Fin nN, ((generatorIncidence nN nG gbus *ᵥ decodeGeneration nN nG x) v) +
-      (-((weightedLaplacian nN nE tail head b *ᵥ decodeAngle nN nG x) v)) ≤ d v := by
-    intro v
-    have hv := hAx1 v
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, neg_row_dot, row_dot] at hv
-    exact hv
-  have h2 : ∀ u : Fin 1, decodeAngle nN nG x ref ≤ 0 := by
-    intro u
-    have hv := hAx2 u
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, zero_dot, refRow_dot, zero_add] at hv
-    exact hv
-  have h3 : ∀ u : Fin 1, -(decodeAngle nN nG x ref) ≤ 0 := by
-    intro u
-    have hv := hAx3 u
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, zero_dot, neg_refRow_dot, zero_add] at hv
-    exact hv
-  have h4 : ∀ g : Fin nG, decodeGeneration nN nG x g ≤ pmax g := by
-    intro g
-    have hv := hAx4 g
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, one_dot, zero_dot, add_zero] at hv
-    exact hv
-  have h5 : ∀ g : Fin nG, -(decodeGeneration nN nG x g) ≤ -(pmin g) := by
-    intro g
-    have hv := hAx5 g
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, neg_one_dot, zero_dot, add_zero] at hv
-    simp only [Pi.neg_apply] at hv
-    exact hv
-  have h6 : ∀ e : Fin nE, dcBranchFlow nN nE tail head b (decodeAngle nN nG x) e ≤ fmax e := by
-    intro e
-    have hv := hAx6 e
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_left, Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, zero_dot, row_dot, zero_add, branchFlowMatrix_mulVec] at hv
-    exact hv
-  have h7 : ∀ e : Fin nE,
-      -(dcBranchFlow nN nE tail head b (decodeAngle nN nG x) e) ≤ -(fmin e) := by
-    intro e
-    have hv := hAx7 e
-    simp only [mulVec_apply_dot, freeConstraintMatrix, of_apply_row,
-      Fin.append_right, lpRhs] at hv
-    rw [freeRows_dotProduct, zero_dot, neg_row_dot, zero_add, branchFlowMatrix_mulVec] at hv
-    simp only [Pi.neg_apply] at hv
-    exact hv
+  rw [lpMatrix_mulVec_le_lpRhs_iff] at hAx
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := hAx
   change (weightedLaplacian nN nE tail head b *ᵥ decodeAngle nN nG x =
       generatorIncidence nN nG gbus *ᵥ decodeGeneration nN nG x - d) ∧
     (decodeAngle nN nG x ref = 0) ∧
@@ -561,9 +472,7 @@ theorem decode_feasible (nN nE nG : ℕ) (tail head : Fin nE → Fin nN) (b : Fi
     have h1v := h1 v
     simp only [Pi.sub_apply]
     linarith
-  · apply le_antisymm (h2 0)
-    have h3' := h3 0
-    linarith
+  · exact le_antisymm h2 (by linarith)
   · intro g
     constructor
     · have h5g := h5 g; linarith

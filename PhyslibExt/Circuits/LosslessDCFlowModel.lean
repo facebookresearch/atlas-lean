@@ -306,18 +306,25 @@ lemma unitVoltage_eq_one_of_angle_eq_zero (nN : ℕ) (θ : Fin nN → ℝ) (v : 
     unitVoltage nN θ v = 1 := by
   simp only [unitVoltage, hθ, Complex.ofReal_zero, zero_mul, Complex.exp_zero]
 
+/-- Real power `Re(W * conj (I e))` at a terminal of phasor `W` of a lossless branch, for any
+node voltages `V`: it is `b e * (Re W * Im(V tail - V head) - Im W * Re(V tail - V head))`. -/
+private lemma realPower_losslessAdmittance (nN nE : ℕ) (tail head : Fin nE → Fin nN)
+    (b : Fin nE → ℝ) (V : Fin nN → ℂ) (W : ℂ) (e : Fin nE) :
+    (complexPower W
+      (branchCurrent nN nE (electricalIncidence tail head) V (losslessAdmittance nE b) e)).re =
+      b e * (W.re * ((V (tail e)).im - (V (head e)).im) -
+        W.im * ((V (tail e)).re - (V (head e)).re)) := by
+  simp [branchCurrent, branchDrop_electricalIncidence, losslessAdmittance, complexPower]
+  ring
+
 /-- Sending-end real power of a lossless unit-magnitude branch:
 `P e = b e * sin(θ tail - θ head)`. -/
 lemma acBranchRealPower_eq_mul_sin (nN nE : ℕ) (tail head : Fin nE → Fin nN)
     (b : Fin nE → ℝ) (θ : Fin nN → ℝ) (e : Fin nE) :
     acBranchRealPower nN nE tail head b θ e =
       b e * Real.sin (θ (tail e) - θ (head e)) := by
-  simp only [acBranchRealPower, branchCurrent, branchDrop_electricalIncidence,
-    losslessAdmittance, unitVoltage, complexPower, Complex.mul_re, Complex.mul_im,
-    Complex.conj_re, Complex.conj_im, Complex.sub_re, Complex.sub_im, Complex.neg_re,
-    Complex.neg_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
-  rw [Real.sin_sub]
+  rw [acBranchRealPower, realPower_losslessAdmittance, Real.sin_sub]
+  simp only [unitVoltage, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
   ring
 
 /-- The branch is lossless: real power at the receiving end equals real
@@ -328,13 +335,7 @@ lemma receivingRealPower_eq_acBranchRealPower (nN nE : ℕ) (tail head : Fin nE 
       (branchCurrent nN nE (electricalIncidence tail head) (unitVoltage nN θ)
         (losslessAdmittance nE b) e)).re =
       acBranchRealPower nN nE tail head b θ e := by
-  rw [acBranchRealPower_eq_mul_sin]
-  simp only [branchCurrent, branchDrop_electricalIncidence, losslessAdmittance, unitVoltage,
-    complexPower, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
-    Complex.sub_re, Complex.sub_im, Complex.neg_re, Complex.neg_im, Complex.I_re,
-    Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, Complex.exp_ofReal_mul_I_re,
-    Complex.exp_ofReal_mul_I_im]
-  rw [Real.sin_sub]
+  rw [acBranchRealPower, realPower_losslessAdmittance, realPower_losslessAdmittance]
   ring
 
 /-- AC nodal real power of the canonical nodal injection with unit-magnitude
@@ -476,12 +477,8 @@ lemma realPower_scaledVoltage (nN nE : ℕ) (tail head : Fin nE → Fin nN)
       (branchCurrent nN nE (electricalIncidence tail head)
         (fun v => (m v : ℂ) * unitVoltage nN θ v) (losslessAdmittance nE b) e)).re =
       b e * m (tail e) * m (head e) * Real.sin (θ (tail e) - θ (head e)) := by
-  simp only [branchCurrent, branchDrop_electricalIncidence, losslessAdmittance, unitVoltage,
-    complexPower, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
-    Complex.sub_re, Complex.sub_im, Complex.neg_re, Complex.neg_im, Complex.I_re,
-    Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, Complex.exp_ofReal_mul_I_re,
-    Complex.exp_ofReal_mul_I_im]
-  rw [Real.sin_sub]
+  rw [realPower_losslessAdmittance]
+  simp [unitVoltage, Real.sin_sub]
   ring
 
 /-- Out of model, resistive admittance: a real conductance `g` on a

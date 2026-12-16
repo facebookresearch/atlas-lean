@@ -73,67 +73,10 @@ open StatMech.Lattice
 
 /-! ## A. Comparison with Bernoulli percolation -/
 
-lemma bernoulliReduced_boxBdryConnEvent_le_wiredFinite
-    {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (n : ℕ) :
-    (bernoulliProductMeasure (E := Sym2 (Site d))
-        ⟨reducedDensity p 2, (reducedDensity_mem_Ioo hp hp1 (by norm_num)).1.le⟩
-        (reducedDensity_mem_Ioo hp hp1 (by norm_num)).2.le).real
-        (boxBdryConnEvent d n) ≤
-      (wiredFiniteMeasure d n hp hp1 (by norm_num : (0 : ℝ) < 2) :
-        Measure (ConfigSpace (Sym2 (Site d)))).real (boxBdryConnEvent d n) := by
-  let r : ℝ := reducedDensity p 2
-  have hr0 : 0 < r := (reducedDensity_mem_Ioo hp hp1 (by norm_num)).1
-  have hr1 : r < 1 := (reducedDensity_mem_Ioo hp hp1 (by norm_num)).2
-  let A : Set (ConfigSpace (Sym2 (boxVerts d n))) :=
-    {omega | IsingFK.ConnToBdry (boxGraph d n) (boxBoundary d n) omega
-      (IsingFK.boxOrigin d n)}
-  have hAinc : IsIncreasing A := isIncreasing_connToBdryEvent n
-  have hAdep : _root_.DependsOn (A.indicator (fun _ => (1 : ℝ)))
-      ((boxGraph d n).edgeFinset : Set (Sym2 (boxVerts d n))) :=
-    connToBdryEvent_dependsOn (boxGraph d n) (boxBoundary d n)
-      (IsingFK.boxOrigin d n)
-  have hlow := bernoulli_reduced_le_fk (boxGraph d n) hp hp1
-    (by norm_num : (1 : ℝ) ≤ 2)
-  have hlowA := hlow.real A MeasurableSet.of_discrete hAinc
-  have hfreeWired := fkProb_le_wiredFkProb_increasing
-    (boxGraph d n) (boxBoundary d n) hp hp1
-      (by norm_num : (1 : ℝ) ≤ 2) hAinc
-  have hbern :
-      (bernoulliProductMeasure (E := Sym2 (boxVerts d n))
-          ⟨r, hr0.le⟩ hr1.le).real A =
-        (measOfMass (fkProb (boxGraph d n) r 1)).real A := by
-    rw [measOfMass_real_eq_indicator_sum _
-      (fun omega => fkProb_nonneg (boxGraph d n) hr0 hr1 one_pos omega)]
-    symm
-    exact fkProbOne_event_eq_bernoulli (boxGraph d n) hr0 hr1 A hAdep
-  rw [show boxBdryConnEvent d n = boxRestrict d n ⁻¹' A from rfl]
-  refine (bernoulliProduct_boxRestrict_preimage _ _ n A).trans_le ?_
-  change (bernoulliProductMeasure (E := Sym2 (boxVerts d n))
-      ⟨r, hr0.le⟩ hr1.le).real A ≤ _
-  rw [hbern, wiredFiniteMeasure_real_boxRestrictEvent n hp hp1 A
-    ((continuous_boxRestrict d n).measurable MeasurableSet.of_discrete)]
-  rw [measOfMass_real_eq_indicator_sum _
-    (fun omega => fkProb_nonneg (boxGraph d n) hp hp1 (by norm_num) omega)] at hlowA
-  exact hlowA.trans hfreeWired
-
-lemma bernoulliTheta_reduced_le_fkTheta
-    {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
-    Percolation.theta d
-        ⟨reducedDensity p 2, (reducedDensity_mem_Ioo hp hp1 (by norm_num)).1.le⟩
-        (reducedDensity_mem_Ioo hp hp1 (by norm_num)).2.le ≤
-      fkTheta d hp hp1 (by norm_num : (0 : ℝ) < 2) (q := 2) := by
-  let r : ℝ≥0 :=
-    ⟨reducedDensity p 2, (reducedDensity_mem_Ioo hp hp1 (by norm_num)).1.le⟩
-  have hr1 : r ≤ 1 := (reducedDensity_mem_Ioo hp hp1 (by norm_num)).2.le
-  have hbern := boxBdryConnEvent_real_tendsto_percolation (d := d)
-    (bernoulliProductMeasure (E := Sym2 (Site d)) r hr1)
-  have hfk := boxBdryConnEvent_diag_tendsto (d := d) hp hp1
-  apply le_of_tendsto_of_tendsto
-    (by simpa only [Percolation.theta, r] using hbern) hfk
-  exact Filter.Eventually.of_forall
-    (bernoulliReduced_boxBdryConnEvent_le_wiredFinite hp hp1)
-
-lemma bernoulliReduced_boxBdryConnEvent_le_wiredFinite_general
+/-- For `0 < p < 1` and `q ≥ 1`, the probability that the origin is connected to the boundary of
+the box of size `n` under Bernoulli percolation at the reduced density `r(p, q)` is at most its
+probability under the wired FK measure on that box. -/
+private lemma bernoulliReduced_boxBdryConnEvent_le_wiredFinite_of_one_le
     {d : ℕ} {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) (n : ℕ) :
     (bernoulliProductMeasure (E := Sym2 (Site d))
         ⟨reducedDensity p q, (reducedDensity_mem_Ioo hp hp1 hq).1.le⟩
@@ -175,6 +118,54 @@ lemma bernoulliReduced_boxBdryConnEvent_le_wiredFinite_general
     (fun omega => fkProb_nonneg (boxGraph d n) hp hp1
       (zero_lt_one.trans_le hq) omega)] at hlowA
   exact hlowA.trans hfreeWired
+
+lemma bernoulliReduced_boxBdryConnEvent_le_wiredFinite
+    {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (n : ℕ) :
+    (bernoulliProductMeasure (E := Sym2 (Site d))
+        ⟨reducedDensity p 2, (reducedDensity_mem_Ioo hp hp1 (by norm_num)).1.le⟩
+        (reducedDensity_mem_Ioo hp hp1 (by norm_num)).2.le).real
+        (boxBdryConnEvent d n) ≤
+      (wiredFiniteMeasure d n hp hp1 (by norm_num : (0 : ℝ) < 2) :
+        Measure (ConfigSpace (Sym2 (Site d)))).real (boxBdryConnEvent d n) := by
+  exact bernoulliReduced_boxBdryConnEvent_le_wiredFinite_of_one_le hp hp1
+    (by norm_num : (1 : ℝ) ≤ 2) n
+
+/-- For `0 < p < 1` and `q ≥ 1`, if the wired FK box probabilities that the origin is connected
+to the boundary of the box of size `n` tend to `θ` as `n → ∞`, then Bernoulli percolation at the
+reduced density `r(p, q)` has percolation probability at most `θ`. -/
+private lemma bernoulliTheta_reduced_le_of_tendsto
+    {d : ℕ} {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) {θ : ℝ}
+    (hfk : Tendsto (fun n => (wiredFiniteMeasure d n hp hp1 (zero_lt_one.trans_le hq) :
+        Measure (ConfigSpace (Sym2 (Site d)))).real (boxBdryConnEvent d n)) atTop (𝓝 θ)) :
+    Percolation.theta d
+        ⟨reducedDensity p q, (reducedDensity_mem_Ioo hp hp1 hq).1.le⟩
+        (reducedDensity_mem_Ioo hp hp1 hq).2.le ≤ θ := by
+  let r : ℝ≥0 := ⟨reducedDensity p q, (reducedDensity_mem_Ioo hp hp1 hq).1.le⟩
+  have hr1 : r ≤ 1 := (reducedDensity_mem_Ioo hp hp1 hq).2.le
+  have hbern := boxBdryConnEvent_real_tendsto_percolation (d := d)
+    (bernoulliProductMeasure (E := Sym2 (Site d)) r hr1)
+  exact le_of_tendsto_of_tendsto'
+    (by simpa only [Percolation.theta, r] using hbern) hfk
+    (bernoulliReduced_boxBdryConnEvent_le_wiredFinite_of_one_le hp hp1 hq)
+
+lemma bernoulliTheta_reduced_le_fkTheta
+    {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
+    Percolation.theta d
+        ⟨reducedDensity p 2, (reducedDensity_mem_Ioo hp hp1 (by norm_num)).1.le⟩
+        (reducedDensity_mem_Ioo hp hp1 (by norm_num)).2.le ≤
+      fkTheta d hp hp1 (by norm_num : (0 : ℝ) < 2) (q := 2) := by
+  exact bernoulliTheta_reduced_le_of_tendsto hp hp1 (by norm_num : (1 : ℝ) ≤ 2)
+    (boxBdryConnEvent_diag_tendsto hp hp1)
+
+lemma bernoulliReduced_boxBdryConnEvent_le_wiredFinite_general
+    {d : ℕ} {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) (n : ℕ) :
+    (bernoulliProductMeasure (E := Sym2 (Site d))
+        ⟨reducedDensity p q, (reducedDensity_mem_Ioo hp hp1 hq).1.le⟩
+        (reducedDensity_mem_Ioo hp hp1 hq).2.le).real
+        (boxBdryConnEvent d n) ≤
+      (wiredFiniteMeasure d n hp hp1 (zero_lt_one.trans_le hq) :
+        Measure (ConfigSpace (Sym2 (Site d)))).real (boxBdryConnEvent d n) := by
+  exact bernoulliReduced_boxBdryConnEvent_le_wiredFinite_of_one_le hp hp1 hq n
 
 lemma fkgq_boxBdryConnEvent_diag_antitone
     {d : ℕ} {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -288,15 +279,8 @@ lemma bernoulliTheta_reduced_le_fkTheta_general
         ⟨reducedDensity p q, (reducedDensity_mem_Ioo hp hp1 hq).1.le⟩
         (reducedDensity_mem_Ioo hp hp1 hq).2.le ≤
       fkTheta d hp hp1 (zero_lt_one.trans_le hq) (q := q) := by
-  let r : ℝ≥0 := ⟨reducedDensity p q, (reducedDensity_mem_Ioo hp hp1 hq).1.le⟩
-  have hr1 : r ≤ 1 := (reducedDensity_mem_Ioo hp hp1 hq).2.le
-  have hbern := boxBdryConnEvent_real_tendsto_percolation (d := d)
-    (bernoulliProductMeasure (E := Sym2 (Site d)) r hr1)
-  have hfk := fkgq_boxBdryConnEvent_diag_tendsto (d := d) hp hp1 hq
-  apply le_of_tendsto_of_tendsto
-    (by simpa only [Percolation.theta, r] using hbern) hfk
-  exact Filter.Eventually.of_forall
-    (bernoulliReduced_boxBdryConnEvent_le_wiredFinite_general hp hp1 hq)
+  exact bernoulliTheta_reduced_le_of_tendsto hp hp1 hq
+    (fkgq_boxBdryConnEvent_diag_tendsto hp hp1 hq)
 
 /-! ## B. Monotonicity in `p` -/
 
@@ -410,20 +394,12 @@ lemma fkPc_le_of_fkTheta_pos_general
 Random-Cluster Model*, Theorem 5.5). -/
 theorem fkPc_lt_one_of_two_le {d : ℕ} {q : ℝ} (hd : 2 ≤ d) (hq : 1 ≤ q) :
     fkPc d q < 1 := by
-  obtain ⟨beta, hbeta, hmag⟩ := IsingFK.pup_exists_positive_magnetization
-  have hr0r : 0 < IsingFK.pOfBeta beta := Ising.pOfBeta_pos hbeta
-  have hr1r : IsingFK.pOfBeta beta < 1 := Ising.pOfBeta_lt_one beta
-  let r : ℝ≥0 := ⟨IsingFK.pOfBeta beta, hr0r.le⟩
-  have hr0 : 0 < r := by exact_mod_cast hr0r
-  have hr1 : r < 1 := by exact_mod_cast hr1r
-  have hid : Ising.magnetization 2 beta =
-      fkTheta 2 hr0r hr1r (by norm_num : (0 : ℝ) < 2) (q := 2) :=
-    Ising.mfc_magPercoId 2 (by norm_num) (IsingFK.hbx_hisingBox 2)
-      beta hbeta hr0r hr1r
-  have hfk2 : 0 < fkTheta 2 hr0r hr1r (by norm_num : (0 : ℝ) < 2) (q := 2) := by
-    rwa [← hid]
+  obtain ⟨r₀, hr₀1, htheta₀⟩ := Percolation.exists_theta_two_pos_below_one
+  let r : ℝ≥0 := max r₀ (1 / 2)
+  have hr0 : 0 < r := lt_max_of_lt_right (by norm_num)
+  have hr1 : r < 1 := max_lt hr₀1 (by norm_num)
   have htheta2 : 0 < Percolation.theta 2 r hr1.le :=
-    lt_of_lt_of_le hfk2 (fkTheta_two_le_bernoulliTheta r hr0 hr1)
+    htheta₀.trans_le (Percolation.theta_mono_parameter hr₀1.le hr1.le (le_max_left r₀ (1 / 2)))
   have hthetad : 0 < Percolation.theta d r hr1.le := by
     have h := lt_of_lt_of_le htheta2
       (Percolation.theta_two_le_theta_add (d - 2) r hr1.le)
@@ -434,83 +410,28 @@ theorem fkPc_lt_one_of_two_le {d : ℕ} {q : ℝ} (hd : 2 ≤ d) (hq : 1 ≤ q) 
 
 lemma reducedDensity_two_inverse {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     reducedDensity (2 * r / (1 + r)) 2 = r := by
-  unfold reducedDensity
-  have hden : 0 < 1 + r := by linarith
-  field_simp
-  ring
+  rw [show (1 : ℝ) + r = 1 - r + 2 * r by ring]
+  exact reducedDensity_inverse_general hr0 hr1 two_pos
 
 lemma inverseReducedDensity_two_mem_Ioo {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     0 < 2 * r / (1 + r) ∧ 2 * r / (1 + r) < 1 := by
-  have hden : 0 < 1 + r := by linarith
-  constructor
-  · positivity
-  · rw [div_lt_one hden]
-    linarith
+  rw [show (1 : ℝ) + r = 1 - r + 2 * r by ring]
+  exact inverseReducedDensity_general_mem_Ioo hr0 hr1 two_pos
 
 lemma fkTheta_two_pos_of_bernoulliTheta_pos
     {d : ℕ} {r : ℝ≥0} (hr0 : 0 < r) (hr1 : r < 1)
     (hθ : 0 < Percolation.theta d r hr1.le) :
     ∃ p : ℝ, ∃ hp : 0 < p, ∃ hp1 : p < 1,
       0 < fkTheta d hp hp1 (by norm_num : (0 : ℝ) < 2) (q := 2) := by
-  let p : ℝ := 2 * (r : ℝ) / (1 + r)
-  have hr0r : 0 < (r : ℝ) := by exact_mod_cast hr0
-  have hr1r : (r : ℝ) < 1 := by exact_mod_cast hr1
-  have hpIoo := inverseReducedDensity_two_mem_Ioo hr0r hr1r
-  have hred : reducedDensity p 2 = r := reducedDensity_two_inverse hr0r hr1r
-  refine ⟨p, hpIoo.1, hpIoo.2, ?_⟩
-  have hdom := bernoulliTheta_reduced_le_fkTheta (d := d) hpIoo.1 hpIoo.2
-  have hrnn :
-      (⟨reducedDensity p 2,
-          (reducedDensity_mem_Ioo hpIoo.1 hpIoo.2 (by norm_num)).1.le⟩ : ℝ≥0) = r := by
-    exact NNReal.eq hred
-  have hthetaEq :
-      Percolation.theta d
-          ⟨reducedDensity p 2,
-            (reducedDensity_mem_Ioo hpIoo.1 hpIoo.2 (by norm_num)).1.le⟩
-          (reducedDensity_mem_Ioo hpIoo.1 hpIoo.2 (by norm_num)).2.le =
-        Percolation.theta d r hr1.le := by
-    congr
-  exact lt_of_lt_of_le (hthetaEq.symm ▸ hθ) hdom
+  exact fkTheta_pos_of_bernoulliTheta_pos_general hr0 hr1 (by norm_num) hθ
 
 lemma fkPc_le_of_fkTheta_pos {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (hθ : 0 < fkTheta d hp hp1 (by norm_num : (0 : ℝ) < 2) (q := 2)) :
     fkPc d 2 ≤ p := by
-  rcases (fkSubcriticalSet d 2).eq_empty_or_nonempty with hempty | hne
-  · rw [fkPc, hempty, Real.sSup_empty]
-    exact hp.le
-  · apply csSup_le hne
-    intro r hr
-    obtain ⟨hr0, hr1, _hq, hrzero⟩ := hr
-    by_contra hnot
-    have hpr : p < r := lt_of_not_ge hnot
-    have hmono : fkTheta d hp hp1 (by norm_num : (0 : ℝ) < 2) (q := 2) ≤
-        fkTheta d hr0 hr1 (by norm_num : (0 : ℝ) < 2) (q := 2) :=
-      tzp_fkTheta_monotone_in_p hp hp1 hr0 hr1 hpr.le
-    rw [hrzero] at hmono
-    linarith
+  exact fkPc_le_of_fkTheta_pos_general hp hp1 (by norm_num) hθ
 
 lemma fkPc_two_lt_one_of_two_le {d : ℕ} (hd : 2 ≤ d) : fkPc d 2 < 1 := by
-  obtain ⟨beta, hbeta, hmag⟩ := IsingFK.pup_exists_positive_magnetization
-  have hr0r : 0 < IsingFK.pOfBeta beta := Ising.pOfBeta_pos hbeta
-  have hr1r : IsingFK.pOfBeta beta < 1 := Ising.pOfBeta_lt_one beta
-  let r : ℝ≥0 := ⟨IsingFK.pOfBeta beta, hr0r.le⟩
-  have hr0 : 0 < r := by exact_mod_cast hr0r
-  have hr1 : r < 1 := by exact_mod_cast hr1r
-  have hid : Ising.magnetization 2 beta =
-      fkTheta 2 hr0r hr1r (by norm_num : (0 : ℝ) < 2) (q := 2) :=
-    Ising.mfc_magPercoId 2 (by norm_num) (IsingFK.hbx_hisingBox 2)
-      beta hbeta hr0r hr1r
-  have hfk2 : 0 < fkTheta 2 hr0r hr1r (by norm_num : (0 : ℝ) < 2) (q := 2) := by
-    rwa [← hid]
-  have hθ2 : 0 < Percolation.theta 2 r hr1.le :=
-    lt_of_lt_of_le hfk2 (fkTheta_two_le_bernoulliTheta r hr0 hr1)
-  have hθd : 0 < Percolation.theta d r hr1.le := by
-    have h := lt_of_lt_of_le hθ2
-      (Percolation.theta_two_le_theta_add (d - 2) r hr1.le)
-    simpa [Nat.add_sub_of_le hd] using h
-  obtain ⟨p, hp, hp1, hfk⟩ :=
-    fkTheta_two_pos_of_bernoulliTheta_pos hr0 hr1 hθd
-  exact lt_of_le_of_lt (fkPc_le_of_fkTheta_pos hp hp1 hfk) hp1
+  exact fkPc_lt_one_of_two_le hd (by norm_num)
 
 end FK
 

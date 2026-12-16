@@ -151,6 +151,15 @@ lemma storedEnergy_nonneg (nB : ℕ) (Cset Lset : Finset (Fin nB))
     apply mul_nonneg (hL e he)
     exact sq_nonneg _
 
+/-- If `f` has derivative `f'` at `t`, then `s ↦ c * (f s) ^ 2 / 2` has derivative
+`c * f t * f'` at `t`. -/
+private lemma hasDerivAt_const_mul_sq_div_two (c : ℝ) {f : ℝ → ℝ} {f' t : ℝ}
+    (hf : HasDerivAt f f' t) :
+    HasDerivAt (fun s => c * (f s) ^ 2 / 2) (c * f t * f') t := by
+  convert ((hf.pow 2).const_mul c).div_const 2 using 1
+  push_cast
+  ring
+
 /-- Derivative of stored energy is the absorbed power of the
 capacitor and inductor branches, under their constitutive laws and
 differentiability of the storage coordinates at `t`. -/
@@ -166,39 +175,17 @@ lemma hasDerivAt_storedEnergy (nB : ℕ)
   have hC_branch : ∀ e ∈ Cset,
       HasDerivAt (fun s => Cval e * (v s e) ^ 2 / 2) (v t e * iB t e) t := by
     intro e he
-    have hdiff : HasDerivAt (fun s => v s e) (deriv (fun s => v s e) t) t :=
-      (hCdiff e he).hasDerivAt
-    have hmul := hdiff.fun_mul hdiff
-    have hpow : HasDerivAt (fun s => (v s e) ^ 2)
-        (deriv (fun s => v s e) t * v t e + v t e * deriv (fun s => v s e) t) t := by
-      simpa only [← pow_two] using hmul
-    have hcmul := hpow.const_mul (Cval e)
-    have hdiv := hcmul.div_const 2
-    have hclaw := hClaw e he
-    have hder : Cval e * (deriv (fun s => v s e) t * v t e +
-        v t e * deriv (fun s => v s e) t) / 2 = v t e * iB t e := by
-      rw [hclaw]
-      ring
-    convert hdiv using 1
-    exact hder.symm
+    have hsq := hasDerivAt_const_mul_sq_div_two (Cval e) (hCdiff e he).hasDerivAt
+    rw [hClaw e he]
+    convert hsq using 1
+    ring
   have hL_branch : ∀ e ∈ Lset,
       HasDerivAt (fun s => Lval e * (iB s e) ^ 2 / 2) (v t e * iB t e) t := by
     intro e he
-    have hdiff : HasDerivAt (fun s => iB s e) (deriv (fun s => iB s e) t) t :=
-      (hLdiff e he).hasDerivAt
-    have hmul := hdiff.fun_mul hdiff
-    have hpow : HasDerivAt (fun s => (iB s e) ^ 2)
-        (deriv (fun s => iB s e) t * iB t e + iB t e * deriv (fun s => iB s e) t) t := by
-      simpa only [← pow_two] using hmul
-    have hcmul := hpow.const_mul (Lval e)
-    have hdiv := hcmul.div_const 2
-    have hllaw := hLlaw e he
-    have hder : Lval e * (deriv (fun s => iB s e) t * iB t e +
-        iB t e * deriv (fun s => iB s e) t) / 2 = v t e * iB t e := by
-      rw [hllaw]
-      ring
-    convert hdiv using 1
-    exact hder.symm
+    have hsq := hasDerivAt_const_mul_sq_div_two (Lval e) (hLdiff e he).hasDerivAt
+    rw [hLlaw e he]
+    convert hsq using 1
+    ring
   have hC_sum : HasDerivAt (fun s => ∑ e ∈ Cset, Cval e * (v s e) ^ 2 / 2)
       (∑ e ∈ Cset, v t e * iB t e) t :=
     HasDerivAt.fun_sum hC_branch
