@@ -47,15 +47,16 @@ private theorem rank_pow_of_exact_dvd (L : LucasSequenceParams) {p d : ℕ} (hp 
     exact Int.isCoprime_iff_gcd_eq_one.mp hc.pow_left
   rw [hlift p d hp h2 hq hbase hne i hi, hr, pow_succ]
 
-/-- Let $U(P,Q)$ be a Lucas sequence with integer parameters, $Q \ne 0$, and let $p$ be an odd
+/-- Let $U(P,Q)$ be a Lucas sequence with integer parameters, $Q \ne 0$, and let $p$ be a
 prime dividing $P^2 - 4Q$ but not $Q$. If $p \ge 5$ or if $p = 3$ and $9 \nmid P^2 - Q$, then
-for each $i \ge 1$ the rank of appearance of $p^i$ in $U$ is $p^i$.
+for each $i \ge 1$ the least positive index $n$ with $p^i \mid U_n$ is $p^i$.
 
 Source: derived here from the rank properties and the congruence for $U_p$ modulo $p^2$. -/
-public theorem rank_odd (L : LucasSequenceParams) (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2)
+public theorem rank_odd (L : LucasSequenceParams) (p : ℕ) (hp : p.Prime)
     (hq : ¬ (p : ℤ) ∣ L.q) (hD : (p : ℤ) ∣ L.p ^ 2 - 4 * L.q)
     (hgood : 5 ≤ p ∨ (p = 3 ∧ ¬ (9 : ℤ) ∣ L.p ^ 2 - L.q)) (i : ℕ) (hi : 1 ≤ i) :
     lucasRankOfAppearance L (p ^ i) = p ^ i := by
+  have h2 : p ≠ 2 := by omega
   obtain ⟨hcrit, -, hrank, -⟩ := lucasRankOfAppearance_properties L
   have hpZ := Nat.prime_iff_prime_int.mp hp
   have hc := Int.isCoprime_iff_gcd_eq_one.mp (hpZ.coprime_iff_not_dvd.mpr hq)
@@ -78,7 +79,7 @@ public theorem rank_odd (L : LucasSequenceParams) (p : ℕ) (hp : p.Prime) (h2 :
 
 /-- Let $U(P,Q)$ be a Lucas sequence with integer parameters, $Q \ne 0$, $3 \nmid Q$ and
 $3 \mid P^2 - 4Q$. If $d = v_3(P^2 - Q) \ge 2$, with $v_3(0) = 0$, then for every $i \ge 1$
-the rank of appearance of $3^i$ in $U$ is $3^{\max(i+1-d,1)}$.
+the least positive index $n$ with $3^i \mid U_n$ is $3^{\max(i+1-d,1)}$.
 
 Source: derived here from the rank properties and $U_3 = P^2 - Q$. -/
 public theorem rank_three (L : LucasSequenceParams) (hq : ¬ (3 : ℤ) ∣ L.q)
