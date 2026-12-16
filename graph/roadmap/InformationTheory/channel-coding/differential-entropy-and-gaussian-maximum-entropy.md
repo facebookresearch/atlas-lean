@@ -11,7 +11,7 @@ holds, with equality if and only if $X \sim \mathcal{N}(0, P)$. The bound uses t
 
 ## Proof depends on
 
-- [Divergence of probability measures vanishes only for equal measures](divergence-of-probability-measures-vanishes-only-for-equal-measures.md)
+- [Divergence of probability measures vanishes only for equal measures](../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/divergence-of-probability-measures-vanishes-only-for-equal-measures.md)
 - [Differential entropy of a centred normal law](../entropy-and-mutual-information/gaussian-entropy/gauss-entropy-eq.md)
 
 ## Expansion
