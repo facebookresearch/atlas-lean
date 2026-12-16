@@ -7,6 +7,7 @@
 - [When powers in an ordered field tend to zero](tendsto-pow-at-top-nhds-zero-iff.md)
 - [Powers of a real number of absolute value less than one](geometric-sequence-limit.md)
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](geometric-series-convergence.md)
+- [Closed form of a finite geometric sum](geom-sum-eq.md)
 - [Uniform convergence of the complex geometric series on closed subdiscs](uniform-convergence-of-the-complex-geometric-series.md)
 - [Profile](profile.md)
 - [Fractional-part correction](tendsto-corrected-ratio.md)

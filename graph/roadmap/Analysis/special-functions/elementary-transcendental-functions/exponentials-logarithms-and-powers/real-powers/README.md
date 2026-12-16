@@ -16,3 +16,5 @@
 - [Real powers of a base at least one are nondecreasing in the exponent](rpow-le-rpow-of-exponent-le.md)
 - [Real powers of a base at most one decrease with the exponent](rpow-le-rpow-of-exponent-ge.md)
 - [Real part of a principal complex power with real exponent](real-part-of-a-principal-power.md)
+- [Real power with a sum exponent](rpow-add.md)
+- [Real power of a quotient](div-rpow.md)
