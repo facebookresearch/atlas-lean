@@ -5,7 +5,7 @@ On the real hypersurface $M=\{z\in\mathbb C:|z|=1\}$ the smooth function $f(z)=\
 ## Depends on
 
 - [Open unit disc](../../../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
-- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md)
+- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [Bar Deriv Along](../../../../../Analysis/complex-analysis/several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)

@@ -10,9 +10,7 @@ The intended domain is $0 < p_i < 1$ and $\lambda > 1$. Here $\ln \lambda$ is ex
 
 **The source's claims beyond the statement above.**
 
-> We estimated the proportion of the familial risk of breast cancer due to the identified variants, under a log-additive model, using the formula: $\sum_i p_i(1-p_i)(\beta_i^2-\tau_i^2)/\ln(\lambda)$, where $p_i$ is the MAF for variant *i*, $\beta_i$ is the log(OR) estimate for variant *i*, $\tau_i$ is the standard error of $\beta_i$ and λ=2 is the assumed overall familial relative risk.
-
-— K. Michailidou, S. Lindström, J. Dennis et al., *Nature* 551 (2017), Methods, "Contribution of Identified Variants to the Familial Relative Risk of Breast Cancer".
+K. Michailidou, S. Lindström, J. Dennis et al. (*Nature* 551 (2017), Methods, "Contribution of Identified Variants to the Familial Relative Risk of Breast Cancer") estimated, in a log-additive model, how much of the familial breast cancer risk the variants they identified account for, by the formula $\sum_i p_i(1-p_i)(\beta_i^2-\tau_i^2)/\ln(\lambda)$, with $p_i$ the MAF of variant *i*, $\beta_i$ its log(OR) estimate, $\tau_i$ the standard error of $\beta_i$, and λ=2 the overall familial relative risk assumed.
 
 ## Related topics
 
