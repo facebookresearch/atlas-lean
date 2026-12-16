@@ -472,7 +472,7 @@ private theorem triple_mod_eight (n : ℕ) (hn : n % 9 = 4 ∨ n % 9 = 7) :
     h.trans ((ZMod.intCast_zmod_eq_zero_iff_dvd _ 8).mpr height)
   exact Nat.modEq_zero_iff_dvd.mpr ((ZMod.natCast_eq_zero_iff _ _).mp hz)
 
-private theorem index_residue (t n N : ℕ) (ht : 0 < t) (hcoprime : Nat.gcd t 6 = 1)
+private theorem index_residue (t n N : ℕ) (hcoprime : Nat.gcd t 6 = 1)
     (hN : N = 33 ∨ N = 57) :
     (9 * n + (N * t ^ 2 - 1) / 8) % 9 = 4 ∨ (9 * n + (N * t ^ 2 - 1) / 8) % 9 = 7 := by
   have ht₂ : t % 2 = 1 := by
@@ -491,7 +491,7 @@ private theorem index_residue (t n N : ℕ) (ht : 0 < t) (hcoprime : Nat.gcd t 6
     have hr : t % 3 = 1 ∨ t % 3 = 2 := by omega
     rw [Nat.pow_mod]
     rcases hr with h | h <;> simp [h]
-  have htSq : 1 ≤ t ^ 2 := by nlinarith [Nat.le_self_pow (by decide : 2 ≠ 0) t]
+  have htSq : 1 ≤ t ^ 2 := by omega
   rcases hN with rfl | rfl
   · have hd : 8 ∣ 33 * t ^ 2 - 1 := by omega
     have hq := Nat.mul_div_cancel' hd
@@ -514,11 +514,11 @@ Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Wor
 and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Theorem 1, equation
 T29n24.
 -/
-public theorem tripleTwo_mod_twentyFour (t n N : ℕ) (ht : 0 < t)
+public theorem tripleTwo_mod_twentyFour (t n N : ℕ)
     (hcoprime : Nat.gcd t 6 = 1) (hN : N = 33 ∨ N = 57) :
     Nat.ModEq 24 (tripleRegularPartitionCount 2 (9 * n + (N * t ^ 2 - 1) / 8)) 0 := by
   let k := 9 * n + (N * t ^ 2 - 1) / 8
-  have hk : k % 9 = 4 ∨ k % 9 = 7 := index_residue t n N ht hcoprime hN
+  have hk : k % 9 = 4 ∨ k % 9 = 7 := index_residue t n N hcoprime hN
   have h₈ : Nat.ModEq 8 (tripleRegularPartitionCount 2 k) 0 := triple_mod_eight k hk
   have h₃ : Nat.ModEq 3 (tripleRegularPartitionCount 2 k) 0 := by
     have hk₃ : 3 * (k / 3) + 1 = k := by omega
