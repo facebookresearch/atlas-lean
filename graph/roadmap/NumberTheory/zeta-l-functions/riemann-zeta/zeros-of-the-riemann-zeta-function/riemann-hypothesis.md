@@ -13,7 +13,7 @@ the Sources).
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." In an untitled, undated announcement (unrefereed; PDF created 20 November 2026), Levent Alpöge writes: "I believe I have, working with Claude, discovered a proof of the Riemann Hypothesis". He adds: "I decided to only present Lean." In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis." These checks are reported by those sources and were not run here.
+**The source's claims beyond the statement above.** Bombieri (2006, p. 108): many mathematicians regard the Riemann hypothesis, together with its generalisation to broad families of L-functions, as probably the central unsolved question of pure mathematics now. In an untitled, undated announcement (unrefereed; PDF created 20 November 2026), Levent Alpöge says he believes that, working together with Claude, he has proved the Riemann Hypothesis. He adds that he chose to present Lean alone. In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative certify as correct the Riemann Hypothesis's statement and its proof, and say that Alpöge’s library establishes precisely Mathlib’s formulation of the Riemann Hypothesis. These checks are reported by those sources and were not run here.
 
 ## Depends on
 

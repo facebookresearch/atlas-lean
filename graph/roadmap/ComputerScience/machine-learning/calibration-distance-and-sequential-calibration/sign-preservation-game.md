@@ -12,7 +12,7 @@ Player-P maximizes, and Player-L minimizes, the number of signs remaining at the
 
 The source's claims beyond the statement above.
 
-Dagan et al., Theorem 1.2 (Equivalence): "If there exists $\varepsilon>0$ such that for all $n\in\mathbb{N}$, $\mathrm{opt}(n,n)\leq O(n^{1-\varepsilon})$, then there exists a forecaster that guarantees calibration error of $O(T^{\frac{2}{3}-\frac{\varepsilon}{18}})$. If instead $\mathrm{opt}(n,n^{\alpha})\geq\Omega(n^{\beta})$ for some constants $\alpha,\beta>0$ and all $n\in\mathbb{N}$, then there exists an adversary that ensures calibration error of at least $\tilde{\Omega}(T^{\frac{\beta+1}{\alpha+2}})$."
+Dagan et al., Theorem 1.2 (Equivalence): if some $\varepsilon>0$ gives $\mathrm{opt}(n,n)\leq O(n^{1-\varepsilon})$ for every $n\in\mathbb{N}$, some forecaster achieves calibration error $O(T^{\frac{2}{3}-\frac{\varepsilon}{18}})$; if instead $\mathrm{opt}(n,n^{\alpha})\geq\Omega(n^{\beta})$ for constants $\alpha,\beta>0$ and every $n\in\mathbb{N}$, some adversary forces calibration error at least $\tilde{\Omega}(T^{\frac{\beta+1}{\alpha+2}})$.
 
 ## Sources
 
