@@ -605,10 +605,6 @@ theorem trans {t u v : Tm Γ A} (h₁ : BetaEtaZigzag t u)
 theorem symm {t u : Tm Γ A} (h : BetaEtaZigzag t u) : BetaEtaZigzag u t :=
   Relation.EqvGen.symm t u h
 
-/-- Conversion paths form an equivalence relation. -/
-theorem equivalence : Equivalence (@BetaEtaZigzag Base Γ A) :=
-  Relation.EqvGen.is_equivalence _
-
 /-- Declarative conversion extracted from a zigzag. -/
 theorem betaEtaEq {t u : Tm Γ A} (h : BetaEtaZigzag t u) : BetaEtaEq t u := by
   induction h with

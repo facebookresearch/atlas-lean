@@ -156,7 +156,7 @@ private lemma mem_ker_augmentation_of_commute {A B : Type*} [AddCommGroup A] [Gr
   exact sum_eq_zero_of_translation_invariant hp _ (fun b => by rw [hfixed b])
 
 private lemma exists_proper_normal_overgroup {A V B : Type*} [Group A] [CommGroup V] [Group B]
-    [Finite B] [Finite V] (π : A →* B) (φ : A →* V) (hφ : Function.Surjective φ)
+    [Finite B] (π : A →* B) (φ : A →* V) (hφ : Function.Surjective φ)
     (hcard : Nat.card B < Nat.card V) (H : Subgroup A)
     (hker : (π.comp H.subtype).ker ≤ (φ.comp H.subtype).ker) :
     ∃ N : Subgroup A, N.Normal ∧ N ≠ ⊤ ∧ H ≤ N := by
@@ -225,7 +225,6 @@ private lemma counterexample :
       ∀ N : Subgroup (Lamps ≀ᵣ AltFive), N.Normal → F ≤ N → ¬ N.index.Prime := by
   classical
   let : Fintype AltFive := Fintype.ofFinite _
-  let (p : PrimeOfSixty) : NeZero p.val := ⟨(Nat.mem_primeFactors.mp p.property).1.ne_zero⟩
   let π : Lamps ≀ᵣ AltFive →* AltFive := rightHom
   have hπ : Function.Surjective π := fun b => ⟨inl b, fun_id b⟩
   have hbase : π.ker ≠ ⊤ := by

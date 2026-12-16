@@ -27,10 +27,10 @@ The zero-one communication matrix has real rank equal to the number of legal inp
 player. Consequently that number is at most $2^d$ for any correct deterministic binary
 protocol of worst-case depth $d$. The formula includes $k=0$ and $k\ge n$.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 2, Theorem 2.11 and the bounded-set application, pp.
-35–37. -/
+The rank formula and its protocol consequence are proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+Chapter 2, Theorem 2.11, pp. 35–37. -/
 theorem bounded_disjointness_rank (n k : ℕ) :
     let U := {s : Finset (Fin n) // s.card ≤ k}
     let f := fun x y : U => decide (Disjoint x.val y.val)
