@@ -10,13 +10,13 @@ Let $S > 0$ measure the additional delay per mismatch in units of the baseline c
 
 $$q > \frac{a}{r(a+1) - 1}.$$
 
-With the completion rate $a = 1/(\mu S)$ the critical fidelity is $1/\bigl(r + \mu S(r-1)\bigr)$, so, with $q = e^{-\mu L}$, the condition reads $L < L_S^*$, where
+With the completion rate $a = 1/(\mu S)$ the critical fidelity is $1/\bigl(r + \mu S(r-1)\bigr)$, so, with $q = e^{-\mu L}$, the condition reads $L < L_S^*$, with
 
-$$L_S^* = \frac{\ln\bigl(r + \mu S (r-1)\bigr)}{\mu}$$
+$$L_S^* = \frac{\ln\bigl(r + \mu S (r-1)\bigr)}{\mu}.$$
 
-is the error threshold of the stalling model, the source's length bound. The no-stalling limit of this model is $S \downarrow 0$, or $a \to \infty$ (Supporting Information, p. S6). In that limit $L_S^*$ reduces to the classical threshold $L^*$.
+This is the source's length bound, the error threshold of the stalling model. The no-stalling limit of this model is $S \downarrow 0$, or $a \to \infty$ (Supporting Information, p. S6). In that limit $L_S^*$ reduces to the classical threshold $L^*$.
 
-**Properties.** The source observes that $L_S^*$ is never below Eigen's bound $L^*$; that, as in the classical model, $L_S^*$ is inversely proportional to $\mu$; and that $L_S^*$ grows with $S$, more strongly when $\mu$ is larger, since a new strand with several mismatches stalls for longer (Results, "Modified Error Threshold Including the Effect of Stalling after Mutation").
+**Properties.** For fixed $r$ and $\mu$, the bound is at least $L^*$ and increases with $S$ (Rajamani et al., Results, *Modified Error Threshold Including the Effect of Stalling after Mutation*).
 
 ## Depends on
 
@@ -26,10 +26,10 @@ is the error threshold of the stalling model, the source's length bound. The no-
 
 ## Remarks
 
-**The source's version.** In Rajamani et al., $q$ is the probability that replication makes no error, $q = (1 - \mu)^L$, with $\mu$ the per-base mutation rate and $L$ the number of sites carrying functional information; in the classical model the master sequence persists only for $L$ below a critical value $L^* = (\ln r)/\mu$ (Supporting Information), commonly replaced by the approximation $L^* \approx 1/\mu$ (the case $r = e$), about one error in each replication (Introduction). For the stalling model they derive a fresh formula for the largest amount of genome information, the value that corresponds to the stationary-state condition [X] > 0: $L^*_s = \ln[r + \mu S(r - 1)]/\mu$ (Figure 3a) (Results, "Modified Error Threshold Including the Effect of Stalling after Mutation"). Their Introduction and their Materials and Methods ("Calculation of Mutation Rate and Stalling Factor") define the stalling factor as the ratio of the extension rate from a matched terminus to that from a mismatched one.
+**The source's version.** In Rajamani et al., $q$ is the probability that replication makes no error, $q = (1 - \mu)^L$, with $\mu$ the per-base mutation rate and $L$ the number of sites carrying functional information; in the classical model the master sequence persists only for $L$ below a critical value $L^* = (\ln r)/\mu$ (Supporting Information), commonly replaced by the approximation $L^* \approx 1/\mu$ (the case $r = e$), about one error in each replication (Introduction). For the stalling model they derive a fresh formula for the largest amount of genome information, the value that corresponds to the stationary-state condition [X] > 0: $L^*_s = \ln[r + \mu S(r - 1)]/\mu$ (Figure 3a) (Results, *Modified Error Threshold Including the Effect of Stalling after Mutation*). Their Introduction and their Materials and Methods (*Calculation of Mutation Rate and Stalling Factor*) define the stalling factor as the ratio of the extension rate from a matched terminus to that from a mismatched one.
 
 ## Sources
 
-- S. Rajamani, J. K. Ichida, T. Antal, D. A. Treco, K. Leu, M. A. Nowak, J. W. Szostak, I. A. Chen, "Effect of stalling after mismatches on the error catastrophe in nonenzymatic nucleic acid replication", Journal of the American Chemical Society (2010), Introduction, Materials and Methods ("Calculation of Mutation Rate and Stalling Factor") and Results ("Modified Error Threshold Including the Effect of Stalling after Mutation"), <https://doi.org/10.1021/ja100780p> (PMC2857888).
+- S. Rajamani, J. K. Ichida, T. Antal, D. A. Treco, K. Leu, M. A. Nowak, J. W. Szostak, I. A. Chen, "Effect of stalling after mismatches on the error catastrophe in nonenzymatic nucleic acid replication", Journal of the American Chemical Society (2010), Introduction, Materials and Methods (*Calculation of Mutation Rate and Stalling Factor*) and Results (*Modified Error Threshold Including the Effect of Stalling after Mutation*), <https://doi.org/10.1021/ja100780p> (PMC2857888).
 - Supporting Information to the article above, eq. (3) (p. S4), eq. (4) (p. S5), reactions (8) and equations (9) (p. S6), eq. (12) (p. S7), and the copying times that give $a = 1/(\mu S)$ (p. S10), <https://pubs.acs.org/doi/suppl/10.1021/ja100780p>.
 - The critical fidelity above holds exactly, for $r > 1$, $a > 0$ and $0 < q \le 1$: it is the second clause of `Domains.Biology.Dynamics.QuasispeciesStalling.errorThreshold_stalling`, whose proof is checked in this repository; the source derives it to leading order in $x$ (Supporting Information, p. S7).
