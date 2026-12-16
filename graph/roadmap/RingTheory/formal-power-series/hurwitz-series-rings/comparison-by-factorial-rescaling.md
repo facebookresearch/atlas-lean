@@ -22,7 +22,11 @@ is a ring isomorphism. It identifies the left shift on $H(R)$ with formal differ
 
 ## Expansion
 
-The comparison uses the ordinary Cauchy product, invertible factorials, and formal differentiation on ordinary series (Keigher–Srinivasan, §1, p. 2; Ng, remark following Example 4.4, p. 8).
+- Define the *Cauchy product* on $R[[t]]$ by $\bigl(\sum_n c_nt^n\bigr)\bigl(\sum_n e_nt^n\bigr)=\sum_n\bigl(\sum_{j=0}^n c_je_{n-j}\bigr)t^n$ (Ng, 2026, Example 4.4 and the remark following it, arXiv v3, p. 8).
+- Define *formal differentiation* on $R[[t]]$ by $\frac{d}{dt}\sum_n c_nt^n=\sum_n(n+1)c_{n+1}t^n$ (Ng, 2026, remark following Example 4.4, arXiv v3, p. 8).
+- Prove that $(a_n)\mapsto\sum_n\frac{a_n}{n!}t^n$ is a bijection $H(R)\to R[[t]]$ with inverse $\sum_n c_nt^n\mapsto(n!\,c_n)$ (stated without proof in Ng, 2026, remark following Example 4.4, arXiv v3, p. 8).
+- Prove that this bijection carries the Hurwitz product to the Cauchy product (used without proof in Keigher and Srinivasan, 2011, §1, arXiv p. 2, citing W. F. Keigher, *On the ring of Hurwitz series*, Comm. Algebra 25 (1997), 1845–1859).
+- Prove that it carries the left shift to formal differentiation (stated without proof in Ng, 2026, remark following Example 4.4, arXiv v3, p. 8).
 
 ## Sources
 
