@@ -27,6 +27,11 @@ $n>1$.
 - [Number of recursive trees on partition blocks](number-of-recursive-trees-on-a-partition.md)
 - [Counting recursive-tree reconstruction pairs](recursive-tree-reconstruction-count.md)
 
+## Expansion
+
+- Prove that, for a set $S$ of $k\ge2$ blocks of $\pi$ and a recursive tree $t'$ on the coarser partition $\pi_S$ that merges them, $\mathbb P(\pi'=\pi_S,\ T'=t')=(k-2)!/((b-1)!(b-1))$ (Berestycki, 2009, §6.1.1, proof of Lemma 6.1, eq. (156)).
+- Prove that $\mathbb P(\pi'=\pi_S)=(k-2)!(b-k)!/((b-1)!(b-1))$ (Berestycki, 2009, §6.1.1, eq. (157)).
+
 ## Sources
 
 - N. Berestycki, *Recent progress in coalescent theory* (2009), <https://arxiv.org/abs/0909.3985>, Section 6.1.1, Definitions 6.2–6.3, Lemma 6.1 and equations (156)–(157).

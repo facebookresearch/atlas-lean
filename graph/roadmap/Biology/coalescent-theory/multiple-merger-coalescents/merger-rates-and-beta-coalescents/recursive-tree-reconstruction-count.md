@@ -36,4 +36,5 @@ The cases $k=2$ and $k=b$ are included.
 
 ## Sources
 
-- N. Berestycki, *Recent progress in coalescent theory*, *Ensaios Matemáticos* 16 (2009), <https://doi.org/10.21711/217504322009/em161>. Section 6.1.1, proof of Lemma 6.1, the construction of $t_1$, $t_2$ and their joining edge before equation (156); numbering as in <https://arxiv.org/abs/0909.3985>.
+- N. Berestycki, *Recent progress in coalescent theory*, *Ensaios Matemáticos* 16 (2009), <https://doi.org/10.21711/217504322009/em161>. Section 6.1.1, proof of Lemma 6.1, the recursive tree $t_1$ on $M_1$ rooted at $\ell_{i_2}$ and equation (156); numbering as in <https://arxiv.org/abs/0909.3985>.
+- C. Goldschmidt and J. B. Martin, *Random recursive trees and the Bolthausen–Sznitman coalescent*, Electron. J. Probab. 10 (2005), 718–745, <https://doi.org/10.1214/EJP.v10-265>, proof of Proposition 2.1: the $(k-2)!$ recursive trees on $\{l_{i_2},\ldots,l_{i_k}\}$ rooted at $l_{i_2}$, each joined to a recursive tree on the other labels by the edge between $l_{i_1}$ and $l_{i_2}$, give distinct recursive trees with a marked edge.
