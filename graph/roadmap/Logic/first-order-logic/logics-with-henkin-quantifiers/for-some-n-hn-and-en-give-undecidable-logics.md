@@ -8,11 +8,7 @@ The page assumes that this encoding is a coding of the sentences of $L_\emptyset
 
 ## Remarks
 
-The source states: "**Theorem 6** *There is $n$ such that logics $L_\emptyset(\mathsf{H}_n)$ and $L_\emptyset(\mathsf{E}_n)$ are undecidable.*" (p. 5). It states: "For a family of Henkin quantifiers $\mathcal{Q}$, $L(\mathcal{Q})$ is an extensions of the first order logic by quantifiers in $\mathcal{Q}$. For a single quantifier $Q$ we write $L(Q)$ for $L(\{Q\})$." (p. 3), and "Krynicki and Mostowski gave in [9] a reduction of the word problem for semigroups to the tautology problem for $L_\emptyset(\mathsf{H}_\omega)$." (p. 5).
-
-The source fixes no coding of sentences; the page adds the coding above.
-
-The source's claims beyond the statement above. "As far as the empty vocabulary is concern it was not known whether there exists a single Henkin quantifier $Q$ such that $L_\emptyset(Q)$ is undecidable. The only undecidability results were established for the infinite families $\mathsf{H}_\omega$ ([9]) and $\mathsf{E}_\omega$ ([13])." and "**Theorem 5** ([9],[13]) *Logics $L_\emptyset(\mathsf{H}_\omega)$ and $L_\emptyset(\mathsf{E}_\omega)$ are undecidable.*" (p. 4), where "By $\mathsf{H}_\omega$ we denote the family of Henkin quantifiers $\{\mathsf{H}_n\}_{n=2,3,\ldots}$ and similarly for $\mathsf{E}_\omega$." (p. 4).
+The source's claims beyond the statement above. The source recalls that, for the empty vocabulary, undecidability was known only for the infinite families $\mathsf{H}_\omega = \{\mathsf{H}_n\}_{n=2,3,\ldots}$ and $\mathsf{E}_\omega$, its Theorem 5, which it credits to its references [9] and [13], and that it was open whether one Henkin quantifier $Q$ can make $L_\emptyset(Q)$ undecidable (p. 4). It notes that Krynicki and Mostowski, its reference [9], reduced the semigroup word problem to the recognition of the tautologies of $L_\emptyset(\mathsf{H}_\omega)$ (p. 5). The source fixes no coding of sentences; the page adds the coding above.
 
 ## Depends on
 
@@ -35,4 +31,4 @@ The source's claims beyond the statement above. "As far as the empty vocabulary 
 ## Sources
 
 - K. Zdanowski, "One Henkin quantifier in the empty vocabulary suffices for undecidability", *Fundamenta Informaticae* 164(4), 2019, pp. 375–386, doi:10.3233/FI-2019-1774; read as [arXiv:1612.07154v1](https://arxiv.org/abs/1612.07154v1), the only version on arXiv, whose page numbers are used here (the published version could not be read): Section 2, pp. 2–4 (Henkin quantifiers, $L(\mathcal{Q})$, $\mathsf{H}_n$, $\mathsf{E}_n$, $\mathsf{H}_\omega$, $\mathsf{E}_\omega$ and Theorem 5), and Section 3, pp. 5–7 (Theorem 6 and its proof).
-- M. Krynicki and M. Mostowski, "Decidability problems in language with Henkin quantifiers", *Annals of Pure and Applied Logic* 58 (1992), pp. 149–172, and M. Mostowski and K. Zdanowski, "Degrees of logics with Henkin quantifiers in poor vocabularies", *Archive for Mathematical Logic* 43 (2004), pp. 691–702: the source's references [9] and [13] for Theorem 5 (not read).
+- M. Krynicki and M. Mostowski, "Decidability problems in language with Henkin quantifiers", *Annals of Pure and Applied Logic* 58 (1992), pp. 149–172, and M. Mostowski and K. Zdanowski, *Degrees of logics with Henkin quantifiers in poor vocabularies*, *Archive for Mathematical Logic* 43 (2004), pp. 691–702: the source's references [9] and [13] for Theorem 5 (not read).

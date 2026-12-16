@@ -8,11 +8,7 @@ The page assumes that this encoding is a coding of the sentences of $L_\emptyset
 
 ## Remarks
 
-The source states: "**Theorem 8** *The logics $L_\emptyset(\mathsf{H}_{12})$ and $L_\emptyset(\mathsf{E}_{10})$ are undecidable.*" (p. 8). It states: "For a family of Henkin quantifiers $\mathcal{Q}$, $L(\mathcal{Q})$ is an extensions of the first order logic by quantifiers in $\mathcal{Q}$. For a single quantifier $Q$ we write $L(Q)$ for $L(\{Q\})$." (p. 3), and "Krynicki and Mostowski gave in [9] a reduction of the word problem for semigroups to the tautology problem for $L_\emptyset(\mathsf{H}_\omega)$." (p. 5).
-
-The source fixes no coding of sentences; the page adds the coding above.
-
-The source's claims beyond the statement above. "However, there is a considerable gap between the decidable logic $L_\emptyset(\mathsf{H}_2)$ (see [8]) and undecidable logics $L_\emptyset(\mathsf{H}_{12})$ and $L_\emptyset(\mathsf{E}_{10})$." (p. 10).
+The source's claims beyond the statement above. The source remarks that much remains open between the decidable logic $L_\emptyset(\mathsf{H}_2)$, for which it cites its reference [8], and the undecidable logics $L_\emptyset(\mathsf{H}_{12})$ and $L_\emptyset(\mathsf{E}_{10})$ (p. 10). It notes that Krynicki and Mostowski, its reference [9], reduced the semigroup word problem to the recognition of the tautologies of $L_\emptyset(\mathsf{H}_\omega)$ (p. 5). The source fixes no coding of sentences; the page adds the coding above.
 
 ## Depends on
 
