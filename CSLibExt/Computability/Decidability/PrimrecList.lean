@@ -138,27 +138,17 @@ theorem primrec_dedupB : Primrec dedupB :=
         (Primrec.snd.comp Primrec.snd))).to₂).of_eq fun _ => rfl
 
 
+@[deprecated "Use `Primrec.list_all`." (since := "2026-12-15")]
 theorem primrec_list_all {β γ : Type*} [Primcodable β] [Primcodable γ] {p : β → γ → Bool}
     {l : β → List γ} (hp : Primrec₂ p) (hl : Primrec l) :
     Primrec fun b => (l b).all (p b) :=
-  (Primrec.list_foldr hl (Primrec.const true)
-    (Primrec.and.comp₂ (hp.comp₂ Primrec₂.left (Primrec.fst.comp₂ Primrec₂.right))
-      (Primrec.snd.comp₂ Primrec₂.right))).of_eq fun b => by
-    generalize l b = L
-    induction L with
-    | nil => rfl
-    | cons x L ih => simp only [List.foldr_cons, List.all_cons, ih]
+  Primrec.list_all hl hp
 
+@[deprecated "Use `Primrec.list_any`." (since := "2026-12-15")]
 theorem primrec_list_any {β γ : Type*} [Primcodable β] [Primcodable γ] {p : β → γ → Bool}
     {l : β → List γ} (hp : Primrec₂ p) (hl : Primrec l) :
     Primrec fun b => (l b).any (p b) :=
-  (Primrec.list_foldr hl (Primrec.const false)
-    (Primrec.or.comp₂ (hp.comp₂ Primrec₂.left (Primrec.fst.comp₂ Primrec₂.right))
-      (Primrec.snd.comp₂ Primrec₂.right))).of_eq fun b => by
-    generalize l b = L
-    induction L with
-    | nil => rfl
-    | cons x L ih => simp only [List.foldr_cons, List.any_cons, ih]
+  Primrec.list_any hl hp
 
 theorem primrec_list_filter {β γ : Type*} [Primcodable β] [Primcodable γ] {p : β → γ → Bool}
     {l : β → List γ} (hp : Primrec₂ p) (hl : Primrec l) :
