@@ -425,7 +425,7 @@ Nature Communications 9 (2018), 2988, Methods, Eqs. (5)–(10),
 https://doi.org/10.1038/s41467-018-05417-9. -/
 public theorem exists_boltzmannFluxDistribution {m n D : ℕ}
     (S : Matrix (Fin m) (Fin n) ℝ) (l u ξ : Fin n → ℝ)
-    (hlu : l ≤ u) (hP : (fbaFeasible S l u 0).Nonempty) (hD : 1 ≤ D)
+    (hP : (fbaFeasible S l u 0).Nonempty) (hD : 1 ≤ D)
     (hdim : Module.finrank ℝ
       (affineSpan ℝ ((WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) ⁻¹'
         fbaFeasible S l u 0)).direction = D) :
@@ -449,7 +449,6 @@ public theorem exists_boltzmannFluxDistribution {m n D : ℕ}
           IntegrableOn (fun v => density β v * Real.logb 2 (density β v)) P μ ∧
           entropy β = -(∫ v in P, density β v * Real.logb 2 (density β v) ∂μ) ∧
           informationCost β = entropy 0 - entropy β := by
-  have _ : l ≤ u := hlu
   have hpos : 0 < μHE[D] ((WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) ⁻¹'
       fbaFeasible S l u 0) :=
     pos_hausdorff S l u hP hD hdim
