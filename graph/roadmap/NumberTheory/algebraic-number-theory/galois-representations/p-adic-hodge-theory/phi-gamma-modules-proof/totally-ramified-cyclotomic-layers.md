@@ -20,9 +20,12 @@ A good expansion states and links:
 ## Sources
 
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.4, proof of Proposition 13.4.1, p. 216, which, for a
-  finite extension $M$ of the cyclotomic extension written as $L_\infty$ with $L$ finite over $W(k)[1/p]$, arranges
-  that $L$ has the same residue field as $L_\infty = M$, that is, that every layer $L_n/L$ is totally ramified.
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.3, p. 213, after Example 13.3.7, where the residue field of
+  $L_\infty$ is that of a finite layer and so a finite extension of $k$ (for item 1 of the Expansion); §13.4, proof of
+  Proposition 13.4.1, p. 216, which, for a finite extension $M$ of the cyclotomic extension written as $L_\infty$ with
+  $L$ finite over $W(k)[1/p]$, arranges that $L$ has the same residue field as $L_\infty = M$, that is, that every layer
+  $L_n/L$ is totally ramified.
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface dated May 24, 2022),
-  <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §4.2, Lemma 4.11, p. 93, for item 1 of the Expansion (the
-  residue field of the cyclotomic extension of a finite extension $L$ is finite over that of $L$).
+  <https://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §4.2, Lemma 4.11,
+  p. 93, also for item 1 of the Expansion (the residue field of the cyclotomic extension of a finite extension $L$ is
+  finite over that of $L$).
