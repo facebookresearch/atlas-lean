@@ -171,7 +171,7 @@ private theorem marked_tuple_law {E G : Type*} [MeasurableSpace E] [MeasurableSp
   rw [← hpairs x, Measure.map_map (hR.comp (measurable_countingMeasure n)) (hpair x)]
   rfl
 private theorem marked_intensity {E : Type*} [MeasurableSpace E]
-    (μ : Measure E) [IsFiniteMeasure μ] (ρ : E → unitInterval) (hρ : Measurable ρ) :
+    (μ : Measure E) (ρ : E → unitInterval) (hρ : Measurable ρ) :
     ((μ.bind (fun x => bernoulliMeasure (x, true) (x, false) (ρ x))).restrict
       {z : E × Bool | z.2 = true}).map Prod.fst =
         μ.withDensity (fun x => ENNReal.ofReal (ρ x : ℝ)) := by

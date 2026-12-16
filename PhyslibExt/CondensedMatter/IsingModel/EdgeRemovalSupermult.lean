@@ -135,7 +135,7 @@ lemma ghy_ZJ_supermod (J : Sym2 V → ℝ) (hf : V → ℝ)
 
 lemma ghy_Zdep_supermod (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
     (hJ : ∀ e, 0 ≤ J e) (hhf : ∀ v, 0 ≤ hf v) (hndE : ∀ e ∈ E, ¬ e.IsDiag)
-    (S₁ S₂ : Finset (Sym2 V)) (_hS₁ : S₁ ⊆ E) (hS₂ : S₂ ⊆ E) (hdisj : Disjoint S₁ S₂) :
+    (S₁ S₂ : Finset (Sym2 V)) (hS₂ : S₂ ⊆ E) (hdisj : Disjoint S₁ S₂) :
     ZJ (E \ S₁) J hf * ZJ (E \ S₂) J hf ≤ ZJ E J hf * ZJ (E \ (S₁ ∪ S₂)) J hf := by
   have hCD : E \ (S₁ ∪ S₂) ⊆ E \ S₂ :=
     Finset.sdiff_subset_sdiff (le_refl E) (Finset.subset_union_right)
@@ -191,7 +191,7 @@ lemma ghy_rho_nonneg (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
 
 lemma ghy_zeta_supermult (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
     (hJ : ∀ e, 0 ≤ J e) (hhf : ∀ v, 0 ≤ hf v) (hndE : ∀ e ∈ E, ¬ e.IsDiag)
-    (S₁ S₂ : Finset (Sym2 V)) (hS₁ : S₁ ⊆ E) (hS₂ : S₂ ⊆ E) (hdisj : Disjoint S₁ S₂) :
+    (S₁ S₂ : Finset (Sym2 V)) (hS₂ : S₂ ⊆ E) (hdisj : Disjoint S₁ S₂) :
     ghy_zeta E J hf S₁ * ghy_zeta E J hf S₂ ≤ ghy_zeta E J hf (S₁ ∪ S₂) := by
   unfold ghy_zeta
   rw [Finset.prod_union hdisj]
@@ -205,7 +205,7 @@ lemma ghy_zeta_supermult (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → 
   have hZne : Z ≠ 0 := ne_of_gt hZ
   have hP1 : 0 < P₁ := Finset.prod_pos (fun e _ => Real.cosh_pos _)
   have hP2 : 0 < P₂ := Finset.prod_pos (fun e _ => Real.cosh_pos _)
-  have hdep : a * b ≤ Z * d := ghy_Zdep_supermod E J hf hJ hhf hndE S₁ S₂ hS₁ hS₂ hdisj
+  have hdep : a * b ≤ Z * d := ghy_Zdep_supermod E J hf hJ hhf hndE S₁ S₂ hS₂ hdisj
   have key : a * b / (Z * Z) ≤ d / Z := by
     rw [div_le_div_iff₀ (by positivity) hZ]
     nlinarith [hdep, hZ, mul_pos hZ hZ]
@@ -216,11 +216,11 @@ lemma ghy_zeta_supermult (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → 
 
 lemma ghy_rho_supermult (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
     (hJ : ∀ e, 0 ≤ J e) (hhf : ∀ v, 0 ≤ hf v) (hndE : ∀ e ∈ E, ¬ e.IsDiag)
-    (S₁ S₂ : Finset (Sym2 V)) (hS₁ : S₁ ⊆ E) (hS₂ : S₂ ⊆ E) (hdisj : Disjoint S₁ S₂) :
+    (S₁ S₂ : Finset (Sym2 V)) (hS₂ : S₂ ⊆ E) (hdisj : Disjoint S₁ S₂) :
     ghy_rho E J hf S₁ * ghy_rho E J hf S₂ ≤ ghy_rho E J hf (S₁ ∪ S₂) := by
   unfold ghy_rho
   rw [Finset.prod_union hdisj]
-  have hzeta := ghy_zeta_supermult E J hf hJ hhf hndE S₁ S₂ hS₁ hS₂ hdisj
+  have hzeta := ghy_zeta_supermult E J hf hJ hhf hndE S₁ S₂ hS₂ hdisj
   have hT1 : 0 ≤ ∏ e ∈ S₁, Real.tanh (J e) :=
     Finset.prod_nonneg (fun e _ => ghy_tanh_nonneg (hJ e))
   have hT2 : 0 ≤ ∏ e ∈ S₂, Real.tanh (J e) :=
@@ -235,14 +235,13 @@ lemma ghy_rho_supermult (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → �
 
 lemma ghy_rho_supermult_three (E : Finset (Sym2 V)) (J : Sym2 V → ℝ) (hf : V → ℝ)
     (hJ : ∀ e, 0 ≤ J e) (hhf : ∀ v, 0 ≤ hf v) (hndE : ∀ e ∈ E, ¬ e.IsDiag)
-    (S₁ S₂ S₃ : Finset (Sym2 V)) (hS₁ : S₁ ⊆ E) (hS₂ : S₂ ⊆ E) (hS₃ : S₃ ⊆ E)
+    (S₁ S₂ S₃ : Finset (Sym2 V)) (hS₂ : S₂ ⊆ E) (hS₃ : S₃ ⊆ E)
     (h12 : Disjoint S₁ S₂) (h13 : Disjoint S₁ S₃) (h23 : Disjoint S₂ S₃) :
     ghy_rho E J hf S₁ * ghy_rho E J hf S₂ * ghy_rho E J hf S₃
       ≤ ghy_rho E J hf (S₁ ∪ S₂ ∪ S₃) := by
-  have hStep1 := ghy_rho_supermult E J hf hJ hhf hndE S₁ S₂ hS₁ hS₂ h12
-  have hUnion12 : S₁ ∪ S₂ ⊆ E := Finset.union_subset hS₁ hS₂
+  have hStep1 := ghy_rho_supermult E J hf hJ hhf hndE S₁ S₂ hS₂ h12
   have hDisj123 : Disjoint (S₁ ∪ S₂) S₃ := Finset.disjoint_union_left.mpr ⟨h13, h23⟩
-  have hStep2 := ghy_rho_supermult E J hf hJ hhf hndE (S₁ ∪ S₂) S₃ hUnion12 hS₃ hDisj123
+  have hStep2 := ghy_rho_supermult E J hf hJ hhf hndE (S₁ ∪ S₂) S₃ hS₃ hDisj123
   have hρ3 : 0 ≤ ghy_rho E J hf S₃ := ghy_rho_nonneg E J hf hJ S₃
   calc ghy_rho E J hf S₁ * ghy_rho E J hf S₂ * ghy_rho E J hf S₃
       ≤ ghy_rho E J hf (S₁ ∪ S₂) * ghy_rho E J hf S₃ :=
