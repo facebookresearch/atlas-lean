@@ -25,7 +25,6 @@ None.
 ## Expansion
 
 - Prove that there is an absolute constant $\bar c > 0$ such that for every bounded interval $J \subseteq I$ of length $\lambda$, $\int_J |Du|^p\,dx \le \bar c^{\,p} \lambda^{1+p-p/r} \bigl(\int_J |D^2 u|^r\,dx\bigr)^{p/r} + \bar c^{\,p} \lambda^{-(1+p-p/r)} \bigl(\int_J |u|^q\,dx\bigr)^{p/q}$ (stated without proof in Nirenberg, 1959, Lecture II, Lemma (2.7), p. 130).
-- Prove that for $I=[0,\infty)$ and every $L > 0$, $\int_0^L |Du|^p\,dx \le 2 \bar c^{\,p} \bigl(\int_0^\infty |D^2 u|^r\,dx\bigr)^{p/2r} \bigl(\int_0^\infty |u|^q\,dx\bigr)^{p/2q}$ (Nirenberg, 1959, Lecture II, (2.8), pp. 130–131).
 
 ## Sources
 
