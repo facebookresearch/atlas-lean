@@ -64,18 +64,21 @@ private theorem natDegree_one_add_Xsq_le :
         Polynomial.natDegree_add_le _ _
     _ ≤ 2 := by simp [Polynomial.natDegree_one]
 
-private theorem exists_poly_qCollatz_coe (p : Polynomial (ZMod 2)) :
-    ∃ q : Polynomial (ZMod 2),
-      qCollatz 1 (1 + X ^ 2) (p : PowerSeries (ZMod 2)) = (q : PowerSeries (ZMod 2)) := by
+/-- On a polynomial $p$ over $\mathbb{F}_2$, $T_{1,1+q^2}(p)$ is the polynomial `p.divX` when
+the constant coefficient of $p$ is $0$, and `(p + (1 + X ^ 2)).divX` otherwise. -/
+private theorem qCollatz_coe_eq (p : Polynomial (ZMod 2)) :
+    qCollatz 1 (1 + X ^ 2) (p : PowerSeries (ZMod 2)) =
+      ((if p.coeff 0 = 0 then p.divX else (p + (1 + Polynomial.X ^ 2)).divX :
+        Polynomial (ZMod 2)) : PowerSeries (ZMod 2)) := by
   by_cases hp : p.coeff 0 = 0
   · have hconst : constantCoeff (p : PowerSeries (ZMod 2)) = 0 := by
       rw [Polynomial.constantCoeff_coe, hp]
-    simp only [qCollatz, hconst, ↓reduceIte]
-    exact ⟨p.divX, qShift_coe_eq_coe_divX p hp⟩
+    simp only [qCollatz, hconst, hp, ↓reduceIte]
+    exact qShift_coe_eq_coe_divX p hp
   · have hconst : constantCoeff (p : PowerSeries (ZMod 2)) ≠ 0 := by
       rw [Polynomial.constantCoeff_coe]
       exact hp
-    simp only [qCollatz, hconst, ↓reduceIte]
+    simp only [qCollatz, hconst, hp, ↓reduceIte]
     have hB : (1 + X ^ 2 : PowerSeries (ZMod 2))
         = ((1 + Polynomial.X ^ 2 : Polynomial (ZMod 2)) : PowerSeries (ZMod 2)) := by
       simp
@@ -87,7 +90,13 @@ private theorem exists_poly_qCollatz_coe (p : Polynomial (ZMod 2)) :
       have hp1 : p.coeff 0 = 1 := zmod2_eq_one_of_ne_zero hp
       rw [Polynomial.coeff_add, hp1, coeff_Bpoly_zero]
       decide
-    exact ⟨(p + (1 + Polynomial.X ^ 2)).divX, qShift_coe_eq_coe_divX _ hcoeff⟩
+    exact qShift_coe_eq_coe_divX _ hcoeff
+
+private theorem exists_poly_qCollatz_coe (p : Polynomial (ZMod 2)) :
+    ∃ q : Polynomial (ZMod 2),
+      qCollatz 1 (1 + X ^ 2) (p : PowerSeries (ZMod 2)) = (q : PowerSeries (ZMod 2)) :=
+  ⟨if p.coeff 0 = 0 then p.divX else (p + (1 + Polynomial.X ^ 2)).divX,
+    qCollatz_coe_eq p⟩
 
 private theorem exists_poly_of_exists_poly_qCollatz (x : PowerSeries (ZMod 2))
     (h : ∃ p : Polynomial (ZMod 2), qCollatz 1 (1 + X ^ 2) x = p) :
@@ -134,35 +143,11 @@ private theorem exists_poly_qCollatz_coe_decr (p : Polynomial (ZMod 2)) (hdeg : 
       qCollatz 1 (1 + X ^ 2) (p : PowerSeries (ZMod 2)) = (q : PowerSeries (ZMod 2)) ∧
         q.natDegree < p.natDegree := by
   by_cases hp : p.coeff 0 = 0
-  · have hconst : constantCoeff (p : PowerSeries (ZMod 2)) = 0 := by
-      rw [Polynomial.constantCoeff_coe, hp]
-    have hT : qCollatz 1 (1 + X ^ 2) (p : PowerSeries (ZMod 2))
-        = (p.divX : PowerSeries (ZMod 2)) := by
-      simp only [qCollatz, hconst, ↓reduceIte]
-      exact qShift_coe_eq_coe_divX p hp
-    refine ⟨p.divX, hT, ?_⟩
+  · refine ⟨p.divX, by simp [qCollatz_coe_eq, hp], ?_⟩
     have hdiv : p.divX.natDegree = p.natDegree - 1 :=
       Polynomial.natDegree_divX_eq_natDegree_tsub_one
     omega
-  · have hconst : constantCoeff (p : PowerSeries (ZMod 2)) ≠ 0 := by
-      rw [Polynomial.constantCoeff_coe]
-      exact hp
-    have hB : (1 + X ^ 2 : PowerSeries (ZMod 2))
-        = ((1 + Polynomial.X ^ 2 : Polynomial (ZMod 2)) : PowerSeries (ZMod 2)) := by
-      simp
-    have hnum : (1 : PowerSeries (ZMod 2)) * (p : PowerSeries (ZMod 2)) + (1 + X ^ 2)
-        = ((p + (1 + Polynomial.X ^ 2) : Polynomial (ZMod 2)) : PowerSeries (ZMod 2)) := by
-      rw [hB, one_mul, ← Polynomial.coe_add]
-    have hcoeff : (p + (1 + Polynomial.X ^ 2) : Polynomial (ZMod 2)).coeff 0 = 0 := by
-      have hp1 : p.coeff 0 = 1 := zmod2_eq_one_of_ne_zero hp
-      rw [Polynomial.coeff_add, hp1, coeff_Bpoly_zero]
-      decide
-    have hT : qCollatz 1 (1 + X ^ 2) (p : PowerSeries (ZMod 2))
-        = (((p + (1 + Polynomial.X ^ 2)).divX : Polynomial (ZMod 2)) : PowerSeries (ZMod 2)) := by
-      simp only [qCollatz, hconst, ↓reduceIte]
-      rw [hnum]
-      exact qShift_coe_eq_coe_divX _ hcoeff
-    refine ⟨(p + (1 + Polynomial.X ^ 2)).divX, hT, ?_⟩
+  · refine ⟨(p + (1 + Polynomial.X ^ 2)).divX, by simp [qCollatz_coe_eq, hp], ?_⟩
     have hle1 : (p + (1 + Polynomial.X ^ 2) : Polynomial (ZMod 2)).natDegree
         ≤ max p.natDegree (1 + Polynomial.X ^ 2 : Polynomial (ZMod 2)).natDegree :=
       Polynomial.natDegree_add_le _ _
