@@ -12,7 +12,7 @@ $$
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../normed-space.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Sources
 

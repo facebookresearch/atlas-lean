@@ -10,7 +10,7 @@ Fix $m,k,c,F_0>0$ in $m x''+c x'+kx=F_0\cos(\omega t)$, and let $C(\omega)$ deno
 - [Practical resonance frequency and amplitude](practical-resonance-frequency-and-amplitude.md)
 - [Damping rate of the forced-oscillator convention](../forced-damped-oscillator-and-resonance/atlas-damping.md)
 - [Natural angular frequency of the forced-oscillator convention](../forced-damped-oscillator-and-resonance/atlas-natural-frequency.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Proof depends on
 

@@ -11,8 +11,8 @@ The integral is improper at zero and infinity; the two endpoint limits are taken
 ## Depends on
 
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the displayed integrals use the real parameter.
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
-- [Real power of a real number](../../elementary-transcendental-functions/real-powers/rpow.md): the bases of the real powers are positive.
+- [Real logarithm](../../elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
+- [Real power of a real number](../../elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md): the bases of the real powers are positive.
 
 ## Proof depends on
 

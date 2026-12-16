@@ -15,7 +15,7 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 
 - [Identity theorem for a sequence of zeros](identity-theorem-for-a-sequence-of-zeros.md)
 - [Identity theorem for agreement on a sequence](identity-theorem-for-agreement-on-a-sequence.md)
-- [Holomorphy and derivative of the principal logarithm on the slit plane](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Holomorphy and derivative of the principal logarithm on the slit plane](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Expansion

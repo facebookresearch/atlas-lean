@@ -20,7 +20,7 @@ Thus $\sin(sB)/B$ denotes a bounded spectral multiplier, not multiplication by a
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/projection-valued-measures.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/powers-and-roots/real-square-root/sqrt.md)
 
 ## Sources
 

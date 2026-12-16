@@ -40,7 +40,7 @@ Neither case treats a logarithmic primitive at exponent $-1$.
 - [Fundamental theorem of contour integration](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 
 ## Sources
 

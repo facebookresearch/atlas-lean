@@ -32,7 +32,7 @@ The addition formulas for [sine](https://github.com/leanprover-community/mathlib
 
 ## Related topics
 
-- [Power series of the exponential function](../real-exponential-power-series.md)
+- [Power series of the exponential function](../exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Sources
 

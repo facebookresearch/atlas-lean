@@ -25,7 +25,7 @@ Since $ba_0>0$, this denominator is positive exactly when $Q>\Lambda$. On that b
 - [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
 - [Leading-order effective strong coupling](leading-order-strong-coupling.md)
 - [Evolving a one-loop coupling from a reference measurement](one-loop-reference-step.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-logarithm/log.md)
 
 ## Sources
 

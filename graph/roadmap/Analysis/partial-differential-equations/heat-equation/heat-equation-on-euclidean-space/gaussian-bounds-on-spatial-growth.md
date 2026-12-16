@@ -11,7 +11,7 @@ where $|x|$ is the Euclidean norm. For a field $u(t,x)$ the bound is uniform on 
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Sources
 

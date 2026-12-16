@@ -11,7 +11,7 @@ holds exactly when $u=\ln r$ and $v=\theta+2\pi k$ for some integer $k$.
 ## Depends on
 
 - [Complex exponential in real coordinates](complex-exponential-in-real-coordinates.md)
-- [Real logarithm](../real-logarithm/log.md)
+- [Real logarithm](../exponential-and-logarithmic-functions/real-logarithm/log.md)
 
 ## Proof depends on
 

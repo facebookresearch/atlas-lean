@@ -13,7 +13,7 @@ where $\sinh t=(e^t-e^{-t})/2$.
 - [Dirichlet realization of a second-order ordinary differential expression](second-order-dirichlet-realization.md)
 - [Classical Green function for a second-order Dirichlet problem](classical-dirichlet-green-function.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 

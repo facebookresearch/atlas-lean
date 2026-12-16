@@ -8,7 +8,7 @@ In fact, each nonzero complex number is attained infinitely often in each of the
 
 ## Depends on
 
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the exponential is the entire function given by its power series; in particular its value at zero is one.
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md): the exponential is the entire function given by its power series; in particular its value at zero is one.
 - [Essential isolated singularity](is-essential-isolated-singularity-at.md): the function is holomorphic off the puncture, has no finite limit there, and its modulus does not tend to infinity.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the punctured disc is the open metric ball about zero with its center removed.
 

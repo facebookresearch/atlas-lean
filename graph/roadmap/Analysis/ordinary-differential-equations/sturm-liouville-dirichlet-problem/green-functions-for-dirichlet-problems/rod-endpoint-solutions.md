@@ -12,7 +12,7 @@ where $\sinh t=(e^t-e^{-t})/2$. Here $v(0)=0$, $w(1)=0$, and $vw'-v'w$ has the c
 
 - [Dirichlet realization of a second-order ordinary differential expression](second-order-dirichlet-realization.md)
 - [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md)
 
 ## Expansion
 

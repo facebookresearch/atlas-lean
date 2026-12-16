@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/powers-and-roots/real-powers/rpow.md)
 
 ## Proof depends on
 

@@ -8,4 +8,4 @@ For $z=x+iy$ with real coordinates $x$ and $y$, its modulus is $|z|=\sqrt{x^2+y^
 
 ## Related topics
 
-- [Real square root](../real-square-root/sqrt.md)
+- [Real square root](../../powers-and-roots/real-square-root/sqrt.md)

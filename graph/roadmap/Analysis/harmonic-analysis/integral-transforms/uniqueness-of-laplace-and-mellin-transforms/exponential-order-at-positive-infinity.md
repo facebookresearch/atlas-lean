@@ -9,7 +9,7 @@ The exponent $c$ is a rate for this bound, not necessarily the least such rate. 
 ## Related topics
 
 - [Convergence of the Laplace transform under exponential growth](../laplace-transform/laplace-convergent-of-is-big-o-exp.md): existence uses local integrability in addition to the bound at infinity.
-- [Bounded functions have exponential growth](../../../special-functions/elementary-transcendental-functions/gaussian-domination-of-exponential-growth/of-bounded.md): that page uses a global bound on the full real line instead.
+- [Bounded functions have exponential growth](../../../special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/gaussian-domination-of-exponential-growth/of-bounded.md): that page uses a global bound on the full real line instead.
 
 ## Sources
 

@@ -21,3 +21,7 @@
 - [Softmax minimizes entropy Regularized Cost](softmax-minimizes-entropy-regularized-co.md)
 - [Tendsto softmax neg div at Top](tendsto-softmax-neg-div-at-top.md)
 - [Tendsto softmax neg div nhds GT zero](tendsto-softmax-neg-div-nhds-gt-zero.md)
+
+## Limits of the scaled log-mean-exp
+
+- [Log Sum Exp Limits](tendsto-neg-one-div-mul-log-mean-exp.md)

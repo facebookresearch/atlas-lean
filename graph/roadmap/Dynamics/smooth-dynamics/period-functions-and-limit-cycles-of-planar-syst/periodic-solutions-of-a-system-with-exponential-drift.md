@@ -11,7 +11,7 @@ Its only periodic solutions are the two constant ones, $(x(t),y(t))=(0,0)$ and $
 ## Depends on
 
 - [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md): a closed trajectory is the image of a nonconstant periodic solution.
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the exponential here is real.
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/real-exponential-power-series.md): the exponential here is real.
 
 ## Proof depends on
 

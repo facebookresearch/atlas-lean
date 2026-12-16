@@ -23,7 +23,7 @@ Missing: the compact-uniform power-model coefficient estimate for the exponent r
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-and-logarithmic-functions/principal-logarithm-holomorphic.md)
 - [Stirling expansion in a complex sector](../../singularity-analysis/transfer-theorems/sectorial-stirling-expansion.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 
