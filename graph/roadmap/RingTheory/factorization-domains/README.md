@@ -1,5 +1,4 @@
 # Factorization in integral domains
-- [Repeated factors in polynomial derivatives and Wronskians](repeated-factors-in-derivatives-and-wronskians/README.md)
 
 Unique factorization domains and monoids, principal ideal domains, Euclidean and Bézout domains, multiplicities and radicals of elements, contents of polynomials and Gauss's lemma, and criteria for factoriality and irreducibility over integral domains. Divisibility and GCD monoids as such are under algebra; factorization of ideals in Dedekind domains is under Dedekind domains.
 
@@ -8,5 +7,6 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [Principal ideal ring and principal ideal domain](principal-ideal-ring.md)
 - [A Euclidean domain in the classical sense that is not a field has a universal side divisor](euclidean-domain-has-universal-side-divisor.md)
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
+- [Repeated factors in polynomial derivatives and Wronskians](repeated-factors-in-derivatives-and-wronskians/README.md)
 - [A principal ideal domain with no ℕ-valued Euclidean function](principal-ideal-domain-that-is-not-euclidean.md)
 - [Every principal ideal domain is a unique factorization domain](principal-ideal-domain-is-unique-factorization-domain.md)
