@@ -18,6 +18,14 @@ task that no pull request in progress claims, checks that one task with a
 single search, and claims it by opening a draft pull request. No picker lists
 pull requests or issues.
 
+```mermaid
+flowchart LR
+  build["Build of main"] --> tasks["tasks.json.gz<br/>the job list"] --> picker["Picker"]
+  prs["Open pull requests"] --> wip["in-progress.json.gz<br/>the work under way"] --> picker
+  picker -->|"a task"| author["Author"] -->|"opens"| draft["Draft pull request<br/>the claim"]
+  draft -.-> prs
+```
+
 ## Picking a task
 
 `python3 scripts/graph/next_task.py --json`:
@@ -60,7 +68,9 @@ pull requests or issues.
    the same way, by its first task, against pull requests by other authors.
 
 The picker writes nothing. It works without a token; with one, it sends it only
-to the GitHub API.
+to the GitHub API. It never offers a merge task, which maintainers assign
+([Merge tasks](../infra/merging.md#merge-tasks)); `--merge` shows who holds
+each area.
 
 ## Claim the work you start
 

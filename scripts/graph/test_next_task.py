@@ -53,9 +53,9 @@ def tasks_json():
                             NOW - timedelta(minutes=30))
 
 
-def progress_json(*prs, now=NOW):
+def progress_json(*prs, now=NOW, entries=None):
     return work_in_progress.index(FakeGitHub(list(prs)), tasks_json(), None, None, None, {"viviencabannes", "akiezun"},
-                            now)
+                                  now, entries=entries)
 
 
 class Picker(unittest.TestCase):
@@ -414,6 +414,56 @@ class Order(Picker):
         self.assertEqual((code, report), (1, None))
         self.assertEqual(self.pick("--allow-stale", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
                          "takeover")
+
+
+class MergeTasks(Picker):
+    def test_merge_lists_each_areas_holder_with_no_token_and_merge_tasks_are_never_offered(self):
+        self.write(progress_json(pr(20, author="akiezun", branch="merge/lean/adam", created=ago(hours=2)),
+                                 pr(21, author="akiezun", branch="merge/graph/old", created=ago(hours=30)),  # lapsed
+                                 pr(4, author="other"),
+                                 *[pr(n, verdicts=[("akiezun", "APPROVED", ago(hours=1), f"{n:040x}")],
+                                      created=ago(hours=hours)) for n, hours in ((5, 1), (6, 9))],
+                                 entries={"MathlibExt/": "lean", "graph/": "graph"}))
+        with mock.patch.object(next_task, "github_token", side_effect=AssertionError("no token is read")):
+            code, report, _ = self.pick("--merge")
+        self.assertEqual((code, report["merge_tasks"]),
+                         (0, {"graph": None, "lean": {"pr": 20, "author": "akiezun", "since": ago(hours=2)},
+                              "other": None}))
+        self.assertEqual(self.calls, [])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(next_task.main(["--data", str(self.data), "--merge"]), 0)
+        self.assertIn("  lean: #20 by akiezun since 2026-12-15T10:00:00Z", out.getvalue())
+        self.assertIn("  graph: free", out.getvalue())
+        # --ready: the ready-to-merge pull requests, the longest waiting first, one number a line.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(next_task.main(["--data", str(self.data), "--merge", "--ready"]), 0)
+        self.assertEqual(out.getvalue(), "6\n5\n")
+        self.assertEqual(self.pick("--merge", "--ready")[1]["ready"], [6, 5])
+        # Otherwise neither the merge task nor anything else of it is offered, as yours, a review or a takeover.
+        self.answers["viewer"] = ("akiezun", "WRITE", "repo")
+        self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertFalse({20, 21} & {row.get("number") for row in report["next"]})
+        lapsed = progress_json(pr(21, author="akiezun", branch="merge/graph/old", created=ago(hours=30)),
+                               entries={"graph/": "graph"})
+        self.assertEqual(next_task.reviews(lapsed, {"me"}, 5), [])  # a lapsed merge task is never offered for review
+        # A holder whose author is no login is refused before anything is printed; a list written before merge tasks
+        # lists none, and says so.
+        broken = progress_json()
+        broken["merge_tasks"] = {"lean": {"pr": 20, "author": "a\x1b[2Jb", "since": ago(hours=1)}}
+        self.write(broken)
+        self.assertEqual(self.pick("--merge")[0], 1)
+        older = progress_json()
+        del older["merge_tasks"]
+        self.write(older)
+        code, report, err = self.pick("--merge")
+        self.assertEqual((code, report["merge_tasks"]), (0, None))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            next_task.main(["--data", str(self.data), "--merge"])
+        self.assertEqual(out.getvalue(), "Merge tasks: unknown (the in-progress list was written before merge tasks)\n")
 
 
 class Search(Picker):
