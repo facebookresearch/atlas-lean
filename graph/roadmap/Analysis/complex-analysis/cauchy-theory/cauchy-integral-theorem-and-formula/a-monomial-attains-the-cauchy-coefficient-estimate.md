@@ -12,7 +12,7 @@ is such that the supremum of $|f|$ on that circle is $M$ and $|c_n|=M/r^n$.
 
 - [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): the function is holomorphic on a neighborhood of the closed disc, not merely at the center.
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the domain of holomorphy contains the circle on which the data are bounded.
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): the prescribed quantity is the boundary supremum norm.
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md): the prescribed quantity is the boundary supremum norm.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): in powers of the translated variable the displayed polynomial has coefficient $M/r^n$ in degree $n$.
 
 ## Proof depends on

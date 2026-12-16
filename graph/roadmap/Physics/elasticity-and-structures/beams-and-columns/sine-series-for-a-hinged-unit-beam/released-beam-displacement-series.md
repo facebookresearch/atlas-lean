@@ -15,7 +15,7 @@ equals $f(x)$ for $0<x<1$. The angular frequencies $a^2n^2\pi^2$ are the square 
 - [Hinged unit beam released from rest](hinged-unit-beam-released-from-rest.md)
 - [Simply supported beam mode](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode.md)
 - [Modal frequency of a simply supported beam](../beam-modes-simply-supported-mode-and-clamped-fre/beam-freq.md)
-- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the modes are summed in increasing order of $n$.
+- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): the modes are summed in increasing order of $n$.
 
 ## Proof depends on
 

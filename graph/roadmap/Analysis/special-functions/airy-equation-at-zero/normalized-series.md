@@ -12,7 +12,7 @@ The sums are taken for real $x$ near $0$; an empty product has value $1$.
 ## Depends on
 
 - [Airy’s ordinary differential equation](airy-equation.md)
-- [Convergence of a series in order](../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Sources
 

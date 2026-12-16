@@ -19,7 +19,7 @@ $$
 - [Cosine coefficient of a cable profile](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/mode-coeff.md): here $a_n$ is $2/L$ times the unnormalized integral against the mode.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
 - [Real Exp Solution](../../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the time-dependent factor in each positive-frequency term.
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the sum is the limit of the partial sums in increasing mode number.
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): the sum is the limit of the partial sums in increasing mode number.
 
 ## Sources
 

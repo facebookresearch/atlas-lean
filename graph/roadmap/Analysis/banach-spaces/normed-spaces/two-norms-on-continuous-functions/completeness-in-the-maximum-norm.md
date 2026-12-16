@@ -6,7 +6,7 @@ For real $a\le b$, let $I=[a,b]$ and consider $C(I)$, the complex-valued continu
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../normed-space.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on

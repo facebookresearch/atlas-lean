@@ -7,12 +7,12 @@ Let $D_b$ be the domain of convergence of a complex Laurent series $\sum_{k\in\m
 - [Log-modulus fibres](log-modulus-fibre.md)
 - [Domain of absolute convergence of a Laurent series](laurent-convergence-domain.md)
 - [Convex set](../../../../../Geometry/convex-geometry/convex-set.md)
-- [Normal convergence of a series of functions on a set](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/converges-normally-on.md)
+- [Normal convergence of a series of functions on a set](../../../../../Analysis/sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/converges-normally-on.md)
 
 ## Proof depends on
 
 - [Analytic On Nhd of tendsto Locally Uniformly On](../../../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/analytic-on-nhd-of-tendsto-locally-unifo.md)
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../../Analysis/sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ Thus on these continuous functions the maximum norm is stronger than the integra
 - [Integral inner product on continuous functions](integral-inner-product-on-continuous-functions.md)
 - [Domination by a stronger norm](comparison-by-a-stronger-norm.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on

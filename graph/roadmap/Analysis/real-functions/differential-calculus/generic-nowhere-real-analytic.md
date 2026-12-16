@@ -31,7 +31,7 @@ By Baire's theorem the intersection $G$ of the complements of these countably ma
 ## Depends on
 
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Supremum norm on a set](../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md)
 
 ## Proof depends on
 

@@ -11,7 +11,7 @@ Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ co
 - [Rational Functions](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
 - [Finite Local Ring](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/finite-local-ring.md): a rational function has no pole at a finite point precisely when it is regular there.
 - [Infinity Local Ring](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/infinity-local-ring.md): regularity is also required at infinity if infinity is not an allowed pole.
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
+- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
 
 ## Proof depends on
 

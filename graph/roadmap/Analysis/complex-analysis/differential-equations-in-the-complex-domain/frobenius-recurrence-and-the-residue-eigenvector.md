@@ -18,7 +18,7 @@ In particular $A_0v_0=\alpha v_0$: the exponent is an eigenvalue of the residue,
 
 ## Proof depends on
 
-- [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
+- [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
 
 ## Expansion
 
