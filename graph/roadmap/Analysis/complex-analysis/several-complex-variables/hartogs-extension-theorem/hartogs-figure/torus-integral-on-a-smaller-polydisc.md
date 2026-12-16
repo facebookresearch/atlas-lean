@@ -22,4 +22,4 @@ Attach the holomorphic dependence under the product contour integral in the shel
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.1, Theorem 2.1.4 and Figure 2.2, p. 49, proof on pp. 49–50; §1.2, iterated Cauchy formula on pp. 18–19.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.1, Theorem 2.1.4 and Figure 2.2, p. 49, proof on pp. 49–50; §1.1, Theorem 1.1.4, p. 16 (the multi-index notation is on p. 19).
