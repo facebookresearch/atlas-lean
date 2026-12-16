@@ -22,7 +22,8 @@ with multiplication by $p$ gives the analogous witness in degree zero.
 
 ## Expansion
 
-- Prove that $B_2^{2p^n}$, the stunted classifying space of $\mathbb Z/(p)$, is [partially type $n$](strongly-type-n-and-the-smith-construction/stunted-classifying-space-partially-type-n.md) (Ravenel, 1992, Lemma 6.2.6).
+- Prove that for odd $p$, $B_2^{2p^n}$, the stunted classifying space of $\mathbb Z/(p)$, is [partially type $n$](strongly-type-n-and-the-smith-construction/stunted-classifying-space-partially-type-n.md) (Ravenel, 1992, Lemma 6.2.6 and its proof).
+- Prove that at $p=2$, $B_2^{2^{n+1}}$ is [partially type $n$](strongly-type-n-and-the-smith-construction/stunted-classifying-space-partially-type-n.md) (stated without proof in Ravenel, 1992, Lemma 6.2.6).
 - Prove that for a partially type $n$ spectrum $X$ and all sufficiently large $\ell$, the Smith summand $e_V(X^{(\ell k_V)})$ is [strongly type $n$](strongly-type-n-and-the-smith-construction/smith-summand-strongly-type-n.md) (Ravenel, 1992, Theorem C.3.2).
 - Prove that this strongly type $n$ summand is not contractible (used without proof in Ravenel, 1992, Appendix C, opening of Section C.3).
 - Prove that for strongly type $n$ $Y$ and $R=DY\wedge Y$ there is a constant $c$ with $\mathrm{Ext}_A^{s,t}(H^*(R),\mathbb F_p)=0$ whenever $s>c+(t-s)/(2p^n-2)$ (used without proof in Ravenel, 1992, Lemma 6.3.1, citing J. F. Adams and H. R. Margolis, 1971, "Modules over the Steenrod algebra"; D. W. Anderson and D. M. Davis, 1973, "A vanishing theorem in homological algebra"; and H. R. Miller and C. Wilkerson, 1981, "Vanishing lines for modules over the Steenrod algebra").
