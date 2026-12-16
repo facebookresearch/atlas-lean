@@ -23,6 +23,7 @@ Validity here is with respect to the standard interpretation over $\mathbb{N}$, 
 
 - [Model checking for $\mathrm{SL}_{\mathbb{N}}$ is decidable](model-checking-for-sl-n-is-decidable.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Variable assignment](../../../databases/conjunctive-queries/conjunctive-queries-and-the-chandra-merlin-theor/assign.md)
 
 ## Expansion
 
@@ -30,7 +31,7 @@ Validity here is with respect to the standard interpretation over $\mathbb{N}$, 
 - Define the translation $A \mapsto A^{\square\circ}$ from $\Pi^0_1$ formulas of Peano arithmetic to $\mathrm{SL}_{\mathbb{N}}$ formulas (Ito and Tatsuta, 2026, Definitions 4.4 and 5.2).
 - Prove that a $\Pi^0_1$ formula $A$ of Peano arithmetic is valid in the standard model if and only if $A^{\square\circ}$ is valid in the standard interpretation of $\mathrm{SL}_{\mathbb{N}}$ (Ito and Tatsuta, 2026, Theorem 5.4).
 - Prove that the translation $A \mapsto A^{\square\circ}$ is computable (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
-- Prove that finite variable assignments and finite heaps can be coded computably by natural numbers (used without proof in Ito and Tatsuta, 2026, proof of Proposition 7.9, citing Shoenfield, 1967, Chapter 6).
+- Prove that finite [variable assignments](../../../databases/conjunctive-queries/conjunctive-queries-and-the-chandra-merlin-theor/assign.md) and finite heaps can be coded computably by natural numbers (used without proof in Ito and Tatsuta, 2026, proof of Proposition 7.9, citing Shoenfield, 1967, Chapter 6).
 - Prove that the complement of the [halting problem](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md) is a [$\Pi^0_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) set (used without proof in Ito and Tatsuta, 2026, proof of Corollary 5.5, citing Shoenfield, 1967).
 
 ## Sources
