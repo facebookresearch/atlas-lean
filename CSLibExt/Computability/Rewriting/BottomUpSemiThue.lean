@@ -122,7 +122,7 @@ end MarkedWord
 
 /-- **Marked steps.** A marked step consists of a marked prefix $\bar x$ and a marked factor
 $\bar u$, both lists of letters with their marks, a word $v$, and a marked suffix $\bar z$, a
-marked word, so ending with the marked end symbol $\#$. It is a step with the rule $u \to v$,
+marked word, which ends with the marked end symbol $\#$. It is a step with the rule $u \to v$,
 where $u$ is the word of the letters of $\bar u$, and it rewrites its source, the marked word
 $\bar x \bar u \bar z$, into its target, the marked word $\bar x\, v\, (\bar z \odot M)$: the
 letters of $\bar x$ keep their marks, the letters of $v$ get mark $0$, and every mark $m$ of
@@ -183,10 +183,9 @@ def target (m : MarkedStep α) : MarkedWord α :=
   ⟨m.pre ++ m.rhs.map (fun a ↦ (a, 0)) ++ (m.post.raise m.bound).letters,
     (m.post.raise m.bound).endMark⟩
 
-/-- **Weakly bottom-up marked steps.** The marked step $(\bar x, \bar u, v, \bar z)$ satisfies
-Definition 3.7 of the source when, if $\bar u$ is nonempty (the left side $u$ is nonempty), the
-first letter of $\bar u$ has mark $0$, and, if $\bar u$ is empty, every letter of $\bar x$ has
-mark $0$.
+/-- **Weakly bottom-up marked steps.** The marked step $(\bar x, \bar u, v, \bar z)$ is weakly
+bottom-up when, if $\bar u$ is nonempty (the left side $u$ is nonempty), the first letter of
+$\bar u$ has mark $0$, and, if $\bar u$ is empty, every letter of $\bar x$ has mark $0$.
 
 Source: I. Durand and G. Sénizergues, "Bottom-up rewriting for words and terms", *Journal of
 Symbolic Computation* 67:93–121, 2015, doi:10.1016/j.jsc.2014.06.001; read in
@@ -234,7 +233,7 @@ def stepAt (w : MarkedWord α) (μ : ℕ × Rule α) : MarkedStep α where
 /-- **The marked derivation of a list of steps.** For a marked word $\bar s_0$ and steps
 $\mu_1, \dots, \mu_n$, each a position and a rule, the marked steps
 $\bar\mu_1, \dots, \bar\mu_n$, where $\bar\mu_i$ is the marked step of $\mu_i$ at
-$\bar s_{i-1}$, as defined above, and $\bar s_i$ is the marked word that $\bar\mu_i$ produces.
+$\bar s_{i-1}$ and $\bar s_i$ is the marked word that $\bar\mu_i$ produces.
 
 Source: I. Durand and G. Sénizergues, "Bottom-up rewriting for words and terms", *Journal of
 Symbolic Computation* 67:93–121, 2015, doi:10.1016/j.jsc.2014.06.001; read in
@@ -247,7 +246,7 @@ def markedSteps : MarkedWord α → List (ℕ × Rule α) → List (MarkedStep �
 $\mu_1, \dots, \mu_n$, each a position and a rule, the marked words
 $\bar s_0, \bar s_1, \dots, \bar s_n$: the starting marked word $\bar s_0$ and, for
 $1 \le i \le n$, the marked word $\bar s_i$ produced by the $i$-th step of the marked
-derivation of $\mu_1, \dots, \mu_n$ from $\bar s_0$, as defined above.
+derivation of $\mu_1, \dots, \mu_n$ from $\bar s_0$.
 
 Source: I. Durand and G. Sénizergues, "Bottom-up rewriting for words and terms", *Journal of
 Symbolic Computation* 67:93–121, 2015, doi:10.1016/j.jsc.2014.06.001; read in
@@ -260,11 +259,10 @@ end MarkedWord
 /-! ### Bottom-up derivations and systems -/
 
 /-- **Weakly bottom-up derivations.** A derivation from a word $s$ with steps
-$\mu_1, \dots, \mu_n$, each a position and a rule, is weakly bottom-up when the marked derivation
-of these steps from the unmarked word $s\#$ (all marks $0$) is weakly bottom-up: each of its
-marked steps $(\bar x, \bar u, v, \bar z)$ satisfies Definition 3.7 of the source, that is, the
-first letter of $\bar u$ has mark $0$ when $u$ is nonempty, and every letter of $\bar x$ has mark
-$0$ when $u$ is empty.
+$\mu_1, \dots, \mu_n$, each a position and a rule, is weakly bottom-up when every marked step
+$(\bar x, \bar u, v, \bar z)$ of the marked derivation of these steps from the unmarked word
+$s\#$ (all marks $0$) is weakly bottom-up, that is, the first letter of $\bar u$ has mark $0$
+when $u$ is nonempty, and every letter of $\bar x$ has mark $0$ when $u$ is empty.
 
 Source: I. Durand and G. Sénizergues, "Bottom-up rewriting for words and terms", *Journal of
 Symbolic Computation* 67:93–121, 2015, doi:10.1016/j.jsc.2014.06.001; read in
@@ -338,7 +336,7 @@ def LengthIncreasing (R : List (Rule α)) : Prop :=
   ∀ r ∈ R, r.1.length ≤ r.2.length
 
 /-- **Left-basic semi-Thue systems.** A list of rules $R$ is left-basic when it satisfies the
-conditions C1 and C2 of Sénizergues: for all rules $(u, v)$ and $(u', v')$ of $R$ and all words
+conditions C1 and C2: for all rules $(u, v)$ and $(u', v')$ of $R$ and all words
 $x, y$,
 
 * (C1) if $v = x u' y$, then $x$ and $y$ are empty: a left side occurs in a right side only as

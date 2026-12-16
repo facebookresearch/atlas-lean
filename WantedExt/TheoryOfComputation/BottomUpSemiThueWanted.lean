@@ -37,7 +37,7 @@ set_option autoImplicit false
 namespace Cslib.Decidability.Rewriting
 
 /-- **Inverses of left-basic semi-Thue systems are $\mathrm{BU}^-(1)$.** Let $R$ be a list of rules
-over an alphabet $\alpha$ that is left-basic: it satisfies Sénizergues' conditions C1 and C2
+over an alphabet $\alpha$ that is left-basic: it satisfies the conditions C1 and C2
 (for all rules $(u, v)$, $(u', v')$ of $R$ and all words $x, y$: $v = x u' y$ implies that $x$ and
 $y$ are empty, and $x v = u' y$ implies that $y$ is empty or $|y| \ge |v|$). Then the inverse of
 $R$, the list of the rules $(v, u)$ for the rules $(u, v)$ of $R$, is $\mathrm{BU}^-(1)$: any two
