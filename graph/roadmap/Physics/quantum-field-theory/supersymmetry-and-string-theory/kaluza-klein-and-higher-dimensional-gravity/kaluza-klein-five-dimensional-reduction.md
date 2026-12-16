@@ -52,5 +52,5 @@ The theorem is a statement about Lorentzian metrics on $M\times S^1$. It does no
 
 ## Sources
 
-- J. M. Overduin and P. S. Wesson, "Kaluza–Klein gravity", *Physics Reports* 283 (1997), 303–378 ([arXiv:gr-qc/9805018v1](https://arxiv.org/abs/gr-qc/9805018v1)), §§3.2–3.4, equations (4)–(9) (uses signature $(+,-,-,-)$, giving the opposite sign on the $\phi$-derivative term of equation (6) relative to the $(-,+,+,+)$ convention on this page).
+- J. M. Overduin and P. S. Wesson, "Kaluza–Klein gravity", *Physics Reports* 283 (1997), 303–378 ([arXiv:gr-qc/9805018v1](https://arxiv.org/abs/gr-qc/9805018v1)), §§3.2–3.4, equations (4)–(9) (equation (6) there prints the opposite sign on the $\phi$-derivative term of the first equation; that source slip does not come from their $(+,-,-,-)$ signature, and the sign on this page is the one the reduction gives, while their opposite sign on the Maxwell term comes from their opposite sign convention for $T^{\mathrm{EM}}_{\mu\nu}$).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.4 (not read; unverified).
