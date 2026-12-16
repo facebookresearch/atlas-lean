@@ -64,7 +64,9 @@ theorem verify_iff (i : MinimumFillInInstance) (k : ℕ) (l : List (Fin i.1)) (A
   · rintro ⟨sz,added,perm,pe⟩
     exact ⟨⟨sz,added,perm⟩,(perfect_iff _ _ (lists_univ.mpr perm).1).mp pe⟩
 
-/-- **The actual generated edge list passes direct validation.**
+/-- **The actual generated edge list passes direct validation.** For `(k, l, A) = solve i`,
+`verify i k l A` returns `true`; that is, `A` has `k` entries, `NewEdges i A` holds, `l` is a
+permutation of all vertices, and `l` is perfect for `GraphAug i A`.
 
 Source: independent validation and `solve_spec`. -/
 theorem verify_solve (i : MinimumFillInInstance) :
