@@ -28,7 +28,7 @@ $$
 
 where $\exp$ is the
 [exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-and $P_t$ is invertible because $P_t \succeq \gamma \sum_i \mu_i u_i u_i^{\top} = (\gamma / d) I_d$.
+and $P_t$ is invertible.
 
 ## Depends on
 
@@ -42,5 +42,5 @@ None.
 
 ## Sources
 
-- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.1, the loss estimate and the distribution (5.1), p. 67, with John's exploration distribution from Theorem 5.1, p. 66. The source assumes that $\mathcal K$ spans $\mathbb R^d$ and rewrites it, by a change of coordinates it refers to Bubeck, Cesa-Bianchi and Kakade (2012) for, so that the minimal-volume ellipsoid enclosing its convex hull is the unit ball of some inner product; the definition takes $\mathcal K$ in that position, with the Euclidean inner product. It also takes $\gamma \le 1$, where the source takes $\eta, \gamma > 0$.
+- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.1, the loss estimate, with the invertibility of $P_t$, and the distribution (5.1), p. 67, with John's exploration distribution from Theorem 5.1, p. 66. The source assumes that $\mathcal K$ spans $\mathbb R^d$ and rewrites it, by a change of coordinates it refers to Bubeck, Cesa-Bianchi and Kakade (2012) for, so that the minimal-volume ellipsoid enclosing its convex hull is the unit ball of some inner product; the definition takes $\mathcal K$ in that position, with the Euclidean inner product. It also takes $\gamma \le 1$, where the source takes $\eta, \gamma > 0$.
 - S. Bubeck, N. Cesa-Bianchi and S. M. Kakade, *Towards Minimax Policies for Online Linear Optimization with Bandit Feedback*, Proceedings of the 25th Annual Conference on Learning Theory (COLT 2012), JMLR Workshop and Conference Proceedings 23 (2012); the version read is arXiv:1202.3079v1, Section 3, the preprocessing steps, whose step 4 notes that the contact points lie in the set of actions, and the estimate (1).
