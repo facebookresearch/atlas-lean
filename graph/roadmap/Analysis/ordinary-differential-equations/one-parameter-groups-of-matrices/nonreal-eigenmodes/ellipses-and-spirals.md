@@ -10,6 +10,7 @@ Here “winds around the origin” means that the direction $x(t)/\|x(t)\|$ make
 
 ## Depends on
 
+- [Homogeneous first-order system with constant matrix coefficients](../homogeneous-system-with-a-constant-coefficient-matrix.md)
 - [Matrix Operator](../../linear-systems-and-fundamental-matrices/matrix-operator.md)
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): eigenvalues here are for the complexified action.
 - [Types of a planar linearization](../../linear-systems-and-fundamental-matrices/linear-type.md): center, stable focus and unstable focus are the corresponding spectral types.

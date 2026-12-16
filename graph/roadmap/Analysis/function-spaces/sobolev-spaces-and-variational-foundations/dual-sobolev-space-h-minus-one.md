@@ -25,9 +25,9 @@ with continuous and dense embeddings, where $g \in L^2(U)$ acts on $v \in H^1_0(
 
 ## Proof depends on
 
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 - [Completeness of Sobolev spaces on open domains](completeness-of-sobolev-spaces-on-domains.md)
 - [Sobolev space $H^1_0(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
-- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 
 ## Sources
 

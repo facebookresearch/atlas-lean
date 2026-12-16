@@ -8,6 +8,7 @@ For $n=2$, every real solution is $C u+D w$ for real constants $C,D$.
 
 ## Depends on
 
+- [Homogeneous first-order system with constant matrix coefficients](../homogeneous-system-with-a-constant-coefficient-matrix.md)
 - [Matrix Operator](../../linear-systems-and-fundamental-matrices/matrix-operator.md): the real coefficient matrix acts on column vectors; on complex columns the same real entries are used.
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Exp Solution](../../stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md): the complex exponential path before taking its real and imaginary parts.
