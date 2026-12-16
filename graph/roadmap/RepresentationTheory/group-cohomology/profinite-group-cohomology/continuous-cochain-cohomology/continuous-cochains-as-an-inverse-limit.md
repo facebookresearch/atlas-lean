@@ -4,7 +4,7 @@ Let $G$ be a profinite group and $A$ a [compact](../../../../Topology/topologica
 
 ## Expansion
 
-- Prove that for $A = \varprojlim_{n \in \mathbb{N}} A_n$ with $(A_n)$ finite discrete $G$-modules whose transition maps are surjective, there is an isomorphism of complexes of abelian groups between the continuous homogeneous cochain complex $C^\bullet_{\mathrm{cts}}(G, A)$ of $A$ and the inverse limit over $n$ of the cochain complexes $C^\bullet(G, A_n)$ of the $A_n$, induced by the natural maps, in every degree $i \ge 0$ (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
+- Prove that a map $G^{i+1}\to A$ is continuous if and only if each composite $G^{i+1}\to A\to A_n$ is continuous, and that these composites commute with the coboundary maps (used without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 142).
 
 ## Depends on
 
