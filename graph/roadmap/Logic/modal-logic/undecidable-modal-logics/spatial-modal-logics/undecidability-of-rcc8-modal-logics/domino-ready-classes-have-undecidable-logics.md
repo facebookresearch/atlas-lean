@@ -6,9 +6,9 @@ The page assumes that the formulas of $\mathcal{L}_{\mathrm{RCC8}}$, over the va
 
 ## Remarks
 
-The source states: "Theorem 11. Let $\mathcal{S} \subseteq \mathcal{RS}$ such that some $\mathfrak{R} \in \mathcal{S}$ is domino ready. Then $L_{\mathsf{RCC8}}(\mathcal{S})$ is undecidable." (p. 20), after "We have thus proved the following theorem." (p. 20), and says that the proof "is by reduction of the domino problem that requires tiling of the first quadrant of the plane to the satisfiability of $\mathcal{L}_{\mathsf{RCC8}}$ formulas." (p. 13). It defines neither a coding of formulas nor undecidability; the page adds the coding and the reading of undecidability above.
+The page states Theorem 11 of the source (p. 20), which concludes the source's reduction from the quadrant tiling (domino) problem to the satisfiability problem for $\mathcal{L}_{\mathsf{RCC8}}$, announced on p. 13. It defines neither a coding of formulas nor undecidability; the page adds the coding and the reading of undecidability above.
 
-The source's claims beyond the statement above. "For example, region structures that are obtained by choosing all closed circles or ellipses as regions are easily seen to be domino ready, but they do not satisfy the condition from Theorem 5." (p. 21).
+The source's claims beyond the statement above. Region structures whose regions are all closed circles, or all closed ellipses, are domino ready, which the source calls easy to see, but they fail the condition of Theorem 5 (p. 21).
 
 ## Depends on
 

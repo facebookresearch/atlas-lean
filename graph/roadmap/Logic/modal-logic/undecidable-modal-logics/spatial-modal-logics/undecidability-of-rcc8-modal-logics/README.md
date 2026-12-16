@@ -1,9 +1,9 @@
 # Undecidability of modal logics of RCC8 relations
 
-The modal logic of the RCC8 relations is undecidable over every class of region structures with a domino-ready member, in particular over every class that contains a region structure of $\mathbb{R}^n$ in which all closed hyper-rectangles are regions. This covers the logics of all region structures, of the regular closed regions of all topological spaces, and of the regular closed, convex or rectangular regions of $\mathbb{R}^n$ for every $n \geq 1$, together with their substructure logics. The proof reduces the domino problem for the first quadrant of the plane to satisfiability.
+The modal logic of the RCC8 relations is undecidable over every class of region structures with a domino-ready member, in particular over every class that contains a region structure of $\mathbb{R}^n$ in which all closed hyper-rectangles are regions. This covers the logics of all region structures, of the regular closed regions of all topological spaces, and of the regular closed, convex or rectangular regions of $\mathbb{R}^n$ for every $n \geq 1$, together with their substructure logics. The proof reduces the quadrant tiling (domino) problem to satisfiability.
 
 - [General region structures](general-region-structures.md)
-- [Every concrete region structure is a general region structure](concrete-region-structures-are-general.md)
+- [Concrete region structures are general region structures](concrete-region-structures-are-general.md)
 - [Logics of substructures of region structures](substructure-logics.md)
 - [Domino-ready region structures](domino-ready-region-structures.md)
 - [The reduction formula of a domino system](domino-reduction-formula.md)
@@ -14,7 +14,7 @@ The modal logic of the RCC8 relations is undecidable over every class of region 
 - [The logic of a class containing a region structure of ℝⁿ with all closed hyper-rectangles is undecidable](classes-with-all-rectangles-have-undecidable-logics.md)
 - [RCC8 logics over all region structures, TOP and Euclidean regions, and their substructure logics, are undecidable](standard-rcc8-logics-are-undecidable.md)
 
-The same source states that the logics $L^{\mathrm{fin}}_{\mathrm{RCC8}}(\mathcal{S})$ of the finite substructures of the structures in a class $\mathcal{S}$ of general region structures are undecidable whenever $\mathcal{S}$ contains $\mathfrak{R}(\mathbb{R}^n, \mathbb{R}^n_{\mathrm{rect}})$ for some $n \geq 1$ (Theorem 19), by a reduction of a domino problem for finite triangles. For $n = 1$ the region structures of closed intervals are interval structures, so the results apply to interval temporal logics, including substructure logics that the undecidability proofs of Halpern and Shoham do not cover.
+The same source states that the logics $L^{\mathrm{fin}}_{\mathrm{RCC8}}(\mathcal{S})$ of the finite substructures of the structures in a class $\mathcal{S}$ of general region structures are undecidable whenever $\mathcal{S}$ contains $\mathfrak{R}(\mathbb{R}^n, \mathbb{R}^n_{\mathrm{rect}})$ for some $n \geq 1$ (Theorem 19), by a reduction of a domino problem for finite triangles. For $n = 1$ the region structures of closed intervals are interval structures, so the results apply to interval temporal logics, including substructure logics to which Halpern and Shoham's undecidability proofs do not apply.
 
 ## Sources
 

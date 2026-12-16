@@ -4,7 +4,7 @@ Let $\mathcal{D} = (T, H, V)$ be a domino system and $\varphi_{\mathcal{D}}$ its
 
 ## Remarks
 
-The source states: "Lemma 8. If the formula $\varphi_{\mathcal{D}}$ is satisfiable, then the domino system $\mathcal{D}$ has a solution." and "Observe that this lemma does not assume anything about the involved region model." (p. 16), and defines a solution: "We say that $\mathcal{D}$ tiles the first quadrant of the plane iff there exists a mapping $\tau : \mathbb{N}^2 \to T$ such that, for all $(x, y) \in \mathbb{N}^2$:", followed by the items "if $\tau(x, y) = t$ and $\tau(x + 1, y) = t'$, then $(t, t') \in H$" and "if $\tau(x, y) = t$ and $\tau(x, y + 1) = t'$, then $(t, t') \in V$", and "Such a mapping $\tau$ is called a solution for $\mathcal{D}$." (p. 13). Its proof applies the composition table "which applies to all region structures by Theorem 1" (p. 16).
+The page states Lemma 8 of the source (p. 16), which the source notes holds for any region model whatsoever (p. 16), with solutions of domino systems as in its Definition 7 (p. 13). Its proof uses the composition table, valid in every region structure by Theorem 1 (p. 16).
 
 ## Depends on
 
@@ -14,7 +14,7 @@ The source states: "Lemma 8. If the formula $\varphi_{\mathcal{D}}$ is satisfiab
 
 ## Proof depends on
 
-- [Every concrete region structure is a general region structure](concrete-region-structures-are-general.md)
+- [Concrete region structures are general region structures](concrete-region-structures-are-general.md)
 - [Diagonal enumeration of the quadrant grid](../../products-of-modal-logics/diagonal-enumeration-of-the-quadrant-grid.md)
 
 ## Sources
