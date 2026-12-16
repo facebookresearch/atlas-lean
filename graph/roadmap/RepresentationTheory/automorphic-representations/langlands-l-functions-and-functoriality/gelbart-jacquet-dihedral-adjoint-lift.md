@@ -14,6 +14,7 @@ whose local components $A_v$ are [local adjoint lifts](gelbart-jacquet-local-adj
 
 - [Automorphic forms, cusp forms and automorphic representations](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md)
 - [Local adjoint lift and its defining factors](gelbart-jacquet-local-adjoint-lift.md)
+- [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
 
 ## Proof depends on
 
