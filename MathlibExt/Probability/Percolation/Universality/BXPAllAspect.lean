@@ -268,8 +268,8 @@ theorem bxa_boxCrossingProperty_all
       c ≤ halfMeasure.real (horizontalCrossingEvent 0 ((k0 : ℤ) * n) 0 n) := by
     intro n hn
     have := rai_cross_lb halfMeasure hpa hn hβ hγ (hseed n hn)
-      (cti_h2box_discharge (hmeas2box n hn) (h2box n hn))
-      (cti_hband_discharge (hmeasband n hn) (hband n hn)) k0 hk1
+      (fun k _ => cti_h2box_discharge (hmeas2box n hn) (h2box n hn) k)
+      (fun k _ => cti_hband_discharge (hmeasband n hn) (hband n hn) k) k0 hk1
     rwa [rai_cross_def] at this
   refine rba_bxp_of_uniform_seed halfMeasure ρ hρ 1 c hc ?_ ?_
   · intro n τ hn1

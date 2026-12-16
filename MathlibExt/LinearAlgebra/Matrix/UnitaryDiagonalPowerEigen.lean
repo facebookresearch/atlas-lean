@@ -37,7 +37,7 @@ theorem norm_eq_one_of_det_diagonal_pow_sub_eq_zero {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℂ)
     (hA : A.conjTranspose * A = 1)
     (m : Fin n → ℕ) (hm : ∀ i, 0 < m i)
-    (z : ℂ) (_hz : z ≠ 0)
+    (z : ℂ)
     (hdet : (diagonal (fun i => z ^ m i) - A).det = 0) :
     ‖z‖ = 1 := by
   set D := diagonal (fun i => z ^ m i)
