@@ -252,7 +252,7 @@ private theorem acyclicMaps_add_root_mapsTo {α : Type*} [Fintype α] [Decidable
       omega
 
 private theorem acyclicMaps_add_root_fiber {α : Type*} [Fintype α] [DecidableEq α]
-    {U R : Finset α} {r : α} (_hRU : R ⊆ U) (hrR : r ∈ R)
+    {U R : Finset α} {r : α} (hrR : r ∈ R)
     {S : Finset α} (hSU : S ⊆ U \ R)
     {g : α → α} (hg : g ∈ acyclicMaps (U.erase r) ((R.erase r) ∪ S)) :
     (U \ R).filter (fun x => bwd r S g x = r) = S := by
@@ -329,7 +329,7 @@ private theorem card_acyclicMaps_eq_sum {α : Type*} [Fintype α] [DecidableEq �
       have hbwd : bwd r S g ∈ acyclicMaps U R :=
         acyclicMaps_add_root_mapsTo hRU hrR hS hgmem
       have hφbwd : φ (bwd r S g) = S :=
-        acyclicMaps_add_root_fiber hRU hrR hS hgmem
+        acyclicMaps_add_root_fiber hrR hS hgmem
       rw [Finset.mem_filter]
       exact ⟨Finset.mem_coe.mpr hbwd, hφbwd⟩
     · -- left inv: bwd (fwd f) = f for f in fiber
@@ -374,7 +374,7 @@ private theorem card_acyclicMaps_eq_sum {α : Type*} [Fintype α] [DecidableEq �
       obtain ⟨ga, gb, hg_rank, hgg⟩ := hg
       change fwd r U R (bwd r S g) = g
       have hφbwd : φ (bwd r S g) = S :=
-        acyclicMaps_add_root_fiber hRU hrR hS hgmem
+        acyclicMaps_add_root_fiber hrR hS hgmem
       funext x
       unfold fwd
       -- filter of bwd = S
