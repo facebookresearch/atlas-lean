@@ -16,7 +16,8 @@ Let $D$ be a division ring, and let $H$ be a finite subgroup of the multiplicati
 
 ## Expansion
 
-Conrad’s proof of Corollary 4.12 (p. 8) uses a bound on the number of solutions to $u^d=1$ within a finite abelian subgroup of $D^\times$, and the cyclicity criterion from those bounds.
+- Prove that if $A$ is a finite abelian subgroup of $D^\times$, then for every integer $n\ge1$ at most $n$ elements $u\in A$ satisfy $u^n=1$ (used without proof in Conrad, proof of Corollary 4.12, p. 8).
+- Prove that a finite [abelian group](../../group-basics/abelian-group.md) in which, for every integer $n\ge1$, at most $n$ elements $u$ satisfy $u^n=1$ is [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) (used without proof in Conrad, proof of Corollary 4.12, p. 8).
 
 ## Sources
 

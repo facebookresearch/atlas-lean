@@ -18,7 +18,10 @@ Let $H=(\mathbb Z/4\mathbb Z)\rtimes(\mathbb Z/4\mathbb Z)$, with multiplication
 
 ## Expansion
 
-Conrad’s proof of Theorem 2.1 (pp. 1–2) uses the generator map to $Q_8$, factorization through a quotient by a subgroup contained in the kernel, and the equal-order criterion for a surjection of finite groups.
+- Prove that in $Q_8=\langle a,x\mid a^4=1,\ x^2=a^2,\ x^{-1}ax=a^{-1}\rangle$ one has $x^bax^{-b}=a^{(-1)^b}$ for every integer $b$ (Conrad, §2, equation (2.1), p. 1).
+- Prove that the map $H\to Q_8$, $(c,b)\mapsto a^cx^b$, is a well-defined surjective [group homomorphism](../../semigroups-and-monoids/group-homomorphism.md) sending $(2,2)$ to $1$ (Conrad, proof of Theorem 2.1, pp. 1–2).
+- Prove that a group homomorphism $\varphi\colon G\to G'$ whose [kernel](../../group-basics/group-homomorphism-kernel.md) contains a [normal subgroup](../../group-basics/normal-subgroup.md) $N$ induces a homomorphism $G/N\to G'$, $gN\mapsto\varphi(g)$, with the same image (used without proof in Conrad, proof of Theorem 2.1, p. 2).
+- Prove that a surjective homomorphism between finite groups with the same number of elements is an isomorphism (used without proof in Conrad, proof of Theorem 2.1, p. 2).
 
 ## Sources
 
