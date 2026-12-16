@@ -2833,7 +2833,6 @@ variable (K : IntermediateField ℚ_[p] (PadicAlgCl p))
 include hmono hK hψ' hψ
 
 omit [FiniteDimensional ℚ_[p] L] in
-
 lemma coord_mem_towerClosure {ι : Type*} (b : Module.Basis ι ℚ_[p] L)
     (i : ι) : coord p b x i ∈ PadicComplex.towerClosure p Km := by
   set Kinf : IntermediateField ℚ_[p] Ω := ⨆ m, Km m with hKinf

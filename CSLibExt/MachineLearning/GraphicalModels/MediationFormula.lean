@@ -1519,6 +1519,7 @@ private theorem med_aux_lawProb_congr (P : (Fin n → α) → ℝ)
     exact h v
   rw [hfilter]
 
+omit [DecidableEq α] in
 private theorem med_aux_lawMean_congr (P : (Fin n → α) → ℝ) (g : α → ℝ) (y : Fin n)
     {E1 E2 : (Fin n → α) → Prop} [DecidablePred E1] [DecidablePred E2]
     (h : ∀ v, E1 v ↔ E2 v) : lawMean P g y E1 = lawMean P g y E2 := by

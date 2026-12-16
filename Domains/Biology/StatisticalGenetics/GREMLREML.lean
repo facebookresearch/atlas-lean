@@ -683,7 +683,7 @@ section Unbiased
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-private theorem integral_groupMean {X : Matrix m k ℝ}
+private theorem integral_groupMean [IsProbabilityMeasure μ] {X : Matrix m k ℝ}
     {K : Matrix m m ℝ} {B : Matrix r m ℝ} {d : r → ℝ} (hB : IsSpectralContrast X K B d)
     {θ₀ : ℝ × ℝ} (hV : (gremlCov K θ₀).PosSemidef) (β : k → ℝ) {y : Ω → EuclideanSpace ℝ m}
     (hy : HasLaw y (multivariateGaussian (toLp 2 (X *ᵥ β)) (gremlCov K θ₀)) μ) {a : ℝ}
