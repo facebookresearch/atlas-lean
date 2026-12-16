@@ -54,7 +54,7 @@ None.
 
 ## Sources
 
-- L. D. Landau and E. M. Lifshitz, *The Classical Theory of Fields*, 4th ed., Course of Theoretical Physics Vol. 2, Pergamon Press, 1975, §14 (the four-dimensional angular momentum tensor and its conservation) and §32 (energy-momentum tensor and angular momentum of fields).
-- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995, §3.1 (the generators $J^{\mu\nu} = i(x^\mu \partial^\nu - x^\nu \partial^\mu)$ and their commutation relations, metric $(+,-,-,-)$).
-- S. Weinberg, *The Quantum Theory of Fields, Vol. I: Foundations*, Cambridge University Press, 1995. https://doi.org/10.1017/CBO9781139644167, §2.4 (the Poincaré algebra; stated there in the metric $(-,+,+,+)$).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 18 (energy, momentum and angular momentum in Minkowski space).
+- L. D. Landau and E. M. Lifshitz, *The Classical Theory of Fields*, 4th ed., Course of Theoretical Physics Vol. 2, Pergamon Press, 1975, §§14 and 32 (not read; unverified).
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995, §3.1 (metric $(+,-,-,-)$) (not read; unverified).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. I: Foundations*, Cambridge University Press, 1995, §2.4 (metric $(-,+,+,+)$) (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 18 (not read; unverified).

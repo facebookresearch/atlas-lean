@@ -37,6 +37,5 @@ None.
 
 ## Sources
 
-- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995, §3.2 (chiral projections, Weyl spinors and the chiral form of the Dirac Lagrangian) and §20.2 (fermion masses from Yukawa couplings in the Glashow–Weinberg–Salam theory).
-- S. Weinberg, "A model of leptons", *Physical Review Letters* 19 (1967), 1264–1266. https://doi.org/10.1103/PhysRevLett.19.1264
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (the zigzag picture of the electron and chiral electroweak interactions).
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995, §§3.2 and 20.2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (not read; unverified).

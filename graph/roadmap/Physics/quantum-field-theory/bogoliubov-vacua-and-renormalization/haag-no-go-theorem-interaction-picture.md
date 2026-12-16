@@ -46,7 +46,5 @@ A good breakdown of this node includes pages for the free scalar Wightman field 
 
 ## Sources
 
-- R. Haag, "On quantum field theories", *Det Kongelige Danske Videnskabernes Selskab, Matematisk-fysiske Meddelelser* 29, no. 12 (1955).
-- D. Hall and A. S. Wightman, "A theorem on invariant analytic functions with applications to relativistic quantum field theory", *Det Kongelige Danske Videnskabernes Selskab, Matematisk-fysiske Meddelelser* 31, no. 5 (1957).
-- R. F. Streater and A. S. Wightman, *PCT, Spin and Statistics, and All That*, Princeton Landmarks in Mathematics, Princeton University Press, 2000 (orig. 1964). https://doi.org/10.1515/9781400884230, Chapter 4 (Haag's theorem and its generalizations).
-- R. Haag, *Local Quantum Physics: Fields, Particles, Algebras*, 2nd ed., Springer, 1996. https://doi.org/10.1007/978-3-642-61458-3.
+- R. F. Streater and A. S. Wightman, *PCT, Spin and Statistics, and All That*, Princeton Landmarks in Mathematics, Princeton University Press, 2000 (orig. 1964), Chapter 4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

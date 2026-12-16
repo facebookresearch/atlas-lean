@@ -35,8 +35,5 @@ The proof is the Bogomolny completion of squares, $E \ge \tfrac12 \int |B - \eps
 
 ## Sources
 
-- E. B. Bogomolny, "The stability of classical solutions", *Soviet Journal of Nuclear Physics* 24 (1976), 449–454.
-- M. K. Prasad and C. M. Sommerfield, "Exact classical solution for the 't Hooft monopole and the Julia–Zee dyon", *Physical Review Letters* 35 (1975), 760–762. https://doi.org/10.1103/PhysRevLett.35.760
-- A. Jaffe and C. Taubes, *Vortices and Monopoles: Structure of Static Gauge Theories*, Progress in Physics 2, Birkhäuser, 1980.
-- N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004. https://doi.org/10.1017/CBO9780511617034, Chapter 8 (monopoles: energy bound, magnetic charge and the Bogomolny equation).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (magnetic monopoles from symmetry breaking).
+- N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004, Chapter 8 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (not read; unverified).

@@ -43,8 +43,5 @@ A good breakdown of this node includes pages for the Mackey machine for semidire
 
 ## Sources
 
-- E. P. Wigner, "On unitary representations of the inhomogeneous Lorentz group", *Annals of Mathematics* 40 (1939), 149–204. https://doi.org/10.2307/1968551
-- V. Bargmann, "On unitary ray representations of continuous groups", *Annals of Mathematics* 59 (1954), 1–46.
-- G. W. Mackey, "Induced representations of locally compact groups I", *Annals of Mathematics* 55 (1952), 101–139.
-- S. Weinberg, *The Quantum Theory of Fields, Vol. I: Foundations*, Cambridge University Press, 1995. https://doi.org/10.1017/CBO9781139644167, §2.5 (one-particle states and little groups) and §2.7 (projective representations).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 22 (spin and the representations of the Poincaré group).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. I: Foundations*, Cambridge University Press, 1995, §§2.5 and 2.7 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 22 (not read; unverified).

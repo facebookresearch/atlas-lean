@@ -36,6 +36,6 @@ None.
 
 ## Sources
 
-- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273.
-- D. Kreimer, "On the Hopf algebra structure of perturbative quantum field theories", *Advances in Theoretical and Mathematical Physics* 2 (1998), 303–334.
-- A. Connes and M. Marcolli, *Noncommutative Geometry, Quantum Fields and Motives*, American Mathematical Society Colloquium Publications 55, 2008, Chapter 1 (the Connes–Kreimer Hopf algebra of Feynman graphs).
+- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273 ([arXiv:hep-th/9912092v1](https://arxiv.org/abs/hep-th/9912092v1)), §2, equation (3), Theorem 1 and Theorem 2.
+- A. Connes and M. Marcolli, *Noncommutative Geometry, Quantum Fields and Motives*, American Mathematical Society Colloquium Publications 55, 2008, Chapter 1 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

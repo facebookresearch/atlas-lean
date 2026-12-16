@@ -47,7 +47,5 @@ A good breakdown of this node includes pages for Feynman graph integrands with m
 
 ## Sources
 
-- S. Weinberg, "High-energy behavior in quantum field theory", *Physical Review* 118 (1960), 838–849. https://doi.org/10.1103/PhysRev.118.838
-- Y. Hahn and W. Zimmermann, "An elementary proof of Dyson's power counting theorem", *Communications in Mathematical Physics* 10 (1968), 330–342.
-- C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, Chapter 8 (power counting and Weinberg's theorem).
-- J. C. Collins, *Renormalization*, Cambridge University Press, 1984.
+- C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, Chapter 8 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

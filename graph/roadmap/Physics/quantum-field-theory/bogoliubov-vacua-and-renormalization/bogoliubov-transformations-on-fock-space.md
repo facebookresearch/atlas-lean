@@ -44,7 +44,5 @@ None.
 
 ## Sources
 
-- N. N. Bogoliubov, "On a new method in the theory of superconductivity", *Il Nuovo Cimento* 7 (1958), 794–805.
-- J. Dereziński and C. Gérard, *Mathematics of Quantization and Quantum Fields*, Cambridge University Press, 2013. https://doi.org/10.1017/CBO9780511894541.
-- F. A. Berezin, *The Method of Second Quantization*, Academic Press, 1966 (linear canonical transformations of creation and annihilation operators).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (vacua and creation and annihilation operators in quantum field theory).
+- S. Lill, "Implementing Bogoliubov transformations beyond the Shale–Stinespring condition", *Journal of Statistical Physics* 192 (2025), 44 ([arXiv:2204.13407v2](https://arxiv.org/abs/2204.13407v2)), §§3.1–3.2.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

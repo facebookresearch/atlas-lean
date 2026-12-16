@@ -50,9 +50,6 @@ with the gauge fields normalized by $-\tfrac14 W^a_{\mu\nu} W^{a\,\mu\nu} - \tfr
 
 ## Sources
 
-- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995, §20.1 (the Higgs mechanism) and §20.2 (the Glashow–Weinberg–Salam theory: gauge-boson masses, Weinberg angle and electric charge).
-- S. Weinberg, *The Quantum Theory of Fields, Vol. II: Modern Applications*, Cambridge University Press, 1996. https://doi.org/10.1017/CBO9781139644174, §21.3 (the electroweak theory).
-- S. Weinberg, "A model of leptons", *Physical Review Letters* 19 (1967), 1264–1266. https://doi.org/10.1103/PhysRevLett.19.1264
-- P. W. Higgs, "Broken symmetries and the masses of gauge bosons", *Physical Review Letters* 13 (1964), 508–509. https://doi.org/10.1103/PhysRevLett.13.508
-- F. Englert and R. Brout, "Broken symmetry and the mass of gauge vector mesons", *Physical Review Letters* 13 (1964), 321–323. https://doi.org/10.1103/PhysRevLett.13.321
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (electroweak symmetry breaking and the Higgs field).
+- M. E. Peskin and D. V. Schroeder, *An Introduction to Quantum Field Theory*, Addison-Wesley, 1995, §§20.1–20.2 (not read; unverified).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. II: Modern Applications*, Cambridge University Press, 1996, §21.3 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (not read; unverified).

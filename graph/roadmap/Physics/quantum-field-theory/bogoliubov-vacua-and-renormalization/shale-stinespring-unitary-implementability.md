@@ -50,7 +50,5 @@ A good breakdown of this node includes pages for Fock spaces with their creation
 
 ## Sources
 
-- D. Shale, "Linear symmetries of free boson fields", *Transactions of the American Mathematical Society* 103 (1962), 149–167.
-- D. Shale and W. F. Stinespring, "Spinor representations of infinite orthogonal groups", *Journal of Mathematics and Mechanics* 14 (1965), 315–322.
-- J. Dereziński and C. Gérard, *Mathematics of Quantization and Quantum Fields*, Cambridge University Press, 2013. https://doi.org/10.1017/CBO9780511894541.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (inequivalent vacua in quantum field theory).
+- S. Lill, "Implementing Bogoliubov transformations beyond the Shale–Stinespring condition", *Journal of Statistical Physics* 192 (2025), 44 ([arXiv:2204.13407v2](https://arxiv.org/abs/2204.13407v2)), §§3.1–3.2.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

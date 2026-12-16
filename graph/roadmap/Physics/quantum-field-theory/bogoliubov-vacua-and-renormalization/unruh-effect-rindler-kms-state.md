@@ -40,9 +40,6 @@ Item 1 is equivalent, by Tomita–Takesaki theory, to the identification $\Delta
 
 ## Sources
 
-- J. J. Bisognano and E. H. Wichmann, "On the duality condition for a Hermitian scalar field", *Journal of Mathematical Physics* 16 (1975), 985–1007. https://doi.org/10.1063/1.522605
-- J. J. Bisognano and E. H. Wichmann, "On the duality condition for quantum fields", *Journal of Mathematical Physics* 17 (1976), 303–321. https://doi.org/10.1063/1.522898
-- W. G. Unruh, "Notes on black-hole evaporation", *Physical Review D* 14 (1976), 870–892. https://doi.org/10.1103/PhysRevD.14.870
-- G. L. Sewell, "Quantum fields on manifolds: PCT and gravitationally induced thermal states", *Annals of Physics* 141 (1982), 201–224.
-- R. Haag, *Local Quantum Physics: Fields, Particles, Algebras*, 2nd ed., Springer, 1996. https://doi.org/10.1007/978-3-642-61458-3, Chapter V (the Bisognano–Wichmann theorem and its thermal interpretation).
-- O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, §5.3 (KMS states).
+- R. Haag, *Local Quantum Physics: Fields, Particles, Algebras*, 2nd ed., Springer, 1996, Chapter V (not read; unverified).
+- O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, §5.3 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

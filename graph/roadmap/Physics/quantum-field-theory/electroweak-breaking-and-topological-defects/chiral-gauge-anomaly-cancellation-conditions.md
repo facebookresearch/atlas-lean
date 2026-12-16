@@ -39,10 +39,6 @@ None.
 
 ## Sources
 
-- S. Weinberg, *The Quantum Theory of Fields, Vol. II: Modern Applications*, Cambridge University Press, 1996. https://doi.org/10.1017/CBO9781139644174, Chapter 22 (anomalies; anomaly-free gauge theories and the Standard Model hypercharge sums).
-- C. Bouchiat, J. Iliopoulos and Ph. Meyer, "An anomaly-free version of Weinberg's model", *Physics Letters B* 38 (1972), 519–523.
-- D. J. Gross and R. Jackiw, "Effect of anomalies on quasi-renormalizable theories", *Physical Review D* 6 (1972), 477–493.
-- E. Witten, "An SU(2) anomaly", *Physics Letters B* 117 (1982), 324–328. https://doi.org/10.1016/0370-2693(82)90728-6
-- L. Alvarez-Gaumé and E. Witten, "Gravitational anomalies", *Nuclear Physics B* 234 (1984), 269–330. https://doi.org/10.1016/0550-3213(84)90066-X
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (the chiral fermion content of the standard model).
-- Physlib, revision `7d983883c51c3b2519026b9fff4a1d9d6bc44ad2`, file `Physlib/Particles/StandardModel/AnomalyCancellation/Basic.lean` (the anomaly cancellation conditions `accGrav`, `accSU2`, `accSU3`, `accCube` for the $n$-family Standard Model without right-handed neutrinos, with rational charges). https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Particles/StandardModel/AnomalyCancellation/Basic.lean
+- Physlib, revision `7d983883c51c3b2519026b9fff4a1d9d6bc44ad2`, file [`Physlib/Particles/StandardModel/AnomalyCancellation/Basic.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Particles/StandardModel/AnomalyCancellation/Basic.lean) (`accGrav`, `accSU2`, `accSU3`, `accCube` for the $n$-family Standard Model without right-handed neutrinos, with rational charges).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. II: Modern Applications*, Cambridge University Press, 1996, Chapter 22 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (not read; unverified).

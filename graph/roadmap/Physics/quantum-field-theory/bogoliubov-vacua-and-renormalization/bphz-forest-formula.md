@@ -40,8 +40,5 @@ A good breakdown of this node includes pages for Feynman graph integrands with m
 
 ## Sources
 
-- W. Zimmermann, "Convergence of Bogoliubov's method of renormalization in momentum space", *Communications in Mathematical Physics* 15 (1969), 208–234.
-- N. N. Bogoliubov and O. S. Parasiuk, "Über die Multiplikation der Kausalfunktionen in der Quantentheorie der Felder", *Acta Mathematica* 97 (1957), 227–266.
-- K. Hepp, "Proof of the Bogoliubov–Parasiuk theorem on renormalization", *Communications in Mathematical Physics* 2 (1966), 301–326.
-- J. C. Collins, *Renormalization*, Cambridge University Press, 1984.
-- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273.
+- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273 ([arXiv:hep-th/9912092v1](https://arxiv.org/abs/hep-th/9912092v1)), §2, Theorem 1 and Theorem 4.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

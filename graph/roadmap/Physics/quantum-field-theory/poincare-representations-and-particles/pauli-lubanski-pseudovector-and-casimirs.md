@@ -48,6 +48,6 @@ By items 5 and 6, on the helicity-$h$ representation $\sum_j J^j P^j = h P^0$, s
 
 ## Sources
 
-- S. Weinberg, *The Quantum Theory of Fields, Vol. I: Foundations*, Cambridge University Press, 1995. https://doi.org/10.1017/CBO9781139644167, §2.5 (one-particle states, little groups, spin and helicity).
-- M. Maggiore, *A Modern Introduction to Quantum Field Theory*, Oxford University Press, 2005, Chapter 2 (the Pauli–Lubanski four-vector and the Casimir operators of the Poincaré group, metric $(+,-,-,-)$).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 22 (spin and the Pauli–Lubanski vector).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. I: Foundations*, Cambridge University Press, 1995, §2.5 (not read; unverified).
+- M. Maggiore, *A Modern Introduction to Quantum Field Theory*, Oxford University Press, 2005, Chapter 2 (metric $(+,-,-,-)$) (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 22 (not read; unverified).

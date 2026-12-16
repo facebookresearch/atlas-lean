@@ -43,6 +43,6 @@ None.
 
 ## Sources
 
-- R. M. Wald, *Quantum Field Theory in Curved Spacetime and Black Hole Thermodynamics*, University of Chicago Press, 1994, Chapter 3 (the Klein–Gordon inner product and the one-particle Hilbert space of positive-frequency solutions in Minkowski spacetime).
-- C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, §3-1 (the Klein–Gordon field, its conserved scalar product and the invariant measure $d^3p/(2\omega_p)$).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 24 (positive-frequency solutions and the Klein–Gordon equation).
+- R. M. Wald, *Quantum Field Theory in Curved Spacetime and Black Hole Thermodynamics*, University of Chicago Press, 1994, Chapter 3 (not read; unverified).
+- C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, §3-1 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 24 (not read; unverified).

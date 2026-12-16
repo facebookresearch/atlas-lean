@@ -31,8 +31,6 @@ Examples: $\mathrm{U}(1) \to \{1\}$ gives $\mathcal{M} = S^1$ and strings with $
 
 ## Sources
 
-- T. W. B. Kibble, "Topology of cosmic domains and strings", *Journal of Physics A: Mathematical and General* 9 (1976), 1387–1398.
-- N. D. Mermin, "The topological theory of defects in ordered media", *Reviews of Modern Physics* 51 (1979), 591–648. https://doi.org/10.1103/RevModPhys.51.591
-- A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.2 (the long exact sequence of a fibration; fibre bundles have the homotopy lifting property) and §4.A (free homotopy classes and the action of $\pi_1$ on $\pi_n$).
-- N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004. https://doi.org/10.1017/CBO9780511617034, Chapter 3 (topology in field theory).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (symmetry breaking in the early universe and topological defects).
+- A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.2 and §4.A (not read; unverified).
+- N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004, Chapter 3 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (not read; unverified).

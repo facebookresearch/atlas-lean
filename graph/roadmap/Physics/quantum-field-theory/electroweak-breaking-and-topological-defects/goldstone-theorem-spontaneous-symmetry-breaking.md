@@ -26,7 +26,5 @@ Then the spectral measure $E$ of the energy-momentum operators $P^\mu$ is nonzer
 
 ## Sources
 
-- J. Goldstone, A. Salam and S. Weinberg, "Broken symmetries", *Physical Review* 127 (1962), 965–970. https://doi.org/10.1103/PhysRev.127.965
-- J. Goldstone, "Field theories with 'superconductor' solutions", *Il Nuovo Cimento* 19 (1961), 154–164.
-- D. Kastler, D. W. Robinson and A. Swieca, "Conserved currents and associated symmetries; Goldstone's theorem", *Communications in Mathematical Physics* 2 (1966), 108–120 (the rigorous quantum field theory form stated above, with a localized observable $A$ and the massless spectral contribution as conclusion).
-- S. Weinberg, *The Quantum Theory of Fields, Vol. II: Modern Applications*, Cambridge University Press, 1996. https://doi.org/10.1017/CBO9781139644174, §19.2 (Goldstone bosons, including the counting $\dim G - \dim H$ from the potential).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. II: Modern Applications*, Cambridge University Press, 1996, §19.2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 25 (not read; unverified).

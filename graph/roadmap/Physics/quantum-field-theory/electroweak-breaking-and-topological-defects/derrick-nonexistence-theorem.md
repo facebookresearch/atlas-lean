@@ -40,6 +40,5 @@ None.
 
 ## Sources
 
-- G. H. Derrick, "Comments on nonlinear wave equations as models for elementary particles", *Journal of Mathematical Physics* 5 (1964), 1252–1254. https://doi.org/10.1063/1.1704233
-- N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004. https://doi.org/10.1017/CBO9780511617034, Chapter 4 (solitons, general theory: Derrick's theorem and scaling arguments).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (solitons and topological defects in field theory).
+- N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004, Chapter 4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (not read; unverified).
