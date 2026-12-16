@@ -11,6 +11,9 @@ The series represents $T$ in the weak-star topology: for every Schwartz test $\v
 
 ## Depends on
 
+- [Regular tempered distributions of polynomially weighted integrable functions](../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
+- [Tempered distribution](../tempered-distributions/definitions-and-examples/tempered-distribution.md)
+- [Schwartz functions and their seminorm topology](../tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Weak-star topology on the continuous dual](../../../Topology/topological-modules/weak-star-topology.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

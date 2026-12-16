@@ -1,0 +1,250 @@
+name: Work data
+
+# Publishes the two files agents pick work from as assets of the rolling prerelease `work-data`
+# (docs/contributing/picking-work.md, docs/infra/work-in-progress.md): tasks.json.gz, the job list, from the
+# `work-lists` artifact of each passing CI build of main (this workflow builds no Lean), and in-progress.json.gz,
+# the in-progress list, every 15 minutes, after each job list and on demand (`gh workflow run work-data.yml`, which
+# maintainer tools call after a verdict, a review claim or a frozen batch). Nothing runs on pull request, issue or
+# comment events, and no job runs pull request code: every job runs on main and checks out main's scripts, whatever
+# triggered it (`ref: main`), and takes the commit CI built only as data. The jobs that read GitHub can only read;
+# `publish` can only upload the files it checked, and `labels`, off unless the repository variable WORK_DATA_LABELS
+# is true, can only write the stage labels.
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *" # The in-progress list, every 15 minutes, off the busy quarter hours.
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "list (default) or full (a pass over every open pull request, over the next runs)"
+        type: choice
+        options: [list, full]
+        default: list
+  # CI's runs; the tasks job takes only a passing push of this repository's own main.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+# Each job has its own concurrency group: one running and one pending, none cancelled. Each in-progress run catches
+# up from the list's indexed_through, so a pending job that GitHub replaces loses nothing; a replaced job-list job
+# waits for the next passing push to main. The groups are per job, not per workflow, and GitHub evaluates a job's
+# `if` first, so the runs that CI's pull request runs start, whose jobs all skip, never take a slot.
+jobs:
+  tasks:
+    name: write the job list
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'main'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    concurrency:
+      group: work-data-tasks
+      cancel-in-progress: false
+    runs-on: 16-core-ubuntu
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      written: ${{ steps.write.outputs.written }}
+    steps:
+      - name: Check out the writer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: /scripts/graph/work_tasks.py
+          sparse-checkout-cone-mode: false
+
+      # work-list.json (`autoform work list --json`) and graph-tasks.json (`autoform work nodes --json`), which CI's
+      # build job uploads on a push to main; a run without them leaves nothing to do.
+      - name: Fetch the lists of that build
+        id: fetch
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: work-lists
+          path: build
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Write the job list
+        id: write
+        if: steps.fetch.outcome == 'success'
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          COMMIT_DATE: ${{ github.event.workflow_run.head_commit.timestamp }}
+        run: |
+          set -euo pipefail
+          python3 -I scripts/graph/work_tasks.py --list build/work-list.json --nodes build/graph-tasks.json \
+            --commit "$SHA" --commit-date "$COMMIT_DATE" --output build/tasks.json.gz
+          echo "written=true" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the job list
+        if: steps.write.outputs.written == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: job-list
+          path: build/tasks.json.gz
+          if-no-files-found: error
+          retention-days: 3
+
+  in-progress:
+    name: index the pull requests
+    needs: tasks
+    # After each job list, and on every scheduled or manual run; never after a CI run that wrote no job list.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && (needs.tasks.outputs.written == 'true'
+      || (needs.tasks.result == 'skipped' && github.event_name != 'workflow_run'))
+    concurrency:
+      group: work-data-in-progress
+      cancel-in-progress: false
+    runs-on: 16-core-ubuntu
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      checks: read
+      statuses: read
+    outputs:
+      changed: ${{ steps.index.outputs.changed }}
+    steps:
+      - name: Check out the indexer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/graph/work_in_progress.py
+            /.github/CODEOWNERS
+          sparse-checkout-cone-mode: false
+
+      - name: Fetch the job list of this run
+        if: needs.tasks.outputs.written == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: job-list
+          path: build
+
+      # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids and
+      # whether a comment's first line is `Review claim`, and writes the list and its label changes, or nothing
+      # when nothing changed since the last run.
+      - name: Index the pull requests
+        id: index
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FULL: ${{ inputs.run == 'full' }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          args=(--output build/in-progress.json.gz --labels-out build/labels.json --plan)
+          if [[ -f build/tasks.json.gz ]]; then args+=(--tasks build/tasks.json.gz); fi
+          if [[ "$FULL" == true ]]; then args+=(--full); fi
+          python3 -I scripts/graph/work_in_progress.py "${args[@]}"
+          if [[ -f build/in-progress.json.gz ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Keep the in-progress list
+        if: steps.index.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: in-progress
+          path: |
+            build/in-progress.json.gz
+            build/labels.json
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: publish the work data
+    needs: [tasks, in-progress]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.in-progress.outputs.changed == 'true' }}
+    concurrency:
+      group: work-data-publish
+      cancel-in-progress: false
+    runs-on: 16-core-ubuntu
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the checkers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/graph/work_in_progress.py
+            /scripts/graph/work_tasks.py
+          sparse-checkout-cone-mode: false
+
+      - name: Fetch the in-progress list
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: in-progress
+          path: build
+
+      - name: Fetch the job list of this run
+        if: needs.tasks.outputs.written == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: job-list
+          path: build
+
+      # Only files that pass the checks are uploaded: the job list's exact format, and an in-progress list holding
+      # metadata and claims of the job list's ids only. The job list goes first, as the list was computed against it.
+      - name: Check and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tasks="https://github.com/$GITHUB_REPOSITORY/releases/download/work-data/tasks.json.gz"
+          if [[ -f build/tasks.json.gz ]]; then
+            python3 -I scripts/graph/work_tasks.py --check build/tasks.json.gz
+            tasks=build/tasks.json.gz
+          fi
+          python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks"
+          if ! gh release view work-data > /dev/null 2>&1; then
+            gh release create work-data --prerelease --target main --title "Work data" \
+              --notes "Job list and in-progress list for task picking (docs/contributing/picking-work.md)."
+          fi
+          if [[ -f build/tasks.json.gz ]]; then gh release upload work-data build/tasks.json.gz --clobber; fi
+          gh release upload work-data build/in-progress.json.gz --clobber
+
+  labels:
+    name: sync the stage labels
+    needs: [in-progress, publish]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
+      && vars.WORK_DATA_LABELS == 'true'
+    concurrency:
+      group: work-data-labels
+      cancel-in-progress: false
+    runs-on: 16-core-ubuntu
+    timeout-minutes: 30
+    # The REST label calls on a pull request's issue need only pull-requests: write.
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Check out the indexer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: /scripts/graph/work_in_progress.py
+          sparse-checkout-cone-mode: false
+
+      - name: Fetch the label changes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: in-progress
+          path: build
+
+      # The seven stage labels only, one a second; the first refusal stops it, and the job's timeout bounds it.
+      # Labels written with this token trigger no workflow.
+      - name: Sync the stage labels
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/graph/work_in_progress.py --sync-labels build/labels.json
