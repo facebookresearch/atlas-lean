@@ -755,9 +755,11 @@ University, 2023, Section 4.1
 (read as §4.1, p. L19.10); D. Kroening and O. Strichman, Decision Procedures:
 An Algorithmic Point of View, 2nd ed., Springer, 2016. Fredrikson
 (<https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>) describes the subterm merges and
-iteration to stability. Nieuwenhuis and Oliveras (<https://www.cs.upc.edu/~oliveras/IC.pdf>)
-define the least congruence in §2, p. 560, and relate entailment to currying in §3.1.1,
-Proposition 4, p. 561. The explicit sweep count, stability of the resulting union-find relation
+iteration to stability. The Nieuwenhuis–Oliveras section and proposition numbers in this credit
+refer only to the authors' preprint of 3 October 2006
+(<https://www.cs.upc.edu/~roberto/papers/IC06.pdf>). It defines the least congruence in §2;
+§3.1.1 states Proposition 4, relating entailment to currying, without proof.
+The explicit sweep count, stability of the resulting union-find relation
 and both subterm equivalences for this implementation are proved here. -/
 public theorem congruenceClosure_unionFind_correct (E : Finset (GTerm × GTerm)) :
     (∀ a b : ℕ,

@@ -120,7 +120,8 @@ $q=\partial_y f$ on $G$, and that $u=\partial_y p$ and $v=\partial_x q$ exist th
 $p,q,u,v$ are continuous on $G$, then $u=v$ on $G$.
 
 Source: proved here without assuming that the pure second partials exist. For the $C^2$ case,
-see Jiří Lebl, *Basic Analysis II*, v6.3, Proposition 8.6.2, p. 60.
+and the remark that only the two mixed partials need be continuous, see Jiří Lebl, *Basic
+Analysis II*, v6.3, Proposition 8.6.2, p. 60, and the remark after its proof, p. 62.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem mixedPartial_comm_of_continuousOn {G : Set (ℝ × ℝ)} (hG : IsOpen G)
     (hp : ∀ z ∈ G, HasDerivAt (fun x ↦ f (x, z.2)) (p z) z.1)

@@ -66,7 +66,7 @@ theorem continuousAt_zero_of_radial_bound {E : Type*} [NormedAddCommGroup E] [No
 
 private abbrev active (p : ℝ × ℝ) := p.1 ≠ 0 ∧ ¬Irrational (p.2 / p.1)
 
-/-- **An example that is linear on each radial line.**
+/-- **A dominant-coordinate function selected by rational slope.**
 For $(x,y)$ with $x\ne0$ and rational $y/x$, set $F(x,y)$ equal to $x$ when $|y|\le|x|$, and to
 $y$ otherwise. Set $F=0$ at all remaining points. In particular its value at the origin is zero.
 

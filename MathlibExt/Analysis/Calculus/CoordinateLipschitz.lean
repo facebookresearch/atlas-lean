@@ -41,7 +41,8 @@ required.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §8.4, Exercise 8.4.5, p. 50. The source asks for continuity of a planar scalar function under a
-common bound; the weighted estimate and normed-space codomain are derived here. -/
+common bound; the weighted estimate over finitely many coordinates and the normed-space
+codomain are derived here. -/
 theorem dist_le_sum_of_bounded_coordinate_derivs
     (hd : ∀ z i, Differentiable ℝ (fun t => f (update z i t)))
     (hb : ∀ z i t, ‖deriv (fun u => f (update z i u)) t‖ ≤ M i) (x y : ι → ℝ) :
@@ -81,7 +82,7 @@ theorem lipschitzWith_sum_of_bounded_coordinate_derivs
 
 /-- **Bounded first partials imply joint continuity in the plane.**
 Suppose both coordinate partial derivatives of a real-valued function on $\mathbb R^2$ exist
-at every point, and both absolute values are bounded everywhere by the same real number $M$.
+at every point, and both absolute values are bounded everywhere by the same real number $C$.
 Then the function is continuous on the plane.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
