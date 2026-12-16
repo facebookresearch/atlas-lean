@@ -4,7 +4,7 @@ The Hausdorff distance between two subsets of a metric space is the larger of th
 
 ## Idea
 
-A Hausdorff distance at most $r$ means that every point of each set lies at distance at most $r$ from the other set, so the two sets nearly cover each other. The distance is a pseudometric on sets that does not separate a set from its closure, and it becomes a genuine metric on the nonempty compact subsets. For point-to-set distance, see [The distance to a set is 1-Lipschitz](../distance-to-a-set.md). For a concrete computation, see [Hausdorff distance between closed intervals](../../algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/hausdorff-edist-icc-icc.md). The statement pages state the linked Mathlib results with their own hypotheses and conventions.
+A Hausdorff distance at most $r$ means that every point of each set lies at distance at most $r$ from the other set, so the two sets nearly cover each other. On nonempty bounded sets the distance is a pseudometric, and on arbitrary sets the extended distance is an extended pseudometric; neither separates a set from its closure, and the distance becomes a genuine metric on the nonempty compact subsets. For point-to-set distance, see [The distance to a set is 1-Lipschitz](../distance-to-a-set.md). For a concrete computation, see [Hausdorff distance between closed intervals](../../algebraic-topology/topological-data-analysis/persistence-modules-and-barcodes/hausdorff-edist-icc-icc.md). The statement pages state the linked Mathlib results with their own hypotheses and conventions.
 
 ## Statements
 
