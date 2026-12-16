@@ -1,6 +1,6 @@
 # Law of large numbers for self-exciting portfolio defaults
 
-Consider [self-exciting default intensities in a large portfolio](self-exciting-default-intensities-in-a-large-portfolio.md) under its standing assumptions: bounded types and initial intensities, empirical distributions converging weakly to $\pi$ and $\Lambda_\circ$, and $\varepsilon_N \to 0$. For each $N$ let $\lambda^{N,1}, \dots, \lambda^{N,N}$ be the unique non-negative solution of the intensity system ([well-posedness of the finite-portfolio default intensity system](well-posedness-of-the-finite-portfolio-default-intensity-system.md)) and $L^N$ its default rate.
+Consider [self-exciting default intensities in a large portfolio](self-exciting-default-intensities-in-a-large-portfolio.md) under its standing assumptions: bounded types and initial intensities, empirical distributions converging weakly to $\pi$ and $\Lambda_\circ$, and $\varepsilon_N \to 0$. For each $N$ let $\lambda^{N,1}, \dots, \lambda^{N,N}$ be the unique non-negative solution of the intensity system ([well-posedness of self-exciting default intensities](well-posedness-of-the-finite-portfolio-default-intensity-system.md)) and $L^N$ its default rate.
 
 **Theorem.**
 
