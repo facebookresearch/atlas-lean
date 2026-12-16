@@ -1,6 +1,6 @@
 # Comparison between a bracket power and its Frobenius root
 
-Suppose $R$ is a regular $F$-finite [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$, and $q=p^e$, $q'=p^{e'}$ with $e,e'\geq1$. Write $J^{[r]}$ for the [bracket power](bracket-power.md) and $J^{[1/r]}$ for the [Frobenius root](least-root.md) of an ideal $J$ at a power $r$ of $p$. For each [ideal](../../ideal.md) $J$ of $R$, if $q'\geq q$ then
+Suppose $R$ is a [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$, meaning that $p$ is a [prime number](../../../../NumberTheory/primes-primality/prime-number.md) with $p\cdot1=0$ in $R$, which is *regular*, meaning that $R$ is [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) and its [localization](../../../../Algebra/modules/module-localization.md) at every prime ideal is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md), and *$F$-finite*, meaning that $R$ is a [finitely generated module](../../../modules/finitely-generated-module.md) over its subring $R^p=\{x^p:x\in R\}$. Let $q=p^e$, $q'=p^{e'}$ with $e,e'\geq1$. Write $J^{[r]}$ for the [bracket power](bracket-power.md) and $J^{[1/r]}$ for the [Frobenius root](least-root.md) of an ideal $J$ at a power $r$ of $p$. For each [ideal](../../ideal.md) $J$ of $R$, if $q'\geq q$ then
 
 $$ (J^{[q']})^{[1/q]} = J^{[q'/q]} \subseteq (J^{[1/q]})^{[q']}; $$
 
@@ -11,6 +11,11 @@ $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Ideal of a ring](../../ideal.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [The least ideal defining a Frobenius root](least-root.md)
@@ -22,7 +27,7 @@ $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 
 ## Expansion
 
-- Prove $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$ for any ideal $K$ in a regular ring, with $e\geq e'$ (used in Blickle–Mustață–Smith, proof of Lemma 2.4(4), arXiv pp. 4–5).
+- Prove that $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$, for ideals $J,K$ of $R$ and $e\geq e'$ (used without proof in Blickle, Mustață and Smith, 2007, proof of Lemma 2.4(4), arXiv p. 5).
 
 ## Sources
 
