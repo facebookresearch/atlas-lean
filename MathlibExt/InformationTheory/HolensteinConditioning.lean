@@ -21,6 +21,11 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 Pinsker bounds the squared distances by marginal log likelihoods. Exponentiating their
 sum gives a product that can be integrated against the original, conditionally independent
 coordinates. Only side-information values in the support of the conditioned law contribute.
+
+## References
+
+* [T. Holenstein, *Parallel Repetition: Simplification and the No-Signaling Case*
+  (equation (2.2), Lemmas 4.1–4.2 and Corollary 4.3)][holenstein2009parallel].
 -/
 
 namespace InformationTheory
