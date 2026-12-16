@@ -9,3 +9,4 @@ The [variance of a linear combination as a quadratic form](../../../Biology/stat
 - [Cov Matrix](cov-matrix-2.md)
 - [The covariance matrix is positive semidefinite](pos-semidef-covariance-matrix.md)
 - [Positive definite covariance matrix](pos-def-covariance-matrix-iff.md)
+- [Finite Covariance PSD](finite-covariance-psd/README.md)

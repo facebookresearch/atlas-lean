@@ -15,3 +15,7 @@
 - [Case analysis for strip crossings (pigeonhole and symmetry)](case-analysis-for-strip-crossings-pigeonhole-and/README.md)
 - [Russo–Seymour–Welsh bounds for critical bond percolation on $\mathbb{Z}^2$](russo-seymour-welsh-bounds-for-critical-bond-per/README.md)
 - [Separating set for a lattice rectangle](arc-separating-set.md)
+- [Collared Walk Crossing](collared-walk-crossing/README.md)
+- [Crossing Column Arc](crossing-column-arc/README.md)
+- [Crossing Visits Rows](crossing-visits-rows/README.md)
+- [Row Arc Separating Set](row-arc-separating-set/README.md)

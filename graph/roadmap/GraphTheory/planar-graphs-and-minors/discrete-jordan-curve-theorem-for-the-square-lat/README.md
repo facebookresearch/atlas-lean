@@ -107,3 +107,6 @@
 - [Boundary darts of a component off a closed walk](rsf-component-darts.md)
 - [Facial orbits cover the components of the complement](rsf-facial-orbits-cover-components.md)
 - [Separating side between inside and outside sites](jcu-has-separating-side.md)
+- [Discrete Jordan Separation False](discrete-jordan-separation-false/README.md)
+- [Discrete Jordan Separation Variant](discrete-jordan-separation-variant/README.md)
+- [Discrete Jordan Separation](discrete-jordan-separation.md)

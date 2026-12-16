@@ -13,6 +13,8 @@
 - [Harris inequality for finitely dependent increasing events](ih-harris-of-finite-depends-on.md)
 - [Positive correlation passes to decreasing intersections](ih-harris-i-inter-of-antitone.md)
 - [Continuity from above of a finite measure, real-valued form](ih-tendsto-measure-real-i-inter.md)
+- [Continuous FKG](continuous-fkg/README.md)
+- [Continuous FKGAdapter](continuous-fkgadapter/README.md)
 
 ## Related topics
 

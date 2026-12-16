@@ -11,3 +11,4 @@ Schramm's conformal-invariance and domain-Markov characterization of $\mathrm{SL
 - [Restriction property of $\mathrm{SLE}_{8/3}$](sle-restriction-property.md)
 - [Beffara's theorem on the Hausdorff dimension of $\mathrm{SLE}_\kappa$](beffara-hausdorff-dimension-of-sle.md)
 - [Schramm–Sheffield coupling of $\mathrm{SLE}_4$ as a GFF level line](sle-gff-coupling-level-lines.md)
+- [Canonical Brownian SLE](canonical-brownian-sle/README.md)

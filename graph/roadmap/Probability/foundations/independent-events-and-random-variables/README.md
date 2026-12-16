@@ -10,3 +10,4 @@
 - [Upper tail of a sum of two independent random variables](measure-ge-mul-measure-ge-le-measure-add.md)
 - [Upper tail of a sum of finitely many independent random variables](prod-measure-ge-le-measure-sum-ge.md)
 - [Expectation of a simple function on a box partition](expectation-of-a-finite-box-partition.md)
+- [Finite Independence Cross Ratio](forall-mul-eq-mul-iff-eq-marginal-mul-ma.md)

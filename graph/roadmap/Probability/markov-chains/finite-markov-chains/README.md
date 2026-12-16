@@ -52,3 +52,7 @@ that does not change either quantity.
 
 - [Poisson equations with a reachable boundary](exists-unique-poisson.md)
 - [Second-order expansion of absorption probabilities in a parameter](is-big-o-lim-under-pow-apply-sub-sub.md)
+
+## Strict convex contraction under an irreducible stochastic matrix
+
+- [Markov Strict Jensen](sum-mul-map-stochastic-lt.md)

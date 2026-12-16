@@ -1,4 +1,4 @@
-# Reimer Butterfly Mono Refute
+# Slice induction for Reimer's inequality
 
 - [Slice disjoint Occurrence true strong](slice-disjoint-occurrence-true-strong.md)
 - [Wprob slice false le](wprob-slice-false-le.md)
