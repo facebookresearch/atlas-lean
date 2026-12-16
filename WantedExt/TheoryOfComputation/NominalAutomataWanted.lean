@@ -44,11 +44,10 @@ open Nominal Automata Decidability
 
 namespace Nominal.EncodedOrbitFiniteSet
 
-/-- **Orbit-finite sets over the equality atoms are finitely representable.** Let $\mathbb{A}$ be
-a countably infinite set of atoms. For every orbit-finite nominal set $X$
-(`Cslib.Nominal.OrbitFinite` of the whole set) there are a list $s$ of encoded orbits and a
-bijection $e$ from $X$ onto the set `s.Carrier` of $s$ that is equivariant: $e(\pi x) = \pi e(x)$
-for every finite permutation $\pi$ and every $x \in X$.
+/-- **Orbit-finite sets over the equality atoms are finitely representable.** Let $\mathbb{A}$ be a
+countably infinite set of atoms. For every orbit-finite nominal set $X$ there are a list $s$ of
+encoded orbits and a bijection $e$ from $X$ onto the set of $s$ that is equivariant:
+$e(\pi x) = \pi e(x)$ for every finite permutation $\pi$ and every $x \in X$.
 
 Source: J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal
 automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022,
@@ -70,7 +69,7 @@ namespace Automata.NominalAutomaton
 /-- **Nominal automata are given by finite representations.** Let $\mathbb{A}$ be a countably
 infinite set of atoms. For every nondeterministic nominal automaton
 $\mathcal{A} = (\Sigma, Q, I, F, \delta)$ there are an encoded nominal automaton $c$, denoting the
-nominal automaton $(\Sigma_c, Q_c, I_c, F_c, \delta_c)$ (`toNominalAutomaton`), and bijections
+nominal automaton $(\Sigma_c, Q_c, I_c, F_c, \delta_c)$, and bijections
 $e_\Sigma : \Sigma \to \Sigma_c$ and $e_Q : Q \to Q_c$ such that
 $e_\Sigma(\pi a) = \pi e_\Sigma(a)$ and $e_Q(\pi q) = \pi e_Q(q)$ for every finite permutation
 $\pi$, and for all
@@ -105,7 +104,10 @@ sets of states ranging over types in the universe of $\mathbb{A}$.
 
 Source: J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal
 automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022,
-doi:10.46298/lmcs-18(1:29)2022. -/
+doi:10.46298/lmcs-18(1:29)2022; numbering and pages of the version arXiv:1910.11666v7:
+Section 1 (p. 29:2), which states that nondeterministic nominal automata are strictly more
+expressive than deterministic ones, and Section 3 (pp. 29:6–29:9), whose separating languages are
+over the alphabet of atoms. -/
 public theorem_wanted exists_languages_isDeterministic_ssubset :
     ∀ (Atom : Type u) [DecidableEq Atom] [Infinite Atom] [Countable Atom],
       ∃ (Sym : Type u) (_ : MulAction (FinPerm Atom) Sym) (_ : NominalSet Atom Sym),
@@ -123,12 +125,13 @@ namespace Automata.EncodedNominalAutomaton
 /-- **Universality of nominal automata is undecidable.** Let $\mathbb{A}$ be a countably infinite
 set of atoms. The universality problem, whether $\mathcal{L}(\mathcal{A}_c) = \Sigma_c^*$ for the
 nondeterministic nominal automaton $\mathcal{A}_c$ with alphabet $\Sigma_c$ denoted by an encoded
-nominal automaton $c$ (`toNominalAutomaton`), is not decidable by a multi-stack machine.
+nominal automaton $c$, is not decidable by a multi-stack machine.
 
 Source: J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal
 automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022,
-doi:10.46298/lmcs-18(1:29)2022. The source states this, crediting Bojańczyk, and does not prove
-it. -/
+doi:10.46298/lmcs-18(1:29)2022; numbering and pages of the version arXiv:1910.11666v7: the opening
+paragraph of Section 5 (p. 29:15). The source states this, crediting Bojańczyk, and does not
+prove it. -/
 public theorem_wanted not_tm2Decidable_universal :
     ∀ (Atom : Type*) [DecidableEq Atom] [Infinite Atom] [Countable Atom],
       ¬ TM2Decidable fun c : EncodedNominalAutomaton => (c.toNominalAutomaton Atom).language = ⊤
@@ -136,13 +139,14 @@ public theorem_wanted not_tm2Decidable_universal :
 /-- **Universality is undecidable even for non-guessing nominal automata.** Let $\mathbb{A}$ be a
 countably infinite set of atoms. No predicate $P$ on encoded nominal automata that is decidable by
 a multi-stack machine satisfies $P(c) \iff \mathcal{L}(\mathcal{A}_c) = \Sigma_c^*$ for every
-encoded nominal automaton $c$ whose denoted automaton $\mathcal{A}_c$ (`toNominalAutomaton`), with
-alphabet $\Sigma_c$, is non-guessing.
+encoded nominal automaton $c$ whose denoted automaton $\mathcal{A}_c$, with alphabet $\Sigma_c$, is
+non-guessing.
 
 Source: J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal
 automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022,
-doi:10.46298/lmcs-18(1:29)2022. The source states this, crediting Bojańczyk, and does not prove
-it. -/
+doi:10.46298/lmcs-18(1:29)2022; numbering and pages of the version arXiv:1910.11666v7: the opening
+paragraph of Section 5 (p. 29:15). The source states this, crediting Bojańczyk, and does not
+prove it. -/
 public theorem_wanted not_tm2Decidable_universal_of_isNonGuessing :
     ∀ (Atom : Type*) [DecidableEq Atom] [Infinite Atom] [Countable Atom],
       ¬ ∃ P : EncodedNominalAutomaton → Prop, TM2Decidable P ∧
@@ -152,8 +156,8 @@ public theorem_wanted not_tm2Decidable_universal_of_isNonGuessing :
 /-- **Universality of residual nominal automata is decidable.** Let $\mathbb{A}$ be a countably
 infinite set of atoms. Some predicate $P$ on encoded nominal automata that is decidable by a
 multi-stack machine satisfies $P(c) \iff \mathcal{L}(\mathcal{A}_c) = \Sigma_c^*$ for every
-encoded nominal automaton $c$ whose denoted automaton $\mathcal{A}_c$ (`toNominalAutomaton`), with
-alphabet $\Sigma_c$, is residual.
+encoded nominal automaton $c$ whose denoted automaton $\mathcal{A}_c$, with alphabet $\Sigma_c$, is
+residual.
 
 Source: J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal
 automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022,
