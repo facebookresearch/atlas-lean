@@ -9,7 +9,7 @@ There is a constant $C$ such that for every $n$ there are two quantum query algo
 - the first makes a single query to the combined bit oracle, which returns $f(x)$ on $(x,\text{selector}=0)$ and $g(x)$ on $(x,\text{selector}=1)$;
 - the second makes one bit-oracle query to $f$ followed by one to $g$.
 
-A bit-oracle query XORs the complement of the Boolean output into the answer qubit, so that true encodes $+1$. Each algorithm uses at most $C(n+1)$ additional gates, each an exact complex unitary acting on at most two qubits (tensored with the identity on the others, with unrestricted connectivity), and for every pair $f,g$ each algorithm accepts with probability exactly
+A bit-oracle query XORs the complement of the Boolean output into the answer qubit, and true encodes $+1$. Each algorithm uses at most $C(n+1)$ additional gates, each an exact complex unitary acting on at most two qubits (tensored with the identity on the others, with unrestricted connectivity), and for every pair $f,g$ each algorithm accepts with probability exactly
 
 $$\frac{1+\Phi(f,g)}{2}.$$
 

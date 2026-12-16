@@ -91,7 +91,7 @@ bits, including zero, there are oracle-independent quantum algorithms on an inpu
 a selector qubit and an answer qubit, starting with all qubits zero and accepting when the
 measured selector is zero. One uses a single combined bit-oracle query; the other uses one
 bit-oracle query to each function. Boolean outputs encode signs with true for +1 and false
-for −1, so a bit query XORs the complement of the Boolean output into its answer qubit.
+for −1, and a bit query XORs the complement of the Boolean output into its answer qubit.
 The combined oracle selects the first function at selector zero and the second at selector
 one. Both algorithms accept with probability exactly (1 + forrelation f g) / 2 for every
 oracle pair. There is a constant C, independent of the dimension and oracles, such that each
