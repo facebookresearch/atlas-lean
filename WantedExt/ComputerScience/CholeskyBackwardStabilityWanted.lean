@@ -34,9 +34,10 @@ conditions for it to run to completion.
 
 * [N. J. Higham, *Analysis of the Cholesky decomposition of a semi-definite matrix*
   (Lemma 3.1 and (3.5)–(3.6), pp. 8–9)][higham1990cholesky]
-* [J. W. Demmel, *On floating point errors in Cholesky* (Theorem 3.2, p. 6)][demmel1989cholesky]
-* [J. H. Wilkinson, *A priori error analysis of algebraic processes* (Theorem 2,
-  p. 632)][wilkinson1968apriori]
+* [J. W. Demmel, *On floating point errors in Cholesky* (Lemma 2.1, pp. 2–3, and Theorem 3.2,
+  p. 6)][demmel1989cholesky]
+* [J. H. Wilkinson, *A priori error analysis of algebraic processes* (§2 and Theorem 2,
+  pp. 630–632)][wilkinson1968apriori]
 -/
 
 namespace Cslib.Algorithms.Lean.FloatingPoint.CholeskyBackwardError
@@ -71,10 +72,12 @@ $\| |\hat R^{\mathsf T}| |\hat R| \|_F \le (1 - \gamma_{n+1})^{-1} \operatorname
 $\|\Delta A\|_2 \le \gamma_{n+1} (1 - \gamma_{n+1})^{-1} \operatorname{tr}(A)
 \le n \gamma_{n+1} (1 - \gamma_{n+1})^{-1} \|A\|_2$.
 
-Source: derived here, after [N. J. Higham, *Analysis of the Cholesky decomposition of a
-semi-definite matrix* (Lemma 3.1 and (3.5)–(3.6), pp. 8–9)][higham1990cholesky], which give the
-entrywise relations behind $\hat R^{\mathsf T} \hat R = A + \Delta A$ and the entrywise bound, in
-the standard model of rounding, for each completed stage; the other bounds are derived here. -/
+Source: [N. J. Higham, *Analysis of the Cholesky decomposition of a semi-definite matrix*
+(Lemma 3.1 and (3.5)–(3.6), pp. 8–9)][higham1990cholesky] gives, for each completed stage, the
+entrywise relations between $\hat R^{\mathsf T} \hat R$ and $A$ and the entrywise bound, in the
+standard model of rounding, for a symmetric matrix whose entries are floating-point numbers. The
+source does not prove the bounds on the columns, the Frobenius norm, the trace and the 2-norm, or
+the case of a matrix with other real entries. -/
 public theorem_wanted exists_transpose_mul_eq_add_abs_le_gamma {n p : ℕ}
     {A R : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
     (hu : ((n : ℝ) + 1) * 2 ^ (-(p : ℤ)) < 1 / 2) (hR : IsFlCholesky p A R) :
@@ -106,11 +109,12 @@ each subtraction: $\hat r_{ij} = 0$ for $i > j$, and for every $j$, $s_{jj} > 0$
 $\hat r_{jj} = \mathrm{fl}(\sqrt{s_{jj}})$ and $\hat r_{ij} = \mathrm{fl}(s_{ij} / \hat r_{ii})$
 for $i < j$.
 
-Source: [J. W. Demmel, *On floating point errors in Cholesky* (Theorem 3.2,
-p. 6)][demmel1989cholesky] states this in the standard model of rounding with the threshold
-$\varepsilon (n^2 + n) / (1 - (n - 1) \varepsilon)$, for the machine precision $\varepsilon$ and
-the matrix scaled to unit diagonal; the threshold here, written with $\gamma_{n+1}$, is larger, and
-taking it is derived here. -/
+Source: [J. W. Demmel, *On floating point errors in Cholesky* (Lemma 2.1, pp. 2–3, and Theorem 3.2,
+p. 6)][demmel1989cholesky] states that the factorization succeeds when every eigenvalue of the
+matrix scaled to unit diagonal exceeds $\varepsilon \chi (n^2 + n)$, where
+$\chi = (1 - (n - 1) \varepsilon)^{-1}$ and $\varepsilon$ bounds the relative error of each
+operation (here $u$); its argument keeps only the terms of first order in $\varepsilon$. The source
+does not prove this threshold, or its own, exactly in this arithmetic. -/
 public theorem_wanted exists_isFlCholesky_of_forall_mem_spectrum_lt {n p : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
     (hu : ((n : ℝ) + 1) * 2 ^ (-(p : ℤ)) < 1 / 2)
@@ -137,9 +141,16 @@ $\hat r_{jj} = \mathrm{fl}(\sqrt{s_{jj}})$ and $\hat r_{ij} = \mathrm{fl}(s_{ij}
 for $i < j$.
 
 Source: [J. H. Wilkinson, *A priori error analysis of algebraic processes* (§2, (2.1)–(2.5),
-and Theorem 2, (3.4), pp. 630–632)][wilkinson1968apriori], whose arithmetic rounds each operation
-with relative error at most $2^{-t}$ and writes $2^{-t_1} = 1.06 \cdot 2^{-t}$; this statement
-takes $t = p$. -/
+pp. 630–631, and Theorem 2, (3.4), p. 632)][wilkinson1968apriori], with $t = p$ and
+$2^{-t_1} = 1.06 \cdot 2^{-t}$ as in (2.2)–(2.3). That arithmetic bounds by $2^{-t}$ the relative
+error of each product and quotient, writes a rounded sum or difference of $a$ and $b$ as
+$a (1 + \varepsilon_1) \pm b (1 + \varepsilon_2)$ with
+$|\varepsilon_1|, |\varepsilon_2| \le 2^{-t}$, and asks of a rounded square root $x$ of $a$ only
+that $x^2 = a (1 + \varepsilon)$ with $|\varepsilon| \le 2.2 \cdot 2^{-t_1}$; the rounding here
+meets all three, the last because the hypothesis on $\kappa_2(A)$ makes $u$ small. Wilkinson
+states the theorem for a matrix whose entries are floating-point numbers, and without the
+hypothesis $(n + 1) u < 1/2$. The source does not prove the case of a matrix with other real
+entries. -/
 public theorem_wanted exists_isFlCholesky_of_mul_condition_le_one {n p : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
     (hu : ((n : ℝ) + 1) * 2 ^ (-(p : ℤ)) < 1 / 2)
