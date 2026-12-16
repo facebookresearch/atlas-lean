@@ -20,9 +20,9 @@ satisfies $q_t + a q_x = 0$ at every $(x, t) \in \mathbb{R}^2$, and $f(-aT) = q(
 
 ## Remarks
 
-The source's claims beyond the statement above. The first slide titled "The CFL Condition" (p. 9 of the PDF) states: "A numerical
-method can be convergent only if its numerical domain of dependence contains the true domain of dependence of the PDE, at
-least in the limit as $\Delta t$ and $\Delta x$ go to zero."
+The source's claims beyond the statement above. The first slide titled *The CFL Condition* (p. 9 of the PDF) states the
+condition for any numerical method and any PDE: a method can converge only if, at least as $\Delta t$ and $\Delta x$ tend
+to zero, its numerical domain of dependence includes the PDE's true domain of dependence.
 
 ## Related topics
 
