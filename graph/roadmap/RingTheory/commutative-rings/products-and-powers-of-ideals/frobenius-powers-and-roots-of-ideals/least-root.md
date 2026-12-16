@@ -10,7 +10,6 @@ Let $R$ be a regular $F$-finite commutative ring of prime characteristic $p$, an
 
 ## Proof depends on
 
-- [Frobenius power of an ideal](bracket-power.md)
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
 
 ## Related results
