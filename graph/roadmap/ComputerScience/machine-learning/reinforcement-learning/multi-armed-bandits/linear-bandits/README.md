@@ -23,3 +23,14 @@ The lemma's page and the pages on the model, LinUCB, its regret and the confiden
 ## Related topics
 
 - [The information matrix is positive definite](../../../../../Analysis/control-theory/recursive-least-squares/pos-def-rls-information.md): with $P_0 = V_0^{-1}$ its information matrix is the Gram matrix $V_t$, so it also states that $V_t$ is positive definite when $V_0$ is.
+
+## Adversarial linear bandits
+
+In an adversarial linear bandit the learner plays, in each round, a point of a finite set $\mathcal K \subset \mathbb R^d$,
+an adversary chooses a loss vector, and the learner sees only the loss of the point it played, the inner product of the
+two. Exp2 runs exponential weights over $\mathcal K$ on unbiased estimates of the loss vectors; mixing in an exploration
+distribution carried by the points where $\mathcal K$ touches the minimal-volume ellipsoid enclosing its convex hull
+gives regret of order $\sqrt{n d \ln N}$ over $n$ rounds for $N$ points (Bubeck and Cesa-Bianchi, 2012, Section 5.1).
+
+- [Exp2 with John's exploration](exp2-with-john-s-exploration.md)
+- [Regret of Exp2 with John's exploration](regret-of-exp2-with-john-s-exploration.md)
