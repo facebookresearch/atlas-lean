@@ -346,15 +346,19 @@ private theorem prod_getD_toNat (f : ℕ → ℕ) (L : List ℤ) (n : ℕ) (h : 
   rw [← Fin.prod_univ_fun_getElem]
   exact Fintype.prod_congr _ _ fun i => by simp [List.getD_eq_getElem?_getD]
 
+/-- For a Dyck path `p` of semilength `n`, the product of `g` over the up-step heights
+`p.upStepHeight i`, `i < n`, is the product of `g ∘ Int.toNat` over `upHeightsFrom 0 p.toList`. -/
+private theorem prod_upStepHeight_eq (g : ℕ → ℕ) {p : DyckWord} {n : ℕ} (h : p.semilength = n) :
+    ∏ i : Fin n, g (p.upStepHeight i) =
+      ((DyckWord.upHeightsFrom 0 p.toList).map fun y => g y.toNat).prod :=
+  prod_getD_toNat g _ n ((length_upHeightsFrom_zero p).trans h)
+
 /-- The sum over Dyck paths of a product over their up-step heights is a weighted path number. -/
 private theorem sum_prod_upStepHeight_eq_pw (g : ℕ → ℕ) (n : ℕ) :
     ∑ p : {p : DyckWord // p.semilength = n}, ∏ i : Fin n, g (p.1.upStepHeight i) =
       pw g n 0 := by
-  have h := dw_eq_pw n fun y => g y.toNat
-  simp only [Int.toNat_natCast] at h
-  rw [← h, dw]
-  refine Fintype.sum_congr _ _ fun p => ?_
-  exact prod_getD_toNat g _ n ((length_upHeightsFrom_zero p.1).trans p.2)
+  exact (Fintype.sum_congr _ _ fun p => prod_upStepHeight_eq g p.2).trans
+    (by simpa only [dw, Int.toNat_natCast] using dw_eq_pw n fun y => g y.toNat)
 
 /-! ### Height sequences -/
 
@@ -524,17 +528,10 @@ private theorem card_indecomposable_eq_pw (n : ℕ) :
   simp only [Nat.card_eq_fintype_card, Fintype.card_pi, Fintype.card_coe, Nat.card_Icc,
     Nat.add_sub_cancel]
   rw [← (nestEquiv n).sum_comp]
-  have h := dw_eq_pw n fun y => (y + 1).toNat
-  have hg : (fun j : ℕ => (((j : ℤ) + 1).toNat)) = (· + 1) := funext fun j => by omega
-  rw [hg] at h
-  rw [← h, dw]
-  refine Fintype.sum_congr _ _ fun q => ?_
-  have hp := prod_getD_toNat id (DyckWord.upHeightsFrom 0 q.1.nest.toList) (n + 1)
-    (by simp [length_upHeightsFrom_zero, q.2])
-  simp only [id] at hp
-  simp only [nestEquiv, Equiv.coe_fn_mk, DyckWord.upStepHeight]
-  rw [hp, upHeightsFrom_zero_nest]
-  simp [List.map_map, Function.comp_def]
+  refine (Fintype.sum_congr _ _ fun q => ?_).trans
+    (by simpa only [dw, Int.toNat_natCast_add_one] using dw_eq_pw n fun y => (y + 1).toNat)
+  refine (prod_upStepHeight_eq id (p := q.1.nest) (by simp [q.2])).trans ?_
+  simp [upHeightsFrom_zero_nest, Function.comp_def]
 
 /-- **Indecomposable histoires d'Hermite.** Those of size `n + 1` number
 `∑_{y ∈ DyckWord.upStepHeightSeqs n} ∏ᵢ (yᵢ + 1)` (the count of Disanto and Rosenberg,

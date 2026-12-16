@@ -88,7 +88,7 @@ lemma fkTheta_pos_of_fkPc_lt (d : ℕ) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     have hmem : p ∈ FK.fkSubcriticalSet d 2 := ⟨hp, hp1, by norm_num, h.symm⟩
     exact absurd (FK.le_fkPc_of_mem hmem) (not_le.mpr hpc)
 
-lemma fkPc_lt_pOfBeta_iff (d : ℕ) {β : ℝ} (_hβ : 0 < β) (hpc1 : FK.fkPc d 2 < 1) :
+lemma fkPc_lt_pOfBeta_iff (d : ℕ) {β : ℝ} (hpc1 : FK.fkPc d 2 < 1) :
     FK.fkPc d 2 < pOfBeta β ↔ pToBeta 2 (FK.fkPc d 2) < β := by
   have hp1 : pOfBeta β < 1 := pOfBeta_lt_one β
   have hbij : pToBeta 2 (FK.fkPc d 2) < β ↔ pToBeta 2 (FK.fkPc d 2) < pToBeta 2 (pOfBeta β) := by
@@ -123,7 +123,7 @@ lemma htransition_fk (d : ℕ)
   have hp1 : pOfBeta β < 1 := pOfBeta_lt_one β
   rw [hmagPerco β hβ hppos hp1,
     fkTheta_pos_iff_fkPc_lt d hppos hp1 hFKsub,
-    fkPc_lt_pOfBeta_iff d hβ hpc1]
+    fkPc_lt_pOfBeta_iff d hpc1]
 
 lemma htransition_fk_of_identity (d : ℕ)
     (hmagPercoId : ∀ β, 0 < β → ∀ (hp : 0 < pOfBeta β) (hp1 : pOfBeta β < 1),

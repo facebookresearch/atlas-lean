@@ -397,7 +397,7 @@ private theorem expect_comp_emb [Fintype α] [Nonempty α] {n p : ℕ}
   rw [pow_add]
   field_simp
 
-private theorem uniformProb_eq_expect [Fintype α] [Nonempty α] (n : ℕ) (P : (Fin n → α) → Prop)
+private theorem uniformProb_eq_expect [Fintype α] (n : ℕ) (P : (Fin n → α) → Prop)
     [DecidablePred P] : uniformProb n P = 𝔼 c : Fin n → α, (if P c then (1 : ℝ) else 0) := by
   rw [uniformProb, Finset.expect_eq_sum_div_card, Finset.card_univ, Finset.sum_boole,
     Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_fun, Fintype.card_fin]
