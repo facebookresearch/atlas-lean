@@ -1,4 +1,4 @@
-# The logarithm of a ratio is a difference of logarithms
+# Real logarithm of a quotient
 
-For positive values `x` and `x₀` of one dimension, the [logarithm of their ratio](log-ratio.md) is
-the difference `ln x - ln x₀` of the logarithms of their numerical values.
+For any two nonzero real numbers $x \ne 0$ and $y \ne 0$,
+$\log(x / y) = \log x - \log y$.

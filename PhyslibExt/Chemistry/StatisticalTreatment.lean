@@ -167,10 +167,6 @@ for `n ≥ 2`. For `n ≤ 1` the sample variance is a junk `0` (at `n = 1`,
 noncomputable def sampleStdDev {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   Real.sqrt (sampleVarUnbiased x)
 
-/-- The sample standard deviation is nonnegative. -/
-lemma sampleStdDev_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ sampleStdDev x :=
-  Real.sqrt_nonneg _
-
 /-- A nonempty constant sample (`n ≥ 1`) has zero standard deviation. -/
 lemma sampleStdDev_const (n : ℕ) (hn : n ≠ 0) (c : ℝ) (x : Fin n → ℝ)
     (h : ∀ i, x i = c) : sampleStdDev x = 0 := by
@@ -339,10 +335,6 @@ a one-point sample the infimum is over an empty family and is `0`. -/
 noncomputable def nearestGap {n : ℕ} (x : Fin n → ℝ) (j : Fin n) : ℝ :=
   ⨅ i : {i : Fin n // i ≠ j}, |x j - x i|
 
-/-- The nearest-neighbour gap is nonnegative. -/
-lemma nearestGap_nonneg {n : ℕ} (x : Fin n → ℝ) (j : Fin n) : 0 ≤ nearestGap x j :=
-  Real.iInf_nonneg fun _ => abs_nonneg _
-
 /-- Observation `j` is extreme: it is the sample maximum or the sample minimum. -/
 def IsExtremeObservation {n : ℕ} (x : Fin n → ℝ) (j : Fin n) : Prop :=
   x j = (⨆ i, x i) ∨ x j = ⨅ i, x i
@@ -372,7 +364,7 @@ lemma dixonQ_nonneg {n : ℕ} (x : Fin n → ℝ) (j : Fin n) : 0 ≤ dixonQ x j
   unfold dixonQ
   split_ifs
   · exact le_rfl
-  · exact div_nonneg (nearestGap_nonneg x j) (sampleRange_nonneg x)
+  · exact div_nonneg (Real.iInf_nonneg fun _ => abs_nonneg _) (sampleRange_nonneg x)
 
 /-- Dixon decision procedure: reject observation `j` of a sample of `n ≥ 3` observations at the
 critical value `qcrit ≥ 0` when it is extreme and its Q statistic exceeds `qcrit`. The test is not
@@ -427,7 +419,7 @@ lemma grubbsG_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ grubbsG x := by
   unfold grubbsG
   split_ifs
   · exact le_rfl
-  · exact div_nonneg (Real.iSup_nonneg fun _ => abs_nonneg _) (sampleStdDev_nonneg x)
+  · exact div_nonneg (Real.iSup_nonneg fun _ => abs_nonneg _) (Real.sqrt_nonneg _)
 
 /-- Every standardized residual `|x i - x̄| / s` is at most Grubbs' statistic. -/
 lemma div_le_grubbsG {n : ℕ} (x : Fin n → ℝ) (h : sampleStdDev x ≠ 0) (i : Fin n) :
@@ -435,7 +427,7 @@ lemma div_le_grubbsG {n : ℕ} (x : Fin n → ℝ) (h : sampleStdDev x ≠ 0) (i
   rw [grubbsG_of_ne x h]
   exact div_le_div_of_nonneg_right
     (le_ciSup (f := fun i => |x i - sampleMean x|) (Set.finite_range _).bddAbove i)
-    (sampleStdDev_nonneg x)
+    (Real.sqrt_nonneg _)
 
 /-- For a sample with nonzero standard deviation, Grubbs' statistic is the standardized residual
 of some observation. -/

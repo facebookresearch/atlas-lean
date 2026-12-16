@@ -7,7 +7,7 @@
 - [A constant sample has zero sample variance](sample-var-unbiased-const.md)
 - [Degenerate sample variance of a single observation](sample-var-unbiased-fin-one.md)
 - [Sample standard deviation](sample-std-dev.md)
-- [The sample standard deviation is nonnegative](sample-std-dev-nonneg.md)
+- [Real square root is nonnegative](sample-std-dev-nonneg.md)
 - [A constant sample has zero standard deviation](sample-std-dev-const.md)
 - [Agreement with the random-variable sample standard deviation](sample-std-dev-eq-of-seq.md)
 
@@ -32,7 +32,7 @@
 - [Range of a sample](sample-range.md)
 - [The sample range is nonnegative](sample-range-nonneg.md)
 - [Gap to the nearest other observation](nearest-gap.md)
-- [The nearest-neighbour gap is nonnegative](nearest-gap-nonneg.md)
+- [Infimum of a family of nonnegative real numbers is nonnegative](nearest-gap-nonneg.md)
 - [Extreme observation of a sample](is-extreme-observation.md)
 - [Dixon's Q statistic](dixon-q.md)
 - [Dixon's Q as nearest gap over range](dixon-q-of-ne.md)
