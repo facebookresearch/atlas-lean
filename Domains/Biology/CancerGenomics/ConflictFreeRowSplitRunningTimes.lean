@@ -214,9 +214,8 @@ def prog1 : Prog :=
      -- `W[j]` := the index of the listed column with the support of column `j`.
      (forLoop 15 7 1 (
         forLoop 16 8 1 (
-          -- Word `22` := `1` if column `mem 15` of the input matrix equals its column `cols[mem
-          -- 16]`,
-          -- else `0`.
+          -- Word `22` := `1` if column `mem 15` of the input matrix equals its column
+          -- `cols[mem 16]`, else `0`.
           (iAdd 22 1 0 ;; iAdd 23 9 16 ;; iRead 24 23 ;;
            forLoop 14 6 1 (
              (iMul 25 14 4 ;; iAdd 25 25 15 ;; iLit 26 66 ;; iAdd 25 25 26) ;; iRead 25 25 ;;
@@ -231,9 +230,8 @@ def prog1 : Prog :=
           (iAdd 24 9 13 ;; iRead 24 24 ;;
            (iMul 29 14 4 ;; iAdd 29 29 24 ;; iLit 26 66 ;; iAdd 29 29 26) ;; iRead 29 29) ;;
           Prog.ite 1 29 (
-            -- Word `22` := `1` if row `mem 14` lies in the support of some listed vertex `u` whose
-            -- parent
-            -- pointer is `mem 13 + 1`, else `0`.
+            -- Word `22` := `1` if row `mem 14` lies in the support of some listed vertex `u`
+            -- whose parent pointer is `mem 13 + 1`, else `0`.
             (iAdd 22 0 0 ;; iAdd 28 13 1 ;;
              forLoop 16 8 1 (
                iAdd 23 10 16 ;; iRead 23 23 ;;
@@ -258,9 +256,8 @@ def prog1 : Prog :=
           (iAdd 24 9 13 ;; iRead 24 24 ;;
            (iMul 29 14 4 ;; iAdd 29 29 24 ;; iLit 26 66 ;; iAdd 29 29 26) ;; iRead 29 29) ;;
           Prog.ite 1 29 (
-            -- Word `22` := `1` if row `mem 14` lies in the support of some listed vertex `u` whose
-            -- parent
-            -- pointer is `mem 13 + 1`, else `0`.
+            -- Word `22` := `1` if row `mem 14` lies in the support of some listed vertex `u`
+            -- whose parent pointer is `mem 13 + 1`, else `0`.
             (iAdd 22 0 0 ;; iAdd 28 13 1 ;;
              forLoop 16 8 1 (
                iAdd 23 10 16 ;; iRead 23 23 ;;
@@ -296,9 +293,6 @@ private theorem prog1_eq : prog1 = prog1Body := rfl
 
 private theorem bv_le_bv {b c : Bool} : bv b ≤ bv c ↔ (b = true → c = true) := by
   cases b <;> cases c <;> simp [bv]
-
-private theorem bv_le_zero {b : Bool} : bv b ≤ 0 ↔ b = false := by
-  cases b <;> simp [bv]
 
 /-- Input facts of the program from a branching to its split: `m`, `n`, the matrix `M`, the
 number `k` of listed vertices, their representative columns and their parent pointers. -/
