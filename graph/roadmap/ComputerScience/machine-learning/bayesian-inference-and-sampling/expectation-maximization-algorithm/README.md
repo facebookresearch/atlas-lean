@@ -28,7 +28,7 @@ EM is a minorize–maximize (MM) algorithm. For any distribution $q$ on the late
 
 ## Positive-weight EM step for mixture weights
 
-- [Strictly positive probability weights](../../../../Biology/statistical-genetics/gene-constraint-scores-pli-and-loeuf/pos-weights.md)
+- [Strictly positive probability weights](../../../../Biology/statistical-genetics/variant-calling-and-interpretation/gene-constraint-scores-pli-and-loeuf/pos-weights.md)
 - [Posterior-average weight update](weight-update.md)
 - [The posterior-average update is a strictly positive weight vector](weight-update-valid.md)
 - [Weight-times-likelihood joint model](weight-joint.md)
