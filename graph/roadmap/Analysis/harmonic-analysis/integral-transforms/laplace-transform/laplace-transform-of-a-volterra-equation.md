@@ -14,7 +14,7 @@ $$
 - [The one-sided Laplace transform](laplace.md)
 - [Convergence of the Laplace transform](laplace-convergent.md)
 - [Piecewise Continuous On Nonneg](../../../control-theory/optimal-robust-and-adaptive-control/adaptive-control/piecewise-continuous-on-nonneg.md)
-- [Real Exp Solution](../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the exponential bound at large times.
+- [Exponential order at positive infinity](../uniqueness-of-laplace-and-mellin-transforms/exponential-order-at-positive-infinity.md)
 
 ## Proof depends on
 
