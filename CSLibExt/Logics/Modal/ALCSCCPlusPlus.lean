@@ -189,6 +189,9 @@ structure Semantics (ConceptName RoleName : Type) (inverseRoles : Bool) where
              | .inl r => r.successors I d
              | .inr C => extension I C)}
 
+-- These fields move unchanged from `main`; the structure docstrings describe them.
+attribute [nolint docBlame] FiniteInterpretation.base Semantics.extension
+
 /-- The substitution uses whole concept extensions globally and role successors locally. -/
 def Semantics.substitution {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
     (S : Semantics ConceptName RoleName inverseRoles)
