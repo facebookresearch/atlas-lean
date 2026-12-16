@@ -28,6 +28,11 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Jordan separation supplies the two sides of the midline. A short normal displacement stays on
 one side throughout the circuit. Green's theorem identifies the bounded side's orientation and
 area, and comparison with a small circle inside it gives the winding integral.
+
+## References
+
+* [P. A. Lagace, *Review of 'Basic' Torsion Theory* (Handout 3-3, “Thin-walled closed
+  sections”)][lagace2002torsion].
 -/
 
 open MeasureTheory Set Filter Metric Complex
