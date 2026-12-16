@@ -12,7 +12,7 @@ This is the total charge when a face of size $k$ and a vertex incident to $k$ ci
 
 ## Proof depends on
 
-- [Euler's formula for graphs drawn on the sphere](euler-formula-for-sphere-graphs.md)
+- [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md)
 
 ## Expansion
 

@@ -10,9 +10,7 @@ Here a complex vector is read as its pair of real coordinates, and $\langle x,y\
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): use the complex scalar field for complex derivatives and the real field for derivatives of parametrized curves.
-- [Dot product on the plane](../../../../../Biology/epidemiology/stochastic-epidemic-models/diffusion-approximation-of-the-stochastic-sir-ep/dot.md): the coordinate formula for the dot product; here the norm is its Euclidean norm.
-- [Tri Hex Plane Coordinates](../../../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): identify a complex number with its real and imaginary coordinates.
+- [Complex derivative at a point](../complex-derivative.md)
 
 ## Proof depends on
 
