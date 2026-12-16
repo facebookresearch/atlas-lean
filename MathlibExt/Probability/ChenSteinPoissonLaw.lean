@@ -64,33 +64,8 @@ open scoped ENNReal
 
 section ENatSums
 
-/-- The coercion `ℕ∞ → ℝ≥0∞` commutes with sums. -/
-private theorem toENNReal_tsum {ι : Type*} (f : ι → ℕ∞) :
-    ((∑' i, f i : ℕ∞) : ℝ≥0∞) = ∑' i, (f i : ℝ≥0∞) :=
-  CompleteLattice.summable.map_tsum ENat.toENNRealRingHom ENat.continuous_toENNReal
-
-/-- The real value of `ENat.toNat` of a sum of natural numbers is their real sum: both are `0`
-when the sum is infinite. -/
-private theorem toNat_tsum_natCast {ι : Type*} (n : ι → ℕ) :
-    (((∑' i, (n i : ℕ∞)).toNat : ℕ) : ℝ) = ∑' i, (n i : ℝ) := by
-  have h1 : ∑' i, (n i : ℝ) = (∑' i, (n i : ℝ≥0∞)).toReal := by
-    rw [ENNReal.tsum_toReal_eq fun i => ENNReal.natCast_ne_top _]
-    simp
-  have h2 : ∑' i, (n i : ℝ≥0∞) = ((∑' i, (n i : ℕ∞) : ℕ∞) : ℝ≥0∞) := by
-    rw [toENNReal_tsum]; simp
-  rw [h1, h2]
-  cases (∑' i, (n i : ℕ∞)) using ENat.recTopCoe <;> simp
-
 private theorem natCast_toNat_le_toENNReal (s : ℕ∞) : ((s.toNat : ℕ) : ℝ≥0∞) ≤ (s : ℝ≥0∞) := by
   cases s using ENat.recTopCoe <;> simp
-
-/-- A countable sum of measurable `ℕ`-valued functions is measurable as an `ℕ∞`-valued one. -/
-private theorem measurable_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Countable ι]
-    {f : ι → Ω → ℕ} (hf : ∀ i, Measurable (f i)) :
-    Measurable fun ω => ∑' i, (f i ω : ℕ∞) := by
-  have : PolishSpace ℕ∞ := ENat.isClosedEmbedding_toENNReal.polishSpace
-  have : BorelSpace ℕ∞ := ⟨borel_eq_top_of_countable.symm⟩
-  exact Measurable.tsum fun i => (measurable_of_countable (fun n : ℕ => (n : ℕ∞))).comp (hf i)
 
 end ENatSums
 
@@ -475,29 +450,11 @@ end Analytic
 
 section Setting
 
-private theorem pr_le_one {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B)
-    (a : I) : pr P X a ≤ 1 :=
-  calc pr P X a = ∫⁻ ω, (X a ω : ℝ≥0∞) ∂P := rfl
-    _ ≤ ∫⁻ _, 1 ∂P := lintegral_mono fun ω => by exact_mod_cast hX.le_one a ω
-    _ = 1 := by simp
-
-private theorem pr_ne_top {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B)
-    (a : I) : pr P X a ≠ ⊤ :=
-  ((pr_le_one hX a).trans_lt ENNReal.one_lt_top).ne
-
-/-- Positive means with a finite sum have countable support, which here is all of `I`. -/
-private theorem countable_of_bernoulliSetting {Ω I : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
-    Countable I :=
-  Set.countable_univ_iff.mp
-    ((Summable.countable_support_ennreal hX.sum_ne_top).mono fun a _ => (hX.pos a).ne')
-
+/-- `λ = ∑_α p_α` in `ℝ`, as the sum of the means is finite. -/
 private theorem lam_eq_tsum {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
+    {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
     lam P X = ∑' a, (pr P X a).toReal :=
-  ENNReal.tsum_toReal_eq fun a => pr_ne_top hX a
+  ENNReal.tsum_toReal_eq fun a => ne_top_of_tsum_ne_top hX.sum_ne_top a
 
 private theorem lam_pos {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) : 0 < lam P X := by
@@ -614,8 +571,8 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
   set p := (pr P X a).toReal with hp
   have hp0 : 0 ≤ p := ENNReal.toReal_nonneg
   have hp1 : p ≤ 1 := by
-    rw [hp]; exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using pr_le_one hX a)
-  have hofp : ENNReal.ofReal p = pr P X a := ENNReal.ofReal_toReal (pr_ne_top hX a)
+    rw [hp]; exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using pr_le_one hX.le_one a)
+  have hofp : ENNReal.ofReal p = pr P X a := ENNReal.ofReal_toReal (pr_ne_top hX.le_one a)
   set N : Ω → ℕ := fun ω => (W X ω).toNat
   set Vf : Ω → ℕ∞ := fun ω => ∑' b : ((B a)ᶜ : Set I), (X b ω : ℕ∞)
   set V : Ω → ℕ := fun ω => (Vf ω).toNat
@@ -689,7 +646,7 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
             _ ≤ _ := by gcongr; exact hU_le ω
       _ = ENNReal.ofReal c₁ * (pr P X a * ∑' b : B a, pr P X b) := by
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-            lintegral_const_mul' _ _ (pr_ne_top hX a),
+            lintegral_const_mul' _ _ (pr_ne_top hX.le_one a),
             lintegral_tsum (f := fun (b : B a) ω => (X b ω : ℝ≥0∞)) fun b =>
               ((measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp
                 (hX.measurable b)).aemeasurable]
@@ -772,7 +729,7 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
     ENNReal.ofReal |(lawWToNat P X).real A - (poissonMeasure (lam P X).toNNReal).real A| ≤
       (b₁ P X B + b₂ P X B) * ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) +
         b₃' P X B * ENNReal.ofReal (min 1 (1.4 / Real.sqrt (lam P X))) := by
-  have : Countable I := countable_of_bernoulliSetting hX
+  have : Countable I := hX.countable
   have hl : 0 < lam P X := lam_pos hX
   have hc := hasSum_poissonMeasure_real hl.le A
   set c := (poissonMeasure (lam P X).toNNReal).real A
@@ -843,7 +800,7 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
   have hs2 : Summable fun a => ∫ ω, (X a ω : ℝ) * f (N ω) ∂P := by
     refine Summable.of_norm_bounded (ENNReal.summable_toReal hX.sum_ne_top) fun a => ?_
     rw [← toReal_eNorm]
-    exact ENNReal.toReal_mono (pr_ne_top hX a)
+    exact ENNReal.toReal_mono (pr_ne_top hX.le_one a)
       ((eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ω => hXf a ω))
   have hid : (lawWToNat P X).real A - c = ∑' a, ((pr P X a).toReal * ∫ ω, f (N ω + 1) ∂P -
       ∫ ω, (X a ω : ℝ) * f (N ω) ∂P) := by
