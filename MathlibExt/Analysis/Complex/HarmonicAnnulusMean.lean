@@ -48,6 +48,7 @@ namespace InnerProductSpace
 abbrev IsHarmonic (u : ℂ → ℝ) (Ω : Set ℂ) : Prop :=
   InnerProductSpace.HarmonicOnNhd u Ω
 
+@[deprecated "Use `InnerProductSpace.HarmonicOnNhd.contDiffOn`." (since := "2026-12-15")]
 lemma IsHarmonic.contDiffOn {u : ℂ → ℝ} {Ω : Set ℂ} (hu : IsHarmonic u Ω) :
     ContDiffOn ℝ 2 u Ω :=
   HarmonicOnNhd.contDiffOn hu
@@ -56,6 +57,7 @@ lemma IsHarmonic.harmonicAt {u : ℂ → ℝ} {Ω : Set ℂ} (hu : IsHarmonic u 
     {z : ℂ} (hz : z ∈ Ω) : HarmonicAt u z :=
   hu z hz
 
+@[deprecated "Use `InnerProductSpace.HarmonicOnNhd.mono`." (since := "2026-12-15")]
 lemma IsHarmonic.mono {u : ℂ → ℝ} {Ω₁ Ω₂ : Set ℂ} (hu : IsHarmonic u Ω₁) (h : Ω₂ ⊆ Ω₁) :
     IsHarmonic u Ω₂ :=
   HarmonicOnNhd.mono hu h
@@ -121,7 +123,7 @@ theorem circleAverage_hasDerivAt_first
     exists_isCompact_circleMap_mem_of_annulus hΩ hr₁ hr0 hr0' hannulus
   have hmem_Ω : ∀ x ∈ ball r₀ δ, ∀ θ, circleMap z₀ x θ ∈ Ω := fun x hx θ =>
     hL_sub (hmem_L x hx θ)
-  have hu_C2 : ContDiffOn ℝ 2 u Ω := hu.contDiffOn
+  have hu_C2 : ContDiffOn ℝ 2 u Ω := HarmonicOnNhd.contDiffOn hu
   have hu_cont : ContinuousOn u Ω := hu_C2.continuousOn
   have hfderiv_cont : ContinuousOn (fderiv ℝ u) Ω :=
     hu_C2.continuousOn_fderiv_of_isOpen hΩ (by norm_num)
@@ -178,7 +180,7 @@ theorem circleAverage_hasDerivAt_second
     exists_isCompact_circleMap_mem_of_annulus hΩ hr₁ hr0 hr0' hannulus
   have hmem_Ω : ∀ x ∈ ball r₀ δ, ∀ θ, circleMap z₀ x θ ∈ Ω := fun x hx θ =>
     hL_sub (hmem_L x hx θ)
-  have hu_C2 : ContDiffOn ℝ 2 u Ω := hu.contDiffOn
+  have hu_C2 : ContDiffOn ℝ 2 u Ω := HarmonicOnNhd.contDiffOn hu
   have hfderiv_cont : ContinuousOn (fderiv ℝ u) Ω :=
     hu_C2.continuousOn_fderiv_of_isOpen hΩ (by norm_num)
   have hfderiv_C1 : ContDiffOn ℝ 1 (fderiv ℝ u) Ω :=

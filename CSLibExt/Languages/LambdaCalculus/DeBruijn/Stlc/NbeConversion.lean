@@ -606,6 +606,7 @@ theorem symm {t u : Tm Γ A} (h : BetaEtaZigzag t u) : BetaEtaZigzag u t :=
   Relation.EqvGen.symm t u h
 
 /-- Conversion paths form an equivalence relation. -/
+@[deprecated "Use `Relation.EqvGen.is_equivalence`." (since := "2026-12-15")]
 theorem equivalence : Equivalence (@BetaEtaZigzag Base Γ A) :=
   Relation.EqvGen.is_equivalence _
 

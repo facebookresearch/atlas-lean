@@ -422,6 +422,7 @@ lemma down_up (p : ZMod m) : down (up p) = p := by
   rw [down, val_up, ZMod.natCast_zmod_val]
 
 omit [NeZero n] [NeZero m] in
+@[deprecated "Use `ZMod.val_neg_one`." (since := "2026-12-15")]
 lemma val_neg_one_succ : (-1 : ZMod (m + 1)).val = m := ZMod.val_neg_one m
 
 omit [NeZero n] in
@@ -430,7 +431,7 @@ lemma up_down {y : ZMod (m + 1)} (hy : y.val < m) : up (down y) = y := by
 
 omit [NeZero n] in
 lemma up_ne_neg_one (p : ZMod m) : up p ≠ -1 := by
-  rw [Ne, zmod_eq_iff, val_up, val_neg_one_succ]
+  rw [Ne, zmod_eq_iff, val_up, ZMod.val_neg_one]
   exact ne_of_lt p.val_lt
 
 omit [NeZero n] [NeZero m] in
@@ -438,7 +439,7 @@ lemma val_lt_of_ne_neg_one {y : ZMod (m + 1)} (hy : y ≠ -1) : y.val < m := by
   have := y.val_lt
   rcases Nat.lt_succ_iff_lt_or_eq.mp this with h | h
   · exact h
-  · exact absurd (zmod_eq_iff.2 (by rw [h, val_neg_one_succ])) hy
+  · exact absurd (zmod_eq_iff.2 (by rw [h, ZMod.val_neg_one])) hy
 
 omit [NeZero n] in
 lemma up_injective : Function.Injective (up : ZMod m → ZMod (m + 1)) := fun p q h => by
@@ -449,7 +450,7 @@ def upEmb : ZMod m ↪ ZMod (m + 1) := ⟨up, up_injective⟩
 
 omit [NeZero n] in
 lemma zero_ne_neg_one : (0 : ZMod (m + 1)) ≠ -1 := by
-  rw [Ne, zmod_eq_iff, ZMod.val_zero, val_neg_one_succ]
+  rw [Ne, zmod_eq_iff, ZMod.val_zero, ZMod.val_neg_one]
   exact (NeZero.pos m).ne
 
 omit [NeZero n] [NeZero m] in
@@ -610,13 +611,13 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
       exact absurd (congrArg Prod.snd (β.injective this)) (by simp)
     by_cases hlast : p.val + 1 = m
     · have hp1 : up p + 1 = -1 := by
-        rw [zmod_eq_iff, val_add_one_eq, val_up, val_neg_one_succ]; split_ifs <;> omega
+        rw [zmod_eq_iff, val_add_one_eq, val_up, ZMod.val_neg_one]; split_ifs <;> omega
       have hp1' : p + 1 = 0 := by
         rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero]; split_ifs; omega
       rw [hp1, hp1', h0, extend_fix]
       cases y2
       · simp only [nextPos_false, ne_eq, Prod.mk.injEq, and_true]
-        rw [zmod_eq_iff, zmod_eq_iff, val_add_one_eq, val_add_one_eq, val_up, val_neg_one_succ,
+        rw [zmod_eq_iff, zmod_eq_iff, val_add_one_eq, val_add_one_eq, val_up, ZMod.val_neg_one,
           ZMod.val_zero]
         constructor <;> intro h1 h2 <;> apply h1 <;> split_ifs at h2 ⊢ <;> omega
       · simp
