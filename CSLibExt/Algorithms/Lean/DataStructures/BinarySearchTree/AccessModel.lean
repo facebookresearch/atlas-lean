@@ -63,7 +63,8 @@ with the parent. Whether an operation is legal depends on the current pointer po
 inductive Primitive where
   | left | right | parent | rotate
 
-/-- A legal operation of the single pointer. A move follows an existing edge without changing
+/-- **Legal pointer steps.**
+A legal operation of the single pointer. A move follows an existing edge without changing
 the tree. A rotation promotes the focused node over its immediate parent, transferring the
 middle subtree to the old parent. The pointer stays on the same key, now at the promoted node. -/
 inductive Step {n : ℕ} : Primitive → Cursor n → Cursor n → Prop where
@@ -80,14 +81,16 @@ inductive Step {n : ℕ} : Primitive → Cursor n → Cursor n → Prop where
   | rotateRightChild {p k a b c ctx} :
       Step .rotate ⟨k, b, c, .right p a :: ctx⟩ ⟨k, .node p a b, c, ctx⟩
 
-/-- A finite walk under the primitive rules, recording the initial key and the key after
+/-- **Pointer walks and visited keys.**
+A finite walk under the primitive rules, recording the initial key and the key after
  each operation, in order. -/
 inductive Walk {n : ℕ} : List Primitive → Cursor n → Cursor n → List (Fin n) → Prop where
   | nil (s : Cursor n) : Walk [] s s [s.key]
   | cons {op ops s u t visits} :
       Step op s u → Walk ops u t visits → Walk (op :: ops) s t (s.key :: visits)
 
-/-- A legal single access starts at the root of the current tree, walks according to its
+/-- **Legal single access.**
+A legal single access starts at the root of the current tree, walks according to its
 operation list, and touches the requested key somewhere in its visit list. Its final tree
 is the tree at the end of the walk, regardless of the final pointer position. -/
 def Access {n : ℕ} (start : Tree n) (key : Fin n) (ops : List Primitive) (finish : Tree n) : Prop :=
@@ -111,17 +114,20 @@ def Serves {n : ℕ} (start : Tree n) :
         cost = 1 + ops.length + tailCost
   | _, _, _, _ => False
 
-/-- The offline optimum is an attained least cost among all legal plans for the given requests
+/-- **Offline minimum BST cost.**
+The offline optimum is an attained least cost among all legal plans for the given requests
 from the same initial tree. The plan may depend on the entire request sequence. -/
 def IsOfflineMinimum {n : ℕ} (start : Tree n) (requests : List (Fin n)) (cost : ℕ) : Prop :=
   IsLeast {c | ∃ plan finish, Serves start requests plan finish c} cost
 
-/-- A strategy for a fixed initial tree chooses a legal plan for every finite request list. -/
+/-- **BST access strategies.**
+A strategy for a fixed initial tree chooses a legal plan for every finite request list. -/
 structure Strategy {n : ℕ} (start : Tree n) where
   plan : List (Fin n) → List (List Primitive)
   legal : ∀ requests, ∃ finish cost, Serves start requests (plan requests) finish cost
 
-/-- A strategy is online if on any common request prefix its complete operation lists agree,
+/-- **Online prefix dependence.**
+A strategy is online if on any common request prefix its complete operation lists agree,
 independently of both suffixes (including their lengths). -/
 def Online {n : ℕ} {start : Tree n} (strategy : Strategy start) : Prop :=
   ∀ pref xs ys : List (Fin n),
@@ -194,9 +200,11 @@ private theorem walk_to_mem {n : ℕ} (tree : BinaryTree (Fin n)) {key : Fin n}
         exact ⟨k, l, _, .right :: ops, finish, k :: visits, rfl,
           .cons .right walk, List.mem_cons_of_mem _ hit, same⟩
 
-/-- Fix `n > 0` and an initial `Tree n`, a strict binary search tree containing every key
-of `Fin n`. Every finite list of requests in `Fin n` has a legal plan and a cost with the
-same tree as its final tree: child moves alone suffice to visit each request. -/
+/-- **Feasible serving plans.**
+Fix $n \ge 1$ and an initial `Tree n`, a strict binary search tree containing every
+key of $\mathrm{Fin}(n)$. Every finite list of requests in $\mathrm{Fin}(n)$ has a
+legal plan and a cost with the same tree as its final tree: child moves alone suffice
+to visit each request. -/
 theorem serves_exists {n : ℕ} (start : Tree n) (requests : List (Fin n)) :
     ∃ plan cost, Serves start requests plan start cost := by
   induction requests with
@@ -208,9 +216,11 @@ theorem serves_exists {n : ℕ} (start : Tree n) (requests : List (Fin n)) :
       refine ⟨ops :: plan, 1 + ops.length + cost, start, cost, ?_, tail, rfl⟩
       exact ⟨⟨k, l, r, []⟩, finish, visits, rfl, root.symm, walk, hit, same.trans root.symm⟩
 
-/-- Fix `n > 0` and an initial `Tree n`, a strict binary search tree containing every key
-of `Fin n`. For every finite list of requests in `Fin n`, there is a natural-number cost
-attained by a legal plan and least among the costs of legal plans from that initial tree. -/
+/-- **Attainment of the offline minimum.**
+Fix $n \ge 1$ and an initial `Tree n`, a strict binary search tree containing every
+key of $\mathrm{Fin}(n)$. For every finite list of requests in $\mathrm{Fin}(n)$,
+there is a natural-number cost attained by a legal plan and least among the costs of
+legal plans from that initial tree. -/
 theorem exists_offlineMinimum {n : ℕ} (start : Tree n) (requests : List (Fin n)) :
     ∃ cost, IsOfflineMinimum start requests cost := by
   classical
