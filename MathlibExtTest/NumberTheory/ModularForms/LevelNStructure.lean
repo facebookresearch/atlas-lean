@@ -90,7 +90,7 @@ example (N : ℕ) [NeZero N] :
 
 /-- The level-`N` algebra contains `j`, so `j` is holomorphic. -/
 example (N : ℕ) [NeZero N] : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jFunction :=
-  mdifferentiable_of_mem_levelNAlgebra (N := N) (Algebra.subset_adjoin (Or.inl rfl))
+  mdifferentiable_of_mem_levelNAlgebra (jFunction_mem_levelNAlgebra N)
 
 /-! ### Level `3` -/
 

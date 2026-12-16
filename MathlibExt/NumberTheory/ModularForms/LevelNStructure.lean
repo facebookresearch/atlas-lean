@@ -460,7 +460,7 @@ private theorem exists_fixed_div_of_fixed {A : Type*} [CommRing A] {G : Type*} [
 /-! ### Invariant ratios are rational functions of `j` -/
 
 private def jA (N : ℕ) [NeZero N] : ↥(levelNAlgebra N) :=
-  ⟨jFunction, Algebra.subset_adjoin (Or.inl rfl)⟩
+  ⟨jFunction, jFunction_mem_levelNAlgebra N⟩
 
 private theorem coe_aeval_jA (P : Polynomial ℂ) :
     ((Polynomial.aeval (jA N) P : ↥(levelNAlgebra N)) : ℍ → ℂ) =
