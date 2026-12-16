@@ -102,10 +102,6 @@ theorem variance_of_norm_eq_one (A : E →L[ℂ] E) {x : E} (hx : ‖x‖ = 1) :
   simp [variance, hx]
 
 omit [CompleteSpace E] in
-theorem variance_nonneg (A : E →L[ℂ] E) (x : E) : 0 ≤ variance A x :=
-  div_nonneg (sq_nonneg _) (sq_nonneg _)
-
-omit [CompleteSpace E] in
 /-- Nonzero scalar multiplication does not change normalized variance. -/
 theorem variance_smul (A : E →L[ℂ] E) (x : E) {c : ℂ} (hc : c ≠ 0) :
     variance A (c • x) = variance A x := by
