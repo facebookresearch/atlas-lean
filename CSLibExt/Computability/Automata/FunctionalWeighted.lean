@@ -213,12 +213,6 @@ theorem quantLang_eq_runValue (hA : A.Functional) {w : List Sig}
       ⟨hmem, fun v hv => Finset.card_le_one.1 (hA w) v hv _ hmem⟩
   rw [quantLang, hsingle, Finset.max_singleton]
 
-/-- **Value of a word with an accepting run.** The value of any accepting run on $w$ is at
-most $L_A(w)$, so such a word has a defined value. -/
-theorem runValue_le_quantLang {w : List Sig} {s : Fin (w.length + 1) → Q}
-    (h : A.IsAcceptingRun w s) : (A.runValue h : WithBot ℚ) ≤ A.quantLang w :=
-  Finset.le_max ((A.mem_runValues).2 ⟨s, h, rfl⟩)
-
 end WeightedAutomaton
 
 /-- **Terminated words.** Every word with an accepting run lies in

@@ -20,7 +20,7 @@
 - [Myhill–Nerode theorem, quotient form](is-regular-iff-finite-nerode-class.md)
 - [Nerode classes and the Nerode quotient](nerode-class-equiv-nerode-quotient.md)
 - [The Nerode bijection respects word classes](nerode-class-equiv-nerode-quotient-mk.md)
-- [Finitely many Nerode classes in either construction](finite-nerode-class-iff-finite-nerode-qu.md)
+- [Equivalent types are finite together](finite-nerode-class-iff-finite-nerode-qu.md)
 - [DFA state bound via the Nerode quotient](nat-card-nerode-quotient-le-nat-card-sta.md)
 - [Runs of a DFA viewed as a deterministic automaton](mtr-of-dfa-start.md)
 - [Minimality of a DFA through Nerode representatives](is-minimal-automaton-of-dfa-iff.md)

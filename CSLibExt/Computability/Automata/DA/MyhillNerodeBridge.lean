@@ -28,7 +28,7 @@ for `Cslib.Automata.DA.FinAcc` in `Cslib.Computability.Languages.MyhillNerode`:
 This file states how they correspond.
 
 * `Cslib.Language.nerodeClassEquivNerodeQuotient`: the local Nerode classes are the upstream
-  Nerode quotient; `Cslib.Language.finite_nerodeClass_iff_finite_nerodeQuotient` follows.
+  Nerode quotient.
 * `Cslib.Language.natCard_nerodeQuotient_le_natCard_state`: upstream `dfa_num_state_min` for a
   Mathlib `DFA`, from which the local lower bound follows.
 * `Cslib.Automata.DA.FinAcc.isMinimalAutomaton_ofDFA_iff`: upstream minimality of a Mathlib `DFA`
@@ -71,12 +71,6 @@ theorem nerodeClassEquivNerodeQuotient_mk (x : List Symbol) :
   apply (nerodeQuotientEquivResidual L).injective
   simp only [nerodeClassEquivNerodeQuotient, Equiv.trans_apply, Equiv.apply_symm_apply]
   rfl
-
-/-- **Finitely many Nerode classes in either construction.**
-A language has finitely many Nerode classes if and only if its Nerode quotient is finite. -/
-theorem finite_nerodeClass_iff_finite_nerodeQuotient :
-    Finite (NerodeClass L) ↔ Finite L.NerodeQuotient :=
-  Equiv.finite_iff (nerodeClassEquivNerodeQuotient L)
 
 variable {L}
 

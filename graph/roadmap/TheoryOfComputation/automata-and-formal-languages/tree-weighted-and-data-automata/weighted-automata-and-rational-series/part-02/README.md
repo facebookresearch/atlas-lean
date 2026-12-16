@@ -8,7 +8,7 @@
 - [Undefined values](quant-lang-eq-bot-iff.md)
 - [The empty word is undefined](quant-lang-nil.md)
 - [Value of a functional automaton](quant-lang-eq-run-value.md)
-- [Value of a word with an accepting run](run-value-le-quant-lang.md)
+- [Every element of a finite set in a linear order is at most its maximum](run-value-le-quant-lang.md)
 - [Terminated words](terminated-of-is-accepting-run.md)
 - [Sum Value eq top iff](sum-value-eq-top-iff.md)
 - [Lim Avg Value eq top iff](lim-avg-value-eq-top-iff.md)

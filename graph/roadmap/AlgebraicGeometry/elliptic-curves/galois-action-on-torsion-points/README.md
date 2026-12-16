@@ -8,7 +8,7 @@
 - [The identity acts trivially on points](gal-point-hom-apply-one.md)
 - [The Galois action on points is compatible with multiplication](gal-point-hom-apply-mul.md)
 - [The $p$-torsion subgroup](torsion-pts.md)
-- [Membership in the $p$-torsion subgroup](mem-torsion-pts-iff.md)
+- [Membership in the $n$-torsion subgroup of an additive abelian group](mem-torsion-pts-iff.md)
 - [The Galois action preserves $p$-torsion points](gal-point-hom-mem.md)
 - [Galois action on $p$-torsion points](gal-torsion-hom.md)
 - [Linear Galois action on $p$-torsion points](gal-linear-map.md)

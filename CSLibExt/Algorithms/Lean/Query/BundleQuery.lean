@@ -99,11 +99,6 @@ theorem length_queries (v : Bundle m → V) (A : FreeM (ValueQuery m V) α) :
       rw [List.length_cons, ih]
       omega
 
-/-- Distinct queried bundles are at most the queries charged. -/
-theorem card_toFinset_queries_le (v : Bundle m → V) (A : FreeM (ValueQuery m V) α) :
-    (queries v A).toFinset.card ≤ A.countQueries (valueOracle v) :=
-  (List.toFinset_card_le _).trans (length_queries v A).le
-
 /-- Indistinguishability along the actual transcript: if `w` agrees with `v` on every bundle
 queried by the run of `A` against `v`, then the run against `w` asks the same bundles and
 returns the same output. -/

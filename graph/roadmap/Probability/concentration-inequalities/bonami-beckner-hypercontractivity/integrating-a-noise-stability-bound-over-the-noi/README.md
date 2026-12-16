@@ -8,7 +8,7 @@
 - [Roe lhs](roe-lhs.md)
 - [Roe W](roe-w.md)
 - [Roe V](roe-v.md)
-- [Roe summand interval Integrable](roe-summand-interval-integrable.md)
+- [Continuous functions on the real line are interval integrable](roe-summand-interval-integrable.md)
 - [Roe integral summand](roe-integral-summand.md)
 - [Roe integral lhs](roe-integral-lhs.md)
 - [Roe log Gain](roe-log-gain.md)

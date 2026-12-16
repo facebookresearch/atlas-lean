@@ -176,12 +176,6 @@ theorem mem_neighbors {n : Nat} (m : AdjacencyMatrix n) (i j : Fin n) :
     j ∈ m.neighbors i ↔ m.hasEdge i j = true := by
   simp [neighbors]
 
-/-- **Out-neighbor lists have no duplicates.** For an adjacency matrix $m$ on the vertex set
-$\{0, \dots, n-1\}$ and a vertex $i$, no vertex occurs twice in the out-neighbor list of $i$. -/
-theorem neighbors_nodup {n : Nat} (m : AdjacencyMatrix n) (i : Fin n) :
-    (m.neighbors i).Nodup :=
-  List.Nodup.filter _ (List.nodup_finRange n)
-
 /-- **Out-neighbor lists are strictly increasing.** For an adjacency matrix $m$ on the vertex set
 $\{0, \dots, n-1\}$ and a vertex $i$, the out-neighbor list of $i$ is strictly increasing: every
 vertex in it is smaller than every vertex that comes after it. -/

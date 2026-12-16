@@ -133,7 +133,7 @@
 - [Value Oracle](value-oracle.md)
 - [Queries](queries.md)
 - [Length queries](length-queries.md)
-- [Card to Finset queries le](card-to-finset-queries-le.md)
+- [Cardinality of the finite set of elements of a list is at most its length](card-to-finset-queries-le.md)
 - [Eval eq of agree](eval-eq-of-agree.md)
 - [Utility](utility.md)
 - [Is Demand](is-demand.md)

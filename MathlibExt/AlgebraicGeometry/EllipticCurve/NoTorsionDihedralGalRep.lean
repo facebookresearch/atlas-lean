@@ -54,7 +54,8 @@ private theorem finrank_torsionPts (W : WeierstrassCurve ℚ) [W.IsElliptic] (p 
     rw [← WeierstrassCurve.card_torsion_of_isAlgClosed (K := AlgebraicClosure ℚ) W
       (n := p) (Nat.cast_ne_zero.mpr hp.ne_zero)]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-    rw [mem_torsionPts_iff, Submodule.mem_torsionBy_iff, natCast_zsmul]
+    change x ∈ AddSubgroup.torsionBy _ _ ↔ _
+    rw [AddSubgroup.torsionBy.nsmul_iff, Submodule.mem_torsionBy_iff, natCast_zsmul]
   have : Finite (torsionPts W p) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero _ hp.ne_zero)
   have : Module.Finite (ZMod p) (torsionPts W p) := Module.Finite.of_finite
