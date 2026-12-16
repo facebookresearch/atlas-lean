@@ -108,7 +108,9 @@ def addIsolatedElement (A : FinRelStruct) : FinRelStruct :=
   (A.1, A.2.1 + 1, A.2.2)
 
 /-- **Γ + 1 is a template.** If $A$ is a well-formed template, then so is $A + 1$, the template
-$A$ with one more domain element that no relation uses. -/
+$A$ with one more domain element that no relation uses.
+
+Source: derived here. -/
 theorem templateWellFormed_addIsolatedElement {A : FinRelStruct} (hA : TemplateWellFormed A) :
     TemplateWellFormed (addIsolatedElement A) := by
   obtain ⟨hσ, -, hlen, htup⟩ := hA
@@ -117,7 +119,9 @@ theorem templateWellFormed_addIsolatedElement {A : FinRelStruct} (hA : TemplateW
 
 /-- **The new element of Γ + 1 appears in no relation.** If $A = (\sigma, k, R)$ is a well-formed
 template, then the element $k$ that $A + 1 = (\sigma, k + 1, R)$ adds to the domain is an entry
-of no tuple listed for any symbol of $A + 1$. -/
+of no tuple listed for any symbol of $A + 1$.
+
+Source: derived here. -/
 theorem notMem_of_mem_addIsolatedElement {A : FinRelStruct} (hA : TemplateWellFormed A)
     {s : ℕ} {t : List ℕ} (ht : t ∈ (addIsolatedElement A).2.2.getD s []) : A.2.1 ∉ t := by
   obtain ⟨-, -, hlen, htup⟩ := hA
@@ -144,7 +148,9 @@ def boolean3ClauseTemplate : FinRelStruct :=
   (List.replicate 8 3, 2, triples.map fun t ↦ triples.filter fun u ↦ u ≠ t)
 
 /-- **The Boolean 3-clause relations form a template.** The template of the eight Boolean
-3-clause relations on the domain $\{0, 1\}$ is well formed. -/
+3-clause relations on the domain $\{0, 1\}$ is well formed.
+
+Source: derived here. -/
 theorem templateWellFormed_boolean3ClauseTemplate :
     TemplateWellFormed boolean3ClauseTemplate := by
   unfold TemplateWellFormed StructWellFormed SigWellFormed boolean3ClauseTemplate
