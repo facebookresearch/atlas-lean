@@ -27,7 +27,8 @@ ALCISCC++ also allows inverse roles.
 * `Semantics`: an extension of each concept in each finite interpretation, with its defining
   equations, together with `Semantics.Satisfiable`, `Semantics.QueryHolds` and
   `Semantics.FiniteEntails`.
-* `semantics`: the semantics.
+* `semanticsOfSignature`: the semantics, for any types of concept names and role names.
+* `semantics`: the semantics over finite signatures, as the source fixes them.
 
 ## Implementation notes
 
@@ -36,7 +37,9 @@ inductive type. The extension is defined by structural recursion through that ne
 mutual block that evaluates concepts, formulas, constraints, set terms, Presburger terms and set
 variables. On formulas and terms, these helpers agree with the generic evaluation under the
 substitution that reads concepts through their extensions and roles through successors, which gives
-the equation for `sat`.
+the equation for `sat`. The construction needs no finiteness of the signature, so the general
+`semanticsOfSignature` carries it, and `semantics`, whose statement fixes finite sets of names as
+the source does, is that construction.
 
 ## References
 
@@ -371,6 +374,32 @@ private theorem formulaHoldsAux_iff (I : FiniteInterpretation ConceptName RoleNa
 
 end
 
+/-- **ALCSCC++ semantics over any signature.** For arbitrary sets $N_C$ of concept names and
+$N_R$ of role names, not necessarily finite, there is an assignment of an extension $C^I$ to every
+extended concept $C$ in every finite interpretation $I$ such that an ALC concept has its ALC
+extension, $(C \sqcap D)^I = C^I \cap D^I$, $(C \sqcup D)^I = C^I \cup D^I$,
+$(\neg C)^I = \Delta^I \setminus C^I$, and $\mathrm{sat}(\varphi)^I$ is the set of elements $d$
+at which the formula $\varphi$ holds when every concept stands for its extension and every role
+term for the set of its successors of $d$.
+
+Source: derived here, for the semantics of [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability
+and query answering in description logics with global and local cardinality constraints*
+(§2, pp. 4–5)][baader2020cardinality], which fixes finite sets of concept and role names
+(Definition 1, p. 4). -/
+def semanticsOfSignature (ConceptName RoleName : Type) (inverseRoles : Bool) :
+    Semantics ConceptName RoleName inverseRoles :=
+  { extension := fun I C => extensionAux I C
+    alc_extension := fun _ _ _ => rfl
+    and_extension := fun _ _ _ _ => rfl
+    or_extension := fun _ _ _ _ => rfl
+    not_extension := fun _ _ _ => rfl
+    sat_extension := fun _ I con => by
+      ext d
+      change formulaHoldsAux I d con ↔ _
+      rw [formulaHoldsAux_iff, Set.mem_ofPred_eq]
+      exact Iff.of_eq (congrArg (fun σ => @Formula.Holds _ _ I.finite_domain σ con)
+        (funext fun v => by cases v <;> rfl)) }
+
 /-- The description logic ALCSCC++ (`inverseRoles = false`) and its inverse-role extension
 ALCISCC++ (`inverseRoles = true`), over finite concept-name and role-name signatures.
 The wanted data assign extensions obeying `Semantics`' equations: unchanged ALC semantics,
@@ -385,21 +414,11 @@ Source: Baader, Bednarczyk and Rudolph, "Satisfiability and query answering in d
 logics with global and local cardinality constraints", ECAI 2020,
 doi:10.3233/FAIA200146, [arXiv:2002.06072v1](https://arxiv.org/abs/2002.06072v1),
 Sections 2, 5 and 6. -/
--- The page's statement fixes the finiteness binders; the construction does not use them.
+-- `semanticsOfSignature` needs no finiteness of the signature; the page's statement fixes it.
 @[nolint unusedArguments]
 def semantics (ConceptName RoleName : Type) [Finite ConceptName] [Finite RoleName]
     (inverseRoles : Bool) : Semantics ConceptName RoleName inverseRoles :=
-  { extension := fun I C => extensionAux I C
-    alc_extension := fun _ _ _ => rfl
-    and_extension := fun _ _ _ _ => rfl
-    or_extension := fun _ _ _ _ => rfl
-    not_extension := fun _ _ _ => rfl
-    sat_extension := fun _ I con => by
-      ext d
-      change formulaHoldsAux I d con ↔ _
-      rw [formulaHoldsAux_iff, Set.mem_ofPred_eq]
-      exact Iff.of_eq (congrArg (fun σ => @Formula.Holds _ _ I.finite_domain σ con)
-        (funext fun v => by cases v <;> rfl)) }
+  semanticsOfSignature ConceptName RoleName inverseRoles
 
 end
 
