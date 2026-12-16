@@ -192,7 +192,7 @@ private theorem reduced_minpoly_irreducible (α : B)
       rw [hqC]
       exact Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr hb0)
 
-set_option linter.unusedSectionVars false in
+omit [IsAdicComplete (maximalIdeal A) A] in
 /-- Forward direction of Corollary 10.15: if the residue-field extension is
 separable and the degrees agree, then the generator produced by monogenicity
 has separable reduced minimal polynomial. -/

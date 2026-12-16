@@ -75,13 +75,11 @@ section Eisenstein
 variable (q : ℕ) [hq : Fact q.Prime] (W₀ : Type*) [CommRing W₀] [IsDomain W₀]
   [IsDiscreteValuationRing W₀]
 
-omit hq in
 private theorem natCast_ne_zero (hW₀ : maximalIdeal W₀ = Ideal.span {(q : W₀)}) : (q : W₀) ≠ 0 := by
   intro h
   apply IsDiscreteValuationRing.not_a_field W₀
   rw [hW₀, h, Ideal.span_singleton_eq_bot]
 
-omit hq in
 private theorem natCast_mem_maximalIdeal (hW₀ : maximalIdeal W₀ = Ideal.span {(q : W₀)}) :
     (q : W₀) ∈ maximalIdeal W₀ :=
   hW₀ ▸ Ideal.mem_span_singleton_self _
@@ -99,13 +97,11 @@ private theorem natCast_not_mem_sq (hW₀ : maximalIdeal W₀ = Ideal.span {(q :
   · have hu : IsUnit (q : W₀) := IsUnit.of_mul_eq_one c (by rwa [sub_eq_zero, eq_comm] at h)
     exact (IsLocalRing.mem_maximalIdeal _).mp hqmem hu
 
-omit hq [IsDiscreteValuationRing W₀] in
 private theorem cyclotomic_comp_X_add_one_eq_map :
     (cyclotomic q W₀).comp (X + 1) = ((cyclotomic q ℤ).comp (X + 1)).map (Int.castRingHom W₀) := by
   rw [Polynomial.map_comp, map_cyclotomic_int]
   simp
 
-omit hq in
 private theorem monic_cyclotomic_comp_X_add_one_int : ((cyclotomic q ℤ).comp (X + 1)).Monic := by
   rw [show (X + 1 : ℤ[X]) = X + C 1 by simp]
   exact (cyclotomic.monic q ℤ).comp (monic_X_add_C 1) (by rw [natDegree_X_add_C]; exact one_ne_zero)
@@ -160,7 +156,6 @@ private abbrev O (q : ℕ) [Fact q.Prime] (W₀ : Type*) [CommRing W₀] : Type 
 private noncomputable abbrev zeta (q : ℕ) [Fact q.Prime] (W₀ : Type*) [CommRing W₀] :
     O q W₀ := AdjoinRoot.root ((cyclotomic q W₀).comp (X + 1)) + 1
 
-omit [IsDiscreteValuationRing W₀] in
 private theorem aeval_cyclotomic_prime_eq_sum {S : Type*} [CommRing S] [Algebra W₀ S] (z : S) :
     aeval z (cyclotomic q W₀) = ∑ i ∈ Finset.range q, z ^ i := by
   rw [cyclotomic_prime, map_sum]
@@ -174,7 +169,6 @@ private theorem sum_zeta_pow : (∑ i ∈ Finset.range q, (zeta q W₀) ^ i) = 0
   rw [← aeval_cyclotomic_comp_X_add_one q W₀ (AdjoinRoot.root _), AdjoinRoot.aeval_eq,
     AdjoinRoot.mk_self]
 
-omit [IsDiscreteValuationRing W₀] in
 private theorem zeta_sub_one :
     zeta q W₀ - 1 = AdjoinRoot.root ((cyclotomic q W₀).comp (X + 1)) :=
   add_sub_cancel_right _ _
@@ -195,7 +189,6 @@ section Residue
 
 variable (k : Type*) [Field k] [CharP k q] (res₀ : W₀ →+* k)
 
-omit [IsDiscreteValuationRing W₀] in
 private theorem eval₂_zero_cyclotomic_comp_X_add_one :
     ((cyclotomic q W₀).comp (X + 1)).eval₂ res₀ 0 = 0 := by
   rw [eval₂_comp, eval₂_add, eval₂_X, eval₂_one, zero_add, eval₂_at_one,

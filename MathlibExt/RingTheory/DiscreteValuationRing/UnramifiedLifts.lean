@@ -279,6 +279,7 @@ private theorem pi_mem_ker (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap �
   Onr π ∈ RingHom.ker ρ₁ := by
   rw [hker]; exact Ideal.mem_span_singleton_self _
 
+omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] [CharZero Onr] in
 private theorem I_le_ker (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap 𝒪 Onr π}) (N : ℕ) : I π
   Onr (N + 1) ≤ RingHom.ker ρ₁ := by
   refine Ideal.span_le.2 ?_
@@ -380,7 +381,7 @@ private theorem exists_pi_eq_mul (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal
   obtain ⟨v, hv⟩ := Ideal.mem_span_singleton'.1 this
   exact ⟨v, hv.symm⟩
 
-omit [IsDomain Onr] in
+omit [IsDomain 𝒪] [CharZero 𝒪] [IsDomain Onr] in
 private theorem algebraMap_pi_ne_zero (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) :
   algebraMap 𝒪 Onr π ≠ 0 := by
   intro h0
