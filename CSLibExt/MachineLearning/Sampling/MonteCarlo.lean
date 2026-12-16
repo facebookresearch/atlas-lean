@@ -245,6 +245,7 @@ theorem tendsto_isEstimate_rnDeriv {ν ρ : Measure α} [SigmaFinite ν] [SigmaF
     (Measure.rnDeriv_lt_top ν ρ) (by rwa [Measure.withDensity_rnDeriv_eq ν ρ hνρ]) hX hlaw hindep
   rwa [Measure.withDensity_rnDeriv_eq ν ρ hνρ] at h
 
+omit [MeasurableSpace Ω] [MeasurableSpace α] in
 /-- With the weight `1` (target = proposal), importance sampling is plain Monte Carlo. -/
 theorem isEstimate_one (f : α → ℝ) (X : ℕ → Ω → α) (n : ℕ) (ω : Ω) :
     isEstimate 1 f X n ω = mcEstimate f X n ω := by
