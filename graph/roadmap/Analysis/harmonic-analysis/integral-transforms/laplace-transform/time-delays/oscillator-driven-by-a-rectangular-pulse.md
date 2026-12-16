@@ -18,12 +18,13 @@ Here the equation is read on the three open time intervals separated by $t=1$ an
 
 ## Proof depends on
 
+- [Response of the unit-frequency oscillator to a rectangular pulse](../../../../ordinary-differential-equations/mechanical-and-engineering-models/undamped-oscillator-response/rectangular-pulse-response.md)
 - [Laplace transform of a derivative](../laplace-transform-of-a-derivative.md): the first differentiation uses the initial displacement; a second differentiation on the smooth pieces uses the initial velocity and the matching velocities at the switches.
 - [Time delay in the one-sided Laplace transform](second-shifting-property.md): delaying the constant unit input by one and five gives the two exponential factors in the forcing transform.
 
 ## Expansion
 
-Attach the transform of the constant unit signal, forward linearity, and the piecewise second-derivative rule used in Lebl’s Example 6.2.2, pp. 302–303 (Example 6.1.4 and Theorem 6.1.1, pp. 294–295; §6.2.1, Table 6.2, p. 300).
+Attach the transform of the constant unit signal, forward linearity, and the piecewise second-derivative rule used in Lebl’s Example 6.2.2, pp. 302–303 (Example 6.1.4 and Theorem 6.1.1, pp. 294–295; §6.2.1, Table 6.2, p. 300). Attach the rectangular-pulse response for the solution and its time bound.
 
 ## Sources
 
