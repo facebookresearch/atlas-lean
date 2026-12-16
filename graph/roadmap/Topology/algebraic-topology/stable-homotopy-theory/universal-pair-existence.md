@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-- Prove that the union $K = \bigcup_n K_n$ of the inductively constructed complexes carries an element $u \in h(K)$ restricting to each $u_n$ (used without proof in Hatcher, §4.E, proof of Lemma 4E.3, citing Lemma 2.34 and Theorem 3F.8).
+- Prove that the union $K = \bigcup_n K_n$ of the inductively constructed complexes carries an element $u \in h(K)$ restricting to each $u_n$ (Hatcher, 2002, §4.E, proof of Lemma 4E.3).
 
 ## Sources
 

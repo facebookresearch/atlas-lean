@@ -39,6 +39,9 @@ maps of an $\Omega$-spectrum representing the graded theory.
 - Prove that each $\widetilde h^n$ satisfies the Mayer–Vietoris axiom, from the Mayer–Vietoris exact sequences of the theory (Hatcher, §4.E, p. 449).
 - Prove that for maps $f, g \colon \Sigma X \to K$ the induced maps satisfy $(f+g)^* = f^* + g^*$ (Hatcher, §4.E, Lemma 4.60).
 - Prove that for based CW complexes $X$ and $K$ the based suspension–loop adjunction gives a natural bijection $\langle\Sigma X,K\rangle\cong\langle X,\Omega K\rangle$ (used without proof in Hatcher, §4.3, pp. 396–397).
+- Prove that each $\widetilde h^n$ satisfies the homotopy and wedge axioms (Hatcher, 2002, §4.E, proof of Theorem 4E.1, p. 452).
+- Prove that the maps $\varepsilon_n\colon K_n\to\Omega K_{n+1}$ corresponding to the suspension isomorphisms $\widetilde h^n(X)\cong\widetilde h^{n+1}(\Sigma X)$ under the representations $\widetilde h^n(X)=\langle X,K_n\rangle$ are weak homotopy equivalences, so that the $K_n$ form an $\Omega$-spectrum (Hatcher, 2002, §4.E, proof of Theorem 4E.1, pp. 452–453).
+- Prove that iterating the suspension–loop bijection identifies $\widetilde h^q(X)$ with $[\Sigma^mX,E_{m+q}]_*$ for every $m\ge\max(0,-q)$, compatibly with the suspension isomorphisms (not covered in Hatcher, 2002, §4.E, pp. 452–453).
 
 ## Sources
 
