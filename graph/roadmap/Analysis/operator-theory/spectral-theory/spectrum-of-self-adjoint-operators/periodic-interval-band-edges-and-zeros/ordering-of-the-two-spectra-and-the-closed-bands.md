@@ -1,6 +1,6 @@
 # Alternating pairs of periodic and antiperiodic edges order the closed bands
 
-For the regular periodic equation, write $\Sigma=\{E\in\mathbb R:|\Delta(E)|\le1\}$ using the half-trace of the period matrix. Its edges, indexed with repeated values at a closed gap, admit an ordering $E_0<E_1\le E_2<E_3\le E_4<\cdots$ with $E_k\to+\infty$, and
+For the regular periodic equation, write $\Sigma=\{E\in\mathbb R:|\Delta(E)|\le1\}$ using the half-trace of the period matrix. Its edges, indexed with repeated values at a collapsed gap, admit an ordering $E_0<E_1\le E_2<E_3\le E_4<\cdots$ with $E_k\to+\infty$, and
 
 $$\Sigma=\bigcup_{j\ge0}[E_{2j},E_{2j+1}].$$
 
@@ -8,6 +8,7 @@ The periodic spectrum consists of $E_0$ and the pairs $(E_{4j-1},E_{4j})$ for $j
 
 ## Depends on
 
+- [The one-period spectra are discrete and selected by the two half-trace levels](periodic-and-antiperiodic-spectra-by-the-half-trace.md)
 - [Coupled and equal-angle separated conditions over one period](endpoint-conditions-over-one-coefficient-period.md)
 - [Characteristic roots of a planar linear system](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-char-root.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)

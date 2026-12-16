@@ -8,6 +8,7 @@ Thus every chosen angle has its indexed eigenvalue in the indicated closed gap. 
 
 ## Depends on
 
+- [Alternating pairs of periodic and antiperiodic edges order the closed bands](ordering-of-the-two-spectra-and-the-closed-bands.md)
 - [Coupled and equal-angle separated conditions over one period](endpoint-conditions-over-one-coefficient-period.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
