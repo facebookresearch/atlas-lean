@@ -249,8 +249,12 @@ the determinant with rows from the transfer matrix $K$ for present edges and fro
 for absent edges. Unmarked edges are unrestricted.
 
 Source: A. Kassel and W. Wu, *Transfer current and pattern fields in spanning trees*,
-[§4.1, p. 12](https://arxiv.org/pdf/1312.2946#page=12), for the joint inclusion determinants.
-The row formula for mixed patterns is derived here. -/
+[§4.1, p. 12](https://arxiv.org/pdf/1312.2946#page=12), for the joint inclusion determinants,
+and [§5.2, eq. (6), p. 19](https://arxiv.org/pdf/1312.2946#page=19) with
+[§5.6, p. 26](https://arxiv.org/pdf/1312.2946#page=26), for the determinant of a pattern of
+present and absent edges, which takes rows of $K-I$ for the absent edges. The form with rows of
+$I-K$, which changes the determinant by the sign $(-1)^{a}$ for $a$ absent edges, is derived
+here. -/
 public theorem spanningTree_pattern_div (o : V) (c : Sym2 V → ℝ) (hg : G.Connected)
     (hc : ∀ f ∈ G.edgeSet, 0 < c f) (e : ι → G.Dart)
     (distinct : Function.Injective fun i => (e i).edge) (required : Finset ι) :
@@ -306,10 +310,12 @@ exactly when the transfer current between the oriented edges is zero.
 Sources:
 - A. Kassel and W. Wu, *Transfer current and pattern fields in spanning trees*,
   [§1, p. 2 and §4.1, p. 12](https://arxiv.org/pdf/1312.2946#page=12), for weighted reciprocity
-  and the joint inclusion determinant.
+  and the joint inclusion determinant. With $k=2$, the proof of Theorem 2 there gives the
+  covariance identity $\mathrm{Cov}(e_1,e_2)=-T(e_1,e_2)\,T(e_2,e_1)$, which
+  [§5.2, p. 20](https://arxiv.org/pdf/1312.2946#page=20) also states. The weighted inequality and
+  its equality criterion follow from that identity and reciprocity.
 - A. Abdi and N. Olver, *MA431 Spectral Graph Theory*, [Lecture 7, §13, p. 1](https://ahmadabdi.com/ma431/Lecture_7.pdf),
-  for the two-edge inequality for uniform spanning trees. The weighted inequality and its equality
-  criterion are not stated in these sources and are proved here. -/
+  for the two-edge inequality for uniform spanning trees. -/
 public theorem spanningTree_two_edges_neg_corr (o : V) (c : Sym2 V → ℝ) (hg : G.Connected)
     (hc : ∀ f ∈ G.edgeSet, 0 < c f) (e : Fin 2 → G.Dart)
     (distinct : Function.Injective fun i => (e i).edge) :
