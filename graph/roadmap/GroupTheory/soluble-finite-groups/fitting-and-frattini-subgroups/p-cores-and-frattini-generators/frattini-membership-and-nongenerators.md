@@ -10,9 +10,8 @@ For an element $g$ of a finite group $G$, membership in $\Phi(G)$ is equivalent 
 ## Expansion
 
 - Prove that if $g$ is a nongenerator of the finite group $G$, then $g$ lies in every maximal subgroup $M$ of $G$ (Craven, 2012, Section 1.4, proof of Lemma 1.25, p. 18).
-- Prove that every nongenerator of $G$ lies in $\Phi(G)$ (Craven, 2012, Section 1.4, proof of Lemma 1.25, p. 18).
 - Prove that every proper subgroup of a finite group $G$ is contained in a maximal subgroup of $G$ (used without proof in Craven, 2012, Section 1.4, proof of Lemma 1.25, p. 18).
-- Prove that if $g\in\Phi(G)$, $S\subseteq G$ and $\langle S\cup\{g\}\rangle=G$, then $\langle S\rangle=G$ (Craven, 2012, Section 1.4, proof of Lemma 1.25, p. 18).
+- Prove that if $g\in\Phi(G)$ and $M$ is a maximal subgroup of $G$ containing $\langle S\rangle$, then $\langle S\cup\{g\}\rangle\le M$ (Craven, 2012, Section 1.4, proof of Lemma 1.25, p. 18).
 
 ## Sources
 
