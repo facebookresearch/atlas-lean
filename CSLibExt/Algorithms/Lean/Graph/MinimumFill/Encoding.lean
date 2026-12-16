@@ -79,7 +79,7 @@ theorem aug_adj (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) (a b : Fin i
   simp [GraphAug,Cslib.Complexity.Karp.edgeGraph,SimpleGraph.fromRel_adj,raw]; tauto
 
 /-- **A serialized forced set puts exactly its certified links in `GraphAug`.** For every
-order `l`, adjacency in `GraphAug i (serialize (forced (input i) l))` is
+list `l` of vertices, adjacency in `GraphAug i (serialize (forced (input i) l))` is
 `Link (input i) (forced (input i) l)`.
 
 Source: positional edge membership, canonical orientation, and `aug_adj`. -/
@@ -96,9 +96,10 @@ theorem aug_forced (i : MinimumFillInInstance) (l : List (Fin i.1)) (a b : Fin i
   rw [mem,mem]; change _ ↔ ((a, b) ∈ input i ∨ key a b ∈ F)
   simp only [input,mem_filter,mem_univ,true_and,Prod.swap_prod_mk,key]; split <;> grind
 
-/-- **Each emitted numeric pair is in bounds, nonreversed and absent initially.** For every
-order `l`, each `(u, v)` in `serialize (forced (input i) l)` has $u,v<n$, $u\ne v$, `(v, u)`
-not in that list, and neither `(u, v)` nor `(v, u)` in the edge list of `i`.
+/-- **Each emitted numeric pair is in bounds, nonreversed and absent initially.** For an instance
+with `n` vertices and every list `l` of vertices, each `(u, v)` in `serialize (forced (input i) l)`
+has $u,v<n$, $u\ne v$, `(v, u)` not in that list, and neither `(u, v)` nor `(v, u)` in the edge list
+of `i`.
 
 Source: structural endpoint invariants for the certified augmentation. -/
 theorem legal (i : MinimumFillInInstance) (l : List (Fin i.1)) :

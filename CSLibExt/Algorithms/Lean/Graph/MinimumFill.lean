@@ -59,10 +59,10 @@ theorem order_lower (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) {l : Lis
        _ ≤ N.card := card_le_card sub
        _ ≤ A.length := by simpa [N] using (List.toFinset_card_le (A.map orient))
 
-/-- **Optimal score, vertex order and actual fill edges**, using the repository's
-edge-list convention. `solve i` returns the score `k` and order `l` that the table
-`layer (input i) n` stores for the full vertex set (or `(0, [])` if there is none), together
-with the edge list `serialize (forced (input i) l)`.
+/-- **Optimal score, vertex order and actual fill edges**, using the repository's edge-list
+convention. For an instance with `n` vertices, `solve i` returns the score `k` and order `l` that
+the table `layer (input i) n` stores for the full vertex set (or `(0, [])` if there is none),
+together with the edge list `serialize (forced (input i) l)`.
 
 Source: Wikipedia, *Chordal completion*, minimum fill and elimination,
 https://en.wikipedia.org/wiki/Chordal_completion; subset optimization proved here. -/

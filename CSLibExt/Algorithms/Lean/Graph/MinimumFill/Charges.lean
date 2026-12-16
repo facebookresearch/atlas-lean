@@ -31,8 +31,10 @@ orientation.
 Source: representation of the graph augmented by a fill certificate. -/
 def Link (E F : Edges n) (a b : Fin n) := (a, b) ∈ E ∨ key a b ∈ F
 
-/-- **Collect all edges charged on the supplied suffix order.** For a full permutation
-the initial eliminated set is empty; for a tail its complement is already eliminated.
+/-- **Collect all edges charged on the supplied suffix order.** `forced E []` is empty, and
+`forced E (v :: q)` is the union of `star E T v`, where `T` is the set of vertices of `v :: q`,
+with `forced E q`. For a full permutation the initial eliminated set is empty; for a tail its
+complement is already eliminated.
 
 Source: earlier-endpoint accounting by `star`. -/
 def forced (E : Edges n) : List (Fin n) → Edges n
@@ -90,8 +92,8 @@ theorem link_tail {E : Edges n} {v q a b} (av : a ≠ v) (bv : b ≠ v) :
   simp only [Link,forced,mem_union,no,false_or]
 
 /-- **Cardinality decomposes without double counting.** If `E` is symmetric and `v` is not
-in `q`, then `forced E (v :: q)` has as many elements as `star E (v :: q) v` and
-`forced E q` together.
+in `q`, then `forced E (v :: q)` has as many elements as `star E T v` and `forced E q`
+together, where `T` is the set of vertices of `v :: q`.
 
 Source: cardinality of disjoint union over consecutive elimination positions. -/
 theorem count_cons {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) {v q} (fresh : v ∉ q) :

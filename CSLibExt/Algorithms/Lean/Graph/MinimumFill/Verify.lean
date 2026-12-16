@@ -23,9 +23,10 @@ public section
 namespace Cslib.Algorithms.Lean.MinimumFill
 open Finset MetaMathlibExt.Complexity.NPComplete.MinimumFillIn
 
-/-- **The supplied edge list encodes legal insertions, counting each pair only once.**
-`NewEdges i A` holds when `A` has no repeated entries and each `(u, v)` in `A` has $u,v<n$,
-$u\ne v$, `(v, u)` not in `A`, and neither `(u, v)` nor `(v, u)` in the edge list of `i`.
+/-- **The supplied edge list encodes legal insertions, counting each pair only once.** For an
+instance with `n` vertices, `NewEdges i A` holds when `A` has no repeated entries and each `(u, v)`
+in `A` has $u,v<n$, $u\ne v$, `(v, u)` not in `A`, and neither `(u, v)` nor `(v, u)` in the edge
+list of `i`.
 
 Source: edge-list conditions of `MinimumFillInFeasible`, unchanged. -/
 @[expose] def NewEdges (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) := A.Nodup ∧

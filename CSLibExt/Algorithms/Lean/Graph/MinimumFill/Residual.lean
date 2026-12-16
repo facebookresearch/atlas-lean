@@ -80,9 +80,10 @@ Source: endpoint charge construction here. -/
 def incident (E D : Edges n) (T : Finset (Fin n)) (v : Fin n) :=
   ((T.erase v).filter (fun a => (v, a) ∈ D ∧ (v, a) ∉ E)).image (key v)
 
-/-- **Charge a missing edge at its first eliminated endpoint.** From the remaining
-set `T` emit only pairs incident to `v` that are forced via the complement of `T`,
-were absent initially, and have a different surviving other endpoint.
+/-- **Charge a missing edge at its first eliminated endpoint.** `star E T v` is
+`incident E D T v`, where `D` is `matrix E` over the vertices outside `T`. That is, it is the
+set of pairs `key v a` over the vertices `a` of `T` other than `v` with `(v, a)` in `D` and not
+in `E`.
 
 Source: minimum-fill objective; Wikipedia, *Chordal completion*, applications to
 elimination, https://en.wikipedia.org/wiki/Chordal_completion; endpoint accounting here. -/
@@ -98,9 +99,9 @@ theorem mem_star {E : Edges n} {T v e} : e ∈ star E T v ↔ ∃ a ∈ T, a ≠
     Via (fun x y => (x, y) ∈ E) (univ \ T) v a ∧ (v, a) ∉ E ∧ key v a = e := by
   simp only [star,incident,mem_image,mem_filter,mem_erase,matrix_spec,sort_toFinset]; grind
 
-/-- **The new residual relation after removing one surviving pivot.** There is an `E`-walk
-from `a` to `b` with internal vertices outside `T.erase v` if and only if there is one with
-internal vertices outside `T`, or there are such walks from `a` to `v` and from `v` to `b`.
+/-- **The new residual relation after removing one surviving pivot.** There is a nonempty
+`E`-walk from `a` to `b` with internal vertices outside `T.erase v` if and only if there is one
+with internal vertices outside `T`, or there are such walks from `a` to `v` and from `v` to `b`.
 
 Source: the permitted internal set grows by just that vertex. -/
 theorem after {E : Edges n} {T : Finset (Fin n)} {v a b : Fin n} :
