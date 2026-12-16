@@ -1421,11 +1421,8 @@ private theorem flow_periodic {W : ParamState → Plane} {φ : FlowPoint → Par
 
 private theorem periodic_all {X : Type*} {f : ℝ → X} {T : ℝ} (hp : Function.Periodic f T)
     (hT : 0 < T) {P : X → Prop} (hI : ∀ t ∈ Icc 0 T, P (f t)) (t : ℝ) : P (f t) := by
-  let t' := toIcoMod hT 0 t
-  have ht' : t' ∈ Ico 0 T := toIcoMod_mem_Ico' hT _
-  have ht := (hp.zsmul (toIcoDiv hT 0 t)) t'
-  rw [toIcoMod_add_toIcoDiv_zsmul] at ht
-  exact ht ▸ hI t' (Ico_subset_Icc_self ht')
+  obtain ⟨s, hs, h⟩ := hp.exists_mem_Ioc hT t 0
+  exact h.symm ▸ hI s (Ioc_subset_Icc_self (by simpa only [zero_add] using hs))
 
 -- Every sufficiently small perturbation stays in the chosen neighborhood for one full revolution.
 private theorem near_for_one_turn {W : ParamState → Plane} {φ : FlowPoint → ParamState}
