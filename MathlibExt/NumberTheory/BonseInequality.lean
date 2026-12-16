@@ -34,16 +34,6 @@ theorem bonse_primes_infinite : (Set.ofPred fun p : ℕ => Prime p).Infinite := 
     exact Nat.prime_iff.symm
   rwa [heq]
 
-/-- **The enumeration of the primes is strictly increasing.** For $k \ge 1$ let $p_k$ be the
-$k$-th smallest prime number. If $i < j$, then $p_i < p_j$. -/
-theorem bonse_nth_strictMono : StrictMono (Nat.nth Prime) :=
-  Nat.nth_strictMono bonse_primes_infinite
-
-/-- **The enumeration of the primes takes prime values.** For every $k \ge 1$, the $k$-th
-smallest prime number exists and is prime. -/
-theorem bonse_nth_prime (k : ℕ) : Prime (Nat.nth Prime k) :=
-  Nat.nth_mem_of_infinite bonse_primes_infinite k
-
 /-- **The sixth prime is thirteen.** The sixth prime number, counting $2$ as the first, is $13$. -/
 theorem bonse_nth_five : Nat.nth Prime 5 = 13 := by
   have c13 : Nat.count Prime 13 = 5 := by decide
@@ -56,7 +46,7 @@ numbers in increasing order. For every $k \ge 1$, $p_{k+1} < 2 p_k$. -/
 theorem bonse_nth_succ_lt (k : ℕ) :
     Nat.nth Prime (k + 1) < 2 * Nat.nth Prime k := by
   have hne0 : Nat.nth Prime k ≠ 0 := by
-    have h2 := (Nat.prime_iff.mpr (bonse_nth_prime k)).two_le
+    have h2 := (Nat.prime_iff.mpr (Nat.nth_mem_of_infinite (p := Prime) bonse_primes_infinite k)).two_le
     omega
   obtain ⟨p, hpNat, hlt, hle⟩ :=
     Nat.exists_prime_lt_and_le_two_mul (Nat.nth Prime k) hne0
@@ -64,16 +54,18 @@ theorem bonse_nth_succ_lt (k : ℕ) :
   have hcount : k + 1 ≤ Nat.count Prime p := by
     by_contra h
     have hle' : Nat.count Prime p ≤ k := by omega
-    have hmono := bonse_nth_strictMono.monotone hle'
+    have hmono := (Nat.nth_strictMono (p := Prime) bonse_primes_infinite).monotone hle'
     rw [Nat.nth_count hp] at hmono
     omega
   have hle_nth : Nat.nth Prime (k + 1) ≤ p :=
-    le_trans (bonse_nth_strictMono.monotone hcount) (le_of_eq (Nat.nth_count hp))
+    le_trans ((Nat.nth_strictMono (p := Prime) bonse_primes_infinite).monotone hcount)
+      (le_of_eq (Nat.nth_count hp))
   have hne : p ≠ 2 * Nat.nth Prime k := by
     intro h
     have hdvd : Nat.nth Prime k ∣ p := ⟨2, by omega⟩
     rcases hpNat.eq_one_or_self_of_dvd (Nat.nth Prime k) hdvd with h1 | hpk
-    · have h2 := (Nat.prime_iff.mpr (bonse_nth_prime k)).two_le
+    · have h2 := (Nat.prime_iff.mpr
+        (Nat.nth_mem_of_infinite (p := Prime) bonse_primes_infinite k)).two_le
       omega
     · omega
   omega
@@ -102,7 +94,7 @@ theorem bonse_inequality
     | succ n hn ih =>
       have hB := bonse_nth_succ_lt n
       have h4 : 4 ≤ Nat.nth Prime n := by
-        have hmono := bonse_nth_strictMono.monotone hn
+        have hmono := (Nat.nth_strictMono (p := Prime) bonse_primes_infinite).monotone hn
         rw [bonse_nth_five] at hmono
         omega
       have hpos : 0 < Nat.nth Prime n := by omega

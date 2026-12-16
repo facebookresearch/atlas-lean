@@ -1,8 +1,6 @@
-# Normal convergence gives summable real sup norms
+# Finite extended nonnegative sum implies summability of real parts
 
-Let $E$ be a seminormed additive
-commutative group, $S$ a subset of a type $X$ and $f_n \colon X \to E$ for $n \in \mathbb{N}$.
-If the series $\sum_n f_n$ converges normally on $S$, that is
-$\sum_n \sup_{x \in S} \|f_n(x)\| < \infty$ with the suprema taken in $[0, \infty]$, then the
-sequence of sup norms $\left(\sup_{x \in S} \|f_n(x)\|\right)_n$, viewed as real numbers, is
-summable.
+Let $\alpha$ be a type and $f \colon \alpha \to [0, \infty]$ a function into the extended
+nonnegative real numbers. If the sum $\sum_{x \in \alpha} f(x)$ in $[0, \infty]$ is finite (not
+equal to $\infty$), then the real-valued function mapping each $x \in \alpha$ to the real part of
+$f(x)$ (with $\infty$ mapped to $0$) is summable.

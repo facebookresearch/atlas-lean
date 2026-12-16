@@ -1,4 +1,6 @@
-# The enumeration of the primes is strictly increasing
+# The enumeration of an infinite set of natural numbers is strictly increasing
 
-For $k \ge 1$ let $p_k$ be the
-$k$-th smallest prime number. If $i < j$, then $p_i < p_j$.
+Let $p$ be a predicate on $\mathbb{N}$ whose set of satisfying natural numbers
+$\{n \in \mathbb{N} \mid p(n)\}$ is infinite, and for each $k \in \mathbb{N}$ let
+$a_k \in \mathbb{N}$ denote the $k$-th smallest natural number satisfying $p$ (indexed from $0$).
+Then $k \mapsto a_k$ is strictly increasing: whenever $i < j$, one has $a_i < a_j$.
