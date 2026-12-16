@@ -256,9 +256,10 @@ https://doi.org/10.1137/130917788; numbering as in arXiv:1112.6265v2 (Section 1.
 def Edge (F : PreCircuit 𝔽 V) (u v : F.Node) : Prop :=
   ∃ (i : Fin F.graph.size) (b : Side), v = .inr i ∧ F.Refers (gateOperand (F.graph.gate i) b) u
 
-/-- **Arithmetic circuit.** A pre-circuit $F$ is an arithmetic circuit when no gate of $F$
-subtracts, so that every gate is labelled $+$ or $\times$, and the output node is the only node
-of out-degree zero: a node of $F$ has out-degree $0$ if and only if it is the output node.
+/-- **Arithmetic circuit.** A pre-circuit $F$ is an arithmetic circuit when every gate of $F$
+adds or multiplies (none subtracts), that is, every gate is labelled $+$ or $\times$, and the
+output node is the only node of out-degree zero: a node of $F$ has out-degree $0$ if and only if
+it is the output node.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -297,8 +298,8 @@ of the systems). -/
 noncomputable def depth (F : PreCircuit 𝔽 V) : ℕ :=
   sSup {k | ∃ p : Fin (k + 1) → F.Node, ∀ t : Fin k, F.Edge (p t.castSucc) (p t.succ)}
 
-/-- **Gates over a ring.** The arithmetic circuit of $F$ read as an arithmetic circuit that may
-use constants from $R$ (it uses none): the same inputs, gates, operands and output operand.
+/-- **Gates over a ring.** The arithmetic circuit of $F$ as an arithmetic circuit whose constants
+are taken from $R$: the same inputs, gates, operands and output operand, and no constant.
 
 Source: derived here, as part of this encoding of the arithmetic circuits of
 Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
