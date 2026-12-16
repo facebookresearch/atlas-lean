@@ -37,14 +37,14 @@ example : faultCurrent 4 ((2 : ℝ) * Complex.I) 0 = -2 * Complex.I := by
 
 /-- The bolted fault voltage is zero. -/
 example : faultVoltage 1 Complex.I 0 = 0 :=
-  faultVoltage_bolted 1 Complex.I
+  zero_mul _
 
 /-- The bolted fault current `-i` and voltage `0` satisfy both the
 Thevenin law and the fault law. -/
 example : IsTheveninFault 1 Complex.I 0 0 (-Complex.I) := by
   have h := isTheveninFault_faultCurrent 1 Complex.I 0 (by simp)
-  rwa [faultVoltage_bolted, show faultCurrent 1 Complex.I 0 = -Complex.I by
-    simp [faultCurrent]] at h
+  rwa [show faultVoltage 1 Complex.I 0 = 0 from zero_mul _,
+    show faultCurrent 1 Complex.I 0 = -Complex.I by simp [faultCurrent]] at h
 
 /-- A resistive fault `Zf = 1` behind `Zth = i`: the laws do not hold at
 `V = I = 1`, which differs from the fault current `(1 - i) / 2`. -/

@@ -34,7 +34,7 @@ $x / 0 = 0$, so $I_f = V_f = 0$ when $Z_{\mathrm{th}} + Z_f = 0$.
 
 ## Bolted faults and degenerate cases
 
-- [A bolted fault has zero fault voltage](fault-voltage-bolted.md)
+- [Left multiplication by zero is zero](fault-voltage-bolted.md)
 - [Bolted fault current behind a nonzero pure reactance](fault-current-bolted-reactive.md)
 - [Zero total impedance, nonzero source: the fault laws have no solution](not-is-thevenin-fault-of-total-eq-zero.md)
 - [Zero total impedance, zero source: every current solves the fault laws](is-thevenin-fault-of-total-eq-zero.md)

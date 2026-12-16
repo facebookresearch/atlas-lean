@@ -1,3 +1,5 @@
-# Expected Cost dirac
+# Bochner integral against a Dirac measure
 
-Deterministic demand `w` evaluates the expected cost at the remaining stock `y - w`.
+Let $\alpha$ be a measurable space in which every singleton set is measurable, let $E$ be a
+normed space over $\mathbb{R}$, and let $f \colon \alpha \to E$ and $a \in \alpha$. Then the
+Bochner integral of $f$ with respect to the Dirac measure $\delta_a$ equals $f(a)$.

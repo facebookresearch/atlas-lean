@@ -1,3 +1,4 @@
-# The zero reaction has zero enthalpy
+# Zero-preserving homomorphisms map zero to zero
 
-The zero reaction has zero reaction enthalpy.
+For any zero-preserving homomorphism $f \colon M \to N$ between types with zero,
+$f(0) = 0$.

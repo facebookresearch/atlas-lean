@@ -1,7 +1,5 @@
-# Tensor Hom sum
+# Additive monoid homomorphisms preserve finite sums
 
-Let C be a preadditive monoidal category with tensor product additive in each variable, I an
-additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.
-Let f : K₁ → L₁ and g_j : K₂ → L₂ be complex maps, with source and target tensor complexes
-defined, and let s be a finite subset of an arbitrary index type J. Then tensorHom(f,∑\_\{j∈s\}g_j)
-= ∑\_\{j∈s\}tensorHom(f,g_j).
+Let $g \colon M \to N$ be an additive monoid homomorphism between commutative additive monoids,
+$s$ a finite set, and $f \colon \iota \to M$. Then
+$g\left(\sum_{i \in s} f(i)\right) = \sum_{i \in s} g(f(i))$.
