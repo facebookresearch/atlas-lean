@@ -76,15 +76,15 @@ def productIso [PreservesLimitsOfSize.{w, w} F]
 theorem productIso_hom_projection [PreservesLimitsOfSize.{w, w} F]
     {X : J → C} (c : Cofan X) (hc : IsColimit c) [HasProduct (fun j => O (X j))] (j : J) :
     (productIso F O hO c hc).hom ≫ Pi.π (fun j => O (X j)) j = pre F O hO (c.inj j) :=
-  CategoryTheory.OriginalDiscreteSourceMapping.isoOfFan_hom_projection
-    (fan F O hO c) (fanIsLimit F O hO c hc) j
+  IsLimit.conePointUniqueUpToIso_hom_comp (fanIsLimit F O hO c hc)
+    (productIsProduct (fun j => O (X j))) (Discrete.mk j)
 
 /-- The inverse comparison keeps all original mapping projections. -/
 theorem productIso_inv_projection [PreservesLimitsOfSize.{w, w} F]
     {X : J → C} (c : Cofan X) (hc : IsColimit c) [HasProduct (fun j => O (X j))] (j : J) :
     (productIso F O hO c hc).inv ≫ pre F O hO (c.inj j) = Pi.π (fun j => O (X j)) j :=
-  CategoryTheory.OriginalDiscreteSourceMapping.isoOfFan_inv_projection
-    (fan F O hO c) (fanIsLimit F O hO c hc) j
+  IsLimit.conePointUniqueUpToIso_inv_comp (fanIsLimit F O hO c hc)
+    (productIsProduct (fun j => O (X j))) (Discrete.mk j)
 
 end CategoryTheory.OriginalSourceObjectTransport
 

@@ -46,8 +46,9 @@ theorem epsilon_ne_zero : epsilon ≠ 0 := by
 def sign : DualNumbers →ₐ[ℚ] DualNumbers := chartScale (0 : ℚ) 2 (-1) (by simp)
 
 theorem sign_epsilon : sign epsilon = -epsilon := by
-  rw [sign, chartScale_coordinate]
-  simp
+  have h : sign epsilon = algebraMap ℚ DualNumbers (-1 : ℚˣ) * epsilon :=
+    AdjoinRoot.liftAlgHom_root _ _ _ _
+  simpa using h
 
 example : sign ≠ AlgHom.id ℚ DualNumbers := by
   intro h

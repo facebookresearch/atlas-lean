@@ -92,13 +92,6 @@ def chartScale {A : Type u} [CommRing A] (s : A) (n : ℕ)
         algebraMap A (ChartAlgebra A s n) s = 0
       rw [mul_pow, ← map_pow, hz, map_one, one_mul, chartCoordinate_power, sub_self])
 
-/-- The local scaling map is normalized on the genuine root coordinate. -/
-theorem chartScale_coordinate {A : Type u} [CommRing A] (s : A) (n : ℕ)
-    (ζ : Aˣ) (hζ : ζ ^ n = 1) :
-    chartScale s n ζ hζ (chartCoordinate A s n) =
-      algebraMap A (ChartAlgebra A s n) (ζ : A) * chartCoordinate A s n :=
-  AdjoinRoot.liftAlgHom_root _ _ _ _
-
 /-- The actual groupoid objects of the root of a line bundle with section.
 For `n = 0` the groupoid is degenerate (the zeroth power is the structure
 sheaf); the root-stack interfaces below require a positive exponent. -/

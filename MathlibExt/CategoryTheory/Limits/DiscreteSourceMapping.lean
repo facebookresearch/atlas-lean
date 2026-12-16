@@ -40,16 +40,6 @@ variable {D : Type uD} [Category.{vD} D] {J : Type w}
 def isoOfFan {X : J → D} (c : Fan X) (hc : IsLimit c) [HasProduct X] : c.pt ≅ ∏ᶜ X :=
   hc.conePointUniqueUpToIso (productIsProduct X)
 
-/-- The full forward product map retains every original projection. -/
-theorem isoOfFan_hom_projection {X : J → D} (c : Fan X) (hc : IsLimit c)
-    [HasProduct X] (j : J) : (isoOfFan c hc).hom ≫ Pi.π X j = c.proj j :=
-  IsLimit.conePointUniqueUpToIso_hom_comp hc (productIsProduct X) (Discrete.mk j)
-
-/-- The full inverse product map retains every original projection. -/
-theorem isoOfFan_inv_projection {X : J → D} (c : Fan X) (hc : IsLimit c)
-    [HasProduct X] (j : J) : (isoOfFan c hc).inv ≫ c.proj j = Pi.π X j :=
-  IsLimit.conePointUniqueUpToIso_inv_comp hc (productIsProduct X) (Discrete.mk j)
-
 end CategoryTheory.OriginalDiscreteSourceMapping
 
 namespace CategoryTheory.OriginalDiscreteSourceMapping

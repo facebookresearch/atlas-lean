@@ -69,11 +69,12 @@ theorem exists_nonUnitalCompletionHilbertNormModel (p : CStarSeminorm B) :
   refine ⟨K, inferInstance, inferInstance, inferInstance, σ,
     ρ.injective_essentialRepresentation hρinj, ?_, ?_, ?_⟩
   · intro y
-    exact ρ.norm_essentialRepresentation hρinj y
+    exact NonUnitalStarAlgHom.norm_map σ (ρ.injective_essentialRepresentation hρinj) y
   · intro x
     calc
       ‖σ (p.toNonUnitalCompletion x)‖ = ‖p.toNonUnitalCompletion x‖ :=
-        ρ.norm_essentialRepresentation hρinj (p.toNonUnitalCompletion x)
+        NonUnitalStarAlgHom.norm_map σ (ρ.injective_essentialRepresentation hρinj)
+          (p.toNonUnitalCompletion x)
       _ = p x := p.norm_toNonUnitalCompletion x
   · exact ρ.nondegenerate_essentialRepresentation
 

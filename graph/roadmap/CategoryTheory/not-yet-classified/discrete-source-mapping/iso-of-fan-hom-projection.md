@@ -1,3 +1,6 @@
-# Iso Of Fan hom projection
+# Forward canonical isomorphism between limit cones commutes with projections
 
-The full forward product map retains every original projection.
+Let $F \colon \mathcal{J} \to \mathcal{C}$ be a diagram and let $s$ and $t$ be two limit
+cones over $F$. For every object $j \in \mathcal{J}$, composing the canonical isomorphism
+$s.\mathrm{pt} \xrightarrow{\sim} t.\mathrm{pt}$ with the $j$-th projection of $t$ equals
+the $j$-th projection of $s$.

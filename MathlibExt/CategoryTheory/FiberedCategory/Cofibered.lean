@@ -76,10 +76,6 @@ instance pushforwardMap_isStronglyCocartesian :
     (Classical.choose_spec
       (Functor.IsCofibered.exists_isStronglyCocartesian p ha f))
 
-/-- The chosen pushforward object lies over the target of the base arrow. -/
-theorem pushforwardObj_proj : p.obj (pushforwardObj ha f) = T :=
-  IsHomLift.codomain_eq p f (pushforwardMap ha f)
-
 end Functor.IsCofibered
 
 end CategoryTheory
