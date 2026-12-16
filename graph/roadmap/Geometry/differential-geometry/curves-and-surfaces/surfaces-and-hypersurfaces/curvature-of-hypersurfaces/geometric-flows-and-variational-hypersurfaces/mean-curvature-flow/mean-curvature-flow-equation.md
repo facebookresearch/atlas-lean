@@ -16,13 +16,13 @@ $$\frac{\partial F}{\partial t} = -H \nu.$$
 
 ## Depends on
 
-- [Second fundamental form of a level set](../../level-set-second-fundamental-form.md)
-- [Mean curvature of a level set](../../level-set-mean-curvature.md)
+- [Second fundamental form of a level set](../../curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
+- [Mean curvature of a level set](../../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 - [Laplace–Beltrami operator](../../../../../differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Proof depends on
 
-- [Mean curvature of a level set](../../level-set-mean-curvature.md)
+- [Mean curvature of a level set](../../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 - [Laplace–Beltrami operator](../../../../../differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Sources

@@ -273,7 +273,7 @@ theorem walkRegion_flanking_not_reachable (d : Fin (m + 3) → Fin 4)
         : Finset (Sym2 (Site 2))) : Set (Sym2 (Site 2))) := by
     rw [Finset.insert_eq_of_mem hwallFin]
     simpa only [Set.Finite.coe_toFinset] using hcontour
-  have hsep := jwc_syncMerge_of_closedContour P P.G le_rfl hlat hcc
+  have hsep := jwc_syncMerge_of_closedContour P P.G hlat hcc
   rw [jei_pushGraph_G] at hsep
   have hnotEdge : s(f, g) ∉ (walkRegionGraph d hclosed hsimple).edgeSet := by
     rw [SimpleGraph.mem_edgeSet, whb_faceRegion_adj]

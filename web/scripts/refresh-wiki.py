@@ -136,6 +136,16 @@ def field_of(nid: str) -> str:
 
 
 def read_json(path: str) -> dict:
+    """A JSON file, gzipped where its name says so; a map file stored in pieces (<stem>.0.json.gz, <stem>.1.json.gz, ...,
+    refresh-graph-map.py) is joined first."""
+    stem = path[: -len(".json.gz")] if path.endswith(".json.gz") else None
+    if stem and not os.path.exists(path) and os.path.exists(f"{stem}.0.json.gz"):
+        data, at = b"", 0
+        while os.path.exists(f"{stem}.{at}.json.gz"):
+            with open(f"{stem}.{at}.json.gz", "rb") as f:
+                data += gzip.decompress(f.read())
+            at += 1
+        return json.loads(data)
     with (gzip.open if path.endswith(".gz") else open)(
         path, "rt", encoding="utf-8"
     ) as f:

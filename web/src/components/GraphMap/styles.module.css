@@ -180,6 +180,8 @@
 .sample line { stroke-width: 2; stroke-linecap: round; }
 .sampleLink { stroke: var(--pm-accent); fill: var(--pm-accent); }
 .sampleRoute { stroke: var(--pm-edge); fill: var(--pm-edge); }
+.samplePart { stroke: var(--pm-edge); fill: var(--pm-edge); }
+.sample line.samplePart { stroke-width: 2.5; }
 
 /* Display: segmented On · Off choices, the active one filled in ink. */
 .option { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .3rem 0; color: var(--pm-muted); font-size: .88rem; }

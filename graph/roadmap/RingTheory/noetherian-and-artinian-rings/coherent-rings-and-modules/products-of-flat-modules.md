@@ -29,10 +29,10 @@ The proof tests flatness on finitely generated ideals and uses the tensor-to-pro
 
 ## Related results
 
-- [Finite presentation of a module](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
-- [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
-- [Projective semimodules are flat](https://github.com/facebookresearch/atlas-lean/blob/1768ef0e0a29c734ce2f5eb7e77e7801e43bab38/graph/roadmap/RingTheory/modules/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md)
-- [Flatness of a direct sum is tested on its summands](https://github.com/facebookresearch/atlas-lean/blob/1768ef0e0a29c734ce2f5eb7e77e7801e43bab38/graph/roadmap/RingTheory/modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Projective semimodules are flat](../../modules/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md)
+- [Flatness of a direct sum is tested on its summands](../../modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md)
 
 ## Sources
 
