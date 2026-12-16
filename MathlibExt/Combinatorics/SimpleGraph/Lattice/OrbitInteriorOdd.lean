@@ -57,7 +57,7 @@ theorem ooi_orbitIsLoop_of_witness (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
       (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (_hz0K : z0 ∈ K)
+    {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
     (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :

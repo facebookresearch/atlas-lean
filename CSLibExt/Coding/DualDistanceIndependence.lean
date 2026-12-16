@@ -18,7 +18,7 @@ import Mathlib.GroupTheory.Coset.Basic
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §2.7, Exercise 2.14, p. 46, asks for uniform projections onto
-$d(C^\perp)-1$ coordinates of a finite-field code. The projection and fiber arguments here
+$d(C^\perp)-1$ coordinates of a finite-field linear code. The projection and fiber arguments here
 work over arbitrary fields; the uniform law is proved over finite fields for every coordinate
 set below the dual distance, including the zero dual with infinite distance.
 -/

@@ -10,7 +10,7 @@
 3. on $3$-tuple-site data under the i.i.d. $N_2$ model,
 4. on $3$-tuple-site data under the i.i.d. $N_4$ model.
 
-An explicit witness for case 1: on a five-taxon tree $T_1$ with two long edges (substitution probability $p$) and five short edges ($q$), taking $p=91/256\approx0.35547$ and $q=0.1$ makes two other trees have strictly smaller expected $2$-tuple parsimony score than $T_1$ (whose expected score is $1.000957$).
+An explicit witness for case 1: on a five-taxon tree $T_1$ with two long edges (substitution probability $p$) and five short edges ($q$), taking $p=91/256\approx0.35547$ and $q=0.1$ makes two other trees have strictly smaller expected $2$-tuple parsimony score than $T_1$ (about $1.746638$ for both, against about $1.758034$ for $T_1$; $1.000957$ is $T_1$'s expected single-site score).
 
 **Observation (no equivalence for five taxa).** For five sequences and $r\in\{2,4\}$, the four-taxon equivalence fails: there are parameter values $(p,q)$ where MP is consistent on single-site data but inconsistent on $2$-tuple data and vice versa (the inconsistency boundaries cross, e.g. at $q\approx0.150756$ for $r=2$), and likewise between $2$-tuple and $3$-tuple data (crossings at $q\approx0.172413$ for $r=2$ and $q\approx0.150079$ for $r=4$).
 

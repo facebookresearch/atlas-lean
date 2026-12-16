@@ -16,9 +16,10 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Gram pseudodeterminants from maximal-rank minors
 
-For a Hermitian matrix the product of the nonzero eigenvalues is read from its characteristic
-polynomial at the nullity. The coefficient formula for principal minors turns this value into
-a compound trace. For a real Gram matrix, Cauchy–Binet then gives a sum of squares.
+For a real symmetric matrix the product of the nonzero eigenvalues is, up to the sign
+$(-1)^{\operatorname{rank}}$, the characteristic-polynomial coefficient at the nullity. The
+coefficient formula for principal minors turns this value into a compound trace. For a real
+Gram matrix, Cauchy–Binet then gives a sum of squares.
 -/
 
 open Matrix Finset Polynomial
