@@ -1128,7 +1128,8 @@ public theorem invh_paint (c : Color) (t : Tree α Color) : invh (paint c t) = i
   | Node l kv r => rfl
 
 /-- `paint` does not affect `bst` (it only changes the root color). -/
-public theorem bst_paint [LinearOrder α] (c : Color) (t : Tree α Color) : bst (paint c t) = bst t := by
+public theorem bst_paint [LinearOrder α] (c : Color) (t : Tree α Color) :
+    bst (paint c t) = bst t := by
   cases t with
   | Leaf => rfl
   | Node l kv r => rfl
