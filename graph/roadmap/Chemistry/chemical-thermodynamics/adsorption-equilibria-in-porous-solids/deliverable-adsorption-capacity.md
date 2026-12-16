@@ -1,7 +1,5 @@
 # Deliverable adsorption capacity
 
-The deliverable (usable) capacity of an adsorbent store is the uptake at the charging pressure minus what stays adsorbed at the discharge pressure.
-
 Let $q(p,T)$ be the equilibrium uptake of a gas at pressure $p$ and temperature $T$. For a store charged at
 $p_{\max}$ and emptied down to $p_{\min}$ with $0 \le p_{\min} < p_{\max}$, both at temperature $T$, the
 deliverable capacity is
@@ -10,16 +8,12 @@ $$
 k(p_{\max}, p_{\min}, T) = q(p_{\max}, T) - q(p_{\min}, T).
 $$
 
-For a temperature–pressure swing from $(p_{\max}, T_1)$ to $(p_{\min}, T_2)$ the second term is evaluated at $T_2$.
-For a nondecreasing isotherm $k \ge 0$; gas adsorbed below $p_{\min}$ is unusable.
+For a temperature–pressure swing from $(p_{\max}, T_1)$ to $(p_{\min}, T_2)$ the deliverable capacity is $q(p_{\max}, T_1) - q(p_{\min}, T_2)$.
+If $p\mapsto q(p,T)$ is nondecreasing on $[0,\infty)$, then $k(p_{\max}, p_{\min}, T) \ge 0$.
 
-## Context
+## Remarks
 
-Graduate level. Deliverable capacity, not total uptake, is the figure of merit for vehicular H2 and natural-gas storage in metal–organic frameworks.
-
-## Expansion
-
-Total versus excess uptake must be fixed consistently in both terms.
+The source's claims beyond the statement above. Total and excess uptake must be used consistently at both endpoints (Zhang et al., 2022, §3.1.2).
 
 ## Sources
 
