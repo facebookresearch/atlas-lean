@@ -33,10 +33,8 @@ $C > 0$ and an application cost $S > 0$.
 
 ## References
 
-* [A. Delacroix and S. Shi, *Directed search on the job and the wage ladder*][delacroix2006directed]
-  (not read; unverified).
 * [A. Delacroix and S. Shi, *Directed search on the job and the wage ladder* (working paper,
-  equations (2.3), (3.3), (4.6) and (4.7))][delacroix2003directed].
+  equations (2.3), (2.4), (3.3), (4.6) and (4.7))][delacroix2003directed].
 -/
 
 @[expose] public section
