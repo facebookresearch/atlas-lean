@@ -59,8 +59,7 @@ example :
     |∑ᶠ r ∈ {r : (ZMod 2)[X] | r.Monic ∧ (kappaPow exponents r).natDegree ≤ 2},
       (moebius r : ℝ) * ∑ᶠ f ∈ {f : (ZMod 2)[X] | f.Monic ∧ f ∣ kappaPow exponents r},
         ∑ᶠ ℓ ∈ {ℓ : (ZMod 2)[X] | ℓ.Monic ∧ ℓ ∣ f}, (moebius ℓ : ℝ)| ≤ 2 := by
-  have h := abs_sum_moebius_kappaPow_le exponents (fun p _ _ ↦ two_le_exponents p)
-    (N := 2) (by decide)
+  have h := abs_sum_moebius_kappaPow_le exponents (fun p _ _ ↦ two_le_exponents p) (N := 2)
   simpa [minimum_eq_two, ZMod.card, show (2 : ℝ) / 2 = 1 by norm_num] using h
 
 end MetaMathlibExt.abs_sum_moebius_kappaPow_le

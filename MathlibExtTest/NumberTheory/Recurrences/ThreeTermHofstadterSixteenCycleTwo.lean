@@ -28,5 +28,5 @@ example (x : ℤ) :
       ([x] ++ [16, 51, 7, 53, 49, 16, 49, 16, 50, 10, 54, 51, 7, 49, 16, 52]) 49 =
       some 352 := by
   exact threeTermHofstadter_sixteenCycle_two (K := 1) (lam := 49) (mu₁ := 50) (mu₂ := 51)
-    (ga₁ := 52) (ga₂ := 53) (ga₃ := 54) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (ga₁ := 52) (ga₂ := 53) (ga₃ := 54) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide) [x] rfl 3 0 (by decide) (by decide) (by decide)
