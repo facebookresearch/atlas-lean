@@ -99,6 +99,16 @@ public noncomputable def current {d : ℕ} (m ℏ q : ℝ)
   (starRingEnd ℂ (ψ p) *
     (-Complex.I * (ℏ : ℂ) * spatialPartial ψ j p - ((q * A p j : ℝ) : ℂ) * ψ p)).re / m
 
+/-- The current in coordinate `j`, with the spatial derivative written as a line derivative. -/
+public theorem current_apply {d : ℕ} (m ℏ q : ℝ)
+    (A : ℝ × (Fin d → ℝ) → Fin d → ℝ) (ψ : ℝ × (Fin d → ℝ) → ℂ)
+    (p : ℝ × (Fin d → ℝ)) (j : Fin d) :
+    current m ℏ q A ψ p j =
+      (starRingEnd ℂ (ψ p) *
+        (-Complex.I * (ℏ : ℂ) * lineDeriv ℝ (fun x => ψ (p.1, x)) p.2 (Pi.single j 1) -
+          ((q * A p j : ℝ) : ℂ) * ψ p)).re / m := by
+  rw [current, spatialPartial]
+
 end ProbabilityCurrentContinuity
 
 open ProbabilityCurrentContinuity
