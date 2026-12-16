@@ -22,10 +22,10 @@ exactly when the seed atom has a match for `σ` in the chase result. Mapping the
 `R(ū)` of the result and extending the map to the whole result (`exists_map_chase_result`) moves
 that match to `R(ū)`, so the seed has a match exactly when the result satisfies `σ`.
 
-Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, open access at
-<https://github.com/pdm-book/community>, definition of witnesses before Algorithm 2 and
-Lemma 11.13 (pp. 83–84).
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definitions of
+$\mathrm{new}_\star$ and of witnesses, p. 83, and Lemma 11.13, p. 84)][arenas2022pdm]; the
+condition that consecutive atoms of a witness differ is added here.
 -/
 
 @[expose] public section
@@ -35,15 +35,27 @@ namespace Cslib.Databases.INDChase
 variable {S : RelationalSchema}
 
 open Classical in
-/-- **The atom `new⋆(σ, ū)`.** For `σ = R[i₁, …, iₖ] ⊆ P[j₁, …, jₖ]`, a tuple `ū` at the positions
-of `R` and a placeholder `star`, the atom `P(v̄)` with `v_{j_l} = u_{i_l}` and `star` at every other
-position: `new(σ, ū)` with every fresh variable replaced by the placeholder. -/
+/-- **The atom $\mathrm{new}_\star(\sigma, \bar u)$.** Let
+$\sigma = R[i_1, \dots, i_k] \subseteq P[j_1, \dots, j_k]$ be an inclusion dependency, let
+$\bar u = (u_1, \dots, u_{\mathrm{ar}(R)})$ be a tuple of terms indexed by the positions of $R$,
+and let $\star$ be a term used as a placeholder. Then
+$\mathrm{new}_\star(\sigma, \bar u)$ is the atom $P(v_1, \dots, v_{\mathrm{ar}(P)})$ with
+$v_{j_l} = u_{i_l}$ for $l = 1, \dots, k$ and $v_m = \star$ at every other position $m$ of $P$: the
+atom $\mathrm{new}(\sigma, \bar u)$ of a chase step with every fresh variable replaced by $\star$.
+
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definition of
+$\mathrm{new}_\star$, p. 83)][arenas2022pdm]. -/
 noncomputable def newStar {T : Type*} (σ : IND S) (ū : S.Attr σ.source → T) (star : T) :
     Atom S T :=
   ⟨σ.target, fun ℓ => if h : ∃ k, σ.rhs k = ℓ then ū (σ.lhs h.choose) else star⟩
 
-/-- **The collapse of chase terms.** The term `some a` for the input variable `a`, and the
-placeholder `none` for every fresh variable. -/
+/-- **Collapse of chase terms.** Consider the terms of a chase whose input atoms have no constants
+and whose input variables are the elements of a set $A$. The collapse sends each input variable
+$a \in A$ to itself and every fresh variable introduced by a chase step to one placeholder
+$\star \notin A$.
+
+Source: derived here. -/
 def collapse {A : Type*} : Term S Empty A → Option A
   | .input (.inl e) => e.elim
   | .input (.inr a) => some a
@@ -80,17 +92,33 @@ private theorem collapse_newAtom {A : Type*} (σ : IND S) (ū : S.Attr σ.source
     simp only [h, ↓reduceDIte]
     rfl
 
-/-- The step relation of witnesses: `Y = new⋆(σ', ū)` for an atom `X = R'(ū)` and a dependency
-`σ'` of `deps` on `R'` applicable to `{X}`, that is, with `Y ≠ X`. -/
+/-- **Step of a witness.** Let $\Sigma$ be a set of inclusion dependencies and let $X$ and $Y$ be
+atoms whose terms are variables or a placeholder $\star$. Then $Y$ is a step from $X$ if there
+are an inclusion dependency $\sigma' \in \Sigma$, whose left-hand relation we call $R'$, and a
+tuple $\bar u$ of terms with $X = R'(\bar u)$ and $Y = \mathrm{new}_\star(\sigma', \bar u)$, and
+moreover $Y \ne X$.
+
+Source: derived here, after the witnesses of [M. Arenas, P. Barceló, L. Libkin, W. Martens and
+A. Pieris, *Database Theory: Querying Data* (preliminary version of 19 August 2022,
+p. 83)][arenas2022pdm], whose steps need not change the atom. -/
 def WitnessStep {A : Type*} (deps : Set (IND S)) (X Y : Atom S (Option A)) : Prop :=
   ∃ σ' ∈ deps, ∃ ū, X = ⟨σ'.source, ū⟩ ∧ Y = newStar σ' ū none ∧ Y ≠ X
 
-/-- **Witness of an inclusion dependency.** For `σ = R[i₁, …, iₖ] ⊆ P[j₁, …, jₖ]` and a set `deps`
-of inclusion dependencies, a witness of `σ` relative to `deps` is a list of atoms whose terms are
-the variables `x₁, …, x_ar(R)` (`some a` for the attribute `a` of `R`) and the placeholder `⋆`
-(`none`): it starts with `R(x₁, …, x_ar(R))`, each next atom is `new⋆(σ', ·)` of the previous one
-for some `σ' ∈ deps` applicable to it (`WitnessStep`), and it ends with an atom `P(v̄)` with
-`v_{j_l} = x_{i_l}` for every `l`. -/
+/-- **Witness of an inclusion dependency.** Let $\Sigma$ be a set of inclusion dependencies and
+$\sigma = R[i_1, \dots, i_k] \subseteq P[j_1, \dots, j_k]$ an inclusion dependency, let
+$x_1, \dots, x_{\mathrm{ar}(R)}$ be distinct variables, one for each position of $R$, and let
+$\star$ be a further placeholder. A witness of $\sigma$ relative to $\Sigma$ is a finite sequence
+$A_1, \dots, A_n$ of atoms, $n \ge 1$, whose terms are among $x_1, \dots, x_{\mathrm{ar}(R)}$ and
+$\star$, such that:
+- $A_1 = R(x_1, \dots, x_{\mathrm{ar}(R)})$;
+- for each $m = 2, \dots, n$ there are $\sigma' \in \Sigma$, whose left-hand relation we call
+  $R'$, and a tuple $\bar u$ with $A_{m-1} = R'(\bar u)$,
+  $A_m = \mathrm{new}_\star(\sigma', \bar u)$ and $A_m \ne A_{m-1}$;
+- $A_n = P(v_1, \dots, v_{\mathrm{ar}(P)})$ with $v_{j_l} = x_{i_l}$ for $l = 1, \dots, k$.
+
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definition of
+witnesses, p. 83)][arenas2022pdm]; the condition $A_m \ne A_{m-1}$ is added here. -/
 def IsWitness (deps : Set (IND S)) (σ : IND S) (l : List (Atom S (Option (S.Attr σ.source)))) :
     Prop :=
   l.head? = some ⟨σ.source, fun a => some a⟩ ∧ l.IsChain (WitnessStep deps) ∧
@@ -231,10 +259,10 @@ inclusion dependencies, `σ = R[i₁, …, iₖ] ⊆ P[j₁, …, jₖ]` an incl
 result of every finite and of every infinite chase sequence of `S_σ` under `deps`,
 `Chase(S_σ, deps) ⊨ σ` if and only if there is a witness of `σ` relative to `deps`.
 
-Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, open access at
-<https://github.com/pdm-book/community>, definition of witnesses before Algorithm 2 and
-Lemma 11.13 (pp. 83–84). -/
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definitions of
+$\mathrm{new}_\star$ and of witnesses, p. 83, and Lemma 11.13, p. 84)][arenas2022pdm], whose
+witnesses do not ask consecutive atoms to differ; the proof is derived here. -/
 theorem holdsIn_iff_exists_witness (deps : Set (IND S)) (σ : IND S) :
     (∀ s : FiniteChaseSequence deps (seed σ),
       HoldsIn σ s.result ↔ ∃ l, IsWitness deps σ l) ∧

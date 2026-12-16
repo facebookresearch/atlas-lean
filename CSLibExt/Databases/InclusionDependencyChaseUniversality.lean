@@ -22,9 +22,9 @@ mapped into `T`; since `T` satisfies `σ`, a matching row exists, and the extens
 `new(σ, ū)` to it. So the extension maps the result of every finite or infinite chase sequence
 into `T`.
 
-Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, open access at
-<https://github.com/pdm-book/community>, Lemma 11.8 (p. 81).
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, Lemma 11.8,
+p. 81)][arenas2022pdm].
 -/
 
 @[expose] public section
@@ -99,9 +99,9 @@ under `deps` to a row of `T`. Since `G` agrees with `g` on input terms, a map of
 `(T, v̄)` gives a map of `(Chase(I, deps), ū)` to `(T, v̄)`; a homomorphism, which also fixes
 constants, is a special case.
 
-Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, open access at
-<https://github.com/pdm-book/community>, Lemma 11.8 (p. 81). -/
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, Lemma 11.8,
+p. 81)][arenas2022pdm]. -/
 theorem exists_map_chase_result [Nonempty W] {deps : Set (IND S)} {I : FDChase.AtomSet S C V}
     (T : S.Instance W) (hT : ∀ σ ∈ deps, σ.HoldsIn T) (g : C ⊕ V → W)
     (hg : ∀ R, ∀ t ∈ I.val R, g ∘ t ∈ T R) :

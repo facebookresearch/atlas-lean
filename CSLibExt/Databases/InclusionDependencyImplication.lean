@@ -25,9 +25,9 @@ witnesses `σ` for the seed atom maps to a row witnessing `σ` for the given row
 result is countable and satisfies `Σ`; mapping its terms injectively into the domain gives an
 instance satisfying `Σ`, hence `σ`, and injectivity carries `σ` back to the result.
 
-Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, open access at
-<https://github.com/pdm-book/community>, Lemma 11.10, Theorem 11.11 and Corollary 11.12 (pp. 82–83).
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definition of
+$S_\sigma$ and Lemma 11.10, p. 82)][arenas2022pdm].
 -/
 
 @[expose] public section
@@ -37,8 +37,13 @@ namespace Cslib.Databases.INDChase
 variable {S : RelationalSchema}
 
 open Classical in
-/-- **The seed of an inclusion dependency.** For `σ` with left-hand relation `R`, the finite atom
-set `S_σ` with the single atom `R(x₁, …, x_ar(R))`, whose variables are the attributes of `R`. -/
+/-- **The seed of an inclusion dependency.** For an inclusion dependency $\sigma$ whose left-hand
+relation is $R$, of arity $n$, the seed $S_\sigma$ is the set with the single atom
+$R(x_1, \dots, x_n)$, where $x_1, \dots, x_n$ are distinct variables, one for each position of $R$.
+
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definition of
+$S_\sigma$, p. 82)][arenas2022pdm]. -/
 noncomputable def seed (σ : IND S) : FDChase.AtomSet S Empty (S.Attr σ.source) :=
   ⟨Function.update (fun _ => ∅) σ.source {fun a => Sum.inr a}, fun R => by
     by_cases h : R = σ.source
@@ -53,7 +58,11 @@ theorem seed_val_source (σ : IND S) :
   classical
   simp [seed]
 
-/-- The rows of the seed: the only row is `x₁, …, x_ar(R)` on the left-hand relation `R`. -/
+/-- **Rows of the seed.** For an inclusion dependency $\sigma$ whose left-hand relation is $R$, of
+arity $n$, the seed $S_\sigma$ has no row on any relation other than $R$, and its only row on $R$
+is the tuple $(x_1, \dots, x_n)$ of its distinct variables.
+
+Source: derived here. -/
 theorem mem_seed_val {σ : IND S} {R : S.Name} {t : S.Attr R → Empty ⊕ S.Attr σ.source}
     (ht : t ∈ (seed σ).val R) : ∃ h : R = σ.source, h ▸ t = fun a => Sum.inr a := by
   classical
@@ -155,9 +164,9 @@ variables on the left-hand relation `R` of `σ`. Then `deps` implies `σ` withou
 only if the result of a chase sequence of `S_σ` under `deps` satisfies `σ`; this holds for the
 result of every finite and of every infinite chase sequence.
 
-Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, open access at
-<https://github.com/pdm-book/community>, Lemma 11.10, Theorem 11.11 and Corollary 11.12 (pp. 82–83). -/
+Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data* (preliminary version of 19 August 2022, definition of
+$S_\sigma$ and Lemma 11.10, p. 82)][arenas2022pdm]. -/
 theorem implies_iff_holdsIn_chase_result {W : Type*} (hW : Nonempty (ℕ ≃ W))
     (deps : Set (IND S)) (σ : IND S) :
     (∀ s : FiniteChaseSequence deps (seed σ),

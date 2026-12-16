@@ -13,4 +13,4 @@ and this holds for the result of every finite and of every infinite chase sequen
 
 ## Sources
 
-- M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Lemma 11.10, Theorem 11.11 and Corollary 11.12 (pp. 82–83).
+- M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community/blob/fa6210bfde63ec9408aebd2dd95c2e35af4edb40/pdm-public.pdf>, definition of $S_\sigma$ and Lemma 11.10 (p. 82).
