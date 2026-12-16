@@ -20,23 +20,23 @@ In particular, when $\mu^{\inf}_{\overline{L}}(X) \ge 0$, $\mu^{\mathrm{ess}}_{\
 
 This is an umbrella theorem underpinning arithmetic equidistribution and the Bogomolov conjecture. Required sub-nodes include:
 
-- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-ampleness-theorem.md) and construction of bases of small global sections via Minkowski's second theorem;
-- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-hilbert-samuel-theorem.md) for relatively semipositive Hermitian line bundles;
+- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/positivity-and-arithmetic-volumes/arithmetic-ampleness-theorem.md) and construction of bases of small global sections via Minkowski's second theorem;
+- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/positivity-and-arithmetic-volumes/arithmetic-hilbert-samuel-theorem.md) for relatively semipositive Hermitian line bundles;
 - inductive slicing by hypersurfaces of small sup-norm to establish the lower bound in terms of $\mu_1, \dots, \mu_{d+1}$ and the upper bound $\frac{h_{\overline{L}}(X)}{(d+1)\deg_L(X_{\mathbb{Q}})} \le \mu^{\mathrm{ess}}_{\overline{L}}(X)$.
 
 ## Depends on
 
 - [Essential minimum and absolute minimum of a subvariety](essential-minimum-of-a-subvariety.md)
-- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-hilbert-samuel-theorem.md)
-- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-ampleness-theorem.md)
+- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/positivity-and-arithmetic-volumes/arithmetic-hilbert-samuel-theorem.md)
+- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/positivity-and-arithmetic-volumes/arithmetic-ampleness-theorem.md)
 - [Height of a cycle](../../../arakelov-geometry/height-of-a-cycle.md)
 
 ## Proof depends on
 
 - [Essential minimum and absolute minimum of a subvariety](essential-minimum-of-a-subvariety.md)
-- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-hilbert-samuel-theorem.md)
-- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-ampleness-theorem.md)
-- [Extension of small sections and bases of small sections](../../../arakelov-geometry/extension-of-small-sections.md)
+- [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/positivity-and-arithmetic-volumes/arithmetic-hilbert-samuel-theorem.md)
+- [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/positivity-and-arithmetic-volumes/arithmetic-ampleness-theorem.md)
+- [Extension of small sections and bases of small sections](../../../arakelov-geometry/positivity-and-arithmetic-volumes/extension-of-small-sections.md)
 
 ## Sources
 

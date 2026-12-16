@@ -4,8 +4,8 @@ For every natural prime $p\ge5$, and all nonzero natural numbers $a,b,c$, $a^p+b
 
 ## Proof depends on
 
-- [Normalize a counterexample](../../../../AlgebraicGeometry/elliptic-curves/exists-of-fermat-counterexample.md)
-- [Nonexistence of Frey packages](../../../../AlgebraicGeometry/elliptic-curves/frey-curves-and-modularity/conductor-and-level-lowering/nonexistence-of-frey-packages.md)
+- [Normalize a counterexample](../../../../AlgebraicGeometry/elliptic-curves/modularity/exists-of-fermat-counterexample.md)
+- [Nonexistence of Frey packages](../../../../AlgebraicGeometry/elliptic-curves/modularity/frey-curves-and-modularity/conductor-and-level-lowering/nonexistence-of-frey-packages.md)
 
 ## Proof outline
 

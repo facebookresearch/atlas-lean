@@ -10,7 +10,7 @@ Let $\bar X$ be a smooth complex manifold of complex dimension $n \ge 0$, let $D
 
 $$\operatorname{Res}_m : \mathrm{Gr}^W_m \Omega^\bullet_{\bar X}(\log D) \xrightarrow{\;\sim\;} (a_m)_* \Omega^\bullet_{D^{(m)}}[-m],$$
 
-identifying $\mathrm{Gr}^W_m \Omega^p_{\bar X}(\log D)$ with $(a_m)_* \Omega^{p-m}_{D^{(m)}}$ in each degree $p \ge m$. (The same logarithmic de Rham complex also supplies the logarithmic differentials in the expansion of [Logarithmic de Rham complexes and $E_1$-degeneration](../../birational-geometry/logarithmic-de-rham-complexes-and-e1-degeneration.md).)
+identifying $\mathrm{Gr}^W_m \Omega^p_{\bar X}(\log D)$ with $(a_m)_* \Omega^{p-m}_{D^{(m)}}$ in each degree $p \ge m$. (The same logarithmic de Rham complex also supplies the logarithmic differentials in the expansion of [Logarithmic de Rham complexes and $E_1$-degeneration](../../birational-geometry/vanishing-theorems/logarithmic-de-rham-complexes-and-e1-degeneration.md).)
 
 ## Depends on
 

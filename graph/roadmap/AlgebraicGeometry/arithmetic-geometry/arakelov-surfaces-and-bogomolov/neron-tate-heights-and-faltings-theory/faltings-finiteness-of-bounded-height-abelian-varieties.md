@@ -20,11 +20,11 @@ This is an umbrella theorem of Faltings's proof of the Mordell conjecture. A com
 
 ## Depends on
 
-- [Stable Faltings height](../../../abelian-varieties/stable-faltings-height/faltings-height.md)
+- [Stable Faltings height](../../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/faltings-height.md)
 
 ## Proof depends on
 
-- [Stable Faltings height](../../../abelian-varieties/stable-faltings-height/faltings-height.md)
+- [Stable Faltings height](../../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/faltings-height.md)
 
 ## Sources
 

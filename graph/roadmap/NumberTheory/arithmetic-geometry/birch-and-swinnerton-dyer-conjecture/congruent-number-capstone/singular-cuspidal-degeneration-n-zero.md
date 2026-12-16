@@ -27,8 +27,8 @@ Thus three distinct nonsingular points are collinear if and only if $t_1 + t_2 +
 
 ## Depends on
 
-- [Is Cusp](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-curves/is-cusp.md)
-- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-curves/singular-points-of-weierstrass-cubic.md)
+- [Is Cusp](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-group-law/weierstrass-curves/is-cusp.md)
+- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-group-law/weierstrass-curves/singular-points-of-weierstrass-cubic.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md), for the additive group structure $(\mathbb{Q}, +)$
 
 ## Proof depends on

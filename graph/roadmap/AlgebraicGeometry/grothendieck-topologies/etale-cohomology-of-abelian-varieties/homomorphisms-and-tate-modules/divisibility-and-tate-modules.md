@@ -19,7 +19,7 @@ This node is still to be broken down. A good expansion states and links:
   every point there is the $n$-th component of some $t \in T_\ell A$, as multiplication by $\ell$
   maps $A_{\ell^{m+1}}(k^{\mathrm{sep}})$ onto $A_{\ell^m}(k^{\mathrm{sep}})$, and the $n$-th
   component of $\ell^n \psi(t)$ is $0$; hence $\alpha$ vanishes on the étale group scheme
-  $A[\ell^n]$ ([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), items 2 and 3);
+  $A[\ell^n]$ ([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md), items 2 and 3);
 - that a homomorphism vanishing on the kernel $A[\ell^n]$ of the finite flat surjective
   homomorphism $\ell^n_A$ factors through it (Milne, Remark I.8.12, over an algebraically closed
   field, from the universal property of the quotient $A / A[\ell^n]$).
@@ -34,7 +34,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for $\ell^n_A$ finite, flat,
+- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md), for $\ell^n_A$ finite, flat,
   surjective and étale, with kernel $A[\ell^n]$ (its items 2 and 3)
 
 ## Sources

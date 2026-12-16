@@ -24,7 +24,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - the [Gross–Zagier formula for the Heegner point](gross-zagier-formula.md), expressing $L'(E, 1)$
   through the
-  [Néron–Tate height](../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+  [Néron–Tate height](../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
   of a Heegner point, in the form of Gross–Zagier's Theorem (7.3), p. 231, which combines their
   Theorem (6.3) with a theorem of Waldspurger;
 - the computation, for this curve, that the point of Theorem (7.3) is trivial in

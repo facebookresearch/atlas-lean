@@ -39,13 +39,13 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/poincare-reducibility.md),
+- [Poincaré's complete reducibility theorem](../../../abelian-varieties/heights-and-isogeny-estimates/gaudron-r-mond-isogeny-estimate/complete-reducibility/poincare-reducibility.md),
   for the isogenies with products of simple abelian varieties
 - [A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md),
   for the nonzero endomorphisms of a simple abelian variety as isogenies (its item 2)
 - [Divisibility of a homomorphism of abelian varieties is detected on Tate modules](divisibility-and-tate-modules.md),
   for the linear independence of the $T_\ell e_i$
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the degree of an isogeny
+- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md), for the degree of an isogeny
   and the $\ell^{2 g m}$ points of $A$ killed by $\ell^m$ over a separable closure (its item 3)
 
 ## Sources

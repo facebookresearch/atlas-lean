@@ -2,7 +2,7 @@
 
 Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$, with
 $L$-function $L(E, s) = \sum_{n \ge 1} a_n n^{-s}$, the Euler product of
-[modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md),
+[modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity/modularity-of-elliptic-curves-over-q.md),
 which converges for $\operatorname{Re}(s) > 3/2$. Let $f$ be the newform of weight $2$ and level $N$ with
 $L(f, s) = L(E, s)$ that the modularity theorem provides.
 
@@ -36,14 +36,14 @@ equation gives $c_k = w(E)(-1)^k c_k$ for every $k$, and $c_m \ne 0$ forces $(-1
 
 ## Depends on
 
-- [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), for $L(E, s)$ and the newform $f$ of item 2
+- [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity/modularity-of-elliptic-curves-over-q.md), for $L(E, s)$ and the newform $f$ of item 2
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N) = X_{\Gamma_0(N)}$ over $\mathbb{Q}$, on which $w_N$ acts in item 2
 - [Fricke eigenvalue of a newform](fricke-eigenvalue-of-a-newform.md), for the eigenvalue $\varepsilon$ of item 2 and its description by $w_N^*\omega_f = \varepsilon\omega_f$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for $w_N$ as the dual-isogeny involution, induced by $z \mapsto -1/(Nz)$, in item 2
 
 ## Proof depends on
 
-- [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), for $L(E, s) = L(f, s)$
+- [Modularity of elliptic curves over $\mathbb{Q}$](../../../AlgebraicGeometry/elliptic-curves/modularity/modularity-of-elliptic-curves-over-q.md), for $L(E, s) = L(f, s)$
 - [Mellin transform of a weight-two cusp form](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md), for $\Lambda(f, s)$ as an integral
 - [Functional equation of the $L$-function of a newform](functional-equation-of-the-l-function-of-a-newform.md), for the continuation and $\Lambda(f, s) = -\varepsilon\Lambda(f, 2 - s)$
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../arithmetic-geometry/heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for the identification of the dual-isogeny involution with $z \mapsto -1/(Nz)$, so that the Fricke eigenvalue is the $\varepsilon$ of item 2

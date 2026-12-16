@@ -15,7 +15,7 @@ states and links, each with a source that proves it, Deligne's theorem in weight
 For an eigenform whose Fourier coefficients $a_p$ at the good primes are the Frobenius traces of a Weierstrass model over
 $\mathbb{Z}$ whose bad primes divide $N$, as for the newform of an elliptic curve over $\mathbb{Q}$, the bound is Hasse's inequality
 $|p + 1 - \#E(\mathbb{F}_p)| \le 2\sqrt p$ (Darmon, §1.3, p. 6), the
-[Hasse bound](../../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound.md).
+[Hasse bound](../../../../../AlgebraicGeometry/elliptic-curves/over-finite-fields/hasse-bound/hasse-bound.md).
 
 ## Depends on
 

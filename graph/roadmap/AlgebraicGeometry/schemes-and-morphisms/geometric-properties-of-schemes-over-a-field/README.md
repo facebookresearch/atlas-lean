@@ -10,3 +10,4 @@
 - [Geometric irreducibility descends along field extensions](geometrically-irreducible-iff-pullback-s.md)
 - [Irreducible components under algebraic base field extensions](image-fst-mem-irreducible-components-of.md)
 - [Irreducible component through a point from the algebraic closure](exists-unique-mem-irreducible-components.md)
+- [An affine scheme geometrically reduced over a field has a geometrically reduced ring](is-geometrically-reduced-of-geometricall.md)

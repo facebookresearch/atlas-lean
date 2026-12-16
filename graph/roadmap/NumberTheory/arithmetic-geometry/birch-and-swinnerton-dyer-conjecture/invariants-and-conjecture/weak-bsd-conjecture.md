@@ -30,7 +30,7 @@ The general case $\operatorname{ord}_{s = 1} L(E, s) \ge 2$ remains open.
 
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for the Mordell–Weil rank
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for analytic continuation and the central point $s = 1$
-- [Modularity of elliptic curves over $\mathbb{Q}$](../../../../AlgebraicGeometry/elliptic-curves/modularity-of-elliptic-curves-over-q.md), providing modularity of every elliptic curve over $\mathbb{Q}$
+- [Modularity of elliptic curves over $\mathbb{Q}$](../../../../AlgebraicGeometry/elliptic-curves/modularity/modularity-of-elliptic-curves-over-q.md), providing modularity of every elliptic curve over $\mathbb{Q}$
 
 ## Sources
 

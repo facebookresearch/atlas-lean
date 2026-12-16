@@ -33,7 +33,7 @@ $\{0, 1, \infty\}$ turns that morphism into a Belyi map of the same degree. So t
   for $q$, a composite over $\mathbb{Q}$, viewed over $\bar K$
 - [Values and derivative of the polynomial $c \, z^m (1 - z)^n$](../belyi-polynomial-spec.md), for the
   values of the polynomials $q_1$ of that construction and the zeros of $q_1'$ in $\bar K$
-- [Branch locus of a composite](../../../schemes-and-morphisms/morphism-restrict-comp.md), for $p \circ t'$,
+- [Branch locus of a composite](../../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/morphism-restrict-comp.md), for $p \circ t'$,
   the composites that make up $q$, and $q \circ p \circ t'$
 - [A finite morphism of curves has constant degree](degree-of-a-finite-morphism-of-curves.md),
   for the degree $d$ of $t$

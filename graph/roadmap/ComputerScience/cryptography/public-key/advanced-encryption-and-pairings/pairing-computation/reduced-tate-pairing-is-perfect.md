@@ -23,7 +23,7 @@ are isomorphisms. In particular, if $P\in E(F)[n]$ and $\hat t_n(P,R)=1$ for all
 
 ## Proof depends on
 
-- [The principal polarization of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/principal-polarization-of-an-elliptic-curve.md)
+- [The principal polarization of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/principal-polarization-of-an-elliptic-curve.md)
 
 ## Expansion
 

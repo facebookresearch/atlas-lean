@@ -15,13 +15,13 @@ Here $E(\mathbb{Q}_p) = \mathcal{E}(\mathbb{Z}_p)$ by the Néron mapping propert
 ## Depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{E}/\mathbb{Z}_p$ and its special fiber
-- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/smooth-locus.md), for the nonsingular locus of the reduced Weierstrass model
-- [A minimal equation with its scaling](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/exists-is-integral-at-valuation-u.md), for a minimal Weierstrass model at $p$
+- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/over-local-fields-and-reduction/reduction-of-elliptic-curves/smooth-locus.md), for the nonsingular locus of the reduced Weierstrass model
+- [A minimal equation with its scaling](../../../../AlgebraicGeometry/elliptic-curves/over-local-fields-and-reduction/minimal-weierstrass-equations/exists-is-integral-at-valuation-u.md), for a minimal Weierstrass model at $p$
 
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron mapping property $E(\mathbb{Q}_p) = \mathcal{E}(\mathbb{Z}_p)$
-- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/smooth-locus.md), identifying $E^0(\mathbb{Q}_p)$ with points reducing to the smooth locus
+- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/over-local-fields-and-reduction/reduction-of-elliptic-curves/smooth-locus.md), identifying $E^0(\mathbb{Q}_p)$ with points reducing to the smooth locus
 
 ## Sources
 

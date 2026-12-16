@@ -50,7 +50,7 @@ subscheme of $\mathcal{X}'_\mathbb{Q}$ with $\dim f(Z) = \dim Z$, then $\deg_{f^
 $h^{\mathrm{norm}}_{f^* \bar{\mathcal{L}}}(Z) = h^{\mathrm{norm}}_{\bar{\mathcal{L}}}(f(Z))$: by the
 projection formula above and its analogue for geometric degrees, $f_*(c_1(f^* L)^d \cap [Z]) =
 c_1(L)^d \cap f_*[Z]$ for proper $f$ (Stacks Project, Tag 02SU; the
-[projection formula for intersection numbers](../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
+[projection formula for intersection numbers](../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md),
 item 5), numerator and denominator are both multiplied by $[\kappa(Z) : \kappa(f(Z))]$.
 
 *Projective space.* On $\mathbb{P}^N_\mathbb{Z}$, give $\mathcal{O}(1)$ the Fubini–Study metric: if
@@ -67,14 +67,14 @@ contribution is $\frac12 \log 2$, not $0$.
 
 ## Depends on
 
-- [Arithmetic degree and arithmetic intersection numbers](arithmetic-intersection-numbers.md), for the arithmetic degrees $\widehat{\deg}(\hat c_1(\bar L)^p \mid Z)$
+- [Arithmetic degree and arithmetic intersection numbers](arithmetic-intersection-theory/arithmetic-intersection-numbers.md), for the arithmetic degrees $\widehat{\deg}(\hat c_1(\bar L)^p \mid Z)$
 - [Arithmetic varieties and hermitian vector bundles](arithmetic-variety.md)
 
 ## Proof depends on
 
-- [Intersection numbers and Riemann–Roch for nef line bundles](../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
+- [Intersection numbers and Riemann–Roch for nef line bundles](../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md),
   for the projection formula 5 for geometric degrees
-- [Arithmetic degree and arithmetic intersection numbers](arithmetic-intersection-numbers.md), for
+- [Arithmetic degree and arithmetic intersection numbers](arithmetic-intersection-theory/arithmetic-intersection-numbers.md), for
   the projection formula for arithmetic degrees, from which the projection formula for heights
   follows (Chambert-Loir, Proposition (2.9); Bost–Gillet–Soulé, (3.2.1))
 

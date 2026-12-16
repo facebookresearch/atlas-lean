@@ -25,12 +25,12 @@ A formalizable breakdown requires:
 ## Depends on
 
 - [Invariance of the Arakelov pairing under linear equivalence](../arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
 
 ## Proof depends on
 
 - [Invariance of the Arakelov pairing under linear equivalence](../arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md)
 
 ## Sources
 

@@ -8,8 +8,8 @@ $\mathbb{P}^n$ over an algebraically closed field that meet in finitely many poi
 [Birational geometry](birational-geometry/README.md) includes Seshadri constants of ten points in the plane, whose
 generic value Nagata's conjecture predicts to be $1/\sqrt{10}$. For
 [elliptic curves](elliptic-curves/README.md) over a field with $q$ elements, the
-[Hasse bound](elliptic-curves/hasse-bound/README.md) $(q + 1 - N)^2 \le 4q$ limits the number $N$ of points and
-[Waterhouse's theorem](elliptic-curves/point-counts-and-frobenius-traces/README.md) says which integers occur as
+[Hasse bound](elliptic-curves/over-finite-fields/hasse-bound/README.md) $(q + 1 - N)^2 \le 4q$ limits the number $N$ of points and
+[Waterhouse's theorem](elliptic-curves/over-finite-fields/point-counts-and-frobenius-traces/README.md) says which integers occur as
 $q + 1 - N$. [Algebraic curves](algebraic-curves/README.md) come with the Abel–Jacobi map into the Jacobian and the
 uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of genus at least $2$, and
 [arithmetic geometry](arithmetic-geometry/README.md) has

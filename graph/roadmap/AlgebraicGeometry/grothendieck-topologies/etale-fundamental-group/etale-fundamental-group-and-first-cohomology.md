@@ -57,7 +57,7 @@ naturality in $M$.
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for finite
+- [Étale morphisms of schemes](../../schemes-and-morphisms/flat-smooth-and-etale-morphisms/etale-morphism-of-schemes.md), for finite
   étale coverings
 - [Arithmetic Fundamental Group](../../not-yet-classified/etale-fibre-frobenius/arithmetic-fundamental-group.md),
   for $\pi_1(X, \bar x)$ as the automorphism group of the fibre functor

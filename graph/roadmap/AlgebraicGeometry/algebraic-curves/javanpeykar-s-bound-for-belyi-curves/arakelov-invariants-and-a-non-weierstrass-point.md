@@ -28,7 +28,7 @@ g^3.$$
 
 - [Faltings' bounds for the self-intersection of the dualizing sheaf](../arakelov-invariants-of-curves/faltings-self-intersection-bounds.md)
 - [Noether's formula for curves over $\overline{\mathbb{Q}}$](../arakelov-invariants-of-curves/noether-formula.md)
-- [Bost's lower bound for the Faltings height](../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
+- [Bost's lower bound for the Faltings height](../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/bost-lower-bound.md),
   applied to the Jacobian: $h_{\mathrm{Fal}}(X) \ge -\frac{g}{2} \log(2\pi^2) \ge -g \log(2\pi)$
   (Lemma 2.4.4)
 - [The Jacobian has dimension equal to the genus](../jacobians-of-curves/smooth-of-relative-dimension-genus.md),

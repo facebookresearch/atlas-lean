@@ -24,7 +24,7 @@ where $\det{}'(\Delta_{q,\rho}) := \exp(-\zeta_{\Delta_{q,\rho}}'(0))$.
 ## Depends on
 
 - [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
-- [Analytic torsion and Quillen metrics](../../../../AlgebraicGeometry/arakelov-geometry/analytic-torsion-and-quillen-metrics.md)
+- [Analytic torsion and Quillen metrics](../../../../AlgebraicGeometry/arakelov-geometry/characteristic-classes-and-riemann-roch/analytic-torsion-and-quillen-metrics.md)
 
 ## Proof depends on
 

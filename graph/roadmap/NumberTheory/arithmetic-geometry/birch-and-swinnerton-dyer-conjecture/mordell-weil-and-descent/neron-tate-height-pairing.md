@@ -28,12 +28,12 @@ Convention: under this normalization (Silverman, §VIII.9), $\hat{h}_E$ is half 
 
 ## Depends on
 
-- [The Néron–Tate height of an abelian variety over a number field](../../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for the general canonical height on abelian varieties
+- [The Néron–Tate height of an abelian variety over a number field](../../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md), for the general canonical height on abelian varieties
 
 ## Proof depends on
 
-- [The Néron–Tate height of an abelian variety over a number field](../../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for existence, nonnegativity, quadratic scaling, and the parallelogram law
-- [Height unique](../../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/height-unique.md), for uniqueness of the canonical height characterized by bounded difference from the naive height and quadraticity
+- [The Néron–Tate height of an abelian variety over a number field](../../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/neron-tate-height.md), for existence, nonnegativity, quadratic scaling, and the parallelogram law
+- [Height unique](../../../../AlgebraicGeometry/abelian-varieties/heights-and-isogeny-estimates/n-ron-tate-heights/height-unique.md), for uniqueness of the canonical height characterized by bounded difference from the naive height and quadraticity
 
 ## Sources
 

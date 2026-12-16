@@ -11,19 +11,19 @@ $$A(K_v^{\mathrm{un}})[\ell^n] = A(\bar K_v)[\ell^n],$$
 and this group has $\ell^{2ng}$ elements.
 
 For an elliptic curve over a discrete valuation ring, the
-[Néron–Ogg–Shafarevich criterion, easy direction](../elliptic-curves/good-reduction-torsion-unramified.md) states the
+[Néron–Ogg–Shafarevich criterion, easy direction](../elliptic-curves/over-local-fields-and-reduction/good-reduction-torsion-unramified.md) states the
 analogue for its points of order $n$, with $n$ nonzero in the residue field.
 
 ## Depends on
 
 - [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over $K$ and $K_v$
 - [Néron model of an abelian variety](neron-model.md), for good reduction
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for the subgroups of points of order dividing $\ell^n$
+- [Isogenies of abelian schemes](isogenies-and-quotients/isogenies-of-abelian-schemes.md), for the subgroups of points of order dividing $\ell^n$
 
 ## Proof depends on
 
 - [Néron model of an abelian variety](neron-model.md), for the special fibre $A_0$, the bijectivity of the reduction map on points of order dividing $\ell^n$ and the invariance of $A_0$ under unramified extensions
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for the $\ell^{2ng}$ points of order dividing $\ell^n$ of the abelian variety $A_0$ over an algebraic closure of $k(v)$ and of $A$ over $\bar K_v$ (its item 3)
+- [Isogenies of abelian schemes](isogenies-and-quotients/isogenies-of-abelian-schemes.md), for the $\ell^{2ng}$ points of order dividing $\ell^n$ of the abelian variety $A_0$ over an algebraic closure of $k(v)$ and of $A$ over $\bar K_v$ (its item 3)
 
 ## Sources
 

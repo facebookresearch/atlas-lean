@@ -44,7 +44,7 @@ $\Omega^1_{\mathcal{X}_\sigma}$.
   \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b_\sigma) \bigr)^{1/[K : \mathbb{Q}]}$.
 
 These do not depend on the choice of $K$ and of the model. The
-[Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md)
+[Faltings height](../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/faltings-height.md)
 $h_{\mathrm{Fal}}(X) = \widehat{\deg} \det p_* \omega / [K : \mathbb{Q}]$, with the Faltings
 metric on the determinant of cohomology, is the stable Faltings height of the Jacobian of
 $\mathcal{X}_K$.
@@ -53,7 +53,7 @@ $\mathcal{X}_K$.
 
 - [Arakelov $(1,1)$-form and Arakelov–Green function](arakelov-green-function.md), for the
   Arakelov metrics
-- [Stable Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md), for
+- [Stable Faltings height](../../abelian-varieties/heights-and-isogeny-estimates/stable-faltings-height/faltings-height.md), for
   the comparison with $h_{\mathrm{Fal}}(X)$
 
 ## Proof depends on

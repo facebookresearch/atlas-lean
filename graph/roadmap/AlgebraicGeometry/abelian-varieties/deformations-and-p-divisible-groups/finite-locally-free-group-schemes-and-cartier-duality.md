@@ -54,10 +54,10 @@ isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).
 
 ## Proof depends on
 
-- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
+- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/proper-and-projective-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
   for the converse in 1: the monomorphism $G / K \to G''$, a morphism of finite $S$-schemes, is
   proper, hence a closed immersion
-- [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
+- [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/subschemes-and-immersions/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
   for the converse in 1: a closed immersion $G / K \to G''$ between finite locally free $S$-schemes
   of the same rank is an isomorphism
 - [Spectra of commutative Hopf algebras](../../schemes-and-morphisms/affine-group-schemes-and-hopf-algebras/spec-of-commutative-hopf-algebras.md),

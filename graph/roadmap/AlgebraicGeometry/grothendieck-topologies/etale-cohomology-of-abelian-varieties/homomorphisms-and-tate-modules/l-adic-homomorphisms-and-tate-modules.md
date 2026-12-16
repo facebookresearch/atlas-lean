@@ -51,7 +51,7 @@ $T_\ell B \cong \mathbb{Z}_\ell^{2h}$, and the injectivity gives $r \le 4 g h$.
   proof)
 - [Divisibility of a homomorphism of abelian varieties is detected on Tate modules](divisibility-and-tate-modules.md),
   for the divisibility by $\ell$ in $\operatorname{Hom}(A, B)$
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the $\ell^{2 g m}$ points of
+- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-and-quotients/isogenies-of-abelian-schemes.md), for the $\ell^{2 g m}$ points of
   $A$ killed by $\ell^m$ over $k^{\mathrm{sep}}$ and the surjectivity of multiplication by $\ell$
   (its items 2 and 3)
 

@@ -12,7 +12,7 @@ Let $(T^2 = \mathbb R^2/\mathbb Z^2, \omega_\tau)$ be the symplectic $2$-torus w
 
 - [Holomorphic triangle count and theta-function structure constants on $(T^2, \omega)$](holomorphic-triangle-count-and-theta-structure-constants-on-two-torus.md)
 - [Punctured-torus holomorphic $4$-gon and $\mu^3$ non-formality witness](punctured-torus-four-gon-and-mu3-non-formality-witness.md)
-- [The principal polarization of an elliptic curve](../../../../../../AlgebraicGeometry/elliptic-curves/principal-polarization-of-an-elliptic-curve.md)
+- [The principal polarization of an elliptic curve](../../../../../../AlgebraicGeometry/elliptic-curves/isogenies-and-torsion/principal-polarization-of-an-elliptic-curve.md)
 - [Quasi-equivalence invariance of $D^\pi(\mathcal A)$ and split-generation](../a-infinity-structures-and-homological-perturbation/quasi-equivalence-invariance-and-split-generation.md)
 
 ## Proof depends on
