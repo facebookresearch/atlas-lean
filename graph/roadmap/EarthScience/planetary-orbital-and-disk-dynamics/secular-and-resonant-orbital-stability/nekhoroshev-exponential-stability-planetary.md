@@ -1,4 +1,4 @@
-# Nekhoroshev's exponential stability theorem for near-integrable planetary Hamiltonians
+# Nekhoroshev's exponential stability theorem for steep near-integrable Hamiltonians
 
 The actions of a steep near-integrable analytic Hamiltonian system stay close to their initial values for times exponentially long in the inverse size of the perturbation.
 
@@ -16,8 +16,7 @@ $$
 
 ## Depends on
 
-- [Lagrange–Laplace secular stability theorem for planetary systems](lagrange-laplace-secular-stability.md)
-- [Poisson's theorem on the secular invariance of planetary semi-major axes](poisson-secular-invariance-semimajor-axes.md)
+None.
 
 ## Proof depends on
 
