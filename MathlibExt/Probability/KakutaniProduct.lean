@@ -339,7 +339,8 @@ open MathlibExt.Probability.HellingerDistance in
 /-- **Square-summable Hellinger distances characterize product domination.** If $Q_i\ll P_i$
 for every $i$, their countable product laws satisfy $Q\ll P$ exactly when the squared
 Hellinger distances of their factors have finite sum. If the sum diverges the laws are
-mutually singular. For equivalent factors the products are thus either equivalent or singular.
+mutually singular. If in addition $P_i\ll Q_i$ for every $i$, then $P\ll Q$ exactly when the
+same sum is finite.
 
 Sources:
 - G. Ritter, [§1.1, p. 35](https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/ritter/publications/ritter79a.pdf#page=1),
@@ -378,9 +379,8 @@ private lemma root_limit (hp : 0 < lim μ ν) :
 /-- **Product affinity and square-root likelihood convergence.** Suppose $Q_i\ll P_i$ on each
 coordinate of a sequence of probability laws. Write $r$ for the density of the absolutely
 continuous part of their product $Q$ with respect to the reference product $P$. The partial
-products of affinities converge to $\int\sqrt r\,dP$, which vanishes when $Q$ and $P$ are
-singular. When $Q\ll P$, the square roots of the finite likelihoods converge in $L^2(P)$
-to $\sqrt r$.
+products of affinities converge to $\int\sqrt r\,dP$. When $Q\ll P$, the square roots of the
+finite likelihoods converge in $L^2(P)$ to $\sqrt r$.
 
 Sources:
 - G. Ritter, [§1.1](https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/ritter/publications/ritter79a.pdf#page=1),
