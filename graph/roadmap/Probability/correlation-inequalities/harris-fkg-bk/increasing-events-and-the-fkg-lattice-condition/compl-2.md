@@ -1,3 +1,4 @@
-# Complement of a decreasing event is increasing
+# Complement of a lower set is an upper set
 
-Let $E$ be a set. If $A \subseteq \{0,1\}^E$ is a decreasing event, then its complement $A^c$ is an increasing event.
+Let $\alpha$ be a type equipped with a relation $\le$, and let $s \subseteq \alpha$ be a lower
+set. Then the complement $s^c$ is an upper set in $\alpha$.

@@ -43,16 +43,6 @@ public noncomputable def glaisherKinkelinConstant : ℝ :=
 public theorem glaisherKinkelinConstant_pos : 0 < glaisherKinkelinConstant :=
   Real.exp_pos _
 
-/-- **Logarithm of the Glaisher–Kinkelin constant.** The Glaisher–Kinkelin constant $A$ satisfies
-$\log A = \frac{1}{12} - \operatorname{Re} \zeta'(-1)$, where $\zeta'$ is the complex derivative
-of the Riemann zeta function.
-
-Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
-Revisited*, INTEGERS 24 (2024), Article A59, Section 2. -/
-public theorem log_glaisherKinkelinConstant :
-    Real.log glaisherKinkelinConstant = 1 / 12 - (deriv riemannZeta (-1 : ℂ)).re :=
-  Real.log_exp _
-
 /-- **Factorial-product constants.** For a natural number $k \ge 1$, the constant $F_k$ is the
 positive real number defined by
 $$\log F_k = \frac{k}{4} \log(2\pi) - \frac{k^2+1}{k} \log A + \frac{1 - \log k}{12k} -

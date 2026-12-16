@@ -1,10 +1,5 @@
-# Trivial bound for the short-interval divisor count
+# Cardinality of a filtered finite set
 
-For every natural number $n$ and
-all real numbers $X$ and $Y$, the number $D_n(X, Y)$ of positive divisors of $n$ in
-$[X, X + Y]$ is at most the number $\tau(n)$ of positive divisors of $n$. Here $0$ is taken to
-have no divisors, so $D_0(X, Y) = \tau(0) = 0$.
-
-## Sources
-
-- Patrick Letendre, *Divisors of an Integer in a Short Interval*, INTEGERS 26 (2026), Article A115, Section 1 (definition of `D_n(X, Y)`).
+Let $\alpha$ be a type, $s$ a finite subset of $\alpha$, and $p \colon \alpha \to \mathrm{Prop}$
+a decidable predicate. Then the cardinality of the filtered finite set $\{x \in s \mid p(x)\}$
+is at most the cardinality of $s$.

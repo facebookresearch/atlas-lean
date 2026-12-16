@@ -191,8 +191,8 @@ private theorem weighted_expansion {n : ℕ} (hn : 1 < n) :
     ring
   have hre := congrArg Complex.re hd
   simp only [Complex.add_re, Complex.sub_re, Complex.ofReal_re, Complex.div_ofNat_re] at hre
-  unfold weightedMain
-  rw [log_glaisherKinkelinConstant]
+  unfold weightedMain glaisherKinkelinConstant
+  rw [Real.log_exp]
   linear_combination hre
 
 /-- The error `Real.log n.factorial - factorialMain n` of the expansion of $\log n!$. -/

@@ -37,17 +37,6 @@ Article A115, Section 1 (definition of `D_n(X, Y)`). -/
 public noncomputable def shortIntervalDivisorCount (n : ℕ) (X Y : ℝ) : ℕ :=
   (n.divisors.filter fun d : ℕ => X ≤ (d : ℝ) ∧ (d : ℝ) ≤ X + Y).card
 
-/-- **Trivial bound for the short-interval divisor count.** For every natural number $n$ and
-all real numbers $X$ and $Y$, the number $D_n(X, Y)$ of positive divisors of $n$ in
-$[X, X + Y]$ is at most the number $\tau(n)$ of positive divisors of $n$. Here $0$ is taken to
-have no divisors, so $D_0(X, Y) = \tau(0) = 0$.
-
-Source: Patrick Letendre, *Divisors of an Integer in a Short Interval*, INTEGERS 26 (2026),
-Article A115, Section 1 (definition of `D_n(X, Y)`). -/
-public theorem shortIntervalDivisorCount_le_card_divisors (n : ℕ) (X Y : ℝ) :
-    shortIntervalDivisorCount n X Y ≤ n.divisors.card :=
-  Finset.card_filter_le _ _
-
 -- Preserve the hypotheses of Proposition 4; the construction only needs ε ≤ θ.
 set_option linter.unusedVariables false in
 /-- **Arbitrarily large integers with a divisor in a short window.** Let $\theta$ and $\varepsilon$

@@ -2,7 +2,7 @@
 
 - [Glaisher–Kinkelin constant](glaisher-kinkelin-constant.md)
 - [Positivity of the Glaisher–Kinkelin constant](glaisher-kinkelin-constant-pos.md)
-- [Logarithm of the Glaisher–Kinkelin constant](log-glaisher-kinkelin-constant.md)
+- [Real logarithm of the real exponential](log-glaisher-kinkelin-constant.md)
 - [Factorial-product constants](factorial-product-constant.md)
 - [Logarithm of the first factorial product constant](log-factorial-product-constant-one.md)
 - [Positivity of the factorial-product constants](factorial-product-constant-pos.md)

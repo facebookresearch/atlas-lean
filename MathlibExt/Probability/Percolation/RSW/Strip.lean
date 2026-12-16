@@ -328,12 +328,8 @@ theorem measureReal_chain_ge_prod {ι : Type*} {E : Type*}
       simp [measureReal_def]
   | insert i s hi ih =>
       rw [Finset.prod_insert hi]
-      have hInterInc : IsIncreasing (⋂ j ∈ s, A j) := by
-        apply isIncreasing_iInter
-        intro j
-        apply isIncreasing_iInter
-        intro _
-        exact hA j
+      have hInterInc : IsIncreasing (⋂ j ∈ s, A j) :=
+        isUpperSet_iInter fun j => isUpperSet_iInter fun _ => hA j
       have hInterMeas : MeasurableSet (⋂ j ∈ s, A j) := by
         exact MeasurableSet.biInter (Finset.countable_toSet s) fun j _ => hAm j
       have hstep := ih (C := ⋂ j ∈ s, A j) (le_refl _)

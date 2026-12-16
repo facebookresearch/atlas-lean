@@ -62,10 +62,6 @@ def IsDecreasing (A : Set (ConfigSpace E)) : Prop := IsLowerSet A
 lemma IsIncreasing.compl {A : Set (ConfigSpace E)} (hA : IsIncreasing A) :
     IsDecreasing Aᶜ := IsUpperSet.compl hA
 
-/-- The complement of a decreasing event is increasing (`IsLowerSet.compl`). -/
-lemma IsDecreasing.compl {A : Set (ConfigSpace E)} (hA : IsDecreasing A) :
-    IsIncreasing Aᶜ := IsLowerSet.compl hA
-
 /-- The intersection of two increasing events is increasing (`IsUpperSet.inter`). -/
 lemma IsIncreasing.inter {A B : Set (ConfigSpace E)}
     (hA : IsIncreasing A) (hB : IsIncreasing B) : IsIncreasing (A ∩ B) :=
@@ -75,11 +71,6 @@ lemma IsIncreasing.inter {A B : Set (ConfigSpace E)}
 lemma IsIncreasing.union {A B : Set (ConfigSpace E)}
     (hA : IsIncreasing A) (hB : IsIncreasing B) : IsIncreasing (A ∪ B) :=
   IsUpperSet.union hA hB
-
-/-- An intersection of increasing events is increasing (`isUpperSet_iInter`). -/
-lemma isIncreasing_iInter {ι : Sort*} {A : ι → Set (ConfigSpace E)}
-    (hA : ∀ i, IsIncreasing (A i)) : IsIncreasing (⋂ i, A i) :=
-  isUpperSet_iInter hA
 
 /-- The real indicator function of an increasing event is monotone. -/
 lemma IsIncreasing.indicator_monotone {A : Set (ConfigSpace E)} (hA : IsIncreasing A) :

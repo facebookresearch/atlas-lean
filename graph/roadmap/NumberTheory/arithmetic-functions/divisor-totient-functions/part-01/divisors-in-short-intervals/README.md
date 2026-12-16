@@ -1,7 +1,7 @@
 # Divisors in short intervals
 
 - [Number of divisors in a short interval](short-interval-divisor-count.md)
-- [Trivial bound for the short-interval divisor count](short-interval-divisor-count-le-card-div.md)
+- [Cardinality of a filtered finite set](short-interval-divisor-count-le-card-div.md)
 - [Letendre's saving exponent](letendre-xi.md)
 - [Letendre's exponent equals $1$ when $\eta \le \theta^2$](letendre-xi-of-le-sq.md)
 - [Letendre's exponent for $\theta^2 < \eta$, $\theta \le 1/2$ and $\theta < 2\eta$](letendre-xi-of-small-theta-large-eta.md)
