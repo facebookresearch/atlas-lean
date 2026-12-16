@@ -47,7 +47,7 @@ The candidate at position $i$ is best so far, the event $T_i$, when $r_j \le r_i
 position $j \le i$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, arXiv:2011.06726v1 (Section 2, equation (1), p. 7)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Section 2, equation (1), p. 6)][dutting2020secretaries]. -/
 def IsBestSoFar {n : ℕ} {S : Type*} (i : Fin n) (x : Arrival n S) : Prop :=
   ∀ j ≤ i, x.1 j ≤ x.1 i
 
@@ -55,7 +55,7 @@ def IsBestSoFar {n : ℕ} {S : Type*} (i : Fin n) (x : Arrival n S) : Prop :=
 The candidate at position $i$ is the overall best when $r_j \le r_i$ for every position $j$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, arXiv:2011.06726v1 (Section 2, p. 7: the goal of stopping at a candidate of the
+with Advice*, arXiv:2011.06726v1 (Section 2, p. 6: the goal of stopping at a candidate of the
 greatest rank $n$, which is this event when the ranks lie in $\{1, \dots, n\}$ and some candidate
 has rank $n$)][dutting2020secretaries]. -/
 def IsOverallBest {n : ℕ} {S : Type*} (i : Fin n) (x : Arrival n S) : Prop :=
@@ -97,7 +97,7 @@ is the overall best and has signal $s$: for a probability law $\mu$ of ranks and
 probability of that event.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, arXiv:2011.06726v1 (Figure 1)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Figure 1 and the paragraph after it)][dutting2020secretaries]. -/
 noncomputable def objectiveCoeff {n : ℕ} {S : Type*} [MeasurableSpace S]
     (μ : Measure (Arrival n S)) (i : Fin n) (s : S) : ℝ :=
   μ.real {x | IsOverallBest i x ∧ x.2 i = s}
@@ -111,7 +111,7 @@ conditional probability of the second event given the first. It is $0$ when the 
 has measure $0$ or $\infty$. The feasibility constraints use it only for $j < i$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, arXiv:2011.06726v1 (Figure 1)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Figure 1 and the paragraph after it)][dutting2020secretaries]. -/
 noncomputable def constraintCoeff {n : ℕ} {S : Type*} [MeasurableSpace S]
     (μ : Measure (Arrival n S)) (i : Fin n) (s : S) (j : Fin n) (s' : S) : ℝ :=
   μ[|{x | IsBestSoFar i x ∧ x.2 i = s}].real {x | IsBestSoFar j x ∧ x.2 j = s'}
