@@ -6,21 +6,21 @@ $$\dot x_S=x_S\Big[r_{\max}\Big(1-\tfrac{\alpha_{SS}x_S+\alpha_{SR}x_R}{K}\Big)-
 
 with fitness-generating function $G(v,u,x,m)=r_{\max}e^{-gv}\big(1-\tfrac{\alpha_{RS}x_S+\alpha_{RR}x_R}{K}\big)-d-\tfrac{m}{k+bv}$. Here $r_{\max}>0$ is the maximal growth rate, $K>0$ the carrying capacity, $d>0$ the death rate, $g>0$ the cost of resistance, $b>0$ its benefit, $k\ge 1$ innate resistance, $m\ge 0$ the drug dose, $\sigma>0$ the evolutionary speed and $\alpha_{ij}>0$ competition coefficients. Write $c_S(m)=r_{\max}-d-m/k$, $c_R(u,m)=r_{\max}e^{-gu}-d-m/(k+bu)$, $c_{SS}=r_{\max}/K$, $c_{RR}(u)=r_{\max}e^{-gu}/K$ and $D=\alpha_{SS}\alpha_{RR}-\alpha_{SR}\alpha_{RS}$.
 
-**Singular resistance level.** At any equilibrium with $x_R>0$ (so $G=0$) the condition $\partial_vG=0$ reduces to $\Xi(u_R,m)=0$, where
+**Singular resistance level.** At every state $(x_S,x_R,u_R)$ with $\dot x_R=0$, $x_R>0$ and $u_R\ge 0$, for example an equilibrium with $x_R>0$ and $u_R\ge 0$, one has $G(u_R,u,x,m)=0$, and the derivative $\partial_v G$ evaluated at $v=u_R$ vanishes if and only if $\Xi(u_R,m)=0$, where
 
 $$\Xi(u,m)=-gd-\frac{gm}{k+bu}+\frac{bm}{(k+bu)^2},\qquad u_R^*(m)=-\frac kb+\frac{-mg+\sqrt{m^2g^2+4mgdb}}{2bdg}.$$
 
-**Lemma 1.** For every $u\ge 0$, $\Xi(u,m)(k+bu)^2=-gb\,(u-u_R^*)\big(d(2k+bu+bu_R^*)+m\big)$, so $\Xi(u,m)>0$ if $u<u_R^*$ and $\Xi(u,m)<0$ if $u>u_R^*$; $u_R^*>0$ iff $k^2dg+kmg<mb$.
+**Lemma 1.** For every $u\ge 0$, $\Xi(u,m)(k+bu)^2=-gb\,(u-u_R^*)\big(d(2k+bu+bu_R^*)+m\big)$, so $\Xi(u,m)>0$ if $u<u_R^*$ and $\Xi(u,m)<0$ if $u>u_R^*$; $u_R^*>0$ iff $k^2dg+kmg<mb$. The singular resistance level also satisfies $k+bu_R^*<2b/g$.
 
-**Interior equilibrium.** An interior equilibrium $(x_S^*,x_R^*,u_R)$, one with $x_S^*>0$ and $x_R^*>0$, has $u_R=u_R^*$ and exists only if $c_S(m)>0$, whatever the sign of $D$. If $D\neq 0$, it has
+**Interior equilibrium.** An interior equilibrium $(x_S^*,x_R^*,u_R)$, one with $x_S^*>0$, $x_R^*>0$ and $u_R\ge0$, has $u_R=u_R^*$ and exists only if $c_S(m)>0$, whatever the sign of $D$. If $D\neq 0$, it has
 
 $$x_R^*=\frac{\alpha_{SS}c_R(u_R^*,m)/c_{RR}(u_R^*)-\alpha_{RS}c_S(m)/c_{SS}}{D},\qquad x_S^*=\frac{\alpha_{RR}c_S(m)/c_{SS}-\alpha_{SR}c_R(u_R^*,m)/c_{RR}(u_R^*)}{D}.$$
 
-**Theorem 1.** If the interior equilibrium exists and $D>0$, it is locally asymptotically stable. Its Jacobian eigenvalues are
+**Theorem 1.** At an interior equilibrium the vector field has a Jacobian matrix $J$ (its Fréchet derivative there), whose eigenvalues are
 
 $$\lambda_{1,2}=\tfrac12\Big(-\big(c_{RR}\alpha_{RR}x_R^*+c_{SS}\alpha_{SS}x_S^*\big)\pm\sqrt{\big(c_{RR}\alpha_{RR}x_R^*+c_{SS}\alpha_{SS}x_S^*\big)^2-4c_{SS}c_{RR}x_S^*x_R^*D}\Big),\qquad \lambda_3=\frac{\sigma bm\,\big(g(k+bu_R^*)-2b\big)}{(k+bu_R^*)^3},$$
 
-and $\lambda_3<0$ always, because $k+bu_R^*<2b/g$. If $D<0$ the equilibrium is a saddle.
+where $c_{RR}$ denotes $c_{RR}(u_R^*)$. Either complex square root gives the same pair $\lambda_{1,2}$. At an interior equilibrium $\lambda_3<0$. If $D>0$, the Jacobian $J$ is Hurwitz: all its eigenvalues have strictly negative real part. If $D<0$, $J$ has a strictly positive real eigenvalue.
 
 ## Expansion
 
