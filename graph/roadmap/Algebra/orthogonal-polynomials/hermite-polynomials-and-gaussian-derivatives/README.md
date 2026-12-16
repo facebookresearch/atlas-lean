@@ -8,7 +8,7 @@ Here multiplication by $X$ and differentiation both act on $\mathrm{He}_n$; the 
 
 ## Idea
 
-The derivative and the variable term enter the recurrence with different effects on degrees and parity. Their coefficient identities explain the relation to successive derivatives of a Gaussian.
+For a monomial $X^j$, the multiplication term has exponent $j+1$ and a nonzero derivative term has exponent $j-1$. Both therefore switch parity, while only multiplication supplies the next leading term. For $g(x)=e^{-x^2/2}$ one has $g'= -xg$, so differentiating $p(x)g(x)$ replaces $p$ by $p'-xp$. This accounts for the alternating sign when the successive derivatives of $g$ are expressed using the Hermite polynomials.
 
 Related reading: [Derivative of the Gaussian](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-gaussian.md), [Hermite expansion of the Gaussian likelihood ratio](../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/hermite-expansion-of-likelihood-ratio.md).
 
