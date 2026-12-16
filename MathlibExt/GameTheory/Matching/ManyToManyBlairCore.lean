@@ -33,8 +33,8 @@ where an agent is better off with a set `A` of partners than with `D` when it wo
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read),
-  Section 3.2, Definitions 3.2 and 3.3 (p. 241), and Section 4.4 (p. 243).
+  Theoretical Economics 1 (2006), 233–273 (not read; unverified), Section 3.2, Definitions 3.2
+  and 3.3 (p. 241), and Section 4.4 (p. 243).
 -/
 
 @[expose] public section
@@ -74,10 +74,9 @@ it has no Blair block: the Blair core is the core defined with Blair's relations
 place of the agents' preferences.
 
 Source: introduced here, for the Blair core $C(P^B)$ of F. Echenique and J. Oviedo, *A theory of
-stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the
-published version, open access, the version read), Section 4.4 (p. 243), with the blocks and the
-core of Definitions 3.2 and 3.3 (p. 241), which are stated there for finite sets of workers and
-firms. -/
+stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
+(not read; unverified), Section 4.4 (p. 243), with the blocks and the core of Definitions 3.2 and
+3.3 (p. 241), which are stated there for finite sets of workers and firms. -/
 def IsBlairCore (μ : Matching W F) : Prop :=
   ∀ (W' : Finset W) (F' : Finset F) (μ' : Matching W F), ¬ μ.IsBlairBlock m W' F' μ'
 
