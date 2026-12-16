@@ -65,21 +65,177 @@ variable {N : ℕ} [NeZero N]
 
 /-! ## A. number projections and canonical Majorana flips -/
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. This defines n_k = γ_k†γ_k. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+Define the canonical occupation projection $n_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 noncomputable def number (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. This defines v_k = I−γ_k†γ_k. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+Define the vacancy projection $v^{\rm vac}_k=I-n_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 noncomputable def vacancy (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - number J h odd k
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. This defines the canonical Majorana flip F_k. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+Define the canonical flip $F_k=\gamma_k+\gamma_k^\dagger$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 noncomputable def modeFlip (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   bogoliubovAnnihilation J h odd k + (bogoliubovAnnihilation J h odd k).conjTranspose
 
@@ -89,7 +245,61 @@ private lemma creation_nilpotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
   have hc := congrArg Matrix.conjTranspose (bogoliubov_nilpotent J h odd k)
   simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_zero] using hc
 
-/-- Canonical occupations are idempotent for arbitrary signed coupling and field. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$, $n_k^2=n_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem number_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
     number J h odd k * number J h odd k = number J h odd k := by
   let c := bogoliubovAnnihilation J h odd k
@@ -106,17 +316,125 @@ theorem number_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
       rw [show c * c = 0 from bogoliubov_nilpotent J h odd k]
       simp [number, c]
 
-/-- Canonical occupations are Hermitian on the original computational basis. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$, $n_k^\dagger=n_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem number_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (number J h odd k).conjTranspose = number J h odd k := by
   simp only [number, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
-/-- The canonical flip is Hermitian. -/
-lemma modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
+/- The canonical flip is Hermitian. -/
+private lemma modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (modeFlip J h odd k).conjTranspose = modeFlip J h odd k := by
   simp only [modeFlip, Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose, add_comm]
 
-/-- Pauli exclusion and the CAR make the flip an involution. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$, $F_k^2=I$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem modeFlip_involution (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeFlip J h odd k * modeFlip J h odd k = 1 := by
   let c := bogoliubovAnnihilation J h odd k
@@ -158,7 +476,61 @@ private lemma creation_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
   · apply eq_neg_iff_add_eq_zero.mpr
     simpa only [hkl.symm, ite_false, add_comm] using bogoliubov_all_car J h odd l k
 
-/-- Different canonical occupations commute, including exceptional momenta. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For all cyclic $k,l$, $n_kn_l=n_ln_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     Commute (number J h odd k) (number J h odd l) := by
   by_cases hkl : k = l
@@ -167,13 +539,67 @@ theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
   · exact (creation_number_commute J h odd k l hkl).mul_left
       (annihilation_number_commute J h odd k l hkl)
 
-/-- A mode flip preserves every other occupation. -/
-lemma modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
+/- A mode flip preserves every other occupation. -/
+private lemma modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) : Commute (modeFlip J h odd k) (number J h odd l) :=
   (annihilation_number_commute J h odd k l hkl).add_left
     (creation_number_commute J h odd k l hkl)
 
-/-- A mode flip exchanges its own number and vacancy projections. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$, $F_kn_k=(I-n_k)F_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem modeFlip_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeFlip J h odd k * number J h odd k =
       vacancy J h odd k * modeFlip J h odd k := by
@@ -204,7 +630,62 @@ theorem modeFlip_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
         _ = c + (c.conjTranspose * c.conjTranspose) * c := by noncomm_ring
         _ = c := by rw [show c.conjTranspose * c.conjTranspose = 0 from ha]; simp
 
-/-- Conjugation by a canonical flip preserves the matrix trace. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$ and matrix $A$ on $\mathcal H_N$,
+$\operatorname{tr}(F_kAF_k)=\operatorname{tr}A$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 lemma trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Operator N) :
     Matrix.trace (modeFlip J h odd k * X * modeFlip J h odd k) = Matrix.trace X := by
   rw [Matrix.trace_mul_cycle, modeFlip_involution, one_mul]
@@ -212,15 +693,66 @@ lemma trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Oper
 
 /-! ## B. Selected occupations and joint projection traces -/
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For a bit b, the selected operator S_k(b) is γ_k†γ_k when b=true and I−γ_k†γ_k when
-b=false. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For a cyclic label $k$ and bit $b\in\{0,1\}$, define the selected projection $S_k(b)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 noncomputable def selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) : Operator N :=
   if b then number J h odd k else vacancy J h odd k
 
-/-- Every choice is an idempotent projection. -/
-lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Every choice is an idempotent projection. -/
+private lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k b = selected J h odd k b := by
   cases b
   · change (1 - number J h odd k) * (1 - number J h odd k) = 1 - number J h odd k
@@ -230,12 +762,66 @@ lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
       _ = _ := by rw [number_idempotent]; simp
   · exact number_idempotent J h odd k
 
-/-- Occupancy and vacancy exhaust the mode. -/
-lemma selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Occupancy and vacancy exhaust the mode. -/
+private lemma selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b + selected J h odd k (!b) = 1 := by
   cases b <;> dsimp [selected, vacancy] <;> noncomm_ring
 
-/-- All selected mode projections commute. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For all cyclic $k,l$ and bits $b,c$, $S_k(b)S_l(c)=S_l(c)S_k(b)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 lemma selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
     Commute (selected J h odd k b) (selected J h odd l d) := by
   have hc := (number_commute J h odd k l).eq
@@ -251,7 +837,61 @@ lemma selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
     rw [hc]
   · exact hc
 
-/-- A canonical flip exchanges the two selected projections. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$ and bit $b$, $F_kS_k(b)=S_k(1-b)F_k$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     modeFlip J h odd k * selected J h odd k b =
       selected J h odd k (!b) * modeFlip J h odd k := by
@@ -265,8 +905,8 @@ lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
       _ = _ := by dsimp [vacancy]; noncomm_ring
   · exact modeFlip_number J h odd k
 
-/-- A canonical flip commutes with the projections of every other mode. -/
-lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
+/- A canonical flip commutes with the projections of every other mode. -/
+private lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) (b : Bool) :
     Commute (modeFlip J h odd k) (selected J h odd l b) := by
   have hc := (modeFlip_number_commute J h odd k l hkl).eq
@@ -277,14 +917,62 @@ lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     rw [hc]
   · exact modeFlip_number_commute J h odd k l hkl
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For a finite subset s of ZMod N and σ : ZMod N → Bool, P_(s,σ) = ∏_{k∈s} (n_k if
-σ_k=true, otherwise I−n_k). The selected factors commute, so the product has no ordering choice.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every subset $s$ and configuration $\sigma$, define the joint occupation projection
+$E_{q,s}(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) : Operator N :=
   s.noncommProd (fun k => selected J h odd k (config k))
@@ -294,22 +982,76 @@ noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod
 lemma occupationProjector_empty (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd ∅ config = 1 := by rfl
 
-/-- Adding one new mode multiplies by its selected projection. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+If $k\notin s$, then $E_{q,s\cup\{k\}}(\sigma)=S_k(\sigma_k)E_{q,s}(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 lemma occupationProjector_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     occupationProjector J h odd (insert k s) config =
       selected J h odd k (config k) * occupationProjector J h odd s config := by
   exact Finset.noncommProd_insert_of_notMem _ _ _ _ hk
 
-/-- Each selected mode commutes with every joint projection. -/
-lemma selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+/- Each selected mode commutes with every joint projection. -/
+private lemma selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (b : Bool) (config : ZMod N → Bool) :
     Commute (selected J h odd k b) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
     (fun l _ => selected_commute J h odd k l b (config l))
 
-/-- A flip outside the selected subset preserves its joint projection. -/
-lemma modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
+/- A flip outside the selected subset preserves its joint projection. -/
+private lemma modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     Commute (modeFlip J h odd k) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
@@ -349,14 +1091,62 @@ private lemma selected_trace_half (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Boo
         Matrix.trace (selected J h odd k b * P) := by ring
     _ = Matrix.trace P := ht.symm
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For a finite set s of ZMod N and σ : ZMod N → Bool, P_(s,σ) = ∏_{k∈s} (n_k if
-σ_k=true, otherwise I−n_k) has tr(P_(s,σ)) = tr(I)/2^|s|.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every subset $s$ and configuration $\sigma$,
+$\operatorname{tr}E_{q,s}(\sigma)=\operatorname{tr}(I)/2^{|s|}$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_trace (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     Matrix.trace (occupationProjector J h odd s config) =
@@ -369,14 +1159,61 @@ theorem occupationProjector_trace (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
         (modeFlip_occupationProjector_commute J h odd s k hk config), ih,
       Finset.card_insert_of_notMem hk, pow_succ, div_div]
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. The matrix trace satisfies tr(P_σ)=1.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every configuration $\sigma$, $\operatorname{tr}E_q(\sigma)=1$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Matrix.trace (occupationProjector J h odd Finset.univ config) = 1 := by
   rw [occupationProjector_trace, Matrix.trace_one]
@@ -385,15 +1222,69 @@ theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N
 
 /-! ## C. Orthogonality, rank and resolution of the identity -/
 
-/-- Each selected occupation is Hermitian. -/
-lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Each selected occupation is Hermitian. -/
+private lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     (selected J h odd k b).conjTranspose = selected J h odd k b := by
   cases b
   · change (1 - number J h odd k).conjTranspose = 1 - number J h odd k
     rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, number_hermitian]
   · exact number_hermitian J h odd k
 
-/-- Every joint occupation projection is idempotent on the finite-qubit space. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every subset $s$ and configuration $\sigma$, $E_{q,s}(\sigma)^2=E_{q,s}(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_idempotent (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     occupationProjector J h odd s config * occupationProjector J h odd s config =
@@ -413,7 +1304,61 @@ theorem occupationProjector_idempotent (J h : ℝ) (odd : Bool) (s : Finset (ZMo
       _ = F * P := by rw [show F * F = F from selected_idempotent J h odd k (config k),
                          show P * P = P from ih]
 
-/-- Every joint occupation projection is Hermitian. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every subset $s$ and configuration $\sigma$, $E_{q,s}(\sigma)^\dagger=E_{q,s}(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_hermitian (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     (occupationProjector J h odd s config).conjTranspose =
@@ -425,14 +1370,61 @@ theorem occupationProjector_hermitian (J h : ℝ) (odd : Bool) (s : Finset (ZMod
       selected_hermitian, ih]
     exact (selected_occupationProjector_commute J h odd s k (config k) config).eq.symm
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. P_σ ≠ 0 for every configuration σ.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every configuration $\sigma$, $E_q(\sigma)\ne0$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd Finset.univ config ≠ 0 := by
   intro hz
@@ -441,8 +1433,8 @@ theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod
   exact zero_ne_one ht
 
 
-/-- The number projection extracts the bit encoded by a selected mode projection. -/
-lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- The number projection extracts the bit encoded by a selected mode projection. -/
+private lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     number J h odd k * selected J h odd k b =
       if b then selected J h odd k b else 0 := by
   cases b
@@ -450,15 +1442,69 @@ lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     rw [mul_sub, mul_one, number_idempotent, sub_self]
   · exact number_idempotent J h odd k
 
-/-- Extract one occupied or vacant factor from a joint projection. -/
-lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
+/- Extract one occupied or vacant factor from a joint projection. -/
+private lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     selected J h odd k (config k) * occupationProjector J h odd (s.erase k) config =
       occupationProjector J h odd s config := by
   exact Finset.mul_noncommProd_erase s hk (fun j => selected J h odd j (config j))
     (fun i _ j _ _ => selected_commute J h odd i j (config i) (config j))
 
-/-- Every joint occupation projection is an exact simultaneous number eigenspace. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every cyclic $k$ and configuration $\sigma$, $n_kE_q(\sigma)=\sigma_kE_q(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     number J h odd k * occupationProjector J h odd s config =
@@ -467,22 +1513,69 @@ theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N)
     ← Matrix.mul_assoc, number_selected]
   cases config k <;> simp
 
-/-- Complementary selected projections annihilate one another. -/
-lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+/- Complementary selected projections annihilate one another. -/
+private lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k (!b) = 0 := by
   have hc := selected_add_complement J h odd k b
   have he : selected J h odd k (!b) = 1 - selected J h odd k b :=
     eq_sub_of_add_eq' hc
   rw [he, mul_sub, mul_one, selected_idempotent, sub_self]
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. For σ ≠ τ, P_σ P_τ = 0.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For distinct configurations $\sigma,\tau$, $E_q(\sigma)E_q(\tau)=0$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_orthogonal (J h : ℝ) (odd : Bool)
     (config other : ZMod N → Bool) (hne : config ≠ other) :
     occupationProjector J h odd Finset.univ config *
@@ -509,15 +1602,61 @@ theorem occupationProjector_orthogonal (J h : ℝ) (odd : Bool)
       rw [hz, zero_mul]
 
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. The complex dimension of the range of P_σ,
-viewed as a linear map, is one. No spectral or nonzero-energy hypothesis is assumed.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every configuration $\sigma$, $\dim_{\mathbb C}\operatorname{ran}E_q(\sigma)=1$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_full_rank (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Module.finrank ℂ (LinearMap.range
       (occupationProjector J h odd Finset.univ config).toLin') = 1 := by
@@ -539,15 +1678,61 @@ private lemma full_projector_mul (J h : ℝ) (odd : Bool) (config other : ZMod N
     simpa only [ite_true] using occupationProjector_idempotent J h odd Finset.univ config
   · simpa only [hc, ite_false] using occupationProjector_orthogonal J h odd config other hc
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. The sum over all σ : ZMod N → Bool
-satisfies ∑_σ P_σ = I.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+Summing over all configurations gives $\sum_{\sigma\in\{0,1\}^N}E_q(\sigma)=I$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, occupationProjector J h odd Finset.univ config) = 1 := by
   let S : Operator N := ∑ config : ZMod N → Bool, occupationProjector J h odd Finset.univ config
@@ -577,31 +1762,120 @@ theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
 
 /-! ## D. The canonical many-body energy resolution -/
 
-/-- For N ≥ 1, real J,h, spin parity q and σ : ZMod N → Bool, the many-body energy is E_q(σ) =
-∑_{k:σ_k=true} ε_k − ½∑_k ε_k. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), with κ_k = 2πk/N for
-odd spin parity and (2k+1)π/N for even spin parity.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
+
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every configuration $\sigma$, define its canonical energy $e_q(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (64), p. 15)][mbeng2024quantumIsing].
-
-The source uses even lengths and J > 0. The energy formula for odd lengths and
-arbitrary real J,h is defined here. -/
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 noncomputable def occupationEnergy (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : ℝ :=
   (∑ k : ZMod N, if config k then bandEnergy J h odd k else 0) -
     (1 / 2 : ℝ) * ∑ k : ZMod N, bandEnergy J h odd k
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. With H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k ε_k)I,
-the equality is H_q P_σ = E_q(σ) P_σ. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), κ_k = 2πk/N for
-odd spin parity and (2k+1)π/N for even spin parity, and E_q(σ) = ∑_{k:σ_k=true} ε_k − ½∑_k ε_k.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Spin parity must still be imposed to select the spin Hamiltonian spectrum.
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+For every configuration $\sigma$, $G_qE_q(\sigma)=e_q(\sigma)E_q(\sigma)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem bogoliubovHamiltonian_occupationProjector (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     bogoliubovHamiltonian J h odd * occupationProjector J h odd Finset.univ config =
@@ -626,19 +1900,63 @@ theorem bogoliubovHamiltonian_occupationProjector (J h : ℝ) (odd : Bool)
   module
 
 
-/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
-label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
-γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
-commuting factors are multiplied over all k : ZMod N. With H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k ε_k)I,
-the complete equality is H_q = ∑_σ E_q(σ) P_σ. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), κ_k =
-2πk/N for odd spin parity and (2k+1)π/N for even spin parity, and E_q(σ) = ∑_{k:σ_k=true} ε_k −
-½∑_k ε_k.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Equal energies keep separate configuration projectors. Rank one is proved separately.
+Let $N\ge1$, and use representatives $0\le j,k<N$ for cyclic labels.
+For any $t\in\mathbb C$ with $|t|=1$, define
+$$C_t(k,j)=N^{-1/2}t^{-j}e^{-2\pi ijk/N},\qquad
+d_{t,k}=\sum_jC_t(k,j)c_j.$$
+The inverse transform of a matrix family $\Psi$ is
+$\mathcal I_t\Psi(j)=N^{-1/2}t^j\sum_ke^{2\pi ijk/N}\Psi_k$.
+Write $T_t\Phi(j)=t^jt\,t^{-\langle j+1\rangle}\Phi(\langle j+1\rangle)$,
+where $\langle j+1\rangle$ is the cyclic representative; hence the wrap factor is $t^N$.
+For $q\in\{0,1\}$, set $t_0=e^{i\pi/N}$, $t_1=1$,
+$\lambda_{q,k}=t_qe^{2\pi ik/N}$ and $d_k=d_{t_q,k}$.
+The partner labels are $p_0(k)=-k-1$ and $p_1(k)=-k$ modulo $N$.
+Set $B_{q,k}=\lambda_{q,k}(d_k^\dagger d_k+d_k^\dagger d_{p_q(k)}^\dagger)$ and
+$L_q=2h\sum_kd_k^\dagger d_k-hNI-J(\sum_kB_{q,k}+(\sum_kB_{q,k})^\dagger)$
+for real $J,h$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
-consequences on the spin space, for every positive length and both sectors, are derived here. -/
+For real $J,h$, put
+$w_{q,k}=2(h-J\operatorname{Re}\lambda_{q,k})+2iJ\operatorname{Im}\lambda_{q,k}$,
+$\varepsilon_{q,k}=|w_{q,k}|$, $u_k=\cos(\arg(w_{q,k})/2)$ and
+$v_k=\sin(\arg(w_{q,k})/2)$.
+Use $\arg(0)=0$ and $\arg(w)=\pi$ for negative real $w$.
+Define $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$ and
+$\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$.
+The canonical Hamiltonian is $G_q=\sum_k\varepsilon_{q,k}\gamma_k^\dagger\gamma_k-
+\frac12(\sum_k\varepsilon_{q,k})I$.
+The paired matrix is $A_{q,k}=\operatorname{Re}(w_{q,k})(d_k^\dagger d_k+
+d_{p_q(k)}^\dagger d_{p_q(k)}-I)-i\operatorname{Im}(w_{q,k})
+(d_k^\dagger d_{p_q(k)}^\dagger-d_{p_q(k)}d_k)$.
+
+For a configuration $\sigma\in\{0,1\}^N$, write
+$|\sigma|=\sum_k\sigma_k$, $n_k=\gamma_k^\dagger\gamma_k$, $v^{\rm vac}_k=I-n_k$,
+$F_k=\gamma_k+\gamma_k^\dagger$ and $S_k(b)=n_k$ for $b=1$, $S_k(b)=I-n_k$ for $b=0$.
+For a subset $s$ of the cyclic labels, put $E_{q,s}(\sigma)=\prod_{k\in s}S_k(\sigma_k)$
+and $E_q(\sigma)=E_{q,\{0,\ldots,N-1\}}(\sigma)$.
+The factors commute, and the empty product is $I$.
+Define $e_q(\sigma)=\sum_k\sigma_k\varepsilon_{q,k}-\frac12\sum_k\varepsilon_{q,k}$,
+$P_q=(I+(-1)^qP)/2$ and $Q_q(\sigma)=P_qE_q(\sigma)$.
+All traces and range dimensions refer to the original complex spin space.
+
+The canonical Hamiltonian has the resolution
+$G_q=\sum_{\sigma\in\{0,1\}^N}e_q(\sigma)E_q(\sigma)$, retaining separate projections at equal
+energies.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*, arXiv:2009.09208v2 (2024)
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The finite matrix formulation and the displayed result are derived here. The odd-length
+extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
+here. -/
 theorem bogoliubovHamiltonian_spectral_resolution (J h : ℝ) (odd : Bool) :
     bogoliubovHamiltonian J h odd =
       ∑ config : ZMod N → Bool, (occupationEnergy J h odd config : ℂ) •
