@@ -1,15 +1,17 @@
 # A domino system tiles some square torus exactly when τ and its domino formula are finitely globally satisfiable over Γ
 
-Let $\mathcal D = (D, D_H, D_V)$ be a [domino system](../elementary-modal-logics/square-torus-domino-tiling.md), let $\lambda^{\mathcal D}$ be its [domino formula](domino-formula-of-a-domino-system.md), let $\tau$ be the [modal grid formula](modal-grid-formula-tau.md), and let $\Gamma$ be the [degree-guarded grid sentence](degree-guarded-grid-sentence.md). Then the following are equivalent:
+Let $\mathcal D = (D, D_H, D_V)$ be a [domino system](../elementary-modal-logics/square-torus-domino-tiling.md), let $\lambda^{\mathcal D}$ be its [domino formula](domino-formula-of-a-domino-system.md), let $\tau$ be the [modal grid formula](modal-grid-formula-tau.md), and let $\Gamma$ be the [degree-guarded grid sentence](degree-guarded-grid-sentence.md). Michaliszyn, Otop and Witkowski state, as the finite case of Fact 6 (p. 146), that the following are equivalent:
 
 - there is an integer $m \ge 1$ such that $\mathcal D$ tiles the square torus $\mathbb Z_m \times \mathbb Z_m$: there is a map $t : \mathbb Z_m \times \mathbb Z_m \to D$ with $(t(i, j), t((i + 1) \bmod m, j)) \in D_H$ and $(t(i, j), t(i, (j + 1) \bmod m)) \in D_V$ for all $i, j \in \mathbb Z_m$;
 - $\tau \wedge \lambda^{\mathcal D}$ is [finitely globally satisfiable](../global-satisfiability-over-elementary-frames.md) over $\mathcal K_\Gamma$: there is a [Kripke model](../../kripke-semantics/kripke-model.md) $(W, R, V)$ with $W$ finite and nonempty and $(W, R)$ [satisfying](../../standard-translation-of-modal-logic/frame-models.md) $\Gamma$ in which $\tau \wedge \lambda^{\mathcal D}$ [holds at every world](../../kripke-semantics/valid.md).
+
+Neither they nor Michaliszyn and Otop, to whom they refer for it, print a proof of the equivalence.
 
 The page assumes that $m \ge 1$, and, as the linked definition of global satisfiability does, that the set of worlds is nonempty; it reads the source's finite $\mathcal K_\Gamma$-based model of $\tau \wedge \lambda^{\mathcal D}$ as a model in which $\tau \wedge \lambda^{\mathcal D}$ holds at every world.
 
 ## Remarks
 
-The source's claims beyond the statement above. Michaliszyn, Otop and Witkowski state the equivalence after the proof of Fact 6 as the finite case, which they call similar, and refer to [17] for it (p. 146); they write $\mathbb Z_m$ for the set $\{0, 1, \ldots, m-1\}$ (p. 144), and they call a formula globally satisfied in a model when it holds at every world of the model (p. 144). Their reference [17], Michaliszyn and Otop, notes that its two proofs carry over to the finite satisfiability problem over $\mathcal K_\Gamma$ (authors' copy, p. 9). The source does not say that $m \ge 1$ or that the set of worlds is nonempty; the page adds both.
+The source's claims beyond the statement above. Michaliszyn, Otop and Witkowski state the equivalence after the proof of Fact 6 as the finite case, which they call similar, and refer to [17] for it (p. 146); they write $\mathbb Z_m$ for the set $\{0, 1, \ldots, m-1\}$ (p. 144), and they call a formula globally satisfied in a model when it holds at every world of the model (p. 144). Their reference [17], Michaliszyn and Otop, notes that its two proofs carry over to the finite satisfiability problem over $\mathcal K_\Gamma$ (authors' copy, p. 9). The source does not say that $m \ge 1$ or that the set of worlds is nonempty; the page adds both. Neither source proves the equivalence: Michaliszyn, Otop and Witkowski state it without proof, and the remark of Michaliszyn and Otop comes with no proof for $\Gamma$.
 
 ## Depends on
 
@@ -23,9 +25,12 @@ The source's claims beyond the statement above. Michaliszyn, Otop and Witkowski 
 - [Frame Models](../../standard-translation-of-modal-logic/frame-models.md)
 - [Global validity in a Kripke model](../../kripke-semantics/valid.md)
 
-## Proof depends on
+## Expansion
 
-None.
+The step to expand is the proof of the equivalence for $\Gamma$, which neither source gives (p. 146 of the first, and p. 9 of the authors' copy of the second). A good expansion adds pages for its two directions from a source that proves them for $\Gamma$, and lists them under `## Proof depends on`. Leads:
+
+- J. Michaliszyn, J. Otop and P. Witkowski, *Satisfiability versus Finite Satisfiability in Elementary Modal Logics*, *Fundamenta Informaticae* 163(2), 2018, pp. 165–188, <https://doi.org/10.3233/FI-2018-1736>, a later paper of the authors of the first source;
+- the finite case in the paper to which Michaliszyn and Otop refer for the domino encoding, written for a three-variable sentence without equality rather than for $\Gamma$: E. Kieroński, J. Michaliszyn and J. Otop, *Modal Logics Definable by Universal Three-Variable Formulas*, FSTTCS 2011, LIPIcs 13, pp. 264–275, Lemma 5(ii) and its proof, pp. 269–270, and its journal version, J. Michaliszyn, J. Otop and E. Kieroński, *On the Decidability of Elementary Modal Logics*, *ACM Transactions on Computational Logic* 17(1), 2015, Claim 3.1(ii) and its proof, pp. 1:8–1:9 of the authors' copy; #49103 records a problem with the last step of both proofs.
 
 ## Sources
 
