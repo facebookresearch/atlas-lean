@@ -24,6 +24,12 @@ According to the source, an exponential-time reduction then shows that for this 
 - [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
 - [MIP* is contained in RE](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
 
+## Expansion
+
+- Prove that, for each fixed positive integer $t$, whether a finite simple graph has an independent set of size $t$ is decidable in time polynomial in its number of vertices (Mančinska, Spaas, Spirig and Vernooij, 2025, arXiv:2505.05253v2, Section 1, paragraph after Corollary B).
+- Prove that, for the constant $s$ of the theorem, the $(1,s)$-gap$^*$ problem is undecidable for explicitly given $t$-independent set games (stated without proof in Mančinska, Spaas, Spirig and Vernooij, 2025, arXiv:2505.05253v2, Section 1, paragraph after Corollary B).
+
 ## Sources
 
 - L. Mančinska, P. Spaas, T. Spirig and M. Vernooij, "Gap-preserving reductions and RE-completeness of independent set games", in *2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS 2025)*, IEEE, 2025, pp. 1074–1090, doi:10.1109/FOCS63196.2025.00056; read as arXiv:2505.05253v2, <https://arxiv.org/abs/2505.05253v2>: Section 1 (Theorem A, Corollary B and the discussion after them), the preliminaries on nonlocal games and complexity theory (the definitions of independent set games, of the game graph, of the gapped promise problem and of succinctly presented families) and the section on the approximate regime (the proof of Corollary B).
+- arXiv:2505.05253v2 (2025), read; published as L. Mančinska, P. Spaas, T. Spirig and M. Vernooij, FOCS 2025, pp. 1074–1090.
