@@ -24,7 +24,7 @@ natural in the commutative ring $A$ with identity and satisfying $w_d(F_n(a))=w_
 
 - Prove that, for the Witt vector $a=(a_m)_{m\in S}$ of variables over the polynomial ring $\mathbb Z[a_m\mid m\in S]$, the shifted sequence $(w_{nd}(a))_{d\in S/n}$ is the ghost image of a unique vector in $W_{S/n}(\mathbb Z[a_m\mid m\in S])$ (Hesselholt, 2015, §1, proof of Lemma 1.4).
 - Prove that the map $F_n:W_S(A)\to W_{S/n}(A)$ obtained by specializing that vector along the ring homomorphism sending each $a_m$ to the $m$th coordinate of a Witt vector over $A$ is a ring homomorphism, natural in $A$ (stated without proof in Hesselholt, 2015, §1, proof of Lemma 1.4).
-- Prove that a map $W_S(A)\to W_{S/n}(A)$, natural in the commutative ring $A$ with identity, with $w_d(F_n(a))=w_{nd}(a)$ for all $d\in S/n$ is unique (Hesselholt, 2015, §1, proof of Lemma 1.4).
+- Prove that a ring homomorphism $W_S(A)\to W_{S/n}(A)$, natural in the commutative ring $A$ with identity, with $w_d(F_n(a))=w_{nd}(a)$ for all $d\in S/n$ is unique (stated without proof in Hesselholt, 2015, §1, proof of Lemma 1.4).
 
 ## Sources
 
