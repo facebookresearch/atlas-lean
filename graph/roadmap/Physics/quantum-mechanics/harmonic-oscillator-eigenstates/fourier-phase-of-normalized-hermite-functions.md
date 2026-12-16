@@ -27,7 +27,7 @@ $$
 
 ## Expansion
 
-Attach the ground-state identity $\mathcal F\psi_0=\psi_0$ in the normalized angular-frequency convention, as invoked from Lemma 7.3 after (8.48), §8.3, p. 214.
+- Prove that $\mathcal F\psi_0=\psi_0$ for $\psi_0(x)=\pi^{-1/4}e^{-x^2/2}$ (Teschl, 2014, §7.1, Lemma 7.3, (7.8) with $n=1$ and $z=1$, pp. 188–189).
 
 ## Sources
 
