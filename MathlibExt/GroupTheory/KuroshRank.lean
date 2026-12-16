@@ -94,7 +94,7 @@ theorem stabilizer_eq_bot_of_conjTrivial (hAH : ConjTrivial A H) (q : G ⧸ H) :
     have : (a : G) = 1 := by rw [← inv_inv (a : G), hinv, inv_one]
     exact Subgroup.mem_bot.mpr (Subtype.ext this)
 
-theorem card_dvd_index_of_conjTrivial [Finite A] [H.FiniteIndex] (hAH : ConjTrivial A H) :
+theorem card_dvd_index_of_conjTrivial (hAH : ConjTrivial A H) :
     Nat.card A ∣ H.index := by
   classical
   have key := MulAction.selfEquivSigmaOrbitsQuotientStabilizer A (G ⧸ H)
@@ -153,8 +153,9 @@ theorem card_range_of (i : Fin 2) :
       = Nat.card (G i) :=
   (Nat.card_congr (MonoidHom.ofInjective (Monoid.CoprodI.of_injective i)).toEquiv).symm
 
+omit [∀ i, Finite (G i)] in
 theorem six_dvd_index_of_conjTrivial (h2 : Nat.card (G 0) = 2) (h3 : Nat.card (G 1) = 3)
-    (H : Subgroup (Monoid.CoprodI G)) [H.FiniteIndex]
+    (H : Subgroup (Monoid.CoprodI G))
     (hH : ∀ i, ConjTrivial (Monoid.CoprodI.of (i := i)).range H) :
     6 ∣ H.index := by
   have d0 := card_dvd_index_of_conjTrivial _ H (hH 0)
@@ -163,8 +164,9 @@ theorem six_dvd_index_of_conjTrivial (h2 : Nat.card (G 0) = 2) (h3 : Nat.card (G
   rw [card_range_of 1, h3] at d1
   exact six_dvd_of_two_dvd_of_three_dvd d0 d1
 
+omit [∀ i, Finite (G i)] in
 theorem kuroshRank_index_eq (h2 : Nat.card (G 0) = 2) (h3 : Nat.card (G 1) = 3)
-    (H : Subgroup (Monoid.CoprodI G)) [H.FiniteIndex]
+    (H : Subgroup (Monoid.CoprodI G))
     (hH : ∀ i, ConjTrivial (Monoid.CoprodI.of (i := i)).range H) :
     kuroshRank (Nat.card (G 0)) (Nat.card (G 1)) H.index = 1 + H.index / 6 := by
   rw [h2, h3]
@@ -411,7 +413,7 @@ theorem eq_of_adj_imp_eq_of_walk {G : SimpleGraph V} {f : V → α}
   | cons h _ ih => exact (hf h).trans ih
 
 theorem isBridge_of_separating {G : SimpleGraph V} (f : V → α) {a b : V}
-    (hab : G.Adj a b) (hfab : f a ≠ f b)
+    (hfab : f a ≠ f b)
     (hconst : ∀ ⦃v w : V⦄, G.Adj v w → s(v, w) ≠ s(a, b) → f v = f w) :
     G.IsBridge s(a, b) := by
   refine isBridge_iff.mpr fun hr => hfab ?_
@@ -523,7 +525,7 @@ theorem sym2_mk_eq_sym2_mk (htwo : ∀ a b c : ι, a = b ∨ a = c ∨ b = c) {i
 
 theorem isBridge_mk_mk (htwo : ∀ a b c : ι, a = b ∨ a = c ∨ b = c) {i j : ι} (hij : i ≠ j)
     (g : CoprodI G) : (graph G).IsBridge s(Vertex.mk i g, Vertex.mk j g) := by
-  refine isBridge_of_separating (fun v => side (g⁻¹ • v)) (adj_mk hij g) ?_ ?_
+  refine isBridge_of_separating (fun v => side (g⁻¹ • v)) ?_ ?_
   · show side (g⁻¹ • Vertex.mk i g) ≠ side (g⁻¹ • Vertex.mk j g)
     rw [smul_mk, smul_mk, inv_mul_cancel, side_mk_one, side_mk_one]
     exact hij
