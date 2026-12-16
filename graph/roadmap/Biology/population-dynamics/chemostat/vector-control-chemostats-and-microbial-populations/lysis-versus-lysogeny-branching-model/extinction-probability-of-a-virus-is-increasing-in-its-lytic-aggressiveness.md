@@ -14,9 +14,9 @@ The parameter $\lambda$ measures how aggressively the virus shortens its host's 
 
 The source's claims beyond the statement above.
 
-Björnberg, Britton, Broman and Natan (arXiv:1112.4694v2, §4, p. 10) write "$T_i = \inf\{t \ge 0 : X_i(t) = 0\}$" and state: "**Theorem 4.1.** Let $0 \le \lambda_1 \le \lambda_2$, $\gamma^{(1)} \preceq \gamma^{(2)}$, and $\gamma_0^{(1)} = \gamma_0^{(2)} = 0$. Then there is a coupling of the processes $(Z_i(t))_{t \ge 0}$ ($i = 1, 2$) such that the following hold almost surely: (1) $T_2 \le T_1$, (2) $Y_2(t) \ge Y_1(t)$ for all $t < T_2$, (3) $X_2(t) \le X_1(t)$ for all $t \le T_2$, and (4) $X_1(t) + Y_1(t) \ge X_2(t) + Y_2(t)$ for all $t \ge 0$."
+Björnberg, Britton, Broman and Natan (arXiv:1112.4694v2, §4, p. 10) set $T_i = \inf\{t \ge 0 : X_i(t) = 0\}$, and their Theorem 4.1 says that, for $0 \le \lambda_1 \le \lambda_2$, $\gamma^{(1)} \preceq \gamma^{(2)}$ and $\gamma_0^{(1)} = \gamma_0^{(2)} = 0$, the processes $(Z_i(t))_{t \ge 0}$ ($i = 1, 2$) can be coupled so that, almost surely, (1) $T_2 \le T_1$, (2) $Y_2(t) \ge Y_1(t)$ whenever $t < T_2$, (3) $X_2(t) \le X_1(t)$ whenever $t \le T_2$, and (4) $X_1(t) + Y_1(t) \ge X_2(t) + Y_2(t)$ at every $t \ge 0$.
 
-Their Proposition 3.1(2) reads: "If $X(t) = 0$ for some $t \ge 0$, then $(Y(t+s))_{s \ge 0}$ is a Markov branching process with intensity $1+\lambda$ and offspring distribution $(p'_k)_{k \ge 0}$".
+By their Proposition 3.1(2), once $X(t) = 0$ at some time $t \ge 0$, the process $(Y(t+s))_{s \ge 0}$ evolves as a Markov branching process of intensity $1+\lambda$ whose offspring distribution is $(p'_k)_{k \ge 0}$.
 
 ## Expansion
 
