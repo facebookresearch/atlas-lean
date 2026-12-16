@@ -6,6 +6,9 @@ $$\lim_{n\to\infty} n^3\int_{\mathbb R}e^{inx}\varphi(x)\,dx=0.$$
 
 ## Depends on
 
+- [Regular tempered distributions of polynomially weighted integrable functions](../../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
+- [Tempered distribution](../../tempered-distributions/definitions-and-examples/tempered-distribution.md)
+- [Schwartz functions and their seminorm topology](../../tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md): tempered distributions are continuous complex-linear functionals on the Schwartz test space with its derivative-and-weight seminorms.
 - [Weak-star topology on the continuous dual](../../../../Topology/topological-modules/weak-star-topology.md): convergence here means convergence of the complex pairings on each fixed test, not convergence in a dual norm.
