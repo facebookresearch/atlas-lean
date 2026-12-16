@@ -39,5 +39,5 @@ Proof prerequisites:
 
 ## Sources
 
-- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 1.4, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948).
-- A. Rao and A. Yehudayoff, *Communication Complexity and Applications*, Cambridge University Press, 2020, Chapter 2 (Lower Bounds Based on Rank), [https://doi.org/10.1017/9781108671644](https://doi.org/10.1017/9781108671644).
+- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 1.4, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948). (not read; unverified)
+- A. Rao and A. Yehudayoff, *Communication Complexity and Applications*, Cambridge University Press, 2020, Chapter 2 (Lower Bounds Based on Rank), [https://doi.org/10.1017/9781108671644](https://doi.org/10.1017/9781108671644). (not read; unverified)

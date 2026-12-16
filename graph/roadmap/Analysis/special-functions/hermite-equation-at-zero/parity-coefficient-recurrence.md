@@ -10,6 +10,8 @@ $$a_{2m}=\frac{2^m a_0}{(2m)!}\prod_{j=0}^{m-1}(2j-n),\qquad a_{2m+1}=\frac{2^m 
 
 with an empty product equal to $1$. Thus the solution represented by this series is $a_0U_n+a_1V_n$ near zero: $U_n$ contains only even powers and $V_n$ only odd powers.
 
+Consequently the solution is $a_0U_n+a_1V_n$ wherever its series converges.
+
 ## Depends on
 
 - [Hermite’s equation and its normalized series at zero](hermite-equation-at-zero.md)
@@ -21,7 +23,7 @@ with an empty product equal to $1$. Thus the solution represented by this series
 
 ## Expansion
 
-Justify local convergence of the two parity series for arbitrary initial coefficients and the two termwise differentiations that verify their sums solve the equation, as required by Example 7.2.3, pp. 339–340 (§7.1.2–4, pp. 328–331, for convergence and differentiation of power series).
+Justify local convergence of the two parity series for arbitrary initial coefficients and the two termwise differentiations that verify their sums solve the equation, as required by Example 7.2.3, pp. 339–340 (§7.1.2–4, pp. 328–331, for convergence and differentiation of power series). Attach the passage from the real series to its complex power series on a smaller disc before using complex termwise differentiation.
 
 ## Sources
 

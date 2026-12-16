@@ -4,7 +4,7 @@ Hermite’s differential equation of real order $n$ is
 
 $$y''(x)-2x y'(x)+2n y(x)=0.$$
 
-A power-series solution at zero is a solution represented near $0$ by a convergent real series $y(x)=\sum_{k=0}^{\infty}a_k x^k$. Denote the series solutions with $(a_0,a_1)=(1,0)$ and $(0,1)$ by $U_n$ and $V_n$, respectively. This normalization prescribes the value and first derivative at zero, not the leading coefficient of a polynomial.
+A power-series solution at zero is a solution represented near $0$ by a convergent real series $y(x)=\sum_{k=0}^{\infty}a_k x^k$. Define $U_n$ and $V_n$ by summing in order the series with coefficients $a_{k+2}=2(k-n)a_k/((k+2)(k+1))$, starting at $(a_0,a_1)=(1,0)$ and $(0,1)$, respectively.
 
 ## Depends on
 
