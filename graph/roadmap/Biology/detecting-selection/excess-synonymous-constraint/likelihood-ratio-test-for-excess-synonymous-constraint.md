@@ -44,13 +44,12 @@ total tree length.
 
 The source's claims beyond the statement above. Since the two models are nested and the alternative
 has one extra parameter, the source approximates the law of $\Lambda_W$ under the null by the
-$\chi^2$ distribution with one degree of freedom (Results, "Finding Regions of Excess Synonymous
-Constraint (FRESCo)"; Materials and methods). It proves no limit theorem for this and checks the
-approximation by simulation: on alignments simulated without excess synonymous constraint, the
-$p$-values are close to uniform (Results, Figure 2C). Additional file 8 also estimates
-maximum-likelihood branch lengths for $T$ at the nucleotide stage; the statement uses those of the
-codon-model fit, which Materials and methods and Figure 1B place in the global fit on the full
-alignment.
+$\chi^2$ distribution with one degree of freedom (Results, FRESCo subsection; Materials and
+methods). It proves no limit theorem for this and checks the approximation by simulation: on
+alignments simulated without excess synonymous constraint, the $p$-values are close to uniform
+(Results, Figure 2C). Additional file 8 also estimates maximum-likelihood branch lengths for $T$ at
+the nucleotide stage; the statement uses those of the codon-model fit, which Materials and methods
+and Figure 1B place in the global fit on the full alignment.
 
 ## Sources
 
