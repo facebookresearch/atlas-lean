@@ -18,10 +18,7 @@ Both sets are open, they are disjoint, and their union is $U$.
 
 - [Factorization at a zero of a holomorphic function](factorization-at-a-holomorphic-zero.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): continuity at points where the function is nonzero.
-
-## Expansion
-
-Attach continuity at points of complex differentiability (Lebl, proof of Proposition 2.2.2, p. 30).
+- [Continuity at a point of Fréchet differentiability](../../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/continuity.md)
 
 ## Sources
 
