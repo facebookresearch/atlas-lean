@@ -10,9 +10,9 @@ Let $p\colon (\widetilde X, \tilde x_0) \to (X, x_0)$ be a covering space with $
 
 ## Expansion
 
-- Prove that the fibres $p^{-1}(x)$ of a covering space over a path-connected base all have the same cardinality (Hatcher, 2002, §1.3).
-- Prove that $p_*$ is injective (Hatcher, 2002, §1.3, Proposition 1.31).
-- Prove that the image of $p_*$ consists of the classes of loops at $x_0$ whose lifts at $\tilde x_0$ are loops (Hatcher, 2002, §1.3, Proposition 1.31).
+- Prove that the fibres $p^{-1}(x)$ of a covering space over a path-connected base all have the same cardinality (stated without proof in Hatcher, 2002, §1.3, p. 56).
+- Prove that, with $H=p_*\pi_1(\widetilde X,\tilde x_0)$, sending the coset $H[g]$ of a loop $g$ at $x_0$ to the endpoint of the lift of $g$ starting at $\tilde x_0$ is a well-defined bijection from the cosets $H[g]$ onto $p^{-1}(x_0)$ (Hatcher, 2002, §1.3, proof of Proposition 1.32, p. 61).
+- Prove that the image of $p_*$ consists of the classes of loops at $x_0$ whose lifts at $\tilde x_0$ are loops (Hatcher, 2002, §1.3, Proposition 1.31, p. 61).
 
 ## Sources
 
