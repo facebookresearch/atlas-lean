@@ -239,6 +239,14 @@ theorem integral_proportionExplained (p : ι → ℝ) (V : Finset ι) {βhat : �
 
 /-! ### Selection by significance -/
 
+/-- For an integrable `Y` under a probability measure and a measurable set `s`, the integral of
+the centered variable `Y - μ[Y]` over `sᶜ` is minus its integral over `s`. -/
+private theorem setIntegral_compl_sub_integral {Y : Ω → ℝ} (hY : Integrable Y μ) {s : Set Ω}
+    (hs : MeasurableSet s) :
+    ∫ ω in sᶜ, (Y ω - μ[Y]) ∂μ = -∫ ω in s, (Y ω - μ[Y]) ∂μ := by
+  have hint : Integrable (fun ω => Y ω - μ[Y]) μ := hY.sub (integrable_const _)
+  rw [setIntegral_compl hs hint, ← average_eq_integral μ Y, integral_sub_average, zero_sub]
+
 private theorem setIntegral_sub_integral_nonneg {Y : Ω → ℝ} (hY : Integrable Y μ)
     (hYm : Measurable Y) (c : ℝ) : 0 ≤ ∫ ω in {ω | c < Y ω}, (Y ω - μ[Y]) ∂μ := by
   have hs : MeasurableSet {ω | c < Y ω} := measurableSet_lt measurable_const hYm
@@ -246,16 +254,11 @@ private theorem setIntegral_sub_integral_nonneg {Y : Ω → ℝ} (hY : Integrabl
   · exact setIntegral_nonneg hs fun ω hω => by
       simp only [Set.mem_ofPred_eq] at hω
       linarith
-  · have hint : Integrable (fun ω => Y ω - μ[Y]) μ := hY.sub (integrable_const _)
-    have htot : ∫ ω, (Y ω - μ[Y]) ∂μ = 0 := by
-      rw [integral_sub hY (integrable_const _), integral_const]
-      simp
-    have hcompl : ∫ ω in {ω | c < Y ω}ᶜ, (Y ω - μ[Y]) ∂μ ≤ 0 :=
+  · have hcompl : ∫ ω in {ω | c < Y ω}ᶜ, (Y ω - μ[Y]) ∂μ ≤ 0 :=
       setIntegral_nonpos hs.compl fun ω hω => by
         simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω
         linarith
-    have := integral_add_compl hs hint
-    linarith
+    linarith [setIntegral_compl_sub_integral hY hs]
 
 private theorem setIntegral_sub_integral_pos {Y : Ω → ℝ} (hY : Integrable Y μ)
     (hYm : Measurable Y) {c : ℝ} (h₀ : 0 < μ {ω | c < Y ω}) (h₁ : μ {ω | c < Y ω} < 1) :
@@ -272,13 +275,8 @@ private theorem setIntegral_sub_integral_pos {Y : Ω → ℝ} (hY : Integrable Y
       simp only [Set.mem_ofPred_eq] at hω
       simp only [Pi.zero_apply]
       linarith
-  · have htot : ∫ ω, (Y ω - μ[Y]) ∂μ = 0 := by
-      rw [integral_sub hY (integrable_const _), integral_const]
-      simp
-    have hc : 0 < μ.real {ω | c < Y ω}ᶜ := by
-      rw [measureReal_def, prob_compl_eq_one_sub hs]
-      refine ENNReal.toReal_pos (tsub_pos_of_lt h₁).ne' ?_
-      exact ENNReal.sub_ne_top ENNReal.one_ne_top
+  · have hc : 0 < μ.real {ω | c < Y ω}ᶜ :=
+      ENNReal.toReal_pos (mt (prob_compl_eq_zero_iff hs).mp h₁.ne) (measure_ne_top _ _)
     have hcompl : ∫ ω in {ω | c < Y ω}ᶜ, (Y ω - μ[Y]) ∂μ ≤ μ.real {ω | c < Y ω}ᶜ • (c - μ[Y]) := by
       rw [← setIntegral_const]
       refine setIntegral_mono_on hint.integrableOn (integrableOn_const ?_) hs.compl ?_
@@ -286,8 +284,7 @@ private theorem setIntegral_sub_integral_pos {Y : Ω → ℝ} (hY : Integrable Y
       · intro ω hω
         simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω
         linarith
-    have := integral_add_compl hs hint
-    rw [smul_eq_mul] at hcompl
+    rw [smul_eq_mul, setIntegral_compl_sub_integral hY hs] at hcompl
     nlinarith
 
 private theorem setIntegral_sq_sub_sq_eq {X : Ω → ℝ} (hX : MemLp X 2 μ)

@@ -120,11 +120,6 @@ private theorem groupDiffBasisNumber_one_congr (G H : Type*) [AddCommGroup G]
     rw [hy, subRepCount_map_addEquiv _ _ e B (e.symm y)]
     exact hB (e.symm y)
 
-private theorem natCard_zmod (p : ℕ) [Fact p.Prime] : Nat.card (ZMod p) = p := by
-  have hp : p.Prime := Fact.out
-  have : NeZero p := ⟨hp.ne_zero⟩
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-
 private theorem natCard_pi_fin_zmod (p m : ℕ) [Fact p.Prime] :
     Nat.card (Fin m → ZMod p) = p ^ m := by
   have hp : p.Prime := Fact.out
@@ -360,7 +355,7 @@ private theorem auxGF (p : ℕ) [Fact p.Prime] (n : ℕ) :
           exact groupDiffBasisNumber_one_pi_prod_pi_le 2 k
         have hZ : groupDiffBasisNumber 1 (ZMod 2) ≤ 2 :=
           calc _ ≤ Nat.card (ZMod 2) := groupDiffBasisNumber_one_le_card _
-            _ = 2 := natCard_zmod 2
+            _ = 2 := Nat.card_zmod 2
         have hprod := groupDiffBasisNumber_one_prod_le (Fin (2 * k) → ZMod 2) (ZMod 2)
         have hle : groupDiffBasisNumber 1 ((Fin (2 * k) → ZMod 2) × ZMod 2) ≤ 4 * 2 ^ k :=
           calc _ ≤ _ * _ := hprod

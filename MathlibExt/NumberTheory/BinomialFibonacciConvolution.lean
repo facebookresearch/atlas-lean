@@ -43,6 +43,7 @@ theorem Nat.sum_range_choose_mul_fib_add (n m : ℕ) :
 
 /-- **Pascal's rule for binomial coefficients.** For all natural numbers $n$ and $i$,
 $\binom{n+1}{i+1} = \binom{n}{i} + \binom{n}{i+1}$, as an identity of integers. -/
+@[deprecated "Use `Nat.choose_succ_succ`." (since := "2026-12-15")]
 theorem choose_succ_int (n i : ℕ) :
     (Nat.choose (n + 1) (i + 1) : ℤ) =
       (Nat.choose n i : ℤ) + (Nat.choose n (i + 1) : ℤ) := by
@@ -86,7 +87,7 @@ theorem binomial_fibonacci_convolution (n k : ℕ) :
         ((-1 : ℤ) ^ i * (Nat.fib (2 * n + 2 - (i + 1) + k) : ℤ) *
           (Nat.choose n (i + 1) : ℤ)) := by
       intro i _
-      rw [choose_succ_int, pow_succ]
+      rw [Nat.choose_succ_succ, Nat.cast_add, pow_succ]
       ring
     -- peel the `i = 0` term, then split with Pascal
     have expand : Finset.sum (Finset.range (n + 1 + 1)) (fun i =>
