@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C^n$ be open with smooth boundary and let $r$ be a smooth
 
 $$L_{r,p}(v)=\sum_{j,k}\overline{v_j}\,r_{\bar z_j z_k}(p)\,v_k.$$
 
-The boundary is Levi pseudoconvex at $p$ if these values are nonnegative, and strongly pseudoconvex there if they are positive for every nonzero tangential $v$. The inertia records the numbers of positive, negative and zero eigenvalues of the restricted form, counted with multiplicity.
+The boundary is Levi pseudoconvex at $p$ if these values are nonnegative, and strongly pseudoconvex there if they are positive for every nonzero tangential $v$. The inertia records the numbers of positive, negative and zero eigenvalues of the self-adjoint operator representing the restricted form in the induced standard Hermitian inner product, counted with multiplicity.
 
 ## Depends on
 
