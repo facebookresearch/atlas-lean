@@ -50,9 +50,9 @@ tour is `(v)`, of cost `d(v, v)`, which may be positive; there the bound is chec
 ## References
 
 * [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-* [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design]
+  Problem* (§2, Theorem 1 and Lemma 1, pp. 2–4)][christofides2022worstcase]
+* [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4,
+  Theorem 2.13, pp. 45–47)][williamson2011design]
 -/
 
 @[expose] public section
@@ -167,9 +167,9 @@ $\deg_T(v)$, the number of edges of $T$ with endpoint $v$, is odd.
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design] -/
+  Problem* (§2, p. 2: the set of the vertices of odd degree in the tree)][christofides2022worstcase]
+- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4, p. 46:
+  the set $O$ of the odd-degree nodes of the tree)][williamson2011design] -/
 noncomputable def oddDegreeVertices {α : Type*} [DecidableEq α] (r : α) (F : Forest α)
     (h : (r :: F.preorder).Nodup) : Finset α :=
   (r :: F.preorder).toFinset.filter fun v => Odd ((treeMultigraph r F h).degree v)
@@ -192,9 +192,9 @@ of vertices of odd degree has an even number of elements.
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design] -/
+  Problem* (§2, p. 2: this set always has an even number of elements)][christofides2022worstcase]
+- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4, p. 46:
+  the parity argument from the sum of the degrees)][williamson2011design] -/
 theorem even_card_oddDegreeVertices {α : Type*} [DecidableEq α] (r : α) (F : Forest α)
     (h : (r :: F.preorder).Nodup) : Even (oddDegreeVertices r F h).card := by
   set S := (r :: F.preorder).toFinset
@@ -244,9 +244,10 @@ its endpoints, those it has in $T$ for an edge of $T$, and $\{a, \mu(a)\}$ for $
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design] -/
+  Problem* (proof of Theorem 1, p. 3: the graph on the links of the tree and of the
+  matching)][christofides2022worstcase]
+- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4, p. 46:
+  the matching edges added to the tree)][williamson2011design] -/
 noncomputable def christofidesMultigraph {α : Type*} [DecidableEq α] (r : α) (F : Forest α)
     (h : (r :: F.preorder).Nodup) (M : PerfectMatchingOn (oddDegreeVertices r F h)) :
     EdgeIndexedMultigraph α (Fin (F.edges r).length ⊕ M.firsts) :=
@@ -259,28 +260,27 @@ additive commutative monoid with a linear order, and let $V$ be a list of vertic
 runs on the complete graph on $V$ with costs $d$. A run of Christofides' algorithm on $V$ with
 costs $d$ consists of
 
-* a minimum spanning tree $T$ of $V$ for $d$, given by its root $r$ (`root`) and the forest $F$
-  (`forest`) of the subtrees of $r$: the entries of $V$ are distinct, $r$ followed by the vertices
-  of $F$ in preorder is a permutation of $V$, and the weight of this tree, the total cost
-  $d(x, c)$ of its edges from a vertex $x$ to a child $c$ of $x$, is at most the weight of every
-  rooted spanning tree of $V$ (`isMinSpanning`);
-* a perfect matching $M$ (`matching`) on the set $O$ of the vertices of odd degree in $T$, of
-  minimum weight: $d(M) \le d(M')$ for every perfect matching $M'$ on $O$ (`matching_le`), where
-  a perfect matching with set of first entries $A \subseteq O$ and bijection
-  $\mu \colon A \to O \setminus A$ has weight $d(M) = \sum_{a \in A} d(a, \mu(a))$;
-* an Euler circuit of the multigraph $T \uplus M$ at a vertex $u$ (`start`) of $V$
-  (`start_mem`): a closed indexed walk from $u$ to $u$ in $T \uplus M$ (`circuit`) that traverses
-  every edge of $T \uplus M$ exactly once (`isEulerian`).
+* a minimum spanning tree $T$ of $V$ for $d$, given by its root $r$ and the forest $F$ of the
+  subtrees of $r$: the entries of $V$ are distinct, $r$ followed by the vertices of $F$ in
+  preorder is a permutation of $V$, and the weight of this tree, the total cost $d(x, c)$ of its
+  edges from a vertex $x$ to a child $c$ of $x$, is at most the weight of every rooted spanning
+  tree of $V$;
+* a perfect matching $M$ on the set $O$ of the vertices of odd degree in $T$, of minimum weight:
+  $d(M) \le d(M')$ for every perfect matching $M'$ on $O$, where a perfect matching with set of
+  first entries $A \subseteq O$ and bijection $\mu \colon A \to O \setminus A$ has weight
+  $d(M) = \sum_{a \in A} d(a, \mu(a))$;
+* an Euler circuit of the multigraph $T \uplus M$ at a vertex $u$ of $V$: a closed indexed walk
+  from $u$ to $u$ in $T \uplus M$ that traverses every edge of $T \uplus M$ exactly once.
 
-The tour that the run returns, by shortcutting the repeated vertices of the circuit, is
-`ChristofidesRun.tour`. The algorithm leaves open which minimum spanning tree, which
-minimum-weight matching and which Euler circuit it takes; a run records one choice of each.
+The run returns a tour by shortcutting the repeated vertices of the circuit. The algorithm leaves
+open which minimum spanning tree, which minimum-weight matching and which Euler circuit it takes;
+a run records one choice of each.
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design] -/
+  Problem* (§2 and the proof of Theorem 1, pp. 2–4)][christofides2022worstcase]
+- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4, p. 46:
+  Christofides' algorithm)][williamson2011design] -/
 structure ChristofidesRun {α : Type*} {R : Type*} [DecidableEq α] [AddCommMonoid R]
     [LinearOrder R] (d : α → α → R) (V : List α) where
   /-- The root `r` of the minimum spanning tree `T`. -/
@@ -311,9 +311,10 @@ an earlier entry deleted, so that each vertex is kept at its first occurrence on
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design] -/
+  Problem* (proof of Theorem 1, pp. 3–4: paths of the circuit replaced by single
+  links)][christofides2022worstcase]
+- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4, pp. 45–46:
+  shortcutting, which keeps the first occurrence of each city)][williamson2011design] -/
 noncomputable def ChristofidesRun.tour {α : Type*} {R : Type*} [DecidableEq α] [AddCommMonoid R]
     [LinearOrder R] {d : α → α → R} {V : List α} (run : ChristofidesRun d V) : List α :=
   run.circuit.support.eraseDups
@@ -473,13 +474,15 @@ three entries, these lists, read cyclically, are the Hamiltonian cycles of the c
 $V$; for one or two entries they are the closed tours $(v)$ and $(u, v)$. The cost of a closed
 tour $(x_0, \dots, x_k)$ is $d(x_0, \dots, x_k) = \sum_{i=1}^{k} d(x_{i-1}, x_i) + d(x_k, x_0)$.
 So the resulting tour costs at most $\frac32$ times the cost of any Hamiltonian cycle, in
-particular of an optimal tour.
+particular of an optimal tour. The sources state the bound for real costs; costs in any such
+monoid, and lists of one or two vertices, are derived here.
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
-  Problem*][christofides1976worstcase]
-- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation
-  Algorithms*][williamson2011design] -/
+  Problem* (Theorem 1, p. 2, and its proof, pp. 3–4; the proof gives a strict bound for positive
+  costs and notes, p. 3, that zero-cost links turn it into $\le$)][christofides2022worstcase]
+- [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4,
+  Theorem 2.13, pp. 46–47)][williamson2011design] -/
 theorem ChristofidesRun.three_halves_approx {α : Type*} {R : Type*} [DecidableEq α]
     [AddCommMonoid R] [LinearOrder R] [IsOrderedCancelAddMonoid R] {d : α → α → R}
     (hsymm : ∀ x y, d x y = d y x) (htri : ∀ x y z, d x z ≤ d x y + d y z) {V : List α}
