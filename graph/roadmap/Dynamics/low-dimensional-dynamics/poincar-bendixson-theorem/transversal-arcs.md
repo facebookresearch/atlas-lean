@@ -1,6 +1,6 @@
 # Transversal arcs for a planar vector field
 
-Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vector field. A **transversal arc** is the image $\Sigma\subset M$ of a smooth parametrization $s=(s_1,s_2)$ of an interval, homeomorphic onto its image and with nonvanishing velocity, such that for every parameter value $r$ the field $f=(f_1,f_2)$ satisfies
+Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vector field. A **transversal arc** is the image $\Sigma\subset M$ of a smooth parametrization $s=(s_1,s_2)$ of an open interval, homeomorphic onto its image and with nonvanishing velocity, such that for every parameter value $r$ the field $f=(f_1,f_2)$ satisfies
 
 $$
 s'_1(r) f_2(s(r))-s'_2(r) f_1(s(r))\ne 0.

@@ -15,13 +15,15 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Proof depends on
 
+- [Periodicity of a half-orbit meeting its limit set](half-orbit-meeting-its-limit-set.md)
+- [A connected planar limit set containing a regular periodic orbit](connected-limit-set-containing-a-periodic-orbit.md)
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
 
 ## Expansion
 
-Attach invariance of limit sets and nonemptiness of the limit set of a half-orbit confined to a compact set (§6.3, Lemmas 6.5–6.6, pp. 193–194).
+Attach invariance of limit sets and nonemptiness of the limit set of a half-orbit confined to a compact set (§6.3, Lemmas 6.5–6.6, pp. 193–194). Attach connectedness of the compact limit set via eventual confinement of the half-orbit to compact neighborhoods of its limit set.
 
 ## Sources
 

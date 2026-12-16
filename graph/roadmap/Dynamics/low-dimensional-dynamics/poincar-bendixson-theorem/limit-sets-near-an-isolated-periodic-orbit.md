@@ -14,6 +14,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Proof depends on
 
+- [Return time to a transversal hypersurface](../../smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
 - [Monotonicity of successive crossings of a transversal arc](monotonicity-of-successive-crossings.md)
 - [Jordan Curve](../../../Topology/not-yet-classified/jordan-curve-separation.md)
@@ -21,7 +22,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Expansion
 
-Attach the local hitting-time result (§6.4, Lemma 6.9, p. 197) and compact confinement of the half-orbit with its limit set (§6.3, Lemmas 6.5–6.6, pp. 193–194).
+Attach compact confinement of the half-orbit and its limit set (Lemmas 6.5–6.6, pp. 193–194).
 
 ## Sources
 

@@ -14,13 +14,14 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Proof depends on
 
+- [Return time to a transversal hypersurface](../../smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
 - [Composition of flow maps](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
 
 ## Expansion
 
-Attach limit-set invariance (§6.3, Lemma 6.5, p. 193) and the local hitting time at a transversal (§6.4, Lemma 6.9, p. 197).
+Attach invariance of the limit set (Lemma 6.5, p. 193).
 
 ## Sources
 
