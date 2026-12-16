@@ -2,7 +2,7 @@
 
 Let $\rho_B$ be the [systemic risk measure with scenario-dependent allocations](systemic-risk-measures-with-scenario-dependent-allocations.md) on $M^\Phi$, under the standing assumptions in its definition, with admissible allocations $\mathcal{C}=\mathcal{C}_0\cap M^\Phi$ on $(\Omega,\mathcal{F},P)$.
 
-For vectors $Q=(Q_1,\ldots,Q_N)$ of measures with $Q_n\ll P$, define
+For vectors $Q=(Q_1,\ldots,Q_N)$ of [measures](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) with $Q_n\ll P$, define
 
 $$
 \mathcal{A}_B=\left\{Z\in M^\Phi:\ \sum_{n=1}^N E[u_n(Z_n)]\ge B\right\},\qquad
@@ -47,6 +47,7 @@ $$
 ## Depends on
 
 - [Systemic risk measures with scenario-dependent allocations](systemic-risk-measures-with-scenario-dependent-allocations.md)
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 
 ## Proof depends on
 

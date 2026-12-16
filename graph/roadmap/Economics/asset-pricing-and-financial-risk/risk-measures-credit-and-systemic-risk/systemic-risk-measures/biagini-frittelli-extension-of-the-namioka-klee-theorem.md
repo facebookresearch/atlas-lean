@@ -1,6 +1,6 @@
 # Biagini–Frittelli extension of the Namioka–Klee theorem
 
-Let $L$ be a Fréchet lattice and let $\rho:L\to\mathbb{R}\cup\{+\infty\}$ be convex and monotone decreasing. Write $\operatorname{dom}(\rho)=\{X\in L:\rho(X)<+\infty\}$, let $L^*$ be the continuous dual for the Fréchet lattice topology, and let $L^*_+$ be its cone of positive functionals.
+Let $L$ be a Fréchet lattice and let $\rho:L\to\mathbb{R}\cup\{+\infty\}$ be convex and monotone decreasing. Write $\operatorname{dom}(\rho)=\{X\in L:\rho(X)<+\infty\}$, let $L^*$ be the [continuous dual](../../../../Topology/topological-modules/dual-space.md) for the Fréchet lattice topology, and let $L^*_+$ be its cone of positive functionals.
 
 At every point of $\operatorname{int}(\operatorname{dom}(\rho))$, the function $\rho$ is continuous for the topology of $L$ and admits a subgradient. For every $X\in\operatorname{int}(\operatorname{dom}(\rho))$,
 
@@ -9,11 +9,12 @@ $$
 \alpha(Q)=\sup_{Z\in L}\bigl(Q(-Z)-\rho(Z)\bigr),\quad Q\in L^*.
 $$
 
-The penalty $\alpha$ is convex and lower semicontinuous for the weak topology $\sigma(L^*,L)$.
+The penalty $\alpha$ is convex and lower semicontinuous for the [weak topology](../../../../Topology/topological-modules/weak-star-topology.md) $\sigma(L^*,L)$.
 
 ## Depends on
 
-None.
+- [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
+- [Weak-star topology on the continuous dual](../../../../Topology/topological-modules/weak-star-topology.md)
 
 ## Proof depends on
 
