@@ -15,7 +15,12 @@ On a possibly different probability space, let $X_1,X_2,\ldots$ be independent w
 
 ## Expansion
 
-Link the conditional law of the offspring count of the next unexamined vertex given the revealed history, and the active-queue recurrence with its empty-queue case. The stopped path, rather than a tail of the forest, is the object whose law is compared.
+- Prove that for $i\ge1$, conditionally on $(Q_0,\ldots,Q_{i-1})$ with $Q_{i-1}>0$, the number $C_i$ of children of the vertex examined at step $i$ has law $\nu$ and is independent of $(Q_0,\ldots,Q_{i-1})$ (stated without proof in van der Hofstad, 2017, §3.3, proof of Lemma 3.6).
+- Prove that $Q_i=Q_{i-1}+C_i-1$ for every $i\ge1$ with $Q_{i-1}>0$ (van der Hofstad, 2017, §3.3, proof of Lemma 3.6).
+- Prove that $T=\inf\{i\ge1:Q_i=0\}$, with $\inf\varnothing=\infty$ (van der Hofstad, 2017, §3.3, proof of Lemma 3.6).
+- Prove that if $(T\wedge i,(Q_{j\wedge T})_{0\le j\le i})$ and $(\tau\wedge i,(S_{j\wedge\tau})_{0\le j\le i})$ have the same law for every $i\ge0$, then $(T,(Q_i)_{0\le i\le T})$ and $(\tau,(S_i)_{0\le i\le\tau})$ have the same law, including on the event of an infinite path (not covered in van der Hofstad, 2017).
+
+The stopped path, rather than a tail of the forest, is the object whose law is compared.
 
 ## Sources
 
