@@ -17,6 +17,11 @@ is a split [short exact sequence](../../../Algebra/not-yet-classified/short-exac
 
 None.
 
+## Expansion
+
+- Prove that for an exact sequence $A\to B\to C\to 0$ of abelian groups and an abelian group $G$, the sequence $A\otimes G\to B\otimes G\to C\otimes G\to 0$ is exact (Hatcher, 2002, §3.A, Lemma 3A.1, p. 262).
+- Prove that for two free resolutions $F$ and $F'$ of an abelian group $H$ there are canonical isomorphisms $H_n(F\otimes G)\cong H_n(F'\otimes G)$ for all $n$ (Hatcher, 2002, §3.A, Lemma 3A.2, p. 263).
+
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.A, Theorem 3A.3, pp. 264-265 and Corollary 3A.4, p. 265](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=274).
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (online edition), [§3.A, Theorem 3A.3 and Corollary 3A.4, p. 264](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=273).
