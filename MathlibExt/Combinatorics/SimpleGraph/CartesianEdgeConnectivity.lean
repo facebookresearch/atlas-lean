@@ -34,7 +34,8 @@ private abbrev proper (S : Finset V) := S.Nonempty ∧ Sᶜ.Nonempty
 
 /-- **Edge connectivity of a finite graph.** The minimum number of edges from a nonempty
 vertex set to its nonempty complement is the edge connectivity. For fewer than two vertices
-this natural-number minimum is defined to be zero.
+this natural-number minimum is defined to be zero. On at least two vertices, its agreement with
+the definition by deleting edges is `isEdgeConnected_iff_le_edgeCutNumber`.
 
 Source: S. Špacapan, *A characterization of the edge connectivity of direct products of
 graphs*, [§1, pp. 2–3](https://arxiv.org/pdf/1208.4995v1#page=2), for the minimum size of a
@@ -323,7 +324,7 @@ omit [DecidableEq V] [DecidableEq W] in
 /-- **Edge connectivity of Cartesian products.** For finite simple graphs $G$ and $H$, each
 with at least two vertices, the edge connectivity of their Cartesian product is
 $\min\{|V(H)|\lambda(G), |V(G)|\lambda(H), \delta(G)+\delta(H)\}$. Here $\delta$ is minimum
-degree and $\lambda$ is edge connectivity. If either factor is disconnected, the value is zero.
+degree and $\lambda$ is edge connectivity.
 
 Source: Xu and Yang's edge-connectivity formula, as stated in Klavžar and Špacapan,
 [*On the edge-connectivity of Cartesian product graphs*, §1, (2), p. 2](https://users.fmf.uni-lj.si/klavzar/preprints/EdgeConn-revised.pdf#page=2);
