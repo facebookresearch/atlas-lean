@@ -8,6 +8,8 @@ is an isomorphism. The product is taken once over each distinct prime in $S$, a 
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [A module has finite length iff it is both Artinian and Noetherian](../finite-length-iff-artinian-noetherian.md), for the definition of finite length by a composition series.
 - [Support of a module](../../../modules/module-support.md)

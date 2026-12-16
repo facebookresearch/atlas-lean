@@ -14,6 +14,8 @@ A repeated annihilator gives one point of the support but counts once for each c
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [A module has finite length iff it is both Artinian and Noetherian](../finite-length-iff-artinian-noetherian.md), for the definition of finite length by a composition series.
 - [Submodule](../../../../Algebra/modules/submodule.md)
@@ -26,6 +28,7 @@ A repeated annihilator gives one point of the support but counts once for each c
 
 ## Proof depends on
 
+- [Simple modules are the quotients by maximal left ideals](../../../../RepresentationTheory/representations-of-groups/modular-representations-of-finite-groups/simple-modules-and-maximal-left-ideals.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md), for the residue field $R/\mathfrak m$ at a maximal ideal.
 - [Support of the quotient M/IM of a finitely generated module](../../../modules/support-quotient-by-ideal-times-module.md), applied to the cyclic factor $R/\mathfrak m$ to test where its localization is zero.
 - [Id Of Bijective Smul](../../../../Algebra/not-yet-classified/localization-unit-iso/id-of-bijective-smul.md), for the localization that leaves a module unchanged when the denominators already act invertibly.
@@ -33,7 +36,7 @@ A repeated annihilator gives one point of the support but counts once for each c
 
 ## Expansion
 
-The remaining inputs are the identification of a simple factor with the residue field at its annihilator and exactness of localization on successive quotients. These allow one to remove the repeated submodules in the localized chain (19.3.3).
+The remaining inputs are the identification of the annihilator of $R/\mathfrak m$ with $\mathfrak m$ and exactness of localization on successive quotients. These allow one to remove the repeated submodules in the localized chain (19.3.3).
 
 ## Sources
 
