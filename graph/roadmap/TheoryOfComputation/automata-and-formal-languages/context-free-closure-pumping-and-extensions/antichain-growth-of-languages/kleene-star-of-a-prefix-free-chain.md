@@ -13,8 +13,8 @@ None.
 
 ## Expansion
 
-- Prove that for words $w,w_1,w_2$, the words $w_1$ and $w_2$ are comparable in the [lexicographic order](antichain-growth-of-a-language.md) if and only if $ww_1$ and $ww_2$ are (Mestel, Section 2, Lemma 3).
-- Prove that for words $w_1,w_2,w_1',w_2'$ such that neither of $w_1,w_2$ is a prefix of the other, $w_1w_1'$ and $w_2w_2'$ are comparable in the lexicographic order if and only if $w_1$ and $w_2$ are (Mestel, Section 2, Lemma 5).
+- Prove that for words $w,w_1,w_2$, the words $w_1$ and $w_2$ are comparable in the [lexicographic order](antichain-growth-of-a-language.md) if and only if $ww_1$ and $ww_2$ are (stated without proof in Mestel, 2019, Section 2, Lemma 3).
+- Prove that for words $w_1,w_2,w_1',w_2'$ such that neither of $w_1,w_2$ is a prefix of the other, $w_1w_1'$ and $w_2w_2'$ are comparable in the lexicographic order if and only if $w_1$ and $w_2$ are (stated without proof in Mestel, 2019, Section 2, Lemma 5).
 
 ## Sources
 

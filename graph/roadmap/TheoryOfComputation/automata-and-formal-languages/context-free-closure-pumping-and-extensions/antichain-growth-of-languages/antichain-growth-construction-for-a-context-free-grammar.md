@@ -36,7 +36,8 @@ $$
 - Prove that for incomparable words $u,v\in\Sigma^*$, the words $u0$ and $v0$ are incomparable (stated without proof in Mestel, 2019, Section 5, proof of Lemma 39).
 - Prove that for incomparable words $u,v\in\Sigma^*$, the language $\{u0,v0\}^*$ has exponential growth (not covered in Mestel, 2019, Section 5, proof of Lemma 39).
 - Prove that if a language $L\subseteq\Sigma^*$ is a chain then $L0$ is a prefix-free chain (stated without proof in Mestel, 2019, Section 5, proof of Lemma 39).
-- Prove that a context-free grammar generating $(L(G)0)^*$ can be computed from $G$ in polynomial time (stated without proof in Mestel, 2019, Section 5, Lemma 39).
+- Prove that from a context-free grammar $H$ and a word $w$ a context-free grammar for $L(H)w$ can be computed in polynomial time (stated without proof in Mestel, 2019, Section 5, proof of Lemma 37).
+- Prove that from a context-free grammar $H$ a context-free grammar for $L(H)^*$ can be computed in polynomial time (stated without proof in Mestel, 2019, Section 5, Lemma 39).
 
 ## Sources
 

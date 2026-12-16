@@ -29,8 +29,11 @@ None.
 
 ## Expansion
 
-- Prove that $L(\widetilde G)$ is a chain if and only if $L(G_1)\cap L(G_2)=\varnothing$ (stated without proof in Mestel, Section 5, proof of Lemma 37).
-- Prove that a context-free grammar generating $L(G_1)0\cup L(G_2)1$ can be computed from $G_1$ and $G_2$ in polynomial time (stated without proof in Mestel, Section 5, Lemma 37).
+- Prove that for $u,v\in\Sigma^*$ the words $u0$ and $v1$ are incomparable in the lexicographic order if and only if $u=v$ (used without proof in Mestel, 2019, Section 5, proof of Lemma 37).
+- Prove that any two words of $\Sigma^*0$ are comparable in the lexicographic order (used without proof in Mestel, 2019, Section 5, proof of Lemma 37).
+- Prove that any two words of $\Sigma^*1$ are comparable in the lexicographic order (used without proof in Mestel, 2019, Section 5, proof of Lemma 37).
+- Prove that from context-free grammars $H_1,H_2$ a context-free grammar for $L(H_1)\cup L(H_2)$ can be computed in polynomial time (stated without proof in Mestel, 2019, Section 5, proof of Lemma 37).
+- Prove that from a context-free grammar $H$ and a word $w$ a context-free grammar for $L(H)w$ can be computed in polynomial time (stated without proof in Mestel, 2019, Section 5, proof of Lemma 37).
 
 ## Sources
 
