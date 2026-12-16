@@ -16,6 +16,7 @@ import MathlibExt.NumberTheory.Recurrences.LucasUniformTwo
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceProperties
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.NumberTheory.Basic
 import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -163,27 +164,6 @@ private theorem Root.period {a : ZMod p} (h : Root L p a) (hp : p.Prime) :
       obtain ⟨h₁, h₂⟩ := (crit _).mp (dvd_refl _)
       exact (h.coprime hp).mul_dvd_of_dvd_of_dvd h₁ h₂)
 
--- Raising a unit congruent to 1 to a p-th power gains a digit of precision.
-omit [Fact p.Prime] in
-private theorem pow_lift (hp : p.Prime) (x : ℤ) (hx : x ≡ 1 [ZMOD p]) (i : ℕ) :
-    x ^ (p ^ i) ≡ 1 [ZMOD (p : ℤ) ^ (i + 1)] := by
-  induction i with
-  | zero => simpa using hx
-  | succ i ih =>
-    let y := x ^ (p ^ i) - 1
-    have hy : (p : ℤ) ^ (i + 1) ∣ y := ih.symm.dvd
-    obtain ⟨r, hr⟩ := (Commute.one_right y).exists_add_pow_prime_eq hp
-    have hy2 : (p : ℤ) ^ (i + 2) ∣ y ^ p := by
-      apply dvd_trans _ (pow_dvd_pow y hp.two_le)
-      exact (pow_dvd_pow _ (show i + 2 ≤ i + 1 + (i + 1) by omega)).trans
-        (by rw [pow_add, sq]; exact mul_dvd_mul hy hy)
-    have hp' : (p : ℤ) ^ (i + 2) ∣ p * y * r := by
-      rw [pow_succ']
-      exact (mul_dvd_mul (dvd_refl _) hy).mul_right _
-    rw [pow_succ p i, pow_mul, show x ^ (p ^ i) = y + 1 by unfold y; ring, hr, one_pow,
-      mul_one, add_right_comm (y ^ p)]
-    simpa only [zero_add] using (Int.modEq_zero_iff_dvd.mpr (dvd_add hy2 hp')).add_right 1
-
 private theorem Root.det_shift {a : ZMod p} (h : Root L p a) (hp : p.Prime)
     (j t m : ℕ) (ht : p ^ j ∣ t) (he : orderOf a ∣ t) :
     L.q ^ (m + t) ≡ L.q ^ m [ZMOD (p : ℤ) ^ (j + 1)] := by
@@ -192,7 +172,8 @@ private theorem Root.det_shift {a : ZMod p} (h : Root L p a) (hp : p.Prime)
       one_mul, Int.cast_one]
   obtain ⟨k, hk⟩ := ((h.coprime hp).pow_left j).symm.mul_dvd_of_dvd_of_dvd he ht
   rw [hk, pow_add L.q m, pow_mul L.q, pow_mul L.q]
-  simpa only [one_pow, mul_one] using ((pow_lift hp _ hq j).pow k).mul_left (L.q ^ m)
+  have hlift := Int.modEq_of_dvd (dvd_sub_pow_of_dvd_sub hq.dvd j)
+  simpa only [one_pow, mul_one] using (hlift.pow k).mul_left (L.q ^ m)
 
 -- On a fixed index class modulo the root order, equal terms force equal successors.
 -- The second factor in the difference of the Cassini quadratics reduces to 2a^m.
