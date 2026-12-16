@@ -813,15 +813,6 @@ lemma osc_eigen_2 (x : ℝ) :
   push_cast
   ring
 
-/-- Base Gaussian integral `∫ x, exp (-x^2) = √π` (Mathlib
-`integral_gaussian`). -/
-lemma gaussian_moment_zero :
-    ∫ x : ℝ, Real.exp (-x ^ 2) = Real.sqrt Real.pi := by
-  have h : ∫ x : ℝ, Real.exp (-(1:ℝ) * x ^ 2)
-      = Real.sqrt (Real.pi / 1) :=
-    integral_gaussian 1
-  simpa using h
-
 /-- Oscillator `(0, 0)` orthonormality from the base Gaussian integral
 (Mathlib `MeasureTheory.integral_const_mul`, `integral_complex_ofReal`). -/
 lemma osc_orthonormality_00 : ∫ x : ℝ, oscFun0 x * oscFun0 x = 1 := by
@@ -850,7 +841,9 @@ lemma osc_orthonormality_00 : ∫ x : ℝ, oscFun0 x * oscFun0 x = 1 := by
     ne_of_gt (Real.sqrt_pos.mpr Real.pi_pos)
   have hreal : (1 / Real.sqrt Real.pi : ℝ) * Real.sqrt Real.pi = 1 := by
     field_simp
-  rw [hfun, integral_complex_ofReal, hcm, gaussian_moment_zero, hreal,
+  have h0 : ∫ x : ℝ, Real.exp (-x ^ 2) = Real.sqrt Real.pi := by
+    simpa using integral_gaussian 1
+  rw [hfun, integral_complex_ofReal, hcm, h0, hreal,
     Complex.ofReal_one]
 
 /-- Odd real functions integrate to zero over the whole line, by negation
@@ -974,7 +967,9 @@ integration by parts (Mathlib
 private lemma gaussian_moment_two :
     ∫ x : ℝ, x ^ 2 * Real.exp (-x ^ 2) = Real.sqrt Real.pi / 2 := by
   have h := gaussian_moment_add_two 0
-  simp only [zero_add, pow_zero, one_mul, Nat.cast_zero, gaussian_moment_zero] at h
+  have h0 : ∫ x : ℝ, Real.exp (-x ^ 2) = Real.sqrt Real.pi := by
+    simpa using integral_gaussian 1
+  simp only [zero_add, pow_zero, one_mul, Nat.cast_zero, h0] at h
   rw [h]
   ring
 
@@ -1136,8 +1131,10 @@ lemma osc_orthonormality_02 : ∫ x : ℝ, oscFun0 x * oscFun2 x = 0 := by
       MeasureTheory.integral_const_mul 2 _]
   have hS : 2 * (Real.sqrt Real.pi / 2) - Real.sqrt Real.pi = 0 := by
     ring
+  have h0 : ∫ x : ℝ, Real.exp (-x ^ 2) = Real.sqrt Real.pi := by
+    simpa using integral_gaussian 1
   rw [hfun, integral_complex_ofReal, hcm, hsplit, gaussian_moment_two,
-    gaussian_moment_zero, hS, mul_zero, Complex.ofReal_zero]
+    h0, hS, mul_zero, Complex.ofReal_zero]
 
 /-- Oscillator `(2, 0)` orthonormality, by commutativity from `(0, 2)`. -/
 lemma osc_orthonormality_20 : ∫ x : ℝ, oscFun2 x * oscFun0 x = 0 := by
@@ -1297,8 +1294,10 @@ lemma osc_orthonormality_22 : ∫ x : ℝ, oscFun2 x * oscFun2 x = 1 := by
     have hpi : Real.sqrt Real.pi ≠ 0 :=
       ne_of_gt (Real.sqrt_pos.mpr Real.pi_pos)
     field_simp
+  have h0 : ∫ x : ℝ, Real.exp (-x ^ 2) = Real.sqrt Real.pi := by
+    simpa using integral_gaussian 1
   rw [hfun, integral_complex_ofReal, hcm, hsplit, gaussian_moment_four,
-    gaussian_moment_two, gaussian_moment_zero, hS, hreal, Complex.ofReal_one]
+    gaussian_moment_two, h0, hS, hreal, Complex.ofReal_one]
 
 /-! ## Section C: ladder operators on Schwartz space; box moments. -/
 

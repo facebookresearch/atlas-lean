@@ -46,7 +46,7 @@ example : EngelExpansion.length 7 3 = 3 := by
 
 example : EngelExpansion.maxLength 3 = 2 := by
   apply le_antisymm
-  · apply EngelExpansion.maxLength_le_of_forall
+  · apply Finset.sup_le
     intro a ha
     rw [Finset.mem_Icc] at ha
     obtain ⟨ha1, ha2⟩ := ha
@@ -65,5 +65,5 @@ example : EngelExpansion.maxLength 3 = 2 := by
         rw [heq] at h0
         exact absurd h0 (by decide)
     have hmem : 2 ∈ Finset.Icc 1 3 := by decide
-    have hle := EngelExpansion.length_le_maxLength hmem
+    have hle : EngelExpansion.length 3 2 ≤ EngelExpansion.maxLength 3 := Finset.le_sup hmem
     omega
