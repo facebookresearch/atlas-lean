@@ -51,5 +51,4 @@ example : (917 : ℝ) / 1028 < 1 := by
 
 /-- Equal-density boundary: `ρ = 1000` gives `d = H`. -/
 example (d : ℝ) (hbal : 1000 * d = 1000 * 100) : d = 100 :=
-  EarthScience.flotation_equal_density (ρ := 1000) (H := 100) (by norm_num)
-    (by norm_num) hbal
+  EarthScience.flotation_equal_density (ρ := 1000) (H := 100) (by norm_num) hbal
