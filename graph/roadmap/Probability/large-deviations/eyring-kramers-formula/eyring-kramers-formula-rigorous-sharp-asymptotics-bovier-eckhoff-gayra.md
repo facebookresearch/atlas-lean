@@ -30,7 +30,6 @@ The proof rests on the sharp capacity estimate of Theorem 3.1 and the representa
 - Prove that for closed sets $A$ and $D$ whose saddle point lies outside $A\cup D$, and $x\notin A\cup D$ that is not itself the saddle point between $x$ and $D$, the equilibrium potential satisfies $h_{A,D}(x)\le C\varepsilon^{-1/2}e^{-[F(z^*(x,A))-F(z^*(x,D))]/\varepsilon}$, where $F(z^*(x,B))$ denotes the height of the saddle between $x$ and $B$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Corollary 4.8).
 - Prove that, under the separation conditions on the other minima in Theorem 6.2, the mean hitting time of a union $S_k$ of balls of radius at least $\varepsilon$ around minima, started from another minimum $x_j$, equals a sum of local Laplace masses $(2\pi\varepsilon)^{d/2}e^{-F(x_i)/\varepsilon}/\sqrt{\det\nabla^2F(x_i)}$ over the minima $x_i$ with $F(z^*(x_i,S_k))>F(z^*(x_i,x_j))$, divided by $\mathrm{cap}_{B_\varepsilon(x_j)}(S_k)$, up to a factor tending to $1$ as $\varepsilon\to0$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6, Theorem 6.2).
 - Prove that the mean hitting time formula of the statement follows from that hitting-time formula and the sharp asymptotics of capacities (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6, proof of Theorem 3.2).
-- Prove that the mean hitting time formula holds for the general closed targets $D$ satisfying the conditions of Theorem 3.2 (Bovier, Eckhoff, Gayrard and Klein, 2004, Theorem 3.2).
 
 ## Sources
 
