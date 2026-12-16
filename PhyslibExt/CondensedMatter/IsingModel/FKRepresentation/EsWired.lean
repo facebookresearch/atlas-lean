@@ -86,7 +86,7 @@ noncomputable def pottsWeightWired {q : ℕ} (b : Fin q) (β J : ℝ) (σ : V �
 noncomputable def pottsZWired (q : ℕ) (b : Fin q) (β J : ℝ) : ℝ :=
   ∑ σ : V → Fin q, pottsWeightWired G bdry b β J σ
 
-lemma pottsZWired_pos (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) :
+lemma pottsZWired_pos (q : ℕ) (b : Fin q) (β J : ℝ) :
     0 < pottsZWired G bdry q b β J := by
   unfold pottsZWired pottsWeightWired
   apply Finset.sum_pos'
@@ -96,7 +96,7 @@ lemma pottsZWired_pos (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) :
   · exact ⟨fun _ => b, Finset.mem_univ _, by
       rw [ite_eq_left (boundaryFixed_const bdry b)]; exact Potts.pottsWeight_pos G β J _⟩
 
-lemma pottsZWired_ne_zero (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) :
+lemma pottsZWired_ne_zero (q : ℕ) (b : Fin q) (β J : ℝ) :
     pottsZWired G bdry q b β J ≠ 0 :=
   (pottsZWired_pos G bdry q b β J).ne'
 
@@ -104,7 +104,7 @@ lemma pottsZWired_ne_zero (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) :
 noncomputable def pottsProbWired (q : ℕ) (b : Fin q) (β J : ℝ) (σ : V → Fin q) : ℝ :=
   pottsWeightWired G bdry b β J σ / pottsZWired G bdry q b β J
 
-lemma pottsProbWired_nonneg (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) (σ : V → Fin q) :
+lemma pottsProbWired_nonneg (q : ℕ) (b : Fin q) (β J : ℝ) (σ : V → Fin q) :
     0 ≤ pottsProbWired G bdry q b β J σ := by
   unfold pottsProbWired pottsWeightWired
   apply div_nonneg _ (pottsZWired_pos G bdry q b β J).le
@@ -112,7 +112,7 @@ lemma pottsProbWired_nonneg (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) (σ : 
   · exact Potts.pottsWeight_nonneg G β J σ
   · rfl
 
-lemma pottsProbWired_sum_eq_one (q : ℕ) [NeZero q] (b : Fin q) (β J : ℝ) :
+lemma pottsProbWired_sum_eq_one (q : ℕ) (b : Fin q) (β J : ℝ) :
     (∑ σ : V → Fin q, pottsProbWired G bdry q b β J σ) = 1 := by
   unfold pottsProbWired
   rw [← Finset.sum_div]
@@ -167,7 +167,7 @@ lemma esWeightWired_sum_omega {q : ℕ} (b : Fin q) (β J : ℝ) (σ : V → Fin
 noncomputable def esZWired (q : ℕ) (b : Fin q) (p : ℝ) : ℝ :=
   ∑ ω : ConfigSpace (Sym2 V), ∑ σ : V → Fin q, esWeightWired G bdry b p σ ω
 
-lemma esZWired_eq_pottsZWired {q : ℕ} [NeZero q] (b : Fin q) (β J : ℝ) :
+lemma esZWired_eq_pottsZWired {q : ℕ} (b : Fin q) (β J : ℝ) :
     esZWired G bdry q b (1 - Real.exp (-(β * J)))
       = esFirstConst G β J * pottsZWired G bdry q b β J := by
   unfold esZWired pottsZWired
@@ -178,7 +178,7 @@ lemma esZWired_eq_pottsZWired {q : ℕ} [NeZero q] (b : Fin q) (β J : ℝ) :
 noncomputable def esWiredFirstMarginal (q : ℕ) (b : Fin q) (p : ℝ) (σ : V → Fin q) : ℝ :=
   (∑ ω : ConfigSpace (Sym2 V), esWeightWired G bdry b p σ ω) / esZWired G bdry q b p
 
-lemma esWiredFirstMarginal_eq_pottsProbWired {q : ℕ} [NeZero q] (b : Fin q) (β J : ℝ)
+lemma esWiredFirstMarginal_eq_pottsProbWired {q : ℕ} (b : Fin q) (β J : ℝ)
     (σ : V → Fin q) :
     esWiredFirstMarginal G bdry q b (1 - Real.exp (-(β * J))) σ
       = pottsProbWired G bdry q b β J σ := by
