@@ -51,13 +51,13 @@ theorem exists_isOpen_forall_abs_le {X : Type*} [TopologicalSpace X] [BaireSpace
   obtain ⟨k, hk⟩ := nonempty_interior_of_iUnion_of_closed hA hU
   exact ⟨interior (A k), isOpen_interior, hk, k, fun x hx n ↦ interior_subset hx n⟩
 
-/-- **Continuous functions converging everywhere are uniformly bounded on an interval.** Let
-$(f_n)$ be a sequence of continuous functions on $\mathbb R$ that converges at every point. Then
-there exist an interval $(a,b)$ with $a<b$ and a number $M$ such that $\sup_n|f_n|\le M$ on that
-interval.
+/-- **Continuous functions converging everywhere are uniformly bounded on an interval.** If
+continuous real functions $f_n$ on $\mathbb R$ converge pointwise everywhere, then some open
+interval $(a,b)$ with $a<b$ carries a single bound $M$: $|f_n(x)|\le M$ for every $n$ and every
+$x\in(a,b)$.
 
-Source: proved here, through the Baire-space statement above. See also R. F. Bass, *Real Analysis
-for Graduate Students*, v5.0, Exercise 18.10, p. 194, hint p. 450. -/
+Source: posed as Exercise 18.10 in R. F. Bass, *Real Analysis for Graduate Students*, version 5.0,
+p. 194. The proof is derived here, through the Baire-space statement above. -/
 theorem exists_Ioo_forall_abs_le {f : ℕ → ℝ → ℝ} (hf : ∀ n, Continuous (f n))
     (hlim : ∀ x, ∃ l, Tendsto (fun n ↦ f n x) atTop (𝓝 l)) :
     ∃ a b M : ℝ, a < b ∧ ∀ x ∈ Ioo a b, ∀ n, |f n x| ≤ M := by
