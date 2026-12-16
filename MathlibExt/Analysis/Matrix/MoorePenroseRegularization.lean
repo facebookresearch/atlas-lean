@@ -46,10 +46,13 @@ both $(A^{\mathsf T}A+\varepsilon I)^{-1}A^{\mathsf T}$ and
 $A^{\mathsf T}(AA^{\mathsf T}+\varepsilon I)^{-1}$ converge to the Moore–Penrose inverse
 $A^+$. Each identity matrix has the size of the Gram matrix to which it is added.
 
-Source: posed as an exercise in S. Treil, *Linear Algebra Done Wrong*, 2017, Ch. 6, §4, Exercise
-4.6, p. 187 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf#page=197), for
-the real matrix case. The version with arbitrary finite row and column labels, including empty
-index sets, is derived here. -/
+Source: J. C. A. Barata and M. S. Hussein, *The Moore–Penrose Pseudoinverse: A Tutorial Review of
+the Theory*, Brazilian Journal of Physics 42 (2012), 146–165,
+[DOI](https://doi.org/10.1007/s13538-011-0052-z), read in arXiv:1110.6882v1,
+[Theorem 4.3, (31)–(32), p. 9](https://arxiv.org/pdf/1110.6882v1#page=9). They give both limits
+for complex matrices with the adjoint. Here the real case with positive regularization parameters
+and arbitrary finite row and column labels, including empty index sets, is proved directly.
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §4. -/
 theorem tendsto_regularized_gram_inverses_moorePenrose (A : Matrix m n ℝ) :
     Tendsto (fun ε : ℝ ↦ (Aᵀ * A + ε • 1)⁻¹ * Aᵀ) (𝓝[>] 0) (𝓝 A.moorePenrose) ∧
     Tendsto (fun ε : ℝ ↦ Aᵀ * (A * Aᵀ + ε • 1)⁻¹) (𝓝[>] 0) (𝓝 A.moorePenrose) := by
