@@ -11,7 +11,7 @@ $$\int_{-1}^{h} \frac{dy}{\# \operatorname{Gal}(K_n/K)^y} \le p^{-n} \sum_{m=0}^
 
 ## Proof depends on
 
-- [Ramification of totally ramified Z_p-extensions](../../ramification-of-totally-ramified-z-p-extensions.md), for its clause 2, (1.68), which is Brinon–Conrad's (13.1.1): $\# \operatorname{Gal}(K_n/K)^y = p^{n-m}$ for $y_{m-1} < y \le y_m$ with $0 \le m \le n$, and $1$ otherwise
+- [Ramification of totally ramified Z_p-extensions](../../ramification-of-totally-ramified-z-p-extensions.md), for its clause 2, (1.68), which is Brinon–Conrad's (13.1.1): for $y > -1$, $\# \operatorname{Gal}(K_n/K)^y = p^{n-m}$ for $y_{m-1} < y \le y_m$ with $0 \le m \le n$, and $1$ otherwise
 
 ## Sources
 

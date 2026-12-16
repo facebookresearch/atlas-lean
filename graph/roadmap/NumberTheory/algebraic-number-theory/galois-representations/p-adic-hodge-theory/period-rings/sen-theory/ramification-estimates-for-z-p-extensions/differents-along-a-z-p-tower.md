@@ -4,8 +4,6 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 
 For a $1$-dimensional $p$-adic representation $\psi \colon G_K \to \mathbb{Q}_p^\times$ of $G_K = \operatorname{Gal}(\bar K/K)$ with $\psi(I_K)$ infinite, $I_K$ the inertia subgroup, the image $\psi(G_K)$ is an open subgroup of $\mathbb{Z}_p^\times$, and the fields $K_n$ cut out by the kernels of $\psi \bmod p^n$ form such a tower.
 
-The steps of the proof are in [Proof of the bound for differents along a Z_p-tower](differents-along-a-z-p-tower-proof/README.md).
-
 ## Depends on
 
 - [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{L_n/K_n}$
