@@ -292,7 +292,7 @@ theorem measurable_G : Measurable P.G :=
 theorem isProbabilityMeasure_H [IsProbabilityMeasure μ] : IsProbabilityMeasure P.H :=
   (P.hasLaw_atom 0).isProbabilityMeasure_iff.1 inferInstance
 
-private theorem integral_prod_range {f : ℕ → Ω → ℝ}
+private theorem integral_prod_range [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ}
     (hf : iIndepFun f μ) (hm : ∀ j, Measurable (f j)) (k : ℕ) :
     μ[fun ω ↦ ∏ j ∈ range k, f j ω] = ∏ j ∈ range k, μ[f j] := by
   simp_rw [prod_range]
@@ -405,7 +405,7 @@ private theorem measurable_stickWeight_ofReal (k : ℕ) :
 
 /-- A function of the proportion sequence and a function of the atom sequence are
 uncorrelated. -/
-private theorem lintegral_mul_seq {φ : (ℕ → ℝ) → ℝ≥0∞}
+private theorem lintegral_mul_seq [IsProbabilityMeasure μ] {φ : (ℕ → ℝ) → ℝ≥0∞}
     {ψ : (ℕ → X) → ℝ≥0∞} (hφ : Measurable φ) (hψ : Measurable ψ) :
     ∫⁻ ω, φ (fun j ↦ P.β j ω) * ψ (fun j ↦ P.atom j ω) ∂μ =
       (∫⁻ ω, φ (fun j ↦ P.β j ω) ∂μ) * ∫⁻ ω, ψ (fun j ↦ P.atom j ω) ∂μ :=

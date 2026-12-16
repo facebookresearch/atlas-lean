@@ -514,7 +514,7 @@ private def extendEmb {γ : Type*} [DecidableEq γ] (S : Finset γ) (g : γ) :
 private theorem extendEmb_val {γ : Type*} [DecidableEq γ] (S : Finset γ)
     (g : γ) (y : ↥S) : (extendEmb S g y).val = y.val := rfl
 
-private theorem bundle_extend_of_ne {ι γ : Type*} [DecidableEq γ]
+private theorem bundle_extend_of_ne {ι γ : Type*} [Fintype γ] [DecidableEq γ]
     [DecidableEq ι] (S : Finset γ) (g : γ) (hg : g ∉ S) (A : ↥S → ι)
     (i₀ j : ι) (hj : j ≠ i₀) :
     bundle (extendAlloc S g A i₀) j = (bundle A j).map (extendEmb S g) := by
@@ -548,7 +548,7 @@ private theorem bundle_extend_of_ne {ι γ : Type*} [DecidableEq γ]
       rw [h2]
       exact hy
 
-private theorem bundle_extend_self {ι γ : Type*} [DecidableEq γ]
+private theorem bundle_extend_self {ι γ : Type*} [Fintype γ] [DecidableEq γ]
     [DecidableEq ι] (S : Finset γ) (g : γ) (A : ↥S → ι)
     (i₀ : ι) :
     bundle (extendAlloc S g A i₀) i₀
