@@ -23,10 +23,10 @@ group containing $X_*(A)$ with the same rank.
 
 ## Expansion
 
-- Prove that for $\mathbf{G}$ unramified, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash X_*(A)$ (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
-- Prove that for $\mathbf{G}$ unramified, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[X_*(A)]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
-- Prove that for $\mathbf{G}$ arbitrary connected reductive, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash \tilde\Lambda_M$ (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
-- Prove that for $\mathbf{G}$ arbitrary connected reductive, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[\tilde\Lambda_M]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
+- Prove that for $\mathbf{G}$ unramified, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash X_*(A)$ (stated without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, Representations of p-adic groups: a survey, 1979).
+- Prove that for $\mathbf{G}$ unramified, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[X_*(A)]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, Representations of p-adic groups: a survey, 1979).
+- Prove that for $\mathbf{G}$ arbitrary connected reductive, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash \tilde\Lambda_M$ (stated without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, Representations of p-adic groups: a survey, 1979).
+- Prove that for $\mathbf{G}$ arbitrary connected reductive, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[\tilde\Lambda_M]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, Representations of p-adic groups: a survey, 1979).
 - Prove that $K = \tilde K$ when $\mathbf{G}$ is unramified or semisimple and simply connected (stated without proof in Haines and Rostami, 2010, §11).
 
 ## Depends on
