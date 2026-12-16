@@ -8,7 +8,7 @@ $$
 
 where the local stochastic updates are agnostic to the uniformly sampled cohort $\mathcal S^r \subseteq \{1,\dots,N\}$ of size $S$ (the server aggregates only $i \in \mathcal S^r$ via $x^r = x^{r-1} + \frac{\eta_g}{S}\sum_{i\in\mathcal S^r}(y_{i,K}^r - x^{r-1})$).
 
-The **local-update drift** in round $r$ is
+The *local-update drift* in round $r$ is
 
 $$
 \mathcal E_r := \frac{1}{KN}\sum_{k=1}^K\sum_{i=1}^N \mathbb E_{r-1}\bigl[\|y_{i,k}^r - x^{r-1}\|^2\bigr],
@@ -24,10 +24,6 @@ where $\mathbb E_{r-1}[\cdot]$ denotes expectation conditioned on all randomness
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Prove that the virtual local iterates $y_{i,k}^r$ are independent of the sampled cohort $\mathcal{S}^r$ and satisfy the exact expectation identity $\mathbb{E}_{\mathcal{S}^r}[\frac{1}{S}\sum_{i \in \mathcal{S}^r} (y_{i,k}^r - x^{r-1})] = \frac{1}{N}\sum_{i=1}^N (y_{i,k}^r - x^{r-1})$ (Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Lemma 7).
 
 ## Sources
 

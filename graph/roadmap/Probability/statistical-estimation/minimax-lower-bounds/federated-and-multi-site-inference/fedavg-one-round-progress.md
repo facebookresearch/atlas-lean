@@ -27,7 +27,8 @@ None.
 
 ## Expansion
 
-- Prove that uniform without-replacement cohort sampling of size $S$ from $N$ clients contributes variance at most $\frac{N - S}{S(N - 1)}$ times the client-gradient dispersion around the global average (Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Lemma 7).
+- Prove that the virtual local iterates $y_{i,k}^r$ are independent of the sampled cohort $\mathcal{S}^r$ and satisfy the exact expectation identity $\mathbb{E}_{\mathcal{S}^r}[\frac{1}{S}\sum_{i \in \mathcal{S}^r} (y_{i,k}^r - x^{r-1})] = \frac{1}{N}\sum_{i=1}^N (y_{i,k}^r - x^{r-1})$ (Karimireddy et al., 2020, Appendix D.2, proof of Lemma 7).
+- Prove that uniform without-replacement cohort sampling of size $S$ from $N$ clients contributes variance at most $\frac{N - S}{S(N - 1)}$ times the client-gradient dispersion around the global average (Karimireddy et al., 2020, Appendix D.2, proof of Lemma 7).
 
 ## Sources
 
