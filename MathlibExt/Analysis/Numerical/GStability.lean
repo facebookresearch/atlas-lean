@@ -19,10 +19,10 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 Dahlquist's G-stability is a nonlinear stability notion for the one-leg twin of a linear
 `k`-step method. A symmetric positive-definite `k × k` matrix `G` defines a weighted norm, the
 G-norm, on blocks of `k` consecutive vectors of `ℝᵐ`. The method is G-stable when some such `G`
-bounds the growth of the squared G-norm from one block to the next by the inner product of
-`ρ(E)zₙ` and `σ(E)zₙ`, divided by `σ(1)²`, for every sequence `z` (`gStable`). For a dissipative
-vector field this inner product is at most zero along the differences of two numerical solutions,
-so a G-stable one-leg method is contractive in the G-norm.
+bounds the growth of the squared G-norm from one block to the next by twice the inner product
+of `ρ(E)zₙ` and `σ(E)zₙ`, divided by `σ(1)²`, for every sequence `z` (`gStable`). For a
+dissipative vector field this inner product is at most zero along the differences of two numerical
+solutions, so a G-stable one-leg method is contractive in the G-norm.
 
 ## Main definitions
 
