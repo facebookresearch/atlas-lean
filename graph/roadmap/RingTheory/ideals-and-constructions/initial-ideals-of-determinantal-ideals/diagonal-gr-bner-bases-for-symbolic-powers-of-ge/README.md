@@ -2,6 +2,9 @@
 
 For a matrix of independent variables, a diagonal term order makes the main diagonal of each minor its leading monomial. For a symbolic power of the ideal of size-$t$ minors, two different families of products occur: standard products of weight at least the threshold give a vector-space basis, while products of weight exactly at the threshold, with every factor of size at least $t$ but no standardness requirement, give a Gröbner basis.
 
+- [The KRS map is a bijection between standard bitableaux and monomials](krs-bijection.md)
+- [The function $\gamma_t$ is invariant under KRS](gamma-t-krs-invariant.md)
+- [Dividing the KRS images gives a Gröbner basis](krs-groebner-basis-criterion.md)
 - [Minors give a Gröbner basis in a diagonal term order](diagonal-initial-ideal.md)
 - [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md)
 - [A Gröbner basis for a symbolic power from products of minors](products-giving-a-groebner-basis.md)
