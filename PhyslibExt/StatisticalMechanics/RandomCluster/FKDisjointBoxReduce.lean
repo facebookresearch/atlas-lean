@@ -146,7 +146,7 @@ lemma fdb_finiteBoxDisjointProductDom_of_boxCap {p : ℝ} (hp : 0 < p) (hp1 : p 
             S_B.indicator (fun _ => (1 : ℝ)) ω
               * bcProb (boxGraph d m) (boundaryCliqueGraph (boxBoundary d m)) p 2 ω) :=
     bcProb_disjoint_product_dom_wired (boxGraph d m) (boundaryCliqueGraph (boxBoundary d m)) hp hp1
-      (by norm_num : (1 : ℝ) ≤ 2) C' hCC' hSAinc hSBout hαnn hαcap
+      (by norm_num : (1 : ℝ) ≤ 2) C' hCC' hSAinc hSBout hαcap
   rw [hcrossmass]
   calc (∑ ω : ConfigSpace (Sym2 (boxVerts d m)),
           (S_A ∩ S_B).indicator (fun _ => (1 : ℝ)) ω
