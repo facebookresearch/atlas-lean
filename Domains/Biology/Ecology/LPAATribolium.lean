@@ -93,9 +93,10 @@ model sends a state $(L, P, A_1, A_2)$ of larvae, pupae, callow adults and matur
 $$\big(b A_2 e^{-c_1 A_2},\ (1 - \mu_l) L,\ (1 - \mu_p) P,\
 A_1 e^{-c_2 A_2} + (1 - \mu_a) A_2\big).$$
 
-Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Section 2, the LPAA model (2.1), which is stated there for $b > 0$, mortalities in $(0, 1)$ and
-$c_1, c_2 \ge 0$; here the parameters are any real numbers. -/
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
+*Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Section 2, the LPAA
+model (2.1), which is stated there for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 \ge 0$; here
+the parameters are any real numbers. -/
 noncomputable def lpaaMap (b μl μp μa c₁ c₂ : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![b * x 3 * exp (-(c₁ * x 3)), (1 - μl) * x 0, (1 - μp) * x 1,
     x 2 * exp (-(c₂ * x 3)) + (1 - μa) * x 3]
@@ -143,11 +144,11 @@ $L \le \hat L$, $P \le \hat P$, $A_1 \le \hat A_1$ and $A_2 \le \hat A_1 / \mu_a
 For $K = A_2(0)$ this set is the region $\Omega$ of the source; it contains the initial state when
 the coordinates of that state are nonnegative and its first three satisfy the bounds.
 
-Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Lemma 4.1, which states that the region $\Omega$ with $K = A_2(0)$ is positively invariant for
-$b > 0$, mortalities in $(0, 1)$, $c_1 > 0$, which its $\hat L$ needs, and $c_2 \ge 0$; here
-$b \ge 0$, $\mu_l$ and $\mu_p$ are any numbers up to $1$, $\mu_a = 1$ is allowed, and $K$ is any
-nonnegative number. -/
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
+*Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Lemma 4.1, which
+states that the region $\Omega$ with $K = A_2(0)$ is positively invariant for $b > 0$, mortalities
+in $(0, 1)$, $c_1 > 0$, which its $\hat L$ needs, and $c_2 \ge 0$; here $b \ge 0$, $\mu_l$ and
+$\mu_p$ are any numbers up to $1$, $\mu_a = 1$ is allowed, and $K$ is any nonnegative number. -/
 theorem mapsTo_lpaaMap {K : ℝ} (hb : 0 ≤ b) (hμl : μl ≤ 1) (hμp : μp ≤ 1) (hμa : 0 < μa)
     (hμa₁ : μa ≤ 1) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂) (hK : 0 ≤ K) :
     MapsTo (lpaaMap b μl μp μa c₁ c₂)
@@ -435,12 +436,12 @@ with nonnegative coordinates. For the model and the extinction state $0$:
 
 The two properties in item 1 together are the global asymptotic stability of $0$ on $S$.
 
-Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Theorem 5.1, which states that the extinction equilibrium is locally and globally asymptotically
-stable when $R_0 < 1$ and unstable when $R_0 > 1$, for $b > 0$, mortalities in $(0, 1)$ and
-$c_1, c_2 \ge 0$; here $b \ge 0$, $\mu_l$ and $\mu_p$ are any numbers below $1$, and $\mu_a = 1$
-is allowed. The proof is derived here, with explicit linear functions in place of the
-Perron–Frobenius theorem. -/
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
+*Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Theorem 5.1, which
+states that the extinction equilibrium is locally and globally asymptotically stable when $R_0 < 1$
+and unstable when $R_0 > 1$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 \ge 0$; here
+$b \ge 0$, $\mu_l$ and $\mu_p$ are any numbers below $1$, and $\mu_a = 1$ is allowed. The proof is
+derived here, with explicit linear functions in place of the Perron–Frobenius theorem. -/
 theorem lpaaMap_extinction {R₀ : ℝ} (hb : 0 ≤ b) (hμl : μl < 1) (hμp : μp < 1) (hμa : 0 < μa)
     (hμa₁ : μa ≤ 1) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) :
     (R₀ < 1 → IsLocallyAsymptoticallyStableOn (lpaaMap b μl μp μa c₁ c₂) {x | ∀ i, 0 ≤ x i} 0 ∧
@@ -464,13 +465,14 @@ Then:
 1. a state $x \in \mathbb R^4$ is a fixed point of the model if and only if $x = 0$ or $x = E^*$;
 2. every coordinate of $E^*$ is positive.
 
-Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Section 4, which states that the steady states are the extinction state and, when $R_0 > 1$, a
-unique positive one, with $A_2^* = \ln R_0 / (c_1 + c_2)$, $L^* = b A_2^* e^{-c_1 A_2^*}$,
-$P^* = (1 - \mu_l) L^*$ and $A_1^* = (1 - \mu_p) P^*$, for $b > 0$, mortalities in $(0, 1)$ and
-$c_1, c_2 \ge 0$ with $c_1 + c_2 > 0$, which $A_2^*$ needs. Here $\mu_l$ is any number below $1$,
-no condition is put on $\mu_p$ (which $R_0 > 1$ forces below $1$), $\mu_a$ is any positive number,
-and $c_1$ and $c_2$ may have any signs with $c_1 + c_2 > 0$; the proof is derived here. -/
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
+*Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Section 4, which
+states that the steady states are the extinction state and, when $R_0 > 1$, a unique positive one,
+with $A_2^* = \ln R_0 / (c_1 + c_2)$, $L^* = b A_2^* e^{-c_1 A_2^*}$, $P^* = (1 - \mu_l) L^*$ and
+$A_1^* = (1 - \mu_p) P^*$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 \ge 0$ with
+$c_1 + c_2 > 0$, which $A_2^*$ needs. Here $\mu_l$ is any number below $1$, no condition is put on
+$\mu_p$ (which $R_0 > 1$ forces below $1$), $\mu_a$ is any positive number, and $c_1$ and $c_2$ may
+have any signs with $c_1 + c_2 > 0$; the proof is derived here. -/
 theorem lpaaMap_eq_self_iff {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμa : 0 < μa)
     (hc : 0 < c₁ + c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) (hR : 1 < R₀)
     (ha : a = log R₀ / (c₁ + c₂)) :
@@ -686,12 +688,12 @@ $$1 < R_0 < \min\Big\{\exp\Big(1 + \frac{c_2}{c_1}\Big),\
 then $E^*$ is locally asymptotically stable for the model, relative to all states in
 $\mathbb R^4$. This range of $R_0$ is empty unless $\mu_a < 1$.
 
-Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Theorem 6.1, which states this for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here
-$\mu_l$ and $\mu_p$ are any numbers below $1$, $\mu_a$ is any positive number, and the stability is
-relative to all of $\mathbb R^4$. The proof is derived here: on this range the linearization at
-$E^*$ is a nonnegative matrix, and a weighted largest-coordinate distance to $E^*$ contracts near
-$E^*$. -/
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
+*Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Theorem 6.1, which
+states this for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here $\mu_l$ and $\mu_p$ are
+any numbers below $1$, $\mu_a$ is any positive number, and the stability is relative to all of
+$\mathbb R^4$. The proof is derived here: on this range the linearization at $E^*$ is a nonnegative
+matrix, and a weighted largest-coordinate distance to $E^*$ contracts near $E^*$. -/
 theorem isLocallyAsymptoticallyStableOn_lpaaMap {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1)
     (hμp : μp < 1) (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa) (hR : 1 < R₀)
@@ -1320,13 +1322,14 @@ then:
 Item 2 excludes the extinction state $0$, which is a fixed point. This
 range of $R_0$ is empty unless $\mu_a < 1$.
 
-Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, arXiv:2411.14603 (2024),
-Theorem 7.1, which states that the positive steady state is globally asymptotically stable on
-this range of $R_0$, for $b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here $\mu_l$ and
-$\mu_p$ are any numbers below $1$, $\mu_a$ is any positive number, and the orbits start at every
-nonzero state of $S$, where the source's proof takes $A_2(0) > 0$. The proof is derived here: the
-mature adults satisfy a delay equation that is monotone on a box the orbit enters, and the largest
-and the smallest of four consecutive values of its solution converge to $A_2^*$. -/
+Source: S. J. Brozak, S. Peralta, T. Phan, J. D. Nagy and Y. Kuang, "Dynamics of an LPAA model for
+*Tribolium* growth: insights into population chaos", arXiv:2411.14603 (2024), Theorem 7.1, which
+states that the positive steady state is globally asymptotically stable on this range of $R_0$, for
+$b > 0$, mortalities in $(0, 1)$ and $c_1, c_2 > 0$; here $\mu_l$ and $\mu_p$ are any numbers below
+$1$, $\mu_a$ is any positive number, and the orbits start at every nonzero state of $S$, where the
+source's proof takes $A_2(0) > 0$. The proof is derived here: the mature adults satisfy a delay
+equation that is monotone on a box the orbit enters, and the largest and the smallest of four
+consecutive values of its solution converge to $A_2^*$. -/
 theorem lpaaMap_global_stability {R₀ a : ℝ} (hb : 0 < b) (hμl : μl < 1) (hμp : μp < 1)
     (hμa : 0 < μa) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hR₀ : R₀ = b * (1 - μl) * (1 - μp) / μa)
     (hR : 1 < R₀) (hR' : R₀ < min (exp 1) (exp 1 * c₁ * (1 - μa) / (c₂ * μa)))
