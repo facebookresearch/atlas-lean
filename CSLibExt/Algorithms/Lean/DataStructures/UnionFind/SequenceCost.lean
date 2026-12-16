@@ -122,12 +122,6 @@ def numFinds : List Op → ℕ
   | .find _ :: ops => numFinds ops + 1
   | .union _ _ :: ops => numFinds ops + 2
 
-/-- **Find paths are short under union by rank.** In a union-find structure built by make-set,
-find and union, every find path has at most `⌊log₂ n⌋` edges, `n` being the number of nodes. -/
-theorem findPathLength_le_log {uf : UnionFind} (h : Reachable uf) (x : ℕ) :
-    findPathLength uf x ≤ Nat.log 2 uf.size :=
-  Nat.find_min' _ (iterate_parent_log h x)
-
 private theorem step_reachable {uf : UnionFind} (h : Reachable uf) (op : Op) :
     Reachable (step uf op).1 := by
   cases op with
@@ -162,15 +156,19 @@ private theorem step_cost (uf : UnionFind) (h : Reachable uf) (op : Op) (L : ℕ
   | find x =>
       simp only [step, numMakeSet, numFinds]
       split
-      · have := findPathLength_le_log h x
+      · have : findPathLength uf x ≤ Nat.log 2 uf.size :=
+          Nat.find_min' _ (iterate_parent_log h x)
         omega
       · omega
   | union x y =>
       simp only [step, numMakeSet, numFinds]
       split
       · rename_i hxy
-        have h1 := findPathLength_le_log h x
-        have h2 := findPathLength_le_log (Reachable.find ⟨x, hxy.1⟩ h) y
+        have h1 : findPathLength uf x ≤ Nat.log 2 uf.size :=
+          Nat.find_min' _ (iterate_parent_log h x)
+        have h2 : findPathLength (uf.find ⟨x, hxy.1⟩).1 y ≤
+            Nat.log 2 (uf.find ⟨x, hxy.1⟩).1.size :=
+          Nat.find_min' _ (iterate_parent_log (Reachable.find ⟨x, hxy.1⟩ h) y)
         rw [UnionFind.find_size] at h2
         omega
       · omega

@@ -221,7 +221,7 @@ private theorem isPrimitiveRoot_untiltRoot {ε₀ : PreTilt 𝓞_ℂ_[p] p} (h�
     apply orderOf_eq_prime_pow
     · rw [untiltRoot_add_pow]
       exact hgen.ne_one hp.out.one_lt
-    · rw [PreTilt.untiltRoot_pow]
+    · rw [PreTilt.untiltRoot, PreTilt.untilt_iterate_frobeniusEquiv_symm_pow]
       exact h₀
 
 /-- For a generator `ε₀` of `ℤ_p(1)` and `ε♯ = 1`, `ε^{(k)} = (ε₀^{(k)})^b` with `b < p ^ k`. -/
@@ -231,7 +231,7 @@ private theorem exists_pow_eq_untiltRoot {ε₀ : PreTilt 𝓞_ℂ_[p] p} (h₀ 
     ∃ b < p ^ k, ε₀.untiltRoot k ^ b = ε.untiltRoot k := by
   have : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.out.ne_zero⟩
   exact (isPrimitiveRoot_untiltRoot p h₀ hgen k).eq_pow_of_pow_eq_one
-    (by rw [PreTilt.untiltRoot_pow, h])
+    (by rw [PreTilt.untiltRoot, PreTilt.untilt_iterate_frobeniusEquiv_symm_pow, h])
 
 /-- **`log [ε] = b log [ε₀] + p^k z` with `z ∈ A_max`**, when `ε^{(k)} = (ε₀^{(k)})^b` and
 `b ≤ p ^ k`: `ε ε₀^{p^k - b} = η^{p^k}` with `η♯ = 1`. -/
@@ -245,7 +245,7 @@ private theorem exists_logTeichmuller_eq_add {ε₀ : PreTilt 𝓞_ℂ_[p] p} (h
       (ε * ε₀ ^ (p ^ k - b))).untilt = 1 := by
     change (ε * ε₀ ^ (p ^ k - b)).untiltRoot k = 1
     rw [untiltRoot_mul, untiltRoot_npow, ← hb, ← pow_add, Nat.add_sub_cancel' hbk,
-      PreTilt.untiltRoot_pow, h₀]
+      PreTilt.untiltRoot, PreTilt.untilt_iterate_frobeniusEquiv_symm_pow, h₀]
   have hηp := iterate_frobeniusEquiv_symm_pow_p_pow (PreTilt 𝓞_ℂ_[p] p) p (ε * ε₀ ^ (p ^ k - b)) k
   have hηp1 : (((frobeniusEquiv (PreTilt 𝓞_ℂ_[p] p) p).symm^[k]
       (ε * ε₀ ^ (p ^ k - b))) ^ p ^ k).untilt = 1 := by rw [hηp]; exact hx1

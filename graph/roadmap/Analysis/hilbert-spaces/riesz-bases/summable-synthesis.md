@@ -1,3 +1,5 @@
-# Summability of a synthesis series
+# Absolute summability implies summability in a Banach space
 
-Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let $E$ be a Hilbert space over $\mathbb{K}$. If $(d_i)_{i \in \iota}$ is a family in $E$ with $\sum_i \|d_i\|^2 < \infty$ and $c \in \ell^2(\iota, \mathbb{K})$, then the family $(c_i d_i)_{i \in \iota}$ is summable in $E$.
+Let $E$ be a complete normed additive commutative group and let $f \colon \iota \to E$ be a
+family of elements in $E$. If the family of norms $i \mapsto \|f(i)\|$ is summable in
+$\mathbb{R}$, then $f$ is summable in $E$.

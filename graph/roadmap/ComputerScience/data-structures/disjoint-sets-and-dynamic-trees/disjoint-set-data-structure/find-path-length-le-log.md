@@ -1,6 +1,5 @@
-# Find paths are short under union by rank
+# Least witness is bounded by any satisfying natural number
 
-In a union-find structure built by make-set,
-find and union, every find path has at most $\lfloor \log_2 n \rfloor$ edges, $n$ being the
-number of nodes (an index that is not a node has a find path with no edges, and
-$\lfloor \log_2 0 \rfloor$ is read as $0$).
+Let $p$ be a decidable predicate on $\mathbb{N}$ such that there exists $n \in \mathbb{N}$
+with $p(n)$. If $m \in \mathbb{N}$ satisfies $p(m)$, then the least natural number
+satisfying $p$ is at most $m$.

@@ -120,7 +120,7 @@
 - [Untilt eq of coeff](untilt-eq-of-coeff.md)
 - [Untilt map](untilt-map.md)
 - [Untilt p Flat](untilt-p-flat.md)
-- [Untilt Root pow](untilt-root-pow.md)
+- [Untilt of iterated inverse Frobenius is a $p^n$-th root of the untilt](untilt-root-pow.md)
 - [Untilt Root succ pow](untilt-root-succ-pow.md)
 - [Untilt Root](untilt-root.md)
 - [Xi ne zero](xi-ne-zero.md)

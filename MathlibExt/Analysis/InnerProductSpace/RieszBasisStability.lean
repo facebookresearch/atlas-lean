@@ -131,12 +131,6 @@ theorem summable_norm_synthesis (d : ι → E)
     Summable fun i => ‖c i • d i‖ :=
   (summable_and_tsum_norm_smul_le d hd c).1
 
-/-- The terms of a synthesis series are summable when the coefficient sequence
-is in `ℓ²` and the synthesized family is square-summable. -/
-theorem summable_synthesis (d : ι → E) (hd : Summable fun i => ‖d i‖ ^ 2)
-    (c : ℓ²(ι, 𝕜)) : Summable fun i => c i • d i :=
-  Summable.of_norm (summable_norm_synthesis d hd c)
-
 omit [CompleteSpace E] in
 /-- Norm bound for a synthesis series, by Cauchy–Schwarz for `ℓ²`. -/
 theorem norm_tsum_smul_le (d : ι → E) (hd : Summable fun i => ‖d i‖ ^ 2)
@@ -151,12 +145,13 @@ noncomputable def synthesisLinearMap (d : ι → E)
     ℓ²(ι, 𝕜) →ₗ[𝕜] E where
   toFun c := ∑' i, c i • d i
   map_add' c c' := by
-    rw [← Summable.tsum_add (summable_synthesis d hd c) (summable_synthesis d hd c')]
+    rw [← Summable.tsum_add (Summable.of_norm (summable_norm_synthesis d hd c))
+      (Summable.of_norm (summable_norm_synthesis d hd c'))]
     refine tsum_congr fun i => ?_
     simp [add_smul]
   map_smul' a c := by
     simp only [RingHom.id_apply]
-    rw [← (summable_synthesis d hd c).tsum_const_smul a]
+    rw [← (Summable.of_norm (summable_norm_synthesis d hd c)).tsum_const_smul a]
     refine tsum_congr fun i => ?_
     simp [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_smul]
 
