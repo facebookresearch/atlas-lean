@@ -10,6 +10,7 @@ Let $U\subseteq\mathbb C^n$ be a bounded domain (nonempty, connected and open), 
 
 ## Proof depends on
 
+- [Holomorphic maps of several complex variables are analytic](../../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md): gives the analytic expansion at the fixed point.
 - [Taylor Homogeneous Part](../../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-homogeneous-part.md): after translating the fixed point to zero, single out the first nonzero term beyond degree one, componentwise.
 - [Cauchy estimates for Taylor coefficients](../../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-div-factorial-le.md): An alternative ball estimate: boundedness of the iterates on one closed ball bounds each fixed Taylor degree independently of the iterate. Lebl uses polydisc estimates; scalar Proposition 1.2.2 applies to each component.
 - [Eventually has Sum taylor Coeff](../../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): the coefficient expansion represents each component near the fixed point.
