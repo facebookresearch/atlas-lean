@@ -19,16 +19,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Band-pass frequency tuning of a facilitating–depressing synapse
 
-On positive driving rates, the derivative of the mean-field per-spike efficacy is a positive
-factor times `fPeak U τF τD - f`. Thus a peak lies in the interior exactly when the facilitation
-time satisfies `τF * (1 - U) > U * τD`. At equality the peak rate is zero, not an interior peak.
+We derive the band-pass threshold and the peak-rate formula `fPeak U τF τD` from the continuous
+mean-field equations for a synapse with both facilitation and depression. At positive rates `f`,
+the derivative of per-spike efficacy is a positive factor times `fPeak U τF τD - f`. The peak
+is therefore interior exactly when `τF * (1 - U) > U * τD`; at equality its rate is zero.
 
 ## References
 
 * [M. Tsodyks, K. Pawelzik and H. Markram, *Neural networks with dynamic synapses*
-  (§2)][tsodyks1998dynamic].
+  (§3, Eq. (3.1))][tsodyks1998dynamic] gives the continuous mean-field equations. Section 2
+  treats steady states for periodic spike trains.
 * [P. Dayan and L. F. Abbott, *Theoretical Neuroscience*
-  (Ch. 5, §5.8)][dayan2001theoretical].
+  (Ch. 5, §5.8)][dayan2001theoretical] provides background on facilitation and depression,
+  treating them separately.
 -/
 
 namespace WantedExt.Biology.TsodyksMarkramBandpassWanted
