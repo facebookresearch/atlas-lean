@@ -4,14 +4,15 @@ Orthogonal axes of a quadratic contact graph give directions at a single point. 
 
 ## Expansion
 
-- A regular curve $c$ on a smooth surface with local unit normal $N$ is a line of curvature exactly when $(N\circ c)'$ is everywhere a scalar multiple of $c'$: with $S=-dN$ that scalar is the negative of the principal curvature along the tangent.
-- Near a point where $k_1<k_2$, the two eigenvalues are smooth and the eigenspaces form smooth line fields. For instance $(S-k_2 I)/(k_1-k_2)$ projects onto the first line. This construction singles out no line where the two values meet.
-- The integral curves of these transverse fields give local curvature coordinates: through each nearby point there is one local leaf of each family, and the two coordinate velocities are perpendicular. No global curvature chart is asserted.
-- If reflection in a plane preserves a surface and the surface meets the plane transversely along a regular arc, the arc is a curvature line: at a fixed point the reflection preserves the tangent quadratic form and separates the direction along the arc from its perpendicular in the tangent plane.
-- Suppose two smooth surfaces with unit normals $N_1,N_2$ share a regular curve along which $\langle N_1,N_2\rangle$ is constant. The curve is principal on one if and only if it is principal on the other. This includes parallel normals: in that case $N_2=\pm N_1$ along the curve with constant sign.
-- In particular a regular curve shared with a plane or round sphere at constant normal angle follows a principal direction on the other surface, since every tangent direction is principal on the plane or sphere.
-- Suppose instead that **every** point of a smooth regular surface is umbilic. On a connected chart $X(u,v)$ with a chosen unit normal, write $S=\lambda I$, where $\lambda=\tfrac12\operatorname{tr} S$ is smooth. Commuting the mixed derivatives in $N_u=-\lambda X_u$ and $N_v=-\lambda X_v$ gives $\lambda_v X_u=\lambda_u X_v$. Independence of the two chart velocities forces both partial derivatives of $\lambda$ to vanish. Thus the signed value is constant on the chart, not just equal in the two directions at each point.
-- Each connected component of a smooth embedded boundaryless surface in three-space that is everywhere umbilic is an **open subset** of one affine plane or one round sphere. In the zero case the normal is locally constant; otherwise $X+N/\lambda$ is locally constant and the radius is $1/|\lambda|$. Changing the local normal changes both signs, not the centre or the radius. Overlapping charts have the same supporting plane or sphere, and the local map into that model has full rank. No global normal or completeness is assumed; second countability gives at most countably many components.
+- Prove that a regular curve $c$ on a smooth surface with local unit normal $N$ is a line of curvature if and only if $(N\circ c)'=-k c'$, where $k$ is the signed principal curvature along its tangent for the [shape operator](../smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/second-fundamental-form-and-gauss-map.md) $S=-dN$ (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that the two principal eigenvalues $k_1<k_2$ of a smooth surface are smooth near a point where they are distinct (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that on a region where $k_1<k_2$, the two principal [eigenspaces](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md) form smooth line fields, with projection onto the first given by $(S-k_2 I)/(k_1-k_2)$ for the shape operator $S$ and identity $I$ (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that the shape operator has no distinguished principal eigenline at an [umbilic](quadratic-contact.md) (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that near a point with distinct principal curvatures there are local curvature coordinates whose coordinate curves are the unique local leaves of the two principal line fields and whose coordinate velocities are perpendicular (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that a regular arc along which a smooth surface meets a plane transversely is a curvature line if reflection in that plane preserves the surface (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that a regular curve shared by two smooth surfaces with unit normals $N_1,N_2$ and constant $\langle N_1,N_2\rangle$ is principal on one surface if and only if it is principal on the other (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that along a shared regular curve $c:I\to\mathbb R^3$, where $I$ is an interval, parallel smooth unit normals $N_1,N_2$ satisfy $N_2=\varepsilon N_1$ for a constant $\varepsilon\in\{-1,1\}$ (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
+- Prove that a regular curve shared by a smooth surface and a plane or round sphere at constant normal angle is a curvature line on the smooth surface (not covered in Paulin, 2025, solution of Exercise E.93, pp. 359–360).
 
 ## Depends on
 
@@ -21,6 +22,8 @@ Orthogonal axes of a quadratic contact graph give directions at a single point. 
 ## Proof depends on
 
 - [Inverse function theorem in equal dimensions](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
+- [Constancy of the common curvature on an umbilic chart](umbilic-curvature-constancy.md)
+- [Classification of everywhere umbilic surfaces](umbilic-surface-classification.md)
 
 ## Sources
 
