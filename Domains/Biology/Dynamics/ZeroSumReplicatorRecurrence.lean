@@ -266,10 +266,13 @@ local notation "𝕩" => (![1 / 3, 1 / 3, 1 / 3, 0] : Fin 4 → ℝ)
    payoff block matrix is antisymmetric, with a Nash equilibrium $p$ whose coordinates are all
    positive. Along every solution $x$ of the replicator equation from a profile with positive
    coordinates, $\sum_i \mathrm{KL}(p_i \,\|\, x_i(t))$ is constant and every coordinate stays
-   above some $\delta > 0$. The dynamics are Poincaré recurrent: for every open set $U$ of
-   profiles and Lebesgue-almost every point $y$ of cumulative-payoff space with
-   $f^{-1}(y) \in U$, every solution from $f^{-1}(y)$ returns to $U$ at infinitely many integer
-   times.
+   above some $\delta > 0$. The dynamics are Poincaré recurrent. Here, if player $i$ has the
+   actions $0, 1, \dots, m_i$, cumulative-payoff space consists of the real vectors
+   $y = (y_{i,k})$ with $k < m_i$, and $f^{-1}(y)$ is the profile with
+   $f^{-1}(y)_{i,0} = 1/S_i(y)$ and $f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where
+   $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. Poincaré recurrence means that for every open set $U$ of
+   profiles and Lebesgue-almost every $y$ with $f^{-1}(y) \in U$, every solution from
+   $f^{-1}(y)$ returns to $U$ at infinitely many integer times.
 2. *Collapse (Theorem 6, Lemma 3).* Let $A$ be an antisymmetric $n \times n$ matrix ($n \ge 1$)
    with no Nash equilibrium whose coordinates are all positive. Some Nash equilibrium $z$ has
    $z_k > 0$ or $(Az)_k < 0$ for every $k$. For such a $z$ and every solution $x$ from a point
@@ -281,9 +284,10 @@ local notation "𝕩" => (![1 / 3, 1 / 3, 1 / 3, 0] : Fin 4 → ℝ)
    replicator dynamics conserve volume in cumulative-payoff space if and only if
    $A_{ab} = B_{ab} + A_{bb}$ for an antisymmetric matrix $B$. In that case the flow in
    cumulative-payoff space preserves Lebesgue measure, and the dynamics are Poincaré recurrent
-   if and only if $A$ has a Nash equilibrium whose coordinates are all positive. Without one,
-   along every solution from an interior point of the simplex each coordinate outside the
-   support of a Nash equilibrium of maximal support tends to $0$.
+   if and only if $A$ has a Nash equilibrium whose coordinates are all positive. Without one, if
+   the support of every Nash equilibrium lies in the support of $p$, then along every solution
+   from an interior point of the simplex each coordinate outside the support of $p$ tends to
+   $0$.
 4. *Periodicity (Theorem 9).* If $A$ is an antisymmetric $3 \times 3$ matrix with a Nash
    equilibrium whose coordinates are all positive, every solution from an interior point of the
    simplex is periodic.
@@ -304,8 +308,8 @@ Tucker's strict complementarity theorem and has maximal support.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory* (§5, Theorems 5–7, Lemmas 1–3 and the
-example after Theorem 7; §6, Theorem 9; Appendices B–D)][boone2019darwin], which attributes
-Theorem 6 and Lemma 3 to Akin. -/
+example after Theorem 6, p. 13; §6, Theorem 9; Appendices B–D)][boone2019darwin], which
+attributes Theorem 6 and Lemma 3 to Akin and Losert (1984). -/
 theorem zeroSum_replicator_recurrence_or_collapse :
     (∀ {V : Type} [Fintype V] {m : V → ℕ} (G : PolymatrixGame V m)
         (p : ∀ i, Fin (m i + 1) → ℝ), IsZeroSum G → IsPolymatrixNash G p →

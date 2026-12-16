@@ -21,7 +21,8 @@ import Mathlib.Tactic.NormNum
   dichotomy for games whose dynamics conserve volume.
 * In the antisymmetric game `!![0, 1; -1, 0]` the first strategy dominates, so no Nash
   equilibrium has positive coordinates, `(1, 0)` has maximal support, and the frequency of the
-  second strategy tends to `0` along every interior solution.
+  second strategy tends to `0` along every interior solution. Its one-population dynamics
+  conserve volume but are not Poincaré recurrent.
 -/
 
 namespace DomainsTest.Biology.Dynamics.ZeroSumReplicatorRecurrence
@@ -96,5 +97,13 @@ example {x : ℝ → Fin 2 → ℝ} (hx : IsSolution (fun y => dom *ᵥ y) x) (h
   · fin_cases k
     · simp
     · exact absurd (dom_isNash hq) hk.ne'
+
+-- Its one-population dynamics conserve volume but are not Poincaré recurrent.
+example : ¬ IsPoincareRecurrent (⟨fun _ _ => dom⟩ : PolymatrixGame Unit fun _ => 1) := by
+  have h3 := zeroSum_replicator_recurrence_or_collapse.2.2.1 (n := 1) dom
+  have hV := h3.1.2 ⟨dom, dom_antisymm, fun a b => by fin_cases b <;> simp [dom]⟩
+  rw [(h3.2 hV).2.1]
+  rintro ⟨p, hp, hpos⟩
+  exact (hpos 1).ne' (dom_isNash hp)
 
 end DomainsTest.Biology.Dynamics.ZeroSumReplicatorRecurrence

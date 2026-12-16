@@ -30,9 +30,9 @@ fourth strategy is absent.
 
 ## References
 
-* V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
-  evolutionary and algorithmic game theory*, arXiv:1910.01334 (2019), Section 5 (the example after
-  Theorem 7).
+* [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
+  evolutionary and algorithmic game theory* (§5.2, the example after Theorem 6,
+  p. 13)][boone2019darwin]
 -/
 
 @[expose] public section
@@ -68,15 +68,15 @@ theorem isNash_iff (p : Fin 4 → ℝ) : IsNash 𝔸 p ↔ p = 𝕩 := by
   constructor
   · intro hp
     have h0 : -p 1 + p 2 + 10 * p 3 ≤ 0 := by
-      have := IsNash.mulVec_nonpos antisymm hp 0
+      have := mulVec_nonpos_of_isNash antisymm hp 0
       rw [mulVec_eq] at this
       exact this
     have h1 : p 0 - p 2 + 10 * p 3 ≤ 0 := by
-      have := IsNash.mulVec_nonpos antisymm hp 1
+      have := mulVec_nonpos_of_isNash antisymm hp 1
       rw [mulVec_eq] at this
       exact this
     have h2 : -p 0 + p 1 + 10 * p 3 ≤ 0 := by
-      have := IsNash.mulVec_nonpos antisymm hp 2
+      have := mulVec_nonpos_of_isNash antisymm hp 2
       rw [mulVec_eq] at this
       exact this
     have hs := hp.1.2

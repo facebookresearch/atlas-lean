@@ -255,19 +255,22 @@ section Polymatrix
 
 variable {V : Type*} [Fintype V] {m : V → ℕ}
 
-/-- **Zero-sum polymatrix game.** A polymatrix game with self-loops is zero-sum when its payoff
-block matrix is antisymmetric: `A^{i,j}_{a,b} = -A^{j,i}_{b,a}` for all players `i, j` and actions
-`a, b`. In particular every self-loop game `A^{i,i}` is antisymmetric.
+/-- **Zero-sum polymatrix game.** Let $G$ be a polymatrix game with self-loops, with payoff
+matrices $A^{i,j}$ whose rows are the actions of player $i$ and whose columns are the actions of
+player $j$. It is zero-sum when its payoff block matrix is antisymmetric:
+$A^{i,j}_{a,b} = -A^{j,i}_{b,a}$ for all players $i, j$, actions $a$ of $i$ and actions $b$ of
+$j$. In particular every self-loop game $A^{i,i}$ is antisymmetric.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory* (§3.1)][boone2019darwin]. -/
 def IsZeroSum (G : PolymatrixGame V m) : Prop :=
   ∀ i j a b, G.payoffs i j a b = -G.payoffs j i b a
 
-/-- **Solution of polymatrix replicator dynamics.** `x` solves the replicator equation
-`x_{i,a}' = x_{i,a} (u_{i,a}(x) - ∑_b x_{i,b} u_{i,b}(x))` of the polymatrix game `G` for all
-times `t ≥ 0`, where `u_{i,a}(x) = ∑_j (A^{i,j} x_j)_a` is the payoff of action `a` of player
-`i`.
+/-- **Solution of polymatrix replicator dynamics.** Let $G$ be a polymatrix game with payoff
+matrices $A^{i,j}$, and write $u_{i,a}(x) = \sum_j (A^{i,j} x_j)_a$ for the payoff of action $a$
+of player $i$ at the profile $x$. A curve $x$ of profiles solves the replicator equation
+$x_{i,a}' = x_{i,a} \bigl(u_{i,a}(x) - \sum_b x_{i,b} \, u_{i,b}(x)\bigr)$ of $G$ at all times
+$t \ge 0$.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory* (§3.2, (3))][boone2019darwin]. -/
@@ -277,9 +280,11 @@ structure IsPolymatrixSolution (G : PolymatrixGame V m) (x : ℝ → ∀ i, Fin 
   hasDerivAt : ∀ i a t, 0 ≤ t → HasDerivAt (fun s => x s i a)
     (x t i a * (actionPayoff G (x t) i a - ∑ b, x t i b * actionPayoff G (x t) i b)) t
 
-/-- **Nash equilibrium of a polymatrix game.** `p` is a profile of mixed strategies, one for each
-player, and no player earns more by switching to another mixed strategy `q` while the others keep
-playing `p`: `∑_a q_a u_{i,a}(p) ≤ ∑_a p_{i,a} u_{i,a}(p)`.
+/-- **Nash equilibrium of a polymatrix game.** Let $G$ be a polymatrix game, and write
+$u_{i,a}(p)$ for the payoff of action $a$ of player $i$ at the profile $p$. A profile $p$ of mixed
+strategies, one for each player, is a Nash equilibrium if no player $i$ earns more by switching
+to another mixed strategy $q$ while the others keep playing $p$:
+$\sum_a q_a \, u_{i,a}(p) \le \sum_a p_{i,a} \, u_{i,a}(p)$.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory* (§3.1)][boone2019darwin]. -/
@@ -288,14 +293,18 @@ def IsPolymatrixNash (G : PolymatrixGame V m) (p : ∀ i, Fin (m i + 1) → ℝ)
     ∀ i (q : Fin (m i + 1) → ℝ), (∀ a, 0 ≤ q a) → ∑ a, q a = 1 →
       ∑ a, q a * actionPayoff G p i a ≤ ∑ a, p i a * actionPayoff G p i a
 
-/-- **Poincaré recurrence of polymatrix replicator dynamics.** For every open set `U` of
-profiles, Lebesgue-almost every point `y` of cumulative-payoff space whose profile `f⁻¹(y)` lies
-in `U` has the following property: every solution of the replicator equation of `G` from `f⁻¹(y)`
-returns to `U` at infinitely many integer times.
+/-- **Poincaré recurrence of polymatrix replicator dynamics.** Let $G$ be a polymatrix game in
+which player $i$ has the actions $0, 1, \dots, m_i$. Its cumulative-payoff space is the space of
+real vectors $y = (y_{i,k})$, one coordinate for each player $i$ and each $k < m_i$. Write
+$f^{-1}(y)$ for the profile with $f^{-1}(y)_{i,0} = 1/S_i(y)$ and
+$f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. The replicator
+dynamics of $G$ are Poincaré recurrent if, for every open set $U$ of profiles and
+Lebesgue-almost every $y$ with $f^{-1}(y) \in U$, every solution of the replicator equation of $G$
+from $f^{-1}(y)$ returns to $U$ at infinitely many integer times.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
-cycles in evolutionary and algorithmic game theory* (§3.3)][boone2019darwin], which
-measures volume in cumulative-payoff space. -/
+cycles in evolutionary and algorithmic game theory* (§3.3)][boone2019darwin]. The source
+measures volume in cumulative-payoff space (§3.2, and the proof of Theorem 5 in §5.1, p. 11). -/
 def IsPoincareRecurrent (G : PolymatrixGame V m) : Prop :=
   ∀ U : Set (∀ i, Fin (m i + 1) → ℝ), IsOpen U →
     ∀ᵐ y ∂(volume (α := CumulativePayoff V m)), fromCumulative y ∈ U →

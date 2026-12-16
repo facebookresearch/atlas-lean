@@ -25,8 +25,8 @@ determinant `0`, whose interior orbits are closed.
 
 ## References
 
-* V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
-  evolutionary and algorithmic game theory*, arXiv:1910.01334 (2019), Section 6 (Theorem 9).
+* [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
+  evolutionary and algorithmic game theory* (§6, Theorem 9)][boone2019darwin]
 -/
 
 @[expose] public section

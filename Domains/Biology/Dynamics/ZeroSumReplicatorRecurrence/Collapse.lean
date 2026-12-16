@@ -24,7 +24,7 @@ For an antisymmetric matrix game `A` (a symmetric zero-sum game), Tucker's stric
 complementarity gives a Nash equilibrium `z` such that every strategy is either played by `z` or
 earns strictly less than `0` against it. If `A` has no interior Nash equilibrium, the relative
 entropy of `z` with respect to an interior solution of the replicator equation strictly
-decreases, and every strategy outside the support of a Nash equilibrium of maximal support dies
+decreases, and every strategy outside the support of a maximal-support Nash equilibrium dies
 out.
 
 * `hasDerivAt_relEntropy_of_strictComplementarity`: the corrected strict decrease of the relative
@@ -34,9 +34,8 @@ out.
 
 ## References
 
-* V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
-  evolutionary and algorithmic game theory*, arXiv:1910.01334 (2019), Section 5 (Lemma 3 and
-  Theorem 6).
+* [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
+  evolutionary and algorithmic game theory* (§5.2, Lemma 3 and Theorem 6)][boone2019darwin]
 -/
 
 @[expose] public section
@@ -65,7 +64,7 @@ theorem dotProduct_mulVec_self (hA : ∀ i j, A i j = -A j i) (u : Fin n → ℝ
 
 -- A Nash equilibrium `p` of an antisymmetric matrix game gives every strategy a payoff of at most
 -- `0`: `(A p)_j ≤ 0`.
-theorem IsNash.mulVec_nonpos (hA : ∀ i j, A i j = -A j i) {p : Fin n → ℝ} (hp : IsNash A p)
+theorem mulVec_nonpos_of_isNash (hA : ∀ i j, A i j = -A j i) {p : Fin n → ℝ} (hp : IsNash A p)
     (j : Fin n) : (A *ᵥ p) j ≤ 0 := by
   have h := hp.2 (Pi.single j 1) ⟨fun i => by
     by_cases hij : i = j <;> simp [hij], by simp⟩
@@ -198,13 +197,13 @@ theorem exists_isNash_strictComplementarity [NeZero n] (hA : ∀ i j, A i j = -A
 theorem pos_of_isNash_of_strictComplementarity (hA : ∀ i j, A i j = -A j i) {z p : Fin n → ℝ}
     (hz : IsNash A z) (hzc : ∀ k, 0 < z k ∨ (A *ᵥ z) k < 0) (hp : IsNash A p) {k : Fin n}
     (hk : 0 < p k) : 0 < z k := by
-  have hApz : ∀ j, (A *ᵥ z) j ≤ 0 := IsNash.mulVec_nonpos hA hz
+  have hApz : ∀ j, (A *ᵥ z) j ≤ 0 := mulVec_nonpos_of_isNash hA hz
   have hle : p ⬝ᵥ A *ᵥ z ≤ 0 :=
     Finset.sum_nonpos fun j _ => mul_nonpos_of_nonneg_of_nonpos (hp.1.1 j) (hApz j)
   have hge : 0 ≤ p ⬝ᵥ A *ᵥ z := by
     rw [dotProduct_mulVec_swap hA, neg_nonneg]
     exact Finset.sum_nonpos fun j _ =>
-      mul_nonpos_of_nonneg_of_nonpos (hz.1.1 j) (IsNash.mulVec_nonpos hA hp j)
+      mul_nonpos_of_nonneg_of_nonpos (hz.1.1 j) (mulVec_nonpos_of_isNash hA hp j)
   have hzero : ∀ j ∈ Finset.univ, p j * (A *ᵥ z) j = 0 :=
     (Finset.sum_eq_zero_iff_of_nonpos fun j _ =>
       mul_nonpos_of_nonneg_of_nonpos (hp.1.1 j) (hApz j)).1 (le_antisymm hle hge)
@@ -249,7 +248,7 @@ theorem hasDerivAt_relEntropy_of_strictComplementarity (hA : ∀ i j, A i j = -A
         (not_lt.2 (hall i))⟩
     have hrest : ∑ j ∈ Finset.univ.erase k, x t j * (A *ᵥ z) j ≤ 0 :=
       Finset.sum_nonpos fun j _ =>
-        mul_nonpos_of_nonneg_of_nonpos (hpos j).le (IsNash.mulVec_nonpos hA hz j)
+        mul_nonpos_of_nonneg_of_nonpos (hpos j).le (mulVec_nonpos_of_isNash hA hz j)
     rw [dotProduct, ← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
     nlinarith [hpos k]
 
