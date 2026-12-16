@@ -21,7 +21,6 @@ Then $\max_{a} Q^*(x,a) = V^*(x)$ for every state $x$, $TQ^* = Q^*$, and every Q
 - [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 - [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Contraction](../../q-form-bellman-operator/q-bellman-contracting.md)
 
 ## Expansion
 
