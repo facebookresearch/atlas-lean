@@ -5,10 +5,10 @@ Let $d \ge 1$, $n \ge 1$, and $\eta > 0$, and let $E \in \mathbb{R}^{(d+1) \time
 Consider the masked single-head residual linear self-attention update
 
 $$
-\tilde{E} = E + W_P W_V E \cdot \frac{1}{n} M E^\top W_K^\top W_Q E, \qquad M = \begin{pmatrix} I_n & 0 \\ 0 & 0 \end{pmatrix} \in \mathbb{R}^{(n+1) \times (n+1)},
+\tilde{E} = E + W_P W_V E \cdot \frac{1}{n} M E^\top W_K^\top W_Q E, \qquad M = \begin{pmatrix} I_n & 0 \\ 0 & 0 \end{pmatrix} \in \mathbb{R}^{(n+1) \times (n+1)}.
 $$
 
-which masks out the query column from acting as a key/value. Choose the block matrices
+Choose the block matrices
 
 $$
 W_K^\top W_Q = \begin{pmatrix} I_d & 0 \\ 0 & 0 \end{pmatrix}, \qquad W_P W_V = \begin{pmatrix} 0 & 0 \\ 0 & \eta \end{pmatrix} \in \mathbb{R}^{(d+1) \times (d+1)}.
