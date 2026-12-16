@@ -62,7 +62,7 @@ source's events $\max_j |q_j(S) - a_j| \ge \alpha$ and $\max_j |a_j - q_j(P)| > 
 "for some round $j$", so both are empty when $k = 0$.
 
 Source: C. Jung, K. Ligett, S. Neel, A. Roth, S. Sharifi-Malvajerdi, M. Shenfeld, "A New Analysis
-of Differential Privacy's Generalization Guarantees", ITCS (2020), arXiv:1909.03577, Definitions
+of Differential Privacy's Generalization Guarantees", ITCS (2020), arXiv:1909.03577v2, Definitions
 2.1 and 2.2, Lemmas 3.2–3.4 and Theorem 3.5. The source states Theorem 3.5 for every $c > 0$; the
 declaration states it for $0 < c \le 1$. The source's $1/n$ presupposes $n \ge 1$. The source's
 proofs are written for discrete distributions and do not prove the cases $\alpha < 0$,

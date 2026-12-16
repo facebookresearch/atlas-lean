@@ -18,7 +18,7 @@ An analyst and a mechanism interact for `k` rounds. The mechanism holds data `x 
 rounds, and the mechanism answers `a_j : R` from `x`, that transcript and `q_j`. Randomized
 analysts and mechanisms are families of kernels, and the law of the transcript of `k` rounds is a
 kernel from the data to `Fin k → Q × R`. This models the interaction of Algorithm 1 of Jung,
-Ligett, Neel, Roth, Sharifi-Malvajerdi and Shenfeld (arXiv:1909.03577, Section 2), whose analyst
+Ligett, Neel, Roth, Sharifi-Malvajerdi and Shenfeld (arXiv:1909.03577v2, Section 2), whose analyst
 is randomized and whose mechanism may be stateful.
 
 * `AdaptiveDataAnalysis.transcript A M k`: the transcript kernel of `k` rounds, by recursion on
@@ -50,7 +50,7 @@ $(q, a)$, for $h$ drawn from the transcript kernel of $j$ rounds at $x$, $q \sim
 $a \sim M_j(x, h, q)$.
 
 Source: C. Jung, K. Ligett, S. Neel, A. Roth, S. Sharifi-Malvajerdi, M. Shenfeld, "A New Analysis
-of Differential Privacy's Generalization Guarantees", ITCS (2020), arXiv:1909.03577, Section 2,
+of Differential Privacy's Generalization Guarantees", ITCS (2020), arXiv:1909.03577v2, Section 2,
 Algorithm 1. -/
 noncomputable def transcript (A : (j : ℕ) → Kernel (Fin j → Q × R) Q)
     (M : (j : ℕ) → Kernel ((D × (Fin j → Q × R)) × Q) R) :
