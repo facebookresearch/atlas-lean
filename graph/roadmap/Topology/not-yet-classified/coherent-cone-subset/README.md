@@ -11,7 +11,7 @@
 - [Cone Weight marking](cone-weight-marking.md)
 - [Image](image.md)
 - [Image maximum](image-maximum.md)
-- [Image mono](image-mono.md)
+- [Monotonicity of finite-set images under inclusion](image-mono.md)
 - [Cone Image Functor](cone-image-functor.md)
 - [Cone Image](cone-image.md)
 - [Cone Image vertices](cone-image-vertices.md)

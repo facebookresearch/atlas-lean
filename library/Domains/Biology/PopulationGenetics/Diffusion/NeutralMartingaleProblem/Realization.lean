@@ -29,7 +29,6 @@ to the existing kernel and semigroup.  No second realization is constructed.
 
 ## Main results
 
-* `stronglyAdapted_naturalFiltration`: the realization is adapted to it.
 * `map_modifiedState`, `map_modifiedState_pair_of_lt`: one- and two-time laws
   are given by the neutral transition kernel.
 * `integral_modifiedState`: `E_x[f (X_t)] = wfSemigroup t f x` for continuous
@@ -190,16 +189,11 @@ noncomputable def naturalFiltration (x : I) :
   Filtration.natural (modifiedProcess x)
     fun t => (measurable_modifiedProcess x t).stronglyMeasurable
 
-/-- The realization is adapted to its natural filtration. -/
-theorem stronglyAdapted_naturalFiltration (x : I) :
-    StronglyAdapted (naturalFiltration x) (modifiedProcess x) :=
-  Filtration.stronglyAdapted_natural _
-
 /-- Each past value is measurable for the natural filtration at a later time. -/
 theorem measurable_modifiedProcess_naturalFiltration (x : I) {s t : NNReal}
     (hst : s ≤ t) :
     Measurable[naturalFiltration x t] (modifiedProcess x s) :=
-  ((stronglyAdapted_naturalFiltration x s).mono
+  ((Filtration.stronglyAdapted_natural _ s).mono
     ((naturalFiltration x).mono hst)).measurable
 
 /-! ### Absorbing initial states -/

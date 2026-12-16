@@ -1,4 +1,4 @@
-# Complete Score stops iff
+# Monotonicity equivalence of the real logarithm on positive reals
 
-Stopping comparison in §2.3. For positive scores, nonincrease of the score is equivalent
-to nonincrease of its logarithm. This criterion does not assert that it is eventually met.
+Let $x, y \in \mathbb{R}$ satisfy $0 < x$ and $0 < y$. Then $\log x \le \log y$ if and only if
+$x \le y$.
