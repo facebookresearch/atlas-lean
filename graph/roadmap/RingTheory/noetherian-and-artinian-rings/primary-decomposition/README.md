@@ -19,6 +19,7 @@ is always $(x,y)$.
 - [Primary ideals and their specified radicals](primary-ideal.md)
 - [The least prime containing a primary ideal](least-prime.md)
 - [Finite intersections with a common primary radical](intersection.md)
+- [Finite intersections with a common primary radical in a commutative semiring](is-primary-finset-inf-and-radical-finset.md)
 - [The colon of an ideal by an element](colon-by-an-element.md)
 - [Colons of a primary ideal](colon-of-primary.md)
 

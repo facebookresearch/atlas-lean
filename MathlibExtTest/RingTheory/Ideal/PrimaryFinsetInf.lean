@@ -28,7 +28,20 @@ example :
   exact Ideal.isPrimary_finsetInf_and_radical_finsetInf_eq hP ⟨0, by simp⟩
     fun _ _ ↦ ⟨hP.isPrimary, hP.radical⟩
 
-/-- The nonemptiness hypothesis cannot be dropped: the empty intersection is the whole ring,
-which is not primary. -/
-example {A ι : Type*} [CommRing A] (Q : ι → Ideal A) : ¬ ((∅ : Finset ι).inf Q).IsPrimary :=
-  fun h ↦ (Ideal.isPrimary_iff.1 h).1 Finset.inf_empty
+/-- The general theorem applies in a commutative semiring that is not a ring: the prime ideal
+`(2)` of `ℕ` is `(2)`-primary, so it applies to the family constant at `(2)` over `{0, 1, 2}`. -/
+example :
+    ((Finset.range 3).inf fun _ ↦ Ideal.span {(2 : ℕ)}).IsPrimary ∧
+      ((Finset.range 3).inf fun _ ↦ Ideal.span {(2 : ℕ)}).radical = Ideal.span {(2 : ℕ)} := by
+  have hP : (Ideal.span {(2 : ℕ)}).IsPrime :=
+    (Ideal.span_singleton_prime two_ne_zero).2 Nat.prime_two.prime
+  exact Ideal.isPrimary_finsetInf_and_radical_finsetInf_eq_of_radical_eq ⟨0, by simp⟩
+    fun _ _ ↦ ⟨hP.isPrimary, hP.radical⟩
+
+/-- The nonemptiness hypothesis of the general theorem cannot be dropped: the empty family meets
+the other hypothesis vacuously, but its intersection is the whole semiring, which is not
+primary. -/
+example {A ι : Type*} [CommSemiring A] (P : Ideal A) (Q : ι → Ideal A) :
+    ¬ ∀ E : Finset ι, (∀ i ∈ E, (Q i).IsPrimary ∧ (Q i).radical = P) →
+      (E.inf Q).IsPrimary ∧ (E.inf Q).radical = P :=
+  fun h ↦ (Ideal.isPrimary_iff.1 (h ∅ (by simp)).1).1 Finset.inf_empty
