@@ -23,6 +23,7 @@ $$
 
 ## Expansion
 
+- Prove that $X^n-Y^n=\sum_{j=0}^{n-1}X^{n-1-j}(X-Y)Y^{j}$ for bounded operators $X,Y$ on $H$ (Teschl, 2014, §5.3, proof of Theorem 5.11, p. 155).
 - Prove that if bounded operators $T_n$ on $H$ satisfy $\|T_n\|\le C$ and $T_n\psi\to T\psi$ for $\psi$ in a dense subset, then $T_n\to T$ strongly (Teschl, 2014, §1.6, Lemma 1.14(iii), p. 57).
 
 ## Related topics
