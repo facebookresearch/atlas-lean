@@ -111,10 +111,6 @@ def ffc_floodFill (B : Set (Site 2)) (seed : Site 2) : Set (Site 2) :=
 @[simp] theorem ffc_mem_floodFill {B : Set (Site 2)} {seed z : Site 2} :
     z ∈ ffc_floodFill B seed ↔ (ffc_offSupportLattice B).Reachable seed z := Iff.rfl
 
-theorem ffc_seed_mem_floodFill (B : Set (Site 2)) (seed : Site 2) :
-    seed ∈ ffc_floodFill B seed :=
-  SimpleGraph.Reachable.refl _
-
 theorem ffc_floodFill_offSupport {B : Set (Site 2)} {seed : Site 2} (hseed : seed ∉ B)
     {z : Site 2} (hz : z ∈ ffc_floodFill B seed) : z ∉ B := by
   rw [ffc_mem_floodFill] at hz
@@ -138,7 +134,7 @@ theorem ffc_floodFill_path_connected_offSupport {B : Set (Site 2)} {seed : Site 
 theorem ffc_floodFill_self_offSupport_walk {B : Set (Site 2)} {seed : Site 2} (hseed : seed ∉ B)
     {z : Site 2} (hz : z ∈ ffc_floodFill B seed) :
     ∃ p : (hypercubicLattice 2).Walk seed z, ∀ w ∈ p.support, w ∉ B :=
-  ffc_floodFill_path_connected_offSupport hseed (ffc_seed_mem_floodFill B seed) hz
+  ffc_floodFill_path_connected_offSupport hseed (SimpleGraph.Reachable.refl _) hz
 
 theorem ffc_floodFill_step {B : Set (Site 2)} {seed z w : Site 2}
     (hz : z ∈ ffc_floodFill B seed) (hadj : (hypercubicLattice 2).Adj z w)
@@ -158,8 +154,8 @@ theorem ffc_engine_nonvacuous :
   have htgt : (![1, 0] : Site 2) ∉ B := by
     simp only [hB, Set.mem_ofPred_eq]; intro h; have := congrFun h 0; simp at this
   have hmem : (![1, 0] : Site 2) ∈ ffc_floodFill B (![0, 0] : Site 2) :=
-    ffc_floodFill_step (ffc_seed_mem_floodFill B _) hadj hseed htgt
-  exact ffc_floodFill_path_connected_offSupport hseed (ffc_seed_mem_floodFill B _) hmem
+    ffc_floodFill_step (SimpleGraph.Reachable.refl _) hadj hseed htgt
+  exact ffc_floodFill_path_connected_offSupport hseed (SimpleGraph.Reachable.refl _) hmem
 
 theorem ffc_floodFill_reachable_in_barrier {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     {seed : Site 2} (hseed : seed ∉ Vc.support) {x y : Site 2}

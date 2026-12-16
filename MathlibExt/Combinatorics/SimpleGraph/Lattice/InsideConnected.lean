@@ -218,10 +218,6 @@ def offSupportComponent {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) (seed
     {seed z : Site 2} :
     z ∈ offSupportComponent Vc seed ↔ (offSupport Vc).Reachable seed z := Iff.rfl
 
-theorem seed_mem_offSupportComponent {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    (seed : Site 2) : seed ∈ offSupportComponent Vc seed :=
-  SimpleGraph.Reachable.refl _
-
 theorem offSupportComponent_subset_interior {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     {seed : Site 2} (hseed : seed ∈ jec_leftRegion Vc) (hsoff : seed ∉ Vc.support) :
     offSupportComponent Vc seed ⊆ jec_leftRegion Vc := by
