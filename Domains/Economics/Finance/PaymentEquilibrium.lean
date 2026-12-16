@@ -50,7 +50,7 @@ equilibria with senior debt and costly liquidation, which the theorem's docstrin
 ## References
 
 * L. Eisenberg and T. H. Noe, *Systemic Risk in Financial Systems*, Management Science 47(2)
-  (2001), 236–249 (not read).
+  (2001), 236–249 (not read; unverified).
 * P. Glasserman and H. P. Young, *Contagion in Financial Networks*, Journal of Economic
   Literature 54(3) (2016), 779–831, as deposited in LSE Research Online (the version read): §5
   and §5.1.
@@ -96,7 +96,8 @@ for every $i$, where $t^+ = \max(t, 0)$: $p_i$ is the total payment of instituti
 $a_{ij} p_i$ goes to institution $j$.
 
 Source: introduced here, for the clearing vectors of L. Eisenberg and T. H. Noe, *Systemic Risk
-in Financial Systems*, Management Science 47(2) (2001), 236–249 (not read), as presented by
+in Financial Systems*, Management Science 47(2) (2001), 236–249 (not read; unverified),
+as presented by
 P. Glasserman and H. P. Young, *Contagion in Financial Networks*, Journal of Economic Literature
 54(3) (2016), 779–831, as deposited in LSE Research Online (the version read): §5, equation (3)
 (p. 795), and §5.1, equation (6) (p. 796), which state it for nonnegative outside assets,
@@ -312,7 +313,7 @@ A. Tahbaz-Salehi, *Systemic Risk and Stability in Financial Networks*, American 
 (p. 572), its existence part, which are stated there for $\zeta < 1$ and $v > 0$, and the
 remark after Definition 2 (p. 571) that payment equilibria generalize the clearing vectors of
 L. Eisenberg and T. H. Noe, *Systemic Risk in Financial Systems*, Management Science 47(2) (2001),
-236–249 (not read). -/
+236–249 (not read; unverified). -/
 theorem exists_isPaymentEquilibrium_and_isPaymentEquilibrium_zero_iff (y : ι → ι → ℝ)
     (hy : ∀ i j, i ≠ j → 0 ≤ y i j) (c z : ι → ℝ) (ζ : ℝ) :
     (∀ v A : ℝ, ∃ x ℓ, IsPaymentEquilibrium y c z v ζ A x ℓ) ∧
