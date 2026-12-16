@@ -40,7 +40,7 @@ example : ¬ IsSZumkeller 2 := by
 -- At α = 3 the proper divisors 5, 15, and 60 have squared sum 3850, half the total.
 example : ((120 : ℕ).divisors.card : ℚ) / ∑ d ∈ (120 : ℕ).divisors, 1 / (d : ℚ) ^ 2 <
     512 / 3 := by
-  apply harmonicMeanSq_lt_of_isSZumkeller_mersenne 3 120 (by decide) (by decide)
+  apply harmonicMeanSq_lt_of_isSZumkeller_mersenne 3 120 (by decide)
   exact ⟨{5, 15, 60}, by decide, by decide, by decide, by decide⟩
 
 -- An entire even residue class is excluded by the divisibility condition.
