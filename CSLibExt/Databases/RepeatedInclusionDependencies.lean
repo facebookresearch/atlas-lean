@@ -41,9 +41,9 @@ it a rind holds only when its two sides repeat at the same positions.
 
 ## References
 
-* S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  p. 192 (projection onto a sequence of attributes), Definition 9.1.1, p. 193, and
-  Exercise 9.4, p. 212.
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (p. 192,
+  projection onto a sequence of attributes; Definition 9.1.1, p. 193; Exercise 9.4,
+  p. 212)][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -59,8 +59,8 @@ values, $k \in \mathbb N$ and $c_1, \dots, c_k \in A$ attributes, repeats allowe
 a set $r$ of rows $t : A \to V$ onto the sequence $(c_1, \dots, c_k)$ is the set of the tuples
 $(t(c_1), \dots, t(c_k))$ for $t \in r$.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-p. 192. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(p. 192)][abiteboul1995foundations]. -/
 def sequenceProjection {A : Type*} {k : ℕ} (cols : Fin k → A) (r : Set (A → V)) :
     Set (Fin k → V) := (fun t => t ∘ cols) '' r
 
@@ -79,8 +79,8 @@ $R$ and $T$ (possibly equal), a common length $k \in \mathbb N$, a sequence $A_1
 attributes of $R$ and a sequence $B_1, \dots, B_k$ of attributes of $T$. Unlike in an inclusion
 dependency, either sequence may repeat attributes.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Exercise 9.4, p. 212. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 9.4, p. 212)][abiteboul1995foundations]. -/
 structure RIND (S : RelationalSchema) where
   /-- Relation from which projected rows must be matched. -/
   source : S.Name
@@ -98,8 +98,8 @@ name $R$ a set $I(R)$ of rows, finite or infinite. It satisfies the rind
 $R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ when the projection of $I(R)$ onto the sequence
 $(A_1, \dots, A_k)$ is contained in the projection of $I(T)$ onto the sequence $(B_1, \dots, B_k)$.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Exercise 9.4, p. 212. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 9.4, p. 212)][abiteboul1995foundations]. -/
 def RIND.HoldsIn (σ : RIND S) (I : S.Instance V) : Prop :=
   sequenceProjection σ.lhs (I σ.source) ⊆ sequenceProjection σ.rhs (I σ.target)
 
@@ -107,8 +107,9 @@ def RIND.HoldsIn (σ : RIND S) (I : S.Instance V) : Prop :=
 $R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ if and only if for every row $t \in I(R)$ some row
 $s \in I(T)$ has $t(A_i) = s(B_i)$ for every $i \in \{1, \dots, k\}$.
 
-Source: derived here, from the definition of rinds in S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995, Exercise 9.4, p. 212. -/
+Source: derived here, from the definition of rinds in [S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995 (Exercise 9.4, p. 212)][abiteboul1995foundations].
+-/
 theorem RIND.holdsIn_iff_exists_row (σ : RIND S) (I : S.Instance V) :
     σ.HoldsIn I ↔ ∀ t ∈ I σ.source, ∃ s ∈ I σ.target, ∀ i, t (σ.lhs i) = s (σ.rhs i) := by
   constructor
@@ -123,9 +124,9 @@ theorem RIND.holdsIn_iff_exists_row (σ : RIND S) (I : S.Instance V) :
 $R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$, whose two sequences repeat no attribute, read as
 the rind with the same relation names and the same two sequences.
 
-Source: derived here; inclusion dependencies are Definition 9.1.1 (p. 193) and rinds are defined in
-Exercise 9.4 (p. 212) of S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
-Addison-Wesley, 1995. -/
+Source: derived here; inclusion dependencies and rinds are defined in [S. Abiteboul, R. Hull and
+V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (Definition 9.1.1, p. 193, and
+Exercise 9.4, p. 212)][abiteboul1995foundations]. -/
 def IND.toRIND (d : IND S) : RIND S := ⟨d.source, d.target, d.arity, d.lhs, d.rhs⟩
 
 /-- **An inclusion dependency and its rind hold in the same instances.** For every inclusion
@@ -140,8 +141,8 @@ Source: derived here. -/
 inclusion dependencies and $\sigma$ a rind. Then $F$ implies $\sigma$ over $V$ when every instance
 over $V$, finite or infinite, that satisfies every member of $F$ also satisfies $\sigma$.
 
-Source: derived here; compare the implication in Exercise 9.4(a) (p. 212) of S. Abiteboul, R. Hull
-and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995. -/
+Source: derived here; compare the implication in [S. Abiteboul, R. Hull and V. Vianu, *Foundations
+of Databases*, Addison-Wesley, 1995 (Exercise 9.4(a), p. 212)][abiteboul1995foundations]. -/
 def RIND.ImpliedBy (V : Type*) (F : Set (IND S)) (σ : RIND S) : Prop :=
   ∀ I : S.Instance V, (∀ d ∈ F, d.HoldsIn I) → σ.HoldsIn I
 
@@ -215,8 +216,8 @@ $R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$. If $F$ implies $\sigma$ over 
 has the same repetition pattern on both sides: for all $i, j \in \{1, \dots, k\}$, $A_i = A_j$ if
 and only if $B_i = B_j$.
 
-Source: derived here, for Exercise 9.4(a) (p. 212) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 9.4(a), p. 212)][abiteboul1995foundations]. -/
 theorem RIND.samePattern_of_impliedBy [Infinite V] {F : Set (IND S)} {σ : RIND S}
     (h : σ.ImpliedBy V F) : σ.SamePattern := by
   have hrow := (σ.holdsIn_iff_exists_row _).1
@@ -275,8 +276,8 @@ theorem RIND.eq_of_mem_firstPositions {σ : RIND S} {i j : Fin σ.arity}
     (hi : i ∈ σ.firstPositions) (hj : j ∈ σ.firstPositions) (h : σ.lhs i = σ.lhs j) : i = j :=
   le_antisymm (mem_firstPositions.1 hi j h.symm) (mem_firstPositions.1 hj i h)
 
-/-- **The first positions in increasing order.** For a rind whose first positions are
-$p_1 < \dots < p_m$, the map $\ell \mapsto p_\ell$ from $\{1, \dots, m\}$ to the positions
+/-- **The first positions in increasing order.** For a rind of length $k$ whose first positions
+are $p_1 < \dots < p_m$, the map $\ell \mapsto p_\ell$ from $\{1, \dots, m\}$ to the positions
 $\{1, \dots, k\}$.
 
 Source: derived here. -/
@@ -328,8 +329,9 @@ Source: derived here. -/
 
 /-- **A rind with the same pattern on both sides is equivalent to its inclusion dependency.** Let
 $\sigma$ be a rind with the same repetition pattern on both sides. Then for every set $W$ of values
-and every instance $I$ over $W$, the instance $I$ satisfies the inclusion dependency of $\sigma$
-defined above if and only if it satisfies $\sigma$.
+and every instance $I$ over $W$, the instance $I$ satisfies the inclusion dependency obtained by
+retaining, on both sides, the first occurrence positions of the left attributes of $\sigma$ if and
+only if it satisfies $\sigma$.
 
 Source: derived here. -/
 theorem RIND.toIND_holdsIn_iff (σ : RIND S) (h : σ.SamePattern) {W : Type*}
@@ -358,10 +360,10 @@ instances, finite or infinite, then some inclusion dependency from $R$ to $T$ is
 exactly the instances that satisfy $\sigma$, over every set $W$ of values (the sets $W$ range over
 one universe of types, of any level).
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Exercise 9.4(a), p. 212; the formulation with implication over all instances, finite or infinite,
-over an arbitrary infinite set of values, with equivalence over every set of values, is derived
-here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 9.4(a), p. 212)][abiteboul1995foundations]; the formulation with implication over all
+instances, finite or infinite, over an arbitrary infinite set of values, with equivalence over every
+set of values, is derived here. -/
 theorem RIND.exists_ind_equiv_of_impliedBy [Infinite V] {F : Set (IND S)} {σ : RIND S}
     (h : σ.ImpliedBy V F) :
     ∃ d : IND S, d.source = σ.source ∧ d.target = σ.target ∧
@@ -376,9 +378,10 @@ values of the lowest universe of types, on all instances, finite or infinite, th
 dependency from $R$ to $T$ is satisfied by exactly the instances that satisfy $\sigma$, over every
 set $W$ of values (the sets $W$ range over one universe of types, of any level).
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Exercise 9.4(a), p. 212; the formulation with implication over all instances, finite or infinite,
-over every set of values, with equivalence over every set of values, is derived here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 9.4(a), p. 212)][abiteboul1995foundations]; the formulation with implication over all
+instances, finite or infinite, over every set of values, with equivalence over every set of values,
+is derived here. -/
 theorem RIND.exists_ind_equiv_of_forall_impliedBy {F : Set (IND S)} {σ : RIND S}
     (h : ∀ V : Type, σ.ImpliedBy V F) :
     ∃ d : IND S, d.source = σ.source ∧ d.target = σ.target ∧
