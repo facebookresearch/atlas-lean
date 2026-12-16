@@ -130,15 +130,6 @@ theorem toBoundedContinuousFunction_apply (T : 𝓜(ℂ, C₀(X, ℂ))) (x : X) 
 /-- Let `X` be a regular locally compact topological space. The coefficient algebra is `C₀(X,ℂ)`
 with its supremum norm, and its multipliers are bounded complex-linear double centralizers.
 
-The existing BCF norm of the recovered function is bounded by the multiplier norm. -/
-theorem norm_toBoundedContinuousFunction_le (T : 𝓜(ℂ, C₀(X, ℂ))) :
-    ‖toBoundedContinuousFunction T‖ ≤ ‖T‖ :=
-  BoundedContinuousFunction.norm_ofNormedAddCommGroup_le
-    (continuous_scalarFunction T) (norm_nonneg T) (norm_scalarFunction_le T)
-
-/-- Let `X` be a regular locally compact topological space. The coefficient algebra is `C₀(X,ℂ)`
-with its supremum norm, and its multipliers are bounded complex-linear double centralizers.
-
 The recovered bounded function gives the left multiplier action. -/
 theorem fst_apply_toBoundedContinuousFunction
     (T : 𝓜(ℂ, C₀(X, ℂ))) (f : C₀(X, ℂ)) (x : X) :

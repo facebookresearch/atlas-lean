@@ -1,6 +1,6 @@
-# Coefficient Complex d eq zero
+# Non-consecutive differentials of a chain complex built from a sequence vanish
 
-Let R be commutative, L an R-Lie algebra and M a left
-L-module whose Lie action is compatible with its R-module structure.
-Every differential between degrees i,j with i≠j+1 is zero;
-only consecutive descending degrees carry the coefficient boundary.
+Let $(X_n)_{n \in \mathbb{N}}$ be a sequence of objects in a category with zero morphisms,
+with morphisms $d_n \colon X_{n+1} \to X_n$ satisfying $d_{n+1} \circ d_n = 0$. In the
+associated $\mathbb{N}$-indexed chain complex, the differential from degree $i$ to degree
+$j$ is $0$ whenever $i \ne j + 1$.

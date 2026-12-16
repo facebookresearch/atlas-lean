@@ -1,7 +1,7 @@
-# Has Exact Colimits Of Shape of add Comm Grp
+# Exactness of colimits reflected along a limit- and colimit-preserving functor
 
-For a ring R and a category J, assume additive groups
-in carrier universe v have colimits of shape J and that this
-colimit functor preserves finite limits.
-Then ModuleCat^v(R) has exact colimits of shape J.
-The scalar universe of R is independent of v.
+Let $\mathcal{C}$ and $\mathcal{D}$ be categories with colimits of shape $J$, where
+$\mathcal{C}$ has finite limits and colimits of shape $J$ in $\mathcal{D}$ are exact
+(commute with finite limits). If $F \colon \mathcal{C} \to \mathcal{D}$ preserves and
+reflects finite limits and preserves colimits of shape $J$, then colimits of shape $J$ in
+$\mathcal{C}$ are exact.

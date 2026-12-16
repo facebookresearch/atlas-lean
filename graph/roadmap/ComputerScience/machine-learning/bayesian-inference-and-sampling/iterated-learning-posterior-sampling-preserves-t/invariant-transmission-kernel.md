@@ -1,3 +1,5 @@
-# The prior is invariant under the transmission kernel
+# A reversible Markov kernel leaves its measure invariant
 
-Let $H$ be a finite set of hypotheses with prior $\pi$, $D$ a finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis $h$. The prior is an invariant distribution of the transmission kernel of iterated learning, viewed as a Markov kernel on $H$ with the discrete measurable structure; this follows from reversibility.
+Let $\alpha$ be a measurable space, $\kappa$ a Markov kernel from $\alpha$ to $\alpha$,
+and $\pi$ a measure on $\alpha$. If $\kappa$ is reversible with respect to $\pi$, then
+$\pi$ is invariant under $\kappa$.
