@@ -1,12 +1,12 @@
 # Spectral norm of planted-clique noise is O(sqrt n)
 
-There is an absolute constant $C>0$ such that for every $n \ge 1$, every planted set $S$ and every $t > 0$, the noise matrix $W$ of $G(n,1/2,S)$ satisfies
+There is an absolute constant $C>0$ such that for every $n \ge 1$, every planted set $S \subseteq \{1,\dots,n\}$ and every $t > 0$, the noise matrix $W$ of $G(n,1/2,S)$ satisfies
 
 $$
 \Pr\bigl[\|W\|_{2 \to 2} > C(\sqrt n + t)\bigr] \le 4e^{-t^2};
 $$
 
-in particular $\Pr\bigl[\|W\|_{2 \to 2} > 2C\sqrt n\bigr] \le 4e^{-n}$.
+and $\Pr\bigl[\|W\|_{2 \to 2} > 2C\sqrt n\bigr] \le 4e^{-n}$. Here $G(n,1/2,S)$ is the [planted clique model](planted-clique-model.md) on the vertices $1,\dots,n$ conditioned on the planted set $S$: the random graph in which every pair of distinct vertices of $S$ is an edge and every other pair of distinct vertices is an edge independently with probability $1/2$. The noise matrix $W$ is the $n \times n$ matrix whose diagonal and $S \times S$ block are zero and whose other entries are $+1$ for an edge and $-1$ for a nonedge of the graph.
 
 ## Sources
 
