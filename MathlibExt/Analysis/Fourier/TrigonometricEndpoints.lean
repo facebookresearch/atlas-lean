@@ -76,8 +76,8 @@ theorem exists_trigonometric_approx_of_endpoints_eq {f : ℝ → ℂ} (hf : Cont
   rwa [dist_eq_norm, hF hx, heval] at h
 
 /-- **Sharp error threshold for trigonometric approximation with an endpoint mismatch.**
-For continuous $f:[-\pi,\pi]\to\mathbb C$, a finite trigonometric polynomial has pointwise error
-strictly below $E$ throughout the closed interval if and only if
+For continuous $f:[-\pi,\pi]\to\mathbb C$ and real $E$, there are $N\ge0$ and complex $c_k$ with
+$|f(x)-\sum_{k=-N}^N c_ke^{ikx}|<E$ for all $x\in[-\pi,\pi]$ if and only if
 $E>|f(\pi)-f(-\pi)|/2$. This concerns strict tolerances and does not assert attainment at equality.
 
 Source: Arbitrarily accurate approximation for matching endpoints is posed as an exercise in
