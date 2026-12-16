@@ -312,7 +312,6 @@ theorem mergeHi_target_peel
     {target oldMerged newMerged block : List alpha}
     {oldRemaining newRemaining : Nat}
     (hold : oldRemaining = newRemaining + block.length)
-    (_htarget : oldRemaining ≤ target.length)
     (hnewLength : newMerged.length = newRemaining)
     (holdTarget : oldMerged = target.take oldRemaining)
     (hpeel : oldMerged = newMerged ++ block) :
@@ -684,7 +683,7 @@ theorem MergeHiSemanticCursorInvariant.peelBlock
         ((mergeHiRightEntries call).take next.nb)).length = next.na + next.nb := by
     simp only [stableEntryMerge, List.length_merge, hnewLeftLength,
       hnewRightLength]
-  rcases mergeHi_target_peel hcount (by simpa [htargetLength] using holdBound)
+  rcases mergeHi_target_peel hcount
       hnewMergedLength
       h.remainingTarget hpeel with ⟨hremaining, hassemble⟩
   have hfilledBefore :
@@ -1285,7 +1284,6 @@ theorem MergeHiPrepared.semanticInitial
     rw [mergeHiTargetEntries_length_of_geometry lt hgeometry]
   rcases mergeHi_target_peel (block := [leftLast]) (oldRemaining := call.na + call.nb)
       (newRemaining := (call.na - 1) + call.nb) (by simp; omega)
-      (by rw [mergeHiTargetEntries_length_of_geometry lt hgeometry])
       hnewMergedLength htargetWhole hpure with ⟨hremaining, hassemble⟩
   have hcurrentFrame : SortSlice.EqualOutsideRange call.state.data copied.data
       call.ssa.toNat (call.na + call.nb) :=
