@@ -24,15 +24,18 @@ $\Lambda_R(n; \mathcal H, \ell) = \sum_{d \mid P_{\mathcal H}(n),\, d \le R} \la
 $P_{\mathcal H}(n) = \prod_{h \in \mathcal H} (n + h)$ and
 $\lambda_d = \mu(d) (\log (R/d))^{k + \ell} / (k + \ell)!$ for $1 \le d \le R$.
 `gpySieveWeights` constructs the coefficients $\lambda_d$, the detection weights
-$\Lambda_R(n; \mathcal H, \ell)$ and their squares.
+$\Lambda_R(n; \mathcal H, \ell)$ and their squares. `gpySieveCoefficient` and `gpySieveDetector`
+define the coefficients and the detection weights for every finite set of integers and all
+parameters.
 
 ## Implementation notes
 
 * The coefficients are defined by cases, with $\lambda_0 = 0$ and $\lambda_d = 0$ for $d > R$,
   and the detection weight sums them over $1 \le d \le \lfloor R \rfloor$; the defining
   equations then hold by unfolding.
-* The construction does not use the admissibility of $\mathcal H$, the relation $k = |\mathcal H|$,
-  or the bounds $k \ge 2$ and $R \ge 2$; the definition keeps them as part of the setting.
+* `gpySieveWeights` is built from `gpySieveCoefficient` and `gpySieveDetector`, which are defined
+  for all data. It keeps the admissibility of $\mathcal H$, the relation $k = |\mathcal H|$ and the
+  bounds $k \ge 2$ and $R \ge 2$ as part of its statement without using them.
 
 ## References
 
@@ -50,6 +53,38 @@ namespace MetaMathlibExt
 def gpyTupleProduct (H : Finset ℤ) (n : ℤ) : ℤ :=
   ∏ h ∈ H, (n + h)
 
+/-- **Goldston–Pintz–Yıldırım sieve coefficients.** For natural numbers $k$ and $\ell$, a real
+number $R$ and a natural number $d$, the coefficient $\lambda_d$ is
+$\mu(d) (\log (R/d))^{k + \ell} / (k + \ell)!$ when $1 \le d \le R$, where $\mu$ is the Möbius
+function, and $0$ otherwise; in particular $\lambda_0 = 0$. It is defined for every $k$, $\ell$
+and $R$.
+
+Source: introduced here, for the summands of the weights of [D. A. Goldston, J. Pintz and
+C. Y. Yıldırım, *Primes in tuples I* (arXiv version 1, Section 2, (2.13))][goldston2005primes],
+stated there inside a sum over divisors, with $k$ the size of a tuple of integers. -/
+noncomputable def gpySieveCoefficient (k : ℕ) (R : ℝ) (l : ℕ) (d : ℕ) : ℝ :=
+  if d = 0 then 0 else if (d : ℝ) ≤ R then
+    ((ArithmeticFunction.moebius d : ℤ) : ℝ) / ((k + l).factorial : ℝ) *
+      (Real.log (R / (d : ℝ))) ^ (k + l) else 0
+
+/-- **Goldston–Pintz–Yıldırım detection weights.** For a finite set $\mathcal H$ of integers,
+natural numbers $k$ and $\ell$, a real number $R$ and an integer $n$, the detection weight
+$\Lambda_R(n; \mathcal H, \ell)$ is the sum of $\mu(d) (\log (R/d))^{k + \ell} / (k + \ell)!$
+over the natural numbers $1 \le d \le \lfloor R \rfloor$ that divide
+$P_{\mathcal H}(n) = \prod_{h \in \mathcal H} (n + h)$, where $\mu$ is the Möbius function. It is
+defined for every $\mathcal H$, $k$, $\ell$ and $R$.
+
+Source: introduced here, for the weights $\Lambda_R(n; \mathcal H, \ell)$ of
+[D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I* (arXiv version 1, Section 2,
+(2.1), (2.8) and (2.13))][goldston2005primes], stated there for a set of $k$ distinct integers
+between $1$ and $h$. -/
+noncomputable def gpySieveDetector (H : Finset ℤ) (k : ℕ) (R : ℝ) (l : ℕ) (n : ℤ) : ℝ :=
+  ∑ d ∈ (Finset.Icc (1 : ℕ) ⌊R⌋₊).filter (fun (d : ℕ) => (d : ℤ) ∣ gpyTupleProduct H n),
+    gpySieveCoefficient k R l d
+
+-- The four hypotheses describe the setting and are not used: the coefficients and the detection
+-- weights are `gpySieveCoefficient` and `gpySieveDetector`, which are defined for all data.
+set_option linter.unusedVariables false in
 /-- **Goldston–Pintz–Yıldırım one-dimensional Selberg sieve weights.** Let
 $\mathcal{H} \subset \mathbb{Z}$ be an admissible finite set of $k \ge 2$ distinct integers,
 let $R \ge 2$ be a real truncation level, and let $\ell \in \mathbb{Z}_{\ge 0}$ (a natural
@@ -79,6 +114,7 @@ these weights, not defining conditions, and are not part of this definition.
 Source: D. A. Goldston, J. Pintz, and C. Y. Yıldırım, *Primes in tuples I*,
 Ann. of Math. (2) 170 (2009), no. 2, 819–862, Section 2, (2.1), (2.8) and (2.13); Section 3,
 (3.1)–(3.3), <https://doi.org/10.4007/annals.2009.170.819>. -/
+@[nolint unusedArguments]
 public noncomputable def gpySieveWeights (H : Finset ℤ) (k : ℕ) (hk : H.card = k)
     (hadm : IsAdmissibleFinset H) (hk2 : 2 ≤ k)
     (R : ℝ) (hR : 2 ≤ R) (l : ℕ) :
@@ -91,20 +127,8 @@ public noncomputable def gpySieveWeights (H : Finset ℤ) (k : ℕ) (hk : H.card
         ∑ d ∈ (Finset.Icc (1 : ℕ) ⌊R⌋₊).filter
           (fun (d : ℕ) => (d : ℤ) ∣ gpyTupleProduct H n), data.1 d) ∧
       (∀ n : ℤ, data.2.2 n = (data.2.1 n) ^ 2) } :=
-  -- The coefficients, with `λ₀ := 0`, and the detection weights summed over the divisors up to `R`.
-  let coeff : ℕ → ℝ := fun d => if d = 0 then 0 else if (d : ℝ) ≤ R then
-    ((ArithmeticFunction.moebius d : ℤ) : ℝ) / ((k + l).factorial : ℝ) *
-      (Real.log (R / (d : ℝ))) ^ (k + l) else 0
-  let detector : ℤ → ℝ := fun n => ∑ d ∈ (Finset.Icc (1 : ℕ) ⌊R⌋₊).filter
-    (fun (d : ℕ) => (d : ℤ) ∣ gpyTupleProduct H n), coeff d
-  ⟨(coeff, detector, fun n => detector n ^ 2), by
-    have _ := hk
-    have _ := hadm
-    have _ := hk2
-    have _ := hR
-    refine ⟨rfl, fun d hd => ?_, fun _ => rfl, fun _ => rfl⟩
-    simp only [coeff]
-    exact ite_eq_right hd.ne'⟩
+  ⟨(gpySieveCoefficient k R l, gpySieveDetector H k R l, fun n => gpySieveDetector H k R l n ^ 2),
+    rfl, fun _ hd => ite_eq_right hd.ne', fun _ => rfl, fun _ => rfl⟩
 
 end MetaMathlibExt
 

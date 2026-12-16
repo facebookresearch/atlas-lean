@@ -16,7 +16,9 @@ public import MathlibExt.NumberTheory.GPYSieveWeights
 The twin-prime set $\{0, 2\}$ is admissible, since it misses the residue class of $1$ modulo every
 prime, so the hypotheses of `gpySieveWeights` hold together. For it, with $R = 2$ and $\ell = 0$:
 $\lambda_0 = 0$, $\lambda_1 = (\log 2)^2 / 2 \ne 0$, $\lambda_3 = 0$ because $3 > R$, and every
-weight $w_n$ is nonnegative.
+weight $w_n$ is nonnegative. The general coefficients and detection weights take data that
+`gpySieveWeights` excludes: with $k = \ell = 0$ and $R = 1$, $\lambda_1 = 1$, and the detection
+weight of the empty set is $1$ at every integer.
 -/
 
 @[expose] public noncomputable section
@@ -59,5 +61,13 @@ example : twinWeights.1.1 3 = 0 := by
 example (n : ℤ) : 0 ≤ twinWeights.1.2.2 n := by
   rw [twinWeights.2.2.2.2 n]
   exact sq_nonneg _
+
+-- Outside the hypotheses of `gpySieveWeights` (`k = 0`, `R = 1`): `λ₁ = (log 1)⁰ / 0! = 1`.
+example : gpySieveCoefficient 0 1 0 1 = 1 := by
+  simp [gpySieveCoefficient]
+
+-- The empty set, which `gpySieveWeights` excludes: `P(n) = 1`, so the detection weight is `λ₁ = 1`.
+example (n : ℤ) : gpySieveDetector ∅ 0 1 0 n = 1 := by
+  simp [gpySieveDetector, gpySieveCoefficient, gpyTupleProduct, Finset.filter_singleton]
 
 end MathlibExtTest.NumberTheory.GPYSieveWeights
