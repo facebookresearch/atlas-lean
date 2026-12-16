@@ -22,7 +22,6 @@ the fundamental group of the closed orientable surface of genus $g$. The domino 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [The domino problem is undecidable on orbit graphs of expanding substitutions](domino-problem-undecidable-orbit-graphs.md)
 - [The domino problem is undecidable on the surface group of genus two](domino-problem-undecidable-genus-two.md)
-- [Decidability of the domino problem is invariant under commensurability](domino-problem-commensurability-invariant.md)
 
 ## Expansion
 
@@ -31,6 +30,7 @@ For $g = 1$, $G_1 \cong \mathbb{Z}^2$ and the domino problem is the Wang tiling 
 - Prove that $G_1 \cong \mathbb{Z}^2$ (stated without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1).
 - Prove that the domino problem of $G_1$ is equivalent to the Wang tiling problem (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1, citing Berger, 1966).
 - Prove that the surface groups $G_g$ for $g \ge 2$ are pairwise commensurable (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1, citing Climenhaga and Katok, From Groups to Geometry and Back, 2017, Proposition 6.7).
+- Prove that commensurable finitely generated groups have domino problems with the same decidability status (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1, citing Berthé and Rigo (eds.), *Sequences, Groups, and Number Theory*, 2018, Corollary 9.53).
 
 ## Sources
 

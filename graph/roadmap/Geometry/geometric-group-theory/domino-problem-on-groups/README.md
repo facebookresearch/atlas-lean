@@ -13,4 +13,3 @@ The pages describe tilings of finitely generated groups by local rules and compa
 - [Every infinite finitely generated branch group has an SFT with no computable configuration](branch-groups-sft-nonzero-medvedev-degree.md)
 - [The domino problem is undecidable on orbit graphs of expanding substitutions](domino-problem-undecidable-orbit-graphs.md)
 - [The domino problem is undecidable on the surface group of genus two](domino-problem-undecidable-genus-two.md)
-- [Decidability of the domino problem is invariant under commensurability](domino-problem-commensurability-invariant.md)
