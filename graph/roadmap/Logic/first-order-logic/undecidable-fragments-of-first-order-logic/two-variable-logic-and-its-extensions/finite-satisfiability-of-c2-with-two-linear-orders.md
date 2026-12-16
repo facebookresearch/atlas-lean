@@ -15,7 +15,7 @@ The source states the theorem as Corollary 3.3 (p. 4) and draws it as a conclusi
 
 The page adds the sets of symbols and the coding of sentences, which the source does not fix.
 
-The source's claims beyond the statement above. Its abstract (p. 1) says that finite satisfiability of $\mathrm{C}^2$ with one linear order is NExpTime-complete, even when the successor relation of that order is present, and that $\mathrm{C}^2$ with one linear order and further binary predicate symbols and emptiness of multicounter automata reduce to each other by elementary reductions. Its introduction (Section 1, p. 2) says the same of $\mathrm{C}^2$ with one linear order and one additional binary predicate symbol, so that this finite satisfiability problem is decidable but as hard as reachability in vector addition systems.
+The source's claims beyond the statement above. Its abstract (p. 1) says that finite satisfiability of $\mathrm{C}^2$ with one linear order is NExpTime-complete, even when the successor relation of that order is present, and that $\mathrm{C}^2$ with one linear order and further binary predicate symbols and emptiness of multicounter automata reduce to each other by elementary reductions. Its introduction (Section 1, p. 2) says the same of $\mathrm{C}^2$ with one linear order and one additional binary predicate symbol, so that this finite satisfiability problem is decidable, with complexity equal to that of reachability for vector addition systems.
 
 ## Depends on
 
