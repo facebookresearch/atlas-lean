@@ -41,6 +41,14 @@ of the formula that the assignment falsifies. At a node querying `x`, a child wh
 not mention the literal of `x` that its branch falsifies is used as it is, and otherwise the two
 children's clauses are resolved on `x`. The tree has depth at most the number of variables
 queried, and at most `2 ^ (k + 1) - 1` nodes for `k` queried variables.
+
+## References
+
+* [S. F. de Rezende, N. Fleming, D. A. Janett, J. Nordström and S. Pang, *Truly Supercritical
+  Trade-offs for Resolution, Cutting Planes, Monotone Circuits, and Weisfeiler–Leman*
+  (§1.2, p. 2)][derezende2024supercritical]
+* [A. A. Razborov, *A New Kind of Tradeoffs in Propositional Proof
+  Complexity*][razborov2016tradeoffs] (not read; unverified)
 -/
 
 @[expose] public section
