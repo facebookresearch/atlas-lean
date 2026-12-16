@@ -42,9 +42,9 @@ The equality $\omega^*=1$ refers to the supremum and does not assert that a stra
 
 ## Expansion
 
-- Define a $C$-diagonally dominant question distribution (the source's Section 2.2).
-- Define the synchronous quantum value of a synchronous game (the source's Section 2.2).
-- Prove that if a synchronous game with a $C$-diagonally dominant question distribution has $\omega^*\ge 1-\varepsilon$, then its synchronous quantum value is at least $1-O((\varepsilon/C)^{1/4})$ (Marrakchi and de la Salle 2023; the source's Theorem 2.4).
+- Define a [probability distribution](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $\pi$ on $Q\times Q$ to be $C$-diagonally dominant, for a constant $C>0$, if $\pi(q,q)\ge C\max\bigl\{\sum_{q'\in Q}\pi(q,q'),\ \sum_{q'\in Q}\pi(q',q)\bigr\}$ for every $q\in Q$ (Mančinska, Spaas, Spirig and Vernooij, 2025, §2.2).
+- Define the synchronous quantum value $\omega^*_s(\mathcal G)$ of a synchronous game $\mathcal G$ as the supremum of the winning probabilities over all synchronous quantum strategies, those whose correlation satisfies $p(a,a'\mid q,q)=0$ for every $q\in Q$ and all answers $a\ne a'$ (Mančinska, Spaas, Spirig and Vernooij, 2025, §2.2).
+- Prove that if a synchronous game with a $C$-diagonally dominant question distribution has $\omega^*\ge 1-\varepsilon$, then its synchronous quantum value is at least $1-O((\varepsilon/C)^{1/4})$ (used without proof in Mančinska, Spaas, Spirig and Vernooij, 2025, Theorem 2.4, citing A. Marrakchi and M. de la Salle, “Almost synchronous correlations and Tomita–Takesaki theory”, 2023).
 
 ## Sources
 
