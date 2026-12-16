@@ -193,65 +193,65 @@ structure DefinitionData (Ω : Type*) (N : ℕ) where
   w : ℝ → EReal
 
 /-- **Utility maximization with random endowments.** The object consists of the
-nonnegative wealth families `𝓧(x)`, maximality and acceptability, the constrained
-families `𝓧(x,q)`, their feasible interior `𝓚`, the conjugate
-`V(y) = sup_{z > 0} (U(z) - zy)` for `y ≥ 0`, including
-`V(0) = sup_{z > 0} U(z)`, the primal value
-`u(x,q) = sup_{X ∈ 𝓧(x,q)} E[U(X_T + ⟨q,f⟩)]` for `(x,q) ∈ 𝓚`,
-the relative interior `𝓛` of
-`{(y,r) | xy + ⟨q,r⟩ ≥ 0 for every (x,q) ∈ 𝓚}`, the price set
-`𝓟 = {p | (1,p) ∈ 𝓛}`, the supermartingale deflators `𝓨(y)` and, for
-`(y,r) ∈ 𝓛`, their terminal-budget constrained subfamilies `𝓨(y,r)`, and
-the values `v(y,r) = inf_{Y ∈ 𝓨(y,r)} E[V(Y_T)]` for `(y,r) ∈ 𝓛` and
-`w̃(y) = inf_{Y ∈ 𝓨(y)} E[V(Y_T)]` for `y > 0`.
-The definition imposes no conditions on `u` outside `𝓚`, on `𝓨(y,r)` or `v`
-outside `𝓛`, on `w̃` for `y ≤ 0`, or on `V` for `y < 0`.
-Here `𝓨(y)`, for every real `y`, consists of `Y` nonnegative simultaneously
-at all times in `[0,T]` almost surely, with `Y₀ = y` almost surely, such that
-the stopped product `XY` is a supermartingale for every `X ∈ 𝓧(1)`;
-this includes integrability at every time. For `(y,r) ∈ 𝓛`, membership in
-`𝓨(y,r)` means membership in `𝓨(y)` and additionally
-`E[Y_T (X_T + ⟨q,f⟩)] ≤ xy + ⟨q,r⟩` for every `(x,q) ∈ 𝓚` and
-`X ∈ 𝓧(x,q)`. The constrained wealth family consists of acceptable processes
-starting at `x` almost surely with `X_T + ⟨q,f⟩ ≥ 0` almost surely;
-`𝓚` is the ordinary topological interior of the set of positions for which
-this family is nonempty. The interior defining `𝓛` is relative to the
+nonnegative wealth families $\mathcal{X}(x)$, maximality and acceptability, the constrained
+families $\mathcal{X}(x,q)$, their feasible interior $\mathcal{K}$, the conjugate
+$V(y) = \sup_{z > 0} (U(z) - zy)$ for $y \ge 0$, including
+$V(0) = \sup_{z > 0} U(z)$, the primal value
+$u(x,q) = \sup_{X \in \mathcal{X}(x,q)} \mathbb{E}[U(X_T + \langle q,f\rangle)]$ for $(x,q) \in \mathcal{K}$,
+the relative interior $\mathcal{L}$ of
+$\{(y,r) \mid xy + \langle q,r\rangle \ge 0 \text{ for every } (x,q) \in \mathcal{K}\}$, the price set
+$\mathcal{P} = \{p \mid (1,p) \in \mathcal{L}\}$, the supermartingale deflators $\mathcal{Y}(y)$ and, for
+$(y,r) \in \mathcal{L}$, their terminal-budget constrained subfamilies $\mathcal{Y}(y,r)$, and
+the values $v(y,r) = \inf_{Y \in \mathcal{Y}(y,r)} \mathbb{E}[V(Y_T)]$ for $(y,r) \in \mathcal{L}$ and
+$\tilde w(y) = \inf_{Y \in \mathcal{Y}(y)} \mathbb{E}[V(Y_T)]$ for $y > 0$.
+The definition imposes no conditions on $u$ outside $\mathcal{K}$, on $\mathcal{Y}(y,r)$ or $v$
+outside $\mathcal{L}$, on $\tilde w$ for $y \le 0$, or on $V$ for $y < 0$.
+Here $\mathcal{Y}(y)$, for every real $y$, consists of $Y$ nonnegative simultaneously
+at all times in $[0,T]$ almost surely, with $Y_0 = y$ almost surely, such that
+the stopped product $XY$ is a supermartingale for every $X \in \mathcal{X}(1)$;
+this includes integrability at every time. For $(y,r) \in \mathcal{L}$, membership in
+$\mathcal{Y}(y,r)$ means membership in $\mathcal{Y}(y)$ and additionally
+$\mathbb{E}[Y_T (X_T + \langle q,f\rangle)] \le xy + \langle q,r\rangle$ for every $(x,q) \in \mathcal{K}$ and
+$X \in \mathcal{X}(x,q)$. The constrained wealth family consists of acceptable processes
+starting at $x$ almost surely with $X_T + \langle q,f\rangle \ge 0$ almost surely;
+$\mathcal{K}$ is the ordinary topological interior of the set of positions for which
+this family is nonempty. The interior defining $\mathcal{L}$ is relative to the
 affine span of its cone.
 
 The market is a finite-horizon vector semimartingale with a complete,
 right-continuous filtration and a nonempty family of equivalent
-local-martingale probability measures. Wealth is `x + H · S`; `𝓧(x)` requires
-nonnegativity simultaneously at all times in `[0,T]` almost surely.
-Maximality compares terminal wealth in the same `𝓧(x)`: domination almost
+local-martingale probability measures. Wealth is $x + H \cdot S$; $\mathcal{X}(x)$ requires
+nonnegativity simultaneously at all times in $[0,T]$ almost surely.
+Maximality compares terminal wealth in the same $\mathcal{X}(x)$: domination almost
 surely implies terminal equality almost surely. Acceptability is a nonnegative
 wealth process minus a maximal one. Utility is strictly increasing, strictly
-concave and `C¹` on `(0,∞)`, with derivative tending to `∞` at zero from the
+concave and $C^1$ on $(0,\infty)$, with derivative tending to $\infty$ at zero from the
 right and to zero at infinity. Endowments are terminal-measurable and
-`(x,0) ∈ 𝓚` for every `x > 0`.
+$(x,0) \in \mathcal{K}$ for every $x > 0$.
 
 Processes are represented on nonnegative real time; martingale conditions
-use their versions stopped at `T`. Process equality is indistinguishability
-on `[0,T]`, requiring one almost-sure event for all times in that interval,
+use their versions stopped at $T$. Process equality is indistinguishability
+on $[0,T]$, requiring one almost-sure event for all times in that interval,
 and terminal comparisons are almost sure. A scalar semimartingale has an
 adapted, almost-surely càdlàg stopped version and is a local martingale plus
-an adapted process of almost-sure finite variation on `[0,T]`.
+an adapted process of almost-sure finite variation on $[0,T]$.
 Local martingales are localized by a pointwise nondecreasing sequence of stopping
-times eventually reaching `T` almost surely, with integrable stopped martingales.
-For bounded predictable strategies, `I` gives zero-initial semimartingales
+times eventually reaching $T$ almost surely, with integrable stopped martingales.
+For bounded predictable strategies, $I$ gives zero-initial semimartingales
 and is specified by elementary sums, addition, scalar multiplication and
-invariance under equality simultaneously at positive times in `(0,T]`
+invariance under equality simultaneously at positive times in $(0,T]$
 almost surely. It sends predictable sequences and predictable limits uniformly
-bounded by one deterministic constant over all sample points on `[0,T]`,
-converging pointwise at every time in `[0,T]` on one almost-sure event,
+bounded by one deterministic constant over all sample points on $[0,T]$,
+converging pointwise at every time in $[0,T]$ on one almost-sure event,
 to integrals converging in the Emery topology. Here Emery convergence means
-uniform convergence in probability on `[0,T]`, together with convergence to
+uniform convergence in probability on $[0,T]$, together with convergence to
 zero uniformly in probability of the elementary integrals of the differences
 against every sequence of valid scalar elementary strategies bounded by one.
 General integrals are zero-initial semimartingale Emery limits under norm
 truncation of predictable strategies.
-Utility at zero is `inf_{z > 0} U(z)`, its right limit, and utility at negative
-arguments is `-∞`. Expectations and extrema are extended-real; an infinite
-negative part gives expectation `-∞`, otherwise expectation is the integral
+Utility at zero is $\inf_{z > 0} U(z)$, its right limit, and utility at negative
+arguments is $-\infty$. Expectations and extrema are extended-real; an infinite
+negative part gives expectation $-\infty$, otherwise expectation is the integral
 of the positive part minus that of the negative part. Both parts use the
 nonnegative Lebesgue integral. The budget expectation also uses the
 nonnegative Lebesgue integral, so it may be infinite.
@@ -260,7 +260,7 @@ Source: J. Hugonnier and D. Kramkov, "Optimal investment with random endowments
 in incomplete markets", The Annals of Applied Probability 14(2):845–864 (2004),
 https://doi.org/10.1214/105051604000000134, arXiv:math/0405293v1,
 Section 2, equations (1)–(12), definitions of maximal and acceptable processes,
-and the definition of `w̃` before Lemma 2. -/
+and the definition of $\tilde w$ before Lemma 2. -/
 public def_wanted utilityMaximizationWithRandomEndowments {Ω : Type*}
     [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (F : Filtration ℝ≥0 mΩ) [F.IsComplete P] [F.IsRightContinuous]
