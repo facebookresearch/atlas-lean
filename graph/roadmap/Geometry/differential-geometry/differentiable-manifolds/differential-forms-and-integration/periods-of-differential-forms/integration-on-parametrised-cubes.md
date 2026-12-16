@@ -19,6 +19,7 @@ For a square with parameters $(s,t)$ the signed sides are right minus left, minu
 - Prove that for a smooth map $F:M\to P$, composition $c\mapsto F\circ c$ preserves faces (not covered in Sjamaar, 2017, §§5.1–5.4).
 - Prove that for a smooth map $F:M\to P$, composition $c\mapsto F\circ c$ preserves degenerate cubes (not covered in Sjamaar, 2017, §§5.1–5.4).
 - Prove that $I(F^*\eta)(c)=I(\eta)(F\circ c)$ for a form $\eta$ on $P$, including in degree zero (not covered in Sjamaar, 2017, §§5.1–5.4).
+- For a $(k-1)$-form $\alpha$, $k\ge1$, write $c^*\alpha=\sum_j a_j\,dt_1\wedge\cdots\wedge\widehat{dt_j}\wedge\cdots\wedge dt_k$. In $c^*(d\alpha)=d(c^*\alpha)$ the top coefficient is $\sum_j(-1)^{j-1}\partial_j a_j$. Integrate first in direction $j$: the fundamental theorem of calculus gives exactly the two signed face integrals. In dual notation $I(d\alpha)=\delta I(\alpha)$, where $(\delta\phi)(b)=\phi(\partial b)$.
 - Prove that Stokes' formula for chains holds for a manifold target (not covered in Sjamaar, 2017, §5.4).
 - Define $(\delta\phi)(b)=\phi(\partial b)$ for a functional $\phi$ on chains (not covered in Sjamaar, 2017, §5.4).
 - Define the pairing $H^k_{\rm dR}(M)\times H_k(N_\bullet)\to\mathbb R$ by sending the class of a closed $k$-form $\omega$ and the class of a normalised $k$-cycle $z$ to $I(\omega)(z)$ (not covered in Sjamaar, 2017, §§5.1–5.4).
