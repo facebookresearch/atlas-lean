@@ -14,7 +14,7 @@ its frontier, their states, and the rewards collected along them.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 

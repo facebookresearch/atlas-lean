@@ -40,6 +40,9 @@ largest value would have zero loss.
 
 - [Planning tree of a deterministic system](planning-tree-of-a-deterministic-system.md)
 - [Uniform planning](uniform-planning.md)
+- [Closed form of a finite geometric sum](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geom-sum-eq.md)
+- [Number of functions between finite sets](../../../../../../Combinatorics/elementary-enumeration/number-of-functions-between-finite-sets.md)
+- [Tail of a geometric series](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
 
 ## Sources
 

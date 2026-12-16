@@ -20,6 +20,7 @@ where $d_n$ is the largest depth of a node of the expanded tree $T_n$.
 
 - [Planning tree of a deterministic system](planning-tree-of-a-deterministic-system.md)
 - [Optimistic planning for deterministic systems (OPD)](opd.md)
+- [Tail of a geometric series](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
 
 ## Sources
 

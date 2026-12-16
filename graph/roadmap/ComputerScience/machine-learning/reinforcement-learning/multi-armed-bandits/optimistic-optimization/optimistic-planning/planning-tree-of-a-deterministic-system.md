@@ -29,7 +29,7 @@ $T \cup S(T)$; this defines them from the nodes of $S(T)$ upward.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 

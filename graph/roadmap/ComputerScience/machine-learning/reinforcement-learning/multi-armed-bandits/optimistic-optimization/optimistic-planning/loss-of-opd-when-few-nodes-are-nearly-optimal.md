@@ -44,6 +44,9 @@ depth $d$ only at $\varepsilon = \gamma^d / (1 - \gamma)$, which is the hypothes
 - [Loss of OPD in terms of the depth of its tree](loss-of-opd.md)
 - [Planning tree of a deterministic system](planning-tree-of-a-deterministic-system.md)
 - [Optimistic planning for deterministic systems (OPD)](opd.md)
+- [Closed form of a finite geometric sum](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geom-sum-eq.md)
+- [Number of functions between finite sets](../../../../../../Combinatorics/elementary-enumeration/number-of-functions-between-finite-sets.md)
+- [Tail of a geometric series](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
 
 ## Sources
 

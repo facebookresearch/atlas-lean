@@ -19,7 +19,7 @@ Theorems 1 and 2, p. 7 and p. 9).
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 

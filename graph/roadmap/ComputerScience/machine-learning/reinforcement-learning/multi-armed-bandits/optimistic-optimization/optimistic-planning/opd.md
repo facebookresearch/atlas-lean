@@ -14,7 +14,7 @@ current expanded tree and of its frontier, their states, and the rewards collect
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 
