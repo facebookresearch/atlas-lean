@@ -23,7 +23,7 @@ Faltings' normalization (Autissier's $h_{Fa}$). In the normalization $h(A) = h_F
 
 This is Autissier's Théorème 3.1, which he attributes to Bost and whose proof he refers to the
 appendix of Gaudron and Rémond. There it is
-[Théorème 8.1](bost-theta-integral-bound.md), written with the function $F_\sigma(\tau_\sigma p + q)
+[Théorème 8.1](bost-bound-by-theta-integrals.md), written with the function $F_\sigma(\tau_\sigma p + q)
 = \det(2 y_\sigma)^{1/4} \sum_{n \in \mathbb{Z}^g} \exp\bigl(i\pi\, {}^t(n + p) \tau_\sigma (n + p) +
 2 i \pi\, {}^t n q\bigr)$ of a period matrix $\tau_\sigma$ of $(A_\sigma, L_\sigma)$ in Siegel's
 fundamental domain, $y_\sigma = \operatorname{Im} \tau_\sigma$, as $-\frac{1}{2}\bigl(h(A) +
@@ -44,11 +44,13 @@ Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-boun
 
 ## Proof depends on
 
-- [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
+- [Bost's bound by integrals of theta functions](bost-bound-by-theta-integrals.md)
 - [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for the period matrix $\tau_\sigma$ in Siegel's fundamental domain
-- [The square of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm-sq-eq-two-rpow-mul-norm-sq-no.md)
-- [The $L^2$ normalization of $F_\tau$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md)
+- [The square of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm-sq-eq-two-rpow-mul-norm-sq-no.md),
+  for $\lvert F_\sigma \rvert = 2^{g/4} \lVert s \rVert$
+- [The $L^2$ normalization of $F_\tau$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md),
+  for $\int \lvert F_\sigma \rvert^2 \, dp \, dq = 1$
 - [Properties of the normalized theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/normalized-theta-properties-of-mem-funda.md)
 
 ## Sources

@@ -12,8 +12,10 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$. Both coefficients of
 
 ## Depends on
 
-- [One-parameter group of complex matrices](is-one-parameter-group.md): the time-one matrix is the value at $t=1$ of the evolution matrix.
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the scalar exponential defines the two hyperbolic functions.
+- [Exponential curves are one-parameter groups](is-one-parameter-group-exp-smul.md): the matrix exponential gives the time-one map.
+- [Complex hyperbolic sine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
+- [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
+- [Complex hyperbolic cosine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 
 ## Proof depends on
 

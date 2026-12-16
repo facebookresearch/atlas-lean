@@ -224,15 +224,7 @@ lemma ons_decoratedExternalEdges_card_biUnion
     (ons_decoratedExternalEdges D).card =
       ∑ i, (ons_decoratedExternalEdges (piece i)).card := by
   classical
-  have hcoverExt : ons_decoratedExternalEdges D =
-      Finset.univ.biUnion (fun i => ons_decoratedExternalEdges (piece i)) := by
-    ext edge
-    simp only [ons_decoratedExternalEdges, Finset.mem_filter,
-      Finset.mem_biUnion, Finset.mem_univ, true_and]
-    rw [hcover]
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-    aesop
-  rw [hcoverExt]
+  simp only [hcover, ons_decoratedExternalEdges, Finset.filter_biUnion]
   exact Finset.card_biUnion (fun i hi j hj hij =>
     (hdisj (Finset.mem_coe.mpr hi) (Finset.mem_coe.mpr hj) hij).mono
       (Finset.filter_subset _ _) (Finset.filter_subset _ _))
@@ -260,14 +252,6 @@ lemma ons_originalHomology_biUnion
       ∑ i, ons_evenHomology L
         ((ons_decoratedExternalEdges (piece i)).image ons_decEdgeProjection) := by
   classical
-  have hcoverExt : ons_decoratedExternalEdges D.1 =
-      Finset.univ.biUnion (fun i => ons_decoratedExternalEdges (piece i)) := by
-    ext edge
-    simp only [ons_decoratedExternalEdges, Finset.mem_filter,
-      Finset.mem_biUnion, Finset.mem_univ, true_and]
-    rw [hcover]
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-    aesop
   have hdisjProj : ((Finset.univ : Finset iota) : Set iota).PairwiseDisjoint
       (fun i => (ons_decoratedExternalEdges (piece i)).image
         ons_decEdgeProjection) := by
@@ -294,7 +278,8 @@ lemma ons_originalHomology_biUnion
     _ = ons_evenHomology L
         (Finset.univ.biUnion (fun i =>
           (ons_decoratedExternalEdges (piece i)).image ons_decEdgeProjection)) := by
-      rw [hcoverExt, Finset.biUnion_image]
+      simp only [hcover, ons_decoratedExternalEdges, Finset.filter_biUnion,
+        Finset.biUnion_image]
     _ = ∑ i, ons_evenHomology L
         ((ons_decoratedExternalEdges (piece i)).image ons_decEdgeProjection) :=
       ons_evenHomology_biUnion Finset.univ _ hdisjProj
