@@ -4,6 +4,8 @@ For $n\ge1$, take complex $L^2(\mathbb R^n)$ with Lebesgue measure. On Schwartz 
 
 ## Depends on
 
+- [Plancherel inner-product identity on $L^2$](../time-frequency-representations/plancherel-inner-product-identity.md): after converting between the unitary angular and cycle-frequency conventions.
+- [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md): after converting between the unitary angular and cycle-frequency conventions.
 - [Euclidean space $\mathbb{R}^n$](../../function-spaces/sobolev-embedding-theorem/e.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
