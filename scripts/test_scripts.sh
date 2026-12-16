@@ -981,7 +981,7 @@ for library in NotALibrary Linked; do
 done
 rm "$TMP_ROOT/repo/Linked"
 grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
-  "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
+  "$REPO_ROOT/.github/workflows/ci.yml" ||
   fail "wiki dump does not use the shared module list"
 grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
   "$REPO_ROOT/scripts/checks/check_declaration_collisions.sh" ||
@@ -1197,7 +1197,6 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
   python3 -m unittest discover -s "$REPO_ROOT/scripts/labels" -p test_apply_stage_labels.py -v

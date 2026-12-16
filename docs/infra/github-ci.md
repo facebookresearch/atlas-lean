@@ -98,5 +98,3 @@ Delete each line once its change is on `main`.
 - **Work data:** a new `work-data.yml` publishes the job list after each push
   to `main` whose build passes, and the in-progress list every 15 minutes
   ([Work in progress](work-in-progress.md)).
-- **Old website build:** `blueprint-pages.yml`, switched off, loses its
-  publishing jobs; its task-list part moves to `work-data.yml`.

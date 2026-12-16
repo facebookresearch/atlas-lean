@@ -26,10 +26,18 @@ first line is `Review claim`. An author not onboarded (not named in .github/CODE
 ids per pull request, the first in the body. A verdict review is an approval or a change request. An approval counts
 when it is at the head and comes from a login CODEOWNERS names, other than the author's. The required checks are
 REQUIRED_CHECKS (docs/infra/checks.md). `pushed` is the head commit's committer date, no earlier than the pull
-request's creation and no later than its last update: GitHub's API gives no push time.
+request's creation and no later than its last update: GitHub's API gives no push time. An awaiting-author pull
+request whose author has neither pushed nor commented nor reviewed for AUTHOR_LAPSE can be taken over
+(`takeover`) when it claims work. Its claims stop counting for precedence: once another author's pull request, open
+or merged since the job list's commit, claims one of its tasks or nodes, it is taken over (`taken_over_by`), no
+longer offered, and holds none of its claims; until then they are not free tasks either, and are offered only
+through it. The header's `stats` count the
+open pull requests per stage, give their median age in that stage as of `indexed_through`, and count the
+takeovers.
 
-Pull requests created before LEGACY_CUTOVER also keep the claims today's picker gave them, from the release asset
-legacy-claims.json: that picker's `--type author --json` report, made once at the cutover. LEGACY: delete
+Pull requests created before LEGACY_CUTOVER also keep the claims today's picker gave them, from --legacy (by
+default the release asset legacy-claims.json): that picker's `--type author --json` report, which work-data.yml
+makes once, with the picker as main had it before this script. LEGACY: delete
 LEGACY_CUTOVER, load_legacy and the `legacy` field once `legacy_open` in the list's header is 0.
 
 --labels-out writes the stage label changes (the seven LABELS; drafts carry none) for the pull requests whose stage
@@ -44,6 +52,7 @@ import gzip
 import json
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -65,11 +74,18 @@ LABELS = STAGES[1:]
 REQUIRED_CHECKS = ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")
 FAILED = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+# CI skips these four on pull requests (merge groups still run them), so a run of one cancelled or never started
+# counts as skipped, not failed; guard keeps every conclusion.
+SKIPPED_ON_PRS = {"build", "check the graph", "repository integrity", "source-diagnostics"}
+INFRA = {"CANCELLED", "STARTUP_FAILURE", "STALE"}
 DRAFT_LAPSE = timedelta(days=7)
+AUTHOR_LAPSE = timedelta(days=7)  # an awaiting-author pull request whose author is silent this long can be taken over
+WINDOW = 20  # the comments and reviews FIELDS reads, the last ones
 REVIEW_LAPSE = timedelta(hours=24)
 OVERLAP = timedelta(minutes=10)
 FROZEN_MAX = timedelta(hours=12)  # a cut.json older than this freezes nothing: its route has stopped
 OUTSIDER_CAP = 5
+REVIEW_CLAIMS_MAX = 3  # open review claims a login not named in CODEOWNERS holds at once; later ones do not count
 LEGACY_CUTOVER = datetime(2026, 12, 16, tzinfo=timezone.utc)  # LEGACY: see the module docstring
 PAGE = 50
 FULL_PAGES = 30  # pages of a full pass per run: 1,500 pull requests, about 90 points
@@ -86,12 +102,15 @@ HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 # What a row is computed from, and the cheap listing that says which pull requests to read again: one whose only
 # change since the last run is the label this workflow wrote is not read again.
 FIELDS = """number state isDraft createdAt updatedAt mergedAt baseRefName headRefOid mergeable author { login } body
-labels(first: 20) { nodes { name } }
-commits(last: 1) { nodes { commit { committedDate statusCheckRollup { contexts(first: 50) { nodes {
+labels(first: 100) { pageInfo { hasNextPage } nodes { name } }
+commits(last: 1) { nodes { commit { committedDate statusCheckRollup { contexts(first: 100) {
+  pageInfo { hasNextPage } nodes {
   __typename ... on CheckRun { name conclusion } ... on StatusContext { context state } } } } } } }
-latestOpinionatedReviews(first: 30) { nodes { author { login } state submittedAt commit { oid } } }
-comments(last: 20) { nodes { author { login } createdAt body } }"""
-LIGHT = """number state updatedAt mergedAt baseRefName lastEditedAt labels(first: 20) { nodes { name } }
+latestOpinionatedReviews(first: 100) { pageInfo { hasNextPage } nodes { author { login } state submittedAt
+  commit { oid } } }
+comments(last: 20) { nodes { author { login } createdAt body } }
+reviews(last: 20) { nodes { author { login } submittedAt } }"""
+LIGHT = """number state updatedAt mergedAt baseRefName lastEditedAt labels(first: 100) { nodes { name } }
 timelineItems(since: $since, first: 20) { totalCount nodes { __typename
   ... on LabeledEvent { actor { login } } ... on UnlabeledEvent { actor { login } } } }"""
 LABEL_ACTOR = "github-actions"  # the login GraphQL shows for the workflow's GITHUB_TOKEN
@@ -136,6 +155,19 @@ def login(actor: object) -> str | None:
     return name if isinstance(name, str) and LOGIN.fullmatch(name) else None
 
 
+class SameOriginRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect, without the token when it leads away from the GitHub API (as next_task.py does)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl)[:2] != urllib.parse.urlsplit(API)[:2]:
+            new.remove_header("Authorization")
+        return new
+
+
+OPENER = urllib.request.build_opener(SameOriginRedirects)
+
+
 def request(url: str, token: str | None = None, data: bytes | None = None, method: str | None = None) -> bytes:
     """The body *url* answers with; only the GitHub API gets *token* (downloads go without one)."""
     headers = {"User-Agent": "atlas-in-progress", "Accept": "application/vnd.github+json"}
@@ -144,7 +176,7 @@ def request(url: str, token: str | None = None, data: bytes | None = None, metho
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=120) as answer:
+    with OPENER.open(req, timeout=120) as answer:
         return answer.read()
 
 
@@ -217,6 +249,8 @@ def checks(commit: dict) -> tuple[list[str], bool]:
         run = context.get("__typename") == "CheckRun"
         name = context.get("name") if run else context.get("context")
         result = (context.get("conclusion") if run else context.get("state")) or "PENDING"
+        if name in SKIPPED_ON_PRS and result in INFRA:
+            result = "SKIPPED"
         if name in REQUIRED_CHECKS:
             results.setdefault(name, set()).add(result)
     failed = sorted(name for name, seen in results.items() if seen & FAILED and not seen & PASSED)
@@ -255,6 +289,18 @@ def reviewers_of(node: dict, author: str | None, previous: list[dict]) -> list[d
     return sorted(found.values(), key=lambda entry: (entry["claimed"], entry["login"]))
 
 
+def author_acted(node: dict, author: str | None, pushed: datetime) -> datetime:
+    """When the author last acted, never earlier than the answer proves: their push, or their last comment or review
+    among the last WINDOW; when those are all others', the author's may be just before the oldest of them."""
+    acted = pushed
+    for part, key in ((node["comments"], "createdAt"), (node["reviews"], "submittedAt")):
+        seen = [(moment(item[key]), login(item.get("author"))) for item in part["nodes"] if item.get(key)]
+        acted = max([acted] + [when for when, name in seen if name == author])
+        if len(part["nodes"]) >= WINDOW and seen:
+            acted = max(acted, min(when for when, _ in seen))
+    return acted
+
+
 def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None, now: datetime) -> dict:
     """The facts a row keeps about an open pull request, before its stage."""
     _, task_ids, node_ids = tasks
@@ -268,15 +314,18 @@ def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None,
     cap = None if author and author.lower() in onboarded else OUTSIDER_CAP
     pushed = min(max(created, committed), updated)
     failed, pending = checks(commit)
+    contexts = ((commit.get("statusCheckRollup") or {}).get("contexts") or {})
+    cut_short = any((part.get("pageInfo") or {}).get("hasNextPage") is not False
+                    for part in (contexts, node["latestOpinionatedReviews"], node["labels"]) if part)
     return {"pr": node["number"], "author": author, "draft": node["isDraft"] is True,
             "base": node["baseRefName"] if node.get("baseRefName") == "main" else "other",
             "head": head, "created": stamp(created), "updated": stamp(updated),
-            "pushed": stamp(pushed),
+            "pushed": stamp(pushed), "author_acted": stamp(author_acted(node, author, pushed)),
             "claims": claims_of(node.get("body"), task_ids, node_ids, cap),
             "reviewers": reviewers_of(node, author, (previous or {}).get("reviewers", [])),
             "checks_failed": failed, "checks_pending": pending, "conflict": node.get("mergeable") == "CONFLICTING",
             "labels": sorted({label.get("name") for label in node["labels"]["nodes"]} & set(LABELS)),
-            "verified_at": stamp(now)}
+            "truncated": cut_short, "verified_at": stamp(now)}
 
 
 def load_cut(cut: object, now: datetime) -> dict:
@@ -323,13 +372,39 @@ def load_legacy(report: object, tasks: tuple) -> dict[int, dict]:
     return found
 
 
-def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], now: datetime) -> dict:
-    """The row with its stage, the logins whose move it is, its review holder and whether its claims lapsed:
-    the first stage of docs/infra/work-in-progress.md that applies."""
+def live_claims(row: dict, now: datetime) -> list[dict]:
+    """The review claims of *row* that have not lapsed: a verdict at the head, or an action within REVIEW_LAPSE of
+    the later of the push and the claimant's last action."""
+    pushed = moment(row["pushed"])
+    return [r for r in row["reviewers"]
+            if r["at"] == row["head"] or now - max(moment(r["acted"]), pushed) < REVIEW_LAPSE]
+
+
+def over_cap(rows: list[dict], onboarded: set[str], now: datetime) -> dict[int, set[str]]:
+    """By pull request, the logins whose claim there does not count: a login not named in CODEOWNERS holds at most
+    REVIEW_CLAIMS_MAX open claims (live, with no verdict at the head, on a pull request that is not a draft), its
+    earliest ones."""
+    claims: dict[str, list[tuple[str, int]]] = {}
+    for row in rows:
+        if not row["draft"]:
+            for r in live_claims(row, now):
+                if r["at"] != row["head"] and r["login"].lower() not in onboarded:
+                    claims.setdefault(r["login"], []).append((r["claimed"], row["pr"]))
+    found: dict[int, set[str]] = {}
+    for name, held in claims.items():
+        for _, number in sorted(held)[REVIEW_CLAIMS_MAX:]:
+            found.setdefault(number, set()).add(name)
+    return found
+
+
+def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], now: datetime,
+             excluded: set[str] = frozenset()) -> dict:
+    """The row with its stage, the logins whose move it is, its review holder, whether its claims lapsed and whether
+    it can be taken over: the first stage of docs/infra/work-in-progress.md that applies. The claims of *excluded* do
+    not count; a row read from a cut-short answer is never ready-to-merge."""
     head, author = row["head"], row["author"]
     pushed = moment(row["pushed"])
-    live = [r for r in row["reviewers"]
-            if r["at"] == head or now - max(moment(r["acted"]), pushed) < REVIEW_LAPSE]
+    live = [r for r in live_claims(row, now) if r["login"] not in excluded]
     holder = live[0] if live else None
     at_head = [r for r in row["reviewers"] if r["at"] == head]
     if row["draft"]:
@@ -342,7 +417,8 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
         stage, waiting = "awaiting-author", [author]
     elif row["pr"] in cut["holds"]:
         stage, waiting = "needs-maintainer", []
-    elif any(r["verdict"] == "approved" and r["login"].lower() in onboarded for r in at_head):
+    elif not row["truncated"] and any(r["verdict"] == "approved" and r["login"].lower() in onboarded
+                                      for r in at_head):
         stage, waiting = "ready-to-merge", []
     elif holder is not None and holder["at"] != head:
         stage, waiting = "ongoing-review", [holder["login"]]
@@ -351,7 +427,45 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
     review = ({"claimed_by": holder["login"], "verdict": holder["verdict"], "at": holder["at"]}
               if holder else None)
     return dict(row, stage=stage, waiting_on=[name for name in waiting if name], review=review,
-                lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE)
+                lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE,
+                takeover=stage == "awaiting-author" and bool(claimed_ids(row))
+                and now - moment(row["author_acted"]) >= AUTHOR_LAPSE)
+
+
+def claimed_ids(row: dict) -> set[str]:
+    """The task and node ids a row claims, legacy claims included."""
+    return {i for part in (row["claims"], row.get("legacy", {})) for ids in part.values() for i in ids}
+
+
+def hand_over(rows: list[dict], merged: list[dict]) -> None:
+    """Mark the stalled pull requests (`takeover`) that another author's pull request has taken over by claiming one
+    of their tasks or nodes: `taken_over_by` the earliest such pull request, and `takeover` false, so that the picker
+    offers them no more. One merged since the job list's commit counts too, until the next job list drops the tasks
+    it did. A lapsed draft claims nothing, and one stalled pull request does not take over another. Every other row
+    has `taken_over_by` null."""
+    stalled = {row["pr"] for row in rows if row["takeover"]}
+    for row in rows:
+        row["taken_over_by"] = None
+    for row in rows:
+        if row["pr"] not in stalled:
+            continue
+        ids, author = claimed_ids(row), (row["author"] or "").casefold()
+        by = [(other["created"], other["pr"]) for other in rows + merged
+              if other["pr"] not in stalled and not other.get("lapsed")
+              and (other["author"] or "").casefold() != author and claimed_ids(other) & ids]
+        if by:
+            row["takeover"], row["taken_over_by"] = False, min(by)[1]
+
+
+def stats(rows: list[dict], now: datetime) -> dict:
+    """Per stage, how many open pull requests and their median age in hours from `since`, as of *now*; and how many
+    an author left (`takeover`)."""
+    ages = {stage: [(now - moment(row["since"])).total_seconds() / 3600 for row in rows if row["stage"] == stage]
+            for stage in STAGES}
+    return {"count": {stage: len(ages[stage]) for stage in STAGES},
+            "median_age_hours": {stage: round(statistics.median(ages[stage]), 1) if ages[stage] else None
+                                 for stage in STAGES},
+            "takeover": sum(row["takeover"] for row in rows)}
 
 
 def graphql(token: str, query: str, variables: dict) -> dict:
@@ -498,6 +612,10 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     for node in details(api, wanted):
         take(node)
     cut = load_cut(cut_json, now)
+    for row in rows.values():  # rows of a list written before these fields, read again within a day
+        row.setdefault("truncated", False)
+        row.setdefault("author_acted", row["updated"])  # never earlier than the author's last action
+    excluded = over_cap(list(rows.values()), onboarded, now)
     out = []
     for number in sorted(rows):
         row = rows[number]
@@ -511,7 +629,9 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             if extra[:room]:
                 row["legacy"] = {k: [i for kk, i in extra[:room] if kk == k] for k in ("tasks", "nodes")}
         done = classify({k: v for k, v in row.items() if k not in ("stage", "since", "waiting_on", "review",
-                                                                    "lapsed")}, cut, onboarded, set(rows), now)
+                                                                    "lapsed", "takeover", "taken_over_by")},
+                        cut, onboarded, set(rows), now,
+                        excluded.get(number, set()))
         prior = before.get(number)
         if prior and prior.get("stage") == done["stage"]:
             done["since"] = prior["since"]
@@ -520,11 +640,12 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
                                   if number in reread else now)
         out.append(done)
     kept = [row for _, row in sorted(merged.items()) if moment(row["merged"]) >= commit_date]
+    hand_over(out, kept)
     return {"schema": SCHEMA, "indexed_through": stamp(now), "tasks_commit": tasks[0]["commit"],
             "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
             "legacy_open": sum(moment(row["created"]) < LEGACY_CUTOVER for row in out),
             "pending": [row["pr"] for row in out if row["checks_pending"] and not row["draft"]],
-            "rows": out, "merged": kept}
+            "stats": stats(out, now), "rows": out, "merged": kept}
 
 
 def label_plan(progress: dict, previous: object) -> list[dict]:
@@ -574,20 +695,26 @@ def check(progress: object, tasks: object | None = None) -> dict:
         return (empty and name is None) or (isinstance(name, str) and LOGIN.fullmatch(name) is not None)
     row_keys = {"pr", "author", "draft", "base", "head", "created", "updated", "pushed", "claims", "reviewers",
                 "checks_failed", "checks_pending", "conflict", "labels", "stage", "since", "waiting_on", "review",
-                "lapsed", "verified_at"}
+                "lapsed", "verified_at", "truncated", "author_acted", "takeover", "taken_over_by"}
     try:
         good = (isinstance(progress, dict) and progress["schema"] == SCHEMA and ok_time(progress["indexed_through"])
                 and ok_time(progress["built_at"]) and OID.fullmatch(progress["tasks_commit"])
                 and type(progress["legacy_open"]) is int and all(type(n) is int for n in progress["pending"])
                 and (progress["cursor"] is None or CURSOR.fullmatch(progress["cursor"]))
                 and set(progress) == {"schema", "indexed_through", "tasks_commit", "built_at", "cursor",
-                                      "legacy_open", "pending", "rows", "merged"})
+                                      "legacy_open", "pending", "stats", "rows", "merged"}
+                and set(progress["stats"]) == {"count", "median_age_hours", "takeover"}
+                and set(progress["stats"]["count"]) == set(progress["stats"]["median_age_hours"]) == set(STAGES)
+                and all(type(n) is int and n >= 0 for n in progress["stats"]["count"].values())
+                and all(age is None or (isinstance(age, (int, float)) and not isinstance(age, bool))
+                        for age in progress["stats"]["median_age_hours"].values())
+                and type(progress["stats"]["takeover"]) is int)
         for row in progress["rows"]:
             good = good and (set(row) - {"legacy"} == row_keys and type(row["pr"]) is int and row["pr"] > 0
                              and ok_login(row["author"], True) and type(row["draft"]) is bool
                              and row["base"] in ("main", "other") and OID.fullmatch(row["head"])
                              and all(ok_time(row[k]) for k in ("created", "updated", "pushed", "since",
-                                                               "verified_at"))
+                                                               "verified_at", "author_acted"))
                              and ok_claims(row["claims"]) and ok_claims(row.get("legacy", {"tasks": [], "nodes": []}))
                              and all(set(r) == {"login", "claimed", "acted", "verdict", "at"} and ok_login(r["login"])
                                      and ok_time(r["claimed"]) and ok_time(r["acted"])
@@ -595,11 +722,14 @@ def check(progress: object, tasks: object | None = None) -> dict:
                                      and (r["at"] is None or OID.fullmatch(r["at"])) for r in row["reviewers"])
                              and all(name in REQUIRED_CHECKS for name in row["checks_failed"])
                              and type(row["conflict"]) is bool and type(row["checks_pending"]) is bool
+                             and type(row["truncated"]) is bool
                              and all(label in LABELS for label in row["labels"])
                              and row["stage"] in STAGES and all(ok_login(name) for name in row["waiting_on"])
                              and (row["review"] is None or (set(row["review"]) == {"claimed_by", "verdict", "at"}
                                                             and ok_login(row["review"]["claimed_by"])))
-                             and type(row["lapsed"]) is bool)
+                             and type(row["lapsed"]) is bool and type(row["takeover"]) is bool
+                             and (row["taken_over_by"] is None
+                                  or (type(row["taken_over_by"]) is int and row["taken_over_by"] > 0)))
         for row in progress["merged"]:
             good = good and (set(row) - {"legacy"} == {"pr", "author", "created", "merged", "claims"}
                              and type(row["pr"]) is int and ok_login(row["author"], True)
@@ -647,12 +777,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--labels-out", metavar="FILE", help="where to write the label changes")
     parser.add_argument("--plan", action="store_true", help="print the label changes")
     parser.add_argument("--check", metavar="FILE", help="only check an in-progress list (with --tasks, its claims too)")
+    parser.add_argument("--legacy", metavar="FILE_OR_URL",
+                        help="LEGACY: the claims today's picker gave, its --type author --json report (default the "
+                             "release asset; with --check and --tasks, check this file)")
     parser.add_argument("--sync-labels", metavar="FILE", help="make the label changes of this plan")
     args = parser.parse_args(argv)
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     try:
         if args.check:
             progress = check(download(args.check), download(args.tasks) if args.tasks else None)
+            if args.legacy and args.tasks:
+                load_legacy(download(args.legacy), load_tasks(download(args.tasks)))
             print(f"ok: {len(progress['rows'])} open and {len(progress['merged'])} merged pull requests, "
                   f"indexed through {progress['indexed_through']}")
             return 0
@@ -664,9 +799,12 @@ def main(argv: list[str] | None = None) -> int:
         if not args.output or not token:
             parser.error("indexing needs --output and GITHUB_TOKEN")
         tasks = download(args.tasks or RELEASE + "tasks.json.gz")
+        if tasks is None:  # no job list published yet (or no such file): nothing to index against, and no error
+            print("no job list yet: nothing to index")
+            return 0
         previous = download(args.previous)
         progress = index(lambda query, variables: graphql(token, query, variables), tasks, previous,
-                         download(RELEASE + "cut.json"), download(RELEASE + "legacy-claims.json"),
+                         download(RELEASE + "cut.json"), download(args.legacy or RELEASE + "legacy-claims.json"),
                          owners(CHECKOUT / ".github" / "CODEOWNERS"),
                          datetime.now(timezone.utc).replace(microsecond=0), full=args.full)
         check(progress, tasks)
