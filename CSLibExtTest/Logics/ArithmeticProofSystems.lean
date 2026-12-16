@@ -27,12 +27,6 @@ namespace Cslib.Logic.ArithmeticProofSystems.Tests
 
 open Cslib.Complexity.Algebraic PreCircuit
 
-private theorem evaluateNode_eq {R A B : Type} [Add R] [Sub R] [Mul R]
-    (c : ArithmeticCircuit R A B) (input : A → R) (i : Fin c.size) :
-    c.evaluateNode input i =
-      (c.gate i).evaluate input (fun j => c.evaluateNode input ⟨j.val, j.isLt.trans i.isLt⟩) :=
-  ArithmeticCircuit.evaluateNode.eq_1 c input i
-
 /-! ## `x + y` -/
 
 /-- `x + y` over `ℚ`, built with `+`: leaves `x, y` and one addition gate. -/
@@ -80,7 +74,7 @@ example : sumXYSwapped.poly = MvPolynomial.X 0 + MvPolynomial.X 1 := by
   rw [show (sumXYSwapped.graphOver (MvPolynomial (Fin 2) ℚ)).output () =
     .node ⟨0, Nat.one_pos⟩ from rfl]
   simp only [ArithmeticOperand.evaluate]
-  rw [evaluateNode_eq]
+  rw [ArithmeticCircuit.evaluateNode.eq_1]
   rfl
 
 /-- The renumbering of `sumXYSwapped` into `sumXY`: the leaves trade places. -/
@@ -208,9 +202,9 @@ example : sharedX.poly = (MvPolynomial.X 0 + MvPolynomial.X 1) * MvPolynomial.X 
   rw [show (sharedX.graphOver (MvPolynomial (Fin 2) ℚ)).output () =
     .node ⟨1, by decide⟩ from rfl]
   simp only [ArithmeticOperand.evaluate]
-  rw [evaluateNode_eq]
+  rw [ArithmeticCircuit.evaluateNode.eq_1]
   change ArithmeticCircuit.evaluateNode _ _ ⟨0, by decide⟩ * MvPolynomial.X 0 = _
-  rw [evaluateNode_eq]
+  rw [ArithmeticCircuit.evaluateNode.eq_1]
   rfl
 
 /-- `x ⊕ x`: one leaf `x`, and an addition gate whose two operands both name it. -/
@@ -234,7 +228,7 @@ example : doubleX.poly = MvPolynomial.X 0 + MvPolynomial.X 0 := by
   rw [show (doubleX.graphOver (MvPolynomial (Fin 1) ℚ)).output () =
     .node ⟨0, Nat.one_pos⟩ from rfl]
   simp only [ArithmeticOperand.evaluate]
-  rw [evaluateNode_eq]
+  rw [ArithmeticCircuit.evaluateNode.eq_1]
   rfl
 
 /-- The leaf of `doubleX` is the subcircuit `x` at that leaf. -/
