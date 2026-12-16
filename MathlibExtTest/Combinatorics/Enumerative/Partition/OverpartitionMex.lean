@@ -89,3 +89,53 @@ example : ∑' n : ℕ, (sigmaMexOverpartition 3 n : ℂ) * 0 ^ n = 1 := by
   simp [qPochhammerInfRaw]
 
 end MetaMathlibExt.sigmaMexOverpartition_generating_function
+
+namespace MetaMathlibExt.OverpartitionMexEtaTest
+
+open QPochhammer
+
+-- At `k = 1` the last factor moves to the numerator. Test the initial shift and the next
+-- exponent outside the progression too, with a non-unit `r`.
+example : ∃ c : ℕ → ℤ,
+    (∀ q : ℂ, ‖q‖ < 1 →
+      q ^ 6 * qPochhammerInfRaw (q ^ 48) (q ^ 48) ^ 2 *
+          qPochhammerInfRaw (q ^ 96) (q ^ 96) /
+        qPochhammerInfRaw (q ^ 24) (q ^ 24) ^ 2 =
+      ∑' j : ℕ, (c j : ℂ) * q ^ j) ∧
+    Int.ModEq 2 (c 5) 0 ∧ Int.ModEq 2 (c 6) 1 ∧ Int.ModEq 2 (c 7) 0 := by
+  obtain ⟨c, hfun, hcoeff⟩ := etaQuotient_sigmaMexOverpartition_modEq 2 1 (by decide) (by decide)
+  have hz : sigmaMexOverpartition 2 0 = 1 := by
+    rw [← sigmaMexOverpartition_eq_sum_shifted_count 0 2 (by decide), Finset.sum_filter,
+      Finset.sum_range_succ]
+    simp [overpartitionCount_zero]
+  refine ⟨c, ?_, ?_, ?_, ?_⟩
+  · intro q hq
+    have hh := hfun q hq
+    norm_num [zpow_neg_one] at hh
+    rw [← hh]
+    simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, pow_two]
+    ac_rfl
+  · have h := hcoeff 5
+    norm_num at h ⊢
+    exact h
+  · have h := hcoeff 6
+    norm_num [hz] at h ⊢
+    exact h
+  · have h := hcoeff 7
+    norm_num at h ⊢
+    exact h
+
+-- The first nonconstant mex count is three, at exponent `24 + 3` when `r = 1`.
+example : ∃ c : ℕ → ℤ, Int.ModEq 4 (c 27) 3 ∧ Int.ModEq 4 (c 26) 0 := by
+  obtain ⟨c, -, hc⟩ := etaQuotient_sigmaMexOverpartition_modEq 1 2 (by decide) (by decide)
+  have h₁ : sigmaMexOverpartition 1 1 = 3 :=
+    (sigmaMexOverpartition_eq_D3 1 (by decide)).trans D3_one
+  refine ⟨c, ?_, ?_⟩
+  · have h := hc 27
+    norm_num [h₁] at h ⊢
+    exact h
+  · have h := hc 26
+    norm_num at h ⊢
+    exact h
+
+end MetaMathlibExt.OverpartitionMexEtaTest
