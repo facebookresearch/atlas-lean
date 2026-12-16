@@ -27,7 +27,7 @@ namespace WantedExt.Geometry.AngleBoundWanted
 (the definition does not require $A$ to be finite), the angle bound $\angle A$ is the least
 $\theta \in [0, \pi]$ such that $\angle xyz \le \theta$ for every ordered triple of distinct
 points $x, y, z \in A$, where $\angle xyz$ is the unoriented angle at $y$ between the rays from
-$y$ to $x$ and to $z$ (`EuclideanGeometry.angle x y z`).
+$y$ to $x$ and to $z$.
 
 Source: T. Lim and R. J. McCann, *On the Cardinality of Sets in $\mathbb{R}^d$ Obeying a Slightly
 Obtuse Angle Bound*, Definition 1.1, https://arxiv.org/pdf/2007.13871v4#page=1. -/
