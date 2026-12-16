@@ -31,9 +31,9 @@ Here $\alpha_0(H_i)$ is the representative of $H_i$ in $T_{\alpha_0}$, and $F_g:
 ## Expansion
 
 - Define the *permutational wreath product* $A\wr G$ of a group $A$ by a group $G$ acting on a set $\Sigma$ on the right as the semidirect product $A^\Sigma\rtimes G$, where $A^\Sigma$ is the group of functions $\Sigma\to A$ under pointwise multiplication and $G$ acts on it by $({}^g f)(s)=f(sg)$ (Ribes and Steinberg, 2010, §2.2, pp. 51–52).
-- Prove that for a right-coset transversal $\{t_{H_i}\}$ of $H$ in $G$ with $t_H=1$, the map $g\mapsto(f_g,\rho(g))$, where $f_g(H_i)=t_{H_i}gt_{H_ig}^{-1}$, is an injective group homomorphism $G\to H\wr\rho(G)$ (used without proof in Ribes and Steinberg, 2010, §4.3, proof of Proposition 4.3.4, citing Theorem 2.3.1).
-- Prove that evaluation at $H$ defines a group homomorphism $\pi_H:H\wr\rho(H)\to H$ (used without proof in Ribes and Steinberg, 2010, §4.3, Proposition 4.3.4, citing Lemma 2.3.4).
-- Prove that evaluation at $H$ composed with the standard wreath product embedding restricted to $H$ is $\operatorname{id}_H$ (used without proof in Ribes and Steinberg, 2010, §4.3, Proposition 4.3.4, citing Lemma 2.3.4).
+- Prove that for a right-coset transversal $\{t_{H_i}\}$ of $H$ in $G$ with $t_H=1$, the map $g\mapsto(f_g,\rho(g))$, where $f_g(H_i)=t_{H_i}gt_{H_ig}^{-1}$, is an injective group homomorphism $G\to H\wr\rho(G)$ (Ribes and Steinberg, 2010, §2.3, Theorem 2.3.1, p. 53).
+- Prove that evaluation at $H$ defines a group homomorphism $\pi_H:H\wr\rho(H)\to H$ (Ribes and Steinberg, 2010, §2.3, p. 54).
+- Prove that evaluation at $H$ composed with the standard wreath product embedding restricted to $H$ is $\operatorname{id}_H$ (Ribes and Steinberg, 2010, §2.3, Lemma 2.3.4(a), p. 55).
 
 ## Sources
 

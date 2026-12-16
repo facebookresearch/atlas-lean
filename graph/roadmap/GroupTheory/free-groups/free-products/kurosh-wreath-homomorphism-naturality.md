@@ -26,7 +26,7 @@ where $\gamma\wr\rho(H):K'\wr\rho(H)\to K\wr\rho(H)$ is induced by $\gamma$.
 ## Expansion
 
 - Define, for a group homomorphism $\beta\colon A\to B$, the homomorphism $\beta\wr G\colon A\wr G\to B\wr G$ by $(f,g)\mapsto(\beta\circ f,g)$ for $f\in A^\Sigma$ and $g\in G$ (Ribes and Steinberg, 2010, Proposition 2.2.1(b), p. 52).
-- Prove that for every group homomorphism $\gamma:K'\to K$, every group $P$ of permutations of a set $\Sigma$ and every $\sigma\in\Sigma$, evaluation of the function coordinate at $\sigma$ satisfies $\gamma\circ\mathrm{ev}_\sigma=\mathrm{ev}_\sigma\circ(\gamma\wr P)$ on $K'\wr P$ (used without proof in Ribes and Steinberg, 2010, §4.3, Corollary 4.3.2, citing Lemma 2.3.4).
+- Prove that for every group homomorphism $\gamma:K'\to K$, every group $P$ of permutations of a set $\Sigma$ and every $\sigma\in\Sigma$, evaluation of the function coordinate at $\sigma$ satisfies $\gamma\circ\mathrm{ev}_\sigma=\mathrm{ev}_\sigma\circ(\gamma\wr P)$ on $K'\wr P$ (stated without proof in Ribes and Steinberg, 2010, §2.3, Lemma 2.3.4(b), p. 55).
 
 ## Sources
 

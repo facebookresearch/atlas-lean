@@ -32,9 +32,6 @@ where $f_x:\Sigma\to K$, $H_ix=H_j$ and $u=\alpha(H_iG_\alpha)$. The induced hom
 - [Free product of monoids and groups](free-product.md)
 - [Elements associated to a Kurosh system](kurosh-system-elements.md)
 
-## Expansion
-
-
 ## Sources
 
 - Luis Ribes and Benjamin Steinberg, *A wreath product approach to classical subgroup theorems*, L’Enseignement Mathématique 56 (2010), 49–72, [publisher text](https://ems.press/content/serial-article-files/44207?nt=1), Proposition 4.3.1.
