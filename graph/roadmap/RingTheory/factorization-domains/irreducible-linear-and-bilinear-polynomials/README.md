@@ -1,28 +1,26 @@
 # Irreducible linear and bilinear polynomials
 
-A polynomial can have high total degree and still be linear in one variable. The first test below uses that variable to constrain a factorization; the second uses total degree one instead. In both tests it matters what is allowed to divide the coefficients. For sums of monomials there is a different way to see the linear variable: look for a variable that occurs to exponent one in a single term and is absent from the other terms. The paired-variable forms below are a family for which the variable sets are disjoint term by term.
+Let $R$ be a commutative integral domain. Take two disjoint families of indeterminates $(X_i)_{i\in I}$ and $(Y_i)_{i\in I}$, and a finitely supported family $(c_i)_{i\in I}$ in $R$. Suppose at least two distinct indices have nonzero coefficients and every common divisor in $R$ of all the $c_i$ is a unit. Then
 
-## Two linearity tests
+$$\sum_{i\in\operatorname{supp}(c)}c_iX_iY_i\quad\text{is irreducible in }R[X_i,Y_i:i\in I].$$
 
+This statement uses two copies of the variable set, not the specialization $Y_i=X_i$.
+
+## Idea
+
+Viewing the expression as linear in one group of variables limits the possible factors. Distinct variable supports and the coefficients then control whether a nontrivial factorization is possible.
+
+Related reading: [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md), [Primitive polynomial](../factorization-in-polynomial-rings/primitive-polynomial.md).
+
+## Statements
+
+- [Irreducibility of a sum of paired-variable products](irreducible-paired-variable-forms.md)
 - [An irreducibility test for a polynomial linear in one variable](linear-in-one-variable.md)
 - [A primitive polynomial of total degree one is irreducible](total-degree-one.md)
-
-## Homogeneous linear forms
-
 - [The linear form attached to a coefficient family](linear-form-from-coefficients.md)
 - [Irreducibility of a homogeneous linear form](irreducible-linear-forms.md)
-
-## Disjoint supports and bilinear forms
-
 - [Irreducibility from disjoint variable sets of monomials](separate-variable-supports.md)
 - [The polynomial formed from paired variables](paired-variable-polynomial.md)
-- [Irreducibility of a sum of paired-variable products](irreducible-paired-variable-forms.md)
-
-## Related results
-
-- [Irreducible elements in a monoid](https://github.com/facebookresearch/atlas-lean/blob/ce6bccd806aa349a727ee247c9e3a3d1ddb29e74/graph/roadmap/Algebra/divisibility-and-gcd/irreducible-elements.md)
-- [Multivariate polynomials over a commutative semiring](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Primitive polynomial](https://github.com/facebookresearch/atlas-lean/blob/538731db6bf8b2036d7a0d04495bd46a65577e66/graph/roadmap/RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-polynomial.md)
 
 ## Sources
 
