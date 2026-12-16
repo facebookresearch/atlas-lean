@@ -39,7 +39,7 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 
 ## Expansion
 
-- Define a $p$-group for a prime $p$ (used without definition in Tărnăuceanu, 2021, proof of Theorem 1.1).
+- Define a $p$-group, for a prime $p$: a finite group whose order is a power of $p$ (used without definition in Tărnăuceanu, 2021, proof of Theorem 1.1).
 - Prove that if $G$ is a [semidirect product](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) $P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$, where $C_H(P)$ is the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $P$ in $H$ (Tărnăuceanu, 2021, Lemma 1.4(5), citing Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, Lemma 2.2(5)).
 - Prove that a finite group with a cyclic normal Sylow $2$-subgroup has a normal $2$-complement, that is, a normal subgroup $K$ with $G=PK$ and $P\cap K=1$ for a Sylow $2$-subgroup $P$ of $G$ (used without proof in Tărnăuceanu, 2021, proof of Theorem 1.1).
 

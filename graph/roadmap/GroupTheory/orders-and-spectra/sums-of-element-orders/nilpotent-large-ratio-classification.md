@@ -37,8 +37,8 @@ Here $C_m$ is the cyclic group of order $m$.
 
 ## Expansion
 
-- Define a $2$-group (used without definition in Tărnăuceanu, 2021, proof of Lemma 2.2).
-- Define a maximal [subgroup](../../group-basics/subgroup.md) of a group (used without definition in Tărnăuceanu, 2021, proof of Lemma 2.2).
+- Define a $2$-group: a finite group whose order is a power of $2$ (used without definition in Tărnăuceanu, 2021, proof of Lemma 2.2).
+- Define a maximal [subgroup](../../group-basics/subgroup.md) of a group $G$: a subgroup $M\ne G$ such that no subgroup $H$ of $G$ satisfies $M\subsetneq H\subsetneq G$ (used without definition in Tărnăuceanu, 2021, proof of Lemma 2.2).
 - Define the modular $2$-group $M(2^n)=\langle x,y\mid x^{2^{n-1}}=y^2=1,\ yxy=x^{2^{n-2}+1}\rangle$ for integers $n\geq4$ (Tărnăuceanu, 2021, proof of Lemma 2.2).
 - Define the semidihedral group $S_{2^n}=\langle x,y\mid x^{2^{n-1}}=y^2=1,\ yxy=x^{2^{n-2}-1}\rangle$ of order $2^n$ for integers $n\geq4$ (Tărnăuceanu, 2021, proof of Lemma 2.2).
 - Prove that every finite nilpotent group is isomorphic to the [direct product](../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of its [Sylow subgroups](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) (used without proof in Tărnăuceanu, 2021, proof of Lemma 2.2).
