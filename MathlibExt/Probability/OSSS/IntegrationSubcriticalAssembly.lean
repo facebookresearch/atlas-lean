@@ -58,7 +58,7 @@ theorem isc_Sig_succ (f : ℕ → ℝ → ℝ) (n : ℕ) (x : ℝ) :
   unfold Sig; rw [Finset.sum_range_succ]
 
 /-- `Σ_n` is monotone in `x` when every `f_k` is. -/
-theorem isc_Sig_mono (f : ℕ → ℝ → ℝ) (n : ℕ) {y x : ℝ}
+theorem isc_Sig_mono (f : ℕ → ℝ → ℝ) (n : ℕ) {y x : ℝ} (_hyx : y ≤ x)
     (hf : ∀ k, f k y ≤ f k x) :
     Sig f n y ≤ Sig f n x := by
   unfold Sig
@@ -167,7 +167,7 @@ theorem isc_subcritical_decay (f f' : ℕ → ℝ → ℝ) (α δ β M : ℝ) (N
       have hxmem := hsub1 hx
       have hxβ : x ≤ β := (Set.mem_Icc.mp hx).2
       have hmono : Sig f n x ≤ Sig f n β :=
-        isc_Sig_mono f n (fun k => hfmono k hxmem hβinmem hxβ)
+        isc_Sig_mono f n hxβ (fun k => hfmono k hxmem hβinmem hxβ)
       exact le_trans hmono (hSpoly n hNn)
     exact isc_stretched_decay f f' n α δ β M hn1 hδ
       (fun x hx => hd n x (hsub1 hx))
@@ -189,7 +189,7 @@ theorem isc_subcritical_decay (f f' : ℕ → ℝ → ℝ) (α δ β M : ℝ) (N
     have hxmem := hsub2 hx
     have hxβ' : x ≤ β - δ := (Set.mem_Icc.mp hx).2
     have hmono : Sig f n x ≤ Sig f n (β - δ) :=
-      isc_Sig_mono f n (fun k => hfmono k hxmem hβ'mem hxβ')
+      isc_Sig_mono f n hxβ' (fun k => hfmono k hxmem hβ'mem hxβ')
     exact le_trans hmono
       (isc_Sigma_bound f α δ β M N n hMnn hα hδ hfMβ' hstretch_geN)
   exact isc_stage2_decay f f' n δ Q β M hδ
