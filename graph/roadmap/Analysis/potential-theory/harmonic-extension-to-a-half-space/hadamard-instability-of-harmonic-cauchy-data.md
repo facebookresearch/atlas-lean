@@ -18,6 +18,8 @@ The same modes give a wave-equation example. In spatial dimension $n\ge2$, put $
 
 ## Depends on
 
+- [Complex hyperbolic sine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
+- [Complex sine](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
 - [The Euclidean plane](r2.md): the upper half-plane consists of the pairs $(x,y)$ with $y>0$.
 - [Laplacian](../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md): harmonic means that the sum of the two pure spatial second derivatives is zero.
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the second trace is the derivative in the increasing $y$ direction, evaluated at the boundary using the displayed smooth formula.

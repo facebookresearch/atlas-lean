@@ -96,8 +96,10 @@ It also writes out these steps of its own proof:
   invariant measure of $\Gamma \backslash {}^\circ G$ in 6.1, Siegel sets 6.2, the theorem of 6.3 with the
   Siegel property and fundamental sets; "In the adelic case ... there is only one cusp"); the proof of
   Theorem 8.4 (finitely many $\Gamma$-conjugacy classes of maximal parabolic subgroups, "[3], 15.6").
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the unitary case for CM extensions with a non-degenerate Hermitian form in a Witt frame (covering
   and finite volume, the cone majorant by the inverse modulus, conjugation compactness and quotient-height
   control) as `GlobalTheory.Published.SiegelSetUnitary`.
