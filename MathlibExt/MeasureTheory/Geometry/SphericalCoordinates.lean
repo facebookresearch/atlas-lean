@@ -241,7 +241,7 @@ private theorem spherical_image_ae : spherical '' domain =ᵐ[volume] (univ : Se
   exact spherical_image_superset hp
 
 private theorem integral_spherical
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (f : Triple → E) :
     (∫ p in domain, (p.1 ^ 2 * Real.sin p.2.2 : ℝ) • f (spherical p)) = ∫ p, f p := by
   calc
