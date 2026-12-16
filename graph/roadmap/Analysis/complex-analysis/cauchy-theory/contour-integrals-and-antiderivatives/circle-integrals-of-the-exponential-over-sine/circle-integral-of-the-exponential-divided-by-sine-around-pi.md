@@ -6,7 +6,7 @@ $$
 \oint_C\frac{\exp(z)}{\sin(z)}\,dz=-2\pi i e^{\pi}.
 $$
 
-Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter.
+Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter, where $F(z)=\exp(z)/\sin(z)$.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 
 ## Expansion
 
-Attach the exponential Taylor expansion at $\pi$, the Laurent expansion of reciprocal sine at zero, and the sine shift by $\pi$. Lebl’s Theorem 4.4.2 gives the circle integral formula for a Laurent coefficient, but not the coefficient of $(z-\pi)^{-1}$ for $\exp(z)/\sin(z)$. An independent source for the evaluation on $|z-\pi|=1$ is still needed.
+Attach the exponential Taylor expansion at $\pi$, the Laurent expansion of reciprocal sine at zero, and the sine shift by $\pi$. Lebl’s Theorem 4.4.2 gives the circle integral formula for a Laurent coefficient, but not the coefficient of $(z-\pi)^{-1}$ for $\exp(z)/\sin(z)$. A good expansion cites an independent source for the evaluation on $|z-\pi|=1$.
 
 ## Sources
 

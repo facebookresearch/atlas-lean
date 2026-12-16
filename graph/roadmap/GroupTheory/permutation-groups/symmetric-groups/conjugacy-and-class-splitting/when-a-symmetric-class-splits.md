@@ -8,6 +8,7 @@ Let $n\ge2$ and let $g$ be an even permutation on $n$ letters. Its $S_n$-conjuga
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
 - [Full cycle type of a permutation of a finite set, fixed points included](../permutation-cycle-type.md)
 - [Conjugacy class](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
+- [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 - [Centralizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 
 ## Proof depends on

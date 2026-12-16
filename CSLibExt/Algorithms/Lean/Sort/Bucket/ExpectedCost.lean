@@ -448,14 +448,7 @@ private lemma actual_time_measurable (n : ℕ) :
     exact Measurable.ite (input_valid_measurable n) hc measurable_const
   · have hn0 : n = 0 := by omega
     subst n
-    have harray (ω : Fin 0 → ℝ) : Array.ofFn ω = #[] :=
-      Array.size_eq_zero_iff.mp (by simp)
-    simp only [harray, bucketSort_empty, TimeM.time_pure, Nat.cast_zero]
-    have hfun : (fun ω : Fin 0 → ℝ =>
-        if hx : ∀ x ∈ (#[] : Array ℝ).toList, x ∈ Ico 0 1 then (0 : ℝ) else 0) =
-        (fun _ : Fin 0 → ℝ => (0 : ℝ)) := by funext ω; split <;> rfl
-    rw [hfun]
-    exact measurable_const
+    exact Subsingleton.measurable
 
 private lemma insertion_comparisons_twice (xs : List ℝ) :
     2 * ((TimeM.insertionSort xs).time : ℝ) ≤ (xs.length : ℝ) ^ 2 - xs.length := by
