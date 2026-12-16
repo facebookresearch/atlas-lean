@@ -4,7 +4,7 @@ A *terminology* $\mathcal{T}$ is a finite set $\{C_1 \sqsubseteq D_1, \dots, C_n
 
 ## Remarks
 
-Definition 2.2 of the source reads: "A terminology $\mathcal{T}$ is a finite set of general concept inclusion axioms, $\mathcal{T} = \{C_1 \sqsubseteq D_1, \dots, C_n \sqsubseteq D_n\}$, where $C_i$, $D_i$ are arbitrary $\mathcal{SHIF}$-concepts. An interpretation $\mathcal{I}$ is said to be a model of $\mathcal{T}$ iff $C_i^{\mathcal{I}} \subseteq D_i^{\mathcal{I}}$ holds for all $C_i \sqsubseteq D_i \in \mathcal{T}$." (p. 241). Section 5 uses such axioms with $\mathcal{SHN}^+$-concepts: "applying such conditions throughout the grid is also simple in a logic such as $\mathcal{SHN}^+$ which can deal with arbitrary axioms" and "A complete specification of the grid is given by the following axioms:" (p. 253). The page adds the assumption that the concepts of the axioms are SHN⁺ concepts, as Section 5 uses them, in place of the $\mathcal{SHIF}$-concepts of Definition 2.2.
+Definition 2.2 of the source defines terminologies and their models as the statement does, but with $\mathcal{SHIF}$-concepts $C_i$ and $D_i$ (p. 241). Section 5 uses such axioms with $\mathcal{SHN}^+$-concepts: it notes that the compatibility conditions are easily imposed on the whole grid in a logic that, like $\mathcal{SHN}^+$, allows arbitrary axioms, and it specifies the grid by four such axioms (p. 253). The page adds the assumption that the concepts of the axioms are SHN⁺ concepts, as Section 5 uses them, in place of the $\mathcal{SHIF}$-concepts of Definition 2.2.
 
 ## Depends on
 

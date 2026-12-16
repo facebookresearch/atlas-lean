@@ -1,10 +1,10 @@
 # Simple roles
 
-Let $\mathcal{R}$ be a [role hierarchy](role-hierarchies.md) over a set $\mathbf{R}$ of role names with transitive role names $\mathbf{R}_+ \subseteq \mathbf{R}$, and let $\sqsubseteq^*$ be its sub-role relation. A role name $R$ is *simple* when it is neither transitive nor has a transitive sub-role: $R \notin \mathbf{R}_+$, and there is no $S \in \mathbf{R}_+$ with $S \sqsubseteq^* R$.
+Let $\mathcal{R}$ be a [role hierarchy](role-hierarchies.md) over the role names $\mathbf{R}$, of which those in $\mathbf{R}_+ \subseteq \mathbf{R}$ are transitive, and let $\sqsubseteq^*$ be its sub-role relation. A role name $R$ is *simple* when neither $R$ itself nor any of its sub-roles is transitive: $R \notin \mathbf{R}_+$, and no $S \in \mathbf{R}_+$ has $S \sqsubseteq^* R$.
 
 ## Remarks
 
-Definition 2.1 of the source reads: "A role is called simple iff it is neither transitive nor has transitive sub-roles." (p. 241). The page names the role hierarchy, whose sub-role relation the source leaves implicit here, and states the definition for role names.
+The statement is the definition of simple roles in Definition 2.1 of the source (p. 241), which leaves implicit the role hierarchy whose sub-role relation it uses. The page names the role hierarchy and states the definition for role names.
 
 ## Depends on
 
