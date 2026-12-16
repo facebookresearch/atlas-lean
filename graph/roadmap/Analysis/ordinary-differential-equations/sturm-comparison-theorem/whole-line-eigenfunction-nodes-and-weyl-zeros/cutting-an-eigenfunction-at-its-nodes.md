@@ -8,6 +8,7 @@ This is an identity of quadratic forms; it does not use $H\eta_j$.
 
 ## Depends on
 
+- [Representation of a densely defined closed nonnegative form](../../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): shift $h$ by $b\|\cdot\|^2$ so the form is nonnegative, closed with form norm equivalent to the $H^1$ norm; subtract $bI$ from the represented operator.
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): here $k=1$, $p=2$, in one dimension; for complex functions apply the weak-derivative definition to the real and imaginary parts.
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): local absolute continuity means this condition on every compact subinterval.
@@ -21,4 +22,4 @@ This is an identity of quadratic forms; it does not use $H\eta_j$.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=266), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, proof of Theorem 9.40, restriction (9.127) and the ensuing form computation, p. 254; form setting (9.118), (9.121) and the discussion after Lemma 9.33, pp. 250–251. For the solution representative see §9.1, (9.1), (9.3) and Theorem 9.1, pp. 217–218. For the essential spectrum see §4.4, p. 140.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=266), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, proof of Theorem 9.40, restriction (9.127) and the ensuing form computation, p. 254; form setting (9.118), (9.121) and the discussion after Lemma 9.33, pp. 250–251. For the solution representative see §9.1, (9.1), (9.3) and Theorem 9.1, pp. 217–218. For the essential spectrum see §4.4, p. 140. For the shifted form and its norm see Lemmas 9.32–9.33, (9.119)–(9.121), pp. 250–251.
