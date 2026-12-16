@@ -85,7 +85,7 @@ variable {𝒳 : Type u} [MeasurableSpace 𝒳] {n : ℕ} {Z : ℕ → Type u} [
 
 /-- **Sequentially interactive locally differentially private channel.** Let $\mathcal{X}$ be a
 measurable space, $n$ a number of respondents, $\varepsilon$ a real number and
-$\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ measurable spaces (`Z 0, …, Z (n - 1)`). A family
+$\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ measurable spaces. A family
 $Q = (Q_i)_{i < n}$ of kernels, $Q_i$ from
 $\mathcal{X} \times \mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ to $\mathcal{Z}_i$, is
 a sequentially interactive $\varepsilon$-locally differentially private channel when every
@@ -108,8 +108,8 @@ def IsSequentialLDPChannel (ε : ℝ) (Q : (i : Fin n) → Kernel (𝒳 × ((j :
       DifferentiallyPrivate (fun _ _ : 𝒳 ↦ True) (fun x ↦ Q i (x, z)) ε 0
 
 /-- **Non-interactive channel.** Let $\mathcal{X}$ be a measurable space, $n$ a number of
-respondents and $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ measurable spaces
-(`Z 0, …, Z (n - 1)`). A family $Q = (Q_i)_{i < n}$ of kernels, $Q_i$ from
+respondents and $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ measurable spaces. A family
+$Q = (Q_i)_{i < n}$ of kernels, $Q_i$ from
 $\mathcal{X} \times \mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ to $\mathcal{Z}_i$, is
 non-interactive when no $Q_i$ depends on the earlier releases:
 $Q_i(\cdot \mid x, z_{<i}) = Q_i(\cdot \mid x, z'_{<i})$ for every $i < n$, every
@@ -153,7 +153,7 @@ noncomputable def jointChannel (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i)
 
 /-- **Law of the private transcript.** Let $\mathcal{X}$ be a measurable space, $P$ a probability
 measure on it, $n$ a number of respondents, $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ measurable
-spaces (`Z 0, …, Z (n - 1)`) and $Q = (Q_i)_{i < n}$ a family of kernels, $Q_i$ from
+spaces and $Q = (Q_i)_{i < n}$ a family of kernels, $Q_i$ from
 $\mathcal{X} \times \mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ to $\mathcal{Z}_i$. For a
 raw sample $x = (x_0, \dots, x_{n-1}) \in \mathcal{X}^n$, let $Q^n(\cdot \mid x) = K^n(x)$, where
 the measures $K^i(x)$ on $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ are built for
@@ -211,10 +211,10 @@ $$\mathfrak{M}_n\bigl(\theta(\mathcal{P}), \Phi \circ \rho; \varepsilon\bigr) =
 
 where $Q$ ranges over the sequentially interactive $\varepsilon$-locally differentially private
 channels for $n$ respondents, with any measurable output spaces
-$\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$; $\hat\theta$ over the measurable maps from
-$\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$ to $\Theta$; $M_Q^n(P)$ is the law of the
-transcript when the raw sample has law $P^n$, the product of $n$ copies of $P$; and the integral
-is a lower Lebesgue integral, with values in $[0, \infty]$.
+$\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ of the same size class as $\mathcal{X}$; $\hat\theta$ over
+the measurable maps from $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$ to $\Theta$;
+$M_Q^n(P)$ is the law of the transcript when the raw sample has law $P^n$, the product of $n$ copies
+of $P$; and the integral is a lower Lebesgue integral, with values in $[0, \infty]$.
 
 Source: introduced here, for the $\alpha$-private minimax risk of
 [J. C. Duchi, M. I. Jordan and M. J. Wainwright, *Minimax optimal procedures for locally private
@@ -238,13 +238,13 @@ $$\mathfrak{M}_n^{\mathrm{ni}}\bigl(\theta(\mathcal{P}), \Phi \circ \rho; \varep
 \inf_{Q} \inf_{\hat\theta} \sup_{P \in \mathcal{P}}
 \int \Phi\bigl(\rho(\hat\theta(z), \theta(P))\bigr)\, dM_Q^n(P)(z),$$
 
-where $Q$ ranges over the non-interactive $\varepsilon$-locally differentially private channels
-for $n$ respondents, the sequentially interactive ones in which no kernel depends on the earlier
-releases, with any measurable output spaces $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$;
-$\hat\theta$ over the measurable maps from $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$
-to $\Theta$; $M_Q^n(P)$ is the law of the transcript when the raw sample has law $P^n$, the
-product of $n$ copies of $P$; and the integral is a lower Lebesgue integral, with values in
-$[0, \infty]$.
+where $Q$ ranges over the non-interactive $\varepsilon$-locally differentially private channels for
+$n$ respondents, the sequentially interactive ones in which no kernel depends on the earlier
+releases, with any measurable output spaces $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ of the same
+size class as $\mathcal{X}$; $\hat\theta$ over the measurable maps from
+$\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$ to $\Theta$; $M_Q^n(P)$ is the law of the
+transcript when the raw sample has law $P^n$, the product of $n$ copies of $P$; and the integral is
+a lower Lebesgue integral, with values in $[0, \infty]$.
 
 Source: introduced here, for the non-interactive private minimax risk that
 [J. C. Duchi, M. I. Jordan and M. J. Wainwright, *Minimax optimal procedures for locally private
