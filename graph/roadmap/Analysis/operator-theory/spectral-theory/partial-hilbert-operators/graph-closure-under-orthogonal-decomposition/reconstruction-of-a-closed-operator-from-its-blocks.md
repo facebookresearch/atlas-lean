@@ -1,6 +1,6 @@
 # Reconstruction of a closed operator from its blocks
 
-Let $A$ be a densely defined closed operator on $H=\bigoplus_j H_j$, a countable orthogonal decomposition of a separable complex Hilbert space. Suppose the projections $P_j$ preserve $D(A)$ and commute with $A$ there. Write $A_j$ for the restriction of $A$ to $D(A)\cap H_j$, acting in $H_j$. Then every $A_j$ is closed, and
+Let $A$ be a closed operator on $H=\bigoplus_j H_j$, a countable orthogonal decomposition of a separable complex Hilbert space. Suppose the projections $P_j$ preserve $D(A)$ and commute with $A$ there. Write $A_j$ for the restriction of $A$ to $D(A)\cap H_j$, acting in $H_j$. Then every $A_j$ is closed, and
 
 $$A=\bigoplus_j A_j.$$
 
@@ -8,9 +8,9 @@ In particular, a vector $(u_j)_j\in H$ belongs to $D(A)$ exactly when $u_j\in D(
 
 ## Depends on
 
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Domain of a countable orthogonal sum of operators](domain-of-a-countable-orthogonal-sum-of-operators.md)
 - [Closedness of a partial linear map](../closed-partial-linear-map.md)
-- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 
 ## Proof depends on

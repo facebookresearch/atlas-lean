@@ -1,6 +1,6 @@
 # Restriction to reducing summands
 
-Suppose $H=\bigoplus_j H_j$ is an orthogonal decomposition of a separable complex Hilbert space and $A:D(A)\subseteq H\to H$ is a densely defined linear operator. Let $P_j$ be the orthogonal projection onto $H_j$. Assume $P_j D(A)\subseteq D(A)$ and $AP_j u=P_j Au$ for every $u\in D(A)$ and every $j$; this is the reducing hypothesis.
+Suppose $H=\bigoplus_j H_j$ is an orthogonal decomposition of a separable complex Hilbert space and $A:D(A)\subseteq H\to H$ is a linear operator. Let $P_j$ be the orthogonal projection onto $H_j$. Assume $P_j D(A)\subseteq D(A)$ and $AP_j u=P_j Au$ for every $u\in D(A)$ and every $j$; this is the reducing hypothesis.
 
 The restriction $A_j$ with domain $P_jD(A)=D(A)\cap H_j$ and action $A_jv=Av$ takes values in $H_j$. Then
 
@@ -11,7 +11,6 @@ This is graph inclusion: each $u\in D(A)$ lies in the domain of the sum and the 
 ## Depends on
 
 - [Domain of a countable orthogonal sum of operators](domain-of-a-countable-orthogonal-sum-of-operators.md)
-- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 

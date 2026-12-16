@@ -58,32 +58,24 @@ private lemma B_add_ne (_a b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (i : �
   push_cast
   linarith
 
+/-- A rising factorial `(x)_k` is nonzero whenever `x + i ≠ 0` for every natural number `i`. -/
+private lemma poch_eval_ne_zero (x : ℝ) (h : ∀ i : ℕ, x + (i : ℝ) ≠ 0) (k : ℕ) :
+    Polynomial.eval x (ascPochhammer ℝ k) ≠ 0 := by
+  intro hz
+  obtain ⟨i, _, hi⟩ := (ascPochhammer_eval_eq_zero_iff k x).mp hz
+  exact h i (by rw [hi, add_neg_cancel])
+
 private lemma pochC_ne (a b : ℝ) (hadmissible : ∀ k : ℕ, a - b + 1 ≠ (k : ℝ)) (k : ℕ) :
-    Polynomial.eval (b - a) (ascPochhammer ℝ k) ≠ 0 := by
-  induction k with
-  | zero => simp [ascPochhammer_zero]
-  | succ k ih =>
-    rw [ascPochhammer_succ_eval]
-    exact mul_ne_zero ih (C_add_ne a b hadmissible k)
+    Polynomial.eval (b - a) (ascPochhammer ℝ k) ≠ 0 :=
+  poch_eval_ne_zero (b - a) (C_add_ne a b hadmissible) k
 
 private lemma pochB_ne (a b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (k : ℕ) :
-    Polynomial.eval (b + 1) (ascPochhammer ℝ k) ≠ 0 := by
-  induction k with
-  | zero => simp [ascPochhammer_zero]
-  | succ k ih =>
-    rw [ascPochhammer_succ_eval]
-    exact mul_ne_zero ih (B_add_ne a b hb k)
+    Polynomial.eval (b + 1) (ascPochhammer ℝ k) ≠ 0 :=
+  poch_eval_ne_zero (b + 1) (B_add_ne a b hb) k
 
 private lemma pochNat_ne (m K : ℕ) (hm : 1 ≤ m) :
-    Polynomial.eval ((m : ℕ) : ℝ) (ascPochhammer ℝ K) ≠ 0 := by
-  induction K with
-  | zero => simp [ascPochhammer_zero]
-  | succ K ih =>
-    rw [ascPochhammer_succ_eval]
-    refine mul_ne_zero ih (ne_of_gt ?_)
-    have hmR : (0 : ℝ) < (m : ℕ) := Nat.cast_pos.mpr hm
-    have hK : (0 : ℝ) ≤ (K : ℕ) := Nat.cast_nonneg K
-    linarith
+    Polynomial.eval ((m : ℕ) : ℝ) (ascPochhammer ℝ K) ≠ 0 :=
+  ne_of_gt (ascPochhammer_pos K (m : ℝ) (Nat.cast_pos.mpr hm))
 
 private lemma klamCoeff_zero (b a : ℝ) (m : ℕ) : klamCoeff b a m 0 = 1 := by
   unfold klamCoeff ordinaryHypergeometricCoefficient
@@ -144,27 +136,17 @@ private lemma klamCoeff_succ_left (a b : ℝ)
     klamCoeff b a j (K + 1) =
       klamCoeff b a (j + 1) K * (((j : ℝ) * ((b + 1) + (K : ℝ))) /
         (((b - a) + (K : ℝ)) * ((K : ℝ) + 1))) := by
-  have hK : ((K.factorial : ℕ) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero K)
-  have hK1 : ((K : ℝ) + 1) ≠ 0 := by positivity
   have hPC : Polynomial.eval (b - a) (ascPochhammer ℝ K) ≠ 0 :=
     pochC_ne a b hadmissible K
   have hPCK : ((b - a) + (K : ℝ)) ≠ 0 := C_add_ne a b hadmissible K
-  have hK' : ((K : ℝ) + 1) * ((K.factorial : ℕ) : ℝ) ≠ 0 := mul_ne_zero hK1 hK
-  have hPC' : Polynomial.eval (b - a) (ascPochhammer ℝ K) * ((b - a) + (K : ℝ)) ≠ 0 :=
-    mul_ne_zero hPC hPCK
-  have pC : Polynomial.eval (b - a) (ascPochhammer ℝ (K + 1)) =
-      Polynomial.eval (b - a) (ascPochhammer ℝ K) * ((b - a) + (K : ℝ)) :=
-    ascPochhammer_succ_eval K (b - a)
-  have pB : Polynomial.eval (b + 1) (ascPochhammer ℝ (K + 1)) =
-      Polynomial.eval (b + 1) (ascPochhammer ℝ K) * ((b + 1) + (K : ℝ)) :=
-    ascPochhammer_succ_eval K (b + 1)
-  have pJ := klamCoeff_poch_succ_left j K
-  have fK : ((((K + 1).factorial : ℕ)) : ℝ) = ((K : ℝ) + 1) * ((K.factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ]; push_cast; ring
+  have pJ : Polynomial.eval ((j : ℕ) : ℝ) (ascPochhammer ℝ K) * ((j : ℝ) + (K : ℝ)) =
+      (j : ℝ) * Polynomial.eval ((((j + 1 : ℕ))) : ℝ) (ascPochhammer ℝ K) := by
+    rw [← ascPochhammer_succ_eval, klamCoeff_poch_succ_left]
+  rw [klamCoeff_succ_right a b hadmissible j K]
   unfold klamCoeff ordinaryHypergeometricCoefficient
-  rw [pC, pB, pJ, fK]
   field_simp
+  linear_combination
+    Polynomial.eval (b + 1) (ascPochhammer ℝ K) * ((b + 1) + (K : ℝ)) * pJ
 
 private lemma klam_step2_incr (a b : ℝ)
     (hadmissible : ∀ k : ℕ, a - b + 1 ≠ (k : ℝ)) (j K : ℕ) :
@@ -629,6 +611,14 @@ private lemma klam_FG_eq (n : ℕ) (a b : ℝ)
       rw [hF, hG]
     exact mul_left_cancel₀ hne hcc
 
+/-- At `x = 1`, the hypergeometric function `₂F₁(α, β; γ; 1)` equals the `tsum`
+`∑' k, ordinaryHypergeometricCoefficient α β γ k` of its coefficients. -/
+private lemma ordinaryHypergeometric_one_eq_tsum (α β γ : ℝ) :
+    ordinaryHypergeometric α β γ (1 : ℝ) =
+      ∑' k, ordinaryHypergeometricCoefficient α β γ k := by
+  rw [ordinaryHypergeometric_eq_tsum]
+  exact tsum_congr (fun k => by simp)
+
 set_option linter.unusedVariables false in
 /--
 **Klamkin's Gauss summation.** Let $n \ge 1$ be an integer and let $a$ and $b$ be real numbers
@@ -660,20 +650,8 @@ theorem gauss_hypergeometric_summation_klamkin (n : ℕ) (a b : ℝ)
       Real.Gamma (-a - n - 1) * Real.Gamma (b - a) /
         (Real.Gamma (b - a - n) * Real.Gamma (-a - 1)) := by
   have hLHS : ordinaryHypergeometric (n : ℝ) (b + 1) (b - a) (1 : ℝ) =
-      klamF b a n := by
-    have h : ordinaryHypergeometric ((n : ℕ) : ℝ) (b + 1) (b - a) =
-        (fun x : ℝ => ∑' k, ordinaryHypergeometricCoefficient ((n : ℕ) : ℝ)
-          (b + 1) (b - a) k • x ^ k) :=
-      ordinaryHypergeometric_eq_tsum _ _ _
-    unfold klamF klamCoeff
-    calc ordinaryHypergeometric (n : ℝ) (b + 1) (b - a) (1 : ℝ)
-        = ∑' k, ordinaryHypergeometricCoefficient ((n : ℕ) : ℝ) (b + 1)
-            (b - a) k • (1 : ℝ) ^ k := by rw [h]
-      _ = ∑' k, ordinaryHypergeometricCoefficient ((n : ℕ) : ℝ) (b + 1)
-            (b - a) k := by
-          apply tsum_congr
-          intro k
-          simp
+      klamF b a n :=
+    ordinaryHypergeometric_one_eq_tsum (n : ℝ) (b + 1) (b - a)
   rw [hLHS]
   have hFG := klam_FG_eq n a b hadmissible hb hconv hn n le_rfl
   rw [hFG]
@@ -710,12 +688,7 @@ theorem hasSum_ordinaryHypergeometricCoefficient_klamkin (n : ℕ) (a b : ℝ)
       ordinaryHypergeometricCoefficient (n : ℝ) (b + 1) (b - a) k) := by
     simpa only [klamCoeff] using
       klam_coeff_summable n a b hadmissible hb hconv n hn le_rfl
-  have hvalue : ordinaryHypergeometric (n : ℝ) (b + 1) (b - a) (1 : ℝ) =
-      ∑' k, ordinaryHypergeometricCoefficient (n : ℝ) (b + 1) (b - a) k := by
-    rw [ordinaryHypergeometric_eq_tsum]
-    apply tsum_congr
-    intro k
-    simp
+  have hvalue := ordinaryHypergeometric_one_eq_tsum (n : ℝ) (b + 1) (b - a)
   have hgauss := gauss_hypergeometric_summation_klamkin n a b ha hb hn hconv hadmissible
   have hsum := hs.hasSum
   rw [← hvalue, hgauss] at hsum
