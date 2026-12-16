@@ -1,8 +1,14 @@
 # Rooted circuit generating function
 
-Let $G$ be a weighted adjacency matrix on a finite vertex set $V$ and put $D(z)=\det(I-zG)$. Count positive-length closed walks with a chosen starting vertex and an ordered sequence of steps, without identifying rotations. Give a walk the product of its step weights. Summing over all starting vertices gives the formal length series
+Let $R$ be a commutative ring, let $k$ be a natural number, and let $G$ be a $k\times k$ matrix over $R$, read as a weighted adjacency matrix on the vertex set $V=\{0,\ldots,k-1\}$; loops are permitted and an absent edge has weight $0$. Let $F_{ij}(z)$ be the formal power series in $z$ whose coefficient of $z^m$ is the sum, over the walks of length $m$ from $i$ to $j$ (length $0$ included), of the product of the step weights. Put $C_G(z)=\operatorname{tr}(F(z))-k$ and $D(z)=\det(I-zG)$. Then:
 
-$$\operatorname{tr}((I-zG)^{-1})-|V|=-z\frac{D'(z)}{D(z)}.$$
+- $D(0)=1$ and $C_G(0)=0$;
+- for every $n\ge1$, the coefficient of $z^n$ in $C_G$ is $\sum_{f}\prod_{j=0}^{n-1}G_{f(j),f(j+1)}$, where $f$ ranges over the maps $\{0,\ldots,n-1\}\to V$ and $j+1$ is read modulo $n$; this counts closed walks of length $n$ with a chosen starting vertex and an ordered sequence of steps, rotations not identified;
+- as formal power series,
+
+$$C_G(z)=\operatorname{tr}((I-zG)^{-1})-k=-z\,D'(z)\,D(z)^{-1},$$
+
+where $D'$ is the formal derivative and $D(z)^{-1}$ is the formal inverse of $D$, the power series with $D(z)\,D(z)^{-1}=1$.
 
 ## Sources
 
