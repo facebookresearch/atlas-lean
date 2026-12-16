@@ -15,10 +15,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Drift, mobility and conductivity in the relaxation-time model
 
-The probability of seeing no collision in the preceding interval determines the law of the
-age of the last collision. Averaging the velocity then gives the drift for every constant force.
-Only the past counts and the first moment of the last post-collision velocity enter this
-calculation; the hypotheses on the full histories describe the stationary model.
+In the stationary Poisson collision clock, the probability of no collision in the preceding
+interval determines the law of the time since the last collision. At the observation time,
+the mean velocity is the acceleration times the mean of this age: the post-collision velocity
+has mean zero. This computes drift at one time; it does not assert that the velocity process
+is stationary.
 
 ## References
 
@@ -42,20 +43,6 @@ private theorem count_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} 
   apply h.congr
   filter_upwards [hN.ae_zero] with ω h0
   simp [h0]
-
--- The joint law of a post-collision velocity and the two counts factors into three marginals.
-private theorem marked_counts_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {d : ℕ} {r : ℝ≥0} {N M : ℝ≥0 → Ω → ℕ} {U : ℤ → Ω → Fin d → ℝ}
-    (hN : IsPoissonProcess N r P) (hM : IsPoissonProcess M r P)
-    (hNM : IndepFun (fun ω t ↦ N t ω) (fun ω t ↦ M t ω) P)
-    (hind : IndepFun (fun ω k ↦ U k ω) (fun ω ↦ ((fun t ↦ N t ω), (fun t ↦ M t ω))) P)
-    (k : ℤ) (hU : AEMeasurable (U k) P) (t s : ℝ≥0) :
-    HasLaw (fun ω ↦ (U k ω, N t ω, M s ω))
-      ((P.map (U k)).prod ((poissonMeasure (r * t)).prod (poissonMeasure (r * s)))) P := by
-  have hcounts := (hNM.comp (measurable_pi_apply t) (measurable_pi_apply s)).hasLaw_prod
-    (count_hasLaw hN t) (count_hasLaw hM s)
-  exact (hind.comp (measurable_pi_apply k) (((measurable_pi_apply t).comp measurable_fst).prodMk
-    ((measurable_pi_apply s).comp measurable_snd))).hasLaw_prod (hasLaw_map hU) hcounts
 
 -- At nonnegative thresholds the age tail is the zero-count probability. Its value at zero
 -- also determines the CDF at negative thresholds by monotonicity.
@@ -81,20 +68,24 @@ private theorem age_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [I
   · have h0 : cdf (P.map age) 0 = 0 := by simpa using hc 0
     exact le_antisymm (((monotone_cdf _) (le_of_not_ge hx)).trans h0.le) (cdf_nonneg _ _)
 
--- Adding an integrable acceleration increment preserves the uniform bound on mean speed.
-private theorem shifted_speed_bound {Ω V : Type*} [MeasurableSpace Ω] [NormedAddCommGroup V]
-    {P : Measure Ω} {U : ℤ → Ω → V} {g : Ω → V} (hU : ∀ k, Integrable (U k) P)
-    (hC : ∃ C : ℝ, ∀ k, ∫ ω, ‖U k ω‖ ∂P ≤ C) (hg : Integrable g P) :
-    ∃ B : ℝ, ∀ k, ∫⁻ ω, ‖U k ω + g ω‖ₑ ∂P ≤ ENNReal.ofReal B := by
-  obtain ⟨C, hC⟩ := hC
-  refine ⟨C + ∫ ω, ‖g ω‖ ∂P, fun k ↦ ?_⟩
-  have hi : Integrable (fun ω ↦ U k ω + g ω) P := (hU k).add hg
-  rw [← ofReal_integral_norm_eq_lintegral_eNorm hi]
-  apply ENNReal.ofReal_le_ofReal
-  calc
-    _ ≤ ∫ ω, ‖U k ω‖ + ‖g ω‖ ∂P :=
-      integral_mono hi.norm ((hU k).norm.add hg.norm) (fun ω ↦ norm_add_le _ _)
-    _ ≤ _ := by rw [integral_add (hU k).norm hg.norm]; exact add_le_add (hC k) le_rfl
+-- Only the past counts and the last post-collision velocity V are needed for the observation.
+private theorem observation_drift {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {d : ℕ} {m τ : ℝ} (hτ : 0 < τ) {Npast : ℝ≥0 → Ω → ℕ}
+    (hPast : IsPoissonProcess Npast (Real.toNNReal (1 / τ)) P) {age : Ω → ℝ}
+    (hm : AEMeasurable age P) (ha : ∀ t : ℝ≥0, ∀ᵐ ω ∂P, (t : ℝ) < age ω ↔ Npast t ω = 0)
+    {V : Ω → Fin d → ℝ} (hV : Integrable V P) (hV0 : ∫ ω, V ω ∂P = 0) :
+    HasLaw age (expMeasure (1 / τ)) P ∧ Integrable age P ∧ (∫ ω, age ω ∂P) = τ ∧
+      ∀ F : Fin d → ℝ, let v := fun ω ↦ V ω + (age ω / m) • F
+        Integrable v P ∧ (∫ ω, v ω ∂P) = ((∫ ω, age ω ∂P) / m) • F := by
+  have hr := one_div_pos.mpr hτ
+  have hLaw := age_hasLaw hr (count_hasLaw hPast) hm ha
+  have hi := hLaw.integrable_of_expMeasure hr
+  refine ⟨hLaw, hi, by simpa using hLaw.integral_eq_inv_of_expMeasure hr, ?_⟩
+  intro F v
+  have hF := (hi.div_const m).smul_const F
+  refine ⟨hV.add hF, ?_⟩
+  dsimp only [v]
+  rw [integral_add hV hF, hV0, zero_add, integral_smul_const, integral_div]
 
 -- Number density and mechanical mobility are nonnegative. The two uses of charge, once for
 -- the force and once for the current, give a nonnegative conductivity for either sign of charge.
@@ -104,6 +95,9 @@ private theorem carrier_current {d : ℕ} (n μ : ℝ≥0) (q : ℝ) (E : Fin d 
   congr 1
   ring
 
+-- The underscored hypotheses are retained from the source model. A single observation needs
+-- neither the future process nor independence of the histories and velocities, and only uses
+-- integrability of the last velocity rather than the uniform mean-speed bound.
 /-- In the stationary relaxation-time model, carriers of mass `m > 0` collide at Poisson times
 of rate `1 / τ`, with `τ > 0`. At an observation time chosen as the origin, `Npast t` counts
 collisions in `[-t, 0)` and `Nfuture t` in `(0, t]`; these are independent Poisson processes.
@@ -133,15 +127,15 @@ public theorem relaxation_time_drift_mobility_conductivity
     {d : ℕ} {m τ n q : ℝ} (hm : 0 < m) (hτ : 0 < τ) (hn : 0 ≤ n)
     (Npast Nfuture : ℝ≥0 → Ω → ℕ)
     (hPast : IsPoissonProcess Npast (Real.toNNReal (1 / τ)) P)
-    (hFuture : IsPoissonProcess Nfuture (Real.toNNReal (1 / τ)) P)
-    (hPastFuture : IndepFun (fun ω t ↦ Npast t ω) (fun ω t ↦ Nfuture t ω) P)
+    (_hFuture : IsPoissonProcess Nfuture (Real.toNNReal (1 / τ)) P)
+    (_hPastFuture : IndepFun (fun ω t ↦ Npast t ω) (fun ω t ↦ Nfuture t ω) P)
     (age : Ω → ℝ) (hAgeMeas : AEMeasurable age P)
     (hAge : ∀ t : ℝ≥0, ∀ᵐ ω ∂P, (t : ℝ) < age ω ↔ Npast t ω = 0)
     (U : ℤ → Ω → Fin d → ℝ)
     (hVelocityIntegrable : ∀ k : ℤ, Integrable (U k) P)
     (hVelocityMean : ∀ k : ℤ, ∫ ω, U k ω ∂P = 0)
-    (hMeanSpeed : ∃ C : ℝ, ∀ k : ℤ, ∫ ω, ‖U k ω‖ ∂P ≤ C)
-    (hVelocityTimes : IndepFun (fun ω k ↦ U k ω)
+    (_hMeanSpeed : ∃ C : ℝ, ∀ k : ℤ, ∫ ω, ‖U k ω‖ ∂P ≤ C)
+    (_hVelocityTimes : IndepFun (fun ω k ↦ U k ω)
       (fun ω ↦ ((fun t ↦ Npast t ω), (fun t ↦ Nfuture t ω))) P) :
     let velocity : (Fin d → ℝ) → Ω → Fin d → ℝ :=
       fun F ω ↦ U 0 ω + (age ω / m) • F
@@ -163,25 +157,13 @@ public theorem relaxation_time_drift_mobility_conductivity
       let j : Fin d → ℝ := (n * q) • vd F
       j = σ • E := by
   intro velocity vd μ σ
-  have hr := one_div_pos.mpr hτ
-  have hmarked := marked_counts_hasLaw hPast hFuture hPastFuture hVelocityTimes 0
-    (hVelocityIntegrable 0).aemeasurable
-  have hLaw := age_hasLaw hr (fun t ↦ measurePreserving_fst.fun_comp_hasLaw
-    (measurePreserving_snd.fun_comp_hasLaw (hmarked t t))) hAgeMeas hAge
-  have hi := hLaw.integrable_of_expMeasure hr
-  have hmean : (∫ ω, age ω ∂P) = τ := by simpa using hLaw.integral_eq_inv_of_expMeasure hr
-  have hforce (F : Fin d → ℝ) := (hi.div_const m).smul_const F
-  have hdrift (F : Fin d → ℝ) : vd F = ((∫ ω, age ω ∂P) / m) • F := by
-    dsimp only [vd, velocity]
-    rw [integral_add (hVelocityIntegrable 0) (hforce F), hVelocityMean, zero_add,
-      integral_smul_const, integral_div]
-  have hmob (F : Fin d → ℝ) : vd F = μ • F := by rw [hdrift, hmean]
+  obtain ⟨hLaw, hi, hmean, hforce⟩ := observation_drift (m := m) hτ hPast hAgeMeas hAge
+    (hVelocityIntegrable 0) (hVelocityMean 0)
+  have hmob (F : Fin d → ℝ) : vd F = μ • F := by
+    simpa only [μ, hmean] using (hforce F).2
   refine ⟨hLaw, hi, hmean, ?_, (hmob 0).trans (smul_zero μ), ?_⟩
   · intro F
-    obtain ⟨B, hB⟩ := shifted_speed_bound hVelocityIntegrable hMeanSpeed (hforce F)
-    have hv : Integrable (velocity F) P := ⟨(hVelocityIntegrable 0).1.add (hforce F).1,
-      (hB 0).trans_lt ENNReal.ofReal_lt_top⟩
-    refine ⟨hv, hdrift F, hmob F, hmob F, ?_⟩
+    refine ⟨(hforce F).1, (hforce F).2, hmob F, hmob F, ?_⟩
     intro i
     rw [hmob, Pi.smul_apply, smul_eq_mul]
     exact ⟨by dsimp [μ]; ring, fun h ↦ (eq_div_iff h).mpr rfl⟩
