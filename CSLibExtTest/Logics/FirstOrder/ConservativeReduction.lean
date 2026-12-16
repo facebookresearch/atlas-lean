@@ -19,19 +19,27 @@ private inductive Rel : ℕ → Type
 
 private def L : Language.{0, 0} := ⟨fun _ ↦ Empty, Rel⟩
 
-/-- The class of all sentences is a conservative reduction class of itself, by the identity map,
-whose code map is the identity on ℕ. -/
-example (A : Language.Theory.FiniteAlphabet L) :
-    IsConservativeReductionClass A (fun _ => True) :=
-  ⟨id, ⟨id, Computable.id, fun _ => rfl⟩, fun _ => trivial, fun _ => Iff.rfl, fun _ => Iff.rfl⟩
-
-/-- A conservative reduction class carries each sentence into the class with its satisfiability
-unchanged. -/
+/-- The contract, read back across vocabularies: for every finitely presented input signature,
+a conservative reduction class carries each sentence of that signature into the class, with its
+satisfiability and its finite satisfiability unchanged. The identity map is no witness here,
+since the input language is not the target's; the computability of the map is read back by the
+example below. -/
 example (A : Language.Theory.FiniteAlphabet L) (Fragment : L.Sentence → Prop)
-    (h : IsConservativeReductionClass A Fragment) (φ : L.Sentence) :
+    (h : IsConservativeReductionClass.{0, 0} A Fragment)
+    {K : Language.{0, 0}} (B : Language.Theory.FiniteAlphabet K) (φ : K.Sentence) :
     ∃ ψ, Fragment ψ ∧
-      (({φ} : L.Theory).IsSatisfiable ↔ ({ψ} : L.Theory).IsSatisfiable) := by
-  obtain ⟨f, _, hf, hsat, _⟩ := h
-  exact ⟨f φ, hf φ, hsat φ⟩
+      (({φ} : K.Theory).IsSatisfiable ↔ ({ψ} : L.Theory).IsSatisfiable) ∧
+      (HasFiniteModel φ ↔ HasFiniteModel ψ) := by
+  obtain ⟨f, _, hf, hsat, hfin⟩ := h B
+  exact ⟨f φ, hf φ, hsat φ, hfin φ⟩
+
+/-- The code map is computable and tracks the reduction on the two signatures' codings. -/
+example (A : Language.Theory.FiniteAlphabet L) (Fragment : L.Sentence → Prop)
+    (h : IsConservativeReductionClass.{0, 0} A Fragment)
+    {K : Language.{0, 0}} (B : Language.Theory.FiniteAlphabet K) :
+    ∃ (f : K.Sentence → L.Sentence) (g : ℕ → ℕ), Computable g ∧
+      ∀ φ, g (B.codeSentence φ) = A.codeSentence (f φ) := by
+  obtain ⟨f, ⟨g, hg, hcode⟩, _⟩ := h B
+  exact ⟨f, g, hg, hcode⟩
 
 end ConservativeReductionTest
