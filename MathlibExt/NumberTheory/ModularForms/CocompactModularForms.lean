@@ -107,7 +107,7 @@ private theorem differentiableOn_comp_ofComplex (f : ModularForm Γ k) :
   exact h.differentiableWithinAt
 
 private theorem solution_aux
-    (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.HasDetOne]
+    (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.HasDetOne] [hdisc : DiscreteTopology ↥Γ]
     (hcpt : ∃ K : Set ℍ, IsCompact K ∧ ∀ τ : ℍ, ∃ γ ∈ Γ, γ • τ ∈ K) :
     (∀ f : ModularForm Γ 0, ∃ c : ℂ, (f : ℍ → ℂ) = fun _ => c) ∧
     (∀ k : ℤ, k < 0 → ∀ f : ModularForm Γ k, (f : ℍ → ℂ) = 0) := by
