@@ -8,7 +8,7 @@ $$
 \mathcal{E}^S = \bigl(\mathcal{Y}, \mathcal{B}, \{P_\theta \circ S^{-1} : \theta \in \Theta\}\bigr)
 $$
 
-be the experiment in which $Y = S(X)$ is observed. Then
+be the experiment whose observation is $Y = S(X)$. Then
 
 $$
 \Delta(\mathcal{E}, \mathcal{E}^S) = 0.

@@ -46,7 +46,7 @@ The first sentence of the statement is the definition of a standard
 - The filtered clause, an $(\mathcal F_t)$-Brownian motion. Leads: the book of Karatzas and Shreve cited below; Le
   Gall's notes, Proposition 14.4.1 (iii), p. 227;
   [Continuous process with independent increments](../blumenthal-zero-one-law/is-continuous-independent-increment-proc.md).
-- The name "Brownian motion with covariance matrix $C$" for $C^{1/2}B$. Leads:
+- The name *Brownian motion with covariance matrix $C$* for $C^{1/2}B$. Leads:
   [Brownian motion with drift and diffusion matrix](brownian-motion-with-drift-and-diffusion-matrix.md) and
   [Affine images of standard Brownian motion in $\mathbb R^d$](affine-images-of-standard-brownian-motion.md).
 - Item 2, first half, the centred Gaussian finite-dimensional laws of $B^C$ with
