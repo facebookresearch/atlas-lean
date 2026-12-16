@@ -228,7 +228,7 @@ private theorem continuousOn_fderivApply (U : Set (ℝ × ℝ)) (f : ℝ → ℝ
 
 /-- Space slices of a `C¹` field are continuous on segments in `U`. -/
 private theorem continuousOn_spaceSlice_of_mem (U : Set (ℝ × ℝ)) (f : ℝ → ℝ → ℝ)
-    (ℓ s : ℝ) (_hU : IsOpen U) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
+    (ℓ s : ℝ) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => f x s) (Set.Icc 0 ℓ) := by
   have hC : ContinuousOn (Function.uncurry f) U := hf.continuousOn
@@ -239,7 +239,7 @@ private theorem continuousOn_spaceSlice_of_mem (U : Set (ℝ × ℝ)) (f : ℝ �
 
 /-- Time slices of a `C¹` field are continuous on segments in `U`. -/
 private theorem continuousOn_timeSlice_of_mem (U : Set (ℝ × ℝ)) (f : ℝ → ℝ → ℝ)
-    (t₀ t₁ c : ℝ) (_hU : IsOpen U) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
+    (t₀ t₁ c : ℝ) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
     (hmem : ∀ s ∈ Set.Icc t₀ t₁, (c, s) ∈ U) :
     ContinuousOn (fun s => f c s) (Set.Icc t₀ t₁) := by
   have hC : ContinuousOn (Function.uncurry f) U := hf.continuousOn
@@ -262,12 +262,12 @@ private theorem continuousOn_fderivSpaceSlice (U : Set (ℝ × ℝ)) (f : ℝ �
 
 /-- Space slices of the dissipation density are continuous on segments in `U`. -/
 private theorem continuousOn_dissSpaceSlice (R G ℓ s : ℝ) (U : Set (ℝ × ℝ))
-    (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
+    (v i : ℝ → ℝ → ℝ) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => dissipationDensity R G v i x s) (Set.Icc 0 ℓ) := by
-  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hU hv hmem
-  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hU hi hmem
+  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hv hmem
+  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hi hmem
   have hi2 := hiS.pow 2
   have hv2 := hvS.pow 2
   have h1 := hi2.const_mul R
@@ -276,12 +276,12 @@ private theorem continuousOn_dissSpaceSlice (R G ℓ s : ℝ) (U : Set (ℝ × �
 
 /-- Space slices of the energy density are continuous on segments in `U`. -/
 private theorem continuousOn_energySpaceSlice (L C ℓ s : ℝ) (U : Set (ℝ × ℝ))
-    (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
+    (v i : ℝ → ℝ → ℝ) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => energyDensity L C v i x s) (Set.Icc 0 ℓ) := by
-  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hU hv hmem
-  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hU hi hmem
+  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hv hmem
+  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hi hmem
   have hv2 := hvS.pow 2
   have hi2 := hiS.pow 2
   have hCv := hv2.const_mul C
@@ -367,7 +367,7 @@ private theorem hasDerivAt_intervalIntegral_of_contDiffOn (U : Set (ℝ × ℝ))
 /-- The dissipation integral over `[0, ℓ]` is continuous in time on `[t₀, t₁]`. -/
 private theorem continuousOn_dissIntegral (R G ℓ t₀ t₁ : ℝ) (U : Set (ℝ × ℝ))
     (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
-    (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (hℓ : 0 < ℓ) (_ht : t₀ ≤ t₁)
+    (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (hℓ : 0 < ℓ)
     (hrect : Set.Icc 0 ℓ ×ˢ Set.Icc t₀ t₁ ⊆ U) :
     ContinuousOn (fun s => ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s)
       (Set.Icc t₀ t₁) := by
@@ -514,8 +514,8 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     rw [Set.uIcc_of_le hℓ.le]
     have hvxS := continuousOn_fderivSpaceSlice U v ℓ t (1, 0) hU hv hmem_t
     have hixS := continuousOn_fderivSpaceSlice U i ℓ t (1, 0) hU hi hmem_t
-    have hvS := continuousOn_spaceSlice_of_mem U v ℓ t hU hv hmem_t
-    have hiS := continuousOn_spaceSlice_of_mem U i ℓ t hU hi hmem_t
+    have hvS := continuousOn_spaceSlice_of_mem U v ℓ t hv hmem_t
+    have hiS := continuousOn_spaceSlice_of_mem U i ℓ t hi hmem_t
     exact (hvxS.mul hiS).add (hvS.mul hixS)
   have hGint : IntervalIntegrable (fun x => (fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
       v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) MeasureTheory.volume 0 ℓ :=
@@ -526,7 +526,7 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     intervalIntegral.integral_eq_sub_of_hasDerivAt hGderiv hGint
   have hdiss_int : IntervalIntegrable (fun x => dissipationDensity R G v i x t)
       MeasureTheory.volume 0 ℓ := by
-    have h := continuousOn_dissSpaceSlice R G ℓ t U v i hU hv hi hmem_t
+    have h := continuousOn_dissSpaceSlice R G ℓ t U v i hv hi hmem_t
     rw [← Set.uIcc_of_le hℓ.le] at h
     exact h.intervalIntegrable
   have hval : (∫ x in (0 : ℝ)..ℓ, -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
@@ -574,14 +574,14 @@ lemma lineEnergy_sub_eq_integral_endpointFlux_sub_dissipation (R L G C ℓ t₀ 
       hrect (Set.mk_mem_prod (Set.mem_Icc.mpr ⟨le_refl 0, hℓ.le⟩) hs)
     have hℓmem : ∀ s ∈ Set.Icc t₀ t₁, (ℓ, s) ∈ U := fun s hs =>
       hrect (Set.mk_mem_prod (Set.mem_Icc.mpr ⟨hℓ.le, le_refl ℓ⟩) hs)
-    have hv0 := continuousOn_timeSlice_of_mem U v t₀ t₁ 0 hU hv h0mem
-    have hi0 := continuousOn_timeSlice_of_mem U i t₀ t₁ 0 hU hi h0mem
-    have hvℓ := continuousOn_timeSlice_of_mem U v t₀ t₁ ℓ hU hv hℓmem
-    have hiℓ := continuousOn_timeSlice_of_mem U i t₀ t₁ ℓ hU hi hℓmem
+    have hv0 := continuousOn_timeSlice_of_mem U v t₀ t₁ 0 hv h0mem
+    have hi0 := continuousOn_timeSlice_of_mem U i t₀ t₁ 0 hi h0mem
+    have hvℓ := continuousOn_timeSlice_of_mem U v t₀ t₁ ℓ hv hℓmem
+    have hiℓ := continuousOn_timeSlice_of_mem U i t₀ t₁ ℓ hi hℓmem
     exact (hv0.mul hi0).sub (hvℓ.mul hiℓ)
   have hBcont : ContinuousOn (fun s => ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s)
       (Set.Icc t₀ t₁) :=
-    continuousOn_dissIntegral R G ℓ t₀ t₁ U v i hU hv hi hℓ ht hrect
+    continuousOn_dissIntegral R G ℓ t₀ t₁ U v i hU hv hi hℓ hrect
   have hDcont : ContinuousOn (fun s => powerFlux v i 0 s - powerFlux v i ℓ s -
       ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s) (Set.Icc t₀ t₁) :=
     hAcont.sub hBcont
