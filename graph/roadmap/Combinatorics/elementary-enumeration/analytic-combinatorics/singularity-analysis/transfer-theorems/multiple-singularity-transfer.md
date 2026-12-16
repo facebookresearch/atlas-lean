@@ -35,7 +35,7 @@ For a model integral, close the detour by the complementary arc of the same oute
 
 ## Proof depends on
 
-- [Local contour bounds for Delta transfer](local-transfer-contour-bound.md)
+- [Local contour bounds for Delta transfer](local-contour-bound-for-delta-transfer.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [Change of variables in a complex line integral](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/curve-integral-map-eq-comp-mul-deriv.md)
