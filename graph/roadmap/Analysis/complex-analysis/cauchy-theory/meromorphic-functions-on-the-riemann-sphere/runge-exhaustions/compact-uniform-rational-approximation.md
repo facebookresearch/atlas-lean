@@ -4,6 +4,7 @@ Let $U\subseteq\mathbb C$ be open. Choose $S\subseteq\widehat{\mathbb C}\setminu
 
 ## Depends on
 
+- [Subspace topology](../../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Rational Functions](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
@@ -12,15 +13,13 @@ Let $U\subseteq\mathbb C$ be open. Choose $S\subseteq\widehat{\mathbb C}\setminu
 
 ## Proof depends on
 
+- [Runge’s theorem with prescribed pole locations](../rational-approximation-with-prescribed-poles/runge-approximation-with-prescribed-poles.md)
 - [Compact exhaustion with every complementary component meeting the original complement](exhaustion-preserving-complement-components.md): each component of the complement of $K_n$ contains a point of the original complement and hence the entire connected component of that point in the original complement. It therefore meets $S$. Approximate with error $1/n$ on $K_n$; any fixed compact of $U$ lies in every sufficiently late $K_n$.
-
-## Expansion
-
-Attach the prescribed-pole fixed-compact version of Runge’s theorem (Theorem 9.2.3, p. 212), applied successively in Corollary 9.2.6, p. 213.
 
 ## Related topics
 
-- [Runge's theorem](../../../../approximation-theory/runge.md): main permits a denominator that is merely nonzero on one compact set; it does not restrict poles to a preselected set in the complement of the open domain.
+- [Uniform rational approximation with prescribed pole locations](../rational-approximation-with-prescribed-poles/uniform-approximation-with-prescribed-poles.md): the fixed-compact approximation problem.
+- [Runge's theorem](../../../../approximation-theory/runge.md): its rational approximants on a single compact set have no prescribed pole set.
 
 ## Sources
 

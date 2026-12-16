@@ -2,7 +2,6 @@
 
 ## Orders of polynomials and rational functions
 
-- [Runge approximation on open plane sets](runge-exhaustions/README.md)
 - [Meromorphic Order At eval](meromorphic-order-at-eval.md)
 - [Meromorphic Order At eval div](meromorphic-order-at-eval-div.md)
 - [Eval inv eq zpow mul eval reverse](eval-inv-eq-zpow-mul-eval-reverse.md)
@@ -26,3 +25,7 @@
 ## The sum of the orders
 
 - [The sum of the orders on the Riemann sphere is zero](finsum-meromorphic-order-at-add-meromorp.md)
+
+## Approximation on compact sets
+
+- [Runge approximation on open plane sets](runge-exhaustions/README.md)
