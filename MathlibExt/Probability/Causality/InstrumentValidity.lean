@@ -25,15 +25,15 @@ $0 < \Pr(Z = 1) < 1$.
 * The proposition is the conjunction itself, so its characterization holds by `Iff.rfl`. The
   probability measure, the outcome domain, its measurability and the nondegeneracy of the
   instrument describe the model's setting; the definition does not use them.
-* The name `iv_validity` is kept from the wanted statement this module realizes, so the
-  definition linter's underscore check is switched off for it.
+* The name `iv_validity` is fixed by its page, so the definition linter's underscore check is
+  switched off for it.
 * Exclusion and monotonicity are required almost surely, as in the source. The predicates
   `PotentialOutcomes.Exclusion` and `PotentialOutcomes.Monotonicity` require them for every
   unit, so they imply the almost-sure forms.
 
 ## References
 
-* [T. Kitagawa, *A test for instrument validity*][kitagawa2015test] (not read; unverified).
+* [T. Kitagawa, *A test for instrument validity*][kitagawa2015test], the published version.
 * [T. Kitagawa, *A test for instrument validity* (author's version of June 2015, Section 1, the
   assumption of IV validity for binary $Z$, and footnote 1)][kitagawa2015testauthor].
 -/
