@@ -1,12 +1,10 @@
 # Multiaccurate predictors
 
-Let $D$ be a distribution over $X \times \{0,1\}$ with Bayes predictor $p^*(x) = \mathbb{E}[y \mid x]$, let $p : X \to [0,1]$ be a predictor, and let $\mathcal{C}$ be a collection of functions $c : X \to [-1,1]$ (indicators of subpopulations being the main example). The predictor $p$ is **$\alpha$-multiaccurate** with respect to $\mathcal{C}$ if
+Let $X$ be a measurable space of individuals and let $D$ be a probability law on $X \times \{0,1\}$, pairs of an individual and its label. Let $p : X \to [0,1]$ be a predictor, let $\mathcal{C}$ be a collection of auditors $c : X \to [-1,1]$, and let $\alpha$ be a real number. Assume that for every $c \in \mathcal{C}$ the weighted residual $(x,y) \mapsto c(x)\,(y - p(x))$ is integrable under $D$. Then $p$ is **$\alpha$-multiaccurate** with respect to $\mathcal{C}$ precisely when
 
 $$
 \big| \mathbb{E}_{(x,y) \sim D}\big[c(x)\,(y - p(x))\big] \big| \le \alpha \quad \text{for every } c \in \mathcal{C}.
 $$
-
-For $c = \mathbf{1}_S$ this says that the average prediction on the subpopulation $S$ is within $\alpha$ of its average outcome, in the unnormalized sense weighted by $\Pr[x \in S]$.
 
 ## Sources
 

@@ -179,63 +179,32 @@ def ons_firstReturnSplit (e : E) : List E → List (List E)
     simp only [List.length_cons] at hle ⊢
     omega
 
+/-- If `r.dropWhile (· ≠ e) = e' :: post'`, then `x :: r` is the prefix
+`x :: r.takeWhile (· ≠ e)` followed by the suffix `e' :: post'`. -/
+private lemma ons_takeWhile_append_dropWhile_cons {e x e' : E} {r post' : List E}
+    (hpost : r.dropWhile (fun y => y ≠ e) = e' :: post') :
+    x :: r.takeWhile (fun y => y ≠ e) ++ e' :: post' = x :: r := by
+  rw [List.cons_append, ← hpost, List.takeWhile_append_dropWhile]
+
+/-- If `r.dropWhile (· ≠ e) = e' :: post'` and the walk `x :: r` ends at `e`, then the suffix
+`e' :: post'` also ends at `e`. -/
+private lemma ons_dropWhile_cons_getLast {e x e' : E} {r post' : List E}
+    (hpost : r.dropWhile (fun y => y ≠ e) = e' :: post') (hlast : (x :: r).getLast? = some e) :
+    (e' :: post').getLast? = some e := by
+  rw [← ons_takeWhile_append_dropWhile_cons hpost,
+    List.getLast?_append_of_ne_nil _ (List.cons_ne_nil e' post')] at hlast
+  exact hlast
+
 lemma ons_glue_firstReturnSplit (e : E) (w : List E) (hw : w.getLast? = some e) :
     ons_glue e (ons_firstReturnSplit e w) = w := by
-  have key : ∀ n, ∀ w : List E, w.length ≤ n → w.getLast? = some e →
-      ons_glue e (ons_firstReturnSplit e w) = w := by
-    intro n
-    induction n with
-    | zero =>
-        intro w hlen hlast
-        rw [Nat.le_zero, List.length_eq_zero_iff] at hlen
-        subst hlen
-        simp at hlast
-    | succ n ih =>
-        intro w hlen hlast
-        obtain ⟨x, r, rfl⟩ : ∃ x r, w = x :: r := by
-          cases w with
-          | nil => simp at hlast
-          | cons x r => exact ⟨x, r, rfl⟩
-        rw [ons_firstReturnSplit]
-        split
-        · rw [ons_glue_cons, ons_glue_nil]
-          exact List.dropLast_append_getLast? e hlast
-        · rename_i e' post' hpost
-          rw [ons_glue_cons]
-          have hrne : r ≠ [] := by
-            rintro rfl; simp at hpost
-          have hgetr : r.getLast? = some e := by
-            have : (x :: r).getLast? = r.getLast? := by
-              rw [show x :: r = [x] ++ r from rfl]
-              exact List.getLast?_append_of_ne_nil [x] hrne
-            rw [← this]; exact hlast
-          have hpne : e' :: post' ≠ [] := by simp
-          have hgetsuf : (e' :: post').getLast? = some e := by
-            rw [← hpost]
-            have hsplit : r.takeWhile (fun y => y ≠ e) ++ r.dropWhile (fun y => y ≠ e) = r :=
-              List.takeWhile_append_dropWhile
-            have hdrop_ne : r.dropWhile (fun y => y ≠ e) ≠ [] := by rw [hpost]; simp
-            calc (r.dropWhile (fun y => y ≠ e)).getLast?
-                = (r.takeWhile (fun y => y ≠ e) ++ r.dropWhile (fun y => y ≠ e)).getLast? :=
-                  (List.getLast?_append_of_ne_nil _ hdrop_ne).symm
-              _ = r.getLast? := by rw [hsplit]
-              _ = some e := hgetr
-          have hlensuf : (e' :: post').length ≤ n := by
-            have hle := List.length_dropWhile_le (fun y => decide (y ≠ e)) r
-            rw [hpost] at hle
-            simp only [List.length_cons] at hlen
-            omega
-          rw [ih (e' :: post') hlensuf hgetsuf]
-          have hdl : (x :: r.takeWhile (fun y => y ≠ e) ++ [e']).dropLast
-              = x :: r.takeWhile (fun y => y ≠ e) := by
-            rw [show (x :: r.takeWhile (fun y => y ≠ e) ++ [e'])
-                  = (x :: r.takeWhile (fun y => y ≠ e)) ++ [e'] from rfl]
-            exact List.dropLast_concat
-          rw [hdl]
-          rw [show x :: r.takeWhile (fun y => y ≠ e) ++ (e' :: post')
-                = x :: (r.takeWhile (fun y => y ≠ e) ++ (e' :: post')) from rfl]
-          rw [← hpost, List.takeWhile_append_dropWhile]
-  exact key w.length w le_rfl hw
+  fun_induction ons_firstReturnSplit e w with
+  | case1 => simp at hw
+  | case2 x r _ =>
+      rw [ons_glue_cons, ons_glue_nil]
+      exact List.dropLast_append_getLast? e hw
+  | case3 x r e' post' hpost ih =>
+      rw [ons_glue_cons, List.dropLast_concat, ih (ons_dropWhile_cons_getLast hpost hw),
+        ons_takeWhile_append_dropWhile_cons hpost]
 
 /-- A first-return segment at `e`: a list `e :: interior ++ [e]` whose interior avoids `e`. -/
 def ons_isFirstReturnSegment (e : E) (s : List E) : Prop :=
@@ -305,11 +274,7 @@ lemma ons_firstReturnSplit_glue (e : E) (ss : List (List E))
           (interior ++ e :: tail).dropWhile (fun x => x ≠ e) = e :: tail := by
         rw [List.dropWhile_append, hdrop]
         simp
-      rw [ons_glue_cons]
-      have hdl : (e :: interior ++ [e]).dropLast = e :: interior := by
-        rw [show e :: interior ++ [e] = (e :: interior) ++ [e] from rfl]
-        exact List.dropLast_concat
-      rw [hdl, hglue]
+      rw [ons_glue_cons, List.dropLast_concat, hglue]
       change ons_firstReturnSplit e (e :: (interior ++ e :: tail)) = _
       rw [ons_firstReturnSplit]
       rw [hdropAll]
@@ -322,92 +287,46 @@ lemma ons_firstReturnSplit_closed (e : E) (w : List E)
     ∃ ss : List (List E),
       ons_firstReturnSplit e w = ss ++ [[e]] ∧
       ∀ s ∈ ss, ons_isFirstReturnSegment e s := by
-  have key : ∀ n, ∀ w : List E, w.length ≤ n → w.head? = some e →
-      w.getLast? = some e →
-      ∃ ss : List (List E),
-        ons_firstReturnSplit e w = ss ++ [[e]] ∧
-        ∀ s ∈ ss, ons_isFirstReturnSegment e s := by
-    intro n
-    induction n with
-    | zero =>
-        intro w hlen hhead _
-        rw [Nat.le_zero, List.length_eq_zero_iff] at hlen
-        subst w
-        simp at hhead
-    | succ n ih =>
-        intro w hlen hhead hlast
-        obtain ⟨x, r, rfl⟩ : ∃ x r, w = x :: r := by
-          cases w with
-          | nil => simp at hhead
-          | cons x r => exact ⟨x, r, rfl⟩
-        have hx : x = e := by simpa using hhead
-        subst x
-        rw [ons_firstReturnSplit]
-        split
-        · rename_i hpost
-          have hr : r = [] := by
-            by_contra hrne
-            obtain ⟨y, ys, rfl⟩ : ∃ y ys, r = y :: ys := by
-              cases r with
-              | nil => exact absurd rfl hrne
-              | cons y ys => exact ⟨y, ys, rfl⟩
-            have hlast' : (y :: ys).getLast? = some e := by
-              simpa only [List.getLast?_cons_cons] using hlast
-            obtain ⟨zs, hzs⟩ := List.getLast?_eq_some_iff.mp hlast'
-            have hemem : e ∈ y :: ys := by
-              rw [hzs]
-              simp
-            have hall := (List.dropWhile_eq_nil_iff.mp hpost) e hemem
-            simp at hall
-          subst r
-          exact ⟨[], by simp, by simp⟩
-        · rename_i e' post hpost
-          have he' : e' = e := dropWhile_head_eq_root e hpost
-          subst e'
-          have hsegment : ons_isFirstReturnSegment e
-              (e :: r.takeWhile (fun y => y ≠ e) ++ [e]) := by
-            refine ⟨r.takeWhile (fun y => y ≠ e), rfl, ?_⟩
-            intro y hy
-            have hy' : decide (y ≠ e) = true :=
-              List.mem_takeWhile_imp (p := fun z : E => decide (z ≠ e)) hy
-            exact of_decide_eq_true hy'
-          have hrne : r ≠ [] := by
-            rintro rfl
-            simp at hpost
-          have hgetr : r.getLast? = some e := by
-            have hlastCons : (e :: r).getLast? = r.getLast? := by
-              rw [show e :: r = [e] ++ r from rfl]
-              exact List.getLast?_append_of_ne_nil [e] hrne
-            rw [← hlastCons]
-            exact hlast
-          have hsufLast : (e :: post).getLast? = some e := by
-            rw [← hpost]
-            have hdropNe : r.dropWhile (fun y => y ≠ e) ≠ [] := by
-              rw [hpost]
-              simp
-            calc
-              (r.dropWhile (fun y => y ≠ e)).getLast? =
-                  (r.takeWhile (fun y => y ≠ e) ++
-                    r.dropWhile (fun y => y ≠ e)).getLast? :=
-                (List.getLast?_append_of_ne_nil _ hdropNe).symm
-              _ = r.getLast? := by rw [List.takeWhile_append_dropWhile]
-              _ = some e := hgetr
-          have hsufLen : (e :: post).length ≤ n := by
-            have hle := List.length_dropWhile_le (fun y => decide (y ≠ e)) r
-            rw [hpost] at hle
-            simp only [List.length_cons] at hlen
-            omega
-          obtain ⟨ss, hsplit, hvalid⟩ :=
-            ih (e :: post) hsufLen (by simp) hsufLast
-          refine ⟨(e :: r.takeWhile (fun y => y ≠ e) ++ [e]) :: ss, ?_, ?_⟩
-          · rw [hsplit]
-            rfl
-          · intro s hs
-            simp only [List.mem_cons] at hs
-            rcases hs with rfl | hs
-            · exact hsegment
-            · exact hvalid s hs
-  exact key w.length w le_rfl hhead hlast
+  fun_induction ons_firstReturnSplit e w with
+  | case1 => simp at hhead
+  | case2 x r hpost =>
+      have hr : r = [] := by
+        by_contra hrne
+        obtain ⟨y, ys, rfl⟩ : ∃ y ys, r = y :: ys := by
+          cases r with
+          | nil => exact absurd rfl hrne
+          | cons y ys => exact ⟨y, ys, rfl⟩
+        have hlast' : (y :: ys).getLast? = some e := by
+          simpa only [List.getLast?_cons_cons] using hlast
+        obtain ⟨zs, hzs⟩ := List.getLast?_eq_some_iff.mp hlast'
+        have hemem : e ∈ y :: ys := by
+          rw [hzs]
+          simp
+        have hall := (List.dropWhile_eq_nil_iff.mp hpost) e hemem
+        simp at hall
+      subst r
+      exact ⟨[], by simpa using hhead, by simp⟩
+  | case3 x r e' post hpost ih =>
+      have hx : x = e := by simpa using hhead
+      subst x
+      have he' : e' = e := dropWhile_head_eq_root e hpost
+      subst e'
+      have hsegment : ons_isFirstReturnSegment e
+          (e :: r.takeWhile (fun y => y ≠ e) ++ [e]) := by
+        refine ⟨r.takeWhile (fun y => y ≠ e), rfl, ?_⟩
+        intro y hy
+        have hy' : decide (y ≠ e) = true :=
+          List.mem_takeWhile_imp (p := fun z : E => decide (z ≠ e)) hy
+        exact of_decide_eq_true hy'
+      obtain ⟨ss, hsplit, hvalid⟩ := ih (by simp) (ons_dropWhile_cons_getLast hpost hlast)
+      refine ⟨(e :: r.takeWhile (fun y => y ≠ e) ++ [e]) :: ss, ?_, ?_⟩
+      · rw [hsplit]
+        rfl
+      · intro s hs
+        simp only [List.mem_cons] at hs
+        rcases hs with rfl | hs
+        · exact hsegment
+        · exact hvalid s hs
 
 private lemma list_count_eq_sum_indicator (e : E) (l : List E) :
     l.count e = (l.map fun x => if x = e then 1 else 0).sum := by
@@ -448,11 +367,8 @@ lemma ons_count_glue_firstReturn (e : E) (ss : List (List E))
         rw [List.count_eq_zero]
         intro he
         exact hinterior e he rfl
-      rw [ons_glue_cons]
-      have hdl : (e :: interior ++ [e]).dropLast = e :: interior := by
-        rw [show e :: interior ++ [e] = (e :: interior) ++ [e] from rfl]
-        exact List.dropLast_concat
-      rw [hdl, List.count_append, List.count_cons, hcountInterior, ih hfirst']
+      rw [ons_glue_cons, List.dropLast_concat, List.count_append, List.count_cons,
+        hcountInterior, ih hfirst']
       simp
       omega
 
@@ -479,41 +395,12 @@ lemma ons_firstReturnFactors_spec (e : E) (w : List E)
 
 lemma ons_edgeWeight_firstReturnSplit (Λ : Matrix E E ℂ) (e : E) (w : List E) :
     ((ons_firstReturnSplit e w).map (ons_edgeWeight Λ)).prod = ons_edgeWeight Λ w := by
-  have key : ∀ n, ∀ w : List E, w.length ≤ n →
-      ((ons_firstReturnSplit e w).map (ons_edgeWeight Λ)).prod = ons_edgeWeight Λ w := by
-    intro n
-    induction n with
-    | zero =>
-        intro w hlen
-        rw [Nat.le_zero, List.length_eq_zero_iff] at hlen
-        subst hlen
-        simp [ons_firstReturnSplit]
-    | succ n ih =>
-        intro w hlen
-        cases w with
-        | nil => simp [ons_firstReturnSplit]
-        | cons x r =>
-          rw [ons_firstReturnSplit]
-          split
-          · simp
-          · rename_i e' post' hpost
-            rw [List.map_cons, List.prod_cons]
-            have hlensuf : (e' :: post').length ≤ n := by
-              have hle := List.length_dropWhile_le (fun y => decide (y ≠ e)) r
-              rw [hpost] at hle
-              simp only [List.length_cons] at hlen
-              omega
-            rw [ih (e' :: post') hlensuf]
-            have hsplit : r.takeWhile (fun y => y ≠ e) ++ (e' :: post') = r := by
-              rw [← hpost]; exact List.takeWhile_append_dropWhile
-            have hxr : x :: r.takeWhile (fun y => y ≠ e) ++ (e' :: post') = x :: r := by
-              rw [List.cons_append, hsplit]
-            have hrw : ons_edgeWeight Λ (x :: r)
-                = ons_edgeWeight Λ (x :: r.takeWhile (fun y => y ≠ e) ++ [e'])
-                    * ons_edgeWeight Λ (e' :: post') := by
-              rw [← hxr, ons_edgeWeight_append_cons]
-            rw [hrw]
-  exact key w.length w le_rfl
+  fun_induction ons_firstReturnSplit e w with
+  | case1 => simp
+  | case2 => simp
+  | case3 x r e' post' hpost ih =>
+      rw [List.map_cons, List.prod_cons, ih, ← ons_edgeWeight_append_cons,
+        ons_takeWhile_append_dropWhile_cons hpost]
 
 end Split
 

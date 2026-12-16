@@ -1,6 +1,6 @@
 # Harmonic response to a ramp on the outer semicircle
 
-In the upper half-annulus $1<r<2$, $0<\theta<\pi$, a harmonic solution with boundary values $0$ on the open inner semicircle and on both open radial edges, and $\pi-\theta$ on the open outer semicircle, is
+The following series converges locally uniformly for $1\le r<2$, $0\le\theta\le\pi$. Its sum is harmonic in the open upper half-annulus, tends to zero on the open inner arc and open radial edges, and tends to $\pi-\theta$ on the open outer arc:
 
 $$u(r,\theta)=\sum_{n=1}^{\infty}\frac{2(r^n-r^{-n})}{n(2^n-2^{-n})}\sin(n\theta).$$
 
@@ -22,4 +22,4 @@ Justify compact-interior differentiation and passage to the open outer-arc trace
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=244), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.2, Example 6.5.1, pp. 233–234, including the open half-ring, the boundary values and the final series; the open-edge convention in (6.5.11)–(6.5.12), p. 232. For pointwise convergence of the angular Fourier series at a continuity point see §4.4.3, Theorem 4.4.3, p. 155; this is not itself the radial trace argument.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=243), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5.2, Example 6.5.1, pp. 233–234, including the open half-ring, the boundary values and the final series; the open-edge convention in (6.5.11)–(6.5.12), p. 232. For pointwise convergence of the angular Fourier series at a continuity point see §4.4.3, Theorem 4.4.3, p. 155; this is not itself the radial trace argument.
