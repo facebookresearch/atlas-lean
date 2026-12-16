@@ -48,6 +48,7 @@ abbrev State (d : ℕ) := Fin d → ℕ
 def history (d t : ℕ) (ω : ℕ → State d) : Fin (t + 1) → State d :=
   fun s => ω s
 
+-- The name is kept from the wanted statement, whose page links it.
 /-- **Path laws of a constrained homogeneous random walk in the nonnegative orthant.** For a
 constrained homogeneous random walk `W` (`Cslib.Decidability.OrthantRandomWalk`), the predicate
 holds exactly for the probability laws on trajectories `ℕ → (Fin d → ℕ)` whose conditional
@@ -68,7 +69,6 @@ doi:10.1287/moor.1060.0247, arXiv:math/0204268v1, Section 3;
 Bjorn Poonen, "Undecidable problems: a sampler", in *Interpreting Gödel:
 Critical Essays* (2014), 211–241, doi:10.1017/CBO9780511756306.015,
 arXiv:1204.0299v2, Section 11. -/
--- The name is kept from the wanted statement, whose page links it.
 @[nolint defsWithUnderscore]
 def orthantRandomWalk_pathLaw_wanted {d : ℕ} (W : Cslib.Decidability.OrthantRandomWalk d) :
   { isPathLaw : Measure (ℕ → State d) → Prop //
