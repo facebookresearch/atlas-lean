@@ -349,7 +349,7 @@ private theorem strongConvexOn_freeEnergy {U : Matrix (Fin d) (Fin d) ℝ} {a : 
   nlinarith [hsum, key]
 
 /-- **Gradient, Hessian and critical point of the binary mean-field free energy.** Let
-$d \ge 1$, let $U$ be a real symmetric $d \times d$ matrix whose operator norm for the
+$d \ge 0$, let $U$ be a real symmetric $d \times d$ matrix whose operator norm for the
 Euclidean norm on $\mathbb{R}^d$ satisfies $\|U\| \le a < 1$, and let $h \in \mathbb{R}^d$.
 Write $H(t)$ for the entropy of a $\pm 1$ variable with mean $t$, the binary entropy of
 $(1 + t) / 2$ (with $0 \log 0 = 0$), $F$ for the free energy
@@ -372,8 +372,8 @@ $\mathbb{R}^d$ and $C$ for the open cube $(-1, 1)^d$. Then:
   $m \mapsto \tanh(U m + h)$, with $\tanh$ applied coordinatewise, if and only if $m = m^\star$;
   and an $m \in C$ minimizes $F$ over $C$ if and only if $m = m^\star$.
 
-Nothing is stated about minimizers of $F$ over the closed cube $[-1, 1]^d$. The hypothesis
-$d \ge 1$ belongs to the setting; the proof does not use it.
+Nothing is stated about minimizers of $F$ over the closed cube $[-1, 1]^d$. The source works in
+dimension $d \ge 1$; this theorem also covers $d = 0$, where $\mathbb{R}^0$ is a single point.
 
 Source: [S. Mei and Y. Wu, *Deep networks as denoising algorithms: sample-efficient learning of
 diffusion models in high-dimensional graphical models*
@@ -386,9 +386,9 @@ there without the inverse on its diagonal term; Appendix C.1, p. 33, has the inv
 free energy of a latent-variable Ising model. The source states the Hessian bound for every
 $m \in [-1, 1]^d$ and obtains the fixed point from Brouwer's theorem. Derived here: the facts
 about $H$, smoothness, the restriction to the open cube, uniqueness of the fixed point in all of
-$\mathbb{R}^d$ (from Banach's fixed-point theorem, as the mean-field map is a contraction), and
-that $m^\star$ is the unique minimizer of $F$ over the open cube. -/
-theorem freeEnergy_gradient_hessian_unique_critical_point (_hd : 1 ≤ d)
+$\mathbb{R}^d$ (from Banach's fixed-point theorem, as the mean-field map is a contraction),
+that $m^\star$ is the unique minimizer of $F$ over the open cube, and the case $d = 0$. -/
+theorem freeEnergy_gradient_hessian_unique_critical_point
     (U : Matrix (Fin d) (Fin d) ℝ) (hU : U.IsSymm) {a : ℝ}
     (hUa : ‖Matrix.toEuclideanCLM (𝕜 := ℝ) U‖ ≤ a) (ha : a < 1)
     (h : EuclideanSpace ℝ (Fin d)) :

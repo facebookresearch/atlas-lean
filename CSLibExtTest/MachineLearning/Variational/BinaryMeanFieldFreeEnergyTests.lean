@@ -74,7 +74,7 @@ example (h : EuclideanSpace ℝ (Fin 2)) :
     StrongConvexOn (openCube 2) (1 / 2) (freeEnergy U₂ h) ∧
       ∃! m, m ∈ openCube 2 ∧ gradient (freeEnergy U₂ h) m = 0 := by
   obtain ⟨-, -, ⟨-, hconv⟩, mstar, hmem, hcrit, -, -⟩ :=
-    freeEnergy_gradient_hessian_unique_critical_point (by norm_num) U₂ isSymm_U₂
+    freeEnergy_gradient_hessian_unique_critical_point U₂ isSymm_U₂
       norm_toEuclideanCLM_U₂_le (by norm_num) h
   refine ⟨by convert hconv using 1; norm_num, mstar, ⟨hmem, (hcrit mstar hmem).2 rfl⟩,
     fun m hm => (hcrit m hm.1).1 hm.2⟩
@@ -83,15 +83,15 @@ example (h : EuclideanSpace ℝ (Fin 2)) :
 example (h : EuclideanSpace ℝ (Fin 2)) :
     HasFDerivAt (gradient (freeEnergy U₂ h)) (Matrix.toEuclideanCLM (𝕜 := ℝ) (1 - U₂)) 0 := by
   obtain ⟨-, -, ⟨hhess, -⟩, -⟩ :=
-    freeEnergy_gradient_hessian_unique_critical_point (by norm_num) U₂ isSymm_U₂
+    freeEnergy_gradient_hessian_unique_critical_point U₂ isSymm_U₂
       norm_toEuclideanCLM_U₂_le (by norm_num) h
   simpa using (hhess 0 fun i => by simp).1
 
 /-- Boundary probe: with no coupling, `tanh h` minimizes `F` over the open cube. -/
-example (d : ℕ) (hd : 1 ≤ d) (h : EuclideanSpace ℝ (Fin d)) :
+example (d : ℕ) (h : EuclideanSpace ℝ (Fin d)) :
     IsMinOn (freeEnergy 0 h) (openCube d) (WithLp.toLp 2 fun i => tanh (h i)) := by
   obtain ⟨-, -, -, mstar, hmem, -, hfix, hmin⟩ :=
-    freeEnergy_gradient_hessian_unique_critical_point hd (0 : Matrix (Fin d) (Fin d) ℝ)
+    freeEnergy_gradient_hessian_unique_critical_point (0 : Matrix (Fin d) (Fin d) ℝ)
       Matrix.isSymm_zero (a := 0) (by simp) (by norm_num) h
   have hT : WithLp.toLp 2 (fun i => tanh (h i)) = mstar := by
     refine (hfix _).1 ?_
@@ -99,6 +99,15 @@ example (d : ℕ) (hd : 1 ≤ d) (h : EuclideanSpace ℝ (Fin d)) :
     simp
   rw [hT]
   exact (hmin mstar hmem).2 rfl
+
+/-- Dimension zero, which the source does not consider: on the one-point space `ℝ^0` the free
+energy still has exactly one critical point in the open cube. -/
+example (h : EuclideanSpace ℝ (Fin 0)) :
+    ∃! m, m ∈ openCube 0 ∧ gradient (freeEnergy 0 h) m = 0 := by
+  obtain ⟨-, -, -, mstar, hmem, hcrit, -, -⟩ :=
+    freeEnergy_gradient_hessian_unique_critical_point (0 : Matrix (Fin 0) (Fin 0) ℝ)
+      Matrix.isSymm_zero (a := 0) (by simp) (by norm_num) h
+  exact ⟨mstar, ⟨hmem, (hcrit mstar hmem).2 rfl⟩, fun m hm => (hcrit m hm.1).1 hm.2⟩
 
 #print axioms spinEntropy
 #print axioms openCube
