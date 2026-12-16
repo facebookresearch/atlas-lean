@@ -24,18 +24,25 @@ import MathlibExt.Probability.Statistics.MLEAsymptoticNormality
 
 The outcome regression is fitted in the second sample and evaluated in the first. At the null,
 reflecting the second sample's outcomes preserves the joint law and negates the reverse slope.
-Away from the null the slope is attenuated by the population first-stage signal variance.
+The uncorrected slope converges in probability to `θ R²`, where `R²` is the population first-stage
+signal variance. This attenuation is not a finite-sample identity.
 
-Both corrections have the same two leading scores: the signal times the structural exposure
-error in the first sample, and the signal times the reduced-form outcome error in the second.
-Their samples are independent, but their relative sizes need not converge. The weights of the
-standardized scores lie on the unit circle; every limiting pair of weights therefore gives the
-same standard normal law. The degrees-of-freedom adjustment contributes a vanishing remainder.
+At sample sizes `n₁` and `n₂`, `correctedVariance` is the asymptotic variance of the unscaled
+estimation error `θ̃ - θ`. Fang and Pan's Eq. (7) scales this error by `√n₂`, so the corresponding
+population variance on their scale is `n₂ * correctedVariance`.
+
+Fang and Pan's Eq. (8) assumes `n₂ / n₁ → φ ∈ (0, ∞)` for the oracle correction. Here the oracle
+and adjusted-`R²` corrections are both asymptotically standard normal after centering and dividing
+by `√correctedVariance`, without assuming a limiting sample-size ratio. The two leading scores
+multiply the signal by the structural exposure error in the first sample and by the reduced-form
+outcome error in the second. The weights on these independent standardized scores lie on the unit
+circle, so every limiting pair of weights gives the same standard normal law. The degrees-of-freedom
+adjustment contributes a vanishing remainder.
 
 ## References
 
 * [L. Fang and W. Pan, *A Modification to Two-Stage Least Squares With Genetic Applications*
-  (§2.1, Theorem 1)][fangPan2025reverse].
+  (§2.1, Theorem 1, Eqs. (7)–(8))][fangPan2025reverse].
 -/
 
 open Filter MeasureTheory ProbabilityTheory Matrix
