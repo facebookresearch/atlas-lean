@@ -12,9 +12,13 @@ Let $U$ be a weakly continuous one-parameter unitary group on a separable comple
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Strongly continuous contraction semigroups, generators and cores](../../../strongly-continuous-contraction-semigroups.md) — the graph-closure definition of a core.
 
+## Proof depends on
+
+- [Symmetric operator](../../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
+
 ## Expansion
 
-Attach the deficiency-kernel criterion (Teschl, §2.2, Corollary 2.8, p. 75) and the vanishing of the nonreal deficiency kernels on an invariant dense domain in the proof of Theorem 5.3 (§5.1, pp. 147–148).
+- Prove that a [symmetric operator](../../../symmetric-and-closed-unbounded-operators/symmetric-operator.md) $T$ on $H$ is essentially self-adjoint when $\operatorname{Ker}(T^*-z)=\operatorname{Ker}(T^*-\bar z)=\{0\}$ for one $z\in\mathbb C\setminus\mathbb R$ (Teschl, 2014, §2.2, Corollary 2.8, p. 75).
 
 ## Sources
 

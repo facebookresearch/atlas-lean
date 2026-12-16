@@ -19,10 +19,11 @@ $$
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
 - [On a compact space an equicontinuous family converges uniformly if and only if it converges pointwise](../../../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/equicontinuous-family-converges-uniformly-iff-pointwise.md)
+- [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)
 
 ## Expansion
 
-Attach the noncommutative telescoping identity, graph-norm completeness and the extension of convergence from the common domain used in Teschl, §5.3, proof of Theorem 5.11, pp. 155–156 (see also §2.2, p. 72 and §1.6, Lemma 1.14(iii), p. 57).
+- Prove that if bounded operators $T_n$ on $H$ satisfy $\|T_n\|\le C$ and $T_n\psi\to T\psi$ for $\psi$ in a dense subset, then $T_n\to T$ strongly (Teschl, 2014, §1.6, Lemma 1.14(iii), p. 57).
 
 ## Related topics
 
