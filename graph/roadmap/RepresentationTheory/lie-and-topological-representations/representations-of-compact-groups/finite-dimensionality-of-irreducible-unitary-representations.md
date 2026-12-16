@@ -3,12 +3,11 @@
 Let $K$ be a compact group whose topology is Hausdorff and has a countable basis, with continuous
 multiplication and inversion. A unitary representation $\tau$ of $K$ on a complex Hilbert space $V$
 is a homomorphism from $K$ to the group of unitary operators on $V$ such that $g \mapsto \tau(g)v$
-is continuous for every $v \in V$; it is irreducible when $\{0\}$ and $V$ are the only closed
-subspaces of $V$ that every $\tau(g)$ maps into themselves. Every irreducible unitary representation
-$\tau$ of $K$ on $V$ is finite dimensional. Its character, the function
-$\chi_\tau(g) = \operatorname{tr} \tau(g) = \sum_{i=1}^{n} \langle \tau(g) e_i, e_i \rangle$ for
-any orthonormal basis $e_1, \dots, e_n$ of $V$, is continuous on $K$ and satisfies
-$\chi_\tau(h^{-1} g h) = \chi_\tau(g)$ for all $g, h \in K$.
+is continuous for every $v \in V$; it is irreducible when $V \ne 0$ and $\{0\}$ and $V$ are the only
+closed subspaces of $V$ that every $\tau(g)$ maps into themselves. Every irreducible unitary
+representation $\tau$ of $K$ on $V$ is finite dimensional. Its character
+$\chi_\tau(g) = \operatorname{tr} \tau(g)$, the trace of $\tau(g)$ on the finite-dimensional space
+$V$, is continuous on $K$ and satisfies $\chi_\tau(h^{-1} g h) = \chi_\tau(g)$ for all $g, h \in K$.
 
 ## Depends on
 

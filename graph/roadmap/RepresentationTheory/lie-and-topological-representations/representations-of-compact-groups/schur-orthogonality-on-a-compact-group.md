@@ -3,9 +3,9 @@
 Let $K$ be a compact group whose topology is Hausdorff and has a countable basis, with continuous
 multiplication and inversion, and let $dg$ be its Haar measure normalized to total mass $1$. Inner
 products are linear in the first argument and conjugate-linear in the second. Irreducible unitary
-representations of $K$ are finite dimensional. For a nonzero irreducible unitary representation
-$\tau$ of $K$ on $V$ and $u, v \in V$, write $c_{u,v}(g) = \langle \tau(g)u, v \rangle$, and for a
-nonzero irreducible unitary representation $\tau'$ of $K$ on $V'$ and $x, y \in V'$, write
+representations of $K$ are finite dimensional. For an irreducible unitary representation $\tau$ of
+$K$ on $V$ and $u, v \in V$, write $c_{u,v}(g) = \langle \tau(g)u, v \rangle$, and for an
+irreducible unitary representation $\tau'$ of $K$ on $V'$ and $x, y \in V'$, write
 $c'_{x,y}(g) = \langle \tau'(g)x, y \rangle$.
 
 1. If $\tau$ and $\tau'$ are not isomorphic, then

@@ -42,11 +42,8 @@ is orthogonal to every character, hence zero, and $v = 0$. In the finite-dimensi
 real representations of compact groups gives complex invariant complements through the invariant Hermitian inner
 product obtained by averaging.
 
-Three of the statement pages above now exist, for compact groups whose topology is Hausdorff with a countable
-basis: Irreducible unitary representations of a compact group are finite dimensional, Schur orthogonality on a
-compact group, and Isotypic decomposition of a unitary representation of a compact group. The definition pages
-for unitary and regular representations and the statement page for the compact abelian case without countability
-remain.
+Still to be made: definition pages for unitary representations and for the regular representations, and a
+statement page for the compact abelian case without a countable basis.
 
 ## Depends on
 
