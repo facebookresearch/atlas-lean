@@ -21,11 +21,12 @@ import Mathlib.Tactic.Ring
 /-!
 # The Majorana vacuum stress correlator from point splitting
 
-A signed Gaussian vacuum calculation with explicit complex derivative contractions.
+For `G(z,w) = (z-w)⁻¹`, the signed Gaussian vacuum of two normal-ordered split stresses
+tends to `1/(4(z-w)⁴)` as both complex splits tend to zero, for `z ≠ w`.
 
 ## i. Overview
 
-We use the chiral normalization `⟨χ(z)χ(w)⟩ = 1/(z-w)` and `T = -(1/2) :χ∂χ:`.
+The chiral normalization is `⟨χ(z)χ(w)⟩ = 1/(z-w)` and `T = -(1/2) :χ∂χ:`.
 The two insertion types distinguish the field and its derivative. A signed Gaussian
 vacuum on finite insertion words supplies the fermionic Wick signs. We prove the
 simultaneous point-splitting limit `⟨T(z)T(w)⟩ = 1/(4(z-w)⁴)` at distinct points.
@@ -35,7 +36,8 @@ uses separated insertions, with the Wick-cancelled continuous extension used in 
 
 ## ii. Key results
 
-- `hasDerivAt_fermionContraction_mixed`: the actual mixed complex kernel derivative.
+- `hasDerivAt_fermionContraction_mixed`: the first-variable complex derivative of the
+  second-variable derivative of `G(z,w) = (z-w)⁻¹` is `-2/(z-w)³`, for `z ≠ w`.
 - `vacuum_stress_mul_stress`: the two signed cross pairings after normal ordering.
 - `majoranaStressCorrelator_limit`: the simultaneous point-splitting limit at distinct points.
 
@@ -50,11 +52,15 @@ uses separated insertions, with the Wick-cancelled continuous extension used in 
 - [P. Ginsparg, *Applied Conformal Field Theory*
   (§3.1, (3.1), p. 27; §3.2, p. 30)][ginsparg1988appliedcft].
 
-Ginsparg uses the contraction `-1/(z-w)` and `T = (1/2) :ψ∂ψ:`. Our scalar change
-`χ = iψ` gives the stated equivalent normalization. Related-source comparison credits
-Fedor K. Popov and Leonardo Rastelli's LeanVOA project, the TauCeti contributors' CAR and
-Pfaffian work, and Joseph Tooby-Smith's Physlib Wick algebra. No code from those projects
-is copied here.
+Ginsparg gives `⟨T(z)T(w)⟩ = (c/2)/(z-w)⁴` and `c = 1/2` for the contraction
+`ψ(z)ψ(w) = -1/(z-w)` and `T = (1/2) :ψ∂ψ:`. The conversion `χ = iψ`, derivative
+contractions, signed Gaussian vacuum and Wick point-splitting computation are derived here.
+
+Related formalizations are Fedor K. Popov and Leonardo Rastelli's
+[LeanVOA](https://github.com/Fedor-Popov/Lean_VOA), the
+[TauCeti](https://github.com/TauCetiProject/TauCeti) contributors' CAR and Pfaffian work,
+and Joseph Tooby-Smith's [Physlib](https://github.com/leanprover-community/physlib) Wick algebra.
+No code from those projects is copied here.
 -/
 
 @[expose] public section
@@ -71,10 +77,19 @@ inductive Insertion where
   | field (z : ℂ)
   | derivative (z : ℂ)
 
-/-- The normalized chiral fermion contraction, totalized at coincident points. -/
+/-- The chiral fermion contraction `⟨χ(z)χ(w)⟩ = (z-w)⁻¹`, which is zero at `z = w`
+under the convention `0⁻¹ = 0`.
+
+Source: [P. Ginsparg, *Applied Conformal Field Theory* (§3.2, p. 30)]
+[ginsparg1988appliedcft] gives `ψ(z)ψ(w) = -1/(z-w)`. The sign conversion by
+`χ = iψ` and the coincident-point convention are defined here. -/
 noncomputable def fermionContraction (z w : ℂ) : ℂ := (z - w)⁻¹
 
-/-- Contractions of the field and derivative insertion types. -/
+/-- The contraction table for field and derivative insertions:
+`⟨χ(z)χ(w)⟩ = (z-w)⁻¹`, `⟨χ(z)∂χ(w)⟩ = (z-w)⁻²`,
+`⟨∂χ(z)χ(w)⟩ = -(z-w)⁻²` and `⟨∂χ(z)∂χ(w)⟩ = -2/(z-w)³`.
+Each entry is zero at `z = w`. The derivative entries are derived here from
+`G(z,w) = (z-w)⁻¹` in the first or second complex variable. -/
 noncomputable def insertionContraction : Insertion → Insertion → ℂ
   | .field z, .field w => fermionContraction z w
   | .field z, .derivative w => ((z - w) ^ 2)⁻¹
@@ -95,7 +110,8 @@ lemma insertionContraction_skew (a b : Insertion) :
       field_simp [hn, hnr]
       ring
 
-/-- The left kernel derivative is the contraction with `∂χ(z)`. -/
+/-- For `z ≠ w`, `ζ ↦ fermionContraction ζ w = (ζ-w)⁻¹` has complex derivative
+`-(z-w)⁻²` at `z`, the contraction `⟨∂χ(z)χ(w)⟩`. Derived here from the explicit kernel. -/
 lemma hasDerivAt_fermionContraction_left {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fun ζ => fermionContraction ζ w)
       (insertionContraction (.derivative z) (.field w)) z := by
@@ -104,7 +120,8 @@ lemma hasDerivAt_fermionContraction_left {z w : ℂ} (hzw : z ≠ w) :
   refine h.congr_deriv ?_
   simp only [insertionContraction, neg_div, one_div]
 
-/-- The right kernel derivative is the contraction with `∂χ(w)`. -/
+/-- For `z ≠ w`, `fermionContraction z : ζ ↦ (z-ζ)⁻¹` has complex derivative
+`(z-w)⁻²` at `w`, the contraction `⟨χ(z)∂χ(w)⟩`. Derived here from the explicit kernel. -/
 lemma hasDerivAt_fermionContraction_right {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fermionContraction z)
       (insertionContraction (.field z) (.derivative w)) w := by
@@ -122,7 +139,9 @@ private lemma hasDerivAt_inverse_square_left {z w : ℂ} (hzw : z ≠ w) :
   dsimp [insertionContraction]
   field_simp [hn]
 
-/-- The mixed contraction is the actual left derivative of the right kernel derivative. -/
+/-- For `z ≠ w`, `ζ ↦ deriv (fermionContraction ζ) w` has complex derivative
+`-2/(z-w)³` at `z`, the contraction `⟨∂χ(z)∂χ(w)⟩`. This is the derivative in the
+first complex variable of the second-variable derivative, derived here from the kernel. -/
 lemma hasDerivAt_fermionContraction_mixed {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fun ζ => deriv (fermionContraction ζ) w)
       (insertionContraction (.derivative z) (.derivative w)) z := by
@@ -138,7 +157,10 @@ lemma hasDerivAt_fermionContraction_mixed {z w : ℂ} (hzw : z ≠ w) :
 
 /-! ## B. Signed Gaussian moments and point splitting -/
 
-/-- Centered fermionic Gaussian moments with the first-insertion signed pairing recurrence. -/
+/-- Signed Gaussian moments for an arbitrary contraction `G` on ordered insertions:
+`moment G [] = 1`, and `moment G (a :: as)` is the sum over `0 ≤ j < as.length` of
+`(-1)^j * G a as[j] * moment G (as.eraseIdx j)`. The empty sum is zero.
+This first-insertion pairing recurrence is defined here on finite insertion words. -/
 noncomputable def moment (G : Insertion → Insertion → ℂ) : List Insertion → ℂ
   | [] => 1
   | a :: as => ((as.zipIdx).map fun p =>
@@ -167,7 +189,9 @@ lemma moment_four (G : Insertion → Insertion → ℂ) (a b c d : Insertion) :
 /-- Finite linear combinations of ordered field/derivative insertion words. -/
 abbrev WordAlgebra := MonoidAlgebra ℂ (FreeMonoid Insertion)
 
-/-- The linear signed Gaussian vacuum functional on insertion words. -/
+/-- The complex linear functional on insertion words defined by
+`vacuum G (word as) = moment G as` for any contraction `G`, extended linearly to
+`WordAlgebra`. This signed Gaussian vacuum is defined here. -/
 noncomputable def vacuum (G : Insertion → Insertion → ℂ) : WordAlgebra →ₗ[ℂ] ℂ :=
   (Finsupp.linearCombination ℂ fun w : FreeMonoid Insertion => moment G w.toList).comp
     (MonoidAlgebra.coeffLinearEquiv ℂ).toLinearMap
@@ -188,17 +212,27 @@ lemma word_mul (as bs : List Insertion) : word as * word bs = word (as ++ bs) :=
 @[simp] lemma vacuum_one (G : Insertion → Insertion → ℂ) : vacuum G 1 = 1 := by
   rw [← word_nil, vacuum_word, moment_nil]
 
-/-- The normal-ordered bilocal stress insertion `T = -(1/2) :χ∂χ:`. -/
+/-- The normal-ordered split stress
+`-(1/2)(χ(z₁)∂χ(z₂) - G(χ(z₁), ∂χ(z₂)) * 1)` in `WordAlgebra`, for any contraction
+`G`. The field is at `z₁`, its derivative at `z₂`, and the subtracted constant is
+`G (.field z₁) (.derivative z₂)`. This word-algebra definition is made here. -/
 noncomputable def stress (G : Insertion → Insertion → ℂ) (z₁ z₂ : ℂ) : WordAlgebra :=
   (-1 / 2 : ℂ) • (word [.field z₁, .derivative z₂] -
     G (.field z₁) (.derivative z₂) • 1)
 
+/-- For every contraction `G` and split points `z₁,z₂`, the signed Gaussian vacuum
+of the normal-ordered stress is zero: `vacuum G (stress G z₁ z₂) = 0`. -/
 lemma vacuum_stress (G : Insertion → Insertion → ℂ) (z₁ z₂ : ℂ) :
     vacuum G (stress G z₁ z₂) = 0 := by
   simp [stress]
 
-/-- Normal ordering cancels the internal pairing, leaving the two signed cross pairings. -/
-theorem vacuum_stress_mul_stress (G : Insertion → Insertion → ℂ) (z₁ z₂ w₁ w₂ : ℂ) :
+/-- For any contraction `G`, the signed Gaussian vacuum of
+`stress G z₁ z₂ * stress G w₁ w₂` is
+`(1/4)(-G(χ(z₁),χ(w₁)) G(∂χ(z₂),∂χ(w₂))
+       + G(χ(z₁),∂χ(w₂)) G(∂χ(z₂),χ(w₁)))`.
+The internal pairings cancel under normal ordering. This Wick computation for arbitrary
+`G` is derived here from the finite-word moment recurrence. -/
+lemma vacuum_stress_mul_stress (G : Insertion → Insertion → ℂ) (z₁ z₂ w₁ w₂ : ℂ) :
     vacuum G (stress G z₁ z₂ * stress G w₁ w₂) = (1 / 4 : ℂ) *
       (-G (.field z₁) (.field w₁) * G (.derivative z₂) (.derivative w₂) +
         G (.field z₁) (.derivative w₂) * G (.derivative z₂) (.field w₁)) := by
@@ -210,19 +244,25 @@ theorem vacuum_stress_mul_stress (G : Insertion → Insertion → ℂ) (z₁ z�
 
 /-! ## C. The Majorana stress coincidence limit -/
 
-/-- The vacuum correlator with two independent complex splitting parameters. -/
+/-- For `G = insertionContraction` with `⟨χ(z)χ(w)⟩ = (z-w)⁻¹`, the signed Gaussian
+vacuum value of `stress G (z+ε.1) z * stress G (w+ε.2) w`, defined here for two complex
+splits. Thus `χ` is at `z+ε.1` and `w+ε.2`, and `∂χ` is at `z` and `w`. -/
 noncomputable def splitStressCorrelator (z w : ℂ) (ε : ℂ × ℂ) : ℂ :=
   vacuum insertionContraction
     (stress insertionContraction (z + ε.1) z * stress insertionContraction (w + ε.2) w)
 
-/-- The Wick-cancelled coincidence value has the Majorana `c/2 = 1/4` normalization. -/
+/-- `splitStressCorrelator z w (0,0) = (1/4)/(z-w)⁴` for all complex `z,w`, with
+`⟨χ(z)χ(w)⟩ = (z-w)⁻¹`. Both sides are zero at `z = w` under the coincident-point
+convention. This value is derived here by cancelling the internal Wick pairings. -/
 lemma splitStressCorrelator_zero (z w : ℂ) :
     splitStressCorrelator z w (0, 0) = (1 / 4 : ℂ) / (z - w) ^ 4 := by
   rw [splitStressCorrelator, vacuum_stress_mul_stress]
   simp only [add_zero, insertionContraction, fermionContraction, div_eq_mul_inv, ← inv_pow]
   ring
 
-/-- The cross contractions are continuous at vanishing splits when the centers differ. -/
+/-- For `z ≠ w`, `splitStressCorrelator z w`, the signed Gaussian vacuum product of
+`-(1/2):χ(z+ε.1)∂χ(z):` and `-(1/2):χ(w+ε.2)∂χ(w):` with kernel `(z-w)⁻¹`, is
+continuous at `(0,0)`. This continuity of the correlator is derived here. -/
 lemma continuousAt_splitStressCorrelator {z w : ℂ} (hzw : z ≠ w) :
     ContinuousAt (splitStressCorrelator z w) (0, 0) := by
   have hn := sub_ne_zero.mpr hzw
@@ -247,11 +287,17 @@ lemma continuousAt_splitStressCorrelator {z w : ℂ} (hzw : z ≠ w) :
   exact (continuousAt_const : ContinuousAt (fun _ : ℂ × ℂ => (1 / 4 : ℂ)) (0, 0)).mul
     ((h₀.neg.mul hc).add (h₁.mul h₂))
 
-/-- **The Majorana stress vacuum correlator.** The simultaneous point-splitting limit at
-distinct centers has coefficient `1/4 = c/2`, with `c = 1/2`.
+/-- **The Majorana stress vacuum correlator.** For `z ≠ w`, take the normal-ordered split
+stresses `-(1/2):χ(z+ε₁)∂χ(z):` and `-(1/2):χ(w+ε₂)∂χ(w):`, with
+`⟨χ(z)χ(w)⟩ = (z-w)⁻¹`. Their signed Gaussian vacuum product
+`splitStressCorrelator z w (ε₁,ε₂)` tends to `1/(4(z-w)⁴) = (c/2)/(z-w)⁴`, with
+`c = 1/2`, as `(ε₁,ε₂) → (0,0)` in the full complex product neighbourhood.
 
 Source: [P. Ginsparg, *Applied Conformal Field Theory*
-(§3.1, (3.1), p. 27; §3.2, p. 30)][ginsparg1988appliedcft]. -/
+(§3.1, (3.1) and the following display, p. 27; §3.2, p. 30)]
+[ginsparg1988appliedcft] gives `(c/2)/(z-w)⁴` and `c = 1/2` for the negative kernel
+`ψ(z)ψ(w) = -1/(z-w)` and `T = (1/2):ψ∂ψ:`. The conversion `χ = iψ`, signed Gaussian
+vacuum and simultaneous Wick point-splitting computation are derived here. -/
 theorem majoranaStressCorrelator_limit {z w : ℂ} (hzw : z ≠ w) :
     Tendsto (splitStressCorrelator z w) (𝓝 (0, 0))
       (𝓝 ((1 / 4 : ℂ) / (z - w) ^ 4)) := by
