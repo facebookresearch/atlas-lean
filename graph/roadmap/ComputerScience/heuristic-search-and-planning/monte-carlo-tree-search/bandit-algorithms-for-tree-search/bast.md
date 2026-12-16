@@ -31,8 +31,8 @@ The source's claims beyond the statement above. Coquelin and Munos design the se
 which the values of the leaves below a node of depth $d$ differ from the node's value by at most $\delta_d$; it then
 caps the bound of that node and cuts off sub-optimal branches without visiting all their leaves (Section 5, p. 6).
 They give as typical coefficients $\delta_d = \delta \gamma^d$ with $\gamma < 1$, polynomial ones, and $\delta(D - d)$,
-and note that $\delta = 0$ gives UCT with another confidence term, and $\delta = \infty$ a UCB algorithm on the leaves,
-which is Flat UCB with BAST's confidence term in place of its own (Section 5, pp. 6–7).
+and note that $\delta = 0$ gives UCT with another confidence term, and $\delta = \infty$ gives Flat UCB (Section 5,
+pp. 6–7). The source states these without proof.
 
 ## Sources
 

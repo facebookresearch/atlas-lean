@@ -32,9 +32,9 @@ where $S$ denotes the sub-optimal leaves.
 The source's claims beyond the statement above. Coquelin and Munos state Theorem 2 in the closed form
 $\bar R_n \le 6 \sum_{i \in S} \frac{1}{\Delta_i} \log\frac{2^{D+2}}{\Delta_i^2 \beta} \le 6\, \frac{2^D}{\Delta} \log\frac{2^{D+2}}{\Delta^2 \beta}$,
 with $\Delta$ the smallest gap of a sub-optimal leaf (p. 5), which they deduce from the bound above through an upper
-bound on $n_0(\Delta_i)$ that they give without proof (p. 6), and that fails for some parameters when $D = 1$. The
-source states this without proof. They note that the bounds of Flat UCB are true upper bounds of the leaf values with
-high probability, and that its regret still grows exponentially with $D$ (p. 6).
+bound on $n_0(\Delta_i)$ that they give without proof (p. 6). The source states this without proof. They note that the
+bounds of Flat UCB are true upper bounds of the leaf values with high probability, and that its regret still grows
+exponentially with $D$ (p. 6).
 
 ## Sources
 
