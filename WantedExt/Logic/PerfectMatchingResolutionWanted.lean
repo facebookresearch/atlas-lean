@@ -53,9 +53,9 @@ natural number $m$ and a bipartite graph $G$ with left vertices $0, \dots, m - 1
 $0, \dots, n - 1$ and a neighbourhood $N(i) \subseteq \{0, \dots, n - 1\}$ of each left vertex $i$,
 with:
 * $\mathrm{gen}(m + n) = (m, n, R)$, where row $i$ of $R$ lists, for $j = 0, \dots, n - 1$, whether
-  $j \in N(i)$, so that $\mathrm{gen}$ outputs $G$ on input its number of vertices;
+  $j \in N(i)$; that is, $\mathrm{gen}$ outputs $G$ on input its number of vertices;
 * $2^{c n^{\kappa}} \le m \le 2^{C'' n^{\kappa}}$;
-* $|N(i)| \le C (\log_2 m)^{1/\sqrt{\kappa}}$ for every left vertex $i$, so that the maximum left
+* $|N(i)| \le C (\log_2 m)^{1/\sqrt{\kappa}}$ for every left vertex $i$; that is, the maximum left
   degree of $G$ is at most this bound;
 * every resolution refutation of the perfect matching formula $\mathrm{PM}(G)$ of $G$ has at least
   $\exp\bigl(c' n^{1 - 2\sqrt{\kappa}(2 - \sqrt{\kappa}) - \varepsilon}\bigr)$ lines.
@@ -68,26 +68,22 @@ a right vertex (together, the functional pigeonhole formula of $G$); then, for e
 the disjunction of the variables of its edges. The disjunction for a vertex without edges is the
 empty clause. A resolution refutation is a list of clauses, each a clause of the formula, a
 resolvent of two earlier lines or a weakening of an earlier line, whose last line is the empty
-clause; its length counts all its lines. For $\kappa = 1/16$, which satisfies the hypotheses, the
-degree exponent $1/\sqrt{\kappa}$ is $4$ and the length exponent is $1/8 - \varepsilon$.
-
-The source does not define when a family of graphs is explicitly constructible; the
-polynomial-time generator above is the reading used here.
+clause; its length counts all its lines.
 
 Sources:
 - S. F. de Rezende, J. Nordström, K. Risse and D. Sokolov, *Exponential Resolution Lower Bounds
   for Weak Pigeonhole Principle and Perfect Matching Formulas over Sparse Graphs*, CCC 2020,
   [doi:10.4230/LIPIcs.CCC.2020.28](https://doi.org/10.4230/LIPIcs.CCC.2020.28). Corollary 27,
   §5.1, p. 28:21 (explicit construction, lower bound on $m$, degree and length bounds); Theorem 2
-  (informal), p. 28:5 ($n$ right vertices, and $m = \exp(O(n^{1/16}))$ when $\kappa = 1/16$);
-  clauses (1a)–(1d), p. 28:2; §2, p. 28:8, for length.
+  (informal), p. 28:5 ($n$ right vertices; upper bound on $m$ for $\kappa = 1/16$); clauses
+  (1a)–(1d), p. 28:2; §2, p. 28:8, for length.
 - S. F. de Rezende, J. Nordström, K. Risse and D. Sokolov, *Exponential Resolution Lower Bounds
   for Weak Pigeonhole Principle and Perfect Matching Formulas over Sparse Graphs*, TheoretiCS 4
   (2025), Article 9, [doi:10.46298/theoretics.25.9](https://doi.org/10.46298/theoretics.25.9),
-  read as arXiv:1912.00534v2. Upper bound on $m$ for every $\kappa$: the proof of Corollary 5.7
-  (p. 30), the journal form of Corollary 27, adds edges to the graphs of Corollary 2.4, whose
-  proof (p. 12) builds them with $m = 2^{\varepsilon' n^{\kappa}}$ for a small constant
-  $\varepsilon' > 0$. -/
+  read as arXiv:1912.00534v2. Proofs of Corollary 2.4, p. 12, and of Corollary 5.7, p. 30 (upper
+  bound on $m$ for every $\kappa$).
+- Derived here, after Corollary 27 (p. 28:21) of the CCC 2020 version: the reading of explicit
+  constructibility as one generator computable in polynomial time. -/
 public theorem_wanted exists_explicit_unbalanced_resolution_lower_bound (κ ε : ℝ)
     (hκ_pos : 0 < κ) (hκ_lt : κ < 3 / 2 - Real.sqrt 2) (hε : 0 < ε) :
     ∃ gen : ℕ → ℕ × ℕ × List (List Bool),
