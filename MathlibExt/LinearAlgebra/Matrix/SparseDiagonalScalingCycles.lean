@@ -54,16 +54,17 @@ private lemma val_unit {x : ℝ≥0} (h : x ≠ 0) : (unit x : ℝ≥0) = x := b
 
 end ScalingCycles
 
-/-- **Directed entry ratio.** On an occupied row-to-column edge use $B_{ij}/A_{ij}$, and in
-the reverse direction its reciprocal. Off the common support the values are unused; the factor
-assigned to a zero entry before taking the ratio is one. -/
+/-- **Directed entry ratio.** For matrices $A,B$ with nonnegative real entries, first replace
+each zero entry by one. From row $i$ to column $j$ the ratio is then $B_{ij}/A_{ij}$, and from
+column $j$ to row $i$ it is the reciprocal; between two rows or between two columns it is one. -/
 public noncomputable def scalingRatio (A B : Matrix ι κ ℝ≥0) : (ι ⊕ κ) → (ι ⊕ κ) → (ℝ≥0)ˣ
   | .inl i, .inr j => ScalingCycles.unit (B i j) / ScalingCycles.unit (A i j)
   | .inr j, .inl i => (ScalingCycles.unit (B i j) / ScalingCycles.unit (A i j))⁻¹
   | _, _ => 1
 
-/-- **Alternating product along a support walk.** Multiply the directed edge ratios in walk
-order, using the reciprocal on each column-to-row step. The empty product is one. -/
+/-- **Product of directed ratios along a walk.** For a walk in any graph on the rows and
+columns, this is the product of the directed ratios of its steps in walk order. The empty
+product is one. -/
 @[expose] public noncomputable def scalingWalkProduct (A B : Matrix ι κ ℝ≥0)
     {F : SimpleGraph (ι ⊕ κ)} {u v : ι ⊕ κ} : F.Walk u v → (ℝ≥0)ˣ
   | .nil => 1
@@ -172,10 +173,14 @@ end ScalingCycles
 
 open ScalingCycles
 
-/-- **Reconstruction from a support forest.** Choose a root in each forest component. Multiply
-entry ratios along the unique path from the root to each vertex; the reciprocal at a row and
-the value at a column are scaling factors. A root has value one. The chord conditions ensure
-that these factors solve every entry equation, not merely the forest equations. -/
+/-- **Reconstruction of a scaling from a forest.** Let $A,B$ have the same support. Let $F$ be
+an acyclic graph on the rows and columns with the same connected components as the support
+graph of $A$. Suppose that for every nonzero $A_{ij}$ whose row and column are not adjacent in
+$F$, the product of the directed ratios along the $F$-path from row $i$ to column $j$, followed
+by the step from column $j$ back to row $i$, is one. Choose a root in each component and
+multiply the directed ratios along the path from the root to each vertex, so that a root has
+value one. The reciprocal of this value at each row and the value at each column are the row
+and column factors of the scaling. -/
 public noncomputable def positiveScalingFromForest (A B : Matrix ι κ ℝ≥0)
     (hs : ∀ i j, A i j = 0 ↔ B i j = 0) (F : SimpleGraph (ι ⊕ κ))
     (hf : F.IsAcyclic) (hc : F.Reachable = (scalingSupport A).Reachable)
@@ -226,8 +231,8 @@ public theorem positiveScaling_iff_fundamental_cycles (A B : Matrix ι κ ℝ≥
     rw [← h, rev_edge (.inl i) (.inr j), mul_inv_cancel]
   · exact fun test => ⟨positiveScalingFromForest A B hs F hf hc test⟩
 
-/-- **Directed ratios on an occupied edge.** Their values in the two orientations are the
-forward entry quotient and its reciprocal. -/
+/-- **Directed ratios on an occupied edge.** When $A_{ij}$ and $B_{ij}$ are both nonzero, the
+directed ratios from row $i$ to column $j$ and back are $B_{ij}/A_{ij}$ and its reciprocal. -/
 public theorem scalingRatio_values (A B : Matrix ι κ ℝ≥0) {i j} (ha : A i j ≠ 0) (hb : B i j ≠ 0) :
     (scalingRatio A B (.inl i) (.inr j)).val = B i j / A i j ∧
       (scalingRatio A B (.inr j) (.inl i)).val = (B i j / A i j)⁻¹ := by
