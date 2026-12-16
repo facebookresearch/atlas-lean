@@ -112,7 +112,6 @@ lemma shb_pathMapLe_injective {H G : SimpleGraph V} (hHG : H ≤ G)
 def shb_CurrentSupportedOn (H : SimpleGraph V) (n : Current V) : Prop :=
   ∀ e, n e ≠ 0 → e ∈ H.edgeSet
 
-omit [LinearOrder V] in
 /-- A backbone path of a current supported in `H`, viewed as a path of `H`. -/
 noncomputable def shb_restrictBackbonePath
     {H G : SimpleGraph V} [DecidableRel G.Adj]
@@ -158,6 +157,7 @@ lemma shb_mapLe_isBackboneOf
   simpa only [SimpleGraph.Walk.edges_mapLe_eq_edges] using he
 
 /-! ## C. Compatibility of the selector with subgraphs -/
+omit [LinearOrder V] in
 lemma shb_backboneSet_nonempty_iff_of_supported
     {H G : SimpleGraph V} [DecidableRel H.Adj] [DecidableRel G.Adj]
     (hHG : H ≤ G) (n : Current V) (hSupp : shb_CurrentSupportedOn H n)

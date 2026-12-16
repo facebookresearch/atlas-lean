@@ -360,7 +360,6 @@ lemma secondEdge_mem_delete
   intro hfe
   exact hne (Subtype.ext hfe.symm)
 
-omit [LinearOrder V] in
 /-- The edge `f` as an edge of the residual graph after deleting the first segment `e`. -/
 noncomputable def residualEdge
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset) (hne : e ≠ f) :
@@ -726,6 +725,7 @@ omit [LinearOrder V] in
     simp [Finset.mem_symmDiff, firstCopy_ne_secondCopy G e f hne, hfe]
 
 /-! ## F. Covariance of the full run with the active segment -/
+omit [LinearOrder V] in
 lemma bondwiseRunToggleCovariance_twoUnit_iff
     (E F : BondwiseRunSpec V)
     (G : SimpleGraph V) (e f : G.edgeFinset) (hne : e ≠ f) :
