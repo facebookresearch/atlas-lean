@@ -70,7 +70,9 @@ let $\varepsilon\downarrow0$. Integrating $x$ first gives $-\pi/4$; integrating 
 $\pi/4$.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§10.2, Exercise 10.2.6, p. 107. The values $-\pi/4$ and $\pi/4$ are derived here. -/
+§10.2, Exercise 10.2.6, p. 107. The exercise calls for improper integrals. Here only the outer
+integral is cut off, and $K(0,0)$ is set to zero. The values $-\pi/4$ and $\pi/4$ in the two
+orders are derived here. -/
 theorem improper_iterated_integral_limits :
     Tendsto (fun a : ℝ => ∫ y in a..1, ∫ x in (0 : ℝ)..1,
         (x ^ 2 - y ^ 2) / (x ^ 2 + y ^ 2) ^ 2)

@@ -97,7 +97,7 @@ private lemma nos_discriminant_unit {R k K : Type*} [CommRing R] [IsDomain R]
   rw [show algebraMap R k r = E.Δ from E.integralModel_Δ_eq R]
 
 private lemma nos_nat_unit {R k K : Type*} [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] [Field k] [Algebra R k] [IsFractionRing R k]
+    [IsDiscreteValuationRing R] [Field k] [Algebra R k]
     [Field K] [Algebra k K] (n : ℕ) [NeZero (n : IsLocalRing.ResidueField R)]
     (A : ValuationSubring K)
     (hA : (A.comap (algebraMap k K)).toSubring = (algebraMap R k).range) :
@@ -1610,7 +1610,7 @@ private lemma nos_tangent_slope {K : Type*} [Field K] [DecidableEq K]
     exact (lt_irrefl 1 hden).elim
 
 private lemma nos_congruent_sub_near {K : Type*} [Field K] [DecidableEq K]
-    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K)
+    (W : WeierstrassCurve K) (A : ValuationSubring K)
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
     (hΔ : ∃ d : A, (d : K) = W.Δ ∧ IsUnit d)

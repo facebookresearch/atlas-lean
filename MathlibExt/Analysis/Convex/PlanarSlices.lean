@@ -13,11 +13,11 @@ import Mathlib.Analysis.Convex.Topology
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Continuous slice endpoints of convex planar domains
+# Continuous slice endpoints of convex planar sets
 
 A nonempty compact convex set in the plane is $\{(x,y) : a\le x\le b,\ l(x)\le y\le u(x)\}$ for
-some $a\le b$ and functions $l,u$ continuous on $[a,b]$ with $l\le u$ there, so its slice
-endpoints are continuous up to and including the endpoints of $[a,b]$. A nonempty bounded open
+some $a\le b$. The endpoints $l(x)$ and $u(x)$ of each vertical slice satisfy $l(x)\le u(x)$
+and depend continuously on $x$ throughout $[a,b]$, including at $a$ and $b$. A nonempty bounded open
 convex set in the plane is $\{(x,y) : a<x<b,\ l(x)<y<u(x)\}$ for some $a<b$ and functions $l,u$
 continuous on $[a,b]$, and likewise with the two coordinates exchanged.
 -/
@@ -55,7 +55,7 @@ private lemma chord_mem {K : Set Plane} (hK : Convex ℝ K) {x y q v t : ℝ}
 /-- **A continuous section through any prescribed point of a convex planar set.**
 Suppose a convex subset $K$ of the plane contains $(a,u),(x,y),(b,v)$ with $a\le x\le b$.
 There is a continuous real function $s$ with $s(x)=y$ and $(t,s(t))\in K$ for every
-$t\in[a,b]$. Either subinterval may have length zero.
+$t\in[a,b]$. Both $x=a$ and $x=b$ are allowed.
 
 Source: proved here. This lemma is derived here as a step toward the statement posed as an
 exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6,
@@ -102,13 +102,14 @@ private lemma continuous_lower {K : Set Plane} (hK : IsCompact K) (hc : Convex �
 
 /-- **Continuous endpoints of the vertical slices of a compact convex planar set.**
 A nonempty compact convex set $K\subseteq\mathbb R^2$ projects onto a closed interval $[a,b]$.
-There are functions $l,u$ continuous on that closed interval such that there $l\le u$, and
+There are continuous functions $l,u$ on $[a,b]$ with $l(x)\le u(x)$ there, and
 $(x,y)\in K$ exactly when $a\le x\le b$ and $l(x)\le y\le u(x)$. The endpoints of the
 projected interval are included; vertical boundary segments and singleton projections are allowed.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§10.6, Exercise 10.6.2, p. 133, and the graph descriptions on p. 129. The closed-set version,
-including degenerate slices, is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
+10.6.2, p. 133, asks for the two graph descriptions of p. 129 for a bounded convex domain
+with piecewise smooth boundary. The closed-set result here, including degenerate slices,
+is derived here. -/
 theorem exists_closed_vertical_strip {K : Set (ℝ × ℝ)} (hk : IsCompact K) (hc : Convex ℝ K)
     (hne : K.Nonempty) : ∃ (a b : ℝ) (l u : ℝ → ℝ), a ≤ b ∧ ContinuousOn l (Icc a b) ∧
     ContinuousOn u (Icc a b) ∧ (∀ x ∈ Icc a b, l x ≤ u x) ∧
@@ -213,7 +214,7 @@ private lemma open_vertical {U : Set Plane} (ho : IsOpen U) (hb : Bornology.IsBo
   have hx := ((h x y).mp hp).1
   exact ⟨a, b, l, u, hx.1.trans hx.2, hl, hu, h⟩
 
-/-- **A bounded open convex planar domain has continuous slices in both coordinates.**
+/-- **A bounded open convex planar domain has continuous slice endpoints in both coordinates.**
 Let $U$ be a nonempty bounded open convex subset of the plane. There are $a<b$ and continuous
 functions $l,u$ on $[a,b]$ such that $(x,y)\in U$ exactly when $a<x<b$ and $l(x)<y<u(x)$.
 There are also $c<d$ and continuous functions $h,k$ on $[c,d]$ such that membership is

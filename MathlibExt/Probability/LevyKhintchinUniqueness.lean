@@ -293,7 +293,11 @@ private lemma density_nonneg (x : ℝ) : 0 ≤ density x := by
   unfold density
   linarith [Real.cos_le_one x, Real.cos_le_one (√2 * x)]
 
-private lemma density_pos {x : ℝ} (hx : x ≠ 0) : 0 < density x := by
+/-- For nonzero real `x`, the sum of the two cosine deficits at `x` and `√2 * x`
+is positive: these frequencies cannot both be integer multiples of `2π`. -/
+public theorem density_pos {x : ℝ} (hx : x ≠ 0) :
+    0 < (1 - Real.cos x) + (1 - Real.cos (√2 * x)) := by
+  change 0 < density x
   rcases (density_nonneg x).lt_or_eq with h | h
   · exact h
   exfalso
@@ -492,7 +496,7 @@ theorem levyKhintchin_triple_unique_of_exp_eq {γ σ γ' σ' : ℝ} {ν ν' : Me
     have hne : ∀ m : Measure ℝ, m {0} = 0 →
         ∀ᵐ x ∂m, (Real.toNNReal (density x) : ℝ≥0∞) ≠ 0 := fun m hm =>
       (measure_eq_zero_iff_ae_notMem.mp hm).mono fun x hx => by
-        simpa using density_pos (by simpa using hx)
+        simpa [density] using density_pos (by simpa using hx)
     have hnt : ∀ m : Measure ℝ, ∀ᵐ x ∂m, (Real.toNNReal (density x) : ℝ≥0∞) ≠ ⊤ :=
       fun m => ae_of_all m fun x => ENNReal.coe_ne_top
     rw [← withDensity_inv_same hmeas (hne ν hν0) (hnt ν),

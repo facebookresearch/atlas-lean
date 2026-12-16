@@ -1069,7 +1069,7 @@ private theorem treeCostsAux_keys_subset {C : Type} [DecidableEq C]
   have hmem' := treeCostsAux_acc_mem O edges fuel queue acc (v, c) hmemc
   exact List.mem_map_of_mem hmem'
 
-private theorem rat_den_pos_aux {C : Type} [DecidableEq C]
+private theorem rat_den_pos_aux {C : Type}
     (O : Oracles C) (a b : C) : 0 < (O.cost a b).den := by
   have h := rat_den_ne_zero (O.cost a b)
   omega
@@ -2899,7 +2899,7 @@ private theorem parentChain_stable_le_aux {S : Type} [DecidableEq S]
       rw [hstep]
       exact heqMid
 
-private theorem ppath_start_mem_aux {S : Type} [DecidableEq S]
+private theorem ppath_start_mem_aux {S : Type}
     {edges : List (S × S)} {start v : S} {k : Nat}
     (p : PPath edges start v k) : start ∈ p.verts := by
   induction p with
@@ -3452,7 +3452,7 @@ private theorem ppath_replaceParent_of_target_ne {S : Type} [DecidableEq S]
 
 /-- Chaining: extend a base path by a path starting at its endpoint,
     adding costs and concatenating vertex lists at the junction. -/
-private theorem ppath_chain {S : Type} [DecidableEq S] (O : Oracles S)
+private theorem ppath_chain {S : Type} (O : Oracles S)
     {edges : List (S × S)} {a w v : S} {i j : ℕ}
     (base : PPath edges a w i) (q : PPath edges w v j) :
     ∃ r : PPath edges a v (i + j),

@@ -1016,7 +1016,7 @@ private lemma stratSum_units [NeZero N] {D K : ℕ} (hD : D ∣ N) (hK : K ∣ N
   ring
 
 private lemma stratCoef_eq_zero_of_twist [NeZero N] {D K : ℕ} (hD : D ∣ N) (hK : K ∣ N)
-    [NeZero (N / D)] [NeZero (N / K)] (χ : DirichletCharacter ℂ N) (g : ZMod N → ZMod N → ℂ)
+    (χ : DirichletCharacter ℂ N) (g : ZMod N → ZMod N → ℂ)
     (hg : ∀ δ : (ZMod N)ˣ, ∀ x y, g (δ * x) (δ * y) = χ δ * g x y)
     (ψ : DirichletCharacter ℂ (N / D)) (φ : DirichletCharacter ℂ (N / K))
     (h : DirichletCharacter.changeLevel (Nat.div_dvd_of_dvd hD) ψ *

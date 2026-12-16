@@ -100,7 +100,7 @@ omit [DecidableRel G.Adj] in
 lemma ocd_comap_bdryIn_of_outsideGraph_adj
     (iota : Sin -> Sout) (hiotaVal : forall x, (iota x : V) = (x : V))
     (bdryOut : Sout -> Prop) [DecidablePred bdryOut]
-    (bdryIn : Sin -> Prop) [DecidablePred bdryIn]
+    (bdryIn : Sin -> Prop)
     (hmargin : forall x : Sin, ¬ bdryOut (iota x))
     (hbdryIn : forall (x : Sin) (z : V), G.Adj x.1 z -> z ∉ Sin -> bdryIn x)
     (psi : ConfigSpace (Sym2 Sout)) {x : Sin} {z : Sout}
