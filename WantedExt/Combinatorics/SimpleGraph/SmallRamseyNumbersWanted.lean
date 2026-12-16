@@ -40,6 +40,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyFiveFiveLowerBound
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyFourFour
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeFive
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeSix
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeTenLowerBound
 
 @[expose] public section
@@ -68,14 +69,6 @@ $R(5, 5)$ is at most $46$.
 Source: V. Angeltveit and B. D. McKay, *R(5,5) ≤ 46*, arXiv:2409.15709 (2024);
 listed in SqueezeBench `SqueezeBench/Problems/Ramsey/README.md`. -/
 public theorem_wanted graphRamsey_five_five_le_forty_six : graphRamsey 5 5 ≤ 46
-
-/-- **The value of $R(3, 6)$.** The classical Ramsey number $R(3, 6)$ equals $18$.
-
-Source: G. Kéry, *On a theorem of Ramsey*, Mat. Lapok 15 (1964), 204–224
-(upper bound), with the lower bound from Kalbfleisch (1966); Radziszowski,
-DS1; OEIS A000791; listed in SqueezeBench
-`SqueezeBench/Problems/Ramsey3/README.md`. -/
-public theorem_wanted graphRamsey_three_six : graphRamsey 3 6 = 18
 
 /-- **The value of $R(3, 7)$.** The classical Ramsey number $R(3, 7)$ equals $23$.
 

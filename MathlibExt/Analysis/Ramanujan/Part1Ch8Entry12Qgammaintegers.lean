@@ -68,21 +68,20 @@ private def chapter8Fterm (x : ℂ) (j : ℕ) (u : ℝ) : ℂ :=
 private def chapter8Bound (x : ℂ) (j : ℕ) (u : ℝ) : ℝ :=
   u ^ (x.re - 2) * u ^ ((j : ℝ)) * (1 - u) ^ 2
 
+/-- If `1 < x.re`, then `1 < ((j + 1) * x).re` for every natural number `j`. -/
+private lemma aux_re_gt_one (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
+    1 < ((((j + 1 : ℕ)) : ℂ) * x).re := by
+  rw [← Complex.ofReal_natCast, Complex.re_ofReal_mul]
+  exact one_lt_mul_of_le_of_lt (Nat.one_le_cast_iff_ne_zero.mpr (Nat.succ_ne_zero j)) hx
+
 private lemma aux_denom (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
     let k : ℂ := j + 1
     (k * x) ^ 3 - k * x ≠ 0 := by
   intro k
-  have h1 : (1:ℝ) ≤ k.re := by
-    have hj : (0:ℝ) ≤ ((j : ℂ)).re := by simp [Complex.natCast_re, Nat.cast_nonneg]
-    have hkk : k.re = ((j : ℂ)).re + 1 := by simp [k, Complex.add_re]
-    linarith
   have hzx : (1:ℝ) < (k * x).re := by
-    have hkim : k.im = 0 := by
-      simp [k, Complex.natCast_im]
-    have hre : (k * x).re = k.re * x.re := by
-      rw [Complex.mul_re, hkim]; simp
-    rw [hre]
-    nlinarith [hx, h1]
+    have h := aux_re_gt_one x hx j
+    push_cast at h
+    exact h
   have hfac : (k * x) ^ 3 - k * x = (k * x) * ((k * x) - 1) * ((k * x) + 1) := by ring
   rw [hfac]
   apply mul_ne_zero
@@ -211,13 +210,10 @@ private lemma aux_normF (x : ℂ) (hx : 1 < x.re) (u : ℝ) (hu : u ∈ Set.Ioo 
         mul_le_mul_of_nonneg_right hle (sq_nonneg _)
     _ = u ^ (x.re - 2) * u ^ ((j : ℝ)) * (1 - u) ^ 2 := by ring
 
-private lemma aux_bound_summable (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
-    Summable (fun j => chapter8Bound x j u) := by
-  have hu0 : 0 < u := hu.1
-  have hu1 : u < 1 := hu.2
-  have hnorm : ‖(u : ℝ)‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_pos hu0]; exact hu1
-  have hgeom := summable_geometric_of_norm_lt_one hnorm
+/-- For `u ∈ (0, 1)`, the majorants `chapter8Bound x j u` form a geometric series in `j`
+with ratio `u`, summing to `u ^ (x.re - 2) * (1 - u) ^ 2 * (1 - u)⁻¹`. -/
+private lemma aux_bound_hasSum (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
+    HasSum (fun j => chapter8Bound x j u) (u ^ (x.re - 2) * (1 - u) ^ 2 * (1 - u)⁻¹) := by
   have hfun : (fun j => chapter8Bound x j u) =
       (fun j => (u ^ (x.re - 2) * (1 - u) ^ 2) * u ^ (j:ℕ)) := by
     funext j
@@ -225,23 +221,17 @@ private lemma aux_bound_summable (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
     simp only [Real.rpow_natCast]
     ring
   rw [hfun]
-  exact hgeom.mul_left _
+  exact (hasSum_geometric_of_lt_one hu.1.le hu.2).mul_left _
+
+private lemma aux_bound_summable (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
+    Summable (fun j => chapter8Bound x j u) :=
+  (aux_bound_hasSum x u hu).summable
 
 private lemma aux_bound_tsum (x : ℂ) (u : ℝ) (hu : u ∈ Set.Ioo 0 1) :
     ∑' j, chapter8Bound x j u = u ^ (x.re - 2) * (1 - u) := by
-  have hu0 : 0 < u := hu.1
-  have hu1 : u < 1 := hu.2
-  have hnorm : ‖(u : ℝ)‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_pos hu0]; exact hu1
-  have hgeom := tsum_geometric_of_norm_lt_one hnorm
-  have hEq : ∀ j, chapter8Bound x j u = (u ^ (x.re - 2) * (1 - u) ^ 2) * u ^ (j:ℕ) := by
-    intro j
-    unfold chapter8Bound
-    simp only [Real.rpow_natCast]
-    ring
-  rw [tsum_congr hEq, tsum_mul_left, hgeom]
+  rw [(aux_bound_hasSum x u hu).tsum_eq]
   have hu1' : (1 : ℝ) - u ≠ 0 := by
-    intro h; linarith
+    intro h; linarith [hu.2]
   field_simp
 
 private lemma aux_expand (z : ℂ) (u : ℝ) (hu : u ≠ 0) :
@@ -285,22 +275,9 @@ private lemma aux_intcpow (w : ℂ) (hw : -1 < w.re) :
 private lemma aux_termintegral (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
     (∫ u in (0:ℝ)..1, chapter8Fterm x j u) = chapter8PhiTerm x j := by
   set z : ℂ := (((j + 1 : ℕ)) : ℂ) * x with hz
-  have hj1 : (1:ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by
-    have h : (0:ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-    push_cast
-    linarith
-  have hzre : (1:ℝ) < z.re := by
-    rw [hz, Complex.mul_re]
-    simp only [Complex.natCast_im, Complex.natCast_re]
-    nlinarith [hx, hj1]
-  have h1 : -1 < (z - 2).re := by
-    have hsub : (z - 2).re = z.re - 2 := by
-      simp [Complex.sub_re]
-    linarith
-  have h2 : -1 < (z - 1).re := by
-    have hsub : (z - 1).re = z.re - 1 := by
-      rw [Complex.sub_re, Complex.one_re]
-    linarith
+  have hzre : (1:ℝ) < z.re := aux_re_gt_one x hx j
+  have h1 : -1 < (z - 2).re := by rw [Complex.sub_re, Complex.re_ofNat]; linarith
+  have h2 : -1 < (z - 1).re := by rw [Complex.sub_re, Complex.one_re]; linarith
   have h3 : -1 < z.re := by linarith
   have hne : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ 0 := by
     rw [ae_iff]; simp
@@ -318,13 +295,6 @@ private lemma aux_termintegral (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
     intervalIntegral.intervalIntegrable_cpow' h2
   have i3 : IntervalIntegrable (fun u : ℝ => (u:ℂ)^z) volume 0 1 :=
     intervalIntegral.intervalIntegrable_cpow' h3
-  have hint : IntervalIntegrable
-      (fun u : ℝ => ((u:ℂ)^(z-2) - 2*(u:ℂ)^(z-1) + (u:ℂ)^z)) volume 0 1 := by
-    apply IntervalIntegrable.add
-    · apply IntervalIntegrable.sub
-      · exact i1
-      · exact i2.const_mul 2
-    · exact i3
   rw [intervalIntegral.integral_add (IntervalIntegrable.sub i1 (i2.const_mul 2)) i3,
     intervalIntegral.integral_sub i1 (i2.const_mul 2)]
   rw [intervalIntegral.integral_const_mul, aux_intcpow _ h1, aux_intcpow _ h2,
@@ -332,20 +302,14 @@ private lemma aux_termintegral (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
   have e1 : z - 2 + 1 = z - 1 := by ring
   have e2 : z - 1 + 1 = z := by ring
   rw [e1, e2]
-  have hz0 : z ≠ 0 := by
-    intro h
-    have hzz : z.re = 0 := by rw [h]; rfl
-    linarith
-  have hz1 : z - 1 ≠ 0 := by
-    intro h
-    have hzz : (z-1).re = 0 := by rw [h]; rfl
-    rw [Complex.sub_re, Complex.one_re] at hzz; linarith
-  have hz2 : z + 1 ≠ 0 := by
-    intro h
-    have hzz : (z+1).re = 0 := by rw [h]; rfl
-    rw [Complex.add_re, Complex.one_re] at hzz; linarith
+  have hfac : z ^ 3 - z = z * (z - 1) * (z + 1) := by ring
+  have hden : z * (z - 1) * (z + 1) ≠ 0 := by
+    rw [← hfac, hz]
+    push_cast
+    exact aux_denom x hx j
+  obtain ⟨⟨hz0, hz1⟩, hz2⟩ : (z ≠ 0 ∧ z - 1 ≠ 0) ∧ z + 1 ≠ 0 := by
+    rwa [mul_ne_zero_iff, mul_ne_zero_iff] at hden
   have hid : 1 / (z - 1) - 2 * (1 / z) + 1 / (z + 1) = 2 / (z ^ 3 - z) := by
-    have hfac : z ^ 3 - z = z * (z - 1) * (z + 1) := by ring
     rw [hfac]; field_simp; ring
   rw [hid]
   unfold chapter8PhiTerm
@@ -368,25 +332,11 @@ private lemma aux_expansion_integrable (x : ℂ) (hx : 1 < x.re) (j : ℕ) :
       (fun u : ℝ => ((u:ℂ)^((((j+1:ℕ)):ℂ) * x - 2) - 2*(u:ℂ)^((((j+1:ℕ)):ℂ) * x - 1)
         + (u:ℂ)^((((j+1:ℕ)):ℂ) * x)))
       volume 0 1 := by
-  have hj1 : (1:ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by
-    have h : (0:ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-    push_cast
-    linarith
-  have hzre : (1:ℝ) < (((((j + 1 : ℕ)) : ℂ) * x)).re := by
-    rw [Complex.mul_re]
-    simp only [Complex.natCast_im, Complex.natCast_re]
-    nlinarith [hx, hj1]
-  have hsub2 : ∀ w : ℂ, (w - 2).re = w.re - 2 := by
-    intro w
-    have h2 : (2:ℂ).re = (2:ℝ) := by simp
-    rw [Complex.sub_re, h2]
-  have hsub1 : ∀ w : ℂ, (w - 1).re = w.re - 1 := by
-    intro w
-    rw [Complex.sub_re, Complex.one_re]
+  have hzre : (1:ℝ) < (((((j + 1 : ℕ)) : ℂ) * x)).re := aux_re_gt_one x hx j
   have h1 : -1 < (((((j + 1 : ℕ)) : ℂ) * x - 2)).re := by
-    rw [hsub2]; linarith
+    rw [Complex.sub_re, Complex.re_ofNat]; linarith
   have h2 : -1 < (((((j + 1 : ℕ)) : ℂ) * x - 1)).re := by
-    rw [hsub1]; linarith
+    rw [Complex.sub_re, Complex.one_re]; linarith
   have h3 : -1 < (((((j + 1 : ℕ)) : ℂ) * x)).re := by linarith
   exact ((intervalIntegral.intervalIntegrable_cpow' h1).sub
     ((intervalIntegral.intervalIntegrable_cpow' h2).const_mul 2)).add

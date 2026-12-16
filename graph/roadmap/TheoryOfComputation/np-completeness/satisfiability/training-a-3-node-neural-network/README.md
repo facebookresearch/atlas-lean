@@ -7,4 +7,6 @@
 - [Well-formed instances of TRAINING A 3-NODE NEURAL NETWORK](well-formed.md)
 - [Feasible instances of TRAINING A 3-NODE NEURAL NETWORK](training-three-node-neural-network-feasi.md)
 - [The TRAINING A 3-NODE NEURAL NETWORK decision problem](training-three-node-neural-network-dec.md)
+- [TRAINING A 3-NODE NEURAL NETWORK belongs to NP](training-three-node-neural-network-mem-n.md)
+- [SAT reduces to TRAINING A 3-NODE NEURAL NETWORK](sat-dec-poly-many-one-red-training-three.md)
 - [TRAINING A 3-NODE NEURAL NETWORK is NP-complete](training-three-node-neural-network-np-co.md)
