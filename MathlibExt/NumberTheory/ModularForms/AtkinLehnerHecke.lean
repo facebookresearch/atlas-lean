@@ -28,7 +28,7 @@ permutes the coset representatives of `T_ℓ`.
 * A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
   doi:10.1007/BF01359701 (open copy:
   https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf) (p. 135;
-  p. 138; (2.3), Lemmas 9 and 11, p. 139; p. 141).
+  p. 138; (2.3), Lemmas 9 and 11, p. 139; p. 141) (not read; unverified).
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version, pp. 17–18: the
   involution `w_N` of (2.12) on `S₂^new(N)` commutes with the Hecke operators in `T₀`, those `T_n`
