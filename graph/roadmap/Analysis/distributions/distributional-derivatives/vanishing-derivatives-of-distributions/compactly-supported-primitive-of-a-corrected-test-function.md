@@ -11,7 +11,7 @@ is smooth and compactly supported on $\mathbb R^n$, with $\partial_z h(y,z)=\var
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): here the test space is $C_c^\infty$ with complex values.
+- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): supplies the compactly supported smooth test-function space.
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

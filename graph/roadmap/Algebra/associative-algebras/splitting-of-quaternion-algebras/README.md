@@ -5,3 +5,4 @@
 - [Quaternion algebras with isotropic norm form split](nonempty-alg-equiv-matrix-of-norm-form-e.md)
 - [The ramified primes of the quaternion algebra $H_{a,b}$](quaternion-algebra-ramified-primes.md)
 - [Ramification of $H_{a,b}$ at a prime is detected by the Hilbert symbol](ramification-and-the-hilbert-symbol.md)
+- [Quaternion division over odd towers of quadratic fields](division-over-odd-towers-of-quadratic-fields/README.md)

@@ -10,8 +10,8 @@ $$
 
 ## Depends on
 
-- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
-- [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
+- [Distribution Derivative](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/distribution-derivative.md)
+- [Complex Distribution](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Multi-index monomial](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md): the one-variable power $x^j$.

@@ -1,4 +1,4 @@
-# For $a \ge 2$, $2^a p$ is not $(k,\ell)$-near-perfect with divisor $1$ or $p$
+# For $a \ge 2$, $2^a p$ is not $[k,\ell]$-near-perfect with divisor $1$ or $p$
 
 Let $k$,
 $\ell$, $a$ be natural numbers with $\ell \ge 1$ and $a \ge 2$, and let $p$ be an odd prime. Call
