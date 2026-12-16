@@ -637,9 +637,9 @@ The symbols are defined through solvability of $a x^2 + b y^2 = 1$; by
 nontrivial zeros of $z^2 - a x^2 - b y^2$ used in the sources.
 
 Source: J.-P. Serre, *A Course in Arithmetic*, Graduate Texts in Mathematics 7, Springer, 1973,
-Chapter III, Theorem 3, as stated by J. S. Milne, *Class Field Theory*, version 4.03, 2020,
-Chapter III, Aside 4.2, p. 111: "It is defined also for $\mathbb{R}$, and Serre proves (Hilbert
-product formula) $\prod_{p \le \infty} (a, b)_p = 1$". The theorem number is as cited by
+Chapter III, Theorem 3, as stated by [J. S. Milne, *Class Field Theory* (Chapter III, Aside 4.2,
+p. 111)][milne-cft-v4-03], with the real symbol in the product alongside the symbols at all
+primes. The theorem number is as cited by
 E. Amerik and M. Verbitsky, *Construction of automorphisms of hyperkähler manifolds*,
 Compositio Math. 153 (2017), §3. -/
 theorem Rat.hilbertSymbol_product_formula (a b : ℚˣ) :
