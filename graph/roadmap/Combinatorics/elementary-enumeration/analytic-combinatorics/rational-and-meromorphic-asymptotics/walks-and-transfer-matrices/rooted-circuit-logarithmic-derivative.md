@@ -1,16 +1,17 @@
 # Rooted circuit generating function
 
-Let $R$ be a commutative ring, let $k$ be a natural number, and let $G$ be an arbitrary weighted adjacency matrix on the finite vertex set $V=\{0,\ldots,k-1\}$; loops are permitted and absent edges have weight zero. Let $F_{ij}(z)$ be the formal length series of all ordered walks from $i$ to $j$, including walks of length zero, each weighted by the product of its step weights. Put $C_G(z)=\operatorname{tr}(F(z))-k$ and $D(z)=\det(I-zG)$.
+Let $G$ be a weighted adjacency matrix on a finite vertex set $V$ and put $D(z)=\det(I-zG)$. Count positive-length closed walks with a chosen starting vertex and an ordered sequence of steps, without identifying rotations. Give a walk the product of its step weights. Summing over all starting vertices gives the formal length series
 
-Then $D(0)=1$ and $C_G(0)=0$. For every $n\ge1$,
+$$\operatorname{tr}((I-zG)^{-1})-|V|=-z\frac{D'(z)}{D(z)}.$$
 
-$$[z^n]C_G(z)=\sum_{f:\{0,\ldots,n-1\}\to V}\prod_{j=0}^{n-1}G_{f(j),f(j+1)},$$
+## Depends on
 
-where $j+1$ is read modulo $n$. Moreover,
+- [Walk length generating functions](walk-length-resolvent.md)
 
-$$C_G(z)=\operatorname{tr}((I-zG)^{-1})-k=-z\frac{D'(z)}{D(z)}.$$
+## Proof depends on
 
-All series and identities are in $R[[z]]$, $D'$ is the formal derivative, and division by $D$ means multiplication by its formal inverse with unit constant coefficient.
+- [Trace of a matrix power $A^n$, $n \ge 1$, as a sum over closed walks](../../../../../GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/trace-pow-eq-sum-prod-cyclic.md)
+- [Derivative det eq trace adjugate mul](../../../../../LinearAlgebra/not-yet-classified/det-derivative/derivative-det-eq-trace-adjugate-mul.md)
 
 ## Sources
 
