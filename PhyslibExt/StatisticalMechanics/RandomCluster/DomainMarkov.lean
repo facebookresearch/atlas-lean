@@ -121,11 +121,6 @@ noncomputable def inducedFkProb (p q : ℝ) (F : Finset (Sym2 V))
     (ψ ω : ConfigSpace (Sym2 V)) : ℝ :=
   fkWeight G p q ω / inducedFkZ G p q F ψ
 
-lemma inducedFkProb_nonneg {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
-    (F : Finset (Sym2 V)) (ψ ω : ConfigSpace (Sym2 V)) :
-    0 ≤ inducedFkProb G p q F ψ ω :=
-  div_nonneg (fkWeight_nonneg G hp hp1 hq ω) (inducedFkZ_pos G hp hp1 hq F ψ).le
-
 lemma inducedFkProb_pos {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (F : Finset (Sym2 V)) (ψ ω : ConfigSpace (Sym2 V)) :
     0 < inducedFkProb G p q F ψ ω :=

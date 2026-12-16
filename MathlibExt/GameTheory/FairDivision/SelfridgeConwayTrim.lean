@@ -146,10 +146,6 @@ theorem measurableSet_trimmedPiece (D : ThreePieces) (k : Fin 3) (z : ℝ) (m : 
   · exact measurableSet_cell _ _ _
   · exact D.measurableSet_piece m
 
-theorem measurableSet_trimmings (D : ThreePieces) (k : Fin 3) (z : ℝ) :
-    MeasurableSet (trimmings D k z) :=
-  measurableSet_Ioc
-
 /-- If `z` is at most the right endpoint of piece `k`, each trimmed piece is contained in
 its original piece. -/
 theorem trimmedPiece_subset_piece (hz : z ≤ D.right k) (m : Fin 3) :
@@ -214,7 +210,7 @@ theorem measureReal_trimmedPiece_add_trimmings (V : RWValuation) (hz : D.left k 
   have hdisj : Disjoint (trimmedPiece D k z k) (trimmings D k z) := by
     rw [trimmedPiece_self]
     exact disjoint_cell_Ioc _ _ _ _
-  rw [← measureReal_union hdisj (measurableSet_trimmings D k z),
+  rw [← measureReal_union hdisj measurableSet_Ioc,
     trimmedPiece_self_union_trimmings hz hz']
 
 end Geometry
