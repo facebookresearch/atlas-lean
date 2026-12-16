@@ -46,9 +46,7 @@ queried, and at most `2 ^ (k + 1) - 1` nodes for `k` queried variables.
 
 * [S. F. de Rezende, N. Fleming, D. A. Janett, J. Nordström and S. Pang, *Truly Supercritical
   Trade-offs for Resolution, Cutting Planes, Monotone Circuits, and Weisfeiler–Leman*
-  (§1.2, p. 2)][derezende2024supercritical]
-* [A. A. Razborov, *A New Kind of Tradeoffs in Propositional Proof
-  Complexity*][razborov2016tradeoffs] (not read; unverified)
+  (§1.2, p. 2, and §7, p. 34)][derezende2024supercritical]
 -/
 
 @[expose] public section
