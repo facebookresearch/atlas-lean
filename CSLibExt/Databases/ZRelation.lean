@@ -23,8 +23,9 @@ their input; join multiplies coefficients, so it is additive in each argument an
 three terms. Duplicate elimination, which keeps multiplicity `1` for positive multiplicities and
 `0` otherwise, is not additive.
 
-Source: M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental view
-maintenance for rich query languages*, VLDB 2023, arXiv:2203.16684, §4.1 and Definition 4.3.
+Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental view
+maintenance for rich query languages* (arXiv:2203.16684v1, §3, Theorems 3.3 and 3.4, p. 4; §4.1,
+Definitions 4.1 to 4.3, p. 5; §4.2, Table 1, p. 6)][budiu2022dbsp].
 -/
 
 @[expose] public section
@@ -37,8 +38,14 @@ variable {A : Type*}
 
 local notation "Rows(" D ", " S ")" => Subtype (Tuple.IsOver (D := D) S)
 
-/-- **Duplicate elimination on `ℤ`-relations.** The `ℤ`-relation that gives coefficient `1` to
-each tuple of positive coefficient and `0` to every other tuple. -/
+/-- **Duplicate elimination on $\mathbb Z$-relations.** For a $\mathbb Z$-relation $r$ on a heading
+$S$, that is, a $K$-relation with integer coefficients, $\operatorname{distinct}(r)$ is the
+$\mathbb Z$-relation on $S$ with $\operatorname{distinct}(r)(t) = 1$ when $r(t) > 0$ and
+$\operatorname{distinct}(r)(t) = 0$ otherwise.
+
+Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental
+view maintenance for rich query languages* (arXiv:2203.16684v1, §4.1, Definition 4.3,
+p. 5)][budiu2022dbsp]. -/
 noncomputable def ZRelation.distinct {D : Type*} {S : Finset A} (r : KRelation D ℤ S) :
     KRelation D ℤ S :=
   Finsupp.mapRange (fun n : ℤ => if 0 < n then 1 else 0) (by simp) r
@@ -53,14 +60,20 @@ headings `S` and `T`, with the operations of the positive algebra:
 3. selection, projection and union are additive, so for a change `ΔR`,
    `Q(R + ΔR) - Q(R) = Q(ΔR)`;
 4. join is additive in each argument:
-   `(R + ΔR) ⋈ (S + ΔS) - R ⋈ S = ΔR ⋈ S + R ⋈ ΔS + ΔR ⋈ ΔS`; and
+   `(R + ΔR) ⋈ (R' + ΔR') - R ⋈ R' = ΔR ⋈ R' + R ⋈ ΔR' + ΔR ⋈ ΔR'`; and
 5. duplicate elimination is not additive on any heading with a tuple.
 
 The abelian group of `ℤ`-relations under pointwise addition is Mathlib's group of finitely
 supported functions.
 
-Source: M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental view
-maintenance for rich query languages*, VLDB 2023, arXiv:2203.16684, §4.1 and Definition 4.3. -/
+Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental view
+maintenance for rich query languages* (arXiv:2203.16684v1: §4.1, Definitions 4.1 to 4.3, p. 5, for
+$\mathbb Z$-relations, sets, bags and duplicate elimination; §3, Theorems 3.3 and 3.4, p. 4, for
+the incremental forms of linear and bilinear operators; §4.2, Table 1 and the text after it, p. 6,
+and §4.5, p. 7, for the linearity of selection, projection and union, the bilinearity of join and
+the failure of linearity of duplicate elimination)][budiu2022dbsp]. The exact images of the two
+embeddings, and the failure of additivity of duplicate elimination on every heading with a tuple,
+are derived here. -/
 theorem ZRelation.deltaRules [DecidableEq A] {D : Type*} {S T : Finset A} :
     (Function.Injective (Finsupp.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero :
         KRelation D ℕ S → KRelation D ℤ S) ∧
