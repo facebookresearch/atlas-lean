@@ -58,7 +58,7 @@ storage equation as written). With `K` invertible, elimination gives
 `(Qᵀ K⁻¹ Q + C) *ᵥ p = Qᵀ K⁻¹ f - g`. All statements are the
 algebraic identities under the supplied two-sided inverse. -/
 theorem biot_schur {n m : Type*} [Fintype n] [Fintype m]
-[DecidableEq n] [DecidableEq m]
+[DecidableEq n]
 (K : Matrix n n ℝ) (Kinv : Matrix n n ℝ)
 (hK : K * Kinv = 1) (hK' : Kinv * K = 1)
 (Q : Matrix n m ℝ) (C : Matrix m m ℝ)

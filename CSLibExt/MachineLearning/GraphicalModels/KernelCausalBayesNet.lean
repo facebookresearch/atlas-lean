@@ -279,6 +279,7 @@ noncomputable def BayesNet.toKernelCBN (b : BayesNet α n) :
     show IsProbabilityMeasure (stdSimplexMeasure (b.cpt k z))
     infer_instance
 
+omit [Nonempty α] in
 /-- A finite distribution as a measure, evaluated on a singleton. -/
 theorem stdSimplexMeasure_singleton (w : StdSimplex ℝ α) (b : α) :
     stdSimplexMeasure w {b} = ENNReal.ofReal (w.weights b) := by
