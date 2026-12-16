@@ -25,9 +25,8 @@ one functional copy. The one-step Markov property then gives the first-resolutio
 
 * [A. Force et al., *Preservation of duplicate genes by complementary, degenerative mutations*
   (The probability of subfunctionalization, pp. 1534–1535, (1)–(4))][force1999preservation].
-* [M. Lynch and A. Force, *The probability of duplicate gene preservation by subfunctionalization*
-  (p. 462; Two subfunctions, (2)–(3), pp. 463–464; Additional subfunctions, (4)–(6),
-  pp. 464–466, Fig. 6)][lynch2000probability].
+* [M. Lynch and A. Force, *The probability of duplicate gene preservation by
+  subfunctionalization*][lynch2000probability].
 -/
 
 namespace WantedExt.Biology.DDCSubfunctionalizationProbabilityWanted
