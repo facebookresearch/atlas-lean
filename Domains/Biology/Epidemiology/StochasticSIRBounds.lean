@@ -31,6 +31,14 @@ At `k = s - 1` this is strictly below `R` for positive times and remains strictl
 limit, because the deterministic epidemic recovers more than its `i` initial infectives.
 The finite chain stops changing at its first absorbing jump, so bounded convergence identifies
 the limiting mean susceptible count with its mean at extinction.
+
+## References
+
+* [R. R. Wilkinson, F. G. Ball and K. J. Sharkey, *The deterministic Kermack–McKendrick model
+  bounds the general stochastic epidemic* (journal edition)][wilkinson2016bounds].
+* [R. R. Wilkinson, F. G. Ball and K. J. Sharkey, *The deterministic Kermack–McKendrick model
+  bounds the general stochastic epidemic* (arXiv v3, §1 and §2, Theorem 1, Corollary 1 and
+  Theorem 2)][wilkinson2017boundsv3].
 -/
 
 namespace WantedExt.Biology.StochasticSIRBoundsWanted
