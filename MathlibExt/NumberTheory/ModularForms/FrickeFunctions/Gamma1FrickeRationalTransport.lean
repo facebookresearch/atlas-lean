@@ -352,6 +352,7 @@ omit [NeZero N] in
 private theorem redN_eq (γ : SL(2, ℤ)) :
     redN (N := N) γ = (Int.castRingHom (ZMod N)).mapMatrix (γ : Matrix (Fin 2) (Fin 2) ℤ) := rfl
 
+omit [NeZero N] in
 private theorem redN_mul (γ γ' : SL(2, ℤ)) : redN (N := N) (γ * γ') = redN γ * redN γ' := by
   rw [redN_eq, redN_eq, redN_eq, Matrix.SpecialLinearGroup.coe_mul, map_mul]
 
@@ -359,11 +360,14 @@ omit [NeZero N] in
 private theorem redN_one : redN (N := N) 1 = 1 := by
   rw [redN, Matrix.SpecialLinearGroup.coe_one]; simp
 
+omit [NeZero N] in
 private theorem vm_mul (γ γ' : SL(2, ℤ)) (v : Fin 2 → ZMod N) : vm (γ * γ') v = vm γ' (vm γ v) := by
   simp only [vm, redN_mul, Matrix.vecMul_vecMul]
 
+omit [NeZero N] in
 private theorem vm_one (v : Fin 2 → ZMod N) : vm (N := N) 1 v = v := by simp [vm, redN_one]
 
+omit [NeZero N] in
 private theorem vm_ne_zero (γ : SL(2, ℤ)) {v : Fin 2 → ZMod N} (hv : v ≠ 0) : vm γ v ≠ 0 := by
   intro h
   apply hv
@@ -678,6 +682,7 @@ omit [NeZero N] in
 private theorem Φ_apply (f : CuspForm (Γ₁ℝ N) k) (τ : ℍ) : Φ (a := a) (b := b) (m :=
     m) f τ = f τ * (E₄ τ ^ a * E₆ τ ^ b) / Δ τ ^ m := rfl
 
+omit [NeZero N] in
 private theorem Φ_mul_disc (f : CuspForm (Γ₁ℝ N) k) (τ : ℍ) :
     f τ * (E₄ τ ^ a * E₆ τ ^ b) = Φ (a := a) (b := b) (m := m) f τ * Δ τ ^ m := by
   rw [Φ_apply, div_mul_cancel₀ _ (pow_ne_zero _ (disc_ne_zero τ))]
