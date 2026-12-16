@@ -13,7 +13,7 @@ is a [club](../clubs-and-stationary-sets-in-well-orders/is-club.md) in $\omega_1
 
 ## Proof depends on
 
-None among the pages. Monk proves closure directly and unboundedness with his Theorem 23.7 (p. 416): for an uncountable regular $\kappa$, the ordinals below $\kappa$ closed under fewer than $\kappa$ finitary operations form a club. He applies it to the height function, the supremum of each level, and a choice, for each node, of a member of $A$ comparable with it. No page states Theorem 23.7.
+- [Ordinals closed under fewer than κ finitary operations form a club](../clubs-and-stationary-sets-in-well-orders/club-of-ordinals-closed-under-finitary-operations.md), Monk's Theorem 23.7 (p. 416), which his proof applies, for unboundedness, to three functions on $\omega_1$: the height of a node, the supremum of a level, and a choice of a member of $A$ comparable with each node
 
 ## Sources
 
