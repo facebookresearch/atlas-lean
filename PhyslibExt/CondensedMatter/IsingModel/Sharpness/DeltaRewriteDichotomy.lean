@@ -142,6 +142,7 @@ lemma drd_deltaRewrite_full
   exact disconnect_dichotomy_prop ends m (fun i _ => hnd i) hox hoy hog hxy hxg hyg
     (hsrcSet m hdisc) hdisc
 
+omit [DecidableEq ι] in
 open Classical in
 lemma drd_pairSum_disconnect_eq_gap
     (ends : ι → Sym2 V) (F : Finset ι → ℝ) (A : Finset V)
