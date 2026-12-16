@@ -1,12 +1,12 @@
 # Exponential decay bound for a Hurwitz matrix exponential
 
-Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) have eigenvalues $\alpha_1, \dots, \alpha_m$ satisfying $\operatorname{Re} \alpha_j < 0$ for every $j$, and let $\|\cdot\|$ be the induced Euclidean operator norm on $\mathbb C^{n \times n}$. Then for every $\alpha < \min_{1 \le j \le m} (-\operatorname{Re} \alpha_j)$, there exists a constant $C = C(\alpha) > 0$ such that
+Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) have eigenvalues $\alpha_1, \dots, \alpha_m$ satisfying $\operatorname{Re} \alpha_j < 0$ for every $j$, and let $\|\cdot\|$ be the induced Euclidean operator norm on $\mathbb C^{n \times n}$. Then for every $\alpha < \min_{1 \le j \le m} (-\operatorname{Re} \alpha_j)$, there exists a constant $C = C(\alpha) > 0$ such that the [matrix exponential](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md) satisfies
 
 $$\|\exp(t A)\| \le C e^{-\alpha t} \qquad \text{for every } t \ge 0.$$
 
 ## Depends on
 
-None.
+- [Exponential of a complex square matrix](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
 
 ## Proof depends on
 

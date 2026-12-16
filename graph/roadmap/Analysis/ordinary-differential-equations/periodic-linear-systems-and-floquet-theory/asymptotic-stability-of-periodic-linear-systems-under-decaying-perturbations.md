@@ -31,7 +31,8 @@ $$
 
 - Prove that in Floquet's factorization $\Pi(t, s) = P(t, t_0) \exp((t - s) Q(t_0)) P(s, t_0)^{-1}$, both $P(\cdot, t_0)$ and $P(\cdot, t_0)^{-1}$ are bounded on $\mathbb R$ (used without proof in Teschl, 2012, Section 3.7, before Corollary 3.22, p. 99).
 - Prove that for every $\alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $C_1 > 0$ such that $\|\Pi(t, s)\| \le C_1 e^{-\alpha (t - s)}$ for all $t \ge s$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
-- Prove that for any $\gamma < \alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $t_0 \ge 0$ such that $\|B(t)\| \le (\alpha - \gamma) / C_1$ for every $t \ge t_0$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
+- Prove that for any $\gamma < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, choosing $\gamma' \in (\max(\gamma, 0), \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j))$ satisfies $e^{-\gamma' t} \le e^{-\gamma t}$ for every $t \ge 0$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
+- Prove that for any $0 < \gamma' < \alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $t_1 \ge 0$ such that $\|B(t)\| \le (\alpha - \gamma') / C_1$ for every $t \ge t_1$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
 
 ## Sources
 
