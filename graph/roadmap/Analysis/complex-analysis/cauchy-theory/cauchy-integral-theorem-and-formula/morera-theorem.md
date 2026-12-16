@@ -29,7 +29,9 @@ $$
 
 ## Expansion
 
-Attach the existence of a primitive for a continuous function whose integrals over closed paths vanish (Romik, §5, Proposition 2, p. 16).
+- Prove that every nonempty connected open subset of $\mathbb{C}$ is polygonally path-connected (used without proof in Romik, 2020, Section 5, proof of Proposition 2, p. 16, citing E. M. Stein and R. Shakarchi, *Complex Analysis*, 2003, Chapter 1, exercises). For the empty set, Morera's conclusion is vacuous.
+- Use [A primitive constructed from vanishing closed-path integrals](../contour-integrals-and-antiderivatives/primitive-from-vanishing-closed-path-integrals.md): if $f$ is continuous on a nonempty region $\Omega$ and its integral over every closed contour in $\Omega$ vanishes, then $f$ has a primitive on $\Omega$ (Romik, 2020, Section 5, Proposition 2, p. 16).
+- Prove that the derivative of a holomorphic function on $\Omega$ is again holomorphic on $\Omega$ (Romik, 2020, Section 7, Theorem 12, p. 22).
 
 ## Sources
 
