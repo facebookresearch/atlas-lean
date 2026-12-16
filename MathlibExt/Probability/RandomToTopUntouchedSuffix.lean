@@ -216,7 +216,7 @@ private lemma recent_bound {t n} (w : Fin t → Fin n) : (recent w).length ≤ n
 private abbrev good {n} (s : Deck n) (m : ℕ) := (s.val.drop (n - m)).SortedLT
 
 /-- **Length of the longest increasing bottom suffix.** The largest $m\le n$ such that the
-bottom $m$ cards of the deck are in increasing order.
+labels of the bottom $m$ cards of the deck increase from top to bottom.
 
 Source: defined here for the move-to-front chain. -/
 @[expose] public def suffix {n} (s : Deck n) := ((range (n + 1)).filter (fun m ↦
@@ -456,13 +456,13 @@ private lemma fair_mass {α} [Fintype α] [Nonempty α] (a : α) : ((fair α) a)
 Source: Levin–Peres–Wilmer §6.5.4, uniform requests. -/
 public def uniformDeck (n : ℕ) : PMF (Deck n) := fair _
 
-/-- **Uniform requests.** Draw each length-$t$ word with probability $n^{-t}$.
+/-- **Uniform requests.** For $n\ge1$, draw each length-$t$ word with probability $n^{-t}$.
 
 Source: uniform requests in Levin–Peres–Wilmer §6.5.4. -/
 public def wordLaw (n t : ℕ) [NeZero n] : PMF (Fin t → Fin n) := fair _
 
-/-- **Law of the shuffled deck.** Push the uniform law on all request words through the
-actual sequence of moves; the initial order is increasing.
+/-- **Law of the shuffled deck.** For $n\ge1$, push the uniform law on all request words
+through the actual sequence of moves; the initial order is increasing.
 
 Source: Levin–Peres–Wilmer §6.5.4. -/
 public def shuffle (n t : ℕ) [NeZero n] : PMF (Deck n) := (wordLaw n t).map display
@@ -565,10 +565,14 @@ public theorem deck_likelihood {n t} [NeZero n] (s : Deck n) : ((shuffle n t) s)
   have := suffix_bd s
   omega
 
-/-- **Conditional count from a displayed deck.** Let $n\ge1$ and let $M$ be the number of
-labels no request names. For a deck $\sigma$, the probability that the displayed deck is
-$\sigma$ and $M=m$, divided by $P_t(\sigma)$, equals $m!\Pr(M=m)/R_t(S(\sigma))$ if
-$m\le S(\sigma)$ and $0$ if $m>S(\sigma)$. Division by zero is read as zero.
+/-- **Conditional count from a displayed deck.** Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck, $M$ the number of labels never chosen, $S(\sigma)$ the largest
+$m\le n$ such that the bottom $m$ cards of a deck $\sigma$ increase from top to bottom, and
+$R_t(s)=\sum_{k=0}^{s}k!\Pr(M=k)$. For a deck $\sigma$, the probability that the resulting deck is
+$\sigma$ and $M=m$, divided by $P_t(\sigma)$, equals $m!\Pr(M=m)/R_t(S(\sigma))$ if $m\le S(\sigma)$
+and $0$ if $m>S(\sigma)$. Division by zero is read as zero.
 
 Source: derived here by division of the finite joint and deck masses. -/
 public theorem posterior {n t m : ℕ} [NeZero n] (s : Deck n) :
@@ -674,9 +678,11 @@ private lemma extremal {n : ℕ} [NeZero n] : ∃ s : Deck n, suffix s = 1 := by
     exact ⟨s, (mem_filter.mp hs).2⟩
 
 -- A deck whose increasing bottom suffix has length one has the least likelihood.
-/-- **Separation in terms of the untouched count.** Let $n\ge1$. The separation distance of
-$P_t$ from the uniform law $U$ equals $1-\Pr(M=0)-\Pr(M=1)$, where $M$ is the number of labels
-no request names.
+/-- **Separation in terms of the untouched count.** Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck, $U$ the uniform law on the $n!$ orders and $M$ the number of
+labels never chosen. The separation distance of $P_t$ from $U$ equals $1-\Pr(M=0)-\Pr(M=1)$.
 
 Source: derived here from the suffix likelihood; `separationDistance` is the finite PMF distance. -/
 public theorem separation {n} [NeZero n] (t : ℕ) : MetaMathlibExt.separationDistance (shuffle n t)
@@ -718,10 +724,14 @@ private lemma tv_sum {n} [NeZero n] (t : ℕ) : TotalVariationDistance.totalVari
   rw [← sub_div, ← max_div_div_right (by positivity)]
   simp
 
-/-- **Exact total variation by observed suffix.** Let $n\ge1$. The total variation distance
-between $P_t$ and the uniform law $U$ is $\sum_{j=0}^{n} U(S=j)\,\max(1-R_t(j),0)$, where
-$U(S=j)$ is the number of decks with longest increasing bottom suffix of length $j$, divided
-by $n!$.
+/-- **Exact total variation by observed suffix.** Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck, $U$ the uniform law on the $n!$ orders, $M$ the number of labels
+never chosen and $R_t(s)=\sum_{m=0}^{s}m!\Pr(M=m)$. For a deck $\sigma$ let $S(\sigma)$ be the
+largest $m\le n$ such that its bottom $m$ cards increase from top to bottom. The total variation
+distance between $P_t$ and $U$ is $\sum_{j=0}^{n} U(S=j)\,\max(1-R_t(j),0)$, where $U(S=j)$ is the
+number of decks $\sigma$ with $S(\sigma)=j$, divided by $n!$.
 
 Source: derived here by grouping the positive uniform-minus-shuffled deficits. -/
 public theorem total_variation {n} [NeZero n] (t : ℕ) : TotalVariationDistance.totalVariationDist
@@ -735,9 +745,14 @@ public theorem total_variation {n} [NeZero n] (t : ℕ) : TotalVariationDistance
   rw [sum_congr rfl (fun s hs ↦ by rw [(mem_filter.mp hs).2]), sum_const, nsmul_eq_mul]
   ring
 
-/-- **A suffix threshold attains the distance.** Let $n\ge1$ and let $B$ be the set of decks
-$\sigma$ with $R_t(S(\sigma))<1$. The total variation distance between $P_t$ and the uniform
-law $U$ equals $U(B)-P_t(B)$.
+/-- **A suffix threshold attains the distance.** Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck, $U$ the uniform law on the $n!$ orders, $M$ the number of labels
+never chosen and $R_t(s)=\sum_{m=0}^{s}m!\Pr(M=m)$. For a deck $\sigma$ let $S(\sigma)$ be the
+largest $m\le n$ such that its bottom $m$ cards increase from top to bottom, and let $B$ be the set
+of decks $\sigma$ with $R_t(S(\sigma))<1$. The total variation distance between $P_t$ and $U$ equals
+$U(B)-P_t(B)$.
 
 Source: derived here by summing just the positive deficits of displayed decks. -/
 public theorem optimal_event {n} [NeZero n] (t : ℕ) :
@@ -1079,9 +1094,10 @@ open scoped Classical in
 -- Mark sets of absent labels, then invert their binomial moments; the shuffle order plays
 -- no role.
 /-- **Finite unseen-count law.** For all $n$, $t$ and $m$,
-$\Pr(M=m)=\sum_{j=0}^{n}\binom nj\bigl(\tfrac{n-j}{n}\bigr)^t\binom jm(-1)^{j-m}$, where
-$\Pr(M=m)$ is `missed n t m`. The quotient $(n-j)/n$ is read with division by zero equal to
-zero, so at $n=0$ that quotient is $0$.
+$\Pr(M=m)=\sum_{j=0}^{n}\binom nj\bigl(\tfrac{n-j}{n}\bigr)^t\binom jm(-1)^{j-m}$, where $\Pr(M=m)$
+is `missed n t m`: for $n\ge1$, the probability that $t$ independent uniform requests among $n$
+labels leave exactly $m$ labels unrequested. The quotient $(n-j)/n$ is read with division by zero
+equal to zero, so at $n=0$ that quotient is $0$.
 
 Source: derived here by inclusion–exclusion over sets of unrequested labels.
 Levin–Peres–Wilmer §§2.2, 6.5 give the coupon interpretation, not this formalization. -/
@@ -1095,9 +1111,13 @@ public theorem missed_exact (n t m : ℕ) : missed n t m = ∑ j ∈ range (n + 
     omega
   simp [atomTerm, marg, Nat.choose_eq_zero_of_lt lt]
 
-/-- **An optimal test is a cutoff in suffix length.** Let $n\ge1$. There is $k\le n$ such
-that the total variation distance between $P_t$ and the uniform law $U$ equals
-$U(S\le k)-P_t(S\le k)$, where $S$ is the length of the longest increasing bottom suffix.
+/-- **An optimal test is a cutoff in suffix length.** Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck and $U$ the uniform law on the $n!$ orders. For a deck $\sigma$ let
+$S(\sigma)$ be the largest $m\le n$ such that its bottom $m$ cards increase from top to bottom.
+There is $k\le n$ such that the total variation distance between $P_t$ and $U$ equals
+$U(S\le k)-P_t(S\le k)$.
 
 Source: derived here from monotonicity of the finite suffix likelihood. -/
 public theorem suffix_threshold {n : ℕ} [NeZero n] (t : ℕ) : ∃ k ≤ n,
@@ -1123,9 +1143,12 @@ public theorem suffix_threshold {n : ℕ} [NeZero n] (t : ℕ) : ∃ k ≤ n,
   exact optimal_event t
 
 
-/-- **Scalar formula for total variation.** Let $n\ge1$. The total variation distance
-between $P_t$ and the uniform law $U$ equals
-$\sum_{j=0}^{n}\bigl(1/j!-[j<n]/(j+1)!\bigr)\max(1-R_t(j),0)$.
+/-- **Scalar formula for total variation.** Let $n\ge1$ and start with $n$ cards labelled
+$0,\dots,n-1$ in increasing order from top to bottom and, $t$ times in turn, choose a label
+uniformly at random, independently of the earlier choices, and move that card to the top. Let $P_t$
+be the law of the resulting deck, $U$ the uniform law on the $n!$ orders, $M$ the number of labels
+never chosen and $R_t(s)=\sum_{m=0}^{s}m!\Pr(M=m)$. The total variation distance between $P_t$ and
+$U$ equals $\sum_{j=0}^{n}\bigl(1/j!-[j<n]/(j+1)!\bigr)\max(1-R_t(j),0)$.
 
 Source: derived here by counting the uniform decks with each suffix length. -/
 public theorem variation_formula {n : ℕ} [NeZero n] (t : ℕ) :
@@ -1149,9 +1172,11 @@ public theorem variation_formula {n : ℕ} [NeZero n] (t : ℕ) :
       omega
     simp only [pred]
 
-/-- **Window likelihood on a fixed suffix.** If the number of requests is $n(\log n+c+o(1))$,
-the likelihood at suffix length $s$ tends to $e^{-\lambda}\sum_{m=0}^s\lambda^m$, for
-$\lambda=e^{-c}$. The bottom suffix is read from the deck, not from the request history.
+-- The bottom suffix is read from the deck, not from the request history.
+/-- **Window likelihood on a fixed suffix.** For $n$ labels and $t$ independent uniform requests,
+let $M$ be the number of labels never requested and $R_t(s)=\sum_{m=0}^{s}m!\Pr(M=m)$. Suppose
+$t(n)/n-\log n\to c$ and put $\lambda=e^{-c}$. For every $s\ge0$,
+$R_{t(n)}(s)\to e^{-\lambda}\sum_{m=0}^{s}\lambda^m$ as $n\to\infty$.
 
 Source: derived here from the untouched-count law. -/
 public theorem ratio_limit {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n : ℕ ↦ (t n : ℝ) /
