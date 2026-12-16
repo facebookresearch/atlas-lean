@@ -915,7 +915,6 @@ private lemma riesz_thorin_unit {ι κ : Type*} [Finite ι] [Finite κ]
 
 private lemma riesz_thorin_top {ι κ : Type*} [Finite ι] [Finite κ]
     [MeasurableSpace ι] [MeasurableSpace κ]
-    [MeasurableSingletonClass ι]
     {p q : ENNReal} {θ : ℝ} {M₀ M₁ : ENNReal}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hp : 1 ≤ p)
     (hM₀ : M₀ ≠ 0) (hM₁ : M₁ ≠ 0) (hT : M₀ = ⊤ ∨ M₁ = ⊤)
