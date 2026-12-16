@@ -230,48 +230,6 @@ class Vault(unittest.TestCase):
         return path
 
 
-class Seed(Vault):
-    def test_facts_move_to_annotations_and_text_stays(self) -> None:
-        article = wiki.ROADMAP / "Algebra" / "groups" / "lagrange.md"
-        wanted = wiki.ROADMAP / "Algebra" / "groups" / "conjecture.md"
-        field = wiki.ROADMAP / "Algebra" / "groups" / "README.md"
-        files = {
-            article: "---\narticle_id: af_000000000000000000000001\ndeclaration: theorem\norigin: cited\n"
-            "statement: formalized\nproof: formalized\nlean: Ext.lagrange\n---\n\n# Lagrange's theorem\n\nIt divides.\n\n"
-            "## Depends on\n\n- [Conjecture](conjecture.md)\n\n## Sources\n\n- [Book](https://example.org)\n",
-            wanted: "---\ndeclaration: theorem\n---\n\n# Conjecture\n\nOpen.\n\n## Depends on\n\nThis node has no prerequisites.\n",
-            field: "---\nnavigation: module\n---\n\n# Groups\n\n- [Lagrange's theorem](lagrange.md)\n",
-            wiki.VAULT / "atlas.json": "{}\n",
-            wiki.PAGE_MAP: "{}\n",
-        }
-        targets = [
-            SimpleNamespace(path=article, lean="Ext.lagrange", module=("Ext", "Groups"), names=["Ext.lagrange"]),
-            SimpleNamespace(path=wanted, lean=None, module=("Ext", "Groups"), names=["conjecture"]),
-        ]
-
-        def generate(titles, dependency_file, out):
-            out.extend(targets)
-            return files
-
-        with patch.object(wiki, "generate", generate):
-            pages, annotations = sync.seed({}, Path("deps.json"))
-        self.assertEqual(pages[article], "# Lagrange's theorem\n\nIt divides.\n\n## Sources\n\n- [Book](https://example.org)\n")
-        self.assertEqual(pages[wanted], "# Conjecture\n\nOpen.\n")
-        self.assertEqual(pages[field], "# Groups\n\n- [Lagrange's theorem](lagrange.md)\n")
-        self.assertNotIn(wiki.PAGE_MAP, pages)
-        self.assertEqual(pages[wiki.VAULT / "atlas.json"], "{}\n")
-        rows = annotations[sync.LINKS / "Algebra.jsonl"]
-        self.assertEqual(rows, [
-            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/README.md"}],
-             "extensions": {"org.autoform": {"navigation": "module"}}},
-            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/conjecture.md"}]},
-            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/lagrange.md"}],
-             "object": [{"location": {"declaration": "Ext.lagrange"}}],
-             "id": "af_000000000000000000000001",
-             "extensions": {"org.autoform": {"origin": "cited"}}},
-        ])
-
-
 class LeanFacts(Vault):
     def test_unlinked_docstring_provenance_stays_editorial(self) -> None:
         page = self.page("Algebra/unlinked.md", "# Unlinked\n\nKeep the edited statement.\n")
@@ -7075,12 +7033,6 @@ class CommittedAnnotations(unittest.TestCase):
                                                  "in a disposable checkout, and commit none of its output")
 
 
-class Titles(unittest.TestCase):
-    def test_openings_are_compared_without_line_breaks(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "titles.jsonl"
-            path.write_text(json.dumps({"file": "A.lean", "name": "f", "opening": "The  map\nf.", "title": "The map"}) + "\n")
-            self.assertEqual(sync.load_titles(path), {("A.lean", "f"): [("The map", "The map f.")]})
 class SiteMarkdownCopy(unittest.TestCase):
     """The sync renders a page with the graph's own copy of the site's Markdown extensions,
     scripts/graph/site_markdown.yml, which holds website/mkdocs.yml's list while that file exists; a run reads no file

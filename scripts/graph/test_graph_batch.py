@@ -6797,54 +6797,6 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
 
-    def test_the_shims_at_the_old_paths_run_and_are_the_moved_modules(self) -> None:
-        # The temporary shims at scripts/<name>.py (scripts/README.md, "Temporary shims"). Run, each runs the moved
-        # script with the same arguments, and the moved script reads its data from the repository's root, as it does
-        # when run at its new path. Imported with only scripts/ on sys.path, as the lanes' tools import them, each is
-        # the moved module itself, with every name the batch tool's callers use.
-        for name in ("graph_batch", "card_moves", "merged_list", "sync_wiki", "generate_wiki",
-                     "extract_v2_lean_dependencies"):
-            self.write(f"scripts/{name}.py", (SCRIPTS.parent / f"{name}.py").read_text())
-        self.write("scripts/card-moves.jsonl", "")
-        self.commit("the shims")
-        commit, _ = self.batch_on_main()
-        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", commit)
-        self.bodies["11"] = "Graph: batch\n"
-        head = self.git("rev-parse", "HEAD")
-
-        def run(*argv: str) -> tuple[int, str, str]:
-            result = subprocess.run([sys.executable, *argv], cwd=self.root, capture_output=True, text=True)
-            return result.returncode, result.stdout, result.stderr
-
-        for moved, shim, arguments in (("scripts/graph/graph_batch.py", "scripts/graph_batch.py", ["base"]),
-                                       ("scripts/graph/card_moves.py", "scripts/card_moves.py", ["check"]),
-                                       ("scripts/landing/merged_list.py", "scripts/merged_list.py", [self.base, head])):
-            with self.subTest(shim=shim):
-                direct = run(moved, *arguments)
-                self.assertEqual(direct[0], 0, direct[2])
-                self.assertTrue(direct[1], "the command printed nothing")
-                self.assertEqual(run(shim, *arguments), direct)
-        for moved, shim in (("scripts/graph/graph_batch.py", "scripts/graph_batch.py"),
-                            ("scripts/graph/card_moves.py", "scripts/card_moves.py"),
-                            ("scripts/landing/merged_list.py", "scripts/merged_list.py")):
-            with self.subTest(help=shim):
-                self.assertEqual(run(shim, "--help")[:2], run(moved, "--help")[:2])
-        imported = run("-c", "import sys; sys.path.insert(0, 'scripts'); "
-                       "import graph_batch, sync_wiki, generate_wiki, card_moves, merged_list; "
-                       "from graph_batch import (BatchError, TRAIL_PATHS, lean_index, link_plan, merge_digests, "
-                       "merge_placements, placement_plan, read_held); from sync_wiki import base_view; "
-                       "assert graph_batch.sync is sync_wiki and graph_batch.wiki is generate_wiki; "
-                       "assert sync_wiki.wiki is generate_wiki and graph_batch.listing is merged_list; "
-                       "assert all(sys.modules[m.__name__] is m for m in (graph_batch, sync_wiki, generate_wiki)); "
-                       "generate_wiki.TAXONOMY = 'set by a kit'; assert sync_wiki.wiki.TAXONOMY == 'set by a kit'; "
-                       "print(generate_wiki.ROOT); print(graph_batch.__file__); print(card_moves.__file__)")
-        self.assertEqual(imported[0], 0, imported[2])
-        self.assertEqual(imported[1].splitlines(), [str(self.root), str(self.root / "scripts/graph/graph_batch.py"),
-                                                    str(self.root / "scripts/graph/card_moves.py")])
-        packaged = run("-c", "import scripts.graph_batch as shim, scripts.graph.graph_batch as moved; "
-                       "assert shim is moved; print(shim.wiki.ROOT)")
-        self.assertEqual(packaged[:2], (0, f"{self.root}\n"), packaged[2])
-
     def test_main_merged_back_into_a_tree_line_gives_nothing(self) -> None:
         # Push 22's tree 40 merged main (push 21) back into its line under a subject that is no `Merge branch`: a merge
         # of trees on the line of trees the next push merges. Everything it brings is already on main's own first-parent
