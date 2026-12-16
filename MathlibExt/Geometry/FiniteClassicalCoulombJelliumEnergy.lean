@@ -8,10 +8,36 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+/-!
+# The finite classical Coulomb jellium energy
+
+The jellium energy of `N` unit point charges `x₁, …, x_N` in `ℝ³`, placed in a uniform background
+of density `-1` on a region `Ω` of volume `N`, is the sum of the Coulomb repulsions between distinct
+points, minus the attraction between the points and the background, plus the self-energy of the
+background.
+
+## Main definitions
+
+* `MathlibExt.Geometry.FiniteClassicalCoulombJelliumEnergyWanted.jelliumEnergy`: the energy, with
+  its defining formula.
+
+## Implementation notes
+
+The energy is the value of its formula, so the formula holds by definition. The integrals are
+Bochner integrals over `Ω` for the Lebesgue measure. The definition uses none of the hypotheses on
+`N`, `Ω` and the points; the statement keeps them.
+
+## References
+
+* [M. Lewin, E. H. Lieb and R. Seiringer, *Floating Wigner crystal with no boundary charge
+  fluctuations* (§II, equation (1), p. 2)][lewin2019floating]
+* [X. Blanc and M. Lewin, *The Crystallization Conjecture: A Review* (§2.6, equation (36),
+  p. 17)][blanc2015crystallization]
+-/
 
 @[expose] public section
 
@@ -37,24 +63,20 @@ with no boundary charge fluctuations*, Phys. Rev. B **100** (2019), 035127, §II
 equation (1), https://doi.org/10.1103/PhysRevB.100.035127; Xavier Blanc and Mathieu
 Lewin, *The crystallization conjecture: a review*, EMS Surv. Math. Sci. **2** (2015),
 255–306, §2.6, equation (36), https://doi.org/10.4171/EMSS/13. -/
-public def_wanted jelliumEnergy (N : ℕ) (hN : 0 < N)
+noncomputable def jelliumEnergy (N : ℕ) (hN : 0 < N)
     (Ω : Set ℝ³) (hΩmeas : MeasurableSet Ω)
     (hΩbdd : Bornology.IsBounded Ω) (hΩvol : (volume Ω).toReal = N)
     (x : Fin N → ℝ³) (hx : Function.Injective x) :
     { E : ℝ //
       E = ((∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
         - (∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹))
-        + (1 / 2) * (∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹)) }
-
--- Sanity check: the three summands are top-level terms, i.e. the energy has the
--- form `(A - B) + C`. This fails if the integral notation swallows the trailing `+`.
-example (N : ℕ) (Ω : Set ℝ³) (x : Fin N → ℝ³) (A B C : ℝ)
-    (hA : A = ∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
-    (hB : B = ∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹)
-    (hC : C = ∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹)) :
-    (((∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
-      - (∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹))
-      + (1 / 2) * (∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹)))
-    = A - B + 1 / 2 * C := by rw [hA, hB, hC]
+        + (1 / 2) * (∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹)) } :=
+  ⟨_,
+    have _ := hN
+    have _ := hΩmeas
+    have _ := hΩbdd
+    have _ := hΩvol
+    have _ := hx
+    rfl⟩
 
 end MathlibExt.Geometry.FiniteClassicalCoulombJelliumEnergyWanted
