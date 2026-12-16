@@ -45,7 +45,7 @@ A factorial bound justifies summing the signed corrections. At $m=0$ the cover e
 `CouponCollector.collectionTime`, and the limit uses the standard Gumbel CDF.
 
 Source: Alan Frieze and Michał Karoński, *Introduction to Random Graphs*, authors' PDF dated
-December 12, 2026, [§33.2, printed p. 713](https://www.math.cmu.edu/~af1p/Book.pdf#page=723),
+December 14, 2026, [§33.2, printed p. 715](https://www.math.cmu.edu/~af1p/Book.pdf#page=725),
 for the independent distinguishable-ball model with equal probabilities. The joint laws and
 correction are derived here, not an application of the negative-correlation Theorem 33.3.
 -/
@@ -54,35 +54,42 @@ open scoped NNReal
 open Finset Filter Topology MeasureTheory ProbabilityTheory Function
 namespace MathlibExt.Probability.CouponFirstRepeatLastMissing
 
-/-- **No repeat in the first draws.** Only the first $k$ positions of this very word are tested.
+/-- **No repeat in the first draws.** For a word $w:\mathrm{Fin}\,t\to\mathrm{Fin}\,n$, `fresh k w`
+holds when the letters of $w$ at positions below $k$ are pairwise distinct (all $t$ letters if
+$k\ge t$).
 
-Source: the independent allocation model in Frieze–Karoński §33.2. -/
+Source: defined here, in the independent allocation model of Frieze–Karoński §33.2. -/
 @[expose] public def fresh {t n : ℕ} (k : ℕ) (w : Fin t → Fin n) : Prop :=
   ∀ i j, i.val < k → j.val < k → w i = w j → i = j
 
-/-- **Number of missing types.** Count the labels not occurring anywhere in the word.
+/-- **Number of missing types.** The number of labels in $\mathrm{Fin}\,n$ that do not occur
+anywhere in the word.
 
-Source: the uniform case of Frieze–Karoński §33.2. -/
+Source: defined here, in the uniform case of the model of Frieze–Karoński §33.2. -/
 @[expose] public def missing {t n : ℕ} (w : Fin t → Fin n) :=
     ((univ.image w)ᶜ : Finset (Fin n)).card
 
 open scoped Classical in
-/-- **Joint atom.** Uniform probability that the prefix is collision-free and exactly $m$
-types are absent at the horizon $t$. A zero-length prefix gives the ordinary marginal.
+/-- **Joint atom.** `joint n k t m` is the number of words $w:\mathrm{Fin}\,t\to\mathrm{Fin}\,n$
+whose first $k$ letters (all $t$ letters if $k\ge t$) are pairwise distinct and that miss
+exactly $m$ of the $n$ labels, divided by $n^t$. This is the uniform probability of that event
+when $n\ge1$. When $n=0<t$ there is no word and the value is $0$.
 
 Source: defined here for the distinguishable-ball model of Frieze–Karoński §33.2. -/
 @[expose] public noncomputable def joint (n k t m : ℕ) : ℝ :=
   (∑ w : Fin t → Fin n, if fresh k w ∧ missing w = m then 1 else 0) / (n : ℝ) ^ t
 
-/-- **Birthday survival probability.** The falling factorial counts ordered distinct draws.
+/-- **Birthday survival probability.** `survival n k` is
+$n^{\underline k}/n^k=n(n-1)\cdots(n-k+1)/n^k$, the probability that $k$ independent uniform
+draws from $n$ labels are pairwise distinct. It is $0$ when $k>n$, including when $n=0<k$.
 
-Source: count injections into the label set in the uniform allocation model. -/
+Source: defined here, by counting injections into the label set. -/
 @[expose] public noncomputable def survival (n k : ℕ) := (n.descFactorial k : ℝ) / (n : ℝ) ^ k
 
 private abbrev absent {t n} (w : Fin t → Fin n) := ((univ.image w)ᶜ : Finset (Fin n))
 
-/-- **Collection boundary.** Zero missing types in the first $t$ draws is exactly the
-existing `CouponCollector.collectionTime` event, with $t$ counting draws rather than indices.
+/-- **Collection boundary.** For a sequence $X_0,X_1,\ldots$ of labels and any $t$,
+`collectionTime X ω ≤ t` holds exactly when no label is missing from $X_0,\ldots,X_{t-1}$.
 
 Source: the hitting-time convention in `ProbabilityTheory.CouponCollector`. -/
 public theorem cover_iff {n t : ℕ} {Ω : Type*} (X : ℕ → Ω → Fin n) (ω : Ω) :
@@ -109,8 +116,9 @@ public theorem cover_iff {n t : ℕ} {Ω : Type*} (X : ℕ → Ω → Fin n) (ω
   · intro h
     exact ⟨t, le_rfl, h⟩
 
-/-- **Transport to an independent uniform stream.** The finite-word probability agrees
-with the joint event on any probability space having the same independent draw marginals.
+/-- **Transport to an independent uniform stream.** Let $X_0,\ldots,X_{t-1}$ be independent,
+a.e.-measurable and uniform on $n$ labels. The probability that the first $k$ draws are
+pairwise distinct and exactly $m$ labels are missing is `joint n k t m`.
 
 Source: `BallsIntoBins.map_eq_uniformOn` for independent uniform placements. -/
 public theorem iid_joint {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -293,9 +301,14 @@ private lemma disjoint_choices (n k j : ℕ) :
         simp only [Nat.zero_descFactorial_succ, mul_zero]
         rw [Nat.choose_eq_zero_of_lt (by omega : n + 1 - (k + 1) < j), mul_zero]
 open scoped Classical in
-/-- **Coupled binomial moments.** After $k$ distinct draws the remaining $t-k$ draws
-must avoid each prescribed set of $j$ unseen types. The prefix factor is its actual
-birthday survival probability; this is not an independence assumption.
+-- After $k$ distinct draws, the remaining $t-k$ draws must avoid each prescribed set of $j$
+-- unseen labels.
+/-- **Coupled binomial moments.** For $k\le t$ and every $j$,
+$$n^{-t}\sum_{w\ \mathrm{fresh}}\binom{M(w)}{j}
+  =\mathrm{survival}(n,k)\binom{n-k}{j}\Bigl(\frac{n-j}{n}\Bigr)^{t-k},$$
+where the sum runs over the words $w:\mathrm{Fin}\,t\to\mathrm{Fin}\,n$ whose first $k$ letters are
+pairwise distinct and $M(w)$ is the number of labels missing from $w$. Division by $n=0$ is read
+as $0$, so the identity also holds for $n=0$.
 
 Source: derived here by counting injections and unrestricted suffix words. -/
 public theorem joint_moment {n k t : ℕ} (le : k ≤ t) (j : ℕ) :
@@ -415,9 +428,10 @@ private lemma atom_sum {n k t : ℕ} (le : k ≤ t) (m : ℕ) :
   rw [← bin_mom le, ← sum_mul]
   ring
 
-/-- **Exact atom after a collision-free prefix.** The alternating sum inverts the binomial
-moments; dividing by birthday survival gives the conditional probability when $k\le n$.
-The formula permits $k=0$, $t=k$, impossible counts and zero missing types.
+/-- **Exact atom after a collision-free prefix.** For $k\le t$ and every $m$,
+$$\mathrm{joint}(n,k,t,m)=\mathrm{survival}(n,k)\sum_{j=0}^{n}\binom{n-k}{j}
+  \Bigl(\frac{n-j}{n}\Bigr)^{t-k}\binom jm(-1)^{j-m}.$$
+Division by $n=0$ is read as $0$, so the identity also holds for $n=0$.
 
 Source: derived here by finite binomial inversion in the §33.2 allocation model. -/
 public theorem joint_atom {n k t : ℕ} (le : k ≤ t) (m : ℕ) : joint n k t m = survival n k *
@@ -1015,10 +1029,11 @@ private lemma pm (u : ℝ≥0) (m : ℕ) : poi u m = (poissonMeasure u).real {m}
   ring
 
 open scoped Classical in
-/-- **Probability of a collision-free prefix.** Later draws do not affect prefix survival.
-For $k>n$ the count of injections is zero.
+/-- **Probability of a collision-free prefix.** For $n\ge1$ and $k\le t$, the number of words
+$w:\mathrm{Fin}\,t\to\mathrm{Fin}\,n$ whose first $k$ letters are pairwise distinct, divided by
+$n^t$, equals `survival n k`.
 
-Source: the independent allocation model in Frieze–Karoński §33.2. -/
+Source: derived here, in the independent allocation model of Frieze–Karoński §33.2. -/
 public theorem prefix_survival {n k t : ℕ} (hn : 0 < n) (le : k ≤ t) :
     (∑ w : Fin t → Fin n, if fresh k w then (1 : ℝ) else 0) / (n : ℝ) ^ t = survival n k := by
   have h := joint_moment (n := n) le 0
@@ -1026,10 +1041,11 @@ public theorem prefix_survival {n k t : ℕ} (hn : 0 < n) (le : k ≤ t) :
     div_self (show (n : ℝ) ≠ 0 by positivity), one_pow] at h
   exact h
 
-/-- **Same-stream cover event.** The draw-count convention agrees at both ends: a fresh
-first $k$ draws and collection by draw $t$ is exactly the zero-missing joint atom.
+/-- **Same-stream cover event.** Let $X_0,X_1,\ldots$ be labels whose first $t$ draws
+$X_0,\ldots,X_{t-1}$ are independent, a.e.-measurable and uniform on $n$ labels. The probability
+that $X_0,\ldots,X_{k-1}$ are pairwise distinct and `collectionTime X ≤ t` is `joint n k t 0`.
 
-Source: the existing `CouponCollector.collectionTime` and uniform word law. -/
+Source: derived here from `CouponCollector.collectionTime` and the uniform word law. -/
 public theorem iid_cover {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {n t : ℕ} (X : ℕ → Ω → Fin n) (hx : ∀ i : Fin t, AEMeasurable (X i) μ)
     (hi : iIndepFun (fun i : Fin t ↦ X i) μ) (hu : ∀ i : Fin t, μ.map (X i) =
@@ -1039,9 +1055,10 @@ public theorem iid_cover {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [Is
   simp_rw [cover_iff]
   exact iid_joint (fun i : Fin t ↦ X i) hx hi hu k 0
 
-/-- **Two-scale joint law.** In the birthday window $k/\sqrt n\to x$ and cover window
-$t/n-\log n\to c$, the no-repeat survival and the Poisson missing-count atom factor
-in the limit. The rate of that Poisson law is $e^{-c}$.
+/-- **Two-scale joint law.** Suppose $k_n/\sqrt n\to x$ and $t_n/n-\log n\to c$, and let
+$\pi_m$ be the Poisson probability of $m$ with mean $e^{-c}$. Then
+$\mathrm{survival}(n,k_n)\to e^{-x^2/2}$, $\mathrm{joint}(n,0,t_n,m)\to\pi_m$ and
+$\mathrm{joint}(n,k_n,t_n,m)\to e^{-x^2/2}\pi_m$.
 
 Source: derived here from the finite-word joint law. -/
 public theorem window_law {k t : ℕ → ℕ} {x c : ℝ}
@@ -1064,10 +1081,12 @@ public theorem window_law {k t : ℕ → ℕ} {x c : ℝ}
     field_simp
     ring
 
-/-- **First correction to independence.** Subtract the finite marginal at exactly the
-same horizon before multiplying by $n$. For a missing-count atom $m$, conditioning on
-no early repeat produces the signed correction $(x^2/2)(e^{-c}-m)\pi_m$. The covariance
-of the two indicators has the additional birthday-survival factor.
+/-- **First correction to independence.** Suppose $k_n/\sqrt n\to x$ and
+$t_n/n-\log n\to c$, let $\lambda=e^{-c}$ and let $\pi_m=e^{-\lambda}\lambda^m/m!$. Then
+$n\bigl(\mathrm{joint}(n,k_n,t_n,m)/\mathrm{survival}(n,k_n)-\mathrm{joint}(n,0,t_n,m)\bigr)
+\to(x^2/2)(\lambda-m)\pi_m$ and
+$n\bigl(\mathrm{joint}(n,k_n,t_n,m)-\mathrm{survival}(n,k_n)\,\mathrm{joint}(n,0,t_n,m)\bigr)
+\to e^{-x^2/2}(x^2/2)(\lambda-m)\pi_m$.
 
 Source: derived here by the first-order comparison of birthday products under exclusions. -/
 public theorem dependence_limit {k t : ℕ → ℕ} {x c : ℝ}
@@ -1098,10 +1117,11 @@ public theorem dependence_limit {k t : ℕ → ℕ} {x c : ℝ}
   change ((n : ℝ) * (_ - _ * _)) / survival n (k n) = _
   field_simp
 
-/-- **First repeat and completion.** In the two windows the chance of both a fresh prefix
-and collection by the horizon tends to Rayleigh survival times the standard Gumbel CDF.
+/-- **First repeat and completion.** Suppose $k_n/\sqrt n\to x$ and $t_n/n-\log n\to c$.
+Then $\mathrm{joint}(n,k_n,t_n,0)\to e^{-x^2/2}\,G(c)$, where $G$ is the standard Gumbel CDF
+(`gumbelCDF 0 1`).
 
-Source: the zero-missing specialization; the Gumbel CDF is the existing library function. -/
+Source: derived here as the case $m=0$; the Gumbel CDF is the existing library function. -/
 public theorem cover_window {k t : ℕ → ℕ} {x c : ℝ}
     (hk : Tendsto (fun n : ℕ ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 x))
     (ht : Tendsto (fun n : ℕ ↦ (t n : ℝ) / n - Real.log n) atTop (𝓝 c)) :
