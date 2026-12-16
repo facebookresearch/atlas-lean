@@ -23,4 +23,4 @@ The point may depend on $T$; the equality does not assert that $T$ is a least pe
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=206), AMS Graduate Studies in Mathematics 140, §6.3, application of Brouwer’s theorem to the short-time maps in the proof of Lemma 6.8, p. 195; Lemma 6.3, p. 193.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=206), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §6.3, application of Brouwer’s theorem to the short-time maps in the proof of Lemma 6.8, p. 195; Lemma 6.3, p. 193.
