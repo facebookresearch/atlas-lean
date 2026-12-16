@@ -4,10 +4,13 @@ Let $U\subseteq\mathbb C^n$ be bounded and open with smooth boundary, and $f:\ov
 
 $$f(z)=\int_{\partial U}f(\zeta)\,\omega(\zeta,z)-\int_U\bar\partial f(\zeta)\wedge\omega(\zeta,z).$$
 
-The boundary is positively oriented. In particular, for the same up-to-boundary smooth data, if $f$ is holomorphic on $U$ then the boundary integral alone equals $f(z)$. This does not assert that the kernel produces a holomorphic function from arbitrary boundary values.
+In the volume term write $\bar\partial f\wedge\omega=g\,dV$, where $dV$ is the standard oriented Euclidean volume form. The integral is the complex Lebesgue integral of $g$: the singularity has size at most $C\|\zeta-z\|^{1-2n}$ near $z$ and is integrable. The boundary is positively oriented; the integral of its pulled-back top form is taken componentwise. In particular, for the same up-to-boundary smooth data, if $f$ is holomorphic on $U$ then the boundary integral alone equals $f(z)$. This does not assert that the kernel produces a holomorphic function from arbitrary boundary values.
 
 ## Depends on
 
+- [Trace](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/trace.md)
+- [Integral of a compactly supported top form](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [The Bochner–Martinelli differential form](bochner-martinelli-form.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Bar Deriv Along](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)

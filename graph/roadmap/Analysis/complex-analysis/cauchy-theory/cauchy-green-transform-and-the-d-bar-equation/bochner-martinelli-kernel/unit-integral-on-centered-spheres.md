@@ -6,6 +6,7 @@ $$\int_{\partial B_r(z)}\omega(\zeta,z)=1.$$
 
 ## Depends on
 
+- [Integral of a compactly supported top form](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 - [The Bochner–Martinelli differential form](bochner-martinelli-form.md)
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Trace](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/trace.md)
