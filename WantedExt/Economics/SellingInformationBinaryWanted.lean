@@ -44,6 +44,7 @@ open WantedExt.Economics.SellingExperimentsToPrivatelyInformedBuyer
 
 noncomputable section
 
+-- The type of the data of `sellingInformationWithBinaryStatesAndActions`.
 structure BinarySellingData where
   payoff : Fin 2 → Fin 2 → ℝ
   typeBelief : unitInterval ≃ₜ Belief 2
@@ -70,7 +71,7 @@ structure BinarySellingData where
 binary environment of the model of selling experiments to a privately informed buyer, with
 states $\omega_1, \omega_2$ and actions $a_1, a_2$, consists of the following data.
 
-* The payoff matrix is diagonal, with $u_{11} = u_1$ and $u_{22} = u_2$, so $u_{12} = u_{21} = 0$.
+* The payoff matrix is diagonal, with $u_{11} = u_1$, $u_{22} = u_2$ and $u_{12} = u_{21} = 0$.
 * A type $\theta \in [0, 1]$ is identified with the belief that gives probability $\theta$ to
   $\omega_1$ and $1 - \theta$ to $\omega_2$; this is a homeomorphism from $[0, 1]$ onto the
   beliefs.
@@ -111,8 +112,8 @@ Economic Review 108(1) (2018), read in the journal's typeset PDF posted by the f
 binary experiments (14), p. 15; Section III.B, the two-type setting with (16) and congruence,
 p. 16; Section III.C, the continuum of types and the parametrization by $q$,
 p. 21)][bergemann2018design]. The normalization $u_{12} = u_{21} = 0$ is the one the source
-adopts without loss of generality; the source's (16) is the weak inequality
-$V(\bar E, \theta^H) \ge V(\bar E, \theta^L)$. -/
+adopts without loss of generality (Section III, p. 14); the source's (16) is the weak inequality
+$V(\bar E, \theta^H) \ge V(\bar E, \theta^L)$ (Section III.B, p. 16). -/
 def_wanted sellingInformationWithBinaryStatesAndActions (u₁ u₂ : ℝ) (_hu₁ : 0 < u₁)
     (_hu₂ : 0 < u₂) : BinarySellingData :=
   let u : Fin 2 → Fin 2 → ℝ := Matrix.diagonal ![u₁, u₂]
@@ -183,17 +184,9 @@ the value of $E$ to $\theta$ is
 
 $$V(E, \theta) = \max \{\theta \pi_1 u_1 + (1 - \theta) \pi_2 u_2 - m, 0\}.$$
 
-Moreover, following the signals (action $a_k$ after signal $s_k$) has expected payoff
-$\sum_k \sum_i \theta_i \pi_{ik} u_{ik} = \theta \pi_1 u_1 + (1 - \theta) \pi_2 u_2$, reversing
-them (action $a_2$ after $s_1$, $a_1$ after $s_2$) has expected payoff
-$\theta u_1 (1 - \pi_1) + (1 - \theta) u_2 (1 - \pi_2)$, and
-$\theta u_1 (1 - \pi_1) + (1 - \theta) u_2 (1 - \pi_2) \le (2 - \pi_1 - \pi_2) m \le m$.
-
 Source: [D. Bergemann, A. Bonatti and A. Smolin, *The design and price of information*, American
 Economic Review 108(1) (2018), read in the journal's typeset PDF posted by the first author
-(Section III.A, binary experiments (14) and their value (15), p. 15)][bergemann2018design].
-The source does not state the payoffs of following and reversing the signals or the bound on
-reversing them. -/
+(Section III.A, binary experiments (14) and their value (15), p. 15)][bergemann2018design]. -/
 theorem_wanted value_binaryExperiment (u₁ u₂ : ℝ) (hu₁ : 0 < u₁) (hu₂ : 0 < u₂)
     (F : ProbabilityMeasure (Belief 2)) (π₁ π₂ θ : unitInterval) :
     let e := ❰sellingInformationWithBinaryStatesAndActions❱ u₁ u₂ hu₁ hu₂
@@ -201,19 +194,13 @@ theorem_wanted value_binaryExperiment (u₁ u₂ : ℝ) (hu₁ : 0 < u₁) (hu�
     let w := e.typeBelief θ
     let m := max ((θ : ℝ) * u₁) ((1 - θ) * u₂)
     e.IsBinary π₁ π₂ →
-      (e.model F).value E w = max ((θ : ℝ) * π₁ * u₁ + (1 - θ) * π₂ * u₂ - m) 0 ∧
-      ∑ k : Fin 2, ∑ i, w.weights i * (E.signal i).weights k * e.payoff i k =
-        (θ : ℝ) * π₁ * u₁ + (1 - θ) * π₂ * u₂ ∧
-      ∑ k : Fin 2, ∑ i, w.weights i * (E.signal i).weights k * e.payoff i k.rev =
-        (θ : ℝ) * u₁ * (1 - π₁) + (1 - θ) * u₂ * (1 - π₂) ∧
-      (θ : ℝ) * u₁ * (1 - π₁) + (1 - θ) * u₂ * (1 - π₂) ≤ (2 - π₁ - π₂) * m ∧
-      (2 - π₁ - π₂) * m ≤ m
+      (e.model F).value E w = max ((θ : ℝ) * π₁ * u₁ + (1 - θ) * π₂ * u₂ - m) 0
 
 /-- **Concentrated experiments and their value.** Let $u_1, u_2 > 0$ and let $F$ be a type
 distribution. In the binary environment of selling information:
 * a concentrated binary experiment, given by $\pi_1, \pi_2 \in [0, 1]$ with $\pi_1 = 1$ or
   $\pi_2 = 1$, has $q = \pi_1 u_1 - \pi_2 u_2 \in [-u_2, u_1]$ and is the concentrated
-  experiment $E(q)$, so $q$ determines it;
+  experiment $E(q)$;
 * every $q \in [-u_2, u_1]$ is $\pi_1 u_1 - \pi_2 u_2$ for a concentrated binary experiment
   given by $\pi_1$ and $\pi_2$, which is $E(q)$;
 * the experiments $E(-u_2)$ and $E(u_1)$ are uninformative (their signal distribution is the
