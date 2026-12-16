@@ -12,6 +12,14 @@ For the chemostat with dilution rate $D > 0$, feed concentration $S_f > 0$, yiel
 - [Washout of the single-species chemostat](washout-of-the-single-species-chemostat.md)
 - [Convergence to the positive equilibrium of the single-species chemostat](convergence-of-the-single-species-chemostat.md)
 
+## Expansion
+
+- Prove that for strictly increasing $\mu$ with $\mu(0) = 0$, $\lambda < S_f$ holds if and only if $D < \mu(S_f)$ (Rapaport and Veruete, 2019, Section 2, Definition 1).
+
+For $D > \mu(S_f)$ washout is strengthened by the [exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md); the boundary case $\lambda = S_f$, that is $D = \mu(S_f)$, gives convergence to washout without an exponential rate.
+
+For the Monod rate, part (ii) is [global convergence of the chemostat](global-convergence-of-the-chemostat.md) and part (i) with $\lambda > S_f$ is the global counterpart of the local [unconditional exponential stability of washout](unconditional-exponential-stability-of-chemostat-washout.md), without a rate.
+
 ## Sources
 
 - A. Rapaport and M. Veruete, A new proof of the competitive exclusion principle in the chemostat, Discrete Contin. Dyn. Syst. Ser. B 24 (2019), 3755–3764, Section 2, Definition 1, Proposition 1, Lemma 1. <https://doi.org/10.3934/dcdsb.2018314>
