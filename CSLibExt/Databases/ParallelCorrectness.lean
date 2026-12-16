@@ -102,9 +102,10 @@ def IsMinimal (Q : CQ) (σ : Assign) : Prop :=
 
 /-- **Parallel-correctness on a database.** Let $Q$ be a conjunctive query with head tuple
 $\bar x$, $P$ a distribution policy over a type $W$ of workers, possibly empty or infinite, and
-$D$ a database. Write $Q(D)$ for the set of answers of $Q$ on $D$, the tuples $\sigma(\bar x)$
-for the assignments $\sigma$ whose required facts all lie in $D$, and $D_w$ for the local
-database of a worker $w$, the facts of $D$ that $P$ sends to $w$. Then $Q$ is parallel-correct
+$D$ a database. An assignment $\sigma$ of natural numbers to the variables gives an answer on
+$D$ when every instantiated body atom $R(\sigma(\bar y))$ of $Q$ belongs to $D$; the answer is the
+head tuple $\sigma(\bar x)$. Write $Q(D)$ for the set of answers of $Q$ on $D$, and $D_w$ for the
+local database of a worker $w$, the facts of $D$ that $P$ sends to $w$. Then $Q$ is parallel-correct
 on $D$ for $P$ when $Q(D) = \bigcup_{w \in W} Q(D_w)$.
 
 Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
@@ -113,11 +114,13 @@ nonempty finite set of nodes; an arbitrary type of workers is allowed here. -/
 def ParallelCorrectOn (Q : CQ) (P : Policy W) (D : DB) : Prop :=
   answers D Q = ⋃ w, answers (localDB P D w) Q
 
-/-- **Parallel-correctness.** Let $Q$ be a conjunctive query and $P$ a distribution policy over
-a type $W$ of workers, possibly empty or infinite. Then $Q$ is parallel-correct for $P$ when
-$Q(D) = \bigcup_{w \in W} Q(D_w)$ for every database $D$, where $Q(D)$ is the set of head tuples
-$\sigma(\bar x)$ of the assignments $\sigma$ whose required facts lie in $D$, and $D_w$ is the
-set of facts of $D$ that $P$ sends to $w$.
+/-- **Parallel-correctness.** Let $Q$ be a constant-free conjunctive query with head tuple
+$\bar x$. A policy $P$ sends each fact $f$ to a subset $P(f)$ of a worker type $W$, which may be
+empty or infinite. An assignment $\sigma$ of natural numbers to the variables gives an answer on
+a database $D$ when every instantiated body atom $R(\sigma(\bar y))$ of $Q$ belongs to $D$; the
+answer is the head tuple $\sigma(\bar x)$, and $Q(D)$ is the set of these answers. Then $Q$ is
+parallel-correct for $P$ when $Q(D) = \bigcup_{w \in W} Q(D_w)$ for every database $D$, where
+$D_w$ is the set of facts of $D$ that $P$ sends to $w$.
 
 Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
 and Transferability for Conjunctive Queries* (Definition 3.2)][ameloot2015parallel], for a
@@ -183,8 +186,9 @@ theorem satisfies_iff_required {D : DB} {Q : CQ} {σ : Assign} :
 /-- **Local answers are answers.** Let $P$ be a distribution policy over a type $W$ of workers,
 $D$ a database, $w \in W$ a worker and $Q$ a conjunctive query with head tuple $\bar x$. Every
 answer of $Q$ on the local database $D_w$, the facts of $D$ that $P$ sends to $w$, is an answer
-of $Q$ on $D$, where an answer on a database is a tuple $\sigma(\bar x)$ for an assignment
-$\sigma$ whose required facts all lie in that database.
+of $Q$ on $D$. Here an assignment $\sigma$ of natural numbers to the variables gives an answer
+on a database when every instantiated body atom $R(\sigma(\bar y))$ of $Q$ belongs to that
+database, and the answer is the head tuple $\sigma(\bar x)$.
 
 Source: derived here, from the monotonicity of conjunctive queries noted in [T. J. Ameloot,
 G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness and Transferability for
@@ -196,7 +200,9 @@ theorem answers_localDB_subset (P : Policy W) (D : DB) (w : W) (Q : CQ) :
   exact (mem_localDB.1 (satisfies_iff_required.1 hσ f hf)).1
 
 /-- **Minimal assignments below an assignment.** Let $Q$ be a conjunctive query with head tuple
-$\bar x$ and $\sigma$ an assignment. There is an assignment $\tau$ with
+$\bar x$ and $\sigma$ an assignment of natural numbers to its variables. The facts that an
+assignment requires are the body atoms $R(\bar y)$ of $Q$ instantiated by it, the facts
+$R(\sigma(\bar y))$ for $\sigma$. There is an assignment $\tau$ with
 $\tau(\bar x) = \sigma(\bar x)$ that requires only facts that $\sigma$ requires and is minimal:
 no assignment $\rho$ with $\rho(\bar x) = \tau(\bar x)$ requires a proper subset of the facts that
 $\tau$ requires.
@@ -227,10 +233,12 @@ constants, $W$ a type of workers, possibly empty or infinite, and $P$ a distribu
 sending each fact $f$ to a set $P(f) \subseteq W$. An assignment $\sigma$ maps variables to
 natural numbers. It requires the facts $R(\sigma(\bar y))$ for the body atoms $R(\bar y)$ of $Q$,
 and it is minimal when no assignment with the same head tuple requires a proper subset of these
-facts. Then the answers of $Q$ on every database $D$ are the union over $w \in W$ of its answers
-on the facts of $D$ that $P$ sends to $w$ exactly when, for every minimal assignment $\sigma$,
-some worker $w$ lies in $P(f)$ for every fact $f$ that $\sigma$ requires. No safety condition is
-assumed.
+facts. An answer on a database $D$ is a head tuple $\sigma(\bar x)$ from an assignment whose
+instantiated body atoms all belong to $D$, where $\bar x$ is the head of $Q$. Then the answers of
+$Q$ on every database $D$ are the union over $w \in W$ of its answers on the facts of $D$ that
+$P$ sends to $w$ exactly when, for every minimal assignment $\sigma$, some worker $w$ lies in
+$P(f)$ for every fact $f$ that $\sigma$ requires. For an assignment that requires no facts, the
+condition still asks for a worker to exist. No safety condition is assumed.
 
 Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
 and Transferability for Conjunctive Queries* (Lemma 3.4, condition (C1))][ameloot2015parallel],
