@@ -81,7 +81,10 @@ public theorem_wanted acyclic_virtual_class_independence [IsNoetherianRing B]
     (JF : ClosedCycleDescent (bundleScheme F) (coneMap F))
     (JG : ClosedCycleDescent (bundleScheme G) (coneMap G)) :
     virtualClass F DF JF potF polynomial =
-      gradedChowCast (baseScheme (B := B)) (by have := a.negativeRank; have := a.zeroRank; omega)
+      gradedChowCast (baseScheme (B := B))
+        ((congrArg₂ (fun x y : ℕ => (x : ℤ) - y) a.zeroRank a.negativeRank).trans
+          ((congrArg₂ (· - ·) (Nat.cast_add (R := ℤ) F.zeroRank c)
+            (Nat.cast_add (R := ℤ) F.negativeRank c)).trans (add_sub_add_right_eq_sub _ _ _)))
         (virtualClass G DG JG potG polynomial)
 
 end WantedExt.AlgebraicGeometry.AffinePOTVirtualClassWanted
