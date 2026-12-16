@@ -21,7 +21,7 @@ where $dS$ denotes surface measure. A datum with nonzero integral therefore cann
 
 ## Proof depends on
 
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): use the Euclidean Gauss–Green specialization on the compact closure with its outward-first boundary orientation. For the gradient field $F=\nabla u$, contracting Euclidean volume with $F$ gives a $C^1$ flux form. Its exterior derivative is $(\operatorname{div} F)\,dx=(\Delta u)\,dx$; its oriented boundary integral is $\int_{\partial\Omega}F\cdot\nu\,dS$. Thus the prescribed flux integrates to the integral of zero. In dimension one the boundary integral is the signed endpoint sum.
+- [Green's first identity](../../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): the constant test gives the outward total flux.
 
 ## Sources
 
