@@ -16,11 +16,11 @@ $$\Delta_v \Delta_w \operatorname{cov}(M_v, M_w) = a_v^2 a_w^2 \Delta_o^2 \opera
 
 For all $s_P, s_Q > 0$ there is $\sigma_0 > 0$, depending only on the network and on $s_P, s_Q$, such that for any two states with $\mathbb{E} M_o^{(P)} \ne \mathbb{E} M_o^{(Q)}$, $\operatorname{Var} M_o^{(P)} = s_P$, $\operatorname{Var} M_o^{(Q)} = s_Q$ and every noise variance below $\sigma_0^2$ in both states, each pair of genes $v, w$ with $a_va_w\ne0$ (including $v = w$) is an expected link.
 
-**Error estimate.** Let $L$ be a finite set of links, $F \subseteq L$ its false links, and, on a probability space, let $U_\ell$ be the measurable event that link $\ell$ is unexpected, such that no true link is unexpected (probability $0$) and every false link is unexpected with probability $1/2$. These hypotheses on true and false links are separate from the network claim; low noise does not guarantee them. Taking the proportion to be zero when $L$ is empty, twice the expected proportion of unexpected links is the proportion $|F|/|L|$ of false links, and the expected number of false links that are not unexpected is $|F|/2$: removing the unexpected links removes half of the false links on average.
+**Error estimate.** Let $L$ be a finite set of links, $F \subseteq L$ its false links, and, on a probability space, let $U_\ell$ be the measurable event that link $\ell$ is unexpected, such that each true link is unexpected with probability $0$ and every false link is unexpected with probability $1/2$. These hypotheses on true and false links are separate from the network claim; low noise does not guarantee them. Taking the proportion to be zero when $L$ is empty, twice the expected proportion of unexpected links is the proportion $|F|/|L|$ of false links, and the expected number of false links that are not unexpected is $|F|/2$: removing the unexpected links removes half of the false links on average.
 
 ## Remarks
 
-The source's claims beyond the statement above. The paper motivates the proportion of unexpected correlations as a proxy for erroneous links and proposes removing the links classified as unexpected (Results, Mathematical formalism and Estimating error using PUC). The factor-two estimate above uses the explicit probability assumptions in the error estimate.
+The source's claims beyond the statement above. The paper motivates the proportion of unexpected correlations as a proxy for erroneous links and proposes removing the links classified as unexpected (Results, Mathematical formalism and Estimating error using PUC).
 
 ## Sources
 
