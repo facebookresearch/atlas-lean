@@ -704,7 +704,7 @@ theorem tangent_surjective_addMv :
     Function.Surjective (tangent : CartierModule p (addMv d R) → Fin d → R) :=
   fun v => ⟨addLinear p v, tangent_addLinear v⟩
 
-theorem addLinear_ne_zero [Nontrivial R] {v : Fin d → R} (hv : v ≠ 0) : addLinear p v ≠ 0 := by
+theorem addLinear_ne_zero {v : Fin d → R} (hv : v ≠ 0) : addLinear p v ≠ 0 := by
   intro h
   apply hv
   have := tangent_addLinear (p := p) v

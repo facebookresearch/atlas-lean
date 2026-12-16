@@ -25,8 +25,8 @@ variable {α : Type*}
 $w$ if some $y\in L$ has length $2|w|$ and deleting positions of $y$ gives $w$ in its original
 order. The retained positions need not be consecutive.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 4,
-Exercise 6(w), printed p. 19 (PDF p. 78),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4,
+Exercise 6(w), p. 19 of Lecture 4 (PDF p. 78),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the operation. -/
 def halfSubseq (L : Language α) : Language α :=
   {w | ∃ y ∈ L, w <+ y ∧ y.length = 2 * w.length}
@@ -71,12 +71,12 @@ private theorem balanced_iff (z : List (α ⊕ α)) :
 alphabet. The words formed by retaining positions in increasing order from a word $y\in L$,
 with exactly $2|w|$ letters in $y$ for the output $w$, form a context-free language.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4, Exercise 6(w), pp.
-18–19 (PDF pp. 77–78),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4,
+Exercise 6(w), p. 19 of Lecture 4 (PDF p. 78),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise defines the half-length subsequence operation and asks for regularity when its
-source is regular. Regularity does not hold in general. The context-free upper bound for finite
-alphabets is proved here. -/
+The regularity question is posed for this operation on regular source languages. This theorem
+proves the context-free upper bound for finite alphabets. The separate result
+`paddedBlock_halfSubseq_regularity` supplies the counterexample to regularity. -/
 theorem IsRegular.isContextFree_halfSubseq [Finite α] {L : Language α} (hL : L.IsRegular) :
     (halfSubseq L).IsContextFree := by
   let B : Language (α ⊕ α) := {z | bits z ∈ equalLetterCounts}

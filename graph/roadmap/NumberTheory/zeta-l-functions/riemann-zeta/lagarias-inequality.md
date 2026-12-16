@@ -14,9 +14,9 @@ Riemann hypothesis holds if and only if the inequality holds for every positive 
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Lagarias (*Amer. Math. Monthly* 109 (2002), 534–543; arXiv:math/0008177v2, §1) states as his Problem E that $\sigma(n) \le H_n + \exp(H_n) \log(H_n)$ for each $n \ge 1$, "with equality only for n = 1", and proves that "Problem E is equivalent to the Riemann hypothesis" (Theorem 1.1).
+**The source's claims beyond the statement above.** Lagarias (*Amer. Math. Monthly* 109 (2002), 534–543; arXiv:math/0008177v2, §1) states as his Problem E that $\sigma(n) \le H_n + \exp(H_n) \log(H_n)$ for each $n \ge 1$, with equality just when n = 1, and proves that Problem E holds exactly when the Riemann hypothesis does (Theorem 1.1).
 
-Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis."
+Bombieri (2006, p. 108): many mathematicians regard the Riemann hypothesis, together with its generalisation to broad families of L-functions, as probably the central unsolved question of pure mathematics now. In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative certify as correct the Riemann Hypothesis's statement and its proof, and say that Alpöge’s library establishes precisely Mathlib’s formulation of the Riemann Hypothesis.
 
 ## Proof depends on
 

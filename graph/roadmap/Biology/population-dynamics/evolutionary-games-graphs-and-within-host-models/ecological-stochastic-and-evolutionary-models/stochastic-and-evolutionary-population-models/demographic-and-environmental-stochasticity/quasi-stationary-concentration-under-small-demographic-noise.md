@@ -13,9 +13,11 @@ be the stochastic growth rate at low density of the environmental-noise-only dif
 **Theorem.**
 
 1. If $\Lambda_0 < 0$, then $\int_0^\infty \phi\,d\mu_\varepsilon \to 0$ as $\varepsilon \to 0$ for every bounded continuous $\phi$ with $\phi(0) = 0$: the QSD collapses onto extinction.
-2. If $\Lambda_0 > 0$, then $\mu_\varepsilon \to \mu_0$ weakly and $u_\varepsilon \to u_0$ in $C^2((0,\infty))$, where $\mu_0$ is the unique stationary distribution of $X^0$ on $(0,\infty)$, with the normalized Gibbs density
+2. The source states that if $\Lambda_0 > 0$, then $\mu_\varepsilon \to \mu_0$ weakly and $u_\varepsilon \to u_0$ in $C^2((0,\infty))$, where $\mu_0$ is the unique stationary distribution of $X^0$ on $(0,\infty)$, with the normalized Gibbs density
 
-    $$u_0(x) \propto \frac{1}{\sigma^2(x)}\exp\left(\int_1^x \frac{2b(y)}{\sigma^2(y)}\,dy\right).$$
+    $$u_0(x) \propto \frac{1}{\sigma^2(x)}\exp\left(\int_1^x \frac{2b(y)}{\sigma^2(y)}\,dy\right);$$
+
+    under (H) as stated here this can fail when $\sigma$ vanishes inside $(0,\infty)$ (for $b = x - x^4$, $\sigma = x(1-x)$, $a = x$ one has $\Lambda_0 = \tfrac12$, but $\delta_1$ is stationary and the Gibbs density is not integrable near $1$).
 
 The extinction rate $\lambda_{\varepsilon,1}$ (principal eigenvalue of $-\mathcal L_\varepsilon$, $\mathcal L_\varepsilon = \tfrac12(\varepsilon^2a + \sigma^2)\partial_x^2 + b\,\partial_x$) tends to $0$ in both cases.
 

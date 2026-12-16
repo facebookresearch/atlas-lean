@@ -16,7 +16,7 @@ with $a = -Pq_2 + P + Tq_4$ and $\bar a = -q_2 + q_4 + 1$. Against opponents $q^
 
 ## Remarks
 
-Glynatsi and Knight define $u_q(p)$ through "the long run steady state probability vector $v$, which is the solution to $vM=v$" (their Eq. (3)), which presupposes a unique $v$, and state Theorems 1 and 2 without the condition; see the Expansion.
+Glynatsi and Knight define $u_q(p)$ through the probability vector $v$ of the long-run steady state, the solution of $vM=v$ (their Eq. (3)), which presupposes a unique $v$, and state Theorems 1 and 2 without the condition; see the Expansion.
 
 Their Eq. (11) takes $S_q$ within $\mathbb{R}^4$; as a best response lies in $D$, Theorem 2 says the same with $S_q$ taken within $[0,1]^4$, which contains $D$.
 

@@ -22,8 +22,8 @@ example : (univ : Set (Fin 0 → ℝ)) ∈ Real.rationalOpenCubes 0 := by
   ext x
   simp
 
--- For the empty open set, use both the countability of the basis in the plane and
--- the converse direction of the union criterion with an empty family.
+-- First check countability of the full family of rational cubes in the plane.
+-- Then use the empty family to prove openness of the empty set.
 example : (Real.rationalOpenCubes 2).Countable := Real.countable_rationalOpenCubes 2
 
 example : IsOpen (∅ : Set (Fin 2 → ℝ)) :=
