@@ -10,14 +10,18 @@ module
 
 public import Domains.Biology.Ecology.LevinsNetwork
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+import Domains.Biology.Epidemiology.MultigroupAdaptiveSIS
 import MathlibExt.Analysis.ODE.LaSalle
+import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.LinearAlgebra.Matrix.Irreducible
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# The Lajmanovich–Yorke threshold for the multigroup SIS model: well-posedness and die-out
+# The Lajmanovich–Yorke threshold for the multigroup SIS model
 
 A population is divided into finitely many groups `ι`. With `I_i ∈ [0, 1]` the fraction of group
 `i` that is infective, the multigroup SIS model [3.1] of Hethcote and Yorke (1984, p. 26), divided
@@ -29,10 +33,8 @@ with a contact matrix `C ≥ 0` and recovery rates `e > 0` (`LevinsNetwork.field
 `LevinsNetwork.IsSolution`) and persistence number `R₀ = ρ(C diag(e)⁻¹)`
 (`LevinsNetwork.persistenceNumber`). Hethcote and Yorke (1984, p. 27) credit Lajmanovich and Yorke
 (1976) with the well-posedness of the model and with its threshold theorem, Hethcote and Yorke's
-Theorem 3.1. This module proves the well-posedness, without the continuous dependence on the
-initial data, and the die-out half of that theorem. The endemic case `R₀ > 1` remains the wanted
-theorem `exists_endemic_of_one_lt_persistenceNumber` of
-`WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted`.
+Theorem 3.1. This module proves well-posedness apart from continuous dependence on the initial
+state, and both halves of the threshold theorem.
 
 ## Main results
 
@@ -42,6 +44,8 @@ theorem `exists_endemic_of_one_lt_persistenceNumber` of
 * `tendsto_zero_of_persistenceNumber_le_one`: for `C ≥ 0` irreducible or a single group, `e > 0`
   and `R₀ ≤ 1`, every solution starting in `[0, 1]ⁿ` tends to `0`. The critical case `R₀ = 1` is
   included.
+* `exists_endemic_of_one_lt_persistenceNumber`: for irreducible `C`, `e > 0` and `R₀ > 1`, the
+  unique equilibrium in `(0, 1)ⁿ` attracts every solution from `[0, 1]ⁿ` except the zero state.
 
 ## Implementation notes
 
@@ -65,13 +69,23 @@ all real times in that set, `(I_j² e^{2 e_j t})' = 2 (1 - I_j) I_j (C I)_j e^{2
 `I_j(0)² = I_j(-T)² e^{-2 e_j T} ≤ e^{-2 e_j T}` for every `T`, and `I_j(0) = 0`. So the largest
 invariant subset of that set is `{0}`, and every solution starting in the box tends to `0`.
 
+For `R₀ > 1`, specialize the adaptive SIS equilibrium theorem to links that never break. To see
+why every nonzero trajectory approaches the resulting equilibrium `E`, first note that at a
+positive time any zero coordinate is a local minimum. Its derivative vanishes, so every group
+feeding that coordinate must also be at zero. Irreducibility and continuity therefore give a time
+when all coordinates are positive. From then on the trajectory stays above a small multiple of
+`E`. On its compact ω-limit set take the coordinatewise minimum `l` and maximum `u`. Entire
+trajectories attain the coordinate extrema, so at each contact the corresponding derivative
+vanishes. This gives `field C e l ≤ 0 ≤ field C e u`. Comparing the largest coordinate ratio
+against `E` gives `u ≤ E ≤ l`, so the only limit point is `E`.
+
 ## References
 
-* H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture Notes in
-  Biomathematics 56, Springer (1984); pages of the authors' public-domain scan of the typed
-  manuscript (the version read): Section 3.1, model [3.1] (p. 26) and Theorem 3.1 (p. 27).
-* A. Lajmanovich and J. A. Yorke, *A deterministic model for gonorrhea in a nonhomogeneous
-  population*, Math. Biosci. 28 (1976) 221–236, as cited by Hethcote and Yorke.
+* Statement: [H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*
+  (§3.1, model 3.1 and Theorem 3.1, pp. 26–27 of the authors' scan)][hethcote1984gonorrhea].
+* Original model and threshold result, as credited by Hethcote and Yorke:
+  [A. Lajmanovich and J. A. Yorke, *A deterministic model for gonorrhea in a nonhomogeneous
+  population*][lajmanovich1976deterministic].
 -/
 
 @[expose] public section
@@ -292,3 +306,223 @@ theorem tendsto_zero_of_persistenceNumber_le_one [Nonempty ι] (C : Matrix ι ι
     exact tendsto_zero_of_subinvariant hC he hw hwC hI hI₀
 
 end Domains.Biology.Epidemiology.MultigroupSISThreshold
+
+end
+
+namespace WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted
+
+open Filter Topology Matrix Set MathlibExt.Biology.Ecology
+open MathlibExt.Analysis.ODE
+
+variable {ι : Type*} [Fintype ι] {C : Matrix ι ι ℝ} {e : ι → ℝ}
+
+-- With no link breaking and unit creation, the adaptive model has all links present at equilibrium.
+private theorem exists_positive_equilibrium [DecidableEq ι] [Nonempty ι]
+    (hirr : C.IsIrreducible) (he : ∀ i, 0 < e i) (hR : 1 < LevinsNetwork.persistenceNumber C e) :
+    ∃ E : ι → ℝ, (∀ i, E i ∈ Ioo (0 : ℝ) 1) ∧ LevinsNetwork.field C e E = 0 := by
+  let p : Domains.Biology.Epidemiology.MultigroupAdaptiveSIS.Params ι := {
+    δ := e, β := C, ζ := fun _ _ => 1, ξ := fun _ _ => 1
+    fbr := fun _ _ _ => 0, fcr := fun _ _ _ => 1
+    δ_pos := he, β_irreducible := hirr
+    ζ_pos := fun _ _ => one_pos, ξ_pos := fun _ _ => one_pos
+    fbr_nonneg := fun _ _ _ _ => le_rfl, fcr_nonneg := fun _ _ _ _ => zero_le_one
+    rate_pos := fun _ _ => by norm_num }
+  have hM : p.infectionMatrix = C := by
+    ext i j
+    change C i j * p.zDFE i j = C i j
+    rw [p.zDFE_eq_one_of_fbr_zero (fun _ _ => rfl), mul_one]
+  have hR' : 1 < p.R0 := by
+    unfold Domains.Biology.Epidemiology.MultigroupAdaptiveSIS.Params.R0
+    rwa [hM]
+  obtain ⟨E, z, ⟨hbox, hprev, hlink⟩, hpos⟩ := p.exists_endemic_of_one_lt_R0
+    (fun _ _ => ⟨continuousOn_const, continuousOn_const⟩) (fun _ _ _ _ => one_pos) hR'
+  have hz (i j : ι) : z i j = 1 := by
+    have h := hlink i j
+    change -(1 * z i j * 0) + 1 * (1 - z i j) * 1 = 0 at h
+    linarith
+  have hf (i : ι) : LevinsNetwork.field C e E i = 0 := by
+    have h := hprev i
+    change -(e i * E i) + (1 - E i) * ∑ j, C i j * E j * z i j = 0 at h
+    simpa only [hz, mul_one, LevinsNetwork.field, mulVec, dotProduct, sub_eq_neg_add] using h
+  refine ⟨E, fun i => ⟨hpos i, lt_of_le_of_ne (hbox.1 i).2 ?_⟩, funext hf⟩
+  intro hi
+  have h := hf i
+  simp [LevinsNetwork.field, hi, (he i).ne'] at h
+
+-- At a coordinate where two ordered states agree, the field preserves their order.
+private theorem field_le_at_contact (hC : ∀ i j, 0 ≤ C i j) {x y : ι → ℝ} (hxy : x ≤ y)
+    {i : ι} (hi : x i = y i) (hx : x i ≤ 1) :
+    LevinsNetwork.field C e x i ≤ LevinsNetwork.field C e y i := by
+  have hsum : (C *ᵥ x) i ≤ (C *ᵥ y) i := dotProduct_le_dotProduct_of_nonneg_left hxy (hC i)
+  simp only [LevinsNetwork.field, ← hi]
+  exact sub_le_sub_right (mul_le_mul_of_nonneg_left hsum (sub_nonneg.2 hx)) _
+
+-- A subsolution in the box lies below any strictly positive supersolution. Otherwise the
+-- largest coordinate ratio r exceeds one, but the field at the contact with r • y is negative.
+private theorem le_of_field_signs [Nonempty ι] (hC : ∀ i j, 0 ≤ C i j) (he : ∀ i, 0 < e i)
+    {x y : ι → ℝ} (hx : x ≤ 1) (hy : ∀ i, 0 < y i) (hfx : 0 ≤ LevinsNetwork.field C e x)
+    (hfy : LevinsNetwork.field C e y ≤ 0) : x ≤ y := by
+  obtain ⟨i, hmax⟩ := Finite.exists_max fun k => x k / y k
+  let r := x i / y i
+  have hxy : x ≤ r • y := fun k => (div_le_iff₀ (hy k)).1 (hmax k)
+  have hi : x i = r * y i := (div_eq_iff (hy i).ne').1 rfl
+  suffices hr : r ≤ 1 by
+    exact fun j => (hxy j).trans (mul_le_of_le_one_left (hy j).le hr)
+  by_contra! hr
+  have hr0 := one_pos.trans hr
+  have hf := (hfx i).trans (field_le_at_contact hC hxy hi (hx i))
+  change 0 ≤ (1 - r * y i) * (C *ᵥ (r • y)) i - e i * (r * y i) at hf
+  rw [mulVec_smul, Pi.smul_apply, smul_eq_mul] at hf
+  have ha : 0 < (1 - r * y i) * (r * (C *ᵥ y) i) := by
+    linarith [mul_pos (he i) (mul_pos hr0 (hy i))]
+  have hCy := pos_of_mul_pos_right (pos_of_mul_pos_right ha (sub_nonneg.2 (hi ▸ hx i))) hr0.le
+  have hfi := hfy i
+  change (1 - y i) * (C *ᵥ y) i - e i * y i ≤ 0 at hfi
+  have hs := mul_nonpos_of_nonneg_of_nonpos hr0.le hfi
+  nlinarith only [hf, hs, mul_pos (mul_pos (mul_pos hr0 (sub_pos.2 hr)) (hy i)) hCy]
+
+-- At positive time, a zero coordinate attains a local minimum, so its derivative vanishes.
+-- Irreducibility then rules out a cut between the zero and the positive coordinates.
+private theorem exists_time_pos (hirr : C.IsIrreducible) {I : ℝ → ι → ℝ}
+    (hI : LevinsNetwork.IsSolution C e I) (hbox : ∀ t, 0 ≤ t → 0 ≤ I t) (hne : I 0 ≠ 0) :
+    ∃ t > 0, ∀ i, 0 < I t i := by
+  obtain ⟨j, hj⟩ : ∃ j, 0 < I 0 j := by
+    by_contra! hall
+    exact hne (funext fun j => le_antisymm (hall j) (hbox 0 le_rfl j))
+  have hc := (hasDerivAt_pi.1 (hI.hasDerivAt 0 le_rfl) j).continuousAt
+  have hnear : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Ioi 0 ∧ 0 < I t j := by
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+      (hc.tendsto.eventually (lt_mem_nhds hj))] with t ht hp using ⟨ht, hp⟩
+  obtain ⟨t, ht, htj⟩ := hnear.exists
+  refine ⟨t, ht, fun i => ?_⟩
+  by_contra hi
+  obtain ⟨k, hk, m, hm, hkm⟩ := (MetaMathlibExt.Matrix.isSupportIrreducible_iff_cut C).1
+    hirr.isSupportIrreducible {j | 0 < I t j} ⟨j, htj⟩ ⟨i, hi⟩
+  have hk0 : I t k = 0 := le_antisymm (not_lt.1 hk) (hbox t ht.le k)
+  have hmin : IsLocalMin (fun s => I s k) t := by
+    filter_upwards [le_mem_nhds ht] with s hs
+    exact hk0 ▸ hbox s hs k
+  have hf := hmin.hasDerivAt_eq_zero (hasDerivAt_pi.1 (hI.hasDerivAt t ht.le) k)
+  have hz : (C *ᵥ I t) k = 0 := by simpa [LevinsNetwork.field, hk0] using hf
+  have hsum : C k m * I t m ≤ (C *ᵥ I t) k :=
+    Finset.single_le_sum (fun l (_ : l ∈ Finset.univ) =>
+      mul_nonneg (hirr.nonneg k l) (hbox t ht.le l)) (Finset.mem_univ m)
+  exact (mul_pos (lt_of_le_of_ne (hirr.nonneg k m) hkm.symm) hm).not_ge (hz ▸ hsum)
+
+-- Once I(T) is positive, the trajectory stays above a positive multiple of E. The field
+-- points into the box [a • E, 1]: on its lower faces use F(aE) ≥ a F(E) = 0.
+private theorem eventually_mem_positive_box [Nonempty ι] (hirr : C.IsIrreducible)
+    (he : ∀ i, 0 < e i) {E : ι → ℝ} (hE : ∀ i, E i ∈ Ioo (0 : ℝ) 1)
+    (hfE : LevinsNetwork.field C e E = 0) {I : ℝ → ι → ℝ} (hI : LevinsNetwork.IsSolution C e I)
+    (hbox : ∀ t, 0 ≤ t → I t ∈ Icc (0 : ι → ℝ) 1) (hne : I 0 ≠ 0) :
+    ∃ lo : ι → ℝ, (∀ i, 0 < lo i) ∧ ∀ᶠ t in atTop, I t ∈ Icc lo 1 := by
+  obtain ⟨T, hT, hpos⟩ := exists_time_pos hirr hI (fun t ht => (hbox t ht).1) hne
+  obtain ⟨k, hk⟩ := Finite.exists_min (I T)
+  let a := I T k
+  have ha : 0 < a := hpos k
+  have ha1 : a ≤ 1 := (hbox T hT.le).2 k
+  have hlo : a • E ≤ I T := fun i =>
+    (mul_le_of_le_one_right ha.le (hE i).2.le).trans (hk i)
+  have hlow (i : ι) : 0 ≤ LevinsNetwork.field C e (a • E) i := by
+    have hsum : 0 ≤ (C *ᵥ E) i := dotProduct_nonneg_of_nonneg
+      (hirr.nonneg i) (fun j => (hE j).1.le)
+    have hzero := congrFun hfE i
+    change (1 - E i) * (C *ᵥ E) i - e i * E i = 0 at hzero
+    simp only [LevinsNetwork.field, mulVec_smul, Pi.smul_apply, smul_eq_mul]
+    nlinarith only [mul_nonneg (mul_nonneg (mul_nonneg ha.le (sub_nonneg.2 ha1)) (hE i).1.le) hsum,
+      congrArg (a * ·) hzero]
+  have hdiff : ContDiff ℝ 1 (LevinsNetwork.field C e) := by
+    refine contDiff_pi.2 fun i => ?_
+    simp only [LevinsNetwork.field, mulVec, dotProduct]
+    fun_prop
+  refine ⟨a • E, fun i => mul_pos ha (hE i).1, eventually_atTop.2 ⟨T, fun t ht => ?_⟩⟩
+  refine mapsTo_Icc_of_inward (hlo.trans (hbox T hT.le).2) hdiff.locallyLipschitz ?_
+    (fun s hs => (hI.hasDerivAt s (hT.le.trans hs.1)).hasDerivWithinAt)
+    ⟨hlo, (hbox T hT.le).2⟩ (right_mem_Icc.2 ht)
+  intro x hx i
+  constructor
+  · intro hi
+    exact (hlow i).trans (field_le_at_contact hirr.nonneg hx.1 hi.symm (hi ▸ hx.2 i))
+  · intro hi
+    simpa [LevinsNetwork.field, hi] using (he i).le
+
+-- The coordinate extrema on a compact invariant set are attained on entire trajectories.
+-- Their derivatives vanish there, even when different coordinates attain their extrema at
+-- different points. Thus the upper and lower envelopes have opposite field signs.
+private theorem invariant_subset_equilibrium [Nonempty ι] (hC : ∀ i j, 0 ≤ C i j)
+    (he : ∀ i, 0 < e i) {A : Set (ι → ℝ)} (hc : IsCompact A) (hne : A.Nonempty)
+    (hinv : IsInvariant (LevinsNetwork.field C e) A)
+    (hbox : ∀ x ∈ A, ∀ i, x i ∈ Ioc (0 : ℝ) 1) {E : ι → ℝ} (hE : ∀ i, E i ∈ Ioo (0 : ℝ) 1)
+    (hfE : LevinsNetwork.field C e E = 0) : A ⊆ {E} := by
+  have hext {x : ι → ℝ} (hx : x ∈ A) (i : ι) (hi : IsExtrOn (fun z => z i) A x) :
+      LevinsNetwork.field C e x i = 0 := by
+    obtain ⟨φ, hd, rfl, hφ⟩ := hinv x hx
+    have hloc : IsLocalExtr (fun t => φ t i) 0 :=
+      hi.comp_of_tendsto (tendsto_principal.2 (.of_forall hφ))
+    exact hloc.hasDerivAt_eq_zero (hasDerivAt_pi.1 (hd 0) i)
+  choose p hp hmin using fun i : ι => hc.exists_isMinOn hne (continuous_apply i).continuousOn
+  choose q hq hmax using fun i : ι => hc.exists_isMaxOn hne (continuous_apply i).continuousOn
+  let l := fun i => p i i
+  let u := fun i => q i i
+  have hl {x} (hx : x ∈ A) : l ≤ x := fun i => isMinOn_iff.1 (hmin i) x hx
+  have hu {x} (hx : x ∈ A) : x ≤ u := fun i => isMaxOn_iff.1 (hmax i) x hx
+  have hfl : LevinsNetwork.field C e l ≤ 0 := fun i =>
+    (field_le_at_contact hC (hl (hp i)) rfl (hbox _ (hp i) i).2).trans_eq
+      (hext (hp i) i (hmin i).isExtrOn)
+  have hfu : 0 ≤ LevinsNetwork.field C e u := fun i =>
+    (hext (hq i) i (hmax i).isExtrOn).symm.trans_le
+      (field_le_at_contact hC (hu (hq i)) rfl (hbox _ (hq i) i).2)
+  have huE := le_of_field_signs hC he (fun i => (hbox _ (hq i) i).2) (fun i => (hE i).1) hfu hfE.le
+  have hEl := le_of_field_signs hC he (fun i => (hE i).2.le) (fun i => (hbox _ (hp i) i).1)
+    hfE.ge hfl
+  exact fun _ hx => le_antisymm ((hu hx).trans huE) (hEl.trans (hl hx))
+
+variable [DecidableEq ι]
+
+public section
+
+/-- **Lajmanovich–Yorke theorem, endemic case** (Theorem 3.1 of Hethcote and Yorke 1984, after
+Lajmanovich and Yorke 1976): let the index set `ι` of groups be finite and nonempty, let `C` be an
+irreducible contact matrix, and let `e` be recovery rates with every `e_i > 0`. If
+`1 < LevinsNetwork.persistenceNumber C e` (equivalently `s(A) > 0`), there is a unique equilibrium
+`E` (`LevinsNetwork.field C e E = 0`) with every coordinate in `(0, 1)`, and every solution `I` of
+`LevinsNetwork.IsSolution C e I` with `I 0 ∈ [0, 1]ⁿ` and `I 0 ≠ 0` tends to `E`. -/
+theorem exists_endemic_of_one_lt_persistenceNumber [Nonempty ι] (C : Matrix ι ι ℝ)
+    (e : ι → ℝ) (hirr : C.IsIrreducible) (he : ∀ i, 0 < e i)
+    (hR : 1 < LevinsNetwork.persistenceNumber C e) :
+    ∃ E : ι → ℝ, (∀ i, E i ∈ Set.Ioo (0 : ℝ) 1) ∧ LevinsNetwork.field C e E = 0 ∧
+      (∀ E' : ι → ℝ, (∀ i, E' i ∈ Set.Ioo (0 : ℝ) 1) → LevinsNetwork.field C e E' = 0 →
+        E' = E) ∧
+      ∀ I : ℝ → ι → ℝ, LevinsNetwork.IsSolution C e I → (∀ i, I 0 i ∈ Set.Icc (0 : ℝ) 1) →
+        I 0 ≠ 0 → Tendsto I atTop (𝓝 E) := by
+  obtain ⟨E, hE, hfE⟩ := exists_positive_equilibrium hirr he hR
+  refine ⟨E, hE, hfE, fun E' hE' hfE' => ?_, fun I hI h0 hne => ?_⟩
+  · exact le_antisymm
+      (le_of_field_signs hirr.nonneg he (fun i => (hE' i).2.le) (fun i => (hE i).1) hfE'.ge hfE.le)
+      (le_of_field_signs hirr.nonneg he (fun i => (hE i).2.le) (fun i => (hE' i).1) hfE.ge hfE'.le)
+  · let K := Icc (0 : ι → ℝ) 1
+    have hmem {J : ℝ → ι → ℝ} (hJ : LevinsNetwork.IsSolution C e J) (hJ0 : J 0 ∈ K)
+        (t : ℝ) (ht : 0 ≤ t) : J t ∈ K := by
+      have h := hJ.mem_Icc hirr.nonneg (fun i => (he i).le) (fun i => ⟨hJ0.1 i, hJ0.2 i⟩) ht
+      exact ⟨fun i => (h i).1, fun i => (h i).2⟩
+    have hbox := hmem hI ⟨fun i => (h0 i).1, fun i => (h0 i).2⟩
+    obtain ⟨hex, L, hL⟩ := LevinsNetwork.exists_isSolution_and_lipschitzOnWith hirr.nonneg
+      (fun i => (he i).le)
+    have hinv : IsForwardInvariant (LevinsNetwork.field C e) K := by
+      intro x hx
+      obtain ⟨J, hJ, hJ0⟩ := hex x fun i => ⟨hx.1 i, hx.2 i⟩
+      exact ⟨J, fun t ht => (hJ.hasDerivAt t ht).hasDerivWithinAt, hJ0, hmem hJ (hJ0 ▸ hx)⟩
+    obtain ⟨lo, hlo, hev⟩ := eventually_mem_positive_box hirr he hE hfE hI hbox hne
+    let Ω := {x | MapClusterPt x atTop I}
+    have hΩ : Ω ⊆ Icc lo 1 := fun _ hx => mem_of_mapClusterPt_of_eventually_mem hx isClosed_Icc hev
+    have hc : IsCompact Ω := isCompact_Icc.of_isClosed_subset isClosed_setOfPred_clusterPt hΩ
+    have hi := isInvariant_setOf_mapClusterPt isCompact_Icc hL hinv
+      (fun t ht => (hI.hasDerivAt t ht).hasDerivWithinAt) hbox
+    have hs := invariant_subset_equilibrium hirr.nonneg he hc (nonempty_setOf_mapClusterPt
+      isCompact_Icc hbox) hi (fun x hx i => ⟨(hlo i).trans_le ((hΩ hx).1 i), (hΩ hx).2 i⟩) hE hfE
+    exact tendsto_nhds.2 fun U hU hEU => eventually_mem_of_setOf_mapClusterPt_subset
+      isCompact_Icc hbox hs hU (singleton_subset_iff.2 hEU)
+
+end
+
+end WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted
