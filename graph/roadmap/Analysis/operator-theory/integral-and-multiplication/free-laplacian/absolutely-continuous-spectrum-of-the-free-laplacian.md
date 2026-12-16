@@ -1,0 +1,30 @@
+# Absolutely continuous spectrum of the free Laplacian
+
+Let $n \ge 1$ and let $H_0 = -\Delta$ on $H^2(\mathbb R^n) \subset L^2(\mathbb R^n)$ be the [self-adjoint](self-adjointness-of-the-free-laplacian.md) negative Laplacian with its [spectral resolution](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md). For every $\psi \in L^2(\mathbb R^n)$, the scalar spectral measure $\mu_\psi$ of $H_0$ is purely absolutely continuous with respect to Lebesgue measure on $\mathbb R$ and has density
+
+$$d\mu_\psi(\lambda) = \chi_{[0, \infty)}(\lambda)\, \frac{1}{2} \lambda^{n/2 - 1} \left(\int_{S^{n-1}} |\widehat\psi(\sqrt{\lambda}\, \omega)|^2\, d^{n-1}\omega\right) d\lambda.$$
+
+In particular, the spectrum of $H_0$ is purely absolutely continuous and equals $[0, \infty)$: $\sigma(H_0) = \sigma_{\mathrm{ac}}(H_0) = [0, \infty)$ and $\sigma_{\mathrm{sc}}(H_0) = \sigma_{\mathrm{pp}}(H_0) = \emptyset$.
+
+## Depends on
+
+- [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
+- [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+
+## Proof depends on
+
+- [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
+
+## Expansion
+
+- Prove that for every $\psi \in L^2(\mathbb R^n)$ and every $z \in \mathbb C \setminus \mathbb R$, $\langle \psi, (H_0 - z)^{-1}\psi \rangle = \int_{\mathbb R^n} (|\xi|^2 - z)^{-1} |\widehat\psi(\xi)|^2\, d\xi$ (Teschl, 2014, Section 7.3, proof of Theorem 7.17, p. 198).
+- Prove that for every $\psi \in L^2(\mathbb R^n)$ and every $z \in \mathbb C \setminus \mathbb R$, $\int_{\mathbb R^n} (|\xi|^2 - z)^{-1} |\widehat\psi(\xi)|^2\, d\xi = \int_{\mathbb R} (\lambda - z)^{-1}\, d\mu_\psi(\lambda)$ with $d\mu_\psi$ as stated (Teschl, 2014, Section 7.3, proof of Theorem 7.17, Equation (7.34), p. 198).
+- Prove that a finite Borel measure $\mu$ on $\mathbb R$ is uniquely determined by its Borel transform $F(z) = \int_{\mathbb R} (\lambda - z)^{-1}\, d\mu(\lambda)$ on $\mathbb C \setminus \mathbb R$ (Teschl, 2014, Section 3.4, Theorem 3.22, p. 123).
+- Prove that for every nonempty open subinterval $I \subset [0, \infty)$ there exists $\psi \in L^2(\mathbb R^n)$ with $\mu_\psi(I) > 0$, while $\mu_\psi((-\infty, 0)) = 0$ for every $\psi \in L^2(\mathbb R^n)$ (Teschl, 2014, Section 7.3, Theorem 7.17, Equation (7.33), p. 198).
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, Section 7.3, Theorem 7.17, Equations (7.33)–(7.34), p. 198.

@@ -1,0 +1,30 @@
+# Decay of unitary evolution under bounded relatively compact observations
+
+Let $A$ be a self-adjoint operator on a complex [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $H$ with [spectral resolution](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), let $P^{\mathrm{ac}}$ be the orthogonal projection onto its absolutely continuous subspace $\mathcal H_{\mathrm{ac}}$ of vectors whose scalar spectral measure is absolutely continuous with respect to Lebesgue measure, and let $K$ be a [bounded linear operator](../../bounded-operators/bounded-linear-operator.md) on $H$ that is relatively compact with respect to $A$, meaning that $K(A + i)^{-1}$ is a [compact operator](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md) on $H$. Then for every $\psi \in H$,
+
+$$\lim_{t \to \infty} \|K e^{-itA} P^{\mathrm{ac}} \psi\| = 0.$$
+
+## Depends on
+
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+
+## Proof depends on
+
+- [Riemann-Lebesgue lemma on $\mathbb{R}^n$](../../../function-spaces/fourier-sobolev-spaces/riemann-lebesgue-on-euclidean-space.md)
+- [Compact operators as the closure of finite-rank operators](../../../not-yet-classified/finite-rank-closure/compact-operator-eq-topological-closure.md)
+
+## Expansion
+
+- Prove that for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every $\phi \in H$, the complex spectral measure $\mu_{\phi, \psi}$ is absolutely continuous with respect to Lebesgue measure on $\mathbb R$ (Teschl, 2014, Section 5.2, p. 151).
+- Prove that for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every $\phi \in H$, $\lim_{t \to \infty} \langle \phi, e^{-itA}\psi \rangle = 0$ (Teschl, 2014, Section 5.2, p. 151).
+- Prove that $\lim_{t \to \infty} \|K e^{-itA}\psi\| = 0$ for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every finite-rank operator $K$ on $H$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
+- Prove that $\lim_{t \to \infty} \|K e^{-itA}\psi\| = 0$ for every $\psi \in \mathcal H_{\mathrm{ac}}$ and every compact operator $K$ on $H$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
+- Prove that for every $\psi \in D(A) \cap \mathcal H_{\mathrm{ac}}$, there exists $\phi \in \mathcal H_{\mathrm{ac}}$ with $\psi = (A + i)^{-1}\phi$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
+- Prove that $D(A) \cap \mathcal H_{\mathrm{ac}}$ is dense in $\mathcal H_{\mathrm{ac}}$ (Teschl, 2014, Section 5.2, proof of Theorem 5.7, p. 152).
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, Section 5.2, Theorem 5.7, Equation (5.18), pp. 151–152.
