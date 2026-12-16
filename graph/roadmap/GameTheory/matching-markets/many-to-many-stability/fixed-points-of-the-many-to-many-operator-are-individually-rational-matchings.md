@@ -10,6 +10,8 @@ In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stabilit
 
 None beyond the statement prerequisites.
 
+## Proof
+
 Two facts about a choice set: $\mathrm{Ch}(\mathrm{Ch}(S, P), P) = \mathrm{Ch}(S, P)$, and if $\mathrm{Ch}(S, P) \subseteq S' \subseteq S$ then $\mathrm{Ch}(S', P) = \mathrm{Ch}(S, P)$.
 
 *Individual rationality.* For a firm, $\nu(f) = \mathrm{Ch}(U(f, \nu), P(f))$, so $\mathrm{Ch}(\nu(f), P(f)) = \nu(f)$. The same holds for every worker.
