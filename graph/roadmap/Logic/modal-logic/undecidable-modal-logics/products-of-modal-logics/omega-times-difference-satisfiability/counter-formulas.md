@@ -1,6 +1,6 @@
 # The counter formulas
 
-Fix $n < \omega$ and distinct propositional variables $p_i$, $q_i$, $\mathsf{start}(p_i)$ and $\mathsf{start}(q_i)$ for $i < n$. With the abbreviations of the [forward grid formula](forward-grid-formula.md), for each $p \in \{p_i, q_i : i < n\}$ let $\mathsf{counter}(p)$ be the conjunction of the two formulas
+Fix $n < \omega$ and propositional variables $p_i$, $q_i$, $\mathsf{start}(p_i)$ and $\mathsf{start}(q_i)$ for $i < n$, distinct from one another and from the variables $c$ and $d$ of the [forward grid formula](forward-grid-formula.md). With the abbreviations of the [forward grid formula](forward-grid-formula.md), for each $p \in \{p_i, q_i : i < n\}$ let $\mathsf{counter}(p)$ be the conjunction of the two formulas
 
 $$
 \Box_0^+\Box_1^+\bigl(\mathsf{start}(p) \leftrightarrow (\neg p \wedge \Box_0 p)\bigr)
@@ -18,7 +18,7 @@ For $n = 0$ the conjunction $\mathsf{counter}$ is empty; the page reads an empty
 
 ## Remarks
 
-The thesis introduces $p_i$ to mark where counter $i$ is incremented, true from then on, $q_i$ to mark, by covering $p_i$, where it is later decremented, and $\mathsf{start}(p_i)$ and $\mathsf{start}(q_i)$ to mark where $p_i$ and $q_i$ first hold (Section 8.3.1, pp. 117–118). It writes the formulas with $\Box^+_h$ and $\Box^+_v$ for $\Box_0^+$ and $\Box_1^+$, as (8.10), (8.11) and (8.12) (p. 118). The page adds that the variables are distinct and the reading of the empty conjunction.
+The thesis introduces $p_i$ to mark where counter $i$ is incremented, true from then on, $q_i$ to mark, by covering $p_i$, where it is later decremented, and $\mathsf{start}(p_i)$ and $\mathsf{start}(q_i)$ to mark where $p_i$ and $q_i$ first hold (Section 8.3.1, pp. 117–118). It writes the formulas with $\Box^+_h$ and $\Box^+_v$ for $\Box_0^+$ and $\Box_1^+$, as (8.10), (8.11) and (8.12) (p. 118). The page adds that the variables are distinct from one another and from $c$ and $d$, and the reading of the empty conjunction.
 
 ## Depends on
 
