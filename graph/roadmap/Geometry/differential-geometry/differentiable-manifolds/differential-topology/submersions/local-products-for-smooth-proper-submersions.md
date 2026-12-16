@@ -18,7 +18,7 @@ The image is open by the submersion charts and closed by properness. Thus each c
 
 ## Proof depends on
 
-- [Smooth partitions of unity](../../partition-of-unity-existence.md) combine local right inverses of the differential into a smooth splitting: their weighted sum is still a right inverse.
+- [Smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md) combine local right inverses of the differential into a smooth splitting: their weighted sum is still a right inverse.
 - [Compact escape for a maximal solution in coordinates](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md) is the local continuation principle. On a manifold, smooth local flows in charts agree by uniqueness; a compact set is covered by finitely many flow neighbourhoods with a common positive existence time. For a smooth path family one includes time and the constant family parameter in the local equation.
 
 ## Sources
