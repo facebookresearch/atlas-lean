@@ -4,6 +4,7 @@ For every open $U\subseteq\mathbb C$ there are compact sets $K_n\subseteq U$ wit
 
 ## Depends on
 
+- [Subspace topology](../../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md): a component here is a maximal connected subset of the indicated complement, with its subspace topology on the sphere.
 - [Chordal distance on the Riemann sphere](../../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md)
@@ -17,7 +18,7 @@ For every open $U\subseteq\mathbb C$ there are compact sets $K_n\subseteq U$ wit
 
 ## Expansion
 
-Attach the filling argument in Lemma 9.2.5, p. 213: the remaining complementary components are precisely the ones meeting the original complement, and every filled component stays inside the interior of the next enlarged compact set.
+Attach openness of the connected components of an open subset of the Riemann sphere, using its local connectedness (the filling step of Lemma 9.2.5, p. 213).
 
 ## Sources
 

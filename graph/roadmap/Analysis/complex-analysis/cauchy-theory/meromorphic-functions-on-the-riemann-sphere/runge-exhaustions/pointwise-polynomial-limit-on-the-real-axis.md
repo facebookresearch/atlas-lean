@@ -10,12 +10,9 @@ There are polynomials $P_n$ in one complex variable such that $P_n(z)\to1$ for e
 
 ## Proof depends on
 
+- [Polynomial approximation on a compact set with connected complement](../rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the real segment and the two closed caps in $|z|\le n$, $|\operatorname{Im}z|\ge1/n$, form a compact union with pairwise disjoint neighborhoods.
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): a compact-uniform limit of these polynomials would be continuous, but the prescribed pointwise limit is discontinuous on the real axis.
-
-## Expansion
-
-Attach the polynomial case of Theorem 9.2.3 with the sole allowed pole at infinity: in Example 9.2.4 it gives error at most $1/n$ on the three pieces, and every fixed $z$ belongs to them for all sufficiently large $n$.
 
 ## Sources
 
