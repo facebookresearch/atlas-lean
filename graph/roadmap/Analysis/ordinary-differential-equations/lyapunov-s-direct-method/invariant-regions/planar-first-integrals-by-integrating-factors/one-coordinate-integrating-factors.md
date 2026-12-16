@@ -24,7 +24,7 @@ In each case the multiplied equation has a potential near each point of $D$. If 
 
 ## Expansion
 
-Attach the passage from equal crossed partials to a potential on the whole simply connected region stated in Lebl, §1.8.1, p. 67.
+- Prove that if $M$ and $N$ are continuously differentiable on a simply connected open region $D$ of the plane and $M_y=N_x$ on $D$, then there is a function $F$ on $D$ with $F_x=M$ and $F_y=N$ on $D$ (stated without proof in Lebl, 2026, §1.8.1, p. 67).
 
 ## Sources
 
