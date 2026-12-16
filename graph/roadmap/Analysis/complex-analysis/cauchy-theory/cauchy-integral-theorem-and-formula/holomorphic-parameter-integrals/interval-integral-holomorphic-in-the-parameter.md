@@ -23,6 +23,10 @@ is holomorphic on $U$. No derivative in the integration variable $t$ is assumed.
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): a dominated-derivative formal alternative; Lebl uses the continuous-partials Leibniz rule.
 - [Weierstrass convergence theorem for derivatives](../../../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/tendsto-locally-uniformly-on-fderiv.md): an alternative way to establish continuity of slice derivatives; this is not the argument given in Proof B.
 
+## Expansion
+
+Attach the triangle form of Morera’s theorem and Cauchy–Goursat on each triangle, to apply after the parameter and contour integrals are interchanged (Lebl, §3.3).
+
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf), version 1.10 (November 5, 2026), §3.4.1, Lemma 3.4.1 and both proofs, pp. 81–82; §3.2, Theorem 3.2.9, p. 63 and §3.3, Theorem 3.3.5, p. 76. Proof A invokes Proposition B.2.1 and Theorem B.2.2 (p. 274). Proof B invokes joint continuity of the parameter partials, posed in Exercise 3.3.11 (p. 75), and the several-parameter Leibniz rule, posed in Exercise B.2.7 (p. 278), extending the one-parameter Theorem B.2.3 (p. 276); it concludes with Proposition 2.2.6 (p. 32).

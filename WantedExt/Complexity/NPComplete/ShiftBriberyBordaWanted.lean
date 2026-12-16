@@ -12,13 +12,14 @@ LICENSE file in the root directory of this source tree.
 Source:
 E. Elkind, P. Faliszewski and A. Slinko, "Swap bribery", Algorithmic Game Theory (SAGT 2009),
 Lecture Notes in Computer Science 5814, Springer (2009), 299-310,
-doi:10.1007/978-3-642-04645-2_27 (arXiv:0905.3885), Definition 3.7 and Theorem 5.1.
+doi:10.1007/978-3-642-04645-2_27, Theorem 7 (arXiv:0905.3885: Definition 3.7 and Theorem 5.1).
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ShiftBriberyBordaDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -53,19 +54,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`shiftBriberyBorda_mem_NP`) and a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_shiftBriberyBorda`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
+`Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- **SHIFT BRIBERY for Borda is NP-complete.** Source: Elkind, Faliszewski and Slinko (2009),
-Theorem 5.1. -/
-public theorem_wanted shiftBriberyBorda_npComplete :
-    shiftBriberyBordaDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L shiftBriberyBordaDec
+/-- **SHIFT BRIBERY for Borda belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted shiftBriberyBorda_mem_NP :
+    shiftBriberyBordaDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SHIFT BRIBERY for Borda.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Elkind, Faliszewski and Slinko (2009), Theorem 7 of the SAGT
+2009 version (Theorem 5.1 of arXiv:0905.3885). -/
+public theorem_wanted satDec_polyManyOneRed_shiftBriberyBorda :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec shiftBriberyBordaDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShiftBriberyBorda
