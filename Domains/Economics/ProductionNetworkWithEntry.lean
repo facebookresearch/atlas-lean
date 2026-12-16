@@ -30,15 +30,14 @@ consumption among all feasible ones.
 
 ## Implementation notes
 
-* `productionNetworkWithEntry` keeps the name, binders, statement and docstring of the
-  placeholder it realizes, so that its page keeps its link; the structure
-  `ProductionNetworkData` moves here unchanged, and its fields carry no docstrings, as before.
+* `productionNetworkWithEntry` takes the model's sign and range hypotheses as arguments and is
+  `cesProductionNetworkWithEntry` of its parameters. The structure `ProductionNetworkData` and
+  its fields have no docstrings, and the documentation linter is off for them.
 * Each field of `cesProductionNetworkWithEntry` is defined as the right-hand side of its law,
   so the five laws hold by `rfl` and `Iff.rfl`. The feasibility and efficiency conditions are
   defined through the output and consumption functions, as the laws state them.
-* The formulas need none of the sign and range hypotheses of `productionNetworkWithEntry`,
-  which belong to the model; that definition keeps them, with the unused-variables linter off
-  for it.
+* The formulas use none of the sign and range hypotheses of `productionNetworkWithEntry`,
+  which belong to the model; the unused-variables linter is off for that definition.
 
 ## References
 
@@ -66,8 +65,10 @@ attribute [nolint docBlame] ProductionNetworkData ProductionNetworkData.consumpt
 /-- **Production network with entry for arbitrary parameters.** Let $n \in \mathbb{N}$ be the
 number of firms, indexed by $j \in \{0, \ldots, n - 1\}$, and let $\beta_j$, $\sigma$, $f_j$,
 $\Omega_{ij}$, $\varepsilon_j$, $\alpha_j$, $A$ and $z_j$ be real numbers, with no sign or range
-conditions; real powers $x^y$ are those of `Real.rpow`, defined for all real $x$ and $y$. The
-record has five components. The consumption aggregate of $c \in \mathbb{R}^n$ is
+conditions. Division follows the convention $x/0 = 0$, and real powers are defined for all real
+$x$ and $y$: $x^y = e^{y \log x}$ for $x > 0$, $0^0 = 1$, $0^y = 0$ for $y \ne 0$, and
+$x^y = |x|^y \cos(\pi y)$ for $x < 0$. The record has five components. The consumption
+aggregate of $c \in \mathbb{R}^n$ is
 
 $$
 C(c) = \Bigl(\sum_j \beta_j^{1/\sigma} c_j^{(\sigma - 1)/\sigma}\Bigr)^{\sigma/(\sigma - 1)}.
