@@ -21,8 +21,9 @@ Facts in different blocks never conflict and two facts of one block always do, s
 exactly the subsets with one fact from each block. Consequently a property of facts holds in some
 fact of every repair exactly when it holds in every fact of some block.
 
-Source: P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
-for conjunctive queries*, arXiv:1501.07864v1, Section 3.
+Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
+for conjunctive queries* (arXiv:1501.07864v1, Section 1, p. 1, and Section 3,
+p. 3)][koutris2015trichotomy]; the two theorems are derived here.
 -/
 
 @[expose] public section
@@ -31,27 +32,44 @@ namespace Cslib.Databases.Repairs
 
 variable {F κ : Type*} (key : F → κ)
 
-/-- **Consistent set of facts.** No two distinct facts of the set have the same key, that is, the
-same relation name and the same values at the key positions. -/
+/-- **Consistent set of facts.** Let each fact $f$ have a key $\kappa(f)$, standing for its relation
+name together with its values at the key positions of that relation. A set $X$ of facts is
+consistent if no two distinct facts of $X$ have the same key: $\kappa(f) = \kappa(g)$ implies
+$f = g$ for all $f, g \in X$.
+
+Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
+for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3)][koutris2015trichotomy]. -/
 def IsConsistent (X : Set F) : Prop :=
   ∀ f ∈ X, ∀ g ∈ X, key f = key g → f = g
 
-/-- **Block.** The block of a fact `f` in an instance `db`: the facts of `db` with the key of `f`.
-For `f ∈ db` it is the maximal set of facts of `db` of one relation agreeing on its key. -/
+/-- **Block of a fact in an instance.** Let each fact $f$ have a key $\kappa(f)$, standing for its
+relation name together with its values at the key positions of that relation. For a set $db$ of
+facts and a fact $f$, the block of $f$ in $db$ is the set $\{g \in db : \kappa(g) = \kappa(f)\}$ of
+the facts of $db$ with the key of $f$.
+
+Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
+for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3)][koutris2015trichotomy]. -/
 def block (db : Set F) (f : F) : Set F :=
   {g | g ∈ db ∧ key g = key f}
 
-/-- **Repair.** A repair of an instance `db` is a maximal (under inclusion) consistent subset of
-`db`. -/
+/-- **Repair.** Let each fact have a key, standing for its relation name together with its values
+at the key positions of that relation, and call a set of facts consistent if no two distinct facts
+of it have the same key. A repair of a set $db$ of facts is a maximal (under inclusion) consistent
+subset of $db$: a consistent $r \subseteq db$ that no consistent subset of $db$ strictly contains.
+
+Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
+for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3)][koutris2015trichotomy]. -/
 def IsRepair (db r : Set F) : Prop :=
   Maximal (fun X => X ⊆ db ∧ IsConsistent key X) r
 
-/-- **Repairs are block selections.** For an instance `db` under primary keys, a subset `r` of `db`
-is a repair, a maximal consistent subset, if and only if it contains exactly one fact of every
-block of `db`.
+/-- **Repairs are block selections.** For a set $db$ of facts under primary keys, a set $r$ of facts
+is a repair of $db$, a maximal consistent subset, if and only if $r \subseteq db$ and $r$ contains
+exactly one fact of every block of $db$.
 
-Source: P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
-for conjunctive queries*, arXiv:1501.07864v1, Section 3. -/
+Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
+for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3, for blocks, consistency and
+repairs, and Section 1, p. 1, for repairs described as choices of one fact per
+block)][koutris2015trichotomy]; the equivalence is derived here. -/
 theorem isRepair_iff (db r : Set F) :
     IsRepair key db r ↔ r ⊆ db ∧ ∀ f ∈ db, ∃! g, g ∈ r ∧ g ∈ block key db f := by
   constructor
@@ -81,14 +99,14 @@ theorem isRepair_iff (db r : Set F) :
     rw [hXcons x hx g (hrX hg) hgk.symm]
     exact hg
 
-/-- **Consistent answers to single-atom queries.** For an instance `db` under primary keys and a
-property `P` of facts, such as being an instance of an atom `R(s̄, t̄)` with the key positions
-filled by `s̄`, every repair of `db` contains a fact with property `P` if and only if some block of
-`db` consists only of facts with property `P`. For the Boolean query of one atom, a repair
-satisfies the query exactly when it contains an instance of the atom.
+/-- **Consistent answers to single-atom queries.** For a set $db$ of facts under primary keys and a
+property $P$ of facts, such as being an instance of an atom $R(\vec s, \vec t)$ with the key
+positions filled by $\vec s$, every repair of $db$ contains a fact with property $P$ if and only if
+some block of $db$ consists only of facts with property $P$.
 
-Source: P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
-for conjunctive queries*, arXiv:1501.07864v1, Section 3. -/
+Source: derived here, with blocks, consistency and repairs as in [P. Koutris and J. Wijsen,
+*A trichotomy in the data complexity of certain query answering for conjunctive queries*
+(arXiv:1501.07864v1, Section 3, p. 3)][koutris2015trichotomy]. -/
 theorem forall_isRepair_exists_iff (db : Set F) (P : F → Prop) :
     (∀ r, IsRepair key db r → ∃ g ∈ r, P g) ↔ ∃ f ∈ db, ∀ g ∈ block key db f, P g := by
   constructor
