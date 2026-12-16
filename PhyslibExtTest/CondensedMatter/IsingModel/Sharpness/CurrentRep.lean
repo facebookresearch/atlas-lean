@@ -31,7 +31,7 @@ abbrev edge : SimpleGraph (Fin 2) := ⊤
 /-- The sourceless current sum is positive. -/
 lemma currentSum_empty_pos (β : ℝ) (J : Sym2 (Fin 2) → ℝ) : 0 < currentSum edge β J ∅ := by
   have hZ : 0 < partitionJ edge β J :=
-    Finset.sum_pos (fun s _ => boltzmannJ_pos edge β J s) Finset.univ_nonempty
+    Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty
   rw [partitionJ_eq_currentSum] at hZ
   exact pos_of_mul_pos_right hZ (by positivity)
 
