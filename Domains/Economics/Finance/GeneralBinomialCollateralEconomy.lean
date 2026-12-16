@@ -7,12 +7,42 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+
+/-!
+# General binomial collateral economy
+
+Fostel and Geanakoplos's general binomial model of collateral equilibrium has a finite tree of
+states; finitely many investors with utilities, discount factors, subjective probabilities,
+endowments, initial assets and production; and one-period debt contracts, each backed by one asset
+and delivering the smaller of its promise and the value of its collateral. This module defines the
+primitives of such an economy and the model's conditions on them, prices and plans, expected
+utility, delivery, the loan-to-value ratios, margins and leverage of contracts, the aggregate sales
+volume, the loan-to-value ratios of assets and investors, budget sets and collateral equilibria.
+
+## Main definitions
+
+* `Primitives`, `EconomyConditions`: the data of an economy and the model's conditions on them.
+* `Specification.ofPrimitives`: the specification built from any primitives.
+* `generalBinomialCollateralEconomy`: that specification, for primitives that satisfy the
+  conditions.
+
+## Implementation notes
+
+The specification never uses the conditions, so `Specification.ofPrimitives` builds it from any
+primitives, and `generalBinomialCollateralEconomy`, whose statement takes primitives with a proof
+of the conditions, is that specification. The other declarations move unchanged from the wanted
+module and have no docstrings, so they get no pages.
+
+## References
+
+* [A. Fostel and J. Geanakoplos, *Leverage and default in binomial economies: a complete
+  characterization* (§4.1, pp. 25–28; §4.2, p. 28)][fostel2013leverage]
+-/
 
 set_option autoImplicit false
 
@@ -251,6 +281,66 @@ structure Specification (S H J : Type) (L K : ℕ) where
   budgets : H → Prices S J L K → Set (Plan S J L K)
   equilibria : Set (Prices S J L K × (H → Plan S J L K))
 
+-- These declarations move unchanged from the wanted module, without docstrings; the docstrings of
+-- `Specification.ofPrimitives` and `generalBinomialCollateralEconomy` describe them.
+attribute [nolint docBlame] Goods Assets nonnegative Primitives Primitives.root
+  Primitives.terminal Primitives.date Primitives.predecessor Primitives.successors
+  Primitives.dividend Primitives.utility Primitives.discount Primitives.probability
+  Primitives.endowment Primitives.initialAssets Primitives.production
+  Primitives.feasibleProduction Primitives.issue Primitives.collateral Primitives.promise
+  EconomyConditions isBinomial Prices Prices.goods Prices.assets Prices.contracts priceSystem Plan
+  Plan.productionGoods Plan.productionAssets Plan.consumption Plan.holdings Plan.trade
+  pathProbability expectedUtility delivery Issued Secured previousConsumption previousHoldings
+  productionOutput salesVolume credit financingSums positiveRatio loanToValue margin leverage
+  sigma assetLoanToValue assetDilutedLoanToValue investorLoanToValue investorDilutedLoanToValue
+  repayment budgetSet collateralEquilibria Specification Specification.primitives
+  Specification.isBinomial Specification.prices Specification.expectedUtility
+  Specification.delivery Specification.loanToValue Specification.margin Specification.leverage
+  Specification.sigma Specification.assetLoanToValue Specification.assetDilutedLoanToValue
+  Specification.investorLoanToValue Specification.investorDilutedLoanToValue Specification.budgets
+  Specification.equilibria
+
+/-- **Specification of a collateral economy from its primitives.** Take the primitives of a
+collateral economy: a finite set of states forming a tree, with a root, dates, predecessors,
+successors and terminal states; dividends $d_s$ of $K$ assets in $L$ goods at every state; for
+every investor $h$ in a finite set, a utility $u_h$ on $\mathbb{R}^L$, a discount factor
+$\beta_h$, transition probabilities $\gamma^h$, endowments $e^h$, initial asset holdings
+$y^h_{0^*}$, production functions $F^h_s$ and sets $Z^h_s$ of production plans allowed within a
+period; and contracts $j$, each with an issue state $s(j)$, a collateral asset $k(j)$ and promises
+$j_s$. None of the model's conditions on these primitives is assumed: the tree need not be well
+formed or binomial, and nothing is asked of signs, utilities, production or probabilities. This
+is the specification built from them: the economy is binomial when every nonterminal state has
+exactly two distinct successors; the admissible prices are the nonnegative goods, asset and
+contract prices with zero asset prices at terminal states; and expected utility, the nonrecourse
+delivery of contracts, the loan-to-value ratio, margin and leverage of every contract, the
+aggregate sales volume of the contracts backed by every asset, the loan-to-value ratios of every
+asset and every investor and their diluted versions, the budget sets and the collateral equilibria
+are given by the formulas of the general binomial collateral economy.
+
+Source: derived here, for the general binomial model of [A. Fostel and J. Geanakoplos,
+*Leverage and default in binomial economies: a complete characterization* (§4.1,
+pp. 25–28)][fostel2013leverage], which assumes those conditions on the primitives. -/
+def Specification.ofPrimitives {S H J : Type} {L K : ℕ} [Fintype S] [Fintype H]
+    (E : Primitives S H J L K) : Specification S H J L K where
+  primitives := E
+  isBinomial := GeneralBinomialCollateralEconomy.isBinomial E
+  prices := {P | priceSystem E P}
+  expectedUtility := GeneralBinomialCollateralEconomy.expectedUtility E
+  delivery := GeneralBinomialCollateralEconomy.delivery E
+  loanToValue := GeneralBinomialCollateralEconomy.loanToValue E
+  margin := GeneralBinomialCollateralEconomy.margin E
+  leverage := GeneralBinomialCollateralEconomy.leverage E
+  sigma := GeneralBinomialCollateralEconomy.sigma E
+  assetLoanToValue := GeneralBinomialCollateralEconomy.assetLoanToValue E
+  assetDilutedLoanToValue := GeneralBinomialCollateralEconomy.assetDilutedLoanToValue E
+  investorLoanToValue := GeneralBinomialCollateralEconomy.investorLoanToValue E
+  investorDilutedLoanToValue := GeneralBinomialCollateralEconomy.investorDilutedLoanToValue E
+  budgets := budgetSet E
+  equilibria := collateralEquilibria E
+
+-- `Specification.ofPrimitives` needs no economy conditions; the page's statement assumes them, and
+-- keeps the name `hE` of the unused hypothesis.
+set_option linter.unusedVariables false in
 /-- **General binomial collateral economy.** Given primitives `E` and a proof `hE` of
 `EconomyConditions E`, the object is a specification with primitives exactly `E` and the
 following price domain, utility, delivery, financing quantities, budgets and equilibrium set.
@@ -331,7 +421,8 @@ The same root conventions apply to clearing. Equilibrium existence is not a defi
 Source: A. Fostel and J. Geanakoplos, "Leverage and default in binomial economies: a complete
 characterization", Econometrica 83(6):2191–2229, 2015, Section 4.1, pp. 2215–2218,
 https://doi.org/10.3982/ECTA11618. -/
-def_wanted generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
+@[nolint unusedArguments]
+def generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
     [Fintype S] [Fintype H] (E : Primitives S H J L K) (hE : EconomyConditions E) :
     {M : Specification S H J L K //
       M.primitives = E ∧
@@ -348,6 +439,8 @@ def_wanted generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
       M.investorLoanToValue = investorLoanToValue E ∧
       M.investorDilutedLoanToValue = investorDilutedLoanToValue E ∧
       M.budgets = budgetSet E ∧
-      M.equilibria = collateralEquilibria E}
+      M.equilibria = collateralEquilibria E} :=
+  ⟨Specification.ofPrimitives E, rfl, Iff.rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl⟩
 
 end WantedExt.Economics.GeneralBinomialCollateralEconomy
