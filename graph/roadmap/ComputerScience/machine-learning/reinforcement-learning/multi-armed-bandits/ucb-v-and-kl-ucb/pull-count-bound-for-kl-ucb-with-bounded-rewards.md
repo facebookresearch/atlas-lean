@@ -30,7 +30,25 @@ $$
 
 ## Proof depends on
 
-- [Moment generating function of a variable in [0, 1] below that of the Bernoulli law](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
+- [Moment generating function of a law on [0, 1] below that of the Bernoulli law](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
+
+## Expansion
+
+Section 6.1 of the source (pp. 16–17) obtains Corollary 1 by running the proof of its Theorem 1 again with the
+divergence $d_{\mathrm{BER}}$ and the domination of Lemma 1, which has a page. A good expansion links pages for the steps
+of that proof: the bound (10) of the journal text, and the appendices of the source's supplemental article, read in
+arXiv:1210.1136v3, whose appendices carry the supplement's own page numbers, used here for them:
+
+- the bound (10) of Section 3.1 (pp. 9–10), which bounds $\mathbb{E}[N_a(T)]$ by $f(T)/K_{\inf}(\nu_a, \mu^\star) + 2$
+  plus two sums, of the probabilities that the index of an optimal arm is at most $\mu^\star$ and of the probabilities
+  that the empirical distribution of arm $a$ after $n$ pulls lies in the set the index compares it with, both left to
+  each setting;
+- the bound on the first sum (Appendix A.1, pp. 1–3), from the deviation bound for the empirical mean of a random
+  number of terms, Lemma 2 (Appendix A.1.1, p. 2), a consequence of the general deviation bound of Lemma 11
+  (Appendix C.4, pp. 26–27);
+- the bound on the second sum (Appendix A.2, pp. 3–7), with the lower bound on the divergence of Lemma 3
+  (Appendix A.2.1, p. 7);
+- their combination (Appendix A.3, p. 8).
 
 ## Sources
 

@@ -1,11 +1,12 @@
-# Moment generating function of a variable in [0, 1] below that of the Bernoulli law
+# Moment generating function of a law on [0, 1] below that of the Bernoulli law
 
-Let $X$ be a real random variable with values in $[0, 1]$ almost surely, and let $\mu = \mathbb{E}[X]$ be its
-[expected value](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md).
+Let $\nu$ be a [probability measure](../../foundations/probability-measures/is-probability-measure.md) on the interval
+$[0, 1]$ with its Borel sets, and let $\mu = \int x \, d\nu(x)$ be its mean, a
+[Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md).
 Then for every real $\lambda$,
 
 $$
-\mathbb{E}\big[e^{\lambda X}\big] \le 1 - \mu + \mu e^{\lambda},
+\int e^{\lambda x} \, d\nu(x) \le 1 - \mu + \mu e^{\lambda},
 $$
 
 where the right side is the moment generating function at $\lambda$ of the Bernoulli law with parameter $\mu$, and
@@ -14,12 +15,16 @@ $e^{x}$ is the [exponential function](../../../Analysis/special-functions/elemen
 ## Depends on
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 
-None.
+- [Convexity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/convex-on-exp.md)
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
+- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
 
 ## Sources
 

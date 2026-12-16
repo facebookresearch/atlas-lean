@@ -4,8 +4,9 @@ Let $K \ge 2$, and consider a [Bernoulli bandit](bernoulli-environment.md) with 
 $\mu_1, \dots, \mu_K$, numbered so that $\mu_1 > \mu_2 \ge \dots \ge \mu_K$: arm $1$ is the only arm of largest
 [mean](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md). Run [Thompson sampling](thompson-sampling.md) with uniform priors, and for
 $t \ge 1$ let $N_{1,t}$ be the [number of pulls](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/pull-count.md) of arm $1$ in the rounds
-$1, \dots, t$, under the [law of the run](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md). Then there are
-constants $b \in (0, 1)$ and $C_b < \infty$, depending on $\mu_1$ and $\mu_2$ only, such that
+$1, \dots, t$, under the [law of the run](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md). Then there are a
+constant $b \in (0, 1)$, depending on $\mu_1$ and $\mu_2$ only, and a constant $C_b < \infty$, depending on $K$, $\mu_1$
+and $\mu_2$, such that
 
 $$
 \sum_{t=1}^{\infty} \mathbb{P}\big(N_{1,t} \le t^{b}\big) \le C_b.
@@ -39,4 +40,4 @@ A good expansion links pages for the results that the proof (Section 3.3, pp. 8�
 
 ## Sources
 
-- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: Section 2, the numbering of the arms and the uniform priors (p. 3), and Section 3.1, Proposition 1 (p. 4), proved in Section 3.3 (pp. 8–11) with Lemmas 3 and 4 (p. 9) and Section 3.4 (pp. 11–12).
+- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: Section 2, the numbering of the arms and the uniform priors (p. 3), and Section 3.1, Proposition 1 (p. 4), proved in Section 3.3 (pp. 8–11) with Lemmas 3 and 4 (p. 9) and Section 3.4 (pp. 11–12). Proposition 1 states that $C_b$ depends on $\mu_1$ and $\mu_2$ only; the page lets it depend on $K$ as well, as the bound at the end of the proof does (Step 8, p. 11).

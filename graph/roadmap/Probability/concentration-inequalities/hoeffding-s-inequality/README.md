@@ -11,7 +11,7 @@
 - [Hoeffding's inequality for averages of bounded variables](measure-real-avg-sub-ge-le.md)
 - [Lower-tail Hoeffding inequality for averages](measure-real-avg-sub-le-neg-le.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](measure-real-abs-avg-sub-ge-le.md)
-- [Moment generating function of a variable in [0, 1] below that of the Bernoulli law](moment-generating-function-below-the-bernoulli-one.md)
+- [Moment generating function of a law on [0, 1] below that of the Bernoulli law](moment-generating-function-below-the-bernoulli-one.md)
 
 ## Related topics
 

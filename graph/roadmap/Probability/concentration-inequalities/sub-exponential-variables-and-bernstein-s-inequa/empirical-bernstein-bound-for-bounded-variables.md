@@ -43,7 +43,21 @@ first part for $t \ge 1$ and the second for $t \ge 3$ (Section A.3, pp. 36–37)
 
 ## Proof depends on
 
-- [Freedman's maximal inequality for adaptive supermartingales](../adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
+None.
+
+## Expansion
+
+A good expansion links pages for the two results the source's proof (Section A.3, pp. 34–37) rests on:
+
+- Freedman's tail bound for martingales whose increments are bounded above, in its general measure-theoretic form,
+  Result (1.6) of D. A. Freedman, "On tail probabilities for martingales", *The Annals of Probability* 3(1) (1975),
+  100–118, as the source cites and applies it in the proof of its Lemma 5 (p. 34). The graph's
+  [Freedman's maximal inequality for adaptive supermartingales](../adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
+  covers processes whose steps have discrete laws only;
+- the source's Lemma 5 (Section A.3, pp. 34–35): for independent copies $U_1, \dots, U_n$ of a variable bounded
+  above, two Bennett-type bounds on $t(\bar U_t - \mathbb{E} U)$ that hold simultaneously for $1 \le t \le n$ with
+  probability at least $1 - e^{-x}$, one with the variance, from Freedman's result, and one with the second moment, from
+  a change in the supermartingale behind it (p. 35).
 
 ## Sources
 
