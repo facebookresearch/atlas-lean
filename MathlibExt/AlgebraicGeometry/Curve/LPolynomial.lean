@@ -520,6 +520,7 @@ private theorem inv_mem_lSpace {z : F} {P : Divisor K F} (hP : ∀ v, P v = v.or
   rw [mem_lSpace_iff_ord]
   exact Or.inr fun v => by simp [Place.ord_inv, hP v]
 
+omit [IsCurveOver K F] in
 private theorem ell_add_eq_of_ord_eq {z : F} (hz : z ≠ 0) {P : Divisor K F}
     (hP : ∀ v, P v = v.ord z) (A : Divisor K F) : ell (A + P) = ell A := by
   have h1 : ∀ f : F, f ∈ LSpace (A + P) → f * z ∈ LSpace A := fun f hf => by
@@ -544,6 +545,7 @@ private theorem ell_add_eq_of_ord_eq {z : F} (hz : z ≠ 0) {P : Divisor K F}
         simp [inv_mul_cancel_right₀ hz] }
   exact e.finrank_eq
 
+omit [IsCurveOver K F] in
 private theorem ell_eq_of_isPrincipal_sub {D E : Divisor K F}
     (h : Divisor.IsPrincipal (D - E)) : ell D = ell E := by
   obtain ⟨z, hz, hP⟩ := h
@@ -938,6 +940,7 @@ private theorem mk_eq_mk_iff (x y : Divisor.degZero (K := K) (F := F)) :
   rw [neg_add_eq_sub, ← neg_sub, neg_mem_iff]
   rfl
 
+omit [IsCurveOver K F] in
 private theorem cls_eq_iff {D : Divisor K F} {n : ℤ} (hD : Divisor.degree D = n)
     (c : Pic0 K F) :
     cls D₁ D = c ↔ Divisor.IsPrincipal (D - rep D₁ c n) := by
@@ -1007,6 +1010,7 @@ private theorem count_H2 [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     Nat.card_eq_fintype_card (α := Pic0 K F)]
 
+omit [IsCurveOver K F] in
 private theorem count_H3 [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
     (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
       (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
