@@ -8,7 +8,7 @@ It counts exponents, not distinct coefficient values. The cardinal of the empty 
 
 ## Idea
 
-Counting exponents in the support gives bounds under the Hahn operations. A strict cardinal bound gives a subring or subfield precisely under the hypotheses of the corresponding closure result.
+The support of a sum lies in the union of the two supports, and a product uses only pairwise sums of exponents. Thus a strict bound by an infinite cardinal is preserved by the ring operations. In a Hahn field inversion can introduce countably many exponents even for a series with finite support, so an uncountable cutoff is sufficient for the same construction to give a subfield.
 
 ## Statements
 
