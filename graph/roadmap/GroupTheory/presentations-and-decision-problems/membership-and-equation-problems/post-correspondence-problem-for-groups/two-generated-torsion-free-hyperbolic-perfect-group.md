@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-- Define the metric small cancellation condition $C'(1/6)$ for a finite presentation: after replacing the relators by all cyclic permutations of the cyclically reduced relators and their inverses, every piece, that is, every common prefix of two distinct such words, has length less than one sixth of the length of each of the two words (used without definition in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
+- Define the metric small cancellation condition $C'(1/6)$ for a finite presentation: after replacing the relators by all cyclic permutations of the cyclically reduced relators and their inverses, every piece, that is, every common prefix of two distinct such words, has length less than one sixth of the length of each of the two words (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
 - Prove that the presentation $\mathcal P=\langle a,b \mid a=[a,b][a^2,b^2]\cdots[a^{100},b^{100}],\ b=[b,a][b^2,a^2]\cdots[b^{100},a^{100}]\rangle$ satisfies $C'(1/6)$ (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2, citing Kapovich and Wise, The equivalence of some residual properties of word-hyperbolic groups, 2000, p. 2).
 - Prove that a finite presentation satisfying $C'(1/6)$ defines a hyperbolic group (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
 - Prove that $\mathcal P$ defines a group with trivial abelianisation (stated without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
