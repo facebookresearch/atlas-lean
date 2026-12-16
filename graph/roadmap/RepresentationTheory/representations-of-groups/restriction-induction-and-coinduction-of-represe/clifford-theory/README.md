@@ -15,6 +15,7 @@ Restriction to a normal subgroup keeps track of conjugate simple constituents. T
 
 ## Induction and the inertia group
 
+- [Decomposition of an induced module into coset summands](induced-module-coset-decomposition.md)
 - [Recognition of an induced module by its translates](induction-from-translates.md)
 - [Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md)
 - [Induction of a simple inertia-group module lying over a fixed constituent](inertia-induction-is-irreducible.md)
