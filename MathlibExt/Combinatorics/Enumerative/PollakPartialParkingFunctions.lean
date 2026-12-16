@@ -1314,7 +1314,8 @@ items have hash address `≥ k`.
 
 The forward direction counts the cells at or after `k` that the items hashing there must fill; the
 converse is the cluster argument. Both are the two halves of the bijection used for Pollak's count
-below (`pollak_partial_parking_functions_card`). -/
+below (`pollak_partial_parking_functions_card`). The proof does not use the hypothesis `s ≤ t`;
+it is kept to match the stated setting. -/
 theorem linSuccess_iff_isPartialParkingFunction (s t : ℕ) (f : Fin s → Fin t) (_hst : s ≤ t) :
     LinSuccess s t f ↔ IsPartialParkingFunction s t f :=
   ⟨linSuccess_imp_threshold s t f, fun h => threshold_imp_linSuccess s t f h⟩
