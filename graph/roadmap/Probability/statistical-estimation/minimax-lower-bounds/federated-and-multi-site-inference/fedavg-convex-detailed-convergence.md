@@ -25,7 +25,7 @@ $$
 
 ## Expansion
 
-- Prove the step-size optimization inequality for the averaged convex recurrence: for constants $A, B, C > 0$, minimizing $A / (\tilde{\eta} R) + B \tilde{\eta} + C \tilde{\eta}^2$ over $0 < \tilde{\eta} \le \hat{\eta}$ at $\tilde{\eta} = \min\{\hat{\eta},\, (A / (B R))^{1/2},\, (A / (C R))^{1/3}\}$ bounds the sum by $A / (\hat{\eta} R) + 2(A B / R)^{1/2} + 2(A^2 C / R^2)^{1/3}$ (Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Theorem V, general convex case).
+- Prove the step-size optimization inequality for the averaged convex recurrence: for constants $A, B, C > 0$, minimizing $A / (\tilde{\eta} R) + B \tilde{\eta} + C \tilde{\eta}^2$ over $0 < \tilde{\eta} \le \hat{\eta}$ at $\tilde{\eta} = \min\{\hat{\eta},\, (A / (B R))^{1/2},\, (A / (C R))^{1/3}\}$ bounds the sum by $A / (\hat{\eta} R) + 2(A B / R)^{1/2} + 2(A^2 C / R^2)^{1/3}$ (Karimireddy et al., 2020, Appendix D.2, proof of Theorem V, general convex case).
 
 ## Sources
 
