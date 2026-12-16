@@ -9,7 +9,7 @@ $$
 w_i(1) = \exp\Big(\frac{\alpha\gamma}{3}\sqrt{\frac{T}{K}}\Big),
 $$
 
-and in each round $t = 1, \dots, T$:
+and in each round $t = 1, 2, \dots$:
 
 1. sets, for each arm $i$,
 
@@ -30,7 +30,8 @@ and in each round $t = 1, \dots, T$:
 The weights and the probabilities $p_i(t)$ are functions of the history
 $(i_1, x_{i_1}(1), \dots, i_{t-1}, x_{i_{t-1}}(t-1))$ of the arms chosen and the rewards observed before round $t$, and
 $p_i(t) \ge \gamma/K > 0$, so $\hat x_j(t)$ is well defined. Exp3.P is the policy that, in round $t$ and at that
-history, chooses arm $i$ with probability $p_i(t)$. Here $\exp$ is the
+history, chooses arm $i$ with probability $p_i(t)$. The source runs these steps for the rounds $t \le T$; after round $T$
+the policy goes on with the same steps and the same parameters, so that it chooses an arm in every round. Here $\exp$ is the
 [exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md) and $\sqrt{\cdot}$ the
 [real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
 

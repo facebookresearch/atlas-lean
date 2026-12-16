@@ -14,4 +14,3 @@ robust confidence bound, for heavy-tailed rewards.
 - [Gap-free regret bound for UCB](gap-free-regret-bound-for-ucb.md)
 - [Robust confidence bound for a mean estimator](robust-confidence-bound-for-a-mean-estimator.md)
 - [The Robust UCB policy](robust-ucb.md)
-- [Regret of Robust UCB](robust-ucb-regret.md)
