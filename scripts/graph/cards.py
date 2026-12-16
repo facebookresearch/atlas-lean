@@ -66,7 +66,6 @@ own row links no Lean declaration; they are data only, and nothing else here rea
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -1239,16 +1238,13 @@ _HOOK: list = []
 
 
 def site_hook():
-    """website/hooks/card_pages.py beside this script's folder, which MkDocs loads by path: the module, loaded once, or
-    None when it cannot be loaded."""
+    """How the site leads a moved address on: the engine's copy of what website/hooks/card_pages.py does for it,
+    autoform_cli.moved (its ledger, its Pages and its routes, which test_card_pages holds to the hook's own while the
+    hook exists), imported once, or None when it cannot be imported."""
     if not _HOOK:
         try:
-            path = Path(__file__).resolve().parents[2] / "website" / "hooks" / "card_pages.py"
-            spec = importlib.util.spec_from_file_location("atlas_cards_site_hook", path)
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-        except Exception:  # noqa: BLE001 - said by the caller: what the hook does cannot be told
+            from autoform_cli import moved as module
+        except Exception:  # noqa: BLE001 - said by the caller: what the site does cannot be told
             module = None
         _HOOK.append(module)
     return _HOOK[0]
@@ -1298,14 +1294,14 @@ def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
 
 
 def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph=None) -> tuple[dict | None, str | None]:
-    """The routes the site hook keeps for the ledger ``files`` once the checkout is built: website/hooks/card_pages.py's
-    own routes (history()), with render's index as render_index gives it from Autoform's graph of the checkout
-    (``graph``, or load_graph), the site source being the roadmap but for the folders render leaves out (withheld), and
-    each retirement's final replacement where the annotations put it; by kind and old address, the page or folder each
-    leads to, and None; or None and why they cannot be told."""
+    """The routes the site keeps for the ledger ``files`` once the checkout is built: website/hooks/card_pages.py's own
+    routes (history()), as site_hook has them, with render's index as render_index gives it from Autoform's graph of the
+    checkout (``graph``, or load_graph), the site source being the roadmap but for the folders render leaves out
+    (withheld), and each retirement's final replacement where the annotations put it; by kind and old address, the
+    page or folder each leads to, and None; or None and why they cannot be told."""
     hook = site_hook()
     if hook is None:
-        return None, "the site hook, website/hooks/card_pages.py, cannot be loaded"
+        return None, "the site's routes, autoform_cli.moved, cannot be imported"
     try:
         graph = load_graph() if graph is None else graph
     except Exception as error:  # noqa: BLE001 - said, not raised: Autoform refuses the wiki, as check() says too

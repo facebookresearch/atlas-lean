@@ -21,10 +21,11 @@ import Mathlib.Tactic.Linarith
 
 namespace BinaryQuadraticForm.FormClass
 
-@[expose] public local instance : Fact (¬ IsSquare (-164 : ℤ)) :=
+@[expose] public local instance instFactNeg164NotSquare : Fact (¬ IsSquare (-164 : ℤ)) :=
   ⟨by rintro ⟨x, hx⟩; nlinarith [sq_nonneg x]⟩
 
-@[expose] public local instance : Fact ((-164 : ℤ) % 4 = 0 ∨ (-164 : ℤ) % 4 = 1) := ⟨by decide⟩
+@[expose] public local instance instFactNeg164Disc :
+    Fact ((-164 : ℤ) % 4 = 0 ∨ (-164 : ℤ) % 4 = 1) := ⟨by decide⟩
 
 /-- **Two products at discriminant $-164$.** Composing the class of $(2,2,21)$ with
 $(5,6,10)$ gives $(5,-6,10)$; composing it with $(6,2,7)$ gives $(3,2,14)$. The

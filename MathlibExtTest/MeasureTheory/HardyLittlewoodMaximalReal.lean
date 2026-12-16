@@ -13,7 +13,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 open MeasureTheory Set
 open MathlibExt.MeasureTheory.HardyLittlewoodMaximalReal
 
--- The four intervals of Axler's Example 4.5.
+-- Apply the finite covering lemma to four open intervals overlapping in a chain.
+-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Example 4.5.
 example : ∃ u : Finset (Fin 4),
     (u : Set (Fin 4)).PairwiseDisjoint
       (fun i => Ioo (![0, 9, 14, 21] i : ℝ) (![10, 15, 22, 31] i)) ∧
