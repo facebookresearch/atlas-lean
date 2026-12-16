@@ -20,6 +20,8 @@ $\frac18$.
 ## Statements
 
 - [Independence of σ-fields, random variables and events](independence-sigma-fields.md)
+- [Independent random variables](i-indep-fun.md): Mathlib's definition of independence for a family of functions,
+  which the main statement's Mathlib counterpart builds on.
 
 ## Background
 
