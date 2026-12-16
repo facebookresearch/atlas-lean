@@ -15,6 +15,7 @@ Read the three operators first: $H$ measures weight, while $E$ and $F$ move betw
 - [The homogeneous polynomial module $V_n$](homogeneous-polynomial-module.md)
 - [The lowering string from a highest-weight vector in an irreducible module](highest-weight-string-basis.md)
 - [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](classification-of-irreducibles.md)
+- [Schur's lemma for finite-dimensional irreducible complex representations of a Lie algebra](schur-lemma-lie-algebra.md)
 - [The quadratic Casimir and its scalar on $V_n$](quadratic-casimir.md)
 - [Complete reducibility of finite-dimensional complex $\mathfrak{sl}_2$-modules](complete-reducibility.md)
 
