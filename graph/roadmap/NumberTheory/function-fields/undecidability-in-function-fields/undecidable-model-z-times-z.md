@@ -14,8 +14,8 @@ The existential theory of $\mathcal{S}$, the set of existential first-order sent
 
 ## Expansion
 
-- Define the positive-existential theory of a structure: the set of existential first-order sentences without negation in its language that are true in it (used without definition in Eisentraeger, 2004, proof of Proposition 2.2).
-- Prove that the positive-existential theory of the integers with addition and multiplication is undecidable (stated without proof in Eisentraeger, 2004, proof of Proposition 2.2).
+- Define the positive-existential theory of a structure: the set of existential first-order sentences without negation in its language that are true in it (used without proof in Eisentraeger, 2004, proof of Proposition 2.2).
+- Prove that the positive-existential theory of the integers with addition and multiplication is undecidable (used without proof in Eisentraeger, 2004, proof of Proposition 2.2).
 
 ## Sources
 
