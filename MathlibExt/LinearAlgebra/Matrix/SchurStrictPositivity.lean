@@ -44,7 +44,7 @@ noncomputable def schurComplement {m p : Type*} [Fintype m] [Fintype p]
 positive definite: `D` is the principal submatrix on the interior
 indices. This is the first step in deriving invertibility. -/
 theorem interior_posDef {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) : D.PosDef := by
   have h : ((Matrix.fromBlocks A B Bᵀ D).submatrix Sum.inr Sum.inr).PosDef :=
@@ -57,7 +57,7 @@ theorem interior_posDef {m p : Type*} [Fintype m] [Fintype p]
 /-- The exterior block of a positive-definite block matrix is itself
 positive definite, by the same principal-submatrix argument. -/
 theorem exterior_posDef {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) : A.PosDef := by
   have h : ((Matrix.fromBlocks A B Bᵀ D).submatrix Sum.inl Sum.inl).PosDef :=
@@ -71,7 +71,7 @@ theorem exterior_posDef {m p : Type*} [Fintype m] [Fintype p]
 is a unit (in fact nonzero) because `D` is positive definite. The leaf
 requires this to be derived from `hG`, never assumed. -/
 theorem interior_isUnit_det {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) : IsUnit D.det := by
   have hD : D.PosDef := interior_posDef hG
@@ -82,7 +82,7 @@ theorem interior_isUnit_det {m p : Type*} [Fintype m] [Fintype p]
 ring. This is the hypothesis shape that block-elimination results
 (such as the sibling elimination leaf) consume as `Invertible D`. -/
 theorem interior_isUnit {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) : IsUnit D := by
   exact (interior_posDef hG).isUnit
@@ -93,12 +93,11 @@ for block matrices once the derived invertibility of `D` is in hand;
 stated separately because the strict-positivity argument needs the
 Hermitian half of `PosDef` independently of the PSD criterion. -/
 theorem schurComplement_isHermitian {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) :
     (schurComplement A B D).IsHermitian := by
   have hD : D.PosDef := interior_posDef hG
-  letI := (interior_isUnit hG).invertible
   have h := (Matrix.IsHermitian.fromBlocks₂₂ A B hD.isHermitian).mp ?_
   · simpa [schurComplement] using h
   · simpa using hG.isHermitian
@@ -110,7 +109,7 @@ and `Invertible D`. The leaf explicitly warns that this alone is not
 the strict conclusion; `schurComplement_posDef` below is strictly
 stronger and is the headline. -/
 theorem schurComplement_posSemidef {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) :
     (schurComplement A B D).PosSemidef := by
@@ -127,7 +126,7 @@ invertibility of `D` derived from `hG` by the lemmas above. The proof
 must transfer strict positivity from the full quadratic form (via the
 Schur quadratic-form identity), not merely cite the PSD criterion. -/
 theorem schurComplement_posDef {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) :
     (schurComplement A B D).PosDef := by
