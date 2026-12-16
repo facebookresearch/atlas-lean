@@ -12,7 +12,7 @@ where a zero in the denominator corresponds to the value $\infty$ on the Riemann
 - [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Meromorphic functions in the unit disc](../../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphic extension permits poles, not finite values assigned by division by zero.
+- [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
 
 ## Proof depends on
 
