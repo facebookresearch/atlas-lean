@@ -19,8 +19,13 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
+- [Separably closed field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
   for varieties over a field
+
+## Proof depends on
+
+- [Taking nth roots when the exponent is nonzero in the field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/taking-nth-roots.md)
 
 ## Sources
 
