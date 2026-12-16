@@ -584,6 +584,49 @@ lemma test_superlevel_le (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
     _ ≤ (∑ w ∈ S, v w) + 0 := add_le_add hS hSc
     _ ≤ delta := by linarith [hbound]
 
+/-- For a PMF `Q` on a finite type `Ω` and any real-valued function `phi` on `Ω`,
+`betaOf Ω Q phi = 1 - alphaOf Ω Q phi`. -/
+private lemma betaOf_eq_one_sub_alphaOf (Ω : Type*) [Fintype Ω]
+    (Q : PMF Ω) (phi : Ω → ℝ) :
+    betaOf Ω Q phi = 1 - alphaOf Ω Q phi := by
+  have hpt : ∀ w : Ω, (Q w).toReal * (1 - phi w)
+      = (Q w).toReal - (Q w).toReal * phi w := fun w => by ring
+  simp only [betaOf, alphaOf, hpt, Finset.sum_sub_distrib]
+  rw [pmf_toReal_sum Ω Q]
+
+/-- Let `Ω` be a finite type with decidable equality, `P` and `Q` PMFs on `Ω`,
+and `c`, `delta` real numbers. If `Q(S) ≤ c * P(S) + delta` for every finite
+subset `S` of `Ω`, then `alphaOf Ω Q phi ≤ c * alphaOf Ω P phi + delta` for
+every `[0, 1]`-valued `phi : Ω → ℝ`. -/
+private lemma alphaOf_le_of_event_bound (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
+    (P Q : PMF Ω) (c delta : ℝ)
+    (hev : ∀ S : Finset Ω,
+      ∑ w ∈ S, (Q w).toReal ≤ c * ∑ w ∈ S, (P w).toReal + delta)
+    (phi : Ω → ℝ) (hphi : IsTest Ω phi) :
+    alphaOf Ω Q phi ≤ c * alphaOf Ω P phi + delta := by
+  set v : Ω → ℝ := fun w => (Q w).toReal - c * (P w).toReal with hv
+  set S : Finset Ω := Finset.univ.filter (fun w => 0 < v w) with hS
+  have hmem : ∀ w, w ∈ S ↔ 0 < v w := fun w => by
+    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
+  have hδ : ∑ w ∈ S, v w ≤ delta := by
+    have hexpand : ∑ w ∈ S, v w
+        = (∑ w ∈ S, (Q w).toReal) - c * (∑ w ∈ S, (P w).toReal) := by
+      simp only [hv, Finset.sum_sub_distrib]
+      congr 1
+      rw [Finset.mul_sum]
+    linarith [hexpand, hev S]
+  have hsum : ∑ w, phi w * v w ≤ delta :=
+    test_superlevel_le Ω phi hphi v delta S hmem hδ
+  have hform : ∑ w, phi w * v w = alphaOf Ω Q phi - c * alphaOf Ω P phi := by
+    have hpt : ∀ w : Ω, phi w * v w
+        = (Q w).toReal * phi w - c * ((P w).toReal * phi w) := by
+      intro w
+      simp only [hv]
+      ring
+    simp only [hpt, Finset.sum_sub_distrib, alphaOf]
+    rw [Finset.mul_sum]
+  linarith [hform, hsum]
+
 /-- H3 forward: the KOV pair condition implies the f-DP lower bound on the
 tradeoff function, on `0 ≤ alpha ≤ 1`. -/
 theorem kovpair_forward_tradeoff_ge (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
@@ -595,108 +638,26 @@ theorem kovpair_forward_tradeoff_ge (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
   have hE'0 : 0 ≤ Real.exp (-eps) := (Real.exp_pos _).le
   refine le_tradeoff Ω P Q alpha (fEpsDelta eps delta alpha) hα0 ?_
   intro phi hphi hαphi
-  set vA : Ω → ℝ := fun w => (Q w).toReal - Real.exp eps * (P w).toReal
-    with hvA
-  set SA : Finset Ω := Finset.univ.filter (fun w => 0 < vA w) with hSA
-  have hmemA : ∀ w, w ∈ SA ↔ 0 < vA w := fun w => by
-    simp only [hSA, Finset.mem_filter, Finset.mem_univ, true_and]
-  have hδA : ∑ w ∈ SA, vA w ≤ delta := by
-    have hQ := (hev SA).2
-    have hexpand : ∑ w ∈ SA, vA w
-        = (∑ w ∈ SA, (Q w).toReal)
-          - Real.exp eps * (∑ w ∈ SA, (P w).toReal) := by
-      simp only [hvA, Finset.sum_sub_distrib]
-      congr 1
-      rw [Finset.mul_sum]
-    linarith [hexpand, hQ]
-  have hAsum : ∑ w, phi w * vA w ≤ delta :=
-    test_superlevel_le Ω phi hphi vA delta SA hmemA hδA
-  have hβphi : betaOf Ω Q phi = 1 - ∑ w, (Q w).toReal * phi w := by
-    have hpt : ∀ w : Ω, (Q w).toReal * (1 - phi w)
-        = (Q w).toReal - (Q w).toReal * phi w := fun w => by ring
-    have hmass : ∑ w, (Q w).toReal = 1 := pmf_toReal_sum Ω Q
-    simp only [betaOf, hpt, Finset.sum_sub_distrib]
-    linarith [hmass]
-  have hαphi' : ∑ w, phi w * (P w).toReal = alphaOf Ω P phi := by
-    have hpt : ∀ w : Ω, phi w * (P w).toReal = (P w).toReal * phi w :=
-      fun w => mul_comm _ _
-    simp only [alphaOf, hpt]
-  have hAform : ∑ w, phi w * vA w
-      = (1 - betaOf Ω Q phi) - Real.exp eps * alphaOf Ω P phi := by
-    have hpt : ∀ w : Ω, phi w * vA w
-        = phi w * (Q w).toReal - Real.exp eps * (phi w * (P w).toReal) := by
-      intro w
-      simp only [hvA]
-      ring
-    have hqphi : ∑ w, phi w * (Q w).toReal = 1 - betaOf Ω Q phi := by
-      have hpt2 : ∀ w : Ω, phi w * (Q w).toReal = (Q w).toReal * phi w :=
-        fun w => mul_comm _ _
-      simp only [hpt2]
-      linarith [hβphi]
-    simp only [hpt, Finset.sum_sub_distrib]
-    have hfac : ∑ w, Real.exp eps * (phi w * (P w).toReal)
-        = Real.exp eps * (∑ w, phi w * (P w).toReal) := by
-      rw [Finset.mul_sum]
-    rw [hfac, hqphi, hαphi']
   have hA' : (1 - betaOf Ω Q phi) - Real.exp eps * alphaOf Ω P phi
       ≤ delta := by
-    rw [← hAform]
-    exact hAsum
+    have h := alphaOf_le_of_event_bound Ω P Q (Real.exp eps) delta
+      (fun S => (hev S).2) phi hphi
+    linarith [h, betaOf_eq_one_sub_alphaOf Ω Q phi]
   set psi : Ω → ℝ := fun w => 1 - phi w with hpsi_def
   have hpsi : IsTest Ω psi := by
     intro w
     obtain ⟨h0, h1⟩ := hphi w
     simp only [hpsi_def]
     constructor <;> linarith
-  set vB : Ω → ℝ := fun w => (P w).toReal - Real.exp eps * (Q w).toReal
-    with hvB
-  set SB : Finset Ω := Finset.univ.filter (fun w => 0 < vB w) with hSB
-  have hmemB : ∀ w, w ∈ SB ↔ 0 < vB w := fun w => by
-    simp only [hSB, Finset.mem_filter, Finset.mem_univ, true_and]
-  have hδB : ∑ w ∈ SB, vB w ≤ delta := by
-    have hP := (hev SB).1
-    have hexpand : ∑ w ∈ SB, vB w
-        = (∑ w ∈ SB, (P w).toReal)
-          - Real.exp eps * (∑ w ∈ SB, (Q w).toReal) := by
-      simp only [hvB, Finset.sum_sub_distrib]
-      congr 1
-      rw [Finset.mul_sum]
-    linarith [hexpand, hP]
-  have hBsum : ∑ w, psi w * vB w ≤ delta :=
-    test_superlevel_le Ω psi hpsi vB delta SB hmemB hδB
-  have hBform : ∑ w, psi w * vB w
-      = (1 - alphaOf Ω P phi) - Real.exp eps * betaOf Ω Q phi := by
-    have hpt : ∀ w : Ω, psi w * vB w
-        = psi w * (P w).toReal
-          - Real.exp eps * (psi w * (Q w).toReal) := by
-      intro w
-      simp only [hvB]
-      ring
-    have hpsiP : ∑ w, psi w * (P w).toReal = 1 - alphaOf Ω P phi := by
-      have hpt2 : ∀ w : Ω, psi w * (P w).toReal
-          = (P w).toReal - phi w * (P w).toReal := by
-        intro w
-        simp only [hpsi_def]
-        ring
-      have hmass : ∑ w, (P w).toReal = 1 := pmf_toReal_sum Ω P
-      simp only [hpt2, Finset.sum_sub_distrib]
-      rw [hmass, hαphi']
-    have hpsiQ : ∑ w, psi w * (Q w).toReal = betaOf Ω Q phi := by
-      have hpt2 : ∀ w : Ω, psi w * (Q w).toReal
-          = (Q w).toReal * (1 - phi w) := by
-        intro w
-        simp only [hpsi_def]
-        ring
-      simp only [hpt2, betaOf]
-    simp only [hpt, Finset.sum_sub_distrib]
-    have hfac : ∑ w, Real.exp eps * (psi w * (Q w).toReal)
-        = Real.exp eps * (∑ w, psi w * (Q w).toReal) := by
-      rw [Finset.mul_sum]
-    rw [hfac, hpsiP, hpsiQ]
   have hB' : (1 - alphaOf Ω P phi) - Real.exp eps * betaOf Ω Q phi
       ≤ delta := by
-    rw [← hBform]
-    exact hBsum
+    have h := alphaOf_le_of_event_bound Ω Q P (Real.exp eps) delta
+      (fun S => (hev S).1) psi hpsi
+    have hpsiP : alphaOf Ω P psi = 1 - alphaOf Ω P phi :=
+      betaOf_eq_one_sub_alphaOf Ω P phi
+    have hpsiQ : alphaOf Ω Q psi = betaOf Ω Q phi := rfl
+    rw [hpsiP, hpsiQ] at h
+    linarith [h]
   have hβ0 : 0 ≤ betaOf Ω Q phi := betaOf_nonneg Ω Q phi hphi
   have hii : 1 - delta - Real.exp eps * alpha ≤ betaOf Ω Q phi := by
     have hEα : Real.exp eps * alphaOf Ω P phi ≤ Real.exp eps * alpha :=
@@ -949,43 +910,14 @@ lemma pullbackTest_beta (Ω Ω2 : Type*) [Fintype Ω] [Fintype Ω2]
     betaOf Ω Q (pullbackTest Ω Ω2 k phi)
       = betaOf Ω2 (Q.bind k) phi := by
   have hone : ∀ w : Ω, 1 - pullbackTest Ω Ω2 k phi w
-      = ∑ y, (k w y).toReal * (1 - phi y) := by
-    intro w
-    have hmass : ∑ y, (k w y).toReal = 1 := pmf_toReal_sum Ω2 (k w)
-    have hpt : ∀ y : Ω2, (k w y).toReal * (1 - phi y)
-        = (k w y).toReal - (k w y).toReal * phi y := fun y => by ring
-    have hsum : ∑ y, (k w y).toReal * (1 - phi y)
-        = 1 - ∑ y, (k w y).toReal * phi y := by
-      simp only [hpt, Finset.sum_sub_distrib]
-      rw [hmass]
-    exact hsum.symm
-  have hLHS : betaOf Ω Q (pullbackTest Ω Ω2 k phi)
-      = ∑ w, ∑ y, (Q w).toReal * ((k w y).toReal * (1 - phi y)) := by
-    have hpt : ∀ w : Ω, (Q w).toReal * (1 - pullbackTest Ω Ω2 k phi w)
-        = ∑ y, (Q w).toReal * ((k w y).toReal * (1 - phi y)) := by
-      intro w
-      rw [hone w]
-      rw [Finset.mul_sum]
-    simp only [betaOf, hpt]
-  have hswap : (∑ w, ∑ y, (Q w).toReal * ((k w y).toReal * (1 - phi y)))
-      = ∑ y, ∑ w, (Q w).toReal * ((k w y).toReal * (1 - phi y)) :=
-    Finset.sum_comm
-  have hRHS : betaOf Ω2 (Q.bind k) phi
-      = ∑ y, ∑ w, (Q w).toReal * ((k w y).toReal * (1 - phi y)) := by
-    have hbind := pmf_bind_toReal Ω Ω2 Q k
-    have hpt : ∀ y : Ω2, ((Q.bind k) y).toReal * (1 - phi y)
-        = ∑ w, (Q w).toReal * ((k w y).toReal * (1 - phi y)) := by
-      intro y
-      rw [hbind y]
-      have hpt2 : ∀ w : Ω, (Q w).toReal * ((k w y).toReal * (1 - phi y))
-          = (1 - phi y) * ((Q w).toReal * (k w y).toReal) :=
-        fun w => by ring
-      simp only [hpt2]
-      rw [mul_comm]
-      rw [Finset.mul_sum]
-    simp only [betaOf, hpt]
-  rw [hLHS, hswap]
-  exact hRHS.symm
+      = pullbackTest Ω Ω2 k (fun y => 1 - phi y) w := fun w =>
+    (betaOf_eq_one_sub_alphaOf Ω2 (k w) phi).symm
+  have hpull : betaOf Ω Q (pullbackTest Ω Ω2 k phi)
+      = alphaOf Ω Q (pullbackTest Ω Ω2 k (fun y => 1 - phi y)) := by
+    simp only [betaOf, alphaOf, hone]
+  have hcompl : alphaOf Ω2 (Q.bind k) (fun y => 1 - phi y)
+      = betaOf Ω2 (Q.bind k) phi := rfl
+  rw [hpull, pullbackTest_alpha Ω Ω2 Q k (fun y => 1 - phi y), hcompl]
 
 /-- H4 post-processing: pushing both distributions through a channel can only
 increase the tradeoff function, on `0 ≤ alpha ≤ 1`. -/

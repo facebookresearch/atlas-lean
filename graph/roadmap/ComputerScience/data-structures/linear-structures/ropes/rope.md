@@ -4,7 +4,7 @@ A *rope* with chunk bound $B \ge 1$ is a binary tree representing a sequence: ea
 
 ## Depends on
 
-- [AVL balance invariant](../../search-trees/avl-tree/balanced.md)
+- [AVL balance invariant](../../binary-search-trees-and-balanced-trees/avl-tree/balanced.md)
 
 ## Sources
 

@@ -104,7 +104,8 @@ local notation "vtpfSet" n:max =>
 set_option quotPrecheck false in
 /-- Statistic encoding of `f : Fin n → Fin n`: `compare a_i a_{i+1}` for `i ∈ [n-1]`. -/
 local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
-  compare (f ⟨i.val, by have := i.isLt; omega⟩) (f ⟨i.val + 1, by have := i.isLt; omega⟩)
+  compare (f ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le n 1)⟩)
+    (f ⟨i.val + 1, Nat.lt_sub_iff_add_lt.mp i.isLt⟩)
 
 set_option quotPrecheck false in
 /-- `w` has the form `A*T*`. -/

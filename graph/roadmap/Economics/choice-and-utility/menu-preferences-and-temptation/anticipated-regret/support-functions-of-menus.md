@@ -19,4 +19,4 @@ $p^*$ is the uniform lottery.
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix A, Lemma 6 (p. 289). The singleton identity in part 3 is by definition; the uniform case and part 4 are Lemma 6(3). Part 1 is Lemma 6, part 2 (cited by Sarver to Rockafellar (1970) and Schneider (1993, Theorem 1.7.5)). Part 2 is used by Sarver in Appendix C.4 ($\sigma_{A \cup B} - \sigma_A = \max(\sigma_B - \sigma_A, 0)$).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix A, Lemma 6 (p. 289). Parts 3–4 follow Lemma 6, part 3, and are proved as above. Part 1 is Lemma 6, part 2 (cited by Sarver to Rockafellar (1970) and Schneider (1993, Theorem 1.7.5)). Part 2 is used by Sarver in Appendix C.4 ($\sigma_{A \cup B} - \sigma_A = \max(\sigma_B - \sigma_A, 0)$). (not read; unverified)

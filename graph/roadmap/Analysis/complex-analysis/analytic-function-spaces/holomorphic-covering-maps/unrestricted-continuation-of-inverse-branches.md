@@ -1,9 +1,10 @@
 # Every local inverse sheet continues along every path in the base
 
-Let $p:E\to B$ be a holomorphic covering map with $E$ open in $\mathbb C$ and $B$ a plane domain. For each $b\in B$ and each $e\in p^{-1}(b)$ there is a holomorphic inverse branch near $b$ taking $b$ to $e$. That branch admits analytic continuation along every continuous path in $B$ starting at $b$: it can be followed by local holomorphic inverses agreeing near consecutive transition points. This does not require that different paths to the same endpoint give the same inverse value.
+Let $p:E\to B$ be a holomorphic covering map with $E$ open in $\mathbb C$ and $B$ a plane domain. For each $b\in B$ and each $e\in p^{-1}(b)$ there is an open disc $D\subset B$ about $b$ and a holomorphic $g:D\to E$ with $p\circ g=\mathrm{id}_D$ and $g(b)=e$. That branch admits analytic continuation along every continuous path in $B$ starting at $b$: one obtains a chain of local inverse elements agreeing across the transition points in a finite path subdivision. This does not require that different paths to the same endpoint give the same inverse value.
 
 ## Depends on
 
+- [Analytic continuation along a curve](../analytic-continuation-and-monodromy/analytic-continuation-along-a-curve.md)
 - [Holomorphic covering maps and universal covers of plane domains](holomorphic-covering-map.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
