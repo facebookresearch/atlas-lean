@@ -57918,6 +57918,7 @@
 "Cslib.MachineLearning.OnlineConvexLowerBound.regret": "1a6a7f8b235a6ce2",
 "Cslib.MachineLearning.OnlineExperts.Policy": "1fce5e2a0330f0ae",
 "Cslib.MachineLearning.OnlineExperts.bestLoss": "2e84bf3bad66d920",
+"Cslib.MachineLearning.OnlineExperts.cyclic_regret_le": "085bcca817517e1d",
 "Cslib.MachineLearning.OnlineExperts.decision": "f850e05eb34103ee",
 "Cslib.MachineLearning.OnlineExperts.decision_congr": "d697bf26c5e8f9aa",
 "Cslib.MachineLearning.OnlineExperts.externalRegret_decisions": "111320cce41ee3c3",

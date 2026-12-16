@@ -36,3 +36,4 @@
 - [Decision congr](decision-congr.md)
 - [Leaders nonempty](leaders-nonempty.md)
 - [External Regret decisions](external-regret-decisions.md)
+- [Cyclic policies](cyclic-policies/README.md)
