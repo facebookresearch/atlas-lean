@@ -38,4 +38,4 @@ high probability, and that its regret still grows exponentially with $D$ (p. 6).
 
 ## Sources
 
-- P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 4, Theorem 2 (p. 5) and its proof (pp. 5–6). The page states the bound that the proof establishes, before its closed form, and holds for any rule among tied children, since the proof uses only that the chosen leaf has a largest bound.
+- P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 4, Theorem 2 (p. 5) and its proof (pp. 5–6). The page states the bound that the proof establishes, before its closed form, for any rule among tied children.

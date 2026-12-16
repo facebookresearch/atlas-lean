@@ -44,5 +44,5 @@ The source states this without proof.
 ## Sources
 
 - P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 1, Algorithm 1 (p. 2), and the binary tree of depth $D$, the leaf rewards in $[0, 1]$, the node values, the counts, the empirical means and the pseudo-regret (pp. 3–4).
-  - **The rewards.** The source says that the successive visits of the leaves give i.i.d. rewards, writes $x_{j,s}$ for the $s$-th reward of leaf $j$, and uses that the leaf of round $t$ is determined by the earlier rewards (p. 3); the reward-stack model is that setting.
-  - **Ties and unvisited nodes.** Algorithm 1 takes a child of largest bound and allows any child among ties (p. 2), so it fixes no rule among tied children. Its bounds are not defined at a node with no visit; the page gives such a node the bound $+\infty$, so that at every node both children are visited once before two finite bounds are compared there.
+  - **The rewards.** The source's leaves give i.i.d. rewards on successive visits, and the leaf of a round depends only on earlier rewards (p. 3); the page states this as the reward-stack model.
+  - **Ties and unvisited nodes.** The page allows any child among ties, as Algorithm 1 does (p. 2), and gives an unvisited node, whose bound the source leaves undefined, the bound $+\infty$.
