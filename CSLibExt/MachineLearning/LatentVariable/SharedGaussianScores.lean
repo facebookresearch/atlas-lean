@@ -285,7 +285,7 @@ theorem conditional_second_moment (k l : Fin q) : ∀ᵐ x ∂m.columnLaw.map m.
   exact sub_eq_iff_eq_add.mp hc
 
 private theorem setIntegral_column {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [CompleteSpace F] {n : ℕ} (j : Fin (n + 1))
+    {n : ℕ} (j : Fin (n + 1))
     (g : EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d) → F)
     (hg : Integrable g m.columnLaw) {B : Set (Fin (n + 1) → EuclideanSpace ℝ (Fin d))}
     (hB : MeasurableSet B) :
