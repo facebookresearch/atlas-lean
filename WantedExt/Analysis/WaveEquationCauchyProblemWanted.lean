@@ -18,12 +18,13 @@ namespace MathlibExt.Analysis.WaveEquationCauchyProblemWanted
 
 open MetaMathlibExt
 
-/-- The predicate characterizing classical solutions of the Cauchy problem for the wave
-equation on the line, with initial displacement `f`, initial velocity `g`, and forcing `h`.
-A candidate `u` qualifies exactly when it is twice continuously differentiable on all of
-`ℝ²`, satisfies `u_tt = u_xx + h` everywhere, and has the prescribed initial data.
-Coordinate `0` is time and coordinate `1` is position. Time ranges over all real numbers,
-including negative times. Taking `h = fun _ => 0` gives the homogeneous wave equation.
+/-- **Classical solution of the Cauchy problem for the wave equation on the line.** For
+initial displacement $f$, initial velocity $g$ and forcing $h$, a function $u(t, x)$ on
+$\mathbb{R}^2$ is a classical solution exactly when it is twice continuously differentiable on
+all of $\mathbb{R}^2$, satisfies $u_{tt} = u_{xx} + h$ everywhere, and has the prescribed initial
+data $u(0, x) = f(x)$ and $u_t(0, x) = g(x)$ for every $x$. The first coordinate is time and the
+second is position. Time ranges over all real numbers, including negative times. Taking $h = 0$
+gives the homogeneous wave equation.
 
 Source: B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of
 California San Diego, June 9, 2003, §37.1, Eq. (37.12), p. 791, Eq. (37.14), p. 793,
