@@ -6,8 +6,11 @@ $$E_\Lambda=\left\{x\in\mathbb R^d:\sum_{j=1}^d x_j^2/a_j^2<\Lambda/\pi^2\right\
 
 Then $N_D(\Lambda)$ counts integer points of $E_\Lambda$ with every coordinate strictly positive, whereas $N_N(\Lambda)$ counts those with every coordinate nonnegative. Neither count includes a point on the ellipsoidal level surface. The Neumann origin is counted precisely when $\Lambda>0$.
 
+$N_D$ uses the Dirichlet spectrum of the open box. For $N_N$ the eigenvalues, with multiplicity, are those of the self-adjoint operator of the form $v\mapsto\int_B |\nabla v|^2$ on $H^1(B)$. The count in each case is strict at the threshold.
+
 ## Depends on
 
+- [Dirichlet spectrum of an open set](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Eigenvalue counting function](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/counting-function.md)

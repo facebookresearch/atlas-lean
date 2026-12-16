@@ -4,10 +4,11 @@ Let $d\ge1$ be an integer. On the box $B=\prod_{j=1}^{d}(0,a_j)$, with $a_j>0$, 
 
 $$u_m(x)=\prod_{j=1}^{d}\sin(\pi m_j x_j/a_j),\qquad \lambda_m=\pi^2\sum_{j=1}^{d}m_j^2/a_j^2,\qquad m\in\{1,2,\ldots\}^d.$$
 
-Each index labels a mode, even when two indices give the same eigenvalue. The displayed functions are not normalized.
+The functions are smooth on the closed box, vanish on every face, and satisfy $-\Delta u_m=\lambda_m u_m$. They form an orthogonal basis of $L^2(B)$ without normalization, so the Dirichlet spectrum has one entry for each index.
 
 ## Depends on
 
+- [Dirichlet spectrum of an open set](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 

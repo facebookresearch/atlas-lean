@@ -4,7 +4,7 @@ Let $d\ge1$ be an integer. On $B=\prod_{j=1}^{d}(0,a_j)$ with positive side leng
 
 $$u_m(x)=\prod_{j=1}^{d}\cos(\pi m_j x_j/a_j),\qquad \lambda_m=\pi^2\sum_{j=1}^{d}m_j^2/a_j^2,\qquad m\in\{0,1,2,\ldots\}^d.$$
 
-Zero indices are allowed separately in each coordinate. The all-zero index gives the constant mode at eigenvalue zero.
+The functions are smooth on the closed box, have zero normal derivative on each face, and satisfy $-\Delta u_m=\lambda_m u_m$. They form an orthogonal basis of $L^2(B)$; the Neumann spectrum has one entry for each index, including repeats. Zero indices are allowed separately in each coordinate. The all-zero index gives the constant mode at eigenvalue zero.
 
 ## Depends on
 
