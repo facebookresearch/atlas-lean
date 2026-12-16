@@ -222,11 +222,13 @@ existence nor uniqueness of solutions.
 
 Source: L. Kurowski, A. L. Krause, H. Mizuguchi, P. Grindrod, and R. A. Van Gorder,
 "Two-species migration and clustering in two-dimensional domains", Bulletin of Mathematical
-Biology 79 (2017), 2302–2333, https://doi.org/10.1007/s11538-017-0331-0: the model, Eqs. (5)–(8)
-(p. 2305); the fecundities, Eq. (9), and the case $\varepsilon_i = 0$ (p. 2306); the Neumann
+Biology 79 (2017), 2302–2333, https://doi.org/10.1007/s11538-017-0331-0 (not read; unverified): the
+model, Eqs. (5)–(8) (p. 2305); the fecundities, Eq. (9), and the case $\varepsilon_i = 0$ (p. 2306);
+the Neumann
 conditions (11), the no-flux identity (12) and the three interaction types (§3, stated there for
-spatially constant resources), p. 2307. Item 4 (population balance) is derived here and is not
-a result of the source; the $C^1$ boundary and the $C^2$ regularity are this statement's own
+spatially constant resources (not read; unverified)), p. 2307. Item 4 (population balance) is
+derived here and is not a result of the source (not read; unverified); the $C^1$ boundary and the
+$C^2$ regularity are this statement's own
 conventions. -/
 theorem grindrodFitnessGradientDispersal
     (Ω : Set Plane) (n : Plane → Plane) (p : Parameters)

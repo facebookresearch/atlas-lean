@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C$ be open and $\Gamma$ a finite integer combination of c
 
 $$z\longmapsto\int_\Gamma\psi(z,w)\,dw$$
 
-is holomorphic on $U$. The chain is fixed independently of $z$; holomorphy in $w$ and closedness of the paths are not required.
+is holomorphic on $U$. Writing $\Gamma=\sum_j n_j\gamma_j$, with each path parametrized on $[a_j,b_j]$, its integral means $\sum_j n_j\int_{a_j}^{b_j}\psi(z,\gamma_j(t))\gamma_j^{\prime}(t)\,dt$ summed over the smooth pieces (Lebl, Definitions 3.1.3 and 3.1.9, pp. 53, 58). The chain is fixed independently of $z$; holomorphy in $w$ and closedness of the paths are not required.
 
 ## Depends on
 
