@@ -22,7 +22,9 @@ Then $u\in C^2(\mathbb R\times\mathbb R^3)$, $u_{tt}=\Delta_xu$, $u(0,x)=f(x)$ a
 
 ## Expansion
 
-Attach the Fourier transform of sphere area measure (Driver, Example 32.19, p. 693) and the transformed wave equation (33.16), p. 711, used in the first proof of Proposition 33.4.
+- Prove that the surface measure $\sigma_t$ on the sphere of radius $t > 0$ about $0$ in $\mathbb R^3$ has Fourier transform $\hat\sigma_t(\xi) = \int e^{-ix\cdot\xi}\, d\sigma_t(x) = 4\pi t \sin(t|\xi|)/|\xi|$ (Driver, 2003, Example 32.19, p. 693).
+- Prove that for $g \in C^2_c(\mathbb R^3)$ the spatial Fourier transform of $x \mapsto t M_t g(x)$ is $\hat g(\xi) \sin(t|\xi|)/|\xi|$ (Driver, 2003, first proof of Proposition 33.4, pp. 713–714).
+- Prove that $\hat u(t, \xi) = \hat g(\xi) \sin(t|\xi|)/|\xi|$ satisfies $\partial_t^2 \hat u + |\xi|^2 \hat u = 0$ with $\hat u(0, \xi) = 0$ and $\partial_t \hat u(0, \xi) = \hat g(\xi)$, the transformed wave equation (Driver, 2003, first proof of Proposition 33.4, p. 714).
 
 ## Sources
 
