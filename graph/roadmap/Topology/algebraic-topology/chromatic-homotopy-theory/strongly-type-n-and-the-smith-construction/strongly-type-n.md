@@ -19,8 +19,8 @@ None.
 
 ## Expansion
 
-- Define the Margolis homology groups $H_*(Y;P_t^s)$ and $H_*(Y;Q_i)$ for the operations in condition 1 (Ravenel, §6.2).
-- Define the operations $Q_i$ at $p=2$ (Ravenel, Definition 6.2.3).
+- Define the Margolis homology groups: $H_*(Y;Q_i)$, and at $p=2$ also $H_*(Y;P_t^s)$, is the homology of $H^*(Y)$ with boundary multiplication by that operation, which squares to $0$; at odd $p$, $H_*(Y;P_t^s)$ is the homology of $M^+\oplus M^-$, two copies of $M=H^*(Y)$, with $d(m^+)=(P_t^sm)^-$ and $d(m^-)=((P_t^s)^{p-1}m)^+$, which squares to $0$ since $(P_t^s)^p=0$ (Ravenel, 1992, Section 6.2, Definition 6.2.1).
+- Define $P_t^s$, for $t>s\ge0$, as the dual of $\xi_t^{p^s}$ in the monomial basis of the dual Steenrod algebra, and $Q_i$ as the dual of $\tau_i$ for odd $p$ and as $P^0_{i+1}$ for $p=2$ (Ravenel, 1992, Section 6.2).
 
 ## Sources
 
