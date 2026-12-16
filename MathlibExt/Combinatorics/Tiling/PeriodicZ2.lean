@@ -417,7 +417,7 @@ private lemma periods_comp_equiv {A : Type*} (f : G → A) (e : G ≃+ G)
 private lemma periodic_retile_piece {ι : Type*} [Fintype ι]
     (v : ι → G) (D E : G → ℕ) (p : G) (hp : p ≠ 0)
     (hD : Function.Periodic D p) (hEf : (periods E).FiniteIndex)
-    (hD1 : ∀ x, D x ≤ 1) (hE1 : ∀ x, E x ≤ 1)
+    (hD1 : ∀ x, D x ≤ 1)
     (hcov : ∀ x, ∑ i, D (x - v i) = E x) :
     ∃ D' : G → ℕ, (periods D').FiniteIndex ∧ ∀ x, ∑ i, D' (x - v i) = E x := by
   classical
@@ -428,13 +428,6 @@ private lemma periodic_retile_piece {ι : Type*} [Fintype ι]
     intro x
     dsimp [D₁]
     rw [← hep, map_add, e.symm_apply_apply, hD]
-  have hE₁ : Function.Periodic E₁ (m, 0) := by
-    intro x
-    dsimp [E₁]
-    rw [← hep, map_add, e.symm_apply_apply, ← hcov, ← hcov]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [add_sub_right_comm, hD]
   have hc₁ (x : G) : ∑ i, D₁ (x - e (v i)) = E₁ x := by
     simpa only [D₁, E₁, Function.comp_def, map_sub, e.symm_apply_apply] using hcov (e.symm x)
   obtain ⟨d, hdf, hdcov⟩ := periodic_strip_retile (fun i => e (v i)) D₁ E₁ m hm hD₁
@@ -477,7 +470,7 @@ private lemma total_periodic_nat {ι : Type*} [Fintype ι]
     exact he.trans hh
   have hd (i : T) : ∃ d : G → ℕ, (periods d).FiniteIndex ∧
       ∀ x, ∑ j, d (x - v j) = E i x :=
-    periodic_retile_piece v (u i) (E i) (p i) (hp i) (hu i) (hEfin i) (hu1 i) (hE1 i) (fun _ => rfl)
+    periodic_retile_piece v (u i) (E i) (p i) (hp i) (hu i) (hEfin i) (hu1 i) (fun _ => rfl)
   choose d hdf hdc using hd
   let f : G → ℕ := fun x => ∑ i, d i x
   have hf : (periods f).FiniteIndex := by
