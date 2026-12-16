@@ -84,41 +84,14 @@ private theorem threeGap_fract_neg (α : ℝ) (hα : Irrational α) {m : ℤ} (h
 private theorem threeGap_fract_add_of_lt_one (α : ℝ) (a b : ℤ)
     (h : threeGap_fract α a + threeGap_fract α b < 1) :
     threeGap_fract α (a + b) = threeGap_fract α a + threeGap_fract α b := by
-  calc
-    threeGap_fract α (a + b) =
-        Int.fract (((a : ℝ) * α) + ((b : ℝ) * α)) := by
-      unfold threeGap_fract
-      congr 2
-      push_cast
-      ring
-    _ = Int.fract (threeGap_fract α a + threeGap_fract α b) := by
-      symm
-      exact Int.fract_fract_add_fract _ _
-    _ = threeGap_fract α a + threeGap_fract α b := by
-      rw [Int.fract_eq_self]
-      exact ⟨add_nonneg (Int.fract_nonneg _) (Int.fract_nonneg _), h⟩
+  simp only [threeGap_fract, Int.cast_add, add_mul]
+  exact Int.fract_add_eq_add_iff.mpr h
 
 private theorem threeGap_fract_add_of_one_le (α : ℝ) (a b : ℤ)
     (h : 1 ≤ threeGap_fract α a + threeGap_fract α b) :
     threeGap_fract α (a + b) = threeGap_fract α a + threeGap_fract α b - 1 := by
-  have ha : threeGap_fract α a < 1 := Int.fract_lt_one _
-  have hb : threeGap_fract α b < 1 := Int.fract_lt_one _
-  calc
-    threeGap_fract α (a + b) =
-        Int.fract (((a : ℝ) * α) + ((b : ℝ) * α)) := by
-      unfold threeGap_fract
-      congr 2
-      push_cast
-      ring
-    _ = Int.fract (threeGap_fract α a + threeGap_fract α b) := by
-      symm
-      exact Int.fract_fract_add_fract _ _
-    _ = Int.fract (threeGap_fract α a + threeGap_fract α b - 1) := by
-      symm
-      exact Int.fract_sub_one _
-    _ = threeGap_fract α a + threeGap_fract α b - 1 := by
-      rw [Int.fract_eq_self]
-      constructor <;> linarith
+  simp only [threeGap_fract, Int.cast_add, add_mul]
+  exact Int.fract_add_eq_add_sub_one_iff.mpr h
 
 private theorem threeGap_fract_sub_of_le (α : ℝ) (a b : ℤ)
     (h : threeGap_fract α b ≤ threeGap_fract α a) :
@@ -189,6 +162,20 @@ private theorem threeGap_exists_extrema (n : ℕ) (hn : 2 ≤ n) (α : ℝ) :
     fun m hm hmn => humin m (Finset.mem_Ico.mpr ⟨hm, hmn⟩),
     fun m hm hmn => hvmax m (Finset.mem_Ico.mpr ⟨hm, hmn⟩)⟩
 
+/-- If the fractional parts of $a\alpha$ and $b\alpha$ sum to less than one, for natural numbers
+$a$ and $b$, then the fractional part of $(a+b)\alpha$ is their sum. -/
+private theorem threeGap_natFract_add_of_lt_one (α : ℝ) (a b : ℕ)
+    (h : threeGap_natFract α a + threeGap_natFract α b < 1) :
+    threeGap_natFract α (a + b) = threeGap_natFract α a + threeGap_natFract α b := by
+  simpa [threeGap_natFract] using threeGap_fract_add_of_lt_one α (a : ℤ) (b : ℤ) h
+
+/-- If the fractional parts of $a\alpha$ and $b\alpha$ sum to at least one, for natural numbers
+$a$ and $b$, then the fractional part of $(a+b)\alpha$ is their sum minus one. -/
+private theorem threeGap_natFract_add_of_one_le (α : ℝ) (a b : ℕ)
+    (h : 1 ≤ threeGap_natFract α a + threeGap_natFract α b) :
+    threeGap_natFract α (a + b) = threeGap_natFract α a + threeGap_natFract α b - 1 := by
+  simpa [threeGap_natFract] using threeGap_fract_add_of_one_le α (a : ℤ) (b : ℤ) h
+
 private theorem threeGap_extrema_sum_ge (n u v : ℕ) (α : ℝ) (hα : Irrational α)
     (hu : 1 ≤ u) (hv : 1 ≤ v)
     (humin : ∀ m : ℕ, 1 ≤ m → m < n →
@@ -203,19 +190,11 @@ private theorem threeGap_extrema_sum_ge (n u v : ℕ) (α : ℝ) (hα : Irration
   have hfu_pos : 0 < threeGap_natFract α u := Int.fract_intCast_mul_pos_of_irrational hα hu0
   have hfv_lt : threeGap_natFract α v < 1 := Int.fract_lt_one _
   by_cases hlt : threeGap_natFract α u + threeGap_natFract α v < 1
-  · have hadd : threeGap_natFract α (u + v) =
-        threeGap_natFract α u + threeGap_natFract α v := by
-      simpa [threeGap_natFract] using
-        threeGap_fract_add_of_lt_one α (u : ℤ) (v : ℤ) hlt
-    have hmax := hvmax (u + v) huv_pos huv_lt
-    rw [hadd] at hmax
+  · have hmax := hvmax (u + v) huv_pos huv_lt
+    rw [threeGap_natFract_add_of_lt_one α u v hlt] at hmax
     linarith
-  · have hadd : threeGap_natFract α (u + v) =
-        threeGap_natFract α u + threeGap_natFract α v - 1 := by
-      simpa [threeGap_natFract] using
-        threeGap_fract_add_of_one_le α (u : ℤ) (v : ℤ) (le_of_not_gt hlt)
-    have hmin := humin (u + v) huv_pos huv_lt
-    rw [hadd] at hmin
+  · have hmin := humin (u + v) huv_pos huv_lt
+    rw [threeGap_natFract_add_of_one_le α u v (le_of_not_gt hlt)] at hmin
     linarith
 
 private theorem threeGap_forward_lower (n u k : ℕ) (α : ℝ) (hα : Irrational α)
@@ -235,13 +214,9 @@ private theorem threeGap_forward_lower (n u k : ℕ) (α : ℝ) (hα : Irrationa
       lt_of_not_ge hlower
     have hsum : 1 ≤ threeGap_natFract α (k - j) + threeGap_natFract α u := by
       linarith
-    have hadd : threeGap_natFract α ((k - j) + u) =
-        threeGap_natFract α (k - j) + threeGap_natFract α u - 1 := by
-      simpa [threeGap_natFract] using
-        threeGap_fract_add_of_one_le α ((k - j : ℕ) : ℤ) (u : ℤ) hsum
     have hmin := humin ((k - j) + u) (by omega) (by omega)
     have hfrac_lt : threeGap_natFract α (k - j) < 1 := Int.fract_lt_one _
-    rw [hadd] at hmin
+    rw [threeGap_natFract_add_of_one_le α (k - j) u hsum] at hmin
     linarith
 
 private theorem threeGap_backward_lower (n v k : ℕ) (α : ℝ) (hα : Irrational α)
@@ -262,15 +237,11 @@ private theorem threeGap_backward_lower (n v k : ℕ) (α : ℝ) (hα : Irration
       lt_of_not_ge hlower
     have hsum : threeGap_natFract α v + threeGap_natFract α (j - k) < 1 := by
       linarith
-    have hadd : threeGap_natFract α (v + (j - k)) =
-        threeGap_natFract α v + threeGap_natFract α (j - k) := by
-      simpa [threeGap_natFract] using
-        threeGap_fract_add_of_lt_one α (v : ℤ) ((j - k : ℕ) : ℤ) hsum
     have hmax := hvmax (v + (j - k)) (by omega) (by omega)
     have hm0 : ((j - k : ℕ) : ℤ) ≠ 0 := by exact_mod_cast (by omega : j - k ≠ 0)
     have hmpos : 0 < threeGap_natFract α (j - k) :=
       Int.fract_intCast_mul_pos_of_irrational hα hm0
-    rw [hadd] at hmax
+    rw [threeGap_natFract_add_of_lt_one α v (j - k) hsum] at hmax
     linarith
 
 private theorem threeGap_middle_fract_lt (n u v k : ℕ) (α : ℝ) (hα : Irrational α)
@@ -314,17 +285,11 @@ private theorem threeGap_middle_lower (n u v k : ℕ) (α : ℝ)
     have hsum : 1 ≤
         threeGap_natFract α (j - k) + threeGap_natFract α (u - (j - k)) := by
       by_contra h
-      have hadd : threeGap_natFract α ((j - k) + (u - (j - k))) =
-          threeGap_natFract α (j - k) + threeGap_natFract α (u - (j - k)) := by
-        simpa [threeGap_natFract] using threeGap_fract_add_of_lt_one α
-          ((j - k : ℕ) : ℤ) ((u - (j - k) : ℕ) : ℤ) (lt_of_not_ge h)
+      have hadd := threeGap_natFract_add_of_lt_one α (j - k) (u - (j - k)) (lt_of_not_ge h)
       have hnonneg : 0 ≤ threeGap_natFract α (u - (j - k)) := Int.fract_nonneg _
       rw [show (j - k) + (u - (j - k)) = u by omega] at hadd
       linarith
-    have hadd : threeGap_natFract α ((j - k) + (u - (j - k))) =
-        threeGap_natFract α (j - k) + threeGap_natFract α (u - (j - k)) - 1 := by
-      simpa [threeGap_natFract] using threeGap_fract_add_of_one_le α
-        ((j - k : ℕ) : ℤ) ((u - (j - k) : ℕ) : ℤ) hsum
+    have hadd := threeGap_natFract_add_of_one_le α (j - k) (u - (j - k)) hsum
     have hmax := hvmax (u - (j - k)) (by omega) (by omega)
     rw [show (j - k) + (u - (j - k)) = u by omega] at hadd
     linarith
@@ -339,17 +304,12 @@ private theorem threeGap_middle_lower (n u v k : ℕ) (α : ℝ)
     have hsum : threeGap_natFract α (k - j) +
         threeGap_natFract α (v - (k - j)) < 1 := by
       by_contra h
-      have hadd : threeGap_natFract α ((k - j) + (v - (k - j))) =
-          threeGap_natFract α (k - j) + threeGap_natFract α (v - (k - j)) - 1 := by
-        simpa [threeGap_natFract] using threeGap_fract_add_of_one_le α
-          ((k - j : ℕ) : ℤ) ((v - (k - j) : ℕ) : ℤ) (le_of_not_gt h)
+      have hadd :=
+        threeGap_natFract_add_of_one_le α (k - j) (v - (k - j)) (le_of_not_gt h)
       have hlt : threeGap_natFract α (v - (k - j)) < 1 := Int.fract_lt_one _
       rw [show (k - j) + (v - (k - j)) = v by omega] at hadd
       linarith
-    have hadd : threeGap_natFract α ((k - j) + (v - (k - j))) =
-        threeGap_natFract α (k - j) + threeGap_natFract α (v - (k - j)) := by
-      simpa [threeGap_natFract] using threeGap_fract_add_of_lt_one α
-        ((k - j : ℕ) : ℤ) ((v - (k - j) : ℕ) : ℤ) hsum
+    have hadd := threeGap_natFract_add_of_lt_one α (k - j) (v - (k - j)) hsum
     have hmin := humin (v - (k - j)) (by omega) (by omega)
     rw [show (k - j) + (v - (k - j)) = v by omega] at hadd
     linarith

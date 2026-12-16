@@ -145,22 +145,28 @@ private lemma ch6Entry14_apos (m : ℕ) : 0 < ch6Entry14_aterm m := by
   unfold ch6Entry14_aterm
   positivity
 
-private lemma ch6Entry14_cterm_real (m : ℕ) (u : ℝ) :
-    ch6Entry14_rterm m u = (ch6Entry14_cterm m (u : ℂ)).re := by
-  have ha : (ch6Entry14_aterm m : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (ne_of_gt (ch6Entry14_apos m))
-  have hminus : (u : ℂ) - Complex.I * ch6Entry14_aterm m ≠ 0 := by
-    intro h
+/-- For real `u`, both `u - i·aₘ` and `u + i·aₘ` are nonzero, since their imaginary parts
+`∓aₘ` are nonzero. -/
+private lemma ch6Entry14_sub_add_I_mul_ne_zero (m : ℕ) (u : ℝ) :
+    (u : ℂ) - Complex.I * ch6Entry14_aterm m ≠ 0 ∧
+      (u : ℂ) + Complex.I * ch6Entry14_aterm m ≠ 0 := by
+  constructor
+  · intro h
     have him := congr_arg Complex.im h
     simp only [sub_im, ofReal_im, mul_im, I_re, mul_zero, I_im, ofReal_re,
       one_mul, zero_add, zero_sub, zero_im, neg_eq_zero] at him
     exact (ne_of_gt (ch6Entry14_apos m)) him
-  have hplus : (u : ℂ) + Complex.I * ch6Entry14_aterm m ≠ 0 := by
-    intro h
+  · intro h
     have him := congr_arg Complex.im h
     simp only [add_im, ofReal_im, mul_im, I_re, mul_zero, I_im, ofReal_re,
       one_mul, zero_add, zero_im] at him
     exact (ne_of_gt (ch6Entry14_apos m)) him
+
+private lemma ch6Entry14_cterm_real (m : ℕ) (u : ℝ) :
+    ch6Entry14_rterm m u = (ch6Entry14_cterm m (u : ℂ)).re := by
+  have ha : (ch6Entry14_aterm m : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (ne_of_gt (ch6Entry14_apos m))
+  obtain ⟨hminus, hplus⟩ := ch6Entry14_sub_add_I_mul_ne_zero m u
   have hden : (u : ℂ) ^ 2 + (ch6Entry14_aterm m : ℂ) ^ 2 ≠ 0 := by
     have heq : (u : ℂ) ^ 2 + (ch6Entry14_aterm m : ℂ) ^ 2 =
         ((u ^ 2 + ch6Entry14_aterm m ^ 2 : ℝ) : ℂ) := by
@@ -199,18 +205,7 @@ private lemma ch6Entry14_cderiv_zero_real (m : ℕ) (u : ℝ) :
 
 private lemma ch6Entry14_hasDerivAt_cderiv (m k : ℕ) (u : ℝ) :
     HasDerivAt (ch6Entry14_ctermDeriv m k) (ch6Entry14_ctermDeriv m (k + 1) (u : ℂ)) (u : ℂ) := by
-  have hminus : (u : ℂ) - Complex.I * ch6Entry14_aterm m ≠ 0 := by
-    intro h
-    have him := congr_arg Complex.im h
-    simp only [sub_im, ofReal_im, mul_im, I_re, mul_zero, I_im, ofReal_re,
-      one_mul, zero_add, zero_sub, zero_im, neg_eq_zero] at him
-    exact (ne_of_gt (ch6Entry14_apos m)) him
-  have hplus : (u : ℂ) + Complex.I * ch6Entry14_aterm m ≠ 0 := by
-    intro h
-    have him := congr_arg Complex.im h
-    simp only [add_im, ofReal_im, mul_im, I_re, mul_zero, I_im, ofReal_re,
-      one_mul, zero_add, zero_im] at him
-    exact (ne_of_gt (ch6Entry14_apos m)) him
+  obtain ⟨hminus, hplus⟩ := ch6Entry14_sub_add_I_mul_ne_zero m u
   have hdm := (hasDerivAt_zpow (-1 - k : ℤ)
       ((u : ℂ) - Complex.I * ch6Entry14_aterm m) (Or.inl hminus)).comp (u : ℂ)
         ((hasDerivAt_id (u : ℂ)).sub_const (Complex.I * ch6Entry14_aterm m))
@@ -440,28 +435,9 @@ private lemma ch6Entry14_zpow_I_mul_even (a : ℝ) (ha : a ≠ 0) (k : ℕ) (hk 
 private lemma ch6Entry14_zpow_neg_I_mul_even (a : ℝ) (ha : a ≠ 0) (k : ℕ) (hk : 1 ≤ k) :
     (-Complex.I * (a : ℂ)) ^ (-1 - ((2 * k - 1 : ℕ) : ℤ)) =
       (((-1 : ℝ) ^ k / a ^ (2 * k) : ℝ) : ℂ) := by
-  have he : (-1 - ((2 * k - 1 : ℕ) : ℤ)) = -((2 * k : ℕ) : ℤ) := by omega
-  rw [he, zpow_neg_coe_of_pos _ (by omega)]
-  have hpow : (-Complex.I * (a : ℂ)) ^ (2 * k) =
-      (((-1 : ℝ) ^ k * a ^ (2 * k) : ℝ) : ℂ) := by
-    rw [pow_mul]
-    have hsq : (-Complex.I * (a : ℂ)) ^ 2 = ((-a ^ 2 : ℝ) : ℂ) := by
-      rw [pow_two]
-      calc
-        -Complex.I * (a : ℂ) * (-Complex.I * (a : ℂ)) =
-            (Complex.I * Complex.I) * ((a : ℂ) * (a : ℂ)) := by ring
-        _ = ((-a ^ 2 : ℝ) : ℂ) := by rw [Complex.I_mul_I]; push_cast; ring
-    rw [hsq]
-    norm_cast
-    rw [show -a ^ 2 = (-1 : ℝ) * a ^ 2 by ring, mul_pow, ← pow_mul]
-    norm_num
-  rw [hpow]
-  norm_cast
-  have hap : a ^ (2 * k) ≠ 0 := pow_ne_zero _ ha
-  field_simp [hap]
-  norm_cast
-  rw [← pow_mul]
-  simp
+  have hbase : -Complex.I * (a : ℂ) = Complex.I * ((-a : ℝ) : ℂ) := by push_cast; ring
+  rw [hbase, ch6Entry14_zpow_I_mul_even (-a) (neg_ne_zero.mpr ha) k hk,
+    Even.neg_pow (even_two_mul k)]
 
 private lemma ch6Entry14_dterm_odd_zero (m k : ℕ) (hk : 1 ≤ k) :
     ch6Entry14_dterm (2 * k - 1) 0 m =
@@ -558,11 +534,18 @@ private lemma ch6Entry14_tsum_dterm_odd_zero (k : ℕ) (hk : 1 ≤ k) :
   rw [mul_assoc (2 : ℝ) ((-1 : ℝ) ^ (k - 1)) ((-1 : ℝ) ^ (k + 1)), hsign]
   ring
 
+/-- For `1 ≤ q`, the `q`-th derivative of `ch6Entry14_kernel` at `u` is the termwise sum
+`∑' m, ch6Entry14_dterm q u m`; the constant `-1/2` of the kernel drops out. -/
+private lemma ch6Entry14_iteratedDeriv_kernel (q : ℕ) (hq : 1 ≤ q) (u : ℝ) :
+    iteratedDeriv q ch6Entry14_kernel u = ∑' m : ℕ, ch6Entry14_dterm q u m := by
+  change iteratedDeriv q (fun v ↦ -1 / 2 + ch6Entry14_kernelCore v) u = _
+  rw [iteratedDeriv_const_add (by omega) (-1 / 2)]
+  exact ch6Entry14_iteratedDeriv_kernelCore q u
+
 private lemma ch6Entry14_iteratedDeriv_kernel_odd_zero (k : ℕ) (hk : 1 ≤ k) :
     iteratedDeriv (2 * k - 1) ch6Entry14_kernel 0 = (bernoulli (2 * k) : ℝ) / (2 * k) := by
-  change iteratedDeriv (2 * k - 1) (fun u => -1 / 2 + ch6Entry14_kernelCore u) 0 = _
-  rw [iteratedDeriv_const_add (by omega) (-1 / 2)]
-  rw [ch6Entry14_iteratedDeriv_kernelCore, ch6Entry14_tsum_dterm_odd_zero k hk]
+  rw [ch6Entry14_iteratedDeriv_kernel (2 * k - 1) (by omega) 0,
+    ch6Entry14_tsum_dterm_odd_zero k hk]
 
 private lemma ch6Entry14_norm_zpow_sub_odd (m n : ℕ) (u : ℝ) :
     ‖((u : ℂ) - Complex.I * ch6Entry14_aterm m) ^ (-1 - (2 * n + 1 : ℕ) : ℤ)‖ =
@@ -727,12 +710,6 @@ private lemma ch6Entry14_integral_norm_iteratedDeriv_kernel_odd_le (n : ℕ) (L 
       (ch6Entry14_summable_derivBound (2 * n + 1) (by omega))
     intro m u
     simpa only [norm_norm] using ch6Entry14_norm_dterm_le (2 * n + 1) m u
-  have hkernelDeriv : ∀ u : ℝ, iteratedDeriv (2 * n + 1) ch6Entry14_kernel u =
-      ∑' m : ℕ, ch6Entry14_dterm (2 * n + 1) u m := by
-    intro u
-    change iteratedDeriv (2 * n + 1) (fun v ↦ -1 / 2 + ch6Entry14_kernelCore v) u = _
-    rw [iteratedDeriv_const_add (by omega) (-1 / 2)]
-    exact ch6Entry14_iteratedDeriv_kernelCore (2 * n + 1) u
   have hmono :
       (∫ u in (0 : ℝ)..L, ‖iteratedDeriv (2 * n + 1) ch6Entry14_kernel u‖) ≤
         ∫ u in (0 : ℝ)..L, ∑' m : ℕ, ‖ch6Entry14_dterm (2 * n + 1) u m‖ := by
@@ -741,7 +718,7 @@ private lemma ch6Entry14_integral_norm_iteratedDeriv_kernel_odd_le (n : ℕ) (L 
         (WithTop.coe_le_coe.mpr le_top)).norm.intervalIntegrable 0 L)
       (hsumContinuous.intervalIntegrable 0 L)
     intro u _
-    rw [hkernelDeriv u]
+    rw [ch6Entry14_iteratedDeriv_kernel (2 * n + 1) (by omega) u]
     exact norm_tsum_le_tsum_norm ((ch6Entry14_summable_dterm (2 * n + 1) (by omega) u).norm)
   have hinterchange :
       (∑' m : ℕ, ∫ u in (0 : ℝ)..L, ‖ch6Entry14_dterm (2 * n + 1) u m‖) =
@@ -1443,9 +1420,7 @@ private lemma ch6Entry14_tendsto_iteratedDeriv_kernel_odd_atTop (n : ℕ) :
   apply Eventually.of_forall
   intro u
   symm
-  change iteratedDeriv (2 * n + 1) (fun v ↦ -1 / 2 + ch6Entry14_kernelCore v) u = _
-  rw [iteratedDeriv_const_add (by omega) (-1 / 2)]
-  exact ch6Entry14_iteratedDeriv_kernelCore (2 * n + 1) u
+  exact ch6Entry14_iteratedDeriv_kernel (2 * n + 1) (by omega) u
 
 private lemma ch6Entry14_tendsto_kernel_nat_scale_atTop (x : ℝ) (hx : 0 < x) :
     Tendsto (fun J : ℕ ↦ ch6Entry14_kernel (x * J)) atTop (nhds 0) :=

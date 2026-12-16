@@ -8,7 +8,7 @@ $d_{GH}(T_g, T_h) \le 2 \|g - h\|$.
 
 ## Informally uses
 
-- [Uniform continuity of the minimum in the coding function](abs-tree-min-sub-le.md): each of the
+- [Uniform continuity of the minimum in the coding function](minima-on-intervals/abs-tree-min-sub-le.md): each of the
   four terms of $d_g - d_h$ (two values and twice the minimum) moves by at most $\varepsilon$.
 
 ## Background
