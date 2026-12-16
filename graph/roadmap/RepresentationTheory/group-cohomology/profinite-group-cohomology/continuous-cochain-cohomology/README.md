@@ -14,6 +14,8 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 - [The difference map of a tower with surjective transition maps is surjective](difference-map-surjective.md)
 - [`R¹ lim = 0` for a tower with surjective transition maps](subsingleton-lim-one.md)
 - [Mittag-Leffler towers have vanishing first derived limit](mittag-leffler-towers-have-vanishing-lim-one.md)
+- [Vanishing of derived limits for ML-zero systems](vanishing-of-derived-limits-for-ml-zero-systems.md)
+- [Continuous cochains as an inverse limit](continuous-cochains-as-an-inverse-limit.md)
 - [Continuous cohomology of a countable inverse limit of finite modules](continuous-cohomology-of-a-countable-inverse-limit.md)
 - [Continuous cohomology as an inverse limit over finite levels](continuous-cohomology-as-an-inverse-limit.md)
 - [No divisible subgroups modulo finitely generated submodules](no-divisible-subgroups-modulo-finitely-generated-submodules.md)

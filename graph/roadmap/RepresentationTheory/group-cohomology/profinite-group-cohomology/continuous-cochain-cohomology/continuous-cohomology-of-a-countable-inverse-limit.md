@@ -14,14 +14,13 @@ discrete modules $A_n$ and $\varprojlim^1$ the [first derived limit](first-deriv
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the reduction to a presentation with surjective transition maps (the beginning of the proof of (2.7.5));
-- the identification of $C^\bullet_{\mathrm{cts}}(G, A)$ with $\varprojlim_n C^\bullet(G, A_n)$, whose transition maps
-  are surjective;
-- the exact sequence for the cohomology of an inverse limit of a tower of cochain complexes with surjective
-  transition maps, which Neukirch–Schmidt–Wingberg obtain from the spectral sequence of a composite of derived
-  functors ((2.6.6)) and Proposition (2.7.4), with Jannsen's description of the injective inverse systems.
+- Prove that for an inverse system of discrete $G$-modules $(A_n)$, the right derived [functors](../../../../CategoryTheory/categories-and-functors/functor.md) of the composite of the inverse limit with $H^0(G,-)$ fit into short exact sequences $0 \to \varprojlim^1_n H^{i-1}(G,A_n) \to R^i(\varprojlim_n H^0(G,-))(A_n) \to \varprojlim_n H^i(G,A_n) \to 0$ for every $i \ge 1$ (Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 141).
+- Prove that $H^0(G,-)$ sends injective $G$-modules to injective [abelian groups](../../../../GroupTheory/group-basics/abelian-group.md) (Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), p. 141).
+- Prove that for $(A_n)$ finite discrete $G$-modules with $A = \varprojlim_n A_n$, the subsystem $A^0_n = \bigcap_m \mathrm{im}(A_{n+m} \to A_n)$ has surjective transition maps (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), pp. 141–142).
+- Prove that $A \cong \varprojlim_n A^0_n$ as topological $G$-modules for $A^0_n = \bigcap_m \mathrm{im}(A_{n+m} \to A_n)$ (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), pp. 141–142).
+- Prove that the cokernel of the natural inclusion $(A^0_n) \hookrightarrow (A_n)$ is an ML-zero inverse system, that is, for each $n$ there is $m \ge 1$ such that its transition map from index $n+m$ to index $n$ is zero (stated without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), pp. 141–142).
+- Prove that for every $n \in \mathbb{N}$, the standard homogeneous resolution $X^\bullet(G, A_n)$ is an acyclic resolution of $A_n$ (used without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), pp. 141–142, citing Chapter I, §3).
+- Prove that if $(A_n)$ has surjective transition maps then for every $i \ge 0$, the inverse system $(C^i(G, A_n))_n$ of abelian groups has surjective transition maps (used without proof in Neukirch, Schmidt and Wingberg, 2020, proof of Theorem (2.7.5), pp. 141–142, citing Chapter I, §3, Exercise 1).
 
 ## Depends on
 
@@ -32,6 +31,8 @@ This node is still to be broken down. A good expansion states and links:
 
 - [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for $\varprojlim^1$ as a cokernel and
   the vanishing of $\varprojlim^p$ for $p \ge 2$
+- [Vanishing of derived limits for ML-zero systems](vanishing-of-derived-limits-for-ml-zero-systems.md)
+- [Continuous cochains as an inverse limit](continuous-cochains-as-an-inverse-limit.md)
 
 ## Sources
 
