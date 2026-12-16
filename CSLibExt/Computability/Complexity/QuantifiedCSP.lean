@@ -22,7 +22,8 @@ sentence `Q₀ x₀ Q₁ x₁ ⋯ Qₙ₋₁ xₙ₋₁ φ` in which every `Qᵢ
 of atoms `R(x_{v₁}, …, x_{vᵣ})`, each `R` a relation of `A`. It is given by the list of its
 quantifiers and by `φ` written as a structure `X` over the signature of `A`, as the inputs of
 `cspDec` are: the elements `0, …, n - 1` of `X` are the variables and the tuples of `X` are the
-atoms. The question is whether the sentence is true in `A` (`EvalQCSP`, `qcspDec`).
+atoms. The question is whether the sentence is true in `A` (`EvalQCSP`, `qcspDec`). As in
+`cspDec`, the structure `X` has at least one element, so a sentence with no variables is rejected.
 
 `addIsolatedElement A` is `Γ + 1`, the template `A` with one more domain element; when `A` is well
 formed, so is `addIsolatedElement A`, and the new element appears in no relation.
@@ -81,11 +82,9 @@ for $\forall$) and a structure $X = (\sigma', n', R')$ such that:
 
 The element $j$ of $X$ is the variable $x_j$, and a tuple $(v_1, \dots, v_r)$ that $X$ lists for
 a symbol of $\sigma$ is an atom applying that symbol's relation in $A$ to
-$(x_{v_1}, \dots, x_{v_r})$; so the sentence quantifies each of its variables once, in the order
-$x_0, \dots, x_{n-1}$, and its atoms apply relations of $A$ to these variables. Bitstrings that
-do not decode, or decode to a pair violating one of these conditions, are rejected. As in the
-library's decision problem CSP(A), the structure $X$ has at least one element, so a sentence
-with no variables is rejected.
+$(x_{v_1}, \dots, x_{v_r})$. Bitstrings that do not decode, or decode to a pair violating one of
+these conditions, are rejected. In the degenerate case $n = 0$, a sentence with no variables,
+the bitstring is rejected.
 
 Source: D. Zhuk and B. Martin, *QCSP Monsters and the Demise of the Chen Conjecture*,
 read as arXiv:1907.00239v4 (§1, p. 1, for the problem; §3, p. 10, for the prenex form of
