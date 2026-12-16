@@ -37,7 +37,7 @@ $$
 
 ## Expansion
 
-- Prove that $\#(\Gamma\cap B)\ge \operatorname{vol}(B)/(2^r\operatorname{covol}(\Gamma))$ for a full lattice $\Gamma$ in an $r$-dimensional real [normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md) with open unit ball $B$, where $\operatorname{covol}(\Gamma)$ is the volume of a fundamental domain measured using the same Haar measure as $\operatorname{vol}(B)$ (used without proof in Yuan, 2008, Proposition 2.6 (1), citing Minkowski, *Geometrie der Zahlen*, 1910)
+- Prove that $\#(\Gamma\cap B)\ge \operatorname{vol}(B)/(2^r\operatorname{covol}(\Gamma))$ for a full lattice $\Gamma$ in an $r$-dimensional real [normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md) with open unit ball $B$, where $\operatorname{covol}(\Gamma)$ is the volume of a fundamental domain measured using the same Haar measure as $\operatorname{vol}(B)$ (used without proof in Yuan, 2008, proof of Proposition 2.6 (1))
 
 ## Sources
 

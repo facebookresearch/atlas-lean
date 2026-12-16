@@ -29,10 +29,6 @@ None.
 
 None.
 
-## Expansion
-
-- Prove that $\frac{2^d}{d!}\operatorname{covol}(\Gamma)\le \operatorname{vol}(B)\prod_{i=1}^{d}\lambda_i(\Gamma)\le 2^d\operatorname{covol}(\Gamma)$ for the closed unit ball $B$ and the successive minima of the lattice $\Gamma$ (used without proof in Zhang, 1995, proof of Lemma (1.7), citing Minkowski, *Geometrie der Zahlen*, 1910)
-
 ## Sources
 
 S.-W. Zhang, Positive line bundles on arithmetic varieties, J. Amer. Math. Soc. 8, 187–221, 1995, [printed edition](https://web.math.princeton.edu/~shouwu/publications/plav.pdf): proof of Lemma (1.7), p. 191.
