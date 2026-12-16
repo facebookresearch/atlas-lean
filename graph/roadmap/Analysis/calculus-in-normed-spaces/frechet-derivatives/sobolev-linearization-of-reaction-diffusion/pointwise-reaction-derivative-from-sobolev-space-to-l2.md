@@ -1,6 +1,6 @@
 # Pointwise reaction derivative from Sobolev space to L²
 
-Let $\Omega\subset\mathbb R^n$ be a bounded domain with smooth boundary, $m\ge1$, and let $f:\mathbb R^m\to\mathbb R^m$ be twice continuously differentiable. Write $H^k(\Omega;\mathbb R^m)$ for fields whose components and weak derivatives through order $k$ are square integrable. For an integer $k>n/2$, the map
+Let $\Omega\subset\mathbb R^n$ be a bounded domain with smooth boundary (a bounded open interval in dimension one), $m\ge1$, and let $f:\mathbb R^m\to\mathbb R^m$ be twice continuously differentiable. Write $H^k(\Omega;\mathbb R^m)$ for fields whose components and weak derivatives through order $k$ are square integrable. For an integer $k>n/2$, the map
 
 $$
 N_f:H^k(\Omega;\mathbb R^m)\longrightarrow L^2(\Omega;\mathbb R^m),\qquad N_f(u)=f\circ u,
