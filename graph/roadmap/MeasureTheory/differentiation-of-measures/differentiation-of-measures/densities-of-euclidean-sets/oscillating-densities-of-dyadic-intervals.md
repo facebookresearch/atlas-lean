@@ -15,13 +15,10 @@ Consequently $q_A(0,r)$ has no limit as $r\downarrow0$, and the origin is not a 
 
 ## Proof depends on
 
+- [Lebesgue measure of an open interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/open-interval.md)
 - [Measure](../../../measures/measures-and-countable-additivity/measures/measure.md)
-- [Lebesgue measure of a half-open interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md)
+- [Lebesgue measure of a closed interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/closed-interval.md)
 - [Tail of a geometric series](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
-
-## Expansion
-
-Attach the fact that interval endpoints have zero Lebesgue length when summing the interval tails in Kinnunen, §2.5, Example 2.37(1), p. 54.
 
 ## Sources
 

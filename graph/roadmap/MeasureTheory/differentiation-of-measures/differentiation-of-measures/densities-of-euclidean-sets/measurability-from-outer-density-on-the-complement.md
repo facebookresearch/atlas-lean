@@ -13,7 +13,6 @@ Here the balls are open, $|B(x,r)|$ is their Lebesgue volume, and the exceptiona
 
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Metric outer measure](../../../geometric-measure-theory/hausdorff-measure/metric-outer-measure/is-metric.md)
 - [Carathéodory measurable set](../../../measures/carath-odory-measurability-for-outer-measures/carath-odory-measurable-sets/is-caratheodory.md)
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 
