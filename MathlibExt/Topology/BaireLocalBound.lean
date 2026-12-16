@@ -57,7 +57,7 @@ interval $(a,b)$ with $a<b$ carries a single bound $M$: $|f_n(x)|\le M$ for ever
 $x\in(a,b)$.
 
 Source: posed as Exercise 18.10 in R. F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-p. 194. The proof is derived here, through the Baire-space statement above. -/
+p. 194. The proof goes through the Baire-space statement above. -/
 theorem exists_Ioo_forall_abs_le {f : ℕ → ℝ → ℝ} (hf : ∀ n, Continuous (f n))
     (hlim : ∀ x, ∃ l, Tendsto (fun n ↦ f n x) atTop (𝓝 l)) :
     ∃ a b M : ℝ, a < b ∧ ∀ x ∈ Ioo a b, ∀ n, |f n x| ≤ M := by

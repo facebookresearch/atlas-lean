@@ -20,7 +20,8 @@ example : ∃ a b M : ℝ, a < b ∧ ∀ x ∈ Ioo a b, ∀ n : ℕ, |x / ((n : 
     ⟨0, by simpa [div_eq_mul_inv] using
       (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul x)⟩
 
--- The Baire-space version on the plane, for the pointwise bounded family `n * min |x| (1 / n)`.
+-- The Baire-space version on the plane, for the pointwise bounded family
+-- `n * min |x| (1 / (n + 1))`.
 example : ∃ U : Set (ℝ × ℝ), IsOpen U ∧ U.Nonempty ∧
     ∃ M, ∀ p ∈ U, ∀ n : ℕ, |(n : ℝ) * min |p.1| (1 / ((n : ℝ) + 1))| ≤ M :=
   BaireLocalBound.exists_isOpen_forall_abs_le (fun n ↦ by fun_prop) fun p ↦ ⟨1, fun n ↦ by
