@@ -4,7 +4,7 @@ Let $\phi:\mathbb R\to\mathbb R$ be three times differentiable. Suppose $u(x,t)=
 
 $$\phi'''=-\tfrac13(\xi\phi)'.$$
 
-With the integration constant set to zero, its second-order equation is $\phi''=-\xi\phi/3$. This does not impose the zero constant on every possible similarity solution.
+There is a constant $C$ with $\phi^{\prime\prime}+\xi\phi/3=C$ on $\mathbb R$; Example 3.B.2 uses $C=0$.
 
 ## Depends on
 
