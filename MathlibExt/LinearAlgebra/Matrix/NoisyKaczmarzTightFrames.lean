@@ -38,7 +38,8 @@ $w$, and start from error $e=x_0-x_*$. At each step independently sample a row $
 probability $\|a_i\|^2/\sum_j\|a_j\|^2$, and replace the error by
 $e+(w_i-a_i^Te)a_i/\|a_i\|^2$. The finite weighted sum over $k$ such steps is the expected
 squared Euclidean error. The stated probabilistic interpretation assumes positive total row
-energy; the results below take all rows to be nonzero.
+energy. If every row is zero, in particular if $m=0$, the weights vanish by the convention
+$x/0=0$ and the value is $0$ for every $k\ge1$.
 
 Source: A. Zouzias and N. M. Freris, *Randomized Extended Kaczmarz for Solving Least Squares*,
 SIAM J. Matrix Anal. Appl. 34 (2013), no. 2, 773–793, [DOI](https://doi.org/10.1137/120889897),
@@ -132,7 +133,7 @@ end NoisyKaczmarz
 
 open NoisyKaczmarz
 
-/-- **One-step noisy Kaczmarz energy identity.** Let $A$ have nonzero real rows, let
+/-- **One-step noisy Kaczmarz energy identity.** Let $A$ have $m\ge1$ nonzero real rows, let
 $F=\sum_i\|a_i\|^2$, and fix $b=Ax_*+w$. Starting at error $e=x_0-x_*$, the exact expected
 squared error after one squared-norm-weighted row draw, multiplied by $F$, is
 $F\|e\|^2-e^TA^TAe+\|w\|^2$.
