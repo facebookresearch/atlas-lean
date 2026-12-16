@@ -11,4 +11,3 @@
 - [Iterate card mem periodic Pts](iterate-card-mem-periodic-pts.md)
 - [Iterate eq iterate add iff](iterate-eq-iterate-add-iff.md)
 - [Exists stable powers](exists-stable-powers.md)
-- [Every point of a finite set is periodic under an injective map of the set to itself](every-point-periodic-under-injective-finite-self-map.md)

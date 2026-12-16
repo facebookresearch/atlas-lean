@@ -22,7 +22,7 @@ The page states Lemma 8 of the source (p. 251). The source does not define isomo
 ## Proof depends on
 
 - [Counting through a map that is injective on a finite set](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
-- [Every point of a finite set is periodic under an injective map of the set to itself](../../../../GraphTheory/directed-graphs/functional-graphs/every-point-periodic-under-injective-finite-self-map.md)
+- [Every point of a finite set is periodic under an injective map of the set to itself](../../../../Dynamics/topological-symbolic-dynamics/periodic-points-and-minimal-periods/every-point-periodic-under-injective-finite-self-map.md)
 
 ## Sources
 
