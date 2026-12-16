@@ -24,7 +24,7 @@ with the branch taking $\mathrm{Im}\ge0$ when the radicand is negative. The inci
 
     $$R_{PP}=\frac{Z_2-Z_1}{Z_2+Z_1},\qquad T_{PP}=\frac{2Z_1}{Z_1+Z_2},\qquad R_{PP}^2+\frac{Z_2}{Z_1}T_{PP}^2=1.$$
 
-5. (Other incident waves) For an incident SV wave with $p\in[0,1/\beta_1)$, the same four continuity conditions determine $(R_{SP},R_{SS},T_{SP},T_{SS})$, the flux-partition weights divide by the incident vertical shear flux $\rho_1\beta_1^2\eta_1$ instead of $\rho_1\alpha_1^2\xi_1$, and normal incidence ($p=0$) decouples with shear impedances $Z_{S,j}=\rho_j\beta_j$. For an incident SH wave the interface conditions decouple into a $2\times 2$ system for $(R_{SH},T_{SH})$.
+5. (Other incident waves) For an incident SV wave with $p\in[0,1/\beta_1)$, whenever the $4\times 4$ matrix is nonsingular, the same four continuity conditions uniquely determine $(R_{SP},R_{SS},T_{SP},T_{SS})$, the flux-partition weights divide by the incident vertical shear flux $\rho_1\beta_1^2\eta_1$ instead of $\rho_1\alpha_1^2\xi_1$, and normal incidence ($p=0$) decouples with shear impedances $Z_{S,j}=\rho_j\beta_j$. For an incident SH wave the interface conditions decouple into a $2\times 2$ system for $(R_{SH},T_{SH})$.
 
 ## Depends on
 
