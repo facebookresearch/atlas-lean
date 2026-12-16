@@ -5,21 +5,32 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# Proper-crossing conflict graph of a complete geometric graph
-
-For a finite planar point set with no three collinear, the graph with one vertex per segment and
-adjacency for proper crossings.
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Sym.Sym2
 public import MathlibExt.Geometry.TwoD
+
+/-!
+# Proper-crossing conflict graph of a complete geometric graph
+
+For a finite set `P` of points in the Euclidean plane with no three collinear, the proper-crossing
+conflict graph has one vertex for each segment between two distinct points of `P`, and joins two
+distinct segments exactly when their open segments meet.
+
+## Main definitions
+
+* `properCrossingConflictGraph P hP`: the proper-crossing conflict graph of `P`, with the
+  characterisation of its adjacency relation.
+
+## Implementation notes
+
+The declaration keeps the namespace of the module it was stated in, so its name does not change.
+Its graph takes its adjacency relation to be the stated characterisation, which is symmetric and
+irreflexive; the characterisation then holds by definition. The construction does not use the
+hypothesis that no three points of `P` are collinear, which the statement keeps.
+-/
 
 @[expose] public section
 
@@ -39,7 +50,7 @@ Sources: The Open Problems Project, problem 75 (https://topp.openproblem.net/p75
 condition and its plane-subgraph formulation; T. Antić, M. Balko, and B. Vogtenhuber, Crossing and
 Non-Crossing Families, GD 2025, §1 and §1.1 (https://doi.org/10.4230/LIPIcs.GD.2025.19), crossing
 families and plane subgraphs of complete geometric graphs. -/
-public def_wanted properCrossingConflictGraph
+public def properCrossingConflictGraph
     (P : Finset (EuclideanSpace ℝ (Fin 2)))
     (hP : EuclideanGeometry.NonTrilinear (↑P : Set (EuclideanSpace ℝ (Fin 2)))) :
     { G : SimpleGraph { e : Sym2 (EuclideanSpace ℝ (Fin 2)) //
@@ -51,6 +62,18 @@ public def_wanted properCrossingConflictGraph
             ∃ a b c d,
               a ∈ P ∧ b ∈ P ∧ c ∈ P ∧ d ∈ P ∧
                 v.val = Sym2.mk a b ∧ w.val = Sym2.mk c d ∧
-                  ¬ Disjoint (openSegment ℝ a b) (openSegment ℝ c d) }
+                  ¬ Disjoint (openSegment ℝ a b) (openSegment ℝ c d) } :=
+  ⟨{ Adj := fun v w =>
+        v.val ≠ w.val ∧
+          ∃ a b c d,
+            a ∈ P ∧ b ∈ P ∧ c ∈ P ∧ d ∈ P ∧
+              v.val = Sym2.mk a b ∧ w.val = Sym2.mk c d ∧
+                ¬ Disjoint (openSegment ℝ a b) (openSegment ℝ c d)
+     symm := ⟨fun _ _ ⟨hne, a, b, c, d, ha, hb, hc, hd, hv, hw, hdis⟩ =>
+       ⟨hne.symm, c, d, a, b, hc, hd, ha, hb, hw, hv, fun h => hdis h.symm⟩⟩
+     loopless := ⟨fun _ h => h.1 rfl⟩ },
+    fun _ _ => by
+      have _ := hP
+      exact Iff.rfl⟩
 
 end MathlibExt.Geometry.ProperCrossingConflictGraphWanted
