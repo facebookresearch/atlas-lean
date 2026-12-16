@@ -234,8 +234,9 @@ chosen arbitrarily by an adversary in each episode (Section 2, p. 4). They prese
 least-squares value iteration (LSVI) made optimistic by upper-confidence bounds (UCB); they note
 that line 6 only records how the action value $Q_h$ depends on the parameters $\mathbf{w}_h$ and
 $\Lambda_h$, so that nothing has to be updated there, and that the algorithm adds the exploration
-bonus $\beta(\boldsymbol{\phi}^\top \Lambda_h^{-1} \boldsymbol{\phi})^{1/2}$, with $\Lambda_h$
-the Gram matrix of the regularized least-squares problem and $\beta$ a scalar (Section 3, p. 6). -/
+bonus $\beta(\boldsymbol{\phi}^\top \Lambda_h^{-1} \boldsymbol{\phi})^{1/2}$, where $\beta$ is a
+scalar and $\Lambda_h$ is the matrix of the ridge-regularized least-squares fit at step $h$
+(Section 3, p. 6). -/
 def IsRun (K : ℕ) : Prop :=
   ∀ k < K, ∀ h < H, ∀ b : A,
     qValue φ r lam β ω k h ((ω k h).1, b) ≤ qValue φ r lam β ω k h (ω k h)
