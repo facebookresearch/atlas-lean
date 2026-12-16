@@ -12,10 +12,13 @@ then $G\curvearrowright(X,\mu)$ factors onto the [Bernoulli shift](bernoulli-shi
 
 ## Expansion
 
-- Define free actions, ergodic probability-measure-preserving actions and factors of such actions (Seward, §2).
-- Define the Rokhlin entropy $h_G(X,\mu)$ of an ergodic probability-measure-preserving action (Seward, Introduction).
-- Prove that a free probability-measure-preserving action of a countably infinite group is aperiodic and that its [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) type is the point mass at the trivial [subgroup](../../../GroupTheory/group-basics/subgroup.md) (not covered in Seward).
-- Prove that the factor exists for a base $(L,\lambda)$ that is not countably supported, given that it exists for every countably supported base whose Shannon entropy is at most $h_G(X,\mu)$ (Seward, proof of Theorem 9.3).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ of a countable group $G$ as a Borel action of $G$ on a standard probability space $(X,\mu)$ with $\mu(g\cdot A)=\mu(A)$ for every $g\in G$ and every Borel set $A\subseteq X$ (used without definition in Seward, 2019, §2).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ to be free when $\mathrm{Stab}(x)=\{g\in G:g\cdot x=x\}$ is trivial for $\mu$-almost every $x$ (used without definition in Seward, 2019, §2).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ to be ergodic when every $G$-invariant Borel set is $\mu$-null or $\mu$-conull (Seward, 2019, §2).
+- Define a factor map from $G\curvearrowright(X,\mu)$ to a probability-measure-preserving action $G\curvearrowright(Y,\nu)$ as a $G$-equivariant Borel map $\varphi:X\to Y$, defined $\mu$-almost everywhere, with $\varphi_*\mu=\nu$ (Seward, 2019, §2).
+- Define the Rokhlin entropy of an ergodic probability-measure-preserving action $G\curvearrowright(X,\mu)$ as $h_G(X,\mu)=\inf\{\mathrm H(\alpha):\alpha$ a countable Borel partition of $X$ with $\mathcal B(X)\subseteq\sigma\text{-alg}_G(\alpha)\}$, where $\sigma\text{-alg}_G(\alpha)$ is the smallest $G$-invariant $\sigma$-algebra containing $\alpha$ and $\mathrm H(\alpha)=\sum_{A\in\alpha}-\mu(A)\log\mu(A)$ (Seward, 2019, Introduction).
+- Prove that a free probability-measure-preserving action of a countably infinite group is aperiodic and that its [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) type is the point mass at the trivial [subgroup](../../../GroupTheory/group-basics/subgroup.md) (not covered in Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, 2019).
+- Prove that the factor exists for a base $(L,\lambda)$ that is not countably supported, given that it exists for every countably supported base whose Shannon entropy is at most $h_G(X,\mu)$ (Seward, 2019, proof of Theorem 9.3).
 
 ## Depends on
 

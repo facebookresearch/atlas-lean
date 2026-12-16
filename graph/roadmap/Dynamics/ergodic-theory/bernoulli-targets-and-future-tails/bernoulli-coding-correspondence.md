@@ -33,9 +33,12 @@ for $g\in G$ and $x\in X$.
 
 ## Expansion
 
-- Define probability-measure-preserving actions of a countable group, aperiodic actions and factors of such actions (Seward, §2).
-- Define the [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) type of a probability-measure-preserving action and the measures $\lambda^{\Gamma\backslash G}$ on $L^G$ (Seward, §3).
-- Define a partition that is $G$-Bernoulli over a $G$-invariant sub-$\sigma$-algebra (Seward, Definition 3.2).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ of a countable group $G$ as a Borel action of $G$ on a standard probability space $(X,\mu)$ with $\mu(g\cdot A)=\mu(A)$ for every $g\in G$ and every Borel set $A\subseteq X$ (used without definition in Seward, 2019, §2).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ to be aperiodic when $\mu$-almost every orbit is infinite, and a Borel action to be aperiodic when every orbit is infinite (Seward, 2019, §2).
+- Define a factor map from $G\curvearrowright(X,\mu)$ to a probability-measure-preserving action $G\curvearrowright(Y,\nu)$ as a $G$-equivariant Borel map $\varphi:X\to Y$, defined $\mu$-almost everywhere, with $\varphi_*\mu=\nu$ (Seward, 2019, §2).
+- Define the stabilizer type of a probability-measure-preserving action $G\curvearrowright(X,\mu)$ as the push-forward $\mathrm{Stab}_*(\mu)$ of $\mu$ under the [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) map $x\mapsto\mathrm{Stab}(x)$ into the space $\mathrm{Sub}(G)$ of subgroups of $G$ (Seward, 2019, §3).
+- Define, for a standard probability space $(L,\lambda)$ and a subgroup $\Gamma\le G$, the measure $\lambda^{\Gamma\backslash G}$ on $L^G$ by identifying $L^{\Gamma\backslash G}$ with the set of $x\in L^G$ with $\Gamma\subseteq\mathrm{Stab}(x)$ for the shift $(g\cdot x)(t)=x(g^{-1}t)$ and taking the product measure on $L^{\Gamma\backslash G}$ (Seward, 2019, §3).
+- Define a partition that is $G$-Bernoulli over a $G$-invariant sub-$\sigma$-algebra (Seward, 2019, Definition 3.2).
 
 ## Depends on
 
