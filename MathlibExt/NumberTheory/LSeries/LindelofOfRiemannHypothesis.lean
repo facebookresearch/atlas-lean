@@ -1396,8 +1396,7 @@ public theorem inv_zeta_le_rpow_of_riemannHypothesis (hRH : RiemannHypothesis)
   simpa using (ht₁ σ t hδσ hσ1 ht).2
 
 open zeta_le_rpow_of_riemannHypothesis in
-/-- Under the Riemann hypothesis, the reciprocal Lindelöf bound `‖(ζ(σ + it))⁻¹‖ ≤ |t| ^ ε`
-holds uniformly for `σ ∈ [σ₀, 1]` and large `|t|`, for any `σ₀ > 1 / 2` and `ε > 0`. -/
+-- The same threshold t₁ ≥ 4 works for every σ between σ₀ and 1.
 public theorem inv_zeta_le_rpow_uniform_of_riemannHypothesis (hRH : RiemannHypothesis)
     {σ₀ : ℝ} (hσ₀ : 1 / 2 < σ₀) {ε : ℝ} (hε : 0 < ε) :
     ∃ t₁ : ℝ, 4 ≤ t₁ ∧ ∀ σ t : ℝ, σ₀ ≤ σ → σ ≤ 1 → t₁ ≤ |t| →
