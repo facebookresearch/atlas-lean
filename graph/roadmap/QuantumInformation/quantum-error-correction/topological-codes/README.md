@@ -23,6 +23,9 @@ threshold error rate below which decoding succeeds with probability tending to o
 - [Minimum-weight decoding fails only on a homologically nontrivial cycle](minimum-weight-decoding-fails-only-on-a-nontrivial-cycle.md)
 - [Color code](color-code.md)
 - [Triangular color codes have transversal Clifford gates](triangular-color-codes-have-transversal-clifford-gates.md)
+- [Merging two planar surface code patches measures a joint logical Pauli operator](merging-planar-surface-code-patches.md)
+- [Splitting a planar surface code patch](splitting-a-planar-surface-code-patch.md)
+- [CNOT by lattice surgery](cnot-by-lattice-surgery.md)
 - [Lattice surgery](lattice-surgery.md)
 
 ## Related topics
