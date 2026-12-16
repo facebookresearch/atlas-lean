@@ -67,17 +67,20 @@ private lemma solve (A : Matrix m m ℝ) (B : Matrix m n ℝ)
 end SingularSchur
 
 /-- **Positive semidefinite block matrices and the generalized Schur complement.**
-For a real symmetric block matrix with diagonal blocks $A,C$ and off-diagonal blocks $B,B^T$,
-positive semidefiniteness is equivalent to three conditions: $A$ is positive semidefinite,
+For real matrices $A$ ($m\times m$), $B$ ($m\times n$) and $C$ ($n\times n$), the block matrix
+$\begin{pmatrix}A&B\\B^T&C\end{pmatrix}$ is positive semidefinite (which includes being
+symmetric) if and only if $A$ is positive semidefinite,
 $\operatorname{im}B\subseteq\operatorname{im}A$, and $C-B^TA^\dagger B$ is positive
 semidefinite, where $A^\dagger$ denotes the Moore–Penrose inverse. The pivot $A$ may be
-singular. No separate symmetry assumptions are needed in the equivalence.
+singular.
 
 Source: J. Gallier, *The Schur Complement and Symmetric Positive Semidefinite (and Definite)
 Matrices*, author notes, 24 August 2019, §4, Theorem 4.3, p. 12 and factorization on p. 13
 (https://www.cis.upenn.edu/~jean/schur-comp.pdf), for a symmetric block matrix and the condition
-$(I-AA^\dagger)B=0$. Its range formulation and the removal of separate symmetry hypotheses
-are derived here. -/
+$(I-AA^\dagger)B=0$; that this condition is equivalent to
+$\operatorname{im}B\subseteq\operatorname{im}A$ follows from §3, p. 6 ($AA^\dagger$ is the
+orthogonal projection onto the range of $A$), as also used on p. 10. Dropping the separate
+symmetry hypothesis is derived here. -/
 theorem posSemidef_fromBlocks_iff_range_le_schur {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m m ℝ) (B : Matrix m n ℝ) (C : Matrix n n ℝ) :
     (fromBlocks A B Bᵀ C).PosSemidef ↔ A.PosSemidef ∧ range B.mulVecLin ≤ range A.mulVecLin ∧
