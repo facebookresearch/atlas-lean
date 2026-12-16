@@ -17,7 +17,7 @@ None.
 
 ## Expansion
 
-- Prove that orthogonal projections $P_1, \dots, P_k$ on a Hilbert space with $P_1 + \dots + P_k = I$ satisfy $P_i P_j = 0$ for all $i \ne j$ (stated without proof in Fritz, Fact 9).
+- Prove that orthogonal projections $P_1, \dots, P_k$ on a Hilbert space with $P_1 + \dots + P_k = I$ satisfy $P_i P_j = 0$ for all $i \ne j$ (stated without proof in Fritz, 2021, Fact 9).
 
 ## Sources
 

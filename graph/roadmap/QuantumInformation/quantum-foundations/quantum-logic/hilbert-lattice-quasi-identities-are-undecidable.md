@@ -27,7 +27,7 @@ Equivalently, no algorithm decides whether finitely many such conditions can be 
 
 ## Expansion
 
-- Prove that orthogonal projections $P_1, \dots, P_k$ on a Hilbert space satisfy $P_1 + \dots + P_k = I$ if and only if they are pairwise orthogonal and $P_1 \lor \dots \lor P_k = 1$ (stated without proof in Fritz, Section 4).
+- Prove that orthogonal projections $P_1, \dots, P_k$ on a Hilbert space satisfy $P_1 + \dots + P_k = I$ if and only if they are pairwise orthogonal and $P_1 \lor \dots \lor P_k = 1$ (stated without proof in Fritz, 2021, Section 4).
 
 ## Sources
 
