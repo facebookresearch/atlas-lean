@@ -27,7 +27,7 @@ labels and translates into CSLib's locally nameless terms; the image is locally 
   labels, the λ-bound variables and the free variables.
 * `Tm.WellLabelled`, `Tm.UniqueBinders` and `Tm.Closed` are conditions on programs, not
   restrictions of the syntax. In a well-labelled program a label determines its subterm
-  (`Tm.WellLabelled.label_inj`).
+  (by `List.inj_on_of_nodup_map`).
 * `Tm.forget` maps a labelled term to CSLib's named untyped term, and `Tm.erase` composes it with
   the translation of named terms into locally nameless terms
   (`Cslib.LambdaCalculus.Named.Untyped.LocallyNamelessBridge.toLocallyNameless`):
@@ -128,13 +128,6 @@ theorem subterms_trans {Var : Type u} {Lab : Type v} {e s t : Tm Var Lab}
     · simpa only [subterms, List.mem_cons, List.mem_append] using ht
     · exact .inr (.inl (ihf hs))
     · exact .inr (.inr (iha hs))
-
-/-- **Labels identify subterms.** Suppose `e` is well labelled. Two subterms of `e` with the same
-label are equal. -/
-theorem WellLabelled.label_inj {Var : Type u} {Lab : Type v} {e s t : Tm Var Lab}
-    (he : e.WellLabelled) (hs : s ∈ e.subterms) (ht : t ∈ e.subterms)
-    (hl : s.label = t.label) : s = t := by
-  exact List.inj_on_of_nodup_map he hs ht hl
 
 /-- **Forgetting the labels.** The named untyped term (`Cslib.LambdaCalculus.Named.Untyped.Term`)
 obtained by deleting every label. -/

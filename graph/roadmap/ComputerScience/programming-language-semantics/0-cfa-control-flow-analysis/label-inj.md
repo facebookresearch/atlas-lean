@@ -1,4 +1,5 @@
-# Labels identify subterms
+# Injectivity on a list whose mapped list has no duplicates
 
-Suppose `e` is well labelled. Two subterms of `e` with the same
-label are equal.
+Let $\alpha$ and $\beta$ be types, $f \colon \alpha \to \beta$ a function, and $l$ a list over
+$\alpha$ such that the mapped list $f(l)$ has no duplicate entries. Then $f$ is injective on
+the elements of $l$: whenever $x, y \in l$ satisfy $f(x) = f(y)$, we have $x = y$.
