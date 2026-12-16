@@ -17,7 +17,7 @@ The source contrasts weak soundness with two stronger notions in which every axi
 
 ## Expansion
 
-- Prove that some propositional Hilbert-type calculus has an undecidable set of theorems (stated without proof in Baaz and Zach, proof of Proposition 20).
+- Prove that some propositional Hilbert-type calculus has an undecidable set of theorems (used without proof in Baaz and Zach, 2008, proof of Proposition 20).
 
 ## Sources
 

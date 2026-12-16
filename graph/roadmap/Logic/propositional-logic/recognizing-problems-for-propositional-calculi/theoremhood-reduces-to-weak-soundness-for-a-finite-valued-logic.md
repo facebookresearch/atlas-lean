@@ -12,8 +12,9 @@ None.
 
 ## Expansion
 
-- Prove that $C \vdash F$ if and only if $C \vdash F\sigma$ (stated without proof in Baaz and Zach, proof of Proposition 20).
-- Prove that $C' \vdash c$ if and only if $C' \vdash F\sigma$, if and only if $C \vdash F$ (stated without proof in Baaz and Zach, proof of Proposition 20).
+- Prove that $C \vdash F$ if and only if $C \vdash F\sigma$ (stated without proof in Baaz and Zach, 2008, proof of Proposition 20).
+- Prove that $C' \vdash c$ if and only if $C' \vdash F\sigma$ (stated without proof in Baaz and Zach, 2008, proof of Proposition 20).
+- Prove that $C' \vdash F\sigma$ if and only if $C \vdash F$ (stated without proof in Baaz and Zach, 2008, proof of Proposition 20).
 
 ## Sources
 
