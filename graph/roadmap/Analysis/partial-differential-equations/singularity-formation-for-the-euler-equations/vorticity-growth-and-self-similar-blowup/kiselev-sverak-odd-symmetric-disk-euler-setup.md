@@ -7,27 +7,23 @@ D=\{x\in\mathbb R^2:|x-e_2|\le 1\},\qquad
 D^+=D\cap\{x_1\ge 0\}.
 $$
 
-Write $D^\circ$ for the [interior](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md) of $D$. Initial vorticity data in this setup are functions $\omega_0\in C^\infty(D)$, smooth up to the boundary, satisfying
+Write $D^\circ$ for the [interior](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md) of $D$. Initial vorticity data in this setup are functions $\omega_0\in C^\infty(D)$, smooth up to the [boundary](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md), satisfying
 
 $$
 \omega_0(-x_1,x_2)=-\omega_0(x_1,x_2),\qquad
 \omega_0(x_1,x_2)\ge 0\quad\text{when }x_1>0.
 $$
 
-Fix a global smooth solution of the two-dimensional incompressible Euler equations with these initial data and the impermeable / no-flow condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$, where $n(x)$ is the unit outer normal vector to $\partial D$. Denote its velocity by $u=(u_1,u_2)$ and its vorticity by $\omega(x,t)$, where $t\ge 0$ and $\omega(x,0)=\omega_0(x)$.
+A *global smooth solution* of the two-dimensional incompressible Euler equations on $D$ with initial vorticity $\omega_0$ and impermeable (no-flow) boundary condition consists of smooth velocity and pressure fields $u = (u_1, u_2) \in C^\infty(D \times [0, \infty); \mathbb R^2)$ and $p \in C^\infty(D \times [0, \infty); \mathbb R)$ satisfying $\partial_t u + (u \cdot \nabla) u + \nabla p = 0$ and $\nabla \cdot u = 0$ on $D \times [0, \infty)$, the boundary condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$ (where $n(x)$ is the unit outer normal to $\partial D$), and initial scalar two-dimensional vorticity $\omega(x, t) := \partial_{x_1} u_2(x, t) - \partial_{x_2} u_1(x, t)$ with $\omega(x, 0) = \omega_0(x)$.
 
 ## Depends on
 
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define scalar two-dimensional vorticity $\omega = \partial_{x_1} u_2 - \partial_{x_2} u_1$ of a planar velocity field (Kiselev and Šverák 2014, Section 1).
-- Define global smooth solution of the two-dimensional incompressible Euler equations with impermeable boundary condition $u \cdot n = 0$ on $\partial D$ (Kiselev and Šverák 2014, Section 1 and Section 3).
 
 ## Sources
 

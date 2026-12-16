@@ -45,7 +45,7 @@ on their stated domains.
 
 ## Expansion
 
-- Prove that for $x \in D_1^\gamma$ (respectively $D_2^\gamma$), the contribution of the half-disk Biot–Savart kernel over $D^+ \setminus Q(x_1, x_2)$ to the velocity $u(x, t)$ has magnitude at most $C(\gamma) |x| \|\omega\|_{L^\infty}$ (Kiselev and Šverák 2014, Section 3, proof of Lemma 3.1).
+- Prove that for $x \in D_1^\gamma$ (respectively $D_2^\gamma$), the contribution of the half-disk Biot–Savart kernel over $D^+ \setminus Q(x_1, x_2)$ to the velocity $u(x, t)$ has magnitude at most $C(\gamma) |x| \|\omega\|_{L^\infty}$ (Kiselev and Šverák, 2014, Section 3, proof of Lemma 3.1).
 
 ## Sources
 
