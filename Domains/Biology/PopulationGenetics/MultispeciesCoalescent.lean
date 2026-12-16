@@ -425,8 +425,9 @@ private theorem exitLaw_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
     rw [← List.map_append, ← image_union,
       branchStep_map (Finset.map_empty σ.toEmbedding) Finset.map_union]
 
-/-- Permuting the species labels transports the gene-tree law: the probability of an event
-after relabeling equals the probability that the relabeled clusters belong to that event. -/
+/-- The weight of `E` on the relabeled tree equals the weight on `T` of the event that the
+relabeled clusters lie in `E`. These weights are probabilities when all non-root internal branch
+lengths are nonnegative. -/
 theorem geneTreeProb_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
     (E : Finset (Finset (Fin n)) → Prop) [DecidablePred E] :
     geneTreeProb (relabel σ T) E =
