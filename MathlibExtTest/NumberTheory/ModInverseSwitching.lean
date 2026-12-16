@@ -15,25 +15,25 @@ open MathlibExt.NumberTheory.ModInverseSwitchingWanted
 
 -- The negative Bézout coefficient -2 represents the inverse of 7 modulo 5.
 example : (-2 : ℤ) * 7 ≡ 1 [ZMOD 5] ∧ (3 : ℤ) * 5 ≡ 1 [ZMOD 7] :=
-  bezout_coeffs_are_inverses 7 5 (by decide) (by decide) (by decide) (-2) 3 (by decide)
+  bezout_coeffs_are_inverses 7 5 (-2) 3 (by decide)
 
 -- A zero coefficient can represent an inverse modulo one.
 example : (0 : ℤ) * 4 ≡ 1 [ZMOD 1] ∧ (1 : ℤ) * 1 ≡ 1 [ZMOD 4] :=
-  bezout_coeffs_are_inverses 4 1 (by decide) (by decide) (by decide) 0 1 (by decide)
+  bezout_coeffs_are_inverses 4 1 0 1 (by decide)
 
 -- A negative representative of 3 modulo 5 gives a switching pair.
 example : ∃ x y : ℤ, x * (-2) ≡ 1 [ZMOD 5] ∧ y * 5 ≡ 1 [ZMOD 3] ∧ x * 3 + y * 5 = 1 :=
-  (exists_eq_mul_add_iff_switching 3 5 (by decide) (by decide) (-2) (by decide) (by decide)).mp
+  (exists_eq_mul_add_iff_switching 3 5 (-2) (by decide)).mp
     ⟨1, by decide⟩
 
 -- The switching pair (-2, 1) for 2 and 5 recovers a negative quotient when t = 7.
 example : ∃ k : ℤ, 2 = k * 5 + 7 :=
-  (exists_eq_mul_add_iff_switching 2 5 (by decide) (by decide) 7 (by decide) (by decide)).mpr
+  (exists_eq_mul_add_iff_switching 2 5 7 (by decide)).mpr
     ⟨-2, 1, by decide, by decide, by decide⟩
 
 -- With n = 1 the representative t = 0 is allowed.
 example : ∃ x y : ℤ, x * 0 ≡ 1 [ZMOD 1] ∧ y * 1 ≡ 1 [ZMOD 3] ∧ x * 3 + y * 1 = 1 :=
-  (exists_eq_mul_add_iff_switching 3 1 (by decide) (by decide) 0 (by decide) (by decide)).mp
+  (exists_eq_mul_add_iff_switching 3 1 0 (by decide)).mp
     ⟨3, by decide⟩
 
 -- For modulus two, only the positive endpoint is a least absolute inverse.
@@ -132,7 +132,7 @@ example : (1 : ℤ) * 3 + (-1) * 2 = 1 := by
       decide
   have hr0 : r 0 = 3 / Nat.gcd 3 2 := by decide
   have hr1 : r 1 = 2 / Nat.gcd 3 2 := by decide
-  have h := euclid_bezout_coeffs_leastAbsInverse 3 2 (by decide) (by decide)
+  have h := euclid_bezout_coeffs_leastAbsInverse 3 2
     r s 1 hseq hr0 hr1
   have hs2 : s 2 = 1 := by decide
   have hs1 : s 1 = -1 := by decide
@@ -158,7 +158,7 @@ example : IsLeastAbsInverse 1 3 2 := by
       decide
   have hr0 : r 0 = 3 / Nat.gcd 3 2 := by decide
   have hr1 : r 1 = 2 / Nat.gcd 3 2 := by decide
-  have h := euclid_bezout_coeffs_leastAbsInverse 3 2 (by decide) (by decide)
+  have h := euclid_bezout_coeffs_leastAbsInverse 3 2
     r s 1 hseq hr0 hr1
   have hs2 : s 2 = 1 := by decide
   have hgcd : Nat.gcd 3 2 = 1 := by decide
@@ -183,7 +183,7 @@ example : IsLeastAbsInverse (-1) 2 3 := by
       decide
   have hr0 : r 0 = 3 / Nat.gcd 3 2 := by decide
   have hr1 : r 1 = 2 / Nat.gcd 3 2 := by decide
-  have h := euclid_bezout_coeffs_leastAbsInverse 3 2 (by decide) (by decide)
+  have h := euclid_bezout_coeffs_leastAbsInverse 3 2
     r s 1 hseq hr0 hr1
   have hs1 : s 1 = -1 := by decide
   have hgcd : Nat.gcd 3 2 = 1 := by decide
@@ -209,7 +209,7 @@ example : (1 : ℤ) * 6 + (-1) * 4 = 2 := by
       decide
   have hr0 : r 0 = 6 / Nat.gcd 6 4 := by decide
   have hr1 : r 1 = 4 / Nat.gcd 6 4 := by decide
-  have h := euclid_bezout_coeffs_leastAbsInverse 6 4 (by decide) (by decide)
+  have h := euclid_bezout_coeffs_leastAbsInverse 6 4
     r s 1 hseq hr0 hr1
   have hs2 : s 2 = 1 := by decide
   have hs1 : s 1 = -1 := by decide
