@@ -18,6 +18,8 @@ $$
 
 - [Conditional Hoeffding lemma](../../../../Probability/concentration-inequalities/azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
 - [Partial sums of conditionally sub-Gaussian increments are sub-Gaussian](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/has-subgaussian-mgf-sum-range-add-one-of.md)
+- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
+- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 
 The report proves the bound by induction from the leaves up. For a node $i$, the rewards of the rounds through $i$
 minus the values of the leaves those rounds reach form a sum of martingale increments, to which it applies Azuma's
