@@ -36,8 +36,7 @@ question decided in polynomial time when `P = NP`.
 
 Source: O. Goldreich, Foundations of Cryptography, Vol. 1, Cambridge University Press, 2001,
 Section 2.2, and [R. Impagliazzo, *A personal view of average-case
-complexity*][impagliazzo1995averagecase], as the theorem cites them; neither was read for this
-module, whose proof is derived here.
+complexity*][impagliazzo1995averagecase], as the theorem cites them; the proof is derived here.
 -/
 
 @[expose] public section
