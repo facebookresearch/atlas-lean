@@ -12,10 +12,14 @@ For (1), take any subset of vertices $R \subseteq V$ and assign the constant sig
 
 ## Depends on
 
-- [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
+None.
 
 ## Proof depends on
+
+- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
+- [A signing criterion for total unimodularity](../../../GraphTheory/matchings-and-flows/flows-on-arc-networks/is-totally-unimodular-of-signing.md)
+
+## Informally uses
 
 - [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
 
@@ -23,3 +27,4 @@ For (1), take any subset of vertices $R \subseteq V$ and assign the constant sig
 
 - A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, 1986 (paperback 1998), Ch. 19 (§19.3), <https://www.wiley.com/en-us/Theory+of+Linear+and+Integer+Programming-p-9780471982326>
 - M. Conforti, G. Cornuéjols, and G. Zambelli, *Integer Programming*, Graduate Texts in Mathematics 271, Springer, 2014, Ch. 4, <https://doi.org/10.1007/978-3-319-11008-0>
+- A. Schrijver, *A Course in Combinatorial Optimization*, lecture notes, version of March 23, 2017, <https://homepages.cwi.nl/~lex/files/dict.pdf>: Theorem 8.3 (§8.3, p. 139) and Theorem 8.4 (§8.4, p. 144), for the incidence matrix (44) of p. 143, which is $-M_D$ for a directed graph without loops.
