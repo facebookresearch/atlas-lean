@@ -2,4 +2,4 @@
 
 - [Five Arrow Sequence](five-arrow-sequence.md)
 - [Five Arrow Sequence Iso](five-arrow-sequence-iso.md)
-- [Five Arrow Sequence exact iff](five-arrow-sequence-exact-iff.md)
+- [Exactness of composable arrows is invariant under isomorphism](five-arrow-sequence-exact-iff.md)

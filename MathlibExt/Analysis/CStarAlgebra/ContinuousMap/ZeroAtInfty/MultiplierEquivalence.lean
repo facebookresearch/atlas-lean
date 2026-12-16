@@ -164,14 +164,6 @@ theorem toZeroAtInftyMultiplierEquiv_snd_apply
 /-- Let `X` be a regular locally compact topological space. The coefficient algebra is `C₀(X,ℂ)`
 with its supremum norm, and its multipliers are bounded complex-linear double centralizers.
 
-Existing complex C-star equivalence theory preserves these exact existing norms. -/
-theorem norm_toZeroAtInftyMultiplierEquiv (g : X →ᵇ ℂ) :
-    ‖toZeroAtInftyMultiplierEquiv g‖ = ‖g‖ :=
-  StarAlgEquiv.norm_map (toZeroAtInftyMultiplierEquiv (X := X)) g
-
-/-- Let `X` be a regular locally compact topological space. The coefficient algebra is `C₀(X,ℂ)`
-with its supremum norm, and its multipliers are bounded complex-linear double centralizers.
-
 The scalar-function/multiplier equivalence is an isometry for the existing metrics. -/
 theorem isometry_toZeroAtInftyMultiplierEquiv :
     Isometry (toZeroAtInftyMultiplierEquiv (X := X) :

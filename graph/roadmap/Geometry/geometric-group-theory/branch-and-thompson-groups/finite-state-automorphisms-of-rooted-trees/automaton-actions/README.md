@@ -15,6 +15,6 @@ The pages introduce automaton groups through state actions on words, the section
 - [Tree Section state Perm](tree-section-state-perm.md)
 - [Is Finite State Aut state Perm](is-finite-state-aut-state-perm.md)
 - [State Perm mem group](state-perm-mem-group.md)
-- [Group fg](group-fg.md)
+- [Characterization of finitely generated subgroups via finite generating sets](group-fg.md)
 - [Group le iff](group-le-iff.md)
 - [Group le finite State Automorphisms](group-le-finite-state-automorphisms.md)

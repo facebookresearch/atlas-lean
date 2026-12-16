@@ -52,11 +52,4 @@ def fiveArrowSequenceIso {T T' : CohomologicalDeltaFunctor A B} (e : T ≅ T')
     ((Hom.app e.hom (n + 1)).naturality S.obj.f)
     ((Hom.app e.hom (n + 1)).naturality S.obj.g)
 
-/-- Exactness of the five-arrow window is transported by its
-same delta comparison, with no additional comparison square. -/
-theorem fiveArrowSequence_exact_iff {T T' : CohomologicalDeltaFunctor A B} (e : T ≅ T')
-    (S : ShortComplex.ShortExactSequences A) (n : ℕ) :
-    (fiveArrowSequence T S n).Exact ↔ (fiveArrowSequence T' S n).Exact :=
-  ComposableArrows.exact_iff_of_iso (fiveArrowSequenceIso e S n)
-
 end CategoryTheory.CohomologicalDeltaFunctor

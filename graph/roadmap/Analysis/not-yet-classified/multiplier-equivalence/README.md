@@ -10,5 +10,5 @@
 - [To Zero At Infty Multiplier Equiv symm apply](to-zero-at-infty-multiplier-equiv-symm-a.md)
 - [To Zero At Infty Multiplier Equiv fst apply](to-zero-at-infty-multiplier-equiv-fst-ap.md)
 - [To Zero At Infty Multiplier Equiv snd apply](to-zero-at-infty-multiplier-equiv-snd-ap.md)
-- [Norm to Zero At Infty Multiplier Equiv](norm-to-zero-at-infty-multiplier-equiv.md)
+- [Star-algebra equivalences between C*-algebras preserve norms](norm-to-zero-at-infty-multiplier-equiv.md)
 - [Isometry to Zero At Infty Multiplier Equiv](isometry-to-zero-at-infty-multiplier-equ.md)
