@@ -14,7 +14,7 @@ and $P/(\epsilon_0 E) \to N p_0^2/(3\epsilon_0 kT)$ as $E \to 0^+$, the first-or
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Feynman, Leighton and Sands write in Volume II, Section 35-4: "Proceeding exactly as we did in Section 11-3, we find that for small magnetic fields $\mathbf M$ is directed parallel to $\mathbf B$ and has the magnitude $M=\frac{N\mu^2B}{3kT}$." (Eq. (35.9)) and "This approximate formula is correct only for $\mu B/kT$ much less than one."
+**The source's claims beyond the statement above.** Feynman, Leighton and Sands write in Volume II, Section 35-4, that, arguing just as in Section 11-3, for weak magnetic fields $\mathbf M$ points along $\mathbf B$ with magnitude $M=\frac{N\mu^2B}{3kT}$ (Eq. (35.9)), and that this approximation holds only when $\mu B/kT$ is much smaller than one.
 
 ## Sources
 

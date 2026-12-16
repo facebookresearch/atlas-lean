@@ -101,19 +101,6 @@ lemma vectorPotential_separableGuidePotential (c : SpeedOfLight) (a : ℝ → �
   fin_cases i <;> simp [ElectromagneticPotential.vectorPotential, timeSlice_apply,
     separableGuidePotential_apply, symm_apply, c.pos.ne']
 
-private lemma basis_apply (μ j : Fin 3) : (Space.basis μ : Space) j = if j = μ then 1 else 0 := by
-  rw [← Space.basis.repr_symm_single]
-  exact PiLp.single_apply (p := 2) (i := μ) (a := (1 : ℝ)) (j := j)
-
-/-- Coordinate projection on `Space`. -/
-private noncomputable def coord (i : Fin 3) : Space →L[ℝ] ℝ :=
-  LinearMap.mkContinuous ⟨⟨fun p => p i, fun _ _ => rfl⟩, fun _ _ => rfl⟩ 1 fun p => by
-    rw [one_mul]
-    exact Real.abs_le_sqrt (Finset.single_le_sum (f := fun j => p j ^ 2)
-      (fun j _ => sq_nonneg (p j)) (Finset.mem_univ i))
-
-@[simp] private lemma coord_apply (i : Fin 3) (p : Space) : coord i p = p i := rfl
-
 /-- The time coordinate as a continuous linear map. -/
 private noncomputable def timeCoord : Time →L[ℝ] ℝ :=
   LinearMap.mkContinuous ⟨⟨Time.val, fun _ _ => rfl⟩, fun _ _ => rfl⟩ 1 fun t => by
@@ -128,10 +115,15 @@ private lemma space_deriv_mul (a F : ℝ → ℝ) (p : Space) (ha : Differentiab
     Space.deriv μ (fun q : Space => a (q 0) * F (q 2)) p =
       a (p 0) * (deriv F (p 2) * if 2 = μ then 1 else 0) +
         F (p 2) * (deriv a (p 0) * if 0 = μ then 1 else 0) := by
+  have hcoord (i : Fin 3) : HasFDerivAt (fun q : Space => q i) (Space.coordCLM i) p := by
+    have : (fun q : Space => q i) = ⇑(Space.coordCLM i) :=
+      funext fun q => (Space.coord_apply i q).symm
+    exact this ▸ (Space.coordCLM i).hasFDerivAt
   have h : HasFDerivAt (fun q : Space => a (q 0) * F (q 2)) _ p :=
-    (ha.hasDerivAt.comp_hasFDerivAt p (coord 0).hasFDerivAt).mul
-      (hF.hasDerivAt.comp_hasFDerivAt p (coord 2).hasFDerivAt)
-  simp [Space.deriv, h.fderiv, basis_apply]
+    (ha.hasDerivAt.comp_hasFDerivAt p (hcoord 0)).mul
+      (hF.hasDerivAt.comp_hasFDerivAt p (hcoord 2))
+  fin_cases μ <;>
+    simp [Space.deriv, h.fderiv, Space.coordCLM_apply, Space.coord_apply, Space.basis_apply]
 
 private lemma electricField_of (c : SpeedOfLight) (A : ElectromagneticPotential) (t : Time)
     (p : Space) (g : ℝ → ℝ) (g' : ℝ) (hφ : A.scalarPotential c = 0)

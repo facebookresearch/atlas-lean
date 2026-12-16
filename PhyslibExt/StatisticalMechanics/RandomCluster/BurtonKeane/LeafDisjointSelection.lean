@@ -165,7 +165,7 @@ lemma tffa_claw_excludes_twoFoldForestArms (ω : ConfigSpace (Sym2 (Site d))) (n
 
 open Classical in
 lemma tffa_claw_coloring_consistent (T : Finset (Site d)) (ω : ConfigSpace (Sym2 (Site d)))
-    (_n : ℕ) (rep : Fin 6 → Site d)
+    (rep : Fin 6 → Site d)
     (hcover : ∀ u, (cluster d (removeSites T ω) u).Infinite →
       ∃ i, Connected d (removeSites T ω) (rep i) u) :
     ∃ κ : Site d → Fin 6, ∀ u v, (cluster d (removeSites T ω) u).Infinite →
@@ -197,7 +197,7 @@ lemma tffa_twoFoldClawConfig_of_sixArmCover (ω : ConfigSpace (Sym2 (Site d))) (
     (hcover : ∀ u, (cluster d (removeSites (tfc_trifFinset ω n) ω) u).Infinite →
       ∃ i, Connected d (removeSites (tfc_trifFinset ω n) ω) (rep i) u) :
     tffa_TwoFoldClawConfig ω n := by
-  obtain ⟨κ, hκ⟩ := tffa_claw_coloring_consistent (tfc_trifFinset ω n) ω n rep hcover
+  obtain ⟨κ, hκ⟩ := tffa_claw_coloring_consistent (tfc_trifFinset ω n) ω rep hcover
   exact ⟨x₀, y, κ, hx0, hydata, hyinj, hexhaust, fun u v hu hv huv => hκ u v hu hv huv⟩
 
 /-- The leaf selection `str_ForestLeafSelection`. -/

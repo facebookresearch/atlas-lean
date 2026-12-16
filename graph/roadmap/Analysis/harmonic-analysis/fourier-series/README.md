@@ -5,6 +5,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Brezis–Gallouët inequality on the two-dimensional torus](brezis-gallou-t-inequality-on-the-two-dimensiona/README.md)
 - [Convergence of Fourier series](convergence-of-fourier-series/README.md)
 - [Convolutions and translates on the circle](convolutions-and-translates-on-the-circle/README.md)
+- [Endpoint eigenfunctions for Fourier series](endpoint-eigenfunctions/README.md)
 - [Exponential frames](exponential-frames/README.md)
 - [Fejér kernel and Fejér's theorem](fej-r-kernel-and-fej-r-s-theorem/README.md)
 - [Finite Fourier polynomials on the two-dimensional torus](finite-fourier-polynomials-on-the-two-dimensiona/README.md)
@@ -21,3 +22,4 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Theta transformation of a Gaussian sum with a linear term](gaussian-sum-with-linear-term-transformation.md)
 - [Exponential characters are continuous](exp-char-continuous.md)
 - [Poisson summation formula in Euclidean space](tsum-eq-tsum-fourier-euclidean-space.md)
+- [Fourier basis of the circle](fourier-basis-of-the-circle/README.md)
