@@ -23,9 +23,9 @@ In particular, among strategies that never let $\widetilde I$ exceed its initial
 
 ## Remarks
 
-The source's Theorem 3 states local stability if "$\rho_T(T^*) \ge \rho_H(H^*)$ and $\phi + \tau \ge \frac{T^*\dot\rho_T(T^*)\gamma}{\mathcal{R}_0}$" (Section V, Theorem 3), while its proof treats the case $\rho_T(T^*) > \rho_H(H^*)$ and notes that at equality in its (15) (arXiv v2) the characteristic equation has purely imaginary roots $s = i\omega$, $\omega = \sqrt{\tau\phi}$; its linearization does not decide these boundary cases, see the Expansion.
+The source's Theorem 3 states local stability if $\rho_T(T^*) \ge \rho_H(H^*)$ and $\phi + \tau \ge \frac{T^*\dot\rho_T(T^*)\gamma}{\mathcal{R}_0}$ (Section V, Theorem 3), while its proof treats the case $\rho_T(T^*) > \rho_H(H^*)$ and notes that at equality in its (15) (arXiv v2) the characteristic equation has purely imaginary roots $s = i\omega$, $\omega = \sqrt{\tau\phi}$; its linearization does not decide these boundary cases, see the Expansion.
 
-Its Corollary 3 states that "the system is (locally) stable if $d < d^*$, otherwise the system is unstable" (Section IV, Corollary 3), while its proof (Additional proofs) finds $d^*$ by setting $b = 0$ in its (28), where the poles $z = b + i\omega$ lie on the imaginary axis, and obtains $\omega^{*}$ and $d^{*} = \arcsin(\omega^*/\gamma)/\omega^*$ from its (29); its linearization does not decide $d = d^*$, see the Expansion.
+Its Corollary 3 states that the system is (locally) stable for $d < d^*$ and unstable otherwise (Section IV, Corollary 3), while its proof (Additional proofs) finds $d^*$ by setting $b = 0$ in its (28), where the poles $z = b + i\omega$ lie on the imaginary axis, and obtains $\omega^{*}$ and $d^{*} = \arcsin(\omega^*/\gamma)/\omega^*$ from its (29); its linearization does not decide $d = d^*$, see the Expansion.
 
 ## Expansion
 
