@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Ecology.MeanAgeSystem
+import Domains.Biology.Biophysics.MeanAgeSystem
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 
