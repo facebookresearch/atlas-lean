@@ -246,4 +246,130 @@ def revealOrRefine (Ω : Type*) [Fintype Ω] [Nonempty Ω]
     Set.Subsingleton {ω : Ω | 0 < sectionProbability Ω s ω} ∨
       ∃ s' ∈ π'.realizations, eventProbability Ω μ (s \ s') = 0
 
+-- The posterior belief after the realization `s` under the prior `μ`, by Bayes' rule. When `s`
+-- has probability zero, every coordinate is `0`.
+noncomputable def posterior (Ω : Type*) [Fintype Ω] (μ : Ω → ℝ) (s : Set (Ω × ℝ)) : Ω → ℝ :=
+  fun ω => μ ω * sectionProbability Ω s ω / eventProbability Ω μ s
+
+-- The experiment induced by `π` under the prior `μ`: the distribution of the posterior, as the
+-- weight that each belief receives, summed over the realizations of `π` that induce it.
+noncomputable def experiment (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
+    (π : Signal Ω) : (Ω → ℝ) →₀ ℝ :=
+  ∑ s ∈ π.realizations, Finsupp.single (posterior Ω μ s) (eventProbability Ω μ s)
+
+-- Two signals are Blackwell equivalent when they induce the same experiment.
+def blackwellEquivalent (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
+    (π π' : Signal Ω) : Prop :=
+  experiment Ω μ π = experiment Ω μ π'
+
+-- `π` is sufficient for `π'` when the join `π ∨ π'` has the value of `π` in every decision
+-- problem.
+def sufficient (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (π π' : Signal Ω) : Prop :=
+  ∀ D : DecisionProblem Ω, signalValue Ω μ D (Signal.join Ω π π') = signalValue Ω μ D π
+
+-- `π` martingale dominates `π'` when, for every interior prior, the expected posterior of `π`
+-- conditional on each positive-probability realization `s'` of `π'` is the posterior after
+-- `s'`; the conditional probability of `s` given `s'` is `Pr(s ∩ s') / Pr(s')`.
+def martingaleDominates (Ω : Type*) [Fintype Ω] [Nonempty Ω] (π π' : Signal Ω) : Prop :=
+  ∀ μ : Ω → ℝ, (∀ ω, 0 < μ ω) → ∑ ω, μ ω = 1 →
+    ∀ s' ∈ π'.realizations, 0 < eventProbability Ω μ s' →
+      ∑ s ∈ π.realizations,
+          (eventProbability Ω μ (s ∩ s') / eventProbability Ω μ s') • posterior Ω μ s =
+        posterior Ω μ s'
+
+-- The pool of `s`: the union of the realizations of `π` with the same posterior as `s`.
+noncomputable def beliefPool (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
+    (π : Signal Ω) (s : Set (Ω × ℝ)) : Set (Ω × ℝ) := by
+  classical
+  exact ⋃ t ∈ π.realizations.filter (fun t => posterior Ω μ t = posterior Ω μ s), t
+
+private theorem mem_beliefPool (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
+    (π : Signal Ω) (s : Set (Ω × ℝ)) (x : Ω × ℝ) :
+    x ∈ beliefPool Ω μ π s ↔
+      ∃ t ∈ π.realizations, posterior Ω μ t = posterior Ω μ s ∧ x ∈ t := by
+  classical
+  simp only [beliefPool, Set.mem_iUnion, Finset.mem_filter, exists_prop, and_assoc]
+
+-- The belief coarsening of `π` under the prior `μ`: it pools the realizations of `π` that
+-- induce the same posterior. All realizations of probability zero form one pool.
+noncomputable def Signal.beliefCoarsening (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
+    (π : Signal Ω) : Signal Ω where
+  realizations := by
+    classical
+    exact π.realizations.image (beliefPool Ω μ π)
+  nonempty := by
+    classical
+    exact π.nonempty.image _
+  mem_subset := by
+    classical
+    intro u hu x hx
+    obtain ⟨s, -, rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨t, ht, -, hxt⟩ := (mem_beliefPool Ω μ π s x).mp hx
+    exact π.mem_subset t ht hxt
+  mem_nonempty := by
+    classical
+    intro u hu
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨x, hx⟩ := π.mem_nonempty s hs
+    exact ⟨x, (mem_beliefPool Ω μ π s x).mpr ⟨s, hs, rfl, hx⟩⟩
+  mem_measurable := by
+    classical
+    intro u hu ω
+    obtain ⟨s, -, rfl⟩ := Finset.mem_image.mp hu
+    have heq : {x : ℝ | (ω, x) ∈ beliefPool Ω μ π s} =
+        ⋃ t ∈ π.realizations.filter (fun t => posterior Ω μ t = posterior Ω μ s),
+          {x : ℝ | (ω, x) ∈ t} := by
+      ext x
+      simp only [Set.mem_ofPred_eq, mem_beliefPool, Set.mem_iUnion, Finset.mem_filter,
+        exists_prop, and_assoc]
+    rw [heq]
+    exact Finset.nullMeasurableSet_biUnion _ fun t ht =>
+      π.mem_measurable t (Finset.mem_filter.mp ht).1 ω
+  pairwise_disjoint := by
+    classical
+    intro u₁ hu₁ u₂ hu₂ hne
+    obtain ⟨s₁, -, rfl⟩ := Finset.mem_image.mp hu₁
+    obtain ⟨s₂, -, rfl⟩ := Finset.mem_image.mp hu₂
+    have hpost : posterior Ω μ s₁ ≠ posterior Ω μ s₂ := by
+      intro h
+      apply hne
+      ext x
+      simp only [mem_beliefPool, h]
+    rw [Set.disjoint_left]
+    intro x hx₁ hx₂
+    obtain ⟨t₁, ht₁, hp₁, hxt₁⟩ := (mem_beliefPool Ω μ π s₁ x).mp hx₁
+    obtain ⟨t₂, ht₂, hp₂, hxt₂⟩ := (mem_beliefPool Ω μ π s₂ x).mp hx₂
+    have hne' : t₁ ≠ t₂ := by
+      rintro rfl
+      exact hpost (hp₁.symm.trans hp₂)
+    exact Set.disjoint_left.mp (π.pairwise_disjoint t₁ ht₁ t₂ ht₂ hne') hxt₁ hxt₂
+  covers := by
+    classical
+    ext x
+    simp only [Set.mem_iUnion, Finset.mem_image, exists_prop]
+    constructor
+    · rintro ⟨u, ⟨s, -, rfl⟩, hx⟩
+      obtain ⟨t, ht, -, hxt⟩ := (mem_beliefPool Ω μ π s x).mp hx
+      exact π.mem_subset t ht hxt
+    · intro hx
+      have hx' : x ∈ ⋃ s ∈ π.realizations, s := by
+        rw [π.covers]
+        exact hx
+      simp only [Set.mem_iUnion, exists_prop] at hx'
+      obtain ⟨s, hs, hxs⟩ := hx'
+      exact ⟨_, ⟨s, hs, rfl⟩, (mem_beliefPool Ω μ π s x).mpr ⟨s, hs, rfl, hxs⟩⟩
+
+-- Lehmann's class of monotone decision problems for the order `le` on states. A problem is
+-- monotone when, for some linear order on its actions (each action is its payoff vector), every
+-- state has a unique optimal action, the optimal action is nondecreasing in the state, and
+-- moving an action farther from the optimal action of a state, in either direction, never
+-- raises its payoff in that state.
+def lehmannClass (Ω : Type*) (le : Ω → Ω → Prop) : Set (DecisionProblem Ω) :=
+  {D | ∃ r : (Ω → ℝ) → (Ω → ℝ) → Prop, IsLinearOrder (Ω → ℝ) r ∧
+    ∃ best : Ω → (Ω → ℝ),
+      (∀ ω, best ω ∈ D.val ∧ ∀ a ∈ D.val, a ≠ best ω → a ω < best ω ω) ∧
+      (∀ ω ω', le ω ω' → r (best ω) (best ω')) ∧
+      (∀ ω, ∀ a ∈ D.val, ∀ a' ∈ D.val, r (best ω) a → r a a' → a' ω ≤ a ω) ∧
+      (∀ ω, ∀ a ∈ D.val, ∀ a' ∈ D.val, r a (best ω) → r a' a → a' ω ≤ a ω)}
+
 end Domains.Economics.SignalStrengthening
