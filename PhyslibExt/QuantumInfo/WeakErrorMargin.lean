@@ -50,9 +50,10 @@ read in [arXiv:0804.4349v2, §II, (1) and (5), pp. 1–2](https://arxiv.org/pdf/
   (((M.measure (MState.pure x) 0 : ℝ) + M.measure (MState.pure y) 1) / 2,
    ((M.measure (MState.pure x) 1 : ℝ) + M.measure (MState.pure y) 0) / 2)
 
-/-- **Optimal success as a function of the error budget.** For overlap magnitude $c$, the
-critical budget is $(1-\sqrt{1-c^2})/2$. Below it the value is
-$(\sqrt m+\sqrt{1-c})^2$; thereafter it is $(1+\sqrt{1-c^2})/2$.
+/-- **Piecewise value for the weak error margin.** For real $c$ and $m$, this is
+$(\sqrt m+\sqrt{1-c})^2$ when $m\le(1-\sqrt{1-c^2})/2$ and $(1+\sqrt{1-c^2})/2$ otherwise,
+where $\sqrt{\cdot}$ is the real square root, which is $0$ on negative numbers. When $c$ is the
+overlap magnitude of two kets and $m\ge0$, this is the optimum in `maximum_success`.
 
 Source: Hayashi, Hashimoto and Horibe, Phys. Rev. A 78 (2008), 012333,
 [DOI](https://doi.org/10.1103/PhysRevA.78.012333), read in
@@ -369,34 +370,35 @@ private lemma attain (x y : Ket d) (m : ℝ) (hm : 0 ≤ m) :
     · rw [hit, plateau]; simp
 
 /-- **Maximum success with a weak error margin.** For equally likely pure states with overlap
-magnitude $c$ and budget $0\le m\le1$, the greatest success probability among all three-outcome
+magnitude $c$ and budget $m\ge0$, the greatest success probability among all three-outcome
 measurements with unconditional error at most $m$ is $(\sqrt m+\sqrt{1-c})^2$ up to the margin
-$(1-\sqrt{1-c^2})/2$, and $(1+\sqrt{1-c^2})/2$ thereafter. This is not a constraint on either
-posterior error probability in (4). Orthogonal and coincident rays are allowed; the measurement
-acts on the original finite-dimensional system.
+$(1-\sqrt{1-c^2})/2$, and $(1+\sqrt{1-c^2})/2$ thereafter. The constraint bounds the total
+probability of a wrong guess, not the error probability given a conclusive outcome. Orthogonal
+and coincident rays are allowed; the measurement acts on the original finite-dimensional system.
 
 Source: A. Hayashi, T. Hashimoto and M. Horibe, *State discrimination with error margin and
 its locality*, Phys. Rev. A 78 (2008), 012333, [DOI](https://doi.org/10.1103/PhysRevA.78.012333),
 read in [arXiv:0804.4349v2, §II, (5), (8), p. 2](https://arxiv.org/pdf/0804.4349v2#page=2)
 and [(16), p. 4](https://arxiv.org/pdf/0804.4349v2#page=4). The source excludes coincident rays
 and works in the two-dimensional span of the inputs; the coincident-ray case and the optimum over
-all measurements on the original finite-dimensional space are proved here. -/
-public theorem maximum_success (x y : Ket d) (m : ℝ) (hm : m ∈ Set.Icc (0 : ℝ) 1) :
+all measurements on the original finite-dimensional space are proved here. The source takes
+$0\le m\le1$; budgets above one are derived here. -/
+public theorem maximum_success (x y : Ket d) (m : ℝ) (hm : 0 ≤ m) :
     IsGreatest {s : ℝ | ∃ M : POVM (Fin 3) d, (rates M x y).2 ≤ m ∧ (rates M x y).1 = s}
       (value ‖Braket.dot x y‖ m) := by
-  refine ⟨attain x y m hm.1, ?_⟩; rintro _ ⟨M, le, rfl⟩
+  refine ⟨attain x y m hm, ?_⟩; rintro _ ⟨M, le, rfl⟩
   unfold value; split_ifs
   · exact small_bound M x y m le
   · exact large_bound M x y
 
 omit [DecidableEq d] in
-/-- **Monotonicity in the unconditional error margin.** Relaxing the error budget cannot
-lower the optimal probability of a correct guess.
+/-- **Monotonicity in the unconditional error margin.** On budgets $m\ge0$, relaxing the error
+budget cannot lower the optimal probability of a correct guess.
 
 Source: Hayashi, Hashimoto and Horibe, [§II, (5), p. 2](https://arxiv.org/pdf/0804.4349v2#page=2)
 and [(16), p. 4](https://arxiv.org/pdf/0804.4349v2#page=4). The monotonicity is derived here. -/
 public lemma value_monotone (x y : Ket d) :
-    MonotoneOn (value ‖Braket.dot x y‖) (Set.Icc 0 1) := by
+    MonotoneOn (value ‖Braket.dot x y‖) (Set.Ici 0) := by
   classical
   intro a ha b hb h
   obtain ⟨M, le, hit⟩ := (maximum_success x y a ha).1

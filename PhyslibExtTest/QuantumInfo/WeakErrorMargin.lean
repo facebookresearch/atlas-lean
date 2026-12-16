@@ -20,7 +20,7 @@ private abbrev feasible (x y : Ket (Fin 2)) (m : ℝ) :=
 
 private lemma optimum (x y : Ket (Fin 2)) (c m s : ℝ) (hc : ‖Braket.dot x y‖ = c)
     (hm : m ∈ Set.Icc 0 1) (h : value c m = s) : IsGreatest (feasible x y m) s :=
-  by simpa only [hc, h] using maximum_success x y m hm
+  by simpa only [hc, h] using maximum_success x y m hm.1
 
 /-- Pair with overlap magnitude three fifths and a nontrivial global phase on the second ket. -/
 private def tilted : Ket (Fin 2) :=
