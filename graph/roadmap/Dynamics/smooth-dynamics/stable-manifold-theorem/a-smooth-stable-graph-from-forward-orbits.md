@@ -33,9 +33,21 @@ For example $F(s,u)=(0,2u+\eta(1-\cos s))$ on $\mathbb R^2$ with $0<\eta<1/4$ sa
 
 ## Expansion
 
-Distinguish selecting the forward orbit in a weighted space, obtaining the decay and graph estimate from its time shift, and differentiating the sequence substitution. For $\kappa=1$ the orbit test means boundedness; it does not ask for a bounded backward prehistory. Under the strict bounds one may choose a slightly smaller weight still greater than $\|S\|+\delta$: the contraction along the old graph identifies both graphs. This also recovers smoothness at weight one when $f$ is $C^k$, without differentiating substitution on the whole unweighted bounded-sequence space.
+- Define, for a real Banach space $B$ and $0<\kappa\le1$, the weighted sequence space of sequences $(x_n)$ in $B$ with $\sup_n\kappa^{-n}\|x_n\|<\infty$, normed by this supremum (Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that each weighted sequence space is a Banach space (used without proof in Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that if $X$ and $Z$ are metric spaces, $Z$ is complete and nonempty, and $\Theta\colon X\times Z\to Z$ is $\delta'$-Lipschitz for the maximum metric with $\delta'<1$, then each map $\Theta(x,\cdot)$ has exactly one [fixed point](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point.md) $\varphi(x)$ and $\varphi$ is $\delta'$-Lipschitz (Paulin, 2022–23, Théorème 5.26).
+- Prove that if moreover $Z$ is a Banach space, $X$ is open in a Banach space and $\Theta$ is of class $C^k$, then $\varphi$ is of class $C^k$ with $d_x\varphi=(\mathrm{id}-d_2\Theta)^{-1}\circ d_1\Theta$ at $(x,\varphi(x))$ (stated without proof in Paulin, 2022–23, Théorème 5.26).
+- Define, writing $f=(f_s,f_u)$, the map $\Theta(a,(x_s^n)_{n\ge1},(x_u^n)_{n\ge0})=((y_s^n)_{n\ge1},(y_u^n)_{n\ge0})$ on $E_s$ times the product of the weighted spaces of $E_s$-sequences and $E_u$-sequences by $y_s^{n+1}=Sx_s^n+f_s(x_s^n,x_u^n)$ and $y_u^n=U^{-1}\big(x_u^{n+1}-f_u(x_s^n,x_u^n)\big)$ for $n\ge0$, where $x_s^0=a$ (Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that $\Theta$ is $q$-Lipschitz for the maximum norm (Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that $((x_s^n)_{n\ge1},(x_u^n)_{n\ge0})$ is a fixed point of $\Theta(a,\cdot)$ if and only if $F(x_s^n,x_u^n)=(x_s^{n+1},x_u^{n+1})$ for every $n\ge0$, where $x_s^0=a$ (Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that $\|F_s(x)-F_s(y)\|\le(\|S\|+\delta)\|x-y\|$ for all $x,y\in E$, where $F_s$ is the $E_s$-component of $F$ (Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that any two points $(a,G(a))$ and $(b,G(b))$ of the graph of $G$ are at distance $\|a-b\|$ (Paulin, 2022–23, proof of Théorème 5.25).
+- Prove that for $\kappa<1$ and $f$ of class $C^k$, the map $(x_n)_n\mapsto(f(x_n))_n$ of the weighted space of $E$-sequences to itself is of class $C^k$ (Paulin, 2022–23, proof of Lemme 5.27).
+- Prove that for $\kappa<1$ and $f$ of class $C^k$, the map $\Theta$ is of class $C^k$ (Paulin, 2022–23, Lemme 5.27).
+- Prove that the $u$-coordinate at time $0$ of $\Theta(a,0)$ is $-U^{-1}f_u(a,0)$ (Paulin, 2022–23, proof of Théorème 5.25).
 
 ## Sources
 
 - Frédéric Paulin, [*Introduction aux systèmes dynamiques topologiques et différentiables*, 2022–23, §5.8.1, Théorèmes 5.24–5.26 and Lemme 5.27, pp.139–143](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_SysDynM2.pdf#page=139), especially (54)–(58). The bound displayed here uses the two block norms separately as in the proof on p.141; it does not require dividing by the hyperbolicity constant of a zero block.
 - For the implicit-function step: the [Banach-space $C^k$ implicit function and its derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ImplicitContDiff.lean#L54-L98). The finite-dimensional graph-transform and the smoothness of a manifold of full two-sided orbits are different assertions.
+- F. Paulin, *Introduction aux systèmes dynamiques topologiques et différentiables*, M2 notes, 2022–23, PDF dated 3 December 2022 (sha256 f646f4e95474b48c5384da3a60fbfeae449bad2a48b79a861f56ec8ea9e821a3), pp. 139–143.
