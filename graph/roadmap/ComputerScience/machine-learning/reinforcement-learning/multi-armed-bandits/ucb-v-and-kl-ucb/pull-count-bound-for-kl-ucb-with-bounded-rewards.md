@@ -40,11 +40,11 @@ of that proof: the bound (10) of the journal text, and the appendices of the sou
 arXiv:1210.1136v3, whose appendices carry the supplement's own page numbers, used here for them:
 
 - the bound (10) of Section 3.1 (pp. 9–10), which bounds $\mathbb{E}[N_a(T)]$ by $f(T)/K_{\inf}(\nu_a, \mu^\star) + 2$
-  plus two sums, of the probabilities that the index of an optimal arm is at most $\mu^\star$ and of the probabilities
+  plus two sums, of the probabilities that an optimal arm's index is at most $\mu^\star$ and of the probabilities
   that the empirical distribution of arm $a$ after $n$ pulls lies in the set the index compares it with, both left to
   each setting;
-- the bound on the first sum (Appendix A.1, pp. 1–3), from the deviation bound for the empirical mean of a random
-  number of terms, Lemma 2 (Appendix A.1.1, p. 2), a consequence of the general deviation bound of Lemma 11
+- the bound on the first sum (Appendix A.1, pp. 1–3), from a tail bound for the average of a random number of
+  rewards, Lemma 2 (Appendix A.1.1, p. 2), a consequence of the general deviation bound of Lemma 11
   (Appendix C.4, pp. 26–27);
 - the bound on the second sum (Appendix A.2, pp. 3–7), with the lower bound on the divergence of Lemma 3
   (Appendix A.2.1, p. 7);
