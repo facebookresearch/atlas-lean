@@ -1,6 +1,6 @@
 # The global square-root property yields a Riemann map on a proper plane domain
 
-Let $U\subsetneq\mathbb C$ be a plane domain on which every nowhere-zero holomorphic function has a holomorphic square root. Then $U$ is biholomorphic to $\mathbb D$. The proper-domain condition is essential to the disc conclusion: the proof starts with an omitted point of the plane.
+Let $U\subsetneq\mathbb C$ be a plane domain on which every nowhere-zero holomorphic function has a holomorphic square root. Then $U$ is biholomorphic to $\mathbb D$. The proper-domain condition is essential to the disc conclusion: $\mathbb C$ has the square-root property but cannot be biholomorphic to the bounded disc, by Liouville’s theorem.
 
 ## Depends on
 
@@ -10,6 +10,9 @@ Let $U\subsetneq\mathbb C$ be a plane domain on which every nowhere-zero holomor
 
 ## Proof depends on
 
+- [Weierstrass convergence theorem for derivatives](../../../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/tendsto-locally-uniformly-on-fderiv.md)
+- [Limits of injective holomorphic functions](../../../cauchy-theory/normal-families/limit-of-injective-holomorphic-functions.md)
+- [An injective holomorphic map has nonvanishing derivative](../../injective-holomorphic-maps/deriv-ne-zero-of-inj-on.md)
 - [Open mapping theorem for Riemann surfaces](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md): for $q\notin U$, a root $g$ of $z-q$ is injective with open image disjoint from its negative; this leaves an open disc missing from $g(U)$.
 - [Automorphisms of the open unit disc](../../unit-disc-automorphisms.md): after reciprocal scaling about a point in the omitted disc, recenter the resulting injection to obtain $j:U\to\mathbb D$ with $j(p)=0$.
 - [An injective holomorphic map is biholomorphic onto its image](../../injective-holomorphic-maps/is-biholomorphic-on-image-of-inj-on.md): the surjective holomorphic injection has a holomorphic inverse.

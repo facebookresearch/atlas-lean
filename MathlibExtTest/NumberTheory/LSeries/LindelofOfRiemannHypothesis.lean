@@ -81,3 +81,7 @@ example (hRH : RiemannHypothesis) :
 /-- The unconditional bound on `re s > 0` at `s = 2`: `‖ζ(2)‖ ≤ 1 + 1 + 2 / 2`. -/
 example : ‖riemannZeta 2‖ ≤ 1 / ‖(2 : ℂ) - 1‖ + 1 + ‖(2 : ℂ)‖ / (2 : ℂ).re :=
   MetaMathlibExt.norm_riemannZeta_le_of_re_pos (by norm_num) (by norm_num)
+
+/-- The bound `‖Γ(s)‖ ≤ Γ(re s)` at `s = 1 + i`: `‖Γ(1 + i)‖ ≤ Γ(1) = 1`. -/
+example : ‖Complex.Gamma (1 + I)‖ ≤ 1 := by
+  simpa using MetaMathlibExt.norm_Gamma_le_Gamma_re (s := 1 + I) (by simp)
