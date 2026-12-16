@@ -57,7 +57,6 @@ open scoped BigOperators ENNReal NNReal
 open StatMech StatMech.Lattice StatMech.ConfigSpace
 
 set_option linter.style.longLine false
-set_option linter.unusedDecidableInType false
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 set_option maxRecDepth 4000
@@ -76,11 +75,12 @@ lemma bc118_interiorPendant_not_covered {V : Type*}
   obtain ⟨s, t, p, hp, hmem, hvs, hvt⟩ := hcov v hvB hvH
   exact hnotint (bc116_isInternal_of_mem_support_free F p hp hmem hvs hvt)
 
-lemma bc118_degreeOnePendant_not_covered {V : Type*} [Fintype V] [DecidableEq V]
+lemma bc118_degreeOnePendant_not_covered {V : Type*} [Fintype V]
     (F : SimpleGraph V) [DecidableRel F.Adj] {B H : V → Prop} {v : V}
     (hdeg : F.degree v = 1) (hvB : ¬ B v) (hvH : ¬ H v) :
-    ¬ bc116_ThroughPathCovered F B H :=
-  bc118_interiorPendant_not_covered F (bc114_leaf_not_internal F hdeg) hvB hvH
+    ¬ bc116_ThroughPathCovered F B H := by
+  classical
+  exact bc118_interiorPendant_not_covered F (bc114_leaf_not_internal F hdeg) hvB hvH
 
 lemma bc118_concrete_interiorPendant_not_covered :
     ¬ bc116_ThroughPathCovered (SimpleGraph.fromEdgeSet {s((0 : Fin 2), 1)})
