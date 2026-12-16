@@ -354,9 +354,24 @@ private theorem tendsto_tsum_primeSet_of_summable {f : Ideal (𝓞 K) → ℂ}
       Summable.tsum_le_tsum hdom (hf.indicator _) (hf.indicator _)
     _ < ε := hbound
 
+/-- **Euler product of the Dedekind zeta function.** For a number field $K$ and $\Re(s)>1$,
+$\zeta_K(s)$ is the product of $(1-N(\mathfrak p)^{-s})^{-1}$ over the nonzero prime
+ideals of its ring of integers, where $N$ denotes the absolute norm.
+Source: C. L. Siegel, *Lectures on Advanced Analytic Number Theory* (1961),
+Chapter 2, §1, p. 52, with trivial ideal class character. -/
+public theorem _root_.NumberField.dedekindZeta_eulerProduct_hasProd {s : ℂ} (hs : 1 < s.re) :
+    HasProd (fun P : {P : Ideal (𝓞 K) // Prime P} =>
+      (1 - (Ideal.absNorm P.1 : ℂ) ^ (-s))⁻¹) (dedekindZeta K s) := by
+  have hsz : -s ≠ 0 := neg_ne_zero.mpr fun h => by rw [h, Complex.zero_re] at hs; linarith
+  have h := tendsto_tsum_primeSet_of_summable K
+    (f := fun I : Ideal (𝓞 K) => (Ideal.absNorm I : ℂ) ^ (-s))
+    (summable_norm_absNorm_cpow K hs)
+    (by simp [hsz])
+  rw [tsum_absNorm_cpow_eq_dedekindZeta K hs] at h
+  exact h.congr fun T => tsum_primeSet_eq_prod K hs T
+
 private theorem dedekindZeta_ne_zero {s : ℂ} (hs : 1 < s.re) : dedekindZeta K s ≠ 0 := by
   have hs0 : 0 < s.re := lt_trans zero_lt_one hs
-  have hsz : -s ≠ 0 := neg_ne_zero.mpr fun h => by rw [h, Complex.zero_re] at hs; linarith
   have hsum : Summable (fun P : Primes K => ((Ideal.absNorm P.1 : ℕ) : ℂ) ^ (-s)) :=
     (summable_absNorm_cpow K hs).comp_injective Subtype.val_injective
   have hne : ∀ P : Primes K, (1 : ℂ) - ((Ideal.absNorm P.1 : ℕ) : ℂ) ^ (-s) ≠ 0 :=
@@ -376,17 +391,7 @@ private theorem dedekindZeta_ne_zero {s : ℂ} (hs : 1 < s.re) : dedekindZeta K 
     rw [Complex.exp_sum]
     exact Finset.prod_congr rfl fun P _ => by rw [exp_neg, exp_log (hne P)]
 
-  have hlim2 : Tendsto (fun T : Finset (Primes K) =>
-      ∏ P ∈ T, (1 - ((Ideal.absNorm P.1 : ℕ) : ℂ) ^ (-s))⁻¹) atTop (𝓝 (dedekindZeta K s)) := by
-    have h := tendsto_tsum_primeSet_of_summable K
-      (f := fun I : Ideal (𝓞 K) => ((Ideal.absNorm I : ℕ) : ℂ) ^ (-s))
-      (summable_norm_absNorm_cpow K hs)
-      (by show ((Ideal.absNorm (0 : Ideal (𝓞 K)) : ℕ) : ℂ) ^ (-s) = 0
-          rw [map_zero, Nat.cast_zero, Complex.zero_cpow hsz])
-    rw [tsum_absNorm_cpow_eq_dedekindZeta K hs] at h
-    exact h.congr fun T => tsum_primeSet_eq_prod K hs T
-
-  rw [tendsto_nhds_unique hlim2 hlim1]
+  rw [(dedekindZeta_eulerProduct_hasProd K hs).unique hlim1]
   exact Complex.exp_ne_zero _
 end DedekindZetaNeZero
 

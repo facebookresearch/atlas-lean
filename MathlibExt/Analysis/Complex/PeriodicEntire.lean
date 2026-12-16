@@ -190,7 +190,7 @@ private theorem entire_quotient_by_sin_pi
     apply hdiff_ratio.congr_of_eventuallyEq
     apply Filter.eventually_of_mem (Metric.ball_mem_nhds (↑n : ℂ) one_pos)
     intro z hz
-    show mkQuotient h z = dslope h ↑n z /
+    change mkQuotient h z = dslope h ↑n z /
       dslope (fun w => Complex.sin ((↑Real.pi : ℂ) * w)) ↑n z
     by_cases hzn : z = ↑n
     · subst hzn
@@ -257,8 +257,9 @@ private lemma sinh_ge_exp_div_four {t : ℝ} (ht : 1 ≤ t) :
   linarith [Real.add_one_le_exp t,
     Real.exp_le_one_iff.mpr (by linarith : -t ≤ 0)]
 
-/-- Lower bound for `‖sin (π z)‖` when `|Im z| ≥ 1`. -/
-private lemma norm_sin_pi_lower_bound (z : ℂ) (him : 1 ≤ |z.im|) :
+/-- If the imaginary part of `z` has absolute value at least `1`, then `‖sin (π z)‖`
+is at least `exp (π |Im z|) / 4`, uniformly in the real part of `z`. -/
+theorem norm_sin_pi_lower_bound (z : ℂ) (him : 1 ≤ |z.im|) :
     ‖Complex.sin (↑Real.pi * z)‖ ≥ Real.exp (Real.pi * |z.im|) / 4 := by
   have him_eq : (↑Real.pi * z).im = Real.pi * z.im := by
     simp [mul_im, ofReal_re, ofReal_im]
@@ -356,9 +357,7 @@ private theorem entire_bounded_auxiliary
   have hh_zero : ∀ n : ℤ, h ↑n = 0 := by
     intro n
     simp only [hh_def, sub_eq_zero]
-    have h1 := hf_per.int_mul n 0
-    simp at h1
-    exact h1
+    simpa using hf_per.int_mul n 0
   have hh_bound : ∀ s : ℂ, ‖h s‖ ≤ (C + ‖f 0‖) * Real.exp |s.im| := by
     intro s
     calc ‖h s‖ = ‖f s - f 0‖ := rfl

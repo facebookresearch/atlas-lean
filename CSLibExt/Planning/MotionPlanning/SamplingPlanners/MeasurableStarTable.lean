@@ -176,8 +176,8 @@ private theorem measurable_filter_pred {S : Type} [DecidableEq S]
   exact hAnd
 
 /-- The cost-table child map function is measurable. -/
-private theorem measurable_children_map {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+private theorem measurable_children_map {S : Type}
+    [MeasurableSpace S] {O : Oracles S}
     (hO : OraclesMeasurable O) :
     Measurable (fun q : (S × (Int × Nat)) × (S × S) =>
       (q.2.2, ccAdd q.1.2 (O.cost q.1.1 q.2.2))) := by

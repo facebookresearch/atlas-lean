@@ -67,7 +67,9 @@ $\ell^n$, not from Flach's case, and they are not stated on this page.
   the proof of Proposition 1.1 the orthogonal complements $i(n)_*^{-1} \mathrm{pr}_* H^1_f(\mathbb{Q}_r, V(1))$ and
   $\mathrm{pr}(n)_* H^1_f(\mathbb{Q}_r, T(2))$ under Tate local duality, the $f$/$f$ case for the symmetric-square twists,
   "a formal consequence of" Bloch–Kato's Proposition 3.8).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the lattice and divisible-quotient statement for $f$ and dual lattices as the part `IntegralDuality` of
   `GlobalTheory.Published.BlochKatoLocal`.

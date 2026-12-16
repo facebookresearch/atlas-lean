@@ -15,7 +15,7 @@ $$
 \operatorname{var}(\hat\mu) \;\ge\; \frac{\sigma^2}{2\alpha}\, e^{-2\alpha T}\left(1 + \frac{e^{2\alpha t} - 1}{k}\right),
 $$
 
-with equality if and only if $\alpha_* = \alpha$ and the tree is a star whose only internal node is the root (then $k = n$ and $t = T$). Consequently, if $T$ stays bounded as $n$ grows and $\alpha > 0$, then $\hat\mu$ is not consistent.
+with equality when the tree is a star whose only internal node is the root (then $k = n$ and $t = T$), for every working rate $\alpha_* > 0$, since the maximum likelihood weights are then all $1/n$. The source also states that equality forces $\alpha_* = \alpha$; this fails on stars. Consequently, if $T$ stays bounded as $n$ grows and $\alpha > 0$, then $\hat\mu$ is not consistent.
 
 ## Expansion
 

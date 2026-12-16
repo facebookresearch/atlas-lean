@@ -82,7 +82,7 @@ private lemma abs_rpow_two_add_le {a B η : ℝ} (hη : 0 < η) (h : a ^ 2 ≤ B
 /-- Truncation bound: the second moment on `{ε < |X|}` is at most
 `ε ^ (-η)` times the `(2 + η)`-moment. -/
 private lemma integral_truncation_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (X : Ω → ℝ) (hX : Measurable X)
+    (X : Ω → ℝ) (hX : Measurable X)
     (η ε : ℝ) (hη : 0 < η) (hε : 0 < ε)
     (hint2 : Integrable (fun ω => (X ω) ^ 2) μ)
     (hintr : Integrable (fun ω => |X ω| ^ (2 + η)) μ) :
@@ -677,7 +677,7 @@ otherwise the sandwich entry and the weights vanish, so both denominators are `�
 and both sides are `0` by division by zero. -/
 private lemma process_eq
     {κ τ : Type*} [Fintype κ] [DecidableEq κ] [Fintype τ]
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (X : (n : ℕ) → Matrix (Fin n) κ ℝ) (k₀ : κ)
     (hk₀ : ∀ n i, X n i k₀ = 1)
     (s : (n : ℕ) → Fin n → ℝ) (c : τ → ℝ) (b : τ → κ → ℝ)
