@@ -272,7 +272,7 @@ private theorem admissible_comp {H K : Type} [Group H] [Group K] {h : Words →*
   obtain ⟨hs, n, hn⟩ := hh
   exact ⟨hq.comp hs, n, fun i hi ↦ by simp [hn i hi]⟩
 
-private theorem admissible_lift {H K : Type} [Group H] [Finite H] [Group K] [Finite K]
+private theorem admissible_lift {H K : Type} [Group H] [Finite H] [Group K]
     (q : H →* K) (hq : Surjective q) {h : Words →* K} (hh : Admissible h) :
     ∃ t : Words →* H, Admissible t ∧ q.comp t = h := by
   classical
