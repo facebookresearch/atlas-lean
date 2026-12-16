@@ -13,7 +13,7 @@ $$
 - [Invariance and escape for the real tent map](invariance-and-escape-for-the-real-tent-map.md) (the restriction to the survivor set)
 - [Binary itinerary of a tent-map survivor](binary-itinerary-of-a-tent-map-survivor.md)
 - [Distance between one-sided binary itineraries](distance-between-one-sided-binary-itineraries.md)
-- [The Cantor space $\lbrace 0,1\rbrace^{\mathbb{N}}$](../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
+- [The Cantor space $\{0,1\}^{\mathbb{N}}$](../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
 - [The one-sided left shift](../../ergodic-theory/mixing/shift.md)
 - [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
 - [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
