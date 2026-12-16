@@ -10,7 +10,7 @@ The fixed elements thus form the *image* of the base map. The condition does not
 
 ## Idea
 
-A faithful action and equality of the fixed subring with the image of the base are separate conditions. Extending the action to fractions should preserve the distinction between the fixed elements and the embedding of the base.
+A faithful action and equality of the fixed subring with the image of the base are separate conditions. For domains $A\subseteq B$ with compatible actions, integrality of $B$ over $A$ lets one pass from a faithful action with $B^G=A$ to the same property on fraction fields. If the group is finite, this passage does not need a separate integrality hypothesis. In the other direction, integrality and an integrally closed base let one recover the fixed ring from the fixed field.
 
 Related reading: [The fixed subring of a group action](../invariants-of-finite-groups/fixed-subring.md), [A ring is integral over the fixed subring of a finite group](../invariants-of-finite-groups/integral-over-invariants.md), [Fixed elements commute with localization](../../not-yet-classified/invariant-localization/is-localization-of-mem-range-iff.md).
 
