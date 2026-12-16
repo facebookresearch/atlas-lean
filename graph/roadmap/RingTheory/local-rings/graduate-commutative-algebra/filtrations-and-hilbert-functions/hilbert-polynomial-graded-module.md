@@ -29,8 +29,8 @@ numerical polynomial is one itself.
 
 ## Expansion
 
-- Define graded rings (The Stacks Project, Section 10.56, tag 00JL).
-- Define graded modules over a graded ring (The Stacks Project, Section 10.56, tag 00JL).
+- Define a graded ring: a ring $S$ with a direct sum decomposition $S=\bigoplus_{d\ge0}S_d$ of its additive group such that $S_dS_e\subseteq S_{d+e}$ (The Stacks Project, Section 10.56, tag 00JL).
+- Define a graded module over a graded ring $S$: an $S$-module $M$ with a direct sum decomposition $M=\bigoplus_{n\in\mathbb Z}M_n$ of its additive group such that $S_dM_e\subseteq M_{d+e}$ (The Stacks Project, Section 10.56, tag 00JL).
 
 ## Depends on
 
