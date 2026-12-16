@@ -22,7 +22,11 @@ The untruncated big Witt ring $W(A)$ uses all positive integers for $S$.
 
 ## Expansion
 
-The proof needs Dwork’s ghost-image criterion on a divisor-closed set, using a Frobenius lift at each prime, and injectivity of the big ghost map over a torsion-free coefficient ring; these are applied to the universal integer polynomial ring (Hesselholt, §1, Lemma 1.1 and proof of Proposition 1.2, pp. 5–6).
+- Prove that if, for every [prime](../../../../NumberTheory/primes-primality/prime-number.md) $p\in S$, a ring homomorphism $\varphi_p:A\to A$ satisfies $\varphi_p(a)\equiv a^p$ modulo $pA$ for all $a\in A$, then a sequence $x=(x_n)_{n\in S}$ in $A^S$ is the ghost image $w(a)$ of some $a\in A^S$ if and only if $x_n\equiv\varphi_p(x_{n/p})$ modulo $p^{v_p(n)}A$ for every prime $p\in S$ and every $n\in S$ with $v_p(n)\ge1$, where $v_p$ is the $p$-adic valuation (Hesselholt, 2015, §1, Lemma 1.1).
+- Prove that the ghost map $A^S\to A^S$, $a\mapsto(w_m(a))_{m\in S}$, is injective when the additive group of $A$ is torsion-free (used without proof in Hesselholt, 2015, §1, proof of Proposition 1.2).
+- Prove that on the polynomial ring $\mathbb Z[a_n,b_n\mid n\in S]$ the ring homomorphism with $a_n\mapsto a_n^p$ and $b_n\mapsto b_n^p$ is congruent to the $p$th power map modulo $p$ (used without proof in Hesselholt, 2015, §1, proof of Proposition 1.2).
+- Prove that there are unique sequences of integer polynomials $s_n,p_n,i_n$ in the variables $a_e,b_e$ ($e\in S$) whose ghost components are $w_m(a)+w_m(b)$, $w_m(a)\,w_m(b)$ and $-w_m(a)$ for every $m\in S$ (Hesselholt, 2015, §1, proof of Proposition 1.2).
+- Prove that the operations on $A^S$ obtained by substituting the coordinates of two Witt vectors into $s_n,p_n,i_n$ satisfy the axioms of a commutative ring with identity, for every commutative ring $A$ with identity (Hesselholt, 2015, §1, proof of Proposition 1.2).
 
 ## Related results
 
