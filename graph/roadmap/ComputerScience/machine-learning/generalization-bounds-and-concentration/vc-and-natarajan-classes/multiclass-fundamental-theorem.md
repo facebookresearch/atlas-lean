@@ -17,11 +17,8 @@ uniform-convergence sample complexity.
 
 ## Expansion
 
-This node states a precise result.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Natarajan dimension and Natarajan lemma.
+- Define, for $H\subseteq[k]^X$, a set $C\subseteq X$ to be shattered by $H$ if there are $f_0,f_1:C\to[k]$ with $f_0(x)\ne f_1(x)$ for all $x\in C$ such that for every $B\subseteq C$ some $h\in H$ equals $f_0$ on $B$ and $f_1$ on $C\setminus B$, and the Natarajan dimension $\operatorname{Ndim}(H)$ as the maximal size of a shattered set (Shalev-Shwartz and Ben-David, 2014, §29.1, Definitions 29.1–29.2, p. 403).
+- Prove that for a finite domain $X$, $|H|\le|X|^{\operatorname{Ndim}(H)}\,k^{2\operatorname{Ndim}(H)}$ (stated without proof in Shalev-Shwartz and Ben-David, 2014, §29.2.1, Lemma 29.4 (Natarajan), p. 404).
 
 ## Proof depends on
 
