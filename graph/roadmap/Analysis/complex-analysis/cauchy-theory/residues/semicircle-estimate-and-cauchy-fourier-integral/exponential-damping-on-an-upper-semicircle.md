@@ -10,7 +10,7 @@ Here $\int_{\gamma_R}g(z)\,dz$ denotes the oriented integral $\int_0^\pi g(\gamm
 
 ## Depends on
 
-- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): the path stays on the upper half of the radius-$R$ circle about the origin.
+- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the path stays on the upper half of the radius-$R$ circle about the origin.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): the amplitude is continuous in the relative topology of the arc.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): the oriented semicircle integral is defined through the real parameter.
 

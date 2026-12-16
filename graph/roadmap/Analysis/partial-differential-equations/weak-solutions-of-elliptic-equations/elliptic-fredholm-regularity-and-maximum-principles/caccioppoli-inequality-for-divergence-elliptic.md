@@ -16,13 +16,15 @@ $$
 
 where $C = C(n, \lambda, \Lambda) > 0$ depends only on $n$ and the ellipticity ratio $\Lambda / \lambda$. The proof tests the weak formulation with $v = \zeta^2 (u - k)$ for a smooth cutoff $\zeta \in C_c^\infty(B_R(x_0))$ with $\zeta \equiv 1$ on $B_r(x_0)$ and $|\nabla \zeta| \le 2/(R - r)$, then absorbs $|\nabla u|$ via Young's inequality.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Weak solution of a divergence-form elliptic equation](../is-weak-solution-on.md)
 - [Sobolev space $H^1(U)$](../mem-h1-on.md)
 - [Test function on an open set](../is-test-function-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak solution of a divergence-form elliptic equation](../is-weak-solution-on.md)
 - [Sobolev space $H^1(U)$](../mem-h1-on.md)

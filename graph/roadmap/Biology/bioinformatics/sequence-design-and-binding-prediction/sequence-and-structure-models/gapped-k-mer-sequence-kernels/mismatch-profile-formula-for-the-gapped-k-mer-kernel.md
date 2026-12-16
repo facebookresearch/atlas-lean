@@ -18,7 +18,7 @@ where the **mismatch profile** $N_m(S_1, S_2)$ is the number of pairs $(i, j)$ s
 
 ## Remarks
 
-Ghandi, Lee, Mohammad-Noori and Beer state these results in Results, "Calculation of sequence similarity score using gapped k-mers": the count, "for DNA sequences, $M = \binom{l}{k} 4^k$", before Eq. (1); $K(S_1, S_2)$ "is always between 0 and 1, and $K(S, S)$ is equal to 1" in the sentence after Eq. (1); "only the full l-mers present in the two sequences can contribute to the similarity score via all gapped k-mers derived from them" and the double sum, Eq. (2), in the paragraph before it; the dependence of $h$ on the number of mismatches and the grouping, Eq. (3), and $h_m$, Eq. (4), in the sentences after Eq. (2); and the cost of "the direct and sequential evaluation of the kernel function between all training sequences" in the second paragraph after Eq. (4).
+Ghandi, Lee, Mohammad-Noori and Beer state these results in Results, "Calculation of sequence similarity score using gapped k-mers": the count $M = \binom{l}{k} 4^k$ for DNA sequences, before Eq. (1); that $K(S_1, S_2)$ always lies between 0 and 1 and that $K(S, S) = 1$, in the sentence after Eq. (1); that the similarity score gets contributions only from full l-mers found in both sequences, through the gapped k-mers they give rise to, and the double sum, Eq. (2), in the paragraph before it; the dependence of $h$ on the number of mismatches and the grouping, Eq. (3), and $h_m$, Eq. (4), in the sentences after Eq. (2); and the cost of evaluating the kernel function directly, one pair after another, on all pairs of training sequences, in the second paragraph after Eq. (4).
 
 ## Expansion
 
