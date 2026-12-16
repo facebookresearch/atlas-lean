@@ -18,6 +18,7 @@ $$
 ## Depends on
 
 - [Infinitely many-armed bandit with a reservoir of arms](infinitely-many-armed-bandit.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 
@@ -36,8 +37,11 @@ $p \le 1/\kappa$ (Appendix A, p. 9).
 ## Remarks
 
 The source's claims beyond the statement above. Wang, Audibert and Munos state that the bound matches their upper
-bounds up to logarithmic factors, except when $\beta < 1$ and $\mu^* < 1$, where they leave open whether their rate
-$n^{\beta/2}$ can be improved (Theorem 3 and the text around it, p. 7).
+bounds up to logarithmic factors, except when $\beta < 1$ and $\mu^* < 1$, where they leave open whether their rate can
+be improved (Theorem 3 and the text around it, p. 7). The text gives that rate as $n^{\beta/2}$, while their Theorem 2
+gives $(\log n)\sqrt n$ in that case (p. 6). No source settles these upper bounds: Theorems 1, 2 and 4 assume an
+exploration sequence with $2 \log(10 \log t) \le E_t \le \log t$, and no sequence satisfies this for $2 \le t < 8100$
+(pp. 4, 6 and 7).
 
 ## Sources
 
