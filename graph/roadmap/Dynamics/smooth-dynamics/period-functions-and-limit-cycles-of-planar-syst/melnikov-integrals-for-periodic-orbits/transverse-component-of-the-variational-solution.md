@@ -25,6 +25,10 @@ $$
 - [Transverse coefficient of the planar variational equation](transverse-coefficient-of-the-variational-equation.md)
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
 
+## Expansion
+
+- Prove that $\int_0^{T(x_0)}\Pi_{x_0}(T(x_0),s)\,g(x(s),0)\,ds=(N(x_0)+\alpha_{x_0}(T(x_0))M(x_0))f(x_0)+M(x_0)f^\perp(x_0)$ (stated without proof in Teschl, 2012, Section 12.4, (12.56), p. 326).
+
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=337), AMS Graduate Studies in Mathematics 140, author's preliminary version, §12.4, p. 326, (12.54)–(12.58), especially (12.56).
