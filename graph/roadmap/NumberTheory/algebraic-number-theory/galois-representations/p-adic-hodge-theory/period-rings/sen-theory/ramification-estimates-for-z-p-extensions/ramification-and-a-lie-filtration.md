@@ -18,6 +18,7 @@ $$v_{G(n)/G(n+r)} = u_n + (v_{n+r} - v_n)(G : G(n)). \qquad (1.64)$$
 
 ## Depends on
 
+- [Lie filtration of a p-adic Lie group](../../../../../../../GroupTheory/profinite-and-topological-groups/totally-disconnected-locally-compact-groups/p-adic-lie-groups/lie-filtration-of-a-p-adic-lie-group.md), for Lie filtrations
 - [Upper numbering of an infinite Galois extension of a local field](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-an-infinite-galois-extension.md), for the upper numbering of $G$, of $G(n)$ and of the finite quotients
 - [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), for the lower numbering of the finite quotients
 

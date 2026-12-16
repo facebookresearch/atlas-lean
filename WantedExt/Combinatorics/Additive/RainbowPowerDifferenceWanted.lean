@@ -35,19 +35,23 @@ namespace MetaMathlibExt
 @[expose] public section
 
 /-- **Upper density threshold for rainbow solutions of $x - y = z^k$.** Let $k \ge 2$ be an
-integer, let $s = \lfloor k / 2 \rfloor$ and $\delta = (4^s - 1) / (3 \cdot 4^s)$, and let $c$ be
-a coloring of the positive integers by three colors. Suppose that for each color $e$ there is
-an $\varepsilon > 0$ such that, for arbitrarily large $N$, more than $(\delta + \varepsilon) N$
-of the integers $x \in \{1, \dots, N\}$ have $c(x) = e$; that is, every color class has upper
-density greater than $\delta$. Then there are positive integers $x, y, z$ with $x = y + z^k$
-such that $c(x)$, $c(y)$, $c(z)$ are pairwise distinct.
+integer, $s = \lfloor k/2\rfloor$ and $\delta = (4^s-1)/(3\cdot 4^s)$. Color the positive integers
+with three colors. Suppose there is an $\varepsilon>0$ such that for arbitrarily large $N$,
+**every** color occurs more than $(\delta+\varepsilon)N$ times in the same prefix
+$\{1,\ldots,N\}$. Then some positive $x,y,z$ satisfy $x=y+z^k$ and have pairwise distinct colors.
 
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 3
-(`integers-2024-A105-thm-3`). -/
+Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings
+and Rainbow Numbers for $x-y=z^k$*, INTEGERS 24 (2024), A105, [Lemma 6, pp. 8–9, and the proof of
+Theorem 3, p. 9](https://math.colgate.edu/~integers/y105/y105.pdf#page=8). The hypothesis here is the common-prefix proportion
+form: it implies, but is not identical to, the count condition printed in Lemma 6.
+
+Source claims: Lemma 6 uses the minimum of three counts on one prefix. The printed statement of
+Theorem 3 (p. 9) instead uses the separate upper density of each color class. That version is
+false as stated; see
+`MetaMathlibExt.RainbowPowerDifferenceCounterexample.not_exists_rainbow_powDiff_of_upperDensity`. -/
 public theorem_wanted exists_rainbow_powDiff_of_upperDensity (k : ℕ) (hk : 2 ≤ k)
     (c : ℕ → Fin 3)
-    (hdens : ∀ i : Fin 3, ∃ ε : ℝ, 0 < ε ∧ ∀ N₀ : ℕ, ∃ N : ℕ, N₀ ≤ N ∧
+    (hdens : ∃ ε : ℝ, 0 < ε ∧ ∀ N₀ : ℕ, ∃ N : ℕ, N₀ ≤ N ∧ ∀ i : Fin 3,
       ((4 : ℝ) ^ (k / 2) - 1) / (3 * 4 ^ (k / 2)) + ε <
         (((Finset.Icc 1 N).filter fun x => c x = i).card : ℝ) / N) :
     ∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ x = y + z ^ k ∧

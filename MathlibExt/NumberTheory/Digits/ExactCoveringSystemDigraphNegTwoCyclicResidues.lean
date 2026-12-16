@@ -96,6 +96,14 @@ private lemma cyclic_residue_of_ordered_offsets (b : ℤ) (d : ℕ) (hd : Odd d)
   dsimp [m]
   omega
 
+/-- $G(-2n + a_1, -2n + a_2)$ equals the digraph with the same offsets in nondecreasing order. -/
+private lemma ecsdAdj_neg_two_sorted_offsets (a₁ a₂ : ℤ) :
+    ecsdAdj ![-2, -2] ![min a₁ a₂, min a₁ a₂ + |a₁ - a₂|] = ecsdAdj ![-2, -2] ![a₁, a₂] := by
+  funext x y
+  apply propext
+  rw [ecsdAdj_two, ecsdAdj_two, ← max_sub_min_eq_abs']
+  omega
+
 /-- **Cyclic vertices in every residue class.** Let $a_1, a_2$ be integers with $a_1 - a_2$
 odd. Then every residue class modulo $|a_1 - a_2|$ contains a vertex that lies on a directed
 cycle of $G(-2n + a_1, -2n + a_2)$.
@@ -110,16 +118,7 @@ public theorem ecsd_neg_two_cyclic_residues (a₁ a₂ : ℤ) (h : Odd (a₁ - a
   have hd : (d : ℤ) = |a₁ - a₂| := Int.natCast_natAbs _
   have ho : Odd d := Int.natAbs_odd.mpr h
   obtain ⟨m, hm, hc⟩ := cyclic_residue_of_ordered_offsets b d ho c
-  refine ⟨m, Relation.TransGen.mono ?_ m m hm, hd ▸ hc⟩
-  intro x y he
-  rw [ecsdAdj_two, hd] at he
-  rw [ecsdAdj_two]
-  dsimp [b] at he
-  rcases le_total a₁ a₂ with hle | hle
-  · rw [min_eq_left hle, abs_of_nonpos (sub_nonpos.mpr hle)] at he
-    exact he.imp id (by intro h'; omega)
-  · rw [min_eq_right hle, abs_of_nonneg (sub_nonneg.mpr hle)] at he
-    exact he.symm.imp (by intro h'; omega) id
+  exact ⟨m, by simpa only [b, hd, ecsdAdj_neg_two_sorted_offsets] using hm, hd ▸ hc⟩
 
 /-- **Bounds on the cyclic vertices of $G(-2n + 1, -2n + a)$ when $a \equiv 2 \pmod 3$.** Let $a$
 be an even integer with $a \equiv 2 \pmod 3$, and let $m$ be an integer such that the digraph
@@ -141,12 +140,9 @@ public theorem ecsd_type_three_three_cyclic_bounds (a : ℤ) (ha : Even a) (ha3 
   -- The affine map sends the smaller offset to zero and the larger one to `3 * d`.
   have mapEdge (x y : ℤ) (h : ecsdAdj ![-2, -2] ![1, a] x y) :
       ecsdAdj ![-2, -2] ![0, 3 * (d : ℤ)] (3 * x - b) (3 * y - b) := by
-    rw [ecsdAdj_two] at h ⊢
-    rcases le_total 1 a with hle | hle
-    · rw [show b = 1 from min_eq_left hle, hd, abs_of_nonneg (sub_nonneg.mpr hle)]
-      exact h.imp (by intro h; omega) (by intro h; omega)
-    · rw [show b = a from min_eq_right hle, hd, abs_of_nonpos (sub_nonpos.mpr hle)]
-      exact h.symm.imp (by intro h; omega) (by intro h; omega)
+    rw [← ecsdAdj_neg_two_sorted_offsets 1 a, abs_sub_comm, ← hd, ecsdAdj_two] at h
+    rw [ecsdAdj_two]
+    exact h.imp (by intro h; omega) (by intro h; omega)
   have hw : Relation.TransGen (ecsdAdj ![-2, -2] ![0, 3 * (d : ℤ)]) (3 * m - b) (3 * m - b) :=
     Relation.TransGen.lift (fun x => 3 * x - b) mapEdge _ _ hm
   have hodd : Odd (3 * d) := (show Odd (3 : ℕ) from ⟨1, rfl⟩).mul ho
