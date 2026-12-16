@@ -6,10 +6,14 @@ Let $k$ be a [field](../../../rings-and-fields/field.md) and $d$ a positive inte
 
 - [Field](../../../rings-and-fields/field.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Prove that $\operatorname{tr}(XY - YX) = 0$ for all $X, Y \in \mathrm{Mat}_d(k)$, so that $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ lies in the trace-zero subspace (asserted as clear in the proof of Theorem 3.6.2(ii), p. 52).
-- Prove that the matrices $E_{im}$ with $i \neq m$ and $E_{ii} - E_{i+1,i+1}$ with $1 \le i < d$ form a basis of the trace-zero subspace (asserted in the proof of Theorem 3.6.2(ii), p. 52).
+- Prove that $\operatorname{tr}(XY - YX) = 0$ for all $X, Y \in \mathrm{Mat}_d(k)$ (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52).
+- Prove that the matrices $E_{im}$ with $i \neq m$ and $E_{ii} - E_{i+1,i+1}$ with $1 \le i < d$ form a basis of the trace-zero subspace (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52).
 
 ## Sources
 
