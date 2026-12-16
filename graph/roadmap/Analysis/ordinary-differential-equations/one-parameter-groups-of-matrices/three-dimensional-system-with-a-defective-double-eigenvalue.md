@@ -25,7 +25,12 @@ $$
 
 ## Expansion
 
-Attach the superposition and spanning step of Lebl’s Theorem 3.3.1 (§3.3, p. 137) for the three independent solutions in Example 3.7.2 (§3.7.2, pp. 165–166).
+- Prove that $(A - I)u = 0$ (stated without proof in Lebl, 2026, Section 3.7.2, Example 3.7.2, pp. 165–166).
+- Prove that $(A - 2I)v = 0$ (Lebl, 2026, Section 3.7.2, Example 3.7.2, pp. 165–166).
+- Prove that $(A - 2I)w = v$ (Lebl, 2026, Section 3.7.2, Example 3.7.2, pp. 165–166).
+- Prove that the functions $e^t u$, $e^{2t} v$ and $e^{2t}(w + t v)$ are linearly independent (used without proof in Lebl, 2026, Section 3.7.2, Example 3.7.2, pp. 165–166).
+- Prove that every linear combination of solutions of a linear homogeneous system $x' = Px$ is a solution (stated without proof in Lebl, 2026, Section 3.3, Theorem 3.3.1, p. 137).
+- Prove that if $x_1, \dots, x_n$ are linearly independent solutions of a linear homogeneous system $x' = Px$ of $n$ equations, then every solution is a linear combination of $x_1, \dots, x_n$ (stated without proof in Lebl, 2026, Section 3.3, Theorem 3.3.1, p. 137).
 
 ## Sources
 
