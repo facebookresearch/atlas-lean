@@ -16,9 +16,13 @@ belongs to $C^2(I;\mathbb C)$, vanishes at $0$ and $1$, and satisfies $Lu=f$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Attach the differentiation formula for an integral with a parameter in both its integrand and its limits (§10.3, (10.18), p. 255).
+- Prove that if $\alpha,\beta$ are continuously differentiable on an interval and $h(x,y)$ is continuous on $\alpha(x)\le y\le\beta(x)$, with a continuous partial derivative $h_x$ there, then $\frac{d}{dx}\int_{\alpha(x)}^{\beta(x)}h(x,y)\,dy=\beta'(x)h(x,\beta(x))-\alpha'(x)h(x,\alpha(x))+\int_{\alpha(x)}^{\beta(x)}h_x(x,y)\,dy$ (used without proof in Hunter and Nachtergaele, 2001, §10.3, proof of Proposition 10.12, (10.18), p. 255).
 
 ## Sources
 
