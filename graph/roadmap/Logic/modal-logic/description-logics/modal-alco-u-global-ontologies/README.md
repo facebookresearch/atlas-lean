@@ -9,7 +9,7 @@ Concept satisfiability under a global ontology for the modal free description lo
 - [Global-ontology satisfiability for modal ALCO with the universal role over Kⁿ frames is undecidable](k-n-alco-u-global-ontology-undecidable.md)
 - [Global-ontology satisfiability for modal ALCO with the universal role over S5ⁿ frames is undecidable](s5-n-alco-u-global-ontology-undecidable.md)
 
-Artale, Kontchakov, Mazzullo and Wolter derive the case of all frames from the undecidability of the logic with the elsewhere quantifier over the same frames, which they credit to Hampson and Kurucz, and say that the case of equivalence relations can be obtained in a similar way. For frames with n equivalence relations, constant and expanding domains give the same problem.
+Artale, Kontchakov, Mazzullo and Wolter derive the case of all frames from the undecidability of the logic with the elsewhere quantifier over the same frames, which they credit to Hampson and Kurucz, and say that the case of equivalence relations follows similarly. For frames with n equivalence relations, constant and expanding domains give the same problem.
 
 ## Sources
 
