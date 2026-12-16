@@ -21,9 +21,10 @@ $$
 
 ## Expansion
 
-- Prove that, with $k=\mathrm{fw}_1(G)$, every nonempty induced subgraph $H$ of $G$ with $|V(H)|\le (t-1)k$ has a vertex of degree less than $2kt^2$ in $H$ (not covered in Toruńczyk, 2023, §6.1, proof of Theorem 6.1).
-- Prove that $\deg(G)/(2t^2)<\mathrm{fw}_1(G)$ when $G$ is the empty graph or $t=1$ (not covered in Toruńczyk, 2023, §6.1, proof of Theorem 6.1).
+- Prove that, with $k=\mathrm{fw}_1(G)$, every nonempty induced subgraph $H$ of $G$ with $|V(H)|\le (t-1)k$ has a vertex of degree less than $2kt^2$ in $H$ (not covered in Toruńczyk, 2024, arXiv:2302.00352v3, §6.1, proof of Theorem 6.1).
+- Prove that $\deg(G)/(2t^2)<\mathrm{fw}_1(G)$ when $G$ is the empty graph or $t=1$ (not covered in Toruńczyk, 2024, arXiv:2302.00352v3, §6.1, proof of Theorem 6.1).
 
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023, 663–700, doi:10.1109/FOCS57990.2023.00045; full version arXiv:2302.00352v3, §6.1, Theorem 6.1, first inequality and its proof.
+- Toruńczyk, arXiv:2302.00352v3 (2024), read; published as the work cited above.
