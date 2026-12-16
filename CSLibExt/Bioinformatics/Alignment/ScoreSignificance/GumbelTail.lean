@@ -405,7 +405,7 @@ theorem F_eq_F_floor_mul (I : LadderInput P M) {h : ℝ} (hh : 0 < h)
   · calc (⌊t / h⌋ : ℝ) * h ≤ t / h * h := mul_le_mul_of_nonneg_right (Int.floor_le _) hh.le
       _ = t := div_mul_cancel₀ t hh.ne'
 
-private theorem lattice_mul_eq [IsProbabilityMeasure P] (I : LadderInput P M) {θ h : ℝ}
+private theorem lattice_mul_eq (I : LadderInput P M) {θ h : ℝ}
     (hθ : 0 < θ) (hh : 0 < h) (hlat : ∀ i, ∀ᵐ ω ∂P, ∃ k : ℤ, I.Y i ω = k * h) (x : ℝ) {n : ℕ}
     (hn : 1 ≤ n) (hk : 0 ≤ ⌊(Real.log n / θ + x) / h⌋) :
     (n : ℝ) * (1 - I.F (Real.log n / θ + x)) =
