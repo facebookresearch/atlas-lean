@@ -101,18 +101,6 @@ variable (k : Type u) (P : Type v) [CommRing k] [AddCommMonoid P]
   {A : Type w} [CommRing A]
   [Algebra (AddMonoidAlgebra k P) A]
 
-/-- Localizing an additive monoid algebra at all monomials is equivalent to
-localizing at powers of one cofinal monomial. -/
-theorem isLocalization_monomialSubmonoid_iff_powers
-    {e : P} (he : AddMonoid.IsCofinalElement e) :
-    IsLocalization (monomialSubmonoid k P) A ↔
-      IsLocalization (Submonoid.powers
-        (AddMonoidAlgebra.of' k P e)) A :=
-  IsLocalization.isLocalization_iff_of_saturation_eq
-    (monomialSubmonoid k P)
-    (Submonoid.powers (AddMonoidAlgebra.of' k P e))
-    (monomialSubmonoid_saturation_eq_powers k P he)
-
 end Localization
 
 end AddMonoidAlgebra

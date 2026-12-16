@@ -44,8 +44,10 @@ example :
     IsLocalization (AddMonoidAlgebra.monomialSubmonoid k P) A ↔
       IsLocalization
         (Submonoid.powers (AddMonoidAlgebra.of' k P e)) A :=
-  AddMonoidAlgebra.isLocalization_monomialSubmonoid_iff_powers
-    k P he
+  IsLocalization.isLocalization_iff_of_saturation_eq
+    (AddMonoidAlgebra.monomialSubmonoid k P)
+    (Submonoid.powers (AddMonoidAlgebra.of' k P e))
+    (AddMonoidAlgebra.monomialSubmonoid_saturation_eq_powers k P he)
 
 end AddMonoidAlgebra.CofinalElementLocalizationTests
 

@@ -1,4 +1,5 @@
-# Is Localization monomial Submonoid iff powers
+# Submonoids with the same saturation have equivalent localization conditions
 
-Localizing an additive monoid algebra at all monomials is equivalent to
-localizing at powers of one cofinal monomial.
+Let $S$ and $T$ be submonoids of a commutative semiring $R$ with the same saturation, and let
+$A$ be an $R$-algebra. Then $A$ is a localization of $R$ at $S$ if and only if $A$ is a
+localization of $R$ at $T$.

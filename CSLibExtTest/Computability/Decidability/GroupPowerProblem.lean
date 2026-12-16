@@ -75,4 +75,7 @@ example : powerProblem evalInt ([], [(0, true)]) := by
   simp [← FreeGroup.one_eq_mk]
 
 example : WordProblemSolvable (1 : FreeGroup (Fin 1) →* PUnit.{1}) :=
-  trivialPowerProblem.wordProblemSolvable
+  ComputablePred.computable_of_manyOneReducible
+    ⟨fun x ↦ (x, []), Computable.id.pair (Computable.const []),
+      fun x ↦ (powerProblem_nil_right (1 : FreeGroup (Fin 1) →* PUnit.{1}) x).symm⟩
+    (tm2Decidable_iff_computablePred.mp trivialPowerProblem)

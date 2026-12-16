@@ -13,7 +13,7 @@
 - [Pullback](pullback.md)
 - [Pullback Pushforward Adjunction](pullback-pushforward-adjunction.md)
 - [Unit Pullback](unit-pullback.md)
-- [Unit Pullback mate](unit-pullback-mate.md)
+- [Adjunction mate of the unit pullback morphism for sheaves of modules](unit-pullback-mate.md)
 - [Sections](sections.md)
 - [Derived Sections](derived-sections.md)
 - [Derived Pushforward](derived-pushforward.md)

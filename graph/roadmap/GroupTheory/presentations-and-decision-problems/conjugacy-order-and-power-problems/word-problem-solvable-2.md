@@ -1,4 +1,5 @@
-# Word Problem Solvable
+# Computability transfers backward along many-one reductions
 
-Solvability of the power problem implies solvability of the word problem for the same
-word evaluation map.
+Let $p \colon \alpha \to \mathrm{Prop}$ and $q \colon \beta \to \mathrm{Prop}$ be predicates
+on primcodable types. If $p$ is many-one reducible to $q$ and $q$ is computable, then $p$ is
+computable.
