@@ -150,7 +150,7 @@ private lemma pnap_thetaResidueClass_natCast_eq_sum_log {q : ℕ}
   exact Finset.sum_congr rfl fun p hp => hrc p (Nat.mem_primesLE.mp hp).2
 
 /-- The residue-class counting error is between `0` and the classical error. -/
-private lemma pnap_card_sub_thetaResidueClass_div_log_le {q : ℕ} [NeZero q]
+private lemma pnap_card_sub_thetaResidueClass_div_log_le {q : ℕ}
     (a n : ℕ) (hn : 2 ≤ n) :
     0 ≤ (((Finset.range (n + 1)).filter fun p => Nat.Prime p ∧ Nat.ModEq q p a).card : ℝ)
         - Chebyshev.pnapThetaResidueClass (a : ZMod q) (n : ℝ) / Real.log (n : ℝ)
@@ -194,7 +194,7 @@ private lemma pnap_card_sub_thetaResidueClass_div_log_le {q : ℕ} [NeZero q]
     Finset.sum_le_sum_of_subset_of_nonneg hsub fun p hp _ => hterm p hp⟩
 
 /-- The residue-class error times `log n / n` tends to zero. -/
-private lemma pnap_tendsto_card_sub_thetaResidueClass_mul_log_div {q : ℕ} [NeZero q]
+private lemma pnap_tendsto_card_sub_thetaResidueClass_mul_log_div {q : ℕ}
     (a : ℕ) :
     Filter.Tendsto
       (fun n : ℕ =>
