@@ -33,7 +33,7 @@ on its choices, is asserted. We define every finite prefix and a log that need n
   §1, Algorithm 1.1 (p. 11:3), and §2, execution logs and the random source (pp. 11:5, 11:7).
   doi:10.1145/1667053.1667060
 * [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local Lemma*,
-  arXiv:0903.0544v3 (§6, lopsidependence)][moser2009constructive]
+  arXiv:0903.0544v3 (§6, lopsidependence)][moser2009constructive] (not read; unverified)
 -/
 
 @[expose] public section
@@ -100,12 +100,12 @@ outside $\mathrm{vbl}(i) \cap \mathrm{vbl}(j)$, such that $i$ holds at $f$, $j$ 
 $j$ does not hold at $f$ or $i$ does not hold at $g$. Here $\mathrm{vbl}(i)$ is the designated
 variable set of $i$, which need not be minimal.
 
-Moser and Tardos define lopsidependence (§6, p. 9) with the minimal set of variables determining
-each event (§1, p. 2) in place of its designated set; the source does not consider non-minimal
-designated sets.
+Moser and Tardos define lopsidependence (§6, p. 9) (not read; unverified) with the minimal set
+of variables determining each event (§1, p. 2) (not read; unverified) in place of its designated
+set; the source does not consider non-minimal designated sets.
 
 Source: [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local
-Lemma*, arXiv:0903.0544v3 (§6, p. 9)][moser2009constructive] -/
+Lemma*, arXiv:0903.0544v3 (§6, p. 9)][moser2009constructive] (not read; unverified) -/
 def VariableModel.Lopsidependent (M : VariableModel V E X) (i j : E) : Prop :=
   ∃ f g : (v : V) → X v, (∀ v ∉ (M.vbl i : Set V) ∩ M.vbl j, f v = g v) ∧
     M.Holds f i ∧ M.Holds g j ∧ (¬M.Holds f j ∨ ¬M.Holds g i)
@@ -114,11 +114,7 @@ def VariableModel.Lopsidependent (M : VariableModel V E X) (i j : E) : Prop :=
 the designated variable sets $\mathrm{vbl}(i)$ and $\mathrm{vbl}(j)$ of events $i$ and $j$ are
 disjoint, then $i$ and $j$ are not lopsidependent.
 
-Moser and Tardos remark this for their minimal variable sets (§6, p. 9); for designated variable
-sets, which need not be minimal, it is derived here.
-
-Source: [Robin A. Moser and Gábor Tardos, *A constructive proof of the general Lovász Local
-Lemma*, arXiv:0903.0544v3 (§6, p. 9)][moser2009constructive] -/
+Source: derived here. -/
 theorem VariableModel.not_lopsidependent_of_disjoint (M : VariableModel V E X) {i j : E}
     (h : Disjoint (M.vbl i) (M.vbl j)) : ¬M.Lopsidependent i j := by
   rintro ⟨f, g, hfg, hfi, hgj, hn⟩
