@@ -211,7 +211,7 @@ Sources:
   [Theorem 9.56(1), p. 33](https://archiveweb.epfl.ch/dcg.epfl.ch/wp-content/uploads/2018/10/GT-LectureNotes-1.pdf#page=33),
   for the global characterization. The statement here is restricted to graphs with at least
   two vertices. -/
-public theorem isEdgeConnected_iff_edge_disjoint_paths [Finite V] :
+public theorem isEdgeConnected_iff_edge_disjoint_paths [Finite V] [_hV : Nontrivial V] :
     G.IsEdgeConnected k ↔ ∀ s t : V, s ≠ t →
       ∃ P : Fin k → G.Path s t, IsEdgeDisjointSTPaths P := by
   constructor

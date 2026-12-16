@@ -68,6 +68,7 @@ private theorem orb_mul_left (H : Subgroup G) (μH : Measure H)
   rw [h]
   exact lintegral_mul_right_eq_self (fun x : H => φ ((x : G) * g)) x₀
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem orb_out_mk (H : Subgroup G) (μH : Measure H)
     [μH.IsMulRightInvariant] (φ : G → ℝ≥0∞) (g : G) :
     orb H μH φ (Quotient.mk (MulAction.orbitRel H G) g).out = orb H μH φ g := by
@@ -92,16 +93,18 @@ private theorem measurable_subtype_mul (H : Subgroup G) (g : G) :
     Measurable fun x : H => (x : G) * g :=
   (continuous_subtype_val.mul continuous_const).measurable
 
+omit [LocallyCompactSpace G] in
 private theorem measurable_orb (H : Subgroup G) (μH : Measure H) [SFinite μH]
     {φ : G → ℝ≥0∞} (hφ : Measurable φ) : Measurable (orb H μH φ) := by
   unfold orb
   exact (measurable_comp_mul H hφ).lintegral_prod_right'
 
-omit [IsTopologicalGroup G] [LocallyCompactSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 private theorem secondCountable_subgroup (H : Subgroup G) :
     SecondCountableTopology H :=
   Topology.IsInducing.subtypeVal.secondCountableTopology
 
+omit [BorelSpace G] in
 private theorem sigmaFinite_of_isClosed (H : Subgroup G)
     (hH : IsClosed (H : Set G)) (μH : Measure H) [μH.IsHaarMeasure] :
     SigmaFinite μH := by
