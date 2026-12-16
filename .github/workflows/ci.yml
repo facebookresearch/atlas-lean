@@ -518,6 +518,12 @@ jobs:
             echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
           fi
 
+      # When this job started, give or take its checkout, so that the work lists at its end start only when they can
+      # finish within its limit.
+      - name: Note when the job started
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       # A cold build of the libraries and their dependencies peaks at about
       # 40 GB on this disk. Deleting unused SDKs takes one to three minutes, so
       # do it only when less than 60 GiB is known to be free (the standard
@@ -802,36 +808,54 @@ jobs:
           retention-days: 1
           compression-level: 0
 
-      # The work lists of main (docs/contributing/picking-work.md, Computing the lists), for work-data.yml, which
-      # downloads this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from
-      # that build, with blueprint-pages.yml's commands and checks (its `build the wiki` job). Readiness depends on the
-      # facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first, from the dependency dump of
-      # the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose Lean files lean-facts leaves
-      # out. Pull requests and merge groups skip these steps. They can neither fail this job nor hold it past their
-      # timeouts: when one fails, the run has no `work-lists` artifact.
+      # The work lists of main (docs/contributing/picking-work.md, The job list), for work-data.yml, which downloads
+      # this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from that build.
+      # Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first,
+      # from the dependency dump of the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose
+      # Lean files lean-facts leaves out. Pull requests and merge groups skip these steps. They can neither fail this
+      # job nor hold it past its limit: they start only when the sum of their limits (148 minutes) and 10 minutes for
+      # the end of the job still fit in the job's 360, and when one fails or they are skipped, the run uploads no
+      # `work-lists` artifact and work-data.yml keeps the last job list.
+      - name: Decide whether the work lists fit in the job's time
+        id: fit
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          NEEDED_MINUTES: 158
+        run: |
+          set -euo pipefail
+          used=$(( ($(date +%s) - ${JOB_STARTED:?the job did not note when it started}) / 60 ))
+          if (( 360 - used >= NEEDED_MINUTES )); then
+            echo "fit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=work lists skipped::$used of the job's 360 minutes are used; the work lists need $NEEDED_MINUTES"
+          fi
+
       - name: Install uv
         id: uv
-        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        if: success() && steps.fit.outputs.fit == 'true'
         continue-on-error: true
         timeout-minutes: 5
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.12.1"
 
-      # One step each, so that a slow part shows by its name. Their limits are generous: the four together timed out
-      # at 20 minutes on main's first push run (December 2026), and the old site build never timed them.
+      # One step each, so that a slow part shows by its name. Each limit is twice the step's time on main's push run
+      # 49673650622 (16-core runner, December 2026), rounded up to the minute: 43 s, 33.6, 10.1, 9.8 and 15.1 minutes,
+      # and 1 s for the upload.
       - name: List the Mathlib declarations the graph credits
         id: mathlib-names
         if: success() && steps.uv.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 2
         run: uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
 
       - name: Dump the declarations' dependencies
         id: dump
         if: success() && steps.mathlib-names.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 60
+        timeout-minutes: 68
         run: |
           set -euo pipefail
           scripts/checks/list_v2_modules.sh v2-modules.txt
@@ -844,7 +868,7 @@ jobs:
         id: collapse
         if: success() && steps.dump.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 21
         run: >-
           uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py
           v2-dependencies.jsonl.gz build/lean-dependencies.json
@@ -854,13 +878,13 @@ jobs:
         id: lean-facts
         if: success() && steps.collapse.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 20
         run: >-
           uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json
           --registry build/mathlib-registry.json
 
       # `autoform work list --json` and `autoform work nodes --json` as they print them, each one JSON object, checked
-      # as blueprint-pages.yml checks the ready tasks and the nodes still to expand: an autoform-work/v2 list with at
+      # as scripts/graph/work_tasks.py reads them: an autoform-work/v2 list with at
       # least one task, each with its node, article id, ready phase and Lean declarations (which only a statement
       # still to write may lack), no node or article id twice; and autoform-work-nodes/v1 nodes, each with an id on
       # one line, none twice and none also a task.
@@ -868,7 +892,7 @@ jobs:
         id: work-lists
         if: success() && steps.lean-facts.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 31
         run: |
           set -euo pipefail
           # The vault by name: a directory roadmap/ at the root would make `.` ambiguous.
@@ -913,7 +937,7 @@ jobs:
       - name: Upload the work lists
         if: success() && steps.work-lists.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: work-lists

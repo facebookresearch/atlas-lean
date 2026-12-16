@@ -21,6 +21,7 @@ import work_tasks  # noqa: E402
 
 FIXTURES = HERE / "fixtures" / "work"
 WORKFLOW = HERE.parents[1] / ".github" / "workflows" / "work-data.yml"
+CI = HERE.parents[1] / ".github" / "workflows" / "ci.yml"
 NOW = datetime(2026, 12, 15, 12, tzinfo=timezone.utc)
 COMMIT_DATE = "2026-12-15T06:00:00Z"
 OWNERS = {"viviencabannes", "akiezun", "charlesarnal"}
@@ -585,6 +586,34 @@ class Command(unittest.TestCase):
                 with mock.patch("sys.stderr"):
                     self.assertEqual(work_in_progress.main(["--check", str(path), "--tasks", str(tasks), "--legacy",
                                                             str(bad)]), 1)
+
+
+class CIWorkLists(unittest.TestCase):
+    """The steps of ci.yml's build job that make the work lists work-data.yml publishes: they start only when the sum
+    of their limits, and a margin for the end of the job, fit in what is left of its limit."""
+
+    def test_the_work_lists_start_only_when_they_can_finish(self):
+        text = CI.read_text()
+        build = text.split("\n  build:\n", 1)[1]
+        steps = [chunk for chunk in re.split(r"\n(?=      - )", build.split("\n    steps:\n", 1)[1])
+                 if chunk.startswith("      - ")]  # a step, with the comments before the next one
+        names = [re.search(r"(?m)^      - (?:name: )?(.*)$", step).group(1) for step in steps]
+        noted = names.index("Note when the job started")  # right after the checkout and its annotation
+        self.assertEqual(names[noted - 1], "Annotate the merge commit tested")
+        self.assertIn('echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"', steps[noted])
+        decide = names.index("Decide whether the work lists fit in the job's time")
+        chain = steps[decide + 1:names.index("Upload the work lists") + 1]
+        limits = [int(re.search(r"(?m)^        timeout-minutes: (\d+)$", step).group(1)) for step in chain]
+        needed = int(re.search(r"(?m)^          NEEDED_MINUTES: (\d+)$", steps[decide]).group(1))
+        self.assertEqual(needed, sum(limits) + 10)
+        self.assertIn("(( 360 - used >= NEEDED_MINUTES ))", steps[decide])
+        self.assertIn("timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}", build)
+        self.assertIn(f"job nor hold it past its limit: they start only when the sum of their limits ({sum(limits)} "
+                      "minutes)", build)
+        # The first of them waits on the decision, each later one on the one before, and none can fail the job.
+        self.assertIn("if: success() && steps.fit.outputs.fit == 'true'", chain[0])
+        for step in [steps[decide]] + chain:
+            self.assertIn("continue-on-error: true", step)
 
 
 @unittest.skipUnless(WORKFLOW.exists(), "the workflow lands through its own route (github.patch)")
