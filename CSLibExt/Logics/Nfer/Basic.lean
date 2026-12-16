@@ -157,7 +157,9 @@ def Holds : InclusivePredicate → Interval → Interval → Interval → Prop
 /-- **Inclusive clock predicates as numbers.** The bijection from the inclusive clock predicates
 to $\{0, 1, \dots, 7\}$ sending $\mathsf{before}$, $\mathsf{meet}$, $\mathsf{during}$,
 $\mathsf{coincide}$, $\mathsf{start}$, $\mathsf{finish}$, $\mathsf{overlap}$ and $\mathsf{slice}$
-to $0, 1, \dots, 7$ in this order. -/
+to $0, 1, \dots, 7$ in this order.
+
+Source: derived here. -/
 def equivFin : InclusivePredicate ≃ Fin 8 where
   toFun
     | before => 0
@@ -213,7 +215,9 @@ def Holds : ExclusivePredicate → Interval → Interval → Prop
 
 /-- **Exclusive clock predicates as numbers.** The bijection from the exclusive clock predicates
 to $\{0, 1, 2\}$ sending $\mathsf{after}$, $\mathsf{follow}$ and $\mathsf{contain}$ to $0, 1, 2$
-in this order. -/
+in this order.
+
+Source: derived here. -/
 def equivFin : ExclusivePredicate ≃ Fin 3 where
   toFun
     | after => 0
@@ -356,7 +360,9 @@ $(\eta, \eta_1, \ominus, \eta_2)$ in the right summand of
 $(\mathbb{N} \times \mathbb{N} \times C_{\mathrm{inc}} \times \mathbb{N}) \sqcup
 (\mathbb{N} \times \mathbb{N} \times C_{\mathrm{exc}} \times \mathbb{N})$, where
 $C_{\mathrm{inc}}$ is the set of the eight inclusive clock predicates and $C_{\mathrm{exc}}$ the
-set of the three exclusive ones. -/
+set of the three exclusive ones.
+
+Source: derived here. -/
 def equivSum :
     Rule ≃ (ℕ × ℕ × InclusivePredicate × ℕ) ⊕ (ℕ × ℕ × ExclusivePredicate × ℕ) where
   toFun
@@ -520,7 +526,9 @@ identifier on the left-hand side of a rule of $P$ appears on the right-hand side
 and no identifier on the left-hand side of a rule of $Q$ appears on the right-hand side of a rule
 of $P$. For a list $B$ of rules and a pool $\rho$, write $\overline{B}(\rho)$ for the union
 $\bigcup_{n \in \mathbb{N}} S[\![B]\!]^n \rho$ of the iterates of $S[\![B]\!]$ on $\rho$. Then
-$\overline{P}(\overline{Q}(\pi)) = \overline{Q}(\overline{P}(\pi))$ for every pool $\pi$. -/
+$\overline{P}(\overline{Q}(\pi)) = \overline{Q}(\overline{P}(\pi))$ for every pool $\pi$.
+
+Source: derived here. -/
 theorem saturate_saturate_comm {P Q : List Rule}
     (hPQ : ∀ δ ∈ P, ∀ δ' ∈ Q, δ.lhs ∉ δ'.rhs) (hQP : ∀ δ ∈ Q, ∀ δ' ∈ P, δ.lhs ∉ δ'.rhs)
     (π : Pool) : saturate P (saturate Q π) = saturate Q (saturate P π) := by
@@ -581,7 +589,9 @@ theorem apply_saturate_subset {P : List Rule} (hP : ∀ δ ∈ P, ¬δ.IsExclusi
 /-- **Iterating inclusive rules does not depend on how they are listed.** If every rule of a list
 $P$ is inclusive and a list $P'$ has the same members as $P$, in any order and with any
 repetitions, then $\bigcup_n S[\![P]\!]^n \pi = \bigcup_n S[\![P']\!]^n \pi$ for every pool
-$\pi$. -/
+$\pi$.
+
+Source: derived here. -/
 theorem saturate_eq_of_mem_iff {P P' : List Rule} (hP : ∀ δ ∈ P, ¬δ.IsExclusive)
     (h : ∀ δ, δ ∈ P ↔ δ ∈ P') (π : Pool) : saturate P π = saturate P' π := by
   have hP' : ∀ δ ∈ P', ¬δ.IsExclusive := fun δ hδ ↦ hP δ ((h δ).2 hδ)
@@ -661,7 +671,12 @@ def evaluate (D : Specification) : List (List (Fin D.length)) → Pool → Pool
   | B :: L, π => D.evaluate L (saturate (B.map D.get) π)
 
 /-- **Every specification has an evaluation order.** For every specification $D$ there is a list
-of lists of positions of $D$ that is an evaluation order of $D$. -/
+of lists of positions of $D$ that is an evaluation order of $D$.
+
+Source: derived here. Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The
+Complexity of Data-Free Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5, define the semantics
+$T$ along a topological sort of the strongly connected components of $G(D)$; that such a sort
+exists is proved here. -/
 theorem exists_isEvaluationOrder (D : Specification) : ∃ L, D.IsEvaluationOrder L := by
   classical
   let R := Relation.ReflTransGen D.DependencyEdge
@@ -876,7 +891,13 @@ private theorem evaluate_eq_aux {D : Specification} (hD : D.WellFormed) :
 /-- **Evaluation does not depend on the evaluation order.** Let $D$ be a well-formed
 specification: no exclusive rule of $D$ lies on a cycle of its dependency graph. For any two
 evaluation orders $L$ and $L'$ of $D$ and every pool $\pi$, the evaluations of $D$ along $L$ and
-along $L'$ from $\pi$ are equal. -/
+along $L'$ from $\pi$ are equal.
+
+Source: derived here. Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The
+Complexity of Data-Free Nfer*, arXiv:2407.03155v4 (2026), Section 2.2, p. 5, define the semantics
+$T$ along a topological sort of the strongly connected components of $G(D)$ that they do not fix,
+and explain why exclusive rules must not lie on cycles; that the result then does not depend on the
+sort is proved here. -/
 theorem evaluate_eq_of_wellFormed {D : Specification} (hD : D.WellFormed)
     {L L' : List (List (Fin D.length))} (hL : D.IsEvaluationOrder L)
     (hL' : D.IsEvaluationOrder L') (π : Pool) : D.evaluate L π = D.evaluate L' π := by
@@ -943,7 +964,11 @@ exclusive rule of $D$ lies on a cycle of its dependency graph) and $L$ an evalua
 Then $D$ is satisfiable for the input identifiers listed in $\Sigma'$ and the target identifier
 $\eta_T$ exactly when there is a nonempty trace $\tau$ whose events all have identifiers in
 $\Sigma'$ such that the evaluation of $D$ along $L$ from the pool of $\tau$ contains an interval
-$i$ with $\mathrm{id}(i) = \eta_T$. -/
+$i$ with $\mathrm{id}(i) = \eta_T$.
+
+Source: derived here, for the satisfiability problem of Sean Kauffman, Kim Guldstrand Larsen and
+Martin Zimmermann, *The Complexity of Data-Free Nfer*, arXiv:2407.03155v4 (2026), Section 3,
+p. 5. -/
 theorem Specification.satisfiable_iff_of_isEvaluationOrder {D : Specification}
     (hD : D.WellFormed) {L : List (List (Fin D.length))} (hL : D.IsEvaluationOrder L)
     (inputs : List ℕ) (target : ℕ) :
