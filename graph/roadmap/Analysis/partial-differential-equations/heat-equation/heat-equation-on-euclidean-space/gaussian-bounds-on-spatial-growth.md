@@ -1,17 +1,12 @@
 # Gaussian bounds on spatial growth
 
-A real-valued function $h$ on $\mathbb R^n$ has **at most Gaussian growth** if there are finite constants $M,a\ge 0$ such that
+Let $h:\mathbb R^n\to\mathbb R$, let $u:\mathbb R\times\mathbb R^n\to\mathbb R$, and let $I\subseteq\mathbb R$ be any set of times; $|x|$ is the Euclidean norm.
 
-$$
-|h(x)|\le M\exp(a|x|^2)\qquad(x\in\mathbb R^n),
-$$
+- $h$ has **at most Gaussian growth** if there are real constants $M,a\ge 0$ with $|h(x)|\le M\exp(a|x|^2)$ for every $x\in\mathbb R^n$.
+- $u$ has **Gaussian growth uniform on $I$** if there are real constants $M,a\ge 0$ with $|u(t,x)|\le M\exp(a|x|^2)$ for every $t\in I$ and every $x$.
+- $u$ has a **one-sided Gaussian upper bound on $I$** if there are real constants $M,a\ge 0$ with $u(t,x)\le M\exp(a|x|^2)$ for every $t\in I$ and every $x$; no bound on $-u$ is required.
 
-where $|x|$ is the Euclidean norm. For a field $u(t,x)$ the bound is uniform on a time interval $I$ when the same $M,a$ work for every $t\in I$ and every $x$. A **one-sided Gaussian upper bound** on $I$ means instead that $u(t,x)\le M\exp(a|x|^2)$ there; no bound on $-u$ is required.
-
-## Depends on
-
-- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+The three conditions may use different constants.
 
 ## Sources
 
