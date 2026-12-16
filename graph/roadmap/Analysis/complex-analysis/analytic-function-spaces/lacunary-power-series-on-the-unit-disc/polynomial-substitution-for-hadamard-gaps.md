@@ -19,6 +19,9 @@ $$g(D(0,1+\varepsilon))\subset D(0,1)\cup D(1,\delta).$$
 
 ## Expansion
 
+- Prove that $g$ maps the closed unit disc onto a compact subset of $D(0,1)\cup D(1,\delta)$ (Boas, 2015, p. 9).
+- Prove that if a continuous map $g\colon\mathbb C\to\mathbb C$ sends the closed unit disc into an open set $V$, then $g(D(0,1+\varepsilon))\subset V$ for some $\varepsilon>0$ (stated without proof in Boas, 2015, p. 9).
+
 Attach the compact-neighborhood step on p. 9: the open preimage of the indicated union contains the closed unit disc and hence contains a slightly larger concentric disc.
 
 ## Sources
