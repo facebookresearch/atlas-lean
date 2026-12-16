@@ -1,8 +1,4 @@
-# Agreement-coupled weights are nonnegative
+# The product of two nonnegative elements is nonnegative
 
-If every weight $\pi_k(a)$ and every coupling
-$\varphi_{kl}$ is nonnegative, then every agreement-coupled weight is nonnegative.
-
-## Sources
-
-- P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.2, Eq. (3).
+In a preordered type with zero and multiplication satisfying nonnegativity of products of
+nonnegative elements, if $0 \le a$ and $0 \le b$, then $0 \le a b$.

@@ -1,4 +1,4 @@
-# Gen Inv apply le
+# The infimum of a bounded-below set is a lower bound
 
-CDIS P.V, id 101, item 2: `F⁻(F(x)) ≤ x`. The course writes it for all `x`, but `F⁻` is only
-defined on `]0,1[`, so `F(x) > 0` is required (with `F(x) = 0` the infimum is over `ℝ`).
+Let $s$ be a subset of a conditionally complete lattice that is bounded below. Then
+$\inf s \le a$ for every element $a \in s$.

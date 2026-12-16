@@ -8,7 +8,7 @@
 - [Lt gen Inv of apply lt](lt-gen-inv-of-apply-lt.md)
 - [Le gen Inv of apply lt](le-gen-inv-of-apply-lt.md)
 - [Monotone On gen Inv](monotone-on-gen-inv.md)
-- [Gen Inv apply le](gen-inv-apply-le.md)
+- [The infimum of a bounded-below set is a lower bound](gen-inv-apply-le.md)
 - [Apply gen Inv of mem range](apply-gen-inv-of-mem-range.md)
 - [Gen Inv cdf dirac one](gen-inv-cdf-dirac-one.md)
 - [Measurable gen Inv](measurable-gen-inv.md)

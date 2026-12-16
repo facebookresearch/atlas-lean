@@ -88,11 +88,6 @@ theorem monotoneOn_genInv (hF0 : Tendsto F atBot (𝓝 0)) (hF1 : Tendsto F atTo
     MonotoneOn (genInv F) (Ioo 0 1) := fun _ hu _ hv huv ↦
   (genInv_le_iff hF0 hF1 hu).2 (huv.trans (le_apply_genInv hF1 hv.2))
 
-/-- CDIS P.V, id 101, item 2: `F⁻(F(x)) ≤ x`. The course writes it for all `x`, but `F⁻` is only
-defined on `]0,1[`, so `F(x) > 0` is required (with `F(x) = 0` the infimum is over `ℝ`). -/
-theorem genInv_apply_le (hF0 : Tendsto F atBot (𝓝 0)) (hx : 0 < F x) : genInv F (F x) ≤ x :=
-  csInf_le (bddBelow_setOf_le hF0 hx) (le_refl (F x) : F x ≤ F x)
-
 /-- CDIS P.V, id 101, item 3 (equality case): `F(F⁻(u)) = u` when `u ∈ F(ℝ)`. -/
 theorem apply_genInv_of_mem_range (hF0 : Tendsto F atBot (𝓝 0)) (hF1 : Tendsto F atTop (𝓝 1))
     (hu : u ∈ Ioo (0 : ℝ) 1) (hrange : u ∈ range F) : F (genInv F u) = u := by
