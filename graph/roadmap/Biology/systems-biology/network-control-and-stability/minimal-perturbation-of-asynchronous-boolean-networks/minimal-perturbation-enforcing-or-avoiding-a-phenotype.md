@@ -12,7 +12,7 @@ polynomial in the size of the state graph for fixed $k$. In the Petri net that e
 
 ## Remarks
 
-The source's claims beyond the statement above. Results, "Algorithm": "The unfolding algorithm can produce a much smaller graph than the complete state graph."
+The source's claims beyond the statement above. Results, "Algorithm": the graph that the unfolding algorithm produces can be far smaller than the complete state graph.
 
 ## Sources
 
