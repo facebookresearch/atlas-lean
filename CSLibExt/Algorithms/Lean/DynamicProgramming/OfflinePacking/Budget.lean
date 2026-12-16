@@ -23,16 +23,20 @@ namespace Cslib.Algorithms.Lean.OfflinePacking
 open Online.BinPacking
 open MetaMathlibExt.Complexity.NPComplete.BinPacking (BinPackingFeasible)
 
-/-- **Construct the bins required by the exact-count decision formulation.** Add empty
-bins after the occupied ones, or return `none` if the requested count is insufficient.
+/-- **Construct the bins required by the exact-count decision formulation.** If
+`solve items C = some (k, bs)` and `k ≤ K`, `withBudget items C K` is
+`some (bs ++ replicate (K - k) [])`; otherwise it is `none`.
 
 Source: constructive padding of the exact offline optimum here. -/
 def withBudget (items : List ℕ) (C K : ℕ) : Option (Bins (Fin items.length)) := do
   let (k,bs) ← solve items C
   if k ≤ K then return bs ++ List.replicate (K-k) [] else none
 
-/-- **Budgeted reconstruction is equivalent to `BinPackingFeasible` and its returned
-size lists are actual witnesses.** The count includes the appended empty suffix.
+-- The count includes the appended empty suffix.
+/-- **Budgeted reconstruction is equivalent to `BinPackingFeasible` and its returned size lists are
+actual witnesses.** `withBudget items C K` is `some` exactly when
+`BinPackingFeasible (items, C, K)`, and every returned list has exactly `K` bins and size lists
+forming a packing in the sense of `IsPacking`.
 
 Source: `budget_iff` and direct replay of the padded result. -/
 theorem withBudget_spec (items : List ℕ) (C K : ℕ) :
@@ -58,8 +62,9 @@ theorem withBudget_spec (items : List ℕ) (C K : ℕ) :
           · obtain rfl := (List.mem_replicate.mp m).2; simp
     · simp [le]
 
-/-- **Increasing capacity cannot increase the attained minimum.** Compare at the larger
-capacity against the actual packing returned at the smaller capacity.
+-- Compare at the larger capacity against the actual packing returned at the smaller capacity.
+/-- **Increasing capacity cannot increase the attained minimum.** If `C ≤ D`,
+`solve items C = some (k, bs)` and `solve items D = some (l, ds)`, then `l ≤ k`.
 
 Source: monotonicity consequence of the exact optimum proved here. -/
 theorem count_antitone {items : List ℕ} {C D k l bs ds} (cap : C ≤ D)

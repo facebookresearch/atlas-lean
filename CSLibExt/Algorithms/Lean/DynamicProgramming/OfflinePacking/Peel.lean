@@ -25,9 +25,11 @@ namespace Cslib.Algorithms.Lean.OfflinePacking
 open Finset OpenBinScore
 variable {ι : Type*} [DecidableEq ι]
 
-/-- **Remove one original occurrence from a nonempty packing.** The smaller witness
-covers the subset with precisely that ID erased. Re-insertion attains a key no worse
-than the original competitor, even when the competitor opened a bin unnecessarily.
+-- Re-insertion attains a key no worse than the original competitor, even when the competitor opened
+-- a bin unnecessarily.
+/-- **Remove one original occurrence from a nonempty packing.** If `Packs w C S bs` and `S` is
+nonempty, there are `i ∈ S` and `ds` with `Packs w C (S.erase i) ds` and
+`rank w C (put w C i ds) ≤ rank w C bs`.
 
 Source: deletion argument for completeness of the last-item recurrence proved here. -/
 theorem peel {w : ι → ℕ} {C S bs} (p : Packs w C S bs) (ne : S.Nonempty) :
