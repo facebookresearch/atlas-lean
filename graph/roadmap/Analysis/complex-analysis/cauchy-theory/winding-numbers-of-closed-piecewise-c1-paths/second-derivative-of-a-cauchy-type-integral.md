@@ -24,9 +24,9 @@ $$
 
 ## Expansion
 
-- Prove that for $z\notin K$, with $d=\min_{s\in K}|s-z|$, and every $\Delta z\in\mathbb C$ with $0<|\Delta z|<d$, $\frac{G'(z+\Delta z)-G'(z)}{\Delta z}-2\int_C\frac{g(s)}{(s-z)^3}\,ds=\int_C\frac{3\Delta z(s-z)-2(\Delta z)^2}{(s-z-\Delta z)^2(s-z)^3}\,g(s)\,ds$ (Cain, 2001, §6.2, pp. 6.5–6.6).
-- Prove that for $z\notin K$, with $d=\min_{s\in K}|s-z|$, $M=\max_{s\in K}|g(s)|$, $m=\max_{s\in K}|s-z|$, for all $s\in K$, all $\Delta z\in\mathbb C$ with $0<|\Delta z|<d$, $\left|\frac{3\Delta z(s-z)-2(\Delta z)^2}{(s-z-\Delta z)^2(s-z)^3}g(s)\right|\le\frac{|\Delta z|(3m+2|\Delta z|)M}{(d-|\Delta z|)^2d^3}$ (Cain, 2001, §6.2, pp. 6.5–6.6).
-- Prove that with $d>0$, $M\ge 0$, $m\ge 0$, $L\ge 0$ fixed, for $\Delta z\in\mathbb C$ with $0<|\Delta z|<d$, $\lim_{\Delta z\to 0}\frac{|\Delta z|(3m+2|\Delta z|)ML}{(d-|\Delta z|)^2d^3}=0$ (stated without proof in Cain, 2001, §6.2, p. 6.6).
+- Prove that for $z\notin K$, with $d=\min_{s\in K}|s-z|$, and every $\Delta z\in\mathbb C$ with $0<|\Delta z|<d$, $\frac{G'(z+\Delta z)-G'(z)}{\Delta z}-2\int_C\frac{g(s)}{(s-z)^3}\,ds=\int_C\frac{3\Delta z(s-z)-2(\Delta z)^2}{(s-z-\Delta z)^2(s-z)^3}\,g(s)\,ds$ (Cain, 2001, §6.2, p. 6.6).
+- Prove that for $z\notin K$, with $d=\min_{s\in K}|s-z|$, $M=\max_{s\in K}|g(s)|$, $m=\max_{s\in K}|s-z|$, for all $s\in K$, all $\Delta z\in\mathbb C$ with $0<|\Delta z|<d$, $\left|\frac{3\Delta z(s-z)-2(\Delta z)^2}{(s-z-\Delta z)^2(s-z)^3}g(s)\right|\le\frac{|\Delta z|(3m+2|\Delta z|)M}{(d-|\Delta z|)^2d^3}$ (used without proof in Cain, 2001, §6.2, p. 6.6).
+- Prove that with $d>0$, $M\ge 0$, $m\ge 0$, $L\ge 0$ fixed, for $\Delta z\in\mathbb C$ with $0<|\Delta z|<d$, $\lim_{\Delta z\to 0}\frac{|\Delta z|(3m+2|\Delta z|)ML}{(d-|\Delta z|)^2d^3}=0$ (used without proof in Cain, 2001, §6.2, p. 6.6).
 
 ## Sources
 
