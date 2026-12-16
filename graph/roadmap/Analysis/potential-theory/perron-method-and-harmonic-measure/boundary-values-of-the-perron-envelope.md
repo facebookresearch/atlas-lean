@@ -30,7 +30,8 @@ If there is a barrier at every point of $\partial\Omega$, there is exactly one $
 
 ## Expansion
 
-Attach the closure of continuous subharmonic functions under sums and their boundary maximum principle, used to compare a minorant and a majorant (Driver, Remark 43.20 and Corollary 43.24).
+- Prove that the sum of two continuous [subharmonic](continuous-subharmonic-function.md) functions on an open set $\Omega\subseteq\mathbb R^n$ is subharmonic (Driver, Remark 43.20, p. 911).
+- Prove that if $\Omega\subseteq\mathbb R^n$ is bounded and open and $u$ is continuous on $\overline\Omega$ and [subharmonic](continuous-subharmonic-function.md) on $\Omega$, then $\max_{\overline\Omega}u=\max_{\partial\Omega}u$ (Driver, Corollary 43.24, p. 913).
 
 ## Sources
 
