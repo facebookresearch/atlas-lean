@@ -333,7 +333,7 @@ private theorem biUnion_minSet_singleton_inter {σ : Type*} [Fintype σ]
   refine ⟨I, Finset.mem_singleton_self I, ?_⟩
   exact mem_minSet_union_of_mem_both _ _ _ _ hJK1 hJK2
 
-private theorem biUnion_union_index {σ : Type*} [Fintype σ] [DecidableEq σ]
+private theorem biUnion_union_index {σ : Type*} [Fintype σ]
     (f : Interp σ → Finset (Interp σ)) (A₁ A₂ : Finset (Interp σ)) :
     (A₁ ∪ A₂).biUnion f = A₁.biUnion f ∪ A₂.biUnion f := by
   classical
@@ -587,7 +587,7 @@ private theorem fwdOrd_faithful {σ : Type*} [Fintype σ] [DecidableEq σ]
     have heqJI : J = I := Finset.mem_singleton.mp hJI
     exact hne heqJI.symm
 
-private theorem pair_comm {σ : Type*} [Fintype σ] [DecidableEq σ]
+private theorem pair_comm {σ : Type*} [Fintype σ]
     (X Y : Interp σ) : ({Y, X} : Finset (Interp σ)) = {X, Y} := by
   classical
   ext Z
@@ -638,28 +638,28 @@ private theorem mem_of_nonempty_subset_pair_not_mem {α : Type*} [DecidableEq α
   · exact (hna hY).elim
   · exact hY
 
-private theorem triple_inter_JL {σ : Type*} [Fintype σ] [DecidableEq σ]
+private theorem triple_inter_JL {σ : Type*} [Fintype σ]
     (J K L : Interp σ) :
     (({J, K, L} : Finset (Interp σ)) ∩ {J, L}) = {J, L} := by
   ext X
   simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
   tauto
 
-private theorem triple_inter_JK {σ : Type*} [Fintype σ] [DecidableEq σ]
+private theorem triple_inter_JK {σ : Type*} [Fintype σ]
     (J K L : Interp σ) :
     (({J, K, L} : Finset (Interp σ)) ∩ {J, K}) = {J, K} := by
   ext X
   simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
   tauto
 
-private theorem triple_inter_KL {σ : Type*} [Fintype σ] [DecidableEq σ]
+private theorem triple_inter_KL {σ : Type*} [Fintype σ]
     (J K L : Interp σ) :
     (({J, K, L} : Finset (Interp σ)) ∩ {K, L}) = {K, L} := by
   ext X
   simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
   tauto
 
-private theorem pair_union_triple {σ : Type*} [Fintype σ] [DecidableEq σ]
+private theorem pair_union_triple {σ : Type*} [Fintype σ]
     (J K L : Interp σ) :
     (({J, K} : Finset (Interp σ)) ∪ {J, L}) = {J, K, L} := by
   ext X

@@ -562,8 +562,9 @@ private theorem runState_ofNat (r : ℕ) (taps : BitVec r) (bits : List Bool)
       congr 1
       cases b <;> simp [List.length_cons, pow_succ] <;> ring
 
-private theorem runState_zero_toBitsBE (r : ℕ) (taps : BitVec r) (v : BitVec r) :
-    (serialLFSR r taps).runState (0#r : BitVec r) (Nat.toBitsBE r v.toNat) = v := by
+theorem runRegister_toBitsBE (r : ℕ) (taps : BitVec r) (v : BitVec r) :
+    runRegister r taps (Nat.toBitsBE r v.toNat) = v := by
+  change (serialLFSR r taps).runState 0#r _ = v
   rw [runState_ofNat r taps _ 0 0 (by norm_num) (by simp), Nat.ofBitsBE_toBitsBE,
     Nat.mod_eq_of_lt v.isLt]
   apply BitVec.eq_of_toNat_eq
@@ -768,7 +769,7 @@ theorem runRegister_encodedBody_eq_zero (r : ℕ) (taps : BitVec r)
   have hcheck : (serialLFSR r taps).runState (0#r : BitVec r) (checkBits r taps bits) =
       finalRegister r taps bits := by
     unfold checkBits
-    exact runState_zero_toBitsBE r taps (finalRegister r taps bits)
+    exact runRegister_toBitsBE r taps (finalRegister r taps bits)
   rw [hcheck, finalRegister_eq_pow, BitVec.xor_self]
 
 /-- **Clean frame round-trip.** A clean encoded payload of declared

@@ -126,7 +126,7 @@ theorem pen_degree_extraction {κ : Type*} (s : Finset κ) (c : κ → ℝ) (d :
   exact hkey
 
 theorem pen_logGain_assembly {V D T δ L pp M : ℝ}
-    (hV : 0 < V) (hD : 0 < D) (hT : 0 ≤ T) (hδ : 0 ≤ δ) (hpp : 0 ≤ pp)
+    (hV : 0 < V) (hD : 0 < D) (hT : 0 ≤ T) (hδ : 0 ≤ δ)
     (hM : M = pp * T)
     (Hext : V * Real.log (V / D) ≤ L * M)
     (Hdamp : D ≤ δ * V)
@@ -146,7 +146,7 @@ theorem pen_logGain_assembly {V D T δ L pp M : ℝ}
       have h2 : V * Real.log (1 / δ) ≤ L * M :=
         le_trans (mul_le_mul_of_nonneg_left hlogmono (le_of_lt hV)) Hext
       have hppL : pp * L ≤ 1 / 2 := by nlinarith [Hlog]
-      have h3 : L * M ≤ (1/2) * T := by rw [hM]; nlinarith [hppL, hT, hpp]
+      have h3 : L * M ≤ (1/2) * T := by rw [hM]; nlinarith [hppL, hT]
       nlinarith [h2, h3]
 
 theorem pen_degreeWeight_eq {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (φ : ConfigSpace ι → Bool) :
@@ -209,7 +209,7 @@ theorem pen_rhoOptimise_of_damping {q : ℝ} (H : pen_DampingWitness q) : ptn_Rh
     have hDampV : D ≤ δ * V := by rw [hδ, ← hvarV, ← hDmass]; exact hDamp
     exact pen_logGain_assembly (V := V) (D := D) (T := T) (δ := δ)
       (L := Real.log (1 / r)) (pp := p * (1 - p)) (M := M)
-      hVpos hDpos hTnn hδnn (by nlinarith [hp0, hp1] : (0:ℝ) ≤ p * (1 - p)) hMeq
+      hVpos hDpos hTnn hδnn hMeq
       hextVDM hDampV hLog
 
 theorem pen_kklHC_of_damping {q : ℝ} (H : pen_DampingWitness q)
