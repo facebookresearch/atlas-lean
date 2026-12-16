@@ -345,7 +345,7 @@ theorem nullity_eq_cyclomaticNumber {G : SimpleGraph V} [Fintype V] [Fintype G.e
   congr 1
   rw [Set.ncard_eq_toFinset_card', edgeFinset]
 
-omit [DecidableEq V] in
+omit [Finite V] [DecidableEq V] in
 theorem faceCount_eq_cyclomaticNumber_add_one {G : SimpleGraph V} [Fintype V]
     [Fintype G.edgeSet] (hG : G.Connected) :
     faceCount G = cyclomaticNumber G + 1 := by

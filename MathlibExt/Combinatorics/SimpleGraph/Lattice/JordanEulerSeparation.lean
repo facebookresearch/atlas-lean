@@ -145,7 +145,7 @@ theorem jes_path_coe_isTree {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp :
       jes_path_edge_ncard p hp]
   rw [hecard, hvcard]
 
-omit [DecidableEq V] in
+omit [Finite V] [DecidableEq V] in
 theorem jes_path_coe_acyclic {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
     p.toSubgraph.coe.IsAcyclic :=
   (jes_path_coe_isTree p hp).isAcyclic
@@ -194,6 +194,7 @@ theorem jes_cycle_boundedRegionCount_one {G : SimpleGraph V} {w : V} (c : G.Walk
     jes_boundedRegionCount c.toSubgraph.coe = 1 :=
   jes_nullity_one_boundedRegionCount_one (jcs_cycle_nullity_eq_one c hc)
 
+omit [Finite V] in
 theorem jes_cycle_is_tree_plus_closing_edge {G : SimpleGraph V} {w : V} (c : G.Walk w w)
     (hc : c.IsCycle) :
     ∃ (a b : ↑c.toSubgraph.verts),

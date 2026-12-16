@@ -3104,7 +3104,6 @@ theorem two_le_card : 2 ≤ Fintype.card k := Fintype.one_lt_card
 theorem card_ne_zero : Fintype.card k ≠ 0 := by
   have := two_le_card (k := k); omega
 
-omit [Fintype k] in
 theorem constantCoeff_natCast_p : WittVector.constantCoeff (p : WittVector p k) = 0 := by
   rw [WittVector.constantCoeff_apply, WittVector.coeff_p_zero]
 
@@ -3180,7 +3179,6 @@ theorem comm_X [Finite τ] (s : τ) : Comm p k (X s : MvPowerSeries τ (WittVect
   rw [subst_X hasSubst_fvec]
   rfl
 
-omit [CharP k p] [Fintype k] in
 theorem constantCoeff_C_mul_X (s : τ) :
     constantCoeff (C (p : WittVector p k) * (X s : MvPowerSeries τ (WittVector p k))) = 0 := by
   rw [map_mul, constantCoeff_X, mul_zero]
@@ -3211,7 +3209,6 @@ section Leading
 
 variable {τ : Type*} [Fintype τ] [DecidableEq τ]
 
-omit [CharP k p] [DecidableEq τ] [Fintype k] [Fintype τ] in
 theorem finsuppProd_C_mul_X_pow (m : τ →₀ ℕ) :
     (m.prod fun s e => (C (p : WittVector p k) * (X s : MvPowerSeries τ (WittVector p k))) ^ e)
       = C ((p : WittVector p k) ^ m.degree) * monomial m 1 := by
@@ -3355,7 +3352,6 @@ open scoped Classical in
 def pdiv (x : WittVector p k) : WittVector p k :=
   if h : ∃ y : WittVector p k, x = (p : WittVector p k) * y then h.choose else 0
 
-omit [CharP k p] [Fintype k] in
 theorem pdiv_spec {x : WittVector p k} (h : ∃ y : WittVector p k, x = (p : WittVector p k) * y) :
     x = (p : WittVector p k) * pdiv x := by
   rw [pdiv, dif_pos h]
@@ -3366,7 +3362,6 @@ def corr (θ : MvPowerSeries τ (WittVector p k)) (n : ℕ) : MvPowerSeries τ (
     -(((isUnit_one_sub_pow (p := p) (k := k) n).unit⁻¹ : (WittVector p k)ˣ) : WittVector p k)
       * pdiv (coeff d (defect p k θ)) else 0
 
-omit [DecidableEq τ] [Fintype τ] in
 theorem coeff_corr (θ : MvPowerSeries τ (WittVector p k)) (n : ℕ) (d : τ →₀ ℕ) :
     coeff d (corr θ n) = if d.degree = n + 2 then
       -(((isUnit_one_sub_pow (p := p) (k := k) n).unit⁻¹ : (WittVector p k)ˣ) : WittVector p k)
@@ -3380,7 +3375,6 @@ def approx (c : τ → WittVector p k) : ℕ → MvPowerSeries τ (WittVector p 
   | 0 => ∑ s, C (c s) * X s
   | n + 1 => approx c n + corr (approx c n) n
 
-omit [DecidableEq τ] in
 theorem approx_succ (c : τ → WittVector p k) (n : ℕ) :
     approx c (n + 1) = approx c n + corr (approx c n) n := rfl
 
@@ -3489,7 +3483,6 @@ theorem coeff_defect_approx (c : τ → WittVector p k) (n : ℕ) {e : τ →₀
 def ltSeries (c : τ → WittVector p k) : MvPowerSeries τ (WittVector p k) :=
   fun d => coeff d (approx c d.degree)
 
-omit [DecidableEq τ] in
 theorem coeff_ltSeries (c : τ → WittVector p k) (d : τ →₀ ℕ) :
     coeff d (ltSeries c) = coeff d (approx c d.degree) := rfl
 
@@ -3512,7 +3505,6 @@ theorem coeff_single_ltSeries (c : τ → WittVector p k) (t : τ) :
     coeff (Finsupp.single t 1) (ltSeries c) = c t := by
   rw [coeff_ltSeries_of_le c (n := 0) (by rw [Finsupp.degree_single]), coeff_single_approx]
 
-omit [DecidableEq τ] in
 theorem coeff_defect_congr {θ θ' : MvPowerSeries τ (WittVector p k)} {n : ℕ}
     (h : ∀ e : τ →₀ ℕ, e.degree ≤ n → coeff e θ = coeff e θ') {d : τ →₀ ℕ} (hd : d.degree ≤ n) :
     coeff d (defect p k θ) = coeff d (defect p k θ') := by
@@ -3733,7 +3725,7 @@ theorem constantCoeff_subst_of {σ : Type*} [Finite σ] {φ : MvPowerSeries σ �
     constantCoeff (subst a φ) = 0 :=
   constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero ha0) ha0 hφ
 
-theorem coeff_single_subst_lt {σ : Type*} [Fintype σ] (c : σ → 𝕆)
+theorem coeff_single_subst_lt {σ : Type*} [Fintype σ] [Fintype τ] (c : σ → 𝕆)
     {a : σ → MvPowerSeries τ 𝕆} (ha0 : ∀ s, constantCoeff (a s) = 0) (t : τ) :
     coeff (Finsupp.single t 1) (subst a (lt p σ c)) = ∑ s, c s * coeff (Finsupp.single t 1) (a s) := by
   rw [MvFormalGroup.coeff_single_subst ha0]
@@ -4203,7 +4195,6 @@ theorem phi_mul_phi : phi j * phi j = rho j (p : 𝕆) := by
     subst_X (phi j).hasSubst_toPowerSeries, phi_toPowerSeries, ← pow_mul, ← sq, Fin.fin_one_eq_zero i,
     rho_p_toPowerSeries]
 
-omit [CharP B p] in
 theorem rho_mul_comm (a b : 𝕆) : rho j a * rho j b = rho j b * rho j a := by
   rw [← map_mul, ← map_mul, mul_comm]
 
@@ -4781,7 +4772,6 @@ variable {B : Type*} [CommRing B] [CharP B p] (j : Zp2 p →+* B)
 
 def modB : FormalODModule p B := (standard (p := p)).map j
 
-omit [CharP B p] in
 theorem lieAct_apply (a : 𝕆) (m : (modB j).Lie) (i : Fin 2) :
     (modB j).lieAct a m i = j (chi i a) * m i := by
   classical
@@ -4961,7 +4951,6 @@ section Biproduct
 
 variable {B : Type u} [CommRing B] [CharP B p] (j : Zp2 p →+* B)
 
-omit [CharP B p] in
 theorem modB_F_toPowerSeries (l : Fin 2) :
     (modB j).F.toPowerSeries l =
       subst (fun s => (X (emb l s) : MvPowerSeries (Fin 2 ⊕ Fin 2) B))
@@ -4972,7 +4961,6 @@ theorem modB_F_toPowerSeries (l : Fin 2) :
   funext s
   exact MvPowerSeries.map_X j _
 
-omit [CharP B p] in
 theorem modB_act (a : 𝕆) (i : Fin 2) :
     (modB j).act a i =
       subst (fun _ : Fin 1 => (X i : MvPowerSeries (Fin 2) B)) (MvPowerSeries.map j (act₁ p (chi i a))) := by
@@ -4982,7 +4970,6 @@ theorem modB_act (a : 𝕆) (i : Fin 2) :
   funext s
   exact MvPowerSeries.map_X j _
 
-omit [CharP B p] in
 theorem modB_varpi_zero :
     (modB j).varpi 0 =
       subst (fun _ : Fin 1 => (X 1 : MvPowerSeries (Fin 2) B)) (MvPowerSeries.map j (act₁ p (p : 𝕆))) := by
@@ -4992,7 +4979,6 @@ theorem modB_varpi_zero :
   funext s
   exact MvPowerSeries.map_X j _
 
-omit [CharP B p] in
 theorem modB_varpi_one : (modB j).varpi 1 = X 0 := by
   show MvPowerSeries.map j (varpiSeries p 1) = _
   rw [varpiSeries_one, MvPowerSeries.map_X]
@@ -5010,18 +4996,15 @@ theorem subst_elim_modB_F {τ : Type*} {a b : Fin 2 → MvPowerSeries τ B}
   · rw [subst_X hab]; rfl
   · rw [subst_X hab]; rfl
 
-omit [CharP B p] in
 theorem constantCoeff_sigmaBarSeries :
     constantCoeff (MvPowerSeries.map j (sigmaSeries p)) = 0 := by
   rw [constantCoeff_map, constantCoeff_sigmaSeries, map_zero]
 
-omit [CharP B p] in
 theorem subst_elim_sigmaBar_zero_right {τ : Type*} {x : MvPowerSeries τ B} (hx : constantCoeff x = 0) :
     subst (Sum.elim (fun _ : Fin 1 => x) fun _ : Fin 1 => (0 : MvPowerSeries τ B))
       (MvPowerSeries.map j (sigmaSeries p)) = x :=
   MvFormalGroup.subst_elim_zero_right (sigmaBar j) (a := fun _ : Fin 1 => x) (fun _ => hx) 0
 
-omit [CharP B p] in
 theorem subst_elim_sigmaBar_zero_left {τ : Type*} {x : MvPowerSeries τ B} (hx : constantCoeff x = 0) :
     subst (Sum.elim (fun _ : Fin 1 => (0 : MvPowerSeries τ B)) fun _ : Fin 1 => x)
       (MvPowerSeries.map j (sigmaSeries p)) = x :=
@@ -5138,7 +5121,6 @@ theorem hasSubst_single₂ {τ : Type*} (i : Fin 2) {x : MvPowerSeries τ B} (hx
     HasSubst (single₂ i x) :=
   hasSubst_of_constantCoeff_zero (constantCoeff_single₂ i hx)
 
-omit [CharP B p] in
 theorem constantCoeff_subst_X_toPowerSeries (i : Fin 2) (e : MvFormalGroup.End (sigmaBar j)) :
     constantCoeff (subst (fun _ : Fin 1 => (X i : MvPowerSeries (Fin 2) B)) (e.toPowerSeries 0)) = 0 :=
   constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero fun _ => constantCoeff_X _)
@@ -5156,7 +5138,6 @@ theorem subst_fin1_X (f : MvPowerSeries (Fin 1) B) :
   rw [hX] at h
   exact h
 
-omit [CharP B p] in
 theorem subst_single₂_subst_X {τ : Type*} (k i' : Fin 2) {y : MvPowerSeries τ B} (hy : constantCoeff y = 0)
     (e : MvFormalGroup.End (sigmaBar j)) :
     subst (single₂ k y) (subst (fun _ : Fin 1 => (X i' : MvPowerSeries (Fin 2) B)) (e.toPowerSeries 0)) =
