@@ -21,10 +21,6 @@ $$
 - [Hadamard's inequality](../../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/det-le-prod-diag.md)
 - [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
 
-The source derives the bound from its Lemma 5 (p. 6, proved through its Lemma 4, pp. 11–12). It splits the sum of that
-lemma at $d$: each of the first $d$ terms is at most $\log(1 + T/\lambda)$, and the others add up to at most
-$T/\lambda_{d+1}$, which is below $d \log(1 + T/\lambda)$ by the definition of the effective dimension (p. 12).
-
 ## Sources
 
 - M. Valko, R. Munos, B. Kveton and T. Kocák, "Spectral bandits for smooth graph functions", in *Proceedings of the 31st International Conference on Machine Learning (ICML 2014)*, PMLR 32, 2014; the version read is hal-00986818v3, with the supplementary material, whose PDF pages are used here, <https://inria.hal.science/hal-00986818v3>: Section 4, the assumption on $\Lambda$ and the vectors (p. 4), Lemmas 4, 5 and 6 (p. 6), and their proofs (pp. 11–12).

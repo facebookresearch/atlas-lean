@@ -37,14 +37,6 @@ $$
 - [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [The information matrix is positive definite](../../../../../Analysis/control-theory/recursive-least-squares/pos-def-rls-information.md)
 
-With $\xi_t = \sum_{s=1}^{t-1} \varepsilon_s x_s$, the source writes
-$\hat\alpha_t - \alpha^* = V_t^{-1} \xi_t - V_t^{-1} \Lambda \alpha^*$ and bounds the two terms by the
-Cauchy–Schwarz inequality for the inner product of $V_t^{-1}$, by $\lVert x \rVert_{V_t^{-1}} \lVert \xi_t \rVert_{V_t^{-1}}$
-and $\lVert x \rVert_{V_t^{-1}} \lVert \Lambda \alpha^* \rVert_{V_t^{-1}}$. Since $V_t - \Lambda$ is positive
-semidefinite, $\lVert \Lambda \alpha^* \rVert_{V_t^{-1}} \le \lVert \alpha^* \rVert_\Lambda \le C$, and its Lemma 1,
-the self-normalized bound with $V = \Lambda$, bounds $\lVert \xi_t \rVert_{V_t^{-1}}$ for all $t$ at once (p. 6 and
-p. 11).
-
 ## Sources
 
 - M. Valko, R. Munos, B. Kveton and T. Kocák, "Spectral bandits for smooth graph functions", in *Proceedings of the 31st International Conference on Machine Learning (ICML 2014)*, PMLR 32, 2014; the version read is hal-00986818v3, with the supplementary material, whose PDF pages are used here, <https://inria.hal.science/hal-00986818v3>: Section 2, the rewards and the noise (p. 3), Section 4, the estimate $\hat\alpha_t$ (p. 5), Lemmas 1 and 3 (p. 6), and the proof of Lemma 3 (p. 11).
