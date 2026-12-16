@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.LogicProgramming.LeastHerbrandModel
-public import WantedExt.ComputerScience.SLDResolutionWanted
+public import CSLibExt.Logic.SLDResolution
 public import Mathlib.ModelTheory.Semantics
 public import Mathlib.ModelTheory.Syntax
 
