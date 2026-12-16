@@ -74,6 +74,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Reciprocal Estate Clearing](part-02/reciprocal-estate-clearing/README.md)
 - [Rectangular Subgame Payoffs](part-02/rectangular-subgame-payoffs/README.md)
 - [Reserve Replay Histogram](part-02/reserve-replay-histogram/README.md)
+- [Rims](part-02/rims/README.md)
 - [Rook Move](part-02/rook-move/README.md)
 - [Royalty Restart Surplus](part-02/royalty-restart-surplus/README.md)
 - [Scaled Latency Efficiency](part-02/scaled-latency-efficiency/README.md)

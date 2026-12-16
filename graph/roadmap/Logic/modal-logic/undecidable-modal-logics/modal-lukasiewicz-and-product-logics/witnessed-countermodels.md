@@ -4,7 +4,7 @@ Let $K\mathrm{Ł}$ be the class of safe $[0,1]_{\mathrm{Ł}}$-Kripke models over
 
 ## Remarks
 
-The source's version. The source defines witnessed Kripke models as "those for which, for every modal formula $\triangledown\varphi$ (with $\triangledown \in \{\square, \lozenge\}$) and every world $v$ there is some world $w$ such that $Rvw$ and $e(v, \triangledown\varphi) = (w, \varphi)$." (p. 1595), and states: "Lemma 4.6. If $\Gamma \nvdash_{K\mathrm{Ł}} \varphi$ there is a witnessed standard Łukasiewicz Kripke model $\mathfrak{M}$ and $v \in W$ such that $\Gamma \nvdash_{\langle \mathfrak{M}, v \rangle} \varphi$." (p. 1595). This version does not hold as printed (see the Expansion).
+The source's version. The source calls a Kripke model witnessed when, for each modal formula $\triangledown\varphi$ with $\triangledown \in \{\square, \lozenge\}$ and each world $v$, some world $w$ with $Rvw$ has $e(v, \triangledown\varphi) = (w, \varphi)$ (p. 1595), and its Lemma 4.6 says that whenever $\Gamma \nvdash_{K\mathrm{Ł}} \varphi$, some witnessed standard Łukasiewicz Kripke model $\mathfrak{M}$ and world $v \in W$ have $\Gamma \nvdash_{\langle \mathfrak{M}, v \rangle} \varphi$ (p. 1595). This version does not hold as printed (see the Expansion).
 
 ## Expansion
 
