@@ -349,11 +349,11 @@ $x, y$,
 Source: G. Sénizergues, "A polynomial algorithm testing partial confluence of basic semi-Thue
 systems", *Theoretical Computer Science* 192(1):55–75, 1998, doi:10.1016/S0304-3975(97)00145-X,
 Definition 2 (conditions C1 and C2), read in the version on the author's web page. I. Durand and
-G. Sénizergues, "Bottom-up rewriting for words and terms", *Journal of Symbolic Computation*
+G. Sénizergues, *Bottom-up rewriting for words and terms*, Journal of Symbolic Computation
 67:93–121, 2015, read in arXiv:0903.2554v2, refer for this notion (proof of Lemma 3.22) to
-conditions C1 and C2 of Section 2.5 of G. Sénizergues, "Formal languages & word-rewriting",
-*Term Rewriting* (Font Romeu, 1993), LNCS 909:75–94, 1995, read in its French version
-"Langages formels et réécriture" on the author's web page, where Sections 2.5 and 2.6 give an
+conditions C1 and C2 of Section 2.5 of G. Sénizergues, *Formal languages & word-rewriting*, in
+Term Rewriting (Font Romeu, 1993), LNCS 909:75–94, 1995, read in its French version
+*Langages formels et réécriture* on the author's web page, where Sections 2.5 and 2.6 give an
 equivalent definition: there C2 leaves out the case of an empty $x$, which C1 covers. -/
 structure LeftBasic (R : List (Rule α)) : Prop where
   /-- (C1) A left side occurs in a right side only as the whole right side. -/
@@ -388,7 +388,12 @@ theorem rewriteLTS_tr_iff {R : List (Rule α)} {w w' : List α} {p : ℕ} {u v :
 exactly when there are steps $\mu_1, \dots, \mu_n$ of $R$, each a position and a rule, leading
 from $s$ to $t$: there are words $s = w_0, w_1, \dots, w_n = t$ such that each $\mu_i = (p, (u, v))$
 has $(u, v)$ in $R$ and $w_i$ is obtained from $w_{i-1}$ by replacing its factor $u$ at position
-$p$ by $v$. -/
+$p$ by $v$.
+
+Source: derived here. It encodes, for words, the derivations of I. Durand and G. Sénizergues,
+"Bottom-up rewriting for words and terms", *Journal of Symbolic Computation* 67:93–121, 2015,
+doi:10.1016/j.jsc.2014.06.001; read in arXiv:0903.2554v2: Section 2 (Remark 2.3: a derivation is
+a sequence of rewriting steps, each given by a rule and a position). -/
 theorem derives_iff_exists_mTr {R : List (Rule α)} {s t : List α} :
     Derives R s t ↔ ∃ τ, (rewriteLTS R).MTr s τ t := by
   constructor
