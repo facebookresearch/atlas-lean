@@ -30,7 +30,7 @@ https://doi.org/10.3390/pharmaceutics11030140.
 
 @[expose] public section
 
-namespace MathlibExt.Biology.Biochemistry.HiguchiRelease
+namespace Domains.Biology.Biochemistry.HiguchiRelease
 
 open Set
 
@@ -88,4 +88,4 @@ public theorem higuchi_release (A C_s D T : ℝ) (hA : C_s < A) (hC_s : 0 < C_s)
     · exact mul_nonneg hk.le (hpos t ⟨hlt, htT⟩).le
   rw [← hsq, Real.sqrt_sq hM0]
 
-end MathlibExt.Biology.Biochemistry.HiguchiRelease
+end Domains.Biology.Biochemistry.HiguchiRelease

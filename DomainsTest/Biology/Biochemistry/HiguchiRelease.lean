@@ -20,7 +20,7 @@ at `t = 2` is `√16 = 4`. The second example applies the theorem with `D = 2` a
 
 namespace DomainsTest.Biology.Biochemistry.HiguchiRelease
 
-open MathlibExt.Biology.Biochemistry.HiguchiRelease
+open Domains.Biology.Biochemistry.HiguchiRelease
 
 example : Real.sqrt ((2 * 3 - 2) * 2 * 1 * 2) = 4 := by
   rw [show ((2 : ℝ) * 3 - 2) * 2 * 1 * 2 = 4 ^ 2 by norm_num]
