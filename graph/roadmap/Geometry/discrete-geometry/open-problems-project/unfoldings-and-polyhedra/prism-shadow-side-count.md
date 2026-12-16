@@ -17,4 +17,4 @@ The construction gives an example for each indicated $k$; it does not classify a
 ## Sources
 
 - M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; also the authors' CCCG 2003 version, §1 (prisms with regular bases).
-- M. Hasan, M. M. Hossain, S. Nusrat and A. López-Ortiz, [*Smallest and Some New Equiprojective Polyhedra*](https://www.academia.edu/169012817/Smallest_and_some_new_equiprojective_polyhedra), ICCIT 2008, §I, p. 458 (the $n+2$ side count for any $n$-gonal prism); §III defines the prism and explains its equiprojectivity.
+- M. Hasan, M. M. Hossain, S. Nusrat and A. López-Ortiz, *Smallest and Some New Equiprojective Polyhedra*, ICCIT 2008, §I, p. 458 (the $n+2$ side count for any $n$-gonal prism); §III defines the prism and explains its equiprojectivity.

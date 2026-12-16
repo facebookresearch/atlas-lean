@@ -1,4 +1,4 @@
-# The sine Hilbert basis of $L^2((0, 1))$
+# The sine Hilbert basis of $L^2([0, 1])$
 
 The sine Hilbert basis is a Hilbert basis
 $(b_k)_{k \ge 1}$ of the real Hilbert space $L^2([0, 1])$, indexed by the positive integers, with

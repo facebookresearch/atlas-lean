@@ -4,7 +4,7 @@ For the Van der Pol equation $x''-(1-x^2)x'+x=0$, there is a periodic orbit $C$ 
 
 $$\lim_{t\to\infty}\inf_{z\in C}\big\|(x(t),x'(t))-z\big\|=0.$$
 
-The initial state $(0,0)$ instead gives the stationary solution. Lebl describes $C$ as an asymptotically stable limit cycle: trajectories starting near it spiral toward it. This differs from the zero-parameter equation $x''+x=0$, whose nonstationary phase trajectories are concentric circles, each remaining on its own circle.
+The initial state $(0,0)$ instead gives the stationary solution.
 
 ## Depends on
 
@@ -15,8 +15,6 @@ The initial state $(0,0)$ instead gives the stationary solution. Lebl describes 
 ## Proof depends on
 
 - [Poincaré–Bendixson theorem](../../../low-dimensional-dynamics/poincar-bendixson-theorem/poincare-bendixson.md): a bounded forward orbit whose limit set contains no critical point has a periodic orbit as that limit set. The theorem alone does not identify the same cycle for different initial states.
-- [For μ > 0, the modal response is an oscillation at √μ](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-of-pos.md) and [For μ ≥ 0, the modal response solves q″ + μ q = 0 with its data](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-solves.md): for the zero-parameter comparison, the linear restoring coefficient in the modal equation is one.
-- [Variation of constants on a compact interval](../../../../Analysis/ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): uniqueness for the linear comparison identifies its trajectory for each initial position and velocity with the corresponding harmonic motion.
 
 ## Expansion
 

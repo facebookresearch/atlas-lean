@@ -8,7 +8,7 @@ The algorithm follows the cut-repeatedly meta-algorithm for decompositions, whos
 
 ## Depends on
 
-- [Amortized cost of an operation](../../../ComputerScience/data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../../ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 - [Dynamic graph problems](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 - [Las Vegas and Monte Carlo algorithms](../../../ComputerScience/randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms.md)
 - [Directed phi-expanders, phi-sparse directed cuts, and phi-expanding terminal edge sets](directed-phi-expanders.md)
