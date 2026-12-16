@@ -12,10 +12,6 @@ Let $A$ be a commutative ring with identity in which $2$ is invertible. Its **Py
 
 None; this is a definition.
 
-## Related results
-
-- [Finite sums of squares](../sums-of-squares-and-orderable-fields/sum-of-squares.md)
-
 ## Sources
 
 - Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.1)–(2.2), pp. 3–4, for the positive-integer convention, field terminology and ring setting.

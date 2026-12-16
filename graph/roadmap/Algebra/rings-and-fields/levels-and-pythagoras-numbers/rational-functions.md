@@ -27,7 +27,6 @@ The lower bounds need the cited one-variable square-representation arguments in 
 ## Related results
 
 - [When a field admits an order](../sums-of-squares-and-orderable-fields/field-orderability.md)
-- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 
 ## Sources
 
