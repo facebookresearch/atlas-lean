@@ -76,16 +76,33 @@ private def cutStep (left right : Bool) : Option Bool → Bool → Option Bool �
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
 
-/-- The payload of the first frame of a raw bit string: `p` on `delimit p ++ r`, and the payload
-bits read so far when the first frame is incomplete. -/
+/-- **First frame of a bit string.** Write $uv$ for the concatenation of bit strings $u$ and $v$,
+and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$,
+$\mathrm{first}(s)$ is the payload of the first self-delimiting frame of $s$:
+$\mathrm{first}(\delta(p) r) = p$ for all bit strings $p$ and $r$. A bit string $s$ with no complete
+first frame has the form $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, and then $\mathrm{first}(s) = (q_1, \dots, q_k)$, the payload bits read before
+$s$ ends. In particular, $\mathrm{first}$ of the empty bit string is empty.
+
+Source: derived here. -/
 def firstFrame : List Bool → List Bool :=
   scan (fun q b => match q with
     | none => (none, [])
     | some false => (if b then some true else none, [])
     | some true => (some false, [b])) (fun _ => []) (some false)
 
-/-- The bits after the first frame of a raw bit string: `r` on `delimit p ++ r`, and nothing when
-the first frame is incomplete. -/
+/-- **Bits after the first frame of a bit string.** Write $uv$ for the concatenation of bit strings
+$u$ and $v$, and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for
+the self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$,
+$\mathrm{after}(s)$ is the bit string that follows the first self-delimiting frame of $s$:
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$. A bit string $s$ with no complete
+first frame, that is, one of the form $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, has $\mathrm{after}(s)$ empty.
+
+Source: derived here. -/
 def afterFrame : List Bool → List Bool :=
   scan (fun q b => match q with
     | none => (none, [b])
@@ -156,8 +173,20 @@ private theorem length_scan_cut (q : Option Bool) (s : List Bool) :
         · have := ih (some true); simp [scan, cutStep] at this ⊢; omega
       | true => have := ih (some false); simp [scan, cutStep] at this ⊢; omega
 
-/-- Twice the length of the first frame's payload plus the length of the bits after the frame is
-at most the length of the string. -/
+/-- **Length bound for the first frame and the bits after it.** Write $uv$ for the concatenation of
+bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$, let
+$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and $\mathrm{after}(s)$
+the bit string after that frame: $\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$, and when $s$ has no complete
+first frame, that is, when $s$ is $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, $\mathrm{first}(s) = (q_1, \dots, q_k)$ and $\mathrm{after}(s)$ is empty. Then
+$2 \lvert \mathrm{first}(s) \rvert + \lvert \mathrm{after}(s) \rvert \le \lvert s \rvert$ for every
+bit string $s$, where $\lvert u \rvert$ is the length of a bit string $u$.
+
+Source: derived here. -/
 theorem length_frames (s : List Bool) :
     2 * (firstFrame s).length + (afterFrame s).length ≤ s.length := by
   have h := length_scan_cut (some false) s
@@ -173,8 +202,12 @@ theorem polyAfterFrame : IsPolyTime afterFrame := polyScan _ _ _
 
 /-! ### Basic maps on raw bit strings -/
 
-/-- Taking the first bit is polynomial-time: if `f` is polynomial-time, so is
-`x ↦ (f x).headD false`, which is `false` when `f x` is empty. -/
+/-- **Taking the first bit is polynomial-time.** Let $f$ be a polynomial-time computable map from
+bit strings to bit strings. Then the map that sends a bit string $x$ to the first bit of $f(x)$, and
+to $\mathrm{false}$ when $f(x)$ is empty, is polynomial-time computable. Polynomial-time
+computability refers to the canonical bitstring encodings of bit strings and Booleans.
+
+Source: derived here. -/
 theorem polyHead {f : List Bool → List Bool} (hf : IsPolyTime f) :
     IsPolyTime (fun x => (f x).headD false) :=
   hf.comp (isPolyTime_dup.comp (isPolyTime_heads fun b _ => b))
@@ -183,7 +216,12 @@ theorem polyHead {f : List Bool → List Bool} (hf : IsPolyTime f) :
 private theorem polyBit {g : List Bool → Bool} (hg : IsPolyTime g) : IsPolyTime (fun x => [g x]) :=
   hg.comp isPolyTime_singleton
 
-/-- Negating a polynomial-time test is polynomial-time. -/
+/-- **Negating a polynomial-time test is polynomial-time.** If $g$ is a polynomial-time computable
+map from bit strings to Booleans, then so is the map $x \mapsto \lnot g(x)$, where $\lnot$ is
+Boolean negation. Polynomial-time computability refers to the canonical bitstring encodings of bit
+strings and Booleans.
+
+Source: derived here. -/
 theorem polyNotB {g : List Bool → Bool} (hg : IsPolyTime g) : IsPolyTime (fun x => !g x) :=
   combine (fun a _ => !a) hg hg
 
@@ -198,7 +236,7 @@ theorem polyIsEmpty : IsPolyTime (List.isEmpty : List Bool → Bool) := by
     (fun b => [b]) true)
   simpa [he] using h
 
-/-- Dropping the first bit is polynomial-time. -/
+-- Dropping the first bit is polynomial-time.
 theorem polyTail : IsPolyTime (List.tail : List Bool → List Bool) := by
   have he (x : List Bool) (q : Bool) :
       scan (fun (q b : Bool) => (true, if q then [b] else [])) (fun _ => []) q x =
@@ -224,7 +262,7 @@ private theorem scan_mask (b : Bool) (y : List Bool) :
     | cons c y ih => cases m <;> simp_all [scan, maskStep]
   simp [scan, maskStep, keep]
 
-/-- A choice between two polynomial-time raw maps by a polynomial-time test is polynomial-time. -/
+-- A choice between two polynomial-time raw maps by a polynomial-time test is polynomial-time.
 theorem polyIte {g : List Bool → Bool} {f h : List Bool → List Bool} (hg : IsPolyTime g)
     (hf : IsPolyTime f) (hh : IsPolyTime h) :
     IsPolyTime (fun x => if g x then f x else h x) := by
@@ -235,7 +273,15 @@ theorem polyIte {g : List Bool → Bool} {f h : List Bool → List Bool} (hg : I
   simp only [Function.comp_apply, List.singleton_append, scan_mask]
   cases g x <;> simp
 
-/-- Pairing two polynomial-time raw maps as `delimit (f x) ++ g x` is polynomial-time. -/
+/-- **Framing one polynomial-time map before another is polynomial-time.** Write $uv$ for the
+concatenation of bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. If $f$ and $g$ are polynomial-time
+computable maps from bit strings to bit strings, then so is the map $x \mapsto \delta(f(x)) g(x)$.
+Polynomial-time computability refers to the canonical bitstring encodings of bit strings and
+Booleans.
+
+Source: derived here. -/
 theorem polyPack {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => delimit (f x) ++ g x) :=
   polyAppend (hf.comp polyDelimit) hg
@@ -251,23 +297,48 @@ theorem length_bitEncode_bits (x : List Bool) : (bitEncode x).length = 3 * x.len
 
 /-! ### Lockstep checks over two lists of frames -/
 
-/-- **Lockstep check over two raw lists of frames.** `all2 P c xs ys` holds when `xs` and `ys` are
-sequences of complete frames with payload lists `(x₁, …, xₖ)` and `(y₁, …, yₖ)` of the same
-length and `P c xᵢ yᵢ` holds for every `i`. -/
+/-- **Lockstep check over two lists of frames.** Write $uv$ for the concatenation of bit strings $u$
+and $v$, and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Let $P$ be a map from triples of bit
+strings to Booleans, and let $c$, $x$ and $y$ be bit strings. Then $\mathrm{all2}_P(c, x, y)$ is
+$\mathrm{true}$ exactly when there are $k \ge 0$ and bit strings $x_1, \dots, x_k, y_1, \dots, y_k$
+with $x = \delta(x_1) \cdots \delta(x_k)$, $y = \delta(y_1) \cdots \delta(y_k)$ and
+$P(c, x_i, y_i) = \mathrm{true}$ for $1 \le i \le k$; otherwise it is $\mathrm{false}$. In
+particular, it is $\mathrm{false}$ when $x$ or $y$ is not a concatenation of self-delimiting forms
+or when $x$ and $y$ consist of different numbers of frames, and $\mathrm{true}$ when $x$ and $y$ are
+both empty.
+
+Source: derived here. -/
 def all2 (P : List Bool → List Bool → List Bool → Bool) (c xs ys : List Bool) : Bool :=
   match undelimitBlocks xs, undelimitBlocks ys with
   | some bs, some cs => decide (bs.length = cs.length) && (bs.zip cs).all fun p => P c p.1 p.2
   | _, _ => false
 
-/-- **Check on every frame.** `allF P c xs` holds when `xs` is a sequence of complete frames and
-`P c` holds of each payload. -/
+/-- **Check on every frame.** Write $uv$ for the concatenation of bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Let $P$ be a map from pairs of bit
+strings to Booleans, and let $c$ and $x$ be bit strings. Then $\mathrm{allF}_P(c, x)$ is
+$\mathrm{true}$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit strings
+$x_1, \dots, x_k$ with $P(c, x_i) = \mathrm{true}$ for $1 \le i \le k$; otherwise it is
+$\mathrm{false}$. In particular, it is $\mathrm{true}$ when $x$ is empty and $\mathrm{false}$ when
+$x$ is not a concatenation of self-delimiting forms.
+
+Source: derived here. -/
 def allF (P : List Bool → List Bool → Bool) (c xs : List Bool) : Bool :=
   match undelimitBlocks xs with
   | some bs => bs.all (P c)
   | none => false
 
-/-- **Check on some frame.** `anyF P c xs` holds when `xs` is a sequence of complete frames and
-`P c` holds of some payload. -/
+/-- **Check on some frame.** Write $uv$ for the concatenation of bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Let $P$ be a map from pairs of bit
+strings to Booleans, and let $c$ and $x$ be bit strings. Then $\mathrm{anyF}_P(c, x)$ is
+$\mathrm{true}$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit strings
+$x_1, \dots, x_k$ with $P(c, x_i) = \mathrm{true}$ for some $i$ with $1 \le i \le k$; otherwise it
+is $\mathrm{false}$. In particular, it is $\mathrm{false}$ when $x$ is empty or is not a
+concatenation of self-delimiting forms.
+
+Source: derived here. -/
 def anyF (P : List Bool → List Bool → Bool) (c xs : List Bool) : Bool :=
   match undelimitBlocks xs with
   | some bs => bs.any (P c)
@@ -613,23 +684,54 @@ private theorem walk_frames (j : List Bool) (bs : List (List Bool)) :
   simp only [List.length_append, length_delimit]
   omega
 
-/-- **The frame at a binary index.** `frameAt j xs` is the payload of the frame of `xs` at the
-index `Computability.decodeNat j`, counted from `0`, when `xs` is a sequence of complete frames
-with more frames than that, and `[]` otherwise. -/
+/-- **Frame at a binary index.** Write $uv$ for the concatenation of bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Write $\mathrm{val}(p)$ for the
+natural number that the binary decoding of natural numbers assigns to a bit string $p$, canonical or
+not: reading $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$,
+and $p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. For bit strings $j$ and $x$: if
+$x = \delta(x_0) \cdots \delta(x_{k-1})$ for some $k \ge 0$ and bit strings $x_0, \dots, x_{k-1}$,
+and $\mathrm{val}(j) < k$, then $\mathrm{frameAt}(j, x) = x_{\mathrm{val}(j)}$, the payload of the
+frame at index $\mathrm{val}(j)$, counted from $0$. Otherwise, that is, when $x$ is not a
+concatenation of self-delimiting forms or has at most $\mathrm{val}(j)$ frames,
+$\mathrm{frameAt}(j, x)$ is the empty bit string.
+
+Source: derived here. -/
 def frameAt (j xs : List Bool) : List Bool :=
   match undelimitBlocks xs with
   | some bs => bs.getD (decodeNat j) []
   | none => []
 
-/-- **A binary index below the number of frames.** `frameLt j xs` holds when `xs` is a sequence of
-complete frames and `Computability.decodeNat j` is less than the number of its frames. -/
+/-- **A binary index below the number of frames.** Write $uv$ for the concatenation of bit strings
+$u$ and $v$, and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for
+the self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Write $\mathrm{val}(p)$ for the
+natural number that the binary decoding of natural numbers assigns to a bit string $p$, canonical or
+not: reading $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$,
+and $p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. For bit strings $j$ and $x$, $\mathrm{frameLt}(j, x)$
+is $\mathrm{true}$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit
+strings $x_1, \dots, x_k$ with $\mathrm{val}(j) < k$; otherwise it is $\mathrm{false}$.
+
+Source: derived here. -/
 def frameLt (j xs : List Bool) : Bool :=
   match undelimitBlocks xs with
   | some bs => decide (decodeNat j < bs.length)
   | none => false
 
-/-- **The number of frames.** `frameCountEq d xs` holds when `xs` is a sequence of complete frames
-and the number of its frames is `Computability.decodeNat d`. -/
+/-- **Comparing the number of frames with a binary number.** Write $uv$ for the concatenation of bit
+strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Write $\mathrm{val}(p)$ for the
+natural number that the binary decoding of natural numbers assigns to a bit string $p$, canonical or
+not: reading $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$,
+and $p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. For bit strings $d$ and $x$,
+$\mathrm{frameCountEq}(d, x)$ is $\mathrm{true}$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$
+for some $k \ge 0$ and bit strings $x_1, \dots, x_k$ with $k = \mathrm{val}(d)$; otherwise it is
+$\mathrm{false}$.
+
+Source: derived here. -/
 def frameCountEq (d xs : List Bool) : Bool :=
   match undelimitBlocks xs with
   | some bs => decide (bs.length = decodeNat d)
@@ -827,8 +929,14 @@ private theorem polyNatEqRaw :
   have h := polyHead (polyCompare.comp polyTail)
   simpa [Function.comp_def, compare_eq] using h
 
-/-- `Computability.decodeNat p` is `0` exactly when `p` is empty: every nonempty bit string,
-canonical or not, decodes to a positive number. -/
+/-- **Only the empty bit string decodes to zero.** Write $\mathrm{val}(p)$ for the natural number
+that the binary decoding of natural numbers assigns to a bit string $p$, canonical or not: reading
+$\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$, and
+$p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. For every bit string $p$, $\mathrm{val}(p) = 0$ if
+and only if $p$ is empty: every nonempty bit string, canonical or not, has a positive value.
+
+Source: derived here. -/
 theorem decodeNat_eq_zero_iff (p : List Bool) : decodeNat p = 0 ↔ p = [] := by
   constructor
   · intro h
@@ -845,15 +953,41 @@ theorem decodeNat_eq_zero_iff (p : List Bool) : decodeNat p = 0 ↔ p = [] := by
 
 /-! ### The checks on polynomial-time arguments -/
 
-/-- A choice between two polynomial-time tests by a polynomial-time test is polynomial-time. -/
+/-- **Choosing between two polynomial-time tests is polynomial-time.** If $g$, $t$ and $u$ are
+polynomial-time computable maps from bit strings to Booleans, then so is the map that sends a bit
+string $s$ to $t(s)$ when $g(s) = \mathrm{true}$ and to $u(s)$ when $g(s) = \mathrm{false}$.
+Polynomial-time computability refers to the canonical bitstring encodings of bit strings and
+Booleans.
+
+Source: derived here. -/
 theorem polyIteB {g x y : List Bool → Bool} (hg : IsPolyTime g) (hx : IsPolyTime x)
     (hy : IsPolyTime y) : IsPolyTime fun s => if g s then x s else y s := by
   have h := combine Bool.or (combine Bool.and hg hx) (combine Bool.and (polyNotB hg) hy)
   convert h using 2 with s
   cases g s <;> simp
 
-/-- **The lockstep check is polynomial-time** on polynomial-time arguments, when `P` is
-polynomial-time on the raw triple `delimit c ++ delimit x ++ y`. -/
+/-- **The lockstep check is polynomial-time.** Write $uv$ for the concatenation of bit strings $u$
+and $v$, and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$, let
+$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and $\mathrm{after}(s)$
+the bit string after that frame: $\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$, and when $s$ has no complete
+first frame, that is, when $s$ is $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, $\mathrm{first}(s) = (q_1, \dots, q_k)$ and $\mathrm{after}(s)$ is empty. Let $P$
+be a map from triples of bit strings to Booleans, and let $\mathrm{all2}_P(c, x, y)$ be
+$\mathrm{true}$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$ and
+$y = \delta(y_1) \cdots \delta(y_k)$ for some $k \ge 0$ and bit strings
+$x_1, \dots, x_k, y_1, \dots, y_k$ with $P(c, x_i, y_i) = \mathrm{true}$ for $1 \le i \le k$, and
+$\mathrm{false}$ otherwise. Suppose that the map that sends a bit string $s$ to
+$P(\mathrm{first}(s), \mathrm{first}(s'), \mathrm{after}(s'))$, where $s' = \mathrm{after}(s)$, is
+polynomial-time computable on all bit strings; on $s = \delta(c) \delta(x) y$ it takes the value
+$P(c, x, y)$. If $C$, $X$ and $Y$ are polynomial-time computable maps from bit strings to bit
+strings, then the map $s \mapsto \mathrm{all2}_P(C(s), X(s), Y(s))$ is polynomial-time computable.
+Polynomial-time computability refers to the canonical bitstring encodings of bit strings and
+Booleans.
+
+Source: derived here. -/
 theorem polyAll2 {P : List Bool → List Bool → List Bool → Bool}
     (hP : IsPolyTime fun s => P (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)))
@@ -862,16 +996,50 @@ theorem polyAll2 {P : List Bool → List Bool → List Bool → Bool}
   have h := (polyPack hc (polyPack hxs hys)).comp (polyAll2Raw hP)
   simpa [Function.comp_def] using h
 
-/-- **The check on every frame is polynomial-time** on polynomial-time arguments, when `P` is
-polynomial-time on the raw pair `delimit c ++ x`. -/
+/-- **The check on every frame is polynomial-time.** Write $uv$ for the concatenation of bit strings
+$u$ and $v$, and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for
+the self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$, let
+$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and $\mathrm{after}(s)$
+the bit string after that frame: $\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$, and when $s$ has no complete
+first frame, that is, when $s$ is $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, $\mathrm{first}(s) = (q_1, \dots, q_k)$ and $\mathrm{after}(s)$ is empty. Let $P$
+be a map from pairs of bit strings to Booleans, and let $\mathrm{allF}_P(c, x)$ be $\mathrm{true}$
+exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit strings
+$x_1, \dots, x_k$ with $P(c, x_i) = \mathrm{true}$ for $1 \le i \le k$, and $\mathrm{false}$
+otherwise. Suppose that the map $s \mapsto P(\mathrm{first}(s), \mathrm{after}(s))$ is
+polynomial-time computable on all bit strings $s$; on $s = \delta(c) x$ it takes the value
+$P(c, x)$. If $C$ and $X$ are polynomial-time computable maps from bit strings to bit strings, then
+the map $s \mapsto \mathrm{allF}_P(C(s), X(s))$ is polynomial-time computable. Polynomial-time
+computability refers to the canonical bitstring encodings of bit strings and Booleans.
+
+Source: derived here. -/
 theorem polyAllF {P : List Bool → List Bool → Bool}
     (hP : IsPolyTime fun s => P (firstFrame s) (afterFrame s)) {c xs : List Bool → List Bool}
     (hc : IsPolyTime c) (hxs : IsPolyTime xs) : IsPolyTime fun s => allF P (c s) (xs s) := by
   have h := (polyPack hc hxs).comp (polyAllFRaw hP)
   simpa [Function.comp_def] using h
 
-/-- **The check on some frame is polynomial-time** on polynomial-time arguments, when `P` is
-polynomial-time on the raw pair `delimit c ++ x`. -/
+/-- **The check on some frame is polynomial-time.** Write $uv$ for the concatenation of bit strings
+$u$ and $v$, and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for
+the self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$, let
+$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and $\mathrm{after}(s)$
+the bit string after that frame: $\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$, and when $s$ has no complete
+first frame, that is, when $s$ is $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, $\mathrm{first}(s) = (q_1, \dots, q_k)$ and $\mathrm{after}(s)$ is empty. Let $P$
+be a map from pairs of bit strings to Booleans, and let $\mathrm{anyF}_P(c, x)$ be $\mathrm{true}$
+exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit strings
+$x_1, \dots, x_k$ with $P(c, x_i) = \mathrm{true}$ for some $i$ with $1 \le i \le k$, and
+$\mathrm{false}$ otherwise. Suppose that the map $s \mapsto P(\mathrm{first}(s), \mathrm{after}(s))$
+is polynomial-time computable on all bit strings $s$; on $s = \delta(c) x$ it takes the value
+$P(c, x)$. If $C$ and $X$ are polynomial-time computable maps from bit strings to bit strings, then
+the map $s \mapsto \mathrm{anyF}_P(C(s), X(s))$ is polynomial-time computable. Polynomial-time
+computability refers to the canonical bitstring encodings of bit strings and Booleans.
+
+Source: derived here. -/
 theorem polyAnyF {P : List Bool → List Bool → Bool}
     (hP : IsPolyTime fun s => P (firstFrame s) (afterFrame s)) {c xs : List Bool → List Bool}
     (hc : IsPolyTime c) (hxs : IsPolyTime xs) : IsPolyTime fun s => anyF P (c s) (xs s) := by
@@ -893,15 +1061,33 @@ theorem polyFrameCountEq {d xs : List Bool → List Bool} (hd : IsPolyTime d)
   have h := (polyPack hd hxs).comp polyFrameCountEqRaw
   simpa [Function.comp_def] using h
 
-/-- **Comparing binary naturals is polynomial-time**, by the values that `Computability.decodeNat`
-gives two payloads, which need not be canonical. -/
+/-- **Comparing binary naturals is polynomial-time.** Write $\mathrm{val}(p)$ for the natural number
+that the binary decoding of natural numbers assigns to a bit string $p$, canonical or not: reading
+$\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$, and
+$p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. If $a$ and $b$ are polynomial-time computable maps
+from bit strings to bit strings, then the test that sends a bit string $s$ to $\mathrm{true}$ when
+$\mathrm{val}(a(s)) < \mathrm{val}(b(s))$ and to $\mathrm{false}$ otherwise is polynomial-time
+computable. Polynomial-time computability refers to the canonical bitstring encodings of bit strings
+and Booleans.
+
+Source: derived here. -/
 theorem polyNatLt {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime fun s => decide (decodeNat (a s) < decodeNat (b s)) := by
   have h := (polyPack ha hb).comp polyNatLtRaw
   simpa [Function.comp_def] using h
 
-/-- **Equality of binary naturals is polynomial-time**, by the values that `Computability.decodeNat`
-gives two payloads, which need not be canonical. -/
+/-- **Equality of binary naturals is polynomial-time.** Write $\mathrm{val}(p)$ for the natural
+number that the binary decoding of natural numbers assigns to a bit string $p$, canonical or not:
+reading $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$, and
+$p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. If $a$ and $b$ are polynomial-time computable maps
+from bit strings to bit strings, then the test that sends a bit string $s$ to $\mathrm{true}$ when
+$\mathrm{val}(a(s)) = \mathrm{val}(b(s))$ and to $\mathrm{false}$ otherwise is polynomial-time
+computable. Polynomial-time computability refers to the canonical bitstring encodings of bit strings
+and Booleans.
+
+Source: derived here. -/
 theorem polyNatEq {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime fun s => decide (decodeNat (a s) = decodeNat (b s)) := by
   have h := (polyPack ha hb).comp polyNatEqRaw
@@ -991,8 +1177,8 @@ private theorem mapM_isSome {X Y : Type} (f : X → Option Y) (bs : List X) :
     rw [List.mapM_cons, List.all_cons, ← ih]
     cases f b <;> cases bs.mapM f <;> rfl
 
-/-- A raw bit string decodes as a list exactly when it is a sequence of complete frames whose
-payloads decode. -/
+-- A raw bit string decodes as a list exactly when it is a sequence of complete frames whose
+-- payloads decode.
 theorem decode_list_isSome {α : Type} [BitstringEncoding α] (x : List Bool) :
     (bitDecode (α := List α) x).isSome =
       allF (fun _ b => (bitDecode (α := α) b).isSome) [] x := by
@@ -1001,8 +1187,8 @@ theorem decode_list_isSome {α : Type} [BitstringEncoding α] (x : List Bool) :
   | none => simp [allF, hb]
   | some bs => simp [allF, hb, mapM_isSome]
 
-/-- A raw bit string decodes as a pair exactly when its first frame is complete and the payload
-of that frame and the bits after it decode. -/
+-- A raw bit string decodes as a pair exactly when its first frame is complete and the payload of
+-- that frame and the bits after it decode.
 theorem decode_pair_isSome {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (x : List Bool) :
     (bitDecode (α := α × β) x).isSome = ((undelimit x).isSome &&
@@ -1029,23 +1215,49 @@ theorem decode_bool_isSome (x : List Bool) :
   | [_] => rfl
   | _ :: _ :: _ => simp only [bitDecode, List.length_cons]; rfl
 
-/-- A bit string that decodes as a Boolean `b` is the one-bit string `[b]`. -/
+/-- **A bit string that decodes as a Boolean is that one bit.** The canonical bitstring encoding of
+Booleans encodes a Boolean $b$ as the one-bit string $(b)$ and decodes exactly the one-bit strings.
+If a bit string $p$ decodes as a Boolean $b$, then $p = (b)$.
+
+Source: derived here. -/
 theorem bool_eq_of_decode {p : List Bool} {b : Bool}
     (h : bitDecode (α := Bool) p = some b) :
     p = [b] := by
   match p, h with
   | [c], h => cases h; rfl
 
-/-- If `x` decodes as the pair `(a, b)`, the payload of its first frame decodes as `a` and the bits
-after it decode as `b`. -/
+/-- **Fields of a decoded pair.** Write $uv$ for the concatenation of bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. For a bit string $s$, let
+$\mathrm{first}(s)$ be the payload of the first self-delimiting frame of $s$ and $\mathrm{after}(s)$
+the bit string after that frame: $\mathrm{first}(\delta(p) r) = p$ and
+$\mathrm{after}(\delta(p) r) = r$ for all bit strings $p$ and $r$, and when $s$ has no complete
+first frame, that is, when $s$ is $(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k)$ or
+$(\mathrm{true}, q_1, \dots, \mathrm{true}, q_k, \mathrm{true})$ for some $k \ge 0$ and bits
+$q_1, \dots, q_k$, $\mathrm{first}(s) = (q_1, \dots, q_k)$ and $\mathrm{after}(s)$ is empty. Let
+$\alpha$ and $\beta$ be types with canonical bitstring encodings, both written $e$, and give
+$\alpha \times \beta$ its canonical encoding, which encodes a pair $(a, b)$ as $\delta(e(a)) e(b)$.
+If a bit string $x$ decodes as the pair $(a, b) \in \alpha \times \beta$, then $\mathrm{first}(x)$
+decodes as $a$ and $\mathrm{after}(x)$ decodes as $b$.
+
+Source: derived here. -/
 theorem decode_pair_fields {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {x : List Bool} {a : α} {b : β} (h : bitDecode x = some (a, b)) :
     bitDecode (α := α) (firstFrame x) = some a ∧ bitDecode (α := β) (afterFrame x) = some b := by
   obtain ⟨p, r, rfl, hp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts h
   simpa using ⟨hp, hr⟩
 
-/-- If `f a` is at most the length of every bit string that decodes as `a`, then for a bit string
-`x` that decodes as a list `as`, the sum of `f` over `as` is at most the length of `x`. -/
+/-- **Sum bound over a decoded list.** Write $uv$ for the concatenation of bit strings $u$ and $v$,
+and $\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Let $\alpha$ be a type with a
+canonical bitstring encoding, and give lists over $\alpha$ their canonical encoding, which decodes a
+bit string $x$ as the list $(a_1, \dots, a_k)$ exactly when $x = \delta(x_1) \cdots \delta(x_k)$ for
+bit strings $x_1, \dots, x_k$ that decode as $a_1, \dots, a_k$. Let $f : \alpha \to \mathbb{N}$
+satisfy $f(a) \le \lvert q \rvert$ for every $a \in \alpha$ and every bit string $q$ that decodes as
+$a$, where $\lvert q \rvert$ is the length of $q$. If a bit string $x$ decodes as the list
+$(a_1, \dots, a_k)$, then $f(a_1) + \dots + f(a_k) \le \lvert x \rvert$.
+
+Source: derived here. -/
 theorem sum_le_of_decode {α : Type} [BitstringEncoding α] (f : α → ℕ)
     (hf : ∀ b a, bitDecode (α := α) b = some a → f a ≤ b.length) {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) : (as.map f).sum ≤ x.length := by
@@ -1062,8 +1274,14 @@ theorem sum_le_of_decode {α : Type} [BitstringEncoding α] (f : α → ℕ)
 
 /-! ### Decoding is polynomial-time to test -/
 
-/-- Whether a raw bit string decodes as an element of `α` is polynomial-time to test on every
-polynomial-time argument. -/
+/-- **Decodability that is polynomial-time to test.** Let $\alpha$ be a type with a canonical
+bitstring encoding. Then $\alpha$ is *polynomial-time decodable* when, for every polynomial-time
+computable map $g$ from bit strings to bit strings, the test that sends a bit string $s$ to
+$\mathrm{true}$ when $g(s)$ decodes as an element of $\alpha$, and to $\mathrm{false}$ when decoding
+$g(s)$ fails, is polynomial-time computable. Polynomial-time computability refers to the canonical
+bitstring encodings of bit strings and Booleans.
+
+Source: derived here. -/
 def PolyDecodable (α : Type) [BitstringEncoding α] : Prop :=
   ∀ g : List Bool → List Bool, IsPolyTime g →
     IsPolyTime fun s => (bitDecode (α := α) (g s)).isSome
