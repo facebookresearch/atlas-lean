@@ -28,6 +28,8 @@ $$
 
 - [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Independence of σ-fields, random variables and events](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Measurable function](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
@@ -39,8 +41,9 @@ None. This page is a definition.
 
 ## Remarks
 
-The source's claims beyond the statement above. Wang, Audibert and Munos note that, under the mean-reward assumption, about
-$\varepsilon^{-\beta}$ arms must be drawn before one has a mean within $\varepsilon$ of $\mu^*$ (p. 3). They deduce from it constants $c_1, c_2 > 0$ with
+The source's claims beyond the statement above. Wang, Audibert and Munos note that, under the mean-reward assumption, the number
+of arms to draw before one has a mean within $\varepsilon$ of $\mu^*$ is of order $\varepsilon^{-\beta}$, up to a
+possible logarithmic factor (p. 3 and its footnote 3). The source states this without proof. They deduce from it constants $c_1, c_2 > 0$ with
 $c_1 \varepsilon^\beta \le \Pr(\mu_1 > \mu^* - \varepsilon) \le \Pr(\mu_1 \ge \mu^* - \varepsilon) \le c_2 \varepsilon^\beta$
 for every $\varepsilon \in [0, \mu^*]$ (inequality (2) and footnote 4, p. 3). Their upper bounds also assume a function
 $V$ with $\sigma^2 \le V(\mu^* - \mu)$ almost surely, for the variance $\sigma^2$ of a drawn arm, which always holds with

@@ -15,14 +15,7 @@ $$
 \mathbb E[R_n] \ge c\, n^{\beta/(1+\beta)}.
 $$
 
-## Depends on
-
-- [Infinitely many-armed bandit with a reservoir of arms](infinitely-many-armed-bandit.md)
-- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-
-## Proof depends on
-
-- [Geometric number of trials](../../../../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
+## Proof sketch
 
 Fix $0 < \delta < \delta' < \mu^*$, take the first arm whose mean exceeds $\mu^* - \delta$, and let $\bar K$ be the
 number of arms before it with mean at most $\mu^* - \delta'$. On every outcome, either no arm played has mean above
@@ -34,14 +27,23 @@ $p = \Pr(\mu_1 > \mu^* - \delta) / \Pr(\mu_1 \notin (\mu^* - \delta', \mu^* - \d
 $\delta' = (2c_2)^{-1/\beta}$ and $\delta = \delta' n^{-1/(1+\beta)}$, for which $\kappa = n^{\beta/(1+\beta)}$ and
 $p \le 1/\kappa$ (Appendix A, p. 9).
 
+## Depends on
+
+- [Infinitely many-armed bandit with a reservoir of arms](infinitely-many-armed-bandit.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+
+## Proof depends on
+
+- [Geometric number of trials](../../../../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
+
 ## Remarks
 
 The source's claims beyond the statement above. Wang, Audibert and Munos state that the bound matches their upper
 bounds up to logarithmic factors, except when $\beta < 1$ and $\mu^* < 1$, where they leave open whether their rate can
-be improved (Theorem 3 and the text around it, p. 7). The text gives that rate as $n^{\beta/2}$, while their Theorem 2
-gives $(\log n)\sqrt n$ in that case (p. 6). No source settles these upper bounds: Theorems 1, 2 and 4 assume an
-exploration sequence with $2 \log(10 \log t) \le E_t \le \log t$, and no sequence satisfies this for $2 \le t < 8100$
-(pp. 4, 6 and 7).
+be improved (Theorem 3 and the text around it, p. 7). The text writes that rate as $n^{\beta/2}$, which is how many
+arms UCB-F draws, up to constants, while their Theorem 2 gives $\sqrt n$ times a logarithmic factor there (p. 6). No
+source settles these upper bounds, and so the comparison: Theorems 1, 2 and 4 assume an exploration sequence with
+$2 \log(10 \log t) \le E_t \le \log t$, which no sequence satisfies for $2 \le t < 8100$ (pp. 4, 6 and 7).
 
 ## Sources
 

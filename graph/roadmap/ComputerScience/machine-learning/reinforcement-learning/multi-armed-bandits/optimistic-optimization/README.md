@@ -6,7 +6,8 @@ expand the cells that may contain a maximizer, given the values seen so far and 
 around a maximizer, and they return a point whose loss is bounded through the near-optimality dimension, a measure of
 the quantity of near-optimal points. The pages below set up the partitions, the assumptions and the dimension; the
 algorithms are in the subfolders [Deterministic case](deterministic/README.md) and
-[Stochastic case](stochastic/README.md). Bandits with infinitely many arms, drawn from a reservoir, are in
+[Stochastic case](stochastic/README.md). Bandits with infinitely many arms drawn from a reservoir, which the monograph
+cited below treats among its extensions to many arms (Section 1.2.1), are in
 [Infinitely many-armed bandits](infinitely-many-armed-bandits/README.md).
 
 - [Hierarchical partition](hierarchical-partition.md)
