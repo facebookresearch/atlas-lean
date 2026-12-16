@@ -1,6 +1,6 @@
 # An atomic domain is a UFD if and only if every irreducible is prime
 
-Let $R$ be an [integral domain](../../../Algebra/rings-and-fields/domain.md) in which every nonzero element that is not a [unit](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) is a finite product of [irreducible](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) elements. Then $R$ is a UFD if and only if every [irreducible](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) element of $R$ is [prime](../../../Algebra/divisibility-and-gcd/prime-elements.md).
+Let $R$ be an [integral domain](../../../Algebra/rings-and-fields/domain.md) in which every nonzero element that is not a [unit](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) is a finite product of [irreducible](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) elements. Two elements $x,y\in R$ are associates if there exists a [unit](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) $u\in R$ such that $x=uy$. $R$ is a UFD if every nonzero nonunit is a finite product of [irreducible](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) elements, and whenever $x_1\cdots x_n=y_1\cdots y_m$ with $n,m\ge 1$ and all factors [irreducible](../../../Algebra/divisibility-and-gcd/irreducible-elements.md), then $n=m$ and after reordering $x_i$ and $y_i$ are associates for each $i$. Then $R$ is a UFD if and only if every [irreducible](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) element of $R$ is [prime](../../../Algebra/divisibility-and-gcd/prime-elements.md).
 
 ## Depends on
 
@@ -12,14 +12,7 @@ Let $R$ be an [integral domain](../../../Algebra/rings-and-fields/domain.md) in 
 
 ## Proof depends on
 
-- [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
-- [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-
-## Expansion
-
-- Define associate elements of a domain (Stacks, Definition 10.120.1(1)).
-- Define unique factorization domains (Stacks, Definition 10.120.4).
+None.
 
 ## Sources
 
