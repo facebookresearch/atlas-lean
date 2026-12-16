@@ -147,6 +147,7 @@ noncomputable def conductorExponent (ψ : (M ≃ₐ[K] M) →* ℂˣ)
 noncomputable def conductor (ψ : (M ≃ₐ[K] M) →* ℂˣ) : Ideal (𝓞 K) :=
   ∏ᶠ v : HeightOneSpectrum (𝓞 K), v.asIdeal ^ conductorExponent ψ v
 
+omit [IsGalois K M] in
 private theorem ramificationGroup_succ_le (v : HeightOneSpectrum (𝓞 K))
     (i : ℕ) :
     ramificationGroup (K := K) (M := M) v (i + 1) ≤
@@ -154,6 +155,7 @@ private theorem ramificationGroup_succ_le (v : HeightOneSpectrum (𝓞 K))
   intro σ hσ x
   exact Ideal.pow_le_self (Nat.succ_ne_zero _) (hσ x)
 
+omit [IsGalois K M] in
 private theorem conductorExponent_eq_zero_of_isUnramifiedAt
     (ψ : (M ≃ₐ[K] M) →* ℂˣ) (v : HeightOneSpectrum (𝓞 K))
     (h : IsUnramifiedAt (K := K) (M := M) ψ v) :
@@ -167,6 +169,7 @@ private theorem conductorExponent_eq_zero_of_isUnramifiedAt
   rw [conductorExponent, ite_eq_left h, hsw]
   simp
 
+omit [IsGalois K M] in
 private theorem one_le_conductorExponent_of_not_isUnramifiedAt
     (ψ : (M ≃ₐ[K] M) →* ℂˣ) (v : HeightOneSpectrum (𝓞 K))
     (h : ¬ IsUnramifiedAt (K := K) (M := M) ψ v) :
@@ -174,6 +177,7 @@ private theorem one_le_conductorExponent_of_not_isUnramifiedAt
   rw [conductorExponent, ite_eq_right h]
   exact Nat.le_add_right 1 _
 
+omit [IsGalois K M] in
 private theorem exists_ne_zero_forall_mem
     (h1 : ∀ σ : M ≃ₐ[K] M, σ ≠ 1 → ∃ x : 𝓞 M, σ • x - x ≠ 0) :
     ∃ N : 𝓞 M, N ≠ 0 ∧ ∀ σ : M ≃ₐ[K] M, σ ≠ 1 →
@@ -233,6 +237,7 @@ private theorem finite_setOf_not_isUnramifiedAt (ψ : (M ≃ₐ[K] M) →* ℂˣ
     rw [Ideal.dvd_span_singleton]
     exact hN σ hσ1 _ hσI
 
+omit [IsGalois K M] in
 private theorem hasFiniteMulSupport_of_finite (ψ : (M ≃ₐ[K] M) →* ℂˣ)
     (hfin : {v : HeightOneSpectrum (𝓞 K) |
       ¬ IsUnramifiedAt (K := K) (M := M) ψ v}.Finite) :

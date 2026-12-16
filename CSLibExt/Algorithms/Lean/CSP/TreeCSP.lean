@@ -127,13 +127,27 @@ def dac (parent : X → Option X) (order : List X) (dom : X → Finset D) :
 variable {P} {parent : X → Option X} {order : List X}
 
 omit [DecidableEq D] in
-theorem dacStep_subset (dom : X → Finset D) (x v : X) : dacStep P parent dom x v ⊆ dom v := by
+/-- If `parent x = some p`, then the DAC step at `x` gives `p` the domain `revise P dom p x`:
+`dacStep P parent dom x p = revise P dom p x`. -/
+private theorem dacStep_parent {dom : X → Finset D} {x p : X} (h : parent x = some p) :
+    dacStep P parent dom x p = revise P dom p x := by
+  simp [dacStep, h]
+
+omit [DecidableEq D] in
+/-- If `parent x ≠ some v` (in particular if `x` is a root), then the DAC step at `x` leaves
+the domain of `v` unchanged: `dacStep P parent dom x v = dom v`. -/
+private theorem dacStep_of_ne {dom : X → Finset D} {x v : X} (h : parent x ≠ some v) :
+    dacStep P parent dom x v = dom v := by
   rcases hpx : parent x with _ | p
-  · simp only [dacStep, hpx, subset_refl]
-  · simp only [dacStep, hpx]
-    by_cases hv : v = p
-    · rw [hv, Function.update_self]; exact revise_subset P dom p x
-    · rw [Function.update_of_ne hv]
+  · simp [dacStep, hpx]
+  · have hv : v ≠ p := fun hvp => h (by rw [hpx, hvp])
+    simp [dacStep, hpx, hv]
+
+omit [DecidableEq D] in
+theorem dacStep_subset (dom : X → Finset D) (x v : X) : dacStep P parent dom x v ⊆ dom v := by
+  by_cases hv : parent x = some v
+  · rw [dacStep_parent hv]; exact revise_subset P dom v x
+  · rw [dacStep_of_ne hv]
 
 omit [DecidableEq D] in
 /-- **Domains only shrink.** -/
@@ -154,12 +168,9 @@ theorem isSolution_dacStep (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.
     {dom : X → Finset D} {σ : X → D} (hσ : IsSolution P dom σ) (x : X) :
     IsSolution P (dacStep P parent dom x) σ := by
   refine ⟨fun v => ?_, hσ.2⟩
-  rcases hpx : parent x with _ | p
-  · simp only [dacStep, hpx]; exact hσ.1 v
-  · simp only [dacStep, hpx]
-    by_cases hv : v = p
-    · rw [hv, Function.update_self]; exact mem_revise_of_isSolution P hσ (hedge x p hpx)
-    · rw [Function.update_of_ne hv]; exact hσ.1 v
+  by_cases hv : parent x = some v
+  · rw [dacStep_parent hv]; exact mem_revise_of_isSolution P hσ (hedge x v hv)
+  · rw [dacStep_of_ne hv]; exact hσ.1 v
 
 omit [DecidableEq D] in
 theorem isSolution_dacPass (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.arcs)
@@ -197,36 +208,16 @@ theorem dirArcConsistent_dacPass (hirr : ∀ x, parent x ≠ some x) :
         by_cases hyx : y = x
         · rw [hyx]; exact hpw'.1 x' hx'
         · exact hrem x' (List.mem_cons_of_mem _ hx') y (by simp [hyx, hy])
-      · intro y hy q hq
-        rcases hpx : parent x with _ | p
-        · have hyx : y ≠ x := fun h => by rw [h, hpx] at hq; simp at hq
-          simp only [dacStep, hpx]
-          exact hinv y (by simp [hyx, hy]) q hq
-        · simp only [dacStep, hpx]
-          by_cases hyx : y = x
-          · rw [hyx, hpx] at hq
-            rw [hyx, ← Option.some.inj hq]
-            have hxp : x ≠ p := fun h => hirr x (by rw [hpx, h])
-            intro a ha
-            change a ∈ Function.update dom p (revise P dom p x) p at ha
-            change ∃ b ∈ Function.update dom p (revise P dom p x) x, P.allowed p x a b = true
-            rw [Function.update_self] at ha
-            rw [Function.update_of_ne hxp]
-            obtain ⟨-, b, hb, hab⟩ := Finset.mem_filter.1 ha
-            exact ⟨b, hb, hab⟩
-          · have hy' : y ∉ x :: xs := by simp [hyx, hy]
-            have hyp : y ≠ p := fun h => hrem x List.mem_cons_self y hy' (by rw [hpx, h])
-            have hc := hinv y hy' q hq
-            intro a ha
-            change a ∈ Function.update dom p (revise P dom p x) q at ha
-            change ∃ b ∈ Function.update dom p (revise P dom p x) y, P.allowed q y a b = true
-            rw [Function.update_of_ne hyp]
-            have ha' : a ∈ dom q := by
-              by_cases hqp : q = p
-              · rw [hqp, Function.update_self] at ha
-                rw [hqp]; exact revise_subset P dom p x ha
-              · rwa [Function.update_of_ne hqp] at ha
-            exact hc a ha'
+      · intro y hy q hq a ha
+        by_cases hyx : y = x
+        · rw [hyx] at hq ⊢
+          rw [dacStep_parent hq] at ha
+          rw [dacStep_of_ne (hirr x)]
+          obtain ⟨-, b, hb, hab⟩ := Finset.mem_filter.1 ha
+          exact ⟨b, hb, hab⟩
+        · have hy' : y ∉ x :: xs := by simp [hyx, hy]
+          rw [dacStep_of_ne (hrem x List.mem_cons_self y hy')]
+          exact hinv y hy' q hq a (dacStep_subset dom x q ha)
 
 omit [DecidableEq D] in
 /-- **The DAC pass establishes directional arc consistency** under a rooted order
