@@ -1,6 +1,6 @@
 # A local Cauchy extension across a zero set in adapted coordinates
 
-Let $N$ be the zero set in a domain $U\subseteq\mathbb C^n$ of a holomorphic $g$ not identically zero, and let $f$ be holomorphic on $U\setminus N$ and locally bounded in $U$. At each $p\in N$ one can choose complex affine coordinates centered at $p$, writing $z=(z',z_n)$, and positive $r,\epsilon$ small enough that $g(z',\xi)\ne0$ when $\|z'\|<\epsilon$ and $|\xi|=r$. On the corresponding cylinder $\|z'\|<\epsilon$, $|z_n|<r$ in $U$, a holomorphic extension is given by
+Let $N$ be the zero set in a domain $U\subseteq\mathbb C^n$ of a holomorphic $g$ not identically zero, and let $f$ be holomorphic on $U\setminus N$ and locally bounded in $U$. At each $p\in N$ one can choose complex affine coordinates centered at $p$, writing $z=(z',z_n)$, and positive $r,\epsilon$ such that the cylinder $\{\|z^{\prime}\|<\epsilon,\ |z_n|\le r\}$ lies in $U$ and $g(z',\xi)\ne0$ when $\|z'\|<\epsilon$ and $|\xi|=r$. On the corresponding cylinder $\|z'\|<\epsilon$, $|z_n|<r$ in $U$, a holomorphic extension is given by
 
 $$F(z',z_n)=\frac{1}{2\pi i}\int_{|\xi|=r}\frac{f(z',\xi)}{\xi-z_n}\,d\xi,$$
 
@@ -9,7 +9,7 @@ with the circle oriented positively. In particular $F=f$ at every point of the c
 ## Depends on
 
 - [Local boundedness across a holomorphic zero set](local-boundedness-across-a-zero-set.md)
-- [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
+- [Curve Integral circle Path](../../../cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
