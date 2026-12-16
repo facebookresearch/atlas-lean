@@ -30,11 +30,13 @@ If also $\|f(s,y)-f(t,y)\|\le L_t|s-t|$ for all $s,t\in[a,a+T]$ and $y\in B$ wit
 
 ## Proof depends on
 
+- [Weissinger's fixed-point theorem](../weissinger-fixed-point-theorem.md)
+- [Confinement and slope bound for Euler polygons](confinement-and-slope-bound-for-euler-polygons.md)
 - [Integral equation defect of an Euler polygon](integral-equation-defect-of-an-euler-polygon.md)
 
 ## Expansion
 
-Attach convergence of the Picard iterates on this cylinder and their factorial comparison estimate used in Teschl, §2.3, Theorem 2.5 and (2.29), p. 40, and §2.7, (2.77), p. 57.
+Attach the factorial Picard comparison (2.29), p. 40; invariance of the closed function set under the integral operator (2.15)–(2.16), p. 37; and the equivalence between the integral and differential equations (2.10)–(2.11), p. 36.
 
 ## Sources
 
