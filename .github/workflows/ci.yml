@@ -864,8 +864,12 @@ jobs:
     # own autoform/, whose Lean files lean-facts leaves out. The job starts only when the build job's decision says
     # so, and cannot fail the run: when a step fails, the run uploads no `work-lists` artifact and work-data.yml keeps
     # the last job list. A dispatch from main may run it on the standard runner (work_lists_runner: ubuntu-latest) to
-    # see whether it fits there; pushes use the 16-core runner.
-    if: needs.build.outputs.work_lists == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    # see whether it fits there; pushes use the 16-core runner. GitHub runs a job whose `if` has no status check only
+    # when every job before it in the chain of needs succeeded, and `changes`, which the build job needs, is always
+    # skipped here: hence !cancelled() and the build job's own result.
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.build.outputs.work_lists == 'true'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     continue-on-error: true
     runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu' }}
     timeout-minutes: 200

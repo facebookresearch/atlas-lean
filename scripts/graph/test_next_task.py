@@ -20,6 +20,15 @@ import work_in_progress  # noqa: E402
 import work_tasks  # noqa: E402
 from test_work_in_progress import COMMA_NODE, NODE, NOW, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
 
+
+def setUpModule():
+    # In GitHub Actions, the failure paths these tests take would print error annotations on the run; the tests of
+    # those annotations set GITHUB_ACTIONS themselves.
+    patch = mock.patch.dict(os.environ)
+    patch.start()
+    unittest.addModuleCleanup(patch.stop)
+    os.environ.pop("GITHUB_ACTIONS", None)
+
 DRAW = next_task.draw  # the tests below fix the order with an identity draw, except where they test this one
 
 FIXTURES = HERE / "fixtures" / "work"
