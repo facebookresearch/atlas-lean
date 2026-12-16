@@ -34,16 +34,18 @@ Source: K. Guo, [*Partially ordering the class of invertible trees*, §2, p. 3](
   | b, [] => !b
   | b, e :: l => (e == b) && accepts (!b) l
 
-/-- **Matching flags on a walk.** Read the given subgraph along the ordered edges of the
-walk. In particular the order is that of the path itself, not a global ordering of vertices.
+/-- **Matching flags on a walk.** `flags M p` lists one flag per edge of the walk `p`, in order: the
+$i$-th flag is `true` exactly when the $i$-th edge of `p` is an edge of `M`.
 
 Source: Guo, [§2, pp. 3–4](https://arxiv.org/pdf/1803.07181v1#page=3), matching-alternating paths. -/
 @[expose] public def flags (M : T.Subgraph) [DecidableRel M.Adj] {a b : V} (p : T.Walk a b) :
     List Bool := p.darts.map (fun d => decide (M.Adj d.fst d.snd))
 
-/-- **Signed weight of a matching-alternating path.** Give weight zero unless the path starts
-and ends matched and alternates in between. For an accepted path of `2j+1` edges the weight
-is `(-1)^j`; in particular a single matching edge has weight one and a trivial walk has zero.
+-- For an accepted walk of 2j+1 edges the weight is (-1)^j; a single matching edge has weight one
+-- and a trivial walk has weight zero.
+/-- **Signed weight of a matching-alternating walk.** `weight M p` is
+$(-1)^{\lfloor \ell/2\rfloor}$, where $\ell$ is the length of the walk `p`, if
+`accepts true (flags M p)`, and $0$ otherwise.
 
 Source: Guo, [Theorem 3.1, p. 4](https://arxiv.org/pdf/1803.07181v1#page=4), counting edges rather than vertices for the sign. -/
 @[expose] public def weight (M : T.Subgraph) [DecidableRel M.Adj] {a b : V} (p : T.Walk a b) :
@@ -101,7 +103,7 @@ private lemma weight_val (M : T.Subgraph) [DecidableRel M.Adj] {a b : V} (p : T.
 labels, in traversal order. Prepending a neighbor is allowed only if it is a new vertex.
 At length zero the sole route from a vertex to itself is its singleton list.
 
-Source: Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3); finite path search for evaluating the inverse formula. -/
+Source: derived here, a finite search for the paths of Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3). -/
 @[expose] public def routes [Fintype V] [DecidableEq V] (T :
     SimpleGraph V) [DecidableRel T.Adj] : ℕ → V → V → Finset (List V)
   | 0, a, b => if a = b then {[a]} else ∅
@@ -112,7 +114,7 @@ Source: Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3); finite path
 simple path with the specified endpoints, support in that order, and at most the allowed
 number of edges. This fact does not require the input graph to be a tree.
 
-Source: Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3); correctness of the finite route enumeration. -/
+Source: derived here, correctness of the finite search for the paths of Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3). -/
 public theorem mem_routes_iff [Fintype V] [DecidableEq V] (T :
     SimpleGraph V) [DecidableRel T.Adj] (n : ℕ) (a b : V) (l : List V) : l ∈ routes T n a b ↔
       ∃ p : T.Walk a b, p.IsPath ∧ p.length ≤ n ∧ p.support = l := by
@@ -143,10 +145,12 @@ public theorem mem_routes_iff [Fintype V] [DecidableEq V] (T :
           ⟨p.support, mem_filter.mpr ⟨(ih w p.support).mpr ⟨p, simple, Nat.le_of_succ_le_succ le,
             rfl⟩, fresh⟩, rfl⟩⟩)
 
-/-- **Matching word of a vertex sequence.** Mark each consecutive pair that belongs to
-the matching subgraph. On the support list of a walk this gives its ordered edge flags.
+-- On the support list of a walk this gives its ordered edge flags (`route_flags`).
+/-- **Matching word of a vertex sequence.** `routeFlags M l` marks each consecutive pair of `l`, in
+order, with `true` exactly when the pair is an edge of `M`.
 
-Source: Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3), matching status of consecutive path edges. -/
+Source: derived here, for the matching status of consecutive path edges in Guo, [§2, p.
+3](https://arxiv.org/pdf/1803.07181v1#page=3). -/
 @[expose] public def routeFlags (M : T.Subgraph) [DecidableRel M.Adj] : List V → List Bool
   | [] => []
   | [_] => []
@@ -158,9 +162,11 @@ private lemma route_flags (M : T.Subgraph) [DecidableRel M.Adj] {a b : V} (p : T
   | nil => rfl
   | cons e p ih => rw [flags_cons, ← ih]; cases p <;> rfl
 
-/-- **Path matrix on the original vertex labels.** Sum the signed path weights between each
-ordered pair of vertices. In a tree exactly one simple path is present in each sum. This
-finite definition can also be evaluated without constructing a matrix inverse.
+-- In a tree exactly one simple path is present in each sum. This finite definition can be evaluated
+-- without constructing a matrix inverse.
+/-- **Path matrix on the original vertex labels.** `pathMatrix M a b` is the sum, over the lists `l`
+in `routes T (Fintype.card V) a b`, of $(-1)^{\lfloor (|l|-1)/2\rfloor}$ if
+`accepts true (routeFlags M l)` and $0$ otherwise, where $|l|$ is the length of `l`.
 
 Source: Guo, [Theorem 3.1, p. 4](https://arxiv.org/pdf/1803.07181v1#page=4), the tree path formula. -/
 @[expose] public def pathMatrix [Fintype V] [DecidableEq V] [DecidableRel T.Adj] (M :
@@ -264,19 +270,23 @@ private lemma row (tree : T.IsTree) (pm : M.IsPerfectMatching) (a t : V) :
     have ne : a ≠ t := fun eq => ((Walk.cons_isPath_iff ..).mp hp).2 (eq ▸ p.end_mem_support)
     rw [ite_eq_right ne]; exact row_cons tree pm e p hp
 
-/-- **The path matrix is a right inverse over the integers.** Let the finite tree have a
-perfect matching. In each column the sum over the neighbors of a vertex vanishes except
-at that column's vertex, where its matched neighbor contributes one. Thus the ordinary
-integer adjacency matrix of the matched tree is unimodular.
+-- In each column the sum over the neighbors of a vertex vanishes except at that column's vertex,
+-- where its matched neighbor contributes one.
+/-- **The path matrix is a right inverse over the integers.** Let $T$ be a finite tree with a
+perfect matching $M$. Then the integer adjacency matrix of $T$ times `pathMatrix M` is the identity
+matrix.
 
-Source: Guo, [Theorem 3.1, p. 4](https://arxiv.org/pdf/1803.07181v1#page=4); direct verification by paths. -/
+Source: Guo, [Theorem 3.1, p. 4](https://arxiv.org/pdf/1803.07181v1#page=4); the direct verification
+by paths is derived here. -/
 public theorem mul_pathMatrix (tree : T.IsTree) (pm : M.IsPerfectMatching) :
     T.adjMatrix ℤ * pathMatrix M = 1 := by
   ext a t; rw [adjMatrix_mul_apply, Matrix.one_apply]; exact row tree pm a t
 
-/-- **Godsil's inverse adjacency formula.** For every simple path between the given
-vertices, the actual integer matrix inverse has precisely its signed alternating weight.
-The tree supplies a unique such path for every pair, including the empty diagonal path.
+-- The tree supplies a unique such path for every pair, including the empty diagonal path.
+/-- **Godsil's inverse adjacency formula.** Let $T$ be a finite tree with a perfect matching $M$,
+and let $p$ be a path in $T$ from $a$ to $b$. The $(a,b)$ entry of the inverse of the integer
+adjacency matrix of $T$ is $(-1)^j$ if $p$ has $2j+1$ edges, its first and last edges are in $M$,
+and its edges alternate between edges in $M$ and edges not in $M$. Otherwise the entry is $0$.
 
 Source: Guo, [Theorem 3.1, p. 4](https://arxiv.org/pdf/1803.07181v1#page=4), the entries of the inverse of a matched tree. -/
 public theorem inverse_entry (tree : T.IsTree) (pm : M.IsPerfectMatching) {a b : V} (p :
@@ -289,10 +299,10 @@ end Inverse
 section Switch
 variable [Fintype V] [DecidableEq V] [DecidableRel T.Adj] {M : T.Subgraph} [DecidableRel M.Adj]
 
-/-- **The matched-tree inverse over a commutative ring.** For a finite tree with a
-perfect matching, map the integer path weights into the coefficient ring. This gives
-the inverse of the ordinary adjacency matrix over that ring, including over the reals
-or rationals. An arbitrary matching does not suffice.
+-- This includes the reals and rationals. An arbitrary matching does not suffice.
+/-- **The matched-tree inverse over a commutative ring.** For a finite tree with a perfect matching
+$M$ and a commutative ring $R$, the inverse of the adjacency matrix over $R$ is `pathMatrix M` with
+its integer entries mapped into $R$.
 
 Source: Guo, [Theorem 3.1, p. 4](https://arxiv.org/pdf/1803.07181v1#page=4); change of coefficients from the integral inverse identity. -/
 public theorem inverse_over (R : Type*) [CommRing R] (tree : T.IsTree) (pm :
@@ -305,9 +315,9 @@ public theorem inverse_over (R : Type*) [CommRing R] (tree : T.IsTree) (pm :
     ext x y; change ((T.adjMatrix ℤ x y : ℤ) : R) = _; simp [adjMatrix_apply]
   rw [eq] at mapped; exact mapped
 
-/-- **The underlying inverse graph.** Two distinct labels are joined when the computed
-path-matrix entry in either direction is nonzero. For a matched tree both directions agree,
-and the diagonal entries vanish.
+-- For a matched tree both directions agree, and the diagonal entries vanish.
+/-- **The underlying inverse graph.** In `inverseGraph M`, two distinct vertices `a` and `b` are
+adjacent when `pathMatrix M a b` or `pathMatrix M b a` is nonzero.
 
 Source: Guo, [§3, p. 5](https://arxiv.org/pdf/1803.07181v1#page=5), the underlying graph of the signed inverse adjacency matrix. -/
 @[expose] public def inverseGraph (M : T.Subgraph) [DecidableRel M.Adj] : SimpleGraph V :=
@@ -336,9 +346,13 @@ private lemma graph_iff (tree : T.IsTree) (pm : M.IsPerfectMatching) {a b : V} :
   rw [inverseGraph, fromRel_adj, path_sym tree pm b a]
   simp only [or_self, and_iff_right_iff_imp]; intro non eq; subst b; exact non (diag_zero tree M a)
 
-/-- **Recognizing inverse edges on the original labels.** Distinctness and orientation do
-not have to be checked separately: the simple path contributes an edge exactly when it
-starts and ends in the matching and alternates. A pair of nonneighbors may become adjacent.
+-- Distinctness and orientation do not have to be checked separately. A pair of nonneighbors may
+-- become adjacent.
+/-- **Recognizing inverse edges on the original labels.** Let $T$ be a finite tree with a perfect
+matching $M$, and let $p$ be a path in $T$ from $a$ to $b$. Then $a$ and $b$ are adjacent in
+`inverseGraph M` exactly when `accepts true (flags M p)`, that is, when $p$ has an odd number of
+edges, its first and last edges are in $M$, and its edges alternate between edges in $M$ and edges
+not in $M$.
 
 Source: Guo, [Theorem 3.1, pp. 4–5](https://arxiv.org/pdf/1803.07181v1#page=4), support of the inverse. -/
 public theorem inverseGraph_adj_iff (tree : T.IsTree) (pm : M.IsPerfectMatching) {a b : V} (p :
@@ -370,10 +384,12 @@ private lemma sign_value (M : T.Subgraph) [DecidableRel M.Adj] (s : V → ℤ) (
     by_cases m : M.Adj a b <;> cases first <;> simp [m] at st <;> simp [m, value, accepts, ih, st,
       neg_ite]
 
-/-- **Switching to a simple adjacency matrix.** A single diagonal matrix with entries
-`±1` conjugates the inverse to the ordinary adjacency matrix of the inverse graph. It uses
-equal signs across matched edges and opposite signs across the other tree edges, so the
-choice does not depend on the pair of vertices being tested.
+-- The choice of signs does not depend on the pair of vertices being tested.
+/-- **Switching to a simple adjacency matrix.** Let $T$ be a finite tree with a perfect matching
+$M$. There is a function $s$ with values $\pm1$ on the vertices, equal at the ends of each edge of
+$M$ and opposite at the ends of each other edge of $T$, such that conjugating the inverse of the
+integer adjacency matrix of $T$ by the diagonal matrix of $s$ gives the integer adjacency matrix of
+`inverseGraph M`.
 
 Source: Guo, [Lemma 3.5 and Theorem 3.6, pp. 6–7](https://arxiv.org/pdf/1803.07181v1#page=6), switching equivalence of the signed inverse graph. -/
 public theorem switching (tree : T.IsTree) (pm : M.IsPerfectMatching) : ∃ s : V → ℤ,
@@ -406,9 +422,10 @@ Source: Guo, [§3, p. 5](https://arxiv.org/pdf/1803.07181v1#page=5), the matched
 public theorem adj_iff_partner {M : T.Subgraph} (pm : M.IsPerfectMatching) (a b : V) :
     M.Adj a b ↔ b = partner pm a := mate_iff pm
 
-/-- **Perfect matching as seen by the inverse.** Across an original edge the inverse has
-entry one on a matched edge, zero on an unmatched edge. Thus the matching can be read off
-from the inverse together with the input edges.
+-- Thus the matching can be read off from the inverse together with the input edges.
+/-- **Perfect matching as seen by the inverse.** Let $T$ be a finite tree with a perfect matching
+$M$, and let $uv$ be an edge of $T$. The $(u,v)$ entry of the inverse of the integer adjacency
+matrix of $T$ is $1$ if $uv$ is in $M$ and $0$ otherwise.
 
 Source: Guo, [Lemma 2.3 and Theorem 3.1, pp. 3–4](https://arxiv.org/pdf/1803.07181v1#page=4), one-edge specialization. -/
 public theorem on_edge (tree : T.IsTree) (pm : M.IsPerfectMatching) {u v : V} (e : T.Adj u v) :
@@ -416,10 +433,11 @@ public theorem on_edge (tree : T.IsTree) (pm : M.IsPerfectMatching) {u v : V} (e
   rw [inverse_entry tree pm e.toWalk (Walk.IsPath.of_adj _)]
   by_cases h : M.Adj u v <;> simp [Adj.toWalk, flags, accepts, h]
 
-/-- **Signed spanning copy of the original tree.** Relabel an input edge by swapping
-both endpoints with their matched partners. Its inverse entry is positive one for a
-matched edge and negative one otherwise. The relabeling matters: an original unmatched
-edge itself has zero inverse entry.
+-- The relabeling matters: an original unmatched edge itself has zero inverse entry.
+/-- **Signed spanning copy of the original tree.** Let $T$ be a finite tree with a perfect matching
+$M$, and let $uv$ be an edge of $T$. The entry of the inverse of the integer adjacency matrix of $T$
+at the matched partners of $u$ and $v$ (`partner pm u`, `partner pm v`) is $1$ if $uv$ is in $M$ and
+$-1$ otherwise.
 
 Source: Guo, [Lemma 3.3, p. 5](https://arxiv.org/pdf/1803.07181v1#page=5), the signed spanning tree inside the inverse graph. -/
 public theorem partner_entry (tree : T.IsTree) (pm : M.IsPerfectMatching) {u v : V} (uv :
@@ -439,9 +457,11 @@ public theorem partner_entry (tree : T.IsTree) (pm : M.IsPerfectMatching) {u v :
     rw [inverse_entry tree pm p path, ite_eq_right hit]
     simp [p, Adj.toWalk, flags, accepts, au, vb, hit]
 
-/-- **The inverse graph contains a spanning copy of the tree.** The vertex map giving the
-copy is the partner permutation, so it is onto the original labels. Containment is not
-claimed under the identity permutation.
+-- The vertex map is a permutation, so the copy is spanning. Containment is not claimed under the
+-- identity permutation.
+/-- **The inverse graph contains a spanning copy of the tree.** Let $T$ be a finite tree with a
+perfect matching $M$. The image of $T$ under the partner permutation `partner pm` is a subgraph of
+`inverseGraph M`.
 
 Source: Guo, [Lemma 3.3 and Theorem 3.6, pp. 5–7](https://arxiv.org/pdf/1803.07181v1#page=5), relabeled spanning copy. -/
 public theorem spanning_copy (tree : T.IsTree) (pm : M.IsPerfectMatching) : T.map
@@ -452,17 +472,20 @@ public theorem spanning_copy (tree : T.IsTree) (pm : M.IsPerfectMatching) : T.ma
     partner_entry tree pm h]
   split_ifs <;> decide
 
-/-- **Connectivity of the inverse graph.** The partner permutation sends the original tree
-onto a spanning connected subgraph of the inverse graph.
+-- The partner permutation sends the original tree onto a spanning connected subgraph of the inverse
+-- graph.
+/-- **Connectivity of the inverse graph.** Let $T$ be a finite tree with a perfect matching $M$.
+Then `inverseGraph M` is connected.
 
 Source: Guo, [Theorem 3.6, p. 7](https://arxiv.org/pdf/1803.07181v1#page=7), spanning-tree consequence. -/
 public theorem inverseGraph_connected (tree : T.IsTree) (pm : M.IsPerfectMatching) :
     (inverseGraph M).Connected :=
   (((Iso.map (partner pm) T).connected_iff).mp tree.connected).mono (spanning_copy tree pm)
 
-/-- **The original bipartition also colors the inverse graph.** Any two-coloring of the
-tree separates the ends of every inverse edge. This uses the odd length of a contributing
-path, not an arbitrary relabeling of the vertex set.
+-- This uses the odd length of a contributing path, not an arbitrary relabeling of the vertex set.
+/-- **The original bipartition also colors the inverse graph.** Let $T$ be a finite tree with a
+perfect matching $M$. Every proper two-coloring of $T$ gives different colors to the ends of every
+edge of `inverseGraph M`.
 
 Source: Guo, [§3, p. 5](https://arxiv.org/pdf/1803.07181v1#page=5), shared bipartition of the tree and its inverse graph. -/
 public theorem same_bipartition (tree : T.IsTree) (pm : M.IsPerfectMatching) (c : T.Coloring Bool)
@@ -483,8 +506,9 @@ Source: Guo, [§2 and Theorem 3.1, pp. 3–4](https://arxiv.org/pdf/1803.07181v1
   | 0 => [true]
   | j + 1 => true :: false :: pattern j
 
-/-- **The flag test is exactly the alternating odd-length pattern.** The test accepts
-neither the empty walk nor a path which merely alternates but has an unmatched end.
+-- The test accepts neither the empty list nor an alternating list with an unmatched end.
+/-- **The flag test is exactly the alternating odd-length pattern.** For a list of flags `l`,
+`accepts true l` holds exactly when `l = pattern j` for some `j`.
 
 Source: Guo, [§2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3), the matching-alternating paths of the entry formula. -/
 public theorem accepts_iff_pattern (l : List Bool) :
