@@ -16,33 +16,33 @@ where $e$ is Euler's number and $\log$ is the
 
 ## Remarks
 
-*The source.* Osband and Van Roy state: "Proposition 2 (Eluder dimension for linear functions). Let $\mathcal{F} = \{f
-\mid f(x) = \theta\phi(x) \text{ for } \theta \in \mathbb{R}^{n \times p}, \phi \in \mathbb{R}^p, \lVert\theta\rVert_2
-\le C_\theta, \lVert\phi\rVert_2 \le C_\phi\}$ then $\forall \mathcal{X}$: $\dim_E(\mathcal{F}, \epsilon) \le p(4n-1)
-\frac{e}{e-1} \log\Big[\Big(1 + \Big(\frac{2C_\phi C_\theta}{\epsilon}\Big)^2\Big) (4n-1)\Big] + 1 = \tilde O(np)$"
-(Section 4.1, p. 5). Their proof writes "$\phi_k = \phi(x_k)$" (Appendix C.2, p. 11). They "extend the existing notion
-of eluder dimension for real-valued functions [19] to vector-valued functions" (Section 4, p. 4), where [19] is Russo
-and Van Roy's NIPS 2013 paper "Eluder dimension and the sample complexity of optimistic exploration", and define: "We
-will say that $x \in \mathcal{X}$ is $(\mathcal{F}, \epsilon)$-dependent on $\{x_1, ..., x_n\} \subseteq \mathcal{X}$
-$\iff$ $\forall f, \tilde f \in \mathcal{F}$, $\sum_{i=1}^n \lVert f(x_i) - \tilde f(x_i) \rVert_2^2 \le \epsilon^2
-\implies \lVert f(x) - \tilde f(x) \rVert_2 \le \epsilon$" (Definition 2, p. 4) and "The eluder dimension
-$\dim_E(\mathcal{F}, \epsilon)$ is the length of the longest possible sequence of elements in $\mathcal{X}$ such that
-for some $\epsilon' \ge \epsilon$ every element is $(\mathcal{F}, \epsilon')$-independent of its predecessors"
-(Definition 3, p. 5). The statement above is their case $n = 1$, where $\theta \in \mathbb{R}^{1 \times p}$ and $4n -
-1 = 3$.
+*The source.* Osband and Van Roy's Proposition 2 (Section 4.1, p. 5), their eluder dimension bound for linear
+functions, takes the class $\mathcal{F} = \{f \mid f(x) = \theta\phi(x) \text{ for } \theta \in \mathbb{R}^{n \times p},
+\phi \in \mathbb{R}^p, \lVert\theta\rVert_2 \le C_\theta, \lVert\phi\rVert_2 \le C_\phi\}$ and gives, whatever
+$\mathcal{X}$ is, $\dim_E(\mathcal{F}, \epsilon) \le p(4n-1) \frac{e}{e-1} \log\Big[\Big(1 + \Big(\frac{2C_\phi
+C_\theta}{\epsilon}\Big)^2\Big) (4n-1)\Big] + 1 = \tilde O(np)$. In the proof they abbreviate $\phi_k = \phi(x_k)$
+(Appendix C.2, p. 11). Section 4 (p. 4) carries the eluder dimension over from real-valued functions, where [19]
+introduced it, to functions with vector values; [19] is Russo and Van Roy's NIPS 2013 paper "Eluder dimension and the
+sample complexity of optimistic exploration". By Osband and Van Roy's Definition 2 (p. 4), a point $x \in \mathcal{X}$ is
+$(\mathcal{F}, \epsilon)$-dependent on $\{x_1, ..., x_n\} \subseteq \mathcal{X}$ exactly when, for all $f, \tilde f \in
+\mathcal{F}$, the bound $\sum_{i=1}^n \lVert f(x_i) - \tilde f(x_i) \rVert_2^2 \le \epsilon^2$ forces $\lVert f(x) -
+\tilde f(x) \rVert_2 \le \epsilon$. Osband and Van Roy's Definition 3 (p. 5) then takes $\dim_E(\mathcal{F}, \epsilon)$ to be the greatest
+length of a sequence in $\mathcal{X}$ each of whose terms is $(\mathcal{F}, \epsilon')$-independent of the earlier
+ones, for one $\epsilon' \ge \epsilon$. The statement above is their case $n = 1$, where $\theta \in \mathbb{R}^{1
+\times p}$ and $4n - 1 = 3$.
 
-*Russo and Van Roy.* They state: "Example 7. Linear Models: Consider the case of a $d$-dimensional linear model
-$f_\rho(a) := \langle \phi(a), \rho \rangle$. Fix $\gamma = \sup_{a \in \mathcal{A}} \lVert \phi(a) \rVert$ and $s =
-\sup_{\rho \in \Theta} \lVert \rho \rVert$. Then, $\dim_E(\mathcal{F}, \epsilon) = O(d \log(1/\epsilon))$ and
-$\dim_K(\mathcal{F}) = O(d)$." (Section 7.2, p. 20), after "For each of these examples, a bound on $\dim_E(\mathcal{F},
-\epsilon)$ is provided in the appendix" (p. 20). The appendix states: "Proposition 11. Suppose $\Theta \subset
-\mathbb{R}^d$ and $f_\theta(a) = \theta^T \phi(a)$. Assume there exist constants $\gamma$, and $S$, such that for all $a
-\in \mathcal{A}$ and $\rho \in \Theta$, $\lVert \rho \rVert_2 \le S$, and $\lVert \phi(a) \rVert_2 \le \gamma$. Then
-$\dim_E(\mathcal{F}, \epsilon) \le 3d \frac{e}{e-1} \ln\{3 + 3 (\frac{2S}{\epsilon})^2\} + 1$." (Appendix C.2, p. 27).
+*Russo and Van Roy.* Their Example 7 (Section 7.2, p. 20) treats a $d$-dimensional linear model $f_\rho(a) := \langle
+\phi(a), \rho \rangle$: with $\gamma = \sup_{a \in \mathcal{A}} \lVert \phi(a) \rVert$ and $s = \sup_{\rho \in \Theta}
+\lVert \rho \rVert$ fixed, it gives $\dim_E(\mathcal{F}, \epsilon) = O(d \log(1/\epsilon))$ and $\dim_K(\mathcal{F}) =
+O(d)$. The same page leaves the bound on $\dim_E(\mathcal{F}, \epsilon)$ for each example to the appendix. There,
+Proposition 11 (Appendix C.2, p. 27) assumes $\Theta \subset \mathbb{R}^d$ and $f_\theta(a) = \theta^T \phi(a)$, with
+constants $\gamma$ and $S$ such that $\lVert \rho \rVert_2 \le S$ and $\lVert \phi(a) \rVert_2 \le \gamma$ whenever $a
+\in \mathcal{A}$ and $\rho \in \Theta$, and concludes that $\dim_E(\mathcal{F}, \epsilon) \le 3d \frac{e}{e-1} \ln\{3 + 3
+(\frac{2S}{\epsilon})^2\} + 1$.
 
 *The printed bound of Russo and Van Roy.* Proposition 11 as printed has $2S/\epsilon$, without the factor $\gamma$. Its
-proof sets "$\alpha_0 = (\frac{\gamma^2}{\lambda}) = (\frac{2S\gamma}{\epsilon'})^2$" and ends: "The claim follows by
-plugging in $\alpha = \alpha_0$ and $x = 1/2$" (p. 27). Osband and Van Roy state the bound with the factor $2C_\phi
+proof chooses $\alpha_0 = (\frac{\gamma^2}{\lambda}) = (\frac{2S\gamma}{\epsilon'})^2$ and finishes by substituting
+$\alpha = \alpha_0$ and $x = 1/2$ (p. 27). Osband and Van Roy state the bound with the factor $2C_\phi
 C_\theta/\epsilon$.
 
 *The two classes.* Russo and Van Roy take a set $\Theta \subset \mathbb{R}^d$ of parameters with $\lVert \rho \rVert_2

@@ -91,6 +91,7 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "maintenance script regressions" scripts/test_scripts.sh
   run_check "library policy" scripts/checks/check_health.sh
   run_check "copyright headers" python3 scripts/check_copyright.py --all
+  run_check "new quoted passages" python3 -I scripts/checks/check_quoted_passages.py
 fi
 
 if [[ "$scope" == all || "$scope" == build ]]; then

@@ -16,5 +16,7 @@ Coefficient estimates from algebraic and logarithmic singular expansions, includ
 - [Transfer of an algebraic asymptotic equivalent](algebraic-equivalence-transfer.md)
 - [Transfer with a polynomial leading term](polynomial-leading-term-transfer.md)
 - [Transfer of an expansion at one singularity](single-singularity-transfer.md)
+- [Logarithmic type of a generating function](logarithmic-generating-function.md)
+- [Coefficients of a function of logarithmic type](logarithmic-type-coefficients.md)
 - [Transfer of expansions at several dominant singularities](multiple-singularity-transfer.md)
 - [Darboux’s coefficient decay theorem](darboux-boundary-decay.md)
