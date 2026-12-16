@@ -51,9 +51,9 @@ inputs.
 
 ## References
 
-* Z. Ésik, "An undecidable property of context-free linear orders", *Information Processing
+* Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
   Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
-  ("An undecidable property of context-free languages"), <https://arxiv.org/abs/1004.1736v1>:
+  (*An undecidable property of context-free languages*), <https://arxiv.org/abs/1004.1736v1>:
   Theorems 3.3 and 3.4, Remark 2.1 and the definitions of Section 2, in the numbering of that
   version.
 -/
@@ -70,9 +70,9 @@ $0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ 
 as an encoded grammar, whether $(L(G), <_\ell)$ is dense: whether $L(G)$ has at least two words and
 between any two words $u <_\ell v$ of $L(G)$ lies a third.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_isLexDense :
     ¬TM2Decidable fun g : EncodedCFG Bool ↦ IsLexDense g.language
@@ -83,9 +83,9 @@ $0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ 
 as an encoded grammar, whether the order type of $(L(G), <_\ell)$ is $\eta$, the order type of the
 rationals: whether $(L(G), <_\ell)$ is isomorphic to $(\mathbb{Q}, <)$.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_hasLexOrderTypeEta :
     ¬TM2Decidable fun g : EncodedCFG Bool ↦ HasLexOrderTypeEta g.language
@@ -97,9 +97,9 @@ $q(G) \iff (L(G), <_\ell)$ is dense for every encoded grammar $G$ over $\{0,1\}$
 grammar (that is, the language generated from each nonterminal of $G$ is prefix-free). The machine
 halts on every input; its answers on grammars that are not prefix grammars are unconstrained.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, stated there for context-free (prefix)
 grammars, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_isLexDense_prefixGrammar :
@@ -114,9 +114,9 @@ $(\mathbb{Q}, <)$, for every encoded grammar $G$ over $\{0,1\}$ that is a prefix
 the language generated from each nonterminal of $G$ is prefix-free). The machine halts on every
 input; its answers on grammars that are not prefix grammars are unconstrained.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, stated there for context-free (prefix)
 grammars, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar :
@@ -129,9 +129,9 @@ grammar: whether, for every nonterminal $A$ of $G$, the language generated from 
 The nonterminals of an encoded grammar are all the natural numbers; one without productions
 generates the empty language, which is prefix-free.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Remark 2.1, in the numbering of that version. The source
 credits the result to Boasson, names no alphabet and does not prove it. -/
 public theorem_wanted not_tm2Decidable_isPrefixGrammar :
@@ -145,9 +145,9 @@ encoded grammars $G, G'$ over $\{0,1\}$ with $G'$ right-linear (that is, in the 
 each production of $G'$, every symbol except possibly the last one is a terminal). The machine halts
 on every input; its answers on pairs whose second grammar is not right-linear are unconstrained.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.4, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_lexIsomorphic_rightLinear :
     ¬∃ q : EncodedCFG Bool × EncodedCFG Bool → Prop, TM2Decidable q ∧
@@ -164,9 +164,9 @@ grammar: the language generated from each nonterminal is prefix-free; a right-li
 right-hand side of each production, every symbol except possibly the last one is a terminal). The
 machine halts on every input; its answers on other pairs are unconstrained.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Theorem 3.4, stated there for a context-free (prefix)
 grammar and a right linear (prefix) grammar, in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar :
@@ -180,9 +180,9 @@ $\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true, ordered lexi
 and $G'$ over $\{0,1\}$ given as a pair of encoded grammars, whether $(L(G), <_\ell)$ and
 $(L(G'), <_\ell)$ are isomorphic, that is, have the same order type.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: derived there from Theorem 3.4 (Section 3, opening
 paragraph, p. 3, and Section 4, p. 5), in the numbering of that version. -/
 public theorem_wanted not_tm2Decidable_lexIsomorphic :
@@ -197,12 +197,12 @@ encoded grammars $G, G'$ over $\{0,1\}$ (that is, in the right-hand side of each
 symbol except possibly the last one is a terminal); its answers on other pairs are unconstrained.
 Regular languages are given here by right-linear grammars.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
+arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
 <https://arxiv.org/abs/1004.1736v1>: Section 1, p. 2, in the numbering of that version, which
-recalls the result for lexicographic orders of regular languages from W. Thomas, "On frontiers
-of regular trees", *RAIRO Theoretical Informatics and Applications* 20 (1986), pp. 371–381. The
+recalls the result for lexicographic orders of regular languages from W. Thomas, *On frontiers
+of regular trees*, *RAIRO Theoretical Informatics and Applications* 20 (1986), pp. 371–381. The
 source does not prove it. -/
 public theorem_wanted tm2Decidable_lexIsomorphic_rightLinear :
     ∃ q : EncodedCFG Bool × EncodedCFG Bool → Prop, TM2Decidable q ∧

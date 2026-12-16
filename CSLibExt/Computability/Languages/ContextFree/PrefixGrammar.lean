@@ -28,9 +28,9 @@ Two classes of context-free grammars (Mathlib's `ContextFreeGrammar`):
 
 ## References
 
-* Z. Ésik, "An undecidable property of context-free linear orders", *Information Processing
+* Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
   Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
-  ("An undecidable property of context-free languages"), <https://arxiv.org/abs/1004.1736v1>:
+  (*An undecidable property of context-free languages*), <https://arxiv.org/abs/1004.1736v1>:
   the definitions of Section 2, in the numbering of that version.
 -/
 
@@ -44,11 +44,10 @@ variable {T : Type*}
 every nonterminal $A$ of $G$, the language $L(G, A) = \{w \in T^* : A \Rightarrow^* w\}$ generated
 from $A$ is prefix-free: whenever $u, v \in L(G, A)$ and $u$ is a prefix of $v$, then $u = v$.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
-<https://arxiv.org/abs/1004.1736v1>: the definitions of Section 2, in the numbering of that
-version. -/
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
+Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
+(*An undecidable property of context-free languages*), <https://arxiv.org/abs/1004.1736v1>:
+Section 2, p. 2, in the numbering of that version. -/
 def IsPrefixGrammar (G : ContextFreeGrammar T) : Prop :=
   ∀ A : G.NT, InformationTheory.IsPrefixFree (languageFrom G A)
 
@@ -56,17 +55,21 @@ def IsPrefixGrammar (G : ContextFreeGrammar T) : Prop :=
 in the right-hand side of every production of $G$, every symbol except possibly the last one is
 a terminal.
 
-Source: Z. Ésik, "An undecidable property of context-free linear orders", *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 ("An undecidable property of context-free languages"),
-<https://arxiv.org/abs/1004.1736v1>: the definitions of Section 2, in the numbering of that
-version. -/
+Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
+Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
+(*An undecidable property of context-free languages*), <https://arxiv.org/abs/1004.1736v1>:
+Section 2, p. 2, in the numbering of that version. -/
 def IsRightLinear (G : ContextFreeGrammar T) : Prop :=
   ∀ r ∈ G.rules, ∀ s ∈ r.output.dropLast, ∃ a : T, s = Symbol.terminal a
 
 /-- **A prefix grammar generates a prefix-free language.** If $G$ is a prefix grammar, then the
 language $L(G)$ that $G$ generates from its initial nonterminal is prefix-free: whenever
-$u, v \in L(G)$ and $u$ is a prefix of $v$, then $u = v$. -/
+$u, v \in L(G)$ and $u$ is a prefix of $v$, then $u = v$.
+
+Source: derived here, from the definitions of prefix grammars and of the language of a grammar in
+Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing Letters*
+111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1 (*An undecidable
+property of context-free languages*), <https://arxiv.org/abs/1004.1736v1>: Section 2, p. 2. -/
 theorem IsPrefixGrammar.isPrefixFree_language {G : ContextFreeGrammar T}
     (h : IsPrefixGrammar G) : InformationTheory.IsPrefixFree G.language :=
   h G.initial
