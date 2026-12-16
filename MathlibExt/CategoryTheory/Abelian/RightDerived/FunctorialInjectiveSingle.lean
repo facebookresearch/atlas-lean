@@ -316,6 +316,7 @@ private lemma resolution_zero_component {X : C} (I : InjectiveResolution X) :
     _ = F.map (I.ι.f 0) := by
       rw [← F.map_comp, x.inv_hom_id, F.map_id, Category.comp_id]
 
+omit [HasInjectiveResolutions C] [HasDerivedCategory C] [HasDerivedCategory D] in
 private lemma resolution_zero_cycles {X : C} (I : InjectiveResolution X) :
     singleCyclesHom F X ≫ cyclesMap
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι' ≫
