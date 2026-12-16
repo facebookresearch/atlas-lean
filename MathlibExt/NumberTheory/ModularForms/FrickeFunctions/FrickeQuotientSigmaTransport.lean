@@ -272,6 +272,7 @@ private theorem gen_mem_genSet (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (
   | none => exact Set.mem_insert _ _
   | some v => exact Set.mem_insert_of_mem _ ⟨t v.1, ht v.1 v.2, rfl⟩
 
+omit [NeZero N] in
 private theorem ev_mem_adjoin (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0)
     (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ R ∈ Algebra.adjoin ℂ (genSet (N := N) fricke jf) := by
@@ -324,9 +325,11 @@ private theorem exists_phiK : ∃ φK : K →+* K, (algebraMap K ℂ).comp φK =
 private def dsIdx (hs : s.Coprime N) : Idx N → Idx N :=
     fun o => o.map fun v => ⟨ds s v.1, ds_ne_zero hs v.2⟩
 
+omit [NeZero N] in
 private theorem gen_comp_dsIdx : gen fricke jf id ∘ dsIdx s hs = gen fricke jf (ds s) := by
   funext o; cases o <;> rfl
 
+omit [NeZero N] in
 private theorem ev_ds_eq_ev_id {φK : K →+* K} (hφK : (algebraMap K ℂ).comp φK
     = φ) (R : MvPolynomial (Idx N) K) :
     ev fricke jf K (ds s) φ R =
@@ -620,6 +623,7 @@ local notation "𝔢'" => ev fricke jf K (ds s) φ
 private def toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) : MvPolynomial (Idx N) K :=
   ∑ n ∈ p.support, MvPolynomial.C (⟨p.coeff n, hp n⟩ : K) * MvPolynomial.X none ^ n
 
+omit [NeZero N] in
 private theorem ev_toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) :
     𝔢 (toIdxPoly p hp) = fun τ => p.eval (jf τ) := by
   funext τ
