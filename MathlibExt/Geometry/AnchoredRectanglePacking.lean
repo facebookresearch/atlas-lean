@@ -232,7 +232,7 @@ private lemma area_geometric_bound (E : Set PackingPoint) (x y w h a r : ℝ)
 private def rightPart (E : Set PackingPoint) (u : ℝ) : Set PackingPoint :=
   E ∩ {p | u < p.1}
 
-private lemma rightPart_lipschitz {E : Set PackingPoint} (_hE : MeasurableSet E)
+private lemma rightPart_lipschitz {E : Set PackingPoint}
     (hb : E ⊆ square) : LipschitzWith 1 (fun u => area (rightPart E u)) := by
   apply LipschitzWith.of_dist_le_mul
   intro u v
@@ -253,7 +253,7 @@ private lemma rightPart_lipschitz {E : Set PackingPoint} (_hE : MeasurableSet E)
     (add_le_add_right (area_box_le u v 0 1 huv (by norm_num)) _)
   linarith
 
-private lemma rightPart_cut {E : Set PackingPoint} (hE : MeasurableSet E)
+private lemma rightPart_cut {E : Set PackingPoint}
     (hb : E ⊆ square) {x a : ℝ} (hx : x ≤ 1)
     (hleft : ∀ p ∈ E, x < p.1) (ha : 0 < a) (harea : a < area E) :
     ∃ u ∈ Ioo x 1, area (rightPart E u) = a := by
@@ -265,7 +265,7 @@ private lemma rightPart_cut {E : Set PackingPoint} (hE : MeasurableSet E)
     intro p hp
     exact (not_lt_of_ge (hb hp.1).1.2.le) hp.2
   have hc : ContinuousOn (fun u => area (rightPart E u)) (Icc x 1) :=
-    (rightPart_lipschitz hE hb).continuous.continuousOn
+    (rightPart_lipschitz hb).continuous.continuousOn
   have ht : a ∈ Icc (area (rightPart E 1)) (area (rightPart E x)) := by
     rw [h0, h1]
     exact ⟨by simpa [area] using ha.le, harea.le⟩
@@ -285,7 +285,7 @@ private lemma rightPart_subset {E : Set PackingPoint} {u v : ℝ} (h : u ≤ v) 
     rightPart E v ⊆ rightPart E u := fun _ hp => ⟨hp.1, lt_of_le_of_lt h hp.2⟩
 
 private lemma rightPart_bound {E : Set PackingPoint} {x y u v H a : ℝ}
-    (_hu : x ≤ u) (hv : x ≤ v) (hvu : v ≤ u) (hH : y ≤ H)
+    (hv : x ≤ v) (hvu : v ≤ u) (hH : y ≤ H)
     (hb : ∀ p ∈ rightPart E v, y ≤ p.2 ∧ p.2 ≤ H)
     (he : area (rightPart E u) = a) (hr : (u - x) * (H - y) ≤ a) :
     a ≤ area (rightPart E v) ∧ area (rightPart E v) ≤ 2 * a := by
@@ -302,7 +302,7 @@ private lemma rightPart_bound {E : Set PackingPoint} {x y u v H a : ℝ}
   linarith
 
 private lemma cut_width_bound {E : Set PackingPoint} {x y v H a B : ℝ}
-    (_hv : x ≤ v) (hH : y < H) (ha : 0 < a)
+    (hH : y < H) (ha : 0 < a)
     (he : a ≤ area (rightPart E v)) (hr : (v - x) * (H - y) ≤ a)
     (hb : ∀ p ∈ rightPart E v, p.1 ≤ B ∧ y ≤ p.2 ∧ p.2 ≤ H) :
     x + 2 * (v - x) ≤ B := by
@@ -340,7 +340,7 @@ private lemma horizontal_cut {n : ℕ} (s t : Fin n → PackingPoint)
   have ha0 : 0 ≤ a := rectangle_area_nonneg ht i
   have hA : 0 < area E := by dsimp [E]; linarith
   have ha : 0 < a := positive_rectangle ht i hA
-  obtain ⟨u, hu, heu⟩ := rightPart_cut (tile_measurable s i) (tile_subset s hs i)
+  obtain ⟨u, hu, heu⟩ := rightPart_cut (tile_subset s hs i)
     (hs i).1.2 (fun p hp => hp.1) ha (by dsimp [E, a] at *; linarith)
   let J : Finset (Fin n) := Finset.univ.filter fun j => j < i ∧ (s j).1 ≤ u
   let Y : Finset ℝ := insert 1 (J.image fun j => (s j).2)
@@ -374,7 +374,7 @@ private lemma horizontal_cut {n : ℕ} (s t : Fin n → PackingPoint)
     have he : rightPart E (s i).1 = E := by
       ext p
       exact ⟨fun hp => hp.1, fun hp => ⟨hp, hp.1⟩⟩
-    have hb := rightPart_bound hu.1.le (le_refl (s i).1) hu.1.le hH.le
+    have hb := rightPart_bound (le_refl (s i).1) hu.1.le hH.le
       (E := E) (by
         intro p hp
         exact ⟨hp.1.2.2.1.le, hHone ▸ hp.1.2.2.2.1.le⟩) heu hr
@@ -390,7 +390,7 @@ private lemma horizontal_cut {n : ℕ} (s t : Fin n → PackingPoint)
     rcases hp.1.2.2.2.2 k hki with hx | hy
     · exact False.elim ((not_le_of_gt hp.2) (hx.trans (le_max_right _ _)))
     · simpa [hkH] using hy
-  have hb := rightPart_bound hu.1.le (le_max_left _ _) (max_le hu.1.le hku) hH.le
+  have hb := rightPart_bound (le_max_left _ _) (max_le hu.1.le hku) hH.le
     hlow heu hr
   have hkx : (s i).1 < (s k).1 := by
     by_contra h
@@ -406,11 +406,11 @@ private lemma horizontal_cut {n : ℕ} (s t : Fin n → PackingPoint)
     (mul_le_mul_of_nonneg_right (sub_le_sub_right hku _) (sub_nonneg.mpr hH.le)).trans hr
   refine ⟨k, hki, hkx, hkH ▸ hH, fun j hj hx => ?_, hb.2, ?_, ?_⟩
   · simpa [hkH] using hHj j hj (hx.trans hku)
-  · exact cut_width_bound hkx.le hH ha hb.1 hrk (by
+  · exact cut_width_bound hH ha hb.1 hrk (by
       intro p hp
       exact ⟨hp.1.2.1.le, hlow p hp⟩)
   · intro j hj hjy
-    apply cut_width_bound hkx.le hH ha hb.1 hrk
+    apply cut_width_bound hH ha hb.1 hrk
     intro p hp
     refine ⟨?_, hlow p hp⟩
     rcases hp.1.2.2.2.2 j hj with hx | hy
