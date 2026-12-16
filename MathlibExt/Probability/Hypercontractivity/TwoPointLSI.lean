@@ -168,7 +168,7 @@ theorem tpl_ent_swap (p a b : ℝ) : tpl_ent p a b = tpl_ent (1 - p) b a := by
   ring_nf
 
 /-- The log-Sobolev bound when `g₀ = 0`. -/
-theorem tpl_lsi_a_zero {p g1 : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h1 : 0 ≤ g1) :
+theorem tpl_lsi_a_zero {p g1 : ℝ} (hp0 : 0 < p) (h1 : 0 ≤ g1) :
     tpl_ent p 0 (g1 ^ 2) ≤ (0 - g1) ^ 2 := by
   rw [tpl_ent_swap, show (0 - g1) ^ 2 = (g1 - 0) ^ 2 by ring]
   exact tpl_lsi_b_zero (by linarith) h1
@@ -177,7 +177,7 @@ theorem tpl_lsi_a_zero {p g1 : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h1 : 0 ≤ g1) 
 theorem tpl_lsi_nonneg {p g0 g1 : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ g0) (h1 : 0 ≤ g1) :
     tpl_ent p (g0 ^ 2) (g1 ^ 2) ≤ (g0 - g1) ^ 2 := by
   rcases eq_or_lt_of_le h0 with h0z | h0pos
-  · rw [← h0z]; simpa using tpl_lsi_a_zero hp0 hp1 h1
+  · rw [← h0z]; simpa using tpl_lsi_a_zero hp0 h1
   · rcases eq_or_lt_of_le h1 with h1z | h1pos
     · rw [← h1z]; simpa using tpl_lsi_b_zero hp1 h0
     · exact tpl_lsi_pos hp0 hp1 h0pos h1pos
