@@ -3095,7 +3095,7 @@ private theorem reduce_lift (p : ℕ) [hp : Fact p.Prime] (hp5 : 5 ≤ p) (ℓ :
     hN, hres⟩
 
 private theorem engine_out (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p)
-    (Kplus : Type*) [Field Kplus] [NumberField Kplus]
+    (Kplus : Type*) [Field Kplus] [NumberField Kplus] [IsTotallyReal Kplus]
     [Algebra Kplus (CyclotomicField p ℚ)]
     (hKplus : Module.finrank Kplus (CyclotomicField p ℚ) = 2)
     (Δact : (ZMod p)ˣ →* (𝓞 Kplus) ≃+* (𝓞 Kplus))

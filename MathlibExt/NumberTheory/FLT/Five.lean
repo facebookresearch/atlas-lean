@@ -948,7 +948,6 @@ private theorem key_lemma_half {a b w : ℤ} (hab : IsCoprime a b) (ha : Odd a)
     obtain ⟨t, rfl⟩ := hdw
     have h5a2 : (5 : ℤ) ∣ a ^ 2 := ⟨b ^ 2 + 2500 * t ^ 5, by linear_combination hw⟩
     exact h5a (Int.Prime.dvd_pow' (by norm_num) h5a2)
-  have him : Odd ξ.im := ⟨γ, hγ⟩
   have hcopz : IsCoprime ξ (conj ξ) := by
     apply isCoprime_conj_half ξ
     · rw [hsA, hsB]; exact hab
@@ -1718,7 +1717,7 @@ private theorem normalize_parity {x y z : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (hz
         exact (Int.even_pow.mp h5).1
       exact ⟨x, y, z, hx, hy, hz, hxo, hyo, hze, hxy, hyz, hxz, heq, rfl⟩
 
-private theorem flt_five_coprime {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+private theorem flt_five_coprime {a b c : ℤ} (hc : c ≠ 0)
     (hao : Odd a) (hbo : Odd b) (hce : Even c)
     (hab : IsCoprime a b) (hbc : IsCoprime b c) (hac : IsCoprime a c) :
     a ^ 5 + b ^ 5 ≠ c ^ 5 := by
@@ -1750,9 +1749,9 @@ private theorem flt_five_int : FermatLastTheoremWith ℤ 5 := by
   have hxz : IsCoprime x z := by
     have h := isCoprime_of_gcd_eq_one_of_FLT Hg3 (n := 5) (by linear_combination heq)
     simpa using h.neg_right
-  obtain ⟨a, b, c, ha, hb, hc, hao, hbo, hce, hab, hbc, hac, heq5, -⟩ :=
+  obtain ⟨a, b, c, -, -, hc, hao, hbo, hce, hab, hbc, hac, heq5, -⟩ :=
     normalize_parity hx hy hz hxy hyz hxz heq
-  exact flt_five_coprime ha hb hc hao hbo hce hab hbc hac heq5
+  exact flt_five_coprime hc hao hbo hce hab hbc hac heq5
 
 end FermatLastTheoremFive
 

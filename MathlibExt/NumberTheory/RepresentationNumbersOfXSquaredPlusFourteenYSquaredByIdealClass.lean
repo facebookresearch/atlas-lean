@@ -705,7 +705,7 @@ private lemma cls_split {p : ℕ} (hp : p.Prime) {J L : Ideal (𝓞 K)}
           (by rw [I.prop]; exact hp.ne_zero)).symm
 
 include B S in
-private lemma signedSplit {p : ℕ} (hp : p.Prime) {J L : Ideal (𝓞 K)} (D : J ≠ L)
+private lemma signedSplit {p : ℕ} (hp : p.Prime) {J L : Ideal (𝓞 K)}
     (N : absNorm J = p) (M : absNorm L = p) (E : gen (p : 𝓞 K) = J * L) :
     let g := cls (P s);
     let j := cls J;
@@ -779,7 +779,7 @@ private lemma primeWeight {p : ℕ} (hp : p.Prime) (e : ℕ) :
     rcases sign with plus | minus
     · obtain ⟨J, L, D, _, _, E, N, M, _⟩ :=
         quadraticPrimeDecomposition_split (degree b) mono root hp (disc.symm ▸ plus)
-      have F := signedSplit s b B S hp D N M E; rw [splitWeight hp D N M E]
+      have F := signedSplit s b B S hp N M E; rw [splitWeight hp D N M E]
       by_cases c0 : f0 p
       · rw [ite_eq_left c0, F.1.mp c0]
       rw [ite_eq_right c0]; by_cases c2 : f2 p
