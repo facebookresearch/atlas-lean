@@ -22,9 +22,10 @@ $$
 
 ## Expansion
 
-- Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (stated without proof in Siegel and Yao, 2025, Section 1.1).
-- Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (used without proof in Siegel and Yao, 2025, Section 1.1).
+- Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (stated without proof in Siegel and Yao, 2023, arXiv:2312.13224v1, Section 1.1).
+- Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (used without proof in Siegel and Yao, 2023, arXiv:2312.13224v1, Section 1.1).
 
 ## Sources
 
 - K. Siegel and Y. Yao, "On symplectic packing problems in higher dimensions", *Math. Ann.* 392 (2025), 5361–5392, <https://doi.org/10.1007/s00208-025-03221-7>. Authors' version: arXiv:2312.13224v1, <https://arxiv.org/abs/2312.13224>. Locator: arXiv:2312.13224v1, Section 1.1, volume-obstruction paragraph immediately preceding Theorem 1.1.
+- arXiv:2312.13224v1 (2023), read; published as K. Siegel and Y. Yao, *Math. Ann.* 392 (2025), 5361–5392.
