@@ -24,18 +24,18 @@ of two generators is a generator.
 - [Small singular chains for a cover](small-singular-chains.md): use excision for the relative cochains and the open sets specifying their supports.
 - [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md): the groups of the punctured pairs reduce to the cohomology of spheres.
 - [The Eilenberg–Zilber theorem](eilenberg-zilber-theorem.md): the relative cross product is induced by the chain comparison for products.
+- [Relative cohomology Künneth isomorphism for CW pairs](part-01/relative-cohomology-kunneth-cw-pairs.md)
+- [Cross products of mod-two cubical cohomology generators](part-01/cubical-cohomology-generator-cross-product.md)
 
 ## Expansion
 
-Construct the relative cup product for two open relative subspaces
-using small chains on their union. Compare the punctured pairs by
-excision and radial retraction with the cubes $(I^d,\partial I^d)$.
-In the cubical pairs, pass to spheres by collapsing the boundaries,
-or use the relative Künneth formula for the two finite CW pairs.
-Each factor has one free relative cohomology group, in top degree,
-so the exterior product identifies the tensor of the generators
-with a generator in total top degree. Check that the comparison
-commutes with the projection pullbacks and the relative products.
+- Define, for open subsets $A,B$ of a space $X$, the relative [cup product](cup-product.md) $H^k(X,A;R)\times H^\ell(X,B;R)\to H^{k+\ell}(X,A\cup B;R)$ as the map induced by the cup product of a cochain vanishing on chains in $A$ with one vanishing on chains in $B$, through the cochains vanishing on sums of chains in $A$ and chains in $B$ (Hatcher, 2002, Section 3.2, p. 209).
+- Prove that for open $A,B\subseteq X$ the cochains vanishing on sums of chains in $A$ and chains in $B$ compute $H^\ast(X,A\cup B;R)$, using [small singular chains](small-singular-chains.md) (Hatcher, 2002, Section 3.2, pp. 209–210).
+- Prove that excision and radial retraction identify $H^d(P_d;\mathbb Z)$ with $H^d(I^d,\partial I^d;\mathbb Z)$ for $d>0$ (not covered in Hatcher, 2002, Section 3.2).
+- Prove that $H^*(I^d,\partial I^d;\mathbb Z)$ is concentrated in degree $d$, where it is free of rank one, for $d>0$ (not covered in Hatcher, 2002, Section 3.2).
+- Prove that the [relative Künneth isomorphism](part-01/relative-cohomology-kunneth-cw-pairs.md) applied to the two finite cubical CW pairs with integral coefficients sends the tensor of two top-degree generators to a generator (not covered in Hatcher, 2002, Section 3.2).
+- Prove that the boundary-collapse [quotient maps](../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-map-topological.md) $I^a\to S^a$ and $I^b\to S^b$ identify the cross product in the [mod-two cubical generator calculation](part-01/cubical-cohomology-generator-cross-product.md) with $H^a(S^a;\mathbb Z/2\mathbb Z)\times H^b(S^b;\mathbb Z/2\mathbb Z)\to H^{a+b}(S^a\times S^b;\mathbb Z/2\mathbb Z)$ (Hatcher, 2002, Section 3.2, proof of Theorem 3.19).
+- Prove that the punctured-pair-to-cube comparison commutes with coordinate-projection pullbacks and the [relative cup product](cup-product.md) (not covered in Hatcher, 2002, Section 3.2).
 
 ## Sources
 
