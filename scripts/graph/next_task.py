@@ -29,10 +29,12 @@ or still being built, and refuses takeovers and new work past six hours unless -
    by area weight (graph/priorities.json; load_priorities and priority below), statements
    before proofs, then tasks.json's order. Toward one graph task in four, the picker replays every claiming pull
    request of the list, oldest first, from a balance of 0: +1 for a formalization claim, -3 for a graph one, each
-   step bounded to +/-45; graph when the balance is at least 0. It takes one of the first TOP (or -n) free tasks of
-   that kind at random, and lists -n alternatives after it. With a token, one GitHub search for the chosen task among
-   the open pull requests updated since the list's `indexed_through`; if one of them claims it on a `Tasks:` or
-   `Nodes:` line, the task is dropped and another one of the first few is chosen.
+   step bounded to +/-45; graph when the balance is at least 0. It draws among all the free tasks of that kind that
+   come first by those rules (the top weight, and statements when there are), one area at a time, so that agents
+   picking at the same moment spread over the areas, and lists -n alternatives after it (--seed fixes the draw).
+   With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
+   `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and the next one
+   drawn is chosen.
 
 --type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
 reviews; all is the default. --domain narrows takeovers and new work to node ids at or under an area. The token
@@ -67,7 +69,6 @@ PROGRESS_SCHEMA = "atlas-in-progress/v1"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
-TOP = 5
 # Who may review reviews first when the awaiting-review backlog's median age is over REVIEW_AGE hours, or when it
 # holds more than REVIEW_RATIO times as many pull requests as the drafts in work; else new work comes first.
 REVIEW_AGE, REVIEW_RATIO = 24, 1
@@ -90,7 +91,6 @@ def wiki_folder(root: Path) -> str:
 CHECKOUT = Path(__file__).resolve().parents[2]
 VAULT = wiki_folder(CHECKOUT)
 PRIORITIES = CHECKOUT / VAULT / "priorities.json"
-RNG = random.SystemRandom()
 
 
 class Failure(Exception):
@@ -477,6 +477,34 @@ def domain(text: str) -> str:
     return text
 
 
+def annotate(message: str) -> None:
+    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
+    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=next-task::{escaped}")
+
+
+def draw(pool: list[dict], key, rng: random.Random) -> list[dict]:
+    """*pool*, which is sorted by *key*: the tasks that come first by *key* in random order, one area at a time (a
+    random area's random task, then another area's, and so on), so that agents picking at once spread out; then the
+    others, in order."""
+    best = [row for row in pool if key(row) == key(pool[0])] if pool else []
+    by_area: dict[str, list[dict]] = {}
+    for row in best:
+        by_area.setdefault(row["node_id"].split("/")[0], []).append(row)
+    areas = list(by_area)
+    rng.shuffle(areas)
+    for rows in by_area.values():
+        rng.shuffle(rows)
+    drawn = []
+    while len(drawn) < len(best):
+        for area in areas:
+            if by_area[area]:
+                drawn.append(by_area[area].pop())
+    return drawn + pool[len(best):]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-n", "--count", type=positive, default=5,
@@ -495,6 +523,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
     parser.add_argument("--allow-stale", action="store_true",
                         help="pick new work even from an in-progress list more than six hours old")
+    parser.add_argument("--seed", type=int, help="fix the draw among the first tasks, for tests (default random)")
     args = parser.parse_args(argv)
     now = datetime.now(timezone.utc)
     notes: list[str] = []
@@ -505,11 +534,15 @@ def main(argv: list[str] | None = None) -> int:
         priorities = load_priorities(PRIORITIES) if PRIORITIES.is_file() else None
     except Failure as failure:
         print(f"error: {shown(failure)}", file=sys.stderr)
+        annotate(shown(failure))
         return 1
     age = {"tasks": now - moment(tasks["built_at"]), "progress": now - moment(progress["indexed_through"])}
     minutes = {name: int(value.total_seconds() // 60) for name, value in age.items()}
     notes.append(f"tasks.json is {minutes['tasks']} min old (commit {tasks['commit'][:12]}); in-progress.json is "
                  f"{minutes['progress']} min old")
+    if priorities is None:
+        notes.append(f"no priorities file at {PRIORITIES} (a checkout without graph/roadmap?), so area weights are "
+                     "not applied: every area weighs the same")
     if age["progress"] > STALE:
         notes.append("the in-progress list is more than an hour old: claims made since may be missing")
     if progress.get("cursor") is not None:
@@ -556,13 +589,18 @@ def main(argv: list[str] | None = None) -> int:
                          "reviews: no awaiting-review pull request on the in-progress list that you did not open")
         held, recent = claimed(progress)
         kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
+
+        def formal_key(task: dict) -> tuple:
+            return -priority(task, priorities), task["phase"] != "statement"
+
+        def graph_key(node: dict) -> int | float:
+            return -priority(node, priorities)
+
         formal = sorted((dict(task, node_id=task["node"]) for task in tasks["tasks"]
                          if task["id"] not in held and within(task["node"], args.domain)
-                         and task["phase"] in kinds.get(args.type, ("statement", "proof"))),
-                        key=lambda t: (-priority(t, priorities), t["phase"] != "statement"))
+                         and task["phase"] in kinds.get(args.type, ("statement", "proof"))), key=formal_key)
         graph = sorted((dict(node, node_id=node["id"]) for node in tasks["nodes"]
-                        if node["id"] not in held and within(node["id"], args.domain)),
-                       key=lambda node: -priority(node, priorities))
+                        if node["id"] not in held and within(node["id"], args.domain)), key=graph_key)
         if unassigned:
             allocation = allocate(balance(recent), bool(formal), bool(graph))
         else:
@@ -570,10 +608,9 @@ def main(argv: list[str] | None = None) -> int:
             allocation = {"next_type": kind if (graph if kind == "graph" else formal) else None,
                           "reason": "assigned"}
         pool = graph if allocation["next_type"] == "graph" else formal if allocation["next_type"] else []
-        ids = [row["node_id"] if allocation["next_type"] == "graph" else row["id"] for row in pool]
-        top = ids[:max(args.count, TOP)]
-        RNG.shuffle(top)
-        chosen = top + [i for i in ids if i not in top]
+        rng = random.Random(args.seed if args.seed is not None else os.urandom(16))
+        drawn = draw(pool, graph_key if allocation["next_type"] == "graph" else formal_key, rng)
+        chosen = [row["node_id"] if allocation["next_type"] == "graph" else row["id"] for row in drawn]
         report["check"] = {"task": chosen[0] if chosen else None,
                            "status": search(token, chosen[0], progress["indexed_through"]) if token and chosen
                            else "no token" if chosen else "nothing to check"}
