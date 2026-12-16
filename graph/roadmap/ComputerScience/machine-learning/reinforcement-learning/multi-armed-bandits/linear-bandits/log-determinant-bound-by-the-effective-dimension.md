@@ -21,11 +21,9 @@ $$
 - [Hadamard's inequality](../../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/det-le-prod-diag.md)
 
 The source bounds $\log(\det V_T / \det \Lambda)$ by the largest value of $\sum_{i=1}^N \log(1 + t_i/\lambda_i)$ over
-nonnegative $t_1, \dots, t_N$ with sum $T$ (its Lemma 5, p. 6, proved through its Lemma 4, pp. 11–12). The diagonal
-entries of $V_T$ are $\lambda_i + t_i$ with $t_i = \sum_t x_{t,i}^2$ and $\sum_i t_i \le T$, so Hadamard's inequality
-gives the same bound. It then splits the sum at $d$: each of the first $d$ terms is at most $\log(1 + T/\lambda)$, and
-the others add up to at most $T/\lambda_{d+1}$, which is below $d \log(1 + T/\lambda)$ because $d + 1$ fails the
-inequality of the effective dimension (p. 12). When $d = N$ the second sum is empty.
+nonnegative $t_1, \dots, t_N$ with sum $T$ (its Lemma 5, p. 6, proved through its Lemma 4, pp. 11–12). It then
+splits the sum at $d$: each of the first $d$ terms is at most $\log(1 + T/\lambda)$, and the others add up to at most
+$T/\lambda_{d+1}$, which is below $d \log(1 + T/\lambda)$ by the definition of the effective dimension (p. 12).
 
 ## Sources
 

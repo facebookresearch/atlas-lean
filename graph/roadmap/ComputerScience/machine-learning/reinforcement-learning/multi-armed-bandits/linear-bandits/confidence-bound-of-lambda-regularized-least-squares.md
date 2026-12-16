@@ -24,7 +24,9 @@ $$
 ## Depends on
 
 - [Gram matrix of the actions](elliptical-gram.md)
-- [Stochastic linear bandit](stochastic-linear-bandit.md)
+- [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
