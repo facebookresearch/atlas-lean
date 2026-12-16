@@ -24,7 +24,10 @@ $$
 
 ## Expansion
 
-Attach the constant and cosine transform pairs (Lebl, Table 6.1, p. 295), uniqueness for continuous functions of exponential order (Theorem 6.1.3, p. 297), and linearity of the inverse transform (§6.1.3, p. 297).
+- Prove that the Laplace transform of the constant function $1$ is $1/s$ for $s>0$ (Lebl, 2026, §6.1.1, Example 6.1.1, p. 294).
+- Prove that for $\omega>0$ the Laplace transform of $\cos(\omega t)$ is $s/(s^2+\omega^2)$ for $s>0$ (stated without proof in Lebl, 2026, §6.1.1, Table 6.1, p. 295).
+- Prove that the Laplace transform is [linear](../../../../Algebra/modules/linear-map.md): if $f$ and $g$ have Laplace transforms at $s$ and $A,B$ are constants, then $\mathcal L\{Af+Bg\}(s)=A\,\mathcal L\{f\}(s)+B\,\mathcal L\{g\}(s)$ (stated without proof in Lebl, 2026, §6.1.1, Theorem 6.1.1, p. 295).
+- Prove that if $f$ and $g$ are continuous functions of exponential order on $[0,\infty)$ and $\mathcal L\{f\}(s)=\mathcal L\{g\}(s)$ for all $s$ greater than some constant, then $f(t)=g(t)$ for all $t\geq 0$ (stated without proof in Lebl, 2026, §6.1.2, Theorem 6.1.3, p. 297).
 
 ## Sources
 

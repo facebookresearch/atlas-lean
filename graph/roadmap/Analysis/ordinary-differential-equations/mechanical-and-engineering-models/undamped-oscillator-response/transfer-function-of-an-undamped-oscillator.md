@@ -29,7 +29,8 @@ Thus at real $s$ in the domain of the transformed equation, the one-sided Laplac
 
 ## Expansion
 
-Attach the second-derivative transform with its two initial terms (Lebl, §6.2.1, Table 6.2, p. 300) and transform linearity (Theorem 6.1.1, p. 295).
+- Prove that if $g$ is twice continuously differentiable on $[0,\infty)$ and $g$ and $g'$ are of exponential order, then $\mathcal L\{g''\}(s)=s^2\mathcal L\{g\}(s)-s\,g(0)-g'(0)$ for all sufficiently large $s$ (stated without proof in Lebl, 2026, §6.2.1, Table 6.2, p. 300).
+- Prove that the Laplace transform is [linear](../../../../Algebra/modules/linear-map.md): if $f$ and $g$ have Laplace transforms at $s$ and $A,B$ are constants, then $\mathcal L\{Af+Bg\}(s)=A\,\mathcal L\{f\}(s)+B\,\mathcal L\{g\}(s)$ (stated without proof in Lebl, 2026, §6.1.1, Theorem 6.1.1, p. 295).
 
 ## Sources
 
