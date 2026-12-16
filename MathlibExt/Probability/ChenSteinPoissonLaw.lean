@@ -136,33 +136,28 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
   have hu := indicator_mem_Icc A
   -- the partial sums and the tail beyond `k + 1` of the mean of `1_A`, and of the weights
   have htail := (summable_poissonLik_mul hl.le hu).sum_add_tsum_nat_add (k + 2)
-  have hsum := (hasSum_poissonLik l).summable.sum_add_tsum_nat_add (k + 2)
-  rw [(hasSum_poissonLik l).tsum_eq] at hsum
+  have hF : poissonCDF l (k + 1) = poissonCDF l k + poissonLik l (k + 1) :=
+    Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)
+  have hsum : poissonCDF l k + poissonLik l (k + 1) + ∑' i, poissonLik l (i + (k + 2)) = 1 := by
+    have h := poissonCDF_add_tsum l (k + 1)
+    rw [hF] at h
+    exact h
   obtain ⟨hr0, hrG⟩ := tsum_poissonLik_mul_nat_add_mem_Icc hl.le hu (k + 2)
   obtain ⟨hx0, hxF⟩ := sum_range_poissonLik_mul_mem_Icc hl.le hu k
   obtain ⟨he0, he1⟩ := hu (k + 1)
-  have hnum : ∀ (c : ℝ) (m : ℕ),
-      ∑ i ∈ Finset.range m, (A.indicator 1 i - c) * poissonLik l i =
-        ∑ i ∈ Finset.range m, poissonLik l i * A.indicator 1 i -
-          c * ∑ i ∈ Finset.range m, poissonLik l i := fun c m => by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  simp only [poissonSteinSolution]
-  rw [hnum, hnum]
+  rw [poissonSteinSolution_succ, poissonSteinSolution_succ, hF]
   rw [Finset.sum_range_succ (fun i => poissonLik l i * A.indicator 1 i) (k + 1)] at htail ⊢
-  rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at hsum ⊢
   rw [mul_comm (poissonLik l (k + 1)) (A.indicator 1 (k + 1))] at htail ⊢
   set c := ∑' n, poissonLik l n * A.indicator 1 n
   set x := ∑ i ∈ Finset.range (k + 1), poissonLik l i * A.indicator 1 i
-  set F' := ∑ i ∈ Finset.range (k + 1), poissonLik l i
+  set F' := poissonCDF l k
   set G := ∑' i, poissonLik l (i + (k + 2))
   set e := A.indicator (1 : ℕ → ℝ) (k + 1)
   set r := ∑' i, poissonLik l (i + (k + 2)) * A.indicator 1 (i + (k + 2))
   have hc' : c = x + e * poissonLik l (k + 1) + r := htail.symm
   have hE1 : l * F' ≤ (k + 1 : ℕ) * (F' + poissonLik l (k + 1)) := by
     have h := sub_mul_poissonCDF_le hl.le (k + 1)
-    change (l - ((k + 1 : ℕ) : ℝ)) * ∑ i ∈ Finset.range (k + 1 + 1), poissonLik l i ≤ _ at h
-    rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at h
+    rw [hF] at h
     push_cast at h ⊢
     linarith
   have hE2 : ((k + 1 : ℕ) + 1) * G ≤ l * (poissonLik l (k + 1) + G) := by
@@ -170,9 +165,7 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
     push_cast at h ⊢
     linarith
   have hP5 := lam_mul_poissonCDF_le hl.le k
-  change l * F' ≤
-    ((k : ℝ) + 1) * (∑ i ∈ Finset.range (k + 1 + 1), poissonLik l i - poissonLik l 0) at hP5
-  rw [Finset.sum_range_succ (fun i => poissonLik l i) (k + 1)] at hP5
+  rw [hF] at hP5
   have hlK := succ_mul_poissonLik_succ l k
   have hpk : poissonLik l 0 = Real.exp (-l) := by simp [poissonLik]
   rw [← hpk, hc']
@@ -271,8 +264,7 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
           ∫⁻ ω, ‖P[fun ω => (X a ω : ℝ) - (pr P X a).toReal | outsideSumSigma X B a] ω‖ₑ ∂P := by
   set p := (pr P X a).toReal with hp
   have hp0 : 0 ≤ p := ENNReal.toReal_nonneg
-  have hp1 : p ≤ 1 := by
-    rw [hp]; exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using pr_le_one hX.le_one a)
+  have hp1 : p ≤ 1 := toReal_pr_le_one hX.le_one a
   have hofp : ENNReal.ofReal p = pr P X a := ENNReal.ofReal_toReal (pr_ne_top hX.le_one a)
   set N : Ω → ℕ := fun ω => (W X ω).toNat
   set Vf : Ω → ℕ∞ := fun ω => ∑' b : ((B a)ᶜ : Set I), (X b ω : ℕ∞)
@@ -293,8 +285,6 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
   have hX0 : ∀ ω, (0 : ℝ) ≤ X a ω := fun ω => Nat.cast_nonneg _
   have hsplit : ∀ ω, W X ω < ⊤ → N ω = U ω + V ω ∧ U ω = X a ω + Y ω :=
     fun ω hω => toNat_W_split hX.mem a hω
-  have hcast : ∀ s : ℕ∞, ((s.toNat : ℕ) : ℝ≥0∞) ≤ (s : ℝ≥0∞) := fun s =>
-    ENat.toENNReal_le.2 (ENat.natCast_toNat_le_self s)
   -- integrability of the pieces, all bounded
   have iU : Integrable (fun ω => p * (f (N ω + 1) - f (V ω + 1))) P :=
     Integrable.of_bound (measurable_const.mul (hfN1.sub hfV1)).aestronglyMeasurable 2
@@ -330,9 +320,8 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
       ← integral_sub (iN1.const_mul p) iXN]
     congr 1; ext ω; ring
   -- the `b₁` term
-  have hU_le : ∀ ω, (U ω : ℝ≥0∞) ≤ ∑' b : B a, (X b ω : ℝ≥0∞) := fun ω => by
-    refine (hcast _).trans_eq ?_
-    rw [toENNReal_tsum]; simp
+  have hU_le : ∀ ω, (U ω : ℝ≥0∞) ≤ ∑' b : B a, (X b ω : ℝ≥0∞) := fun ω =>
+    natCast_toNat_tsum_le fun b : B a => X b ω
   have hbU : ‖∫ ω, p * (f (N ω + 1) - f (V ω + 1)) ∂P‖ₑ ≤
       ENNReal.ofReal c₁ * (pr P X a * ∑' b : B a, pr P X b) := by
     refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
@@ -358,9 +347,8 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
                 (hX.measurable b)).aemeasurable]
           rfl
   -- the `b₂` term
-  have hY_le : ∀ ω, (Y ω : ℝ≥0∞) ≤ ∑' b : (B a \ {a} : Set I), (X b ω : ℝ≥0∞) := fun ω => by
-    refine (hcast _).trans_eq ?_
-    rw [toENNReal_tsum]; simp
+  have hY_le : ∀ ω, (Y ω : ℝ≥0∞) ≤ ∑' b : (B a \ {a} : Set I), (X b ω : ℝ≥0∞) := fun ω =>
+    natCast_toNat_tsum_le fun b : (B a \ {a} : Set I) => X b ω
   have hbY : ‖∫ ω, (X a ω : ℝ) * (f (V ω + 1) - f (N ω)) ∂P‖ₑ ≤
       ENNReal.ofReal c₁ * ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P := by
     refine (eNorm_integral_le_lintegral_eNorm _).trans ?_

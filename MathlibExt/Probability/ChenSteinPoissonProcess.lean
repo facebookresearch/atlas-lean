@@ -79,17 +79,11 @@ private theorem abs_integral_poissonMeasure_sub_le (r : ℝ≥0) (h : ℕ → �
     (h1 : ∀ n, h n ≤ 1) :
     |∫ n, h n ∂poissonMeasure r - ((1 - r) * h 0 + r * h 1)| ≤ (r : ℝ) ^ 2 := by
   set w : ℕ → ℝ := poissonLik r with hw
-  have hw0 : ∀ n, 0 ≤ w n := poissonLik_nonneg r.2
-  have hsum : HasSum w 1 := hasSum_poissonLik r
-  have hle : ∀ n, w n * h n ≤ w n := fun n => mul_le_of_le_one_right (hw0 n) (h1 n)
-  have hs : Summable fun n => w n * h n :=
-    hsum.summable.of_nonneg_of_le (fun n => mul_nonneg (hw0 n) (h0 n)) hle
-  have hR0 : 0 ≤ ∑' i, w (i + 2) * h (i + 2) := tsum_nonneg fun i => mul_nonneg (hw0 _) (h0 _)
-  have hR1 : ∑' i, w (i + 2) * h (i + 2) ≤ ∑' i, w (i + 2) :=
-    ((summable_nat_add_iff 2).2 hs).tsum_le_tsum (fun i => hle _)
-      ((summable_nat_add_iff 2).2 hsum.summable)
-  have hT := hsum.summable.sum_add_tsum_nat_add 2
-  rw [hsum.tsum_eq] at hT
+  have hu : ∀ n, h n ∈ Set.Icc (0 : ℝ) 1 := fun n => ⟨h0 n, h1 n⟩
+  have hs : Summable fun n => w n * h n := summable_poissonLik_mul r.2 hu
+  obtain ⟨hR0, hR1⟩ : ∑' i, w (i + 2) * h (i + 2) ∈ Set.Icc 0 (∑' i, w (i + 2)) :=
+    tsum_poissonLik_mul_nat_add_mem_Icc r.2 hu 2
+  have hT : ∑ i ∈ Finset.range 2, w i + ∑' i, w (i + 2) = 1 := poissonCDF_add_tsum r 1
   have hint : ∫ n, h n ∂poissonMeasure r = ∑' n, w n * h n := by
     rw [integral_poissonMeasure]
     rfl
@@ -365,8 +359,10 @@ private theorem lintegral_resample_le {Ω I : Type*} [MeasurableSpace Ω] [Count
     Measurable.lintegral_prod_right'
       (hg.comp (measurable_update'.comp ((hx.comp measurable_fst).prodMk measurable_snd)))
   have hF1 : ∀ ω, ∫⁻ j, g (Function.update (fun a => X a ω) k j)
-      ∂poissonMeasure (pr P X k).toNNReal ≤ 1 := fun ω =>
-    (lintegral_mono fun j => hg1 _).trans (by simp)
+      ∂poissonMeasure (pr P X k).toNNReal ≤ 1 := fun ω => by
+    have h := lmarginal_le_one (fun a => poissonMeasure (pr P X a).toNNReal) {k} hg1
+      (fun a => X a ω)
+    rwa [lmarginal_singleton] at h
   have hgx : Measurable fun ω => g (fun a => X a ω) := hg.comp hx
   have e0 : ∫⁻ ω, g (fun a => X a ω) ∂P =
       ENNReal.ofReal (∫ ω, (g (fun a => X a ω)).toReal ∂P) := by
@@ -410,8 +406,8 @@ private theorem lintegral_lmarginal_le {Ω I : Type*} [MeasurableSpace Ω] [Coun
   | insert k S hk ih =>
     have hg : Measurable (∫⋯∫⁻_S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) :=
       hf.lmarginal _
-    have hg1 : ∀ z, (∫⋯∫⁻_S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) z ≤ 1 := fun z =>
-      (lintegral_mono fun y => hf1 _).trans (by simp)
+    have hg1 : ∀ z, (∫⋯∫⁻_S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) z ≤ 1 :=
+      lmarginal_le_one _ S hf1
     have hins : ∀ z, (∫⋯∫⁻_insert k S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) z =
         ∫⁻ j, (∫⋯∫⁻_S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) (Function.update z k j)
           ∂poissonMeasure (pr P X k).toNNReal :=

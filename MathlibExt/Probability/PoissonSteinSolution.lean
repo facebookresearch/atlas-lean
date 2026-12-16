@@ -40,9 +40,11 @@ bound on the size of the solution in Lemma 1 of Arratia, Goldstein and Gordon.
   (`poissonCDF` for the partial sums).
 * `Stirling.factorial_le_exp_one_mul_sqrt_mul_div_pow`: the upper Stirling bound
   `n! ≤ e √n (n / e)^n` for `n ≥ 1`.
+* `poissonCDF_add_tsum`: `P(Z ≤ k) + P(Z > k) = 1`, for every real `r`.
 * `sub_mul_poissonCDF_le`, `sub_mul_tsum_poissonLik_le`: for `Z` Poisson of mean `r ≥ 0`,
   `(r - k) P(Z ≤ k) ≤ r P(Z = k)` and `(k + 1 - r) P(Z > k) ≤ r P(Z = k)`.
 * `poissonCDF_mul_tsum_le`: `P(Z ≤ k) P(Z > k) ≤ (1 ∧ 1.4 r^{-1/2}) r P(Z = k)`.
+* `poissonSteinSolution_succ`: `f(x + 1) = (∑_{v ≤ x} w(v) u(v) - E u(Z) P(Z ≤ x)) / (r P(Z = x))`.
 * `poissonSteinSolution_eq`: the solution satisfies the Stein equation.
 * `abs_poissonSteinSolution_le`: `|f| ≤ 1 ∧ 1.4 r^{-1/2}` for `u` with values in `[0, 1]`.
 
@@ -145,10 +147,15 @@ end Weights
 
 section Tails
 
-/-- `P(Z ≤ x) + P(Z > x) = 1`. -/
-private theorem poissonCDF_add_tsum (r : ℝ) (x : ℕ) :
-    poissonCDF r x + ∑' v, poissonLik r (v + (x + 1)) = 1 := by
-  change ∑ v ∈ range (x + 1), poissonLik r v + _ = 1
+/-- **The two tails of the Poisson law add up to one.** For every real number $r$ and every natural
+number $k$, with $w_r(n) = e^{-r} r^n / n!$ and $F_r(k) = \sum_{n = 0}^{k} w_r(n)$,
+
+$$F_r(k) + \sum_{n > k} w_r(n) = 1;$$
+
+for $r \ge 0$ this is $P(Z \le k) + P(Z > k) = 1$ for $Z$ Poisson of mean $r$. -/
+theorem poissonCDF_add_tsum (r : ℝ) (k : ℕ) :
+    poissonCDF r k + ∑' n, poissonLik r (n + (k + 1)) = 1 := by
+  change ∑ n ∈ range (k + 1), poissonLik r n + _ = 1
   rw [(hasSum_poissonLik r).summable.sum_add_tsum_nat_add, (hasSum_poissonLik r).tsum_eq]
 
 /-- `r P(Z ≤ x) = E(Z; Z ≤ x) + r P(Z = x)`. -/
@@ -403,6 +410,25 @@ noncomputable def poissonSteinSolution (r : ℝ) (u : ℕ → ℝ) : ℕ → ℝ
   | x + 1 => (∑ v ∈ range (x + 1), (u v - ∑' n, poissonLik r n * u n) * poissonLik r v) /
       (r * poissonLik r x)
 
+/-- **The solution of the Poisson Stein equation, through the distribution function.** For a real
+number $r$, a function $u$ from the natural numbers to the real numbers and a natural number $x$,
+let $w_r(n) = e^{-r} r^n / n!$, let $\bar u = \sum_{n \ge 0} w_r(n) \, u(n)$, where a family that
+is not summable has sum $0$, and let $F_r(x) = \sum_{v = 0}^{x} w_r(v)$. The function $f$ with
+$f(0) = 0$ and $f(x + 1) = (r \, w_r(x))^{-1} \sum_{v = 0}^{x} (u(v) - \bar u) \, w_r(v)$ satisfies
+
+$$f(x + 1) = \frac{\sum_{v = 0}^{x} w_r(v) \, u(v) - \bar u \, F_r(x)}{r \, w_r(x)},$$
+
+where division by $0$ gives $0$. -/
+theorem poissonSteinSolution_succ (r : ℝ) (u : ℕ → ℝ) (x : ℕ) :
+    poissonSteinSolution r u (x + 1) =
+      (∑ v ∈ range (x + 1), poissonLik r v * u v - (∑' n, poissonLik r n * u n) * poissonCDF r x) /
+        (r * poissonLik r x) := by
+  simp only [poissonSteinSolution]
+  congr 1
+  change _ = _ - _ * ∑ v ∈ range (x + 1), poissonLik r v
+  rw [mul_sum, ← sum_sub_distrib]
+  exact sum_congr rfl fun v _ => by ring
+
 /-- **The Poisson Stein equation.** Let $r > 0$, let $u$ be a function from the natural numbers to
 the real numbers, let $w_r(n) = e^{-r} r^n / n!$ and $\bar u = \sum_{n \ge 0} w_r(n) \, u(n)$,
 where a family that is not summable has sum $0$, and let $f$ be the function with $f(0) = 0$ and
@@ -428,10 +454,10 @@ theorem poissonSteinSolution_eq {r : ℝ} (hr : 0 < r) (u : ℕ → ℝ) (x : �
     push_cast
     ring
 
-/-- `|∑_{v ≤ x} (u(v) - E u(Z)) P(Z = v)| ≤ P(Z ≤ x) P(Z > x)` for `u` with values in `[0, 1]`. -/
+/-- `|E(u(Z); Z ≤ x) - E u(Z) P(Z ≤ x)| ≤ P(Z ≤ x) P(Z > x)` for `u` with values in `[0, 1]`. -/
 private theorem abs_sum_range_sub_mul_le {r : ℝ} (hr : 0 ≤ r) {u : ℕ → ℝ}
     (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (x : ℕ) :
-    |∑ v ∈ range (x + 1), (u v - ∑' n, poissonLik r n * u n) * poissonLik r v| ≤
+    |∑ v ∈ range (x + 1), poissonLik r v * u v - (∑' n, poissonLik r n * u n) * poissonCDF r x| ≤
       poissonCDF r x * ∑' v, poissonLik r (v + (x + 1)) := by
   have hm := ((summable_poissonLik_mul hr hu).sum_add_tsum_nat_add (x + 1)).symm
   set a := ∑ v ∈ range (x + 1), poissonLik r v * u v with ha_def
@@ -443,15 +469,8 @@ private theorem abs_sum_range_sub_mul_le {r : ℝ} (hr : 0 ≤ r) {u : ℕ → �
   have hb0 : 0 ≤ b := (tsum_poissonLik_mul_nat_add_mem_Icc hr hu (x + 1)).1
   have hbT : b ≤ T := (tsum_poissonLik_mul_nat_add_mem_Icc hr hu (x + 1)).2
   have hQT : F + T = 1 := poissonCDF_add_tsum r x
-  have hN : ∑ v ∈ range (x + 1), (u v - ∑' n, poissonLik r n * u n) * poissonLik r v =
-      a * T - b * F := by
-    have e : ∑ v ∈ range (x + 1), (u v - ∑' n, poissonLik r n * u n) * poissonLik r v =
-        a - (∑' n, poissonLik r n * u n) * F := by
-      change _ = a - (∑' n, poissonLik r n * u n) * ∑ v ∈ range (x + 1), poissonLik r v
-      rw [mul_sum, ← sum_sub_distrib]
-      refine sum_congr rfl fun v _ => ?_
-      ring
-    rw [e, hm]
+  have hN : a - (∑' n, poissonLik r n * u n) * F = a * T - b * F := by
+    rw [hm]
     have : T = 1 - F := by linarith
     rw [this]
     ring
@@ -482,7 +501,7 @@ theorem abs_poissonSteinSolution_le {r : ℝ} (hr : 0 < r) {u : ℕ → ℝ}
     simp only [poissonSteinSolution, abs_zero]
     exact le_min zero_le_one (by positivity)
   | succ x =>
-    simp only [poissonSteinSolution]
+    rw [poissonSteinSolution_succ]
     have hpos := mul_pos hr (poissonLik_pos hr x)
     rw [abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
     exact (abs_sum_range_sub_mul_le hr.le hu x).trans (poissonCDF_mul_tsum_le hr x)

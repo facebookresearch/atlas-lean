@@ -85,6 +85,16 @@ example : (5 ! : ℝ) ≤ exp 1 * √(5 : ℕ) * ((5 : ℕ) / exp 1) ^ 5 :=
 
 /-! ### Tails of the Poisson law -/
 
+/-- With mean `0` all the mass sits at `0`: `P(Z ≤ 0) = 1` and the upper tail is `0`. -/
+example : poissonCDF 0 0 = 1 ∧ ∑' n, poissonLik 0 (n + (0 + 1)) = 0 := by
+  have h := poissonCDF_add_tsum 0 0
+  have h0 : poissonCDF 0 0 = 1 := by simp [poissonCDF]
+  exact ⟨h0, by linarith⟩
+
+/-- For a negative mean, where some weights are negative, the identity still holds: `r = -1`. -/
+example : poissonCDF (-1) 2 + ∑' n, poissonLik (-1) (n + (2 + 1)) = 1 :=
+  poissonCDF_add_tsum (-1) 2
+
 /-- With mean `2` and `k = 1`: `(2 - 1) P(Z ≤ 1) ≤ 2 P(Z = 1)`. -/
 example : ((2 : ℝ) - (1 : ℕ)) * poissonCDF 2 1 ≤ 2 * poissonLik 2 1 :=
   sub_mul_poissonCDF_le zero_le_two 1
@@ -117,6 +127,15 @@ example (r c : ℝ) (x : ℕ) : poissonSteinSolution r (fun _ => c) x = 0 := by
     have hc : ∑' n, poissonLik r n * c = c := by
       rw [tsum_mul_right, (hasSum_poissonLik r).tsum_eq, one_mul]
     simp [poissonSteinSolution, hc]
+
+/-- At `x = 0` the formula through the distribution function reads `f(1) = (u(0) - E u(Z)) / r`,
+as `P(Z ≤ 0) = P(Z = 0)`. -/
+example (r : ℝ) (hr : 0 < r) (u : ℕ → ℝ) :
+    poissonSteinSolution r u 1 = (u 0 - ∑' n, poissonLik r n * u n) / r := by
+  rw [poissonSteinSolution_succ, poissonCDF_zero_right]
+  have h0 : poissonLik r 0 = exp (-r) := by simp [poissonLik]
+  rw [Finset.sum_range_one, h0]
+  field_simp [(exp_pos (-r)).ne']
 
 /-- The mean of the indicator of `{0}` is `e^{-r}`. -/
 private theorem tsum_poissonLik_mul_indicator_zero (r : ℝ) :

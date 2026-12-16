@@ -118,14 +118,6 @@ private theorem exists_stein_coordinate {ι : Type*} [DecidableEq ι] {r : ℝ�
   rw [poissonSteinSolution_eq hr', Function.update_eq_self,
     toReal_lintegral_poissonMeasure r fun n => hg (Function.update w k n)]
 
-private theorem lmarginal_le_one {ι : Type*} [DecidableEq ι] (r : ι → ℝ≥0) (s : Finset ι)
-    {g : (ι → ℕ) → ℝ≥0∞} (hg : ∀ w, g w ≤ 1) (w : ι → ℕ) :
-    (∫⋯∫⁻_s, g ∂fun j => poissonMeasure (r j)) w ≤ 1 := by
-  calc (∫⋯∫⁻_s, g ∂fun j => poissonMeasure (r j)) w
-      ≤ (∫⋯∫⁻_s, (fun _ => (1 : ℝ≥0∞)) ∂fun j => poissonMeasure (r j)) w :=
-        lmarginal_mono (fun w => hg w) w
-    _ = 1 := by simp [lmarginal]
-
 /-- **Stein decomposition.** For `r_j > 0` and `c ≥ 0` with `1 ∧ 1.4 r_j^{-1/2} ≤ c` for every
 `j`, a function `g ≤ 1` on `ℕ^ι` minus its partial Poisson means over the coordinates in `s` is
 `∑_{k ∈ s} (r_k G_k(w + e_k) - w_k G_k(w))` with `|G_k| ≤ c`. -/
@@ -140,7 +132,8 @@ private theorem exists_stein_decomposition {ι : Type*} [DecidableEq ι] [Finite
   | empty => exact ⟨fun _ _ => 0, fun _ _ => by simpa using hc0, fun w => by simp⟩
   | insert k s hk ih =>
     obtain ⟨G, hG, hrep⟩ := ih
-    obtain ⟨Gk, hGk, hstep⟩ := exists_stein_coordinate (hr k) k (lmarginal_le_one r s hg)
+    obtain ⟨Gk, hGk, hstep⟩ :=
+      exists_stein_coordinate (hr k) k (lmarginal_le_one (fun j => poissonMeasure (r j)) s hg)
     refine ⟨Function.update G k Gk, fun j w => ?_, fun w => ?_⟩
     · rcases eq_or_ne j k with rfl | hj
       · simpa using (hGk w).trans (hc j)
@@ -291,8 +284,7 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
   set k := part a
   set p := (pr P X a).toReal with hp_def
   have hp0 : 0 ≤ p := ENNReal.toReal_nonneg
-  have hp1 : p ≤ 1 := by
-    simpa [hp_def] using ENNReal.toReal_mono ENNReal.one_ne_top (pr_le_one hle a)
+  have hp1 : p ≤ 1 := toReal_pr_le_one hle a
   set W := blockSums X part
   set V := farBlockSums X B part a
   set U : Ω → Fin d → ℕ := fun ω => Function.update (W ω) k (W ω k - 1) with hU_def

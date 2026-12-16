@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.ChenSteinConditionalMeans
+public import Mathlib.MeasureTheory.Integral.Marginal
 public import Mathlib.Topology.Instances.ENNReal.ENatENNReal
 
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
@@ -27,19 +28,22 @@ them, and sit in a proved library so that proofs of those statements can use the
 
 The module also proves, in the namespace `ProbabilityTheory.ChenStein`, the facts about the setting
 that those proofs share: a mean `p_α` of a variable with values in `{0, 1}` is at most `1` under a
-measure of total mass `0` or `1` (`pr_le_one`) and finite under a finite measure (`pr_ne_top`), the
-index set of the setting is countable (`BernoulliSetting.countable`), and five facts about sums
-taken in `ℕ∞`: the cast to `ℝ≥0∞` of a sum of elements of `ℕ∞` (`toENNReal_tsum`), the value
-through `ENat.toNat`, as a real number, of a sum of natural numbers (`toNat_tsum_natCast`), the
-measurability, as a function of the sample point, of a countable sum of measurable functions with
-values in `ℕ` (`measurable_tsum_natCast`), and, when these functions have finite total mean, the
-almost sure finiteness of their sum (`ae_tsum_natCast_ne_top`) and the integrability of its value
-through `ENat.toNat` (`integrable_toNat_tsum_natCast`). For a bounded factor `φ` that is
+measure of total mass `0` or `1` (`pr_le_one`, and `toReal_pr_le_one` for its real value) and
+finite under a finite measure (`pr_ne_top`), the index set of the setting is countable
+(`BernoulliSetting.countable`), and six facts about sums taken in `ℕ∞`: the cast to `ℝ≥0∞` of a
+sum of elements of `ℕ∞` (`toENNReal_tsum`), the value through `ENat.toNat`, as a real number, of a
+sum of natural numbers (`toNat_tsum_natCast`) and its bound by the sum taken in `ℝ≥0∞`
+(`natCast_toNat_tsum_le`), the measurability, as a function of the sample point, of a countable
+sum of measurable functions with values in `ℕ` (`measurable_tsum_natCast`), and, when these
+functions have finite total mean, the almost sure finiteness of their sum
+(`ae_tsum_natCast_ne_top`) and the integrability of its value through `ENat.toNat`
+(`integrable_toNat_tsum_natCast`). For a bounded factor `φ` that is
 measurable for a sub-σ-algebra `m`, `|E(φ ψ)| ≤ sup |φ| · E|E(ψ | m)|`
 (`eNorm_integral_mul_le_lintegral_condExp`), the step that brings the conditional means `b₃` and
-`b₃'` into the proofs. Finally, `indexCost P X B α` is the contribution of the index `α` to
-`2 b₁ + 2 b₂ + b₃`, and these contributions add up to `2 b₁ + 2 b₂ + b₃` (`tsum_indexCost`); the
-proofs bound the error made at each index by its contribution.
+`b₃'` into the proofs. A partial integral, against probability measures, of a function with values
+in `[0, 1]` is at most `1` (`lmarginal_le_one`). Finally, `indexCost P X B α` is the contribution of
+the index `α` to `2 b₁ + 2 b₂ + b₃`, and these contributions add up to `2 b₁ + 2 b₂ + b₃`
+(`tsum_indexCost`); the proofs bound the error made at each index by its contribution.
 
 ## References
 
@@ -109,6 +113,15 @@ theorem pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω 
     _ = P Set.univ := by simp
     _ ≤ 1 := prob_le_one
 
+/-- **Means of variables with values in $\{0, 1\}$ are at most one, as real numbers.** Let $P$ be
+a measure on a measurable space $\Omega$ with total mass $0$ or $1$, let $I$ be a set, and let
+$X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in the natural numbers such that
+$X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then every mean
+$p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral, is a real number in $[0, 1]$. -/
+theorem toReal_pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω → ℕ}
+    (hle : ∀ a ω, X a ω ≤ 1) (a : I) : (pr P X a).toReal ≤ 1 :=
+  ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using pr_le_one hle a)
+
 /-- **Means of variables with values in $\{0, 1\}$ are finite.** Let $P$ be a finite measure on a
 measurable space $\Omega$, let $I$ be a set, and let $X_\alpha$, $\alpha \in I$, be functions on
 $\Omega$ with values in the natural numbers such that $X_\alpha(\omega) \le 1$ for every $\alpha$
@@ -163,6 +176,16 @@ theorem toNat_tsum_natCast {ι : Type*} (n : ι → ℕ) :
   rw [h1, h2]
   cases (∑' i, (n i : ℕ∞)) using ENat.recTopCoe <;> simp
 
+/-- **The finite part of a sum of natural numbers is at most the sum.** For a family
+$(n_i)_{i \in \iota}$ of natural numbers, let $N = \sum_i n_i$, taken in
+$\mathbb{N} \cup \{\infty\}$, and let $N'$ be $N$ when $N$ is finite and $0$ when $N = \infty$.
+Then $N' \le \sum_i n_i$, the sum taken in $[0, \infty]$. -/
+theorem natCast_toNat_tsum_le {ι : Type*} (n : ι → ℕ) :
+    (((∑' i, (n i : ℕ∞)).toNat : ℕ) : ℝ≥0∞) ≤ ∑' i, (n i : ℝ≥0∞) :=
+  calc (((∑' i, (n i : ℕ∞)).toNat : ℕ) : ℝ≥0∞) ≤ ((∑' i, (n i : ℕ∞) : ℕ∞) : ℝ≥0∞) :=
+        ENat.toENNReal_le.2 (ENat.natCast_toNat_le_self _)
+    _ = ∑' i, (n i : ℝ≥0∞) := by rw [toENNReal_tsum]; simp
+
 /-- **A countable sum of measurable functions with values in the natural numbers is
 measurable.** Let $\iota$ be a countable set, let $\Omega$ be a measurable space, and let $f_i$,
 $i \in \iota$, be measurable functions on $\Omega$ with values in the natural numbers (every
@@ -210,9 +233,7 @@ theorem integrable_toNat_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Coun
   have h : ∫⁻ ω, ‖((∑' i, (f i ω : ℕ∞)).toNat : ℝ)‖ₑ ∂P ≤ ∫⁻ ω, ∑' i, (f i ω : ℝ≥0∞) ∂P := by
     refine lintegral_mono fun ω => ?_
     rw [Real.eNorm_natCast]
-    calc (((∑' i, (f i ω : ℕ∞)).toNat : ℕ) : ℝ≥0∞) ≤ ((∑' i, (f i ω : ℕ∞) : ℕ∞) : ℝ≥0∞) :=
-          ENat.toENNReal_le.2 (ENat.natCast_toNat_le_self _)
-      _ = ∑' i, (f i ω : ℝ≥0∞) := by rw [toENNReal_tsum]; simp
+    exact natCast_toNat_tsum_le fun i => f i ω
   exact h.trans_lt (by rw [lintegral_tsum fun i => (hm i).aemeasurable]; exact hsum.lt_top)
 
 end ENatSums
@@ -252,34 +273,52 @@ theorem eNorm_integral_mul_le_lintegral_condExp {Ω : Type*} {m mΩ : Measurable
 
 end ConditionalMeans
 
+section Marginals
+
+/-- **A partial integral of a function with values in $[0, 1]$ stays at most one.** Let $\iota$ be
+a set, for each $i \in \iota$ let $\mu_i$ be a probability measure on a measurable space $A_i$,
+let $s$ be a finite subset of $\iota$, and let $g$ be a function on the product
+$\prod_{i \in \iota} A_i$ with values in $[0, \infty]$ and $g \le 1$. For a point $w$ of the
+product,
+
+$$\int g\bigl(w_{s \leftarrow y}\bigr) \, d\Bigl(\bigotimes_{i \in s} \mu_i\Bigr)(y) \le 1,$$
+
+where $w_{s \leftarrow y}$ is the point $w$ with its coordinates in $s$ replaced by those of
+$y \in \prod_{i \in s} A_i$, and the integral is a lower Lebesgue integral. -/
+theorem lmarginal_le_one {ι : Type*} [DecidableEq ι] {A : ι → Type*} [∀ i, MeasurableSpace (A i)]
+    (μ : ∀ i, Measure (A i)) [∀ i, IsProbabilityMeasure (μ i)] (s : Finset ι)
+    {g : (∀ i, A i) → ℝ≥0∞} (hg : ∀ w, g w ≤ 1) (w : ∀ i, A i) :
+    (∫⋯∫⁻_s, g ∂μ) w ≤ 1 :=
+  calc (∫⋯∫⁻_s, g ∂μ) w ≤ (∫⋯∫⁻_s, (fun _ => (1 : ℝ≥0∞)) ∂μ) w := lmarginal_mono (fun w => hg w) w
+    _ = 1 := by simp [lmarginal]
+
+end Marginals
+
 section Coefficients
 
 open WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted (b₁ b₂)
 
-/-- **The contribution of one index to the Chen–Stein coefficients.** Let $P$ be a measure on a
-measurable space $\Omega$, let $I$ be a set, let $X_\beta$, $\beta \in I$, be functions on
-$\Omega$ with values in the natural numbers, with means $p_\beta = \int X_\beta \, dP$, and let
-$B_\beta \subseteq I$ for every $\beta \in I$. For $\alpha \in I$ this is
+/-- **The Chen–Stein cost of one index.** Let $P$ be a measure on a measurable space $\Omega$,
+let $I$ be a set, let $X_\beta$, $\beta \in I$, be functions on $\Omega$ with values in the
+natural numbers, with means $p_\beta = \int X_\beta \, dP$, and let $B_\beta \subseteq I$ for
+every $\beta \in I$. For $\alpha \in I$ this is
 
 $$c_\alpha = 2 \sum_{\beta \in B_\alpha} p_\alpha p_\beta +
 2 \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta) +
 E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert,$$
 
 a number in $[0, \infty]$. Here every mean and every expectation is a lower Lebesgue integral with
-values in $[0, \infty]$; the conditional expectation is taken under $P$, with $p_\alpha$ read as a
-real number ($0$ when $p_\alpha = \infty$), and is $0$ when $X_\alpha - p_\alpha$ is not
-integrable. Summed over $\alpha \in I$, the three terms give $2 b_1$, $2 b_2$ and $b_3$, the
-Chen–Stein coefficients $b_1$, $b_2$ and $b_3$ being the sums over $\alpha \in I$ of
-$\sum_{\beta \in B_\alpha} p_\alpha p_\beta$, of
-$\sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta)$ and of
-$E \lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \rvert$. -/
+values in $[0, \infty]$. The conditional expectation is taken under $P$, with $p_\alpha$ read as a
+real number ($0$ when $p_\alpha = \infty$); it is taken to be $0$ in three degenerate cases: when
+$X_\alpha - p_\alpha$ is not integrable, when some $X_\beta$ with $\beta \notin B_\alpha$ is not
+measurable, and when $P$ is not σ-finite on $\sigma(X_\beta : \beta \notin B_\alpha)$. -/
 noncomputable def indexCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : I → Ω → ℕ)
     (B : I → Set I) (a : I) : ℝ≥0∞ :=
   2 * ∑' b : B a, pr P X a * pr P X b +
     2 * ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P +
     ∫⁻ ω, ‖P[fun ω => (X a ω : ℝ) - (pr P X a).toReal | outsideSigma X B a] ω‖ₑ ∂P
 
-/-- **The contributions of the indices add up to the Chen–Stein coefficients.** Let $P$ be a
+/-- **The Chen–Stein costs of the indices add up to the Chen–Stein coefficients.** Let $P$ be a
 measure on a measurable space $\Omega$, let $I$ be a set, let $X_\alpha$, $\alpha \in I$, be
 functions on $\Omega$ with values in the natural numbers, with means
 $p_\alpha = \int X_\alpha \, dP$, and let $B_\alpha \subseteq I$ for every $\alpha \in I$. Let
@@ -290,11 +329,18 @@ b_2 = \sum_\alpha \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\b
 $$b_3 = \sum_\alpha
 E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert,$$
 
-and for each $\alpha$ let $c_\alpha$ be the sum of the $\alpha$-terms of $2 b_1$, $2 b_2$ and
-$b_3$. Here every mean and every expectation is a lower Lebesgue integral with values in
-$[0, \infty]$; the conditional expectation is taken under $P$, with $p_\alpha$ read as a real
-number ($0$ when $p_\alpha = \infty$), and is $0$ when $X_\alpha - p_\alpha$ is not integrable.
-Then $\sum_{\alpha \in I} c_\alpha = 2 b_1 + 2 b_2 + b_3$. -/
+and for each $\alpha$ let
+
+$$c_\alpha = 2 \sum_{\beta \in B_\alpha} p_\alpha p_\beta +
+2 \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta) +
+E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert.$$
+
+Here every mean and every expectation is a lower Lebesgue integral with values in $[0, \infty]$.
+The conditional expectation is taken under $P$, with $p_\alpha$ read as a real number ($0$ when
+$p_\alpha = \infty$); it is taken to be $0$ in three degenerate cases: when $X_\alpha - p_\alpha$
+is not integrable, when some $X_\beta$ with $\beta \notin B_\alpha$ is not measurable, and when
+$P$ is not σ-finite on $\sigma(X_\beta : \beta \notin B_\alpha)$. Then
+$\sum_{\alpha \in I} c_\alpha = 2 b_1 + 2 b_2 + b_3$. -/
 theorem tsum_indexCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : I → Ω → ℕ)
     (B : I → Set I) : ∑' a, indexCost P X B a = 2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B := by
   simp only [indexCost, b₁, b₂, b₃, tsum_add, ENNReal.tsum_mul_left]
