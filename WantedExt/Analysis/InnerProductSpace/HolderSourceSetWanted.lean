@@ -21,7 +21,7 @@ is the range of `T†`, and the Hölder source set of order `1 / 2` and radius `
 ## References
 
 * H. W. Engl, M. Hanke and A. Neubauer, *Regularization of Inverse Problems*, Kluwer Academic
-  Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62),
+  Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62) (not read; unverified),
   <https://doi.org/10.1007/978-94-009-1740-8>.
 -/
 
@@ -46,7 +46,7 @@ $T^* T$.
 
 Source: H. W. Engl, M. Hanke and A. Neubauer,
 [*Regularization of Inverse Problems*](https://doi.org/10.1007/978-94-009-1740-8), Kluwer
-Academic Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62). -/
+Academic Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62) (not read; unverified). -/
 public theorem_wanted range_adjoint_comp_self_rpow_one_half_eq_range_adjoint (T : H₁ →L[ℂ] H₂) :
     ((T† ∘L T) ^ (1 / 2 : ℝ)).range = (T†).range
 
@@ -59,13 +59,12 @@ $$\{ (T^* T)^{1/2} w : w \in (\ker T)^\perp,\ \|w\| \le E \}
 = \{ T^* v : v \in H_2,\ \|v\| \le E \}.$$
 
 Here $(T^* T)^{1/2}$ is the operator that the continuous functional calculus of the positive
-operator $T^* T$ assigns to $t \mapsto t^{1/2}$ on $[0, \infty)$. The source states this for
-$E > 0$; it does not prove the cases $E \le 0$, where both sides are empty ($E < 0$) or $\{0\}$
-($E = 0$).
+operator $T^* T$ assigns to $t \mapsto t^{1/2}$ on $[0, \infty)$. For $E < 0$ both sides are
+empty, and for $E = 0$ both are $\{0\}$.
 
 Source: H. W. Engl, M. Hanke and A. Neubauer,
 [*Regularization of Inverse Problems*](https://doi.org/10.1007/978-94-009-1740-8), Kluwer
-Academic Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62). -/
+Academic Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62) (not read; unverified). -/
 public theorem_wanted holderSourceSet_one_half (T : H₁ →L[ℂ] H₂) (E : ℝ) :
     T.holderSourceSet (1 / 2) E = T† '' Metric.closedBall 0 E
 

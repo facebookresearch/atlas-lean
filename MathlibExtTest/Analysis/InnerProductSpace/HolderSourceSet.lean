@@ -13,7 +13,7 @@ public import MathlibExt.Analysis.InnerProductSpace.HolderSourceSet
 /-!
 # Tests for Hölder source sets
 
-* Membership unfolds to the set-builder description of the source.
+* Membership unfolds to the set-builder description in the definition's docstring.
 * Non-vacuity: `0` lies in every Hölder source set of nonnegative radius.
 * A negative radius gives the empty set.
 * For the identity operator, whose kernel is trivial and for which `(T† ∘L T) ^ ν` is the
@@ -28,7 +28,8 @@ open scoped InnerProduct
 variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
   [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
 
-/-- Membership in the Hölder source set unfolds to the set-builder description of the source:
+/-- Membership in the Hölder source set unfolds to the set-builder description in the
+definition's docstring:
 `x = (T^* T)^ν w` for some `w ∈ (ker T)ᗮ` with `‖w‖ ≤ E`. -/
 example (T : H₁ →L[ℂ] H₂) (ν E : ℝ) (x : H₁) :
     x ∈ T.holderSourceSet ν E ↔ ∃ w ∈ T.kerᗮ, ‖w‖ ≤ E ∧ x = ((T† ∘L T) ^ ν) w := by
