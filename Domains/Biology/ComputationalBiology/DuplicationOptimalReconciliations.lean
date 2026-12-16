@@ -152,10 +152,11 @@ to the least common ancestor-or-self of the images of its children. Then:
 1. $M$ is a reconciliation;
 2. $M(u) \le f(u)$ for every reconciliation $f$ and every vertex $u$ of $G$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the definition of the
-LCA reconciliation and the remark after it, which state both items for a gene tree whose leaves
-are labelled by species; here the labels are any vertices of $S$, and the proof is derived
-here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the definition of the LCA reconciliation and the
+remark after it, which state both items for a gene tree whose leaves are labelled by species; here
+the labels are any vertices of $S$, and the proof is derived here. -/
 theorem isReconciliation_lca_and_le {M : G → S} (hM : IsLCAReconciliation TG TS lab M) :
     IsReconciliation TG TS lab M ∧
       ∀ f, IsReconciliation TG TS lab f → ∀ u, TS.Le (M u) (f u) :=
@@ -203,11 +204,12 @@ of its two children share an edge. Then $u$ is a duplication under $f$ if and on
 $f(u) \in \{f(u_1), f(u_2)\}$ or some vertex $s$ of $S$ satisfies $f(u_1) \le s$, $f(u_2) \le s$
 and $s < f(u)$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (i), which
-states that an internal vertex $u$ is a duplication under a reconciliation $f$ if and only if
-$f(u) \in \{f(u_1), f(u_2)\}$ or $\mathrm{lca}(f(u_1), f(u_2)) < f(u)$; here $f$ is any map, the
-least common ancestor is replaced by a common ancestor-or-self strictly below $f(u)$, and the proof
-is derived here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (i), which states that an internal vertex $u$
+is a duplication under a reconciliation $f$ if and only if $f(u) \in \{f(u_1), f(u_2)\}$ or
+$\mathrm{lca}(f(u_1), f(u_2)) < f(u)$; here $f$ is any map, the least common ancestor is replaced by
+a common ancestor-or-self strictly below $f(u)$, and the proof is derived here. -/
 theorem isDup_iff {f : G → S} {u c₁ c₂ : G} (hc₁ : c₁ ∈ TG.children u)
     (hc₂ : c₂ ∈ TG.children u) (hne : c₁ ≠ c₂) :
     IsDup TG TS f u ↔ f u = f c₁ ∨ f u = f c₂ ∨
@@ -259,11 +261,12 @@ let $f$ be a reconciliation. If a vertex $u$ of $G$ is not a duplication under $
 
 By contraposition, item 1 says that a vertex $u$ with $f(u) \ne M(u)$ is a duplication under $f$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (iv) and (v),
-which state, for an internal vertex $u$ and reconciliations of a gene tree whose leaves are
-labelled by species, that $f(u) > M(u)$ makes $u$ a duplication and that a vertex that is not a
-duplication satisfies both items; here $u$ may be a leaf, the labels are any vertices of $S$, and
-the proof is derived here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Lemma 1 (iv) and (v), which state, for an internal
+vertex $u$ and reconciliations of a gene tree whose leaves are labelled by species, that
+$f(u) > M(u)$ makes $u$ a duplication and that a vertex that is not a duplication satisfies both
+items; here $u$ may be a leaf, the labels are any vertices of $S$, and the proof is derived here. -/
 theorem eq_lca_and_disjoint_of_not_isDup {M f : G → S} (hM : IsLCAReconciliation TG TS lab M)
     (hf : IsReconciliation TG TS lab f) {u : G} (h : ¬ IsDup TG TS f u) :
     f u = M u ∧ ∀ c₁ ∈ TG.children u, ∀ c₂ ∈ TG.children u, c₁ ≠ c₂ →
@@ -311,10 +314,11 @@ reconciliations with $f'(v) \le f(v)$ for every vertex $v$ of $G$. Then:
 2. $\delta_{f'}(u) = \delta_f(u)$ at every vertex if and only if
    $\mathrm{gd}(f') = \mathrm{gd}(f)$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Theorem 2, whose last
-sentence states both items for two distinct reconciliations of a gene tree whose leaves are
-labelled by species; here $f'$ may equal $f$, the labels are any vertices of $S$, and the proof is
-derived here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Theorem 2, whose last sentence states both items for
+two distinct reconciliations of a gene tree whose leaves are labelled by species; here $f'$ may
+equal $f$, the labels are any vertices of $S$, and the proof is derived here. -/
 theorem dupIndicator_le_of_le {f' f : G → S} (hf' : IsReconciliation TG TS lab f')
     (hf : IsReconciliation TG TS lab f) (hle : ∀ v, TS.Le (f' v) (f v)) :
     (∀ u, dupIndicator TG TS f' u ≤ dupIndicator TG TS f u) ∧
@@ -364,9 +368,11 @@ its two children share an edge. The map $M^*$ sends a vertex $u$ of $G$:
 
 When $u$ has no such $w$, the condition on $s$ is $M(u) \le s$ alone.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of
-$M^*$ before Theorem 5, which defines it recursively from the root of the gene tree for the LCA
-reconciliation $M$; here $M$ is any map, and $M^*$ is given in closed form. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of $M^*$ before Theorem 5, which
+defines it recursively from the root of the gene tree for the LCA reconciliation $M$; here $M$ is
+any map, and $M^*$ is given in closed form. -/
 noncomputable def mStar (TG : RootedBinTree G) (TS : RootedBinTree S) (M : G → S) (u : G) : S :=
   if h : IsDup TG TS M u ∧ ∃ s, IsMStarCandidate TG TS M u s ∧
       ∀ s', IsMStarCandidate TG TS M u s' → TS.Le s' s then
@@ -493,10 +499,11 @@ duplication under $M$, when one exists, and to $M(u)$ otherwise. Then:
 5. every map $g$ from the vertices of $G$ to those of $S$ that satisfies items 1 to 4 in place of
    $M^*$ equals $M^*$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of
-$M^*$ before Theorem 5, which defines $M^*$ by items 1 to 4 for reconciliations of a gene tree
-whose leaves are labelled by species; here the labels are any vertices of $S$, and the proof is
-derived here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of $M^*$ before Theorem 5, which
+defines $M^*$ by items 1 to 4 for reconciliations of a gene tree whose leaves are labelled by
+species; here the labels are any vertices of $S$, and the proof is derived here. -/
 theorem mStar_spec {M : G → S} (hM : IsLCAReconciliation TG TS lab M) :
     (∀ u, ¬ IsDup TG TS M u → mStar TG TS M u = M u) ∧
     (IsDup TG TS M TG.root → mStar TG TS M TG.root = TS.root) ∧
@@ -586,10 +593,11 @@ $\mathrm{gd}(f)$ be the number of duplications under $f$. Then:
 3. a vertex of $G$ is a duplication under $M^*$ if and only if it is one under $M$;
 4. $\mathrm{gd}(M^*) = \mathrm{gd}(M)$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of
-$M^*$ and the proof of Theorem 5, which state items 1 to 4 for reconciliations of a gene tree whose
-leaves are labelled by species; here the labels are any vertices of $S$, and the proof is derived
-here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, the construction of $M^*$ and the proof of Theorem 5,
+which state items 1 to 4 for reconciliations of a gene tree whose leaves are labelled by species;
+here the labels are any vertices of $S$, and the proof is derived here. -/
 theorem isReconciliation_mStar {M : G → S} (hM : IsLCAReconciliation TG TS lab M) :
     IsReconciliation TG TS lab (mStar TG TS M) ∧ (∀ u, TS.Le (M u) (mStar TG TS M u)) ∧
       (∀ u, IsDup TG TS (mStar TG TS M) u ↔ IsDup TG TS M u) ∧
@@ -623,9 +631,11 @@ $f \preceq g$ when $f(u) \le g(u)$ at every vertex $u$ of $G$. Then:
 3. every duplication-optimal reconciliation $g$ such that every duplication-optimal
    reconciliation $f$ with $g \preceq f$ equals $g$ is $M^*$.
 
-Source: T. Wu and L. Zhang, *BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Theorem 5, which states
-items 1 to 3 for reconciliations of a gene tree whose leaves are labelled by species; here the
-labels are any vertices of $S$, and the proof is derived here. -/
+Source: T. Wu and L. Zhang, "Structural properties of the reconciliation space and their
+applications in enumerating nearly-optimal reconciliations between a gene tree and a species tree",
+*BMC Bioinformatics* 12 (Suppl 9) (2011), S7, Theorem 5, which states items 1 to 3 for
+reconciliations of a gene tree whose leaves are labelled by species; here the labels are any
+vertices of $S$, and the proof is derived here. -/
 theorem gdOptimal_iff {M : G → S} (hM : IsLCAReconciliation TG TS lab M) :
     (∀ f, IsReconciliation TG TS lab f →
       ((∀ g, IsReconciliation TG TS lab g → gd TG TS f ≤ gd TG TS g) ↔
