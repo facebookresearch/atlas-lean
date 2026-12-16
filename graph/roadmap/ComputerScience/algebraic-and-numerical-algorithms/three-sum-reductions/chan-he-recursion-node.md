@@ -6,16 +6,6 @@ At a node with finite sets of integers $P, Q, R$ and a positive integer modulus 
 
 If $p + q + r = 0$ with all three light, then $i = p \bmod M$ and $j = q \bmod M$ satisfy $i + j < 2M$ and $i + j \equiv -r \pmod M$, so $i + j \in \{\rho, \rho + M\}$ and $X[i] + Y[j] = Z[i + j]$. Conversely, a sum involving a filler entry $K$ or $4K$ cannot match, since all real entries have absolute value below $K/3$; so a solution reads $p + q = -r$ for light $p, q, r$.
 
-## Depends on
-
-- [Solutions of 3SUM on three sets](three-sum-solutions.md)
-- [Light elements](light-elements.md)
-- [Heavy elements](heavy-elements.md)
-- [Summand array of a Chan-He node](chan-he-summand-array.md)
-- [Target array of a Chan-He node](chan-he-target-array.md)
-- [Convolution-3SUM](convolution-three-sum.md)
-
 ## Sources
 
 - T. M. Chan and Q. He, *Reducing 3SUM to Convolution-3SUM*, SOSA (2020), §4, Cases I and II (p. 4); §§3 and 5 for modular hashing, and Lemma 2.3 (p. 3) for almost-linearity, <https://doi.org/10.1137/1.9781611976014.1>.
-- [`chanHe_recursion_node`](https://github.com/facebookresearch/atlas-lean/blob/8891e1114463720420d60729af2ab0d6a786688d/CSLibExt/Algorithms/Lean/Search/ChanHeRecursionNode.lean#L313-L353), for the exact array construction.
