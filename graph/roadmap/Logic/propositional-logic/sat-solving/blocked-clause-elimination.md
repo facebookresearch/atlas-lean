@@ -6,8 +6,9 @@ with respect to $F$.
 1. Removing a blocked clause from $F$ preserves satisfiability.
 2. If $C \in F$ is blocked with respect to $F$, then every other clause of $F$ blocked with respect to $F$ is blocked with
    respect to $F \setminus \{C\}$.
-3. Consequently *blocked clause elimination*, removing blocked clauses until none is left, is confluent: its result does
-   not depend on the order of removals.
+3. Consequently *blocked clause elimination* is confluent: if each of two sets of clauses arises from $F$ by finitely many
+   removals of a clause blocked with respect to the current set, and no clause of either set is blocked with respect to
+   that set, then the two sets are equal.
 
 ## Sources
 

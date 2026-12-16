@@ -5,5 +5,5 @@ resolvent of $C$ upon $p$ with a clause of $F$ containing $\bar p$ is a tautolog
 
 ## Sources
 
-- B. Kiesl, A. Rebola-Pardo, M. J. H. Heule and A. Biere, "Simulating strong practical proof systems with extended resolution", *Journal of Automated Reasoning* 64:1247–1267, 2020, <https://cca.informatik.uni-freiburg.de/papers/KieslRebolaPardoHeuleBiere-JAR20.pdf>, Section 5: Definition 7 (blocked clauses) and the remark that every blocked clause is a RAT.
+- B. Kiesl, A. Rebola-Pardo, M. J. H. Heule and A. Biere, "Simulating strong practical proof systems with extended resolution", *Journal of Automated Reasoning* 64:1247–1267, 2020, <https://cca.informatik.uni-freiburg.de/papers/KieslRebolaPardoHeuleBiere-JAR20.pdf>, Section 5: Definition 7 (blocked clauses).
 - M. Järvisalo, A. Biere and M. Heule, "Blocked clause elimination", in *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2010)*, LNCS 6015, Springer, 2010, pp. 129–144, <https://fmv.jku.at/papers/JarvisaloBiereHeule-TACAS10.pdf>, Section 4: Definitions 1 and 2 (blocking literals and blocked clauses).
