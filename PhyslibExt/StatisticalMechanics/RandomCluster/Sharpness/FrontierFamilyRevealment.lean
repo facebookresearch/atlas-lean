@@ -148,15 +148,12 @@ section Lattice
 variable {d : ℕ}
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
-set_option linter.unusedDecidableInType false in
 lemma frf_mean_reveal_crossTree_le_connBox {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω)
     {edge : E → Sym2 (Site d)} (hinj : Function.Injective edge)
     {endU endV : E → Site d} (hcoh : ∀ e, edge e = s(endU e, endV e))
     (hadj : ∀ e, (hypercubicLattice d).Adj (endU e) (endV e))
     (o : Site d) (C : Set (Site d)) (k : ℕ) (l : List E) (disc₀ : Finset (Site d))
     (hdisc₀ : ∀ x ∈ disc₀, x ∈ vertexBoundary d k) (i : E)
-    [DecidablePred (fun ω => ConnOpenSet endU endV ω (endU i) (vertexBoundary d k))]
-    [DecidablePred (fun ω => ConnOpenSet endU endV ω (endV i) (vertexBoundary d k))]
     [DecidablePred (fun ω => ConnectedToSet d (liftCfg edge ω) (endU i) (vertexBoundary d k))]
     [DecidablePred (fun ω => ConnectedToSet d (liftCfg edge ω) (endV i) (vertexBoundary d k))] :
     revealmentMu μ (crossTree endU endV o C l disc₀) i
@@ -166,6 +163,7 @@ lemma frf_mean_reveal_crossTree_le_connBox {μ : ConfigSpace E → ℝ} (hμ0 : 
         + Lindeberg.mean μ
           (fun ω => if ConnectedToSet d (liftCfg edge ω) (endV i) (vertexBoundary d k)
                     then (1 : ℝ) else 0) := by
+  classical
   refine (frf_mean_reveal_crossTree_le_connOpen hμ0 endU endV o (vertexBoundary d k) C l disc₀
     hdisc₀ i).trans ?_
   apply add_le_add
