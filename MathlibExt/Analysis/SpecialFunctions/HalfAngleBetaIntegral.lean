@@ -151,6 +151,13 @@ public theorem intervalIntegrable_cos_half_cpow_mul_sin_half_cpow (u v : ℂ)
       volume 0 π :=
   (halfAngle_integrable_and_beta u v hu hv).1
 
+/-- For `-1 < z.re`, the Gamma value `Γ(z / 2 + 1)` is nonzero. -/
+private lemma gamma_half_add_one_ne_zero (z : ℂ) (hz : -1 < z.re) :
+    Complex.Gamma (z / 2 + 1) ≠ 0 :=
+  Complex.Gamma_ne_zero_of_re_pos (by
+    rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]
+    linarith)
+
 -- Legendre duplication in the normalization of the generalized binomial.
 private lemma gamma_half_eq (z : ℂ) (hz : -1 < z.re) :
     Complex.Gamma ((z + 1) / 2) =
@@ -158,8 +165,7 @@ private lemma gamma_half_eq (z : ℂ) (hz : -1 < z.re) :
   have h := Complex.Gamma_mul_Gamma_add_half ((z + 1) / 2)
   rw [show (z + 1) / 2 + 1 / 2 = z / 2 + 1 by ring,
     show 2 * ((z + 1) / 2) = z + 1 by ring, show 1 - (z + 1) = -z by ring] at h
-  have hn : Complex.Gamma (z / 2 + 1) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by
-    rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]; linarith)
+  have hn := gamma_half_add_one_ne_zero z hz
   rw [gammaBinom, show z - z / 2 = z / 2 by ring]
   generalize Complex.Gamma (z / 2 + 1) = a at hn h ⊢
   apply (mul_left_inj' hn).mp
@@ -209,12 +215,8 @@ Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
 public theorem integral_sin_half_cpow (u : ℂ) (hu : -1 < u.re) :
     ∫ x in (0 : ℝ)..Real.pi, ((Real.sin (x / 2) : ℂ)) ^ u =
       (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2) := by
-  have hΓ : Complex.Gamma (u / 2 + 1) ≠ 0 :=
-    Complex.Gamma_ne_zero_of_re_pos (by
-      rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]
-      linarith)
   have hright : gammaBinom (u / 2) 0 = 1 := by
-    simp [gammaBinom, Complex.Gamma_one, hΓ]
+    simp [gammaBinom, Complex.Gamma_one, gamma_half_add_one_ne_zero u hu]
   have hzero : gammaBinom 0 0 = 1 := by simp [gammaBinom, Complex.Gamma_one]
   simpa only [Complex.cpow_zero, one_mul, neg_zero, zero_sub, zero_div, hzero, zero_add, hright,
     inv_one, mul_one] using integral_cos_half_cpow_mul_sin_half_cpow 0 u (by norm_num) hu
@@ -366,16 +368,11 @@ public theorem sum_choose_gammaBinom_convolution (n : ℕ) (v : ℝ) (hv : -1 < 
     _ = _ := by
       have hv' : -1 < (v : ℂ).re := by simpa only [Complex.ofReal_re] using hv
       have hcentral : gammaBinom v ((v : ℂ) / 2) ≠ 0 := by
+        have h := gamma_half_add_one_ne_zero (v : ℂ) hv'
         rw [gammaBinom, show (v : ℂ) - v / 2 = v / 2 by ring]
-        apply div_ne_zero
-        · apply Complex.Gamma_ne_zero_of_re_pos
-          simpa only [Complex.add_re, Complex.ofReal_re, Complex.one_re] using
-            (show 0 < v + 1 by linarith)
-        · have h : Complex.Gamma ((v : ℂ) / 2 + 1) ≠ 0 := by
-            apply Complex.Gamma_ne_zero_of_re_pos
-            simp only [Complex.add_re, Complex.div_ofNat_re, Complex.ofReal_re, Complex.one_re]
-            linarith
-          exact mul_ne_zero h h
+        refine div_ne_zero (Complex.Gamma_ne_zero_of_re_pos ?_) (mul_ne_zero h h)
+        rw [Complex.add_re, Complex.one_re]
+        linarith [hv']
       have hscale : (2 : ℂ) ^ (-(v : ℂ) - v) * Real.pi = c * (2 : ℂ) ^ (2 * n) := by
         dsimp [c]
         rw [← Complex.cpow_natCast (2 : ℂ) (2 * n), mul_right_comm,
