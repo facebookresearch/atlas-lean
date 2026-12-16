@@ -474,6 +474,7 @@ theorem mem_map_conj_iff (g : G) (Δ : Subgroup G) (d : G) :
     d ∈ Δ.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * d * g ∈ Δ := by
   rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
+@[deprecated "Use `Subgroup.mem_normalizer_iff''`." (since := "2026-12-15")]
 theorem mem_iff_of_mem_normalizer (Δ : Subgroup G) {g : G}
     (hg : g ∈ Subgroup.normalizer (Δ : Set G)) (d : G) :
     d ∈ Δ ↔ g⁻¹ * d * g ∈ Δ :=
@@ -485,7 +486,7 @@ def normalizerAct [IsDomain M] (Δ : Subgroup G) :
     ↥(Subgroup.normalizer (Δ : Set G)) →*
       ((FixedPoints.intermediateField Δ : IntermediateField K (FractionRing M)) ≃ₐ[K]
         (FixedPoints.intermediateField Δ : IntermediateField K (FractionRing M))) where
-  toFun n := conjTransport K G M (n : G) Δ Δ (mem_iff_of_mem_normalizer G Δ n.2)
+  toFun n := conjTransport K G M (n : G) Δ Δ (Subgroup.mem_normalizer_iff''.1 n.2)
   map_one' := AlgEquiv.ext fun x => Subtype.ext (one_smul G (x : FractionRing M))
   map_mul' n n' :=
     AlgEquiv.ext fun x => Subtype.ext (mul_smul (n : G) (n' : G) (x : FractionRing M))
@@ -529,7 +530,7 @@ theorem coeffActOf_comm_normalizerAct [IsDomain M] (s : AmbientSemilinearAut K G
         (normalizerAct K G M Δ n x) =
       normalizerAct K G M Δ n
         (AlgebraicCurve.SemilinearAut.toRingAut (AmbientSemilinearAut.coeffActOf Δ s) x) :=
-  coeffActOf_comm_conjTransport K G M s (n : G) Δ Δ (mem_iff_of_mem_normalizer G Δ n.2) x
+  coeffActOf_comm_conjTransport K G M s (n : G) Δ Δ (Subgroup.mem_normalizer_iff''.1 n.2) x
 
 theorem coe_conjTransport_eq_of_le [IsDomain M] (g : G) {Δ₁ Δ₂ Δ₁' Δ₂' : Subgroup G}
     (h12 : Δ₂ ≤ Δ₁)
