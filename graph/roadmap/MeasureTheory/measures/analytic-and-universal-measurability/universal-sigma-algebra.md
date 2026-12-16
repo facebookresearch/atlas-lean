@@ -6,19 +6,7 @@ $$\mathcal U_X = \bigcap_{p \in \mathcal P(X)} \mathcal B_X(p),$$
 
 and a set $E \in \mathcal U_X$ is called *universally measurable*.
 
-If $Y$ is a separable topological space with its Borel σ-algebra $\mathcal B_Y$, $D \in \mathcal U_X$ and $f : D \to Y$, then $f$ is *universally measurable* if $f^{-1}(B)$, regarded as a subset of $X$, lies in $\mathcal U_X$ for every $B \in \mathcal B_Y$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-
-Proof prerequisites:
-
-This page gives a definition; there is no proof.
+Let $Y$ be a separable [topological space](../../../Topology/topological-spaces/topological-space.md) with its Borel σ-algebra $\mathcal B_Y$. For a set $D \subseteq X$ and a map $f : D \to Y$, $f$ is *universally measurable* if $D \in \mathcal U_X$ and $f^{-1}(B)$, regarded as a subset of $X$, lies in $\mathcal U_X$ for every $B \in \mathcal B_Y$.
 
 ## Sources
 
