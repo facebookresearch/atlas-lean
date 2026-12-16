@@ -266,6 +266,7 @@ noncomputable def PeriodicGraph.finiteWitnessBoundaryApprox
   ⋃ x ∈ (S : Set V), Q x ∩
     P.bufferedCylinder n (P.bufferedSetBoundaryEvent ({x} : Set V) n)
 
+omit [Countable V] in
 lemma PeriodicGraph.finiteWitnessBoundaryApprox_isClopen
     (P : PeriodicGraph V) (S : Finset V)
     (Q : V -> Set (ConfigSpace (Sym2 V)))
@@ -277,6 +278,7 @@ lemma PeriodicGraph.finiteWitnessBoundaryApprox_isClopen
   exact (hQ x hx).inter
     (P.bufferedSetBoundaryCylinder_isClopen ({x} : Set V) n)
 
+omit [Countable V] in
 lemma PeriodicGraph.finiteWitnessBoundaryApprox_isIncreasing
     (P : PeriodicGraph V) (S : Finset V)
     (Q : V -> Set (ConfigSpace (Sym2 V)))
@@ -291,6 +293,7 @@ lemma PeriodicGraph.finiteWitnessBoundaryApprox_isIncreasing
       (P.bufferedSetBoundaryEvent_isIncreasing ({x} : Set V) n)
       home hboundary⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.finiteWitnessBoundaryApprox_antitone_from
     (P : PeriodicGraph V) (S : Finset V)
     (Q : V -> Set (ConfigSpace (Sym2 V))) (N : Nat)
@@ -491,6 +494,7 @@ lemma PeriodicPlaneEmbedding.rectTargetConnectionEvent_isClopen
   IsClopen.preimage (isClopen_discrete _)
     (E.continuous_rectRestrict a b c d)
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.rectTargetConnectionEvent_isIncreasing
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (a b c d : Real) (x : V) (T : Set V) :
@@ -539,6 +543,7 @@ lemma PeriodicPlaneEmbedding.mem_rectTargetConnectionEvent_iff
       exact ⟨q.induce (E.rectVertices a b c d) hq⟩
     exact ⟨⟨x, hx⟩, ⟨y, hyRect⟩, rfl, hy, hreach⟩
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.rectSideConnectionEvent_eq_finiteWitnessInfinite
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (a b c d : Real) (S : Finset V) (T : Set V) :

@@ -191,6 +191,7 @@ lemma PeriodicGraph.measurableSet_isTrifurcation
     ((P.measurableSet_twoPointEvent a2 a3).preimage
       (measurable_removeVertex x)).compl
 
+omit [Countable V] in
 lemma PeriodicGraph.isTrifurcation_configTranslate
     (P : PeriodicGraph V) (z : Site 2)
     (omega : ConfigSpace (Sym2 V)) (x : V) :
@@ -301,6 +302,7 @@ lemma PeriodicGraph.fundamentalDomain_mem_orbitBox_zero
   rw [P.mem_orbitBox_iff]
   exact ⟨0, by simp, u, hu, by rw [P.shift_zero]; rfl⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.neighbor_mem_orbitBox_add
     (P : PeriodicGraph V) {n : Nat} {x y : V}
     (hx : x ∈ P.orbitBox n) (hxy : P.graph.Adj x y) :
@@ -360,6 +362,7 @@ lemma PeriodicGraph.orbitShell_subset_source_image
   rw [P.mem_orbitBox_iff]
   exact ⟨z, hzsmall, u, hu, rfl⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitShell_card_le
     (P : PeriodicGraph V) (n c : Nat) :
     (P.orbitShell n c).card <=
@@ -420,6 +423,7 @@ lemma PeriodicGraph.openSubgraph_removeVertex_le
     P.openSubgraph (removeVertex x omega) <= P.openSubgraph omega :=
   P.openSubgraph_mono (removeVertex_le x omega)
 
+omit [Countable V] in
 lemma PeriodicGraph.trifurcation_orbitShell_witnesses
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V))
     (n : Nat) {x : V} (hx : x ∈ P.orbitBox n)
@@ -537,6 +541,7 @@ lemma PeriodicPlaneEmbedding.orbitTrifurcationHubs_card
   rw [E.vertex_shift, E.vertex_shift] at hv
   exact E.period_injective (add_left_cancel hv)
 
+omit [Countable V] in
 /-- The number of trifurcations among the translates of `u` in the box of radius `n` is at most the
 size of the boundary shell. -/
 lemma PeriodicPlaneEmbedding.orbitTrifurcation_count_le_shell
