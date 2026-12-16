@@ -19,19 +19,17 @@ public import Mathlib.Order.Filter.Extr
 A closed economy with finitely many skill types. Its technology is task based: a fraction of the
 tasks each skill can do is automated and done by capital, which gives a Cobb–Douglas aggregate
 production function with capital share `∑ z, α_z η_z`. Households save out of wage and capital
-income, and their wealth is subject to dissipation shocks that arrive at a constant rate: after a
-shock a household consumes its wealth and starts again with no assets, so the time since a
-household's latest shock has an exponential density. A steady state has factor prices equal to
-marginal products, saving policies that maximize lifetime utility, and a capital market that
-clears.
+income. Dissipation shocks hit each household at a constant rate: at a shock it consumes all its
+wealth and starts again with no assets, so the time since a household's latest shock has an
+exponential density. A steady state has factor prices equal to marginal products, saving policies
+that maximize lifetime utility, and a capital market that clears.
 
 ## Main definitions
 
 * `Parameters`, `HouseholdPolicy`, `State`, `FeasiblePolicy`, `ValidParameters` and
   `IsSteadyState`, with the functions `capitalShare`, `output`, `effectiveWealth`, `ageDensity`,
   `wageBill`, `netCapitalShare`, `flowUtility`, `discountedFlowUtility`, `utilityParts` and
-  `lifetimeUtility`: the data and conditions of the model. They have no docstrings, so they get
-  no pages of their own.
+  `lifetimeUtility`: the data and conditions of the model.
 * `taskBasedEconomyWithDissipationShocks`: the shock rule and the steady-state correspondence.
 
 ## Implementation notes
