@@ -28,8 +28,10 @@ The proof reduces Wang's domino problem, following Ollinger's framework for tili
 
 - Prove that from a finite set $W$ of Wang tiles one can construct six polycubes, a meat, a jaw, a filler, a tooth and two links, whose sizes depend on the numbers of tiles and colours of $W$ (Yang and Zhang, 2024, arXiv:2408.02196v1, §3.1, pp. 6–9).
 - Prove that every tiling of $\mathbb{Z}^3$ by these six polycubes uses the meat (Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, p. 10).
-- Prove that in every such tiling each meat is gripped by two jaws, leaving one simulated Wang tile outside them, and the tiling is a vertically two-way infinite stack of identical floors in the pattern of the source's Figure 15 (stated without proof in Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, pp. 10–11).
-- Prove that the gaps of such a stack inside the jaws can always be filled by teeth, and the gaps outside the jaws can be filled by links if and only if the colours encoded on adjacent sides of the simulated Wang tiles agree (stated without proof in Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, p. 11).
+- Prove that in every such tiling each meat is gripped by two jaws from two sides, leaving a single simulated Wang tile outside them (Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, p. 10).
+- Prove that every such tiling is a vertically two-way infinite stack of identical floors, each in the pattern of the source's Figure 15 (stated without proof in Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, pp. 10–11).
+- Prove that the gaps inside the jaws of such a stack can always be filled by teeth (stated without proof in Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, p. 11).
+- Prove that the gaps outside the jaws can be filled by links if and only if the colours encoded on adjacent sides of the simulated Wang tiles agree (stated without proof in Yang and Zhang, 2024, arXiv:2408.02196v1, §3.2, p. 11).
 
 ## Sources
 
