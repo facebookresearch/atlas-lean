@@ -27,7 +27,8 @@ $$
 ## Depends on
 
 - [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md): Bayati–Montanari state evolution tracking the empirical law of AMP iterates
-- [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): replica-symmetric mutual-information potential $i_{\mathrm{RS}}(q; \lambda)$ and Bayes-optimal MMSE $\rho^2 - q_{\mathrm{IT}}^2$
+- [Replica-symmetric mutual-information limit for rank-one matrix estimation](rank-one-matrix-estimation-mutual-information-limit.md): replica-symmetric potential $i_{\mathrm{RS}}(q;\lambda)$ and information-theoretic optimizer $q_{\mathrm{IT}}$
+- [Bayes-optimal matrix MMSE for rank-one estimation](rank-one-matrix-estimation-mmse-limit.md): exact Bayes-optimal error $\rho^2-q_{\mathrm{IT}}^2$ at differentiability points
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): I-MMSE identity $I'_{P_X}(\gamma) = \frac{1}{2}\operatorname{MMSE}_{P_X}(\gamma)$ equating stationarity with $q = F_\lambda(q)$
 - [Spiked Wigner model and the BBP spectral phase transition](spiked-wigner-model-and-bbp-spectral-transition.md): BBP spectral initialization threshold $\lambda = 1$ for zero-mean unit-variance priors
 
@@ -35,7 +36,8 @@ $$
 
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): differentiating $i_{\mathrm{RS}}(q; \lambda)$ to obtain $\frac{\lambda}{2}(q - F_\lambda(q))$
 - [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md): identifying the limiting MSE of Bayes-optimal AMP with $\rho^2 - q_t^2$
-- [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): comparing $q_{\mathrm{AMP}}(\lambda)$ with the global minimizer $q_{\mathrm{IT}}(\lambda)$
+- [Replica-symmetric mutual-information limit for rank-one matrix estimation](rank-one-matrix-estimation-mutual-information-limit.md): comparing $q_{\mathrm{AMP}}(\lambda)$ with the global minimizer $q_{\mathrm{IT}}(\lambda)$
+- [Bayes-optimal matrix MMSE for rank-one estimation](rank-one-matrix-estimation-mmse-limit.md): identifies the information-theoretic optimum with $\rho^2-q_{\mathrm{IT}}(\lambda)^2$
 
 ## Background
 
