@@ -1,4 +1,4 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="website/theme/assets/atlas-mark-dark.svg"><img src="website/theme/assets/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
 
 <p align="center">The Graph of Mathematics to accelerate Science and Engineering</p>
 
@@ -45,7 +45,7 @@ research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
 The pages live in [`graph/`](graph/README.md). The
 [graph rules](docs/graph/rules.md) say how to write them, and
-[the website](docs/infra/website.md) how to build it locally. Nodes can be in
+[the website](web/README.md) how to build it locally. Nodes can be in
 the following stages:
 
 - **To break down.** A topic or a hard result too big for one node. The task
@@ -64,9 +64,10 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests
 and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [CONTRIBUTING.md](CONTRIBUTING.md) draws that route and gives the
-steps, and the [checks guide](docs/infra/checks.md) says what a pull request
-must pass.
+it merges. [Picking work](docs/contributing/picking-work.md) gives the steps,
+[work in progress](docs/infra/work-in-progress.md) shows where each pull
+request stands, and the [GitHub CI guide](docs/infra/github-ci.md) says what a pull
+request must pass.
 [Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
