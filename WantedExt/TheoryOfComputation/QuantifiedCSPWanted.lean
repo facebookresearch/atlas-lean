@@ -53,10 +53,11 @@ public theorem_wanted qcsp_mem_pspace (A : FinRelStruct) (hA : TemplateWellForme
 /-- **The QCSP of the Boolean 3-clause relations is PSPACE-complete.** Let $\Gamma_3$ be the
 template on the domain $\{0, 1\}$ whose eight ternary relations are the
 sets $\{0, 1\}^3 \setminus \{t\}$ for $t \in \{0, 1\}^3$, the sets of satisfying assignments of
-the eight 3-clauses on three variables; an instance of $\mathrm{QCSP}(\Gamma_3)$ is thus a
-quantified Boolean formula whose matrix is a conjunction of 3-clauses. Then
-$\mathrm{QCSP}(\Gamma_3)$ lies in the class PSPACE of decision
-problems, and every decision problem in PSPACE has a polynomial-time many-one reduction to it.
+the eight 3-clauses on three variables; listing $\{0, 1\}^3$ in lexicographic order as
+$t_0, \dots, t_7$, the relation symbol $k$ carries $\{0, 1\}^3 \setminus \{t_k\}$. An instance of
+$\mathrm{QCSP}(\Gamma_3)$ is thus a quantified Boolean formula whose matrix is a conjunction of
+3-clauses. Then $\mathrm{QCSP}(\Gamma_3)$ lies in the class PSPACE of decision problems, and
+every decision problem in PSPACE has a polynomial-time many-one reduction to it.
 
 Source: D. Zhuk and B. Martin, *QCSP Monsters and the Demise of the Chen Conjecture*,
 read as arXiv:1907.00239v4 (§1, p. 1, which states the PSPACE-completeness of Quantified
