@@ -21,7 +21,7 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 
 ## Expansion
 
-- Prove that every [automorphism](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $S_6$ maps $T$ onto $T$ or onto $U$ (McCammond, 2014, §1 and Lemma 2).
+- Prove that every [automorphism](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $S_6$ maps $T$ onto $T$ or onto $U$ (McCammond, 2014, Lemma 2).
 
 ## Sources
 

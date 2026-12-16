@@ -15,7 +15,6 @@ For any bijection $b:\mathcal C\to X$, the automorphism $g\mapsto b\circ\rho(g)\
 - [Admissible triangle divisions](admissible-triangle-divisions.md)
 - [Symmetric group: the group of permutations of a set](../symmetric-group.md)
 - [Outer automorphism group](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md)
-- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
@@ -26,11 +25,12 @@ For any bijection $b:\mathcal C\to X$, the automorphism $g\mapsto b\circ\rho(g)\
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../../permutation-groups/symmetric-groups/order-of-alternating-group.md)
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md)
 - [Alternating group on a finite set](../../../permutation-groups/symmetric-groups/alternating-group.md)
+- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
 
 ## Expansion
 
-- Prove that the transposition $(12)$ acts on $\mathcal C$ as a product of three disjoint transpositions (Howard, Millson, Snowden and Vakil, 2008, §1.2).
-- Prove that the $3$-cycle $(123)$ in the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ acts nontrivially on $\mathcal C$ (Howard, Millson, Snowden and Vakil, 2008, §1.1).
+- Prove that the transposition $(12)$ acts on $\mathcal C$ as a product of three disjoint transpositions (stated without proof in Howard, Millson, Snowden and Vakil, 2008, §1.2).
+- Prove that the $3$-cycle $(123)$ in the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ acts nontrivially on $\mathcal C$ (stated without proof in Howard, Millson, Snowden and Vakil, 2008, §1.1).
 
 ## Sources
 
