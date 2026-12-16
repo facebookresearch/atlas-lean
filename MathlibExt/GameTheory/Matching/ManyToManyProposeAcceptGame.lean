@@ -37,7 +37,7 @@ sets of firms, and a worker and a firm are matched when each proposed the other.
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read).
+  Theoretical Economics 1 (2006), 233–273 (not read; unverified).
 -/
 
 @[expose] public section
@@ -83,11 +83,10 @@ strategy profile $(\eta^*, \xi^*)$ is a subgame-perfect Nash equilibrium of $\Ga
   $A \cap \{w : f \in \xi^*_w(A, \eta^*_{-f})\}$ at the profile $(A, \eta^*_{-f})$, in which $f$
   proposes $A$ and every other firm $g$ proposes $\eta^*_g$, for every finite set $A \subseteq W$.
 
-Source: introduced here, for the game $\Gamma(P)$ and its subgame-perfect Nash equilibria of F.
-Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*, Theoretical
-Economics 1 (2006), 233–273, Section 7 on pp. 248–249 (the published version, open access, the
-version read), which are stated there for finite sets of workers and firms with strict preferences
-over sets of partners. -/
+Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
+Theoretical Economics 1 (2006), 233–273, Section 7, pp. 248–249 (not read; unverified), where the
+game $\Gamma(P)$ and its subgame-perfect Nash equilibria are defined for finite sets of workers and
+firms with strict preferences over sets of partners. -/
 def Market.IsProposeAcceptEquilibrium (m : Market W F) (η : F → Finset W)
     (ξ : W → (F → Finset W) → Finset F) : Prop :=
   (∀ (ν : F → Finset W) (w : W) (A : Finset F), (∀ f ∈ A, w ∈ ν f) →
