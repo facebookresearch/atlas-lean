@@ -60,8 +60,8 @@ private theorem shadowPrices_dotProduct (χ : Matrix (Fin 1) (Fin 1) ℝ) (v : F
 
 -- The data are an equilibrium of the general construction for every wedge `χ ≥ -1`.
 private theorem isEquilibrium_oneSector (χ : Matrix (Fin 1) (Fin 1) ℝ) (hχ : -1 ≤ χ 0 0) :
-    (DistortedEquilibriumSpecification.ofPrimitives 1 oneSectorFinal 1 oneSectorTech χ).IsEquilibrium
-      oneSectorData := by
+    (DistortedEquilibriumSpecification.ofPrimitives 1 oneSectorFinal 1 oneSectorTech
+      χ).IsEquilibrium oneSectorData := by
   have hleast : IsLeast ((fun v => shadowPrices χ oneSectorData 0 ⬝ᵥ v) ''
       unitRequirement 1 oneSectorTech 0) 1 := by
     refine ⟨⟨Fin.cons 1 0, ⟨?_, ?_⟩, ?_⟩, ?_⟩

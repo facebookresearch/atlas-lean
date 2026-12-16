@@ -97,26 +97,37 @@ def shadowPrices {S : ℕ} (χ : Matrix (Fin S) (Fin S) ℝ)
     (e : EquilibriumData S) (i : Fin S) : Fin (S + 1) → ℝ :=
   Fin.cons e.W (fun j => (1 + χ i j) * e.P j)
 
-/-- **The distorted-equilibrium specification of arbitrary primitives.** Given labor supply `L`,
-a final-good technology `F`, productivities `z`, sector technologies `Fi` and wedges `χ`, with no
-assumption on any of them, `e` is an equilibrium when:
-* the wage is positive and all quantities are nonnegative;
-* final output is `F` of the final uses, and each sector's output is `z i` times `Fi i` of its labor
-  and intermediate inputs;
-* each sector's price is its least unit cost at the input prices `shadowPrices χ e i`, attained by
-  a unit bundle that its actual inputs scale;
-* the final-good price is one: some nonnegative bundle `v` with `F v = 1` costs exactly one, no
-  nonnegative bundle with `F u = 1` costs less, and the final uses are `Y • v`;
-* goods and labor markets clear, consumption is `W * L`, and the wedge payments equal `Y - W * L`.
+/-- **The distorted-equilibrium specification of arbitrary primitives.** There are finitely many
+sectors $i, j = 1, \dots, S$, labor supply $L$, a final-good technology $F$, sector technologies
+$F_i$, productivities $z_i$ and wedges $\chi_{ij}$, with no condition on any of them. A candidate
+equilibrium consists of goods prices $P_i$, a wage $W$, outputs $Q_i$, labor inputs $L_i$,
+intermediate inputs $M_{ij}$ (good $j$ used by sector $i$), final uses $Y_i$, final output $Y$
+and consumption $C$. Sector $i$ buys labor and goods at the shadow prices
+$(W, ((1 + \chi_{ij}) P_j)_j)$.
 
-The derived data of `e` are the cost shares `Ω`, labor shares `ωL`, final-use shares `β` and
-sales-to-income ratios `γ`, the log elasticities `sigma` and `σL` of each sector technology in its
-positive inputs (zero at a zero input), the influence vector `β (1 - sigma)⁻¹` when
-`1 - sigma` is invertible (`none` otherwise), centrality `ξ i = μ i / γ i`, and the demand
-shares `Ωhat` and `ωFhat`. Divisions are real divisions.
+The candidate is an equilibrium when $W > 0$ and all quantities are nonnegative;
+$Y = F(Y_1, \dots, Y_S)$ and $Q_i = z_i F_i(L_i, M_{i1}, \dots, M_{iS})$; each $P_i$ is the least
+cost, at sector $i$'s shadow prices, of a nonnegative bundle $u$ with $z_i F_i(u) \ge 1$, attained
+by a bundle $u$ with $(L_i, M_{i1}, \dots, M_{iS}) = Q_i u$; there is a nonnegative bundle $v$
+with $F(v) = 1$ and $P \cdot v = 1$ such that $P \cdot u \ge 1$ for every nonnegative $u$ with
+$F(u) = 1$, and $(Y_j)_j = Y v$; $Q_j = Y_j + \sum_i M_{ij}$ and $L = \sum_i L_i$; $C = W L$;
+and $\sum_i \sum_j \chi_{ij} P_j M_{ij} = Y - W L$.
 
-Source: derived here, by restating the conditions of `distortedEquilibrium` without its
-assumptions on the primitives. -/
+The derived data of a candidate are the shares $\Omega_{ij} = P_j M_{ij} / (P_i Q_i)$,
+$\omega^L_i = W L_i / (P_i Q_i)$, $\beta_j = P_j Y_j / Y$ and $\gamma_i = P_i Q_i / (W L)$; the
+production elasticities $\sigma_{ij}$ and $\sigma^L_i$, the derivatives of $\log F_i$ with
+respect to the logarithm of the input $M_{ij}$ or $L_i$, computed by replacing that input by $e^t$
+and differentiating at its logarithm, and zero at a zero input; the influence vector
+$\mu^{\top} = \beta^{\top} (I - \Sigma)^{-1}$, where $\Sigma = (\sigma_{ij})$, when
+$\det(I - \Sigma) \ne 0$; the centrality $\xi_i = \mu_i / \gamma_i$ when influence is defined
+(influence and centrality are undefined otherwise); and the demand shares
+$\hat\Omega_{ij} = M_{ij} / Q_j$ and $\hat\omega^F_j = Y_j / Q_j$.
+
+A division by zero gives zero. A derivative is zero at a point where the function is not
+differentiable, and the logarithm has $\log 0 = 0$ and $\log x = \log |x|$ for $x < 0$.
+
+Source: derived here, by restating the conditions of the page "Distorted equilibrium" without
+its assumptions on the primitives. -/
 noncomputable def DistortedEquilibriumSpecification.ofPrimitives {S : ℕ} (L : ℝ)
     (F : (Fin S → ℝ) → ℝ) (z : Fin S → ℝ) (Fi : Fin S → (Fin (S + 1) → ℝ) → ℝ)
     (χ : Matrix (Fin S) (Fin S) ℝ) : DistortedEquilibriumSpecification S where
