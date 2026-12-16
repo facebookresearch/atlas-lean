@@ -4,7 +4,7 @@ For $x_1,x_2\in\mathbb R^3$ and $\gamma\in\mathbb R$, consider $H=-\Delta_{x_1}-
 
 $$y_1=(x_1+x_2)/\sqrt2,\qquad y_2=(x_2-x_1)/\sqrt2,$$
 
-the unitary change of variables turns $H$ into
+define $(U\psi)(y_1,y_2)=\psi((y_1-y_2)/\sqrt2,(y_1+y_2)/\sqrt2)$. This unitary on $L^2(\mathbb R^6)$ maps $H^2(\mathbb R^6)$ onto itself. On that domain $UHU^{-1}$ equals
 
 $$-\Delta_{y_1}+\left(-\Delta_{y_2}-\frac{\gamma}{\sqrt2\,|y_2|}\right).$$
 

@@ -8,6 +8,7 @@ Essential spectrum here means the spectrum after removal of isolated eigenvalues
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Orthogonal coordinate split for two Coulomb particles](orthogonal-coordinate-split-for-two-coulomb-particles.md)
 - [Densely defined Hilbert operators and their adjoints](../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
