@@ -20,5 +20,5 @@ Related reading: [Algebraically independent family](../transcendence-bases-and-t
 
 ## Sources
 
-- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), version 5.10 (September 2022), §9, Example 9.1(a), Remark 9.2, and Lemmas 9.3 and 9.6, pp. 113–115.
+- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), version 5.10 (September 2022), §9, Example 9.1(a) and Remark 9.2, p. 113.
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, §1, (1.3), p. 2, and Proposition (1.8), p. 4.
