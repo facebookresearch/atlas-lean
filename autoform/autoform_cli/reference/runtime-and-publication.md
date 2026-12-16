@@ -1,25 +1,5 @@
 # Autoform runtime and publication
 
-## Local runtime doctor
-
-Run the runtime projection and roadmap audit together:
-
-```bash
-autoform doctor . --lean-root .
-autoform doctor blueprint --json
-```
-
-The doctor reports six ordered checks: blueprint resolution, runtime schema,
-graph counts, reference invariants, roadmap audit, and optional local Lean
-targets. It exits zero only when every required check passes. Omitting
-`--lean-root` records an explicit advisory pass; supplying it performs only a
-lexical local-source check, not a Lean build, kernel check, or proof-honesty
-review. The `lean targets` check holds every finding that needs the Lean root,
-and an unusable Lean root or unreadable source fails only that check. The
-bundled example intentionally exits nonzero while its declared coverage still
-holds `MAPPED` rows. The doctor is read-only and local: it runs no Git, GitHub,
-subprocess, network service, claim, renderer or dashboard, and writes no file.
-
 ## Runtime contract
 
 `autoform_cli.runtime` projects the Markdown graph into the read-only, in-memory
@@ -71,9 +51,7 @@ repository URL (`linked`) or a reason (`omitted`), over the verified commit's
 files (`basis` `commit`) or those render read (`capture`). It holds no timestamp
 or absolute path, so identical inputs and Autoform produce identical files.
 Render reads the blueprint and the Lean sources once each; an edit saved during
-a render waits for the next one. Under `--review`, an article or cited passage
-edited during extraction fails the render instead
-([review](../README.md#review)).
+a render waits for the next one.
 
 Repository links appear only when the Lean bytes match one locally available Git
 commit, recorded by its full object ID; a clean checkout Git converts still
