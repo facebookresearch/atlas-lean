@@ -37,9 +37,9 @@ some filter and nonnegative nonlinearity make the population spike-triggered ave
 from `Σ k`. This module proves that necessity statement,
 `exists_spikeTriggeredAverage_not_parallel`, with the statement and docstring it had as a
 `theorem_wanted`, from a more general theorem,
-`exists_spikeTriggeredAverage_not_parallel_of_integrable`, which assumes neither centering nor
-finite second moments and takes the nonlinearity to have values in `[0, 1]`. These are the only
-public declarations of the module; every other declaration is private.
+`exists_spikeTriggeredAverage_not_parallel_of_integrable`, which drops the centering (finite second
+moments follow from positive definiteness) and takes the nonlinearity to have values in `[0, 1]`.
+These are the only public declarations of the module; every other declaration is private.
 
 ## The proof (derived here)
 
@@ -561,7 +561,8 @@ of the source takes values in `[0, 1]` (Section 2, `f ∈ L_[0,1]`).
 Source: L. Paninski, "Convergence properties of three spike-triggered analysis techniques",
 Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1, Eq. (9), for the
 necessity statement with the source's standing assumptions; the generalization to laws that
-need not be centered or have finite second moments, and with `g ≤ 1`, is derived here. -/
+need not be centered (finite second moments follow from `hpd`), and with `g ≤ 1`, is derived
+here. -/
 public theorem exists_spikeTriggeredAverage_not_parallel_of_integrable (hn : 2 ≤ n)
     (ν : Measure (Fin n → ℝ)) [IsProbabilityMeasure ν]
     (hxi : ∀ i, Integrable (fun x => x i) ν) (hpd : (covMatrix ν).PosDef)
