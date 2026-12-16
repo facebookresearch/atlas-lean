@@ -106,20 +106,20 @@ end StatMech.Walls
 
 namespace StatMech.Walls
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type*} [Fintype V]
 
-set_option linter.unusedDecidableInType false in
 lemma bc116_leaf_on_boundary (F : SimpleGraph V) [DecidableRel F.Adj] {B H : V → Prop}
     (hcov : bc116_ThroughPathCovered F B H) (hhub : ∀ v, H v → 3 ≤ F.degree v)
-    {v : V} (hdeg : F.degree v = 1) : B v :=
-  bc114_leaf_on_boundary_of_armCovered F (bc116_armCovered_of_throughPathCovered F hcov) hhub hdeg
+    {v : V} (hdeg : F.degree v = 1) : B v := by
+  classical
+  exact bc114_leaf_on_boundary_of_armCovered F (bc116_armCovered_of_throughPathCovered F hcov) hhub hdeg
 
-set_option linter.unusedDecidableInType false in
 lemma bc116_armForest_boundaryAnchored (F : SimpleGraph V) [DecidableRel F.Adj] {B H : V → Prop}
     (hcov : bc116_ThroughPathCovered F B H) (hhub : ∀ v, H v → 3 ≤ F.degree v)
     (hac : F.IsAcyclic) (hmin : ∀ v, 1 ≤ F.degree v) :
-    F.IsAcyclic ∧ (∀ v, 1 ≤ F.degree v) ∧ (∀ v, F.degree v = 1 → B v) :=
-  bc114_armForest_boundaryAnchored F (bc116_armCovered_of_throughPathCovered F hcov) hhub hac hmin
+    F.IsAcyclic ∧ (∀ v, 1 ≤ F.degree v) ∧ (∀ v, F.degree v = 1 → B v) := by
+  classical
+  exact bc114_armForest_boundaryAnchored F (bc116_armCovered_of_throughPathCovered F hcov) hhub hac hmin
 
 end StatMech.Walls
 

@@ -96,11 +96,12 @@ lemma bc18_firstHit {S : Set V} {a b : V} (p : G.Walk a b) :
           · exact hq z hz hzS
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq V] in
 lemma bc18_firstHitPath {S : Set V} {a b : V} (p : G.Walk a b)
     (hmem : ∃ z ∈ p.support, z ∈ S) :
     ∃ (c : V) (q : G.Walk a c), q.IsPath ∧ c ∈ S ∧ q.support ⊆ p.support ∧
       (∀ z ∈ q.support, z ∈ S → z = c) := by
+  classical
   obtain ⟨c, q, hcS, hqsub, hq⟩ := bc18_firstHit p hmem
   refine ⟨c, q.bypass, q.bypass_isPath, hcS, fun z hz => hqsub (q.support_bypass_subset_support hz),
     fun z hz hzS => hq z (q.support_bypass_subset_support hz) hzS⟩
@@ -116,11 +117,12 @@ lemma bc18_subset_AReach (G : SimpleGraph V) (A S : Set V) : A ⊆ bc18_AReach G
     rw [Walk.support_nil, List.mem_singleton] at hz; exact hz⟩
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq V] in
 lemma bc18_mem_AReach_of_mem_support {A S : Set V} {a v : V}
     (ha : a ∈ A) {q : G.Walk a v} (hqpath : q.IsPath)
     (hq : ∀ z ∈ q.support, z ∈ S → z = v) {z : V} (hz : z ∈ q.support) :
     z ∈ bc18_AReach G A S := by
+  classical
   refine ⟨a, ha, q.takeUntil z hz, ?_⟩
   intro w hw hwS
   have hwq : w ∈ q.support := q.support_takeUntil_subset_support hz hw
@@ -140,11 +142,12 @@ private lemma bc18_edges_mem_restr {T : Set V} {a b : V} (p : G.Walk a b)
     hp _ (p.fst_mem_support_of_mem_edges he), hp _ (p.snd_mem_support_of_mem_edges he)⟩
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq V] in
 lemma bc18_AReach_separator_transfer {A B S C : Set V}
     (hS : bc16_IsSeparator G A B S)
     (hC : bc16_IsSeparator (bc17_restr G (bc18_AReach G A S)) A S C) :
     bc16_IsSeparator G A B C := by
+  classical
   intro s hs t ht p
   obtain ⟨w, hwS, hwp⟩ := hS hs ht p
   obtain ⟨c, q, hqpath, hcS, hqsub, hq⟩ := bc18_firstHitPath p ⟨w, hwp, hwS⟩
@@ -284,11 +287,12 @@ lemma bc18_AReach_inter_subset {A B S : Set V} (hS : bc16_IsSeparator G A B S) :
     exact hpbS cc h hccS
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq V] in
 lemma bc18_mem_AReach_of_essential {A B S : Set V} {w : V}
     (hSsep : bc16_IsSeparator G A B S)
     (hnotSep : ¬ bc16_IsSeparator G A B (S \ {w})) :
     w ∈ bc18_AReach G A S := by
+  classical
   rw [bc16_IsSeparator] at hnotSep
   push Not at hnotSep
   obtain ⟨a, ha, b, hb, R, hR⟩ := hnotSep
@@ -319,12 +323,13 @@ lemma bc18_appendPath_of_inter {a v b : V} {p : G.Walk a v} {q : G.Walk v b}
   exact (List.nodup_cons.mp hnd).1 hw
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq V] in
 lemma bc18_aside_fan {A B S : Set V} {k : ℕ}
     (hmin : ∀ C, bc16_IsSeparator G A B C → k ≤ C.ncard)
     (hSsep : bc16_IsSeparator G A B S)
     (hH : bc17_HardDir (bc17_restr G (bc18_AReach G A S)) A S) :
     Nonempty (bc16_DisjointPathFamily (bc17_restr G (bc18_AReach G A S)) A S (Fin k)) := by
+  classical
   refine hH k (fun C hC => hmin C ?_)
   exact bc18_AReach_separator_transfer hSsep hC
 

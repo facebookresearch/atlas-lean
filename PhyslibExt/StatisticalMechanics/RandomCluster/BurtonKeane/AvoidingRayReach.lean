@@ -142,11 +142,11 @@ lemma ray34_avoidCluster_mono {V : Type*} {G : SimpleGraph V} {S T : Set V} (hST
 
 /-! ## B. König's lemma -/
 
-set_option linter.unusedDecidableInType false in
-lemma ray34_avoidCluster_diff_subset_biUnion {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+lemma ray34_avoidCluster_diff_subset_biUnion {V : Type*} {G : SimpleGraph V}
     [LocallyFinite G] {S : Set V} [DecidablePred (· ∉ S)] (v : V) :
     ray34_AvoidCluster G S v \ {v} ⊆
       ⋃ w ∈ (G.neighborFinset v).filter (· ∉ S), ray34_AvoidCluster G (insert v S) w := by
+  classical
   intro z hz
   obtain ⟨hzc, hzv⟩ := hz
   simp only [Set.mem_singleton_iff] at hzv
@@ -176,8 +176,7 @@ lemma ray34_avoidCluster_diff_subset_biUnion {V : Type*} [DecidableEq V] {G : Si
   rw [Finset.mem_filter, mem_neighborFinset]
   exact ⟨hadj, hwS⟩
 
-set_option linter.unusedDecidableInType false in
-lemma ray34_konig_step {V : Type*} [DecidableEq V] {G : SimpleGraph V} [LocallyFinite G]
+lemma ray34_konig_step {V : Type*} {G : SimpleGraph V} [LocallyFinite G]
     {S : Set V} {v : V} (hv : v ∉ S) (hinf : (ray34_AvoidCluster G S v).Infinite) :
     ∃ w, G.Adj v w ∧ w ∉ S ∧ w ∈ ray34_AvoidCluster G S v ∧
       (ray34_AvoidCluster G (insert v S) w).Infinite := by
@@ -227,12 +226,11 @@ lemma ray34_kstep_adj {V : Type*} [DecidableEq V] (G : SimpleGraph V) [LocallyFi
 lemma ray34_kstep_fst {V : Type*} [DecidableEq V] (G : SimpleGraph V) [LocallyFinite G]
     (s : ray34_KState G) : (ray34_kstep G s).1.1 = insert s.1.2 s.1.1 := rfl
 
-set_option linter.unusedDecidableInType false in
 /-- **König's lemma.** In a locally finite graph, if the sites reached from `v ∉ S` by walks
 avoiding
 `S` form an infinite set, there is an injective ray from `v` avoiding `S`. König, *Theorie der
 endlichen und unendlichen Graphen* (1936). -/
-lemma ray34_konig {V : Type*} [DecidableEq V] (G : SimpleGraph V) [LocallyFinite G]
+lemma ray34_konig {V : Type*} (G : SimpleGraph V) [LocallyFinite G]
     {S : Set V} {v : V} (hv : v ∉ S) (hinf : (ray34_AvoidCluster G S v).Infinite) :
     ∃ r : ℕ → V, r 0 = v ∧ Function.Injective r ∧
       (∀ k, G.Adj (r k) (r (k + 1))) ∧ (∀ k, r k ∉ S) := by
@@ -332,8 +330,7 @@ lemma ray34_root_mem_of_piece_meets {V : Type*} {G : SimpleGraph V} {S : Set V} 
     ray34_avoidCluster_mono (Set.subset_insert t S) w hz1
   exact ray34_avoidReach_trans hz2 (ray34_avoidReach_symm hwz)
 
-set_option linter.unusedDecidableInType false in
-lemma ray34_avoidCluster_step {V : Type*} [DecidableEq V] {G : SimpleGraph V} [LocallyFinite G]
+lemma ray34_avoidCluster_step {V : Type*} {G : SimpleGraph V} [LocallyFinite G]
     {S : Set V} {v : V} (hinf : (ray34_AvoidCluster G S v).Infinite) (t : V) :
     ∃ b, b ∈ ray34_AvoidCluster G S v ∧ (ray34_AvoidCluster G (insert t S) b).Infinite := by
   classical
@@ -372,8 +369,7 @@ lemma ray34_avoidCluster_step {V : Type*} [DecidableEq V] {G : SimpleGraph V} [L
     hvfin.union (Set.Finite.biUnion (Finset.finite_toSet _) hfin)
   exact hdiff (hunionfin.subset hsub)
 
-set_option linter.unusedDecidableInType false in
-lemma ray34_infinite_avoidCluster_of_finset {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+lemma ray34_infinite_avoidCluster_of_finset {V : Type*} {G : SimpleGraph V}
     [LocallyFinite G] {v : V} (hinf : (ray34_AvoidCluster G ∅ v).Infinite) (T : Finset V) :
     ∃ b, b ∈ ray34_AvoidCluster G ∅ v ∧ (ray34_AvoidCluster G (↑T) b).Infinite := by
   classical
