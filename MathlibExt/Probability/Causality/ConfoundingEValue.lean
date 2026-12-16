@@ -99,7 +99,8 @@ theorem high_threshold_eq_ratio {n : ℕ} (m : FiniteRiskModel n)
   have hs := m.standardizedRR_pos
   have hr : 1 ≤ m.confoundingRR := (one_le_div hs).mpr h
   have hn : 0 ≤ m.observedRR * (m.observedRR - m.standardizedRR) :=
-    mul_nonneg m.observedRR_pos.le (sub_nonneg.mpr h)
+    mul_nonneg (div_pos (m.observedRisk_pos true) (m.observedRisk_pos false)).le
+      (sub_nonneg.mpr h)
   have he : m.confoundingRR * (m.confoundingRR - 1) =
       (m.observedRR * (m.observedRR - m.standardizedRR)) / m.standardizedRR ^ 2 := by
     unfold confoundingRR

@@ -22,7 +22,7 @@ open MathlibExt.NumberTheory.SelbergSpectralGap
 /-- Every explicit local-exponent family has exponent in `[0, 1/2]`. -/
 example {ι : Type*} (F : LocalExponentFamily ι) :
     0 ≤ ramanujanExponentOf F ∧ ramanujanExponentOf F ≤ 1 / 2 :=
-  ⟨zero_le_ramanujanExponentOf F, ramanujanExponentOf_le_half F⟩
+  ⟨le_csSup (exponentSet_bddAbove F) (Or.inl rfl), ramanujanExponentOf_le_half F⟩
 
 /-- Every indexed local exponent is at most the family exponent. -/
 example {ι : Type*} (F : LocalExponentFamily ι) (i : ι) :
