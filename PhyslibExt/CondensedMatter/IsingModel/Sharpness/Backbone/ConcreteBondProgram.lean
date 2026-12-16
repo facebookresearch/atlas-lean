@@ -220,6 +220,7 @@ noncomputable def edgeOfSegment?
     some (Classical.choose h)
   else none
 
+omit [LinearOrder V] in
 lemma edgeOfSegment?_eq_some_spec
     (d : shb_ExplorationDomain V) (s : shb_ExplorationSegment V)
     (e : d.graph.edgeFinset)
@@ -335,6 +336,7 @@ lemma find?_eq_some_of_unique_true
 def unitFlux (G : SimpleGraph V) (e : G.edgeFinset) :
     G.edgeFinset -> Nat := fun f => if f = e then 1 else 0
 
+omit [LinearOrder V] in
 lemma scan_firstAdmissible_unitFlux
     (d : shb_ExplorationDomain V) (e : d.graph.edgeFinset) :
     scan.firstAdmissible
@@ -514,6 +516,7 @@ lemma program_complete_singleton_data_with_scan
     (program_complete_singleton_iff d m s).mp h
   exact ⟨e, hfirst, edgeOfSegment?_eq_some_spec d s e hencode, hterminal⟩
 
+omit [LinearOrder V] in
 lemma scan_selects_length_le_one
     (d : shb_ExplorationDomain V) (omega : Sym2 V -> Bool)
     (bonds : List (Sym2 V))
@@ -583,9 +586,11 @@ def sourceClass : shb_ExplorationDomain V ->
   | _, [s] => {s.1, s.2.1}
   | _, _ => ∅
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_nil (d : shb_ExplorationDomain V) :
     sourceClass d [] = ∅ := rfl
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_singleton
     (d : shb_ExplorationDomain V) (s : shb_ExplorationSegment V) :
     sourceClass d [s] = {s.1, s.2.1} := rfl

@@ -287,6 +287,7 @@ def SupportedInCut
     (P : Finset (FluxEdgeCopy.Copy G m)) : Prop :=
   ∀ i ∈ P, endsM G m i ∈ cut
 
+omit [LinearOrder V] in
 lemma outsideCopies_symmDiff_eq
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
     (S P : Finset (FluxEdgeCopy.Copy G m))
@@ -310,6 +311,7 @@ def FluxEventOutsideCut
     outsideCopies G m cut S = outsideCopies G m cut T ->
       (Q (profileFlux G m S) <-> Q (profileFlux G m T))
 
+omit [LinearOrder V] in
 lemma fluxEvent_toggle_iff
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
     (Q : (G.edgeFinset -> Nat) -> Prop)
