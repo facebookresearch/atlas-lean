@@ -16,7 +16,7 @@ and the conversion $a_k=2\pi p_k$ to TorusSobolev coefficients are explicit belo
 
 - [Finite Fourier coefficient algebra](polynomial.md)
 - [Realization by torus characters](realize.md)
-- [Realization of a single Fourier mode](realize-single.md)
+- [Lifted algebra homomorphism on a single monomial of an additive monoid algebra](realize-single.md)
 - [Recovery of finite Fourier coefficients](coefficient-realize.md)
 - [Frequency multipliers on finite polynomials](multiplier.md)
 - [Coefficients of a frequency multiplier](multiplier-coeff.md)

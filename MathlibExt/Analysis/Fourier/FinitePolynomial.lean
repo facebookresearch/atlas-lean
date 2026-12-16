@@ -53,12 +53,6 @@ def realize : Polynomial →ₐ[ℂ] C(UnitAddTorus (Fin 2), ℂ) :=
     map_mul' k l := by ext x; exact UnitAddTorus.mFourier_add
   }
 
-/-- A single coefficient at frequency k realizes as that coefficient times the k-th unit-torus
-character. -/
-@[simp] theorem realize_single (k : Frequency) (c : ℂ) :
-    realize (AddMonoidAlgebra.single k c) = c • UnitAddTorus.mFourier k := by
-  exact AddMonoidAlgebra.lift_single _ k c
-
 /-- The normalized Haar Fourier coefficient of the realized polynomial at any frequency is exactly
 its stored coefficient. -/
 theorem coefficient_realize (p : Polynomial) (k : Frequency) :
@@ -66,7 +60,8 @@ theorem coefficient_realize (p : Polynomial) (k : Frequency) :
   induction p using AddMonoidAlgebra.induction_on with
   | of m =>
     change UnitAddTorus.mFourierCoeff (realize (AddMonoidAlgebra.single m 1)) k = _
-    simp [TorusSobolev.mFourierCoeff_monomial, Finsupp.single_apply, eq_comm]
+    simp [realize, AddMonoidAlgebra.lift_single, TorusSobolev.mFourierCoeff_monomial,
+      Finsupp.single_apply, eq_comm]
   | add p q hp hq =>
     rw [map_add, TorusSobolev.mFourierCoeff_add, hp, hq]
     rfl
@@ -172,7 +167,9 @@ circle characters. -/
 theorem physicalLift_single (k : Frequency) (c : ℂ) (x : Fin 2 → ℝ) :
     physicalLift (AddMonoidAlgebra.single k c) x =
       c * ∏ j : Fin 2, fourier (k j) (x j : AddCircle (2 * Real.pi)) := by
-  simp only [physicalLift, physical, ContinuousMap.comp_apply, realize_single,
+  have hreal : realize (AddMonoidAlgebra.single k c) = c • UnitAddTorus.mFourier k :=
+    AddMonoidAlgebra.lift_single _ k c
+  simp only [physicalLift, physical, ContinuousMap.comp_apply, hreal,
     ContinuousMap.smul_apply, smul_eq_mul, UnitAddTorus.mFourier, ContinuousMap.coe_mk]
   apply congrArg (c * ·)
   apply Finset.prod_congr rfl
@@ -267,7 +264,11 @@ theorem realize_conjugate (p : Polynomial) (x : UnitAddTorus (Fin 2)) :
   induction p using AddMonoidAlgebra.induction_on with
   | of k =>
     change realize (conjugate (AddMonoidAlgebra.single k 1)) x = _
-    simp [UnitAddTorus.mFourier_neg]
+    have h1 : realize (AddMonoidAlgebra.single (-k) 1) = (1 : ℂ) • UnitAddTorus.mFourier (-k) :=
+      AddMonoidAlgebra.lift_single _ (-k) 1
+    have h2 : realize (AddMonoidAlgebra.single k 1) = (1 : ℂ) • UnitAddTorus.mFourier k :=
+      AddMonoidAlgebra.lift_single _ k 1
+    simp [h1, h2, UnitAddTorus.mFourier_neg]
   | add p q hp hq => simp only [map_add, ContinuousMap.add_apply, hp, hq]
   | smul c p hp => simp only [conjugate_smul, map_smul, ContinuousMap.smul_apply,
       smul_eq_mul, hp, map_mul]
