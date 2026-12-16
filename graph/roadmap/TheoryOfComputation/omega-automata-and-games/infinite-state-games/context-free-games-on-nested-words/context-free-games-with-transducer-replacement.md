@@ -17,7 +17,7 @@ With $\varepsilon$-free transducers and Call depth bounded by $d \ge 2$, the pro
 
 ## Depends on
 
-- [Nested words and nested word automata](../../../context-free-languages/visibly-pushdown-languages/nested-words-and-nested-word-automata.md)
+- [Nested words and nested word automata](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/nested-words-and-nested-word-automata.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
