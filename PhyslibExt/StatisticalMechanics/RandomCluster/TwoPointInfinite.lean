@@ -96,6 +96,7 @@ lemma ivTwoPointInf_le (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) (n : ℕ) : ivTwoPointInf μ A ≤ (μ n) A :=
   ciInf_le (OrderBot.bddBelow _) n
 
+omit [Countable E] in
 lemma ivTwoPointSup_pos (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) {n : ℕ} (hn : 0 < (μ n) A) : 0 < ivTwoPointSup μ A :=
   lt_of_lt_of_le hn (le_ivTwoPointSup μ A n)
