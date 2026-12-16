@@ -31,8 +31,8 @@ algorithm.
 
 ## Expansion
 
-- Prove that emptiness, whether some finite word is accepted with probability greater than $\tfrac12$, is undecidable for probabilistic automata with transition probabilities $0$, $\tfrac12$ and $1$ (used without proof in Fijalkow, proof of Theorem 7, citing Gimbert and Oualhadj).
-- Prove that every probabilistic automaton can be replaced by one whose initial state has no incoming transitions and which accepts every word with the same probability (stated without proof in Fijalkow, proof of Theorem 7).
+- Prove that emptiness, whether some finite word is accepted with probability greater than $\tfrac12$, is undecidable for probabilistic automata with transition probabilities $0$, $\tfrac12$ and $1$ (used without proof in Fijalkow, 2017, proof of Theorem 7, citing A. Paz, *Introduction to Probabilistic Automata*, 1971, and H. Gimbert and Y. Oualhadj, *Probabilistic automata on finite words: decidable and undecidable problems*, 2010).
+- Prove that every probabilistic automaton can be replaced by one whose initial state has no incoming transitions and which accepts every word with the same probability (stated without proof in Fijalkow, 2017, proof of Theorem 7).
 
 ## Sources
 

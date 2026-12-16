@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-- Prove that it suffices to bound the acceptance probability of words of the form $\mathrm{check} \cdot w_1 \cdot \mathrm{end} \cdots w_k \cdot \mathrm{end} \cdot w_0$ with $w_1, \dots, w_k$ over $A$ (stated without proof in Fijalkow, proof of Theorem 7).
+- Prove that if every word of the form $\mathrm{check} \cdot w_1 \cdot \mathrm{end} \cdots w_k \cdot \mathrm{end} \cdot w_0$, with $w_1, \dots, w_k$ over $A$ and $w_0$ over the alphabet of $\mathcal B$, is accepted by $\mathcal B$ with probability at most $\tfrac12$, then every word over the alphabet of $\mathcal B$ is accepted by $\mathcal B$ with probability at most $\tfrac12$ (stated without proof in Fijalkow, 2017, proof of Theorem 7).
 
 ## Sources
 
