@@ -48,11 +48,6 @@ theorem vectorDiscrepancy_le_coloring (A : Matrix (Fin m) (Fin n) ℝ)
       ENNReal.ofReal ‖fun i : Fin m => ∑ j, A i j • v.1 j‖)
     (⟨u, hu⟩ : {v : Fin n → EuclideanSpace ℝ (Fin n) // ∀ j, ‖v j‖ = 1})
 
-theorem le_vectorDiscrepancy (A : Matrix (Fin m) (Fin n) ℝ) (r : ENNReal)
-    (h : ∀ (u : Fin n → EuclideanSpace ℝ (Fin n)), (∀ j, ‖u j‖ = 1) →
-      r ≤ ENNReal.ofReal ‖fun i : Fin m => ∑ j, A i j • u j‖) : r ≤ vectorDiscrepancy A :=
-  le_iInf (fun u => h u.1 u.2)
-
 theorem vectorDiscrepancy_le_of_coloring (A : Matrix (Fin m) (Fin n) ℝ)
     (u : Fin n → EuclideanSpace ℝ (Fin n)) (hu : ∀ j, ‖u j‖ = 1)
     (hrows : ∀ i, ‖∑ j, A i j • u j‖ ≤ 1) : vectorDiscrepancy A ≤ 1 := by
@@ -114,7 +109,7 @@ theorem vectorDiscrepancy_attained (hn : 1 ≤ n)
   refine ⟨u, hu, ?_⟩
   dsimp only [f] at hmin
   apply le_antisymm (vectorDiscrepancy_le_coloring A u hu)
-  exact le_vectorDiscrepancy A _ (fun v hv => hmin hv)
+  exact le_iInf fun v => hmin v.2
 
 end
 
