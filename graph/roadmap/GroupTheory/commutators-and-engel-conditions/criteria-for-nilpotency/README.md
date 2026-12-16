@@ -5,3 +5,4 @@
 - [Kourovka Problem 7.8 (nilpotency class of quotients of subdirect products)](subdirect-quotient-class-unbounded.md)
 - [Quotients of subdirect products have unbounded nilpotency class](subdirect-quotient-class-unbounded-holds.md)
 - [Central series and nilpotent groups](central-series-and-nilpotent-groups/README.md)
+- [Finite nilpotent groups](finite-nilpotent-groups/README.md)

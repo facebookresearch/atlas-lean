@@ -13,4 +13,4 @@ For every $\mu\in[1+2\sqrt2,4]$ and every integer $n\ge1$, the interval map $L_\
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS Graduate Studies in Mathematics 140, §11.2, p. 295, conclusion for the logistic family immediately after (11.7), applying §11.2, Lemma 11.1, pp. 294–295.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §11.2, p. 295, conclusion for the logistic family immediately after (11.7), applying §11.2, Lemma 11.1, pp. 294–295.

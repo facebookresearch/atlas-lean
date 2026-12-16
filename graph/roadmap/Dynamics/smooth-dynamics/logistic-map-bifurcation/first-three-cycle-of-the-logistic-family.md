@@ -24,4 +24,4 @@ Attach a verification of Teschl’s reported threshold on $0\le\mu\le4$: discard
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS GSM 140, §11.2, p. 295, discussion after (11.7): the simultaneous return and unit-derivative test, the reported Mathematica threshold, and existence at and above it. For local root continuation see §11.1, (11.1)–(11.2), p. 292; the interval family here is restricted as in §10.1 after (10.8), p. 280.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS GSM 140, author’s preliminary version, §11.2, p. 295, discussion after (11.7): the simultaneous return and unit-derivative test, the reported Mathematica threshold, and existence at and above it. For local root continuation see §11.1, (11.1)–(11.2), p. 292; the interval family here is restricted as in §10.1 after (10.8), p. 280.
