@@ -12,8 +12,9 @@ is surjective. Then $f$ is surjective.
 
 ## Expansion
 
-- Define smoothness of a transformation from a scheme to a functor that is representable by algebraic spaces (Algebraic Stacks, Definition 03YK, with Morphisms of Spaces, Definition 03ZC).
-- Define surjective morphisms of algebraic spaces (Morphisms of Spaces, Definition 03ME).
+- Define a transformation $a:F\to G$ of functors on $(\mathit{Sch}/S)_{fppf}$ that is representable by algebraic spaces to be smooth when for every scheme $U$ and every $y\in G(U)$ the morphism of algebraic spaces $F\times_{G,y}U\to U$ is smooth (The Stacks Project, Algebraic Stacks, Definition 03YK).
+- Define a morphism of algebraic spaces $f:X\to Y$ to be smooth when there are a scheme $V$ with a surjective étale morphism $V\to Y$ and a scheme $U$ with a surjective étale morphism $U\to X\times_YV$ such that the composite $U\to V$ is a smooth morphism of schemes (The Stacks Project, Morphisms of Spaces, Definition 03ZC).
+- Define a morphism of algebraic spaces $f:X\to Y$ to be surjective when the map $|f|:|X|\to|Y|$ of associated topological spaces is surjective (The Stacks Project, Morphisms of Spaces, Definition 03ME).
 - Prove that every algebra $A$ over a ring $R$ is a directed colimit of $R$-algebras of finite presentation (Stacks, Tag 00QN).
 - Prove that a morphism $f : X \to Y$ of algebraic spaces is surjective if its base change along each member of an fppf covering $\{Y_i \to Y\}$ is surjective (Stacks, Tag 041Q).
 - Prove that every base change of a surjective morphism of algebraic spaces is surjective (Stacks, Tag 03MH).
