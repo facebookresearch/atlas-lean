@@ -19,7 +19,7 @@ Let $G$ be a group of order $12$, and let $P$ be a [Sylow $3$-subgroup](../sylow
 
 ## Expansion
 
-- Prove that every element of order $3$ in $S_4$ lies in $A_4$ (used without proof in Milne, 2025, Example 5.16, p. 83).
+- Prove that every element of order $3$ in $S_4$ lies in $A_4$ (stated without proof in Milne, 2025, Remark 4.32, table, p. 69).
 
 ## Sources
 

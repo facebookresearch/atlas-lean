@@ -2,8 +2,6 @@
 
 Let $C_n$ denote a cyclic group of order $n$. Every group of order $12$ is isomorphic to exactly one of the following five groups: the cyclic group $C_{12}$; the abelian group $C_2 \times C_6$; the alternating group $A_4$; the product $S_3 \times C_2$; and the semidirect product $C_3 \rtimes C_4$ in which a generator of $C_4$ acts on $C_3$ by inversion, with presentation $\langle a, b \mid a^3 = b^4 = 1,\ bab^{-1} = a^{-1} \rangle$. Three of the five are nonabelian.
 
-This node is still to be broken down into the steps of the classification.
-
 ## Depends on
 
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md), for the direct products

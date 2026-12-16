@@ -19,7 +19,7 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 
 ## Expansion
 
-- Prove that $P\cap Q=1$ and $PQ=G$ (used without proof in Milne, *Group Theory*, version 4.01, Example 5.16, p. 83).
+- Prove that $P\cap Q=1$ and $PQ=G$ (stated without proof in Milne, 2025, Example 5.16, p. 83).
 
 ## Sources
 
