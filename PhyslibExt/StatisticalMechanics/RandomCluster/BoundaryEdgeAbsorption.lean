@@ -130,6 +130,7 @@ def activeGraphConfigSplitEquiv (hGH : G <= H) :
     · simp only [Equiv.apply_symm_apply]
     · simp only [Equiv.apply_symm_apply]
 
+omit [DecidableEq V] [Fintype V] in
 @[simp] lemma activeGraphRestrict_configSplit_symm
     (hGH : G <= H) (rho : ConfigSpace G.edgeSet)
     (xi : ConfigSpace (AddedEdge G H)) :
@@ -206,6 +207,7 @@ lemma numClustersWired_eq_of_le_sup_boundaryClique
 
 /-! ## C. Weights, partition functions, and expectations -/
 
+omit [DecidableEq V] in
 lemma edgeProductW_configSplit_symm
     (hGH : G <= H) (p : Real)
     (rho : ConfigSpace G.edgeSet) (xi : ConfigSpace (AddedEdge G H)) :
@@ -314,7 +316,7 @@ lemma activeBCMean_eq_of_le_sup_boundaryClique
 /-! ## D. Boundary connections -/
 
 lemma exists_boundary_reachable_of_sup_boundaryClique
-    (A : SimpleGraph V) [DecidableRel A.Adj]
+    (A : SimpleGraph V)
     {root : V} (hroot : ¬ boundary root) {y : V} (hy : boundary y)
     (hreach : (A ⊔ boundaryCliqueGraph boundary).Reachable root y) :
     ∃ z : V, boundary z ∧ A.Reachable root z := by
@@ -416,6 +418,7 @@ lemma finiteWiredEventMass_mono {W : Type*} [Fintype W]
   · simp [Set.indicator_of_mem hA, Set.indicator_of_mem (hAB hA)]
   · by_cases hB : omega ∈ B <;> simp [hA, hB]
 
+omit [DecidableEq Vin] [DecidableEq Vout] in
 lemma innerBoundaryReach_of_outerBoundaryReach
     (hadj : ocd_AdjMatch Gin Gout incl)
     (hmargin : ∀ x, ¬ bdryOut (incl x))
@@ -457,6 +460,7 @@ lemma innerBoundaryReach_of_outerBoundaryReach
             exact ⟨x, hcross x b hab.1 hb, .refl x⟩
   exact go walk root rfl hy
 
+omit [DecidableEq Vin] [DecidableEq Vout] in
 /-- Along an adjacency-preserving box embedding whose image avoids the outer boundary, and such that
 every inner vertex with a neighbour outside the image lies on the inner boundary, a root joined to
 the outer boundary is joined to the inner boundary in the restricted configuration. -/

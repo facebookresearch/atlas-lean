@@ -125,7 +125,7 @@ lemma starFKLocalOddsWeight_fiber
 set_option linter.unusedFintypeInType false in
 lemma finiteLocalConfig_fiber_sum_eq_prod
     {ι Ω C : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype Ω] [Fintype C] [DecidableEq C]
+    [Fintype Ω] [DecidableEq C]
     (classify : Ω → C) (weight : Ω → Real) (sector : ι → C) :
     (∑ config : ι → Ω,
       if (fun i => classify (config i)) = sector then
