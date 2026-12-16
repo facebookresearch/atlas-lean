@@ -258,14 +258,20 @@ natural number that the binary decoder of natural numbers reads from it: $\nu(p)
 and otherwise $\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. An encoded row is the
 concatenation of the self-delimiting forms of bit strings $p$, one per entry, the entry being
 $\nu(p)$. A certificate row lists labeled entries, the entry $e$ carrying the element
-$\lfloor e/2 \rfloor$. In the duplicate mode an encoded member $c$ matches an encoded member when
-their lists of entries are equal; in the cover mode it matches an encoded certificate row when its
-list of entries equals the list of the elements of the row's entries. The search for $c$ among the
-blocks of a bit string in a mode compares $c$ with the payloads of the blocks in turn, returns true
-at the first match and false when the blocks run out, and fails on a block it cannot split off.
-Given a natural number $m$ and bit strings $W$ and $C$, the loop accepts exactly when $C$ is the
-concatenation of the self-delimiting forms of bit strings $c_1, \dots, c_n$, $n \ge 0$, the encoded
-members of the collection, and for every $i \le n$:
+$\lfloor e/2 \rfloor$. Let $c$ be a bit string. In the duplicate mode the value compared for an
+entry $n$ of $c$ is $n$, and for an entry $n'$ of the other bit string it is $n'$; in the cover mode
+they are $n$ and $\lfloor n'/2 \rfloor$. The comparison of $c$ with a bit string $u$ in a mode works
+from the front. If $c$ is empty, it returns true when $u$ is empty and false otherwise. Otherwise it
+splits a block with payload $p$ off $c$; it returns false when $u$ is empty, and otherwise splits a
+block with payload $q$ off $u$, returns false when the values compared for the entries $\nu(p)$ and
+$\nu(q)$ differ, and otherwise compares the rest of $c$ with the rest of $u$. It fails when one of
+these splits fails. The search for $c$ among the blocks of a bit string in a mode splits the blocks
+off it one at a time, with payloads $u_1, u_2, \dots$, and compares $c$ with each $u_i$ in turn. It
+returns true at the first $u_i$ for which the comparison returns true, and false when the bit string
+is used up first. It fails when a block cannot be split off, or when a comparison fails before one
+returns true. Given a natural number $m$ and bit strings $W$ and $C$, the loop accepts exactly when
+$C$ is the concatenation of the self-delimiting forms of bit strings $c_1, \dots, c_n$, $n \ge 0$,
+the encoded members of the collection, and for every $i \le n$:
 
 * $c_i$ is the concatenation of the self-delimiting forms of bit strings $p_1, \dots, p_k$ with
   $\nu(p_1) < \dots < \nu(p_k) < m$;
@@ -294,13 +300,22 @@ and otherwise $\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. An
 concatenation of the self-delimiting forms of bit strings $p$, one per entry, the entry being
 $\nu(p)$. A certificate row lists labeled entries: the entry $e$ carries the element
 $\lfloor e/2 \rfloor$, from the first operand of the row's union operation when $e$ is even and from
-the second when $e$ is odd. In the operand mode $b$, for a side $b \in \{0, 1\}$, the search for an
-encoded row $z$ among the blocks of a bit string compares the elements of the entries $e$ of $z$
-with $e \bmod 2 = b$ with the elements of the entries of the payloads of the blocks in turn; it
-returns true at the first block whose list of elements equals theirs and false when the blocks run
-out, and fails on a block it cannot split off. Given a natural number $m$ and a bit string $W$, the
-loop returns a natural number $n$ exactly when $W$ is the concatenation of the self-delimiting forms
-of bit strings $w_1, \dots, w_n$, the encoded certificate rows, such that for every $i \le n$:
+the second when $e$ is odd. In the operand mode $b$, for a side $b \in \{0, 1\}$, an entry $n$ of a
+bit string $z$ is read when $n \bmod 2 = b$ and skipped otherwise; the value compared for a read
+entry $n$ is $\lfloor n/2 \rfloor$, and for an entry $n'$ of the other bit string it is
+$\lfloor n'/2 \rfloor$. The comparison of $z$ with a bit string $u$ in the operand mode $b$ works
+from the front. If $z$ is empty, it returns true when $u$ is empty and false otherwise. Otherwise it
+splits a block with payload $p$ off $z$. If the entry $\nu(p)$ is skipped, it compares the rest of
+$z$ with $u$. If it is read, it returns false when $u$ is empty; otherwise it splits a block with
+payload $q$ off $u$, returns false when the values compared for the entries $\nu(p)$ and $\nu(q)$
+differ, and otherwise compares the rest of $z$ with the rest of $u$. It fails when one of these
+splits fails. The search for $z$ among the blocks of a bit string in the operand mode $b$ splits the
+blocks off it one at a time, with payloads $u_1, u_2, \dots$, and compares $z$ with each $u_i$ in
+turn. It returns true at the first $u_i$ for which the comparison returns true, and false when the
+bit string is used up first. It fails when a block cannot be split off, or when a comparison fails
+before one returns true. Given a natural number $m$ and a bit string $W$, the loop returns a natural
+number $n$ exactly when $W$ is the concatenation of the self-delimiting forms of bit strings
+$w_1, \dots, w_n$, the encoded certificate rows, such that for every $i \le n$:
 
 * $w_i$ is the concatenation of the self-delimiting forms of bit strings $p_1, \dots, p_k$ with
   $\lfloor \nu(p_1)/2 \rfloor < \dots < \lfloor \nu(p_k)/2 \rfloor < m$;
@@ -335,16 +350,17 @@ $\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. Given bit string
 instance, and $w$, an encoded certificate, the verifier splits two blocks off the front of $x$, with
 payloads $M$ and $P$, and lets $E$ be the rest of $x$; it rejects when either split fails.
 Otherwise, with $m = \nu(M)$ and $J = \nu(E)$, it accepts exactly when $0 < J$, the member loop
-accepts $m$, $w$ and $P$, and the row loop on $m$ and $w$ returns a number at most $J$. The member
-loop accepts when $P$ is a concatenation of self-delimiting forms, one per member of the collection,
-and each member's entries, read as the values $\nu$ of its blocks, are strictly increasing and below
-$m$, differ as a list from every later member, and equal the list of elements of some certificate
-row encoded in $w$. The row loop returns the number of blocks of $w$ when each block encodes a
-certificate row of labeled entries, the entry $e$ carrying the element $\lfloor e/2 \rfloor$ from
-the first operand when $e$ is even and from the second when $e$ is odd, whose elements are strictly
-increasing and below $m$ and whose list of elements from each operand has exactly one entry or
-equals the list of elements of a later row; otherwise it fails. Both loops fail on a block they
-cannot split off.
+accepts $m$, $w$ and $P$, and the row loop on $m$ and $w$ returns a number at most $J$. When $w$ is
+a concatenation of self-delimiting forms of bit strings that are themselves concatenations of
+self-delimiting forms, the member loop accepts exactly when $P$ is a concatenation of
+self-delimiting forms, one per member of the collection, and each member's entries, read as the
+values $\nu$ of its blocks, are strictly increasing and below $m$, differ as a list from every later
+member, and equal the list of elements of some certificate row encoded in $w$. The row loop returns
+the number of blocks of $w$ when each block encodes a certificate row of labeled entries, the entry
+$e$ carrying the element $\lfloor e/2 \rfloor$ from the first operand when $e$ is even and from the
+second when $e$ is odd, whose elements are strictly increasing and below $m$ and whose list of
+elements from each operand has exactly one entry or equals the list of elements of a later row;
+otherwise it fails.
 
 Source: derived here. -/
 def check (x w : List Bool) : Bool :=
