@@ -64,7 +64,9 @@ is the set of places above $p$.
   $M = A'$), pp. 480–481; Chapter VII, (7.2.14) Definition (unramified cohomology).
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, §4 (the groups $G_S$, $P^r_S(K, M)$ and the maps $\beta^r_S$ before Theorem 4.10).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   defines $G_S$ as `ReciprocityTheory.Gal.GS` and the restriction to decomposition groups as
   `ReciprocityTheory.Gal.locFam`.

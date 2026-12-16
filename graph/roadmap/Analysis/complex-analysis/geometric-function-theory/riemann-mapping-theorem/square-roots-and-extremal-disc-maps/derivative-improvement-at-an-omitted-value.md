@@ -1,6 +1,6 @@
 # An omitted disc value gives a strict improvement of the base-point derivative
 
-Let $p\in U$ in a plane domain with the global square-root property. Let $f:U\to\mathbb D$ be holomorphic and injective, with $f(p)=0$. If $q\in\mathbb D\setminus f(U)$, there is another holomorphic injection $h:U\to\mathbb D$ with $h(p)=0$ and
+Let $U$ be a plane domain with the global square-root property and choose $p\in U$. Let $f:U\to\mathbb D$ be holomorphic and injective, with $f(p)=0$. If $q\in\mathbb D\setminus f(U)$, there is another holomorphic injection $h:U\to\mathbb D$ with $h(p)=0$ and
 
 $$|f'(p)|=\frac{2\sqrt{|q|}}{1+|q|}\,|h'(p)|<|h'(p)|.$$
 
