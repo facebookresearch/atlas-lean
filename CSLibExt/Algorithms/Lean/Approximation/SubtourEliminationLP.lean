@@ -78,7 +78,9 @@ abbrev Edge (n : ℕ) : Type := (completeGraph (Fin n)).edgeSet
 /-- **Entries of the weight matrix.** For a symmetric TSP instance $(n, w, B)$ and
 $u, v \in V = \{0, \dots, n - 1\}$, the entry $w_{u,v}$ of $w$ in row $u$ and column $v$, rows
 and columns numbered from $0$, read as $0$ when it lies outside the list (no row $u$, or row $u$
-too short), as in the length of a tour of such an instance. -/
+too short), as in the length of a tour of such an instance.
+
+Source: derived here. -/
 def weight (i : TspInstance) (u v : Fin i.1) : ℕ := (i.2.1.getD u []).getD v 0
 
 /-- **Metric TSP instances.** A symmetric TSP instance $(n, w, B)$ is metric when its costs
@@ -97,7 +99,9 @@ structure IsMetric (i : TspInstance) : Prop where
 
 /-- **Costs of the edges.** For a symmetric TSP instance $(n, w, B)$, the cost of an edge
 $e = uv$ with $u < v$ is $c_e = w_{u,v}$, the entry of $w$ in the row of the smaller endpoint and
-the column of the larger one. -/
+the column of the larger one.
+
+Source: derived here. -/
 def edgeCost (i : TspInstance) (e : Edge i.1) : ℕ := weight i e.1.inf e.1.sup
 
 /-- **Value of a vector on a cut.** For $x \in \mathbb{R}^E$ and $S \subseteq V$, the value
