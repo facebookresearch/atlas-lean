@@ -122,8 +122,8 @@ end Henrici
 open Henrici in
 /-- **Henrici's bound on the Frobenius distance to normal matrices.** For every complex matrix
 $A$ of size $n$ there is a normal matrix $N$ with the same characteristic polynomial such that
-$\|A-N\|_F^4\le ((n^3-n)/12)\|AA^*-A^*A\|_F^2$. The witness need not be a nearest normal
-matrix.
+$\|A-N\|_F^4\le ((n^3-n)/12)\|AA^*-A^*A\|_F^2$. The theorem does not assert that $N$ is a
+nearest normal matrix.
 
 Source: stated in T. Needham and C. Shonkwiler, *Geometric approaches to matrix normalization
 and graph balancing*, Forum of Mathematics, Sigma 13 (2025), e149
