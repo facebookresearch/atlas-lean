@@ -31,7 +31,7 @@ is an injective bounded linear map into $C_\infty(\mathbb R^n)$. Its supremum no
 
 ## Expansion
 
-- Prove that every function in complex $L^1(\mathbb R^n)$ is integrable on a neighbourhood of every point (used without proof in Teschl, §7.1, proof of Lemma 7.7, p. 191).
+- Prove that every function in complex $L^1(\mathbb R^n)$ is integrable on a neighbourhood of every point (used without proof in Teschl, 2014, §7.1, proof of Lemma 7.7, p. 191).
 
 ## Sources
 

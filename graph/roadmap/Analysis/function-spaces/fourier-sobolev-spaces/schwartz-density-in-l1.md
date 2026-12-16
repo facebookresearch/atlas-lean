@@ -17,7 +17,8 @@ $$
 
 ## Expansion
 
-- Prove that every Schwartz function on $\mathbb R^n$ is integrable (stated without proof in Teschl, §7.1, p. 187).
+- Prove that every Schwartz function on $\mathbb R^n$ is integrable (stated without proof in Teschl, 2014, §7.1, p. 187).
+- Prove that every smooth compactly supported function on $\mathbb R^n$ is a Schwartz function (stated without proof in Teschl, 2014, §7.1, p. 187).
 
 ## Sources
 
