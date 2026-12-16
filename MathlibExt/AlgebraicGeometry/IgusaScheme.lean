@@ -90,7 +90,6 @@ instance fact_jFull_ne_zero : Fact (jFull N ≠ 0) := ⟨jFull_ne_zero N⟩
 def chartAlg (S : Set F) : Subalgebra ℤℓ F :=
   (integralClosure (Algebra.adjoin ℤℓ S) F).restrictScalars ℤℓ
 
-omit [NeZero N] [Fact ℓ.Prime] in
 theorem mem_chartAlg_iff {S : Set F} {x : F} :
     x ∈ chartAlg N ℓ S ↔ IsIntegral (Algebra.adjoin ℤℓ S) x := Iff.rfl
 

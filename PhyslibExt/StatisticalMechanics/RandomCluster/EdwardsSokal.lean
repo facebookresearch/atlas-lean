@@ -317,7 +317,7 @@ lemma esZ_eq_fkZ (q : ℕ) (p : ℝ) : esZ G q p = fkZ G p (q : ℝ) := by
   unfold esZ fkZ
   exact Finset.sum_congr rfl fun ω _ => esWeight_sum G p ω
 
-lemma esZ_eq_pottsZ (q : ℕ) (β J : ℝ) :
+lemma esZ_eq_pottsZ (q : ℕ) [NeZero q] (β J : ℝ) :
     esZ G q (1 - Real.exp (-(β * J))) = esFirstConst G β J * Potts.pottsZ G q β J := by
   unfold esZ
   rw [Finset.sum_comm]

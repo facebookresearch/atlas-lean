@@ -191,7 +191,7 @@ private theorem graded_projection_commutes {k : Type*} [Field k] {n b : ℕ} {N 
 
 private theorem graded_preimage {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N] [IsScalarTower k (PolynomialRing k n) N]
+    [Module k N]
     (degrees : Fin b → ℤ) (H : ℤ → Submodule k N) (hH : DirectSum.IsInternal H)
     (f : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n] N)
     (hf : ∀ d, ∀ x ∈ freePiece degrees d, f x ∈ H d)
@@ -236,7 +236,7 @@ private theorem freePiece_smul {k : Type*} [Field k] {n b : ℕ}
 
 private theorem graded_lift {k : Type*} [Field k] {n a b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N] [IsScalarTower k (PolynomialRing k n) N]
+    [Module k N]
     (sourceDegrees : Fin a → ℤ) (targetDegrees : Fin b → ℤ)
     (H : ℤ → Submodule k N) (hH : DirectSum.IsInternal H)
     (f : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n] N)
