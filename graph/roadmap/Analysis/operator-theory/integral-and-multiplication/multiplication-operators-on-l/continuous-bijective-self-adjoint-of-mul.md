@@ -1,4 +1,4 @@
-# Multiplication by $x$ on $L^2((1,2))$ is bounded, bijective and self-adjoint
+# Multiplication by $x$ on $L^2([1,2])$ is bounded, bijective and self-adjoint
 
 Let
 $L^2([1,2])$ be the real Hilbert space of square-integrable real functions for Lebesgue measure

@@ -12,8 +12,9 @@ Here the unnormalized moving frame is used. At the resonant base point the upper
 
 ## Depends on
 
+- [Transverse coefficient of the planar variational equation](../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/transverse-coefficient-of-the-variational-equation.md)
 - [Return displacement over a common forcing and orbit period](resonant-fixed-time-displacement.md)
-- [Planar determinant for Hippocrates' lunes](../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md)
+- [Planar determinant for Hippocrates' lunes](../../../Geometry/euclidean-geometry/area-and-volume/lune-of-hippocrates/det2.md)
 - [Fundamental matrix of a linear system](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix starts at the identity and is invertible; the flow transports $w_0$ to $w_s$, so the second transported vector has nonzero transverse coordinate.
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)

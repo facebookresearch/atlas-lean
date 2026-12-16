@@ -2,13 +2,13 @@
 
 Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable manifolds and shadowing, Lyapunov exponents and entropy, Hamiltonian perturbation theory, and stability of flows given by differential equations.
 
-- [Periodic forcing of resonant period annuli](periodic-forcing-of-resonant-period-annuli/README.md)
 - [Elliptic billiards and Poncelet orbits](elliptic-billiards-and-poncelet-orbits/README.md)
 - [Entropy, dimension and Lyapunov exponents](entropy-dimension-and-lyapunov-exponents/README.md)
 - [Kolmogorov–Arnold–Moser theorem](kolmogorov-arnold-moser-theorem/README.md)
 - [LaSalle's invariance principle](lasalle-s-invariance-principle/README.md)
 - [Nonlinear dynamics and chaos: from equilibria to the logistic map](logistic-map-bifurcation/README.md)
 - [Period functions and limit cycles of planar systems](period-functions-and-limit-cycles-of-planar-syst/README.md)
+- [Periodic forcing of resonant period annuli](periodic-forcing-of-resonant-period-annuli/README.md)
 - [Polynomial networks and deficiency](polynomial-networks-and-deficiency/README.md)
 - [Reaction networks with real exponents](reaction-networks-with-real-exponents/README.md)
 - [Shadowing lemma](shadowing-lemma/README.md)

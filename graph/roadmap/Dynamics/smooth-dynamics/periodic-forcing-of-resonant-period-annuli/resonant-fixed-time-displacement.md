@@ -10,6 +10,7 @@ This is the displacement on the fixed-phase section after $m$ forcing periods; i
 
 ## Depends on
 
+- [Period annulus of a planar system](../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/period-annulus-of-a-planar-system.md): the period written $T(a)$ there is denoted $P(a)$ here.
 - [The Euclidean plane](../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md): use the spatial component of the flow of the extended autonomous field $(\dot x,\dot\tau)=(f(x)+\varepsilon g(\tau,x,\varepsilon),1)$ on its domain, starting at $(x,t_0)$.

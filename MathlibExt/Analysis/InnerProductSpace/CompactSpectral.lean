@@ -149,13 +149,6 @@ private theorem aux_restrict_normal
     change @inner ℂ E _ (ContinuousLinearMap.adjoint T (x : E)) (y : E)
       = @inner ℂ E _ (x : E) (T (y : E))
     exact ContinuousLinearMap.adjoint_inner_left T (y : E) (x : E)
-  have hcommT : Commute (ContinuousLinearMap.adjoint T) T := by
-    have h : Commute (star T) T := hT.star_comm_self
-    rwa [ContinuousLinearMap.star_eq_adjoint] at h
-  have hTT : (ContinuousLinearMap.adjoint T) ∘L T
-      = T ∘L (ContinuousLinearMap.adjoint T) := by
-    have h := hcommT.eq
-    rwa [ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def] at h
   rw [isStarNormal_iff, ContinuousLinearMap.star_eq_adjoint, hadj_eq]
   change (ContinuousLinearMap.adjoint T).restrict hAK * (T.restrict hTK)
     = (T.restrict hTK) * (ContinuousLinearMap.adjoint T).restrict hAK
@@ -166,9 +159,8 @@ private theorem aux_restrict_normal
   apply Subtype.ext
   change ContinuousLinearMap.adjoint T (T (x : E))
     = T (ContinuousLinearMap.adjoint T (x : E))
-  have hcon : ((ContinuousLinearMap.adjoint T ∘SL T) (x : E))
-      = ((T ∘SL ContinuousLinearMap.adjoint T) (x : E)) := by rw [hTT]
-  simpa using hcon
+  simpa only [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def,
+    ContinuousLinearMap.comp_apply] using DFunLike.congr_fun hT.star_comm_self.eq (x : E)
 
 /-- Eigenspaces of a continuous operator are closed. -/
 private theorem aux_eigenspace_closed
@@ -205,19 +197,10 @@ private theorem aux_restrict_noEigen
     simpa using h1
   have hmem : (v : E) ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) μ :=
     Module.End.mem_eigenspace_iff.mpr hTv
-  have hsup : (v : E) ∈ ⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ :=
-    Submodule.mem_iSup_of_mem μ hmem
-  have horth : (v : E)
-      ∈ (⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)ᗮ := v.2
-  have h0 : @inner ℂ E _ (v : E) (v : E) = 0 :=
-    Submodule.inner_right_of_mem_orthogonal hsup horth
-  have hve : (v : E) = 0 := inner_self_eq_zero.mp h0
-  apply hv_ne
-  apply Subtype.ext
-  change ((v : ↥((⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)ᗮ)) : E)
-    = (((0 : ↥((⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)ᗮ))) : E)
-  rw [hve]
-  rfl
+  have hve : (v : E) = 0 :=
+    Submodule.disjoint_def.mp (Submodule.orthogonal_disjoint _) (v : E)
+      (Submodule.mem_iSup_of_mem μ hmem) v.2
+  exact hv_ne (Subtype.ext hve)
 
 /-- The orthogonal complement of all eigenspaces of a compact normal operator is trivial. -/
 private theorem aux_compl_bot
@@ -257,13 +240,6 @@ private theorem aux_compl_bot
         ↥(Module.End.eigenspace
           (((ContinuousLinearMap.adjoint S ∘L S : ↥K →L[ℂ] ↥K)) : ↥K →ₗ[ℂ] ↥K) μ) :=
       ContinuousLinearMap.finite_dimensional_eigenspace hG_compact μ hne
-    have hcomm : S ∘L (ContinuousLinearMap.adjoint S)
-        = (ContinuousLinearMap.adjoint S) ∘L S := by
-      have h := hS_normal.star_comm_self
-      rw [ContinuousLinearMap.star_eq_adjoint] at h
-      have he := h.eq
-      rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def] at he
-      exact he.symm
     have hSF : ∀ x ∈ Module.End.eigenspace
           (((ContinuousLinearMap.adjoint S ∘L S : ↥K →L[ℂ] ↥K)) : ↥K →ₗ[ℂ] ↥K) μ,
         S x ∈ Module.End.eigenspace
@@ -273,8 +249,9 @@ private theorem aux_compl_bot
       have hx' : (ContinuousLinearMap.adjoint S ∘L S) x = μ • x := hx
       have e1 : (ContinuousLinearMap.adjoint S ∘L S) (S x)
           = S ((ContinuousLinearMap.adjoint S ∘L S) x) := by
-        have h := DFunLike.congr_fun hcomm.symm (S x)
-        simpa using h
+        simpa only [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def,
+          ContinuousLinearMap.comp_apply] using
+          DFunLike.congr_fun hS_normal.star_comm_self.eq (S x)
       change (ContinuousLinearMap.adjoint S ∘L S) (S x) = μ • S x
       rw [e1, hx', map_smul]
     have hF_nontrivial : Nontrivial ↥(Module.End.eigenspace
@@ -323,12 +300,8 @@ private theorem aux_compl_bot
   have hmem0 : (v : E) ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) 0 := by
     rw [Module.End.mem_eigenspace_iff]
     simpa using hTv
-  have hsup : (v : E) ∈ ⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ :=
-    Submodule.mem_iSup_of_mem 0 hmem0
-  have h0 : @inner ℂ E _ (v : E) (v : E) = 0 :=
-    Submodule.inner_right_of_mem_orthogonal hsup hv
-  have hve : (v : E) = 0 := inner_self_eq_zero.mp h0
-  exact hve
+  exact Submodule.disjoint_def.mp (Submodule.orthogonal_disjoint _) (v : E)
+    (Submodule.mem_iSup_of_mem 0 hmem0) hv
 
 /-- Eigenvalues of a compact normal operator bounded away from zero form a finite set. -/
 private theorem aux_finite_eigenvalues
@@ -441,6 +414,14 @@ theorem compactNormal_hilbertBasis
     have := (aux_eigenspace_closed T μ).completeSpace_coe
     exact exists_hilbertBasis ℂ _
   choose W B hB using hex
+  -- Each eigenspace basis, viewed as a family in `E`, is orthonormal.
+  have hBorth : ∀ μ : ℂ, Orthonormal ℂ
+      (fun y : ↥(W μ) => ((y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)) : E)) := by
+    intro μ
+    have h := (B μ).orthonormal.comp_linearIsometry
+      (Module.End.eigenspace (T : E →ₗ[ℂ] E) μ).subtypeₗᵢ
+    rw [hB μ] at h
+    exact h
   -- Step 2: the global orthonormal set, as a union of eigenspace bases.
   set s : Set E := ⋃ μ, Set.image
     (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ) => (y : E)) (W μ) with hsdef
@@ -462,23 +443,10 @@ theorem compactNormal_hilbertBasis
     intro i j
     obtain ⟨μi, yi, hyiW, hyeq_i⟩ := hmemW i
     obtain ⟨μj, yj, hyjW, hyeq_j⟩ := hmemW j
-    have hBi := (B μi).orthonormal
-    have hBj := (B μj).orthonormal
-    rw [orthonormal_iff_ite] at hBi hBj
+    have hBi := orthonormal_iff_ite.mp (hBorth μi)
     by_cases hij : i = j
-    · have h1 : @inner ℂ ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μi) _
-          (B μi ⟨yi, hyiW⟩) (B μi ⟨yi, hyiW⟩) = 1 := by
-        rw [hBi]; simp
-      have hcoe : (B μi ⟨yi, hyiW⟩ :
-          ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μi)) = yi := by
-        have hcon := congr_fun (hB μi) ⟨yi, hyiW⟩
-        simpa using hcon
-      have hinner : @inner ℂ E _ (yi : E) (yi : E) = 1 := by
-        have hsub := Submodule.coe_inner
-          (Module.End.eigenspace (T : E →ₗ[ℂ] E) μi)
-          (B μi ⟨yi, hyiW⟩) (B μi ⟨yi, hyiW⟩)
-        rw [h1, hcoe] at hsub
-        exact hsub.symm
+    · have hinner : @inner ℂ E _ (yi : E) (yi : E) = 1 :=
+        (hBi ⟨yi, hyiW⟩ ⟨yi, hyiW⟩).trans (ite_eq_left rfl)
       have eij : (j : E) = (i : E) := congrArg Subtype.val hij.symm
       have hei : (i : E) = (yi : E) := hyeq_i.symm
       rw [ite_eq_left hij, eij, hei]
@@ -494,24 +462,8 @@ theorem compactNormal_hilbertBasis
           apply Subtype.ext
           show (i : E) = (j : E)
           rw [← hyeq_i, ← hyeq_j, hy_eq]
-        have h1 : @inner ℂ ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μi) _
-            (B μi ⟨yi, hyiW⟩) (B μi ⟨yj, hyjW⟩) = 0 := by
-          rw [hBi _ _]
-          exact ite_eq_right hzi_ne
-        have hcoei : (B μi ⟨yi, hyiW⟩ :
-            ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μi)) = yi := by
-          have hcon := congr_fun (hB μi) ⟨yi, hyiW⟩
-          simpa using hcon
-        have hcoej : (B μi ⟨yj, hyjW⟩ :
-            ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μi)) = yj := by
-          have hcon := congr_fun (hB μi) ⟨yj, hyjW⟩
-          simpa using hcon
-        have hsub : @inner ℂ E _ (yi : E) (yj : E) = 0 := by
-          have hsub0 := Submodule.coe_inner
-            (Module.End.eigenspace (T : E →ₗ[ℂ] E) μi)
-            (B μi ⟨yi, hyiW⟩) (B μi ⟨yj, hyjW⟩)
-          rw [h1, hcoei, hcoej] at hsub0
-          exact hsub0.symm
+        have hsub : @inner ℂ E _ (yi : E) (yj : E) = 0 :=
+          (hBi ⟨yi, hyiW⟩ ⟨yj, hyjW⟩).trans (ite_eq_right hzi_ne)
         have hei : (i : E) = (yi : E) := hyeq_i.symm
         have hej : (j : E) = (yj : E) := hyeq_j.symm
         rw [hei, hej]
@@ -548,9 +500,7 @@ theorem compactNormal_hilbertBasis
           ≤ Submodule.span ℂ (Set.range (Subtype.val : ↥s → E)) := by
         rw [Submodule.map_span, Submodule.span_le]
         rintro y ⟨z, ⟨k, rfl⟩, rfl⟩
-        have hBz : (B μ k : ↥V) = (k : ↥V) := by
-          have hcon := congr_fun (hB μ) k
-          simpa using hcon
+        have hBz : (B μ k : ↥V) = (k : ↥V) := congr_fun (hB μ) k
         have hmem_s : fL (B μ k) ∈ s := by
           rw [hsdef]
           simp only [Set.mem_iUnion, Set.mem_image]
