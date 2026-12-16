@@ -71,15 +71,12 @@ The two theorems combine to Gross and Zagier's Chapter V, Theorem (2.1).
   Chapter I).
 - J. Coates, *The work of Gross and Zagier on Heegner points and the derivatives of $L$-series*, Séminaire Bourbaki,
   exp. 635 (1984/85), Astérisque 133–134 (1986), 57–72, <http://www.numdam.org/item?id=SB_1984-1985__27__57_0>:
-  Theorem 4, p. 64, and (7), p. 65 (the $L$-function of $E$ over $K$ is the product of $L(E, s)$ and the $L$-function of
-  the twist of $E$ by $\varepsilon$, and equals the Rankin $L$-function $L(f, \chi_0, s)$ of the trivial character); pp. 60–61, the
+  Theorem 4, p. 64, and (7), p. 65; pp. 60–61, the
   canonical height on the Jacobian over a number field $F$ as a limit of $n^{-2} \sum_{v \in M_F} \max_i \log \lvert x_i(nP) \rvert_v$,
   with $\lvert\cdot\rvert_v$ normalised by the local degree, and p. 65, the analogous height on $E$ through the
-  $x$-coordinate. Paraphrased from the page's own quotations; the paper was not re-read.
+  $x$-coordinate.
 - B. H. Gross, *Kolyvagin's work on modular elliptic curves*, in *L-functions and arithmetic* (Durham, 1989),
-  London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256: (1.1), p. 235, and the remark after it
-  that $y_K$ has infinite order exactly when $L'(E/K, 1)$ is nonzero. Paraphrased from the page's own quotations; the
-  paper was not re-read.
+  London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256: (1.1), p. 235.
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,
   American Mathematical Society, 2004; author's version,
   <https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf>, cited by the page numbers
