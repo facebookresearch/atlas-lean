@@ -1,6 +1,6 @@
 # Two-variable logic and the guarded fragment with percentage quantifiers
 
-Percentage quantifiers say that exactly $q$ percent of the elements of a finite structure, or of the successors of an element along a binary relation, satisfy a formula. Two-variable first-order logic with either kind has an undecidable finite satisfiability problem, by a reduction of a form of Hilbert's tenth problem in which a quantifier "exactly half of the elements satisfy" compares the sizes of sets placed in opposite halves of the universe.
+Percentage quantifiers say that exactly $q$ percent of the elements of a finite structure, or of the successors of an element along a binary relation, satisfy a formula. Two-variable first-order logic with either kind has an undecidable finite satisfiability problem, by a reduction of a form of Hilbert's tenth problem in which the quantifier $\exists^{=50\%}$, saying that exactly half of the elements satisfy a formula, compares the sizes of sets placed in opposite halves of the universe.
 
 - [Global percentage quantifiers](global-percentage-quantifiers.md)
 - [Local percentage quantifiers](local-percentage-quantifiers.md)

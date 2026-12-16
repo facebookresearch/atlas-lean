@@ -1,6 +1,6 @@
 # Reduction of SHTP to two-variable logic with global percentage quantifiers
 
-An input of the simpler Hilbert's tenth problem SHTP becomes a sentence of two-variable logic with global percentage quantifiers in which each variable is a unary predicate whose number of elements is its value. For each entry with three variables, a layer splits the universe into two halves, and a quantifier "exactly half of the elements satisfy" then expresses addition directly, and multiplication through a binary relation whose successors and predecessors it counts.
+An input of the simpler Hilbert's tenth problem SHTP becomes a sentence of two-variable logic with global percentage quantifiers in which each variable is a unary predicate whose number of elements is its value. For each entry with three variables, a layer splits the universe into two halves, and the quantifier $\exists^{=50\%}$, saying that exactly half of the elements satisfy a formula, then expresses addition directly, and multiplication through a binary relation whose successors and predecessors it counts.
 
 - [In a structure split into halves, a percentage quantifier expresses that two sets in different halves have the same size](equicardinality-from-a-percentage-quantifier.md)
 - [Well-prepared structures for an input of SHTP](well-prepared-structures.md)

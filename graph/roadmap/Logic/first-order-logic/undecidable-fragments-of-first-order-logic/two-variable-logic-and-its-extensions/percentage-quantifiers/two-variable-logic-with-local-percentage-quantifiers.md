@@ -8,9 +8,9 @@ The page assumes that universes are nonempty.
 
 ## Remarks
 
-The source states: "The former logic is a fragment of FO in which we can only use the variables $x$ and $y$. By allowing local and global percentage quantifiers in addition to the standard universal and existential quantifiers, we obtain the logics $\mathrm{FO}^2_{loc\%}$ and $\mathrm{FO}^2_{gl\%}$." (p. 36:4), and "The (finite) satisfiability problem is to decide whether an input formula has a (finite) model." (p. 36:3), and it works "only on structures with finite universes" (p. 36:2). The page adds that universes are nonempty.
+The logic is the $\mathrm{FO}^2_{loc\%}$ of Section 2.3 of the source, obtained from the fragment of FO in the two variables $x$ and $y$ by allowing local percentage quantifiers beside the universal and existential ones (p. 36:4); the source's (finite) satisfiability problem asks whether a given formula has a (finite) model (p. 36:3), and it considers finite structures only (p. 36:2). The page adds that universes are nonempty.
 
-The source's claims beyond the statement above. "Similarly, the semantics of local percentage quantifiers only makes sense if the models are finitely-branching. While we stick again to the finite structures, our results on local percentage quantifiers also can be transferred to the case of (possibly infinite) finitely-branching structures." (p. 36:2).
+The source's claims beyond the statement above. The semantics of local percentage quantifiers is meaningful only on finitely branching models; the source keeps to finite structures, but says that its results on local percentage quantifiers carry over to finitely branching structures, which may be infinite (p. 36:2).
 
 ## Depends on
 

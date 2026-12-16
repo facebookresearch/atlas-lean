@@ -6,7 +6,7 @@ Let $\mathfrak M$ be a structure with a finite universe $M$ over a signature con
 
 ## Remarks
 
-The source states, in its proof sketch of Theorem 9: "In the appendix we will show that if $\mathcal M \models \varphi_{func}$ then $F$ is indeed functional" (p. 36:9), and in the full version: "**Lemma 16.** *For all models $\mathcal M$ of $\varphi_{func}$ we have that $F^{\mathcal M}$ is functional.*" with the proof "From (c) and (e) we have $|((H(x, y) \wedge x \neq y) \vee F(x, y)|_{R,y} = |H(x, y)|_{R,y}$. [...] We can see that $|H(x, y)|_{R,y} - |H(x, y) \wedge x \neq y|_{R,y}$ is equal 1 if both $H(x, x)$ and $R(x, x)$ and 0 otherwise. Hence, we conclude that for all $x$ the number of $R$-successors $y$ of $x$ satisfying $F(x, y)$ is either zero or one. By (b) we know that $F^{\mathcal M}$ is a subset of $R^{\mathcal M}$ thus $F$ is indeed functional." (Appendix B.7, p. 18).
+The statement is Lemma 16 of the full version, an unrefereed preprint (Appendix B.7, p. 18), which the published proof sketch of Theorem 9 announces (p. 36:9). The proof counts $R$-successors: the two percentage conjuncts give $(H(x, y) \wedge x \neq y) \vee F(x, y)$ and $H(x, y)$ the same number of them; the third conjunct makes the witnesses of $F(x, y)$ disjoint from those of $H(x, y) \wedge x \neq y$, so the number of witnesses of $F(x, y)$ is the count for $H(x, y)$ minus the count for $H(x, y) \wedge x \neq y$, which is $1$ when $H(x, x)$ and $R(x, x)$ both hold and $0$ otherwise; hence every $x$ has at most one $R$-successor $y$ with $F(x, y)$, and since the first conjunct gives $F^{\mathcal M} \subseteq R^{\mathcal M}$, $F$ is functional (Appendix B.7, p. 18).
 
 ## Depends on
 

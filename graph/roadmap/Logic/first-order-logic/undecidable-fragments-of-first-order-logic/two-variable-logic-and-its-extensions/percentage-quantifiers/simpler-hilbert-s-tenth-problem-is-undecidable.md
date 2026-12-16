@@ -2,13 +2,13 @@
 
 No multi-stack machine decides whether an input of SHTP, a finite system of equations $u = 1$, $u = v + w$ and $u = v \cdot w$ in pairwise distinct variables, has a solution in the natural numbers.
 
-Let $\mathbb N = \{0, 1, 2, \dots\}$. The predicate "$\varepsilon$ has a solution over $\mathbb N$" on the inputs $\varepsilon$ of [SHTP](simpler-hilbert-s-tenth-problem.md) is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\mathbb N = \{0, 1, 2, \dots\}$. The predicate *$\varepsilon$ has a solution over $\mathbb N$* on the inputs $\varepsilon$ of [SHTP](simpler-hilbert-s-tenth-problem.md) is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that inputs are coded by natural numbers through a coding computable in both directions, as on the SHTP page.
 
 ## Remarks
 
-The source states: "In the classical version of *Hilbert’s tenth problem* we ask whether a *diophantine equation*, i.e. a polynomial equation with integer coefficients, has a solution over $\mathbb N$. It is well-known that such problem is undecidable [22]." and "Note that, by the described reduction, SHTP is undecidable." (p. 36:6), where its [22] is "Yuri V. Matiyasevich. Hilbert’s Tenth Problem. MIT Press, 1993." (p. 36:15). The source fixes no coding and does not say which model of computation it means; the page adds the coding and reads undecidable as not decidable by a multi-stack machine.
+The statement is the remark that ends the reduction paragraph of Section 3.1 of the source: by that reduction, SHTP is undecidable (p. 36:6). The reduction starts from the undecidability of Hilbert's tenth problem over $\mathbb N$, which the source attributes to its reference [22], Yu. V. Matiyasevich, *Hilbert's Tenth Problem*, MIT Press, 1993 (pp. 36:6 and 36:15). The source fixes no coding and does not say which model of computation it means; the page adds the coding and reads undecidable as not decidable by a multi-stack machine.
 
 ## Depends on
 

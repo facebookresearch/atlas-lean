@@ -8,9 +8,9 @@ The page assumes that the signature has unary predicate symbols $P_0, P_1, \dots
 
 ## Remarks
 
-The source states: "**Corollary 7.** *The finite satisfiability problem for $\mathrm{FO}^2_{loc\%}$ is undecidable.*" (p. 36:8). The source fixes no signature and no coding; the page adds them.
+The statement is Corollary 7 of the source (p. 36:8). The source fixes no signature and no coding; the page adds them.
 
-The source's claims beyond the statement above. The full version, an unrefereed preprint, states: "For our results concerning their local counterparts, namely Corollary 7, note that the relation $U^{\mathcal M}$ is forced to be universal. Thus, by the fact that we consider models where the total number of $U^{\mathcal M}$-successors of any node is finite, this implies that the whole domain is also finite. Hence, also in this case we have that general satisfiability and the finite one are the same." (Appendix C, pp. 18–19).
+The source's claims beyond the statement above. The full version, an unrefereed preprint, observes for Corollary 7 that $U^{\mathcal M}$ must be the universal relation; as the models it considers give each element finitely many $U^{\mathcal M}$-successors, the domain is then finite, so in the local case too general and finite satisfiability coincide (Appendix C, pp. 18–19).
 
 ## Depends on
 
