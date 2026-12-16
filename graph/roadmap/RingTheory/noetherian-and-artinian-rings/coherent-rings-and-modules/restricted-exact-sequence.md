@@ -10,9 +10,9 @@ Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/
 - [Exact pair of maps and exact sequences of groups](../../../Algebra/modules/exact-sequence-groups.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 
-## Expansion
+## Proof depends on
 
-Prove that $i^{-1}(M')$ is a submodule of $L$, that $p(M')$ is a submodule of $N$, and that the restricted maps give a short exact sequence $0\to i^{-1}(M')\to M'\to p(M')\to0$.
+None.
 
 ## Sources
 
