@@ -17,7 +17,7 @@ Let $G$ be a [finite simple graph](../../../planar-graphs-and-minors/graph-minor
 
 ## Expansion
 
-- Prove that, for a $\mathcal P$-flip $G'$ of $G$ and vertices $u,v$ in one part of $\mathcal P$, $(N_G(u)\triangle N_G(v))\setminus\{u,v\}=(N_{G'}(u)\triangle N_{G'}(v))\setminus\{u,v\}$ (not covered in Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
+- Prove that, for a $\mathcal P$-flip $G'$ of $G$ and vertices $u,v$ in one part of $\mathcal P$, $(N_G(u)\triangle N_G(v))\setminus\{u,v\}=(N_{G'}(u)\triangle N_{G'}(v))\setminus\{u,v\}$ (used without proof in Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
 - Prove that when $b=0$ any single vertex of $G$ forms a set of $b+1=1$ mutual $0$-near-twins (not covered in Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
 - Prove that $\mathrm{fw}_1(G)\ge 1$ for every graph $G$ with at least one vertex (not covered in Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
 
