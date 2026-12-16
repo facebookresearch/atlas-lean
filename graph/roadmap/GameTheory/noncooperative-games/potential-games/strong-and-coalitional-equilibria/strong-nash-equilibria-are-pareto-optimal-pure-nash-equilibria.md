@@ -1,6 +1,6 @@
 # Strong Nash equilibria are Pareto optimal pure Nash equilibria
 
-Every strong Nash equilibrium $s$ of a cost-minimization game with costs $c_i$ is a pure Nash equilibrium, and it is Pareto optimal: no profile $s'$ satisfies $c_i(s') \le c_i(s)$ for all players $i$ with strict inequality for some player.
+Let a game have players $i$, strategy sets $S_i$ and real costs $c_i$ on strategy profiles. Every [strong Nash equilibrium](strong-equilibrium-strong-nash-equilibrium-and-k-resilience.md) $s$, that is, a profile from which no nonempty, possibly infinite, coalition of players has a joint deviation (a profile agreeing with $s$ outside the coalition) under which no member's cost increases and some member's cost strictly decreases, is a [pure Nash equilibrium](../is-pure-nash.md), that is, no player can lower its cost by changing only its own strategy, and it is Pareto optimal: no profile $s'$ satisfies $c_i(s') \le c_i(s)$ for all players $i$ with strict inequality for some player.
 
 ## Sources
 
