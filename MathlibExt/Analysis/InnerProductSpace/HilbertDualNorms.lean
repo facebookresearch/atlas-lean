@@ -105,7 +105,9 @@ private theorem norm_wtFunctional : ‖wtFunctional‖ = 1 := by
 real summable sequences there is a bounded linear functional $\varphi$ such that
 $|\varphi(f)|<\|\varphi\|\,\|f\|$ for every nonzero $f$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 23(a) in Section 8B of Sheldon Axler, *Measure, Integration & Real
+Analysis*, GTM 282, 2020 edition, p. 236 (not read; unverified). The proof is derived here. The
+particular example (the weights `1 - 1/(k+2)` on `ℓ¹`) is chosen here. -/
 theorem exists_l1_functional_norm_apply_lt :
     ∃ φ : StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 1), ∀ f, f ≠ 0 → ‖φ f‖ < ‖φ‖ * ‖f‖ := by
   refine ⟨wtFunctional, fun f hf ↦ ?_⟩
@@ -126,7 +128,8 @@ theorem exists_l1_functional_norm_apply_lt :
 Hilbert space over $\mathbb R$ or $\mathbb C$ and $\varphi$ a bounded linear functional on $V$.
 Then it is not the case that $|\varphi(f)|<\|\varphi\|\,\|f\|$ for every nonzero $f\in V$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 23(b) in Section 8B of Sheldon Axler, *Measure, Integration & Real
+Analysis*, GTM 282, 2020 edition, p. 236 (not read; unverified). The proof is derived here. -/
 theorem not_forall_norm_apply_lt [Nontrivial V] (φ : StrongDual 𝕜 V) :
     ¬ ∀ f : V, f ≠ 0 → ‖φ f‖ < ‖φ‖ * ‖f‖ := by
   intro h
@@ -156,7 +159,8 @@ Hilbert space over $\mathbb R$ or $\mathbb C$ and $\varphi,\psi$ bounded linear 
 with $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$. Then one of $\varphi,\psi$ is a scalar multiple of
 the other.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 24(a) in Section 8B of Sheldon Axler, *Measure, Integration & Real
+Analysis*, GTM 282, 2020 edition, p. 236 (not read; unverified). The proof is derived here. -/
 theorem exists_smul_of_norm_add_eq {φ ψ : StrongDual 𝕜 V} (h : ‖φ + ψ‖ = ‖φ‖ + ‖ψ‖) :
     (∃ c : 𝕜, φ = c • ψ) ∨ ∃ c : 𝕜, ψ = c • φ := by
   set x := (toDual 𝕜 V).symm φ with hx
@@ -187,7 +191,9 @@ On the Banach space $\mathbb R^2$ with $\|(x,y)\|=\max\{|x|,|y|\}$ there are bou
 linear functionals $\varphi,\psi$ with $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$ such that
 neither is a scalar multiple of the other.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 24(b) in Section 8B of Sheldon Axler, *Measure, Integration & Real
+Analysis*, GTM 282, 2020 edition, p. 236 (not read; unverified). The proof is derived here. The
+particular example (the coordinate functionals on `(ℝ², max)`) is chosen here. -/
 theorem exists_norm_add_eq_not_smul :
     ∃ φ ψ : StrongDual ℝ (ℝ × ℝ), ‖φ + ψ‖ = ‖φ‖ + ‖ψ‖ ∧ (¬ ∃ c : ℝ, φ = c • ψ) ∧
       ¬ ∃ c : ℝ, ψ = c • φ := by
