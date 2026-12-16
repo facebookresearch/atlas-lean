@@ -13,7 +13,10 @@ The prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the two steps of P. Hall's argument: a two-generated group with a central subgroup isomorphic to $\bigoplus_{\mathbb{N}}\mathbb{Z}$, hence with uncountably many normal subgroups (Löh, Proposition 1.2.30), and the equivalence, for finitely generated groups, between having uncountably many normal subgroups and having uncountably many pairwise non-isomorphic quotients (Löh, Proposition 1.2.31).
+- Prove that in the two-generated group $G = \langle s, t \mid \{[[s, t^n s t^{-n}], s], [[s, t^n s t^{-n}], t] \mid n \in \mathbb{Z}\}\rangle$, the subgroup $C = \langle [s, t^n s t^{-n}] \mid n \in \mathbb{Z}\rangle$ is central in $G$ (Löh, 2022, Section 1.2, Proposition 1.2.30, pp. 29–30).
+- Prove that this central subgroup $C \le G$ contains an isomorphic copy of the direct sum $\bigoplus_{\mathbb{N}} \mathbb{Z}$ (used without proof in Löh, 2022, Section 1.2, Proposition 1.2.30, p. 30, citing Hall, "Finiteness conditions for soluble groups", 1954, p. 434f; and Magnus, Karrass, and Solitar, *Combinatorial Group Theory*, 1966, Corollary 5.12).
+- Prove that a two-generated group containing a central subgroup isomorphic to $\bigoplus_{\mathbb{N}} \mathbb{Z}$ has uncountably many normal subgroups (Löh, 2022, Section 1.2, Proposition 1.2.30, p. 29).
+- Prove that a finitely generated group has uncountably many normal subgroups if and only if it has uncountably many pairwise non-isomorphic quotients (Löh, 2022, Section 1.2, Proposition 1.2.31, p. 30).
 
 ## Sources
 
