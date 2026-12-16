@@ -16,6 +16,10 @@ as tempered distributions. Explicitly, for every smooth complex test whose deriv
 
 ## Depends on
 
+- [Delta distribution](../../../distributions/tempered-distributions/definitions-and-examples/delta-distribution.md)
+- [Regular tempered distributions of polynomially weighted integrable functions](../../../distributions/tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
+- [Tempered distribution](../../../distributions/tempered-distributions/definitions-and-examples/tempered-distribution.md)
+- [Schwartz functions and their seminorm topology](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
