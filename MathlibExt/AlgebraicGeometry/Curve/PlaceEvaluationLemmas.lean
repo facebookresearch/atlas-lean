@@ -38,7 +38,7 @@ for each `N` in:
 `Algebra_norm_prod`.
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -251,17 +251,19 @@ theorem evalFun_eq_prod (f : F) (D : Divisor K F) (hD : ∀ v ∈ D.support, v.I
   rw [evalFun_def, Finsupp.prod, ← Finset.prod_attach D.support]
   exact Finset.prod_congr rfl fun v _ => by rw [hev v (hD v v.2) v.2]
 
+open scoped Classical in
+/-- For rationally supported `D`, `evalFun` multiplies zero-extended evaluations to powers `D v`. -/
+private lemma evalFun_eq_prod_dite (f : F) (D : Divisor K F) (hD : ∀ v ∈ D.support, v.IsRational) :
+    evalFun f D hD = D.prod fun v n => (if h : v.IsRational then v.evalAt h f else 0) ^ n :=
+  evalFun_eq_prod f D hD _ fun v hv _ => by rw [dite_eq_left hv]
+
 theorem evalFun_add (f : F) {D E : Divisor K F} (hD : ∀ v ∈ D.support, v.IsRational)
     (hE : ∀ v ∈ E.support, v.IsRational) (hDE : ∀ v ∈ (D + E).support, v.IsRational)
     (hD0 : ∀ v (hv : v.IsRational), v ∈ D.support → v.evalAt hv f ≠ 0)
     (hE0 : ∀ v (hv : v.IsRational), v ∈ E.support → v.evalAt hv f ≠ 0) :
     evalFun f (D + E) hDE = evalFun f D hD * evalFun f E hE := by
   classical
-  have hev : ∀ (D : Divisor K F) v (hv : v.IsRational), v ∈ D.support →
-      v.evalAt hv f = if h : v.IsRational then v.evalAt h f else 0 :=
-    fun _ v hv _ => by rw [dite_eq_left hv]
-  rw [evalFun_eq_prod f _ hDE _ (hev _), evalFun_eq_prod f D hD _ (hev D),
-    evalFun_eq_prod f E hE _ (hev E)]
+  simp only [evalFun_eq_prod_dite]
   refine Finsupp.prod_add_index (fun v _ => zpow_zero _) (fun v hv b₁ b₂ => zpow_add₀ ?_ b₁ b₂)
   rcases Finset.mem_union.mp hv with h | h
   · rw [dite_eq_left (hD v h)]
@@ -304,11 +306,7 @@ theorem evalFun_zpow_left {f : F} (hf : f ≠ 0) {D : Divisor K F} (n : ℤ)
 theorem evalFun_zsmul (f : F) (D : Divisor K F) (n : ℤ) (hD : ∀ v ∈ D.support, v.IsRational)
     (hnD : ∀ v ∈ (n • D).support, v.IsRational) :
     evalFun f (n • D) hnD = evalFun f D hD ^ n := by
-  classical
-  have hev : ∀ (D : Divisor K F) v (hv : v.IsRational), v ∈ D.support →
-      v.evalAt hv f = if h : v.IsRational then v.evalAt h f else 0 :=
-    fun _ v hv _ => by rw [dite_eq_left hv]
-  rw [evalFun_eq_prod f _ hnD _ (hev _), evalFun_eq_prod f D hD _ (hev D),
+  rw [evalFun_eq_prod_dite f (n • D) hnD, evalFun_eq_prod_dite f D hD,
     Finsupp.prod_of_support_subset _ Finsupp.support_smul _ fun v _ => zpow_zero _,
     Finsupp.prod, ← Finset.prod_zpow]
   refine Finset.prod_congr rfl fun v _ => ?_

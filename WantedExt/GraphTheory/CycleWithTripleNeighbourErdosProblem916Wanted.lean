@@ -24,7 +24,7 @@ namespace MathlibExt.GraphTheory.CycleWithTripleNeighbourErdosProblem916Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #916, https://www.erdosproblems.com/916 (status
-PROVED). UnsolvedMath record UM-30007087 (`EP-916`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007087 (`EP-916`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs on `Fin n` with exactly `2n - 2` edges and `n ≥ 2`: for `n = 1` (and `n = 0`, where `2n - 2`
 truncates to `0`) the edgeless graph has no cycle, so the question concerns `n ≥ 2` (it is vacuous

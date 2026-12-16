@@ -9,10 +9,12 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
@@ -23,7 +25,9 @@ import Mathlib.Tactic.Ring
 # Traces of powers of a two-by-two matrix
 
 The Girard–Waring formula expresses the trace of a matrix power in terms of the trace and
-determinant of the original matrix.
+determinant of the original matrix. Applying it to the diagonal entries `x` and `1 - x` and
+summing over `x = i / (n + 1)` gives the Ding–Zhu–Wang power-sum formula (Theorem 2, §3.1,
+Eq. (7)). Reflection `i ↦ n + 1 - i` accounts for its factor of one half.
 -/
 
 namespace MathlibExt.LinearAlgebra.PowerSumMatrixWanted
@@ -222,5 +226,80 @@ public theorem trace_pow_two (M : Matrix (Fin 2) (Fin 2) ℝ)
       show (2 * m + 1) / 2 = m by omega] at h
     refine h.trans (congrArg (_ * ·) (sum_congr rfl fun r _ ↦ ?_))
     rw [show 2 * m + 1 - r - 1 = 2 * m - r by omega]
+
+/-- For real `x` and every integer `k ≥ 1`,
+`x ^ k + (1 - x) ^ k = k * ∑_{r=0}^{⌊k/2⌋} (-1)^r / (k - r) * C(k - r, r) * (x (1 - x)) ^ r`.
+This is the Girard–Waring identity for two numbers whose sum is one. -/
+public theorem pow_add_one_sub_pow_eq_sum (x : ℝ) (k : ℕ) (hk : 1 ≤ k) :
+    x ^ k + (1 - x) ^ k = (k : ℝ) * ∑ r ∈ range (k / 2 + 1),
+      (-1 : ℝ) ^ r / ((k - r : ℕ) : ℝ) * ((k - r).choose r : ℝ) *
+        (x ^ r * (1 - x) ^ r) := by
+  rcases hk.eq_or_lt with h | h
+  · subst k
+    norm_num [sum_range_succ]
+  let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![x, 1 - x]
+  have ht : M.trace = 1 := by simp [M, Fin.sum_univ_two]
+  have hd : M.det = x * (1 - x) := by simp [M, Matrix.det_diagonal, Fin.prod_univ_two]
+  have hp : (M ^ k).trace = x ^ k + (1 - x) ^ k := by
+    simp [M, Matrix.diagonal_pow, Fin.sum_univ_two]
+  rw [← hp, trace_pow_factorial M k h, ht, hd]
+  refine congrArg ((k : ℝ) * ·) (sum_congr rfl fun r hr ↦ ?_)
+  rw [mem_range] at hr
+  have hkr : 0 < k - r := by omega
+  have hn : ((k - r : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hkr.ne'
+  rw [choose_cast_eq _ _ (by omega), factorial_cast_eq hkr,
+    show k - r - r = k - 2 * r by omega, one_pow, mul_one, mul_pow]
+  field_simp [hn, factorial_cast_ne_zero]
+
+/-- **Theorem 2**: for positive integers `k` and `n`,
+`S(n, k) = k (n+1)^k / 2 * ∑_{r=0}^{⌊k/2⌋}
+  (-1)^r / (k - r) * C(k - r, r) * W(n, r)` with
+`W(n, r) = ∑_{i=1}^n (i/(n+1))^r (1 - i/(n+1))^r`
+(Section 2.4). Stated for every `n ∈ ℕ` (both sides
+vanish at `n = 0`).
+
+Source: Peiran Ding, Yanjun Zhu and Lei Wang, "A New
+Formula for the Sum of Integer Powers Based on
+Elementary Matrix Theory", INTEGERS 25 (2025), Article A98, Theorem 2
+(`integers-2025-A98-thm-2`). -/
+public theorem sum_pow_eq_W_formula (n k : ℕ) (hk : 1 ≤ k) :
+    ∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k =
+      (k : ℝ) * ((n : ℝ) + 1) ^ k / 2 *
+        ∑ r ∈ Finset.range (k / 2 + 1),
+          (-1 : ℝ) ^ r / ((k - r : ℕ) : ℝ) *
+            (Nat.choose (k - r) r : ℝ) *
+            ∑ i ∈ Finset.Icc 1 n,
+              ((i : ℝ) / ((n : ℝ) + 1)) ^ r *
+                (1 - (i : ℝ) / ((n : ℝ) + 1)) ^ r := by
+  let N : ℝ := n + 1
+  let x (i : ℕ) : ℝ := i / N
+  let c (r : ℕ) : ℝ := (-1 : ℝ) ^ r / ((k - r : ℕ) : ℝ) * ((k - r).choose r : ℝ)
+  have hN : N ≠ 0 := by dsimp [N]; positivity
+  have hreflect : ∑ i ∈ Icc 1 n, (1 - x i) ^ k = ∑ i ∈ Icc 1 n, x i ^ k := calc
+    _ = ∑ i ∈ Icc 1 n, x (n + 1 - i) ^ k := by
+      refine sum_congr rfl fun i hi ↦ congrArg (· ^ k) ?_
+      have hi' : i ≤ n + 1 := (mem_Icc.mp hi).2.trans (Nat.le_succ n)
+      simp only [x, N, Nat.cast_sub hi', Nat.cast_add, Nat.cast_one, sub_div]
+      rw [div_self hN]
+    _ = _ := by
+      rw [← Ico_add_one_right_eq_Icc]
+      simpa using sum_Ico_reflect (fun i ↦ x i ^ k) 1 (m := n + 1) (n := n + 1) (by omega)
+  have hsum := calc
+    (∑ i ∈ Icc 1 n, x i ^ k) + (∑ i ∈ Icc 1 n, x i ^ k) =
+        ∑ i ∈ Icc 1 n, (x i ^ k + (1 - x i) ^ k) := by rw [sum_add_distrib, hreflect]
+    _ = ∑ i ∈ Icc 1 n, (k : ℝ) * ∑ r ∈ range (k / 2 + 1),
+        c r * (x i ^ r * (1 - x i) ^ r) :=
+      sum_congr rfl fun i _ ↦ pow_add_one_sub_pow_eq_sum (x i) k hk
+    _ = (k : ℝ) * ∑ r ∈ range (k / 2 + 1), c r * ∑ i ∈ Icc 1 n, x i ^ r * (1 - x i) ^ r := by
+      rw [← mul_sum, sum_comm]
+      simp only [mul_sum]
+  calc
+    _ = N ^ k * ∑ i ∈ Icc 1 n, x i ^ k := by
+      rw [mul_sum]
+      refine sum_congr rfl fun i _ ↦ ?_
+      simp only [x, ← mul_pow]
+      rw [mul_comm N, div_mul_cancel₀ _ hN]
+    _ = N ^ k * ((∑ i ∈ Icc 1 n, x i ^ k) + (∑ i ∈ Icc 1 n, x i ^ k)) / 2 := by ring
+    _ = _ := by rw [hsum]; dsimp only [N, c, x]; ring
 
 end MathlibExt.LinearAlgebra.PowerSumMatrixWanted

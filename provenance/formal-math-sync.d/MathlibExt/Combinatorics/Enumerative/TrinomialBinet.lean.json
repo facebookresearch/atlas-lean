@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialBinet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c15a86c16562156a230efac948e515664aedeb435b6690f208574a82f57ce834", "rationale": "Move the original Corollary 36 statement and docstring from TwoPascalTriangleWanted and prove it by finite polynomial differentiation and factorization."}
-  ]
-}

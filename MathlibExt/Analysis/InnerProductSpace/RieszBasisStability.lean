@@ -104,23 +104,32 @@ theorem norm_normSeqLp (c : ℓ²(ι, 𝕜)) : ‖normSeqLp c‖ = ‖c‖ := by
   rw [Real.norm_of_nonneg (norm_nonneg _)]
 
 omit [CompleteSpace E] in
+/-- Cauchy–Schwarz for `ℓ²`: for `c ∈ ℓ²(ι, 𝕜)` and square-summable `d`, the norms
+`‖c i • d i‖` are summable with sum at most `√(∑' i, ‖d i‖ ^ 2) * ‖c‖`. -/
+private theorem summable_and_tsum_norm_smul_le (d : ι → E)
+    (hd : Summable fun i => ‖d i‖ ^ 2) (c : ℓ²(ι, 𝕜)) :
+    (Summable fun i => ‖c i • d i‖) ∧
+      ∑' i, ‖c i • d i‖ ≤ Real.sqrt (∑' i, ‖d i‖ ^ 2) * ‖c‖ := by
+  have hpq : (2 : ℝ≥0∞).toReal.HolderConjugate (2 : ℝ≥0∞).toReal := by
+    simpa using Real.HolderConjugate.two_two
+  have hterm : (fun i => ‖c i • d i‖)
+      = fun i => ‖(normSeqLp c) i‖ * ‖(normSeq d hd) i‖ := by
+    funext i
+    rw [norm_smul, normSeqLp_apply, norm_normSeq_apply,
+      Real.norm_of_nonneg (show (0 : ℝ) ≤ ‖c i‖ from norm_nonneg _)]
+  rw [hterm, ← norm_normSeq d hd, ← norm_normSeqLp c,
+    mul_comm ‖normSeq d hd‖ ‖normSeqLp c‖]
+  exact lp.tsum_mul_le_mul_norm hpq (normSeqLp c) (normSeq d hd)
+
+omit [CompleteSpace E] in
 /-- The norms of the terms of a synthesis series are summable when the
 coefficient sequence is in `ℓ²` and the synthesized family is square-summable:
 this is Cauchy–Schwarz for `ℓ²`, via `lp.tsum_mul_le_mul_norm` applied to the
 two real `ℓ²` sequences of norms. -/
 theorem summable_norm_synthesis (d : ι → E)
     (hd : Summable fun i => ‖d i‖ ^ 2) (c : ℓ²(ι, 𝕜)) :
-    Summable fun i => ‖c i • d i‖ := by
-  have hpq : (2 : ℝ≥0∞).toReal.HolderConjugate (2 : ℝ≥0∞).toReal := by
-    simpa using Real.HolderConjugate.two_two
-  have h := (lp.tsum_mul_le_mul_norm hpq (normSeqLp c) (normSeq d hd)).1
-  have h2 : (fun i => ‖c i • d i‖)
-      = fun i => ‖(normSeqLp c) i‖ * ‖(normSeq d hd) i‖ := by
-    funext i
-    rw [norm_smul, normSeqLp_apply, norm_normSeq_apply,
-      Real.norm_of_nonneg (show (0 : ℝ) ≤ ‖c i‖ from norm_nonneg _)]
-  rw [h2]
-  exact h
+    Summable fun i => ‖c i • d i‖ :=
+  (summable_and_tsum_norm_smul_le d hd c).1
 
 /-- The terms of a synthesis series are summable when the coefficient sequence
 is in `ℓ²` and the synthesized family is square-summable. -/
@@ -132,20 +141,9 @@ omit [CompleteSpace E] in
 /-- Norm bound for a synthesis series, by Cauchy–Schwarz for `ℓ²`. -/
 theorem norm_tsum_smul_le (d : ι → E) (hd : Summable fun i => ‖d i‖ ^ 2)
     (c : ℓ²(ι, 𝕜)) :
-    ‖∑' i, c i • d i‖ ≤ Real.sqrt (∑' i, ‖d i‖ ^ 2) * ‖c‖ := by
-  have hpq : (2 : ℝ≥0∞).toReal.HolderConjugate (2 : ℝ≥0∞).toReal := by
-    simpa using Real.HolderConjugate.two_two
-  have h := (lp.tsum_mul_le_mul_norm hpq (normSeqLp c) (normSeq d hd)).2
-  calc ‖∑' i, c i • d i‖ ≤ ∑' i, ‖c i • d i‖ :=
-        norm_tsum_le_tsum_norm (summable_norm_synthesis d hd c)
-    _ = ∑' i, ‖(normSeqLp c) i‖ * ‖(normSeq d hd) i‖ := by
-        refine tsum_congr fun i => ?_
-        rw [norm_smul, normSeqLp_apply, norm_normSeq_apply,
-          Real.norm_of_nonneg (show (0 : ℝ) ≤ ‖c i‖ from norm_nonneg _)]
-    _ ≤ ‖normSeqLp c‖ * ‖normSeq d hd‖ := h
-    _ = Real.sqrt (∑' i, ‖d i‖ ^ 2) * ‖c‖ := by
-        rw [norm_normSeq, norm_normSeqLp]
-        ring
+    ‖∑' i, c i • d i‖ ≤ Real.sqrt (∑' i, ‖d i‖ ^ 2) * ‖c‖ :=
+  (norm_tsum_le_tsum_norm (summable_norm_synthesis d hd c)).trans
+    (summable_and_tsum_norm_smul_le d hd c).2
 
 /-- The linear map underlying the synthesis operator. -/
 noncomputable def synthesisLinearMap (d : ι → E)

@@ -142,6 +142,33 @@ private lemma spin_pair_mean_eq_spinUp
       simp
     _ = _ := by rw [hcxy_int, hcx_int, hcy_int]
 
+/-- By translation invariance of the plus state (for `0 ≤ β`, zero field), the one-point
+function `⟨σ_x⟩^+_β` at any site `x` equals the magnetization `m*(β) = ⟨σ_0⟩^+_β`. -/
+private lemma integral_spin_plusState_eq_magnetization (beta : ℝ) (hbeta : 0 ≤ beta) (x : Site d) :
+    (∫ omega, spin omega x ∂(plusState d beta 0 : Measure (ConfigSpace (Site d)))) =
+      magnetization d beta := by
+  let mu : Measure (ConfigSpace (Site d)) := plusState d beta 0
+  let g : Multiplicative (Site d) := Multiplicative.ofAdd x
+  have hti := iptp_plusState_isTranslationInvariant (d := d) hbeta
+    (by norm_num : (0 : ℝ) ≤ 0)
+  calc
+    (∫ omega, spin omega x ∂mu) =
+        ∫ omega, spin omega x ∂Measure.map (ConfigSpace.shift g) mu := by
+          rw [hti.map_eq g]
+    _ = ∫ omega, spin (ConfigSpace.shift g omega) x ∂mu := by
+      change (∫ omega, spinBCF x omega ∂Measure.map (ConfigSpace.shift g) mu) = _
+      rw [integral_map (continuous_shift g).measurable.aemeasurable
+        (spinBCF x).continuous.aestronglyMeasurable]
+      simp only [spinBCF_apply]
+    _ = ∫ omega, spin omega (Percolation.origin d) ∂mu := by
+      apply integral_congr_ae
+      filter_upwards with omega
+      have hxg : g • Percolation.origin d = x := by
+        ext i
+        simp [g, Percolation.origin]
+      rw [← hxg, iptp_spin_shift]
+    _ = magnetization d beta := rfl
+
 lemma magnetization_sq_le_plusCorr (beta : ℝ) (hbeta : 0 ≤ beta)
     (x y : Site d) :
     magnetization d beta ^ 2 ≤ plusCorr d beta x y := by
@@ -153,48 +180,10 @@ lemma magnetization_sq_le_plusCorr (beta : ℝ) (hbeta : 0 ≤ beta)
     simpa [mu, A, B] using
       ipe_plusState_fkg_multiOpen (d := d) hbeta 0
         ({x} : Finset (Site d)) ({y} : Finset (Site d))
-  have hmx : (∫ omega, spin omega x ∂mu) = magnetization d beta := by
-    let g : Multiplicative (Site d) := Multiplicative.ofAdd x
-    have hti := iptp_plusState_isTranslationInvariant (d := d) hbeta
-      (by norm_num : (0 : ℝ) ≤ 0)
-    calc
-      (∫ omega, spin omega x ∂mu) =
-          ∫ omega, spin omega x ∂Measure.map (ConfigSpace.shift g) mu := by
-            rw [hti.map_eq g]
-      _ = ∫ omega, spin (ConfigSpace.shift g omega) x ∂mu := by
-        change (∫ omega, spinBCF x omega ∂Measure.map (ConfigSpace.shift g) mu) = _
-        rw [integral_map (continuous_shift g).measurable.aemeasurable
-          (spinBCF x).continuous.aestronglyMeasurable]
-        simp only [spinBCF_apply]
-      _ = ∫ omega, spin omega (Percolation.origin d) ∂mu := by
-        apply integral_congr_ae
-        filter_upwards with omega
-        have hxg : g • Percolation.origin d = x := by
-          ext i
-          simp [g, Percolation.origin]
-        rw [← hxg, iptp_spin_shift]
-      _ = magnetization d beta := rfl
-  have hmy : (∫ omega, spin omega y ∂mu) = magnetization d beta := by
-    let g : Multiplicative (Site d) := Multiplicative.ofAdd y
-    have hti := iptp_plusState_isTranslationInvariant (d := d) hbeta
-      (by norm_num : (0 : ℝ) ≤ 0)
-    calc
-      (∫ omega, spin omega y ∂mu) =
-          ∫ omega, spin omega y ∂Measure.map (ConfigSpace.shift g) mu := by
-            rw [hti.map_eq g]
-      _ = ∫ omega, spin (ConfigSpace.shift g omega) y ∂mu := by
-        change (∫ omega, spinBCF y omega ∂Measure.map (ConfigSpace.shift g) mu) = _
-        rw [integral_map (continuous_shift g).measurable.aemeasurable
-          (spinBCF y).continuous.aestronglyMeasurable]
-        simp only [spinBCF_apply]
-      _ = ∫ omega, spin omega (Percolation.origin d) ∂mu := by
-        apply integral_congr_ae
-        filter_upwards with omega
-        have hyg : g • Percolation.origin d = y := by
-          ext i
-          simp [g, Percolation.origin]
-        rw [← hyg, iptp_spin_shift]
-      _ = magnetization d beta := rfl
+  have hmx : (∫ omega, spin omega x ∂mu) = magnetization d beta :=
+    integral_spin_plusState_eq_magnetization beta hbeta x
+  have hmy : (∫ omega, spin omega y ∂mu) = magnetization d beta :=
+    integral_spin_plusState_eq_magnetization beta hbeta y
   have hxid := spin_mean_eq_two_spinUp_sub_one mu x
   have hyid := spin_mean_eq_two_spinUp_sub_one mu y
   have hxyid := spin_pair_mean_eq_spinUp mu x y

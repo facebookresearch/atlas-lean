@@ -42,7 +42,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -376,6 +376,24 @@ theorem det_eq (g : SL(2, ℤ)) : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
   have h := g.det_coe
   rwa [Matrix.det_fin_two] at h
 
+/-- Let `A B : GL (Fin 2) ℝ` have underlying matrices `!![a, b; 0, d]` and `!![a', b'; 0, d']`
+with integer entries, let `g ∈ SL(2, ℤ)`, and let `x y z w : ℤ` with `x * w - y * z = 1`. If the
+integer matrices `!![a, b; 0, d] * g` and `!![x, y; z, w] * !![a', b'; 0, d']` agree entrywise,
+then `g' := !![x, y; z, w] ∈ SL(2, ℤ)` satisfies `g' 1 0 = z` and `A * g = g' * B`. -/
+private theorem exists_mul_mapGL_eq (a b d a' b' d' : ℤ) {A B : GL (Fin 2) ℝ}
+    (hA : (A : Matrix (Fin 2) (Fin 2) ℝ) = !![(a : ℝ), b; 0, d])
+    (hB : (B : Matrix (Fin 2) (Fin 2) ℝ) = !![(a' : ℝ), b'; 0, d'])
+    (g : SL(2, ℤ)) (x y z w : ℤ) (hdet : x * w - y * z = 1)
+    (h00 : a * g 0 0 + b * g 1 0 = x * a') (h01 : a * g 0 1 + b * g 1 1 = x * b' + y * d')
+    (h10 : d * g 1 0 = z * a') (h11 : d * g 1 1 = z * b' + w * d') :
+    ∃ g' : SL(2, ℤ), g' 1 0 = z ∧ A * mapGL ℝ g = mapGL ℝ g' * B := by
+  refine ⟨⟨!![x, y; z, w], by rwa [Matrix.det_fin_two_of]⟩, rfl, ?_⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [hA, hB, Matrix.mul_apply, Fin.sum_univ_two]
+  all_goals (repeat erw [mapGL_apply])
+  all_goals simp
+  all_goals assumption_mod_cast
+
 section commutation
 
 variable {p : ℕ} (hp : p ≠ 0)
@@ -384,81 +402,37 @@ include hp
 theorem heckeUpperMatrix_mul_of_eq (g : SL(2, ℤ)) (j j' : ℕ) (e : ℤ)
     (he : g 0 1 + j * g 1 1 = j' * (g 0 0 + j * g 1 0) + p * e) :
     ∃ g' : SL(2, ℤ), g' 1 0 = p * g 1 0 ∧
-      heckeUpperMatrix p j * mapGL ℝ g = mapGL ℝ g' * heckeUpperMatrix p j' := by
-  have hdet := det_eq g
-  refine ⟨⟨!![g 0 0 + j * g 1 0, e; p * g 1 0, g 1 1 - g 1 0 * j'], ?_⟩, rfl, ?_⟩
-  · rw [Matrix.det_fin_two_of]
-    linear_combination hdet + (g 1 0) * he
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [hp, Matrix.mul_apply, Fin.sum_univ_two, mapGL_apply]
-    all_goals (repeat erw [mapGL_apply])
-    all_goals simp only [Matrix.SpecialLinearGroup.coe_mk, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.empty_val']
-    all_goals first
-      | (push_cast; ring1)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination this)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination -this)
-      | ring1
+      heckeUpperMatrix p j * mapGL ℝ g = mapGL ℝ g' * heckeUpperMatrix p j' :=
+  exists_mul_mapGL_eq 1 j p 1 j' p (by simp [val_heckeUpperMatrix hp])
+    (by simp [val_heckeUpperMatrix hp]) g (g 0 0 + j * g 1 0) e (p * g 1 0) (g 1 1 - g 1 0 * j')
+    (by linear_combination det_eq g + g 1 0 * he) (by ring) (by linear_combination he) (by ring)
+    (by ring)
 
 theorem heckeUpperMatrix_mul_of_eq' (g : SL(2, ℤ)) (j : ℕ) (e : ℤ)
     (he : g 0 0 + j * g 1 0 = p * e) :
     ∃ g' : SL(2, ℤ), g' 1 0 = g 1 0 ∧
-      heckeUpperMatrix p j * mapGL ℝ g = mapGL ℝ g' * heckeDiagMatrix p := by
-  have hdet := det_eq g
-  refine ⟨⟨!![e, g 0 1 + j * g 1 1; g 1 0, p * g 1 1], ?_⟩, rfl, ?_⟩
-  · rw [Matrix.det_fin_two_of]
-    linear_combination hdet - (g 1 1) * he
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [hp, Matrix.mul_apply, Fin.sum_univ_two, mapGL_apply]
-    all_goals (repeat erw [mapGL_apply])
-    all_goals simp only [Matrix.SpecialLinearGroup.coe_mk, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.empty_val']
-    all_goals first
-      | (push_cast; ring1)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination this)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination -this)
-      | ring1
+      heckeUpperMatrix p j * mapGL ℝ g = mapGL ℝ g' * heckeDiagMatrix p :=
+  exists_mul_mapGL_eq 1 j p p 0 1 (by simp [val_heckeUpperMatrix hp])
+    (by simp [val_heckeDiagMatrix hp]) g e (g 0 1 + j * g 1 1) (g 1 0) (p * g 1 1)
+    (by linear_combination det_eq g - g 1 1 * he) (by linear_combination he) (by ring) (by ring)
+    (by ring)
 
 theorem heckeDiagMatrix_mul_of_eq (g : SL(2, ℤ)) (j' : ℕ) (e : ℤ)
     (he : g 1 1 = g 1 0 * j' + p * e) :
     ∃ g' : SL(2, ℤ), g' 1 0 = g 1 0 ∧
-      heckeDiagMatrix p * mapGL ℝ g = mapGL ℝ g' * heckeUpperMatrix p j' := by
-  have hdet := det_eq g
-  refine ⟨⟨!![p * g 0 0, g 0 1 - g 0 0 * j'; g 1 0, e], ?_⟩, rfl, ?_⟩
-  · rw [Matrix.det_fin_two_of]
-    linear_combination hdet - (g 0 0) * he
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [hp, Matrix.mul_apply, Fin.sum_univ_two, mapGL_apply]
-    all_goals (repeat erw [mapGL_apply])
-    all_goals simp only [Matrix.SpecialLinearGroup.coe_mk, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.empty_val']
-    all_goals first
-      | (push_cast; ring1)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination this)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination -this)
-      | ring1
+      heckeDiagMatrix p * mapGL ℝ g = mapGL ℝ g' * heckeUpperMatrix p j' :=
+  exists_mul_mapGL_eq p 0 1 1 j' p (by simp [val_heckeDiagMatrix hp])
+    (by simp [val_heckeUpperMatrix hp]) g (p * g 0 0) (g 0 1 - g 0 0 * j') (g 1 0) e
+    (by linear_combination det_eq g - g 0 0 * he) (by ring) (by ring) (by ring)
+    (by linear_combination he)
 
 theorem heckeDiagMatrix_mul_of_eq' (g : SL(2, ℤ)) (e : ℤ) (he : g 1 0 = p * e) :
     ∃ g' : SL(2, ℤ), g' 1 0 = e ∧
-      heckeDiagMatrix p * mapGL ℝ g = mapGL ℝ g' * heckeDiagMatrix p := by
-  have hdet := det_eq g
-  refine ⟨⟨!![g 0 0, p * g 0 1; e, g 1 1], ?_⟩, rfl, ?_⟩
-  · rw [Matrix.det_fin_two_of]
-    linear_combination hdet + (g 0 1) * he
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [hp, Matrix.mul_apply, Fin.sum_univ_two, mapGL_apply]
-    all_goals (repeat erw [mapGL_apply])
-    all_goals simp only [Matrix.SpecialLinearGroup.coe_mk, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.empty_val']
-    all_goals first
-      | (push_cast; ring1)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination this)
-      | (have := congrArg (Int.cast : ℤ → ℝ) he; push_cast at this ⊢; linear_combination -this)
-      | ring1
+      heckeDiagMatrix p * mapGL ℝ g = mapGL ℝ g' * heckeDiagMatrix p :=
+  exists_mul_mapGL_eq p 0 1 p 0 1 (by simp [val_heckeDiagMatrix hp])
+    (by simp [val_heckeDiagMatrix hp]) g (g 0 0) (p * g 0 1) e (g 1 1)
+    (by linear_combination det_eq g + g 0 1 * he) (by ring) (by ring) (by linear_combination he)
+    (by ring)
 
 end commutation
 
@@ -527,6 +501,20 @@ theorem heckeUpperMatrix_mul_of_dvd (g : SL(2, ℤ)) (hc : (p : ℤ) ∣ g 1 0) 
 
 variable {N : ℕ} (k : ℤ)
 
+/-- Let `f` be invariant under `Γ₀(N)`, let `M` be a family in `GL (Fin 2) ℝ` indexed by a finite
+type, let `g ∈ SL(2, ℤ)` and let `σ` be a permutation of the index type. If for each `x` there is
+`g' ∈ Γ₀(N)` with `M x * g = g' * M (σ x)`, then `∑ x, f ∣[k] M x` is invariant under `g`. -/
+private theorem sum_slash_mapGL_of_perm {ι : Type*} [Fintype ι] (f : ℍ → ℂ)
+    (hf : ∀ γ ∈ (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)), f ∣[k] γ = f)
+    (M : ι → GL (Fin 2) ℝ) (g : SL(2, ℤ)) (σ : Equiv.Perm ι)
+    (hM : ∀ x, ∃ g' ∈ CongruenceSubgroup.Gamma0 N, M x * mapGL ℝ g = mapGL ℝ g' * M (σ x)) :
+    (∑ x, f ∣[k] M x) ∣[k] mapGL ℝ g = ∑ x, f ∣[k] M x := by
+  rw [SlashAction.sum_slash]
+  refine (Finset.sum_congr rfl fun x _ ↦ ?_).trans (Equiv.sum_comp σ (fun x ↦ f ∣[k] M x))
+  obtain ⟨g', hg'N, hmul⟩ := hM x
+  rw [← SlashAction.slash_mul, hmul, SlashAction.slash_mul,
+    hf _ (Subgroup.mem_map_of_mem (mapGL ℝ) hg'N)]
+
 theorem heckeU_slash_mapGL (hpN : p ∣ N) (f : ℍ → ℂ)
     (hf : ∀ γ ∈ (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)), f ∣[k] γ = f)
     (g : SL(2, ℤ)) (hg : g ∈ CongruenceSubgroup.Gamma0 N) :
@@ -534,20 +522,14 @@ theorem heckeU_slash_mapGL (hpN : p ∣ N) (f : ℍ → ℂ)
   have hcN : (N : ℤ) ∣ g 1 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (CongruenceSubgroup.Gamma0_mem.mp hg)
   have hc : (p : ℤ) ∣ g 1 0 := (Int.natCast_dvd_natCast.mpr hpN).trans hcN
-  rw [heckeU_eq_sum_zmod k f, SlashAction.sum_slash]
-  calc ∑ x : ZMod p, (f ∣[k] heckeUpperMatrix p x.val) ∣[k] mapGL ℝ g
-      = ∑ x : ZMod p, f ∣[k] heckeUpperMatrix p
-          (affinePerm g ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hc) x).val := by
-        refine Finset.sum_congr rfl fun x _ ↦ ?_
-        obtain ⟨g', hg', hmul⟩ := heckeUpperMatrix_mul_of_dvd g hc x
-        have hg'N : g' ∈ CongruenceSubgroup.Gamma0 N := by
-          rw [CongruenceSubgroup.Gamma0_mem, hg']
-          push_cast
-          rw [CongruenceSubgroup.Gamma0_mem.mp hg, mul_zero]
-        rw [← SlashAction.slash_mul, hmul, SlashAction.slash_mul,
-          hf _ (Subgroup.mem_map_of_mem (mapGL ℝ) hg'N)]
-    _ = ∑ x : ZMod p, f ∣[k] heckeUpperMatrix p x.val :=
-        Equiv.sum_comp (affinePerm g _) (fun x ↦ f ∣[k] heckeUpperMatrix p x.val)
+  rw [heckeU_eq_sum_zmod k f]
+  refine sum_slash_mapGL_of_perm k f hf (fun x : ZMod p ↦ heckeUpperMatrix p x.val) g
+    (affinePerm g ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hc)) fun x ↦ ?_
+  obtain ⟨g', hg', hmul⟩ := heckeUpperMatrix_mul_of_dvd g hc x
+  refine ⟨g', ?_, hmul⟩
+  rw [CongruenceSubgroup.Gamma0_mem, hg']
+  push_cast
+  rw [CongruenceSubgroup.Gamma0_mem.mp hg, mul_zero]
 
 end heckeU
 
@@ -667,17 +649,11 @@ theorem heckeT_slash_mapGL (hpN : ¬ p ∣ N) (f : ℍ → ℂ)
     heckeT k p f ∣[k] (mapGL ℝ g) = heckeT k p f := by
   have hcN : (N : ℤ) ∣ g 1 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (CongruenceSubgroup.Gamma0_mem.mp hg)
-  rw [heckeT_eq_sum_onePoint k f, SlashAction.sum_slash]
-  calc ∑ x : OnePoint (ZMod p), (f ∣[k] heckeRep p x) ∣[k] mapGL ℝ g
-      = ∑ x : OnePoint (ZMod p), f ∣[k] heckeRep p (redMatrix p g • x) := by
-        refine Finset.sum_congr rfl fun x _ ↦ ?_
-        obtain ⟨g', hg', hmul⟩ := heckeRep_mul hpN g hcN x
-        have hg'N : g' ∈ CongruenceSubgroup.Gamma0 N :=
-          CongruenceSubgroup.Gamma0_mem.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hg')
-        rw [← SlashAction.slash_mul, hmul, SlashAction.slash_mul,
-          hf _ (Subgroup.mem_map_of_mem (mapGL ℝ) hg'N)]
-    _ = ∑ x : OnePoint (ZMod p), f ∣[k] heckeRep p x :=
-        Equiv.sum_comp (MulAction.toPerm (redMatrix p g)) (fun x ↦ f ∣[k] heckeRep p x)
+  rw [heckeT_eq_sum_onePoint k f]
+  refine sum_slash_mapGL_of_perm k f hf (heckeRep p) g (MulAction.toPerm (redMatrix p g)) fun x ↦ ?_
+  obtain ⟨g', hg', hmul⟩ := heckeRep_mul hpN g hcN x
+  exact ⟨g', CongruenceSubgroup.Gamma0_mem.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hg'),
+    hmul⟩
 
 end heckeT
 

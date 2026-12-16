@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1048.lean` (google-deepmind/formal-conjectures, commit
+1743add1b050bbae87257794a29f68ad2d7d6df8):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1048
 -/
 module
@@ -35,11 +45,12 @@ namespace MathlibExt.Analysis.ErdosProblem1048Wanted
 /-! Source record `FC-ErdosProblem1048`, ported from FormalConjectures
 `ErdosProblems/1048.lean` (`theorem erdos_1048` and its six variants)
 and checked against erdosproblems.com/1048. `levelSet` (cf. Erdos1043,
-same repository) is inlined. Status: resolved false (Pommerenke [Po61]). The
-historical positive large-diameter claim is preserved as `conjecture`
-(disproved); its negation is the unregistered companion
-`disprovedConjecture`. Pommerenke's counterexamples and positive bounds
-are the established targets below. -/
+same repository) is inlined. Erdős Problems, Problem #1048, records that
+"Pommerenke [Po61] proved the answer is no for $r>1$" and, for $0<r\leq 1$,
+that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
+positive large-diameter claim is preserved as `conjecture`; its negation is
+the unregistered companion `disprovedConjecture`. The examples and bounds that
+source attributes to Pommerenke are the targets below. -/
 
 /-- The sublevel set `{z : |f(z)| ≤ 1}` (cf. Erdos1043, inlined). -/
 def levelSet (f : Polynomial ℂ) : Set ℂ :=
@@ -49,7 +60,7 @@ def levelSet (f : Polynomial ℂ) : Set ℂ :=
 def openLevelSet (f : Polynomial ℂ) : Set ℂ :=
   {z : ℂ | ‖f.eval z‖ < 1}
 
-/-- The historical large-diameter component claim (disproved). -/
+/-- The historical large-diameter component claim. -/
 def conjecture : Prop :=
   ∀ (r : ℝ) (f : ℂ[X]), 0 < r → r < 2 → f.Monic → f.degree ≥ 1 →
     (∀ z ∈ f.roots, ‖z‖ ≤ r) →
@@ -59,45 +70,82 @@ def conjecture : Prop :=
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
-/-- `X ^ n - r ^ n` has `n` components (established). -/
+/-- **Sublevel sets of zⁿ - rⁿ have n components.**
+The statement that, for every real $r > 1$ and every natural number $n \ge 1$, the closed sublevel
+set $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has exactly $n$ connected components.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
+the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
+as $n \to \infty$. -/
 def componentCount : Prop :=
   ∀ (r : ℝ) (_hr : 1 < r) (n : ℕ) (_hn : 1 ≤ n)
     (f : ℂ[X]) (_hf : f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n)),
     {C : Set ℂ | ∃ z ∈ levelSet f, C = connectedComponentIn (levelSet f) z}.ncard = n
 
-/-- Their diameters tend to `0` (established). -/
+/-- **Components of sublevel sets of zⁿ - rⁿ shrink.**
+The statement that, for every real $r > 1$ and every $\varepsilon > 0$, for all sufficiently large
+natural numbers $n$, every connected component of $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has
+diameter less than $\varepsilon$. Diameters are taken in $[0, \infty]$.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
+the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
+as $n \to \infty$. -/
 def smallDiameter : Prop :=
   ∀ (r : ℝ) (_hr : 1 < r) (ε : ℝ) (_hε : 0 < ε),
     ∀ᶠ n : ℕ in atTop, ∀ f : ℂ[X], f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n) →
       ∀ z ∈ levelSet f,
         Metric.ediam (connectedComponentIn (levelSet f) z) < ENNReal.ofReal ε
 
-/-- The positive `2 - r` bound for `r ≤ 1` (established). -/
+/-- **Large sublevel component when all roots lie in a disc of radius at most 1.**
+The statement that, for every real $r$ with $0 < r \le 1$ and every monic polynomial
+$f \in \mathbb{C}[X]$ of degree at least $1$ all of whose roots $z$ satisfy $|z| \le r$, some
+connected component of the strict sublevel set $\{ z \in \mathbb{C} : |f(z)| < 1 \}$ has diameter
+strictly greater than $2 - r$. Diameters are taken in $[0, \infty]$.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, when $0 < r \le 1$, the set
+$\{ z : |f(z)| < 1 \}$ has a connected component of diameter greater than $2 - r$. -/
 def positiveLeOne : Prop :=
   ∀ (r : ℝ) (_hr₀ : 0 < r) (_hr₁ : r ≤ 1) (f : ℂ[X])
     (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     ∃ z ∈ openLevelSet f, ENNReal.ofReal (2 - r) <
       Metric.ediam (connectedComponentIn (openLevelSet f) z)
 
-/-- The diameter-`2` bound at `0` for `r ≤ 1 / 2` (established). -/
+/-- The statement that for `0 ≤ r ≤ 1 / 2`, every monic polynomial of positive degree whose roots
+`z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
+diameter at least `2`. -/
 def positiveLeHalf : Prop :=
   ∀ (r : ℝ) (_hr₀ : 0 ≤ r) (_hr₁ : r ≤ 1 / 2) (f : ℂ[X])
     (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     2 ≤ Metric.ediam (connectedComponentIn (levelSet f) 0)
 
-/-- `X ^ n` shows the diameter-`2` bound is best possible (established). -/
+/-- **Sublevel component of 0 for zⁿ has diameter 2.**
+The statement that, for every natural number $n \ge 1$, the connected component containing $0$ of
+$\{ z \in \mathbb{C} : |z^n| \le 1 \}$ has diameter exactly $2$ (in $[0, \infty]$).
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, when all roots $z$ of a monic
+polynomial $f$ satisfy $|z| \le r$ with $0 \le r \le 1/2$, the component of
+$\{ z : |f(z)| \le 1 \}$ containing $0$ has diameter at least $2$, which $f(z) = z^n$ shows is
+best possible. -/
 def monomialDiameter : Prop :=
   ∀ (n : ℕ) (_hn : 1 ≤ n),
     Metric.ediam (connectedComponentIn (levelSet ((X : ℂ[X]) ^ n)) 0) = 2
 
-/-- The `1 / r` bound in the middle range (established). -/
+/-- The statement that for `1 / 2 < r ≤ (√5 - 1) / 2`, every monic polynomial of positive degree
+whose roots `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel
+set of diameter greater than `1 / r`. -/
 def positiveMidLower : Prop :=
   ∀ (r : ℝ) (_hr₀ : 1 / 2 < r)
     (_hr₁ : r ≤ (Real.sqrt 5 - 1) / 2) (f : ℂ[X]) (_hmonic : f.Monic)
     (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     ENNReal.ofReal (1 / r) < Metric.ediam (connectedComponentIn (levelSet f) 0)
 
-/-- The `2 - r ^ 2` bound in the upper range (established). -/
+/-- The statement that for `(√5 - 1) / 2 ≤ r ≤ 1`, every monic polynomial of positive degree whose
+roots `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
+diameter greater than `2 - r ^ 2`. -/
 def positiveMidUpper : Prop :=
   ∀ (r : ℝ) (_hr₀ : (Real.sqrt 5 - 1) / 2 ≤ r)
     (_hr₁ : r ≤ 1) (f : ℂ[X]) (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1)
@@ -105,113 +153,82 @@ def positiveMidUpper : Prop :=
     ENNReal.ofReal (2 - r ^ 2) < Metric.ediam (connectedComponentIn (levelSet f) 0)
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target is refuted: For r > 1, Pommerenke's z^n - r^n ([Po61], recorded on
-erdosproblems.com/1048): every component of {|f| ≤ 1}, hence of {|f| < 1}, has diameter tending
-to 0, below 2 - r for large n; formal-conjectures erdos_1048 states this negation (category
-research solved), proved in Lean in plby/lean-proofs (ErdosProblems/Erdos1048.lean). Source:
-Pommerenke [Po61], per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
+**Negative form of Erdős problem #1048.** This is the statement that for some real `r` with
+`0 < r < 2` some monic polynomial `f` of positive degree whose roots `z` all satisfy `‖z‖ ≤ r` has
+every connected component of its strict unit sublevel set `{z : ‖f z‖ < 1}` of diameter at most
+`2 - r`. Erdős Problems, Problem #1048, records the problem as disproved. Source: Pommerenke [Po61],
+per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
 `OpenConjectures/Analysis/ErdosProblem1048`.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: Pommerenke ([Po61], recorded on erdosproblems.com/1048): for r > 1, {z : |z^n -
-r^n| ≤ 1} has n connected components; formal-conjectures
-erdos_1048.variants.pommerenke_ncard_components (category research solved). Source: Pommerenke
-[Po61], per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
--/
+/-- **Sublevel sets of zⁿ - rⁿ with r > 1 have n components.**
+For every real $r > 1$ and every natural number $n \ge 1$, the closed sublevel set
+$\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has exactly $n$ connected components.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
+the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
+as $n \to \infty$. -/
 public theorem_wanted componentCount_holds : componentCount
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: Pommerenke ([Po61], recorded on erdosproblems.com/1048): for r > 1 the n
-components of {z : |z^n - r^n| ≤ 1} all have diameter tending to 0 as n → ∞; formal-conjectures
-erdos_1048.variants.pommerenke_diam_tendsto_zero (category research solved). Source: Pommerenke
-[Po61], per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
--/
+/-- **Diameters of sublevel components of zⁿ - rⁿ tend to zero.**
+For every real $r > 1$ and every $\varepsilon > 0$, for all sufficiently large natural numbers $n$,
+every connected component of $\{ z \in \mathbb{C} : |z^n - r^n| \le 1 \}$ has diameter less than
+$\varepsilon$. Diameters are taken in $[0, \infty]$.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, for $r > 1$ and $f(z) = z^n - r^n$,
+the set $\{ z : |f(z)| \le 1 \}$ has $n$ connected components, all with diameter tending to $0$
+as $n \to \infty$. -/
 public theorem_wanted smallDiameter_holds : smallDiameter
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: erdosproblems.com/1048: 'if 0<r≤1, then the answer is yes, as also shown by
-Pommerenke [Po61]', i.e. some component of {|f| < 1} has diameter > 2 - r; formal-conjectures
-erdos_1048.variants.r_le_one (category research solved). Source: Pommerenke [Po61], per
-erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
--/
+/-- **Some sublevel component has diameter above 2 - r when r ≤ 1.**
+For every real $r$ with $0 < r \le 1$ and every monic polynomial $f \in \mathbb{C}[X]$ of degree at
+least $1$ all of whose roots $z$ satisfy $|z| \le r$, some connected component of the strict
+sublevel set $\{ z \in \mathbb{C} : |f(z)| < 1 \}$ has diameter strictly greater than $2 - r$.
+Diameters are taken in $[0, \infty]$.
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, when $0 < r \le 1$, the set
+$\{ z : |f(z)| < 1 \}$ has a connected component of diameter greater than $2 - r$. -/
 public theorem_wanted positiveLeOne_holds : positiveLeOne
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: Pommerenke ([Po61], recorded on erdosproblems.com/1048): if 0 ≤ r ≤ 1/2 the
-component containing 0 has diameter ≥ 2; formal-conjectures erdos_1048.variants.diam_ge_two
-(category research solved). Source: Pommerenke [Po61], per erdosproblems.com/1048,
-https://www.erdosproblems.com/1048. Moved from `OpenConjectures/Analysis/ErdosProblem1048`.
+**The diameter-`2` bound for `0 ≤ r ≤ 1 / 2`.** This is the statement that for `0 ≤ r ≤ 1 / 2`,
+every monic polynomial of positive degree whose roots `z` all satisfy `‖z‖ ≤ r` has the component
+containing `0` of its closed unit sublevel set of diameter at least `2`. Source: Pommerenke [Po61],
+per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
+`OpenConjectures/Analysis/ErdosProblem1048`.
 -/
 public theorem_wanted positiveLeHalf_holds : positiveLeHalf
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: erdosproblems.com/1048: the bound 2 is best possible, as f(z) = z^n shows; for z^n
-the component of {|f| ≤ 1} containing 0 is the closed unit disc, of diameter 2;
-formal-conjectures erdos_1048.variants.diam_ge_two_is_best (category research solved). Source:
-Pommerenke [Po61], per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
--/
+/-- **Unit sublevel component of zⁿ at the origin has diameter 2.**
+For every natural number $n \ge 1$, the connected component containing $0$ of
+$\{ z \in \mathbb{C} : |z^n| \le 1 \}$ has diameter exactly $2$ (in $[0, \infty]$).
+
+Source: Per Erdős Problems #1048 (erdosproblems.com/1048, https://www.erdosproblems.com/1048,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that, when all roots $z$ of a monic
+polynomial $f$ satisfy $|z| \le r$ with $0 \le r \le 1/2$, the component of
+$\{ z : |f(z)| \le 1 \}$ containing $0$ has diameter at least $2$, which $f(z) = z^n$ shows is
+best possible. -/
 public theorem_wanted monomialDiameter_holds : monomialDiameter
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: Pommerenke ([Po61], recorded on erdosproblems.com/1048): if 1/2 < r ≤ (√5-1)/2 the
-component containing 0 has diameter > 1/r; formal-conjectures erdos_1048.variants.diam_gt_inv_r
-(category research solved). Source: Pommerenke [Po61], per erdosproblems.com/1048,
-https://www.erdosproblems.com/1048. Moved from `OpenConjectures/Analysis/ErdosProblem1048`.
+**The `1 / r` bound for `1 / 2 < r ≤ (√5 - 1) / 2`.** This is the statement that for
+`1 / 2 < r ≤ (√5 - 1) / 2`, every monic polynomial of positive degree whose roots `z` all satisfy
+`‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of diameter greater than
+`1 / r`. Source: Pommerenke [Po61], per erdosproblems.com/1048, https://www.erdosproblems.com/1048.
+Moved from `OpenConjectures/Analysis/ErdosProblem1048`.
 -/
 public theorem_wanted positiveMidLower_holds : positiveMidLower
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1048 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved the answer is no for r > 1 (for f(z) = z^n - r^n, {z : |f(z)| ≤ 1} has n
-components, all of diameter tending to 0) and yes for 0 < r ≤ 1, with lower bounds 2, 1/r and 2
-− r^2 on the diameter of the component containing 0 for r ≤ 1/2, 1/2 < r ≤ (√5 − 1)/2 and (√5 −
-1)/2 ≤ r ≤ 1. The registered conjecture is refuted; the seven companion targets hold. This
-target holds: Pommerenke ([Po61], recorded on erdosproblems.com/1048): if (√5-1)/2 ≤ r ≤ 1 the
-component containing 0 has diameter > 2 - r^2; formal-conjectures
-erdos_1048.variants.diam_gt_two_sub_sq (category research solved). Source: Pommerenke [Po61],
-per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
+**The `2 - r ^ 2` bound for `(√5 - 1) / 2 ≤ r ≤ 1`.** This is the statement that for
+`(√5 - 1) / 2 ≤ r ≤ 1`, every monic polynomial of positive degree whose roots `z` all satisfy
+`‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of diameter greater than
+`2 - r ^ 2`. Source: Pommerenke [Po61], per erdosproblems.com/1048,
+https://www.erdosproblems.com/1048. Moved from `OpenConjectures/Analysis/ErdosProblem1048`.
 -/
 public theorem_wanted positiveMidUpper_holds : positiveMidUpper
 

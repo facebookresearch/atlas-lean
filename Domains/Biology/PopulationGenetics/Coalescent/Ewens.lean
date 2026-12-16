@@ -118,20 +118,14 @@ private lemma alleleCount_eq_zero (π : n.Partition) {j : ℕ} (hj : j ∉ Icc 1
 theorem sum_mul_alleleCount (π : n.Partition) :
     ∑ j ∈ Icc 1 n, j * alleleCount π j = n := by
   classical
-  conv_rhs => rw [← π.parts_sum, sum_multiset_count]
-  rw [sum_subset (toFinset_parts_subset π)]
-  · exact sum_congr rfl fun j _ ↦ by rw [smul_eq_mul, mul_comm]; rfl
-  · intro j _ hj
-    rw [Multiset.count_eq_zero.mpr (by simpa using hj), zero_smul]
+  conv_rhs => rw [← π.parts_sum, sum_multiset_count_of_subset _ _ (toFinset_parts_subset π)]
+  exact sum_congr rfl fun j _ ↦ by rw [smul_eq_mul, mul_comm]; rfl
 
 /-- The number of distinct alleles in the sample is `K = ∑_{j=1}^n a_j`. -/
 theorem sum_alleleCount (π : n.Partition) :
     ∑ j ∈ Icc 1 n, alleleCount π j = π.parts.card := by
-  classical
-  rw [← Multiset.toFinset_sum_count_eq, sum_subset (toFinset_parts_subset π)]
-  · rfl
-  · intro j _ hj
-    exact Multiset.count_eq_zero.mpr (by simpa using hj)
+  exact Multiset.sum_count_eq_card fun j hj ↦
+    toFinset_parts_subset π (Multiset.mem_toFinset.mpr hj)
 
 /-- The partition-indexed Ewens formula `ewensProb` is the configuration formula evaluated at
 the configuration of the partition. -/
@@ -348,6 +342,13 @@ theorem isProbabilityMeasure_killingMeasure (n : ℕ) {θ : ℝ} (hθ : 0 < θ) 
   unfold killingMeasure
   infer_instance
 
+/-- For `θ > 0`, the coordinate `i` of `killingMeasure n θ` has law
+`expMeasure (killingRate n θ i)`. -/
+private lemma hasLaw_eval_killingMeasure (n : ℕ) {θ : ℝ} (hθ : 0 < θ) (i : Icc 2 n ⊕ Icc 2 n) :
+    HasLaw (fun ω ↦ ω i) (expMeasure (killingRate n θ i)) (killingMeasure n θ) := by
+  have := fun i ↦ isProbabilityMeasure_expMeasure (killingRate_pos (n := n) hθ i)
+  exact (measurePreserving_eval (fun i ↦ expMeasure (killingRate n θ i)) i).hasLaw
+
 /-- The coordinate clocks of `killingMeasure n θ` form a coalescent with killing, so
 `KillingCoalescent` is inhabited for every sample size and every `θ > 0`. -/
 def KillingCoalescent.ofPi (n : ℕ) {θ : ℝ} (hθ : 0 < θ) :
@@ -355,33 +356,15 @@ def KillingCoalescent.ofPi (n : ℕ) {θ : ℝ} (hθ : 0 < θ) :
   C k ω := if h : k ∈ Icc 2 n then ω (.inr ⟨k, h⟩) else 0
   M k ω := if h : k ∈ Icc 2 n then ω (.inl ⟨k, h⟩) else 0
   hasLaw_C k hk := by
-    have := fun i ↦ isProbabilityMeasure_expMeasure (killingRate_pos (n := n) hθ i)
-    have hT : (fun ω : Icc 2 n ⊕ Icc 2 n → ℝ ↦ if h : k ∈ Icc 2 n then ω (.inr ⟨k, h⟩) else 0) =
-        Function.eval (.inr ⟨k, hk⟩) := by
-      funext ω
-      simp [hk]
-    rw [hT]
-    exact (measurePreserving_eval (fun i ↦ expMeasure (killingRate n θ i)) (.inr ⟨k, hk⟩)).hasLaw
+    simpa [hk, killingRate] using hasLaw_eval_killingMeasure n hθ (.inr ⟨k, hk⟩)
   hasLaw_M k hk := by
-    have := fun i ↦ isProbabilityMeasure_expMeasure (killingRate_pos (n := n) hθ i)
-    have hT : (fun ω : Icc 2 n ⊕ Icc 2 n → ℝ ↦ if h : k ∈ Icc 2 n then ω (.inl ⟨k, h⟩) else 0) =
-        Function.eval (.inl ⟨k, hk⟩) := by
-      funext ω
-      simp [hk]
-    rw [hT]
-    exact (measurePreserving_eval (fun i ↦ expMeasure (killingRate n θ i)) (.inl ⟨k, hk⟩)).hasLaw
+    simpa [hk, killingRate] using hasLaw_eval_killingMeasure n hθ (.inl ⟨k, hk⟩)
   indep := by
     have := fun i ↦ isProbabilityMeasure_expMeasure (killingRate_pos (n := n) hθ i)
-    have hT : (fun i : Icc 2 n ⊕ Icc 2 n ↦ Sum.elim
-        (fun k : Icc 2 n ↦ fun ω : Icc 2 n ⊕ Icc 2 n → ℝ ↦
-          if h : (k : ℕ) ∈ Icc 2 n then ω (.inl ⟨k, h⟩) else 0)
-        (fun k : Icc 2 n ↦ fun ω : Icc 2 n ⊕ Icc 2 n → ℝ ↦
-          if h : (k : ℕ) ∈ Icc 2 n then ω (.inr ⟨k, h⟩) else 0) i) =
-        fun i ω ↦ id (ω i) := by
-      funext i ω
-      rcases i with k | k <;> simp
-    rw [hT]
-    exact iIndepFun_pi (μ := fun i ↦ expMeasure (killingRate n θ i)) fun _ ↦ aemeasurable_id
+    unfold killingMeasure
+    convert iIndepFun_pi (μ := fun i ↦ expMeasure (killingRate n θ i)) (X := fun _ ↦ id)
+      fun _ ↦ aemeasurable_id with i
+    rcases i with k | k <;> simp
 
 end Killing
 

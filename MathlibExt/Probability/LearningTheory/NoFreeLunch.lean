@@ -70,6 +70,13 @@ def errCount (x : Fin m → X) (f : X → Bool) (h : X → Bool) : ℕ :=
   (Finset.univ.filter
     (fun t => t ∉ Set.range x ∧ h t ≠ f t)).card
 
+/-- If the sample points `x : Fin m → X` are distinct, then exactly `Fintype.card X - m` points
+of `X` lie outside the sample. -/
+private lemma card_filter_notMem_range (x : Fin m → X) (hx : Function.Injective x) :
+    (Finset.univ.filter (fun t : X => t ∉ Set.range x)).card = Fintype.card X - m := by
+  rw [Finset.filter_not, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ]
+  simp [Finset.card_image_of_injective _ hx]
+
 /-- No-free-lunch, averaging form: summed over all targets,
 the number of errors a learner makes outside its sample is
 exactly half of all (target, unseen point) pairs. -/
@@ -77,9 +84,7 @@ theorem nfl_average (L : (Fin m → X × Bool) → X → Bool)
     (x : Fin m → X) (hx : Function.Injective x) :
     (∑ f : X → Bool, errCount x f (L (sampleOf x f)))
       = (Fintype.card X - m) * 2 ^ (Fintype.card X - 1) := by
-  have hcard_fun : Fintype.card (X → Bool) = 2 ^ Fintype.card X := by
-    rw [Fintype.card_pi]
-    simp [Fintype.card_bool, Finset.prod_const, Finset.card_univ]
+  have hcard_fun : Fintype.card (X → Bool) = 2 ^ Fintype.card X := by simp
   have hinner : ∀ t : X, t ∉ Set.range x →
       (∑ f : X → Bool, (if L (sampleOf x f) t ≠ f t then (1 : ℕ) else 0))
         = 2 ^ (Fintype.card X - 1) := by
@@ -127,8 +132,8 @@ theorem nfl_average (L : (Fin m → X × Bool) → X → Bool)
       rw [hsum_split, hbij, hcard_fun] at h
       omega
     have hpos : 0 < Fintype.card X := Fintype.card_pos_iff.mpr ⟨t⟩
-    have hpow : (2 : ℕ) ^ Fintype.card X = 2 * 2 ^ (Fintype.card X - 1) := by
-      conv_lhs => rw [← Nat.sub_add_cancel hpos, pow_succ']
+    have hpow : (2 : ℕ) ^ Fintype.card X = 2 * 2 ^ (Fintype.card X - 1) :=
+      (mul_pow_sub_one hpos.ne' 2).symm
     have hcancel : 2 * (∑ f : X → Bool, (if L (sampleOf x f) t ≠ f t then (1 : ℕ) else 0))
         = 2 * 2 ^ (Fintype.card X - 1) := by rw [h2S, hpow]
     exact Nat.mul_left_cancel (by norm_num : 0 < 2) hcancel
@@ -143,17 +148,7 @@ theorem nfl_average (L : (Fin m → X × Bool) → X → Bool)
     by_cases ht : t ∉ Set.range x
     · simp only [ht, not_false_eq_true, true_and, ite_true, hinner t ht]
     · simp only [ht, false_and, ite_false, Finset.sum_const_zero]
-  have hcount : (Finset.univ.filter (fun t : X => t ∉ Set.range x)).card = Fintype.card X - m := by
-    let s : Finset X := Finset.univ.map ⟨x, hx⟩
-    have hs_card : s.card = m := by
-      simp [s, Finset.card_map, Finset.card_univ, Fintype.card_fin]
-    have hmem : ∀ t : X, t ∈ s ↔ t ∈ Set.range x := by
-      intro t
-      simp [s, Finset.mem_map, Set.mem_range]
-    have hfilter : Finset.univ.filter (fun t : X => t ∉ Set.range x) = Finset.univ \ s := by
-      ext t
-      simp [hmem t]
-    rw [hfilter, Finset.card_sdiff_of_subset (Finset.subset_univ s), Finset.card_univ, hs_card]
+  have hcount := card_filter_notMem_range x hx
   simp only [herr]
   rw [Finset.sum_comm]
   simp only [hper]
@@ -176,20 +171,8 @@ theorem nfl_tail (L : (Fin m → X × Bool) → X → Bool)
   have h_avg : (∑ f : X → Bool, errCount x f (L (sampleOf x f)))
       = (Fintype.card X - m) * 2 ^ (Fintype.card X - 1) :=
     nfl_average L x hx
-  have hcard_fun : Fintype.card (X → Bool) = 2 ^ Fintype.card X := by
-    rw [Fintype.card_pi]
-    simp [Fintype.card_bool, Finset.prod_const, Finset.card_univ]
-  have hcount : (Finset.univ.filter (fun t : X => t ∉ Set.range x)).card = Fintype.card X - m := by
-    let s : Finset X := Finset.univ.map ⟨x, hx⟩
-    have hs_card : s.card = m := by
-      simp [s, Finset.card_map, Finset.card_univ, Fintype.card_fin]
-    have hmem : ∀ t : X, t ∈ s ↔ t ∈ Set.range x := by
-      intro t
-      simp [s, Finset.mem_map, Set.mem_range]
-    have hfilter : Finset.univ.filter (fun t : X => t ∉ Set.range x) = Finset.univ \ s := by
-      ext t
-      simp [hmem t]
-    rw [hfilter, Finset.card_sdiff_of_subset (Finset.subset_univ s), Finset.card_univ, hs_card]
+  have hcard_fun : Fintype.card (X → Bool) = 2 ^ Fintype.card X := by simp
+  have hcount := card_filter_notMem_range x hx
   have hle : ∀ f : X → Bool, errCount x f (L (sampleOf x f)) ≤ Fintype.card X - m := by
     intro f
     unfold errCount
@@ -249,8 +232,8 @@ theorem nfl_tail (L : (Fin m → X × Bool) → X → Bool)
         ≤ ((Finset.univ.filter p).card : ℝ) * (m : ℝ) + (((2 ^ Fintype.card X : ℕ)) : ℝ) * ((Fintype.card X : ℝ) / 8) := add_le_add hSsum hTsum
     rw [h] at hle_add
     exact hle_add
-  have hpowNat : (2 : ℕ) ^ Fintype.card X = 2 * 2 ^ (Fintype.card X - 1) := by
-    conv_lhs => rw [← Nat.sub_add_cancel hNpos, pow_succ']
+  have hpowNat : (2 : ℕ) ^ Fintype.card X = 2 * 2 ^ (Fintype.card X - 1) :=
+    (mul_pow_sub_one hNpos.ne' 2).symm
   have hXr : (Fintype.card X : ℝ) = 2 * (m : ℝ) := by exact_mod_cast hX
   have hLHS : ((((Fintype.card X - m) * 2 ^ (Fintype.card X - 1) : ℕ)) : ℝ)
       = (m : ℝ) * (((2 ^ (Fintype.card X - 1) : ℕ)) : ℝ) := by

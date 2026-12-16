@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `AIM-ANALYSIS-0126`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-ANALYSIS-0126`), CC BY 4.0.
 # Product quasiconformal mappings of the plane
 
 AIM problem list "Mapping theory in metric spaces", Problem 5.5.

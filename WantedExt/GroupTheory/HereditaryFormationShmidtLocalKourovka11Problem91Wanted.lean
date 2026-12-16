@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.HereditaryFormationShmidtLocalKourovka11Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.91 (V. N.
-Semenchuk). UnsolvedMath record UM-00700783 (`KOU-11.91`), dataset ulamai/UnsolvedMath v1.8.0.
+Semenchuk). UnsolvedMath record UM-00700783 (`KOU-11.91`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A class of groups is a predicate on groups in `Type`. A hereditary formation of finite soluble
 groups is an isomorphism-closed class of finite soluble groups closed under subgroups, quotients and

@@ -24,7 +24,7 @@ namespace MathlibExt.GraphTheory.FolkmanGraphExistsErdosProblem582Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #582, https://www.erdosproblems.com/582 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006940 (`EP-582`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006940 (`EP-582`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The graph is finite (on `Fin n`), which makes the existence claim stronger; a colouring is a red
 subgraph `R ≤ G` with blue edges `G \ R`, and a monochromatic triangle is a triangle of `R` or of `G

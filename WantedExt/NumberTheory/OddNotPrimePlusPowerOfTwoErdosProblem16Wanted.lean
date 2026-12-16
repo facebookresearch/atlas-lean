@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.OddNotPrimePlusPowerOfTwoErdosProblem16Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #16, https://www.erdosproblems.com/16 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006681 (`EP-16`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006681 (`EP-16`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `k ≥ 0` and `p` prime; an infinite arithmetic progression is `{a + m d : m ∈ ℕ}` with `d > 0`;
 density is natural density (`Set.HasDensity`). Compared with the formal-conjectures statement

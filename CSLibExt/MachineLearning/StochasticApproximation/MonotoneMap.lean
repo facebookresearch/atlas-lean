@@ -11,6 +11,8 @@ module
 public import CSLibExt.MachineLearning.StochasticApproximation.Contraction
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.ConditionalExpectation
+import Mathlib.Dynamics.FixedPoints.Topology
+import Mathlib.Analysis.ODE.DiscreteGronwall
 
 /-!
 # Convergence of asynchronous stochastic approximation for a monotone map
@@ -140,6 +142,33 @@ private theorem mm_a_antitone_of_avg {F : (ι → ℝ) → ι → ℝ}
   antitone_nat_of_succ_le fun k =>
     (apply_le_succ_le_of_avg hmono hU h0 k).2
 
+/-- For a continuous map `F` such that every fixed point of `F` equals `xstar`, if
+`U (k + 1) = (U k + F (U k)) / 2` for every `k` and each coordinate `U k i` converges to `V i`,
+then `U k` converges to `xstar`. -/
+private theorem mm_a_tendsto_of_coord_tendsto {F : (ι → ℝ) → ι → ℝ} (hcont : Continuous F)
+    {xstar : ι → ℝ} (huniq : ∀ y, F y = y → y = xstar)
+    {U : ℕ → ι → ℝ} (hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2)
+    {V : ι → ℝ} (hcoord : ∀ i, Tendsto (fun k => U k i) atTop (𝓝 (V i))) :
+    Tendsto U atTop (𝓝 xstar) := by
+  have hUlim : Tendsto U atTop (𝓝 V) := tendsto_pi_nhds.mpr hcoord
+  -- `U` is the orbit of `U 0` under the averaging map `G`
+  let G : (ι → ℝ) → ι → ℝ := fun z i => (z i + F z i) / 2
+  have hGcont : Continuous G := continuous_pi fun i =>
+    ((continuous_apply i).add ((continuous_apply i).comp hcont)).div_const 2
+  have horbit : ∀ k, U k = G^[k] (U 0) := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [Function.iterate_succ_apply', ← ih, hU k]
+  have hGV : G V = V := isFixedPt_of_tendsto_iterate (x := U 0)
+    (by rw [← funext horbit]; exact hUlim) hGcont.continuousAt
+  have hfixV : F V = V := by
+    funext i
+    have hi : (V i + F V i) / 2 = V i := congrFun hGV i
+    linarith
+  rw [← huniq V hfixV]
+  exact hUlim
+
 /-- **Lemma 5, upper sequence** (Tsitsiklis 1994, p. 193). For a monotone, continuous map `F`
 whose only fixed point is `xstar`, if `U (k + 1) = (U k + F (U k)) / 2` for every `k`,
 `F (U 0) ≤ U 0` and `xstar ≤ U 0`, then `U k` converges to `xstar`. -/
@@ -160,29 +189,7 @@ theorem tendsto_of_avg_of_apply_le {F : (ι → ℝ) → ι → ℝ} (hmono : Mo
       exact (mm_a_xstar_le_of_avg hmono hfix hU h0 hlow k) i
     have hlim := tendsto_atTop_ciInf hmon hbdd
     simpa [hVdef] using hlim
-  have hUlim : Tendsto U atTop (𝓝 V) := tendsto_pi_nhds.mpr hcoord
-  have hFU : Tendsto (fun k => F (U k)) atTop (𝓝 (F V)) :=
-    (hcont.tendsto V).comp hUlim
-  have hFcoord : ∀ i, Tendsto (fun k => F (U k) i) atTop (𝓝 (F V i)) :=
-    fun i => tendsto_pi_nhds.mp hFU i
-  have havg : ∀ i, Tendsto (fun k => (U k i + F (U k) i) / 2) atTop
-      (𝓝 ((V i + F V i) / 2)) :=
-    fun i => ((hcoord i).add (hFcoord i)).div_const 2
-  have hshift : ∀ i, Tendsto (fun k => U (k + 1) i) atTop (𝓝 (V i)) :=
-    fun i => (tendsto_add_atTop_iff_nat 1).mpr (hcoord i)
-  have hfixV : F V = V := by
-    funext i
-    have heq : (fun k => U (k + 1) i) =
-        fun k => (U k i + F (U k) i) / 2 :=
-      funext fun k => congrFun (hU k) i
-    have h1 := hshift i
-    rw [heq] at h1
-    have h2 := havg i
-    have hlim := tendsto_nhds_unique h1 h2
-    linarith
-  have hVstar : V = xstar := huniq V hfixV
-  rw [← hVstar]
-  exact hUlim
+  exact mm_a_tendsto_of_coord_tendsto hcont huniq hU hcoord
 
 private theorem mm_a_le_xstar_of_avg {F : (ι → ℝ) → ι → ℝ}
     (hmono : Monotone F) {xstar : ι → ℝ} (hfix : F xstar = xstar)
@@ -224,29 +231,7 @@ theorem tendsto_of_avg_of_le_apply {F : (ι → ℝ) → ι → ℝ} (hmono : Mo
       exact (mm_a_le_xstar_of_avg hmono hfix hL h0 hup k) i
     have hlim := tendsto_atTop_ciSup hmon hbdd
     simpa [hVdef] using hlim
-  have hLlim : Tendsto L atTop (𝓝 V) := tendsto_pi_nhds.mpr hcoord
-  have hFL : Tendsto (fun k => F (L k)) atTop (𝓝 (F V)) :=
-    (hcont.tendsto V).comp hLlim
-  have hFcoord : ∀ i, Tendsto (fun k => F (L k) i) atTop (𝓝 (F V i)) :=
-    fun i => tendsto_pi_nhds.mp hFL i
-  have havg : ∀ i, Tendsto (fun k => (L k i + F (L k) i) / 2) atTop
-      (𝓝 ((V i + F V i) / 2)) :=
-    fun i => ((hcoord i).add (hFcoord i)).div_const 2
-  have hshift : ∀ i, Tendsto (fun k => L (k + 1) i) atTop (𝓝 (V i)) :=
-    fun i => (tendsto_add_atTop_iff_nat 1).mpr (hcoord i)
-  have hfixV : F V = V := by
-    funext i
-    have heq : (fun k => L (k + 1) i) =
-        fun k => (L k i + F (L k) i) / 2 :=
-      funext fun k => congrFun (hL k) i
-    have h1 := hshift i
-    rw [heq] at h1
-    have h2 := havg i
-    have hlim := tendsto_nhds_unique h1 h2
-    linarith
-  have hVstar : V = xstar := huniq V hfixV
-  rw [← hVstar]
-  exact hLlim
+  exact mm_a_tendsto_of_coord_tendsto hcont huniq hL hcoord
 
 end Order
 
@@ -256,6 +241,29 @@ private theorem mm_b_restart_succ (a w : ℕ → Ω → ℝ) (t₀ n : ℕ) (ω 
     restart a w t₀ (n + 1) ω = (1 - a (t₀ + n) ω) * restart a w t₀ n ω +
       a (t₀ + n) ω * w (t₀ + n) ω := by
   simp only [restart]
+
+/-- Scalar comparison for a relaxation recursion. Suppose that for every `n`, `0 ≤ a n ≤ 1`,
+`f n ≤ c`, `y (n + 1) = y n + a n * (f n - y n + v n)` and
+`R (n + 1) = (1 - a n) * R n + a n * v n`, and that `y 0 ≤ u` and `R 0 = 0`. Then for every `n`,
+`y n ≤ c + (u - c) * ∏ s < n, (1 - a s) + R n`. -/
+private theorem mm_b_le_comparison {a f v y R : ℕ → ℝ} {c u : ℝ}
+    (ha : ∀ n, a n ∈ Set.Icc (0 : ℝ) 1) (hf : ∀ n, f n ≤ c) (hy0 : y 0 ≤ u)
+    (hy : ∀ n, y (n + 1) = y n + a n * (f n - y n + v n)) (hR0 : R 0 = 0)
+    (hR : ∀ n, R (n + 1) = (1 - a n) * R n + a n * v n) (n : ℕ) :
+    y n ≤ c + (u - c) * ∏ s ∈ Finset.range n, (1 - a s) + R n := by
+  -- `z n = y n - R n - c` satisfies `z (n + 1) ≤ (1 - a n) * z n`
+  have hz : ∀ n ≥ 0, y (n + 1) - R (n + 1) - c ≤ (1 - a n) * (y n - R n - c) + 0 := by
+    intro n _
+    rw [hy, hR]
+    have haf := mul_le_mul_of_nonneg_left (hf n) (ha n).1
+    linarith
+  have h := discrete_gronwall_prod_general (u := fun n => y n - R n - c) hz
+    (fun n _ => sub_nonneg.mpr (ha n).2) (Nat.zero_le n)
+  simp only [Nat.Ico_zero_eq_range, zero_mul, Finset.sum_const_zero, add_zero, hR0] at h
+  have hprod : 0 ≤ ∏ s ∈ Finset.range n, (1 - a s) :=
+    Finset.prod_nonneg fun s _ => sub_nonneg.mpr (ha s).2
+  have hz0 := mul_le_mul_of_nonneg_right (show y 0 - 0 - c ≤ u - c by linarith) hprod
+  linarith
 
 /-- **Lemma 6, upper comparison** (Tsitsiklis 1994, p. 194, eqs. (20)-(21)). Let `x` follow the
 asynchronous update with a monotone map `F` and steps in `[0, 1]` along the path `ω`. If
@@ -269,31 +277,12 @@ theorem le_add_restart_of_monotone {F : (ι → ℝ) → ι → ℝ} {α w : ι 
     (i : ι) (n : ℕ) :
     x (t₀ + n) ω i ≤
       F U i + (U i - F U i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) +
-        restart (α i) (w i) t₀ n ω := by
-  induction n with
-  | zero =>
-    have hR0 : restart (α i) (w i) t₀ 0 ω = 0 := rfl
-    rw [hR0]
-    simp only [Finset.range_zero, Finset.prod_empty, mul_one,
-      add_zero]
-    linarith [h0 i]
-  | succ n ih =>
-    have htn : t₀ + (n + 1) = (t₀ + n) + 1 := by omega
-    have hstep := hx (t₀ + n) ω i
-    rw [htn, hstep, Finset.prod_range_succ, mm_b_restart_succ]
-    have hFd : F (delayedState x τ i (t₀ + n) ω) i ≤ F U i := hmono (hdel i n) i
-    have ha0 : 0 ≤ α i (t₀ + n) ω := (hα i (t₀ + n)).1
-    have ha1 : α i (t₀ + n) ω ≤ 1 := (hα i (t₀ + n)).2
-    have h1a : (0 : ℝ) ≤ 1 - α i (t₀ + n) ω := by linarith
-    have hIH' : (1 - α i (t₀ + n) ω) * x (t₀ + n) ω i ≤
-        (1 - α i (t₀ + n) ω) *
-          (F U i + (U i - F U i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) +
-            restart (α i) (w i) t₀ n ω) :=
-      mul_le_mul_of_nonneg_left ih h1a
-    have hF' : α i (t₀ + n) ω * F (delayedState x τ i (t₀ + n) ω) i ≤
-        α i (t₀ + n) ω * F U i :=
-      mul_le_mul_of_nonneg_left hFd ha0
-    linarith
+        restart (α i) (w i) t₀ n ω :=
+  mm_b_le_comparison (a := fun s => α i (t₀ + s) ω)
+    (f := fun s => F (delayedState x τ i (t₀ + s) ω) i) (v := fun s => w i (t₀ + s) ω)
+    (y := fun s => x (t₀ + s) ω i) (R := fun s => restart (α i) (w i) t₀ s ω)
+    (fun s => hα i (t₀ + s)) (fun s => hmono (hdel i s) i) (h0 i)
+    (fun s => hx (t₀ + s) ω i) rfl (fun s => mm_b_restart_succ (α i) (w i) t₀ s ω) n
 
 /-- **Lemma 6, lower comparison** (Tsitsiklis 1994, p. 195, "symmetrical argument"). Let `x`
 follow the asynchronous update with a monotone map `F` and steps in `[0, 1]` along the path `ω`.
@@ -307,30 +296,15 @@ theorem add_restart_le_of_monotone {F : (ι → ℝ) → ι → ℝ} {α w : ι 
     (i : ι) (n : ℕ) :
     F L i + (L i - F L i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) +
         restart (α i) (w i) t₀ n ω ≤ x (t₀ + n) ω i := by
-  induction n with
-  | zero =>
-    have hR0 : restart (α i) (w i) t₀ 0 ω = 0 := rfl
-    rw [hR0]
-    simp only [Finset.range_zero, Finset.prod_empty, mul_one,
-      add_zero]
-    linarith [h0 i]
-  | succ n ih =>
-    have htn : t₀ + (n + 1) = (t₀ + n) + 1 := by omega
-    have hstep := hx (t₀ + n) ω i
-    rw [htn, hstep, Finset.prod_range_succ, mm_b_restart_succ]
-    have hFd : F L i ≤ F (delayedState x τ i (t₀ + n) ω) i := hmono (hdel i n) i
-    have ha0 : 0 ≤ α i (t₀ + n) ω := (hα i (t₀ + n)).1
-    have ha1 : α i (t₀ + n) ω ≤ 1 := (hα i (t₀ + n)).2
-    have h1a : (0 : ℝ) ≤ 1 - α i (t₀ + n) ω := by linarith
-    have hIH' : (1 - α i (t₀ + n) ω) *
-          (F L i + (L i - F L i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) +
-            restart (α i) (w i) t₀ n ω) ≤
-        (1 - α i (t₀ + n) ω) * x (t₀ + n) ω i :=
-      mul_le_mul_of_nonneg_left ih h1a
-    have hF' : α i (t₀ + n) ω * F L i ≤
-        α i (t₀ + n) ω * F (delayedState x τ i (t₀ + n) ω) i :=
-      mul_le_mul_of_nonneg_left hFd ha0
-    linarith
+  -- the upper comparison applied to the negated iterates, map values and noise
+  have h := mm_b_le_comparison (a := fun s => α i (t₀ + s) ω)
+    (f := fun s => -F (delayedState x τ i (t₀ + s) ω) i) (v := fun s => -w i (t₀ + s) ω)
+    (y := fun s => -x (t₀ + s) ω i) (R := fun s => -restart (α i) (w i) t₀ s ω)
+    (c := -F L i) (u := -L i)
+    (fun s => hα i (t₀ + s)) (fun s => neg_le_neg (hmono (hdel i s) i)) (neg_le_neg (h0 i))
+    (fun s => by rw [← add_assoc, hx (t₀ + s) ω i]; ring) neg_zero
+    (fun s => by rw [mm_b_restart_succ]; ring) n
+  linarith
 
 /-- **Order box step** (Tsitsiklis 1994, p. 195, Lemma 7 and its symmetric form). For finitely
 many coordinates, let `x` follow the asynchronous update with a monotone map `F`. Along a path

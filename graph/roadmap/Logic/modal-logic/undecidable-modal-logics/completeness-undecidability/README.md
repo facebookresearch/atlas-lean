@@ -1,0 +1,47 @@
+# Completeness undecidability
+
+Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to study whether modal logics are complete for Boolean algebras with completely additive operators. The related [undecidability of Kripke completeness](../kripke-completeness-of-finitely-axiomatized.md) concerns a different semantics: Kripke frames correspond to complex algebras that are lattice-complete and atomic as well as completely additive.
+
+## Normal logics and fusions
+
+- [Normal polymodal logic](normal-polymodal-logic.md)
+- [Fusion of normal modal logics](fusion-of-normal-modal-logics.md)
+- [A finitely nontrivial property of normal modal logics](finitely-nontrivial-property.md)
+- [Adding unused modalities is conservative](adding-unused-modalities-is-conservative.md)
+- [A consistent logic adds no theorems in an independent signature](conservative-extension-by-fusion.md)
+- [Consistency of finitely axiomatized polymodal logics is undecidable](consistency-of-finitely-axiomatized-logics.md)
+
+## Completeness for algebras
+
+- [Boolean algebra with unary modal operators](boolean-algebra-with-unary-operators.md)
+- [Modal validity in a Boolean algebra with operators](bao-validity.md)
+- [Completely additive Boolean algebra with operators](completely-additive-bao.md)
+- [Completeness with respect to a class of modal algebras](bao-completeness.md)
+- [Modal reduct of a Boolean algebra with operators](modal-reduct.md)
+- [Complete additivity is preserved by modal reducts](v-bao-modal-reduct.md)
+- [Van Benthem’s logic](van-benthem-logic.md)
+- [The logic of the van Benthem frame](van-benthem-frame-logic.md)
+- [Logics between vB and ID are incomplete for completely additive algebras](van-benthem-interval-v-incomplete.md)
+- [Complete-additivity completeness is finitely nontrivial](v-completeness-finitely-nontrivial.md)
+
+## Undecidability and consequence
+
+- [Completeness for completely additive algebras is undecidable](undecidability-of-v-completeness.md)
+- [Complete additivity of modal operators is first-order definable](v-bao-first-order.md)
+- [Consequence over completely additive algebras is recursively axiomatizable](v-consequence-recursively-axiomatizable.md)
+
+## Unimodal simulation
+
+Holliday and Litak’s Corollary 6.7 states:
+
+> $\mathcal V$-completeness is undecidable for any class of normal unimodal logics containing the Thomason-simulation logic $\mathrm{Sim}(3)$
+
+The corollary identifies $\mathrm{Sim}(3)$ with Kracht and Wolter’s $\mathrm{Sim}(3,1)$. Its proof sketch uses transfer of $\mathcal V$-completeness under the simulation; lattice completeness of the algebras is not needed.
+
+By contrast with the recursive axiomatizability of $\mathcal V$-consequence, the source recalls that Kripke-frame consequence (equivalently, $\mathcal{CAV}$-consequence) is not recursively axiomatizable.
+
+## Sources
+
+- W. H. Holliday and T. Litak, "Complete Additivity and Modal Incompleteness", *The Review of Symbolic Logic* 12(3), 487–535 (2019), <https://doi.org/10.1017/S1755020317000259>. Locators are to the authors’ copy dated June 15, 2019, <https://arxiv.org/abs/1809.07542v2>, §3, pp. 13–14 (the algebraic reading of Kripke completeness), and §6.2–6.3, pp. 26–28, especially Corollaries 6.7–6.8.
+- M. Kracht and F. Wolter, "Normal Monomodal Logics Can Simulate All Others", *The Journal of Symbolic Logic* 64(1), 99–138 (1999), <https://doi.org/10.2307/2586754>. Locators are to the authors’ copy dated January 22, 1997, <https://www.csc.liv.ac.uk/~frank/publ/paper10.pdf>, §9, pp. 26–27 (the simulation and the interval with lower endpoint $\mathrm{Sim}(3,1)$).
+- M. Kracht, *Tools and Techniques in Modal Logic*, Elsevier (1999), §6.8, cited for the simulation terminology by Holliday and Litak, Corollary 6.7.

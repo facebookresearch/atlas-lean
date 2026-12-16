@@ -35,6 +35,7 @@ statements are unchanged. Source: R.P. Stanley, 'The upper bound conjecture and 
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.CyclicPolytopeFaceCount
 public import MathlibExt.Combinatorics.SimplicialSphereShared
 public import Mathlib
 
@@ -85,26 +86,6 @@ abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 
 
-
-/-- **h-vector of the cyclic polytope.** For natural numbers $n$, $d$ and $j$, let
-$m = \min(j, d - j)$; the value is $\binom{n - d - 1 + m}{m}$, where subtraction is truncated
-at $0$. For $n \ge d + 1$ and $j \le d$ this is the entry $h_j$ of the h-vector of the cyclic
-polytope $C(n, d)$, namely $h_j = \binom{n-d-1+j}{j}$ for $j \le d/2$ and $h_j = h_{d-j}$
-otherwise. For $j > d$ the value is $1$. -/
-def cyclicH (n d j : ℕ) : ℕ :=
-  Nat.choose (n - d - 1 + min j (d - j)) (min j (d - j))
-
-/-- **Face numbers of the cyclic polytope.** For natural numbers $n$, $d$ and $k$, the value is
-$$
-\sum_{j=0}^{k+1} \binom{d-j}{k+1-j} \binom{n-d-1+m_j}{m_j}, \qquad m_j = \min(j, d-j),
-$$
-where subtraction is truncated at $0$. The second binomial coefficient is the cyclic polytope
-h-vector entry $h_j$, so for $k < d$ and $n \ge d + 1$ this sum is the inverse h-to-f transform
-of the h-vector of the cyclic polytope $C(n, d)$, that is, the number of $k$-dimensional faces
-of $C(n, d)$. -/
-def cyclicPolytopeFaceCount (n d k : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range (k + 2),
-    Nat.choose (d - j) (k + 1 - j) * cyclicH n d j
 
 /- **Upper bound theorem for simplicial spheres** (Stanley 1975).
 Every `k`-face count of a finite simplicial `(d − 1)`-sphere with `n`

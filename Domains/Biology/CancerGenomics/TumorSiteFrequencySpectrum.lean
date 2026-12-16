@@ -1,0 +1,465 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+public import Domains.Biology.CancerGenomics.ExponentialPopulationSFS
+
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+/-!
+# Exact expected site frequency spectra of birth–death tumours: the analytic part
+
+For a division rate `r₀` and a death rate `d₀` with `0 ≤ d₀ < r₀` (`BirthDeathParams`), this file
+uses `λ₀ = r₀ - d₀`, `p₀ = d₀ / r₀`, `q₀ = 1 - p₀ = λ₀ / r₀` (`survivalProb_eq`) and the times
+`t_N = log (q₀ N + p₀) / λ₀` and `t̃_N = log N / λ₀`, which satisfy `(e^{λ₀ t_N} - p₀) / q₀ = N` and
+`e^{λ₀ t̃_N} = N` for `N ≥ 1` (`fixedTime_spec`, `skeletonFixedTime_spec`).
+
+Gunnarsson, Leder and Foo state the expected site frequency spectra, for `N, j ≥ 1`, as
+`(w / q₀) N ∫₀^{1-1/N} (1 - y) y^{j-1} dy` for the skeleton at `t̃_N` (eq. (12)) and
+`w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy` for the whole tumour at `t_N` (eq. (20)), where `w`
+is the mean number of new mutations per division. This file proves analytic facts about these
+expressions:
+
+* `skeletonSpectrumIntegral_eq`: the closed form of the integral of eq. (12),
+  `∫₀^{1-1/N} (1 - y) y^{j-1} dy = (1 - 1/N)^j (1 / (j (j+1)) + (1/N) (1 / (j+1)))`;
+* `tendsto_totalSpectrumIntegral`: as `N → ∞` the integral of eq. (20) tends to the series
+  `ExponentialPopulationSFS.bdSfsConstant p₀ j = ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` of eq. (21),
+  which `ExponentialPopulationSFS.hasSum_bdSfsConstant` sums to
+  `∫₀¹ (1 - y) y^{j-1} / (1 - p₀ y) dy`;
+* `isEquivalent_bdSfsConstant_atTop`, `isEquivalent_bdSfsConstant_nhdsLT_one`: the power-law
+  limits of eqs. (24) and (25): the series is asymptotic to `(1 / q₀) / (j (j+1))` as `j → ∞`, and
+  to `1 / j` as `p₀ → 1`;
+* the link with Kendall's law of the linear birth–death process with rates `r₀` and `d₀`
+  (`MathlibExt.Probability.LinearBirthDeath`): its conditional mean given a positive value is
+  `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at `t_N`. Its extinction probability `α(t)`
+  tends to `d₀ / r₀ = p₀` (`LinearBirthDeath.tendsto_extinctionProb_of_lt`, eq. (1)), and
+  `LinearBirthDeath.one_sub_extinctionProb_of_ne` gives `1 - α(t)` in closed form (eq. (44)).
+
+The stochastic statements themselves are in
+`WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, "Exact site frequency spectra of neutrally evolving
+tumors: a transition between power laws reveals a signature of cell viability", Theoretical
+Population Biology 142 (2021), 67–90; arXiv:2102.11959v2, Sections 2–4, Propositions 1–2 and
+Appendices A, B and F. <https://doi.org/10.48550/arXiv.2102.11959>
+-/
+
+@[expose] public section
+
+open Real Filter Topology Asymptotics Set
+open Domains.Biology.CancerGenomics.ExponentialPopulationSFS (bdSfsConstant hasSum_bdSfsConstant)
+
+namespace Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
+
+/-- Parameters of a supercritical binary birth–death tumour: a division rate `divisionRate = r₀` and
+a death rate `deathRate = d₀` per cell and unit time, with `0 ≤ d₀ < r₀`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1. -/
+structure BirthDeathParams where
+  /-- The division rate `r₀` of a tumour cell. -/
+  divisionRate : ℝ
+  /-- The death rate `d₀` of a tumour cell. -/
+  deathRate : ℝ
+  deathRate_nonneg : 0 ≤ deathRate
+  deathRate_lt_divisionRate : deathRate < divisionRate
+
+namespace BirthDeathParams
+
+variable (P : BirthDeathParams)
+
+/-- The net growth rate `λ₀ = r₀ - d₀`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1. -/
+def netGrowthRate : ℝ := P.divisionRate - P.deathRate
+
+/-- The ratio `p₀ = d₀ / r₀` (eq. (1)).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (1). -/
+noncomputable def extinctionProb : ℝ := P.deathRate / P.divisionRate
+
+/-- The quantity `q₀ = 1 - p₀` (eq. (2); `survivalProb_eq` shows `q₀ = λ₀ / r₀`).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (2). -/
+noncomputable def survivalProb : ℝ := 1 - P.extinctionProb
+
+/-- The time `t_N = log (q₀ N + p₀) / λ₀` (eq. (18); `fixedTime_spec` shows
+`(e^{λ₀ t_N} - p₀) / q₀ = N` for `N ≥ 1`).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eq. (18). -/
+noncomputable def fixedTime (N : ℕ) : ℝ :=
+  Real.log (P.survivalProb * N + P.extinctionProb) / P.netGrowthRate
+
+/-- The time `t̃_N = log N / λ₀` (eq. (10); `skeletonFixedTime_spec` shows `e^{λ₀ t̃_N} = N` for
+`N ≥ 1`).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 3.2, eq. (10). -/
+noncomputable def skeletonFixedTime (N : ℕ) : ℝ := Real.log N / P.netGrowthRate
+
+/-- The division rate is positive: `0 < r₀`. -/
+theorem divisionRate_pos : 0 < P.divisionRate :=
+  P.deathRate_nonneg.trans_lt P.deathRate_lt_divisionRate
+
+/-- The net growth rate is positive: `0 < λ₀`. -/
+theorem netGrowthRate_pos : 0 < P.netGrowthRate :=
+  sub_pos.2 P.deathRate_lt_divisionRate
+
+/-- The ratio `p₀` lies in `[0, 1)`: `0 ≤ p₀ < 1`. -/
+theorem extinctionProb_mem_Ico : P.extinctionProb ∈ Ico 0 1 :=
+  ⟨div_nonneg P.deathRate_nonneg P.divisionRate_pos.le,
+    (div_lt_one P.divisionRate_pos).2 P.deathRate_lt_divisionRate⟩
+
+/-- The quantity `q₀` lies in `(0, 1]`: `0 < q₀ ≤ 1`. -/
+theorem survivalProb_mem_Ioc : P.survivalProb ∈ Ioc 0 1 := by
+  have h := P.extinctionProb_mem_Ico
+  exact ⟨by unfold survivalProb; linarith [h.2], by unfold survivalProb; linarith [h.1]⟩
+
+/-- `q₀ = λ₀ / r₀` (eq. (2)).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (2). -/
+theorem survivalProb_eq : P.survivalProb = P.netGrowthRate / P.divisionRate := by
+  have := P.divisionRate_pos.ne'
+  unfold survivalProb extinctionProb netGrowthRate
+  field_simp
+
+/-- For every `N ≥ 1`, `e^{λ₀ t̃_N} = N` at `t̃_N = log N / λ₀`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 3.2, eq. (10). -/
+theorem skeletonFixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
+    exp (P.netGrowthRate * P.skeletonFixedTime N) = N := by
+  have hl := P.netGrowthRate_pos.ne'
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  rw [skeletonFixedTime, mul_div_cancel₀ _ hl, exp_log hN']
+
+/-- For every `N ≥ 1`, `(e^{λ₀ t_N} - p₀) / q₀ = N` at `t_N = log (q₀ N + p₀) / λ₀` (the right side
+of eq. (17) at the time of eq. (18)).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eqs. (17)–(18). -/
+theorem fixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
+    (exp (P.netGrowthRate * P.fixedTime N) - P.extinctionProb) / P.survivalProb = N := by
+  have hl := P.netGrowthRate_pos.ne'
+  have hq := P.survivalProb_mem_Ioc
+  have hp := P.extinctionProb_mem_Ico
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hpos : 0 < P.survivalProb * N + P.extinctionProb := by
+    have : P.survivalProb ≤ P.survivalProb * N := le_mul_of_one_le_right hq.1.le hN'
+    linarith [hq.1, hp.1]
+  rw [fixedTime, mul_div_cancel₀ _ hl, exp_log hpos, add_sub_cancel_right,
+    mul_div_cancel_left₀ _ hq.1.ne']
+
+/-- For `t ≥ 0`, Kendall's law `pₙ(t)` of the linear birth–death process with rates `r₀` and `d₀`
+satisfies `∑ₙ n pₙ(t) / (1 - p₀(t)) = (e^{λ₀ t} - p₀) / q₀` (eq. (17)).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eq. (17). -/
+theorem hasSum_kendall_conditionalMean {t : ℝ} (ht : 0 ≤ t) :
+    HasSum (fun n : ℕ ↦ n * MathlibExt.Probability.LinearBirthDeath.prob P.divisionRate
+        P.deathRate t n /
+        (1 - MathlibExt.Probability.LinearBirthDeath.prob P.divisionRate P.deathRate t 0))
+      ((exp (P.netGrowthRate * t) - P.extinctionProb) / P.survivalProb) := by
+  have h := (MathlibExt.Probability.LinearBirthDeath.hasSum_mul_prob P.divisionRate_pos.le
+    P.deathRate_nonneg ht).div_const
+    (1 - MathlibExt.Probability.LinearBirthDeath.prob P.divisionRate P.deathRate t 0)
+  convert h using 1
+  have hE : 1 ≤ exp (P.netGrowthRate * t) :=
+    one_le_exp (mul_nonneg P.netGrowthRate_pos.le ht)
+  have hp := P.extinctionProb_mem_Ico
+  have hq := P.survivalProb_mem_Ioc
+  have h1 : exp (P.netGrowthRate * t) - P.extinctionProb ≠ 0 := by linarith [hp.2]
+  have hE0 : exp (P.netGrowthRate * t) ≠ 0 := (exp_pos _).ne'
+  have hr := P.divisionRate_pos
+  have hne : P.divisionRate ≠ P.deathRate := P.deathRate_lt_divisionRate.ne'
+  have hden := MathlibExt.Probability.LinearBirthDeath.denom_ne_zero (t := t) hr.le ht hne
+  have hl : P.divisionRate - P.deathRate ≠ 0 := sub_ne_zero.2 hne
+  change _ = _ / (1 - MathlibExt.Probability.LinearBirthDeath.extinctionProb _ _ t)
+  rw [MathlibExt.Probability.LinearBirthDeath.one_sub_extinctionProb_of_ne hr.le ht hne]
+  unfold survivalProb extinctionProb netGrowthRate at *
+  have hr0 := hr.ne'
+  field_simp
+
+/-- At `t = t_N` with `N ≥ 1`, Kendall's law `pₙ(t)` of the linear birth–death process with rates
+`r₀` and `d₀` satisfies `∑ₙ n pₙ(t_N) / (1 - p₀(t_N)) = N` (eqs. (17)–(18)).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eqs. (17)–(18). -/
+theorem hasSum_kendall_conditionalMean_fixedTime {N : ℕ} (hN : 1 ≤ N) :
+    HasSum (fun n : ℕ ↦ n * MathlibExt.Probability.LinearBirthDeath.prob P.divisionRate
+        P.deathRate (P.fixedTime N) n /
+        (1 - MathlibExt.Probability.LinearBirthDeath.prob P.divisionRate P.deathRate
+          (P.fixedTime N) 0)) N := by
+  have ht : 0 ≤ P.fixedTime N := by
+    have hq := P.survivalProb_mem_Ioc
+    have hp := P.extinctionProb_mem_Ico
+    have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+    have : 1 ≤ P.survivalProb * N + P.extinctionProb := by
+      have : P.survivalProb ≤ P.survivalProb * N := le_mul_of_one_le_right hq.1.le hN'
+      unfold survivalProb at *
+      linarith
+    exact div_nonneg (Real.log_nonneg this) P.netGrowthRate_pos.le
+  simpa [P.fixedTime_spec hN] using P.hasSum_kendall_conditionalMean ht
+
+end BirthDeathParams
+
+/-- The integral `∫₀^{1-1/N} (1 - y) y^{j-1} dy` of eq. (12), with the natural-number exponent
+`j - 1` (so `j = 0` gives the exponent `0`) and Lean's `1/0 = 0` (so `N = 0` gives the upper limit
+`1`). The source takes `N, j ≥ 1`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 1(1), eq. (12). -/
+noncomputable def skeletonSpectrumIntegral (N j : ℕ) : ℝ :=
+  ∫ y in (0 : ℝ)..(1 - 1 / (N : ℝ)), (1 - y) * y ^ (j - 1)
+
+/-- The integral `∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy` of eq. (20), with the natural-number
+exponent `j - 1` and Lean's `1/0 = 0`. The source takes `N, j ≥ 1` and `p = p₀ ∈ [0, 1)`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (20). -/
+noncomputable def totalSpectrumIntegral (p : ℝ) (N j : ℕ) : ℝ :=
+  ∫ y in (0 : ℝ)..(1 - 1 / (N : ℝ)), (1 - y) * y ^ (j - 1) / (1 - p * y)
+
+/-- For every real `a` and natural `n`,
+`∫₀^a (1 - y) y^n dy = a^{n+1} / (n+1) - a^{n+2} / (n+2)`. -/
+theorem integral_one_sub_mul_pow (a : ℝ) (n : ℕ) :
+    ∫ y in (0 : ℝ)..a, (1 - y) * y ^ n = a ^ (n + 1) / (n + 1) - a ^ (n + 2) / (n + 2) := by
+  have h : (fun y : ℝ ↦ (1 - y) * y ^ n) = fun y ↦ y ^ n - y ^ (n + 1) := by
+    funext y
+    ring
+  rw [h, intervalIntegral.integral_sub ((continuous_pow n).intervalIntegrable _ _)
+    ((continuous_pow (n + 1)).intervalIntegrable _ _), integral_pow, integral_pow]
+  simp only [ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false, not_false_eq_true,
+    zero_pow, sub_zero]
+  push_cast
+  ring
+
+/-- **The closed form of the skeleton spectrum integral** (eq. (12)). For every natural `N` and
+every `j ≥ 1`,
+`∫₀^{1-1/N} (1 - y) y^{j-1} dy = (1 - 1/N)^j (1 / (j (j+1)) + (1/N) (1 / (j+1)))`.
+(The source takes `N ≥ 1`; at `N = 0`, Lean's `1/0 = 0` makes both sides `1 / (j (j+1))`.)
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 1(1), eq. (12). -/
+theorem skeletonSpectrumIntegral_eq (N : ℕ) {j : ℕ} (hj : 1 ≤ j) :
+    skeletonSpectrumIntegral N j =
+      (1 - 1 / (N : ℝ)) ^ j * (1 / ((j : ℝ) * (j + 1)) + 1 / (N : ℝ) * (1 / ((j : ℝ) + 1))) := by
+  obtain ⟨n, rfl⟩ : ∃ n, j = n + 1 := ⟨j - 1, by omega⟩
+  rw [skeletonSpectrumIntegral, Nat.add_sub_cancel, integral_one_sub_mul_pow]
+  push_cast
+  have h1 : (n : ℝ) + 1 ≠ 0 := by positivity
+  have h2 : (n : ℝ) + 2 ≠ 0 := by positivity
+  have h3 : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
+  field_simp
+  ring
+
+/-- For every `j ≥ 1`, `∫₀^{1-1/N} (1 - y) y^{j-1} dy → 1 / (j (j+1))` as `N → ∞` (eq. (13)).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 1(1), eq. (13). -/
+theorem tendsto_skeletonSpectrumIntegral {j : ℕ} (hj : 1 ≤ j) :
+    Tendsto (fun N : ℕ ↦ skeletonSpectrumIntegral N j) atTop (𝓝 (1 / ((j : ℝ) * (j + 1)))) := by
+  simp_rw [skeletonSpectrumIntegral_eq _ hj]
+  have h0 : Tendsto (fun N : ℕ ↦ 1 / (N : ℝ)) atTop (𝓝 0) := tendsto_one_div_atTop_nhds_zero_nat
+  have := (((tendsto_const_nhds (x := (1 : ℝ))).sub h0).pow j).mul
+    ((tendsto_const_nhds (x := 1 / ((j : ℝ) * (j + 1)))).add
+      (h0.mul (tendsto_const_nhds (x := 1 / ((j : ℝ) + 1)))))
+  simpa using this
+
+/-- With `p = 0` (no cell death) the integrand of eq. (20) is that of eq. (12):
+`∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - 0 · y) dy = ∫₀^{1-1/N} (1 - y) y^{j-1} dy`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Sections 3 and 4.1. -/
+theorem totalSpectrumIntegral_zero (N j : ℕ) :
+    totalSpectrumIntegral 0 N j = skeletonSpectrumIntegral N j := by
+  simp [totalSpectrumIntegral, skeletonSpectrumIntegral]
+
+/-- The integrand `(1 - y) y^{j-1} / (1 - p y)` is continuous on `[0, 1]` for `0 ≤ p < 1`. -/
+private lemma continuousOn_integrand {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (j : ℕ) :
+    ContinuousOn (fun y : ℝ ↦ (1 - y) * y ^ (j - 1) / (1 - p * y)) (Icc 0 1) := by
+  refine ContinuousOn.div (by fun_prop) (by fun_prop) fun y hy ↦ ?_
+  have : p * y ≤ p := mul_le_of_le_one_right hp0 hy.2
+  linarith
+
+/-- For `0 ≤ p < 1` and `j ≥ 1`, the series `bdSfsConstant` of eq. (21) is positive:
+`0 < ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))`. -/
+theorem bdSfsConstant_pos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
+    0 < bdSfsConstant p j := by
+  have h := hasSum_bdSfsConstant hp0 hp1 hj
+  rw [bdSfsConstant, h.tsum_eq]
+  have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+  refine lt_of_lt_of_le ?_ (le_hasSum h 0 fun k _ ↦ by positivity)
+  simp only [pow_zero, Nat.cast_zero, add_zero]
+  positivity
+
+/-- **The limit of the fixed-time spectrum integral** (eq. (21)). For `0 ≤ p < 1` and `j ≥ 1`,
+`∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy → ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` as `N → ∞`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
+theorem tendsto_totalSpectrumIntegral {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ} (hj : 1 ≤ j) :
+    Tendsto (fun N : ℕ ↦ totalSpectrumIntegral p N j) atTop (𝓝 (bdSfsConstant p j)) := by
+  have hc := continuousOn_integrand hp0 hp1 j
+  have hint : MeasureTheory.IntegrableOn (fun y : ℝ ↦ (1 - y) * y ^ (j - 1) / (1 - p * y))
+      (uIcc 0 1) MeasureTheory.volume := by
+    rw [uIcc_of_le zero_le_one]
+    exact hc.integrableOn_compact isCompact_Icc
+  have hprim := intervalIntegral.continuousOn_primitive_interval hint
+  have hlim : Tendsto (fun N : ℕ ↦ 1 - 1 / (N : ℝ)) atTop (𝓝[uIcc 0 1] 1) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun N ↦ ?_⟩
+    · simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
+        (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
+    · rw [uIcc_of_le zero_le_one]
+      rcases N.eq_zero_or_pos with rfl | hN
+      · simp
+      · have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+        constructor
+        · have : 1 / (N : ℝ) ≤ 1 := by rw [div_le_one (by positivity)]; exact hN'
+          linarith
+        · have : 0 ≤ 1 / (N : ℝ) := by positivity
+          linarith
+  rw [bdSfsConstant, (hasSum_bdSfsConstant hp0 hp1 hj).tsum_eq]
+  exact ((hprim 1 right_mem_uIcc).tendsto).comp hlim
+
+/-- **The large-`N` asymptotics of the fixed-time spectrum integral** (eq. (21)). For `0 ≤ p < 1`,
+`j ≥ 1` and every real `w`,
+`w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy ∼ w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` as `N → ∞`
+(asymptotic equivalence `~[atTop]`).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
+theorem isEquivalent_totalSpectrum (w : ℝ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ}
+    (hj : 1 ≤ j) :
+    (fun N : ℕ ↦ w * N * totalSpectrumIntegral p N j) ~[atTop]
+      fun N : ℕ ↦ w * N * bdSfsConstant p j := by
+  have h := (isEquivalent_const_iff_tendsto (bdSfsConstant_pos hp0 hp1 hj).ne').2
+    (tendsto_totalSpectrumIntegral hp0 hp1 hj)
+  exact (IsEquivalent.refl (u := fun N : ℕ ↦ w * (N : ℝ))).mul h
+
+/-- For `j ≥ 1`, `∑_{k ≥ 0} 1 / ((j+k) (j+k+1)) = 1 / j` (a telescoping sum). -/
+theorem hasSum_one_div_mul_add_one {j : ℕ} (hj : 1 ≤ j) :
+    HasSum (fun k : ℕ ↦ 1 / (((j : ℝ) + k) * ((j : ℝ) + k + 1))) (1 / j) := by
+  have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+  rw [hasSum_iff_tendsto_nat_of_nonneg (fun k ↦ by positivity)]
+  have hsum : ∀ n : ℕ, ∑ k ∈ Finset.range n, 1 / (((j : ℝ) + k) * ((j : ℝ) + k + 1)) =
+      1 / j - 1 / ((j : ℝ) + n) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ih]
+      push_cast
+      have : (0 : ℝ) < j + n := by positivity
+      field_simp
+      ring
+  simp_rw [hsum]
+  have h : Tendsto (fun n : ℕ ↦ (j : ℝ) + n) atTop atTop :=
+    tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop
+  simpa using (tendsto_const_nhds (x := 1 / (j : ℝ))).sub (tendsto_inv_atTop_zero.comp h)
+
+/-- For `0 ≤ p < 1`, `j (j+1) ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) → 1 / (1 - p)` as `j → ∞`
+(proof of eq. (24), by dominated convergence with the bound `p^k`).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix F. -/
+theorem tendsto_mul_bdSfsConstant_atTop {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
+    Tendsto (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * bdSfsConstant p j) atTop (𝓝 (1 - p)⁻¹) := by
+  have hrw : (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * bdSfsConstant p j) =
+      fun j : ℕ ↦
+        ∑' k : ℕ, ((j : ℝ) * (j + 1)) * (p ^ k / (((j : ℝ) + k) * ((j : ℝ) + k + 1))) := by
+    funext j
+    rw [bdSfsConstant, tsum_mul_left]
+  rw [hrw, ← tsum_geometric_of_lt_one hp0 hp1]
+  refine tendsto_tsum_of_dominated_convergence (bound := fun k ↦ p ^ k)
+    (summable_geometric_of_lt_one hp0 hp1) (fun k ↦ ?_) (Eventually.of_forall fun j k ↦ ?_)
+  · have h1 := tendsto_natCast_div_add_atTop (𝕜 := ℝ) (k : ℝ)
+    have h2 : Tendsto (fun j : ℕ ↦ ((j : ℝ) + 1) / ((j : ℝ) + 1 + k)) atTop (𝓝 1) := by
+      have := h1.comp (tendsto_add_atTop_nat 1)
+      simpa [Function.comp_def] using this
+    have := (h1.mul h2).const_mul (p ^ k)
+    rw [mul_one, mul_one] at this
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with j hj
+    have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+    have h3 : (0 : ℝ) < j + k := by positivity
+    field_simp
+    ring
+  · have hd : (0 : ℝ) ≤ ((j : ℝ) + k) * ((j : ℝ) + k + 1) := by positivity
+    have hle : (j : ℝ) * (j + 1) ≤ ((j : ℝ) + k) * ((j : ℝ) + k + 1) := by
+      have : (0 : ℝ) ≤ k := by positivity
+      nlinarith
+    rw [Real.norm_of_nonneg (by positivity), mul_div_left_comm]
+    refine mul_le_of_le_one_right (pow_nonneg hp0 _) ?_
+    rcases hd.eq_or_lt with h | h
+    · rw [← h, div_zero]
+      exact zero_le_one
+    · exact (div_le_one h).2 hle
+
+/-- **The high-frequency power law** (eq. (24)). For `0 ≤ p < 1` and real `w, N`,
+`w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) ∼ (w / (1 - p)) N (1 / (j (j+1)))` as `j → ∞`; at `p = p₀` the
+factor `w / (1 - p)` is `w / q₀`. (The source states it for `0 < p₀ < 1`.)
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (24), and
+Appendix F. -/
+theorem isEquivalent_bdSfsConstant_atTop (w N : ℝ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
+    (fun j : ℕ ↦ w * N * bdSfsConstant p j) ~[atTop]
+      fun j : ℕ ↦ w / (1 - p) * N * (1 / ((j : ℝ) * (j + 1))) := by
+  have hq : 0 < 1 - p := by linarith
+  have h : (fun j : ℕ ↦ bdSfsConstant p j) ~[atTop]
+      fun j : ℕ ↦ (1 - p)⁻¹ * (1 / ((j : ℝ) * (j + 1))) := by
+    refine isEquivalent_of_tendsto_one ?_
+    have := (tendsto_mul_bdSfsConstant_atTop hp0 hp1).const_mul (1 - p)
+    rw [mul_inv_cancel₀ hq.ne'] at this
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with j hj
+    have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+    simp only [Pi.div_apply]
+    field_simp
+  refine ((IsEquivalent.refl (u := fun _ : ℕ ↦ w * N)).mul h).congr_right
+    (Eventually.of_forall fun j ↦ ?_)
+  simp only [Pi.mul_apply]
+  field_simp
+
+/-- For `j ≥ 1`, `∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) → 1 / j` as `p → 1` from below (proof of
+eq. (25), by dominated convergence with the bound `1 / ((j+k) (j+k+1))`).
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix F. -/
+theorem tendsto_bdSfsConstant_nhdsLT_one {j : ℕ} (hj : 1 ≤ j) :
+    Tendsto (fun p : ℝ ↦ bdSfsConstant p j) (𝓝[<] 1) (𝓝 (1 / (j : ℝ))) := by
+  have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+  rw [← (hasSum_one_div_mul_add_one hj).tsum_eq]
+  refine tendsto_tsum_of_dominated_convergence (hasSum_one_div_mul_add_one hj).summable
+    (fun k ↦ ?_) ?_
+  · have h : Continuous fun p : ℝ ↦ p ^ k / (((j : ℝ) + k) * ((j : ℝ) + k + 1)) := by fun_prop
+    simpa using (h.tendsto 1).mono_left nhdsWithin_le_nhds
+  · filter_upwards [Ioo_mem_nhdsLT (zero_lt_one' ℝ)] with p hp k
+    have hd : (0 : ℝ) < ((j : ℝ) + k) * ((j : ℝ) + k + 1) := by positivity
+    rw [Real.norm_of_nonneg (by have := hp.1.le; positivity)]
+    exact div_le_div_of_nonneg_right (pow_le_one₀ hp.1.le hp.2.le) hd.le
+
+/-- **The `1/j` law as `p → 1`** (eq. (25)). For `j ≥ 1` and real `w, N`,
+`w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) ∼ w N / j` as `p → 1` from below.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (25), and
+Appendix F. -/
+theorem isEquivalent_bdSfsConstant_nhdsLT_one (w N : ℝ) {j : ℕ} (hj : 1 ≤ j) :
+    (fun p : ℝ ↦ w * N * bdSfsConstant p j) ~[𝓝[<] 1] fun _ ↦ w * N / j := by
+  have hj' : (0 : ℝ) < j := by exact_mod_cast hj
+  have h := (isEquivalent_const_iff_tendsto (one_div_pos.2 hj').ne').2
+    (tendsto_bdSfsConstant_nhdsLT_one hj)
+  refine ((IsEquivalent.refl (u := fun _ : ℝ ↦ w * N)).mul h).congr_right
+    (Eventually.of_forall fun p ↦ ?_)
+  simp only [Pi.mul_apply, Function.const_apply]
+  field_simp
+
+/-- **The high-frequency law at `p = p₀`** (eqs. (21), (24)). For the parameters `P`
+(`0 ≤ d₀ < r₀`), real `w` and natural `N`,
+`w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1)) ∼ (w / q₀) N (1 / (j (j+1)))` as `j → ∞`.
+
+Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (24). -/
+theorem BirthDeathParams.isEquivalent_spectrum_atTop (P : BirthDeathParams) (w : ℝ) (N : ℕ) :
+    (fun j : ℕ ↦ w * N * bdSfsConstant P.extinctionProb j) ~[atTop]
+      fun j : ℕ ↦ w / P.survivalProb * N * (1 / ((j : ℝ) * (j + 1))) :=
+  isEquivalent_bdSfsConstant_atTop w N P.extinctionProb_mem_Ico.1 P.extinctionProb_mem_Ico.2
+
+end Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum

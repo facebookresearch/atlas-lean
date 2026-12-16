@@ -21,20 +21,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobsWanted
-public import WantedExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobs
-
-open UnboundedParallelBatchingReleaseWeightedTardiness
-  (UnboundedParallelBatchingReleaseWeightedTardinessInstance)
-open UnboundedParallelBatchingReleaseWeightedLateJobs
-  (UnboundedParallelBatchingReleaseWeightedLateJobsFeasible)
-open UnboundedParallelBatchingWeightedTardiness (WellFormed)
 
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS (1|p-batch|Σw_iU_i) is NP-complete
@@ -45,11 +36,11 @@ QUESTION: is there a parallel-batching schedule on one machine, with no bound on
 jobs in a batch, in which the total weight of the late jobs, the jobs `j` with `C_j > d_j`, is
 at most `K`, where `C_j` is the completion time of job `j`?
 
-This is `1|p-batch;r_i|Σw_iU_i` (`UnboundedParallelBatchingReleaseWeightedLateJobsWanted`)
+This is `1|p-batch;r_i|Σw_iU_i` (`UnboundedParallelBatchingReleaseWeightedLateJobsDefs`)
 with every release date `0`. The instance (jobs as quadruples `(p_j, r_j, d_j, w_j)` and the
 bound `K`) and the question are reused from that module, and the well-formedness (positive
 processing times, every release date `0`, so the release condition holds for every schedule)
-from `UnboundedParallelBatchingWeightedTardinessWanted` (`1|p-batch|Σw_iT_i`). Parallel batching
+from `UnboundedParallelBatchingWeightedTardinessDefs` (`1|p-batch|Σw_iT_i`). Parallel batching
 with unbounded batch size is as there: the jobs are partitioned into batches processed one after
 another, all jobs of a batch start together and complete together, and the processing time of a
 batch is the largest processing time of its jobs.
@@ -66,16 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS as a decision problem over
-bitstrings. -/
-noncomputable def unboundedParallelBatchingWeightedLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnboundedParallelBatchingReleaseWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ UnboundedParallelBatchingReleaseWeightedLateJobsFeasible i)
-  | none => false
 
 /-- **UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS (`1|p-batch|Σw_iU_i`) belongs to
 NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

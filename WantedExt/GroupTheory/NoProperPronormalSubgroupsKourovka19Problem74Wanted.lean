@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.NoProperPronormalSubgroupsKourovka19Problem74Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.74 (D. O. Revin). UnsolvedMath record
-UM-00701622 (`KOU-19.74`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701622 (`KOU-19.74`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Conjugates are images under `MulAut.conj`; `⟨H, H^g⟩` is `H ⊔ H^g`; `G : Type`. Pronormality is
 `IsPronormal` of the Kourovka 19.109 entry, reused here: for every `g ∈ G` the subgroups `H` and
