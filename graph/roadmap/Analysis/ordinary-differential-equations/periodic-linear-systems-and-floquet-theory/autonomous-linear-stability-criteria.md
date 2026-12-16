@@ -1,0 +1,26 @@
+# Stability criteria for autonomous linear systems
+
+Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) and consider the autonomous linear system $\dot x = A x$ with solutions $x(t) = \exp(t A) x_0$ given by the [matrix exponential](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md). Call the system *stable* if every solution is bounded on $[0, \infty)$ and *asymptotically stable* if every solution satisfies $x(t) \to 0$ as $t \to \infty$. For an eigenvalue $\alpha$ of $A$, let its algebraic multiplicity be its multiplicity as a root of the [characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) and its geometric multiplicity be the dimension of its [eigenspace](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md) $\ker(A - \alpha I)$. Then:
+
+1. $\dot x = A x$ is stable if and only if every eigenvalue $\alpha_j$ of $A$ satisfies $\operatorname{Re} \alpha_j \le 0$ and every eigenvalue with $\operatorname{Re} \alpha_j = 0$ has equal algebraic and geometric multiplicities;
+2. $\dot x = A x$ is asymptotically stable if and only if every eigenvalue $\alpha_j$ of $A$ satisfies $\operatorname{Re} \alpha_j < 0$.
+
+## Depends on
+
+- [Exponential of a complex square matrix](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
+- [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
+
+## Proof depends on
+
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
+
+## Expansion
+
+- Prove that for a single Jordan block $J = \alpha I + N$ of size $m$, $\exp(t J) = e^{\alpha t} \sum_{k = 0}^{m - 1} \frac{t^k}{k!} N^k$ for every $t \in \mathbb R$ (Teschl, 2012, Section 3.1, Equation (3.18), p. 62).
+- Prove that a solution $x(t) = \exp(t A) x_0$ converges to $0$ as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces of $A$ for eigenvalues with $\operatorname{Re} \alpha < 0$ (Teschl, 2012, Section 3.2, Theorem 3.4, p. 71).
+- Prove that a solution $x(t) = \exp(t A) x_0$ remains bounded as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces for eigenvalues with $\operatorname{Re} \alpha < 0$ and the eigenspaces for eigenvalues with $\operatorname{Re} \alpha = 0$ (Teschl, 2012, Section 3.2, Theorem 3.4, p. 71).
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012, Section 3.2, Theorem 3.4 and Corollaries 3.5–3.6, p. 71.
