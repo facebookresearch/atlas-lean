@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ComputationalBiology.FractionalDepthPileupPolishing
+import CSLibExt.Bioinformatics.Assembly.FractionalDepthPileupPolishing
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for two-ended fractional-depth polishing -/
