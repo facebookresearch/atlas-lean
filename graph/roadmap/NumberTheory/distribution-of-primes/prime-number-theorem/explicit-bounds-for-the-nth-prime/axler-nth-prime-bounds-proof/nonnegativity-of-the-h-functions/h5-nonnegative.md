@@ -15,12 +15,6 @@ Then $H_5(n) \ge 0$ for every integer $n \ge M_0$.
 
 All terminology is defined in the statement.
 
-## Remarks
-
-Every term of $H_5(n)$ carries the factor $1/z$, so Axler's proof reduces the claim to the
-nonnegativity of an explicit function of $w$ for $w \ge \log\log M_0$, which he shows from the
-signs of its derivatives.
-
 ## Sources
 
 - Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop708` with its proof, lines 1206–1214, with $H_5$ and $B_5$ from lines 744–750 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.

@@ -10,9 +10,9 @@ All terminology is defined in the statement.
 
 ## Remarks
 
-The source states this for $x \ge 0.179$; $\Phi$ is defined for $x \ge 1$, and this page states
-the lemma on that range. Axler's proof reduces the bound to the nonnegativity of
-$e^{2x} - 3x e^x + 7e^x - 7x + 18.7$, which he shows from the sign of its second derivative.
+The source's claims beyond the statement above. Axler states the same bound,
+$\Phi'(x) \ge e^x + \frac{3}{4}$, for every real $x \ge 0.179$ (Lemma `lem702`, line 1142); his
+definition of $\Phi$ (lines 1133–1135) is for $x \ge 1$.
 
 ## Sources
 
