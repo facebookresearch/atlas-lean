@@ -53,7 +53,7 @@ Consider a $d$-dimensional scalar ($N = 1$) elastic interface in random-bond or 
 - Define, for an interface in the parabolic well $\frac{m^2}2\int_x[u(x)-w]^2$ added to its elastic and disorder energies, the center of mass $u_w=L^{-d}\int_xu^{\min}_w(x)$ of the minimum-energy configuration $u^{\min}_w$, and the renormalized force correlator $\Delta$ by $m^4L^d\,\overline{[w-u_w][w'-u_{w'}]}^{\,c}=\Delta(w-w')$ (Wiese, 2022, §2.11, (105)–(111), pp. 17–18).
 - Prove that a fixed point of the rescaled flow whose correlator $\tilde\Delta$ has nonzero integral has roughness exponent $\zeta=\varepsilon/3$ (Wiese, 2022, §2.6, (83), p. 15).
 - Prove that the rescaled flow has a fixed point with one zero crossing of $\tilde\Delta$ and $\zeta_{\mathrm{RB}}=0.208298\,\varepsilon$ (stated without proof in Wiese, 2022, §2.7, (90), p. 15).
-- Prove that for a particle in a parabolic well whose effective force has shocks of density $\rho_{\mathrm{shock}}$ and jumps $\delta F=m^2S$, the force correlator satisfies $-\Delta'(0^+)=m^4\langle S^2\rangle/(2\langle S\rangle)$ (Wiese, 2022, §2.10, (98)–(104), p. 17).
+- Prove that for a particle in a parabolic well whose effective force has shocks of density $\rho_{\mathrm{shock}}$ and jumps $\delta F=m^2S$, the force correlator satisfies $-\Delta'(0^+)=m^4\langle S^2\rangle/(2\langle S\rangle)$ (Wiese, 2022, §2.10, (98)–(104), pp. 16–17).
 
 ## Sources
 
