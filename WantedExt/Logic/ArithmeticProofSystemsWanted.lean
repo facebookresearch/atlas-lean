@@ -28,6 +28,11 @@ yields a $\mathbb P_c(\mathbb F)$ proof of size $\mathrm{poly}(s, k)$.
 The polynomials in the bounds have natural-number coefficients, and each bound limits a size
 from above.
 
+In the bound on the size of $\mathbb P_c(\mathbb F)$ proofs in terms of their lines, the
+hypotheses that $F$ and $G$ are circuits come from the source. They are redundant: a
+$\mathbb P_c(\mathbb F)$ proof of $F = G$ already makes $F$ and $G$ circuits, since each of its
+lines is an equation between circuits and $F = G$ is its last line.
+
 ## References
 
 * Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities", *SIAM Journal
@@ -72,13 +77,14 @@ natural-number coefficients such that, for all formulas $F, G$ over $\mathbb F$ 
 in $V$, every $\mathbb P_c(\mathbb F)$ proof of $F = G$ of size $s$ yields an extended
 $\mathbb P_f(\mathbb F)$ proof of $F = G$ of size at most $p(s)$, and every extended
 $\mathbb P_f(\mathbb F)$ proof of $F = G$ of size $s$ yields a $\mathbb P_c(\mathbb F)$ proof of
-$F = G$ of size at most $p(s)$. The source gives no proof, pointing to the matching result
-for propositional proof systems.
+$F = G$ of size at most $p(s)$.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
 https://doi.org/10.1137/130917788; numbering as in arXiv:1112.6265v2 (Section 1.1,
-Proposition 2). -/
+Proposition 2(i), p. 6). The source does not prove it. Reading its size bounds as upper bounds,
+by a polynomial with natural-number coefficients for each field and type of variables, is
+derived here. -/
 public theorem_wanted exists_poly_pc_extPf_simulation (𝔽 : Type u) [Field 𝔽] (V : Type v) :
     ∃ p : Polynomial ℕ, ∀ F G : PreCircuit 𝔽 V, F.IsFormula → G.IsFormula →
       (∀ π : List (Equation 𝔽 V), IsPcProofOf π F G →
@@ -91,15 +97,14 @@ public theorem_wanted exists_poly_pc_extPf_simulation (𝔽 : Type u) [Field �
 $\mathbb F$ and every type $V$ of variables there is a polynomial $q$ in two variables with
 natural-number coefficients such that, for every $s \in \mathbb N$ and all circuits $F, G$ of
 size at most $s$, every $\mathbb P_c(\mathbb F)$ proof of $F = G$ with $k$ lines yields a
-$\mathbb P_c(\mathbb F)$ proof of $F = G$ of size at most $q(s, k)$. The hypotheses that $F$ and
-$G$ are circuits, which the source states, also follow from the existence of a
-$\mathbb P_c(\mathbb F)$ proof of $F = G$, since every line of one is a circuit. The source
-gives no proof, pointing to the matching result for propositional proof systems.
+$\mathbb P_c(\mathbb F)$ proof of $F = G$ of size at most $q(s, k)$.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
 https://doi.org/10.1137/130917788; numbering as in arXiv:1112.6265v2 (Section 1.1,
-Proposition 2). -/
+Proposition 2(ii), p. 7), including its hypotheses that $F$ and $G$ are circuits. The source
+does not prove it. Reading its size bounds as upper bounds, by a polynomial with natural-number
+coefficients for each field and type of variables, is derived here. -/
 public theorem_wanted exists_poly_pc_proofSize_le (𝔽 : Type u) [Field 𝔽] (V : Type v) :
     ∃ q : MvPolynomial (Fin 2) ℕ, ∀ (s : ℕ) (F G : PreCircuit 𝔽 V) (_hF : F.IsCircuit)
       (_hG : G.IsCircuit), F.size ≤ s → G.size ≤ s →
