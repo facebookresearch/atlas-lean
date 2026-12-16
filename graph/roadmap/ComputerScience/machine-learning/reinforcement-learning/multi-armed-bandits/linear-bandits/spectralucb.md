@@ -36,8 +36,12 @@ $\Lambda = \Lambda_L + \lambda I$ for a parameter $\lambda > 0$.
 
 None. This page is a definition.
 
+## Related topics
+
+- [Weighted Laplacian of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md): with one edge of weight $w_{ij}$ between each pair of nodes, its weighted Laplacian is the Laplacian $D - W$ of the graph instance above.
+
 ## Sources
 
 - M. Valko, R. Munos, B. Kveton and T. Kocák, "Spectral bandits for smooth graph functions", in *Proceedings of the 31st International Conference on Machine Learning (ICML 2014)*, PMLR 32, 2014; the version read is hal-00986818v3, with the supplementary material, whose PDF pages are used here, <https://inria.hal.science/hal-00986818v3>: Section 2, the graph, its Laplacian and the features (p. 3), Section 4, the general assumption on $\Lambda$ and on $K$ feature vectors of norm at most $1$ (p. 4), and Algorithm 1, SpectralUCB (p. 5).
-  - **The Gram matrix.** Algorithm 1 sets $X_t$ to the matrix with rows $x_{v_1}, \dots, x_{v_{t-1}}$, $V_t = X_t X_t^{\mathsf T} + \Lambda$ and $\hat\alpha_t = V_t^{-1} X_t^{\mathsf T} r$ (p. 5). The product with matching dimensions is $X_t^{\mathsf T} X_t$, the sum used on this page and in the source's analysis.
+  - **The Gram matrix.** Algorithm 1 sets $X_t$ to the matrix with rows $x_{v_1}, \dots, x_{v_{t-1}}$, $V_t = X_t X_t^{\mathsf T} + \Lambda$ and $\hat\alpha_t = V_t^{-1} X_t^{\mathsf T} r$ (p. 5). The product with matching dimensions is $X_t^{\mathsf T} X_t$, the sum used on this page and in the source's analysis, which its Lemmas 4 and 5 write as $\Lambda + \sum_t x_t x_t^{\mathsf T}$ (p. 6).
   - **Ties.** Algorithm 1 takes an arm of largest value and fixes no rule among tied arms.
