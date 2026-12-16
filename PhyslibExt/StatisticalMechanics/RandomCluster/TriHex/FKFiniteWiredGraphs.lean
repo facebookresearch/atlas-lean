@@ -626,15 +626,18 @@ def triHexPlanarFiniteStarRepresentative (n : Nat)
       (starFKRepresentativeDirection
         (triHexPlanarFiniteStarConfigEquiv n omega z))
 
-lemma triHexPlanarFiniteStar_openSub_adj_representative_reachable
+lemma triHexPlanarFiniteStar_openSub_adj_eq_spoke
     (n : Nat)
     (omega : ConfigSpace (triHexPlanarFiniteStarGraph n).edgeSet)
     {u v : TriHexPlanarFiniteStarVertex n}
     (huv : (openSub (triHexPlanarFiniteStarGraph n)
       (extendActive (triHexPlanarFiniteStarGraph n) omega)).Adj u v) :
-    (triHexPlanarFiniteStarSectorGraph n omega).Reachable
-      (triHexPlanarFiniteStarRepresentative n omega u)
-      (triHexPlanarFiniteStarRepresentative n omega v) := by
+    ∃ z i, triHexLocalDirection
+        (triHexPlanarFiniteStarConfigEquiv n omega z) i = true ∧
+      ((u = Sum.inl z ∧
+          v = Sum.inr (triHexPlanarFiniteTerminalMap n z i)) ∨
+        (v = Sum.inl z ∧
+          u = Sum.inr (triHexPlanarFiniteTerminalMap n z i))) := by
   have hmem : s(u, v) ∈ (triHexPlanarFiniteStarGraph n).edgeSet := by
     rw [SimpleGraph.mem_edgeSet]
     exact huv.1
@@ -660,6 +663,23 @@ lemma triHexPlanarFiniteStar_openSub_adj_representative_reachable
       ((triHexPlanarFiniteStarEdgeEquiv n (z, i)).1) = true at this
     rw [extendActive_apply, ha] at this
     exact this
+  refine ⟨z, i, hopen, ?_⟩
+  rw [Sym2.eq_iff] at hedge
+  rcases hedge with ⟨hu, hv⟩ | ⟨hv, hu⟩
+  · exact Or.inl ⟨hu.symm, hv.symm⟩
+  · exact Or.inr ⟨hv.symm, hu.symm⟩
+
+lemma triHexPlanarFiniteStar_openSub_adj_representative_reachable
+    (n : Nat)
+    (omega : ConfigSpace (triHexPlanarFiniteStarGraph n).edgeSet)
+    {u v : TriHexPlanarFiniteStarVertex n}
+    (huv : (openSub (triHexPlanarFiniteStarGraph n)
+      (extendActive (triHexPlanarFiniteStarGraph n) omega)).Adj u v) :
+    (triHexPlanarFiniteStarSectorGraph n omega).Reachable
+      (triHexPlanarFiniteStarRepresentative n omega u)
+      (triHexPlanarFiniteStarRepresentative n omega v) := by
+  obtain ⟨z, i, hopen, horient⟩ :=
+    triHexPlanarFiniteStar_openSub_adj_eq_spoke n omega huv
   have hselected := starFKRepresentativeDirection_open_of_open
     (triHexPlanarFiniteStarConfigEquiv n omega z) i hopen
   have hconnects : (starFKLocalConnectivity
@@ -672,13 +692,10 @@ lemma triHexPlanarFiniteStar_openSub_adj_representative_reachable
     (triHexPlanarFiniteTerminalMap n)
     (fun z => starFKLocalConnectivity
       (triHexPlanarFiniteStarConfigEquiv n omega z)) z _ _ hconnects
-  rw [Sym2.eq_iff] at hedge
-  rcases hedge with ⟨hu, hv⟩ | ⟨hv, hu⟩
-  · rw [← hu, ← hv]
-    simpa [triHexPlanarFiniteStarRepresentative,
+  rcases horient with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · simpa [triHexPlanarFiniteStarRepresentative,
       triHexPlanarFiniteStarSectorGraph] using hreach
-  · rw [← hu, ← hv]
-    simpa [triHexPlanarFiniteStarRepresentative,
+  · simpa [triHexPlanarFiniteStarRepresentative,
       triHexPlanarFiniteStarSectorGraph] using hreach.symm
 
 lemma triHexPlanarFiniteStar_sector_adj_openSub_reachable
@@ -728,6 +745,31 @@ def triHexPlanarFiniteStarWiredSectorGraph (n : Nat)
     (fun z => starFKLocalConnectivity
       (triHexPlanarFiniteStarConfigEquiv n omega z))
 
+lemma triHexPlanarFiniteStar_wired_adj_representative_reachable
+    (n : Nat)
+    (omega : ConfigSpace (triHexPlanarFiniteStarGraph n).edgeSet)
+    {u v : TriHexPlanarFiniteStarVertex n}
+    (huv : (wiredGraph (triHexPlanarFiniteStarGraph n)
+      (triHexPlanarFiniteStarBoundary n)
+      (extendActive (triHexPlanarFiniteStarGraph n) omega)).Adj u v) :
+    (triHexPlanarFiniteStarWiredSectorGraph n omega).Reachable
+      (triHexPlanarFiniteStarRepresentative n omega u)
+      (triHexPlanarFiniteStarRepresentative n omega v) := by
+  rw [wiredGraph_adj] at huv
+  rcases huv with hopen | hboundary
+  · exact (triHexPlanarFiniteStar_openSub_adj_representative_reachable
+      n omega hopen).mono le_sup_left
+  · rcases u with u | u <;> rcases v with v | v
+    · exact hboundary.2.1.elim
+    · exact hboundary.2.1.elim
+    · exact hboundary.2.2.elim
+    · apply SimpleGraph.Adj.reachable
+      apply (show boundaryCliqueGraph (triHexPlanarFiniteBoundary n) ≤
+        triHexPlanarFiniteStarWiredSectorGraph n omega from le_sup_right)
+      rw [boundaryCliqueGraph_adj]
+      exact ⟨fun huv => hboundary.1 (congrArg Sum.inr huv),
+        hboundary.2.1, hboundary.2.2⟩
+
 lemma triHexPlanarFiniteStar_wired_white_reachable_iff_sector
     (n : Nat)
     (omega : ConfigSpace (triHexPlanarFiniteStarGraph n).edgeSet)
@@ -751,26 +793,8 @@ lemma triHexPlanarFiniteStar_wired_white_reachable_iff_sector
   · intro h
     have hc := reachable_map_of_adj_reachable (Gopen ⊔ Kstar)
       (Gsector ⊔ Kterminal)
-      (triHexPlanarFiniteStarRepresentative n omega) (fun u v huv => by
-        rw [SimpleGraph.sup_adj] at huv
-        rcases huv with hopenEdge | hboundary
-        · exact (triHexPlanarFiniteStar_openSub_adj_representative_reachable
-            n omega hopenEdge).mono le_sup_left
-        · rw [boundaryCliqueGraph_adj] at hboundary
-          rcases u with u | u <;> rcases v with v | v
-          · exact (hboundary.2.1.elim)
-          · exact (hboundary.2.1.elim)
-          · exact (hboundary.2.2.elim)
-          · change (Gsector ⊔ Kterminal).Reachable u v
-            have hb : Kterminal.Adj u v := by
-              change (boundaryCliqueGraph
-                (triHexPlanarFiniteBoundary n)).Adj u v
-              rw [boundaryCliqueGraph_adj]
-              exact ⟨fun huv => hboundary.1 (congrArg Sum.inr huv),
-                hboundary.2.1, hboundary.2.2⟩
-            have hb' : (Gsector ⊔ Kterminal).Adj u v :=
-              (show Kterminal ≤ Gsector ⊔ Kterminal from le_sup_right) hb
-            exact hb'.reachable) h
+      (triHexPlanarFiniteStarRepresentative n omega) (fun _ _ huv =>
+        triHexPlanarFiniteStar_wired_adj_representative_reachable n omega huv) h
     simpa [triHexPlanarFiniteStarRepresentative] using hc
   · intro h
     exact reachable_map_of_adj_reachable (Gsector ⊔ Kterminal)
@@ -780,60 +804,9 @@ lemma triHexPlanarFiniteStar_wired_white_reachable_iff_sector
         · exact (triHexPlanarFiniteStar_openSub_white_reachable_iff_sector
             n omega u v).mpr hsectorEdge.reachable |>.mono le_sup_left
         · have hb : Kstar.Adj (Sum.inr u) (Sum.inr v) := by
-            change (boundaryCliqueGraph
-              (triHexPlanarFiniteStarBoundary n)).Adj (Sum.inr u) (Sum.inr v)
-            rw [boundaryCliqueGraph_adj]
-            change (boundaryCliqueGraph
-              (triHexPlanarFiniteBoundary n)).Adj u v at hboundary
-            rw [boundaryCliqueGraph_adj] at hboundary
-            exact ⟨fun huv => hboundary.1 (Sum.inr.inj huv),
-              hboundary.2.1, hboundary.2.2⟩
-          have hb' : (Gopen ⊔ Kstar).Adj (Sum.inr u) (Sum.inr v) :=
-            (show Kstar ≤ Gopen ⊔ Kstar from le_sup_right) hb
-          exact hb'.reachable) h
-
-lemma triHexPlanarFiniteStar_openSub_adj_eq_spoke
-    (n : Nat)
-    (omega : ConfigSpace (triHexPlanarFiniteStarGraph n).edgeSet)
-    {u v : TriHexPlanarFiniteStarVertex n}
-    (huv : (openSub (triHexPlanarFiniteStarGraph n)
-      (extendActive (triHexPlanarFiniteStarGraph n) omega)).Adj u v) :
-    ∃ z i, triHexLocalDirection
-        (triHexPlanarFiniteStarConfigEquiv n omega z) i = true ∧
-      ((u = Sum.inl z ∧
-          v = Sum.inr (triHexPlanarFiniteTerminalMap n z i)) ∨
-        (v = Sum.inl z ∧
-          u = Sum.inr (triHexPlanarFiniteTerminalMap n z i))) := by
-  have hmem : s(u, v) ∈ (triHexPlanarFiniteStarGraph n).edgeSet := by
-    rw [SimpleGraph.mem_edgeSet]
-    exact huv.1
-  let e : (triHexPlanarFiniteStarGraph n).edgeSet := ⟨s(u, v), hmem⟩
-  let a := (triHexPlanarFiniteStarEdgeEquiv n).symm e
-  let z := a.1
-  let i := a.2
-  have ha : triHexPlanarFiniteStarEdgeEquiv n (z, i) = e := by
-    simp [z, i, a]
-  have hedge : s(Sum.inl z,
-      Sum.inr (triHexPlanarFiniteTerminalMap n z i)) = s(u, v) := by
-    calc
-      _ = (triHexPlanarFiniteStarEdgeEquiv n (z, i)).1 := rfl
-      _ = e.1 := congrArg Subtype.val ha
-      _ = _ := rfl
-  have hopen : triHexLocalDirection
-      (triHexPlanarFiniteStarConfigEquiv n omega z) i = true := by
-    rw [triHexPlanarFiniteStarConfigEquiv_direction]
-    rw [ha]
-    have := huv.2
-    rw [← hedge] at this
-    change (extendActive (triHexPlanarFiniteStarGraph n) omega)
-      ((triHexPlanarFiniteStarEdgeEquiv n (z, i)).1) = true at this
-    rw [extendActive_apply, ha] at this
-    exact this
-  refine ⟨z, i, hopen, ?_⟩
-  rw [Sym2.eq_iff] at hedge
-  rcases hedge with ⟨hu, hv⟩ | ⟨hv, hu⟩
-  · exact Or.inl ⟨hu.symm, hv.symm⟩
-  · exact Or.inr ⟨hv.symm, hu.symm⟩
+            simpa [Kstar, Kterminal, boundaryCliqueGraph_adj,
+              triHexPlanarFiniteStarBoundary] using hboundary
+          exact hb.reachable.mono le_sup_right) h
 
 /-- The cell centers of the finite star graph all of whose spokes are closed. -/
 def TriHexPlanarFiniteStarIsolatedCenter (n : Nat)
@@ -872,31 +845,6 @@ lemma triHexPlanarFiniteStar_isolatedCenter_not_wired_adj
           (triHexPlanarFiniteTerminalMap n cell i) := hcenter
       exact Sum.inl_ne_inr this
   · exact hboundary.2.1.elim
-
-lemma triHexPlanarFiniteStar_wired_adj_representative_reachable
-    (n : Nat)
-    (omega : ConfigSpace (triHexPlanarFiniteStarGraph n).edgeSet)
-    {u v : TriHexPlanarFiniteStarVertex n}
-    (huv : (wiredGraph (triHexPlanarFiniteStarGraph n)
-      (triHexPlanarFiniteStarBoundary n)
-      (extendActive (triHexPlanarFiniteStarGraph n) omega)).Adj u v) :
-    (triHexPlanarFiniteStarWiredSectorGraph n omega).Reachable
-      (triHexPlanarFiniteStarRepresentative n omega u)
-      (triHexPlanarFiniteStarRepresentative n omega v) := by
-  rw [wiredGraph_adj] at huv
-  rcases huv with hopen | hboundary
-  · exact (triHexPlanarFiniteStar_openSub_adj_representative_reachable
-      n omega hopen).mono le_sup_left
-  · rcases u with u | u <;> rcases v with v | v
-    · exact hboundary.2.1.elim
-    · exact hboundary.2.1.elim
-    · exact hboundary.2.2.elim
-    · apply SimpleGraph.Adj.reachable
-      apply (show boundaryCliqueGraph (triHexPlanarFiniteBoundary n) ≤
-        triHexPlanarFiniteStarWiredSectorGraph n omega from le_sup_right)
-      rw [boundaryCliqueGraph_adj]
-      exact ⟨fun huv => hboundary.1 (congrArg Sum.inr huv),
-        hboundary.2.1, hboundary.2.2⟩
 
 /-- Label of each star-graph vertex by its wired sector-graph component, or by itself if it is an
 isolated center. -/

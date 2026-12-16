@@ -1,7 +1,9 @@
-# Atomic generator of tournaments with $d$ circular triads
+# Atomic generator
 
-For a natural number $d$, the atomic generator is the formal power series $A_d(x) = \sum_{n \ge 0} N(n, d)\, x^n / n!$ over $\mathbb{Q}$, where $N(n, d)$ is the number of irreducible tournaments on $n \ge 2$ labelled players $\{0, \dots, n-1\}$ with exactly $d$ circular triads (and $0$ for $n \le 1$); a tournament is irreducible when no nonempty proper set of players loses all its games against the complement, and a circular triad of a tournament is a set of three players each of whom beats exactly one of the other two.
+For $d \ge 0$, let $N(n,d)$ count the nontrivial labelled atoms
+(irreducible tournaments on $n \ge 2$ labelled players) with exactly $d$ circular triads,
+with $N(0,d)=N(1,d)=0$. The atomic generator is $A_d(x)=\sum_{n\ge 0} N(n,d)x^n/n!$.
 
 ## Sources
 
-- Ian R. Harris and Ryan P. A. McShane, "Counting Tournaments with a Specified Number of Circular Triads", Journal of Integer Sequences 27 (2024), Article 24.8.7, Section 3, https://cs.uwaterloo.ca/journals/JIS/VOL27/McShane/mcshane1.html.
+- Ian R. Harris and Ryan P. A. McShane, [“Counting Tournaments with a Specified Number of Circular Triads”](https://cs.uwaterloo.ca/journals/JIS/VOL27/McShane/mcshane1.pdf), *Journal of Integer Sequences* 27 (2024), Article 24.8.7, §3, Definition 7.

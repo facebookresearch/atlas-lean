@@ -10,8 +10,7 @@ At $x+iy$, the map has a complex derivative if and only if $x=1-y$ or $x=y-1$.
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar field for the derivative is $\mathbb C$.
-- [Tri Hex Plane Coordinates](../../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): the real and imaginary coordinates of the input and output.
+- [Complex derivative at a point](complex-derivative.md)
 
 ## Proof depends on
 

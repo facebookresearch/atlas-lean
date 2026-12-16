@@ -4,17 +4,11 @@ Let $m:\mathbb C\to\mathbb C$ be given by $m(x+iy)=x^2+y^2$ for real $x,y$; its 
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the scalar field for the derivative is $\mathbb C$.
-- [Tri Hex Plane Coordinates](../../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): the real and imaginary coordinates of the input and output.
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the complex norm is the modulus.
+- [Complex derivative at a point](complex-derivative.md)
 
 ## Proof depends on
 
-- [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md): the real parameter along each coordinate slice is $s$; in Cain’s complex quotient the divisor is $s$ on the horizontal slice and $is$ on the vertical slice.
-
-## Expansion
-
-Attach the restriction of a single complex difference-quotient limit to $h=s$ and $h=is$ for real $s\to0$, and the agreement those two limits would require in Cain’s second example (§2.2, p. 2.7).
+- [Complex differentiability implies the Cauchy–Riemann equations](cauchy-riemann-equations-at-a-point.md)
 
 ## Sources
 

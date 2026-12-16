@@ -21,4 +21,4 @@ Equality of two represented regular sequences is decidable (Theorem A). For grow
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §§1.3–1.4, Theorem A and Theorem B with its proof.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §§1.3–1.4, Theorem A and Theorem B with its proof.
