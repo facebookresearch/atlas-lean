@@ -21,10 +21,11 @@ open Cslib.LogicProgramming
 open MetaMathlibExt.Complexity.NPComplete.StableModelExistence
 open MathlibExt.Logic.SupportedModelsWanted
 
-/-- Every stable model of a finite ground normal logic program is a supported model:
+/-- **Stable models are supported models.** Every stable model of a finite ground normal
+logic program is a supported model:
 it satisfies the program, and each of its atoms is the head of a rule whose positive body
-is contained in the model and whose negative body is disjoint from it. Atoms are labelled
-by natural numbers, and the interpretation is finite, to use the existing stable-model API.
+is contained in the model and whose negative body is disjoint from it. Atoms are natural
+numbers, and the stable model is a finite set of atoms.
 
 Sources: V. Lifschitz, "Foundations of logic programming", in G. Brewka (ed.),
 Principles of Knowledge Representation, CSLI Publications, 1996, pp. 69–127,
