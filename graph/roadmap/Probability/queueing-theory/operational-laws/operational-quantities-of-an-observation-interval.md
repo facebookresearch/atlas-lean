@@ -1,6 +1,10 @@
 # Operational quantities of an observation interval
 
-Observe a system for an interval of length $T > 0$ and record the number $A$ of request arrivals and the number $C$ of request completions. The *arrival rate* is $\lambda = A/T$ and the *throughput* is $X = C/T$. For a single resource, let $B$ be the time it was observed busy; its *utilization* is $U = B/T$ and, when $C > 0$, its *average service requirement* per request is $S = B/C$. If the system contains resources $k = 1, \dots, K$, let $C_k$ be the number of completions at resource $k$; the *visit count* of resource $k$ is $V_k = C_k/C$, the average number of visits a system-level request makes to it, and its *service demand* is $D_k = V_k S_k = B_k/C$. Let $W$ be the accumulated time in the system during the interval, the area between the arrival and completion counting functions in request-seconds; the *average number in the system* is $N = W/T$ and the *average residence time* per request is $R = W/C$.
+Observe a system for a duration $T>0$. Let $A$ and $C$ count system arrivals and completions. Let $W\ge0$ be the accumulated time in the system, in request-seconds: geometrically it is the area under occupancy, or the area between cumulative arrival and completion curves whose difference is occupancy. Index the resources by $k$; at each one, record its completion count $C_k$ and busy time $0\le B_k\le T$.
+
+The arrival rate is $\lambda=A/T$, system throughput is $X=C/T$, resource throughput is $X_k=C_k/T$, average occupancy is $N=W/T$, and resource utilization is $U_k=B_k/T$. If $C_k>0$, the mean service time per completion at resource $k$ is $S_k=B_k/C_k$. For a resource observed on its own, writing $B,C$ for its busy time and its completions gives $U=B/T$ and, when $C>0$, $S=B/C$.
+
+When the system completion count $C$ is positive, the visit count $V_k=C_k/C$ measures visits to $k$ per system completion, service demand is $D_k=B_k/C$, and operational residence time is $R=W/C$. If $C_k$ is also positive, [the service demand equals the visit count times the service requirement](service-demand-eq-visit-count-mul-servic.md): $D_k=V_kS_k$.
 
 ## Sources
 
