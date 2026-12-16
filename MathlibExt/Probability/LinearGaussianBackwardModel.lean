@@ -105,7 +105,7 @@ as `gaussianReal` (Peters, Mooij, Janzing and Schölkopf, *Causal discovery with
 additive noise models*, JMLR 15 (2014), the "if" direction of Proposition 13). If `X` and `N`
 are independent and measurable with `X ~ 𝒩(m₁, v₁)` and `N ~ 𝒩(m₂, v₂)`, then for every `φ`
 there is `ψ` such that `X - ψ (φ X + N)` is independent of `φ X + N`. -/
-theorem exists_indepFun_backward_of_map_eq_gaussianReal [IsProbabilityMeasure P]
+theorem exists_indepFun_backward_of_map_eq_gaussianReal
     (hXm : Measurable X) (hNm : Measurable N) (hXN : IndepFun X N P) {m₁ m₂ : ℝ}
     {v₁ v₂ : NNReal} (hXlaw : P.map X = gaussianReal m₁ v₁) (hNlaw : P.map N = gaussianReal m₂ v₂)
     (φ : ℝ) :

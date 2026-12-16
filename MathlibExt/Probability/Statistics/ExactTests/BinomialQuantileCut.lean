@@ -194,7 +194,7 @@ $$\mu\{\omega : X(\omega) < q\} \le 1 - \alpha.$$
 Source: D. Koslicki, S. White, C. Ma, A. Novikov, Bioinformatics 40 (2024) btae047, Sections 2.3
 and 2.4 (Algorithms 1 and 2), https://doi.org/10.1093/bioinformatics/btae047. -/
 theorem measureReal_lt_binomQuantileCut_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {X : Ω → ℕ} {n m : ℕ} {p α : ℝ} {p' : unitInterval} (hα : α ≤ 1)
+    {X : Ω → ℕ} {n m : ℕ} {p α : ℝ} {p' : unitInterval} (hα : α ≤ 1)
     (hp : 0 ≤ p) (hpp' : p ≤ p') (hnm : n ≤ m) (hX : HasLaw X (binomial m p') μ) :
     μ.real {ω | X ω < binomQuantileCut n p α} ≤ 1 - α := by
   set q := binomQuantileCut n p α
