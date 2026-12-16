@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/queue3-balance.md"}], "id": "af_d9c25cb2227515010f02faa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Amortized.queue3Balance"}}]}

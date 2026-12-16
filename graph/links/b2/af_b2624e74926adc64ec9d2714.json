@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/sum-hypergeometric-real-marked.md"}], "id": "af_b2624e74926adc64ec9d2714", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_hypergeometricReal_marked"}}]}

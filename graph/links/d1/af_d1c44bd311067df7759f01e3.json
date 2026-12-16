@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/is-solution-sis.md"}], "id": "af_d1c44bd311067df7759f01e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.isSolution_sis"}}]}

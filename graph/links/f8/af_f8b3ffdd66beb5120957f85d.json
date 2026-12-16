@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/stationary-equilibria.md"}], "id": "af_f8b3ffdd66beb5120957f85d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SAIRActivationMigration.stationary_equilibria"}}]}

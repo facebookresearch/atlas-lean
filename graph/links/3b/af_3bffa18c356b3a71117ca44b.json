@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/vanishing-cutoff-continuous.md"}], "id": "af_3bffa18c356b3a71117ca44b", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Function.VanishingEndpointsDenseLp.vanishingCutoff_continuous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/supergenome-coordinate-systems/stop-eq-start-of-precedes.md"}], "id": "af_3cd53b4a80656d5eb523a20d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.Supergenome.Assembly.stop_eq_start_of_precedes"}}]}

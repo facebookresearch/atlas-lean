@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/zone-quadratic-dissipation/quadratic-dissipation-has-deriv-at.md"}], "id": "af_94fdb0ef62de08e03ed511fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ZoneHeatInventory.quadratic_dissipation_hasDerivAt"}}]}

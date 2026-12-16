@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/local-first-order-logic-with-data/mem-ball-self.md"}], "id": "af_76714ae40deba8025e69cd01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocalDataLogic.DataStructure.mem_ball_self"}}]}

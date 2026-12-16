@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf-or.md"}], "id": "af_d538d074a5a8ff8300897ae9", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.cnfOr"}}]}

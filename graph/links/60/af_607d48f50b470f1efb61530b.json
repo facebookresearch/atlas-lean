@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/norm-sq-bergman-coeff.md"}], "id": "af_607d48f50b470f1efb61530b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.norm_sq_bergman_coeff"}}]}

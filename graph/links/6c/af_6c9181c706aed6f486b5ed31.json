@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/alphabet-signature.md"}], "id": "af_6c9181c706aed6f486b5ed31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.TreeIterationEqualLevelWanted.AlphabetSignature"}}]}

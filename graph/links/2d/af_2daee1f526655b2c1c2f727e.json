@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/decisional-composite-residuosity/modulus-factors.md"}], "id": "af_2daee1f526655b2c1c2f727e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.CompositeResiduosity.DCRAssumption.modulus_factors"}}]}

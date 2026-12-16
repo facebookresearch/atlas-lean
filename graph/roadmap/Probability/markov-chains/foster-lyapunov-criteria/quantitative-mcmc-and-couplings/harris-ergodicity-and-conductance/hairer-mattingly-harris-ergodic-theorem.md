@@ -33,14 +33,14 @@ Consider the dual seminorm $\|\varphi\|_\beta = \sup_{x \ne y} |\varphi(x) - \va
 
 - [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
-- [Doeblin's argument](../../../convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
+- [Doeblin's argument](../../../mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tv-dist-pow-le-of-minorization.md)
 
 ## Sources
 

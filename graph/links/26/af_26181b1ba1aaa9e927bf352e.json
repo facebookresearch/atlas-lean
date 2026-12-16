@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors/divisibility-properties-of-lucas-sequences/lucas-v-two-mul.md"}], "id": "af_26181b1ba1aaa9e927bf352e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasV_two_mul"}}]}

@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): use real functions with first weak derivatives in $L^p$ on the given open set.
-- [Weak partial derivative on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md): the gradient consists of the weak first partial derivatives.
+- [Weak partial derivative on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md): the gradient consists of the weak first partial derivatives.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): gradient identities disregard Lebesgue-null exceptional sets.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the outer function has a continuous ordinary first derivative on the real line.
 - [Essential supremum of a function](../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md): the essential supremum of $|F'|$ is finite.
@@ -17,13 +17,13 @@ $$
 ## Proof depends on
 
 - [Meyers–Serrin theorem (H = W)](../meyers-serrin-density-theorem.md): approximate $u$ in the full Sobolev norm by smooth functions on the open set.
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): the bound on $F'$ makes $F$ Lipschitz, and $F(0)=0$ then bounds $|F(u)|$ by a constant times $|u|$.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): the bound on $F'$ makes $F$ Lipschitz, and $F(0)=0$ then bounds $|F(u)|$ by a constant times $|u|$.
 - [The chain rule for gradients](../../../real-functions/multivariable-calculus/gradient/gradient-comp.md): apply the classical chain rule to each smooth inner approximant before integrating against a test function.
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): compact support places all integrals for the weak derivative inside the domain.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): compact support places all integrals for the weak derivative inside the domain.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): for $p>1$ the conjugate exponent controls the products against the test function or its derivative.
 - [Hölder's inequality with an essentially bounded factor](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md): at $p=1$ those test factors are bounded.
 - [Convergence in probability via subsequential a.s. convergence](../../../../Probability/convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md): on the finite-measure support of a fixed test, convergence in measure allows extraction of an almost everywhere convergent subsequence.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity and boundedness of $F'$ allow passage to the limit in the gradient factor along that subsequence.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity and boundedness of $F'$ allow passage to the limit in the gradient factor along that subsequence.
 
 ## Expansion
 
