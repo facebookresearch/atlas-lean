@@ -263,11 +263,9 @@ lemma sources_shift_bijOn (ends : ι → Sym2 V) (m P : Finset ι) (hP : P ⊆ m
     · rw [sources_symmDiff, hLA, symmDiff_assoc, symmDiff_self, symmDiff_bot]
     · simp only; rw [symmDiff_symmDiff_cancel_right]
 
-omit [DecidableEq ι] in
 lemma exists_conn_set (ends : ι → Sym2 V) (m : Finset ι)
     {u v : V} (hconn : connK ends m u v) (huv : u ≠ v) :
     ∃ P ⊆ m, sources ends P = {u, v} := by
-  classical
   suffices h : ∀ w, connK ends m u w → ∃ P ⊆ m, sources ends P = ({u} : Finset V) ∆ {w} by
     obtain ⟨P, hPm, hP⟩ := h v hconn
     refine ⟨P, hPm, ?_⟩
@@ -326,7 +324,6 @@ lemma exists_conn_set (ends : ι → Sym2 V) (m : Finset ι)
       rw [hbc'']
       rw [symmDiff_assoc, ← symmDiff_assoc ({b} : Finset V), symmDiff_self, bot_symmDiff]
 
-omit [DecidableEq ι] in
 open Classical in
 lemma switching_card (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : sources ends m = A)
