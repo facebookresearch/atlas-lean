@@ -28,9 +28,8 @@ Since `W_N` is an involution in weight two (`CuspForm.fricke_fricke_two`) and `a
 
 ## References
 
-* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 3.7 and its proof (an operator that
-  commutes with the Hecke algebra away from `N` and preserves the new subspace maps a newform to a
-  multiple of itself), for `Γ₁(N)`.
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Corollary 3.7 and its proof) (not read;
+  unverified).
 -/
 
 @[expose] public section
