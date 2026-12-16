@@ -16,6 +16,7 @@ With initial values $u(x,0)=x^2$ on $\mathbb R$, this gives $u(x,t)=x^2e^{-t}$.
 
 ## Proof depends on
 
+- [Product rule for partial derivatives](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): differentiates the integrating factor times the transported solution.
 - [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): on a characteristic, the value $v(t)=u(se^t,t)$ satisfies $v'=v$.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): both the characteristic and the transported amplitude are scalar multiples of $e^t$.
 - [Uniqueness for scalar linear equations through an integrating factor](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md): the initial values of $x$ and $v$ fix the constants in these two scalar linear equations.
