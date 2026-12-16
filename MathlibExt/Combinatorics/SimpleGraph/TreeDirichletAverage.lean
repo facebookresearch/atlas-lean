@@ -131,16 +131,20 @@ private theorem degree_pos_of_notMem (hG : G.Connected) {L : Finset V} (hL : L.N
   | nil => exact absurd hl hu
   | cons h _ => exact (G.degree_pos_iff_exists_adj u).2 ⟨_, h⟩
 
+omit [DecidableEq V] in
+/-- On a finite type, a function vanishing on `L` has zero dot product with a function vanishing
+off `L`. -/
+private theorem dotProduct_eq_zero_of_vanishing {L : Finset V} {a w : V → ℝ}
+    (ha : ∀ v ∈ L, a v = 0) (hw : ∀ v ∉ L, w v = 0) : a ⬝ᵥ w = 0 :=
+  Finset.sum_eq_zero fun v _ ↦ mul_eq_zero.2 ((em (v ∈ L)).imp (ha v) (hw v))
+
 /-- The energy splits at a harmonic function: for every `g` with the leaf values of a function
 `f` that is harmonic off the leaves, the energy of `g` is that of `f` plus that of `g - f`. -/
 private theorem lapEnergy_eq_add_of_isHarmonicOff {L : Finset V} {f g : V → ℝ}
     (hf : IsHarmonicOff G L f) (hgf : ∀ v ∈ L, g v = f v) :
     lapEnergy G g = lapEnergy G f + lapEnergy G (g - f) := by
-  have hcross : (g - f) ⬝ᵥ (G.lapMatrix ℝ *ᵥ f) = 0 := by
-    refine Finset.sum_eq_zero fun v _ ↦ ?_
-    by_cases hv : v ∈ L
-    · simp [hgf v hv]
-    · simp [hf v hv]
+  have hcross : (g - f) ⬝ᵥ (G.lapMatrix ℝ *ᵥ f) = 0 :=
+    dotProduct_eq_zero_of_vanishing (fun v hv ↦ by simp [hgf v hv]) hf
   have := lapEnergy_add (G := G) f (g - f)
   rw [add_sub_cancel, hcross] at this
   linarith
@@ -179,12 +183,8 @@ private theorem exists_isHarmonicOff (hG : G.Connected) {L : Finset V} (hL : L.N
     have hval : ∀ v, (if v ∈ L then h v else (G.lapMatrix ℝ *ᵥ h) v) = 0 :=
       fun v ↦ congr_fun hh v
     have h0 : ∀ v ∈ L, h v = 0 := fun v hv ↦ by simpa [hv] using hval v
-    refine eq_zero_of_lapEnergy_eq_zero hG hL h0 (Finset.sum_eq_zero fun v _ ↦ ?_)
-    by_cases hv : v ∈ L
-    · simp [h0 v hv]
-    · have := hval v
-      simp only [hv, ite_false] at this
-      simp [this]
+    exact eq_zero_of_lapEnergy_eq_zero hG hL h0
+      (dotProduct_eq_zero_of_vanishing h0 fun v hv ↦ by simpa [hv] using hval v)
   obtain ⟨f, hf⟩ := LinearMap.injective_iff_surjective.1 hinj fun v ↦ if v ∈ L then b v else 0
   have hval : ∀ v, (if v ∈ L then f v else (G.lapMatrix ℝ *ᵥ f) v) =
       if v ∈ L then b v else 0 := fun v ↦ congr_fun hf v
@@ -322,18 +322,13 @@ public theorem IsTree.existsUnique_minimizer_eq_neighbor_average (hG : G.IsTree)
     have hsum := Finset.sum_nonneg fun i (_ : i ∈ univ) ↦
       Finset.sum_nonneg fun j (_ : j ∈ univ) ↦ hnn i j
     refine ⟨by linarith, fun hle ↦ ?_⟩
-    have hz : ∀ i j, lapEnergy G ((fun v ↦ S Y v i j) - fun v ↦ S X v i j) = 0 := by
-      intro i j
-      have h0 : ∑ i, ∑ j, lapEnergy G ((fun v ↦ S Y v i j) - fun v ↦ S X v i j) = 0 := by
-        linarith
-      have := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦
-        Finset.sum_nonneg fun j _ ↦ hnn i j).1 h0 i (mem_univ _)
-      exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hnn i j).1 this j (mem_univ _)
+    have hz := (Finset.sum_eq_zero_iff_of_nonneg (s := (univ : Finset (ι × ι)))
+      fun p _ ↦ hnn p.1 p.2).1 (by rw [Fintype.sum_prod_type]; linarith)
     funext u
     ext i j
     have := congr_fun (eq_zero_of_lapEnergy_eq_zero hconn hL
       (h := (fun v ↦ S Y v i j) - fun v ↦ S X v i j)
-      (fun v hv ↦ by simp [hSL _ v hv]) (hz i j)) u
+      (fun v hv ↦ by simp [hSL _ v hv]) (hz (i, j) (mem_univ _))) u
     simpa [hSI _ _ u.2, sub_eq_zero] using this
   -- The harmonic extensions of the leaf indicators are the weights.
   choose φ hφH hφL using fun l : L ↦
@@ -432,16 +427,15 @@ public theorem IsTree.existsUnique_minimizer_eq_neighbor_average (hG : G.IsTree)
     rw [hexp Y, hexp avg] at h1
     simp only [sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       Finset.sum_const_zero, mul_zero, add_zero] at h1
+    have hsq : 0 ≤ ∑ i, ∑ j, (Y i j - avg i j) ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ sq_nonneg (Y i j - avg i j)
     have hq : ∑ i, ∑ j, (Y i j - avg i j) ^ 2 ≤ 0 := by
       have : (0 : ℝ) < G.degree u := by exact_mod_cast hdeg
-      nlinarith [Finset.sum_nonneg fun i (_ : i ∈ univ) ↦
-        Finset.sum_nonneg fun j (_ : j ∈ univ) ↦ sq_nonneg (Y i j - avg i j)]
+      nlinarith
     ext i j
-    have h0 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
-      sq_nonneg (Y i j - avg i j)).1 (le_antisymm hq (Finset.sum_nonneg fun i _ ↦
-        Finset.sum_nonneg fun j _ ↦ sq_nonneg _)) i (mem_univ _)
-    have := (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ sq_nonneg (Y i j - avg i j)).1 h0 j
-      (mem_univ _)
+    have := (Finset.sum_eq_zero_iff_of_nonneg (s := (univ : Finset (ι × ι)))
+      fun p _ ↦ sq_nonneg (Y p.1 p.2 - avg p.1 p.2)).1
+      (by simpa only [Fintype.sum_prod_type] using le_antisymm hq hsq) (i, j) (mem_univ _)
     exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 this)
   · rintro rfl Z
     rw [hexp Z, hexp avg]

@@ -31,7 +31,7 @@ namespace MathlibExt.Combinatorics.LocallySparseTripleSystemErdosProblem1076Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1076, https://www.erdosproblems.com/1076 (status
-PROVED). UnsolvedMath record UM-30007153 (`EP-1076`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007153 (`EP-1076`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A triple system on `n` vertices is a `3`-uniform family of subsets of `Fin n` (MathlibExt's
 `SetFamily.IsUniform`). It contains a member of `𝓕_k` exactly when some `k` vertices span at least
@@ -350,11 +350,12 @@ private theorem density_lower (d : ℕ) :
     _ ≤ (exSingle 5 (23 ^ (d + 1)) : ℝ) := by exact_mod_cast exSingle_lower d
 
 /--
-**Erdős Problem 1076 fails as worded.** For $k, n \in \mathbb{N}$ let $\mathcal{F}_k$ be the family
-of $3$-graphs with $k$ vertices and $k - 2$ edges, and let $\mathrm{ex}_3(n, \mathcal{F}_k)$ be the
-largest number of triples in a $3$-uniform hypergraph on $n$ vertices that contains no member of
-$\mathcal{F}_k$, that is, in which no $k$ vertices span $k - 2$ or more triples. It is not true
-that for every $k \ge 5$, $\mathrm{ex}_3(n, \mathcal{F}_k) / n^2 \to 1/6$ as $n \to \infty$.
+**Negation of Erdős Problem 1076 as worded, as a statement.** For $k, n \in \mathbb{N}$ let
+$\mathcal{F}_k$ be the family of $3$-graphs with $k$ vertices and $k - 2$ edges, and let
+$\mathrm{ex}_3(n, \mathcal{F}_k)$ be the largest number of triples in a $3$-uniform hypergraph on
+$n$ vertices that contains no member of $\mathcal{F}_k$, that is, in which no $k$ vertices span
+$k - 2$ or more triples. It is not true that for every $k \ge 5$,
+$\mathrm{ex}_3(n, \mathcal{F}_k) / n^2 \to 1/6$ as $n \to \infty$.
 
 Already $k = 5$ fails: Glock proved that the largest triple system on $n$ vertices with no five
 vertices spanning three triples has $(1 + o(1)) n^2 / 5$ triples, so

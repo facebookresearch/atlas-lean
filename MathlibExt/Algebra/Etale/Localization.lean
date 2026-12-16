@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 `P2M/Sol/S_Algebra_Etale_isDomain_and_isIntegrallyClosed_of_isLocalization_atPrime.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery
@@ -58,7 +58,7 @@ private theorem isIntegral_of_isIdempotentElem {T B : Type*} [CommRing T] [CommR
   rw [Polynomial.eval₂_mul, Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C,
     map_one, mul_sub, mul_one, he.eq, sub_self]
 
-private theorem tensorMap_integralClosure_mem_bot (R K : Type u) [CommRing R] [IsDomain R]
+private theorem tensorMap_integralClosure_mem_bot (R K : Type u) [CommRing R]
     [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Type u) [CommRing S] [Algebra R S] (y : S ⊗[R] (integralClosure R K)) :
     (Algebra.TensorProduct.map (AlgHom.id S S) (integralClosure R K).val) y
@@ -81,7 +81,7 @@ private theorem tensorMap_integralClosure_mem_bot (R K : Type u) [CommRing R] [I
     exact add_mem ha hb
 
 private theorem smooth_integrallyClosed_in_genericFibre (R K : Type u) [CommRing R]
-    [IsDomain R] [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S] :
     integralClosure S (S ⊗[R] K) = ⊥ := by
   refine le_antisymm ?_ bot_le
@@ -95,7 +95,7 @@ private theorem smooth_integrallyClosed_in_genericFibre (R K : Type u) [CommRing
   exact tensorMap_integralClosure_mem_bot R K S y
 
 private theorem exists_algebraMap_eq_of_isIntegral_genericFibre (R K : Type u) [CommRing R]
-    [IsDomain R] [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S]
     {x : S ⊗[R] K} (hx : IsIntegral S x) : ∃ s : S, algebraMap S (S ⊗[R] K) s = x := by
   have hmem : x ∈ integralClosure S (S ⊗[R] K) :=
@@ -103,8 +103,8 @@ private theorem exists_algebraMap_eq_of_isIntegral_genericFibre (R K : Type u) [
   rw [smooth_integrallyClosed_in_genericFibre R K S, Algebra.mem_bot] at hmem
   exact hmem
 
-private theorem algebraMap_genericFibre_injective (R K : Type u) [CommRing R] [IsDomain R]
-    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+private theorem algebraMap_genericFibre_injective (R K : Type u) [CommRing R]
+    [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Type u) [CommRing S] [Algebra R S] [Module.Flat R S] :
     Function.Injective (algebraMap S (S ⊗[R] K)) := by
   have h := Algebra.TensorProduct.includeLeft_injective (S := S) (A := S) (B := K)

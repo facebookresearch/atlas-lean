@@ -363,6 +363,18 @@ private theorem log_multinomial_product (r : ℕ) (b : Fin r → ℕ) (n : ℕ) 
   simp_rw [log_multinomial, Finset.sum_sub_distrib]
   rw [Finset.sum_comm]
 
+/-- A sum of `r > 0` natural numbers `b i`, each at least `1`, is positive. -/
+private theorem sum_pos_of_one_le {r : ℕ} (hr : 0 < r) {b : Fin r → ℕ} (hb : ∀ i, 1 ≤ b i) :
+    0 < ∑ i, b i :=
+  Finset.sum_pos (fun i _ => hb i) (Finset.univ_nonempty_iff.mpr ⟨⟨0, hr⟩⟩)
+
+/-- The factorial comparison function `factorialProductComparison k x` is positive for
+`0 < k` and `0 < x`. -/
+private theorem factorialProductComparison_pos {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 < x) :
+    0 < factorialProductComparison k x := by
+  unfold factorialProductComparison
+  positivity
+
 private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → ℕ)
     (hb : ∀ i, 1 ≤ b i) :
     Tendsto (fun n : ℕ =>
@@ -373,13 +385,10 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
       atTop (𝓝 (Real.log (factorialProductConstant (∑ i, b i)) -
         (∑ i, Real.log (factorialProductConstant (b i))) +
         (1 - (r : ℝ)) / 4 * Real.log (2 * Real.pi))) := by
-  have ha : r ≤ ∑ i, b i := by
-    simpa using (Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin r => 1)
-      (g := b) (fun i _ => hb i))
-  have ha0 : 0 < ∑ i, b i := by omega
+  have ha0 := sum_pos_of_one_le (by omega) hb
   have h := (normalizedFactorialLog_limit _ ha0).sub
     (tendsto_finsetSum Finset.univ (fun i _ =>
-      normalizedFactorialLog_limit (b i) (by have := hb i; omega)))
+      normalizedFactorialLog_limit (b i) (hb i)))
   have he : Real.log (factorialProductConstant (∑ i, b i)) + Real.log (2 * Real.pi) / 4 -
       (∑ i, (Real.log (factorialProductConstant (b i)) + Real.log (2 * Real.pi) / 4)) =
       Real.log (factorialProductConstant (∑ i, b i)) -
@@ -391,13 +400,9 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
   rw [he] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with n hn
-  have hp : ∀ i, 0 < factorialProductComparison (b i) n := fun i => by
-    have hi : 0 < b i := by have := hb i; omega
-    unfold factorialProductComparison
-    positivity
-  have hpa : 0 < factorialProductComparison (∑ i, b i) n := by
-    unfold factorialProductComparison
-    positivity
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hp (i : Fin r) := factorialProductComparison_pos (hb i) hn0
+  have hpa := factorialProductComparison_pos ha0 hn0
   rw [log_multinomial_product,
     Real.log_div hpa.ne' (Finset.prod_pos (fun i _ => hp i)).ne',
     Real.log_prod (fun i _ => (hp i).ne')]
@@ -705,10 +710,7 @@ private theorem factorialProductConstant_ratio_bounds (r : ℕ) (hr : 2 ≤ r)
     (b : Fin r → ℕ) (hb : ∀ i, 1 ≤ b i) :
     factorialProductConstant (∑ i, b i) / (∏ i, factorialProductConstant (b i)) ∈
       Set.Ioo 0 1 := by
-  have ha : r ≤ ∑ i, b i := by
-    simpa using (Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin r => 1)
-      (g := b) (fun i _ => hb i))
-  have ha0 : 0 < ∑ i, b i := by omega
+  have ha0 := sum_pos_of_one_le (by omega) hb
   have hpa := factorialProductConstant_pos (∑ i, b i)
   have hpb := Finset.prod_pos (fun i (_ : i ∈ Finset.univ) =>
     factorialProductConstant_pos (b i))
@@ -716,7 +718,7 @@ private theorem factorialProductConstant_ratio_bounds (r : ℕ) (hr : 2 ≤ r)
   refine ⟨hp, ?_⟩
   have hbi (i : Fin r) : 1 / (36 * (∑ i, b i) : ℝ) <
       Real.log (factorialProductConstant (b i)) := by
-    have hi : 0 < b i := by have := hb i; omega
+    have hi : 0 < b i := hb i
     have hia : b i ≤ ∑ i, b i :=
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     have hia' : (b i : ℝ) ≤ ∑ i, (b i : ℝ) := by exact_mod_cast hia
@@ -784,24 +786,15 @@ public theorem tendsto_prod_multinomial_div (r : ℕ) (hr : 2 ≤ r) (b : Fin r 
     rw [he] at h
     refine h.congr' ?_
     filter_upwards [eventually_gt_atTop 0] with n hn
-    have ha : r ≤ ∑ i, b i := by
-      simpa using (Finset.sum_le_sum (s := Finset.univ) (f := fun _ : Fin r => 1)
-        (g := b) (fun i _ => hb i))
-    have ha0 : 0 < ∑ i, b i := by omega
+    have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     have hp : 0 < (∏ ν ∈ Finset.Icc 1 n,
         (Nat.multinomial Finset.univ (fun i => b i * ν) : ℝ)) :=
       Finset.prod_pos (fun ν _ => by
         exact_mod_cast Nat.multinomial_pos Finset.univ (fun i => b i * ν))
     have hq : 0 < factorialProductComparison (∑ i, b i) n /
-        ∏ i, factorialProductComparison (b i) n := by
-      apply div_pos
-      · unfold factorialProductComparison
-        positivity
-      · apply Finset.prod_pos
-        intro i _
-        have hi : 0 < b i := by have := hb i; omega
-        unfold factorialProductComparison
-        positivity
+        ∏ i, factorialProductComparison (b i) n :=
+      div_pos (factorialProductComparison_pos (sum_pos_of_one_le (by omega) hb) hn0)
+        (Finset.prod_pos fun i _ => factorialProductComparison_pos (hb i) hn0)
     dsimp only [Function.comp_apply]
     rw [← Real.log_div hp.ne' hq.ne', Real.exp_log (div_pos hp hq)]
   · exact factorialProductConstant_ratio_bounds r hr b hb

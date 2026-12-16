@@ -28,7 +28,7 @@ namespace MathlibExt.Topology.DihedralQuandleRackHomologyAMR103Problem0108Wanted
 /-!
 Source: T. Ohtsuki (ed.), Problems on invariants of knots and 3-manifolds, Geom. Topol. Monogr. 4
 (2002), Conjecture 5.12 (R. Fenn, C. Rourke, B. Sanderson). UnsolvedMath record UM-10400108
-(`AMR-103-0108`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-103-0108`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H₃` is rack homology and `R_p` the dihedral quandle on `ℤ/p`, `a * b = 2b - a` in
 Niebrzydowski–Przytycki's notation, which is Mathlib's `Quandle.Dihedral p` with action

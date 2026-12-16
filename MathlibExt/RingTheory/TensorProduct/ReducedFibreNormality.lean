@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -123,7 +123,7 @@ private theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux
 
 private theorem isIntegrallyClosed_of_isIntegrallyClosedIn_of_isLocalization_aux
     {C : Type*} [CommRing C] [IsDomain C] (M : Submonoid C) (hM : M ≤ nonZeroDivisors C)
-    (L : Type*) [CommRing L] [IsDomain L] [Algebra C L] [IsLocalization M L]
+    (L : Type*) [CommRing L] [Algebra C L] [IsLocalization M L]
     [IsIntegrallyClosedIn C L] [IsIntegrallyClosed L] : IsIntegrallyClosed C := by
   let K := FractionRing C
   have hg : ∀ y : M, IsUnit (algebraMap C K y) := fun y =>

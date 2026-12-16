@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.QuadraticGrowthVirtuallyAbelianKourovka7Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.4 (V. V.
-Belyaev). UnsolvedMath record UM-00700410 (`KOU-7.4`), dataset ulamai/UnsolvedMath v1.8.0.
+Belyaev). UnsolvedMath record UM-00700410 (`KOU-7.4`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Growth is MathlibExt's `Group.Generators.growth` for a finite generating family `P` (the number of
 elements of word length at most `n`). Quadratic growth is read as growth bounded by `C (n + 1) ^ 2`;
@@ -54,7 +55,7 @@ resolution: M. Gromov, Groups of polynomial growth and expanding maps, Publ. Mat
 manifolds, J. Differential Geom. 2 (1968), 421-446, Kourovka Archive, Problem 7.4: Yes, it is
 (Gromov; Wolf); Gromov, Main theorem (p. 53): polynomial growth implies a nilpotent subgroup of
 finite index; Wolf, Theorem 3.2: growth degree of a virtually nilpotent group,
-https://arxiv.org/abs/1401.0300v49.
+https://arxiv.org/abs/1401.0300v49 (not read; unverified).
 -/
 public theorem_wanted quadraticGrowthVirtuallyAbelian_holds : quadraticGrowthVirtuallyAbelian
 

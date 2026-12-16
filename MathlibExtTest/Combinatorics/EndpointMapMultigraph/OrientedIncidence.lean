@@ -26,6 +26,15 @@ example :
       orientedIncidence (fun _ : Fin 2 => (0 : Fin 2)) (fun _ => 1) 1 1 = -1 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [orientedIncidence_apply]
 
+/-- On the two parallel edges, the image of `y = (2, 5)` is `(7, -7)`, whose entries sum to `0`. -/
+example :
+    orientedIncidence (fun _ : Fin 2 => (0 : Fin 2)) (fun _ => 1) *ᵥ ![2, 5] = ![7, -7] ∧
+      ∑ v, (orientedIncidence (fun _ : Fin 2 => (0 : Fin 2)) (fun _ => 1) *ᵥ ![2, 5]) v = 0 := by
+  refine ⟨?_, sum_orientedIncidence_mulVec _ _ _⟩
+  funext v
+  fin_cases v <;> simp [Matrix.mulVec, dotProduct, orientedIncidence_apply, Fin.sum_univ_two] <;>
+    norm_num
+
 theorem parallel_mk_eq (c : (underlyingGraph (fun _ : Fin 2 => (0 : Fin 2))
     (fun _ => 1)).ConnectedComponent) :
     c = (underlyingGraph (fun _ : Fin 2 => (0 : Fin 2)) (fun _ => 1)).connectedComponentMk 0 := by

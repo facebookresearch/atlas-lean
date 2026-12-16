@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.RothNumberLogPowerErdosProblem140Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #140, https://www.erdosproblems.com/140 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006739 (`EP-140`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006739 (`EP-140`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `r₃(N)` is Mathlib's `rothNumberNat N` (subsets of `{0, …, N - 1}`, the same value by translation);
 `≪` is a constant depending on `C`, for all `N ≥ 2`. formal-conjectures has no statement.

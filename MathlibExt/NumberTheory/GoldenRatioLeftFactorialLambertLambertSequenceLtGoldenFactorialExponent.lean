@@ -59,27 +59,22 @@ private theorem cutoff_of_pow_lt (n m : ℕ) (hn : 1 < n)
   have hd : 0 < (n : ℝ) - 1 := by
     have hn' : (1 : ℝ) < n := by exact_mod_cast hn
     linarith
-  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    simp only [Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_one]
   have he : (2718 / 1000 : ℝ) ^ m ≤ exp (m : ℝ) := by
     have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2718 / 1000)
       (show (2718 / 1000 : ℝ) ≤ exp 1 by linarith [exp_one_gt_d9]) m
     simpa only [← exp_nat_mul, mul_one] using this
   have hp' : (m : ℝ) ^ (n - 1) < (4 / 7 : ℝ) * exp (m : ℝ) := by
     linarith [hp.trans_le he]
-  have hroot := rpow_lt_rpow (by positivity : 0 ≤ (m : ℝ) ^ (n - 1)) hp'
-    (one_div_pos.mpr hd)
-  rw [← hcast, one_div, pow_rpow_inv_natCast (by positivity) (by omega)] at hroot
+  have hroot := (lt_rpow_inv_iff_of_pos (y := (4 / 7 : ℝ) * exp m) (Nat.cast_nonneg m)
+    (by positivity) hd).mpr (by rwa [← Nat.cast_pred (by omega), rpow_natCast])
   rw [mul_rpow (by norm_num) (exp_pos _).le, ← exp_mul] at hroot
-  simpa only [hcast, ← div_eq_mul_inv, one_div] using hroot
+  simpa only [← div_eq_mul_inv, one_div] using hroot
 
 /-
-The `hWa` step of `lt_of_cutoff` is copied verbatim from the proof of
-`MetaMathlibExt.two_mul_sub_four_lt_lambertSequence` in
+The exponential comparison in `lt_of_cutoff` (`huv`, `hcmp` and `hscaled`) adapts the argument
+from the proof of `MetaMathlibExt.two_mul_sub_four_lt_lambertSequence` in
 `MathlibExt/NumberTheory/GoldenRatioLambertSequence.lean` of `facebookresearch/atlas-lean`,
-revision `cca70c14b1f8e88a540322e98726162cfe1e1115` (lines 99 to 106 there). The exponential
-comparison after it (`huv`, `hcmp` and `hscaled`) adapts the same argument from that proof, with
-`a` and `b` interchanged.
+revision `cca70c14b1f8e88a540322e98726162cfe1e1115`, with `a` and `b` interchanged.
 -/
 private theorem lt_of_cutoff (n : ℕ) (hn : 1 < n) (a b : ℝ)
     (ha : (n : ℝ) - 1 ≤ a)
@@ -95,13 +90,8 @@ private theorem lt_of_cutoff (n : ℕ) (hn : 1 < n) (a b : ℝ)
     linarith
   have ha0 : 0 ≤ a := hd.le.trans ha
   have hWa : a = (4 / 7 : ℝ) ^ (1 / d) * exp (a / d) := by
-    change (-a / d) * exp (-a / d) = -(1 / d) * (4 / 7 : ℝ) ^ (1 / d) at hW
-    rw [neg_div, exp_neg, neg_mul, neg_mul, neg_inj, ← div_eq_mul_inv,
-      div_eq_iff (exp_ne_zero _)] at hW
-    calc
-      a = (a / d) * d := (div_mul_cancel₀ _ hd.ne').symm
-      _ = ((1 / d) * (4 / 7 : ℝ) ^ (1 / d) * exp (a / d)) * d := congrArg (· * d) hW
-      _ = _ := by field_simp [hd.ne']
+    have h := (lambertMap_neg_div_eq_iff hd.ne').mp hW
+    rwa [neg_div, exp_neg, ← div_eq_mul_inv, div_eq_iff (exp_ne_zero _)] at h
   by_contra! hab
   have huv : 0 ≤ a / d - b / d := sub_nonneg.mpr (div_le_div_of_nonneg_right hab hd.le)
   have hcmp : a ≤ b * exp (a / d - b / d) := calc
@@ -160,17 +150,13 @@ private theorem large_cutoff (n : ℕ) (hn : 32 ≤ n) :
     dsimp [b]
     linarith
   have hc : (49 / 50 : ℝ) ≤ (4 / 7 : ℝ) ^ (1 / d) := by
-    have hcast : ((n - 1 : ℕ) : ℝ) = d := by
-      dsimp [d, q]
-      simp only [Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_one]
     have hp : (49 / 50 : ℝ) ^ (n - 1) ≤ 4 / 7 := calc
       _ ≤ (49 / 50 : ℝ) ^ (31 : ℕ) :=
         pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
       _ ≤ _ := by norm_num
-    have hr := rpow_le_rpow (by positivity : 0 ≤ (49 / 50 : ℝ) ^ (n - 1)) hp
-      (one_div_pos.mpr hd).le
-    rw [← hcast, one_div, pow_rpow_inv_natCast (by norm_num) (by omega)] at hr
-    simpa only [hcast, one_div] using hr
+    rw [one_div, le_rpow_inv_iff_of_pos (by norm_num) (by norm_num) hd]
+    change (49 / 50 : ℝ) ^ ((n : ℝ) - 1) ≤ 4 / 7
+    rwa [← Nat.cast_pred (by omega), rpow_natCast]
   have he₂ : exp 2 < 37 / 5 := by
     rw [show (2 : ℝ) = 1 + 1 by norm_num, exp_add]
     nlinarith [exp_one_lt_d9, exp_pos 1]

@@ -29,11 +29,22 @@ namespace MetaMathlibExt
 
 namespace tendsto_log_campbellF_div_log
 
+/-- For every natural `n`, let `S` be the sum of `h₁ i` over `1 ≤ i ≤ 10 ^ n`. Then
+`h₂ (10 ^ n) ≤ S` and `S ≤ h₂ (10 ^ n) + 10 ^ n`. -/
+private theorem campbellH2_pow_round (n : ℕ) :
+    campbellH2 (10 ^ n) ≤ ∑ i ∈ Finset.Icc 1 (10 ^ n), campbellH1 i
+      ∧ ∑ i ∈ Finset.Icc 1 (10 ^ n), campbellH1 i ≤ campbellH2 (10 ^ n) + 10 ^ n := by
+  have hlog : Nat.log 10 (10 ^ n) = n := Nat.log_pow (by decide) n
+  have h2eq : campbellH2 (10 ^ n)
+      = 10 ^ n * ((∑ i ∈ Finset.Icc 1 (10 ^ n), campbellH1 i) / 10 ^ n) := by
+    simp [campbellH2, hlog]
+  rw [h2eq]
+  exact ⟨Nat.mul_div_le _ _, le_of_lt (Nat.lt_mul_div_self_add (by positivity))⟩
+
 -- Upper bound: `h₂ (10 ^ j)` is at most `(10 ^ j) ^ 2`. Every term of the defining sum
 -- is at most `10 ^ j`, and rounding the partial sum down can only decrease it.
 private theorem campbellH2_pow_le (j : ℕ) :
     ((campbellH2 (10 ^ j) : ℕ) : ℝ) ≤ (10 : ℝ) ^ j * 10 ^ j := by
-  have hlog : Nat.log 10 (10 ^ j) = j := Nat.log_pow (by decide) j
   have hterm : ∀ i ∈ Finset.Icc 1 (10 ^ j), campbellH1 i ≤ 10 ^ j := by
     intro i hi
     obtain ⟨-, hhi⟩ := Finset.mem_Icc.mp hi
@@ -51,23 +62,13 @@ private theorem campbellH2_pow_le (j : ℕ) :
         ≤ ∑ i ∈ Finset.Icc 1 (10 ^ j), 10 ^ j := Finset.sum_le_sum hterm
       _ = (Finset.Icc 1 (10 ^ j)).card * 10 ^ j := Finset.sum_const_nat (fun i _ => rfl)
       _ = 10 ^ j * 10 ^ j := by rw [Nat.card_Icc, Nat.add_sub_cancel]
-  have h2eq : campbellH2 (10 ^ j)
-      = 10 ^ j * ((∑ i ∈ Finset.Icc 1 (10 ^ j), campbellH1 i) / 10 ^ j) := by
-    simp [campbellH2, hlog]
-  have hround : 10 ^ j * ((∑ i ∈ Finset.Icc 1 (10 ^ j), campbellH1 i) / 10 ^ j)
-      ≤ ∑ i ∈ Finset.Icc 1 (10 ^ j), campbellH1 i :=
-    Nat.mul_div_le _ _
-  have hnat : campbellH2 (10 ^ j) ≤ 10 ^ j * 10 ^ j := by
-    rw [h2eq]
-    exact hround.trans hsum
-  exact_mod_cast hnat
+  exact_mod_cast (campbellH2_pow_round j).1.trans hsum
 
 -- Lower bound: `h₂ (10 ^ (m + 1))` is at least `8 * (10 ^ m) ^ 2`. The last decimal
 -- block contributes `9 * 10 ^ m * 10 ^ m` to the defining sum, while the rounding-down
 -- loses less than `10 ^ (m + 1) ≤ 10 ^ m * 10 ^ m`.
 private theorem le_campbellH2_pow (m : ℕ) (hm : 1 ≤ m) :
     (8 : ℝ) * 10 ^ m * 10 ^ m ≤ ((campbellH2 (10 ^ (m + 1)) : ℕ) : ℝ) := by
-  have hlog : Nat.log 10 (10 ^ (m + 1)) = m + 1 := Nat.log_pow (by decide) (m + 1)
   have hposm : 1 ≤ 10 ^ m := one_le_pow₀ (by norm_num)
   have hterm : ∀ i ∈ Finset.Icc (10 ^ m) (10 ^ (m + 1) - 1), campbellH1 i = 10 ^ m := by
     intro i hi
@@ -91,17 +92,6 @@ private theorem le_campbellH2_pow (m : ℕ) (hm : 1 ≤ m) :
   have hle : 9 * 10 ^ m * 10 ^ m ≤ ∑ i ∈ Finset.Icc 1 (10 ^ (m + 1)), campbellH1 i := by
     rw [← hblock]
     exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => Nat.zero_le _)
-  have h2eq : campbellH2 (10 ^ (m + 1))
-      = 10 ^ (m + 1) * ((∑ i ∈ Finset.Icc 1 (10 ^ (m + 1)), campbellH1 i) / 10 ^ (m + 1)) := by
-    simp [campbellH2, hlog]
-  have hmod : (∑ i ∈ Finset.Icc 1 (10 ^ (m + 1)), campbellH1 i) % 10 ^ (m + 1)
-      < 10 ^ (m + 1) :=
-    Nat.mod_lt _ (by positivity)
-  have hround : ∑ i ∈ Finset.Icc 1 (10 ^ (m + 1)), campbellH1 i
-      ≤ campbellH2 (10 ^ (m + 1)) + 10 ^ (m + 1) := by
-    have hdm :=
-      Nat.div_add_mod (∑ i ∈ Finset.Icc 1 (10 ^ (m + 1)), campbellH1 i) (10 ^ (m + 1))
-    omega
   have h10m : (10 : ℝ) ≤ 10 ^ m :=
     calc (10 : ℝ) = 10 ^ 1 := by norm_num
       _ ≤ 10 ^ m := pow_le_pow_right₀ (by norm_num) hm
@@ -110,7 +100,7 @@ private theorem le_campbellH2_pow (m : ℕ) (hm : 1 ≤ m) :
     exact mul_le_mul_of_nonneg_left h10m (by positivity)
   have hcast : (9 : ℝ) * 10 ^ m * 10 ^ m
       ≤ ((campbellH2 (10 ^ (m + 1)) : ℕ) : ℝ) + 10 ^ (m + 1) := by
-    exact_mod_cast hle.trans hround
+    exact_mod_cast hle.trans (campbellH2_pow_round (m + 1)).2
   linarith
 
 -- On each decade past `100`, monotonicity traps `f` between the values of `h₂` at the

@@ -29,7 +29,8 @@ namespace MathlibExt.Combinatorics.AztecDragonPowerOfTwoAMR122Problem0015Wanted
 
 /-!
 Source: J. Propp, Twenty open problems in enumeration of matchings (1998), arXiv:math/9801060,
-Problem 15. UnsolvedMath record UM-00800344 (`AMR-122-0015`), dataset ulamai/UnsolvedMath v1.8.0.
+Problem 15. UnsolvedMath record UM-00800344 (`AMR-122-0015`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Propp and Ciucu give the dragon `R_n` only by a picture (Ciucu, Figure 7.1). Ciucu's (7.1)
 identifies the tilings of `R_n` with the perfect matchings of the Aztec diamond graph `AD_(2n)`

@@ -22,7 +22,8 @@ open scoped BigOperators
 
 namespace MathlibExt.Combinatorics.ThreeChromaticZeroTwoGraphWanted
 
-/-! UnsolvedMath record `OPG-562`.
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-562`), CC BY 4.0.
 
 The problem-page discussion notes that infinite three-chromatic `(0,2)`-graphs
 are easy to construct; the open question concerns finite graphs, represented
@@ -311,10 +312,10 @@ private lemma colorable_two (hG : IsZeroTwo G) (hc : G.Colorable 3) : G.Colorabl
   exact hunit u v huv
 
 /--
-**No finite $(0,2)$-graph has chromatic number three.** For every natural number $n$ and
-every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ in which every two distinct vertices
-have either zero or two common neighbors, the chromatic number of $G$ is not $3$. In particular,
-the three-chromatic $(0,2)$-graph conjecture is false.
+**Negation of the three-chromatic (0,2)-graph conjecture, as a statement.** For every natural number
+$n$ and every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ in which every two distinct
+vertices have either zero or two common neighbors, the chromatic number of $G$ is not $3$. In
+particular, the three-chromatic $(0,2)$-graph conjecture is false.
 
 Williamson proves the stronger statement that every finite three-colourable $(0,2)$-graph is
 bipartite (Theorem 2 of the source below).

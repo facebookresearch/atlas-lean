@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.AdditiveFunctionBoundedDifferencesErdosProblem
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #491, https://www.erdosproblems.com/491 (status
-PROVED). UnsolvedMath record UM-30006898 (`EP-491`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006898 (`EP-491`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `f` lives on the positive integers (`f 0` is unconstrained); additivity is for coprime `a, b ≥ 1`;
 `O(1)` is one bound `C` for all `n ≥ 1`. Compared with the formal-conjectures statement

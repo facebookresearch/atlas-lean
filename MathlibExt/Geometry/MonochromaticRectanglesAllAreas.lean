@@ -33,6 +33,10 @@ norm `3`, so in particular no colour class contains the vertices of a unit-area 
 - T. F. Bloom, *Erdős Problems*, Problem 189. https://www.erdosproblems.com/189
 - Related Lean formalization by Boris Alexeev and Vjekoslav Kovač using Aristotle:
   https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos189.lean
+
+Source: T. F. Bloom, Erdős Problems, Problem #189, https://www.erdosproblems.com/189 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006756 (`EP-189`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 namespace MathlibExt.Geometry.MonochromaticRectanglesAllAreasErdosProblem189Wanted

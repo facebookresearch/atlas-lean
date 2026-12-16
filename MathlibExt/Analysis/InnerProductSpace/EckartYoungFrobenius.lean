@@ -499,10 +499,8 @@ def frobSq (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ∑ i, ∑ j, (A i j) ^ 2
 
 /-- The squared Frobenius norm is the square of Mathlib's Frobenius norm. -/
-theorem frobSq_eq_norm_sq (A : Matrix (Fin m) (Fin n) ℝ) : frobSq A = ‖A‖ ^ 2 := by
-  rw [frobSq, frobenius_norm_def, ← Real.sqrt_eq_rpow, Real.sq_sqrt (by positivity)]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [Real.rpow_two, Real.norm_eq_abs, sq_abs]
+theorem frobSq_eq_norm_sq (A : Matrix (Fin m) (Fin n) ℝ) : frobSq A = ‖A‖ ^ 2 :=
+  (frobenius_sq_entries A).symm
 
 /-- The singular values of a real matrix, as a finitely supported sequence
 (zero-indexed, nonincreasing). -/

@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Set.Card
-public import WantedExt.Complexity.NPComplete.IsomorphicSpanningTreeWanted
+public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeFullBinaryDefs
 
 @[expose] public section
 
@@ -60,26 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `T` is a full binary tree: a tree that, rooted at a suitable vertex, has one vertex, or a
-root `r` of degree `2` with every other vertex of degree `1` or `3`. -/
-def IsFullBinary {m : ℕ} (T : SimpleGraph (Fin m)) : Prop :=
-  T.IsTree ∧ (m = 1 ∨ ∃ r : Fin m, (T.neighborSet r).ncard = 2 ∧
-    ∀ v, v ≠ r → (T.neighborSet v).ncard = 1 ∨ (T.neighborSet v).ncard = 3)
-
-/-- Well-formedness of an instance: the parent's (simple edge lists, `T` a tree), and `T` is a
-full binary tree (which repeats the tree condition). -/
-def WellFormed (i : IsomorphicSpanningTreeInstance) : Prop :=
-  IsomorphicSpanningTree.WellFormed i ∧ IsFullBinary (TreeGraph i)
-
-open Classical in
-/-- ISOMORPHIC SPANNING TREE for full binary trees as a decision problem over bitstrings. -/
-noncomputable def isomorphicSpanningTreeFullBinaryDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IsomorphicSpanningTreeInstance) x with
-  | some i => decide (WellFormed i ∧ IsomorphicSpanningTreeFeasible i)
-  | none => false
 
 /-- **ISOMORPHIC SPANNING TREE belongs to NP for full binary trees.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

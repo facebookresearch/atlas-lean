@@ -23,8 +23,9 @@ finitely presented elementary amenable group solvable-by-finite?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.52 (P.
-Linnell, T. Schick). UnsolvedMath record UM-00701244 (`KOU-16.52`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Linnell, T. Schick). UnsolvedMath record UM-00701244 (`KOU-16.52`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Elementary amenable groups are the smallest class containing finite and abelian groups and closed
 under isomorphisms, subgroups, quotients, extensions and directed unions (Chou), an inductive
@@ -533,7 +534,7 @@ private theorem not_isSolvable_of_finiteIndex (N : Subgroup action.range) [N.Fin
     omega
 
 /--
-**Finitely presented elementary amenable groups need not be virtually solvable.** There is a
+**Negation of Kourovka Problem 16.52 (Linnell–Schick), as a statement.** There is a
 finitely presented elementary amenable group $G$ that is not solvable-by-finite: no subgroup of
 finite index in $G$ is solvable. This answers Kourovka Problem 16.52 (P. Linnell, T. Schick) in
 the negative.

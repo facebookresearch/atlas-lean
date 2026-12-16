@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.RelativelyFreeNilpotentSubsetsTorsionKourovka8P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.56 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00700506 (`KOU-8.56`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00700506 (`KOU-8.56`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G_f` is the free group on `X` modulo the normal closure of the terms `γ_{f(Y)+1}⟨Y⟩` of the lower
 central series of the subgroups `⟨Y⟩` (Mathlib's `Subgroup.lowerCentralSeries`, whose term `c` is

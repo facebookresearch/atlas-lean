@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.ProperVarietyFiniteSimpleKourovka3Problem10Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.10 (Yu. M.
-Gorchakov). UnsolvedMath record UM-00700164 (`KOU-3.10`), dataset ulamai/UnsolvedMath v1.8.0.
+Gorchakov). UnsolvedMath record UM-00700164 (`KOU-3.10`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A proper variety satisfies some non-trivial law `w = 1`, `w ∈ FreeGroup (Fin n)`, and is contained
 in the variety of that law, which is itself proper; so the statement is made for the variety of a

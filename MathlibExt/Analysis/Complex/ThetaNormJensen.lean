@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Complex.NormalizedThetaJensen
+public import MathlibExt.LinearAlgebra.Matrix.PosDef.PeriodizedGaussian
 
 /-!
 # Jensen's inequality and Parseval's formula for the norm of the theta function
@@ -161,8 +162,9 @@ private lemma lintegral_log_sub_le {S : Set (Fin g → ℝ)} (t : (Fin g → ℝ
 (`τ ∈ Siegel.upperHalfSpace g`), and
 `‖s‖(z) = (det Y)^{1/4} exp(-π ᵗw Y⁻¹ w) |θ_τ(z)|`, with `w = Im z` and
 `θ_τ(z) = ∑_{n ∈ ℤ^g} exp(iπ ᵗn τ n + 2iπ ᵗn z)` (`Siegel.thetaNorm`). Let
-`f_Y(t; x) = √(det Y) ∑_{m ∈ ℤ^g} exp(-π t ᵗ(x - m) Y (x - m))` be the periodized Gaussian, `ν` the
-Lebesgue measure on `ℝ^g` and `F = [0, 1]^g`. Then for every `y ∈ ℝ^g`
+`f_Y(t; x) = √(det Y) ∑_{m ∈ ℤ^g} exp(-π t ᵗ(x - m) Y (x - m))` be the periodized Gaussian of
+`Y` (`Matrix.PosDef.periodizedGaussian`), `ν` the Lebesgue measure on `ℝ^g` and `F = [0, 1]^g`.
+Then for every `y ∈ ℝ^g`
 
 $$\int_F \log \lVert s \rVert^2(x + \tau y) \, d\nu(x) \le \log f_Y(2; y),$$
 
@@ -171,7 +173,8 @@ the left side being defined in `[-∞, +∞)`, as the integrand is bounded above
 In Lean, `log ‖s‖²(x + τ y)` is `ℓ(x) = ENNReal.log ‖s‖²(x + τ y)`, with values in `EReal` and
 `log 0 = -∞`. The statement has three parts: `ℓ` is bounded above; its positive part
 `ℓ⁺ = ℓ.toENNReal` has finite integral over `F`; and the integral `∫_F ℓ⁺ - ∫_F ℓ⁻`, with
-`ℓ⁻ = (-ℓ).toENNReal`, is at most `log f_Y(2; y)`.
+`ℓ⁻ = (-ℓ).toENNReal`, is at most `log f_Y(2; y)`, with `f_Y(2; y)` written
+`hτ.2.periodizedGaussian 2 y` for the positive definiteness `hτ.2` of `Y`.
 
 Jensen's inequality for the concave logarithm and the probability measure `ν` on `F`, in the
 tangent-line form `log t ≤ log c + t / c - 1` at `c = f_Y(2; y)`, gives the bound by
@@ -197,8 +200,7 @@ public theorem integral_log_thetaNorm_sq_add_mulVec_le {τ : Matrix (Fin g) (Fin
       ((∫⁻ x in Set.Icc (0 : Fin g → ℝ) 1,
         (-ENNReal.log (ENNReal.ofReal
           (thetaNorm τ (ofReal ∘ x + τ *ᵥ (ofReal ∘ y)) ^ 2))).toENNReal : ENNReal) : EReal) ≤
-      (Real.log (√((τ.map im).det) * ∑' m : Fin g → ℤ,
-        Real.exp (-π * 2 * ((y - Int.cast ∘ m) ⬝ᵥ (τ.map im) *ᵥ (y - Int.cast ∘ m)))) : EReal) := by
+      (Real.log (hτ.2.periodizedGaussian 2 y) : EReal) := by
   have ht_eq : ∀ x : Fin g → ℝ, thetaNorm τ (ofReal ∘ x + τ *ᵥ (ofReal ∘ y)) ^ 2 =
       (2 : ℝ) ^ (-(g : ℝ) / 2) * ‖normalizedTheta τ (τ *ᵥ (ofReal ∘ y) + ofReal ∘ x)‖ ^ 2 :=
     fun x ↦ by rw [thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta hτ, add_comm]

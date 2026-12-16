@@ -176,7 +176,15 @@ noncomputable def exponentialHeatMoment (n : ℕ) : MvPowerSeries (Fin 2) ℚ :=
     constantCoeff (exponentialHeatMoment s c k ν n) = ∑ i ∈ s, c i * k i ^ n := by
   simp [exponentialHeatMoment]
 
-/-- Coefficient evaluation identifies every finite heat moment with its real function. -/
+/-- **Convergence of an exponential heat moment series.** For every order `n` and every real point
+`x ∈ ℝ²`, the terms `coeff α · x 0 ^ α 0 · x 1 ^ α 1` of the heat moment series
+`exponentialHeatMoment s c k ν n` are summable with sum the real heat moment `H_n(x 0, x 1) = ∑ i ∈
+s, c i k_i ^ n exp(ν k_i ^ 2 x 0 + k_i x 1)`.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients). -/
 theorem hasSum_exponentialHeatMoment (n : ℕ) (x : Fin 2 → ℝ) :
     HasSum (seriesTerm (exponentialHeatMoment s c k ν n) x)
       (_root_.ColeHopf.heatMoment s (fun i => (c i : ℝ)) (fun i => (k i : ℝ)) ν n (x 0) (x 1)) := by
@@ -187,7 +195,15 @@ theorem hasSum_exponentialHeatMoment (n : ℕ) (x : Fin 2 → ℝ) :
   simp only [seriesTerm, exponentialHeatMoment, map_sum, coeff_C_mul,
     Rat.cast_sum, Rat.cast_mul, Rat.cast_pow, Finset.sum_mul, mul_assoc]
 
-/-- The sum of the rational coefficient series is the classical heat moment. -/
+/-- **Sum of an exponential heat moment series.** For every order `n` and every real point `x ∈ ℝ²`,
+the sum `∑ α, coeff α · x 0 ^ α 0 · x 1 ^ α 1` of the heat moment series `exponentialHeatMoment s c
+k ν n` equals the real heat moment `H_n(x 0, x 1) = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 x 0 + k_i x
+1)`.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients). -/
 theorem geometricSum_exponentialHeatMoment (n : ℕ) (x : Fin 2 → ℝ) :
     geometricSum (exponentialHeatMoment s c k ν n) x =
       _root_.ColeHopf.heatMoment s (fun i => (c i : ℝ)) (fun i => (k i : ℝ)) ν n (x 0) (x 1) :=
@@ -197,7 +213,14 @@ private theorem pderiv_C_mul (j : Fin 2) (q : ℚ) (a : MvPowerSeries (Fin 2) �
     pderiv j (C q * a) = C q * pderiv j a := by
   simpa only [pderiv_C, smul_eq_mul, mul_zero, add_zero] using (pderiv j).leibniz (C q) a
 
-/-- Formal spatial differentiation agrees with the classical moment shift. -/
+/-- **Spatial derivative of an exponential heat moment.** For every order `n`, the formal partial
+derivative in space (variable `1`) of the heat moment series of order `n` is the heat moment series
+of order `n + 1`.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients). -/
 theorem pderiv_one_exponentialHeatMoment (n : ℕ) :
     pderiv 1 (exponentialHeatMoment s c k ν n) = exponentialHeatMoment s c k ν (n + 1) := by
   simp only [exponentialHeatMoment, map_sum, pderiv_C_mul, pderiv_one_exponentialSeries₂]
@@ -207,7 +230,14 @@ theorem pderiv_one_exponentialHeatMoment (n : ℕ) :
   congr 2
   ring
 
-/-- Formal time differentiation raises the moment order by two. -/
+/-- **Time derivative of an exponential heat moment.** For every order `n`, the formal partial
+derivative in time (variable `0`) of the heat moment series of order `n` equals `ν` times the heat
+moment series of order `n + 2`.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients). -/
 theorem pderiv_zero_exponentialHeatMoment (n : ℕ) :
     pderiv 0 (exponentialHeatMoment s c k ν n) = C ν * exponentialHeatMoment s c k ν (n + 2) := by
   simp only [exponentialHeatMoment, map_sum, pderiv_C_mul, pderiv_zero_exponentialSeries₂,
@@ -237,8 +267,9 @@ theorem exponentialHeatMoment_eq_heatSolution :
 noncomputable def exponentialBurgersSeries : MvPowerSeries (Fin 2) ℚ :=
   coleHopf ν 1 (exponentialHeatMoment s c k ν 0)
 
-/-- The explicit quotient is the canonical formal Burgers solution with the
-Cole–Hopf transform of the exponential initial profile. -/
+/-- **The exponential Cole–Hopf series is the formal Burgers solution.** If the sum of the
+amplitudes is nonzero, the explicit Cole–Hopf series equals the canonical formal Burgers solution
+with boundary given by the Cole–Hopf transform of the initial exponential heat profile. -/
 theorem exponentialBurgersSeries_eq_solution (hc : (∑ i ∈ s, c i) ≠ 0) :
     exponentialBurgersSeries s c k ν =
       Causal.solution 0 (burgersRhs ν 1)
@@ -254,8 +285,11 @@ theorem exponentialBurgersSeries_formal (hc : (∑ i ∈ s, c i) ≠ 0) :
   exact eq_sub_iff_add_eq.mp (pderiv_coleHopf_of_heat ν 0 1 (exponentialHeatMoment s c k ν 0)
     (by simpa using hc) (exponentialHeatMoment_heat s c k ν))
 
-/-- The formal quotient evaluates to the classical solution, with nonvanishing
-deduced from convergent reciprocal evaluation. -/
+/-- **Evaluation of the exponential Cole–Hopf series.** Suppose the sum of the amplitudes is nonzero
+and the order-zero and order-one heat series and the inverse of the order-zero series have geometric
+majorants. On a closed polydisc whose radii are strictly below the corresponding radii of all three
+majorants, the formal Cole–Hopf series evaluates to the classical solution and the heat profile is
+nonzero. -/
 theorem geometricSum_exponentialBurgersSeries
     (hc : (∑ i ∈ s, c i) ≠ 0)
     {m0 m1 mi : GeometricMajorant (Fin 2)} {r : Fin 2 → ℚ≥0}
@@ -295,7 +329,17 @@ theorem coeff_exponentialSeries₂_le (a b : ℚ) {R : Fin 2 → ℚ}
         (by positivity) (pow_nonneg (inv_nonneg.mpr (hR 0).le) _)
     _ = radiiWeight R α := by simp [radiiWeight, Fin.prod_univ_two, inv_pow, mul_comm]
 
-/-- A rational majorant for any finite heat moment, obtained by dropping factorials. -/
+/-- **Majorant for an exponential heat moment series.** Let `R : Fin 2 → ℚ` be positive radii with
+`|ν k_i ^ 2| ≤ 1 / R 0` and `|k_i| ≤ 1 / R 1` for every `i ∈ s`. Then for every order `n`, the heat
+moment series `exponentialHeatMoment s c k ν n` is majorized with bound `∑ i ∈ s, |c i k_i ^ n|` and
+radii `R`.
+
+Here `s` is a finite index set, `c k : ι → ℚ` are amplitudes and frequencies, `ν ∈ ℚ` is the
+viscosity, variable `0` is time `t` and variable `1` is space `x`. The heat moment series is
+`exponentialHeatMoment s c k ν n = ∑ i ∈ s, c i k_i ^ n exp(ν k_i ^ 2 t + k_i x)` (as a formal power
+series with rational coefficients). A geometric majorant `m` with bound `M ≥ 0` and radii `R_i > 0`
+majorizes a rational power series `a` when `|coeff α a| ≤ M ∏ i, R_i ^ (-α i)` for every exponent
+`α`. -/
 theorem isMajorized_exponentialHeatMoment (n : ℕ) {R : Fin 2 → ℚ}
     (hR : ∀ i, 0 < R i)
     (ht : ∀ i ∈ s, |ν * k i ^ 2| ≤ (R 0)⁻¹)

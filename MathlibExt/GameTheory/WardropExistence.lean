@@ -351,6 +351,35 @@ theorem exists_isWardrop_iff
         Finset.filter_false_of_mem (fun p _ hp => hi ⟨p, hp⟩)
       rw [hempty, Finset.sum_empty, hri]
 
+/-- **Wardrop equilibria minimize the Beckmann potential.**
+
+In a finite nonatomic routing instance without edge capacities and with
+nonnegative demands, continuous nondecreasing latencies on `[0, ∞)` characterize
+Wardrop equilibria as global minimizers of the Beckmann potential over feasible
+flows. On feasible flows, `beckmannPotential_eq_sum_integral` identifies the
+existing potential with `∑ e, ∫ x in 0..N.edgeFlow f e, N.latency e x`.
+
+If every latency is strictly increasing on `[0, ∞)`, any two feasible Wardrop equilibria for
+the same demand have identical edge flows.
+
+Source: N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
+Cambridge University Press, 2007, chapter 18 (T. Roughgarden), Theorem 18.8 and Proposition 18.11.
+Roughgarden assumes nonnegative edge costs. Proposition 18.11 gives the minimizer characterization,
+and Theorem 18.8(b) gives equality of equilibrium edge costs; strict increase then gives equality of
+edge loads. -/
+theorem isWardrop_iff_isMinOn_beckmannPotential_and_edgeFlow_unique [Finite ι] (r : ι → ℝ)
+    (_hr : ∀ i, 0 ≤ r i)
+    (hcont : ∀ e, ContinuousOn (N.latency e) (Set.Ici 0))
+    (hmono : ∀ e, MonotoneOn (N.latency e) (Set.Ici 0)) :
+    (∀ f : P → ℝ, N.IsFeasible r f →
+      (N.IsWardrop f ↔ IsMinOn N.beckmannPotential {g | N.IsFeasible r g} f)) ∧
+    ((∀ e, StrictMonoOn (N.latency e) (Set.Ici 0)) →
+      ∀ f g : P → ℝ, N.IsFeasible r f → N.IsFeasible r g → N.IsWardrop f → N.IsWardrop g →
+      N.edgeFlow f = N.edgeFlow g) :=
+  ⟨fun _ hf => N.isWardrop_iff_isMinOn_beckmannPotential hcont hmono hf,
+   fun hstrict _ _ hf hg hWf hWg =>
+     N.edgeFlow_eq_of_isWardrop_of_strictMonoOn hstrict hf hg hWf hWg⟩
+
 end RoutingInstance
 
 end MathlibExt.GameTheory.SelfishRouting

@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.TorsionFreeWordProblemConjugacyEmbeddingKourovk
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.21 (D. J.
-Collins). UnsolvedMath record UM-00700305 (`KOU-5.21`), dataset ulamai/UnsolvedMath v1.8.0.
+Collins). UnsolvedMath record UM-00700305 (`KOU-5.21`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Groups are finitely generated, the setting in which the word and conjugacy problems are defined and
 the setting of Darbinyan's theorem. A finitely generated group is written `F ⧸ N` for a normal

@@ -1,0 +1,20 @@
+# Bass–Serre theory (actions on trees and graphs of groups)
+
+Serre graphs and inversion-free actions on trees, graphs of groups, path groups and fundamental groups, independence of spanning tree and basepoint, the Higgins–Serre normal form, the Bass–Serre universal covering tree, amalgam and HNN tree characterizations, the Fundamental Theorem of Bass–Serre theory, tree automorphism classification, Serre's fixed-point lemma and Property (FA), the Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh, and the modular group $\mathrm{PSL}_2(\mathbb{Z})$ tree splitting.
+
+- [Serre graphs and inversion-free group actions on trees](serre-graph-and-inversion-free-action.md)
+- [Graph of groups](graph-of-groups.md)
+- [Path group and reduced paths of a graph of groups](path-group-of-graph-of-groups.md)
+- [Fundamental group of a graph of groups](fundamental-group-of-graph-of-groups.md)
+- [Independence of spanning tree and basepoint for the fundamental group of a graph of groups](fundamental-group-tree-basepoint-independence.md)
+- [Higgins–Serre normal form theorem for graphs of groups](normal-form-graph-of-groups.md)
+- [Bass–Serre universal covering graph of a graph of groups](bass-serre-covering-tree.md)
+- [The Bass–Serre universal covering graph is a tree](bass-serre-covering-graph-is-a-tree.md)
+- [Bass–Serre tree characterization of amalgamated free products](amalgam-tree-characterization.md)
+- [Bass–Serre tree characterization of HNN extensions](hnn-tree-characterization.md)
+- [Fundamental theorem of Bass–Serre theory](fundamental-theorem-of-bass-serre-theory.md)
+- [Classification of tree automorphisms: elliptic versus hyperbolic](tree-automorphism-classification.md)
+- [Serre's fixed-point lemma for finitely generated groups acting on trees](serre-fixed-point-lemma-for-trees.md)
+- [Serre's Property (FA) and algebraic characterization](serre-property-fa-characterization.md)
+- [Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh](bass-serre-subgroup-theorem.md)
+- [Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)](psl2z-bass-serre-tree-splitting.md)
