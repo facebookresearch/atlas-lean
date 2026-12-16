@@ -45,7 +45,7 @@ $E \in \mathcal{S}$ with $w(E) = 0$, and that there is $A \in \mathcal{S}$ such 
 every $E \in \mathcal{S}$ with $E \subseteq A$ and $w(E) = 0$ for every $E \in \mathcal{S}$ with
 $E \subseteq X \setminus A$. Then $v(E) = 0$ for every $E \in \mathcal{S}$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem eq_zero_of_absolutelyContinuous_of_mutuallySingular {M N : Type*} [AddCommMonoid M]
     [TopologicalSpace M] [T2Space M] [AddCommMonoid N] [TopologicalSpace N]
     {v : VectorMeasure α M} {w : VectorMeasure α N} (hac : v ≪ᵥ w) (hs : v ⟂ᵥ w) : v = 0 := by
@@ -57,7 +57,8 @@ theorem eq_zero_of_absolutelyContinuous_of_mutuallySingular {M N : Type*} [AddCo
 
 /-- **Lebesgue decomposition of a vector measure of finite total variation with respect to an
 arbitrary positive measure: existence.** Let $(X, \mathcal{S})$ be a measurable space, let $V$ be a
-normed additive commutative group, and let $\nu$ be a countably additive set function on
+normed additive commutative group, and let $\nu$ be a countably additive set function, zero at
+$\varnothing$, on
 $\mathcal{S}$ with values in $V$ (for every disjoint sequence in $\mathcal{S}$ the series of values
 converges unconditionally to the value on the union) whose total variation measure $|\nu|$ is
 finite, where for $E\in\mathcal{S}$,
@@ -71,7 +72,7 @@ $\nu_a$ and $\nu_s$ on $\mathcal{S}$ with values in $V$ such that
 * there is $A \in \mathcal{S}$ such that $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with
   $E \subseteq A$, and $\mu(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_lebesgueDecomposition_of_isFiniteMeasure_variation {V : Type*}
     [NormedAddCommGroup V] (ν : VectorMeasure α V) [IsFiniteMeasure ν.variation]
     (μ : Measure α) :
@@ -120,7 +121,8 @@ theorem exists_lebesgueDecomposition_of_isFiniteMeasure_variation {V : Type*}
 $(X, \mathcal{S})$ be a measurable space, let $M$ be a Hausdorff topological additive commutative
 group, and let $\mu$ be a (positive) measure on $(X, \mathcal{S})$, not necessarily σ-finite. Let
 $\nu_1, \nu_2, \nu_1', \nu_2'$ be countably additive set functions on $\mathcal{S}$ with values in
-$M$ (for every disjoint sequence in $\mathcal{S}$ the series of values converges unconditionally to
+$M$, all vanishing at $\varnothing$ (for every disjoint sequence in $\mathcal{S}$ the series of
+values converges unconditionally to
 the value on the union) such that $\nu_1 + \nu_2 = \nu_1' + \nu_2'$, such that $\nu_1(E) = 0$ and
 $\nu_1'(E) = 0$ for every $E \in \mathcal{S}$ with $\mu(E) = 0$, and such that each of $\nu_2$ and
 $\nu_2'$ is singular with respect to $\mu$: for $\nu_2$ there is $A \in \mathcal{S}$ with
@@ -128,7 +130,7 @@ $\nu_2(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq A$ and $\mu(E) = 
 $E \in \mathcal{S}$ with $E \subseteq X \setminus A$, and likewise for $\nu_2'$ with its own set
 $A'$. Then $\nu_1 = \nu_1'$ and $\nu_2 = \nu_2'$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lebesgueDecomposition_unique {M : Type*} [AddCommGroup M] [TopologicalSpace M]
     [IsTopologicalAddGroup M] [T2Space M] {μ : Measure α} {ν₁ ν₂ ν₁' ν₂' : VectorMeasure α M}
     (h : ν₁ + ν₂ = ν₁' + ν₂') (h₁ : ν₁ ≪ᵥ μ.toENNRealVectorMeasure)
@@ -147,7 +149,8 @@ theorem lebesgueDecomposition_unique {M : Type*} [AddCommGroup M] [TopologicalSp
 
 /-- **Lebesgue decomposition of a vector measure of finite total variation with respect to an
 arbitrary positive measure.** Let $(X, \mathcal{S})$ be a measurable space, let $V$ be a normed
-additive commutative group, and let $\nu$ be a countably additive set function on $\mathcal{S}$ with
+additive commutative group, and let $\nu$ be a countably additive set function on $\mathcal{S}$,
+vanishing at $\varnothing$, with
 values in $V$ (for every disjoint sequence in $\mathcal{S}$ the series of values converges
 unconditionally to the value on the union) whose total variation measure $|\nu|$ is finite, where
 for $E\in\mathcal{S}$, $|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families
@@ -161,7 +164,7 @@ countably additive set functions on $\mathcal{S}$ with values in $V$ such that
 * there is $A \in \mathcal{S}$ such that $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with
   $E \subseteq A$, and $\mu(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem existsUnique_lebesgueDecomposition {V : Type*} [NormedAddCommGroup V]
     (ν : VectorMeasure α V) [IsFiniteMeasure ν.variation] (μ : Measure α) :
     ∃! p : VectorMeasure α V × VectorMeasure α V, p.1 + p.2 = ν ∧
@@ -179,8 +182,8 @@ namespace ComplexMeasure
 /-- **Lebesgue decomposition theorem for complex measures.** Let $(X, \mathcal{S})$ be a measurable
 space, let $\mu$ be a (positive) measure on $(X, \mathcal{S})$, not necessarily σ-finite, and let
 $\nu$ be a complex measure on $(X, \mathcal{S})$, that is, a countably additive function
-$\mathcal{S} \to \mathbb{C}$. Then there is exactly one pair $(\nu_a, \nu_s)$ of complex measures on
-$(X, \mathcal{S})$ such that
+$\mathcal{S} \to \mathbb{C}$ vanishing at $\varnothing$. Then there is exactly one pair
+$(\nu_a, \nu_s)$ of complex measures on $(X, \mathcal{S})$ such that
 
 * $\nu = \nu_a + \nu_s$;
 * $\nu_a$ is absolutely continuous with respect to $\mu$: $\nu_a(E) = 0$ for every
@@ -189,7 +192,7 @@ $(X, \mathcal{S})$ such that
   $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq A$, and $\mu(E) = 0$ for every
   $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem existsUnique_lebesgueDecomposition (ν : ComplexMeasure α) (μ : Measure α) :
     ∃! p : ComplexMeasure α × ComplexMeasure α, p.1 + p.2 = ν ∧
       p.1 ≪ᵥ μ.toENNRealVectorMeasure ∧ p.2 ⟂ᵥ μ.toENNRealVectorMeasure := by
@@ -203,8 +206,8 @@ namespace SignedMeasure
 /-- **Lebesgue decomposition theorem for real measures.** Let $(X, \mathcal{S})$ be a measurable
 space, let $\mu$ be a (positive) measure on $(X, \mathcal{S})$, not necessarily σ-finite, and let
 $\nu$ be a real measure on $(X, \mathcal{S})$, that is, a countably additive function
-$\mathcal{S} \to \mathbb{R}$. Then there is exactly one pair $(\nu_a, \nu_s)$ of real measures on
-$(X, \mathcal{S})$ such that
+$\mathcal{S} \to \mathbb{R}$ vanishing at $\varnothing$. Then there is exactly one pair
+$(\nu_a, \nu_s)$ of real measures on $(X, \mathcal{S})$ such that
 
 * $\nu = \nu_a + \nu_s$;
 * $\nu_a$ is absolutely continuous with respect to $\mu$: $\nu_a(E) = 0$ for every
@@ -213,7 +216,7 @@ $(X, \mathcal{S})$ such that
   $\nu_s(E) = 0$ for every $E \in \mathcal{S}$ with $E \subseteq A$, and $\mu(E) = 0$ for every
   $E \in \mathcal{S}$ with $E \subseteq X \setminus A$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem existsUnique_lebesgueDecomposition (ν : SignedMeasure α) (μ : Measure α) :
     ∃! p : SignedMeasure α × SignedMeasure α, p.1 + p.2 = ν ∧
       p.1 ≪ᵥ μ.toENNRealVectorMeasure ∧ p.2 ⟂ᵥ μ.toENNRealVectorMeasure := by

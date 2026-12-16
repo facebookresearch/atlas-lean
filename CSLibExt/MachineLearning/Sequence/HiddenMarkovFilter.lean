@@ -94,7 +94,7 @@ def prediction {S O K : Type*} [Fintype S] [Semifield K]
 /-- The path prior and `obsKernel` compose to the HMM joint law `jointPMF`. -/
 theorem compProd_obsKernel {S O : Type*} [Fintype S] [Fintype O]
     [MeasurableSpace S] [MeasurableSingletonClass S]
-    [MeasurableSpace O] [MeasurableSingletonClass O]
+    [MeasurableSpace O]
     (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ) :
     (pathPMF h hN t).toMeasure ⊗ₘ obsKernel h hN t = (jointPMF h hN t).toMeasure := by
   ext s hs

@@ -588,7 +588,7 @@ private theorem measureReal_Ioi_zero_eq_one [IsProbabilityMeasure ρ] (h0 : ρ (
   simp
 
 /-- A probability measure on `[0, ∞)` without atoms gives mass one to `(0, ∞)`. -/
-private theorem ae_pos [IsProbabilityMeasure ρ] (h0 : ρ (Iio 0) = 0) (hρ : ∀ t, ρ {t} = 0) :
+private theorem ae_pos (h0 : ρ (Iio 0) = 0) (hρ : ∀ t, ρ {t} = 0) :
     ∀ᵐ t ∂ρ, 0 < t := by
   have h : ρ (Iic 0) = 0 := by
     rw [← Iio_union_right]
@@ -1134,8 +1134,9 @@ private theorem VacAdmissible.ae_nonneg {ν : Measure ℝ} (hν : VacAdmissible 
   rw [ae_iff]
   simpa [not_le] using (show ν {a : ℝ | a < 0} = 0 from hν.measure_Iio)
 
-private theorem VacAdmissible.ae_nonneg_prod {ν : Measure ℝ} (hν : VacAdmissible ν) (P : Measure Ω)
-    [SFinite P] : ∀ᵐ p ∂(P.prod ν), 0 ≤ p.2 := by
+private theorem VacAdmissible.ae_nonneg_prod {ν : Measure ℝ} (hν : VacAdmissible ν)
+    (P : Measure Ω) :
+    ∀ᵐ p ∂(P.prod ν), 0 ≤ p.2 := by
   have := hν.isProbabilityMeasure
   rw [Measure.ae_prod_iff_ae_ae (measurableSet_le measurable_const measurable_snd)]
   exact ae_of_all _ fun _ => hν.ae_nonneg
@@ -1359,10 +1360,8 @@ private theorem SuscAdmissible.integrable_cumSusc (hσ : M.SuscAdmissible) {ν :
   rw [Real.norm_eq_abs]
   exact hσ.abs_cumSusc_le p.1 p.2
 
-private theorem meanExpBeforeDose_nonneg (hσ : M.SuscAdmissible) (hν : VacAdmissible M.vacLaw)
-    {x : ℝ} :
+private theorem meanExpBeforeDose_nonneg (hν : VacAdmissible M.vacLaw) {x : ℝ} :
     0 ≤ M.meanExpBeforeDose x := by
-  have := hσ.isProbabilityMeasure_suscLaw
   refine integral_nonneg_of_ae ((hν.ae_nonneg_prod M.suscLaw).mono fun p hp => ?_)
   exact intervalIntegral.integral_nonneg hp fun a _ => (exp_pos _).le
 
@@ -1479,7 +1478,7 @@ theorem isEndemicEquilibrium_endemic (hM : M.Admissible) (hsusc : 0 < M.stationa
     rw [← hF, endemicFunction]
     have h1 : 0 < x * M.meanInfPeriod := mul_pos hx hEI
     have h2 : 0 ≤ x * M.meanExpBeforeDose x / M.infectBeforeDose x :=
-      div_nonneg (mul_nonneg hx.le (meanExpBeforeDose_nonneg hσ hν)) hC.le
+      div_nonneg (mul_nonneg hx.le (meanExpBeforeDose_nonneg hν)) hC.le
     linarith
   set I := M.endemicInfected x with hIdef
   set S := M.endemicSusceptible x with hSdef
@@ -1716,7 +1715,7 @@ theorem exists_isEndemicEquilibrium (hM : M.Admissible) (h : 1 < M.R0 * M.statio
   have hF₁ : M.R0 ≤ M.endemicFunction x₁ := by
     have hC := (stationarySusc_pos_iff hσ hν hx₁pos).1 hsusc
     have h2 : 0 ≤ x₁ * M.meanExpBeforeDose x₁ / M.infectBeforeDose x₁ :=
-      div_nonneg (mul_nonneg hx₁pos.le (meanExpBeforeDose_nonneg hσ hν)) hC.le
+      div_nonneg (mul_nonneg hx₁pos.le (meanExpBeforeDose_nonneg hν)) hC.le
     have h3 : M.R0 ≤ x₁ * M.meanInfPeriod := by
       have : M.R0 / M.meanInfPeriod ≤ x₁ := (le_add_of_nonneg_right zero_le_one).trans
         (le_max_right _ _)
@@ -2203,7 +2202,7 @@ private theorem SuscAdmissible.withVacLaw (hσ : M.SuscAdmissible) (ν : Measure
   ⟨hσ.1, hσ.2, hσ.3, hσ.4, hσ.5⟩
 
 private theorem SuscAdmissible.integrable_meanCumSusc (hσ : M.SuscAdmissible) {ν : Measure ℝ}
-    [IsFiniteMeasure ν] (hint : Integrable id ν) : Integrable M.meanCumSusc ν :=
+    (hint : Integrable id ν) : Integrable M.meanCumSusc ν :=
   Integrable.mono' hint.abs hσ.continuous_meanCumSusc.aestronglyMeasurable
     (ae_of_all _ fun t => by rw [Real.norm_eq_abs]; exact hσ.abs_meanCumSusc_le t)
 
