@@ -28,6 +28,8 @@ None.
 
 ## Expansion
 
+Each term is a rescaled single Dirichlet mode; the sine coefficients of the constant $c_1 - c_0$ on $(0, 2\ell)$ are $4(c_1 - c_0)/((2k+1)\pi)$ for odd modes; uniform convergence of the series for $t \ge t_0 > 0$ and uniqueness of the weak solution identify the series with the solution. Integrating over $x$ and using $\sum_k (2k+1)^{-2} = \pi^2/8$ gives $M_t/M_\infty$.
+
 - Prove that $\sum_{k\ge0}(2k+1)^{-2}=\pi^2/8$ (used without proof in Mircioiu et al., 2019, Section 3.2.2, Eq. (39), citing Crank, *The Mathematics of Diffusion*, 1975).
 
 ## Sources
