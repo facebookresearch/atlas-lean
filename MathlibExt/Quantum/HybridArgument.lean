@@ -17,7 +17,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-- The hybrid argument: if consecutive distributions in a
 sequence `p 0, ..., p k` on any type are pairwise within
-`ε` on the event `E` (in real probability), then the endpoints
+`ε` on the finite event `E` (in real probability), then the endpoints
 are within `k * ε` on `E`. -/
 theorem hybrid_argument {α : Type*}
     (p : ℕ → PMF α) (E : Finset α) {ε : ℝ} (k : ℕ)
@@ -44,7 +44,7 @@ theorem hybrid_argument {α : Type*}
       _ = ((k + 1 : ℕ) : ℝ) * ε := by push_cast; ring
 
 /-- Prefix form of the hybrid argument: if consecutive distributions in
-`p 0, ..., p k` are pairwise within `ε` on `E`, then for every `j ≤ k`
+`p 0, ..., p k` on any type are pairwise within `ε` on the finite event `E`, then for every `j ≤ k`
 the hybrids `p 0` and `p j` are within `j * ε` on `E`. -/
 theorem hybrid_argument_le {α : Type*}
     (p : ℕ → PMF α) (E : Finset α) {ε : ℝ} {j k : ℕ} (hjk : j ≤ k)
