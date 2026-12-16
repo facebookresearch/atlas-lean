@@ -217,6 +217,7 @@ section Lift
 
 variable {𝒪 : Type} [CommRing 𝒪] {B : Type} [CommRing B] [Algebra 𝒪 B]
 
+omit [Algebra 𝒪 B] in
 /-- Algebra maps out of a localization of `B` that agree on `B` are equal. -/
 theorem algHom_ext_of_isLocalization (S : Submonoid B) {A : Type} [CommRing A] [Algebra 𝒪 A]
     [Algebra B A] [IsLocalization S A] {D : Type} [CommRing D]
@@ -259,6 +260,7 @@ variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] {π
   {D : Type} [CommRing D] [Algebra 𝒪 D] [Algebra B D] [Algebra C₂ D]
   [IsScalarTower B C₂ D] [IsScalarTower 𝒪 C₂ D]
 
+omit [IsScalarTower 𝒪 B A] in
 /-- Two routes `A → D` through `C₁` and `C₂` agree when `A` is a localization of `B`. -/
 theorem comp_eq_of_isLocalization (S : Submonoid B) [IsLocalization S A] (h : C₁ →ₐ[𝒪] D)
     (hh : ∀ b, h (algebraMap B C₁ b) = algebraMap B D b) :

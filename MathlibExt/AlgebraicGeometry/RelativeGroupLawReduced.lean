@@ -667,8 +667,8 @@ public theorem isReduced_of_isReduced_stalk_one_of_isAlgClosed
   exact isReduced_of_injective (β.hom.stalkMap _).hom
     ((ConcreteCategory.isIso_iff_bijective _).1 hst).1
 
-/-- At the identity of a relative group law on a scheme locally of finite type
-over a field, every element of the stalk differs from a constant by an element
+/-- At the identity of a relative group law on a scheme over a field, every
+element of the stalk differs from a constant by an element
 of the maximal ideal, and every cotangent functional at the identity lifts to
 a derivation of the stalk. -/
 public theorem forall_exists_sub_algebraMap_mem_and_exists_derivation_stalk_one

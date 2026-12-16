@@ -357,7 +357,7 @@ theorem exists_linearMap_apply_not_mem {R : Type*} [CommRing R] {Q : Type*} [Add
 
 theorem rTensor_not_mem_lineBaseChange_sup (M : FullLattice 𝒪 K)
     (N : Submodule B (latticeBaseChange 𝒪 K B M))
-    (hN : Module.Invertible B (latticeBaseChange 𝒪 K B M ⧸ N)) (𝔭' : Ideal B')
+    (hN : Module.Invertible B (latticeBaseChange 𝒪 K B M ⧸ N)) (𝔭' : Ideal B') [𝔭'.IsPrime]
     (x : latticeBaseChange 𝒪 K B M)
     (hx : x ∉ N ⊔ (Ideal.comap f 𝔭' • ⊤ : Submodule B (latticeBaseChange 𝒪 K B M))) :
     LinearMap.rTensor (↥M.1) f.toLinearMap x ∉
