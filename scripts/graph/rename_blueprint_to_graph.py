@@ -72,7 +72,6 @@ KEEP = {
     "scripts/graph/test_graph_batch.py": ("GraphFolderReads",),
     "scripts/graph/test_cards.py": ("AcrossTheMove",),
     "scripts/graph/test_check_mathgraph_map.py": ("AcrossTheMove",),
-    "scripts/landing/test_remerge_bookkeeping.py": ("GraphFolder",),
     "scripts/website/test_blueprint_workflow.py": (
         "GraphSyncWorkflowTests.test_the_move_to_graph_is_no_change_of_the_graph_files",),
 }

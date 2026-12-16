@@ -20,7 +20,7 @@ None.
 - [Polynomial growth](../growth-of-groups/has-polynomial-growth.md): polynomial growth of a generating family.
 - [Groups of exponential growth](../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/has-exponential-growth.md): exponential growth via growth rates.
 - [Groups of intermediate growth](../branch-and-thompson-groups/just-infinite-groups/has-intermediate-growth.md): intermediate growth.
-- [A finitely generated group has exponential growth type exactly when its growth rate exceeds one](exponential-growth-rate.md): the bridge between growth rates and the type of $r\mapsto e^r$.
+- [A finitely generated group has exponential growth type exactly when its growth rate exceeds one](exponential-growth/exponential-growth-rate.md): the bridge between growth rates and the type of $r\mapsto e^r$.
 
 ## Sources
 

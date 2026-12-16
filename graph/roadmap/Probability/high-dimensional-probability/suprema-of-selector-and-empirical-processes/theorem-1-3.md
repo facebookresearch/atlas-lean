@@ -13,8 +13,7 @@ $g : \mathbb{T} \to [0, \infty)$ is measurable and $t > 0$ is real, such that ev
 with $\sup_{f \in \mathcal{F}} Z_f(\omega) \ge L E$ satisfies $Z_g(\omega) \ge t$ for some
 $(g, t) \in \mathcal{C}$, and $\sum_{(g, t) \in \mathcal{C}} P(Z_g \ge t) \le 1/2$.
 
-The paper does not state explicitly that $\mathcal{C}$ is finite. It must at least be countable
-for the sum to make sense, and the collections produced by the proof are finite.
+The source does not state that $\mathcal{C}$ is finite or that $g$ is measurable.
 
 ## Sources
 
