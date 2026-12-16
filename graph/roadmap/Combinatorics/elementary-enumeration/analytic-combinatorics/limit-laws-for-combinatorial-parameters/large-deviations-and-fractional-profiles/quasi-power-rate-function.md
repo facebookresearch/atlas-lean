@@ -24,6 +24,7 @@ For $x\ne K'(0)$, this minimum is strictly less than $1$, so $W(x)>0$.
 
 - [Logarithmic mean and variance coefficients](../gaussian-and-discrete-schemas/analytic-mean-and-variance.md)
 - [Mean and variance of the Boltzmann size](../../saddle-point-methods/univariate-coefficient-estimates/boltzmann-size-moments.md)
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
 - [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Proof outline
