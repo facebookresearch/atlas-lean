@@ -10,21 +10,18 @@ The intersection test includes a separate product-containment hypothesis. The un
 
 ## Depends on
 
+- [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
 - [The chain of prime colons when there are two minimal primes](colons-over-two-primes.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [The two-absorbing condition on an ideal](element-test.md)
-
-## Expansion
-
-Prove the change from the intersection to the union by identifying the colon for an element in just one of the primes, using the product containment. Then apply the union test to a factor in a triple whose product lies in $I$.
 
 ## Sources
 

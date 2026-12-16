@@ -8,9 +8,10 @@ containing $I$, and the set of zero divisors in $R/I$ is $Q/I$. A zero divisor h
 
 ## Depends on
 
+- [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Ideal of a ring](../../ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [Nonzero zero divisors](../../../ideals-and-constructions/zero-divisor-graph/vertex.md), for the nonzero elements annihilating a nonzero element. Here the zero class is included too.

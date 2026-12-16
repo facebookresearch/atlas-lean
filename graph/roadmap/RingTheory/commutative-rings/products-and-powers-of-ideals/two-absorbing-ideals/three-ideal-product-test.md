@@ -13,12 +13,13 @@ The conclusion places an entire pairwise ideal product in $I$. It is not just a 
 
 ## Proof depends on
 
+- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md)
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
 - [The chain of prime colons when the radical is prime](colons-over-one-prime.md)
 - [The chain of prime colons when there are two minimal primes](colons-over-two-primes.md)
 - [A colon criterion for two absorption with prime radical](test-with-prime-radical.md)
 - [Two colon criteria when the radical has two minimal primes](test-with-two-minimal-primes.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Expansion

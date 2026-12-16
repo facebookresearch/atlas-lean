@@ -5,7 +5,7 @@ In a commutative ring $R$ with $1\ne0$, let $I$ be a two-absorbing ideal. Suppos
 ## Depends on
 
 - [The two-absorbing condition on an ideal](element-test.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
@@ -16,10 +16,6 @@ In a commutative ring $R$ with $1\ne0$, let $I$ be a two-absorbing ideal. Suppos
 ## Expansion
 
 The proof needs the minimal-prime witness criterion of Lemma 2.2: an element of a minimal prime has a power that can be multiplied into $I$ by an element outside that prime. Obtain witnesses at $P$ and $Q$, then use their sum in the three-factor test. The generic localization correspondence alone does not supply that power witness.
-
-## Related results
-
-- [The radical of an ideal localized at a minimal prime over it](https://github.com/facebookresearch/atlas-lean/blob/69cd36c8d822d26689935d89a26b938f99672b34/graph/roadmap/RingTheory/commutative-rings/minimal-primes-and-total-fractions/localized-radical.md), for the localized radical behind the power witness.
 
 ## Sources
 
