@@ -107,9 +107,9 @@ private theorem first_action_eq_true {r : ℝ≥0∞} (σ : (twoState false r).S
 
 private theorem oneStep_weight {r : ℝ≥0∞} (σ : (twoState false r).Scheduler) :
     oneStep.weight (twoState false r) σ = 1 := by
-  rw [oneStep.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+  rw [FirstHitPath.weight, Finset.prod_congr rfl (g := fun _ => 1)]
   · simp
-  · intro i
+  · intro i _
     change Fin 1 at i
     rw [Subsingleton.elim i 0]
     let h := Fin.take 1 (by decide) oneStep.states
@@ -137,7 +137,7 @@ private theorem weight_eq_zero_of_ne_oneStep {r : ℝ≥0∞} (σ : (twoState fa
     cases n with
     | zero => exact (hp (eq_oneStep_of_length _ rfl)).elim
     | succ n =>
-      refine FirstHitPath.weight_eq_zero_of_step_eq_zero _ _ σ (0 : Fin (n + 2)) ?_
+      refine Finset.prod_eq_zero (Finset.mem_univ (0 : Fin (n + 2))) ?_
       have hs : states (0 : Fin (n + 2)).succ = false := by
         have h := before (1 : Fin (n + 2))
         cases ht : states (0 : Fin (n + 2)).succ with
@@ -155,9 +155,9 @@ private theorem at_target_sums (σ : (twoState false 3).Scheduler) :
         p.reward (twoState false 3)) = 0 := by
   constructor
   · rw [tsum_eq_single atTarget (fun p hp => (hp (eq_atTarget p)).elim),
-      atTarget.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+      FirstHitPath.weight, Finset.prod_congr rfl (g := fun _ => 1)]
     · simp
-    · intro i
+    · intro i _
       exact Fin.elim0 i
   · exact tsum_eq_zero_iff.mpr fun p => by
       rw [eq_atTarget p, atTarget.reward_eq_sum_of_step_rewards _ false
@@ -181,7 +181,7 @@ private theorem loop_weight_zero (r : ℝ≥0∞) (p : FirstHitPath false target
   cases n with
   | zero => exact (Bool.false_ne_true (start.symm.trans ((mem_target _).mp last))).elim
   | succ n =>
-    refine FirstHitPath.weight_eq_zero_of_step_eq_zero _ _ (loop r) (Fin.last n) ?_
+    refine Finset.prod_eq_zero (Finset.mem_univ (Fin.last n)) ?_
     have hs : states (Fin.last n).castSucc = false := by
       cases ht : states (Fin.last n).castSucc with
       | false => rfl
@@ -192,9 +192,9 @@ example : (∑' p : FirstHitPath false target, p.weight (twoState true 3) (loop 
   tsum_eq_zero_iff.mpr (loop_weight_zero 3)
 
 example : oneStep.weight (twoState true 3) (hitNow true 3) = 1 := by
-  rw [oneStep.weight_eq_prod_of_step_weights _ _ (w := fun _ => 1)]
+  rw [FirstHitPath.weight, Finset.prod_congr rfl (g := fun _ => 1)]
   · simp
-  · intro i
+  · intro i _
     change Fin 1 at i
     rw [Subsingleton.elim i 0]
     exact PMF.pure_apply_self true
@@ -272,12 +272,9 @@ private theorem detour_weight (rememberOrigin : Bool) :
     · simp [Fintype.card_bool]
     · intro b hb
       cases b <;> simp_all
-  rw [detour.weight_eq_prod_of_step_weights _ _
-    (w := ![(2 : ℝ≥0∞)⁻¹, if rememberOrigin then 1 else 0])]
-  · change (∏ i : Fin 2, _) = _
-    rw [Fin.prod_univ_two]
-    cases rememberOrigin <;> simp
-  · intro i
+  have hprod : detour.weight fork (takeDetour rememberOrigin) =
+      ∏ i : Fin 2, ![(2 : ℝ≥0∞)⁻¹, if rememberOrigin then 1 else 0] i := by
+    refine Finset.prod_congr rfl fun i _ => ?_
     change Fin 2 at i
     refine Fin.cases ?_ (fun j => ?_) i
     · exact h
@@ -285,6 +282,8 @@ private theorem detour_weight (rememberOrigin : Bool) :
       change forkRow (some false) (rememberOrigin && true && true) (some true) =
         if rememberOrigin then 1 else 0
       cases rememberOrigin <;> simp [forkRow, PMF.pure_apply]
+  rw [hprod, Fin.prod_univ_two]
+  cases rememberOrigin <;> simp
 
 example : detour.weight fork (takeDetour true) = (2 : ℝ≥0∞)⁻¹ := detour_weight true
 
@@ -350,7 +349,7 @@ private theorem choice_path_step (σ : choice.Scheduler)
       (σ i.val (Fin.take (i.val + 1) (Nat.succ_le_succ i.isLt.le) p.states)).val := by
   by_contra h
   apply hp
-  exact p.weight_eq_zero_of_step_eq_zero choice σ i (PMF.pure_apply_of_ne _ _ h)
+  exact Finset.prod_eq_zero (Finset.mem_univ i) (PMF.pure_apply_of_ne _ _ h)
 
 -- For an arbitrary scheduler, each nonzero-weight path is the route selected by
 -- its first action. After the first transition, action choices are irrelevant.
@@ -411,9 +410,9 @@ private theorem route_weight (σ : choice.Scheduler) :
   cases ha : (σ 0 initialHistory).val with
   | false =>
     change direct.weight choice σ = 1
-    rw [direct.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+    rw [FirstHitPath.weight, Finset.prod_congr rfl (g := fun _ => 1)]
     · simp
-    · intro i
+    · intro i _
       change Fin 1 at i
       rw [Subsingleton.elim i 0]
       change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) direct.states)).val)
@@ -422,9 +421,9 @@ private theorem route_weight (σ : choice.Scheduler) :
       exact PMF.pure_apply_self _
   | true =>
     change detour.weight choice σ = 1
-    rw [detour.weight_eq_prod_of_step_weights _ σ (w := fun _ => 1)]
+    rw [FirstHitPath.weight, Finset.prod_congr rfl (g := fun _ => 1)]
     · simp
-    · intro i
+    · intro i _
       change Fin 2 at i
       refine Fin.cases ?_ (fun j => ?_) i
       · change PMF.pure (branchNext none (σ 0 (Fin.take 1 (by decide) detour.states)).val)

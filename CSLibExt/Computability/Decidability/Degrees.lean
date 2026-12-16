@@ -1315,23 +1315,4 @@ Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Definition 2.3.
 noncomputable def turingDegreeOf (P : ℕ → Prop) : TuringDegree :=
   Quotient.mk _ (charFun P)
 
-/-- **Turing reducibility is reflexive.** Every predicate $P$ on the natural numbers is Turing
-reducible to itself.
-
-Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 2.4. -/
-theorem turingReduciblePred_refl (P : ℕ → Prop) : TuringReduciblePred P P := by
-  change charFun P ≤ᵀ charFun P
-  exact TuringReducible.refl _
-
-/-- **Turing reducibility is transitive.** For predicates $P$, $Q$ and $R$ on the natural
-numbers, if $P$ is Turing reducible to $Q$ and $Q$ is Turing reducible to $R$, then $P$ is Turing
-reducible to $R$.
-
-Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 2.4. -/
-theorem turingReduciblePred_trans {P Q R : ℕ → Prop}
-    (hPQ : TuringReduciblePred P Q) (hQR : TuringReduciblePred Q R) :
-    TuringReduciblePred P R := by
-  change charFun P ≤ᵀ charFun R
-  exact TuringReducible.trans hPQ hQR
-
 end Cslib.Decidability
