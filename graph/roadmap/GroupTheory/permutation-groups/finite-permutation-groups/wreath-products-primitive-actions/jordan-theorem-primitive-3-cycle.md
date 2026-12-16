@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-- Prove Jordan's theorem.
+- Prove that a primitive subgroup of $S_n$ containing a 3-cycle contains $A_n$ (used without proof in Maubach, 2001, Theorem 2.5, p. 345, citing I. M. Isaacs and T. Zieschang, *Generating symmetric groups*, Amer. Math. Monthly 102 (1995)).
 
 ## Sources
 
