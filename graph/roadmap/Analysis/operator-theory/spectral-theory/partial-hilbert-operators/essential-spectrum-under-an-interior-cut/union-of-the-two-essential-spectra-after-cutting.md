@@ -1,6 +1,6 @@
 # Union of the two essential spectra after cutting
 
-On an open interval $I=(a,b)$ take real coefficients with $p^{-1},q,r\in L^1_{\rm loc}(I)$ and $p,r>0$ almost everywhere. Let $A_0$ be the compactly supported restriction of $\tau f=r^{-1}(-(pf')'+qf)$ in $L^2(I,r\,dx)$: its vectors are the compactly supported members of the maximal domain, where $f,pf'$ have locally absolutely continuous representatives and $\tau f\in L^2(I,r\,dx)$. Fix $c\in(a,b)$. Let $A$ be a self-adjoint extension on $I$, and let $A_{ac}$ and $A_{cb}$ be any self-adjoint realizations of the same expression on $(a,c)$ and $(c,b)$ extending their respective compactly supported restrictions. Then
+On an open interval $I=(a,b)$ take real coefficients with $p^{-1},q,r\in L^1_{\rm loc}(I)$ and $p,r>0$ almost everywhere. Let $A_0$ be the compactly supported restriction of $\tau f=r^{-1}(-(pf')'+qf)$ in $L^2(I,r\,dx)$: its vectors are the compactly supported members of the maximal domain, where $f,pf'$ have locally absolutely continuous representatives and $\tau f\in L^2(I,r\,dx)$. Fix $c\in(a,b)$. Let $A$ be a self-adjoint extension of $A_0$ on $I$, and let $A_{ac}$ and $A_{cb}$ be any self-adjoint realizations of the same expression on $(a,c)$ and $(c,b)$ extending their respective compactly supported restrictions. Then
 
 $$\sigma_{\rm ess}(A)=\sigma_{\rm ess}(A_{ac})\cup\sigma_{\rm ess}(A_{cb}).$$
 
@@ -8,6 +8,7 @@ The essential spectrum excludes isolated eigenvalues of finite multiplicity. No 
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
