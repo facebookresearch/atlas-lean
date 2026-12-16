@@ -709,8 +709,7 @@ private theorem rev_get_high (D : List ℕ) (i : ℕ)
   exact h
 
 private theorem fwd_forall2 (g k : ℕ) (D : List ℕ)
-    (hchain : IsCarryChain g k D.reverse D (carriesOf g k D))
-    (_hlen2 : 2 ≤ D.length) :
+    (hchain : IsCarryChain g k D.reverse D (carriesOf g k D)) :
     List.Forall₂
       (fun label endpoints =>
         k * label.2 + endpoints.1.2 = label.1 + endpoints.2.2 * g ∧
@@ -1712,7 +1711,7 @@ theorem young_reverse_multiples_equiv_pivot_paths
         · intro label hmem
           exact labelsOf_mem_lt g D.1 hdig label hmem
         · exact labelsOf_first_nonzero D.1 hex
-        · exact fwd_forall2 g k D.1 hchain hlen2
+        · exact fwd_forall2 g k D.1 hchain
       · obtain ⟨⟨hex, hdig, hbal⟩, heven⟩ := D.2
         exact fwd_pivot_even g k D.1 heven
     · intro P
@@ -1763,7 +1762,7 @@ theorem young_reverse_multiples_equiv_pivot_paths
         · intro label hmem
           exact labelsOf_mem_lt g D.1 hdig label hmem
         · exact labelsOf_first_nonzero D.1 hex
-        · exact fwd_forall2 g k D.1 hchain hlen2
+        · exact fwd_forall2 g k D.1 hchain
       · obtain ⟨⟨hex, hdig, hbal⟩, hodd⟩ := D.2
         have hcanon := canon_of_revMult g k hg hk0 D.1 hdig hbal
         obtain ⟨hdig_eq, hlast_canon, hall_canon, hchain⟩ :=

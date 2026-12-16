@@ -860,7 +860,7 @@ private lemma lucasPolyGenFun_reflect {a b : ℕ} (ha : 0 < a) (hb : 0 < b) {q :
   ring
 
 private lemma fibPolyGenFun_of_pos_leading {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hba : b ∣ a)
-    {u v : ℤ[X]} (_hu0 : u ≠ 0) (hv0 : v ≠ 0) (hu_pos : 0 < u.leadingCoeff)
+    {u v : ℤ[X]} (hv0 : v ≠ 0) (hu_pos : 0 < u.leadingCoeff)
     (hv_pos : 0 < v.leadingCoeff) (hcop_c : IsCoprime u.content v.content)
     (hcop_q : IsCoprime (u.map (Int.castRingHom ℚ)) (v.map (Int.castRingHom ℚ)))
     {P : ℤ[X]}
@@ -1031,7 +1031,7 @@ private lemma fibPolyGenFun_mem_forward {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h
         exact pos_of_mul_pos_left hpos' hbu_pos.le
       exact hu'_pos
     rw [hq'eq] at hP'
-    obtain ⟨i, hi⟩ := fibPolyGenFun_of_pos_leading ha hb hba hu'0 hv'0 hu'_pos hv'_pos
+    obtain ⟨i, hi⟩ := fibPolyGenFun_of_pos_leading ha hb hba hv'0 hu'_pos hv'_pos
       hcop'_c hcop'_q hP'
     have hi0 : i ≠ 0 := by
       rintro rfl
@@ -1049,7 +1049,7 @@ private lemma fibPolyGenFun_mem_forward {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h
     rw [hqq', hq'eq, hi]
     field_simp [hb', hFi, hFi1]
   · exact absurd (leadingCoeff_eq_zero.mp hu_zero) hu0
-  · exact Or.inl (fibPolyGenFun_of_pos_leading ha hb hba hu0 hv0 hu_pos hv_pos hcop_c hcop_q hP)
+  · exact Or.inl (fibPolyGenFun_of_pos_leading ha hb hba hv0 hu_pos hv_pos hcop_c hcop_q hP)
 
 private lemma evalGenFun_denom_ne_zero {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hba : b ∣ a)
     (q : ℚ) : 1 - (a : ℚ) * q - b * q ^ 2 ≠ 0 := by
