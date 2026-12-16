@@ -61,7 +61,7 @@ private theorem lomo_eigenspace_mapsTo_of_commute
 
 /-- Case A: if `K` has an eigenvalue, its eigenspace is the wanted subspace. -/
 private theorem lomo_exists_of_hasEigenvalue
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (hInf : ¬ FiniteDimensional ℂ E)
     (K : E →L[ℂ] E) (hK_compact : IsCompactOperator K) (hK_ne : K ≠ 0)
     (T : E →L[ℂ] E) (hComm : T.comp K = K.comp T)
