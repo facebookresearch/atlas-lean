@@ -27,9 +27,10 @@ None.
 
 ## Expansion
 
-- Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ then $|\Omega\setminus x^{-1}\Omega|/|\Omega|\le 1/n$ for every $x\in X$ (stated without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
-- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ if and only if $|\Omega\cap x\Omega|/|\Omega|\ge 1-1/n$ for every $x\in X$ (stated without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
+- Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ then $|\Omega\setminus x^{-1}\Omega|/|\Omega|\le 1/n$ for every $x\in X$ (used without proof in Cavaleri, 2018, arXiv:1703.04133v2, Section 2, Remark 2.2, citing T. Ceccherini-Silberstein and M. Coornaert, *Cellular automata and groups*, Springer, 2010, and M. Coornaert, *Topological dimension and dynamical systems*, Springer, 2015).
+- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ if and only if $|\Omega\cap x\Omega|/|\Omega|\ge 1-1/n$ for every $x\in X$ (used without proof in Cavaleri, 2018, arXiv:1703.04133v2, Section 2, Remark 2.2, citing T. Ceccherini-Silberstein and M. Coornaert, *Cellular automata and groups*, Springer, 2010, and M. Coornaert, *Topological dimension and dynamical systems*, Springer, 2015).
 
 ## Sources
 
 - M. Cavaleri, "Følner functions and the generic word problem for finitely generated amenable groups", Journal of Algebra 511 (2018), 388–404, https://doi.org/10.1016/j.jalgebra.2018.06.017; arXiv:1703.04133v2, Section 4, Theorem 4.1.
+- arXiv:1703.04133v2 (2018), read; published as M. Cavaleri, "Følner functions and the generic word problem for finitely generated amenable groups", Journal of Algebra 511 (2018), 388–404.

@@ -23,16 +23,18 @@ These are the first finitely presented groups with unsolvable generic equality p
 - [Equality algorithms enumerate injective finite sets](equality-algorithm-enumerates-injective-finite-sets.md)
 - [Generic subsets contain translates of every finite set](generic-subsets-contain-finite-translates.md)
 - [Generic images contain Følner sets](generic-images-contain-folner-sets.md)
+- [Solvable group](../../soluble-finite-groups/solvable-group.md)
 
 ## Expansion
 
-- Define a summable nonzero function $h\colon\Gamma\to\mathbb R^+$ to be $n$-invariant with respect to $X$ if $\|h-{}_xh\|_1/\|h\|_1\le 1/n$ for every $x\in X$, where ${}_xh(g)=h(x^{-1}g)$ (Cavaleri, arXiv:1703.04133v2, Section 2, Definition 2.1).
-- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(2n)$ if and only if the characteristic function of $\Omega$ is $n$-invariant with respect to $X$ (stated without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
-- Prove that the support of every $n$-invariant function with respect to $X$ contains a set in $\mathfrak{Føl}_{\Gamma,X}(n)$ (stated without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
-- Prove that if $\Gamma$ is recursively presented, there is a procedure which, given $n$ and a finitely supported function $f\colon F_X\to\mathbb Q^+$, halts exactly when the pushforward of $f$ to $\Gamma$ is $n$-invariant with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 3, proof of Theorem 3.1, the subroutine $\mathfrak K(n)$).
-- Prove that every [solvable group](../../soluble-finite-groups/solvable-group.md) is [amenable](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md) (used without proof in Cavaleri, arXiv:1703.04133v2, Section 1 after Theorem B, and Section 5 after Theorem 5.1).
-- Prove that the finitely presented groups $G(M)$ of Kharlampovich are solvable and have unsolvable word problem (used without proof in Cavaleri, arXiv:1703.04133v2, Sections 1 and 5, citing O. Kharlampovich, *A finitely presented solvable group with unsolvable word problem*, Izv. Akad. Nauk SSSR Ser. Mat. 45 (1981)).
+- Define a summable nonzero function $h\colon\Gamma\to\mathbb R^+$ to be $n$-invariant with respect to $X$ if $\|h-{}_xh\|_1/\|h\|_1\le 1/n$ for every $x\in X$, where ${}_xh(g)=h(x^{-1}g)$ (Cavaleri, 2018, arXiv:1703.04133v2, Section 2, Definition 2.1).
+- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(2n)$ if and only if the characteristic function of $\Omega$ is $n$-invariant with respect to $X$ (used without proof in Cavaleri, 2018, arXiv:1703.04133v2, Section 2, Remark 2.2, citing T. Ceccherini-Silberstein and M. Coornaert, *Cellular automata and groups*, Springer, 2010, and M. Coornaert, *Topological dimension and dynamical systems*, Springer, 2015).
+- Prove that the support of every $n$-invariant function with respect to $X$ contains a set in $\mathfrak{Føl}_{\Gamma,X}(n)$ (used without proof in Cavaleri, 2018, arXiv:1703.04133v2, Section 2, Remark 2.2, citing T. Ceccherini-Silberstein and M. Coornaert, *Cellular automata and groups*, Springer, 2010, and M. Coornaert, *Topological dimension and dynamical systems*, Springer, 2015).
+- Prove that if $\Gamma$ is recursively presented, there is a procedure which, given $n$ and a finitely supported function $f\colon F_X\to\mathbb Q^+$, halts exactly when the pushforward of $f$ to $\Gamma$ is $n$-invariant with respect to $X$ (Cavaleri, 2018, arXiv:1703.04133v2, Section 3, proof of Theorem 3.1, the subroutine $\mathfrak K(n)$).
+- Prove that every [solvable group](../../soluble-finite-groups/solvable-group.md) is [amenable](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md) (stated without proof in Cavaleri, 2018, arXiv:1703.04133v2, Section 1 after Theorem B, and Section 5 after Theorem 5.1).
+- Prove that the finitely presented groups $G(M)$ of Kharlampovich are solvable and have unsolvable word problem (used without proof in Cavaleri, 2018, arXiv:1703.04133v2, Sections 1 and 5, citing O. Kharlampovich, *A finitely presented solvable group with unsolvable word problem*, Izv. Akad. Nauk SSSR Ser. Mat. 45 (1981)).
 
 ## Sources
 
 - M. Cavaleri, "Følner functions and the generic word problem for finitely generated amenable groups", Journal of Algebra 511 (2018), 388–404, https://doi.org/10.1016/j.jalgebra.2018.06.017; arXiv:1703.04133v2 (Theorem B and the corollary in the introduction, and Theorem 5.1 with Lemma 5.2, of arXiv:1703.04133v2).
+- arXiv:1703.04133v2 (2018), read; published as M. Cavaleri, "Følner functions and the generic word problem for finitely generated amenable groups", Journal of Algebra 511 (2018), 388–404.
