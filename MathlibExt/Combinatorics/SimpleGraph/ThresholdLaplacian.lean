@@ -40,7 +40,7 @@ Source: Ke et al., [§1, equation (1), p. 2](https://arxiv.org/pdf/2506.16839v1#
 public instance graphDecidable (b : ℕ → Bool) (n : ℕ) : DecidableRel (graph b n).Adj :=
     fun i j => inferInstanceAs (Decidable (i ≠ j ∧ b (max i.val j.val) = true))
 
-/-- **Prefix contrast eigenvectors.** Index zero gives the constant vector. At index
+/-- **Prefix contrast eigenvectors.** Index zero gives the all-ones vector. At index
 `j>0`, the entries before `j` are one, the diagonal entry is `−j`, and all later entries
 are zero. These are unnormalized and independent of the creation word.
 
@@ -48,9 +48,9 @@ Source: Ke et al., [Lemma 3, equation (11), p. 5](https://arxiv.org/pdf/2506.168
 @[expose] public def contrast {n : ℕ} (j i : Fin n) : ℝ :=
     if j.val = 0 ∨ i.val < j.val then 1 else if i = j then -(j.val : ℝ) else 0
 
-/-- **Eigenvalue in creation order.** Each later dominating vertex contributes one. A
-dominating vertex at nonzero index `j` also contributes `j+1` to its own eigenvalue. The
-constant vector has eigenvalue zero irrespective of the later bits.
+/-- **Eigenvalue in creation order.** At index `0` the value is `0`. At an index `j>0` it is
+`j+1` if bit `j` is true and `0` otherwise, plus the number of later indices `i<n` whose bit is
+true.
 
 Source: Ke et al., [Theorem 2, equation (13), p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), weights specialized to zero or one. -/
 @[expose] public def value (b : ℕ → Bool) {n : ℕ} (j : Fin n) : ℕ := if j.val = 0 then 0 else
@@ -192,7 +192,7 @@ private lemma independent (n : ℕ) : LinearIndependent ℝ (@contrast n) := by
   · simp
 
 /-- **A full eigenbasis, not merely a list of roots.** In creation coordinates the basis
-is precisely the constant vector followed by the unnormalized prefix contrasts. It remains
+is precisely the all-ones vector followed by the unnormalized prefix contrasts. It remains
 a basis when eigenvalues coincide.
 
 Source: Ke et al., [Lemma 3, p. 5](https://arxiv.org/pdf/2506.16839v1#page=5). -/
@@ -207,8 +207,9 @@ Source: Ke et al., [Lemma 3, equation (11), p. 5](https://arxiv.org/pdf/2506.168
 public theorem basis_apply {n : ℕ} (j : Fin n) : basis n j = contrast j := by
   simp [basis, coe_basisOfLinearIndependentOfCardEqFinrank']
 
-/-- **Characteristic polynomial from the creation order.** Every creation index
-contributes one linear factor of the actual Laplacian, including all multiplicities.
+/-- **Characteristic polynomial from the creation order.** The characteristic polynomial of
+the real Laplacian of `graph b n` is the product, over the creation indices `j`, of
+`X - value b j`, so each creation-order eigenvalue is a root with its full multiplicity.
 
 Source: Ke et al., [Theorem 2, equation (13), p. 6](https://arxiv.org/pdf/2506.16839v1#page=6). -/
 public theorem charpoly (b : ℕ → Bool) (n : ℕ) : ((graph b n).lapMatrix ℝ).charpoly = ∏ j :
@@ -286,7 +287,9 @@ Every occurrence is counted. Appending an isolated vertex adds a zero; appending
 dominating vertex shifts the old contrasts by one and prepends the new order to the
 nonconstant part of the conjugate degree list.
 
-Source: the unweighted ordering of Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), using the conjugate degrees of Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2). -/
+Source: Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), for the
+eigenvalues in creation order, and Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2),
+for the conjugate degrees. Their identification is derived here. -/
 public theorem multiplicities (b : ℕ → Bool) (n : ℕ) : (List.ofFn (value b (n := n))).Perm
     (List.ofFn (fun i : Fin n => (univ.filter fun v => i.val + 1 ≤ (graph b n).degree v).card)) :=
       by
@@ -372,9 +375,9 @@ public theorem orderedBasis_apply {n} (e : V ≃ Fin n) (j : Fin n) (v : V) :
     orderedBasis e j v = contrast j (e v) := by
   change (basis n j) (e v) = _; rw [basis_apply]
 
-/-- **The transported basis diagonalizes the graph Laplacian.** The eigenvalues on the
-original vertices retain their creation-order indices; repeated eigenvalues need no choices
-of bases within their eigenspaces.
+/-- **The transported basis diagonalizes the graph Laplacian.** If `e` is a creation order
+of `G` with bits `b`, then column `j` of `orderedBasis e` is an eigenvector of the real
+Laplacian of `G` with eigenvalue `value b j`.
 
 Source: Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6). -/
 public theorem ordered_eigenpair {n b} {e : V ≃ Fin n} (h : CreationOrder G b e) (j : Fin n) :
@@ -385,11 +388,14 @@ public theorem ordered_eigenpair {n b} {e : V ≃ Fin n} (h : CreationOrder G b 
   rw [Matrix.mulVec, dotProduct, Pi.smul_apply] at eq
   rw [← eq]; apply Fintype.sum_equiv e; intro w; rw [orderedBasis_apply]; rfl
 
-/-- **Exact sorted Laplacian spectrum of a threshold graph.** At zero-based position `i`,
-the decreasing real eigenvalue is the number of original vertices of degree at least
-`i+1`. This is coordinatewise equality, including zero eigenvalues and multiplicities.
+/-- **Exact sorted Laplacian spectrum of a threshold graph.** If `G` has a creation order,
+then at every zero-based position `i` the decreasing real Laplacian eigenvalue of `G` is the
+number of vertices of degree at least `i+1`.
 
-Source: unweighted specialization of Ke et al., [Theorem 2 and Corollary 2, pp. 6–7](https://arxiv.org/pdf/2506.16839v1#page=6), ordered by conjugate degrees as in Cai et al., [§§1, 3, pp. 2, 5–6](https://arxiv.org/pdf/2607.23583v1#page=2). -/
+Source: Ke et al., [Theorem 2 and Corollary 2, pp. 6–7](https://arxiv.org/pdf/2506.16839v1#page=6),
+unweighted, for the eigenvalues in creation order, and Cai et al.,
+[§§1, 3, pp. 2, 5–6](https://arxiv.org/pdf/2607.23583v1#page=2), for the conjugate degrees.
+The identification of the sorted spectrum with the conjugate degrees is derived here. -/
 public theorem sorted_spectrum {m b} {e : V ≃ Fin m} (h : CreationOrder G b e)
     (i : Fin (Fintype.card V)) : (G.isHermitian_lapMatrix ℝ).eigenvalues₀ i =
       ((univ.filter fun v => i.val + 1 ≤ G.degree v).card : ℝ) := by
@@ -421,9 +427,9 @@ public theorem sorted_spectrum {m b} {e : V ≃ Fin m} (h : CreationOrder G b e)
   exact congrFun (List.ofFn_inj.mp sorts.symm) i
 
 omit [DecidableEq V] in
-/-- **Degree and eigenvalue at a creation step.** At every noninitial vertex, the
-associated eigenvalue is its final degree plus one if it was dominating, or its final
-degree itself if it was isolated. This is an endpoint formula on the original labels.
+/-- **Degree and eigenvalue at a creation step.** If `e` is a creation order of `G` with bits
+`b` and the vertex `v` is not in position `0`, then `value b (e v)` is the degree of `v`, plus one
+when the bit at its position is true.
 
 Source: Ke et al., [Corollary 2, p. 7](https://arxiv.org/pdf/2506.16839v1#page=7), unweighted case. -/
 public theorem value_eq_degree {n b} {e : V ≃ Fin n} (h : CreationOrder G b e) (v : V) (hv :
@@ -440,8 +446,9 @@ public theorem value_eq_degree {n b} {e : V ≃ Fin n} (h : CreationOrder G b e)
   rw [model n (e v) hv, dg]
 
 omit [DecidableEq V] in
-/-- **Degree of the last vertex in a creation order.** Its degree in a graph of order
-`n+1` is either zero or `n`, because no further insertion changes its neighborhood.
+/-- **Degree of the last vertex in a creation order.** If `e` is a creation order of `G` on
+`n + 1` vertices with bits `b`, the vertex in the last position has degree `n` when `b n` is
+true and `0` otherwise.
 
 Source: Ke et al., [equation (2), p. 2](https://arxiv.org/pdf/2506.16839v1#page=2), at the final vertex. -/
 public theorem last_degree {n b} {e : V ≃ Fin (n + 1)} (h : CreationOrder G b e) :
@@ -450,9 +457,10 @@ public theorem last_degree {n b} {e : V ≃ Fin (n + 1)} (h : CreationOrder G b 
   change (graph b (n + 1)).degree (e (e.symm (Fin.last n))) = _ at eq
   rw [e.apply_symm_apply, degree_new] at eq; exact eq.symm
 
-/-- **The exact spectrum from creation bits.** Return the Laplacian eigenvalues in
-decreasing order with multiplicity, without forming a matrix or sorting roots. For
-nonempty input the last entry is the constant-vector zero.
+/-- **The exact spectrum from creation bits.** `spectrumList b 0` is empty and
+`spectrumList b 1` is `[0]`. For `n ≥ 1`, `spectrumList b (n + 1)` is obtained from
+`spectrumList b n` by appending `0` when bit `n` is false; when it is true, by dropping the
+last entry, adding one to the others, prepending `n + 1` and appending `0`.
 
 Source: derived unweighted computation from Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), with the conjugate sequence of Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2). -/
 @[expose] public def spectrumList (b : ℕ → Bool) : ℕ → List ℕ
@@ -496,22 +504,25 @@ public theorem spectrumList_correct {n b} {e : V ≃ Fin n} (h : CreationOrder G
   apply congrArg List.ofFn; funext i
   rw [sorted_spectrum h]; exact_mod_cast count_relabel h (i.val + 1)
 
-/-- **Every Grone–Merris prefix is tight on a threshold graph.** The sum of the first
-`k` decreasing eigenvalues equals the sum of the first `k` conjugate degrees. Truncating
-the prefix also handles `k=0` and `k` beyond the order.
+/-- **Every Grone–Merris prefix is tight on a threshold graph.** If `G` has a creation order,
+then for every `k` the sum of the first `k` decreasing Laplacian eigenvalues of `G` equals the
+sum, over the first `k` positions `i`, of the number of vertices of degree at least `i+1`.
 
-Source: threshold specialization of the prefix bounds in Cai et al., [Theorem 1.1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2), via the termwise spectral formula. -/
+Source: Cai et al., [Theorem 1.1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2), for the
+prefix bounds on connected graphs. This equality, which also covers disconnected threshold
+graphs, is derived here from the termwise spectral formula. -/
 public theorem prefix_equality {n b} {e : V ≃ Fin n} (h : CreationOrder G b e) (k :
     ℕ) : (∑ i : Fin (Fintype.card V) with i.val < k, (G.isHermitian_lapMatrix ℝ).eigenvalues₀ i) =
       ∑ i : Fin (Fintype.card V) with i.val < k, ((univ.filter fun v => i.val + 1 ≤
         G.degree v).card : ℝ) := by
   simp_rw [sorted_spectrum h]
 
-/-- **Recovering exact degree frequencies from adjacent eigenvalues.** Away from the
-two ends, consecutive sorted eigenvalues differ by exactly the number of vertices with
-the intervening degree, not just by an upper bound on that number.
+/-- **Degree frequencies of a threshold graph from adjacent eigenvalues.** If `G` has a
+creation order, then for consecutive zero-based positions `i` and `j = i + 1` of its decreasing
+Laplacian spectrum, the eigenvalue at `i` minus the eigenvalue at `j` is the number of vertices
+of degree exactly `j`.
 
-Source: difference of the conjugate degrees defined in Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2), using the threshold eigenvalue formula. -/
+Source: derived here from the conjugate degrees defined in Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2), and the threshold eigenvalue formula. -/
 public theorem degree_frequency {n b} {e : V ≃ Fin n} (h : CreationOrder G b e)
     {i j : Fin (Fintype.card V)} (next : j.val = i.val + 1) :
       (G.isHermitian_lapMatrix ℝ).eigenvalues₀ i - (G.isHermitian_lapMatrix ℝ).eigenvalues₀ j =
