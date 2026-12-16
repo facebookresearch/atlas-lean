@@ -105,7 +105,7 @@ theorem jeb_neighborSet_subset_component {V : Type*} (G : SimpleGraph V)
   exact (SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj hw).symm
 
 theorem jeb_two_odd_reachable_fin {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (p q : V) (hp : Odd (G.degree p)) (_hq : Odd (G.degree q))
+    (p q : V) (hp : Odd (G.degree p))
     (hother : ∀ v, v ≠ p → v ≠ q → Even (G.degree v)) : G.Reachable p q := by
   classical
   by_contra hnr
@@ -156,7 +156,7 @@ vertices all have even degree lie in the same component (the handshake lemma app
 component). -/
 theorem jeb_two_odd_reachable {V : Type*} (H : SimpleGraph V) [SimpleGraph.LocallyFinite H]
     (hfin : H.support.Finite) (p q : V)
-    (hp : Odd (H.degree p)) (hq : Odd (H.degree q))
+    (hp : Odd (H.degree p))
     (hother : ∀ v, v ≠ p → v ≠ q → Even (H.degree v)) : H.Reachable p q := by
   classical
   set s : Set V := H.support ∪ {p, q} with hs
@@ -171,7 +171,6 @@ theorem jeb_two_odd_reachable {V : Type*} (H : SimpleGraph V) [SimpleGraph.Local
   have hreach : (H.induce s).Reachable ⟨p, hps⟩ ⟨q, hqs⟩ := by
     apply jeb_two_odd_reachable_fin (H.induce s) ⟨p, hps⟩ ⟨q, hqs⟩
     · rw [hdegeq ⟨p, hps⟩ ((H.neighborSet_subset_support p).trans hsupp)]; exact hp
-    · rw [hdegeq ⟨q, hqs⟩ ((H.neighborSet_subset_support q).trans hsupp)]; exact hq
     · intro v hvp hvq
       rw [hdegeq v ((H.neighborSet_subset_support ↑v).trans hsupp)]
       exact hother ↑v (fun h => hvp (Subtype.ext h)) (fun h => hvq (Subtype.ext h))
@@ -180,9 +179,9 @@ theorem jeb_two_odd_reachable {V : Type*} (H : SimpleGraph V) [SimpleGraph.Local
 
 theorem jeb_two_odd_reachable_of_edgeSet {V : Type*} (H : SimpleGraph V)
     [SimpleGraph.LocallyFinite H] [Fintype H.edgeSet] (p q : V)
-    (hp : Odd (H.degree p)) (hq : Odd (H.degree q))
+    (hp : Odd (H.degree p))
     (hother : ∀ v, v ≠ p → v ≠ q → Even (H.degree v)) : H.Reachable p q :=
-  jeb_two_odd_reachable H (jeb_support_finite_of_edgeSet H) p q hp hq hother
+  jeb_two_odd_reachable H (jeb_support_finite_of_edgeSet H) p q hp hother
 
 theorem jeb_jce_nbr_inj (v : Site 2) : Function.Injective (jce_nbr v) := by
   intro i j h
@@ -311,8 +310,8 @@ theorem jeb_reachable_of_closedContour (H : SimpleGraph (Site 2))
     [SimpleGraph.LocallyFinite H] [Fintype H.edgeSet] (hsub : H ≤ hypercubicLattice 2)
     (p q : Site 2) (hpq : (hypercubicLattice 2).Adj p q) (hnpq : s(p, q) ∉ H.edgeSet)
     (hcc : jce_ClosedContour (insert (s(p, q)) H.edgeSet)) : H.Reachable p q := by
-  obtain ⟨hp, hq, hother⟩ := jeb_degree_data_of_closedContour H hsub p q hpq hnpq hcc
-  exact jeb_two_odd_reachable_of_edgeSet H p q hp hq hother
+  obtain ⟨hp, -, hother⟩ := jeb_degree_data_of_closedContour H hsub p q hpq hnpq hcc
+  exact jeb_two_odd_reachable_of_edgeSet H p q hp hother
 
 theorem jeb_contourSet_eq (H : SimpleGraph (Site 2)) [Fintype H.edgeSet] (p q f0 g0 : Site 2)
     (hshared : sharedPrimalEdge f0 g0 = s(p, q)) :
