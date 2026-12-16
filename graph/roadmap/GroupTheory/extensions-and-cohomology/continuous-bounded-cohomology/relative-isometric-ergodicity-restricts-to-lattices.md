@@ -11,11 +11,11 @@ Let $G$ be a locally compact second countable [topological group](../../../Topol
 
 ## Proof depends on
 
-None.
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion
 
-- Define Lebesgue $G$-spaces for a locally compact second countable group $G$ (used without definition in Bader–Furman, Section 2).
+- Define a *Lebesgue $G$-space* as a standard Borel space $X$ with a $G$-action for which $G\times X\to X$ is Borel, together with a Borel [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) $m$ on $X$ that is quasi-invariant, that is, $g_*m$ and $m$ have the same null sets for every $g\in G$ (Bader and Furman, 2014, Section 2, arXiv p. 2).
 
 ## Sources
 
