@@ -5,11 +5,11 @@ Let $1<p<\infty$, let $u\in M^{1,p}(\mathbb R^n)$ be real valued, and fix any $g
 ## Depends on
 
 - [The infimum norm of two-point controls](the-infimum-norm-of-two-point-controls.md)
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
-- [Normed vector space](../normed-space.md): the reverse triangle inequality for the real norm gives $\bigl||u(x)|-|u(y)|\bigr|\le |u(x)-u(y)|$ for every pair. Thus the original bound works off the original null set.
+- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): the reverse triangle inequality for the real norm gives $\bigl||u(x)|-|u(y)|\bigr|\le |u(x)-u(y)|$ for every pair. Thus the original bound works off the original null set.
 
 ## Sources
 
