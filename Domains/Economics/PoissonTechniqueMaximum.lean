@@ -66,7 +66,7 @@ private theorem poissonWeightedSum (a c : ℝ) :
 /-- The probability that the running maximum lies below `q` splits over the values of `N`
 into Poisson weights times powers of the one-sample probability. -/
 private theorem measure_Xstar_le_eq_tsum
-    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (M : ℝ≥0) (N : Ω → ℕ) (X : ℕ → Ω → ℝ≥0)
     (ν : Measure ℝ≥0)
     (hN : HasLaw N (poissonMeasure M) μ)

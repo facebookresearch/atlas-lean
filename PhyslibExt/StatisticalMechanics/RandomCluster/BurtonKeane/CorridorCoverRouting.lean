@@ -258,7 +258,7 @@ lemma measurableSet_neighborTrifPrecursor (a₁ a₂ a₃ : Site d) :
       ((measurableSet_connected_removeSite 0 a₂ a₃).compl)
 
 lemma exists_pos_of_cover {ι : Type*} [Countable ι]
-    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     {A : Set (ConfigSpace (Sym2 (Site d)))} {B : ι → Set (ConfigSpace (Sym2 (Site d)))}
     (hsub : A ⊆ ⋃ i, B i) (hApos : 0 < μ A) : ∃ i, 0 < μ (B i) := by
   by_contra hcon
@@ -273,7 +273,7 @@ lemma exists_pos_of_cover {ι : Type*} [Countable ι]
   exact absurd (le_antisymm hle bot_le) (ne_of_gt hApos)
 
 lemma pos_of_forceOpen_preimage
-    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     (hfe : HasFiniteEnergyMerge μ) (G : Finset (Sym2 (Site d)))
     {A B : Set (ConfigSpace (Sym2 (Site d)))} (hmB : MeasurableSet B)
     (hsub : A ⊆ (fun ω => forceOpenFinset G ω) ⁻¹' B) (hApos : 0 < μ A) :
