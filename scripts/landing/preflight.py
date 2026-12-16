@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Check whether a pull request is ready for the merge queue, and optionally queue it.
 
-    python3 -I scripts/landing/preflight.py <PR> [--json] [--enqueue] [--max-age-hours H] [--max-files N]
+    python3 -I scripts/landing/preflight.py <PR> [--merge-task PR] [--json] [--enqueue] [--max-files N]
         [--git-dir DIR]
 
 Run main's copy, from a clean checkout of upstream main, never the copy on a pull request's branch:
 a pull request may change this script, and it runs with your GitHub token. `-I` keeps Python from
-importing modules from the script's directory or the environment. Its git commands ignore your
-global git configuration: a proxy must come from the environment (https_proxy). When this file differs from
-main's copy, or cannot be checked against it, it does not queue.
+importing modules from the script's directory or the environment; it loads merge_areas.py from its own
+folder by path. Its git commands ignore your global git configuration: a proxy must come from the environment
+(https_proxy). When this file or merge_areas.py differs from main's copy, or cannot be checked against it, it does
+not queue.
 
 It prints READY or NOT READY, the reason for each failed check, and what to do next. It only reads,
 unless --enqueue is given: then it queues the pull request with GitHub's `enqueuePullRequest`, pinned
@@ -25,7 +26,9 @@ of those groups fail until GitHub removes it, which it does only once every entr
 merged. Each removal restarts every build behind it. The checks, in order:
 
 1. State: the pull request is open, targets main, is not a draft, is not queued already, and GitHub
-   has found it mergeable.
+   has found it mergeable; its author is an onboarded contributor, one main's CODEOWNERS names (checked
+   with the reviews), and it changes nothing under .github/, which lands by the maintainers' push alone
+   (docs/infra/merging.md), by its own diff or by any merge the queue may make of it.
 2. Reviews: an approval counts when it is at the exact head and its author has write access to the
    repository and is a code owner of every changed path that main's CODEOWNERS covers, as GitHub
    counts code owners; for a pull request that changes no covered path, an approval by someone with
@@ -38,25 +41,21 @@ merged. Each removal restarts every build behind it. The checks, in order:
    does anyone who wrote one of its commits. A `[bot]` login is shared by every workflow that posts
    as it, so its approval counts for nothing: it neither approves nor clears a change request, while
    each of its change requests blocks until it is dismissed.
-3. Required checks: every check that main's rules require passed on the head, in its latest run,
-   reported by the app the rules name. Advisory checks are never waited for; a failed one is a
-   warning.
-4. Freshness: the checkout log of the CI run behind the head's `build` names the main commit it
-   merged the head into. That commit must contain the newest main commit to change lean-toolchain,
-   lake-manifest.json or lakefile.toml. No queued pull request ahead may change those files, and the
-   run must be less than --max-age-hours old (6 by default). Otherwise, merge main into the branch,
-   wait for CI, and ask for an approval of the new head.
-5. Conflicts: main, then the head of every queued pull request in queue order, then this one,
+3. Required checks: every check that main's rules require and pull requests run (guard) passed on the
+   head, in its latest run, reported by the app the rules name. CI skips the others on pull requests
+   (MERGE_GROUP_ONLY): their results at the head count for nothing, and the merge group runs every
+   required check and decides. Advisory checks are never waited for; a failed one is a warning.
+4. Conflicts: main, then the head of every queued pull request in queue order, then this one,
    merged with `git merge-tree --write-tree` the way the queue builds its merge groups. A queued
    pull request that conflicts with the entries ahead of it is left out, as the queue removes it.
    But it stays if the entries it conflicts with leave first, and the entries behind then merge on
    top. So this one must also merge with the queue without each combination of those entries'
    blockers. The check fails for a left-out entry that no such queue keeps, and when the search for
    those blockers, or the distinct queues without them (at most 31), would exceed its bound.
-6. Duplicate declarations: the public names that merging this pull request adds to, or moves
+5. Duplicate declarations: the public names that merging this pull request adds to, or moves
    into, a file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt.
-   - Such a name counts when the merged tree also declares it in a file that main changed since the
-     CI run, or that a queued pull request changes, or twice in one file.
+   - Such a name counts when the merged tree also declares it in a file that main changed since its
+     merge base with the head, or that a queued pull request changes, or twice in one file.
    - Names are qualified with their enclosing namespaces. In a `module` file only public
      declarations count.
    - It reads the merge onto the whole queue. If the pull request conflicts with an entry, it reads
@@ -77,47 +76,37 @@ merged. Each removal restarts every build behind it. The checks, in order:
      Lean names them from the elaborated terms; a clash there is rare, and the merge group's build
      reports it.
    - CI imports those libraries together, so a name declared twice fails the merge group that
-     brings in the second. The CI run's own build already compared the head with main up to its
-     base.
-7. The code behind the required checks: every file that is not data (see is_check_code). A pull
+     brings in the second.
+6. The code behind the required checks: every file that is not data (see is_check_code). A pull
    request that changes one, or this script, needs a maintainer's hand check: the checks may run or
-   read it, and its runs used its own copy. A run that used other code than main has, or than a
-   queued pull request ahead brings, is stale (part of 4). The content listed in DATA (the taxonomy,
+   read it, and its runs used its own copy. The content listed in DATA (the taxonomy,
    the wiki and mathgraph maps, the card-move ledger, the blueprint's pages and links),
    documentation and Lean modules are data: the merge group checks them with the rest, so a
    change to them, by the pull request, on main or in the queue, counts for neither. Nothing is
    traced, and anything unlisted counts as code: it fails closed.
+7. The merge task, with --merge-task, which --enqueue needs (docs/infra/merging.md#merge-tasks; merge_task): it
+   is open, opened less than 24 hours ago by the login whose token runs preflight, whom main's CODEOWNERS names,
+   from a head branch that names its areas; GitHub's search lists it, and no live merge task opened before it names
+   one of them; and every path that landing the pull request changes, by its own diff or by its merges into main and
+   onto the queue ahead, lies in those areas, as main's .github/merge-areas.json maps them. --enqueue checks the merge
+   task again right before it queues.
 
---only CHECKS runs the state check and the named ones alone (reviews, checks, freshness, conflicts,
-duplicates, workflows, and heavy-rebuild for that warning), reading only what they need. `--only
-conflicts` reads the pull request and the queue in one GraphQL request, plus the sizes of any files
-a cold clone must download. The duplicate check also reads the head's check runs and its CI run, and
-once per job its checkout log, which is kept: which names a merge gives that CI did not build
-depends on the main its passing build merged it into, so without that it fails. A partial verdict
+--only CHECKS runs the state check and the named ones alone (reviews, checks, conflicts, duplicates,
+workflows), reading only what they need. `--only conflicts` reads the pull request and the queue in
+one GraphQL request, plus the sizes of any files a cold clone must download. A partial verdict
 covers its checks, never says to queue, and --enqueue refuses it.
 
-Evidence that cannot be read never passes. That covers the CI run's log, main's rules, a queue of
-more than 500 entries, more than ten pages of reviews or checks, and a main that changed more than
-3,000 library files since the CI run. Each makes its check fail or the run stop.
+Evidence that cannot be read never passes. That covers main's rules, a queue of more than 500 entries,
+more than ten pages of reviews or checks, and a main that changed more than 3,000 library files since
+the head's merge base. Each makes its check fail or the run stop.
 
-Warnings do not block. They advise queueing at a quiet hour, when few entries would rebuild behind a
+Warnings do not block. They advise queueing when the queue is short, so that few entries rebuild behind a
 failure. They cover:
 - a change to a hub module, one that about 1,900 modules import;
 - a change to a module that takes minutes to build;
 - more than --max-files changed files (50 by default);
 - a change to the pins or to a workflow;
-- failed advisory checks;
-- a heavy rebuild: a CI run over 45 minutes, or over three times the median of recent ones, which every
-  merge group behind it repeats.
-
-Why 6 hours. Of the 322 pull requests that landed on 23 November 2026 between 06:00 and 20:00 UTC:
-- 75% were last queued within 2.7 hours of the push of their final head, so the limit leaves the
-  usual flow alone;
-- 72 were last queued more than 6 hours after it, nearly all of them work pushed overnight;
-- main took about 140 merges in 6 hours (23 an hour that day);
-- one head was queued behind the v4.36.0 bump with CI from the day before.
-Refreshing a head costs a CI run of 10 to 15 minutes and a new approval. An entry that breaks the
-build in the queue makes every merge group behind it fail until it is removed.
+- failed advisory checks.
 
 GitHub is read with GH_TOKEN or GITHUB_TOKEN. Without them it uses `gh auth token`, else the active
 github.com account in gh's hosts.yml.
@@ -130,11 +119,10 @@ either changed. Runs on different machines can still race in the seconds between
 enqueue.
 
 It needs git 2.45 or later and network access to github.com; set https_proxy if your network needs a
-proxy. A full check makes about 12 requests to GitHub's API, --only conflicts one, and --only
-duplicates,conflicts three once its CI log is kept (five before), plus the sizes of files a cold
-clone downloads; it prints how many. Beside the clone, a cache keeps what cannot change between runs (blob sizes, the
-merge of two commits, so the merges of main and the queue ahead serve every run until either moves)
-and main's rules for 10 minutes, which --enqueue reads again.
+proxy. A full check makes about 10 requests to GitHub's API, --merge-task four more and one per merge task
+found, --only conflicts one, plus the sizes of files a cold clone downloads; it prints how many. Beside the clone,
+a cache keeps what cannot change between runs (blob sizes, the merge of two commits, so the merges of main and the
+queue ahead serve every run until either moves) and main's rules for 10 minutes, which --enqueue reads again.
 """
 from __future__ import annotations
 
@@ -146,12 +134,11 @@ import datetime as dt
 import fnmatch
 import hashlib
 import http.client
+import importlib.util
 import json
-import math
 import os
 import re
 import shlex
-import statistics
 import subprocess
 import sys
 import time
@@ -163,12 +150,9 @@ from pathlib import Path
 REPO = "facebookresearch/atlas-lean"
 API = "https://api.github.com"
 PIN_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
-CI_CHECK = "build"
-CI_WORKFLOW = ".github/workflows/ci.yml"
-# The job of CI_WORKFLOW that, on a pull request, decides whether CI_CHECK runs (scripts/ci_scope.py). Only a
-# pull_request run of CI_WORKFLOW may skip CI_CHECK, which then counts as passed; the skipped job has no log,
-# so this job's checkout of the same merge commit says which main CI merged the head into.
-SCOPE_JOB = "decide which checks to run"
+# The required checks that CI skips on pull requests and runs in merge groups (docs/infra/github-ci.md): their
+# results at a pull request's head count for nothing, neither passed nor failed, and the merge group decides.
+MERGE_GROUP_ONLY = ("repository integrity", "build", "check the graph", "source-diagnostics")
 ACTIONS_APP_ID = 15368  # GitHub Actions
 # Who may approve a pull request: the rule that summarize_reviews applies, mechanically.
 APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
@@ -215,15 +199,9 @@ CO_AUTHOR_LINE = re.compile(r"\s*co-authored-by\b", re.I)
 # with any blank space around them.
 CO_AUTHOR = re.compile(r"\s*co-authored-by\s*:[^<>@]*<\s*(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)"
                        r"@users\.noreply\.github\.com\s*>\s*", re.I)
-DEFAULT_MAX_AGE_HOURS = 6.0
-# A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
-# the pull request includes its changes, so each waits for that rebuild and does it again.
-HEAVY_BUILD_MINUTES = 45
-HEAVY_BUILD_FACTOR = 3
-BUILD_SAMPLE = 20
 # The checks that --only can select. `state` always runs: the others mean nothing for a closed or queued
-# pull request. `heavy-rebuild` is the advisory warning about a long CI run.
-CHECKS = ("reviews", "checks", "freshness", "conflicts", "duplicates", "workflows", "heavy-rebuild")
+# pull request.
+CHECKS = ("reviews", "checks", "conflicts", "duplicates", "workflows")
 RULES_TTL = 600  # seconds that main's rules are kept between runs, except before an enqueue
 DEFAULT_MAX_FILES = 50
 MAX_QUEUE_PAGES = 5  # of 100 entries
@@ -387,7 +365,7 @@ class GitHub:
         raise AssertionError("unreachable")
 
     def get(self, path: str):
-        if path in self.read_once:  # the provenance check, the CI run and the timing read the same runs
+        if path in self.read_once:  # the provenance checks of several required checks read the same runs
             return self.read_once[path]
         with self._open("GET", API + path) as response:
             value = json.load(response)
@@ -414,23 +392,6 @@ class GitHub:
         """Run a query; pass attempts=1 for a mutation, which must not be sent twice."""
         with self._open("POST", API + "/graphql", {"query": query, "variables": variables}, attempts) as response:
             return json.load(response)
-
-    def read_log(self, job_id: int, pattern: re.Pattern, max_bytes: int = 4 << 20) -> re.Match | None:
-        """Search a job's log for `pattern`, reading only as far as its first match."""
-        with self._open("GET", f"{API}/repos/{self.repo}/actions/jobs/{job_id}/logs") as response:
-            text, read = "", 0
-            while read < max_bytes:
-                chunk = response.read(1 << 16)
-                if not chunk:
-                    break
-                read += len(chunk)
-                text += chunk.decode("utf-8", errors="replace")
-                found = pattern.search(text)
-                if found:
-                    return found
-                text = text[-4096:]
-        return None
-
 
 _READ_ONCE = re.compile(r"^/repos/[^/]+/[^/]+/actions/(?:runs|jobs)/\d+$")
 
@@ -668,31 +629,43 @@ def path_owners(rules: list[tuple[re.Pattern, tuple[str, ...]]], path: str) -> t
     return found
 
 
-def code_owners(gh: "GitHub", number: int, main: str, changed: int | None) -> dict:
-    """The code owners of each path the pull request changes, as main's CODEOWNERS names them (the first of
-    CODEOWNERS_FILES that main has): none for a path that no line covers or whose line names no one. With `file` the
-    CODEOWNERS file read (None if main has none), `unowned` the paths without code owners, and `listed_in_part`
-    whether GitHub listed fewer files than the pull request changes (`changed`), or as many as it lists, so that some
-    paths may be missing."""
-    text, found = None, None
+def file_at(gh: "GitHub", name: str, main: str) -> str | None:
+    """The text of the file `name` at `main`, from GitHub's contents API; None when main has no such file."""
+    try:
+        answer = gh.get(f"/repos/{gh.repo}/contents/{name}?ref={main}")
+    except Failure as error:
+        if FILE_ABSENT.match(str(error)):  # absent at main; any other 404 fails the check
+            return None
+        raise
+    if not isinstance(answer, dict) or answer.get("type") != "file" or answer.get("encoding") != "base64":
+        raise Failure(f"GitHub's answer for {name} at {short(main)} is not a file's base64 content")
+    return base64.b64decode(answer.get("content") or "").decode("utf-8")
+
+
+def main_codeowners(gh: "GitHub", main: str) -> tuple[str | None, list[tuple[re.Pattern, tuple[str, ...]]], list[str]]:
+    """main's CODEOWNERS, the first of CODEOWNERS_FILES that main has (None if none), its rules, and the logins it lists
+    as owners anywhere, teams and email addresses aside."""
     for name in CODEOWNERS_FILES:
-        try:
-            answer = gh.get(f"/repos/{gh.repo}/contents/{name}?ref={main}")
-        except Failure as error:
-            if FILE_ABSENT.match(str(error)):  # that candidate is absent at main; any other 404 fails the check
-                continue
-            raise
-        if not isinstance(answer, dict) or answer.get("type") != "file" or answer.get("encoding") != "base64":
-            raise Failure(f"GitHub's answer for {name} at {short(main)} is not a file's base64 content")
-        text, found = base64.b64decode(answer.get("content") or "").decode("utf-8"), name
-        break
-    rules = codeowners_rules(text) if text is not None else []
+        text = file_at(gh, name, main)
+        if text is not None:
+            rules = codeowners_rules(text)
+            return name, rules, sorted({o for _, who in rules for o in who if "/" not in o and "@" not in o},
+                                       key=str.casefold)
+    return None, [], []
+
+
+def code_owners(gh: "GitHub", number: int, main: str, changed: int | None, codeowners: tuple | None = None) -> dict:
+    """The code owners of each path the pull request changes, as main's CODEOWNERS names them (main_codeowners, or
+    `codeowners` when read already):
+    none for a path that no line covers or whose line names no one. With `file` the CODEOWNERS file read (None if main
+    has none), `unowned` the paths without code owners, and `listed_in_part` whether GitHub listed fewer files than the
+    pull request changes (`changed`), or as many as it lists, so that some paths may be missing."""
+    # `logins`, the owners CODEOWNERS lists anywhere, have write access when GitHub will not say
+    # (repository_permissions).
+    found, rules, logins = codeowners or main_codeowners(gh, main)
     listed = gh.paged(f"/repos/{gh.repo}/pulls/{number}/files", max_pages=LISTED_FILES // 100)
     paths = sorted({p for f in listed for p in (f.get("filename"), f.get("previous_filename")) if p})
     owners, unowned = {}, []
-    # The logins CODEOWNERS lists as owners anywhere (teams and email addresses aside): write access when GitHub will
-    # not say (repository_permissions).
-    logins = sorted({o for _, who in rules for o in who if "/" not in o and "@" not in o}, key=str.casefold)
     for path in paths:
         named = path_owners(rules, path)
         if not named:
@@ -805,15 +778,6 @@ def summarize_reviews(reviews: list[dict], head: str | None = None, author: str 
 
 
 DETAILS_URL = re.compile(r"/actions/runs/(\d+)/job/(\d+)")
-
-
-def job_of(gh: GitHub, job_id: int, run_id: int, name: str) -> bool:
-    """Whether GitHub lists job `job_id`, named `name`, under workflow run `run_id`."""
-    try:
-        job = gh.get(f"/repos/{gh.repo}/actions/jobs/{job_id}")
-    except Failure:
-        return False  # a job it cannot read proves nothing
-    return job.get("run_id") == run_id and job.get("name") == name
 
 
 _YAML_KEY = re.compile(r"""\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+)):(?:\s+(.*?))?\s*$""")
@@ -970,13 +934,10 @@ def is_check_code(path: str, mode: str | None = None) -> bool:
     closed: at worst a hand check or a refresh, never a change to the checks that nobody vouched for.
 
     The difference is who can vouch for a change. A pull request's runs use its own copy of the code
-    that checks it, so a change to that code needs a maintainer, and a run that used older code than
-    main has is stale. Data is content that the checks check: the pull request's own run checked its
-    copy, and the merge group checks the combination with main and the queue ahead, so a change to it,
-    by the pull request, on main or in the queue, is no reason for a hand check or a new CI run. Most
-    pull requests change only data (a proof renames its taxonomy key), and main changes it with almost
-    every merge. The pins (lean-toolchain, lake-manifest.json, lakefile.toml) also have their own
-    check (see compute)."""
+    that checks it, so a change to that code needs a maintainer. Data is content that the checks check:
+    the merge group checks the combination with main and the queue ahead, so a change to it, by the
+    pull request, on main or in the queue, is no reason for a hand check. Most pull requests change
+    only data (a proof renames its taxonomy key), and main changes it with almost every merge."""
     return is_code_kind(path, mode) or not is_data(path)
 
 
@@ -1075,30 +1036,11 @@ class Provenance:
         return None, "none"
 
 
-def scoped_skip(check: dict, provenance: Provenance | None, runs: list[dict] = ()) -> bool:
-    """Whether a check run is CI_CHECK skipped by a pull_request run of CI_WORKFLOW (see SCOPE_JOB), the one
-    skip of a required check that counts as passed: among `runs`, that run's SCOPE_JOB succeeded (a run
-    cancelled before it decided may leave the build skipped too). Without a provenance to read the run,
-    it is not."""
-    found = DETAILS_URL.search(check.get("details_url") or "")
-    if (check.get("name") != CI_CHECK or check.get("status") != "completed" or check.get("conclusion") != "skipped"
-            or (check.get("app") or {}).get("id") != ACTIONS_APP_ID or not found or provenance is None):
-        return False
-    decided = any(r.get("name") == SCOPE_JOB and (r.get("app") or {}).get("id") == ACTIONS_APP_ID
-                  and r.get("status") == "completed" and r.get("conclusion") == "success"
-                  and (m := DETAILS_URL.search(r.get("details_url") or "")) and m.group(1) == found.group(1)
-                  for r in runs)
-    if not decided:
-        return False
-    run = provenance.run(int(found.group(1))) or {}
-    return run.get("event") == "pull_request" and (run.get("path") or "").split("@", 1)[0] == CI_WORKFLOW
-
-
 def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict] | None = None,
                      provenance: Provenance | None = None) -> dict:
-    """The latest run of each required check from the app that must report it, skipping the runs of other
-    pull requests (see Provenance), and the failed advisory checks. A latest run that cannot be tied to
-    this pull request counts as not passed."""
+    """The latest run of each required check that pull requests run (not MERGE_GROUP_ONLY) from the app that must
+    report it, skipping the runs of other pull requests (see Provenance), and the failed advisory checks. A latest
+    run that cannot be tied to this pull request counts as not passed."""
     latest: dict = {}
     for run in runs:
         for key in (run.get("name"), (run.get("name"), (run.get("app") or {}).get("id"))):
@@ -1107,6 +1049,14 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
     result = []
     for check in required:
         context, app_id = check["context"], check.get("integration_id")
+        if context in MERGE_GROUP_ONLY:  # skipped on pull requests: the merge group runs it
+            continue
+        if context == "guard":  # bump-guard.yml's run alone: no other app's check named guard
+            if app_id not in (None, ACTIONS_APP_ID):
+                result.append({"name": context, "status": "unknown", "conclusion": None, "url": None,
+                               "conflict": f"main's rules pin guard to app {app_id}, not GitHub Actions"})
+                continue
+            app_id = ACTIONS_APP_ID
         candidates = [r for r in runs if r.get("name") == context and
                       (not app_id or (r.get("app") or {}).get("id") == app_id)]
         if provenance is None:
@@ -1115,16 +1065,14 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
             run, whose = provenance.latest(candidates)
         if run and whose == "unknown":  # its outcome still counts against it; only a pass needs tying
             result.append({"name": context, "status": run.get("status"), "conclusion": run.get("conclusion"),
-                           "provenance": "unknown", "url": run.get("html_url") or run.get("details_url"),
-                           "scoped": scoped_skip(run, provenance, runs)})  # a skip that passes, as untied as a pass
+                           "provenance": "unknown", "url": run.get("html_url") or run.get("details_url")})
             continue
         if run:
             found = DETAILS_URL.search(run.get("details_url") or "")
             result.append({"name": context, "status": run.get("status"), "conclusion": run.get("conclusion"),
                            "run": int(found.group(1)) if found else None,
                            "url": run.get("html_url") or run.get("details_url"),
-                           "started_at": run.get("started_at"), "completed_at": run.get("completed_at"),
-                           "scoped": scoped_skip(run, provenance, runs)})
+                           "started_at": run.get("started_at"), "completed_at": run.get("completed_at")})
             continue
         # A commit status names no app, so it can only stand in for a check that requires none.
         status = None if app_id else next((s for s in statuses or [] if s.get("context") == context), None)
@@ -1138,97 +1086,6 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
     advisory_failed = sorted({run["name"] for key, run in latest.items() if isinstance(key, str)
                               and key not in covered and run.get("conclusion") in ("failure", "timed_out")})
     return {"required": result, "advisory_failed": advisory_failed}
-
-
-CHECKOUT_MERGE = re.compile(r"HEAD is now at [0-9a-f]+ Merge ([0-9a-f]{40}) into ([0-9a-f]{40})")
-
-
-def ci_run(gh: GitHub, runs: list[dict], head: str, number: int | None = None, base_ref: str = "main",
-           provenance: Provenance | None = None, cache: "Cache | None" = None) -> dict | None:
-    """The CI run behind the head's latest `build` check that is not another pull request's: when it
-    ran, how its build ended, and on which main it merged the head. The run is read every time (which
-    pull requests it lists can change); what a finished job is and what its checkout log says cannot,
-    so `cache` keeps those."""
-    builds = [r for r in runs if r.get("name") == CI_CHECK and (r.get("app") or {}).get("id") == ACTIONS_APP_ID]
-    if provenance is None:
-        build, whose = max(builds, key=lambda r: r.get("id") or 0, default=None), "ours"
-    else:
-        build, whose = provenance.latest(builds)
-    if not build:
-        return None
-    if whose == "unknown":
-        return {"run_id": None, "created_at": None, "base": None,
-                "base_error": "its latest build cannot be tied to this pull request"}
-    found = DETAILS_URL.search(build.get("details_url") or "")
-    if not found:
-        return {"run_id": None, "created_at": None, "base": None, "base_error": "the build check names no run"}
-    run_id, job_id = int(found.group(1)), int(found.group(2))
-    run = (provenance.run(run_id) if provenance else None) or gh.get(f"/repos/{gh.repo}/actions/runs/{run_id}")
-    info = {"run_id": run_id, "job_id": job_id, "created_at": run.get("created_at"),
-            "attempt": run.get("run_attempt"), "event": run.get("event"), "url": run.get("html_url"),
-            "conclusion": build.get("conclusion") if build.get("status") == "completed" else None,
-            "base": None, "base_error": None}
-    if run.get("path") != CI_WORKFLOW or run.get("event") != "pull_request" or run.get("head_sha") != head:
-        info["base_error"] = (f"its run was {run.get('path')} for {run.get('event')} on "
-                              f"{short(run.get('head_sha'))}, not {CI_WORKFLOW} for this head")
-        return info
-    def member(job: int, name: str, done: bool) -> tuple[bool, dict | None]:
-        """Whether `job` is the `name` job of the run, and what is kept of it: a finished job's run and name
-        cannot change, nor what its log says."""
-        kept = cache.get(f"job:{gh.repo}:{job}") if cache is not None and done else None
-        if isinstance(kept, dict) and kept.get("run") == run_id and kept.get("name") == name:
-            return True, kept
-        return job_of(gh, job, run_id, name), None
-    finished = build.get("status") == "completed"
-    is_build, kept = member(job_id, CI_CHECK, finished)
-    if not is_build:
-        info["base_error"] = f"its job {job_id} is not the {CI_CHECK} job of run {run_id}"
-        return info
-    log_job, log_name, log_done = job_id, CI_CHECK, finished  # the job whose checkout says which main it merged
-    if build.get("conclusion") == "skipped":  # no log: the job that skipped it checked out the same merge
-        if cache is not None and finished and kept is None:
-            cache.put(f"job:{gh.repo}:{job_id}", {"run": run_id, "name": CI_CHECK})  # no log, no merge to keep
-        scopes = sorted(((int(m.group(2)), r.get("status") == "completed") for r in runs if r.get("name") == SCOPE_JOB
-                         and (r.get("app") or {}).get("id") == ACTIONS_APP_ID
-                         and (m := DETAILS_URL.search(r.get("details_url") or "")) and int(m.group(1)) == run_id),
-                        reverse=True)
-        is_scope, kept = member(scopes[0][0], SCOPE_JOB, scopes[0][1]) if scopes else (False, None)
-        if not is_scope:
-            info["base_error"] = f"its {CI_CHECK} job was skipped, and run {run_id} has no {SCOPE_JOB} job to read"
-            return info
-        log_job, log_name, log_done = scopes[0][0], SCOPE_JOB, scopes[0][1]
-    associated = run.get("pull_requests") or []  # empty for a fork: GitHub does not say whose run it is
-    if associated and number is not None:
-        tested = {(pr.get("base") or {}).get("ref") for pr in associated if pr.get("number") == number}
-        if not tested:
-            others = ", ".join(f"#{pr.get('number')}" for pr in associated)
-            info["base_error"] = f"its run is for {others}, not this pull request"
-            return info
-        also = [f"#{pr.get('number')}" for pr in associated if pr.get("number") != number]
-        if also:  # pull requests with the same head: GitHub lists them all
-            info["base_error"] = f"its run also lists {', '.join(also)}, so which pull request it ran for is unknown"
-            return info
-        if tested != {base_ref}:  # it ran before the pull request was retargeted
-            info["base_error"] = f"its run tested it against {', '.join(sorted(map(str, tested)))}, not {base_ref}"
-            return info
-    if isinstance(kept, dict) and "merge" in kept:
-        merged = kept["merge"]
-    else:
-        try:
-            match = gh.read_log(log_job, CHECKOUT_MERGE)
-        except Failure as error:
-            info["base_error"] = f"its log could not be read ({error})"
-            return info
-        merged = list(match.groups()[:2]) if match else None
-        if cache is not None and log_done and merged:  # what a log did not say may yet be read
-            cache.put(f"job:{gh.repo}:{log_job}", {"run": run_id, "name": log_name, "merge": merged})
-    if not merged:
-        info["base_error"] = "its log names no merge commit"
-    elif merged[0] != head:
-        info["base_error"] = f"its checkout merged {short(merged[0])}, not the head"
-    else:
-        info["base"] = merged[1]
-    return info
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2901,8 +2758,7 @@ def head_changes(git: Git, main: str, heads: list[str], lean: bool = True) -> di
 def _chain(git: Git, main: str, entries: list[dict], leave: frozenset = frozenset()) -> dict:
     """Merge the queued heads onto main in order, as the queue builds its merge groups, without the
     entries numbered in `leave`. An entry that conflicts with the merge of those ahead is left out."""
-    tip, merged, skipped, tips, flags, pins = main, [], [], [], [], {}
-    tip_pins = git.root_oids(main, PIN_FILES)
+    tip, merged, skipped, tips, flags = main, [], [], [], []
     for entry in entries:
         if entry["number"] in leave:
             continue
@@ -2916,12 +2772,7 @@ def _chain(git: Git, main: str, entries: list[dict], leave: frozenset = frozense
         flags.append(dict(record, clean=True))
         merged.append(f"#{entry['number']}")
         tips.append((record, tip))
-        after = git.root_oids(tip, PIN_FILES)
-        if after != tip_pins:  # this merge changes the pins, whatever its own diff says
-            pins[entry["number"]] = sorted(path for path in set(after) | set(tip_pins)
-                                           if after.get(path) != tip_pins.get(path))
-        tip_pins = after
-    return {"tip": tip, "merged": merged, "skipped": skipped, "tips": tips, "entries": flags, "pins": pins}
+    return {"tip": tip, "merged": merged, "skipped": skipped, "tips": tips, "entries": flags}
 
 
 def _admit(git: Git, main: str, entries: list[dict], entry: dict, limit: int = 3):
@@ -2997,7 +2848,7 @@ def blocker_unions(sets: list[frozenset], limit: int) -> list[frozenset] | None:
     return sorted(first, key=lambda union: (len(first[union]), first[union]))
 
 
-def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[str, list]) -> dict:
+def simulate(git: Git, main: str, entries: list[dict], head: str) -> dict:
     """Merge main, every queued head in order, then `head`, as the queue builds merge groups.
 
     An entry that conflicts with the entries ahead of it is left out, as the queue removes it. But it
@@ -3007,36 +2858,12 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
     explored queue keeps cannot be checked, nor can any when the blocker searches would take more
     than MAX_ADMISSION_MERGES merges or the unions number more than MAX_ALTERNATIVES (the searches
     stop as soon as they do): the count of left-out entries is then `unexplored`, and
-    `unexplored_why` says which bound. Every entry whose own changes touch the pins counts, merged
-    or not."""
-    # An entry changes the pins if its own diff does, if a simulated merge of it does, or, when it
-    # merges nowhere, if its diff from any of its best merge bases with main does.
-    pin_files: dict[int, set] = {e["number"]: {path for _, _, path in changes[e["head"]]} & set(PIN_FILES)
-                                 for e in entries}
-    result = {"main": git.merge_tree(main, head), "entries": [], "candidate": None, "pin_changes_ahead": [],
-              "alternative_steps": []}
+    `unexplored_why` says which bound."""
+    result = {"main": git.merge_tree(main, head), "entries": [], "candidate": None}
     queue = _chain(git, main, entries)
     result["entries"], result["tip"] = queue["entries"], queue["tip"]
-    befores = [main] + [tip for _, tip in queue["tips"]]
-    result["steps"] = [dict(record, before=before, after=after)  # each admitted merge: what it changes, as made
-                       for (record, after), before in zip(queue["tips"], befores)]
-
-    def note_pins(chain: dict) -> None:
-        for number, paths in chain["pins"].items():
-            pin_files[number] |= set(paths)
-
-    def finish() -> dict:
-        for record, entry in queue["skipped"]:
-            for base in git.run("merge-base", "--all", main, entry["head"], check=False).stdout.split() or [main]:
-                pin_files[entry["number"]] |= {path for _, _, path in git.diff_raw(base, entry["head"], PIN_FILES)}
-        result["pin_changes_ahead"] = [dict(number=e["number"], position=e["position"],
-                                            files=sorted(pin_files[e["number"]]))
-                                       for e in entries if pin_files[e["number"]]]
-        return result
-
-    note_pins(queue)
     if not result["main"]["clean"]:
-        return finish()
+        return result
     merged = git.merge_tree(queue["tip"], head)
     candidate = dict(merged, conflicts_with=None, uncertain=[], alternatives={}, partial=None, unexplored=0)
     if not merged["clean"]:
@@ -3058,7 +2885,7 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
             candidate["unexplored"] = len(queue["skipped"])
             candidate["unexplored_why"] = ("searching for the entries they conflict with reached the "
                                            f"{MAX_ADMISSION_MERGES} merges that preflight makes for it")
-            return finish()
+            return result
         admitted = _admit(git, main, entries, entry)
         if admitted == "removed":
             continue  # it merges with no run of main and the entries ahead: the queue removes it
@@ -3072,21 +2899,14 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
                 candidate["unexplored"] = len(queue["skipped"])
                 candidate["unexplored_why"] = (f"the entries they conflict with may leave in more than the "
                                                f"{MAX_ALTERNATIVES} combinations that preflight explores")
-                return finish()
+                return result
             leaves = unions
     positions = {e["number"]: e["position"] for e in entries}
-    seen: set[tuple] = set()  # the alternative merges recorded
     for leave in leaves:
         alternative = _chain(git, main, entries, leave)
-        note_pins(alternative)
         kept = [n for n, needed in blockers.items() if needed <= leave and f"#{n}" in alternative["merged"]]
         if not kept:
             continue  # without them, no left-out entry stays
-        befores = [main] + [tip for _, tip in alternative["tips"]]
-        for (record, after), before in zip(alternative["tips"], befores):  # each merge of that queue, too
-            if (record["number"], before, after) not in seen:
-                seen.add((record["number"], before, after))
-                result["alternative_steps"].append(dict(record, before=before, after=after))
         attempt = git.merge_tree(alternative["tip"], head)
         without = sorted(leave)
         if attempt["clean"]:
@@ -3096,12 +2916,12 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
         else:
             candidate["uncertain"].append({"number": kept[0], "position": positions[kept[0]], "kept": kept,
                                            "without": without, "files": attempt["files"]})
-    return finish()
+    return result
 
 
 def tested_names(git: Git, since: str, head: str) -> set[str] | None:
-    """The names that the head adds or moves in the tree its CI built: its merge into `since`, the
-    main commit that CI merged it into. None if that merge cannot be reproduced here."""
+    """The names that the head adds or moves: its merge into `since`, its merge base with main. None if that merge
+    cannot be reproduced here."""
     merged = git.merge_tree(since, head)
     if not merged["clean"]:
         return None
@@ -3166,7 +2986,7 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
         return on_main[name] > before[name]
     for merge in merges:
         mine = git.diff_raw(merge["before"], merge["after"])
-        start = main if incomplete else since  # what CI did not see: main since its base, and the queue
+        start = main if incomplete else since  # main since the merge base, and the queue
         theirs = git.diff_raw(start, merge["before"])
         final = {path: new for _, new, path in theirs}
         final.update({path: new for _, new, path in mine})
@@ -3175,7 +2995,7 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
         texts = git.blobs(oids)
         placed = placed_declarations(mine, texts, parsed)
         names = (names or set()) | {name for name in placed if not name.startswith("?")}  # by any merge
-        places = places or bool(placed)  # generated names too: what only its CI could have vouched for
+        places = places or bool(placed)  # generated names too
         for name in placed:
             if name.startswith("?gen:"):
                 _, attribute, declaration = name.split("#", 1)[0].split(":", 2)
@@ -3184,7 +3004,7 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
                                   f"a {command} with no (name := ...) in {namespace or 'the root namespace'}"
                                   if attribute == "syntax" else f"@[{attribute}] on {declaration}")
             elif tested is not None and not name.startswith("?") and name not in tested:
-                untested.add(name)  # the merge gave it a name or a visibility that its CI did not build
+                untested.add(name)  # the merge gave it a name or a visibility that the head does not
 
         def source_of(path: str, name: str | None = None) -> str | None:
             """Who put the copy of `name` in `path` there: the queued entry whose own diff adds it there,
@@ -3382,22 +3202,22 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
     found = [f for f in found if not any((f["name"][:i], f["path"], f["other_path"]) in reported
                                          for i in range(len(f["name"])) if f["name"][i] == ".")]
     if tested is None:
-        what = f"the merge of the head into {short(since)} that CI built does not merge cleanly here"
+        what = f"the merge of the head into {short(since)} does not merge cleanly here"
         incomplete = f"{incomplete}; {what}" if incomplete else what
     if untested:
         listed = ", ".join(sorted(untested)[:3]) + (" and more" if len(untested) > 3 else "")
-        what = f"merging it gives names that its CI did not build ({listed}); they were not looked up in all of main"
+        what = f"merging it gives names that the head does not add ({listed}); they were not looked up in all of main"
         incomplete = f"{incomplete}; {what}" if incomplete else what
     return {"names": len(names or ()), "places": places, "found": found, "incomplete": incomplete,
             "unpredictable": sorted(unpredictable)}
 
 
 def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
-           only: frozenset | None = None) -> dict:
+           only: frozenset | None = None, task: int | None = None) -> dict:
     """Everything the verdict depends on, read from GitHub and computed in the clone. With `only` (some of
     CHECKS), what those checks need and no more: the reviews for reviews, and nothing else when it is the
-    only one; the check runs for checks, freshness, workflows and heavy-rebuild; main's rules and workflows
-    for those; the queue's merges for freshness, conflicts, duplicates and workflows."""
+    only one; the check runs, main's rules and workflows for checks and workflows; the queue's merges for
+    conflicts, duplicates and workflows. With `task`, the merge task the pull request lands under (merge_task)."""
     def wanted(*names: str) -> bool:
         return only is None or any(name in only for name in names)
     queue = get_queue(gh, "main", number)  # the pull request comes in the same request (see QUEUE_QUERY)
@@ -3417,12 +3237,16 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
         return facts
     if not queue.get("main"):  # every check below reads that queue against that main: one snapshot
         raise Failure("GitHub's answer about the merge queue does not say which commit main is")
-    reads_runs = wanted("checks", "freshness", "workflows", "heavy-rebuild", "duplicates")
+    codeowners = main_codeowners(gh, queue["main"]) if wanted("reviews") or task is not None else None
+    if task is not None:
+        facts["merge_task"] = merge_task(gh, task, queue["main"], now or dt.datetime.now(dt.timezone.utc),
+                                         {login.casefold() for login in codeowners[2]})
+    reads_runs = wanted("checks", "workflows")
     runs = gh.paged(f"/repos/{gh.repo}/commits/{head}/check-runs", "check_runs") if reads_runs else []
     if wanted("reviews"):
         reviews = gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews")
         written = commit_writers(gh.paged(f"/repos/{gh.repo}/pulls/{number}/commits"))
-        owned = code_owners(gh, number, queue["main"], facts.get("changed_files"))
+        owned = code_owners(gh, number, queue["main"], facts.get("changed_files"), codeowners)
         approvers = {(r.get("user") or {}).get("login") or "" for r in reviews
                      if r.get("state") == "APPROVED" and r.get("commit_id") == head}
         permissions = repository_permissions(gh, [login for login in approvers if login and not is_bot(login)
@@ -3434,8 +3258,7 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
             "codeowner_logins": owned["owner_logins"]}
     if only is not None and not only - {"reviews"}:  # `--only reviews`: no clone, nothing more to read
         return facts
-    supplied = wanted("checks", "freshness", "workflows", "heavy-rebuild")  # what main's rules and workflows feed
-    required = get_required(gh, facts["base"], git.cache) if supplied else []
+    required = get_required(gh, facts["base"], git.cache) if reads_runs else []  # what main's rules feed
     statuses = None
     if wanted("checks") and any(not c["integration_id"] and c["context"] not in {r.get("name") for r in runs}
                                 for c in required):
@@ -3453,17 +3276,11 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     if reads_runs:
         workflows, unreadable = workflow_jobs(git, main)
         provenance = Provenance(gh, number, facts["base"], workflows=workflows, unreadable=unreadable)
-        facts["check_workflows"] = sorted({path for context in [c["context"] for c in required] + [CI_CHECK]
+        facts["check_workflows"] = sorted({path for context in [c["context"] for c in required]
                                            for path in workflows.get(context, ())} | unreadable)
         facts["checks"] = summarize_checks(runs, required, statuses, provenance)
-        if wanted("freshness", "workflows", "duplicates"):  # duplicates: the names its CI built
-            facts["ci"] = ci_run(gh, runs, head, number, facts["base"], provenance, git.cache)
-    if wanted("freshness", "conflicts", "duplicates", "workflows"):
+    if wanted("conflicts", "duplicates", "workflows"):
         compute(git, facts, number, head, main, only)
-    if wanted("freshness"):
-        facts["stale_checks"] = stale_checks(gh, git, main, facts["checks"]["required"], provenance, facts["base"], now)
-    if wanted("heavy-rebuild"):  # last, after every read that decides: an advisory warning's two requests
-        facts["build_time"] = build_time(gh, next((c for c in facts["checks"]["required"] if c["name"] == CI_CHECK), None))
     return facts
 
 
@@ -3492,20 +3309,6 @@ def _open_list(text: str) -> bool:
     return "[" in text and _attribute_list(text) is None
 
 
-def _update_chain(updates: list[tuple]) -> list[tuple] | None:
-    """`updates` (time, before, after) in the order main took them, linked by before and after; None
-    unless they form one chain."""
-    afters = {u[2] for u in updates}
-    starts = [u for u in updates if u[1] not in afters]
-    if len(starts) != 1:
-        return None
-    by_before = {u[1]: u for u in updates}
-    order = starts
-    while order[-1][2] in by_before and len(order) < len(updates):
-        order = order + [by_before[order[-1][2]]]
-    return order if len(order) == len(updates) else None
-
-
 def blob_sizes(gh: GitHub, oids: list[str]) -> dict[str, int | None]:
     """The size of each blob, as GitHub reports it without sending it (None if it says nothing)."""
     owner, name = gh.repo.split("/", 1)
@@ -3520,122 +3323,25 @@ def blob_sizes(gh: GitHub, oids: list[str]) -> dict[str, int | None]:
     return sizes
 
 
-def build_time(gh: GitHub, build: dict | None) -> dict | None:
-    """How long this pull request's own successful CI run took (`build`: the required check as
-    summarize_checks authenticated it, whose workflow run is read), in minutes, beside the median of the
-    last BUILD_SAMPLE successful pull request runs of that workflow: two requests. It only feeds a
-    warning: nothing here fails the run, and without the history the absolute threshold still applies."""
-    def span(start: str | None, end: str | None) -> float | None:
-        try:
-            begun, ended = parse_time(start), parse_time(end)
-        except (ValueError, TypeError, AttributeError):
-            return None
-        return (ended - begun).total_seconds() / 60 if begun and ended and ended >= begun else None
-    if not build or build.get("conclusion") != "success" or build.get("provenance") == "unknown":
-        return None
-    own, recent = span(build.get("started_at"), build.get("completed_at")), []
-    try:
-        run = gh.get(f"/repos/{gh.repo}/actions/runs/{int(build['run'])}")
-        own = span(run.get("run_started_at"), run.get("updated_at")) or own  # the whole run, as the history has it
-        workflow = (run.get("path") or "").split("@", 1)[0].rsplit("/", 1)[-1]
-        listed = gh.get(f"/repos/{gh.repo}/actions/workflows/{workflow}/runs?event=pull_request"
-                        f"&status=success&per_page={BUILD_SAMPLE}") if workflow else {}
-        recent = [m for r in (listed.get("workflow_runs") or [])[:BUILD_SAMPLE]
-                  if (m := span(r.get("run_started_at"), r.get("updated_at"))) is not None]
-    except Exception:  # an unreadable or cut answer: the history is unknown, the verdict unaffected
-        recent = []
-    if own is None:
-        return None
-    return {"minutes": own, "median": statistics.median(recent) if recent else None, "sample": len(recent)}
-
-
-def stale_checks(gh: GitHub, git: Git, main: str, required: list[dict], provenance: Provenance,
-                 base_ref: str = "main", now: dt.datetime | None = None) -> list[dict]:
-    """The required checks whose run used other code than main has now: any file that is not data (see
-    is_check_code), its workflow among them, that differs between main then and main now. Main as it was
-    when the run started comes from the repository's activity on the branch, which times every update
-    of it to the second (`time_period=day`: the last 24 hours): the state before the first update after
-    the run started, or the newest state if none came after. Updates in the very second the run started
-    leave its order open, so if code differs across them the check's freshness is unknown, as it is when
-    the run's start, its workflow or main's history cannot be read."""
-    now = now or dt.datetime.now(dt.timezone.utc)
-    out: list[tuple[int, dict]] = []  # in the order of `required`
-    runs = []
-    for index, check in enumerate(required):
-        if check.get("status") != "completed" or not check.get("run"):
-            continue
-        run = provenance.run(check["run"]) or {}
-        path = (run.get("path") or "").split("@", 1)[0]
-        if not path or not run.get("created_at"):
-            out.append((index, {"name": check["name"], "unknown": "its run does not say when it started or what it ran"}))
-            continue
-        started = parse_time(run["created_at"])
-        if started is None:
-            out.append((index, {"name": check["name"], "unknown": "its run does not say when it started or what it ran"}))
-            continue
-        runs.append((index, check, path, started))
-    updates = None
-    if runs:
-        oldest = min(started for _, _, _, started in runs)
-
-        def reaches_back(page: list) -> bool:  # newest first: past the oldest run's start, no more is needed
-            return any((t := parse_time(a.get("timestamp"))) is not None and t < oldest for a in page)
-        try:
-            updates = sorted((parse_time(a["timestamp"]), a["before"], a["after"]) for a in gh.paged(
-                f"/repos/{gh.repo}/activity?ref=refs/heads/{base_ref}&time_period=day", stop=reaches_back))
-        except (Failure, KeyError, TypeError, ValueError):
-            updates = False  # unread: nothing can be told
-    for index, check, path, started in runs:
-        if updates is False or started < now - dt.timedelta(hours=23):
-            out.append((index, {"name": check["name"], "unknown": "main's history does not cover when its run started"}))
-            continue
-        tied = [u for u in updates if u[0] == started]
-        later = [u for u in updates if u[0] > started]
-        if tied:  # its place among the updates of that second is open: main may have been at any of them
-            states = [u[1] for u in tied] + [u[2] for u in tied]
-        elif later:  # the state before the first update after it, in main's order within that second
-            first = [u for u in later if u[0] == later[0][0]]
-            order = _update_chain(first)
-            states = [order[0][1]] if order else [u[1] for u in first] + [u[2] for u in first]
-        else:  # the newest state, in main's order within its second
-            last = [u for u in updates if u[0] == updates[-1][0]] if updates else []
-            order = _update_chain(last)
-            states = [order[-1][2]] if order else [u[2] for u in last] or [main]
-
-        if not all(git.rev_parse(state) for state in states):
-            out.append((index, {"name": check["name"], "unknown": "main's history names a commit this clone does not have"}))
-            continue
-        since = [sorted(p for p, modes in git.changed(state, main).items() if is_code_change(p, modes))
-                 for state in states]  # the code main has changed since each state it may have run on
-        if any(since) and not all(since):
-            first = next(changed for changed in since if changed)[0]
-            out.append((index, {"name": check["name"], "unknown": f"main changed {first} in the second its run started"}))
-        elif since and since[0]:
-            out.append((index, {"name": check["name"], "path": since[0][0], "main": states[0]}))
-    return [entry for _, entry in sorted(out, key=lambda item: item[0])]
-
-
 SELF = "scripts/landing/preflight.py"
-
-
-def on_first_parent(git: Git, commit: str, main: str) -> bool:
-    """Whether `commit` was once main itself: it is on the first-parent history of `main`."""
-    steps = int(git.out("rev-list", "--count", "--first-parent", f"{commit}..{main}"))
-    return git.rev_parse(f"{main}~{steps}") == git.rev_parse(commit)
+AREAS_SCRIPT = "scripts/landing/merge_areas.py"
 
 
 def copy_differs(git: Git, main: str) -> bool | None:
-    """Whether this file differs from main's copy of it; None if main has none."""
-    found = git.run("rev-parse", "--verify", "--quiet", f"{main}:{SELF}", check=False)
-    on_main = found.stdout.strip()
-    if found.returncode or not on_main:
-        return None
-    return git.out("hash-object", "--", str(Path(__file__).resolve())) != on_main
+    """Whether this file, or the merge_areas.py it loads, differs from main's copy; None if main has no copy of one."""
+    differs = False
+    for name, path in ((SELF, Path(__file__)), (AREAS_SCRIPT, Path(merge_areas.__file__))):
+        found = git.run("rev-parse", "--verify", "--quiet", f"{main}:{name}", check=False)
+        on_main = found.stdout.strip()
+        if found.returncode or not on_main:
+            return None
+        differs = differs or git.out("hash-object", "--", str(path.resolve())) != on_main
+    return differs
 
 
 def compute(git: Git, facts: dict, number: int, head: str, main: str, only: frozenset | None = None) -> None:
-    """Add the facts computed in the clone against `main`, as fetched once: the queue simulation, then,
-    as `only` (see gather) asks, the code behind the checks and freshness, and duplicates."""
+    """Add the facts computed in the clone against `main`, as fetched once: the queue simulation, what landing it
+    changes, then, as `only` (see gather) asks, the code behind the checks and duplicates."""
     def wanted(*names: str) -> bool:
         return only is None or any(name in only for name in names)
     entries = [e for e in facts["queue"]["entries"] if e["number"] != number and e["head"]]
@@ -3649,44 +3355,29 @@ def compute(git: Git, facts: dict, number: int, head: str, main: str, only: froz
     facts["contains_queued"] = [e["number"] for e in entries if git.is_ancestor(e["head"], head)]
     changes = head_changes(git, main, [head] + [e["head"] for e in entries], lean=wanted("duplicates"))
     facts["files"] = [path for _, _, path in changes[head]]
-    ci = facts.get("ci") or {}
-    base = ci.get("base")
-    if base and not (git.rev_parse(base) and git.is_ancestor(base, main)):
-        ci["base_error"], ci["base"], base = f"its base {short(base)} is not on main", None, None
-    elif base and not on_first_parent(git, base, main):  # e.g. the tip of a stack's lower branch
-        ci["base_error"], ci["base"], base = (f"its base {short(base)} was never main itself (it is not on main's "
-                                              "first-parent history)"), None, None
-    pins = git.last_change(main, PIN_FILES)
-    if pins:
-        pins["in_base"] = git.is_ancestor(pins["commit"], base) if base else None
-    facts["pins"] = pins
-    if base:
-        ci["main_moved"] = int(git.out("rev-list", "--count", "--first-parent", f"{base}..{main}"))
-    simulation = simulate(git, main, entries, head, changes)
+    simulation = simulate(git, main, entries, head)
     facts["simulation"] = simulation
-    if wanted("freshness", "workflows"):
-        code_and_freshness(git, facts, entries, head, main, base, simulation)
+    # What landing it changes, in every merge the queue may make of it: onto main, the queue ahead, and each queue it
+    # may form instead (a rename there can carry its edit elsewhere).
+    landings = merges_to_read(simulation, main) + ([{"before": main, "after": simulation["main"]["tree"]}]
+                                                   if simulation["main"]["clean"] else [])
+    facts["merge_files"] = sorted({path for merge in landings for path in git.changed(merge["before"], merge["after"])})
+    if wanted("workflows"):
+        code_changes(git, facts, head, main, simulation)
     if wanted("duplicates"):
-        built = base if ci.get("conclusion") == "success" else None  # CI built that merge, and its names held
-        since = built or git.merge_base(main, head) or main
+        since = git.merge_base(main, head) or main
         merges = merges_to_read(simulation, main)
         facts["duplicates"] = find_duplicates(git, main, since, merges, entries, changes,
                                               tested_names(git, since, head) if merges else None)
-        if not built:  # the names its CI built, and main since, are unknown
-            facts["duplicates"]["ci_unknown"] = ("its CI build has not passed" if base else
-                                                 "which main its CI merged it into is unknown")
 
 
-def code_and_freshness(git: Git, facts: dict, entries: list[dict], head: str, main: str, base: str | None,
-                       simulation: dict) -> None:
-    """Whether the candidate changes any file that is not data (see is_check_code), and whether CI ran
-    other code than the merge group would run: a file that is not data and differs between the merge
-    that CI ran and the candidate merged into main, or that a queued pull request ahead changes."""
+def code_changes(git: Git, facts: dict, head: str, main: str, simulation: dict) -> None:
+    """Whether the candidate changes any file that is not data (see is_check_code), in its own diff or in its
+    merge into main."""
     merged = simulation["main"]["tree"]  # the candidate merged into main: what its merge would change
-    tested = git.merge_tree(base, head)["tree"] if base else None  # the merge that CI ran
     own = git.changed(git.merge_base(main, head) or main, head)  # its own diff, even what main has since made too
-    touched: dict[str, set[str]] = {}  # every file, with every mode it has in any view
-    for view in [git.changed(main, merged), own] + ([git.changed(base, tested)] if tested else []):
+    touched: dict[str, set[str]] = {}  # every file, with every mode it has in either view
+    for view in (git.changed(main, merged), own):
         for path, modes in view.items():
             touched.setdefault(path, set()).update(modes)
     changed = sorted(path for path, modes in touched.items() if is_code_change(path, modes))
@@ -3694,32 +3385,6 @@ def code_and_freshness(git: Git, facts: dict, entries: list[dict], head: str, ma
     facts["changed_workflows"] = [path for path in changed if path in required]  # its runs used its own copy
     facts["changed_dependencies"] = [path for path in changed if path not in required]
     facts["changes_self"] = SELF in touched
-    facts["stale_workflows"] = sorted(  # main changed it after CI ran: CI ran older code than the merge would
-        path for path, modes in git.changed(tested, merged).items() if is_code_change(path, modes)) if tested else []
-    facts["workflows_ahead"], listed = [], set()  # each merge the queue makes, or one it may make instead
-    for step in (simulation.get("steps") or []) + (simulation.get("alternative_steps") or []):
-        for path, modes in sorted(git.changed(step["before"], step["after"]).items()):
-            if is_code_change(path, modes) and (step["number"], path) not in listed:
-                listed.add((step["number"], path))
-                facts["workflows_ahead"].append({"number": step["number"], "position": step["position"], "path": path})
-    candidate = simulation.get("candidate") or {}
-    tips = [simulation.get("tip")] + [a["base"] for a in (candidate.get("alternatives") or {}).values()] \
-        + [(candidate.get("partial") or {}).get("base")]  # every queue ahead the merge group may have
-    named = {a["path"] for a in facts["workflows_ahead"]}
-    for tip in [t for t in tips if t]:
-        for path, modes in git.changed(main, tip).items():
-            if path not in named and is_code_change(path, modes):
-                facts["workflows_ahead"].append({"number": None, "position": None, "path": path})
-                named.add(path)
-    # Every tree the merge group may test, against the merge that CI ran: code that differs and that neither main
-    # since then nor the queue explains is what the merge itself makes of it (git may take another merge base,
-    # even for a file the candidate changes), and CI has not run that either.
-    groups = ([candidate.get("tree")] if candidate.get("clean") else []) \
-        + [(candidate.get("partial") or {}).get("tree")] + [a["tree"] for a in (candidate.get("alternatives") or {}).values()]
-    explained = set(facts["stale_workflows"]) | named
-    facts["merge_code"] = sorted({path for tree in groups if tree
-                                  for path, modes in git.changed(tested or merged, tree).items()
-                                  if is_code_change(path, modes) and path not in explained})
 
 
 def merges_to_read(simulation: dict, main: str) -> list[dict]:
@@ -3741,11 +3406,152 @@ def merges_to_read(simulation: dict, main: str) -> list[dict]:
 
 
 # --------------------------------------------------------------------------------------------------
+# Merge tasks
+
+
+MERGE_LAPSE = dt.timedelta(hours=24)  # a merge task holds its areas this long after it was opened, at most
+MERGE_SEARCH = 100  # the merge tasks one author's search lists, on one page: more saturates it, which fails closed
+CLOSURES_QUERY = """query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) {
+  pullRequest(number: $number) { timelineItems(itemTypes: [CLOSED_EVENT, REOPENED_EVENT]) { totalCount } } } }"""
+SEARCHABLE_LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
+
+
+def load_merge_areas():
+    """scripts/landing/merge_areas.py from this checkout: run from main's, as this file is (copy_differs checks
+    both)."""
+    spec = importlib.util.spec_from_file_location("merge_areas", Path(__file__).resolve().parent / "merge_areas.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+merge_areas = load_merge_areas()
+
+
+def merge_search(gh: GitHub, owners: set[str], since: dt.datetime) -> tuple[set[int], bool]:
+    """The open pull requests that each of `owners` opened from a `merge` branch since `since`: one search per
+    login, all in one GraphQL request, so that nobody else's pull requests can fill a search. With whether every
+    search answered in full, MERGE_SEARCH results at most (else it is saturated)."""
+    logins = sorted(login for login in owners if SEARCHABLE_LOGIN.fullmatch(login))
+    if not logins:
+        return set(), True
+    variables = {f"q{i}": f"repo:{gh.repo} is:pr is:open head:merge author:{login} created:>={iso(since)}"
+                 for i, login in enumerate(logins)}
+    query = ("query(" + ", ".join(f"$q{i}: String!" for i in range(len(logins))) + ") { "
+             + " ".join(f"s{i}: search(query: $q{i}, type: ISSUE, first: {MERGE_SEARCH}) "
+                        "{ issueCount nodes { ... on PullRequest { number } } }" for i in range(len(logins))) + " }")
+    data = graphql_data(gh.graphql(query, variables), "the search for merge tasks")
+    found, complete = set(), True
+    for i in range(len(logins)):
+        answer = data.get(f"s{i}") or {}
+        numbers = {node.get("number") for node in answer.get("nodes") or [] if isinstance(node, dict)} - {None}
+        complete = complete and isinstance(answer.get("issueCount"), int) and answer["issueCount"] == len(numbers) \
+            <= MERGE_SEARCH
+        found |= {number for number in numbers if type(number) is int}
+    return found, complete
+
+
+def merge_task(gh: GitHub, task: int, main: str, now: dt.datetime, owners: set[str]) -> dict:
+    """What --merge-task checks, read live (docs/infra/merging.md#merge-tasks): the merge task's state, author (and
+    whether they have write access), opening time, whether it was ever closed, and its areas, those its head branch
+    names (merge_areas.task_areas, with main's .github/merge-areas.json); whose token runs preflight; and the live
+    merge tasks opened before it that name one of its areas. merge_search lists the candidates by the authors main's
+    CODEOWNERS names (`owners`, in lower case; `indexed` when it lists this one), and reads of each confirm it: open,
+    opened less than MERGE_LAPSE ago from a branch naming one of its areas, by one of `owners` with write access, and
+    never closed (read last, for such a candidate alone). The earliest opened holds an area, then the lowest
+    number."""
+    text = file_at(gh, merge_areas.FILE, main)
+    if text is None:
+        raise Failure(f"main {short(main)} has no {merge_areas.FILE}")
+    try:
+        entries = merge_areas.load(text)
+    except ValueError as error:
+        raise Failure(f"{merge_areas.FILE} on main is not a list of merge areas: {error}") from None
+
+    def read(number: int) -> dict:
+        pull = gh.get(f"/repos/{gh.repo}/pulls/{number}")
+        branch, opened = (pull.get("head") or {}).get("ref"), parse_time(pull.get("created_at"))
+        return {"number": number, "state": str(pull.get("state") or "").lower(),
+                "author": (pull.get("user") or {}).get("login") or "", "created": iso(opened) if opened else None,
+                "branch": branch, "areas": merge_areas.task_areas(branch, entries) or []}
+
+    def reopened(number: int) -> bool:
+        """Whether it was ever closed, as its timeline counts closings and reopenings; read only for a pull request
+        that could hold an area, and failing closed."""
+        owner, name = gh.repo.split("/")
+        pull = (graphql_data(gh.graphql(CLOSURES_QUERY, {"owner": owner, "name": name, "number": number}),
+                             f"#{number}'s timeline").get("repository") or {}).get("pullRequest") or {}
+        count = (pull.get("timelineItems") or {}).get("totalCount")
+        if type(count) is not int:
+            raise Failure(f"#{number}'s timeline cannot tell whether it was ever closed")
+        return count > 0
+
+    writers: dict[str, bool] = {}
+
+    def can_write(login: str) -> bool:
+        """Whether GitHub confirms that `login` has write access (write, maintain or admin); Failure when it will not
+        say, for a merge task's holder is never taken on trust."""
+        if login not in writers:
+            permission = repository_permissions(gh, [login]).get(login, "absent")
+            if permission is None or permission == "absent":
+                raise Failure(f"GitHub does not say whether {login}, who may hold a merge task, has write access")
+            writers[login] = permission in WRITE_PERMISSIONS
+        return writers[login]
+
+    def could_block(found: dict) -> bool:
+        opened = parse_time(found["created"])
+        return found["state"] == "open" and found["author"].casefold() in owners and opened is not None \
+            and now - opened < MERGE_LAPSE and bool(set(found["areas"]) & set(own["areas"])) \
+            and (found["created"], found["number"]) < (own["created"] or "", task) and can_write(found["author"])
+    own = read(task)
+    own["reopened"] = reopened(task)
+    own["writes"] = bool(own["author"]) and can_write(own["author"])
+    listed, complete = merge_search(gh, owners, now - MERGE_LAPSE)
+    earlier = [{"number": o["number"], "author": o["author"], "areas": [a for a in o["areas"] if a in own["areas"]]}
+               for o in map(read, sorted(listed - {task})) if could_block(o) and not reopened(o["number"])]
+    return dict(own, caller=(gh.get("/user") or {}).get("login"), onboarded=own["author"].casefold() in owners,
+                indexed=task in listed, earlier=earlier, entries=entries, search_complete=complete)
+
+
+def task_problem(task: dict, now: dt.datetime) -> tuple[str, str] | None:
+    """Why the merge task does not hold its areas now, and what to do; None when it holds them."""
+    name, opened = f"#{task['number']}", parse_time(task["created"])
+    if task["state"] != "open":
+        return f"the merge task {name} is {task['state']}", "open a new merge task (atlas-merge-task skill)"
+    if task["reopened"]:
+        return (f"the merge task {name} was closed once: closing ends a merge task for good, even reopened",
+                "open a new merge task (atlas-merge-task skill)")
+    if task["author"].casefold() != (task["caller"] or "").casefold():
+        return (f"the merge task {name} is {task['author']}'s, and preflight runs with {task['caller']}'s token",
+                "land pull requests only under a merge task you opened")
+    if not task["onboarded"] or not task["writes"]:
+        return (f"{task['author']}, who opened {name}, is not named in CODEOWNERS with write access to the repository",
+                "only an author CODEOWNERS names, with write access, runs a merge task")
+    if opened is None or now - opened >= MERGE_LAPSE:
+        return (f"the merge task {name} has lapsed: a merge task holds its areas for 24 hours",
+                "open a new merge task to go on (atlas-merge-task skill)")
+    if not task["areas"]:
+        return (f"the head branch of {name}, {task['branch']}, names no merge areas "
+                "(merge/<area>[+<area>...]/<suffix>)", "open the merge task from such a branch")
+    if not task["search_complete"]:
+        return (f"GitHub's search for merge tasks is saturated or incomplete: an author has more than {MERGE_SEARCH} "
+                "open pull requests from merge branches opened in 24 hours, or GitHub cut the answer short",
+                "close the merge tasks no longer needed, then run preflight again")
+    if not task["indexed"]:
+        return f"GitHub's search does not list {name} yet", "retry in a minute"
+    if task["earlier"]:
+        first = task["earlier"][0]
+        return (f"#{first['number']}, a merge task {first['author']} opened earlier, holds "
+                f"{', '.join(first['areas'])}, so {name} holds nothing yet",
+                f"wait until #{first['number']} closes, merges or lapses (next_task.py --merge shows the holders)")
+    return None
+
+
+# --------------------------------------------------------------------------------------------------
 # The verdict
 
 
-def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_AGE_HOURS,
-             max_files: int = DEFAULT_MAX_FILES) -> dict:
+def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) -> dict:
     """READY or NOT READY, with one entry per check, the warnings, and the next thing to do. With
     `facts["only"]` (see gather), for the state and those checks alone: a partial verdict, which --enqueue
     refuses."""
@@ -3764,7 +3570,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
 
     def verdict() -> dict:
         fork = facts.get("fork")
-        if fork:  # never READY, never queued by preflight: see the atlas-merge-queue skill
+        if fork:  # never READY, never queued by preflight: see the atlas-merge-task skill
             check("fork", False, "a fork's pull request: GitHub does not say which pull request a fork's runs "
                   "tested, so preflight cannot vouch for its checks and does not queue it", hand_check=True)
         ready = all(c["ok"] for c in checks)
@@ -3773,24 +3579,28 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             first = next((c["next"] for c in failing if c["next"] and not c.get("provenance_only")), None) \
                 or next((c["next"] for c in failing if c["next"]), None)
             next_step = (f"{first}; then " if first else "") + "run preflight without --only before queueing it"
+        elif any(c["name"] == "push only" for c in failing):  # never the queue, whatever else fails
+            next_step = next(c["next"] for c in failing if c["name"] == "push only")
         elif failing and all(c.get("hand_check") or (fork and c.get("provenance_only")) for c in failing):
-            what = (["its required checks and CI run, on its page"] if fork else []) + \
+            what = (["its required checks, on its page"] if fork else []) + \
                    [c["hand_check"] for c in failing if isinstance(c.get("hand_check"), str)]
-            next_step = (f"only hand checks remain: a maintainer checks {'; '.join(what)}, then queues it from the "
-                         "merge box and says so in the pull request (see the atlas-merge-queue skill)")
+            next_step = (f"only hand checks remain: skip it, and list it on the merge task's pull request for the "
+                         f"core maintainers, who check {'; '.join(what)} (see the atlas-merge-task skill)")
         else:
             next_step = next((c["next"] for c in failing if c["next"] and not c.get("provenance_only")), None) \
                 or next((c["next"] for c in failing if c["next"]), None)
         if ready and only is not None:
             next_step = "the checks asked for pass; run preflight without --only before queueing it"
         elif ready:
+            under = f"--merge-task {(facts.get('merge_task') or {}).get('number') or '<merge task>'}"
             if facts.get("copy_differs") is False:  # this copy is main's: name it, wherever the caller is
-                next_step = f"queue it: python3 -I {shlex.quote(str(Path(__file__).resolve()))} {facts['pr']} --enqueue"
+                next_step = (f"queue it: python3 -I {shlex.quote(str(Path(__file__).resolve()))} {facts['pr']} "
+                             f"{under} --enqueue")
             else:
                 next_step = (f"queue it with main's copy of preflight, from a clean checkout of main: python3 -I "
-                             f"<main-checkout>/{SELF} {facts['pr']} --enqueue (see the atlas-merge-queue skill)")
+                             f"<main-checkout>/{SELF} {facts['pr']} {under} --enqueue (see the atlas-merge-task skill)")
             if warnings:
-                next_step += ", at a quiet hour (see the warnings)"
+                next_step += ", when the queue is short (see the warnings)"
         return {"pr": facts["pr"], "head": facts["head"], "verdict": "READY" if ready else "NOT READY",
                 "ready": ready, "only": only, "checks": checks, "warnings": warnings, "next": next_step,
                 "facts": facts}
@@ -3872,10 +3682,11 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("reviews", True, f"{approvers} approved {short(head)}, and no reviewer's latest review requests "
               f"changes; {whose}{wrote} ({APPROVAL_RULES})")
 
-    # 3. Required checks
+    # 3. The required checks that pull requests run (MERGE_GROUP_ONLY are the merge group's alone): guard, which must
+    # be among them, and must have passed in a workflow run of this pull request
     required = (facts.get("checks") or {}).get("required") or []
-    failed = [c for c in required if c["status"] == "completed" and c["conclusion"] != "success"
-              and not c.get("scoped")]
+    guard = next((c for c in required if c["name"] == "guard"), None)
+    failed = [c for c in required if c["status"] == "completed" and c["conclusion"] != "success"]
     unknown = [c for c in required if c.get("provenance") == "unknown" or c["status"] == "unknown"]
     pending = [c for c in required if c["status"] not in ("completed", "unknown")]
     untied = (None if facts.get("fork") else  # the fork check says what to do
@@ -3884,6 +3695,10 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
               "run preflight again")
     if not wanted("checks"):
         pass
+    elif guard is None or guard.get("conflict"):  # a missing or conflicting rule is no missing run
+        check("required checks", False, (guard or {}).get("conflict") or "main's rules require no `guard` check, so "
+              "nothing vouches for this pull request at its head", "have a maintainer restore `guard`, run by GitHub "
+              "Actions, among main's required checks")
     elif failed or unknown:
         details, fix = [], None
         if pending:
@@ -3905,92 +3720,14 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("required checks", False, f"not finished on {short(head)}: " + ", ".join(
             c["name"] + ("" if c["status"] else " (not reported)") for c in pending),
             "wait for the required checks; advisory checks such as Blueprint Pages need no waiting")
+    elif not guard.get("run"):  # a commit status, say: no workflow run of this pull request to tie it to
+        check("required checks", False, f"guard's success on {short(head)} names no workflow run of this pull "
+              "request", untied)
     else:
-        check("required checks", True, ", ".join(c["name"] + (" (skipped: the pull request does not need it)"
-                                                         if c.get("scoped") else "") for c in required) + " passed")
+        check("required checks", True, ", ".join(c["name"] for c in required) + " passed; the merge group runs "
+              "every required check")
     for name in (facts.get("checks") or {}).get("advisory_failed") or [] if wanted("checks") else []:
         warnings.append(f"the advisory check `{name}` failed on this head")
-
-    # 4. Freshness
-    ci, pins = facts.get("ci"), facts.get("pins")
-    problems, notes, step = [], [], REFRESH
-    untied = bool(ci) and not ci.get("created_at") and "cannot be tied" in (ci.get("base_error") or "")
-    if untied:
-        problems.append(f"its latest CI `{CI_CHECK}` run on {short(head)} cannot be tied to this pull request")
-        step = None if facts.get("fork") else "re-run CI on this pull request, then run preflight again"
-    elif not ci or not ci.get("created_at"):
-        problems.append(f"no CI `{CI_CHECK}` run found on {short(head)}")
-        step = "wait for CI to run on the head"
-    else:
-        age = (now - parse_time(ci["created_at"])).total_seconds() / 3600
-        base = ci.get("base")
-        if not base:
-            problems.append(f"which main CI merged it into is unknown: {ci.get('base_error')}")
-            step = f"run preflight again once CI has finished; if its log stays unreadable, {REFRESH}"
-        elif pins and pins.get("in_base") is False:
-            name = f"#{pins['pr']}" if pins.get("pr") else short(pins["commit"])
-            problems.append(f"CI merged it into main {short(base)}, which predates {name}'s change to the pins")
-        for path in facts.get("stale_workflows") or []:
-            problems.append(f"CI ran its required checks with {path} as it was on main {short(base)}; main has "
-                            "changed it since")
-        if age > max_age_hours:
-            problems.append(f"CI ran on this head {age:.1f} hours ago, more than {max_age_hours:g}")
-        notes.append(f"CI merged it into main {short(base)} {age:.1f} hours ago" if base
-                     else f"CI ran {age:.1f} hours ago")
-        if ci.get("main_moved") is not None:
-            notes.append(f"main has taken {ci['main_moved']} merges since")
-    provenance_only = untied and len(problems) == 1
-    if not wanted("checks"):  # what the required checks section would say, freshness must not pass over
-        for c in required:
-            if c.get("provenance") == "unknown" or c["status"] == "unknown":
-                problems.append(f"which copy of its workflow {c['name']} ran is unknown: its latest run on "
-                                f"{short(head)} cannot be tied to this pull request")
-            elif c["status"] != "completed" or (c.get("conclusion") != "success" and not c.get("scoped")) \
-                    or not c.get("run"):
-                problems.append(f"{c['name']} has no finished, passing run on {short(head)} to compare")
-                step = "wait for the required checks; advisory checks such as Blueprint Pages need no waiting"
-                provenance_only = False
-    for stale in facts.get("stale_checks") or []:
-        if stale.get("unknown"):
-            problems.append(f"which copy of its workflow {stale['name']} ran is unknown: {stale['unknown']}")
-            step = f"run preflight again; if this persists, {REFRESH}"
-        else:
-            problems.append(f"{stale['name']} ran on main {short(stale['main'])}, and main has changed {stale['path']} since")
-            step = REFRESH
-        provenance_only = False
-    for ahead in facts.get("workflows_ahead") or []:  # whatever CI shows
-        if ahead.get("number"):
-            problems.append(f"#{ahead['number']}, queued at position {ahead['position']}, changes {ahead['path']}, "
-                            "and CI has not run this head's required checks with it")
-            step = f"wait for #{ahead['number']} to land, then {REFRESH}"
-        else:
-            problems.append(f"the queue ahead changes {ahead['path']}, and CI has not run this head's required "
-                            "checks with it")
-            step = f"wait for the pull requests queued ahead of it to land, then {REFRESH}"
-        provenance_only = False
-    candidate_sim = simulation.get("candidate") or {}
-    if candidate_sim.get("unexplored") or (candidate_sim.get("uncertain") and candidate_sim["uncertain"][0].get("unadmitted")):
-        problems.append("not compared with every queue the merge group may have: some queued pull requests left out "
-                        "for a conflict stay if the entries they conflict with leave first (see conflicts)")
-        step = "wait until the queue has removed them, then run preflight again"
-        provenance_only = False
-    for path in facts.get("merge_code") or []:  # whatever CI shows
-        problems.append(f"merged onto the queue, it comes out with a version of {path} that neither it, main nor "
-                        "the queue has, and CI has not run that")
-        step = step or REFRESH
-        provenance_only = False
-    for change in simulation.get("pin_changes_ahead") or []:  # whatever CI shows
-        problems.append(f"#{change['number']}, queued at position {change['position']}, changes "
-                        f"{', '.join(change['files'])}, and CI has not tested this head on that")
-        step = f"wait for #{change['number']} to land, then {REFRESH}"
-        provenance_only = False
-    if not wanted("freshness"):
-        pass
-    elif problems:
-        check("freshness", False, "; ".join(notes) if notes else "no CI run", step, problems,
-              provenance_only=provenance_only)
-    else:
-        check("freshness", True, "; ".join(notes))
 
     # 5. Conflicts
     merged = [e for e in simulation.get("entries") or [] if e["clean"]]
@@ -4087,30 +3824,23 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         items.append("not compared with every queue the merge group may have: some queued pull requests left "
                      "out for a conflict stay if the entries they conflict with leave first (see conflicts)")
         step = step or "wait until the queue has removed them, then run preflight again"
-    unbuilt = bool(duplicates.get("ci_unknown") and (duplicates.get("names") or duplicates.get("places")))
-    if unbuilt:
-        reason = duplicates["ci_unknown"] if isinstance(duplicates["ci_unknown"], str) else \
-            "which main its CI merged it into is unknown"
-        items.append(f"not compared with the names its CI built: {reason}")
-        step = step or "wait for its CI run to finish, then run preflight again"
     if duplicates.get("unpredictable"):
         listed = ", ".join(duplicates["unpredictable"][:3]) + (" and more" if len(duplicates["unpredictable"]) > 3 else "")
         items.append(f"not checked: names that Lean generates for {listed}")
-        step = step or ("check by hand that neither the queued pull requests nor main since the CI run declare "
+        step = step or ("check by hand that neither the queued pull requests nor main since its merge base declare "
                         "those generated names")
     if not wanted("duplicates"):
         pass
     elif items:
-        hand = (f"that neither the queued pull requests nor main since the CI run declare the names Lean generates "
+        hand = (f"that neither the queued pull requests nor main since its merge base declare the names Lean generates "
                 f"for {listed}" if duplicates.get("unpredictable") and not duplicates["found"]
-                and not duplicates.get("incomplete") and not unbuilt and not unavailable and not partial
+                and not duplicates.get("incomplete") and not unavailable and not partial
                 else False)  # the one problem left is a hand check
         detail = (f"could not check: {unavailable}" if unavailable else
                   f"{len(duplicates['found'])} of the declarations it adds or moves are also added elsewhere"
                   + ("; the check is incomplete" if duplicates.get("incomplete") or duplicates.get("unpredictable")
-                     or unbuilt or partial else ""))
-        check("duplicates", False, detail, step, items, hand_check=hand,
-              provenance_only=unbuilt and len(items) == 1 and not unavailable)
+                     or partial else ""))
+        check("duplicates", False, detail, step, items, hand_check=hand)
     else:
         check("duplicates", True, f"none of the {duplicates['names']} names it adds or moves is added elsewhere"
               if duplicates["names"] else "it adds or moves no declarations")
@@ -4130,6 +3860,37 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("preflight", False, f"it changes {SELF}: once merged, preflight runs that code with a maintainer's "
               "token", "have a maintainer review the change", hand_check=f"the change to {SELF}")
 
+    # The merge task it lands under (--merge-task): it holds every area of every path that landing it changes, its own
+    # and its merges' (a rename on main or ahead in the queue can carry an edit elsewhere).
+    task = facts.get("merge_task")
+    if task is not None:
+        held = ", ".join(task["areas"]) or "no area"
+        landed = sorted(set(files) | set(facts.get("merge_files") or []))
+        outside = [f"{path} ({merge_areas.area_of(path, task['entries'])})" for path in landed
+                   if merge_areas.area_of(path, task["entries"]) not in task["areas"]]
+        problem = task_problem(task, now) or ((f"landing it changes paths outside {held}, the areas of the merge "
+                                               f"task #{task['number']}",
+                                               "land it under a merge task that holds their areas too")
+                                              if outside else None)
+        check("merge task", problem is None, problem[0] if problem else
+              f"the merge task #{task['number']} holds {held}, and every path that landing it changes lies in them",
+              problem[1] if problem else None, outside[:10])
+
+    # Only an onboarded contributor's pull request lands (docs/infra/merging.md, How PRs merge): one main's CODEOWNERS
+    # names.
+    logins = {login.casefold() for login in (facts.get("reviews") or {}).get("codeowner_logins") or ()}
+    if wanted("reviews") and "reviews" in facts and (facts.get("author") or "").casefold() not in logins:
+        check("author", False, f"its author, {facts.get('author')}, is not named in main's CODEOWNERS: only an "
+              "onboarded contributor's pull request lands", "skip it: a maintainer onboards its author first")
+
+    # A change to .github/, by its own diff or by any merge the queue may make of it, lands by the maintainers' push
+    # alone (docs/infra/merging.md, Changes to .github/): never through the queue, not even after hand checks.
+    pushed = sorted({path for path in set(files) | set(facts.get("merge_files") or []) if path.startswith(".github/")})
+    if pushed:
+        check("push only", False, f"it changes {', '.join(pushed[:3])}{' and more' if len(pushed) > 3 else ''}: a "
+              "change to .github/ lands only by the maintainers' push, never through GitHub's merge queue",
+              "have the maintainers land it by their push (docs/infra/merging.md#changes-to-github)", pushed[:10])
+
     # Warnings
     queue_length = len(facts["queue"]["entries"])  # the cheap warnings come with any subset
     risky = []
@@ -4146,40 +3907,33 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     if any(f in PIN_FILES for f in files):
         risky.append("it changes the Lean or dependency pins: follow docs/infra/version-bumps.md")
     for item in risky:
-        warnings.append(f"{item}; queue it at a quiet hour or when the queue is short (it has {queue_length} "
+        warnings.append(f"{item}; queue it when the queue is short (it has {queue_length} "
                         "entries now), so that few builds restart behind it if it fails")
-    built = (facts.get("build_time") or {}) if wanted("heavy-rebuild") else {}
-    if built.get("minutes") is not None and (built["minutes"] > HEAVY_BUILD_MINUTES or (
-            built.get("median") and built["minutes"] > HEAVY_BUILD_FACTOR * built["median"])):
-        against = (f", against a median of {built['median']:.0f} min over the last {built['sample']} pull request "
-                   "runs") if built.get("median") else ""
-        warnings.append(f"a heavy rebuild: its CI run took {built['minutes']:.0f} min{against}. Every merge group "
-                        f"behind it includes its changes, so each waits for that rebuild and does it again: queue it "
-                        f"when the queue is short (it has {queue_length} entries now)")
-    workflows = [f for f in files if f.startswith(".github/workflows/") and f not in supplying]
-    if workflows and wanted("workflows"):
-        warnings.append(f"it changes {', '.join(workflows[:3])}, and a pull request's checks run its own "
-                        "workflows: have a maintainer review them")
     if facts.get("copy_differs"):
-        warnings.append(f"this copy of {SELF} differs from main's: run main's copy, from a clean checkout of "
-                        "main (see the atlas-merge-queue skill); --enqueue will not queue from this one")
+        warnings.append(f"this copy of {SELF} or {AREAS_SCRIPT} differs from main's: run main's copy, from a clean "
+                        "checkout of main (see the atlas-merge-task skill); --enqueue will not queue from this one")
     return verdict()
 
 
-def enqueue(gh: GitHub, result: dict) -> dict:
-    """Queue a READY pull request, pinned to its head, unless main or the queue changed since they were read."""
+def enqueue(gh: GitHub, result: dict, clock=None) -> dict:
+    """Queue a READY pull request, pinned to its head, unless main, the queue, the pull request or its reviews
+    changed since they were read, or its merge task no longer holds its areas: read again last, and judged at the
+    time `clock` gives (now by default) right before the request."""
+    clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
     if not result["ready"]:
         return {"ok": False, "error": "not queued: the verdict is NOT READY"}
     if result.get("only") is not None:
         return {"ok": False, "error": "not queued: the verdict covers only some checks (--only)"}
     facts = result["facts"]
     if facts.get("fork"):
-        return {"ok": False, "error": "not queued: a fork's pull request is queued from its merge box, after a "
-                                      "maintainer's hand check (see the atlas-merge-queue skill)"}
+        return {"ok": False, "error": "not queued: a fork's pull request needs a maintainer's hand check: list it on "
+                                      "the merge task's pull request (see the atlas-merge-task skill)"}
     if facts.get("copy_differs") is not False:
         why = "differs from main's" if facts.get("copy_differs") else "could not be checked against main's"
-        return {"ok": False, "error": f"not queued: this copy of {SELF} {why}; run main's copy, from a clean "
-                                      "checkout of main (see the atlas-merge-queue skill)"}
+        return {"ok": False, "error": f"not queued: this copy of {SELF} or {AREAS_SCRIPT} {why}; run main's copy, "
+                                      "from a clean checkout of main (see the atlas-merge-task skill)"}
+    if not facts.get("merge_task"):
+        return {"ok": False, "error": "not queued: no merge task was checked (--merge-task PR)"}
     checked = [(e["number"], e["head"]) for e in facts["queue"]["entries"] if e["number"] != facts["pr"]]
     queue = get_queue(gh, facts["base"], facts["pr"])
     now = [(e["number"], e["head"]) for e in queue["entries"] if e["number"] != facts["pr"]]
@@ -4203,6 +3957,15 @@ def enqueue(gh: GitHub, result: dict) -> dict:
             why = "its reviews changed"
     if why:
         return {"ok": False, "error": f"not queued: {why} during the check; run preflight again"}
+    # The merge task last, right before the request: it must still hold its areas, as checked.
+    task = facts["merge_task"]
+    owners = {login.casefold() for login in facts["reviews"].get("codeowner_logins") or ()}
+    fresh = merge_task(gh, task["number"], facts["main"], clock(), owners)
+    problem = task_problem(fresh, clock())  # a fresh clock after the reads, right before the request
+    if problem or fresh["areas"] != task["areas"]:
+        why = problem[0] if problem else "its areas changed"
+        return {"ok": False, "error": f"not queued: the merge task no longer holds its areas ({why}); run preflight "
+                                      "again"}
     try:
         data = graphql_data(gh.graphql(ENQUEUE_MUTATION, {"id": facts["node_id"], "head": facts["head"]},
                                        attempts=1), "enqueuePullRequest")
@@ -4251,16 +4014,17 @@ def default_git_dir() -> Path:
 
 
 def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pr", type=int, help="pull request number")
     parser.add_argument("--json", action="store_true", help="print the verdict and the facts as JSON")
     parser.add_argument("--enqueue", action="store_true", help="queue the pull request if it is READY")
-    parser.add_argument("--max-age-hours", type=float, default=DEFAULT_MAX_AGE_HOURS,
-                        help="oldest acceptable CI run on the head (default %(default)s)")
     parser.add_argument("--max-files", type=int, default=DEFAULT_MAX_FILES,
                         help="changed files above which to warn (default %(default)s)")
     parser.add_argument("--git-dir", type=Path, default=None,
                         help="the clone to work in (default $XDG_CACHE_HOME/atlas-lean-preflight/repo.git)")
+    parser.add_argument("--merge-task", type=int, metavar="PR",
+                        help="the merge task you hold, whose areas must hold every path the pull request changes; "
+                        "--enqueue needs it (docs/infra/merging.md#merge-tasks)")
     parser.add_argument("--only", default=None, metavar="CHECKS",
                         help="check only these, comma-separated (" + ", ".join(CHECKS) + "), and the state; the "
                         "verdict covers them alone, and --enqueue is refused")
@@ -4274,10 +4038,12 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
         only = only - {"state"}
         if args.enqueue:
             parser.error("--enqueue needs every check: run it without --only")
-    if not math.isfinite(args.max_age_hours) or args.max_age_hours <= 0 or args.max_files <= 0:
-        parser.error("--max-age-hours and --max-files must be positive and finite")
-    if args.enqueue and args.max_age_hours > DEFAULT_MAX_AGE_HOURS:
-        parser.error(f"--enqueue checks freshness at {DEFAULT_MAX_AGE_HOURS:g} hours or less")
+        if args.merge_task is not None:
+            parser.error("--merge-task needs every check: run it without --only")
+    if args.max_files <= 0:
+        parser.error("--max-files must be positive")
+    if args.enqueue and args.merge_task is None:
+        parser.error("--enqueue needs --merge-task PR, the merge task you hold (docs/infra/merging.md#merge-tasks)")
     token = read_token()
     if not token:
         print("preflight: no GitHub token; set GH_TOKEN or log in with `gh auth login`", file=sys.stderr)
@@ -4289,10 +4055,10 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
             git.cache = Cache(Path(f"{git.dir}.cache.json"))
             git.cache.fresh = args.enqueue  # what changes is read again before queueing
             try:
-                facts = gather(gh, git, args.pr, now, only)
-                result = evaluate(facts, now or dt.datetime.now(dt.timezone.utc), args.max_age_hours, args.max_files)
+                facts = gather(gh, git, args.pr, now, only, args.merge_task)
+                result = evaluate(facts, now or dt.datetime.now(dt.timezone.utc), args.max_files)
                 if args.enqueue:
-                    result["enqueue"] = enqueue(gh, result)
+                    result["enqueue"] = enqueue(gh, result, (lambda: now) if now else None)
             finally:
                 try:
                     git.cache.save()

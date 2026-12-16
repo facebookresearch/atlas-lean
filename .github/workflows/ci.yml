@@ -859,7 +859,7 @@ jobs:
     name: make the work lists
     needs: build
     # The work lists of main, for work-data.yml, which downloads this run's `work-lists` artifact: from this commit's
-    # build, which the build job saved. Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py
+    # build, which the build job saved, completed with the package modules it built but did not save. Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py
     # lean-facts`), so these come first, from the dependency dump of the v2 libraries; AutoformBot is the checkout's
     # own autoform/, whose Lean files lean-facts leaves out. The job starts only when the build job's decision says
     # so, and cannot fail the run: when a step fails, the run uploads no `work-lists` artifact and work-data.yml keeps
@@ -872,7 +872,7 @@ jobs:
       && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     continue-on-error: true
     runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu' }}
-    timeout-minutes: 200
+    timeout-minutes: 230
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -910,7 +910,8 @@ jobs:
         timeout-minutes: 15
         run: lake exe cache get
 
-      # What the build job restored or built and then saved: the upstream packages and this commit's own build.
+      # What the build job saved: this commit's own build, and the upstream packages' builds as they were when
+      # lake-manifest.json or the toolchain last changed (its key; it saves them only then).
       - name: Restore package builds
         timeout-minutes: 10
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -928,6 +929,13 @@ jobs:
           path: .lake/build
           key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           fail-on-cache-miss: true
+
+      # The packages' saved builds lack the modules of theirs that the v2 libraries began to import later: the build
+      # job compiles those on each run but saves them nowhere, and the dump stops at the first one it cannot import.
+      # This commit's own build is complete, so Lake builds only those.
+      - name: Build the package modules the saved builds lack
+        timeout-minutes: 30
+        run: lake build
 
       - name: Install uv
         timeout-minutes: 5
