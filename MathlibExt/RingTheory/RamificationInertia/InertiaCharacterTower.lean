@@ -38,23 +38,23 @@ open IsLocalRing IsDiscreteValuationRing
 
 namespace Ideal
 
-/-- **Restriction maps inertia into inertia.** Let `B → C` be a local homomorphism of local
-rings, let groups `G` and `H` act on `C` and `B` by ring automorphisms, and let `φ : G →* H`
-satisfy `g • algebraMap B C b = algebraMap B C (φ g • b)` for all `g` and `b`. Then `φ` maps the
-inertia group `G_0` of the maximal ideal of `C` into the inertia group `H_0` of the maximal ideal
-of `B`.
-
-With `B = 𝒪_M` and `C = 𝒪_L` for complete discretely valued fields `L ⊇ M ⊇ K`, `G = Gal(L/K)`
-and `H = Gal(M/K)` acting on `𝒪_L` and `𝒪_M`, and `φ` the restriction `s ↦ s|_M`, this is the
-first assertion of the page: restriction maps `G_0` into `G'_0`.
+/-- **Restriction maps inertia into inertia.** Let $\iota \colon B \to C$ be a ring homomorphism
+between commutative local rings, with maximal ideals $\mathfrak{m}_B$ and $\mathfrak{m}_C$. Let
+groups $G$ and $H$ act on $C$ and on $B$ by ring automorphisms, and let $\varphi \colon G \to H$ be
+a group homomorphism with $g(\iota(b)) = \iota(\varphi(g)(b))$ for all $g \in G$ and $b \in B$.
+Then $\varphi$ maps the inertia group $G_0$ of $\mathfrak{m}_C$, made of the $\sigma \in G$ with
+$\sigma(x) - x \in \mathfrak{m}_C$ for all $x \in C$, into the inertia group $H_0$ of
+$\mathfrak{m}_B$, made of the $\tau \in H$ with $\tau(y) - y \in \mathfrak{m}_B$ for all $y \in B$.
 
 Source: the Stacks Project, Lemma 15.114.11 (Tag 0BU7) and its proof, for a discrete valuation
-ring `A` with fraction field `K` and a tower `M/L/K` with `M/K` and `L/K` finite Galois (the
-source's `M/L/K` being `L/M/K` here): the canonical surjection `Gal(M/K) → Gal(L/K)` maps the
-inertia group `I'` into the inertia group `I`. The statement for a local homomorphism of local
-rings, any groups acting by ring automorphisms and any compatible `φ` is derived here. -/
+ring $A$ with fraction field $K$, finite Galois extensions $M \supseteq L \supseteq K$ and the
+integral closures of $A$ in $M$ and in $L$: restriction from $\mathrm{Gal}(M/K)$ to
+$\mathrm{Gal}(L/K)$ sends the inertia group of a maximal ideal of the closure in $M$ into the
+inertia group of the maximal ideal below it. The statement for any ring homomorphism between
+local rings, any groups acting by ring automorphisms and any compatible $\varphi$ is derived
+here. -/
 theorem map_mem_ramificationGroup_zero {B C : Type*} [CommRing B] [IsLocalRing B]
-    [CommRing C] [IsLocalRing C] [Algebra B C] [IsLocalHom (algebraMap B C)]
+    [CommRing C] [IsLocalRing C] [Algebra B C]
     {G H : Type*} [Group G] [Group H] [MulSemiringAction G C] [MulSemiringAction H B]
     (φ : G →* H) (hφ : ∀ (g : G) (b : B), g • algebraMap B C b = algebraMap B C (φ g • b))
     {σ : G} (hσ : σ ∈ ramificationGroup G (maximalIdeal C) 0) :
@@ -65,32 +65,32 @@ theorem map_mem_ramificationGroup_zero {B C : Type*} [CommRing B] [IsLocalRing B
   rw [hφ, ← map_sub] at h
   exact (mem_maximalIdeal _).2 fun hu => (mem_maximalIdeal _).1 h (hu.map _)
 
-/-- **Inertia characters in a tower.** Let `A → B → C` be discrete valuation rings with
-`IsScalarTower A B C`, torsion-free over each other (`A → B` and `B → C`) with local structure
-maps `A → B` and `B → C`, let groups `G` and `H` act on `C` and `B` by ring automorphisms, and
-let `φ : G →* H` satisfy `g • algebraMap B C b = algebraMap B C (φ g • b)`. Let `ϖ_B` and `ϖ_C`
-be uniformizers of `B` and `C`, and let `θ_0^B` and `θ_0^C` be the characters
-`Ideal.ramificationGroupZeroResidueHom`, sending `σ` in the inertia group to the residue of
-`σ(ϖ)/ϖ`. Then for every `σ` in the inertia group `G_0` of `C`, whose image `φ σ` lies in the
-inertia group `H_0` of `B` (`Ideal.map_mem_ramificationGroup_zero`),
-`θ_0^B(φ σ) = θ_0^C(σ) ^ (e(C/A) / e(B/A))` in the residue field of `C`, where `e(C/A)` and
-`e(B/A)` are the ramification indices of the maximal ideals of `C` and `B` over `A`.
-
-With `A = 𝒪_K`, `B = 𝒪_M` and `C = 𝒪_L` for complete discretely valued fields `L ⊇ M ⊇ K`
-whose residue fields are perfect of characteristic `p > 0`, with `L/K` and `M/K` finite Galois,
-`G = Gal(L/K)` and `H = Gal(M/K)` acting on `𝒪_L` and `𝒪_M`, and `φ` the restriction
-`s ↦ s|_M`, this is the page's statement `θ_0^{M/K}(s|_M) = θ_0^{L/K}(s) ^ (e(L/K) / e(M/K))` in
-`k_L ⊇ k_M`.
+/-- **Inertia characters in a tower.** Let $A \to B \to C$ be local homomorphisms of discrete
+valuation rings, with $A \to C$ their composite, such that $B$ is a torsion-free $A$-module and
+$C$ is a torsion-free $B$-module. Write $\iota \colon B \to C$ for the middle map,
+$\mathfrak{m}_B$ and $\mathfrak{m}_C$ for the maximal ideals of $B$ and $C$, and $k_B$ and $k_C$
+for their residue fields. Let groups $G$ and $H$ act on $C$ and on $B$ by ring automorphisms, and
+let $\varphi \colon G \to H$ be a group homomorphism with $g(\iota(b)) = \iota(\varphi(g)(b))$
+for all $g \in G$ and $b \in B$. Let $G_0 \subseteq G$ be the inertia group of $\mathfrak{m}_C$,
+made of the $\sigma$ with $\sigma(x) - x \in \mathfrak{m}_C$ for all $x \in C$, and
+$H_0 \subseteq H$ that of $\mathfrak{m}_B$. Let $\varpi_B$ and $\varpi_C$ be uniformizers of $B$
+and $C$; for $\tau \in H_0$ let $\theta^B_0(\tau) \in k_B^\times$ be the residue of the unit
+$\tau(\varpi_B)/\varpi_B$ of $B$, and define $\theta^C_0$ on $G_0$ in the same way with
+$\varpi_C$. Then for every $\sigma \in G_0$, whose image $\varphi(\sigma)$ lies in $H_0$,
+$$\bar\iota\bigl(\theta^B_0(\varphi(\sigma))\bigr) = \theta^C_0(\sigma)^{e(C/A)/e(B/A)}$$
+in $k_C$, where $\bar\iota \colon k_B \to k_C$ is the map induced by $\iota$, and $e(C/A)$ and
+$e(B/A)$ are the ramification indices of $\mathfrak{m}_C$ and $\mathfrak{m}_B$ over $A$.
 
 Source: the Stacks Project, Lemma 15.114.11 (Tag 0BU7) and its proof, for a discrete valuation
-ring `A` with fraction field `K` and a tower `M/L/K` with `M/K` and `L/K` finite Galois (the
-source's `M/L/K` being `L/M/K` here): the second diagram commutes, so for `σ'` in the inertia
-group `I'` and its restriction `σ` in `I`, `θ(σ) = θ'(σ') ^ (e'/e)`, where `e'` and `e` are the
-ramification indices of `A → C_𝔪'` and `A → B_𝔪`; the characters `θ'` and `θ`, sending `σ` to
-the residue of `σ(π)/π` for a uniformizer `π`, are defined in the proof of Lemma 15.114.5
-(Tag 09EE). The statement for a tower of discrete valuation rings without fraction fields, the
-Galois and finiteness hypotheses, for any groups acting by ring automorphisms and any compatible
-`φ`, is derived here. -/
+ring $A$ with fraction field $K$, finite Galois extensions $M \supseteq L \supseteq K$ and the
+integral closures of $A$ in $M$ and in $L$: if $\sigma'$ lies in the inertia group of a maximal
+ideal of the closure in $M$ and $\sigma$ is its restriction to $L$, the character of $\sigma$ is
+the character of $\sigma'$ raised to the power $e'/e$, where $e'$ and $e$ are the ramification
+indices over $A$ of the two localized closures. The characters, which send an inertia element to
+the residue of its value at a uniformizer divided by that uniformizer, are defined in the proof
+of Lemma 15.114.5 (Tag 09EE). The statement for a tower of discrete valuation rings, with no
+fraction fields and no Galois or finiteness hypotheses, for any groups acting by ring
+automorphisms and any compatible $\varphi$, is derived here. -/
 theorem residueFieldMap_ramificationGroupZeroResidueHom_eq_pow
     {A B C : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
     [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
