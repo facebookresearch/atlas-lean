@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
-import Mathlib.Data.List.GetD
 
 /-!
 # Depth characterization of anomaly-producing species trees
@@ -84,6 +83,7 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBlockCounting
 open MathlibExt.Biology.Phylogenetics.TreeCount
 open Finset Filter MeasureTheory Topology
+open SpeciesTree (relabel mem_taxa_iff_mem_leaves taxa_nonempty taxa_mem_clusters)
 
 variable {n : ℕ}
 
@@ -169,9 +169,6 @@ private theorem short_limit (m j : ℕ) : Tendsto (fun x : ℝ => tavareProb m j
   have hc : Continuous (tavareProb m j) := by unfold tavareProb; fun_prop
   exact (hc.tendsto 0).comp tendsto_inv_atTop_zero
 
-private theorem taxa_mem (T : SpeciesTree n) : T.taxa ∈ T.clusters := by
-  cases T <;> simp [SpeciesTree.taxa, SpeciesTree.clusters]
-
 private def longTree (T : SpeciesTree n) (x : ℝ) : SpeciesTree n :=
   match T with
   | .leaf i => .leaf i
@@ -207,7 +204,7 @@ private theorem long_collapse (T : SpeciesTree n) :
       ext u
       simp [cladesAlong, show range (1 + 1) = {0, 1} by decide, merge_pair,
         show mergeAlong [l.taxa, r.taxa] h 0 = [l.taxa, r.taxa] from rfl, SpeciesTree.clusters]
-      grind [taxa_mem l, taxa_mem r]
+      grind [taxa_mem_clusters l, taxa_mem_clusters r]
     simp only [hcs, integral_const, probReal_univ, one_smul, SpeciesTree.taxa]
 
 private def graft {k : ℕ} (B : Fin k → SpeciesTree n) (x : ℝ) : PlaneTree (Fin k) → SpeciesTree n
@@ -262,8 +259,8 @@ private theorem short_collapse {k : ℕ} (B : Fin k → SpeciesTree n) (s : Plan
       (show (∃ i ∈ tips l, b ∈ (B i).clusters) ∨ (∃ i ∈ tips r, b ∈ (B i).clusters) from by
         simp only [List.mem_toFinset, List.mem_append, List.mem_map] at hb
         rcases hb with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
-        · exact Or.inl ⟨i, hi, taxa_mem _⟩
-        · exact Or.inr ⟨i, hi, taxa_mem _⟩)
+        · exact Or.inl ⟨i, hi, taxa_mem_clusters _⟩
+        · exact Or.inr ⟨i, hi, taxa_mem_clusters _⟩)
 
 -- In the limit, the root receives the clade of each pendant subtree as one lineage.
 private def rootEval (m : ℕ) (bs : List (Block n)) (cs G : Clusters n) : ℝ :=
@@ -285,28 +282,6 @@ private theorem root_limit {k : ℕ} (l r : PlaneTree (Fin k)) (B : Fin k → Sp
   intro i b a
   exact short_collapse B r (fun _ => F i b a) (F i b a) fun _ _ _ => tendsto_const_nhds
 
--- Replacing an index by a whole clade commutes with every merger in a ranked history.
-private theorem map_merges {q m : ℕ} (f : Block q → Block n) (h₀ : f ∅ = ∅)
-    (hu : ∀ a b, f (a ∪ b) = f a ∪ f b) (bs : List (Block q)) (h : RankedHistory m) (t : ℕ) :
-    mergeAlong (bs.map f) h t = (mergeAlong bs h t).map f := by
-  have hstep (b : List (Block q)) (i j : ℕ) :
-      mergeBlocks (b.map f) i j = (mergeBlocks b i j).map f := by
-    have hd (v : ℕ) : (b.map f).getD v ∅ = f (b.getD v ∅) := by
-      conv_lhs => rw [← h₀]
-      rw [List.getD_map]
-    simp only [mergeBlocks, hd, ← hu, ← List.map_set, List.eraseIdx_map]
-  unfold mergeAlong
-  generalize (List.finRange (m - 1)).take t = L
-  induction L generalizing bs with
-  | nil => rfl
-  | cons i L ih => simp only [List.foldl_cons, hstep, ih]
-
-private theorem map_clades {q m : ℕ} (f : Block q → Block n) (h₀ : f ∅ = ∅)
-    (hu : ∀ a b, f (a ∪ b) = f a ∪ f b) (bs : List (Block q)) (h : RankedHistory m) (t : ℕ) :
-    cladesAlong (bs.map f) h t = (cladesAlong bs h t).image f := by
-  have hset (b : List (Block q)) : (b.map f).toFinset = b.toFinset.image f := by ext; simp
-  simp only [cladesAlong, map_merges f h₀ hu, hset, biUnion_image]
-
 private def inflate {q : ℕ} (B : Fin q → SpeciesTree n) (s : Block q) : Block n :=
   s.biUnion fun i => (B i).taxa
 
@@ -322,7 +297,8 @@ private theorem graft_taxa {q : ℕ} (B : Fin q → SpeciesTree n) (s : PlaneTre
 private theorem graft_clusters {q : ℕ} (B : Fin q → SpeciesTree n) (s : PlaneTree (Fin q)) (t : ℝ) :
     (graft B t s).clusters = background B s ∪ (skeleton s).clusters.image (inflate B) := by
   induction s with
-  | leaf i => simp [graft, skeleton, background, tips, inflate, SpeciesTree.clusters, taxa_mem]
+  | leaf i =>
+    simp [graft, skeleton, background, tips, inflate, SpeciesTree.clusters, taxa_mem_clusters]
   | node l r hl hr =>
     change insert _ ((graft B t l).clusters ∪ (graft B t r).clusters) = _
     rw [hl, hr, graft_taxa, graft_taxa, background_node]
@@ -331,25 +307,6 @@ private theorem graft_clusters {q : ℕ} (B : Fin q → SpeciesTree n) (s : Plan
     ext u
     simp only [mem_insert, mem_union]
     tauto
-
-private theorem taxa_leaves (T : SpeciesTree n) (i : Fin n) : i ∈ T.taxa ↔ i ∈ T.shape.leaves := by
-  induction T <;> simp_all [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves]
-
-private theorem taxa_nonempty (T : SpeciesTree n) : T.taxa.Nonempty := by
-  induction T with
-  | leaf i => exact ⟨i, mem_singleton_self _⟩
-  | node _ _ _ hl _ => exact hl.mono subset_union_left
-
-private theorem cluster_subset (T : SpeciesTree n) {c : Block n} (hc : c ∈ T.clusters) :
-    c ⊆ T.taxa := by
-  induction T with
-  | leaf i => exact (mem_singleton.mp hc).subset
-  | node l r t hl hr =>
-    rcases mem_insert.mp hc with h | h
-    · exact h.subset
-    · rcases mem_union.mp h with h | h
-      · exact (hl h).trans subset_union_left
-      · exact (hr h).trans subset_union_right
 
 -- Distinct unions of the four clades remain distinguishable after the internal clusters of
 -- their subtrees have been restored. Singletons are present in both contracted hierarchies.
@@ -444,7 +401,7 @@ private theorem quartet_disjoint (B : Fin 4 → SpeciesTree n) (i : Fin 5)
   intro j k hj
   apply disjoint_left.mpr
   intro a ha hb
-  rw [taxa_leaves] at ha hb
+  rw [mem_taxa_iff_mem_leaves] at ha hb
   have hm : Disjoint (B j).shape.leaves (B k).shape.leaves := by
     fin_cases j <;> fin_cases k <;> first | exact (hj rfl).elim | tauto
   exact Multiset.disjoint_left.mp hm ha hb
@@ -460,7 +417,7 @@ private theorem quartet_result (B : Fin 4 → SpeciesTree n) (i j : Fin 5)
   have hbg : background B (quartet j) = D := by simp [D, background, quartet_tips]
   have hD (c : Block n) (hc : c ∈ D) : ∃ a, c ⊆ (B a).taxa := by
     obtain ⟨a, _, ha⟩ := mem_biUnion.mp hc
-    exact ⟨a, cluster_subset _ ha⟩
+    exact ⟨a, SpeciesTree.subset_taxa_of_mem_clusters ha⟩
   have hH : ∀ h : RankedHistory 4, (∀ c ∈ histories h, c.Nonempty) ∧ (∀ a, {a} ∈ histories h) := by
     decide +kernel
   have hS : ∀ v, (∀ c ∈ (skeleton (quartet v)).clusters, c.Nonempty) ∧
@@ -468,7 +425,7 @@ private theorem quartet_result (B : Fin 4 → SpeciesTree n) (i j : Fin 5)
   have hc (h : RankedHistory 4) :
       D ∪ cladesAlong [(B 0).taxa, (B 1).taxa, (B 2).taxa, (B 3).taxa] h 3 =
         (graft B 0 (quartet j)).clusters ↔ histories h = (skeleton (quartet j)).clusters := by
-    have hm := map_clades (inflate B) (by simp [inflate]) (fun _ _ => union_biUnion)
+    have hm := cladesAlong_map (f := inflate B) (by simp [inflate]) (fun _ _ => union_biUnion)
       [{0}, {1}, {2}, {3}] h 3
     simp only [List.map_cons, List.map_nil, inflate, singleton_biUnion] at hm
     rw [hm, graft_clusters, hbg]
@@ -549,47 +506,6 @@ private theorem deep_anomaly (T : SpeciesTree n) (hw : WellFormed T) (h : 3 ≤ 
   · change geneTreeProb σ (· = σ.clusters) < geneTreeProb σ (· = G 4)
     rwa [hc]
 
--- For small trees the existing formulas use a particular labeling. Transport the whole
--- cluster event, not just the names of the species below the root.
-private def relabel {q : ℕ} (e : Fin q ≃ Fin n) : SpeciesTree q → SpeciesTree n
-  | .leaf i => .leaf (e i)
-  | .node l r t => .node (relabel e l) (relabel e r) t
-
-private theorem relabel_exit {q : ℕ} (e : Fin q ≃ Fin n) (T : SpeciesTree q) (k : Cont n) :
-    exitLaw (relabel e T) k = exitLaw T fun m bs cs =>
-      k m (bs.map (Finset.map e.toEmbedding)) (cs.image (Finset.map e.toEmbedding)) := by
-  let f := Finset.map e.toEmbedding
-  have he : f ∅ = ∅ := map_empty _
-  have hu : ∀ a b, f (a ∪ b) = f a ∪ f b := map_union
-  induction T generalizing k with
-  | leaf i => simp [relabel, exitLaw]
-  | node l r t hl hr =>
-    simp only [relabel, exitLaw]
-    rw [hl]
-    congr 1
-    funext ml bl al
-    rw [hr]
-    congr 1
-    funext mr br ar
-    change branchStep t _ (bl.map f ++ br.map f) (al.image f ∪ ar.image f) k = _
-    rw [← List.map_append, ← image_union]
-    simp only [branchStep, map_merges f he hu, map_clades f he hu, image_union, f]
-
-private theorem relabel_prob {q : ℕ} (e : Fin q ≃ Fin n) (T : SpeciesTree q) (G : Clusters q) :
-    geneTreeProb (relabel e T) (· = G.image (Finset.map e.toEmbedding)) =
-      geneTreeProb T (· = G) := by
-  let f := Finset.map e.toEmbedding
-  have he : f ∅ = ∅ := map_empty _
-  have hu : ∀ a b, f (a ∪ b) = f a ∪ f b := map_union
-  have hinj := image_injective (map_injective e.toEmbedding)
-  cases T with
-  | leaf i =>
-    have hh : ({{i}} : Clusters q).image (Finset.map e.toEmbedding) = {{e i}} := by simp
-    simp only [relabel, geneTreeProb, ← hh, hinj.eq_iff]
-  | node l r t =>
-    simp only [relabel, geneTreeProb, relabel_exit, ← List.map_append, ← image_union]
-    simp only [map_clades (Finset.map e.toEmbedding) he hu, ← image_union, hinj.eq_iff]
-
 private theorem balanced_major (a b c d : Fin 4) (u v t : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v)
     (hw : WellFormed (.node (.node (.leaf a) (.leaf b) u) (.node (.leaf c) (.leaf d) v) t))
     (G : Clusters 4) :
@@ -619,29 +535,16 @@ private theorem balanced_major (a b c d : Fin 4) (u v t : ℝ) (hu : 0 ≤ u) (h
     simp [balanced, relabel, SpeciesTree.clusters, SpeciesTree.taxa]
   change geneTreeProb (relabel e (balanced u v)) (· = G) ≤
     geneTreeProb (relabel e (balanced u v)) (· = (relabel e (balanced u v)).clusters)
-  rw [← hG, ← hC, relabel_prob, relabel_prob]
+  rw [← hG, ← hC, geneTreeProb_relabel, geneTreeProb_relabel]
+  simp only [(image_injective (map_injective e.toEmbedding)).eq_iff]
   exact balanced_no_anomaly hu hv _
-
--- To bound the probability of an arbitrary event of the form `Φ h = G`, only compare the
--- nonempty fibers of the ranked-history map. All absent topologies have probability zero.
-private theorem mode_bound {m : ℕ} (Φ : RankedHistory m → Clusters n) (M G : Clusters n)
-    (hm : ∀ h, #{j | Φ j = Φ h} ≤ #{j | Φ j = M}) :
-    ∫ h, (if Φ h = G then (1 : ℝ) else 0) ∂randomJoining m ≤
-      ∫ h, (if Φ h = M then (1 : ℝ) else 0) ∂randomJoining m := by
-  rw [integral_randomJoining, integral_randomJoining, sum_boole, sum_boole]
-  apply div_le_div_of_nonneg_right _ (prod_nonneg fun _ _ => by positivity)
-  norm_cast
-  by_cases hg : ∃ h, Φ h = G
-  · obtain ⟨h, rfl⟩ := hg
-    exact hm h
-  · push Not at hg
-    simp [hg]
 
 private theorem pair_major (a b : Fin 2) (t : ℝ) (G : Clusters 2) :
     let T := SpeciesTree.node (.leaf a) (.leaf b) t
     geneTreeProb T (· = G) ≤ geneTreeProb T (· = T.clusters) := by
   simp only [geneTreeProb, exitLaw, SpeciesTree.clusters, SpeciesTree.taxa]
-  apply mode_bound
+  refine integral_randomJoining_ite_le _ _ _ (fun _ => False) ?_ not_false
+  simp only [not_false_eq_true, forall_const]
   revert a b
   decide +kernel
 
@@ -660,7 +563,8 @@ private theorem three_major (left : Bool) (a b c : Fin 3) (t : ℝ) {u : ℝ} (h
   all_goals
     refine sum_le_sum fun j hj => mul_le_mul_of_nonneg_left ?_ (tavareProb_nonneg hj hu)
     refine integral_mono .of_finite .of_finite fun h => ?_
-    apply mode_bound
+    refine integral_randomJoining_ite_le _ _ _ (fun _ => False) ?_ not_false
+    simp only [not_false_eq_true, forall_const]
     rcases (show j = 1 ∨ j = 2 by have := mem_Icc.mp hj; omega) with rfl | rfl <;>
       revert a b c h <;> decide +kernel
 

@@ -164,6 +164,42 @@ def shape : SpeciesTree n → MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTr
   | leaf i => .leaf i
   | node l r _ => .node l.shape r.shape
 
+open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
+
+/-- A species is below the root exactly when it occurs among the leaf labels. -/
+theorem mem_taxa_iff_mem_leaves : ∀ (T : SpeciesTree n) (i : Fin n),
+    i ∈ T.taxa ↔ i ∈ T.shape.leaves
+  | .leaf j, i => by simp [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves]
+  | .node l r _, i => by
+    simp [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves, mem_taxa_iff_mem_leaves l,
+      mem_taxa_iff_mem_leaves r]
+
+/-- Every species tree has at least one taxon. -/
+theorem taxa_nonempty : ∀ T : SpeciesTree n, T.taxa.Nonempty
+  | .leaf i => singleton_nonempty i
+  | .node l _ _ => (taxa_nonempty l).mono subset_union_left
+
+/-- The taxa below the root form a cluster of the tree. -/
+theorem taxa_mem_clusters : ∀ T : SpeciesTree n, T.taxa ∈ T.clusters
+  | .leaf _ => mem_singleton_self _
+  | .node _ _ _ => mem_insert_self _ _
+
+/-- Every cluster consists of taxa of the tree. -/
+theorem subset_taxa_of_mem_clusters : ∀ {T : SpeciesTree n} {c : Finset (Fin n)},
+    c ∈ T.clusters → c ⊆ T.taxa
+  | .leaf _, c, hc => by rw [mem_singleton.1 hc]; rfl
+  | .node l r _, c, hc => by
+    simp only [SpeciesTree.clusters, mem_insert, mem_union] at hc
+    rcases hc with rfl | hc | hc
+    · exact subset_refl _
+    · exact (subset_taxa_of_mem_clusters hc).trans subset_union_left
+    · exact (subset_taxa_of_mem_clusters hc).trans subset_union_right
+
+/-- The species tree with every leaf label `i` replaced by `σ i`. -/
+def relabel (σ : Equiv.Perm (Fin n)) : SpeciesTree n → SpeciesTree n
+  | .leaf i => .leaf (σ i)
+  | .node l r t => .node (relabel σ l) (relabel σ r) t
+
 end SpeciesTree
 
 open SpeciesTree
@@ -288,6 +324,37 @@ def cladesAlong {m : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory m) (t 
     Finset (Finset (Fin n)) :=
   (range (t + 1)).biUnion fun u => (mergeAlong bs h u).toFinset
 
+private theorem mergeBlocks_map {q : ℕ} {f : Finset (Fin n) → Finset (Fin q)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) (bs : List (Finset (Fin n))) (i j : ℕ) :
+    mergeBlocks (bs.map f) i j = (mergeBlocks bs i j).map f := by
+  have hget : ∀ k, (bs.map f).getD k ∅ = f (bs.getD k ∅) := fun k => by
+    conv_lhs => rw [← hf0]
+    rw [List.getD_map]
+  simp only [mergeBlocks, hget, ← hf, ← List.map_set, List.eraseIdx_map]
+
+private theorem mergeAlong_map {q : ℕ} {f : Finset (Fin n) → Finset (Fin q)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) {m : ℕ} (bs : List (Finset (Fin n)))
+    (h : RankedHistory m) (t : ℕ) :
+    mergeAlong (bs.map f) h t = (mergeAlong bs h t).map f := by
+  unfold mergeAlong
+  generalize (List.finRange (m - 1)).take t = L
+  induction L generalizing bs with
+  | nil => rfl
+  | cons i L ih =>
+    simp only [List.foldl_cons]
+    rw [mergeBlocks_map hf0 hf, ih]
+
+/-- A map preserving unions and the empty block sends the clusters formed in the first `t`
+mergers to their images, even when the source and target taxon sets differ. -/
+theorem cladesAlong_map {q : ℕ} {f : Finset (Fin n) → Finset (Fin q)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) {m : ℕ} (bs : List (Finset (Fin n)))
+    (h : RankedHistory m) (t : ℕ) :
+    cladesAlong (bs.map f) h t = (cladesAlong bs h t).image f := by
+  have hmap (l : List (Finset (Fin n))) : (l.map f).toFinset = l.toFinset.image f := by
+    ext a
+    simp
+  simp only [cladesAlong, mergeAlong_map hf0 hf, hmap, biUnion_image]
+
 /-! ### The multispecies coalescent -/
 
 /-- One population of the multispecies coalescent along a branch of length `t`. It receives
@@ -333,6 +400,49 @@ theorem geneTreeProb_node_length (l r : SpeciesTree n) (t t' : ℝ)
     (E : Finset (Finset (Fin n)) → Prop) [DecidablePred E] :
     geneTreeProb (.node l r t) E = geneTreeProb (.node l r t') E :=
   rfl
+
+private theorem branchStep_map {f : Finset (Fin n) → Finset (Fin n)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) (t : ℝ) (m : ℕ) (bs : List (Finset (Fin n)))
+    (acc : Finset (Finset (Fin n))) (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
+    branchStep t m (bs.map f) (acc.image f) k =
+      branchStep t m bs acc fun j bs' acc' => k j (bs'.map f) (acc'.image f) := by
+  simp only [branchStep, mergeAlong_map hf0 hf, cladesAlong_map hf0 hf, image_union]
+
+private theorem exitLaw_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
+    (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
+    exitLaw (relabel σ T) k = exitLaw T fun m bs acc =>
+      k m (bs.map (Finset.map σ.toEmbedding)) (acc.image (Finset.map σ.toEmbedding)) := by
+  induction T generalizing k with
+  | leaf i => simp [relabel, exitLaw]
+  | node l r t ihl ihr =>
+    simp only [relabel, exitLaw]
+    rw [ihl]
+    congr 1
+    funext ml bl al
+    rw [ihr]
+    congr 1
+    funext mr br ar
+    rw [← List.map_append, ← image_union,
+      branchStep_map (Finset.map_empty σ.toEmbedding) Finset.map_union]
+
+/-- Permuting the species labels transports the gene-tree law: the probability of an event
+after relabeling equals the probability that the relabeled clusters belong to that event. -/
+theorem geneTreeProb_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
+    (E : Finset (Finset (Fin n)) → Prop) [DecidablePred E] :
+    geneTreeProb (relabel σ T) E =
+      geneTreeProb T fun G => E (G.image (Finset.map σ.toEmbedding)) := by
+  cases T with
+  | leaf i => simp [relabel, geneTreeProb]
+  | node l r t =>
+    simp only [relabel, geneTreeProb]
+    rw [exitLaw_relabel]
+    congr 1
+    funext ml bl al
+    rw [exitLaw_relabel]
+    congr 1
+    funext mr br ar
+    simp only [← List.map_append, cladesAlong_map (Finset.map_empty σ.toEmbedding) Finset.map_union,
+      image_union]
 
 /-- If a continuation takes the constant value `c` whenever at least one lineage exits, then
 so does `exitLaw` (Tavaré's probabilities sum to one and random joining is a probability). -/
@@ -491,7 +601,9 @@ private theorem card_eq_le_of_forall {α β : Type*} [Fintype α] [DecidableEq �
   · push Not at hx
     simp [hx]
 
-private theorem integral_ite_le {m : ℕ} {β : Type*} [DecidableEq β] (Φ : RankedHistory m → β)
+/-- Under random joining, an outcome outside `P` is at most as probable as `M` if each
+nonempty fiber outside `P` has at most as many ranked histories as the fiber of `M`. -/
+theorem integral_randomJoining_ite_le {m : ℕ} {β : Type*} [DecidableEq β] (Φ : RankedHistory m → β)
     (M G : β) (P : β → Prop)
     (h : ∀ x, ¬ P (Φ x) → #{y | Φ y = Φ x} ≤ #{y | Φ y = M}) (hG : ¬ P G) :
     ∫ x, (if Φ x = G then (1 : ℝ) else 0) ∂randomJoining m ≤
@@ -959,7 +1071,7 @@ theorem balanced_no_anomaly {y₁ y₂ : ℝ} (hy₁ : 0 ≤ y₁) (hy₂ : 0 �
   refine sum_le_sum fun j' hj' => mul_le_mul_of_nonneg_left ?_
     (tavareProb_nonneg hj' hy₂)
   refine integral_mono .of_finite .of_finite fun h' => ?_
-  refine integral_ite_le _ _ _ (fun _ => False) ?_ not_false
+  refine integral_randomJoining_ite_le _ _ _ (fun _ => False) ?_ not_false
   simp only [not_false_eq_true, forall_const]
   rcases (show j = 1 ∨ j = 2 by simp at hj; omega) with rfl | rfl <;>
   rcases (show j' = 1 ∨ j' = 2 by simp at hj'; omega) with rfl | rfl <;>

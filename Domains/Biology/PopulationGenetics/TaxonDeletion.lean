@@ -333,86 +333,7 @@ theorem not_isConsistent_of_obsProb_eq {D : Deletion n} {T₁ T₂ : SpeciesTree
 
 /-! ### Relabeling the taxa -/
 
-/-- The species tree with every leaf label `i` replaced by `σ i`. -/
-private def relabel (σ : Equiv.Perm (Fin n)) : SpeciesTree n → SpeciesTree n
-  | .leaf i => .leaf (σ i)
-  | .node l r t => .node (relabel σ l) (relabel σ r) t
-
-private theorem toFinset_map {f : Finset (Fin n) → Finset (Fin n)} (l : List (Finset (Fin n))) :
-    (l.map f).toFinset = l.toFinset.image f := by
-  ext s
-  simp
-
-private theorem mergeBlocks_map {f : Finset (Fin n) → Finset (Fin n)} (hf0 : f ∅ = ∅)
-    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) (bs : List (Finset (Fin n))) (i j : ℕ) :
-    mergeBlocks (bs.map f) i j = (mergeBlocks bs i j).map f := by
-  have hget : ∀ k, (bs.map f).getD k ∅ = f (bs.getD k ∅) := fun k => by
-    conv_lhs => rw [← hf0]
-    rw [List.getD_map]
-  simp only [mergeBlocks, hget, ← hf, ← List.map_set, List.eraseIdx_map]
-
-private theorem mergeAlong_map {f : Finset (Fin n) → Finset (Fin n)} (hf0 : f ∅ = ∅)
-    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) {m : ℕ} (bs : List (Finset (Fin n)))
-    (h : RankedHistory m) (t : ℕ) :
-    mergeAlong (bs.map f) h t = (mergeAlong bs h t).map f := by
-  unfold mergeAlong
-  generalize (List.finRange (m - 1)).take t = L
-  induction L generalizing bs with
-  | nil => rfl
-  | cons i L ih =>
-    simp only [List.foldl_cons]
-    rw [mergeBlocks_map hf0 hf, ih]
-
-private theorem cladesAlong_map {f : Finset (Fin n) → Finset (Fin n)} (hf0 : f ∅ = ∅)
-    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) {m : ℕ} (bs : List (Finset (Fin n)))
-    (h : RankedHistory m) (t : ℕ) :
-    cladesAlong (bs.map f) h t = (cladesAlong bs h t).image f := by
-  simp only [cladesAlong, mergeAlong_map hf0 hf, toFinset_map, biUnion_image]
-
-private theorem branchStep_map {f : Finset (Fin n) → Finset (Fin n)} (hf0 : f ∅ = ∅)
-    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) (t : ℝ) (m : ℕ) (bs : List (Finset (Fin n)))
-    (acc : Finset (Finset (Fin n))) (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
-    branchStep t m (bs.map f) (acc.image f) k =
-      branchStep t m bs acc fun j bs' acc' => k j (bs'.map f) (acc'.image f) := by
-  simp only [branchStep, mergeAlong_map hf0 hf, cladesAlong_map hf0 hf, image_union]
-
-private theorem map_empty' (σ : Equiv.Perm (Fin n)) :
-    (∅ : Finset (Fin n)).map σ.toEmbedding = ∅ := Finset.map_empty _
-
-private theorem map_union' (σ : Equiv.Perm (Fin n)) (x y : Finset (Fin n)) :
-    (x ∪ y).map σ.toEmbedding = x.map σ.toEmbedding ∪ y.map σ.toEmbedding := Finset.map_union _ _
-
-private theorem exitLaw_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
-    (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
-    exitLaw (relabel σ T) k = exitLaw T fun m bs acc =>
-      k m (bs.map (Finset.map σ.toEmbedding)) (acc.image (Finset.map σ.toEmbedding)) := by
-  induction T generalizing k with
-  | leaf i => simp [relabel, exitLaw]
-  | node l r t ihl ihr =>
-    simp only [relabel, exitLaw]
-    rw [ihl]
-    congr 1
-    funext ml bl al
-    rw [ihr]
-    congr 1
-    funext mr br ar
-    rw [← List.map_append, ← image_union, branchStep_map (map_empty' σ) (map_union' σ)]
-
-private theorem geneTreeProb_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
-    (E : Finset (Finset (Fin n)) → Prop) [DecidablePred E] :
-    geneTreeProb (relabel σ T) E =
-      geneTreeProb T fun G => E (G.image (Finset.map σ.toEmbedding)) := by
-  cases T with
-  | leaf i => simp [relabel, geneTreeProb]
-  | node l r t =>
-    simp only [relabel, geneTreeProb]
-    rw [exitLaw_relabel]
-    congr 1
-    funext ml bl al
-    rw [exitLaw_relabel]
-    congr 1
-    funext mr br ar
-    simp only [← List.map_append, cladesAlong_map (map_empty' σ) (map_union' σ), image_union]
+open SpeciesTree (relabel)
 
 private theorem taxa_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n) :
     (relabel σ T).taxa = T.taxa.map σ.toEmbedding := by
@@ -899,19 +820,6 @@ private theorem taxa_eq_toFinset (T : SpeciesTree n) : T.taxa = (leafList T).toF
   | leaf i => simp [SpeciesTree.taxa, leafList]
   | node l r t ihl ihr => simp [SpeciesTree.taxa, leafList, ihl, ihr, List.toFinset_append]
 
-private theorem subset_taxa_of_mem_clusters {T : SpeciesTree n} {c : Finset (Fin n)}
-    (hc : c ∈ T.clusters) : c ⊆ T.taxa := by
-  induction T with
-  | leaf i =>
-    simp only [SpeciesTree.clusters, mem_singleton] at hc
-    simp [hc, SpeciesTree.taxa]
-  | node l r t ihl ihr =>
-    simp only [SpeciesTree.clusters, mem_insert, mem_union] at hc
-    rcases hc with rfl | hc | hc
-    · simp [SpeciesTree.taxa]
-    · exact (ihl hc).trans (by simp [SpeciesTree.taxa])
-    · exact (ihr hc).trans (by simp [SpeciesTree.taxa])
-
 /-- A comb attaching the taxa of `L` above the species tree `S₀`, with unit branch lengths. -/
 private def comb (L : List (Fin n)) (S₀ : SpeciesTree n) : SpeciesTree n :=
   L.foldr (fun i S => .node (.leaf i) S 1) S₀
@@ -995,7 +903,7 @@ private theorem witnessTree_clusters (hn : 4 ≤ n) :
     · simp only [leafList, List.mem_singleton] at hx
       simp [hx, x3]
   have hRcl : ∀ c ∈ R.clusters, ∀ x ∈ c, 3 ≤ (x : ℕ) := fun c hc x hx =>
-    hRtaxa x (subset_taxa_of_mem_clusters hc hx)
+    hRtaxa x (SpeciesTree.subset_taxa_of_mem_clusters hc hx)
   have hcl : ∀ c ∈ (witnessTree hn).clusters, c = {x0} ∪ {x2} ∪ {x1} ∪ R.taxa ∨
       c = {x0} ∪ {x2} ∪ {x1} ∨ c = {x0} ∪ {x2} ∨ c = {x0} ∨ c = {x2} ∨ c = {x1} ∨
       c ∈ R.clusters := by
