@@ -8,7 +8,7 @@ The symbols $0$ and $1$ are the left and right end-markers, and a letter $x<a$ i
 
 ## Remarks
 
-The source's claims beyond the statement above. Filiot, Guha and Mazzocchi also show that emptiness is PSPACE-complete for deterministic and for bounded-visit two-way Parikh automata, and that for a fixed $k$ non-emptiness of $k$-visit two-way Parikh automata is NP-complete, so that emptiness there is coNP-complete, one-way Parikh automata being the case $k = 1$; and that deterministic two-way Parikh automata are effectively equivalent to unambiguous one-way ones, and the inclusion, universality and equivalence problems for deterministic two-way Parikh automata are coNEXPTIME-complete (introduction, list of contributions, and Section 4). They recall, citing Klaedtke and Rueß, that these problems are undecidable for one-way nondeterministic Parikh automata (introduction).
+The source's claims beyond the statement above. Filiot, Guha and Mazzocchi also show that emptiness is PSPACE-complete for deterministic and for bounded-visit two-way Parikh automata, and that for a fixed $k$ non-emptiness of $k$-visit two-way Parikh automata is NP-complete and emptiness there is coNP-complete, one-way Parikh automata being the case $k = 1$; and that deterministic two-way Parikh automata are effectively equivalent to unambiguous one-way ones, and the inclusion, universality and equivalence problems for deterministic two-way Parikh automata are coNEXPTIME-complete (introduction, list of contributions, and Section 4). They recall, citing Klaedtke and Rueß, that these problems are undecidable for one-way nondeterministic Parikh automata (introduction).
 
 ## Sources
 
