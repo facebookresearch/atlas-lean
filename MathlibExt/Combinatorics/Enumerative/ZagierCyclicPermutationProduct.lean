@@ -1071,7 +1071,7 @@ private theorem zagReturnTime_no_return {α : Type*} [Finite α]
 
 private theorem zagTriangle_merge_pow_left {α : Type*} [Finite α]
     [DecidableEq α] (f : Equiv.Perm α) {a b c : α}
-    (hab : ¬f.SameCycle a b) (_hac : ¬f.SameCycle a c)
+    (hab : ¬f.SameCycle a b)
     (hbc : ¬f.SameCycle b c) {r : ℕ}
     (hr0 : 0 < r) (hr : r ≤ zagReturnTime f b) :
     ((f * zagTriangle a b c) ^ r) a = (f ^ r) b := by
@@ -1110,7 +1110,7 @@ private theorem zagTriangle_merge_pow_left {α : Type*} [Finite α]
 
 private theorem zagTriangle_merge_pow_middle {α : Type*} [Finite α]
     [DecidableEq α] (f : Equiv.Perm α) {a b c : α}
-    (_hab : ¬f.SameCycle a b) (hac : ¬f.SameCycle a c)
+    (hac : ¬f.SameCycle a c)
     (hbc : ¬f.SameCycle b c) {r : ℕ}
     (hr0 : 0 < r) (hr : r ≤ zagReturnTime f c) :
     ((f * zagTriangle a b c) ^ r) b = (f ^ r) c := by
@@ -1152,9 +1152,9 @@ private theorem zagTriangle_merge_pow_after_left {α : Type*} [Finite α]
     ((f * zagTriangle a b c) ^ (zagReturnTime f b + r)) a =
       (f ^ r) c := by
   let g := f * zagTriangle a b c
-  have hleft := zagTriangle_merge_pow_left f hab hac hbc
+  have hleft := zagTriangle_merge_pow_left f hab hbc
     (zagReturnTime_pos f b) (le_refl (zagReturnTime f b))
-  have hmiddle := zagTriangle_merge_pow_middle f hab hac hbc hr0 hr
+  have hmiddle := zagTriangle_merge_pow_middle f hac hbc hr0 hr
   calc
     (g ^ (zagReturnTime f b + r)) a =
         (g ^ r) ((g ^ zagReturnTime f b) a) := by
@@ -2726,7 +2726,7 @@ private theorem zagMerge_cutHit {n : ℕ}
   have hno (r : ℕ) (hr0 : 0 < r) (hr : r < Lb + Lc) :
       (π' ^ r) a ≠ c := by
     by_cases hrb : r ≤ Lb
-    · have hp := zagTriangle_merge_pow_left π hab hac hbc hr0 hrb
+    · have hp := zagTriangle_merge_pow_left π hab hbc hr0 hrb
       intro hrc
       apply hbc
       refine ⟨(r : ℤ), ?_⟩
@@ -2795,7 +2795,7 @@ private theorem zagMerge_third_mem_cutCandidates {n : ℕ}
     simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_right]
   have hpow :
       (π' ^ zagReturnTime π (e m.middle)) (e m.first) = e m.middle := by
-    have hp := zagTriangle_merge_pow_left π hab hac hbc
+    have hp := zagTriangle_merge_pow_left π hab hbc
       (zagReturnTime_pos π (e m.middle))
       (le_refl (zagReturnTime π (e m.middle)))
     have hp' : (π' ^ zagReturnTime π (e m.middle)) (e m.first) =
@@ -2857,7 +2857,7 @@ private theorem zagMerge_cutCandidate_ge_third {n : ℕ}
       m.first_lt_middle m.middle_lt_third) x) := by
     simp [e', zagMergeOrder, Equiv.Perm.mul_apply]
   by_cases htb : t ≤ Lb
-  · have hp := zagTriangle_merge_pow_left π hab hac hbc ht0 htb
+  · have hp := zagTriangle_merge_pow_left π hab hbc ht0 htb
     have hp' : (π' ^ t) (e m.first) = (π ^ t) (e m.middle) := by
       simpa only [π', zagMergeVertical] using hp
     have heq : (π ^ t) (e m.middle) = e' x := hp'.symm.trans hpath
@@ -3333,7 +3333,7 @@ private theorem zagResidualMerge_cutHit {n : ℕ}
   have hno (r : ℕ) (hr0 : 0 < r) (hr : r < Lb + Lc) :
       (π' ^ r) a ≠ c := by
     by_cases hrb : r ≤ Lb
-    · have hp := zagTriangle_merge_pow_left π hab hac hbc hr0 hrb
+    · have hp := zagTriangle_merge_pow_left π hab hbc hr0 hrb
       intro hrc
       apply hbc
       refine ⟨(r : ℤ), ?_⟩
@@ -3408,7 +3408,7 @@ private theorem zagResidualMerge_last_mem_cutCandidates {n : ℕ}
     rw [zagBlockSwap_apply_right]
   have hpow :
       (π' ^ zagReturnTime π (e m.middle)) (e m.first) = e m.middle := by
-    have hp := zagTriangle_merge_pow_left π hab hac hbc
+    have hp := zagTriangle_merge_pow_left π hab hbc
       (zagReturnTime_pos π (e m.middle))
       (le_refl (zagReturnTime π (e m.middle)))
     have hp' : (π' ^ zagReturnTime π (e m.middle)) (e m.first) =
@@ -3479,7 +3479,7 @@ private theorem zagResidualMerge_cutCandidate_ge_last {n : ℕ}
           (zagResidual_middle_lt_image m ε hε hthird)) x)
     rfl
   by_cases htb : t ≤ Lb
-  · have hp := zagTriangle_merge_pow_left π hab hac hbc ht0 htb
+  · have hp := zagTriangle_merge_pow_left π hab hbc ht0 htb
     have hp' : (π' ^ t) (e m.first) = (π ^ t) (e m.middle) := by
       simpa only [π', zagResidualMergeVertical] using hp
     have heq : (π ^ t) (e m.middle) = e' x := hp'.symm.trans hpath
