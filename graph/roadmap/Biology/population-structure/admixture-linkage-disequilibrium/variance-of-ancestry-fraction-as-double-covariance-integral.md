@@ -1,6 +1,6 @@
 # Variance of an ancestry fraction as a double covariance integral
 
-In the [stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md) with recombination-exposure parameter $T>0$ per Morgan and ancestry proportion $0\le\alpha\le1$, fix a chromosome length $L>0$ Morgans. Let $I_x$ be the ancestry indicator at position $x$ (label $1$ is ancestry $A$), and let $X=L^{-1}\int_0^L I_x\,dx$ be the chromosome ancestry fraction. Then its [expectation](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md) satisfies $\mathbb E[X]=\alpha$, and its variance and pointwise covariance satisfy
+In the [stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md) with recombination-exposure parameter $T>0$ per Morgan and ancestry proportion $0\le\alpha\le1$, fix a chromosome length $L>0$ Morgans. Let $I_x$ be the ancestry indicator at position $x$ (label $1$ is ancestry $A$), and let $X=L^{-1}\int_0^L I_x\,dx$ be the chromosome ancestry fraction. Then its [expectation](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md) satisfies $\mathbb E[X]=\alpha$, and its variance $\operatorname{Var}(X) = \mathbb E[(X - \mathbb E[X])^2]$ and pointwise covariance $\operatorname{Cov}(I_x, I_y) = \mathbb E[(I_x - \mathbb E[I_x])(I_y - \mathbb E[I_y])]$ satisfy
 
 $$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,dy=\alpha(1-\alpha)L^{-2}\int_0^L\int_0^L e^{-T|x-y|}\,dx\,dy.$$
 
@@ -17,8 +17,7 @@ $$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,d
 
 ## Expansion
 
-- Define variance and covariance of real-valued random variables.
-- Prove that the ancestry-indicator process $(I_x)_{0\le x\le L}$ is bounded and jointly measurable on $\Omega \times [0, L]$ (Gravel 2012, Appendix 3).
+- Prove that the ancestry-indicator process $(I_x)_{0\le x\le L}$ is bounded and jointly [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) on $\Omega \times [0, L]$ (Gravel, 2012, Appendix 3).
 
 ## Sources
 
