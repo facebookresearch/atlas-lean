@@ -4,11 +4,13 @@ Let $U,V\subseteq\mathbb C^n$ be bounded circular domains, both containing zero.
 
 ## Depends on
 
+- [Linear map](../../../../../../Algebra/modules/linear-map.md)
 - [Circular domains in complex coordinate space](circular-domain.md)
 - [Fréchet derivative at a point](../../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
+- [Holomorphic maps of several complex variables are analytic](../../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md): gives the analytic expansion at the fixed point.
 - [Identity at a fixed point with identity differential](identity-at-a-fixed-point.md): for every real angle the automorphism $z\mapsto f^{-1}(e^{-i\theta} f(e^{i\theta} z))$ fixes zero with identity derivative.
 - [Chain rule for Jacobian matrices](../../../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule in real coordinates to the composition of complex linear differentials; the scalar rotations cancel.
 - [Taylor Homogeneous Part](../../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-homogeneous-part.md): rotation by one common phase multiplies the homogeneous term of degree $j$ by $e^{ij\theta}$.
