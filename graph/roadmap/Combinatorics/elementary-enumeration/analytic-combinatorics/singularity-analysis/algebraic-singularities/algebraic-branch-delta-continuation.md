@@ -24,7 +24,7 @@ Let $f$ be an [algebraic holomorphic germ](algebraic-holomorphic-germ.md) at $0$
 
 - [Exceptional set of an algebraic relation](exceptional-set-of-algebraic-relation.md)
 - [Continuation away from exceptional values](continuation-off-exceptional-values.md)
-- [Convergent Puiseux expansion of an algebraic branch](convergent-local-puiseux-expansion.md)
+- [Newton–Puiseux expansion at an algebraic singularity](newton-puiseux-expansion-at-an-algebraic-singularity.md)
 - [A singularity on the circle of convergence](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/boundary-singularity.md)
 
 ## Proof outline

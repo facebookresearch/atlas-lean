@@ -26,7 +26,7 @@ The finite-sheet projection supplies the covering over the punctured disc, and s
 
 ## Related topics
 
-- [Convergent Puiseux expansion of an algebraic branch](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/algebraic-singularities/convergent-local-puiseux-expansion.md): that page assumes a branch of a complex algebraic function and gives a convergent expansion on a slit disc, not the branch existence asserted here.
+- [Newton–Puiseux expansion at an algebraic singularity](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/algebraic-singularities/newton-puiseux-expansion-at-an-algebraic-singularity.md): that page assumes a branch of a complex algebraic function and gives a convergent expansion on a slit disc, not the branch existence asserted here.
 
 ## Sources
 
