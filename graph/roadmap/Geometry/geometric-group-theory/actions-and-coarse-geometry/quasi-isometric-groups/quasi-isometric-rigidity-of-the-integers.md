@@ -20,7 +20,12 @@ Further prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the easy direction from finite-index invariance; for the converse, either use Gromov's polynomial growth theorem with the classification of finitely generated virtually nilpotent groups of linear growth (Löh, Section 5.3.6, Corollary 5.3.16), or the hyperbolic route through elements of infinite order and their centralizers (Löh, Corollary 6.5.8).
+- Prove that a finitely generated group quasi-isometric to $\mathbb Z$ has linear growth (stated without proof in Löh, 2022, Section 5.3.6, proof of Corollary 5.3.16).
+- Prove that a finite-index [subgroup](../../../../GroupTheory/group-basics/subgroup.md) of a finitely generated group of linear growth has linear growth (stated without proof in Löh, 2022, Section 5.3.6, proof of Corollary 5.3.16).
+- Prove that if a finitely generated [nilpotent group](../../../../GroupTheory/commutators-and-engel-conditions/nilpotent-group.md) $H$ with [lower central series](../../../../GroupTheory/commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/lower-central-series.md) $C^{(0)}(H) = H$, $C^{(j+1)}(H) = [H, C^{(j)}(H)]$ has linear growth, then $\operatorname{rk}_{\mathbb Z}\bigl(C^{(0)}(H)/C^{(1)}(H)\bigr) = 1$ and $\operatorname{rk}_{\mathbb Z}\bigl(C^{(j)}(H)/C^{(j+1)}(H)\bigr) = 0$ for every $j \ge 1$ (Löh, 2022, Section 5.3.6, proof of Corollary 5.3.16).
+- Prove that a finitely generated [abelian group](../../../../GroupTheory/group-basics/abelian-group.md) of rank $0$ is finite and a finitely generated abelian group of rank $1$ is virtually $\mathbb Z$ (stated without proof in Löh, 2022, Section 5.3.6, proof of Corollary 5.3.16).
+- Prove that a group $H$ with a finite [normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md) $N$ such that $H/N$ is virtually $\mathbb Z$ is virtually $\mathbb Z$ (stated without proof in Löh, 2022, Section 5.3.6, proof of Corollary 5.3.16).
+- Prove that a group with a finite-index subgroup that is virtually $\mathbb Z$ is itself virtually $\mathbb Z$ (stated without proof in Löh, 2022, Section 5.3.6, proof of Corollary 5.3.16).
 
 ## Sources
 
