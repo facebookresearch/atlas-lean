@@ -903,9 +903,6 @@ $\widehat V_h(x) = \langle \widehat Q_h(x, \cdot), \hat\pi_h(\cdot \mid x) \rang
 of the run is $\mathrm{Pess}(\mathcal{D}) = (\hat\pi_h)_{h=1}^{H}$. When $S$ is nonempty, $A$ is
 empty and $H \ge 1$, there is no stochastic policy, so there is no run.
 
-In Lean the stages are numbered from $0$: the stage `h : Fin H` is the stage $h + 1$, whose cap
-$H - (h + 1) + 1$ is $H - h$, and `Fin.last H` is the stage $H + 1$.
-
 Source claims: Jin, Yang and Wang present PEVI as a meta-algorithm that builds, from the dataset
 $\mathcal{D}$, an estimated Bellman operator $\widehat{\mathbb{B}}_h$ for which
 $\widehat{\mathbb{B}}_h \widehat V_{h+1}$ approximates $\mathbb{B}_h \widehat V_{h+1}$, where
