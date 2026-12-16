@@ -238,7 +238,7 @@ theorem toShiftedHom_comp (x : CohomologyClass F G a) (y : CohomologyClass G K b
   simp only [comp_mk, toShiftedHom_mk]
   rw [← ShiftedHom.map_comp,
     Cocycle.shiftedHomComp_equivHomShift_symm y (Cocycle.equivHomShift.symm x) (by lia)]
-  simp only [Equiv.apply_symm_apply]
+  simp only [AddEquiv.apply_symm_apply]
 
 end Derived
 end CohomologyClass

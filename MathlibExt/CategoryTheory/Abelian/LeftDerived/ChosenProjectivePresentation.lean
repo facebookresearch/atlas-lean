@@ -76,7 +76,7 @@ theorem chosenProjectivePresentationKernelIso_naturality
         kernel.map (F.map S.f) (F.map T.f) (F.map ψ.τ₁) (F.map ψ.τ₂)
           (by rw [← F.map_comp, ← ψ.comm₁₂, F.map_comp]) := by
   simp only [chosenProjectivePresentationKernelIso, Iso.trans_hom, Iso.symm_hom,
-    Category.assoc]
+    Category.assoc, resolutionHomologyMap, Functor.comp_map]
   rw [← ProjectiveResolution.isoLeftDerivedObj_inv_naturality_assoc ψ.τ₃ P Q φ comm F 1,
     projectivePresentationFirstDerivedKernelIso_naturality]
 
@@ -97,7 +97,7 @@ theorem resolutionHomologyMap_identity {X : C} (P : ProjectiveResolution X)
     resolutionHomologyMap F P P φ n = 𝟙 _ := by
   apply (cancel_mono (P.isoLeftDerivedObj F n).inv).1
   rw [← ProjectiveResolution.isoLeftDerivedObj_inv_naturality (𝟙 X) P P φ
-    (by simpa only [Category.comp_id] using hφ) F n]
+    (by exact hφ.trans (Category.comp_id (P.π.f 0)).symm) F n]
   simp only [Functor.map_id, Category.comp_id, Category.id_comp]
 
 /-- Actual compatible identity comparisons are isomorphisms in every mapped homology degree. -/
@@ -108,7 +108,7 @@ theorem resolutionHomologyMap_identity_isIso {X : C} (P Q : ProjectiveResolution
       (P.isoLeftDerivedObj F n).inv ≫ (Q.isoLeftDerivedObj F n).hom := by
     apply (cancel_mono (Q.isoLeftDerivedObj F n).inv).1
     rw [← ProjectiveResolution.isoLeftDerivedObj_inv_naturality (𝟙 X) P Q φ
-      (by simpa only [Category.comp_id] using hφ) F n]
+      (by exact hφ.trans (Category.comp_id (P.π.f 0)).symm) F n]
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Functor.map_id]
   rw [he]
   infer_instance
@@ -124,7 +124,14 @@ theorem resolutionHomologyMap_composition {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z
       resolutionHomologyMap F P T θ n := by
   rw [← Functor.map_comp]
   apply resolutionHomologyMap_eq_of_same_lift F (f ≫ g) P T (φ ≫ ψ) θ
-  · rw [HomologicalComplex.comp_f, Category.assoc, hψ, ← Category.assoc, hφ, Category.assoc]
+  · calc
+      _ = φ.f 0 ≫ (ψ.f 0 ≫ T.π.f 0) := by
+        rw [HomologicalComplex.comp_f]
+        exact Category.assoc _ _ _
+      _ = φ.f 0 ≫ (Q.π.f 0 ≫ g) := congrArg (fun t => φ.f 0 ≫ t) hψ
+      _ = (φ.f 0 ≫ Q.π.f 0) ≫ g := (Category.assoc _ _ _).symm
+      _ = (P.π.f 0 ≫ f) ≫ g := congrArg (fun t => t ≫ g) hφ
+      _ = _ := Category.assoc _ _ _
   · exact hθ
 
 /-- The actual mapped homology of any resolution vanishes above degree one. -/
