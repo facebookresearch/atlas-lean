@@ -29364,7 +29364,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.IsLinearMixtureMDP": "f6ddbbaae684a7d4",
 "Cslib.Algorithms.Lean.MarkovDecision.IsLowRankDecomposition": "664b6153f85a9cd0",
 "Cslib.Algorithms.Lean.MarkovDecision.IsLowRankDecomposition.not_unique": "5026f380c8d19f1a",
-"Cslib.Algorithms.Lean.MarkovDecision.IsLowRankMDP": "a67df9a0e733a0ec",
+"Cslib.Algorithms.Lean.MarkovDecision.IsLowRankMDP": "f9a935d5a216c859",
 "Cslib.Algorithms.Lean.MarkovDecision.IsLowRankRealizable": "2cfddbb88318e7bd",
 "Cslib.Algorithms.Lean.MarkovDecision.IsNormalizedEpisodicMDP": "d410c9aa4ab41d24",
 "Cslib.Algorithms.Lean.MarkovDecision.IsPessimisticValueIteration": "b346c79b794ceab6",

@@ -183,8 +183,8 @@ $T(x' \mid x, a) = \langle \phi^\star(x, a), \mu^\star(x') \rangle$ at every $x,
 and $a \in \mathcal{A}$, under the normalization $\lVert \phi^\star(x, a) \rVert_2 \le 1$ everywhere
 and $\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$ whenever $g : \mathcal{X} \to [0, 1]$;
 the process $\mathcal{M}$ is low-rank when every $T_h$, $h \in [H]$, factors in this way. They add
-that the condition on $\mu^\star$ makes the Bellman backup operator well behaved (Section 2, p. 3).
-The source states this without proof.
+that asking this of $\mu^\star$ makes Bellman backups behave well (Section 2, p. 3). The source
+states this without proof.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2 (the episodic setting with
