@@ -53,10 +53,9 @@ linear model where the chemical potentials `μ₁, μ₂` are independent of
 composition: with total amount `N` and `n₁ ∈ [0, N]` in phase 1,
 `G(n₁) = n₁ * μ₁ + (N - n₁) * μ₂`. If `μ₁ ≤ μ₂`, putting everything in
 phase 1 minimises `G`. -/
-theorem gibbs_min_two_phase {μ₁ μ₂ N n₁ : ℝ} (hN : 0 ≤ N)
+theorem gibbs_min_two_phase {μ₁ μ₂ N n₁ : ℝ}
     (hn : 0 ≤ n₁) (hnN : n₁ ≤ N) (hμ : μ₁ ≤ μ₂) :
     N * μ₁ ≤ n₁ * μ₁ + (N - n₁) * μ₂ := by
-  have _ := hN
   have _ := hn
   have h1 : 0 ≤ N - n₁ := sub_nonneg.mpr hnN
   have h2 : (N - n₁) * μ₁ ≤ (N - n₁) * μ₂ :=
