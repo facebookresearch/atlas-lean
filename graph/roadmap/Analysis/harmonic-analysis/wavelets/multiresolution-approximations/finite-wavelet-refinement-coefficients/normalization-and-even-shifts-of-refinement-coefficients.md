@@ -1,6 +1,6 @@
 # Normalization and even shifts of refinement coefficients
 
-Let $\varphi\in L^1(\mathbb R)\cap L^2(\mathbb R)$ be a scaling function whose integer translates form an orthonormal basis of the approximation space $V_0$. Suppose its two-scale relation is
+Let $(V_j)_{j\in\mathbb Z}$ be a multiresolution approximation of $L^2(\mathbb R)$. Let $\varphi\in L^1(\mathbb R)\cap L^2(\mathbb R)$ be a scaling function whose integer translates form an orthonormal basis of the approximation space $V_0$. Suppose its two-scale relation is
 
 $$\varphi(x)=\sum_{k\in\mathbb Z}c_k\varphi(2x-k)$$
 
