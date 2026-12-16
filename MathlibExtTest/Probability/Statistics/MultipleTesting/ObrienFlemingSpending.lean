@@ -47,12 +47,26 @@ example (α : ℝ) (hα : α ∈ Set.Ioo (0 : ℝ) (if true then 1 / 2 else 1)) 
   rw [cdf_cdfQuantile_std hu]
   ring
 
-/-- At the level `α = 1 / 20`, two-sided, the function spends `1 / 20` at time `1`. -/
-example : (obrienFlemingSpending false (1 / 20) (by norm_num)).1 1 = 1 / 20 := by
-  have h := (obrienFlemingSpending false (1 / 20) (by norm_num)).2.2 1 ⟨one_pos, le_rfl⟩
-  rw [h]
-  simp only [Bool.false_eq_true, ↓reduceIte, Real.sqrt_one, div_one]
-  rw [cdf_cdfQuantile_std ⟨by norm_num, by norm_num⟩]
-  norm_num
+/-- The general function, beyond the statement's times and levels: at time `4`, two-sided, it is
+`2 - 2 Φ(z / 2)`, for every real `α`. -/
+example (α : ℝ) :
+    obrienFlemingSpendingFun false α 4 =
+      2 - 2 * cdf (gaussianReal 0 1) (cdfQuantile (gaussianReal 0 1) (1 - α / 2) / 2) := by
+  have h4 : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  rw [obrienFlemingSpendingFun_of_pos false α (by norm_num), h4]
+  simp
+
+/-- Outside the significance levels the quantile is `0`: two-sided at `α = 2`, the general
+function is `2 - 2 Φ(0) = 1` at time `1`. -/
+example : obrienFlemingSpendingFun false 2 1 = 1 := by
+  have h0 : cdfQuantile (gaussianReal 0 1) 0 = 0 := by
+    simp [cdfQuantile]
+  rw [obrienFlemingSpendingFun_of_pos false 2 one_pos]
+  norm_num [h0, cdf_gaussianReal_zero]
+
+/-- The general function spends nothing before time `0`, at every level, even `α = 2`. -/
+example : obrienFlemingSpendingFun true 2 (-1) = 0 :=
+  obrienFlemingSpendingFun_of_nonpos true 2 (by norm_num)
 
 end MathlibExtTest.Probability.Statistics.MultipleTesting.ObrienFlemingSpending
