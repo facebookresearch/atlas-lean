@@ -111,7 +111,8 @@ theorem mStep_add_spec {ι : Type*} [Fintype ι] {αs : ℝ} {α N : ι → ℝ}
   have h₀ : αs < (N + α) m₀ := by
     rw [Pi.add_apply]
     linarith
-  refine ⟨⟨mStep_nonneg αs (N + α), sum_mStep h₀⟩, ?_, fun m => ?_⟩
+  refine ⟨⟨fun j => div_nonneg (survivorWeight_nonneg αs (N + α) j)
+    (sum_nonneg fun k _ => survivorWeight_nonneg αs (N + α) k), sum_mStep h₀⟩, ?_, fun m => ?_⟩
   · intro π hπ0 hπ1 hπpos hne
     obtain ⟨m₁, hm₁⟩ : ∃ m, π m ≠ mStep αs (N + α) m := by
       by_contra! hcon

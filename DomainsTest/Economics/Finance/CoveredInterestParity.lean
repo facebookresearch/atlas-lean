@@ -55,8 +55,9 @@ private theorem parity_noFundedArbitrage :
 /-- Under that premise the theorem recovers the parity forward rate. -/
 example : (⟨6 / 5, 21 / 17, 21 / 20, 51 / 50⟩ : CoveredInterestMarket).forward =
     (6 / 5) * (21 / 20) / (51 / 50) :=
-  forward_eq_of_noFundedArbitrage _ _ (21 / 20) (by norm_num) (by norm_num)
-    parity_noFundedArbitrage
+  (eq_div_iff (by norm_num)).mpr
+    (forward_mul_foreignGross_eq_of_noFundedArbitrage _ _ (21 / 20) (by norm_num)
+      parity_noFundedArbitrage)
 
 example : convertedForeignPayoff ⟨6 / 5, 21 / 17, 21 / 20, 51 / 50⟩ =
     domesticDepositPayoff ⟨6 / 5, 21 / 17, 21 / 20, 51 / 50⟩ :=

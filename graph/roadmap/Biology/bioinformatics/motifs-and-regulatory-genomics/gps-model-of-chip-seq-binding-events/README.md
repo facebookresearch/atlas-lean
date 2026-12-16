@@ -6,7 +6,7 @@
 - [Truncated GPS objective](truncated-q.md)
 - [Nonnegativity of surviving weights](survivor-weight-nonneg.md)
 - [Total surviving weight is positive when some event survives](sum-survivor-weight-pos.md)
-- [Nonnegativity of the GPS M-step update](m-step-nonneg.md)
+- [Quotient of two nonnegative elements is nonnegative](m-step-nonneg.md)
 - [GPS M-step update sums to one when some event survives](sum-m-step.md)
 - [Elimination in the GPS M-step](m-step-eq-zero-iff.md)
 - [GPS M-step keeps positive probability exactly on surviving events](m-step-pos-iff.md)

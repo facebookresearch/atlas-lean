@@ -94,10 +94,6 @@ theorem sum_survivorWeight_pos {α : ℝ} {N : ι → ℝ} {j₀ : ι} (h : α <
   lt_of_lt_of_le (lt_max_of_lt_left (sub_pos.2 h))
     (single_le_sum (fun k _ => survivorWeight_nonneg α N k) (mem_univ j₀))
 
-/-- The update is nonnegative. -/
-theorem mStep_nonneg (α : ℝ) (N : ι → ℝ) (j : ι) : 0 ≤ mStep α N j :=
-  div_nonneg (survivorWeight_nonneg α N j) (sum_nonneg fun k _ => survivorWeight_nonneg α N k)
-
 /-- The update sums to one when some event survives. -/
 theorem sum_mStep {α : ℝ} {N : ι → ℝ} {j₀ : ι} (h : α < N j₀) : ∑ j, mStep α N j = 1 := by
   simp only [mStep]
@@ -114,7 +110,8 @@ theorem mStep_eq_zero_iff {α : ℝ} {N : ι → ℝ} {j₀ : ι} (h : α < N j�
 theorem mStep_pos_iff {α : ℝ} {N : ι → ℝ} {j₀ : ι} (h : α < N j₀) (j : ι) :
     0 < mStep α N j ↔ α < N j := by
   rw [lt_iff_le_and_ne, ne_comm, Ne, mStep_eq_zero_iff h, not_le]
-  exact ⟨fun h' => h'.2, fun h' => ⟨mStep_nonneg α N j, h'⟩⟩
+  exact ⟨fun h' => h'.2, fun h' => ⟨div_nonneg (survivorWeight_nonneg α N j)
+    (sum_nonneg fun k _ => survivorWeight_nonneg α N k), h'⟩⟩
 
 /-- With `α = 0` and nonnegative counts the update is the ordinary mixture M-step
 `N j / ∑ N`. -/
