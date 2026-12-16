@@ -914,11 +914,9 @@ private theorem foundNewRunLoop_policyReplay
                 olderRuns leftRun topRun newRun precedingPower power merged
                 hmax hlayout hpowered
                 hstateSplit
-                hnewBase hnewNonnegative hnewPositive hnewWithin
-                (newRun_not_mem_of_pendingLayout hlayout hnewBase) hstoredLeft
+                hnewBase hnewPositive hnewWithin hstoredLeft
                 hprecedingPowerExact hprospectiveExact hguard
-                (by simpa [i, hiEq] using hmergeRaw) hmerged.returnCode
-                hmerged.resultFuel
+                (by simpa [i, hiEq] using hmergeRaw)
               let mergedRun : PendingRun :=
                 { leftRun with len := leftRun.len + topRun.len }
               have hmergedPending : merged.state.pending.toList =

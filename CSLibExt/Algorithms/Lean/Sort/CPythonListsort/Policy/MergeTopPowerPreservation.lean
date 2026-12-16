@@ -279,18 +279,14 @@ theorem mergeTop_preserves_poweredPrefix
     (hpowered : PoweredPrefix state)
     (hsplit : state.pending.toList = before ++ [left, right])
     (hnewBase : newRun.base = state.basekeys + scanned)
-    (_hnewNonnegative : newRun.len.Nonnegative)
     (hnewPositive : 0 < newRun.len.toNat)
     (hnewWithin : scanned + newRun.len.toNat ≤ state.listlen.toNat)
-    (_hnewOutside : newRun ∉ state.pending.toList)
     (hleftPower : left.power = some pInternal)
     (hpInternal : pInternal =
       pendingBoundaryPower state.basekeys state.listlen left right)
     (hq : q = pendingBoundaryPower state.basekeys state.listlen right newRun)
     (hguard : q < pInternal)
-    (hmerge : mergeAt? state (state.pending.size - 2) = some result)
-    (_hcode : result.returnCode = 0)
-    (_hfuel : result.fuelExhausted = false) :
+    (hmerge : mergeAt? state (state.pending.size - 2) = some result) :
     let merged : PendingRun := { left with len := left.len + right.len }
     result.state.pending.toList = before ++ [merged] ∧
       merged.power = some pInternal ∧
