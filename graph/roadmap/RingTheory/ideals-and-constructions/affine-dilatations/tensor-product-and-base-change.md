@@ -10,7 +10,7 @@ Let $\varphi:R\to S$ be a ring map, let $M$ be an $S$-module and let $R\to R'$ b
 
 ## Expansion
 
-- Prove that this multiplication is well defined on $S\otimes_R T$ and makes it a commutative ring with identity $1\otimes 1$, that $\sigma(r)\otimes 1=1\otimes\tau(r)$ for $r\in R$, and that $\omega$ is a ring map (stated without proof in Altman and Kleiman, 2013, (8.22), p. 53)
+- Prove that this multiplication is well defined on $S\otimes_R T$ and makes it a commutative ring with identity $1\otimes 1$, that $\sigma(r)\otimes 1=1\otimes\tau(r)$ for $r\in R$, and that $\omega$ is a ring map (stated without proof in Altman and Kleiman, 2013, (8.22), p. 53).
 
 ## Depends on
 
