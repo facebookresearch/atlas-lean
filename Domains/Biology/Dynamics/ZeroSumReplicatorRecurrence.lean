@@ -27,6 +27,13 @@ periodicity with three strategies, and rock–paper–scissors with a dominated 
 * `Domains.Biology.Dynamics.ZeroSumReplicatorRecurrence.zeroSum_replicator_recurrence_or_collapse`:
   the five results above.
 
+## Implementation notes
+
+The source states Lemma 3 for every Nash equilibrium of maximal support. That can fail when
+$(A x^\ast)_k = 0$ for a strategy $k$ outside the support, so the collapse item uses a Nash
+equilibrium $z$ with $z_k > 0$ or $(Az)_k < 0$ for every $k$, which exists by Tucker's strict
+complementarity theorem.
+
 ## References
 
 * [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
@@ -221,7 +228,7 @@ theorem isPoincareRecurrent_iff_of_isVolumeConservative
     have hWpos : 0 < volume W := hW.measure_pos volume ⟨0, h0W⟩
     have hae := hrec U hU
     obtain ⟨y, hyW, hy⟩ : ∃ y ∈ W, ∀ x, IsPolymatrixSolution G x → x 0 = fromCumulative y →
-        ∃ᶠ m : ℕ in atTop, x m ∈ U := by
+        ∃ᶠ t : ℝ in atTop, x t ∈ U := by
       by_contra hcon
       refine hWpos.ne' (measure_mono_null (fun y hyW => ?_) (ae_iff.1 hae))
       exact fun hP => hcon ⟨y, hyW, hP hyW⟩
@@ -234,8 +241,8 @@ theorem isPoincareRecurrent_iff_of_isVolumeConservative
       fun q hq k hk => pos_of_isNash_of_strictComplementarity hB hz hzc hq hk
     have hlim := tendsto_zero_of_isNash_maximal hB hnoB hmaxB
       (isSolution_sub hs h1) h0 h1 hk₀
-    have hev : ∀ᶠ m : ℕ in atTop, x m () k₀ < ε :=
-      (hlim.comp tendsto_natCast_atTop_atTop).eventually (gt_mem_nhds (by positivity))
+    have hev : ∀ᶠ t : ℝ in atTop, x t () k₀ < ε :=
+      hlim.eventually (gt_mem_nhds (by positivity))
     obtain ⟨m, hm1, hm2⟩ := (hfreq.and_eventually hev).exists
     have := mem_iInter.1 hm1 k₀
     simp only [Set.mem_ofPred_eq] at this
@@ -262,32 +269,34 @@ local notation "𝕩" => (![1 / 3, 1 / 3, 1 / 3, 0] : Fin 4 → ℝ)
 /-- **Poincaré recurrence versus boundary collapse in zero-sum replicator dynamics (Theorems 5,
 6, 7 and 9, Lemmas 1–3).** Write $\mathrm{KL}(p \,\|\, q) = \sum_a p_a \ln(p_a / q_a)$.
 
-1. *Recurrence (Theorem 5, Lemmas 1 and 2).* Let $G$ be a polymatrix game with self-loops whose
-   payoff block matrix is antisymmetric, with a Nash equilibrium $p$ whose coordinates are all
-   positive. Along every solution $x$ of the replicator equation from a profile with positive
-   coordinates, $\sum_i \mathrm{KL}(p_i \,\|\, x_i(t))$ is constant and every coordinate stays
-   above some $\delta > 0$. The dynamics are Poincaré recurrent. Here, if player $i$ has the
-   actions $0, 1, \dots, m_i$, cumulative-payoff space consists of the real vectors
-   $y = (y_{i,k})$ with $k < m_i$, and $f^{-1}(y)$ is the profile with
-   $f^{-1}(y)_{i,0} = 1/S_i(y)$ and $f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where
-   $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. Poincaré recurrence means that for every open set $U$ of
-   profiles and Lebesgue-almost every $y$ with $f^{-1}(y) \in U$, every solution from
-   $f^{-1}(y)$ returns to $U$ at infinitely many integer times.
+1. *Recurrence (Theorem 5, Lemmas 1 and 2).* Let $G$ be a polymatrix game with self-loops, with
+   finitely many players (possibly none), player $i$ with the $m_i + 1$ actions
+   $0, 1, \dots, m_i$, whose payoff block matrix is antisymmetric, and with a Nash equilibrium
+   $p$ whose coordinates are all positive. Along every solution $x$ of the replicator equation
+   from a profile with positive coordinates, $\sum_i \mathrm{KL}(p_i \,\|\, x_i(t))$ is
+   constant and every coordinate stays above some $\delta > 0$. The dynamics are Poincaré
+   recurrent. Here cumulative-payoff space consists of the real vectors $y = (y_{i,k})$ with
+   $k < m_i$, and $f^{-1}(y)$ is the profile with $f^{-1}(y)_{i,0} = 1/S_i(y)$ and
+   $f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. Poincaré
+   recurrence means that for every open set $U$ of profiles and Lebesgue-almost every $y$ with
+   $f^{-1}(y) \in U$, every solution from $f^{-1}(y)$ returns to $U$ at arbitrarily large
+   times.
 2. *Collapse (Theorem 6, Lemma 3).* Let $A$ be an antisymmetric $n \times n$ matrix ($n \ge 1$)
    with no Nash equilibrium whose coordinates are all positive. Some Nash equilibrium $z$ has
    $z_k > 0$ or $(Az)_k < 0$ for every $k$. For such a $z$ and every solution $x$ from a point
    with positive coordinates, $\frac{d}{dt} \mathrm{KL}(z \,\|\, x(t)) = x(t) \cdot Az < 0$.
-   If the support of every Nash equilibrium lies in the support of $p$, then along every
-   solution from an interior point of the simplex each coordinate outside the support of $p$
+   If a real vector $p$ has $p_k > 0$ whenever some Nash equilibrium $q$ has $q_k > 0$, then
+   along every solution from an interior point of the simplex each coordinate $k$ with $p_k = 0$
    tends to $0$.
 3. *Dichotomy (Theorem 7).* Let one population play an $(n+1) \times (n+1)$ matrix $A$. The
-   replicator dynamics conserve volume in cumulative-payoff space if and only if
+   replicator dynamics conserve volume in cumulative-payoff space, that is, the cumulative-payoff
+   vector field of the one-player game has divergence $0$ everywhere, if and only if
    $A_{ab} = B_{ab} + A_{bb}$ for an antisymmetric matrix $B$. In that case the flow in
    cumulative-payoff space preserves Lebesgue measure, and the dynamics are Poincaré recurrent
    if and only if $A$ has a Nash equilibrium whose coordinates are all positive. Without one, if
-   the support of every Nash equilibrium lies in the support of $p$, then along every solution
-   from an interior point of the simplex each coordinate outside the support of $p$ tends to
-   $0$.
+   a real vector $p$ has $p_k > 0$ whenever some Nash equilibrium $q$ has $q_k > 0$, then along
+   every solution from an interior point of the simplex each coordinate $k$ with $p_k = 0$ tends
+   to $0$.
 4. *Periodicity (Theorem 9).* If $A$ is an antisymmetric $3 \times 3$ matrix with a Nash
    equilibrium whose coordinates are all positive, every solution from an interior point of the
    simplex is periodic.
@@ -301,15 +310,11 @@ local notation "𝕩" => (![1 / 3, 1 / 3, 1 / 3, 0] : Fin 4 → ℝ)
    and lie on the face $x_4 = 0$ at that level, and every solution from one of them is periodic
    and not constant.
 
-Lemma 3 of the source asserts the decrease of $\mathrm{KL}(x^\ast \,\|\, x)$ for every Nash
-equilibrium $x^\ast$ of maximal support. That can fail when $(A x^\ast)_k = 0$ for some $k$
-outside the support, so item 2 asks for $(Az)_k < 0$ there. Such an equilibrium exists by
-Tucker's strict complementarity theorem and has maximal support.
-
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory* (§5, Theorems 5–7, Lemmas 1–3 and the
-example after Theorem 6, p. 13; §6, Theorem 9; Appendices B–D)][boone2019darwin], which
-attributes Theorem 6 and Lemma 3 to Akin and Losert (1984). -/
+example between Theorems 6 and 7, §5.2, p. 13; §6, Theorem 9; Appendices B–D)][boone2019darwin],
+which attributes Theorem 6 and Lemma 3 to Akin and Losert (1984); Lemma 3 is stated there for
+every Nash equilibrium of maximal support. -/
 theorem zeroSum_replicator_recurrence_or_collapse :
     (∀ {V : Type} [Fintype V] {m : V → ℕ} (G : PolymatrixGame V m)
         (p : ∀ i, Fin (m i + 1) → ℝ), IsZeroSum G → IsPolymatrixNash G p →

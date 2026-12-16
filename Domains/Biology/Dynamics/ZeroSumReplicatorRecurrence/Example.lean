@@ -31,7 +31,7 @@ fourth strategy is absent.
 ## References
 
 * [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and cycles in
-  evolutionary and algorithmic game theory* (§5.2, the example after Theorem 6,
+  evolutionary and algorithmic game theory* (§5.2, the example between Theorems 6 and 7,
   p. 13)][boone2019darwin]
 -/
 

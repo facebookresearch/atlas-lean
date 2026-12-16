@@ -255,9 +255,10 @@ section Polymatrix
 
 variable {V : Type*} [Fintype V] {m : V → ℕ}
 
-/-- **Zero-sum polymatrix game.** Let $G$ be a polymatrix game with self-loops, with payoff
-matrices $A^{i,j}$ whose rows are the actions of player $i$ and whose columns are the actions of
-player $j$. It is zero-sum when its payoff block matrix is antisymmetric:
+/-- **Zero-sum polymatrix game.** Let $G$ be a polymatrix game with self-loops: finitely many
+players (possibly none), player $i$ with the $m_i + 1$ actions $0, 1, \dots, m_i$, and a payoff
+matrix $A^{i,j}$ for every pair of players $i, j$, whose rows are the actions of $i$ and whose
+columns are the actions of $j$. It is zero-sum when its payoff block matrix is antisymmetric:
 $A^{i,j}_{a,b} = -A^{j,i}_{b,a}$ for all players $i, j$, actions $a$ of $i$ and actions $b$ of
 $j$. In particular every self-loop game $A^{i,i}$ is antisymmetric.
 
@@ -266,9 +267,11 @@ cycles in evolutionary and algorithmic game theory* (§3.1)][boone2019darwin]. -
 def IsZeroSum (G : PolymatrixGame V m) : Prop :=
   ∀ i j a b, G.payoffs i j a b = -G.payoffs j i b a
 
-/-- **Solution of polymatrix replicator dynamics.** Let $G$ be a polymatrix game with payoff
-matrices $A^{i,j}$, and write $u_{i,a}(x) = \sum_j (A^{i,j} x_j)_a$ for the payoff of action $a$
-of player $i$ at the profile $x$. A curve $x$ of profiles solves the replicator equation
+/-- **Solution of polymatrix replicator dynamics.** Let $G$ be a polymatrix game with finitely
+many players (possibly none), player $i$ with $m_i + 1$ actions, and payoff matrices $A^{i,j}$. A
+profile $x$ gives player $i$ a vector $x_i$ of weights on its actions, and
+$u_{i,a}(x) = \sum_j (A^{i,j} x_j)_a$ is the payoff of action $a$ of player $i$ at $x$. A curve
+$x$ of profiles solves the replicator equation
 $x_{i,a}' = x_{i,a} \bigl(u_{i,a}(x) - \sum_b x_{i,b} \, u_{i,b}(x)\bigr)$ of $G$ at all times
 $t \ge 0$.
 
@@ -280,27 +283,30 @@ structure IsPolymatrixSolution (G : PolymatrixGame V m) (x : ℝ → ∀ i, Fin 
   hasDerivAt : ∀ i a t, 0 ≤ t → HasDerivAt (fun s => x s i a)
     (x t i a * (actionPayoff G (x t) i a - ∑ b, x t i b * actionPayoff G (x t) i b)) t
 
-/-- **Nash equilibrium of a polymatrix game.** Let $G$ be a polymatrix game, and write
-$u_{i,a}(p)$ for the payoff of action $a$ of player $i$ at the profile $p$. A profile $p$ of mixed
-strategies, one for each player, is a Nash equilibrium if no player $i$ earns more by switching
-to another mixed strategy $q$ while the others keep playing $p$:
-$\sum_a q_a \, u_{i,a}(p) \le \sum_a p_{i,a} \, u_{i,a}(p)$.
+/-- **Nash equilibrium of a polymatrix game.** Let $G$ be a polymatrix game with finitely many
+players (possibly none), player $i$ with $m_i + 1$ actions, and payoff matrices $A^{i,j}$, and
+write $u_{i,a}(p) = \sum_j (A^{i,j} p_j)_a$ for the payoff of action $a$ of player $i$ at the
+profile $p$. A profile $p$ of mixed strategies, one for each player, is a Nash equilibrium if no
+player $i$ earns more by switching to another mixed strategy $q$ while the others keep playing
+$p$: $\sum_a q_a \, u_{i,a}(p) \le \sum_a p_{i,a} \, u_{i,a}(p)$.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
-cycles in evolutionary and algorithmic game theory* (§3.1)][boone2019darwin]. -/
+cycles in evolutionary and algorithmic game theory* (§3.1, (2))][boone2019darwin], which states
+it against pure deviations, an equivalent condition. -/
 def IsPolymatrixNash (G : PolymatrixGame V m) (p : ∀ i, Fin (m i + 1) → ℝ) : Prop :=
   (∀ i a, 0 ≤ p i a) ∧ (∀ i, ∑ a, p i a = 1) ∧
     ∀ i (q : Fin (m i + 1) → ℝ), (∀ a, 0 ≤ q a) → ∑ a, q a = 1 →
       ∑ a, q a * actionPayoff G p i a ≤ ∑ a, p i a * actionPayoff G p i a
 
-/-- **Poincaré recurrence of polymatrix replicator dynamics.** Let $G$ be a polymatrix game in
-which player $i$ has the actions $0, 1, \dots, m_i$. Its cumulative-payoff space is the space of
+/-- **Poincaré recurrence of polymatrix replicator dynamics.** Let $G$ be a polymatrix game with
+finitely many players (possibly none), in which player $i$ has the $m_i + 1$ actions
+$0, 1, \dots, m_i$. Its cumulative-payoff space is the space of
 real vectors $y = (y_{i,k})$, one coordinate for each player $i$ and each $k < m_i$. Write
 $f^{-1}(y)$ for the profile with $f^{-1}(y)_{i,0} = 1/S_i(y)$ and
 $f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. The replicator
 dynamics of $G$ are Poincaré recurrent if, for every open set $U$ of profiles and
 Lebesgue-almost every $y$ with $f^{-1}(y) \in U$, every solution of the replicator equation of $G$
-from $f^{-1}(y)$ returns to $U$ at infinitely many integer times.
+from $f^{-1}(y)$ returns to $U$ at arbitrarily large times.
 
 Source: [V. Boone and G. Piliouras, *From Darwin to Poincaré and von Neumann: recurrence and
 cycles in evolutionary and algorithmic game theory* (§3.3)][boone2019darwin]. The source
@@ -308,7 +314,7 @@ measures volume in cumulative-payoff space (§3.2, and the proof of Theorem 5 in
 def IsPoincareRecurrent (G : PolymatrixGame V m) : Prop :=
   ∀ U : Set (∀ i, Fin (m i + 1) → ℝ), IsOpen U →
     ∀ᵐ y ∂(volume (α := CumulativePayoff V m)), fromCumulative y ∈ U →
-      ∀ x, IsPolymatrixSolution G x → x 0 = fromCumulative y → ∃ᶠ n : ℕ in atTop, x n ∈ U
+      ∀ x, IsPolymatrixSolution G x → x 0 = fromCumulative y → ∃ᶠ t : ℝ in atTop, x t ∈ U
 
 /-! ### The softmax map from cumulative-payoff space -/
 
@@ -824,7 +830,7 @@ theorem isPoincareRecurrent_of_isZeroSum {G : PolymatrixGame V m} (hG : IsZeroSu
   have hrec := ae_frequently_mem_of_mem_of_invariant hT hKm hKinv hKfin hcover
     (hU.preimage continuous_fromCumulative).measurableSet
   filter_upwards [hrec] with y hy hyU x hx hx0
-  refine (hy hyU).mono fun n hn => ?_
+  refine tendsto_natCast_atTop_atTop.frequently ((hy hyU).mono fun n hn => ?_)
   have hit : (cumFlow G 1)^[n] y = cumFlow G n y := iterate_flow_one _ n y
   rw [hit] at hn
   rw [eq_fromCumulative_cumFlow hx hx0 (Nat.cast_nonneg n)]
