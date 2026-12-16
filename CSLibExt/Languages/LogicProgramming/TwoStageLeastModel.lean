@@ -30,8 +30,8 @@ the facts `a ←` for `a ∈ M₁`.
 
 ## References
 
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Section 15.2, Lemma 15.2.9.
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Section 15.2, Lemma 15.2.9)][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -41,11 +41,17 @@ namespace Cslib.LogicProgramming
 variable {α : Type*}
 
 /-- **Facts of a set of atoms.** For a set $I$ of ground atoms, the set of facts $a \leftarrow$
-(definite clauses with head $a$ and empty body) for $a \in I$. -/
+(definite clauses with head $a$ and empty body) for $a \in I$.
+
+Source: defined here. -/
 def factClauses (I : Set α) : Set (DefiniteClause α) :=
   (fun a ↦ ⟨a, []⟩) '' I
 
-/-- A clause is a fact of $I$ exactly when its head lies in $I$ and its body is empty. -/
+/-- **Membership in the facts of a set of atoms.** For a set $I$ of ground atoms, a ground definite
+clause is one of the facts $a \leftarrow$ ($a \in I$) if and only if its head lies in $I$ and its
+body is empty.
+
+Source: derived here. -/
 theorem mem_factClauses {I : Set α} {c : DefiniteClause α} :
     c ∈ factClauses I ↔ c.head ∈ I ∧ c.body = [] := by
   constructor
@@ -55,7 +61,9 @@ theorem mem_factClauses {I : Set α} {c : DefiniteClause α} :
     exact ⟨c.head, ha, by cases c; simp_all⟩
 
 /-- **A set containing $I$ is a model of the facts of $I$.** For sets $I, J$ of ground atoms,
-$J$ is a Herbrand model of the facts $a \leftarrow$ ($a \in I$) if and only if $I \subseteq J$. -/
+$J$ is a Herbrand model of the facts $a \leftarrow$ ($a \in I$) if and only if $I \subseteq J$.
+
+Source: derived here. -/
 theorem isModel_factClauses_iff {I J : Set α} : IsModel (factClauses I) J ↔ I ⊆ J := by
   constructor
   · intro h a ha
@@ -64,7 +72,9 @@ theorem isModel_factClauses_iff {I J : Set α} : IsModel (factClauses I) J ↔ I
     exact h ha
 
 /-- **Models of a union.** For sets $P, Q$ of ground definite clauses, a Herbrand interpretation
-is a model of $P \cup Q$ if and only if it is a model of $P$ and of $Q$. -/
+is a model of $P \cup Q$ if and only if it is a model of $P$ and of $Q$.
+
+Source: derived here. -/
 theorem isModel_union_iff {P Q : Set (DefiniteClause α)} {I : Set α} :
     IsModel (P ∪ Q) I ↔ IsModel P I ∧ IsModel Q I := by
   constructor
@@ -85,16 +95,18 @@ private theorem leastModel_subset {P : Set (DefiniteClause α)} {I : Set α} (h 
     leastModel P ⊆ I :=
   (leastModel_characterization P).2.1.2 h
 
-/-- **Two-stage computation of the least Herbrand model of a ground definite program.** Let
-$P_1$ and $P_2$ be sets of ground definite clauses over a type $\alpha$ of ground atoms such that
-no head of a clause of $P_2$ occurs in the body of a clause of $P_1$. Then the least Herbrand model
-of $P_1 \cup P_2$ is the least Herbrand model of the clauses of $P_2$ together with the facts
-$a \leftarrow$ for $a \in M_{P_1}$:
+/-- **Two-stage computation of the least Herbrand model of a ground definite program.** Write
+$M_P$ for the least Herbrand model of a set $P$ of ground definite clauses. Let $P_1$ and $P_2$ be
+sets of ground definite clauses over a type $\alpha$ of ground atoms such that no head of a clause
+of $P_2$ occurs in the body of a clause of $P_1$. Then the least Herbrand model of $P_1 \cup P_2$
+is the least Herbrand model of the clauses of $P_2$ together with the facts $a \leftarrow$ for
+$a \in M_{P_1}$:
 $$M_{P_1 \cup P_2} = M_{P_2 \cup \{a \leftarrow \;:\; a \in M_{P_1}\}}.$$
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Section 15.2, Lemma 15.2.9,
-p. 382, stated there for semipositive programs and a stratification; the positive two-stage case
-for ground definite programs, with the stage condition on ground atoms, is derived here. -/
+Source: derived here, for the positive case of [S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995 (Lemma 15.2.9, p. 382)][abiteboul1995foundations],
+which is stated there for semipositive programs and a stratification, with the stratified
+semantics defined on p. 381. -/
 theorem leastModel_union_eq_twoStage {P₁ P₂ : Set (DefiniteClause α)}
     (h : ∀ c₂ ∈ P₂, ∀ c₁ ∈ P₁, c₂.head ∉ c₁.body) :
     leastModel (P₁ ∪ P₂) = leastModel (P₂ ∪ factClauses (leastModel P₁)) := by
