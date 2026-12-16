@@ -21,9 +21,9 @@ multiplicities and sets by their indicator functions. Selection and projection o
 algebra are additive, so the change of their output is their value on the change of their input.
 Union is pointwise addition of multiplicities (additive union), so for inputs `R` and `R'` its
 change is `ΔR + ΔR'`; the SQL set union of the source's Table 1 applies duplicate elimination to
-this sum and is not linear. Join multiplies coefficients, so it is additive in each argument and its change has
-three terms. Duplicate elimination, which keeps multiplicity `1` for positive multiplicities and
-`0` otherwise, is not additive.
+this sum and is not linear. Join multiplies coefficients, so it is additive in each argument and
+its change has three terms. Duplicate elimination, which keeps multiplicity `1` for positive
+multiplicities and `0` otherwise, is not additive.
 
 Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental view
 maintenance for rich query languages* (arXiv:2203.16684v1, §3, Theorems 3.3 and 3.4, p. 4; §4.1,
@@ -74,10 +74,10 @@ Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic increm
 maintenance for rich query languages* (arXiv:2203.16684v1: §4.1, Definitions 4.1 to 4.3, p. 5, for
 $\mathbb Z$-relations, sets, bags and duplicate elimination; §3, Theorems 3.3 and 3.4, p. 4, for
 the incremental forms of linear and bilinear operators; §4.2, Table 1 and the text after it, p. 6,
-and §4.5, p. 7, for the linearity of selection, projection and additive union, the bilinearity of join and
-the failure of linearity of duplicate elimination)][budiu2022dbsp]. The exact images of the two
-embeddings, and the failure of additivity of duplicate elimination on every heading with a tuple,
-are derived here. -/
+and §4.5, p. 7, for the linearity of selection, projection and additive union, the bilinearity of
+join and the failure of linearity of duplicate elimination)][budiu2022dbsp]. The exact images of
+the two embeddings, and the failure of additivity of duplicate elimination on every heading with a
+tuple, are derived here. -/
 theorem ZRelation.deltaRules [DecidableEq A] {D : Type*} {S T : Finset A} :
     (Function.Injective (Finsupp.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero :
         KRelation D ℕ S → KRelation D ℤ S) ∧
