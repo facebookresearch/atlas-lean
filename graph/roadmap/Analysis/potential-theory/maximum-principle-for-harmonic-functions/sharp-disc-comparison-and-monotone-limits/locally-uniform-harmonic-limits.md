@@ -10,13 +10,10 @@ Let $U\subseteq\mathbb C$ be open. Suppose $u_j:U\to\mathbb R$ are harmonic and 
 
 ## Proof depends on
 
+- [Continuous functions with the mean-value property are smooth and harmonic](../../regularity-of-harmonic-functions/mean-value-property-implies-smooth-and-harmonic.md): the locally uniform limit retains the circle mean-value equalities.
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): localize to compact neighborhoods to get continuity of the limit.
 - [Mean-value property of harmonic functions, and its converse](../harmonic-on-nhd-iff-forall-average-close.md): on a circle whose closed disc is contained in $U$, use the forward planar statement for each $u_j$, not the $C^2$ converse for the limit.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on each fixed circle, uniform convergence gives an eventual constant bound on the angle integrands over $[-\pi,\pi]$, so their averages converge to the average of $u$.
-
-## Expansion
-
-Attach the continuous-function converse in Lebl, Theorem 7.2.5, p. 177: the local circle mean-value equalities inherited by the continuous limit imply harmonicity without first assuming that the limit is twice differentiable (Theorem 7.2.6, p. 178).
 
 ## Sources
 
