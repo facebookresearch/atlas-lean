@@ -4,20 +4,17 @@ Let $R$ be a commutative ring with $1\ne0$ and $0\ne I\subsetneq R$ an ideal. As
 
 ## Depends on
 
+- [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 - [The chain of prime colons when the radical is prime](colons-over-one-prime.md)
 - [The two-absorbing condition on an ideal](element-test.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
-
-## Expansion
-
-For necessity use the prime-radical colon theorem. For sufficiency, primality of the radical puts one of the three factors in it. If that factor is not already in $I$, test the product of the remaining two in its prime colon.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 
 ## Sources
 

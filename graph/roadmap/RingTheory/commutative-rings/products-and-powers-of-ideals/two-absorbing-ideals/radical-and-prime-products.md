@@ -11,7 +11,7 @@ These are ordinary ideal products and containments. They are necessary condition
 
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
@@ -27,8 +27,8 @@ Express the radical using the minimal primes, which requires that every prime co
 
 ## Related results
 
-- [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md), a different power operation on a prime ideal.
-- [Frobenius power of an ideal](https://github.com/facebookresearch/atlas-lean/blob/de332b93c9601cd93b2de6bca7394449e81cf5dc/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/frobenius-powers-and-roots-of-ideals/bracket-power.md), which uses powers of individual elements in prime characteristic.
+- [The symbolic power of a prime ideal](../symbolic-powers-of-prime-ideals/symbolic-power.md), a different power operation on a prime ideal.
+- [Frobenius power of an ideal](../frobenius-powers-and-roots-of-ideals/bracket-power.md), which uses powers of individual elements in prime characteristic.
 
 ## Sources
 

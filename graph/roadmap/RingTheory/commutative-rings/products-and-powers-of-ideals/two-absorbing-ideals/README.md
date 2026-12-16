@@ -25,10 +25,7 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 
 ## Related results
 
-- [The radical of an ideal localized at a minimal prime over it](https://github.com/facebookresearch/atlas-lean/blob/69cd36c8d822d26689935d89a26b938f99672b34/graph/roadmap/RingTheory/commutative-rings/minimal-primes-and-total-fractions/localized-radical.md), for general minimal primes and localization.
-- [The short exact sequence from multiplication by a ring element](https://github.com/facebookresearch/atlas-lean/blob/5cc786c2cc48044a212cc87facbf4d3a18242608/graph/roadmap/RingTheory/commutative-rings/colon-ideals-and-ideal-quotients/exact-sequence-from-a-colon.md), for colons by individual ring elements.
-- [Ratliff–Rush closure of an ideal](https://github.com/facebookresearch/atlas-lean/blob/4b128f1d4e8bc1d11e222801d5533077a328f990/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/ratliff-rush-closure-and-ideal-powers/closure.md), which instead takes colons of successive powers.
-- [Divided-power operations on an ideal](https://github.com/facebookresearch/atlas-lean/blob/e3afcd7e746ac0f99fc51e95d6dadd401c3b6bbb/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/divided-powers-on-ideals/operations-on-an-ideal.md), a structure on an ideal rather than a test on triple products.
+- [Divided-power operations on an ideal](../divided-powers-on-ideals/operations-on-an-ideal.md), a structure on an ideal rather than a test on triple products.
 
 ## Sources
 

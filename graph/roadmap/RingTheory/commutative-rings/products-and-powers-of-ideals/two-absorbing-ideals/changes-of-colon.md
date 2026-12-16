@@ -8,6 +8,7 @@ In particular $B_{x+y}=B_x$ under that strict inclusion.
 
 ## Depends on
 
+- [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
 - [Ideal of a ring](../../ideal.md)
@@ -17,11 +18,7 @@ In particular $B_{x+y}=B_x$ under that strict inclusion.
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
 - [The chain of prime colons when the radical is prime](colons-over-one-prime.md)
 - [The chain of prime colons when there are two minimal primes](colons-over-two-primes.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
-
-## Expansion
-
-Use primality for the scaling assertion. For the second assertion compare the colons along the inclusion chain, testing a multiplier outside the smaller colon. Keep the strictness hypothesis and the condition on the product of the two scalars.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 
 ## Sources
 

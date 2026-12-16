@@ -15,10 +15,6 @@ The factors are arbitrary elements of $R$. The zero ideal and the unit ideal are
 
 None; this is a definition.
 
-## Expansion
-
-Represent nonzeroness and properness as part of the predicate on ideals, not as optional hypotheses on later examples.
-
 ## Sources
 
 - A. Badawi, [*On 2-absorbing ideals of commutative rings*](https://doi.org/10.1017/S0004972700039344), *Bulletin of the Australian Mathematical Society* 75 (2007), 417–429, pp. 417–418 (ambient ring and defining convention used throughout §2); Theorem 2.13, p. 423, uses the same convention.

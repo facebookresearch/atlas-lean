@@ -4,24 +4,21 @@ In a commutative ring $R$ with $1\ne0$, let $I$ be a two-absorbing ideal. Suppos
 
 ## Depends on
 
+- [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Ideal of a ring](../../ideal.md)
 
 ## Proof depends on
 
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
 - [The two-absorbing condition on an ideal](element-test.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md), for the elementwise definition of a prime ideal.
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 
 ## Expansion
 
 From $PQ\subseteq I$ and $x\in P\cap Q$, show that $xP$ and $xQ$ both lie in $I$. The remaining argument needs primality of each colon and the comparison by a sum of two radical elements; it does not assume the intersection $P\cap Q$ is prime.
-
-## Related results
-
-- [The short exact sequence from multiplication by a ring element](https://github.com/facebookresearch/atlas-lean/blob/5cc786c2cc48044a212cc87facbf4d3a18242608/graph/roadmap/RingTheory/commutative-rings/colon-ideals-and-ideal-quotients/exact-sequence-from-a-colon.md), for the underlying element-colon construction.
 
 ## Sources
 
