@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.SchistosomiasisCycle
+import MathlibExt.Analysis.ODE.LyapunovStability
 import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -32,6 +33,11 @@ of the transmission cycle. Below threshold the sum decays exponentially on a sli
 enlarged feasible region; the two host totals then converge by scalar comparison. Above
 threshold the same sum grows near equilibrium, contradicting stability for feasible
 perturbations. Polyhedral invariance supplies forward solutions, including on the boundary.
+
+## References
+
+* [S. Mushayabasa and C. P. Bhunu, *Modeling Schistosomiasis and HIV/AIDS Codynamics*
+  (§§3.2–3.3, Theorems 3–5)][mushayabasa2011schistosomiasis].
 -/
 
 namespace WantedExt.Biology.SchistosomiasisThresholdWanted
@@ -316,19 +322,9 @@ private theorem scalar_bound {u v : ℝ → ℝ} (c : ℝ)
     (hd : ∀ t ∈ Ici 0, HasDerivWithinAt u (v t) (Ici 0) t)
     (hle : ∀ t ∈ Ici 0, v t ≤ c * u t) {t : ℝ} (ht : 0 ≤ t) :
     u t ≤ u 0 * Real.exp (c * t) := by
-  let f := fun t => u t * Real.exp (-(c * t))
-  have hf (s : ℝ) (hs : s ∈ Ici 0) : HasDerivWithinAt f
-      ((v s - c * u s) * Real.exp (-(c * s))) (Ici 0) s := by
-    apply ((hd s hs).mul (((hasDerivAt_id' s).const_mul c).neg.exp.hasDerivWithinAt)).congr_deriv
-    dsimp only [Pi.neg_apply]
-    ring
-  have hm := antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici (0 : ℝ))
-    (fun s hs => (hf s hs).continuousWithinAt)
-    (fun s hs => (hf s (interior_subset hs)).mono interior_subset)
-    (fun s hs => mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hle s (interior_subset hs)))
-      (Real.exp_nonneg _))
-  have h := hm (show (0 : ℝ) ∈ Ici 0 from le_rfl) ht ht
-  simpa [f, Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] using h
+  simpa only [neg_neg, mul_comm (Real.exp (c * t)) (u 0)] using
+    le_exp_mul_of_hasDerivWithinAt_Ici (a := -c) hd
+      (fun s hs => by simpa only [neg_neg] using hle s hs) ht
 
 -- All removal rates are strictly positive.
 private theorem loss_pos (p : Params) (hp : p.Positive) (i : Fin 4) : 0 < loss p i := by
