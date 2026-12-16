@@ -16,7 +16,7 @@ It exists, since $d = 1$ satisfies the inequality.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 

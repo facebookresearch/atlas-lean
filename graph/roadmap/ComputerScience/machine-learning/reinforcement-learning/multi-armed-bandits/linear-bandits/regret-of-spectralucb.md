@@ -38,11 +38,6 @@ $$
 - [Elliptical potential lemma](elliptical-potential-lemma.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
-On the event of the confidence bound, the choice of $v_t$ and the bound give
-$r^*_t = \max_v \langle x_v, \alpha^* \rangle - \langle x_{v_t}, \alpha^* \rangle \le 2 c_t \lVert x_{v_t} \rVert_{V_t^{-1}}$, and $r^*_t \le 2$. With
-$c_t \le c_T$, the Cauchy–Schwarz inequality over the rounds, the elliptical potential lemma (the source's Lemma 2) and the log-determinant bound (its Lemma 6), the source obtains
-$R_T \le 4(c_T + 1) \sqrt{d T \log(1 + T/\lambda)}$, which is the bound (p. 7).
-
 ## Sources
 
 - M. Valko, R. Munos, B. Kveton and T. Kocák, "Spectral bandits for smooth graph functions", in *Proceedings of the 31st International Conference on Machine Learning (ICML 2014)*, PMLR 32, 2014; the version read is hal-00986818v3, with the supplementary material, whose PDF pages are used here, <https://inria.hal.science/hal-00986818v3>: Section 2, the rewards, the noise and the regret $R_T$ (p. 3), Theorem 1 (p. 5), Lemmas 1–3 and 6 (p. 6), and the proof of Theorem 1 (p. 7).

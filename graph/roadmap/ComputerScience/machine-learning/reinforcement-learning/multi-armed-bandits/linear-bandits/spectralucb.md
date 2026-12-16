@@ -34,7 +34,7 @@ $\Lambda = \Lambda_L + \lambda I$ for a parameter $\lambda > 0$.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Related topics
 
