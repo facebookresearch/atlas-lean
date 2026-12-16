@@ -794,7 +794,6 @@ private theorem foundNewRunLoop_policyReplay
     (hpowered : PoweredPrefix state)
     (hghost : FoundPowerForestInv input power newRun forest state)
     (hnewBase : newRun.base = state.basekeys + scanned)
-    (hnewNonnegative : newRun.len.Nonnegative)
     (hnewPositive : 0 < newRun.len.toNat)
     (hnewWithin : scanned + newRun.len.toNat ≤ state.listlen.toNat)
     (hInv : TempStorageInv state.a state.alloced)
@@ -1358,7 +1357,6 @@ theorem foundNewRun_policyReplay
             state scanned powered.result newRun result hmatch hresult
             hsafety.returnCode hsafety.resultFuel hmax hlayout hpowered hghost
             hnewBaseInitial
-            hsafety.readyToPush.new_run_nonempty.1
             hsafety.readyToPush.new_run_nonempty.2
             hnewWithinInitial hInv hLive hMode
           with ⟨nextForest, hreplay, hnextMatch, hnextPower⟩
