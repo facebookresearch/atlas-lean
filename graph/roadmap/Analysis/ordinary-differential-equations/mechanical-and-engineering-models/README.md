@@ -10,3 +10,4 @@
 - [Continuum balances](continuum-balances/README.md)
 - [PWM primitive bound](pwm-primitive-bound/README.md)
 - [Averaging of pulse-width modulated systems](averaging-of-pulse-width-modulated-systems/README.md)
+- [Responses of an undamped oscillator from rest](undamped-oscillator-response/README.md)
