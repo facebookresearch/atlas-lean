@@ -22,7 +22,7 @@ that is, $\sum_{i=1}^{M} \mu_i\, u_i u_i^{\top} = I_d / d$.
 ## Proof depends on
 
 - [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
-- [Separation of convex bodies at positive distance](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/convex-bodies-separated-by-hyperplane.md)
+- [Strict separation of a point from a closed convex set](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
 - [Carathéodory's convexity theorem](../../../../../Analysis/convex-analysis-and-variations/caratheodory-convexity-theorem.md)
 - [Convex set](../../../convex-set.md)
 
