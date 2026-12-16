@@ -8,11 +8,30 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Order.Filter.Extr
+
+/-!
+# Technology choice by a net production function
+
+This file defines, for a net production function of factor supplies and technologies, the
+equilibrium technologies and equilibrium selections, the price of a factor, and three notions of
+bias of technology toward that factor: absolute bias of a technology coordinate, and weak and
+strong absolute equilibrium bias of a selection.
+
+## Main definitions
+
+* `technologyChoiceByNetProductionFunction`: these notions, with their defining conditions.
+
+## Implementation notes
+
+The declarations use the namespace
+`WantedExt.Economics.TechnologyChoiceByNetProductionFunctionWanted`, so their full names are
+unchanged. The auxiliary declarations have no docstrings: the docstring of
+`technologyChoiceByNetProductionFunction` describes them.
+-/
 
 @[expose] public section
 
@@ -41,6 +60,13 @@ noncomputable def equilibriumTechnologyEffect {N K : ℕ}
     (Z : ℝ) (L : Fin N → ℝ) : ℝ :=
   ∑ j : Fin K, technologyPartial w Z L (θstar Z L) j *
     deriv (fun z => θstar z L j) Z
+
+-- The docstring of `technologyChoiceByNetProductionFunction` describes these declarations.
+attribute [nolint docBlame] TechnologyChoiceData TechnologyChoiceData.IsEquilibriumTechnology
+  TechnologyChoiceData.IsEquilibriumSelection TechnologyChoiceData.factorPrice
+  TechnologyChoiceData.IsAbsolutelyBiased TechnologyChoiceData.HasWeakAbsoluteEquilibriumBias
+  TechnologyChoiceData.HasStrongAbsoluteEquilibriumBias technologyPartial
+  equilibriumTechnologyEffect
 
 /-- **Technology choice by a net production function.**
 Let `Zset ⊆ ℝ₊`, `Lset ⊆ ℝ₊^N` and convex `Theta ⊆ ℝ^K` be the feasible
@@ -74,7 +100,7 @@ assumption is imposed.
 Source: D. Acemoglu, "Equilibrium bias of technology", Econometrica
 75(5):1371–1409, 2007, https://doi.org/10.1111/j.1468-0262.2007.00797.x,
 Section 2.1 (Economy D and net production function (4)), Definitions 8, 9 and 12. -/
-def_wanted technologyChoiceByNetProductionFunction
+noncomputable def technologyChoiceByNetProductionFunction
     (N K : ℕ) (Zset : Set ℝ) (Lset : Set (Fin N → ℝ))
     (Theta : Set (Fin K → ℝ))
     (hZ : ∀ Z ∈ Zset, 0 ≤ Z)
@@ -101,6 +127,34 @@ def_wanted technologyChoiceByNetProductionFunction
         (∀ j : Fin K, DifferentiableAt ℝ (fun z => θstar z L j) Z) ∧
         let total := deriv (fun z => data.factorPrice z L (θstar Z L)) Z +
           equilibriumTechnologyEffect data.factorPrice θstar Z L
-        HasDerivAt (fun z => data.factorPrice z L (θstar z L)) total Z ∧ 0 < total) }
+        HasDerivAt (fun z => data.factorPrice z L (θstar z L)) total Z ∧ 0 < total) } :=
+  ⟨{ IsEquilibriumTechnology := fun Z L θ =>
+        Z ∈ Zset ∧ L ∈ Lset ∧ θ ∈ Theta ∧ IsMaxOn (F Z L) Theta θ
+     IsEquilibriumSelection := fun θstar => ∀ Z ∈ Zset, ∀ L ∈ Lset,
+        Z ∈ Zset ∧ L ∈ Lset ∧ θstar Z L ∈ Theta ∧ IsMaxOn (F Z L) Theta (θstar Z L)
+     factorPrice := fun Z L θ => deriv (fun z => F z L θ) Z
+     IsAbsolutelyBiased := fun Z L θ j => Z ∈ Zset ∧ L ∈ Lset ∧ θ ∈ Theta ∧
+        0 ≤ technologyPartial (fun Z L θ => deriv (fun z => F z L θ) Z) Z L θ j
+     HasWeakAbsoluteEquilibriumBias := fun θstar Z L =>
+        (∀ Z ∈ Zset, ∀ L ∈ Lset,
+          Z ∈ Zset ∧ L ∈ Lset ∧ θstar Z L ∈ Theta ∧ IsMaxOn (F Z L) Theta (θstar Z L)) ∧
+        Z ∈ Zset ∧ L ∈ Lset ∧
+        (∀ j : Fin K, DifferentiableAt ℝ (fun z => θstar z L j) Z) ∧
+        0 ≤ equilibriumTechnologyEffect (fun Z L θ => deriv (fun z => F z L θ) Z) θstar Z L
+     HasStrongAbsoluteEquilibriumBias := fun θstar Z L =>
+        (∀ Z ∈ Zset, ∀ L ∈ Lset,
+          Z ∈ Zset ∧ L ∈ Lset ∧ θstar Z L ∈ Theta ∧ IsMaxOn (F Z L) Theta (θstar Z L)) ∧
+        Z ∈ Zset ∧ L ∈ Lset ∧
+        (∀ j : Fin K, DifferentiableAt ℝ (fun z => θstar z L j) Z) ∧
+        let total := deriv (fun z => deriv (fun z' => F z' L (θstar Z L)) z) Z +
+          equilibriumTechnologyEffect (fun Z L θ => deriv (fun z => F z L θ) Z) θstar Z L
+        HasDerivAt (fun z => deriv (fun z' => F z' L (θstar z L)) z) total Z ∧ 0 < total },
+    by
+      have _ := hZ
+      have _ := hL
+      have _ := hTheta
+      have _ := hF
+      exact ⟨fun _ _ _ => Iff.rfl, fun _ => Iff.rfl, fun _ _ _ => rfl, fun _ _ _ _ => Iff.rfl,
+        fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl⟩⟩
 
 end WantedExt.Economics.TechnologyChoiceByNetProductionFunctionWanted
