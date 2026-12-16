@@ -35,4 +35,3 @@
 - [Averaging estimate for periodically switched modulations](exists-averaging-bound.md)
 - [Matched means and initial states give a deviation linear in the period](exists-norm-sub-le-mul-i-sup-period.md)
 - [Uniform convergence to the averaged system as the periods shrink](tendsto-uniformly-on-of-tendsto-i-sup-pe.md)
-- [Regular perturbation theory](regular-perturbation-theory/README.md)
