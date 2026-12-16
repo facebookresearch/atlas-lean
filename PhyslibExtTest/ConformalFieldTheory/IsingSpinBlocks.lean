@@ -55,8 +55,9 @@ example : bpzOperator (fun _ => 1) (1 / 2) = 1 / 16 := by
 -- The closed-interval crossing hypothesis matters for the total real square root.
 example : blockPlus (1 - 2) ≠ (blockPlus 2 + blockMinus 2) / Real.sqrt 2 := by
   have h₂ : Real.sqrt (2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hp : blockPlus 2 = blockPlus 1 := by norm_num [blockPlus, spinBlock]
-  have hm : blockMinus 2 = blockMinus 1 := by norm_num [blockMinus, spinBlock]
+  have hn : Real.sqrt (-1 : ℝ) = 0 := Real.sqrt_eq_zero_of_nonpos (by norm_num)
+  have hp : blockPlus 2 = blockPlus 1 := by norm_num [blockPlus, spinBlock, hn]
+  have hm : blockMinus 2 = blockMinus 1 := by norm_num [blockMinus, spinBlock, hn]
   have hr : (blockPlus 2 + blockMinus 2) / Real.sqrt 2 = 1 := by
     rw [hp, hm, blockPlus_one, blockMinus_one]
     field_simp
