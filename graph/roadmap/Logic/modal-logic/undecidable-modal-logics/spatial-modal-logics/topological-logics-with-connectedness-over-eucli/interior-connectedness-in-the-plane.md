@@ -6,7 +6,7 @@ The page assumes that formulas are coded by natural numbers through a coding com
 
 ## Remarks
 
-The source states: "**Theorem 5.11.** *The problems $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard.*" (p. A:39), and its proof begins: "We begin with the $\mathcal{C}c^\circ$-formula $\psi^\circ_{\mathsf{W}}$ constructed in the proof of the r.e.-hardness result in Corollary 5.9. We proceed by eliminating occurrences of $C$." (p. A:39) and uses "**Lemma 5.12.** *Let $F$, $G$ be disjoint, closed subsets of $\mathbb{R}^2$ such that both $\mathbb{R}^2 \setminus F$ and $\mathbb{R}^2 \setminus G$ are connected. Then $\mathbb{R}^2 \setminus (F \cup G)$ is connected.*" (p. A:39), credited to "[Newman 1964, p. 137]" (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+The source's Theorem 5.11 says that $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c^\circ, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard (p. A:39). Its proof starts from the $\mathcal{C}c^\circ$-formula $\psi^\circ_{\mathsf{W}}$ built for the r.e.-hardness part of Corollary 5.9 and removes the occurrences of $C$ (p. A:39), using its Lemma 5.12: for disjoint closed $F, G \subseteq \mathbb{R}^2$ with $\mathbb{R}^2 \setminus F$ and $\mathbb{R}^2 \setminus G$ both connected, $\mathbb{R}^2 \setminus (F \cup G)$ is connected (p. A:39), which it credits to [Newman 1964, p. 137] (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 

@@ -12,9 +12,9 @@ where $\delta_{\{u < 0\}}$ is $1$ if $u < 0$ and $0$ otherwise, as in the [quant
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos write: "we also consider a modified quantile loss, called the *quantile Huber loss*." and "The Huber loss is given by (Huber 1964), $\mathcal{L}_\kappa(u) = \frac12 u^2$ if $|u| \le \kappa$, $\kappa(|u| - \frac12 \kappa)$ otherwise. (9) The quantile Huber loss is then simply the asymmetric variant of the Huber loss, $\rho^\kappa_\tau(u) = |\tau - \delta_{\{u<0\}}| \frac{\mathcal{L}_\kappa(u)}{\kappa}$. (10)" (p. 2895).
+*The source.* Dabney, Rowland, Bellemare and Munos (p. 2895).
 
-The source's claims beyond the statement above. Dabney, Rowland, Bellemare and Munos write: "Notice that we divide by $\kappa$ such that as $\kappa \to 0$ the quantile Huber loss reverts to the quantile regression loss." (p. 2895).
+The source's claims beyond the statement above. Dabney, Rowland, Bellemare and Munos (p. 2895).
 
 ## Depends on
 

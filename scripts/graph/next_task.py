@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick ATLAS work: what waits on you first, then a review if you may give one, then a free task.
+"""Pick ATLAS work: what waits on you, then a pull request its author left, then a review or a free task.
 
     python3 scripts/graph/next_task.py [--json] [-n N] [--mine] [--login LOGIN] [--type TYPE] [--domain AREA]...
                                        [--active-review PR] [--data DIR_OR_URL] [--allow-stale]
@@ -8,28 +8,39 @@ docs/contributing/picking-work.md says how to pick and claim; docs/infra/work-in
 in-progress list and its stages. The picker downloads tasks.json.gz (the job list) and in-progress.json.gz (the work
 under way) from the release `work-data`, with no token, trying a failed download once more; --data reads them from a
 folder or another address. It prints both files' ages, warns when the in-progress list is more than an hour old
-or still being built, and refuses new work past six hours unless --allow-stale. It writes nothing.
+or still being built, and refuses takeovers and new work past six hours unless --allow-stale. It writes nothing.
 
 1. What waits on you: the open pull requests whose `waiting_on` holds your login (--login, else the token's).
    --mine prints only these.
-2. Reviews, for an account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
-   `public_repo` scope of a classic or OAuth token (other tokens cannot show one): awaiting-review pull requests you
-   did not open, oldest first. Not with --active-review PR (the review you hold) or another --type than all.
-3. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
-   since tasks.json's commit; by area weight (graph/priorities.json; load_priorities and priority below), statements
+2. Takeovers: awaiting-author pull requests that claim work and whose author has been silent for a week (the
+   list's `takeover`, never one another author's pull request has taken over, `taken_over_by`), longest silent
+   first, none that you opened or reviewed (so it needs your login), and with --domain only those claiming work
+   there. Not with an explicit --type other than author. Their tasks are not free tasks: they are offered only here.
+   With a token, the same one search as step 4's, for the first takeover's first claimed id: it is dropped when a
+   pull request by another author than its own already names that id (the next list shows it taken over).
+3. Reviews or new work. An account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
+   `public_repo` scope of a classic or OAuth token (other tokens cannot show one) reviews when the list's `stats`
+   show the awaiting-review backlog's median age over REVIEW_AGE hours, or more than REVIEW_RATIO times as many
+   pull requests awaiting review as drafts in work: awaiting-review pull requests you did not open, oldest first.
+   `allocation.review_backlog` gives the numbers and the decision. Not with --active-review PR (the review you hold)
+   or another --type than all.
+4. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
+   since tasks.json's commit (a pull request taken over holds nothing; one that can be taken over holds its claims);
+   by area weight (graph/priorities.json; load_priorities and priority below), statements
    before proofs, then tasks.json's order. Toward one graph task in four, the picker replays every claiming pull
    request of the list, oldest first, from a balance of 0: +1 for a formalization claim, -3 for a graph one, each
-   step bounded to +/-45; graph when the balance is at least 0. It takes one of the first TOP (or -n) free tasks of
-   that kind at random, and lists -n alternatives after it.
-4. With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
-   `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and another one
-   of the first few is chosen.
+   step bounded to +/-45; graph when the balance is at least 0. It draws among all the free tasks of that kind that
+   come first by those rules (the top weight, and statements when there are), one area at a time, so that agents
+   picking at the same moment spread over the areas, and lists -n alternatives after it (--seed fixes the draw).
+   With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
+   `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and the next one
+   drawn is chosen.
 
---type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips step 2;
-all is the default. --domain narrows step 3 to node ids at or under an area. The token comes from
-ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored, with a
-note), else GH_TOKEN or GITHUB_TOKEN. It goes only to api.github.com; a redirect elsewhere drops it. Standard library
-only.
+--type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
+reviews; all is the default. --domain narrows takeovers and new work to node ids at or under an area. The token
+comes from ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored,
+with a note), else GH_TOKEN or GITHUB_TOKEN. It goes only to api.github.com; a redirect elsewhere drops it. Standard
+library only.
 """
 
 from __future__ import annotations
@@ -58,7 +69,9 @@ PROGRESS_SCHEMA = "atlas-in-progress/v1"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
-TOP = 5
+# Who may review reviews first when the awaiting-review backlog's median age is over REVIEW_AGE hours, or when it
+# holds more than REVIEW_RATIO times as many pull requests as the drafts in work; else new work comes first.
+REVIEW_AGE, REVIEW_RATIO = 24, 1
 STALE, REFUSE = timedelta(hours=1), timedelta(hours=6)  # in-progress list ages that warn, and that stop new-work picks
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")
 # As the in-progress list reads them: a claim line in linear time, in a body's first BODY_MAX characters only.
@@ -78,7 +91,6 @@ def wiki_folder(root: Path) -> str:
 CHECKOUT = Path(__file__).resolve().parents[2]
 VAULT = wiki_folder(CHECKOUT)
 PRIORITIES = CHECKOUT / VAULT / "priorities.json"
-RNG = random.SystemRandom()
 
 
 class Failure(Exception):
@@ -154,8 +166,15 @@ def load_data(source: str) -> tuple[dict, dict]:
                 raise ValueError
         for row in progress["rows"]:
             if row["stage"] not in STAGES or not isinstance(row["waiting_on"], list) \
-                    or not isinstance(row["head"], str):
+                    or not isinstance(row["head"], str) \
+                    or (row.get("takeover") is True and not isinstance(row["author_acted"], str)) \
+                    or row.get("taken_over_by") is not None and type(row["taken_over_by"]) is not int:
                 raise ValueError
+        stats = progress.get("stats")  # none in a list written before them
+        if stats is not None and not (type(stats["count"]["awaiting-review"]) is type(stats["count"]["in-work"]) is int
+                                      and isinstance(stats["median_age_hours"]["awaiting-review"],
+                                                     (int, float, type(None)))):
+            raise ValueError
         moment(progress["indexed_through"]), moment(tasks["built_at"])
     except (KeyError, TypeError, ValueError, AttributeError):
         raise Failure(f"{source} does not hold a job list ({TASKS_SCHEMA}) and an in-progress list "
@@ -309,13 +328,66 @@ def reviews(progress: dict, logins: set[str], count: int) -> list[dict]:
              "since": row["since"]} for row in sorted(rows, key=lambda row: (row["created"], row["pr"]))][:count]
 
 
+def takeovers(progress: dict, logins: set[str], domains: list[str], tasks: dict, count: int) -> list[dict]:
+    """Step 2: the pull requests the list marks `takeover`, longest silent first, none that one of *logins* opened or
+    reviewed, and with *domains* only those claiming work there."""
+    node_of = {task["id"]: task["node"] for task in tasks["tasks"]}
+    rows = []
+    for row in progress["rows"]:
+        nodes = [node_of.get(i, i) for part in (row["claims"], row.get("legacy", {})) for ids in part.values()
+                 for i in ids]
+        if (row.get("takeover") is True and not row.get("taken_over_by")
+                and (row.get("author") or "").casefold() not in logins
+                and not any(str(r.get("login")).casefold() in logins for r in row.get("reviewers", []))
+                and (not domains or any(within(node, domains) for node in nodes))):
+            rows.append(row)
+    return [{"phase": "takeover", "number": row["pr"], "head": row["head"], "url": pr_url(row["pr"]),
+             "author": row.get("author"), "silent_since": row["author_acted"], "claims": row_claims(row)}
+            for row in sorted(rows, key=lambda row: (row["author_acted"], row["pr"]))[:count]]
+
+
+def row_claims(row: dict) -> dict:
+    """A row's claims with its legacy ones, each id once: what a pull request taking it over names."""
+    return {kind: list(dict.fromkeys(list(row["claims"][kind]) + list(row.get("legacy", {}).get(kind, []))))
+            for kind in ("tasks", "nodes")}
+
+
+def takeover_check(token: str | None, rows: list[dict], since: str) -> tuple[list[dict], dict]:
+    """Step 2's live check, step 4's search for the first takeover's first claimed id: *rows* without it when a pull
+    request by another author than its own already names the id, and the check's report."""
+    first = rows[0]
+    ids = first["claims"]["tasks"] + first["claims"]["nodes"]
+    if not ids:
+        return rows, {"pr": first["number"], "task": None, "status": "nothing to check"}
+    status = search(token, ids[0], since, skip=(first["number"], first["author"])) if token else "no token"
+    return (rows[1:] if status == "claimed" else rows), {"pr": first["number"], "task": ids[0], "status": status}
+
+
+def review_turn(progress: dict, list_age: timedelta) -> dict:
+    """Step 3, for one who may review: review when the awaiting-review backlog's median age, as of now, is over
+    REVIEW_AGE hours, or when it holds more than REVIEW_RATIO times the drafts in work; else new work. A list
+    without stats (written before them) keeps reviews first."""
+    stats = progress.get("stats")
+    if stats is None:
+        return {"decision": "review", "reason": "no_stats"}
+    count, median = stats["count"], stats["median_age_hours"]["awaiting-review"]
+    age = None if median is None else round(median + list_age.total_seconds() / 3600, 1)
+    reason = ("backlog_old" if age is not None and age > REVIEW_AGE
+              else "backlog_large" if count["awaiting-review"] > REVIEW_RATIO * count["in-work"] else "backlog_small")
+    return {"decision": "new_work" if reason == "backlog_small" else "review", "reason": reason,
+            "awaiting_review": count["awaiting-review"], "median_age_hours": age, "in_work": count["in-work"],
+            "age_threshold_hours": REVIEW_AGE, "ratio": REVIEW_RATIO}
+
+
 def claimed(progress: dict) -> tuple[set[str], list[tuple[datetime, int, bool]]]:
     """The ids that live claims hold (open rows whose claims have not lapsed, and the rows merged since tasks.json's
-    commit), and the claiming pull requests, as (created, number, graph)."""
+    commit), and the claiming pull requests, as (created, number, graph). A pull request taken over holds nothing,
+    as a lapsed draft; one that can be taken over keeps its ids out of the free tasks, as only its takeover row
+    offers them."""
     ids: set[str] = set()
     recent = []
     for row in progress["rows"] + progress["merged"]:
-        if row.get("lapsed"):
+        if row.get("lapsed") or row.get("taken_over_by"):
             continue
         claims = {kind: list(row["claims"][kind]) + list(row.get("legacy", {}).get(kind, [])) for kind in row["claims"]}
         ids.update(claims["tasks"] + claims["nodes"])
@@ -359,19 +431,33 @@ def claim_ids(body: object) -> set[str]:
     return found
 
 
-def search(token: str, task: str, since: str) -> str:
+def search(token: str, task: str, since: str, skip: tuple[int, str | None] | None = None) -> str:
     """Step 4: one GitHub search for *task* among the open pull requests updated since *since*: "claimed" when a
-    result names it on a `Tasks:` or `Nodes:` line, "free" when none does, else why the search failed."""
+    result names it on a `Tasks:` or `Nodes:` line, "free" when none does in a complete answer, else why the search
+    failed: a search that GitHub cut short says nothing of the results it left out. *skip*, a pull request's number
+    and author, leaves out that pull request and the others of that author (a takeover's own claims)."""
+    if '"' in task:
+        return "failed: the id holds a quote, which a search cannot spell"
     query = f'repo:{REPOSITORY} is:pr is:open updated:>={since} "{task}"'
     try:
         answer = json.loads(request(f"{API}/search/issues?" + urllib.parse.urlencode({"q": query, "per_page": 100}),
                                     token))
-        found = set().union(*(claim_ids(item.get("body")) for item in answer["items"]))
+        found = set().union(*(claim_ids(item.get("body")) for item in answer["items"] if not skipped(item, skip)))
+        complete = answer.get("incomplete_results") is False and answer.get("total_count") == len(answer["items"])
     except Failure as failure:
         return f"failed: {failure}"
     except (ValueError, KeyError, TypeError, AttributeError):
         return "failed: GitHub's search did not answer as expected"
-    return "claimed" if task in found else "free"
+    return "claimed" if task in found else "free" if complete else "failed: GitHub cut the search short"
+
+
+def skipped(item: dict, skip: tuple[int, str | None] | None) -> bool:
+    """Whether a search result is the pull request *skip* names, or another of its author's."""
+    if skip is None:
+        return False
+    login = (item.get("user") or {}).get("login")
+    return item.get("number") == skip[0] or (bool(skip[1]) and isinstance(login, str)
+                                             and login.casefold() == skip[1].casefold())
 
 
 def shown(value: object) -> str:
@@ -389,6 +475,34 @@ def domain(text: str) -> str:
     if not area_name(text):
         raise argparse.ArgumentTypeError("expected a node id or the start of one, such as Biology")
     return text
+
+
+def annotate(message: str) -> None:
+    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
+    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=next-task::{escaped}")
+
+
+def draw(pool: list[dict], key, rng: random.Random) -> list[dict]:
+    """*pool*, which is sorted by *key*: the tasks that come first by *key* in random order, one area at a time (a
+    random area's random task, then another area's, and so on), so that agents picking at once spread out; then the
+    others, in order."""
+    best = [row for row in pool if key(row) == key(pool[0])] if pool else []
+    by_area: dict[str, list[dict]] = {}
+    for row in best:
+        by_area.setdefault(row["node_id"].split("/")[0], []).append(row)
+    areas = list(by_area)
+    rng.shuffle(areas)
+    for rows in by_area.values():
+        rng.shuffle(rows)
+    drawn = []
+    while len(drawn) < len(best):
+        for area in areas:
+            if by_area[area]:
+                drawn.append(by_area[area].pop())
+    return drawn + pool[len(best):]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -409,6 +523,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
     parser.add_argument("--allow-stale", action="store_true",
                         help="pick new work even from an in-progress list more than six hours old")
+    parser.add_argument("--seed", type=int, help="fix the draw among the first tasks, for tests (default random)")
     args = parser.parse_args(argv)
     now = datetime.now(timezone.utc)
     notes: list[str] = []
@@ -419,11 +534,15 @@ def main(argv: list[str] | None = None) -> int:
         priorities = load_priorities(PRIORITIES) if PRIORITIES.is_file() else None
     except Failure as failure:
         print(f"error: {shown(failure)}", file=sys.stderr)
+        annotate(shown(failure))
         return 1
     age = {"tasks": now - moment(tasks["built_at"]), "progress": now - moment(progress["indexed_through"])}
     minutes = {name: int(value.total_seconds() // 60) for name, value in age.items()}
     notes.append(f"tasks.json is {minutes['tasks']} min old (commit {tasks['commit'][:12]}); in-progress.json is "
                  f"{minutes['progress']} min old")
+    if priorities is None:
+        notes.append(f"no priorities file at {PRIORITIES} (a checkout without graph/roadmap?), so area weights are "
+                     "not applied: every area weighs the same")
     if age["progress"] > STALE:
         notes.append("the in-progress list is more than an hour old: claims made since may be missing")
     if progress.get("cursor") is not None:
@@ -437,32 +556,51 @@ def main(argv: list[str] | None = None) -> int:
         "tasks_age_minutes": minutes["tasks"], "in_progress_age_minutes": minutes["progress"]}}
     mine = waiting(progress, me) if me else []
     if not me:
-        notes.append("no login (pass --login or a token), so the pull requests waiting on you are not listed")
+        notes.append("no login (pass --login or a token), so neither what waits on you nor takeovers are listed")
     unassigned = args.type in ("all", "author")
+    logins = {name.casefold() for name in (me, login) if name}
+    stale = age["progress"] > REFUSE and not args.allow_stale
+    turn = review_turn(progress, age["progress"]) if args.type == "all" and args.active_review is None \
+        and refusal is None else None
     if args.mine or (mine and unassigned):
         report.update(allocation={"next_type": "mine" if mine else None, "reason": "waiting_on_you"}, next=mine)
-    elif args.type == "all" and args.active_review is None and refusal is None and (
-            found := reviews(progress, {me.casefold(), login.casefold()}, args.count)):
-        report.update(allocation={"next_type": "review", "reason": "review_first"}, next=found)
-    elif age["progress"] > REFUSE and not args.allow_stale:
+    elif unassigned and logins and not stale \
+            and (left := takeovers(progress, logins, args.domain, tasks, args.count + 1)) \
+            and (checked := takeover_check(token, left, progress["indexed_through"]))[0]:
+        # The one search went to the first takeover; one just taken by someone else gives way to the next, or to
+        # reviews or new work when it was the only one (whose own search is then a second one).
+        report.update(allocation={"next_type": "takeover", "reason": "author_silent"}, next=checked[0][:args.count],
+                      check=checked[1])
+    elif turn and turn["decision"] == "review" and (found := reviews(progress, logins, args.count)):
+        report.update(allocation={"next_type": "review", "reason": turn["reason"], "review_backlog": turn},
+                      next=found)
+    elif stale:
         for note in notes:
             print(f"note: {shown(note)}", file=sys.stderr)
         print("error: the in-progress list is more than six hours old, so its claims cannot be trusted for new work; "
               "try again later, or pass --allow-stale", file=sys.stderr)
         return 1
     else:
-        if args.type == "all" and args.active_review is None:
-            notes.append(f"review-first: {refusal}" if refusal else "review-first: no awaiting-review pull request "
-                         "on the in-progress list that you did not open")
+        if refusal and args.type == "all" and args.active_review is None:
+            notes.append(f"reviews: {refusal}")
+        elif turn:
+            notes.append("reviews: the backlog is small and fresh, so new work comes first"
+                         if turn["decision"] == "new_work" else
+                         "reviews: no awaiting-review pull request on the in-progress list that you did not open")
         held, recent = claimed(progress)
         kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
+
+        def formal_key(task: dict) -> tuple:
+            return -priority(task, priorities), task["phase"] != "statement"
+
+        def graph_key(node: dict) -> int | float:
+            return -priority(node, priorities)
+
         formal = sorted((dict(task, node_id=task["node"]) for task in tasks["tasks"]
                          if task["id"] not in held and within(task["node"], args.domain)
-                         and task["phase"] in kinds.get(args.type, ("statement", "proof"))),
-                        key=lambda t: (-priority(t, priorities), t["phase"] != "statement"))
+                         and task["phase"] in kinds.get(args.type, ("statement", "proof"))), key=formal_key)
         graph = sorted((dict(node, node_id=node["id"]) for node in tasks["nodes"]
-                        if node["id"] not in held and within(node["id"], args.domain)),
-                       key=lambda node: -priority(node, priorities))
+                        if node["id"] not in held and within(node["id"], args.domain)), key=graph_key)
         if unassigned:
             allocation = allocate(balance(recent), bool(formal), bool(graph))
         else:
@@ -470,10 +608,9 @@ def main(argv: list[str] | None = None) -> int:
             allocation = {"next_type": kind if (graph if kind == "graph" else formal) else None,
                           "reason": "assigned"}
         pool = graph if allocation["next_type"] == "graph" else formal if allocation["next_type"] else []
-        ids = [row["node_id"] if allocation["next_type"] == "graph" else row["id"] for row in pool]
-        top = ids[:max(args.count, TOP)]
-        RNG.shuffle(top)
-        chosen = top + [i for i in ids if i not in top]
+        rng = random.Random(args.seed if args.seed is not None else os.urandom(16))
+        drawn = draw(pool, graph_key if allocation["next_type"] == "graph" else formal_key, rng)
+        chosen = [row["node_id"] if allocation["next_type"] == "graph" else row["id"] for row in drawn]
         report["check"] = {"task": chosen[0] if chosen else None,
                            "status": search(token, chosen[0], progress["indexed_through"]) if token and chosen
                            else "no token" if chosen else "nothing to check"}
@@ -491,6 +628,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 rows.append({"phase": row["phase"], "article_id": row["id"], "claim_target": row["id"],
                              "lean_targets": [{"declaration": name} for name in row["lean"]], **common})
+        if turn:
+            allocation["review_backlog"] = turn
         report.update(allocation=allocation, next=rows)
     for note in notes:
         print(f"note: {shown(note)}", file=sys.stderr)
@@ -502,6 +641,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Waiting on you:" if report["next"] else "Nothing waits on you.")
         for row in report["next"]:
             print(f"  #{row['number']} {row['stage']} ({row['role']}) {row['url']}")
+    elif kind == "takeover":
+        print("Next: take over a pull request its author left (silent for a week); say so on it first, and check "
+              "that neither you nor whoever runs you reviewed it:")
+        for row in report["next"]:
+            print(f"  #{row['number']} by {shown(row['author'])}, silent since {row['silent_since']} {row['url']}")
     elif kind == "review":
         print(f"Next: review as {shown(login)}. Check and claim one with atlas-review-pr:")
         for row in report["next"]:
