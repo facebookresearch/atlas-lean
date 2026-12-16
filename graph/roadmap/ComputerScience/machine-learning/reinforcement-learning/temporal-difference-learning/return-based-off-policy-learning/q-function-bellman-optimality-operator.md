@@ -6,6 +6,8 @@ $$(TQ)(s, a) = r(s, a) + \gamma \sum_{s' \in S} p(s, a, s') \max_{b \in A} Q(s',
 
 the maximum exists because $A$ is finite and nonempty.
 
+The transition values need not be nonnegative or sum to $1$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare work with a finite state space $\mathcal X$, a finite action space $\mathcal A$, a discount factor $\gamma \in [0, 1)$, transition probabilities $P(\cdot \mid x, a)$ on $\mathcal X$ and rewards $r(x, a) \in [-R_{\mathrm{MAX}}, R_{\mathrm{MAX}}]$ (Section 1, p. 2). They define the operator as a maximum over policies, $\mathcal T Q = r + \gamma \max_\pi P^\pi Q$ (equation (2), p. 2); this form, with the maximum taken at each state–action pair, is on [The Bellman optimality operator dominates the Bellman operators of policies](../q-bellman-eq-max-stoch-qbellman.md). They add that its unique fixed point is the optimal action-value function $Q^*$ (p. 2). The source states this without proof, citing Puterman (1994).
