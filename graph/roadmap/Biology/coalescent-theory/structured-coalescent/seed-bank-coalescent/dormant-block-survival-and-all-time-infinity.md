@@ -4,13 +4,13 @@ Consider the [coloured seed-bank coalescent coupling](coloured-seed-bank-coalesc
 with $c,K\in(0,\infty)$, started from $(\infty,0)$. Then for every $t>0$,
 
 $$
-\mathbb P(\underline M_t=\infty)=\mathbb P(M_t=\infty)=1,
+\mathbb P(\underline M_t=\infty)=1,
 $$
 
 and simultaneously
 
 $$
-\mathbb P\!\left(\forall t>0,\ \underline M_t=M_t=\infty\right)=1.
+\mathbb P\!\left(\forall t>0,\ \underline M_t=\infty\right)=1.
 $$
 
 ## Depends on
@@ -21,6 +21,10 @@ $$
 
 - [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
 - [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
+
+## Expansion
+
+- Prove that $\mathbb P(\underline N_t < \infty) = 1$ for every $t > 0$, for the coloured seed-bank coalescent started from $(\infty, 0)$ (stated without proof in Blath, González Casanova, Kurt and Wilke-Berenguer, 2016, proof of Theorem 4.1).
 
 ## Sources
 
