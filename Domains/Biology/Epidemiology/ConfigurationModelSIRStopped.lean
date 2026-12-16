@@ -35,7 +35,9 @@ variable {n : ℕ} {d : Fin n → ℕ} {β ρ : ℝ}
 /-- **Free half-edges at infective vertices.** For an annealed state `(x, F)`, the number of
 half-edges in `F` whose vertex is infective.
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: the number `X_{I,t}` of free infective half-edges at time `t` of the epidemic with the edges
+revealed as it spreads in [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR
+epidemic on a random graph with given degrees* (Section 2, p. 6)][janson2014sir]. -/
 def freeInf (s : AnnState d) : ℕ := (s.2.filter fun h => s.1 h.1 = 1).card
 
 /-- **The stopping rule.** For `Fmin ∈ ℕ`, an annealed state `(x, F)` is stopped when `|F| ≤ Fmin`
