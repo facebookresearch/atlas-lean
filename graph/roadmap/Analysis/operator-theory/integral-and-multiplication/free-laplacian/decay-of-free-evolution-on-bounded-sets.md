@@ -17,10 +17,12 @@ $$
 ## Proof depends on
 
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)
+- [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
+- [Decay of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 
 ## Expansion
 
-Attach the absolute continuity of the free scalar spectral measures (Teschl, §7.3, Theorem 7.17, p. 198) and the pointwise decay on absolutely continuous vectors for a bounded, relatively compact observation (§5.2, Theorem 5.7, (5.18), p. 152). Here the observation is multiplication by the indicator of the bounded set; its relative compactness is (7.46), p. 201.
+- Prove that for every bounded [measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) subset $B \subset \mathbb R^n$, $\chi_B (H_0 + i)^{-1}$ is compact on $L^2(\mathbb R^n)$ (Teschl, 2014, Section 7.4, Equation (7.46), p. 201).
 
 ## Sources
 
