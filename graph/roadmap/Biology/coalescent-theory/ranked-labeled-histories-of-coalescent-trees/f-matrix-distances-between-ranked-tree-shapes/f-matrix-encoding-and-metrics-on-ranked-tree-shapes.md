@@ -38,7 +38,7 @@ Reading the columns left to right records, for each interval, how the lineages p
 
 ## Remarks
 
-The source's claims beyond the statement above. Kim, Rosenberg and Palacios assert that both weighted distances are metrics on ranked genealogies with the same numbers of leaves and sampling events (Proposition 2; SI Appendix, Section 2, p. 3). The appendix proves separation by recovering the change-point times from the first column of the weighted matrix, which fixes them only when a child of the root persists into the most recent interval; it does not settle separation for heterochronous genealogies.
+The source's claims beyond the statement above. Kim, Rosenberg and Palacios assert that both weighted distances are metrics on ranked genealogies with the same numbers of leaves and sampling events (Proposition 2; SI Appendix, Section 2, p. 3). The appendix tries to prove separation by recovering the change-point times from the first column of the weighted matrix. This can fail when neither child of the root persists to the most recent interval, even for isochronous genealogies. The appendix does not settle separation for heterochronous genealogies.
 
 ## Sources
 
