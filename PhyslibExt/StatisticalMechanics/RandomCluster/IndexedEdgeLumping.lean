@@ -110,6 +110,7 @@ private lemma indexedFiberWeight_allFalse (p : Real) (f : E → A) (a : A) :
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_subtype]
   rfl
 
+omit [Fintype A] in
 /-- The fiber has no open edge with probability `1 - p_eff`. -/
 private lemma indexedFiberMass_false (p : Real) (f : E → A) (a : A) :
     ∑ eta : {e : E // f e = a} → Bool,
@@ -139,6 +140,7 @@ private lemma indexedFiberMass_false (p : Real) (f : E → A) (a : A) :
     simp [hor]
   · simp
 
+omit [Fintype A] in
 /-- The fiber support equals `b` with probability `p_eff` or `1 - p_eff`. -/
 private lemma indexedFiberMass (p : Real) (f : E → A) (a : A) (b : Bool) :
     ∑ eta : {e : E // f e = a} → Bool,
