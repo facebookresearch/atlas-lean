@@ -241,11 +241,12 @@ def batch (ids : Finset Position) : Multiset (Fin n × M) :=
   ids.val.filterMap fun x ↦ (r.sendAt? x).map fun (q, _, m) ↦ (q, m)
 
 /-- The local state of processor `p` just before tick `t`, computed recursively from `r.initial p`
-at tick `0`. At tick `t + 1`, `stateBefore` takes the recorded successor `s.next` of the first
-step `s` by `p` in `r.steps t` (via `List.find?`), or keeps `stateBefore p t` when `p` does not
-appear in `r.steps t`. On a well-formed history (`History.WellFormed`), `p` appears at most once
-per tick, so first-match selection is unique and equals `p`'s state immediately before its step at
-tick `t`. -/
+at tick `0`. At tick `t + 1`, `stateBefore p (t + 1)` takes the recorded successor `s.next` of the
+first step `s` by `p` in `r.steps t` (via `List.find?`), or keeps `stateBefore p t` when `p` does
+not appear in `r.steps t`. On a well-formed history (`History.WellFormed`), `p` appears at most
+once in each tick's list, so the step selected in `r.steps t` is `p`'s only step at tick `t`;
+`stateBefore p t` is the state from which that step is taken and `stateBefore p (t + 1)` is its
+recorded successor. -/
 def stateBefore (p : Fin n) : ℕ → S
   | 0 => r.initial p
   | t + 1 => match (r.steps t).find? (fun s ↦ decide (s.processor = p)) with
