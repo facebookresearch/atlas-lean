@@ -31,8 +31,10 @@ open Real Finset
 open MathlibExt.Combinatorics.Discrepancy
 
 /-- **Signing the bad intervals (a form of Balister et al., Lemma 5.3; arbitrary $K$ derived
-here).** For every $K > 0$ there is $\gamma \in (0, 1/1000]$ such that every bad family of at most
-$\gamma n$ intervals $I_i = [a_i\pi/n, b_i\pi/n]$ has signs $\alpha_i = \pm 1$ with
+here).** For every $K > 0$ there is $\gamma \in (0, 1/1000]$ such that for every $n$ every bad
+family $I_i = [a_i\pi/n, b_i\pi/n]$, $i < N$ (natural numbers $100 \le a_i < b_i \le a_i + 6$ with
+$2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$), with $N \le \gamma n$ has signs
+$\alpha_i = \pm 1$ with
 $\left|4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j+1)\theta)\,d\theta\right| \le 1$ for every
 $j < n$. -/
 theorem exists_signs_small {K : ℝ} (hK : 0 < K) :

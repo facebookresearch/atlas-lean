@@ -35,11 +35,13 @@ namespace MathlibExt.Analysis.FlatLittlewood
 
 open Finset
 
-/-- **Bad runs form a bad family.** Let `bad` be a predicate on cell indices such that bad cells
-satisfy $100 \le j$ and $2j + 202 \le n$, and among any seven consecutive cells one is not bad.
-Then there is a `BadFamily n` whose intervals cover every bad cell $j$, in the sense that
-$a_i \le j < b_i$ for some $i$, and such that for every $i$ the cell $a_i$ is bad while the cells
-$a_i - 1$ and $b_i$ are not. -/
+/-- **Bad runs form a bad family.** Let some cell indices $j \in \mathbb{N}$ be called bad, such
+that every bad cell $j$ satisfies $100 \le j$ and $2j + 202 \le n$, and among any seven consecutive
+cells $j, \ldots, j + 6$ one is not bad. Then there is a bad family for $n$, that is, intervals
+$[a_i\pi/n, b_i\pi/n]$, $i < N$, with natural numbers $100 \le a_i < b_i \le a_i + 6$,
+$2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$, that covers every bad cell $j$, in the sense
+that $a_i \le j < b_i$ for some $i$, and such that for every $i$ the cell $a_i$ is bad while the
+cells $a_i - 1$ and $b_i$ are not. -/
 theorem exists_badFamily (n : ℕ) (bad : ℕ → Prop) (h1 : ∀ j, bad j → 100 ≤ j)
     (h2 : ∀ j, bad j → 2 * j + 202 ≤ n) (h3 : ∀ j, ∃ i ≤ 6, ¬ bad (j + i)) :
     ∃ F : BadFamily n, (∀ j, bad j → ∃ i, F.a i ≤ j ∧ j < F.b i) ∧
@@ -205,8 +207,9 @@ theorem card_le_of_crossings {N D : ℕ} (g : ℝ → ℝ) (hg : Continuous g) (
 
 open Polynomial in
 /-- **Level sets of cosine polynomials.** Let $g(\varphi) = \sum_{k \in S} a_k \cos k\varphi$
-with $S \subseteq [0, m]$, $m \ge 1$, $m \in S$ and $a_m \ne 0$. Then every finite set of points
-$\varphi \in [0, \pi]$ with $g(\varphi) = \ell$ has at most $2m$ elements. -/
+with a finite set $S \subseteq [0, m]$ of natural numbers, real $a_k$, $m \ge 1$, $m \in S$ and
+$a_m \ne 0$. Then for every real $\ell$, every finite set of points $\varphi \in [0, \pi]$ with
+$g(\varphi) = \ell$ has at most $2m$ elements. -/
 theorem card_level_le (S : Finset ℕ) (a : ℕ → ℝ) {m : ℕ} (hm : 1 ≤ m) (hS : ∀ k ∈ S, k ≤ m)
     (hmS : m ∈ S) (ham : a m ≠ 0) (ℓ : ℝ) (s : Finset ℝ)
     (hs : ∀ φ ∈ s, 0 ≤ φ ∧ φ ≤ Real.pi ∧ ∑ k ∈ S, a k * Real.cos (k * φ) = ℓ) :

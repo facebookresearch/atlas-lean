@@ -30,10 +30,18 @@ open Real Finset
 
 variable {n : ℕ}
 
-/-- **Kernel sum of a signed bad family.** For a bad family $F$ of intervals
-$I_i = [a_i\pi/n, b_i\pi/n]$ and weights $\alpha_i$,
-$G(\theta_0) = \sum_i \alpha_i \int_{I_i}
-(D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta$. -/
+/-- **Kernel sum of a signed bad family.** For a bad family of intervals
+$I_i = [a_i\pi/n, b_i\pi/n]$, $i < N$ (natural numbers $100 \le a_i < b_i \le a_i + 6$ with
+$2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$), real weights $\alpha_i$ and real $\theta_0$,
+
+$$G(\theta_0) = \sum_i \alpha_i \int_{I_i}
+(D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta,$$
+
+where $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$.
+
+Source: a form of the renormalized sum $\tilde g_\alpha(\theta_0)$ in the proof of Balister et al.,
+*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Lemma 5.6, written with the kernel
+$D_n$ of Observation 5.7 and with real weights $\alpha_i$ in place of signs. -/
 noncomputable def kernelSum (F : BadFamily n) (α : Fin F.N → ℝ) (θ₀ : ℝ) : ℝ :=
   ∑ i, α i * ∫ θ in ((F.a i : ℝ) * π / n)..((F.b i : ℝ) * π / n),
     (oddKernel n (θ - θ₀) - oddKernel n (θ + θ₀))
@@ -487,8 +495,15 @@ private theorem sum_abs_kernelInt_sub_sincInt_le (F : BadFamily n) (hN : (F.N : 
     _ = 12 * π / 1000 + 2 / (100 * π) := by ring
 
 /-- **Upper bound for the kernel sum (a weaker form of Balister et al., Lemma 5.6, second part; the
-constant $80$ is derived here).** If a bad family has at most $n/1000$ intervals and
-$|\alpha_i| \le 1$, then $|G(\theta_0)| \le 80$ for $\theta_0 \in [0, \pi/2]$. -/
+constant $80$ is derived here).** If a bad family (intervals $[a_i\pi/n, b_i\pi/n]$, $i < N$, with
+natural numbers $100 \le a_i < b_i \le a_i + 6$, $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for
+$i < j$) has $N \le n/1000$ intervals and the real weights satisfy $|\alpha_i| \le 1$, then
+$|G(\theta_0)| \le 80$ for $\theta_0 \in [0, \pi/2]$, where
+
+$$G(\theta_0) = \sum_i \alpha_i \int_{a_i\pi/n}^{b_i\pi/n}
+(D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta,$$
+
+and $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. -/
 theorem abs_kernelSum_le (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α : Fin F.N → ℝ)
     (hα : ∀ i, |α i| ≤ 1) {θ₀ : ℝ} (h0 : 0 ≤ θ₀) (h1 : θ₀ ≤ π / 2) :
     |kernelSum F α θ₀| ≤ 80 := by
@@ -510,8 +525,16 @@ theorem abs_kernelSum_le (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α :
     _ ≤ 80 := by linarith
 
 /-- **Lower bound for the kernel sum on the family (a weaker form of Balister et al., Lemma 5.6,
-first part; the constant $1/20$ is derived here).** If a bad family has at most $n/1000$ intervals,
-$\alpha_i = \pm 1$ and $\theta_0$ lies in one of its intervals, then $|G(\theta_0)| \ge 1/20$. -/
+first part; the constant $1/20$ is derived here).** If a bad family (intervals
+$[a_i\pi/n, b_i\pi/n]$, $i < N$, with natural numbers $100 \le a_i < b_i \le a_i + 6$,
+$2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$) has $N \le n/1000$ intervals,
+$\alpha_i = \pm 1$ and the real number $\theta_0$ lies in one of its intervals, then
+$|G(\theta_0)| \ge 1/20$, where
+
+$$G(\theta_0) = \sum_i \alpha_i \int_{a_i\pi/n}^{b_i\pi/n}
+(D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta,$$
+
+and $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. -/
 theorem le_abs_kernelSum (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α : Fin F.N → ℝ)
     (hα : ∀ i, α i = 1 ∨ α i = -1) {θ₀ : ℝ} (hmem : F.Mem θ₀) :
     1 / 20 ≤ |kernelSum F α θ₀| := by

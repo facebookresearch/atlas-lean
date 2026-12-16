@@ -34,7 +34,7 @@ namespace MathlibExt.Analysis.FlatLittlewood
 open Real Finset
 
 /-- **Symmetry reduction for odd sine polynomials.** If
-$|\sum_{k \in \mathrm{oddRange}(n)} c_k \sin(k\theta)| \le X$ for $\theta \in [0, \pi/2]$, then
+$|\sum_{k \text{ odd},\, k < 2n} c_k \sin(k\theta)| \le X$ for $\theta \in [0, \pi/2]$, then
 the same bound holds for every real $\theta$. -/
 private theorem abs_oddSine_le_of_Icc (n : ℕ) (c : ℕ → ℝ) {X : ℝ}
     (h : ∀ θ : ℝ, 0 ≤ θ → θ ≤ π / 2 → |∑ k ∈ oddRange n, c k * sin (k * θ)| ≤ X) (θ : ℝ) :
@@ -95,10 +95,11 @@ private theorem target_eq (n : ℕ) (F : BadFamily n) (K : ℝ) (α : Fin F.N �
 
 /-- **Odd sine part (a form of Balister et al., Theorem 2.4; the bad-family form with the lower
 bound $7\sqrt n$ is derived here).** There are $\gamma > 0$, $n_0$ and $\Delta$ such that for every
-$n \ge n_0$ and every bad family of at most $\gamma n$ intervals there are signs $e_k = \pm 1$ on
-the odd $k < 2n$ whose sine polynomial $s(\theta) = \sum_k e_k \sin k\theta$ satisfies
-$|s| \le \Delta\sqrt n$ everywhere and $|s(\theta)| \ge 7\sqrt n$ for every $\theta \in [0, \pi/2]$
-in the family. -/
+$n \ge n_0$ and every bad family (intervals $[a_i\pi/n, b_i\pi/n]$, $i < N$, with natural numbers
+$100 \le a_i < b_i \le a_i + 6$, $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$) of at most
+$\gamma n$ intervals there are signs $e_k = \pm 1$ on the odd $k < 2n$ whose sine polynomial
+$s(\theta) = \sum_k e_k \sin k\theta$ satisfies $|s| \le \Delta\sqrt n$ everywhere and
+$|s(\theta)| \ge 7\sqrt n$ for every $\theta \in [0, \pi/2]$ in the family. -/
 theorem exists_odd_sine_part :
     ∃ γ : ℝ, 0 < γ ∧ ∃ n₀ : ℕ, ∃ Δ : ℝ, ∀ n ≥ n₀, ∀ F : BadFamily n, (F.N : ℝ) ≤ γ * n →
       ∃ e : ℕ → ℤ, (∀ k ∈ oddRange n, e k = 1 ∨ e k = -1) ∧
