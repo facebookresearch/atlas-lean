@@ -1,6 +1,6 @@
 # Tiling with an eventually constant left column is $\Sigma^0_1$-hard
 
-The [tiling problem with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) is $\Sigma^0_1$-hard, where $\Sigma^0_1$ is as in [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md).
+The [tiling problem with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) is $\Sigma^0_1$-hard, where $\Sigma^0_1$ is as in [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md): with finite tile sets coded by natural numbers, for every $\Sigma^0_1$ set $A \subseteq \mathbb{N}$ there is a computable function $g$ such that $n \in A$ if and only if the tile set $g(n)$ admits a tiling satisfying (T1), (T2), (T3) and (T4).
 
 ## Depends on
 
@@ -13,7 +13,6 @@ The [tiling problem with a fixed origin and an eventually constant left column](
 
 ## Expansion
 
-- Define $\Sigma^0_1$-hardness of a decision problem (used without definition in Rybakov, Corollary 10.3).
 - Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, Corollary 10.3).
 
 ## Sources
