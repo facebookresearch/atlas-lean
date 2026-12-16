@@ -18,12 +18,29 @@ sys.path.insert(0, str(HERE))
 import next_task  # noqa: E402
 import work_in_progress  # noqa: E402
 import work_tasks  # noqa: E402
-from test_work_in_progress import COMMA_NODE, NODE, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
+from test_work_in_progress import COMMA_NODE, NODE, NOW, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
+
+
+def setUpModule():
+    # In GitHub Actions, the failure paths these tests take would print error annotations on the run; the tests of
+    # those annotations set GITHUB_ACTIONS themselves.
+    patch = mock.patch.dict(os.environ)
+    patch.start()
+    unittest.addModuleCleanup(patch.stop)
+    os.environ.pop("GITHUB_ACTIONS", None)
 
 DRAW = next_task.draw  # the tests below fix the order with an identity draw, except where they test this one
 
 FIXTURES = HERE / "fixtures" / "work"
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+
+
+class Frozen(datetime):
+    """The picker's clock, stopped at the fixtures' NOW (test_work_in_progress's), so that no outcome depends on the
+    day the tests run."""
+
+    @classmethod
+    def now(cls, tz=None):
+        return NOW.astimezone(tz) if tz else NOW.replace(tzinfo=None)
 
 
 def ago(**delta):
@@ -49,6 +66,7 @@ class Picker(unittest.TestCase):
         self.answers = {}
         patches = [mock.patch.object(next_task, "request", self.fake_request),
                    mock.patch.object(next_task, "draw", lambda pool, key, rng: pool),
+                   mock.patch.object(next_task, "datetime", Frozen),
                    mock.patch.dict(os.environ, {}, clear=True),
                    mock.patch.object(next_task, "gh_token", lambda user=None: None),
                    # Equal priorities unless a test gives some: tasks.json's order decides.

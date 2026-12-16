@@ -134,3 +134,4 @@
 - [Coupling inequality for functions of one sample](sample-coupling-inequality.md)
 - [Mean-one exponential Poisson martingale](exponential-martingale.md)
 - [Measurable functions of disjoint blocks preserve mutual independence](i-indep-fun-block-functions.md)
+- [The Erlang C formula for real server counts](erlang-c-real-server-formula.md)
