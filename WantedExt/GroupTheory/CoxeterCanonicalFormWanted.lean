@@ -19,12 +19,12 @@ public import Mathlib.LinearAlgebra.BilinearForm.Properties
 
 namespace MathlibExt.GroupTheory.CoxeterCanonicalFormWanted
 
-/-- **The canonical form and simple reflections of a Coxeter matrix.** For a Coxeter matrix `M`
-over an index type `S`, with matrix entries `M s t` (where `0` encodes the omitted pair relation
-`∞`), the canonical form is the symmetric bilinear form `B` on a real vector space `V` with basis
-`b` indexed by `S`, determined by `B (b s) (b t) = -1` when `M s t = 0` and
-`B (b s) (b t) = -Real.cos (Real.pi / (M s t : ℝ))` otherwise. The associated simple reflection
-at `s` is the linear automorphism sending `v` to `v - (2 * B v (b s)) • b s`.
+/-- **The canonical form and simple reflections of a Coxeter matrix.** For a Coxeter matrix
+$M = (m_{st})_{s, t \in S}$, where the entry $m_{st} = 0$ encodes the omitted pair relation
+$m_{st} = \infty$, the canonical form is the symmetric bilinear form $B$ on a real vector space
+$V$ with basis $(b_s)_{s \in S}$, determined by $B(b_s, b_t) = -1$ when $m_{st} = 0$ and
+$B(b_s, b_t) = -\cos(\pi / m_{st})$ otherwise. The associated simple reflection at $s$ is the
+linear automorphism sending $v$ to $v - 2B(v, b_s)\,b_s$.
 
 Source: J. S. Milne, *Group Theory*, version 4.01 (2025), Chapter 2, construction in the proof of
 Theorem 2.16, p. 40; see also Chapter 1, Example 1.8, p. 10, for bilinear forms,
