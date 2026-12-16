@@ -1,10 +1,14 @@
 # The constant line and its augmentation complement
 
-Let a finite group $G$ act on a nonempty finite set $X$, and let $\mathbb C[X]$ be the complex vector space with basis $(e_x)_{x\in X}$, realized as $X\to\mathbb C$ with $e_x$ the coordinate basis functions. The action is $g\cdot e_x=e_{gx}$, or equivalently $(g\cdot f)(x)=f(g^{-1}\cdot x)$.
+Let a finite group $G$ act on a nonempty finite set $X$, and let $\mathbb C[X]$ be the complex vector space with basis $(e_x)_{x\in X}$, on which $G$ acts by $g\cdot e_x=e_{gx}$. The vector $\sum_{x\in X}e_x$ spans a copy of the trivial representation. It has a $G$-invariant direct complement consisting of the vectors $\sum_{x\in X}a_xe_x$ with $\sum_{x\in X}a_x=0$.
 
-The vector $\sum_{x\in X}e_x$, represented by the constant-one function, spans a line $L$. The map $\mathbb C\to L$ given by $c\mapsto\sum_{x\in X}c e_x$ is a complex-linear equivalence intertwining the trivial representation with this action.
+## Depends on
 
-The augmentation submodule $A$ consists exactly of the vectors $\sum_{x\in X}a_xe_x$ with $\sum_{x\in X}a_x=0$. It is $G$-invariant and is a direct complement to $L$: $\mathbb C[X]=L\oplus A$.
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
+- [Action of a group on functions on a permutation set](../../../../RepresentationTheory/finite-group-representations/loewy-series-of-permutation-modules/perm-act.md)
+- [The trivial irreducible class](../../burnside-s-p-a-q-b-theorem/triv.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Sources
 
