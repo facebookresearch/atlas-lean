@@ -23,8 +23,9 @@ None.
 
 ## Expansion
 
-- Prove that an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$ (used without proof in Blickle–Mustață–Smith, §2, notation, arXiv p. 3).
+- Prove that an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$ (used without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2, notation, p. 3).
+- Prove that extension of scalars along the Frobenius map carries $R/J$ to $R/J^{[p]}$, that is, $R\otimes_{R,F}R/J\cong R/J^{[p]}$ as $R$-modules (stated without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2, notation, p. 3).
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61, §2, notation; [open copy](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), p. 3.
+- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (2007), read, §2, notation, p. 3; published as Michigan Math. J. 57 (2008), 43–61.
