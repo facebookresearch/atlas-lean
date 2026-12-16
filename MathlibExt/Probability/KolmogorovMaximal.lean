@@ -440,7 +440,6 @@ omit [DecidableEq α] [Nonempty α] in
 /-- Cross term vanishes: the mixed partial-sum/remainder sum over each first-hit set is zero. -/
 private theorem cross_term_zero
     (p : Fin n → α → ℝ)
-    (hp_sum : ∀ i, ∑ a : α, p i a = 1)
     (X : Fin n → α → ℝ)
     (h_mean : ∀ i, ∑ a : α, p i a * X i a = 0)
     (lam : ℝ) (k : Fin n) :
@@ -487,7 +486,6 @@ omit [DecidableEq α] [Nonempty α] in
 private theorem per_k_estimate
     (p : Fin n → α → ℝ)
     (hp_nonneg : ∀ i a, 0 ≤ p i a)
-    (hp_sum : ∀ i, ∑ a : α, p i a = 1)
     (X : Fin n → α → ℝ)
     (h_mean : ∀ i, ∑ a : α, p i a * X i a = 0)
     (lam : ℝ) (hlam : 0 < lam) (k : Fin n) :
@@ -529,7 +527,7 @@ private theorem per_k_estimate
         = 2 * (∑ ω ∈ firstHit X lam k,
           weight p ω * (partialSum X k ω * remainder X k ω)) := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun ω _ => by ring
-    rw [hfactor, cross_term_zero p hp_sum X h_mean lam k, mul_zero]
+    rw [hfactor, cross_term_zero p X h_mean lam k, mul_zero]
   have hrem_nonneg : 0 ≤ ∑ ω ∈ firstHit X lam k, weight p ω * (remainder X k ω) ^ 2 :=
     Finset.sum_nonneg fun ω hω => mul_nonneg (hw_nonneg ω hω) (sq_nonneg _)
   have hsum3 : (∑ ω ∈ firstHit X lam k, weight p ω * (partialSum X k ω) ^ 2)
@@ -578,7 +576,7 @@ public theorem kolmogorov_maximal_inequality
   have hper : ∀ k ∈ (Finset.univ : Finset (Fin n)),
       lam ^ 2 * (∑ ω ∈ firstHit X lam k, weight p ω)
         ≤ ∑ ω ∈ firstHit X lam k, weight p ω * (total X ω) ^ 2 :=
-    fun k _ => per_k_estimate p hp_nonneg hp_sum X h_mean lam hlam k
+    fun k _ => per_k_estimate p hp_nonneg X h_mean lam hlam k
   have hsum_le : lam ^ 2 *
       (∑ k ∈ (Finset.univ : Finset (Fin n)),
         ∑ ω ∈ firstHit X lam k, weight p ω)
