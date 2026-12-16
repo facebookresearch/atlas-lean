@@ -13,5 +13,5 @@ viewed as an $R$-algebra through the left factor.
 ## Sources
 
 - Letterio Gatto and Taíse Santiago, [*Schubert Calculus on a Grassmann Algebra*](https://doi.org/10.4153/CMB-2009-023-x), *Canadian Mathematical Bulletin* 52 (2009), 200–212, §3.1 (p. 204) and Remark 3.6 (p. 206), for the ordinary universal monic factorization in their graded setting. The remark is not a source for the coprime localization or its étaleness.
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 0ALH](https://stacks.math.columbia.edu/tag/0ALH), proof, construction by base change from the universal coefficient map. The pinned construction permits either factor slot to be zero.
-- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.UniversalFactorizationRing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L390 "Polynomial.UniversalFactorizationRing").
+- The Stacks Project, individual tag page of 16 December 2026, [Tag 0ALH](https://stacks.math.columbia.edu/tag/0ALH), proof, construction by base change from the universal coefficient map.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.UniversalFactorizationRing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniversalFactorizationRing.lean#L390 "Polynomial.UniversalFactorizationRing"). Its degree-slot convention allows either slot to be zero.

@@ -9,7 +9,7 @@ The resultant on the right uses $g$ as its first argument.
 ## Related results
 
 - [The two universal factors multiply to the base-changed polynomial](product-of-universal-factors.md)
-- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
+- [Resultant as a Sylvester determinant](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
 
 ## Sources
 
