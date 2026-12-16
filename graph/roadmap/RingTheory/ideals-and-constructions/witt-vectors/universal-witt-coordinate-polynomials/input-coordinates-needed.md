@@ -1,6 +1,6 @@
 # The first input coordinates suffice to compute a given output coordinate
 
-Let $p$ be prime, $I$ a finite set, and $\Phi\in\mathbb Z[T_i:i\in I]$. Write $P_n(\Phi)$ for its $n$th integral Witt coordinate polynomial in variables $X_{i,j}$, where $i$ labels an input and $j$ numbers one of its coordinates. For every $n\in\mathbb N$,
+Let $p$ be prime, $I$ a finite set, and $\Phi\in\mathbb Z[T_i:i\in I]$. Write $P_n(\Phi)$ for its $n$th polynomial in the [universal integral family](universal-integral-family.md) in variables $X_{i,j}$, where $i$ labels an input and $j$ numbers one of its coordinates. For every $n\in\mathbb N$,
 
 $$\operatorname{vars}(P_n(\Phi))\subseteq I\times\{0,\ldots,n\}.$$
 
