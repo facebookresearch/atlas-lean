@@ -161,7 +161,7 @@ $(2p, q)_\ell = (1 + j, q)_\ell = 1$ by `padicHilbertSymbol.eq_formula_of_ne_two
 $v_\ell(p) = v_\ell(2p)$ and $v_\ell(q)$ were both even, the same formula would give
 $(2p, q)_\ell = 1$; so one of them is odd, and the hypotheses give $\ell \equiv 1$ or $3 \pmod 8$.
 
-Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2,
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2,
 Corollary 15, p. 13; Definition 9, p. 9; proof of Corollary 15(b), p. 14; proof of
 Proposition 16(a), pp. 14–15)][koenigsmann2016defining]. -/
 theorem mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one {p q : ℚˣ}
@@ -262,9 +262,9 @@ $(-1, q)_\ell = 1$ (`padicHilbertSymbol.neg_one_left_eq_one_of_rat`), and by bil
 being $-1$ means $\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}$
 (`Rat.mem_quaternionRamifiedPrimes_iff`).
 
-Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2,
-Proposition 16(a) and its proof, pp. 14–15; definition of $\mathbb{P}(p, q)$,
-p. 14)][koenigsmann2016defining]. -/
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2,
+Proposition 16(a) and its proof, pp. 14–15)][koenigsmann2016defining]; definition of
+$\mathbb{P}(p, q)$, p. 14. -/
 theorem exists_odd_prime_mem_quaternionRamifiedPrimes_inter {p q : ℚˣ} (hq0 : 0 < (q : ℚ))
     (hp8 : ModEightTwoAdic (p : ℚ) 1) (hq8 : ModEightTwoAdic (q : ℚ) 3)
     (hp : oddValuationPrimes (p : ℚ) ⊆ oddValuationPrimesMod 1 (p : ℚ))

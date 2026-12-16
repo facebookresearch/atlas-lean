@@ -36,7 +36,7 @@ ideal classes of the order of discriminant $\Delta$ (D. A. Cox, *Primes of the F
 $x^2 + ny^2$*, 2nd ed., Wiley (2013), Theorems 2.8 and 7.7).
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (§2·1, pp. 612–613)][fowler2026andreoort]. -/
+ℂⁿ* (§2·1, pp. 612–613)][fowler2026andreoort]. -/
 public theorem_wanted finrank_adjoin_jFunction_eq_gaussClassNumber (τ : ℍ) (a b c : ℤ)
     (hgcd : Int.gcd (Int.gcd a b) c = 1)
     (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + (b : ℂ) * (τ : ℂ) + (c : ℂ) = 0) :
