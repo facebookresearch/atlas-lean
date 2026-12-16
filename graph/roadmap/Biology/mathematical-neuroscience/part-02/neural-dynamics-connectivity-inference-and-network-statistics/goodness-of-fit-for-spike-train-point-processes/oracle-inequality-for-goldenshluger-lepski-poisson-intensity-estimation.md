@@ -14,7 +14,7 @@ with positive constants $C_1$ depending only on $\|K\|_1, \eta$ and $C_2$ only o
 
 ## Remarks
 
-The source's claims beyond the statement above. P. Reynaud-Bouret, V. Rivoirard, F. Grammont and C. Tuleau-Malot (2014), Section 3.1, Eq. (11): “$E\|\hat\lambda^{K_h}_n-\lambda\|_2^2=\|K_h\star\lambda-\lambda\|_2^2+\frac{\|\lambda\|_1}{nh}\|K\|_2^2$, (11) which is classically interpreted as a bias-variance decomposition.” Section 3.2.1: “The bias-variance decomposition shows that the parameter $\bar h$ which minimizes the right-hand side of (11) with respect to $h\in\mathcal H$ is the best possible choice. It is called the oracle bandwidth: since it depends on $\lambda(\cdot)$, it cannot be used in practice.”
+The source's claims beyond the statement above. P. Reynaud-Bouret, V. Rivoirard, F. Grammont and C. Tuleau-Malot (2014), Section 3.1, Eq. (11): $E\|\hat\lambda^{K_h}_n-\lambda\|_2^2=\|K_h\star\lambda-\lambda\|_2^2+\frac{\|\lambda\|_1}{nh}\|K\|_2^2$, whose classical reading is a bias-variance decomposition. Section 3.2.1: by this decomposition, the optimal choice is the parameter $\bar h$ minimizing (11)'s right-hand side over $h\in\mathcal H$; this $\bar h$, the oracle bandwidth, depends on $\lambda(\cdot)$ and so is not usable in practice.
 
 ## Expansion
 

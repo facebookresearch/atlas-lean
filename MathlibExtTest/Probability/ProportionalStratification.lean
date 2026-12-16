@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Distributions.Bernoulli
 import MathlibExt.Probability.ProportionalStratification
 
@@ -123,5 +124,34 @@ example : Var[Stratification.plainMean outcome 4; Measure.pi (fun _ : Fin 4 ↦ 
     (by norm_num : (0 : ℝ) < 1) (by norm_num) (by norm_num) allocation
   rw [hs, hp, within, hpop]
   norm_num
+
+-- Means. The sampling law is a probability measure, a draw of cell `j` has the conditional law
+-- of its cell, and both estimators of `outcome` have mean `1/2`, the population mean.
+example : IsProbabilityMeasure (strata.sampleLaw counts) := inferInstance
+
+private lemma integral_bit : ∫ b, bit b ∂coin = 1 / 2 := by
+  norm_num [integral_bernoulliMeasure, bit, half]
+
+private lemma integral_outcome : ∫ x, outcome x ∂population = 1 / 2 := by
+  simp only [outcome]
+  rw [integral_fun_snd (f := bit), probReal_univ, one_smul, integral_bit]
+
+example (j : Bool) : Integrable outcome population[|strata.cell j] :=
+  strata.integrable_cond .of_finite j
+
+example (t : Σ j, Fin (counts j)) : MemLp (fun x ↦ outcome (x t)) 2 (strata.sampleLaw counts) :=
+  strata.memLp_draw .of_discrete counts t
+
+example (t : Σ j, Fin (counts j)) : ∫ x, outcome (x t) ∂(strata.sampleLaw counts) = 1 / 2 := by
+  rw [strata.integral_draw .of_finite counts t, conditional,
+    integral_map measurable_prodMk_left.aemeasurable (Measurable.of_discrete).aestronglyMeasurable]
+  exact integral_bit
+
+example : ∫ x, strata.estimator outcome counts x ∂(strata.sampleLaw counts) = 1 / 2 := by
+  rw [strata.integral_estimator .of_finite (fun _ ↦ Nat.one_pos), integral_outcome]
+
+example :
+    ∫ x, Stratification.plainMean outcome 4 x ∂(Measure.pi fun _ : Fin 4 ↦ population) = 1 / 2 := by
+  rw [Stratification.integral_plainMean .of_finite (by decide), integral_outcome]
 
 end ProportionalStratificationTest
