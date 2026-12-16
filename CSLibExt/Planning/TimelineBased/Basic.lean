@@ -495,9 +495,9 @@ def Domain.IntervalsInZeroInf (P : Domain) : Prop :=
 /-! ### Coding of domains -/
 
 /-- **Intervals as tuples.** The bijection between intervals and
-$\mathbb{N} \times \mathrm{Bool} \times \mathrm{Option}\,\mathbb{N} \times \mathrm{Bool}$ that
-sends an interval to its left endpoint, whether it contains it, its right endpoint (the extra
-value of $\mathrm{Option}\,\mathbb{N}$ standing for $\infty$) and whether it contains it. -/
+$\mathbb{N} \times \{\mathrm{false}, \mathrm{true}\} \times (\mathbb{N} \cup \{\infty\}) \times
+\{\mathrm{false}, \mathrm{true}\}$ that sends an interval to its left endpoint, whether it contains
+it, its right endpoint, possibly $\infty$, and whether it contains it. -/
 def Intv.equivProd : Intv ≃ ℕ × Bool × Option ℕ × Bool where
   toFun I := (I.left, I.leftClosed, I.right, I.rightClosed)
   invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩
@@ -537,10 +537,10 @@ def Quantifier.equivProd : Quantifier ≃ ℕ × ℕ × ℕ where
 instance instPrimcodableQuantifier : Primcodable Quantifier :=
   Primcodable.ofEquiv _ Quantifier.equivProd
 
-/-- **Atoms as tagged tuples.** The bijection between atoms and the sum of the types of their
-argument tuples that sends $o_1 \le^{e_1, e_2}_I o_2$ to $(o_1, e_1, o_2, e_2, I)$ in the first
-summand, $o \le^{e}_I n$ to $(o, e, n, I)$ in the second and $n \le^{e}_I o$ to $(n, o, e, I)$ in
-the third. -/
+/-- **Atoms as tagged tuples.** The bijection between atoms and the disjoint union of three sets
+of tuples, one for each kind of atom, that sends $o_1 \le^{e_1, e_2}_I o_2$ to
+$(o_1, e_1, o_2, e_2, I)$ in the first set, $o \le^{e}_I n$ to $(o, e, n, I)$ in the second and
+$n \le^{e}_I o$ to $(n, o, e, I)$ in the third. -/
 def Atom.equivSum : Atom ≃ (ℕ × TimeEvent × ℕ × TimeEvent × Intv) ⊕
     (ℕ × TimeEvent × ℕ × Intv) ⊕ (ℕ × ℕ × TimeEvent × Intv) where
   toFun
@@ -575,9 +575,9 @@ def ExistentialStatement.equivProd : ExistentialStatement ≃ List Quantifier ×
 instance instPrimcodableExistentialStatement : Primcodable ExistentialStatement :=
   Primcodable.ofEquiv _ ExistentialStatement.equivProd
 
-/-- **Synchronization rules as pairs.** The bijection between synchronization rules and pairs
-that sends a rule to its trigger, or to the extra value of the option type when it has none, and
-the list of its existential statements. -/
+/-- **Synchronization rules as pairs.** The bijection between synchronization rules and pairs of
+an optional trigger and a list of existential statements that sends a rule to its trigger, or to
+a value marking that the rule has no trigger, and to the list of its existential statements. -/
 def Rule.equivProd : Rule ≃ Option Quantifier × List ExistentialStatement where
   toFun R := (R.trigger, R.disjuncts)
   invFun p := ⟨p.1, p.2⟩
