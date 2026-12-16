@@ -57,7 +57,7 @@ public theorem exists_lowerGroup_eq_bot
           rw [Ideal.mem_iInf]
           intro n
           exact Ideal.pow_le_pow_right (Nat.le_succ n)
-            (by simpa using (mem_lowerGroup_iff K L).mp (hσ n) a)
+            (by simpa using Ideal.mem_inertia.mp (hσ n) a)
         simpa only [Ideal.iInf_pow_eq_bot_of_isLocalRing _
           (IsLocalRing.maximalIdeal.isMaximal (integerRing L)).ne_top, Ideal.mem_bot] using hmem
       exact congrArg Subtype.val (sub_eq_zero.mp hdiff)

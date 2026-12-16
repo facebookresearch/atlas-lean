@@ -54,7 +54,7 @@ private theorem asynchronousHIndex_supersolution
   induction n with
   | zero =>
     intro i
-    exact Finset.hIndex_le_card
+    exact Nat.findGreatest_le _
   | succ n ih =>
     have hstep : asynchronousHIndex G σ (n + 1) ≤ asynchronousHIndex G σ n := by
       rw [asynchronousHIndex]
