@@ -1,6 +1,6 @@
 # Morris's 1/2 bound on the contagion threshold
 
-If $G$ is an infinite locally finite graph without isolated vertices, then for every $q > 1/2$ no finite set is contagious under either dynamics. Hence the contagion threshold of every such graph is at most $1/2$.
+If $G$ is an infinite locally finite graph without isolated vertices, then for every $q > 1/2$ no finite set is contagious under either dynamics. Hence the contagion threshold of every such graph, defined through the progressive dynamics, is at most $1/2$.
 
 ## Proof sketch
 
