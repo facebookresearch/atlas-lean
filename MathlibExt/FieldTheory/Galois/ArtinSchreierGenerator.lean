@@ -33,7 +33,8 @@ therefore its minimal polynomial.
 ## References
 
 * K. Conrad, *Linear Independence of Characters*, Theorem 5.13, converse and minimal-polynomial
-  computation, p. 15, https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf.
+  computation, p. 15, https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf
+  (not read; unverified).
 * The Stacks Project, Lemma 9.25.1 (Tag 09DY), https://stacks.math.columbia.edu/tag/09DY.
 -/
 
@@ -50,8 +51,9 @@ group. Then there is `z ∈ L` with `σ z = z + 1` and `K(z) = L`; moreover `a =
 
 Source: K. Conrad, *Linear Independence of Characters*, Theorem 5.13, converse and
 minimal-polynomial computation, p. 15,
-https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf; The Stacks Project, Lemma
-9.25.1 (Tag 09DY), https://stacks.math.columbia.edu/tag/09DY. The proof is derived here. -/
+https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf (not read; unverified); The
+Stacks Project, Lemma 9.25.1 (Tag 09DY), https://stacks.math.columbia.edu/tag/09DY, for a
+generator translated by $1$ and its parameter in the base field. The proof is derived here. -/
 theorem exists_algEquiv_apply_eq_add_one_and_minpoly {K L : Type*} [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] [IsGalois K L] (p : ℕ) [Fact p.Prime] [CharP K p]
     (hdeg : Module.finrank K L = p) (σ : L ≃ₐ[K] L)
