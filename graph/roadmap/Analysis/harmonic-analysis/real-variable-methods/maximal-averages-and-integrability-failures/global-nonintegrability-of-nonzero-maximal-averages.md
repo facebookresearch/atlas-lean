@@ -7,7 +7,7 @@ Let $n\ge1$ and let $f$ be Lebesgue measurable and locally integrable on $\mathb
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): integrability refers to the Lebesgue $L^1$ norm.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): vanishing is asserted up to a Lebesgue-null set.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the averaging balls have their center at the evaluation point.
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): the normalization is the ordinary Euclidean volume of the ball.
+- [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
 
 ## Proof depends on
 
