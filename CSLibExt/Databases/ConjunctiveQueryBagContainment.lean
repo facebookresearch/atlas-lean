@@ -21,6 +21,12 @@ public import Mathlib.Data.Fintype.Pi
 We reuse the constant-free CQ syntax, but sum natural-number weights on a finite nonempty
 value domain. Body positions are distinct even when the atoms at those positions are equal.
 This file does not give a converse or an evaluator for arbitrary bag queries.
+
+## References
+
+* [S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993,
+  pp. 59–70 (§2, p. 60, §3.2, pp. 61–62, and §4.2, Proposition 4.4,
+  p. 64)][chaudhuri1993optimization]
 -/
 
 @[expose] public section
@@ -29,23 +35,59 @@ open scoped BigOperators
 
 namespace Cslib.Databases.ConjunctiveQueries.BagContainment
 
-/-- Finitely supported multiplicities of relational facts with ordered tuples over `Fin (n + 1)`.
-The positional encoding is our own. -/
+/-- **Bag database.** For $n \in \mathbb{N}$, a bag database with values in $\{0, \dots, n\}$
+assigns to each fact, a pair of a relation name $p \in \mathbb{N}$ and a finite list of values in
+$\{0, \dots, n\}$, a multiplicity in $\mathbb{N}$, with only finitely many facts of nonzero
+multiplicity; a fact of multiplicity $0$ is absent.
+
+Source: [S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993,
+pp. 59–70 (§2, p. 60)][chaudhuri1993optimization], for relations as bags of tuples and databases
+that give each relation name a relation; the encoding by relation names and ordered argument lists
+over $\{0, \dots, n\}$ is derived here. -/
 abbrev BagDB (n : ℕ) := (ℕ × List (Fin (n + 1))) →₀ ℕ
 
-/-- The finite set of variables occurring as arguments of relational body atoms. -/
+/-- **Body variables of a conjunctive query.** A constant-free conjunctive query $Q$ with variables
+in $\mathbb{N}$ is given by a head list of variables and a body list of atoms, each a relation name
+in $\mathbb{N}$ with a list of variables. The body variables of $Q$ form the finite set of variables
+that occur as arguments of its body atoms.
+
+Source: derived here. -/
 def bodyVars (q : CQ) : Finset ℕ := (q.body.flatMap fun a => a.2).toFinset
 
-/-- A valuation of just the query's relational body variables in `Fin (n + 1)`. -/
+/-- **Body valuation.** For $n \in \mathbb{N}$ and a constant-free conjunctive query $Q$ with
+variables in $\mathbb{N}$, a body valuation of $Q$ with values in $\{0, \dots, n\}$ is a map from
+the body variables of $Q$, the variables occurring as arguments of its body atoms, to
+$\{0, \dots, n\}$.
+
+Source: derived here. -/
 abbrev Valuation (n : ℕ) (q : CQ) := ↥(bodyVars q) → Fin (n + 1)
 
-/-- Extend a body valuation to every variable identifier, with value zero outside the body. -/
+/-- **Extension of a body valuation.** For $n \in \mathbb{N}$, a constant-free conjunctive query $Q$
+with variables in $\mathbb{N}$ and a map $\sigma$ from its body variables (those occurring as
+arguments of its body atoms) to $\{0, \dots, n\}$, the extension of $\sigma$ maps each variable
+$x \in \mathbb{N}$ to $\sigma(x)$ if $x$ is a body variable of $Q$ and to $0$ otherwise.
+
+Source: derived here. -/
 def Valuation.extend {n : ℕ} {q : CQ} (σ : Valuation n q) (x : ℕ) : Fin (n + 1) :=
   if hx : x ∈ bodyVars q then σ ⟨x, hx⟩ else 0
 
-/-- For a range-restricted query, sum the weights of body valuations giving the ordered head
-`t`. The weight multiplies the input multiplicities over all body positions, counting repeats.
-For an unsafe head this definition returns zero. -/
+/-- **Bag-semantics multiplicity of an answer.** Let $n \in \mathbb{N}$, let $D$ be a bag database
+with values in $\{0, \dots, n\}$, writing $D(p, \bar v)$ for the multiplicity of the fact with
+relation name $p$ and argument list $\bar v$, and let $t$ be a finite list of values in
+$\{0, \dots, n\}$. Let $Q$ be a constant-free conjunctive query with variables in $\mathbb{N}$, head
+list $(x_1, \dots, x_k)$ and body atoms $(p_1, \bar u_1), \dots, (p_m, \bar u_m)$, listed with
+repetitions. If every head variable of $Q$ occurs in a body atom, the multiplicity of $t$ in $Q$ on
+$D$ is $\sum_{\sigma} \prod_{i=1}^{m} D(p_i, \sigma(\bar u_i))$, the sum over the maps $\sigma$ from
+the body variables of $Q$ to $\{0, \dots, n\}$ with $(\sigma(x_1), \dots, \sigma(x_k)) = t$, where
+$\sigma(\bar u_i)$ applies $\sigma$ to each entry of $\bar u_i$. A repeated body atom contributes
+one factor per occurrence. If some head variable of $Q$ occurs in no body atom, the multiplicity
+is $0$ by convention.
+
+Source: [S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993,
+pp. 59–70 (§3.2, pp. 61–62)][chaudhuri1993optimization], the answer of a query as the bag union,
+over its assignment mappings, of the products of the multiplicities of the images of its conjuncts;
+the encoding over $\{0, \dots, n\}$ and the value $0$ for a head variable outside the body are
+derived here. -/
 def answerMultiplicity {n : ℕ} (D : BagDB n) (q : CQ) (t : List (Fin (n + 1))) : ℕ :=
   if q.head.toFinset ⊆ bodyVars q then
     ∑ σ : Valuation n q,
@@ -54,10 +96,21 @@ def answerMultiplicity {n : ℕ} (D : BagDB n) (q : CQ) (t : List (Fin (n + 1)))
       else 0
   else 0
 
-/-- A variable map preserves the ordered head and comes with a surjection on body positions.
-The relation name and the mapped ordered arguments must agree at each matched position. -/
+/-- **Onto containment mapping with matched positions.** Let $Q'$ and $Q$ be constant-free
+conjunctive queries with variables in $\mathbb{N}$, with body atoms at the positions
+$0, \dots, m' - 1$ and $0, \dots, m - 1$, and let $h \colon \mathbb{N} \to \mathbb{N}$ map the
+variables of $Q'$ to those of $Q$. The structure holds a map $\pi$ from the body positions of $Q'$
+onto those of $Q$, together with the facts that $h$ sends the head list of $Q'$ entry by entry to
+the head list of $Q$, that $\pi$ is surjective, and that for each position $i$ of $Q'$ the atom of
+$Q$ at $\pi(i)$ has the relation name of the atom of $Q'$ at $i$ and its argument list with $h$
+applied to each entry.
+
+Source: [S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993,
+pp. 59–70 (§4.2, p. 64)][chaudhuri1993optimization], for onto containment mappings; the explicit map
+on body positions is derived here. -/
 structure OntoOccurrences (Q' Q : CQ) (h : ℕ → ℕ) where
   head_eq : Q'.head.map h = Q.head
+  /-- The body position of $Q$ to which each body position of $Q'$ is sent. -/
   position : Fin Q'.body.length → Fin Q.body.length
   onto : Function.Surjective position
   atom_eq : ∀ i, Q.body.get (position i) = ((Q'.body.get i).1, (Q'.body.get i).2.map h)
@@ -150,17 +203,23 @@ private theorem weight_le {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ}
       rw [hw j]
       exact Nat.pos_of_ne_zero hn
 
-/-- For two range-restricted constant-free queries over `Fin (n + 1)`, suppose a variable map
-from `Q'` to `Q` preserves the ordered head and sends each body atom of `Q'` to a body atom of
-`Q` with the same relation name and mapped arguments, through a surjection on body positions.
-Then for every finitely supported bag database and ordered output tuple, the multiplicity for
-`Q` is at most that for `Q'`.
+/-- **Onto containment mappings give bag containment.** Let $n \in \mathbb{N}$ and let $Q$ and $Q'$
+be constant-free conjunctive queries with variables in $\mathbb{N}$, each range-restricted: every
+head variable occurs in a body atom. Suppose that a map $h \colon \mathbb{N} \to \mathbb{N}$ from
+the variables of $Q'$ to those of $Q$ sends the head list of $Q'$ entry by entry to that of $Q$, and
+that a surjection $\pi$ from the body positions of $Q'$ onto those of $Q$ is such that, for each
+position $i$ of $Q'$, the atom of $Q$ at $\pi(i)$ has the relation name of the atom of $Q'$ at $i$
+and its argument list with $h$ applied to each entry. Then for every bag database $D$ with values in
+$\{0, \dots, n\}$ and every finite list $t$ of values in $\{0, \dots, n\}$, the multiplicity of $t$
+in $Q$ on $D$ is at most its multiplicity in $Q'$ on $D$. Here the multiplicity of $t$ in a query is
+the sum, over the maps $\sigma$ from its body variables to $\{0, \dots, n\}$ that send its head list
+to $t$, of the product over its body positions of the multiplicities in $D$ of the facts that
+$\sigma$ makes of its atoms.
 
-Compare Chaudhuri and Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §4.2,
-Proposition 4.4, for bags, and Ioannidis and Ramakrishnan, *Containment of Conjunctive Queries:
-Beyond Relations as Sets*, ACM TODS 20(3), 1995, Theorem 5.1, p. 310, for the more general
-type-B result with its label-monotonicity hypothesis. The formulation over `Fin (n + 1)`
-with explicit maps on list positions is derived here. -/
+Source: [S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993,
+pp. 59–70 (§4.2, Proposition 4.4, p. 64)][chaudhuri1993optimization], which notes that Ioannidis and
+Ramakrishnan found the result independently; the formulation over $\{0, \dots, n\}$ with explicit
+maps on body positions is derived here. -/
 theorem answerMultiplicity_le_of_onto {n : ℕ} {Q Q' : CQ} {h : ℕ → ℕ}
     (hs : Q.head.toFinset ⊆ bodyVars Q) (hs' : Q'.head.toFinset ⊆ bodyVars Q')
     (m : OntoOccurrences Q' Q h) (D : BagDB n) (t : List (Fin (n + 1))) :
