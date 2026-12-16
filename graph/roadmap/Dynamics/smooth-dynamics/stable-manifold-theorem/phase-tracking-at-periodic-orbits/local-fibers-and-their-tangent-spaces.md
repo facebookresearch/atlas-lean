@@ -6,6 +6,8 @@ Locally each fiber is a graph over a neighborhood of zero in its tangent space, 
 
 ## Depends on
 
+- [Return time to a transversal hypersurface](../../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Fixed-phase and whole-orbit exponential tracking sets](exponential-tracking-at-a-fixed-phase.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Hyperbolic linear map](../is-hyperbolic-linear.md)
@@ -15,12 +17,13 @@ Locally each fiber is a graph over a neighborhood of zero in its tangent space, 
 
 ## Proof depends on
 
+- [Floquet transformation to a constant-coefficient system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-transformation-to-a-constant-coefficient-system.md)
 - [Differentiability in the initial point](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions-initial.md): the derivative in the initial state solves the variational equation along $q$. Translation by $q(t)$ gives $f(q(t)+y)-f(q(t))$; subtracting $Df(q(t))y$ from this translated field gives the periodic remainder whose value and derivative in $y$ vanish at zero.
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the linear solution operator transports the stable and unstable directions from one phase to the next. After the Floquet change of variables, the fixed-point graph construction is applied to a periodic nonlinear term, whose time estimates need only be uniform over one period.
 
 ## Expansion
 
-Attach the Floquet reduction stated in Corollary 3.18, §3.6, p. 93 (its proof is posed as an exercise in Problem 3.42, p. 97), and the periodic modification of the stable graph construction from §9.2 described in the proof of Theorem 12.8, p. 320.
+Attach the periodic modification of the stable graph construction of §9.2 used in Theorem 12.8, p. 320.
 
 ## Related topics
 
@@ -28,4 +31,4 @@ Attach the Floquet reduction stated in Corollary 3.18, §3.6, p. 93 (its proof i
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=331), AMS GSM 140, §12.3, (12.13)–(12.20) and Theorem 12.8, pp. 319–320, for the translated equation, local fixed-phase manifolds and their tangent spaces. The ambient graph description here leaves the complementary space unspecified; it does not identify the opposite transverse space alone with a complement. See §12.1, Lemma 12.1 and (12.8), p. 316, for the neutral velocity direction.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=330), AMS GSM 140, §12.3, (12.13)–(12.20) and Theorem 12.8, pp. 319–320, for the translated equation, local fixed-phase manifolds and their tangent spaces. The ambient graph description here leaves the complementary space unspecified; it does not identify the opposite transverse space alone with a complement. See §12.1, Lemma 12.1 and (12.8), p. 316, for the neutral velocity direction.
