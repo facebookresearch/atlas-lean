@@ -133,7 +133,7 @@ theorem run_append_singleton (r : A.Resolver) (c₀ : Config State k) (w : List 
 $\mathcal{A}$, $c_0$ a configuration and $w = a_1 \cdots a_m$ a word. If the run that $r$ determines
 from $c_0$ on $w$ is the list $t_1 \cdots t_m$ of transitions, then
 $c_0 \xrightarrow{t_1} \cdots \xrightarrow{t_m} c$ is a run of $\mathcal{A}$ for some configuration
-$c$, and each $t_i$ is labelled $a_i$; in particular the run reads $w$ and takes no
+$c$, and each $t_i$ is labelled $a_i$, that is, the run reads $w$ and takes no
 $\varepsilon$-transition.
 
 Source: S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in
@@ -237,8 +237,7 @@ history-deterministic (HD) if some resolver $r$ builds, for every word $w \in L(
 accepting run on $w$ from $(q_0, \mathbf{0})$: the run that $r$ determines from $(q_0, \mathbf{0})$
 on $w$ is a list $t_1 \cdots t_m$ of transitions with
 $(q_0, \mathbf{0}) \xrightarrow{t_1} \cdots \xrightarrow{t_m} c$ for a configuration $c$ that is
-final in that semantics. As a resolver only returns transitions labelled by letters, these runs take
-no $\varepsilon$-transitions.
+final in that semantics.
 
 Source: S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in
 *34th International Conference on Concurrency Theory (CONCUR 2023)*, LIPIcs 279, paper 18, 2023,
@@ -253,8 +252,8 @@ def IsHistoryDeterministic (A : VASS Symbol State k) (sem : Semantics) : Prop :=
 
 /-- **HD-VASS recognizable language.** In a semantics, a language $L$ over a finite alphabet
 $\Sigma$ is HD-VASS recognizable if some history-deterministic VASS recognizes it: there are a
-finite type $Q$ of states in the lowest universe of types, a dimension $k$ and a $k$-VASS
-$\mathcal{A}$ with alphabet $\Sigma$ and states $Q$ (so $k \ge 1$) that is history-deterministic in
+finite type $Q$ of states in the lowest universe of types, a dimension $k \ge 1$ and a $k$-VASS
+$\mathcal{A}$ with alphabet $\Sigma$ and states $Q$ that is history-deterministic in
 that semantics and whose language in that semantics is $L$.
 
 Source: S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in

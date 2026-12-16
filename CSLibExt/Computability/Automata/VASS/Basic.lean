@@ -41,8 +41,10 @@ all counters zero (reachability semantics).
 A finite run $c_0 \xrightarrow{t_1} c_1 \cdots \xrightarrow{t_n} c_n$ of a VASS $\mathcal{A}$ is a
 multistep transition `A.toLTS.MTr c₀ [t₁, …, tₙ] cₙ` of `VASS.toLTS`, whose labels are the
 transitions themselves. Its configurations are determined by $c_0$ and $t_1, \dots, t_n$
-(`VASS.toLTS` is deterministic). The language is that of the configuration automaton
-`VASS.toεNA`, an `εNA.FinAcc` whose steps forget which transition was taken.
+(`VASS.toLTS` is deterministic). Since counter values are natural numbers, a step from $(q, v)$
+along a transition $t = (q, a, e, q') \in \Delta$ exists exactly when $v + e \in \mathbb{N}^k$.
+The language is that of the configuration automaton `VASS.toεNA`, an `εNA.FinAcc` whose steps
+forget which transition was taken.
 
 `Cslib.CounterNetsWanted.CounterNet` is the $\varepsilon$-free model with a set of initial states
 and coverability acceptance only.
@@ -133,8 +135,7 @@ def initConfig (A : VASS Symbol State k) : Config State k :=
 /-- **Steps of a VASS.** The labelled transition system of a $k$-VASS $\mathcal{A}$ has the
 configurations of $\mathcal{A}$ as states and its transitions as labels: a transition
 $t = (q, a, e, q')$ leads from a configuration $c$ to a configuration $c'$, reading $a$, if and only
-if $t \in \Delta$, $c = (q, v)$ and $c' = (q', v')$ with $v' = v + e$. As $v' \in \mathbb{N}^k$,
-such a step from $(q, v)$ exists exactly when $t \in \Delta$ and $v + e \in \mathbb{N}^k$.
+if $t \in \Delta$, $c = (q, v)$ and $c' = (q', v')$ with $v' \in \mathbb{N}^k$ and $v' = v + e$.
 
 Source: S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in
 *34th International Conference on Concurrency Theory (CONCUR 2023)*, LIPIcs 279, paper 18, 2023,
