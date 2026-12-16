@@ -26,10 +26,10 @@ On labeled Markov chains, $s$ is big-O of $s'$ exactly when the ratio variation 
 
 ## Expansion
 
-- Prove that on a labeled Markov chain the supremum of $\nu_s(E) / \nu_{s'}(E)$ over sets of words $E$ equals its supremum over single words (Chistikov, Kiefer, Murawski and Purser, Proposition 3.2).
-- Prove that a probabilistic automaton whose start state is accepting accepts the empty word with probability $1$, so its cut-point-$\frac12$ language is nonempty (Chistikov, Kiefer, Murawski and Purser, Construction 4.5).
-- Prove that the labeled Markov chain of the reduction of [probabilistic-automaton emptiness to an unbounded ratio](probabilistic-automaton-emptiness-reduces-to-a-ratio-gap-in-a-labelled-markov-chain.md) is computable from a probabilistic automaton whose rational transition probabilities are given in binary (not covered in Chistikov, Kiefer, Murawski and Purser).
-- Prove that cut-point-$\frac12$ emptiness of probabilistic automata over any finite alphabet reduces to cut-point-$\frac12$ emptiness over a two-letter alphabet (stated without proof in Chistikov, Kiefer, Murawski and Purser, Construction 4.5).
+- Prove that on a labeled Markov chain, a non-negative weighted automaton in which the weights leaving each non-final state sum to $1$ and no final state has a transition of positive weight, the supremum of $\nu_s(E) / \nu_{s'}(E)$ over sets of words $E$ equals its supremum over single words (Chistikov, Kiefer, Murawski and Purser, 2022, Proposition 3.2).
+- Prove that a probabilistic automaton whose start state is accepting accepts the empty word with probability $1$, so its cut-point-$\frac12$ language is nonempty (Chistikov, Kiefer, Murawski and Purser, 2022, Construction 4.5).
+- Prove that the labeled Markov chain of the reduction of [probabilistic-automaton emptiness to an unbounded ratio](probabilistic-automaton-emptiness-reduces-to-a-ratio-gap-in-a-labelled-markov-chain.md) is computable from a probabilistic automaton whose rational transition probabilities are given in binary (not covered in Chistikov, Kiefer, Murawski and Purser, 2022).
+- Prove that cut-point-$\frac12$ emptiness of probabilistic automata over any finite alphabet reduces to cut-point-$\frac12$ emptiness over a two-letter alphabet (stated without proof in Chistikov, Kiefer, Murawski and Purser, 2022, Construction 4.5).
 
 ## Sources
 
