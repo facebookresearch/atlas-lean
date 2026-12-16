@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 open Complex Set
 open scoped Nat
 
--- The complex normalization also agrees with the existing real sinc at the removable point.
+-- The complex sinc agrees with the existing real sinc, including at zero.
 example (x : ℝ) : Complex.sinc (x : ℂ) = (Real.sinc x : ℂ) := by
   by_cases hx : x = 0
   · subst x; simp [Complex.sinc, Real.sinc_zero]
