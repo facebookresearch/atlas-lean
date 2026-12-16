@@ -4,15 +4,15 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $f:M\to\mathbb C$ 
 
 ## Depends on
 
-- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md)
+- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Bar Deriv Along](../../../../../Analysis/complex-analysis/several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
-- [Exterior Derivative](../../orientations-of-manifolds/exterior-derivative.md)
-- [Coordinate Wedge](../../orientations-of-manifolds/coordinate-wedge.md)
+- [Exterior Derivative](../../differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/exterior-derivative.md)
+- [Coordinate Wedge](../../differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/coordinate-wedge.md)
 
 ## Proof depends on
 
-- [Coordinate Wedge](../../orientations-of-manifolds/coordinate-wedge.md): in coordinates adapted to the tangent plane, the CR equations eliminate the first n−1 barred components; the remaining real tangent differential agrees there with the last holomorphic coordinate differential. Wedging with all the coordinate differentials then repeats one factor.
+- [Coordinate Wedge](../../differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/coordinate-wedge.md): in coordinates adapted to the tangent plane, the CR equations eliminate the first n−1 barred components; the remaining real tangent differential agrees there with the last holomorphic coordinate differential. Wedging with all the coordinate differentials then repeats one factor.
 
 ## Sources
 

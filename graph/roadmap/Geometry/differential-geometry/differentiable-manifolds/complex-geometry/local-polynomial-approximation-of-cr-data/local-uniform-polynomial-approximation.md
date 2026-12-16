@@ -4,7 +4,7 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There ex
 
 ## Depends on
 
-- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md)
+- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Bar Deriv Along](../../../../../Analysis/complex-analysis/several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
@@ -14,7 +14,7 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There ex
 ## Proof depends on
 
 - [The differential of a smooth CR function uses only restricted holomorphic coordinate differentials](differential-of-a-cr-function.md): closedness of the CR-weighted coordinate form leaves only the derivative of the cutoff in the Stokes comparison of the two slices.
-- [Existence of smooth partitions of unity](../../partition-of-unity-existence.md): localize the real integration variables by a smooth cutoff equal to one on a smaller ball and supported in the coordinate patch.
+- [Existence of smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md): localize the real integration variables by a smooth cutoff equal to one on a smaller ball and supported in the coordinate patch.
 - [Cauchy estimates on a polydisc, along complex lines](../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le-of-po.md): after obtaining entire approximants, Taylor polynomials approximate each one uniformly on the chosen compact. Use larger polydiscs to bound the Taylor tails.
 
 ## Expansion
