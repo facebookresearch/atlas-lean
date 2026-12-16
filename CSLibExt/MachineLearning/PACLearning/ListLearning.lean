@@ -67,8 +67,9 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- **Error of a list predictor.** For measurable spaces $X$ and $Y$, a measure $D$ on
 $X \times Y$ and a map $\mu$ assigning to each point of $X$ a finite set of labels in $Y$, the
-error of $\mu$ is $D\{(x, y) : y \notin \mu(x)\}$: the probability that the label of an example
-drawn from $D$ is not in the set predicted for its point.
+error of $\mu$ is $D\{(x, y) : y \notin \mu(x)\}$. For a probability distribution $D$, it is the
+probability that the label of an example drawn from $D$ is not in the set predicted for its
+point.
 
 Source: [M. Charikar and C. Pabbaraju, *A Characterization of List Learnability*
 (Definition 2)][charikar2023list]. -/
@@ -105,15 +106,19 @@ theorem listError_singleton (D : Measure (X × Y)) (h : X → Y) :
 
 /-- **One label per point.** Let $X$ and $Y$ be measurable spaces, with $Y$ nonempty, and $H$ a
 class of functions from $X$ to $Y$; call a probability distribution $D$ on $X \times Y$
-realizable by $H$ if some $h \in H$ has error $D\{(x, y) : h(x) \ne y\} = 0$. Then $H$ is
-$1$-list PAC learnable (for all $\varepsilon, \delta \in (0, 1)$, some learner maps the samples
-of some size $m$ to maps assigning to each point at most one label, such that for every
-realizable $D$ the probability over $m$ independent examples that the error
-$D\{(x, y) : y \notin \mu(x)\}$ of the output $\mu$ exceeds $\varepsilon$ is at most $\delta$)
-if and only if for all $\varepsilon, \delta \in (0, 1)$ some learner maps the samples of some
-size $m$ to functions from $X$ to $Y$ such that for every realizable $D$ the probability over
-$m$ independent examples that the error of the output exceeds the least error of a function in
-$H$ by more than $\varepsilon$ is at most $\delta$.
+realizable by $H$ if some $h \in H$ has error $D\{(x, y) : h(x) \ne y\} = 0$. The following are
+equivalent.
+* $H$ is $1$-list PAC learnable: for all $\varepsilon, \delta \in (0, 1)$ there are a sample
+  size $m$ and a learner mapping each sequence of $m$ labeled examples to a map $\mu$ assigning
+  to each point of $X$ a finite set of at most one label, such that for every realizable $D$ the
+  probability over $m$ independent examples drawn from $D$ that
+  $D\{(x, y) : y \notin \mu(x)\}$ exceeds $\varepsilon$ is at most $\delta$.
+* $H$ is PAC learnable over its realizable distributions: for all
+  $\varepsilon, \delta \in (0, 1)$ there are a sample size $m$ and a learner mapping each
+  sequence of $m$ labeled examples to a function $f : X \to Y$, such that for every realizable
+  $D$ the probability over $m$ independent examples drawn from $D$ that
+  $D\{(x, y) : f(x) \ne y\}$ exceeds $\varepsilon$ plus the infimum of
+  $D\{(x, y) : c(x) \ne y\}$ over $c \in H$ is at most $\delta$.
 
 Source: derived here, from [M. Charikar and C. Pabbaraju, *A Characterization of List
 Learnability* (Definitions 1 and 2)][charikar2023list]. -/
@@ -140,8 +145,13 @@ theorem isListPACLearnable_one_iff [Nonempty Y] {H : ConceptClass X Y} :
     simpa only [listError_singleton] using h
 
 /-- **More labels.** Let $X$ and $Y$ be measurable spaces, $H$ a class of functions from $X$ to
-$Y$, and $k \le k'$ natural numbers. If $H$ is $k$-list PAC learnable, then $H$ is $k'$-list PAC
-learnable.
+$Y$, and $k \le k'$ natural numbers. Call $H$ $j$-list PAC learnable if for all
+$\varepsilon, \delta \in (0, 1)$ there are a sample size $m$ and a learner mapping each sequence
+of $m$ labeled examples to a map $\mu$ assigning to each point of $X$ a finite set of at most $j$
+labels, such that for every probability distribution $D$ on $X \times Y$ under which some
+$h \in H$ has $D\{(x, y) : h(x) \ne y\} = 0$, the probability over $m$ independent examples
+drawn from $D$ that $D\{(x, y) : y \notin \mu(x)\}$ exceeds $\varepsilon$ is at most $\delta$.
+If $H$ is $k$-list PAC learnable, then $H$ is $k'$-list PAC learnable.
 
 Source: derived here. -/
 theorem IsListPACLearnable.mono {k k' : ℕ} (hk : k ≤ k') {H : ConceptClass X Y}
@@ -151,8 +161,13 @@ theorem IsListPACLearnable.mono {k k' : ℕ} (hk : k ≤ k') {H : ConceptClass X
   exact ⟨m, A, fun S x => (hA S x).trans hk, hD⟩
 
 /-- **Subclasses.** Let $X$ and $Y$ be measurable spaces, $k \in \mathbb{N}$, and
-$H \subseteq H'$ classes of functions from $X$ to $Y$. If $H'$ is $k$-list PAC learnable, then
-$H$ is $k$-list PAC learnable.
+$H \subseteq H'$ classes of functions from $X$ to $Y$. Call a class $G$ $k$-list PAC learnable
+if for all $\varepsilon, \delta \in (0, 1)$ there are a sample size $m$ and a learner mapping
+each sequence of $m$ labeled examples to a map $\mu$ assigning to each point of $X$ a finite set
+of at most $k$ labels, such that for every probability distribution $D$ on $X \times Y$ under
+which some $h \in G$ has $D\{(x, y) : h(x) \ne y\} = 0$, the probability over $m$ independent
+examples drawn from $D$ that $D\{(x, y) : y \notin \mu(x)\}$ exceeds $\varepsilon$ is at most
+$\delta$. If $H'$ is $k$-list PAC learnable, then $H$ is $k$-list PAC learnable.
 
 Source: derived here. -/
 theorem IsListPACLearnable.antitone_C {k : ℕ} {H H' : ConceptClass X Y} (hH : H ⊆ H')
