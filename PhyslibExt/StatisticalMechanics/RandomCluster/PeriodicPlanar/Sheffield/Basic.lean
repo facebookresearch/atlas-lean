@@ -1592,7 +1592,7 @@ lemma PeriodicGraph.clusterInfinite_translate_preimage
 lies in an infinite cluster with positive probability. -/
 lemma PeriodicGraph.exists_fundamental_clusterInfinite_pos
     (P : PeriodicGraph V) (mu : Measure (ConfigSpace (Sym2 V)))
-    [IsProbabilityMeasure mu] (hTI : P.IsTranslationInvariant mu)
+    (hTI : P.IsTranslationInvariant mu)
     (hexists : mu {omega | P.HasInfiniteCluster omega} = 1) :
     ∃ u ∈ P.fundamentalDomain,
       0 < mu {omega | (P.cluster omega u).Infinite} := by
