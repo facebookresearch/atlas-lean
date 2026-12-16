@@ -1394,7 +1394,7 @@ private theorem map_prod_id_apply_toReal {α β γ : Type*} [Finite α] [Fintype
   rw [h1, ENNReal.toReal_sum (fun y _ => PMF.apply_ne_top p (a, y))]
 
 /-- The product law gives a single output word its product probability. -/
-private theorem measureReal_singleton_prod {α β : Type*} [Finite α] [Finite β]
+private theorem measureReal_singleton_prod {α β : Type*}
     [MeasurableSpace β] [DiscreteMeasurableSpace β] (W : α → PMF β) {n M : ℕ}
     (f : Fin M → Fin n → α) (m : Fin M) (y : Fin n → β) :
     (Measure.pi fun i => (W (f m i)).toMeasure).real {y} =
