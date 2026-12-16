@@ -80,9 +80,9 @@ private def sc (a : ℝ) : M :=
 private def least (A : M) (h : A.IsHermitian) : ℝ :=
   min (h.eigenvalues 0) (h.eigenvalues 1)
 
-/-- **Smaller Schmidt weight.** For a possibly subnormalized two-qubit coefficient matrix,
-take the smaller eigenvalue of its column Gram matrix. For a normalized pure state this is
-the smaller squared Schmidt coefficient.
+/-- **Smaller Schmidt weight.** For every complex $2\times 2$ matrix $B$, the smaller
+eigenvalue of its column Gram matrix $B^*B$. When $B$ is the coefficient matrix of a normalized
+pure two-qubit state, this is the smaller squared Schmidt coefficient.
 
 Source: A. Acín, J. I. Cirac and M. Lewenstein, *Entanglement percolation in quantum networks*,
 Nature Phys. 3 (2007), no. 4, 256–259, DOI 10.1038/nphys549, read in
@@ -274,8 +274,9 @@ theorem single_link_optimum (B : M) :
 
 /-! ## B. Measurement of the middle qubits and bounds from both marginals -/
 
-/-- **Link Schmidt probabilities.** A normalized pure link in Schmidt bases has squared
-coefficients $1-p,p$, in that order, with $0\le p\le 1/2$.
+/-- **Link Schmidt probabilities.** For every real $p$, the pair of weights $1-p,p$, in that
+order. For $0\le p\le 1/2$ these are the squared coefficients of a normalized pure link in
+Schmidt bases.
 
 Source: A. Acín, J. I. Cirac and M. Lewenstein, *Entanglement percolation in quantum networks*,
 Nature Phys. 3 (2007), no. 4, 256–259, DOI 10.1038/nphys549, read in
@@ -288,9 +289,10 @@ Nature Phys. 3 (2007), no. 4, 256–259, DOI 10.1038/nphys549, read in
 private def amp (p : ℝ) (i : Q) : ℂ :=
   (Real.sqrt (linkWeight p i) : ℝ)
 
-/-- **Pure link in Schmidt bases.** The input pair has ket
-$\sqrt{1-p}|00\rangle+\sqrt p|11\rangle$ for $0\le p\le 1/2$. This function gives its amplitude
-at the specified pair of computational labels.
+/-- **Pure link in Schmidt bases.** For every real $p$, the amplitude at labels $(i,j)$ of
+$\sqrt{1-p}|00\rangle+\sqrt p|11\rangle$, where the real square root is $0$ at negative
+arguments. For $0\le p\le 1/2$ this is the normalized link in Schmidt bases with smaller
+squared Schmidt coefficient $p$.
 
 Source: A. Acín, J. I. Cirac and M. Lewenstein, *Entanglement percolation in quantum networks*,
 Nature Phys. 3 (2007), no. 4, 256–259, DOI 10.1038/nphys549, read in
@@ -350,10 +352,12 @@ lemma link_normalization {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) (1 / 2)) :
 private lemma total (p : ℝ) : (∑ i : Q, (linkWeight p i : ℂ)) = 1 := by
   simp [linkWeight, Fin.sum_univ_two]
 
-/-- **Both marginal sums.** Summing over a complete rank-one middle measurement leaves
-the original endpoint marginals unchanged: the two sums of branch Grams are diagonal with
-entries $1-p,p$ and $1-q,q$. For coefficient matrices written with right-endpoint columns,
-the right density matrix is the transpose of its column Gram; the sum is real diagonal. -/
+/-- **Both marginal sums.** Take two pure qubit links in Schmidt bases with smaller squared
+Schmidt coefficients $p$ and $q$, $0\le p,q\le 1/2$. Summing over a complete rank-one middle
+measurement leaves the original endpoint marginals unchanged: the two sums of branch Grams are
+diagonal with entries $1-p,p$ and $1-q,q$. For coefficient matrices written with right-endpoint
+columns, the right density matrix is the transpose of its column Gram; the sum is real
+diagonal. -/
 lemma endpoint_marginals {ι : Type} [Fintype ι] {f : ι → Q × Q → ℂ} (hf : RankOnePOVM f)
     {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) (1 / 2))
     (hq : q ∈ Set.Icc (0 : ℝ) (1 / 2)) :
@@ -392,8 +396,9 @@ private lemma probTrace (B : M) : branchWeight B = (Bᴴ * B).trace.re := by
   apply sum_congr rfl; intro i _
   rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
 
-/-- **Normalization of middle outcomes.** On the two normalized pure link inputs, the
-Born weights of all endpoint branches of any complete finite rank-one middle POVM sum to one. -/
+/-- **Normalization of middle outcomes.** For two pure qubit links in Schmidt bases with
+smaller squared Schmidt coefficients $p$ and $q$, $0\le p,q\le 1/2$, the Born weights of all
+endpoint branches of any complete finite rank-one middle POVM sum to one. -/
 lemma total_branch_weight {ι : Type} [Fintype ι] {f : ι → Q × Q → ℂ} (hf : RankOnePOVM f)
     {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) (1 / 2))
     (hq : q ∈ Set.Icc (0 : ℝ) (1 / 2)) : (∑ k, branchWeight (endpointBranch p q (f k))) = 1 := by
@@ -413,10 +418,10 @@ This formulation is defined here. -/
 @[expose] def successProbability {ι : Type} [Fintype ι] (z : ι → ℂ) : ℝ :=
   ∑ k, 2 * normSq (z k)
 
-/-- **Two-link conversion bound.** For pure qubit links with smaller Schmidt
-probabilities $p,q$, let the middle node make any finite rank-one POVM. In each resulting
-pure branch choose a contraction at either endpoint that yields a multiple of $\Phi^+$.
-The total probability of success is at most $2\min(p,q)$.
+/-- **Two-link conversion bound.** For pure qubit links in Schmidt bases with smaller squared
+Schmidt coefficients $p$ and $q$, $0\le p,q\le 1/2$, let the middle node make any finite
+rank-one POVM. In each resulting pure branch choose a contraction at either endpoint that yields
+a multiple of $\Phi^+$. The total probability of success is at most $2\min(p,q)$.
 
 Source: A. Acín, J. I. Cirac and M. Lewenstein, *Entanglement percolation in quantum networks*,
 Nature Phys. 3 (2007), no. 4, 256–259, DOI 10.1038/nphys549, read in
@@ -520,9 +525,11 @@ private lemma bGram {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) (1 / 2))
     exact congrArg Complex.ofReal (bellNorm hp hq k i)
   · simp [e, Ne.symm e]
 
-/-- **Smaller weight in a Bell branch.** After the middle node measures in the Bell
-basis, the unnormalized smaller Schmidt weight is the minimum of the two explicit products
-of link weights divided by two. Twice this number is the optimal branch contribution.
+/-- **Smaller weight in a Bell branch.** Take two pure qubit links in Schmidt bases with
+smaller squared Schmidt coefficients $p$ and $q$, $0\le p,q\le 1/2$. After the middle node
+measures in the Bell basis, the unnormalized smaller Schmidt weight is the minimum of the two
+explicit products of link weights divided by two. Twice this number is the optimal branch
+contribution.
 
 Source: A. Acín, J. I. Cirac and M. Lewenstein, *Entanglement percolation in quantum networks*,
 Nature Phys. 3 (2007), no. 4, 256–259, DOI 10.1038/nphys549, read in
