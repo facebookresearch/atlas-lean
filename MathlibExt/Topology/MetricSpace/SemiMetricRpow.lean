@@ -57,6 +57,13 @@ noncomputable def normSubRpow [NormedAddCommGroup E] (α : ℝ) (hα : 0 < α) :
 theorem coe_normSubRpow [NormedAddCommGroup E] (α : ℝ) (hα : 0 < α) :
     ⇑(normSubRpow (E := E) α hα) = fun x y ↦ ‖x - y‖ ^ α := rfl
 
+/- For `0 ≤ α ≤ 1`, `‖x - y‖ ^ α` satisfies the triangle inequality in a seminormed additive
+commutative group, by the subadditivity of `t ↦ t ^ α` on `[0, ∞)`. -/
+theorem rpow_norm_sub_le_add [SeminormedAddCommGroup E] {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (x y z : E) : ‖x - z‖ ^ α ≤ ‖x - y‖ ^ α + ‖y - z‖ ^ α :=
+  (Real.rpow_le_rpow (norm_nonneg _) (norm_sub_le_norm_sub_add_norm_sub x y z) hα0).trans
+    (Real.rpow_add_le_add_rpow (norm_nonneg _) (norm_nonneg _) hα0 hα1)
+
 /- For `α > 1` and a nonzero vector `v` of a real normed vector space, the points `0`, `v`, `2 v`
 violate the triangle inequality for `‖x - y‖ ^ α`. -/
 theorem rpow_norm_sub_triangle_counterexample [NormedAddCommGroup E] [NormedSpace ℝ E] {α : ℝ}
@@ -82,17 +89,14 @@ let `ℓ(x, y) = ‖x - y‖ ^ α`. Then:
   `ℓ(x, z) > ℓ(x, y) + ℓ(y, z)` for some `x, y, z`.
 
 The Euclidean space `ℝ^D` (`EuclideanSpace ℝ (Fin D)`) is such a space, with a nonzero vector
-when `D ≥ 1`. The first two parts hold in every normed additive commutative group (`normSubRpow`
-and `Real.rpow_add_le_add_rpow`); the third uses `‖2 • v‖ = 2 ‖v‖`, which holds in a real normed
-vector space. -/
+when `D ≥ 1`. The first two parts hold in every normed additive commutative group (`normSubRpow`,
+`rpow_norm_sub_le_add`); the third uses `‖2 • v‖ = 2 ‖v‖`, which holds in a real normed vector
+space. -/
 theorem norm_sub_rpow [NormedAddCommGroup E] [NormedSpace ℝ E] {α : ℝ} (hα : 0 < α) :
     (∃ ℓ : SemiMetric E, ⇑ℓ = fun x y ↦ ‖x - y‖ ^ α) ∧
     (α ≤ 1 → ∀ x y z : E, ‖x - z‖ ^ α ≤ ‖x - y‖ ^ α + ‖y - z‖ ^ α) ∧
     (1 < α → Nontrivial E → ∃ x y z : E, ‖x - y‖ ^ α + ‖y - z‖ ^ α < ‖x - z‖ ^ α) :=
-  ⟨⟨normSubRpow α hα, coe_normSubRpow α hα⟩,
-    fun hα1 x y z ↦
-      (Real.rpow_le_rpow (norm_nonneg _) (norm_sub_le_norm_sub_add_norm_sub x y z) hα.le).trans
-        (Real.rpow_add_le_add_rpow (norm_nonneg _) (norm_nonneg _) hα.le hα1),
+  ⟨⟨normSubRpow α hα, coe_normSubRpow α hα⟩, fun hα1 ↦ rpow_norm_sub_le_add hα.le hα1,
     fun hα1 _ ↦ by
       obtain ⟨v, hv⟩ := exists_ne (0 : E)
       exact ⟨0, v, (2 : ℝ) • v, rpow_norm_sub_triangle_counterexample hα1 hv⟩⟩
