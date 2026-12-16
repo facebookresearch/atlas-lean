@@ -10,3 +10,4 @@ Logics in which some contradictory theories are not trivial: paraconsistency and
 - [The basic logic of (in)consistency bC](the-basic-logic-of-inconsistency-bc.md)
 - [Each formula A ∧ (¬A ∧ ∘A) is a bottom particle of bC](bottom-particle-of-bc.md)
 - [Derivability adjustment: classical consequence in bC under consistency assumptions](classical-consequence-in-bc-under-consistency-assumptions.md)
+- [Negated theorems, conservativity over Cmin and failed classical rules in bC](negated-theorems-conservativity-and-failed-rules-in-bc.md)
