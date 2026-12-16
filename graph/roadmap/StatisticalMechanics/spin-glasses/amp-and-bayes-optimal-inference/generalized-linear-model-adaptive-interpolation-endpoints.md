@@ -31,7 +31,8 @@ where both error terms are bounded in absolute value by a constant depending onl
 
 ## Expansion
 
-Add pages for the scalar-channel regularity used at the second endpoint: the $\rho/2$-Lipschitz bound for $\psi_{P_0}$ in SI Proposition 17 and the two-parameter compact-set Lipschitz regularity of $(q_1,q_2)\mapsto\Psi_{P_{\mathrm{out}}}(q_1;q_2)$ obtained by the Proposition 18-type argument.
+- Prove that $\psi_{P_0}$ is convex, nondecreasing and $\frac12\mathbb E[X_0^2]$-Lipschitz on $\mathbb R_+$ (used without proof in Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix B.1, Proposition 17, citing Guo, Shamai and Verdú, 2005, *Mutual information and minimum mean-square error in Gaussian channels*, and Miolane, 2018, *Phase transitions in spiked matrix estimation: information-theoretic analysis*).
+- Prove that $(q_1,q_2)\mapsto\Psi_{P_{\mathrm{out}}}(q_1;q_2)$ is $C^1$ on $\{0\le q_1\le q_2\le\rho+1\}$ when $\varphi$ is bounded and $C^2$ in its first argument with bounded first and second derivatives (stated without proof in Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI §4.1, after Lemma 1).
 
 ## Sources
 
