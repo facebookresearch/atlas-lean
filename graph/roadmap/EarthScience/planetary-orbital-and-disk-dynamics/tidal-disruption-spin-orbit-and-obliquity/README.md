@@ -1,4 +1,4 @@
-# Tidal disruption, spin–orbit and obliquity dynamics
+# Tidal, spin–orbit and obliquity dynamics
 
 Theorems describing the precession of orbits about oblate planets, spin–axis equilibria, spin–orbit resonance capture and tidal equilibria of binary systems.
 

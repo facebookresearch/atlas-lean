@@ -1,4 +1,4 @@
-# Protoplanetary disk stability and migration
+# Protoplanetary disk migration and evolution
 
 Theorems on the resonant torques that drive planetary migration and the viscous spreading of accretion disks.
 
