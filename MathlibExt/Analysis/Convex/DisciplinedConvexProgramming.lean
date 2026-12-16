@@ -57,7 +57,7 @@ namespace MathlibExt.Analysis.Convex.DisciplinedConvexProgramming
 
 /-! ### Curvature -/
 
-/-- **DCP curvatures.** `Curvature` is the set $\mathcal{K}_{\text{curv}}$ of the five curvatures
+/-- **DCP curvatures.** This is the set $\mathcal{K}_{\text{curv}}$ of the five curvatures
 $\mathsf{const}$, $\mathsf{affine}$, $\mathsf{convex}$, $\mathsf{concave}$ and $\mathsf{unknown}$
 that disciplined convex programming gives an expression.
 
@@ -80,9 +80,9 @@ namespace Curvature
 instance : Fintype Curvature :=
   Fintype.ofList [const, affine, convex, concave, unknown] (by intro a; cases a <;> simp)
 
-/-- **Curvature order.** For $a, b \in \mathcal{K}_{\text{curv}}$, `Curvature.le a b`, written
-$a \le b$, holds iff $a = b$, $a = \mathsf{const}$, $b = \mathsf{unknown}$, or $a = \mathsf{affine}$
-and $b \in \{\mathsf{convex}, \mathsf{concave}\}$.
+/-- **Curvature order.** For $a, b \in \mathcal{K}_{\text{curv}}$, the curvature order $a \le b$
+holds iff $a = b$, $a = \mathsf{const}$, $b = \mathsf{unknown}$, or $a = \mathsf{affine}$ and
+$b \in \{\mathsf{convex}, \mathsf{concave}\}$.
 
 Sources:
 - [M. Grant, S. Boyd, and Y. Ye, *Disciplined convex programming* (§6.1 and
@@ -142,7 +142,7 @@ theorem covBy_iff {a b : Curvature} :
   revert a b
   decide
 
-/-- **Curvature flip.** `Curvature.flip` is the map
+/-- **Curvature flip.** The curvature flip is the map
 $\mathcal{K}_{\text{curv}} \to \mathcal{K}_{\text{curv}}$ that exchanges $\mathsf{convex}$ and
 $\mathsf{concave}$ and fixes $\mathsf{const}$, $\mathsf{affine}$ and $\mathsf{unknown}$.
 
@@ -160,7 +160,7 @@ end Curvature
 
 /-! ### Sign -/
 
-/-- **DCP signs.** `Sign` is the set $\mathcal{K}_{\text{sign}}$ of the four signs $\mathsf{zero}$,
+/-- **DCP signs.** This is the set $\mathcal{K}_{\text{sign}}$ of the four signs $\mathsf{zero}$,
 $\mathsf{nonneg}$, $\mathsf{nonpos}$ and $\mathsf{unknown}$ that disciplined convex programming
 gives an expression.
 
@@ -181,8 +181,8 @@ namespace Sign
 instance : Fintype Sign :=
   Fintype.ofList [zero, nonneg, nonpos, unknown] (by intro a; cases a <;> simp)
 
-/-- **Sign order.** For $a, b \in \mathcal{K}_{\text{sign}}$, `Sign.le a b`, written $a \le b$,
-holds iff $a = b$, $a = \mathsf{zero}$ or $b = \mathsf{unknown}$.
+/-- **Sign order.** For $a, b \in \mathcal{K}_{\text{sign}}$, the sign order $a \le b$ holds
+iff $a = b$, $a = \mathsf{zero}$ or $b = \mathsf{unknown}$.
 
 Source: introduced here; neither [M. Grant, S. Boyd, and Y. Ye, *Disciplined convex
 programming*][grant2006disciplined] nor [M. C. Grant, *Disciplined Convex
@@ -239,9 +239,10 @@ end Sign
 
 /-! ### Extended monotonicity -/
 
-/-- **DCP monotonicities.** `Monotonicity` is the set $\mathcal{K}_{\text{mono}}$ of the three
+/-- **DCP monotonicities.** This is the set $\mathcal{K}_{\text{mono}}$ of the three
 extended monotonicities $\mathsf{nondec}$, $\mathsf{noninc}$ and $\mathsf{none}$ of an atom in one
-of its arguments; `HasMonotonicity` says what each of them asserts.
+of its arguments; the extended monotonicity of an atom in an argument, defined below, says what
+each of them asserts.
 
 Sources:
 - [M. Grant, S. Boyd, and Y. Ye, *Disciplined convex programming* (§7.2, on
@@ -261,8 +262,8 @@ namespace Monotonicity
 instance : Fintype Monotonicity :=
   Fintype.ofList [nondec, noninc, .none] (by intro a; cases a <;> simp)
 
-/-- **Monotonicity order.** For $a, b \in \mathcal{K}_{\text{mono}}$, `Monotonicity.le a b`,
-written $a \le b$, holds iff $a = b$ or $b = \mathsf{none}$: $\mathsf{none}$ lies above
+/-- **Monotonicity order.** For $a, b \in \mathcal{K}_{\text{mono}}$, the monotonicity
+order $a \le b$ holds iff $a = b$ or $b = \mathsf{none}$: $\mathsf{none}$ lies above
 $\mathsf{nondec}$ and $\mathsf{noninc}$, which are incomparable.
 
 Source: introduced here; neither [M. Grant, S. Boyd, and Y. Ye, *Disciplined convex
@@ -343,10 +344,10 @@ def IsNonincreasingIn {k : ℕ} (φ : (Fin k → ℝ) → EReal) (i : Fin k) : P
 /-- **Extended monotonicity of an atom in an argument.** Let
 $\phi \colon \mathbb{R}^k \to \mathbb{R} \cup \{-\infty, +\infty\}$ be an extended-real atom, with
 the coordinates of $\mathbb{R}^k$ numbered $0, \dots, k - 1$, let $0 \le i < k$ and let
-$m \in \mathcal{K}_{\text{mono}}$. Then $\phi$ has the extended monotonicity $m$ in argument $i$
-(`HasMonotonicity φ i m`) if $\phi$ is nondecreasing in argument $i$ (`IsNondecreasingIn`) when
-$m = \mathsf{nondec}$, and nonincreasing in argument $i$ (`IsNonincreasingIn`) when
-$m = \mathsf{noninc}$; for $m = \mathsf{none}$ it asserts nothing and always holds.
+$m \in \mathcal{K}_{\text{mono}}$. Then $\phi$ has the extended monotonicity $m$ in argument $i$ if
+$\phi$ is nondecreasing in argument $i$, as defined above, when $m = \mathsf{nondec}$, and
+nonincreasing in argument $i$, as defined above, when $m = \mathsf{noninc}$; for $m = \mathsf{none}$
+it asserts nothing and always holds.
 
 Sources:
 - [M. Grant, S. Boyd, and Y. Ye, *Disciplined convex programming* (§6.4 and §7.2, on
@@ -372,10 +373,10 @@ theorem HasMonotonicity.mono {k : ℕ} {φ : (Fin k → ℝ) → EReal} {i : Fin
 /-- **DCP scalar multiplication rule.** Let $a \cdot e$ be a product in which $a$ has curvature
 $c_a \in \mathcal{K}_{\text{curv}}$ and sign $s_a \in \mathcal{K}_{\text{sign}}$, and $e$ has
 curvature $c_e \in \mathcal{K}_{\text{curv}}$. The rule gives $a \cdot e$ the curvature
-$c \in \mathcal{K}_{\text{curv}}$ (`SMulRule ca sa ce c`) iff $c_a = \mathsf{const}$ and either
+$c \in \mathcal{K}_{\text{curv}}$ iff $c_a = \mathsf{const}$ and either
 $s_a \le \mathsf{nonneg}$ and $c = c_e$, or $s_a \le \mathsf{nonpos}$ and
 $c = \operatorname{flip}(c_e)$, where $\operatorname{flip}$ exchanges $\mathsf{convex}$ and
-$\mathsf{concave}$ and fixes the other curvatures (`Curvature.flip`). So both cases apply when
+$\mathsf{concave}$ and fixes the other curvatures (the curvature flip). So both cases apply when
 $s_a = \mathsf{zero}$, and the rule gives no curvature when $s_a = \mathsf{unknown}$ or
 $c_a \ne \mathsf{const}$.
 
@@ -394,7 +395,7 @@ instance (ca : Curvature) (sa : Sign) (ce c : Curvature) : Decidable (SMulRule c
   inferInstanceAs (Decidable (ca = .const ∧ (sa ≤ .nonneg ∧ c = ce ∨ sa ≤ .nonpos ∧ c = ce.flip)))
 
 /-- **DCP addition rule.** The rule gives a sum $e_1 + e_2$, where $e_1$ and $e_2$ have curvatures
-$c_1, c_2 \in \mathcal{K}_{\text{curv}}$, the curvature $c_1 \vee c_2$ (`addCurvature c₁ c₂`),
+$c_1, c_2 \in \mathcal{K}_{\text{curv}}$, the curvature $c_1 \vee c_2$,
 their join in the curvature order: the larger of the two when they are comparable, and
 $\mathsf{unknown}$ when $\{c_1, c_2\} = \{\mathsf{convex}, \mathsf{concave}\}$.
 
