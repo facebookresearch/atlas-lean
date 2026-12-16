@@ -15,8 +15,9 @@ Let $p$ be a prime and $G$ a finite group. The elements that belong to every Syl
 
 ## Expansion
 
-The remaining proof prerequisite is [containment of a $p$-subgroup in a Sylow $p$-subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Sylow.lean#L200 "IsPGroup.exists_le_sylow"); see Craven, solution on p. 83.
+- Prove that every [subgroup](../../../group-basics/subgroup.md) $P$ of $G$ in which each element $g$ satisfies $g^{p^k}=1$ for some $k\ge0$ is contained in some Sylow $p$-subgroup of $G$ (Mathlib, `IsPGroup.exists_le_sylow`).
 
 ## Sources
 
 - D. A. Craven, [*Finite Group Theory*](https://web.mat.bham.ac.uk/D.A.Craven/docs/lectures/finitegroups2012.pdf), Hilary Term 2012, Exercise 1.2(iv), p. 66; see also the Sylow conjugacy argument in the solutions, p. 83.
+- Mathlib, [`IsPGroup.exists_le_sylow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Sylow.lean#L200 "IsPGroup.exists_le_sylow"), for the containment of a $p$-subgroup in a Sylow $p$-subgroup.
