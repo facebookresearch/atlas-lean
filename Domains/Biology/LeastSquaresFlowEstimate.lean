@@ -18,11 +18,14 @@ import Mathlib.Topology.Instances.Matrix
 # Least-squares estimates of microvascular network flows
 
 `flowMatrix` is the Poiseuille matrix taking node pressures to segment flows, and
-`feasiblePressures` the pressures meeting the known boundary data. A least-squares flow estimate
+`feasiblePressures` the pressures meeting the constraints at the nodes of
+`interior ∪ knownBoundary`: the value `pressureBoundary` at nodes of `prescribedPressure`, and
+conservation of mass with inflow `externalInflow` at the others. A least-squares flow estimate
 is a feasible pressure assignment minimizing the weighted deviation from target pressures and
 shear stresses. One exists because the deviation is continuous and, on a connected network
 with a segment, grows quadratically in every node pressure, so it is coercive and attains its
-minimum on the closed feasible set.
+minimum on the closed feasible set. A connected network with no segment has a single node, and
+there the deviation is identically zero.
 -/
 
 @[expose] public section
@@ -82,23 +85,26 @@ satisfy `kPressure > 0` and `kShear ≥ 0`. Node weights are
 separate from the segment effective viscosities. Flows are derived from the returned
 pressure assignment. No uniqueness condition is imposed.
 
+Three of the conditions above belong to the source's model and stay as hypotheses, although a
+minimizer exists without them (derived here): `interior` and `knownBoundary` are disjoint,
+`prescribedPressure ⊆ knownBoundary`, and the external inflow vanishes at interior nodes.
+
 Source: B. C. Fry, J. Lee, N. P. Smith and T. W. Secomb,
 "Estimation of blood flow rates in large microvascular networks", Microcirculation
 19(6) (2012), 530–538, Methods, "Network hemodynamics", Eqs. (1)–(6) and Fig. 1 caption,
 and "Estimation of flows with incomplete boundary conditions", Eqs. (7)–(12);
 https://doi.org/10.1111/j.1549-8719.2012.00184.x;
 https://pmc.ncbi.nlm.nih.gov/articles/PMC3407827/. -/
-@[nolint unusedArguments]
 noncomputable def leastSquaresFlowEstimate (N S : Type*) [Fintype N] [Fintype S]
     [DecidableEq N] (start finish : S → N) (tube : S → Tube)
     (hNoLoops : ∀ j, start j ≠ finish j)
     (hConnected : (SimpleGraph.fromRel
       (fun i k : N => ∃ j : S, start j = i ∧ finish j = k)).Connected)
     (interior knownBoundary prescribedPressure : Finset N)
-    (hKnownBoundary : Disjoint interior knownBoundary)
-    (hPrescribedPressure : prescribedPressure ⊆ knownBoundary)
+    (_hKnownBoundary : Disjoint interior knownBoundary)
+    (_hPrescribedPressure : prescribedPressure ⊆ knownBoundary)
     (externalInflow pressureBoundary pressureTarget : N → ℝ)
-    (hInteriorInflow : ∀ i ∈ interior, externalInflow i = 0)
+    (_hInteriorInflow : ∀ i ∈ interior, externalInflow i = 0)
     (shearTarget : S → ℝ) (μ kPressure kShear : ℝ)
     (hPressureWeight : 0 < kPressure) (hShearWeight : 0 ≤ kShear)
     (hFeasible : (feasiblePressures start finish tube interior knownBoundary
