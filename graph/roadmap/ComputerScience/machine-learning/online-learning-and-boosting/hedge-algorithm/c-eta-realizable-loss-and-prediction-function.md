@@ -1,18 +1,18 @@
 # $(c, \eta)$-realizable loss and prediction function
 
 In prediction with expert advice on the unit interval, a loss function is a function
-$L : [0, 1] \times [0, 1] \to [0, \infty]$; on a trial with outcome $y$, a prediction $q$ incurs the loss $L(y, q)$.
-A prediction function $\mathrm{pred}$ maps, for each number $n \ge 1$ of experts, a weight tuple
-$v \in [0, 1]^n$ of total weight $\sum_{i=1}^n v_i = 1$ and the predictions $x = (x_1, \dots, x_n) \in [0, 1]^n$ of
-the experts to a prediction $\mathrm{pred}(v, x) \in [0, 1]$. For constants $c > 0$ and $\eta > 0$, the loss
-function $L$ and the prediction function $\mathrm{pred}$ are *$(c, \eta)$-realizable* if
+$L : [0, 1] \times [0, 1] \to [0, \infty]$; when the outcome of a trial is $y$, the prediction $q$ costs $L(y, q)$.
+A prediction function $\mathrm{pred}$ takes the number $n \ge 1$ of experts, a probability vector
+$v = (v_1, \dots, v_n)$ on them ($v_i \ge 0$ and $\sum_{i=1}^n v_i = 1$) and their predictions
+$x = (x_1, \dots, x_n) \in [0, 1]^n$, and returns a prediction $\mathrm{pred}(v, x) \in [0, 1]$. Given constants
+$c > 0$ and $\eta > 0$, we call $L$ and $\mathrm{pred}$ *$(c, \eta)$-realizable* when
 
 $$
 L\big(y, \mathrm{pred}(v, x)\big) \le -c \ln \sum_{i=1}^n v_i e^{-\eta L(y, x_i)}
 $$
 
-for all $n \ge 1$, all examples $(x, y) \in [0, 1]^n \times [0, 1]$ and all weight tuples $v \in [0, 1]^n$ of total
-weight $1$. Here $\ln$ is the
+holds for every number of experts $n \ge 1$, every vector of expert predictions $x \in [0, 1]^n$, every outcome
+$y \in [0, 1]$ and every probability vector $v$ on the $n$ experts. Here $\ln$ is the
 [real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md),
 and $e^{x}$ the
 [exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md),

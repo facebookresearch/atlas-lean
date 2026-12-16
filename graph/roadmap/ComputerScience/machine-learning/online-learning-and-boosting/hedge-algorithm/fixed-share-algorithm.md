@@ -2,16 +2,17 @@
 
 Let $n \ge 2$ be a number of experts, as the $\frac{1}{n-1}$ of the Fixed-share update needs, let
 $L : [0, 1] \times [0, 1] \to [0, \infty)$ be a loss function with finite values and let $\mathrm{pred}$ be a prediction
-function, which maps a weight tuple $v \in [0, 1]^n$ of total weight $1$ and the predictions $x \in [0, 1]^n$ of the
-experts to a prediction $\mathrm{pred}(v, x) \in [0, 1]$, as in [$(c, \eta)$-realizable loss and prediction
+function, which turns a probability vector $v$ on the experts and their predictions $x \in [0, 1]^n$ into a
+prediction $\mathrm{pred}(v, x) \in [0, 1]$, as in [$(c, \eta)$-realizable loss and prediction
 function](c-eta-realizable-loss-and-prediction-function.md). The parameters are $\eta > 0$, $c > 0$ and
-$\alpha \in [0, 1]$. On a sequence of examples $((x_1, y_1), \dots, (x_\ell, y_\ell))$, where $x_t \in [0, 1]^n$ holds
+$\alpha \in [0, 1]$; the steps below do not use $c$, which matters only through the choice of the prediction function
+(for $L$ and $\mathrm{pred}$ to be $(c, \eta)$-realizable). On a sequence $S = ((x_1, y_1), \dots, (x_\ell, y_\ell))$ of examples, where $x_t \in [0, 1]^n$ holds
 the predictions of the experts on trial $t$ and $y_t \in [0, 1]$ is its outcome, the Fixed-share algorithm $A$ keeps a
 weight $w^s_{t,i}$ for each expert $i$, initialized to $w^s_{1,1} = \dots = w^s_{1,n} = 1/n$, and on each trial $t$:
 
 1. *Prediction.* With $W_t = \sum_{i=1}^n w^s_{t,i}$ and $v_{t,i} = w^s_{t,i}/W_t$, it predicts
    $\hat y_t = \mathrm{pred}(v_t, x_t)$.
-2. *Loss update.* After receiving the outcome $y_t$, it sets, for each expert $i$,
+2. *Loss update.* Once the outcome $y_t$ is revealed, it sets, for each expert $i$,
    $w^m_{t,i} = w^s_{t,i} e^{-\eta L(y_t, x_{t,i})}$, the [Hedge weight update](update.md) with the losses
    $L(y_t, x_{t,i})$, where $e^{x}$ is the
    [exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
@@ -21,7 +22,7 @@ weight $w^s_{t,i}$ for each expert $i$, initialized to $w^s_{1,1} = \dots = w^s_
     w^s_{t+1,i} = (1 - \alpha) w^m_{t,i} + \frac{1}{n - 1}\big(\mathrm{pool} - \alpha w^m_{t,i}\big).
     $$
 
-The loss of the algorithm on the sequence $S$ of examples is $L(S, A) = \sum_{t=1}^\ell L(y_t, \hat y_t)$. The
+The algorithm's total loss on $S$ is $L(S, A) = \sum_{t=1}^\ell L(y_t, \hat y_t)$. The
 source takes a loss function with values in $[0, \infty]$; the definition takes finite values, a special case.
 
 ## Depends on
