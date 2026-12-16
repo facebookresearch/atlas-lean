@@ -15,10 +15,10 @@ import Mathlib.Tactic.Ring.RingNF
 # The least common multiple of three consecutive integers
 
 The lower bound holds for every natural `n`, with natural-number subtraction and division.
-For `n ≥ 2`, consecutive integers are coprime, and `n - 1` and `n + 1` share at most the factor
-`2`, so the least common multiple loses at most a factor of `2` from the product (it equals the
-product for even `n` and half of it for odd `n`). For `n = 0` or `n = 1`, `n - 1` is zero under
-natural-number subtraction, and both sides of the bound are zero.
+For `n ≥ 2`, the bound follows because adjacent terms are coprime and the greatest common divisor
+of `n - 1` and `n + 1` is at most `2`. In this range, the least common multiple equals the product
+for even `n` and half the product for odd `n`. At `n = 0` or `n = 1`, natural-number subtraction
+gives `n - 1 = 0`, so both sides of the bound are zero.
 -/
 
 @[expose] public section
