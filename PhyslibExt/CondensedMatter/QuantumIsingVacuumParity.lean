@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Original spin parity and Fourier occupation states
@@ -425,5 +426,230 @@ lemma modeParity_fixed (J h : ℝ) (odd : Bool) (k : ZMod N)
   · rw [ite_eq_right hw]
     dsimp only [modeParity]
     rw [number_fixed_nonneg J h odd k hk (le_of_not_gt hw)]
+
+/-! ## D. The finite canonical parity product and vacuum sign -/
+
+/-- For N ≥ 1 and a finite set s of momentum labels, the commuting product
+∏_{k∈s}(I−2γ_k†γ_k) on the original N-qubit spin space. The empty product is I. -/
+noncomputable def modeParityProduct (J h : ℝ) (odd : Bool)
+    (s : Finset (ZMod N)) : Operator N :=
+  s.noncommProd (modeParity J h odd)
+    (fun k _ l _ _ => modeParity_commute J h odd k l)
+
+@[simp]
+lemma modeParityProduct_empty (J h : ℝ) (odd : Bool) :
+    modeParityProduct J h odd (∅ : Finset (ZMod N)) = 1 := by rfl
+
+/-- Inserting a new label multiplies the finite mode-parity product by its factor. -/
+lemma modeParityProduct_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+    (k : ZMod N) (hk : k ∉ s) :
+    modeParityProduct J h odd (insert k s) =
+      modeParity J h odd k * modeParityProduct J h odd s := by
+  exact Finset.noncommProd_insert_of_notMem _ _ _ _ hk
+
+/-- Removing a present label extracts its mode-parity factor on the left. -/
+lemma modeParityProduct_erase (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+    (k : ZMod N) (hk : k ∈ s) :
+    modeParity J h odd k * modeParityProduct J h odd (s.erase k) =
+      modeParityProduct J h odd s := by
+  exact Finset.mul_noncommProd_erase s hk (modeParity J h odd) _
+
+/-- On a full joint occupation projection E_q(σ), the product over s acts by
+(−1)^(∑_{k∈s} σ_k), where the Boolean occupation bit is read as 0 or 1. -/
+lemma modeParityProduct_occupationProjector (J h : ℝ) (odd : Bool)
+    (s : Finset (ZMod N)) (config : ZMod N → Bool) :
+    modeParityProduct J h odd s * occupationProjector J h odd Finset.univ config =
+      (-1 : ℂ) ^ (∑ k ∈ s, if config k then 1 else 0 : ℕ) •
+        occupationProjector J h odd Finset.univ config := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert k s hk ih =>
+    rw [modeParityProduct_insert J h odd s k hk, mul_assoc, ih,
+      Matrix.mul_smul, modeParity_occupationProjector, smul_smul,
+      Finset.sum_insert hk, pow_add, mul_comm]
+
+/-- For N ≥ 1 and either sector, the product of all Fourier number parities
+equals original spin parity P = ∏_j Z_j. Derived here using the full reference
+occupation resolution on the original spin space. -/
+lemma modeParityProduct_free (odd : Bool) :
+    modeParityProduct 0 1 odd (Finset.univ : Finset (ZMod N)) = parity N := by
+  classical
+  let A := modeParityProduct 0 1 odd (Finset.univ : Finset (ZMod N))
+  calc
+    A = A * (∑ config : ZMod N → Bool,
+        occupationProjector 0 1 odd Finset.univ config) := by
+      rw [occupationProjector_sum, mul_one]
+    _ = ∑ config : ZMod N → Bool,
+        parity N * occupationProjector 0 1 odd Finset.univ config := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro config _
+      exact (modeParityProduct_occupationProjector 0 1 odd Finset.univ config).trans
+        (parity_occupationProjector_free odd config).symm
+    _ = parity N * (∑ config : ZMod N → Bool,
+        occupationProjector 0 1 odd Finset.univ config) := (Finset.mul_sum _ _ _).symm
+    _ = parity N := by rw [occupationProjector_sum, mul_one]
+
+/-- The scalar fixed-mode correction is −1 exactly when p_q(k)=k and the real
+band vector is negative; otherwise it is +1. Zero energy uses the +1 branch.
+This chart convention is defined here independently of a physical-sector choice. -/
+noncomputable def fixedModeSign (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ := by
+  classical
+  exact if partner odd k = k ∧ (bandVector J h odd k).re < 0 then -1 else 1
+
+/-- A label distinct from its partner has fixed-mode correction +1. -/
+lemma fixedModeSign_nonfixed (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k ≠ k) : fixedModeSign J h odd k = 1 := by
+  classical
+  simp [fixedModeSign, hk]
+
+/-- At a fixed partner label, the canonical parity factor is its scalar
+fixed-mode correction times the Fourier parity factor. -/
+lemma modeParity_fixed_sign (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) :
+    modeParity J h odd k = fixedModeSign J h odd k • modeParity 0 1 odd k := by
+  classical
+  rw [modeParity_fixed J h odd k hk]
+  by_cases hw : (bandVector J h odd k).re < 0 <;> simp [fixedModeSign, hk, hw]
+
+/-- For a finite set s stable under the partner involution, the canonical
+mode-parity product equals the Fourier product times ∏_{k∈s} fixedModeSign(k).
+Each distinct pair contributes no sign; each negative fixed mode contributes −1.
+This finite original-spin matrix identity is derived here for every positive length. -/
+lemma modeParityProduct_partner_stable (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+    (hs : ∀ k ∈ s, partner odd k ∈ s) :
+    modeParityProduct J h odd s =
+      (∏ k ∈ s, fixedModeSign J h odd k) • modeParityProduct 0 1 odd s := by
+  classical
+  revert hs
+  refine Finset.strongInductionOn s ?_
+  intro s ih hs
+  by_cases he : s = ∅
+  · subst s
+    simp
+  obtain ⟨k, hk⟩ := Finset.nonempty_iff_ne_empty.mpr he
+  by_cases hfixed : partner odd k = k
+  · have hstable : ∀ j ∈ s.erase k, partner odd j ∈ s.erase k := by
+      intro j hj
+      obtain ⟨hjk, hjs⟩ := Finset.mem_erase.mp hj
+      refine Finset.mem_erase.mpr ⟨?_, hs j hjs⟩
+      intro hp
+      have hj : j = partner odd k := by
+        simpa only [partner_partner] using congrArg (partner odd) hp
+      exact hjk (hj.trans hfixed)
+    rw [← modeParityProduct_erase J h odd s k hk,
+      ← modeParityProduct_erase 0 1 odd s k hk,
+      ← Finset.mul_prod_erase s (fixedModeSign J h odd) hk,
+      modeParity_fixed_sign J h odd k hfixed,
+      ih (s.erase k) (Finset.erase_ssubset hk) hstable,
+      Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  · have hl : partner odd k ∈ s.erase k :=
+      Finset.mem_erase.mpr ⟨hfixed, hs k hk⟩
+    let r := (s.erase k).erase (partner odd k)
+    have hr : r ⊂ s :=
+      lt_of_le_of_lt (Finset.erase_subset _ _) (Finset.erase_ssubset hk)
+    have hstable : ∀ j ∈ r, partner odd j ∈ r := by
+      intro j hj
+      obtain ⟨hjl, hjr⟩ := Finset.mem_erase.mp hj
+      obtain ⟨hjk, hjs⟩ := Finset.mem_erase.mp hjr
+      refine Finset.mem_erase.mpr ⟨?_, Finset.mem_erase.mpr ⟨?_, hs j hjs⟩⟩
+      · intro hp
+        have hj : j = k := by
+          simpa only [partner_partner] using congrArg (partner odd) hp
+        exact hjk hj
+      · intro hp
+        have hj : j = partner odd k := by
+          simpa only [partner_partner] using congrArg (partner odd) hp
+        exact hjl hj
+    have hΓ : modeParityProduct J h odd s =
+        modeParity J h odd k * (modeParity J h odd (partner odd k) *
+          modeParityProduct J h odd r) := by
+      rw [← modeParityProduct_erase J h odd s k hk,
+        ← modeParityProduct_erase J h odd (s.erase k) (partner odd k) hl]
+    have hF : modeParityProduct 0 1 odd s =
+        modeParity 0 1 odd k * (modeParity 0 1 odd (partner odd k) *
+          modeParityProduct 0 1 odd r) := by
+      rw [← modeParityProduct_erase 0 1 odd s k hk,
+        ← modeParityProduct_erase 0 1 odd (s.erase k) (partner odd k) hl]
+    have hlnot : partner odd (partner odd k) ≠ partner odd k := by
+      simpa only [partner_partner] using Ne.symm hfixed
+    have hsign : (∏ j ∈ s, fixedModeSign J h odd j) =
+        ∏ j ∈ r, fixedModeSign J h odd j := by
+      rw [← Finset.mul_prod_erase s (fixedModeSign J h odd) hk,
+        ← Finset.mul_prod_erase (s.erase k) (fixedModeSign J h odd) hl,
+        fixedModeSign_nonfixed J h odd k hfixed,
+        fixedModeSign_nonfixed J h odd (partner odd k) hlnot, one_mul, one_mul]
+    rw [hΓ, hF, hsign, ih r hr hstable]
+    simp only [← mul_assoc, Matrix.mul_smul, modeParity_pair_free]
+
+/-- The number m_q of negative fixed band modes in sector q, using the actual
+partner labels and prescribed band vector. Zero band energy is not counted. -/
+noncomputable def negativeFixedCount (J h : ℝ) (odd : Bool) : ℕ := by
+  classical
+  exact (Finset.univ.filter fun k : ZMod N =>
+    partner odd k = k ∧ (bandVector J h odd k).re < 0).card
+
+/-- The canonical-vacuum sign δ_q is the product of the fixed-mode corrections
+over all momentum labels. It is defined independently of a physical-state selection. -/
+noncomputable def vacuumSign (J h : ℝ) (odd : Bool) : ℂ :=
+  ∏ k : ZMod N, fixedModeSign J h odd k
+
+/-- The finite fixed-mode product is δ_q=(−1)^m_q, where m_q counts the
+negative fixed modes. This includes zero energy and either sector at every positive length. -/
+lemma vacuumSign_eq_neg_one_pow (J h : ℝ) (odd : Bool) :
+    vacuumSign (N := N) J h odd = (-1 : ℂ) ^ negativeFixedCount (N := N) J h odd := by
+  classical
+  dsimp [vacuumSign, fixedModeSign, negativeFixedCount]
+  rw [← Finset.prod_filter, Finset.prod_const]
+
+/-- The canonical-vacuum sign squares to +1. -/
+lemma vacuumSign_mul_self (J h : ℝ) (odd : Bool) :
+    vacuumSign (N := N) J h odd * vacuumSign (N := N) J h odd = 1 := by
+  rw [vacuumSign_eq_neg_one_pow, ← pow_two, ← pow_mul, Nat.mul_comm, pow_mul]
+  norm_num
+
+/-- The all-mode canonical parity product equals δ_q P on the original N-qubit
+spin space, where δ_q=(−1)^m_q counts only negative fixed partner modes. -/
+lemma modeParityProduct_univ (J h : ℝ) (odd : Bool) :
+    modeParityProduct J h odd (Finset.univ : Finset (ZMod N)) =
+      vacuumSign (N := N) J h odd • parity N := by
+  rw [modeParityProduct_partner_stable J h odd Finset.univ (by simp),
+    modeParityProduct_free]
+  rfl
+
+/-- For N ≥ 1, real J,h and either sector, original spin parity is
+P=δ_q∏_k(I−2γ_k†γ_k), with δ_q=(−1)^m_q and m_q the number of negative fixed modes.
+This uses the original-spin Fourier reference, rather than choosing the sign by sector.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+((55)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
+The prescribed chart, arbitrary real parameters, zero energy, every positive length
+and finite original-spin matrix derivation are derived here. -/
+theorem parity_eq_vacuumSign_modeParityProduct (J h : ℝ) (odd : Bool) :
+    parity N = vacuumSign (N := N) J h odd •
+      modeParityProduct J h odd (Finset.univ : Finset (ZMod N)) := by
+  rw [modeParityProduct_univ, smul_smul, vacuumSign_mul_self, one_smul]
+
+/-- For N ≥ 1, real J,h and either sector, original spin parity acts on the full
+canonical occupation projection E_q(σ) by δ_q(−1)^|σ|. Here |σ| counts occupied
+labels and δ_q=(−1)^m_q counts negative fixed modes; both are determined independently
+of physical-state selection. The original-spin matrix statement is derived here. -/
+lemma parity_occupationProjector (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
+    parity N * occupationProjector J h odd Finset.univ config =
+      (vacuumSign (N := N) J h odd *
+        (-1 : ℂ) ^ (∑ k : ZMod N, if config k then 1 else 0 : ℕ)) •
+        occupationProjector J h odd Finset.univ config := by
+  rw [parity_eq_vacuumSign_modeParityProduct J h odd, Matrix.smul_mul,
+    modeParityProduct_occupationProjector, smul_smul]
+
+/-- The full empty canonical occupation projection has original spin parity δ_q,
+where δ_q=(−1)^m_q counts only negative fixed modes. This vacuum is the existing
+rank-one projection on the original spin space, including zero-energy parameters. -/
+lemma parity_canonicalVacuum (J h : ℝ) (odd : Bool) :
+    parity N * occupationProjector J h odd Finset.univ (fun _ => false) =
+      vacuumSign (N := N) J h odd •
+        occupationProjector J h odd Finset.univ (fun _ => false) := by
+  simpa using parity_occupationProjector (N := N) J h odd (fun _ => false)
 
 end PhyslibExt.CondensedMatter.QuantumIsingVacuumParity
