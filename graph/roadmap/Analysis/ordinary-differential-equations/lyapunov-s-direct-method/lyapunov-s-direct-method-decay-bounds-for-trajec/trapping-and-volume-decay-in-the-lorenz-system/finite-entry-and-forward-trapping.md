@@ -14,10 +14,6 @@ For the Lorenz system with $\sigma,r,b>0$, the open ellipsoid $E_1$ is forward i
 - [Forward existence for all Lorenz initial data](forward-existence-for-all-lorenz-data.md)
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
 
-## Expansion
-
-Attach the finite-entry and trapping argument from the decrease outside $E_1$ (Teschl, §8.2, p. 236, before (8.27)).
-
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=247), AMS Graduate Studies in Mathematics 140, §8.2, p. 236, construction and finite-entry and trapping assertions between (8.25) and (8.27).
