@@ -4,7 +4,7 @@ Let $(X, A)$ be a pair of spaces (a space $X$ with a subspace $A$), let $G$ be a
 
 $$0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$$
 
-is a split [short exact sequence](../../../Algebra/not-yet-classified/short-exact-sequences/short-exact-sequences.md) for every $n$ (a short exact sequence $0 \to A \to B \to C \to 0$ of abelian groups splits when $B$ is isomorphic to the direct sum $A \oplus C$ compatibly with the maps), natural with respect to maps of pairs $(X, A) \to (Y, B)$ (a map $X \to Y$ carrying $A$ into $B$), where $(Y, B)$ is another pair of spaces.
+is a split [short exact sequence](../../../Algebra/not-yet-classified/short-exact-sequences/short-exact-sequences.md) for every $n$ (a short exact sequence $0 \to K \to L \to M \to 0$ of abelian groups splits when $L$ is isomorphic to the direct sum $K \oplus M$ compatibly with the maps), natural with respect to maps of pairs $(X, A) \to (Y, B)$ (a map $X \to Y$ carrying $A$ into $B$), where $(Y, B)$ is another pair of spaces.
 
 ## Depends on
 
