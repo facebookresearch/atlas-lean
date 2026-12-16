@@ -15,18 +15,6 @@ $$
 \mathbb E[R_n] \ge c\, n^{\beta/(1+\beta)}.
 $$
 
-## Proof sketch
-
-Fix $0 < \delta < \delta' < \mu^*$, take the first arm whose mean exceeds $\mu^* - \delta$, and let $\bar K$ be the
-number of arms before it with mean at most $\mu^* - \delta'$. On every outcome, either no arm played has mean above
-$\mu^* - \delta$ and the regret is at least $n\delta$, or the arms before that first arm have all been played and the
-regret is at least $\bar K \delta'$. With $\kappa = n\delta/\delta'$ this gives
-$\mathbb E[R_n] \ge \delta' \kappa \Pr(\bar K \ge \kappa)$. Since $\bar K$ depends only on the means of the arms, in
-their order, $\bar K + 1$ is a geometric number of trials with parameter
-$p = \Pr(\mu_1 > \mu^* - \delta) / \Pr(\mu_1 \notin (\mu^* - \delta', \mu^* - \delta])$. The source takes
-$\delta' = (2c_2)^{-1/\beta}$ and $\delta = \delta' n^{-1/(1+\beta)}$, for which $\kappa = n^{\beta/(1+\beta)}$ and
-$p \le 1/\kappa$ (Appendix A, p. 9).
-
 ## Depends on
 
 - [Infinitely many-armed bandit with a reservoir of arms](infinitely-many-armed-bandit.md)
