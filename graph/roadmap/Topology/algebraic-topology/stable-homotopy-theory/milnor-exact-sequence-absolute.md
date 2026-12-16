@@ -1,6 +1,6 @@
 # Milnor exact sequence for an increasing union of CW subcomplexes
 
-Let $X$ be a [CW complex](../homotopy-theory/cw-complex.md) that is the union of an increasing sequence $X_0\subset X_1\subset\cdots$ of [subcomplexes](../homotopy-theory/cw-complex.md). Let $h^*$ be any [reduced cohomology theory](generalized-cohomology.md) or unreduced cohomology theory. For every integer $n$ there is a short exact sequence
+Let $X$ be a [CW complex](../homotopy-theory/cw-complex.md) that is the union of an increasing sequence $X_0\subset X_1\subset\cdots$ of [subcomplexes](../homotopy-theory/cw-complex.md). Let $h^*$ be any [reduced cohomology theory](generalized-cohomology.md), with $X$ and the $X_i$ based at a common $0$-cell. For every integer $n$ there is a short exact sequence
 
 $$
 0\longrightarrow \lim\nolimits^1_i h^{n-1}(X_i)
@@ -23,7 +23,6 @@ None.
 
 ## Expansion
 
-- Define unreduced generalized cohomology theories on CW complexes (Hatcher, §3.F).
 - Prove that the mapping telescope of $X_0\subset X_1\subset\cdots$ deformation retracts onto $X$ (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
 - Prove the Mayer–Vietoris sequence for $h^*$ on a CW complex covered by two subcomplexes (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
 
