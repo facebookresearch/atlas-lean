@@ -65,7 +65,7 @@ private lemma missed {M P : G.Subgraph} (hm : M.IsMatching) (hp : P.IsMatching) 
 /-- **Maximality by uncovered vertices.** A matching is maximal exactly when there is no
 edge between two uncovered vertices. This is an inclusion test on actual matching edges.
 
-Source: elementary maximality criterion for the matchings of Deniz and Ekim, [§2, p. 3](https://arxiv.org/pdf/2202.07929v1#page=3). -/
+Source: derived here, for the matchings of Deniz and Ekim, [§2, p. 3](https://arxiv.org/pdf/2202.07929v1#page=3). -/
 public theorem maximal_iff_no_free_edge {M : G.Subgraph} (hm : M.IsMatching) :
     Maximal Subgraph.IsMatching M ↔ ∀ ⦃x y⦄, x ∉ M.verts → y ∉ M.verts → ¬G.Adj x y := by
   constructor
@@ -257,8 +257,10 @@ private lemma dichotomy (all : Extends G) (conn : G.Connected) {P : G.Subgraph} 
     · intro x y
       have h := equiv x (m y); change (G.Adj x (m (m y)) ↔ _) at h; rw [inv, flip] at h; tauto
 
-/-- **Even complete graphs allow arbitrary matching choices.** An edge-maximal matching in
-a clique leaves at most one vertex uncovered. Parity rules that vertex out at even order.
+-- An edge-maximal matching in a clique leaves at most one vertex uncovered, and parity rules
+-- that vertex out.
+/-- **Even complete graphs allow arbitrary matching choices.** If $V$ is finite with an even
+number of elements, every matching of the complete graph on $V$ extends to a perfect matching.
 
 Source: Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4), complete-graph direction. -/
 public theorem complete_extends [Finite V] (even : Even (Nat.card V)) : Extends (⊤ :
@@ -283,9 +285,10 @@ private lemma pp_edge {M : G.Subgraph} (hm : M.IsMatching) (x : M.verts) : M.Adj
 private lemma pp_inv {M : G.Subgraph} (hm : M.IsMatching) (x : M.verts) : partialPartner hm
     (partialPartner hm x) = x := Subtype.ext (hm.eq_of_adj_left (pp_edge hm _) (pp_edge hm x).symm)
 
-/-- **Balanced complete bipartite graphs allow arbitrary matching choices.** Every partial
-matching covers equally many vertices on each side. If unfinished it has two free vertices
-on opposite sides, between which another edge is available.
+-- Every partial matching covers equally many vertices on each side; if unfinished, it leaves
+-- two free vertices on opposite sides, which are adjacent.
+/-- **Finite balanced complete bipartite graphs are randomly matchable.** If $V$ is finite and
+`Balanced G` holds, every matching of $G$ extends to a perfect matching.
 
 Source: Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4), complete bipartite direction. -/
 public theorem balanced_extends [Finite V] (balanced : Balanced G) : Extends G := by
@@ -368,9 +371,9 @@ private lemma split_iso [Finite V] (b : Balanced G) [Nonempty V] : ∃ k : ℕ, 
   have pos := Finite.card_pos (α := V); have total := Set.ncard_add_ncard_compl L
   exact ⟨L.ncard, by omega, ⟨e.symm.trans (completeBipartiteGraphCongr f g)⟩⟩
 
-/-- **The connected randomly matchable graphs, up to isomorphism.** Every maximal matching
-is perfect exactly in the even cliques and the balanced complete bipartite graphs. The
-parameter is positive, and `K₂` occurs in both families.
+/-- **The connected randomly matchable graphs, up to isomorphism.** A finite connected graph
+has every inclusion-maximal matching perfect if and only if it is isomorphic to $K_{2k}$ or
+to $K_{k,k}$ for some $k\ge1$.
 
 Source: Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4), Sumner's randomly matchable graphs theorem. -/
 public theorem sumner [Finite V] (conn : G.Connected) : (∀ M :
@@ -392,7 +395,7 @@ public theorem sumner [Finite V] (conn : G.Connected) : (∀ M :
 Delete all covered vertices and take the actual induced graph on those left. A perfect
 matching there can be joined to the original one without changing any of its edges.
 
-Source: elementary completion criterion for the definition in Deniz and Ekim, [§2, p. 3](https://arxiv.org/pdf/2202.07929v1#page=3). -/
+Source: derived here, for the definition in Deniz and Ekim, [§2, p. 3](https://arxiv.org/pdf/2202.07929v1#page=3). -/
 public theorem completion_iff_residual {M : G.Subgraph} (hm : M.IsMatching) : (∃ Q :
     G.Subgraph, Q.IsPerfectMatching ∧ M ≤ Q) ↔ ∃ N : (G.induce M.vertsᶜ).Subgraph,
       N.IsPerfectMatching := by
@@ -423,7 +426,7 @@ public theorem completion_iff_residual {M : G.Subgraph} (hm : M.IsMatching) : (�
 matchable graph every edge remains an edge when both endpoints are replaced by their
 partners. The automorphism interchanges each matched pair and fixes no vertex.
 
-Source: derived symmetry from the randomly matchable condition of Deniz and Ekim, [§2, pp. 3–4](https://arxiv.org/pdf/2202.07929v1#page=3). -/
+Source: derived here from the randomly matchable condition of Deniz and Ekim, [§2, pp. 3–4](https://arxiv.org/pdf/2202.07929v1#page=3). -/
 public theorem partner_automorphism (all : Extends G) {P : G.Subgraph} (p :
     P.IsPerfectMatching) : ∃ e : G ≃g G, (∀ v, P.Adj v (e v)) ∧ Function.Involutive e ∧
       ∀ v, e v ≠ v := by
@@ -435,11 +438,12 @@ public theorem partner_automorphism (all : Extends G) {P : G.Subgraph} (p :
       exact ⟨fun h => by simpa only [invol] using mirror all p h, mirror all p⟩ }
   exact ⟨e, matched p, invol p, fun v => (P.adj_sub (matched p v)).ne.symm⟩
 
-/-- **A specified root gives the bipartition candidate.** On a labeled complete bipartite
-graph the neighbors of any vertex are the entire opposite side. This gives a single
-candidate partition without searching over subsets of the vertex set.
+/-- **One neighborhood recognizes balanced complete bipartite graphs.** Let $G$ be a graph on a
+finite vertex set and $r$ a vertex. Then `Balanced G` holds if and only if the neighborhood of
+$r$ has as many vertices as its complement and two vertices are adjacent exactly when one lies
+in that neighborhood and the other does not.
 
-Source: consequence of the balanced bipartite case in Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4). -/
+Source: derived here from the balanced bipartite case in Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4). -/
 public theorem balanced_iff_neighbor [Finite V] (r : V) : Balanced G ↔
     (G.neighborSet r).ncard = (G.neighborSet r)ᶜ.ncard ∧ ∀ x y, G.Adj x y ↔ (G.Adj r x ∧
       ¬G.Adj r y) ∨ (¬G.Adj r x ∧ G.Adj r y) := by
@@ -453,20 +457,22 @@ public theorem balanced_iff_neighbor [Finite V] (r : V) : Balanced G ↔
     have setEq : G.neighborSet r = L := Set.ext eq
     rw [setEq]; refine ⟨size, fun x y => ?_⟩; rw [eq, eq]; exact adj x y
 
-/-- **Finite recognition with one neighborhood.** Either the graph is even and complete,
-or the root's neighbors make up half the graph and adjacency is precisely crossing in or
-out of that neighborhood. This test does not enumerate matchings or isomorphisms.
+/-- **Finite recognition with one neighborhood.** For a finite graph $G$ and a vertex $r$,
+`check G r` is true when either $G$ has an even number of vertices and is complete, or the
+neighborhood of $r$ contains exactly half of the vertices and two vertices are adjacent exactly
+when one lies in that neighborhood and the other does not.
 
-Source: recognition consequence of Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4). -/
+Source: derived here from Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4). -/
 @[expose] public def check [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (r : V) : Bool := decide ((Even (Fintype.card V) ∧ ∀ x y : V, x ≠ y →
       G.Adj x y) ∨ ((G.neighborFinset r).card * 2 = Fintype.card V ∧ ∀ x y, G.Adj x y ↔
         (G.Adj r x ∧ ¬G.Adj r y) ∨ (¬G.Adj r x ∧ G.Adj r y)))
 
-/-- **Correctness of one-neighborhood recognition.** For a connected graph acceptance is
-equivalent to extending every matching. Correctness holds for every choice of root.
+/-- **Correctness of one-neighborhood recognition.** For a finite connected graph $G$ and any
+vertex $r$, `check G r` is true if and only if every matching of $G$ extends to a perfect
+matching.
 
-Source: certificate form of Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4). -/
+Source: derived here from Deniz and Ekim, [Lemma 2.9, p. 4](https://arxiv.org/pdf/2202.07929v1#page=4). -/
 public theorem check_iff [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (c : G.Connected) (r :
     V) : check G r = true ↔ Extends G := by
   rw [check, decide_eq_true_eq, labeled c, balanced_iff_neighbor r, Nat.card_eq_fintype_card]
@@ -482,11 +488,10 @@ public theorem check_iff [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (c : G
     omega
   rw [half, and_comm (a := Even (Fintype.card V))]
 
-/-- **Rejection has a stuck matching witness.** Some genuine matching misses a vertex,
-yet no two of its uncovered vertices are adjacent. It certifies that a maximal matching
-is not perfect, without confusing its size with the maximum matching number.
+/-- **Rejection has a stuck matching witness.** A finite graph is not randomly matchable if and
+only if some matching misses a vertex and leaves no two uncovered vertices adjacent.
 
-Source: witness derived from the maximal-matching form of Deniz and Ekim, [§2, pp. 3–4](https://arxiv.org/pdf/2202.07929v1#page=3). -/
+Source: derived here from the maximal-matching form of Deniz and Ekim, [§2, pp. 3–4](https://arxiv.org/pdf/2202.07929v1#page=3). -/
 public theorem not_extends_iff [Finite V] : ¬Extends G ↔ ∃ (M : G.Subgraph) (v :
     V), M.IsMatching ∧ v ∉ M.verts ∧ ∀ ⦃x y⦄, x ∉ M.verts → y ∉ M.verts → ¬G.Adj x y := by
   classical
