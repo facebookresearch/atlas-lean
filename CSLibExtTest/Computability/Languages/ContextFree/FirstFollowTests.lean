@@ -13,8 +13,8 @@ public import CSLibExt.Computability.Languages.ContextFree.FirstFollow
 /-!
 # Tests for NULLABLE, FIRST, FOLLOW and predictive parsing tables
 
-The grammar of Figure 6 of Lasser, Casinghino, Fisher and Roux ("A verified LL(1) parser
-generator", ITP 2019), with start symbol `X` and productions `X → a Y`, `X → Z c`, `Y → ε`,
+The grammar of Figure 6 of Lasser, Casinghino, Fisher and Roux (*A verified LL(1) parser
+generator*, ITP 2019), with start symbol `X` and productions `X → a Y`, `X → Z c`, `Y → ε`,
 `Z → b` and `Z → Y`: its `NULLABLE`, `FIRST` and `FOLLOW` sets, its conflict-free table, and the
 hypotheses of a reduced grammar with an end marker. Then a reduced grammar with an end marker
 whose table has a conflict: `S → A a`, `A → a` and `A → ε`. Last, the grammar `S → a`,
