@@ -16,14 +16,14 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 - [Opposite antipodally labeled icosahedra](opposite-antipodally-labeled-icosahedra.md)
 - [Symmetric group: the group of permutations of a set](../symmetric-group.md)
 - [Outer automorphism group](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md)
-- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-- [Admissible triangle divisions](admissible-triangle-divisions.md)
 
 ## Proof depends on
 
 - [The twelve antipodally labeled icosahedra form six opposite pairs](six-opposite-icosahedral-pairs.md)
 - [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md)
+- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [Admissible triangle divisions](admissible-triangle-divisions.md)
 
 ## Expansion
 
