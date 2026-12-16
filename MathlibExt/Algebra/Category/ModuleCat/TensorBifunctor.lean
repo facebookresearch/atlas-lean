@@ -45,12 +45,6 @@ def tensorHomAt {M M' : ModuleCat.{v} R} {N N' : ModuleCat.{w} R}
     (f : M ⟶ M') (g : N ⟶ N') : tensorObjAt R M N ⟶ tensorObjAt R M' N' :=
   ModuleCat.ofHom (TensorProduct.map f.hom g.hom)
 
-@[simp]
-theorem tensorHomAt_tmul {M M' : ModuleCat.{v} R} {N N' : ModuleCat.{w} R}
-    (f : M ⟶ M') (g : N ⟶ N') (m : M) (n : N) :
-    (tensorHomAt R f g).hom (m ⊗ₜ[R] n) = f.hom m ⊗ₜ[R] g.hom n :=
-  TensorProduct.map_tmul _ _ _ _
-
 /-- Tensoring the two identity module maps gives the tensor identity. -/
 @[simp]
 theorem tensorHomAt_id (M : ModuleCat.{v} R) (N : ModuleCat.{w} R) :

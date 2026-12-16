@@ -155,10 +155,6 @@ lemma betaToP_bijOn (q : ℝ) (hq : 1 < q) :
   (invOn_pToBeta_betaToP q hq).bijOn (fun β hβ => betaToP_mem q β hq hβ)
     (fun p hp => pToBeta_mem q p hq hp)
 
-lemma pToBeta_bijOn (q : ℝ) (hq : 1 < q) :
-    Set.BijOn (pToBeta q) (Set.Ico 0 1) (Set.Ici 0) :=
-  Set.BijOn.symm (invOn_pToBeta_betaToP q hq).symm (betaToP_bijOn q hq)
-
 /-! ## B. Critical inverse temperatures -/
 
 /-- The critical inverse temperature `sup {β > 0 : m*(β) = 0}` of a spontaneous-magnetization curve
