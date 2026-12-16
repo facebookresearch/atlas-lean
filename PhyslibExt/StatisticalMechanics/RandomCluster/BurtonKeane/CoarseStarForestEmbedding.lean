@@ -193,7 +193,8 @@ lemma bc64_starForest_acyclic (β : Type) : (bc64_starForest β).IsAcyclic := by
       exact hinj (List.mem_of_mem_tail hx) (List.mem_of_mem_tail hy) hxy
   exact bc64_starG_isTree.isAcyclic (c.map (bc64_sndHom β)) hcm
 
-lemma bc64_starForest_neighborFinset {β : Type} [Fintype β] (t : β) (i : Fin 4) :
+set_option linter.unusedDecidableInType false in
+lemma bc64_starForest_neighborFinset {β : Type} [DecidableEq β] [Fintype β] (t : β) (i : Fin 4) :
     (bc64_starForest β).neighborFinset (t, i) = ({t} : Finset β) ×ˢ (bc64_starG.neighborFinset
         i) := by
   classical

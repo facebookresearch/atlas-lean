@@ -117,6 +117,7 @@ lemma bc94_forward_density_uses_top (μ : Measure (ConfigSpace (Sym2 (Site d))))
   hexist hpos
 
 lemma bc94_exclude_top_of_density (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    [IsProbabilityMeasure μ]
     (hprob0 : μ {ω | IsEncounterPoint d ω 0} = 0)
     (hexist : bc94_GenuineTrifExistence μ) :
     μ {ω | numInfiniteClusters d ω = ⊤} = 0 := by
