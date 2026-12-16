@@ -50,7 +50,8 @@ SSB hash, digests and openings are bit strings of lengths `ℓ n N` and `p n N`.
   statistically.
 
 **Conventions.** The definitions follow Okamoto, Pietrzak, Waters and Wichs's Definitions 2.1
-and 2.2, which follow Hubáček and Wichs's definition, and depart from them as follows.
+and 2.2, which by their Section 2 follow Hubáček and Wichs's definition, and depart from them as
+follows.
 * Efficiency is not modelled: the algorithms, verification included, are arbitrary functions, so
   local openings add nothing (the last item below), and the class `Admissible` of adversary
   families in `IndexHiding` is a parameter. Computational indistinguishability is the case of the
@@ -90,9 +91,10 @@ collision-finding advantage (`MerkleVectorCommitment.positionBindingAdvantage_le
 
 * Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of Somewhere
   Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
-  pp. 121–145, Definitions 2.1 and 2.2 (pp. 125–127), whose definition follows Hubáček and Wichs.
-* Pavel Hubáček, Daniel Wichs, "On the Communication Complexity of Secure Function Evaluation
-  with Long Output", ITCS (2015) (the SSB notion and its construction).
+  pp. 121–145, read in Springer's published version: Definitions 2.1 and 2.2 (pp. 125–127), with
+  footnote 3 (p. 126), the fixed-parameter variants and the Discussion (p. 127). Its Section 2
+  (p. 125) says that its definition follows that of Pavel Hubáček and Daniel Wichs, ITCS (2015),
+  who introduced SSB hashes (its Section 1, p. 122).
 -/
 
 @[expose] public section
@@ -108,29 +110,35 @@ private theorem toOuterMeasure_ne_top {α : Type*} (p : PMF α) (s : Set α) :
 
 /-! ### Lengths and correctness of local openings -/
 
-/-- **Polynomial in the security parameter and the log of the length.** A function
-`f : ℕ → ℕ → ℕ` of the security parameter `n` and the input length `N` is `poly(n, log N)` when
-some polynomial `q` with natural-number coefficients satisfies `f n N ≤ q(n + ⌈log₂ N⌉)` for all
-`n` and `N`, where `⌈log₂ N⌉` is `Nat.clog 2 N` (which is `0` for `N ≤ 1`).
+/-- **Polynomial in the security parameter and the log of the length.** A function $f(n, N)$, with
+natural-number values, of the security parameter $n$ and the input length $N$ is
+$\mathrm{poly}(n, \log N)$ when some polynomial $q$ with natural-number coefficients satisfies
+$f(n, N) \le q(n + \lceil \log_2 N \rceil)$ for all $n$ and $N$, where $\lceil \log_2 N \rceil$ is
+read as $0$ for $N \le 1$.
 
-Source: derived here, as a reading of the bound `poly(λ, log N)`; Tatsuaki Okamoto, Krzysztof
-Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of Somewhere Statistically Binding Hashing
-and Positional Accumulators", ASIACRYPT (2015), Definitions 2.1 and 2.2, take lengths `ℓ(λ, s)`
-and `p(λ, s)` that do not depend on the input length `L ≤ 2^λ`. -/
+Source: derived here, as a reading of the bound $\mathrm{poly}(\lambda, \log N)$; Tatsuaki Okamoto,
+Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of Somewhere Statistically Binding
+Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452, pp. 121–145, read in Springer's
+published version, Definitions 2.1 and 2.2 (pp. 125–126), take lengths $\ell(\lambda, s)$ and
+$p(\lambda, s)$ that do not depend on the input length $L \le 2^\lambda$. -/
 def PolyBoundedInLog (f : ℕ → ℕ → ℕ) : Prop :=
   ∃ q : Polynomial ℕ, ∀ n N, f n N ≤ q.eval (n + Nat.clog 2 N)
 
-/-- **Correctness of local openings.** Key generation `gen n N i : PMF (K n N)` at a hidden index
-`i : Fin N` and the keyed hash with local openings `H n N k` of each key `k` have correct openings
-when for every security parameter `n`, input length `N ≤ 2 ^ n`, index `i`, key `k` in the
-support of `gen n N i`, input `x : Fin N → Γ` and position `j : Fin N`, the honest opening of
-position `j` verifies the value `x j` against the digest of `x`:
-`(H n N k).verify j (x j) ((H n N k).commit x) ((H n N k).prove x j) = true`, that is,
-`(H n N k).Correct`. Nothing is required at input lengths `N > 2 ^ n`.
+/-- **Correctness of local openings.** Key generation gives, for a security parameter $n$, an input
+length $N$ and a hidden index $i \in \{0, \dots, N - 1\}$, a distribution $\mathrm{Gen}_{n,N}(i)$ on
+keys, and each key $k$ gives a keyed hash with local openings over the alphabet $\Gamma$: a digest
+$H_k(x)$ of each input $x \in \Gamma^N$, an opening $\mathrm{Open}_k(x, j)$ of each position $j$,
+and a verifier that accepts or rejects a value $u \in \Gamma$ at a position $j$ against a digest $c$
+with an opening $\pi$. They have correct openings when for every $n$, every $N \le 2^n$, every index
+$i$, every key $k$ that $\mathrm{Gen}_{n,N}(i)$ outputs with positive probability, every input $x$
+and every position $j$, the verifier of $k$ accepts the value $x_j$ at position $j$ against the
+digest $H_k(x)$ with the opening $\mathrm{Open}_k(x, j)$. Nothing is required at input lengths
+$N > 2^n$.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.2 (its correctness condition for openings), whose definition follows Pavel Hubáček,
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.2, p. 126 (its correctness condition
+for openings); its Section 2 (p. 125) says that this definition follows that of Pavel Hubáček and
 Daniel Wichs, ITCS (2015). -/
 def OpeningCorrect {Γ : Type*} {K C P : ℕ → ℕ → Type*} (gen : (n N : ℕ) → Fin N → PMF (K n N))
     (H : (n N : ℕ) → K n N → VectorCommitmentScheme N Γ (C n N) (P n N)) : Prop :=
@@ -138,85 +146,90 @@ def OpeningCorrect {Γ : Type*} {K C P : ℕ → ℕ → Type*} (gen : (n N : �
 
 /-! ### Index hiding -/
 
-/-- **Index-hiding adversary.** At one security parameter, with keys in `K N` at input length
-`N`, an adversary draws coins `r ← coins`; from them it chooses an input length `N = length r`
-and two indices `indices r = (i₀, i₁)` in `Fin N`, and given a key `k : K N` it outputs the bit
-`guess r k`.
+/-- **Index-hiding adversary.** At one security parameter, with a set of keys for each input length
+$N$, an adversary draws coins $r$ from a distribution; from them it chooses an input length $N(r)$
+and two indices $i_0(r), i_1(r) \in \{0, \dots, N(r) - 1\}$, and given a key $k$ for that input
+length it outputs a bit $b'(r, k)$.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.1 (its index-hiding condition), whose definition follows Pavel Hubáček, Daniel Wichs,
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.1, p. 126 (its index-hiding game);
+its Section 2 (p. 125) says that this definition follows that of Pavel Hubáček and Daniel Wichs,
 ITCS (2015). -/
 structure IndexHidingAdversary (K : ℕ → Type*) (R : Type*) where
   /-- The distribution of the adversary's coins. -/
   coins : PMF R
-  /-- The input length `N`, as a function of the coins. -/
+  /-- The input length $N$, as a function of the coins. -/
   length : R → ℕ
-  /-- The two indices `(i₀, i₁)`, as a function of the coins. -/
+  /-- The two indices $(i_0, i_1)$, as a function of the coins. -/
   indices : (r : R) → Fin (length r) × Fin (length r)
   /-- The output bit, from the coins and the key. -/
   guess : (r : R) → K (length r) → Bool
 
-/-- **Index-hiding experiment.** For key generation `gen N i : PMF (K N)` at one security
-parameter, an adversary `A` and a bit `b`: draw coins `r ← A.coins`, let `N = A.length r` and
-`(i₀, i₁) = A.indices r`, draw a key `k ← gen N i_b`, where `i_b` is `i₀` for `b = false` and
-`i₁` for `b = true`, and output `A.guess r k`.
+/-- **Index-hiding experiment.** For key generation $\mathrm{Gen}_N(i)$ at one security parameter,
+an index-hiding adversary $A$ and a bit $b$: draw coins $r$ of $A$, let $N = N(r)$ and
+$(i_0, i_1) = (i_0(r), i_1(r))$, draw a key $k$ from $\mathrm{Gen}_N(i_b)$, where $i_b$ is $i_0$ for
+$b = 0$ and $i_1$ for $b = 1$, and output the bit $b'(r, k)$ of $A$.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.1 (its index-hiding condition), whose definition follows Pavel Hubáček, Daniel Wichs,
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.1, p. 126 (its index-hiding game);
+its Section 2 (p. 125) says that this definition follows that of Pavel Hubáček and Daniel Wichs,
 ITCS (2015). -/
 noncomputable def indexHidingExp {K : ℕ → Type*} {R : Type*} (gen : (N : ℕ) → Fin N → PMF (K N))
     (A : IndexHidingAdversary K R) (b : Bool) : PMF Bool :=
   A.coins.bind fun r =>
     (gen (A.length r) (bif b then (A.indices r).2 else (A.indices r).1)).map (A.guess r)
 
-/-- **Index-hiding advantage.** The advantage of an adversary `A` against key generation `gen` is
-`|Pr[indexHidingExp gen A false = 1] - Pr[indexHidingExp gen A true = 1]|`
-(`Framework.advantage`), the absolute difference between the probabilities that `A` outputs `1`
-on a key generated at its first index `i₀` and on one generated at its second index `i₁`.
+/-- **Index-hiding advantage.** The advantage of an index-hiding adversary $A$ against key
+generation $\mathrm{Gen}$ is the absolute difference
+$\lvert \Pr[A \text{ outputs } 1 \mid b = 0] - \Pr[A \text{ outputs } 1 \mid b = 1] \rvert$ between
+the probabilities that, in the index-hiding experiment, $A$ outputs $1$ on a key generated at its
+first index $i_0$ and on one generated at its second index $i_1$.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.1 (its index-hiding condition), whose definition follows Pavel Hubáček, Daniel Wichs,
-ITCS (2015), in the distinguishing form. -/
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.1, p. 126 (its index-hiding
+condition), in the distinguishing form; its Section 2 (p. 125) says that this definition follows
+that of Pavel Hubáček and Daniel Wichs, ITCS (2015). -/
 noncomputable def indexHidingAdvantage {K : ℕ → Type*} {R : Type*}
     (gen : (N : ℕ) → Fin N → PMF (K N)) (A : IndexHidingAdversary K R) : ℝ :=
   advantage (indexHidingExp gen A false) (indexHidingExp gen A true)
 
-/-- **The guessing form of the index-hiding advantage.** For the experiment that draws a uniform
-bit `b`, runs `indexHidingExp gen A b` and outputs whether the adversary's bit equals `b`
-(`Framework.bitGame`), the guessing advantage `|Pr[b' = b] - 1/2|` is half the index-hiding
-advantage `indexHidingAdvantage gen A`.
+/-- **The guessing form of the index-hiding advantage.** For the experiment that draws a uniform bit
+$b$, runs the index-hiding experiment with $b$ and outputs whether the adversary's bit $b'$ equals
+$b$, the guessing advantage $\lvert \Pr[b' = b] - 1/2 \rvert$ is half the index-hiding advantage of
+the adversary.
 
 Source: derived here; the guessing form is that of Tatsuaki Okamoto, Krzysztof Pietrzak, Brent
 Waters, Daniel Wichs, "New Realizations of Somewhere Statistically Binding Hashing and Positional
-Accumulators", ASIACRYPT (2015), Definition 2.1 (its index-hiding condition). -/
+Accumulators", ASIACRYPT (2015), LNCS 9452, pp. 121–145, read in Springer's published version,
+Definition 2.1, p. 126 (its index-hiding condition). -/
 theorem guessAdvantage_bitGame_indexHidingExp {K : ℕ → Type*} {R : Type*}
     (gen : (N : ℕ) → Fin N → PMF (K N)) (A : IndexHidingAdversary K R) :
     guessAdvantage (bitGame (indexHidingExp gen A)) = indexHidingAdvantage gen A / 2 := by
   rw [guessAdvantage_bitGame, indexHidingAdvantage, advantage_comm]
 
-/-- **Index hiding.** Key generation `gen n N i : PMF (K n N)` at a hidden index `i : Fin N` is
-index hiding for a class `Admissible` of adversary families, with coins in `R n`, when every
-admissible family `A` whose input lengths satisfy `(A n).length r ≤ 2 ^ n` for every security
-parameter `n` and all coins `r` has negligible advantage `n ↦ indexHidingAdvantage (gen n) (A n)`
-(`Framework.AsymptoticallySecure`). At each security parameter `n` the adversary `A n` chooses, from
-its coins, an input length `N ≤ 2 ^ n` and two indices `i₀, i₁ : Fin N`, gets a key generated at
-`i₀` or at `i₁`, and its advantage is the absolute difference between the probabilities that it
-outputs `1` in the two cases. The source bounds instead the guessing advantage
-`|Pr[b' = b] - 1/2|` of the experiment with a uniform bit `b`, which is half of it
-(`guessAdvantage_bitGame_indexHidingExp`). The alphabet is fixed, so the adversary does not choose
-a block length, as the source's attacker does. Computational indistinguishability is the case
-where `Admissible` is the class of efficient (probabilistic polynomial-time) families; the
-framework has no such class, so the class is a parameter. As in the other instances of
-`Framework.AsymptoticallySecure`, the coin types are nonempty, and the notion holds vacuously when
-no family is admissible.
+/-- **Index hiding.** Key generation $\mathrm{Gen}_{n,N}(i)$ is index hiding for a class of
+admissible adversary families, with coins in a nonempty set $R_n$ at each security parameter $n$,
+when every admissible family $(A_n)_n$ whose input lengths satisfy $N(r) \le 2^n$ for every $n$ and
+all coins $r$ of $A_n$ has negligible advantage: the index-hiding advantage of $A_n$ against key
+generation at security parameter $n$ is bounded by a negligible function of $n$. At each security
+parameter $n$ the adversary $A_n$ chooses, from its coins, an input length $N \le 2^n$ and two
+indices $i_0, i_1$, gets a key generated at $i_0$ or at $i_1$, and its advantage is the absolute
+difference between the probabilities that it outputs $1$ in the two cases. The source bounds instead
+the guessing advantage $\lvert \Pr[b' = b] - 1/2 \rvert$ of the experiment with a uniform bit $b$,
+which is half of it (proved above). The alphabet is fixed, so the adversary does not choose a block
+length, as the source's attacker does. Computational indistinguishability is the case where the
+admissible families are the efficient (probabilistic polynomial-time) ones; the library has no such
+class, so the class is a parameter. As in the library's other asymptotic security notions, the coin
+sets are nonempty, and the notion holds vacuously when no family is admissible.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.1 (its index-hiding condition), whose definition follows Pavel Hubáček, Daniel Wichs,
-ITCS (2015). -/
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.1, p. 126 (its index-hiding
+condition); its Section 2 (p. 125) says that this definition follows that of Pavel Hubáček and
+Daniel Wichs, ITCS (2015). -/
 @[nolint unusedArguments]
 def IndexHiding {K : ℕ → ℕ → Type*} (gen : (n N : ℕ) → Fin N → PMF (K n N)) (R : ℕ → Type*)
     [∀ n, Nonempty (R n)] (Admissible : ((n : ℕ) → IndexHidingAdversary (K n) (R n)) → Prop) :
@@ -224,11 +237,11 @@ def IndexHiding {K : ℕ → ℕ → Type*} (gen : (n N : ℕ) → Fin N → PMF
   AsymptoticallySecure (fun n A => indexHidingAdvantage (gen n) A)
     fun A => Admissible A ∧ ∀ n r, (A n).length r ≤ 2 ^ n
 
-/-- **Index-hiding adversaries within the length bound exist.** For every key family `K` and
-nonempty coin types `R n` there is a family of index-hiding adversaries `A` with
-`(A n).length r ≤ 2 ^ n` for every security parameter `n` and all coins `r`: at each `n`, with a
-coin value, the adversary that chooses the input length `1` and the indices `(0, 0)` and outputs
-`true`.
+/-- **Index-hiding adversaries within the length bound exist.** For every family of key sets and
+nonempty coin sets $R_n$ there is a family $(A_n)_n$ of index-hiding adversaries whose input lengths
+satisfy $N(r) \le 2^n$ for every security parameter $n$ and all coins $r$: at each $n$, with a fixed
+coin value, the adversary that chooses the input length $1$ and the indices $i_0 = i_1 = 0$ and
+outputs $1$.
 
 Source: derived here. -/
 theorem exists_indexHidingAdversary_length_le {K : ℕ → ℕ → Type*} {R : ℕ → Type*}
@@ -239,22 +252,23 @@ theorem exists_indexHidingAdversary_length_le {K : ℕ → ℕ → Type*} {R : �
 
 /-! ### Somewhere statistical binding -/
 
-/-- **Binding at a position.** The keyed hash with local openings `V` of one key is binding at
-position `i` when no digest has two valid local openings at position `i` to different values:
-for all digests `c`, values `x, x'` and openings `π, π'`, if `V.verify i x c π = true` and
-`V.verify i x' c π' = true`, then `x = x'`.
+/-- **Binding at a position.** The keyed hash with local openings of one key is binding at position
+$i$ when no digest has two valid local openings at position $i$ to different values: for all digests
+$c$, values $u, u'$ and openings $\pi, \pi'$, if the verifier accepts $u$ at position $i$ against
+$c$ with $\pi$ and accepts $u'$ at position $i$ against $c$ with $\pi'$, then $u = u'$.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.2 (the condition on one key that no digest has valid openings at a given index to
-two different values), whose definition follows Pavel Hubáček, Daniel Wichs, ITCS (2015). -/
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.2, p. 126 (the condition on one key
+that no digest has valid openings at a given index to two different values); its Section 2 (p. 125)
+says that this definition follows that of Pavel Hubáček and Daniel Wichs, ITCS (2015). -/
 def BindingAt {N : ℕ} {Γ C P : Type*} (V : VectorCommitmentScheme N Γ C P) (i : Fin N) : Prop :=
   ∀ (c : C) (x x' : Γ) (π π' : P), V.verify i x c π = true → V.verify i x' c π' = true → x = x'
 
-/-- **Binding at a position and the position-binding game.** The keyed hash with local openings
-`V` of one key is binding at position `i` (`BindingAt`) exactly when no output
-`(c, i, (x, π), (x', π'))` at position `i` wins the position-binding game against `V`
-(`PositionBindingWin`: both pairs verify at position `i` against `c`, and `x ≠ x'`).
+/-- **Binding at a position and the position-binding game.** The keyed hash with local openings of
+one key is binding at position $i$ exactly when no output wins the library's position-binding game
+against it at position $i$: there is no digest $c$ with two value–opening pairs $(u, \pi)$ and
+$(u', \pi')$ that both verify at position $i$ against $c$ and have $u \ne u'$.
 
 Source: derived here. -/
 theorem bindingAt_iff_forall_not_positionBindingWin {N : ℕ} {Γ C P : Type*}
@@ -267,44 +281,51 @@ theorem bindingAt_iff_forall_not_positionBindingWin {N : ℕ} {Γ C P : Type*}
     by_contra hne
     exact h c (x, π) (x', π') ⟨h₁, h₂, hne⟩
 
-/-- **Binding of the digest.** If the keyed hash with local openings `V` of one key has correct
-openings (`V.Correct`) and is binding at position `i` (`BindingAt`), then two inputs with the same
-digest agree at position `i`: `V.commit x = V.commit x'` implies `x i = x' i`.
+/-- **Binding of the digest.** If the keyed hash with local openings of one key has correct openings
+(for every input $x$ and position $j$, the opening of $x$ at $j$ verifies $x_j$ at $j$ against the
+digest of $x$) and is binding at position $i$, then two inputs with the same digest agree at
+position $i$: $H(x) = H(x')$ implies $x_i = x'_i$.
 
 Source: derived here; Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New
-Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators",
-ASIACRYPT (2015), footnote 3 to Definition 2.2, note that binding with respect to openings implies
-the binding of the digest of their Definition 2.1. -/
+Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT
+(2015), LNCS 9452, pp. 121–145, read in Springer's published version, footnote 3 to Definition 2.2
+(p. 126), note that binding with respect to openings implies the binding of the digest of their
+Definition 2.1. -/
 theorem BindingAt.eq_of_commit_eq {N : ℕ} {Γ C P : Type*} {V : VectorCommitmentScheme N Γ C P}
     {i : Fin N} (hb : BindingAt V i) (hc : V.Correct) {x x' : Fin N → Γ}
     (h : V.commit x = V.commit x') : x i = x' i :=
   hb (V.commit x) (x i) (x' i) (V.prove x i) (V.prove x' i) (hc x i) (by rw [h]; exact hc x' i)
 
-/-- **Somewhere statistical binding.** Key generation `gen n N i : PMF (K n N)` at a hidden index
-`i : Fin N` and the keyed hash with local openings `H n N k` of each key `k` are somewhere
-statistically binding when, for all input lengths `N n ≤ 2 ^ n` and indices `i n : Fin (N n)`
-chosen for each security parameter `n`, the probability that a key `k ← gen n (N n) (i n)` is not
-binding at position `i n` (`BindingAt`), that is, that some digest has two valid local openings at
-position `i n` to different values, is negligible in `n` (`Framework.NegligibleAdv`). The
-probability of a set of keys is its outer measure under `gen n (N n) (i n)`. Nothing is required
-at input lengths `N > 2 ^ n`, as the source's input lengths satisfy `L ≤ 2^λ`. The alphabet is
-fixed, while the source's block length `s` is a parameter. The source calls the case of
-probability `1`, where every key in the support of key generation is binding, perfectly binding.
+/-- **Somewhere statistical binding.** Key generation gives, for a security parameter $n$, an input
+length $N$ and a hidden index $i \in \{0, \dots, N - 1\}$, a distribution $\mathrm{Gen}_{n,N}(i)$ on
+keys, and each key $k$ gives a keyed hash with local openings over the alphabet $\Gamma$: a digest
+$H_k(x)$ of each input $x \in \Gamma^N$, an opening $\mathrm{Open}_k(x, j)$ of each position $j$,
+and a verifier that accepts or rejects a value $u \in \Gamma$ at a position $j$ against a digest $c$
+with an opening $\pi$. They are somewhere statistically binding when, for all input lengths
+$N_n \le 2^n$ and indices $i_n \in \{0, \dots, N_n - 1\}$ chosen for each security parameter $n$,
+the probability that a key drawn from $\mathrm{Gen}_{n,N_n}(i_n)$ is not binding at position $i_n$,
+that is, that some digest has two valid local openings at position $i_n$ to different values, is
+bounded by a negligible function of $n$. The probability of a set of keys is its outer measure under
+the key distribution. Nothing is required at input lengths $N > 2^n$, as the source's input lengths
+satisfy $L \le 2^\lambda$. The alphabet is fixed, while the source's block length $s$ is a
+parameter. The source calls the case of probability $1$, where every key that key generation outputs
+with positive probability is binding, perfectly binding.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.2 (its statistical binding condition for openings), whose definition follows Pavel
-Hubáček, Daniel Wichs, ITCS (2015). -/
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.2, pp. 126–127 (its statistical
+binding condition for openings, and perfect binding); its Section 2 (p. 125) says that this
+definition follows that of Pavel Hubáček and Daniel Wichs, ITCS (2015). -/
 def SomewhereStatisticallyBinding {Γ : Type*} {K C P : ℕ → ℕ → Type*}
     (gen : (n N : ℕ) → Fin N → PMF (K n N))
     (H : (n N : ℕ) → K n N → VectorCommitmentScheme N Γ (C n N) (P n N)) : Prop :=
   ∀ (N : ℕ → ℕ) (i : (n : ℕ) → Fin (N n)), (∀ n, N n ≤ 2 ^ n) → NegligibleAdv fun n =>
     ((gen n (N n) (i n)).toOuterMeasure {k | ¬ BindingAt (H n (N n) k) (i n)}).toReal
 
-/-- **Perfect binding implies somewhere statistical binding.** If for every security parameter
-`n`, input length `N ≤ 2 ^ n`, index `i` and key `k` in the support of `gen n N i` the hash
-`H n N k` is binding at position `i` (`BindingAt`), then `gen` and `H` are somewhere statistically
-binding.
+/-- **Perfect binding implies somewhere statistical binding.** If for every security parameter $n$,
+input length $N \le 2^n$, index $i$ and key $k$ that $\mathrm{Gen}_{n,N}(i)$ outputs with positive
+probability the keyed hash with local openings of $k$ is binding at position $i$, then key
+generation and these hashes are somewhere statistically binding.
 
 Source: derived here. -/
 theorem SomewhereStatisticallyBinding.of_forall_mem_support {Γ : Type*} {K C P : ℕ → ℕ → Type*}
@@ -318,21 +339,22 @@ theorem SomewhereStatisticallyBinding.of_forall_mem_support {Γ : Type*} {K C P 
         (Set.disjoint_left.mpr fun k hk hk' => hk' (h n (N n) (hN n) (i n) k hk))
     simp [h0]
 
-/-- **Somewhere statistical binding of the digest.** Key generation `gen n N i : PMF (K n N)` at a
-hidden index `i : Fin N` and a keyed hash `h n N k : (Fin N → Γ) → C n N` of each key `k`, without
-openings, bind the digest statistically when, for all input lengths `N n ≤ 2 ^ n` and indices
-`i n : Fin (N n)` chosen for each security parameter `n`, the probability that a key
-`k ← gen n (N n) (i n)` admits two inputs `x, x'` with the same digest,
-`h n (N n) k x = h n (N n) k x'`, and `x (i n) ≠ x' (i n)` is negligible in `n`
-(`Framework.NegligibleAdv`). The probability of a set of keys is its outer measure under
-`gen n (N n) (i n)`. Nothing is required at input lengths `N > 2 ^ n`, as the source's input
-lengths satisfy `L ≤ 2^λ`. The alphabet is fixed, while the source's block length `s` is a
-parameter.
+/-- **Somewhere statistical binding of the digest.** Key generation gives, for a security parameter
+$n$, an input length $N$ and a hidden index $i \in \{0, \dots, N - 1\}$, a distribution
+$\mathrm{Gen}_{n,N}(i)$ on keys, and each key $k$ gives a keyed hash without openings, a digest
+$h_k(x)$ of each input $x \in \Gamma^N$. They bind the digest statistically when, for all input
+lengths $N_n \le 2^n$ and indices $i_n \in \{0, \dots, N_n - 1\}$ chosen for each security parameter
+$n$, the probability that a key $k$ drawn from $\mathrm{Gen}_{n,N_n}(i_n)$ admits two inputs $x, x'$
+with $h_k(x) = h_k(x')$ and $x_{i_n} \ne x'_{i_n}$ is bounded by a negligible function of $n$. The
+probability of a set of keys is its outer measure under the key distribution. Nothing is required at
+input lengths $N > 2^n$, as the source's input lengths satisfy $L \le 2^\lambda$. The alphabet is
+fixed, while the source's block length $s$ is a parameter.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definition 2.1 (its statistical binding condition for digests), whose definition follows Pavel
-Hubáček, Daniel Wichs, ITCS (2015). -/
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definition 2.1, p. 126 (its statistical binding
+condition for digests); its Section 2 (p. 125) says that this definition follows that of Pavel
+Hubáček and Daniel Wichs, ITCS (2015). -/
 def SomewhereStatisticallyBindingDigest {Γ : Type*} {K C : ℕ → ℕ → Type*}
     (gen : (n N : ℕ) → Fin N → PMF (K n N)) (h : (n N : ℕ) → K n N → (Fin N → Γ) → C n N) :
     Prop :=
@@ -340,15 +362,15 @@ def SomewhereStatisticallyBindingDigest {Γ : Type*} {K C : ℕ → ℕ → Type
     ((gen n (N n) (i n)).toOuterMeasure
       {k | ∃ x x' : Fin (N n) → Γ, h n (N n) k x = h n (N n) k x' ∧ x (i n) ≠ x' (i n)}).toReal
 
-/-- **Binding with respect to openings binds the digest.** If key generation `gen` and the keyed
-hash with local openings `H` have correct openings (`OpeningCorrect`) and are somewhere
-statistically binding (`SomewhereStatisticallyBinding`), then `gen` and the digests
-`(H n N k).commit` bind the digest statistically (`SomewhereStatisticallyBindingDigest`).
+/-- **Binding with respect to openings binds the digest.** If key generation and the keyed hashes
+with local openings of its keys have correct openings and are somewhere statistically binding, then
+key generation and the digest maps $x \mapsto H_k(x)$ of these hashes bind the digest statistically.
 
 Source: derived here; Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New
-Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators",
-ASIACRYPT (2015), footnote 3 to Definition 2.2, note that binding with respect to openings implies
-the binding of the digest of their Definition 2.1. -/
+Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT
+(2015), LNCS 9452, pp. 121–145, read in Springer's published version, footnote 3 to Definition 2.2
+(p. 126), note that binding with respect to openings implies the binding of the digest of their
+Definition 2.1. -/
 theorem SomewhereStatisticallyBindingDigest.of_somewhereStatisticallyBinding {Γ : Type*}
     {K C P : ℕ → ℕ → Type*} {gen : (n N : ℕ) → Fin N → PMF (K n N)}
     {H : (n N : ℕ) → K n N → VectorCommitmentScheme N Γ (C n N) (P n N)}
@@ -360,40 +382,40 @@ theorem SomewhereStatisticallyBindingDigest.of_somewhereStatisticallyBinding {Γ
   rintro k ⟨⟨x, x', hxx', hne⟩, hk⟩ hbind
   exact hne (hbind.eq_of_commit_eq (hc n (N n) (hN n) (i n) k hk) hxx')
 
-/-- **Somewhere statistically binding (SSB) hash with local openings.** A keyed hash with local
-openings `H n N k : VectorCommitmentScheme N Γ (Fin (ℓ n N) → Bool) (Fin (p n N) → Bool)` over
-the alphabet `Γ`, whose digest of `x : Fin N → Γ` is a bit string of length `ℓ n N` and whose
-local openings are bit strings of length `p n N`, and key generation `gen n N i : PMF (K n N)`
-at a hidden index `i : Fin N` form an SSB hash for the class `Admissible` of adversary families
-with coins in `R n` when
-* the digest length and the opening length are `poly(n, log N)`: `PolyBoundedInLog ℓ` and
-  `PolyBoundedInLog p`, at every input length `N`;
-* honest local openings verify for every generated key, at input lengths `N ≤ 2 ^ n`:
-  `OpeningCorrect gen H`;
+/-- **Somewhere statistically binding (SSB) hash with local openings.** Key generation gives, for a
+security parameter $n$, an input length $N$ and a hidden index $i \in \{0, \dots, N - 1\}$, a
+distribution $\mathrm{Gen}_{n,N}(i)$ on keys, and each key $k$ gives a keyed hash with local
+openings over the alphabet $\Gamma$ whose digests are bit strings of length $\ell(n, N)$ and whose
+local openings are bit strings of length $p(n, N)$. They form an SSB hash for a class of admissible
+adversary families, with coins in nonempty sets $R_n$, when
+* the digest length $\ell$ and the opening length $p$ are $\mathrm{poly}(n, \log N)$, at every input
+  length $N$;
+* honest local openings verify for every key that key generation outputs, at input lengths
+  $N \le 2^n$;
 * keys generated at two indices that an admissible family chooses from its coins, together with an
-  input length `N ≤ 2 ^ n`, are indistinguishable (index hiding): `IndexHiding gen R Admissible`;
-* for input lengths `N ≤ 2 ^ n` and indices chosen arbitrarily at each security parameter, the
-  probability that a key generated at an index `i` admits a digest with two valid local openings
-  at position `i` to different values is negligible: `SomewhereStatisticallyBinding gen H`.
+  input length $N \le 2^n$, are indistinguishable (index hiding);
+* for input lengths $N \le 2^n$ and indices chosen arbitrarily at each security parameter, the
+  probability that a key generated at an index $i$ admits a digest with two valid local openings at
+  position $i$ to different values is negligible (somewhere statistical binding).
 
-The alphabet is fixed, while the source's block length `s` is a parameter; local openings are
-computed deterministically; and efficiency is not modelled. The source's lengths `ℓ(λ, s)` and
-`p(λ, s)` do not depend on the input length `L ≤ 2^λ`, while here they may depend on `N` and are
-bounded by `poly(n, log N)` at every input length. The other requirements concern the input
-lengths `N ≤ 2 ^ n`, as in the source. The source's binding of the digest itself (its
-Definition 2.1) is not a separate requirement: it follows from correct openings and binding with
-respect to openings (`BindingAt.eq_of_commit_eq`,
-`SomewhereStatisticallyBindingDigest.of_somewhereStatisticallyBinding`). Since verification is an
-arbitrary function, the bound on the opening length does not make openings local in the source's
-sense: a verifier that searches all inputs for one with the given digest needs no openings, so a
-key generation admits an SSB hash with local openings exactly when it is index hiding and admits
-a keyed hash without openings, with digests of length `poly(n, log N)`, that binds its digest
-statistically, the source's Definition 2.1 with these conventions (`exists_isSSBHash_iff`,
-`isSSBHash_bruteForceHash`).
+The alphabet is fixed, while the source's block length $s$ is a parameter; local openings are
+computed deterministically; and efficiency is not modelled. The source's lengths $\ell(\lambda, s)$
+and $p(\lambda, s)$ do not depend on the input length $L \le 2^\lambda$, while here they may depend
+on $N$ and are bounded by $\mathrm{poly}(n, \log N)$ at every input length. The other requirements
+concern the input lengths $N \le 2^n$, as in the source. The source's binding of the digest itself
+(its Definition 2.1) is not a separate requirement: it follows from correct openings and binding
+with respect to openings (proved above). Since verification is an arbitrary function, the bound on
+the opening length does not make openings local in the source's sense: a verifier that searches all
+inputs for one with the given digest needs no openings, so a key generation admits an SSB hash with
+local openings exactly when it is index hiding and admits a keyed hash without openings, with
+digests of length $\mathrm{poly}(n, \log N)$, that binds its digest statistically, the source's
+Definition 2.1 with these conventions (proved below).
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
-Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015),
-Definitions 2.1 and 2.2, whose definition follows Pavel Hubáček, Daniel Wichs, ITCS (2015). -/
+Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
+pp. 121–145, read in Springer's published version, Definitions 2.1 and 2.2 (pp. 125–127); its
+Section 2 (p. 125) says that this definition follows that of Pavel Hubáček and Daniel Wichs, ITCS
+(2015). -/
 def IsSSBHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ p : ℕ → ℕ → ℕ}
     (gen : (n N : ℕ) → Fin N → PMF (K n N))
     (H : (n N : ℕ) → K n N →
@@ -406,11 +428,11 @@ def IsSSBHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ p : ℕ → ℕ → 
 /-! ### Local openings and brute-force verification -/
 
 open scoped Classical in
-/-- **Brute-force verification.** For a keyed hash `h n N k : (Fin N → Γ) → (Fin (ℓ n N) → Bool)`
-of each key `k`, without openings, `bruteForceHash h n N k` is the keyed hash with local openings
-whose digest of `x` is `h n N k x`, whose openings are the empty bit strings (`Fin 0 → Bool`), and
-whose verifier accepts the value `u` at position `j` against the digest `c` exactly when some
-input `x` with `h n N k x = c` has `x j = u`.
+/-- **Brute-force verification.** For a keyed hash without openings, a digest
+$h_k(x) \in \{0,1\}^{\ell(n,N)}$ of each input $x \in \Gamma^N$ for each key $k$, the brute-force
+hash of $h$ is, for each key $k$, the keyed hash with local openings whose digest of $x$ is
+$h_k(x)$, whose openings are the empty bit string, and whose verifier accepts the value $u$ at
+position $j$ against the digest $c$ exactly when some input $x$ with $h_k(x) = c$ has $x_j = u$.
 
 Source: derived here. -/
 noncomputable def bruteForceHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ : ℕ → ℕ → ℕ}
@@ -420,9 +442,9 @@ noncomputable def bruteForceHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ :
   prove _ _ := Fin.elim0
   verify j u c _ := decide (∃ x : Fin N → Γ, h n N k x = c ∧ x j = u)
 
-/-- **The brute-force verifier.** The verifier of `bruteForceHash h n N k` accepts the value `u`
-at position `j` against the digest `c`, with the empty opening `π`, exactly when some input `x`
-with `h n N k x = c` has `x j = u`.
+/-- **The brute-force verifier.** The verifier of the brute-force hash of $h$ for a key $k$ accepts
+the value $u$ at position $j$ against the digest $c$, with the empty opening, exactly when some
+input $x$ with $h_k(x) = c$ has $x_j = u$.
 
 Source: derived here. -/
 @[simp]
@@ -433,17 +455,18 @@ theorem bruteForceHash_verify_eq_true_iff {Γ : Type*} {K : ℕ → ℕ → Type
   simp [bruteForceHash]
 
 /-- **Local openings add nothing when verification is unrestricted.** Let key generation
-`gen n N i : PMF (K n N)` at a hidden index `i : Fin N` be index hiding for a class `Admissible`
-of adversary families with coins in `R n` (`IndexHiding`), and let a keyed hash
-`h n N k : (Fin N → Γ) → (Fin (ℓ n N) → Bool)` of each key `k`, without openings, have digest
-length `poly(n, log N)` (`PolyBoundedInLog ℓ`) and bind its digest statistically
-(`SomewhereStatisticallyBindingDigest`). Then `gen` and `bruteForceHash h`, whose openings are
-empty and whose verifier searches all inputs for one with the given digest, form an SSB hash with
-local openings for `Admissible` (`IsSSBHash`), with opening length `0`.
+$\mathrm{Gen}_{n,N}(i)$ be index hiding for a class of admissible adversary families with coins in
+nonempty sets $R_n$, and let a keyed hash without openings, a digest
+$h_k(x) \in \{0,1\}^{\ell(n,N)}$ of each input $x \in \Gamma^N$ for each key $k$, have a digest
+length $\ell$ that is $\mathrm{poly}(n, \log N)$ and bind its digest statistically. Then key
+generation and the brute-force hash of $h$, whose openings are empty and whose verifier searches all
+inputs for one with the given digest, form an SSB hash with local openings for the same class, with
+opening length $0$.
 
-Source: derived here, for the notions of Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters,
-Daniel Wichs, "New Realizations of Somewhere Statistically Binding Hashing and Positional
-Accumulators", ASIACRYPT (2015), Definitions 2.1 and 2.2. -/
+Source: derived here, for the notions of Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel
+Wichs, "New Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators",
+ASIACRYPT (2015), LNCS 9452, pp. 121–145, read in Springer's published version, Definitions 2.1 and
+2.2 (pp. 125–127). -/
 theorem isSSBHash_bruteForceHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ : ℕ → ℕ → ℕ}
     {gen : (n N : ℕ) → Fin N → PMF (K n N)}
     {h : (n N : ℕ) → K n N → (Fin N → Γ) → (Fin (ℓ n N) → Bool)} {R : ℕ → Type*}
@@ -466,18 +489,18 @@ theorem isSSBHash_bruteForceHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ :
     by_contra hxx
     exact hne ⟨x, x', hxc.trans hxc'.symm, hxx⟩
 
-/-- **SSB hashes with and without local openings.** Key generation `gen n N i : PMF (K n N)` at a
-hidden index `i : Fin N` forms an SSB hash with local openings for a class `Admissible` of
-adversary families with coins in `R n`, with some digest and opening lengths `ℓ`, `p` and some
-keyed hash with local openings `H` (`IsSSBHash`), exactly when `gen` is index hiding for
-`Admissible` (`IndexHiding`) and some keyed hash `h n N k : (Fin N → Γ) → (Fin (ℓ n N) → Bool)`
-without openings has digest length `poly(n, log N)` (`PolyBoundedInLog ℓ`) and binds its digest
-statistically (`SomewhereStatisticallyBindingDigest`). Verification is an arbitrary function, as
-in `bruteForceHash`.
+/-- **SSB hashes with and without local openings.** Key generation $\mathrm{Gen}_{n,N}(i)$ forms an
+SSB hash with local openings for a class of admissible adversary families with coins in nonempty
+sets $R_n$, with some digest and opening lengths $\ell$ and $p$ and some keyed hash with local
+openings, exactly when it is index hiding for that class and some keyed hash without openings, a
+digest $h_k(x) \in \{0,1\}^{\ell(n,N)}$ of each input $x \in \Gamma^N$ for each key $k$, has a
+digest length $\ell$ that is $\mathrm{poly}(n, \log N)$ and binds its digest statistically.
+Verification is an arbitrary function, as in brute-force verification.
 
-Source: derived here, for the notions of Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters,
-Daniel Wichs, "New Realizations of Somewhere Statistically Binding Hashing and Positional
-Accumulators", ASIACRYPT (2015), Definitions 2.1 and 2.2. -/
+Source: derived here, for the notions of Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel
+Wichs, "New Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators",
+ASIACRYPT (2015), LNCS 9452, pp. 121–145, read in Springer's published version, Definitions 2.1 and
+2.2 (pp. 125–127). -/
 theorem exists_isSSBHash_iff {Γ : Type*} {K : ℕ → ℕ → Type*}
     {gen : (n N : ℕ) → Fin N → PMF (K n N)} {R : ℕ → Type*} [∀ n, Nonempty (R n)]
     {Admissible : ((n : ℕ) → IndexHidingAdversary (K n) (R n)) → Prop} :
