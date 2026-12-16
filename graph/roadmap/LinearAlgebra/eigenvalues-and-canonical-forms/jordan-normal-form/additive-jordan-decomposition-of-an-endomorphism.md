@@ -4,7 +4,7 @@ Let $V$ be a [finite-dimensional vector space](../../bases-and-dimension/bases-a
 
 1. $\alpha = \alpha_s + \alpha_n$,
 2. $\alpha_s \circ \alpha_n = \alpha_n \circ \alpha_s$, and
-3. $\alpha_s$ is semisimple and $\alpha_n$ is nilpotent.
+3. $\alpha_s$ is semisimple, that is, every $\alpha_s$-invariant subspace of $V$ has an $\alpha_s$-invariant complement, and $\alpha_n$ is nilpotent, that is, $\alpha_n^m=0$ for some integer $m\ge 1$.
 
 Moreover, each of $\alpha_s$ and $\alpha_n$ is a [polynomial](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) in $\alpha$ with coefficients in $k$.
 
@@ -22,9 +22,7 @@ Moreover, each of $\alpha_s$ and $\alpha_n$ is a [polynomial](../../../Algebra/p
 
 ## Expansion
 
-- Define semisimple endomorphisms of a finite-dimensional vector space (used without definition in Milne, Proposition 1.22).
-- Define nilpotent endomorphisms of a finite-dimensional vector space (used without definition in Milne, Proposition 1.22).
-- Define the primary space of $\alpha$ for an [eigenvalue](../eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) $a$ (Milne, 1.21).
+- Define the primary space of $\alpha$ for an [eigenvalue](../eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) $a$ as $V^a=\{v\in V : (\alpha-a)^m v=0 \text{ for some integer } m\ge 1\}$ (Milne, 1.21).
 - Define internal direct sums of subspaces (used without definition in Milne, 1.21).
 - Define finite Galois extensions (used without definition in Milne, proof of Proposition 1.22).
 - Prove that if the [characteristic polynomial](../characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) of $\alpha$ is a product of linear factors over $k$, then $V$ is the internal direct sum of the primary spaces of $\alpha$ (used without proof in Milne, 1.21).
