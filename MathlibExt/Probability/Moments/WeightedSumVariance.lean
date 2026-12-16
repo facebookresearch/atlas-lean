@@ -57,7 +57,7 @@ Section 3.1, before equation (6) (p. 1988), with Assumption 2 (p. 1987) and the 
 the shocks (Section 2, p. 1984), which is stated there for the influence-vector weights and
 mean-zero shocks independent across sectors. -/
 theorem variance_sum_const_mul_of_pairwise_indepFun {Ω ι : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [Fintype ι] {ε : ι → Ω → ℝ}
+    {μ : Measure Ω} [_hμ : IsProbabilityMeasure μ] [Fintype ι] {ε : ι → Ω → ℝ}
     (hε : ∀ i, MemLp (ε i) 2 μ) (hindep : Pairwise fun i j => ε i ⟂ᵢ[μ] ε j) (a : ι → ℝ) :
     Var[fun ω => ∑ i, a i * ε i ω; μ] = ∑ i, a i ^ 2 * Var[ε i; μ] := by
   have hsum : (fun ω => ∑ i, a i * ε i ω) = ∑ i, fun ω => a i * ε i ω := by

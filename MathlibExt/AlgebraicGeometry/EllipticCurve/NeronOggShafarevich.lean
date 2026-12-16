@@ -1185,7 +1185,7 @@ private def nosZ {K : Type*} [Field K] (W : WeierstrassCurve K) :
   | .some x y _ => -x / y
 
 private lemma nos_add_parameter {K : Type*} [Field K] [DecidableEq K]
-    (W : WeierstrassCurve K) (A : ValuationSubring K)
+    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K)
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
     {P Q : WeierstrassCurve.Affine.Point W} {s : A.ValueGroup}
