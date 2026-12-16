@@ -1,6 +1,6 @@
 # Colony dynamics model for worker-sterility alleles
 
-**Setting.** A large haplodiploid population (diploid females, haploid males) has two alleles at one locus: $A$ (workers lay male eggs) and $a$ (workers do not). Every virgin queen (gyne) mates with $n \ge 1$ males drawn at random from the population. A colony is labelled by its queen's genotype $G \in \{AA, Aa, aa\}$ and the number $m \in \{0, \dots, n\}$ of her mates carrying $a$; $X_{G,m}$ is the number of such colonies. Let $x_{AA}, x_{Aa}, x_{aa}$ be the numbers of gynes and $y_A, y_a$ the numbers of drones produced. The colony numbers evolve by
+**Setting.** A large haplodiploid population (diploid females, haploid males) has two alleles at one locus: the wild-type allele $A$ and the sterility allele $a$. Every virgin queen (gyne) mates with $n \ge 1$ males drawn at random from the population. A colony is labelled by its queen's genotype $G \in \{AA, Aa, aa\}$ and the number $m \in \{0, \dots, n\}$ of her mates carrying $a$; $X_{G,m}$ is the number of such colonies. Let $x_{AA}, x_{Aa}, x_{aa}$ be the numbers of gynes and $y_A, y_a$ the numbers of drones produced. The colony numbers evolve by
 
 $$\dot X_{G,m} = \binom{n}{m}\, x_G\, y_A^{\,n-m} y_a^{\,m} - \phi\, X_{G,m}, \qquad \phi = \frac{(x_{AA} + x_{Aa} + x_{aa})(y_A + y_a)^n}{c},$$
 
@@ -25,7 +25,7 @@ $$x_{Aa} = \sum_m \Big[\tfrac{m}{n} r_0 X_{AA,m} + \tfrac12 r_{m/2n} X_{Aa,m} + 
 
 and the fraction of $A$ drones is $\frac{2n - m + m p_0}{2n}$ in $AA,m$ colonies, $\frac{n(3 - p) - m(2 - p)}{2(2n - m)}$ with $p = p_{m/2n}$ in $Aa,m$ colonies, and $\tfrac12 (1 - p_{m/n})$ in $aa,m$ colonies.
 
-For a dominant sterility allele (Fig. 1C and Eq. (8)), only $AA$ workers reproduce, so $z = m/n$ in $AA,m$ colonies, $z = (n+m)/(2n)$ in $Aa,m$ colonies and $z = 1$ in $aa,m$ colonies.
+For a dominant sterility allele (Fig. 1C and Eq. (8)), the sterile worker fraction is $z = m/n$ in $AA,m$ colonies, $z = (n+m)/(2n)$ in $Aa,m$ colonies and $z = 1$ in $aa,m$ colonies.
 
 `Domains.Biology.PopulationGenetics.WorkerSterility.sum_colonyField_eq_zero` and `Domains.Biology.PopulationGenetics.WorkerSterility.sum_eq_of_hasDerivAt_modelField` state the constant total, `Domains.Biology.PopulationGenetics.WorkerSterility.sterileFraction_recessive` and `Domains.Biology.PopulationGenetics.WorkerSterility.sterileFraction_dominant` the sterile worker fractions, `Domains.Biology.PopulationGenetics.WorkerSterility.gyneNumber_recessive` the gyne numbers and `Domains.Biology.PopulationGenetics.WorkerSterility.droneFraction_recessive` the fractions of $A$ drones.
 
