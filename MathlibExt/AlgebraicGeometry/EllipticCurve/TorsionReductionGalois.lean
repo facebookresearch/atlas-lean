@@ -51,15 +51,14 @@ invertible in `O`, over an algebraically closed field
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006,
-  https://www.jmilne.org/math/Books/ectext6.pdf: Chapter III, §3, pp. 99–100 (for an elliptic curve
-  `E` over an algebraically closed field `k` and a prime `ℓ` different from the characteristic of
-  `k`, `E(k)_{ℓ^n} ≈ (ℤ/ℓ^nℤ)²`, and the Tate module `T_ℓ E = lim E(k)_{ℓ^n}` is a free `ℤ_ℓ`-module
-  of rank `2` with `T_ℓ E / ℓ^n T_ℓ E ≃ E(k)_{ℓ^n}`), and Chapter V, §8,
-  proof of Proposition 8.3, p. 224 (for an elliptic curve `E` over `ℚ` with good reduction `E_p`
-  at a prime `p ≠ ℓ`, the reduction map `P ↦ P̄` induces an isomorphism `T_ℓ E → T_ℓ E_p`, and a
-  Frobenius element at `p` and the arithmetic Frobenius `x ↦ x^p` on the algebraic closure of
-  `𝔽_p` have the same action on `T_ℓ E`).
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §3, pp. 99–100, and Chapter V, §8, proof of
+  Proposition 8.3, p. 224)][milne2006elliptic]: on pp. 99–100, for an elliptic curve `E` over an
+  algebraically closed field `k` and a prime `ℓ` different from the characteristic of `k`,
+  `E(k)_{ℓ^n} ≈ (ℤ/ℓ^nℤ)²`, and the Tate module `T_ℓ E = lim E(k)_{ℓ^n}` is a free `ℤ_ℓ`-module
+  of rank `2` with `T_ℓ E / ℓ^n T_ℓ E ≃ E(k)_{ℓ^n}`; in the proof on p. 224, for an elliptic curve
+  `E` over `ℚ` with good reduction `E_p` at a prime `p ≠ ℓ`, reducing points (`P ↦ P̄`) gives an
+  isomorphism `T_ℓ E ≃ T_ℓ E_p`, and a Frobenius element at `p` acts on `T_ℓ E` exactly as the
+  arithmetic Frobenius `x ↦ x^p` of the algebraic closure of `𝔽_p` does.
 -/
 
 public section
@@ -166,9 +165,9 @@ suppose that `K` and `L` are algebraically closed, and let `n` be a natural numb
 `O` (`(n : K) ∉ O.nonunits`). Then `reduceTorsion hρ hn : W(K)[n] →+ Er(L)[n]` is bijective: it is
 injective, and both groups have `n²` elements.
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §8, proof of
-Proposition 8.3, p. 224, which states that for an elliptic curve `E` over `ℚ` with good reduction
-`E_p` at a prime `p ≠ ℓ`, reduction induces an isomorphism `T_ℓ E → T_ℓ E_p`. On the quotients
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §8, proof of Proposition 8.3,
+p. 224)][milne2006elliptic], where, for an elliptic curve `E` over `ℚ` with good reduction `E_p` at
+a prime `p ≠ ℓ`, reducing points gives an isomorphism `T_ℓ E ≃ T_ℓ E_p`. On the quotients
 `T_ℓ E / ℓ^m T_ℓ E ≃ E(ℚ^al)_{ℓ^m}` (Chapter III, §3, p. 100) this is the bijectivity of reduction
 on `ℓ^m`-torsion, the case `K = ℚ^al`, `O` a valuation ring of `ℚ^al` over `p`, `L = 𝔽_p^al` and
 `n = ℓ^m` of this theorem. The statement for every `n` that is a unit of `O` is not stated there. -/
@@ -252,9 +251,9 @@ reduction isomorphisms `W(K)[ℓ^m] ≃+ Er(L)[ℓ^m]` (`reduceTorsionEquiv`) co
 multiplication by `ℓ`, and so give a `ℤ_ℓ`-linear isomorphism `T_ℓ(W(K)) ≃ T_ℓ(Er(L))` of Tate
 modules, which is reduction on each level (`coe_levelProj_reduceTateModule`).
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §8, proof of
-Proposition 8.3, p. 224: for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a prime
-`p ≠ ℓ`, the reduction map `P ↦ P̄` induces an isomorphism `T_ℓ E → T_ℓ E_p`. This is the case
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §8, proof of Proposition 8.3,
+p. 224)][milne2006elliptic]: for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a
+prime `p ≠ ℓ`, reducing points (`P ↦ P̄`) gives an isomorphism `T_ℓ E ≃ T_ℓ E_p`. This is the case
 `K = ℚ^al`, `O` a valuation ring of `ℚ^al` over `p` and `L = 𝔽_p^al` of this definition; the Tate
 modules are those of Chapter III, §3, pp. 99–100. -/
 def reduceTateModule (hℓ : (ℓ : K) ∉ O.nonunits) :
@@ -277,8 +276,11 @@ unit of `O`), let `σ` be an `F`-algebra endomorphism of `K` with `O.comap σ = 
 `k`-algebra endomorphism of `L` with `ρ (σ o) = τ (ρ o)` for every `o ∈ O`. Then
 `reduceTateModule hρ hℓ` carries the map of Tate modules induced by `σ` (through
 `WeierstrassCurve.Affine.Point.map` and `TateModule.mapLinearMap`) to the one induced by `τ`. For a
-Frobenius element at `p` and the Frobenius of `𝔽_p^al`, this is the compatibility used in Milne,
-*Elliptic Curves*, Chapter V, §8, proof of Proposition 8.3, p. 224. -/
+Frobenius element at `p` and the Frobenius of `𝔽_p^al`, this is the compatibility used in the proof
+cited below.
+
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §8, proof of Proposition 8.3,
+p. 224)][milne2006elliptic]. -/
 theorem reduceTateModule_map (hℓ : (ℓ : K) ∉ O.nonunits) (σ : K →ₐ[F] K)
     (hσ : O.comap (σ : K →+* K) = O) (τ : L →ₐ[k] L)
     (hτ : ∀ (o : O) (h : σ o ∈ O), ρ ⟨σ o, h⟩ = τ (ρ o)) (x : TateModule ℓ W⟮K⟯) :

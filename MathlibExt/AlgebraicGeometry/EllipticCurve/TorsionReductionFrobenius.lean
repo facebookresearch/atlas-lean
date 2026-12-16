@@ -72,19 +72,17 @@ a Frobenius element at `O` satisfies it because `ρ` vanishes on the maximal ide
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006,
-  https://www.jmilne.org/math/Books/ectext6.pdf: Chapter V, §8, pp. 222–223 (for a prime `𝔭` over
-  `p` of the ring of integers `𝒪_K` of a finite Galois extension `K` of `ℚ`, the decomposition
-  group of `𝔭` maps onto `Gal(k(𝔭)/𝔽_p)`, isomorphically if and only if `p` is unramified in `K`;
-  a Frobenius element `F_𝔭` at `𝔭` is an element of the decomposition group mapping to `x ↦ x^p`,
-  that is, an element with `F_𝔭 𝔭 = 𝔭` and `F_𝔭 x ≡ x^p mod 𝔭` for all `x ∈ 𝒪_K`; it is a lift
-  determined up to the kernel of that map, the inertia group of `𝔭`, and it is unique exactly when
-  `p` is unramified in `K`), and Proposition 8.3
-  with its proof, p. 224 (for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a prime
-  `p ≠ ℓ`, the reduction map `P ↦ P̄` induces an isomorphism `T_ℓ E → T_ℓ E_p`, and a Frobenius
-  element at `p` and the arithmetic Frobenius `x ↦ x^p` on the algebraic closure of `𝔽_p` have the
-  same action on `T_ℓ E`, so that `Tr(ρ_ℓ(F_p) | T_ℓ E)` is the trace of that Frobenius on
-  `T_ℓ E_p`; Milne then evaluates this trace as `p + 1 - N_p(E)` by his (7.5)).
+* [J. S. Milne, *Elliptic Curves* (Chapter V, §8, pp. 222–223, and Proposition 8.3 with its
+  proof, p. 224)][milne2006elliptic]: on pp. 222–223, for a prime `𝔭` over `p` of the ring of
+  integers `𝒪_K` of a finite Galois extension `K` of `ℚ`, the decomposition group of `𝔭` maps onto
+  `Gal(k(𝔭)/𝔽_p)`, isomorphically if and only if `p` is unramified in `K`, and a Frobenius element
+  `F_𝔭` at `𝔭` is an element of the decomposition group mapping to `x ↦ x^p`, that is, an element
+  with `F_𝔭 𝔭 = 𝔭` and `F_𝔭 x ≡ x^p mod 𝔭` for all `x ∈ 𝒪_K`; in Proposition 8.3 and its proof,
+  for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a prime `p ≠ ℓ`, reducing points
+  (`P ↦ P̄`) gives an isomorphism `T_ℓ E ≃ T_ℓ E_p`, and a Frobenius element at `p` acts on `T_ℓ E`
+  exactly as the arithmetic Frobenius `x ↦ x^p` of the algebraic closure of `𝔽_p` does, so that
+  `Tr(ρ_ℓ(F_p) | T_ℓ E)` is the trace of that Frobenius on `T_ℓ E_p`; Milne then evaluates this
+  trace as `p + 1 - N_p(E)` by his (7.5).
 -/
 
 public section
@@ -184,10 +182,10 @@ modules `T_ℓ(W(K)) ≃ T_ℓ(Er(L))` carries the map induced by `σ` to the on
 arithmetic Frobenius `FiniteField.frobeniusAlgHom k L`, `x ↦ x ^ q` (both through
 `WeierstrassCurve.Affine.Point.map` and `TateModule.mapLinearMap`).
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §8, proof of
-Proposition 8.3, p. 224: for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a prime
-`p ≠ ℓ`, a Frobenius element at `p` and the arithmetic Frobenius `x ↦ x^p` on the algebraic
-closure of `𝔽_p` have the same action on `T_ℓ E ≃ T_ℓ E_p`. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §8, proof of Proposition 8.3,
+p. 224)][milne2006elliptic]: for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a
+prime `p ≠ ℓ`, a Frobenius element at `p` acts on `T_ℓ E ≃ T_ℓ E_p` exactly as the arithmetic
+Frobenius `x ↦ x^p` of the algebraic closure of `𝔽_p` does. -/
 theorem reduceTateModule_map_of_isFrobeniusAt (hℓ : (ℓ : K) ∉ O.nonunits)
     (hρm : IsLocalRing.maximalIdeal O ≤ RingHom.ker ρ) {σ : K ≃ₐ[F] K}
     (hσ : O.IsFrobeniusAt σ (Fintype.card k)) (x : TateModule ℓ (W⁄K).Point) :
@@ -207,8 +205,8 @@ an automorphism of `K` over `F` that is a Frobenius element at `O` for `q`
 `σ` equals the trace of the map of `T_ℓ(Er(L))` induced by the arithmetic Frobenius
 `FiniteField.frobeniusAlgHom k L`, `x ↦ x ^ q`.
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §8, proof of
-Proposition 8.3, p. 224, where this identity reduces the trace of `ρ_ℓ(F_p)` on `T_ℓ E` to the
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §8, proof of Proposition 8.3,
+p. 224)][milne2006elliptic], where this identity reduces the trace of `ρ_ℓ(F_p)` on `T_ℓ E` to the
 trace of the Frobenius on `T_ℓ E_p`. -/
 theorem trace_mapLinearMap_of_isFrobeniusAt (hℓ : (ℓ : K) ∉ O.nonunits)
     (hρm : IsLocalRing.maximalIdeal O ≤ RingHom.ker ρ) {σ : K ≃ₐ[F] K}
@@ -256,8 +254,8 @@ over `ℚ` is a Frobenius element at `O` for `p` (`ValuationSubring.IsFrobeniusA
 isomorphism `reduceTateModule hρ hℓ` of `ℓ`-adic Tate modules carries the map induced by `σ` to the
 one induced by the arithmetic Frobenius `FiniteField.frobeniusAlgHom (ZMod p) L`, `x ↦ x ^ p`.
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §8, p. 223 (Frobenius
-elements) and proof of Proposition 8.3, p. 224. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §8, Frobenius elements, p. 223, and proof of
+Proposition 8.3, p. 224)][milne2006elliptic]. -/
 theorem exists_isFrobeniusAt_reduceTateModule_map {p : ℕ} [Fact p.Prime]
     {O : ValuationSubring (AlgebraicClosure ℚ)} (hO : O.LiesOverPrime p)
     {W : WeierstrassCurve ℚ} {hW : W.IsGoodModel O} {L : Type*} [Field L] [IsAlgClosed L]
