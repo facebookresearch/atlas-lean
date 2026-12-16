@@ -95,7 +95,7 @@ private lemma memD {n} (s : Deck n) (a : Fin n) : a ∈ s.val :=
 
 /-- **Increasing initial deck.**
 
-Source: the identity start for the move-to-front experiment. -/
+Source: defined here; the shuffle starts from the deck in increasing order. -/
 public instance deckInhabited (n : ℕ) : Inhabited (Deck n) := ⟨⟨List.finRange n, .refl _⟩⟩
 
 private def off {α} [DecidableEq α] (a : α) (l : List α) := l.filter (fun x ↦ decide (x ≠ a))
@@ -112,7 +112,7 @@ private lemma ndstep {α} [DecidableEq α] (a : α) {l : List α} (hl : l.Nodup)
   simp [step, off, hl.filter]
 
 /-- **Move the named card to the top.** Remove it from its old position, preserving the
-order of all other cards. Drawing the top card leaves the deck unchanged.
+order of all other cards.
 
 Source: Levin–Peres–Wilmer §6.5.4. -/
 @[expose] public def move {n} (a : Fin n) (s : Deck n) : Deck n :=
@@ -215,8 +215,8 @@ private lemma recent_bound {t n} (w : Fin t → Fin n) : (recent w).length ≤ n
 
 private abbrev good {n} (s : Deck n) (m : ℕ) := (s.val.drop (n - m)).SortedLT
 
-/-- **Longest initially ordered bottom suffix.** Test the actual displayed labels for increasing
-order; untouched cards are part of this suffix, but need not exhaust it.
+/-- **Length of the longest increasing bottom suffix.** The largest $m\le n$ such that the
+bottom $m$ cards of the deck are in increasing order.
 
 Source: defined here for the move-to-front chain. -/
 @[expose] public def suffix {n} (s : Deck n) := ((range (n + 1)).filter (fun m ↦
@@ -471,11 +471,12 @@ public def shuffle (n t : ℕ) [NeZero n] : PMF (Deck n) := (wordLaw n t).map di
 for exactly $m$ unrequested labels. If $n=0$ and $t>0$, no request word exists; the
 formula returns zero for every $m$ and does not describe a probability law.
 
-Source: the coupon-count marginal of uniform requests. -/
+Source: defined here from uniform request words. -/
 public def missed (n t m : ℕ) : ℝ := (missingN n t m : ℝ) / (n : ℝ) ^ t
 
-/-- **Suffix likelihood ratio.** For an observed suffix length $s$, retain the compatible
-untouched counts and multiply their masses by the respective factorials.
+/-- **Suffix likelihood ratio.** For a suffix length $s$,
+$R_t(s)=\sum_{m=0}^{s} m!\,\Pr(M=m)$, where $\Pr(M=m)$ is `missed n t m`, the uniform
+request-word mass of exactly $m$ unrequested labels.
 
 Source: derived here by counting request words with prescribed displayed deck. -/
 @[expose] public def ratio (n t s : ℕ) := ∑ m ∈ range (s + 1), (m.factorial : ℝ) * missed n t m
@@ -527,10 +528,11 @@ private lemma jointReal {n t m} (s : Deck n) : (n.factorial : ℝ) * ((tally n t
       omega
     simp [tally, no, show ¬ m ≤ suffix s by have := suffix_bd s; omega]
 
-/-- **Joint deck and untouched-count mass.** Under a uniform request word, a specified deck
-with $m$ unseen cards has likelihood relative to uniform equal to $m!\Pr(M=m)$ if its
-last $m$ labels are increasing, and zero otherwise. This does not say the whole increasing
-suffix is untouched.
+/-- **Joint deck and untouched-count mass.** Let $n\ge1$, draw a request word uniformly
+among the $n^t$ words of length $t$, and let $M$ be the number of labels it never names. For a
+deck $\sigma$ with longest increasing bottom suffix of length $S(\sigma)$, the probability that
+the displayed deck is $\sigma$ and $M=m$, divided by the uniform mass of $\sigma$, equals
+$m!\Pr(M=m)$ if $m\le S(\sigma)$ and $0$ otherwise.
 
 Source: derived here from the labeled move-to-front update. -/
 public theorem joint_likelihood {n t m : ℕ} [NeZero n] (s : Deck n) :
@@ -544,9 +546,13 @@ public theorem joint_likelihood {n t m : ℕ} [NeZero n] (s : Deck n) :
   rw [e]
   exact jointReal s
 
-/-- **Deck likelihood depends only on its increasing suffix.**
+/-- **Deck likelihood depends only on its increasing suffix.** Let $n\ge1$, let $P_t$ be the
+law of the displayed deck after $t$ uniform requests and $U$ the uniform law on decks, and let
+$M$ be the number of labels no request names. For every deck $\sigma$,
+$P_t(\sigma)/U(\sigma)=R_t(S(\sigma))=\sum_{m=0}^{S(\sigma)} m!\,\Pr(M=m)$, where $S(\sigma)$ is
+the length of its longest increasing bottom suffix.
 
-Source: sum the joint word counts over possible unseen populations. -/
+Source: derived here by summing the joint masses over the untouched counts. -/
 public theorem deck_likelihood {n t} [NeZero n] (s : Deck n) : ((shuffle n t) s).toReal /
     ((uniformDeck n) s).toReal = ratio n t (suffix s) := by
   rw [deck_sum, u_mass, one_div, div_inv_eq_mul, mul_comm, sum_div, mul_sum]
@@ -559,9 +565,10 @@ public theorem deck_likelihood {n t} [NeZero n] (s : Deck n) : ((shuffle n t) s)
   have := suffix_bd s
   omega
 
-/-- **Conditional count from a displayed deck.** The posterior mass of $m$ is proportional
-to $m!\Pr(M=m)$ on the compatible suffix lengths. The equality uses totalized division;
-the probabilistic interpretation requires a deck of positive likelihood.
+/-- **Conditional count from a displayed deck.** Let $n\ge1$ and let $M$ be the number of
+labels no request names. For a deck $\sigma$, the probability that the displayed deck is
+$\sigma$ and $M=m$, divided by $P_t(\sigma)$, equals $m!\Pr(M=m)/R_t(S(\sigma))$ if
+$m\le S(\sigma)$ and $0$ if $m>S(\sigma)$. Division by zero is read as zero.
 
 Source: derived here by division of the finite joint and deck masses. -/
 public theorem posterior {n t m : ℕ} [NeZero n] (s : Deck n) :
@@ -666,9 +673,10 @@ private lemma extremal {n : ℕ} [NeZero n] : ∃ s : Deck n, suffix s = 1 := by
         1)).card by by_contra! no; simp [Nat.eq_zero_of_le_zero no] at p)
     exact ⟨s, (mem_filter.mp hs).2⟩
 
-/-- **Separation is the probability of at least two untouched cards.** A deck with
-increasing suffix of length one attains the least likelihood. One untouched card by
-itself costs no separation from the uniform deck.
+-- A deck whose increasing bottom suffix has length one has the least likelihood.
+/-- **Separation in terms of the untouched count.** Let $n\ge1$. The separation distance of
+$P_t$ from the uniform law $U$ equals $1-\Pr(M=0)-\Pr(M=1)$, where $M$ is the number of labels
+no request names.
 
 Source: derived here from the suffix likelihood; `separationDistance` is the finite PMF distance. -/
 public theorem separation {n} [NeZero n] (t : ℕ) : MetaMathlibExt.separationDistance (shuffle n t)
@@ -710,9 +718,10 @@ private lemma tv_sum {n} [NeZero n] (t : ℕ) : TotalVariationDistance.totalVari
   rw [← sub_div, ← max_div_div_right (by positivity)]
   simp
 
-/-- **Exact total variation by observed suffix.** This is the probability distance
-$\sup_B|P(B)-U(B)|$, half the sum of the absolute mass differences. The weights are
-probabilities for a uniform deck, not for a deck after the moves.
+/-- **Exact total variation by observed suffix.** Let $n\ge1$. The total variation distance
+between $P_t$ and the uniform law $U$ is $\sum_{j=0}^{n} U(S=j)\,\max(1-R_t(j),0)$, where
+$U(S=j)$ is the number of decks with longest increasing bottom suffix of length $j$, divided
+by $n!$.
 
 Source: derived here by grouping the positive uniform-minus-shuffled deficits. -/
 public theorem total_variation {n} [NeZero n] (t : ℕ) : TotalVariationDistance.totalVariationDist
@@ -726,9 +735,9 @@ public theorem total_variation {n} [NeZero n] (t : ℕ) : TotalVariationDistance
   rw [sum_congr rfl (fun s hs ↦ by rw [(mem_filter.mp hs).2]), sum_const, nsmul_eq_mul]
   ring
 
-/-- **A suffix threshold attains the distance.** Decks whose suffix likelihood is below
-one form an initial interval in suffix length. Uniform minus shuffled probability of this
-event attains total variation, even when the likelihood equals one at a boundary.
+/-- **A suffix threshold attains the distance.** Let $n\ge1$ and let $B$ be the set of decks
+$\sigma$ with $R_t(S(\sigma))<1$. The total variation distance between $P_t$ and the uniform
+law $U$ equals $U(B)-P_t(B)$.
 
 Source: derived here by summing just the positive deficits of displayed decks. -/
 public theorem optimal_event {n} [NeZero n] (t : ℕ) :
@@ -757,10 +766,9 @@ public theorem optimal_event {n} [NeZero n] (t : ℕ) :
 
 /-! ## Coupon-count input to the mixing window
 
-The finite binomial inversion and the dominated passage to Poisson atoms share their
-formalization with `MathlibExt.Probability.CouponFirstRepeatLastMissing`: in particular,
-`bin_transform`, `inverse_weight`, `coverExponent` and `uniform_bd`. Only the ordinary
-missing-count marginal is used here, not the first-repeat event or its joint correction.
+The finite binomial inversion and the dominated passage to Poisson atoms are formalized here,
+in particular by `bin_transform`, `inverse_weight`, `coverExponent` and `uniform_bd`. Only the
+ordinary missing-count marginal is used, not a first-repeat event or its joint correction.
 -/
 
 private def marg (n t j : ℕ) := (n.choose j : ℝ) * (((n - j : ℕ) : ℝ) / n) ^ t
@@ -1068,13 +1076,15 @@ private lemma pois {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n ↦
   exact (marg_lim ht j).mul_const _
 
 open scoped Classical in
-/-- **Finite unseen-count law.** To have $m$ unrequested cards after $t$ requests, first
-mark sets of absent types, then invert their binomial moments. This coupon input does not
-depend on the shuffle order.
+-- Mark sets of absent labels, then invert their binomial moments; the shuffle order plays
+-- no role.
+/-- **Finite unseen-count law.** For all $n$, $t$ and $m$,
+$\Pr(M=m)=\sum_{j=0}^{n}\binom nj\bigl(\tfrac{n-j}{n}\bigr)^t\binom jm(-1)^{j-m}$, where
+$\Pr(M=m)$ is `missed n t m`. The quotient $(n-j)/n$ is read with division by zero equal to
+zero, so at $n=0$ that quotient is $0$.
 
-Source: inclusion–exclusion for uniform requests; the binomial-inversion argument is
-shared with `MathlibExt.Probability.CouponFirstRepeatLastMissing`. Levin–Peres–Wilmer
-§§2.2, 6.5 give the coupon interpretation, not this formalization. -/
+Source: derived here by inclusion–exclusion over sets of unrequested labels.
+Levin–Peres–Wilmer §§2.2, 6.5 give the coupon interpretation, not this formalization. -/
 public theorem missed_exact (n t m : ℕ) : missed n t m = ∑ j ∈ range (n + 1),
     (n.choose j : ℝ) * (((n - j : ℕ) : ℝ) / n) ^ t * ((j.choose m : ℝ) * (-1 : ℝ) ^ (j - m)) := by
   rw [mass_series]
@@ -1085,9 +1095,9 @@ public theorem missed_exact (n t m : ℕ) : missed n t m = ∑ j ∈ range (n + 
     omega
   simp [atomTerm, marg, Nat.choose_eq_zero_of_lt lt]
 
-/-- **An optimal test is a cutoff in suffix length.** The low-likelihood decks form a
-(possibly empty) lower interval in the observed statistic. The difference of the two
-probabilities on this single threshold event attains the half-$\ell^1$ distance.
+/-- **An optimal test is a cutoff in suffix length.** Let $n\ge1$. There is $k\le n$ such
+that the total variation distance between $P_t$ and the uniform law $U$ equals
+$U(S\le k)-P_t(S\le k)$, where $S$ is the length of the longest increasing bottom suffix.
 
 Source: derived here from monotonicity of the finite suffix likelihood. -/
 public theorem suffix_threshold {n : ℕ} [NeZero n] (t : ℕ) : ∃ k ≤ n,
@@ -1113,11 +1123,11 @@ public theorem suffix_threshold {n : ℕ} [NeZero n] (t : ℕ) : ∃ k ≤ n,
   exact optimal_event t
 
 
-/-- **Scalar formula for total variation.** For $j<n$, the uniform mass of suffix length
-$j$ is $1/j!-1/(j+1)!$. At the largest possible length it is $1/n!$, not the difference.
-Together with `missed_exact` this computes the distance without enumerating all decks.
+/-- **Scalar formula for total variation.** Let $n\ge1$. The total variation distance
+between $P_t$ and the uniform law $U$ equals
+$\sum_{j=0}^{n}\bigl(1/j!-[j<n]/(j+1)!\bigr)\max(1-R_t(j),0)$.
 
-Source: count the increasing suffixes of uniform permutations and apply the finite likelihood. -/
+Source: derived here by counting the uniform decks with each suffix length. -/
 public theorem variation_formula {n : ℕ} [NeZero n] (t : ℕ) :
     TotalVariationDistance.totalVariationDist (shuffle n t).toMeasure (uniformDeck n).toMeasure =
       ∑ j ∈ range (n + 1), (1 / (j.factorial : ℝ) - (if j < n then 1 / ((j + 1).factorial : ℝ)
@@ -1177,10 +1187,11 @@ private lemma Dlim {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n ↦
   exact w.mul (((tendsto_const_nhds (x := (1 : ℝ))).sub (ratio_limit ht j)).max
       (tendsto_const_nhds (x := (0 : ℝ))))
 
-/-- **Cutoff profiles in separation and total variation.** For $n+1$ cards use $t(n+1)$
-requests; the shift ensures a nonempty deck at every index. At cover-window parameter $c$,
-the two distances have different profiles. The series uses bounded likelihood deficits,
-not a claimed uniform bound on the likelihood ratios themselves.
+/-- **Cutoff profiles in separation and total variation.** Suppose $t(n)/n-\log n\to c$ and
+put $\lambda=e^{-c}$. For $n+1$ cards after $t(n+1)$ uniform requests, as $n\to\infty$ the
+separation distance from the uniform law tends to $1-(1+\lambda)e^{-\lambda}$, and the total
+variation distance tends to
+$\sum_{j\ge0}\bigl(1/j!-1/(j+1)!\bigr)\max\bigl(1-e^{-\lambda}\sum_{i=0}^{j}\lambda^i,0\bigr)$.
 
 Source: derived here by grouping the exact likelihood under the uniform deck. -/
 public theorem mixing_profiles {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n : ℕ ↦ (t n : ℝ) /
@@ -1218,11 +1229,11 @@ public theorem mixing_profiles {t : ℕ → ℕ} {c : ℝ} (ht : Tendsto (fun n 
       omega
     simp [deficit, suffixWeight, no]
 
-/-- **At the center of the window.** At $c=0$ the separation limit is $1-2/e$, while
-half-$\ell^1$ total variation tends to half that number. Only decks with an increasing
-suffix of length exactly one contribute a strictly positive limiting deficit.
+/-- **At the center of the window.** Suppose $t(n)/n-\log n\to 0$. For $n+1$ cards after
+$t(n+1)$ uniform requests, as $n\to\infty$ the separation distance from the uniform law tends to
+$1-2/e$ and the total variation distance tends to $(1-2/e)/2$.
 
-Source: the $\lambda=1$ specialization of the suffix profile proved here. -/
+Source: derived here. -/
 public theorem center_distances {t : ℕ → ℕ} (ht : Tendsto (fun n : ℕ ↦ (t n : ℝ) /
     n - Real.log n) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦ MetaMathlibExt.separationDistance (shuffle (n + 1) (t (n +
