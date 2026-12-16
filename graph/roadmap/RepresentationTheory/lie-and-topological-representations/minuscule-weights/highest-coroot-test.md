@@ -19,14 +19,15 @@ None.
 
 ## Expansion
 
-- Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is irreducible (used without proof in Benkart, Klivans and Reiner, 2018, §3.3(b), p. 10).
-- Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is crystallographic (used without proof in Benkart, Klivans and Reiner, 2018, §3.3(b), p. 10).
-- Prove that the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ form a choice of simple roots for $\Phi^\vee$ (used without proof in Benkart, Klivans and Reiner, 2018, §3.3(b), p. 10).
-- Prove that $(\lambda,\alpha^\vee)\le(\lambda,\widetilde\alpha(\Phi^\vee))$ for every dominant weight $\lambda$ and every $\alpha\in\Phi^+$ (not covered in Benkart, Klivans and Reiner, 2018, §3.5, p. 12).
-- Prove that every coefficient $c_j$ of $\widetilde\alpha(\Phi^\vee)$ in the simple coroots is a positive integer (not covered in Benkart, Klivans and Reiner, 2018, §3.5, p. 12).
+- Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is irreducible (used without proof in Benkart, Klivans and Reiner, 2016, arXiv:1601.06849v2, §3.3(b), p. 10).
+- Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is crystallographic (used without proof in Benkart, Klivans and Reiner, 2016, arXiv:1601.06849v2, §3.3(b), p. 10).
+- Prove that the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ form a choice of simple roots for $\Phi^\vee$ (used without proof in Benkart, Klivans and Reiner, 2016, arXiv:1601.06849v2, §3.3(b), p. 10).
+- Prove that $(\lambda,\alpha^\vee)\le(\lambda,\widetilde\alpha(\Phi^\vee))$ for every dominant weight $\lambda$ and every $\alpha\in\Phi^+$ (not covered in Benkart, Klivans and Reiner, 2016, arXiv:1601.06849v2, §3.5, p. 12).
+- Prove that every coefficient $c_j$ of $\widetilde\alpha(\Phi^\vee)$ in the simple coroots is a positive integer (not covered in Benkart, Klivans and Reiner, 2016, arXiv:1601.06849v2, §3.5, p. 12).
 
 
 ## Sources
 
 - G. Benkart, C. Klivans and V. Reiner, [*Chip Firing on Dynkin Diagrams and McKay Quivers*](https://arxiv.org/pdf/1601.06849v2), §3.5, Proposition 3.10(a), (3.11), p. 12.
 - G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5).
+- Benkart, Klivans and Reiner, arXiv:1601.06849v2 (2016), read; published as the work cited above.
