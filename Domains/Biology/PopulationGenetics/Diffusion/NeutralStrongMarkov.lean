@@ -14,6 +14,7 @@ public import Mathlib.Probability.Process.Stopping
 public import Domains.Biology.PopulationGenetics.Diffusion.NeutralMartingaleProblem.Markov
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.Analysis.SpecificLimits.Basic
+import MathlibExt.Probability.Process.DyadicStoppingTime
 
 /-!
 # Strong Markov property of the neutral Wright–Fisher diffusion
@@ -79,129 +80,15 @@ open scoped NNReal ENNReal unitInterval
 namespace MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralStrongMarkov
 
 open MathlibExt.Biology.PopulationGenetics.Diffusion.WrightFisherSemigroup
+open MathlibExt.Probability.DyadicStoppingTime
 
 noncomputable section
-
-/-! ### Dyadic upper approximation of a time -/
-
-/-- The dyadic upper approximation `⌈2ⁿ r⌉ / 2ⁿ` of a time `r`. -/
-private def dyadicUp (n : ℕ) (r : ℝ≥0) : ℝ≥0 :=
-  (⌈(2 : ℝ≥0) ^ n * r⌉₊ : ℝ≥0) / 2 ^ n
-
-private theorem le_dyadicUp (n : ℕ) (r : ℝ≥0) : r ≤ dyadicUp n r := by
-  unfold dyadicUp
-  rw [le_div_iff₀ (by positivity), mul_comm]
-  exact Nat.le_ceil _
-
-private theorem dyadicUp_le (n : ℕ) (r : ℝ≥0) : dyadicUp n r ≤ r + (1 / 2) ^ n := by
-  unfold dyadicUp
-  rw [div_le_iff₀ (by positivity), add_mul, div_pow, one_pow,
-    div_mul_cancel₀ _ (by positivity), mul_comm r]
-  exact (Nat.ceil_lt_add_one (by positivity)).le
-
-private theorem tendsto_dyadicUp (r : ℝ≥0) :
-    Tendsto (fun n => dyadicUp n r) atTop (𝓝 r) := by
-  have h : Tendsto (fun n : ℕ => r + (1 / 2 : ℝ≥0) ^ n) atTop (𝓝 r) := by
-    simpa using tendsto_const_nhds.add
-      (NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 1 / 2) (by norm_num))
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (le_dyadicUp · r)
-    (dyadicUp_le · r)
-
-private theorem measurable_dyadicUp (n : ℕ) : Measurable (dyadicUp n) := by
-  unfold dyadicUp
-  exact (measurable_from_nat.comp (Nat.measurable_ceil.comp
-    (measurable_const.mul measurable_id))).div_const _
-
-@[simp]
-private theorem untopA_coe (r : ℝ≥0) : (r : WithTop ℝ≥0).untopA = r :=
-  WithTop.untopD_coe _ r
-
-/-- The dyadic grid point `k / 2ⁿ`. -/
-private def grid (n k : ℕ) : ℝ≥0 := (k : ℝ≥0) / 2 ^ n
-
-private theorem grid_mono (n : ℕ) {j k : ℕ} (h : j ≤ k) : grid n j ≤ grid n k := by
-  unfold grid
-  gcongr
-
-/-- A finite time lies at or below the grid point `m / 2ⁿ` iff its dyadic index is at most
-`m`. -/
-private theorem le_grid_iff (n m : ℕ) (a : WithTop ℝ≥0) :
-    a ≤ (grid n m : WithTop ℝ≥0) ↔ a ≠ ⊤ ∧ ⌈(2 : ℝ≥0) ^ n * a.untopA⌉₊ ≤ m := by
-  induction a with
-  | top => simpa using WithTop.not_top_le_coe (grid n m)
-  | coe r =>
-    simp only [WithTop.coe_le_coe, ne_eq, WithTop.coe_ne_top, not_false_eq_true,
-      untopA_coe, true_and, Nat.ceil_le, grid]
-    rw [le_div_iff₀ (by positivity), mul_comm]
-
-/-! ### Measurability and integrability along the paths -/
 
 /-- States are read in `[0, 1]` through `Set.projIcc`, as in the Markov hypothesis. -/
 local notation "toI" => projIcc (0 : ℝ) 1 zero_le_one
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
   {X : ℝ≥0 → Ω → ℝ} {τ : Ω → WithTop ℝ≥0}
-
-private theorem measurable_uncurry (hcont : ∀ ω, Continuous fun t => X t ω)
-    (hadapt : StronglyAdapted ℱ X) : Measurable (Function.uncurry X) :=
-  measurable_uncurry_of_continuous_of_measurable hcont fun t =>
-    ((hadapt t).mono (ℱ.le t)).measurable
-
-private theorem measurable_comp_time (hX : Measurable (Function.uncurry X)) {ρ : Ω → ℝ≥0}
-    (hρ : Measurable ρ) (g : C(I, ℝ)) : Measurable fun ω => g (toI (X (ρ ω) ω)) :=
-  (g.continuous.comp continuous_projIcc).measurable.comp (hX.comp (hρ.prodMk measurable_id))
-
-private theorem integrable_comp [IsFiniteMeasure μ] {F : Ω → ℝ} (hF : Measurable F)
-    (g : C(I, ℝ)) : Integrable (fun ω => g (toI (F ω))) μ :=
-  Integrable.of_bound
-    ((g.continuous.comp continuous_projIcc).measurable.comp hF).aestronglyMeasurable
-    ‖g‖ (Eventually.of_forall fun _ => g.norm_coe_le_norm _)
-
-private theorem integrable_comp_time [IsFiniteMeasure μ] (hX : Measurable (Function.uncurry X))
-    {ρ : Ω → ℝ≥0} (hρ : Measurable ρ) (g : C(I, ℝ)) :
-    Integrable (fun ω => g (toI (X (ρ ω) ω))) μ :=
-  integrable_comp (hX.comp (hρ.prodMk measurable_id)) g
-
-private theorem stoppedValue_add_of_ne_top {ω : Ω} (hω : τ ω ≠ ⊤) (t : ℝ≥0) :
-    stoppedValue X (fun ω => τ ω + t) ω = X ((τ ω).untopA + t) ω := by
-  obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.1 hω
-  simp only [stoppedValue, ← hr, ← WithTop.coe_add, untopA_coe]
-
-/-! ### The dyadic partition of `{τ < ∞}` -/
-
-/-- The event `{τ < ∞, ⌈2ⁿ τ⌉ = k}` on which the dyadic approximation of `τ` equals `k / 2ⁿ`. -/
-private def dyadicSet (τ : Ω → WithTop ℝ≥0) (n k : ℕ) : Set Ω :=
-  {ω | τ ω ≠ ⊤ ∧ ⌈(2 : ℝ≥0) ^ n * (τ ω).untopA⌉₊ = k}
-
-private theorem measurableSet_inter_dyadicSet (hτ : IsStoppingTime ℱ τ) {A : Set Ω}
-    (hA : MeasurableSet[hτ.measurableSpace] A) (n k : ℕ) :
-    MeasurableSet[ℱ (grid n k)] (A ∩ dyadicSet τ n k) := by
-  cases k with
-  | zero =>
-    have h : A ∩ dyadicSet τ n 0 = A ∩ {ω | τ ω ≤ grid n 0} := by
-      ext ω
-      simp only [dyadicSet, mem_inter_iff, mem_ofPred_eq, le_grid_iff, Nat.le_zero]
-    rw [h]
-    exact hA.2 _
-  | succ j =>
-    have h : A ∩ dyadicSet τ n (j + 1) =
-        (A ∩ {ω | τ ω ≤ grid n (j + 1)}) ∩ {ω | τ ω ≤ grid n j}ᶜ := by
-      ext ω
-      simp only [dyadicSet, mem_inter_iff, mem_ofPred_eq, mem_compl_iff, le_grid_iff]
-      by_cases hω : τ ω = ⊤
-      · simp [hω]
-      · simp only [ne_eq, hω, not_false_eq_true, true_and]
-        constructor
-        · rintro ⟨ha, hk⟩
-          exact ⟨⟨ha, hk.le⟩, by omega⟩
-        · rintro ⟨⟨ha, hk⟩, hj⟩
-          exact ⟨ha, by omega⟩
-    rw [h]
-    exact (hA.2 _).inter ((ℱ.mono (grid_mono n j.le_succ) _ (hτ _)).compl)
-
-private theorem dyadicUp_of_mem_dyadicSet {n k : ℕ} {ω : Ω} (hω : ω ∈ dyadicSet τ n k) :
-    dyadicUp n (τ ω).untopA = grid n k := by
-  simp only [dyadicUp, grid, hω.2]
 
 /-- **Strong Markov property at a dyadic approximation.** The integrated identity holds with
 `τ` replaced by `⌈2ⁿ τ⌉ / 2ⁿ`. -/
