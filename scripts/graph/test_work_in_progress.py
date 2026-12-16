@@ -551,6 +551,24 @@ class Command(unittest.TestCase):
                 self.assertEqual(work_in_progress.main(["--output", str(out), "--tasks", str(bad)]), 1)
             self.assertFalse(out.exists())
 
+    def test_a_failure_shows_as_an_annotation_in_github_actions(self):
+        for actions, shown in (("true", "::error title=work-in-progress::50%25 done%0D%0Anext\n"), ("", "")):
+            printed = io.StringIO()
+            with mock.patch.dict(work_in_progress.os.environ, {"GITHUB_ACTIONS": actions}), \
+                    contextlib.redirect_stdout(printed):
+                work_in_progress.annotate("50% done\r\nnext")
+            self.assertEqual(printed.getvalue(), shown)
+        # A failing run says why on stderr and, in GitHub Actions, as an annotation with the same words.
+        with tempfile.TemporaryDirectory() as temp:
+            bad = Path(temp) / "in-progress.json.gz"
+            bad.write_bytes(gzip.compress(b"{}"))
+            printed, said = io.StringIO(), io.StringIO()
+            with mock.patch.dict(work_in_progress.os.environ, {"GITHUB_ACTIONS": "true"}), \
+                    contextlib.redirect_stdout(printed), contextlib.redirect_stderr(said):
+                self.assertEqual(work_in_progress.main(["--check", str(bad)]), 1)
+        message = said.getvalue().removeprefix("error: ").rstrip("\n")
+        self.assertEqual(printed.getvalue(), f"::error title=work-in-progress::{message}\n")
+
     def test_check_and_plan_from_files(self):
         progress = run(FakeGitHub([pr(1)]))
         with tempfile.TemporaryDirectory() as temp:

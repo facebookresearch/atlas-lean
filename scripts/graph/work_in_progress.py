@@ -770,6 +770,14 @@ def sync_labels(plan: object, token: str) -> int:
     return writes
 
 
+def annotate(message: str) -> None:
+    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
+    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=work-in-progress::{escaped}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tasks", metavar="FILE_OR_URL", help="tasks.json.gz (default the release asset)")
@@ -825,6 +833,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"#{entry['pr']}: " + " ".join(changes))
     except Failure as failure:
         print(f"error: {failure}", file=sys.stderr)
+        annotate(str(failure))
         return 1
     stages = {stage: sum(row["stage"] == stage for row in progress["rows"]) for stage in STAGES}
     print(f"in-progress list: {len(progress['rows'])} open, {len(progress['merged'])} merged, "
