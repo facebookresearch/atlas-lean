@@ -4,7 +4,7 @@ Let $A_n$ and $A$ be self-adjoint operators on a separable complex Hilbert space
 
 $$\|(A_n-A)u\|\le a_n\|u\|+b_n\|Au\|\qquad(u\in D(A)).$$
 
-Then $A_n$ converges to $A$ in norm resolvent sense; at $i$ the proof gives $\|R_{A_n}(i)-R_A(i)\|\le a_n+b_n$. In particular bounded self-adjoint operators converging in operator norm converge in norm resolvent sense.
+For every $n$, $\|R_{A_n}(i)-R_A(i)\|\le a_n+b_n$, hence the resolvent difference tends to zero in operator norm. For bounded self-adjoint operators one has $\|R_{A_n}(i)-R_A(i)\|\le\|A_n-A\|$.
 
 ## Depends on
 
