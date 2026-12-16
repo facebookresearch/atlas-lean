@@ -4,5 +4,5 @@ Let $\mu$ be a measure on a measurable space $X$, and suppose $f:X\to[0,\infty]$
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.exists_setLIntegral_compl_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Lebesgue/Sub.lean#L157-L164).

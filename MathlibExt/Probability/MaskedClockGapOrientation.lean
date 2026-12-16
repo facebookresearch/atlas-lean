@@ -16,7 +16,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, repeated independent finite sampling, pp. 24–25. Vadhan uses independent draws. The
-cropped gap observation, direction errors and calibration are proved here.
+cropped gap readings are defined here; the two-gap calibration is proved here.
 -/
 
 @[expose] public section

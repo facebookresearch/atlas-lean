@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Repeated application of one affine address seed
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2, Construction 3.23, pp. 64–65. Vadhan samples affine maps of a field. The repeated-map observation and its coefficient fibers are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §3.5.2, Construction 3.23, pp. 64–65. Vadhan samples affine
+maps of a field. This file checks three successive affine updates over the rationals. -/
 
 namespace IteratedAffineAddressAliasesTest
 open MathlibExt.Combinatorics.IteratedAffineAddressAliases

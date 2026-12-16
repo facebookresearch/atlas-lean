@@ -16,7 +16,7 @@ The authors note that ${!}\mathbf{L}^*$ is a conservative fragment of Morrill an
 
 ## Related topics
 
-- [Lambek grammars generate only context-free languages](../../../../TheoryOfComputation/context-free-languages/categorial-grammars/lambek-grammars-generate-context-free-languages.md): the comparison with pure Lambek grammars in §6 (pp. 15–16).
+- [Lambek grammars generate only context-free languages](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/categorial-grammars/lambek-grammars-generate-context-free-languages.md): the comparison with pure Lambek grammars in §6 (pp. 15–16).
 
 ## Sources
 
