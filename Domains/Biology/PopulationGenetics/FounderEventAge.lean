@@ -69,7 +69,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
 -- With finitely many independent Poisson processes of rate `1`, none has a point in `(0, t]`
 -- with probability `e^{-n t}`, where `n` is the number of processes.
-private theorem probReal_forall_eq_zero {ι : Type*} [Fintype ι]
+private theorem probReal_forall_eq_zero [IsProbabilityMeasure P] {ι : Type*} [Fintype ι]
     {N : ι → ℝ≥0 → Ω → ℕ} (hN : ∀ i, IsPoissonProcess (N i) 1 P)
     (hind : iIndepFun (fun i ω t ↦ N i t ω) P) (t : ℝ≥0) :
     P.real {ω | ∀ i, N i t ω = 0} = exp (-(Fintype.card ι * t)) := by

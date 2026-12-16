@@ -60,6 +60,7 @@ private theorem second_differential_zero {K L : HomologicalComplex V c}
       hL q (c.next q), Functor.map_zero, zero_comp, smul_zero]
   · exact mapBifunctor.d₂_eq_zero K L (curriedTensor V) c p q n hq
 
+omit [HasZeroObject V] in
 /-- In a preadditive monoidal category V, the native tensor of two zero-differential
 complexes in c has zero differentials. Only the actual coproduct defining that tensor
 is needed; the grading I may have infinite degree diagonals. -/

@@ -58,7 +58,7 @@ lattice points outside a ball around `c`, where the pointwise bound from
 that ball. -/
 private lemma summable_gaussianFunction {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (L : Submodule ℤ E)
-    [DiscreteTopology L] (s : ℝ) (hs : 0 < s) (c : E) :
+    [DiscreteTopology L] [IsZLattice ℝ L] (s : ℝ) (hs : 0 < s) (c : E) :
     Summable fun z : L ↦ gaussianFunction s c (z : E) := by
   have hrr : (-(Module.finrank ℤ L : ℝ) - 1) < -(Module.finrank ℤ L : ℝ) := by
     linarith
