@@ -10,9 +10,9 @@ In the form obtained from [Brennan's conjecture](brennan-area-integrability.md) 
 
 ## Remarks
 
-**The source's formulation.** Bertilsson: "Brennan [Bre78] originally formulated it as an estimate for conformal maps $\varphi$ mapping some domain $\Omega$ onto the unit disc: $\iint_\Omega|\varphi'|^q\,dA<\infty$ (1.13) for $\frac43<q<4$." and "By a change of variables (1.13) can be written in terms of $f=\varphi^{-1}$: $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$. (1.14)" (Section 1.1).
+**The source's formulation.** Bertilsson (Section 1.1): Brennan's original version [Bre78] concerns a conformal map $\varphi$ of a domain $\Omega$ onto the unit disc, $\iint_\Omega|\varphi'|^q\,dA<\infty$ (1.13) for $\frac43<q<4$; the change of variables to $f=\varphi^{-1}$ turns (1.13) into $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$ (1.14).
 
-**Known results.** In Bertilsson's words (Section 1.1), for the integral (1.14): "When $f$ is a Koebe function, and $q\le\frac43$ or $q\ge4$, this integral diverges. It follows from Feng's and MacGregor's result (1.6) and the distortion estimate (1.2) that the integral is finite if $\frac43<q<3$. Using a harmonic measure argument of Carleson, Brennan increased the upper bound to $3+\varepsilon$. It follows from Pommerenke's estimate (1.10) that (1.14) holds for $\frac43<q<3.399$."
+**Known results.** Bertilsson (Section 1.1), for the integral (1.14): for a Koebe function it diverges when $q\le\frac43$ or $q\ge4$; Feng and MacGregor's result (1.6) with the distortion estimate (1.2) makes it finite for $\frac43<q<3$; Carleson's harmonic-measure argument let Brennan push the upper limit to $3+\varepsilon$; and Pommerenke's estimate (1.10) yields (1.14) for $\frac43<q<3.399$.
 
 **Unrefereed claims.** The unrefereed claims of a proof of Brennan's conjecture are quoted on [Brennan's conjecture](brennan-area-integrability.md).
 
