@@ -120,20 +120,19 @@ lemma isSheaf_hom (T : Scheme.{u}) :
 
 end Etale
 
-/-- **The small étale site is subcanonical.** Let `X` be a scheme.
+/-- **The small étale site is subcanonical.** Let $X$ be a scheme.
 
 1. The étale topology on the category of schemes is subcanonical: every representable presheaf
-   `Hom(-, T)` is a sheaf.
-2. The small étale topology on the category of schemes étale over `X` is subcanonical.
-3. For every scheme `T` over `X`, the presheaf `U ↦ Hom_X(U, T)` on the small étale site of `X`
-   is a sheaf; and for every scheme `T`, so is `U ↦ Hom(U, T)`.
+   $\operatorname{Hom}(-, T)$ is a sheaf.
+2. The small étale topology on the category $X_{\mathrm{et}}$ of schemes étale over $X$ is
+   subcanonical.
+3. For every scheme $T$ over $X$, the presheaf $U \mapsto \operatorname{Hom}_X(U, T)$ on
+   $X_{\mathrm{et}}$ is a sheaf; and for every scheme $T$, so is
+   $U \mapsto \operatorname{Hom}(U, T)$.
 
 Source: the Stacks Project, Lemma 35.13.7 (Tag 023Q) and Lemma 59.15.8 (Tag 03O3), that
 representable presheaves on schemes satisfy the sheaf condition for the fpqc topology, and
-Section 34.4 (Tag 0214), the étale topology. The three items are derived here: item 1 from the
-étale topology being coarser than the pro-étale topology, which Mathlib proves subcanonical, and
-items 2 and 3 by restricting along the fully faithful, continuous inclusion of the small étale
-site into schemes over `X`. -/
+Section 34.4 (Tag 0214), the étale topology. The three items are derived from these here. -/
 theorem smallEtaleSite_subcanonical :
     etaleTopology.{u}.Subcanonical ∧ X.smallEtaleTopology.Subcanonical ∧
       (∀ T : Over X,
