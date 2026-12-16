@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Framework.Negligible
 public import CSLibExt.Crypto.Protocols.Commitment.SomewhereStatisticallyBindingHash
+import CSLibExt.Privacy.HypothesisTesting
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -53,10 +54,6 @@ length does not make openings local.
 namespace Cslib.Crypto.Protocols.Commitment.SomewhereStatisticallyBindingHash.Tests
 
 open Cslib.Crypto.Framework
-
-private theorem toOuterMeasure_ne_top {α : Type*} (p : PMF α) (s : Set α) :
-    p.toOuterMeasure s ≠ ⊤ :=
-  (p.toOuterMeasure_apply s) ▸ p.tsum_coe_indicator_ne_top s
 
 /-! ### A hash that binds the position its key names -/
 
@@ -359,7 +356,8 @@ theorem somewhereStatisticallyBinding_rareGen :
   intro N i _
   refine negligibleAdv_one_div_two_pow.mono fun n => ?_
   rw [← toReal_toOuterMeasure_rareGen_none n (N n) (i n)]
-  refine ENNReal.toReal_mono (toOuterMeasure_ne_top _ _) (PMF.toOuterMeasure_mono _ ?_)
+  refine ENNReal.toReal_mono (CSLibExt.Privacy.HypothesisTesting.toOuterMeasure_ne_top _ _ _)
+    (PMF.toOuterMeasure_mono _ ?_)
   rintro (_ | j) ⟨hk, hsupp⟩
   · exact Set.mem_singleton _
   · obtain rfl := eq_of_some_mem_support_rareGen hsupp
