@@ -62,13 +62,22 @@ $Au=B(x - u)$. The dagger denotes the Moore–Penrose inverse; $A+B$ need not be
 Source: W. N. Anderson, Jr. and R. J. Duffin, *Series and parallel addition of matrices*,
 Journal of Mathematical Analysis and Applications 26 (1969), 576–594, abstract, p. 576,
 doi:10.1016/0022-247X(69)90200-5
-(https://www.sciencedirect.com/science/article/pii/0022247X69902005), for the matrix formula.
+(https://www.sciencedirect.com/science/article/pii/0022247X69902005), for the matrix formula;
+Lemma 18 of the same paper, for the split infimum, as attributed by Hansen below (not read;
+unverified).
+
+Source: F. Hansen, *A note on the parallel sum*, Linear Algebra and its Applications 636
+(2022), 69–76, doi:10.1016/j.laa.2021.11.013, §1, (1), p. 1, and §2, pp. 2–3 of
+arXiv:2107.07935v3 (https://arxiv.org/pdf/2107.07935v3#page=2), for the split infimum and,
+when $A$ and $B$ are positive definite, the minimizer $(A+B)^{-1}Bx$ and the balance condition
+$Au=B(x - u)$ for a critical point.
 
 Source: Zs. Tarcsay, *On the parallel sum of positive operators, forms, and functionals*,
 Acta Mathematica Hungarica 147 (2015), 408–426, doi:10.1007/s10474-015-0533-6,
 §1, (1.1), p. 1 of arXiv:1501.01922v1 (https://arxiv.org/pdf/1501.01922v1), for the split
-infimum on a complex Hilbert space. The attained real finite-dimensional formula, the explicit
-minimizer, and the condition on all minimizers are derived here. -/
+infimum on a complex Hilbert space. The positive semidefinite case, where $A+B$ may be
+singular, with the Moore–Penrose minimizer, its attainment, and the balance condition for
+every minimizer, is derived here. -/
 theorem isLeast_parallelSum_energy {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℝ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) (x : ι → ℝ) :
     let E := fun u : ι → ℝ ↦ u ⬝ᵥ A *ᵥ u + (x - u) ⬝ᵥ B *ᵥ (x - u)
