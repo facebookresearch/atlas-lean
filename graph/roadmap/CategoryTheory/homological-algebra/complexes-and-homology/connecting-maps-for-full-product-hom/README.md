@@ -10,7 +10,7 @@
 - [Hom Cycles Connecting](hom-cycles-connecting.md)
 - [Hom Cycles Connecting naturality](hom-cycles-connecting-naturality.md)
 - [Hom Cycles Boundary Cycles Map](hom-cycles-boundary-cycles-map.md)
-- [Hom Cycles Boundary Cycles Map i](hom-cycles-boundary-cycles-map-i.md)
+- [Lift into cycles of a homological complex composes with the cycle inclusion](hom-cycles-boundary-cycles-map-i.md)
 - [Hom Cycles Connecting homologyπ](hom-cycles-connecting-homology.md)
 - [Hom Cycles Boundary Cycles Map component](hom-cycles-boundary-cycles-map-component.md)
 - [Hom Cycles Connecting product Square](hom-cycles-connecting-product-square.md)

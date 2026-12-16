@@ -84,11 +84,4 @@ def mixedDegree (D : DegreeData X d L) : ℤ := by
 def rationalMixedDegree (D : DegreeData X d L) (denominator : Fin d → ℕ+) : ℝ :=
   (mixedDegree D : ℝ) / ∏ i : Fin d, (denominator i : ℝ)
 
-omit [FourierMukai.HasDerivedPullbacks] [FourierMukai.HasDerivedPushforwards]
-  [∀ R : CommRingCat.{0}, PreservesFiniteLimits (tilde.functor R)] in
-/-- No zero denominator is permitted in a rational model coefficient. -/
-theorem denominator_pos (denominator : Fin d → ℕ+) :
-    0 < ∏ i : Fin d, (denominator i : ℝ) := by
-  exact Finset.prod_pos (fun i _hi ↦ by exact_mod_cast (denominator i).pos)
-
 end MathlibExt.AlgebraicGeometry.ModelIntersectionDegrees

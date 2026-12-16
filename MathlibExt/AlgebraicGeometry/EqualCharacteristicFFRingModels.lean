@@ -240,13 +240,6 @@ def fieldCoefficients (P : RationalPresentation p k C S) :
       rw [PowerSeries.map_X]
       exact (chartPunctures_unit p k C S P).1)
 
-/-- Every original k[[t]] coefficient has its source-normalized rational-chart image. -/
-theorem fieldCoefficients_integral (P : RationalPresentation p k C S)
-    (f : IntegralCoefficients k) :
-    fieldCoefficients p k C S P (integralEmbedding k f) =
-      chartCoefficient p k C S P (integralCoefficients p k C S f) := by
-  exact IsLocalization.Away.lift_eq _ _ _
-
 /-- The chart topology uses the original completed-definition ideal filtration. -/
 def chartNeighbourhood (P : RationalPresentation p k C S) (n : ℕ) :
     Set (ChartRing p k C S P) :=

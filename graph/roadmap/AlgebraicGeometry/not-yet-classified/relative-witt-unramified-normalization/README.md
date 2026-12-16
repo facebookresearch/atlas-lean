@@ -5,7 +5,7 @@
 - [Integral Equiv coefficient](integral-equiv-coefficient.md)
 - [Integral Equiv naturality](integral-equiv-naturality.md)
 - [Rational Equiv](rational-equiv.md)
-- [Rational Equiv unit](rational-equiv-unit.md)
+- [Induced ring equivalence of localizations commutes with localization maps](rational-equiv-unit.md)
 - [Direct Rational Map](direct-rational-map.md)
 - [Direct Rational Map unit](direct-rational-map-unit.md)
 - [Rational Equiv naturality](rational-equiv-naturality.md)

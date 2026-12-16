@@ -66,11 +66,6 @@ def identity (X : Scheme.{u}) [HasInverseImage (𝟙 X)] :
     monoidPullback (𝟙 X) ≅ 𝟭 (MonoidSheaf X) :=
   Adjunction.leftAdjointUniq (identityAdjunction X) (Adjunction.id)
 
-/-- Its actual generator equation is the native adjunction-unit equation. -/
-theorem identity_unit (X : Scheme.{u}) [HasInverseImage (𝟙 X)] (A : MonoidSheaf X) :
-    (identityAdjunction X).unit.app A ≫ (identity X).hom.app A = 𝟙 A := by
-  exact Adjunction.unit_leftAdjointUniq_hom_app (identityAdjunction X) Adjunction.id A
-
 /-- The composed adjunction uses the actual native direct-image comparison. -/
 def compositionAdjunction {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [HasInverseImage f] [HasInverseImage g] [HasInverseImage (f ≫ g)] :

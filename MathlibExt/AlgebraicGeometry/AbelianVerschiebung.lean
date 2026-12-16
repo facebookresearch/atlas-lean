@@ -50,12 +50,6 @@ def multiplication (n : ℕ) : A ⟶ A := by
   letI : CommGroup (A ⟶ A) := CategoryTheory.Hom.commGroup
   exact (𝟙 A) ^ n
 
-omit [Fact p.Prime] [IsCommMonObj A] in
-/-- Multiplication acts by the nth group power on every test-scheme point. -/
-theorem multiplication_test (n : ℕ) (T : PrimeFieldScheme p) (f : T ⟶ A) :
-    f ≫ multiplication A n = f ^ n := by
-  simpa [multiplication] using (MonObj.comp_pow (𝟙 A) n f)
-
 /-- The actual identity section of the group scheme. -/
 abbrev identitySection : (𝟙_ (PrimeFieldScheme p)).left ⟶ A.left :=
   (η[A]).left

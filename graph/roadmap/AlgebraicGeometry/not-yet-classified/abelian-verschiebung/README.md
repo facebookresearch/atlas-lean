@@ -2,7 +2,7 @@
 
 - [Prime Field Scheme](prime-field-scheme.md)
 - [Multiplication](multiplication.md)
-- [Multiplication test](multiplication-test.md)
+- [Precomposition commutes with pointwise powers into a monoid object](multiplication-test.md)
 - [Identity Section](identity-section.md)
 - [Torsion](torsion.md)
 - [Frobenius Kernel](frobenius-kernel.md)

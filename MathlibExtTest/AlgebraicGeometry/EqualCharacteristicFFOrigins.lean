@@ -37,7 +37,6 @@ private theorem first_uniformizer_coefficient (p : ℕ) [Fact p.Prime]
 #print axioms coefficientFrobenius_scalar
 #print axioms frobenius_integralCoefficients
 #print axioms chartPunctures_unit
-#print axioms fieldCoefficients_integral
 #print axioms restrict_comp
 #print axioms EqualCharacteristicFFSheafModels.invariant_frobenius
 #print axioms EqualCharacteristicFFAnalyticModels.quotient_point_square

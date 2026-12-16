@@ -26,7 +26,7 @@
 - [Chart Punctures unit](chart-punctures-unit.md)
 - [Integer Coefficients](integer-coefficients.md)
 - [Field Coefficients](field-coefficients.md)
-- [Field Coefficients integral](field-coefficients-integral.md)
+- [Lifted ring homomorphism from a localization away from an element](field-coefficients-integral.md)
 - [Chart Neighbourhood](chart-neighbourhood.md)
 - [Rational Restrictions](rational-restrictions.md)
 - [Restrict id](restrict-id.md)

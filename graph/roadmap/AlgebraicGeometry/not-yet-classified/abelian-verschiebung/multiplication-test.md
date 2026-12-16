@@ -1,3 +1,5 @@
-# Multiplication test
+# Precomposition commutes with pointwise powers into a monoid object
 
-Multiplication acts by the nth group power on every test-scheme point.
+Let $C$ be a Cartesian monoidal category, $M$ a monoid object in $C$, $f \colon X \to M$ and
+$h \colon Y \to X$ morphisms in $C$, and $n \in \mathbb{N}$. Then
+$h \circ f^n = (h \circ f)^n$ in the pointwise monoid of morphisms $Y \to M$.

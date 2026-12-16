@@ -32,7 +32,8 @@ private theorem coefficient_square (p : ℕ) [Fact p.Prime] (k : Type) [CommRing
         (algebraMap _ _ (coefficient p k (WittVector p k) R b))) =
       algebraMap (WittVector p S.obj) (Localization.Away (p : WittVector p S.obj))
         (wittScalars p k S b) := by
-  rw [rationalMap_unit, rationalEquiv_unit, integralMap_coefficient, integralEquiv_coefficient]
+  rw [rationalMap_unit, rationalEquiv, IsLocalization.ringEquivOfRingEquiv_eq,
+    integralMap_coefficient, integralEquiv_coefficient]
 
 #print axioms coefficient_square
 #print axioms integralEquiv_tensor

@@ -108,14 +108,6 @@ def rationalEquiv (R : PerfectAlgebra p k) :
       (p : WittVector p R.obj)
     simp only [map_natCast])
 
-/-- The rational equivalence extends the original integral tensor equivalence. -/
-theorem rationalEquiv_unit (R : PerfectAlgebra p k)
-    (a : Integral p k (WittVector p k) R) :
-    rationalEquiv p k R (algebraMap _ _ a) =
-      algebraMap _ _ (integralEquiv p k R a) := by
-  unfold rationalEquiv
-  exact IsLocalization.ringEquivOfRingEquiv_eq _ _
-
 /-- The direct W(R)[1/p] map is the actual localized Witt-vector map. -/
 def directRationalMap {R S : PerfectAlgebra p k} (f : R ⟶ S) :
     Localization.Away (p : WittVector p R.obj) →+*
@@ -153,7 +145,8 @@ theorem rationalEquiv_naturality {R S : PerfectAlgebra p k} (f : R ⟶ S)
     change rationalEquiv p k S
       (rationalMap p k (WittVector p k) (p : WittVector p k) f (algebraMap _ _ b)) =
         directRationalMap p k f (rationalEquiv p k R (algebraMap _ _ b))
-    rw [rationalMap_unit, rationalEquiv_unit, rationalEquiv_unit, directRationalMap_unit]
+    rw [rationalMap_unit, rationalEquiv, IsLocalization.ringEquivOfRingEquiv_eq,
+      rationalEquiv, IsLocalization.ringEquivOfRingEquiv_eq, directRationalMap_unit]
     exact congrArg (algebraMap (WittVector p S.obj) _)
       (integralEquiv_naturality p k f b)
   exact RingHom.congr_fun h a

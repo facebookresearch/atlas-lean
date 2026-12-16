@@ -4,7 +4,7 @@
 - [Pushforward Composition](pushforward-composition.md)
 - [Identity Adjunction](identity-adjunction.md)
 - [Identity](identity.md)
-- [Identity unit](identity-unit.md)
+- [Unit compatibility of the canonical isomorphism between two left adjoints](identity-unit.md)
 - [Composition Adjunction](composition-adjunction.md)
 - [Composition](composition.md)
 - [Composition unit](composition-unit.md)

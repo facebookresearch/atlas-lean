@@ -5,4 +5,4 @@
 - [Degree Data](degree-data.md)
 - [Mixed Degree](mixed-degree.md)
 - [Rational Mixed Degree](rational-mixed-degree.md)
-- [Denominator pos](denominator-pos.md)
+- [Positivity of a finite product of positive elements](denominator-pos.md)

@@ -477,15 +477,6 @@ def homCyclesBoundaryCyclesMap (P : ChainComplex C ℤ) (Q : CochainComplex C �
       (ComplexShape.up_mk (n + 1) (n + 2) (by omega)))
     (by exact homCyclesBoundaryOperator_cycle P Q n)
 
-/-- Its cycle inclusion is the full-product boundary operator. -/
-@[reassoc]
-lemma homCyclesBoundaryCyclesMap_i (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ) (n : ℤ) :
-    homCyclesBoundaryCyclesMap P Q n ≫
-        (homCochainComplex (outgoingImageZeroComplex P) Q).iCycles (n + 1) =
-      (homCochainComplex (cyclesZeroComplex P) Q).iCycles n ≫ homCyclesBoundaryOperator P Q n := by
-  unfold homCyclesBoundaryCyclesMap
-  exact HomologicalComplex.liftCycles_i _ _ _ _ _
-
 private def homCyclesPoint (P : ChainComplex C ℤ)
     (hI : ∀ p, Projective (Abelian.image (P.d p (p - 1)))) (p : ℤ) :
     (cyclesImageSequence P p ((ComplexShape.down ℤ).next p)).Splitting := by
@@ -739,7 +730,7 @@ lemma homCyclesBoundaryCyclesMap_component (P : ChainComplex C ℤ) (Q : Cochain
   let β : CochainComplex.HomComplex.Cochain
       ((cochainComplexEquivalence C).functor.obj (outgoingImageZeroComplex P)) Q (n + 1) :=
     ιF.hom (k.hom z)
-  have hPack : k ≫ ιF = ιG ≫ b := homCyclesBoundaryCyclesMap_i P Q n
+  have hPack : k ≫ ιF = ιG ≫ b := HomologicalComplex.liftCycles_i _ _ _ _ _
   have hValue : β = b.hom γ :=
     (AddCommGrpCat.comp_apply k ιF z).symm.trans
       ((ConcreteCategory.congr_hom hPack z).trans (AddCommGrpCat.comp_apply ιG b z))
