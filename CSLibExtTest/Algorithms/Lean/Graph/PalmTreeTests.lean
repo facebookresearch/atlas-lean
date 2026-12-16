@@ -15,11 +15,11 @@ import Mathlib.Tactic.FinCases
 # Tests for palm trees
 
 A triangle searched from `0`, with tree arcs `0 → 1 → 2` and the frond `2 ⇢ 0`, is a palm tree;
-so is a tree arc `0 → 1` with the frond `1 ⇢ 0` against it, and a single vertex whose loop is a
-frond (a frond to the vertex itself, along zero tree arcs). Three non-examples each break one
-condition: a frond to a vertex that is not an ancestor, tree arcs that form a directed cycle (no
-root), and tree arcs that have a root and give every other vertex one parent but leave the
-vertices disconnected.
+so is a tree arc `0 → 1` with the frond `1 ⇢ 0` against it, and a single vertex with no arcs.
+Four non-examples each break one condition: a loop, even one that the frond condition would
+accept (a frond to the vertex itself, along zero tree arcs); a frond to a vertex that is not an
+ancestor; tree arcs that form a directed cycle (no root); and tree arcs that have a root and give
+every other vertex one parent but leave the vertices disconnected.
 -/
 
 set_option autoImplicit false
@@ -50,6 +50,9 @@ private theorem pathArcs_reachable (v : Fin 3) :
 
 /-- The triangle with tree arcs `0 → 1 → 2` and frond `2 ⇢ 0` is a palm tree. -/
 example : IsPalmTree triangle pathArcs triangleFrond where
+  loopless := by
+    intro v
+    fin_cases v <;> simp [triangle]
   adj_iff := by
     intro v w
     fin_cases v <;> fin_cases w <;> simp [triangle, ParentRel, pathArcs, triangleFrond]
@@ -74,6 +77,7 @@ example : IsPalmTree triangle pathArcs triangleFrond where
 and `1`, and it is a palm tree. -/
 example : IsPalmTree (⟨fun v w => v ≠ w⟩ : Digraph (Fin 2)) [(1, 0)] (fun v w => v = 1 ∧ w = 0)
     where
+  loopless := fun _ h => h rfl
   adj_iff := by
     intro v w
     fin_cases v <;> fin_cases w <;> simp [ParentRel]
@@ -98,18 +102,24 @@ example : IsPalmTree (⟨fun v w => v ≠ w⟩ : Digraph (Fin 2)) [(1, 0)] (fun 
     rintro v w ⟨rfl, rfl⟩
     exact .single (by simp [ParentRel])
 
-/-! ### A single vertex whose loop is a frond -/
+/-! ### A single vertex -/
 
-/-- One vertex, no tree arcs, and a loop that is a frond: a palm tree, the frond reaching its
-head along zero tree arcs. -/
-example : IsPalmTree (⟨fun _ _ => True⟩ : Digraph Unit) [] (fun _ _ => True) where
+/-- One vertex, no tree arcs and no fronds: a palm tree whose root is the vertex. -/
+example : IsPalmTree (⟨fun _ _ => False⟩ : Digraph Unit) [] (fun _ _ => False) where
+  loopless := fun _ h => h
   adj_iff := by simp [ParentRel]
-  not_frond_of_parentRel := by simp [ParentRel]
+  not_frond_of_parentRel := by simp
   preconnected := fun x y => by rw [Subsingleton.elim x y]
   exists_root := ⟨(), by simp [ParentRel], fun v hv => absurd (Subsingleton.elim v ()) hv⟩
-  treeAncestor_of_frond := fun v w _ => by rw [Subsingleton.elim w v]; exact .refl
+  treeAncestor_of_frond := fun _ _ h => h.elim
 
 /-! ### Non-examples -/
+
+/-- A loop at the only vertex rules out a palm tree, whatever the tree arcs and fronds, although
+as a frond it would lead to an ancestor of its tail, along zero tree arcs. -/
+example (A : List (Unit × Unit)) (F : Unit → Unit → Prop) :
+    ¬ IsPalmTree (⟨fun _ _ => True⟩ : Digraph Unit) A F :=
+  fun h => h.loopless () trivial
 
 private def starArcs : List (Fin 3 × Fin 3) := [(1, 0), (2, 0)]
 
