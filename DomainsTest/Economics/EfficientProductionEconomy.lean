@@ -11,7 +11,6 @@ module
 import Domains.Economics.EfficientProductionEconomy
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for the efficient production economy

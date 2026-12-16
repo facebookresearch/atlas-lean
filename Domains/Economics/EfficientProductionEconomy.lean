@@ -27,13 +27,13 @@ economies whose selected allocations are efficient.
 ## Implementation notes
 
 The declarations keep the namespace `WantedExt.Economics` in which they were stated, so their full
-names are unchanged. The type is the stated subtype itself, so the defining equation holds by
-`rfl`.
+names match the wanted statement's page. The type is the stated subtype itself, so the defining
+equation holds by `rfl`.
 
 ## References
 
 * [D. R. Baqaee and E. Farhi, *The Macroeconomic Impact of Microeconomic Shocks: Beyond Hulten's
-  Theorem* (§2, pp. 6–7)][baqaee2017hulten]: the framework, in the working paper of June 2017.
+  Theorem* (§2, pp. 6–8)][baqaee2017hulten]: the framework, in the working paper of June 2017.
 -/
 
 set_option autoImplicit false
