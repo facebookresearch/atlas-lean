@@ -22,9 +22,9 @@ with the branch taking $\mathrm{Im}\ge0$ when the radicand is negative. The inci
 
 4. (Normal incidence) For $p=0$ there is no mode conversion, $R_{PS}=T_{PS}=0$, and with impedances $Z_j=\rho_j\alpha_j$,
 
-$$R_{PP}=\frac{Z_2-Z_1}{Z_2+Z_1},\qquad T_{PP}=\frac{2Z_1}{Z_1+Z_2},\qquad R_{PP}^2+\frac{Z_2}{Z_1}T_{PP}^2=1.$$
+    $$R_{PP}=\frac{Z_2-Z_1}{Z_2+Z_1},\qquad T_{PP}=\frac{2Z_1}{Z_1+Z_2},\qquad R_{PP}^2+\frac{Z_2}{Z_1}T_{PP}^2=1.$$
 
-The same conclusions hold, with the obvious changes, for an incident SV wave. For an incident SH wave the problem decouples into a $2\times2$ system.
+5. (Other incident waves) The same conclusions hold, with the obvious changes, for an incident SV wave. For an incident SH wave the problem decouples into a $2\times2$ system.
 
 ## Depends on
 
@@ -40,6 +40,6 @@ The same conclusions hold, with the obvious changes, for an incident SV wave. Fo
 
 ## Sources
 
-- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications, Philosophical Magazine (1899), pp. 64-97, [DOI:10.1080/14786449908621305](https://doi.org/10.1080/14786449908621305).
-- K. Zoeppritz, Erdbebenwellen VII. VIIb. Über Reflexion und Durchgang seismischer Wellen durch Unstetigkeitsflächen, Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse (1919).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications, *Philosophical Magazine* (5) 48 (1899), pp. 64–97, [DOI:10.1080/14786449908621305](https://doi.org/10.1080/14786449908621305), for items 1 to 3 (not read; unverified).
+- K. Zoeppritz, Erdbebenwellen VII. VIIb. Über Reflexion und Durchgang seismischer Wellen durch Unstetigkeitsflächen, *Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1919), pp. 66–84, for items 1 and 2 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §5.2.1, p. 128, and §5.2.4, pp. 139–145, for items 1, 2, 4 and 5, §5.2.5, pp. 145–147, for item 3, and §5.2.3, pp. 136–139, for the SH case in item 5 (not read; unverified).

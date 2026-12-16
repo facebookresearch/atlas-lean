@@ -20,9 +20,9 @@ with $\nabla_1$ the surface gradient on the unit sphere. A toroidal multiplet ha
 
 2. (Ellipticity and second-order rotation) Let the Earth also have a small hydrostatic ellipticity of figure $\varepsilon(r)$ consistent with $\Omega$. To first order in $\varepsilon$ and second order in $\Omega$, a multiplet isolated in this sense from every multiplet coupled to it by rotation or ellipticity splits as
 
-$$\omega_m=\omega_0\,(1+\mathsf a+\mathsf b\,m+\mathsf c\,m^2),\qquad m=-l,\dots,l,$$
+    $$\omega_m=\omega_0\,(1+\mathsf a+\mathsf b\,m+\mathsf c\,m^2),\qquad m=-l,\dots,l,$$
 
-where $\mathsf b=\beta\Omega/\omega_0$. The constants $\mathsf a$ and $\mathsf c$ are linear combinations of $\Omega^2/\omega_0^2$ and of radial integrals of $\varepsilon(r)$ against quadratic expressions in the eigenfunctions $U,V$ (or $W$) and their derivatives. In particular the ellipticity contribution is symmetric under $m\mapsto-m$, so without rotation the singlets $\pm m$ stay degenerate.
+    where $\mathsf b=\beta\Omega/\omega_0$. The constants $\mathsf a$ and $\mathsf c$ are linear combinations of $\Omega^2/\omega_0^2$ and of radial integrals of $\varepsilon(r)$ against quadratic expressions in the eigenfunctions $U,V$ (or $W$) and their derivatives. In particular the ellipticity contribution is symmetric under $m\mapsto-m$, so without rotation the singlets $\pm m$ stay degenerate.
 
 ## Depends on
 
@@ -35,6 +35,6 @@ where $\mathsf b=\beta\Omega/\omega_0$. The constants $\mathsf a$ and $\mathsf c
 
 ## Sources
 
-- G. Backus and F. Gilbert, The rotational splitting of the free oscillations of the Earth, Proceedings of the National Academy of Sciences of the USA (1961), pp. 362-371, [DOI:10.1073/pnas.47.3.362](https://doi.org/10.1073/pnas.47.3.362).
-- F. A. Dahlen, The normal modes of a rotating, elliptical Earth, Geophysical Journal of the Royal Astronomical Society (1968), pp. 329-367, [DOI:10.1111/j.1365-246x.1968.tb00229.x](https://doi.org/10.1111/j.1365-246x.1968.tb00229.x).
-- F. A. Dahlen and J. Tromp, *Theoretical Global Seismology*, Princeton University Press (1998), [DOI:10.1515/9780691216157](https://doi.org/10.1515/9780691216157).
+- G. Backus and F. Gilbert, The rotational splitting of the free oscillations of the Earth, *Proceedings of the National Academy of Sciences of the USA* 47 (1961), pp. 362–371, [DOI:10.1073/pnas.47.3.362](https://doi.org/10.1073/pnas.47.3.362), for item 1 (not read; unverified).
+- F. A. Dahlen, The normal modes of a rotating, elliptical Earth, *Geophysical Journal of the Royal Astronomical Society* 16 (1968), pp. 329–367, [DOI:10.1111/j.1365-246x.1968.tb00229.x](https://doi.org/10.1111/j.1365-246x.1968.tb00229.x), for item 2 (not read; unverified).
+- F. A. Dahlen and J. Tromp, *Theoretical Global Seismology*, Princeton University Press (1998), [DOI:10.1515/9780691216157](https://doi.org/10.1515/9780691216157), §14.1, pp. 597–603, and §14.2, pp. 604–642, for items 1 and 2 (not read; unverified).

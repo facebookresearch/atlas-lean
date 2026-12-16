@@ -18,15 +18,9 @@ Then:
 
 3. (Herglotz–Wiechert form) If in addition $\Delta$ is strictly decreasing and $C^1$ on $(\eta(r_0),\eta(R))$ with $\Delta(p)\to0$ as $p\to\eta(R)$, let $p(\Delta)$ denote its inverse. Then for every $\Delta_1$ in the range of $\Delta$, with $p_1=p(\Delta_1)$,
 
-$$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{0}^{\Delta_1}\cosh^{-1}\!\left(\frac{p(\Delta)}{p_1}\right)d\Delta.$$
+    $$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{0}^{\Delta_1}\cosh^{-1}\!\left(\frac{p(\Delta)}{p_1}\right)d\Delta.$$
 
-Consequently the travel-time curve $T(\Delta)$ determines $v$ uniquely on $[r_0,R]$.
-
-The identity in item 2 follows by inserting the formula for $\Delta(p)$, exchanging the order of integration and using
-
-$$\int_{p_1}^{\eta}\frac{p\,dp}{\sqrt{\eta^2-p^2}\sqrt{p^2-p_1^2}}=\frac{\pi}{2}\quad\text{for}\quad\eta>p_1;$$
-
-item 3 follows from item 2 by integration by parts, since $\frac{d}{dp}\cosh^{-1}(p/p_1)=(p^2-p_1^2)^{-1/2}$.
+    Consequently the travel-time curve $T(\Delta)$ determines $v$ uniquely on $[r_0,R]$.
 
 ## Depends on
 
@@ -38,6 +32,6 @@ item 3 follows from item 2 by integration by parts, since $\frac{d}{dp}\cosh^{-1
 
 ## Sources
 
-- G. Herglotz, Über das Benndorfsche Problem der Fortpflanzungsgeschwindigkeit der Erdbebenstrahlen, Physikalische Zeitschrift (1907).
-- E. Wiechert and K. Zoeppritz, Über Erdbebenwellen, Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse (1907).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- G. Herglotz, Über das Benndorfsche Problem der Fortpflanzungsgeschwindigkeit der Erdbebenstrahlen, *Physikalische Zeitschrift* 8 (1907), pp. 145–147, for items 2 and 3 (not read; unverified).
+- E. Wiechert and K. Zoeppritz, Über Erdbebenwellen, *Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1907), pp. 415–549, for items 2 and 3 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §9.3, pp. 407–413, for item 1, and §9.4.1 with Box 9.3, pp. 414–423, for items 2 and 3 (not read; unverified).

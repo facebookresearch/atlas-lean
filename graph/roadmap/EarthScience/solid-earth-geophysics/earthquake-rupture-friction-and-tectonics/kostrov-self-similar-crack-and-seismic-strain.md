@@ -12,13 +12,13 @@ Let a homogeneous isotropic elastic whole space have shear modulus $\mu>0$ and S
 
 2. (Strain summation) Let $V$ be a region of volume $|V|$, and let earthquakes $n=1,\dots,N$ occur on fault surfaces $\Sigma_n\subset V$ with tangential slip $[u]^{(n)}$ and normals $\nu^{(n)}$, with moment tensors
 
-$$M^{(n)}_{ij}=\mu\int_{\Sigma_n}\big([u_i]^{(n)}\nu^{(n)}_j+[u_j]^{(n)}\nu^{(n)}_i\big)\,d\Sigma.$$
+    $$M^{(n)}_{ij}=\mu\int_{\Sigma_n}\big([u_i]^{(n)}\nu^{(n)}_j+[u_j]^{(n)}\nu^{(n)}_i\big)\,d\Sigma.$$
 
-The average inelastic (seismic) strain they produce in $V$ is
+    The average inelastic (seismic) strain they produce in $V$ is
 
-$$\bar\varepsilon_{ij}=\frac{1}{2\mu|V|}\sum_{n=1}^{N}M^{(n)}_{ij}.$$
+    $$\bar\varepsilon_{ij}=\frac{1}{2\mu|V|}\sum_{n=1}^{N}M^{(n)}_{ij}.$$
 
-If the earthquakes span a time interval of length $T$, the average seismic strain rate is $\bar\varepsilon_{ij}/T$. The tensor $\bar\varepsilon$ is trace-free, so seismic slip on faults produces no volume change.
+    If the earthquakes span a time interval of length $T$, the average seismic strain rate is $\bar\varepsilon_{ij}/T$. The tensor $\bar\varepsilon$ is trace-free, so seismic slip on faults produces no volume change.
 
 ## Depends on
 
@@ -33,6 +33,6 @@ If the earthquakes span a time interval of length $T$, the average seismic strai
 
 ## Sources
 
-- B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, Journal of Applied Mathematics and Mechanics (1964), pp. 1077-1087, [DOI:10.1016/0021-8928(64)90010-3](https://doi.org/10.1016/0021-8928(64)90010-3).
-- B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, Izvestiya, Academy of Sciences of the USSR, Physics of the Solid Earth (1974), pp. A4, [DOI:10.1016/0148-9062(76)90256-4](https://doi.org/10.1016/0148-9062(76)90256-4).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, *Journal of Applied Mathematics and Mechanics* 28 (1964), pp. 1077–1087, [DOI:10.1016/0021-8928(64)90010-3](https://doi.org/10.1016/0021-8928(64)90010-3), for item 1 (not read; unverified).
+- B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, *Izvestiya, Academy of Sciences, USSR, Physics of the Solid Earth* 1 (1974), pp. 13–21, for item 2 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §11.1, pp. 539–565, for item 1 (not read; unverified).

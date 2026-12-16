@@ -22,13 +22,13 @@ Then:
 
 3. (Corrected inversion beneath waveguides) For every admissible $p_1$,
 
-$$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{p_1}^{\eta(R)}\frac{\Delta(p)\,dp}{\sqrt{p^2-p_1^2}}+\sum_{k:\,q_k>p_1}C_k(p_1),$$
+    $$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{p_1}^{\eta(R)}\frac{\Delta(p)\,dp}{\sqrt{p^2-p_1^2}}+\sum_{k:\,q_k>p_1}C_k(p_1),$$
 
-where
+    where
 
-$$C_k(p_1)=\int_{a_k}^{b_k}\left[1-\frac{2}{\pi}\arcsin\sqrt{\frac{q_k^2-p_1^2}{\eta(r)^2-p_1^2}}\right]\frac{dr}{r},\qquad 0<C_k(p_1)<\ln\frac{b_k}{a_k}.$$
+    $$C_k(p_1)=\int_{a_k}^{b_k}\left[1-\frac{2}{\pi}\arcsin\sqrt{\frac{q_k^2-p_1^2}{\eta(r)^2-p_1^2}}\right]\frac{dr}{r},\qquad 0<C_k(p_1)<\ln\frac{b_k}{a_k}.$$
 
-Each $C_k(p_1)$ depends only on $q_k$ and $N_k$. Thus the data determine every visible slowness value $p$, but the radius $r_p$ at which it occurs beneath a waveguide is fixed only after the waveguide parameters $(q_k,N_k)$ are chosen. The naive Herglotz–Wiechert depth places every such turning point too shallow, and the error is less than $\sum_k\ln(b_k/a_k)$.
+    Each $C_k(p_1)$ depends only on $q_k$ and $N_k$. Thus the data determine every visible slowness value $p$, but the radius $r_p$ at which it occurs beneath a waveguide is fixed only after the waveguide parameters $(q_k,N_k)$ are chosen. The naive Herglotz–Wiechert depth places every such turning point too shallow, and the error is less than $\sum_k\ln(b_k/a_k)$.
 
 ## Depends on
 
@@ -41,5 +41,6 @@ Each $C_k(p_1)$ depends only on $q_k$ and $N_k$. Thus the data determine every v
 
 ## Sources
 
-- M. L. Gerver and V. M. Markushevich, Determination of a seismic wave velocity from the travel-time curve, Geophysical Journal of the Royal Astronomical Society (1966), pp. 165-173, [DOI:10.1111/j.1365-246x.1966.tb03498.x](https://doi.org/10.1111/j.1365-246x.1966.tb03498.x).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- M. L. Gerver and V. M. Markushevich, Determination of a seismic wave velocity from the travel-time curve, *Geophysical Journal of the Royal Astronomical Society* 11 (1966), pp. 165–173, [DOI:10.1111/j.1365-246x.1966.tb03498.x](https://doi.org/10.1111/j.1365-246x.1966.tb03498.x), for items 1 and 2, and §3 for item 3, including the bound $0<C_k(p_1)<\ln(b_k/a_k)$ (not read; unverified).
+- M. L. Gerver and V. M. Markushevich, On the characteristic properties of travel-time curves, *Geophysical Journal of the Royal Astronomical Society* 13 (1967), pp. 241–246, [DOI:10.1111/j.1365-246x.1967.tb02158.x](https://doi.org/10.1111/j.1365-246x.1967.tb02158.x), §2, for item 3, including the bound $0<C_k(p_1)<\ln(b_k/a_k)$ (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §9.4.1, pp. 414–423, for item 1, and §9.4.2, pp. 423–429, for items 2 and 3 (not read; unverified).

@@ -18,9 +18,9 @@ where the errors $e_i$ have zero mean and a symmetric positive-definite covarian
 
 3. (Trade-off) Let $w>0$ be a fixed scale factor. For each $\theta\in[0,\pi/2]$ the matrix $Q_\theta=\cos\theta\,S+w\sin\theta\,E$ is positive definite, and the problem of minimizing $c^{\mathsf T}Q_\theta c$ subject to $u^{\mathsf T}c=1$ has the unique solution
 
-$$c(\theta)=\frac{Q_\theta^{-1}u}{u^{\mathsf T}Q_\theta^{-1}u},\qquad \min=\frac{1}{u^{\mathsf T}Q_\theta^{-1}u}.$$
+    $$c(\theta)=\frac{Q_\theta^{-1}u}{u^{\mathsf T}Q_\theta^{-1}u},\qquad \min=\frac{1}{u^{\mathsf T}Q_\theta^{-1}u}.$$
 
-Along this family, $\theta\mapsto s(c(\theta))$ is nondecreasing and $\theta\mapsto\sigma^2(c(\theta))$ is nonincreasing. The curve $\{(s(c(\theta)),\sigma^2(c(\theta))):\theta\in[0,\pi/2]\}$ is the entire Pareto frontier of the attainable set $\{(s(c),\sigma^2(c)):u^{\mathsf T}c=1\}$. It is convex, and no admissible $c$ has both a smaller spread and a smaller variance than a point on it. Better resolution, meaning a smaller spread, can therefore be bought only with a larger error variance, and the reverse.
+    Along this family, $\theta\mapsto s(c(\theta))$ is nondecreasing and $\theta\mapsto\sigma^2(c(\theta))$ is nonincreasing. The curve $\{(s(c(\theta)),\sigma^2(c(\theta))):\theta\in[0,\pi/2]\}$ is the entire Pareto frontier of the attainable set $\{(s(c),\sigma^2(c)):u^{\mathsf T}c=1\}$. It is convex, and no admissible $c$ has both a smaller spread and a smaller variance than a point on it.
 
 ## Depends on
 
@@ -32,6 +32,6 @@ None.
 
 ## Sources
 
-- G. Backus and F. Gilbert, The resolving power of gross Earth data, Geophysical Journal of the Royal Astronomical Society (1968), pp. 169-205, [DOI:10.1111/j.1365-246x.1968.tb00216.x](https://doi.org/10.1111/j.1365-246x.1968.tb00216.x).
-- G. Backus and F. Gilbert, Uniqueness in the inversion of inaccurate gross Earth data, Philosophical Transactions of the Royal Society of London A (1970), pp. 123-192, [DOI:10.1098/rsta.1970.0005](https://doi.org/10.1098/rsta.1970.0005).
-- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837).
+- G. Backus and F. Gilbert, The resolving power of gross Earth data, *Geophysical Journal of the Royal Astronomical Society* 16 (1968), pp. 169–205, [DOI:10.1111/j.1365-246x.1968.tb00216.x](https://doi.org/10.1111/j.1365-246x.1968.tb00216.x), for items 1 and 2 (not read; unverified).
+- G. Backus and F. Gilbert, Uniqueness in the inversion of inaccurate gross Earth data, *Philosophical Transactions of the Royal Society of London A* 266 (1970), pp. 123–192, [DOI:10.1098/rsta.1970.0005](https://doi.org/10.1098/rsta.1970.0005), for the error variance in item 2 and the spread–variance trade-off curve in item 3 (not read; unverified).
+- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837), §§2.04–2.05, pp. 65–79, for item 1, §§3.02–3.03, pp. 131–152, for the trade-off curve in item 3, and §4.02, pp. 201–213, for items 2 and 3 (not read; unverified).
