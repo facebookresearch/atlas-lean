@@ -55,9 +55,9 @@ language `L` is ordered as the subtype `{w // w ∈ L}`.
 namespace Cslib.Language
 
 /-- **The lexicographic order of words.** Let $\alpha$ be a type with a relation $<$. For words
-$u, v$ over $\alpha$, the library's order on words, which compares them letter by letter, has
-$u < v$ exactly when $u$ is a proper prefix of $v$ (that is, $v = uz$ for a nonempty word $z$), or
-$u = xay$ and $v = xbz$ for some letters $a < b$ and words $x, y, z$.
+$u, v$ over $\alpha$, the order $<$ on words over $\alpha$, which compares them letter by letter,
+has $u < v$ exactly when $u$ is a proper prefix of $v$ (that is, $v = uz$ for a nonempty word $z$),
+or $u = xay$ and $v = xbz$ for some letters $a < b$ and words $x, y, z$.
 
 Source: derived here; the order on the right is the lexicographic order of Z. Ésik, *An undecidable
 property of context-free linear orders*, *Information Processing Letters* 111(3), 2011, pp. 107–109,
@@ -105,9 +105,9 @@ variable {α β γ : Type*} [LinearOrder α] [LinearOrder β] [LinearOrder γ]
 
 /-- **Dense lexicographic order.** Let $L$ be a language over an alphabet $\alpha$ with a linear
 order, ordered by the lexicographic order $<_\ell$ of words: $u <_\ell v$ when $u$ is a proper
-prefix of $v$, or $u = xay$ and $v = xbz$ with letters $a < b$. The order $(L, <_\ell)$ is *dense*
-if $L$ has at least two words and for all $u, v \in L$ with $u <_\ell v$ there is $w \in L$ with
-$u <_\ell w <_\ell v$.
+prefix of $v$, or $u = xay$ and $v = xbz$ for some letters $a < b$ and words $x, y, z$. The order
+$(L, <_\ell)$ is *dense* if $L$ has at least two words and for all $u, v \in L$ with $u <_\ell v$
+there is $w \in L$ with $u <_\ell w <_\ell v$.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
 Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
@@ -119,10 +119,11 @@ def IsLexDense (L : Language α) : Prop :=
 
 /-- **Lexicographic order of type η.** Let $L$ be a language over an alphabet $\alpha$ with a linear
 order, ordered by the lexicographic order $<_\ell$ of words: $u <_\ell v$ when $u$ is a proper
-prefix of $v$, or $u = xay$ and $v = xbz$ with letters $a < b$. The order type of $(L, <_\ell)$ is
-$\eta$, the order type of the rationals, if $(L, <_\ell)$ is isomorphic to $(\mathbb{Q}, <)$: there
-is a bijection $h : L \to \mathbb{Q}$ with $u \le_\ell v \iff h(u) \le h(v)$ for all $u, v \in L$,
-where $u \le_\ell v$ means $u <_\ell v$ or $u = v$.
+prefix of $v$, or $u = xay$ and $v = xbz$ for some letters $a < b$ and words $x, y, z$. The order
+type of $(L, <_\ell)$ is $\eta$, the order type of the rationals, if $(L, <_\ell)$ is isomorphic to
+$(\mathbb{Q}, <)$: there is a bijection $h : L \to \mathbb{Q}$ with
+$u \le_\ell v \iff h(u) \le h(v)$ for all $u, v \in L$, where $u \le_\ell v$ means $u <_\ell v$ or
+$u = v$.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
 Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
@@ -134,10 +135,10 @@ def HasLexOrderTypeEta (L : Language α) : Prop :=
 
 /-- **Isomorphic lexicographic orders.** Let $L$ and $L'$ be languages over alphabets $\alpha$ and
 $\beta$ with linear orders, each ordered by the lexicographic order $<_\ell$ of words ($u <_\ell v$
-when $u$ is a proper prefix of $v$, or $u = xay$ and $v = xbz$ with letters $a < b$). The orders
-$(L, <_\ell)$ and $(L', <_\ell)$ are isomorphic, that is, have the same order type, if there is a
-bijection $h : L \to L'$ with $u \le_\ell v \iff h(u) \le_\ell h(v)$ for all $u, v \in L$, where
-$u \le_\ell v$ means $u <_\ell v$ or $u = v$.
+when $u$ is a proper prefix of $v$, or $u = xay$ and $v = xbz$ for some letters $a < b$ and words
+$x, y, z$). The orders $(L, <_\ell)$ and $(L', <_\ell)$ are isomorphic, that is, have the same order
+type, if there is a bijection $h : L \to L'$ with $u \le_\ell v \iff h(u) \le_\ell h(v)$ for all
+$u, v \in L$, where $u \le_\ell v$ means $u <_\ell v$ or $u = v$.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing
 Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as arXiv:1004.1736v1
