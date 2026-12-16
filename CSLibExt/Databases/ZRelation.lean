@@ -17,9 +17,11 @@ import Mathlib.Tactic.Ring
 
 A `ℤ`-relation is a `K`-relation with integer coefficients: a finitely supported function from
 tuples to `ℤ`, an abelian group under pointwise addition. Bags (`ℕ`-relations) embed by casting the
-multiplicities and sets by their indicator functions. Selection, projection and union of the
-positive algebra are additive, so the change of their output is their value on the change of
-their input; join multiplies coefficients, so it is additive in each argument and its change has
+multiplicities and sets by their indicator functions. Selection and projection of the positive
+algebra are additive, so the change of their output is their value on the change of their input.
+Union is pointwise addition of multiplicities (additive union), so for inputs `R` and `R'` its
+change is `ΔR + ΔR'`; the SQL set union of the source's Table 1 applies duplicate elimination to
+this sum and is not linear. Join multiplies coefficients, so it is additive in each argument and its change has
 three terms. Duplicate elimination, which keeps multiplicity `1` for positive multiplicities and
 `0` otherwise, is not additive.
 
@@ -57,8 +59,10 @@ headings `S` and `T`, with the operations of the positive algebra:
    the `ℤ`-relations with nonnegative coefficients;
 2. sets embed: sending a finite set of tuples to its indicator is injective, with image the
    `ℤ`-relations with coefficients in `{0, 1}`;
-3. selection, projection and union are additive, so for a change `ΔR`,
-   `Q(R + ΔR) - Q(R) = Q(ΔR)`;
+3. selection and projection are additive, so for a change `ΔR`,
+   `Q(R + ΔR) - Q(R) = Q(ΔR)`, and union, which is pointwise addition of multiplicities (additive
+   union), has change `ΔR + ΔR'` for inputs `R` and `R'`:
+   `(R + ΔR) ∪ (R' + ΔR') - R ∪ R' = ΔR ∪ ΔR' = ΔR + ΔR'`;
 4. join is additive in each argument:
    `(R + ΔR) ⋈ (R' + ΔR') - R ⋈ R' = ΔR ⋈ R' + R ⋈ ΔR' + ΔR ⋈ ΔR'`; and
 5. duplicate elimination is not additive on any heading with a tuple.
@@ -70,7 +74,7 @@ Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic increm
 maintenance for rich query languages* (arXiv:2203.16684v1: §4.1, Definitions 4.1 to 4.3, p. 5, for
 $\mathbb Z$-relations, sets, bags and duplicate elimination; §3, Theorems 3.3 and 3.4, p. 4, for
 the incremental forms of linear and bilinear operators; §4.2, Table 1 and the text after it, p. 6,
-and §4.5, p. 7, for the linearity of selection, projection and union, the bilinearity of join and
+and §4.5, p. 7, for the linearity of selection, projection and additive union, the bilinearity of join and
 the failure of linearity of duplicate elimination)][budiu2022dbsp]. The exact images of the two
 embeddings, and the failure of additivity of duplicate elimination on every heading with a tuple,
 are derived here. -/
