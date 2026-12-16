@@ -8,8 +8,6 @@ $$
 r_i+r_j<R.
 $$
 
-For $k=1$, the conclusion is vacuous. Empty packings and zero capacities are excluded.
-
 ## Depends on
 
 - [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).

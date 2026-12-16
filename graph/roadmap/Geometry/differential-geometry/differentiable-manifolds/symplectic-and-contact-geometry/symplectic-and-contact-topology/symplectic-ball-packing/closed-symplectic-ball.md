@@ -12,7 +12,7 @@ $$
 B^{2n}(r)=\left\{z\in\mathbb C^n:\pi\sum_{j=1}^{n}|z_j|^2\le r\right\},
 $$
 
-with the restriction of $\omega_{\mathrm{std}}$. Its interior is
+with the restriction of $\omega_{\mathrm{std}}$. Its [interior](../../../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md) is
 
 $$
 \operatorname{int}B^{2n}(r)=\left\{z\in\mathbb C^n:\pi\sum_{j=1}^{n}|z_j|^2<r\right\}.

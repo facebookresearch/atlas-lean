@@ -22,17 +22,13 @@ $$
 
 ## Expansion
 
-Prove that compactifying the target ball to $\mathbb{CP}^n(R)$ and blowing up symplectically at the two embedded balls gives a symplectic manifold (Siegel and Yao, arXiv:2312.13224v1, Section 7).
-
-Prove that the second homology of that blowup contains the line class $A$ and the classes $E_1,E_2$ of lines in the two exceptional divisors (Siegel and Yao, arXiv:2312.13224v1, Section 7).
-
-Prove that the genus-zero Gromov–Witten invariant of the blowup in the class $A-E_1-E_2$ is well defined and nonzero (Siegel and Yao, arXiv:2312.13224v1, Section 7 and its footnote).
-
-Prove that a nonzero genus-zero invariant in a class gives, for every tame almost complex structure, a [stable map](../pseudoholomorphic-curves-and-gromov-witten-theory/kontsevich-stable-maps-and-gromov-topology.md) in that class (Siegel and Yao, arXiv:2312.13224v1, Section 7).
-
-Prove that such a stable map has nonnegative symplectic energy (Siegel and Yao, arXiv:2312.13224v1, Section 7).
-
-Prove that a packing of $B^{2n}(R_1)$ and $B^{2n}(R_2)$ into $\operatorname{int}B^{2n}(R)$ extends to a packing of slightly larger closed balls (used without proof in Siegel and Yao, arXiv:2312.13224v1, Section 7).
+- Prove that compactifying the target ball to $\mathbb{CP}^n(R)$ and blowing up symplectically at the two embedded balls gives a symplectic manifold (stated without proof in Siegel and Yao, 2025, Section 7).
+- Prove that the second homology of that blowup contains the line class $A$ and the classes $E_1,E_2$ of lines in the two exceptional divisors (stated without proof in Siegel and Yao, 2025, Section 7).
+- Prove that the genus-zero Gromov–Witten invariant of the blowup in the class $A-E_1-E_2$ is well defined and nonzero (stated without proof in Siegel and Yao, 2025, Section 7 and footnote 4).
+- Prove that a nonzero genus-zero invariant in a class gives, for every tame almost complex structure, a [stable map](../pseudoholomorphic-curves-and-gromov-witten-theory/kontsevich-stable-maps-and-gromov-topology.md) in that class (stated without proof in Siegel and Yao, 2025, Section 7).
+- Prove that such a stable map has nonnegative symplectic energy (stated without proof in Siegel and Yao, 2025, Section 7).
+- Prove that every stable map in the class $A-E_1-E_2$ of that blowup has symplectic energy $R-R_1-R_2$ (stated without proof in Siegel and Yao, 2025, Section 7).
+- Prove that a packing of $B^{2n}(R_1)$ and $B^{2n}(R_2)$ into $\operatorname{int}B^{2n}(R)$ extends to a packing of slightly larger closed balls (used without proof in Siegel and Yao, 2025, Section 7).
 
 ## Sources
 

@@ -8,8 +8,6 @@ $$
 \sum_{i=1}^{k}r_i^n\le R^n.
 $$
 
-The hypotheses exclude empty packings and zero capacities; when $k=1$, pairwise disjointness is vacuous.
-
 ## Depends on
 
 - [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
@@ -24,9 +22,8 @@ The hypotheses exclude empty packings and zero capacities; when $k=1$, pairwise 
 
 ## Expansion
 
-Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (Siegel and Yao, arXiv:2312.13224v1, Section 1.1).
-
-Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (Siegel and Yao, arXiv:2312.13224v1, Section 1.1).
+- Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (stated without proof in Siegel and Yao, 2025, Section 1.1).
+- Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (not covered in Siegel and Yao, 2025, Section 1.1).
 
 ## Sources
 

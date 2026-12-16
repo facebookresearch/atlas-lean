@@ -18,8 +18,6 @@ $$
 f_i(B^{2n}(r_i))\cap f_j(B^{2n}(r_j))=\varnothing\quad(i\ne j).
 $$
 
-For $k=1$, disjointness is vacuous. Empty packings and zero capacities are excluded.
-
 ## Depends on
 
 - [Closed symplectic balls and capacity normalization](closed-symplectic-ball.md).
