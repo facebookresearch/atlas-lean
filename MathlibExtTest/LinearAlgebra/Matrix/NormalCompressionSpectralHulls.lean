@@ -59,7 +59,7 @@ example : chosen.card = 2 ∧ labels '' (chosen : Set (Fin 3)) = {Complex.I} :=
 
 example : Complex.I ∈ convexHull ℝ (labels '' (chosen : Set (Fin 3))) := by
   exact Matrix.mem_convexHull_eigenvalues_of_normal_compression (k := 2) repeatedMatrix
-    normal_repeat labels (Matrix.charpoly_diagonal _) (by norm_num) (by norm_num) proj proj_herm
+    normal_repeat labels (Matrix.charpoly_diagonal _) (by norm_num) proj proj_herm
     proj_id proj_rank Complex.I proj_comp chosen (by decide)
 
 example : star Complex.I ∉ convexHull ℝ (labels '' (chosen : Set (Fin 3))) := by
@@ -76,7 +76,7 @@ example :
     Complex.I ∈ convexHull ℝ (d '' (S : Set (Fin 3))) := by
   dsimp only
   apply Matrix.mem_convexHull_eigenvalues_of_normal_compression (k := 2) repeatedMatrix
-    normal_repeat _ _ (by norm_num) (by norm_num) proj proj_herm proj_id proj_rank
+    normal_repeat _ _ (by norm_num) proj proj_herm proj_id proj_rank
     Complex.I proj_comp _ (by decide)
   rw [repeatedMatrix, Matrix.charpoly_diagonal, Fin.prod_univ_three, Fin.prod_univ_three]
   change (X - C Complex.I) * (X - C 0) * (X - C Complex.I) =
@@ -159,6 +159,16 @@ private lemma compression : P * A * P = z • P := by
 example : ∃ Q : Matrix (Fin 4) (Fin 4) ℂ,
     Q.IsHermitian ∧ Q * Q = Q ∧ Q.rank = 2 ∧ Q * A * Q = z • Q :=
   ⟨P, hermitian_P, idempotent_P, rank_P, compression⟩
+
+private lemma normal_A : IsStarNormal A := by
+  constructor
+  change (diagonal d)ᴴ * diagonal d = diagonal d * (diagonal d)ᴴ
+  simp [diagonal_conjTranspose, diagonal_mul_diagonal, mul_comm]
+
+-- The public theorem at a compression value that is not an eigenvalue, for every three indices.
+example (s : Finset (Fin 4)) (hs : s.card = 3) : z ∈ convexHull ℝ (d '' (s : Set (Fin 4))) :=
+  Matrix.mem_convexHull_eigenvalues_of_normal_compression (k := 2) A normal_A d charpoly_A
+    (by norm_num) P hermitian_P idempotent_P rank_P z compression s hs
 
 private lemma horizontal : z ∈ segment ℝ (d 0) (d 1) := by
   refine ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, ?_⟩

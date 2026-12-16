@@ -146,7 +146,7 @@ end SpectralHulls
 open SpectralHulls in
 /-- **Spectral convex hulls containing a scalar compression of a normal matrix.**
 Let $A$ be a normal complex matrix of order $n$, and list its eigenvalues with algebraic
-multiplicity. If $P$ is an orthogonal projection of rank $1\le k\le n$ and $PAP=zP$, then $z$
+multiplicity. If $P$ is an orthogonal projection of rank $k\ge1$ and $PAP=zP$, then $z$
 belongs to the real convex hull of the eigenvalues at every choice of $n-k+1$ distinct indices.
 Repeated eigenvalues may occupy distinct indices.
 
@@ -157,11 +157,12 @@ compression problems*, Linear Algebra Appl. 418 (2006), nos. 2–3, 828–839
 -/
 public theorem Matrix.mem_convexHull_eigenvalues_of_normal_compression {n k : ℕ}
     (A : Matrix (Fin n) (Fin n) ℂ) (hA : IsStarNormal A)
-    (d : Fin n → ℂ) (hd : A.charpoly = ∏ i, (X - C (d i))) (hk : 1 ≤ k) (hkn : k ≤ n)
+    (d : Fin n → ℂ) (hd : A.charpoly = ∏ i, (X - C (d i))) (hk : 1 ≤ k)
     (P : Matrix (Fin n) (Fin n) ℂ) (hP : P.IsHermitian) (hPP : P * P = P) (hr : P.rank = k)
     (z : ℂ) (hC : P * A * P = z • P) (S : Finset (Fin n)) (hS : S.card = n - k + 1) :
     z ∈ convexHull ℝ (d '' (S : Set (Fin n))) := by
   classical
+  have hkn : k ≤ n := by simpa [hr] using P.rank_le_width
   obtain ⟨U, e, v, hD, he⟩ := normal_labels A hA d hd
   have h := unitary_transport A U z (show Compress A k z from ⟨P, hP, hPP, hr, hC⟩)
   rw [hD] at h
