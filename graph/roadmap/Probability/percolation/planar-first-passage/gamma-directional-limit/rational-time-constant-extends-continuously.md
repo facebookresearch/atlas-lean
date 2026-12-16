@@ -8,8 +8,6 @@ Give each unoriented nearest-neighbor edge $e$ of $\mathbb Z^2$ a passage time $
 4. $\mu$ is uniformly continuous and Lipschitz on bounded subsets of $\mathbb Q^2$;
 5. $\mu$ has a unique continuous extension to $\mathbb R^2$.
 
-Auffinger, Damron and Hanson state these properties without proof.
-
 ## Depends on
 
 - [Passage Time](../passage-time.md)

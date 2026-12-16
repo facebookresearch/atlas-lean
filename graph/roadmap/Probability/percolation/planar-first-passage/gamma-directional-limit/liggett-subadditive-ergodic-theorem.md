@@ -13,8 +13,6 @@ $$
 \lim_{n\to\infty}\frac{\mathbb E X_{0,n}}{n}=\inf_{n\ge1}\frac{\mathbb E X_{0,n}}{n}.
 $$
 
-Auffinger, Damron and Hanson state this without proof, citing Liggett (1985), where it is proved.
-
 ## Depends on
 
 None.

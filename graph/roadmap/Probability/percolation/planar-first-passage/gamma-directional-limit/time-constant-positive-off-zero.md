@@ -2,8 +2,6 @@
 
 Let $\mu$ be the continuous extension to $\mathbb R^2$ of the rational time constant of i.i.d. nonnegative edge passage times on $\mathbb Z^2$ with $\mathbb E\min\{t_1,t_2,t_3,t_4\}<\infty$. Then $\mu(e_1)>0$ if and only if $\mu(x)>0$ for every $x\in\mathbb R^2\setminus\{0\}$.
 
-Auffinger, Damron and Hanson state this without proof, as a consequence of properties 1–4 of the rational time constant.
-
 ## Depends on
 
 - [The rational time constant extends continuously to the plane](rational-time-constant-extends-continuously.md)
