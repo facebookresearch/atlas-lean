@@ -191,3 +191,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Coupling inequality for functions of one sample](part-17/sample-coupling-inequality.md)
 - [Mean-one exponential Poisson martingale](part-17/exponential-martingale.md)
 - [Measurable functions of disjoint blocks preserve mutual independence](part-17/i-indep-fun-block-functions.md)
+- [The Erlang C formula for real server counts](part-17/erlang-c-real-server-formula.md)
