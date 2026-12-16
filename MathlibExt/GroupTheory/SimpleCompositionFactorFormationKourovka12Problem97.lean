@@ -340,7 +340,7 @@ private theorem residual_quotient (hX : IsFormation X) (G : Type) [Group G] [Fin
   subst N
   exact hn
 
-private theorem residual_le_ker [Finite G] (p : G →* D) (hp : Surjective p) (hd : X.mem D) :
+private theorem residual_le_ker (p : G →* D) (hp : Surjective p) (hd : X.mem D) :
     residual X G ≤ p.ker :=
   residual_le _ (X.iso _ _ (QuotientGroup.quotientKerEquivOfSurjective p hp).symm hd)
 

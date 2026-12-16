@@ -1405,7 +1405,6 @@ private theorem conj_y_coords {a : G5} (ha : InFrattiniCenter a) :
 
 
 private theorem delta_one {δ : G5 → G5}
-    (_hcen : ∀ g, InFrattiniCenter (δ g))
     (hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹)) : δ 1 = 1 := by
   have h := hcoc 1 1
   simp only [mul_one, one_mul, inv_one] at h
@@ -1413,7 +1412,6 @@ private theorem delta_one {δ : G5 → G5}
   exact (mul_left_cancel h1).symm
 
 private theorem delta_factor_right {δ : G5 → G5}
-    (_hcen : ∀ g, InFrattiniCenter (δ g))
     (hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
     (hφ : ∀ g ∈ frattini G5, δ g = 1) {g φ : G5} (hφmem : φ ∈ frattini G5) :
     δ (g * φ) = δ g := by
@@ -1548,7 +1546,7 @@ private theorem comm_rel {δ : G5 → G5}
   have heq : δ (x * y) = δ (y * x) := by
     have h1 : x * y = (y * x) * ((y * x)⁻¹ * (x * y)) := by group
     rw [h1]
-    exact delta_factor_right hcen hcoc hφ hmem
+    exact delta_factor_right hcoc hφ hmem
   have hxy : δ (x * y) = δ x * (x * δ y * x⁻¹) := hcoc x y
   have hyx : δ (y * x) = δ y * (y * δ x * y⁻¹) := hcoc y x
   have hU : InFrattiniCenter (δ x) := hcen x
@@ -1584,8 +1582,6 @@ private theorem cobound_center (U V : G5) : InFrattiniCenter (cobound U V) := by
 
 private theorem cobound_x {δ : G5 → G5}
     (hcen : ∀ g, InFrattiniCenter (δ g))
-    (_hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
-    (_hφ : ∀ g ∈ frattini G5, δ g = 1)
     (hU13 : (δ x).1 1 3 = 0) (hU14 : (δ x).1 1 4 = 0)
     (hVU : (δ y).1 1 4 = (δ x).1 0 3) :
     x * cobound (δ x) (δ y) * x⁻¹ * (cobound (δ x) (δ y))⁻¹ = δ x := by
@@ -1618,10 +1614,7 @@ private theorem cobound_x {δ : G5 → G5}
 
 private theorem cobound_y {δ : G5 → G5}
     (hcen : ∀ g, InFrattiniCenter (δ g))
-    (_hcoc : ∀ g h, δ (g * h) = δ g * (g * δ h * g⁻¹))
-    (_hφ : ∀ g ∈ frattini G5, δ g = 1)
-    (hV03 : (δ y).1 0 3 = 0) (hV13 : (δ y).1 1 3 = 0)
-    (_hVU : (δ y).1 1 4 = (δ x).1 0 3) :
+    (hV03 : (δ y).1 0 3 = 0) (hV13 : (δ y).1 1 3 = 0) :
     y * cobound (δ x) (δ y) * y⁻¹ * (cobound (δ x) (δ y))⁻¹ = δ y := by
   have ha : InFrattiniCenter (cobound (δ x) (δ y)) := cobound_center _ _
   have hY : InFrattiniCenter (y * cobound (δ x) (δ y) * y⁻¹) := center_conj ha
@@ -1660,7 +1653,7 @@ private theorem h1_trivial : FrattiniCenterH1Trivial G5 := by
   have hφfr : φ ∈ frattini G5 := by rw [frattini_eq]; exact hφmem
   have hδ : δ g = δ w := by
     rw [hg]
-    exact delta_factor_right hcen hcoc hφ hφfr
+    exact delta_factor_right hcoc hφ hφfr
   have hφa : φ * cobound (δ x) (δ y) * φ⁻¹ = cobound (δ x) (δ y) := by
     calc φ * cobound (δ x) (δ y) * φ⁻¹ = (cobound (δ x) (δ y) * φ) * φ⁻¹ := by
           rw [← ha.2 φ hφfr]
@@ -1678,9 +1671,9 @@ private theorem h1_trivial : FrattiniCenterH1Trivial G5 := by
   · have hrhs : (1 : G5) * cobound (δ x) (δ y) * (1 : G5)⁻¹ * (cobound (δ x) (δ y))⁻¹
         = 1 := by simp
     rw [hrhs]
-    exact delta_one hcen hcoc
-  · exact (cobound_x hcen hcoc hφ hU13 hU14 hVU).symm
-  · exact (cobound_y hcen hcoc hφ hV03 hV13 hVU).symm
+    exact delta_one hcoc
+  · exact (cobound_x hcen hU13 hU14 hVU).symm
+  · exact (cobound_y hcen hV03 hV13).symm
   · have hxy : δ (x * y) = δ x * (x * δ y * x⁻¹) := hcoc x y
     rw [hxy]
     have hY : y * cobound (δ x) (δ y) * y⁻¹ = δ y * cobound (δ x) (δ y) := by
@@ -1689,7 +1682,7 @@ private theorem h1_trivial : FrattiniCenterH1Trivial G5 := by
             cobound (δ x) (δ y) := by
             conv_rhs => rw [mul_assoc, center_inv ha, center_sq ha, mul_one]
         _ = δ y * cobound (δ x) (δ y) := by
-            rw [cobound_y hcen hcoc hφ hV03 hV13 hVU]
+            rw [cobound_y hcen hV03 hV13]
     symm
     calc (x * y) * cobound (δ x) (δ y) * (x * y)⁻¹ * (cobound (δ x) (δ y))⁻¹
         = x * (y * cobound (δ x) (δ y) * y⁻¹) * x⁻¹ * (cobound (δ x) (δ y))⁻¹ := by
@@ -1699,7 +1692,7 @@ private theorem h1_trivial : FrattiniCenterH1Trivial G5 := by
           (cobound (δ x) (δ y))⁻¹ := by group
       _ = (x * δ y * x⁻¹) * ((x * cobound (δ x) (δ y) * x⁻¹) *
           (cobound (δ x) (δ y))⁻¹) := mul_assoc _ _ _
-      _ = (x * δ y * x⁻¹) * δ x := by rw [cobound_x hcen hcoc hφ hU13 hU14 hVU]
+      _ = (x * δ y * x⁻¹) * δ x := by rw [cobound_x hcen hU13 hU14 hVU]
       _ = δ x * (x * δ y * x⁻¹) := by
           have hcomm : δ x * (x * δ y * x⁻¹) = (x * δ y * x⁻¹) * δ x :=
             (hcen x).2 _ (center_conj (hcen y)).1
