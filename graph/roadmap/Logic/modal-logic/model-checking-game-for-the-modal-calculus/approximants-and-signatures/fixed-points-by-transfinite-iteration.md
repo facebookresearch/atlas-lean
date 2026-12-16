@@ -8,11 +8,11 @@ where $\alpha$ ranges over the ordinals less than $\kappa$.
 
 ## Remarks
 
-The source presents this as standard theory: the least fixed point of a monotone function on a lattice is the limit of the increasing chain obtained by applying the function repeatedly to the least element; the iteration is in general transfinite, and its length is bounded by the cardinal after the cardinality of the lattice and, for the powerset of a set $S$, by the cardinal after the cardinality of $S$; the greatest fixed point is the limit of the dual decreasing chain from $S$ (Bradfield and Stirling, §3.2, pp. 6–7, paraphrased).
+The source presents this as standard theory: iterating a monotone function on a lattice from its least element produces an increasing sequence whose join is the least fixed point; the number of steps may be transfinite, but is at most the successor cardinal of the size of the lattice or, on the powerset of $S$, of the size of $S$; dually, iterating from $S$ produces a decreasing sequence whose meet is the greatest fixed point (Bradfield and Stirling, §3.2, pp. 6–7, paraphrased).
 
-The source's claims beyond the statement above. In the notation of its logic, the source writes the least fixpoint $\mu Z.\varphi(Z)$ as the disjunction of the iterates $\varphi^{\alpha}(\bot)$ over $\alpha < \kappa$, and $\nu Z.\varphi(Z)$ as the conjunction of the $\varphi^{\alpha}(\top)$, with $\kappa$ at worst $\aleph_1$ for a countable set of states (§3.2, p. 7, paraphrased). Its case of a finite set of states is [the page on finite Kripke models](finite-model-fixpoints-by-iteration.md).
+The source's claims beyond the statement above. Using infinitary disjunctions and conjunctions, the source writes $\mu Z.\varphi(Z)$ as the disjunction of the formulas $\varphi^{\alpha}(\bot)$ for $\alpha < \kappa$ and $\nu Z.\varphi(Z)$ as the conjunction of the $\varphi^{\alpha}(\top)$, and it notes that $\kappa = \aleph_1$ suffices when the set of states is countable (§3.2, p. 7, paraphrased). For a finite set of states, its bound is the one on [the page on finite Kripke models](finite-model-fixpoints-by-iteration.md).
 
-The page adds the convention that the limit stages of the iterations are unions and intersections; the source describes the iterates as an increasing chain whose limit is the least fixed point, and dually (§3.2, pp. 6–7).
+The page adds the convention that, at a limit ordinal, the iterate from $\emptyset$ is the union of the earlier iterates from $\emptyset$, and the iterate from $S$ the intersection of the earlier iterates from $S$; the source speaks only of the rising chain of iterates with the least fixed point as its limit, and of the dual falling chain (§3.2, pp. 6–7).
 
 ## Depends on
 

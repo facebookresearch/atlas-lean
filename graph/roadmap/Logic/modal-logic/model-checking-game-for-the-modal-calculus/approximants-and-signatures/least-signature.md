@@ -4,7 +4,7 @@ Let $M$ be a [Kripke model](../../kripke-semantics/kripke-model.md), $\rho$ an e
 
 ## Remarks
 
-The source assigns to a state $s$ annotated with a subformula $\psi$ the least signature $\sigma$ such that $s$ satisfies $\psi$ with signature $\sigma$, in its account of the converse of the fundamental semantic theorem (Bradfield and Stirling, §3.6, p. 12, paraphrased).
+When it explains why the converse of the fundamental semantic theorem holds, the source labels each state $s$ that carries a subformula $\psi$ with the smallest signature $\sigma$ for which $s$ satisfies $\psi$ with signature $\sigma$ (Bradfield and Stirling, §3.6, p. 12, paraphrased).
 
 The page adds the reading of the source's subformulas as subformula occurrences of a formula of the [modal μ-calculus](../../modal-calculus/mu-formula.md) as defined here, whose variables are de Bruijn indices.
 
