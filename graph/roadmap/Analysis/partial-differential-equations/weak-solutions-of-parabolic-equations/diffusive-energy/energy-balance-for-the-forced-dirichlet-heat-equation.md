@@ -30,7 +30,7 @@ $$
 
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): with $u=v=u(\cdot,t)$, whose boundary term vanishes because $u=0$ on $\partial\Omega$.
+- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
 
 ## Sources
 
