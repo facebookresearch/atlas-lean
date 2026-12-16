@@ -147,15 +147,9 @@ Here `f` is a `CuspForm.IsGamma0Newform` on `Γ₀(N)`, `aₙ` is `ModularFormCl
 `p a - (N / p) b = 1`, and the statement holds for each such datum. That a datum exists when
 `p ∥ N` is not part of this statement.
 
-Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
-134–160, doi:10.1007/BF01359701, Theorem 3, p. 147: for a newform `F = x + Σ a(n) xⁿ` on
-`Γ₀(m)` and a prime `q` with `q^α ∥ m`, `F | W_q = λ(q) F` with `λ(q) = ±1`, `a(q) = 0` if
-`α ≥ 2`, and `a(q) = -q^{k-1} λ(q)` if `α = 1`. Their "weight `k`" is weight `2k` here (p. 135);
-at their `k = 1`, weight `2`, this gives `a(q) = -λ(q)`, and their stroke
-`(ad - bc)^k (cτ + d)^{-2k} f(Lτ)` is Mathlib's `∣₂`. Their newforms (Lemma 18, p. 145,
-normalized by (4.1), p. 146) are, by Lemma 21, p. 146, the forms `CuspForm.IsGamma0Newform` here;
-the matrix `!![p a, b; N, p]` of a datum `W` at `p` is one of their `W_q` ((2.3), p. 139, with
-`q = p`), and `f | W_q` does not depend on that choice (Lemma 10, p. 139).
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
+doi:10.1007/BF01359701 (p. 135; (2.3) and Lemma 10, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21,
+p. 146; Theorem 3, p. 147).
 
 Source: W. Stein, *Newforms
 and Euler Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10(2)(b), p. 96
