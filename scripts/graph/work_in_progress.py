@@ -87,9 +87,12 @@ FROZEN_MAX = timedelta(hours=12)  # a cut.json older than this freezes nothing: 
 OUTSIDER_CAP = 5
 REVIEW_CLAIMS_MAX = 3  # open review claims a login not named in CODEOWNERS holds at once; later ones do not count
 LEGACY_CUTOVER = datetime(2026, 12, 16, tzinfo=timezone.utc)  # LEGACY: see the module docstring
-PAGE = 50
-FULL_PAGES = 30  # pages of a full pass per run: 1,500 pull requests, about 90 points
-MAX_REFRESH = 2000  # rows read again per run at most, about 100 points
+PAGE = 50  # pull requests per listing (LIGHT)
+# Pull requests per query that reads FIELDS: their bodies, last comments, checks and reviews. GitHub stops a query
+# after 10 seconds, and 50 of them at once, the oldest open ones first, could take longer.
+HEAVY = 10
+FULL_PAGES = 100  # pages of a full pass per run: 1,000 pull requests, about 100 points
+MAX_REFRESH = 2000  # rows read again per run at most, about 200 points
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
 OID = re.compile(r"[0-9a-f]{40}")
 CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")
@@ -114,7 +117,6 @@ LIGHT = """number state updatedAt mergedAt baseRefName lastEditedAt labels(first
 timelineItems(since: $since, first: 20) { totalCount nodes { __typename
   ... on LabeledEvent { actor { login } } ... on UnlabeledEvent { actor { login } } } }"""
 LABEL_ACTOR = "github-actions"  # the login GraphQL shows for the workflow's GITHUB_TOKEN
-DETAIL_BATCH = 25
 
 
 def list_query(fields: str) -> str:
@@ -515,7 +517,7 @@ def full_pass(api, after: str | None) -> tuple[list[dict], str | None]:
     found: list[dict] = []
     for _ in range(FULL_PAGES):
         page = api(list_query(FIELDS), {"owner": owner, "name": name, "states": ["OPEN"], "field": "CREATED_AT",
-                                        "direction": "ASC", "first": PAGE, "after": after})["pullRequests"]
+                                        "direction": "ASC", "first": HEAVY, "after": after})["pullRequests"]
         found += page["nodes"]
         if not page["pageInfo"]["hasNextPage"]:
             return found, None
@@ -526,11 +528,11 @@ def full_pass(api, after: str | None) -> tuple[list[dict], str | None]:
 
 
 def details(api, numbers: list[int]) -> list[dict]:
-    """The pull requests *numbers*, with FIELDS, DETAIL_BATCH at a time."""
+    """The pull requests *numbers*, with FIELDS, HEAVY at a time."""
     owner, name = REPOSITORY.split("/")
     found = []
-    for start in range(0, len(numbers), DETAIL_BATCH):
-        batch = numbers[start:start + DETAIL_BATCH]
+    for start in range(0, len(numbers), HEAVY):
+        batch = numbers[start:start + HEAVY]
         answer = api(detail_query(batch), {"owner": owner, "name": name})
         for number in batch:
             node = answer.get(f"p{number}")
@@ -640,6 +642,8 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
                                   if number in reread else now)
         out.append(done)
     kept = [row for _, row in sorted(merged.items()) if moment(row["merged"]) >= commit_date]
+    for row in kept:  # as for the open rows: a later job list can drop a task a merged pull request claimed
+        row["claims"] = {kind: [i for i in row["claims"][kind] if i in tasks[1] | tasks[2]] for kind in row["claims"]}
     hand_over(out, kept)
     return {"schema": SCHEMA, "indexed_through": stamp(now), "tasks_commit": tasks[0]["commit"],
             "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
