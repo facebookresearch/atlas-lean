@@ -140,6 +140,7 @@ lemma ocd_mem_innerEdgeFinset {e : Sym2 Vout} :
   rw [Finset.mem_image]
   simp only [Finset.mem_univ, true_and, Set.mem_range]
 
+omit [DecidableEq Vin] in
 /-- The glued configuration takes the inner value on inner edges. -/
 lemma ocd_psiExt_innerEdge (hι : Function.Injective ιV) (ψ : ConfigSpace (Sym2 Vout))
     (ω : ConfigSpace (Sym2 Vin)) (e : Sym2 Vin) :
@@ -169,6 +170,7 @@ lemma ocd_psiExt_innerEdge_pair (hι : Function.Injective ιV) (ψ : ConfigSpace
     (ω : ConfigSpace (Sym2 Vin)) : ocd_innerRestrict ιV (ocd_psiExt ιV ψ ω) = ω := by
   funext e; rw [ocd_innerRestrict, ocd_psiExt_innerEdge hι]
 
+omit [DecidableEq Vin] in
 /-- A glued configuration agrees with the outer configuration off the inner edges. -/
 lemma ocd_agreesOff_psiExt (ψ : ConfigSpace (Sym2 Vout)) (ω : ConfigSpace (Sym2 Vin)) :
     AgreesOff (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ (ocd_psiExt ιV ψ ω) := by
@@ -176,6 +178,7 @@ lemma ocd_agreesOff_psiExt (ψ : ConfigSpace (Sym2 Vout)) (ω : ConfigSpace (Sym
   rw [ocd_mem_innerEdgeFinset] at he
   exact ocd_psiExt_eq_psi_of_not_range ψ ω he
 
+omit [DecidableEq Vin] in
 /-- A configuration that agrees with `ψ` off the inner edges is the gluing of `ψ` with its own
 restriction. -/
 lemma ocd_psiExt_innerRestrict_of_agreesOff (hι : Function.Injective ιV)
@@ -312,7 +315,7 @@ variable {Gin Gout ιV bdryOut}
 ### B.2. Reachability
 -/
 
-omit [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
+omit [DecidableEq Vin] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The outside graph is a subgraph of the full cluster graph. -/
 lemma ocd_outsideGraph_le_fullGraph (ω : ConfigSpace (Sym2 Vin)) (ψ : ConfigSpace (Sym2 Vout)) :
     ocd_outsideGraph Gout ιV bdryOut ψ ≤ ocd_fullGraph Gout ιV bdryOut ω ψ := by
@@ -356,7 +359,7 @@ lemma ocd_psiWiredGraph_eq_sup (hι : Function.Injective ιV) (ψ : ConfigSpace 
       rwa [ocd_psiExt_eq_psi_of_not_range ψ ω hr]
     · exact Or.inr hclique
 
-omit [DecidableRel Gout.Adj] in
+omit [DecidableEq Vin] [DecidableRel Gout.Adj] in
 /-- Both endpoints of an inner image edge are inner vertices. -/
 lemma ocd_innerImageGraph_adj_inner (hι : Function.Injective ιV) (ω : ConfigSpace (Sym2 Vin))
     {u v : Vout} (h : (ocd_innerImageGraph Gout ιV ω).Adj u v) :
@@ -395,6 +398,7 @@ lemma ocd_innerGraph_reachable_of_outsideReachable (ω : ConfigSpace (Sym2 Vin))
   · have hadj : (ocd_inducedWiring Gout ιV bdryOut ψ).Adj x y := ⟨hxy, h⟩
     exact (le_sup_right (a := openSub Gin ω) hadj).reachable
 
+omit [DecidableRel Gin.Adj] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- Reachability in the inner cluster graph gives reachability of the images in the full cluster
 graph. -/
 lemma ocd_fullGraph_reachable_of_innerGraph (hι : Function.Injective ιV)
@@ -415,6 +419,7 @@ lemma ocd_fullGraph_reachable_of_innerGraph (hι : Function.Injective ιV)
         intro a b hab
         rw [SimpleGraph.sup_adj]; right; exact hab
 
+omit [DecidableRel Gin.Adj] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- Reachability of images in the full cluster graph gives reachability in the inner cluster
 graph. -/
 lemma ocd_innerGraph_reachable_of_fullGraph (hι : Function.Injective ιV)
@@ -461,6 +466,7 @@ lemma ocd_fullGraph_reachable_ιV (hι : Function.Injective ιV)
   ⟨ocd_innerGraph_reachable_of_fullGraph hι hadjm ω ψ,
     ocd_fullGraph_reachable_of_innerGraph hι hadjm ω ψ⟩
 
+omit [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- A full cluster graph edge at a non-inner vertex is an outside graph edge. -/
 lemma ocd_fullGraph_adj_of_outside (hι : Function.Injective ιV) (ω : ConfigSpace (Sym2 Vin))
     (ψ : ConfigSpace (Sym2 Vout)) {u w : Vout}
@@ -523,6 +529,8 @@ noncomputable def ocd_IsOutsideOnly (ψ : ConfigSpace (Sym2 Vout)) :
 
 variable {Gin Gout ιV bdryOut}
 
+omit [DecidableEq Vin] [DecidableEq Vout]
+    [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The cluster of `v` is outside-only iff `v` is. -/
 @[simp] lemma ocd_isOutsideOnly_mk (ψ : ConfigSpace (Sym2 Vout)) (v : Vout) :
     ocd_IsOutsideOnly Gout ιV bdryOut ψ
@@ -669,6 +677,7 @@ lemma ocd_numClustersBC_psiExt (hι : Function.Injective ιV) (hadjm : ocd_AdjMa
 ## C. Weights of glued configurations
 -/
 
+omit [DecidableEq Vin] in
 /-- The image of the edges of `G_in` is the set of inner edges of `G_out`. -/
 lemma ocd_innerEdge_image_edgeFinset (hι : Function.Injective ιV)
     (hadjm : ocd_AdjMatch Gin Gout ιV) :
@@ -733,6 +742,7 @@ noncomputable def ocd_psiShift (Gout : SimpleGraph Vout) [DecidableRel Gout.Adj]
     (ψ : ConfigSpace (Sym2 Vout)) (p q : ℝ) : ℝ :=
   ocd_psiEdgeFactor Gout ιV ψ p * q ^ ocd_outsideShift Gout ιV bdryOut ψ
 
+omit [DecidableEq Vin] in
 /-- The outer factor is positive for `p ∈ (0, 1)` and `q > 0`. -/
 lemma ocd_psiShift_pos {ψ : ConfigSpace (Sym2 Vout)} {q : ℝ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (hq : 0 < q) :
@@ -889,6 +899,7 @@ lemma ocd_outProj_eq_false_of_range (hι : Function.Injective ιV) (ρ : ConfigS
   unfold ocd_outProj
   rw [ocd_psiExt_innerEdge hι]
 
+omit [DecidableEq Vin] in
 /-- The projection keeps non-inner edges. -/
 lemma ocd_outProj_eq_of_not_range (ρ : ConfigSpace (Sym2 Vout))
     {e : Sym2 Vout} (he : e ∉ Set.range (ocd_innerEdge ιV)) :
