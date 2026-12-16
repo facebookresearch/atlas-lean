@@ -6,15 +6,6 @@ $$Kf(x)=\int_S f(y)\,K(x,dy).$$
 
 If $Kf=f$ pointwise on $S$, then $(f(X_n))_{n\ge 0}$ is a martingale. If $Kf\le f$ pointwise, then $(f(X_n))_{n\ge 0}$ is a supermartingale. The filtration in either conclusion is the one relative to which the Markov property holds.
 
-## Depends on
-
-- [Markov chain with respect to a filtration](../chapman-kolmogorov-equations/is-markov-chain.md)
-- [Martingales, submartingales and supermartingales](../../martingales/martingales-submartingales-and-supermartingales/martingale.md)
-
-## Proof depends on
-
-- [One-step Chapman–Kolmogorov equation for functions](../chapman-kolmogorov-equations/cond-exp-one-step-eq-integral.md)
-
 ## Proof
 
 Boundedness gives integrability at every time, and the process is adapted. The one-step conditional expectation is
