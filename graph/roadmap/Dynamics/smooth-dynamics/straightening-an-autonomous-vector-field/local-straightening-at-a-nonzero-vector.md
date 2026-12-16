@@ -29,4 +29,4 @@ Attach the initial translation and invertible linear coordinate change taking th
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=201), AMS Graduate Studies in Mathematics 140, §6.2, Lemma 6.2, pp. 190–191, (6.12), using local-flow smoothness in Theorem 6.1, pp. 189–190.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=201), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §6.2, Lemma 6.2, pp. 190–191, (6.12), using local-flow smoothness in Theorem 6.1, pp. 189–190.

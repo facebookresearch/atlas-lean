@@ -16,4 +16,4 @@ With $f(0)=e_1$ and $\Psi(t,z)=\Phi(t,(0,z))$, the Jacobian matrix $D\Psi(0,0)$ 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=202), AMS Graduate Studies in Mathematics 140, §6.2, p. 191, Jacobian computation at zero in the proof of Lemma 6.2; (6.11), p. 189.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=202), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §6.2, p. 191, Jacobian computation at zero in the proof of Lemma 6.2; (6.11), p. 189.
