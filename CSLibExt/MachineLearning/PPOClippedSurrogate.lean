@@ -193,22 +193,19 @@ the batch. A quotient by $0$ is $0$, and the average over an empty batch is $0$.
 In Lean $\pi_\theta(a \mid s)$ is `π θ s a`, for `π : Θ → S → A → ℝ`, and the average is
 `Finset.expect`.
 
-Source claims: Schulman and coauthors write: "Let $r_t(\theta)$ denote the probability ratio
-$r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}$, so
-$r(\theta_{\mathrm{old}}) = 1$." (Section 3, p. 3), "where epsilon is a hyperparameter, say,
-$\epsilon = 0.2$." (Section 3, p. 3) and "Finally, we take the minimum of the clipped and unclipped
-objective, so the final objective is a lower bound (i.e., a pessimistic bound) on the unclipped
-objective. With this scheme, we only ignore the change in probability ratio when it would make the
-objective improve, and we include it when it makes the objective worse. Note that
-$L^{CLIP}(\theta) = L^{CPI}(\theta)$ to first order around $\theta_{\mathrm{old}}$ (i.e., where
-$r = 1$), however, they become different as $\theta$ moves away from $\theta_{\mathrm{old}}$."
-(Section 3, p. 3), where $L^{CPI}$ is the unclipped objective of equation (6). On the batch:
-"Here, the expectation $\hat{\mathbb{E}}_t[\dots]$ indicates the empirical average over a finite
-batch of samples, in an algorithm that alternates between sampling and optimization." (Section 2.1,
-p. 2) and "Each iteration, each of $N$ (parallel) actors collect
-$T$ timesteps of data. Then we construct the surrogate loss on these $NT$ timesteps of data, and
-optimize it with minibatch SGD (or usually for better performance, Adam [KB14]), for $K$ epochs."
-(Section 5, p. 5). The source is an unrefereed preprint.
+Source claims: Schulman and coauthors define the probability ratio
+$r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}$, which
+equals $1$ at $\theta_{\mathrm{old}}$, and treat $\epsilon$ as a hyperparameter, for example
+$\epsilon = 0.2$ (Section 3, p. 3). They explain that the minimum of the clipped and unclipped terms
+makes the objective a lower, pessimistic bound on the unclipped one, which ignores a change of the
+ratio when it would improve the objective and counts it when it makes the objective worse, and they
+state that $L^{CLIP}$ and the unclipped objective $L^{CPI}$ of equation (6) agree to first order
+around $\theta_{\mathrm{old}}$, where $r = 1$, and differ as $\theta$ moves away from it
+(Section 3, p. 3). They read $\hat{\mathbb{E}}_t$ as the empirical average over a finite batch of
+samples, in an algorithm that alternates sampling and optimization (Section 2.1, p. 2); in their
+algorithm, each of $N$ parallel actors collects $T$ timesteps per iteration, and the surrogate on
+these $NT$ timesteps is then optimized for $K$ epochs with minibatch SGD or Adam (Section 5,
+p. 5). The source is an unrefereed preprint.
 
 Source: J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy
 Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Section 2.1 (the empirical average
