@@ -15,7 +15,7 @@ None.
 
 ## Expansion
 
-- Prove that a finitely generated group that is not virtually free has an end of infinite diameter (used without proof in Ballier and Stein, 2018, Section 2, citing Woess).
+- Prove that a finitely generated group that is not virtually free has an end of infinite diameter (used without proof in Ballier and Stein, 2018, Section 2, citing Woess, *Graphs and groups with tree-like properties*, 1989).
 - Prove that every end of infinite diameter in a connected, locally finite, vertex-transitive graph is thick (used without proof in Ballier and Stein, 2018, Section 2, citing Thomassen and Woess, Vertex-transitive graphs and accessibility, 1993, Theorem 4.4).
 
 ## Sources

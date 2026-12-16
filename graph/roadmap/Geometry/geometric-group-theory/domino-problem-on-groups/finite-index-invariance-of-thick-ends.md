@@ -14,7 +14,7 @@ Let $G$ and $H$ be [finitely generated groups](../../../GroupTheory/presentation
 
 ## Expansion
 
-- Prove that a quasi-isometry between locally finite graphs extends to their ends and preserves thickness (used without proof in Ballier and Stein, 2018, Section 2, citing Woess).
+- Prove that a quasi-isometry between locally finite graphs extends to their ends and preserves thickness (used without proof in Ballier and Stein, 2018, Section 2, citing Woess, *Random walks in infinite graphs and groups*, 2000, Lemma 21.4).
 
 ## Sources
 
