@@ -25,9 +25,10 @@ $$
 
 ## Expansion
 
-- Prove that for constants $B, C, D > 0$, $\mu > 0$, and $\hat{\eta} > 0$, evaluating $D e^{-\mu \tilde{\eta} R / 2} / (\tilde{\eta} R) + B \tilde{\eta} + C \tilde{\eta}^2$ at $\tilde{\eta} = \min\{\hat{\eta},\, \frac{2\log(\max(2, \mu^2 R D / B))}{\mu R}\}$ yields an upper bound of $D e^{-\mu \hat{\eta} R / 2} / (\hat{\eta} R) + \frac{4 B \log(\max(2, \mu^2 R D / B))}{\mu R} + \frac{4 C \log^2(\max(2, \mu^2 R D / B))}{\mu^2 R^2}$ (not covered in Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Theorem V).
+- Prove that for every non-negative sequence $\{d_{r-1}\}_{r \ge 1}$ and parameters $\mu > 0$, $\eta_{\max} \in (0, 1/\mu]$, $c \ge 0$, and $R \ge \frac{1}{2\eta_{\max}\mu}$, there exists a constant step-size $\eta \le \eta_{\max}$ such that with weights $w_r := (1 - \mu\eta)^{1-r}$ and $W_R := \sum_{r=1}^{R+1} w_r$, $\frac{1}{W_R}\sum_{r=1}^{R+1} \bigl(\frac{w_r}{\eta}(1 - \mu\eta)d_{r-1} - \frac{w_r}{\eta}d_r + c\eta w_r\bigr) = \tilde{\mathcal{O}}\bigl(\mu d_0 \exp(-\mu\eta_{\max}R) + \frac{c}{\mu R}\bigr)$ (Karimireddy et al., 2020, Appendix B.2, Lemma 1).
+- Prove that for constants $B, C, D > 0$, $\mu > 0$, and $\hat{\eta} > 0$, evaluating $D e^{-\mu \tilde{\eta} R / 2} / (\tilde{\eta} R) + B \tilde{\eta} + C \tilde{\eta}^2$ at $\tilde{\eta} = \min\{\hat{\eta},\, \frac{2\log(\max(2, \mu^2 R D / B))}{\mu R}\}$ yields an upper bound of $D e^{-\mu \hat{\eta} R / 2} / (\hat{\eta} R) + \frac{4 B \log(\max(2, \mu^2 R D / B))}{\mu R} + \frac{4 C \log^2(\max(2, \mu^2 R D / B))}{\mu^2 R^2}$ (not covered in Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.3, proof of Theorem V).
 
 ## Sources
 
 - S. P. Karimireddy, S. Kale, M. Mohri, S. Reddi, S. Stich, and A. T. Suresh, *SCAFFOLD: Stochastic Controlled Averaging for Federated Learning*, Proceedings of the 37th International Conference on Machine Learning, PMLR 119 (2020), 5132–5143. Theorem IV.
-- Open version with appendices: arXiv:1910.06378, <https://arxiv.org/abs/1910.06378>. Appendix D.1, Theorem V (strongly convex case), and Appendix D.2, proof of Theorems IV and V.
+- Open version with appendices: arXiv:1910.06378, <https://arxiv.org/abs/1910.06378>. Appendix D.2, Theorem V (strongly convex case), and Appendix D.3, proof of Theorems I and V.
