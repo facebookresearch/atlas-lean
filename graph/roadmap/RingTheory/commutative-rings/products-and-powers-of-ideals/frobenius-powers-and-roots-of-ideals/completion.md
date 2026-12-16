@@ -23,10 +23,12 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 - [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
 - [A regular $F$-finite local ring is free over its $q$th powers](local-frobenius-free.md)
 - [A basis over $q$th powers persists under completion](completion-basis.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Expansion
 
-- Prove that the completion $\widehat R$ of a regular $F$-finite local ring of [prime](../../../../NumberTheory/primes-primality/prime-number.md) characteristic $p$ (so $p\cdot1=0$) is regular and $F$-finite (Blickle, Mustață and Smith, 2007, Example 2.1, arXiv p. 3).
+- Prove that the completion $\widehat R$ of a regular $F$-finite local ring of [prime](../../../../NumberTheory/primes-primality/prime-number.md) characteristic $p$ (so $p\cdot1=0$) is $F$-finite (Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, Example 2.1, p. 3).
+- Prove that the completion $\widehat R$ of a regular local ring is regular (stated without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, Example 2.1, p. 3).
 
 ## Related results
 
