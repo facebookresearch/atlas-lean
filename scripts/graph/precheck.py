@@ -2,12 +2,18 @@
 """An author's precheck of a pull request, for the problems reviews most often send back, before anyone reviews it.
 It only warns: it never fails, and it is no required check.
 
-    python3 scripts/graph/precheck.py [--base REV] [--head REV] [--body FILE] [--report FILE]
+    python3 scripts/graph/precheck.py --base REV [--head REV] [--body FILE] [--report FILE]
 
-It reads what the change from REV (`main` by default) to HEAD (or --head) adds or changes, from Git's objects alone, as
-check_pages.py does: it checks nothing out, runs nothing of either commit and fetches nothing. When the head does not
-contain the base, it reads the head as merged into the base (`git merge-tree`), as the merge queue would land it. The
-one commit it makes, the merge that the batch's planner reads (below), goes to a temporary object directory that is
+--base is required, as for check_pages.py: give the commit the branch started from on main, from a branch
+
+    python3 scripts/graph/precheck.py --base "$(git merge-base origin/main HEAD)"
+
+(a local `main` that has not moved since would count everything merged into main meanwhile as the change's). It reads
+what the change from REV to HEAD (or --head) adds or changes, from Git's objects alone, as check_pages.py does: it
+checks nothing out, runs nothing of either commit and fetches nothing. When the head does not contain the base, it reads
+the head as merged into the base (`git merge-tree`). Every git command whose output it parses runs with `--no-color`
+(and a diff with `--no-ext-diff` and `--no-textconv`), so a colour setting in the user's configuration changes nothing.
+The one commit it makes, the merge that the batch's planner reads (below), goes to a temporary object directory that is
 removed when it ends, so the repository is left as it was. It reads no file outside the repository.
 
 Each warning comes with the rule it stands for, read when the check runs from the doc that states it, in this
@@ -20,7 +26,8 @@ The checks:
 - `linked-page-sections`: a page that the change links to a declaration, of the project or of Mathlib, by its links
   row (one that now credits a declaration its row, by page or by article id, did not credit at the base) or, with
   --body, through its `Graph:` line as the graph-sync batch would link it (graph_batch.link_plan), and that still has
-  a `## Depends on` or `## Proof depends on`, or an `## Expansion`, the proof plan of a planned page.
+  a `## Depends on` or `## Proof depends on`, or an `## Expansion`, which names the prerequisites a good expansion
+  links on a node still to expand (docs/graph/maintaining.md) and is never flagged on a page that stays planned.
 - `page-docstring-code`: code spans, and words that look like Lean names (unsure), in the statement of a docstring
   that the change adds or edits and that the sync turns into a page. Which docstrings those are, the batch's own
   tools say (graph_batch.keyed_targets, page_keys and link_plan): every documented declaration that no row stands
@@ -29,18 +36,15 @@ The checks:
   the editor links the page.
 - `credit`: such a docstring with no `Source:` or `Sources:` paragraph; and (unsure) a credit that seems to give no
   title, in such a docstring or in the Sources section of a page the change edits, and a sentence that reads like a
-  derivation in the statement of such a docstring or of a page the change edits, or what the change writes in a
-  page's proof section (`## Proof sketch` and the like). A credit that says the result is derived here is never
-  flagged, nor is a sentence about the source, nor anything under a planned page's `## Expansion`.
+  derivation in the statement of such a docstring or of a page the change edits, or what the change writes in the
+  proof section (`## Proof sketch` and the like) of a page it links; a planned page keeps its proof sketch, as the
+  blueprint format has it. A credit that says the result is derived here is never flagged, nor is a sentence about
+  the source, nor anything under a planned page's `## Expansion`.
 - `wanted-contents`: a public `def`, `abbrev`, `structure`, `theorem` or `lemma` that the change adds to a module of
   WantedExt, other than a predicate (a `Prop`- or `Set`-valued definition) that a wanted statement of the module
   names, or that such a predicate names, which only spells out the target. Wanted statements themselves are not
   judged: a corrected target that the source does not prove is a wanted statement like any other when its
   docstring says so.
-- `marker`: a variant of the marker ` (not read; unverified)` on a line the change adds to a Lean file or a page that
-  is not written exactly so (a space before it, round brackets, a semicolon, lower case; a line break inside it
-  counts as the space it renders as). Whether a credit needs the marker is not checked: that needs more than the
-  repository.
 
 Without --body, it reads no `Graph:` line: no planned page is linked by the batch, and a docstring that a `Graph:` line
 would link to a planned page is checked as one that becomes a page. --body FILE gives the pull request's description,
@@ -105,6 +109,8 @@ RULES = {
     "notation": Rule("docs/graph/rules.md", "writing-pages", "for a mathematician who reads no Lean"),
     "docstring-pages": Rule("docs/graph/rules.md", "writing-pages",
                             "A docstring that the sync turns into a page follows the same rule"),
+    "docstring-credit": Rule("docs/contributing/working.md", "say-how-a-pull-request-touches-the-graph",
+                             "and its source's credit"),
     "source-paragraph": Rule("docs/contributing/code-style.md", "citing-papers-and-books",
                              "Start a separate `Source:` paragraph"),
     "citation": Rule(".agents/skills/atlas-quoting-sources/SKILL.md", "copy-text-only-under-a-permissive-license",
@@ -116,26 +122,19 @@ RULES = {
     "wanted-role": Rule("docs/contributing/reviewing.md", "library-roles",
                         "A pull request leaves nothing it proves in `WantedExt`"),
     "wanted-reuse": Rule("WantedExt/README.md", "wantedext", "Reuse the proved models' definitions"),
-    "read-first": Rule(".agents/skills/atlas-quoting-sources/SKILL.md", "use-only-what-you-have-read",
-                       "Quote or paraphrase only a work you have read yourself"),
 }
 
 # Each check, in the order it prints, with its title and the rules it quotes.
 CHECKS = {
     "linked-page-sections": ("Dependency lists on a page the change links", ("drops-sections", "tools-own",
                                                                               "expansion")),
-    "page-docstring-code": ("Code in docstrings that become pages", ("notation", "docstring-pages")),
-    "credit": ("Credits in docstrings that become pages and on pages", ("source-paragraph", "citation", "derivation",
-                                                                        "derived-here")),
+    "page-docstring-code": ("Code in docstrings that become pages", ("notation",)),
+    "credit": ("Credits in docstrings that become pages and on pages", ("docstring-credit", "source-paragraph",
+                                                                        "derived-here", "citation", "derivation",
+                                                                        "docstring-pages")),
     "wanted-contents": ("What a WantedExt module adds", ("wanted-role", "wanted-reuse")),
-    "marker": ("The marker's form", ("read-first",)),
 }
 
-MARKER = " (not read; unverified)"
-# A variant of the marker: its two parts in either order, joined by any punctuation, in any case, with what brackets
-# it (checked against MARKER in marker_findings).
-MARKER_VARIANT = re.compile(r"(?i)\bnot[ \t]*\n?[ \t]*read\b[ \t]*[;,:.\-–—]?[ \t]*\n?[ \t]*(?:and[ \t]+)?unverified\b"
-                            r"|\bunverified\b[ \t]*[;,:.\-–—]?[ \t]*\n?[ \t]*not[ \t]+read\b")
 LEAN_NAME = re.compile(r"(?<![\w.$\\])(?:"
                        r"[A-Z][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+"  # Finset.card, Cslib.CTL.Satisfies
                        r"|(?:Is|Has)[A-Z][A-Za-z0-9_']*"  # IsFoo, HasBar
@@ -286,13 +285,17 @@ def merged_commit(base: str, head: str) -> str:
 
 
 def changed_paths(base: str, merged: str) -> list[str]:
-    return batch.changed_between(base, merged)
+    """The files that differ between *base* and *merged*, both read in the checkout's folder (as
+    graph_batch.changed_between reads them, with no colour whatever the configuration says)."""
+    out = batch.git("diff", "--name-only", "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv", "-z",
+                    batch.seen(base), batch.seen(merged), "--")
+    return sorted(os.fsdecode(path) for path in out.split(b"\0") if path)
 
 
 def added_lines(base: str, merged: str, path: str) -> set[int]:
     """The (1-based) lines of *path* at *merged* that the change adds or rewrites."""
-    out = batch.git("diff", "-U0", "--no-renames", batch.seen(base), batch.seen(merged), "--", path).decode(
-        "utf-8", "replace")
+    out = batch.git("diff", "-U0", "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv", batch.seen(base),
+                    batch.seen(merged), "--", path).decode("utf-8", "replace")
     lines: set[int] = set()
     for hunk in re.finditer(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", out, re.M):
         start, count = int(hunk.group(1)), int(hunk.group(2) or 1)
@@ -354,7 +357,7 @@ def standing_rows(head: str, index) -> tuple[set[str], set[str]]:
         root = Path(folder).resolve()
         patterns = root / "names.txt"
         patterns.write_text("".join(f"{name}\n" for name in names), encoding="utf-8")
-        result = subprocess.run(["git", "-C", str(wiki.ROOT), "grep", "-z", "-F", "-f",
+        result = subprocess.run(["git", "-C", str(wiki.ROOT), "grep", "--no-color", "-z", "-F", "-f",
                                  str(patterns), batch.seen(head), "--", f"{links}/*.jsonl"],
                                 capture_output=True, check=False)
         if result.returncode not in (0, 1):
@@ -558,8 +561,9 @@ def docstring_findings(plan: Plan, merged: str) -> list[Finding]:
                                  f"docstring that becomes a page: {shown(names)}", unsure=True))
         if not target.citations:
             found.append(Finding("credit", where, f"`{key}`{how}: its docstring becomes a page but has no `Source:` "
-                                 "or `Sources:` paragraph (a credit that runs on inside the statement's paragraph "
-                                 "counts as none)"))
+                                 "or `Sources:` paragraph, which carries its credit (for a result of the project's "
+                                 "own, a credit that says it is derived here); a credit that runs on inside the "
+                                 "statement's paragraph counts as none"))
         for citation in target.citations:
             if untitled(citation):
                 found.append(Finding("credit", where, f"`{key}`: a credit with no title of the work it cites? "
@@ -592,12 +596,16 @@ def linked_page_findings(plan: Plan, merged: str) -> list[Finding]:
                 lists = re.search(r"(?i)prerequisite", part.body) is not None
                 found.append(Finding("linked-page-sections", path, f"{how}, but the page still has an `## Expansion`"
                                      + (", with its prerequisite lists" if lists else "")
-                                     + ": that heading is a planned page's proof plan, which a linked page drops"))
+                                     + ": that section names the prerequisites a good expansion links, on a node "
+                                     "still to expand; a linked page drops it, as it drops its dependency sections"))
     return found
 
 
-def page_findings(base: str, merged: str, changed: list[str]) -> list[Finding]:
-    """Credits and derivations on the pages the change adds or edits: on what it adds or rewrites there only."""
+def page_findings(base: str, merged: str, changed: list[str], linked: dict[str, str]) -> list[Finding]:
+    """Credits and derivations on the pages the change adds or edits: on what it adds or rewrites there only. A proof
+    section counts only on a page the change links (*linked*, by path from the roadmap): a planned page keeps its proof
+    sketch."""
+    linked_paths = {batch.roadmap_path(page) for page in linked}
     found = []
     roadmap = batch.roadmap_path()
     for path in changed:
@@ -624,9 +632,10 @@ def page_findings(base: str, merged: str, changed: list[str]) -> list[Finding]:
                                      f"{shown(hits, 3)}", unsure=True))
         for part in parts.sections:
             title = part.title.strip().casefold()
-            if title in PROOF_HEADINGS and part.body.strip() and touched(part.body.strip()):
-                found.append(Finding("credit", path, f"the change writes in the page's `{part.heading.strip()}`: a "
-                                     "derivation on a page", unsure=True))
+            if title in PROOF_HEADINGS and path in linked_paths and part.body.strip() and touched(part.body.strip()):
+                found.append(Finding("credit", path, f"the change writes in the `{part.heading.strip()}` of a page it "
+                                     "links: a derivation goes in the issue or the pull request's description "
+                                     f"({RULES['derivation'].where()})", unsure=True))
             if title not in SOURCES_HEADINGS:
                 continue
             for item in re.split(r"\n(?=\s*[-*+]\s)", part.body):
@@ -685,30 +694,6 @@ def wanted_findings(base: str, merged: str, changed: list[str]) -> list[Finding]
     return found
 
 
-def marker_findings(base: str, merged: str, changed: list[str]) -> list[Finding]:
-    found = []
-    roadmap = batch.roadmap_path()
-    for path in changed:
-        if not (batch.library_module(path) or (path.startswith(roadmap) and path.endswith(".md"))):
-            continue
-        text = text_at(merged, path)
-        if text is None or not re.search(r"(?i)unverified", text):
-            continue
-        added = added_lines(base, merged, path)
-        for match in MARKER_VARIANT.finditer(text):
-            line = text.count("\n", 0, match.start()) + 1
-            if not set(range(line, line + match.group(0).count("\n") + 1)) & added:
-                continue
-            before, after = text[max(0, match.start() - 2):match.start()], text[match.end():match.end() + 1]
-            written = re.sub(r"\s*\n\s*", " ", before + match.group(0) + after)
-            ok = (re.sub(r"[ \t]*\n[ \t]*", " ", match.group(0)) == "not read; unverified" and before[-1:] == "("
-                  and before[:1] in (" ", "\n") and after == ")")
-            if not ok:
-                found.append(Finding("marker", f"{path}:{line}", f"the marker is written \"{written[:60]}\"; write "
-                                     f"it exactly \"{MARKER}\": a space, round brackets, a semicolon, lower case"))
-    return found
-
-
 def run(base_rev: str, head_rev: str, body: str | None) -> Result:
     base, head = batch.commit_of(base_rev), batch.commit_of(head_rev)
     with scratch_objects():
@@ -720,9 +705,8 @@ def run(base_rev: str, head_rev: str, body: str | None) -> Result:
         result.counted["linked_pages"] = len(plan.linked_pages)
         result.findings += linked_page_findings(plan, merged)
         result.findings += docstring_findings(plan, merged)
-        result.findings += page_findings(base, merged, changed)
+        result.findings += page_findings(base, merged, changed, plan.linked_pages)
         result.findings += wanted_findings(base, merged, changed)
-        result.findings += marker_findings(base, merged, changed)
     order = list(CHECKS)
     result.findings.sort(key=lambda finding: (order.index(finding.check), finding.path))
     return result
@@ -749,7 +733,8 @@ def report_lines(result: Result) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--base", default="main", help="the commit the change starts from (main by default)")
+    parser.add_argument("--base", required=True, help="the commit the change starts from, such as "
+                        "\"$(git merge-base origin/main HEAD)\"")
     parser.add_argument("--head", default="HEAD", help="the commit to check (HEAD by default)")
     parser.add_argument("--body", type=Path, help="the pull request's description, for its `Graph:` and `Place:` lines")
     parser.add_argument("--report", type=Path, help="also write the findings as JSON")

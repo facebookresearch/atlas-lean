@@ -102,12 +102,12 @@ namespace PrecheckFixture
 
 /-- **Mixing rate.** The map `rate x = x / 2`, written with IsFoo.
 
-Source: A. Author, J. Math. 1 (2000), Theorem 2 (Not read; unverified). -/
+Source: A. Author, J. Math. 1 (2000), Theorem 2. -/
 def rate (x : Nat) : Nat := x / 2
 
 /-- **The target holds.** For every natural number $n$, the property $P(n)$ holds.
 
-Source: A. Author, *A Title*, J. Math. 1 (2000), Theorem 2 (not read; unverified). -/
+Source: A. Author, *A Title*, J. Math. 1 (2000), Theorem 2. -/
 def TargetHolds (n : Nat) : Prop := n = n
 
 /-- **Corrected target.** For every natural number $n$, $P(n)$ holds. This corrects the source's system,
@@ -130,6 +130,7 @@ For every natural number $n$, $P(n)$ holds.
 ## Sources
 
 - A. Author, *A Title*, J. Math. 1 (2000), Theorem 2.
+- B. Author, J. Math. 2 (2001), Lemma 3.
 """
 
 FIXTURE_ID = "af_" + "e" * 24
@@ -145,8 +146,7 @@ class Checks(unittest.TestCase):
     def setUpClass(cls):
         env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
                "GIT_COMMITTER_EMAIL": "t@t"}
-        cls.objects = precheck.scratch_objects()
-        cls.objects.__enter__()
+        cls.enterClassContext(precheck.scratch_objects())
         with tempfile.TemporaryDirectory(prefix="atlas-precheck-index-") as folder:
             index_env = {**env, **{key: os.environ[key] for key in os.environ if key.startswith("GIT_")},
                          "GIT_INDEX_FILE": str(Path(folder) / "index")}
@@ -167,10 +167,18 @@ class Checks(unittest.TestCase):
             tree = run("write-tree")
             cls.head = run("commit-tree", tree, "-p", "HEAD", "-m", "precheck fixture")
         cls.result = precheck.run("HEAD", cls.head, None)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.objects.__exit__(None, None, None)
+        # Again with colour forced on for every git command, as a user's configuration may ask.
+        colour = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "color.ui", "GIT_CONFIG_VALUE_0": "always"}
+        saved = {key: os.environ.get(key) for key in colour}
+        os.environ.update(colour)
+        try:
+            cls.coloured = precheck.run("HEAD", cls.head, None)
+        finally:
+            for key, value in saved.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
 
     def found(self, check: str) -> list[precheck.Finding]:
         return [finding for finding in self.result.findings if finding.check == check]
@@ -197,22 +205,27 @@ class Checks(unittest.TestCase):
         messages = [finding.message for finding in self.found("credit")]
         self.assertTrue(any("PrecheckFixture.rate" in message and "no title" in message for message in messages))
         self.assertFalse(any("TargetHolds" in message for message in messages))
+        # On the page the change adds, read through the lines it adds: the credit without a title, not the other.
+        on_page = [finding for finding in self.found("credit") if finding.path == PAGE]
+        self.assertEqual(len(on_page), 1, on_page)
+        self.assertIn("B. Author", on_page[0].message)
 
     def test_wanted_contents_allow_predicates_and_corrected_targets(self):
         found = self.found("wanted-contents")
         self.assertEqual(len(found), 1, found)
         self.assertIn("`def rate`", found[0].message)
 
-    def test_marker(self):
-        found = self.found("marker")
-        self.assertEqual(len(found), 1, found)
-        self.assertIn("Not read; unverified", found[0].message)
+    def test_colour_in_the_configuration_changes_nothing(self):
+        self.assertTrue(self.result.findings)
+        self.assertEqual([finding.line() for finding in self.coloured.findings],
+                         [finding.line() for finding in self.result.findings])
+        self.assertEqual(self.coloured.counted, self.result.counted)
 
-    def test_marker_variants(self):
-        text = ("(Thm 1) (not read; unverified). (Thm 2) (Not read; unverified). (Thm 3)(not read; unverified). "
-                "(Thm 4) [not read, unverified]. (Thm 5) (not read;\nunverified).")
-        self.assertEqual(len(list(precheck.MARKER_VARIANT.finditer(text))), 5)
-        self.assertEqual(precheck.MARKER_VARIANT.findall("The claim could not be verified."), [])
+    def test_the_base_is_required(self):
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/graph/precheck.py"), "--head", "HEAD"],
+                                capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--base", result.stderr)
 
     def test_the_command_on_no_change(self):
         result = subprocess.run([sys.executable, str(ROOT / "scripts/graph/precheck.py"), "--base", "HEAD",
