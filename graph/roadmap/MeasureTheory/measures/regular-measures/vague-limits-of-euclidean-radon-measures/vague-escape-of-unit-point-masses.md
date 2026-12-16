@@ -15,7 +15,7 @@ This convergence to zero does not hold for the class of all bounded continuous t
 
 ## Proof depends on
 
-- [Integral against a scalar point-mass measure](../../../signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-dirac.md): integration against a unit point mass evaluates the test at its location (the real scalar case).
+- [Integral against a point mass](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/dirac-point-evaluation.md): apply point evaluation to the nonnegative parts $f^+, f^-$ of a real continuous compactly supported test.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): a compact support on the real line is bounded, so the positive integers eventually lie outside it.
 
 ## Sources

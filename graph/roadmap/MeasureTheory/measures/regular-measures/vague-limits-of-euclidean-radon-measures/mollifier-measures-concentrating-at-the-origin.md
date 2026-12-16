@@ -18,7 +18,7 @@ Each $\mu_j$ gives zero mass to every Lebesgue-null set, but its vague limit doe
 
 ## Proof depends on
 
-- [Integral against a scalar point-mass measure](../../../signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-dirac.md): integration of a real compactly supported continuous test against the unit point mass gives its value at the origin.
+- [Integral against a point mass](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/dirac-point-evaluation.md): apply point evaluation to the nonnegative parts $f^+, f^-$ of a real continuous compactly supported test.
 - [Atomless measures have null singletons](../../atomless-measures/null-singleton-class.md): the origin is a null singleton for Euclidean Lebesgue measure.
 
 ## Sources
