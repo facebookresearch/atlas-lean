@@ -6,6 +6,8 @@ For every constant $c$ of a language there is a two-valued logic for which a cal
 
 **Lemma.** The tautologies of $M_c$ are all formulas over $L$ other than the variables and the formula $c$. Hence a [Hilbert-type calculus](hilbert-type-calculi-and-their-theorems.md) $C$ over $L$ is weakly sound for $M_c$ if and only if $c\notin\mathrm{Thm}(C)$.
 
+The number of truth values plays no role. Let $m\ge2$, and let $M$ be a finite-valued logic over $L$ with $m$ truth values in which $c$ has a value that is not designated and every other connective of $L$, constants included, is a constant function with a designated value. The lemma holds for $M$ in place of $M_c$.
+
 ## Depends on
 
 - [Finite-valued logics and weak soundness](finite-valued-logics-and-weak-soundness.md)
@@ -17,7 +19,7 @@ For every constant $c$ of a language there is a two-valued logic for which a cal
 
 ## Proof sketch
 
-A formula that is neither a variable nor $c$ has an outermost connective other than $c$, so its value is $1$ under every valuation. A variable takes the value $0$ under some valuation, and $c$ always does. If $c\in\mathrm{Thm}(C)$, then $C$ is not weakly sound for $M_c$. If $c\notin\mathrm{Thm}(C)$, then no variable is a theorem of $C$, since theorems are closed under substitution and a variable can be replaced by $c$. So every theorem of $C$ is a tautology of $M_c$.
+A formula that is neither a variable nor $c$ has an outermost connective other than $c$, so its value is $1$ under every valuation. A variable takes the value $0$ under some valuation, and $c$ always does. If $c\in\mathrm{Thm}(C)$, then $C$ is not weakly sound for $M_c$. If $c\notin\mathrm{Thm}(C)$, then no variable is a theorem of $C$, since theorems are closed under substitution and a variable can be replaced by $c$. So every theorem of $C$ is a tautology of $M_c$. The same argument works for $M$, with designated values in place of $1$ and the value of $c$ in place of $0$.
 
 ## Sources
 
