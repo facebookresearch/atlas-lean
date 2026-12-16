@@ -286,8 +286,9 @@ private lemma perm_trunc (b : ℕ → Bool) (n : ℕ) : (unsorted b n).Perm (deg
 -- Appending an isolated vertex adds a zero; appending a dominating vertex adds one to every old
 -- conjugate degree and to every old nonconstant contrast's value, and prepends the new order.
 /-- **The creation-order eigenvalues are the conjugate degrees up to permutation.** The list of
-`value b j` over the creation indices `j` is a permutation of the list whose entry at position
-`i` is the number of vertices of `graph b n` of degree at least `i+1`, counting every occurrence.
+`value b j` over the creation indices `j` is a permutation of the list whose entry at zero-based
+position `i` is the number of vertices of `graph b n` of degree at least `i+1`, counting every
+occurrence.
 
 Source: Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), for the
 eigenvalues in creation order, and Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2),
@@ -482,9 +483,9 @@ private lemma spectrum_succ (b : ℕ → Bool) (n : ℕ) : spectrumList b
     | false => rw [spectrumList, degrees_iso bit, ih]; simp [bit]
     | true => rw [spectrumList, degrees_dom bit, ih]; simp [bit]
 
-/-- **Computing the conjugate degree sequence from the bits.** Each computed entry counts
-vertices of at least its one-based degree threshold. This uses every occurrence, including
-zero entries from isolated components.
+/-- **Computing the conjugate degree sequence from the bits.** For every `b` and `n`,
+`spectrumList b n` is the list of length `n` whose entry at zero-based position `i` is the number of
+vertices of `graph b n` of degree at least `i + 1`.
 
 Source: consequence of Ke et al., [equation (2), p. 2](https://arxiv.org/pdf/2506.16839v1#page=2), with the one-based conjugate degrees in Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2). -/
 public theorem spectrumList_eq_counts (b : ℕ → Bool) (n : ℕ) : spectrumList b n = List.ofFn
