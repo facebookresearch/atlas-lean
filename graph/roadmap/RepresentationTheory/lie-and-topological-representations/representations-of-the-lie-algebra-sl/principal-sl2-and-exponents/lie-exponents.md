@@ -1,6 +1,6 @@
 # Exponents of a simple Lie algebra by root height
 
-Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra and choose positive roots. For each integer $m\ge1$, let $r_m$ count the positive roots of height $m$. A positive integer $m$ is an exponent of $\mathfrak g$ when $r_m>r_{m+1}$. Its multiplicity in the list of exponents is $r_m-r_{m+1}$.
+Let $L$ be a finite-dimensional simple complex Lie algebra, $H$ a Cartan subalgebra of $L$, and $b$ a base of the root system of $L$ relative to $H$; call a root positive when it is positive relative to $b$. For each integer $m\ge1$, let $r_m$ count the positive roots of height $m$ relative to $b$. A positive integer $m$ is an exponent of $L$ when $r_m>r_{m+1}$. Its multiplicity in the list of exponents is $r_m-r_{m+1}$.
 
 ## Sources
 
