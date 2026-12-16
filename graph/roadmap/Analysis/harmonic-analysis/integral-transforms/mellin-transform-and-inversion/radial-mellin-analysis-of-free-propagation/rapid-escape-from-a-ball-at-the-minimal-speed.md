@@ -3,6 +3,7 @@
 Let $H_0=-\Delta$ on $L^2(\mathbb R^n)$ and let $f\in C_c^\infty(\mathbb R)$ have support in $(a^2,b^2)$ with $0<a<b$. For $R\in\mathbb R$ put $E_+=P_D((R,\infty))$ and $E_-=P_D((-\infty,-R))$. Write $X_t$ for multiplication by the indicator of $\{|x|<2a|t|\}$. For each positive integer $N$ there is a constant $C$ such that
 
 $$\|X_t e^{-itH_0} f(H_0) E_+\|\le C(1+|t|)^{-N}\quad(t\ge0),$$
+
 $$\|X_t e^{-itH_0} f(H_0) E_-\|\le C(1+|t|)^{-N}\quad(t\le0).$$
 
 Both norms are operator norms; the dilation projection acts first on the input.

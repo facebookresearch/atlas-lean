@@ -43,4 +43,6 @@
 ## Reduction of the product formula to one measure
 
 - [Reduction of the product formula to one measure](mellin-inv-prod-transform-eq-integral-on.md)
+## Radial Mellin analysis of dilations
+
 - [Radial Mellin analysis of free propagation](radial-mellin-analysis-of-free-propagation/README.md)

@@ -3,6 +3,7 @@
 Let $H_0=-\Delta$ on $L^2(\mathbb R^n)$, $f\in C_c^\infty((0,\infty))$, and $R\in\mathbb R$. In the indicated opposite time directions,
 
 $$\operatorname{s-lim}_{t\to-\infty}P_D((R,\infty)) f(H_0)e^{-itH_0}=0,$$
+
 $$\operatorname{s-lim}_{t\to+\infty}P_D((-\infty,-R)) f(H_0)e^{-itH_0}=0.$$
 
 These are norm limits after applying the operators to each fixed vector. Here the dilation cutoff is on the output side.
