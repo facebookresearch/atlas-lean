@@ -17,16 +17,13 @@ that sends $Y_i$ to $a_i/a$. Its kernel consists exactly of those classes in $D$
 - [Saturation of a submodule at a submonoid](../localization-of-ideals-and-submodules/localized-at.md)
 - [Affine dilatation ring](ring.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
+- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 
 ## Proof depends on
 
 - [An affine chart of the coordinate ideal](coordinate-chart-presentation.md)
 - [Changing the base ring of an affine blowup chart](base-change-of-charts.md)
 - [Fractions representing elements of an affine blowup chart](chart-fractions.md)
-
-## Expansion
-
-The statement uses polynomial rings in finitely many variables and their quotients, and polynomial rings in several variables have no statement page yet.
 
 ## Sources
 
