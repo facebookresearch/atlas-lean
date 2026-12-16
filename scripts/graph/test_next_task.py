@@ -169,6 +169,13 @@ class Offline(Picker):
     def test_malformed_data_stops(self):
         self.write({"schema": "atlas-in-progress/v1", "rows": [{"pr": "1"}]})
         self.assertEqual(self.pick()[0], 1)
+        # In GitHub Actions the failure shows as an annotation too, with the same words.
+        os.environ["GITHUB_ACTIONS"] = "true"
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(next_task.main(["--data", str(self.data), "--json"]), 1)
+        message = next(line for line in err.getvalue().splitlines() if line.startswith("error: "))[7:]
+        self.assertEqual(out.getvalue(), f"::error title=next-task::{message}\n")
 
 
 class Mine(Picker):
@@ -213,8 +220,148 @@ class Mine(Picker):
             self.assertIn(why, err)
         del self.answers["viewer"]
         code, report, err = self.pick(env={"GH_TOKEN": "t0ken"})
-        self.assertIn("review-first: the account could not be read", err)
+        self.assertIn("reviews: the account could not be read", err)
         self.assertNotIn("no awaiting-review", err)
+
+
+class Order(Picker):
+    """Takeovers before reviews, and reviews or new work from the list's stats."""
+
+    @staticmethod
+    def left(number, **fields):
+        """A pull request whose author has been silent for 10 days on a change request: a takeover."""
+        fields.setdefault("verdicts", [("akiezun", "CHANGES_REQUESTED", ago(days=9), f"{number:040x}")])
+        fields.setdefault("created", ago(days=10))
+        return pr(number, author="gone", **fields)
+
+    def setUp(self):
+        super().setUp()
+        self.answers["viewer"] = ("me", "WRITE", "repo")
+        self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
+
+    def test_takeovers_come_after_what_waits_on_you_and_before_reviews(self):
+        self.write(progress_json(self.left(10), self.left(11, created=ago(days=12)), pr(4, author="other", body=""),
+                                 pr(5, author="other", body="")))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual(report["allocation"], {"next_type": "takeover", "reason": "author_silent"})
+        self.assertEqual([(row["phase"], row["number"], row["author"]) for row in report["next"]],
+                         [("takeover", 11, "gone"), ("takeover", 10, "gone")])  # longest silent first
+        self.write(progress_json(self.left(10), pr(1, author="me", verdicts=[
+            ("akiezun", "CHANGES_REQUESTED", ago(hours=1), f"{1:040x}")])))
+        self.assertEqual(self.pick(env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"], "mine")
+        # Assigned work skips them; --type author does not.
+        self.write(progress_json(self.left(10)))
+        self.assertEqual(self.pick("--type", "proof", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
+                         "formalization")
+        self.assertEqual(self.pick("--type", "author", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
+                         "takeover")
+
+    def test_takeovers_skip_what_you_reviewed_need_your_login_and_follow_domain(self):
+        reviewed = [("me", "CHANGES_REQUESTED", ago(days=9), f"{12:040x}")]
+        self.write(progress_json(self.left(10), self.left(12, verdicts=reviewed),
+                                 self.left(13, body=f"Tasks: {T4}")))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([row["number"] for row in report["next"]], [10, 13])
+        code, report, _ = self.pick("--domain", "Combinatorics", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([row["number"] for row in report["next"]], [13])
+        os.environ.pop("GH_TOKEN")
+        code, report, err = self.pick()  # no token, no --login: no way to skip what you reviewed
+        self.assertEqual(report["allocation"]["next_type"], "graph")
+        self.assertIn("nor takeovers", err)
+        self.assertEqual(self.pick("--login", "me")[1]["allocation"]["next_type"], "takeover")
+
+    def test_once_a_pull_request_takes_it_over_the_stalled_one_is_offered_no_more(self):
+        # Two agents: the first takes the stalled pull request over with its own draft naming its task; the next
+        # list shows it taken over, so the second agent is not offered it again.
+        self.write(progress_json(self.left(10)))
+        code, report, _ = self.pick("--login", "agent-one")
+        self.assertEqual([(row["phase"], row["number"]) for row in report["next"]], [("takeover", 10)])
+        takeover = pr(20, author="agent-one", draft=True, body=f"Tasks: {T1}", created=ago(minutes=5))
+        progress = progress_json(self.left(10), takeover)
+        self.assertEqual({row["pr"]: row["taken_over_by"] for row in progress["rows"]}, {10: 20, 20: None})
+        self.write(progress)
+        code, report, _ = self.pick("--login", "agent-two")
+        self.assertNotEqual(report["allocation"]["next_type"], "takeover")
+
+    def test_the_live_search_drops_a_takeover_another_author_just_took(self):
+        self.write(progress_json(self.left(10), self.left(11, created=ago(days=9))))
+        searches = lambda: [u for u, _ in self.calls if "/search/" in u]  # noqa: E731
+        # Another author's draft names #10's task since the list was built: #10 gives way to #11, with one search.
+        self.answers["search"] = {"total_count": 1, "incomplete_results": False,
+                                  "items": [{"number": 20, "user": {"login": "agent-one"}, "body": f"Tasks: {T1}"}]}
+        code, report, _ = self.pick("--login", "me", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([row["number"] for row in report["next"]], [11])
+        self.assertEqual(report["check"], {"pr": 10, "task": T1, "status": "claimed"})
+        self.assertEqual(report["next"][0]["claims"], {"tasks": [T1], "nodes": []})
+        self.assertEqual(len(searches()), 1)
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(searches()[0]).query)["q"][0]
+        self.assertTrue(query.endswith(f'"{T1}"'))
+        # The stalled pull request itself, or another of its author's, takes nothing from it.
+        self.calls.clear()
+        self.answers["search"] = {"total_count": 2, "incomplete_results": False, "items": [
+            {"number": 10, "user": {"login": "gone"}, "body": f"Tasks: {T1}"},
+            {"number": 12, "user": {"login": "Gone"}, "body": f"Tasks: {T1}"}]}
+        code, report, _ = self.pick("--login", "me", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual(([row["number"] for row in report["next"]], report["check"]["status"]), ([10, 11], "free"))
+        # Without a token the takeovers are offered unchecked, as new tasks are.
+        self.calls.clear()
+        os.environ.pop("GH_TOKEN")
+        code, report, _ = self.pick("--login", "me")
+        self.assertEqual((report["check"]["status"], searches()), ("no token", []))
+
+    def test_when_the_only_takeover_was_just_taken_the_picker_moves_on(self):
+        self.write(progress_json(self.left(10)))
+        self.answers["search"] = {"total_count": 1, "incomplete_results": False,
+                                  "items": [{"number": 20, "user": {"login": "agent-one"}, "body": f"Tasks: {T1}"}]}
+        code, report, _ = self.pick("--login", "me", env={"GH_TOKEN": "t0ken"})
+        self.assertNotEqual(report["allocation"]["next_type"], "takeover")
+        self.assertNotIn(10, [row.get("number") for row in report["next"]])
+
+    def test_a_takeover_s_tasks_are_offered_only_through_it_and_then_through_the_new_claim(self):
+        self.write(progress_json(self.left(10, body=f"Tasks: {T1} {T3}")))
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T4])  # held for the takeover
+        # Taken over by a pull request naming T1 only: it claims T1, and T3 is free again.
+        self.write(progress_json(self.left(10, body=f"Tasks: {T1} {T3}"),
+                                 pr(20, author="agent-one", draft=True, body=f"Tasks: {T1}", created=ago(minutes=5))))
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T3, T4])
+        # A pull request whose author is active keeps its claim against a later one.
+        active = pr(11, author="busy", body=f"Tasks: {T3}", created=ago(days=10), committed=ago(days=1),
+                    updated=ago(days=1), verdicts=[("akiezun", "CHANGES_REQUESTED", ago(hours=12), f"{11:040x}")])
+        self.write(progress_json(active, pr(21, author="agent-one", draft=True, body=f"Tasks: {T3}")))
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T1, T2, T4])
+
+    def test_reviews_or_new_work_from_the_stats(self):
+        cases = [  # (pull requests, decision, reason)
+            ([pr(4, author="other"), pr(1, draft=True), pr(2, draft=True)], "new_work", "backlog_small"),
+            ([pr(4, author="other", created=ago(hours=30)), pr(1, draft=True)], "review", "backlog_old"),
+            ([pr(4, author="other"), pr(5, author="other"), pr(1, draft=True)], "review", "backlog_large")]
+        for prs, decision, reason in cases:
+            with self.subTest(reason=reason):
+                self.write(progress_json(*prs))
+                code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+                backlog = report["allocation"]["review_backlog"]
+                self.assertEqual((backlog["decision"], backlog["reason"]), (decision, reason))
+                self.assertEqual(report["allocation"]["next_type"], "review" if decision == "review" else "graph")
+                self.assertEqual((backlog["age_threshold_hours"], backlog["ratio"]),
+                                 (next_task.REVIEW_AGE, next_task.REVIEW_RATIO))
+        self.assertEqual((backlog["awaiting_review"], backlog["in_work"]), (2, 1))
+        # A list written before the stats keeps reviews first.
+        self.write({k: v for k, v in progress_json(pr(4, author="other"), pr(1, draft=True)).items() if k != "stats"})
+        self.assertEqual(self.pick(env={"GH_TOKEN": "t0ken"})[1]["allocation"]["reason"], "no_stats")
+
+    def test_a_stale_list_offers_no_takeover_but_still_reviews(self):
+        old = NOW - timedelta(hours=7)
+        self.write(progress_json(self.left(10), pr(4, author="other", body=""), now=old))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((code, report["allocation"]["next_type"]), (0, "review"))
+        self.answers["viewer"] = ("me", "READ", "repo")
+        code, report, err = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((code, report), (1, None))
+        self.assertEqual(self.pick("--allow-stale", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
+                         "takeover")
 
 
 class Search(Picker):
@@ -231,7 +378,8 @@ class Search(Picker):
         self.assertEqual(report["check"], {"task": T1, "status": "claimed"})
         self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T3, T4])
         # A mention outside a claim line, or a claim line in an HTML comment, claims nothing.
-        self.answers["search"] = {"items": [{"number": 9, "body": f"Naming {T1}\n<!--\nTasks: {T1}\n-->"}]}
+        self.answers["search"] = {"total_count": 1, "incomplete_results": False,
+                                  "items": [{"number": 9, "body": f"Naming {T1}\n<!--\nTasks: {T1}\n-->"}]}
         code, report, _ = self.pick("--type", "formalization", "-n", "1", env={"GH_TOKEN": "t0ken"})
         self.assertEqual((report["check"]["status"], report["next"][0]["claim_target"]), ("free", T1))
 
@@ -242,6 +390,17 @@ class Search(Picker):
             self.assertLess(next_task.time.monotonic() - start, 1.0)
         self.assertEqual(next_task.claim_ids(" " * 65536 + f"\nTasks: {T1}") & {T1}, set())
         self.assertIn(T1, next_task.claim_ids(f"Tasks:  {T1} \n"))
+
+    def test_a_cut_short_search_never_says_free(self):
+        self.write(progress_json())
+        self.answers["viewer"] = ("me", "READ", "repo")
+        for answer in ({"total_count": 150, "incomplete_results": False, "items": [{"number": 9, "body": ""}]},
+                       {"total_count": 0, "incomplete_results": True, "items": []}, {"items": []}):
+            self.answers["search"] = answer
+            code, report, _ = self.pick("--type", "formalization", "-n", "1", env={"GH_TOKEN": "t0ken"})
+            self.assertEqual(report["check"]["status"], "failed: GitHub cut the search short")
+        self.assertEqual(next_task.search("t0ken", 'A/"b', "2026-12-15T00:00:00Z"),
+                         "failed: the id holds a quote, which a search cannot spell")
 
     def test_a_failed_search_still_picks_and_says_so(self):
         self.write(progress_json())

@@ -2,8 +2,10 @@
 
 ``work list`` uses the readiness rule behind the derived ``can_state`` and
 ``can_prove`` states, the runtime projection and the site's Next up card, so
-they agree on what is ready. ``work context`` reports the runtime's source
-targets, so it leaves out those the runtime contract omits. ``work nodes``
+they agree on what is ready. Its source targets are only those inside the
+repository: it never carries a web link a page's ``## Sources`` names, since
+the job list built from it is published. ``work context`` reports the runtime's
+source targets, so it leaves out those the runtime contract omits. ``work nodes``
 lists the pages still to break down: those whose derived state is
 ``not_ready``, as the site's search index marks them.
 """
@@ -11,14 +13,17 @@ lists the pages still to break down: those whose derived state is
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .runtime import RuntimeGraph, RuntimeNode, load_runtime_graph
 from .status import is_definition
 
 
 WORK_SCHEMA = "autoform-work/v2"
+#: The schemes of the web links ``work list`` leaves out of an item's source targets.
+WEB_SCHEMES = frozenset({"http", "https"})
 WORK_NODES_SCHEMA = "autoform-work-nodes/v1"
 ASSUMPTIONS_SCHEMA = "autoform-assumptions/v1"
 
@@ -57,7 +62,7 @@ class WorkItem:
     assumes: tuple[str, ...] = ()
     open_statements: bool = False
     #: The article records ``statement: retracted``: a revision retracted its
-    #: statement, so the work starts from ``autoform work impact``.
+    #: statement.
     revision: bool = False
 
     @property
@@ -152,6 +157,12 @@ def _item(node: RuntimeNode, *, open_statements: bool) -> WorkItem:
     )
 
 
+def _without_web_links(item: WorkItem) -> WorkItem:
+    """*item* as the work list gives it: its source targets only those inside the repository, never a web link."""
+    kept = tuple(target for target in item.source_targets if urlsplit(target).scheme.casefold() not in WEB_SCHEMES)
+    return replace(item, source_targets=kept)
+
+
 def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
     runtime = load_runtime_graph(project_or_blueprint)
     unfinished = [
@@ -173,7 +184,7 @@ def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
             + ", ".join(unversioned)
         )
     items = tuple(
-        item
+        _without_web_links(item)
         for node in runtime.nodes
         if (item := _item(node, open_statements=runtime.open_statements)).ready
     )
