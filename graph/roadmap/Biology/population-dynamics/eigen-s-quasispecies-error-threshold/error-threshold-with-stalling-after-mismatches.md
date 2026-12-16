@@ -10,13 +10,13 @@ Let $S > 0$ measure the additional delay per mismatch in units of the baseline c
 
 $$q > \frac{a}{r(a+1) - 1}.$$
 
-Write
+With the completion rate $a = 1/(\mu S)$ the critical fidelity is $1/\bigl(r + \mu S(r-1)\bigr)$, so, with $q = e^{-\mu L}$, the condition reads $L < L_S^*$, where
 
 $$L_S^* = \frac{\ln\bigl(r + \mu S (r-1)\bigr)}{\mu}$$
 
-for the source's length bound. The no-stalling limit of this model is $S \downarrow 0$, or $a \to \infty$ (Supporting Information, p. S6). In that limit the bound reduces to the classical threshold $L^*$.
+is the error threshold of the stalling model, the source's length bound. The no-stalling limit of this model is $S \downarrow 0$, or $a \to \infty$ (Supporting Information, p. S6). In that limit $L_S^*$ reduces to the classical threshold $L^*$.
 
-**Properties.** In the source's words, "this limit is always greater than or equal to the original Eigen condition"; "As with the classical model, $L^*_s$ is inversely proportional to $\mu$"; and "as $S$ increases (i.e., as stalling becomes more pronounced), $L^*_s$ also increases. This effect is weighted by $\mu$ because the synthesis of new strands is stalled longer if they contain multiple mutations." (Results, "Modified Error Threshold Including the Effect of Stalling after Mutation").
+**Properties.** The source observes that $L_S^*$ is never below Eigen's bound $L^*$; that, as in the classical model, $L_S^*$ is inversely proportional to $\mu$; and that $L_S^*$ grows with $S$, more strongly when $\mu$ is larger, since a new strand with several mismatches stalls for longer (Results, "Modified Error Threshold Including the Effect of Stalling after Mutation").
 
 ## Depends on
 
