@@ -148,14 +148,6 @@ $[0, \infty]$, is not $\infty$. -/
 theorem planarDistanceThreshold_ne_top : planarDistanceThreshold ≠ ⊤ :=
   ne_of_lt (lt_of_le_of_lt planarDistanceThreshold_le_two (by norm_num))
 
-/-- **Real round trip of the planar distance threshold.** Let $\tau \in [0, \infty]$ be the planar
-distance threshold and let $\tau_{\mathbb{R}}$ be its value as a real number (with the convention
-that $\infty$ goes to $0$). Viewing $\tau_{\mathbb{R}}$ again as an element of $[0, \infty]$
-gives back $\tau$. -/
-theorem planarDistanceThreshold_ofReal_toReal :
-    ENNReal.ofReal planarDistanceThreshold.toReal = planarDistanceThreshold :=
-  ENNReal.ofReal_toReal planarDistanceThreshold_ne_top
-
 /-- **Trivial lower bound for the planar distance threshold.** The planar distance threshold is
 at least $0$. -/
 theorem trivialLowerBound : (0 : ℝ≥0∞) ≤ planarDistanceThreshold := bot_le

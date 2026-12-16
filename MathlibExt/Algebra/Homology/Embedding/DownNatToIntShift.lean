@@ -355,13 +355,6 @@ theorem isZero_homology_extendDownNatToIntShift_lt
     (ComplexShape.embeddingDownNatToIntShift b) z
       ((ComplexShape.notMem_range_embeddingDownNatToIntShift_iff b z).2 hz)
 
-/-- Shifted zero extension preserves and reflects quasi-isomorphisms. -/
-theorem quasiIso_extendDownNatToIntShift_iff
-    {K L : ChainComplex C ℕ} (φ : K ⟶ L) (b : ℤ) :
-    QuasiIso (extendMap φ
-      (ComplexShape.embeddingDownNatToIntShift b)) ↔ QuasiIso φ :=
-  quasiIso_extendMap_iff φ (ComplexShape.embeddingDownNatToIntShift b)
-
 end Homology
 
 end HomologicalComplex

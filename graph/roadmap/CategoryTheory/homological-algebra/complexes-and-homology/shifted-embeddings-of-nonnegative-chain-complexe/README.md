@@ -24,7 +24,7 @@
 - [Cycles Iso extend Down Nat To Int Shift naturality](cycles-iso-extend-down-nat-to-int-shift-2.md)
 - [Opcycles Iso extend Down Nat To Int Shift naturality](opcycles-iso-extend-down-nat-to-int-shif-2.md)
 - [Is Zero homology extend Down Nat To Int Shift lt](is-zero-homology-extend-down-nat-to-int.md)
-- [Quasi Iso extend Down Nat To Int Shift iff](quasi-iso-extend-down-nat-to-int-shift-i.md)
+- [Extending a morphism of complexes preserves and reflects quasi-isomorphisms](quasi-iso-extend-down-nat-to-int-shift-i.md)
 - [Map embedding Down Nat To Int Shift Extend](map-embedding-down-nat-to-int-shift-exte.md)
 - [Map embedding Down Nat To Int Shift Extend iff](map-embedding-down-nat-to-int-shift-exte-2.md)
 - [Delta extend Down Nat To Int Shift](delta-extend-down-nat-to-int-shift.md)
