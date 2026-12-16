@@ -227,18 +227,15 @@ Algorithm 1, lines 1–8. The source takes a measurable state space, a finite ac
 in $[0, 1]$, and numbers episodes and steps from $1$; here $S$ and $A$ are any sets, the rewards any
 real functions, and $\lambda$ and the $\beta_k$ any real numbers.
 
-Source claims: Jin and coauthors assume that "$\mathcal{S}$ is a measurable space with possibly
-infinite number of elements and $\mathcal{A}$ is a finite set with cardinality $A$", that
-"$r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ is the deterministic reward function at step
-$h$" and that "In each episode, an initial state $x_1$ is picked arbitrarily by an adversary."
-(Section 2, p. 4). They describe the algorithm as "an optimistic modification of Least-Square
-Value Iteration (LSVI), where the optimism is realized by Upper-Confidence Bounds (UCB)", and
-write: "Line 6 specifies the dependency of the action-value function $Q_h$ on the parameters
-$\mathbf{w}_h$ and $\Lambda_h$, and no actual updates need to be performed." and "Algorithm 1
-additionally adds an UCB bonus term of form
-$\beta(\boldsymbol{\phi}^\top \Lambda_h^{-1} \boldsymbol{\phi})^{1/2}$ to encourage exploration,
-where $\Lambda_h$ is the Gram matrix of the regularized least-squares problem, and $\beta$ is a
-scalar." (Section 3, p. 6). -/
+Source claims: Jin and coauthors take a measurable state space $\mathcal{S}$, possibly
+infinite, a finite action set $\mathcal{A}$ of cardinality $A$, deterministic rewards
+$r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ at each step $h$, and an initial state $x_1$
+chosen arbitrarily by an adversary in each episode (Section 2, p. 4). They present the algorithm as
+least-squares value iteration (LSVI) made optimistic by upper-confidence bounds (UCB); they note
+that line 6 only records how the action value $Q_h$ depends on the parameters $\mathbf{w}_h$ and
+$\Lambda_h$, so that nothing has to be updated there, and that the algorithm adds the exploration
+bonus $\beta(\boldsymbol{\phi}^\top \Lambda_h^{-1} \boldsymbol{\phi})^{1/2}$, with $\Lambda_h$
+the Gram matrix of the regularized least-squares problem and $\beta$ a scalar (Section 3, p. 6). -/
 def IsRun (K : ℕ) : Prop :=
   ∀ k < K, ∀ h < H, ∀ b : A,
     qValue φ r lam β ω k h ((ω k h).1, b) ≤ qValue φ r lam β ω k h (ω k h)
