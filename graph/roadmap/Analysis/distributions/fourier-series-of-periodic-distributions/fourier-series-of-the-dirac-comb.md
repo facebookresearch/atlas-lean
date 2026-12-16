@@ -10,6 +10,10 @@ Both series converge after evaluation on each Schwartz test. On the right the te
 
 ## Depends on
 
+- [Delta distribution](../tempered-distributions/definitions-and-examples/delta-distribution.md)
+- [Regular tempered distributions of polynomially weighted integrable functions](../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
+- [Tempered distribution](../tempered-distributions/definitions-and-examples/tempered-distribution.md)
+- [Schwartz functions and their seminorm topology](../tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Weak-star topology on the continuous dual](../../../Topology/topological-modules/weak-star-topology.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
