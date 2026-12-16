@@ -226,7 +226,7 @@ theorem isWeightedAdjoint_unique {N : ℕ} (h : ℝ) (hh : 0 < h)
   exact mul_left_cancel₀ hne heq
 
 /-- Summation by parts on the periodic grid: `⟪D₊ v, u⟫_h = -⟪v, D₋ u⟫_h`. -/
-theorem weightedInner_dPlus {N : ℕ} (hN : 2 ≤ N) (h : ℝ) (hh : 0 < h)
+theorem weightedInner_dPlus {N : ℕ} (h : ℝ) (hh : 0 < h)
     (u v : Fin N → ℝ) :
     weightedInner h (dPlus h v) u = -weightedInner h v (dMinus h u) := by
   have hne : h ≠ 0 := ne_of_gt hh
@@ -277,29 +277,29 @@ theorem dPlusAdjoint_eq_neg_dMinus {N : ℕ} (h : ℝ) :
   ring
 
 /-- `-D₋` is a weighted adjoint of `D₊` (summation by parts on the periodic grid). -/
-theorem isWeightedAdjoint_dPlus_neg_dMinus {N : ℕ} (hN : 2 ≤ N) (h : ℝ) (hh : 0 < h) :
+theorem isWeightedAdjoint_dPlus_neg_dMinus {N : ℕ} (h : ℝ) (hh : 0 < h) :
     IsWeightedAdjoint h (dPlus (N := N) h) (-dMinus h) := by
   intro u v
-  have hsbp := weightedInner_dPlus hN h hh u v
+  have hsbp := weightedInner_dPlus h hh u v
   have hneg := neg_weightedInner h v (dMinus h u)
   rw [hsbp]
   exact hneg.symm
 
 /-- Every weighted adjoint of `D₊` equals `-D₋` (uniqueness at positive weight). -/
-theorem eq_neg_dMinus_of_isWeightedAdjoint {N : ℕ} (hN : 2 ≤ N) (h : ℝ) (hh : 0 < h)
+theorem eq_neg_dMinus_of_isWeightedAdjoint {N : ℕ} (h : ℝ) (hh : 0 < h)
     (T : (Fin N → ℝ) → (Fin N → ℝ)) (hT : IsWeightedAdjoint h (dPlus (N := N) h) T) :
     T = -dMinus h :=
-  isWeightedAdjoint_unique h hh _ _ _ hT (isWeightedAdjoint_dPlus_neg_dMinus hN h hh)
+  isWeightedAdjoint_unique h hh _ _ _ hT (isWeightedAdjoint_dPlus_neg_dMinus h hh)
 
-/-- **`D₊^* = -D₋`.** On a periodic `N`-cell grid (`N ≥ 2`) with `h > 0`: the transposed
+/-- **`D₊^* = -D₋`.** On a periodic `N`-cell grid with `h > 0`: the transposed
 forward difference equals `-D₋`, `-D₋` is a weighted adjoint of `D₊`, and every weighted
 adjoint of `D₊` equals `-D₋`. -/
-theorem dPlus_adjoint_eq_neg_dMinus {N : ℕ} (hN : 2 ≤ N) (h : ℝ) (hh : 0 < h) :
+theorem dPlus_adjoint_eq_neg_dMinus {N : ℕ} (h : ℝ) (hh : 0 < h) :
     dPlusAdjoint (N := N) h = -dMinus h ∧
       IsWeightedAdjoint h (dPlus (N := N) h) (-dMinus h) ∧
       ∀ T : (Fin N → ℝ) → (Fin N → ℝ), IsWeightedAdjoint h (dPlus h) T → T = -dMinus h :=
-  ⟨dPlusAdjoint_eq_neg_dMinus h, isWeightedAdjoint_dPlus_neg_dMinus hN h hh,
-    fun T hT => eq_neg_dMinus_of_isWeightedAdjoint hN h hh T hT⟩
+  ⟨dPlusAdjoint_eq_neg_dMinus h, isWeightedAdjoint_dPlus_neg_dMinus h hh,
+    fun T hT => eq_neg_dMinus_of_isWeightedAdjoint h hh T hT⟩
 
 /-- The leapfrog update is the staggered stencil
 `v_new j = v j + c dt (u j - u (j-1)) / h`, `u_new j = u j + c dt (v_new (j+1) - v_new j) / h`. -/
@@ -332,7 +332,7 @@ theorem leapfrogStep_apply {N : ℕ} (h c dt : ℝ) (hh : 0 < h)
 theorem wrong_sign_not_weightedAdjoint {N : ℕ} (hN : 2 ≤ N) (h : ℝ) (hh : 0 < h) :
     ¬ IsWeightedAdjoint h (dPlus (N := N) h) (dMinus h) := by
   intro H
-  have H2 := (dPlus_adjoint_eq_neg_dMinus hN h hh).2.1
+  have H2 := (dPlus_adjoint_eq_neg_dMinus (N := N) h hh).2.1
   have hEq : dMinus (N := N) h = -dMinus h :=
     isWeightedAdjoint_unique h hh _ _ _ H H2
   exact dMinus_ne_neg_dMinus hN h hh hEq
