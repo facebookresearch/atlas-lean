@@ -8,9 +8,9 @@ Upward crossings of interior multiples of $\pi$ contribute positively and downwa
 
 ## Depends on
 
+- [Prüfer coordinates of a nonzero solution](../../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
 - [Mixed Wronskian of two regular Sturm–Liouville solutions](mixed-wronskian-of-two-weighted-equations.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md)
 
 ## Sources
 

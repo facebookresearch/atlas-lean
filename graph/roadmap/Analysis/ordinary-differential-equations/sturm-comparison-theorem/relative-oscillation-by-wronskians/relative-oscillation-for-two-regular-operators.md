@@ -10,6 +10,8 @@ The operators need not be ordered, and neither do their two spectral parameters.
 
 ## Depends on
 
+- [Regular Sturm–Liouville operator with separated boundary conditions](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/separated-boundary-operator.md)
+- [Prüfer coordinates of a nonzero solution](../../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
 - [Mixed Wronskian of two regular Sturm–Liouville solutions](mixed-wronskian-of-two-weighted-equations.md)
 - [Weighted number of Wronskian sign flips from endpoint phases](signed-count-from-endpoint-phase-differences.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)

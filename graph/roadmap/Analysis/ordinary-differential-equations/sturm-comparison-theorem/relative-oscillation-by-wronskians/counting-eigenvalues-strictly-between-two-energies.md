@@ -8,6 +8,8 @@ An eigenvalue equal to either endpoint is not counted. The pairs use opposite en
 
 ## Depends on
 
+- [Regular Sturm–Liouville operator with separated boundary conditions](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/separated-boundary-operator.md)
+- [Prüfer coordinates of a nonzero solution](../../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
 - [Weighted number of Wronskian sign flips from endpoint phases](signed-count-from-endpoint-phase-differences.md)
 - [Mixed Wronskian of two regular Sturm–Liouville solutions](mixed-wronskian-of-two-weighted-equations.md)
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
