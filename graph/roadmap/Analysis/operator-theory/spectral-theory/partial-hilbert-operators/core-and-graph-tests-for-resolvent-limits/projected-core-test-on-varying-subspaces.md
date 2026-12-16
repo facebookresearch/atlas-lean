@@ -12,7 +12,7 @@ The eventual domain condition is tested separately on each core vector.
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [A complete subspace has an orthogonal projection](../../../../hilbert-spaces/of-complete-space.md)
-- [Strongly continuous contraction semigroups, generators and cores](../../../strongly-continuous-contraction-semigroups.md)
+- [Essentially self-adjoint operator and core](../../../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
 - [Closedness of a partial linear map](../closed-partial-linear-map.md)
 
 ## Proof depends on

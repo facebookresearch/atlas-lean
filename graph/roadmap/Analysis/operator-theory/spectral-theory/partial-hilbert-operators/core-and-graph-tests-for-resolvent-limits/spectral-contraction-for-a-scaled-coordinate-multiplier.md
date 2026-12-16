@@ -1,9 +1,10 @@
 # Spectral contraction for a scaled coordinate multiplier
 
-On complex $L^2(\mathbb R,dx)$ let $A_n$ be multiplication by $x/n$, $n\ge1$, on the maximal domain of vectors $f$ for which $(x/n)f\in L^2$. Then $A_n$ converges in strong resolvent sense to the zero operator on all of $L^2$. Nevertheless $\sigma(A_n)=\mathbb R$ for every $n$, while the spectrum of its limit is $\{0\}$.
+On complex $L^2(\mathbb R,dx)$ let $A_n$ be multiplication by $x/n$, $n\ge1$, on the maximal domain of vectors $f$ for which $(x/n)f\in L^2$. For every $f\in L^2$, $\|(A_n-iI)^{-1}f-if\|_2\to0$: these operators converge in strong resolvent sense to zero. Nevertheless $\sigma(A_n)=\mathbb R$ for every $n$, while the spectrum of its limit is $\{0\}$.
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
