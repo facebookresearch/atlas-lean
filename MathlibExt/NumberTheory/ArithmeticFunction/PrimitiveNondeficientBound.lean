@@ -136,7 +136,7 @@ private lemma sigma_prod (n : ℕ) (hn : n ≠ 0) :
     _ = _ := Nat.cast_prod _ _
 
 -- Per-prime geometric sum identity in ℝ
-private lemma prime_geom (p a : ℕ) (_hp : Nat.Prime p) :
+private lemma prime_geom (p a : ℕ) :
     ((∑ k ∈ Finset.range (a + 1), p ^ k : ℕ) : ℝ) * ((p : ℝ) - 1)
       = (p : ℝ) ^ (a + 1) - 1 := by
   have hcast : ((∑ k ∈ Finset.range (a + 1), p ^ k : ℕ) : ℝ)
@@ -171,7 +171,7 @@ private lemma H_eq (n : ℕ) (hn : n ≠ 0) :
   apply Finset.prod_congr rfl
   intro p hp
   have hpp : Nat.Prime p := (Nat.mem_primeFactors.mp hp).1
-  have hgeom := prime_geom p (n.factorization p) hpp
+  have hgeom := prime_geom p (n.factorization p)
   have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpp.two_le
   have hppos : (0 : ℝ) < (p : ℝ) := by linarith
   have hp0 : (p : ℝ) ≠ 0 := ne_of_gt hppos
@@ -381,10 +381,10 @@ private lemma step2 (n p : ℕ) (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
     rwa [← hnp_eq] at h
   have g1 : ((∑ k ∈ Finset.range (b + 1 + 1), p ^ k : ℕ) : ℝ) * ((p : ℝ) - 1)
       = (p : ℝ) ^ ((b + 1) + 1) - 1 :=
-    prime_geom p (b + 1) hpp
+    prime_geom p (b + 1)
   have g2 : ((∑ k ∈ Finset.range (b + 1), p ^ k : ℕ) : ℝ) * ((p : ℝ) - 1)
       = (p : ℝ) ^ (b + 1) - 1 :=
-    prime_geom p b hpp
+    prime_geom p b
   have hsig : ((∑ d ∈ Nat.divisors n, d : ℕ) : ℝ) * (((p : ℝ) ^ (b + 1)) - 1)
       = ((∑ d ∈ Nat.divisors (n / p), d : ℕ) : ℝ) * (((p : ℝ) ^ ((b + 1) + 1)) - 1) := by
     calc ((∑ d ∈ Nat.divisors n, d : ℕ) : ℝ) * (((p : ℝ) ^ (b + 1)) - 1)
