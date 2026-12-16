@@ -40,7 +40,6 @@
 - [Wrong deployment after cyclic exploration](measure-real-history-recommendation-subo.md)
 - [Expected deployment loss after cyclic exploration](integral-gap-history-recommendation-le.md)
 - [Simple regret of a forecaster](simple-regret-of-a-forecaster.md)
-- [Small cumulative regret forces large simple regret](small-cumulative-regret-forces-large-simple-regret.md)
 - [Simple regret of uniform allocation with the empirical best arm](simple-regret-of-uniform-allocation-with-the-empirical-best-arm.md)
 - [Confidence radius of successive elimination](radius.md)
 - [Confidence event of successive elimination](is-confidence-event.md)
