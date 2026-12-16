@@ -26,6 +26,9 @@ We compare weighted column projections to selecting coordinates in the right sin
 The total Gram weight is basis independent, as is its derivative along the curve $G+tG^2$.
 The derivative is exactly the weighted captured energy. In spectral coordinates the residual
 energy then reduces to a counting inequality for products of squared singular values.
+
+The tail of squared singular values after the largest $k$ is the optimal squared rank-$k$
+Frobenius error, by `Matrix.EckartYoungFrobenius.isLeast_frobSq_sub`.
 -/
 
 public section
@@ -273,7 +276,7 @@ open ColumnSelection EckartYoungFrobenius in
 /-- **An oversampled subset of actual columns achieves the Guruswami–Sinop Frobenius bound.**
 For $k\le r\le\operatorname{rank}(A)$ one can select $r$ distinct columns $C$ of a real matrix
 $A$ so that $\|A-CC^\dagger A\|_F^2$ is at most $(r + 1)/(r + 1 - k)$ times the sum of the squared
-singular values after the largest $k$. This tail is the optimal squared rank-$k$ error.
+singular values after the largest $k$.
 
 Source: V. Guruswami and A. K. Sinop, *Optimal Column-Based Low-Rank Matrix Reconstruction*,
 Proceedings of the Twenty-Third Annual ACM-SIAM Symposium on Discrete Algorithms (2012),
