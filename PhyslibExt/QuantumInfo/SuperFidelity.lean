@@ -142,8 +142,9 @@ private lemma correction (ρ σ : MState d) :
   linarith only [tr, h]
 
 /-- **Super-fidelity upper bound.** For finite-dimensional density matrices, let
-$f=\operatorname{tr}\sqrt{\sqrt{\rho}\,\sigma\sqrt{\rho}}$. Then $f^2\le G(\rho,\sigma)$;
-the source denotes $f^2$ by $F$.
+$f=\operatorname{tr}\sqrt{\sqrt{\rho}\,\sigma\sqrt{\rho}}$. Then $f^2\le G(\rho,\sigma)$, where
+$G(\rho,\sigma)=\mathrm{tr}(\rho\sigma)+\sqrt{(1-\mathrm{tr}\,\rho^2)(1-\mathrm{tr}\,\sigma^2)}$
+is the super-fidelity; the source denotes $f^2$ by $F$.
 
 Source: J. A. Miszczak, Z. Puchała, P. Horodecki, A. Uhlmann and K. Życzkowski,
 *Sub– and super–fidelity as bounds for quantum fidelity*, Quantum Inf. Comput. 9 (2009),
@@ -190,12 +191,12 @@ private lemma det_real (A : HermitianMat d ℂ) (ha : 0 ≤ A) : (A.mat.det.re :
   apply Complex.ext <;> simp [h]
 
 /-- **Qubit equality.** For any two states of a single qubit, the super-fidelity is the squared
-root fidelity, not just an upper bound. In this dimension the correction to the overlap is
-twice the geometric mean of the two determinants.
+root fidelity, not just an upper bound.
 
-Source: Miszczak, Puchała, Horodecki, Uhlmann and Życzkowski,
-[the paragraph following (13), p. 107](https://arxiv.org/pdf/0805.2037v2#page=5), who credit
-M. Hübner [14] (as attributed, not read). -/
+Source: J. A. Miszczak, Z. Puchała, P. Horodecki, A. Uhlmann and K. Życzkowski,
+*Sub– and super–fidelity as bounds for quantum fidelity*, Quantum Inf. Comput. 9 (2009),
+103–130, [the paragraph following (13), p. 107](https://arxiv.org/pdf/0805.2037v2#page=5),
+who credit M. Hübner [14] (not read; unverified). -/
 public theorem fidelity_sq_qubit (ρ σ : MState (Fin 2)) : ρ.fidelity σ ^ 2 = superFidelity ρ σ := by
   let H := sandwichRoot ρ σ
   have sq : H.mat.det ^ 2 = ρ.M.mat.det * σ.M.mat.det := by
@@ -216,10 +217,12 @@ public theorem fidelity_sq_qubit (ρ σ : MState (Fin 2)) : ρ.fidelity σ ^ 2 =
   congr 1; rw [show 2 * ρ.M.mat.det.re * (2 * σ.M.mat.det.re) = (2 * H.mat.det.re) ^ 2 by
     nlinarith only [realSq], Real.sqrt_sq (by positivity)]
 
-/-- **Equality with a pure input.** If either density is a rank-one pure state, its linear
-entropy vanishes. The squared root fidelity is precisely the overlap of the densities.
+/-- **Equality with a pure input.** If either density is a rank-one pure state, then the
+squared root fidelity and the super-fidelity both equal the overlap $\operatorname{tr}(\rho\sigma)$.
 
-Source: Miszczak et al., [p. 105](https://arxiv.org/pdf/0805.2037v2#page=3) and the
+Source: J. A. Miszczak, Z. Puchała, P. Horodecki, A. Uhlmann and K. Życzkowski,
+*Sub– and super–fidelity as bounds for quantum fidelity*, Quantum Inf. Comput. 9 (2009),
+103–130, [p. 105](https://arxiv.org/pdf/0805.2037v2#page=3) and the
 [pure-input case of Theorem 1, p. 107](https://arxiv.org/pdf/0805.2037v2#page=5). -/
 public theorem fidelity_sq_of_pure (ρ σ : MState d)
     (h : (∃ ψ : Ket d, ρ = MState.pure ψ) ∨ (∃ ψ : Ket d, σ = MState.pure ψ)) :
