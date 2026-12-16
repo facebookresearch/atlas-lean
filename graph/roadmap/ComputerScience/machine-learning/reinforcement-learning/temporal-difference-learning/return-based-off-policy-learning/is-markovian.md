@@ -6,9 +6,6 @@ $f : A \times X \to [0, \infty)$ with $c_s(b, h_s) = f(b, x_s)$ for every $s \ge
 $h_s$ of length $s$ with last state $x_s$, and every action $b \in A$: the same function at every
 time, of the action and the last state only.
 
-In Lean it is `c.IsMarkovian`, with `f : A → X → ℝ` nonnegative and `History.last s h` the last
-state.
-
 ## Sources
 
 - R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.2 (p. 5), which from there on takes Markovian traces $c_s = c(a_s, x_s)$, depending on the current state and action (and on the policies $\pi$ and $\mu$) but not on the rest of the history.
