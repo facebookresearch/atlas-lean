@@ -27,8 +27,7 @@ there are positive integers $a < b$ and a finite sequence $\sigma$ of length $L$
 are $a$ and $b$, both occurring, such that the square of its sum equals the sum of its cubes and
 $(b-a)/L > T$.
 
-Source: Derived here by an explicit construction, strengthening the bound in
-`exists_two_valued_nicomachean_large_gap`. -/
+Source: derived here. -/
 public theorem exists_two_valued_nicomachean_gap_gt (T : ℝ) :
     ∃ a b : ℤ, 0 < a ∧ a < b ∧ ∃ σ : List ℤ, (∀ x ∈ σ, x = a ∨ x = b) ∧ a ∈ σ ∧ b ∈ σ ∧
       nicomacheanNu σ = 0 ∧ T < ((b - a : ℤ) : ℝ) / σ.length := by
