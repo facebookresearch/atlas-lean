@@ -24,10 +24,10 @@ The case $e = 0$, algebraically closed fields of characteristic $p$, is Ziegler'
 
 ## Expansion
 
-- Prove that for each prime $q \neq p$ the field $K_q$ of Ziegler's subfields can be chosen to contain $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$ and to be separable and algebraic over it (Tyrrell, Section 3, the construction and the proof of Proposition 3.1).
-- Prove that for a family of structures $(M_i)_{i \in I}$ and an ultrafilter $\mathcal U$ on $I$, a first-order sentence $\varphi$ holds in the ultraproduct $\prod_i M_i / \mathcal U$ if and only if the set of $i$ with $M_i \models \varphi$ belongs to $\mathcal U$ (used without proof in Tyrrell, proof of Corollary 3.7).
-- Prove that $u_1, \ldots, u_e$ form a $p$-basis of the separable closure of $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$ (used without proof in Tyrrell, proof of Corollary 3.7).
-- Prove that an algebraic extension of a field of characteristic $p$ does not have a larger degree of imperfection (used without proof in Tyrrell, proof of Corollary 3.7).
+- Prove that for each prime $q \neq p$ the field $K_q$ of Ziegler's subfields can be chosen to contain $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$ and to be separable and algebraic over it (Tyrrell, 2025, Section 3, the construction and the proof of Proposition 3.1).
+- Prove that for a family of structures $(M_i)_{i \in I}$ and an ultrafilter $\mathcal U$ on $I$, a first-order sentence $\varphi$ holds in the ultraproduct $\prod_i M_i / \mathcal U$ if and only if the set of $i$ with $M_i \models \varphi$ belongs to $\mathcal U$ (used without proof in Tyrrell, 2025, proof of Corollary 3.7).
+- Prove that $u_1, \ldots, u_e$ form a $p$-basis of the separable closure of $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$ (used without proof in Tyrrell, 2025, proof of Corollary 3.7).
+- Prove that an algebraic extension of a field of characteristic $p$ does not have a larger degree of imperfection (used without proof in Tyrrell, 2025, proof of Corollary 3.7).
 
 ## Sources
 
