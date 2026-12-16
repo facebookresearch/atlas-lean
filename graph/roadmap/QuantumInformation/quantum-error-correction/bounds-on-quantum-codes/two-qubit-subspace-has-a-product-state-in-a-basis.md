@@ -23,4 +23,4 @@ None.
 
 ## Sources
 
-- M. Grassl, Th. Beth and T. Pellizzari, *Codes for the quantum erasure channel*, Phys. Rev. A 56 (1997), 33–38, doi:10.1103/PhysRevA.56.33, arXiv:quant-ph/9610042; Section III.C, journal Lemma 1 and its proof (Lemma 3 in the arXiv version).
+- M. Grassl, Th. Beth and T. Pellizzari, *Codes for the quantum erasure channel*, arXiv:quant-ph/9610042v2 (1997), read; published as Phys. Rev. A 56 (1997), 33–38, doi:10.1103/PhysRevA.56.33; Section III.C, Lemma 3 and its proof.

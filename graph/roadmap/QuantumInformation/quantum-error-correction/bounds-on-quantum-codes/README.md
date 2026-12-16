@@ -29,7 +29,7 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 - J. Preskill, *Lecture Notes for Physics 229: Quantum Information and Computation*, Chapter 7 "Quantum Error Correction" (Caltech, 1998; https://www.preskill.caltech.edu/ph229/notes/chap7.pdf), Sections 7.8 and 7.14.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 2.2.
 
-- M. Grassl, Th. Beth and T. Pellizzari, *Codes for the quantum erasure channel*, Phys. Rev. A 56 (1997), 33–38, doi:10.1103/PhysRevA.56.33, arXiv:quant-ph/9610042; Section III.C, journal Theorem 1, Lemma 1 and Theorem 2 (Theorem 1, Lemma 3 and Theorem 4 in the arXiv version).
+- M. Grassl, Th. Beth and T. Pellizzari, *Codes for the quantum erasure channel*, arXiv:quant-ph/9610042v2 (1997), read; published as Phys. Rev. A 56 (1997), 33–38, doi:10.1103/PhysRevA.56.33; Section III.C, Theorem 1, Lemma 3 and Theorem 4.
 
 - [Shor Laflamme A](shor-laflamme-a.md)
 
