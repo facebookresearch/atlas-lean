@@ -3,7 +3,7 @@
 Algebra studies structures defined by operations and the laws, morphisms, and symmetries that organize them.
 
 Over two fifths of the subject's articles are in [polynomials and power series](polynomials/README.md). Its largest
-topic, [deep power-sum congruences](polynomials/deep-power-sum-congruences/README.md), shows that for monic
+topic, [deep power-sum congruences](polynomials/multivariate-polynomials/deep-power-sum-congruences/README.md), shows that for monic
 polynomials over a torsion-free $\mathbb{Z}_{(p)}$-algebra, congruences of the first $N$ elementary symmetric
 functions modulo a divided-power ideal $\mathfrak{a}$ are equivalent to congruences of the $n$-th power sums modulo
 $n\mathfrak{a}$ for $n \le N$. [Orthogonal polynomials](orthogonal-polynomials/README.md) include

@@ -2,10 +2,8 @@
 
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
-- [Adic Associated Graded](adic-associated-graded/README.md)
 - [Adic Completion Maps](adic-completion-maps/README.md)
 - [Adic Rational Ring Models](adic-rational-ring-models/README.md)
-- [Associated Graded](associated-graded/README.md)
 - [Basic](basic/README.md)
 - [Bounded Prisms](bounded-prisms/README.md)
 - [Cartier Lift](cartier-lift/README.md)
@@ -61,7 +59,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Map](map/README.md)
 - [Minimal Graded Resolution](minimal-graded-resolution/README.md)
 - [Miracle Flatness](miracle-flatness/README.md)
-- [Mul Mod Linear](mul-mod-linear/README.md)
 - [Multigraded Hilbert Series](multigraded-hilbert-series/README.md)
 - [Mv Formal Group Rescaled Log](mv-formal-group-rescaled-log/README.md)
 - [Nilpotent](nilpotent/README.md)
@@ -104,7 +101,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Points of a finite free commutative and cocommutative Hopf algebra are killed by its rank](conv-pow-finrank-eq-one-of-is-cocomm.md)
 - [Adic Order](exists-mem-pow-not-mem-pow-succ-of-ne-ze.md)
 - [Length Decomposition](length-eq-sum-prime-spectrum.md)
-- [Functions polynomial of bounded degree along lines are polynomial functions](exists-mv-polynomial-eval-eq-of-forall-l.md)
 - [Existence of algebra maps from multivariate power series into adically complete rings](exists-alg-hom-apply-x-eq.md)
 - [Selmer Group](finite-selmer-group.md)
-- [Mul Mod Linear Resultant](det-mul-mod-linear-eq-resultant.md)

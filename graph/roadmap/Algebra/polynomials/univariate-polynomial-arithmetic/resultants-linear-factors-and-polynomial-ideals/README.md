@@ -9,3 +9,5 @@ Resultants of monic polynomials and multiplicative functions given by them, idea
 - [Multiplicative functions on monic polynomials as resultants](exists-monic-eq-resultant-of-mul-of-fora.md)
 - [Polynomial values and the Gauss norm over a nonarchimedean field](log-abv-eval-eq-log-gauss-norm-add-sum.md)
 - [Modules over the rational polynomial ring killed by Xⁿ − 1](nonempty-linear-equiv-of-finrank-torsion.md)
+- [Mul Mod Linear](mul-mod-linear/README.md)
+- [Mul Mod Linear Resultant](det-mul-mod-linear-eq-resultant.md)

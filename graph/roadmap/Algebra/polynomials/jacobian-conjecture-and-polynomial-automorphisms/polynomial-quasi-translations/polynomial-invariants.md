@@ -22,7 +22,7 @@ The first condition says that $f$ is invariant under the given quasi-translation
 - [A Jacobian criterion for polynomial quasi-translations](inverse-and-jacobian-criterion.md), to obtain $(JH)H=0$ from the inverse hypothesis.
 - De Bondt, Lemma 1.1 (v1, p. 3), passes from invariance under one step to invariance with indeterminate parameter. Its proof uses iteration and interpolation at distinct integers; their nonzero differences are units in $A$.
 - De Bondt, Lemma 1.2 (v1, p. 4), uses the polynomial chain rule to pass from a vanishing directional derivative to the identity in $t$, assuming $(JH)H=0$.
-- [Pderiv aeval](../../../not-yet-classified/pderiv-aeval/pderiv-aeval.md), for the substituted derivative in Lemma 1.2. In the parameter identity, the coefficient of $t$ gives $(Jf)H$, and setting $t=1$ gives invariance under $x+H$.
+- [Pderiv aeval](../../derivations-of-polynomial-rings/mixed-partial-derivatives-of-polynomials/pderiv-aeval/pderiv-aeval.md), for the substituted derivative in Lemma 1.2. In the parameter identity, the coefficient of $t$ gives $(Jf)H$, and setting $t=1$ gives invariance under $x+H$.
 
 ## Expansion
 

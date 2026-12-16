@@ -13,7 +13,7 @@ Let $E/F$ be a finite extension of fields. Then $E/F$ is normal if and only if s
 
 ## Proof depends on
 
-- [Symmetric polynomials in the roots are polynomials in the coefficients](../../../Algebra/polynomials/symmetric-polynomial-in-esymm.md)
+- [Symmetric polynomials in the roots are polynomials in the coefficients](../../../Algebra/polynomials/multivariate-polynomials/symmetric-polynomial-in-esymm.md)
 
 ## Remarks
 

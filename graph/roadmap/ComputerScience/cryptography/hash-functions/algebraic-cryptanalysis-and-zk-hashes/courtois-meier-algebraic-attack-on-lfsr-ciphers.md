@@ -26,7 +26,7 @@ bit operations (where $\omega \in [2, 3]$ is the linear-algebra exponent), regar
 ## Proof depends on
 
 - [Algebraic immunity of a Boolean function](algebraic-immunity-of-boolean-functions.md)
-- [Boolean Ideal](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md)
+- [Boolean Ideal](../../../../Algebra/polynomials/multivariate-polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md)
 - [Linear feedback shift register](../../symmetric-key/pseudorandom-generator-attacks-and-transformations/linear-feedback-shift-register.md)
 - [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 

@@ -160,7 +160,7 @@ Milne, Chapter 3, sections "Constructible numbers revisited" and "Solvability of
 2. [Galois groups over the real numbers](../galois-theory/galois-extensions-of-the-real-numbers/README.md).
 3. The [Gauss–Wantzel theorem](../galois-theory/gauss-wantzel-theorem-on-constructible-polygons/gauss-wantzel-constructible-polygon.md)
    on constructible regular polygons.
-4. [Symmetric polynomials in the roots are polynomials in the coefficients](../../Algebra/polynomials/symmetric-polynomial-in-esymm.md).
+4. [Symmetric polynomials in the roots are polynomials in the coefficients](../../Algebra/polynomials/multivariate-polynomials/symmetric-polynomial-in-esymm.md).
 
 Exercises: show that $X^5 - 6X + 3$ has Galois group $S_5$ over $\mathbb{Q}$ and so is not solvable by radicals;
 show that the regular $17$-gon is constructible.

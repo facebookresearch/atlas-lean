@@ -9,7 +9,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Coherent Algebra](coherent-algebra/README.md)
 - [Commuting Character Eigenvalues](commuting-character-eigenvalues/README.md)
 - [Compound](compound/README.md)
-- [Cyclic Graded Linear Map](cyclic-graded-linear-map/README.md)
 - [Cyclic Locally Nilpotent](cyclic-locally-nilpotent/README.md)
 - [Deletion Basis](deletion-basis/README.md)
 - [Derivation](derivation/README.md)

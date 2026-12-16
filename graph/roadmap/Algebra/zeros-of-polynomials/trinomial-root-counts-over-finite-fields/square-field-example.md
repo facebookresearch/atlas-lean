@@ -26,7 +26,7 @@ Formalize the exact root count by identifying the fiber of the linear map in Kel
 
 ## Related results
 
-- [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../roots-and-multiplicities-of-univariate-polynomia/card-roots-le-degree.md)
 
 ## Sources
 

@@ -16,3 +16,4 @@ Presheaves and sheaves of modules over presheaves and sheaves of rings on a site
 - [The sheaf of relative Kähler differentials: universal property and affine computation](the-sheaf-of-relative-k-hler-differentials-unive/README.md)
 - [The wedge map on exterior powers of sheaves of modules on a scheme](the-wedge-map-on-exterior-powers-of-sheaves-of-m/README.md)
 - [Trivialization by a local frame](nonempty-pullback-iso-unit.md)
+- [Internal hom of presheaves of modules](internal-hom-of-presheaves-of-modules/README.md)

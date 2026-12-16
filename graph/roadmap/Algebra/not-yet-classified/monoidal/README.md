@@ -1,9 +1,5 @@
 # Monoidal
 
-- [To Module Cat ULift Int](to-module-cat-ulift-int.md)
-- [To Module Cat ULift Int tensor ext](to-module-cat-ulift-int-tensor-ext.md)
-- [Inducing Functor Data](inducing-functor-data.md)
-- [Braiding hom apply](braiding-hom-apply.md)
 - [Tensoring preserves morphisms inverted by sheafification](is-monoidal-inverse-image-w-to-presheaf.md)
 - [Underlying sheaf of rings](ring-sheaf.md)
 - [Morphisms inverted by sheafification](presheaf-w.md)

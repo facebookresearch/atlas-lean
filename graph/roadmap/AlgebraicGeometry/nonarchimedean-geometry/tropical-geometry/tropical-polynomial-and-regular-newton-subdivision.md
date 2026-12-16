@@ -14,7 +14,7 @@ Statement prerequisites:
 
 - [Value of one term of a tropical polynomial](../../varieties-and-projective-geometry/tropical-varieties/trop-term.md)
 - [Tropical hypersurface](../../varieties-and-projective-geometry/tropical-varieties/tropical-hypersurface.md)
-- [Newton polygon](../../../Algebra/polynomials/newton-polygon/newton-polygon.md)
+- [Newton polygon](../../../Algebra/polynomials/multivariate-polynomials/newton-polygon/newton-polygon.md)
 
 ## Sources
 

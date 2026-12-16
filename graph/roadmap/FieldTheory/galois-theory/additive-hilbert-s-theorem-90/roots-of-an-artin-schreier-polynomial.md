@@ -13,7 +13,7 @@ Let $K$ have prime characteristic $p$, and let $a\in K$ be such that $P_a(X)=X^p
 ## Proof depends on
 
 - [The roots of $X^p-X$ are the prime subfield](roots-of-x-p-minus-x.md)
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/roots-and-multiplicities-of-univariate-polynomia/card-roots-le-degree.md)
 
 ## Sources
 

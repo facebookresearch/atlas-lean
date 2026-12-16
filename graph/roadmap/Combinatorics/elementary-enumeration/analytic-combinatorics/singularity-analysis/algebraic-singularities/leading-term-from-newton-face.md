@@ -4,8 +4,8 @@ Write a shifted nonzero polynomial as $Q(x,Y)=\sum_{i,j}q_{ij}x^iY^j$, combining
 
 ## Depends on
 
-- [Newton polygon](../../../../../Algebra/polynomials/newton-polygon/newton-polygon.md)
-- [Restriction of a polynomial to a set of exponents](../../../../../Algebra/polynomials/newton-polygon/edge-restriction.md)
+- [Newton polygon](../../../../../Algebra/polynomials/multivariate-polynomials/newton-polygon/newton-polygon.md)
+- [Restriction of a polynomial to a set of exponents](../../../../../Algebra/polynomials/multivariate-polynomials/newton-polygon/edge-restriction.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Factorization in polynomial rings
 
-Factorization of polynomials over a unique factorization domain and its field of fractions: primitive polynomials and contents, Gauss's lemma, the irreducible elements of the polynomial ring, unique factorization in polynomial rings, and tests for roots and irreducibility. Throughout, a unique factorization domain is an integral domain in which every nonzero nonunit is a product of irreducible elements, uniquely up to order and unit factors. For further irreducibility tests over the integers see [Irreducibility criteria for integer polynomials](../../../Algebra/polynomials/irreducibility-criteria-for-integer-polynomials/README.md).
+Factorization of polynomials over a unique factorization domain and its field of fractions: primitive polynomials and contents, Gauss's lemma, the irreducible elements of the polynomial ring, unique factorization in polynomial rings, and tests for roots and irreducibility. Throughout, a unique factorization domain is an integral domain in which every nonzero nonunit is a product of irreducible elements, uniquely up to order and unit factors. For further irreducibility tests over the integers see [Irreducibility criteria for integer polynomials](../../../Algebra/polynomials/irreducible-polynomials/irreducibility-criteria-for-integer-polynomials/README.md).
 
 - [Primitive polynomial](primitive-polynomial.md)
 - [Every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md)

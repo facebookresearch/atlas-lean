@@ -17,7 +17,7 @@ Let $t$ be a new indeterminate. Write $JH$ for the matrix whose $(i,j)$ entry is
 ## Proof depends on
 
 - De Bondt, Lemma 1.1 (v1, p. 3), passes from invariance under one step to invariance with indeterminate parameter. Its proof uses iteration and interpolation at distinct integers; their nonzero differences are units in $A$.
-- [Pderiv aeval](../../../not-yet-classified/pderiv-aeval/pderiv-aeval.md), for differentiating a polynomial after substitution.
+- [Pderiv aeval](../../derivations-of-polynomial-rings/mixed-partial-derivatives-of-polynomials/pderiv-aeval/pderiv-aeval.md), for differentiating a polynomial after substitution.
 - De Bondt, Lemma 1.2 (v1, p. 4), uses the polynomial chain rule to pass from a vanishing directional derivative to the identity in $t$, assuming $(JH)H=0$. Apply it to the components of $H$.
 
 ## Expansion

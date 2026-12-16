@@ -16,7 +16,7 @@ Here $1$ is the identity of $V$, and $\mathfrak{gl}(V)$ is its endomorphism Lie 
 
 ## Proof depends on
 
-- [Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)
+- [Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/multivariate-polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)
 
 ## Expansion
 

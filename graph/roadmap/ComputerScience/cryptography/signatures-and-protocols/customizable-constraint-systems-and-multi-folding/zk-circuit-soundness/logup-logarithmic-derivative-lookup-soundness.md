@@ -27,13 +27,13 @@ falsely certifying $a \in \{t_1, \dots, t_d\}$.
 - [Soundness of the Plookup sorted-difference lookup argument](plookup-lookup-argument-soundness.md)
 - [Zero-check reduction to sum-check via the equality polynomial](../../plonkish-polynomial-iops/zerocheck-reduction.md)
 - [Polynomial interactive oracle proofs](../../plonkish-polynomial-iops/polynomial-iop.md)
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/roots-and-multiplicities-of-univariate-polynomia/card-roots-le-degree.md)
 
 ## Proof depends on
 
 - [Soundness of the Plookup sorted-difference lookup argument](plookup-lookup-argument-soundness.md)
 - [Zero-check reduction to sum-check via the equality polynomial](../../plonkish-polynomial-iops/zerocheck-reduction.md)
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/roots-and-multiplicities-of-univariate-polynomia/card-roots-le-degree.md)
 
 ## Sources
 

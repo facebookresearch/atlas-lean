@@ -36,7 +36,7 @@ By linearity of $\Delta_a$ over $\mathbb{F}_2$, it suffices to check a single mu
 ## Proof depends on
 
 - [Algebraic normal form and algebraic degree of a Boolean function](algebraic-normal-form-and-degree-of-boolean-functions.md)
-- [Multilinear eq of eval on cube](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/multilinear-eq-of-eval-on-cube.md)
+- [Multilinear eq of eval on cube](../../../../Algebra/polynomials/multivariate-polynomials/multilinearization-of-multivariate-polynomials/multilinear-eq-of-eval-on-cube.md)
 
 ## Sources
 

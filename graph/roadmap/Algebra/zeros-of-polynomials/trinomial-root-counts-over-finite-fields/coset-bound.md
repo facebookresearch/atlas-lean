@@ -34,7 +34,7 @@ Formalize the bound on the number of root cosets and deduce the distinct-root co
 
 ## Related results
 
-- [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../roots-and-multiplicities-of-univariate-polynomia/card-roots-le-degree.md)
 
 ## Sources
 

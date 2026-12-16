@@ -14,7 +14,7 @@ Every pure codimension-one analytic germ $(X,p)$ has a representative in some ne
 
 - [A pure codimension-one analytic germ has one equation generating its vanishing ideal](one-equation-generating-the-vanishing-ideal.md)
 - [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md)
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/roots-and-multiplicities-of-univariate-polynomia/card-roots-le-degree.md)
 
 ## Expansion
 

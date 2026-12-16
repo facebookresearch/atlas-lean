@@ -21,7 +21,7 @@ A good expansion of this node links each result it uses: Singular cohomology wit
 
 ## Proof depends on
 
-- [Original Grp Cat five Lemma](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
+- [Original Grp Cat five Lemma](../../../Algebra/categories-of-algebraic-structures/groups-and-monoids/exact-sequences-of-groups/exactness-transport/original-grp-cat-five-lemma.md)
 - [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
 - [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
 

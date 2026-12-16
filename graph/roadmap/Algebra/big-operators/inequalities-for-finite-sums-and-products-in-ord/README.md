@@ -7,3 +7,4 @@
 - [Largest sums come from sets of largest terms](forall-sum-le-iff-forall-le.md)
 - [Smallest remainders come from discarding the smallest terms](forall-sum-compl-le-iff-forall-le.md)
 - [Smallest remainders of squares](forall-sum-compl-sq-le-iff-forall-abs-le.md)
+- [Weighted Finite Injection](sum-le-mul-sum-of-injective.md)

@@ -10,7 +10,7 @@ Let $K$ be a field of characteristic $0$, and let $(a_n)_{n \ge 0}$ and $(b_n)_{
 
 ## Remarks
 
-The rational special case of Hadamard-product closure is given on [Hadamard products of rational series](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/hadamard-product-rational.md).
+The rational special case of Hadamard-product closure is given on [Hadamard products of rational series](../../../Algebra/polynomials/rational-functions-and-rational-power-series/binomial-convolutions-of-rational-power-series/hadamard-product-rational.md).
 
 ## Depends on
 

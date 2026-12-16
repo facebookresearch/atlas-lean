@@ -15,9 +15,9 @@ where the coefficients $a_I$ are computed from the truth table of $f$ via the bi
 
 ## Depends on
 
-- [Boolean Ideal](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md)
-- [Boolean Axiom](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/boolean-axiom.md)
-- [Multilinear eq of eval on cube](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/multilinear-eq-of-eval-on-cube.md)
+- [Boolean Ideal](../../../../Algebra/polynomials/multivariate-polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md)
+- [Boolean Axiom](../../../../Algebra/polynomials/multivariate-polynomials/multilinearization-of-multivariate-polynomials/boolean-axiom.md)
+- [Multilinear eq of eval on cube](../../../../Algebra/polynomials/multivariate-polynomials/multilinearization-of-multivariate-polynomials/multilinear-eq-of-eval-on-cube.md)
 - [Dimension and distance of binary Reed–Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-dimension-and-distance.md)
 
 ## Proof depends on

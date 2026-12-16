@@ -24,7 +24,7 @@ In the third case the digits $b_j$ above index $k$ have no further restrictions 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md) supplies the scalars; $p$ is the characteristic of $K$, not its cardinality.
-- In the ring of [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), the two homogeneous generators define a [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md); its [Quotient Grading](../../../commutative-rings/homogeneous-ideals-and-their-radicals/quotient-grading.md) defines the spaces $A_i$.
+- In the ring of [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials/multivariate-polynomials-and-their-coefficients/README.md), the two homogeneous generators define a [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md); its [Quotient Grading](../../../commutative-rings/homogeneous-ideals-and-their-radicals/quotient-grading.md) defines the spaces $A_i$.
 - [A finite-dimensional algebra over a field is Artinian](../finite-dimensional-algebra-artinian.md) applies since the monomials $x^u y^v$ with $0\le u<a$ and $0\le v<b$ give a $K$-basis of $A$.
 - The maps tested are $K$-linear as in [Linear map](../../../../Algebra/modules/linear-map.md); their rank is the dimension of the [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md).
 - [Digits and numeration systems](../../../../NumberTheory/digits-numeration/README.md) provides the positional notation, with index zero for the units digit.
