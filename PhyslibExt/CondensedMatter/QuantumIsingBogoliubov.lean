@@ -1814,7 +1814,8 @@ $$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every cyclic $k$,
-$\varepsilon_{q,k}^2=4((h-J\operatorname{Re}\lambda_{q,k})^2+J^2(\operatorname{Im}\lambda_{q,k})^2)$.
+$\varepsilon_{q,k}^2=
+4((h-J\operatorname{Re}\lambda_{q,k})^2+J^2(\operatorname{Im}\lambda_{q,k})^2)$.
 
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
@@ -1877,7 +1878,8 @@ $$K_q=ih\sum_ja_jb_j+iJ\sum_{j=0}^{N-2}b_ja_{j+1}-(-1)^qiJb_{N-1}a_0.$$
 Here $q=0$ is even spin parity and $q=1$ is odd spin parity.
 
 For every cyclic $k$,
-$\varepsilon_{q,k}=2\sqrt{(h-J\operatorname{Re}\lambda_{q,k})^2+J^2(\operatorname{Im}\lambda_{q,k})^2}$.
+$\varepsilon_{q,k}=
+2\sqrt{(h-J\operatorname{Re}\lambda_{q,k})^2+J^2(\operatorname{Im}\lambda_{q,k})^2}$.
 
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
