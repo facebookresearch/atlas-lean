@@ -6,6 +6,7 @@ Then $R_A(w)-R_B(w)$ is compact for **every** $w\in\rho(A)\cap\rho(B)$. If, in a
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the domains of the two operators can be different; self-adjointness is required only in the functional-calculus conclusion.
 - [Closedness of a partial linear map](../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): closedness is with respect to the graph of each operator.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability is part of the Hilbert-space convention here.
