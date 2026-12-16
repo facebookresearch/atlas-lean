@@ -8,11 +8,10 @@ defines a bounded linear operator on $L^2(\mathbb R^n)$. It commutes with every 
 
 ## Depends on
 
+- [Fourier multiplier on its maximal $L^2$ domain](../../operator-theory/integral-and-multiplication/free-laplacian/fourier-multiplier-on-its-maximal-domain.md)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md): take the negative angular phase with the symmetric normalization, extended to square-integrable inputs.
-- [Multiplication operator on $L^2$](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
 
 ## Proof depends on

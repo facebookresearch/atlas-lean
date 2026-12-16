@@ -6,6 +6,7 @@ $$ (Hf)(x)=-\frac{1}{\pi}\lim_{\varepsilon\downarrow0}\int_{|y|>\varepsilon}\fra
 
 ## Depends on
 
+- [Fourier multiplier on its maximal $L^2$ domain](../../operator-theory/integral-and-multiplication/free-laplacian/fourier-multiplier-on-its-maximal-domain.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md): the angular normalization is $(2\pi)^{-1/2}$.
