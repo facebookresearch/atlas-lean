@@ -52,32 +52,34 @@ noncomputable def ZRelation.distinct {D : Type*} {S : Finset A} (r : KRelation D
     KRelation D ℤ S :=
   Finsupp.mapRange (fun n : ℤ => if 0 < n then 1 else 0) (by simp) r
 
-/-- **Z-relations and delta rules for incremental maintenance.** For `ℤ`-relations on finite
-headings `S` and `T`, with the operations of the positive algebra:
+/-- **Z-relations and delta rules for incremental maintenance.** Let $S$ and $T$ be finite
+headings, call a $K$-relation with integer coefficients a $\mathbb Z$-relation, with addition and
+subtraction of coefficients, and use the operations of the positive relational algebra. Then:
 
-1. bags embed: casting multiplicities is injective from `ℕ`-relations to `ℤ`-relations, with image
-   the `ℤ`-relations with nonnegative coefficients;
-2. sets embed: sending a finite set of tuples to its indicator is injective, with image the
-   `ℤ`-relations with coefficients in `{0, 1}`;
-3. selection and projection are additive, so for a change `ΔR`,
-   `Q(R + ΔR) - Q(R) = Q(ΔR)`, and union, which is pointwise addition of multiplicities (additive
-   union), has change `ΔR + ΔR'` for inputs `R` and `R'`:
-   `(R + ΔR) ∪ (R' + ΔR') - R ∪ R' = ΔR ∪ ΔR' = ΔR + ΔR'`;
-4. join is additive in each argument:
-   `(R + ΔR) ⋈ (R' + ΔR') - R ⋈ R' = ΔR ⋈ R' + R ⋈ ΔR' + ΔR ⋈ ΔR'`; and
-5. duplicate elimination is not additive on any heading with a tuple.
-
-The abelian group of `ℤ`-relations under pointwise addition is Mathlib's group of finitely
-supported functions.
+1. bags embed: sending an $\mathbb N$-relation on $S$ to the $\mathbb Z$-relation with the same
+   coefficients is injective, with image the $\mathbb Z$-relations with nonnegative coefficients;
+2. sets embed: sending a finite set of tuples over $S$ to its indicator is injective, with image
+   the $\mathbb Z$-relations whose coefficients are $0$ or $1$;
+3. for $\mathbb Z$-relations $R$ and $\Delta R$ on $S$, selection by a predicate and projection
+   onto a subheading $T \subseteq S$ satisfy $Q(R + \Delta R) - Q(R) = Q(\Delta R)$, and union,
+   which adds multiplicities, satisfies
+   $(R + \Delta R) \cup (R' + \Delta R') - R \cup R' = \Delta R \cup \Delta R'$ for
+   $\mathbb Z$-relations $R$, $\Delta R$, $R'$ and $\Delta R'$ on $S$;
+4. for $R$ and $\Delta R$ on $S$ and $R'$ and $\Delta R'$ on $T$, join satisfies
+   $(R + \Delta R) \bowtie (R' + \Delta R') - R \bowtie R'
+   = \Delta R \bowtie R' + R \bowtie \Delta R' + \Delta R \bowtie \Delta R'$; and
+5. if there is a tuple over $S$, then some $\mathbb Z$-relations $R$ and $\Delta R$ on $S$ have
+   $\operatorname{distinct}(R + \Delta R) - \operatorname{distinct}(R)
+   \ne \operatorname{distinct}(\Delta R)$: duplicate elimination is not additive.
 
 Source: [M. Budiu, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic incremental view
 maintenance for rich query languages* (arXiv:2203.16684v1: §4.1, Definitions 4.1 to 4.3, p. 5, for
-$\mathbb Z$-relations, sets, bags and duplicate elimination; §3, Theorems 3.3 and 3.4, p. 4, for
-the incremental forms of linear and bilinear operators; §4.2, Table 1 and the text after it, p. 6,
-and §4.5, p. 7, for the linearity of selection, projection and additive union, the bilinearity of
-join and the failure of linearity of duplicate elimination)][budiu2022dbsp]. The exact images of
-the two embeddings, and the failure of additivity of duplicate elimination on every heading with a
-tuple, are derived here. -/
+Z-relations, sets, bags and duplicate elimination; §3, Theorems 3.3 and 3.4, p. 4, for the
+incremental forms of linear and bilinear operators; §4.2, Table 1 and the text after it, p. 6, and
+§4.5, p. 8, for the linearity of selection, projection and additive union, the bilinearity of join
+and the failure of linearity of duplicate elimination)][budiu2022dbsp]. The exact images of the two
+embeddings, and the failure of additivity of duplicate elimination on every heading with a tuple,
+are derived here. -/
 theorem ZRelation.deltaRules [DecidableEq A] {D : Type*} {S T : Finset A} :
     (Function.Injective (Finsupp.mapRange (Nat.cast : ℕ → ℤ) Nat.cast_zero :
         KRelation D ℕ S → KRelation D ℤ S) ∧
