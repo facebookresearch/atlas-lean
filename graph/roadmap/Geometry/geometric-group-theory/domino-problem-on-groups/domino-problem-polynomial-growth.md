@@ -18,10 +18,20 @@ Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely gene
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Thick ends in groups that are not virtually free](non-virtually-free-groups-have-thick-ends.md)
+- [Thick ends are preserved by passage to finite-index subgroups](finite-index-invariance-of-thick-ends.md)
+- [A ray avoiding powers from a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md)
+- [Undecidability of the domino problem passes from a finitely generated subgroup to the group](domino-problem-undecidable-of-subgroup.md)
+- [A central element of infinite order and a transverse ray imply undecidability of the domino problem](domino-problem-undecidable-central-element.md)
 
 ## Expansion
 
-If $G$ is not virtually free, the source finds a thick end in $G$ and, through an extension of a result of Halin, a structure resembling a half-grid; this reduces the domino problem of $\mathbb{Z}^2$ to that of $G$ (using Lemma 4.2 for groups with a central element of infinite order and Lemma 4.1 that undecidability passes from subgroups to the whole group). On finitely generated virtually free groups the domino problem is decidable, as the source recalls from work of Muller and Schupp and of Kuske and Lohrey; A good expansion links pages for Halin's theorem, its extension and the decidability for virtually free groups.
+- Prove that $G$ has a torsion-free nilpotent [subgroup](../../../GroupTheory/group-basics/subgroup.md) $H$ of finite index (stated without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that $H$ is [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that if $G$ is not virtually free, the [thick-end criterion](non-virtually-free-groups-have-thick-ends.md) for $G$ and the [finite-index thick-end lemma](finite-index-invariance-of-thick-ends.md) give $H$ a thick end (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that undecidability of the domino problem of $H$ gives undecidability for $G$ by [the subgroup lemma](domino-problem-undecidable-of-subgroup.md) (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that every finitely generated virtually [free group](../../../GroupTheory/free-groups/free-group.md) has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Ballier and Stein, 2018, Section 4, citing Muller and Schupp and Kuske and Lohrey).
+- Prove that if $G$ is not virtually free, the [thick-end criterion](non-virtually-free-groups-have-thick-ends.md) and the [ray avoiding a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md) obtained from the extension of Halin's theorem supply generators and a ray satisfying the hypotheses of [the central-element reduction](domino-problem-undecidable-central-element.md) (Ballier and Stein, 2018, Section 4, proof of Theorem 1.2).
 
 ## Sources
 
