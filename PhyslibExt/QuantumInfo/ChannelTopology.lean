@@ -74,6 +74,7 @@ lemma range_choi :
   · rintro ⟨hPSD, hTr⟩
     exact ⟨CPTPMap.CPTP_of_choi_PSD_Tr (M := C) hPSD hTr, CPTPMap.choi_of_CPTP_of_choi C⟩
 
+omit [DecidableEq dOut] in
 /-- The Choi image is closed. -/
 lemma isClosed_range_choi :
     IsClosed (Set.range (CPTPMap.choi (dIn := dIn) (dOut := dOut))) := by
@@ -156,6 +157,7 @@ lemma continuous_channel_apply :
   have hM : Continuous fun ρ : MState dIn => ρ.m := MState.Continuous_Matrix
   exact continuous_map_apply.comp (continuous_fst.prodMk (hM.comp continuous_snd))
 
+omit [DecidableEq dOut] in
 /-- Composition of channels is jointly continuous. -/
 lemma continuous_compose :
     Continuous fun p : CPTPMap dM dOut × CPTPMap dIn dM => p.1 ∘ₘ p.2 := by
@@ -175,8 +177,7 @@ lemma continuous_compose :
 
 /-- The tensor product of channels is jointly continuous. -/
 lemma continuous_tensor {dI₁ dI₂ dO₁ dO₂ : Type*} [Fintype dI₁] [Fintype dI₂]
-    [Fintype dO₁] [Fintype dO₂] [DecidableEq dI₁] [DecidableEq dI₂]
-    [DecidableEq dO₁] [DecidableEq dO₂] :
+    [Fintype dO₁] [Fintype dO₂] [DecidableEq dI₁] [DecidableEq dI₂] :
     Continuous fun p : CPTPMap dI₁ dO₁ × CPTPMap dI₂ dO₂ => p.1 ⊗ᶜᵖ p.2 := by
   rw [CPTPMap.choi_IsEmbedding.isInducing.continuous_iff]
   refine continuous_matrix fun ij₁ ij₂ => ?_

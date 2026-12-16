@@ -97,7 +97,7 @@ lemma Zpow_pos {Ω : Type*} [Fintype Ω] [Nonempty Ω] (β : ℝ) (E : Ω → �
 noncomputable def logZSeq {Ω : Type*} [Fintype Ω] (β : ℝ) (E : Ω → ℝ) (n : ℕ) : ℝ :=
   Real.log (Zpow β E n)
 
-lemma logZSeq_eq {Ω : Type*} [Fintype Ω] (β : ℝ) (E : Ω → ℝ) (n : ℕ) :
+lemma logZSeq_eq {Ω : Type*} [Fintype Ω] [Nonempty Ω] (β : ℝ) (E : Ω → ℝ) (n : ℕ) :
     logZSeq β E n = n * Real.log (Z β E) := by
   unfold logZSeq
   rw [Zpow_eq, Real.log_pow]
