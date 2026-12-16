@@ -334,11 +334,11 @@ $$F_r(k) \Bigl(\sum_{n > k} w_r(n)\Bigr) \le \min\bigl(1, 1.4 / \sqrt{r}\bigr) \
 
 that is, $P(Z \le k) \, P(Z > k) \le \min(1, 1.4 r^{-1/2}) \, r P(Z = k)$ for $Z$ Poisson of
 mean $r$. -/
-theorem poissonCDF_mul_tsum_le {r : ℝ} (hr : 0 < r) (x : ℕ) :
-    poissonCDF r x * ∑' n, poissonLik r (n + (x + 1)) ≤
-      min 1 (1.4 / √r) * (r * poissonLik r x) := by
-  set F := poissonCDF r x
-  set T := ∑' n, poissonLik r (n + (x + 1))
+theorem poissonCDF_mul_tsum_le {r : ℝ} (hr : 0 < r) (k : ℕ) :
+    poissonCDF r k * ∑' n, poissonLik r (n + (k + 1)) ≤
+      min 1 (1.4 / √r) * (r * poissonLik r k) := by
+  set F := poissonCDF r k
+  set T := ∑' n, poissonLik r (n + (k + 1))
   have hs0 : 0 < √r := Real.sqrt_pos.2 hr
   have hss : √r * √r = r := Real.mul_self_sqrt hr.le
   rcases le_or_gt r 1.96 with hr2 | hr2
@@ -347,39 +347,39 @@ theorem poissonCDF_mul_tsum_le {r : ℝ} (hr : 0 < r) (x : ℕ) :
       exact Real.sqrt_le_sqrt (by norm_num; linarith)
     have : min 1 (1.4 / √r) = 1 := min_eq_left (by rw [le_div_iff₀ hs0]; linarith)
     rw [this, one_mul]
-    exact poissonCDF_mul_tsum_le_mul hr.le x
+    exact poissonCDF_mul_tsum_le_mul hr.le k
   have hs : 1.4 ≤ √r := by
     rw [show (1.4 : ℝ) = √(1.4 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_le_sqrt (by norm_num; linarith)
   have hmin : min 1 (1.4 / √r) = 1.4 / √r := min_eq_right (by rw [div_le_iff₀ hs0]; linarith)
   rw [hmin]
-  have e : 1.4 / √r * (r * poissonLik r x) = 1.4 * √r * poissonLik r x := by
+  have e : 1.4 / √r * (r * poissonLik r k) = 1.4 * √r * poissonLik r k := by
     rw [div_mul_eq_mul_div, div_eq_iff hs0.ne']
-    linear_combination (-(1.4 * poissonLik r x)) * hss
+    linear_combination (-(1.4 * poissonLik r k)) * hss
   rw [e]
-  have hQ : 0 ≤ F := (poissonCDF_pos hr.le x).le
+  have hQ : 0 ≤ F := (poissonCDF_pos hr.le k).le
   have hT : 0 ≤ T := tsum_nonneg fun _ => poissonLik_nonneg hr.le _
-  have hQT : F + T = 1 := poissonCDF_add_tsum r x
-  have hp := poissonLik_pos hr x
-  have h1 : (r - x) * F ≤ r * poissonLik r x := sub_mul_poissonCDF_le hr.le x
-  have h2 : ((x : ℝ) + 1 - r) * T ≤ r * poissonLik r x := sub_mul_tsum_poissonLik_le hr.le x
-  have h6 : √r * (1.4 * √r * poissonLik r x) = 1.4 * (r * poissonLik r x) := by
-    linear_combination (1.4 * poissonLik r x) * hss
-  by_cases hA : √r / 1.4 ≤ r - x
-  · have hQ' : F ≤ 1.4 * √r * poissonLik r x := by
-      have h4 : √r / 1.4 * F ≤ r * poissonLik r x :=
+  have hQT : F + T = 1 := poissonCDF_add_tsum r k
+  have hp := poissonLik_pos hr k
+  have h1 : (r - k) * F ≤ r * poissonLik r k := sub_mul_poissonCDF_le hr.le k
+  have h2 : ((k : ℝ) + 1 - r) * T ≤ r * poissonLik r k := sub_mul_tsum_poissonLik_le hr.le k
+  have h6 : √r * (1.4 * √r * poissonLik r k) = 1.4 * (r * poissonLik r k) := by
+    linear_combination (1.4 * poissonLik r k) * hss
+  by_cases hA : √r / 1.4 ≤ r - k
+  · have hQ' : F ≤ 1.4 * √r * poissonLik r k := by
+      have h4 : √r / 1.4 * F ≤ r * poissonLik r k :=
         (mul_le_mul_of_nonneg_right hA hQ).trans h1
       have h5 : √r * F = 1.4 * (√r / 1.4 * F) := by ring
-      have h3 : √r * F ≤ √r * (1.4 * √r * poissonLik r x) := by
+      have h3 : √r * F ≤ √r * (1.4 * √r * poissonLik r k) := by
         rw [h5, h6]; linarith
       exact le_of_mul_le_mul_left h3 hs0
     nlinarith
-  by_cases hB : √r / 1.4 ≤ (x : ℝ) + 1 - r
-  · have hT' : T ≤ 1.4 * √r * poissonLik r x := by
-      have h4 : √r / 1.4 * T ≤ r * poissonLik r x :=
+  by_cases hB : √r / 1.4 ≤ (k : ℝ) + 1 - r
+  · have hT' : T ≤ 1.4 * √r * poissonLik r k := by
+      have h4 : √r / 1.4 * T ≤ r * poissonLik r k :=
         (mul_le_mul_of_nonneg_right hB hT).trans h2
       have h5 : √r * T = 1.4 * (√r / 1.4 * T) := by ring
-      have h3 : √r * T ≤ √r * (1.4 * √r * poissonLik r x) := by
+      have h3 : √r * T ≤ √r * (1.4 * √r * poissonLik r k) := by
         rw [h5, h6]; linarith
       exact le_of_mul_le_mul_left h3 hs0
     nlinarith

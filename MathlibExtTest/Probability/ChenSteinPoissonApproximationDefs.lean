@@ -129,4 +129,40 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P] {
   have h := eNorm_integral_mul_le_lintegral_condExp le_rfl hφ hφC hψ
   rwa [condExp_of_stronglyMeasurable le_rfl hψm hψ] at h
 
+/-! ### The contribution of one index to the Chen–Stein coefficients
+
+One index whose variable always equals `1`, under a Dirac mass, with itself as its neighbourhood:
+its mean is `1`, it has no other neighbour, and its variable minus its mean is `0`. -/
+
+section IndexCost
+
+open WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted (b₁ b₂)
+
+/-- The mean of the variable that always equals `1` under a Dirac mass is `1`. -/
+private theorem pr_dirac_one :
+    pr (Measure.dirac ()) (fun (_ : Unit) (_ : Unit) => 1) () = 1 := by
+  simp [pr]
+
+/-- The index contributes `2 · 1 · 1 = 2`, and the other two terms vanish. -/
+private theorem indexCost_dirac_one :
+    indexCost (Measure.dirac ()) (fun (_ : Unit) (_ : Unit) => 1) (fun _ => {()}) () = 2 := by
+  have h0 : (fun _ : Unit => ((1 : ℕ) : ℝ) - (1 : ℝ≥0∞).toReal) = 0 := by
+    funext ω
+    simp
+  simp only [indexCost, pr_dirac_one, h0, condExp_zero, Pi.zero_apply, eNorm_zero,
+    lintegral_zero, add_zero]
+  simp [pr_dirac_one]
+
+example : indexCost (Measure.dirac ()) (fun (_ : Unit) (_ : Unit) => 1) (fun _ => {()}) () = 2 :=
+  indexCost_dirac_one
+
+/-- Summed over the single index, the contributions give `2 b₁ + 2 b₂ + b₃ = 2`. -/
+example : 2 * b₁ (Measure.dirac ()) (fun (_ : Unit) (_ : Unit) => 1) (fun _ => {()}) +
+    2 * b₂ (Measure.dirac ()) (fun (_ : Unit) (_ : Unit) => 1) (fun _ => {()}) +
+    b₃ (Measure.dirac ()) (fun (_ : Unit) (_ : Unit) => 1) (fun _ => {()}) = 2 := by
+  rw [← tsum_indexCost, tsum_fintype, Finset.univ_unique, Finset.sum_singleton]
+  exact indexCost_dirac_one
+
+end IndexCost
+
 end MathlibExtTest.Probability.ChenSteinPoissonApproximationDefs

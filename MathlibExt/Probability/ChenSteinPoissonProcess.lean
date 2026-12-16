@@ -197,17 +197,16 @@ private theorem eNorm_resample_sub_le_aux {Ω : Type*} {m mΩ : MeasurableSpace 
     _ = _ := by ring
 
 /-- **One resampling step.** Resampling the coordinate `k` of the process from `Po(p_k)` changes
-the expectation of a measurable function with values in `[0, 1]` by at most
-`E |E(X_k - p_k | σ(X_β : β ∉ B_k))| + 2 ∑_{β ∈ B_k \ {k}} E(X_k X_β) + 2 ∑_{β ∈ B_k} p_k p_β`. -/
+the expectation of a measurable function with values in `[0, 1]` by at most the contribution
+`indexCost P X B k = 2 ∑_{β ∈ B_k} p_k p_β + 2 ∑_{β ∈ B_k \ {k}} E(X_k X_β)
++ E |E(X_k - p_k | σ(X_β : β ∉ B_k))|` of `k` to `2 b₁ + 2 b₂ + b₃`. -/
 private theorem eNorm_resample_sub_le {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
     [DecidableEq I] (P : Measure Ω) [IsProbabilityMeasure P] (X : I → Ω → ℕ) (B : I → Set I)
     (hmeas : ∀ a, Measurable (X a)) (hle : ∀ a ω, X a ω ≤ 1) (hmem : ∀ a, a ∈ B a)
     (G : (I → ℕ) → ℝ) (hG : Measurable G) (hG0 : ∀ z, 0 ≤ G z) (hG1 : ∀ z, G z ≤ 1) (k : I) :
     ‖∫ ω, (∫ j, G (Function.update (fun a => X a ω) k j)
           ∂poissonMeasure (pr P X k).toNNReal) ∂P - ∫ ω, G (fun a => X a ω) ∂P‖ₑ ≤
-      ∫⁻ ω, ‖P[fun ω => (X k ω : ℝ) - (pr P X k).toReal | outsideSigma X B k] ω‖ₑ ∂P +
-        2 * ∑' b : (B k \ {k} : Set I), ∫⁻ ω, (X k ω * X b ω : ℝ≥0∞) ∂P +
-        2 * ∑' b : B k, pr P X k * pr P X b := by
+      indexCost P X B k := by
   classical
   have hprt : pr P X k ≠ ⊤ := pr_ne_top hle k
   have hr : ((pr P X k).toNNReal : ℝ) = (pr P X k).toReal := ENNReal.coe_toNNReal_eq_toReal _
@@ -327,7 +326,7 @@ private theorem eNorm_resample_sub_le {Ω I : Type*} [MeasurableSpace Ω] [Count
     have h := tsum_insert (f := fun b => pr P X k * pr P X b) (s := B k \ {k}) (i := k) (by simp)
     rwa [Set.insert_sdiff_self_of_mem (hmem k)] at h
   refine (add_le_add_right (lintegral_mono hpt) _).trans ?_
-  rw [hint, hsplit, ENNReal.ofReal_pow hp0, ENNReal.ofReal_toReal hprt]
+  rw [indexCost, hint, hsplit, ENNReal.ofReal_pow hp0, ENNReal.ofReal_toReal hprt]
   calc _ = ∫⁻ ω, ‖P[fun ω => (X k ω : ℝ) - (pr P X k).toReal | outsideSigma X B k] ω‖ₑ ∂P +
         2 * ∑' b : (B k \ {k} : Set I), ∫⁻ ω, (X k ω * X b ω : ℝ≥0∞) ∂P +
         2 * ∑' b : (B k \ {k} : Set I), pr P X k * pr P X b + pr P X k * pr P X k := by ring
@@ -337,18 +336,6 @@ private theorem eNorm_resample_sub_le {Ω I : Type*} [MeasurableSpace Ω] [Count
           2 * (pr P X k * pr P X k) :=
       add_le_add le_rfl (le_mul_of_one_le_left zero_le (by norm_num : (1 : ℝ≥0∞) ≤ 2))
     _ = _ := by ring
-
-/-- The cost of resampling the coordinate `k`: the summand of `b₃ + 2 b₂ + 2 b₁` at `k`. -/
-private noncomputable def stepCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (X : I → Ω → ℕ) (B : I → Set I) (k : I) : ℝ≥0∞ :=
-  ∫⁻ ω, ‖P[fun ω => (X k ω : ℝ) - (pr P X k).toReal | outsideSigma X B k] ω‖ₑ ∂P +
-    2 * ∑' b : (B k \ {k} : Set I), ∫⁻ ω, (X k ω * X b ω : ℝ≥0∞) ∂P +
-    2 * ∑' b : B k, pr P X k * pr P X b
-
-private theorem tsum_stepCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (X : I → Ω → ℕ) (B : I → Set I) :
-    ∑' k, stepCost P X B k = b₃ P X B + 2 * b₂ P X B + 2 * b₁ P X B := by
-  simp only [stepCost, b₁, b₂, b₃, tsum_add, ENNReal.tsum_mul_left]
 
 private theorem ofReal_le_ofReal_add_eNorm_sub (a b : ℝ) :
     ENNReal.ofReal a ≤ ENNReal.ofReal b + ‖a - b‖ₑ := by
@@ -363,10 +350,10 @@ private theorem lintegral_resample_le {Ω I : Type*} [MeasurableSpace Ω] [Count
     (g : (I → ℕ) → ℝ≥0∞) (hg : Measurable g) (hg1 : ∀ z, g z ≤ 1) (k : I) :
     (∫⁻ ω, ∫⁻ j, g (Function.update (fun a => X a ω) k j)
         ∂poissonMeasure (pr P X k).toNNReal ∂P ≤
-      ∫⁻ ω, g (fun a => X a ω) ∂P + stepCost P X B k) ∧
+      ∫⁻ ω, g (fun a => X a ω) ∂P + indexCost P X B k) ∧
     (∫⁻ ω, g (fun a => X a ω) ∂P ≤
       ∫⁻ ω, ∫⁻ j, g (Function.update (fun a => X a ω) k j)
-        ∂poissonMeasure (pr P X k).toNNReal ∂P + stepCost P X B k) := by
+        ∂poissonMeasure (pr P X k).toNNReal ∂P + indexCost P X B k) := by
   have hx : Measurable fun ω (a : I) => X a ω := Measurable.of_eval hmeas
   have hG0 : ∀ z, 0 ≤ (g z).toReal := fun z => ENNReal.toReal_nonneg
   have hG1 : ∀ z, (g z).toReal ≤ 1 := fun z =>
@@ -408,16 +395,16 @@ private theorem lintegral_resample_le {Ω I : Type*} [MeasurableSpace Ω] [Count
     exact key
 
 /-- Resampling the coordinates in a finite set `S`, one at a time: the expectation of a
-function with values in `[0, 1]` moves by at most `∑_{k ∈ S}` of the step costs. -/
+function with values in `[0, 1]` moves by at most `∑_{k ∈ S} indexCost P X B k`. -/
 private theorem lintegral_lmarginal_le {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
     [DecidableEq I] (P : Measure Ω) [IsProbabilityMeasure P] (X : I → Ω → ℕ) (B : I → Set I)
     (hmeas : ∀ a, Measurable (X a)) (hle : ∀ a ω, X a ω ≤ 1) (hmem : ∀ a, a ∈ B a)
     (f : (I → ℕ) → ℝ≥0∞) (hf : Measurable f) (hf1 : ∀ z, f z ≤ 1) (S : Finset I) :
     (∫⁻ ω, f (fun a => X a ω) ∂P ≤
       ∫⁻ ω, (∫⋯∫⁻_S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) (fun a => X a ω) ∂P +
-        ∑ k ∈ S, stepCost P X B k) ∧
+        ∑ k ∈ S, indexCost P X B k) ∧
     (∫⁻ ω, (∫⋯∫⁻_S, f ∂fun a => poissonMeasure (pr P X a).toNNReal) (fun a => X a ω) ∂P ≤
-      ∫⁻ ω, f (fun a => X a ω) ∂P + ∑ k ∈ S, stepCost P X B k) := by
+      ∫⁻ ω, f (fun a => X a ω) ∂P + ∑ k ∈ S, indexCost P X B k) := by
   induction S using Finset.induction_on with
   | empty => simp
   | insert k S hk ih =>
@@ -440,17 +427,15 @@ private theorem lintegral_lmarginal_le {Ω I : Type*} [MeasurableSpace Ω] [Coun
         _ ≤ _ := add_le_add ih.2 le_rfl
         _ = _ := by ring
 
-/-- Set the coordinates outside `J` to `0`. -/
-private def trunc {I : Type*} [DecidableEq I] (J : Finset I) (z : I → ℕ) : I → ℕ :=
-  fun a => if a ∈ J then z a else 0
-
+/-- Setting the coordinates outside `J` to `0`, `z ↦ J.piecewise z 0`, depends only on the
+coordinates in `J`. -/
 private theorem measurable_trunc {I : Type*} [DecidableEq I] (J : Finset I) :
-    Measurable[Filtration.piFinset J] (trunc J) := by
+    Measurable[Filtration.piFinset J] fun z : I → ℕ => J.piecewise z 0 := by
   refine @Measurable.of_eval _ _ _ (Filtration.piFinset J) _ _ fun a => ?_
   by_cases ha : a ∈ J
-  · simp only [trunc, ha, ↓reduceIte]
+  · simp only [Finset.piecewise_eq_of_mem _ _ _ ha]
     exact (measurable_pi_apply (⟨a, ha⟩ : J)).comp (comap_measurable J.restrict)
-  · simp only [trunc, ha, ↓reduceIte]
+  · simp only [Finset.piecewise_eq_of_notMem _ _ _ ha, Pi.zero_apply]
     exact measurable_const
 
 private theorem measurableSet_ne_zero {I : Type*} (a : I) :
@@ -459,16 +444,16 @@ private theorem measurableSet_ne_zero {I : Type*} (a : I) :
 
 private theorem indicator_le_trunc {I : Type*} [DecidableEq I] (A : Set (I → ℕ))
     (J : Finset I) (z : I → ℕ) :
-    A.indicator (1 : (I → ℕ) → ℝ≥0∞) z ≤ A.indicator 1 (trunc J z) +
+    A.indicator (1 : (I → ℕ) → ℝ≥0∞) z ≤ A.indicator 1 (J.piecewise z 0) +
         ∑' a : {a // a ∉ J}, {w : I → ℕ | w a ≠ 0}.indicator 1 z ∧
-      A.indicator (1 : (I → ℕ) → ℝ≥0∞) (trunc J z) ≤ A.indicator 1 z +
+      A.indicator (1 : (I → ℕ) → ℝ≥0∞) (J.piecewise z 0) ≤ A.indicator 1 z +
         ∑' a : {a // a ∉ J}, {w : I → ℕ | w a ≠ 0}.indicator 1 z := by
   by_cases h : ∀ a ∉ J, z a = 0
-  · have : trunc J z = z := by
+  · have : J.piecewise z 0 = z := by
       funext a
       by_cases ha : a ∈ J
-      · simp [trunc, ha]
-      · simp [trunc, ha, h a ha]
+      · simp [ha]
+      · simp [ha, h a ha]
     rw [this]
     exact ⟨le_self_add, le_self_add⟩
   · push Not at h
@@ -485,8 +470,8 @@ private theorem indicator_le_trunc {I : Type*} [DecidableEq I] (A : Set (I → �
 of the configurations with a nonzero coordinate outside `J`. -/
 private theorem measure_le_trunc {I : Type*} [Countable I] [DecidableEq I]
     (ν : Measure (I → ℕ)) {A : Set (I → ℕ)} (hA : MeasurableSet A) (J : Finset I) :
-    ν A ≤ ∫⁻ z, A.indicator 1 (trunc J z) ∂ν + ∑' a : {a // a ∉ J}, ν {w | w a ≠ 0} ∧
-      ∫⁻ z, A.indicator 1 (trunc J z) ∂ν ≤ ν A + ∑' a : {a // a ∉ J}, ν {w | w a ≠ 0} := by
+    ν A ≤ ∫⁻ z, A.indicator 1 (J.piecewise z 0) ∂ν + ∑' a : {a // a ∉ J}, ν {w | w a ≠ 0} ∧
+      ∫⁻ z, A.indicator 1 (J.piecewise z 0) ∂ν ≤ ν A + ∑' a : {a // a ∉ J}, ν {w | w a ≠ 0} := by
   have hmeas : ∀ a : {a // a ∉ J}, Measurable ({w : I → ℕ | w (a : I) ≠ 0}.indicator
       (1 : (I → ℕ) → ℝ≥0∞)) := fun a => measurable_one.indicator (measurableSet_ne_zero _)
   have htsum : ∫⁻ z, ∑' a : {a // a ∉ J}, {w : I → ℕ | w a ≠ 0}.indicator 1 z ∂ν =
@@ -576,17 +561,17 @@ public theorem tvDist_process_le_of_countable [Countable I] (P : Measure Ω)
   have hJ : ∀ A, MeasurableSet A → ∀ J : Finset I,
       (P.map fun ω a => X a ω) A ≤
           (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) A +
-            ∑' k, stepCost P X B k + 2 * ∑' a : {a // a ∉ J}, pr P X a ∧
+            ∑' k, indexCost P X B k + 2 * ∑' a : {a // a ∉ J}, pr P X a ∧
         (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) A ≤
-          (P.map fun ω a => X a ω) A + ∑' k, stepCost P X B k +
+          (P.map fun ω a => X a ω) A + ∑' k, indexCost P X B k +
             2 * ∑' a : {a // a ∉ J}, pr P X a := by
     intro A hA J
     have hFm : Measurable[Filtration.piFinset J] fun z =>
-        A.indicator (1 : (I → ℕ) → ℝ≥0∞) (trunc J z) :=
+        A.indicator (1 : (I → ℕ) → ℝ≥0∞) (J.piecewise z 0) :=
       (measurable_one.indicator hA).comp (measurable_trunc J)
-    have hFm' : Measurable fun z => A.indicator (1 : (I → ℕ) → ℝ≥0∞) (trunc J z) :=
+    have hFm' : Measurable fun z => A.indicator (1 : (I → ℕ) → ℝ≥0∞) (J.piecewise z 0) :=
       hFm.mono ((Filtration.piFinset (X := fun _ : I => ℕ)).le J) le_rfl
-    have hF1 : ∀ z, A.indicator (1 : (I → ℕ) → ℝ≥0∞) (trunc J z) ≤ 1 := fun z =>
+    have hF1 : ∀ z, A.indicator (1 : (I → ℕ) → ℝ≥0∞) (J.piecewise z 0) ≤ 1 := fun z =>
       Set.indicator_le_self' (fun _ _ => zero_le_one) _
     obtain ⟨hμ1, hμ2⟩ := measure_le_trunc (P.map fun ω a => X a ω) hA J
     obtain ⟨hQ1, hQ2⟩ :=
@@ -599,29 +584,29 @@ public theorem tvDist_process_le_of_countable [Countable I] (P : Measure Ω)
         ∑' a : {a // a ∉ J}, pr P X a :=
       tsum_le_tsum fun a => infinitePi_ne_zero_le P X a
     obtain ⟨ht1, ht2⟩ := lintegral_lmarginal_le P X B hmeas hle hmem _ hFm' hF1 J
-    have hmarg : ∀ z, (∫⋯∫⁻_J, (fun z => A.indicator (1 : (I → ℕ) → ℝ≥0∞) (trunc J z))
+    have hmarg : ∀ z, (∫⋯∫⁻_J, (fun z => A.indicator (1 : (I → ℕ) → ℝ≥0∞) (J.piecewise z 0))
         ∂fun a => poissonMeasure (pr P X a).toNNReal) z =
-        ∫⁻ w, A.indicator 1 (trunc J w)
+        ∫⁻ w, A.indicator 1 (J.piecewise w 0)
           ∂Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal := fun z =>
       (lintegral_infinitePi_of_piFinset _ hFm z).symm
     simp_rw [hmarg] at ht1 ht2
     rw [lintegral_const, measure_univ, mul_one] at ht1 ht2
-    have hFμ : ∫⁻ z, A.indicator 1 (trunc J z) ∂(P.map fun ω a => X a ω) =
-        ∫⁻ ω, A.indicator 1 (trunc J fun a => X a ω) ∂P := lintegral_map hFm' hx
-    have hJsum : ∑ k ∈ J, stepCost P X B k ≤ ∑' k, stepCost P X B k := sum_le_tsum J
+    have hFμ : ∫⁻ z, A.indicator 1 (J.piecewise z 0) ∂(P.map fun ω a => X a ω) =
+        ∫⁻ ω, A.indicator 1 (J.piecewise (fun a => X a ω) 0) ∂P := lintegral_map hFm' hx
+    have hJsum : ∑ k ∈ J, indexCost P X B k ≤ ∑' k, indexCost P X B k := sum_le_tsum J
     rw [hFμ] at hμ1 hμ2
     constructor
     · calc _ ≤ _ := hμ1
         _ ≤ _ := add_le_add ht1 hTμ
         _ ≤ ((Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) A +
-              ∑' a : {a // a ∉ J}, pr P X a + ∑' k, stepCost P X B k) +
+              ∑' a : {a // a ∉ J}, pr P X a + ∑' k, indexCost P X B k) +
             ∑' a : {a // a ∉ J}, pr P X a :=
           add_le_add (add_le_add (hQ2.trans (add_le_add le_rfl hTQ)) hJsum) le_rfl
         _ = _ := by ring
     · calc _ ≤ _ := hQ1
         _ ≤ _ := add_le_add ht2 hTQ
         _ ≤ ((P.map fun ω a => X a ω) A + ∑' a : {a // a ∉ J}, pr P X a +
-              ∑' k, stepCost P X B k) + ∑' a : {a // a ∉ J}, pr P X a :=
+              ∑' k, indexCost P X B k) + ∑' a : {a // a ∉ J}, pr P X a :=
           add_le_add (add_le_add (hμ2.trans (add_le_add le_rfl hTμ)) hJsum) le_rfl
         _ = _ := by ring
   -- Let `J` grow: the mass outside `J` tends to `0`.
@@ -633,9 +618,9 @@ public theorem tvDist_process_le_of_countable [Countable I] (P : Measure Ω)
   have hbound : ∀ A, MeasurableSet A →
       (P.map fun ω a => X a ω) A ≤
           (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) A +
-            ∑' k, stepCost P X B k ∧
+            ∑' k, indexCost P X B k ∧
         (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) A ≤
-          (P.map fun ω a => X a ω) A + ∑' k, stepCost P X B k := fun A hA =>
+          (P.map fun ω a => X a ω) A + ∑' k, indexCost P X B k := fun A hA =>
     ⟨ge_of_tendsto' (by simpa using tendsto_const_nhds.add hlim) fun J => (hJ A hA J).1,
       ge_of_tendsto' (by simpa using tendsto_const_nhds.add hlim) fun J => (hJ A hA J).2⟩
   -- Conclude with a Hahn decomposition.
@@ -643,12 +628,12 @@ public theorem tvDist_process_le_of_countable [Countable I] (P : Measure Ω)
   obtain ⟨s, hs⟩ := exists_isHahnDecomposition (P.map fun ω a => X a ω)
     (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal)
   rw [hs.etvDist_eq]
-  have h1 := tsub_le_iff_right.2 (add_comm (∑' k, stepCost P X B k) _ ▸
+  have h1 := tsub_le_iff_right.2 (add_comm (∑' k, indexCost P X B k) _ ▸
     (hbound s hs.measurableSet).2)
-  have h2 := tsub_le_iff_right.2 (add_comm (∑' k, stepCost P X B k) _ ▸
+  have h2 := tsub_le_iff_right.2 (add_comm (∑' k, indexCost P X B k) _ ▸
     (hbound sᶜ hs.measurableSet.compl).1)
-  calc _ ≤ ∑' k, stepCost P X B k + ∑' k, stepCost P X B k := add_le_add h1 h2
-    _ = _ := by rw [tsum_stepCost]; ring
+  calc _ ≤ ∑' k, indexCost P X B k + ∑' k, indexCost P X B k := add_le_add h1 h2
+    _ = _ := by rw [tsum_indexCost]; ring
 
 /-- **Poisson process approximation** (Arratia, Goldstein and Gordon 1989, Theorem 2): in the
 dependent Bernoulli setting under a probability measure (nonempty countable `I`, measurable

@@ -275,17 +275,10 @@ private theorem eNorm_sub_le_two_mul {α : Type*} {G : α → ℝ} {c : ℝ} (hG
   have := abs_sub (G x) (G y)
   linarith [hG x, hG y]
 
-/-- The bound `c (2 p_a ∑_{β ∈ B_a} p_β + 2 ∑_{β ∈ B_a, β ≠ a} E X_a X_β
-+ E |E(X_a - p_a | σ(X_β : β ∉ B_a))|)` for one index. -/
-private noncomputable def indexBound {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (X : I → Ω → ℕ) (B : I → Set I) (c : ℝ) (a : I) : ℝ≥0∞ :=
-  ENNReal.ofReal c * (2 * (pr P X a * ∑' b : B a, pr P X b) +
-    2 * ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P +
-    ∫⁻ ω, ‖P[fun ω => (X a ω : ℝ) - (pr P X a).toReal | outsideSigma X B a] ω‖ₑ ∂P)
-
 /-- **The estimate for one index.** For `a` in block `k = part a` and `|G| ≤ c`,
-`|E(p_a G(W + e_k) - X_a G(W))| ≤ c (2 p_a ∑_{β ∈ B_a} p_β + 2 ∑_{β ∈ B_a, β ≠ a} E X_a X_β
-+ E |E(X_a - p_a | σ(X_β : β ∉ B_a))|)`. -/
+`|E(p_a G(W + e_k) - X_a G(W))| ≤ c · indexCost P X B a`, where
+`indexCost P X B a = 2 ∑_{β ∈ B_a} p_a p_β + 2 ∑_{β ∈ B_a, β ≠ a} E X_a X_β
++ E |E(X_a - p_a | σ(X_β : β ∉ B_a))|`. -/
 private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : I → Ω → ℕ} {B : I → Set I}
     (hmeas : ∀ a, Measurable (X a)) (hle : ∀ a ω, X a ω ≤ 1) (hsum : ∑' a, pr P X a ≠ ⊤)
@@ -293,9 +286,7 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
     {G : (Fin d → ℕ) → ℝ} (hG : ∀ w, |G w| ≤ c) (a : I) :
     ‖∫ ω, ((pr P X a).toReal * G (Function.update (blockSums X part ω) (part a)
         (blockSums X part ω (part a) + 1)) - (X a ω : ℝ) * G (blockSums X part ω)) ∂P‖ₑ ≤
-      ENNReal.ofReal c * (2 * (pr P X a * ∑' b : B a, pr P X b) +
-        2 * ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P +
-        ∫⁻ ω, ‖P[fun ω => (X a ω : ℝ) - (pr P X a).toReal | outsideSigma X B a] ω‖ₑ ∂P) := by
+      ENNReal.ofReal c * indexCost P X B a := by
   classical
   set k := part a
   set p := (pr P X a).toReal with hp_def
@@ -458,12 +449,12 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
             ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P := by
         gcongr
     _ = _ := by
-        rw [h2c]
+        rw [indexCost, ENNReal.tsum_mul_left, ← hp_def, ← hg_def, h2c]
         ring
 
 /-- **The estimate for one block.** For the block `k` and `|G| ≤ c`, the norm of
 `E(λ_k G(W + e_k) - W_k G(W))` is at most the sum, over the indices `a` of the block, of the
-bounds `indexBound P X B c a` of `eNorm_integral_index_le`. -/
+bounds `c · indexCost P X B a` of `eNorm_integral_index_le`. -/
 private theorem eNorm_integral_block_le {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : I → Ω → ℕ} {B : I → Set I}
     (hmeas : ∀ a, Measurable (X a)) (hle : ∀ a ω, X a ω ≤ 1) (hsum : ∑' a, pr P X a ≠ ⊤)
@@ -472,7 +463,7 @@ private theorem eNorm_integral_block_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
     ‖∫ ω, (((∑' a : {a // part a = k}, pr P X a).toNNReal : ℝ) *
         G (Function.update (blockSums X part ω) k (blockSums X part ω k + 1)) -
         (blockSums X part ω k : ℝ) * G (blockSums X part ω)) ∂P‖ₑ ≤
-      ∑' a : {a // part a = k}, indexBound P X B c a := by
+      ∑' a : {a // part a = k}, ENNReal.ofReal c * indexCost P X B a := by
   set F : {a // part a = k} → Ω → ℝ := fun a ω =>
     (pr P X a).toReal * G (Function.update (blockSums X part ω) k (blockSums X part ω k + 1)) -
       (X a ω : ℝ) * G (blockSums X part ω)
@@ -529,15 +520,6 @@ private theorem eNorm_integral_block_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
   exact h
 
 end Estimates
-
-/-- The sum of the bounds of all indices is `c (2 b₁ + 2 b₂ + b₃)`. -/
-private theorem tsum_indexBound {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (X : I → Ω → ℕ) (B : I → Set I) (c : ℝ) :
-    ∑' a, indexBound P X B c a = ENNReal.ofReal c * (2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B) := by
-  simp only [indexBound, b₁, b₂, b₃]
-  rw [ENNReal.tsum_mul_left, tsum_add, tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
-  congr 4
-  exact tsum_congr fun a => ENNReal.tsum_mul_left.symm
 
 section Main
 
@@ -673,12 +655,13 @@ public theorem tvDist_blockSums_le_of_countable [Countable I] (P : Measure Ω)
     calc ∑ k, ‖∫ ω, ((r k : ℝ) *
           G k (Function.update (blockSums X part ω) k (blockSums X part ω k + 1)) -
           (blockSums X part ω k : ℝ) * G k (blockSums X part ω)) ∂P‖ₑ
-        ≤ ∑ k, ∑' a : {a // part a = k}, indexBound P X B c a :=
+        ≤ ∑ k, ∑' a : {a // part a = k}, ENNReal.ofReal c * indexCost P X B a :=
           Finset.sum_le_sum fun k _ => eNorm_integral_block_le hmeas hle hsum hmem part hc0 (hG k) k
-      _ = ∑' a, indexBound P X B c a := by
-          rw [← tsum_fiberwise (fun a => indexBound P X B c a) part, tsum_fintype]
+      _ = ∑' a, ENNReal.ofReal c * indexCost P X B a := by
+          rw [← tsum_fiberwise (fun a => ENNReal.ofReal c * indexCost P X B a) part,
+            tsum_fintype]
           rfl
-      _ = ENNReal.ofReal c * S := tsum_indexBound P X B c
+      _ = ENNReal.ofReal c * S := by rw [ENNReal.tsum_mul_left, tsum_indexCost]
   -- `tvDist` is twice the largest gap over measurable sets.
   have : IsProbabilityMeasure L := inferInstanceAs (IsProbabilityMeasure (P.map (blockSums X part)))
   rw [tvDist_eq_two_mul_totalVariationDist, ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat,

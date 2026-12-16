@@ -34,10 +34,12 @@ through `ENat.toNat`, as a real number, of a sum of natural numbers (`toNat_tsum
 measurability, as a function of the sample point, of a countable sum of measurable functions with
 values in `ℕ` (`measurable_tsum_natCast`), and, when these functions have finite total mean, the
 almost sure finiteness of their sum (`ae_tsum_natCast_ne_top`) and the integrability of its value
-through `ENat.toNat` (`integrable_toNat_tsum_natCast`). Finally, for a bounded factor `φ` that is
+through `ENat.toNat` (`integrable_toNat_tsum_natCast`). For a bounded factor `φ` that is
 measurable for a sub-σ-algebra `m`, `|E(φ ψ)| ≤ sup |φ| · E|E(ψ | m)|`
 (`eNorm_integral_mul_le_lintegral_condExp`), the step that brings the conditional means `b₃` and
-`b₃'` into the proofs.
+`b₃'` into the proofs. Finally, `indexCost P X B α` is the contribution of the index `α` to
+`2 b₁ + 2 b₂ + b₃`, and these contributions add up to `2 b₁ + 2 b₂ + b₃` (`tsum_indexCost`); the
+proofs bound the error made at each index by its contribution.
 
 ## References
 
@@ -249,5 +251,50 @@ theorem eNorm_integral_mul_le_lintegral_condExp {Ω : Type*} {m mΩ : Measurable
   exact hφC ω
 
 end ConditionalMeans
+
+section Coefficients
+
+open WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted (b₁ b₂)
+
+/-- **The contribution of one index to the Chen–Stein coefficients.** Let $P$ be a measure on a
+measurable space $\Omega$, let $I$ be a set, let $X_\beta$, $\beta \in I$, be functions on
+$\Omega$ with values in the natural numbers, with means $p_\beta = \int X_\beta \, dP$, and let
+$B_\beta \subseteq I$ for every $\beta \in I$. For $\alpha \in I$ this is
+
+$$c_\alpha = 2 \sum_{\beta \in B_\alpha} p_\alpha p_\beta +
+2 \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta) +
+E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert,$$
+
+a number in $[0, \infty]$. Here every mean and every expectation is a lower Lebesgue integral with
+values in $[0, \infty]$; the conditional expectation is taken under $P$, with $p_\alpha$ read as a
+real number ($0$ when $p_\alpha = \infty$), and is $0$ when $X_\alpha - p_\alpha$ is not
+integrable. Summed over $\alpha$, these numbers give $2 b_1 + 2 b_2 + b_3$. -/
+noncomputable def indexCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : I → Ω → ℕ)
+    (B : I → Set I) (a : I) : ℝ≥0∞ :=
+  2 * ∑' b : B a, pr P X a * pr P X b +
+    2 * ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P +
+    ∫⁻ ω, ‖P[fun ω => (X a ω : ℝ) - (pr P X a).toReal | outsideSigma X B a] ω‖ₑ ∂P
+
+/-- **The contributions of the indices add up to the Chen–Stein coefficients.** Let $P$ be a
+measure on a measurable space $\Omega$, let $I$ be a set, let $X_\alpha$, $\alpha \in I$, be
+functions on $\Omega$ with values in the natural numbers, with means
+$p_\alpha = \int X_\alpha \, dP$, and let $B_\alpha \subseteq I$ for every $\alpha \in I$. Let
+
+$$b_1 = \sum_\alpha \sum_{\beta \in B_\alpha} p_\alpha p_\beta, \qquad
+b_2 = \sum_\alpha \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta),$$
+
+$$b_3 = \sum_\alpha
+E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert,$$
+
+and for each $\alpha$ let $c_\alpha$ be the sum of the $\alpha$-terms of $2 b_1$, $2 b_2$ and
+$b_3$. Here every mean and every expectation is a lower Lebesgue integral with values in
+$[0, \infty]$; the conditional expectation is taken under $P$, with $p_\alpha$ read as a real
+number ($0$ when $p_\alpha = \infty$), and is $0$ when $X_\alpha - p_\alpha$ is not integrable.
+Then $\sum_{\alpha \in I} c_\alpha = 2 b_1 + 2 b_2 + b_3$. -/
+theorem tsum_indexCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : I → Ω → ℕ)
+    (B : I → Set I) : ∑' a, indexCost P X B a = 2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B := by
+  simp only [indexCost, b₁, b₂, b₃, tsum_add, ENNReal.tsum_mul_left]
+
+end Coefficients
 
 end ProbabilityTheory.ChenStein
