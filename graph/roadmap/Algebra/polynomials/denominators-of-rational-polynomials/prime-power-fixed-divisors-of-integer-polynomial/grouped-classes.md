@@ -8,10 +8,8 @@ Thus $f\in Q_{n,j}$ requires vanishing modulo $p^n$ on all residue classes over 
 
 ## Depends on
 
-- [Contracting a prime-power condition to a single residue class](one-residue-class.md)
 - [Congruence modulo an element of an additive commutative monoid](../../../../GroupTheory/group-basics/congruence-modulo.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on
 

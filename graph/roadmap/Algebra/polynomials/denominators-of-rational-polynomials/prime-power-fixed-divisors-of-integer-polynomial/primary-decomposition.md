@@ -8,14 +8,16 @@ The intersection is a minimal primary decomposition in $\mathbb Z[X]$. Each $Q_{
 
 ## Depends on
 
+- [Minimal primary decompositions of ideals](../../../../RingTheory/noetherian-and-artinian-rings/primary-decomposition/minimal-decomposition.md)
+- [Primary ideals and their specified radicals](../../../../RingTheory/noetherian-and-artinian-rings/primary-decomposition/primary-ideal.md)
 - [Integer polynomials with all values divisible by a prime power](prime-power-value-ideal.md)
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)
-- [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../../RingTheory/noetherian-and-artinian-rings/lasker-noether-theorem.md)
 - [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md)
 
 ## Proof depends on
 
+- [Finite intersections with a common primary radical](../../../../RingTheory/noetherian-and-artinian-rings/primary-decomposition/intersection.md)
 - [Value conditions at individual p-adic integers](adic-value-ideals.md)
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md)
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)

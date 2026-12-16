@@ -9,8 +9,6 @@ It is also the intersection of the $p$ maximal ideals $(p,X-j)$. The calculation
 ## Depends on
 
 - [Integer polynomials with all values divisible by a prime power](prime-power-value-ideal.md)
-- [Contracting a prime-power condition to a single residue class](one-residue-class.md)
-- [Grouping the evaluation ideals according to their radical](grouped-classes.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 
