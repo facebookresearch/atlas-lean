@@ -171,7 +171,7 @@ private theorem formallySmooth_of_maximalIdeal_eq_span_of_isSeparable_residueFie
 
 private theorem formallySmooth_of_maximalIdeal_eq_span_of_perfectField
     (K : Type u) [Field K] [PerfectField K] (𝒪 : Type v) [CommRing 𝒪]
-    [IsLocalRing 𝒪] [IsDomain 𝒪] [IsNoetherianRing 𝒪]
+    [IsLocalRing 𝒪] [IsDomain 𝒪]
     [Algebra K 𝒪] [Algebra.EssFiniteType K 𝒪]
     (u : 𝒪) (hu0 : u ≠ 0) (hu : maximalIdeal 𝒪 = Ideal.span {u}) :
     Algebra.FormallySmooth K 𝒪 := by
@@ -304,8 +304,6 @@ public theorem Algebra.Smooth.of_isIntegrallyClosed_of_krullDimLE_one_of_perfect
       obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (Localization.AtPrime p.asIdeal)
       have hϖ0 : ϖ ≠ 0 := hϖ.ne_zero
       have hmaxI := (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ
-      haveI : IsNoetherianRing (Localization.AtPrime p.asIdeal) :=
-        IsLocalization.isNoetherianRing p.asIdeal.primeCompl _ inferInstance
       haveI : Algebra.EssFiniteType k (Localization.AtPrime p.asIdeal) :=
         Algebra.EssFiniteType.comp k B _
       exact formallySmooth_of_maximalIdeal_eq_span_of_perfectField k _ ϖ hϖ0 hmaxI
