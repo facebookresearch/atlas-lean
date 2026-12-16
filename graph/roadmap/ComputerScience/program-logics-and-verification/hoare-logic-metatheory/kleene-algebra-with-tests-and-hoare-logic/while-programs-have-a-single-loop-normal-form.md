@@ -4,9 +4,11 @@ Interpret a while program in a [Kleene algebra with tests](kleene-algebras-with-
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
-
-- The transformation for each construct (conditional, nested loops, sequential composition) with its equational correctness proof and the exact placement of the stored tests and commutativity assumptions (proof prerequisite)
+- Prove that in a Kleene algebra with tests, if the test $c$ commutes with $p_1,p_2,q_1,q_2$, then $(bc+\bar b\bar c)\bigl(bp_1(d_1q_1)^\ast\bar d_1+\bar bp_2(d_2q_2)^\ast\bar d_2\bigr)=(bc+\bar b\bar c)(cp_1+\bar cp_2)\bigl((cd_1+\bar cd_2)(cq_1+\bar cq_2)\bigr)^\ast\,\overline{cd_1+\bar cd_2}$ (Kozen, 1997, §3.3, pp. 9–10).
+- Prove that in a Kleene algebra with tests, $(bp(cq)^\ast\bar c)^\ast\bar b=bp\bigl((b+c)(cq+\bar cp)\bigr)^\ast\,\overline{b+c}+\bar b$ (Kozen, 1997, §3.4, pp. 10–11).
+- Prove that in a Kleene algebra with tests, $(bc+\bar b\bar c)\bigl(bp\,(bc+\bar b\bar c)\bigr)^\ast\bar b=(bc+\bar b\bar c)\bigl(cp\,(bc+\bar b\bar c)\bigr)^\ast\bar c$ (stated without proof in Kozen, 1997, §3.5, p. 12).
+- Prove that in a Kleene algebra with tests, if the test $b$ commutes with $q$, then $(bp)^\ast\bar bq=\bar bq+b\bigl(bp(\bar bq+b)\bigr)^\ast\bar b$ (Kozen, 1997, §3.5, pp. 12–13).
+- Prove that in a Kleene algebra with tests, if the test $b$ commutes with $q$, then $(bp)^\ast\bar b(cq)^\ast\bar c=\bar b(cq)^\ast\bar c+b\bigl(bp(\bar b(cq)^\ast\bar c+b)\bigr)^\ast\bar b$ (stated without proof in Kozen, 1997, §3.6, p. 13).
 
 ## Depends on
 
