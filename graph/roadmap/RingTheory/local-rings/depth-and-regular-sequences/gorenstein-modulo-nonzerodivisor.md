@@ -17,9 +17,9 @@ None.
 
 ## Expansion
 
-- Prove that for a Noetherian local ring $(A, \mathfrak m, \kappa)$ with normalized dualizing complex $\omega_A^\bullet$ and a nonzerodivisor $f \in \mathfrak m$, there is a distinguished triangle $\omega_B^\bullet \to \omega_A^\bullet \to \omega_A^\bullet \to \omega_B^\bullet[1]$ in $D(A)$ with $\omega_B^\bullet$ a normalized dualizing complex for $B = A/(f)$ (Stacks, Tag 0A7T).
-- Prove that a Noetherian local ring $(A, \mathfrak m, \kappa)$ is Gorenstein if and only if $\operatorname{Ext}^i_A(\kappa, A) = 0$ for $i \gg 0$ (Stacks, Tag 0BJI).
-- Prove that for a ring map $A \to B$ the functor $R\operatorname{Hom}(B, -)$ is right adjoint to the restriction functor $D(B) \to D(A)$ (Stacks, Tag 0A70).
+- Prove that for a Noetherian local ring $(A, \mathfrak m, \kappa)$ with normalized dualizing complex $\omega_A^\bullet$ and a nonzerodivisor $f \in \mathfrak m$, there is a distinguished triangle $\omega_B^\bullet \to \omega_A^\bullet \to \omega_A^\bullet \to \omega_B^\bullet[1]$ in $D(A)$ with $\omega_B^\bullet$ a normalized dualizing complex for $B = A/(f)$ (stated without proof in Stacks, Tag 0A7T).
+- Prove that a Noetherian local ring $(A, \mathfrak m, \kappa)$ is Gorenstein if and only if $\operatorname{Ext}^i_A(\kappa, A) = 0$ for $i \gg 0$ (stated without proof in Stacks, Tag 0BJI).
+- Prove that for a ring map $A \to B$ the functor $R\operatorname{Hom}(B, -)$ is right adjoint to the restriction functor $D(B) \to D(A)$ (stated without proof in Stacks, Tag 0A70).
 - Prove that for a surjective ring map $R \to A$ whose kernel $I$ is an invertible $R$-module, $R\operatorname{Hom}(A, -)$ is isomorphic to $K \mapsto K \otimes^{\mathbf L}_R N[-1]$, where $N$ is the inverse of the invertible $A$-module $I \otimes_R A$ (Stacks, Tag 0BZH).
 
 ## Sources
