@@ -299,15 +299,21 @@ open ScalarCompression in
 /-- **Rank-$k$ numerical range of a Hermitian matrix.** Let $A$ be a complex Hermitian matrix
 of order $n$, with eigenvalues $a_1\le\cdots\le a_n$ counted with multiplicity. For
 $1\le k\le n$ and real $t$, there exists a rank-$k$ orthogonal projection $P$ with $PAP=tP$
-if and only if $a_k\le t\le a_{n-k+1}$. Thus the range is empty if the endpoints
-cross and is a singleton if they coincide.
+if and only if $a_k\le t\le a_{n-k+1}$. Thus the set of such real $t$ is empty if the
+endpoints cross and is a single point if they coincide. In Lean the eigenvalues are Mathlib's
+`eigenvalues₀`, listed in decreasing order from index $0$, so $a_k$ and $a_{n-k+1}$ are the
+entries at indices $n-k$ and $k-1$.
 
 Source: M.-D. Choi, D. W. Kribs and K. Życzkowski, *Higher-rank numerical ranges and
 compression problems*, Linear Algebra Appl. 418 (2006), nos. 2–3, 828–839
 (https://doi.org/10.1016/j.laa.2006.03.019), read in
 [arXiv:math/0511278v1](https://arxiv.org/pdf/math/0511278v1), Eq. (1), p. 1 and §2,
-Theorem 2.4(a)–(b), p. 4. Their statement assumes the range is nonempty. The unconditional
-formulation, including the empty case, is derived here. -/
+Theorem 2.4(a)–(b), p. 4, and its proof, Eqs. (10)–(13) and the construction after them,
+pp. 4–6. Their theorem assumes the range is nonempty, but the proof does not use this: it
+shows that every such scalar lies in $[a_k,a_{n-k+1}]$, so that the range is empty when
+$a_k>a_{n-k+1}$ (remark after Eq. (13)), and it builds the projections when
+$a_k\le t\le a_{n-k+1}$. For $2k>n$ the source only says that the construction is
+analogous; the explicit construction in that case is derived here. -/
 public theorem Matrix.IsHermitian.exists_rank_projection_compression_iff
     {ι : Type*} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℂ} (hA : A.IsHermitian)
     {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ Fintype.card ι) (t : ℝ) :
