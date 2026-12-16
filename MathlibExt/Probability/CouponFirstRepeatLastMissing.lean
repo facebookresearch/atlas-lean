@@ -117,8 +117,8 @@ public theorem cover_iff {n t : ℕ} {Ω : Type*} (X : ℕ → Ω → Fin n) (ω
     exact ⟨t, le_rfl, h⟩
 
 /-- **Transport to an independent uniform stream.** Let $X_0,\ldots,X_{t-1}$ be independent,
-a.e.-measurable and uniform on $n$ labels. The probability that the first $k$ draws are
-pairwise distinct and exactly $m$ labels are missing is `joint n k t m`.
+a.e.-measurable and uniform on $n$ labels. The probability that the first $k$ draws (all $t$
+draws if $k\ge t$) are pairwise distinct and exactly $m$ labels are missing is `joint n k t m`.
 
 Source: `BallsIntoBins.map_eq_uniformOn` for independent uniform placements. -/
 public theorem iid_joint {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -1043,7 +1043,8 @@ public theorem prefix_survival {n k t : ℕ} (hn : 0 < n) (le : k ≤ t) :
 
 /-- **Same-stream cover event.** Let $X_0,X_1,\ldots$ be labels whose first $t$ draws
 $X_0,\ldots,X_{t-1}$ are independent, a.e.-measurable and uniform on $n$ labels. The probability
-that $X_0,\ldots,X_{k-1}$ are pairwise distinct and `collectionTime X ≤ t` is `joint n k t 0`.
+that the first $\min(k,t)$ draws are pairwise distinct and `collectionTime X ≤ t` is
+`joint n k t 0`.
 
 Source: derived here from `CouponCollector.collectionTime` and the uniform word law. -/
 public theorem iid_cover {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
