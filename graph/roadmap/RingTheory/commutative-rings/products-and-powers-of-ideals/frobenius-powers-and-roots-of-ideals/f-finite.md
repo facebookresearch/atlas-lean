@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61; [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (1 May 2007), §2, standing notation, arXiv p. 3.
+- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (2007), read, §2, standing notation, p. 3; published as Michigan Math. J. 57 (2008), 43–61.

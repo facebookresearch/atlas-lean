@@ -20,9 +20,9 @@ Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/re
 
 ## Expansion
 
-- Prove that, when the Frobenius map of $R$ is finite, [extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md) along $F$ commutes with the inverse limit $\widehat R=\varprojlim_n R/\mathfrak m^n$ (Blickle, Mustață and Smith, 2007, Example 2.1, arXiv p. 3).
-- Prove that if $R$ has a finite basis $v_1,\ldots,v_N$ over $R^p$, then the products $v_{i_0}v_{i_1}^{p}\cdots v_{i_{e-1}}^{p^{e-1}}$ with $1\le i_0,\ldots,i_{e-1}\le N$ form a basis of $R$ over $R^{p^e}$ (used without proof in Blickle–Mustață–Smith, proof of Lemma 2.7(2), arXiv p. 6).
+- Prove that, when the Frobenius map of $R$ is finite, [extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md) along $F$ commutes with the inverse limit $\widehat R=\varprojlim_n R/\mathfrak m^n$ (stated without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, Example 2.1, p. 3).
+- Prove that if $R$ has a finite basis $v_1,\ldots,v_N$ over $R^p$, then the products $v_{i_0}v_{i_1}^{p}\cdots v_{i_{e-1}}^{p^{e-1}}$ with $1\le i_0,\ldots,i_{e-1}\le N$ form a basis of $R$ over $R^{p^e}$ (not covered in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2.1, proof of Lemma 2.7(2), p. 6).
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61; [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (1 May 2007), §2, Example 2.1, arXiv p. 3; §2.1, proof of Lemma 2.7(2), arXiv p. 6.
+- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (2007), read, §2, Example 2.1, p. 3; §2.1, proof of Lemma 2.7(2), p. 6; published as Michigan Math. J. 57 (2008), 43–61.
