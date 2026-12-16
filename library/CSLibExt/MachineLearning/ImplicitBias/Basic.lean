@@ -94,7 +94,8 @@ $u \in V$. A vector $u_0 \in V$ is a max-margin direction when $\|u_0\| = 1$ and
 $\gamma(u) \le \gamma(u_0)$ for every $u \in V$ with $\|u\| \le 1$.
 
 Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
-Gradient Descent on Separable Data*][soudry2018implicit]. -/
+Gradient Descent on Separable Data* (Theorem 3, Equation (4))][soudry2018implicit], where $u_0$ is
+the normalized max-margin vector $\hat w / \|\hat w\|$. -/
 def IsMaxMarginDir (z : Fin n → V) (u₀ : V) : Prop :=
   ‖u₀‖ = 1 ∧ ∀ u : V, ‖u‖ ≤ 1 → margin z u ≤ margin z u₀
 
@@ -183,7 +184,8 @@ which is $0$ when $n = 0$. With $z_i = -y_i x_i$ and $\varphi(s) = \ell(-s)$ it 
 $\sum_i \ell\bigl(y_i \langle w, x_i \rangle\bigr)$ divided by $n$.
 
 Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
-Gradient Descent on Separable Data*][soudry2018implicit]. -/
+Gradient Descent on Separable Data* (Equation (1))][soudry2018implicit], which sums the loss over
+the samples rather than averaging it. -/
 noncomputable def genLoss (φ : ℝ → ℝ) (z : Fin n → V) (w : V) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, φ ⟪w, z i⟫
 
@@ -272,7 +274,9 @@ private theorem wsum_single (z : Fin n → V) (i : Fin n) : wsum z (Pi.single i 
 /-- **Minimum-norm point of the convex hull.** Let $V$ be a real inner product space and
 $z_1, \dots, z_n \in V$ with $n \ge 1$. There are weights $\lambda_1, \dots, \lambda_n \ge 0$ with
 $\sum_i \lambda_i = 1$ such that $p = -\sum_i \lambda_i z_i$ satisfies
-$\|p\|^2 \le -\langle p, z_i \rangle$ for every $i$. -/
+$\|p\|^2 \le -\langle p, z_i \rangle$ for every $i$.
+
+Source: derived here. -/
 theorem exists_min_norm_comb [NeZero n] (z : Fin n → V) :
     ∃ (l : Fin n → ℝ) (p : V), (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧ p = -∑ i, l i • z i ∧
       ∀ i, ‖p‖ ^ 2 ≤ -inner ℝ p (z i) := by
@@ -320,7 +324,11 @@ $\langle u, z_i \rangle < 0$ for every $i$. Let $u_0$ be a max-margin direction,
 margin $\gamma(u_0)$, with $\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, is at least
 $\gamma(u)$ for every $\|u\| \le 1$. Then there are $\alpha_1, \dots, \alpha_n \ge 0$ with
 $u_0 = -\sum_i \alpha_i z_i$ and $\alpha_i \bigl(-\langle u_0, z_i \rangle - \gamma(u_0)\bigr) = 0$
-for every $i$. -/
+for every $i$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Equation (6))][soudry2018implicit], the KKT conditions of the
+hard-margin problem, here for the unit max-margin direction. -/
 theorem exists_dual_weights [NeZero n] (z : Fin n → V) (hsep : Separable z) {u₀ : V}
     (hu₀ : IsMaxMarginDir z u₀) :
     ∃ α : Fin n → ℝ, (∀ i, 0 ≤ α i) ∧ u₀ = -∑ i, α i • z i ∧
