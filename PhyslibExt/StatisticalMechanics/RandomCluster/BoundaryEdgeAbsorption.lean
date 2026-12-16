@@ -460,6 +460,7 @@ lemma innerBoundaryReach_of_outerBoundaryReach
             exact ⟨x, hcross x b hab.1 hb, .refl x⟩
   exact go walk root rfl hy
 
+omit [DecidableEq Vin] [DecidableEq Vout] in
 /-- Along an adjacency-preserving box embedding whose image avoids the outer boundary, and such that
 every inner vertex with a neighbour outside the image lies on the inner boundary, a root joined to
 the outer boundary is joined to the inner boundary in the restricted configuration. -/
