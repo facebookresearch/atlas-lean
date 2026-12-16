@@ -81,9 +81,9 @@ def gStable (k : ℕ) (hk : 0 < k) (m : ℕ)
           2 * inner ℝ
             (method.rho.sum fun j a => a • z (n + j))
             (method.sigma.sum fun j b => b • z (n + j)) / (method.sigma.eval 1) ^ 2 } :=
-  ⟨_, by
+  ⟨_,
     -- The statement keeps the hypothesis `σ(1) ≠ 0`, which the definition itself does not need.
     have _ := hs
-    exact Iff.rfl⟩
+    Iff.rfl⟩
 
 end MathlibExt.Analysis.Numerical
