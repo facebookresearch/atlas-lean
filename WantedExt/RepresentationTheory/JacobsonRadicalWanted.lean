@@ -21,9 +21,7 @@ namespace WantedExt.RepresentationTheory.JacobsonRadical
 /-- **The radical consists of the elements annihilating every simple module.**
 Let `A` be a ring with identity and `a : A`. Then `a` belongs to every maximal left
 ideal of `A` if and only if `a • x = 0` for every simple left `A`-module `S` and
-every `x : S`. Thus membership in the Jacobson radical is expressed as membership
-in the intersection of the maximal left ideals, as in
-`Ring.jacobson_eq_sInf_isMaximal`.
+every `x : S`.
 The module carriers range over `Type (max u v)`, where `A : Type u` and `v` is arbitrary.
 
 Source: Peter Webb, *A Course in Finite Group Representation Theory*, author's
