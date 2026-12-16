@@ -6,9 +6,9 @@ The trapdoor claw-free function family conditions on the data of a [family](trap
 
 The source's claims beyond the statement above.
 
-"Unfortunately, we do not know how to construct a function family that exactly satisfies all these requirements under standard cryptographic assumptions." (Brakerski, Christiano, Mahadev, Vazirani and Vidick, arXiv:1804.00640v4, §3, second paragraph.)
+Brakerski, Christiano, Mahadev, Vazirani and Vidick (arXiv:1804.00640v4, §3, second paragraph) say they do not know how to build, from standard cryptographic hypotheses, a function family meeting all these requirements exactly.
 
-"In this section we present our LWE-based construction of an NTCF." (Brakerski, Christiano, Mahadev, Vazirani and Vidick, arXiv:1804.00640v4, §4, first paragraph.)
+Their LWE-based construction of an NTCF is given in §4 (first paragraph; arXiv:1804.00640v4).
 
 ## Sources
 

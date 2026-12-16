@@ -457,7 +457,7 @@ lemma abigWindow_incidentCoupling_le [DecidableEq V]
   rw [abigWindow_incidentCoupling_eq_sum G J S x]
   exact hrow S x
 
-lemma abigUniformFiniteRowBound_of_tsum [DecidableEq V]
+lemma abigUniformFiniteRowBound_of_tsum
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (J : Sym2 V -> Real) (J0 : Real)
     (hJ : forall e, 0 <= J e)
@@ -520,7 +520,7 @@ lemma abigWindow_abfaParams_eq [DecidableEq V]
           rw [ite_eq_right hind, hJsupport x y hxy]
 
 lemma abigWindow_openSub_adj [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V)
+    (G : SimpleGraph V) (S : Finset V)
     (eta : ConfigSpace (abigInternalEdges (abigGhostWindow S)))
     (a b : Option S) :
     (openSub (withGhost (abigWindowGraph G S))
@@ -547,7 +547,7 @@ lemma abigWindow_openSub_adj [DecidableEq V]
     simp [openSub, withGhost, abigWindowGraph, hcoord]
 
 lemma abigWindow_connWithin [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V)
+    (G : SimpleGraph V) (S : Finset V)
     (eta : ConfigSpace (abigInternalEdges (abigGhostWindow S)))
     (a b : Option S) :
     ConnWithin (withGhost (abigWindowGraph G S))
@@ -592,7 +592,7 @@ lemma abigWindow_connWithin [DecidableEq V]
     exact hm
 
 lemma abigWindow_preimage_connEvent [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (o : S) :
+    (G : SimpleGraph V) (S : Finset V) (o : S) :
     (cfgEquiv (abigWindowEdgeEquiv S)) ⁻¹'
         connEvent (withGhost (abigWindowGraph G S)) Set.univ
           (some o) {none} =
@@ -713,7 +713,7 @@ lemma abig_measurableSet_connEvent_univ [Countable W] [DecidableEq W]
   exact MeasurableSet.iUnion (fun n => abig_measurableSet_connEvent G (T n) u v)
 
 lemma abig_tendsto_real_connEvent_exhaustion
-    [Countable W] [DecidableEq W]
+    [DecidableEq W]
     (mu : Measure (ConfigSpace (Sym2 W))) [IsFiniteMeasure mu]
     (G : SimpleGraph W) (T : Nat -> Finset W) (u v : W)
     (hmono : Monotone T)
@@ -959,7 +959,7 @@ lemma abig_window_aizenmanBarsky_finiteEnvelope [DecidableEq V]
     exact abigWindowMag_le_envelope G J S o x beta h
 
 omit [Countable V] in
-lemma abig_finiteMag_le [DecidableEq V]
+lemma abig_finiteMag_le
     (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
     (T : Finset (Option V)) :
     (abigMeasure J beta h).real
@@ -1019,6 +1019,7 @@ lemma abig_window_aizenmanBarsky [DecidableEq V]
 
 /-! ## F. Limits and regularity -/
 
+omit [Countable V] in
 lemma abig_tendsto_mag_exhaustion [DecidableEq V]
     (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
     (T : Nat -> Finset (Option V)) (hmono : Monotone T)
@@ -1444,7 +1445,7 @@ lemma abigMag_deriv_field_nonneg_of_monotone
   exact mul_nonneg (inv_nonneg.mpr ht.le) (sub_nonneg.mpr hinc)
 
 omit [Countable V] in
-lemma abig_finiteMag_mono [DecidableEq V]
+lemma abig_finiteMag_mono
     (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
     {S T : Finset (Option V)} (hST : S ⊆ T) :
     (abigMeasure J beta h).real

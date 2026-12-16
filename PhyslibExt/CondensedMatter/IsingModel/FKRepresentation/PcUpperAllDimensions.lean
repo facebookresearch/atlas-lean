@@ -553,7 +553,7 @@ lemma ising_transition_at_fkPc_of_two_le {d : ℕ} (hd : 2 ≤ d) :
     have hp : 0 < pOfBeta beta := pOfBeta_pos hbeta
     have hp1 : pOfBeta beta < 1 := pOfBeta_lt_one beta
     have hparam : pc < pOfBeta beta :=
-      (fkPc_lt_pOfBeta_iff d hbeta hpc1).mpr hbetagt
+      (fkPc_lt_pOfBeta_iff d hpc1).mpr hbetagt
     have htheta := fkTheta_pos_of_fkPc_lt d hp hp1 hparam
     have hid := mfc_magPercoId d (le_trans (by norm_num) hd)
       (hbx_hisingBox d) beta hbeta hp hp1

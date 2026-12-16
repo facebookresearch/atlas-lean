@@ -493,66 +493,48 @@ section U1
 
 variable (c : (n : ℕ) → J n → Bool × Bool) (s : (n : ℕ) → J n → Bool)
 
-private theorem sum_sig_mul_Psi (n : ℕ) (l : J n) (m : ℕ) (h : J (m + 2)) :
-    ∑ g, sig n (c n) l g * Psi c s n g m h =
-      if n = 0 then 0 else -4 * (sg (s n l) * ev c s n l m h) := by
+/-- For arbitrary block choices `c`, signs `s`, levels `n m : ℕ`, coordinate `h : J (m + 2)`, and
+test function `φ : J (n + 2) → ℝ`, the pairing with `g ↦ Psi c s n g m h` is the sum of the
+level-`n` `τ` pairings weighted by `ev c s (n + 1) i m h` and scaled by `1 / 2 ^ (n + 1)`. For
+`n > 0`, subtract the sum of the level-`n` `σ` pairings weighted by `sg (s n j) * ev c s n j m h`
+and scaled by `1 / 2 ^ n`. -/
+private theorem sum_mul_Psi (n : ℕ) (φ : J (n + 2) → ℝ) (m : ℕ) (h : J (m + 2)) :
+    ∑ g, φ g * Psi c s n g m h =
+      (1 / 2 ^ (n + 1)) * ∑ i : J (n + 1), (∑ g, φ g * tau n (c n) i g) * ev c s (n + 1) i m h -
+        if n = 0 then 0 else (1 / 2 ^ n) *
+          ∑ j : J n, (∑ g, φ g * sig n (c n) j g) * (sg (s n j) * ev c s n j m h) := by
   unfold Psi
   simp_rw [mul_sub]
   rw [Finset.sum_sub_distrib]
-  have hA : ∑ g, sig n (c n) l g *
-      ((1 / 2 ^ (n + 1)) * ∑ i, tau n (c n) i g * ev c s (n + 1) i m h) = 0 := by
-    have e1 : ∀ g, sig n (c n) l g *
-        ((1 / 2 ^ (n + 1)) * ∑ i, tau n (c n) i g * ev c s (n + 1) i m h) =
-        (1 / 2 ^ (n + 1)) * (sig n (c n) l g * ∑ i, tau n (c n) i g * ev c s (n + 1) i m h) :=
-      fun g => by ring
-    simp_rw [e1, ← Finset.mul_sum, sum_mul_sum_comm, sig_tau_orth, zero_mul,
-      Finset.sum_const_zero, mul_zero]
-  rw [hA, zero_sub]
+  congr 1
+  · simp_rw [mul_left_comm (φ _) (1 / 2 ^ (n + 1)), ← Finset.mul_sum, sum_mul_sum_comm]
+  · split_ifs
+    · simp
+    · simp_rw [mul_left_comm (φ _) (1 / 2 ^ n), ← Finset.mul_sum, ← sum_mul_sum_comm]
+      congr 1
+      refine Finset.sum_congr rfl fun g _ => congrArg (φ g * ·) ?_
+      exact Finset.sum_congr rfl fun j _ => by ring
+
+private theorem sum_sig_mul_Psi (n : ℕ) (l : J n) (m : ℕ) (h : J (m + 2)) :
+    ∑ g, sig n (c n) l g * Psi c s n g m h =
+      if n = 0 then 0 else -4 * (sg (s n l) * ev c s n l m h) := by
+  rw [sum_mul_Psi]
+  simp_rw [sig_tau_orth, zero_mul, Finset.sum_const_zero, mul_zero, zero_sub]
   split_ifs with hn
   · simp
-  · have e2 : ∀ g, sig n (c n) l g *
-        ((1 / 2 ^ n) * ∑ j, sg (s n j) * sig n (c n) j g * ev c s n j m h) =
-        (1 / 2 ^ n) * (sig n (c n) l g * ∑ j, sig n (c n) j g * (sg (s n j) * ev c s n j m h)) := by
-      intro g
-      rw [mul_left_comm]
-      congr 2
-      exact Finset.sum_congr rfl fun j _ => by ring
-    simp_rw [e2, ← Finset.mul_sum, sum_mul_sum_comm, sig_orth, ite_mul, zero_mul,
-      Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ l)]
+  · simp_rw [sig_orth, ite_mul, zero_mul, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ l)]
     rw [pow_add]
     field_simp
     ring
 
 private theorem sum_tau_mul_Psi (n : ℕ) (i' : J (n + 1)) (m : ℕ) (h : J (m + 2)) :
     ∑ g, tau n (c n) i' g * Psi c s n g m h = 2 * ev c s (n + 1) i' m h := by
-  unfold Psi
-  simp_rw [mul_sub]
-  rw [Finset.sum_sub_distrib]
-  have hB : ∑ g, tau n (c n) i' g *
-      (if n = 0 then 0 else (1 / 2 ^ n) * ∑ j, sg (s n j) * sig n (c n) j g * ev c s n j m h)
-      = 0 := by
-    split_ifs
-    · simp
-    · have e2 : ∀ g, tau n (c n) i' g *
-          ((1 / 2 ^ n) * ∑ j, sg (s n j) * sig n (c n) j g * ev c s n j m h) =
-          (1 / 2 ^ n) *
-            (tau n (c n) i' g * ∑ j, sig n (c n) j g * (sg (s n j) * ev c s n j m h)) := by
-        intro g
-        rw [mul_left_comm]
-        congr 2
-        exact Finset.sum_congr rfl fun j _ => by ring
-      simp_rw [e2, ← Finset.mul_sum, sum_mul_sum_comm]
-      have e3 : ∀ j, ∑ g, tau n (c n) i' g * sig n (c n) j g = 0 := fun j => by
-        simp_rw [mul_comm (tau n (c n) i' _)]
-        exact sig_tau_orth n (c n) j i'
-      simp [e3]
-  rw [hB, sub_zero]
-  have e1 : ∀ g, tau n (c n) i' g *
-      ((1 / 2 ^ (n + 1)) * ∑ i, tau n (c n) i g * ev c s (n + 1) i m h) =
-      (1 / 2 ^ (n + 1)) * (tau n (c n) i' g * ∑ i, tau n (c n) i g * ev c s (n + 1) i m h) :=
-    fun g => by ring
-  simp_rw [e1, ← Finset.mul_sum, sum_mul_sum_comm, tau_orth, ite_mul, zero_mul,
-    Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ i')]
+  rw [sum_mul_Psi]
+  have e3 : ∀ j, ∑ g, tau n (c n) i' g * sig n (c n) j g = 0 := fun j => by
+    simp_rw [mul_comm (tau n (c n) i' _)]
+    exact sig_tau_orth n (c n) j i'
+  simp_rw [e3, zero_mul, Finset.sum_const_zero, mul_zero, ite_self, sub_zero, tau_orth, ite_mul,
+    zero_mul, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ i')]
   rw [pow_succ, pow_succ]
   field_simp
   ring
@@ -837,6 +819,17 @@ private theorem abs_Psi_le (c : (n : ℕ) → J n → Bool × Bool) (s : (n : �
     (n : ℕ) (g : J (n + 2)) (m : ℕ) (h : J (m + 2)) :
     |Psi c s n g m h| ≤ (4 * n + 11) * (3 / 4) ^ n := by
   have hq : (0 : ℝ) < (3 / 4) ^ n := by positivity
+  -- The cross term of `Ψ` between levels `k + 1` and `k`, with its prefactor, is bounded by `hs`.
+  have hcross : ∀ k (x : J (k + 1 + 2)) (y : J (k + 2)),
+      1 / 2 ^ (k + 1) *
+          |∑ j : J (k + 1), sg (s (k + 1) j) * sig (k + 1) (c (k + 1)) j x * tau k (c k) j y| ≤
+        (2 * ((k + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (k + 1) := by
+    intro k x y
+    calc _ ≤ 1 / 2 ^ (k + 1) *
+          (2 ^ (k + 1) * ((2 * ((k + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (k + 1))) := by
+          gcongr
+          exact hs k x y
+      _ = (2 * ((k + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (k + 1) := by field_simp
   by_cases h1 : m = n
   · subst h1
     rw [Psi_same]
@@ -857,12 +850,7 @@ private theorem abs_Psi_le (c : (n : ℕ) → J n → Bool × Bool) (s : (n : �
   by_cases h2 : m = n + 1
   · subst h2
     rw [Psi_succ, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / 2 ^ (n + 1))]
-    have hb := hs n h g
-    calc 1 / 2 ^ (n + 1) *
-          |∑ i : J (n + 1), sg (s (n + 1) i) * sig (n + 1) (c (n + 1)) i h * tau n (c n) i g|
-        ≤ 1 / 2 ^ (n + 1) * (2 ^ (n + 1) * ((2 * ((n + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (n + 1))) := by
-          gcongr
-      _ = (2 * ((n + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (n + 1) := by field_simp
+    calc _ ≤ (2 * ((n + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (n + 1) := hcross n h g
       _ ≤ (4 * n + 11) * (3 / 4) ^ n := by
           push_cast
           rw [pow_succ]
@@ -870,12 +858,7 @@ private theorem abs_Psi_le (c : (n : ℕ) → J n → Bool × Bool) (s : (n : �
   by_cases h3 : m + 1 = n
   · subst h3
     rw [Psi_pred, abs_neg, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / 2 ^ (m + 1))]
-    have hb := hs m g h
-    calc 1 / 2 ^ (m + 1) *
-          |∑ j : J (m + 1), sg (s (m + 1) j) * sig (m + 1) (c (m + 1)) j g * tau m (c m) j h|
-        ≤ 1 / 2 ^ (m + 1) * (2 ^ (m + 1) * ((2 * ((m + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (m + 1))) := by
-          gcongr
-      _ = (2 * ((m + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (m + 1) := by field_simp
+    calc _ ≤ (2 * ((m + 1 : ℕ) : ℝ) + 5) * (3 / 4) ^ (m + 1) := hcross m g h
       _ ≤ (4 * ((m + 1 : ℕ) : ℝ) + 11) * (3 / 4) ^ (m + 1) := by
           have hx : (0 : ℝ) ≤ ((m + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
           have hq' : (0 : ℝ) < (3 / 4) ^ (m + 1) := by positivity

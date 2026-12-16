@@ -17,6 +17,7 @@ from dataclasses import replace
 from pathlib import Path, PurePath
 from urllib.parse import quote
 
+from .. import moved as ledger_moves
 from ..graph import Graph, Node
 from ..markdown import header_title, relative_link, rendered_visible_text, title_text
 from ..status import INVENTORY_STATES, MEANINGS, STATES, NodeStatus
@@ -151,6 +152,7 @@ def write_graph_pages(
     unavailable_source_ids: Iterable[str] = (),
     warnings_out: list[str] | None = None,
     book_order: Sequence[str] = (),
+    moves_root: Path | None = None,
 ) -> tuple[Path, ...]:
     """Write project, chapter, nested-scope, and shared full-explorer pages.
 
@@ -171,6 +173,8 @@ def write_graph_pages(
     preserving the published articles as possible incoming reference targets.
     ``book_order`` lists node ids in the book's reading order; the search index
     follows it, and nodes it leaves out keep their dependency order after it.
+    ``moves_root`` is the repository whose move ledger and receipt give the map's
+    moved addresses (moved_addresses); without it the map has none.
     """
     destination = Path(destination).resolve()
     groups = group_nodes(graph)
@@ -231,9 +235,18 @@ def write_graph_pages(
     # Data beside the search index, not pages: like the index, these files are not among the pages returned.
     map_records, map_relations = project_map.records_from_view(complete, metadata)
     informal = [(node.id, target) for node in graph.nodes.values() for target in node.informal_dependencies]
+    overwide: list[tuple[str, str, int]] = []
     map_files = project_map.build_project_map(
         map_records, map_relations, tracks_lean=graph.tracks_lean, informal=informal,
+        old_addresses=moved_addresses(moves_root, search_index, destination, warnings_out), overwide_out=overwide,
     )
+    if warnings_out is not None:
+        # A level the map can only show in pages is a level to classify: its own subfields would replace the pages.
+        warnings_out.extend(
+            f"map-overwide: {part_title} ({part}) has {count} parts directly below it, more than the "
+            f"{project_map.GROUP_LIMIT} the map shows at once, so the map shows them in numbered groups"
+            for part, part_title, count in overwide
+        )
     project_map.write_project_map(destination / project_map.MAP_DIRECTORY, map_files)
     if map_out is not None:
         # Each part's file names its path from the root's child down to it.
@@ -436,6 +449,28 @@ def write_graph_pages(
     )
 
     return tuple(written)
+
+
+def moved_addresses(
+    moves_root: Path | None, search_index: Path, destination: Path, warnings_out: list[str] | None,
+) -> dict[str, dict[str, str]] | None:
+    """Where the old addresses of ``moves_root``'s move ledger lead now, for the map's ``search.json`` (its ``moved``):
+    the ledger, checked against its receipt and replayed over the search index render just wrote, as the book's site
+    hook replays it (autoform_cli.moved.map_moved), a folder of the site source ``destination`` counting as served when
+    its folder page is there. None without a repository or a ledger. A ledger whose receipt or history cannot be read
+    leaves the map no moved address, and ``warnings_out`` says why: the map never fails a render."""
+    if moves_root is None:
+        return None
+    try:
+        return ledger_moves.map_moved(
+            Path(moves_root), json.loads(search_index.read_text(encoding="utf-8")),
+            lambda folder: (destination / ledger_moves.ROOT / folder / "README.md").is_file(),
+        )
+    except Exception as error:  # noqa: BLE001 - said, not raised: the map then follows no old address
+        reason = str(error) if isinstance(error, ledger_moves.CardDataError) else f"{type(error).__name__}: {error}"
+        if warnings_out is not None:
+            warnings_out.append(f"the project map keeps no moved address: {reason}")
+        return None
 
 
 def scope_page_path(destination: str | Path, node_id: str, *, parent: str | None = None) -> Path:
