@@ -1,18 +1,12 @@
 # Size of the flipper partition
 
-Let $G$ be a nonempty [finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md), let $d\ge 2$ and $r\ge 1$ be integers, and fix an [uncontraction sequence](twin-width.md) $\mathcal P_1,\ldots,\mathcal P_m$ with maximum red degree at most $d$. Fix $1<i\le m$ and $v\in V(G)$. Fix a family $\mathcal F$ given by [red balls across one split](twin-width-red-balls-across-split.md), with its red-ball notation, and fix the [partition](../../../../SetTheory/sets-functions-relations/set-partition.md) $\mathcal R$ of
-
-$$
-R=V(G)\setminus\bigcup_{Q\in B_{2r}^i(\mathcal F)}Q
-$$
-
-by [neighborhood types around red balls](twin-width-neighborhood-types.md). Then
+Let $G$ be a nonempty [finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md), let $d\ge 2$ and $r\ge 1$ be integers, and fix an [uncontraction sequence](twin-width.md) $\mathcal P_1,\ldots,\mathcal P_m$ with maximum red degree at most $d$. Fix $1<i\le m$ and $v\in V(G)$, and use the [red-ball notation](twin-width-red-ball-notation.md) $B_s^j$, $\mathcal F$, $R$ and $\mathcal R$ of this sequence. Then
 
 $$
 \mathcal P_i'=B_{2r}^i(\mathcal F)\cup\mathcal R
 $$
 
-is a partition of $V(G)$, with its size bounded in terms of the [shatter function](graph-shatter-function.md) by
+is a [partition](../../../../SetTheory/sets-functions-relations/set-partition.md) of $V(G)$, with its size bounded in terms of the [shatter function](graph-shatter-function.md) by
 
 $$
 |\mathcal P_i'|
@@ -28,6 +22,8 @@ $$
 - [Red balls across one split](twin-width-red-balls-across-split.md)
 - [Neighborhood types around red balls](twin-width-neighborhood-types.md)
 - [Shatter function of a graph](graph-shatter-function.md)
+- [Red balls and neighborhood classes of an uncontraction sequence](twin-width-red-ball-notation.md)
+- [Partition of a set](../../../../SetTheory/sets-functions-relations/set-partition.md)
 
 ## Proof depends on
 
@@ -35,9 +31,7 @@ $$
 
 ## Expansion
 
-- Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
-- Define the [partition](../../../../SetTheory/sets-functions-relations/set-partition.md) $\mathcal R$ of $R$ into classes of equal neighbourhood in $W$ (Appendix G.1).
-- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (Appendix G.1, display after Claim G.2).
+- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (Toruńczyk, 2023, Appendix G.1, display after Claim G.2).
 
 ## Sources
 

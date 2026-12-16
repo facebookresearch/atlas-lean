@@ -24,6 +24,7 @@ An uncontraction sequence controls each finite radius, not a single width at inf
 - [Twin-width via red graphs](twin-width.md)
 - [Shatter function of a graph](graph-shatter-function.md)
 - [Power-set bound for the shatter function](graph-shatter-function-powerset-bound.md)
+- [Red balls and neighborhood classes of an uncontraction sequence](twin-width-red-ball-notation.md)
 - [Red balls across one split](twin-width-red-balls-across-split.md)
 - [Neighborhood types around red balls](twin-width-neighborhood-types.md)
 - [Size of the flipper partition](twin-width-flipper-partition-size.md)

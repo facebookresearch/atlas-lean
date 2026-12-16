@@ -1,8 +1,8 @@
 # Red balls across one split
 
-Let $G$ be a nonempty [finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md), let $d\ge 0$ and $r\ge 0$ be integers, and fix an [uncontraction sequence](twin-width.md) $\mathcal P_1,\ldots,\mathcal P_m$ of $G$ whose [red graphs](twin-width.md) have maximum degree at most $d$. For a vertex $x\in V(G)$, let $B_s^j(x)$ be the family of parts at red-graph distance at most $s$ from its containing part in $\mathcal P_j$. For a family $\mathcal H\subseteq\mathcal P_j$, let $B_s^j(\mathcal H)$ be the family of parts at red-graph distance at most $s$ from some member of $\mathcal H$, where $s\ge 0$ is an integer.
+Let $G$ be a nonempty [finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md), let $d\ge 0$ and $r\ge 0$ be integers, and fix an [uncontraction sequence](twin-width.md) $\mathcal P_1,\ldots,\mathcal P_m$ of $G$ whose [red graphs](twin-width.md) have maximum degree at most $d$. Use the [red-ball notation](twin-width-red-ball-notation.md) $B_s^j$ and $\mathcal F$ of this sequence.
 
-Fix $1<i\le m$ and $v\in V(G)$. Let $A,B\in\mathcal P_i$ be the two children of the part $S=A\cup B\in\mathcal P_{i-1}$. Let $\mathcal F\subseteq\mathcal P_i$ consist of the part containing $v$, the parts $A,B$, and every other part $C$ for which there are both an edge and a nonedge of $G$ between $C$ and $S$. Then
+Fix $1<i\le m$ and $v\in V(G)$. Then
 
 $$
 |\mathcal F|\le d+3
@@ -16,6 +16,7 @@ $$
 
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Twin-width via red graphs](twin-width.md)
+- [Red balls and neighborhood classes of an uncontraction sequence](twin-width-red-ball-notation.md)
 
 ## Proof depends on
 
