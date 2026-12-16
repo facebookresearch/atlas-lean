@@ -105,10 +105,11 @@ theorem distance_profile {C : Set E} (hc : IsClosed C) (h0 : (0 : E) ∈ C)
     · simp [f, div_eq_zero_iff, hv, ← hc.mem_iff_infDist_zero ⟨0, h0⟩]
 
 /-- **A family of line tests determines continuity exactly when its lines are dense.**
-Let $S$ be any set of vectors in a real normed space. For every real-valued function continuous
-away from zero and constant on each punctured line, existence of the line derivatives at zero
-in every direction from $S$ forces continuity at zero if and only if zero together with all
-real scalar multiples of vectors in $S$ is dense.
+Let $S$ be any set of vectors in a real normed space $E$. The following are equivalent:
+every function $f : E \to \mathbb{R}$ that is continuous on $E \setminus \{0\}$, satisfies
+$f(tx) = f(x)$ for all real $t \ne 0$ and all $x$, and has a line derivative at zero in every
+direction from $S$ is continuous at zero; and the set consisting of zero and all real multiples
+$tv$ with $v \in S$ is dense in $E$.
 
 Source: proved here. -/
 theorem determining_iff (S : Set E) :
