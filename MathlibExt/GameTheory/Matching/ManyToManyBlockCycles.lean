@@ -44,8 +44,8 @@ through such a cycle, in links that the block creates.
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read):
-  Section 8, Definition 8.1 and Theorem 8.2 (p. 249), and Section 13.2 (pp. 267–268).
+  Theoretical Economics 1 (2006), 233–273: Section 8, Definition 8.1 and Theorem 8.2 (p. 249), and
+  Section 13.2 (pp. 267–268) (not read; unverified).
 -/
 
 @[expose] public section
@@ -68,8 +68,8 @@ $w_{k+1}$, and $w_{k+1}$ does not want to add $f_k$.
 
 Source: introduced here, for the acceptance-rejection cycles of F. Echenique and J. Oviedo, *A
 theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273,
-Definition 8.1 (p. 249; the published version, open access, the version read), which are stated
-there for finite sets of workers and firms; here $K \ge 1$. -/
+Definition 8.1 (p. 249) (not read; unverified), which are stated there for finite sets of workers
+and firms; here $K \ge 1$. -/
 def IsAcceptanceRejectionCycle (μ : Matching W F) (K : ℕ) (w : ℕ → W) (f : ℕ → F) : Prop :=
   0 < K ∧ w K = w 0 ∧ f K = f 0 ∧ ∀ k < K,
     f k ∈ choice (m.prefW (w k)) (insert (f k) (μ.firms (w k))) ∧
@@ -153,8 +153,8 @@ $f_k$, and the pairs $(w_k, f_k)$ and $(w_{k+1}, f_k)$ are matched by $\mu'$ and
 acceptance–rejection cycle for $\mu$ in links of $\mu'$ that are not links of $\mu$.
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-Theoretical Economics 1 (2006), 233–273, Theorem 8.2 (p. 249; the published version, open access,
-the version read), stated there for finite sets of workers and firms. -/
+Theoretical Economics 1 (2006), 233–273, Theorem 8.2 (p. 249) (not read; unverified), stated there
+for finite sets of workers and firms. -/
 theorem exists_isAcceptanceRejectionCycle_of_isBlock {W F : Type*} [Fintype W] [Fintype F]
     [DecidableEq W] [DecidableEq F] (m : Market W F) (hW : ∀ w, IsSubstitutable (m.prefW w))
     (hF : ∀ f, IsSubstitutable (m.prefF f)) {μ : Matching W F}
