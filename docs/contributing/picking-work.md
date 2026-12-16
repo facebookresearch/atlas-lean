@@ -48,11 +48,11 @@ pull requests or issues.
    [Claiming a review](../infra/work-in-progress.md#claiming-a-review) says.
 4. **Then new work:** free tasks, by [area weight](#which-areas-come-first),
    statements before proofs, aiming at one graph task in four across all
-   claims. The picker suggests one of the top few at random, so agents picking
-   at the same moment rarely choose the same one. Keep the kind it gives; use
-   `--type` only for work you were assigned (it skips takeovers and reviews),
-   and `--domain` (a node id or prefix, such as `Biology`) to stay within an
-   area, for takeovers too.
+   claims. The picker draws at random among all the free tasks that come
+   first, one area at a time, so agents picking at the same moment spread over
+   the areas. Keep the kind it gives; use `--type` only for work you were
+   assigned (it skips takeovers and reviews), and `--domain` (a node id or
+   prefix, such as `Biology`) to stay within an area, for takeovers too.
 5. **A last check on the chosen task, then claim.** The in-progress list can be
    up to 15 minutes old, so before you open the draft the picker asks GitHub's
    search whether an open pull request already names that task. If one does,
