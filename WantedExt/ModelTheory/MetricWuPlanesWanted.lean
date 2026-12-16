@@ -34,8 +34,7 @@ point $E$ and of the auxiliary lines), then $C = C'$.
 
 The source states this without proof, as a consequence of Desargues' axioms, for the
 construction it takes from W.-T. Wu, *Mechanical Theorem Proving in Geometries*, Springer, 1994,
-page 22, Definition 3; that book was not read here. In the plane over a field the conclusion
-follows from the description of symmetric points there, $C = 2B - A$, which is proved here.
+page 22, Definition 3; that book was not read here.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -54,8 +53,7 @@ $M'$ and the auxiliary lines), then $M_1 = M_2$.
 
 The source states this without proof, for the construction it takes from W.-T. Wu,
 *Mechanical Theorem Proving in Geometries*, Springer, 1994, page 23, Definition 4; that book was
-not read here. In the plane over a field in which $2 \ne 0$ the conclusion follows from
-the description of midpoints there, $2M = A + B$, which is proved here.
+not read here.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -87,14 +85,15 @@ public theorem_wanted WuStructure.IsMetricWuPlane.exists_isSymmetricLine {Pt Ln 
     {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {ℓ : Ln} (hℓ : ¬ S.IsIsotropic ℓ)
     (ℓ₁ : Ln) : ∃ ℓ₂ : Ln, S.IsSymmetricLine ℓ₁ ℓ ℓ₂
 
-/-- **The real plane is an ordered origami plane.** The real plane $\Pi_\mathbb{R}$ (the
-plane over $\mathbb{R}$ with strict betweenness) is an ordered origami plane.
+/-- **The real plane is an ordered origami plane, as a statement to prove.** The real plane
+$\Pi_\mathbb{R}$ (the plane over $\mathbb{R}$ with strict betweenness) is an ordered origami
+plane.
 
-The source does not state this for $\Pi_\mathbb{R}$ by name. Its Definition 11 calls a Euclidean
-field a Vieta field when each of its elements has a cube root ($\mathbb{R}$ is one), and its
-Theorem 8 (i) shows that the coordinate plane over any Vieta field is an ordered Wu origami plane,
-with its own readings of (InfLines), as it prints it, and of (H*6), which the definition of
-ordered origami planes corrects.
+The source does not prove this with the corrected schema. Its Theorem 8 (i) (Section 9, p. 27)
+gives the conclusion for the coordinate plane over every Vieta field (by its Definition 11, p. 26,
+a Euclidean field all of whose elements have cube roots; $\mathbb{R}$ is one), but that theorem is
+stated for (InfLines) as the source prints it, and for its own reading of (H*6), both of which the
+definition of ordered origami planes corrects.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
