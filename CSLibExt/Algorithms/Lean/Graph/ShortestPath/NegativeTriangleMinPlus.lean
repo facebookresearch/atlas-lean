@@ -49,7 +49,7 @@ midpoint of its interval.
 * Virginia Vassilevska Williams and R. Ryan Williams, *Subcubic Equivalences Between Path,
   Matrix, and Triangle Problems*, in the authors' version posted on V. Vassilevska Williams's MIT
   page (the version read), Section 4, Theorems 4.1 and 4.2 and their proofs (pp. 15 and 19);
-  published in Journal of the ACM 65(5) (2018), Article 27 (not read).
+  published in Journal of the ACM 65(5) (2018), Article 27 (not read; unverified).
 -/
 
 @[expose] public section
@@ -116,7 +116,7 @@ a minimum over the pairs is derived here.
 Source: V. Vassilevska Williams and R. Williams, *Subcubic equivalences between path, matrix, and
 triangle problems*, in the authors' version posted on V. Vassilevska Williams's MIT page (the
 version read), Section 4.1, Theorem 4.1 and its proof (p. 15); published in J. ACM 65(5) (2018),
-Article 27 (not read). -/
+Article 27 (not read; unverified). -/
 theorem hasNegativeTriangle_iff_inf_minPlusProduct_add_lt [Fintype I] [Fintype J] [Fintype K]
     (A : Matrix I K (WithTop ℤ)) (B : Matrix K J (WithTop ℤ)) (C : Matrix I J (WithTop ℤ)) :
     HasNegativeTriangle A B C ↔
@@ -307,7 +307,7 @@ all pairs on a negative triangle are derived here.
 Source: V. Vassilevska Williams and R. Williams, *Subcubic equivalences between path, matrix, and
 triangle problems*, in the authors' version posted on V. Vassilevska Williams's MIT page (the
 version read), Section 4.2, the proof of Theorem 4.2 (p. 19); published in J. ACM 65(5) (2018),
-Article 27 (not read). -/
+Article 27 (not read; unverified). -/
 theorem minPlusProduct_eq_entryOfCode_minPlusSearch [Fintype K] {W : ℕ}
     {A : Matrix I K (WithTop ℤ)} {B : Matrix K J (WithTop ℤ)}
     (hA : ∀ i k, A i k = ⊤ ∨ ∃ z : ℤ, |z| ≤ W ∧ A i k = z)
