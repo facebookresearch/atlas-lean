@@ -3317,7 +3317,7 @@ private lemma sigmaNo3_mul_three_pow (r N : ℕ) (h3 : ¬ 3 ∣ N) :
 /-- Quadratic form non-representability: if `(-a*b / p) = -1` and `v_p(N)` is odd,
 then `a * x^2 + b * y^2 ≠ N`. -/
 private lemma quad_form_ne_of_odd_factorization {p : ℕ} [Fact p.Prime] {a b : ℕ}
-    (_ha : 0 < a) (_hb : 0 < b) (hleg : legendreSym p (-(a * b : ℤ)) = -1)
+    (hleg : legendreSym p (-(a * b : ℤ)) = -1)
     {N : ℕ} (hN : N ≠ 0) (hodd : Odd (N.factorization p)) (x y : ℤ) :
     (a : ℤ) * x ^ 2 + (b : ℤ) * y ^ 2 ≠ (N : ℤ) := by
   have hp : p.Prime := Fact.out
@@ -3442,7 +3442,7 @@ private lemma coeff_f_mul_f_cube_eq_zero {p a b n : ℕ} [Fact p.Prime]
   have htot : (a : ℤ) * (6 * x - 1) ^ 2 + ((3 * b : ℕ) : ℤ) * (2 * (t : ℤ) + 1) ^ 2 =
       ((24 * n + a + 3 * b : ℕ) : ℤ) := by
     zify at hsum; push_cast at hq2 ⊢; linarith
-  exact quad_form_ne_of_odd_factorization ha (by positivity) hleg (by omega) hodd
+  exact quad_form_ne_of_odd_factorization hleg (by omega) hodd
     (6 * x - 1) (2 * (t : ℤ) + 1) htot
 
 /-- Vanishing of `coeff n (f_a * f_b)` when `a*(6x-1)² + b*(6y-1)² ≠ 24n + a + b`. -/
@@ -3481,7 +3481,7 @@ private lemma coeff_f_mul_f_eq_zero {p a b n : ℕ} [Fact p.Prime]
   have htot : (a : ℤ) * (6 * x - 1) ^ 2 + (b : ℤ) * (6 * y - 1) ^ 2 =
       ((24 * n + a + b : ℕ) : ℤ) := by
     zify at hsum; push_cast; linarith
-  exact quad_form_ne_of_odd_factorization ha hb hleg (by omega) hodd (6 * x - 1) (6 * y - 1) htot
+  exact quad_form_ne_of_odd_factorization hleg (by omega) hodd (6 * x - 1) (6 * y - 1) htot
 
 /-- Vanishing of `coeff n (f_a³ * f_b³)` when `a*(2x+1)² + b*(2y+1)² ≠ 8n + a + b`. -/
 private lemma coeff_f_cube_mul_f_cube_eq_zero {p a b n : ℕ} [Fact p.Prime]
@@ -3525,7 +3525,7 @@ private lemma coeff_f_cube_mul_f_cube_eq_zero {p a b n : ℕ} [Fact p.Prime]
   have htot : (a : ℤ) * (2 * (s : ℤ) + 1) ^ 2 + (b : ℤ) * (2 * (t : ℤ) + 1) ^ 2 =
       ((8 * n + a + b : ℕ) : ℤ) := by
     zify at hsum; push_cast; linarith
-  exact quad_form_ne_of_odd_factorization ha hb hleg (by omega) hodd
+  exact quad_form_ne_of_odd_factorization hleg (by omega) hodd
     (2 * (s : ℤ) + 1) (2 * (t : ℤ) + 1) htot
 
 /-- 2-dissection of `f₁ * f₃³ * f₈` mod 2:
