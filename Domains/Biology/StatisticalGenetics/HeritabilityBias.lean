@@ -14,7 +14,14 @@ import MathlibExt.Probability.Causality.MissingData.GaussianSelection
 import MathlibExt.Probability.Distributions.GaussianCdf
 import MathlibExt.Probability.Statistics.WeightedGaussianObservation
 
-/-! # Bias from truncating or discarding negative heritability estimates -/
+/-!
+# Bias from truncating or discarding negative heritability estimates
+
+## References
+
+* [D. Steinsaltz, A. Dahl and K. W. Wachter, *On Negative Heritability and Negative Estimates of
+  Heritability* (Equation (5) and the two paragraphs that follow)][steinsaltz2020negative].
+-/
 
 namespace WantedExt.Biology.HeritabilityBiasWanted
 
