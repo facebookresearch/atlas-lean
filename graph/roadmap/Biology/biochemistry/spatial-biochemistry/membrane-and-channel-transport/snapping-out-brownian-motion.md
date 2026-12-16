@@ -32,8 +32,12 @@ The source also relates the SNOB to diffusions with a thin layer around the barr
 
 ## Expansion
 
-- Define the piecing-out procedure for a Markov process (Lejay, Section 3).
-- Prove that piecing out elastic Brownian motion with rebirth at $0^+$ and $0^-$ yields a strong Markov process on $G$ (Lejay, Section 3, Theorem 1).
+- Define the piecing-out of a right-continuous strong Markov process with lifetime $k$ and an instantaneous distribution $\mu$ for rebirth: on a countable product of copies of its probability space and state space, the new process follows the first copy on $[0,k)$, is then reborn at a point drawn from $\mu$ and follows the next copy from there until that copy's lifetime, and so on (Lejay, 2016, Section 3, pp. 5–6).
+- Prove that piecing out elastic Brownian motion with rebirth at $0^+$ and $0^-$ yields a strong Markov process on $G$ (used without proof in Lejay, 2016, Section 3, Theorem 1, p. 6, citing N. Ikeda, M. Nagasawa and S. Watanabe, *A construction of Markov processes by piecing out*, Proc. Japan Acad. 42 (1966), 370–375).
+
+[Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
+provides a related local-time construction for real Brownian motion, not by itself the boundary-local-time
+normalization or elastic process used here.
 
 ## Sources
 
