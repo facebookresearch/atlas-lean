@@ -30,7 +30,7 @@ The *restricted problem* for a Claus instance asks whether it has a solution $b_
 
 The source's version.
 
-Halava, Harju and Hirvensalo, Section 2, Lemma 1: "Let $(h, g)$ be a Claus instance, where $h, g : \{b_1, b_2, \dots, b_n\}^* \to \Gamma^*$. Then the set of all nonempty solutions of $(h, g)$ is …" (formulas elided; stated below): $\{b_1 w b_n \mid w \in \{b_2, \dots, b_{n-1}\}^*,\ h(b_1wb_n) = g(b_1wb_n)\}^+$. This claim does not hold when some $b_i$ with $1 < i < n$ has empty images under $h$ and $g$; see the description for a counterexample. After (2.2): "By Lemma 1, the minimal solutions (i.e., those that are not catenation of shorter solutions) of the instance $(h,g)$ are of the form $cwe$". Before Theorem 5: "For Claus instances we have the following consequence of Theorem 3. This result also proves Theorem 2."
+Halava, Harju and Hirvensalo, Section 2, Lemma 1: for a Claus instance $(h, g)$ with $h, g : \{b_1, b_2, \dots, b_n\}^* \to \Gamma^*$, the nonempty solutions of $(h, g)$ form the set $\{b_1 w b_n \mid w \in \{b_2, \dots, b_{n-1}\}^*,\ h(b_1wb_n) = g(b_1wb_n)\}^+$. This claim does not hold when some $b_i$ with $1 < i < n$ has empty images under $h$ and $g$; see the description for a counterexample. After (2.2) they infer from Lemma 1 that the minimal solutions, those that are not concatenations of shorter solutions, have the form $cwe$. Before Theorem 5 they present it as the consequence of Theorem 3 for Claus instances, and note that it also proves Theorem 2.
 
 ## Expansion
 

@@ -6,7 +6,7 @@ The page assumes that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebr
 
 ## Remarks
 
-The source states: "Lemma 4.1. Let $\mathfrak{F}$ be a finite frame, and $\mathbb{A}$ a class of residuated lattices for which $\models_{\mathbb{A}}$ is decidable. Then $\vdash_{\mathfrak{F}_{\mathbb{A}}}$ is decidable." (p. 1592). It defines $\models_{\mathbb{A}}$ and $\mathbf{A}$-Kripke models for "a class of $\mathbf{FL_{ew}}$-algebras $\mathbb{A}$" (p. 1581) and for "an $\mathbf{FL_{ew}}$-algebra" (Definition 2.3, p. 1583); the page adds the hypothesis that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebras.
+The source's Lemma 4.1 says that $\vdash_{\mathfrak{F}_{\mathbb{A}}}$ is decidable for a finite frame $\mathfrak{F}$ and a class $\mathbb{A}$ of residuated lattices with $\models_{\mathbb{A}}$ decidable (p. 1592). It defines $\models_{\mathbb{A}}$ for a class $\mathbb{A}$ of $\mathbf{FL_{ew}}$-algebras (p. 1581) and $\mathbf{A}$-Kripke models for an $\mathbf{FL_{ew}}$-algebra $\mathbf{A}$ (Definition 2.3, p. 1583); the page adds the hypothesis that the algebras of $\mathbb{A}$ are $\mathrm{FL}_{ew}$-algebras.
 
 ## Depends on
 

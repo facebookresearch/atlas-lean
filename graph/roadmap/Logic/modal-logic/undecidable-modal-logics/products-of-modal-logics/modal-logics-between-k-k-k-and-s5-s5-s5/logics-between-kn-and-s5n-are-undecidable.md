@@ -6,7 +6,7 @@ Here $n$-modal formulas and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n
 
 ## Remarks
 
-The source states: "Let $n \ge 3$ and let $L$ be any set of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$. Then the following hold. Theorem 1. $L$ is undecidable." (p. 2), and: "Now Theorems 1 and 2 follow straightforwardly from (∗) and Lemmas 5, 6." (p. 3). It also states: "Formulas of this language, using propositional variables from some fixed countably infinite set, are called $n$-modal formulas." (p. 1).
+For $n \ge 3$ and any set $L$ of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$, the source's Theorem 1 says that $L$ is undecidable (p. 2), and the source says that Theorems 1 and 2 follow directly from (∗) and Lemmas 5 and 6 (p. 3). It calls the formulas of this language, over a fixed countably infinite set of propositional variables, $n$-modal formulas (p. 1).
 
 Kurucz states, as Theorem 42, that for $n \ge 3$ every $n$-modal logic $L$ (in the chapter, a normal modal logic) with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$ is undecidable and lacks the product finite model property (Kurucz, Section 3.4, Handbook pp. 889–910, Theorem 42, p. 42 of the author's copy).
 

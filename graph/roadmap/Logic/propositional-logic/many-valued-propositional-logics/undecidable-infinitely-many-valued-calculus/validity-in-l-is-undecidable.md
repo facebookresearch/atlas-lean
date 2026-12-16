@@ -6,7 +6,7 @@ The page assumes that formulas of $L$ are coded by natural numbers through a Gö
 
 ## Remarks
 
-The source states: "(3) Thus it will be shown that the decision problem of the infinitely many-valued propositional calculus is recursively unsolvable." (p. 145), and: "Now, assume that the decision problem of validity in $L$ is recursively solvable. Then, we have an effective procedure to decide whether or not an arbitrary wff $\widetilde{\mathfrak{A}}^*$ in $L$ is valid. Thus, from Theorem 1 and 2 we have also an effective procedure to decide whether or not $\mathfrak{A}^*$ in $K$ is universally valid. But, $\mathfrak{A}^*$ is Surányi's reduction form of $\mathfrak{A}$. Therefore it follows that the decision problem of predicate calculus is recursively solvable. This is contradict with (2) in §0. Thus, we know that the decision problem in $L$ is recursively unsolvable." (p. 148). Item (2) of §0 reads: "It is well known that the decision problem of the first-order predicate calculus is recursively unsolvable." (p. 145).
+The source (p. 145; p. 148). Item (2) of §0 (p. 145).
 
 The page adds the coding of formulas; the source does not fix one.
 
