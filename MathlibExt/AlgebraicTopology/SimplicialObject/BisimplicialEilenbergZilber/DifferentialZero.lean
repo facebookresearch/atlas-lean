@@ -82,6 +82,22 @@ private theorem leftBoundaryIndex_succAbove_castZero {p q : ℕ}
   all_goals simp_all [Fin.lt_def]
   omega
 
+/-- Let `h : n + 1 = m`, `j : Fin (m + 1)`, and `f : ⦋m⦌ ⟶ ⦋l⦌`, `g : ⦋n⦌ ⟶ ⦋l⦌` in
+`SimplexCategory`, and write `j' : Fin (n + 2)` for `j` cast along `h`. If, for every
+`k : Fin (n + 1)`, `f` sends `j'.succAbove k` (read in `Fin (m + 1)`) to `g k`, then
+`δ j' ≫ eqToHom ≫ f = g`, where `eqToHom : ⦋n + 1⦌ ⟶ ⦋m⦌` comes from `h`. -/
+private theorem δ_comp_eqToHom_comp_eq_of_succAbove {n m l : ℕ} (h : n + 1 = m)
+    (j : Fin (m + 1)) (f : ⦋m⦌ ⟶ ⦋l⦌) (g : ⦋n⦌ ⟶ ⦋l⦌)
+    (hfg : ∀ k : Fin (n + 1),
+      f.toOrderHom
+          (Fin.cast (by omega) ((Fin.cast (by omega) j : Fin (n + 2)).succAbove k) :
+            Fin (m + 1)) =
+        g.toOrderHom k) :
+    SimplexCategory.δ (Fin.cast (by omega) j) ≫ eqToHom (by rw [h]) ≫ f = g := by
+  subst h
+  ext k
+  exact congrArg Fin.val (hfg k)
+
 private theorem leftBoundaryShuffle_leftHom_eq_raw {p q : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
     (a : Fin (p + 2)) :
@@ -91,18 +107,12 @@ private theorem leftBoundaryShuffle_leftHom_eq_raw {p q : ℕ}
       eqToHom (by rw [show p + q + 1 = (p + 1) + q by omega]) ≫
         (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryShuffle t a).leftHom =
       t.leftHom ≫ SimplexCategory.δ a := by
-  ext k
-  change Fin (p + q + 1) at k
-  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ,
-    SimplexCategory.mkHom, SimplexCategory.Hom.toOrderHom_mk,
-    SimplexCategory.eqToHom_toOrderHom, SimplexCategory.len_mk,
-    OrderHom.comp_coe, Function.comp_apply, OrderEmbedding.toOrderHom_coe,
-    OrderIso.coe_toOrderEmbedding, Fin.castOrderIso_apply,
-    Fin.succAboveOrderEmb_apply]
-  rw [leftBoundaryIndex_succAbove_castZero]
-  exact congrArg Fin.val
-    (AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_leftBoundaryShuffle_succAbove
-      t a k)
+  exact δ_comp_eqToHom_comp_eq_of_succAbove (by omega)
+    (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryIndex t a)
+    (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryShuffle t a).leftHom
+    (t.leftHom ≫ SimplexCategory.δ a) fun k => by
+      rw [leftBoundaryIndex_succAbove_castZero]
+      exact AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_leftBoundaryShuffle_succAbove t a k
 
 private theorem leftBoundaryShuffle_rightHom_eq_raw {p q : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
@@ -113,18 +123,12 @@ private theorem leftBoundaryShuffle_rightHom_eq_raw {p q : ℕ}
       eqToHom (by rw [show p + q + 1 = (p + 1) + q by omega]) ≫
         (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryShuffle t a).rightHom =
       t.rightHom := by
-  ext k
-  change Fin (p + q + 1) at k
-  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ,
-    SimplexCategory.mkHom, SimplexCategory.Hom.toOrderHom_mk,
-    SimplexCategory.eqToHom_toOrderHom, SimplexCategory.len_mk,
-    OrderHom.comp_coe, Function.comp_apply, OrderEmbedding.toOrderHom_coe,
-    OrderIso.coe_toOrderEmbedding, Fin.castOrderIso_apply,
-    Fin.succAboveOrderEmb_apply]
-  rw [leftBoundaryIndex_succAbove_castZero]
-  exact congrArg Fin.val
-    (AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_leftBoundaryShuffle_succAbove
-      t a k)
+  exact δ_comp_eqToHom_comp_eq_of_succAbove (by omega)
+    (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryIndex t a)
+    (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryShuffle t a).rightHom
+    t.rightHom fun k => by
+      rw [leftBoundaryIndex_succAbove_castZero]
+      exact AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_leftBoundaryShuffle_succAbove t a k
 
 private theorem leftBoundaryZero_outerHom_eq {p : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p 0)
@@ -292,13 +296,8 @@ private theorem rightBoundaryIndex_succAbove_castZero {p q : ℕ}
     (Fin.cast rfl
       (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex t b)).succAbove k =
       (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex t b).succAbove
-        (Fin.cast (by omega) k) := by
-  apply Fin.ext
-  simp only [Fin.succAbove, Fin.val_cast, Fin.val_castSucc, Fin.val_succ,
-    apply_ite Fin.val]
-  split_ifs
-  all_goals simp_all [Fin.lt_def]
-  omega
+        (Fin.cast (by omega) k) :=
+  rfl
 
 private theorem rightBoundaryShuffle_rightHom_eq_raw {p q : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
@@ -310,16 +309,13 @@ private theorem rightBoundaryShuffle_rightHom_eq_raw {p q : ℕ}
         (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle
           (p := p) (q := q) t b).rightHom =
       t.rightHom ≫ SimplexCategory.δ b := by
-  ext k
-  change Fin (p + q + 1) at k
-  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ,
-    SimplexCategory.mkHom, SimplexCategory.Hom.toOrderHom_mk,
-    SimplexCategory.len_mk, OrderHom.comp_coe, Function.comp_apply,
-    OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply]
-  rw [rightBoundaryIndex_succAbove_castZero]
-  exact congrArg Fin.val
-    (AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_rightBoundaryShuffle_succAbove
-      t b k)
+  -- With `h := rfl`, the `eqToHom` is definitionally the identity.
+  exact δ_comp_eqToHom_comp_eq_of_succAbove rfl
+    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex (p := p) (q := q) t b)
+    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle t b).rightHom
+    (t.rightHom ≫ SimplexCategory.δ b) fun k => by
+      rw [rightBoundaryIndex_succAbove_castZero]
+      exact AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_rightBoundaryShuffle_succAbove t b k
 
 private theorem rightBoundaryShuffle_leftHom_eq_raw {p q : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
@@ -331,16 +327,12 @@ private theorem rightBoundaryShuffle_leftHom_eq_raw {p q : ℕ}
         (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle
           (p := p) (q := q) t b).leftHom =
       t.leftHom := by
-  ext k
-  change Fin (p + q + 1) at k
-  simp only [SimplexCategory.comp_toOrderHom, SimplexCategory.δ,
-    SimplexCategory.mkHom, SimplexCategory.Hom.toOrderHom_mk,
-    SimplexCategory.len_mk, OrderHom.comp_coe, Function.comp_apply,
-    OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply]
-  rw [rightBoundaryIndex_succAbove_castZero]
-  exact congrArg Fin.val
-    (AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_rightBoundaryShuffle_succAbove
-      t b k)
+  exact δ_comp_eqToHom_comp_eq_of_succAbove rfl
+    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex (p := p) (q := q) t b)
+    (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryShuffle t b).leftHom
+    t.leftHom fun k => by
+      rw [rightBoundaryIndex_succAbove_castZero]
+      exact AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_rightBoundaryShuffle_succAbove t b k
 
 theorem diagonalBoundaryMapLeftZero_rightBoundary (q : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle 0 q)
