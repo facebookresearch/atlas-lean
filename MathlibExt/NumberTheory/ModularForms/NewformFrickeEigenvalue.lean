@@ -31,7 +31,7 @@ For `ω_f = 2πi f(z) dz` and `w_N(z) = -1/(Nz)`, the pointwise form is the coef
   doi:10.1007/BF01359701 (open copy:
   https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf) (p. 135;
   (2.3) and Lemma 9, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21, p. 146; Theorem 3 (iii),
-  p. 147; p. 149).
+  p. 147; p. 149) (not read; unverified).
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
   curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112, `f ∣ W_Q = ±f` for the
   normalized weight-two newform `f` on `Γ₀(N)` of p. 110 and every `Q ∣ N` with
@@ -74,7 +74,7 @@ Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP,
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
 doi:10.1007/BF01359701 (p. 135; (2.3) and Lemma 9, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21,
-p. 146; Theorem 3 (iii), p. 147; p. 149). -/
+p. 146; Theorem 3 (iii), p. 147; p. 149) (not read; unverified). -/
 theorem IsGamma0Newform.fricke_eigenvalue (hf : IsGamma0Newform f) :
     (∀ g ∈ newSubmoduleGamma0 N 2, fricke N 2 g ∈ newSubmoduleGamma0 N 2) ∧
     ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ fricke N 2 f = ε • f ∧
