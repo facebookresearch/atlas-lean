@@ -1,6 +1,6 @@
-# Sums of two reduced-trace sets as semilocal rings (Proposition 6)
+# Sums of two reduced-trace sets (Proposition 6)
 
-$S_{a,b} + S_{a,b} = \bigcap_{p \in \Delta_{a,b}} \mathbb{Z}_{(p)}$, from local descriptions of the reduced-trace sets $S_{a,b}$. Source: Koenigsmann, Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, Section 2, Step 1, Proposition 6 and its proof. The numbering was not compared with the journal's: the journal's PDF is encrypted and could not be read.
+$S_{a,b} + S_{a,b} = \bigcap_{v \in \Delta_{a,b}} \mathbb{Z}_{(v)}$, with $\mathbb{Z}_{(\infty)} = [-4, 4] \cap \mathbb{Q}$, from local descriptions of the reduced-trace sets $S_{a,b}$. Source: Koenigsmann, Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, Section 2, Step 1, Proposition 6 and its proof. The numbering was not compared with the journal's: the journal's PDF is encrypted and could not be read.
 
 - [Koenigsmann's sets $\mathbb{Z}_{(v)}$](koenigsmann-integral-at-place.md)
 - [$2 \in S_{a,b}$](two-mem-reduced-trace-set.md)
