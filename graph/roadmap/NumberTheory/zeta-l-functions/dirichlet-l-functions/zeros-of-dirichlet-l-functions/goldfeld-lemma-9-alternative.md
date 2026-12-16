@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-- Prove that for $d > 4$, $\sum_{n < \sqrt d / 4} v_n < \frac{1}{4 \log 2} L(1, \chi) \sqrt d$, where $v_n$ is the $n$-th coefficient of the Dirichlet series of $\zeta(s) L(s, \chi) / \zeta(2s)$ (Goldfeld, Lemma 4).
+- Prove that for $d > 4$, $\sum_{n < \sqrt d / 4} v_n < \frac{1}{4 \log 2} L(1, \chi) \sqrt d$, where $v_n$ is the $n$-th coefficient of the Dirichlet series of $\zeta(s) L(s, \chi) / \zeta(2s)$ (Goldfeld, 1976, Lemma 4).
 
 ## Sources
 
