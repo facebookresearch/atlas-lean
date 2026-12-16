@@ -25,7 +25,8 @@ lists (an article id for a task, a node id compared as a whole string). From a c
 first line is `Review claim`. An author not onboarded (not named in .github/CODEOWNERS) claims at most OUTSIDER_CAP
 ids per pull request, the first in the body. A verdict review is an approval or a change request. An approval counts
 when it is at the head and comes from a login CODEOWNERS names, other than the author's. The required checks are
-REQUIRED_CHECKS (docs/infra/checks.md). `pushed` is the head commit's committer date, no earlier than the pull
+REQUIRED_CHECKS (docs/infra/github-ci.md); pull requests skip SKIPPED_ON_PRS, whose results at a head count as
+nothing, so only guard can fail one. `pushed` is the head commit's committer date, no earlier than the pull
 request's creation and no later than its last update: GitHub's API gives no push time. An awaiting-author pull
 request whose author has neither pushed nor commented nor reviewed for AUTHOR_LAPSE can be taken over
 (`takeover`) when it claims work. Its claims stop counting for precedence: once another author's pull request, open
@@ -40,9 +41,12 @@ default the release asset legacy-claims.json): that picker's `--type author --js
 makes once, with the picker as main had it before this script. LEGACY: delete
 LEGACY_CUTOVER, load_legacy and the `legacy` field once `legacy_open` in the list's header is 0.
 
---labels-out writes the stage label changes (the seven LABELS; drafts carry none) for the pull requests whose stage
-changed or that were read this run, which reverts hand edits; --plan prints them. --sync-labels makes them with
-GITHUB_TOKEN, one a second, touching no other label, and stops at the first refusal. Standard library only.
+--labels-out writes the label plan (the seven LABELS; drafts carry none): every pull request whose stage labels, as
+last read, are not its stage's, with the label it should carry, in LABEL_ORDER, as many as LABEL_WRITES writes put
+right; --plan prints it. --sync-labels applies it with GITHUB_TOKEN, touching no other label: it reads each pull
+request's labels first and sends only what is still to change, one write a second; a refusal fails it, and it stops,
+passing, once the repository's REST budget falls below half. work-data.yml runs it on the first attempt of a scheduled
+run alone, one writer at a time. Standard library only.
 """
 
 from __future__ import annotations
@@ -71,13 +75,23 @@ CHECKOUT = Path(__file__).resolve().parents[2]
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
 LABELS = STAGES[1:]
+# The order the label writes go in when a run cannot make them all: the stages someone acts on first, then the
+# drafts that lose theirs.
+LABEL_ORDER = ("merging", "ready-to-merge", "awaiting-author", "ongoing-review", "needs-maintainer",
+               "awaiting-dependency", "awaiting-review", "in-work")
+# Label writes per scheduled run at most, each a request that adds or removes a label. GitHub allows one token about
+# 500 content-creating requests an hour; only the four scheduled runs an hour write labels, one writer at a time, so
+# about 360 an hour.
+LABEL_WRITES = 90
 REQUIRED_CHECKS = ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")
 FAILED = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
-PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
-# CI skips these four on pull requests (merge groups still run them), so a run of one cancelled or never started
-# counts as skipped, not failed; guard keeps every conclusion.
+PASSED = {"SUCCESS", "NEUTRAL"}
+FINISHED = FAILED | PASSED | {"SKIPPED", "STALE"}  # skipped or stale, a run is finished, and neither passes nor fails
+LABELS_PAGE = 100  # the labels a read of a pull request's labels asks for at once
+# CI skips these four on pull requests and runs them on main and in merge groups, whose results do not attach to a
+# pull request's head: a result of one there is an old run's or a manual one's, and counts as nothing, neither failed
+# nor passed. Only guard can fail a pull request.
 SKIPPED_ON_PRS = {"build", "check the graph", "repository integrity", "source-diagnostics"}
-INFRA = {"CANCELLED", "STARTUP_FAILURE", "STALE"}
 DRAFT_LAPSE = timedelta(days=7)
 AUTHOR_LAPSE = timedelta(days=7)  # an awaiting-author pull request whose author is silent this long can be taken over
 WINDOW = 20  # the comments and reviews FIELDS reads, the last ones
@@ -137,6 +151,10 @@ class Failure(Exception):
     """Why the run stops; it then publishes nothing and the previous progress stays."""
 
 
+class Paused(Exception):
+    """Why the label writer stops early on purpose: the next scheduled run takes what is left."""
+
+
 def need(condition: object) -> None:
     """Refuse malformed input (a ValueError, which the callers turn into their own refusal)."""
     if not condition:
@@ -170,8 +188,10 @@ class SameOriginRedirects(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(SameOriginRedirects)
 
 
-def request(url: str, token: str | None = None, data: bytes | None = None, method: str | None = None) -> bytes:
-    """The body *url* answers with; only the GitHub API gets *token* (downloads go without one)."""
+def request(url: str, token: str | None = None, data: bytes | None = None, method: str | None = None,
+            received: dict | None = None) -> bytes:
+    """The body *url* answers with; only the GitHub API gets *token* (downloads go without one). *received*, when
+    given, gets the answer's headers by their names in lower case."""
     headers = {"User-Agent": "atlas-in-progress", "Accept": "application/vnd.github+json"}
     if token and url.startswith(API + "/"):
         headers["Authorization"] = f"Bearer {token}"
@@ -179,6 +199,8 @@ def request(url: str, token: str | None = None, data: bytes | None = None, metho
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     with OPENER.open(req, timeout=120) as answer:
+        if received is not None:
+            received.update((name.lower(), value) for name, value in answer.headers.items())
         return answer.read()
 
 
@@ -242,7 +264,9 @@ def claims_of(body: object, task_ids: set[str], node_ids: set[str], cap: int | N
 
 
 def checks(commit: dict) -> tuple[list[str], bool]:
-    """The required checks that failed at the head (a result failed and none passed), and whether one is pending."""
+    """The required checks that failed at the head (a result failed and none passed), and whether one has a result
+    still unfinished, whatever its others say (a run that finishes does not change the pull request's update time);
+    the results of SKIPPED_ON_PRS count as nothing."""
     contexts = (((commit or {}).get("statusCheckRollup") or {}).get("contexts") or {}).get("nodes") or []
     results: dict[str, set[str]] = {}
     for context in contexts:
@@ -251,12 +275,10 @@ def checks(commit: dict) -> tuple[list[str], bool]:
         run = context.get("__typename") == "CheckRun"
         name = context.get("name") if run else context.get("context")
         result = (context.get("conclusion") if run else context.get("state")) or "PENDING"
-        if name in SKIPPED_ON_PRS and result in INFRA:
-            result = "SKIPPED"
-        if name in REQUIRED_CHECKS:
+        if name in REQUIRED_CHECKS and name not in SKIPPED_ON_PRS:
             results.setdefault(name, set()).add(result)
     failed = sorted(name for name, seen in results.items() if seen & FAILED and not seen & PASSED)
-    return failed, any(not seen & (FAILED | PASSED) for seen in results.values())
+    return failed, any(seen - FINISHED for seen in results.values())
 
 
 def reviewers_of(node: dict, author: str | None, previous: list[dict]) -> list[dict]:
@@ -614,9 +636,12 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     for node in details(api, wanted):
         take(node)
     cut = load_cut(cut_json, now)
-    for row in rows.values():  # rows of a list written before these fields, read again within a day
+    # Rows of an older list, until each is read again within a day: the fields it lacked, and the failures of checks
+    # that count as nothing now (SKIPPED_ON_PRS).
+    for row in rows.values():
         row.setdefault("truncated", False)
         row.setdefault("author_acted", row["updated"])  # never earlier than the author's last action
+        row["checks_failed"] = [name for name in row["checks_failed"] if name not in SKIPPED_ON_PRS]
     excluded = over_cap(list(rows.values()), onboarded, now)
     out = []
     for number in sorted(rows):
@@ -652,21 +677,20 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             "stats": stats(out, now), "rows": out, "merged": kept}
 
 
-def label_plan(progress: dict, previous: object) -> list[dict]:
-    """The stage label changes, for the pull requests whose stage changed since *previous* or that were read this run
-    (which reverts hand edits): each gets its stage's label and loses the other stage labels; a draft loses them
-    all."""
-    before = {row["pr"]: row["stage"] for row in previous["rows"]} \
-        if isinstance(previous, dict) and previous.get("schema") == SCHEMA else {}
-    plan = []
-    for row in progress["rows"]:
-        if before.get(row["pr"]) == row["stage"] and row["verified_at"] != progress["indexed_through"]:
-            continue
+def label_plan(progress: dict) -> list[dict]:
+    """The pull requests whose stage labels, as last read, are not their stage's, each with the stage label it should
+    carry (`label`, None for a draft), in LABEL_ORDER, the longest in its stage first, as many as LABEL_WRITES writes
+    put right; later runs take the rest, and any hand edit."""
+    plan, writes = [], 0
+    for row in sorted(progress["rows"], key=lambda row: (LABEL_ORDER.index(row["stage"]), row["since"], row["pr"])):
         want = None if row["stage"] == "in-work" else row["stage"]
-        add = [want] if want and want not in row["labels"] else []
-        remove = [label for label in row["labels"] if label != want]
-        if add or remove:
-            plan.append({"pr": row["pr"], "add": add, "remove": remove})
+        # One request adds its label, one removes each other.
+        cost = (want is not None and want not in row["labels"]) + sum(label != want for label in row["labels"])
+        if writes + cost > LABEL_WRITES:
+            break
+        if cost:
+            plan.append({"pr": row["pr"], "label": want})
+            writes += cost
     return plan
 
 
@@ -745,37 +769,76 @@ def check(progress: object, tasks: object | None = None) -> dict:
     return progress
 
 
+def budget_low(headers: dict) -> str | None:
+    """Why the label writer should stop when GitHub's REST budget for its token, which every workflow of the
+    repository shares, is below half its limit after an answer with these headers (x-ratelimit-*); else None."""
+    try:
+        remaining, limit = int(headers["x-ratelimit-remaining"]), int(headers["x-ratelimit-limit"])
+    except (KeyError, ValueError):
+        return None
+    return f"GitHub's REST budget is below half ({remaining} of {limit} left)" if remaining < limit / 2 else None
+
+
 def sync_labels(plan: object, token: str) -> int:
-    """Make the label changes of *plan*, stage labels only, one a second; stop at the first refusal."""
-    if not isinstance(plan, list) or not all(
-            isinstance(entry, dict) and type(entry.get("pr")) is int and entry["pr"] > 0
-            and all(isinstance(entry.get(k), list) and set(entry[k]) <= set(LABELS) for k in ("add", "remove"))
-            for entry in plan):
+    """Give each pull request of *plan* its stage label and take its other stage labels off, touching no other label.
+    Its labels are read first, every page of them, so that only what is still to change is sent, whatever another run
+    wrote since the list read them; then each write, success or not, is followed by a second's pause, LABEL_WRITES at
+    most. The writes made; Failure at the first refusal or malformed read, saying how many were made before it;
+    Paused, sending nothing more, once an answer shows the REST budget below half (budget_low)."""
+    if not isinstance(plan, list) or len(plan) > LABEL_WRITES or not all(
+            isinstance(entry, dict) and set(entry) == {"pr", "label"} and type(entry["pr"]) is int and entry["pr"] > 0
+            and (entry["label"] is None or entry["label"] in LABELS) for entry in plan):
         raise Failure("the label plan is malformed")
     writes = 0
     for entry in plan:
         issue = f"{API}/repos/{REPOSITORY}/issues/{entry['pr']}/labels"
-        calls = [(issue, json.dumps({"labels": entry["add"]}).encode(), "POST")] if entry["add"] else []
-        calls += [(f"{issue}/{urllib.parse.quote(label)}", None, "DELETE") for label in entry["remove"]]
-        for url, data, method in calls:
+        have, page, listed = set(), 0, LABELS_PAGE
+        while listed == LABELS_PAGE:  # a full page may have a next one
+            page += 1
+            headers: dict = {}
             try:
-                request(url, token, data, method)
-            except urllib.error.HTTPError as error:
-                if error.code == 404 and method == "DELETE":
-                    continue
-                print(f"labels: GitHub answered HTTP {error.code} on #{entry['pr']}; stopping", file=sys.stderr)
+                answer = json.loads(request(f"{issue}?per_page={LABELS_PAGE}&page={page}", token, received=headers))
+                need(isinstance(answer, list)
+                     and all(isinstance(label, dict) and isinstance(label.get("name"), str) for label in answer))
+            except (OSError, ValueError) as error:  # an HTTP error is an OSError; a malformed answer, a ValueError
+                why = f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else \
+                    "a malformed answer" if isinstance(error, ValueError) else type(error).__name__
+                raise Failure(f"#{entry['pr']}'s labels could not be read ({why}) after {writes} label writes") \
+                    from None
+            have, listed = have | {label.get("name") for label in answer}, len(answer)
+            if why := budget_low(headers):
+                raise Paused(f"{why}: stopped after {writes} label writes; the next scheduled run goes on")
+        have &= set(LABELS)
+        calls = [(issue, json.dumps({"labels": [entry["label"]]}).encode(), "POST")] \
+            if entry["label"] and entry["label"] not in have else []
+        calls += [(f"{issue}/{urllib.parse.quote(label)}", None, "DELETE") for label in sorted(have - {entry["label"]})]
+        for url, data, method in calls:
+            if writes == LABEL_WRITES:
                 return writes
+            headers = {}
+            try:
+                request(url, token, data, method, headers)
+            except urllib.error.HTTPError as error:
+                if error.code != 404 or method != "DELETE":  # a label already gone is no refusal
+                    raise Failure(f"GitHub answered HTTP {error.code} on #{entry['pr']} after {writes} label "
+                                  "writes") from None
+                headers = {name.lower(): value for name, value in (error.headers or {}).items()}
+            except OSError as error:
+                raise Failure(f"#{entry['pr']}: {type(error).__name__} after {writes} label writes") from None
             writes += 1
             time.sleep(1)
+            if why := budget_low(headers):
+                raise Paused(f"{why}: stopped after {writes} label writes; the next scheduled run goes on")
     return writes
 
 
-def annotate(message: str) -> None:
-    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
-    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+def annotate(message: str, level: str = "error") -> None:
+    """In GitHub Actions, *message* as an annotation too (an error, or *level*), escaped as GitHub reads one: anyone
+    can read a check run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request
+    text."""
     if os.environ.get("GITHUB_ACTIONS") == "true":
         escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print(f"::error title=work-in-progress::{escaped}")
+        print(f"::{level} title=work-in-progress::{escaped}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -806,7 +869,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.sync_labels:
             if not token:
                 raise Failure("syncing labels needs GITHUB_TOKEN")
-            print(f"labels: {sync_labels(download(args.sync_labels), token)} writes")
+            try:
+                print(f"labels: {sync_labels(download(args.sync_labels), token)} writes")
+            except Paused as pause:  # the step passes, with a notice: the next scheduled run goes on
+                print(f"labels: {pause}")
+                annotate(str(pause), "notice")
+            except Failure as stop:  # the step fails, with a warning: the next scheduled run goes on
+                print(f"error: {stop}", file=sys.stderr)
+                annotate(str(stop), "warning")
+                return 1
             return 0
         if not args.output or not token:
             parser.error("indexing needs --output and GITHUB_TOKEN")
@@ -823,14 +894,13 @@ def main(argv: list[str] | None = None) -> int:
         if unchanged(progress, previous):
             print(f"no change since {previous['indexed_through']}: nothing to publish")
             return 0
-        plan = label_plan(progress, previous)
+        plan = label_plan(progress)
         Path(args.output).write_bytes(gzip.compress(json.dumps(progress, separators=(",", ":")).encode(), mtime=0))
         if args.labels_out:
             Path(args.labels_out).write_text(json.dumps(plan), encoding="utf-8")
         if args.plan:
             for entry in plan:
-                changes = [f"+{x}" for x in entry["add"]] + [f"-{x}" for x in entry["remove"]]
-                print(f"#{entry['pr']}: " + " ".join(changes))
+                print(f"#{entry['pr']}: {entry['label'] or 'no stage label'}")
     except Failure as failure:
         print(f"error: {failure}", file=sys.stderr)
         annotate(str(failure))
