@@ -30,7 +30,7 @@ $$
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Twice a product is at most the sum of the squares](../../../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/order-compatibility-for-semirings/twice-a-product-and-the-sum-of-squares.md)
+- [Twice a product is at most the sum of the squares](../../../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/order-compatibility-for-semirings/twice-a-product-and-the-sum-of-squares.md): with $a/(2\sqrt\varepsilon)$ and $\sqrt\varepsilon\,b$ in place of $a$ and $b$ it gives $ab\le a^2/(4\varepsilon)+\varepsilon b^2$ for real $a,b$ and $\varepsilon>0$.
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Integral of a constant](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
 
