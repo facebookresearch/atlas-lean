@@ -18,7 +18,7 @@ Let $k$ be a field of characteristic $0$, $V$ a finite-dimensional vector space 
 
 ## Expansion
 
-- Prove that the statement for $\mathfrak g\subseteq\mathfrak{gl}(V)$ follows from the case where $k$ is finitely generated over $\mathbb Q$ (stated without proof in Milne, Chapter I, §3, proof of Theorem 3.17, p. 39).
+- Prove that there are a [subfield](../../../rings-and-fields/subfield.md) $k_0\subseteq k$ finitely generated over $\mathbb Q$, a $k_0$-subspace $V_0\subseteq V$ with $V=k\otimes_{k_0}V_0$, and a Lie subalgebra $\mathfrak g_0\subseteq\mathfrak{gl}(V_0)$ with $\mathfrak g=k\otimes_{k_0}\mathfrak g_0$ (used without proof in Milne, Chapter I, §3, proof of Theorem 3.17, p. 39).
 - Prove that a field finitely generated over $\mathbb Q$ embeds into $\mathbb C$ (stated without proof in Milne, Chapter I, §3, proof of Theorem 3.17, p. 39).
 - Prove that if $k=\mathbb C$ and $x\in[\mathfrak g,\mathfrak g]$, then $[Q(x),\mathfrak g]\subseteq\mathfrak g$ for every polynomial $Q$ as in [polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md) with $\alpha=x$ (stated without proof in Milne, Chapter I, §3, proof of Theorem 3.17, p. 39).
 
