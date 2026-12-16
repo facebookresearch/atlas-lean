@@ -279,14 +279,8 @@ private theorem bpH_bound (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
 private theorem bpT_summable (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
     {s : ℂ} (hs : 0 < s.re) : Summable (bpH x s) := by
   refine Summable.of_norm_bounded ?_ (bpH_bound x hx0 hx1 hs)
-  have hS := (Real.summable_one_div_nat_rpow.mpr
+  simpa only [div_eq_mul_inv] using (Real.summable_nat_rpow_inv.mpr
     (show (1 : ℝ) < s.re + 1 by linarith)).mul_left (sinBound x * ‖s‖)
-  have hfun : (fun i : ℕ => sinBound x * ‖s‖ / (i : ℝ) ^ (s.re + 1))
-      = fun n : ℕ => (sinBound x * ‖s‖) * (1 / (n : ℝ) ^ (s.re + 1)) := by
-    funext i
-    rw [mul_one_div]
-  rw [hfun]
-  exact hS
 
 /-- Each sine-series term factors through the by-parts data. -/
 private theorem sinTerm_eq_mul (x : ℝ) (s : ℂ) (k : ℕ) :
@@ -482,14 +476,8 @@ private theorem bpT_summableLocallyUniformlyOn (x : ℝ) (hx0 : 0 < x)
   · obtain ⟨s0, hs0K, hs0max⟩ :=
       hKcomp.exists_isMaxOn hKne continuous_norm.continuousOn
     refine ⟨fun i => sinBound x * ‖s0‖ / (i : ℝ) ^ (σ0 + 1), ?_, ?_⟩
-    · have hS := (Real.summable_one_div_nat_rpow.mpr
+    · simpa only [div_eq_mul_inv] using (Real.summable_nat_rpow_inv.mpr
         (show (1 : ℝ) < σ0 + 1 by linarith)).mul_left (sinBound x * ‖s0‖)
-      have hfun : (fun i : ℕ => sinBound x * ‖s0‖ / (i : ℝ) ^ (σ0 + 1))
-          = fun n : ℕ => (sinBound x * ‖s0‖) * (1 / (n : ℝ) ^ (σ0 + 1)) := by
-        funext i
-        rw [mul_one_div]
-      rw [hfun]
-      exact hS
     · intro i s hsK
       have hspos : 0 < s.re := hKsub hsK
       have hσle : σ0 ≤ s.re := hσ0le s hsK
