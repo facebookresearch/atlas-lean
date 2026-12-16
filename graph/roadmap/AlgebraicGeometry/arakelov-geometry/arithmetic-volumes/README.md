@@ -15,5 +15,3 @@ comparison of small sections with lattices attached to coordinate rings.
 - [Moriwaki's generalized Hodge index theorem](generalized-hodge-index-theorem.md)
 - [Small sections and lattices of homogeneous coordinate rings](small-sections-and-coordinate-lattices.md)
 - [Counting form of Minkowski's first theorem](minkowski-counting-theorem.md)
-- [Gillet–Soulé estimate for a body and its polar](gillet-soule-dual-lattice-point-estimate.md)
-- [Gillet–Soulé estimate under dilation](gillet-soule-dilation-estimate.md)

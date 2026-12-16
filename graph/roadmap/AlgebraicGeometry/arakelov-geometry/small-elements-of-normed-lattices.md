@@ -52,13 +52,13 @@ This node has no prerequisites.
   unit ball is a further step
 
 - [Counting form of Minkowski's first theorem](arithmetic-volumes/minkowski-counting-theorem.md)
-- [Gillet–Soulé estimate for a body and its polar](arithmetic-volumes/gillet-soule-dual-lattice-point-estimate.md)
-- [Gillet–Soulé estimate under dilation](arithmetic-volumes/gillet-soule-dilation-estimate.md)
 
 ## Expansion
 
 - Prove that for a lattice $\Gamma$ in a real vector space $V$ of dimension $d$ with a norm, closed unit ball $B$ and successive minima $\lambda_1(\Gamma),\ldots,\lambda_d(\Gamma)$, where $\lambda_i(\Gamma)$ is the least $\lambda$ such that $\Gamma$ contains $i$ linearly independent elements of norm at most $\lambda$, one has $\frac{2^d}{d!}\operatorname{covol}(\Gamma)\le\operatorname{vol}(B)\prod_{i=1}^{d}\lambda_i(\Gamma)\le 2^d\operatorname{covol}(\Gamma)$ (used without proof in Zhang, 1995, proof of Lemma (1.7), p. 191).
 - Prove that $V(K)V(K^\ast)\ge 4^n/(n!)^2$ for every convex, centrally symmetric, bounded and absorbing set $K\subset\mathbb{R}^n$ with polar body $K^\ast$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, citing Gruber and Lekkerkerker, *Geometry of Numbers*, 1987, §14, Theorem 4).
+- Prove that for a convex, centrally symmetric, bounded and absorbing set $K\subset\mathbb{R}^n$ with polar body $K^\ast$, $M(K)=\#(K\cap\mathbb{Z}^n)$ and $M(K^\ast)=\#(K^\ast\cap\mathbb{Z}^n)$, and a constant $f(n)>0$ with $V(K)V(K^\ast)\ge f(n)$, one has $6^{-n}\le\frac{M(K)}{M(K^\ast)V(K)}\le\frac{6^n}{f(n)}$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, p. 14, citing Gillet and Soulé, 1991, Theorem 1 and Proposition 4).
+- Prove that for such $K$ and $f(n)$ and every real $a>1$, $M(K)\le M(aK)\le\frac{a^nM(K)36^n}{f(n)}$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, p. 14, citing Gillet and Soulé, 1991, Theorem 1 and Proposition 4).
 
 ## Sources
 
