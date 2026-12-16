@@ -16,7 +16,7 @@ Task: obtain the normalized quasi-power using the uniform pole estimate and the 
 
 ## Proof depends on
 
-- [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
+- [Uniform coefficient extraction at a moving simple pole](uniform-coefficient-extraction-at-a-moving-simple-pole.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 
 ## Sources
