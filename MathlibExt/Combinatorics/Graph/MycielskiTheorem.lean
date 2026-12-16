@@ -37,22 +37,18 @@ private theorem myAdj_symm {V : Type*} (G : SimpleGraph V) : Std.Symm (myAdj G) 
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨v, rfl, rfl⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨v, rfl, rfl⟩)))⟩
 
+/-- Two non-apex vertices `some (v, i)` and `some (u, j)` are adjacent in `myAdj G` exactly
+when `v` and `u` are adjacent in `G` and the two vertices are not both shadow vertices
+(`i = true` and `j = true`). -/
+private theorem myAdj_some_some {V : Type*} {G : SimpleGraph V} {v u : V} {i j : Bool} :
+    myAdj G (some (v, i)) (some (u, j)) ↔ G.Adj v u ∧ ¬(i = true ∧ j = true) := by
+  cases i <;> cases j <;> simp [myAdj]
+
 private theorem myAdj_irrefl {V : Type*} (G : SimpleGraph V) : Std.Irrefl (myAdj G) :=
   ⟨fun x h => by
-    simp only [myAdj] at h
-    rcases h with ⟨v, u, hx1, hx2, hadj⟩ | ⟨v, u, hx1, hx2, hadj⟩ | ⟨v, u, hx1, hx2, hadj⟩ |
-      ⟨v, hx1, hx2⟩ | ⟨v, hx1, hx2⟩
-    · have huv : v = u := congrArg Prod.fst (Option.some_inj.mp (hx1.symm.trans hx2))
-      subst huv
-      exact G.loopless.irrefl _ hadj
-    · have huv : v = u := congrArg Prod.fst (Option.some_inj.mp (hx1.symm.trans hx2))
-      subst huv
-      exact G.loopless.irrefl _ hadj
-    · have huv : v = u := congrArg Prod.fst (Option.some_inj.mp (hx1.symm.trans hx2))
-      subst huv
-      exact G.loopless.irrefl _ hadj
-    · exact (Option.some_ne_none _ (hx1.symm.trans hx2)).elim
-    · exact (Option.some_ne_none _ (hx2.symm.trans hx1)).elim⟩
+    rcases x with _ | ⟨v, i⟩
+    · simp [myAdj] at h
+    · exact G.loopless.irrefl v (myAdj_some_some.mp h).1⟩
 
 private def myGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (Option (V × Bool)) where
   Adj := myAdj G
@@ -102,47 +98,12 @@ private theorem myAdj_apex_right {V : Type*} {G : SimpleGraph V} {x : Option (V 
   · cases hb
 
 private theorem myAdj_to_G {V : Type*} {G : SimpleGraph V} {v u : V} {i j : Bool}
-    (h : myAdj G (some (v, i)) (some (u, j))) : G.Adj v u := by
-  simp only [myAdj] at h
-  rcases h with ⟨a, b, ha, hb, hadj⟩ | ⟨a, b, ha, hb, hadj⟩ | ⟨a, b, ha, hb, hadj⟩ |
-    ⟨a, ha, hb⟩ | ⟨a, ha, hb⟩
-  · have e1 : (v, i) = (a, false) := Option.some_inj.mp ha
-    have e2 : (u, j) = (b, false) := Option.some_inj.mp hb
-    have h1 : v = a := congrArg Prod.fst e1
-    have h2 : u = b := congrArg Prod.fst e2
-    rw [h1, h2]
-    exact hadj
-  · have e1 : (v, i) = (a, false) := Option.some_inj.mp ha
-    have e2 : (u, j) = (b, true) := Option.some_inj.mp hb
-    have h1 : v = a := congrArg Prod.fst e1
-    have h2 : u = b := congrArg Prod.fst e2
-    rw [h1, h2]
-    exact hadj
-  · have e1 : (v, i) = (a, true) := Option.some_inj.mp ha
-    have e2 : (u, j) = (b, false) := Option.some_inj.mp hb
-    have h1 : v = a := congrArg Prod.fst e1
-    have h2 : u = b := congrArg Prod.fst e2
-    rw [h1, h2]
-    exact hadj
-  · exact (Option.some_ne_none _ hb).elim
-  · exact (Option.some_ne_none _ ha).elim
+    (h : myAdj G (some (v, i)) (some (u, j))) : G.Adj v u :=
+  (myAdj_some_some.mp h).1
 
 private theorem myAdj_no_ss {V : Type*} {G : SimpleGraph V} {v u : V}
-    (h : myAdj G (some (v, true)) (some (u, true))) : False := by
-  simp only [myAdj] at h
-  rcases h with ⟨a, b, ha, hb, hadj⟩ | ⟨a, b, ha, hb, hadj⟩ | ⟨a, b, ha, hb, hadj⟩ |
-    ⟨a, ha, hb⟩ | ⟨a, ha, hb⟩
-  · have e : (v, true) = (a, false) := Option.some_inj.mp ha
-    have e2 : (true : Bool) = false := congrArg Prod.snd e
-    cases e2
-  · have e : (v, true) = (a, false) := Option.some_inj.mp ha
-    have e2 : (true : Bool) = false := congrArg Prod.snd e
-    cases e2
-  · have e : (u, true) = (b, false) := Option.some_inj.mp hb
-    have e2 : (true : Bool) = false := congrArg Prod.snd e
-    cases e2
-  · exact (Option.some_ne_none _ hb).elim
-  · exact (Option.some_ne_none _ ha).elim
+    (h : myAdj G (some (v, true)) (some (u, true))) : False :=
+  (myAdj_some_some.mp h).2 ⟨rfl, rfl⟩
 
 private theorem myDesome {V : Type*} {x : Option (V × Bool)} (hx : x ≠ none) :
     ∃ v i, x = some (v, i) := by
@@ -225,6 +186,17 @@ private theorem myColorable_down {V : Type*} (G : SimpleGraph V) {k : ℕ}
     intro hcon
     exact myRawColor_ne_of_adj (⇑d) (d none) hdprop huv (congrArg Subtype.val (e.injective hcon))
 
+/-- A vertex of a triangle in `myAdj G` is never the apex `none`: the apex is adjacent only to
+shadow vertices, and no two shadow vertices are adjacent. -/
+private theorem myAdj_ne_none_of_triangle {V : Type*} {G : SimpleGraph V}
+    {a b c : Option (V × Bool)} (hab : myAdj G a b) (hac : myAdj G a c) (hbc : myAdj G b c) :
+    a ≠ none := by
+  intro h
+  subst h
+  obtain ⟨vb, rfl⟩ := myAdj_apex_left hab
+  obtain ⟨vc, rfl⟩ := myAdj_apex_left hac
+  exact myAdj_no_ss hbc
+
 private theorem myCliqueFree {V : Type*} (G : SimpleGraph V)
     (hG : G.CliqueFree 3) : (myGraph G).CliqueFree 3 := by
   have hdec := Classical.decEq V
@@ -241,24 +213,10 @@ private theorem myCliqueFree {V : Type*} (G : SimpleGraph V)
   have hab : myAdj G a b := hclique ha_mem hb_mem habne
   have hac : myAdj G a c := hclique ha_mem hc_mem hacne
   have hbc : myAdj G b c := hclique hb_mem hc_mem hbcne
-  have hane : a ≠ none := by
-    intro h
-    subst h
-    obtain ⟨vb, rfl⟩ := myAdj_apex_left hab
-    obtain ⟨vc, rfl⟩ := myAdj_apex_left hac
-    exact myAdj_no_ss hbc
-  have hbne : b ≠ none := by
-    intro h
-    subst h
-    obtain ⟨va, rfl⟩ := myAdj_apex_right hab
-    obtain ⟨vc, rfl⟩ := myAdj_apex_left hbc
-    exact myAdj_no_ss hac
-  have hcne : c ≠ none := by
-    intro h
-    subst h
-    obtain ⟨va, rfl⟩ := myAdj_apex_right hac
-    obtain ⟨vb, rfl⟩ := myAdj_apex_right hbc
-    exact myAdj_no_ss hab
+  have hane : a ≠ none := myAdj_ne_none_of_triangle hab hac hbc
+  have hbne : b ≠ none := myAdj_ne_none_of_triangle ((myAdj_symm G).symm a b hab) hbc hac
+  have hcne : c ≠ none :=
+    myAdj_ne_none_of_triangle ((myAdj_symm G).symm a c hac) ((myAdj_symm G).symm b c hbc) hab
   obtain ⟨va, ia, rfl⟩ := myDesome hane
   obtain ⟨vb, ib, rfl⟩ := myDesome hbne
   obtain ⟨vc, ic, rfl⟩ := myDesome hcne

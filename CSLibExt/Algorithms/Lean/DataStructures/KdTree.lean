@@ -188,6 +188,25 @@ inductive Valid : KdTree d → Prop where
       (hRight : Valid right) (hL : ∀ p ∈ left.toList, p a ≤ s)
       (hR : ∀ p ∈ right.toList, s ≤ p a) : Valid (.node a s left right)
 
+/-- **Pruned accumulator report.** Let $t$ be a kd-tree whose accumulator report for the box
+$[lo, hi]$ onto every list equals its box-filtered point list followed by that list, and let $c$
+be a decidable condition under which every point $p$ of $t$ has $p_a < lo_a$ or $hi_a < p_a$ for
+a fixed axis $a$. Then the report pruned by $c$ (the list $acc$ if $c$ holds, the report of $t$
+onto $acc$ otherwise) equals the box-filtered point list of $t$ followed by $acc$. -/
+private theorem reportAux_ite_eq_filter_append {c : Prop} [Decidable c] {t : KdTree d}
+    {lo hi : Fin d → Int} {a : Fin d} {acc : List (Fin d → Int)}
+    (ht : ∀ acc', t.reportAux lo hi acc' = t.toList.filter (fun p => inBox lo hi p) ++ acc')
+    (hc : c → ∀ p ∈ t.toList, p a < lo a ∨ hi a < p a) :
+    (if c then acc else t.reportAux lo hi acc) =
+      t.toList.filter (fun p => inBox lo hi p) ++ acc := by
+  by_cases h : c
+  · rw [ite_eq_left h, filter_inBox_eq_nil ?_, List.nil_append]
+    intro p hp hpBox
+    have hbox := hpBox a
+    rcases hc h p hp with hp' | hp' <;> omega
+  · rw [ite_eq_right h]
+    exact ht acc
+
 /-- **Accumulator range report of a valid kd-tree.** Let $t$ be a valid kd-tree over
 $\mathbb{Z}^d$, let $lo, hi \in \mathbb{Z}^d$, and let $acc$ be a list of points. The
 accumulator range report of $t$ for the box $[lo, hi]$ onto $acc$ equals the list of points
@@ -209,36 +228,12 @@ theorem reportAux_eq_filter_append {t : KdTree d} (h : t.Valid)
   | node a s left right ihLeft ihRight =>
       cases h with
       | node hLeft hRight hL hR =>
-          have hRightEq : (if hi a < s then acc else reportAux right lo hi acc) =
-              right.toList.filter (fun p => inBox lo hi p) ++ acc := by
-            by_cases h2 : hi a < s
-            · rw [ite_eq_left h2]
-              rw [filter_inBox_eq_nil (xs := right.toList) ?_]
-              · rfl
-              · intro p hp hpBox
-                have hpa := hR p hp
-                have hbox := hpBox a
-                omega
-            · rw [ite_eq_right h2]
-              exact ihRight hRight acc
-          have hLeftEq : ∀ acc', (if s < lo a then acc'
-              else reportAux left lo hi acc') =
-              left.toList.filter (fun p => inBox lo hi p) ++ acc' := by
-            intro acc'
-            by_cases h1 : s < lo a
-            · rw [ite_eq_left h1]
-              rw [filter_inBox_eq_nil (xs := left.toList) ?_]
-              · rfl
-              · intro p hp hpBox
-                have hpa := hL p hp
-                have hbox := hpBox a
-                omega
-            · rw [ite_eq_right h1]
-              exact ihLeft hLeft acc'
           show reportAux (.node a s left right) lo hi acc = _
           rw [reportAux]
-          simp only [hRightEq]
-          rw [hLeftEq]
+          simp only [reportAux_ite_eq_filter_append (ihRight hRight)
+              (fun h2 p hp => Or.inr (lt_of_lt_of_le h2 (hR p hp)))]
+          rw [reportAux_ite_eq_filter_append (ihLeft hLeft)
+              (fun h1 p hp => Or.inl (lt_of_le_of_lt (hL p hp) h1))]
           simp [List.filter_append, List.append_assoc]
 
 /-- **Correctness of the kd-tree range report.** For every valid kd-tree $t$ over

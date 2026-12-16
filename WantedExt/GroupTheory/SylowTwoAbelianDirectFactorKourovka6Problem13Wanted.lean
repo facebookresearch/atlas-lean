@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SylowTwoAbelianDirectFactorKourovka6Problem13Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.13 (A. S.
-Kondratiev). UnsolvedMath record UM-00700360 (`KOU-6.13`), dataset ulamai/UnsolvedMath v1.8.0.
+Kondratiev). UnsolvedMath record UM-00700360 (`KOU-6.13`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `P = A × B` is an internal direct product: `A ⊔ B = P`, `A ∩ B = 1`, and `A`, `B` commute
 elementwise; `A` is non-trivial and abelian and `P` is non-abelian. Simple is Mathlib's

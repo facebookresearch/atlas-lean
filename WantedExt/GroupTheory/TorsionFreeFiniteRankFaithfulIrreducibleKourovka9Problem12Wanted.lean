@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.TorsionFreeFiniteRankFaithfulIrreducibleKourovk
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.12 (D. I.
-Zaitsev). UnsolvedMath record UM-00700547 (`KOU-9.12`), dataset ulamai/UnsolvedMath v1.8.0.
+Zaitsev). UnsolvedMath record UM-00700547 (`KOU-9.12`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Torsion-free is `∀ g, g ≠ 1 → ¬ IsOfFinOrder g`. "Finite rank" in this (soluble) context is finite
 Prüfer (special) rank, the 1.23 entry's `HasFiniteRank`: there is `r` such that every finitely

@@ -84,25 +84,23 @@ instance (L : ℕ) (y : Site d) : Decidable (bc73_onSublattice L y) := by
 
 /-! ## B. Results -/
 
+/-- If `2L + 1` divides every coordinate of `y - y'` and `y ≠ y'`, then some coordinate of
+`y - y'` has absolute value greater than `2L`. -/
+private lemma bc73_far_of_dvd_sub {L : ℕ} {y y' : Site d}
+    (hdvd : ∀ i, (2 * L + 1 : ℤ) ∣ (y - y') i) (hne : y ≠ y') :
+    ∃ i, 2 * L < ((y - y') i).natAbs := by
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
+  refine ⟨i, ?_⟩
+  have hnz : (y - y') i ≠ 0 := by rw [Pi.sub_apply]; exact sub_ne_zero.mpr hi
+  have hdvd' : ((2 * L + 1 : ℕ) : ℤ) ∣ (y - y') i := by exact_mod_cast hdvd i
+  have hge : 2 * L + 1 ≤ ((y - y') i).natAbs := by
+    simpa only [Int.natAbs_natCast] using (Int.natAbs_le_of_dvd_ne_zero hdvd' hnz)
+  omega
+
 lemma bc73_far_of_onSublattice {L : ℕ} {y y' : Site d}
     (hy : bc73_onSublattice L y) (hy' : bc73_onSublattice L y') (hne : y ≠ y') :
-    ∃ i, 2 * L < ((y - y') i).natAbs := by
-  obtain ⟨i, hi⟩ : ∃ i, y i ≠ y' i := by
-    by_contra h
-    simp only [not_exists, not_not] at h
-    exact hne (funext h)
-  refine ⟨i, ?_⟩
-  have hdvd : (2 * L + 1 : ℤ) ∣ (y - y') i := by
-    rw [Pi.sub_apply]; exact dvd_sub (hy i) (hy' i)
-  have hnz : (y - y') i ≠ 0 := by rw [Pi.sub_apply]; exact sub_ne_zero.mpr hi
-  have hpos : (0 : ℤ) < 2 * L + 1 := by positivity
-  have hge : (2 * L + 1 : ℤ) ≤ |(y - y') i| := by
-    have hdvdabs : (2 * L + 1 : ℤ) ∣ |(y - y') i| := (dvd_abs _ _).mpr hdvd
-    exact Int.le_of_dvd (abs_pos.mpr hnz) hdvdabs
-  have hge' : (2 * L + 1 : ℤ) ≤ ((y - y') i).natAbs := by
-    rwa [Int.abs_eq_natAbs] at hge
-  have : (2 * L + 1 : ℕ) ≤ ((y - y') i).natAbs := by exact_mod_cast hge'
-  omega
+    ∃ i, 2 * L < ((y - y') i).natAbs :=
+  bc73_far_of_dvd_sub (fun i => by rw [Pi.sub_apply]; exact dvd_sub (hy i) (hy' i)) hne
 
 lemma bc73_sublattice_boxes_disjoint {L : ℕ} {y y' : Site d}
     (hy : bc73_onSublattice L y) (hy' : bc73_onSublattice L y') (hne : y ≠ y') :
@@ -137,29 +135,17 @@ def bc73_resVec (L : ℕ) (y : Site d) : Fin d → Fin (2 * L + 1) :=
 lemma bc73_far_of_sameResidue {L : ℕ} {y y' : Site d}
     (hres : bc73_resVec L y = bc73_resVec L y') (hne : y ≠ y') :
     ∃ i, 2 * L < ((y - y') i).natAbs := by
-  obtain ⟨i, hi⟩ : ∃ i, y i ≠ y' i := by
-    by_contra h; simp only [not_exists, not_not] at h; exact hne (funext h)
-  refine ⟨i, ?_⟩
-  have hposZ : (0 : ℤ) < 2 * L + 1 := by positivity
+  refine bc73_far_of_dvd_sub (fun i => ?_) hne
   have hresi : (y i % (2 * L + 1 : ℤ)).toNat = (y' i % (2 * L + 1 : ℤ)).toNat := by
     have := congrArg (fun f => (f i).val) hres
     simpa [bc73_resVec] using this
   have hnn1 : 0 ≤ y i % (2 * L + 1 : ℤ) := Int.emod_nonneg _ (by positivity)
   have hnn2 : 0 ≤ y' i % (2 * L + 1 : ℤ) := Int.emod_nonneg _ (by positivity)
-  have hemodeq : y i % (2 * L + 1 : ℤ) = y' i % (2 * L + 1 : ℤ) := by
-    have : (y i % (2 * L + 1 : ℤ)).toNat = (y' i % (2 * L + 1 : ℤ)).toNat := hresi
-    omega
-  have hdvd : (2 * L + 1 : ℤ) ∣ (y - y') i := by
-    rw [Pi.sub_apply]
-    have hmodeq : (y i - y' i) % (2 * L + 1 : ℤ) = 0 := by
-      rw [Int.sub_emod, hemodeq, sub_self, Int.zero_emod]
-    exact Int.dvd_of_emod_eq_zero hmodeq
-  have hnz : (y - y') i ≠ 0 := by rw [Pi.sub_apply]; exact sub_ne_zero.mpr hi
-  have hdvdabs : (2 * L + 1 : ℤ) ∣ |(y - y') i| := (dvd_abs _ _).mpr hdvd
-  have hge : (2 * L + 1 : ℤ) ≤ |(y - y') i| := Int.le_of_dvd (abs_pos.mpr hnz) hdvdabs
-  have hge' : (2 * L + 1 : ℤ) ≤ ((y - y') i).natAbs := by rwa [Int.abs_eq_natAbs] at hge
-  have : (2 * L + 1 : ℕ) ≤ ((y - y') i).natAbs := by exact_mod_cast hge'
-  omega
+  have hemodeq : y i % (2 * L + 1 : ℤ) = y' i % (2 * L + 1 : ℤ) := by omega
+  rw [Pi.sub_apply]
+  have hmodeq : (y i - y' i) % (2 * L + 1 : ℤ) = 0 := by
+    rw [Int.sub_emod, hemodeq, sub_self, Int.zero_emod]
+  exact Int.dvd_of_emod_eq_zero hmodeq
 
 lemma bc73_sameResidue_boxes_disjoint {L : ℕ} {y y' : Site d}
     (hres : bc73_resVec L y = bc73_resVec L y') (hne : y ≠ y') :

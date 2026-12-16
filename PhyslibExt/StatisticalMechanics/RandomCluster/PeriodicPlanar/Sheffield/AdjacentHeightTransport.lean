@@ -110,15 +110,19 @@ lemma PeriodicPlaneEmbedding.adjacentHeightVerticalCrossing_transport_tendsto_on
     have hstepReal : (0 : Real) <= step n := by exact_mod_cast hstep n
     exact (hconnector n).trans
       (E.rectVertices_mono le_rfl le_rfl le_rfl (by linarith))
-  have hcurrent : Tendsto (fun n => mu.real
-      (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-        (Lz n) (Rz n))) atTop (nhds 0) := by
-    apply squeeze_zero (fun _ => measureReal_nonneg) _ hmergeCurrent
-    intro n
-    simpa only [Lz, Rz] using
-      E.translated_rectanglePairMergeErrorUnion_measureReal_le
-        mu hTI (z n) (a n) (b n) (c n) (d n)
-          (L n) (R n) (radius n) (hconnector n)
+  have htranslatedMerge (d' : Nat -> Real) (R' : Nat -> Finset V)
+      (hbox : forall n, (P.shift (z n) ''
+        (P.orbitBox (P.bufferedRadius (radius n)) : Set V)) <=
+        E.rectVertices (a n) (b n) (c n) (d' n))
+      (hbase : Tendsto (fun n => mu.real
+        (P.pairMergeErrorUnion (L n) (R' n) (radius n))) atTop (nhds 0)) :
+      Tendsto (fun n => mu.real
+        (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d' n)
+          (Lz n) ((R' n).image (P.shift (z n))))) atTop (nhds 0) :=
+    squeeze_zero (fun _ => measureReal_nonneg)
+      (fun n => E.translated_rectanglePairMergeErrorUnion_measureReal_le
+        mu hTI (z n) (a n) (b n) (c n) (d' n) (L n) (R' n) (radius n) (hbox n))
+      hbase
   have hsuccessorEq (n : Nat) :
       U n = (Rstep n).image (P.shift (z n)) := by
     simp only [U, Rz, Rstep, Finset.image_image]
@@ -129,22 +133,12 @@ lemma PeriodicPlaneEmbedding.adjacentHeightVerticalCrossing_transport_tendsto_on
     rw [<- P.shift_add, <- P.shift_add]
     congr 2
     abel
-  have hsuccessorBase : Tendsto (fun n => mu.real
-      (E.rectanglePairMergeErrorUnion
-        (a n) (b n) (c n) (d n + step n)
-        ((L n).image (P.shift (z n)))
-        ((Rstep n).image (P.shift (z n))))) atTop (nhds 0) := by
-    apply squeeze_zero (fun _ => measureReal_nonneg) _ hmergeSuccessor
-    intro n
-    simpa only [Rstep] using
-      E.translated_rectanglePairMergeErrorUnion_measureReal_le
-        mu hTI (z n) (a n) (b n) (c n) (d n + step n)
-          (L n) (Rstep n) (radius n) (hconnectorSuccessor n)
   have hsuccessor : Tendsto (fun n => mu.real
       (E.rectanglePairMergeErrorUnion
         (a n) (b n) (c n) (d n + step n) (Lz n) (U n)))
       atTop (nhds 0) := by
-    apply hsuccessorBase.congr'
+    apply (htranslatedMerge (fun n => d n + step n) Rstep
+      hconnectorSuccessor hmergeSuccessor).congr'
     filter_upwards [] with n
     rw [hsuccessorEq n]
   let A : Nat -> Real := fun n => mu.real
@@ -170,8 +164,8 @@ lemma PeriodicPlaneEmbedding.adjacentHeightVerticalCrossing_transport_tendsto_on
       simp [Rz]
     dsimp only [H]
     rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
-  have hM0 : Tendsto M0 atTop (nhds 0) := by
-    simpa only [M0] using hcurrent
+  have hM0 : Tendsto M0 atTop (nhds 0) :=
+    htranslatedMerge d R hconnector hmergeCurrent
   have hM1 : Tendsto M1 atTop (nhds 0) := by
     simpa only [M1] using hsuccessor
   let lower : Nat -> Real := fun n =>

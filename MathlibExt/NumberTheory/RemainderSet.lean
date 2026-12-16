@@ -149,6 +149,21 @@ private theorem remainderSet_succ_subset (n : ℕ) (T : Finset ℕ)
       rw [hn, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
   · rwa [Nat.sub_add_cancel hj0]
 
+/-- Removing a subset `T ⊆ s`, shifting the rest up by one and adding `0` gives a set with
+`|s| + 1 - |T|` elements. -/
+private theorem card_insert_zero_image_succ_sdiff {s T : Finset ℕ} (hT : T ⊆ s) :
+    (insert 0 ((s \ T).image (· + 1))).card + T.card = s.card + 1 := by
+  rw [Finset.card_insert_of_notMem (by simp),
+    Finset.card_image_of_injective _ (add_left_injective 1), add_right_comm,
+    Finset.card_sdiff_add_card_eq_card hT]
+
+/-- If `x + 1 ∣ n + 1`, then the map `x ↦ (n + 1)/(x + 1) - 1` sends `x` back to itself
+when applied twice. -/
+private theorem div_sub_one_div_sub_one {n x : ℕ} (h : x + 1 ∣ n + 1) :
+    (n + 1) / ((n + 1) / (x + 1) - 1 + 1) - 1 = x := by
+  have hpos : 0 < (n + 1) / (x + 1) := Nat.div_pos (Nat.le_of_dvd (by omega) h) (by omega)
+  rw [Nat.sub_add_cancel hpos, Nat.div_div_self h (by omega), Nat.add_sub_cancel]
+
 /-- **The drop criterion.** If `P` is a finite set of primes `p` with `p + 1 ∣ n + 1` such that
 `(n + 1)/(p + 1)` has no prime factor below `p`, then `s(n + 1) + |P| ≤ s(n) + 1`. -/
 private theorem remainderCount_succ_add_card_le {n : ℕ} (P : Finset ℕ)
@@ -159,15 +174,8 @@ private theorem remainderCount_succ_add_card_le {n : ℕ} (P : Finset ℕ)
   obtain ⟨T, hT⟩ : ∃ T, T = P.image (fun p => (n + 1) / (p + 1) - 1) := ⟨_, rfl⟩
   have hTcard : T.card = P.card := by
     rw [hT]
-    refine Finset.card_image_of_injOn fun p hp p' hp' h => ?_
-    have h' : (n + 1) / (p + 1) = (n + 1) / (p' + 1) := by
-      have := hpos p hp
-      have := hpos p' hp'
-      omega
-    have e1 := Nat.div_div_self (hP p hp).2.1 (by omega)
-    have e2 := Nat.div_div_self (hP p' hp').2.1 (by omega)
-    rw [h', e2] at e1
-    omega
+    exact Finset.card_image_of_injOn (Set.LeftInvOn.injOn (f₁' := fun p => (n + 1) / (p + 1) - 1)
+      fun p hp => div_sub_one_div_sub_one (hP p hp).2.1)
   have hTsub : T ⊆ remainderSet n := by
     intro r hr
     rw [hT] at hr
@@ -180,9 +188,7 @@ private theorem remainderCount_succ_add_card_le {n : ℕ} (P : Finset ℕ)
     rw [Nat.sub_add_cancel (hpos p hp)]
     exact div_notMem_remainderSet_succ (hP p hp).1 (hP p hp).2.1 (hP p hp).2.2
   have h1 := Finset.card_le_card (remainderSet_succ_subset n T hTnot)
-  have h2 := Finset.card_insert_le 0 ((remainderSet n \ T).image (· + 1))
-  have h3 := Finset.card_image_le (s := remainderSet n \ T) (f := (· + 1))
-  have h4 := Finset.card_sdiff_add_card_eq_card hTsub
+  have h2 := card_insert_zero_image_succ_sdiff hTsub
   unfold remainderCount
   omega
 
@@ -304,17 +310,9 @@ private theorem remainderCount_succ_add_card_lost {n : ℕ} (hn : 1 ≤ n) :
     ext r
     simp only [lost, Finset.mem_filter, Finset.mem_sdiff]
     tauto
-  have hzero : 0 ∉ ((remainderSet n \ lost).image (· + 1)) := by
-    rw [Finset.mem_image]
-    rintro ⟨r, -, hr⟩
-    omega
-  have hcard := Finset.card_sdiff_add_card_eq_card
-    (Finset.filter_subset (fun r => r + 1 ∉ remainderSet (n + 1)) (remainderSet n))
   change (remainderSet (n + 1)).card + lost.card = (remainderSet n).card + 1
-  rw [remainderSet_succ_eq_shift hn, hshift, Finset.card_insert_of_notMem hzero,
-    Finset.card_image_of_injOn (fun _ _ _ _ h => Nat.add_right_cancel h)]
-  change (remainderSet n \ lost).card + lost.card = _ at hcard
-  omega
+  rw [remainderSet_succ_eq_shift hn, hshift]
+  exact card_insert_zero_image_succ_sdiff (Finset.filter_subset _ _)
 
 /-- A lost remainder determines an odd candidate prime or the single exception `2`.
 The zero in the successor remainder set absorbs that exception in the count bound. -/
@@ -343,13 +341,8 @@ private theorem remainderCount_le_succ_add_card_oddDropPrimes {n : ℕ} (hn : 1 
         have hp2 := hp.two_le
         refine mem_oddDropPrimes.2 ⟨by omega, hp, ⟨r + 1, heq⟩, fun q hq hqd => hfac q hq ?_⟩
         rwa [heq, Nat.mul_div_cancel_left _ (by omega)] at hqd
-    · intro r hr r' hr' he
-      have e := (hdata r hr).2.1
-      have e' := (hdata r' hr').2.1
-      rw [he] at e
-      have hmul := e.symm.trans e'
-      have hcancel := Nat.eq_of_mul_eq_mul_left (by omega) hmul
-      omega
+    · exact Set.LeftInvOn.injOn (f₁' := f) fun r hr =>
+        div_sub_one_div_sub_one (Dvd.intro_left (f r + 1) (hdata r hr).2.1.symm)
   have hcount := remainderCount_succ_add_card_lost hn
   change remainderCount (n + 1) + lost.card = remainderCount n + 1 at hcount
   have hinsert := Finset.card_insert_le 2 (oddDropPrimes n)

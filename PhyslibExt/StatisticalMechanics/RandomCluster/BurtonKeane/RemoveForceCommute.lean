@@ -56,17 +56,6 @@ variable {d : ℕ}
 
 /-! ## A. Results -/
 
-lemma bc8_removeSite_forceOpen_comm
-    (F : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
-    (hF : ∀ e ∈ F, (0 : Site d) ∈ e) :
-    removeSite (0 : Site d) (forceOpenFinset F ω) = removeSite (0 : Site d) ω := by
-  funext e
-  by_cases h0 : (0 : Site d) ∈ e
-  · rw [removeSite_apply_of_mem h0, removeSite_apply_of_mem h0]
-  · rw [removeSite_apply_of_notMem h0, removeSite_apply_of_notMem h0]
-    have hnF : e ∉ F := fun he => h0 (hF e he)
-    rw [forceOpenFinset_of_notMem hnF]
-
 lemma bc8_removeSite_forceOpen_comm_general
     (x : Site d) (F : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
     (hF : ∀ e ∈ F, x ∈ e) :
@@ -77,6 +66,12 @@ lemma bc8_removeSite_forceOpen_comm_general
   · rw [removeSite_apply_of_notMem hx, removeSite_apply_of_notMem hx]
     have hnF : e ∉ F := fun he => hx (hF e he)
     rw [forceOpenFinset_of_notMem hnF]
+
+lemma bc8_removeSite_forceOpen_comm
+    (F : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))
+    (hF : ∀ e ∈ F, (0 : Site d) ∈ e) :
+    removeSite (0 : Site d) (forceOpenFinset F ω) = removeSite (0 : Site d) ω :=
+  bc8_removeSite_forceOpen_comm_general (0 : Site d) F ω hF
 
 lemma bc8_openSubgraph_forceOpen_eq
     (F : Finset (Sym2 (Site d))) (ω : ConfigSpace (Sym2 (Site d)))

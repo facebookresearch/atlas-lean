@@ -84,18 +84,22 @@ private lemma negProd_succ_coeff (N n : ℕ) :
   rw [negProd, Finset.prod_range_succ]
   exact coeff_mul_one_add _ _ _ _
 
+/-- If every coefficient of `posProd P N` is nonnegative, then so is the term
+`eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0)` that
+`posProd_succ_coeff` adds to the `n`-th coefficient. -/
+private lemma shift_term_nonneg (N n : ℕ) (h : ∀ m, 0 ≤ (posProd P N).coeff m) :
+    0 ≤ eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
+  refine mul_nonneg (eps_nonneg P N) ?_
+  split_ifs
+  · exact h _
+  · exact le_rfl
+
 private lemma posProd_coeff_nonneg (N n : ℕ) : 0 ≤ (posProd P N).coeff n := by
   induction N generalizing n with
   | zero => simp [posProd, Polynomial.coeff_one]; split_ifs <;> omega
   | succ N ih =>
     rw [posProd_succ_coeff]
-    have h1 := ih n
-    have h2 : 0 ≤ (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-      split_ifs
-      · exact ih _
-      · exact le_rfl
-    have := eps_nonneg P N
-    positivity
+    exact add_nonneg (ih n) (shift_term_nonneg P N n ih)
 
 private lemma abs_negProd_coeff_le (N n : ℕ) :
     |(negProd P N).coeff n| ≤ (posProd P N).coeff n := by
@@ -117,32 +121,28 @@ private lemma abs_negProd_coeff_le (N n : ℕ) :
 private lemma posProd_coeff_mono (N n : ℕ) :
     (posProd P N).coeff n ≤ (posProd P (N + 1)).coeff n := by
   rw [posProd_succ_coeff]
-  have h2 : 0 ≤ (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-    split_ifs
-    · exact posProd_coeff_nonneg P _ _
-    · exact le_rfl
-  have := eps_nonneg P N
-  have : 0 ≤ eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-    positivity
-  omega
+  exact le_add_of_nonneg_right (shift_term_nonneg P N n (posProd_coeff_nonneg P N))
+
+/-- For any `c : ℕ → ℤ` and `n ≤ N`, the `n`-th coefficient of
+`∏ i ∈ range N, (1 + C (c i) * X ^ (i + 1))` equals that of the same product over `range n`:
+the factors with `i ≥ n` only affect coefficients of degree greater than `n`. -/
+private lemma coeff_prod_one_add_stable (c : ℕ → ℤ) {n N : ℕ} (h : n ≤ N) :
+    (∏ i ∈ Finset.range N, (1 + Polynomial.C (c i) * Polynomial.X ^ (i + 1))).coeff n =
+      (∏ i ∈ Finset.range n, (1 + Polynomial.C (c i) * Polynomial.X ^ (i + 1))).coeff n := by
+  induction N, h using Nat.le_induction with
+  | base => rfl
+  | succ N hN ih =>
+    have hn : ¬ (N + 1 ≤ n) := by omega
+    rw [Finset.prod_range_succ, coeff_mul_one_add, ih]
+    simp [hn]
 
 private lemma posProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
-    (posProd P N).coeff n = (posProd P n).coeff n := by
-  induction N, h using Nat.le_induction with
-  | base => rfl
-  | succ N hN ih =>
-    have hn : ¬ (N + 1 ≤ n) := by omega
-    rw [posProd_succ_coeff, ih]
-    simp [hn]
+    (posProd P N).coeff n = (posProd P n).coeff n :=
+  coeff_prod_one_add_stable (fun i => eps P i) h
 
 private lemma negProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
-    (negProd P N).coeff n = (negProd P n).coeff n := by
-  induction N, h using Nat.le_induction with
-  | base => rfl
-  | succ N hN ih =>
-    have hn : ¬ (N + 1 ≤ n) := by omega
-    rw [negProd_succ_coeff, ih]
-    simp [hn]
+    (negProd P N).coeff n = (negProd P n).coeff n :=
+  coeff_prod_one_add_stable (fun i => -eps P i) h
 
 /-- The uniform bound on the coefficients of the partial products. -/
 private noncomputable def bnd (n : ℕ) : ℤ := (posProd P n).coeff n
@@ -180,9 +180,7 @@ private lemma eval₂_posFac (A : Type*) [CommRing A] (x : A) (i : ℕ) :
 private lemma eval₂_negProd (N : ℕ) (q : ℂ) :
     (negProd P N).eval₂ (Int.castRingHom ℂ) q =
       ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1)) := by
-  rw [negProd]
-  change Polynomial.eval₂RingHom (Int.castRingHom ℂ) q _ = _
-  rw [map_prod]
+  rw [negProd, Polynomial.eval₂_finsetProd]
   exact Finset.prod_congr rfl fun i _ => eval₂_negFac P ℂ q i
 
 private lemma summable_bnd_mul {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
@@ -213,10 +211,8 @@ private lemma summable_bnd_mul {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
       (lt_of_lt_of_le (Nat.lt_succ_self p.natDegree) (le_max_right _ _))]
     simp
   have hprod : p.eval₂ (Int.castRingHom ℝ) x =
-      ∏ i ∈ Finset.range M, (posFac P i).eval₂ (Int.castRingHom ℝ) x := by
-    change Polynomial.eval₂RingHom (Int.castRingHom ℝ) x (∏ i ∈ Finset.range M, posFac P i) = _
-    rw [map_prod]
-    rfl
+      ∏ i ∈ Finset.range M, (posFac P i).eval₂ (Int.castRingHom ℝ) x :=
+    Polynomial.eval₂_finsetProd (Int.castRingHom ℝ) (Finset.range M) (posFac P) x
   rw [hev, hprod]
   calc ∏ i ∈ Finset.range M, (posFac P i).eval₂ (Int.castRingHom ℝ) x
       ≤ ∏ i ∈ Finset.range M, Real.exp (x ^ (i + 1)) := by

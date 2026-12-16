@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Equiv.Defs
-public import Mathlib.Order.Defs.Unbundled
+public import CSLibExt.Complexity.NPComplete.ComparabilityGraphDimensionRecognitionDefs
 
 @[expose] public section
 
@@ -70,46 +66,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev ComparabilityGraphDimensionRecognitionInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : ComparabilityGraphDimensionRecognitionInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `0, …, n - 1` (no
-duplicate edges in either orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : ComparabilityGraphDimensionRecognitionInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
-
-/-- The order `r` on `Fin n` has dimension at most `d`: there are `k ≤ d` linear orderings of the
-elements (`σ j` gives each element its position in the `j`-th ordering) such that `r u v` holds
-if and only if `u` precedes `v` in each of them. -/
-def HasDimensionAtMost {n : ℕ} (r : Fin n → Fin n → Prop) (d : ℕ) : Prop :=
-  ∃ k ≤ d, ∃ σ : Fin k → Equiv.Perm (Fin n), ∀ u v : Fin n, r u v ↔ ∀ j : Fin k, σ j u < σ j v
-
-/-- `H` is the comparability graph of a poset of dimension at most `d`: some strict partial order
-`r` on the vertices (Mathlib's `IsStrictOrder`) makes two vertices adjacent exactly when they are
-comparable under `r`, and `r` has dimension at most `d`. -/
-def IsComparabilityGraphOfDimensionAtMost {n : ℕ} (H : SimpleGraph (Fin n)) (d : ℕ) : Prop :=
-  ∃ r : Fin n → Fin n → Prop, IsStrictOrder (Fin n) r ∧
-    (∀ u v, H.Adj u v ↔ r u v ∨ r v u) ∧ HasDimensionAtMost r d
-
-/-- The graph of the instance is the comparability graph of a poset of dimension at most `d`. -/
-def ComparabilityGraphDimensionRecognitionFeasible (d : ℕ)
-    (i : ComparabilityGraphDimensionRecognitionInstance) : Prop :=
-  IsComparabilityGraphOfDimensionAtMost (Graph i) d
-
-open Classical in
-/-- RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-`d` POSETS as a decision problem over
-bitstrings. -/
-noncomputable def comparabilityGraphDimensionRecognitionDec (d : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ComparabilityGraphDimensionRecognitionInstance) x with
-  | some i => decide (WellFormed i ∧ ComparabilityGraphDimensionRecognitionFeasible d i)
-  | none => false
-
 /-- **RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d belongs to NP for every
 fixed d ≥ 3.** A yes-instance has a polynomially bounded certificate checkable in polynomial
 time. -/
@@ -119,8 +75,10 @@ public theorem_wanted comparabilityGraphDimensionRecognition_mem_NP (d : ℕ) (_
 /-- **SAT reduces to RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d, for every
 fixed d ≥ 3.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Yannakakis (1982); Trotter, Moore and Sumner (1976); ISGCI
-gc_907. -/
+For the underlying NP-hardness result: Yannakakis (1982) (abstract: deciding whether a partial order
+has dimension 3 is NP-complete); per ISGCI, class gc_907 (comparability graphs of dimension $d$
+posets), Recognition is NP-complete (class references: Yannakakis 1982; Trotter 1992). The
+comparability-graph form and the cases $d \ge 4$ are derived from these. -/
 public theorem_wanted satDec_polyManyOneRed_comparabilityGraphDimensionRecognition (d : ℕ)
     (_hd : 3 ≤ d) :
     Cslib.Complexity.PolyManyOneRed

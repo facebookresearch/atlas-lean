@@ -21,16 +21,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+public import CSLibExt.Complexity.NPComplete.EqualProcessingTimeReleaseWeightedTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.EqualProcessingTimeReleaseWeightedTardiness
-
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
 
 /-!
 # EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (1|p_i=p;r_i|Σw_iT_i) is NP-complete
@@ -66,50 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the common processing time `p`, the jobs, job `j` being the `j`-th triple
-`(r_j, d_j, w_j)` of release date, due date and weight, and the bound `K`. -/
-abbrev EqualProcessingTimeReleaseWeightedTardinessInstance := ℕ × List (ℕ × ℕ × ℕ) × ℕ
-
-/-- The jobs of the instance, `Fin N` for `N` listed triples. -/
-abbrev Job (i : EqualProcessingTimeReleaseWeightedTardinessInstance) : Type :=
-  Fin i.2.1.length
-
-/-- The release date `r_j` of job `j`. -/
-def release (i : EqualProcessingTimeReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.2.1.get j).1
-
-/-- The due date `d_j` of job `j`. -/
-def dueDate (i : EqualProcessingTimeReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.2.1.get j).2.1
-
-/-- The weight `w_j` of job `j`. -/
-def weight (i : EqualProcessingTimeReleaseWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.2.1.get j).2.2
-
-/-- Well-formedness of an instance: the common processing time `p` and every weight are
-positive. -/
-def WellFormed (i : EqualProcessingTimeReleaseWeightedTardinessInstance) : Prop :=
-  0 < i.1 ∧ ∀ x ∈ i.2.1, 0 < x.2.2
-
-/-- Some one-processor schedule with every processing time equal to `p` starts every job no
-earlier than its release date and has total weighted tardiness
-`∑_j w_j (s_j + p - d_j)` (truncated subtraction) at most `K`. -/
-def EqualProcessingTimeReleaseWeightedTardinessFeasible
-    (i : EqualProcessingTimeReleaseWeightedTardinessInstance) : Prop :=
-  ∃ s : Job i → ℕ, IsOneProcessorSchedule (fun _ => i.1) s ∧
-    (∀ j, release i j ≤ s j) ∧
-    ∑ j, weight i j * (s j + i.1 - dueDate i j) ≤ i.2.2
-
-open Classical in
-/-- EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES as a decision problem over
-bitstrings. -/
-noncomputable def equalProcessingTimeReleaseWeightedTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EqualProcessingTimeReleaseWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ EqualProcessingTimeReleaseWeightedTardinessFeasible i)
-  | none => false
 
 /-- **EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`) belongs
 to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

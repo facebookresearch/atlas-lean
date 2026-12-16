@@ -166,6 +166,20 @@ private theorem mem_interior_consumptionSet_of_pos {L : Type*} [Finite L] {z : L
   have hsub2 := interior_maximal hsub hopen
   exact hsub2 hmem
 
+open Filter Topology in
+/-- Let `f` be continuous within `S` at `z` with `c < f z`, and let `γ : ℝ → E` be continuous
+at `0` with `γ 0 = z` and `γ t ∈ S` for all `t ∈ (0, 1]`. Then `c < f (γ t)` for some
+`t ∈ (0, 1]`. -/
+private theorem exists_mem_Ioc_lt_along_path {E : Type*} [TopologicalSpace E] {f : E → ℝ}
+    {S : Set E} {γ : ℝ → E} {z : E} {c : ℝ} (hf : ContinuousWithinAt f S z) (hc : c < f z)
+    (hγ : ContinuousAt γ 0) (hγ0 : γ 0 = z) (hS : ∀ t ∈ Set.Ioc (0 : ℝ) 1, γ t ∈ S) :
+    ∃ t ∈ Set.Ioc (0 : ℝ) 1, c < f (γ t) := by
+  have hIoc : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Set.Ioc (0 : ℝ) 1 := Ioc_mem_nhdsGT one_pos
+  have hγS : Tendsto γ (𝓝[>] 0) (𝓝[S] z) :=
+    tendsto_nhdsWithin_iff.mpr
+      ⟨hγ0 ▸ hγ.tendsto.mono_left nhdsWithin_le_nhds, hIoc.mono hS⟩
+  exact (hIoc.and (hγS.eventually (hf.eventually_const_lt hc))).exists
+
 /-- Supporting prices for a Pareto optimum (MWG Prop. 16.D.1, exchange economy, with continuous
 utilities): a Pareto optimal allocation of an exchange economy with continuous, quasiconcave,
 locally nonsatiated utilities on `ℝ^L_+` has a nonzero price vector satisfying the
@@ -210,63 +224,35 @@ theorem exists_isQuasiSupportingPrice {I L : Type*} [Fintype I] [Fintype L]
     have hVint : ∀ i, (interior (V i)).Nonempty := by
       intro i
       obtain ⟨z₀, hz₀X, hutil₀⟩ := hVne i
-      -- continuity at z₀ gives δ₀ keeping utility above u i (x i)
-      have hwithin₀ : ContinuousWithinAt (u i) (consumptionSet L) z₀ :=
-        (hcont i).continuousWithinAt hz₀X
-      have hgap₀ : (0 : ℝ) < u i z₀ - u i (x i) := sub_pos.mpr hutil₀
-      obtain ⟨δ₀, hδ₀pos, hδ₀⟩ := (Metric.continuousWithinAt_iff.mp hwithin₀)
-        ((u i z₀ - u i (x i)) / 2) (by linarith)
-      have hutil_close₀ : ∀ w ∈ consumptionSet L, dist w z₀ < δ₀ → u i (x i) < u i w := by
-        intro w hwX hdist
-        have hclose := hδ₀ hwX hdist
-        rw [Real.dist_eq] at hclose
-        have habs := abs_lt.mp hclose
-        linarith
       -- path y δ = z₀ + δ • 1, continuous, y 0 = z₀
       set y : ℝ → (L → ℝ) := fun δ => z₀ + δ • 1 with hy_def
       have hy_cont : Continuous y := by
         unfold y
         exact continuous_const.add (continuous_id.smul continuous_const)
       have hy0 : y 0 = z₀ := by simp [y]
-      obtain ⟨δ₁, hδ₁pos, hδ₁⟩ := (Metric.continuousAt_iff.mp hy_cont.continuousAt) δ₀ hδ₀pos
-      set δstar : ℝ := min (δ₁ / 2) (1 / 2) with hδstar_def
-      have hδstar_pos : (0 : ℝ) < δstar := lt_min_iff.mpr ⟨by linarith, by norm_num⟩
-      have hδstar_lt : dist δstar (0 : ℝ) < δ₁ := by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hδstar_pos]
-        have : δstar ≤ δ₁ / 2 := by rw [hδstar_def]; exact min_le_left _ _
-        linarith
-      have hdist_star : dist (y δstar) z₀ < δ₀ := by
-        have := hδ₁ hδstar_lt
-        rwa [hy0] at this
-      -- y* has all coordinates strictly positive
-      have hy_pos : ∀ l, 0 < (y δstar) l := by
-        intro l
-        have hyl : (y δstar) l = z₀ l + δstar := by
+      -- y δ has all coordinates strictly positive for δ > 0
+      have hy_pos : ∀ δ > 0, ∀ l, 0 < (y δ) l := by
+        intro δ hδ l
+        have hyl : (y δ) l = z₀ l + δ := by
           simp [y, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_one]
         rw [hyl]
         have hz0 := hz₀X l
         linarith
-      have hyX : y δstar ∈ consumptionSet L := fun l => le_of_lt (hy_pos l)
-      have hutil_star : u i (x i) < u i (y δstar) := hutil_close₀ _ hyX hdist_star
+      have hyX : ∀ δ > 0, y δ ∈ consumptionSet L := fun δ hδ l => le_of_lt (hy_pos δ hδ l)
+      -- continuity of u i along y gives δstar > 0 keeping utility above u i (x i)
+      obtain ⟨δstar, hδstar, hutil_star⟩ :=
+        exists_mem_Ioc_lt_along_path ((hcont i).continuousWithinAt hz₀X) hutil₀
+          hy_cont.continuousAt hy0 (fun δ hδ => hyX δ hδ.1)
       have hy_interior_X : y δstar ∈ interior (consumptionSet L) :=
-        mem_interior_consumptionSet_of_pos hy_pos
+        mem_interior_consumptionSet_of_pos (hy_pos δstar hδstar.1)
       -- ball inside X
       have hX_nhds : consumptionSet L ∈ nhds (y δstar) :=
         mem_interior_iff_mem_nhds.mp hy_interior_X
       obtain ⟨r₁, hr₁pos, hr₁sub⟩ := Metric.mem_nhds_iff.mp hX_nhds
       -- continuity at y* gives r₂ keeping utility above
-      have hwithin_star : ContinuousWithinAt (u i) (consumptionSet L) (y δstar) :=
-        (hcont i).continuousWithinAt hyX
-      have hgap_star : (0 : ℝ) < u i (y δstar) - u i (x i) := sub_pos.mpr hutil_star
-      obtain ⟨r₂, hr₂pos, hr₂⟩ := (Metric.continuousWithinAt_iff.mp hwithin_star)
-        ((u i (y δstar) - u i (x i)) / 2) (by linarith)
-      have hutil_close_star :
-          ∀ w ∈ consumptionSet L, dist w (y δstar) < r₂ → u i (x i) < u i w := by
-        intro w hwX hdist
-        have hclose := hr₂ hwX hdist
-        rw [Real.dist_eq] at hclose
-        have habs := abs_lt.mp hclose
-        linarith
+      obtain ⟨r₂, hr₂pos, hutil_close_star⟩ := Metric.eventually_nhds_iff.mp
+        (eventually_nhdsWithin_iff.mp
+          (((hcont i).continuousWithinAt (hyX δstar hδstar.1)).eventually_const_lt hutil_star))
       set r : ℝ := min r₁ r₂ with hr_def
       have hr_pos : (0 : ℝ) < r := lt_min_iff.mpr ⟨hr₁pos, hr₂pos⟩
       have hball_sub : Metric.ball (y δstar) r ⊆ V i := by
@@ -278,7 +264,7 @@ theorem exists_isQuasiSupportingPrice {I L : Type*} [Fintype I] [Fintype L]
         have hw2 : dist w (y δstar) < r₂ := lt_of_lt_of_le hw hr_le2
         have hw_ball1 : w ∈ Metric.ball (y δstar) r₁ := Metric.mem_ball.mpr hw1
         have hwX : w ∈ consumptionSet L := hr₁sub hw_ball1
-        exact ⟨hwX, hutil_close_star w hwX hw2⟩
+        exact ⟨hwX, hutil_close_star hw2 hwX⟩
       have hball_open : IsOpen (Metric.ball (y δstar) r) := Metric.isOpen_ball
       have hball_interior := interior_maximal hball_sub hball_open
       have hmem : y δstar ∈ Metric.ball (y δstar) r := Metric.mem_ball_self hr_pos
@@ -534,11 +520,11 @@ theorem isBudgetOptimal_of_cheaper {I L : Type*} [Fintype L]
     · exact continuous_id.smul continuous_const
   have h0 : h 0 = z := by
     simp [h]
-  have hmem : ∀ t ∈ Set.Icc (0 : ℝ) 1, h t ∈ consumptionSet L := by
+  have hmem : ∀ t ∈ Set.Ioc (0 : ℝ) 1, h t ∈ consumptionSet L := by
     intro t ht
     have hX := consumptionSet_convex L
     have ha : (0 : ℝ) ≤ 1 - t := sub_nonneg.mpr ht.2
-    have hb : (0 : ℝ) ≤ t := ht.1
+    have hb : (0 : ℝ) ≤ t := le_of_lt ht.1
     have hab : (1 - t) + t = 1 := by ring
     have := hX hzX hcX ha hb hab
     simpa [h] using this
@@ -556,32 +542,9 @@ theorem isBudgetOptimal_of_cheaper {I L : Type*} [Fintype L]
       mul_lt_mul_of_pos_left hc_lt ht.1
     have heq : (1 - t) * value p (x i) + t * value p (x i) = value p (x i) := by ring
     linarith
-  have hwithin : ContinuousWithinAt (u i) (consumptionSet L) z :=
-    (hcont i).continuousWithinAt hzX
-  have hgap : (0 : ℝ) < u i z - u i (x i) := sub_pos.mpr hnge
-  obtain ⟨δ, hδpos, hδ⟩ :=
-    (Metric.continuousWithinAt_iff.mp hwithin) ((u i z - u i (x i)) / 2) (by linarith)
-  have hpath_at : ContinuousAt h 0 := hcont_path.continuousAt
-  obtain ⟨δ₁, hδ₁pos, hδ₁⟩ := (Metric.continuousAt_iff.mp hpath_at) δ hδpos
-  set t₀ : ℝ := min (δ₁ / 2) (1 / 2) with ht0_def
-  have ht0_pos : (0 : ℝ) < t₀ := lt_min_iff.mpr ⟨by linarith, by norm_num⟩
-  have ht0_le_half : t₀ ≤ 1 / 2 := by
-    rw [ht0_def]
-    exact min_le_right _ _
-  have ht0_le1 : t₀ ≤ 1 := by linarith
-  have ht0_lt_δ₁ : dist t₀ (0 : ℝ) < δ₁ := by
-    rw [Real.dist_eq, sub_zero, abs_of_pos ht0_pos]
-    have : t₀ ≤ δ₁ / 2 := by rw [ht0_def]; exact min_le_left _ _
-    linarith
-  have hdist : dist (h t₀) (h 0) < δ := hδ₁ ht0_lt_δ₁
-  rw [h0] at hdist
-  have ht0_mem : h t₀ ∈ consumptionSet L := hmem t₀ ⟨le_of_lt ht0_pos, ht0_le1⟩
-  have hclose := hδ ht0_mem hdist
-  rw [Real.dist_eq] at hclose
-  have hutil : u i (x i) < u i (h t₀) := by
-    have habs := abs_lt.mp hclose
-    linarith
-  have ht0_ioc : t₀ ∈ Set.Ioc (0 : ℝ) 1 := ⟨ht0_pos, ht0_le1⟩
+  obtain ⟨t₀, ht0_ioc, hutil⟩ := exists_mem_Ioc_lt_along_path
+    ((hcont i).continuousWithinAt hzX) hnge hcont_path.continuousAt h0 hmem
+  have ht0_mem : h t₀ ∈ consumptionSet L := hmem t₀ ht0_ioc
   have hval_lt : value p (h t₀) < value p (x i) := hcheap_path t₀ ht0_ioc
   have hval_le : value p (x i) ≤ value p (h t₀) := hq i (h t₀) ht0_mem hutil
   linarith

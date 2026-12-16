@@ -50,6 +50,30 @@ example : bhRejections (1 / 10) p3 = {0, 1} := by
 example : (bhRejections (1 / 10) p3).card = 2 := by
   rw [card_bhRejections (by norm_num), bhIndex_p3]
 
+/-- The p-values that BH rejects at `q = 0.1` are at most `0.1`. -/
+example : ∀ i ∈ bhRejections (1 / 10) p3, p3 i ≤ 1 / 10 :=
+  fun _ hi => le_of_mem_bhRejections (by norm_num) hi
+
+/-- The hypothesis `q ≥ 0` of `le_of_mem_bhRejections` is needed: at `q = -1` a single p-value
+`0` is not below the threshold `-1` at `k = 1`, so the step-up index is `0`, whose threshold `0`
+rejects it although `0 > q`. -/
+example : (0 : Fin 1) ∈ bhRejections (-1) (fun _ => 0) ∧ ¬ (0 : ℝ) ≤ -1 := by
+  have h1 : numBelow (fun _ : Fin 1 => (0 : ℝ)) (-1 * ((1 : ℕ) : ℝ) / ((1 : ℕ) : ℝ)) = 0 := by
+    rw [numBelow, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro i _
+    norm_num
+  have h0 : bhIndex (-1) (fun _ : Fin 1 => (0 : ℝ)) = 0 := by
+    have hne : bhIndex (-1) (fun _ : Fin 1 => (0 : ℝ)) ≠ 1 := by
+      intro h
+      have := bhIndex_le_numBelow (-1) (fun _ : Fin 1 => (0 : ℝ))
+      rw [h, h1] at this
+      omega
+    have hle := bhIndex_le (-1) (fun _ : Fin 1 => (0 : ℝ))
+    omega
+  refine ⟨?_, by norm_num⟩
+  simp only [bhRejections, Finset.mem_filter, Finset.mem_univ, true_and, h0]
+  norm_num
+
 /-- Leave-one-out, rejected case: replacing the rejected p-value `p3 0` by `0` keeps the
 index `2`. -/
 example : bhIndex (1 / 10) (Function.update p3 0 0) = 2 := by

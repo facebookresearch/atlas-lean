@@ -21,6 +21,7 @@ public import Mathlib.Analysis.Normed.Group.Continuity
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 public import Mathlib.Topology.Instances.Matrix
+import MathlibExt.LinearAlgebra.Matrix.DotProductNorm
 
 /-!
 # HC0 (Eicker-Huber-White) sandwich estimator consistency
@@ -87,18 +88,6 @@ private lemma abs_apply_le_norm_pi {ι : Type*} [Fintype ι] (v : ι → ℝ) (a
   rw [← Real.norm_eq_abs]
   exact norm_le_pi_norm v a
 
-/-- Crude sup-norm bound for the dot product. -/
-private lemma abs_dotProduct_le_card {ι : Type*} [Fintype ι] (v w : ι → ℝ) :
-    |v ⬝ᵥ w| ≤ (Fintype.card ι : ℝ) * ‖v‖ * ‖w‖ := by
-  show |∑ c, v c * w c| ≤ _
-  calc |∑ c, v c * w c| ≤ ∑ c, |v c * w c| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _c : ι, (‖v‖ * ‖w‖) := Finset.sum_le_sum (fun c _ => by
-        rw [abs_mul]
-        exact mul_le_mul (abs_apply_le_norm_pi v c) (abs_apply_le_norm_pi w c)
-          (abs_nonneg _) (norm_nonneg _))
-    _ = (Fintype.card ι : ℝ) * ‖v‖ * ‖w‖ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
-
 /-- Deterministic entrywise residual bound: replacing oracle errors `u` by
 residuals `u - x ⬝ᵥ δ` moves entry `(a, b)` of the HC0 meat by at most
 `2 * card * ‖δ‖ * (n⁻¹ ∑ ‖x_i‖³ |u_i|) + card² * ‖δ‖² * (n⁻¹ ∑ ‖x_i‖⁴)`. -/
@@ -122,7 +111,7 @@ theorem hc0Meat_entrywise_sub_le {ι : Type*} [Fintype ι]
         + (Fintype.card ι : ℝ) ^ 2 * ‖δ‖ ^ 2 * ‖x i‖ ^ 4 := by
     intro i
     have hd : |(x i) ⬝ᵥ δ| ≤ (Fintype.card ι : ℝ) * ‖x i‖ * ‖δ‖ :=
-      abs_dotProduct_le_card _ _
+      Matrix.abs_dotProduct_le_card_mul_norm_mul_norm _ _
     have hX : |(x i) a * (x i) b| ≤ ‖x i‖ * ‖x i‖ := by
       rw [abs_mul]
       exact mul_le_mul (abs_apply_le_norm_pi _ _) (abs_apply_le_norm_pi _ _)

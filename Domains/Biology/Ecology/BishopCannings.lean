@@ -74,19 +74,23 @@ private lemma mulVec_eq_of_isNash_of_pos {ι : Type*} [Fintype ι] {A : Matrix �
   · exact absurd hp0 hi.ne'
   · exact sub_eq_zero.1 hsub0
 
+/-- If every pure strategy `i` in the support of `v` (`v i ≠ 0`) earns the same payoff
+`(A *ᵥ p) i = c` against `p`, then `v ⬝ᵥ (A *ᵥ p) = (∑ i, v i) * c`. -/
+private lemma dotProduct_mulVec_eq_of_mulVec_eq {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
+    {p v : ι → ℝ} {c : ℝ} (hc : ∀ i, v i ≠ 0 → (A *ᵥ p) i = c) :
+    v ⬝ᵥ (A *ᵥ p) = (∑ i, v i) * c := by
+  rw [dotProduct, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  by_cases hvi : v i = 0
+  · simp [hvi]
+  · rw [hc i hvi]
+
 /-- Any vector `v` supported inside the support of a symmetric Nash equilibrium `p` satisfies
 `v ⬝ᵥ (A *ᵥ p) = (∑ i, v i) * (p ⬝ᵥ (A *ᵥ p))`. -/
 private lemma dotProduct_mulVec_eq_of_supp {ι : Type*} [Fintype ι] {A : Matrix ι ι ℝ}
     {p v : ι → ℝ} (h : IsNash A p) (hsupp : ∀ i, v i ≠ 0 → 0 < p i) :
-    v ⬝ᵥ (A *ᵥ p) = (∑ i, v i) * (p ⬝ᵥ (A *ᵥ p)) := by
-  calc v ⬝ᵥ (A *ᵥ p)
-      = ∑ i, v i * (A *ᵥ p) i := rfl
-    _ = ∑ i, v i * (p ⬝ᵥ (A *ᵥ p)) := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        by_cases hvi : v i = 0
-        · simp [hvi]
-        · rw [mulVec_eq_of_isNash_of_pos h (hsupp i hvi)]
-    _ = (∑ i, v i) * (p ⬝ᵥ (A *ᵥ p)) := (Finset.sum_mul _ _ _).symm
+    v ⬝ᵥ (A *ᵥ p) = (∑ i, v i) * (p ⬝ᵥ (A *ᵥ p)) :=
+  dotProduct_mulVec_eq_of_mulVec_eq fun i hi => mulVec_eq_of_isNash_of_pos h (hsupp i hi)
 
 /-- **No nested ESS supports** (Bishop & Cannings 1976; Bishop & Cannings 1978, Theorem 3): for a
 real square payoff matrix `A : Matrix ι ι ℝ` on a finite type `ι` and an ESS `p` (`IsESS A p`), if
@@ -205,14 +209,7 @@ public theorem isESS_of_regular {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ)
       · exact absurd (hq_zero_of_p_zero i h0.symm) hqi
       · exact hpos
     have hqp : q ⬝ᵥ (A *ᵥ p) = p ⬝ᵥ (A *ᵥ p) := by
-      calc q ⬝ᵥ (A *ᵥ p)
-          = ∑ i, q i * (A *ᵥ p) i := rfl
-        _ = ∑ i, q i * (p ⬝ᵥ (A *ᵥ p)) := by
-            refine Finset.sum_congr rfl fun i _ => ?_
-            by_cases hqi : q i = 0
-            · simp [hqi]
-            · rw [heq i (hq_supp i hqi)]
-        _ = p ⬝ᵥ (A *ᵥ p) := by rw [← Finset.sum_mul, hq.2, one_mul]
+      rw [dotProduct_mulVec_eq_of_mulVec_eq fun i hi => heq i (hq_supp i hi), hq.2, one_mul]
     let x : ι → ℝ := q - p
     have hx_ne : x ≠ 0 := sub_ne_zero.mpr hne
     have hx_sum : ∑ i, x i = 0 := by

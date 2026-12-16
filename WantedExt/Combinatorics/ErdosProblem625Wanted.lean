@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ErdosProblem625Wanted
 
-/-! Source record `UM-00002219-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-625`),
+CC BY 4.0. -/
 open Filter Topology
 
 /-- **Probability of a large chromatic–cochromatic gap.** For natural numbers $C$ and $n$, the

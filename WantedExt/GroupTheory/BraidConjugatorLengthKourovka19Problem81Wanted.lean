@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.BraidConjugatorLengthKourovka19Problem81Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.81 (V.
-Shpilrain). UnsolvedMath record UM-00701629 (`KOU-19.81`), dataset ulamai/UnsolvedMath v1.8.0.
+Shpilrain). UnsolvedMath record UM-00701629 (`KOU-19.81`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Only the stronger question is formalized; the NP question is not. `B_{n+1}` is MathlibExt's Artin
 group of the Coxeter matrix of type `Aₙ`, braid words are elements of the free group on its standard

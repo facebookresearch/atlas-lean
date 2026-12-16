@@ -82,35 +82,30 @@ private theorem lastSpot_append (n : ℕ) (L : List ℕ) (a : ℕ) :
 
 private theorem nextSpot_eq_some_iff {n a j : ℕ} {o : Option ℕ} (ha : a < n) :
     nextSpot n o a = some j ↔ (o ≠ some a ∧ j = a) ∨ (o = some a ∧ j = a + 1 ∧ a + 1 < n) := by
-  obtain ⟨k, hk⟩ : ∃ k, n - a = k + 1 := ⟨n - a - 1, by omega⟩
-  rw [nextSpot, hk, List.range'_succ]
-  by_cases ho : o = some a
-  · subst ho
-    rw [List.find?_cons_of_neg (by simp)]
-    rcases k with _ | k
-    · simp
-      omega
-    · rw [List.range'_succ, List.find?_cons_of_pos (by simp)]
-      simp
-      omega
-  · rw [List.find?_cons_of_pos (by cases o <;> simp_all [eq_comm])]
-    simp [ho, eq_comm]
+  rw [nextSpot, List.find?_range'_eq_some]
+  simp [Option.mem_toList]
+  constructor
+  · rintro ⟨hj, ⟨haj, hjn⟩, hocc⟩
+    by_cases ho : o = some a
+    · -- `j` is free, so `j ≠ a`; `a + 1` is free, so `j ≤ a + 1`.
+      have : j ≠ a := fun h => hj (h ▸ ho)
+      have : ¬ a + 1 < j := fun h => by simpa [ho] using hocc (a + 1) (by omega) h
+      exact Or.inr ⟨ho, by omega, by omega⟩
+    · -- `a` is free, so `j ≤ a`.
+      have : ¬ a < j := fun h => ho (hocc a le_rfl h)
+      exact Or.inl ⟨ho, by omega⟩
+  · rintro (⟨ho, rfl⟩ | ⟨rfl, rfl, h⟩)
+    · exact ⟨ho, ⟨le_rfl, by omega⟩, fun k hk hk' => by omega⟩
+    · exact ⟨by simp, ⟨by omega, by omega⟩, fun k hk hk' => by rw [show k = a by omega]⟩
 
 private theorem nextSpot_eq_none_iff {n a : ℕ} {o : Option ℕ} (ha : a < n) :
     nextSpot n o a = none ↔ o = some a ∧ a + 1 = n := by
-  obtain ⟨k, hk⟩ : ∃ k, n - a = k + 1 := ⟨n - a - 1, by omega⟩
-  rw [nextSpot, hk, List.range'_succ]
-  by_cases ho : o = some a
-  · subst ho
-    rw [List.find?_cons_of_neg (by simp)]
-    rcases k with _ | k
-    · simp
-      omega
-    · rw [List.range'_succ, List.find?_cons_of_pos (by simp)]
-      simp
-      omega
-  · rw [List.find?_cons_of_pos (by cases o <;> simp_all [eq_comm])]
-    simp [ho]
+  simp only [Option.eq_none_iff_forall_ne_some, ne_eq, nextSpot_eq_some_iff ha]
+  refine ⟨fun h => ?_, fun ⟨ho, hn⟩ j => by simp [ho]; omega⟩
+  -- The car can park neither in spot `a` nor in spot `a + 1`.
+  have ho : o = some a := by simpa using h a
+  have : ¬ a + 1 < n := by simpa [ho] using h (a + 1)
+  exact ⟨ho, by omega⟩
 
 private theorem ofFn_snoc {m n : ℕ} (g : Fin m → Fin n) (a : Fin n) :
     (List.ofFn fun i => ((Fin.snoc g a : Fin (m + 1) → Fin n) i : ℕ)) =

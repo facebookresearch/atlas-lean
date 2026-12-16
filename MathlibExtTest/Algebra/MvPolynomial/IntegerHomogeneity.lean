@@ -13,7 +13,8 @@ Theorems/Thm_MvPolynomial_isHomogeneous_of_forall_eval_intCast_mul_eq_pow_mul.le
 (exact source consumer) and
 P2M/Sol/S_MvPolynomial_isHomogeneous_of_forall_eval_intCast_mul_eq_pow_mul.lean
 (homogeneous-support scaling argument).
-Copyright 2026 Anthropic, PBC. Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Apache License, Version 2.0.
 The frozen files name no individual authors; copyright is from their NOTICE.
 -/
 

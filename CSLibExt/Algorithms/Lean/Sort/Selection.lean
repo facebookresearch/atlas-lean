@@ -131,6 +131,31 @@ private theorem extractMin_rest_length (candidate : α) (xs : List α) :
   have h := (extractMin_perm candidate xs).length_eq
   simpa only [List.length_cons, Nat.succ.injEq] using h
 
+/-- **Induction along the selection-sort loop.** Let `α` be a linearly ordered type and let `P`
+relate a list over `α` to a computation returning a list over `α` with a natural-number cost.
+Suppose `P [] (pure [])` holds, and suppose that for every `x` and `xs`, writing `r` for the
+remainder `(extractMin x xs).ret.2`, `P r (selectionSort.loop xs.length r)` implies
+`P (x :: xs) (selectionSort.loop (xs.length + 1) (x :: xs))`. Then
+`P ys (selectionSort.loop ys.length ys)` holds for every list `ys`. -/
+private theorem selectionSort_loop_induction (P : List α → TimeM Nat (List α) → Prop)
+    (nil : P [] (pure []))
+    (cons : ∀ x xs, P (extractMin x xs).ret.2
+        (selectionSort.loop xs.length (extractMin x xs).ret.2) →
+      P (x :: xs) (selectionSort.loop (xs.length + 1) (x :: xs)))
+    (ys : List α) : P ys (selectionSort.loop ys.length ys) := by
+  induction hlen : ys.length generalizing ys with
+  | zero =>
+      rw [List.length_eq_zero_iff.mp hlen]
+      exact nil
+  | succ fuel ih =>
+      cases ys with
+      | nil => simp at hlen
+      | cons x xs =>
+          have hxlen : xs.length = fuel := by
+            simpa only [List.length_cons, Nat.succ.injEq] using hlen
+          subst hxlen
+          exact cons x xs (ih _ (extractMin_rest_length x xs))
+
 /-- **Correctness of selection sort.** For every list $L$ over a linearly ordered type, the list
 returned by selection sort on $L$ is sorted in nondecreasing order (each entry is $\le$ every
 later entry) and is a permutation of $L$, so it preserves duplicate multiplicities. -/
@@ -138,50 +163,22 @@ theorem selectionSort_correct (xs : List α) :
     List.Pairwise (fun x y => x ≤ y) (selectionSort xs).ret ∧
       List.Perm (selectionSort xs).ret xs := by
   unfold selectionSort
-  have loop_correct : ∀ (fuel : Nat) (ys : List α), ys.length = fuel →
-      List.Pairwise (fun x y => x ≤ y) (selectionSort.loop fuel ys).ret ∧
-        List.Perm (selectionSort.loop fuel ys).ret ys := by
-    intro fuel
-    induction fuel with
-    | zero =>
-        intro ys hlen
-        cases ys with
-        | nil => simp [selectionSort.loop]
-        | cons y ys => simp at hlen
-    | succ fuel ih =>
-        intro ys hlen
-        cases ys with
-        | nil => simp [selectionSort.loop]
-        | cons x xs =>
-            have hxlen : xs.length = fuel := by
-              simpa only [List.length_cons, Nat.succ.injEq] using hlen
-            generalize hresult : (extractMin x xs).ret = result
-            rcases result with ⟨minimum, rest⟩
-            have hrest : rest.length = fuel := by
-              rw [← hxlen, ← extractMin_rest_length x xs, hresult]
-            obtain ⟨hsorted, hperm⟩ := ih rest hrest
-            have hextract := extractMin_perm x xs
-            rw [hresult] at hextract
-            have hminimum := extractMin_minimum x xs
-            rw [hresult] at hminimum
-            have hle : ∀ y ∈ rest, minimum ≤ y := by
-              intro y hy
-              have hyInput : y ∈ x :: xs :=
-                hextract.mem_iff.mp (by simp [hy])
-              rcases List.mem_cons.mp hyInput with hyx | hyxs
-              · rw [hyx]
-                exact hminimum.1
-              · exact hminimum.2 y hyxs
-            have hsortedCons :
-                List.Pairwise (fun a b : α => a ≤ b)
-                  (minimum :: (selectionSort.loop fuel rest).ret) :=
-              List.pairwise_cons.2 ⟨fun y hy => hle y (hperm.mem_iff.mp hy), hsorted⟩
-            have hpermCons :
-                List.Perm (minimum :: (selectionSort.loop fuel rest).ret) (x :: xs) :=
-              (hperm.cons minimum).trans hextract
-            simpa only [selectionSort.loop, ret_bind, ret_pure, hresult] using
-              And.intro hsortedCons hpermCons
-  exact loop_correct xs.length xs rfl
+  refine selectionSort_loop_induction
+    (fun ys sorted => List.Pairwise (fun x y => x ≤ y) sorted.ret ∧ List.Perm sorted.ret ys)
+    (by simp) ?_ xs
+  intro x xs ⟨hsorted, hperm⟩
+  obtain ⟨hextract, hminimum⟩ := extractMin_correct x xs
+  have hle : ∀ y ∈ (extractMin x xs).ret.2, (extractMin x xs).ret.1 ≤ y := by
+    intro y hy
+    have hyInput : y ∈ x :: xs :=
+      hextract.mem_iff.mp (by simp [hy])
+    rcases List.mem_cons.mp hyInput with hyx | hyxs
+    · rw [hyx]
+      exact hminimum.1
+    · exact hminimum.2 y hyxs
+  simp only [selectionSort.loop, ret_bind, ret_pure]
+  exact ⟨List.pairwise_cons.2 ⟨fun y hy => hle y (hperm.mem_iff.mp hy), hsorted⟩,
+    (hperm.cons _).trans hextract⟩
 
 /-- **Comparison count of selection sort.** For every list of length $n$ over a linearly ordered
 type, selection sort has cost exactly $n(n-1)/2$ in the model that charges one unit per order
@@ -189,32 +186,13 @@ comparison; that is, it performs exactly $n(n-1)/2$ comparisons. -/
 theorem selectionSort_time (xs : List α) :
     (selectionSort xs).time = xs.length * (xs.length - 1) / 2 := by
   unfold selectionSort
-  have loop_time : ∀ (fuel : Nat) (ys : List α), ys.length = fuel →
-      (selectionSort.loop fuel ys).time = fuel.choose 2 := by
-    intro fuel
-    induction fuel with
-    | zero =>
-        intro ys hlen
-        cases ys with
-        | nil => simp [selectionSort.loop]
-        | cons y ys => simp at hlen
-    | succ fuel ih =>
-        intro ys hlen
-        cases ys with
-        | nil => simp at hlen
-        | cons x xs =>
-            have hxlen : xs.length = fuel := by
-              simpa only [List.length_cons, Nat.succ.injEq] using hlen
-            generalize hresult : (extractMin x xs).ret = result
-            rcases result with ⟨minimum, rest⟩
-            have hrest : rest.length = fuel := by
-              rw [← hxlen, ← extractMin_rest_length x xs, hresult]
-            have hrec := ih rest hrest
-            simp only [selectionSort.loop, time_bind, time_pure, extractMin_time, hresult, hrec]
-            rw [hxlen]
-            simpa [Nat.choose_one_right, Nat.add_comm, Nat.succ_eq_add_one] using
-              (Nat.choose_succ_succ fuel 1).symm
   rw [← Nat.choose_two_right]
-  exact loop_time xs.length xs rfl
+  refine selectionSort_loop_induction
+    (fun ys sorted => sorted.time = ys.length.choose 2) (by simp) ?_ xs
+  intro x xs hrec
+  simp only [extractMin_rest_length] at hrec
+  simp only [selectionSort.loop, time_bind, time_pure, extractMin_time, hrec]
+  simpa [Nat.choose_one_right, Nat.add_comm, Nat.succ_eq_add_one] using
+    (Nat.choose_succ_succ xs.length 1).symm
 
 end Cslib.Algorithms.Lean.TimeM

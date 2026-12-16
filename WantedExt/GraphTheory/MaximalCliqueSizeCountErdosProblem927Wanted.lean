@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.MaximalCliqueSizeCountErdosProblem927Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #927, https://www.erdosproblems.com/927 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007094 (`EP-927`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007094 (`EP-927`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Cliques are maximal complete subgraphs, as for Moon and Moser: every graph with clique number `ω`
 has complete subgraphs of all sizes up to `ω`, so for complete subgraphs `g(n) = n` and the question

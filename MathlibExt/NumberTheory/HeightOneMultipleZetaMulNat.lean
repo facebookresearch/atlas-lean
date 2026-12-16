@@ -508,85 +508,106 @@ private lemma rowSum_heightOneTermNat_zeta (n a : ℕ) (s : ℂ) :
     linear_combination (1 / (n.factorial : ℂ) * (Nat.stirlingFirst n m : ℂ)) * h
   exact e
 
+/-- For `1 < re z`, the series `∑_{a ≥ 0} (a + 1)^(-z)` has sum `riemannZeta z`. -/
+private lemma hasSum_cpow_neg_add_one_riemannZeta (z : ℂ) (hz : 1 < z.re) :
+    HasSum (fun a : ℕ => ((a : ℂ) + 1) ^ (-z)) (riemannZeta z) := by
+  have h1 : ((1 : ℝ) : UnitAddCircle) = 0 := AddCircle.coe_period 1
+  have h := HurwitzZeta.hasSum_hurwitzZeta_of_one_lt_re
+    (show (1 : ℝ) ∈ Set.Icc 0 1 by simp) hz
+  rw [h1, HurwitzZeta.hurwitzZeta_zero] at h
+  simpa only [Complex.ofReal_one, Complex.cpow_neg, one_div] using h
+
+/-- Interchange of summation for a double series `F a j` (`a, j ≥ 0`) with
+`‖F a j‖ = (a + 1)^(-σ) * elemSymm a j * |b j|`, where `|b j| ≤ C * n ^ j` for all `j`,
+`0 ≤ C` and `1 < σ - n`. If for every `j` the column sum `∑' a, F a j` equals `cols j`, and the
+row sums `∑_{j=0}^{a} F a j` have sum `t`, then `cols` has sum `t`. -/
+private lemma hasSum_swap_of_norm_eq_elemSymm {F : ℕ → ℕ → ℂ} {cols : ℕ → ℂ} {t : ℂ}
+    (n : ℕ) (σ C : ℝ) (b : ℕ → ℝ) (hσ : 1 < σ - n) (hC : 0 ≤ C)
+    (hb : ∀ j, |b j| ≤ C * (n : ℝ) ^ j)
+    (hnorm : ∀ a j, ‖F a j‖ = ((a : ℝ) + 1) ^ (-σ) * ((elemSymm a j : ℝ) * |b j|))
+    (hcol : ∀ j, ∑' a, F a j = cols j)
+    (hs : HasSum (fun a => ∑ j ∈ Finset.range (a + 1), F a j) t) : HasSum cols t := by
+  have hfin : ∀ a j : ℕ, a < j → F a j = 0 := by
+    intro a j hj
+    rw [← norm_eq_zero, hnorm, elemSymm_eq_zero_of_lt hj]
+    simp
+  have hbound : ∀ a : ℕ, ∑ j ∈ Finset.range (a + 1), ‖F a j‖ ≤
+      (C * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) * ((a : ℝ) + 1) ^ (-(σ - n)) := by
+    intro a
+    have hpos : (0 : ℝ) < (a : ℝ) + 1 := by positivity
+    have hsumle : ∑ j ∈ Finset.range (a + 1), (elemSymm a j : ℝ) * |b j| ≤
+        C * (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ))) := by
+      calc ∑ j ∈ Finset.range (a + 1), (elemSymm a j : ℝ) * |b j|
+          ≤ ∑ j ∈ Finset.range (a + 1), (elemSymm a j : ℝ) * (C * (n : ℝ) ^ j) := by
+            apply Finset.sum_le_sum
+            intro j _
+            exact mul_le_mul_of_nonneg_left (hb j) (by exact_mod_cast elemSymm_nonneg a j)
+        _ = C * ∑ j ∈ Finset.range (a + 1), (elemSymm a j : ℝ) * (n : ℝ) ^ j := by
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro j _
+            ring
+        _ = C * (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ))) := by
+            rw [elemSymm_sum_real]
+    have hmerge : ((a : ℝ) + 1) ^ (-σ) * ((a : ℝ) + 1) ^ ((n : ℝ)) =
+        ((a : ℝ) + 1) ^ (-(σ - n)) := by
+      rw [← Real.rpow_add hpos]
+      congr 1
+      ring
+    calc ∑ j ∈ Finset.range (a + 1), ‖F a j‖
+        = ((a : ℝ) + 1) ^ (-σ) *
+            ∑ j ∈ Finset.range (a + 1), (elemSymm a j : ℝ) * |b j| := by
+          rw [Finset.sum_congr rfl (fun j _ => hnorm a j), ← Finset.mul_sum]
+      _ ≤ ((a : ℝ) + 1) ^ (-σ) *
+            (C * (((a : ℝ) + 1) ^ n * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) :=
+          mul_le_mul_of_nonneg_left
+            (hsumle.trans (mul_le_mul_of_nonneg_left (factorial_ratio_le a n) hC))
+            (Real.rpow_nonneg (le_of_lt hpos) _)
+      _ = (C * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) * ((a : ℝ) + 1) ^ (-(σ - n)) := by
+          rw [← Real.rpow_natCast ((a : ℝ) + 1) n, ← hmerge]
+          ring
+  have hF : Summable (Function.uncurry F) :=
+    summable_uncurry_of_finite_rows hfin
+      (summable_of_row_bound (fun a => Finset.sum_nonneg
+        (fun j _ => norm_nonneg _)) hσ
+        (C * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) hbound)
+  have hr : ∀ a : ℕ, HasSum (F a) (∑ j ∈ Finset.range (a + 1), F a j) := by
+    intro a
+    have hnot : ∀ j ∉ Finset.range (a + 1), a < j := by
+      intro j hj
+      have h1 : ¬ j < a + 1 := fun h => hj (Finset.mem_range.mpr h)
+      omega
+    have hsum : Summable (F a) :=
+      summable_of_ne_finset_zero (s := Finset.range (a + 1))
+        (fun j hj => hfin a j (hnot j hj))
+    have h := hsum.hasSum
+    rwa [tsum_eq_sum (fun j hj => hfin a j (hnot j hj))] at h
+  have hc : ∀ j : ℕ, HasSum (fun a => F a j) (cols j) := fun j =>
+    hcol j ▸ (hF.prod_symm.prod_factor j).hasSum
+  exact hasSum_swap hF hr hc hs
+
 private lemma hasSum_heightOneMultipleZeta_mul_nat_part1 (n : ℕ) (s : ℂ)
     (hs : (n : ℝ) + 1 < s.re) :
     HasSum (fun j : ℕ => heightOneMultipleZeta s j * (n : ℂ) ^ j)
       (1 / (n.factorial : ℂ) *
         ∑ m ∈ Finset.range (n + 1),
           (Nat.stirlingFirst n m : ℂ) * riemannZeta (s - m)) := by
-  have hfin : ∀ a j : ℕ, a < j → heightOneTermNat n s a j = 0 := by
-    intro a j hj
-    unfold heightOneTermNat
-    rw [elemSymm_eq_zero_of_lt hj]
-    simp
-  have hrowsum : ∀ a : ℕ, ∑ j ∈ Finset.range (a + 1), ‖heightOneTermNat n s a j‖ =
-      ((a : ℝ) + 1) ^ (-s.re) *
-        (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ))) := by
-    intro a
-    have hsumR : ∑ j ∈ Finset.range (a + 1),
-        (elemSymm a j : ℝ) * (n : ℝ) ^ j =
-        (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ))) :=
-      elemSymm_sum_real a n
-    have hstep : ∀ j : ℕ, ‖heightOneTermNat n s a j‖ =
-        ((a : ℝ) + 1) ^ (-s.re) * ((elemSymm a j : ℝ) * (n : ℝ) ^ j) := by
-      intro j
-      rw [norm_heightOneTermNat]
-      ring
-    rw [Finset.sum_congr rfl (fun j _ => hstep j), ← Finset.mul_sum, hsumR]
-  have hbound : ∀ a : ℕ, ∑ j ∈ Finset.range (a + 1), ‖heightOneTermNat n s a j‖ ≤
-      (((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) *
-        ((a : ℝ) + 1) ^ (-(s.re - (n : ℝ))) := by
-    intro a
-    rw [hrowsum]
-    have hle := factorial_ratio_le a n
-    have hpos : (0 : ℝ) < (a : ℝ) + 1 := by positivity
-    have hpow : ((a : ℝ) + 1) ^ (-s.re) *
-          (((a : ℝ) + 1) ^ n * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) =
-        (((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) *
-          ((a : ℝ) + 1) ^ (-(s.re - (n : ℝ))) := by
-      rw [← Real.rpow_natCast ((a : ℝ) + 1) n, ← mul_div_assoc, ← mul_assoc,
-        ← Real.rpow_add hpos,
-        show -s.re + (n : ℝ) = -(s.re - (n : ℝ)) by ring, mul_div_assoc, mul_comm]
-    calc ((a : ℝ) + 1) ^ (-s.re) *
-            (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ)))
-        ≤ ((a : ℝ) + 1) ^ (-s.re) *
-            (((a : ℝ) + 1) ^ n * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) :=
-          mul_le_mul_of_nonneg_left hle (Real.rpow_nonneg (le_of_lt hpos) _)
-      _ = (((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) *
-            ((a : ℝ) + 1) ^ (-(s.re - (n : ℝ))) := hpow
-  have hF : Summable (Function.uncurry (heightOneTermNat n s)) :=
-    summable_uncurry_of_finite_rows hfin
-      (summable_of_row_bound (fun a => Finset.sum_nonneg
-        (fun j _ => norm_nonneg _)) (by linarith : 1 < s.re - (n : ℝ))
-        (((n : ℝ) + 1) ^ n / (n.factorial : ℝ)) hbound)
-  have hr : ∀ a : ℕ, HasSum (heightOneTermNat n s a)
-      (∑ j ∈ Finset.range (a + 1), heightOneTermNat n s a j) := by
-    intro a
-    have hnot : ∀ j ∉ Finset.range (a + 1), a < j := by
-      intro j hj
-      have h1 : ¬ j < a + 1 := fun h => hj (Finset.mem_range.mpr h)
-      omega
-    have hsum : Summable (heightOneTermNat n s a) :=
-      summable_of_ne_finset_zero (s := Finset.range (a + 1))
-        (fun j hj => hfin a j (hnot j hj))
-    have h := hsum.hasSum
-    rwa [tsum_eq_sum (fun j hj => hfin a j (hnot j hj))] at h
-  have hc : ∀ j : ℕ, HasSum (fun a => heightOneTermNat n s a j)
-      (heightOneMultipleZeta s j * (n : ℂ) ^ j) := by
+  have hnorm : ∀ a j : ℕ, ‖heightOneTermNat n s a j‖ =
+      ((a : ℝ) + 1) ^ (-s.re) * ((elemSymm a j : ℝ) * |(n : ℝ) ^ j|) := by
+    intro a j
+    rw [norm_heightOneTermNat, abs_of_nonneg (by positivity)]
+    ring
+  have hcol : ∀ j : ℕ, (∑' a : ℕ, heightOneTermNat n s a j) =
+      heightOneMultipleZeta s j * (n : ℂ) ^ j := by
     intro j
-    have hfib : Summable (fun a => heightOneTermNat n s a j) :=
-      hF.prod_symm.prod_factor j
-    have htsum : (∑' a : ℕ, heightOneTermNat n s a j) =
-        heightOneMultipleZeta s j * (n : ℂ) ^ j := by
-      calc (∑' a : ℕ, heightOneTermNat n s a j) =
-            ∑' a : ℕ, (((a : ℂ) + 1) ^ (-s) * ((elemSymm a j : ℚ) : ℂ)) *
-              (n : ℂ) ^ j :=
-          tsum_congr fun a => by unfold heightOneTermNat; ring
-        _ = (∑' a : ℕ, ((a : ℂ) + 1) ^ (-s) * ((elemSymm a j : ℚ) : ℂ)) *
-              (n : ℂ) ^ j := tsum_mul_right
-        _ = heightOneMultipleZeta s j * (n : ℂ) ^ j := by
-          rw [heightOne_eq_tsum_elemSymm]
-    exact htsum ▸ hfib.hasSum
+    calc (∑' a : ℕ, heightOneTermNat n s a j) =
+          ∑' a : ℕ, (((a : ℂ) + 1) ^ (-s) * ((elemSymm a j : ℚ) : ℂ)) *
+            (n : ℂ) ^ j :=
+        tsum_congr fun a => by unfold heightOneTermNat; ring
+      _ = (∑' a : ℕ, ((a : ℂ) + 1) ^ (-s) * ((elemSymm a j : ℚ) : ℂ)) *
+            (n : ℂ) ^ j := tsum_mul_right
+      _ = heightOneMultipleZeta s j * (n : ℂ) ^ j := by
+        rw [heightOne_eq_tsum_elemSymm]
   have hzeta : ∀ m : ℕ, m ≤ n → HasSum
       (fun a : ℕ => ((a : ℂ) + 1) ^ (-(s - (m : ℂ)))) (riemannZeta (s - (m : ℂ))) := by
     intro m hm
@@ -595,27 +616,7 @@ private lemma hasSum_heightOneMultipleZeta_mul_nat_part1 (n : ℕ) (s : ℂ)
       rw [hre2]
       have hmn : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hm
       linarith
-    have hsumm : Summable (fun a : ℕ => ((a : ℂ) + 1) ^ (-(s - (m : ℂ)))) := by
-      have h1 : Summable (fun k : ℕ => 1 / (k : ℂ) ^ (s - (m : ℂ))) :=
-        Complex.summable_one_div_nat_cpow.mpr hre
-      have h2 := (summable_nat_add_iff
-        (f := fun k : ℕ => 1 / (k : ℂ) ^ (s - (m : ℂ))) 1).mpr h1
-      have hfun : (fun a : ℕ => ((a : ℂ) + 1) ^ (-(s - (m : ℂ)))) =
-          (fun a : ℕ => 1 / (((a + 1 : ℕ)) : ℂ) ^ (s - (m : ℂ))) := by
-        funext a
-        rw [Complex.cpow_neg, one_div]
-        push_cast
-        ring
-      rw [hfun]
-      exact h2
-    have htsum : (∑' a : ℕ, ((a : ℂ) + 1) ^ (-(s - (m : ℂ)))) =
-        riemannZeta (s - (m : ℂ)) := by
-      rw [zeta_eq_tsum_one_div_nat_add_one_cpow hre]
-      apply tsum_congr
-      intro a
-      rw [Complex.cpow_neg, one_div]
-    have hhas := hsumm.hasSum
-    rwa [htsum] at hhas
+    exact hasSum_cpow_neg_add_one_riemannZeta (s - (m : ℂ)) hre
   have hs : HasSum (fun a => ∑ j ∈ Finset.range (a + 1), heightOneTermNat n s a j)
       (1 / (n.factorial : ℂ) *
         ∑ m ∈ Finset.range (n + 1),
@@ -626,7 +627,8 @@ private lemma hasSum_heightOneMultipleZeta_mul_nat_part1 (n : ℕ) (s : ℂ)
     apply HasSum.congr_fun hsum
     intro a
     exact rowSum_heightOneTermNat_zeta n a s
-  exact hasSum_swap hF hr hc hs
+  exact hasSum_swap_of_norm_eq_elemSymm n s.re 1 (fun j => (n : ℝ) ^ j)
+    (by linarith) zero_le_one (fun j => by simp) hnorm hcol hs
 
 private lemma elemSymm_sum_polyBernoulli_rat (n a : ℕ) :
     ∑ j ∈ Finset.range (a + 1),
@@ -766,11 +768,6 @@ private lemma hasSum_heightOneMultipleZeta_mul_nat_part2 (n : ℕ) (s : ℂ)
     (hs : 1 < s.re) :
     HasSum (fun j : ℕ => (polyBernoulliPoly j (-(n : ℤ)) (-1) : ℂ) *
         heightOneMultipleZeta (s + n) j) (riemannZeta s) := by
-  have hfin : ∀ a j : ℕ, a < j → heightOneTermPoly n s a j = 0 := by
-    intro a j hj
-    unfold heightOneTermPoly
-    rw [elemSymm_eq_zero_of_lt hj]
-    simp
   have hC : (0 : ℝ) ≤ ((∑ r ∈ Finset.range (n + 1),
       (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) := by
     positivity
@@ -785,160 +782,35 @@ private lemma hasSum_heightOneMultipleZeta_mul_nat_part2 (n : ℕ) (s : ℂ)
       rw [Rat.cast_abs]
     rw [hcast]
     exact_mod_cast h
-  have hrowsum : ∀ a : ℕ, ∑ j ∈ Finset.range (a + 1), ‖heightOneTermPoly n s a j‖ =
+  have hnorm : ∀ a j : ℕ, ‖heightOneTermPoly n s a j‖ =
       ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-        ∑ j ∈ Finset.range (a + 1),
-          (elemSymm a j : ℝ) *
-            |((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ)| := by
-    intro a
-    have hstep : ∀ j : ℕ, ‖heightOneTermPoly n s a j‖ =
-        ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-          ((elemSymm a j : ℝ) *
-            |((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ)|) := by
-      intro j
-      rw [norm_heightOneTermPoly]
-      ring
-    rw [Finset.sum_congr rfl (fun j _ => hstep j), ← Finset.mul_sum]
-  have hbound : ∀ a : ℕ, ∑ j ∈ Finset.range (a + 1), ‖heightOneTermPoly n s a j‖ ≤
-      ((((∑ r ∈ Finset.range (n + 1),
-        (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-          ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) *
-        ((a : ℝ) + 1) ^ (-s.re) := by
-    intro a
-    rw [hrowsum]
-    have hsumle : ∑ j ∈ Finset.range (a + 1),
-          (elemSymm a j : ℝ) *
-            |((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ)| ≤
-        ((∑ r ∈ Finset.range (n + 1),
-          (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-          (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ))) := by
-      calc ∑ j ∈ Finset.range (a + 1),
-              (elemSymm a j : ℝ) *
-                |((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ)|
-          ≤ ∑ j ∈ Finset.range (a + 1),
-              (elemSymm a j : ℝ) *
-                ((((∑ r ∈ Finset.range (n + 1),
-                  (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ)) *
-                  (n : ℝ) ^ j) := by
-            apply Finset.sum_le_sum
-            intro j _
-            exact mul_le_mul_of_nonneg_left (habs j)
-              (by exact_mod_cast elemSymm_nonneg a j)
-        _ = ((∑ r ∈ Finset.range (n + 1),
-              (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-              ∑ j ∈ Finset.range (a + 1), (elemSymm a j : ℝ) * (n : ℝ) ^ j := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro j _
-            ring
-        _ = ((∑ r ∈ Finset.range (n + 1),
-              (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-              (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ))) := by
-            rw [elemSymm_sum_real]
-    have hle := factorial_ratio_le a n
-    have hpos : (0 : ℝ) < (a : ℝ) + 1 := by positivity
-    have hmerge : ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-          ((a : ℝ) + 1) ^ ((n : ℝ)) = ((a : ℝ) + 1) ^ (-s.re) := by
-      rw [← Real.rpow_add hpos]
-      congr 1
-      ring
-    have hpow : ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-          ((((∑ r ∈ Finset.range (n + 1),
-            (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ)) *
-            (((a : ℝ) + 1) ^ n * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) =
-        ((((∑ r ∈ Finset.range (n + 1),
-          (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-            ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) *
-          ((a : ℝ) + 1) ^ (-s.re) := by
-      rw [← Real.rpow_natCast ((a : ℝ) + 1) n, ← hmerge]
-      ring
-    calc ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-            ∑ j ∈ Finset.range (a + 1),
-              (elemSymm a j : ℝ) *
-                |((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ)|
-        ≤ ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-            ((((∑ r ∈ Finset.range (n + 1),
-              (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ)) *
-              (((a + n).factorial : ℝ) / ((a.factorial : ℝ) * (n.factorial : ℝ)))) :=
-          mul_le_mul_of_nonneg_left hsumle
-            (Real.rpow_nonneg (le_of_lt hpos) _)
-      _ ≤ ((a : ℝ) + 1) ^ (-(s.re + (n : ℝ))) *
-            ((((∑ r ∈ Finset.range (n + 1),
-              (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ)) *
-              (((a : ℝ) + 1) ^ n * ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hle hC)
-            (Real.rpow_nonneg (le_of_lt hpos) _)
-      _ = ((((∑ r ∈ Finset.range (n + 1),
-            (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-              ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) *
-            ((a : ℝ) + 1) ^ (-s.re) := hpow
-  have hF : Summable (Function.uncurry (heightOneTermPoly n s)) :=
-    summable_uncurry_of_finite_rows hfin
-      (summable_of_row_bound (fun a => Finset.sum_nonneg
-        (fun j _ => norm_nonneg _)) hs
-        ((((∑ r ∈ Finset.range (n + 1),
-          (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ) *
-            ((n : ℝ) + 1) ^ n / (n.factorial : ℝ))) hbound)
-  have hr : ∀ a : ℕ, HasSum (heightOneTermPoly n s a)
-      (∑ j ∈ Finset.range (a + 1), heightOneTermPoly n s a j) := by
-    intro a
-    have hnot : ∀ j ∉ Finset.range (a + 1), a < j := by
-      intro j hj
-      have h1 : ¬ j < a + 1 := fun h => hj (Finset.mem_range.mpr h)
-      omega
-    have hsum : Summable (heightOneTermPoly n s a) :=
-      summable_of_ne_finset_zero (s := Finset.range (a + 1))
-        (fun j hj => hfin a j (hnot j hj))
-    have h := hsum.hasSum
-    rwa [tsum_eq_sum (fun j hj => hfin a j (hnot j hj))] at h
-  have hc : ∀ j : ℕ, HasSum (fun a => heightOneTermPoly n s a j)
-      ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℂ) *
-        heightOneMultipleZeta (s + n) j) := by
+        ((elemSymm a j : ℝ) * |((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ)|) := by
+    intro a j
+    rw [norm_heightOneTermPoly]
+    ring
+  have hcol : ∀ j : ℕ, (∑' a : ℕ, heightOneTermPoly n s a j) =
+      (polyBernoulliPoly j (-(n : ℤ)) (-1) : ℂ) * heightOneMultipleZeta (s + n) j := by
     intro j
-    have hfib : Summable (fun a => heightOneTermPoly n s a j) :=
-      hF.prod_symm.prod_factor j
-    have htsum : (∑' a : ℕ, heightOneTermPoly n s a j) =
-        (polyBernoulliPoly j (-(n : ℤ)) (-1) : ℂ) *
-          heightOneMultipleZeta (s + n) j := by
-      calc (∑' a : ℕ, heightOneTermPoly n s a j) =
-            ∑' a : ℕ, (((a : ℂ) + 1) ^ (-(s + n)) * ((elemSymm a j : ℚ) : ℂ)) *
-              ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℂ) :=
-          tsum_congr fun a => by unfold heightOneTermPoly; ring
-        _ = (∑' a : ℕ, ((a : ℂ) + 1) ^ (-(s + n)) * ((elemSymm a j : ℚ) : ℂ)) *
-              ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℂ) := tsum_mul_right
-        _ = heightOneMultipleZeta (s + n) j *
-              ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℂ) := by
-          rw [heightOne_eq_tsum_elemSymm]
-        _ = (polyBernoulliPoly j (-(n : ℤ)) (-1) : ℂ) *
-              heightOneMultipleZeta (s + n) j := mul_comm _ _
-    exact htsum ▸ hfib.hasSum
+    calc (∑' a : ℕ, heightOneTermPoly n s a j) =
+          ∑' a : ℕ, (((a : ℂ) + 1) ^ (-(s + n)) * ((elemSymm a j : ℚ) : ℂ)) *
+            ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℂ) :=
+        tsum_congr fun a => by unfold heightOneTermPoly; ring
+      _ = (∑' a : ℕ, ((a : ℂ) + 1) ^ (-(s + n)) * ((elemSymm a j : ℚ) : ℂ)) *
+            ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℂ) := tsum_mul_right
+      _ = heightOneMultipleZeta (s + n) j *
+            ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℂ) := by
+        rw [heightOne_eq_tsum_elemSymm]
+      _ = (polyBernoulliPoly j (-(n : ℤ)) (-1) : ℂ) *
+            heightOneMultipleZeta (s + n) j := mul_comm _ _
   have hs : HasSum (fun a => ∑ j ∈ Finset.range (a + 1), heightOneTermPoly n s a j)
       (riemannZeta s) := by
-    have hzeta0 : HasSum (fun a : ℕ => ((a : ℂ) + 1) ^ (-s)) (riemannZeta s) := by
-      have hsumm : Summable (fun a : ℕ => ((a : ℂ) + 1) ^ (-s)) := by
-        have h1 : Summable (fun k : ℕ => 1 / (k : ℂ) ^ s) :=
-          Complex.summable_one_div_nat_cpow.mpr hs
-        have h2 := (summable_nat_add_iff
-          (f := fun k : ℕ => 1 / (k : ℂ) ^ s) 1).mpr h1
-        have hfun : (fun a : ℕ => ((a : ℂ) + 1) ^ (-s)) =
-            (fun a : ℕ => 1 / (((a + 1 : ℕ)) : ℂ) ^ s) := by
-          funext a
-          rw [Complex.cpow_neg, one_div]
-          push_cast
-          ring
-        rw [hfun]
-        exact h2
-      have htsum : (∑' a : ℕ, ((a : ℂ) + 1) ^ (-s)) = riemannZeta s := by
-        rw [zeta_eq_tsum_one_div_nat_add_one_cpow hs]
-        apply tsum_congr
-        intro a
-        rw [Complex.cpow_neg, one_div]
-      have hhas := hsumm.hasSum
-      rwa [htsum] at hhas
-    apply HasSum.congr_fun hzeta0
+    apply HasSum.congr_fun (hasSum_cpow_neg_add_one_riemannZeta s hs)
     intro a
     exact rowSum_heightOneTermPoly n a s
-  exact hasSum_swap hF hr hc hs
+  exact hasSum_swap_of_norm_eq_elemSymm n (s.re + n)
+    ((∑ r ∈ Finset.range (n + 1), (r.factorial : ℚ) * (Nat.stirlingSecond n r : ℚ) : ℚ) : ℝ)
+    (fun j => ((polyBernoulliPoly j (-(n : ℤ)) (-1) : ℚ) : ℝ))
+    (by linarith) hC habs hnorm hcol hs
 
 /-- **Height one multiple zeta series weighted by powers of a natural number.** Let $n \ge 0$ be
 an integer. Write $\zeta(s, \{1\}^j)$ for the height one multiple zeta function, $\zeta$ for the

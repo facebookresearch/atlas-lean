@@ -1,0 +1,15 @@
+# Majorization bounds for sums of convex functions
+
+- [Greedy bound for sums of a convex function](sum-le-mul-add-of-sum-eq.md)
+- [Equality in the greedy bound for sums of a strictly convex function](sum-eq-mul-add-iff-of-sum-eq.md)
+- [Product of the fractional part and its complement](fract-mul-one-sub-fract-nonneg.md)
+- [The fractional-part product at an integer minus a real](fract-int-cast-sub-mul-one-sub-fract.md)
+- [The floor plus the squared fractional part as a difference](floor-add-fract-sq-eq-sub.md)
+- [The floor plus the squared fractional part at an integer minus a real](floor-add-fract-sq-int-cast-sub.md)
+- [The floor plus the squared fractional part is at most the number](floor-add-fract-sq-le-self.md)
+- [The floor plus the squared fractional part is below the square](floor-add-fract-sq-lt-sq.md)
+- [The floor plus the squared fractional part is at most the square](floor-add-fract-sq-le-sq.md)
+- [Monotonicity of the floor plus the squared fractional part](monotone-floor-add-fract-sq.md)
+- [Continuity of the floor plus the squared fractional part](continuous-floor-add-fract-sq.md)
+- [Greedy bound on a finite sum of squares](sum-sq-le-sq-mul-floor-add-fract-sq.md)
+- [Greedy bound on a convergent sum of squares](tsum-sq-le-sq-mul-floor-add-fract-sq.md)

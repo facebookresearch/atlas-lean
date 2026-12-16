@@ -69,6 +69,21 @@ private theorem erase_insertAfter (y x : ℤ) {l : List ℤ} (hx : x ∉ l) :
       simp [insertAfter, hz, hyx]
     · simp [insertAfter, hz, hxz, ih hx']
 
+private theorem head?_insertAfter {y : ℤ} {l : List ℤ} (hne : l ≠ []) :
+    (insertAfter y (y + 1) l).head? = l.head? := by
+  cases l with
+  | nil => contradiction
+  | cons w ws => by_cases hw : w = y <;> simp [insertAfter, hw]
+
+/-- Prepending `x` to a list satisfying the vn-chain condition `b - a ≤ 1` preserves the
+condition, provided every element of the list is at most `x`. -/
+private theorem isChain_cons_of_le {x : ℤ} {l : List ℤ}
+    (hl : l.IsChain fun a b => b - a ≤ (1 : ℤ)) (hb : ∀ w ∈ l, w ≤ x) :
+    (x :: l).IsChain fun a b => b - a ≤ (1 : ℤ) :=
+  List.IsChain.cons hl fun w hw => by
+    have := hb w (List.mem_of_mem_head? hw)
+    omega
+
 private theorem isChain_insertAfter (y : ℤ) (l : List ℤ)
     (hchain : l.IsChain fun a b => b - a ≤ (1 : ℤ))
     (hbound : ∀ z ∈ l, z ≤ y) (hmem : y ∈ l) :
@@ -81,12 +96,10 @@ private theorem isChain_insertAfter (y : ℤ) (l : List ℤ)
         simp [insertAfter, hz]
       rw [h1]
       have hzs : zs.IsChain fun a b => b - a ≤ (1 : ℤ) := (List.isChain_cons.mp hchain).2
-      have htail : ((y + 1) :: zs).IsChain fun a b => b - a ≤ (1 : ℤ) := by
-        apply List.IsChain.cons hzs
-        intro w hw
-        have hwmem : w ∈ zs := List.mem_of_mem_head? hw
-        have hb := hbound w (List.mem_cons_of_mem _ hwmem)
-        omega
+      have htail : ((y + 1) :: zs).IsChain fun a b => b - a ≤ (1 : ℤ) :=
+        isChain_cons_of_le hzs fun w hw => by
+          have := hbound w (List.mem_cons_of_mem _ hw)
+          omega
       refine List.IsChain.cons_cons ?_ htail
       show (y + 1) - z ≤ (1 : ℤ)
       rw [← hz]
@@ -100,10 +113,7 @@ private theorem isChain_insertAfter (y : ℤ) (l : List ℤ)
         rcases List.mem_cons.mp hmem with h | h
         · exact absurd h.symm hz
         · exact h
-      have hhead : (insertAfter y (y + 1) zs).head? = zs.head? := by
-        cases zs with
-        | nil => simp at hmem'
-        | cons w ws => by_cases hw : w = y <;> simp [insertAfter, hw]
+      have hhead := head?_insertAfter (y := y) (List.ne_nil_of_mem hmem')
       apply List.IsChain.cons (ih hzs hbound' hmem')
       intro w hw
       have hw' : w ∈ zs.head? := by rw [← hhead]; exact hw
@@ -119,11 +129,7 @@ private theorem isChain_delete_after (u v : List ℤ) (m : ℤ)
       simpa using h
     have hvchain : v.IsChain fun a b => b - a ≤ (1 : ℤ) :=
       (List.isChain_cons.mp (List.isChain_cons.mp h1).2).2
-    apply List.IsChain.cons hvchain
-    intro w hw
-    have hwmem : w ∈ v := List.mem_of_mem_head? hw
-    have hb := hv w hwmem
-    omega
+    exact isChain_cons_of_le hvchain hv
   | cons z zs ih =>
     have hhead : (zs ++ [m] ++ v).head? = (zs ++ [m, m + 1] ++ v).head? := by
       cases zs with
@@ -143,24 +149,6 @@ private theorem isChain_delete_after (u v : List ℤ) (m : ℤ)
       rw [show (z :: zs) ++ [m, m + 1] ++ v = z :: (zs ++ [m, m + 1] ++ v) by simp] at h2
       exact (List.isChain_cons.mp h2).1 w hw'
     exact hcons
-
-private theorem exists_append_cons_of_mem {a : ℤ} {l : List ℤ} (h : a ∈ l) :
-    ∃ s t, l = s ++ a :: t ∧ a ∉ s := by
-  induction l with
-  | nil => simp at h
-  | cons z zs ih =>
-    by_cases hz : z = a
-    · exact ⟨[], zs, by simp [hz], by simp⟩
-    · have hmem : a ∈ zs := by
-        rcases List.mem_cons.mp h with h' | h'
-        · exact absurd h'.symm hz
-        · exact h'
-      obtain ⟨s, t, hst, hs⟩ := ih hmem
-      refine ⟨z :: s, t, by simp [hst], ?_⟩
-      intro hmem2
-      rcases List.mem_cons.mp hmem2 with h' | h'
-      · exact hz h'.symm
-      · exact hs h'
 
 private theorem ico_val_succ (a : ℤ) (s : ℕ) :
     (Finset.Ico a (a + (s + 2))).val =
@@ -193,21 +181,22 @@ private theorem mem_of_coe_ico {a : ℤ} {s : ℕ} {l : List ℤ} {x : ℤ}
     exact Multiset.mem_coe.mpr hx
   exact Finset.mem_Ico.mp hmem
 
+/-- If the multiset of `l` is `Finset.Ico a (a + s)`, then every `x` with `a ≤ x < a + s`
+belongs to `l`. -/
+private theorem mem_of_coe_ico_of_le {a : ℤ} {s : ℕ} {l : List ℤ} {x : ℤ}
+    (hcoe : (l : Multiset ℤ) = (Finset.Ico a (a + s)).val) (h1 : a ≤ x) (h2 : x < a + s) :
+    x ∈ l := by
+  rw [← Multiset.mem_coe, hcoe, Finset.mem_val, Finset.mem_Ico]
+  exact ⟨h1, h2⟩
+
 private theorem split_max_of_head_ne (a : ℤ) (s : ℕ) {l : List ℤ}
     (hcoe : (l : Multiset ℤ) = (Finset.Ico a (a + (s + 2))).val)
     (hchain : l.IsChain fun a b => b - a ≤ (1 : ℤ))
     (hne : l.head? ≠ some (a + (s + 1))) :
     ∃ s1 t0, l = s1 ++ [a + s, a + (s + 1)] ++ t0 ∧
       l.erase (a + (s + 1)) = s1 ++ [a + s] ++ t0 := by
-  have hmaxmem : a + (s + 1) ∈ l := by
-    have hmemIco : a + (s + 1) ∈ Finset.Ico a (a + (s + 2)) := by
-      rw [Finset.mem_Ico]
-      constructor <;> omega
-    have hmem' : a + (s + 1) ∈ (Finset.Ico a (a + (s + 2))).val :=
-      Finset.mem_val.mpr hmemIco
-    rw [← hcoe] at hmem'
-    exact Multiset.mem_coe.mp hmem'
-  obtain ⟨s0, t0, hl, hn0⟩ := exists_append_cons_of_mem hmaxmem
+  have hmaxmem : a + (s + 1) ∈ l := mem_of_coe_ico_of_le hcoe (by omega) (by push_cast; omega)
+  obtain ⟨s0, t0, hl, hn0⟩ := List.eq_append_cons_of_mem hmaxmem
   have hs0ne : s0 ≠ [] := by
     intro h
     have hl' : l = (a + (s + 1)) :: t0 := by simpa [h] using hl
@@ -249,12 +238,6 @@ private theorem erase_eq_tail_of_head {x : ℤ} {l : List ℤ} (hhead : l.head? 
     have hz : z = x := Option.some.inj (by simpa using hhead)
     subst hz
     exact ⟨zs, rfl, by simp⟩
-
-private theorem head?_insertAfter {y : ℤ} {l : List ℤ} (hne : l ≠ []) :
-    (insertAfter y (y + 1) l).head? = l.head? := by
-  cases l with
-  | nil => contradiction
-  | cons w ws => by_cases hw : w = y <;> simp [insertAfter, hw]
 
 private theorem erase_mem_small (a : ℤ) (s : ℕ) {l : List ℤ}
     (hcoe : (l : Multiset ℤ) = (Finset.Ico a (a + (s + 2))).val)
@@ -368,14 +351,7 @@ private theorem count_step (s : ℕ) (a : ℤ) :
     · rintro ⟨b, l'⟩ hmem
       simp only [Set.mem_prod, Set.mem_univ, true_and, Set.mem_ofPred_eq] at hmem
       obtain ⟨hcoe', hchain'⟩ := hmem
-      have hm : a + s ∈ l' := by
-        have hmemIco : a + s ∈ Finset.Ico a (a + (s + 1)) := by
-          rw [Finset.mem_Ico]
-          constructor <;> omega
-        have hmem' : a + s ∈ (Finset.Ico a (a + (s + 1))).val :=
-          Finset.mem_val.mpr hmemIco
-        rw [← hcoe'] at hmem'
-        exact Multiset.mem_coe.mp hmem'
+      have hm : a + s ∈ l' := mem_of_coe_ico_of_le hcoe' (by omega) (by push_cast; omega)
       have hnot : a + (s + 1) ∉ l' := by
         intro hmem2
         have hb := (mem_of_coe_ico hcoe' hmem2).2
@@ -386,10 +362,9 @@ private theorem count_step (s : ℕ) (a : ℤ) :
         refine ⟨(a + (s + 1)) :: l', ⟨?_, ?_⟩, ?_⟩
         · simp only [← Multiset.cons_coe, hcoe']
           exact (ico_val_succ a s).symm
-        · apply List.IsChain.cons hchain'
+        · apply isChain_cons_of_le hchain'
           intro w hw
-          have hwmem : w ∈ l' := List.mem_of_mem_head? hw
-          have hb := (mem_of_coe_ico hcoe' hwmem).2
+          have hb := (mem_of_coe_ico hcoe' hw).2
           push_cast at hb
           omega
         · refine Prod.ext ?_ ?_ <;> simp

@@ -90,6 +90,20 @@ private lemma iCycles_mapCyclesIso_inv (A : TopRep k G) (n : ℕ) (z : cocycles 
   ConcreteCategory.congr_hom (mapCyclesIso_inv_iCycles ((homogeneousCochains A).sc n)
     (forget₂ (TopModuleCat k) (ModuleCat k))) z
 
+/-- Let `z` be a cocycle of degree `n` of `A`, let `m` satisfy `next n = m`, and let `hd` say that
+the differential `d n m` kills the cochain of `z`. Then the cycle of the forgotten complex built by
+`cyclesMk` from the cochain of `z` is the image of `z` under the inverse of `mapCyclesIso`. -/
+private lemma cyclesMk_eq_mapCyclesIso_inv (A : TopRep k G) (n m : ℕ) (z : cocycles A n)
+    (hm : (ComplexShape.up ℕ).next n = m)
+    (hd : (homogeneousCochains A).d n m ((homogeneousCochains A).iCycles n z) = 0) :
+    ((cochainsModuleCatFunctor k G).obj A).cyclesMk
+        ((homogeneousCochains A).iCycles n z) m hm hd =
+      (((homogeneousCochains A).sc n).mapCyclesIso
+        (forget₂ (TopModuleCat k) (ModuleCat k))).inv z :=
+  (ModuleCat.mono_iff_injective (((cochainsModuleCatFunctor k G).obj A).iCycles n)).1
+    inferInstance ((HomologicalComplex.i_cyclesMk (C := ModuleCat k) _ _ _ _ _).trans
+      (iCycles_mapCyclesIso_inv A n z).symm)
+
 variable [LocallyCompactSpace G] {S : ShortComplex (TopRep k G)} (hS : ContShortExact S)
 
 /-- **The connecting map on cocycles.** Let `0 → X₁ → X₂ → X₃ → 0` be a short complex of
@@ -111,32 +125,16 @@ theorem δ_apply {i j : ℕ} (hij : i + 1 = j) (z : cocycles S.X₃ i)
   have hS' := map_cochainsModuleCatFunctor_shortExact hS
   have hz : (homogeneousCochains S.X₃).d i j ((homogeneousCochains S.X₃).iCycles i z) = 0 :=
     ConcreteCategory.congr_hom ((homogeneousCochains S.X₃).iCycles_d i j) z
-  have key : hS'.δ i j hij (((cochainsModuleCatFunctor k G).obj S.X₃).homologyπ i
-      (((cochainsModuleCatFunctor k G).obj S.X₃).cyclesMk
-        ((homogeneousCochains S.X₃).iCycles i z) j (by simp [← hij]) hz)) =
-      ((cochainsModuleCatFunctor k G).obj S.X₁).homologyπ j
-        (((cochainsModuleCatFunctor k G).obj S.X₁).cyclesMk
-          ((homogeneousCochains S.X₁).iCycles j x) (j + 1) (by simp)
-            (hS'.d_eq_zero_of_f_eq_d_apply _ _ y _ hx _)) :=
-    hS'.δ_apply i j hij _ hz y hy _ hx (j + 1) (by simp)
-  have e₃ : ((cochainsModuleCatFunctor k G).obj S.X₃).cyclesMk
-      ((homogeneousCochains S.X₃).iCycles i z) j (by simp [← hij]) hz =
-      (((homogeneousCochains S.X₃).sc i).mapCyclesIso
-        (forget₂ (TopModuleCat k) (ModuleCat k))).inv z :=
-    (ModuleCat.mono_iff_injective (((cochainsModuleCatFunctor k G).obj S.X₃).iCycles i)).1
-      inferInstance ((HomologicalComplex.i_cyclesMk (C := ModuleCat k) _ _ _ _ _).trans
-        (iCycles_mapCyclesIso_inv S.X₃ i z).symm)
-  have e₁ : ((cochainsModuleCatFunctor k G).obj S.X₁).cyclesMk
-      ((homogeneousCochains S.X₁).iCycles j x) (j + 1) (by simp)
-        (hS'.d_eq_zero_of_f_eq_d_apply _ _ y _ hx _) =
-      (((homogeneousCochains S.X₁).sc j).mapCyclesIso
-        (forget₂ (TopModuleCat k) (ModuleCat k))).inv x :=
-    (ModuleCat.mono_iff_injective (((cochainsModuleCatFunctor k G).obj S.X₁).iCycles j)).1
-      inferInstance ((HomologicalComplex.i_cyclesMk (C := ModuleCat k) _ _ _ _ _).trans
-        (iCycles_mapCyclesIso_inv S.X₁ j x).symm)
+  have key : hS'.δ i j hij ((toModuleCatHomologyIso S.X₃ i).hom (π S.X₃ i z)) =
+      (toModuleCatHomologyIso S.X₁ j).hom (π S.X₁ j x) := by
+    rw [toModuleCatHomologyIso_hom_π, toModuleCatHomologyIso_hom_π,
+      ← cyclesMk_eq_mapCyclesIso_inv S.X₃ i j z (by simp [← hij]) hz,
+      ← cyclesMk_eq_mapCyclesIso_inv S.X₁ j (j + 1) x (by simp)
+        (hS'.d_eq_zero_of_f_eq_d_apply _ _ y _ hx _)]
+    exact hS'.δ_apply i j hij _ hz y hy _ hx (j + 1) (by simp)
   change (toModuleCatHomologyIso S.X₁ j).inv
     (hS'.δ i j hij ((toModuleCatHomologyIso S.X₃ i).hom (π S.X₃ i z))) = _
-  rw [toModuleCatHomologyIso_hom_π, ← e₃, key, e₁, ← toModuleCatHomologyIso_hom_π]
+  rw [key]
   exact Iso.hom_inv_id_apply _ _
 
 -- Degree `0`: for `z` invariant in `X₃` and `y` in `X₂` over `z`, the connecting map sends the

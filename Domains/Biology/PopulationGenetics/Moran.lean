@@ -53,6 +53,8 @@ copies (its effective size is `N / 2`), so the Moran scaled selection `σ = N s`
   first-step boundary-value problem `φ_0 = 0`, `φ_N = 1`,
   `φ_i = a_i φ_{i+1} + b_i φ_{i-1} + (1 - a_i - b_i) φ_i` for `0 < i < N`.
 * `eq_moranFixation`: it is the unique solution of that boundary-value problem.
+* `one_sub_inv_pow_le_moranFixation`, `moranFixation_le_pow`: for `r > 1` and `N ≥ 1`,
+  `φ_i ≥ 1 - r⁻¹ ^ i`; for `0 < r < 1` and `i ≤ N`, `φ_i ≤ r ^ (N - i)`.
 * `tendsto_matPow_moranMatrix_last`, `tendsto_matPow_moranMatrix_zero`: the `t`-step
   probability of being at `N` (resp. `0`) tends to `φ_i` (resp. `1 - φ_i`); since `N` and `0`
   absorb, these are the probabilities of eventual fixation and loss.
@@ -297,6 +299,45 @@ theorem eq_moranFixation {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : N ≠ 0) {ψ : �
   have hs := hsum i hi
   rw [hδ1, zero_mul] at hs
   exact sub_eq_zero.mp hs
+
+/-- **Lower bound on the Moran fixation probability of an advantageous mutant.** For mutant
+relative fitness `r > 1` and a population of `N ≥ 1` individuals,
+`1 - r⁻¹ ^ i ≤ moranFixation r N i` for every `i ∈ ℕ`; for `i ≤ N`, `moranFixation r N i` is the
+fixation probability from `i` mutants.
+
+Source: derived here from the formula `(1 - r⁻¹ ^ i) / (1 - r⁻¹ ^ N)`, whose denominator lies in
+`(0, 1]`. -/
+theorem one_sub_inv_pow_le_moranFixation {r : ℝ} (hr : 1 < r) {N : ℕ} (hN : N ≠ 0) (i : ℕ) :
+    1 - r⁻¹ ^ i ≤ moranFixation r N i := by
+  have hρ0 : 0 ≤ r⁻¹ := inv_nonneg.mpr (zero_le_one.trans hr.le)
+  have hρ1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
+  have hden : 0 < 1 - r⁻¹ ^ N := sub_pos.mpr (pow_lt_one₀ hρ0 hρ1 hN)
+  have hden1 : 1 - r⁻¹ ^ N ≤ 1 := by linarith [pow_nonneg hρ0 N]
+  have hnum : 0 ≤ 1 - r⁻¹ ^ i := sub_nonneg.mpr (pow_le_one₀ hρ0 hρ1.le)
+  rw [moranFixation, ite_eq_right hr.ne']
+  exact le_div_self hnum hden hden1
+
+/-- **Upper bound on the Moran fixation probability of a disadvantageous mutant.** For mutant
+relative fitness `0 < r < 1` and `i ≤ N`, `moranFixation r N i ≤ r ^ (N - i)`; for `N ≥ 1`,
+`moranFixation r N i` is the fixation probability from `i` mutants in a population of `N`
+individuals.
+
+Source: derived here from the formula `(1 - r⁻¹ ^ i) / (1 - r⁻¹ ^ N)`. -/
+theorem moranFixation_le_pow {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) {N i : ℕ} (hi : i ≤ N) :
+    moranFixation r N i ≤ r ^ (N - i) := by
+  obtain ⟨m, rfl⟩ : ∃ m, N = i + m := ⟨N - i, by omega⟩
+  rw [Nat.add_sub_cancel_left, moranFixation, ite_eq_right hr1.ne]
+  rcases Nat.eq_zero_or_pos (i + m) with h | h
+  · obtain ⟨rfl, rfl⟩ : i = 0 ∧ m = 0 := by omega
+    simp
+  have hq : 1 < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1
+  have hden : 1 - r⁻¹ ^ (i + m) < 0 := sub_neg.mpr (one_lt_pow₀ hq h.ne')
+  rw [div_le_iff_of_neg hden]
+  have hprod : r ^ m * (1 - r⁻¹ ^ (i + m)) = r ^ m - r⁻¹ ^ i := by
+    rw [mul_sub, mul_one, pow_add, mul_comm (r⁻¹ ^ i), ← mul_assoc, ← mul_pow,
+      mul_inv_cancel₀ hr0.ne', one_pow, one_mul]
+  rw [hprod]
+  linarith [pow_le_one₀ hr0.le hr1.le (n := m)]
 
 private theorem matPow_le_one {M : ℕ} (P : StochasticMatrix M) (t : ℕ)
     (i j : Fin (M + 1)) : P.matPow t i j ≤ 1 := by

@@ -242,6 +242,18 @@ theorem shiftCut_mem_of_mem (c : ℕ → ℕ) {k i : ℕ} (hmono : StrictMono c)
       change c (k + m + 1) ≤ i + t ∧ i + t < c (k + m + 1 + 1)
       constructor <;> omega
 
+/-- **Block labels of a suffix.** If every block $[c(k), c(k+1))$ of $w$ under strictly monotone
+cuts $c$ carries the label $A(k)$, and position $i$ lies in block $k$ of $c$, then every block $m$
+of the shifted cuts `shiftCut c k i` of the suffix `w.drop i` carries the label $A(k + m)$. -/
+private theorem drop_label_shiftCut {Symbol Atom : Type*} {valuation : Symbol → Atom → Prop}
+    {w : ωSequence Symbol} {A : ℕ → Atom → Prop} {c : ℕ → ℕ} (hmono : StrictMono c)
+    (hw : ∀ k i, c k ≤ i → i < c (k + 1) → ∀ a, valuation (w i) a ↔ A k a)
+    {k i : ℕ} (hi : c k ≤ i) (hi2 : i < c (k + 1)) (m t : ℕ)
+    (ht : shiftCut c k i m ≤ t) (ht2 : t < shiftCut c k i (m + 1)) (a : Atom) :
+    valuation ((w.drop i) t) a ↔ A (k + m) a := by
+  obtain ⟨hlo, hhi⟩ := shiftCut_mem_of_mem c hmono hi hi2 ht ht2
+  simpa only [ωSequence.get_drop] using hw (k + m) (i + t) hlo hhi a
+
 /-- **Stutter equivalence of aligned suffixes.** Let `cu` and `cv` be strictly monotone, and let
 `A` be a sequence of atom labels such that every block of `u` under `cu` and every block of `v`
 under `cv` carries the corresponding label `A k` under the valuation. If position `i` of `u`
@@ -256,22 +268,9 @@ theorem stutterEquiv_drop_of_mem_blocks {Symbol Atom : Type*}
     {k i j : ℕ} (hi : cu k ≤ i) (hi2 : i < cu (k + 1))
     (hj : cv k ≤ j) (hj2 : j < cv (k + 1)) :
     StutterEquiv valuation (u.drop i) (v.drop j) := by
-  refine ⟨fun m => A (k + m), shiftCut cu k i, shiftCut cv k j, rfl, rfl,
-    strictMono_shiftCut cu hcu hi2, strictMono_shiftCut cv hcv hj2, ?_, ?_⟩
-  · intro m t ht ht2 a
-    obtain ⟨hlo, hhi⟩ := shiftCut_mem_of_mem cu hcu hi hi2 ht ht2
-    have hdrop : (u.drop i) t = u (i + t) := by
-      change u (t + i) = u (i + t)
-      rw [Nat.add_comm t i]
-    rw [hdrop]
-    exact hu (k + m) (i + t) hlo hhi a
-  · intro m t ht ht2 a
-    obtain ⟨hlo, hhi⟩ := shiftCut_mem_of_mem cv hcv hj hj2 ht ht2
-    have hdrop : (v.drop j) t = v (j + t) := by
-      change v (t + j) = v (j + t)
-      rw [Nat.add_comm t j]
-    rw [hdrop]
-    exact hv (k + m) (j + t) hlo hhi a
+  exact ⟨fun m => A (k + m), shiftCut cu k i, shiftCut cv k j, rfl, rfl,
+    strictMono_shiftCut cu hcu hi2, strictMono_shiftCut cv hcv hj2,
+    drop_label_shiftCut hcu hu hi hi2, drop_label_shiftCut hcv hv hj hj2⟩
 
 /-! ### Invariance of next-free LTL -/
 

@@ -108,6 +108,15 @@ theorem linkExitTime_mono (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (hA : Monot
   exact le_trans (MeasureTheory.hittingAfter_apply_anti _ _ _ hsub)
     (MeasureTheory.hittingAfter_apply_mono _ _ _ h)
 
+/-- If the vehicle that enters at time `t` has a finite exit time, the departure count `D`
+reaches its number `N0 + A t` at some time `j ≥ t`. -/
+private lemma exists_of_linkExitTime_ne_top {N0 : ℝ≥0} {A D : ℝ≥0 → ℝ≥0} {t : ℝ≥0}
+    (h : linkExitTime N0 A D t ≠ ⊤) : ∃ j, t ≤ j ∧ N0 + A t ≤ D j := by
+  unfold linkExitTime at h
+  rw [ne_eq, MeasureTheory.hittingAfter_eq_top_iff] at h
+  push Not at h
+  exact h
+
 /-- **Admission.** For a nondecreasing cumulative departure count `D`, the vehicle that enters
 at time `t` has a finite exit time if and only if the departure count reaches its number
 `N0 + A t` at some time. Otherwise the vehicle never leaves and its exit time is `⊤`: a missing
@@ -116,18 +125,24 @@ finite exit time is reported, not replaced by an arbitrary value. It transports
 after the entry. -/
 lemma linkExitTime_ne_top_iff (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (hD : Monotone D) (t : ℝ≥0) :
     linkExitTime N0 A D t ≠ ⊤ ↔ ∃ s, N0 + A t ≤ D s := by
-  unfold linkExitTime
-  rw [ne_eq, MeasureTheory.hittingAfter_eq_top_iff]
   constructor
   · intro h
-    push Not at h
-    obtain ⟨j, hj1, hj2⟩ := h
-    exact ⟨j, Set.mem_Ici.mp hj2⟩
+    obtain ⟨j, -, hj⟩ := exists_of_linkExitTime_ne_top h
+    exact ⟨j, hj⟩
   · rintro ⟨s, hs⟩ hcon
-    have hmax := hcon (max s t) (le_max_right s t)
+    unfold linkExitTime at hcon
+    have hmax := MeasureTheory.hittingAfter_eq_top_iff.mp hcon (max s t) (le_max_right s t)
     exact hmax (Set.mem_Ici.mpr (le_trans hs (hD (le_max_left s t))))
 
 /-! ## B. Admission and generalized inverse -/
+
+/-- If the departure count `D` reaches the number `N0 + A t` at some time `j ≥ t`, the exit
+time of the vehicle that enters at `t` is the infimum of all such times `j`. -/
+private lemma linkExitTime_eq_coe_sInf {N0 : ℝ≥0} {A D : ℝ≥0 → ℝ≥0} {t : ℝ≥0}
+    (hne : ∃ j, t ≤ j ∧ N0 + A t ≤ D j) :
+    linkExitTime N0 A D t = ((sInf {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j} : ℝ≥0) : WithTop ℝ≥0) := by
+  unfold linkExitTime MeasureTheory.hittingAfter
+  exact ite_eq_left hne
 
 /-- **Generalized inverse at plateaus.** Let the cumulative departure count `D` be
 nondecreasing and right-continuous (counts over `[0, s]`). For every time `s ≥ t`, the vehicle
@@ -140,45 +155,34 @@ lemma linkExitTime_le_iff (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (hD : Monot
     linkExitTime N0 A D t ≤ s ↔ N0 + A t ≤ D s := by
   constructor
   · intro hle
-    unfold linkExitTime at hle
-    have hH : ∃ j, t ≤ j ∧ (fun s (_ : Unit) => D s) j () ∈ Set.Ici (N0 + A t) := by
-      by_contra hc
-      push Not at hc
-      have htop : MeasureTheory.hittingAfter (fun s (_ : Unit) => D s) (Set.Ici (N0 + A t)) t () = ⊤ :=
-        MeasureTheory.hittingAfter_eq_top_iff.mpr hc
-      rw [htop] at hle
-      exact absurd (WithTop.top_le_iff.mp hle) WithTop.coe_ne_top
-    unfold MeasureTheory.hittingAfter at hle
-    rw [ite_eq_left hH] at hle
-    have hsInf_le : sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} ≤ s :=
-      WithTop.coe_le_coe.mp hle
+    have hH := exists_of_linkExitTime_ne_top (ne_top_of_le_ne_top WithTop.coe_ne_top hle)
+    rw [linkExitTime_eq_coe_sInf hH] at hle
+    set S := {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j}
+    have hsInf_le : sInf S ≤ s := WithTop.coe_le_coe.mp hle
     by_contra hcon
     push Not at hcon
-    have hlb : ∀ i ∈ {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)}, s ≤ i := by
+    have hlb : ∀ i ∈ S, s ≤ i := by
       intro i hi
       by_contra hlt
       push Not at hlt
       have hDi : D i ≤ D s := hD hlt.le
-      have hcDi : N0 + A t ≤ D i := Set.mem_Ici.mp hi.2
+      have hcDi : N0 + A t ≤ D i := hi.2
       exact absurd (le_trans hcDi hDi) (not_le_of_gt hcon)
-    have hne : {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)}.Nonempty := hH
-    have hge : s ≤ sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} :=
-      le_csInf hne hlb
-    have heq : sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} = s :=
-      le_antisymm hsInf_le hge
+    have hne : S.Nonempty := hH
+    have hge : s ≤ sInf S := le_csInf hne hlb
+    have heq : sInf S = s := le_antisymm hsInf_le hge
     have hmem : D ⁻¹' (Set.Iio (N0 + A t)) ∈ nhdsWithin s (Set.Ici s) :=
       hrc s (Iio_mem_nhds hcon)
     obtain ⟨u, Hsu, hsub⟩ := mem_nhdsGE_iff_exists_Ico_subset.mp hmem
-    have hlt : sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} < u := by
+    have hlt : sInf S < u := by
       rw [heq]
       exact Hsu
-    have hbdd : BddBelow {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} :=
-      ⟨t, fun i hi => hi.1⟩
+    have hbdd : BddBelow S := ⟨t, fun i hi => hi.1⟩
     rw [csInf_lt_iff hbdd hne] at hlt
     obtain ⟨i, hiH, hiu⟩ := hlt
     have hsi : s ≤ i := hlb i hiH
     have hDilt : D i < N0 + A t := hsub ⟨hsi, hiu⟩
-    have hcDi : N0 + A t ≤ D i := Set.mem_Ici.mp hiH.2
+    have hcDi : N0 + A t ≤ D i := hiH.2
     exact absurd hcDi (not_le_of_gt hDilt)
   · intro hle
     unfold linkExitTime
@@ -192,38 +196,22 @@ count; on a plateau `e` is the left end fixed by `linkExitTime`, not an arbitrar
 lemma apply_eq_label_of_linkExitTime_eq (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (hc : Continuous D)
     {t e : ℝ≥0} (hcaus : D t ≤ N0 + A t) (he : linkExitTime N0 A D t = e) :
     D e = N0 + A t := by
-  unfold linkExitTime at he
-  have hH : ∃ j, t ≤ j ∧ (fun s (_ : Unit) => D s) j () ∈ Set.Ici (N0 + A t) := by
-    by_contra hc'
-    push Not at hc'
-    have htop : MeasureTheory.hittingAfter (fun s (_ : Unit) => D s) (Set.Ici (N0 + A t)) t () = ⊤ :=
-      MeasureTheory.hittingAfter_eq_top_iff.mpr hc'
-    rw [htop] at he
-    exact absurd he.symm WithTop.coe_ne_top
-  have hsInf : sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} = e := by
-    have h2 := he
-    unfold MeasureTheory.hittingAfter at h2
-    rw [ite_eq_left hH] at h2
-    exact WithTop.coe_eq_coe.mp h2
-  have hne : {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)}.Nonempty := hH
-  have hbdd : BddBelow {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} :=
-    ⟨t, fun i hi => hi.1⟩
+  have hH := exists_of_linkExitTime_ne_top (he ▸ WithTop.coe_ne_top)
+  rw [linkExitTime_eq_coe_sInf hH] at he
+  set S := {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j}
+  have hsInf : sInf S = e := WithTop.coe_eq_coe.mp he
+  have hne : S.Nonempty := hH
+  have hbdd : BddBelow S := ⟨t, fun i hi => hi.1⟩
   have hle : N0 + A t ≤ D e := by
-    have hmem : e ∈ closure {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} := by
+    have hmem : e ∈ closure S := by
       rw [← hsInf]
       exact csInf_mem_closure hne hbdd
-    have himg : D '' closure {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} ⊆
-        closure (D '' {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)}) :=
-      image_closure_subset_closure_image hc
-    have hsub : D '' {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} ⊆
-        Set.Ici (N0 + A t) := by
+    have himg : D '' closure S ⊆ closure (D '' S) := image_closure_subset_closure_image hc
+    have hsub : D '' S ⊆ Set.Ici (N0 + A t) := by
       rintro y ⟨i, hi, rfl⟩
       exact hi.2
-    have hDmem : D e ∈ closure (D '' {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)}) :=
-      himg ⟨e, hmem, rfl⟩
-    have hclosed : closure (D '' {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)}) ⊆
-        Set.Ici (N0 + A t) :=
-      closure_minimal hsub isClosed_Ici
+    have hDmem : D e ∈ closure (D '' S) := himg ⟨e, hmem, rfl⟩
+    have hclosed : closure (D '' S) ⊆ Set.Ici (N0 + A t) := closure_minimal hsub isClosed_Ici
     exact Set.mem_Ici.mp (hclosed hDmem)
   have hte : t ≤ e := by
     rw [← hsInf]
@@ -243,10 +231,8 @@ lemma apply_eq_label_of_linkExitTime_eq (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥
       have hiu : i < u := lt_trans hie hleu.2
       have hti : t ≤ i := le_trans (le_max_right l t) himax.le
       have hDi : m < D i := hsub2 ⟨hli, hiu⟩
-      have hiH : i ∈ {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} :=
-        ⟨hti, Set.mem_Ici.mpr (le_trans hcm.le hDi.le)⟩
-      have hle_i : sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} ≤ i :=
-        csInf_le hbdd hiH
+      have hiH : i ∈ S := ⟨hti, le_trans hcm.le hDi.le⟩
+      have hle_i : sInf S ≤ i := csInf_le hbdd hiH
       rw [hsInf] at hle_i
       exact absurd hle_i (not_le_of_gt hie)
     exact le_antisymm hge hle
@@ -352,7 +338,7 @@ theorem linkExitTime_eq_add_delay (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (t 
     (linkExitTime N0 A D t : ℝ≥0∞) =
       (t : ℝ≥0∞) +
         Cslib.Algorithms.Networking.NetworkCalculus.delay (fun s => N0 + A s) D t := by
-  by_cases hH : (∃ j, t ≤ j ∧ (fun s (_ : Unit) => D s) j () ∈ Set.Ici (N0 + A t))
+  by_cases hH : ∃ j, t ≤ j ∧ N0 + A t ≤ D j
   · have hHne : {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j}.Nonempty := hH
     have hSeq := shift_sInf_eq t (N0 + A t) D hHne
     have hneS : {τ : ℝ≥0 | (fun s => N0 + A s) t ≤ D (t + τ)}.Nonempty := by
@@ -363,24 +349,13 @@ theorem linkExitTime_eq_add_delay (N0 : ℝ≥0) (A D : ℝ≥0 → ℝ≥0) (t 
     have hdelay : Cslib.Algorithms.Networking.NetworkCalculus.delay (fun s => N0 + A s) D t =
         ((sInf {τ : ℝ≥0 | N0 + A t ≤ D (t + τ)} : ℝ≥0) : ℝ≥0∞) :=
       delay_eq_coe_sInf (fun s => N0 + A s) D t hneS
-    have hSets : {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} =
-        {j : ℝ≥0 | t ≤ j ∧ N0 + A t ≤ D j} := by
-      ext x
-      simp only [Set.mem_ofPred_eq, Set.mem_Ici]
-    have hlink : (linkExitTime N0 A D t : ℝ≥0∞) =
-        ((sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} : ℝ≥0) : ℝ≥0∞) := by
-      have h0 : linkExitTime N0 A D t =
-          ((sInf {i : ℝ≥0 | t ≤ i ∧ (fun s (_ : Unit) => D s) i () ∈ Set.Ici (N0 + A t)} : ℝ≥0) :
-            WithTop ℝ≥0) := by
-        unfold linkExitTime MeasureTheory.hittingAfter
-        rw [ite_eq_left hH]
-      exact h0
-    rw [hlink, hdelay, ← ENNReal.coe_add, hSeq, hSets]
+    rw [hdelay, ← ENNReal.coe_add, hSeq]
+    exact linkExitTime_eq_coe_sInf hH
   · have htop : linkExitTime N0 A D t = ⊤ := by
       unfold linkExitTime MeasureTheory.hittingAfter
-      rw [ite_eq_right hH]
+      exact ite_eq_right hH
     have hempty : ∀ u : Subtype (fun τ => (fun s => N0 + A s) t ≤ D (t + τ)), False :=
-      fun u => hH ⟨t + u.val, le_add_right le_rfl, Set.mem_Ici.mpr u.property⟩
+      fun u => hH ⟨t + u.val, le_add_right le_rfl, u.property⟩
     have h2 : (⨅ u : Subtype (fun τ => (fun s => N0 + A s) t ≤ D (t + τ)), (↑u.val : ℝ≥0∞)) = ⊤ :=
       le_antisymm le_top (le_iInf fun u => False.elim (hempty u))
     rw [htop]
