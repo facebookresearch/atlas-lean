@@ -30,13 +30,9 @@ is both $\Sigma^0_1$-hard and $\Pi^0_1$-hard (Theorem 7.3), and so is its positi
 
 ## Expansion
 
-- Define the formulas $\psi_T$ for a [finite set](../../../../SetTheory/finite-sets/finite-set.md) $T = \{t_0, \dots, t_n\}$ of tile types (Rybakov, Sections 5 and 7).
-- Prove that if there is a $T$-tiling satisfying (T1) to (T4) in the sense of [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) then $\psi_T$ is refuted at $0$ in some model over $\langle \mathbb{N}, \leq \rangle$ with constant domain $\mathbb{N}$ (Rybakov, Lemma 7.1).
-- Prove that if $\psi_T$ is refuted on the frame $\langle \mathbb{N}, \leq \rangle$ then there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, Lemma 7.2).
+- Prove that there is an algorithm assigning to each [finite set](../../../../SetTheory/finite-sets/finite-set.md) $T = \{t_0, t_1, \dots, t_n\}$ of tile types, $n \ge 1$, a formula $\psi_T$ with two individual variables, a single binary predicate letter and unary predicate letters such that, for every logic $L$ with $\mathbf{QSIL}^{e}\mathfrak{G} \subseteq L \subseteq \mathbf{QSIL}(\mathfrak{G} \odot \mathbb{N})$, $\psi_T \notin L$ if and only if there is a $T$-tiling satisfying (T1) to (T4) in the sense of [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) (Rybakov, Section 7).
+- Prove that there is an algorithm assigning to each finite set $T = \{t_0, t_1, \dots, t_n\}$ of tile types, $n \ge 1$, a positive formula $\psi^+_T$ with two individual variables, a single binary predicate letter and unary predicate letters such that, for every logic $L$ with $\mathbf{QSIL}^{e}\mathfrak{G} \subseteq L \subseteq \mathbf{QSIL}(\mathfrak{G} \odot \mathbb{N})$, $\psi^+_T \notin L$ if and only if there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, Section 8).
 - Prove that every infinite subset of $\mathbb{N}$ is cofinal in $\langle \mathbb{N}, \leq \rangle$, that is, has elements above every natural number (used without proof in Rybakov, proof of Lemma 7.2).
-- Define the positive formulas $\psi^+_T$ (Rybakov, Section 8).
-- Prove that if there is a $T$-tiling satisfying (T1) to (T4) then $\psi^+_T$ is refuted at $0$ in some model over $\langle \mathbb{N}, \leq \rangle$ with constant domain $\mathbb{N}$ (Rybakov, Lemma 8.6).
-- Prove that if $\psi^+_T$ is refuted on the frame $\langle \mathbb{N}, \leq \rangle$ then there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, Lemma 8.7).
 
 ## Sources
 
