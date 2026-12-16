@@ -82,9 +82,12 @@ and every column has size $k$ or $k+1$.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
 numbers*, [§1, pp. 1–2](https://arxiv.org/pdf/2202.05507v2#page=2), for Roman's bound
-$A_t^k$ with positive parameters, and [§2, p. 5](https://arxiv.org/pdf/2202.05507v2#page=5), for
-its translation into pair coverage. The equality test for an individual matrix and the
-zero-parameter cases are not stated there and are proved here. -/
+$A_t^k$ with positive parameters, [§2, p. 5](https://arxiv.org/pdf/2202.05507v2#page=5), for
+its translation into pair coverage, and
+[§2, Lemma 2.5 and its proof, p. 7](https://arxiv.org/pdf/2202.05507v2#page=7), for the bound
+with its equality conditions: columns of sizes $k$ and $k+1$ only, and equality in the total
+pair count. Restating that equality as exact coverage of every row pair, and the cases $k=0$
+or $t=0$, are derived here. -/
 public theorem roman_pair_bound (B : L → Finset P) {t k : ℕ}
     (cap : ∀ s : Finset P, s.card = 2 → #{j | s ⊆ B j} ≤ t) :
     let E := ∑ j, (B j).card
@@ -254,9 +257,9 @@ the subsets at any two distinct indices intersect in at most $t$ points, their t
 is a lower bound for $z(m,n;2,t+1)$ with either orientation of the forbidden subgraph.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§2, p. 5, the incidence-graph paragraph before Definition 2.1](https://arxiv.org/pdf/2202.05507v2#page=5),
-for the specified-side incidence formulation. The two-sided certificate for ordinary graph
-containment is not stated there and is proved here. -/
+numbers*, [§2, p. 5](https://arxiv.org/pdf/2202.05507v2#page=5), in the incidence-graph
+paragraph before Definition 2.1, for the specified-side incidence formulation. The two-sided
+certificate for ordinary graph containment is not stated there and is proved here. -/
 public theorem sum_card_le_zarankiewicz_of_pair_cap (B : L → Finset P) (t : ℕ)
     (pts : ∀ x y : P, x ≠ y → #{j | x ∈ B j ∧ y ∈ B j} ≤ t)
     (lines : ∀ i j : L, i ≠ j → (B i ∩ B j).card ≤ t) :
@@ -386,8 +389,9 @@ and $n\binom k2=\binom m2$. If $k-1$ does not divide $m-1$, then $z(m,n;2,2)<nk$
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
 numbers*, [§1, p. 2, following Corollary 1.2](https://arxiv.org/pdf/2202.05507v2#page=2),
 for the critical design criterion at pair multiplicity one. The strict inequality also follows
-from their Theorem 1.1 together with that remark on p. 2; the proof here by counting the
-subsets through a point is derived here. -/
+from their Theorem 1.1 together with their remark on p. 2 that $B^k_\lambda$ improves on
+$A^k_\lambda$ around such a critical value; the proof here by counting the subsets through a
+point is derived here. -/
 public theorem zarankiewicz_lt_of_replication_obstruction {m n k : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hk : 2 ≤ k) (crit : n * k.choose 2 = m.choose 2) (bad : ¬(k - 1) ∣ (m - 1)) :
     zarankiewicz m n 2 2 < n * k := by
