@@ -1,9 +1,11 @@
 # Boundary and parity conditions for elliptic modes
 
-For separated Dirichlet modes of an ellipse of semimajor axis $a$ and focal parameter $c$, the outer boundary imposes $S(\sigma_0)=0$ where $\cosh\sigma_0=a/c$. At the focal segment use the extension of $S$ to signed $\sigma$: in the even case $S(-\sigma)=S(\sigma)$ and $S'(0)=0$; in the odd case $S(-\sigma)=-S(\sigma)$ and $S(0)=0$. The angular factors are taken with periodic or antiperiodic half-turn condition $T(\tau+\pi)=T(\tau)$ or $T(\tau+\pi)=-T(\tau)$. For an individual separated eigenfunction, zeros of its radial and angular factors produce coordinate nodal lines on confocal ellipses and hyperbolas, with the usual degeneracies of the coordinates.
+Let $0<c<a$ and suppose $u=S(\sigma)T(\tau)$ is a nonzero regular separated Dirichlet eigenfunction of the ellipse with semimajor axis $a$ and focal parameter $c$. Then $S(\sigma_0)=0$, where $\cosh\sigma_0=a/c$. For an even extension of $S$ across the focal segment one has $S^{\prime}(0)=0$; for an odd extension one has $S(0)=0$. The half-turn condition on $T$ takes the form $T(\tau+\pi)=\pm T(\tau)$. These are necessary conditions on an eigenfunction, not a sufficient test for a mode.
 
 ## Depends on
 
+- [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Elliptic coordinates for planar Laplace problems](elliptic-coordinates-for-planar-laplace-problems.md)
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
