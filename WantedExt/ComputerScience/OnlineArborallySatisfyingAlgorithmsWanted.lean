@@ -52,7 +52,7 @@ satisfied, where `outputUpTo` is the union of `P(X)` restricted to times `≤ t`
 `f n (requests.take (s + 1))`. The points of `P(X)` use one-based keys and times, so
 `pointSetReal requests = {(requests[i] + 1, i + 1)}` over `i : Fin requests.length`, while
 added points' times stay one-based. The cost of `f` on `requests` is the total number of
-points in the output, `cost f n requests = (outputUpTo (f n) requests requests.length).card`.
+points it adds, `cost f n requests = (addedUpTo (f n) requests requests.length).card`.
 Source: Erik D. Demaine, Dion Harmon, John Iacono, Daniel Kane and Mihai Pătraşcu, "The
 Geometry of Binary Search Trees", SODA (2009). -/
 def_wanted onlineArborallySatisfyingAlgorithm :
@@ -64,6 +64,6 @@ def_wanted onlineArborallySatisfyingAlgorithm :
         Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsArborallySatisfied
           (outputUpTo (f n) requests t))) ∧
     (∀ (f : ∀ (n : ℕ), List (Fin n) → Finset (ℝ × ℝ)) (n : ℕ) (requests : List (Fin n)),
-      spec.cost f n requests = (outputUpTo (f n) requests requests.length).card) }
+      spec.cost f n requests = (addedUpTo (f n) requests requests.length).card) }
 
 end WantedExt.ComputerScience.OnlineArborallySatisfyingAlgorithmsWanted
