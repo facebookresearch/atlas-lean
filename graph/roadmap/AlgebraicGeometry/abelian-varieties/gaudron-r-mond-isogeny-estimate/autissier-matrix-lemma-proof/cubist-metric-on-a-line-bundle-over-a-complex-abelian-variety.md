@@ -15,7 +15,7 @@ symmetric group $\mathfrak{S}_3$ and is a $2$-cocycle in each pair of variables
 2. Moreover, $v$ is the unique $C^\infty$ hermitian metric on $L$ that is compatible with the
    rigidification at the origin and whose curvature form is invariant under translations.
 
-Gaudron and Rémond call this metric the **cubist metric** (*métrique cubiste*): for the polarized
+Gaudron and Rémond call this metric the **cubist metric** (*métrique cubiste* in the source): for the polarized
 abelian variety $(A, L)$ over the number field $k$ of their Théorème-clef 4.5 and each complex
 embedding $\sigma \colon k \hookrightarrow \mathbb{C}$, the cubist metric on $L_\sigma$ is the
 unique metric whose curvature form is invariant under translation and which is rigidified at the
@@ -39,7 +39,7 @@ under translations.
 
 - L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), read in the Numdam
   scan <https://www.numdam.org/item/AST_1985__129__1_0.pdf>: Chapter I, Définition 2.4.5 (cubist
-  structures), p. 19; Chapter II, Proposition 2.1 ("version archimédienne de 1.1"), p. 48, and its
+  structures), p. 19; Chapter II, Proposition 2.1, p. 48, and its
   proof, pp. 48–49.
 - É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, read in the
   version arXiv:1105.1230 (version 1), <https://arxiv.org/abs/1105.1230v1>: §6.1, p. 16 (the cubist
