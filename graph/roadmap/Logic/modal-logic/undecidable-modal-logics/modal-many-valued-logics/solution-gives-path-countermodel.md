@@ -22,7 +22,14 @@ None.
 
 ## Expansion
 
-Record the evaluation of each premise on the path, using the monoid power laws and the base-$s$ concatenation rule for (3). At the root the two word values are equal; the strict power inequality makes the term $x\to xz$ less than top.
+- Prove that $a^{n}a^{m}=a^{n+m}$ and $(a^{n})^{m}=a^{nm}$ for every $a\in A$ and $n,m\in\mathbb N$ (stated without proof in Vidal, 2022, proof of Theorem 3.2).
+- Prove that $(a^{X})^{s^{m}}\,a^{w}=a^{X\mathbin{\smallfrown}w}$ when $w$ has $m$ base-$s$ digits (Vidal, 2022, proof of Theorem 3.2).
+- Prove that in this model $\neg\square 0$ takes the value $0$ at $v_1$ and $1$ at every other world (Vidal, 2022, proof of Theorem 3.2).
+- Prove that the formulas $\neg\square 0\to(\square p\leftrightarrow\lozenge p)$ and $\neg\square 0\to(z\leftrightarrow\square z)$ of $\Gamma_P$ hold at every world (Vidal, 2022, proof of Theorem 3.2).
+- Prove that the disjunction in $\Gamma_P$ holds at $v_1$ (Vidal, 2022, proof of Theorem 3.2).
+- Prove that the disjunction in $\Gamma_P$ holds at $v_j$ for $2\le j\le k$ (Vidal, 2022, proof of Theorem 3.2).
+- Prove that $e(v_k,x)=e(v_k,y)$ (Vidal, 2022, proof of Theorem 3.2).
+- Prove that $e(v_k,xz)<e(v_k,x)$ (Vidal, 2022, proof of Theorem 3.2).
 
 ## Sources
 
