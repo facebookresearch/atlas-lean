@@ -11,7 +11,7 @@ For a Hasse–Schmidt sequence $D$ of length $m$ on a commutative $k$-algebra $A
 ## Proof depends on
 
 - [Series maps and the group law for higher derivations](composition.md)
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
 
 ## Expansion
 

@@ -9,7 +9,7 @@ At infinite length the series and their extensions are interpreted in the formal
 ## Depends on
 
 - [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
@@ -17,7 +17,7 @@ At infinite length the series and their extensions are interpreted in the formal
 ## Proof depends on
 
 - [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 
 ## Expansion

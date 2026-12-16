@@ -17,11 +17,6 @@ None; this is a definition.
 
 Represent the truncation equality for every prescribed component. For an ordinary derivation the input has length one; a separately chosen longer sequence imposes additional constraints.
 
-## Related results
-
-- [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/2f7d547e71644717aa39fdd977b581a5c80da18c/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md), for the ordinary relative derivation.
-- [Local nilpotence of a derivation](https://github.com/facebookresearch/atlas-lean/blob/b48341a96c02b99f18ea4db662d8a03510382586/graph/roadmap/RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/locally-nilpotent-derivations-and-slices/local-nilpotence.md), a different condition on iterating an ordinary derivation.
-
 ## Sources
 
 - M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §1, Definition 1.2, p. 2. Published in *Journal of Pure and Applied Algebra* 224 (2020), article 106209.

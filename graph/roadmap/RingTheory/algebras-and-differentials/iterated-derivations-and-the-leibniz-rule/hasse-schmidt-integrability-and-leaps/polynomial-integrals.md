@@ -13,7 +13,7 @@ Let $k$ be a commutative ring and $R=k[X_j\mid j\in J]$ its polynomial algebra o
 
 - [Series maps and the group law for higher derivations](composition.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), on one letter for the coefficientwise Cauchy product.
 
 ## Expansion
 
