@@ -1,5 +1,3 @@
-# Tree Density
+# First-event tree density
 
-`treeDensity b d t T = limUnder atTop (fun n => truncatedDensity b d n t T)`: the
-first-event density after removing the truncation. Outside the admissible parameter domain
-this is the totalized `limUnder`; convergence on that domain is part of the result.
+For rates $\lambda$ and $\mu$, the density $f(t,T)$ of a tree $T$ at age $t$ is the limit, as $n\to\infty$, of the truncated first-event densities $f_n(t,T)$.

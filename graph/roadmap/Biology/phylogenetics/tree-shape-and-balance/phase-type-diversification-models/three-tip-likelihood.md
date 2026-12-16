@@ -1,6 +1,3 @@
-# Three Tip Likelihood
+# Three-tip first-event likelihood
 
-`threeTipLikelihood b d x₁ x₂ = 2 * treeDensity b d x₂ .nil * treeDensity b d x₂
-(.node x₁ .nil .nil)`: the root splits at age `x₂`, and one daughter splits at age `x₁`.
-The factor `2` counts the two choices of which daughter splits. There is no incoming root
-edge or root speciation factor.
+For rates $\lambda$ and $\mu$ and real ages $x_1$ and $x_2$, the three-tip likelihood is $\mathcal L_3(x_1,x_2)=2\,f(x_2,\mathrm{tip})\,f(x_2,T_{x_1})$, where $f$ is the first-event tree density and $T_{x_1}$ is the tree whose root has age $x_1$ and two tips.

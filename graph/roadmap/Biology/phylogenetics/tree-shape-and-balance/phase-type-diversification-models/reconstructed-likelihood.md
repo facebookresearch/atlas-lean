@@ -1,6 +1,3 @@
-# Reconstructed Likelihood
+# Reconstructed-tree likelihood
 
-`reconstructedLikelihood b d t T = (numLeaves - 1)! * treeDensity b d t T`: the
-source's likelihood convention of Eq. (19), multiplying the planar first-event density by
-`(number of tips - 1)!`. This fixes the reference-density normalization; it does not
-condition on a fixed tip count or on survival. The stem is included.
+For rates $\lambda$ and $\mu$, the likelihood of a tree $T$ with $\ell$ tips at age $t$ is $\mathcal L(T)=(\ell-1)!\,f(t,T)$, where $f$ is the first-event tree density.

@@ -1,4 +1,3 @@
-# Pendant Branches
+# Pendant branch lengths of a reconstructed tree
 
-Pendant lengths: `[t]` for a single tip, else both daughters' pendant lengths at age
-`x`. Each entry is the age of its parent bifurcation (or the stem age for one tip).
+The pendant branch lengths of a tree $T$ at age $t$ form a list, defined recursively. A single tip at age $t$ has the one-entry list $(t)$. A tree whose root has age $x$ and subtrees $L$ and $R$ has the pendant branch lengths of $L$ at age $x$, followed by those of $R$ at age $x$.

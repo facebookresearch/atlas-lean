@@ -1,4 +1,3 @@
-# No Event
+# No-event factor
 
-`noEvent b d z = exp (-(b + d) * z)`: probability of no birth or death over length
-`z`, for `b, d ≥ 0` and `z ≥ 0`.
+For rates $\lambda$ and $\mu$ and a real length $z$, the no-event factor is $N(z)=e^{-(\lambda+\mu)z}$.

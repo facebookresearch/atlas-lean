@@ -1,24 +1,23 @@
 # Branch decomposition of the reconstructed birth–death tree likelihood
 
-Consider a constant-rate birth–death process with speciation rate $\lambda>0$ and extinction rate $\mu\ge 0$, $\lambda\ne\mu$, and let
+Let $\lambda>0$ and $\mu\ge0$ be speciation and extinction rates with $\lambda\ne\mu$, let $t\ge0$, and let $T$ be a finite planar binary tree with real node ages that is admissible at age $t$. Write $\ell$ for its number of tips and $k$ for its number of internal nodes. Let $E$ be the extinction probability of the linear birth–death process with these rates, $G_x(z)$ the internal branch factor, $D(z)$ the pendant branch factor, and $h^{(x)}_n(z)$ the hidden-birth series terms. Then:
 
-$$E(z)=\frac{\mu-\mu e^{(\mu-\lambda)z}}{\lambda-\mu e^{(\mu-\lambda)z}}$$
+1. $k=\ell-1$, the list of internal branches of $T$ at age $t$ (the stem included) has $k$ entries, and the list of pendant branch lengths has $\ell$ entries.
+2. The truncated first-event densities $f_n(t,T)$ converge, as $n\to\infty$, to the first-event tree density $f(t,T)$.
+3. The reconstructed-tree likelihood factorizes over branches:
 
-be the probability (Kendall) that a lineage born at time $0$ has no descendants at time $z$. Let $T^*$ be the reconstructed tree of age $t$ with $\ell$ tips, internal branches $i=1,\dots,k$ of lengths $b_i$ ending at elapsed time $x_i$ before the present, and pendant branches of lengths $\tilde b_j$.
+$$\mathcal L(T)=(\ell-1)!\prod_{(x,z)}\lambda\,G_x(z)\prod_{\tilde b}D(\tilde b),$$
 
-**Theorem.** The likelihood of $T^*$ factorizes over branches as
+   the first product over the internal branches $(x,z)$ of $T$ at age $t$ (endpoint age $x$, length $z$) and the second over its pendant branch lengths $\tilde b$, each with repetition.
+4. For every $z\ge0$, $E(z)=\dfrac{\mu-\mu e^{(\mu-\lambda)z}}{\lambda-\mu e^{(\mu-\lambda)z}}$.
+5. $G_x(0)=1$ for every $x$ with $0\le x\le t$, and $D(0)=1$.
+6. For all $x,z\ge0$ with $x+z\le t$, the series $\sum_{n\ge0}h^{(x)}_n(z)$ has sum $G_x(z)$, $0\le G_x(z)\le1$, and $G_x$ has derivative $-(\lambda+\mu)G_x(z)+2\lambda\,G_x(z)\,E(z+x)$ at $z$.
+7. For every $z$ with $0\le z\le t$, the series $\sum_{n\ge0}h^{(0)}_n(z)$ has sum $D(z)$, $0\le D(z)\le1$, and $D$ has derivative $-(\lambda+\mu)D(z)+2\lambda\,E(z)\,D(z)$ at $z$.
+8. For all $x_1,x_2$ with $0<x_1<x_2$, the three-tip first-event likelihood satisfies $\mathcal L_3(x_1,x_2)=2\bigl(\lambda\,G_{x_1}(x_2-x_1)\bigr)D(x_2)\,D(x_1)^2$, $1-E(x_2)>0$, and the Nee three-tip likelihood satisfies $\mathcal L_{\mathrm{Nee}}(x_1,x_2)=\mathcal L_3(x_1,x_2)/(1-E(x_2))^2$.
 
-$$\mathcal L(T^*\mid\lambda,\mu)=(\ell-1)!\prod_{i=1}^{k}\bigl(\lambda\,G_{x_i,t}(b_i)\bigr)\prod_{j=1}^{\ell}D_t^{(1)}(\tilde b_j),$$
+## Remarks
 
-where $G_{x,t}$ and $D_t^{(1)}$ solve the linear equations
-
-$$\frac{dG_{x,t}(z)}{dz}=-(\lambda+\mu)G_{x,t}(z)+2\lambda G_{x,t}(z)E(z+x),\qquad \frac{dD_t^{(1)}(z)}{dz}=-(\lambda+\mu)D_t^{(1)}(z)+2\lambda E(z)D_t^{(1)}(z),$$
-
-with value $1$ at $z=0$, namely
-
-$$G_{x,t}(z)=\Bigl(\frac{\lambda-\mu e^{(\mu-\lambda)x}}{\lambda-\mu e^{(\mu-\lambda)(z+x)}}\Bigr)^2e^{(\mu-\lambda)z},\qquad D_t^{(1)}(z)=\Bigl(\frac{(\lambda-\mu)e^{\mu z}}{\lambda-\mu e^{(\mu-\lambda)z}}\Bigr)^2e^{-(\lambda+\mu)z}.$$
-
-$G_{x,t}(b)$ is the probability that a reconstructed internal branch persists for length $b$ with all hidden side branches going extinct before the present, and $D_t^{(1)}(\tilde b)$ the corresponding probability for a pendant branch that survives to the present. Conditioning on survival of both root lineages recovers the classical reconstructed-tree likelihood of Nee et al. (1994): $\mathcal L_{\mathrm{Nee}}=\mathcal L/(1-E(x_2))^2$ in the three-tip example of the paper (root age ignored, one internal branch, hence a single factor $\lambda$).
+The source's claims beyond the statement above. Soewongsono, Holland and O'Reilly (2022, §2.4) read $G_x(b)$ as the probability that a reconstructed internal branch persists for length $b$ with all hidden side branches going extinct before the present, and $D(\tilde b)$ as the corresponding probability for a pendant branch that survives to the present. In their three-tip example (Eq. (27)) the incoming root edge is ignored, so a single factor $\lambda$ remains, and conditioning both root lineages to survive gives the reconstructed-tree likelihood of Nee, May and Harvey (1994, Eq. (20)).
 
 ## Sources
 
