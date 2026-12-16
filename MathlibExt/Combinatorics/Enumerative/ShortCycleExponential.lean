@@ -89,10 +89,14 @@ private lemma cycles_zero {R : Type*} [CommRing R] [Algebra ℚ R]
     (x : R) (P : ℕ → Prop) [DecidablePred P] : MvPowerSeries.constantCoeff (cycles x P) = 0 := by
   rw [← constantCoeff_eq, ← coeff_zero_eq_constantCoeff, cycles, coeff_permExcedanceCycleEGF]; simp
 
-/-- **Increasing the maximum allowed cycle length by one.** For every $r\ge0$, the
-excedance-weighted exponential generating function of permutations with cycles of length at
-most $r+1$ is the corresponding function for bound $r$ multiplied by the exponential of the
-single-cycle series supported at length $r+1$. Fixed points count as cycles of length one.
+/-- **Increasing the maximum allowed cycle length by one.** Let $R$ be a commutative
+$\mathbb{Q}$-algebra and $x\in R$, and work in $R[[u]]$. For a permutation $\sigma$ write
+$e(\sigma)$ for its number of excedances (points $i$ with $\sigma(i)>i$) and give it weight
+$x^{e(\sigma)}$. For $r\ge0$ let $A_r(u)=\sum_{n\ge0}\frac{u^n}{n!}\sum_\sigma x^{e(\sigma)}$, the
+inner sum over the permutations of $n$ points all of whose cycles, fixed points included, have
+length at most $r$; the empty permutation contributes $1$, so $A_0=1$. Let
+$C_{r+1}(u)=\frac{u^{r+1}}{(r+1)!}\sum_\sigma x^{e(\sigma)}$, the inner sum over the permutations of
+$r+1$ points that consist of a single cycle. Then $A_{r+1}=A_r\cdot\exp C_{r+1}$.
 
 Source: I.-N. M. Rakotoson and F. Rakotondrajao, *Associated Stirling Eulerian Numbers and Their
 q-Analogues*, [Corollary 12, (15), p. 8](https://cs.uwaterloo.ca/journals/JIS/VOL28/Rakotoson/rakoto12.pdf#page=8),
