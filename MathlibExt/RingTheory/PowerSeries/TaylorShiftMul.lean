@@ -56,6 +56,7 @@ private theorem bound_nonneg (F : PowerSeries L) {ρ M : ℝ}
   simp only [pow_zero, mul_one] at h
   exact (norm_nonneg _).trans h
 
+omit [CompleteSpace L] [IsUltrametricDist L] in
 private theorem norm_term_le (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M) (a : L) (j m : ℕ) :
     ‖PowerSeries.coeff (j + m) F * a ^ m‖ ≤ M / ρ ^ j * (‖a‖ / ρ) ^ m := by
@@ -66,6 +67,7 @@ private theorem norm_term_le (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
       ≤ M / (ρ ^ j * ρ ^ m) * ‖a‖ ^ m := by gcongr
     _ = M / ρ ^ j * (‖a‖ ^ m / ρ ^ m) := by field_simp
 
+omit [CompleteSpace L] in
 private theorem norm_shift_term_le (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M) (a : L) (n k : ℕ) :
     ‖PowerSeries.coeff (n + k) F * ((n + k).choose n : L) * a ^ k‖
@@ -102,6 +104,7 @@ private theorem summable_shifted (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
   (summable_norm_and_norm_tsum_le_of_norm_le_geometric hρ ha
     (norm_term_le F hρ hF a j)).1.of_norm
 
+omit [CompleteSpace L] in
 private theorem norm_tsum_shifted_le (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M) (a : L) (ha : ‖a‖ < ρ) (j : ℕ) :
     ‖∑' m : ℕ, PowerSeries.coeff (j + m) F * a ^ m‖ ≤ M / ρ ^ j :=
@@ -117,6 +120,7 @@ private theorem summable_and_norm_tsum_coeff_mul_pow_le (F : PowerSeries L) {ρ 
   simp only [zero_add, pow_zero, div_one] at h1 h2
   exact ⟨h1, h2⟩
 
+omit [CompleteSpace L] in
 private theorem norm_coeff_mul_mul_pow_le (F G : PowerSeries L) {ρ M M' : ℝ} (hρ : 0 ≤ ρ)
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M)
     (hG : ∀ n, ‖PowerSeries.coeff n G‖ * ρ ^ n ≤ M') (n : ℕ) :

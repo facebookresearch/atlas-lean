@@ -4738,7 +4738,7 @@ namespace JacobianSquarePresentation.Assembly
 open scoped TensorProduct
 
 private theorem solution
-    {R : Type*} [CommRing R] {A : Type*} [CommRing A]
+    {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R] {A : Type*} [CommRing A]
         [Algebra R A]
     [Module.Free R A] [Module.Finite R A]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι R A)
