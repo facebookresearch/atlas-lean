@@ -135,7 +135,10 @@ on the private keys, the integers $d$ with $1 \le d < n$. Nonces are the integer
 $1 \le k < n$. A signing attempt on a message $m$ with the key $d$ and the nonce $k$ fails if
 $R = [k]G$ is the point at infinity. Otherwise it sets $r = \gamma(x_R) \bmod n$, where $x_R$ is
 the $x$-coordinate of $R$, and $s = k^{-1}(e(m) + r d) \bmod n$, and it fails if $r = 0$ or
-$s = 0$ and gives $(r, s)$ otherwise.
+$s = 0$ and gives $(r, s)$ otherwise. Here and below, for an integer $a$ with $1 \le a < n$,
+$a^{-1}$ denotes the coefficient $t$ of $a$ that the extended Euclidean algorithm gives for $a$
+and $n$, taken modulo $n$, so that $a t \equiv \gcd(a, n) \pmod n$; it is the inverse of $a$
+modulo $n$ when $\gcd(a, n) = 1$, in particular for every such $a$ when $n$ is prime.
 
 The scheme draws $d$ from $\kappa$ and outputs the public key $[d]G$ with the private key $d$.
 Verification on $m$ under a public key $Q$ rejects a failure and any $(r, s)$ with $r$ or $s$
