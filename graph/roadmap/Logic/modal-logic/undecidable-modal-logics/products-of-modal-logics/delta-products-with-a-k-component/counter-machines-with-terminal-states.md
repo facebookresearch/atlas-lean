@@ -12,7 +12,7 @@ A *configuration* of $M$ is a pair $\langle q, \vec c\,\rangle$ of a state $q \i
 
 ## Remarks
 
-The source gives "a finite nonempty set $I_q \subseteq \mathit{Op}_C \times Q$ of instructions, for each $q \in Q - H$" (p. 465) and no instructions for the terminal states; the page adds that $I_q$ is empty for $q \in H$.
+The source's claims beyond the statement above. The source gives each state $q \in Q - H$ a finite nonempty set $I_q \subseteq \mathit{Op}_C \times Q$ of instructions and defines no instructions for the terminal states (p. 465); the page adds that $I_q$ is empty for $q \in H$.
 
 ## Depends on
 

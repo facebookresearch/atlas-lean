@@ -8,7 +8,7 @@ Let $M$ be a [counter machine](counter-machines-with-terminal-states.md) with st
 
 The subtraction is that of the integers, so a reliable $c_i^{--}$-step needs $c_i \geq 1$.
 
-Let $0 < B \leq \omega$ and let $\vec\tau = \langle\langle\alpha_n, q_n\rangle : 0 < n < B\rangle$ be a sequence of instructions of $M$, pairs $\langle \alpha_n, q_n\rangle \in \mathit{Op}_C \times Q$. A sequence $\vec\varrho = \langle\langle q_n, \vec c(n)\rangle : n < B\rangle$ of configurations is a *reliable $\vec\tau$-run* of $M$ if
+Let $0 < B \leq \omega$ and let $\vec\tau = \langle\langle\alpha_n, q_n\rangle : 0 < n < B\rangle$ be a sequence of instructions of $M$, pairs $\langle \alpha_n, q_n\rangle \in \mathit{Op}_C \times Q$. A *reliable $\vec\tau$-run* of $M$ is a sequence $\vec\varrho = \langle\langle q_n, \vec c(n)\rangle : n < B\rangle$ of configurations such that
 
 1. $q_0 = q_{\mathsf{ini}}$ and $\vec c(0) = \vec 0$, and
 2. $\langle q_{n-1}, \vec c(n-1)\rangle \xrightarrow{\alpha_n} \langle q_n, \vec c(n)\rangle$ for every $0 < n < B$.
@@ -17,9 +17,7 @@ A *reliable run* of $M$ is a reliable $\vec\tau$-run for some $\vec\tau$; it is 
 
 ## Remarks
 
-The source's claims beyond the statement above. "Observe that, for any given $\vec\tau$, if there exists a reliable $\vec\tau$-run, then it is unique." (p. 467). The source also notes "(Note that in order to simplify the presentation, in each case we only consider runs that start at state $q_{\mathsf{ini}}$ with all-zero counters.)" (p. 466), and, in a proof, "As in a run only non-zero counters can be decremented and our run is reliable, we always have $L_i \leq K_i$" (p. 472).
-
-The page adds the reading of $c_i - 1$ as subtraction in the integers.
+The source's claims beyond the statement above. The source observes that for each $\vec\tau$ there is at most one reliable $\vec\tau$-run (p. 467). It notes that, to keep the presentation simple, it considers only runs that begin in $q_{\mathsf{ini}}$ with every counter at zero (p. 466), and a later proof uses that a reliable run decrements only counters that are not zero (p. 472). The page adds the reading of $c_i - 1$ as subtraction in the integers.
 
 ## Depends on
 

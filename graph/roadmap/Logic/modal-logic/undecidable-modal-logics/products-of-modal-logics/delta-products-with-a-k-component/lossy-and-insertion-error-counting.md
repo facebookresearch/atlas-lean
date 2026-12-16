@@ -20,9 +20,7 @@ Then for all $n < \omega$ and $i < N$:
 
 ## Remarks
 
-The source states the six items as "**Claim 2.2.** (lossy and insertion-error counting) Suppose that $\mathfrak M, \langle r_h, r_v\rangle \models \mathsf{grid}$. Then for all $n < \omega$ and $i < N$:" (p. 469), with the sets $\Sigma^\circ_i(n)$ and $\Sigma^\bullet_i(n)$ defined on the same page for the points $x_n$ of Claim 2.1. Its proof begins "We show items (ii) and (v). The proofs of the other items are similar and left to the reader." (p. 469). The source's claims beyond the statement above: "At each moment $n$ of time, the actual content of counter $c_i$ during the lossy run will be represented by the set of points $\Sigma^\circ_i(n)$" (p. 469).
-
-The source states the claim in the proof of Theorem 2, for a model based on "the δ-product of some frame $\mathfrak F_h = \langle W_h, R_h\rangle$ in $\mathrm{Fr}\,L_h$ and some frame $\mathfrak F_v = \langle W_v, R_v\rangle$ in $\mathrm{Fr}\,L_v$" (p. 468); the page states it for any two unimodal frames.
+The source's claims beyond the statement above. The source uses the set $\Sigma^\circ_i(n)$ to represent the content of counter $c_i$ at time $n$ of the lossy run (p. 469). Its proof of Claim 2.2 treats items (ii) and (v) and leaves the other items, which it calls similar, to the reader (p. 469). The source states the claim in the proof of Theorem 2, for a model on the δ-product of a frame $\mathfrak F_h = \langle W_h, R_h\rangle$ in $\mathrm{Fr}\,L_h$ with a frame $\mathfrak F_v = \langle W_v, R_v\rangle$ in $\mathrm{Fr}\,L_v$ (p. 468); the page states it for any two unimodal frames.
 
 ## Depends on
 

@@ -14,9 +14,7 @@ Then there is an infinite sequence $\vec\tau = \langle\langle\alpha_n, q_n\rangl
 
 ## Remarks
 
-The source states: "**Lemma 2.3.** (lossy and insertion-error run-emulation) Suppose that $\mathfrak M, \langle r_h, r_v\rangle \models \mathsf{grid} \wedge \varphi_M$. Let $q_0 := q_{\mathsf{ini}}$, and for all $i < N$, $n < \omega$, let $c^\circ_i(n) := |\Sigma^\circ_i(n)|$ and [$c^\bullet_i(n)$ as displayed above]. Then there exists an infinite sequence $\vec\tau = \langle\langle\alpha_n, q_n\rangle : 0 < n < \omega\rangle$ of instructions such that $\langle\langle q_n, \vec c^{\,\circ}(n)\rangle : n < \omega\rangle$ is a lossy $\vec\tau$-run of $M$, and $\langle\langle q_n, \vec c^{\,\bullet}(n)\rangle : n < \omega\rangle$ is an insertion-error $\vec\tau$-run of $M$." (pp. 470–471). Its proof includes "Using Claim 2.2(i)–(iii), it is easy to check that $\langle q_{n-1}, \vec c^{\,\circ}(n-1)\rangle \xrightarrow[\mathit{lossy}]{\alpha_n} \langle q_n, \vec c^{\,\circ}(n)\rangle$." (p. 471).
-
-The source states the lemma in the proof of Theorem 2, for a model based on "the δ-product of some frame $\mathfrak F_h = \langle W_h, R_h\rangle$ in $\mathrm{Fr}\,L_h$ and some frame $\mathfrak F_v = \langle W_v, R_v\rangle$ in $\mathrm{Fr}\,L_v$" (p. 468); the page states it for any two unimodal frames.
+The source's claims beyond the statement above. Its proof says that the lossy steps $\langle q_{n-1}, \vec c^{\,\circ}(n-1)\rangle \xrightarrow[\mathit{lossy}]{\alpha_n} \langle q_n, \vec c^{\,\circ}(n)\rangle$ are easily checked from items (i)–(iii) of Claim 2.2 (p. 471). The source states the lemma in the proof of Theorem 2, for a model on the δ-product of a frame $\mathfrak F_h = \langle W_h, R_h\rangle$ in $\mathrm{Fr}\,L_h$ with a frame $\mathfrak F_v = \langle W_v, R_v\rangle$ in $\mathrm{Fr}\,L_v$ (p. 468); the page states it for any two unimodal frames.
 
 ## Depends on
 

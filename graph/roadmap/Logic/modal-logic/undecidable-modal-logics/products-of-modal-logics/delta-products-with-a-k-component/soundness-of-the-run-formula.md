@@ -4,9 +4,7 @@ Let $M$ be a [counter machine](counter-machines-with-terminal-states.md), $\varp
 
 ## Remarks
 
-The source states: "**Lemma 2.4.** (soundness) If $M$ has an infinite reliable run, then $\mathsf{grid} \wedge \varphi_M$ is satisfiable in a model over $\mathfrak H_\omega \times^\delta \mathfrak F$ for some $\omega$-fan $\mathfrak F$." (p. 471). Its proof begins "We define a model $\mathfrak M_\infty = \langle \mathfrak H_\omega \times^\delta \mathfrak F, \mu\rangle$ as follows." (p. 471) and ends "Using this and (14), it is easy to check that $\mathfrak M_\infty, \langle\omega, 0\rangle \models \mathsf{grid} \wedge \varphi_M$." (p. 472); the source then concludes "Now Theorem 2 follows from Proposition 3, Lemmas 2.3 and 2.4." (p. 472).
-
-The page states the lemma for every $\omega$-fan $\mathfrak F$, where the source's statement reads "for some $\omega$-fan $\mathfrak F$".
+The source's claims beyond the statement above. Its proof defines a model $\mathfrak M_\infty = \langle \mathfrak H_\omega \times^\delta \mathfrak F, \mu\rangle$ (p. 471) and concludes, using formula (14), that $\mathfrak M_\infty, \langle\omega, 0\rangle \models \mathsf{grid} \wedge \varphi_M$ (p. 472); the source then derives Theorem 2 from Proposition 3 and Lemmas 2.3 and 2.4 (p. 472). The page states the lemma for every $\omega$-fan $\mathfrak F$, where the source's Lemma 2.4 (p. 471) asserts satisfiability over the δ-product with some $\omega$-fan.
 
 ## Depends on
 
