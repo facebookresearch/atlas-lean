@@ -140428,6 +140428,8 @@
 "MathlibExt.Probability.MedianOfMeans.measureReal_two_mul_card_bad_ge_le": "e0822ae485217937",
 "MathlibExt.Probability.MedianOfMeans.sampleMedian": "d0c1b293985b8f56",
 "MathlibExt.Probability.MedianOfMeans.sampleMedian_mem_Icc": "9aa3ce18e62ec0dd",
+"MathlibExt.Probability.MidpointBoostWalkRecovery.boost": "7c41d29c72e39aa2",
+"MathlibExt.Probability.MidpointBoostWalkRecovery.identify": "bf1e976154da1e10",
 "MathlibExt.Probability.MulticommodityFlowWanted.exists_multicommodityFlow_load_le_sixteen_mul": "2bef644feb726353",
 "MathlibExt.Probability.MulticommodityFlowWanted.le_one_sub_sq_div_two_of_eigenvector": "4ea467cfb9f86b57",
 "MathlibExt.Probability.MultitypeFellerDiffusion.SolvesForwardEquation": "16a472232c542b4c",
