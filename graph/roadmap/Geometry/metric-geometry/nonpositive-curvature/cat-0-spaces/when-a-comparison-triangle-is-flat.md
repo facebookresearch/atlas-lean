@@ -40,7 +40,7 @@ In a tripod with three unit arms, the two sides leaving a leaf coincide at first
 
 ## Proof depends on
 
-- [Identification of the zero-curvature model angle with the Euclidean angle](../../../discrete-geometry/part-02/euclidean-affine-spaces-are-alexandrov-of-curvat/comparison-angle-zero-eq-angle.md)
+- [Identification of the zero-curvature model angle with the Euclidean angle](../../alexandrov-curvature-bounds/euclidean-four-point-comparison/comparison-angle-zero-eq-angle.md)
 
 ## Sources
 
