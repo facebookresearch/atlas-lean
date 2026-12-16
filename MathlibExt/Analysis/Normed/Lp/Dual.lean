@@ -62,8 +62,9 @@ private theorem holderConjugate_inv_add_inv : p⁻¹ + q⁻¹ = 1 := by
   rwa [inv_one] at h
 
 -- The Hölder conjugate of `p ≥ 1` is at least `1`.
+include p in
 omit [Fact (1 ≤ p)] in
-theorem one_le_of_holderConjugate (_hp : 1 ≤ p) : 1 ≤ q := by
+theorem one_le_of_holderConjugate : 1 ≤ q := by
   have hq : q⁻¹ ≤ 1 := by
     rw [← holderConjugate_inv_add_inv (p := p) (q := q)]
     exact le_add_of_nonneg_left zero_le
@@ -84,7 +85,7 @@ private theorem holderConjugate_real (hp_top : p ≠ ⊤) (hq_top : q ≠ ⊤) (
       p.toReal * q.toReal = p.toReal + q.toReal := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
   have hq0 : q ≠ 0 :=
-    (zero_lt_one.trans_le (one_le_of_holderConjugate (Fact.out : 1 ≤ p))).ne'
+    (zero_lt_one.trans_le (one_le_of_holderConjugate (p := p))).ne'
   have hreal : (p.toReal)⁻¹ + (q.toReal)⁻¹ = 1 := by
     have h2 := congrArg ENNReal.toReal (holderConjugate_inv_add_inv (p := p) (q := q))
     rw [ENNReal.toReal_add (ENNReal.inv_ne_top.mpr hp0) (ENNReal.inv_ne_top.mpr hq0),
@@ -195,12 +196,9 @@ private theorem coeff_sum_le [DecidableEq ι] (hp1 : 1 < p) (hp_top : p ≠ ⊤)
     have hstep : ∀ i ∈ s, Φ (lp.single p i (c i))
         = (↑(‖Φ (lp.single p i (1 : 𝕜))‖ ^ q.toReal) : 𝕜) := by
       intro i hi
-      have hsplit : lp.single p i (c i)
-          = c i • (lp.single p i (1 : 𝕜) : lp (fun _ : ι => 𝕜) p) := by
-        rw [← lp.single_smul]
-        congr 1
-        simp
-      rw [hsplit, map_smul, smul_eq_mul, hc_apply i hi]
+      have hsingle := lp.single_smul (E := fun _ : ι => 𝕜) p i (c i) (1 : 𝕜)
+      rw [smul_eq_mul, mul_one] at hsingle
+      rw [hsingle, map_smul, smul_eq_mul, hc_apply i hi]
       exact conj_mul_rpow _ hq_real_pos
     rw [hxdef, map_sum, hSdef]
     rw [show (↑(∑ i ∈ s, ‖Φ (lp.single p i (1 : 𝕜))‖ ^ q.toReal) : 𝕜)
@@ -277,24 +275,22 @@ noncomputable def lpDualPairing :
 theorem lpDualPairing_apply (a : lp (fun _ : ι => 𝕜) q)
     (x : lp (fun _ : ι => 𝕜) p) :
     lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a x = ∑' i, a i * x i := by
-  classical
-  have h : (lp.dualPairing (K := 1) q p (fun _ => ContinuousLinearMap.mul 𝕜 𝕜)
-      (fun _ => by rw [NNReal.coe_one]; exact ContinuousLinearMap.opNorm_mul_le 𝕜 𝕜)) a x
-      = ∑' i, a i * x i := by
-    rw [lp.dualPairing_apply]
-    refine tsum_congr fun i => ?_
-    simp [ContinuousLinearMap.mul_apply']
-  exact h
+  rw [lpDualPairing, lp.dualPairing_apply]
+  refine tsum_congr fun i => ?_
+  simp [ContinuousLinearMap.mul_apply']
 
 /-- The pairing has operator norm at most one. -/
 theorem norm_lpDualPairing_le :
     ‖lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q)‖ ≤ 1 := by
-  classical
-  have h := lp.norm_dualPairing (K := 1) (𝕜 := 𝕜) (ι := ι) (E := fun _ : ι => 𝕜)
-      (F := fun _ : ι => 𝕜) (H := 𝕜) (p := q) (q := p)
-      (fun _ => ContinuousLinearMap.mul 𝕜 𝕜)
-      (fun _ => by rw [NNReal.coe_one]; exact ContinuousLinearMap.opNorm_mul_le 𝕜 𝕜)
-  exact_mod_cast h
+  rw [lpDualPairing]
+  exact_mod_cast lp.norm_dualPairing (fun _ => ContinuousLinearMap.mul 𝕜 𝕜) _
+
+/-- For an index type `ι` with decidable equality, an `RCLike` field `𝕜`, and Hölder
+conjugate exponents `p`, `q` with `1 ≤ p` and `1 ≤ q`, pairing `a ∈ ℓ^q` with the single
+sequence `lp.single p i 1` gives the coordinate `a i`. -/
+private theorem lpDualPairing_apply_single [DecidableEq ι] (a : lp (fun _ : ι => 𝕜) q) (i : ι) :
+    lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a (lp.single p i (1 : 𝕜)) = a i := by
+  rw [lpDualPairing_apply, tsum_mul_single a i]
 
 /-- The pairing is surjective: every continuous linear functional on `ℓ^p` is given
 by pairing with some `ℓ^q` sequence. -/
@@ -306,29 +302,10 @@ theorem lpDualPairing_surjective (hp_top : p ≠ ⊤) :
   refine ⟨a, ?_⟩
   apply lp.ext_continuousLinearMap hp_top
   intro i
-  apply ContinuousLinearMap.ext fun y => ?_
-  -- It suffices to check on the scalar `1`, since both sides are linear in `y`.
-  have h1 : (lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a)
-      (lp.single p i (1 : 𝕜) : lp (fun _ : ι => 𝕜) p)
-      = Φ (lp.single p i (1 : 𝕜)) := by
-    rw [lpDualPairing_apply, tsum_mul_single a i]
-    exact (ha i).symm
-  have hsmul : lp.single p i y
-      = y • (lp.single p i (1 : 𝕜) : lp (fun _ : ι => 𝕜) p) := by
-    rw [← lp.single_smul]
-    congr 1
-    rw [smul_eq_mul, mul_one]
-  calc ((lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a).comp
-          (lp.singleContinuousLinearMap 𝕜 (fun _ : ι => 𝕜) p i)) y
-      = (lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a) (lp.single p i y) := by
-        simp [ContinuousLinearMap.comp_apply, lp.singleContinuousLinearMap_apply]
-    _ = y • (lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a)
-        (lp.single p i (1 : 𝕜) : lp (fun _ : ι => 𝕜) p) := by
-        rw [hsmul, map_smul]
-    _ = y • Φ (lp.single p i (1 : 𝕜)) := by rw [h1]
-    _ = (Φ.comp (lp.singleContinuousLinearMap 𝕜 (fun _ : ι => 𝕜) p i)) y := by
-        rw [ContinuousLinearMap.comp_apply, lp.singleContinuousLinearMap_apply, hsmul,
-          map_smul]
+  -- It suffices to check on the scalar `1`, since both sides are linear.
+  apply ContinuousLinearMap.ext_ring
+  simp only [ContinuousLinearMap.comp_apply, lp.singleContinuousLinearMap_apply]
+  exact (lpDualPairing_apply_single a i).trans (ha i).symm
 
 /-- The pairing is norm-preserving. -/
 theorem lpDualPairing_norm (hp_top : p ≠ ⊤) (a : lp (fun _ : ι => 𝕜) q) :
@@ -347,10 +324,7 @@ theorem lpDualPairing_norm (hp_top : p ≠ ⊤) (a : lp (fun _ : ι => 𝕜) q) 
     have hba : b = a := by
       apply Subtype.ext
       funext i
-      have h1 : (lpDualPairing (𝕜 := 𝕜) (ι := ι) (p := p) (q := q) a)
-          (lp.single p i (1 : 𝕜) : lp (fun _ : ι => 𝕜) p) = a i := by
-        rw [lpDualPairing_apply, tsum_mul_single a i]
-      rw [← h1]
+      rw [← lpDualPairing_apply_single (p := p) a i]
       exact (hb i).symm
     rw [hba] at hbnorm
     exact hbnorm
