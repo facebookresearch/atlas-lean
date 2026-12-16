@@ -85,17 +85,17 @@ end IsLocalRing
 
 namespace IsDiscreteValuationRing
 
-/-- **Teichmüller representatives of a complete discrete valuation ring** (Fontaine–Ouyang,
-*Theory of p-adic Galois Representations*, Proposition 1.21 and its proof, p. 8; Definition 1.16,
-p. 7; Remark 1.22, p. 9). Let $\mathcal{O}$ be a discrete valuation ring that is complete for the
-adic topology of its maximal ideal $\mathfrak{m}$, as the ring of integers of a complete discretely
-valued field is, and suppose its residue field $k = \mathcal{O}/\mathfrak{m}$ is perfect of
-characteristic $p > 0$. Then the reduction map $\mathcal{O} \to k$ has a unique multiplicative
-section: there is exactly one map $s \colon k \to \mathcal{O}$ with $s(ab) = s(a)s(b)$ and
-$s(a) \equiv a \pmod{\mathfrak{m}}$ for all $a, b \in k$. The element $s(a)$ is the Teichmüller
-representative of $a$. The proof goes through the same statement for every local ring that is
-complete for its maximal ideal and has perfect residue field of characteristic $p$, derived
-here. -/
+/-- **Teichmüller representatives of a complete discrete valuation ring.** Let $\mathcal{O}$ be a
+discrete valuation ring that is complete for the adic topology of its maximal ideal $\mathfrak{m}$,
+and suppose its residue field $k = \mathcal{O}/\mathfrak{m}$ is perfect of characteristic $p > 0$.
+Then the reduction map $\mathcal{O} \to k$ has a unique multiplicative section: there is exactly
+one map $s \colon k \to \mathcal{O}$ with $s(ab) = s(a)s(b)$ and $s(a) \equiv a \pmod{\mathfrak{m}}$
+for all $a, b \in k$. The element $s(a)$ is the Teichmüller representative of $a$.
+
+Source: J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version:
+Proposition 1.21 and its proof, p. 8, and Remark 1.22, p. 9, which are stated there for the ring of
+integers of a local field, that is, a field complete for a discrete valuation with perfect residue
+field of positive characteristic $p$ (Definition 1.16, p. 7). -/
 theorem existsUnique_multiplicative_section_residue
     (O : Type*) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O]
     [IsAdicComplete (maximalIdeal O) O] (p : ℕ) (hp : 0 < p)
