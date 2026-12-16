@@ -31,9 +31,8 @@ Source: Mathlib `List.sublistsLen` on the finite service set. -/
 @[expose] def keys {M : Catalog} (U : Finset (Id M)) (k : ℕ) :=
   (U.sort.sublistsLen k).map List.toFinset
 
-/-- **Exact row count per layer.** Summing these binomial counts yields the finite
-subset state space, rather than one stored row per service permutation. This is a count
-of keys, not a bound on list lookup time or total route-copying cost.
+-- This is a count of keys, not a bound on list lookup time or total route-copying cost.
+/-- **Exact row count per layer.** The list `keys U k` has length $\binom{|U|}{k}$.
 
 Source: Mathlib's `List.length_sublistsLen`. -/
 theorem keys_length {M : Catalog} (U : Finset (Id M)) (k) :
@@ -85,8 +84,11 @@ def layer (M : Catalog) (conn : Id M → Id M → Option (List (Id M))) (a : Id 
   | k+1 => let prev := layer M conn a U k
            buildRows (keys U (k+1)) (advance M conn (readRow prev))
 
-/-- **Read the exact optimal continuation from a completed layer.** The returned list
-resumes at the head of `last`; it does not charge that previously executed move again.
+-- The returned list resumes at the head of `last`; it does not charge that previously executed move
+-- again.
+/-- **Read the continuation from a completed layer.** `continuation M conn a K last` is the entry
+for `K` and `last` in the size-`|K|` layer `layer M conn a K K.card`; optimality for cheapest
+connectors is `continuation_spec`.
 
 Source: original-move reconstruction from the tabulated states here. -/
 def continuation (M : Catalog) (conn : Id M → Id M → Option (List (Id M))) (a : Id M)
@@ -105,9 +107,12 @@ private theorem layer_ok {M : Catalog} {conn : Id M → Id M → Option (List (I
     rw [layer,read_built _ _ _ _ m]; apply advance_spec (card_pos.mp (by omega)) correct
     intro i mi; exact ih _ _ ((erase_subset ..).trans sub) (by rw [card_erase_of_mem mi]; omega)
 
-/-- **Continuations attain least traversal charge against all residual walks.** Even a
-competitor which repeats services, uses them in deadheading, or revisits vertices is
-covered; it is not restricted to a Hamiltonian path on the physical vertices.
+-- Even a competitor which repeats services, uses them in deadheading, or revisits vertices is
+-- covered; it is not restricted to a Hamiltonian path on the physical vertices.
+/-- **Continuations attain least traversal charge against all residual walks.** If each `conn a b`
+is a cheapest walk from the head of `a` to the tail of `b` (or `none` when there is none), then
+`continuation M conn a K last` is a cheapest walk from the head of `last` to the tail of `a`
+traversing every move of `K`, or `none` when there is none.
 
 Source: induction over the actual subset table and first-mark recurrence proved here. -/
 theorem continuation_spec {M : Catalog} {conn : Id M → Id M → Option (List (Id M))}

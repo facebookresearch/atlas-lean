@@ -33,17 +33,18 @@ theorem traversal_balance {M : Catalog} {c : List (Id M)} (closed : ∃ v, Walk 
   obtain ⟨v,h⟩ := closed; have eq := congrArg (List.count u) h
   simp only [List.count_cons,List.count_append,List.count_nil] at eq; split at eq <;> omega
 
-/-- **Four service arcs with two distinct returns to zero**, all charged one. There
-are no undirected travel edges. The threshold five is just large enough for a closed
-walk using the sole outbound move from zero twice.
+-- The bound 5 allows a closed walk using the sole outbound move from zero twice.
+/-- **Four service arcs with two distinct returns to zero.** `repeatInstance` has three vertices,
+directed edges `0 → 1`, `1 → 0`, `1 → 2` and `2 → 0`, each of length 1, no undirected edges, and
+bound 5.
 
 Source: small separating example constructed here. -/
 @[expose] def repeatInstance : StackerCraneInstance :=
   (3,[(0,1,1),(1,0,1),(1,2,1),(2,0,1)],[],5)
 
-/-- **At-least-once is not exactly-once.** The five-move bill and closure of the
-example are genuine. No tour using each of its four required arcs only once exists:
-vertex zero has two incoming required arcs but just one outgoing required arc.
+-- Vertex zero has two incoming required arcs but just one outgoing required arc.
+/-- **At-least-once is not exactly-once.** `repeatInstance` satisfies `StackerCraneFeasible`, and no
+closed walk covering its required moves traverses each move at most once.
 
 Source: original example proved here using balance of the replayed trace. -/
 theorem service_repetition : StackerCraneFeasible repeatInstance ∧

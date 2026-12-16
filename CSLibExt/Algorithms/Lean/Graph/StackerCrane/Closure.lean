@@ -111,9 +111,11 @@ Source: finite connector table developed here. -/
 def closure (M : Catalog) : Vector (Vector (Option (List (Id M))) M.length) M.length :=
   Vector.ofFn fun b => distances M (src M b) M.length
 
-/-- **Correctness of all entries against arbitrarily long walks.** Orientations and
-repeated-move charges refer to the actual catalog. `none` means no walk in that
-direction, including when the reverse direction does have a walk.
+-- Orientations and repeated-move charges refer to the actual catalog; `none` holds even when the
+-- reverse direction does have a walk.
+/-- **Correctness of all entries against arbitrarily long walks.** For all moves `a` and `b`, entry
+`(b, a)` of `closure M` is a cheapest walk from the head of `a` to the tail of `b`, or `none` when
+there is no such walk.
 
 Source: bounded relaxation and nonnegative move-cycle deletion proved here. -/
 theorem closure_spec (M : Catalog) (a b : Id M) :
