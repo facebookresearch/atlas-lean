@@ -57,8 +57,10 @@ the bound on the number of label edits.
   `exists_isMinimumRestrictedApproxMatching_coverGraph_iff`: under the same condition, the least
   number of edits equals the least size of a cover.
 
-NP-completeness of compatibility, the inapproximability of restricted matching and the
-fixed-parameter algorithm are stated in
+Binary compatibility's NP membership is proved in
+`Domains.Biology.ComputationalBiology.StringToGraphMatchingBinaryCompatibility`. NP membership
+for labels of length one, the remaining NP-hardness, inapproximability and fixed-parameter
+statements are stated in
 `WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted`.
 
 ## References
