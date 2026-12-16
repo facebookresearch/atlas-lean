@@ -105,12 +105,15 @@ python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
 autoform check graph --lean-root .
 python scripts/graph/cards.py moves build/card-moves.json
 autoform render graph --output site-src --lean-root . \
-  --require-declarations --ileans .lake/build/lib/lean
+  --require-declarations --ileans .lake/build/lib/lean --dependencies-from-lean
 )
 ```
 
 DATA is then `site-src/dependencies/map/data/`. `cards.py moves` checks the move ledger and writes the receipt
 without which render keeps no moved address in the map ([Move ledger](../docs/graph/cards.md#move-ledger)).
+`--dependencies-from-lean` holds because `lean-facts` has just written the dependency sections of every page with a
+Lean declaration, ATLAS's or Mathlib's (with `--registry`): the map then says which links came from the Lean and which
+a page records by hand ([The map's data](src/components/GraphMap/README.md#the-data)).
 
 ## Publishing
 

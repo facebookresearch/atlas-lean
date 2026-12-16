@@ -148,6 +148,96 @@ def test_links_are_summed_between_the_siblings_below_their_common_ancestor() -> 
     assert _part(files, "region:Algebra & Number Theory")["edges"] == [["NumberTheory", "Algebra", 1, 0]]
 
 
+def _origins_library() -> tuple[list[dict[str, object]], list[tuple[str, str, int, int, str]], dict[str, str]]:
+    """Results in leaf parts only, with where their declarations are, and each relation with the origin it has."""
+    records = [
+        _scope("roadmap", None, "Library"),
+        _scope("Algebra", "roadmap", "Algebra"),
+        _scope("Algebra/groups", "Algebra", "Groups", navigation="module"),
+        _result("Algebra/groups/lagrange", "Algebra/groups", "Lagrange"),
+        _result("Algebra/groups/sylow", "Algebra/groups", "Sylow"),
+        _scope("Algebra/rings", "Algebra", "Rings", navigation="module"),
+        _result("Algebra/rings/noether", "Algebra/rings", "Noether"),
+        _result("Algebra/rings/krull", "Algebra/rings", "Krull", status="planned"),
+        _scope("Analysis", "roadmap", "Analysis"),
+        _scope("Analysis/series", "Analysis", "Series", navigation="module"),
+        _result("Analysis/series/abel", "Analysis/series", "Abel"),
+        _result("Analysis/series/cesaro", "Analysis/series", "Cesaro"),
+        _result("Analysis/series/tauber", "Analysis/series", "Tauber", status="planned"),
+    ]
+    declared_in = {
+        "Algebra/groups/lagrange": "mathlib", "Algebra/groups/sylow": "project", "Algebra/rings/noether": "project",
+        "Analysis/series/abel": "project", "Analysis/series/cesaro": "mathlib",
+    }
+    relations = [
+        ("Algebra/rings/noether", "Algebra/groups/sylow", 1, 0, "compiled"),
+        ("Algebra/rings/noether", "Algebra/groups/lagrange", 0, 1, "bridge"),
+        # Krull has no declaration, so what it records is planned, whatever it uses.
+        ("Algebra/rings/krull", "Algebra/groups/lagrange", 1, 0, "planned"),
+        ("Analysis/series/abel", "Algebra/rings/noether", 1, 0, "compiled"),
+        ("Analysis/series/cesaro", "Algebra/groups/lagrange", 1, 0, "mathlib"),
+        ("Analysis/series/tauber", "Analysis/series/cesaro", 0, 1, "planned"),
+        ("Analysis/series/abel", "Analysis/series/cesaro", 1, 0, "bridge"),
+        # A link to a result without a declaration, and one from Mathlib into the project, are no Lean's.
+        ("Algebra/groups/sylow", "Algebra/rings/krull", 1, 0, "planned"),
+        ("Analysis/series/cesaro", "Algebra/groups/sylow", 0, 1, "planned"),
+    ]
+    return records, relations, declared_in
+
+
+def test_links_say_where_they_come_from_and_the_origins_partition_the_totals() -> None:
+    records, relations, declared_in = _origins_library()
+    files = project_map.build_project_map(records, [row[:4] for row in relations], declared_in=declared_in)
+    assert files["index.json"]["origins"] == ["planned", "compiled", "bridge", "mathlib"]
+    # Totals, then compiled, bridge and mathlib, less the trailing pairs that are zero.
+    assert files["index.json"]["region_edges"] == [["Analysis", "Algebra", 2, 1, 1, 0, 0, 0, 1, 0]]
+    assert _part(files, "Algebra")["edges"] == [
+        ["Algebra/groups", "Algebra/rings", 1, 0], ["Algebra/rings", "Algebra/groups", 2, 1, 1, 0, 0, 1]]
+    # A link between results has its origin's code unless it is planned.
+    code = {(user, used): project_map.ORIGINS.index(kind) for user, used, _statement, _proof, kind in relations}
+    links = [link for part in ("Algebra/groups", "Algebra/rings", "Analysis/series")
+             for key in ("result_edges", "boundary_edges") for link in _part(files, part)[key]]
+    assert {(link[0], link[1]) for link in links} == set(code)
+    assert all(link[4:] == ([code[link[0], link[1]]] if code[link[0], link[1]] else []) for link in links)
+    # Summed over the links between parts, each origin holds its relations between results in different parts, and
+    # planned is what the others leave of the totals.
+    home = {record["id"]: record["parent"] for record in records if record["result"]}
+    found = {kind: [0, 0] for kind in project_map.ORIGINS}
+    for link in files["index.json"]["region_edges"] + _part(files, "Algebra")["edges"] + _part(files, "Analysis")["edges"]:
+        weights = link[2:] + [0] * (2 * len(project_map.ORIGINS) - len(link[2:]))
+        for side in (0, 1):
+            found["planned"][side] += weights[side] - sum(weights[side + 2::2])
+            for at, kind in enumerate(project_map.ORIGINS[1:], start=1):
+                found[kind][side] += weights[2 * at + side]
+    assert found == {kind: [sum(row[2 + side] for row in relations if row[4] == kind and home[row[0]] != home[row[1]])
+                            for side in (0, 1)] for kind in project_map.ORIGINS}
+    assert found == {"planned": [2, 1], "compiled": [2, 0], "bridge": [0, 1], "mathlib": [1, 0]}
+
+
+def test_a_map_whose_links_are_all_planned_is_the_map_without_origins(tmp_path: Path) -> None:
+    records, relations = _library()
+    # Lagrange restates a Mathlib declaration, but neither result that uses it has a declaration of its own.
+    mathlib_only = {"Algebra/MathlibExt/part-01/groups/lagrange": "mathlib"}
+    for name, declared_in in (("without", None), ("none", {}), ("planned", mathlib_only)):
+        files = project_map.build_project_map(records, relations, declared_in=declared_in)
+        project_map.write_project_map(tmp_path / name, files)
+    written = sorted(path.relative_to(tmp_path / "without") for path in (tmp_path / "without").rglob("*.json"))
+    for name in ("none", "planned"):
+        assert sorted(path.relative_to(tmp_path / name) for path in (tmp_path / name).rglob("*.json")) == written
+        assert all((tmp_path / name / path).read_bytes() == (tmp_path / "without" / path).read_bytes()
+                   for path in written)
+    assert "origins" not in json.loads((tmp_path / "without/index.json").read_text(encoding="utf-8"))
+
+
+def test_the_other_origins_may_not_leave_planned_less_than_nothing() -> None:
+    assert project_map._link_weights("a", "b", [3, 2, 1, 0, 0, 2, 0, 0]) == [3, 2, 1, 0, 0, 2]
+    assert project_map._link_weights("a", "b", [3, 2, 0, 0, 0, 0, 0, 0]) == [3, 2]
+    with pytest.raises(ValueError, match="the link from a to b has more proof links by origin than in all"):
+        project_map._link_weights("a", "b", [3, 1, 1, 1, 0, 1, 0, 0])
+    with pytest.raises(ValueError, match="in the project or in Mathlib, not 'lean'"):
+        project_map.build_project_map(*_library(), declared_in={"NumberTheory/euclid": "lean"})
+
+
 def test_each_part_names_the_parts_it_builds_on_and_the_parts_that_use_it_at_its_own_depth() -> None:
     records, relations = _library()
     records.append(_result("Algebra/basics", "Algebra", "Basics"))

@@ -177,6 +177,7 @@ def render_site(
     ref: str | None = None,
     review: Callable[[], SkeletonReport] | None = None,
     ileans: str | Path | None = None,
+    dependencies_from_lean: bool = False,
 ) -> RenderReport:
     """Write deterministic, read-only projections of the Markdown blueprint.
 
@@ -202,6 +203,10 @@ def render_site(
     statement's Lean link to exactly the constants that build's ``.ilean``
     files record for them (:meth:`SourceLinker.names`), for each declaration
     whose name its file's record still places where the captured source has it.
+
+    With ``dependencies_from_lean``, the map says which of its links came from
+    the Lean, which wrote the dependency sections of every article with a Lean
+    declaration (:func:`graph_pages.write_graph_pages`).
     """
     blueprint = blueprint_root(blueprint_dir)
     requested_destination = Path(output_dir).expanduser()
@@ -370,6 +375,7 @@ def render_site(
                 left_out=snapshot.omitted,
                 tracked=tracked,
                 moves_root=top_level,
+                dependencies_from_lean=dependencies_from_lean,
             ),
         )
     report.warnings[:0] = recovered
@@ -412,11 +418,14 @@ def _render_pages(
     left_out: tuple[tuple[str, str], ...] = (),
     tracked: list[str] | None = None,
     moves_root: Path | None = None,
+    dependencies_from_lean: bool = False,
 ) -> RenderReport:
     """Write the site into *destination* from the private copy at *blueprint*:
     *left_out* is what capture did not read, and *tracked* every file the
     verified commit holds below the blueprint, if one was verified. *moves_root*
-    is the repository whose move ledger gives the map's moved addresses."""
+    is the repository whose move ledger gives the map's moved addresses, and
+    *dependencies_from_lean* says that the Lean wrote the dependency sections of
+    every article with a Lean declaration."""
     # A missing or stale packaged runtime is a publication failure, not an
     # unhandled CLI exception or a reason to publish a different renderer.
     # Capture it once before writing any staged files; _publish keeps the old site.
@@ -637,6 +646,7 @@ def _render_pages(
         warnings_out=report.warnings,
         book_order=order,
         moves_root=moves_root,
+        dependencies_from_lean=dependencies_from_lean,
     )
     report.pages += sum(path != destination / graph_pages.WIKI_LINKS for path in generated_graph_pages)
 

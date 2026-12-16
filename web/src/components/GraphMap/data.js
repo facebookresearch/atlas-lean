@@ -12,6 +12,31 @@
 
 const TIMEOUT_MS = 30000;
 
+// Where a link comes from, in data rendered with --dependencies-from-lean, whose index.json lists these as its
+// `origins` (README, "The data"): planned links are those a page records by hand; the others came from the Lean,
+// compiled between two of ATLAS's declarations, bridge from one of them to a Mathlib declaration, and mathlib between
+// two Mathlib declarations.
+export const ORIGINS = ['planned', 'compiled', 'bridge', 'mathlib'];
+
+// A link between parts, [user, used, statement, proof, ...], as {origin: [statement, proof]} for every origin: the
+// pairs after the totals are compiled's, bridge's and mathlib's, less any trailing ones that are zero, and planned
+// has what they leave of the totals. In data without origins, every link is planned.
+export function linkOrigins(edge) {
+  const out = { planned: [edge[2] || 0, edge[3] || 0] };
+  ORIGINS.slice(1).forEach((origin, at) => {
+    out[origin] = [edge[4 + 2 * at] || 0, edge[5 + 2 * at] || 0];
+    out.planned[0] -= out[origin][0];
+    out.planned[1] -= out[origin][1];
+  });
+  return out;
+}
+
+// A link between results, [user, used, statement, proof] with its origin's place in ORIGINS after them unless it is
+// planned: that origin's name.
+export function resultOrigin(edge) {
+  return ORIGINS[edge[4] || 0];
+}
+
 // The bytes of a stored file as text, inflating them when they are gzip.
 export async function text(response) {
   const bytes = await response.arrayBuffer();

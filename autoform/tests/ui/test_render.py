@@ -1550,6 +1550,34 @@ def test_render_takes_the_build_by_ileans(tmp_path: Path) -> None:
     assert "bp-lean-doc" in _top_block(tmp_path / "out")
 
 
+def test_render_says_which_map_links_came_from_the_lean_only_when_told(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    roadmap = project / "blueprint/roadmap"
+    write_annotated(
+        roadmap / "upstream.md",
+        "---\ndeclaration: theorem\nmathlib: true\nmathlib_declaration: Nat.add_comm\n"
+        "mathlib_file: Mathlib/Data/Nat/Basic.lean\n---\n\n# Upstream\n\nAddition commutes.\n",
+    )
+    edit_annotated(roadmap / "top.md", "- [Base](base.md)\n", "- [Base](base.md)\n- [Upstream](upstream.md)\n")
+    argv = ["render", str(project / "blueprint"), "--lean-root", str(project), "--output"]
+    assert main([*argv, str(tmp_path / "planned")]) == 0
+    assert main([*argv, str(tmp_path / "lean"), "--dependencies-from-lean"]) == 0
+
+    def written(name: str) -> tuple[dict[str, object], list[list[object]]]:
+        data = tmp_path / name / "dependencies/map/data"
+        links = [link for shard in sorted((data / "parts").glob("*.json"))
+                 for body in json.loads(shard.read_text(encoding="utf-8"))["parts"].values()
+                 for link in body.get("result_edges", []) + body.get("boundary_edges", [])]
+        return json.loads((data / "index.json").read_text(encoding="utf-8")), links
+
+    (index, links), (lean_index, lean_links) = written("planned"), written("lean")
+    assert "origins" not in index and sorted(link[2:] for link in links) == [[1, 0], [1, 0]]
+    assert lean_index["origins"] == ["planned", "compiled", "bridge", "mathlib"]
+    # Top and Base state the project's declarations, so Top's link to Base is compiled, and Upstream restates a
+    # Mathlib declaration, so Top's link to it is a bridge.
+    assert {link[1].rpartition("/")[2]: link[2:] for link in lean_links} == {"base": [1, 0, 1], "upstream": [1, 0, 2]}
+
+
 @pytest.mark.parametrize(
     "problem",
     [
