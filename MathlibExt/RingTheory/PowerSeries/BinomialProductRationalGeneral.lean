@@ -133,7 +133,7 @@ private theorem recurrence_tail (l : List K) (f : PowerSeries K) (N : ℕ) :
 end binomialProduct_rational_general
 
 open binomialProduct_rational_general in
-/-- **Binomial products of proper rational series.** Let $K$ be a field of characteristic $0$, let
+/-- **Binomial products of proper rational series.** Let $K$ be a field, let
 $\alpha_1, \dots, \alpha_m, \beta_1, \dots, \beta_n \in K$, not necessarily distinct or nonzero,
 and let $R$, $S$ be polynomials over $K$ with $\deg R < m$ and $\deg S < n$. If $A$, $B$ are power
 series over $K$ with $A(x) \prod_{i=1}^m (1 - \alpha_i x) = R(x)$ and
@@ -148,7 +148,7 @@ Here $\deg 0 = -\infty$, so $T = 0$ when $mn = 0$.
 
 Source: Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*,
 Journal of Integer Sequences 27 (2024), Article 24.1.3, Theorem 6 (`jis-2024-24.1.3-thm-6`). -/
-public theorem binomialProduct_rational {K : Type*} [Field K] [CharZero K] (m n : ℕ)
+public theorem binomialProduct_rational {K : Type*} [Field K] (m n : ℕ)
     (α : Fin m → K) (β : Fin n → K) (R S : Polynomial K) (hR : R.degree < m) (hS : S.degree < n)
     (A B : PowerSeries K) (hA : A * ∏ i, (1 - C (α i) * X) = (R : PowerSeries K))
     (hB : B * ∏ j, (1 - C (β j) * X) = (S : PowerSeries K)) :
@@ -194,9 +194,8 @@ private theorem prod_padded {K M : Type*} [Field K] [CommMonoid M] (u : ℕ) {m 
   rw [Fin.prod_univ_add]
   simp
 
-set_option linter.unusedVariables false in
-/-- **Binomial products of arbitrary rational series.** Let $K$ be a field of characteristic $0$,
-let $\alpha_1, \dots, \alpha_m$ and $\beta_1, \dots, \beta_n$ be nonzero elements of $K$, and let
+/-- **Binomial products of arbitrary rational series.** Let $K$ be a field,
+let $\alpha_1, \dots, \alpha_m$ and $\beta_1, \dots, \beta_n$ be elements of $K$, and let
 $R$, $S$ be polynomials over $K$. Let $A$, $B$ be power series over $K$ with
 $A(x) \prod_{i=1}^m (1 - \alpha_i x) = R(x)$ and $B(x) \prod_{j=1}^n (1 - \beta_j x) = S(x)$.
 Put $u = \max(d_R + 1 - m, 0)$ and $v = \max(d_S + 1 - n, 0)$, where $d_R$ and $d_S$ are the
@@ -211,8 +210,8 @@ where $\odot$ is the binomial product.
 
 Source: Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*,
 Journal of Integer Sequences 27 (2024), Article 24.1.3, Corollary 7 (`jis-2024-24.1.3-cor-7`). -/
-public theorem binomialProduct_rational_general {K : Type*} [Field K] [CharZero K]
-    (m n : ℕ) (α : Fin m → K) (β : Fin n → K) (hα : ∀ i, α i ≠ 0) (hβ : ∀ j, β j ≠ 0)
+public theorem binomialProduct_rational_general {K : Type*} [Field K]
+    (m n : ℕ) (α : Fin m → K) (β : Fin n → K)
     (R S : Polynomial K) (A B : PowerSeries K)
     (hA : A * ∏ i, (1 - C (α i) * X) = (R : PowerSeries K))
     (hB : B * ∏ j, (1 - C (β j) * X) = (S : PowerSeries K)) :
