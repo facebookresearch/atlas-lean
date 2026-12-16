@@ -36,7 +36,7 @@ Relative primality here means that $g_0$ and $h_0$ generate the unit ideal of $k
 
 The proof in Stacks 10.153.3 uses the decomposition of a quasi-finite algebra into its finite part and a part with empty closed fibre, and freeness of finite flat modules over a local ring.
 
-- Define ring maps essentially of finite presentation (Stacks, Definition 10.54.1, Tag 00QM).
+- Define a ring map $R \to S$ to be essentially of finite presentation if $S$ is a localization of an $R$-algebra of finite presentation (Stacks, Definition 10.54.1, Tag 00QM).
 - Prove that if $R\to S$ is a local homomorphism of local rings, $S$ is essentially of finite presentation and flat over $R$, and $f\in S$ is a nonzerodivisor in $S/\mathfrak mS$, where $\mathfrak m$ is the maximal ideal of $R$, then $S/fS$ is flat over $R$ and $f$ is a nonzerodivisor in $S$ (Stacks, Lemma 10.128.5, Tag 046Z, cited in the proof of Lemma 10.153.3).
 
 ## Sources

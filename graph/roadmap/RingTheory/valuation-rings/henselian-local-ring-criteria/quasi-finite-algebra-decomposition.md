@@ -26,7 +26,7 @@ such that $A$ is [finitely generated](../../modules/finitely-generated-module.md
 
 ## Expansion
 
-- Define quasi-finite $R$-algebras (Stacks, Section 10.122).
+- Define a finite-type ring map $R \to S$ to be quasi-finite if $S_{\mathfrak q}/\mathfrak p S_{\mathfrak q}$ is finite over $\kappa(\mathfrak p)$ for every prime $\mathfrak q$ of $S$, where $\mathfrak p$ is the prime of $R$ under $\mathfrak q$ (Stacks, Definition 10.122.3 with Lemma 10.122.2, Tag 00PL).
 
 ## Sources
 
