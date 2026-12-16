@@ -20,13 +20,15 @@ sources below with locators. Borel and Tits prove the second (14.4) by reduction
 a minimal parabolic $\mathbb{R}$-subgroup $P$ containing $S$, the connectedness of $(G/P)(\mathbb{R})$ (14.2) and the
 exact homotopy sequence.
 
-- Prove that for a nonsingular real algebraic variety $X$, the real analytic manifold $X(\mathbb{R})$ has dimension $\dim_x X$ at every $x\in X(\mathbb{R})$ (not covered in Borel and Tits, §14.1, p. 146).
+- Prove that for a nonsingular real algebraic variety $X$, the real analytic manifold $X(\mathbb{R})$ has dimension $\dim_x X$ at every $x\in X(\mathbb{R})$ (not covered in Borel and Tits, 1965, §14.1, p. 146).
 
 ## Depends on
 
 - [Geometrically reduced variety over a field](../../AlgebraicGeometry/schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $\mathbb{R}$
 
 ## Proof depends on
+
+Its proof is that of the sources below, as the Expansion describes.
 
 - [Finiteness of the path components of real algebraic varieties](real-algebraic-varieties-finite-path-components.md)
 - [Topological dimension of real algebraic varieties](real-algebraic-varieties-topological-dimension.md)

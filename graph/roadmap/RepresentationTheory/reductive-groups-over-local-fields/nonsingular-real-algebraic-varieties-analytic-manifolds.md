@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-- Prove that each connected component of $X(\mathbb{R})$ is a real analytic manifold of dimension $n$ (used without proof in Borel and Tits, §14.1, p. 146, citing Whitney, "Elementary structure of real algebraic varieties", 1957).
+- Prove that each connected component of $X(\mathbb{R})$ is a real analytic manifold of dimension $n$ (used without proof in Borel and Tits, 1965, §14.1, p. 146, citing Whitney, "Elementary structure of real algebraic varieties", 1957).
 
 ## Sources
 

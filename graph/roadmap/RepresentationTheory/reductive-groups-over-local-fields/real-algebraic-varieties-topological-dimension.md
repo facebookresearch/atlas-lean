@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-- Prove that $\dim_{\mathrm{top}} X(\mathbb{R})\le\dim X$ (used without proof in Borel and Tits, §14.1, p. 146, citing Whitney, "Elementary structure of real algebraic varieties", 1957).
+- Prove that $\dim_{\mathrm{top}} X(\mathbb{R})\le\dim X$ (used without proof in Borel and Tits, 1965, §14.1, p. 146, citing Whitney, "Elementary structure of real algebraic varieties", 1957).
 
 ## Sources
 

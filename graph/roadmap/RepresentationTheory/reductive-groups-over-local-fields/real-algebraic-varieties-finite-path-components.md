@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-- Prove that $\pi_0(X(\mathbb{R}))$ is finite (used without proof in Borel and Tits, §14.1, p. 146, citing Whitney, "Elementary structure of real algebraic varieties", 1957).
+- Prove that $\pi_0(X(\mathbb{R}))$ is finite (used without proof in Borel and Tits, 1965, §14.1, p. 146, citing Whitney, "Elementary structure of real algebraic varieties", 1957).
 
 ## Sources
 
