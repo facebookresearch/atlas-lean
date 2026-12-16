@@ -58,10 +58,6 @@ Mémoli, JMLR 11 (2010), Example 1; Carlsson, *Topology and data*, Bull. AMS 200
 def SLEquiv (d : X → X → ℝ) (r : ℝ) : X → X → Prop :=
   EqvGen fun x y => d x y ≤ r
 
-@[deprecated "Use `Relation.EqvGen.is_equivalence`." (since := "2026-12-15")]
-theorem SLEquiv.equivalence (d : X → X → ℝ) (r : ℝ) : Equivalence (SLEquiv d r) :=
-  EqvGen.is_equivalence _
-
 /-- **Single-linkage clusters are nested.** If `r ≤ s`, `r`-equivalent points are
 `s`-equivalent, so the clusters at scale `r` refine those at scale `s` and together form a
 dendrogram (Carlsson and Mémoli, JMLR 11 (2010), Example 2). -/
