@@ -142,7 +142,7 @@ Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford,
 https://arxiv.org/abs/1811.08540v3, Sections 2.1–2.2, Definition 3, Eqs. (2)–(4),
 Assumption 2 and Definition 5. -/
 public theorem witnessRank_characterization {X A : Type*} [MeasurableSpace X]
-    [MeasurableSpace A] [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
+    [MeasurableSpace A] [Fintype A] [Nonempty A]
     {H : ℕ} (hH : 0 < H) (level : X → Fin (H + 1))
     (Mstar : Model X A) (pol : Model X A → X → A)
     (𝓜 : Finset (Model X A)) (𝓕 : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
