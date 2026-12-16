@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-The source gives no proof and refers to its reference [7], S. K. Thomason, "Reduction of tense logic to modal logic II", *Theoria* 41 (1975), 154–169, and, for refined frames, to its reference [4], S. K. Thomason, "Semantic analysis of tense logics", *The Journal of Symbolic Logic* 37 (1972), 150–158. A good expansion links pages for the construction those papers give.
+The source gives no proof and refers to its reference [7], S. K. Thomason, *Reduction of tense logic to modal logic II*, *Theoria* 41 (1975), 154–169, and, for refined frames, to its reference [4], S. K. Thomason, *Semantic analysis of tense logics*, *The Journal of Symbolic Logic* 37 (1972), 150–158. A good expansion links pages for the construction those papers give.
 
 ## Sources
 
