@@ -114,8 +114,8 @@ private theorem measurable_nearest_step {S : Type}
   exact hite
 
 /-- Nearest vertex selector is measurable in vertices, default and sample. -/
-private theorem measurable_nearest {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+private theorem measurable_nearest {S : Type}
+    [MeasurableSpace S] {O : Oracles S}
     (hO : OraclesMeasurable O) :
     Measurable (fun p : List S × S × S => nearest O p.1 p.2.1 p.2.2) := by
   have hg := measurable_nearest_step (S := S) hO
@@ -1112,8 +1112,8 @@ private theorem measurable_rewireAuxFun {S : Type} [DecidableEq S]
   exact hsnd
 
 /-- Steered sample for RRT* extension is measurable. -/
-private theorem measurable_extendX {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+private theorem measurable_extendX {S : Type}
+    [MeasurableSpace S] {O : Oracles S}
     (hO : OraclesMeasurable O) (start : S) :
     Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
       O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) := by
@@ -1157,8 +1157,8 @@ private theorem measurable_extendX {S : Type} [DecidableEq S]
   exact hsteerComp
 
 /-- Nearest vertex for RRT* extension is measurable. -/
-private theorem measurable_extendU {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+private theorem measurable_extendU {S : Type}
+    [MeasurableSpace S] {O : Oracles S}
     (hO : OraclesMeasurable O) (start : S) :
     Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
       nearest O p.1 start p.2.2.2) := by
@@ -1385,8 +1385,8 @@ private theorem measurable_extendParent {S : Type} [DecidableEq S]
   exact hcomp
 
 /-- Extended vertices are measurable. -/
-private theorem measurable_extendVerts' {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+private theorem measurable_extendVerts' {S : Type}
+    [MeasurableSpace S] {O : Oracles S}
     (hO : OraclesMeasurable O) (start : S) :
     Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
       O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1) := by
