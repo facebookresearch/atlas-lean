@@ -39,6 +39,12 @@ successive windows, but in different ways.
 
 The modified Fourier and weight-in embeddings are those of Zheng, Kingsford and Marçais; the
 counting and rounding arguments below do not require a choice of representative at the origin.
+
+## References
+
+* [H. Zheng, C. Kingsford and G. Marçais, *Lower Density Selection Schemes via Small Universal
+  Hitting Sets with Short Remaining Path Length* (§2.2.3, Theorem 3;
+  §§3.3–3.5)][zheng2021lowerdensity].
 -/
 
 namespace WantedExt.Biology.ComputationalBiology.MykkeltveitRemainingPathWanted
