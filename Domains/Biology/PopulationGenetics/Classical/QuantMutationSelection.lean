@@ -107,8 +107,6 @@ theorem step_eq (ν : Measure ℝ) :
 lemma continuous_fitness : Continuous P.fitness := by
   unfold fitness logFitness; fun_prop
 
-lemma fitness_pos (x : ℝ) : 0 < P.fitness x := Real.exp_pos _
-
 lemma fitness_le_one (x : ℝ) : P.fitness x ≤ 1 := by
   unfold fitness logFitness
   rw [Real.exp_le_one_iff]
@@ -128,7 +126,7 @@ lemma pow_two_mul_fitness_le (k : ℕ) (x : ℝ) :
   have h2 : x ^ (2 * k) = (x ^ 2 / (2 * P.Vs)) ^ k * (2 * P.Vs) ^ k := by
     rw [div_pow, div_mul_cancel₀ _ (pow_pos ha k).ne', pow_mul]
   rw [div_le_iff₀ hk] at h1
-  have hw := P.fitness_pos x
+  have hw : 0 < P.fitness x := Real.exp_pos _
   calc x ^ (2 * k) * P.fitness x
       = (x ^ 2 / (2 * P.Vs)) ^ k * P.fitness x * (2 * P.Vs) ^ k := by rw [h2]; ring
     _ ≤ (Real.exp (x ^ 2 / (2 * P.Vs)) * k !) * P.fitness x * (2 * P.Vs) ^ k := by gcongr
@@ -139,7 +137,7 @@ lemma pow_two_mul_fitness_le (k : ℕ) (x : ℝ) :
 
 lemma abs_pow_mul_fitness_le (k : ℕ) (x : ℝ) :
     |x ^ k| * P.fitness x ≤ 1 + (k ! : ℝ) * (2 * P.Vs) ^ k := by
-  have hw := P.fitness_pos x
+  have hw : 0 < P.fitness x := Real.exp_pos _
   have hb : |x ^ k| ≤ 1 + x ^ (2 * k) := by
     rw [abs_pow]
     rcases le_total |x| 1 with h | h
