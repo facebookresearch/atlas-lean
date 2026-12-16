@@ -24,7 +24,7 @@ and $R^{(g)}_{\mathrm{ESS}} > R^{(g)}_{\mathrm{opt}}$ when $c < 1$, $R^{(g)}_{\m
 
 ## Remarks
 
-The source's claims beyond the statement above. Cooney et al. (2022), Proposition 1, state the cases by the comparisons at the endpoints: "$U_m(0) > U_r(0)$ and $U_m(1) > U_r(1)$: $f = 1$ is globally stable and the mutant will fix in the population." "$U_m(0) < U_r(0)$ and $U_m(1) < U_r(1)$: $f = 0$ is globally stable and the resident will fix in the population." "$U_m(0) > U_r(0)$ and $U_m(1) < U_r(1)$: There exists a unique interior equilibrium $\hat f \in (0,1)$ that is globally stable, and mutant and resident will coexist in the long-time population."
+The source's claims beyond the statement above. Cooney et al. (2022), Proposition 1, state the cases by the comparisons at the endpoints: if $U_m(0) > U_r(0)$ and $U_m(1) > U_r(1)$, then $f = 1$ is globally stable, with the mutant taking over the population; if $U_m(0) < U_r(0)$ and $U_m(1) < U_r(1)$, then $f = 0$ is globally stable, with the resident taking over; and if $U_m(0) > U_r(0)$ and $U_m(1) < U_r(1)$, a single interior equilibrium $\hat f \in (0,1)$ exists and is globally stable, so that mutant and resident coexist in the long run.
 
 ## Sources
 
