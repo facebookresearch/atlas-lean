@@ -1,6 +1,6 @@
-# A two-generated torsion-free hyperbolic group with trivial abelianisation exists
+# A small-cancellation presentation of a torsion-free hyperbolic group with trivial abelianisation
 
-There exists a $2$-generated torsion-free [hyperbolic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) [group](../../../group-basics/group.md) with trivial [abelianisation](../../../commutators-and-engel-conditions/abelianization.md).
+Let $G$ be the group with presentation $\mathcal P=\langle a,b \mid a=[a,b][a^2,b^2]\cdots[a^{100},b^{100}],\ b=[b,a][b^2,a^2]\cdots[b^{100},a^{100}]\rangle$, where $[x,y]$ denotes the commutator of $x$ and $y$. Then $G$ is a torsion-free [hyperbolic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) [group](../../../group-basics/group.md) with trivial [abelianisation](../../../commutators-and-engel-conditions/abelianization.md).
 
 ## Depends on
 
@@ -15,7 +15,7 @@ None.
 ## Expansion
 
 - Define the metric small cancellation condition $C'(1/6)$ for a finite presentation: after replacing the relators by all cyclic permutations of the cyclically reduced relators and their inverses, every piece, that is, every common prefix of two distinct such words, has length less than one sixth of the length of each of the two words (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
-- Prove that the presentation $\mathcal P=\langle a,b \mid a=[a,b][a^2,b^2]\cdots[a^{100},b^{100}],\ b=[b,a][b^2,a^2]\cdots[b^{100},a^{100}]\rangle$ satisfies $C'(1/6)$ (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2, citing Kapovich and Wise, The equivalence of some residual properties of word-hyperbolic groups, 2000, p. 2).
+- Prove that $\mathcal P$ satisfies $C'(1/6)$ (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2, citing Kapovich and Wise, The equivalence of some residual properties of word-hyperbolic groups, 2000, p. 2).
 - Prove that a finite presentation satisfying $C'(1/6)$ defines a hyperbolic group (used without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
 - Prove that $\mathcal P$ defines a group with trivial abelianisation (stated without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).
 - Prove that neither of the two relators of $\mathcal P$ is a proper power (stated without proof in Ciobanu, Levine and Logan, 2024, proof of Lemma 3.2).

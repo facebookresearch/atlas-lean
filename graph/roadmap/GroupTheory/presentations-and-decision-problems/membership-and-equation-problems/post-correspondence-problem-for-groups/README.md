@@ -6,7 +6,7 @@ Post's correspondence problem for a group asks, for two homomorphisms from a fre
 - [Hom Of Words](hom-of-words.md)
 - [Kernel-based Post correspondence problem for a group](post-correspondence-problem.md)
 - [Post correspondence problem for a group](post-correspondence-problem-for-a-group.md)
-- [A two-generated torsion-free hyperbolic group with trivial abelianisation exists](two-generated-torsion-free-hyperbolic-perfect-group.md)
+- [A small-cancellation presentation of a torsion-free hyperbolic group with trivial abelianisation](two-generated-torsion-free-hyperbolic-perfect-group.md)
 - [The binary Post correspondence problem for torsion-free hyperbolic groups is undecidable](binary-pcp-torsion-free-hyperbolic-undecidable.md)
 - [Instance](instance.md)
 - [Pair Count](pair-count.md)
