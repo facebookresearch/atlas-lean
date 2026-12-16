@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 ## References
 
 * F. Lemmermeyer, [*Topics in Algebraic Geometry: Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf),
-  February 2004, problem 5, p. 1.
+  February 2004, problem 5, p. 1 (not read; unverified).
 -/
 
 namespace MetaMathlibExt
@@ -33,7 +33,7 @@ a third intersection at $t=-3rs/(r^3+s^3)$, with coordinates $u=r(r^3-2s^3)/(r^3
 $v=s(s^3-2r^3)/(r^3+s^3)$. If $rs=0$ the third point coincides with the original point.
 
 Source: posed as an exercise in F. Lemmermeyer,
-[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1, via the tangent
+[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1 (not read; unverified), via the tangent
 at $(2,1)$. The general factorization and coordinates are derived here. -/
 public theorem difference_cubic_tangent_third_point {K : Type*} [Field K] [CharZero K]
     (r s : K) (_hN : r ^ 3 - s ^ 3 ≠ 0) (hD : r ^ 3 + s ^ 3 ≠ 0) :
@@ -56,7 +56,7 @@ $2+1^2\cdot\frac{-3\cdot2\cdot1}{2^3+1^3}=4/3$, $1+2^2\cdot\frac{-3\cdot2\cdot1}
 $(4/3)^3+(5/3)^3=7$.
 
 Source: posed as an exercise in F. Lemmermeyer,
-[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1, via the tangent
+[*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1 (not read; unverified), via the tangent
 to $x^3-y^3=7$ at $(2,1)$; the values $4/3$ and $-5/3$ and the representation of $7$ as
 $(4/3)^3+(5/3)^3$ are derived here. -/
 public theorem seven_positive_rational_cubes :
