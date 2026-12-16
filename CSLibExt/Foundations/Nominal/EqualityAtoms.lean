@@ -772,7 +772,7 @@ theorem hasAtMostOrbits_add_constants {Atom X : Type*} [Infinite Atom] [Decidabl
 
 /-- Equality atoms are oligomorphic on partial register tuples `Fin r → Option Atom`: there are at
 most `(r + 1) ^ r` orbits under `Equiv.Perm Atom`. -/
-theorem hasAtMostOrbits_fin_option (Atom : Type*) (r : ℕ) :
+theorem hasAtMostOrbits_fin_option (Atom : Type*) [Infinite Atom] (r : ℕ) :
     HasAtMostOrbits (Equiv.Perm Atom) (Set.univ : Set (Fin r → Option Atom)) ((r + 1) ^ r) := by
   classical
   let pat : (Fin r → Option Atom) → (Fin r → Option (Fin r)) := fun f i =>
@@ -880,7 +880,7 @@ theorem hasAtMostOrbits_fin_option (Atom : Type*) (r : ℕ) :
       exact congrArg some (hπ a haA)
 
 /-- `Set.univ : Set (Fin r → Option Atom)` is orbit-finite under `Equiv.Perm Atom`. -/
-theorem orbitFinite_fin_option (Atom : Type*) (r : ℕ) :
+theorem orbitFinite_fin_option (Atom : Type*) [Infinite Atom] (r : ℕ) :
     OrbitFinite (Equiv.Perm Atom) Atom (Set.univ : Set (Fin r → Option Atom)) :=
   (orbitFinite_iff_exists_hasAtMostOrbits (fun _ => Set.smul_set_univ)).mpr
     ⟨(r + 1) ^ r, hasAtMostOrbits_fin_option Atom r⟩
