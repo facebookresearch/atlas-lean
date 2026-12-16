@@ -324,15 +324,18 @@ end SymplecticPerturbation
 
 open SymplecticPerturbation in
 /-- **Ordered symplectic eigenvalues.** For a real positive definite matrix $A$ of size $2n$,
-these are the $n$ positive eigenvalues of $iA^{1/2}JA^{1/2}$ in increasing order, counted with
-multiplicity. Here $J$ has block rows $(0,-I)$ and $(I,0)$. Its opposite sign gives the same
-positive list because the spectrum occurs in opposite pairs.
+let $J$ have block rows $(0,-I)$ and $(I,0)$. These are the $n$ largest eigenvalues of the
+Hermitian matrix $iA^{1/2}JA^{1/2}$, counted with multiplicity, in increasing order.
+`PosDef.symplecticEigenvalues_spec` shows that they are positive and that the spectrum consists
+of them and their negatives. The positive definiteness hypothesis only restricts the domain.
 
 Source: R. Bhatia and T. Jain, *On symplectic eigenvalues of positive definite matrices*,
 J. Math. Phys. 56 (2015), 112201 (https://doi.org/10.1063/1.4935852); read in arXiv:1803.04647v1,
 §1, (1)–(2), and §2, pp. 8–9 (https://arxiv.org/pdf/1803.04647v1#page=8), for the ordered
-symplectic spectrum and its characterization by $iA^{1/2}JA^{1/2}$. The opposite sign convention
-and empty list are included here. -/
+symplectic spectrum and its characterization by $iA^{1/2}JA^{1/2}$. The source uses $J$ with
+the opposite sign, block rows $(0,I)$ and $(-I,0)$, and identifies its symplectic eigenvalues
+with the positive eigenvalues of its own matrix $iA^{1/2}JA^{1/2}$ (§2). The sign convention
+used here and the empty list are chosen here. -/
 public noncomputable def PosDef.symplecticEigenvalues {n : ℕ}
     {A : Matrix (Fin (n + n)) (Fin (n + n)) ℝ} (_hA : A.PosDef) (j : Fin n) : ℝ :=
   let J := reindex finSumFinEquiv finSumFinEquiv (Matrix.J (Fin n) ℝ)
