@@ -1,6 +1,6 @@
 # Poisson mass bounds from centered interval masses
 
-Let $I_r=(x-r,x+r)$, $\delta>0$ and $y>0$. A lower bound $\mu(I_r)/(2r)\ge c$ for every $0<r\le\delta$, with $0\le c<\infty$, gives the left inequality below. An upper bound $\mu(I_r)/(2r)\le C$ for those radii, with $0\le C<\infty$, gives the right inequality. Each implication needs only its own hypothesis:
+Let $\mu$ be a positive Borel measure on $\mathbb R$, fix $x\in\mathbb R$, and put $I_r=(x-r,x+r)$, $\delta>0$ and $y>0$. A lower bound $\mu(I_r)/(2r)\ge c$ for every $0<r\le\delta$, with $0\le c<\infty$, gives the left inequality below. An upper bound $\mu(I_r)/(2r)\le C$ for those radii, with $0\le C<\infty$, gives the right inequality. Each implication needs only its own hypothesis:
 
 $$2c\arctan(\delta/y)\ \le\ \int_{I_\delta}\frac{y}{(t-x)^2+y^2}\,d\mu(t)\ \le\ 2C\arctan(\delta/y).$$
 
