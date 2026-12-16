@@ -36,10 +36,9 @@ def route (M : Catalog) (S : Finset (Id M)) : Option (List (Id M)) :=
     (continuation M (fun i j => D[j.val][i.val]) a (S.erase a) a).map (a :: ·)
   else some []
 
-/-- **Exact original-move optimum for arbitrary services.** Every returned list is a
-closed walk covering the requested IDs, and for each competing closed covering walk
-the algorithm returns a list whose full traversal charge is no larger. In particular
-infeasibility is detected, not replaced by an artificial high finite cost.
+/-- **Exact original-move optimum for arbitrary services.** Every list returned by `route M S` is a
+closed walk traversing every move of `S`, and for every such closed walk `route M S` returns a list
+of no larger charge; in particular `route M S = none` exactly when there is no such closed walk.
 
 Source: proved here by expanding the anchored service states and rotating competitors. -/
 theorem route_spec (M : Catalog) (S : Finset (Id M)) : Best (Tour M S) (route M S) := by
@@ -83,9 +82,11 @@ The algorithm and proofs here are not their fixed-topology result. -/
 def solve (i : StackerCraneInstance) : Option (ℕ × List (Fin (moves i).length)) :=
   (route (moves i) (required i)).map (fun c => (charge (moves i) c,c))
 
-/-- **Replay, charge equality and global leastness for the returned walk.** Comparison
-is against arbitrary-length closed walks over the actual indexed mixed-graph moves,
-including walks that use some directed arc more than once.
+-- Comparison is against arbitrary-length closed walks, including walks that use some directed arc
+-- more than once.
+/-- **Replay, charge equality and global leastness for the returned walk.** If
+`solve i = some (v, c)`, then `c` is a closed walk over the moves of `i` traversing every required
+move, its charge is `v`, and `v` is the least charge of such a closed walk.
 
 Source: exactness of the solver proved here for the existing stacker-crane definition. -/
 theorem solve_spec {i : StackerCraneInstance} {v c} (h : solve i = some (v, c)) :
@@ -96,10 +97,11 @@ theorem solve_spec {i : StackerCraneInstance} {v c} (h : solve i = some (v, c)) 
   refine ⟨ok,rfl,⟨_,ok,rfl⟩,?_⟩; rintro _ ⟨p,tour,rfl⟩
   obtain ⟨r,found,le⟩ := spec.2 _ tour; rw [ret,Option.some.injEq] at found; rwa [← found] at le
 
-/-- **Exact decision threshold for the pre-existing `StackerCraneFeasible`.** This
-is the literal cyclic, indexed, at-least-once predicate, not merely satisfiability of
-a new tour model. The finite optimization and the budget comparison are separate from
-input well-formedness checks and do not change a complexity classification.
+-- This is the literal cyclic, indexed, at-least-once predicate. The optimization and the budget
+-- comparison are separate from input well-formedness checks.
+/-- **Exact decision threshold for the pre-existing `StackerCraneFeasible`.**
+`StackerCraneFeasible i` holds exactly when `solve i = some (v, c)` for some `v` at most the bound
+of `i` and some `c`.
 
 Source: threshold equivalence proved here by `closed_iff_mod` and `route_spec`. -/
 theorem threshold_iff (i : StackerCraneInstance) :

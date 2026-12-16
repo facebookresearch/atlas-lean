@@ -57,8 +57,9 @@ An empty connector is legal exactly when `s=t`.
 Source: endpoint form of the move-continuity condition, defined here. -/
 def Walk (M : Catalog) (s t : ℕ) (c : List (Id M)) := s :: c.map (dst M) = c.map (src M) ++ [t]
 
-/-- **Splitting a walk at an occurrence boundary.** The intermediate vertex is shared
-by both parts; this works for an empty prefix or suffix as well.
+-- This works for an empty prefix or suffix as well.
+/-- **Splitting a walk at an occurrence boundary.** `p ++ q` is a walk from `s` to `t` if and only
+if, for some vertex `v`, `p` is a walk from `s` to `v` and `q` is a walk from `v` to `t`.
 
 Source: direct induction on the endpoint traces here. -/
 theorem walk_append {M s t} (p q : List (Id M)) : Walk M s t (p++q) ↔
@@ -77,10 +78,12 @@ Source: list sum under append. -/
 theorem charge_append (M : Catalog) (p q : List (Id M)) :
     charge M (p++q) = charge M p + charge M q := by simp [charge]
 
-/-- **Removing repeated moves gives a no-more-expensive connector.** If a move occurs
-twice, discard the excursion ending just before its later copy. Thus a cheapest connector
-can be sought among walks of at most the number of move IDs, even with zero-cost cycles.
-This pruning applies to deadheading between service events, not to an entire service tour.
+-- If a move occurs twice, discard the excursion ending just before its later copy. With the bound
+-- on duplicate-free lists, a cheapest connector can be sought among walks of at most the number of
+-- move IDs, even with zero-cost cycles. This pruning applies to deadheading between service events,
+-- not to an entire service tour.
+/-- **Removing repeated moves gives a no-more-expensive connector.** Every walk `c` from `s` to `t`
+can be replaced by a walk from `s` to `t` with no repeated move and charge at most that of `c`.
 
 Source: nonnegative cycle deletion proved here on lists of original IDs. -/
 theorem shorten {M s t c} (h : Walk M s t c) : ∃ q, Walk M s t q ∧ q.Nodup ∧

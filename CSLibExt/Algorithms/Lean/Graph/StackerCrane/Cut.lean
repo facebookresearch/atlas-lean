@@ -62,9 +62,9 @@ theorem tour_iff_connectors (M : Catalog) (S : Finset (Id M)) : (∃ c, Tour M S
       exact ⟨a::r,⟨src M a,congrArg (List.cons (src M a)) back⟩,fun i m => .tail _ (cov i m)⟩
     · obtain rfl := not_nonempty_iff_eq_empty.mp ne; exact ⟨[],⟨0,rfl⟩,by simp [Covers]⟩
 
-/-- **Checkable directed cut for a failed service pair.** The set contains the head
-of the first service, excludes the tail of the second, and no catalog move goes from
-inside to outside. Undirected edges therefore cannot cross the cut in either direction.
+/-- **Checkable directed cut for a failed service pair.** `Cut M a b U` holds when `U` contains the
+head of `a`, does not contain the tail of `b`, and every catalog move whose tail is in `U` has its
+head in `U`.
 
 Source: reachability obstruction defined on original IDs here. -/
 @[expose] def Cut (M : Catalog) (a b : Id M) (U : Finset ℕ) :=
@@ -76,9 +76,12 @@ private theorem read_some_iff (M : Catalog) (a b : Id M) :
   · intro h; obtain ⟨p,ret⟩ := Option.isSome_iff_exists.mp h; exact ⟨p,spec.1 _ ret⟩
   · rintro ⟨p,ok⟩; obtain ⟨q,ret,_⟩ := spec.2 _ ok; exact Option.isSome_iff_exists.mpr ⟨q,ret⟩
 
-/-- **Report a pair of required moves and a separating set**, without subset routing.
-All IDs tested in the closure are directed; `none` means that covering all services
-is possible, not that any particular budget suffices.
+-- `none` means that covering all services is possible, not that any particular budget suffices.
+/-- **Report a pair of required moves and a separating set.** `obstruction M S` returns the first
+pair `(a, b)` of moves of `S`, in lexicographic order of their sorted IDs, for which the closure
+table has no connector from the head of `a` to the tail of `b`, together with the set made of the
+head of `a` and the heads of all moves `e` for which the table has a connector from the head of `a`
+to the tail of `e`; it returns `none` if there is no such pair.
 
 Source: constructive reachability diagnostic proved here. -/
 def obstruction (M : Catalog) (S : Finset (Id M)) : Option (Id M × Id M × Finset ℕ) :=
@@ -86,9 +89,11 @@ def obstruction (M : Catalog) (S : Finset (Id M)) : Option (Id M × Id M × Fins
   ((ids ×ˢ ids).find? (fun (a,b) => D[b.val][a.val].isNone)).map (fun (a,b) =>
     (a,b,insert (dst M a) ((univ.filter (fun e : Id M => D[e.val][a.val].isSome)).image (dst M))))
 
-/-- **The diagnostic is complete and every returned cut is valid.** A consumer can
-check its memberships and the forward-closure test on the original move catalog, without
-trusting a shortest-path table or enumerating service orders.
+-- A consumer can check the memberships and the forward-closure test on the original move catalog,
+-- without trusting a shortest-path table or enumerating service orders.
+/-- **The diagnostic is complete and every returned cut is valid.** `obstruction M S = none` exactly
+when some closed walk traverses every move of `S`, and every returned `(a, b, U)` has `a ∈ S`,
+`b ∈ S` and `Cut M a b U`.
 
 Source: closed-set certificate and tour reachability equivalence proved here. -/
 theorem obstruction_spec (M : Catalog) (S : Finset (Id M)) :

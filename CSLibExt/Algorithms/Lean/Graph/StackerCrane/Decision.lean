@@ -48,9 +48,10 @@ theorem replay_iff {M S c v} : replay M S c = some v ↔ Tour M S c ∧ charge M
     · intro no; cases no
     · rintro ⟨⟨w,cover⟩,_⟩; exact (test ⟨start.mpr w,cover⟩).elim
 
-/-- **A directed cut independently rules out every closed service tour.** The cut
-witness may come from any source: only its memberships and forward-closure property
-are used, not the table that produced it.
+-- The cut witness may come from any source: only its memberships and forward-closure property are
+-- used, not the table that produced it.
+/-- **A directed cut independently rules out every closed service tour.** If `a, b ∈ S` and
+`Cut M a b U`, then no closed walk traverses every move of `S`.
 
 Source: induction along a replay prefix proved here. -/
 theorem cut_refutes {M : Catalog} {S : Finset (Id M)} {a b U} (ma : a ∈ S) (mb : b ∈ S)
@@ -73,8 +74,9 @@ Source: `WellFormed` and `StackerCraneFeasible` of `StackerCraneDefs`. -/
 def accepts (i : StackerCraneInstance) : Bool := decide (WellFormed i) &&
   (solve i).any (fun p => decide (p.1 ≤ i.2.2.2))
 
-/-- **Exact agreement for raw input, including rejected malformed data.** A low-cost
-walk on a malformed catalog does not make its encoded instance a yes-instance.
+-- A low-cost walk on a malformed catalog does not make its encoded instance a yes-instance.
+/-- **Exact agreement for raw input, including rejected malformed data.** `accepts i` holds exactly
+when `WellFormed i` and `StackerCraneFeasible i`.
 
 Source: the existing budget predicate and `threshold_iff` proved here. -/
 theorem accepts_iff (i : StackerCraneInstance) :

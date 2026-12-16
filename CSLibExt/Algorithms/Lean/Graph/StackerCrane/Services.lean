@@ -27,17 +27,18 @@ each service ID occurs exactly once in the walk.
 public section
 namespace Cslib.Algorithms.Lean.StackerCrane
 
-/-- **Residual routing objective.** From the head of the last designated service reach
-the tail of the fixed anchor, visiting all the IDs still marked for service.
+/-- **Residual routing objective.** `Residual M anchor last K c` holds when `c` is a walk from the
+head of `last` to the tail of `anchor` and every move of `K` occurs in `c`.
 
 Source: service-order reduction for the repository's at-least-once specification, proved here. -/
 @[expose] def Residual (M : Catalog) (anchor last : Id M) (K : Finset (Id M)) (c : List (Id M)) :=
   Walk M (dst M last) (src M anchor) c ∧ Covers K c
 
-/-- **One service-order update with route reconstruction.** Read the actual directed
-connector and the saved solution after the next service ID. Concatenate the two lists
-around that ID and minimize their full traversal bill. No fabricated connector replaces
-an unreachable pair of endpoints.
+-- No fabricated connector replaces an unreachable pair of endpoints.
+/-- **One service-order update with route reconstruction.** `advance M connect prior K last`
+collects, for each `i ∈ K` in increasing order for which `connect last i = some p` and
+`prior (K.erase i) i = some q`, the list `p ++ i :: q`, and returns the one of least total charge
+(via `pick`), or `none` if there is none.
 
 Source: witness-carrying recurrence developed here. -/
 @[expose] def advance (M : Catalog) (connect : Id M → Id M → Option (List (Id M)))
@@ -46,10 +47,16 @@ Source: witness-carrying recurrence developed here. -/
     let p ← connect last i; let q ← prior (K.erase i) i
     return p ++ i::q)
 
-/-- **The service-order recurrence is exact.** Sound alternatives realize an original
-walk. For completeness, replace the prefix before a competitor's first remaining service
-by a cheapest connector, then use the smaller residual state. No triangle inequality on
-the raw move prices and no reachability between arbitrary vertices are assumed.
+-- Sound alternatives realize an original walk. For completeness, replace the prefix before a
+-- competitor's first remaining service by a cheapest connector, then use the smaller residual
+-- state. No triangle inequality on the raw move prices and no reachability between arbitrary
+-- vertices are assumed.
+/-- **The service-order recurrence is exact.** If `K` is nonempty, each `conn a b` is a cheapest
+walk from the head of `a` to the tail of `b` (or `none` when there is none), and for each `i ∈ K`
+the entry `prior (K.erase i) i` is a cheapest walk from the head of `i` to the tail of `anchor`
+traversing every move of `K.erase i` (or `none` when there is none), then
+`advance M conn prior K last` is a cheapest walk from the head of `last` to the tail of `anchor`
+traversing every move of `K`, or `none` when there is none.
 
 Source: cut-and-replace argument proved here. -/
 theorem advance_spec {M anchor last K} (marked : K.Nonempty)

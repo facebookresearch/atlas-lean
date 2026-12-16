@@ -22,9 +22,10 @@ every *other* marked symbol. No assumption of distinct letters in the word is ne
 public section
 namespace List
 
-/-- **First-mark decomposition with a residual coverage certificate.** The cut symbol
-can occur repeatedly later in the word. Erasing its obligation never erases those
-later occurrences or any different marked symbol.
+-- The cut symbol can occur repeatedly later in the word.
+/-- **First-mark decomposition with a residual coverage certificate.** If `S` is nonempty and every
+element of `S` occurs in `l`, then `l = p ++ i :: q` for some `i ∈ S` such that no element of `p`
+lies in `S` and every element of `S` other than `i` occurs in `q`.
 
 Source: finite word decomposition proved here. -/
 theorem exists_first_mark_split {α : Type*} [DecidableEq α] (l : List α) {S : Finset α}
