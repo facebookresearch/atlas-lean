@@ -178,6 +178,7 @@ noncomputable def program : BondwiseSegmentProgram V where
   rw [BackboneConcreteBondProgram.sources_boolCurrent_oddBit]
   simp
 
+omit [LinearOrder V] in
 lemma scan_firstAdmissible_ne_diagonal
     (d : shb_ExplorationDomain V) (omega : Sym2 V -> Bool) (x : V) :
     scan.firstAdmissible (fun _ e => omega e) ⟨d, []⟩ ≠ some s(x, x) := by
@@ -190,6 +191,7 @@ lemma scan_firstAdmissible_ne_diagonal
     simp [SimpleGraph.mem_edgeFinset] at hedge
   exact d.graph.loopless.irrefl x hadj
 
+omit [LinearOrder V] in
 /-- A complete run of the two-edge program cannot carry a word whose encoding is the loop
 `[s(x, x)]`, since the scan only admits edges of the (loopless) domain graph. -/
 private lemma program_complete_encode_loop_false
@@ -326,6 +328,7 @@ lemma program_complete_pair_data
             d.graph m]
           exact hterminal.2.2.2.2
 
+omit [LinearOrder V] in
 lemma program_complete_three_cons_false
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (s t u : shb_ExplorationSegment V)
@@ -335,6 +338,7 @@ lemma program_complete_three_cons_false
   exact program_complete_encode_loop_false d m (s :: t :: u :: rest) s.1
     (by simp [encode]) h
 
+omit [LinearOrder V] in
 lemma program_complete_word_shape
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (word : List (shb_ExplorationSegment V))
@@ -351,6 +355,7 @@ lemma program_complete_word_shape
           | cons u rest => exact (program_complete_three_cons_false
               d m s t u rest h).elim
 
+omit [LinearOrder V] in
 lemma canonicalEdgeSegment_start_ne_end
     (G : SimpleGraph V) (e : G.edgeFinset) :
     (canonicalEdgeSegment G e).1 ≠ (canonicalEdgeSegment G e).2.1 := by
@@ -361,6 +366,7 @@ lemma canonicalEdgeSegment_start_ne_end
   rw [← e.1.out_eq, Sym2.mk_isDiag_iff]
   exact h
 
+omit [LinearOrder V] in
 lemma canonicalPair_boundary_ne_empty
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -411,6 +417,7 @@ noncomputable def canonicalPairPath
   refine ⟨w, ?_⟩
   simp [w, hab, hbc, houter]
 
+omit [LinearOrder V] in
 lemma canonicalPairPath_edges
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -527,6 +534,7 @@ def sourceClass (_d : shb_ExplorationDomain V) :
   | [s, t] => {s.1, s.2.1} ∆ {t.1, t.2.1}
   | _ => ∅
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_nil (d : shb_ExplorationDomain V) :
     sourceClass d [] = ∅ := rfl
 
@@ -700,6 +708,7 @@ lemma find?_eq_some_of_unique_true_mem
             exact ih hnodup.2 ha' (fun y hy => hp y (by simp [hy]))
         | true => exact (hxa ((hp x (by simp)).mp hpx)).elim
 
+omit [LinearOrder V] in
 lemma scan_secondAdmissible_twoUnitFlux
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset)
     (hne : e ≠ f) :

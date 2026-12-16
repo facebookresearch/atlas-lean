@@ -68,7 +68,7 @@ attribute [local instance 100] Classical.decRel
 def shb_singleEdgeGraph (x y : V) : SimpleGraph V :=
   SimpleGraph.fromEdgeSet {s(x, y)}
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [LinearOrder V] in
 lemma shb_singleEdgeGraph_edge_mem {x y : V} (hxy : x ≠ y) :
     s(x, y) ∈ (shb_singleEdgeGraph x y).edgeFinset := by
   rw [SimpleGraph.mem_edgeFinset, shb_singleEdgeGraph,
@@ -76,7 +76,7 @@ lemma shb_singleEdgeGraph_edge_mem {x y : V} (hxy : x ≠ y) :
   exact ⟨Set.mem_singleton _, by
     simpa [Sym2.mem_diagSet, Sym2.mk_isDiag_iff] using hxy⟩
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [LinearOrder V] in
 lemma shb_singleEdgeGraph_edgeFinset {x y : V} (hxy : x ≠ y) :
     (shb_singleEdgeGraph x y).edgeFinset = {s(x, y)} := by
   ext e
@@ -99,6 +99,7 @@ def shb_emptyActiveSingleEdgeDomain (x y : V) : shb_ExplorationDomain V where
 def shb_singleEdgeFlux (x y : V) :
     (shb_emptyActiveSingleEdgeDomain x y).graph.edgeFinset -> Nat := fun _ => 1
 
+omit [LinearOrder V] in
 lemma shb_singleEdgeFlux_incidentFlux_left {x y : V} (hxy : x ≠ y) :
     incidentFlux (shb_emptyActiveSingleEdgeDomain x y).graph
         (ofEdgeFun (shb_emptyActiveSingleEdgeDomain x y).graph
@@ -120,6 +121,7 @@ lemma shb_singleEdgeFlux_incidentFlux_left {x y : V} (hxy : x ≠ y) :
   rw [dite_eq_left]
   exact shb_singleEdgeGraph_edge_mem hxy
 
+omit [LinearOrder V] in
 lemma shb_singleEdgeFlux_sources_ne_empty {x y : V} (hxy : x ≠ y) :
     sources (shb_emptyActiveSingleEdgeDomain x y).graph
         (ofEdgeFun (shb_emptyActiveSingleEdgeDomain x y).graph
@@ -139,6 +141,7 @@ lemma shb_singleEdgeFlux_sources_ne_empty {x y : V} (hxy : x ≠ y) :
 def shb_singleEdgeConstantFlux (x y : V) (k : Nat) :
     (shb_singleEdgeGraph x y).edgeFinset -> Nat := fun _ => k
 
+omit [LinearOrder V] in
 lemma shb_singleEdge_rawSplit_zero_two {x y : V} (hxy : x ≠ y) :
     weight (shb_singleEdgeGraph x y) 1 (fun _ => 1)
         (ofEdgeFun (shb_singleEdgeGraph x y)
@@ -153,6 +156,7 @@ lemma shb_singleEdge_rawSplit_zero_two {x y : V} (hxy : x ≠ y) :
   rw [shb_singleEdgeGraph_edgeFinset hxy]
   simp [ofEdgeFun, shb_singleEdgeConstantFlux, hadj]
 
+omit [LinearOrder V] in
 lemma shb_singleEdge_rawSplit_one_one {x y : V} (hxy : x ≠ y) :
     weight (shb_singleEdgeGraph x y) 1 (fun _ => 1)
         (ofEdgeFun (shb_singleEdgeGraph x y)
@@ -167,6 +171,7 @@ lemma shb_singleEdge_rawSplit_one_one {x y : V} (hxy : x ≠ y) :
   rw [shb_singleEdgeGraph_edgeFinset hxy]
   simp [ofEdgeFun, shb_singleEdgeConstantFlux, hadj]
 
+omit [LinearOrder V] in
 /-- On a single edge at `β = J = 1`, `2 w(0) w(2) = w(1) w(1)`. -/
 lemma shb_singleEdge_edgeCopyMultiplicity_two {x y : V} (hxy : x ≠ y) :
     2 *
