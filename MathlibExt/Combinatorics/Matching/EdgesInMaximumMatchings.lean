@@ -540,9 +540,18 @@ public theorem mem_some_but_not_all_maximum_matchings_iff {V : Type*} [Finite V]
     · exact ⟨⟨M, hM, heM⟩, ⟨N, hN, fun heN => hflip.mp heN heM⟩⟩
     · exact ⟨⟨N, hN, hflip.mpr heM⟩, ⟨M, hM, heM⟩⟩
 
-/-- An edge belongs to a maximum matching exactly when it belongs to the chosen maximum
-matching or lies on a positive even alternating path from a free vertex or an even alternating
-cycle. This follows from the characterization of edges in some but not every maximum matching. -/
+/-- Let `M` be a maximum matching of a finite simple graph `G`. An edge `e` of `G` belongs to
+some maximum matching if and only if it belongs to `M`, or lies on a positive even-length simple
+path starting at an `M`-free vertex, or on an even-length simple cycle, with edges alternating in
+and out of `M` in either case. This follows from the characterization of edges in some but not
+every maximum matching.
+
+Source: J.-C. Régin,
+[A filtering algorithm for constraints of difference in CSPs](https://cdn.aaai.org/AAAI/1994/AAAI94-055.pdf),
+AAAI-94, p. 364, Definition 6 and Property 1 (attributed to Berge); the general form here is
+derived from Property 1, and Régin draws the same consequence right after it for matchings
+covering one side of a bipartite graph.
+-/
 public theorem mem_some_maximum_matching_iff {V : Type*} [Finite V]
     (G : SimpleGraph V) (M : G.Subgraph) (hM : IsMaximumMatching G M)
     (e : Sym2 V) (he : e ∈ G.edgeSet) :
