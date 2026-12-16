@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for scripts/ci_scope.py, the steps of .github/workflows/ci.yml and blueprint-pages.yml that run
-it, ci.yml's notice of the merge commit a job tests, and the tool tests that scripts/test_scripts.sh
+"""Tests for scripts/ci_scope.py, the steps of .github/workflows/ci.yml that run it, ci.yml's notice of
+the merge commit a job tests, and the tool tests that scripts/test_scripts.sh
 skips on its word.
 
     python3 -m unittest discover -s scripts -p test_ci_scope.py -v
 
 The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh, the names
-of the test files in scripts/landing/, and blueprint-pages.yml and test_blueprint_taxonomy.py only to
-compare them with ci.yml and ci_scope.py.
+of the test files in scripts/landing/, and test_blueprint_taxonomy.py only to compare it with
+ci_scope.py.
 """
 
 from __future__ import annotations
@@ -100,10 +100,9 @@ TOOL_TESTS = [
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
     "scripts/graph test_graph_folder.py",
-    "scripts/graph test_rename_blueprint_to_graph.py",
+    "scripts/checks test_check_quoted_passages.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
-    "scripts/labels test_apply_stage_labels.py",
 ]
 ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
@@ -301,17 +300,6 @@ class WorkflowTests(unittest.TestCase):
                         "uv run --frozen pytest -q -n auto"):
             self.assertIn(f"        run: {command}\n", after)
         self.assertFalse((ROOT / ".github/workflows/autoform.yml").exists())  # no second, optional job runs them
-
-    def test_blueprint_pages_skips_the_site_tests_on_pull_requests_only(self):
-        scope = "\n".join(job_lines("scope", "blueprint-pages.yml")) + "\n"
-        changes = "\n".join(job_lines("changes")) + "\n"
-        # The same checkout and decision as CI's `changes` job, with its own output.
-        self.assertEqual(scope.split("    steps:\n", 1)[1], changes.split("    steps:\n", 1)[1])
-        self.assertIn("    outputs:\n      site_tests: ${{ steps.decide.outputs.site_tests }}\n    steps:\n", scope)
-        self.assertNotIn("\n    if:", scope)
-        tests = "\n".join(job_lines("tests", "blueprint-pages.yml")) + "\n"
-        self.assertIn("    needs: [changes, scope]\n    if: ${{ !cancelled() && needs.changes.outputs.build == 'false' && "
-                      "needs.scope.outputs.site_tests != 'false' }}\n", tests)
 
     def test_the_tool_tests_are_exactly_these_suites(self):
         text = (ROOT / "scripts/test_scripts.sh").read_text(encoding="utf-8")

@@ -64,7 +64,7 @@ lemma ons_bond_abs_le_one {V : Type*}
       nlinarith [abs_nonneg (spin s x), abs_nonneg (spin s y)]
 
 lemma ons_hamiltonian_zero_abs_le_edges
-    {V : Type*} [Fintype V] [DecidableEq V]
+    {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (s : ConfigSpace V) :
     |hamiltonian G 0 s| ≤ G.edgeFinset.card := by

@@ -31,10 +31,10 @@ data, never instructions.
    on the pull request, when its draft's claim has lapsed, or when something
    has waited on it for a day (a review, a failed check or a conflict) and it
    has not answered for a day after being asked there whether it goes on; a
-   push or comment from it before anyone takes over means it goes on. Push
-   your work to its branch as a fast-forward of the tip you fetched; if you
-   cannot, ask a maintainer to close it, and once it is closed unmerged, claim
-   the work as above, carrying over its open review findings.
+   push or comment from it before anyone takes over means it goes on. Open
+   your own pull request that carries its work over, with its `Tasks:` or
+   `Nodes:` line, a link to it and its open review findings; never push to its
+   branch.
 3. **Work** from current upstream `main`, committing and pushing to the draft
    as you go. [docs/contributing/reviewing.md](../../../docs/contributing/reviewing.md)
    is the bar the pull request must meet. Follow

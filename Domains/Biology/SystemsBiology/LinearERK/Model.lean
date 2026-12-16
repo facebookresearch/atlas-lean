@@ -12,6 +12,8 @@ public import Domains.Biology.Biophysics.CompartmentKinetics.Absorption.Model
 public import Domains.Biology.Epidemiology.SIS
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import MathlibExt.Probability.BranchingProcess.FellerDiffusion
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -72,6 +74,9 @@ noncomputable def kernel (gap t : ℝ) : ℝ :=
 
 theorem kernel_eq_growthIntegral (gap t : ℝ) :
     kernel gap t = MathlibExt.Biology.Epidemiology.SIS.growthIntegral gap t := rfl
+
+theorem kernel_eq_growth (gap t : ℝ) :
+    kernel gap t = MathlibExt.Probability.FellerBranchingDiffusion.growth gap t := rfl
 
 /-- The known zero initial condition of the singly modified compartment appears
 as a zero of the kernel for every rate gap.
@@ -242,19 +247,6 @@ theorem hasDerivAt_s₂ (P : Parameters) (t : ℝ) :
   rw [he]
   exact ((hasDerivAt_const t (5 : ℝ)).sub (hasDerivAt_s₀ P t)).sub (hasDerivAt_s₁ P t)
 
-private theorem eq_at_zero_derivative {f : ℝ → ℝ} (hd : ∀ t, HasDerivAt f 0 t) (t : ℝ) :
-    f t = f 0 := by
-  have hc : Continuous f := continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
-  have eq_of_lt {a b : ℝ} (h : a < b) : f a = f b := by
-    obtain ⟨c, _, hz⟩ := exists_hasDerivAt_eq_slope f (fun _ => 0) h hc.continuousOn
-      (fun x _ => hd x)
-    exact (sub_eq_zero.mp ((div_eq_iff (sub_ne_zero.mpr h.ne')).mp hz.symm |>.trans
-      (zero_mul _))).symm
-  rcases lt_trichotomy t 0 with h | rfl | h
-  · exact eq_of_lt h
-  · rfl
-  · exact (eq_of_lt h).symm
-
 private theorem eq_of_decay {f : ℝ → ℝ} {r : ℝ} (h0 : f 0 = 0)
     (hd : ∀ t, HasDerivAt f (-r * f t) t) : f = 0 := by
   have he (t : ℝ) : HasDerivAt (fun x => Real.exp (r * x) * f x) 0 t := by
@@ -262,7 +254,8 @@ private theorem eq_of_decay {f : ℝ → ℝ} {r : ℝ} (h0 : f 0 = 0)
     convert h using 1
     ring
   funext t
-  have ht := eq_at_zero_derivative he t
+  have ht := is_const_of_deriv_eq_zero (fun x => (he x).differentiableAt)
+    (fun x => (he x).deriv) t 0
   rw [h0, mul_zero] at ht
   exact (mul_eq_zero.mp ht).resolve_left (Real.exp_ne_zero _)
 
@@ -299,7 +292,8 @@ theorem trajectory_unique (P : Parameters) {x₀ x₁ x₂ : ℝ → ℝ}
       have he := (hd₂ t).sub (hasDerivAt_s₂ P t)
       rwa [e₀, e₁, sub_self] at he
     funext t
-    have he := eq_at_zero_derivative h t
+    have he := is_const_of_deriv_eq_zero (fun x => (h x).differentiableAt)
+      (fun x => (h x).deriv) t 0
     simpa only [Pi.sub_apply, h₂, hs₂, sub_self, sub_eq_zero] using he
   exact ⟨e₀, e₁, e₂⟩
 

@@ -15,7 +15,7 @@
 
 ## Remarks
 
-The source's claims beyond the statement above. Argasinski and Broom (2018), Appendix 2, Theorem 1(b): "The rate of the dynamics in the payoff-based approach equals the rate of the dynamics-based approach divided by \(1+\Psi \) (or alternatively multiplied by \(s_{b}\))." Theorem 1(c): "Juvenile survival probabilities \(J_{\mathrm{dyn}}=\left( 1-\frac{\tilde{n}_{\mathrm{dyn}}}{K }\right) \) and \(J_{pf}=\left( 1-\frac{\tilde{n}_{pf}}{K}\right) \) at the stable state and respective stable population sizes \(\tilde{n}_{\mathrm{dyn}}\) and \( \tilde{n}_{pf}\) are different and \(J_{\mathrm{dyn}}=J_{pf}/s_{b}\)". (The source sets Theorem 1 in italics; the quotation is set in roman.)
+The source's claims beyond the statement above. Argasinski and Broom (2018), Appendix 2, Theorem 1(b): in the payoff-based approach the dynamics run at a rate equal to that of the dynamics-based approach over \(1+\Psi \), or, alternatively, to that rate times \(s_{b}\). Theorem 1(c): at the stable state the juvenile survival probabilities \(J_{\mathrm{dyn}}=\left( 1-\frac{\tilde{n}_{\mathrm{dyn}}}{K }\right) \) and \(J_{pf}=\left( 1-\frac{\tilde{n}_{pf}}{K}\right) \) differ, as do the corresponding stable population sizes \(\tilde{n}_{\mathrm{dyn}}\) and \( \tilde{n}_{pf}\), and \(J_{\mathrm{dyn}}=J_{pf}/s_{b}\).
 
 ## Expansion
 

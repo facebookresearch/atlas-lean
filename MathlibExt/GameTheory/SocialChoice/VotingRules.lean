@@ -309,7 +309,7 @@ theorem kendallTau_eq_zero_iff {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
   · rintro rfl
     exact kendallTau_self r
 private theorem filterAboveBelow_disjoint {Alt : Type*} [Fintype Alt]
-    [DecidableEq Alt] (r : MathlibExt.Order.StrictTotalOrder Alt)
+    (r : MathlibExt.Order.StrictTotalOrder Alt)
     (a : Alt) :
     Disjoint (Finset.univ.filter fun b => r.lt b a)
       (Finset.univ.filter fun b => r.lt a b) := by
