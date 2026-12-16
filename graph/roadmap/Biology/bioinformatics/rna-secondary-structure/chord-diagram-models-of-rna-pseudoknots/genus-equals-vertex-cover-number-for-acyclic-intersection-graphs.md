@@ -1,6 +1,6 @@
 # Genus equals vertex cover number for acyclic intersection graphs
 
-**Setting.** An RNA secondary structure on a linear backbone is a *linear chord diagram* $D$: a set of chords $c=(\ell,r)$, $\ell<r$, with distinct endpoints. Two chords $c_1,c_2$ with $\ell_1<\ell_2$ *cross* if $\ell_1<\ell_2<r_1<r_2$. The *intersection graph* $G$ of $D$ has the chords as vertices and an edge for each crossing pair. The *genus* of $D$ is
+**Setting.** An RNA secondary structure on a linear backbone is a *linear chord diagram* $D$: a finite set of chords $c=(\ell,r)$, $\ell<r$, with distinct endpoints. Two chords $c_1,c_2$ with $\ell_1<\ell_2$ *cross* if $\ell_1<\ell_2<r_1<r_2$. The *intersection graph* $G$ of $D$ has the chords as vertices and an edge for each crossing pair. The *genus* of $D$ is
 
 $$
 \gamma(D)=\tfrac12\operatorname{rank}_{\mathbb Z_2}\mathrm{Adj}(G),
@@ -9,12 +9,6 @@ $$
 half the rank over $\mathbb Z_2$ of the adjacency matrix of $G$. The *vertex cover number* $\beta(G)$ is the size of a minimum vertex cover of $G$.
 
 **Theorem.** If the intersection graph $G$ of $D$ is acyclic (a forest), then $\gamma(D)=\beta(G)$.
-
-## Remarks
-
-Two chords $c_1,c_2$ with $\ell_1<\ell_2$ that do not cross *nest* if $\ell_1<\ell_2<r_2<r_1$, and are *independent* otherwise.
-
-For general intersection graphs the two invariants differ; for example, for a $k$-crossing, whose intersection graph is the complete graph $K_k$, $\beta(K_k)=k-1$ while $\gamma=\lfloor k/2\rfloor$.
 
 ## Expansion
 
@@ -27,4 +21,5 @@ Applied to $G$, this gives $\gamma(D)=\tfrac12\operatorname{rank}_2 G=\beta(G)$.
 
 ## Sources
 
-- Rayan Ibrahim, Allison H. Moore, "Methods for Analyzing RNA Pseudoknots via Chord Diagrams and Intersection Graphs", arXiv:2512.19939: Section 2: Definitions 2.1 and 2.5, Theorem 2.6 and Remark 2.7. <https://doi.org/10.48550/arXiv.2512.19939>
+- Rayan Ibrahim, Allison H. Moore, "Methods for Analyzing RNA Pseudoknots via Chord Diagrams and Intersection Graphs", arXiv:2512.19939v1, §2.1, Definitions 2.1 and 2.5 and Theorem 2.6. <https://doi.org/10.48550/arXiv.2512.19939>
+- [ATLAS: LinearChordDiagram and genus_eq_vertexCoverNum_of_isAcyclic](https://github.com/facebookresearch/atlas-lean/blob/61dda1b40315b422864dadaf727de0fadc631761/MathlibExt/Combinatorics/LinearChordDiagram.lean#L64-L110).
