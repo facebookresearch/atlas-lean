@@ -10,6 +10,7 @@ Nevertheless zero is not a Lebesgue point: there is no $a\in\mathbb R$ for which
 
 ## Depends on
 
+- [Bochner integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the integral in each normalized mean.
 - [Lebesgue measure on the real line](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): a centered interval of radius $r$ has Lebesgue length $2r$.
 
 ## Proof depends on
