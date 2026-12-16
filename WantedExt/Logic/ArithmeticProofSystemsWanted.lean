@@ -92,7 +92,7 @@ $\mathbb F$ and every type $V$ of variables there is a polynomial $q$ in two var
 natural-number coefficients such that, for every $s \in \mathbb N$ and all circuits $F, G$ of
 size at most $s$, every $\mathbb P_c(\mathbb F)$ proof of $F = G$ with $k$ lines yields a
 $\mathbb P_c(\mathbb F)$ proof of $F = G$ of size at most $q(s, k)$. The hypotheses that $F$ and
-$G$ are circuits (`_hF`, `_hG`), which the source states, also follow from the existence of a
+$G$ are circuits, which the source states, also follow from the existence of a
 $\mathbb P_c(\mathbb F)$ proof of $F = G$, since every line of one is a circuit. The source
 states this result without proof, as analogous to the propositional case.
 
