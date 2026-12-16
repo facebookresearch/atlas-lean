@@ -24,7 +24,7 @@ $$
 
 ## Expansion
 
-- Prove that $\mu(S)=1$ (Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
+- Prove that $\mu(S)=1$ (stated without proof in Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
 
 ## Sources
 

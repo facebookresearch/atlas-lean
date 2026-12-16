@@ -1,6 +1,6 @@
 # Exceptional parameters of the quantile function
 
-Let $\mu$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$, let $F_\mu$ be its cumulative [distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md), and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md) on $[0,1]$. Values of $G_\mu$ at the boundary of $[0,1]$ may be infinite.
+Let $\mu$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$, let $F_\mu$ be its cumulative [distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md), and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md) on $[0,1]$. Here $G_\mu(s)=\inf\{t\in\mathbb R:s\le F_\mu(t)\}$ for every $s\in[0,1]$, with $\inf\emptyset=+\infty$, so $G_\mu(0)=-\infty$; this boundary convention differs from the linked page, which sets the value $0$ outside $(0,1)$.
 
 Define the exceptional set of quantile parameters by
 
