@@ -18,12 +18,6 @@ Then the Darcy discharge per unit width is independent of $x$ and equals Dupuit'
 
 $$q=-K\int_0^{\eta(x)}\partial_x\varphi(x,z)\,dz=\frac{K\left(H_1^2-H_2^2\right)}{2L}.$$
 
-The proof sets $F(x)=\int_0^{\eta(x)}\varphi\,dz$ and uses $\varphi=\eta$ on the free surface to get
-
-$$F'(x)=\frac{d}{dx}\frac{\eta(x)^2}{2}-\frac{q}{K}.$$
-
-Integrating over $[0,L]$ with $F(0)=H_1^2$ and $F(L)=H_2^2+\frac{1}{2}\left(\eta(L)^2-H_2^2\right)$ then gives the formula. The seepage-face height cancels.
-
 ## Depends on
 
 - [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
@@ -34,7 +28,5 @@ Integrating over $[0,L]$ with $F(0)=H_1^2$ and $F(L)=H_2^2+\frac{1}{2}\left(\eta
 
 ## Sources
 
-- J. Dupuit, Études théoriques et pratiques sur le mouvement des eaux dans les canaux découverts et à travers les terrains perméables, 2nd ed., Dunod, Paris (1863).
-- I. A. Charny, A rigorous derivation of Dupuit's formula for unconfined seepage with seepage surface, Doklady Akademii Nauk SSSR 79 (1951).
-- P. Ya. Polubarinova-Kochina, Theory of Ground Water Movement, Princeton University Press (1962).
-- J. Bear, Dynamics of Fluids in Porous Media, American Elsevier (1972).
+- I. A. Charny, A rigorous derivation of Dupuit's formula for unconfined seepage with seepage surface, *Doklady Akademii Nauk SSSR* 79 (1951), the note beginning on p. 937, for the exact discharge formula and its independence of the seepage face (not read; unverified).
+- P. Ya. Polubarinova-Kochina, *Theory of Ground Water Movement*, translated by J. M. R. De Wiest, Princeton University Press (1962), Chapter VII, on seepage through a rectangular dam with a seepage face, which presents Dupuit's discharge formula and Charny's proof that it is exact, for the setup and the discharge formula (not read; unverified).

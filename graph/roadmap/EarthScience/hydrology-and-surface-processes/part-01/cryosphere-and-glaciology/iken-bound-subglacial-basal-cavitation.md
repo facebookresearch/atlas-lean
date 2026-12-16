@@ -19,8 +19,6 @@ $$\tau_b\leq N\tan\beta_{\max}.$$
 
 In particular, no steady cavitating sliding state exists with $\tau_b>N\tan\beta_{\max}$. In Schoof's Newtonian small-slope sliding law with cavitation, the steady drag as a function of sliding speed is therefore bounded by this value for every speed.
 
-The proof is short. By periodicity $\int_0^{\lambda}s'\,dx=0$, so $\tau_b=\frac{1}{\lambda}\int_0^{\lambda}(P-p_w)s'\,dx$. The integrand vanishes off $\mathcal{C}$, and $s'=b'$ almost everywhere on $\mathcal{C}$. Bounding $b'$ by $\tan\beta_{\max}$ against the nonnegative weight $P-p_w$, whose mean is $N$, gives the claim.
-
 ## Depends on
 
 None.
@@ -31,6 +29,5 @@ None.
 
 ## Sources
 
-- A. Iken, The effect of the subglacial water pressure on the sliding velocity of a glacier in an idealized numerical model, Journal of Glaciology 27 (1981), pp. 407-421, [DOI:10.3189/s0022143000011448](https://doi.org/10.3189/s0022143000011448).
-- C. Schoof, The effect of cavitation on glacier sliding, Proceedings of the Royal Society A 461 (2005), pp. 609-627, [DOI:10.1098/rspa.2004.1350](https://doi.org/10.1098/rspa.2004.1350).
-- K. M. Cuffey and W. S. B. Paterson, The Physics of Glaciers, 4th ed., Academic Press (2010).
+- A. Iken, The effect of the subglacial water pressure on the sliding velocity of a glacier in an idealized numerical model, *Journal of Glaciology* 27 (1981), no. 97, pp. 407-421, [DOI:10.3189/s0022143000011448](https://doi.org/10.3189/s0022143000011448), at the derivation of the upper bound on the basal shear stress of a glacier sliding over a bed with water-filled cavities, the effective pressure times the tangent of the steepest stoss-side bed slope, for the bound $\tau_b\leq N\tan\beta_{\max}$ (not read; unverified).
+- C. Schoof, The effect of cavitation on glacier sliding, *Proceedings of the Royal Society A* 461 (2005), no. 2055, pp. 609-627, [DOI:10.1098/rspa.2004.1350](https://doi.org/10.1098/rspa.2004.1350), at the formulation of steady frictionless sliding with cavitation over a periodic bed and the section proving that the steady drag obeys Iken's bound at every sliding speed, for the setup, the bound and the last sentence (not read; unverified).

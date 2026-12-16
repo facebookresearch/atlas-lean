@@ -8,7 +8,7 @@ $$S\,\partial_t s=T\left(\partial_r^2s+\frac{1}{r}\partial_r s\right),\qquad r>0
 
 $$s(r,0)=0,\qquad \lim_{r\to\infty}s(r,t)=0,\qquad \lim_{r\to0}2\pi Tr\,\partial_r s(r,t)=-Q.$$
 
-The theorem has three parts.
+The theorem has two parts.
 
 1. The function
 
@@ -16,13 +16,11 @@ The theorem has three parts.
 
     is $C^{\infty}$ on $r>0,t>0$ and satisfies the equation together with all three conditions. The initial and far-field conditions hold as limits as $t\to0^+$ for fixed $r>0$ and as $r\to\infty$ for fixed $t>0$.
 
-2. It is the unique solution of the form $s=F(u)$ with $F\in{C^2(0,\infty)}$ and $F(u)\to0$ as $u\to\infty$. The substitution reduces the equation to $uF''+(1+u)F'=0$, so $F'=Ce^{-u}/u$, and the well condition forces $C=-Q/(4\pi T)$.
+2. The well function has the convergent expansion
 
-3. The well function has the convergent expansion
+    $$W(u)=-\gamma-\ln u-\sum_{k=1}^{\infty}\frac{(-u)^k}{k\,k!},$$
 
-$$W(u)=-\gamma-\ln u-\sum_{k=1}^{\infty}\frac{(-u)^k}{k\,k!},$$
-
-where $\gamma$ is the Euler–Mascheroni constant. Hence $s=\frac{Q}{4\pi T}\left(\ln\frac{4Tt}{r^2S}-\gamma\right)+O(u)$ as $u\to0$, which is the Cooper–Jacob approximation.
+    where $\gamma$ is the Euler–Mascheroni constant. Hence $s=\frac{Q}{4\pi T}\left(\ln\frac{4Tt}{r^2S}-\gamma\right)+O(u)$ as $u\to0$, which is the Cooper–Jacob approximation.
 
 ## Depends on
 
@@ -35,6 +33,5 @@ where $\gamma$ is the Euler–Mascheroni constant. Hence $s=\frac{Q}{4\pi T}\lef
 
 ## Sources
 
-- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, Transactions, American Geophysical Union 16 (1935), pp. 519-524, [DOI:10.1029/tr016i002p00519](https://doi.org/10.1029/tr016i002p00519).
-- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants and summarizing well-field history, Transactions, American Geophysical Union 27 (1946), pp. 526-534, [DOI:10.1029/tr027i004p00526](https://doi.org/10.1029/tr027i004p00526).
-- J. Bear, Dynamics of Fluids in Porous Media, American Elsevier (1972).
+- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, *Transactions, American Geophysical Union* 16 (1935), no. 2, pp. 519-524, [DOI:10.1029/tr016i002p00519](https://doi.org/10.1029/tr016i002p00519), at the derivation of the drawdown formula with the exponential-integral well function $W(u)$ and the series for $W(u)$, for item 1 and the series in item 2 (not read; unverified).
+- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants and summarizing well-field history, *Transactions, American Geophysical Union* 27 (1946), no. 4, pp. 526-534, [DOI:10.1029/tr027i004p00526](https://doi.org/10.1029/tr027i004p00526), at the truncation of the series for $W(u)$ to its logarithmic terms for small $u$, for the last sentence of item 2 (not read; unverified).
