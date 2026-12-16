@@ -10,13 +10,13 @@ For odd $n$, the magnitude of the spatial sine coefficient of the cosine particu
 
 ## Depends on
 
+- [Cosine response profile of a uniformly driven string](cosine-response-profile.md): defines the coefficient in the driven profile.
 - [Fixed string under a spatially uniform cosine force](uniformly-driven-string.md): the response profile is the coefficient of $\cos(\omega t)$; its spatial sine coefficient multiplies $\sin(\omega x/a)$.
 - [Angular frequency ω = 2πν of a frequency ν](../../frequency-wavenumber-and-wavelength/angular-frequency.md)
 
 ## Proof depends on
 
 - [Normal modes of a string with fixed ends](../normal-modes-of-a-string-with-fixed-ends.md): the unforced mode frequencies identify the values at which the endpoint sine vanishes.
-- [Cosine response profile of a uniformly driven string](cosine-response-profile.md): the endpoint equation uses $\cos(n\pi)=1$ for even $n$ and $\cos(n\pi)=-1$ for odd $n$. In the even case it permits $B=0$. In the odd case its right-hand side tends to $2F_0/\omega_n^2\ne0$ while the sine factor tends to zero.
 
 ## Related topics
 
