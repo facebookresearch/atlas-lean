@@ -20,9 +20,9 @@ The source proves (Theorem 3.1) that, for a prime $p$, submonoid membership is d
 ## Expansion
 
 - Prove Shafrir's reduction: for every group $L$ and every fixed rational subset $S$ of $L$ there are a [finitely generated](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) group $H$ with an [abelian](../../../group-basics/abelian-group.md) subgroup of finite index and a fixed finitely generated submonoid of $L \times H$ such that membership in $S$ reduces to membership in that submonoid (used without proof in Dong, before Corollary 3.2, citing Shafrir, Theorem 8.1).
-- Prove that a finitely generated group $H$ with an abelian subgroup of finite index has a [subgroup](../../../group-basics/subgroup.md) of finite index isomorphic to $\mathbb Z^d$ for some $d \ge 0$ (stated without proof in Dong, proof of Corollary 3.2).
+- Prove that a finitely generated group $H$ with an abelian subgroup of finite index has a [subgroup](../../../group-basics/subgroup.md) of finite [index](../../../group-basics/cosets-index-and-normality/subgroup-index.md) isomorphic to $\mathbb Z^d$ for some $d \ge 0$ (stated without proof in Dong, proof of Corollary 3.2).
 - Prove that $L \times \mathbb Z^d$ is isomorphic to the [semidirect product](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) $\mathcal Y \rtimes \mathbb Z^{d+2}$, where $\mathcal Y = \mathbb F_2[X_1^{\pm}, \dots, X_{d+2}^{\pm}] / \sum_{i=3}^{d+2} \mathbb F_2[X_1^{\pm}, \dots, X_{d+2}^{\pm}] (X_i - 1)$ and the $i$-th generator of $\mathbb Z^{d+2}$ acts as multiplication by $X_i$ (Dong, proof of Corollary 3.2).
-- Prove that for a prime $p$ and a finitely presented module $\mathcal Y$ over $\mathbb F_p[X_1^{\pm}, \dots, X_n^{\pm}]$, on which the $i$-th generator of $\mathbb Z^n$ acts as multiplication by $X_i$, the submonoid membership problem of $\mathcal Y \rtimes \mathbb Z^n$ is decidable (Dong, Theorem 3.1).
+- Prove that for a [prime](../../../../NumberTheory/primes-primality/prime-number.md) $p$ and a finitely presented module $\mathcal Y$ over $\mathbb F_p[X_1^{\pm}, \dots, X_n^{\pm}]$, on which the $i$-th generator of $\mathbb Z^n$ acts as multiplication by $X_i$, the submonoid membership problem of $\mathcal Y \rtimes \mathbb Z^n$ is decidable (Dong, Theorem 3.1).
 
 ## Sources
 
