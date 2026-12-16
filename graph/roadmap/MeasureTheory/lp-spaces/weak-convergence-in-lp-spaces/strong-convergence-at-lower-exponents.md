@@ -10,11 +10,12 @@ $$
 
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Weak topology and weak convergence](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/README.md)
+- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Almost everywhere](../../measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
+- [Triangle inequality for the $L^p$ seminorm](../triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
 - [Weakly convergent sequences are norm-bounded](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): the input norms have a common bound $M$.
 - [Weak lower semicontinuity of the norm](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): the norm of the weak limit is also at most $M$.
 - [Layer-cake formula for powers](../../integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): for $h_j=|f_j-f|$ on $A$ and $k>0$, the integral of $h_j^q$ on $\{h_j>k\}$ equals $k^q|\{h_j>k\}|+q\int_k^\infty t^{q-1}|\{h_j>t\}|\,dt$. The first term accounts for heights below the cutoff on that same set.
