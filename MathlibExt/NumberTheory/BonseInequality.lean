@@ -46,7 +46,8 @@ numbers in increasing order. For every $k \ge 1$, $p_{k+1} < 2 p_k$. -/
 theorem bonse_nth_succ_lt (k : ℕ) :
     Nat.nth Prime (k + 1) < 2 * Nat.nth Prime k := by
   have hne0 : Nat.nth Prime k ≠ 0 := by
-    have h2 := (Nat.prime_iff.mpr (Nat.nth_mem_of_infinite (p := Prime) bonse_primes_infinite k)).two_le
+    have h2 := (Nat.prime_iff.mpr
+      (Nat.nth_mem_of_infinite (p := Prime) bonse_primes_infinite k)).two_le
     omega
   obtain ⟨p, hpNat, hlt, hle⟩ :=
     Nat.exists_prime_lt_and_le_two_mul (Nat.nth Prime k) hne0
