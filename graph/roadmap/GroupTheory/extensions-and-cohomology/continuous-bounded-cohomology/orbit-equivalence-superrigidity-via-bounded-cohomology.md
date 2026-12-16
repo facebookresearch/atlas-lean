@@ -19,7 +19,7 @@ Let $\Lambda$ be any torsion-free countable group and let $(Y, \nu)$ be any esse
 
 ## Expansion
 
-- Prove that every nonelementary Gromov-hyperbolic group, in particular every non-abelian [free group](../../../GroupTheory/free-groups/free-group.md), is a countable group $\Delta$ with $H^2_{\mathrm b}(\Delta; \ell^2(\Delta)) \neq 0$ (used without proof in Monod–Shalom, Corollary 7.2, citing Mineyev–Monod–Shalom).
+- Prove that every nonelementary Gromov-hyperbolic group, in particular every non-abelian [free group](../../../GroupTheory/free-groups/free-group.md), is a countable group $\Delta$ with $H^2_{\mathrm b}(\Delta; \ell^2(\Delta)) \neq 0$ (used without proof in Monod and Shalom, 2006, Corollary 7.2, citing I. Mineyev, N. Monod and Y. Shalom, *Ideal bicombings for hyperbolic groups and applications*, Topology 43 (2004), 1319–1344).
 
 ## Sources
 
