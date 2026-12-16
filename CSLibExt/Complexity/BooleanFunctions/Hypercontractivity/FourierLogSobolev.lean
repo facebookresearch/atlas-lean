@@ -95,7 +95,6 @@ theorem fsc2_dirichlet_fourier {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
   rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
 
 omit [Fintype E] in
-
 theorem fsc2_reindex_setOpen {κ : Type*} [DecidableEq κ]
     (σ : κ ≃ E) (e' : κ) (ω : ConfigSpace κ) :
     (fun i : E => StatMech.setOpen e' ω (σ.symm i))
@@ -104,7 +103,6 @@ theorem fsc2_reindex_setOpen {κ : Type*} [DecidableEq κ]
   exact Function.update_comp_equiv ω σ.symm e' true
 
 omit [Fintype E] in
-
 theorem fsc2_reindex_setClosed {κ : Type*} [DecidableEq κ]
     (σ : κ ≃ E) (e' : κ) (ω : ConfigSpace κ) :
     (fun i : E => StatMech.setClosed e' ω (σ.symm i))
@@ -113,8 +111,7 @@ theorem fsc2_reindex_setClosed {κ : Type*} [DecidableEq κ]
   exact Function.update_comp_equiv ω σ.symm e' false
 
 omit [Fintype E] in
-
-theorem fsc2_deriv_sq_reindex {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem fsc2_deriv_sq_reindex {κ : Type*} [DecidableEq κ]
     (σ : κ ≃ E) (G : ConfigSpace E → ℝ) (e' : κ) :
     (fun ω : ConfigSpace κ => (khc_reindex σ G (StatMech.setOpen e' ω)
         - khc_reindex σ G (StatMech.setClosed e' ω)) ^ 2)
