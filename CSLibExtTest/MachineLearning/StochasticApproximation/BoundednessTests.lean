@@ -22,7 +22,8 @@ public import CSLibExt.MachineLearning.StochasticApproximation.Boundedness
 * `tB6_deterministic_bounded`: the adapted forms
   `ae_bddAbove_runMax_of_stronglyAdapted` and `ae_bounded_of_stronglyAdapted`
   bound deterministic iterates of every map with the growth bound (9),
-  measurable or not.
+  measurable or not, with any read times, including reads that are never
+  refreshed, which the wanted statement excludes.
 -/
 
 @[expose] public section
@@ -119,20 +120,20 @@ theorem tB5b_le : ∀ t, jumpM t ≤ (1 + 1) * boxRadius 1 1 jumpM 2 := by
 adapted to every filtration, so `ae_bddAbove_runMax_of_stronglyAdapted` and
 `ae_bounded_of_stronglyAdapted` bound the deterministic iterates of every map `F` with the growth
 bound (9), measurable or not, here on the one-point space with steps `a t` shared by all
-components, no noise and no delays. `ae_bddAbove_runMax` and `ae_bounded_of_growth` would also ask
-for `Measurable F`. -/
+components, any deterministic read times `r i j t ≤ t` and no noise. `ae_bddAbove_runMax` and
+`ae_bounded_of_growth` would also ask for `Measurable F`. -/
 theorem tB6_deterministic_bounded [Finite ι] {F : (ι → ℝ) → ι → ℝ} {a : ℕ → ℝ}
-    {y : ℕ → ι → ℝ} {v : ι → ℝ} {β D C : ℝ}
-    (hy : ∀ t i, y (t + 1) i = y t i + a t * (F (y t) i - y t i))
+    {r : ι → ι → ℕ → ℕ} {y : ℕ → ι → ℝ} {v : ι → ℝ} {β D C : ℝ} (hr : ∀ i j t, r i j t ≤ t)
+    (hy : ∀ t i, y (t + 1) i = y t i + a t * (F (fun j => y (r i j t) j) i - y t i))
     (ha01 : ∀ t, a t ∈ Set.Icc (0 : ℝ) 1)
     (ha_div : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop)
     (ha_sq : ∀ n, ∑ t ∈ Finset.range n, a t ^ 2 ≤ C) (hv : ∀ i, 0 < v i) (hβ : 0 ≤ β)
     (hβ1 : β < 1) (hF : ∀ z, weightedMaxNorm v (F z) ≤ β * weightedMaxNorm v z + D) :
     BddAbove (Set.range (runMax v y)) ∧ ∃ K, ∀ t i, |y t i| ≤ K := by
   have hx : IsAsyncIteration F (fun _ t (_ : Unit) => a t) (fun _ _ _ => 0)
-      (fun _ _ t _ => t) (fun t (_ : Unit) => y t) := fun t _ i => by
+      (fun i j t _ => r i j t) (fun t (_ : Unit) => y t) := fun t _ i => by
     have h := hy t i
-    rw [← add_zero (F (y t) i - y t i)] at h
+    rw [← add_zero (F (fun j => y (r i j t) j) i - y t i)] at h
     exact h
   have hw : ∀ (i : ι) (t : ℕ),
       IsCenteredNoise ((⊥ : Filtration ℕ (inferInstance : MeasurableSpace Unit)) t)
@@ -151,14 +152,27 @@ theorem tB6_deterministic_bounded [Finite ι] {F : (ι → ℝ) → ι → ℝ} 
       ∑ t ∈ Finset.range n, (fun (_ : ι) t (_ : Unit) => a t) i t ω ^ 2 ≤ C :=
     Filter.Eventually.of_forall fun _ _ n => ha_sq n
   refine ⟨?_, ?_⟩
-  · obtain ⟨_, h⟩ := (ae_bddAbove_runMax_of_stronglyAdapted hx (fun _ _ _ _ => le_rfl)
+  · obtain ⟨_, h⟩ := (ae_bddAbove_runMax_of_stronglyAdapted hx (fun i j t _ => hr i j t)
       (fun _ => stronglyMeasurable_const) (fun _ _ => stronglyMeasurable_const)
       (fun _ _ => stronglyMeasurable_const) hw hα01 hα_div hα_sq hv hβ hβ1 hF).exists
     exact h
-  · obtain ⟨_, h⟩ := (ae_bounded_of_stronglyAdapted hx (fun _ _ _ _ => le_rfl)
+  · obtain ⟨_, h⟩ := (ae_bounded_of_stronglyAdapted hx (fun i j t _ => hr i j t)
       (fun _ => stronglyMeasurable_const) (fun _ _ => stronglyMeasurable_const)
       (fun _ _ => stronglyMeasurable_const) hw hα01 hα_div hα_sq hv hβ hβ1 hF).exists
     exact h
+
+/-- Reads that are never refreshed, `r i j t = 0`, break Assumption 1, which the wanted statement
+`ae_bounded_asynchronous_stochasticApproximation` assumes; the adapted forms, through
+`tB6_deterministic_bounded`, still bound the iterates. -/
+example [Finite ι] {F : (ι → ℝ) → ι → ℝ} {a : ℕ → ℝ} {y : ℕ → ι → ℝ} {v : ι → ℝ} {β D C : ℝ}
+    (hy : ∀ t i, y (t + 1) i = y t i + a t * (F (y 0) i - y t i))
+    (ha01 : ∀ t, a t ∈ Set.Icc (0 : ℝ) 1)
+    (ha_div : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop)
+    (ha_sq : ∀ n, ∑ t ∈ Finset.range n, a t ^ 2 ≤ C) (hv : ∀ i, 0 < v i) (hβ : 0 ≤ β)
+    (hβ1 : β < 1) (hF : ∀ z, weightedMaxNorm v (F z) ≤ β * weightedMaxNorm v z + D) :
+    ∃ K, ∀ t i, |y t i| ≤ K :=
+  (tB6_deterministic_bounded (r := fun _ _ _ => 0) (fun _ _ t => Nat.zero_le t) hy ha01 ha_div
+    ha_sq hv hβ hβ1 hF).2
 
 #print axioms exists_ge_le_boxRadius
 

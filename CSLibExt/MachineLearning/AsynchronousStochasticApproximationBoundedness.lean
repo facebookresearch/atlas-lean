@@ -43,6 +43,8 @@ open Cslib.MachineLearning.StochasticApproximation.Boundedness
 
 namespace WantedExt.ComputerScience
 
+-- `ae_bounded_of_stronglyAdapted` is the general version, without the three unused hypotheses.
+set_option linter.unusedVariables false in
 /-- Tsitsiklis's almost-sure boundedness theorem for asynchronous stochastic approximation
 in `ℝⁿ`, under Assumptions 1–3 and 6. The filtration represents the history: the iterates
 and step sizes are adapted, the read times are measurable at the current time, and the noise
@@ -62,6 +64,7 @@ growth bound at $y = 0$.
 
 Source: [J. N. Tsitsiklis, *Asynchronous stochastic approximation and Q-learning*
 (Assumptions 1–3 and 6, pp. 188–189, and Theorem 1, p. 189)][tsitsiklis1994asynchronous]. -/
+@[nolint unusedArguments]
 public theorem ae_bounded_asynchronous_stochasticApproximation
     {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (ℱ : Filtration ℕ mΩ) (n : ℕ)
@@ -73,10 +76,10 @@ public theorem ae_bounded_asynchronous_stochasticApproximation
     (hx : ∀ t ω i, x (t + 1) ω i = x t ω i + α i t ω *
       (F (fun j => x (τ i j t ω) ω j) i - x t ω i + w i t ω))
     (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
-    (_hτ_refresh : ∀ᵐ ω ∂μ, ∀ i j, Tendsto (fun t => τ i j t ω) atTop atTop)
+    (hτ_refresh : ∀ᵐ ω ∂μ, ∀ i j, Tendsto (fun t => τ i j t ω) atTop atTop)
     (hx_history : StronglyAdapted ℱ x)
     (hα_history : ∀ i, StronglyAdapted ℱ (α i))
-    (_hτ_history : ∀ i j t, Measurable[ℱ t] (τ i j t))
+    (hτ_history : ∀ i j t, Measurable[ℱ t] (τ i j t))
     (hw_history : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
     (hα01 : ∀ᵐ ω ∂μ, ∀ i t, α i t ω ∈ Set.Icc (0 : ℝ) 1)
     (hα_div : ∀ᵐ ω ∂μ, ∀ i,
@@ -90,7 +93,7 @@ public theorem ae_bounded_asynchronous_stochasticApproximation
         fun ω => ENNReal.ofReal ((A : ℝ) + (B : ℝ) *
           ‖fun s : Fin (t + 1) => x s ω‖ ^ 2))
     (v : Fin n → ℝ) (β D : ℝ)
-    (hv : ∀ i, 0 < v i) (hβ_nonneg : 0 ≤ β) (hβ_lt_one : β < 1) (_hD : 0 ≤ D)
+    (hv : ∀ i, 0 < v i) (hβ_nonneg : 0 ≤ β) (hβ_lt_one : β < 1) (hD : 0 ≤ D)
     (hF_growth : ∀ y, ‖fun i => F y i / v i‖ ≤ β * ‖fun i => y i / v i‖ + D) :
     ∀ᵐ ω ∂μ, ∃ K : ℝ, ∀ t i, |x t ω i| ≤ K := by
   have hF : ∀ y, weightedMaxNorm v (F y) ≤ β * weightedMaxNorm v y + D := fun y => by
