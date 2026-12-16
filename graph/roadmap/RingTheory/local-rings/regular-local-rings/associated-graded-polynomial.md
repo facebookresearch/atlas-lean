@@ -21,8 +21,8 @@ polynomial of degree less than $d - 1$, contradicting the
 
 ## Expansion
 
-- Prove that for a minimal set of generators $x_1,\ldots,x_d$ of $\mathfrak m$ the assignment $X_i\mapsto x_i+\mathfrak m^2$ defines a surjective map of graded $\kappa$-algebras $\kappa[X_1,\ldots,X_d]\to\bigoplus_{n\ge0}\mathfrak m^n/\mathfrak m^{n+1}$ (Stacks, proof of Lemma 10.106.1, tag 00NN).
-- Prove the isomorphism for $d=0$, where $\mathfrak m=0$ and both graded rings are $\kappa$ in degree $0$ (not covered in Stacks, proof of Lemma 10.106.1, tag 00NN).
+- Prove that for a minimal set of generators $x_1,\ldots,x_d$ of $\mathfrak m$ the assignment $X_i\mapsto x_i+\mathfrak m^2$ defines a surjective map of graded $\kappa$-algebras $\kappa[X_1,\ldots,X_d]\to\bigoplus_{n\ge0}\mathfrak m^n/\mathfrak m^{n+1}$ (stated without proof in The Stacks project authors, 2026, Tag 00NN, proof of Lemma 10.106.1).
+- Prove the isomorphism for $d=0$, where $\mathfrak m=0$ and both graded rings are $\kappa$ in degree $0$ (not covered in The Stacks project authors, 2026, Tag 00NN, proof of Lemma 10.106.1).
 
 ## Depends on
 

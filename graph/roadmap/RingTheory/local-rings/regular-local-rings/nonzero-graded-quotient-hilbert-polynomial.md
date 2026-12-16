@@ -24,10 +24,10 @@ This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
 
 ## Expansion
 
-- Define a graded ideal of a graded ring $S=\bigoplus_{d\ge0}S_d$: an ideal $I\subseteq S$ with $I=\bigoplus_{d\ge0}(I\cap S_d)$ (used without definition in Stacks, Lemma 10.58.10, tag 00K3).
+- Define a graded ideal of a graded ring $S=\bigoplus_{d\ge0}S_d$: an ideal $I\subseteq S$ with $I=\bigoplus_{d\ge0}(I\cap S_d)$ (used without proof in The Stacks project authors, 2026, Tag 00K3, Lemma 10.58.10).
 - Prove that the numerical polynomial of $k[X_1, \ldots, X_d]$ is
-  $n \mapsto \binom{n-1+d}{d-1}$ for $d \geq 1$ (Stacks, proof of Lemma 10.58.10, tag 00K3).
-- Prove that for $d=0$ the numerical polynomial $n \mapsto \dim_k(M_n)$ is zero (Stacks, Lemma 10.58.10, tag 00K3).
+  $n \mapsto \binom{n-1+d}{d-1}$ for $d \geq 1$ (The Stacks project authors, 2026, Tag 00K3, proof of Lemma 10.58.10).
+- Prove that for $d=0$ the numerical polynomial $n \mapsto \dim_k(M_n)$ is zero (The Stacks project authors, 2026, Tag 00K3, Lemma 10.58.10).
 
 ## Sources
 
