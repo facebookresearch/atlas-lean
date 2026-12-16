@@ -27,14 +27,16 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset List.OneBlock
 variable {n : ℕ}
 
-/-- **A row has a marked column outside the remaining set.**
+/-- **A row has a marked column outside the remaining set.** `Started T R` holds when some column of
+`R` is not in `T`.
 
 Source: subset boundary condition for a contiguous interval of ones. -/
 def Started (T R : Finset (Fin n)) := ∃ z ∈ R, z ∉ T
 
-/-- **Row test for a proposed next column.** Every row that has started and still has a one
-remaining must contain the proposed column. Membership of the column in `T` is a separate
-condition in `valid_cons`; this predicate alone does not ensure the column is unused.
+-- Membership of the column in `T` is a separate condition in `valid_cons`; this predicate alone
+-- does not ensure that the column is unused.
+/-- **Row test for a proposed next column.** `Allows rows T x` holds when every row `R` that has a
+column outside `T` and a column in `T` contains `x`.
 
 Source: common contiguous-subset constraint; compare Wikipedia, *PQ tree*, introduction,
 https://en.wikipedia.org/wiki/PQ_tree (model only). The boundary recurrence is proved here. -/
@@ -44,8 +46,9 @@ def Allows (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (x : Fin n) :=
 instance (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (x : Fin n) :
     Decidable (Allows rows T x) := by unfold Allows Started; infer_instance
 
-/-- **Suffix orders from a boundary.** A list uses precisely the remaining columns,
-each once, and obeys the one-block residual condition for every supplied row.
+/-- **Suffix orders from a boundary.** `Valid rows T l` holds when `l` lists each column of `T`
+exactly once and, for each row `R`, the columns of `R` in `l` form an initial segment of `l` if `R`
+has a column outside `T`, and form one block otherwise.
 
 Source: list interval characterization with the set of already-used columns. -/
 def Valid (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (l : List (Fin n)) :=
@@ -55,9 +58,8 @@ private theorem started_erase {T R : Finset (Fin n)} {x : Fin n} :
     Started (T.erase x) R ↔ Started T R ∨ x ∈ R := by
   simp only [Started,mem_erase]; grind
 
-/-- **The admissibility test gives an exact one-column step.** Forcing a marked column
-in each unfinished row loses no globally valid ordering. Conversely any valid suffix
-after an allowed step extends to a valid suffix before it.
+/-- **The admissibility test gives an exact one-column step.** `Valid rows T (x :: l)` holds exactly
+when `x ∈ T`, `Allows rows T x` and `Valid rows (T.erase x) l`.
 
 Source: `List.OneBlock.step` applied simultaneously to all rows. -/
 theorem valid_cons (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (x : Fin n) (l) :
@@ -79,8 +81,8 @@ theorem valid_cons (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (x : Fin 
     · rintro past ⟨y,m,hit⟩; exact allow R mr past ⟨y,eq ▸ List.mem_toFinset.mpr m,hit⟩
     · have h := good R mr; rwa [started_erase] at h
 
-/-- **Only the empty list is valid when nothing remains.** This includes matrices
-with no columns and matrices with vacuous rows.
+/-- **Only the empty list is valid when nothing remains.** `Valid rows ∅ l` holds exactly when `l`
+is empty.
 
 Source: residual order definition at the terminal subset. -/
 theorem valid_empty (rows : List (Finset (Fin n))) (l) : Valid rows ∅ l ↔ l = [] := by
@@ -88,9 +90,10 @@ theorem valid_empty (rows : List (Finset (Fin n))) (l) : Valid rows ∅ l ↔ l 
   · intro ok; simpa using ok.2.1
   · rintro rfl; simp [Valid,Residual,Initial,Block]
 
-/-- **At the initial boundary validity is exactly the full permutation and positional
-interval property.** The same order is tested against every row, preserving original
-column identities even when two columns have identical entries.
+/-- **At the initial boundary validity is exactly the full permutation and positional interval
+property.** `Valid rows univ l` holds exactly when `l` has no repeated entry, contains every column,
+and in every row, whenever positions `i ≤ j ≤ k` of `l` hold columns of the row at `i` and `k`, the
+column at `j` is also in the row.
 
 Source: `List.OneBlock.block_iff` and the empty initial prefix. -/
 theorem valid_univ (rows : List (Finset (Fin n))) (l) : Valid rows univ l ↔

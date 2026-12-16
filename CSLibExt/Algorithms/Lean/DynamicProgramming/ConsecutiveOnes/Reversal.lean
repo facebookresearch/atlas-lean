@@ -25,19 +25,20 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset
 variable {m n : ℕ}
 
-/-- **Read an order from its other end.** Only positions are reversed, not the labels
-or the rows of the matrix.
+/-- **Read an order from its other end.** `flip σ` sends position `p` to `σ` of the reversed
+position, `Fin.rev p`.
 
 Source: reversal of a linear interval preserves contiguity. -/
 @[expose] def flip (σ : Equiv.Perm (Fin n)) := Fin.revPerm.trans σ
 
-/-- **Reversing twice recovers the same labeled order.**
+/-- **Reversing twice recovers the same labeled order.** `flip (flip σ) = σ`.
 
 Source: involutivity of `Fin.rev`. -/
 theorem flip_twice (σ : Equiv.Perm (Fin n)) : flip (flip σ) = σ := by
   apply Equiv.ext; intro i; change σ (i.rev.rev) = σ i; simp
 
-/-- **The consecutive-ones predicate is invariant under order reversal.**
+/-- **The consecutive-ones predicate is invariant under order reversal.** `Accepts A (flip σ)` holds
+exactly when `Accepts A σ` holds.
 
 Source: antitonicity of position reversal and the positional interval definition. -/
 theorem accepts_flip (A : Fin m → Fin n → Bool) (σ : Equiv.Perm (Fin n)) :
@@ -47,9 +48,9 @@ theorem accepts_flip (A : Fin m → Fin n → Bool) (σ : Equiv.Perm (Fin n)) :
   exact ⟨fun h => flip_twice σ ▸ one _ h,one _⟩
 
 open Classical in
-/-- **For at least two original columns, the count is twice the number of solutions
-whose left endpoint has smaller ID than their right endpoint.** This counts the
-reversal orbits exactly; zero and one column are deliberately excluded.
+/-- **For at least two original columns, the count is twice the number of solutions whose left
+endpoint has smaller ID than their right endpoint.** For `n + 2` columns, the count of `solve A` is
+twice the number of permutations `σ` with `Accepts A σ` and `σ 0 < σ (Fin.last (n+1))`.
 
 Source: fixed-point-free reversal pairing, proved here. -/
 theorem count_reversals (A : Fin m → Fin (n + 2) → Bool) :

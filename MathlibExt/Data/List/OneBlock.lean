@@ -25,28 +25,30 @@ rule that needs only the information that some earlier mark occurred.
 namespace List.OneBlock
 variable {α : Type*}
 
-/-- **The marked entries form an initial segment**, allowing no marks or all marks.
+/-- **The marked entries form an initial segment.** `Initial P l` holds when, for every two entries
+with the first earlier in `l`, if the later one satisfies `P` then so does the earlier one; this
+allows no marks or all marks.
 
 Source: pairwise order characterization of a prefix, used here. -/
 def Initial (P : α → Prop) (l : List α) := l.Pairwise (fun x y => P y → P x)
 
-/-- **The marked entries form a single block.** After each marked position the marks
-in the remaining suffix must form an initial segment.
+/-- **The marked entries form a single block.** `Block P []` holds, and `Block P (x :: xs)` holds
+when `Block P xs` holds and, if `P x`, the marks of `xs` form an initial segment of `xs`.
 
-Source: list interval characterization proved below. -/
+Source: derived here (list interval characterization). -/
 def Block (P : α → Prop) : List α → Prop
   | [] => True
   | x::xs => Block P xs ∧ (P x → Initial P xs)
 
-/-- **Residual row condition after a prefix.** If there has already been a mark, the
-suffix may not begin a second run; without an earlier mark any single block suffices.
+/-- **Residual row condition after a prefix.** `Residual seen P l` holds when the marks of `l` form
+one block and, if `seen`, an initial segment of `l`.
 
 Source: residual form of the contiguous-block condition, developed here. -/
 def Residual (seen : Prop) (P : α → Prop) (l : List α) := Block P l ∧ (seen → Initial P l)
 
 /-- **When a row straddles the current boundary the next entry must be marked.**
-An empty or finished row imposes no such restriction. After reading the entry only the
-updated existence of a past mark matters for the remainder of the suffix.
+`Residual seen P (x :: xs)` holds exactly when, if `seen` and some entry of `x :: xs` is marked,
+then `x` is marked, and `Residual (seen ∨ P x) P xs` holds.
 
 Source: one-step decomposition of the list interval condition proved here. -/
 theorem step (seen : Prop) (P : α → Prop) (x : α) (xs : List α) :
@@ -62,9 +64,9 @@ private theorem initial_iff (P : α → Prop) (l : List α) : Initial P l ↔
     · obtain rfl : j = k := Fin.ext eq; exact id
   · intro h j k hj hk lt; exact h ⟨j,hj⟩ ⟨k,hk⟩ (Nat.le_of_lt lt)
 
-/-- **Agreement with the positional definition of contiguity.** Whenever two positions
-are marked, every position between them is marked. This includes empty and singleton
-lists without conventions about artificial endpoints.
+/-- **Agreement with the positional definition of contiguity.** `Block P l` holds exactly when, for
+all positions `i ≤ j ≤ k` of `l`, if the entries at `i` and `k` satisfy `P` then so does the entry
+at `j`.
 
 Source: positional interval definition, related to `Block` by induction here. -/
 theorem block_iff (P : α → Prop) (l : List α) : Block P l ↔

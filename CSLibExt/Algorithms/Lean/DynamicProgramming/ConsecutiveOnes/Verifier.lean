@@ -23,14 +23,15 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset
 variable {m n : ℕ}
 
-/-- **Row and three positions witnessing a gap.** The positions index the proposed
-order, not the original matrix columns: each is translated through the proposed list.
+-- The positions index the proposed order, not the original matrix columns.
+/-- **Row and three positions witnessing a gap.** A `Gap m len` is a row index together with three
+positions of a proposed order of length `len`.
 
 Source: failure of the interval-of-ones condition. -/
 abbrev Gap (m len : ℕ) := Fin m × Fin len × Fin len × Fin len
 
-/-- **Literal one-zero-one obstruction in a proposed order.** The inequalities force
-the three positions to be distinct when the cells have the specified values.
+/-- **Literal one-zero-one obstruction in a proposed order.** `IsGap A l (r, i, j, k)` holds when
+`i ≤ j ≤ k`, and row `r` has a one at the columns `l[i]` and `l[k]` and a zero at the column `l[j]`.
 
 Source: negation of contiguous ones in one row. -/
 @[expose] def IsGap (A : Fin m → Fin n → Bool) (l : List (Fin n)) (g : Gap m l.length) :=
@@ -40,15 +41,18 @@ Source: negation of contiguous ones in one row. -/
 private instance (A : Fin m → Fin n → Bool) (l : List (Fin n)) (g : Gap m l.length) :
     Decidable (IsGap A l g) := by unfold IsGap; infer_instance
 
-/-- **Find an offending row and positions without calling the optimizer.** This
-simple independent checker does not claim the linear running time of a row scan.
+-- This simple independent checker does not claim the linear running time of a row scan.
+/-- **Find an offending row and positions without calling the optimizer.** `gap? A l` is the first
+`g` with `IsGap A l g`, in lexicographic order of the row and the three positions, or `none` if
+there is none.
 
 Source: finite enumeration of the positional obstruction. -/
 def gap? (A : Fin m → Fin n → Bool) (l : List (Fin n)) :=
   let ix := List.finRange l.length
   ((List.finRange m) ×ˢ (ix ×ˢ (ix ×ˢ ix))).find? (fun g => decide (IsGap A l g))
 
-/-- **Exact obstruction test and soundness of every returned gap.**
+/-- **Exact obstruction test and soundness of every returned gap.** `gap? A l = none` exactly when
+no `g` satisfies `IsGap A l g`, and every returned `g` satisfies it.
 
 Source: completeness of the bounded row and position enumerations. -/
 theorem gap_spec (A : Fin m → Fin n → Bool) (l : List (Fin n)) :
@@ -57,15 +61,16 @@ theorem gap_spec (A : Fin m → Fin n → Bool) (l : List (Fin n)) :
   · simp [gap?,List.find?_eq_none,List.mem_product]
   · intro g h; unfold gap? at h; have ok := List.find?_some h; exact of_decide_eq_true ok
 
-/-- **Accept an original-ID order precisely if it is a permutation with no row gap.**
-This verifier uses only the proposed list and the original Boolean entries.
+/-- **Accept an original-ID order precisely if it is a permutation with no row gap.** `verify A l`
+is true exactly when `l` has no repeated entry, contains every column, and `gap? A l = none`.
 
 Source: direct witness replay for the unchanged matrix. -/
 @[expose] def verify (A : Fin m → Fin n → Bool) (l : List (Fin n)) :=
   decide (l.Nodup ∧ l.toFinset = univ) && (gap? A l).isNone
 
-/-- **The direct verifier accepts exactly the full valid orders.** Two columns with
-identical entries cannot impersonate each other in this certificate.
+-- Two columns with identical entries cannot impersonate each other in this certificate.
+/-- **The direct verifier accepts exactly the full valid orders.** `verify A l` holds exactly when
+`Valid (supports A) univ l`.
 
 Source: equivalence of the positional condition and the subset residual invariant. -/
 theorem verify_iff (A : Fin m → Fin n → Bool) (l : List (Fin n)) :
