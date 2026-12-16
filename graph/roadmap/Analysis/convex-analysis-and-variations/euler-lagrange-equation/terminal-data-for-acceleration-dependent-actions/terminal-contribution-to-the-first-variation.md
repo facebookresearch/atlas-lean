@@ -1,10 +1,10 @@
 # Terminal contribution to the first variation
 
-Let $h$ be a smooth variation of the curve in the scalar acceleration action, so that the first variation is the derivative of $S[q+\varepsilon h]$ at $\varepsilon=0$. After integration by parts, the contribution at the **right** endpoint is
+Let $L,M,q,h$ be smooth in the scalar acceleration action and impose $h(t_0)=h^{\prime}(t_0)=0$. The first variation, including the free endpoint contribution, is
 
-$$\left[\left(L_v-\frac{d}{dt}L_a+M_z\right)h+\left(L_a+M_v\right)h'\right]_{t=t_1}.$$
+$$\left.\frac{d}{d\varepsilon}S[q+\varepsilon h]\right|_{\varepsilon=0}=\int_{t_0}^{t_1}\left(L_z-\frac{dL_v}{dt}+\frac{d^2L_a}{dt^2}\right)h\,dt+\left[\left(L_v-\frac{dL_a}{dt}+M_z\right)h+(L_a+M_v)h^{\prime}\right]_{t=t_1}.$$
 
-Here the partial derivatives of $L$ are evaluated along $(q,q',q'',t)$ and those of $M$ at $(q(t_1),q'(t_1))$. The time derivative of $L_a$ differentiates the composed function along the curve. This is the terminal contribution, not the whole first variation.
+Here the partial derivatives of $L$ are evaluated along $(q,q',q'',t)$ and those of $M$ at $(q(t_1),q'(t_1))$. The time derivative of $L_a$ differentiates the composed function along the curve.
 
 ## Depends on
 
