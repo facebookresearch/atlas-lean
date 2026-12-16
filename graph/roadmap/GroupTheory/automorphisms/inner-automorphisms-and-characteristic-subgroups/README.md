@@ -8,6 +8,7 @@ Inner and outer automorphisms and complete groups, characteristic subgroups dete
 - [Inner automorphisms form a normal subgroup of the automorphism group](inner-automorphisms-form-a-normal-subgroup.md)
 - [Outer automorphism group](outer-automorphism-group.md)
 - [Complete group](complete-group.md)
+- [Completeness of the automorphism group of a nonabelian simple group](automorphism-group-of-a-nonabelian-simple-group-is-complete.md)
 - [Characteristic subgroup](characteristic-subgroup.md)
 - [A unique subgroup of a given finite order is characteristic](a-unique-subgroup-of-a-given-order-is-characteristic.md)
 - [The automorphism group of a cyclic group of order n is the unit group of Z/nZ](automorphisms-of-a-cyclic-group.md)

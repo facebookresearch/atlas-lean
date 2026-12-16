@@ -18,13 +18,8 @@ Then $S_N f(x_0)\to f(x_0)$ as $N\to\infty$.
 
 ## Proof depends on
 
-- [Convolution of a function with a Fourier character](../../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md)
-- [The Dirichlet kernel has integral one](../../fej-r-kernel-and-fej-r-s-theorem/integral-dirichlet-sum.md)
-- [Riemann–Lebesgue lemma on an interval](../../riemann-lebesgue-lemma/tendsto-fourier-coeff-on-cofinite.md): after extending the two weights across zero they are integrable on the period. Their sine and cosine integrals are linear combinations of Fourier coefficients at both $N$ and $-N$, which tend to zero.
-
-## Expansion
-
-Attach the Dirichlet kernel sine quotient (Lemma 2.45, p. 30) and the removable-singularity step in Theorem 2.49, pp. 34–35: the difference quotient tends to $-f'(x_0)$ and $t\cot(t/2)$ tends to $2$ as $t\to0$, so the two weights extend continuously on the integration interval.
+- [A periodic function agrees with its lift to the circle at every real point](../lift-periodic-continuous-map-coe-two-pi.md): identifies the periodic function with its lift on the circle.
+- [Symmetric partial sums of a periodic function are the partial sums of its lift](../fourier-partial-sum-eq-partial-fourier-s.md): identifies the finite partial sums in the local Lipschitz criterion.
 
 ## Sources
 
