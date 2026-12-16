@@ -90,14 +90,14 @@ as the set of triples $\{(y_0, y_1, y_2) : \mu_c(y) > 0\}$, is semirich and admi
 embedding. Then for every $\varepsilon > 0$ there is a dictatorship test for $P$ with perfect
 completeness and soundness $s + \varepsilon$.
 
-Source claims: The source offers such a test as a route to hardness on satisfiable instances. It
-cites the Rich 2-to-1 Games Conjecture from Braverman, Khot and Minzer (ITCS 2021), which, unlike
-the Unique Games Conjecture, costs nothing in completeness (Section 1, p. 5), and it says that this
-conjecture together with a test of this kind whose soundness is $\alpha$ makes it NP-hard to
-approximate $P$-CSP within $\alpha$ on satisfiable instances (Section 1.1, p. 9). It leaves that
-application without a detailed treatment (Section 1, p. 7). All three locators are in A. Bhangale,
-S. Khot, D. Minzer, *On approximability of satisfiable k-CSPs: I*, computational complexity 34
-(2025), article 8, read in that open-access version.
+Source claims: The source offers such a test as a route to hardness on satisfiable instances
+(Section 1, p. 5, and Section 1.1, p. 9). It cites the Rich 2-to-1 Games Conjecture from Braverman,
+Khot and Minzer (ITCS 2021), which, unlike the Unique Games Conjecture, costs nothing in
+completeness (Section 1, p. 5), and it says that this conjecture together with a test of this kind
+whose soundness is $\alpha$ makes it NP-hard to approximate $P$-CSP within $\alpha$ on satisfiable
+instances (Section 1.1, p. 9). It leaves that application without a detailed treatment (Section 1,
+p. 7). All these locators are in A. Bhangale, S. Khot, D. Minzer, *On approximability of satisfiable
+k-CSPs: I*, computational complexity 34 (2025), article 8, read in that open-access version.
 
 Source: A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I",
 computational complexity 34 (2025), article 8, read in that open-access version:

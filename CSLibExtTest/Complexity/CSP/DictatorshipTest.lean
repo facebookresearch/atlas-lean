@@ -113,48 +113,30 @@ example (s : ℝ) (hs : s < 1) : ¬pointTest.HasSoundness differ s := by
 /-! A one-query test whose column is a uniform bit: the dictator is not quasirandom for small
 `τ`. -/
 
-private noncomputable def coin : PMF Bool := PMF.uniformFintype Bool
-
 private noncomputable def bitTest : DictatorshipTest Bool 1 where
   size := 1
   weight := PMF.pure 0
-  column := fun _ ↦ coin.map fun b ↦ ![b]
+  column := fun _ ↦ (PMF.uniformFintype Bool).map fun b ↦ ![b]
 
 private theorem bitTest_marginal (j : Fin bitTest.size) (p : Fin 1) :
-    (bitTest.column j).map (fun y ↦ y p) = coin := by
+    (bitTest.column j).map (fun y ↦ y p) = PMF.uniformFintype Bool := by
   have h : ((fun y : Fin 1 → Bool ↦ y p) ∘ fun b ↦ ![b]) = id := by
     funext b
     fin_cases p
     rfl
   simp only [bitTest, PMF.map_comp, h, PMF.map_id]
 
-private theorem sum_fin_one (F : (Fin 1 → Bool) → ℝ) :
-    ∑ x, F x = F (fun _ ↦ true) + F (fun _ ↦ false) := by
-  rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) Bool) F (fun b ↦ F fun _ ↦ b)]
-  · simp
-  · intro x
-    congr 1
-    funext i
-    fin_cases i
-    rfl
-
-private theorem coin_toReal (b : Bool) : (coin b).toReal = 1 / 2 := by
-  simp [coin, PMF.uniformFintype_apply]
-
-private theorem coin_iidTuple (x : Fin 1 → Bool) : (coin.iidTuple 1 x).toReal = 1 / 2 := by
-  rw [PMF.iidTuple_apply, ENNReal.toReal_prod, Fin.prod_univ_one, coin_toReal]
-
 private noncomputable def half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
 
 -- With noise `1 - δ = 1/2`, the indicator of the dictator's label `a` becomes
 -- `z ↦ [z 0 = a] / 2 + 1/4`, whose influence is `1/16`.
 private theorem dictator_noisy_influence (i : Fin 1) (a : Bool) :
-    coin.influence i
-      (coin.noiseOp (unitInterval.symm half) fun z ↦ (PMF.pure (z 0) a).toReal) = 1 / 16 := by
+    (PMF.uniformFintype Bool).influence i ((PMF.uniformFintype Bool).noiseOp
+      (unitInterval.symm half) fun z ↦ (PMF.pure (z 0) a).toReal) = 1 / 16 := by
   obtain rfl : i = 0 := Subsingleton.elim _ _
   unfold PMF.influence PMF.noiseOp
-  simp only [sum_fin_one, coin_iidTuple, coin_toReal, Fintype.sum_bool, Fin.prod_univ_one,
-    unitInterval.coe_symm_eq, Function.update_self]
+  simp only [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp, PMF.iidTuple_uniformFintype,
+    PMF.uniformFintype_apply, Fintype.sum_bool, Fin.prod_univ_one, unitInterval.coe_symm_eq]
   cases a <;> norm_num [half, PMF.pure_apply]
 
 -- Summed over the two labels the noisy influence is `1/8`: the dictator is

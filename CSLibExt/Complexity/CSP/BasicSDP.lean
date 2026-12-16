@@ -116,6 +116,9 @@ noncomputable def sdpObjective (I : PayoffInstance V payoff)
     (μ : Λ × (Fin k → V) → PMF (Fin k → Fin q)) : ℝ :=
   ∑ c, (I.constraints c).toReal * ∑ y, (μ c y).toReal * (payoff c.1 y).val
 
+-- The real masses of a probability mass function on a finite type sum to one. This is
+-- `MathlibExt.Probability.FiniteProbability.sum_toReal_eq_one`, kept as a private copy because
+-- that module would bring Gaussian distributions and statistical models into this CSP module.
 private theorem sum_toReal_eq_one {α : Type*} [Fintype α] (p : PMF α) :
     ∑ a, (p a).toReal = 1 := by
   have h : ∑ a, p a = 1 := by simpa only [tsum_fintype] using p.tsum_coe
@@ -123,15 +126,13 @@ private theorem sum_toReal_eq_one {α : Type*} [Fintype α] (p : PMF α) :
 
 /-- **The basic SDP objective is at most one.** For every instance of a generalized CSP with
 payoff functions valued in $[0, 1]$ and every choice of local distributions, the objective of the
-basic SDP relaxation is at most $1$. Derived here.
+basic SDP relaxation is at most $1$.
 
-Sources:
-- P. Raghavendra, *Optimal algorithms and inapproximability results for every CSP?*, STOC
-  (2008), read in the author's copy: Section 3.1, Definitions 3.1 and 3.2, for
-  generalized CSPs.
-- A. Bhangale, S. Khot, D. Minzer, *On approximability of satisfiable k-CSPs: I*,
-  computational complexity 34 (2025), article 8, read in that open-access version: Figure 2.1, for
-  one predicate. -/
+Source: derived here, after the definitions of the relaxation in P. Raghavendra, *Optimal
+algorithms and inapproximability results for every CSP?*, STOC (2008), read in the author's copy:
+Section 3.1, Definitions 3.1 and 3.2, for generalized CSPs; and in A. Bhangale, S. Khot,
+D. Minzer, *On approximability of satisfiable k-CSPs: I*, computational complexity 34 (2025),
+article 8, read in that open-access version: Figure 2.1, for one predicate. -/
 theorem sdpObjective_le_one (I : PayoffInstance V payoff)
     (μ : Λ × (Fin k → V) → PMF (Fin k → Fin q)) : I.sdpObjective μ ≤ 1 := by
   calc I.sdpObjective μ

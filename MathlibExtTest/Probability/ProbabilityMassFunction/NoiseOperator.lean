@@ -10,7 +10,6 @@ module
 
 import MathlibExt.Probability.ProbabilityMassFunction.NoiseOperator
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -48,58 +47,40 @@ example (ν : PMF B) (g : (Fin n → B) → ℝ) :
   unfold PMF.noiseStab
   simp only [noiseOp_one, sq]
 
-/-! One uniform bit and the `±1` function on it. -/
-
-private noncomputable def coin : PMF Bool := PMF.uniformFintype Bool
+/-! One uniform bit and the `±1` function on it. The sums over `Fin 1 → Bool` are taken over
+`Bool` through `Equiv.funUnique`, and the uniform masses come from `PMF.uniformFintype_apply` and
+`PMF.iidTuple_uniformFintype`. -/
 
 private def chi (x : Fin 1 → Bool) : ℝ := if x 0 then 1 else -1
 
-private theorem sum_fin_one (F : (Fin 1 → Bool) → ℝ) :
-    ∑ x, F x = F (fun _ ↦ true) + F (fun _ ↦ false) := by
-  rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) Bool) F (fun b ↦ F fun _ ↦ b)]
-  · simp
-  · intro x
-    congr 1
-    funext i
-    fin_cases i
-    rfl
-
-private theorem coin_toReal (b : Bool) : (coin b).toReal = 1 / 2 := by
-  simp [coin, PMF.uniformFintype_apply]
-
-private theorem coin_iidTuple (x : Fin 1 → Bool) : (coin.iidTuple 1 x).toReal = 1 / 2 := by
-  rw [PMF.iidTuple_apply, ENNReal.toReal_prod, Fin.prod_univ_one, coin_toReal]
-
 -- The noise operator scales the `±1` function by `ρ`.
 theorem noiseOp_chi (ρ : unitInterval) (x : Fin 1 → Bool) :
-    coin.noiseOp ρ chi x = ρ * chi x := by
+    (PMF.uniformFintype Bool).noiseOp ρ chi x = ρ * chi x := by
   unfold PMF.noiseOp
-  rw [sum_fin_one]
-  simp only [Fin.prod_univ_one, coin_toReal, chi]
+  rw [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp, Fintype.sum_bool]
+  simp only [Fin.prod_univ_one, PMF.uniformFintype_apply, Fintype.card_bool, chi]
   cases x 0 <;> simp
 
 -- So its noise stability is `ρ`: for `0 < ρ < 1` it is strictly between the values `0` of a
 -- function of mean zero at `ρ = 0` and `1` of a `±1` function at `ρ = 1`.
-example (ρ : unitInterval) : coin.noiseStab ρ chi = ρ := by
+example (ρ : unitInterval) : (PMF.uniformFintype Bool).noiseStab ρ chi = ρ := by
   unfold PMF.noiseStab
-  simp only [noiseOp_chi, coin_iidTuple]
-  rw [sum_fin_one]
+  simp only [noiseOp_chi, PMF.iidTuple_uniformFintype]
+  rw [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp, Fintype.sum_bool]
   simp [chi]
   ring
 
 -- The single coordinate has influence `1` on the `±1` function: its variance.
-example : coin.influence (0 : Fin 1) chi = 1 := by
+example : (PMF.uniformFintype Bool).influence (0 : Fin 1) chi = 1 := by
   unfold PMF.influence
-  simp only [coin_iidTuple, coin_toReal, Fintype.sum_bool]
-  rw [sum_fin_one]
+  simp only [PMF.iidTuple_uniformFintype, Fintype.sum_bool]
+  rw [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp, Fintype.sum_bool]
   simp [chi, Function.update_self]
   norm_num
 
 -- A constant function has influence `0`.
-example (c : ℝ) : coin.influence (0 : Fin 1) (fun _ ↦ c) = 0 := by
+example (c : ℝ) : (PMF.uniformFintype Bool).influence (0 : Fin 1) (fun _ ↦ c) = 0 := by
   unfold PMF.influence
-  simp only [coin_iidTuple, coin_toReal, Fintype.sum_bool]
-  rw [sum_fin_one]
-  ring
+  simp
 
 end MathlibExtTest.NoiseOperator
