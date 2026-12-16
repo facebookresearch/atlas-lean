@@ -8,11 +8,35 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import Mathlib.MeasureTheory.Measure.Hausdorff
+
+/-!
+# The Fourier extension operator of a compact smooth hypersurface
+
+For a compact smooth hypersurface `S = Set.range ι` of `ℝ^d` (`d ≥ 2`) carrying a finite smooth
+surface measure `σ`, the Fourier extension operator sends a `σ`-integrable function `g` to the
+function on `ℝ^d` whose value at `x` is the integral of `g(ξ) e^{2πi⟪x, ξ⟫}` against `σ`, the
+inverse Fourier transform of the measure `g σ` (`fourierExtension`). It is the adjoint of the
+operator that restricts the Fourier transform of a function on `ℝ^d` to `S`, so bounds for it
+from `L^q(σ)` to `L^p(ℝ^d)` are the dual form of Fourier restriction estimates.
+
+## Main definitions
+
+* `fourierExtension`: the Fourier extension operator, given by its defining integral, with its
+  specification.
+
+## References
+
+* T. Tao, *Some recent progress on the Restriction conjecture*, arXiv:math/0303136v1 (2003), §3,
+  p. 4, the formula after (5), where the operator is written `(F dσ)∨` for a smooth `F` on a
+  compact piece of the sphere, the paraboloid or the cone with its canonical measure; here the
+  hypersurface is any compact smoothly embedded one.
+* E. M. Stein, *Harmonic Analysis: Real-Variable Methods, Orthogonality, and Oscillatory
+  Integrals* (1993), Ch. IX, §2, which the page cites (not read; unverified).
+-/
 
 @[expose] public section
 
@@ -38,7 +62,7 @@ normalization, whose fixed factor can be absorbed into the density.
 
 Sources: E. M. Stein, *Harmonic Analysis* (1993), Ch. IX, §2, pp. 386–390,
 https://doi.org/10.1515/9781400883929. -/
-public def_wanted fourierExtension {d : ℕ} (_hd : 2 ≤ d)
+public noncomputable def fourierExtension {d : ℕ} (_hd : 2 ≤ d)
     {H : Type*} [TopologicalSpace H]
     (I : ModelWithCorners ℝ (EuclideanSpace ℝ (Fin (d - 1))) H)
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
@@ -56,6 +80,12 @@ public def_wanted fourierExtension {d : ℕ} (_hd : 2 ≤ d)
         EuclideanSpace ℝ (Fin d) → ℂ //
       ∀ (g : { g : EuclideanSpace ℝ (Fin d) → ℂ // Integrable g σ })
         (x : EuclideanSpace ℝ (Fin d)),
-        E g x = ∫ ξ, g.1 ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ }
+        E g x = ∫ ξ, g.1 ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ } :=
+  ⟨fun g x => ∫ ξ, g.1 ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ,
+    fun _ _ => by
+      -- The statement keeps these instance binders, though the formula itself needs neither.
+      have _ : IsManifold I ∞ M := inferInstance
+      have _ : IsFiniteMeasure σ := inferInstance
+      rfl⟩
 
 end MathlibExt.Analysis.FourierExtensionWanted
