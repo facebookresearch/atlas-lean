@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/prior-free-and-position-auctions/finite-prior.md"}], "id": "af_abe75df24d185fe667fe5b62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.DigitalGoods.FinitePrior"}}]}

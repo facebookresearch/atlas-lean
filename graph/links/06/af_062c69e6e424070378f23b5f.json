@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/genetic-toggle-switch/three-equilibria-of-lt.md"}], "id": "af_062c69e6e424070378f23b5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ToggleSwitch.three_equilibria_of_lt"}}]}

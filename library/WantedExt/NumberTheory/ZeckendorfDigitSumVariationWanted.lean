@@ -1,0 +1,399 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.ZeckendorfOdometer
+public import MathlibExt.NumberTheory.ZeckendorfBlockMixing
+public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
+public import MathlibExt.NumberTheory.ZeckendorfRenewal
+public import MathlibExt.NumberTheory.ZeckendorfVariationOne
+public import MathlibExt.NumberTheory.ZeckendorfVariationShift
+public import MathlibExt.Probability.MixingCoefficients
+public import Mathlib.Data.Nat.Fib.Zeckendorf
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import MathlibExt.Data.Set.Density
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Probability.Independence.Basic
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckendorfVariationDensityTail
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerUniquelyErgodic
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerStoppingBlockOne
+
+/-!
+# Variation of the Zeckendorf sum of digits
+
+Density statements from Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf
+Representation: An Algorithm to Compute the Distribution and Mixing Properties*, Journal of
+Integer Sequences 27 (2024), Article 24.3.2 (definitions read from arXiv:2309.14285v2).
+
+The Zeckendorf sum of digits `s(n)` is the number of Fibonacci terms in the Zeckendorf
+representation of `n`, i.e. `(Nat.zeckendorf n).length`. For `r, n ∈ ℕ` the variation is
+`Δ^{(r)}(n) = s(n + r) - s(n)`, and `μ^{(r)}(d)` is the asymptotic density
+`lim_{N → ∞} |{n < N : Δ^{(r)}(n) = d}| / N`. It is stated with `Set.HasDensity` from
+`MathlibExt.Data.Set.Density` (natural density over `ℕ`). The paper's Fibonacci numbers
+`F_1 = F_2 = 1` are `Nat.fib`, and `φ` is `Real.goldenRatio`.
+
+The second part states the paper's results on the Zeckendorf-adic integers `𝕏` (`zeckAdic`,
+digit sequences `ℕ → Bool` indexed from `2`), the odometer `T(x) = x + 1` (`zeckOdometer`, with
+`x + r = T^[r] x`), its invariant measure `ℙ` (any `T`-invariant probability measure on
+`ℕ → Bool` carried by `𝕏`; it is unique by Proposition 15), and the variation
+`Δ^{(r)} = lim_k Δ_k^{(r)}` on `𝕏`, the Rokhlin towers and new-information zones `NIZ_k` of the
+paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The result
+`zeckOdometer_invariant_measure_cond_zeros` on the invariant measure is not stated here: it is
+proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros`.
+The result `zeckOdometer_invariant_measure_cylinder` on the invariant measure is not stated here
+either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder`.
+The result `zeckAdicVariation_count_le` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe`.
+
+The result `zeckendorf_variation_density_tail` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckendorfVariationDensityTail`.
+The result `zeckOdometer_uniquely_ergodic` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerUniquelyErgodic`.
+The result `zeckOdometer_iterate_block_digits` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits`.
+The result `zeckOdometer_stopping_block_one` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerStoppingBlockOne`.
+The cylinder lift `zeckNIZ_variation_shift` is proved in
+`MathlibExt.NumberTheory.ZeckendorfVariationShift`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Fibonacci shifts have the same Zeckendorf variation densities as shift one.** For
+$n \in \mathbb{N}$ let $s(n)$ be the number of terms in the Zeckendorf representation of $n$, and
+let $F_\ell$ be the $\ell$-th Fibonacci number ($F_1 = F_2 = 1$). Let $\ell \ge 2$ and let
+$\mu : \mathbb{Z} \to \mathbb{R}$ be such that for every $d \in \mathbb{Z}$ the set
+$\{n \in \mathbb{N} : s(n + 1) - s(n) = d\}$ has natural density $\mu(d)$. Then for every
+$d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + F_\ell) - s(n) = d\}$ also has natural
+density $\mu(d)$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Theorem 3 (`jis-2024-24.3.2-thm-3`, for `ℓ ≥ 3`) and its restatement in
+Section 6 (`jis-2024-24.3.2-thm-unnumbered-1`, for `ℓ ≥ 2`). -/
+public theorem_wanted zeckendorf_variation_density_fib_eq_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ)
+    (μ : ℤ → ℝ)
+    (hμ : ∀ d : ℤ, Set.HasDensity
+        {n : ℕ | ((Nat.zeckendorf (n + 1)).length : ℤ) - (Nat.zeckendorf n).length = d}
+        (μ d))
+    (d : ℤ) :
+    Set.HasDensity
+        {n : ℕ | ((Nat.zeckendorf (n + Nat.fib ℓ)).length : ℤ) - (Nat.zeckendorf n).length = d}
+        (μ d)
+
+/-- **Distribution of the Zeckendorf digit-sum variation for shift one.** For $n \in \mathbb{N}$
+let $s(n)$ be the number of terms in the Zeckendorf representation of $n$, and let $\varphi$ be the
+golden ratio. For every $d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + 1) - s(n) = d\}$
+has natural density $0$ if $d \ge 2$, $1/\varphi^2$ if $d = 1$, and $1/\varphi^{2 - 2d}$ if
+$d \le 0$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Proposition 39 (`jis-2024-24.3.2-prop-39`). -/
+public theorem_wanted zeckendorf_variation_density_one (d : ℤ) :
+    Set.HasDensity
+        {n : ℕ | ((Nat.zeckendorf (n + 1)).length : ℤ) - (Nat.zeckendorf n).length = d}
+        (if 2 ≤ d then 0 else if d = 1 then 1 / Real.goldenRatio ^ 2
+          else 1 / Real.goldenRatio ^ (2 - 2 * d))
+
+/-- **Zeckendorf variation densities exist, with finite moments and mean zero.** For
+$n \in \mathbb{N}$ let $s(n)$ be the number of terms in the Zeckendorf representation of $n$. For
+every $r \in \mathbb{N}$ there is a function $\mu : \mathbb{Z} \to \mathbb{R}$ such that for every
+$d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + r) - s(n) = d\}$ has natural density
+$\mu(d)$, the series $\sum_{d \in \mathbb{Z}} |d|^k \mu(d)$ converges absolutely for every
+$k \in \mathbb{N}$, and $\sum_{d \in \mathbb{Z}} d \, \mu(d) = 0$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Corollary 24 (`jis-2024-24.3.2-cor-24`), with the remark after it for
+`r = 0`. -/
+public theorem_wanted zeckendorf_variation_density_exists_moments (r : ℕ) :
+    ∃ μ : ℤ → ℝ,
+      (∀ d : ℤ, Set.HasDensity
+        {n : ℕ | ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}
+        (μ d)) ∧
+      (∀ k : ℕ, Summable fun d : ℤ => |(d : ℝ)| ^ k * μ d) ∧
+      ∑' d : ℤ, (d : ℝ) * μ d = 0
+
+
+/-! ### The Zeckendorf-adic odometer -/
+
+/-- **Zeckendorf digit sequence of zero.** The Zeckendorf digit sequence of $0$ is the zero
+sequence: all of its digits are $0$, because the Zeckendorf representation of $0$ is empty.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 2.2 (characteristic lemma for the map `i`). -/
+public theorem zeckAdicOfNat_zero : zeckAdicOfNat 0 = fun _ => false := by
+  funext k
+  simp [zeckAdicOfNat]
+
+/-- **The odometer on a point ending in $00$.** If a Zeckendorf-adic integer
+$x = (x_k)_{k \ge 2}$ has $x_2 = x_3 = 0$, then the odometer $T(x) = x + 1$ sets the unit digit
+$x_2$ to $1$ and leaves every other digit of $x$ unchanged.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 2.2 (case `ℓ = 0` of the definition of `T`). -/
+public theorem zeckOdometer_eq_update {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h2 : x 2 = false)
+    (h3 : x 3 = false) : zeckOdometer x = Function.update x 2 true := by
+  have hP : ∃ k, 2 ≤ k ∧ x k = false ∧ x (k + 1) = false := ⟨2, le_rfl, h2, h3⟩
+  have hfind : Nat.find hP = 2 :=
+    (Nat.find_eq_iff hP).2
+      ⟨⟨le_rfl, h2, h3⟩, fun _ hn h => absurd (lt_of_lt_of_le hn h.1) (lt_irrefl _)⟩
+  obtain ⟨h0, h1, -⟩ := hx
+  unfold zeckOdometer
+  rw [dite_eq_left hP, hfind]
+  funext j
+  rcases j with _ | _ | _ | j
+  · rw [ite_eq_left Nat.zero_lt_two, Function.update_of_ne (by decide : (0 : ℕ) ≠ 2)]
+    exact h0.symm
+  · rw [ite_eq_left Nat.one_lt_two, Function.update_of_ne (by decide : (1 : ℕ) ≠ 2)]
+    exact h1.symm
+  · change (if (2 : ℕ) < 2 then false else if (2 : ℕ) = 2 then true else x 2) =
+      Function.update x 2 true 2
+    rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl, Function.update_self]
+  · have hlt : 2 < j + 1 + 2 := Nat.lt_add_of_pos_left (Nat.succ_pos j)
+    change (if j + 1 + 2 < 2 then false else if j + 1 + 2 = 2 then true else x (j + 1 + 2)) =
+      Function.update x 2 true (j + 1 + 2)
+    rw [ite_eq_right (Nat.not_lt.mpr hlt.le), ite_eq_right (Nat.ne_of_gt hlt),
+      Function.update_of_ne (Nat.ne_of_gt hlt)]
+
+/-- **The odometer on sequences without two consecutive zeros.** Let $T$ be the Zeckendorf
+odometer and let $x = (x_k)_{k \in \mathbb{N}}$ be a digit sequence with $x_k \in \{0, 1\}$ such
+that for every $k \ge 2$ we have $x_k = 1$ or $x_{k+1} = 1$. Then $T(x)$ is the zero sequence.
+
+Among the Zeckendorf-adic integers, the sequences satisfying this hypothesis are the two whose
+digits from index $2$ on alternate, $(10)^\infty$ and $(01)^\infty$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 2.2 (last two cases of the definition of `T`). -/
+public theorem zeckOdometer_of_forall {x : ℕ → Bool}
+    (h : ∀ k, 2 ≤ k → x k = true ∨ x (k + 1) = true) : zeckOdometer x = fun _ => false := by
+  unfold zeckOdometer
+  split
+  · rename_i hP
+    obtain ⟨k, hk, h1, h2⟩ := hP
+    rcases h k hk with h' | h' <;> simp_all
+  · rfl
+
+open MeasureTheory
+
+/-- **Mixing of the Zeckendorf digits under the invariant measure.** Let
+$\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$ be the set of Zeckendorf-adic integers (sequences
+with $x_0 = x_1 = 0$ and no two consecutive ones), let $T$ be the Zeckendorf odometer, and let
+$\varphi$ be the golden ratio. Let $\mu$ be a probability measure on $\{0,1\}^{\mathbb{N}}$ with
+$\mu(\mathbb{X}^c) = 0$ that is preserved by $T$, and let $k, p \ge 1$. Let $A$ be a set that is
+measurable for the $\sigma$-algebra generated by the digits $x_2, \dots, x_{p+1}$, with
+$\mu(A) > 0$, and let $B$ be a set that is measurable for the $\sigma$-algebra generated by the
+digits $x_j$ with $j \ge k + p + 1$. Then $|\mu(B \mid A) - \mu(B)| \le 2/\varphi^{2k}$.
+
+For the coordinate process $X_j = x_{j+1}$ ($j \ge 1$) this bounds every term in the supremum
+that defines the $\phi$-mixing coefficient $\phi(k)$, so $\phi(k) \le 2/\varphi^{2k}$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Proposition 19 (`jis-2024-24.3.2-prop-19`). -/
+public theorem_wanted zeckOdometer_invariant_measure_phi_mixing (μ : Measure (ℕ → Bool))
+    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
+    {k p : ℕ} (hk : 1 ≤ k) (hp : 1 ≤ p) {A B : Set (ℕ → Bool)}
+    (hA : MeasurableSet[⨆ j ∈ Finset.Icc 1 p,
+      MeasurableSpace.comap (fun x : ℕ → Bool => x (j + 1)) inferInstance] A)
+    (hB : MeasurableSet[⨆ (j : ℕ) (_ : k + p ≤ j),
+      MeasurableSpace.comap (fun x : ℕ → Bool => x (j + 1)) inferInstance] B)
+    (hA0 : μ A ≠ 0) :
+    |(ProbabilityTheory.cond μ A B).toReal - (μ B).toReal| ≤ 2 / Real.goldenRatio ^ (2 * k)
+
+/-- **The Zeckendorf Markov chain.** Let $\varphi$ be the golden ratio, and let $\psi(0, t) = 1$
+if $t < 1/\varphi^2$, $\psi(0, t) = 0$ otherwise, and $\psi(1, t) = 0$. For a real sequence
+$(u_n)_{n \ge 0}$, written $u_n = U_{n+2}$, the chain $(y_j)_{j \in \mathbb{N}}$ is the sequence in
+$\{0, 1\}$ with $y_0 = y_1 = 0$ and $y_j = \psi(y_{j-1}, U_j)$ for $j \ge 2$; that is,
+$y_{n+2} = 1$ exactly when $y_{n+1} = 0$ and $u_n < 1/\varphi^2$.
+
+The paper starts the chain at $y_1 = 0$; the extra digit $y_0 = 0$ matches the indexing of
+Zeckendorf-adic digit sequences.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 3.3 (the maps `ψ` and `(y_j)`). -/
+public noncomputable def zeckMarkovPath (u : ℕ → ℝ) : ℕ → Bool
+  | 0 => false
+  | 1 => false
+  | j + 2 => !zeckMarkovPath u (j + 1) && decide (u j < 1 / Real.goldenRatio ^ 2)
+
+/-- **The first step of the Zeckendorf Markov chain.** For every real sequence $(u_n)_{n \ge 0}$,
+the digit $y_2$ of the chain driven by $(u_n)$ is $1$ exactly when $u_0 < 1/\varphi^2$, where
+$\varphi$ is the golden ratio. In the paper's notation, where $u_n = U_{n+2}$, this says that
+$y_2 = 1$ if and only if $U_2 < 1/\varphi^2$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 3.3 (characteristic lemma for `(y_j)`). -/
+public theorem zeckMarkovPath_two (u : ℕ → ℝ) :
+    zeckMarkovPath u 2 = decide (u 0 < 1 / Real.goldenRatio ^ 2) := by
+  simp [zeckMarkovPath]
+
+/-- **After a one, the Zeckendorf Markov chain emits a zero.** For every real sequence
+$(u_n)_{n \ge 0}$ and every $j \ge 1$, if the digit $y_j$ of the chain driven by $(u_n)$ is $1$,
+then $y_{j+1} = 0$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 3.3 (characteristic lemma: `ψ(1, t) = 0`). -/
+public theorem zeckMarkovPath_succ_of_true (u : ℕ → ℝ) {j : ℕ}
+    (h : zeckMarkovPath u (j + 1) = true) : zeckMarkovPath u (j + 2) = false := by
+  simp [zeckMarkovPath, h]
+
+/-- **The Zeckendorf Markov chain has the invariant law.** Let $\mathbb{X}$ be the set of
+Zeckendorf-adic integers: the digit sequences $x \in \{0, 1\}^{\mathbb{N}}$ with $x_0 = x_1 = 0$
+and no two consecutive digits equal to $1$. Let $\mu$ be a probability measure on
+$\{0, 1\}^{\mathbb{N}}$ with $\mu(\mathbb{X}^c) = 0$ that is preserved by the odometer $T$. Let
+$(\Omega, \nu)$ be a probability space and let $(U_n)_{n \ge 0}$ be independent measurable real
+random variables on $\Omega$, each uniformly distributed on $[0, 1]$. Then the law under $\nu$ of
+the digit sequence $\omega \mapsto (y_j(\omega))_{j \in \mathbb{N}}$ of the Zeckendorf Markov chain
+driven by $(U_n(\omega))_{n \ge 0}$ is $\mu$.
+
+The paper indexes the uniform variables from $2$, writing $U_{n+2}$ for the $U_n$ here; the
+measure $\mu$ is the paper's $\mathbb{P}$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Lemma 20 (`jis-2024-24.3.2-lem-20`). -/
+public theorem_wanted zeckMarkovPath_law (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
+    (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ) {Ω : Type*}
+    [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν] (U : ℕ → Ω → ℝ)
+    (hU : ∀ j, Measurable (U j)) (hind : ProbabilityTheory.iIndepFun U ν)
+    (hunif : ∀ j, ν.map (U j) = volume.restrict (Set.Icc (0 : ℝ) 1)) :
+    ν.map (fun ω => zeckMarkovPath fun j => U j ω) = μ
+
+/-- **Ergodic averages of the variation for functions of polynomial growth.** Let $\mathbb{X}$ be
+the set of Zeckendorf-adic integers, $T$ the Zeckendorf odometer, and $\mathbb{P}$ a
+$T$-invariant probability measure on binary sequences with $\mathbb{P}(\mathbb{X}^c) = 0$. Let
+$s(n)$ be the number of terms in the Zeckendorf representation of $n \in \mathbb{N}$, let
+$r \ge 1$, and let $\Delta^{(r)}$ and $\Delta_k^{(r)}$ be the variation and the truncated
+variation on binary sequences. Let $f : \mathbb{Z} \to \mathbb{C}$ and let $\alpha \ge 1$ and
+$C > 0$ be reals with $|f(n)| \le C|n|^\alpha + |f(0)|$ for all $n \in \mathbb{Z}$. Then
+$f \circ \Delta^{(r)}$ is $\mathbb{P}$-integrable,
+$$\frac{1}{N} \sum_{n=0}^{N-1} f\bigl(s(n + r) - s(n)\bigr)
+\to \int f \circ \Delta^{(r)}\,d\mathbb{P}$$
+as $N \to \infty$, and
+$\int f \circ \Delta_k^{(r)}\,d\mathbb{P} \to \int f \circ \Delta^{(r)}\,d\mathbb{P}$
+as $k \to \infty$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Proposition 23 (`jis-2024-24.3.2-prop-23`). -/
+public theorem_wanted zeckAdicVariation_ergodic_average_of_growth (μ : Measure (ℕ → Bool))
+    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
+    {r : ℕ} (hr : 1 ≤ r) (f : ℤ → ℂ) {α C : ℝ} (hα : 1 ≤ α) (hC : 0 < C)
+    (hf : ∀ n : ℤ, ‖f n‖ ≤ C * |(n : ℝ)| ^ α + ‖f 0‖) :
+    Integrable (fun x => f (zeckAdicVariation r x)) μ ∧
+      Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
+          f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
+        Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ)) ∧
+      Filter.Tendsto (fun k => ∫ x, f (zeckAdicTruncVariation r k x) ∂μ) Filter.atTop
+        (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
+
+/-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
+measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
+Zeckendorf-adic integers $\mathbb{X}$ measure zero and is preserved by the odometer $T$. Let
+$r \ge 1$ and let $f : \mathbb{Z} \to \mathbb{C}$ be such that $f \circ \Delta^{(r)}$ is
+$\mu$-integrable, where $\Delta^{(r)}$ is the variation on $\mathbb{X}$. Write $s(n)$ for the
+number of terms in the Zeckendorf representation of $n$. Then
+$$\frac{1}{N} \sum_{n=0}^{N-1} f\bigl(s(n + r) - s(n)\bigr) \to \int f(\Delta^{(r)}(x))\, d\mu(x)$$
+as $N \to \infty$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Proposition 28 (`jis-2024-24.3.2-prop-28`). -/
+public theorem_wanted zeckAdicVariation_ergodic_average (μ : Measure (ℕ → Bool))
+    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
+    {r : ℕ} (hr : 1 ≤ r) (f : ℤ → ℂ) (hf : Integrable (fun x => f (zeckAdicVariation r x)) μ) :
+    Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
+        f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
+      Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
+
+
+/-! ### Rokhlin towers and new-information zones -/
+
+/-- **Prefix value of order one.** For every binary sequence $x = (x_i)_{i \in \mathbb{N}}$, the
+prefix value of order $1$ is $v_1(x) = x_2 F_2$, where $F_2 = 1$ is the second Fibonacci number.
+It equals $x_2$: it is $1$ if $x_2 = 1$ and $0$ otherwise.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 3.1 (characteristic lemma: towers of order `1`). -/
+public theorem zeckAdicPrefixValue_one (x : ℕ → Bool) :
+    zeckAdicPrefixValue 1 x = if x 2 = true then 1 else 0 := by
+  simp [zeckAdicPrefixValue]
+
+/-- **$\mathrm{CST}_1$ is empty for every positive shift.** For every $r \ge 1$, the set
+$\mathrm{CST}_1$ for the shift $r$ is empty.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 5.1 ("We observe `CST_1 = ∅`"). -/
+public theorem zeckCST_one {r : ℕ} (hr : 1 ≤ r) : zeckCST r 1 = ∅ := by
+  have h2 : Nat.fib (1 + 1) = 1 := rfl
+  have h3 : Nat.fib (1 + 2) = 2 := rfl
+  ext x
+  constructor
+  · rintro (h | ⟨hle, hlt⟩)
+    · rw [h2] at h
+      exact absurd h (Nat.not_lt.mpr (Nat.le_trans hr (Nat.le_add_left r _)))
+    · rw [h2] at hle
+      rw [h3] at hlt
+      exact absurd hlt (Nat.not_lt.mpr (Nat.add_le_add hle hr))
+  · exact False.elim
+
+/-- **New-information zones lie in $\mathrm{CST}_k$.** For all $r, k \in \mathbb{N}$, the
+new-information zone $\mathrm{NIZ}_k$ of order $k$ for the shift $r$ is contained in the set
+$\mathrm{CST}_k$ for the shift $r$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Section 5.1 (characteristic lemma for `NIZ_k`). -/
+public theorem zeckNIZ_subset_zeckCST (r k : ℕ) : zeckNIZ r k ⊆ zeckCST r k :=
+  fun _ hx => hx.1
+
+/-- **Exactly $2r$ new-information cylinders carry each small value.** Let $r \ge 1$, and let
+$F_n$ denote the $n$-th Fibonacci number ($F_1 = F_2 = 1$). There is an integer $D$ such that for
+every integer $d \le D$ there are exactly $2r$ pairs $(k, v)$ of natural numbers with
+$v < F_{k+2}$ such that the Zeckendorf digit sequence $i(v)$ of $v$ lies in the new-information
+zone $\mathrm{NIZ}_k$ (for the shift $r$) and the variation $\Delta^{(r)}$ satisfies
+$\Delta^{(r)}(i(v)) = d$.
+
+A pair $(k, v)$ stands for the cylinder of order $k$ whose name is the Zeckendorf expansion of
+$v$, so the $2r$ cylinders may have equal orders.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Proposition 37 (`jis-2024-24.3.2-prop-37`). -/
+public theorem_wanted zeckNIZ_count_small_values {r : ℕ} (hr : 1 ≤ r) :
+    ∃ D : ℤ, ∀ d ≤ D,
+      {p : ℕ × ℕ | p.2 < Nat.fib (p.1 + 2) ∧ zeckAdicOfNat p.2 ∈ zeckNIZ r p.1 ∧
+        zeckAdicVariation r (zeckAdicOfNat p.2) = d}.encard = 2 * r
+
+end
+
+end MetaMathlibExt

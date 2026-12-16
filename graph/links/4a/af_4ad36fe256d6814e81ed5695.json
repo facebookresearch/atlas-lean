@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-comparison/homology-resolution-hom.md"}], "id": "af_4ad36fe256d6814e81ed5695", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.homologyResolutionHom"}}]}

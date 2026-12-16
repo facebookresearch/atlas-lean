@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/sigma-kdouble-distance/cutoff.md"}], "id": "af_1be59bff9d5e9dd72bbd2ef5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.SigmaKDoubleDistance.Cutoff"}}]}

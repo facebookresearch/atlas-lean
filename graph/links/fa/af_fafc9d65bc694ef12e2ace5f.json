@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/fixation-under-demographic-fluctuations/fixation.md"}], "id": "af_fafc9d65bc694ef12e2ace5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.CompetitiveLotkaVolterra.fixation"}}]}

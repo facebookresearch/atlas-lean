@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/normalization/vertical-pinfty.md"}], "id": "af_7cb36fa0e938d0dd524f9df1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialNormalization.verticalPInfty"}}]}

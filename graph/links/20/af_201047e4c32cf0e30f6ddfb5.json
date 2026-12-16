@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/meromorphic-torsor-completion/finite-pole-comparison-value.md"}], "id": "af_201047e4c32cf0e30f6ddfb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.finitePoleComparisonValue"}}]}

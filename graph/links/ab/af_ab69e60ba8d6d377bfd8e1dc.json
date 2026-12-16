@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/from-cnf-nt.md"}], "id": "af_ab69e60ba8d6d377bfd8e1dc", "object": [{"location": {"declaration": "Cslib.Language.fromCnfNT"}}]}

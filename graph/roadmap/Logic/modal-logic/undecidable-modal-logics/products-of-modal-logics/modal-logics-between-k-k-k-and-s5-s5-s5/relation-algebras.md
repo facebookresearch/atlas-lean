@@ -6,23 +6,15 @@ For a nonempty set $U$, the *full relation algebra on $U$* consists of all binar
 
 ## Remarks
 
-The source states:
+On p. 4 the source defines a relation algebra as a structure $\mathfrak{A} = (A, +, \cdot, -, 1, 0, ;, {}^\smile, 1')$ in which, for all $x, y, z \in A$: $(A, +, \cdot, -, 1, 0)$ is a Boolean algebra; $x ; (y ; z) = (x ; y) ; z$; $x^{\smile\smile} = x$ and $x ; 1' = 1' ; x = x$; $;$ and ${}^\smile$ distribute over $+$, and so are monotone for the Boolean order $\le$; and the cycle law $x \cdot (y ; z) = 0 \iff y \cdot (x ; z^\smile) = 0 \iff z \cdot (y^\smile ; x) = 0$ holds.
 
-> A relation algebra is a structure of form $\mathfrak{A} = (A, +, \cdot, -, 1, 0, ;, {}^\smile, 1')$ satisfying the following properties, for all $x, y, z \in A$:
->
-> - $(A, +, \cdot, -, 1, 0)$ is a Boolean algebra
-> - $x ; (y ; z) = (x ; y) ; z$
-> - $x^{\smile\smile} = x$ and $x ; 1' = 1' ; x = x$
-> - $;$ and ${}^\smile$ distribute over $+$ (thus they are monotone with respect to Boolean $\le$)
-> - cycle law: $x \cdot (y ; z) = 0 \iff y \cdot (x ; z^\smile) = 0 \iff z \cdot (y^\smile ; x) = 0$.
+On p. 5 the source adds that this list, though equivalent to it, is not the official equational axiomatization of relation algebras (for which it refers to Maddux [12]). It calls a relation algebra atomic when its Boolean reduct is an atomic Boolean algebra, so that finite relation algebras are atomic, and simple when it has no non-trivial homomorphic images; and it recalls the known fact (e.g. [12, Thm.17]) that $\mathfrak{A}$ is simple exactly when $1 ; a ; 1 = 1$ for every $a \ne 0$ in $\mathfrak{A}$. The page takes the source's non-trivial homomorphic images to be images by homomorphisms that are not one-to-one and whose image has more than one element, and it assumes that a simple relation algebra is not the one-element algebra.
 
-(p. 4), and: "Note that this list of properties is not the “official” (equational) axiomatization for relation algebras: though it is equivalent, see Maddux [12] for a discussion. A relation algebra is atomic if its Boolean reduct is an atomic Boolean algebra. Thus, finite relation algebras are atomic. A relation algebra is simple if it has no non-trivial homomorphic images. It is well-known (cf. e.g., [12, Thm.17]) that a relation algebra $\mathfrak{A}$ is simple iff $1 ; a ; 1 = 1$ holds, for all $a \ne 0$ in $\mathfrak{A}$." (p. 5). The page reads "non-trivial homomorphic images" as the images under homomorphisms that are neither injective nor onto a one-element algebra, and adds the hypothesis that a simple relation algebra has more than one element.
-
-The source states: "A natural example is the (simple) relation algebra of all subsets of $U \times U$, for some non-empty set $U$. Here $;$ is the composition (relative product) of binary relations, ${}^\smile$ is converse (inverse), and $1'$ is the identity relation on $U$. A simple relation algebra is called representable with base $U$ if it is embeddable into the relation algebra of all subsets of $U \times U$." (p. 5), and Lemma 6 speaks of an algebra "representable with a finite base" (p. 3).
+The source's natural example (p. 5) is the simple relation algebra of all subsets of $U \times U$ for a non-empty set $U$, with $;$ the composition (relative product) of binary relations, ${}^\smile$ the converse (inverse) and $1'$ the identity relation on $U$; it calls a simple relation algebra representable with base $U$ when it embeds into this algebra, and its Lemma 6 refers to algebras representable with a finite base (p. 3).
 
 ## Depends on
 
-- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 
 ## Proof depends on
 

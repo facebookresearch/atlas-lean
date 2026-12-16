@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-vector/norm-nonunital-gnsvector.md"}], "id": "af_c9bb6e8e2ffe11c236b8e1ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.norm_nonunitalGNSVector"}}]}

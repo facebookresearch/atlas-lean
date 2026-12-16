@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/continuous-on-revenue-curve-ioo.md"}], "id": "af_c85542bf9460a13f79cfc76d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.continuousOn_revenueCurve_Ioo"}}]}

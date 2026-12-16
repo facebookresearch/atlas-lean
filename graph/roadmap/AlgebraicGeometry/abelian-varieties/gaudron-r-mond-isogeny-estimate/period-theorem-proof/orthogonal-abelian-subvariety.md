@@ -1,10 +1,10 @@
 # Orthogonal abelian subvariety and the addition isogeny
 
 Let $A$ be an [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
-over a field, with a [polarization](../../polarization.md) given by an ample invertible sheaf $L$,
-and $B$ an [abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$ with inclusion
+over a field, with a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) given by an ample invertible sheaf $L$,
+and $B$ an [abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) of $A$ with inclusion
 $i \colon B \hookrightarrow A$. Let $\varphi_L \colon A \to \hat A$ be the isogeny to the
-[dual abelian variety](../../dual-abelian-variety.md) induced by $L$ and ${}^t i \colon \hat A \to
+[dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md) induced by $L$ and ${}^t i \colon \hat A \to
 \hat B$ the dual of $i$. The **orthogonal abelian subvariety** $B^\perp$ of $B$ in $A$ is the
 identity component of the kernel of ${}^t i \circ \varphi_L$. Then the addition morphism $B
 \times B^\perp \to A$ is an [isogeny](../../isogenies-of-abelian-schemes.md) of degree
@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
   an abelian subvariety; an expansion of this node links those steps rather than restating them;
 - the bound $b \le h^0(B, L)\, h^0(B^\perp, L) / h^0(A, L) \le h^0(B, L)^2$, which Gaudron and
   Rémond state with the reference to Bertrand only, the dimensions $h^0$ being computed by
-  Riemann–Roch ([line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md),
+  Riemann–Roch ([line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md),
   items 2 and 3);
 - over $\mathbb{C}$, the decomposition $b\, \omega = \omega_1 + \omega_2$ of periods, which Gaudron
   and Rémond take from D. Masser and G. Wüstholz, *Periods and minimal abelian subvarieties*, Ann.
@@ -40,10 +40,10 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties
-- [Polarization](../../polarization.md)
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
-- [Dual abelian variety](../../dual-abelian-variety.md), for $\hat A$, $\varphi_L$ and ${}^t i$
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\hat A$, $\varphi_L$ and ${}^t i$
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
 - [The exponential and the lattice of periods of a complex abelian variety](../autissier-matrix-lemma-proof/exponential-and-lattice-of-periods.md),

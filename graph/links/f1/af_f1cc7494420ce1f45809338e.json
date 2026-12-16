@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables/reproductive-value.md"}], "id": "af_f1cc7494420ce1f45809338e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.FisherReproductiveValue.reproductiveValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/greedy-by-list-sqrt-density-key-eq-winne.md"}], "id": "af_ceb16e6e3b0a1bd5a4d89cf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.greedyByList_sqrtDensityKey_eq_winners_abs"}}]}

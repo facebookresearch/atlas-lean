@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/to-isqhom-inductance-dim-exponent.md"}], "id": "af_9039e0d9c770affdca30235a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.toISQHom_inductanceDim_exponent"}}]}
