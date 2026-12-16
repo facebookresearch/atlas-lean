@@ -206,9 +206,9 @@ private lemma uniform_dual [Nonempty V] : ∃ q : FracClique G,
   simp only [sum_const, nsmul_eq_mul, ← div_eq_mul_inv, div_le_iff₀ pos, one_mul]
   exact_mod_cast ind.card_le_indepNum
 
-/-- **Optimal fractional colorings and cliques of a vertex-transitive graph.** For a finite
-nonempty vertex-transitive graph $G$, both the fractional chromatic and fractional clique
-numbers equal $|V(G)|/\alpha(G)$. A regular optimal coloring has support exactly the maximum
+/-- **Optimal fractional colorings and cliques of a vertex-transitive graph.** For a finite nonempty
+vertex-transitive graph $G$, both the fractional chromatic and fractional clique numbers equal
+$|V(G)|/\alpha(G)$. There is a regular optimal coloring whose support is exactly the maximum
 independent sets, and the constant vertex weight $1/\alpha(G)$ gives an optimal fractional clique.
 
 Sources:
@@ -216,10 +216,13 @@ Sources:
   [§8, Theorem 8.2, p. 19](https://arxiv.org/pdf/1008.2199#page=19), for the fractional
   chromatic number of a vertex-transitive graph.
 - J. Gimbel, A. Kündgen and M. Molloy, *Fractional cocoloring of graphs*,
+  [§2, p. 2, before Example 1](https://arxiv.org/pdf/1906.05504#page=2), for the equality of the
+  fractional chromatic number with the maximum weight of a fractional clique, and for
+  $\chi_f=|V(G)|/\alpha(G)$ for vertex-transitive graphs, and
   [p. 3, proof before Theorem 3](https://arxiv.org/pdf/1906.05504#page=3), for the uniform
   incidence weighting of maximum independent sets in the independent-set case of their
-  cocoloring bound. The fractional clique number, the dual weight and the paired optimality
-  assertion are not stated in these sources and are proved here. -/
+  cocoloring bound. The explicit constant-$1/\alpha(G)$ fractional clique, and the proof of
+  optimality by weak duality, are derived here. -/
 public theorem IsVertexTransitive.fractional_optima [Nonempty V] (trans : G.IsVertexTransitive) :
     let R := Fintype.card V / (G.indepNum : ℝ)
     G.fracChromaticNumber = R ∧ G.fracCliqueNumber = R ∧
