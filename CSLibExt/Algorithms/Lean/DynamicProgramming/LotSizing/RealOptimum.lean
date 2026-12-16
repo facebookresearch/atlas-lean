@@ -99,9 +99,13 @@ theorem Run.toReal {b : Bool} {i : ℚ} {ps a t C} (h : Run b i ps a t C) :
       change (t : ℝ)+q=(p.demand : ℝ)+z; exact_mod_cast bal)
     intro strict; rcases rule strict with e|e <;> simp [e]
 
-/-- **The actual rational solver output attains the real optimum.** Every feasible
-real competitor starts and ends with zero stock, meets demand without backlog, and
-pays a setup precisely on positive orders. It need not be a block plan.
+-- Competitors meet demand without backlog and pay a setup precisely on positive orders; they need
+-- not be block plans.
+/-- **The actual rational solver output attains the real optimum.** If every period of `ps`
+satisfies `Good`, then the actions of `solve ps`, read as real numbers, form a real run on the real
+periods that starts and ends with zero stock, costs `(solve ps).1`, and orders positively only on
+entering with zero stock; and every real run on those periods that starts and ends with zero stock
+costs at least `(solve ps).1`.
 
 Source: real zero-inventory exchange followed by transport of the block cuts to the
 rational prefix DP; direct bridge proved here. -/

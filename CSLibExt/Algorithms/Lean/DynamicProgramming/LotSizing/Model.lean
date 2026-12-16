@@ -49,8 +49,9 @@ Source: time-dependent linear holding term. -/
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- **Admissible period data.** Demand, setup and holding cost must be nonnegative.
-The proof does not need an ordering or a non-speculation condition on purchase prices.
+-- The proofs do not need an ordering or a non-speculation condition on purchase prices.
+/-- **Admissible period data.** `Good p` holds when the demand, setup and holding rate of `p` are
+nonnegative.
 
 Source: assumptions in the ATLAS Wagner–Whitin roadmap statement. -/
 def Good (p : Period K) := 0 ≤ p.demand ∧ 0 ≤ p.setup ∧ 0 ≤ p.hold

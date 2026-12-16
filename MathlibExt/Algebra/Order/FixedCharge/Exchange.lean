@@ -29,10 +29,10 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 Source: fixed-charge cost convention for finite lot sizing. -/
 def fee (k x : K) := if 0 < x then k else 0
 
-/-- **Endpoint exchange for two purchases.** Keep a mandatory baseline `d` on the
-first side. Extra stock `s` from that side and a purchase `q` on the second side can
-be consolidated onto one side without increasing the sum of setup and variable costs.
-The zero cases matter: moving onto an inactive purchase might otherwise incur a new fee.
+-- The zero cases matter: moving onto an inactive purchase might otherwise incur a new fee.
+/-- **Endpoint exchange for two purchases.** For `0 ≤ d`, `0 ≤ s`, `0 ≤ q`, fees `0 ≤ k`, `0 ≤ l`
+and any unit prices `a`, `b`, either `fee k (d+s+q) + a*(s+q)` or `fee k d + fee l (s+q) + b*(s+q)`
+is at most `fee k (d+s) + a*s + fee l q + b*q`.
 
 Source: direct two-direction fixed-charge exchange proved here. -/
 theorem exchange {d s q k l a b : K} (hd : 0 ≤ d) (hs : 0 ≤ s) (hq : 0 ≤ q)

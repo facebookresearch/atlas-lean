@@ -40,10 +40,13 @@ exact interval optimization and reconstruction proved here. -/
 @[expose] def solve (ps : List (Period K)) : K × List (K × K) :=
   let r := record ps; (r.1,actions r.2 0)
 
-/-- **Global attainment and optimality against every physical order plan.** The
-actual reconstructed actions meet balance and nonnegativity, start and end at zero,
-and never order positively while entering with positive inventory. The lower bound
-allows competing plans to order with positive inventory; it assumes no block structure.
+-- The lower bound allows competing plans to order with positive inventory; it assumes no block
+-- structure.
+/-- **Global attainment and optimality against every physical order plan.** If every period of `ps`
+satisfies `Good` (nonnegative demand, setup and holding rate), then the actions of `solve ps` form a
+run that starts and ends with zero stock, costs `(solve ps).1`, and orders positively only on
+entering with zero stock; and every run on `ps` that starts and ends with zero stock costs at least
+`(solve ps).1`.
 
 Source: exchange normalization for arbitrary feasible plans and prefix-table optimality. -/
 theorem solve_spec (ps : List (Period K)) (ok : ∀ p ∈ ps, Good p) :
@@ -56,8 +59,11 @@ theorem solve_spec (ps : List (Period K)) (ok : ∀ p ∈ ps, Good p) :
   refine ⟨run,?_⟩; intro qs C h; obtain ⟨bs,cover,_,le⟩ := normalize h ok
   exact (best.2.2 bs cover).trans le
 
-/-- **Some globally optimal feasible plan satisfies zero-inventory ordering.** This is
-an existence statement, not a requirement on every optimum when marginal prices tie.
+-- This is an existence statement, not a requirement on every optimum when marginal prices tie.
+/-- **Some globally optimal feasible plan satisfies zero-inventory ordering.** If every period of
+`ps` satisfies `Good` (nonnegative demand, setup and holding rate), some plan that starts and ends
+with zero stock and orders only when its entering stock is zero costs no more than every plan that
+starts and ends with zero stock.
 
 Source: the zero-inventory ordering statement on the ATLAS dynamic lot-sizing roadmap. -/
 theorem exists_zero_inventory_optimum (ps : List (Period K)) (ok : ∀ p ∈ ps, Good p) :
@@ -70,9 +76,11 @@ value is attained by some final contiguous lot and bounds every such choice.
 Source: Bellman prefix cost in the Wagner–Whitin recurrence. -/
 @[expose] def prefixCost (ps : List (Period K)) (j : ℕ) := (record (ps.take j)).1
 
-/-- **Bellman recurrence as a minimum, including an attaining final cut.** With
-zero-based beginning index `i`, the cost of covering the interval by one purchase is
-`b.bill 0`. If the interval has no demand it pays neither setup nor procurement.
+-- If the final lot has no demand it pays neither setup nor procurement.
+/-- **Bellman recurrence as a minimum, including an attaining final cut.** For `0 < j ≤ ps.length`,
+`prefixCost ps j ≤ prefixCost ps pre.length + b.bill 0` for every split `pre ++ b.rows = ps.take j`
+into a prefix and a final lot `b`, with equality for some such split. Here `b.bill 0` is the cost of
+covering the lot's periods by one purchase in its first period.
 
 Source: ATLAS roadmap's prefix minimum, derived here from the actual table. -/
 theorem prefix_recursion (ps : List (Period K)) (j : ℕ) (pos : 0 < j) (bound : j ≤ ps.length) :

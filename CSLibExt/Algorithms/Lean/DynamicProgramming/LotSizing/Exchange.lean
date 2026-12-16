@@ -31,7 +31,8 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 Source: merge side of the zero-inventory exchange. -/
 def Lot.grow (b : Lot K) (p : Period K) : Lot K := ⟨b.first,b.later++[p]⟩
 
-/-- **Nonnegative demands give nonnegative total demand on any block.**
+/-- **Nonnegative demands give nonnegative total demand on any block.** If every period of `ps`
+satisfies `Good`, then `0 ≤ need ps`.
 
 Source: summation over original periods. -/
 theorem need_nonneg {ps : List (Period K)} (ok : ∀ p ∈ ps, Good p) : 0 ≤ need ps := by
@@ -82,11 +83,12 @@ Source: literal period-charge identity. -/
 theorem bill_one (p : Period K) (z : K) : (Lot.mk p []).bill z = charge p (p.demand+z) z := by
   simp [Lot.bill,Lot.rows,charge,carry,need]
 
-/-- **The zero-inventory exchange at a single boundary.** In the first alternative
-we extend the old lot and buy nothing in the new period. In the second the old lot ends
-at zero and the new period orders its demand plus the terminal stock. Both preserve the
-same demand and stock balance. This does not assert that all optimal executions have
-zero inventory when ordering.
+-- Both alternatives preserve the same demand and stock balance. This does not assert that all
+-- optimal executions have zero inventory when ordering.
+/-- **The zero-inventory exchange at a single boundary.** If the periods of `b` and the period `p`
+satisfy `Good`, `0 ≤ s`, `0 ≤ q` and `s + q = p.demand + z`, then extending `b` by `p`
+(`(b.grow p).bill z`), or closing `b` at zero stock and opening a lot at `p`
+(`b.bill 0 + (Lot.mk p []).bill z`), costs at most `b.bill s + charge p q z`.
 
 Source: direct fixed-setup exchange for the ATLAS Wagner–Whitin roadmap model. -/
 theorem exchange_boundary (b : Lot K) (p : Period K) {s q z : K} (old : ∀ x ∈ b.rows, Good x)

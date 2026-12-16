@@ -80,8 +80,10 @@ private theorem deplete_run (ps : List (Period K)) (z : K) (hz : 0 ≤ z) (ok : 
       (add_nonneg (need_nonneg tail) hz) (by simp [need,add_assoc]) (fun _ => .inr rfl)
     simpa [deplete,carry,charge,FixedCharge.fee] using step.append (ih tail)
 
-/-- **A whole lot is a feasible run obeying the zero-inventory rule.** All its
-original inventory and purchase values, including the final surplus, are witnessed.
+/-- **A whole lot is a feasible run obeying the zero-inventory rule.** If `0 ≤ z` and every period
+of the lot `b` satisfies `Good`, then `b.actions z` is a run on the periods of `b` that starts with
+zero stock, ends with stock `z`, costs `b.bill z`, and orders positively only on entering with zero
+stock.
 
 Source: direct replay of the single purchase and subsequent inventory depletion. -/
 theorem Lot.run (b : Lot K) (z : K) (hz : 0 ≤ z) (ok : ∀ p ∈ b.rows, Good p) :
@@ -93,8 +95,9 @@ theorem Lot.run (b : Lot K) (z : K) (hz : 0 ≤ z) (ok : ∀ p ∈ b.rows, Good 
   simpa [Lot.actions,Lot.rows,Lot.bill,carry,charge,add_assoc] using
     first.append (deplete_run _ _ hz tail)
 
-/-- **Every segmentation with zero terminal stock executes its stated actions and
-cost, always entering a positive purchase at zero inventory.**
+/-- **Every segmentation with zero terminal stock executes its stated actions and cost.** If every
+period of `horizon bs` satisfies `Good`, then `actions bs 0` is a run on `horizon bs` that starts
+and ends with zero stock, costs `value bs 0`, and enters every positive purchase at zero inventory.
 
 Source: concatenating the checked physical lot executions. -/
 theorem blocks_run (bs : List (Lot K)) (ok : ∀ p ∈ horizon bs, Good p) :
@@ -105,10 +108,12 @@ theorem blocks_run (bs : List (Lot K)) (ok : ∀ p ∈ horizon bs, Good p) :
     exact (ih (fun p m => ok p (List.mem_append_left _ m))).append
       (b.run 0 le_rfl (fun p m => ok p (List.mem_append_right _ m)))
 
-/-- **Exchange normalization for every feasible physical execution.** There is a
-segmentation covering the same periods, preserving its terminal stock and costing no
-more. At each step either shift the entire latest order backward or move the carried
-stock forward into that order. All completed inter-lot boundaries have zero stock.
+-- At each step either shift the entire latest order backward or move the carried stock forward into
+-- that order; all completed inter-lot boundaries have zero stock.
+/-- **Exchange normalization for every feasible physical execution.** If every period of `ps`
+satisfies `Good` and some run on `ps` starts with zero stock, ends with stock `z` and costs `C`,
+then there is a segmentation `bs` with `horizon bs = ps`, with `z = 0` when `bs` is empty, and
+`value bs z ≤ C`.
 
 Source: the zero-inventory exchange argument for the ATLAS dynamic lot-sizing
 roadmap, proved by induction using `exchange_boundary`. -/
