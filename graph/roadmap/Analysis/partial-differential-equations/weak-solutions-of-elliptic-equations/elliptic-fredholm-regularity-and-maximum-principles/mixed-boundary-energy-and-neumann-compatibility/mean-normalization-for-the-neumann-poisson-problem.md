@@ -4,7 +4,7 @@ Let $D\subset\mathbb R^n$ be a nonempty connected bounded smooth domain. For smo
 
 $$\Delta u=f\quad\text{in }D,\qquad \partial_\nu u=h\quad\text{on }\partial D,$$
 
-has a classical solution if and only if $\int_D f\,dx+\int_{\partial D}h\,dS=0$. When this holds, solutions differ only by an additive constant. There is exactly one with $\int_Du\,dx=0$.
+has a solution smooth up to the boundary if and only if $\int_D f\,dx+\int_{\partial D}h\,dS=0$. When this holds, solutions differ only by an additive constant. There is exactly one with $\int_Du\,dx=0$.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ has a classical solution if and only if $\int_D f\,dx+\int_{\partial D}h\,dS=0$.
 ## Proof depends on
 
 - [When constants survive the homogeneous mixed problem](when-constants-survive-the-homogeneous-mixed-problem.md): differences are constants in the pure Neumann case. Subtracting the spatial mean fixes exactly one representative.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): integrating $\Delta u$ gives the outward flux, which is the negative of the prescribed inward flux.
+- [Green's first identity](../../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): the normal in this problem points inward, opposite to the outward flux.
 - [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): on that mean-zero space the gradient norm controls the full Sobolev norm.
 - [Sobolev trace theorem on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): the bounded trace map makes integration against the smooth boundary datum a bounded functional on the energy space.
 - [Completeness of Sobolev spaces on open domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): the mean-zero functions form a closed subspace of the real Sobolev Hilbert space of order one.
