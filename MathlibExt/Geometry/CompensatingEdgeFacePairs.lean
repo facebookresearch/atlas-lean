@@ -30,7 +30,11 @@ when its incidences split into compensating pairs.
 
 The partition property does not use full-dimensionality, so `IsPartitionIntoCompensatingPairs`
 states it for every convex polytope in `ℝ³`, and `partition_into_compensating_pairs`, whose
-statement takes a full-dimensional polytope, is that property.
+statement takes a full-dimensional polytope, is that property. A polytope that is not
+full-dimensional has no incidences: in dimension 2 an edge in a facet is that facet, so the two
+vertex averages agree while a unit normal of the plane is an outward unit normal of the facet, and
+in lower dimensions no edge lies in a facet. For such a polytope the empty set of blocks is the only
+partition.
 
 ## References
 
@@ -95,14 +99,11 @@ normal $n$ of $f$. Here $c$ and $m$ are the averages of the vertices of $P$ lyin
 $e$, and an outward unit normal of $f$ is a unit vector $n$ orthogonal to $f$ with
 $(x - y) \cdot n \le 0$ for all $x \in P$ and $y \in f$. For full-dimensional $P$ this condition
 picks the tangent of $e$ along the clockwise traversal of the boundary of $f$ seen from outside
-$P$. A polytope that is not full-dimensional has no incidences: in dimension $2$ the facets are
-the edges, so $e = f$ and $c = m$, while a unit normal of the plane of $P$ is an outward unit
-normal of $f$; in lower dimensions no edge lies in a facet. Two distinct incidences
-$(e, f)$ and $(e', f')$ compensate when $e$ and $e'$ are parallel, $f$ and $f'$ are equal or have
-parallel planes, and $v(e, f) = -v(e', f')$. A set $S$ of sets of incidences partitions the
-incidences into compensating pairs when every member of $S$ consists of two distinct incidences
-that compensate each other, every incidence lies in some member of $S$, and two members of $S$ that
-share an incidence are equal.
+$P$. Two distinct incidences $(e, f)$ and $(e', f')$ compensate when $e$ and $e'$ are parallel,
+$f$ and $f'$ are equal or have parallel planes, and $v(e, f) = -v(e', f')$. A set $S$ of sets of
+incidences partitions the incidences into compensating pairs when every member of $S$ consists of
+two distinct incidences that compensate each other, every incidence lies in some member of $S$, and
+two members of $S$ that share an incidence are equal.
 
 Source: derived here, for the partition into compensating pairs of [M. Hasan and A. Lubiw,
 *Equiprojective polyhedra* (§2)][hasan2003equiprojective], which considers convex polyhedra in
