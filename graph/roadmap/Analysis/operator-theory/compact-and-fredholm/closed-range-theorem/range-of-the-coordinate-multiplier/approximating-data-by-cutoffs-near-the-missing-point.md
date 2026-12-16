@@ -10,6 +10,7 @@ Fix $\lambda\in[0,1]$ and let $M$ be multiplication by $x$ on complex $L^2([0,1]
 
 ## Proof depends on
 
+- [Shifting a multiplication operator by a scalar](../../../integral-and-multiplication/multiplication-operators-on-l/algebra-map-sub-lp-mul-clm.md)
 - [An essentially bounded multiple of an $L^2$ function is in $L^2$](../../../integral-and-multiplication/multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md)
 - [Dominated convergence theorem for nonnegative functions](../../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 - [Constants outside the shifted range](constants-outside-the-shifted-range.md)

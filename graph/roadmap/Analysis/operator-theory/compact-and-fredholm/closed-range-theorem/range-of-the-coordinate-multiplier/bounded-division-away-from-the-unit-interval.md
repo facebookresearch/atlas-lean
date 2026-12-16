@@ -15,6 +15,7 @@ The denominator stays bounded away from zero on the whole interval, so the inver
 
 ## Proof depends on
 
+- [Shifting a multiplication operator by a scalar](../../../integral-and-multiplication/multiplication-operators-on-l/algebra-map-sub-lp-mul-clm.md)
 - [A continuous function attains its minimum on a nonempty compact set](../../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): the continuous distance to $\lambda$ has a positive minimum on $[0,1]$.
 - [An essentially bounded multiple of an $L^2$ function is in $L^2$](../../../integral-and-multiplication/multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md)
 - [Product of multiplication operators](../../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm-mul.md)

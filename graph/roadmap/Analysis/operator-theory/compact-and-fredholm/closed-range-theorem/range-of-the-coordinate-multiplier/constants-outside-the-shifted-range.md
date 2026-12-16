@@ -10,7 +10,7 @@ Let $M$ act on complex $L^2([0,1],dx)$ by $(Mf)(x)=xf(x)$, and let $I$ be the id
 ## Proof depends on
 
 - [Shifting a multiplication operator by a scalar](../../../integral-and-multiplication/multiplication-operators-on-l/algebra-map-sub-lp-mul-clm.md)
-- [Derivatives and integrals of power laws](../../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): translate the singularity to zero on either available side; the squared reciprocal has exponent $-2$.
+- [Derivatives and integrals of power laws](../../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): compare $t^{-2}$ from below on $(0,1]$ with $t^r$ for $-1<r<0$; the integrals $1/(1+r)$ are unbounded as $r\downarrow-1$.
 
 ## Sources
 
