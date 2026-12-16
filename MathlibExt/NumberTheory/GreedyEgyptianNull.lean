@@ -112,10 +112,10 @@ private theorem frac_pair {x y : ℝ} (h : 4 + 1 / 4 ≤ y - x) (h' : y - x ≤ 
   have := (Int.cast_lt.mp h₂ : ⌊y⌋ < ⌊x⌋ + 5)
   omega
 
-private theorem param_competitor {i b : ℝ} (hi : 0 < i) (hb : 0 < b) (_h : b < i * (i + 1)) :
+private theorem param_competitor {i b : ℝ} (hi : 0 < i) (hb : 0 < b) :
     1 / i + 1 / param (i * (i + 1)) b = 1 / (i + 1) + 1 / b := by
   unfold param
-  field_simp [show i + 1 ≠ 0 by linarith, sub_ne_zero.mpr _h.ne']
+  field_simp [show i + 1 ≠ 0 by linarith]
   ring
 
 /-- A pair of nearby second denominators supplies a reciprocal residual with a large
@@ -169,7 +169,7 @@ private theorem local_failure {i b : ℕ} (hi : 1000 ≤ i) (hib : i + 1 < b)
   change a ≤ x at hx
   change x ≤ 2 * a at hx'
   have comp : 1 / ((i : ℝ) + 1) + 1 / b = 1 / (i : ℝ) + 1 / x :=
-    (param_competitor (by linarith) bp hba).symm
+    (param_competitor (by linarith) bp).symm
   have ht := gap_to_floor hia hx hx' hf
   have hxpos : 0 < x := by linarith
   have hFloor : (i : ℝ) * ((i : ℝ) - 1) ≤ (⌊x⌋ : ℤ) := by

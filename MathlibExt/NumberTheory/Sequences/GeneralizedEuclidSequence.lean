@@ -1371,7 +1371,7 @@ private theorem geneuclidQuadChar_eq_neg_one_of_ne_one (q : ℕ) [Fact q.Prime]
   · exact (hne (by exact_mod_cast h)).elim
   · exact_mod_cast h
 
-private theorem geneuclidProduct_ne_zero_mod (q : ℕ) [Fact q.Prime] [NeZero q]
+private theorem geneuclidProduct_ne_zero_mod (q : ℕ) [Fact q.Prime]
     (l : List ℕ) (hprime : ∀ p ∈ l, p.Prime) (hqnot : q ∉ l) :
     (geneuclidProduct l : ZMod q) ≠ 0 := by
   apply geneuclidResidues_ne_zero l hprime q Fact.out hqnot
@@ -1379,7 +1379,7 @@ private theorem geneuclidProduct_ne_zero_mod (q : ℕ) [Fact q.Prime] [NeZero q]
   refine ⟨Finset.range l.length, Finset.Subset.rfl, ?_⟩
   simp [geneuclidProduct]
 
-private theorem geneuclid_nat_unit_mem_subgroup (q : ℕ) [Fact q.Prime] [NeZero q]
+private theorem geneuclid_nat_unit_mem_subgroup (q : ℕ) [Fact q.Prime]
     (H : Subgroup (ZMod q)ˣ) (m : ℕ) (hmq : ¬q ∣ m)
     (hprime : ∀ (p : ℕ) (hp0 : (p : ZMod q) ≠ 0), p.Prime → p ∣ m →
       Units.mk0 (p : ZMod q) hp0 ∈ H) :
@@ -1405,7 +1405,7 @@ private theorem geneuclid_nat_unit_mem_subgroup (q : ℕ) [Fact q.Prime] [NeZero
       simp
 
 private theorem geneuclid_expression_fiber_card_le_two (q : ℕ) [Fact q.Prime]
-    [NeZero q] (n : ZMod q) (hn : n ≠ 0) (s : Finset (ZMod q)ˣ) (b : ZMod q) :
+    (n : ZMod q) (hn : n ≠ 0) (s : Finset (ZMod q)ˣ) (b : ZMod q) :
     (s.filter fun (u : (ZMod q)ˣ) => (u : ZMod q) + n / (u : ZMod q) = b).card ≤ 2 := by
   let fiber : Finset (ZMod q)ˣ :=
     s.filter fun (u : (ZMod q)ˣ) => (u : ZMod q) + n / (u : ZMod q) = b
