@@ -31,20 +31,14 @@ in the sense that $P_F$ and the reflected law of $-W$ under $P_R$ are mutually a
 ## Proof depends on
 
 - [Work fluctuation theorem between equilibrium ensembles](work-fluctuation-theorem.md)
-
-## Related results
-
-- [Micro Reversible](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/micro-reversible.md)
-- [Entropy Production](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/entropy-production.md)
-- [Crooks fluctuation theorem](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/fluctuation-theorem.md)
 - [Nonequilibrium work relation](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/work-relation.md)
+- [Crooks fluctuation theorem](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/fluctuation-theorem.md)
 
 ## Expansion
 
-1. Prove that, for the model of the statement with each $K_\lambda$ in detailed balance with $\pi_\lambda$, microscopic reversibility (Eq. (5)) holds (Crooks 1999, Sec. II, remark after Eq. (5), citing ref. 19, Eq. (9)).
-2. Prove that the forward work law and the reflected reverse work law are mutually absolutely continuous with Radon–Nikodym derivative $w\mapsto e^{\beta(w-\Delta F)}$ (Crooks 1999, Sec. III, Eq. (11)).
+- Prove that if $K_\lambda$ is in detailed balance with a positive distribution $\pi_\lambda$, then $K_\lambda(x,y)>0$ exactly when $K_\lambda(y,x)>0$ (not covered in Crooks, 1999, Sec. II).
+- Prove that, for the model of the statement with each $K_\lambda$ in detailed balance with $\pi_\lambda$, microscopic reversibility (Eq. (5)) holds (used without proof in Crooks, 1999, Sec. II, remark after Eq. (5), citing G. E. Crooks, *Nonequilibrium measurements of free energy differences for microscopically reversible Markovian systems*, 1998, Eq. (9)).
 
 ## Sources
 
 - G. E. Crooks, Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences, Phys. Rev. E 60 (1999), 2721–2726, Eqs. (2), (3), (5) and Sec. III, Eq. (11). <https://arxiv.org/abs/cond-mat/9901352>
-- G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999), 2721–2726, Sec. I, Eqs. (2)–(3); Sec. II, Eqs. (5)–(6) and the detailed-balance remark following Eq. (5); Sec. III, Eqs. (9)–(11) (arXiv:cond-mat/9901352v4).
