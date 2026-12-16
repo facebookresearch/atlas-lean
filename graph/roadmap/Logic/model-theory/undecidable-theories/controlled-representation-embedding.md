@@ -10,7 +10,7 @@ $$
 \mathrm{Hom}_R(FM,FN)_{\mathcal C}\subseteq\mathrm{rad}(\mathrm{Hom}_R(FM,FN)),
 $$
 
-where $\mathrm{Hom}_R(FM,FN)_{\mathcal C}$ is the set of morphisms from $FM$ to $FN$ factoring through an object of $\mathcal C$, and the $\mathrm{Hom}$ spaces consist of [linear](../../../Algebra/modules/linear-map.md) maps. In this case $F$ is controlled by $\mathcal C$, or $\mathcal C$-controlled. The functor $F$ is finitely controlled if it is controlled by $\mathrm{add}(C)$ for some $C\in\mathrm{mod}\text{-}R$.
+where $\mathrm{Hom}_R(FM,FN)_{\mathcal C}$ is the set of morphisms from $FM$ to $FN$ factoring through an object of $\mathcal C$, the $\mathrm{Hom}$ spaces consist of [linear](../../../Algebra/modules/linear-map.md) maps, and for $X, Y \in \mathrm{mod}\text{-}R$, $\mathrm{rad}(\mathrm{Hom}_R(X,Y))$ is the set of $f \in \mathrm{Hom}_R(X,Y)$ such that $1_X - gf$ is invertible in $\mathrm{End}_R(X)$ for every $g \in \mathrm{Hom}_R(Y,X)$. In this case $F$ is controlled by $\mathcal C$, or $\mathcal C$-controlled. The functor $F$ is finitely controlled if it is controlled by $\mathrm{add}(C)$ for some $C\in\mathrm{mod}\text{-}R$, where $\mathrm{add}(C)$ is the full subcategory of $\mathrm{mod}\text{-}R$ whose objects are the direct summands of the finite direct sums $C^n$, $n \in \mathbb N$.
 
 ## Depends on
 
@@ -24,11 +24,6 @@ where $\mathrm{Hom}_R(FM,FN)_{\mathcal C}$ is the set of morphisms from $FM$ to 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define the radical $\mathrm{rad}$ of a Hom space between finitely generated modules over a finite-dimensional algebra (used without definition in Gregory and Prest, Section 4).
-- Define $\mathrm{add}(C)$, the full subcategory of direct summands of finite direct sums of copies of $C$ (used without definition in Gregory and Prest, Section 4).
 
 ## Sources
 
