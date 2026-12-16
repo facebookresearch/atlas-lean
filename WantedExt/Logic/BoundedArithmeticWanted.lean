@@ -78,7 +78,7 @@ public theorem_wanted isPiB_one_definable_iff_mem_coNP (A : Set ℕ) :
 $i\ge 1$, a set $A\subseteq\mathbb N$ is defined in the standard model $\mathbb N$ by a
 $\Sigma^b_i$-formula $\varphi(x)$ of $L$ (for every $n$, $\mathbb N\models\varphi(n)$ if and only
 if $n\in A$) if and only if $A$ is in $\Sigma^p_i$: some decision problem in $\Sigma^p_i$
-(`SigmaK i`) accepts the binary encoding of each $n\in\mathbb N$ exactly when $n\in A$.
+accepts the binary encoding of each $n\in\mathbb N$ exactly when $n\in A$.
 
 Source: Pavel Pudlák, "Incompleteness in the finite domain", *Bulletin of Symbolic Logic*
 23(4):405–441, 2017, doi:10.1017/bsl.2017.32, arXiv:1601.01487v2 (Section 2.3: the classes
