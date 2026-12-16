@@ -20,7 +20,7 @@ and modus ponens as its only rule: from $A$ and $A\to B$ infer $B$. For a set $\
 
 Carnielli and Marcos define $\mathrm{C_{min}}$ in §3.1 (pp. 47–48 of the copy read) by these eleven schemas over the formulas in $\wedge$, $\vee$, $\to$ and $\neg$, with modus ponens as the only rule and derivability from premises in the usual sense; its §2 takes a logic to be a set of formulas, built on a denumerable language, with a consequence relation on it (p. 31), and the page reads this as the countably many variables $p_n$. Carnielli, Coniglio and Marcos (2007) obtain the same calculus from their logic PI, axiomatized by (Ax1)–(Ax10) and modus ponens, where (Ax1)–(Ax10) are (Min1)–(Min10), by adding the axiom $\neg\neg\alpha\to\alpha$ (Definitions 28, 36 and 40, pp. 24, 30 and 31).
 
-The source's claims beyond the statement above, in paraphrase: the deduction metatheorem holds for $\mathrm{C_{min}}$, since it holds for any calculus with (Min1) and (Min2) as theorems and modus ponens as its only rule (Theorem 3.1, p. 48); (Min1)–(Min8) axiomatize positive intuitionistic logic, and (Min9) is not derivable from the other ten schemas (Theorem 3.3, pp. 48–49).
+The source's claims beyond the statement above. The deduction metatheorem holds for $\mathrm{C_{min}}$, since it holds for any calculus with (Min1) and (Min2) as theorems and modus ponens as its only rule (Theorem 3.1, p. 48); (Min1)–(Min8) axiomatize positive intuitionistic logic, and (Min9) is not derivable from the other ten schemas (Theorem 3.3, pp. 48–49).
 
 ## Depends on
 
