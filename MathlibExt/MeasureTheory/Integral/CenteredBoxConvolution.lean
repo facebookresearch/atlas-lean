@@ -64,8 +64,8 @@ theorem convolution_centered_box (ε x : ℝ) (hε : 0 < ε) :
 
 /-- **The box average is positive exactly inside the sum of the two radii.**
 For the indicator of $[-1,1]$ convolved with the normalized box of radius $\varepsilon>0$,
-the value at $x$ is strictly positive exactly when $|x|<1+\varepsilon$. In particular the
-average vanishes at both endpoints of the interval where the two windows just touch.
+the value at $x$ is strictly positive exactly when $|x|<1+\varepsilon$. In particular it is not
+positive at $x=\pm(1+\varepsilon)$, where the two windows just touch.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
 Exercise 15.28, p. 159. -/
