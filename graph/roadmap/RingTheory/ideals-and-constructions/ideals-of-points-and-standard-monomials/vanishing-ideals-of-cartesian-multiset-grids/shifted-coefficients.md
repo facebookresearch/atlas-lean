@@ -9,7 +9,6 @@ The constant coefficient is $f(s)$. The definition uses polynomial translation, 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Monomial order](../../gr-bner-bases/monomial-order.md), for monomials indexed by exponent vectors.
 
 ## Proof depends on
 

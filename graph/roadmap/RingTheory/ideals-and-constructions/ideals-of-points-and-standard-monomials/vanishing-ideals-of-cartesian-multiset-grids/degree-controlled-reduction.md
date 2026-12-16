@@ -9,7 +9,6 @@ Every monomial of $r$ has exponent less than $d_i$ in coordinate $i$, simultaneo
 ## Depends on
 
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](multiset-grid.md)
-- [Monomial order](../../gr-bner-bases/monomial-order.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 
 ## Proof depends on

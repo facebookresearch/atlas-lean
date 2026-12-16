@@ -26,7 +26,6 @@ If $f$ were in the grid ideal its bounded remainder would vanish. In the degree-
 ## Related results
 
 - [Combinatorial Nullstellensatz, Theorem 1.2](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eval-ne-zero.md), where a nonzero value itself is the witness.
-- [Footprint bound for nonzero ordinary grid values](https://github.com/facebookresearch/atlas-lean/blob/7bdca78bbd085ff8965aefc2875939e8802063f3/MathlibExt/Combinatorics/PolynomialGridFootprint.lean#L100-L106), which counts ordinary nonzero evaluations.
 
 ## Sources
 

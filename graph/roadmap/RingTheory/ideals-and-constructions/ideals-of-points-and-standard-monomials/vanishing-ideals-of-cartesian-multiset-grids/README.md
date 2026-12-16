@@ -22,7 +22,6 @@ A point of a grid can carry a different multiplicity in each coordinate. Its van
 
 - [Combinatorial Nullstellensatz, Theorem 1.1](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eq-sum-mul-of-vanishing.md)
 - [Combinatorial Nullstellensatz, Theorem 1.2](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eval-ne-zero.md)
-- [Footprint bound for nonzero ordinary grid values](https://github.com/facebookresearch/atlas-lean/blob/7bdca78bbd085ff8965aefc2875939e8802063f3/MathlibExt/Combinatorics/PolynomialGridFootprint.lean#L100-L106), for counting ordinary values without multiplicities.
 
 ## Sources
 
