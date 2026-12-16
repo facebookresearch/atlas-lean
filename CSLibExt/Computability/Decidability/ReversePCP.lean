@@ -97,7 +97,9 @@ def OppositePCP (P : List (Domino α)) : Prop := ∃ s, IsOppositeSolution P s
 
 /-- **Reversing the bottom words.** For a finite sequence $s$ of dominoes, this is the sequence
 obtained from $s$ by replacing every domino $(t, b)$ with $(t, b^R)$, where $b^R$ is the word $b$
-read backwards; the order of the dominoes is unchanged. -/
+read backwards; the order of the dominoes is unchanged.
+
+Source: derived here. -/
 def reverseBottoms (s : List (Domino α)) : List (Domino α) := s.map fun d ↦ (d.1, d.2.reverse)
 
 @[simp] theorem reverseBottoms_reverseBottoms (s : List (Domino α)) :
